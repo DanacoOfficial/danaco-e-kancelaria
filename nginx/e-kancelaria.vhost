@@ -1,0 +1,117 @@
+# e-kancelaria.app — Next.js 16 standalone (127.0.0.1:3000) za nginx.
+# Certyfikat: certbot --nginx -d e-kancelaria.app -d www.e-kancelaria.app
+# Wspolne mapy, format dziennika i strefy limitow: /etc/nginx/conf.d/e-kancelaria-wspolne.conf
+
+server {
+    server_name e-kancelaria.app www.e-kancelaria.app;
+
+    access_log /var/log/nginx/e-kancelaria.access.log ekancelaria;
+    error_log  /var/log/nginx/e-kancelaria.error.log;
+
+    # Jedno zrodlo naglowka HSTS — nginx. Aplikacja ma go ukryty nizej,
+    # dzieki czemu naglowek jest rowniez na przekierowaniach.
+    add_header Strict-Transport-Security "max-age=63072000; includeSubDomains; preload" always;
+
+    # Ikona iOS. Trasa aplikacji /apple-icon zwracala 502 (generator obrazu).
+    location = /apple-icon {
+        alias /var/www/e-kancelaria-statyczne/apple-icon.png;
+        default_type image/png;
+        add_header Strict-Transport-Security "max-age=63072000; includeSubDomains; preload" always;
+        add_header Cache-Control "public, max-age=2592000";
+    }
+
+    # Tla stron — wersja WebP dla przegladarek, ktore ja przyjmuja.
+    location = /hero-bg.jpg {
+        root /var/www/e-kancelaria-statyczne;
+        try_files /hero-bg$ekancelaria_webp /hero-bg.jpg =404;
+        add_header Strict-Transport-Security "max-age=63072000; includeSubDomains; preload" always;
+        add_header Cache-Control "public, max-age=2592000";
+        add_header Vary "Accept";
+    }
+    location = /subpage-bg.jpg {
+        root /var/www/e-kancelaria-statyczne;
+        try_files /subpage-bg$ekancelaria_webp /subpage-bg.jpg =404;
+        add_header Strict-Transport-Security "max-age=63072000; includeSubDomains; preload" always;
+        add_header Cache-Control "public, max-age=2592000";
+        add_header Vary "Accept";
+    }
+
+    # Roboty pytaja o adres domyslny; mapy sa pod indeksem.
+    location = /sitemap.xml {
+        return 301 https://e-kancelaria.app/sitemap-index.xml;
+    }
+
+    # Most do silnika Claude Code CLI (danaco-system przez WireGuard).
+    location /silnik/ {
+        limit_req zone=ekancelaria_silnik burst=5 nodelay;
+        proxy_pass http://127.0.0.1:3100;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_read_timeout 630s;
+        proxy_send_timeout 630s;
+        client_max_body_size 2m;
+        add_header X-Robots-Tag "noindex, nofollow" always;
+    }
+
+    # Sciezki uslugowe aplikacji — limit zadan na adres.
+    location /api/ {
+        limit_req zone=ekancelaria_api burst=20 nodelay;
+        proxy_pass http://127.0.0.1:3000;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_hide_header Strict-Transport-Security;
+        proxy_read_timeout 60s;
+        client_max_body_size 10m;
+    }
+
+    # Zasoby budowane — naglowki pamieci podrecznej pochodza z aplikacji.
+    location /_next/static/ {
+        proxy_pass http://127.0.0.1:3000;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_hide_header Strict-Transport-Security;
+    }
+
+    location / {
+        proxy_pass http://127.0.0.1:3000;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+        proxy_hide_header Strict-Transport-Security;
+        proxy_read_timeout 60s;
+        client_max_body_size 10m;
+    }
+
+    listen [::]:443 ssl ipv6only=on; # managed by Certbot
+    listen 443 ssl; # managed by Certbot
+    http2 on;
+    ssl_certificate /etc/letsencrypt/live/e-kancelaria.app/fullchain.pem; # managed by Certbot
+    ssl_certificate_key /etc/letsencrypt/live/e-kancelaria.app/privkey.pem; # managed by Certbot
+    include /etc/letsencrypt/options-ssl-nginx.conf; # managed by Certbot
+    ssl_dhparam /etc/letsencrypt/ssl-dhparams.pem; # managed by Certbot
+}
+
+server {
+    if ($host = www.e-kancelaria.app) {
+        return 301 https://$host$request_uri;
+    } # managed by Certbot
+
+    if ($host = e-kancelaria.app) {
+        return 301 https://$host$request_uri;
+    } # managed by Certbot
+
+    listen 80;
+    listen [::]:80;
+    server_name e-kancelaria.app www.e-kancelaria.app;
+    return 404; # managed by Certbot
+}

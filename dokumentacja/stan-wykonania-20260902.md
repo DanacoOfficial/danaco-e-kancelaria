@@ -62,3 +62,11 @@ Nurt D etapy 2–7 (wycinek lokalny, wyszukiwarka, powiązania, orzecznictwo) �
 
 *Danaco Core CRS v0.1.0*
 *© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — Dariusz Naharnowicz*
+
+---
+
+## Aneks — sesja ciągła (02.09, popołudnie/wieczór)
+
+Domknięte dodatkowo: **A1 pomiar** zbudowany jako **pierwsza strona** (Worker `/track` → D1 `funnel_events`, wpięty w `trackFunnel` z bramką zgody, bez GA4 — Operator nie podaje identyfikatora); **A2** Demo widoczny kafelek z wymuszeniem raz-na-użytkownika (email+IP+odcisk, blokada 409) i premium → strona `/konsultacja`; **A3** Stripe zweryfikowany kluczem API (webhook poprawny, zero nieudanych, zero opłaconych do odzysku); **F1/F2** kwoty alimentacyjne poprawione ze źródła Operatora (świadczenie **500 zł**, kryterium **1665 zł** 2026); **przeciek modelu** zasłonięty (klient nie dostaje `_meta.model/konto/silnik`).
+
+**Otwarte — generator dokumentu (opracowanie + pismo):** ma być **własny w e-kancelarii** (nie Danaco Core CRS), zbudowany od podstaw na wzorze e-kancelarii. Czeka na 4 rozstrzygnięcia Operatora: format (DOCX/PDF), miejsce działania, struktura A–G wg art. 126–128 KPC (wymaga komparycji w silniku), marka na piśmie. Do tego czasu pobierany plik bez zmian. **F3/F4** (sygnatury III CZP 45/19, V ACa 1043/21) — do decyzji Operatora: poprawić czy usunąć.

@@ -70,6 +70,23 @@ Wdrozenie Workera **nie koliduje** z wydaniem witryny — mozna je robic niezale
 4. **Zmiana kontraktu miedzy Workerem a witryna idzie w dwoch krokach.** Najpierw luzniejsza strona, potem scislejsza. Przyklad z 02.09: wgrywanie plikow wymaga dzis istniejacej sprawy; wymog tokenu dostepu mozna dolozyc dopiero po wydaniu witryny, ktora ten token wysyla — odwrotna kolejnosc zerwalaby wgrywanie u wszystkich.
 5. **Zgodnosc wyrenderowanych stron nie dowodzi zgodnosci zrodel.** Trasy API nie generuja HTML.
 
+## Sprzatanie wydan
+
+Kazde wdrozenie tworzy katalog w `releases/` po ~30-90 MB (z `node_modules`). Przy
+serii wdrozen jednego dnia katalog rosnie do gigabajtow i puchnie kopia zapasowa.
+Po potwierdzeniu, ze biezace wydanie dziala, usun posrednie — zachowujac cztery:
+
+```bash
+BIEZACE=$(sudo readlink /srv/e-kancelaria/current | xargs basename)
+ZACHOWAJ="live prev $BIEZACE <jedno-poprzednie>"
+for d in $(sudo ls -1 /srv/e-kancelaria/releases/); do
+  case " $ZACHOWAJ " in *" $d "*) ;; *) sudo rm -rf "/srv/e-kancelaria/releases/$d";; esac
+done
+```
+
+**`live` (29.07) nie usuwac nigdy** — to kanoniczny punkt powrotu sprzed wszystkich
+zmian. Zostaw tez `prev`, biezace i jedno poprzednie wydanie.
+
 ## Wycofanie
 
 ```bash

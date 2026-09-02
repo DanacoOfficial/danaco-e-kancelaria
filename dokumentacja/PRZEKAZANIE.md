@@ -12,7 +12,7 @@ mark: Danaco Core CRS
 
 # Przekazanie — e-kancelaria.app
 
-Stan na 02.09.2026, godzina 03:35 UTC. Dwie sesje: audyt i naprawy z serwerow Danaco (01.09–02.09 00:30), nastepnie domkniecie strony Cloudflare tokenem dostepowym (02.09 01:00–01:35).
+Stan na 02.09.2026, godzina 04:00 UTC. Dwie sesje: audyt i naprawy z serwerow Danaco (01.09–02.09 00:30), nastepnie domkniecie strony Cloudflare tokenem dostepowym (02.09 01:00–01:35).
 
 ## 1. Czym jest ten produkt i gdzie stoi
 
@@ -269,7 +269,28 @@ Potwierdzenie w zapisie wyniku: `_meta.silnik = "code-cli"`, `_meta.model = "cla
 
 **Wersje Workera do cofniecia:** przed calym wieczorem `e9588ff9-7bd7-43ec-84f0-77a3e16fd981` (kod z 10.06), po naprawie pustej analizy `c4f3b684`, biezaca z silnikiem `d3aee16f-20c3-4b9f-bedf-663644f92419`.
 
-## 9. Decyzje czekajace na Operatora
+## 9. Potwierdzenie adresu e-mail — NAPRAWIONE 02.09, 04:00 UTC
+
+Operator zglosil zepsuty link „Aktywuj konto" z wiadomosci powitalnej. Diagnoza: `/potwierdz-email` nie sprawdzalo niczego samo — przerzucalo przegladarke na `api.e-kancelaria.app/auth/verify`. Przy prawidlowym tokenie bylo dobrze (303 na `/panel` z ciasteczkiem `ek_session` na `.e-kancelaria.app`), ale **kazde niepowodzenie zostawialo klienta na obcej domenie z surowym `{"error":"…"}`** — bez strony, bez marki, bez drogi powrotu. Dotyczylo to najzwyklejszych sytuacji: link kliniety drugi raz, starszy niz doba, uszkodzony przez program pocztowy.
+
+Naprawa w dwoch miejscach:
+
+- **Worker** (wersja `bc8e52ba`): `handleVerify` zamiast pieciu odpowiedzi JSON zwraca `303` na `${FRONTEND}/potwierdz-email?blad=<kod>`; kody: `nieprawidlowy`, `uzyty`, `wygasl`, `blad-sesji`, `brak-tokenu`. **Sciezka udana nietknieta.**
+- **Witryna** (wydanie `2026-09-02-potwierdzenie`): strona tlumaczy kody na komunikaty po polsku z przyciskiem do logowania. Zmiana powstala w drzewie `budowa-ekancelaria` (zapis `e27aa21`), wdrozyla ja sesja prowadzaca front — jej rytm wydan, nie nasz.
+
+Sprawdzone niezaleznie po wdrozeniu, tokeny tworzone wprost w bazie i posprzatane:
+
+| Sytuacja | Co widzi klient |
+|---|---|
+| token prawidlowy | `/panel`, 200, „Twoje konto", ciasteczko ustawione |
+| token uszkodzony | „Ten link jest nieprawidlowy" + „Popros o nowy link" |
+| token uzyty drugi raz | „Ten link zostal juz uzyty. Twoje konto jest aktywne" |
+| token starszy niz doba | „Link stracil waznosc" |
+| wejscie bez linku | „Brak tokenu" |
+
+Przy okazji potwierdzone: **poczta do klienta dochodzi** (Resend). To zamyka pozycje, ktorej wczesniej nie dalo sie zweryfikowac z serwerow.
+
+## 10. Decyzje czekajace na Operatora
 
 1. **Usuniecie `p24` ze ZRODEL witryny (§ 7)** — pozycja pierwsza, decyzja juz podjeta (Przelewy24 nie ma i nie bedzie). Do czasu poprawki w zrodle kazde wdrozenie blokuje sprzedaz na czas do przebiegu straznika. Nalezy do sesji prowadzacej front.\n2. **Pomiar (§ 5.2)** — podpiac odbiornik zdarzen lejka; bez tego kazda zmiana formularza to zgadywanie. Wymaga zrodel witryny.
 3. **Obciazenie abonamentu** — analiza kazdego klienta idzie teraz z konta support@danaco-core.pl, ktore ma limity sesyjne. Przy wiekszym ruchu trzeba obserwowac `analizy_cli` (wpisy `limit_konta`) i zdecydowac, czy zwiekszac limit rownoleglych (dzis 2), czy dokupic przepustowosc.
@@ -277,7 +298,7 @@ Potwierdzenie w zapisie wyniku: `_meta.silnik = "code-cli"`, `_meta.model = "cla
 5. **Limity zadan** — warianty: (a) podniesc plan strefy z Free, (b) oddac jedyne wolne miejsce regule API kosztem `Leaked credential check`, (c) zrobic limitowanie w kodzie Workera (dzis licznik siedzi w pamieci jednej instancji i nie dziala — 40 rownoleglych zadan przeszlo bez jednej odpowiedzi 429), (d) zostawic.
 6. **Token Cloudflare** — token roboczy wygasa **04.09.2026 00:00 UTC**. Po zakonczeniu prac uniewaznic go w panelu; token nadrzedny `API key` zostawic albo tez uniewaznic.
 
-## 10. Zaplanowany bieg kontrolny
+## 11. Zaplanowany bieg kontrolny
 
 Na 02.09.2026 o 02:20 UTC zaplanowany jest jednorazowy bieg pelnej analizy na koncie **support@danaco-core.pl** (reset limitu sesyjnego o 02:10 UTC). Jednostka: `ekancelaria-kontrola-core.timer` na `danaco-data`. Wynik:
 
@@ -287,11 +308,11 @@ cat /srv/danaco/ekancelaria-cli/kontrola-konta-core.txt
 
 Oczekiwany zapis: `OK konto=.claude model=claude-sonnet-5 ustalen=… czas_ms=…`. Zapis `NIEUDANE: limit_konta` oznacza, ze konto nadal jest na limicie. Jednostka jest przejsciowa (`systemd-run`) i **nie przetrwa restartu serwera**; powtorka recznie: `/srv/danaco/monitoring-ekancelaria/kontrola-konta-core.sh`.
 
-## 11. Slad po pracach — usuniety
+## 12. Slad po pracach — usuniety
 
 Obie sprawy kontrolne skasowane z D1 02.09 o 01:30 UTC, kopia wierszy w `dokumentacja/usuniete-sprawy-kontrolne-20260902.json`. Sprawa z kontroli sciezki zakupu, zalozone przy niej konto klienta i link logowania usuniete o 01:42; kopia z pelnym wynikiem w `dokumentacja/kontrola-sciezki-zakupu-20260902.json`. Kontrolna sesja platnosci w Stripe wygaszona recznie. Trzy nieoplacone sesje Stripe z kontroli sciezki platnosci wygasaja samoczynnie.
 
-## 12. Pulapki, o ktorych trzeba pamietac
+## 13. Pulapki, o ktorych trzeba pamietac
 
 1. **Zasoby poza aplikacja.** `apple-icon.png` oraz tla stron sa serwowane przez nginx z `/var/www/e-kancelaria-statyczne`, z pominieciem Next.js. Po kazdym wdrozeniu nowej wersji witryny sprawdzic, czy oryginaly w `public/` sie nie zmienily.
 2. **HTTP/2 objelo caly serwer.** Wlaczenie `http2 on` w vhoscie e-kancelarii dziala na calym gniezdzie 443 `danaco-web`, wiec korzystaja z niego rowniez pozostale witryny tej maszyny. Sprawdzone, wszystkie odpowiadaja poprawnie.
@@ -302,7 +323,7 @@ Obie sprawy kontrolne skasowane z D1 02.09 o 01:30 UTC, kopia wierszy w `dokumen
 7. **Nazwa sekretu to nie miejsce na wartosc.** Zob. § 3.1 — jeden bledny wpis w `wrangler secret put` kosztowal miesiace niedzialajacej sciezki platnosci. Po kazdej zmianie sekretu sprawdzac liste nazw.
 8. **Tryb pracy.** Zmiany wylacznie na wyrazne polecenie Operatora. Diagnozy i odpowiedzi bez ograniczen.
 
-## 13. Punkty wejscia
+## 14. Punkty wejscia
 
 | Co | Gdzie |
 |---|---|

@@ -12,6 +12,9 @@ mark: Danaco Core CRS
 
 # Przekazanie prowadzenia — e-kancelaria.app
 
+> **Prowadzenie laczne od 02.09.2026:** punktem wejscia jest `/srv/danaco/PROWADZENIE-ekancelaria.md`. Ten dokument pozostaje pakietem szczegolowym swojego nurtu.
+
+
 Stan na 02.09.2026, 04:15 UTC. Dokument zastepuje wszystkie wczesniejsze wersje.
 
 ## 0. Pierwsze piec minut

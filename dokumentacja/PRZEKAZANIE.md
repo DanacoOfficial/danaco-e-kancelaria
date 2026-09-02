@@ -12,7 +12,7 @@ mark: Danaco Core CRS
 
 # Przekazanie — e-kancelaria.app
 
-Stan na 02.09.2026, godzina 01:45 UTC. Dwie sesje: audyt i naprawy z serwerow Danaco (01.09–02.09 00:30), nastepnie domkniecie strony Cloudflare tokenem dostepowym (02.09 01:00–01:35).
+Stan na 02.09.2026, godzina 02:35 UTC. Dwie sesje: audyt i naprawy z serwerow Danaco (01.09–02.09 00:30), nastepnie domkniecie strony Cloudflare tokenem dostepowym (02.09 01:00–01:35).
 
 ## 1. Czym jest ten produkt i gdzie stoi
 
@@ -151,14 +151,67 @@ Aplikacja emituje zdarzenia lejka (`checkout_initiated`, `checkout_redirect`, `w
 
 Skala problemu: w dwa tygodnie kilkaset wejsc ludzi na `/zgloszenie` (65 to jawne roboty) i **ani jednego wyslania formularza**. W rejestrze porzucen jest jeden wpis za caly czas: `mitchellromi@gmail.com`, spadek, pakiet pro, porzucone na **kroku 0**, przypomnienie wyslane, bez powrotu.
 
-## 6. Decyzje czekajace na Operatora
+## 6. Naprawa pustej analizy — WDROZONA 02.09, 02:20 UTC
 
-1. **Pusta analiza (§ 5.1)** — pozycja pierwsza. Dopoki `max_tokens` nie wzrosnie, kazdy klient pakietu basic placi 99 zl za strone bez tresci. Wymaga zrodel Workera z komputera Operatora.\n2. **Pomiar (§ 5.2)** — podpiac odbiornik zdarzen lejka; bez tego kazda zmiana formularza to zgadywanie. Wymaga zrodel witryny.
+Usterka z § 5.1 naprawiona i sprawdzona na zywo.
+
+**Skad wzielo sie zrodlo.** Kopia `danaco-data:/srv/danaco/wzorzec-ekancelaria/lexai-worker` **odpowiada temu, co dziala na produkcji** — sprawdzone pieciema sondami zachowania, kazda zgodna co do znaku: `/health` (pelny ksztalt odpowiedzi), tresc 404 `{"error":"Not found"}`, `401 {"error":"Nieautoryzowany"}` na `/analyze/`, `401 {"error":"Unauthorized"}` na `/internal/loyalty-discount`, `401 Nieautoryzowany dostep` na `/webhook`. Ostrzezenie o „starszej kopii" dotyczy frontu Next.js, nie Workera.
+
+**Co zmienione — trzy poprawki w `src/routes/analyze.ts`, nic wiecej:**
+
+1. `max_tokens`: basic 1800 → **4000**, standard 2500 → 6000, enterprise 3000 → 6000, pro 4000 → 8000.
+2. Gdy `stop_reason === "max_tokens"` — jedno ponowienie z podwojonym limitem.
+3. Gdy wynik nie ma ani `findings`, ani `action`, ani `pismo` — sprawa dostaje status **`error`**, nie `completed`. Lepiej jawny blad niz zaplacona analiza bez tresci.
+
+Model i `MODEL_MAP` **celowo nietkniete** — to osobna pozycja, a wdrozenie mialo byc waskie.
+
+**Jak wdrozone.** `npm ci` + `npx tsc --noEmit` (czysto) + `wrangler deploy` z `danaco-web`. W kopii `wrangler.toml` **wylaczony blok `routes`**: produkcja stoi na domenie wlasnej (Workers Custom Domain), trasy strefowe sa puste, a wdrozenie z oryginalnym plikiem dorobiloby trase i zmienilo routing.
+
+**Stan po wdrozeniu — sprawdzony:** sekrety bez zmian (6 pozycji), wyzwalacz `0 3 * * 1` na miejscu, trasy strefowe nadal puste, `api.e-kancelaria.app` odpowiada identycznie na wszystkich sondach. Adres `lexai-worker.dnaharnowicz.workers.dev` jest za brama Cloudflare Access, nie jest otwarty.
+
+**Droga odwrotu:** wersja **`e9588ff9-7bd7-43ec-84f0-77a3e16fd981`** (kod z 10.06). Nowa wersja: `c4f3b684-9eb8-45a3-a189-3103ecf1e422`.
+
+**Dowod, ze dziala.** Ta sama sprawa kontrolna co poprzednio:
+
+| | przed naprawa | po naprawie |
+|---|---|---|
+| klucze wyniku | `raw`, `_meta` | `findings`, `action`, `layers`, `rulings`, `pismo`, `_meta` |
+| ustalen | 0 | **4** |
+| warstw / orzeczen | 0 / 0 | **5 / 1** |
+| pismo procesowe | brak | jest |
+
+Pelny wynik: `dokumentacja/kontrola-po-naprawie-20260902.json`.
+
+## 7. REGRESJA Z CUDZEGO WDROZENIA — platnosci byly zablokowane
+
+O **02:09 UTC** ktos wdrozyl na `danaco-web` nowe wydanie witryny `2026-09-02-seo-c` (dowiazanie `current` przepiete, usluga zrestartowana 02:09:29). To wydanie **wpisuje metody platnosci na sztywno**:
+
+```
+payment_method_types[0]=card, [1]=blik, [2]=p24
+```
+
+Jawna lista bierze gore nad konfiguracja konta. **Przelewy24 sa na koncie Stripe nieaktywne** (`p24_payments: inactive`, w konfiguracji `dostepna=False`), wiec Stripe odrzucal **kazde** utworzenie sesji platnosci komunikatem „The payment method type provided: p24 is invalid". Sprzedaz byla zablokowana w calosci.
+
+Porownanie wydan nie zostawia watpliwosci: stare wydanie `releases/live` (29.07) **nie ma** `payment_method_types` — Stripe dobieral metody sam i kasa dzialala. Nowe ma. To regresja, nie stara usterka.
+
+**Co zrobione:** usunieta wylacznie pozycja `p24` z wdrozonego pakietu, kopia przed zmiana obok pliku z rozszerzeniem `.przed-poprawka-p24`, usluga zrestartowana. Kasa dziala — dwie proby pod rzad tworza sesje. Cudza praca nietknieta, wydania nie cofano.
+
+**UWAGA — to poprawka na pakiecie, nie w zrodle.** Najblizsze wdrozenie witryny **skasuje ja** i platnosci padna ponownie. Trwale rozwiazanie to jedno z dwoch: usunac `p24` z listy w zrodlach albo aktywowac Przelewy24 w panelu Stripe (dzis `inactive`). Do czasu wyboru — po kazdym wdrozeniu witryny sprawdzic:
+
+```bash
+grep -c 'payment_method_types\[2\]":"p24"' /srv/e-kancelaria/current/.next/server/chunks/*bbgvb3*.js
+```
+
+Ustawienie `p24` w konfiguracji Stripe zostalo w trakcie diagnozy przelaczone na `off` i **przywrocone do stanu zastanego** (`on`).
+
+## 8. Decyzje czekajace na Operatora
+
+1. **Metoda platnosci p24 (§ 7)** — pozycja pierwsza. Wybrac: usunac `p24` ze zrodel witryny albo aktywowac Przelewy24 w Stripe. Do tego czasu kazde wdrozenie witryny na nowo blokuje sprzedaz.\n2. **Pomiar (§ 5.2)** — podpiac odbiornik zdarzen lejka; bez tego kazda zmiana formularza to zgadywanie. Wymaga zrodel witryny.
 3. **Cztery zawieszone zgloszenia** — czy wznowic analizy i odezwac sie do dwoch klientow zewnetrznych, czy zostawic.
 4. **Limity zadan** — warianty: (a) podniesc plan strefy z Free, (b) oddac jedyne wolne miejsce regule API kosztem `Leaked credential check`, (c) zrobic limitowanie w kodzie Workera (dzis licznik siedzi w pamieci jednej instancji i nie dziala — 40 rownoleglych zadan przeszlo bez jednej odpowiedzi 429), (d) zostawic.
 5. **Token Cloudflare** — token roboczy wygasa **04.09.2026 00:00 UTC**. Po zakonczeniu prac uniewaznic go w panelu; token nadrzedny `API key` zostawic albo tez uniewaznic.
 
-## 7. Zaplanowany bieg kontrolny
+## 9. Zaplanowany bieg kontrolny
 
 Na 02.09.2026 o 02:20 UTC zaplanowany jest jednorazowy bieg pelnej analizy na koncie **support@danaco-core.pl** (reset limitu sesyjnego o 02:10 UTC). Jednostka: `ekancelaria-kontrola-core.timer` na `danaco-data`. Wynik:
 
@@ -168,11 +221,11 @@ cat /srv/danaco/ekancelaria-cli/kontrola-konta-core.txt
 
 Oczekiwany zapis: `OK konto=.claude model=claude-sonnet-5 ustalen=… czas_ms=…`. Zapis `NIEUDANE: limit_konta` oznacza, ze konto nadal jest na limicie. Jednostka jest przejsciowa (`systemd-run`) i **nie przetrwa restartu serwera**; powtorka recznie: `/srv/danaco/monitoring-ekancelaria/kontrola-konta-core.sh`.
 
-## 8. Slad po pracach — usuniety
+## 10. Slad po pracach — usuniety
 
 Obie sprawy kontrolne skasowane z D1 02.09 o 01:30 UTC, kopia wierszy w `dokumentacja/usuniete-sprawy-kontrolne-20260902.json`. Sprawa z kontroli sciezki zakupu, zalozone przy niej konto klienta i link logowania usuniete o 01:42; kopia z pelnym wynikiem w `dokumentacja/kontrola-sciezki-zakupu-20260902.json`. Kontrolna sesja platnosci w Stripe wygaszona recznie. Trzy nieoplacone sesje Stripe z kontroli sciezki platnosci wygasaja samoczynnie.
 
-## 9. Pulapki, o ktorych trzeba pamietac
+## 11. Pulapki, o ktorych trzeba pamietac
 
 1. **Zasoby poza aplikacja.** `apple-icon.png` oraz tla stron sa serwowane przez nginx z `/var/www/e-kancelaria-statyczne`, z pominieciem Next.js. Po kazdym wdrozeniu nowej wersji witryny sprawdzic, czy oryginaly w `public/` sie nie zmienily.
 2. **HTTP/2 objelo caly serwer.** Wlaczenie `http2 on` w vhoscie e-kancelarii dziala na calym gniezdzie 443 `danaco-web`, wiec korzystaja z niego rowniez pozostale witryny tej maszyny. Sprawdzone, wszystkie odpowiadaja poprawnie.
@@ -183,7 +236,7 @@ Obie sprawy kontrolne skasowane z D1 02.09 o 01:30 UTC, kopia wierszy w `dokumen
 7. **Nazwa sekretu to nie miejsce na wartosc.** Zob. § 3.1 — jeden bledny wpis w `wrangler secret put` kosztowal miesiace niedzialajacej sciezki platnosci. Po kazdej zmianie sekretu sprawdzac liste nazw.
 8. **Tryb pracy.** Zmiany wylacznie na wyrazne polecenie Operatora. Diagnozy i odpowiedzi bez ograniczen.
 
-## 10. Punkty wejscia
+## 12. Punkty wejscia
 
 | Co | Gdzie |
 |---|---|

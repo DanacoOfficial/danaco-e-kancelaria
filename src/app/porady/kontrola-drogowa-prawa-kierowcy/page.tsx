@@ -18,7 +18,7 @@ import SekcjaFaq from "@/components/seo/SekcjaFaq";
 /* ─── METADATA ──────────────────────────────────────────────────────────── */
 
 export const metadata: Metadata = {
-  title: "Kontrola drogowa — Twoje prawa jako kierowcy (co policjant może, a czego nie)",
+  title: "Kontrola drogowa",
   description:
     "Kontrola drogowa 2026 — co policjant musi, a co może? Jakie masz prawa, czy musisz dmuchać, kiedy możesz odmówić zeznań. Kompletny przewodnik kierowcy.",
   keywords: [

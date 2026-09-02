@@ -32,7 +32,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const p = precedensyBySlug[slug];
   if (!p) return { title: "Precedens nie znaleziony" };
 
-  const title = `${p.signature} — ${p.title} | Biblioteka Precedensów`;
+  // Sufiks marki dokleja szablon w layoutcie — tu go nie powtarzamy.
+  const pelny = `${p.signature} — ${p.title}`;
+  const title = pelny.length > 46 ? `${p.signature} — ${p.title.slice(0, 43 - p.signature.length)}…` : pelny;
   const description = p.thesis.slice(0, 155);
   const url = `https://e-kancelaria.app/precedensy/${slug}`;
 

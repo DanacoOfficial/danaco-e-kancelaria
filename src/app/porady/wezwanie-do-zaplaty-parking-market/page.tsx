@@ -19,7 +19,7 @@ import SekcjaFaq from "@/components/seo/SekcjaFaq";
 /* ─── METADATA ──────────────────────────────────────────────────────────── */
 
 export const metadata: Metadata = {
-  title: "Wezwanie do zapłaty za parking pod marketem — czy musisz płacić?",
+  title: "Wezwanie do zapłaty za parking pod marketem",
   description:
     "APCOA, City Parking Group wysyła wezwanie na 500 zł za parking pod Lidlem czy Biedronką? W większości przypadków nie musisz płacić. Poznaj swoje prawa.",
   keywords: [
@@ -35,7 +35,7 @@ export const metadata: Metadata = {
     canonical: "https://e-kancelaria.app/porady/wezwanie-do-zaplaty-parking-market",
   },
   openGraph: {
-    title: "Wezwanie za parking pod marketem — czy musisz płacić?",
+    title: "Wezwanie za parking pod marketem",
     description:
       "APCOA, City Parking Group wysyła wezwanie na 500 zł? W większości przypadków nie musisz płacić. Poznaj swoje prawa.",
     url: "https://e-kancelaria.app/porady/wezwanie-do-zaplaty-parking-market",
@@ -53,7 +53,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Wezwanie za parking pod marketem — czy musisz płacić?",
+    title: "Wezwanie za parking pod marketem",
     description: "Dostałeś wezwanie na 500 zł? W większości przypadków nie musisz płacić. Poznaj prawa.",
     images: ["https://e-kancelaria.app/og-image.png"],
   },

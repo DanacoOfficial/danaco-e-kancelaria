@@ -18,7 +18,7 @@ import SekcjaFaq from "@/components/seo/SekcjaFaq";
 /* ─── METADATA ──────────────────────────────────────────────────────────── */
 
 export const metadata: Metadata = {
-  title: "Przyjmować mandat za przekroczenie prędkości? Kiedy tak, kiedy nie",
+  title: "Przyjmować mandat za przekroczenie prędkości?",
   description:
     "Mandat za prędkość 2026 — kiedy odmówić, kiedy przyjąć. Taryfikator, punkty karne, sprawa w sądzie. Poznaj obowiązujące prawo i podejmij świadomą decyzję.",
   keywords: [
@@ -34,7 +34,7 @@ export const metadata: Metadata = {
     canonical: "https://e-kancelaria.app/porady/mandat-za-przekroczenie-predkosci",
   },
   openGraph: {
-    title: "Przyjmować mandat za przekroczenie prędkości? Kiedy tak, kiedy nie",
+    title: "Przyjmować mandat za przekroczenie prędkości?",
     description:
       "Kiedy odmówić mandatu, kiedy przyjąć. Taryfikator, punkty karne, sprawa w sądzie. Poznaj obowiązujące prawo.",
     url: "https://e-kancelaria.app/porady/mandat-za-przekroczenie-predkosci",

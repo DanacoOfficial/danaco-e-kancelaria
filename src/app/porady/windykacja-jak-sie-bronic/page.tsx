@@ -21,7 +21,7 @@ import SekcjaFaq from "@/components/seo/SekcjaFaq";
 /* ─── METADATA ──────────────────────────────────────────────────────────── */
 
 export const metadata: Metadata = {
-  title: "Windykacja — jak się bronić (przedawnienie, prawa dłużnika) 2026",
+  title: "Windykacja",
   description:
     "Firma windykacyjna straszy? Sprawdź czy dług nie jest przedawniony (6 lat / 3 lata). 7 sposobów obrony, wzór odpowiedzi, prawa dłużnika 2026. Pomoc online od 99 zł.",
   keywords: [
@@ -36,7 +36,7 @@ export const metadata: Metadata = {
     canonical: "https://e-kancelaria.app/porady/windykacja-jak-sie-bronic",
   },
   openGraph: {
-    title: "Windykacja — jak się bronić (przedawnienie, prawa dłużnika) 2026",
+    title: "Windykacja",
     description:
       "Sprawdź czy dług nie jest przedawniony (6 lat / 3 lata). 7 sposobów obrony, wzór odpowiedzi, prawa dłużnika. Pomoc prawna online od 99 zł.",
     url: "https://e-kancelaria.app/porady/windykacja-jak-sie-bronic",
@@ -54,7 +54,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Windykacja — jak się bronić (przedawnienie, prawa dłużnika)",
+    title: "Windykacja",
     description: "Sprawdź przedawnienie (6 lat). 7 sposobów obrony przed windykatorem. Pomoc od 99 zł.",
     images: ["https://e-kancelaria.app/og-image.png"],
   },

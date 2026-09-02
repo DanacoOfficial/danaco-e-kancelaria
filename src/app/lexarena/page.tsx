@@ -32,7 +32,7 @@ import { breadcrumbSchema } from "@/lib/schema";
 import { JusticeIcon, StampIcon, ParagraphIcon } from "@/components/icons/LegalIcons";
 
 export const metadata: Metadata = {
-  title: "LexArena — Symulator Rozprawy AI | Pierwszy w Polsce",
+  title: "LexArena",
   description:
     "Przygotuj się do własnej rozprawy z AI-sędzią i AI-przeciwnikiem. Scoring szans, skrypt odpowiedzi, raport PDF. Start Q3 2026 — zapisz się na listę i zgarnij 40% rabatu.",
   keywords: [
@@ -47,7 +47,7 @@ export const metadata: Metadata = {
   ],
   alternates: { canonical: "https://e-kancelaria.app/lexarena" },
   openGraph: {
-    title: "LexArena — pierwszy w Polsce symulator rozprawy AI",
+    title: "LexArena",
     description:
       "Trenuj przed własną rozprawą. AI-sędzia, AI-przeciwnik, raport PDF ze szansami na wygraną. Start Q3 2026, early-access 40% rabatu.",
     url: "https://e-kancelaria.app/lexarena",

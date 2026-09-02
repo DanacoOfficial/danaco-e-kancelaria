@@ -21,7 +21,7 @@ import SekcjaFaq from "@/components/seo/SekcjaFaq";
 /* ─── METADATA ──────────────────────────────────────────────────────────── */
 
 export const metadata: Metadata = {
-  title: "Sprzeciw od nakazu zapłaty 2026 — wzór, 14 dni, krok po kroku",
+  title: "Sprzeciw od nakazu zapłaty 2026",
   description:
     "Masz 14 dni na sprzeciw od nakazu zapłaty. Wzór pisma, lista zarzutów (przedawnienie, brak umowy), najczęstsze błędy. Gotowe pismo procesowe AI w 15 min, od 99 zł.",
   keywords: [
@@ -37,7 +37,7 @@ export const metadata: Metadata = {
     canonical: "https://e-kancelaria.app/porady/sprzeciw-od-nakazu-zaplaty",
   },
   openGraph: {
-    title: "Sprzeciw od nakazu zapłaty 2026 — wzór, 14 dni, krok po kroku",
+    title: "Sprzeciw od nakazu zapłaty 2026",
     description:
       "14 dni na sprzeciw. Wzór pisma, lista zarzutów (przedawnienie, brak umowy), najczęstsze błędy. Pomoc prawna online od 99 zł.",
     url: "https://e-kancelaria.app/porady/sprzeciw-od-nakazu-zaplaty",
@@ -606,7 +606,7 @@ export default function SprzeciwOdNakazuZaplatyPage() {
                         desc: "Sprzeciw złożony do niewłaściwego sądu lub bez sygnatury akt może zostać odrzucony jako obarczony brakiem formalnym. Sygnatura widnieje na nakazie zapłaty.",
                       },
                       {
-                        title: "Brak uzasadnienia — samo &quot;nie zgadzam się&quot;",
+                        title: "Brak uzasadnienia",
                         desc: "Samo zaprzeczenie bez wskazania konkretnych zarzutów jest prawnie nieskuteczne. Musisz podać podstawy: czy kwota jest błędna, czy roszczenie jest przedawnione, czy zobowiązanie zostało już wykonane.",
                       },
                       {

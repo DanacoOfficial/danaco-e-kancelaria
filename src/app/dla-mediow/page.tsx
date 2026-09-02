@@ -22,7 +22,7 @@ import MediaContactForm from "@/components/form/MediaContactForm";
 import { breadcrumbSchema } from "@/lib/schema";
 
 export const metadata: Metadata = {
-  title: "Strefa dla mediów — kontakt prasowy, press kit, wypowiedzi",
+  title: "Strefa dla mediów",
   description:
     "Kontakt prasowy e-kancelaria.app: wywiady z założycielem, komentarze eksperckie, press kit, dane rynkowe z Legal Atlas. Odpowiadamy w 24h, w pilnych sprawach w 4h.",
   keywords: [

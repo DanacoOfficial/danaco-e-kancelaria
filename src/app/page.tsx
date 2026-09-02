@@ -23,12 +23,12 @@ const FAQSection    = dynamic(() => import("@/components/landing/FAQSection"));
 const FinalCTA      = dynamic(() => import("@/components/landing/FinalCTA"));
 
 export const metadata: Metadata = {
-  title: "Pomoc prawna online — pozew, rozwód, nakaz zapłaty od 99 zł",
+  title: "Pomoc prawna online",
   description:
     "Pomoc prawna online w całej Polsce. Pozew, rozwód, alimenty, sprzeciw od nakazu zapłaty, analiza umów. Gotowe pismo procesowe w 15 minut od 99 zł. Bez rejestracji.",
   alternates: { canonical: "https://e-kancelaria.app" },
   openGraph: {
-    title: "Pomoc prawna online — pozew, rozwód, nakaz zapłaty od 99 zł",
+    title: "Pomoc prawna online",
     description:
       "Gotowe pismo procesowe w 15 minut. Rozwód, alimenty, nakaz zapłaty, podział majątku, analiza umów — bez wizyty u prawnika.",
     url: "https://e-kancelaria.app",

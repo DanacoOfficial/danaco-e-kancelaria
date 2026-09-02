@@ -6,7 +6,7 @@ import Footer from "@/components/layout/Footer";
 import { breadcrumbSchema } from "@/lib/schema";
 
 export const metadata: Metadata = {
-  title: "Już wkrótce — LexArena, Legal Atlas, Pro Bono, Precedensy",
+  title: "Już wkrótce",
   description:
     "Cztery inicjatywy, które zmienią pomoc prawną w Polsce: LexArena (symulator rozprawy AI), Legal Atlas (mapa ryzyk), Pro Bono Layer (darmowa pomoc), Biblioteka Precedensów.",
   alternates: { canonical: "https://e-kancelaria.app/wkrotce" },

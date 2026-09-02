@@ -35,7 +35,7 @@ export const metadata: Metadata = {
     canonical: "https://e-kancelaria.app/porady/reklamacja-konsumenta",
   },
   openGraph: {
-    title: "Reklamacja towaru — jak skutecznie złożyć — e-kancelaria.app",
+    title: "Reklamacja towaru — jak skutecznie złożyć",
     description:
       "Rękojmia czy gwarancja? Poznaj swoje prawa konsumenta i złóż skuteczną reklamację. Gotowe pismo w kilka minut.",
     url: "https://e-kancelaria.app/porady/reklamacja-konsumenta",
@@ -776,7 +776,7 @@ export default function ReklamacjaKonsumentaPage() {
                         desc: "To najczęstszy błąd konsumentów. Rękojmia obciąża sprzedawcę — to on jest Twoim partnerem umowy sprzedaży. Producent odpowiada jedynie w ramach gwarancji (jeśli ją udzielił). Składając reklamację u producenta, tracisz czas i pozwalasz sprzedawcy unikać odpowiedzialności.",
                       },
                       {
-                        title: "Przekonanie, że bez paragonu nie można reklamować",
+                        title: "Przekonanie",
                         desc: "Paragon to tylko jeden z wielu dowodów zakupu. Równie skuteczne są: wyciąg z konta bankowego, potwierdzenie przelewu, e-mail z potwierdzeniem zamówienia, zapis w historii zakupów na koncie klienta, a nawet zeznanie świadka. Sprzedawca nie ma prawa odmówić przyjęcia reklamacji z powodu braku paragonu.",
                       },
                       {

@@ -36,7 +36,7 @@ export const metadata: Metadata = {
     canonical: "https://e-kancelaria.app/porady/odszkodowanie-za-wypadek",
   },
   openGraph: {
-    title: "Odszkodowanie za wypadek — jak uzyskać więcej | e-kancelaria.app",
+    title: "Odszkodowanie za wypadek",
     description:
       "Ubezpieczyciel zaniża odszkodowanie? Sprawdź, co Ci się należy po wypadku i jak skutecznie odwołać się od decyzji.",
     url: "https://e-kancelaria.app/porady/odszkodowanie-za-wypadek",
@@ -631,7 +631,7 @@ export default function OdszkodowanieZaWypadekPage() {
                       },
                       {
                         num: "05",
-                        title: "Rozważ skargę do Rzecznika Finansowego lub pozew",
+                        title: "Rozważ skargę do Rzecznika Finansowego lub",
                         desc: "Jeśli ubezpieczyciel podtrzyma swoją decyzję — masz dwie dalsze ścieżki. Pierwsza: wniosek do Rzecznika Finansowego o interwencję (bezpłatna, Rzecznik wydaje opinię prawną i występuje do ubezpieczyciela). Druga: pozew do sądu cywilnego — droższy, ale najskuteczniejszy sposób na uzyskanie pełnego odszkodowania. Sądy zasądzają kwoty wielokrotnie wyższe od propozycji ubezpieczycieli.",
                       },
                     ].map((step) => (

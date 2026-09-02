@@ -18,12 +18,12 @@ import {
 } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "Dla firm — API, white-label, licencja B2B analizy prawnej",
+  title: "Dla firm",
   description:
     "Integracja API, white-label lub licencja B2B dla firm i działów prawnych. Automatyczna analiza umów, wsparcie procesowe, własny branding. Indywidualna wycena.",
   alternates: { canonical: "https://e-kancelaria.app/dla-firm" },
   openGraph: {
-    title: "Dla firm — pomoc prawna jako API i white-label | e-kancelaria.app",
+    title: "Dla firm",
     description:
       "Integracja API, white-label lub licencja B2B. Zmniejsz czas prawników poświęcany na rutynowe analizy. Indywidualna wycena.",
     url: "https://e-kancelaria.app/dla-firm",

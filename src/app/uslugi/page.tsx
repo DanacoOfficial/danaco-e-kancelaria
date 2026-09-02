@@ -10,7 +10,7 @@ import { topics } from "@/data/topics";
 /* ─── METADATA ──────────────────────────────────────────────────────────── */
 
 export const metadata: Metadata = {
-  title: "Usługi prawne — pełna mapa pomocy prawnej online w Polsce",
+  title: "Usługi prawne",
   description:
     "Pełna lista usług prawnych e-kancelaria.app: rozwód, alimenty, sprzeciw od nakazu zapłaty, sprawa spadkowa, prawo pracy, windykacja, pisma procesowe — w 15 miastach w Polsce.",
   keywords: [
@@ -22,7 +22,7 @@ export const metadata: Metadata = {
   ],
   alternates: { canonical: "https://e-kancelaria.app/uslugi" },
   openGraph: {
-    title: "Usługi prawne — pełna mapa pomocy prawnej online",
+    title: "Usługi prawne",
     description:
       "Pełna lista usług prawnych e-kancelaria.app w 15 miastach. Sprzeciw od nakazu zapłaty, rozwód, alimenty, spadki, pisma procesowe — gotowe pisma online od 249 zł.",
     url: "https://e-kancelaria.app/uslugi",

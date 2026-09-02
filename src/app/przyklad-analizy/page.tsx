@@ -7,7 +7,7 @@ import { breadcrumbSchema } from "@/lib/schema";
 import { StampIcon, ParagraphIcon } from "@/components/icons/LegalIcons";
 
 export const metadata: Metadata = {
-  title: "Przykład analizy prawnej — co dokładnie otrzymujesz",
+  title: "Przykład analizy prawnej",
   description:
     "Pełny przykład analizy prawnej generowanej przez e-kancelaria.app — sprzeciw od nakazu zapłaty, apelacja, pismo procesowe. Bez loginu, bez maila.",
   alternates: { canonical: "https://e-kancelaria.app/przyklad-analizy" },

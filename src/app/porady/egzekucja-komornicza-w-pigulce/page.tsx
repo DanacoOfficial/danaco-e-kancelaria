@@ -21,8 +21,7 @@ import SekcjaFaq from "@/components/seo/SekcjaFaq";
 /* ─── METADATA ───────────────────────────────────────────────── */
 
 export const metadata: Metadata = {
-  title:
-    "Egzekucja komornicza w pigułce — prawa dłużnika, kwoty wolne, skarga — e-kancelaria.app",
+  title: "Egzekucja komornicza w pigułce",
   description:
     "Egzekucja komornicza 2026: co komornik może zająć, kwoty wolne od egzekucji, skarga na czynności komornika (7 dni), przedawnienie, powództwo przeciwegzekucyjne. Praktyczny poradnik.",
   keywords: [
@@ -41,7 +40,7 @@ export const metadata: Metadata = {
     canonical: "https://e-kancelaria.app/porady/egzekucja-komornicza-w-pigulce",
   },
   openGraph: {
-    title: "Egzekucja komornicza w pigułce — prawa dłużnika i co komornik może zająć",
+    title: "Egzekucja komornicza w pigułce",
     description:
       "Kompletny przewodnik: kwoty wolne od egzekucji, skarga na komornika w 7 dni, powództwo przeciwegzekucyjne, przedawnienie roszczeń.",
     url: "https://e-kancelaria.app/porady/egzekucja-komornicza-w-pigulce",
@@ -1014,17 +1013,17 @@ export default function EgzekucjaKomorniczaPage() {
                     {[
                       {
                         num: "01",
-                        title: "Powództwo opozycyjne (przeciwegzekucyjne) — art. 840 KPC",
+                        title: "Powództwo opozycyjne (przeciwegzekucyjne)",
                         desc: "Dłużnik może w drodze powództwa żądać pozbawienia tytułu wykonawczego wykonalności w całości lub części albo jego ograniczenia, jeżeli: (1) przeczy zdarzeniom, na których oparto klauzulę wykonalności (np. doręczenie nakazu było fikcyjne), (2) po powstaniu tytułu egzekucyjnego nastąpiło zdarzenie, wskutek którego zobowiązanie wygasło albo nie może być egzekwowane (np. spłata, potrącenie, przedawnienie), (3) tytułem jest akt notarialny, a dłużnik zaprzecza zdarzeniom, które stanowiły podstawę.",
                       },
                       {
                         num: "02",
-                        title: "Powództwo ekscydencyjne (ekskludencyjne) — art. 841 KPC",
+                        title: "Powództwo ekscydencyjne (ekskludencyjne)",
                         desc: "Środek osoby trzeciej. Jeżeli osoba trzecia twierdzi, że zajęta rzecz należy do niej, a nie do dłużnika, może żądać zwolnienia rzeczy spod egzekucji. Termin: miesiąc od dnia dowiedzenia się o zajęciu. Przykład: żona dłużnika, której samochód stanowi jej majątek osobisty (sprzed małżeństwa), a został zajęty u męża.",
                       },
                       {
                         num: "03",
-                        title: "Powództwo o ustalenie nieistnienia obowiązku — art. 843 KPC",
+                        title: "Powództwo o ustalenie nieistnienia obowiązku",
                         desc: "Małżonek dłużnika może żądać ograniczenia egzekucji do określonych składników majątkowych albo pozbawienia jej dopuszczalności, powołując się np. na rozdzielność majątkową albo na fakt, że dług powstał bez jego zgody.",
                       },
                     ].map((step) => (
@@ -1205,7 +1204,7 @@ export default function EgzekucjaKomorniczaPage() {
                     {[
                       {
                         num: "01",
-                        title: "Odbierz korespondencję — nie chowaj jej do szuflady",
+                        title: "Odbierz korespondencję",
                         desc: "Nieodbieranie listów nie chroni. Awizo uznane za doręczone (podwójne awizo) skutkuje tym, że terminy biegną. Czytaj dokładnie, sprawdź sygnaturę Km, datę czynności, wierzyciela i podstawę egzekucji (numer tytułu wykonawczego).",
                       },
                       {
@@ -1220,7 +1219,7 @@ export default function EgzekucjaKomorniczaPage() {
                       },
                       {
                         num: "04",
-                        title: "Zidentyfikuj kwoty wolne i świadczenia chronione",
+                        title: "Zidentyfikuj kwoty wolne i świadczenia",
                         desc: "Jeśli na Twój rachunek wpływa 500+/800+, alimenty, zasiłek rodzinny, świadczenie z pomocy społecznej — złóż do komornika wniosek o zwolnienie tych świadczeń spod zajęcia. Dołącz decyzje i potwierdzenia. Komornik ma obowiązek je uwzględnić (art. 833 § 6 KPC).",
                       },
                       {

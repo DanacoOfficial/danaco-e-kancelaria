@@ -20,8 +20,7 @@ import PomocPrawnaWMiescie from "@/components/seo/PomocPrawnaWMiescie";
 /* ─── METADATA ──────────────────────────────────────────────────────────── */
 
 export const metadata: Metadata = {
-  title:
-    "Polsko-niemiecka sprawa spadkowa 2026 — Erbschein, rozporządzenie 650/2012, podatek",
+  title: "Polsko-niemiecka sprawa spadkowa 2026",
   description:
     "Zmarł krewny w Niemczech albo zostawił majątek po obu stronach Odry? Rozporządzenie UE 650/2012, Erbschein, konwencja PL–DE o unikaniu podwójnego opodatkowania. Pełen przewodnik 2026.",
   keywords: [
@@ -40,7 +39,7 @@ export const metadata: Metadata = {
       "https://e-kancelaria.app/porady/sprawa-spadkowa-polsko-niemiecka-2026",
   },
   openGraph: {
-    title: "Polsko-niemiecka sprawa spadkowa 2026 — kompletny przewodnik",
+    title: "Polsko-niemiecka sprawa spadkowa 2026",
     description:
       "Erbschein, europejskie poświadczenie spadkowe, podatek od spadku w Polsce i Niemczech, rozporządzenie UE 650/2012 — wszystko co musisz wiedzieć.",
     url: "https://e-kancelaria.app/porady/sprawa-spadkowa-polsko-niemiecka-2026",
@@ -58,7 +57,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Polsko-niemiecka sprawa spadkowa 2026 — kompletny przewodnik",
+    title: "Polsko-niemiecka sprawa spadkowa 2026",
     description:
       "Erbschein, rozporządzenie UE 650/2012, podatek od spadku PL/DE — wszystko w jednym miejscu.",
     images: ["https://e-kancelaria.app/og-image.png"],

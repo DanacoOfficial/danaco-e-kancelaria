@@ -23,8 +23,7 @@ import SekcjaFaq from "@/components/seo/SekcjaFaq";
 /* ─── METADATA ───────────────────────────────────────────────── */
 
 export const metadata: Metadata = {
-  title:
-    "Czym jest e-Sąd i elektroniczny nakaz zapłaty — przewodnik EPU — e-kancelaria.app",
+  title: "Czym jest e-Sąd i elektroniczny nakaz zapłaty",
   description:
     "e-Sąd w Lublinie i elektroniczne postępowanie upominawcze (EPU) — jak działa, co zrobić gdy dostałeś nakaz zapłaty, jak wnieść sprzeciw i uniknąć egzekucji komorniczej. Art. 505(28)-505(39) KPC.",
   keywords: [
@@ -44,8 +43,7 @@ export const metadata: Metadata = {
       "https://e-kancelaria.app/porady/e-sad-elektroniczny-nakaz-zaplaty",
   },
   openGraph: {
-    title:
-      "Czym jest e-Sąd i elektroniczny nakaz zapłaty — przewodnik EPU",
+    title: "Czym jest e-Sąd i elektroniczny nakaz zapłaty",
     description:
       "Dostałeś nakaz zapłaty z Sądu Rejonowego Lublin-Zachód? Wyjaśniamy jak działa EPU, jak wnieść sprzeciw i co robić, gdy roszczenie jest przedawnione.",
     url: "https://e-kancelaria.app/porady/e-sad-elektroniczny-nakaz-zaplaty",
@@ -63,7 +61,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "e-Sąd i elektroniczny nakaz zapłaty — przewodnik EPU",
+    title: "e-Sąd i elektroniczny nakaz zapłaty",
     description:
       "Nakaz z Lublina, sprzeciw w 14 dni, fikcja doręczenia, przedawnienie. Kompletny poradnik dla pozwanego.",
     images: ["https://e-kancelaria.app/og-image.png"],
@@ -167,7 +165,7 @@ const relatedArticles = [
   },
   {
     slug: "egzekucja-komornicza-w-pigulce",
-    title: "Egzekucja komornicza w pigułce — prawa dłużnika",
+    title: "Egzekucja komornicza w pigułce",
     category: "Egzekucja",
     readTime: "9 min",
     Icon: Shield,
@@ -1109,12 +1107,12 @@ export default function ESadElektronicznyNakazZaplatyPage() {
                       },
                       {
                         num: "03",
-                        title: "Napisz sprzeciw do Sądu Rejonowego Lublin-Zachód",
+                        title: "Napisz sprzeciw do Sądu Rejonowego",
                         desc: "Użyj formularza urzędowego albo napisz sprzeciw odręcznie / na komputerze. Minimum: sygnatura akt, dane stron, oświadczenie o zaskarżeniu nakazu w całości, data, podpis. Jeden egzemplarz + jeden odpis dla powoda.",
                       },
                       {
                         num: "04",
-                        title: "Wyślij listem poleconym za potwierdzeniem odbioru",
+                        title: "Wyślij listem poleconym za potwierdzeniem",
                         desc: "Adres: Sąd Rejonowy Lublin-Zachód w Lublinie, VI Wydział Cywilny, ul. Boczna Lubomelskiej 13, 20-070 Lublin. Liczy się data nadania w placówce Poczty Polskiej lub innego operatora publicznego (art. 165 § 2 KPC). Możesz też złożyć osobiście w biurze podawczym każdego sądu rejonowego.",
                       },
                       {
@@ -1129,7 +1127,7 @@ export default function ESadElektronicznyNakazZaplatyPage() {
                       },
                       {
                         num: "07",
-                        title: "Przygotuj się na postępowanie w sądzie właściwym",
+                        title: "Przygotuj się na postępowanie w sądzie",
                         desc: "Po przekazaniu sprawy sąd wezwie Cię do złożenia odpowiedzi na pozew, w której sformułujesz zarzuty: przedawnienie, brak legitymacji, wady cesji, brak dowodów. Rozważ pomoc prawnika — na tym etapie stawka jest wysoka.",
                       },
                     ].map((step) => (

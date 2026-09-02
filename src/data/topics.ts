@@ -63,7 +63,7 @@ export const topics: Topic[] = [
     name: "Rozwód",
     shortName: "Rozwód",
     h1Template: "Rozwód {{city}} — pozew, koszty, gotowe pismo w 15 minut",
-    titleTemplate: "Pozew o rozwód {{city}} 2026 — koszt 600 zł, gotowe pismo online",
+    titleTemplate: "Pozew o rozwód {{city}} 2026",
     descriptionTemplate:
       "Pozew o rozwód {{city}}: opłata sądowa 600 zł, sąd okręgowy dla {{cityGenitive}}. Z orzekaniem o winie lub bez. Gotowe pismo procesowe online w 15 min, od 249 zł.",
     intro:
@@ -108,8 +108,8 @@ export const topics: Topic[] = [
     slug: "nakaz-zaplaty",
     name: "Sprzeciw od nakazu zapłaty",
     shortName: "Nakaz zapłaty",
-    h1Template: "Sprzeciw od nakazu zapłaty {{city}} — 14 dni, gotowe pismo",
-    titleTemplate: "Sprzeciw od nakazu zapłaty {{city}} — 14 dni, wzór, pomoc 24/7",
+    h1Template: "Sprzeciw od nakazu zapłaty {{city}} 2026, gotowe pismo",
+    titleTemplate: "Sprzeciw od nakazu zapłaty {{city}} 2026",
     descriptionTemplate:
       "Nakaz zapłaty {{city}}? Masz 14 dni na sprzeciw. Analiza zarzutów (przedawnienie, brak umowy), gotowe pismo procesowe online w 15 min od 249 zł.",
     intro:
@@ -155,7 +155,7 @@ export const topics: Topic[] = [
     name: "Alimenty",
     shortName: "Alimenty",
     h1Template: "Alimenty {{city}} — pozew o alimenty, zmiana, egzekucja",
-    titleTemplate: "Pozew o alimenty {{city}} 2026 — bez opłaty, kwota, gotowe pismo",
+    titleTemplate: "Pozew o alimenty {{city}} 2026",
     descriptionTemplate:
       "Alimenty na dziecko {{city}}: pozew zwolniony z opłaty sądowej. Wyliczamy kwotę i generujemy pismo procesowe w 15 min. Sąd rodzinny dla {{cityGenitive}}. Od 249 zł.",
     intro:
@@ -201,7 +201,7 @@ export const topics: Topic[] = [
     name: "Windykacja",
     shortName: "Windykacja",
     h1Template: "Windykacja {{city}} — jak się bronić, przedawnienie, komornik",
-    titleTemplate: "Windykacja {{city}} 2026 — jak się bronić, przedawnienie długu 6 lat",
+    titleTemplate: "Windykacja {{city}} — jak się bronić",
     descriptionTemplate:
       "Windykator straszy {{city}}? Sprawdź przedawnienie (6 lat / 3 lata) i swoje prawa. Gotowa odpowiedź na wezwanie, sprzeciw od nakazu — pomoc online od 99 zł.",
     intro:
@@ -247,7 +247,7 @@ export const topics: Topic[] = [
     name: "Prawo pracy",
     shortName: "Prawo pracy",
     h1Template: "Prawo pracy {{city}} — zwolnienie, mobbing, zaległe wynagrodzenie",
-    titleTemplate: "Odwołanie od wypowiedzenia {{city}} — 21 dni, bez opłaty, gotowy pozew",
+    titleTemplate: "Odwołanie od wypowiedzenia {{city}} 2026",
     descriptionTemplate:
       "Zwolniono Cię z pracy {{city}}? Masz 21 dni na odwołanie do sądu pracy. Bez opłaty (do 50 000 zł). Mobbing, zaległe wynagrodzenie. Gotowe pismo od 249 zł.",
     intro:
@@ -293,7 +293,7 @@ export const topics: Topic[] = [
     name: "Spadek",
     shortName: "Spadek",
     h1Template: "Sprawa spadkowa {{city}} — stwierdzenie nabycia spadku, dział, zachowek",
-    titleTemplate: "Sprawa spadkowa {{city}} — ile kosztuje, jaki sąd, dokumenty 2026",
+    titleTemplate: "Sprawa spadkowa {{city}} 2026",
     descriptionTemplate:
       "Ile kosztuje sprawa spadkowa {{city}}? Stwierdzenie nabycia spadku 100 zł + analiza online 249 zł. Zachowek, dział spadku, terminy. Sąd dla {{cityGenitive}}.",
     intro:
@@ -339,7 +339,7 @@ export const topics: Topic[] = [
     name: "Pisma procesowe",
     shortName: "Pisma procesowe",
     h1Template: "Pisma procesowe {{city}} — gotowy dokument online w 15 minut",
-    titleTemplate: "Pisma procesowe {{city}} 2026 — pozew, sprzeciw, apelacja od 249 zł",
+    titleTemplate: "Pisma procesowe {{city}} 2026",
     descriptionTemplate:
       "Pisma procesowe {{city}}: pozew, sprzeciw od nakazu, apelacja, zażalenie, wniosek. Gotowy dokument online w 15 min — bez wizyty u prawnika. Od 249 zł, sąd dla {{cityGenitive}}.",
     intro:

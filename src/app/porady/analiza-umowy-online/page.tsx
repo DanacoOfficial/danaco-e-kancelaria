@@ -37,7 +37,7 @@ export const metadata: Metadata = {
     canonical: "https://e-kancelaria.app/porady/analiza-umowy-online",
   },
   openGraph: {
-    title: "Analiza umowy online — na co zwracać uwagę — e-kancelaria.app",
+    title: "Analiza umowy online — na co zwracać uwagę",
     description:
       "Jak analizować umowę przed podpisaniem? Klauzule niedozwolone, czerwone flagi, prawa konsumenta. Analiza od 99 zł w ~15 minut.",
     url: "https://e-kancelaria.app/porady/analiza-umowy-online",
@@ -814,7 +814,7 @@ export default function AnalizaUmowyOnlinePage() {
                     {[
                       {
                         num: "01",
-                        title: "Przeczytaj umowę w całości — łącznie z załącznikami",
+                        title: "Przeczytaj umowę w całości",
                         desc: "Regulaminy, ogólne warunki umowy (OWU), tabele opłat i prowizji — to tam najczęściej kryją się klauzule niekorzystne dla konsumenta. Jeśli umowa odsyła do regulaminu, zażądaj go przed podpisaniem. Masz do tego pełne prawo.",
                       },
                       {
@@ -834,7 +834,7 @@ export default function AnalizaUmowyOnlinePage() {
                       },
                       {
                         num: "05",
-                        title: "Porównaj z rejestrem klauzul niedozwolonych UOKiK",
+                        title: "Porównaj z rejestrem klauzul niedozwolonych",
                         desc: "Wejdź na stronę Prezesa UOKiK i wyszukaj klauzule podobne do tych z Twojej umowy. Jeśli znajdziesz tożsame zapisy — nie wiążą Cię z mocy prawa. Możesz też skorzystać z platformy e-kancelaria.app, która automatycznie porównuje zapisy z rejestrem.",
                       },
                     ].map((step) => (

@@ -40,7 +40,7 @@ export const metadata: Metadata = {
     canonical: "https://e-kancelaria.app/porady/alimenty-jak-uzyskac",
   },
   openGraph: {
-    title: "Alimenty — jak uzyskać i egzekwować — e-kancelaria.app",
+    title: "Alimenty — jak uzyskać i egzekwować",
     description:
       "Komu należą się alimenty, jaka kwota, jak napisać pozew i co zrobić gdy rodzic nie płaci. Praktyczny przewodnik rodzinno-prawny.",
     url: "https://e-kancelaria.app/porady/alimenty-jak-uzyskac",

@@ -77,7 +77,7 @@ export const cityProfiles: Record<string, CityProfile> = {
     name: "Warszawa",
     voivodeship: "mazowieckie",
     population: 1_860_000,
-    metaTitle: "Pomoc prawna online Warszawa — sprawy, sądy, koszty",
+    metaTitle: "Pomoc prawna online Warszawa",
     metaDescription:
       "Pomoc prawna online w Warszawie. Sąd Okręgowy w Warszawie i Warszawa-Praga. Sprawy korporacyjne, IP (XXII Wydział), spadkowe. Gotowe pisma od 99 zł.",
     h1: "Pomoc prawna online w Warszawie — sprawy, sądy i koszty",
@@ -135,7 +135,7 @@ export const cityProfiles: Record<string, CityProfile> = {
     name: "Kraków",
     voivodeship: "małopolskie",
     population: 800_000,
-    metaTitle: "Pomoc prawna online Kraków — sprawy, sądy, koszty",
+    metaTitle: "Pomoc prawna online Kraków",
     metaDescription:
       "Pomoc prawna online w Krakowie. Sąd Okręgowy przy ul. Przy Rondzie 7. Spory deweloperskie, najem krótkoterminowy, ochrona zabytków. Gotowe pisma od 99 zł.",
     h1: "Pomoc prawna online w Krakowie — sprawy, sądy i koszty",
@@ -192,7 +192,7 @@ export const cityProfiles: Record<string, CityProfile> = {
     name: "Wrocław",
     voivodeship: "dolnośląskie",
     population: 670_000,
-    metaTitle: "Pomoc prawna online Wrocław — sprawy frankowe, IT",
+    metaTitle: "Pomoc prawna online Wrocław",
     metaDescription:
       "Pomoc prawna online we Wrocławiu. Centrum spraw frankowych (CHF) — prokonsumencka linia SO Wrocław. Spory IT (Nokia, Capgemini). Gotowe pisma od 99 zł.",
     h1: "Pomoc prawna online we Wrocławiu — sprawy frankowe, IT i spory deweloperskie",
@@ -249,7 +249,7 @@ export const cityProfiles: Record<string, CityProfile> = {
     name: "Łódź",
     voivodeship: "łódzkie",
     population: 660_000,
-    metaTitle: "Pomoc prawna online Łódź — windykacja, upadłość",
+    metaTitle: "Pomoc prawna online Łódź",
     metaDescription:
       "Pomoc prawna online w Łodzi. Krajowe centrum windykacji (KRUK, EOS, ULTIMO) i upadłości konsumenckiej. Sprzeciw od nakazu zapłaty 14 dni. Od 99 zł.",
     h1: "Pomoc prawna online w Łodzi — windykacja, upadłość, sprzeciw od nakazu zapłaty",
@@ -306,7 +306,7 @@ export const cityProfiles: Record<string, CityProfile> = {
     name: "Poznań",
     voivodeship: "wielkopolskie",
     population: 530_000,
-    metaTitle: "Pomoc prawna online Poznań — sprawy B2B, transport",
+    metaTitle: "Pomoc prawna online Poznań",
     metaDescription:
       "Pomoc prawna online w Poznaniu. Spory B2B o zapłatę z faktur, weksle handlowe, CMR. Sąd Okręgowy w Poznaniu. Postępowanie nakazowe i EPU. Od 99 zł.",
     h1: "Pomoc prawna online w Poznaniu — sprawy B2B, transport, postępowanie nakazowe",
@@ -364,7 +364,7 @@ export const cityProfiles: Record<string, CityProfile> = {
     voivodeship: "pomorskie",
     population: 480_000,
     metroArea: "Trójmiasto: 750 tys.",
-    metaTitle: "Pomoc prawna online Gdańsk — prawo morskie, port",
+    metaTitle: "Pomoc prawna online Gdańsk",
     metaDescription:
       "Pomoc prawna online w Gdańsku. Jedyny w Polsce ośrodek prawa morskiego (Izba Morska). Spory transportowe, demurrage, sprawy załogowe. Gotowe pisma od 99 zł.",
     h1: "Pomoc prawna online w Gdańsku — prawo morskie, port, transport",
@@ -422,7 +422,7 @@ export const cityProfiles: Record<string, CityProfile> = {
     name: "Szczecin",
     voivodeship: "zachodniopomorskie",
     population: 395_000,
-    metaTitle: "Pomoc prawna online Szczecin — sprawy polsko-niemieckie",
+    metaTitle: "Pomoc prawna online Szczecin",
     metaDescription:
       "Pomoc prawna online w Szczecinie. Sprawy spadkowe polsko-niemieckie (EPS), pracownicze DE, alimenty transgraniczne. Sąd Okręgowy w Szczecinie. Od 99 zł.",
     h1: "Pomoc prawna online w Szczecinie — sprawy spadkowe, pracownicze i transgraniczne polsko-niemieckie",
@@ -480,7 +480,7 @@ export const cityProfiles: Record<string, CityProfile> = {
     voivodeship: "śląskie",
     population: 290_000,
     metroArea: "Górnośląsko-Zagłębiowska Metropolia: 2,3 mln",
-    metaTitle: "Pomoc prawna online Katowice — górnictwo, emerytury",
+    metaTitle: "Pomoc prawna online Katowice",
     metaDescription:
       "Pomoc prawna online w Katowicach. Emerytury górnicze i pomostowe, choroby zawodowe (pylica), szkody górnicze. Sąd Okręgowy w Katowicach. Od 99 zł.",
     h1: "Pomoc prawna online w Katowicach — górnictwo, emerytury, choroby zawodowe",
@@ -544,7 +544,7 @@ Object.assign(cityProfiles, {
     name: "Lublin",
     voivodeship: "lubelskie",
     population: 340_000,
-    metaTitle: "Pomoc prawna online Lublin — e-Sąd (EPU), sprawy rolne",
+    metaTitle: "Pomoc prawna online Lublin",
     metaDescription:
       "Pomoc prawna online w Lublinie. e-Sąd / EPU (Lublin-Zachód), sprawy ARiMR/KOWR, gospodarstwa rolne, transgraniczne UA/BY. Sąd Okręgowy. Od 99 zł.",
     h1: "Pomoc prawna online w Lublinie — e-Sąd (EPU), sprawy rolne i transgraniczne",
@@ -602,7 +602,7 @@ Object.assign(cityProfiles, {
     name: "Bydgoszcz",
     voivodeship: "kujawsko-pomorskie",
     population: 340_000,
-    metaTitle: "Pomoc prawna online Bydgoszcz — transport, CMR, kierowcy",
+    metaTitle: "Pomoc prawna online Bydgoszcz",
     metaDescription:
       "Pomoc prawna online w Bydgoszczy. Spory transportowe (CMR, Pakiet Mobilności), diety kierowców, prawo ochrony środowiska. Sąd Okręgowy. Od 99 zł.",
     h1: "Pomoc prawna online w Bydgoszczy — transport, CMR, prawo pracy kierowców",
@@ -659,7 +659,7 @@ Object.assign(cityProfiles, {
     name: "Białystok",
     voivodeship: "podlaskie",
     population: 290_000,
-    metaTitle: "Pomoc prawna online Białystok — sprawy transgraniczne BY/LT",
+    metaTitle: "Pomoc prawna online Białystok",
     metaDescription:
       "Pomoc prawna online w Białymstoku. Sprawy spadkowe i alimentacyjne transgraniczne (BY, LT, RU), szkody łowieckie, Natura 2000. Od 99 zł.",
     h1: "Pomoc prawna online w Białymstoku — sprawy transgraniczne, szkody łowieckie, Natura 2000",
@@ -716,7 +716,7 @@ Object.assign(cityProfiles, {
     name: "Częstochowa",
     voivodeship: "śląskie",
     population: 215_000,
-    metaTitle: "Pomoc prawna online Częstochowa — sprawy, sądy, koszty",
+    metaTitle: "Pomoc prawna online Częstochowa",
     metaDescription:
       "Pomoc prawna online w Częstochowie. Sąd Okręgowy w Częstochowie. Sprawy pracownicze (huta, przemysł), spadkowe, rozwody. Gotowe pisma od 99 zł.",
     h1: "Pomoc prawna online w Częstochowie — sprawy procesowe, pracownicze, spadkowe",
@@ -773,7 +773,7 @@ Object.assign(cityProfiles, {
     name: "Toruń",
     voivodeship: "kujawsko-pomorskie",
     population: 200_000,
-    metaTitle: "Pomoc prawna online Toruń — sprawy procesowe, sądy",
+    metaTitle: "Pomoc prawna online Toruń",
     metaDescription:
       "Pomoc prawna online w Toruniu. Sąd Okręgowy w Toruniu. Sprawy akademickie (UMK), spadkowe (Stare Miasto UNESCO), pracownicze, gospodarcze. Od 99 zł.",
     h1: "Pomoc prawna online w Toruniu — sprawy procesowe, akademickie, spadkowe",
@@ -831,7 +831,7 @@ Object.assign(cityProfiles, {
     voivodeship: "pomorskie",
     population: 245_000,
     metroArea: "Trójmiasto: 750 tys.",
-    metaTitle: "Pomoc prawna online Gdynia — port, sprawy morskie",
+    metaTitle: "Pomoc prawna online Gdynia",
     metaDescription:
       "Pomoc prawna online w Gdyni. Sprawy portowe i morskie (Port Gdynia), pracownicze załogowe, transportowe, korporacyjne. Sąd właściwy w Gdańsku. Od 99 zł.",
     h1: "Pomoc prawna online w Gdyni — port, sprawy morskie i portowe",
@@ -889,7 +889,7 @@ Object.assign(cityProfiles, {
     name: "Radom",
     voivodeship: "mazowieckie",
     population: 210_000,
-    metaTitle: "Pomoc prawna online Radom — sprawy procesowe, przemysł",
+    metaTitle: "Pomoc prawna online Radom",
     metaDescription:
       "Pomoc prawna online w Radomiu. Sąd Okręgowy w Radomiu. Sprawy pracownicze (przemysł zbrojeniowy, lotniczy), spadkowe, gospodarcze. Od 99 zł.",
     h1: "Pomoc prawna online w Radomiu — sprawy procesowe, pracownicze, przemysłowe",

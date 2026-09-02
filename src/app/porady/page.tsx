@@ -44,7 +44,7 @@ export const metadata: Metadata = {
     canonical: "https://e-kancelaria.app/porady",
   },
   openGraph: {
-    title: "Porady prawne online — e-kancelaria.app",
+    title: "Porady prawne online",
     description:
       "Bezpłatne porady prawne online. Sprzeciw od nakazu zapłaty, windykacja, prawo pracy, umowy. Analiza prawna od 99 zł.",
     url: "https://e-kancelaria.app/porady",
@@ -62,7 +62,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Porady prawne online — e-kancelaria.app",
+    title: "Porady prawne online",
     description: "Bezpłatne porady prawne online. Analiza prawna od 99 zł.",
     images: ["https://e-kancelaria.app/og-image.png"],
   },
@@ -83,7 +83,7 @@ const articles = [
   },
   {
     slug: "wezwanie-do-zaplaty-parking-market",
-    title: "Wezwanie za parking pod marketem — czy musisz płacić?",
+    title: "Wezwanie za parking pod marketem",
     category: "Prawo konsumenckie",
     excerpt:
       "APCOA, City Parking Group wysyła wezwanie na 500 zł za parking pod Lidlem czy Biedronką? W większości przypadków nie musisz płacić.",
@@ -93,7 +93,7 @@ const articles = [
   },
   {
     slug: "mandat-za-przekroczenie-predkosci",
-    title: "Przyjmować mandat za prędkość? Kiedy tak, kiedy nie",
+    title: "Przyjmować mandat za prędkość? Kiedy tak",
     category: "Prawo drogowe",
     excerpt:
       "Masz 2 minuty na decyzję. Po akceptacji brak odwołania, po odmowie sprawa trafia do sądu. Kompletny taryfikator 2026 i strategia.",
@@ -213,7 +213,7 @@ const articles = [
   },
   {
     slug: "sprawa-spadkowa-polsko-niemiecka-2026",
-    title: "Polsko-niemiecka sprawa spadkowa 2026 — Erbschein, rozporządzenie 650/2012, podatek",
+    title: "Polsko-niemiecka sprawa spadkowa 2026",
     category: "Prawo spadkowe",
     excerpt:
       "Zmarł krewny w Niemczech albo zostawił majątek po obu stronach Odry? Rozporządzenie UE 650/2012, Erbschein, konwencja PL–DE o unikaniu podwójnego opodatkowania. Pełen przewodnik 2026.",

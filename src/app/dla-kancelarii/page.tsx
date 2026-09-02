@@ -22,7 +22,7 @@ export const metadata: Metadata = {
     canonical: "https://e-kancelaria.app/dla-kancelarii",
   },
   openGraph: {
-    title: "Dla kancelarii prawnych — Danaco Core | e-kancelaria.app",
+    title: "Dla kancelarii prawnych",
     description:
       "Silnik analizy prawnej AI dla profesjonalistów. Integracja API, white-label, przetwarzanie setek dokumentów dziennie.",
     url: "https://e-kancelaria.app/dla-kancelarii",

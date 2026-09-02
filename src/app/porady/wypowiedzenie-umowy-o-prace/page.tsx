@@ -37,7 +37,7 @@ export const metadata: Metadata = {
     canonical: "https://e-kancelaria.app/porady/wypowiedzenie-umowy-o-prace",
   },
   openGraph: {
-    title: "Wypowiedzenie umowy o pracę — prawa pracownika | e-kancelaria.app",
+    title: "Wypowiedzenie umowy o pracę",
     description:
       "Masz 21 dni na odwołanie od wypowiedzenia. Dowiedz się jak bronić swoich praw i uzyskać odszkodowanie.",
     url: "https://e-kancelaria.app/porady/wypowiedzenie-umowy-o-prace",
@@ -330,15 +330,15 @@ export default function WypowiedzenieUmowyOPracePage() {
                   <div className="space-y-4">
                     {[
                       {
-                        title: "Wypowiedzenie z zachowaniem okresu wypowiedzenia",
+                        title: "Wypowiedzenie z zachowaniem okresu",
                         desc: "Najczęstszy tryb. Pracodawca składa pisemne oświadczenie o rozwiązaniu umowy, a stosunek pracy trwa jeszcze przez okres wypowiedzenia: 2 tygodnie (staż pracy do 6 miesięcy), 1 miesiąc (staż od 6 miesięcy do 3 lat) lub 3 miesiące (staż powyżej 3 lat). W tym czasie pracownikowi przysługuje prawo do dni wolnych na poszukiwanie pracy (art. 37 KP).",
                       },
                       {
-                        title: "Rozwiązanie bez wypowiedzenia — art. 52 KP (dyscyplinarka)",
+                        title: "Rozwiązanie bez wypowiedzenia",
                         desc: "Pracodawca może rozwiązać umowę ze skutkiem natychmiastowym z winy pracownika w trzech przypadkach: ciężkie naruszenie podstawowych obowiązków pracowniczych, popełnienie przestępstwa uniemożliwiającego dalsze zatrudnienie lub zawiniona utrata uprawnień koniecznych do wykonywania pracy. Termin: 1 miesiąc od uzyskania wiadomości o przyczynie.",
                       },
                       {
-                        title: "Rozwiązanie bez wypowiedzenia — art. 53 KP (bez winy pracownika)",
+                        title: "Rozwiązanie bez wypowiedzenia",
                         desc: "Dotyczy długotrwałej niezdolności do pracy. Pracodawca może rozwiązać umowę, gdy pracownik przebywa na zwolnieniu lekarskim dłużej niż okres ochronny (zależny od stażu pracy — 3 miesiące lub łączny okres zasiłkowy plus 3 miesiące). Po ustaniu przyczyny pracownik ma prawo do ponownego zatrudnienia.",
                       },
                       {

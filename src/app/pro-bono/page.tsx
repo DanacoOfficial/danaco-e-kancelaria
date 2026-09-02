@@ -19,7 +19,7 @@ import { breadcrumbSchema } from "@/lib/schema";
 import { JusticeIcon, StampIcon, ScrollIcon } from "@/components/icons/LegalIcons";
 
 export const metadata: Metadata = {
-  title: "Pro Bono Layer — bezpłatna pomoc prawna dla osób w trudnej sytuacji",
+  title: "Pro Bono Layer",
   description:
     "Darmowy pakiet „Pierwsza pomoc prawna” finansowany z marży na pakietach Enterprise i Konsultacji eksperckiej. Start Q2 2026. Poznaj program 1-for-1.",
   keywords: [
@@ -32,7 +32,7 @@ export const metadata: Metadata = {
   ],
   alternates: { canonical: "https://e-kancelaria.app/pro-bono" },
   openGraph: {
-    title: "Pro Bono Layer — bezpłatna pomoc prawna dla osób w trudnej sytuacji",
+    title: "Pro Bono Layer",
     description:
       "Model 1-for-1: każdy płatny pakiet Enterprise lub Konsultacja finansuje 3-10 darmowych analiz dla osób w potrzebie. Start Q2 2026.",
     url: "https://e-kancelaria.app/pro-bono",

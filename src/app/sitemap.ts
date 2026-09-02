@@ -40,7 +40,11 @@ export async function generateSitemaps() {
 }
 
 export default async function sitemap({ id }: { id: Promise<number> | number }): Promise<MetadataRoute.Sitemap> {
-  const now = new Date().toISOString();
+  // Data ostatniej redakcji tresci. Podawanie tu chwili zadania sprawialo,
+  // ze przy kazdym pobraniu mapy wszystkie adresy wygladaly na zmienione.
+  // Aktualizowac recznie przy istotnej zmianie tresci.
+  const DATA_STANU = "2026-09-02T00:00:00.000Z";
+  const now = DATA_STANU;
   // Next.js 16: id is a Promise — must await
   const resolvedId = await Promise.resolve(id);
   const segmentId = Number(resolvedId);

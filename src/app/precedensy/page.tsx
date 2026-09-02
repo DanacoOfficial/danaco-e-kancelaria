@@ -8,7 +8,7 @@ import { precedensy, precedensyMeta } from "@/data/precedensy";
 import { ParagraphIcon, JusticeIcon } from "@/components/icons/LegalIcons";
 
 export const metadata: Metadata = {
-  title: "Biblioteka Precedensów — baza wiedzy prawnej z sygnaturami",
+  title: "Biblioteka Precedensów",
   description:
     "Strukturyzowana baza precedensów prawa polskiego: sygnatura, teza, stan faktyczny, uzasadnienie, praktyczne wnioski. Orzecznictwo SN, SA, ETPC, TSUE.",
   keywords: [
@@ -21,7 +21,7 @@ export const metadata: Metadata = {
   ],
   alternates: { canonical: "https://e-kancelaria.app/precedensy" },
   openGraph: {
-    title: "Biblioteka Precedensów — orzecznictwo z sygnaturami",
+    title: "Biblioteka Precedensów",
     description:
       "Strukturyzowana baza: sygnatura, teza, uzasadnienie, praktyczne wnioski. SN, SA, ETPC, TSUE.",
     url: "https://e-kancelaria.app/precedensy",

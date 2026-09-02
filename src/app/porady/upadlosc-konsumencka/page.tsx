@@ -21,8 +21,7 @@ import SekcjaFaq from "@/components/seo/SekcjaFaq";
 /* ─── METADATA ───────────────────────────────────────────────── */
 
 export const metadata: Metadata = {
-  title:
-    "Upadłość konsumencka — jak ogłosić bankructwo i wyjść z długów — e-kancelaria.app",
+  title: "Upadłość konsumencka",
   description:
     "Upadłość konsumencka krok po kroku: przesłanki, wniosek za 30 zł, rola syndyka, plan spłaty 3 lata, długi niepodlegające umorzeniu. Praktyczny przewodnik po Prawie upadłościowym.",
   keywords: [
@@ -39,8 +38,7 @@ export const metadata: Metadata = {
     canonical: "https://e-kancelaria.app/porady/upadlosc-konsumencka",
   },
   openGraph: {
-    title:
-      "Upadłość konsumencka — jak ogłosić bankructwo i wyjść z długów",
+    title: "Upadłość konsumencka",
     description:
       "Przewodnik praktyka: przesłanki upadłości, wniosek, syndyk, plan spłaty, długi nieumarzane. Wszystko zgodnie z Prawem upadłościowym.",
     url: "https://e-kancelaria.app/porady/upadlosc-konsumencka",
@@ -143,7 +141,7 @@ const faqSchema = {
 const relatedArticles = [
   {
     slug: "windykacja-jak-sie-bronic",
-    title: "Windykacja — jak się bronić przed firmą windykacyjną",
+    title: "Windykacja",
     category: "Prawo cywilne",
     readTime: "8 min",
     Icon: Shield,

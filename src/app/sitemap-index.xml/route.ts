@@ -1,3 +1,5 @@
+
+const DATA_STANU = "2026-09-02T00:00:00.000Z";
 /**
  * Sitemap INDEX (alternatywny endpoint /sitemap-index.xml).
  *
@@ -25,7 +27,7 @@ export const dynamic = "force-static";
 export const revalidate = 3600; // 1h cache
 
 export async function GET() {
-  const now = new Date().toISOString();
+  const now = DATA_STANU;
   const segments = [0, 1, 2, 3];
 
   const body = [

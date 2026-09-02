@@ -21,8 +21,7 @@ import SekcjaFaq from "@/components/seo/SekcjaFaq";
 /* ─── METADATA ───────────────────────────────────────────────── */
 
 export const metadata: Metadata = {
-  title:
-    "Rozwód krok po kroku — jak złożyć pozew i czego się spodziewać — e-kancelaria.app",
+  title: "Rozwód krok po kroku",
   description:
     "Rozwód krok po kroku: kiedy możesz wnieść pozew, z winy czy bez, opłata 600 zł, opieka nad dziećmi i alimenty. Praktyczny przewodnik po polskim prawie rodzinnym.",
   keywords: [
@@ -39,8 +38,7 @@ export const metadata: Metadata = {
     canonical: "https://e-kancelaria.app/porady/rozwod-krok-po-kroku",
   },
   openGraph: {
-    title:
-      "Rozwód krok po kroku — jak złożyć pozew i czego się spodziewać",
+    title: "Rozwód krok po kroku",
     description:
       "Pełny przewodnik: kiedy rozwód, z winy czy bez, jak napisać pozew, opłata, opieka nad dziećmi i alimenty.",
     url: "https://e-kancelaria.app/porady/rozwod-krok-po-kroku",

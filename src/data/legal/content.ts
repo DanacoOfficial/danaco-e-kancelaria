@@ -795,7 +795,7 @@ Nie. Pisz własnymi słowami. „Dostałem pismo z sądu o zapłatę" jest wysta
 
 ### Czy mogę wgrać dokumenty?
 
-Tak. Możesz dodać pismo z sądu, umowę, wezwanie, korespondencję lub cokolwiek innego co dotyczy Twojej sprawy. Akceptowane formaty: PDF, DOCX, JPG, PNG. Maksymalny rozmiar pliku: 50 MB. Wgrywanie dokumentów jest opcjonalne — analiza jest możliwa też na podstawie samego opisu.
+Tak. Możesz dodać pismo z sądu, umowę, wezwanie, korespondencję lub cokolwiek innego co dotyczy Twojej sprawy. Akceptowane formaty: PDF, DOCX, JPG, PNG. Maksymalny rozmiar pojedynczego pliku: 25 MB; łączny limit zależny od wybranego pakietu. Wgrywanie dokumentów jest opcjonalne — analiza jest możliwa też na podstawie samego opisu.
 
 ### Czy mogę skorzystać z e-Kancelarii z telefonu?
 

@@ -59,14 +59,14 @@ const TOTAL_STEPS = 3;
 // Stare planId ("standard", "enterprise") nadal akceptowane przez router — mapują się
 // na nowy "pro" (DEFAULT po simplification) żeby istniejące deeplinki nie pękły.
 const VALID_PLAN_IDS = ["demo", "basic", "pro", "pakiet-sprawy", "konsultacja-ekspercka"];
-const LEGACY_PLAN_MAP: Record<string, string> = {
-  standard: "pro",
-  enterprise: "pakiet-sprawy",
-};
+// Standard i Enterprise sa juz pelnymi pakietami — bez przemapowania.
+const LEGACY_PLAN_MAP: Record<string, string> = {};
 const PLAN_DEFAULTS: Record<string, { totalZl: number; totalAmount: number }> = {
   demo: { totalZl: 0, totalAmount: 0 },
   basic: { totalZl: 99, totalAmount: 9900 },
   pro: { totalZl: 249, totalAmount: 24900 },
+  standard: { totalZl: 179, totalAmount: 17900 },
+  enterprise: { totalZl: 349, totalAmount: 34900 },
   "pakiet-sprawy": { totalZl: 449, totalAmount: 44900 },
   "konsultacja-ekspercka": { totalZl: 1000, totalAmount: 100000 },
 };

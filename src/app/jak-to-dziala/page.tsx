@@ -49,7 +49,7 @@ const steps = [
       "Formularz dostępny 24h / 7 dni w tygodniu",
       "Pytania dopasowane do rodzaju sprawy",
       "Obsługiwane formaty: PDF, JPG, PNG, DOCX, DOC",
-      "Maks. 20 plików · do 10 MB łącznie",
+      "Do 10 plików · limit zależny od pakietu",
       "Brak rejestracji — wystarczy adres email",
     ],
     note: "System rozpoznaje typ dokumentu i zadaje pytania specyficzne dla Twojej sytuacji — nakaz zapłaty, umowa, pismo urzędowe, akt notarialny i dziesiątki innych.",
@@ -235,7 +235,7 @@ const faqItems = [
   },
   {
     q: "Czy mogę wgrać wiele dokumentów do jednej sprawy?",
-    a: "Tak. W ramach jednego zgłoszenia możesz przesłać do 20 plików o łącznej objętości do 10 MB. Każdy dokument jest analizowany osobno, a następnie dane ze wszystkich plików są wzajemnie weryfikowane w ramach trzeciego przebiegu analizy.",
+    a: "Tak. W ramach jednego zgłoszenia możesz przesłać do 10 plików; łączny limit stron i megabajtów zależy od wybranego pakietu (od 15 stron / 10 MB w pakiecie „Sprawdź sytuację” do 30 stron / 25 MB w „Kompleksowej pomocy”). Każdy dokument jest analizowany osobno, a następnie dane ze wszystkich plików są wzajemnie weryfikowane w ramach trzeciego przebiegu analizy.",
   },
   {
     q: "W jakich formatach mogę przesyłać dokumenty?",

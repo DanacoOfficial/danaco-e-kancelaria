@@ -100,7 +100,7 @@ export default function Pricing() {
                       <span className="font-bold text-[var(--color-brand-gold)]">+50%</span>
                     </div>
                     <div className="mt-3 pt-3 border-t border-[var(--color-border-subtle)] text-xs text-[var(--color-text-muted)]">
-                      Maks. 20 plików &middot; do 10 MB łącznie
+                      Do 10 plików &middot; limit zależny od pakietu
                     </div>
                   </div>
                   <div className="grid grid-cols-1 gap-3 mb-10">

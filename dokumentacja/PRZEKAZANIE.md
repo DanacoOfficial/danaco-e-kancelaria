@@ -12,7 +12,7 @@ mark: Danaco Core CRS
 
 # Przekazanie — e-kancelaria.app
 
-Stan na 02.09.2026, godzina 03:20 UTC. Dwie sesje: audyt i naprawy z serwerow Danaco (01.09–02.09 00:30), nastepnie domkniecie strony Cloudflare tokenem dostepowym (02.09 01:00–01:35).
+Stan na 02.09.2026, godzina 03:35 UTC. Dwie sesje: audyt i naprawy z serwerow Danaco (01.09–02.09 00:30), nastepnie domkniecie strony Cloudflare tokenem dostepowym (02.09 01:00–01:35).
 
 ## 1. Czym jest ten produkt i gdzie stoi
 
@@ -35,7 +35,17 @@ Dostep do serwerow: `danaco-data` to maszyna, na ktorej pracuje sesja (pelne sud
 
 **Dostep do Cloudflare:** `/srv/danaco/.sekrety/cloudflare-api.conf` (600). Zawiera token roboczy `danaco-ekancelaria-domkniecie` (id `fd622a53…`, **wygasa 04.09.2026 00:00 UTC**) oraz token nadrzedny Operatora `API key` (id `ab4a4941…`, wylacznie uprawnienie API Tokens — sluzy do utworzenia kolejnego tokenu roboczego, gdy ten wygasnie). Pomocnik: `cf.sh <METODA> <SCIEZKA> [dane | @plik]`.
 
-**Zrodla aplikacji nie sa wersjonowane na serwerach.** Na `danaco-web` lezy wylacznie build. Kopia zrodel `danaco-data:/srv/danaco/wzorzec-ekancelaria` pochodzi z 15.07.2026, jest **starsza niz produkcja** (build 29.07) i ma inny zakres tras — nie budowac z niej produkcji. Aktualne zrodla sa na komputerze Operatora. Wdrozonego kodu Workera **nie da sie pobrac tokenem API** (kod 10405 — endpoint wymaga klucza globalnego).
+**ZRODLA WITRYNY SA NA SERWERZE — stan od 02.09.2026.** Zdanie z wczesniejszej wersji tego dokumentu („aktualne zrodla sa na komputerze Operatora") jest **nieaktualne i mylace**; omal nie doprowadzilo do wdrozenia ze zlego drzewa.
+
+| Drzewo | Co to jest |
+|---|---|
+| `danaco-web:/srv/danaco/budowa-ekancelaria/e-kancelaria` | **JEDYNE zrodlo produkcji.** Pod kontrola wersji od 02.09 (pierwszy zapis `961b481`, 351 plikow, bez `node_modules` i `.next`, sekrety poza repozytorium). Z niego powstaly wszystkie dzisiejsze wydania: `-seo-c`, `-znak`, `-lockup`, `-autor`, `-stripe`. |
+| `danaco-data:/srv/danaco/wzorzec-ekancelaria` | Migawka z 15.07, **starsza linia rozwojowa** niz produkcja z 29.07. Zawiera `p24` w trasie platnosci i wadliwy `apple-icon`. **Nie budowac z niej witryny.** Dla **Workera** jest natomiast wierna produkcji — sprawdzone pieciema sondami zachowania (§ 8.1). |
+| `E:\ekancelaria\e-kancelaria` (maszyna Windows Operatora) | Miejsce przechowywania oryginalu. **NIE zawiera 14 poprawek z 02.09 ani nowej identyfikacji wizualnej.** Budowa produkcji z tego drzewa cofnelaby witryne do 29.07 i przywrocila `p24`. Jesli kiedys trzeba po nie siegnac — **scalenie z drzewem na danaco-web, nigdy podmiana**. |
+
+Zasada, ktora z tego wynika: **zgodnosc wyrenderowanego HTML nie dowodzi zgodnosci zrodel.** Sesja prowadzaca front porownala migawke 15.07 z produkcja na 174 stronach (tresc, metadane, klasy CSS — wszystko zgodne) i uznala ja za wierna. Trasy API nie generuja HTML, wiec roznica `p24` byla niewidoczna i zablokowala cala sprzedaz. Przed budowa porownywac takze trasy `/api/*`, nie tylko strony.
+
+Wdrozonego kodu Workera **nie da sie pobrac tokenem API** (kod 10405 — endpoint wymaga klucza globalnego).
 
 ## 2. Co jest zrobione i dziala
 

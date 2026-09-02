@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
+import ZastrzezeniePrawne from "@/components/ZastrzezeniePrawne";
 import { breadcrumbSchema } from "@/lib/schema";
 import PomocPrawnaWMiescie from "@/components/seo/PomocPrawnaWMiescie";
 
@@ -834,7 +835,8 @@ export default function SprawaSpadkowaPolskoNiemieckaPage() {
           </div>
         </div>
 
-        <Footer />
+        <ZastrzezeniePrawne />
+      <Footer />
         <PomocPrawnaWMiescie kategoria="spadki" />
       </main>
     </>

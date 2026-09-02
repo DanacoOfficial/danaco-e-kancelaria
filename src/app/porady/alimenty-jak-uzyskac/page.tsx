@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
+import ZastrzezeniePrawne from "@/components/ZastrzezeniePrawne";
 import { breadcrumbSchema } from "@/lib/schema";
 import PomocPrawnaWMiescie from "@/components/seo/PomocPrawnaWMiescie";
 import SekcjaFaq from "@/components/seo/SekcjaFaq";
@@ -1315,6 +1316,7 @@ export default function AlimentyJakUzyskacPage() {
         <PomocPrawnaWMiescie kategoria="alimenty" />
         <SekcjaFaq pytania={faqSchema.mainEntity} />
       </main>
+      <ZastrzezeniePrawne />
       <Footer />
     </>
   );

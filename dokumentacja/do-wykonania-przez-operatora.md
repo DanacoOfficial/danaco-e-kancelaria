@@ -114,3 +114,16 @@ Interfejs mowi „do 15 str. / 10 MB", API przyjmuje 20 MB. Uzgodnic jedna warto
 
 *Danaco Core CRS v0.1.0*
 *© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — [LICENSE](../LICENSE), Dariusz Naharnowicz*
+
+---
+
+## Uzupełnienie F3/F4 — sygnatury na stronie precedensów (02.09.2026)
+
+Ustalenie po sprawdzeniu w bazie LEX i wobec audytu — do decyzji prawnika:
+
+- **III CZP 45/19** (`src/data/precedensy.ts`, wpis „Wniosek o klauzulę wykonalności BTE a bieg przedawnienia wobec cesjonariusza", data 29.10.2019): teza odpowiada realnej **uchwale SN III CZP 29/16 z 29.06.2016**; dokument pod 45/19 na sn.pl zwraca 404. Prawdopodobnie sygnatura błędna — właściwa to **III CZP 29/16**. Decyzja: poprawić sygnaturę i datę, czy usunąć wpis.
+- **V ACa 1043/21** (wpis „Niewystarczalność wniosku bankowego…", SA Warszawa, 14.09.2023): niepotwierdzona w dostępnych źródłach. Strona opiera na niej praktyczną radę („powołaj się łącznie na 45/19 i 1043/21"). Decyzja: potwierdzić i zostawić, czy usunąć wpis i radę.
+
+Powiązane: `sourceUrl` obu wpisów wskazuje korzeń bazy (etykieta już poprawiona na „Wyszukaj orzeczenie w bazie zewnętrznej" — F5). Po rozstrzygnięciu sygnatur można wskazać właściwy dokument.
+
+Zmian w treści prawnej nie wprowadzam bez decyzji — błędna sygnatura na stronie YMYL to ekspozycja.

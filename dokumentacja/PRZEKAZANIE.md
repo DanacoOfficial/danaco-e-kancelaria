@@ -12,7 +12,7 @@ mark: Danaco Core CRS
 
 # Przekazanie — e-kancelaria.app
 
-Stan na 02.09.2026, godzina 03:05 UTC. Dwie sesje: audyt i naprawy z serwerow Danaco (01.09–02.09 00:30), nastepnie domkniecie strony Cloudflare tokenem dostepowym (02.09 01:00–01:35).
+Stan na 02.09.2026, godzina 03:20 UTC. Dwie sesje: audyt i naprawy z serwerow Danaco (01.09–02.09 00:30), nastepnie domkniecie strony Cloudflare tokenem dostepowym (02.09 01:00–01:35).
 
 ## 1. Czym jest ten produkt i gdzie stoi
 
@@ -196,13 +196,19 @@ Porownanie wydan nie zostawia watpliwosci: stare wydanie `releases/live` (29.07)
 
 **Co zrobione:** usunieta wylacznie pozycja `p24` z wdrozonego pakietu, kopia przed zmiana obok pliku z rozszerzeniem `.przed-poprawka-p24`, usluga zrestartowana. Kasa dziala — dwie proby pod rzad tworza sesje. Cudza praca nietknieta, wydania nie cofano.
 
-**UWAGA — to poprawka na pakiecie, nie w zrodle.** Najblizsze wdrozenie witryny **skasuje ja** i platnosci padna ponownie. Trwale rozwiazanie to jedno z dwoch: usunac `p24` z listy w zrodlach albo aktywowac Przelewy24 w panelu Stripe (dzis `inactive`). Do czasu wyboru — po kazdym wdrozeniu witryny sprawdzic:
+**ROZSTRZYGNIETE 02.09:** Operator potwierdzil — *„przelewy 24 nie mamy"*. Metoda nie bedzie aktywowana, wiec `p24` ustawione na **`off`** w konfiguracji metod platnosci Stripe (`pmc_1TnBZs…`; `blik`, `card`, `link` bez zmian). Jedyne trwale rozwiazanie to **usuniecie `p24` z listy w zrodlach witryny** — jawna lista metod bierze gore nad konfiguracja konta.
+
+**To nie jest teoretyczne ryzyko — powtorzylo sie tego samego wieczoru.** O 03:09 UTC weszlo kolejne wydanie `2026-09-02-autor` i **znowu przynioslo `p24`**, ponownie blokujac cala sprzedaz. Dlatego straznik stanu (`danaco-ekancelaria-alarm`, co 30 minut) dostal **kontrole kasy z automatyczna naprawa**: znajduje `payment_method_types[...]":"p24"` w pakiecie pod `current`, robi kopie pliku, usuwa pozycje, restartuje usluge i wysyla alarm poczta. Zadzialalo o 03:15 na wydaniu `2026-09-02-autor` — platnosci wrocily w 6 minut od wdrozenia. Kopia oryginalu: `.przed-poprawka-p24-<data>`.
+
+Sesje wdrazajace front (`e-kancelaria.app SEO`, `e-kancelaria.app`) zostaly o tym powiadomione wiadomoscia miedzysesyjna wraz z poleceniem kontrolnym.
+
+Poprawka w pakiecie nie zastepuje poprawki w zrodle: miedzy wdrozeniem a przebiegiem straznika mija do 30 minut, w ktorych nikt nie zaplaci. Kontrola po kazdym wdrozeniu:
 
 ```bash
-grep -c 'payment_method_types\[2\]":"p24"' /srv/e-kancelaria/current/.next/server/chunks/*bbgvb3*.js
+grep -rc 'payment_method_types\[[0-9]\]":"p24"' /srv/e-kancelaria/current/.next/server/chunks/ | grep -v ':0'
 ```
 
-Ustawienie `p24` w konfiguracji Stripe zostalo w trakcie diagnozy przelaczone na `off` i **przywrocone do stanu zastanego** (`on`).
+Brak wyniku oznacza, ze pakiet jest czysty.
 
 ## 8. Analiza produkcyjna przeniesiona na silnik Code CLI — WDROZONE 02.09, 03:00 UTC
 
@@ -255,7 +261,7 @@ Potwierdzenie w zapisie wyniku: `_meta.silnik = "code-cli"`, `_meta.model = "cla
 
 ## 9. Decyzje czekajace na Operatora
 
-1. **Metoda platnosci p24 (§ 7)** — pozycja pierwsza. Wybrac: usunac `p24` ze zrodel witryny albo aktywowac Przelewy24 w Stripe. Do tego czasu kazde wdrozenie witryny na nowo blokuje sprzedaz.\n2. **Pomiar (§ 5.2)** — podpiac odbiornik zdarzen lejka; bez tego kazda zmiana formularza to zgadywanie. Wymaga zrodel witryny.
+1. **Usuniecie `p24` ze ZRODEL witryny (§ 7)** — pozycja pierwsza, decyzja juz podjeta (Przelewy24 nie ma i nie bedzie). Do czasu poprawki w zrodle kazde wdrozenie blokuje sprzedaz na czas do przebiegu straznika. Nalezy do sesji prowadzacej front.\n2. **Pomiar (§ 5.2)** — podpiac odbiornik zdarzen lejka; bez tego kazda zmiana formularza to zgadywanie. Wymaga zrodel witryny.
 3. **Obciazenie abonamentu** — analiza kazdego klienta idzie teraz z konta support@danaco-core.pl, ktore ma limity sesyjne. Przy wiekszym ruchu trzeba obserwowac `analizy_cli` (wpisy `limit_konta`) i zdecydowac, czy zwiekszac limit rownoleglych (dzis 2), czy dokupic przepustowosc.
 4. **Cztery zawieszone zgloszenia** — czy wznowic analizy i odezwac sie do dwoch klientow zewnetrznych, czy zostawic.
 5. **Limity zadan** — warianty: (a) podniesc plan strefy z Free, (b) oddac jedyne wolne miejsce regule API kosztem `Leaked credential check`, (c) zrobic limitowanie w kodzie Workera (dzis licznik siedzi w pamieci jednej instancji i nie dziala — 40 rownoleglych zadan przeszlo bez jednej odpowiedzi 429), (d) zostawic.

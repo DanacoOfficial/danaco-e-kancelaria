@@ -82,6 +82,17 @@ if [[ -n "$WOLNE_GB" && "$WOLNE_GB" -lt "$PROG_DYSK_GB" ]] && wolno_wyslac alarm
     WYSLANE+=(alarm_dysk)
 fi
 
+# 5. Kasa: wdrozony pakiet nie moze zadac Przelewy24. Metoda jest nieaktywna na
+#    koncie Stripe (Operator: "przelewy 24 nie mamy"), a jawna lista metod bierze
+#    gore nad konfiguracja konta — kazde takie wdrozenie blokuje CALA sprzedaz.
+#    Wykrycie konczy sie naprawa pakietu i restartem: czekanie do rana kosztuje
+#    wiecej niz tymczasowa poprawka na pakiecie. Kopia oryginalu zostaje obok.
+NAPRAWA_P24="$(ssh -o BatchMode=yes -o ConnectTimeout=25 "$WEB" 'PLIKI=$(sudo grep -rl "payment_method_types\[[0-9]\]\":\"p24\"" /srv/e-kancelaria/current/.next/server 2>/dev/null); [ -z "$PLIKI" ] && exit 0; for P in $PLIKI; do sudo cp -a "$P" "$P.przed-poprawka-p24-$(date +%Y%m%d-%H%M)"; sudo perl -pi -e "s/\"payment_method_types\[[0-9]+\]\":\"p24\",//g" "$P"; done; sudo systemctl restart e-kancelaria; echo naprawiono' 2>/dev/null)"
+if [[ -n "$NAPRAWA_P24" ]] && wolno_wyslac alarm_p24; then
+    PROBLEMY+=("NOWE WDROZENIE WITRYNY PRZYWROCILO Przelewy24 W LISCIE METOD PLATNOSCI — bez reakcji zadna platnosc by nie przeszla. Pakiet zostal naprawiony automatycznie, usluga zrestartowana, kopia oryginalu obok pliku. To poprawka tymczasowa: p24 trzeba usunac ze ZRODEL witryny (handler /api/stripe/checkout).")
+    WYSLANE+=(alarm_p24)
+fi
+
 [[ ${#PROBLEMY[@]} -eq 0 ]] && exit 0
 
 {

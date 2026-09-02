@@ -138,8 +138,12 @@ export default async function CityTopicPage({ params }: PageProps) {
   const court = topic.courtType === "okregowy" ? city.sadOkregowy : city.sadRejonowy;
   const courtLabel =
     topic.courtType === "okregowy"
-      ? "Sąd okręgowy właściwy"
-      : "Sąd rejonowy właściwy";
+      ? "Sąd okręgowy — właściwość miejscowa"
+      : "Sąd rejonowy — właściwość miejscowa";
+  const courtUwaga =
+    topic.courtType === "okregowy"
+      ? `Właściwy jest sąd okręgowy ostatniego wspólnego miejsca zamieszkania małżonków, jeśli jedno z nich nadal tam mieszka; w przeciwnym razie sąd miejsca zamieszkania strony pozwanej. Poniższy sąd obsługuje ${city.name} — sprawdź swoją właściwość przed złożeniem pisma.`
+      : `W większych miastach właściwość miejscowa może zależeć od dzielnicy, a przy nakazie zapłaty wiąże sąd wskazany w nakazie. Poniższy sąd obsługuje ${city.name} — sprawdź swoją właściwość przed złożeniem pisma.`;
 
   const cityFaqs = buildCityFaqs(topic, city);
 
@@ -489,7 +493,7 @@ export default async function CityTopicPage({ params }: PageProps) {
 
             {/* Sidebar */}
             <aside className="lg:sticky lg:top-24 self-start space-y-6">
-              <LocalCourtCard court={court} label={courtLabel} />
+              <LocalCourtCard court={court} label={courtLabel} uwaga={courtUwaga} />
             </aside>
           </div>
         </section>

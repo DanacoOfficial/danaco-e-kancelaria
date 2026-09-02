@@ -5,6 +5,8 @@ interface Props {
   court: CityCourt;
   /** Label: "Sąd właściwy miejscowo" or similar */
   label: string;
+  /** Zastrzeżenie o właściwości — nie każdy adres trafia do tego sądu. */
+  uwaga?: string;
 }
 
 /**
@@ -12,7 +14,7 @@ interface Props {
  * that keeps each city×topic page from looking like a doorway page.
  * The data inside MUST be real and sourced from Ministerstwo Sprawiedliwości.
  */
-export default function LocalCourtCard({ court, label }: Props) {
+export default function LocalCourtCard({ court, label, uwaga }: Props) {
   return (
     <aside
       className="rounded-[var(--radius-card)] border border-[var(--color-border-subtle)] bg-[var(--color-bg-card)] p-6 md:p-8"
@@ -72,6 +74,12 @@ export default function LocalCourtCard({ court, label }: Props) {
           </div>
         )}
       </dl>
+
+      {uwaga && (
+        <p className="mt-4 pt-4 border-t border-[var(--color-border-subtle)] text-xs text-[var(--color-text-muted)]">
+          {uwaga}
+        </p>
+      )}
 
       <p className="mt-5 text-xs text-[var(--color-text-muted)] leading-relaxed">
         Dane sądu pochodzą z publicznego rejestru Ministerstwa Sprawiedliwości.

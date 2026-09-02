@@ -254,7 +254,7 @@ export default async function PrecedensPage({ params }: PageProps) {
                       className="inline-flex items-center gap-2 px-5 py-3 rounded-[var(--radius-button)] border border-[var(--color-border-default)] text-sm font-semibold hover:bg-[var(--color-bg-surface-2)] transition-colors"
                     >
                       <ExternalLink size={14} />
-                      Pełny tekst orzeczenia w bazie zewnętrznej
+                      Wyszukaj orzeczenie w bazie zewnętrznej
                     </a>
                   </section>
                 )}

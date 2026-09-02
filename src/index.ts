@@ -293,5 +293,17 @@ export default {
     } catch (err) {
       console.error("Abandonment follow-up failed:", err);
     }
+
+    // Retencja magic_links (RODO): odsylacze zawieraja adres e-mail. Usuwamy te
+    // starsze niz 30 dni — po tym czasie sa juz nieaktualne (TTL najdluzej 24 h).
+    try {
+      const prog = Date.now() - 30 * 24 * 60 * 60 * 1000;
+      const usuniete = await env.DB.prepare(
+        "DELETE FROM magic_links WHERE created_at < ?"
+      ).bind(prog).run();
+      console.log("Retencja magic_links: usunieto", usuniete.meta?.changes ?? 0);
+    } catch (err) {
+      console.error("Retencja magic_links failed:", err);
+    }
   },
 };

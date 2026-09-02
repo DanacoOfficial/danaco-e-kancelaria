@@ -1,4 +1,5 @@
 import { Env } from "../index";
+import { authenticate } from "../lib/auth";
 
 const VALID_CATEGORIES = [
   "pismo-sad", "umowa-podpis", "sprawa-umowa", "rozwod", "windykacja",
@@ -41,7 +42,9 @@ export async function handleCreateCase(request: Request, env: Env): Promise<Resp
     }
 
     // Walidacja opcjonalnych pól
-    if (body.subtype && (typeof body.subtype !== "string" || body.subtype.length > 100)) {
+    // Podtyp jest slugiem z formularza. Wzorzec odrzuca prozę i próby
+    // wstrzyknięcia polecenia, przepuszcza każdą prawidłową wartość.
+    if (body.subtype && (typeof body.subtype !== "string" || !/^[a-z0-9][a-z0-9-]{0,59}$/.test(body.subtype))) {
       return json({ error: "Nieprawidłowy podtyp" }, 400);
     }
     if (body.fileKeys && (!Array.isArray(body.fileKeys) || body.fileKeys.length > 10)) {
@@ -109,8 +112,17 @@ export async function handleGetCase(sessionId: string, env: Env, request?: Reque
       const providedToken = url?.searchParams.get("token") || request?.headers.get("X-Access-Token");
       const storedToken = row.access_token as string | null;
 
+      // Właściciel zalogowany sesją ma dostęp bez tokenu — token żyje tylko
+      // w przeglądarce, która składała zamówienie.
+      let sesjaWlasciciela = false;
+      const wlasciciel = row.user_id as string | null;
+      if (wlasciciel && request) {
+        const sesja = await authenticate(request, env.JWT_SECRET);
+        sesjaWlasciciela = !!sesja && sesja.sub === wlasciciel;
+      }
+
       // Backward compat: jeśli sprawa nie ma tokenu (stare wpisy) — pozwól
-      if (storedToken) {
+      if (storedToken && !sesjaWlasciciela) {
         if (!providedToken) {
           return json({ error: "Wymagany access token" }, 401);
         }
@@ -181,6 +193,12 @@ export async function handleUploadFile(request: Request, env: Env): Promise<Resp
     }
 
     // Sanityzacja nazwy pliku — usunięcie path traversal
+    // Sprawa musi istnieć. Bez tego dowolny poprawny UUID pozwalał zapisywać do R2.
+    const istnieje = await env.DB.prepare("SELECT id FROM cases WHERE id = ?").bind(caseId).first();
+    if (!istnieje) {
+      return json({ error: "Nie znaleziono sprawy" }, 404);
+    }
+
     const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_").slice(0, 100);
     const key = `${caseId}/${crypto.randomUUID()}-${safeName}`;
     await env.FILES.put(key, file.stream(), {

@@ -6,7 +6,7 @@
  */
 
 const JWT_ALG = "HS256";
-const SESSION_TTL_SECONDS = 60 * 60 * 24 * 30; // 30 dni
+const SESSION_TTL_SECONDS = 60 * 60 * 24 * 7; // 7 dni — dokumenty sadowe
 
 export interface JwtPayload {
   sub: string;         // user_id

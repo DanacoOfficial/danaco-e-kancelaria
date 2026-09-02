@@ -41,6 +41,7 @@ const RATE_LIMITS: Record<string, number> = {
   "/files": 20,
   "/analyze/": 5,
   "/webhook": 50,
+  "/auth/request-link": 5,
 };
 
 function checkRateLimit(ip: string, path: string): boolean {

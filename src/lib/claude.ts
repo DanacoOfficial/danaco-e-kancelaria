@@ -21,7 +21,7 @@ export type ClaudeModel = "haiku" | "sonnet";
 
 const MODEL_MAP: Record<ClaudeModel, string> = {
   haiku: "claude-haiku-4-5",
-  sonnet: "claude-sonnet-4-5",
+  sonnet: "claude-sonnet-5",
 };
 
 export interface ContentBlock {

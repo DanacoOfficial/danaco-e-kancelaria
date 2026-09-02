@@ -2107,7 +2107,8 @@ Obowiązuje od: 12.04.2026 r.
    - b) Cloudflare, Inc. — ochrona ruchu, sieć dostarczania treści, warstwa API oraz przechowywanie zgłoszeń i załączników;
    - c) OVH SAS — hosting serwerów Platformy na terenie Unii Europejskiej;
    - d) Anthropic PBC (Stany Zjednoczone) — wykonanie analizy prawnej na podstawie treści zgłoszenia i załączonych dokumentów; przekazanie danych poza Europejski Obszar Gospodarczy odbywa się na podstawie standardowych klauzul umownych;
-   - e) Resend (Plus Five Five, Inc.) — wysyłka wiadomości transakcyjnych.
+   - e) Resend (Plus Five Five, Inc.) — wysyłka wiadomości transakcyjnych;
+   - f) Google Ireland Ltd. / Google LLC (Google Analytics 4) — pomiar ruchu i skuteczności; narzędzie działa wyłącznie po wyrażeniu zgody na pliki cookies, a dane mogą być przekazywane do Stanów Zjednoczonych na podstawie decyzji o adekwatności (Data Privacy Framework) oraz standardowych klauzul umownych.
    Treść zgłoszenia oraz załączone dokumenty są przekazywane podmiotowi wskazanemu w lit. d) wyłącznie w celu wykonania zamówionej analizy. Dane nie służą uczeniu modeli.
 4. Jeżeli na Platformie osadzane są treści lub skrypty podmiotów trzecich, użytkownik powinien liczyć się z tym, że podmioty te mogą otrzymywać określone dane techniczne, w tym adres IP, informacje o przeglądarce lub aktywności w serwisie.
 

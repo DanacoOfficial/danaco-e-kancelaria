@@ -42,8 +42,8 @@ export const precedensy: PrecedensCase[] = [
     slug: "iii-czp-45-19-sn-bte-cesja-przedawnienie",
     signature: "III CZP 45/19",
     court: "Uchwała Sądu Najwyższego",
-    dateISO: "2019-10-29",
-    dateDisplay: "29 października 2019 r.",
+    dateISO: "2019-12-12",
+    dateDisplay: "12 grudnia 2019 r.",
     category: "Nakaz zapłaty",
     tags: ["bankowy tytuł egzekucyjny", "cesja wierzytelności", "przedawnienie", "bank", "cesjonariusz"],
     title: "Wniosek o klauzulę wykonalności BTE a bieg przedawnienia wobec cesjonariusza",
@@ -60,31 +60,7 @@ export const precedensy: PrecedensCase[] = [
     ],
     relatedRegulations: ["art. 118 KC", "art. 123 § 1 KC", "art. 509 § 1 KC", "art. 96-97 Prawa bankowego (uchylony)"],
     sourceUrl: "https://www.sn.pl/orzecznictwo/",
-    relatedSlugs: ["v-aca-1043-21-sa-warszawa-bte-cesjonariusz"],
-  },
-  {
-    slug: "v-aca-1043-21-sa-warszawa-bte-cesjonariusz",
-    signature: "V ACa 1043/21",
-    court: "Wyrok Sądu Apelacyjnego w Warszawie",
-    dateISO: "2023-09-14",
-    dateDisplay: "14 września 2023 r.",
-    category: "Nakaz zapłaty",
-    tags: ["BTE", "sąd apelacyjny", "cesja", "windykacja", "przedawnienie"],
-    title: "Niewystarczalność wniosku bankowego o klauzulę wykonalności jako przerwanie przedawnienia",
-    thesis:
-      "Sam wniosek o nadanie klauzuli wykonalności bankowemu tytułowi egzekucyjnemu nie przerywa biegu przedawnienia wobec cesjonariusza niebędącego bankiem. Sąd apelacyjny potwierdza linię orzeczniczą wypracowaną uchwałą SN III CZP 45/19.",
-    factsSummary:
-      "Fundusz sekurytyzacyjny pozwał konsumenta o zapłatę 11 420 zł z tytułu kredytu nabytego w drodze cesji od banku. Fundusz argumentował, że wniosek banku o klauzulę BTE (złożony w 2017 r.) przerwał bieg przedawnienia — dlatego roszczenie wymagalne w 2014 r. nie uległo przedawnieniu mimo upływu 8 lat.",
-    reasoning:
-      "Sąd apelacyjny w pełni zaaprobował argumentację uchwały SN III CZP 45/19 i oddalił apelację funduszu od niekorzystnego wyroku pierwszej instancji. Podkreślił, że uprawnienie do wystawienia BTE wynikało z przepisów ustrojowych Prawa bankowego i jest nieprzenaszalne w drodze cesji. W efekcie — roszczenie uległo przedawnieniu, a wniosek banku z 2017 r. nie miał wpływu na bieg terminu względem cesjonariusza.",
-    practicalImplications: [
-      "Precedens II instancji (SA Warszawa) potwierdza stosowanie uchwały SN w praktyce — nie jest to tylko teza, lecz realna linia orzecznicza.",
-      "Jeśli pozywa Cię fundusz sekurytyzacyjny z roszczeniem z umowy bankowej sprzed 4+ lat — jest duża szansa że roszczenie jest przedawnione.",
-      "W sprzeciwie warto powołać się łącznie na III CZP 45/19 oraz V ACa 1043/21 — pokazujesz że linia jest spójna na poziomie SN i SA.",
-    ],
-    relatedRegulations: ["art. 118 KC", "art. 123 § 1 KC", "art. 509 § 1 KC"],
-    sourceUrl: "https://orzeczenia.ms.gov.pl/",
-    relatedSlugs: ["iii-czp-45-19-sn-bte-cesja-przedawnienie"],
+    relatedSlugs: [],
   },
   {
     slug: "reczkowicz-polska-etpc-neo-krs",

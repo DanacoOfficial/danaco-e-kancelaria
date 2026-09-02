@@ -81,7 +81,7 @@ Ktos wpisal nazwe i wartosc razem — 64 znaki szesnastkowe wladowaly sie do **n
 
 Wykonane: `WORKER_SECRET` ustawiony na wartosc z `danaco-web:/srv/e-kancelaria/.env.production`, zniekształcony wpis usuniety. Kod Workera odwoluje sie wylacznie do `env.WORKER_SECRET` (sprawdzone w zrodlach), wiec usuniecie jest bezpieczne. Kontrola zwraca **200**.
 
-Pozostaje po stronie Operatora, w panelu Stripe: sprawdzic adres zwrotny zdarzen (`https://e-kancelaria.app/api/stripe/webhook`) oraz liste zdarzen nieudanych.
+Strona Stripe **sprawdzona i poprawna** (02.09, przez API kluczem produkcyjnym): jeden adres zwrotny `https://e-kancelaria.app/api/stripe/webhook`, wlaczony, subskrybuje `checkout.session.completed`; zero zdarzen oczekujacych i nieudanych. Nic do zrobienia po stronie Operatora.
 
 ### 3.2. Rekordy DNS — WYKONANE; limity zadan — ZABLOKOWANE PLANEM
 

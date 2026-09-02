@@ -1,0 +1,706 @@
+"use client";
+
+/**
+ * ChatWidget — logika + struktura
+ * Cały wygląd (kolory, animacje, spacing) → ChatWidget.module.css
+ *
+ * Panel boczny (full-height side panel) z dwoma zakładkami:
+ *   • Asystent — chatbot z odpowiedziami na pytania prawne
+ *   • Twój Case — konfiguracja pakietu, add-onów i dokumentów
+ */
+
+import { useState, useRef, useEffect, useCallback, memo } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import {
+  MessageCircle, X, Send, Scale,
+  Check, Zap, Sparkles, User,
+  FileText, Trash2, Plus, FolderOpen,
+} from "lucide-react";
+import styles from "./ChatWidget.module.css";
+import { useCaseContext } from "@/context/CaseContext";
+import { BASE_PLANS, ADDONS } from "@/data/plans";
+import { detectCase, DEADLINES, DOCUMENT_CHECKLISTS } from "@/utils/caseDetector";
+
+// ── Typy ─────────────────────────────────────────────────────────────
+interface Message {
+  role: "user" | "assistant";
+  content: string;
+  suggestions?: string[];
+}
+type Tab = "chat" | "case";
+
+const ADDON_ICON = { zap: Zap, sparkles: Sparkles, user: User } as const;
+
+// ── Powitanie zależne od strony ───────────────────────────────────────
+function getPageGreeting(path: string): Message {
+  const trust = "\n\n⚡ Ponad 5 000 przeanalizowanych spraw · wynik w ~15 min";
+  if (path.startsWith("/cennik"))
+    return { role: "assistant", content: "Cześć! 👋 Przeglądasz cennik? Pomogę dobrać pakiet do Twojej sprawy — oszczędzisz nawet 90% kosztów tradycyjnego adwokata." + trust, suggestions: ["Ile oszczędzę vs adwokat?", "Który pakiet do nakazu zapłaty?", "Mam sprawę pracowniczą"] };
+  if (path.startsWith("/jak-to-dziala"))
+    return { role: "assistant", content: "Cześć! 👋 3 kroki: opisujesz sprawę, płacisz, dostajesz analizę z pismem. Bez wizyty, bez czekania." + trust, suggestions: ["Który pakiet wybrać?", "Ile trwa analiza?", "Co dokładnie dostanę?"] };
+  if (path.startsWith("/zgloszenie"))
+    return { role: "assistant", content: "Cześć! 👋 Widzę, że wypełniasz zgłoszenie. Jeśli masz pytania — jestem tu. Mogę pomóc ocenić sprawę, dobrać pakiet i przeprowadzić Cię przez formularz." + trust, suggestions: ["Jakie dokumenty wgrać?", "Jak opisać sprawę?", "Ile to będzie kosztować?"] };
+  if (path.startsWith("/dla-kancelarii"))
+    return { role: "assistant", content: "Cześć! 👋 Interesujesz się ofertą dla kancelarii? Chętnie opowiem o integracji API, modelu white-label lub warunkach licencji.", suggestions: ["Jak działa integracja API?", "Ile kosztuje licencja B2B?", "Porozmawiaj z nami"] };
+  return { role: "assistant", content: "Cześć! 👋 Masz sprawę prawną? Opisz mi w kilku słowach co się dzieje — powiem który pakiet będzie odpowiedni. Analiza od 99 zł, wynik w ~15 minut." + trust, suggestions: ["Który pakiet wybrać?", "Ile kosztuje analiza?", "Ile oszczędzę vs adwokat?"] };
+}
+
+// ── Helpers ──────────────────────────────────────────────────────────
+const MAX_MESSAGES = 50;
+
+function normalizePolish(str: string): string {
+  const map: Record<string, string> = { ą: "a", ć: "c", ę: "e", ł: "l", ń: "n", ó: "o", ś: "s", ź: "z", ż: "z" };
+  return str.replace(/[ąćęłńóśźż]/gi, (m) => map[m.toLowerCase()] || m);
+}
+
+// ── Odpowiedzi chatbota ───────────────────────────────────────────────
+function getResponse(input: string): { text: string; suggestions: string[] } {
+  const raw = input.toLowerCase();
+  const q = normalizePolish(raw); // normalized for matching
+  // Helper: match against both raw and normalized
+  const has = (pattern: string): boolean => raw.includes(pattern) || q.includes(normalizePolish(pattern));
+
+  // ── Odpowiedzi kontekstowe formularza ──────────────────────────────
+
+  // Kategoria / podtyp
+  if (has("nie wiem któr") || has("która kategori") || has("którą wybrać"))
+    return { text: "Nie martw się! Wybierz tę, która najbardziej pasuje do Twojej sytuacji. Jeśli np. dostałeś pismo z sądu — wybierz \"Dostałem pismo z sądu\". Jeśli masz problem z umową — \"Sprawa z umową\". A jeśli naprawdę nic nie pasuje — \"Inne\" i opisz swoją sytuację.", suggestions: ["A jeśli pasuje do dwóch kategorii?", "Co to zmienia w analizie?"] };
+  if (has("pasuje do dwóch") || has("dwie kategori"))
+    return { text: "Wybierz tę kategorię, która opisuje Twój GŁÓWNY problem. Np. jeśli dostałeś nakaz zapłaty w sprawie z umową — wybierz \"Pismo z sądu\" bo najważniejszy jest teraz termin na sprzeciw. W opisie sytuacji wspomnij o drugim aspekcie — analiza uwzględni oba.", suggestions: ["Ile mam czasu na reakcję?", "Co jeśli termin minął?"] };
+  if (has("żadna nie pasuje") || has("zadna nie pasuje"))
+    return { text: "Wybierz \"Inne — opiszę swoją sprawę\" na dole listy. W opisie wyjaśnij dokładnie co się stało — nasz system dopasuje analizę do Twojej sytuacji niezależnie od kategorii.", suggestions: ["Jak szczegółowo opisać?", "Ile to będzie kosztować?"] };
+  if (has("wpływa na cenę") || has("wplywa na cene"))
+    return { text: "Wybór kategorii nie wpływa na cenę — cenę ustalasz sam wybierając pakiet w kroku 5. Kategoria wpływa tylko na to, jakie pytania zobaczysz i jak będzie przeprowadzona analiza.", suggestions: ["Ile kosztuje analiza?", "Który pakiet wybrać?"] };
+
+  // Wywiad / pytania
+  if (has("co mam napisać") || has("co napisać w opisie") || has("jak opisać") || has("szczegółowo opisać") || has("jak opisac"))
+    return { text: "Opisz sytuację tak, jakbyś opowiadał ją znajomemu prawnikowi. Najważniejsze:\n\n• Co się stało? (fakty)\n• Kiedy? (daty, terminy)\n• Kto jest drugą stroną?\n• Jakie masz dokumenty?\n• Czego oczekujesz?\n\nNie musisz znać terminów prawnych — opisz własnymi słowami.", suggestions: ["Czy muszę podać kwotę?", "A jeśli nie pamiętam dat?"] };
+  if (has("pola są najważniejsze") || has("które pola"))
+    return { text: "Pola z czerwoną gwiazdką * są wymagane — bez nich nie przejdziesz dalej. Ale im więcej wypełnisz, tym lepsza analiza. Szczególnie ważne jest pole \"Opisz sytuację\" — tam daj jak najwięcej szczegółów.", suggestions: ["Co jeśli nie znam odpowiedzi?", "Czy mogę wrócić i poprawić?"] };
+  if (has("nie znam odpowiedzi") || has("nie wiem co wpisać") || has("nie pamiętam"))
+    return { text: "Jeśli nie znasz dokładnej odpowiedzi — wybierz opcję \"Nie wiem\" lub \"Nie pamiętam\" (jeśli jest dostępna). W polu tekstowym napisz tyle ile wiesz — nawet przybliżone informacje są pomocne. Nie zmyślaj — lepiej napisać \"nie jestem pewien\" niż podać błędne dane.", suggestions: ["Czy mogę dosłać informacje później?", "A jeśli nie mam dokumentów?"] };
+  if (has("zmienić odpowiedzi") || has("poprawić") || has("wrócić"))
+    return { text: "Tak! Użyj przycisku \"Wstecz\" aby wrócić do poprzednich kroków i zmienić odpowiedzi. W podsumowaniu (krok 5) zobaczysz wszystkie odpowiedzi przed przejściem do płatności.", suggestions: ["Dalej do następnego kroku"] };
+  if (has("dane są bezpieczne") || has("bezpiecz"))
+    return { text: "Absolutnie tak. Twoje odpowiedzi i dokumenty są szyfrowane AES-256, serwery w UE. Nie udostępniamy danych osobom trzecim. Możesz zażądać usunięcia wszystkich danych w dowolnym momencie (RODO art. 17).", suggestions: ["Kto ma dostęp do moich danych?", "Dalej do następnego kroku"] };
+
+  // Dokumenty
+  // Akcje nawigacyjne
+  if (has("wypełnij formularz") || has("wypelnij formularz") || has("rozpocznij") || has("złóż sprawę") || has("zloz sprawe"))
+    return { text: "Świetna decyzja! 🎯 Kliknij poniżej aby przejść do formularza — cały proces zajmie ~5 minut:\n\n1️⃣ Wybierz kategorię sprawy\n2️⃣ Odpowiedz na pytania\n3️⃣ Wgraj dokumenty\n4️⃣ Wybierz pakiet i zapłać\n\nWynik analizy otrzymasz w ~15 minut.", suggestions: ["Jak złożyć sprawę?", "Ile to kosztuje?"] };
+
+  // Savings calculator
+  if (has("oszczędzę") || has("oszczędze") || has("vs adwokat") || has("ile zaoszczędze") || has("porównanie"))
+    return { text: "💰 Porównanie kosztów:\n\n🏛️ Tradycyjny adwokat:\n• Konsultacja: ~200-400 zł\n• Pismo procesowe: ~800-1500 zł\n• Prowadzenie sprawy: ~2000-5000 zł\n• Czas oczekiwania: 7-14 dni\n\n⚡ e-kancelaria.app:\n• Analiza + pismo: 249 zł\n• Czas: ~15 minut\n• Oszczędność: do 90%\n\n🎯 Oszczędzasz ~2000 zł i 2 tygodnie czekania.", suggestions: ["Który pakiet wybrać?", "Wypełnij formularz"] };
+
+  // Dokumenty — SPECYFICZNE pytania PRZED ogólnym matcherem "dokument"
+  if (has("nie mam dokumentów") || has("bez dokumentów") || has("nie mam dokument"))
+    return { text: "Możesz przejść dalej bez dokumentów — krok uploadu jest opcjonalny. Analiza będzie oparta na Twoich odpowiedziach. Jeśli później znajdziesz dokumenty, napisz do nas na support@e-kancelaria.app — dołączymy je do sprawy.", suggestions: ["Dalej bez dokumentów", "Jak szybko dostanę wynik?"] };
+  if (has("dosłać później") || has("dosłać póżniej") || has("dosylac") || has("mogę dosłać"))
+    return { text: "Tak — po opłaceniu analizy możesz dosłać dokumenty mailem na support@e-kancelaria.app z numerem sprawy. Dołączymy je do analizy.", suggestions: ["Dalej do następnego kroku"] };
+  if (has("format") || has("jaki plik"))
+    return { text: "Akceptujemy: PDF, JPG, JPEG, PNG, DOC, DOCX. Maksymalny rozmiar jednego pliku to 20 MB. Możesz wgrać do 10 plików na raz.", suggestions: ["Jak szybko dostanę wynik?"] };
+  if (has("jakie dokumenty") || has("dokument") || has("plik") || has("wgra"))
+    return { text: "Wgraj dokumenty związane ze sprawą:\n\n• Pismo z sądu, nakaz zapłaty, pozew\n• Umowę, aneks, wypowiedzenie\n• Korespondencję (maile, SMS-y, listy)\n• Wezwanie do zapłaty, faktury\n• Zdjęcia dokumentów\n\nFormat: PDF, JPG, PNG, DOC, DOCX. Max 20 MB per plik, do 10 plików.", suggestions: ["A jeśli nie mam dokumentów?", "Czy mogę dosłać później?"] };
+
+  // Email / podsumowanie
+  if (has("gdzie zobaczę wynik") || has("gdzie wynik"))
+    return { text: "Wynik analizy zobaczysz od razu po zapłacie — na ekranie w przeglądarce. Dodatkowo wyślemy go na Twój email w formacie PDF. Zachowaj link do strony wyników — możesz wrócić do analizy w dowolnym momencie.", suggestions: ["Jak szybko dostanę wynik?", "Czy mogę wydrukować wynik?"] };
+
+  // Pakiety — SPECYFICZNE przed OGÓLNYMI
+  if (has("pakiet sprawy") || has("co zawiera pakiet"))
+    return { text: "Pakiet Sprawy (449 zł) to kompletna obsługa:\n\n✓ Pełna analiza 7-warstwowa\n✓ Strategia A/B/C\n✓ Gotowe pismo procesowe DOCX\n✓ Orzecznictwo SN i SA z sygnaturami\n✓ Mapa sprawy — 21 sekcji\n✓ Wynik do 5 minut\n\nNajlepsza opcja jeśli sprawa jest poważna i zależy Ci na kompletności.", suggestions: ["Czy mogę zmienić pakiet później?", "Zapłać i uzyskaj analizę"] };
+  if (has("zmienić pakiet") || has("zmienic pakiet"))
+    return { text: "Tak — przed płatnością możesz zmienić pakiet w dowolnym momencie. Wróć do kroku 5 (Zamówienie) i wybierz inny. Po płatności zmiana nie jest możliwa.", suggestions: ["Który pakiet wybrać?"] };
+  if (has("który pakiet") || has("jaki pakiet") || (has("pakiet") && has("wybr")))
+    return { text: "Zależy od Twojej sprawy:\n\n• **Analiza (99 zł)** — chcesz wiedzieć na czym stoisz\n• **Analiza + Strategia (179 zł)** — chcesz wiedzieć CO robić\n• **Analiza + Pismo (249 zł)** — potrzebujesz gotowego pisma do sądu\n• **Pakiet Sprawy (449 zł)** — pełna obsługa: analiza, strategia, pismo, orzecznictwo\n\nJeśli nie wiesz — opisz sprawę, a podpowiem.", suggestions: ["Mam nakaz zapłaty", "Sprawa pracownicza", "Umowa do sprawdzenia"] };
+
+  // Cena / koszt
+  if (has("nakaz zapłaty") || has("nakaz zaplaty"))
+    return { text: "Do sprzeciwu od nakazu zapłaty polecam pakiet **Analiza + Pismo (249 zł)** — zawiera gotowe pismo procesowe z petitum i uzasadnieniem, gotowe do złożenia w sądzie. Pamiętaj: masz 14 dni od doręczenia nakazu na złożenie sprzeciwu!", suggestions: ["Wybierz Pro w Twoim Case", "Ile mam czasu na sprzeciw?"] };
+  if (has("pracownic") || has("zwolni") || has("wypowiedz"))
+    return { text: "Sprawy pracownicze — **Analiza + Strategia (179 zł)** jako minimum. Jeśli chcesz gotowe odwołanie do sądu pracy, weź **Analiza + Pismo (249 zł)**. Pamiętaj: na odwołanie od wypowiedzenia masz 21 dni!", suggestions: ["Wybierz Standard w Twoim Case", "Wybierz Pro w Twoim Case"] };
+  if (has("umow") || has("kontrakt") || has("najem"))
+    return { text: "Do analizy umowy przed podpisaniem wystarczy **Analiza (99 zł)**. Jeśli chcesz strategię negocjacyjną i projekt zmian — **Analiza + Strategia (179 zł)**.", suggestions: ["Wybierz Basic w Twoim Case", "Wybierz Standard w Twoim Case"] };
+  if ((has("cen") || has("kosztu") || has("ile")) && has("kosztuje"))
+    return { text: "Ceny pakietów:\n\n• Analiza: 99 zł\n• Analiza + Strategia: 179 zł\n• Analiza + Pismo: 249 zł\n• Analiza + Orzecznictwo: 349 zł\n• Pakiet Sprawy: 449 zł\n\nDodatkowo: Lex Boost (+99 zł), Lex Boost+ (+199 zł). Cenę zobaczysz przed płatnością — bez ukrytych kosztów.", suggestions: ["Który pakiet wybrać?", "Otwórz Twój Case"] };
+  if (has("ile") && !has("kosztuje"))
+    return { text: "Pakiety od 99 zł (Basic) do 449 zł (Pakiet Sprawy). Dokładną kwotę zobaczysz w kroku Zamówienie. Kliknij \"Porównaj pakiety\" żeby zobaczyć co zawiera każdy.", suggestions: ["Który pakiet wybrać?", "Otwórz Twój Case"] };
+
+  // Płatność — SPECYFICZNE przed OGÓLNYMI
+  if (has("płatność") && has("bezpieczna"))
+    return { text: "Tak — płatności obsługuje Stripe, certyfikowany system PCI DSS Level 1. Nie przechowujemy danych Twojej karty. BLIK i Przelewy24 są obsługiwane bezpośrednio przez polskich operatorów.", suggestions: ["Jak szybko dostanę wynik?"] };
+  if (has("płat") || has("blik") || has("kart") || has("przelew"))
+    return { text: "Akceptujemy: karty (Visa, Mastercard), BLIK, przelewy online (Przelewy24) oraz Revolut Pay. Płatność jednorazowa — bez abonamentu, bez ukrytych kosztów.", suggestions: ["Czy płatność jest bezpieczna?", "Jak szybko dostanę wynik?"] };
+
+  // Czas / szybkość
+  if (has("czas") || has("szybk") || has("minut") || has("kiedy") || has("jak szybko"))
+    return { text: "Wynik analizy otrzymasz do 15 minut od płatności. Przy prostszych sprawach — nawet w 3-5 minut. Zobaczysz go od razu na ekranie + PDF na email.", suggestions: ["Co zawiera analiza?", "Ile to kosztuje?"] };
+
+  // Termin / sprzeciw
+  if (has("termin") || has("sprzeciw") || has("ile mam czasu"))
+    return { text: "⏰ UWAGA — terminy procesowe są bezwzględne!\n\n🔴 Sprzeciw od nakazu zapłaty: 14 dni\n🔴 Odpowiedź na pozew: 14 dni\n🟡 Zażalenie: 7 dni\n🟡 Apelacja: 14 dni od uzasadnienia\n🟡 Odwołanie od wypowiedzenia: 21 dni\n\nPo upływie terminu tracisz prawo do reakcji! Nasza analiza wskaże dokładny termin i przygotuje pismo w ~15 minut.", suggestions: ["Wypełnij formularz teraz", "Co jeśli termin minął?", "Czy termin biegnie od doręczenia?"] };
+  if (has("termin minął") || has("po terminie"))
+    return { text: "Nawet jeśli termin minął — nie rezygnuj. Istnieją instrumenty prawne: wniosek o przywrócenie terminu (jeśli uchybienie było niezawinione), sprzeciw od wyroku zaocznego, czy skarga o wznowienie. Opisz swoją sytuację — przeanalizujemy opcje.", suggestions: ["Wypełnij formularz", "Jaki to koszt?"] };
+
+  // Kontakt
+  if (has("kontakt") || has("mail") || has("telefon"))
+    return { text: "Napisz do nas: support@e-kancelaria.app — odpowiadamy w kilka godzin. W nagłych sprawach opisz pilność w temacie maila.", suggestions: ["Jak to działa?", "Ile kosztuje analiza?"] };
+
+  // Ogólne
+  if (has("jak") && (has("działa") || has("działać")))
+    return { text: "3 proste kroki:\n\n1️⃣ Opisujesz sprawę i wgrywasz dokumenty\n2️⃣ Wybierasz pakiet i płacisz online\n3️⃣ Otrzymujesz analizę z gotowym pismem — do 15 min\n\nBez rejestracji, bez wizyty w kancelarii.", suggestions: ["Ile to kosztuje?", "Jakie dokumenty mogę wgrać?", "Czy dane są bezpieczne?"] };
+  if (has("spraw") || has("rodzaj") || has("obsług"))
+    return { text: "Obsługujemy m.in.:\n\n• Nakazy zapłaty, sprzeciwy, pozwy\n• Windykację i egzekucję komorniczą\n• Rozwody, alimenty, podział majątku\n• Prawo pracy (zwolnienia, mobbing)\n• Sprawy karne (zarzuty, areszt)\n• Umowy (analiza, spory)\n• Firmy (rejestracja, umowy handlowe)", suggestions: ["Ile to kosztuje?", "Jak to działa?", "Który pakiet wybrać?"] };
+
+  // Brakujące kontekstowe matchery
+  if (has("ile to będzie kosztować") || has("ile to kosztuje") || has("jaki to koszt"))
+    return { text: "Cena zależy od wybranego pakietu — od 99 zł do 449 zł. Dokładną kwotę zobaczysz w kroku Zamówienie, zanim zapłacisz. Bez ukrytych kosztów.", suggestions: ["Który pakiet wybrać?", "Co zawiera Pakiet Sprawy?"] };
+  if (has("termin biegnie") || has("od doręczenia") || has("od kiedy liczyć"))
+    return { text: "Tak — terminy procesowe biegną od dnia doręczenia pisma. Jeśli odebrałeś osobiście — od tego dnia. Jeśli było awizo — liczy się data odbioru z poczty (lub upływ 14-dniowego terminu awizowania). Jeśli e-Sąd — od momentu zalogowania do systemu.", suggestions: ["Co jeśli termin minął?", "Ile mam czasu na sprzeciw?"] };
+  if (has("muszę podać kwotę") || has("czy kwota"))
+    return { text: "Podanie kwoty nie jest obowiązkowe, ale bardzo pomaga w analizie — pozwala nam ocenić proporcjonalność roszczeń i dobrać odpowiednią strategię. Wpisz orientacyjną kwotę jeśli ją znasz.", suggestions: ["Co jeśli nie znam kwoty?", "Dalej do następnego kroku"] };
+  if (has("kto ma dostęp") || has("dostęp do danych") || has("dostęp do moich"))
+    return { text: "Dostęp do Twoich danych ma wyłącznie system analizy. Żaden człowiek nie czyta Twoich dokumentów — analizę przeprowadza AI. Dane są szyfrowane, serwery w UE, zgodność z RODO.", suggestions: ["Czy mogę usunąć dane?", "Dalej do następnego kroku"] };
+  if (has("co to zmienia") || has("zmienia w analizie"))
+    return { text: "Wybór kategorii wpływa na to, jakie pytania zobaczysz w wywiadzie i jak będzie przeprowadzona analiza. System dostosowuje głębokość i kierunek analizy do rodzaju sprawy. Cena zależy od pakietu, nie od kategorii.", suggestions: ["Który pakiet wybrać?"] };
+  if (has("dalej") && (has("krok") || has("dokumentów") || has("bez")))
+    return { text: "Możesz przejść dalej — kliknij przycisk \"Dalej\" na dole formularza. Jeśli widzisz, że przycisk nie działa — sprawdź czy wypełniłeś wymagane pola (oznaczone *).", suggestions: ["Które pola są wymagane?"] };
+  if (has("ile mam czasu") || has("czas na reakcję") || has("czas na sprzeciw"))
+    return { text: "Kluczowe terminy:\n\n• Sprzeciw od nakazu zapłaty: **14 dni**\n• Odpowiedź na pozew: **14 dni**\n• Zażalenie: **7 dni**\n• Apelacja: **14 dni** od uzasadnienia\n• Odwołanie od wypowiedzenia: **21 dni**\n\nTermin biegnie od dnia doręczenia pisma.", suggestions: ["Co jeśli termin minął?", "Czy termin biegnie od doręczenia?"] };
+  if (has("wydrukować") || has("drukować"))
+    return { text: "Tak — strona wyników jest przystosowana do druku. Użyj Ctrl+P (lub Cmd+P na Mac). Pismo procesowe możesz pobrać jako plik i wydrukować osobno.", suggestions: ["Jak szybko dostanę wynik?"] };
+  if (has("usunąć dane") || has("usunac dane"))
+    return { text: "Tak — napisz na support@e-kancelaria.app z prośbą o usunięcie danych (art. 17 RODO). Usuniemy wszystko w ciągu 72 godzin.", suggestions: [] };
+  if (has("nie znam kwoty") || has("nie wiem ile"))
+    return { text: "Nic się nie stało — wpisz \"nie znam kwoty\" lub pomiń to pole jeśli jest opcjonalne. Analiza uwzględni pozostałe informacje.", suggestions: ["Dalej do następnego kroku"] };
+
+  // Smart Case Detection — jeśli żaden pattern nie zadziałał, spróbuj wykryć sprawę z opisu
+  if (input.length > 15) {
+    const detected = detectCase(input);
+    if (detected && detected.confidence > 30) {
+      const deadlines = detected.subtypeId ? DEADLINES[detected.subtypeId] : undefined;
+      const checklist = detected.subtypeId ? DOCUMENT_CHECKLISTS[detected.subtypeId] : undefined;
+
+      let response = `🔍 Na podstawie Twojego opisu wygląda na sprawę: **${detected.categoryLabel}`;
+      if (detected.subtypeLabel) response += ` → ${detected.subtypeLabel}`;
+      response += `** (pewność: ${detected.confidence}%)`;
+
+      if (deadlines?.length) {
+        response += "\n\n⏰ Kluczowe terminy:";
+        for (const d of deadlines) {
+          response += `\n${d.urgent ? "🔴" : "🟡"} ${d.action}: ${d.days} dni`;
+        }
+      }
+
+      if (checklist?.length) {
+        response += "\n\n📋 Dokumenty do przygotowania:";
+        for (const c of checklist.filter(c => c.required)) {
+          response += `\n• ${c.doc}`;
+        }
+      }
+
+      response += "\n\nChcesz rozpocząć analizę tej sprawy?";
+
+      return { text: response, suggestions: ["Wypełnij formularz", "Który pakiet wybrać?", "Ile to kosztuje?"] };
+    }
+  }
+
+  return { text: "Chętnie pomogę! Zadaj pytanie dotyczące formularza, Twojej sprawy, pakietów lub sposobu działania platformy. Możesz też opisać swoją sytuację — podpowiem co dalej.", suggestions: ["Jak opisać sprawę?", "Ile kosztuje analiza?", "Który pakiet wybrać?", "Jakie sprawy obsługujecie?"] };
+}
+
+function formatBytes(b: number): string {
+  if (b < 1024) return `${b} B`;
+  if (b < 1048576) return `${(b / 1024).toFixed(1)} KB`;
+  return `${(b / 1048576).toFixed(2)} MB`;
+}
+
+// ── Memoized message bubble (prevents re-render of all messages) ──
+const MessageBubble = memo(function MessageBubble({ msg }: { msg: Message }) {
+  return (
+    <div className={msg.role === "user" ? styles.msgRowUser : styles.msgRowBot} style={{ display: "flex" }}>
+      {msg.role === "assistant" && (
+        <div className={styles.botAvatarMini}><Scale size={12} /></div>
+      )}
+      <div
+        className={`${styles.bubble} ${msg.role === "user" ? styles.bubbleUser : styles.bubbleBot}`}
+        role="article"
+        aria-label={msg.role === "user" ? "Twoja wiadomość" : "Odpowiedź asystenta"}
+      >
+        {msg.content}
+      </div>
+    </div>
+  );
+});
+
+// ════════════════════════════════════════════════════════════════════
+export default function ChatWidget() {
+  const pathname = usePathname();
+  const router = useRouter();
+
+  const {
+    plan, selectedAddons, files, totalZl, itemCount, overageCost,
+    setPlan, toggleAddon, addFiles, removeFile,
+  } = useCaseContext();
+
+  const [isOpen, setIsOpen] = useState(false);
+  const [activeTab, setActiveTab] = useState<Tab>("chat");
+  const [hasNotification, setHasNotification] = useState(false);
+  const [showPeek, setShowPeek] = useState(false);
+  const [messages, setMessages] = useState<Message[]>(() => [getPageGreeting(pathname)]);
+  const [input, setInput] = useState("");
+  const [isTyping, setIsTyping] = useState(false);
+
+  const messagesEndRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  // ── Efekty ───────────────────────────────────────────────────────
+  useEffect(() => { messagesEndRef.current?.scrollIntoView({ behavior: "smooth" }); }, [messages, isTyping]);
+  useEffect(() => { if (isOpen && activeTab === "chat") setTimeout(() => inputRef.current?.focus(), 100); }, [isOpen, activeTab]);
+  useEffect(() => { setMessages([getPageGreeting(pathname)]); setActiveTab("chat"); }, [pathname]);
+
+  // Auto-zaczepka — pokazuje dymek „Masz pytania? Chętnie pomogę" na KAŻDEJ stronie
+  // po 4s. Dymek chowa się automatycznie po 10s (nie blokuje ponownego pokazania).
+  // Tylko RĘCZNE zamknięcie (X) dezaktywuje dymek do końca sesji (chat_peek_dismissed).
+  useEffect(() => {
+    if (sessionStorage.getItem("chat_peek_dismissed")) return;
+    if (isOpen) return; // nie pokazuj jeśli panel już otwarty
+    const t = setTimeout(() => {
+      setShowPeek(true);
+      setHasNotification(true);
+    }, 4000);
+    return () => clearTimeout(t);
+  }, [pathname, isOpen]);
+
+  // Auto-ukrycie dymka po 10s od pojawienia się — NIE zapisuje w sessionStorage,
+  // więc przy zmianie strony / odświeżeniu dymek pokaże się ponownie.
+  useEffect(() => {
+    if (!showPeek) return;
+    const t = setTimeout(() => setShowPeek(false), 10000);
+    return () => clearTimeout(t);
+  }, [showPeek]);
+
+  // Zewnętrzne eventy
+  useEffect(() => {
+    const chatHandler = (e: Event) => {
+      const msg = (e as CustomEvent).detail?.message as string | undefined;
+      setIsOpen(true); setHasNotification(false); setActiveTab("chat");
+      if (msg) setTimeout(() => sendMessage(msg), 300);
+    };
+    const caseHandler = () => { setIsOpen(true); setActiveTab("case"); setHasNotification(false); };
+    const wizardStepHints: Record<number, { text: string; suggestions: string[] }> = {
+      0: { text: "💡 Wybierz kategorię, która najlepiej opisuje Twoją sytuację. Nie jesteś pewien? Wybierz \"Inne\" — dopasujemy analizę.", suggestions: ["Nie wiem którą wybrać", "Co jeśli moja sprawa pasuje do dwóch?"] },
+      1: { text: "💡 Doprecyzuj rodzaj sprawy. Opis pod każdą opcją pomoże Ci wybrać. Jeśli żadna nie pasuje idealnie — wybierz najbliższą.", suggestions: ["Co jeśli żadna nie pasuje?", "Czy to wpływa na cenę?"] },
+      2: { text: "📋 To najważniejszy krok — Twoje odpowiedzi bezpośrednio wpływają na jakość analizy. Im więcej szczegółów podasz, tym precyzyjniejszy wynik.\n\n💡 Wskazówka: Nie pomijaj pól z * — są wymagane. W polach tekstowych podaj daty, kwoty i fakty.", suggestions: ["Co mam napisać w opisie?", "Które pola są najważniejsze?", "A jeśli nie pamiętam dat?"] },
+      3: { text: "📎 Wgraj dokumenty — pismo z sądu, umowę, wezwanie, korespondencję. Akceptujemy PDF, zdjęcia i DOC. Nie masz dokumentów? Możesz przejść dalej bez nich.", suggestions: ["Jakie dokumenty wgrać?", "Czy mogę dosłać później?", "Jaki format pliku?"] },
+      4: { text: "✉️ Sprawdź podsumowanie i podaj email. Na ten adres wyślemy wynik analizy. Przeczytaj warunki — kliknij w link żeby zobaczyć pełny tekst.", suggestions: ["Gdzie zobaczę wynik?", "Czy mogę zmienić odpowiedzi?"] },
+      5: { text: `🛒 Wybierz pakiet dopasowany do Twojej sprawy. Aktualnie wybrany: ${plan.name} (${plan.price} zł).\n\nKliknij "Porównaj pakiety" żeby zobaczyć co zawiera każdy.\n\n💰 Oszczędzasz nawet 90% vs wizyta u adwokata!`, suggestions: ["Ile oszczędzę vs adwokat?", "Co zawiera Pakiet Sprawy?", "Czy mogę zmienić pakiet później?"] },
+      6: { text: "💳 Wszystko gotowe — kliknij \"Zapłać\" i za kilka minut otrzymasz analizę. Płatność jest bezpieczna (Stripe/Przelewy24).", suggestions: ["Czy płatność jest bezpieczna?", "Jak szybko dostanę wynik?"] },
+    };
+    const wizardHandler = (e: Event) => {
+      const stepNum = (e as CustomEvent).detail?.step as number;
+      const hint = wizardStepHints[stepNum];
+      if (hint) {
+        addMsg({ role: "assistant", content: hint.text, suggestions: hint.suggestions });
+        if (window.innerWidth >= 768) {
+          setIsOpen(true);
+          setActiveTab("chat");
+        } else {
+          setHasNotification(true);
+        }
+      }
+    };
+    window.addEventListener("chat:open", chatHandler);
+    window.addEventListener("case:open", caseHandler);
+    window.addEventListener("wizard:step-change", wizardHandler);
+    return () => { window.removeEventListener("chat:open", chatHandler); window.removeEventListener("case:open", caseHandler); window.removeEventListener("wizard:step-change", wizardHandler); };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // ── Logika chatu ─────────────────────────────────────────────────
+  const typingTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const addMsg = useCallback((msg: Message) => {
+    setMessages(prev => {
+      const updated = [...prev, msg];
+      return updated.length > MAX_MESSAGES ? updated.slice(-MAX_MESSAGES) : updated;
+    });
+  }, []);
+
+  const sendMessage = useCallback((text: string) => {
+    addMsg({ role: "user", content: text });
+    setInput("");
+    setIsTyping(true);
+    // Safety timeout — typing indicator max 3s
+    if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current);
+    typingTimeoutRef.current = setTimeout(() => setIsTyping(false), 3000);
+
+    // Obsługa skrótów "Wybierz X w Twoim Case"
+    if (text.startsWith("Wybierz ") && text.includes("w Twoim Case")) {
+      const planNameRaw = text.replace("Wybierz ", "").replace(" w Twoim Case", "").trim().toLowerCase();
+      const found = BASE_PLANS.find(p => p.name.toLowerCase().includes(planNameRaw));
+      if (found) {
+        setPlan(found.id);
+        setTimeout(() => {
+          setActiveTab("case");
+          setIsTyping(false);
+          addMsg({
+            role: "assistant",
+            content: `Gotowe! Wybrałem pakiet "${found.name}" (${found.price} zł) w Twoim Case. Przełączyłem zakładkę — możesz teraz dodać opcje rozszerzające i dokumenty.`,
+            suggestions: ["Jak złożyć sprawę?", "Ile trwa analiza?"],
+          });
+        }, 600);
+        return;
+      }
+    }
+
+    if (text === "Otwórz Twój Case") {
+      setTimeout(() => {
+        setActiveTab("case"); setIsTyping(false);
+        addMsg({ role: "assistant", content: "Otwieram zakładkę Twój Case 📁 Wybierz pakiet i dodaj dokumenty.", suggestions: [] });
+      }, 400);
+      return;
+    }
+
+    setTimeout(() => {
+      const r = getResponse(text);
+      addMsg({ role: "assistant", content: r.text, suggestions: r.suggestions });
+      setIsTyping(false);
+      if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current);
+    }, 800 + Math.random() * 500);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [setPlan, addMsg]);
+
+  const send = () => { const t = input.trim(); if (t) sendMessage(t); };
+
+  const addonsCost = selectedAddons.reduce((s, a) => s + a.price, 0);
+
+  const openPanel = () => { setIsOpen(true); setHasNotification(false); setShowPeek(false); };
+  const closePanel = () => setIsOpen(false);
+
+  const handleGoToForm = () => { closePanel(); router.push("/zgloszenie"); };
+
+  // ════════════════════════════════════════════════════════════════
+  return (
+    <>
+      {/* ── Overlay ──────────────────────────────────────────────── */}
+      <div
+        className={styles.overlay}
+        data-open={String(isOpen)}
+        onClick={closePanel}
+        aria-hidden="true"
+      />
+
+      {/* ── Panel boczny ─────────────────────────────────────────── */}
+      <div
+        className={styles.panel}
+        data-open={String(isOpen)}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Asystent e-kancelaria"
+      >
+        {/* Header */}
+        <div className={styles.header}>
+          <div className={styles.headerLogo}>
+            <span className={styles.logoMain}>e-kancelaria</span>
+            <span className={styles.logoDot}>.app</span>
+          </div>
+
+          <div className={styles.headerStatus}>
+            <span className={styles.statusDot} />
+            <span className={styles.statusText}>Online — odpowiadam natychmiast</span>
+          </div>
+
+          <button className={styles.closeBtn} onClick={closePanel} aria-label="Zamknij">
+            <X size={20} />
+          </button>
+        </div>
+
+        {/* Tabs */}
+        <div className={styles.tabs}>
+          <button
+            className={styles.tab}
+            data-active={String(activeTab === "chat")}
+            onClick={() => setActiveTab("chat")}
+          >
+            <MessageCircle size={14} />
+            Asystent
+          </button>
+          <button
+            className={styles.tab}
+            data-active={String(activeTab === "case")}
+            onClick={() => setActiveTab("case")}
+          >
+            <FolderOpen size={14} />
+            Twój Case
+            {itemCount > 0 && (
+              <span className={styles.tabBadge}>{itemCount > 9 ? "9+" : itemCount}</span>
+            )}
+          </button>
+        </div>
+
+        {/* ── TAB: ASYSTENT ──────────────────────────────────────── */}
+        {activeTab === "chat" && (
+          <>
+            <div className={styles.chatBody}>
+              {messages.map((msg, i) => (
+                <div key={i}>
+                  <MessageBubble msg={msg} />
+                  {msg.role === "assistant" && msg.suggestions && i === messages.length - 1 && !isTyping && (
+                    <div className={styles.suggestions}>
+                      {msg.suggestions.map(s => (
+                        <button key={s} className={styles.suggestionBtn} onClick={() => sendMessage(s)}>
+                          {s}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              ))}
+
+              {isTyping && (
+                <div style={{ display: "flex" }}>
+                  <div className={`${styles.bubble} ${styles.bubbleBot}`}>
+                    <div className={styles.typingDots}>
+                      <span className={styles.dot} />
+                      <span className={styles.dot} />
+                      <span className={styles.dot} />
+                    </div>
+                  </div>
+                </div>
+              )}
+              <div ref={messagesEndRef} />
+            </div>
+
+            <div className={styles.chatInputWrap}>
+              <input
+                ref={inputRef}
+                type="text"
+                value={input}
+                onChange={e => setInput(e.target.value)}
+                onKeyDown={e => e.key === "Enter" && send()}
+                placeholder="Zadaj pytanie..."
+                className={styles.chatInput}
+                aria-label="Pole do wpisywania pytań"
+              />
+              <button className={styles.sendBtn} onClick={send} disabled={!input.trim()} aria-label="Wyślij wiadomość">
+                <Send size={16} />
+              </button>
+            </div>
+            <div className={styles.trustFooter}>
+              <span className={styles.trustItem}>🔒 Szyfrowanie AES-256</span>
+              <span className={styles.trustItem}>🇪🇺 Serwery w UE</span>
+              <span className={styles.trustItem}>✓ RODO</span>
+            </div>
+          </>
+        )}
+
+        {/* ── TAB: TWÓJ CASE ─────────────────────────────────────── */}
+        {activeTab === "case" && (
+          <>
+            <div className={styles.caseBody}>
+
+              {/* Pakiet bazowy */}
+              <div>
+                <p className={styles.sectionLabel}>Pakiet bazowy</p>
+                <div className={styles.planList}>
+                  {BASE_PLANS.map(p => {
+                    const isSel = plan.id === p.id;
+                    const isGold = p.color === "gold";
+                    return (
+                      <button
+                        key={p.id}
+                        className={styles.planBtn}
+                        data-selected={String(isSel)}
+                        data-gold={String(isGold)}
+                        onClick={() => setPlan(p.id)}
+                      >
+                        <div className={styles.planLeft}>
+                          <div
+                            className={styles.radio}
+                            data-selected={String(isSel)}
+                            data-gold={String(isGold)}
+                            aria-hidden="true"
+                          >
+                            {isSel && <Check size={9} strokeWidth={3.5} />}
+                          </div>
+                          <div className={styles.planMeta}>
+                            <span className={styles.planName}>
+                              {p.name}
+                              {p.badge && (
+                                <span className={styles.planBadge} data-gold={String(isGold)}>
+                                  {p.badge}
+                                </span>
+                              )}
+                            </span>
+                            <p className={styles.planTagline}>
+                              {p.tagline} · do {p.docLimit.pages} str. / {p.docLimit.mb} MB
+                            </p>
+                          </div>
+                        </div>
+                        <span className={styles.planPrice} data-gold={String(isGold)}>
+                          {p.price} zł
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Opcje rozszerzające */}
+              {plan.addonsAllowed.length > 0 && (
+                <div>
+                  <p className={styles.sectionLabel}>Opcje rozszerzające</p>
+                  <div className={styles.addonList}>
+                    {ADDONS.filter(a => plan.addonsAllowed.includes(a.id)).map(addon => {
+                      const isSel = selectedAddons.some(a => a.id === addon.id);
+                      const Icon = ADDON_ICON[addon.iconId];
+                      return (
+                        <button
+                          key={addon.id}
+                          className={styles.addonBtn}
+                          data-selected={String(isSel)}
+                          onClick={() => toggleAddon(addon.id)}
+                        >
+                          <div className={styles.addonLeft}>
+                            <div className={styles.checkbox} data-selected={String(isSel)} aria-hidden="true">
+                              {isSel && <Check size={9} strokeWidth={3.5} />}
+                            </div>
+                            <Icon size={14} className={styles.addonIcon} />
+                            <div className={styles.addonMeta}>
+                              <p className={styles.addonName}>{addon.name}</p>
+                              <p className={styles.addonTagline}>{addon.tagline}</p>
+                            </div>
+                          </div>
+                          <span className={styles.addonPrice}>+{addon.price} zł</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {/* Dokumenty */}
+              <div>
+                <p className={styles.sectionLabel}>Dokumenty</p>
+                <button
+                  className={styles.fileUploadBtn}
+                  onClick={() => fileInputRef.current?.click()}
+                >
+                  <Plus size={15} />
+                  Dodaj pliki (PDF, DOC, JPG...)
+                </button>
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  multiple
+                  accept=".pdf,.doc,.docx,.txt,.jpg,.png"
+                  style={{ display: "none" }}
+                  onChange={e => { if (e.target.files) addFiles(Array.from(e.target.files)); }}
+                />
+                {files.length > 0 && (
+                  <ul className={styles.fileList}>
+                    {files.map((f, i) => (
+                      <li key={i} className={styles.fileItem}>
+                        <FileText size={14} className={styles.fileIcon} />
+                        <div className={styles.fileInfo}>
+                          <p className={styles.fileName}>{f.name}</p>
+                          <p className={styles.fileSize}>{formatBytes(f.size)}</p>
+                        </div>
+                        <button className={styles.fileRemove} onClick={() => removeFile(i)} aria-label={`Usuń ${f.name}`}>
+                          <Trash2 size={13} />
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+
+            </div>
+
+            {/* Footer Case */}
+            <div className={styles.caseFooter}>
+              <div>
+                <div className={styles.priceRow}>
+                  <span className={styles.priceLabel}>{plan.name}</span>
+                  <span>{plan.price} zł</span>
+                </div>
+                {selectedAddons.map(a => (
+                  <div key={a.id} className={styles.priceRow}>
+                    <span className={styles.priceLabel}>{a.name}</span>
+                    <span>+{a.price} zł</span>
+                  </div>
+                ))}
+                {overageCost > 0 && (
+                  <div className={`${styles.priceRow} ${styles.priceOverage}`}>
+                    <span>Nadwyżka dokumentów</span>
+                    <span>+{overageCost} zł</span>
+                  </div>
+                )}
+                <div className={styles.totalRow}>
+                  <span className={styles.totalLabel}>Razem</span>
+                  <span className={styles.totalAmount}>
+                    {totalZl} zł
+                    {addonsCost > 0 && (
+                      <span className={styles.totalBreakdown}>({plan.price} + {addonsCost} opcje)</span>
+                    )}
+                  </span>
+                </div>
+              </div>
+
+              <button className={styles.ctaBtn} onClick={handleGoToForm}>
+                Złóż sprawę &rarr;
+              </button>
+
+              <p className={styles.ctaSecondary}>
+                Masz pytania?{" "}
+                <button className={styles.ctaLink} onClick={() => setActiveTab("chat")}>
+                  Zapytaj asystenta
+                </button>
+              </p>
+            </div>
+          </>
+        )}
+      </div>
+
+      {/* ── Bubble (ukrywany przez CSS gdy panel otwarty) ────────── */}
+      <div className={styles.bubbleWrap} data-panel-open={String(isOpen)}>
+        {showPeek && !isOpen && (
+          <button
+            className={styles.peekBubble}
+            onClick={openPanel}
+            aria-label="Otwórz asystenta — Masz pytania? Chętnie pomogę"
+          >
+            <span>Masz pytania? Chętnie pomogę</span>
+            <X
+              size={14}
+              className={styles.peekClose}
+              onClick={(e) => {
+                e.stopPropagation();
+                setShowPeek(false);
+                // Ręczne zamknięcie = user nie chce dymka do końca sesji
+                try { sessionStorage.setItem("chat_peek_dismissed", "1"); } catch {}
+              }}
+              aria-label="Zamknij dymek"
+            />
+          </button>
+        )}
+        <button className={styles.bubbleLabel} onClick={openPanel} aria-hidden="true" tabIndex={-1}>
+          💬 Zapytaj asystenta
+        </button>
+        {hasNotification && !isOpen && <span className={styles.bubblePing} />}
+        <button
+          className={styles.bubbleBtn}
+          onClick={openPanel}
+          aria-label="Otwórz asystenta"
+        >
+          <MessageCircle size={28} />
+        </button>
+        {itemCount > 0 && (
+          <span className={styles.bubbleBadge}>{itemCount > 9 ? "9+" : itemCount}</span>
+        )}
+      </div>
+    </>
+  );
+}

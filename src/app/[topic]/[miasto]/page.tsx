@@ -1,0 +1,500 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import Link from "next/link";
+import { ArrowRight, Clock, FileCheck, Scale } from "lucide-react";
+
+import Navbar from "@/components/layout/Navbar";
+import Footer from "@/components/layout/Footer";
+import SubpageHero from "@/components/layout/SubpageHero";
+import LocalCourtCard from "@/components/city/LocalCourtCard";
+import NearbyCitiesNav from "@/components/city/NearbyCitiesNav";
+
+import { cities, citiesBySlug } from "@/data/cities";
+import { topics, topicsBySlug, fillTemplate, type Topic } from "@/data/topics";
+import { cityProfiles } from "@/data/cityProfiles";
+import type { City } from "@/data/cities";
+import {
+  breadcrumbSchema,
+  localBusinessSchema,
+  howToSchema,
+  articleSchema,
+  serviceOfferSchema,
+} from "@/lib/schema";
+import PoradnikKategorii from "@/components/seo/PoradnikKategorii";
+
+/* ─────────────────────────────────────────────────────────────────────────
+   Route segment config
+   ─────────────────────────────────────────────────────────────────────── */
+
+// Build all 15 combinations at build time (Faza A: 5 cities × 3 topics).
+// Any other combination returns 404.
+export const dynamicParams = false;
+
+export async function generateStaticParams(): Promise<
+  Array<{ topic: string; miasto: string }>
+> {
+  const params: Array<{ topic: string; miasto: string }> = [];
+  for (const topic of topics) {
+    for (const city of cities) {
+      params.push({ topic: topic.slug, miasto: city.slug });
+    }
+  }
+  return params;
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+   Metadata
+   ─────────────────────────────────────────────────────────────────────── */
+
+type PageProps = {
+  params: Promise<{ topic: string; miasto: string }>;
+};
+
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const { topic: topicSlug, miasto: citySlug } = await params;
+  const topic = topicsBySlug[topicSlug];
+  const city = citiesBySlug[citySlug];
+
+  if (!topic || !city) {
+    return { title: "Nie znaleziono strony — e-kancelaria.app" };
+  }
+
+  const ctx = { city: city.nameLocative, City: city.name, cityGenitive: city.nameGenitive };
+  const title = fillTemplate(topic.titleTemplate, ctx);
+  const description = fillTemplate(topic.descriptionTemplate, ctx);
+  const url = `https://e-kancelaria.app/${topic.slug}/${city.slug}`;
+
+  return {
+    title,
+    description,
+    alternates: { canonical: url },
+    openGraph: {
+      title,
+      description,
+      url,
+      siteName: "e-kancelaria.app",
+      locale: "pl_PL",
+      type: "article",
+      images: [
+        { url: "https://e-kancelaria.app/og-image.png", width: 1200, height: 630, alt: title },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: ["https://e-kancelaria.app/og-image.png"],
+    },
+  };
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+   Structured data builders
+   ─────────────────────────────────────────────────────────────────────── */
+
+function buildCityFaqs(topic: Topic, city: City) {
+  const localFaqs = [
+    {
+      question: `Który sąd w ${city.nameLocative.replace(/^w(e)? /, "")} prowadzi sprawy ${topic.shortName.toLowerCase()}?`,
+      answer:
+        topic.courtType === "okregowy"
+          ? `Właściwy jest ${city.sadOkregowy.name}, ${city.sadOkregowy.address}, ${city.sadOkregowy.postalCode}.`
+          : `Właściwy jest ${city.sadRejonowy.name}, ${city.sadRejonowy.address}, ${city.sadRejonowy.postalCode}.`,
+    },
+    {
+      question: `Ile kosztuje ${topic.shortName.toLowerCase()} ${city.nameLocative}?`,
+      answer:
+        topic.filingFeePln === 0
+          ? "Brak opłaty sądowej — postępowanie jest zwolnione od opłat. Koszt analizy i gotowego pisma w e-kancelaria.app: od 249 zł."
+          : `Opłata sądowa: ${topic.filingFeePln} zł (stała dla całej Polski). Koszt analizy i gotowego pisma w e-kancelaria.app: od 249 zł.`,
+    },
+  ];
+  return [...topic.faqs, ...localFaqs];
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+   Page
+   ─────────────────────────────────────────────────────────────────────── */
+
+export default async function CityTopicPage({ params }: PageProps) {
+  const { topic: topicSlug, miasto: citySlug } = await params;
+  const topic = topicsBySlug[topicSlug];
+  const city = citiesBySlug[citySlug];
+
+  if (!topic || !city) {
+    notFound();
+  }
+
+  const ctx = { city: city.nameLocative, City: city.name, cityGenitive: city.nameGenitive };
+  const h1 = fillTemplate(topic.h1Template, ctx);
+  const title = fillTemplate(topic.titleTemplate, ctx);
+  const description = fillTemplate(topic.descriptionTemplate, ctx);
+  const intro = fillTemplate(topic.intro, ctx);
+  const url = `https://e-kancelaria.app/${topic.slug}/${city.slug}`;
+
+  // Rich local profile — dostarcza unikalną treść lokalną żeby przebić "duplicate content"
+  const profile = cityProfiles[citySlug];
+
+  const court = topic.courtType === "okregowy" ? city.sadOkregowy : city.sadRejonowy;
+  const courtLabel =
+    topic.courtType === "okregowy"
+      ? "Sąd okręgowy właściwy"
+      : "Sąd rejonowy właściwy";
+
+  const cityFaqs = buildCityFaqs(topic, city);
+
+  /* JSON-LD */
+  // Poziomy 2 i 3 wskazywaly ten sam adres. Huby kategorii nie istnieja
+  // (zwracaja 404), wiec poziomem posrednim jest hub miejski.
+  const breadcrumb = breadcrumbSchema([
+    { name: "Start", url: "/" },
+    { name: city.name, url: `/miasta/${city.slug}` },
+    { name: topic.name, url: `/${topic.slug}/${city.slug}` },
+  ]);
+  const local = localBusinessSchema({
+    cityName: city.name,
+    cityLocative: city.nameLocative,
+    cityUrl: `/${topic.slug}/${city.slug}`,
+    serviceType: topic.name,
+    description,
+    courtName: court.name,
+    courtAddress: `${court.address}, ${court.postalCode}`,
+    latitude: city.latitude,
+    longitude: city.longitude,
+  });
+  // HowTo zastępuje FAQPage — Google wycofuje FAQ rich results od 06.2026.
+  // HowTo wciąż pokazuje krokową instrukcję w SERP, co lepiej oddaje intencję
+  // "jak uzyskać/złożyć [topic] [city]" niż statyczne FAQ.
+  const howTo = howToSchema({
+    name: fillTemplate(topic.h1Template, ctx),
+    description,
+    url,
+    totalTime: "PT15M",
+    estimatedCostPln: 249,
+    steps: topic.steps.map((step, i) => ({
+      name: `Krok ${i + 1}`,
+      text: fillTemplate(step, ctx),
+    })),
+  });
+  const article = articleSchema({
+    headline: h1,
+    description,
+    url,
+    datePublished: "2026-04-12T00:00:00+02:00",
+    dateModified: new Date().toISOString(),
+  });
+  const offer = serviceOfferSchema({
+    serviceName: `${topic.name} ${city.nameLocative} — gotowe pismo procesowe`,
+    description,
+    url,
+    cityName: city.name,
+    price: 249,
+    filingFeePln: topic.filingFeePln,
+    latitude: city.latitude,
+    longitude: city.longitude,
+  });
+
+  const today = new Date().toLocaleDateString("pl-PL", { day: "numeric", month: "long", year: "numeric" });
+
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumb) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(local) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(howTo) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(article) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(offer) }}
+      />
+
+      <Navbar />
+      <main id="main-content">
+        <SubpageHero
+          variant="flat"
+          breadcrumbs={[
+            { label: "Start", href: "/" },
+            { label: topic.name, href: `/${topic.slug}/${city.slug}` },
+            { label: city.name },
+          ]}
+          label={`${topic.name} — ${city.name}`}
+          title={h1}
+          description={description}
+        />
+
+        <section className="mx-auto max-w-[var(--container-wide)] px-6 py-16">
+          <div className="grid grid-cols-1 lg:grid-cols-[1fr_360px] gap-10">
+            {/* Main column */}
+            <div>
+              <div className="prose max-w-none text-[var(--color-text-primary)]">
+                <p className="text-lg leading-relaxed">{intro}</p>
+              </div>
+
+              {/* Key facts row */}
+              <div className="mt-8 grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div className="rounded-[var(--radius-button)] border border-[var(--color-border-subtle)] p-4">
+                  <Clock size={16} className="text-[var(--color-brand-primary)] mb-2" />
+                  <p className="text-xs uppercase tracking-wide text-[var(--color-text-muted)] mb-1">
+                    Czas
+                  </p>
+                  <p className="text-sm font-semibold">Pismo w ~15 minut</p>
+                </div>
+                <div className="rounded-[var(--radius-button)] border border-[var(--color-border-subtle)] p-4">
+                  <FileCheck size={16} className="text-[var(--color-brand-primary)] mb-2" />
+                  <p className="text-xs uppercase tracking-wide text-[var(--color-text-muted)] mb-1">
+                    Koszt platformy
+                  </p>
+                  <p className="text-sm font-semibold">Od 249 zł</p>
+                </div>
+                <div className="rounded-[var(--radius-button)] border border-[var(--color-border-subtle)] p-4">
+                  <Scale size={16} className="text-[var(--color-brand-primary)] mb-2" />
+                  <p className="text-xs uppercase tracking-wide text-[var(--color-text-muted)] mb-1">
+                    Opłata sądowa
+                  </p>
+                  <p className="text-sm font-semibold">
+                    {topic.filingFeePln === 0 ? "Zwolnione" : `${topic.filingFeePln} zł`}
+                  </p>
+                </div>
+              </div>
+
+              {/* How it works */}
+              <h2
+                className="text-2xl md:text-3xl font-bold mt-14 mb-6 text-[var(--color-text-primary)] font-display"
+              >
+                Jak uzyskać gotowe pismo — krok po kroku
+              </h2>
+              <ol className="space-y-4 counter-reset-[step]">
+                {topic.steps.map((step, i) => (
+                  <li key={i} className="flex gap-4">
+                    <span className="shrink-0 w-8 h-8 rounded-full bg-[var(--color-brand-primary)] text-white font-semibold text-sm flex items-center justify-center">
+                      {i + 1}
+                    </span>
+                    <p className="text-base leading-relaxed text-[var(--color-text-secondary)] pt-0.5">
+                      {fillTemplate(step, ctx)}
+                    </p>
+                  </li>
+                ))}
+              </ol>
+
+              {/* Koszty — dedykowana sekcja na bezpośrednie zapytania typu
+                  "ile kosztuje sprawa spadkowa szczecin" */}
+              <h2
+                className="text-2xl md:text-3xl font-bold mt-14 mb-6 text-[var(--color-text-primary)] font-display"
+                id="koszty"
+              >
+                Ile kosztuje {topic.shortName.toLowerCase()} {city.nameLocative}?
+              </h2>
+              <div className="overflow-hidden rounded-[var(--radius-card)] border border-[var(--color-border-subtle)]">
+                <table className="w-full text-sm">
+                  <thead className="bg-[var(--color-bg-card)]">
+                    <tr>
+                      <th className="text-left px-5 py-3 font-semibold text-[var(--color-text-primary)]">Pozycja</th>
+                      <th className="text-right px-5 py-3 font-semibold text-[var(--color-text-primary)]">Koszt</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[var(--color-border-subtle)]">
+                    <tr>
+                      <td className="px-5 py-3">
+                        Opłata sądowa ({courtLabel.toLowerCase()})
+                      </td>
+                      <td className="px-5 py-3 text-right font-semibold">
+                        {topic.filingFeePln === 0 ? "zwolnione" : `${topic.filingFeePln} zł`}
+                      </td>
+                    </tr>
+                    <tr>
+                      <td className="px-5 py-3">
+                        Analiza prawna (e-kancelaria.app)
+                      </td>
+                      <td className="px-5 py-3 text-right font-semibold">od 99 zł</td>
+                    </tr>
+                    <tr>
+                      <td className="px-5 py-3">
+                        Analiza + gotowe pismo procesowe
+                      </td>
+                      <td className="px-5 py-3 text-right font-semibold">od 249 zł</td>
+                    </tr>
+                    <tr>
+                      <td className="px-5 py-3">
+                        Pakiet Sprawy — kompletna obsługa z orzecznictwem SN/SA
+                      </td>
+                      <td className="px-5 py-3 text-right font-semibold">449 zł</td>
+                    </tr>
+                    <tr className="bg-[var(--color-bg-card)]">
+                      <td className="px-5 py-3 font-semibold">
+                        Łącznie minimum dla pełnego pisma ({city.nameLocative})
+                      </td>
+                      <td className="px-5 py-3 text-right font-bold text-[var(--color-brand-primary)]">
+                        {topic.filingFeePln === 0 ? "249 zł" : `${249 + topic.filingFeePln} zł`}
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <p className="mt-4 text-sm text-[var(--color-text-secondary)] leading-relaxed">
+                Koszty są stałe dla całej Polski — opłata sądowa wynika z Ustawy o kosztach sądowych
+                w sprawach cywilnych (UKSC) i nie różni się między miastami. Nasza cena platformy
+                również jest jednolita — {city.nameLocative} zapłacisz tyle samo co w Warszawie
+                czy Krakowie. Nie pobieramy prowizji ani ukrytych opłat.
+              </p>
+
+              {/* ── Sprawy w mieście — kontekst lokalny (z cityProfiles) ── */}
+              {profile && (
+                <section className="mt-14" id="lokalny-kontekst">
+                  <h2
+                    className="text-2xl md:text-3xl font-bold mb-5 text-[var(--color-text-primary)] font-display"
+                  >
+                    Sprawy {city.nameLocative} — kontekst lokalny
+                  </h2>
+                  <p className="text-base leading-relaxed text-[var(--color-text-secondary)] mb-5">
+                    {profile.introNarrative}
+                  </p>
+                  {profile.localCostsNarrative && (
+                    <p className="text-base leading-relaxed text-[var(--color-text-secondary)] mb-5">
+                      {profile.localCostsNarrative}
+                    </p>
+                  )}
+
+                  {profile.typicalCases?.length > 0 && (
+                    <div className="mb-6">
+                      <h3 className="text-lg font-semibold mb-3 text-[var(--color-text-primary)]">
+                        Z czym najczęściej zgłaszają się mieszkańcy {city.nameGenitive}
+                      </h3>
+                      <ul className="list-disc pl-5 space-y-1.5 text-base text-[var(--color-text-secondary)]">
+                        {profile.typicalCases.map((sprawa) => (
+                          <li key={sprawa}>{sprawa}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+
+                  {profile.faqs?.length > 0 && (
+                    <div className="mb-6">
+                      <h3 className="text-lg font-semibold mb-3 text-[var(--color-text-primary)]">
+                        Pytania mieszkańców {city.nameGenitive}
+                      </h3>
+                      <dl className="space-y-4">
+                        {profile.faqs.map((f) => (
+                          <div key={f.question}>
+                            <dt className="font-semibold text-[var(--color-text-primary)]">{f.question}</dt>
+                            <dd className="mt-1 text-base leading-relaxed text-[var(--color-text-secondary)]">
+                              {f.answer}
+                            </dd>
+                          </div>
+                        ))}
+                      </dl>
+                    </div>
+                  )}
+                  <p className="text-sm text-[var(--color-text-muted)]">
+                    Więcej o specyfice spraw {city.nameLocative}:{" "}
+                    <Link
+                      href={`/miasta/${city.slug}`}
+                      className="text-[var(--color-brand-primary)] underline hover:no-underline font-medium"
+                    >
+                      pełen przegląd pomocy prawnej {city.nameLocative}
+                    </Link>
+                    .
+                  </p>
+                </section>
+              )}
+
+              {/* FAQ */}
+              <h2
+                className="text-2xl md:text-3xl font-bold mt-14 mb-6 text-[var(--color-text-primary)] font-display"
+              >
+                Najczęstsze pytania — {topic.shortName.toLowerCase()} {city.nameLocative}
+              </h2>
+              <dl className="space-y-4">
+                {cityFaqs.map((f, i) => (
+                  <div
+                    key={i}
+                    className="rounded-[var(--radius-card)] border border-[var(--color-border-subtle)] p-5"
+                  >
+                    <dt className="font-semibold text-[var(--color-text-primary)] mb-2">
+                      {f.question}
+                    </dt>
+                    <dd className="text-sm text-[var(--color-text-secondary)] leading-relaxed">
+                      {f.answer}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+
+              {/* CTA */}
+              <div className="mt-12 rounded-[var(--radius-card)] bg-[var(--color-bg-hero)] text-[var(--color-text-light)] p-8 md:p-10">
+                <h3
+                  className="text-2xl md:text-3xl font-bold mb-3 font-display"
+                >
+                  Potrzebujesz gotowego pisma {city.nameLocative}?
+                </h3>
+                <p className="text-base text-[var(--color-text-light-secondary)] mb-6 max-w-xl">
+                  Wypełnij krótki formularz, a platforma przygotuje kompletne pismo procesowe
+                  w ~15 minut. Bez rejestracji, bez wizyty u prawnika.
+                </p>
+                <Link
+                  href="/zgloszenie"
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-[var(--radius-button)] bg-[var(--color-brand-primary)] text-white font-semibold hover:bg-[var(--color-brand-primary-hover)] transition-colors"
+                >
+                  Rozpocznij — od 249 zł
+                  <ArrowRight size={16} />
+                </Link>
+              </div>
+
+              <NearbyCitiesNav
+                origin={city}
+                topicSlug={topic.slug}
+                topicLabel={topic.shortName}
+                count={4}
+              />
+
+              {/* Cross-topic links in the same city */}
+              <div className="mt-10 rounded-[var(--radius-card)] border border-[var(--color-border-subtle)] p-6">
+                <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[var(--color-brand-primary)] mb-3">
+                  Inne sprawy {city.nameLocative}
+                </p>
+                <ul className="flex flex-wrap gap-2">
+                  {topics
+                    .filter((t) => t.slug !== topic.slug)
+                    .map((t) => (
+                      <li key={t.slug}>
+                        <Link
+                          href={`/${t.slug}/${city.slug}`}
+                          className="inline-block px-4 py-2 text-sm rounded-full border border-[var(--color-border-subtle)] hover:border-[var(--color-brand-primary)] hover:bg-[var(--color-bg-card)] transition-colors"
+                        >
+                          {t.shortName} {city.nameLocative}
+                        </Link>
+                      </li>
+                    ))}
+                </ul>
+              </div>
+
+              <PoradnikKategorii topicSlug={topic.slug} topicName={topic.name} />
+
+              <p className="mt-8 text-xs text-[var(--color-text-muted)]">
+                Ostatnia aktualizacja: {today}. e-kancelaria.app nie jest kancelarią adwokacką
+                — jest platformą pomocy prawnej online, która przygotowuje gotowe pisma
+                procesowe na podstawie podanych informacji.
+              </p>
+            </div>
+
+            {/* Sidebar */}
+            <aside className="lg:sticky lg:top-24 self-start space-y-6">
+              <LocalCourtCard court={court} label={courtLabel} />
+            </aside>
+          </div>
+        </section>
+      </main>
+      <Footer />
+    </>
+  );
+}

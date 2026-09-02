@@ -1,0 +1,454 @@
+"use client";
+
+import { useState, useCallback, useEffect, useRef } from "react";
+import { useParams } from "next/navigation";
+import Navbar from "@/components/layout/Navbar";
+import Footer from "@/components/layout/Footer";
+import DiagnosticProgress from "@/components/result/DiagnosticProgress";
+import AnalysisLayers from "@/components/result/AnalysisLayers";
+import FindingCard from "@/components/result/FindingCard";
+import ActionCard from "@/components/result/ActionCard";
+import RulingsTable from "@/components/result/RulingsTable";
+import type { AnalysisResult, Pismo } from "@/types";
+
+const WORKER_URL = process.env.NEXT_PUBLIC_WORKER_URL || "https://api.e-kancelaria.app";
+const POLL_INTERVAL = 4000; // 4 sekundy
+const MAX_WAIT_MS = 5 * 60 * 1000; // 5 minut
+
+interface WorkerMeta {
+  legalDataDate?: string;       // "2026-04-17"
+  model?: string;
+  generatedAt?: string;
+  hasRag?: boolean;
+  confidence?: "low" | "medium" | "high";
+  confidenceNote?: string;
+}
+
+interface WorkerResult {
+  findings?: AnalysisResult["findings"];
+  action?: AnalysisResult["action"];
+  layers?: AnalysisResult["layers"];
+  rulings?: AnalysisResult["rulings"];
+  pismo?: AnalysisResult["pismo"];
+  error?: string;
+  raw?: string;
+  _meta?: WorkerMeta;
+}
+
+interface WorkerResponse {
+  status: string;
+  result?: WorkerResult;
+  error?: string;
+}
+
+function tryParseRaw(raw: string): WorkerResult | null {
+  try {
+    // Czasem raw zawiera cały obiekt odpowiedzi AI — wyciągnij JSON
+    const cleaned = raw.replace(/<think>[\s\S]*?<\/think>/gi, "").trim();
+    const match = cleaned.match(/\{[\s\S]*\}/);
+    if (match) {
+      const parsed = JSON.parse(match[0]);
+      if (parsed.findings || parsed.action) return parsed as WorkerResult;
+    }
+  } catch { /* ignore */ }
+  return null;
+}
+
+function buildAnalysisResult(sessionId: string, r: WorkerResult): AnalysisResult {
+  // Jeśli wynik to {raw: "..."} — spróbuj sparsować
+  let data = r;
+  if (r.raw && !r.findings && !r.action) {
+    const parsed = tryParseRaw(r.raw);
+    if (parsed) data = parsed;
+  }
+
+  const steps = [
+    { label: "Sprawdzam formalności", completed: true },
+    { label: "Analizuję czynności", completed: true },
+    { label: "Przeglądam dowody", completed: true },
+    { label: "Weryfikuję ustalenia", completed: true },
+  ];
+
+  return {
+    id: sessionId,
+    status: "completed",
+    diagnosticSteps: steps,
+    findings: data.findings ?? [],
+    meta: data._meta ? {
+      legalDataDate: data._meta.legalDataDate,
+      model: data._meta.model,
+      generatedAt: data._meta.generatedAt,
+      hasRag: data._meta.hasRag,
+      confidence: data._meta.confidence,
+      confidenceNote: data._meta.confidenceNote,
+    } : undefined,
+    action: data.action ?? {
+      title: "Analiza zakończona",
+      description: typeof data.raw === "string" && data.raw.length < 500 && !data.raw.startsWith("{")
+        ? data.raw
+        : "Wynik analizy został przygotowany.",
+    },
+    layers: data.layers ?? [],
+    rulings: data.rulings ?? [],
+    pismo: data.pismo ?? null,
+  };
+}
+
+function PismoSection({ pismo }: { pismo: Pismo }) {
+  const downloadPismo = () => {
+    const content = `${pismo.rodzaj.toUpperCase()}
+
+═══════════════════════════════════════════
+ŻĄDANIE / PETITUM
+═══════════════════════════════════════════
+
+${pismo.petitum}
+
+═══════════════════════════════════════════
+UZASADNIENIE
+═══════════════════════════════════════════
+
+${pismo.uzasadnienie}
+
+═══════════════════════════════════════════
+
+${pismo.podpis_section || "Miejscowość, dnia .......................       Podpis strony/pełnomocnika"}
+
+─────────────────────────────────────────
+Wygenerowano przez LexAI — e-kancelaria.app
+UWAGA: Niniejsze pismo stanowi wzór do weryfikacji przez prawnika.
+Przed złożeniem skonsultuj się z adwokatem lub radcą prawnym.`;
+
+    const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `pismo_${pismo.rodzaj.toLowerCase().replace(/\s+/g, "_")}.txt`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  return (
+    <div className="mb-8 bg-[var(--color-bg-surface)] rounded-[var(--radius-card)] border-2 border-[var(--color-brand-primary)] p-6">
+      <div className="flex items-center justify-between mb-5">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-wide text-[var(--color-brand-primary)] mb-1">
+            Pismo procesowe
+          </p>
+          <h3 className="text-lg font-bold">
+            {pismo.rodzaj}
+          </h3>
+        </div>
+        <button
+          onClick={downloadPismo}
+          className="inline-flex items-center gap-2 px-5 py-3 rounded-[var(--radius-button)] bg-[var(--color-brand-primary)] text-white text-sm font-semibold hover:bg-[var(--color-brand-primary-hover)] transition-colors"
+          aria-label="Pobierz pismo procesowe"
+        >
+          ↓ Pobierz pismo
+        </button>
+      </div>
+
+      <div className="space-y-5">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-wide text-[var(--color-text-muted)] mb-2">
+            Żądanie / Petitum
+          </p>
+          <div className="bg-[var(--color-bg-page)] rounded-xl p-4 text-sm leading-relaxed whitespace-pre-wrap border border-[var(--color-border-subtle)]">
+            {pismo.petitum}
+          </div>
+        </div>
+
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-wide text-[var(--color-text-muted)] mb-2">
+            Uzasadnienie
+          </p>
+          <div className="bg-[var(--color-bg-page)] rounded-xl p-4 text-sm leading-relaxed whitespace-pre-wrap border border-[var(--color-border-subtle)] max-h-80 overflow-y-auto">
+            {pismo.uzasadnienie}
+          </div>
+        </div>
+
+        <div className="bg-amber-50 border border-amber-200 rounded-xl px-4 py-3">
+          <p className="text-sm font-semibold text-amber-800 mb-1">
+            ⚠️ Ważna informacja
+          </p>
+          <p className="text-sm text-amber-700">
+            Pismo jest wzorem generowanym przez AI. Przed złożeniem w sądzie zalecamy weryfikację przez adwokata lub radcę prawnego.
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default function WynikPage() {
+  const params = useParams<{ id: string }>();
+  const sessionId = params?.id ?? "";
+
+  const [status, setStatus] = useState<"loading" | "analyzing" | "completed" | "error">("loading");
+  const [result, setResult] = useState<AnalysisResult | null>(null);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [animDone, setAnimDone] = useState(false);
+
+  const startedAt = useRef<number | null>(null);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const poll = useCallback(async () => {
+    if (!sessionId) return;
+
+    if (startedAt.current === null) startedAt.current = Date.now();
+    const elapsed = Date.now() - startedAt.current;
+
+    try {
+      // Pobierz access token z sessionStorage (zapisany przy tworzeniu sprawy)
+      let token: string | null = null;
+      try {
+        token = sessionStorage.getItem(`lexai_token_${sessionId}`);
+      } catch { /* ignore */ }
+
+      const url = `${WORKER_URL}/cases/${sessionId}${token ? `?token=${encodeURIComponent(token)}` : ""}`;
+      const res = await fetch(url);
+
+      // 404 = webhook jeszcze nie dotarł
+      if (res.status === 404) {
+        if (elapsed > MAX_WAIT_MS) {
+          setErrorMsg("Płatność nie została potwierdzona. Skontaktuj się z nami: kontakt@e-kancelaria.app");
+          setStatus("error");
+          return;
+        }
+        setStatus("analyzing");
+        timerRef.current = setTimeout(() => void poll(), POLL_INTERVAL);
+        return;
+      }
+
+      if (!res.ok) {
+        throw new Error(`Błąd serwera: ${res.status}`);
+      }
+
+      const data: WorkerResponse = await res.json();
+
+      // Sukces — mamy wynik
+      if (data.status === "completed" && data.result) {
+        setResult(buildAnalysisResult(sessionId, data.result));
+        setStatus("completed");
+        return;
+      }
+
+      // Błąd z Workera
+      if (data.status === "error") {
+        setErrorMsg(data.error ?? "Analiza zakończona błędem.");
+        setStatus("error");
+        return;
+      }
+
+      // Wciąż analizuje (status: analyzing / paid / pending)
+      if (elapsed > MAX_WAIT_MS) {
+        setErrorMsg("Analiza trwa zbyt długo. Odśwież stronę za chwilę.");
+        setStatus("error");
+        return;
+      }
+
+      setStatus("analyzing");
+      timerRef.current = setTimeout(() => void poll(), POLL_INTERVAL);
+    } catch {
+      if (elapsed > MAX_WAIT_MS) {
+        setErrorMsg("Nie udało się pobrać wyników. Spróbuj odświeżyć stronę.");
+        setStatus("error");
+      } else {
+        timerRef.current = setTimeout(() => void poll(), POLL_INTERVAL);
+      }
+    }
+  }, [sessionId]);
+
+  useEffect(() => {
+    void poll();
+    return () => {
+      if (timerRef.current) clearTimeout(timerRef.current);
+    };
+  }, [poll]);
+
+  const handleProgressComplete = useCallback(() => {
+    setAnimDone(true);
+  }, []);
+
+  const showResults = status === "completed" && animDone;
+
+  return (
+    <>
+      <Navbar />
+      <main
+        id="main-content"
+        className="flex-1 bg-[var(--color-bg-page)] pt-24 pb-16"
+      >
+        <div className="mx-auto max-w-[var(--container-max)] px-6">
+          {status === "error" ? (
+            <div className="max-w-md mx-auto py-16 text-center">
+              <p className="text-[var(--color-error)] font-medium mb-4">
+                {errorMsg ?? "Wystąpił błąd podczas analizy."}
+              </p>
+              <p className="text-sm text-[var(--color-text-secondary)] mb-6">
+                Jeśli opłaciłeś analizę, Twoje zgłoszenie jest bezpieczne. Spróbuj odświeżyć stronę
+                lub napisz do nas — pomożemy.
+              </p>
+              <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
+                <button
+                  onClick={() => { startedAt.current = Date.now(); setStatus("loading"); void poll(); }}
+                  className="px-6 py-2.5 rounded-[var(--radius-button)] bg-[var(--color-brand-primary)] text-white text-sm font-medium"
+                >
+                  Spróbuj ponownie
+                </button>
+                <a
+                  href="mailto:support@e-kancelaria.app"
+                  className="px-6 py-2.5 rounded-[var(--radius-button)] border border-[var(--color-border-default)] text-sm font-medium hover:bg-[var(--color-bg-surface-2)] transition-colors"
+                >
+                  Napisz do nas
+                </a>
+              </div>
+            </div>
+          ) : !showResults ? (
+            <div className="max-w-md mx-auto py-16" role="status" aria-live="polite" aria-atomic="true">
+              <h1
+                className="text-2xl font-bold mb-8 text-center font-display"
+              >
+                Analizujemy Twoją sprawę...
+              </h1>
+              <DiagnosticProgress
+                onComplete={handleProgressComplete}
+                isCompleted={status === "completed"}
+              />
+            </div>
+          ) : (
+            <div className="animate-fade-in">
+              <h1
+                className="text-2xl md:text-3xl font-bold mb-8 font-display"
+              >
+                Wynik analizy
+              </h1>
+
+              {result && (
+                <>
+                  {/* Confidence warning — gdy AI sygnalizuje niską pewność */}
+                  {result.meta?.confidence === "low" && result.meta.confidenceNote && (
+                    <div
+                      className="mb-6 p-4 rounded-xl border-2"
+                      style={{
+                        background: "rgba(174,138,56,0.06)",
+                        borderColor: "rgba(174,138,56,0.3)",
+                      }}
+                    >
+                      <p className="text-sm font-semibold mb-1" style={{ color: "var(--color-brand-gold)" }}>
+                        ⚠ Ograniczona pewność analizy
+                      </p>
+                      <p className="text-sm" style={{ color: "var(--color-text-secondary)" }}>
+                        {result.meta.confidenceNote}
+                      </p>
+                    </div>
+                  )}
+
+                  {/* Rekomendacja */}
+                  <div className="mb-8">
+                    <ActionCard action={result.action} result={result} />
+                  </div>
+
+                  {/* Warstwy analizy */}
+                  {result.layers.length > 0 && (
+                    <AnalysisLayers layers={result.layers} />
+                  )}
+
+                  {/* Ustalenia */}
+                  {result.findings.length > 0 && (
+                    <div className="mb-8">
+                      <h3
+                        className="text-lg font-semibold mb-4 font-display"
+                      >
+                        Ustalenia
+                      </h3>
+                      <div className="space-y-4">
+                        {result.findings.map((f) => (
+                          <FindingCard key={f.number} finding={f} />
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Orzecznictwo */}
+                  {result.rulings.length > 0 && (
+                    <div className="mb-8 bg-[var(--color-bg-surface)] rounded-[var(--radius-card)] border border-[var(--color-border-subtle)] p-6">
+                      <RulingsTable rulings={result.rulings} />
+                    </div>
+                  )}
+
+                  {/* Pismo procesowe */}
+                  {result.pismo && <PismoSection pismo={result.pismo} />}
+
+                  {/* Co dalej — następne kroki */}
+                  <div className="mt-8 mb-8 p-6 rounded-[var(--radius-card)] bg-[var(--color-bg-surface)] border border-[var(--color-border-subtle)]">
+                    <h3 className="text-lg font-bold mb-4 font-display">Co dalej?</h3>
+                    <ol className="space-y-3 text-sm">
+                      <li className="flex gap-3">
+                        <span className="shrink-0 w-6 h-6 rounded-full bg-[var(--color-brand-primary)]/10 text-[var(--color-brand-primary)] flex items-center justify-center text-xs font-bold">1</span>
+                        <span className="text-[var(--color-text-secondary)]">Przeczytaj analizę uważnie — zwróć uwagę na terminy i rekomendowany krok.</span>
+                      </li>
+                      {result.pismo && (
+                        <li className="flex gap-3">
+                          <span className="shrink-0 w-6 h-6 rounded-full bg-[var(--color-brand-primary)]/10 text-[var(--color-brand-primary)] flex items-center justify-center text-xs font-bold">2</span>
+                          <span className="text-[var(--color-text-secondary)]">Pobierz pismo procesowe — wydrukuj, podpisz, złóż w sądzie do wskazanego terminu.</span>
+                        </li>
+                      )}
+                      <li className="flex gap-3">
+                        <span className="shrink-0 w-6 h-6 rounded-full bg-[var(--color-brand-primary)]/10 text-[var(--color-brand-primary)] flex items-center justify-center text-xs font-bold">{result.pismo ? "3" : "2"}</span>
+                        <span className="text-[var(--color-text-secondary)]">
+                          W sprawach o wysokiej stawce lub skomplikowanych — <strong>zweryfikuj z adwokatem lub radcą prawnym</strong> przed złożeniem pisma w sądzie.
+                        </span>
+                      </li>
+                      <li className="flex gap-3">
+                        <span className="shrink-0 w-6 h-6 rounded-full bg-[var(--color-brand-primary)]/10 text-[var(--color-brand-primary)] flex items-center justify-center text-xs font-bold">{result.pismo ? "4" : "3"}</span>
+                        <span className="text-[var(--color-text-secondary)]">
+                          Masz pytania do wyników? Napisz na{" "}
+                          <a
+                            href="mailto:support@e-kancelaria.app"
+                            className="text-[var(--color-brand-primary)] hover:underline font-medium"
+                          >
+                            support@e-kancelaria.app
+                          </a>
+                          .
+                        </span>
+                      </li>
+                    </ol>
+                  </div>
+
+                  {/* Disclaimer + metadane */}
+                  <div className="mt-6 p-4 rounded-lg bg-[var(--color-bg-surface-2)] border border-[var(--color-border-subtle)] text-xs text-[var(--color-text-muted)] leading-relaxed">
+                    <p className="mb-2">
+                      <strong className="text-[var(--color-text-secondary)]">Informacja:</strong>{" "}
+                      e-kancelaria.app jest platformą analityczną, nie kancelarią adwokacką ani radcowską. Analiza ma charakter pomocniczy — nie zastępuje konsultacji z prawnikiem w sprawach złożonych.
+                    </p>
+                    {result.meta?.legalDataDate && (
+                      <p>
+                        Analiza oparta na stanie prawnym na dzień{" "}
+                        <strong className="text-[var(--color-text-secondary)]">
+                          {result.meta.legalDataDate}
+                        </strong>
+                        . Baza zawiera przepisy z ISAP (sejm.gov.pl) oraz orzecznictwo z Portalu Orzeczeń (orzeczenia.ms.gov.pl).
+                      </p>
+                    )}
+                  </div>
+
+                  {/* Nowa sprawa */}
+                  <div className="mt-12 pt-8 border-t border-[var(--color-border-subtle)] text-center">
+                    <a
+                      href="/zgloszenie"
+                      className="inline-flex items-center gap-2 px-6 py-3 rounded-[var(--radius-button)] border border-[var(--color-border-default)] text-sm font-medium hover:bg-[var(--color-bg-surface-2)] transition-colors"
+                    >
+                      Zgłoś nową sprawę
+                    </a>
+                  </div>
+                </>
+              )}
+            </div>
+          )}
+        </div>
+      </main>
+      <Footer />
+    </>
+  );
+}

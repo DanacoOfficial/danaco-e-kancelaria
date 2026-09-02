@@ -1,0 +1,50 @@
+"use client";
+
+import { Shield } from "lucide-react";
+import { useCaseStrength } from "@/hooks/useCaseStrength";
+
+interface CaseStrengthMeterProps {
+  answers: Record<string, string>;
+  fileCount: number;
+  subtypeId: string | null;
+}
+
+export default function CaseStrengthMeter({ answers, fileCount, subtypeId }: CaseStrengthMeterProps) {
+  const { score, level, label, tips } = useCaseStrength(answers, fileCount, subtypeId);
+
+  const color = level === "strong" ? "text-green-600" : level === "medium" ? "text-amber-600" : "text-red-500";
+  const bgColor = level === "strong" ? "bg-green-500" : level === "medium" ? "bg-amber-500" : "bg-red-400";
+
+  return (
+    <div className="rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-bg-surface)] p-4">
+      <div className="flex items-center gap-2 mb-3">
+        <Shield size={18} className="text-[var(--color-brand-primary)]" />
+        <h4 className="text-sm font-bold">Siła Twojej sprawy</h4>
+      </div>
+
+      {/* Progress bar */}
+      <div className="w-full bg-[var(--color-border-subtle)] rounded-full h-2.5 mb-2">
+        <div
+          className={`h-full rounded-full transition-all duration-500 ${bgColor}`}
+          style={{ width: `${score}%` }}
+        />
+      </div>
+      <div className="flex justify-between items-baseline mb-3">
+        <span className={`text-sm font-bold ${color}`}>{label}</span>
+        <span className={`text-lg font-bold ${color}`}>{score}%</span>
+      </div>
+
+      {/* Tips */}
+      {tips.length > 0 && (
+        <div className="space-y-1">
+          {tips.map((tip, i) => (
+            <p key={i} className="text-xs text-[var(--color-text-muted)] flex items-start gap-1.5">
+              <span className="text-amber-500 shrink-0">💡</span>
+              {tip}
+            </p>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}

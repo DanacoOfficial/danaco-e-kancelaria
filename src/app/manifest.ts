@@ -1,0 +1,26 @@
+import type { MetadataRoute } from "next";
+
+/**
+ * Manifest aplikacji internetowej.
+ *
+ * Ikony 192, 512 i maskable lezaly w `public/` bez zadnego odwolania —
+ * bez manifestu nic ich nie uzywalo.
+ */
+export default function manifest(): MetadataRoute.Manifest {
+  return {
+    name: "e-kancelaria.app — pomoc prawna online",
+    short_name: "e-kancelaria",
+    description:
+      "Analiza prawna i gotowe pismo procesowe online. Sprzeciw od nakazu zapłaty, pozew, analiza umowy — w ~15 minut.",
+    start_url: "/",
+    display: "standalone",
+    background_color: "#0C1F14",
+    theme_color: "#0C1F14",
+    lang: "pl",
+    icons: [
+      { src: "/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
+      { src: "/logo-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
+      { src: "/icon-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
+    ],
+  };
+}

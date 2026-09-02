@@ -1,0 +1,181 @@
+"use client";
+
+import Link from "next/link";
+import { useState } from "react";
+import { ChevronRight, X, FileText, CreditCard, Download, ArrowRight } from "lucide-react";
+
+const steps = [
+  {
+    num: "01",
+    icon: FileText,
+    time: "~2 min",
+    title: "Wyślij zgłoszenie",
+    desc: "Wybierz rodzaj sprawy, odpowiedz na pytania i dodaj dokumenty. Własnymi słowami — o każdej porze dnia i nocy.",
+    accent: false,
+    details: "Nasz formularz prowadzi Cię krok po kroku. Wybierasz kategorię sprawy, odpowiadasz na kilka prostych pytań i wgrywasz dokumenty. Nie musisz znać terminów prawnych — opisz sytuację swoimi słowami. System dostosuje pytania do Twojej sprawy.",
+    bullets: ["Formularz dostępny 24/7", "Pytania dopasowane do rodzaju sprawy", "Upload dokumentów PDF, JPG, DOCX", "Brak rejestracji — wystarczy email"],
+  },
+  {
+    num: "02",
+    icon: CreditCard,
+    time: "~1 min",
+    title: "Opłać analizę",
+    desc: "Kartą, BLIKiem lub przelewem. Jedna opłata — bez ukrytych kosztów, bez abonamentu.",
+    accent: false,
+    details: "Płatność jednorazowa — od 99 zł. Obsługujemy karty Visa/Mastercard, BLIK, Przelewy24. Żadnych abonamentów, żadnych ukrytych opłat.",
+    bullets: ["Karta, BLIK, przelew online", "Jedna opłata: od 99 zł", "Bezpieczne płatności Przelewy24", "Bez abonamentu i ukrytych kosztów"],
+  },
+  {
+    num: "03",
+    icon: Download,
+    time: "~15 min",
+    title: "Pobierz wynik",
+    desc: "Do 15 min po zapłacie: pełna analiza, strategia działania i gotowe pismo. Wszystko spersonalizowane do Twojej sprawy.",
+    accent: true,
+    details: "W ciągu 15 minut od płatności otrzymujesz kompletną analizę prawną: ocenę sytuacji, podstawy prawne z orzecznictwem, strategię działania krok po kroku oraz gotowe pismo procesowe do pobrania w PDF i DOCX. Wynik wysyłamy też na email.",
+    bullets: ["Analiza z podstawami prawnymi", "Orzecznictwo z sygnaturami", "Gotowe pismo procesowe", "PDF + DOCX do pobrania + email"],
+  },
+];
+
+export default function HowItWorks() {
+  const [selected, setSelected] = useState<(typeof steps)[0] | null>(null);
+
+  return (
+    <section id="jak-to-dziala" className="py-24 bg-[var(--color-bg-page)]">
+      <div className="mx-auto max-w-[var(--container-wide)] px-6">
+        <div className="flex items-center gap-3 mb-5">
+          <div className="w-10 h-px bg-[var(--color-brand-gold)]" />
+          <span className="text-base font-semibold uppercase tracking-[0.1em] text-[var(--color-brand-gold)]">
+            Jak to działa
+          </span>
+        </div>
+        <div className="mb-14 max-w-lg">
+          <h2 className="text-5xl md:text-6xl font-bold leading-[1.1] mb-4 font-display">
+            Trzy kroki. Bez komplikacji
+          </h2>
+          <p className="text-xl text-[var(--color-text-secondary)]">
+            Nie musisz zakładać konta ani znać przepisów. Opisz co się stało — resztą zajmiemy się my
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 relative">
+          {steps.map((step, i) => (
+            <div key={step.num} className="relative flex group">
+              <button
+                onClick={() => setSelected(step)}
+                className={`flex-1 p-8 border relative overflow-hidden cursor-pointer text-left transition-all duration-500 hover:shadow-xl hover:-translate-y-1 ${
+                  step.accent
+                    ? "bg-[var(--color-brand-gold)]/50 border-[var(--color-brand-gold)]/35 text-[#0C1F14] rounded-[1.5rem] hover:bg-[var(--color-brand-gold)]/60"
+                    : "bg-[var(--color-bg-surface)] border-[var(--color-border-subtle)] rounded-[var(--radius-card)] hover:border-[var(--color-brand-gold)]/30"
+                }`}
+              >
+                <div className="absolute top-3 right-4 z-10 text-[9px] font-bold opacity-40 group-hover:opacity-60 transition-opacity">
+                  <span className="text-[var(--color-brand-primary)]">e-kancelaria</span>
+                  <span className="text-[var(--color-brand-gold)]">.app</span>
+                </div>
+                <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[var(--color-brand-gold)]/0 via-[var(--color-brand-gold)]/40 to-[var(--color-brand-gold)]/0 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none bg-gradient-to-br from-white/10 via-transparent to-transparent" />
+                <div
+                  className={`absolute top-2 right-4 text-[8rem] md:text-[10rem] font-bold leading-none transition-all duration-700 group-hover:scale-110 group-hover:translate-x-1 ${
+                    step.accent ? "text-[var(--color-brand-gold-dark)] opacity-30" : "text-[var(--color-brand-gold)] opacity-15 group-hover:opacity-20"
+                  }`}
+                 
+                >
+                  {step.num}
+                </div>
+
+                <div className="relative z-10 pt-10">
+                  {/* Icon */}
+                  <div className={`w-11 h-11 rounded-xl flex items-center justify-center mb-4 transition-all duration-500 group-hover:scale-110 ${
+                    step.accent ? "bg-[var(--color-brand-gold-dark)]/20" : "bg-[var(--color-brand-primary)]/10"
+                  }`}>
+                    <step.icon size={20} className={step.accent ? "text-[var(--color-brand-gold-darker)]" : "text-[var(--color-brand-primary)]"} />
+                  </div>
+
+                  <h3 className="text-lg font-bold mb-3 transition-colors duration-300 group-hover:text-[var(--color-brand-primary)]">
+                    {step.title}
+                  </h3>
+                  <p className={`text-sm leading-relaxed ${step.accent ? "text-[#0C1F14]/70" : "text-[var(--color-text-secondary)]"}`}>
+                    {step.desc}
+                  </p>
+                  <div className="mt-4 flex items-center gap-1 text-xs font-medium text-[var(--color-brand-primary)] opacity-0 group-hover:opacity-100 transition-all duration-300 translate-y-1 group-hover:translate-y-0">
+                    Dowiedz się więcej
+                    <svg width="12" height="12" viewBox="0 0 12 12" fill="none" className="transition-transform duration-300 group-hover:translate-x-1">
+                      <path d="M2 6h7m0 0L6 3m3 3L6 9" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                    </svg>
+                  </div>
+                </div>
+
+                {/* Time badge — bottom right */}
+                <span className={`absolute bottom-4 right-4 text-[11px] font-bold px-2.5 py-1 rounded-full tracking-wide z-10 ${
+                  step.accent
+                    ? "bg-[var(--color-brand-gold-dark)]/15 text-[var(--color-brand-gold-darker)]"
+                    : "bg-[var(--color-brand-primary)]/10 text-[var(--color-brand-primary)]"
+                }`}>
+                  ⚡ {step.time}
+                </span>
+              </button>
+
+              {i < steps.length - 1 && (
+                <div className="hidden md:flex items-center justify-center absolute -right-3.5 top-1/2 -translate-y-1/2 z-10 w-7 h-7 rounded-full bg-[var(--color-bg-page)] border border-[var(--color-border-default)] text-[var(--color-text-muted)]">
+                  <ChevronRight size={14} />
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+
+        {/* CTA pod krokami */}
+        <div className="mt-12 flex flex-col sm:flex-row items-start sm:items-center justify-start gap-3">
+          <Link
+            href="/zgloszenie"
+            className="inline-flex items-center gap-2 px-7 py-3.5 rounded-[var(--radius-button)] bg-[var(--color-brand-primary)] text-white font-semibold hover:bg-[var(--color-brand-primary-hover)] transition-colors shadow-md"
+          >
+            Rozpocznij analizę
+            <ArrowRight size={16} />
+          </Link>
+          <Link
+            href="/zgloszenie?pakiet=demo"
+            className="inline-flex items-center gap-2 px-6 py-3.5 rounded-[var(--radius-button)] border-2 border-[var(--color-brand-gold)]/50 text-[var(--color-brand-gold)] font-semibold hover:bg-[var(--color-brand-gold)]/10 transition-colors"
+          >
+            Wypróbuj Demo — 0 zł
+          </Link>
+        </div>
+      </div>
+
+      {selected && (
+        <div className="fixed inset-0 z-[var(--z-modal)] flex items-center justify-center p-4" onClick={(e) => e.target === e.currentTarget && setSelected(null)}>
+          <div className="absolute inset-0 bg-black/30 backdrop-blur-sm animate-fade-in" />
+          <div className="relative w-full max-w-lg bg-[var(--color-bg-surface)] rounded-2xl shadow-2xl animate-scale-in overflow-hidden">
+            <div className="flex items-center gap-4 px-7 pt-7 pb-4">
+              <div className="w-12 h-12 rounded-xl bg-[var(--color-brand-primary)]/10 flex items-center justify-center">
+                <selected.icon size={24} className="text-[var(--color-brand-primary)]" />
+              </div>
+              <div className="flex-1">
+                <div className="flex items-center gap-2 mb-0.5">
+                  <span className="text-xs font-bold text-[var(--color-brand-gold)] uppercase tracking-wider">Krok {selected.num}</span>
+                  <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[var(--color-brand-primary)]/10 text-[var(--color-brand-primary)]">⚡ {selected.time}</span>
+                </div>
+                <h3 className="text-xl font-bold">{selected.title}</h3>
+              </div>
+              <button onClick={() => setSelected(null)} className="p-1.5 rounded-lg hover:bg-[var(--color-bg-surface-2)] text-[var(--color-text-muted)] transition-colors">
+                <X size={20} />
+              </button>
+            </div>
+            <div className="px-7 pb-7">
+              <p className="text-sm text-[var(--color-text-secondary)] leading-relaxed mb-5">{selected.details}</p>
+              <div className="space-y-2.5">
+                {selected.bullets.map((b) => (
+                  <div key={b} className="flex items-center gap-2.5 text-sm">
+                    <div className="w-1.5 h-1.5 rounded-full bg-[var(--color-brand-gold)]" />
+                    <span className="font-medium">{b}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </section>
+  );
+}

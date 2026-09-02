@@ -1,0 +1,946 @@
+/**
+ * Rich local data per city — used by /miasta/[miasto] and /[topic]/[miasto].
+ *
+ * Goal: each city page receives 500-800 words of UNIQUE local content
+ * (local courts, local case patterns, local costs, local FAQ) to break out
+ * of "duplicate content" status in Google Search Console.
+ *
+ * Source: audit "Audyt_SEO_e-kancelaria_app.docx" (2026-05-17) for 11 cities,
+ * extended with 4 additional profiles (Częstochowa, Toruń, Gdynia, Radom).
+ *
+ * Tone: "kancelaria pomocy prawnej online" / "e-kancelaria" — NO AI mentions,
+ * NO personal data, NO phone numbers (per founder request 2026-05-17).
+ */
+
+export interface CityProfileFaq {
+  question: string;
+  answer: string;
+}
+
+export interface CityProfileCourt {
+  name: string;
+  address: string;
+}
+
+export interface CityProfileCrossLink {
+  url: string;
+  label: string;
+}
+
+export interface CityProfile {
+  /** Matches city.slug in src/data/cities.ts */
+  slug: string;
+  /** City name (nominative) */
+  name: string;
+  /** Voivodeship */
+  voivodeship: string;
+  /** Population (approximate) */
+  population: number;
+  /** Optional metropolitan area context */
+  metroArea?: string;
+
+  /** Meta title — max ~60 chars (used by /miasta/[miasto] override) */
+  metaTitle: string;
+  /** Meta description — max ~160 chars */
+  metaDescription: string;
+  /** H1 for /miasta/[miasto] */
+  h1: string;
+
+  /** Main narrative — ~150-200 words about local court specifics */
+  introNarrative: string;
+
+  /** 6 bullet points — typical cases handled in this city */
+  typicalCases: string[];
+
+  /** Narrative about local costs / fees / specifics — ~100-150 words */
+  localCostsNarrative: string;
+
+  /** 3 unique FAQ entries (city-specific) */
+  faqs: CityProfileFaq[];
+
+  /** Recommended courts (already in cities.ts, but listed here for narrative context) */
+  recommendedCourts: CityProfileCourt[];
+
+  /** Internal cross-links to related city / topic / advice pages */
+  crossLinks: CityProfileCrossLink[];
+
+  /** schema.org LegalService → serviceType array */
+  schemaServiceTypes: string[];
+
+  /** Related city slugs for internal linking (Phase 3) — geographic/thematic neighbours */
+  relatedCities: string[];
+}
+
+export const cityProfiles: Record<string, CityProfile> = {
+  warszawa: {
+    slug: "warszawa",
+    name: "Warszawa",
+    voivodeship: "mazowieckie",
+    population: 1_860_000,
+    metaTitle: "Pomoc prawna online Warszawa — sprawy, sądy, koszty",
+    metaDescription:
+      "Pomoc prawna online w Warszawie. Sąd Okręgowy w Warszawie i Warszawa-Praga. Sprawy korporacyjne, IP (XXII Wydział), spadkowe. Gotowe pisma od 99 zł.",
+    h1: "Pomoc prawna online w Warszawie — sprawy, sądy i koszty",
+    introNarrative:
+      "Warszawa to największy ośrodek sądowy w Polsce. Sąd Okręgowy w Warszawie obsługuje sprawy o najwyższych wartościach przedmiotu sporu w kraju — gospodarcze, korporacyjne, spory akcjonariuszy spółek notowanych na GPW oraz wyłącznie właściwy w skali kraju XXII Wydział Własności Intelektualnej. Sąd Okręgowy Warszawa-Praga przejmuje znaczną część spraw spadkowych i rodzinnych z prawobrzeżnej Warszawy. Z uwagi na koncentrację dużych kancelarii i wysoką wartość sporów, koszty zastępstwa procesowego ustalane przez sąd warszawski są często wyższe niż w innych miastach. Mieszkańcy Warszawy korzystający z e-kancelaria.app otrzymują analizę sprawy i gotowe pismo procesowe z uwzględnieniem specyfiki lokalnego forum — w tym wskazania właściwego sądu rejonowego po dzielnicy oraz właściwego wydziału w sądzie okręgowym.",
+    typicalCases: [
+      "spory korporacyjne i akcjonariuszy spółek notowanych na GPW",
+      "sprawy z zakresu nieruchomości komercyjnych i deweloperskich",
+      "rozwody w kategorii wysokiej wartości majątkowej",
+      "sprawy z zakresu własności intelektualnej (znaki towarowe, patenty) — XXII Wydział SO",
+      "spory gospodarcze B2B o wysokie wartości przedmiotu sporu",
+      "windykacja należności korporacyjnych",
+    ],
+    localCostsNarrative:
+      "W sprawach gospodarczych prowadzonych przed SO w Warszawie wartość przedmiotu sporu zazwyczaj uzasadnia maksymalną stawkę opłaty (5% WPS, nie więcej niż 200 000 zł). Stawka minimalna zastępstwa procesowego dla sprawy o WPS 200 000–2 000 000 zł wynosi 10 800 zł. W praktyce warszawskiej sąd często zasądza koszty wg stawki podwyższonej (do 6-krotności stawki minimalnej) przy sprawach precedensowych. Koszt pełnej analizy w e-kancelaria.app pozostaje stały dla całej Polski — od 99 zł za analizę, od 249 zł za gotowe pismo procesowe.",
+    faqs: [
+      {
+        question: "Który sąd jest właściwy dla mojej sprawy w Warszawie?",
+        answer:
+          "Właściwość zależy od dzielnicy pozwanego i wartości przedmiotu sporu. Lewobrzeżna Warszawa kierowana jest do Sądu Okręgowego w Warszawie (al. Solidarności 127), prawobrzeżna — do Sądu Okręgowego Warszawa-Praga (ul. Poligonowa 3). Sprawy do 100 000 zł trafiają do sądu rejonowego właściwego dla dzielnicy.",
+      },
+      {
+        question: "Jaki sąd rozpoznaje sprawy z zakresu własności intelektualnej?",
+        answer:
+          "Sprawy IP (znaki towarowe, patenty, wzory przemysłowe, prawa autorskie) z całej Polski rozpoznaje wyłącznie XXII Wydział Sądu Okręgowego w Warszawie. Jest to sąd wyłącznie właściwy w sprawach IP od 1 lipca 2020 r.",
+      },
+      {
+        question: "Ile trwa rozwód w Warszawie?",
+        answer:
+          "Średni czas rozpoznania sprawy o rozwód w Sądzie Okręgowym w Warszawie wynosi 12–18 miesięcy w pierwszej instancji, ze względu na obłożenie sądu jednym z najwyższych w kraju. Sprawy bez orzekania o winie i bez sporu majątkowego mogą zakończyć się na jednej rozprawie w 4–6 miesięcy.",
+      },
+    ],
+    recommendedCourts: [
+      { name: "Sąd Okręgowy w Warszawie", address: "al. Solidarności 127, 00-898 Warszawa" },
+      { name: "Sąd Okręgowy Warszawa-Praga w Warszawie", address: "ul. Poligonowa 3, 04-051 Warszawa" },
+    ],
+    crossLinks: [
+      { url: "/spadki/warszawa", label: "Sprawy spadkowe w Warszawie" },
+      { url: "/rozwod/warszawa", label: "Rozwód w Warszawie" },
+      { url: "/nakaz-zaplaty/warszawa", label: "Sprzeciw od nakazu zapłaty w Warszawie" },
+      { url: "/miasta/krakow", label: "Pomoc prawna w Krakowie" },
+    ],
+    schemaServiceTypes: [
+      "spory korporacyjne",
+      "sprawy z zakresu nieruchomości komercyjnych",
+      "rozwody",
+      "sprawy z zakresu własności intelektualnej",
+      "spory gospodarcze B2B",
+    ],
+    relatedCities: ["krakow", "lodz"],
+  },
+
+  krakow: {
+    slug: "krakow",
+    name: "Kraków",
+    voivodeship: "małopolskie",
+    population: 800_000,
+    metaTitle: "Pomoc prawna online Kraków — sprawy, sądy, koszty",
+    metaDescription:
+      "Pomoc prawna online w Krakowie. Sąd Okręgowy przy ul. Przy Rondzie 7. Spory deweloperskie, najem krótkoterminowy, ochrona zabytków. Gotowe pisma od 99 zł.",
+    h1: "Pomoc prawna online w Krakowie — sprawy, sądy i koszty",
+    introNarrative:
+      "Wszystkie sądy krakowskie mieszczą się w jednym kompleksie przy ul. Przy Rondzie 7 — to istotne dla logistyki klienta i pełnomocnika. Sąd Okręgowy w Krakowie obsługuje szeroki katalog spraw deweloperskich (wynikających z intensywnej zabudowy), spory dotyczące najmu krótkoterminowego (Stare Miasto, Kazimierz), sprawy z zakresu ochrony dziedzictwa kulturowego oraz znaczną liczbę spraw IT związanych z krakowskim ekosystemem startupowym i centrami usług. Mieszkańcy Krakowa kierujący się do e-kancelaria.app otrzymują pełne pismo procesowe uwzględniające specyfikę lokalnego forum, w tym właściwy wydział i sąd rejonowy dla dzielnicy zamieszkania pozwanego.",
+    typicalCases: [
+      "spory deweloperskie i odbiorowe (umowy z deweloperami, wady lokali)",
+      "spory dotyczące najmu krótkoterminowego (Airbnb, Booking) w Starym Mieście",
+      "sprawy z zakresu ochrony zabytków i dziedzictwa kulturowego (UNESCO)",
+      "spory pracownicze w sektorze IT i centrach usług wspólnych (Capgemini, IBM, Motorola)",
+      "sprawy spadkowe dotyczące nieruchomości w obszarze chronionym konserwatorsko",
+      "spory wspólnot mieszkaniowych w obiektach historycznych",
+    ],
+    localCostsNarrative:
+      "W Krakowie typowy spór deweloperski o wady lokalu (WPS 30 000–80 000 zł) generuje opłatę sądową w wysokości 1 500–4 000 zł oraz koszty zastępstwa w I instancji rzędu 3 600–5 400 zł. Sąd Okręgowy w Krakowie często wymaga opinii biegłego z zakresu budownictwa — koszt opinii rzędu 4 000–10 000 zł, płatny zaliczkowo przez stronę, która wniosła dowód. Koszty pomocy prawnej online w e-kancelaria.app są stałe dla całej Polski.",
+    faqs: [
+      {
+        question: "Czy wszystkie sądy w Krakowie znajdują się pod jednym adresem?",
+        answer:
+          "Tak. Wszystkie cztery sądy rejonowe oraz Sąd Okręgowy w Krakowie mieszczą się w kompleksie przy ul. Przy Rondzie 7. Każdy sąd ma jednak osobne sekretariaty i sale rozpraw, więc na zawiadomieniu należy sprawdzić piętro i numer sali.",
+      },
+      {
+        question: "Który sąd rozpoznaje spory dotyczące najmu krótkoterminowego?",
+        answer:
+          "Spory o opłaty czynszowe między najemcą a wynajmującym przy najmie krótkoterminowym rozpoznaje sąd rejonowy właściwy dla miejsca położenia lokalu — w praktyce SR dla Krakowa-Śródmieścia (Stare Miasto, Kazimierz) lub Krakowa-Krowodrzy. W sprawach związanych z opłatą miejscową (uchwały gminne) właściwym może być sąd administracyjny.",
+      },
+      {
+        question: "Co z opinią konserwatora przy sprawie spadkowej dotyczącej zabytku?",
+        answer:
+          "Przy sprawach spadkowych obejmujących nieruchomości wpisane do rejestru zabytków lub Listy Światowego Dziedzictwa UNESCO konieczne jest uzyskanie opinii Małopolskiego Wojewódzkiego Konserwatora Zabytków (ul. Kanonicza 24, Kraków) — szczególnie przy podziale spadku, gdy planowane są przekształcenia nieruchomości.",
+      },
+    ],
+    recommendedCourts: [
+      { name: "Sąd Okręgowy w Krakowie", address: "ul. Przy Rondzie 7, 31-547 Kraków" },
+    ],
+    crossLinks: [
+      { url: "/spadki/krakow", label: "Sprawy spadkowe w Krakowie" },
+      { url: "/rozwod/krakow", label: "Rozwód w Krakowie" },
+      { url: "/nakaz-zaplaty/krakow", label: "Sprzeciw od nakazu zapłaty w Krakowie" },
+      { url: "/miasta/wroclaw", label: "Pomoc prawna we Wrocławiu" },
+    ],
+    schemaServiceTypes: [
+      "spory deweloperskie",
+      "spory dotyczące najmu krótkoterminowego",
+      "sprawy z zakresu ochrony zabytków",
+      "spory pracownicze w sektorze IT",
+      "sprawy spadkowe nieruchomości chronionych",
+    ],
+    relatedCities: ["warszawa", "wroclaw"],
+  },
+
+  wroclaw: {
+    slug: "wroclaw",
+    name: "Wrocław",
+    voivodeship: "dolnośląskie",
+    population: 670_000,
+    metaTitle: "Pomoc prawna online Wrocław — sprawy frankowe, IT",
+    metaDescription:
+      "Pomoc prawna online we Wrocławiu. Centrum spraw frankowych (CHF) — prokonsumencka linia SO Wrocław. Spory IT (Nokia, Capgemini). Gotowe pisma od 99 zł.",
+    h1: "Pomoc prawna online we Wrocławiu — sprawy frankowe, IT i spory deweloperskie",
+    introNarrative:
+      "Wrocław jest jednym z trzech polskich liderów spraw frankowych (CHF) — Sąd Okręgowy we Wrocławiu wykształcił bogate, w większości prokonsumenckie orzecznictwo w sprawach o nieważność umów kredytów indeksowanych i denominowanych. Drugą specyfiką miasta są spory pracownicze w sektorze IT (Nokia, Capgemini, IBM, Credit Suisse) oraz spory deweloperskie — Wrocław ma jedną z najwyższych dynamik zabudowy w kraju. Sprawy mieszkańców Wrocławia korzystających z e-kancelaria.app prowadzimy z uwzględnieniem specyfiki tutejszej linii orzeczniczej, w tym standardów dowodowych w sporach z bankami.",
+    typicalCases: [
+      "sprawy frankowe (CHF) — Wrocław jest jednym z trzech głównych ośrodków orzecznictwa w Polsce",
+      "spory pracownicze w sektorze IT i SSC (Service Shared Centers)",
+      "spory deweloperskie i z zakresu prawa budowlanego",
+      "sprawy wspólnot mieszkaniowych w nowych osiedlach",
+      "spory korporacyjne w branży tech (B2B, kontrakty IT)",
+      "sprawy z zakresu RODO i prawa autorskiego w branży kreatywnej",
+    ],
+    localCostsNarrative:
+      "W sprawie frankowej (WPS = wysokość kredytu) opłata sądowa wynosi maksymalnie 1 000 zł (limit dla konsumenta w sprawach z bankiem). Koszty zastępstwa procesowego przy WPS 300 000–500 000 zł — stawka minimalna 10 800 zł, w praktyce wrocławskiej sąd zasądza pełną stawkę po wygranej. Opinie biegłych z zakresu finansów (rachunkowe) — koszt 3 000–8 000 zł. Pomoc prawna online w e-kancelaria.app pozostaje w cenie od 99 zł niezależnie od wartości sporu.",
+    faqs: [
+      {
+        question: "Czy Sąd Okręgowy we Wrocławiu jest właściwy dla wszystkich spraw frankowych z regionu?",
+        answer:
+          "Tak — od 7 listopada 2019 r. konsument może wytoczyć powództwo o zwrot świadczenia z tytułu nieważnej umowy kredytowej przed sąd właściwy dla miejsca swojego zamieszkania. Dla mieszkańców Dolnego Śląska właściwy jest SO we Wrocławiu, jeśli wartość przedmiotu sporu przekracza 100 000 zł.",
+      },
+      {
+        question: "Ile trwa sprawa frankowa we Wrocławiu?",
+        answer:
+          "Średni czas rozpoznania sprawy frankowej w SO we Wrocławiu wynosi obecnie 18–30 miesięcy w pierwszej instancji. W II instancji (Sąd Apelacyjny we Wrocławiu) kolejne 10–18 miesięcy. Wstrzymanie spłaty kredytu (zabezpieczenie powództwa) jest często udzielane na początkowym etapie procesu.",
+      },
+      {
+        question: "Jak właściwie sformułować roszczenie w sprawie CHF?",
+        answer:
+          "Standardem orzeczniczym SA we Wrocławiu jest powództwo o ustalenie nieważności umowy + o zapłatę (zwrot świadczeń uiszczonych w wykonaniu nieważnej umowy). Po wyroku TSUE C-520/21 z 2023 r. banki nie mają prawa do wynagrodzenia za korzystanie z kapitału, co potwierdza linia orzecznicza wrocławska.",
+      },
+    ],
+    recommendedCourts: [
+      { name: "Sąd Okręgowy we Wrocławiu", address: "ul. Sądowa 1, 50-046 Wrocław" },
+    ],
+    crossLinks: [
+      { url: "/spadki/wroclaw", label: "Sprawy spadkowe we Wrocławiu" },
+      { url: "/rozwod/wroclaw", label: "Rozwód we Wrocławiu" },
+      { url: "/nakaz-zaplaty/wroclaw", label: "Sprzeciw od nakazu zapłaty we Wrocławiu" },
+      { url: "/miasta/poznan", label: "Pomoc prawna w Poznaniu" },
+    ],
+    schemaServiceTypes: [
+      "sprawy frankowe (CHF)",
+      "spory pracownicze w sektorze IT",
+      "spory deweloperskie",
+      "sprawy wspólnot mieszkaniowych",
+      "sprawy z zakresu RODO i prawa autorskiego",
+    ],
+    relatedCities: ["poznan", "krakow"],
+  },
+
+  lodz: {
+    slug: "lodz",
+    name: "Łódź",
+    voivodeship: "łódzkie",
+    population: 660_000,
+    metaTitle: "Pomoc prawna online Łódź — windykacja, upadłość",
+    metaDescription:
+      "Pomoc prawna online w Łodzi. Krajowe centrum windykacji (KRUK, EOS, ULTIMO) i upadłości konsumenckiej. Sprzeciw od nakazu zapłaty 14 dni. Od 99 zł.",
+    h1: "Pomoc prawna online w Łodzi — windykacja, upadłość, sprzeciw od nakazu zapłaty",
+    introNarrative:
+      "Łódź jest krajowym epicentrum spraw windykacyjnych i upadłości konsumenckiej — z uwagi na koncentrację central wierzycieli masowych (PKO BP, KRUK, ULTIMO, EOS, Vivus, Provident) oraz wysoki udział kredytów konsumenckich wśród mieszkańców regionu. Sąd Okręgowy w Łodzi należy do najbardziej obciążonych sądów w Polsce pod względem liczby spraw o zapłatę z weksli, EPU oraz spraw upadłościowych. Wykształciło się tu charakterystyczne orzecznictwo w zakresie skutecznego sprzeciwu od nakazu zapłaty z weksla in blanco oraz oceny abuzywności klauzul w umowach pożyczkowych. Sprawy mieszkańców Łodzi w e-kancelaria.app prowadzimy w oparciu o aktualną linię SO Łódź i orzecznictwo SA w Łodzi w sporach konsumenckich.",
+    typicalCases: [
+      "sprzeciwy od nakazów zapłaty w postępowaniu nakazowym z weksla (KRUK, EOS, ULTIMO)",
+      "upadłość konsumencka — Łódź wśród liderów liczby ogłoszonych upadłości w kraju",
+      "spory o nieważność umów pożyczek pozabankowych (Vivus, Provident, Wonga)",
+      "restrukturyzacja zobowiązań (postępowania o zatwierdzenie układu)",
+      "sprawy z zakresu ochrony konsumenta — abuzywność klauzul w wzorcach umownych",
+      "spory pracownicze w sektorze przemysłowym i logistycznym (Centrum Łódź)",
+    ],
+    localCostsNarrative:
+      "Opłata sądowa od sprzeciwu od nakazu zapłaty wynosi 3/4 opłaty od pozwu (art. 19 ust. 2 pkt 1 u.k.s.c.). Przy WPS 10 000 zł — opłata 750 zł. Wniosek o ogłoszenie upadłości konsumenckiej — opłata stała 30 zł, wynagrodzenie syndyka pokrywa Skarb Państwa, jeśli dłużnik nie ma majątku. Stawka minimalna pełnomocnika w sprawach o upadłość konsumencką — 2 880 zł. Pomoc prawna online w e-kancelaria.app: analiza od 99 zł, gotowy sprzeciw od 249 zł.",
+    faqs: [
+      {
+        question: "Dostałem nakaz zapłaty z KRUK/EOS/ULTIMO — co robić?",
+        answer:
+          "Termin na wniesienie sprzeciwu od nakazu zapłaty wynosi 2 tygodnie od doręczenia — jest to termin ZAWITY, nieprzywracalny. W sprzeciwie należy podnieść wszystkie zarzuty (przedawnienie, nieistnienie wierzytelności, nieskuteczność cesji, brak legitymacji procesowej cesjonariusza). W Łodzi linia orzecznicza jest korzystna dla dłużników, gdy wierzytelność pochodzi z umowy pożyczki pozabankowej zawartej przed 2020 r. — wiele klauzul uznaje się za abuzywne.",
+      },
+      {
+        question: "Czy mogę ogłosić upadłość konsumencką w Łodzi?",
+        answer:
+          "Wniosek o ogłoszenie upadłości konsumenckiej składa się w sądzie rejonowym właściwym dla miejsca zamieszkania dłużnika — dla mieszkańców Łodzi jest to Sąd Rejonowy dla Łodzi-Śródmieścia, XIV Wydział Gospodarczy ds. upadłościowych i restrukturyzacyjnych. Po nowelizacji z 2020 r. próg dostępu został znacznie obniżony — nie wymaga się już braku winy w popadnięciu w niewypłacalność.",
+      },
+      {
+        question: "Ile kosztuje sprawa o nieważność pożyczki pozabankowej w Łodzi?",
+        answer:
+          "Przy WPS 5 000–15 000 zł opłata sądowa wynosi 5% (250–750 zł). Stawka minimalna pełnomocnika 1 800–3 600 zł. W razie wygranej koszty pokrywa pożyczkodawca. Sąd w Łodzi w sprawach o nieważność umów pożyczek z lat 2017–2020 często orzeka na korzyść konsumenta z uwagi na klauzule abuzywne dotyczące opłat dodatkowych przekraczających koszt prowizji.",
+      },
+    ],
+    recommendedCourts: [
+      { name: "Sąd Okręgowy w Łodzi", address: "pl. Dąbrowskiego 5, 90-921 Łódź" },
+    ],
+    crossLinks: [
+      { url: "/nakaz-zaplaty/lodz", label: "Sprzeciw od nakazu zapłaty w Łodzi" },
+      { url: "/windykacja/lodz", label: "Windykacja w Łodzi — jak się bronić" },
+      { url: "/spadki/lodz", label: "Sprawy spadkowe w Łodzi" },
+      { url: "/miasta/lublin", label: "Pomoc prawna w Lublinie (EPU)" },
+    ],
+    schemaServiceTypes: [
+      "sprzeciwy od nakazów zapłaty",
+      "upadłość konsumencka",
+      "spory o nieważność umów pożyczek pozabankowych",
+      "restrukturyzacja zobowiązań",
+      "sprawy z zakresu ochrony konsumenta",
+    ],
+    relatedCities: ["lublin", "warszawa"],
+  },
+
+  poznan: {
+    slug: "poznan",
+    name: "Poznań",
+    voivodeship: "wielkopolskie",
+    population: 530_000,
+    metaTitle: "Pomoc prawna online Poznań — sprawy B2B, transport",
+    metaDescription:
+      "Pomoc prawna online w Poznaniu. Spory B2B o zapłatę z faktur, weksle handlowe, CMR. Sąd Okręgowy w Poznaniu. Postępowanie nakazowe i EPU. Od 99 zł.",
+    h1: "Pomoc prawna online w Poznaniu — sprawy B2B, transport, postępowanie nakazowe",
+    introNarrative:
+      "Poznań tradycyjnie pełni rolę zaplecza handlowego i logistycznego Polski Zachodniej — co przekłada się na bardzo wysoki udział spraw gospodarczych B2B w obciążeniu Sądu Okręgowego w Poznaniu (X Wydział Gospodarczy). Charakterystyczne jest orzecznictwo w sprawach o zapłatę z faktur, kontraktów handlowych, spraw wekslowych B2B oraz spraw transportowych (CMR). Region wielkopolski jest również znaczącym ośrodkiem e-commerce (Allegro, InPost, Modivo). e-kancelaria świadczy pomoc prawną online dla przedsiębiorców z Wielkopolski, generując pisma z uwzględnieniem standardów postępowania nakazowego i upominawczego stosowanych w SO Poznań.",
+    typicalCases: [
+      "spory B2B o zapłatę z faktur w trybie nakazowym",
+      "sprawy wekslowe między przedsiębiorcami (weksel in blanco)",
+      "spory transportowe (CMR, ubezpieczenia OCP)",
+      "spory e-commerce (reklamacje, zwroty, kary umowne dystrybutorów)",
+      "sprawy frankowe (CHF) — duża aktywność tutejszego SA",
+      "spory z zakresu prawa pracy w branży logistycznej i magazynowej",
+    ],
+    localCostsNarrative:
+      "Postępowanie nakazowe — opłata 1,25% WPS, nie mniej niż 30 zł (z weksla, czeku lub udokumentowanej wierzytelności). Przy WPS 100 000 zł — opłata 1 250 zł. Pozwany ma 2 tygodnie na wniesienie zarzutów. Koszt elektronicznego postępowania upominawczego (EPU w Lublinie) — 1,25% WPS, min. 30 zł. Sąd w Poznaniu rozpoznaje sprawę po skutecznym wniesieniu sprzeciwu w EPU. Pomoc prawna online w e-kancelaria.app: analiza od 99 zł.",
+    faqs: [
+      {
+        question: "Jak wyegzekwować zapłatę za fakturę B2B w Poznaniu?",
+        answer:
+          "Optymalna ścieżka: 1) wezwanie do zapłaty z 14-dniowym terminem (warunek odsetek za opóźnienie w transakcjach handlowych — ustawa z 8 marca 2013 r.); 2) pozew w postępowaniu nakazowym, jeśli wierzytelność jest udokumentowana fakturą uznaną przez dłużnika lub umową; 3) jeśli brak takich dowodów — pozew w postępowaniu zwykłym albo EPU; 4) po prawomocnym nakazie — wniosek o klauzulę wykonalności i wniosek do komornika.",
+      },
+      {
+        question: "Który sąd jest właściwy dla spraw transportowych CMR?",
+        answer:
+          "W sprawach z umowy międzynarodowego przewozu drogowego (CMR) właściwość ustala się wg art. 31 Konwencji CMR — powód może wybrać sąd właściwy dla siedziby pozwanego, miejsca przyjęcia towaru do przewozu lub miejsca przewidzianego dla jego wydania. SO w Poznaniu często rozpoznaje sprawy CMR z uwagi na koncentrację firm transportowych w Wielkopolsce.",
+      },
+      {
+        question: "Co zrobić, gdy dłużnik wniósł sprzeciw w EPU?",
+        answer:
+          "Po skutecznym sprzeciwie sprawa zostaje przekazana do sądu właściwości ogólnej pozwanego (lub powoda — wg art. 33 KPC w sprawach z umowy). Powód otrzymuje wezwanie do uzupełnienia braków formalnych pozwu (przede wszystkim — opłaty od pozwu w wysokości pełnej, nie 1,25%) w terminie 14 dni. Niewykonanie skutkuje umorzeniem postępowania.",
+      },
+    ],
+    recommendedCourts: [
+      { name: "Sąd Okręgowy w Poznaniu", address: "ul. Hejmowskiego 2, 61-736 Poznań" },
+    ],
+    crossLinks: [
+      { url: "/nakaz-zaplaty/poznan", label: "Sprzeciw od nakazu zapłaty w Poznaniu" },
+      { url: "/windykacja/poznan", label: "Windykacja w Poznaniu" },
+      { url: "/rozwod/poznan", label: "Rozwód w Poznaniu" },
+      { url: "/miasta/wroclaw", label: "Pomoc prawna we Wrocławiu" },
+    ],
+    schemaServiceTypes: [
+      "spory B2B o zapłatę",
+      "sprawy wekslowe między przedsiębiorcami",
+      "spory transportowe",
+      "spory e-commerce",
+      "sprawy frankowe (CHF)",
+    ],
+    relatedCities: ["wroclaw", "bydgoszcz"],
+  },
+
+  gdansk: {
+    slug: "gdansk",
+    name: "Gdańsk",
+    voivodeship: "pomorskie",
+    population: 480_000,
+    metroArea: "Trójmiasto: 750 tys.",
+    metaTitle: "Pomoc prawna online Gdańsk — prawo morskie, port",
+    metaDescription:
+      "Pomoc prawna online w Gdańsku. Jedyny w Polsce ośrodek prawa morskiego (Izba Morska). Spory transportowe, demurrage, sprawy załogowe. Gotowe pisma od 99 zł.",
+    h1: "Pomoc prawna online w Gdańsku — prawo morskie, port, transport",
+    introNarrative:
+      "Gdańsk jest jedynym w Polsce ośrodkiem prawa morskiego — przy Sądzie Okręgowym w Gdańsku działa Wydział Morski oraz Izba Morska, które rozpoznają sprawy szczególne związane z żeglugą morską, kolizjami statków, awariami, salvage, sporami załogowymi. Drugą specyfiką jest koncentracja największych terminali kontenerowych Bałtyku (BCT, DCT Gdańsk) — co generuje sprawy z zakresu prawa transportowego morskiego, ubezpieczeń ładunków, demurrage. Trójmiasto jest również ośrodkiem turystyki morskiej i jachtingu. Pomoc prawna online w e-kancelaria.app dla mieszkańców Trójmiasta uwzględnia specyfikę lokalnych regulacji morskich i pomocniczych instytucji portowych.",
+    typicalCases: [
+      "sprawy morskie (kolizje, salvage, spory załogowe — Izba Morska)",
+      "spory transportowe morskie (umowa przewozu morskiego, konosamenty)",
+      "ubezpieczenia ładunków i statków (Reguły York-Antwerpia)",
+      "sprawy demurrage i detention (przestoje kontenerów w portach)",
+      "spory turystyczne i jachtingowe (najem jachtów, awarie)",
+      "sprawy z zakresu prawa pracy w branży portowej i stoczniowej",
+    ],
+    localCostsNarrative:
+      "Sprawa o demurrage (przestój kontenera w porcie) — typowe WPS 10 000–80 000 zł, opłata sądowa 5% (500–4 000 zł). Sprawy z Izby Morskiej (rozpoznawanej w I instancji przez Izbę Morską przy SO w Gdańsku) — opłata stała 1 000 zł od pozwu. W sporach z umowy bunkrowej (paliwo dla statków) zwyczajowo zasądza się odsetki ustawowe za opóźnienie w transakcjach handlowych. Stawka pełnomocnika w sprawach morskich — często negocjowana ryczałtowo, z uwagi na specyfikę i międzynarodowy charakter sprawy. e-kancelaria.app oferuje analizę online od 99 zł.",
+    faqs: [
+      {
+        question: "Czym jest Izba Morska i kiedy się przed nią pojawić?",
+        answer:
+          "Izba Morska przy Sądzie Okręgowym w Gdańsku to wyspecjalizowany organ rozpoznający w I instancji sprawy o zaginięciu, uszkodzeniu lub uszczerbku na statku, sprawy o salvage oraz spory między armatorem a kapitanem. Postępowanie ma charakter zbliżony do administracyjnego, a od orzeczeń Izby Morskiej przysługuje odwołanie do Sądu Apelacyjnego w Gdańsku.",
+      },
+      {
+        question: "Jak wyegzekwować demurrage od odbiorcy ładunku?",
+        answer:
+          "Roszczenie o demurrage przedawnia się po 1 roku (art. 124 § 1 Kodeksu morskiego). Pozew kieruje się do sądu właściwego dla portu wyładunku — dla portów Gdańsk/Gdynia jest to SO w Gdańsku. Konieczne jest udokumentowanie: faktu wydania kontenera, terminu wolnego od opłat (free time wg taryfy armatora), faktu przekroczenia tego terminu, stawki demurrage.",
+      },
+      {
+        question: "Jakie roszczenia ma marynarz w razie wypadku przy pracy na morzu?",
+        answer:
+          "Marynarze podlegają szczególnemu reżimowi prawa pracy morskiej (ustawa z 5 sierpnia 2015 r. o pracy na morzu). W razie wypadku przy pracy na statku przysługuje świadczenie z ZUS oraz roszczenia uzupełniające od armatora — odszkodowanie, zadośćuczynienie, renta. Sprawy rozpoznaje SO w Gdańsku, Wydział Pracy. Przedawnienie roszczeń — 3 lata od dnia uzyskania świadomości szkody i osoby zobowiązanej.",
+      },
+    ],
+    recommendedCourts: [
+      { name: "Sąd Okręgowy w Gdańsku", address: "ul. Nowe Ogrody 30/34, 80-803 Gdańsk" },
+    ],
+    crossLinks: [
+      { url: "/spadki/gdansk", label: "Sprawy spadkowe w Gdańsku" },
+      { url: "/rozwod/gdansk", label: "Rozwód w Gdańsku" },
+      { url: "/prawo-pracy/gdansk", label: "Prawo pracy w Gdańsku" },
+      { url: "/miasta/gdynia", label: "Pomoc prawna w Gdyni" },
+      { url: "/miasta/szczecin", label: "Pomoc prawna w Szczecinie" },
+    ],
+    schemaServiceTypes: [
+      "sprawy morskie",
+      "spory transportowe morskie",
+      "ubezpieczenia ładunków i statków",
+      "sprawy demurrage",
+      "prawo pracy morskiej",
+    ],
+    relatedCities: ["gdynia", "szczecin"],
+  },
+
+  szczecin: {
+    slug: "szczecin",
+    name: "Szczecin",
+    voivodeship: "zachodniopomorskie",
+    population: 395_000,
+    metaTitle: "Pomoc prawna online Szczecin — sprawy polsko-niemieckie",
+    metaDescription:
+      "Pomoc prawna online w Szczecinie. Sprawy spadkowe polsko-niemieckie (EPS), pracownicze DE, alimenty transgraniczne. Sąd Okręgowy w Szczecinie. Od 99 zł.",
+    h1: "Pomoc prawna online w Szczecinie — sprawy spadkowe, pracownicze i transgraniczne polsko-niemieckie",
+    introNarrative:
+      "Szczecin pełni rolę bramy do Polski od zachodu — bliskość Berlina (130 km) i intensywna współpraca transgraniczna polsko-niemiecka generują charakterystyczne dla tego ośrodka sprawy: spadkowe polsko-niemieckie, pracownicze z umów o pracę zawartych w Niemczech, sprawy alimentacyjne z elementem międzynarodowym, spory gospodarcze B2B z partnerami niemieckimi (CISG, Rzym I). SO w Szczecinie wykształcił bogate orzecznictwo w stosowaniu rozporządzeń UE: 650/2012 (sprawy spadkowe), 1215/2012 (Bruksela I bis), Rzym I. Drugą specyfiką są sprawy morskie i portowe (port w Świnoujściu). e-kancelaria wspiera mieszkańców Pomorza Zachodniego w sprawach wymagających znajomości prawa unijnego i prawa niemieckiego.",
+    typicalCases: [
+      "sprawy spadkowe polsko-niemieckie (Europejskie Poświadczenie Spadkowe)",
+      "spory pracownicze dotyczące pracy w Niemczech (delegowanie, A1, Mindestlohn)",
+      "alimenty na dziecko mieszkające w Niemczech (Konwencja Haska, Maintenance Regulation)",
+      "spory B2B z kontrahentami niemieckimi (CISG, klauzule prorogacyjne)",
+      "sprawy morskie i portowe (terminal LNG w Świnoujściu)",
+      "spory z zakresu prawa imigracyjnego (mieszane małżeństwa, pobyt)",
+    ],
+    localCostsNarrative:
+      "Wniosek o stwierdzenie nabycia spadku — opłata stała 100 zł (od osoby), 50 zł od każdego kolejnego spadkobiercy. Wniosek o europejskie poświadczenie spadkowe (EPS) — opłata stała 300 zł. Sprawa o alimenty z elementem zagranicznym — opłata 5% od rocznej wartości świadczenia (jednak nie mniej niż 30 zł). Tłumaczenie przysięgłe z/na niemiecki — 35–45 zł za stronę 1125 znaków (stawki rozporządzenia MS). Analiza w e-kancelaria.app od 99 zł, gotowe pismo od 249 zł.",
+    faqs: [
+      {
+        question: "Zmarł rodzic mieszkający w Niemczech, ale miał majątek w Szczecinie — co robić?",
+        answer:
+          "Od 17 sierpnia 2015 r. obowiązuje rozporządzenie UE 650/2012, które ustala jednolitą jurysdykcję spadkową: sądem właściwym jest sąd państwa ostatniego miejsca zwykłego pobytu zmarłego. Jeśli zmarły miał miejsce zwykłego pobytu w Niemczech, postępowanie spadkowe prowadzi Amtsgericht (Niemcy). Polski Sąd Rejonowy w Szczecinie jest właściwy tylko, jeśli zmarły wybrał polskie prawo (art. 22 rozp.) lub dla majątku w Polsce w przypadku braku jurysdykcji niemieckiej. Po uzyskaniu EPS w Niemczech może on być bezpośrednio stosowany w Polsce do dysponowania majątkiem szczecińskim.",
+      },
+      {
+        question: "Pracowałem w Niemczech bez umowy — gdzie iść do sądu?",
+        answer:
+          "Pracownik delegowany lub pracujący w Niemczech może wybrać sąd właściwy (art. 21 Brukseli I bis): sąd miejsca zwykłego wykonywania pracy (Niemcy) albo — jeśli to korzystniejsze — sąd miejsca zamieszkania pracodawcy. Dla obywateli polskich mieszkających w Szczecinie i pracujących w Berlinie/Brandenburgii — możliwe wytoczenie powództwa przed SO w Szczecinie, jeśli pracodawca ma siedzibę lub oddział w Polsce. Stosujemy prawo niemieckie (Mindestlohngesetz, BGB) — wymaga współpracy z polskim biegłym z zakresu prawa niemieckiego.",
+      },
+      {
+        question: "Ile kosztuje sprawa spadkowa transgraniczna w Szczecinie?",
+        answer:
+          "Wniosek o stwierdzenie nabycia spadku w Polsce — 100 zł od pierwszego spadkobiercy + 50 zł od każdego kolejnego. Wniosek o europejskie poświadczenie spadkowe (EPS) — 300 zł. Dodatkowe koszty: tłumaczenia dokumentów (akty zgonu, umowy małżeńskie z DE) — 35–45 zł/strona; uzyskanie odpisu aktu zgonu z Niemiec — ok. 12 EUR; kwerendy w niemieckich urzędach skarbowych i bankach (legalizacja Apostille) — koszt zmienny.",
+      },
+    ],
+    recommendedCourts: [
+      { name: "Sąd Okręgowy w Szczecinie", address: "ul. Kaszubska 42, 70-227 Szczecin" },
+    ],
+    crossLinks: [
+      { url: "/spadki/szczecin", label: "Sprawy spadkowe w Szczecinie" },
+      { url: "/rozwod/szczecin", label: "Rozwód w Szczecinie" },
+      { url: "/alimenty/szczecin", label: "Alimenty w Szczecinie" },
+      { url: "/miasta/gdansk", label: "Pomoc prawna w Gdańsku (prawo morskie)" },
+    ],
+    schemaServiceTypes: [
+      "sprawy spadkowe polsko-niemieckie",
+      "spory pracownicze dotyczące pracy w Niemczech",
+      "alimenty z elementem międzynarodowym",
+      "spory B2B z kontrahentami niemieckimi",
+      "sprawy morskie i portowe",
+    ],
+    relatedCities: ["gdansk", "poznan"],
+  },
+
+  katowice: {
+    slug: "katowice",
+    name: "Katowice",
+    voivodeship: "śląskie",
+    population: 290_000,
+    metroArea: "Górnośląsko-Zagłębiowska Metropolia: 2,3 mln",
+    metaTitle: "Pomoc prawna online Katowice — górnictwo, emerytury",
+    metaDescription:
+      "Pomoc prawna online w Katowicach. Emerytury górnicze i pomostowe, choroby zawodowe (pylica), szkody górnicze. Sąd Okręgowy w Katowicach. Od 99 zł.",
+    h1: "Pomoc prawna online w Katowicach — górnictwo, emerytury, choroby zawodowe",
+    introNarrative:
+      "Katowice i cała Metropolia Górnośląsko-Zagłębiowska to centrum polskiego przemysłu ciężkiego — co generuje specyficzne dla tego ośrodka sprawy: spory wynikające z pracy w warunkach szczególnych (emerytury górnicze, hutnicze), wypadki przy pracy w branży górniczej, sprawy z zakresu bezpieczeństwa i higieny pracy, zbiorowe spory pracy, sprawy o ustalenie stażu pracy w warunkach szkodliwych. Sąd Okręgowy w Katowicach wykształcił specyficzne orzecznictwo w sprawach o świadczenia z tytułu chorób zawodowych górników (pylica, zwyrodnienia) oraz w sprawach o uznanie wypadku w drodze do/z pracy w branży górniczej. e-kancelaria świadczy pomoc prawną online dla mieszkańców Śląska w sprawach pracowniczych i emerytalnych zwolnionych z opłat sądowych.",
+    typicalCases: [
+      "emerytury górnicze i pomostowe (praca w warunkach szczególnych)",
+      "wypadki przy pracy w górnictwie i hutnictwie",
+      "sprawy o choroby zawodowe (pylica, ubytek słuchu, zwyrodnienia)",
+      "spory zbiorowe (układy zbiorowe pracy, strajki — Tauron, JSW, PGG)",
+      "restrukturyzacja przemysłu (postępowania sanacyjne, układowe)",
+      "sprawy odszkodowawcze za szkody górnicze (wstrząsy, zalewanie)",
+    ],
+    localCostsNarrative:
+      "Sprawy z zakresu prawa pracy i ubezpieczeń społecznych są wolne od opłat sądowych dla pracownika (art. 96 ust. 1 pkt 4 u.k.s.c.). Sprawa o emeryturę pomostową — bez opłat. Stawka minimalna pełnomocnika w sprawach pracowniczych: ustalenie stosunku pracy — 180 zł, odszkodowanie 75% wynagrodzenia za 3 miesiące pracy, w sprawach o świadczenia pracownicze — 50% stawki z innych spraw. Opinie biegłych z zakresu medycyny pracy — 800–2 500 zł, finansowane z budżetu sądu. Pomoc online w e-kancelaria.app od 99 zł.",
+    faqs: [
+      {
+        question: "Czy mam prawo do emerytury górniczej, jeśli pracowałem 25 lat pod ziemią?",
+        answer:
+          "Prawo do emerytury górniczej przysługuje pracownikowi, który: 1) ukończył 50 lat życia (mężczyzna) lub 45 lat (kobieta); 2) ma 25 lat pracy górniczej (w tym 5 lat pod ziemią). Przy 35 latach pracy górniczej (w tym 10 pod ziemią) — emerytura przysługuje bez względu na wiek. Decyzję wydaje ZUS, od decyzji odmownej — odwołanie do Sądu Okręgowego w Katowicach, Wydział Pracy i Ubezpieczeń Społecznych, w terminie 30 dni. Sprawa wolna od opłat.",
+      },
+      {
+        question: "Co zrobić, gdy mieszkanie zostało uszkodzone wskutek wstrząsów górniczych?",
+        answer:
+          "Roszczenia o naprawienie szkody górniczej kieruje się najpierw do zakładu górniczego (PGG, JSW, Tauron Wydobycie). Po 30 dniach od zgłoszenia, jeśli zakład nie podejmie działań — można wystąpić z roszczeniem o naprawę lub odszkodowanie do sądu okręgowego właściwego dla miejsca położenia nieruchomości. SO w Katowicach jest sądem najczęściej rozpoznającym takie sprawy w Polsce. Przedawnienie — 5 lat od dnia powstania szkody (art. 145 Prawa geologicznego i górniczego).",
+      },
+      {
+        question: "Czy mogę domagać się odszkodowania za pylicę górniczą?",
+        answer:
+          "Pylica jest chorobą zawodową górników. Po stwierdzeniu choroby zawodowej (orzeczenie lekarza orzecznika ZUS i decyzja Państwowej Inspekcji Sanitarnej) przysługują: 1) jednorazowe odszkodowanie z ZUS; 2) renta z tytułu niezdolności do pracy; 3) ewentualne roszczenia uzupełniające od pracodawcy — odszkodowanie i zadośćuczynienie. Sprawy uzupełniające rozpoznaje SO w Katowicach. Przedawnienie — 3 lata od dnia, w którym poszkodowany dowiedział się o szkodzie i osobie zobowiązanej.",
+      },
+    ],
+    recommendedCourts: [
+      { name: "Sąd Okręgowy w Katowicach", address: "ul. Andrzeja 16/18, 40-957 Katowice" },
+    ],
+    crossLinks: [
+      { url: "/prawo-pracy/katowice", label: "Prawo pracy w Katowicach" },
+      { url: "/spadki/katowice", label: "Sprawy spadkowe w Katowicach" },
+      { url: "/nakaz-zaplaty/katowice", label: "Sprzeciw od nakazu zapłaty w Katowicach" },
+      { url: "/miasta/krakow", label: "Pomoc prawna w Krakowie" },
+    ],
+    schemaServiceTypes: [
+      "emerytury górnicze i pomostowe",
+      "wypadki przy pracy w górnictwie i hutnictwie",
+      "sprawy o choroby zawodowe",
+      "spory zbiorowe i pracownicze",
+      "sprawy odszkodowawcze za szkody górnicze",
+    ],
+    relatedCities: ["krakow", "czestochowa"],
+  },
+
+  szczecin_placeholder_remove: null as never, // keeps TS happy if we reorder; unused
+} as unknown as Record<string, CityProfile>;
+
+// Continue in part 2 below — splitting to keep edits manageable.
+// (cities below are appended via Object.assign in the next step)
+
+Object.assign(cityProfiles, {
+  lublin: {
+    slug: "lublin",
+    name: "Lublin",
+    voivodeship: "lubelskie",
+    population: 340_000,
+    metaTitle: "Pomoc prawna online Lublin — e-Sąd (EPU), sprawy rolne",
+    metaDescription:
+      "Pomoc prawna online w Lublinie. e-Sąd / EPU (Lublin-Zachód), sprawy ARiMR/KOWR, gospodarstwa rolne, transgraniczne UA/BY. Sąd Okręgowy. Od 99 zł.",
+    h1: "Pomoc prawna online w Lublinie — e-Sąd (EPU), sprawy rolne i transgraniczne",
+    introNarrative:
+      "Lublin jest siedzibą Sądu Rejonowego Lublin-Zachód, w którym znajduje się ogólnopolskie elektroniczne postępowanie upominawcze (EPU) — tzw. „e-sąd”. Każdy nakaz zapłaty wydany w EPU w Polsce pochodzi z Lublina. Drugą specyfiką regionu jest dominacja rolnictwa — co generuje sprawy z zakresu ARiMR (dotacje, kary, zwroty), KOWR (obrót gruntami rolnymi), spadkowe gospodarstwa rolne (art. 1058 i n. KC), spory wspólników w spółkach rolnych. Bliskość granicy z Ukrainą i Białorusią przekłada się na rosnący segment spraw transgranicznych — alimenty, spadki, działalność gospodarcza obywateli UA w Polsce. e-kancelaria oferuje pomoc prawną online w sprawach mieszkańców Lubelszczyzny.",
+    typicalCases: [
+      "sprzeciwy od nakazów zapłaty w EPU (Lublin-Zachód) — sprawa potem przekazywana do sądu właściwości ogólnej pozwanego",
+      "spory z ARiMR o dopłaty bezpośrednie i kary (cofnięcie pomocy, ROŚ)",
+      "sprawy z KOWR — prawo pierwokupu, naruszenie ustawy o ukurze",
+      "dziedziczenie gospodarstwa rolnego (art. 1058 KC, ograniczenia)",
+      "alimenty transgraniczne (UA, BY) — Konwencja Haska 2007",
+      "sprawy dotyczące zatrudnienia obywateli UA (oświadczenia, zezwolenia)",
+    ],
+    localCostsNarrative:
+      "Sprzeciw od nakazu zapłaty z EPU — opłata stała 1/4 opłaty stałej od pozwu w postępowaniu zwykłym, ale uwaga: po sprzeciwie powód musi w terminie 14 dni wnieść opłatę uzupełniającą (różnicę między pełną opłatą a opłatą uiszczoną w EPU = 1,25%). Brak uzupełnienia = umorzenie. Sprawa o dopłaty ARiMR — opłata 5% wartości spornej (np. spór o 50 000 zł = 2 500 zł). Wniosek o stwierdzenie nabycia gospodarstwa rolnego — 100 zł + ewentualnie wycena gruntu przez biegłego (3 000–6 000 zł). Pomoc prawna online w e-kancelaria.app od 99 zł.",
+    faqs: [
+      {
+        question: "Dostałem nakaz zapłaty z e-Sądu w Lublinie — jak wnieść sprzeciw?",
+        answer:
+          "Sprzeciw wnosi się elektronicznie przez Portal Informacyjny Sądów Powszechnych lub portal e-Sądu (epu.ms.gov.pl), w terminie 2 tygodni od doręczenia nakazu. Sprzeciw nie musi zawierać zarzutów ani uzasadnienia — wystarczy zaznaczyć „wnoszę sprzeciw od nakazu zapłaty”. Po skutecznym sprzeciwie sprawa zostaje przekazana do sądu właściwego dla miejsca zamieszkania pozwanego, gdzie odbędzie się pełny proces.",
+      },
+      {
+        question: "Czy mogę dziedziczyć gospodarstwo rolne, jeśli nie mam wykształcenia rolniczego?",
+        answer:
+          "Tak. Spadkobierca-osoba fizyczna nie musi spełniać warunku posiadania kwalifikacji rolniczych w razie dziedziczenia (zarówno ustawowego, jak i testamentowego). KOWR nie ma prawa pierwokupu przy dziedziczeniu. Inaczej jest przy nabyciu inter vivos (kupno) — tu wymagana zgoda KOWR i kwalifikacje rolnicze, chyba że nabywca to osoba bliska zbywcy.",
+      },
+      {
+        question: "ARiMR cofa mi dopłaty za nieprzestrzeganie ROŚ — co robić?",
+        answer:
+          "Decyzja ARiMR o cofnięciu pomocy podlega odwołaniu do Prezesa ARiMR w terminie 14 dni. Po wyczerpaniu trybu administracyjnego — skarga do Wojewódzkiego Sądu Administracyjnego w Lublinie (ul. Sławinkowska 11) w terminie 30 dni. Skarga musi zawierać zarzuty naruszenia prawa materialnego lub procesowego — sąd nie zastępuje organu, ocenia legalność. Opłata stała 200 zł.",
+      },
+    ],
+    recommendedCourts: [
+      { name: "Sąd Okręgowy w Lublinie", address: "ul. Krakowskie Przedmieście 43, 20-076 Lublin" },
+      { name: "Sąd Rejonowy Lublin-Zachód (e-Sąd / EPU)", address: "ul. Krakowskie Przedmieście 78, 20-076 Lublin" },
+    ],
+    crossLinks: [
+      { url: "/nakaz-zaplaty/lublin", label: "Sprzeciw od nakazu zapłaty w Lublinie" },
+      { url: "/windykacja/lublin", label: "Windykacja w Lublinie" },
+      { url: "/alimenty/lublin", label: "Alimenty w Lublinie" },
+      { url: "/miasta/lodz", label: "Pomoc prawna w Łodzi (windykacja)" },
+    ],
+    schemaServiceTypes: [
+      "sprzeciwy od nakazów zapłaty w EPU",
+      "spory z ARiMR i KOWR",
+      "dziedziczenie gospodarstwa rolnego",
+      "alimenty transgraniczne (UA, BY)",
+      "zatrudnienie obywateli UA",
+    ],
+    relatedCities: ["lodz", "bialystok"],
+  } as CityProfile,
+
+  bydgoszcz: {
+    slug: "bydgoszcz",
+    name: "Bydgoszcz",
+    voivodeship: "kujawsko-pomorskie",
+    population: 340_000,
+    metaTitle: "Pomoc prawna online Bydgoszcz — transport, CMR, kierowcy",
+    metaDescription:
+      "Pomoc prawna online w Bydgoszczy. Spory transportowe (CMR, Pakiet Mobilności), diety kierowców, prawo ochrony środowiska. Sąd Okręgowy. Od 99 zł.",
+    h1: "Pomoc prawna online w Bydgoszczy — transport, CMR, prawo pracy kierowców",
+    introNarrative:
+      "Bydgoszcz pełni rolę głównego ośrodka logistyczno-transportowego północnej Polski centralnej — co przekłada się na charakterystyczne dla tutejszego SO sprawy: transportowe (CMR, krajowy przewóz drogowy), magazynowe (umowy składu — Bydgoska Strefa Inwestycyjna), spory z umów spedycji, sprawy z zakresu prawa pracy w branży transportowej (czas pracy kierowców, AETR, ETS Pakiet Mobilności). Region jest również ośrodkiem przemysłu chemicznego i papierniczego, co generuje sprawy z zakresu prawa ochrony środowiska (decyzje WIOŚ, opłaty za korzystanie ze środowiska). e-kancelaria świadczy pomoc prawną online dla przedsiębiorców i pracowników branży transportowej z Kujaw i Pomorza.",
+    typicalCases: [
+      "spory transportowe (CMR, ustawa o transporcie drogowym, ETS Pakiet Mobilności)",
+      "spory dotyczące czasu pracy kierowców i wynagrodzeń (Mobility Package)",
+      "umowy spedycji i składu (umowy magazynowe)",
+      "sprawy z zakresu prawa ochrony środowiska (kary WIOŚ, opłaty za emisje)",
+      "spory korporacyjne w branży chemicznej i papierniczej",
+      "sprawy o zwrot diet kierowców (wyrok TK z 2016 r., późniejsze nowelizacje)",
+    ],
+    localCostsNarrative:
+      "Sprawa o zaległe wynagrodzenie i diety kierowcy zawodowego — zwolnienie z opłat (sprawa pracownicza). Stawka minimalna pełnomocnika w sprawach o zaległe wynagrodzenie — 75% stawki z innych spraw (np. przy WPS 50 000 zł — minimalna stawka 2 700 zł). Sprawa o zwrot kosztów przejazdów (diety) — często wymaga opinii biegłego księgowego (3 000–6 000 zł) z analizą tachografu i kart drogowych. Pomoc prawna online w e-kancelaria.app od 99 zł.",
+    faqs: [
+      {
+        question: "Kierowca pracuje na trasie międzynarodowej — gdzie pozywać o zaległe wynagrodzenie?",
+        answer:
+          "Pracownik może wybrać sąd właściwy: 1) sąd miejsca zamieszkania pozwanego (pracodawcy); 2) sąd miejsca wykonywania pracy — dla kierowcy międzynarodowego interpretuje się jako miejsce, z którego rozpoczynał i kończył podróże (zwykle siedziba pracodawcy lub baza); 3) miejsce, w którym położony jest zakład pracy. Dla pracodawcy z siedzibą w Bydgoszczy właściwy będzie SO w Bydgoszczy lub SR w Bydgoszczy, Wydział Pracy.",
+      },
+      {
+        question: "Jak liczyć diety dla kierowcy po wyroku TK i Pakiecie Mobilności?",
+        answer:
+          "Po wyroku TK z 24 listopada 2016 r. (sygn. K 11/15) i nowelizacji z 2016 r. — diety dla kierowców międzynarodowych liczy się na podstawie regulaminu wynagradzania, układu zbiorowego pracy lub umowy o pracę. Od 2 lutego 2022 r. (Pakiet Mobilności UE) kierowcy międzynarodowi podlegają zasadom delegowania pracowników — wymaga to wypłaty wynagrodzenia minimalnego państwa, w którym pracują (np. Niemcy — Mindestlohn). To często rodzi spory o niedopłatę.",
+      },
+      {
+        question: "WIOŚ nałożył karę na zakład przemysłowy — co dalej?",
+        answer:
+          "Decyzja WIOŚ o nałożeniu administracyjnej kary pieniężnej podlega odwołaniu do Głównego Inspektora Ochrony Środowiska w terminie 14 dni. Po wyczerpaniu trybu administracyjnego — skarga do WSA w Bydgoszczy (ul. Jana Kazimierza 5) w terminie 30 dni. Opłata stała 200 zł. W praktyce SO w Bydgoszczy często rozpoznaje również sprawy cywilne związane ze szkodami środowiskowymi.",
+      },
+    ],
+    recommendedCourts: [
+      { name: "Sąd Okręgowy w Bydgoszczy", address: "ul. Wały Jagiellońskie 4, 85-128 Bydgoszcz" },
+    ],
+    crossLinks: [
+      { url: "/prawo-pracy/bydgoszcz", label: "Prawo pracy w Bydgoszczy" },
+      { url: "/nakaz-zaplaty/bydgoszcz", label: "Sprzeciw od nakazu zapłaty w Bydgoszczy" },
+      { url: "/windykacja/bydgoszcz", label: "Windykacja w Bydgoszczy" },
+      { url: "/miasta/torun", label: "Pomoc prawna w Toruniu" },
+    ],
+    schemaServiceTypes: [
+      "spory transportowe (CMR, Pakiet Mobilności)",
+      "czas pracy kierowców i wynagrodzenia",
+      "umowy spedycji i składu",
+      "prawo ochrony środowiska (WIOŚ)",
+      "spory korporacyjne w branży chemicznej",
+    ],
+    relatedCities: ["torun", "poznan"],
+  } as CityProfile,
+
+  bialystok: {
+    slug: "bialystok",
+    name: "Białystok",
+    voivodeship: "podlaskie",
+    population: 290_000,
+    metaTitle: "Pomoc prawna online Białystok — sprawy transgraniczne BY/LT",
+    metaDescription:
+      "Pomoc prawna online w Białymstoku. Sprawy spadkowe i alimentacyjne transgraniczne (BY, LT, RU), szkody łowieckie, Natura 2000. Od 99 zł.",
+    h1: "Pomoc prawna online w Białymstoku — sprawy transgraniczne, szkody łowieckie, Natura 2000",
+    introNarrative:
+      "Białystok jest najbardziej wysuniętym na wschód dużym ośrodkiem sądowym Polski — bliskość granicy z Białorusią (60 km) i Litwą (90 km) generuje znaczący segment spraw transgranicznych, w tym alimentacyjnych, spadkowych po obywatelach białoruskich, działalność gospodarczą podmiotów ze Wschodu w Polsce. Region podlaski to również lider w produkcji rolnej i leśnej, co przekłada się na sprawy z zakresu prawa rolnego (KOWR, ARiMR), leśnego (Lasy Państwowe), sprawy o szkody łowieckie (gospodarka łowiecka — wilki, łosie, dziki) oraz sprawy planowania przestrzennego w gminach z dużym udziałem obszarów chronionych (Puszcza Białowieska, Knyszyńska). e-kancelaria świadczy pomoc prawną online dla mieszkańców Podlasia.",
+    typicalCases: [
+      "sprawy spadkowe i alimentacyjne transgraniczne (BY, LT, RU)",
+      "spory z KOWR i ARiMR dotyczące gruntów rolnych",
+      "szkody łowieckie (płochanie zwierzyny, szkody w uprawach, wypadki)",
+      "spory z Lasami Państwowymi (najem gruntów, gospodarka leśna)",
+      "sprawy z zakresu obszarów chronionych (Natura 2000, parki narodowe)",
+      "spory z zakresu zatrudnienia obywateli białoruskich i ukraińskich",
+    ],
+    localCostsNarrative:
+      "Sprawa o odszkodowanie za szkody łowieckie — przed wniesieniem pozwu konieczne jest wezwanie koła łowieckiego lub Lasów Państwowych do oględzin i ustalenia wysokości szkody (Rozporządzenie MŚ z 2019 r.). Pozew kieruje się do sądu rejonowego właściwego dla miejsca położenia uprawy. Opłata sądowa 5% WPS. Sprawa o alimenty zasądzane od obywatela BY mieszkającego w Polsce — opłata 5% rocznej wartości alimentów, możliwość zwolnienia od kosztów na wniosek. Pomoc online w e-kancelaria.app od 99 zł.",
+    faqs: [
+      {
+        question: "Wilk/dzik zniszczył mi uprawę — kto płaci?",
+        answer:
+          "Odpowiedzialność zależy od gatunku zwierzyny: 1) zwierzyna łowna (dzik, jeleń, sarna, daniel) — koło łowieckie dzierżawiące obwód łowiecki; 2) gatunki chronione (wilk, ryś, niedźwiedź, bóbr) — Skarb Państwa reprezentowany przez Regionalną Dyrekcję Ochrony Środowiska. Termin zgłoszenia: 3 dni dla zwierzyny łownej, 14 dni dla chronionej. Oględziny w terminie 7 dni. Bez oględzin — utrata roszczenia. Spór sądowy w SR właściwym dla miejsca uprawy.",
+      },
+      {
+        question: "Jak ściągnąć alimenty od ojca dziecka mieszkającego na Białorusi?",
+        answer:
+          "Polska i Białoruś nie są stronami Konwencji Haskiej 2007 o alimentach. Stosuje się Konwencję wzajemnej pomocy prawnej z 26 października 1994 r. Procedura: 1) uzyskanie polskiego wyroku alimentacyjnego; 2) wniosek do MS RP o uznanie i wykonanie wyroku na Białorusi za pośrednictwem białoruskiego MS; 3) postępowanie egzekucyjne wg białoruskiego prawa. Alternatywa: pozew o ustalenie wykonalności w Polsce + egzekucja z majątku ojca w Polsce, jeśli ma.",
+      },
+      {
+        question: "Co z planem zagospodarowania w gminie objętej Naturą 2000?",
+        answer:
+          "Gminy z większością obszaru w Naturze 2000 (np. Białowieża, Hajnówka, Narewka) podlegają szczególnym ograniczeniom przy uchwalaniu MPZP. Decyzje wymagają oceny oddziaływania na obszar Natura 2000. Skarga na uchwałę MPZP — do WSA w Białymstoku (ul. Sienkiewicza 84) w terminie 30 dni od opublikowania uchwały w dzienniku urzędowym. SO w Białymstoku rozpoznaje natomiast sprawy odszkodowawcze z art. 36 ustawy o planowaniu — za szkody wynikające z uchwalenia/zmiany MPZP.",
+      },
+    ],
+    recommendedCourts: [
+      { name: "Sąd Okręgowy w Białymstoku", address: "ul. Marii Skłodowskiej-Curie 1, 15-950 Białystok" },
+    ],
+    crossLinks: [
+      { url: "/alimenty/bialystok", label: "Alimenty w Białymstoku" },
+      { url: "/spadki/bialystok", label: "Sprawy spadkowe w Białymstoku" },
+      { url: "/nakaz-zaplaty/bialystok", label: "Sprzeciw od nakazu zapłaty w Białymstoku" },
+      { url: "/miasta/lublin", label: "Pomoc prawna w Lublinie (sprawy rolne)" },
+    ],
+    schemaServiceTypes: [
+      "sprawy spadkowe i alimentacyjne transgraniczne",
+      "spory z KOWR i ARiMR",
+      "szkody łowieckie",
+      "spory z Lasami Państwowymi",
+      "sprawy obszarów chronionych Natura 2000",
+    ],
+    relatedCities: ["lublin", "bydgoszcz"],
+  } as CityProfile,
+
+  czestochowa: {
+    slug: "czestochowa",
+    name: "Częstochowa",
+    voivodeship: "śląskie",
+    population: 215_000,
+    metaTitle: "Pomoc prawna online Częstochowa — sprawy, sądy, koszty",
+    metaDescription:
+      "Pomoc prawna online w Częstochowie. Sąd Okręgowy w Częstochowie. Sprawy pracownicze (huta, przemysł), spadkowe, rozwody. Gotowe pisma od 99 zł.",
+    h1: "Pomoc prawna online w Częstochowie — sprawy procesowe, pracownicze, spadkowe",
+    introNarrative:
+      "Częstochowa, druga co do wielkości aglomeracja województwa śląskiego, łączy charakter ośrodka turystyczno-pielgrzymkowego z silnym zapleczem przemysłowym (huta ISD Częstochowa, ArcelorMittal Poland, przemysł szklarski w okolicy). Sąd Okręgowy w Częstochowie obsługuje sprawy całego subregionu — od spraw pracowniczych w przemyśle hutniczym i szklarskim, przez sprawy odszkodowawcze za wypadki przy pracy, po sprawy z zakresu prawa konsumenckiego i windykacji. Charakterystyczne są również sprawy z zakresu obrotu nieruchomościami w obszarze chronionym Jury Krakowsko-Częstochowskiej (Parkowy Krajobraz Orlich Gniazd). e-kancelaria świadczy pomoc prawną online dla mieszkańców Częstochowy i okolicznych powiatów.",
+    typicalCases: [
+      "sprawy pracownicze w przemyśle hutniczym i szklarskim",
+      "wypadki przy pracy i choroby zawodowe (huta, koksownia)",
+      "sprawy konsumenckie i windykacja zobowiązań",
+      "spory spadkowe — nieruchomości w obszarze chronionym Jury",
+      "sprawy o naruszenie posiadania nieruchomości (turystyka, pielgrzymki)",
+      "spory z zakresu prawa rodzinnego (rozwody, alimenty)",
+    ],
+    localCostsNarrative:
+      "Sprawy z zakresu prawa pracy i ubezpieczeń społecznych są wolne od opłat sądowych dla pracownika (art. 96 ust. 1 pkt 4 u.k.s.c.). Sprawa o odszkodowanie po wypadku przy pracy — opłata 5% WPS, z możliwością zwolnienia ze względu na sytuację materialną. Sprawa spadkowa — opłata 100 zł od pierwszego wnioskodawcy. Opinie biegłych z zakresu medycyny pracy — 800–2 500 zł, finansowane z budżetu sądu. Analiza online w e-kancelaria.app od 99 zł.",
+    faqs: [
+      {
+        question: "Doznałem wypadku przy pracy w hucie — jakie świadczenia mi przysługują?",
+        answer:
+          "Po wypadku przy pracy uznanym za pracowniczy przysługują świadczenia z ZUS (jednorazowe odszkodowanie, renta z tytułu niezdolności do pracy) oraz roszczenia uzupełniające od pracodawcy (odszkodowanie i zadośćuczynienie z art. 444–445 KC). Sprawa o roszczenia uzupełniające — przed Sądem Rejonowym w Częstochowie, Wydział Pracy, jeśli pracodawca ma siedzibę w okręgu częstochowskim. Przedawnienie 3 lata od dnia, w którym poszkodowany dowiedział się o szkodzie i osobie zobowiązanej.",
+      },
+      {
+        question: "Mam nieruchomość w obszarze chronionym Jury — jakie są ograniczenia spadkowe?",
+        answer:
+          "Nieruchomości w obrębie Parku Krajobrazowego Orlich Gniazd lub Załęczańskiego Parku Krajobrazowego nie podlegają szczególnym ograniczeniom dziedziczenia — spadkobiercy nabywają je na zasadach ogólnych KC. Ograniczenia dotyczą natomiast późniejszego zagospodarowania (zakaz nowej zabudowy bez zgody RDOŚ, ograniczenia w wycince drzew). Przy podziale spadku obejmującego takie nieruchomości warto uzyskać opinię biegłego rzeczoznawcy uwzględniającą ograniczenia konserwatorskie i przyrodnicze.",
+      },
+      {
+        question: "Ile trwa sprawa o rozwód w Sądzie Okręgowym w Częstochowie?",
+        answer:
+          "Sprawy o rozwód bez orzekania o winie i bez sporu o dzieci kończą się zazwyczaj na 1–2 rozprawach w ciągu 4–8 miesięcy. Sprawy z orzekaniem o winie lub sporem o opiekę nad dziećmi mogą trwać 12–24 miesięcy w I instancji. Sąd Okręgowy w Częstochowie jest sądem właściwym ze względu na ostatnie wspólne miejsce zamieszkania małżonków na terenie okręgu częstochowskiego.",
+      },
+    ],
+    recommendedCourts: [
+      { name: "Sąd Okręgowy w Częstochowie", address: "ul. Dąbrowskiego 23/35, 42-200 Częstochowa" },
+    ],
+    crossLinks: [
+      { url: "/prawo-pracy/czestochowa", label: "Prawo pracy w Częstochowie" },
+      { url: "/spadki/czestochowa", label: "Sprawy spadkowe w Częstochowie" },
+      { url: "/rozwod/czestochowa", label: "Rozwód w Częstochowie" },
+      { url: "/miasta/katowice", label: "Pomoc prawna w Katowicach" },
+    ],
+    schemaServiceTypes: [
+      "sprawy pracownicze w przemyśle",
+      "wypadki przy pracy i choroby zawodowe",
+      "sprawy konsumenckie i windykacja",
+      "spory spadkowe nieruchomości",
+      "sprawy rodzinne (rozwody, alimenty)",
+    ],
+    relatedCities: ["katowice", "lodz"],
+  } as CityProfile,
+
+  torun: {
+    slug: "torun",
+    name: "Toruń",
+    voivodeship: "kujawsko-pomorskie",
+    population: 200_000,
+    metaTitle: "Pomoc prawna online Toruń — sprawy procesowe, sądy",
+    metaDescription:
+      "Pomoc prawna online w Toruniu. Sąd Okręgowy w Toruniu. Sprawy akademickie (UMK), spadkowe (Stare Miasto UNESCO), pracownicze, gospodarcze. Od 99 zł.",
+    h1: "Pomoc prawna online w Toruniu — sprawy procesowe, akademickie, spadkowe",
+    introNarrative:
+      "Toruń łączy charakter dużego ośrodka akademickiego (Uniwersytet Mikołaja Kopernika — drugi co do wielkości uniwersytet w Polsce) z dziedzictwem historycznym (Stare Miasto wpisane na Listę UNESCO). Sąd Okręgowy w Toruniu rozpoznaje sprawy z całego regionu — w tym charakterystyczne sprawy dotyczące własności intelektualnej w środowisku akademickim, spory o staż naukowy i prawa autorskie pracowników naukowych, sprawy spadkowe obejmujące nieruchomości w obszarze konserwatorskim oraz sprawy gospodarcze podmiotów z branży biotech i farmaceutycznej (klaster wokół UMK Collegium Medicum w Bydgoszczy). e-kancelaria świadczy pomoc prawną online dla mieszkańców Torunia i okolicznych powiatów.",
+    typicalCases: [
+      "sprawy spadkowe nieruchomości w obszarze konserwatorskim (Stare Miasto UNESCO)",
+      "spory pracownicze i o staż w środowisku akademickim (UMK)",
+      "sprawy z zakresu prawa autorskiego pracowników naukowych",
+      "spory gospodarcze podmiotów z branży biotech",
+      "sprawy z zakresu prawa rodzinnego (rozwody, alimenty)",
+      "windykacja należności konsumenckich i B2B",
+    ],
+    localCostsNarrative:
+      "Sprawa spadkowa obejmująca nieruchomość w obszarze UNESCO — opłata standardowa 100 zł od wniosku o stwierdzenie nabycia + ewentualnie koszt opinii konserwatorskiej (1 500–4 000 zł), jeśli sprawa wymaga oceny dopuszczalnych przekształceń. Sprawy pracownicze pracowników naukowych — zwolnienie z opłat sądowych. Sprawy o prawa autorskie z stosunku pracy — opłata 5% WPS, ale w niektórych przypadkach zwolnienie ze względu na charakter naukowy. Pomoc prawna online w e-kancelaria.app od 99 zł.",
+    faqs: [
+      {
+        question: "Komu przysługują prawa autorskie do publikacji naukowej powstałej na UMK?",
+        answer:
+          "Zgodnie z ustawą o prawie autorskim i prawach pokrewnych (art. 14) — autorskie prawa osobiste do utworu naukowego przysługują twórcy (pracownikowi naukowemu). Autorskie prawa majątkowe — jeśli utwór powstał w ramach stosunku pracy, przysługują pracodawcy (uczelni) tylko w zakresie wynikającym z celu umowy o pracę i zgodnym z zamiarem stron. W praktyce wymaga to analizy umowy o pracę i regulaminów uczelni. Spory rozpoznaje SO w Toruniu, jeśli pracodawca jest podmiotem z okręgu.",
+      },
+      {
+        question: "Czy mogę przekształcić kamienicę w Starym Mieście odziedziczoną w spadku?",
+        answer:
+          "Nieruchomości na obszarze UNESCO podlegają ścisłej ochronie konserwatorskiej. Każda zmiana sposobu użytkowania, remont elewacji, wymiana stolarki czy zmiana wystroju wnętrz wymaga uzgodnienia z Wojewódzkim Konserwatorem Zabytków w Toruniu. Przy dziedziczeniu i podziale spadku obejmującym taką nieruchomość warto zlecić opinię, która oceni rzeczywistą wartość rynkową uwzględniającą koszty konserwatorskie — może ona znacząco różnić się od wartości katastralnej.",
+      },
+      {
+        question: "Mieszkam w Toruniu, ale pracodawca ma siedzibę w innym mieście — gdzie wnieść pozew pracowniczy?",
+        answer:
+          "Pracownik może wybrać sąd właściwy (art. 461 KPC): 1) sąd ogólnie właściwy dla pracodawcy (jego siedziba); 2) sąd, w którego okręgu praca jest, była lub miała być wykonywana; 3) sąd, w którego okręgu znajduje się zakład pracy. Jeśli wykonujesz pracę zdalnie z Torunia, możesz wnieść pozew do SR w Toruniu, Wydział Pracy. Sprawa pracownicza do 50 000 zł — bez opłaty sądowej dla pracownika.",
+      },
+    ],
+    recommendedCourts: [
+      { name: "Sąd Okręgowy w Toruniu", address: "ul. Piekary 51, 87-100 Toruń" },
+    ],
+    crossLinks: [
+      { url: "/spadki/torun", label: "Sprawy spadkowe w Toruniu" },
+      { url: "/prawo-pracy/torun", label: "Prawo pracy w Toruniu" },
+      { url: "/rozwod/torun", label: "Rozwód w Toruniu" },
+      { url: "/miasta/bydgoszcz", label: "Pomoc prawna w Bydgoszczy" },
+    ],
+    schemaServiceTypes: [
+      "sprawy spadkowe nieruchomości UNESCO",
+      "spory pracownicze w środowisku akademickim",
+      "sprawy z zakresu prawa autorskiego",
+      "spory gospodarcze biotech",
+      "windykacja należności",
+    ],
+    relatedCities: ["bydgoszcz", "poznan"],
+  } as CityProfile,
+
+  gdynia: {
+    slug: "gdynia",
+    name: "Gdynia",
+    voivodeship: "pomorskie",
+    population: 245_000,
+    metroArea: "Trójmiasto: 750 tys.",
+    metaTitle: "Pomoc prawna online Gdynia — port, sprawy morskie",
+    metaDescription:
+      "Pomoc prawna online w Gdyni. Sprawy portowe i morskie (Port Gdynia), pracownicze załogowe, transportowe, korporacyjne. Sąd właściwy w Gdańsku. Od 99 zł.",
+    h1: "Pomoc prawna online w Gdyni — port, sprawy morskie i portowe",
+    introNarrative:
+      "Gdynia, dynamicznie rozwijające się miasto Trójmiasta, koncentruje się wokół Portu Gdynia — jednego z dwóch największych portów morskich w Polsce. Sąd Okręgowy w Gdańsku (właściwy również dla Gdyni) obsługuje sprawy portowe i morskie, w tym spory pracownicze załogowe (stevedorzy, kierowcy reach-stackerów, dyspozytorzy portowi), umowy spedycji morskiej, sprawy z zakresu Konwencji Międzynarodowej o Pracy na Morzu (MLC 2006), sprawy demurrage i detention kontenerów oraz spory korporacyjne w branżach maritime services. Charakterystyczne są również sprawy dotyczące mieszkań służbowych i lokali zakładowych (Stocznia Marynarki Wojennej). e-kancelaria świadczy pomoc prawną online dla mieszkańców Gdyni i okolic.",
+    typicalCases: [
+      "sprawy pracownicze w sektorze portowym i logistyce morskiej",
+      "spory z zakresu Konwencji MLC 2006 (Maritime Labour Convention)",
+      "sprawy demurrage i detention kontenerów",
+      "umowy spedycji morskiej i agencyjne",
+      "spory korporacyjne podmiotów maritime services",
+      "sprawy o mieszkania służbowe i lokale zakładowe",
+    ],
+    localCostsNarrative:
+      "Sprawy pracownicze pracowników portowych (do WPS 50 000 zł) — zwolnienie z opłat sądowych dla pracownika. Sprawa o demurrage — opłata 5% WPS (typowo 500–4 000 zł). Sprawy spedycyjne — opłata 5% WPS, koszty zastępstwa wg WPS. Opinie biegłych z zakresu prawa morskiego — 3 000–8 000 zł, opinie tłumaczy przysięgłych dokumentacji obcojęzycznej (umowy frachtowe, konosamenty) — 35–45 zł za stronę 1125 znaków. Pomoc online w e-kancelaria.app od 99 zł.",
+    faqs: [
+      {
+        question: "Jakie prawa ma pracownik portowy w razie sporu z pracodawcą w Gdyni?",
+        answer:
+          "Pracownik sektora portowego ma takie same uprawnienia jak pracownik w innych branżach (KP), z dodatkowymi przepisami branżowymi (ustawa o pracy na morzu z 5 sierpnia 2015 r. w odniesieniu do marynarzy). Sprawy pracownicze rozpoznaje SR w Gdyni, Wydział Pracy (do 75 000 zł) lub SO w Gdańsku (powyżej). Pracownik ma prawo do bezpłatnej drogi sądowej do 50 000 zł WPS. Wybór sądu — sąd siedziby pracodawcy lub sąd wykonywania pracy (port w Gdyni).",
+      },
+      {
+        question: "Statek przekroczył free time w Porcie Gdynia — jak egzekwować demurrage?",
+        answer:
+          "Roszczenie o demurrage z umowy przewozu morskiego przedawnia się po 1 roku (art. 124 § 1 Kodeksu morskiego). Pozew kieruje się do sądu właściwego dla portu, w którym nastąpił przestój — dla Portu Gdynia jest to Sąd Okręgowy w Gdańsku. Konieczne jest udokumentowanie: konosamentu, daty wydania kontenera, free time wg taryfy armatora, faktycznego czasu przestoju, stawki demurrage. Dokumenty obcojęzyczne wymagają tłumaczenia przysięgłego.",
+      },
+      {
+        question: "Mam mieszkanie służbowe ze Stoczni Marynarki Wojennej — czy mogę je wykupić?",
+        answer:
+          "Mieszkania służbowe i lokale zakładowe podlegają szczególnym regulacjom (ustawa o zakładowym funduszu mieszkaniowym). Najemca może wykupić mieszkanie na warunkach ustalonych przez właściciela (zakład pracy), zwykle z bonifikatą zależną od stażu pracy. W razie odmowy lub sporu — sprawa przed Sądem Rejonowym właściwym dla miejsca położenia nieruchomości (Gdynia). Warto przed wystąpieniem z roszczeniem przeanalizować akty wewnętrzne pracodawcy regulujące zasady wykupu.",
+      },
+    ],
+    recommendedCourts: [
+      { name: "Sąd Rejonowy w Gdyni", address: "pl. Konstytucji 5, 81-369 Gdynia" },
+      { name: "Sąd Okręgowy w Gdańsku (II instancja / sprawy gospodarcze)", address: "ul. Nowe Ogrody 30/34, 80-803 Gdańsk" },
+    ],
+    crossLinks: [
+      { url: "/prawo-pracy/gdynia", label: "Prawo pracy w Gdyni" },
+      { url: "/spadki/gdynia", label: "Sprawy spadkowe w Gdyni" },
+      { url: "/nakaz-zaplaty/gdynia", label: "Sprzeciw od nakazu zapłaty w Gdyni" },
+      { url: "/miasta/gdansk", label: "Pomoc prawna w Gdańsku (Izba Morska)" },
+    ],
+    schemaServiceTypes: [
+      "sprawy pracownicze w sektorze portowym",
+      "spory MLC 2006",
+      "sprawy demurrage i detention",
+      "umowy spedycji morskiej",
+      "spory korporacyjne maritime services",
+    ],
+    relatedCities: ["gdansk", "szczecin"],
+  } as CityProfile,
+
+  radom: {
+    slug: "radom",
+    name: "Radom",
+    voivodeship: "mazowieckie",
+    population: 210_000,
+    metaTitle: "Pomoc prawna online Radom — sprawy procesowe, przemysł",
+    metaDescription:
+      "Pomoc prawna online w Radomiu. Sąd Okręgowy w Radomiu. Sprawy pracownicze (przemysł zbrojeniowy, lotniczy), spadkowe, gospodarcze. Od 99 zł.",
+    h1: "Pomoc prawna online w Radomiu — sprawy procesowe, pracownicze, przemysłowe",
+    introNarrative:
+      "Radom jest największym ośrodkiem miejskim w południowej części Mazowsza, z silną tradycją przemysłową — Fabryka Broni „Łucznik”, lotnisko wojskowe i cywilne Radom-Sadków (Air Show), zakłady tytoniowe, przemysł obuwniczy. Sąd Okręgowy w Radomiu rozpoznaje sprawy z całego subregionu radomskiego — w tym charakterystyczne sprawy pracownicze w przemyśle zbrojeniowym i lotniczym, sprawy odszkodowawcze za wypadki przy pracy w zakładach produkcyjnych oraz sprawy z zakresu prawa pracy delegowanych pracowników na bazach NATO (Powidz, Łask). Region radomski to również duży obszar rolny — występują sprawy z zakresu obrotu gruntami rolnymi (KOWR) i dopłat ARiMR. e-kancelaria świadczy pomoc prawną online dla mieszkańców Radomia i powiatów sąsiednich.",
+    typicalCases: [
+      "sprawy pracownicze w przemyśle zbrojeniowym i lotniczym",
+      "wypadki przy pracy w zakładach produkcyjnych",
+      "spory pracownicze w sektorze obronności (klauzule poufności)",
+      "sprawy spadkowe nieruchomości rolnych",
+      "windykacja należności konsumenckich i B2B",
+      "sprawy z zakresu prawa rodzinnego (rozwody, alimenty)",
+    ],
+    localCostsNarrative:
+      "Sprawy pracownicze (WPS do 50 000 zł) — zwolnienie z opłaty sądowej. Sprawa o odszkodowanie po wypadku przy pracy — opłata 5% WPS, z możliwością zwolnienia ze względu na sytuację materialną. Sprawa spadkowa obejmująca gospodarstwo rolne — opłata 100 zł od wniosku, ewentualnie wycena gospodarstwa przez biegłego (3 000–6 000 zł, zależnie od skali). Opinia biegłego z zakresu medycyny pracy — 800–2 500 zł, finansowana z budżetu sądu. Pomoc online w e-kancelaria.app od 99 zł.",
+    faqs: [
+      {
+        question: "Doznałem wypadku w Fabryce Broni — jakie świadczenia mi przysługują?",
+        answer:
+          "Po wypadku przy pracy uznanym za pracowniczy przysługują świadczenia z ZUS (jednorazowe odszkodowanie zgodne z ustawą o świadczeniach z tytułu wypadków przy pracy, renta z tytułu niezdolności do pracy) oraz roszczenia uzupełniające od pracodawcy (odszkodowanie i zadośćuczynienie z art. 444–445 KC). W zakładach o szczególnym charakterze (przemysł zbrojeniowy) procedura jest dodatkowo regulowana wewnętrznymi zarządzeniami — warto zachować dokumentację BHP, protokoły powypadkowe i opinie biegłych. Spór sądowy przed SR w Radomiu, Wydział Pracy.",
+      },
+      {
+        question: "Czy mogę pracować w branży zbrojeniowej po objęciu klauzulą poufności?",
+        answer:
+          "Klauzule poufności (NDA) i klauzule o zakazie konkurencji obowiązują na zasadach ogólnych KP (art. 100, art. 101[1]–101[4]). Zakaz konkurencji po ustaniu stosunku pracy wymaga: 1) pisemnej umowy; 2) ekwiwalentu pieniężnego minimum 25% poprzedniego wynagrodzenia; 3) określonego czasu. Bez ekwiwalentu — zakaz nieważny. W branży zbrojeniowej dodatkowo obowiązują przepisy ustawy o ochronie informacji niejawnych — pracownik może być pociągnięty do odpowiedzialności karnej za ujawnienie informacji niejawnych nawet po zakończeniu stosunku pracy.",
+      },
+      {
+        question: "Dziedziczę gospodarstwo rolne pod Radomiem — co dalej?",
+        answer:
+          "Spadkobierca-osoba fizyczna nabywa gospodarstwo rolne na zasadach ogólnych dziedziczenia (zarówno ustawowego, jak i testamentowego) — nie wymaga się kwalifikacji rolniczych. KOWR nie ma prawa pierwokupu przy dziedziczeniu. Wniosek o stwierdzenie nabycia spadku składa się do sądu rejonowego ostatniego miejsca zamieszkania spadkodawcy — dla mieszkańców powiatu radomskiego jest to SR w Radomiu. Opłata 100 zł. Jeśli planowana jest sprzedaż gospodarstwa po nabyciu — wówczas ograniczenia KOWR obowiązują.",
+      },
+    ],
+    recommendedCourts: [
+      { name: "Sąd Okręgowy w Radomiu", address: "ul. Marszałka Józefa Piłsudskiego 10, 26-600 Radom" },
+    ],
+    crossLinks: [
+      { url: "/prawo-pracy/radom", label: "Prawo pracy w Radomiu" },
+      { url: "/spadki/radom", label: "Sprawy spadkowe w Radomiu" },
+      { url: "/nakaz-zaplaty/radom", label: "Sprzeciw od nakazu zapłaty w Radomiu" },
+      { url: "/miasta/warszawa", label: "Pomoc prawna w Warszawie" },
+    ],
+    schemaServiceTypes: [
+      "sprawy pracownicze w przemyśle zbrojeniowym",
+      "wypadki przy pracy w zakładach produkcyjnych",
+      "klauzule poufności i zakaz konkurencji",
+      "sprawy spadkowe gospodarstw rolnych",
+      "windykacja należności",
+    ],
+    relatedCities: ["warszawa", "lublin"],
+  } as CityProfile,
+});
+
+// Cleanup placeholder property that exists only to satisfy TS during initial declaration
+delete (cityProfiles as Record<string, unknown>).szczecin_placeholder_remove;

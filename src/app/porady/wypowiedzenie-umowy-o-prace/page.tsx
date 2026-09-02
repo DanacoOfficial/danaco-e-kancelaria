@@ -1,0 +1,1051 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import {
+  Clock,
+  Tag,
+  Calendar,
+  ArrowRight,
+  CheckCircle2,
+  AlertTriangle,
+  Gavel,
+  Scale,
+  FileText,
+  ChevronRight,
+} from "lucide-react";
+import Navbar from "@/components/layout/Navbar";
+import Footer from "@/components/layout/Footer";
+import { breadcrumbSchema } from "@/lib/schema";
+import PomocPrawnaWMiescie from "@/components/seo/PomocPrawnaWMiescie";
+
+/* ─── METADATA ──────────────────────────────────────────────────────────── */
+
+export const metadata: Metadata = {
+  title: "Wypowiedzenie umowy o pracę — prawa pracownika",
+  description:
+    "Dostałeś wypowiedzenie? Masz 21 dni na odwołanie do sądu pracy. Sprawdź prawa pracownika i dowiedz się, kiedy zwolnienie jest niezgodne z prawem.",
+  keywords: [
+    "wypowiedzenie umowy o pracę",
+    "odwołanie od wypowiedzenia",
+    "odwołanie do sądu pracy",
+    "21 dni na odwołanie",
+    "prawa pracownika",
+    "odszkodowanie za zwolnienie",
+    "niezgodne z prawem wypowiedzenie",
+    "przywrócenie do pracy",
+  ],
+  alternates: {
+    canonical: "https://e-kancelaria.app/porady/wypowiedzenie-umowy-o-prace",
+  },
+  openGraph: {
+    title: "Wypowiedzenie umowy o pracę — prawa pracownika | e-kancelaria.app",
+    description:
+      "Masz 21 dni na odwołanie od wypowiedzenia. Dowiedz się jak bronić swoich praw i uzyskać odszkodowanie.",
+    url: "https://e-kancelaria.app/porady/wypowiedzenie-umowy-o-prace",
+    siteName: "e-kancelaria.app",
+    locale: "pl_PL",
+    type: "article",
+    images: [
+      {
+        url: "https://e-kancelaria.app/og-image.png",
+        width: 1200,
+        height: 630,
+        alt: "Wypowiedzenie umowy o pracę — prawa pracownika",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Wypowiedzenie umowy o pracę — prawa pracownika",
+    description: "21 dni na odwołanie. Sprawdź swoje prawa i uzyskaj odszkodowanie.",
+    images: ["https://e-kancelaria.app/og-image.png"],
+  },
+};
+
+/* ─── JSON-LD SCHEMA ────────────────────────────────────────────────────── */
+
+const articleSchema = {
+  "@context": "https://schema.org",
+  "@type": "Article",
+  headline: "Wypowiedzenie umowy o pracę — prawa pracownika",
+  description:
+    "Dostałeś wypowiedzenie umowy o pracę? Masz 21 dni na odwołanie do sądu pracy. Sprawdź swoje prawa i dowiedz się kiedy wypowiedzenie jest niezgodne z prawem.",
+  datePublished: "2026-04-16T00:00:00+02:00",
+  dateModified: new Date().toISOString(),
+  author: {
+    "@type": "Organization",
+    name: "Zespół e-kancelaria.app",
+    url: "https://e-kancelaria.app",
+  },
+  publisher: {
+    "@type": "Organization",
+    name: "e-kancelaria.app",
+    url: "https://e-kancelaria.app",
+    logo: {
+      "@type": "ImageObject",
+      url: "https://e-kancelaria.app/og-image.png",
+    },
+  },
+  mainEntityOfPage: {
+    "@type": "WebPage",
+    "@id": "https://e-kancelaria.app/porady/wypowiedzenie-umowy-o-prace",
+  },
+  image: "https://e-kancelaria.app/og-image.png",
+  keywords:
+    "wypowiedzenie umowy o pracę, odwołanie do sądu pracy, 21 dni, prawa pracownika, odszkodowanie",
+  articleSection: "Prawo pracy",
+  inLanguage: "pl",
+};
+
+const breadcrumbs = breadcrumbSchema([
+  { name: "Start", url: "/" },
+  { name: "Porady prawne", url: "/porady" },
+  { name: "Wypowiedzenie umowy o pracę", url: "/porady/wypowiedzenie-umowy-o-prace" },
+]);
+
+const faqSchema = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: [
+    {
+      "@type": "Question",
+      name: "Ile mam czasu na odwołanie od wypowiedzenia?",
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: "21 dni kalendarzowych od dnia doręczenia wypowiedzenia (art. 264 KP).",
+      },
+    },
+    {
+      "@type": "Question",
+      name: "Czy mogę dostać odszkodowanie za bezprawne zwolnienie?",
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: "Tak. Sąd może orzec przywrócenie do pracy albo odszkodowanie w wysokości do 3-miesięcznego wynagrodzenia.",
+      },
+    },
+    {
+      "@type": "Question",
+      name: "Czy pracodawca musi uzasadnić wypowiedzenie?",
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: "Tak, przy umowie na czas nieokreślony. Od 2023 r. obowiązek dotyczy również umów na czas określony.",
+      },
+    },
+  ],
+};
+
+/* ─── RELATED ARTICLES ──────────────────────────────────────────────────── */
+
+const relatedArticles = [
+  {
+    slug: "sprzeciw-od-nakazu-zaplaty",
+    title: "Jak napisać sprzeciw od nakazu zapłaty",
+    category: "Nakaz zapłaty",
+    readTime: "8 min",
+    Icon: Gavel,
+  },
+  {
+    slug: "windykacja-jak-sie-bronic",
+    title: "Windykacja — jak się bronić skutecznie",
+    category: "Prawo cywilne",
+    readTime: "6 min",
+    Icon: Scale,
+  },
+  {
+    slug: "analiza-umowy-online",
+    title: "Analiza umowy online — na co zwracać uwagę",
+    category: "Umowy",
+    readTime: "5 min",
+    Icon: FileText,
+  },
+];
+
+/* ─── TOC DATA ──────────────────────────────────────────────────────────── */
+
+const tocItems = [
+  { id: "rodzaje-wypowiedzenia", label: "Rodzaje wypowiedzenia" },
+  { id: "21-dni", label: "21 dni na odwołanie" },
+  { id: "kiedy-niezgodne", label: "Kiedy wypowiedzenie jest niezgodne z prawem" },
+  { id: "krok-po-kroku", label: "Jak odwołać się do sądu pracy" },
+  { id: "najczestsze-bledy", label: "Najczęstsze błędy pracowników" },
+  { id: "jak-pomozemy", label: "Jak e-kancelaria.app może pomóc?" },
+];
+
+/* ─── PAGE ──────────────────────────────────────────────────────────────── */
+
+export default function WypowiedzenieUmowyOPracePage() {
+  return (
+    <>
+      {/* JSON-LD */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(articleSchema) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbs) }}
+      />
+
+      <Navbar />
+      <main id="main-content">
+
+        {/* ── ARTICLE HERO ─────────────────────────────────────────────── */}
+        <header
+          className="relative pt-[112px] pb-14 overflow-hidden"
+          style={{ background: "var(--color-bg-hero)" }}
+        >
+          {/* Grid texture */}
+          <div
+            className="absolute inset-0 opacity-[0.03] pointer-events-none"
+            style={{
+              backgroundImage:
+                "repeating-linear-gradient(0deg, transparent, transparent 47px, rgba(255,255,255,0.5) 47px, rgba(255,255,255,0.5) 48px), repeating-linear-gradient(90deg, transparent, transparent 47px, rgba(255,255,255,0.5) 47px, rgba(255,255,255,0.5) 48px)",
+            }}
+          />
+          {/* Gold glow */}
+          <div
+            className="absolute -top-32 left-1/3 w-[600px] h-[400px] rounded-full pointer-events-none"
+            style={{
+              background:
+                "radial-gradient(ellipse at center, rgba(174,138,56,0.07) 0%, transparent 70%)",
+            }}
+          />
+
+          <div className="relative mx-auto max-w-[var(--container-wide)] px-6">
+            {/* Breadcrumb */}
+            <nav className="flex items-center gap-2 mb-8 text-sm" aria-label="Nawigacja okruszkowa">
+              <Link
+                href="/"
+                className="transition-colors"
+                style={{ color: "var(--color-text-light-muted)" }}
+              >
+                Strona główna
+              </Link>
+              <ChevronRight size={14} style={{ color: "var(--color-text-light-muted)" }} />
+              <Link
+                href="/porady"
+                className="transition-colors"
+                style={{ color: "var(--color-text-light-muted)" }}
+              >
+                Porady prawne
+              </Link>
+              <ChevronRight size={14} style={{ color: "var(--color-text-light-muted)" }} />
+              <span style={{ color: "var(--color-text-light-secondary)" }}>
+                Wypowiedzenie umowy o pracę
+              </span>
+            </nav>
+
+            <div className="max-w-3xl">
+              {/* Meta row */}
+              <div className="flex flex-wrap items-center gap-4 mb-6">
+                <span
+                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold"
+                  style={{
+                    background: "rgba(174,138,56,0.12)",
+                    color: "var(--color-brand-gold)",
+                  }}
+                >
+                  <Tag size={12} />
+                  Prawo pracy
+                </span>
+                <span
+                  className="flex items-center gap-1.5 text-sm"
+                  style={{ color: "var(--color-text-light-muted)" }}
+                >
+                  <Clock size={14} />
+                  7 min czytania
+                </span>
+                <span
+                  className="flex items-center gap-1.5 text-sm"
+                  style={{ color: "var(--color-text-light-muted)" }}
+                >
+                  <Calendar size={14} />
+                  Kwiecień 2026
+                </span>
+              </div>
+
+              {/* H1 */}
+              <h1
+                className="text-4xl md:text-5xl lg:text-6xl font-bold font-display leading-[1.1] mb-6"
+                style={{
+                  fontFamily: "var(--font-display)",
+                  color: "var(--color-text-light)",
+                }}
+              >
+                Wypowiedzenie umowy o pracę — prawa pracownika
+              </h1>
+
+              <p
+                className="text-lg leading-relaxed"
+                style={{ color: "var(--color-text-light-secondary)" }}
+              >
+                Dostałeś wypowiedzenie? Masz{" "}
+                <strong style={{ color: "var(--color-brand-gold)" }}>
+                  21 dni na odwołanie
+                </strong>{" "}
+                do sądu pracy. Ten artykuł wyjaśni Ci rodzaje wypowiedzeń,
+                Twoje prawa i krok po kroku — jak odwołać się skutecznie
+                i uzyskać odszkodowanie lub przywrócenie do pracy.
+              </p>
+            </div>
+          </div>
+        </header>
+
+        {/* ── ARTICLE BODY + SIDEBAR ───────────────────────────────────── */}
+        <div
+          className="py-16"
+          style={{ background: "var(--color-bg-page)" }}
+        >
+          <div className="mx-auto max-w-[var(--container-wide)] px-6">
+            <div className="flex flex-col lg:flex-row gap-12 lg:gap-16">
+
+              {/* ── MAIN CONTENT ─────────────────────────────────────── */}
+              <article className="flex-1 min-w-0 max-w-3xl">
+
+                {/* SECTION 1 — Rodzaje wypowiedzenia */}
+                <section id="rodzaje-wypowiedzenia" className="mb-12 scroll-mt-32">
+                  <h2
+                    className="text-3xl md:text-4xl font-bold font-display mb-5"
+                    style={{
+                      fontFamily: "var(--font-display)",
+                      color: "var(--color-text-primary)",
+                    }}
+                  >
+                    Rodzaje wypowiedzenia umowy o pracę
+                  </h2>
+                  <p
+                    className="text-base leading-relaxed mb-6"
+                    style={{ color: "var(--color-text-secondary)" }}
+                  >
+                    Polskie prawo pracy wyróżnia kilka sposobów rozwiązania
+                    stosunku pracy. Każdy z nich rządzi się innymi zasadami,
+                    terminami i konsekwencjami dla pracownika. Zrozumienie
+                    różnic jest kluczowe, by wiedzieć jakie przysługują Ci
+                    prawa i czy masz podstawy do odwołania.
+                  </p>
+
+                  <div className="space-y-4">
+                    {[
+                      {
+                        title: "Wypowiedzenie z zachowaniem okresu wypowiedzenia",
+                        desc: "Najczęstszy tryb. Pracodawca składa pisemne oświadczenie o rozwiązaniu umowy, a stosunek pracy trwa jeszcze przez okres wypowiedzenia: 2 tygodnie (staż pracy do 6 miesięcy), 1 miesiąc (staż od 6 miesięcy do 3 lat) lub 3 miesiące (staż powyżej 3 lat). W tym czasie pracownikowi przysługuje prawo do dni wolnych na poszukiwanie pracy (art. 37 KP).",
+                      },
+                      {
+                        title: "Rozwiązanie bez wypowiedzenia — art. 52 KP (dyscyplinarka)",
+                        desc: "Pracodawca może rozwiązać umowę ze skutkiem natychmiastowym z winy pracownika w trzech przypadkach: ciężkie naruszenie podstawowych obowiązków pracowniczych, popełnienie przestępstwa uniemożliwiającego dalsze zatrudnienie lub zawiniona utrata uprawnień koniecznych do wykonywania pracy. Termin: 1 miesiąc od uzyskania wiadomości o przyczynie.",
+                      },
+                      {
+                        title: "Rozwiązanie bez wypowiedzenia — art. 53 KP (bez winy pracownika)",
+                        desc: "Dotyczy długotrwałej niezdolności do pracy. Pracodawca może rozwiązać umowę, gdy pracownik przebywa na zwolnieniu lekarskim dłużej niż okres ochronny (zależny od stażu pracy — 3 miesiące lub łączny okres zasiłkowy plus 3 miesiące). Po ustaniu przyczyny pracownik ma prawo do ponownego zatrudnienia.",
+                      },
+                      {
+                        title: "Rozwiązanie za porozumieniem stron",
+                        desc: "Obie strony uzgadniają warunki zakończenia stosunku pracy — datę, ewentualne odprawy, zwolnienie z obowiązku świadczenia pracy. Uwaga: podpisanie porozumienia oznacza rezygnację z prawa do odwołania do sądu pracy, chyba że oświadczenie woli było dotknięte wadą (groźba, błąd, podstęp).",
+                      },
+                      {
+                        title: "Wygaśnięcie umowy o pracę",
+                        desc: "Stosunek pracy kończy się z mocy prawa w określonych sytuacjach: upływ czasu, na który umowa została zawarta; śmierć pracownika lub pracodawcy; tymczasowe aresztowanie trwające dłużej niż 3 miesiące. Wygaśnięcie nie jest wypowiedzeniem — nie stosuje się do niego procedury odwoławczej, chyba że pracownik kwestionuje sam fakt wygaśnięcia.",
+                      },
+                    ].map((item, i) => (
+                      <div
+                        key={i}
+                        className="flex gap-4 p-5 rounded-xl border"
+                        style={{
+                          background: "var(--color-bg-surface)",
+                          borderColor: "var(--color-border-subtle)",
+                        }}
+                      >
+                        <CheckCircle2
+                          size={18}
+                          className="shrink-0 mt-1"
+                          style={{ color: "var(--color-brand-primary)" }}
+                        />
+                        <div>
+                          <p
+                            className="font-semibold text-base mb-1"
+                            style={{ color: "var(--color-text-primary)" }}
+                          >
+                            {item.title}
+                          </p>
+                          <p
+                            className="text-sm leading-relaxed"
+                            style={{ color: "var(--color-text-secondary)" }}
+                          >
+                            {item.desc}
+                          </p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </section>
+
+                {/* SECTION 2 — 21 dni na odwołanie */}
+                <section id="21-dni" className="mb-12 scroll-mt-32">
+                  <h2
+                    className="text-3xl md:text-4xl font-bold font-display mb-5"
+                    style={{
+                      fontFamily: "var(--font-display)",
+                      color: "var(--color-text-primary)",
+                    }}
+                  >
+                    21 dni na odwołanie — termin, którego nie wolno przegapić
+                  </h2>
+
+                  {/* Warning box */}
+                  <div
+                    className="flex gap-4 p-5 rounded-xl mb-6 border"
+                    style={{
+                      background: "rgba(174,138,56,0.06)",
+                      borderColor: "rgba(174,138,56,0.25)",
+                    }}
+                  >
+                    <AlertTriangle
+                      size={22}
+                      className="shrink-0 mt-0.5"
+                      style={{ color: "var(--color-brand-gold)" }}
+                    />
+                    <div>
+                      <p
+                        className="font-semibold text-sm mb-1"
+                        style={{ color: "var(--color-text-primary)" }}
+                      >
+                        Termin nieprzekraczalny — art. 264 Kodeksu pracy
+                      </p>
+                      <p
+                        className="text-sm leading-relaxed"
+                        style={{ color: "var(--color-text-secondary)" }}
+                      >
+                        Masz dokładnie <strong>21 dni kalendarzowych</strong> od
+                        dnia doręczenia wypowiedzenia na wniesienie odwołania do
+                        sądu pracy. Termin ten jest nieprzywracalny — po jego
+                        upływie sąd odrzuci pozew, chyba że udowodnisz, że
+                        przekroczenie nastąpiło bez Twojej winy (np. hospitalizacja).
+                      </p>
+                    </div>
+                  </div>
+
+                  <p
+                    className="text-base leading-relaxed mb-4"
+                    style={{ color: "var(--color-text-secondary)" }}
+                  >
+                    Termin 21 dni liczy się od dnia, w którym pracownik
+                    otrzymał oświadczenie pracodawcy o wypowiedzeniu umowy
+                    o pracę. Jeśli wypowiedzenie zostało wręczone osobiście
+                    — dniem doręczenia jest dzień rozmowy. Jeśli zostało
+                    wysłane pocztą — dzień odbioru listu poleconego lub
+                    upływ terminu dwukrotnego awizowania (fikcja doręczenia).
+                  </p>
+                  <p
+                    className="text-base leading-relaxed mb-4"
+                    style={{ color: "var(--color-text-secondary)" }}
+                  >
+                    Odwołanie składasz do sądu rejonowego — wydziału pracy
+                    właściwego dla siedziby pracodawcy lub dla miejsca
+                    wykonywania pracy. Postępowanie jest wolne od opłat
+                    sądowych, jeśli wartość przedmiotu sporu nie przekracza
+                    50 000 zł (art. 35 ust. 1 ustawy o kosztach sądowych).
+                  </p>
+                  <p
+                    className="text-base leading-relaxed mb-4"
+                    style={{ color: "var(--color-text-secondary)" }}
+                  >
+                    Do odwołania powinieneś dołączyć: kopię wypowiedzenia,
+                    umowę o pracę, świadectwa pracy potwierdzające staż,
+                    korespondencję z pracodawcą (e-maile, SMS-y),
+                    dokumentację medyczną (jeśli dotyczy ochrony zdrowotnej)
+                    oraz inne dowody potwierdzające bezprawność wypowiedzenia.
+                  </p>
+                  <p
+                    className="text-base leading-relaxed"
+                    style={{ color: "var(--color-text-secondary)" }}
+                  >
+                    Warto pamiętać, że złożenie odwołania nie wstrzymuje
+                    biegu okresu wypowiedzenia — umowa rozwiąże się w
+                    terminie wskazanym w wypowiedzeniu. Dopiero prawomocny
+                    wyrok sądu może przywrócić pracownika do pracy lub
+                    zasądzić odszkodowanie.
+                  </p>
+                </section>
+
+                {/* SECTION 3 — Kiedy niezgodne z prawem */}
+                <section id="kiedy-niezgodne" className="mb-12 scroll-mt-32">
+                  <h2
+                    className="text-3xl md:text-4xl font-bold font-display mb-5"
+                    style={{
+                      fontFamily: "var(--font-display)",
+                      color: "var(--color-text-primary)",
+                    }}
+                  >
+                    Kiedy wypowiedzenie jest niezgodne z prawem?
+                  </h2>
+                  <p
+                    className="text-base leading-relaxed mb-6"
+                    style={{ color: "var(--color-text-secondary)" }}
+                  >
+                    Nie każde wypowiedzenie jest skuteczne i zgodne z prawem.
+                    Kodeks pracy przewiduje szereg wymogów formalnych i
+                    materialnych, których naruszenie daje pracownikowi
+                    podstawę do skutecznego odwołania. Oto najważniejsze
+                    przesłanki niezgodności:
+                  </p>
+
+                  <div className="space-y-3">
+                    {[
+                      {
+                        label: "Brak formy pisemnej",
+                        desc: "Wypowiedzenie musi być złożone na piśmie (art. 30 § 3 KP). Ustne oświadczenie o zwolnieniu jest naruszeniem przepisów i stanowi podstawę do odwołania — choć formalnie jest skuteczne do czasu orzeczenia sądu.",
+                      },
+                      {
+                        label: "Brak uzasadnienia wypowiedzenia",
+                        desc: "Przy umowie na czas nieokreślony pracodawca musi wskazać konkretną, rzeczywistą i prawdziwą przyczynę wypowiedzenia (art. 30 § 4 KP). Ogólnikowe sformułowania typu \"utrata zaufania\" bez szczegółów nie spełniają tego wymogu.",
+                      },
+                      {
+                        label: "Ochrona w okresie ciąży i urlopu macierzyńskiego",
+                        desc: "Pracodawca nie może wypowiedzieć umowy pracownicy w ciąży ani w okresie urlopu macierzyńskiego, chyba że zachodzą przyczyny uzasadniające rozwiązanie bez wypowiedzenia z jej winy i reprezentująca ją organizacja związkowa wyraziła zgodę (art. 177 KP).",
+                      },
+                      {
+                        label: "Ochrona w trakcie zwolnienia lekarskiego (L4)",
+                        desc: "Pracodawca nie może wypowiedzieć umowy o pracę w czasie usprawiedliwionej nieobecności pracownika, w tym w okresie niezdolności do pracy z powodu choroby — do czasu upływu okresów ochronnych z art. 53 KP.",
+                      },
+                      {
+                        label: "Ochrona w czasie urlopu wypoczynkowego",
+                        desc: "Pracownik przebywający na urlopie wypoczynkowym jest chroniony przed wypowiedzeniem (art. 41 KP). Ochrona obejmuje również inne usprawiedliwione nieobecności w pracy.",
+                      },
+                      {
+                        label: "Ochrona przedemerytalna (4 lata przed emeryturą)",
+                        desc: "Pracodawca nie może wypowiedzieć umowy pracownikowi, któremu brakuje nie więcej niż 4 lata do osiągnięcia wieku emerytalnego, jeżeli okres zatrudnienia umożliwia uzyskanie prawa do emerytury z osiągnięciem tego wieku (art. 39 KP).",
+                      },
+                      {
+                        label: "Ochrona działaczy związkowych",
+                        desc: "Wypowiedzenie umowy członkowi zarządu organizacji związkowej wymaga zgody tej organizacji. Ochrona obejmuje również osoby pełniące inne funkcje związkowe wskazane uchwałą zarządu (art. 32 ustawy o związkach zawodowych).",
+                      },
+                      {
+                        label: "Od 2023 r.: umowa na czas określony wymaga uzasadnienia",
+                        desc: "Nowelizacja Kodeksu pracy z kwietnia 2023 r. (implementacja dyrektywy UE 2019/1152) wprowadziła obowiązek uzasadniania wypowiedzenia również umów na czas określony. Pracodawca musi wskazać przyczynę — tak samo jak przy umowie na czas nieokreślony.",
+                      },
+                    ].map((item, i) => (
+                      <div
+                        key={i}
+                        className="flex gap-3 p-4 rounded-xl border"
+                        style={{
+                          background: "var(--color-bg-surface)",
+                          borderColor: "var(--color-border-subtle)",
+                        }}
+                      >
+                        <CheckCircle2
+                          size={18}
+                          className="shrink-0 mt-0.5"
+                          style={{ color: "var(--color-brand-primary)" }}
+                        />
+                        <div>
+                          <span
+                            className="font-semibold text-sm"
+                            style={{ color: "var(--color-text-primary)" }}
+                          >
+                            {item.label}
+                          </span>
+                          <p
+                            className="text-sm mt-1 leading-relaxed"
+                            style={{ color: "var(--color-text-secondary)" }}
+                          >
+                            {item.desc}
+                          </p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </section>
+
+                {/* SECTION 4 — Krok po kroku */}
+                <section id="krok-po-kroku" className="mb-12 scroll-mt-32">
+                  <h2
+                    className="text-3xl md:text-4xl font-bold font-display mb-6"
+                    style={{
+                      fontFamily: "var(--font-display)",
+                      color: "var(--color-text-primary)",
+                    }}
+                  >
+                    Jak odwołać się do sądu pracy — krok po kroku
+                  </h2>
+
+                  <div className="space-y-5">
+                    {[
+                      {
+                        num: "01",
+                        title: "Ustal datę doręczenia wypowiedzenia",
+                        desc: "Sprawdź, kiedy dokładnie otrzymałeś wypowiedzenie — podpis na kopii, data odbioru listu poleconego, data wręczenia w obecności świadków. Od tego dnia liczysz 21 dni kalendarzowych. Wpisz datę graniczną w kalendarzu i ustaw przypomnienie na 3 dni przed terminem.",
+                      },
+                      {
+                        num: "02",
+                        title: "Zbierz dokumenty i dowody",
+                        desc: "Zgromadź: wypowiedzenie, umowę o pracę, aneksy, regulamin pracy, korespondencję e-mailową z przełożonymi, oceny okresowe, zaświadczenia lekarskie, potwierdzenia urlopów. Każdy dokument podważający przyczynę wypowiedzenia lub potwierdzający Twoje prawo do ochrony jest kluczowy.",
+                      },
+                      {
+                        num: "03",
+                        title: "Przeanalizuj przyczyny wypowiedzenia",
+                        desc: "Oceń, czy wskazana przez pracodawcę przyczyna jest: konkretna (nie ogólnikowa), rzeczywista (nie pozorna), prawdziwa (zgodna z faktami) i aktualna (nie sprzed wielu miesięcy). Jeśli choćby jeden z tych warunków nie jest spełniony — masz silną podstawę odwołania.",
+                      },
+                      {
+                        num: "04",
+                        title: "Sporządź pozew — odwołanie od wypowiedzenia",
+                        desc: "Pozew powinien zawierać: oznaczenie sądu (sąd rejonowy — wydział pracy), dane pracownika i pracodawcy, żądanie (przywrócenie do pracy lub odszkodowanie), uzasadnienie z opisem naruszeń, listę dowodów i załączników. Możesz żądać zarówno przywrócenia, jak i odszkodowania — sąd wybierze właściwe rozstrzygnięcie.",
+                      },
+                      {
+                        num: "05",
+                        title: "Złóż pozew w sądzie pracy",
+                        desc: "Pozew składasz w biurze podawczym sądu rejonowego lub wysyłasz listem poleconym za potwierdzeniem nadania — data stempla pocztowego to data złożenia. Sprawę prowadzi wydział pracy właściwy dla siedziby pracodawcy lub miejsca wykonywania pracy. Postępowanie jest zwolnione od opłat sądowych przy wartości sporu do 50 000 zł.",
+                      },
+                    ].map((step) => (
+                      <div
+                        key={step.num}
+                        className="flex gap-5 p-5 rounded-xl border"
+                        style={{
+                          background: "var(--color-bg-surface)",
+                          borderColor: "var(--color-border-subtle)",
+                        }}
+                      >
+                        <div
+                          className="w-10 h-10 rounded-full flex items-center justify-center text-sm font-bold shrink-0"
+                          style={{
+                            background: "var(--color-brand-50)",
+                            color: "var(--color-brand-primary)",
+                          }}
+                        >
+                          {step.num}
+                        </div>
+                        <div>
+                          <p
+                            className="font-semibold text-base mb-1"
+                            style={{ color: "var(--color-text-primary)" }}
+                          >
+                            {step.title}
+                          </p>
+                          <p
+                            className="text-sm leading-relaxed"
+                            style={{ color: "var(--color-text-secondary)" }}
+                          >
+                            {step.desc}
+                          </p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </section>
+
+                {/* SECTION 5 — Najczęstsze błędy */}
+                <section id="najczestsze-bledy" className="mb-12 scroll-mt-32">
+                  <h2
+                    className="text-3xl md:text-4xl font-bold font-display mb-5"
+                    style={{
+                      fontFamily: "var(--font-display)",
+                      color: "var(--color-text-primary)",
+                    }}
+                  >
+                    Najczęstsze błędy pracowników
+                  </h2>
+
+                  <div className="space-y-4">
+                    {[
+                      {
+                        title: "Przekroczenie 21-dniowego terminu na odwołanie",
+                        desc: "To najpoważniejszy i niestety najczęstszy błąd. Wielu pracowników odkłada decyzję o odwołaniu, konsultuje się z rodziną, szuka prawnika — i termin mija. Sąd pracy nie przyjmie spóźnionego pozwu bez wniosku o przywrócenie terminu, który wymaga wykazania braku winy w opóźnieniu.",
+                      },
+                      {
+                        title: "Podpisanie porozumienia stron pod presją",
+                        desc: "Pracodawcy często proponują \"polubowne\" rozstanie — porozumienie stron zamiast wypowiedzenia. Jeśli podpiszesz porozumienie pod presją, groźbą dyscyplinarki lub bez czasu na zastanowienie — tracisz prawo do odwołania. Podważenie porozumienia w sądzie jest możliwe, ale znacznie trudniejsze niż odwołanie od wypowiedzenia.",
+                      },
+                      {
+                        title: "Brak dokumentacji i dowodów",
+                        desc: "Pracownicy często nie zabezpieczają dowodów: nie kopiują e-maili, nie zapisują rozmów, nie gromadzą ocen okresowych. Po odejściu z firmy dostęp do systemów zostaje zablokowany. Zbieraj dokumenty od pierwszego sygnału problemów — nawet jeśli nie planujesz jeszcze odwołania.",
+                      },
+                      {
+                        title: "Nieznajomość przysługujących praw",
+                        desc: "Wielu pracowników nie wie, że przysługuje im ochrona przedemerytalna, że wypowiedzenie w czasie L4 jest nieskuteczne, że umowa na czas określony od 2023 r. również wymaga uzasadnienia. Nieznajomość praw prowadzi do bierności — a bierność do utraty roszczeń.",
+                      },
+                    ].map((item, i) => (
+                      <div
+                        key={i}
+                        className="flex gap-4 p-5 rounded-xl border"
+                        style={{
+                          background: "rgba(196,57,42,0.03)",
+                          borderColor: "rgba(196,57,42,0.15)",
+                        }}
+                      >
+                        <AlertTriangle
+                          size={18}
+                          className="shrink-0 mt-0.5"
+                          style={{ color: "#C4392A" }}
+                        />
+                        <div>
+                          <p
+                            className="font-semibold text-sm mb-1"
+                            style={{ color: "var(--color-text-primary)" }}
+                          >
+                            {item.title}
+                          </p>
+                          <p
+                            className="text-sm leading-relaxed"
+                            style={{ color: "var(--color-text-secondary)" }}
+                          >
+                            {item.desc}
+                          </p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </section>
+
+                {/* SECTION 6 — Jak pomagamy */}
+                <section
+                  id="jak-pomozemy"
+                  className="scroll-mt-32 rounded-2xl p-8 border-2"
+                  style={{
+                    background: "var(--color-bg-surface)",
+                    borderColor: "var(--color-brand-gold)",
+                  }}
+                >
+                  <div
+                    className="flex items-center gap-3 mb-2"
+                    style={{ color: "var(--color-brand-gold)" }}
+                  >
+                    <div
+                      className="w-6 h-px"
+                      style={{ background: "var(--color-brand-gold)" }}
+                    />
+                    <span className="text-xs font-bold uppercase tracking-[0.12em]">
+                      Platforma
+                    </span>
+                  </div>
+                  <h2
+                    className="text-2xl md:text-3xl font-bold font-display mb-4"
+                    style={{
+                      fontFamily: "var(--font-display)",
+                      color: "var(--color-text-primary)",
+                    }}
+                  >
+                    Jak e-kancelaria.app może pomóc?
+                  </h2>
+                  <p
+                    className="text-base leading-relaxed mb-6"
+                    style={{ color: "var(--color-text-secondary)" }}
+                  >
+                    Zamiast samodzielnie pisać odwołanie od zera — opisz
+                    swoją sytuację w formularzu, wgraj wypowiedzenie i
+                    dokumenty potwierdzające Twoje stanowisko. Platforma
+                    przeanalizuje przyczyny wypowiedzenia, oceni przesłanki
+                    ochrony pracowniczej i wygeneruje kompletne odwołanie
+                    do sądu pracy — z prawidłowym oznaczeniem stron,
+                    żądaniem i uzasadnieniem, gotowe do wydruku i złożenia.
+                  </p>
+
+                  <ul className="space-y-2.5 mb-7">
+                    {[
+                      "Odwołanie gotowe w ~15 minut od złożenia zlecenia",
+                      "Analiza przyczyn wypowiedzenia pod kątem zasadności",
+                      "Ocena przesłanek ochrony: ciąża, L4, wiek przedemerytalny",
+                      "Wskazanie właściwego sądu pracy i sposobu doręczenia",
+                      "Bez rejestracji — wystarczy adres email",
+                    ].map((item, i) => (
+                      <li key={i} className="flex items-start gap-2.5">
+                        <CheckCircle2
+                          size={16}
+                          className="shrink-0 mt-0.5"
+                          style={{ color: "var(--color-brand-primary)" }}
+                        />
+                        <span
+                          className="text-sm"
+                          style={{ color: "var(--color-text-secondary)" }}
+                        >
+                          {item}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+
+                  <Link
+                    href="/zgloszenie"
+                    className="inline-flex items-center gap-2 px-7 py-3.5 rounded-[var(--radius-button)] font-semibold text-white transition-colors shadow-md text-sm"
+                    style={{ background: "var(--color-brand-primary)" }}
+                  >
+                    Odwołaj się z pomocą AI
+                    <ArrowRight size={16} />
+                  </Link>
+                  <p
+                    className="text-xs mt-3"
+                    style={{ color: "var(--color-text-muted)" }}
+                  >
+                    Analiza prawna od 99 zł · Płatność po zapoznaniu się z wyceną
+                  </p>
+                </section>
+
+                {/* ── FAQ ──────────────────────────────────────────────── */}
+                <section className="mt-14 mb-12">
+                  <h2
+                    className="text-2xl md:text-3xl font-bold font-display mb-6"
+                    style={{
+                      fontFamily: "var(--font-display)",
+                      color: "var(--color-text-primary)",
+                    }}
+                  >
+                    Najczęściej zadawane pytania
+                  </h2>
+
+                  <div className="space-y-4">
+                    {[
+                      {
+                        q: "Ile mam czasu na odwołanie od wypowiedzenia?",
+                        a: "21 dni kalendarzowych od dnia doręczenia wypowiedzenia (art. 264 KP). Termin jest nieprzywracalny bez wykazania braku winy w opóźnieniu.",
+                      },
+                      {
+                        q: "Czy mogę dostać odszkodowanie za bezprawne zwolnienie?",
+                        a: "Tak. Sąd może orzec przywrócenie do pracy albo odszkodowanie w wysokości wynagrodzenia za okres od 2 tygodni do 3 miesięcy — nie mniej jednak niż za okres wypowiedzenia (art. 47¹ KP).",
+                      },
+                      {
+                        q: "Czy pracodawca musi uzasadnić wypowiedzenie?",
+                        a: "Tak, przy umowie na czas nieokreślony. Od 2023 r. obowiązek dotyczy również umów na czas określony (implementacja dyrektywy UE 2019/1152). Brak uzasadnienia jest naruszeniem przepisów i podstawą do odwołania.",
+                      },
+                    ].map((item, i) => (
+                      <div
+                        key={i}
+                        className="p-5 rounded-xl border"
+                        style={{
+                          background: "var(--color-bg-surface)",
+                          borderColor: "var(--color-border-subtle)",
+                        }}
+                      >
+                        <p
+                          className="font-semibold text-base mb-2"
+                          style={{ color: "var(--color-text-primary)" }}
+                        >
+                          {item.q}
+                        </p>
+                        <p
+                          className="text-sm leading-relaxed"
+                          style={{ color: "var(--color-text-secondary)" }}
+                        >
+                          {item.a}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                </section>
+
+              </article>
+
+              {/* ── SIDEBAR ──────────────────────────────────────────── */}
+              <aside className="lg:w-72 shrink-0">
+                <div className="sticky top-32 space-y-6">
+
+                  {/* CTA Card */}
+                  <div
+                    className="rounded-2xl p-6 border-2"
+                    style={{
+                      background: "var(--color-bg-hero)",
+                      borderColor: "rgba(174,138,56,0.3)",
+                    }}
+                  >
+                    <div
+                      className="flex items-center gap-2 mb-3"
+                      style={{ color: "var(--color-brand-gold)" }}
+                    >
+                      <div
+                        className="w-5 h-px"
+                        style={{ background: "var(--color-brand-gold)" }}
+                      />
+                      <span className="text-xs font-bold uppercase tracking-[0.12em]">
+                        Działaj teraz
+                      </span>
+                    </div>
+                    <h3
+                      className="text-xl font-bold mb-3 leading-snug"
+                      style={{
+                        fontFamily: "var(--font-display)",
+                        color: "var(--color-text-light)",
+                      }}
+                    >
+                      Odwołaj się z pomocą AI
+                    </h3>
+                    <p
+                      className="text-sm leading-relaxed mb-5"
+                      style={{ color: "var(--color-text-light-secondary)" }}
+                    >
+                      Opisz sprawę, wgraj wypowiedzenie. Gotowe odwołanie do
+                      sądu pracy w ~15 minut. Od 99 zł.
+                    </p>
+                    <Link
+                      href="/zgloszenie"
+                      className="flex items-center justify-center gap-2 w-full px-5 py-3 rounded-[var(--radius-button)] font-semibold text-white text-sm transition-all hover:scale-[1.02]"
+                      style={{ background: "var(--color-brand-gold)" }}
+                    >
+                      Złóż sprawę online
+                      <ArrowRight size={15} />
+                    </Link>
+                    <div
+                      className="mt-4 pt-4 border-t"
+                      style={{ borderColor: "rgba(255,255,255,0.06)" }}
+                    >
+                      <ul className="space-y-1.5">
+                        {[
+                          "Bez rejestracji",
+                          "Wynik w ~15 minut",
+                          "Gotowe do złożenia w sądzie",
+                        ].map((item, i) => (
+                          <li
+                            key={i}
+                            className="flex items-center gap-2 text-xs"
+                            style={{ color: "var(--color-text-light-muted)" }}
+                          >
+                            <CheckCircle2
+                              size={13}
+                              style={{ color: "var(--color-brand-primary)" }}
+                            />
+                            {item}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  </div>
+
+                  {/* TOC */}
+                  <nav
+                    className="rounded-2xl p-6 border"
+                    style={{
+                      background: "var(--color-bg-surface)",
+                      borderColor: "var(--color-border-subtle)",
+                    }}
+                    aria-label="Spis treści"
+                  >
+                    <p
+                      className="text-xs font-bold uppercase tracking-[0.12em] mb-4"
+                      style={{ color: "var(--color-brand-gold)" }}
+                    >
+                      Spis treści
+                    </p>
+                    <ol className="space-y-2">
+                      {tocItems.map((item, i) => (
+                        <li key={item.id}>
+                          <a
+                            href={`#${item.id}`}
+                            className="flex items-start gap-2.5 text-sm transition-colors group"
+                            style={{ color: "var(--color-text-secondary)" }}
+                          >
+                            <span
+                              className="shrink-0 w-5 h-5 rounded-full text-xs flex items-center justify-center font-semibold mt-0.5"
+                              style={{
+                                background: "var(--color-brand-50)",
+                                color: "var(--color-brand-primary)",
+                              }}
+                            >
+                              {i + 1}
+                            </span>
+                            <span className="group-hover:text-[var(--color-brand-primary)] transition-colors leading-snug">
+                              {item.label}
+                            </span>
+                          </a>
+                        </li>
+                      ))}
+                    </ol>
+                  </nav>
+
+                </div>
+              </aside>
+
+            </div>
+          </div>
+        </div>
+
+        {/* ── RELATED ARTICLES ─────────────────────────────────────────── */}
+        <section
+          className="py-16"
+          style={{ background: "var(--color-bg-surface)" }}
+        >
+          <div className="mx-auto max-w-[var(--container-wide)] px-6">
+            <div className="flex items-center gap-3 mb-8">
+              <div
+                className="w-8 h-px"
+                style={{ background: "var(--color-brand-gold)" }}
+              />
+              <h2
+                className="text-2xl md:text-3xl font-bold font-display"
+                style={{
+                  fontFamily: "var(--font-display)",
+                  color: "var(--color-text-primary)",
+                }}
+              >
+                Powiązane porady
+              </h2>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              {relatedArticles.map((article) => (
+                <Link
+                  key={article.slug}
+                  href={`/porady/${article.slug}`}
+                  className="group flex flex-col gap-4 p-6 rounded-2xl border transition-all duration-200 hover:shadow-lg hover:-translate-y-0.5"
+                  style={{
+                    background: "var(--color-bg-page)",
+                    borderColor: "var(--color-border-subtle)",
+                  }}
+                >
+                  <div
+                    className="w-11 h-11 rounded-xl flex items-center justify-center"
+                    style={{ background: "var(--color-brand-50)" }}
+                  >
+                    <article.Icon
+                      size={20}
+                      style={{ color: "var(--color-brand-primary)" }}
+                    />
+                  </div>
+
+                  <div>
+                    <div className="flex items-center gap-2 mb-2">
+                      <span
+                        className="text-xs font-semibold px-2.5 py-0.5 rounded-full"
+                        style={{
+                          background: "var(--color-brand-50)",
+                          color: "var(--color-brand-primary)",
+                        }}
+                      >
+                        {article.category}
+                      </span>
+                      <span
+                        className="flex items-center gap-1 text-xs"
+                        style={{ color: "var(--color-text-muted)" }}
+                      >
+                        <Clock size={11} />
+                        {article.readTime}
+                      </span>
+                    </div>
+                    <h3
+                      className="font-bold leading-snug group-hover:text-[var(--color-brand-primary)] transition-colors"
+                      style={{
+                        fontFamily: "var(--font-display)",
+                        color: "var(--color-text-primary)",
+                      }}
+                    >
+                      {article.title}
+                    </h3>
+                  </div>
+
+                  <span
+                    className="mt-auto inline-flex items-center gap-1.5 text-xs font-semibold transition-all group-hover:gap-2.5"
+                    style={{ color: "var(--color-brand-primary)" }}
+                  >
+                    Czytaj więcej
+                    <ArrowRight size={13} />
+                  </span>
+                </Link>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <PomocPrawnaWMiescie kategoria="prawo-pracy" />
+      </main>
+      <Footer />
+    </>
+  );
+}

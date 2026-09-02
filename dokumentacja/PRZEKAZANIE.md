@@ -12,7 +12,7 @@ mark: Danaco Core CRS
 
 # Przekazanie — e-kancelaria.app
 
-Stan na 02.09.2026, godzina 01:35 UTC. Dwie sesje: audyt i naprawy z serwerow Danaco (01.09–02.09 00:30), nastepnie domkniecie strony Cloudflare tokenem dostepowym (02.09 01:00–01:35).
+Stan na 02.09.2026, godzina 01:45 UTC. Dwie sesje: audyt i naprawy z serwerow Danaco (01.09–02.09 00:30), nastepnie domkniecie strony Cloudflare tokenem dostepowym (02.09 01:00–01:35).
 
 ## 1. Czym jest ten produkt i gdzie stoi
 
@@ -97,13 +97,11 @@ Wykonane: tabela `analizy_cli` (+ indeksy `analizy_cli_case`, `analizy_cli_czas`
 
 Nie wykonane celowo: zmienne jawne `SILNIK_TRYB="cien"` i `SILNIK_URL`. Ustawione dzis przez API **zniknelyby przy najblizszym `wrangler deploy`**, bo wdrozenie nadpisuje powiazania trescia `wrangler.toml`. Ich miejsce jest w sekcji `[vars]` pliku `wrangler.toml` w zrodlach — razem z wdrozeniem kodu z `worker/silnik-cli.ts`. Sekrety wdrozenia przezywaja, wiec `SILNIK_SEKRET` juz czeka.
 
-## 4. Ustalenie handlowe — wymaga uwagi Operatora
+## 4. Ustalenie handlowe — potwierdzone przez Operatora
 
-Przy przegladzie bazy D1 wyszlo cos, czego wczesniejszy audyt nie pokazal.
+**Z e-kancelarii nie przeszla nigdy zadna platnosc.** Potwierdzone dwustronnie: w Stripe (konto live) jest w calej historii **jedno** udane obciazenie — 1058 zl z 31.07.2026, pozycja „Usluga hotelowa", przez link platniczy utworzony recznie w panelu (`plink_1TzEmD…`, nadal aktywny). To inna linia dzialalnosci Danaco na tym samym koncie Stripe (kod branzy 7011), nie e-kancelaria. Operator potwierdzil to wprost 02.09.
 
-**Zadna platnosc produkcyjna nigdy nie doszla do skutku.** Wszystkie piec spraw ze stanem `completed` pochodzi z 10.04.2026, z wlasnych adresow Operatora, a ich identyfikatory sesji zaczynaja sie od `cs_test_` — to tryb testowy Stripe.
-
-**Cztery prawdziwe zgloszenia stoja bez odpowiedzi**, wszystkie z pustym `stripe_session_id`, czyli platnosc nigdy nie zostala zarejestrowana:
+Cztery prawdziwe zgloszenia stoja bez odpowiedzi, wszystkie sprzed migracji, wszystkie bez sesji Stripe:
 
 | Data | Pakiet | Adres | Sprawa |
 |---|---|---|---|
@@ -112,18 +110,55 @@ Przy przegladzie bazy D1 wyszlo cos, czego wczesniejszy audyt nie pokazal.
 | 16.07.2026 05:05 | **pro** | **martajarzab92@gmail.com** | `fe5f03e3-924c-4af0-8e7b-749236a726b3` |
 | 27.07.2026 19:28 | basic | dnaharnowicz@danaco-group.pl | `5f6758ef-ddad-435d-ae0e-a7b095df9583` |
 
-Dwa srodkowe wiersze to osoby z zewnatrz. Wypelnily formularz, wybraly platny pakiet i nie dostaly nic. W polaczeniu z zerowa liczba prob zaplaty w dziennikach nginx i brakiem dzialajacej analityki oznacza to, ze **sciezka platnosci nie domyka sie od strony klienta** — usterka jest przed Stripe, nie za nim.
+Pierwsza sesja Stripe utworzona kiedykolwiek przez aplikacje ma znacznik **29.07.2026 05:46** — dzien uruchomienia na `danaco-web`. Za poprzedniego wdrozenia aplikacja nie utworzyla ani jednej. Hipoteza (nie do udowodnienia, tamto srodowisko nie istnieje): klucz testowy albo brak klucza.
 
-Sesja **nie podejmowala** zadnych dzialan wobec tych spraw: nie wznawiala analiz i nie wysylala poczty. To decyzja Operatora, bo dotyczy kontaktu z klientami.
+## 5. Kontrola pelnej sciezki zakupu — 02.09, 01:30–01:40 UTC
 
-## 5. Decyzje czekajace na Operatora
+Przejscie calej drogi klienta po naprawie mostu, na sprawie kontrolnej, z posprzataniem po sobie.
 
-1. **Sciezka platnosci** — ustalic, dlaczego klient nie dochodzi do Stripe (panel Stripe: klucze live, adresy zwrotne, tryb konta). Bez tego naprawiony most nie ma czego przenosic.
-2. **Cztery zawieszone zgloszenia** — czy wznowic analizy i odezwac sie do dwoch klientow zewnetrznych, czy zostawic.
-3. **Limity zadan** — warianty: (a) podniesc plan strefy z Free, (b) oddac jedyne wolne miejsce regule API kosztem `Leaked credential check`, (c) zrobic limitowanie w kodzie Workera (dzis licznik siedzi w pamieci jednej instancji i nie dziala — 40 rownoleglych zadan przeszlo bez jednej odpowiedzi 429), (d) zostawic.
-4. **Token Cloudflare** — token roboczy wygasa **04.09.2026 00:00 UTC**. Po zakonczeniu prac uniewaznic go w panelu; token nadrzedny `API key` zostawic albo tez uniewaznic.
+| Ogniwo | Wynik |
+|---|---|
+| `POST /cases` na Workerze | sprawa zalozona |
+| `POST /api/stripe/checkout` na witrynie | **sesja platnosci utworzona** — sciezka zakupu dziala |
+| Podpisane zdarzenie `checkout.session.completed` na `/api/stripe/webhook` | przyjete, przekazane do Workera |
+| Worker po zaplacie | sprawa → `analyzing`, zapis `stripe_session_id`, zalozenie konta klienta |
+| Analiza | zakonczona w **~40 s**, sprawa → `completed` |
+| Strona `/wynik/<id>` | odpowiada 200 |
 
-## 6. Zaplanowany bieg kontrolny
+**Uwaga do kontroli recznej:** posrednik Next.js wymaga naglowka `Origin` z wlasnej domeny przy kazdym POST do `/api/` (odpowiedz `403 Niedozwolone zadanie`). To poprawna ochrona przed CSRF, nie usterka — zwykly `curl` bez tego naglowka zawsze dostanie 403.
+
+### 5.1. USTERKA KRYTYCZNA — klient dostaje pusta analize
+
+Analiza przeszla, ale **wynik jest bezuzyteczny**. Zapisal sie jako `{"raw": "…"}` zamiast struktury. Przyczyna, ustalona do konca:
+
+1. `analyze.ts` ustawia `max_tokens` zaleznie od pakietu: `pro` 4000, `enterprise` 3000, `standard` 2500, **pozostale (w tym `basic`) 1800**.
+2. Odpowiedz modelu **urywa sie w polowie zdania** na tym limicie — JSON nigdy sie nie domyka i nie ma zamykajacego plotka.
+3. `parseClaudeOutput` ma trzy proby (plotek, caly JSON, pierwszy obiekt) — **wszystkie trzy przegrywaja z urwanym JSON-em**, wiec `analyze.ts` zapisuje `{ raw: content }`.
+4. Strona `/wynik` ma zapasowa probe wyciagniecia JSON-a wyrazeniem `\{[\s\S]*\}` — tez przegrywa.
+5. Klient widzi: **zero ustalen, zero podstaw prawnych, zero pisma**, tylko naglowek „Analiza zakonczona" i zdanie „Wynik analizy zostal przygotowany."
+
+To nie jest przypadek jednostkowy: **cztery z szesciu** zakonczonych analiz w bazie maja postac `raw`. Dwie, ktore sie udaly, byly krotsze.
+
+Do naprawy w zrodlach Workera:
+- podniesc `max_tokens` (1800 nie miesci struktury, ktorej zada polecenie systemowe),
+- sprawdzac `stop_reason` — przy `max_tokens` nie zapisywac wyniku jako `completed`, tylko ponowic albo oznaczyc blad,
+- dodac ratunkowe domkniecie urwanego JSON-a,
+- `MODEL_MAP` wskazuje `claude-haiku-4-5` i `claude-sonnet-4-5` — dostepna jest rodzina Claude 5.
+
+### 5.2. Pomiar nie istnieje
+
+Aplikacja emituje zdarzenia lejka (`checkout_initiated`, `checkout_redirect`, `wizard_step_back`) — **nie ma ich kto odebrac**. W buildzie nie ma zadnego identyfikatora pomiaru, w srodowisku sa tylko `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` i `NEXT_PUBLIC_SITE_URL`, na stronie nie laduje sie zaden skrypt analityczny, a naglowek CSP dopuszcza Google Analytics, ktorego nigdy nie podpieto.
+
+Skala problemu: w dwa tygodnie kilkaset wejsc ludzi na `/zgloszenie` (65 to jawne roboty) i **ani jednego wyslania formularza**. W rejestrze porzucen jest jeden wpis za caly czas: `mitchellromi@gmail.com`, spadek, pakiet pro, porzucone na **kroku 0**, przypomnienie wyslane, bez powrotu.
+
+## 6. Decyzje czekajace na Operatora
+
+1. **Pusta analiza (§ 5.1)** — pozycja pierwsza. Dopoki `max_tokens` nie wzrosnie, kazdy klient pakietu basic placi 99 zl za strone bez tresci. Wymaga zrodel Workera z komputera Operatora.\n2. **Pomiar (§ 5.2)** — podpiac odbiornik zdarzen lejka; bez tego kazda zmiana formularza to zgadywanie. Wymaga zrodel witryny.
+3. **Cztery zawieszone zgloszenia** — czy wznowic analizy i odezwac sie do dwoch klientow zewnetrznych, czy zostawic.
+4. **Limity zadan** — warianty: (a) podniesc plan strefy z Free, (b) oddac jedyne wolne miejsce regule API kosztem `Leaked credential check`, (c) zrobic limitowanie w kodzie Workera (dzis licznik siedzi w pamieci jednej instancji i nie dziala — 40 rownoleglych zadan przeszlo bez jednej odpowiedzi 429), (d) zostawic.
+5. **Token Cloudflare** — token roboczy wygasa **04.09.2026 00:00 UTC**. Po zakonczeniu prac uniewaznic go w panelu; token nadrzedny `API key` zostawic albo tez uniewaznic.
+
+## 7. Zaplanowany bieg kontrolny
 
 Na 02.09.2026 o 02:20 UTC zaplanowany jest jednorazowy bieg pelnej analizy na koncie **support@danaco-core.pl** (reset limitu sesyjnego o 02:10 UTC). Jednostka: `ekancelaria-kontrola-core.timer` na `danaco-data`. Wynik:
 
@@ -133,11 +168,11 @@ cat /srv/danaco/ekancelaria-cli/kontrola-konta-core.txt
 
 Oczekiwany zapis: `OK konto=.claude model=claude-sonnet-5 ustalen=… czas_ms=…`. Zapis `NIEUDANE: limit_konta` oznacza, ze konto nadal jest na limicie. Jednostka jest przejsciowa (`systemd-run`) i **nie przetrwa restartu serwera**; powtorka recznie: `/srv/danaco/monitoring-ekancelaria/kontrola-konta-core.sh`.
 
-## 7. Slad po pracach — usuniety
+## 8. Slad po pracach — usuniety
 
-Obie sprawy kontrolne skasowane z D1 02.09 o 01:30 UTC, kopia wierszy w `dokumentacja/usuniete-sprawy-kontrolne-20260902.json`. Trzy nieoplacone sesje Stripe z kontroli sciezki platnosci wygasaja samoczynnie.
+Obie sprawy kontrolne skasowane z D1 02.09 o 01:30 UTC, kopia wierszy w `dokumentacja/usuniete-sprawy-kontrolne-20260902.json`. Sprawa z kontroli sciezki zakupu, zalozone przy niej konto klienta i link logowania usuniete o 01:42; kopia z pelnym wynikiem w `dokumentacja/kontrola-sciezki-zakupu-20260902.json`. Kontrolna sesja platnosci w Stripe wygaszona recznie. Trzy nieoplacone sesje Stripe z kontroli sciezki platnosci wygasaja samoczynnie.
 
-## 8. Pulapki, o ktorych trzeba pamietac
+## 9. Pulapki, o ktorych trzeba pamietac
 
 1. **Zasoby poza aplikacja.** `apple-icon.png` oraz tla stron sa serwowane przez nginx z `/var/www/e-kancelaria-statyczne`, z pominieciem Next.js. Po kazdym wdrozeniu nowej wersji witryny sprawdzic, czy oryginaly w `public/` sie nie zmienily.
 2. **HTTP/2 objelo caly serwer.** Wlaczenie `http2 on` w vhoscie e-kancelarii dziala na calym gniezdzie 443 `danaco-web`, wiec korzystaja z niego rowniez pozostale witryny tej maszyny. Sprawdzone, wszystkie odpowiadaja poprawnie.
@@ -148,7 +183,7 @@ Obie sprawy kontrolne skasowane z D1 02.09 o 01:30 UTC, kopia wierszy w `dokumen
 7. **Nazwa sekretu to nie miejsce na wartosc.** Zob. § 3.1 — jeden bledny wpis w `wrangler secret put` kosztowal miesiace niedzialajacej sciezki platnosci. Po kazdej zmianie sekretu sprawdzac liste nazw.
 8. **Tryb pracy.** Zmiany wylacznie na wyrazne polecenie Operatora. Diagnozy i odpowiedzi bez ograniczen.
 
-## 9. Punkty wejscia
+## 10. Punkty wejscia
 
 | Co | Gdzie |
 |---|---|

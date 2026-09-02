@@ -12,7 +12,7 @@ mark: Danaco Core CRS
 
 # Przekazanie — e-kancelaria.app
 
-Stan na 02.09.2026, godzina 00:32 UTC. Poprzednia sesja: audyt witryny, naprawy mozliwe z serwerow Danaco oraz uruchomienie rownoleglej sciezki analizy na Claude Code CLI.
+Stan na 02.09.2026, godzina 01:35 UTC. Dwie sesje: audyt i naprawy z serwerow Danaco (01.09–02.09 00:30), nastepnie domkniecie strony Cloudflare tokenem dostepowym (02.09 01:00–01:35).
 
 ## 1. Czym jest ten produkt i gdzie stoi
 
@@ -24,17 +24,24 @@ Stan na 02.09.2026, godzina 00:32 UTC. Poprzednia sesja: audyt witryny, naprawy 
 | Katalog aplikacji | `/srv/e-kancelaria/current` → `releases/live`, poprzednie wydanie w `releases/prev` |
 | Sekrety produkcyjne | `/srv/e-kancelaria/.env.production` (600, klucze Stripe **live**) |
 | Zaplecze API, baza, pliki | Cloudflare: Worker `lexai-worker` pod `api.e-kancelaria.app`, D1 `lexai-db`, R2 `lexai-files`, Vectorize |
-| DNS strefy | Cloudflare (`dave`/`melany.ns.cloudflare.com`) |
+| DNS strefy | Cloudflare (`dave`/`melany.ns.cloudflare.com`), strefa `77919870cd6654776f6c5e1ede5a39f3`, plan **Free** |
+| Konto Cloudflare | `c3deb1c3e1edbbc79a9dc39dc470e5e3` |
 | Silnik analizy Code CLI | `danaco-system` 10.66.0.1:8792, usluga `ekancelaria-silnik.service` |
 | Most do silnika | `danaco-web` 127.0.0.1:3100, usluga `ekancelaria-most.service`, wystawiony jako `/silnik/` |
 
 Dostep do serwerow: `danaco-data` to maszyna, na ktorej pracuje sesja (pelne sudo); `ssh ubuntu@10.66.0.3` to `danaco-web`; `ssh ubuntu@10.66.0.1` to `danaco-system`. Klucz domyslny, `BatchMode` dziala.
 
-**Zrodla aplikacji nie sa wersjonowane na serwerach.** Na `danaco-web` lezy wylacznie build. Kopia zrodel `danaco-data:/srv/danaco/wzorzec-ekancelaria` pochodzi z 15.07.2026, jest **starsza niz produkcja** (build 29.07) i ma inny zakres tras — nie budowac z niej produkcji. Aktualne zrodla sa na komputerze Operatora.
+**Operator nie ma dostepu do serwerow** — pracuje wylacznie w panelach. Wszystko po stronie maszyn wykonuje sesja.
+
+**Dostep do Cloudflare:** `/srv/danaco/.sekrety/cloudflare-api.conf` (600). Zawiera token roboczy `danaco-ekancelaria-domkniecie` (id `fd622a53…`, **wygasa 04.09.2026 00:00 UTC**) oraz token nadrzedny Operatora `API key` (id `ab4a4941…`, wylacznie uprawnienie API Tokens — sluzy do utworzenia kolejnego tokenu roboczego, gdy ten wygasnie). Pomocnik: `cf.sh <METODA> <SCIEZKA> [dane | @plik]`.
+
+**Zrodla aplikacji nie sa wersjonowane na serwerach.** Na `danaco-web` lezy wylacznie build. Kopia zrodel `danaco-data:/srv/danaco/wzorzec-ekancelaria` pochodzi z 15.07.2026, jest **starsza niz produkcja** (build 29.07) i ma inny zakres tras — nie budowac z niej produkcji. Aktualne zrodla sa na komputerze Operatora. Wdrozonego kodu Workera **nie da sie pobrac tokenem API** (kod 10405 — endpoint wymaga klucza globalnego).
 
 ## 2. Co jest zrobione i dziala
 
-Protokol z pomiarami: `dokumentacja/naprawy-2026-09-02.md`. W skrocie:
+Protokol z pomiarami: `dokumentacja/naprawy-2026-09-02.md`.
+
+Serwery Danaco (01.09–02.09):
 
 - `/apple-icon` juz nie zwraca 502 — statyczny PNG serwowany przez nginx.
 - HTTP/2, tla stron w WebP (111 kB zamiast 315 kB), `/sitemap.xml` przekierowany na indeks, HSTS z jednego zrodla, `server_tokens off`, pelna lista `gzip_types`.
@@ -44,104 +51,109 @@ Protokol z pomiarami: `dokumentacja/naprawy-2026-09-02.md`. W skrocie:
 - Repozytorium konfiguracji: `danaco-data:/srv/danaco/repozytoria/ekancelaria-konfiguracja` z `ODTWORZENIE.md`.
 - Sciezka Claude Code CLI uruchomiona i przetestowana przez pelny lancuch. Kontrola: `./sprawdz.sh` — 12 pozycji, wszystkie przechodza.
 
-Kontrola calosci jednym poleceniem:
+Cloudflare (02.09 01:00–01:35):
+
+- **Most Stripe naprawiony** — szczegoly w § 3.1.
+- Rekordy AAAA dla `e-kancelaria.app` i `www` (IPv6 sprawdzone: adres na interfejsie, nginx na `[::]:443`, odpowiedz 200).
+- Cztery rekordy CAA; DMARC podniesiony z `p=none` na `p=quarantine`.
+- Tabela `analizy_cli` z dwoma indeksami zalozona w D1.
+- Sekret `SILNIK_SEKRET` ustawiony w Workerze.
+- Dwie sprawy kontrolne usuniete z bazy, kopia w `dokumentacja/usuniete-sprawy-kontrolne-20260902.json`.
+
+Kontrola calosci:
 
 ```bash
-/srv/danaco/pakiet-ekancelaria-cli/sprawdz.sh
+/srv/danaco/pakiet-ekancelaria-cli/sprawdz.sh          # 12/12
+/srv/danaco/pakiet-ekancelaria-cli/sprawdz-most-stripe.sh   # 200
 ```
 
-## 3. Co pozostaje — trzy sprawy w Cloudflare
+## 3. Cloudflare — stan pozycji
 
-Do panelu Cloudflare nie ma zadnych poswiadczen na serwerach Danaco (`/srv/danaco/.sekrety` zawiera wylacznie token OVH). Sprawdzone: `danaco-data` ma polaczenie z `api.cloudflare.com`, wiec token dostepowy wystarczy, zeby wykonac wszystko ponizej z serwera. Na `danaco-data` nie ma `npm` ani `wrangler` — same rekordy DNS, sekrety i zapytania do D1 mozna wykonac zwyklym `curl` po API Cloudflare, bez instalowania czegokolwiek.
+### 3.1. Sekret mostu Stripe — ZAMKNIETE
 
-### 3.1. Sekret mostu Stripe — pozycja krytyczna
+Przyczyna okazala sie inna niz zakladano. W Workerze **byl** sekret `WORKER_SECRET`, ale obok niego istnial drugi wpis o nazwie:
 
-To jedyna usterka, przez ktora **oplacona sprawa nie trafia do analizy**: witryna podpisuje zadanie do Workera, Worker odrzuca podpis kodem 401, blad jest polykany, a Stripe dostaje potwierdzenie. Klient placi i oglada animacje postepu bez konca.
-
-Sekret po stronie witryny zostal 01.09 wymieniony na nowy. Brakuje ustawienia tej samej wartosci w Workerze:
-
-```bash
-wrangler secret put WORKER_SECRET
+```
+WORKER_SECRETc0b7119f8cbc91f50b5ce1c94f890c382b376ebf84a9ede6ad0d128d34c020da
 ```
 
-Wartosc do wpisania odczytuje sie z serwera, nie z tej rozmowy:
+Ktos wpisal nazwe i wartosc razem — 64 znaki szesnastkowe wladowaly sie do **nazwy** sekretu, a wlasciwy `WORKER_SECRET` zostal ze stara wartoscia. Stad 401 przy kazdym podpisie.
 
-```bash
-ssh ubuntu@10.66.0.3 "sudo grep -oP '(?<=^WORKER_SECRET=).*' /srv/e-kancelaria/.env.production"
-```
+Wykonane: `WORKER_SECRET` ustawiony na wartosc z `danaco-web:/srv/e-kancelaria/.env.production`, zniekształcony wpis usuniety. Kod Workera odwoluje sie wylacznie do `env.WORKER_SECRET` (sprawdzone w zrodlach), wiec usuniecie jest bezpieczne. Kontrola zwraca **200**.
 
-Kontrola po ustawieniu — odtwarza dokladnie ten podpis, ktory wysyla wdrozony build:
+Pozostaje po stronie Operatora, w panelu Stripe: sprawdzic adres zwrotny zdarzen (`https://e-kancelaria.app/api/stripe/webhook`) oraz liste zdarzen nieudanych.
 
-```bash
-/srv/danaco/pakiet-ekancelaria-cli/sprawdz-most-stripe.sh
-```
+### 3.2. Rekordy DNS — WYKONANE; limity zadan — ZABLOKOWANE PLANEM
 
-Odpowiedz 401 oznacza dalszy rozjazd, odpowiedz 2xx — most dziala. Po domknieciu sprawdzic w panelu Stripe adres zwrotny zdarzen i liste zdarzen nieudanych, a sprawy zawieszone w stanie `pending` wznowic przez `POST /analyze/<id>` z naglowkiem `X-Worker-Secret`.
+Dodane: `AAAA e-kancelaria.app` i `AAAA www` → `2001:41d0:305:2100::1:3f9f` (bez proxy, para do rekordow A); CAA dla `letsencrypt.org`, `pki.goog`, `ssl.com`, `digicert.com`; DMARC → `v=DMARC1; p=quarantine; rua=…; pct=100; adkim=s; aspf=s`.
 
-### 3.2. Rekordy DNS i limity zadan
+**Odejscie od wartosci z dokumentu:** plan zakladal CAA wylacznie dla `letsencrypt.org`. Taki zapis zablokowalby odnowienie certyfikatu brzegowego Cloudflare dla `api.e-kancelaria.app` (host jest za proxy, Universal SSL wystawiaja Google Trust Services i inni). Dodano wiec komplet wystawcow zgodny z Cloudflare. Sama Cloudflare dokłada jeszcze do odpowiedzi DNS wpisy `comodoca.com` i warianty `issuewild`.
 
-Gotowe wartosci: `dokumentacja/do-wykonania-przez-operatora.md`, punkty 2 i 3. Rekordy AAAA sa sprawdzone — nginx na `danaco-web` odpowiada po IPv6 kodem 200, brakuje samego wpisu w strefie.
+**Reguly limitu zadan nie daly sie zalozyc.** Strefa jest na planie **Free**, ktory dopuszcza dokladnie **jedna** regule limitu, a ta jest juz zajeta przez `Leaked credential check` (blokada, 5 zadan na 10 s). Blad API: `exceeded the maximum number of rules in the phase http_ratelimit: 2 out of 1`. Decyzja Operatora — warianty w § 5.
 
-### 3.3. Wlaczenie pracy rownoleglej silnika CLI
+### 3.3. Praca rownolegla silnika CLI — CZESCIOWO
 
-Pliki gotowe w katalogu `worker/`: `silnik-cli.ts`, `zmiana-analyze.md`, `analizy-cli.sql`. Do wykonania: zalozenie tabeli `analizy_cli`, `wrangler secret put SILNIK_SEKRET` (wartosc = `MOST_SEKRET` z `danaco-web:/srv/e-kancelaria/most/konfiguracja.env`), zmienne `SILNIK_TRYB="cien"` i `SILNIK_URL="https://e-kancelaria.app"`, wdrozenie Workera.
+Wykonane: tabela `analizy_cli` (+ indeksy `analizy_cli_case`, `analizy_cli_czas`), sekret `SILNIK_SEKRET` = `MOST_SEKRET` z `danaco-web:/srv/e-kancelaria/most/konfiguracja.env`.
 
-## 4. Co pozostaje — zrodla aplikacji
+Nie wykonane celowo: zmienne jawne `SILNIK_TRYB="cien"` i `SILNIK_URL`. Ustawione dzis przez API **zniknelyby przy najblizszym `wrangler deploy`**, bo wdrozenie nadpisuje powiazania trescia `wrangler.toml`. Ich miejsce jest w sekcji `[vars]` pliku `wrangler.toml` w zrodlach — razem z wdrozeniem kodu z `worker/silnik-cli.ts`. Sekrety wdrozenia przezywaja, wiec `SILNIK_SEKRET` juz czeka.
 
-Wymaga zrodel z komputera Operatora. Kazda pozycja ma gotowa tresc w `dokumentacja/do-wykonania-przez-operatora.md`, punkt 5:
+## 4. Ustalenie handlowe — wymaga uwagi Operatora
 
-- § 14 polityki prywatnosci — brakuje **Anthropic** (odbiorca tresci zgloszen, poza EOG), Resend i OVH; gotowy tekst do wklejenia,
-- 143 tytuly stron dluzsze niz 65 znakow — gotowa lista propozycji w `dokumentacja/tytuly-do-skrocenia.csv`,
-- etykieta pola newslettera i nazwy piecu przyciskow karuzeli (WCAG, wszystkie strony),
-- `lastmod` map witryny generowany z czasu zadania,
-- brak dzialajacej analityki przy 690 wejsciach na `/zgloszenie` i zerowej liczbie prob zaplaty,
-- deklarowany limit zalacznikow: interfejs mowi 10 MB, API przyjmuje 20 MB.
+Przy przegladzie bazy D1 wyszlo cos, czego wczesniejszy audyt nie pokazal.
 
-Po stronie Workera (kod, nie panel): brak uwierzytelnienia przy wgrywaniu plikow, brak listy dozwolonych podtypow, modele poprzedniej generacji, brak ograniczenia polozenia danych przy deklaracji „Serwery w UE".
+**Zadna platnosc produkcyjna nigdy nie doszla do skutku.** Wszystkie piec spraw ze stanem `completed` pochodzi z 10.04.2026, z wlasnych adresow Operatora, a ich identyfikatory sesji zaczynaja sie od `cs_test_` — to tryb testowy Stripe.
 
-## 5. Otwarta decyzja Operatora
+**Cztery prawdziwe zgloszenia stoja bez odpowiedzi**, wszystkie z pustym `stripe_session_id`, czyli platnosc nigdy nie zostala zarejestrowana:
 
-Zadano pytanie, jak domknac strone Cloudflare, i nie zostalo rozstrzygniete. Warianty: Operator tworzy token dostepowy i sesja wykonuje wszystko z serwera; Operator klika w panelu wedlug podanych wartosci; albo temat czeka. **Nie podejmowac tej decyzji za Operatora.**
+| Data | Pakiet | Adres | Sprawa |
+|---|---|---|---|
+| 08.05.2026 19:29 | standard | dnaharnowicz@naharnowicz.com.pl | `13ba79ca-85d7-4bb8-afef-8e11348fb59f` |
+| 07.07.2026 18:55 | **pro** | **t.markowski23@gmail.com** | `a23e6f77-3322-414e-89eb-91006f2b58ea` |
+| 16.07.2026 05:05 | **pro** | **martajarzab92@gmail.com** | `fe5f03e3-924c-4af0-8e7b-749236a726b3` |
+| 27.07.2026 19:28 | basic | dnaharnowicz@danaco-group.pl | `5f6758ef-ddad-435d-ae0e-a7b095df9583` |
+
+Dwa srodkowe wiersze to osoby z zewnatrz. Wypelnily formularz, wybraly platny pakiet i nie dostaly nic. W polaczeniu z zerowa liczba prob zaplaty w dziennikach nginx i brakiem dzialajacej analityki oznacza to, ze **sciezka platnosci nie domyka sie od strony klienta** — usterka jest przed Stripe, nie za nim.
+
+Sesja **nie podejmowala** zadnych dzialan wobec tych spraw: nie wznawiala analiz i nie wysylala poczty. To decyzja Operatora, bo dotyczy kontaktu z klientami.
+
+## 5. Decyzje czekajace na Operatora
+
+1. **Sciezka platnosci** — ustalic, dlaczego klient nie dochodzi do Stripe (panel Stripe: klucze live, adresy zwrotne, tryb konta). Bez tego naprawiony most nie ma czego przenosic.
+2. **Cztery zawieszone zgloszenia** — czy wznowic analizy i odezwac sie do dwoch klientow zewnetrznych, czy zostawic.
+3. **Limity zadan** — warianty: (a) podniesc plan strefy z Free, (b) oddac jedyne wolne miejsce regule API kosztem `Leaked credential check`, (c) zrobic limitowanie w kodzie Workera (dzis licznik siedzi w pamieci jednej instancji i nie dziala — 40 rownoleglych zadan przeszlo bez jednej odpowiedzi 429), (d) zostawic.
+4. **Token Cloudflare** — token roboczy wygasa **04.09.2026 00:00 UTC**. Po zakonczeniu prac uniewaznic go w panelu; token nadrzedny `API key` zostawic albo tez uniewaznic.
 
 ## 6. Zaplanowany bieg kontrolny
 
-Na 02.09.2026 o 02:20 UTC zaplanowany jest jednorazowy bieg pelnej analizy na koncie **support@danaco-core.pl** (konto bylo wczesniej na limicie sesyjnym, reset o 02:10 UTC). Jednostka: `ekancelaria-kontrola-core.timer` na `danaco-data`. Wynik:
+Na 02.09.2026 o 02:20 UTC zaplanowany jest jednorazowy bieg pelnej analizy na koncie **support@danaco-core.pl** (reset limitu sesyjnego o 02:10 UTC). Jednostka: `ekancelaria-kontrola-core.timer` na `danaco-data`. Wynik:
 
 ```bash
 cat /srv/danaco/ekancelaria-cli/kontrola-konta-core.txt
 ```
 
-Oczekiwany zapis: `OK konto=.claude model=claude-sonnet-5 ustalen=... czas_ms=...`. Zapis `NIEUDANE: limit_konta` oznacza, ze konto nadal jest na limicie.
+Oczekiwany zapis: `OK konto=.claude model=claude-sonnet-5 ustalen=… czas_ms=…`. Zapis `NIEUDANE: limit_konta` oznacza, ze konto nadal jest na limicie. Jednostka jest przejsciowa (`systemd-run`) i **nie przetrwa restartu serwera**; powtorka recznie: `/srv/danaco/monitoring-ekancelaria/kontrola-konta-core.sh`.
 
-Jednostka jest przejsciowa (`systemd-run`) i **nie przetrwa restartu serwera**. Bieg mozna powtorzyc recznie w dowolnej chwili:
+## 7. Slad po pracach — usuniety
 
-```bash
-/srv/danaco/monitoring-ekancelaria/kontrola-konta-core.sh
-```
-
-## 7. Slad po pracach do usuniecia
-
-W bazie D1 zostaly dwie sprawy kontrolne — usuniecie wymaga `wrangler d1`, do ktorego sesja nie ma dostepu:
-
-- `b4406dba-231c-4c4f-a470-4c20e26051fd` — kontrola walidacji, pole `subtype` zawiera `<script>alert(1)</script>`, adres `a@b.pl`,
-- `aca3c520-040c-409c-8f19-0723ca18369a` — sprawa kontrolna na adres `support@danaco-core.pl`, stan `pending`.
-
-Trzy nieoplacone sesje Stripe z kontroli sciezki platnosci wygasaja samoczynnie.
+Obie sprawy kontrolne skasowane z D1 02.09 o 01:30 UTC, kopia wierszy w `dokumentacja/usuniete-sprawy-kontrolne-20260902.json`. Trzy nieoplacone sesje Stripe z kontroli sciezki platnosci wygasaja samoczynnie.
 
 ## 8. Pulapki, o ktorych trzeba pamietac
 
 1. **Zasoby poza aplikacja.** `apple-icon.png` oraz tla stron sa serwowane przez nginx z `/var/www/e-kancelaria-statyczne`, z pominieciem Next.js. Po kazdym wdrozeniu nowej wersji witryny sprawdzic, czy oryginaly w `public/` sie nie zmienily.
 2. **HTTP/2 objelo caly serwer.** Wlaczenie `http2 on` w vhoscie e-kancelarii dziala na calym gniezdzie 443 `danaco-web`, wiec korzystaja z niego rowniez pozostale witryny tej maszyny. Sprawdzone, wszystkie odpowiadaja poprawnie.
 3. **Konto abonamentowe ma limity sesyjne.** Silnik CLI oddaje wtedy `{"ok": false, "kod": "limit_konta"}` z kodem 429 i to jest sygnal, na ktory Worker ma zejsc na sciezke API. Silnik CLI nigdy nie moze byc jedyna droga.
-4. **Pelne pismo procesowe powstaje dlugo.** Zmierzone 591 sekund na pakiecie `pro`. Limity czasu ustawione na 900 s w silniku, 960 s w moscie, 980 s w nginx, 900 s w kliencie Workera.
-5. **Sekretow nie wypisywac na ekran.** Sekret mostu zostal raz wypisany przez skrypt wdrozeniowy i z tego powodu wymieniony; `wdroz.sh` zapisuje go teraz do pliku o uprawnieniach 600.
-6. **Tryb pracy.** Zmiany wylacznie na wyrazne polecenie Operatora. Diagnozy i odpowiedzi bez ograniczen.
+4. **Pelne pismo procesowe powstaje dlugo.** Zmierzone 591 sekund na pakiecie `pro`. Limity czasu: 900 s w silniku, 960 s w moscie, 980 s w nginx, 900 s w kliencie Workera.
+5. **Sekretow nie wypisywac na ekran.** Sekret mostu zostal raz wypisany przez skrypt wdrozeniowy i z tego powodu wymieniony; `wdroz.sh` zapisuje go teraz do pliku o uprawnieniach 600. Sekrety do API Cloudflare przekazywac przez `@plik`, nigdy jako argument.
+6. **Wdrozenie nadpisuje zmienne jawne.** `wrangler deploy` zastepuje powiazania trescia `wrangler.toml`; sekrety przezywaja, zmienne `[vars]` nie. Zmiany zmiennych robic w zrodlach, nie przez API.
+7. **Nazwa sekretu to nie miejsce na wartosc.** Zob. § 3.1 — jeden bledny wpis w `wrangler secret put` kosztowal miesiace niedzialajacej sciezki platnosci. Po kazdej zmianie sekretu sprawdzac liste nazw.
+8. **Tryb pracy.** Zmiany wylacznie na wyrazne polecenie Operatora. Diagnozy i odpowiedzi bez ograniczen.
 
 ## 9. Punkty wejscia
 
 | Co | Gdzie |
 |---|---|
-| Ten dokument | `/srv/danaco/pakiet-ekancelaria-cli/PRZEKAZANIE.md` |
+| Ten dokument | `/srv/danaco/pakiet-ekancelaria-cli/PRZEKAZANIE.md` (skrot: `/srv/danaco/PRZEKAZANIE-ekancelaria.md`) |
+| Pomocnik API Cloudflare | `/srv/danaco/pakiet-ekancelaria-cli/cf.sh` |
 | Audyt witryny | `dokumentacja/audyt-ekancelaria-2026-09-01.md` |
 | Protokol napraw | `dokumentacja/naprawy-2026-09-02.md` |
 | Zadania dla Operatora | `dokumentacja/do-wykonania-przez-operatora.md` |

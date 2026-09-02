@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { cities } from "@/data/cities";
+import { AKTY_PRZEPISOW } from "@/data/przepisy";
 import { topics } from "@/data/topics";
 import { precedensy } from "@/data/precedensy";
 import { LEGAL_URLS } from "@/data/legal/url-mapping";
@@ -36,6 +37,7 @@ export async function generateSitemaps() {
     { id: 1 }, // porady
     { id: 2 }, // miasta + precedensy
     { id: 3 }, // uslugi (city × topic)
+    { id: 4 }, // przepisy (akty + artykuly z jawnej listy)
   ];
 }
 
@@ -129,6 +131,19 @@ export default async function sitemap({ id }: { id: Promise<number> | number }):
         priority: 0.7,
       })),
     );
+  }
+
+  if (segmentId === 4) {
+    const hub = [{ url: `${BASE}/przepisy`, lastModified: now, changeFrequency: "weekly" as const, priority: 0.9 }];
+    const akty = AKTY_PRZEPISOW.map((a) => ({
+      url: `${BASE}/przepisy/${a.slug}`, lastModified: now, changeFrequency: "monthly" as const, priority: 0.7,
+    }));
+    const artykuly = AKTY_PRZEPISOW.flatMap((a) =>
+      a.artykuly.map((n) => ({
+        url: `${BASE}/przepisy/${a.slug}/art-${n}`, lastModified: now, changeFrequency: "monthly" as const, priority: 0.6,
+      }))
+    );
+    return [...hub, ...akty, ...artykuly];
   }
 
   return [];

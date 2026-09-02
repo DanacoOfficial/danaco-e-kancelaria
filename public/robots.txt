@@ -2,8 +2,10 @@ User-agent: *
 Allow: /
 Disallow: /api/
 Disallow: /wynik/
+Disallow: /przepisy/szukaj
+Disallow: /przepisy/orzeczenie/
 
-# Sitemap index — wskazuje 4 segmenty (statyczne, porady, miasta, usługi)
+# Sitemap index — wskazuje 5 segmentow (statyczne, porady, miasta, uslugi, przepisy)
 Sitemap: https://e-kancelaria.app/sitemap-index.xml
 
 # Pojedyncze segmenty (Next.js 16 generateSitemaps)
@@ -11,3 +13,4 @@ Sitemap: https://e-kancelaria.app/sitemap/0.xml
 Sitemap: https://e-kancelaria.app/sitemap/1.xml
 Sitemap: https://e-kancelaria.app/sitemap/2.xml
 Sitemap: https://e-kancelaria.app/sitemap/3.xml
+Sitemap: https://e-kancelaria.app/sitemap/4.xml

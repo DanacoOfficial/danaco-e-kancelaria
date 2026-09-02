@@ -28,7 +28,7 @@ export const revalidate = 3600; // 1h cache
 
 export async function GET() {
   const now = DATA_STANU;
-  const segments = [0, 1, 2, 3];
+  const segments = [0, 1, 2, 3, 4];
 
   const body = [
     '<?xml version="1.0" encoding="UTF-8"?>',

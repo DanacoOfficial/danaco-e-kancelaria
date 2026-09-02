@@ -272,7 +272,8 @@ export function serviceOfferSchema(input: ServiceOfferInput) {
       priceCurrency: "PLN",
       availability: "https://schema.org/InStock",
       url,
-      priceValidUntil: new Date(new Date().getFullYear() + 1, 11, 31).toISOString().slice(0, 10),
+      // Zawsze rok naprzod od chwili zadania — nie wygasa wraz z data budowy.
+      priceValidUntil: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10),
     },
   };
 }

@@ -206,7 +206,9 @@ export default function WynikPage() {
       } catch { /* ignore */ }
 
       const url = `${WORKER_URL}/cases/${sessionId}${token ? `?token=${encodeURIComponent(token)}` : ""}`;
-      const res = await fetch(url);
+      // Bez tokenu w tej przegladarce liczy sie sesja wlasciciela — Worker
+      // uznaje ja od 02.09.2026, wiec wynik otwiera sie takze na innym urzadzeniu.
+      const res = await fetch(url, { credentials: "include" });
 
       // 404 = webhook jeszcze nie dotarł
       if (res.status === 404) {

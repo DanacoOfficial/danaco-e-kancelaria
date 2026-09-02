@@ -168,7 +168,9 @@ export default function Footer() {
                   Newsletter prawny
                 </p>
                 <form onSubmit={handleNewsletter} className="flex gap-2">
+                  <label htmlFor="newsletter-email" className="sr-only">Adres e-mail do newslettera</label>
                   <input
+                    id="newsletter-email"
                     type="email"
                     value={newsletterEmail}
                     onChange={(e) => setNewsletterEmail(e.target.value)}

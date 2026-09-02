@@ -2103,8 +2103,12 @@ Obowiązuje od: 12.04.2026 r.
    - f) narzędzia do obsługi formularzy, plików lub komunikacji.
 2. Zakres danych przekazywanych tym podmiotom zależy od rzeczywistej architektury Platformy.
 3. Administrator korzysta w szczególności z następujących narzędzi:
-   - a) Stripe — obsługa płatności;
-   - b) Cloudflare — bezpieczeństwo, CDN i ochrona anty-DDoS.
+   - a) Stripe Payments Europe, Ltd. — obsługa płatności;
+   - b) Cloudflare, Inc. — ochrona ruchu, sieć dostarczania treści, warstwa API oraz przechowywanie zgłoszeń i załączników;
+   - c) OVH SAS — hosting serwerów Platformy na terenie Unii Europejskiej;
+   - d) Anthropic PBC (Stany Zjednoczone) — wykonanie analizy prawnej na podstawie treści zgłoszenia i załączonych dokumentów; przekazanie danych poza Europejski Obszar Gospodarczy odbywa się na podstawie standardowych klauzul umownych;
+   - e) Resend (Plus Five Five, Inc.) — wysyłka wiadomości transakcyjnych.
+   Treść zgłoszenia oraz załączone dokumenty są przekazywane podmiotowi wskazanemu w lit. d) wyłącznie w celu wykonania zamówionej analizy. Dane nie służą uczeniu modeli.
 4. Jeżeli na Platformie osadzane są treści lub skrypty podmiotów trzecich, użytkownik powinien liczyć się z tym, że podmioty te mogą otrzymywać określone dane techniczne, w tym adres IP, informacje o przeglądarce lub aktywności w serwisie.
 
 ## § 15. Dane zawarte w dokumentach i opisach spraw

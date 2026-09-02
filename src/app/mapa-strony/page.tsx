@@ -78,7 +78,6 @@ export default function MapaStronyPage() {
                 { href: "/kontakt", label: "Kontakt" },
                 { href: "/miasta", label: "Pomoc prawna — wszystkie miasta" },
                 { href: "/zaloguj", label: "Logowanie" },
-                { href: "/panel", label: "Panel klienta" },
               ].map((l) => (
                 <li key={l.href}>
                   <Link href={l.href} className={LINK_CLS}>{l.label}</Link>

@@ -36,6 +36,7 @@ for cel in \
     "strona glowna|https://e-kancelaria.app/" \
     "api zdrowia|https://e-kancelaria.app/api/health" \
     "ikona iOS|https://e-kancelaria.app/apple-icon" \
+    "strefa przepisow|https://e-kancelaria.app/przepisy/kodeks-cywilny/art-415" \
     "Worker|https://api.e-kancelaria.app/health"
 do
     NAZWA="${cel%%|*}"; URL="${cel#*|}"
@@ -58,6 +59,14 @@ if ssh -o BatchMode=yes -o ConnectTimeout=15 "$WEB" 'systemctl list-unit-files e
 fi
 if ssh -o BatchMode=yes -o ConnectTimeout=15 "$SYSTEM" 'systemctl list-unit-files ekancelaria-silnik.service >/dev/null 2>&1 && systemctl is-enabled --quiet ekancelaria-silnik' 2>/dev/null; then
     ssh -o BatchMode=yes -o ConnectTimeout=15 "$SYSTEM" 'systemctl is-active --quiet ekancelaria-silnik' 2>/dev/null || MARTWE+=("ekancelaria-silnik.service na danaco-system")
+fi
+
+# Strefa przepisow (most na danaco-web + most LEX na danaco-data)
+if ssh -o BatchMode=yes -o ConnectTimeout=15 "$WEB" 'systemctl list-unit-files ekancelaria-most-przepisy.service >/dev/null 2>&1 && systemctl is-enabled --quiet ekancelaria-most-przepisy' 2>/dev/null; then
+    ssh -o BatchMode=yes -o ConnectTimeout=15 "$WEB" 'systemctl is-active --quiet ekancelaria-most-przepisy' 2>/dev/null || MARTWE+=("ekancelaria-most-przepisy.service na danaco-web")
+fi
+if systemctl list-unit-files danaco-lex-most-ekancelaria.service >/dev/null 2>&1 && systemctl is-enabled --quiet danaco-lex-most-ekancelaria 2>/dev/null; then
+    systemctl is-active --quiet danaco-lex-most-ekancelaria 2>/dev/null || MARTWE+=("danaco-lex-most-ekancelaria.service na danaco-data")
 fi
 if [[ ${#MARTWE[@]} -gt 0 ]] && wolno_wyslac alarm_uslugi; then
     LISTA="$(printf '%s, ' "${MARTWE[@]}")"

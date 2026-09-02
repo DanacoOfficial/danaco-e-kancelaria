@@ -17,7 +17,6 @@ const MAX_WAIT_MS = 5 * 60 * 1000; // 5 minut
 
 interface WorkerMeta {
   legalDataDate?: string;       // "2026-04-17"
-  model?: string;
   generatedAt?: string;
   hasRag?: boolean;
   confidence?: "low" | "medium" | "high";
@@ -76,7 +75,6 @@ function buildAnalysisResult(sessionId: string, r: WorkerResult): AnalysisResult
     findings: data.findings ?? [],
     meta: data._meta ? {
       legalDataDate: data._meta.legalDataDate,
-      model: data._meta.model,
       generatedAt: data._meta.generatedAt,
       hasRag: data._meta.hasRag,
       confidence: data._meta.confidence,

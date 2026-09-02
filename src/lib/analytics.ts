@@ -35,17 +35,38 @@ export function trackFunnel(event: string, props: Record<string, unknown> = {}):
   const safeProps = sanitizeProps(props);
 
   try {
-    // GA4
-    if (window.gtag) {
-      window.gtag("event", event, safeProps);
-    }
-    // PostHog
-    if (window.posthog) {
-      window.posthog.capture(event, safeProps);
+    if (window.gtag) window.gtag("event", event, safeProps);
+    if (window.posthog) window.posthog.capture(event, safeProps);
+    // Pierwsza strona — wlasny endpoint na infrze produktu, bez zewnetrznej analityki.
+    // Tylko po zgodzie na cookies analityczne; sid bezciasteczkowy (sessionStorage).
+    if (maZgodeAnalityczna()) {
+      const WORKER = process.env.NEXT_PUBLIC_WORKER_URL || "https://api.e-kancelaria.app";
+      fetch(`${WORKER}/track`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ event, sid: sesjaPomiaru(), props: safeProps }),
+        keepalive: true,
+      }).catch(() => {});
     }
   } catch {
     // Tracking failures are non-fatal
   }
+}
+
+function maZgodeAnalityczna(): boolean {
+  if (typeof document === "undefined") return false;
+  const e = document.cookie.split("; ").find((c) => c.startsWith("cookie_consent="));
+  const v = e ? e.split("=")[1] : "";
+  return v === "all" || v === "analytics";
+}
+
+function sesjaPomiaru(): string {
+  if (typeof window === "undefined") return "";
+  try {
+    let s = sessionStorage.getItem("lexai_pomiar_sid");
+    if (!s) { s = "s_" + Math.random().toString(36).slice(2) + Date.now().toString(36); sessionStorage.setItem("lexai_pomiar_sid", s); }
+    return s;
+  } catch { return ""; }
 }
 
 /**

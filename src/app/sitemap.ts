@@ -57,6 +57,7 @@ export default async function sitemap({ id }: { id: Promise<number> | number }):
       { url: `${BASE}/`,                  lastModified: now, changeFrequency: "weekly",  priority: 1.0 },
       { url: `${BASE}/jak-to-dziala`,     lastModified: now, changeFrequency: "monthly", priority: 0.9 },
       { url: `${BASE}/cennik`,            lastModified: now, changeFrequency: "weekly",  priority: 0.9 },
+      { url: `${BASE}/konsultacja`,       lastModified: now, changeFrequency: "monthly", priority: 0.7 },
       { url: `${BASE}/jakie-sprawy`,      lastModified: now, changeFrequency: "monthly", priority: 0.8 },
       { url: `${BASE}/uslugi`,            lastModified: now, changeFrequency: "weekly",  priority: 0.9 },
       { url: `${BASE}/przyklad-analizy`,  lastModified: now, changeFrequency: "monthly", priority: 0.9 },

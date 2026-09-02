@@ -47,6 +47,21 @@ export interface Addon {
 
 export const BASE_PLANS: Plan[] = [
   {
+    id: "demo",
+    name: "Demo",
+    price: 0,
+    tagline: "Sprawdź, zanim zapłacisz — raz na osobę",
+    docLimit: { pages: 5, mb: 5 },
+    features: [
+      "Wstępna ocena sprawy i obszar prawa",
+      "Poziom ryzyka sprawy",
+      "Podgląd 2 pierwszych warstw analizy",
+      "Bez pełnej analizy, strategii i pisma",
+    ],
+    addonsAllowed: [],
+    color: "default",
+  },
+  {
     id: "basic",
     name: "Sprawdź sytuację",
     price: 99,

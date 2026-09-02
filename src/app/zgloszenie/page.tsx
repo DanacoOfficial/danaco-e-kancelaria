@@ -15,6 +15,7 @@ import StepSummary from "@/components/form/StepSummary";
 import StepCart, { type CartState } from "@/components/form/StepCart";
 import FreePreview from "@/components/form/FreePreview";
 import { trackFunnel } from "@/lib/analytics";
+import { odciskUrzadzenia } from "@/lib/odcisk";
 import { questions as questionsData, subtypes, categories } from "@/data/categories";
 
 const WORKER_URL = process.env.NEXT_PUBLIC_WORKER_URL || "https://api.e-kancelaria.app";
@@ -289,6 +290,7 @@ function ZgloszeniePage() {
     setSaving(true);
     setSaveError(null);
     try {
+      const fingerprint = cart.planId === "demo" ? await odciskUrzadzenia() : undefined;
       const res = await fetch(`${WORKER_URL}/cases`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -300,10 +302,14 @@ function ZgloszeniePage() {
           fileKeys: [],
           plan: cart.planId,
           addons: cart.addons,
+          fingerprint,
         }),
       });
-      if (!res.ok) throw new Error(`Błąd serwera: ${res.status}`);
-      const data = await res.json() as { caseId?: string; accessToken?: string; error?: string };
+      const data = await res.json().catch(() => ({})) as { caseId?: string; accessToken?: string; error?: string; kod?: string };
+      if (res.status === 409 && data.kod === "demo_wykorzystane") {
+        throw new Error(data.error || "Bezpłatne Demo zostało już wykorzystane. Wybierz pakiet płatny.");
+      }
+      if (!res.ok) throw new Error(data.error || `Błąd serwera: ${res.status}`);
       if (!data.caseId) throw new Error(data.error || "Błąd zapisu sprawy");
       setCaseId(data.caseId);
       if (data.accessToken) {

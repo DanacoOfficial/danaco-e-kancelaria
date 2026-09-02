@@ -131,7 +131,7 @@ const faqSchema = {
       name: "Co zrobić, gdy rodzic nie płaci alimentów?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Złóż wniosek do komornika. Jeśli egzekucja bezskuteczna — wystąp o świadczenie z Funduszu Alimentacyjnego (do 900 zł/mies). Niepłacenie alimentów to przestępstwo z art. 209 KK (do 2 lat więzienia).",
+        text: "Złóż wniosek do komornika. Jeśli egzekucja bezskuteczna — wystąp o świadczenie z Funduszu Alimentacyjnego (do 500 zł/mies). Niepłacenie alimentów to przestępstwo z art. 209 KK (do 2 lat więzienia).",
       },
     },
   ],
@@ -901,7 +901,7 @@ export default function AlimentyJakUzyskacPage() {
                         className="font-semibold text-sm mb-1"
                         style={{ color: "var(--color-text-primary)" }}
                       >
-                        Świadczenie z FA — do 900 zł/mies
+                        Świadczenie z FA — do 500 zł/mies
                       </p>
                       <p
                         className="text-sm leading-relaxed"
@@ -911,7 +911,7 @@ export default function AlimentyJakUzyskacPage() {
                         2007 r. o pomocy osobom uprawnionym do alimentów
                         (UoPoUA). Jeśli egzekucja komornicza jest bezskuteczna,
                         Fundusz Alimentacyjny wypłaca świadczenie w kwocie
-                        zasądzonych alimentów, nie większej niż 900
+                        zasądzonych alimentów, nie większej niż 500
                         zł miesięcznie.
                       </p>
                     </div>
@@ -923,7 +923,7 @@ export default function AlimentyJakUzyskacPage() {
                     Warunki otrzymania świadczenia z Funduszu Alimentacyjnego:
                     bezskuteczna egzekucja w ciągu ostatnich 2 miesięcy
                     (zaświadczenie od komornika), kryterium dochodowe (na
-                    2026 r. 1209 zł netto na osobę w rodzinie; jeśli
+                    2026 r. 1665 zł netto na osobę w rodzinie; jeśli
                     przekroczysz — stosuje się zasadę „złotówka za
                     złotówkę”), wiek dziecka do 18 lat lub do 25 lat
                     w przypadku nauki, bez ograniczeń wieku w przypadku

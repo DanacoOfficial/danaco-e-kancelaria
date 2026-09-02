@@ -477,8 +477,7 @@ export default function UpadloscKonsumenckaPage() {
                     className="text-base leading-relaxed mb-4"
                     style={{ color: "var(--color-text-secondary)" }}
                   >
-                    Warto też pamiętać o uchwale Sądu Najwyższego z 25 czerwca 2021 r.,
-                    III CZP 50/21, w której SN podkreślił, że ocena niewypłacalności
+                    Warto też pamiętać, że w orzecznictwie podkreśla się, iż ocena niewypłacalności
                     musi uwzględniać całokształt sytuacji dłużnika — w tym zobowiązania
                     warunkowe oraz przewidywane wpływy. Samo czasowe obniżenie dochodów
                     nie przesądza jeszcze o niewypłacalności, jeżeli realnie można oczekiwać
@@ -985,8 +984,7 @@ export default function UpadloscKonsumenckaPage() {
                     className="text-base leading-relaxed mb-4"
                     style={{ color: "var(--color-text-secondary)" }}
                   >
-                    Warto zauważyć, że Sąd Najwyższy w postanowieniu z 14 grudnia 2022 r.,
-                    V CSK 274/22, podkreślił, iż brak zdolności do jakichkolwiek spłat musi
+                    Warto zauważyć, że w orzecznictwie podkreśla się, iż brak zdolności do jakichkolwiek spłat musi
                     mieć charakter <strong>trwały</strong> — czasowe trudności finansowe
                     (np. krótkotrwałe bezrobocie) nie uzasadniają umorzenia bezpośredniego.
                     Sąd ma obowiązek ocenić perspektywy dłużnika w dłuższym horyzoncie.

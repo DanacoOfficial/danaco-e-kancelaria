@@ -730,9 +730,7 @@ export default function ESadElektronicznyNakazZaplatyPage() {
                     className="text-base leading-relaxed mb-4"
                     style={{ color: "var(--color-text-secondary)" }}
                   >
-                    Orzecznictwo również stoi po stronie pozwanych. W{" "}
-                    <strong>wyroku SN z 7 lipca 2020 r., II CSK 412/20</strong>
-                    {" "}Sąd Najwyższy podkreślił, że fikcja doręczenia nie
+                    Orzecznictwo również stoi po stronie pozwanych. W orzecznictwie podkreśla się, że fikcja doręczenia nie
                     może działać w sytuacji, w której powód powoływał się na
                     adres, o którym wiedział lub przy zachowaniu należytej
                     staranności mógł się dowiedzieć, że jest nieaktualny. To

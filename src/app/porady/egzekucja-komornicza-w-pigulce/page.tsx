@@ -722,7 +722,7 @@ export default function EgzekucjaKomorniczaPage() {
                     className="text-base leading-relaxed mb-4"
                     style={{ color: "var(--color-text-secondary)" }}
                   >
-                    <strong>Narzędzia pracy — granica interpretacyjna.</strong> Sądy coraz szerzej interpretują pojęcie „narzędzi niezbędnych do osobistej pracy zarobkowej”. Laptop grafika, aparat fotografa, profesjonalna maszyna do szycia krawcowej — wszystko to podlega ochronie. Wyrok SN II CSK 412/20 potwierdził, że samochód kuriera może być narzędziem pracy zarobkowej, ale tylko wtedy, gdy jest rzeczywiście wykorzystywany do uzyskiwania jedynego lub głównego dochodu — nie wystarczy sam charakter pojazdu.
+                    <strong>Narzędzia pracy — granica interpretacyjna.</strong> Sądy coraz szerzej interpretują pojęcie „narzędzi niezbędnych do osobistej pracy zarobkowej”. Laptop grafika, aparat fotografa, profesjonalna maszyna do szycia krawcowej — wszystko to podlega ochronie. W orzecznictwie przyjmuje się, że samochód kuriera może być narzędziem pracy zarobkowej, ale tylko wtedy, gdy jest rzeczywiście wykorzystywany do uzyskiwania jedynego lub głównego dochodu — nie wystarczy sam charakter pojazdu.
                   </p>
 
                   <p

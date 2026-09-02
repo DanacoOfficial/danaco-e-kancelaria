@@ -1,0 +1,202 @@
+import { Env } from "../index";
+
+const VALID_CATEGORIES = [
+  "pismo-sad", "umowa-podpis", "sprawa-umowa", "rozwod", "windykacja",
+  "wyrok-odwolanie", "podejrzany", "praca", "firma", "inne",
+] as const;
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[a-zA-Z]{2,63}$/;
+
+export async function handleCreateCase(request: Request, env: Env): Promise<Response> {
+  try {
+    // Limit rozmiaru body — 1MB max dla JSON
+    const contentLength = parseInt(request.headers.get("content-length") || "0", 10);
+    if (contentLength > 1_048_576) {
+      return json({ error: "Zbyt duże żądanie" }, 413);
+    }
+
+    const body = await request.json() as {
+      email: string;
+      category: string;
+      subtype?: string;
+      answers?: Record<string, string>;
+      fileKeys?: string[];
+      plan?: string;
+      addons?: string[];
+    };
+
+    // Walidacja wymaganych pól
+    if (!body.email || !body.category) {
+      return json({ error: "Brakuje wymaganych danych" }, 400);
+    }
+
+    // Walidacja emaila
+    if (!EMAIL_RE.test(body.email) || body.email.length > 254) {
+      return json({ error: "Nieprawidłowy adres email" }, 400);
+    }
+
+    // Walidacja kategorii — musi być z dozwolonej listy
+    if (!VALID_CATEGORIES.includes(body.category as typeof VALID_CATEGORIES[number])) {
+      return json({ error: "Nieprawidłowa kategoria" }, 400);
+    }
+
+    // Walidacja opcjonalnych pól
+    if (body.subtype && (typeof body.subtype !== "string" || body.subtype.length > 100)) {
+      return json({ error: "Nieprawidłowy podtyp" }, 400);
+    }
+    if (body.fileKeys && (!Array.isArray(body.fileKeys) || body.fileKeys.length > 10)) {
+      return json({ error: "Za dużo plików" }, 400);
+    }
+
+    const id = crypto.randomUUID();
+    // 32-bytowy access token dla zabezpieczenia GET /cases/:id
+    const tokenBytes = new Uint8Array(32);
+    crypto.getRandomValues(tokenBytes);
+    const accessToken = Array.from(tokenBytes).map(b => b.toString(16).padStart(2, "0")).join("");
+    const now = Date.now();
+
+    await env.DB.prepare(`
+      INSERT INTO cases (id, access_token, email, category, subtype, answers, file_keys, plan, addons, status, created_at, updated_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?, ?)
+    `).bind(
+      id,
+      accessToken,
+      body.email,
+      body.category,
+      body.subtype || null,
+      JSON.stringify(body.answers || {}),
+      JSON.stringify(body.fileKeys || []),
+      body.plan || "basic",
+      JSON.stringify(body.addons || []),
+      now,
+      now
+    ).run();
+
+    return json({ caseId: id, accessToken });
+  } catch (err) {
+    console.error("handleCreateCase error:", err);
+    return json({ error: "Błąd serwera" }, 500);
+  }
+}
+
+export async function handleGetCase(sessionId: string, env: Env, request?: Request): Promise<Response> {
+  try {
+    // Walidacja formatu ID — UUID lub Stripe session ID
+    if (!/^[a-zA-Z0-9_-]{8,128}$/.test(sessionId)) {
+      return json({ error: "Nieprawidłowy identyfikator" }, 400);
+    }
+
+    // Szukaj po stripe_session_id LUB po caseId (id)
+    let row = await env.DB.prepare(
+      "SELECT * FROM cases WHERE stripe_session_id = ?"
+    ).bind(sessionId).first();
+
+    if (!row) {
+      row = await env.DB.prepare(
+        "SELECT * FROM cases WHERE id = ?"
+      ).bind(sessionId).first();
+    }
+
+    if (!row) {
+      return json({ error: "Nie znaleziono sprawy" }, 404);
+    }
+
+    // Weryfikacja access token — wymagany tylko dla dostępu do wyniku
+    // (status i progress można sprawdzić bez tokenu)
+    if (row.status === "completed" && row.result) {
+      // Access token przekazywany przez query param ?token= lub header X-Access-Token
+      const url = request ? new URL(request.url) : null;
+      const providedToken = url?.searchParams.get("token") || request?.headers.get("X-Access-Token");
+      const storedToken = row.access_token as string | null;
+
+      // Backward compat: jeśli sprawa nie ma tokenu (stare wpisy) — pozwól
+      if (storedToken) {
+        if (!providedToken) {
+          return json({ error: "Wymagany access token" }, 401);
+        }
+        // Porównanie stałoczasowe
+        if (providedToken.length !== storedToken.length) {
+          return json({ error: "Nieprawidłowy token" }, 403);
+        }
+        let mismatch = 0;
+        for (let i = 0; i < storedToken.length; i++) {
+          mismatch |= providedToken.charCodeAt(i) ^ storedToken.charCodeAt(i);
+        }
+        if (mismatch !== 0) {
+          return json({ error: "Nieprawidłowy token" }, 403);
+        }
+      }
+
+      return json({
+        status: "completed",
+        result: JSON.parse(row.result as string)
+      });
+    }
+
+    return json({ status: row.status });
+  } catch (err) {
+    console.error("handleGetCase error:", err);
+    return json({ error: "Błąd serwera" }, 500);
+  }
+}
+
+const MAX_FILE_SIZE = 20 * 1024 * 1024; // 20MB — zgodne z limitem frontendu
+const ALLOWED_MIME_TYPES = [
+  "application/pdf",
+  "image/jpeg",
+  "image/png",
+  "application/msword",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+];
+
+export async function handleUploadFile(request: Request, env: Env): Promise<Response> {
+  try {
+    const formData = await request.formData();
+    const rawFile = formData.get("file");
+    const caseId = formData.get("caseId") as string;
+
+    // W Cloudflare Workers, formData.get() zwraca File (Blob subclass)
+    if (!rawFile || typeof rawFile === "string" || !caseId) {
+      return json({ error: "Brakuje pliku lub caseId" }, 400);
+    }
+    const file = rawFile as unknown as { name: string; type: string; size: number; stream(): ReadableStream };
+
+    // Walidacja rozmiaru
+    if (file.size > MAX_FILE_SIZE) {
+      return json({ error: `Plik zbyt duży. Maksymalny rozmiar: ${MAX_FILE_SIZE / 1024 / 1024}MB` }, 413);
+    }
+
+    if (file.size === 0) {
+      return json({ error: "Plik jest pusty" }, 400);
+    }
+
+    // Walidacja typu MIME
+    if (!ALLOWED_MIME_TYPES.includes(file.type)) {
+      return json({ error: "Niedozwolony typ pliku. Akceptowane: PDF, JPEG, PNG, DOC, DOCX" }, 400);
+    }
+
+    // Walidacja caseId — format UUID
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(caseId)) {
+      return json({ error: "Nieprawidłowy identyfikator sprawy" }, 400);
+    }
+
+    // Sanityzacja nazwy pliku — usunięcie path traversal
+    const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_").slice(0, 100);
+    const key = `${caseId}/${crypto.randomUUID()}-${safeName}`;
+    await env.FILES.put(key, file.stream(), {
+      httpMetadata: { contentType: file.type }
+    });
+
+    return json({ key });
+  } catch (err) {
+    console.error("handleUploadFile error:", err);
+    return json({ error: "Błąd przesyłania pliku" }, 500);
+  }
+}
+
+function json(data: unknown, status = 200): Response {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: { "Content-Type": "application/json" }
+  });
+}

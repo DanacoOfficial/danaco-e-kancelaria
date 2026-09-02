@@ -930,6 +930,15 @@ export default function AlimentyJakUzyskacPage() {
                     orzeczenia niepełnosprawności.
                   </p>
                   <p
+                    className="text-sm leading-relaxed mb-4"
+                    style={{ color: "var(--color-text-muted)" }}
+                  >
+                    Progi kwotowe świadczenia i kryterium dochodowego są waloryzowane
+                    i mogą się zmienić w trakcie roku — przed złożeniem wniosku sprawdź
+                    aktualną wysokość na stronie organu wypłacającego lub w ośrodku pomocy
+                    społecznej właściwym dla miejsca zamieszkania.
+                  </p>
+                  <p
                     className="text-base leading-relaxed mb-4"
                     style={{ color: "var(--color-text-secondary)" }}
                   >

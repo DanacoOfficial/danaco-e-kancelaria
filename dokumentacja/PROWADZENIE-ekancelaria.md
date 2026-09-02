@@ -24,6 +24,24 @@ Od 02.09.2026 obie linie prac nad witryna prowadzi jedna sesja. Wczesniej byly d
 
 Pakiet indeksacji ma tez zapis chronologiczny (`PRZEKAZANIE.md`, 45 kB) i plan wykonawczy (`PLAN-POPRAWEK.md`, 51 kB) — do sprawdzania szczegolow, nie do wdrazania sie w sprawe.
 
+## 0. Stan wykonania planu (aktualizacja 02.09.2026, tryb ciaglej pracy)
+
+Wiekszosc planu zostala wykonana i zweryfikowana na produkcji. Pelne zestawienie po nurtach A-G:
+`pakiet-ekancelaria-cli/dokumentacja/stan-wykonania-20260902.md`.
+
+W skrocie zamkniete: token CF (do 01.11), szesc pakietow bez cichego przemapowania,
+piec zawieszonych spraw przeliczonych + konta, baza LEX w silniku, strefa `/przepisy`
+(6 kodeksow, 73 art.), strefa konta osiagalna, polityka prywatnosci, zastrzezenia YMYL
+na 15 poradnikach, tytuly 143->8, wlasciwosc sadu, limity zalacznikow, procedura wdrozenia.
+
+Czeka na Operatora: identyfikator GA4 (A1), panel Stripe (A3), decyzja Demo/premium (A2),
+tresc wiadomosci do 2 klientow (A5), polozenie danych (E4), limit Workera (E5), token
+Vercel (E6), kwoty i sygnatury prawne F1/F3/F4 i pelne F2 (weryfikacja prawnika).
+
+Po bramce obserwacji D-4: reszta nurtu D i skalowanie stron miejskich.
+
+---
+
 ## 1. Stan sprawdzony 02.09.2026, 12:05 UTC
 
 Sprawdzone teraz, nie przepisane z dokumentow poprzednikow.

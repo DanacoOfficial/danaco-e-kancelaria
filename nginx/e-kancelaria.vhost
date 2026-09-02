@@ -12,12 +12,28 @@ server {
     # dzieki czemu naglowek jest rowniez na przekierowaniach.
     add_header Strict-Transport-Security "max-age=63072000; includeSubDomains; preload" always;
 
+    # Adresy z parametrem wdrozenia Vercela nie istnieja na tej infrastrukturze.
+    # Dopoki oddaja 200, Google trzyma je w raporcie indeksowania.
+    if ($args ~ "dpl=dpl_") { return 410; }
+
     # Ikona iOS. Trasa aplikacji /apple-icon zwracala 502 (generator obrazu).
     location = /apple-icon {
         alias /var/www/e-kancelaria-statyczne/apple-icon.png;
         default_type image/png;
         add_header Strict-Transport-Security "max-age=63072000; includeSubDomains; preload" always;
         add_header Cache-Control "public, max-age=2592000";
+        add_header X-Robots-Tag "noindex, nofollow" always;
+    }
+
+    # Ikona SVG idzie z aplikacji, ale blok headers() w next.config.ts jej nie obejmuje.
+    # Wlasny add_header zrywa dziedziczenie z poziomu server, wiec HSTS powtorzony jawnie.
+    location = /icon.svg {
+        proxy_pass http://127.0.0.1:3000;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_hide_header Strict-Transport-Security;
+        add_header Strict-Transport-Security "max-age=63072000; includeSubDomains; preload" always;
+        add_header X-Robots-Tag "noindex, nofollow" always;
     }
 
     # Tla stron — wersja WebP dla przegladarek, ktore ja przyjmuja.
@@ -78,6 +94,18 @@ server {
         proxy_hide_header Strict-Transport-Security;
     }
 
+    location /przepisy {
+        limit_req zone=ekancelaria_lex burst=10 nodelay;
+        proxy_pass http://127.0.0.1:3000;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_hide_header Strict-Transport-Security;
+        proxy_read_timeout 15s;
+    }
+
     location / {
         proxy_pass http://127.0.0.1:3000;
         proxy_http_version 1.1;
@@ -103,11 +131,11 @@ server {
 
 server {
     if ($host = www.e-kancelaria.app) {
-        return 301 https://$host$request_uri;
+        return 301 https://e-kancelaria.app$request_uri;
     } # managed by Certbot
 
     if ($host = e-kancelaria.app) {
-        return 301 https://$host$request_uri;
+        return 301 https://e-kancelaria.app$request_uri;
     } # managed by Certbot
 
     listen 80;

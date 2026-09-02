@@ -1,0 +1,23 @@
+[Unit]
+Description=e-kancelaria.app — silnik analizy Claude Code CLI (konto core) · Danaco Core CRS
+After=network-online.target wg-quick@wg0.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ubuntu
+Group=ubuntu
+WorkingDirectory=/opt/danaco/ekancelaria-silnik
+EnvironmentFile=/opt/danaco/ekancelaria-silnik/konfiguracja.env
+ExecStart=/usr/bin/python3 /opt/danaco/ekancelaria-silnik/serwer.py
+Restart=always
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ReadWritePaths=/srv/danaco/ekancelaria-cli /opt/danaco/ekancelaria-silnik/praca
+
+[Install]
+WantedBy=multi-user.target

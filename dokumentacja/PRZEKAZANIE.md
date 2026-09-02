@@ -12,7 +12,7 @@ mark: Danaco Core CRS
 
 # Przekazanie — e-kancelaria.app
 
-Stan na 02.09.2026, godzina 02:35 UTC. Dwie sesje: audyt i naprawy z serwerow Danaco (01.09–02.09 00:30), nastepnie domkniecie strony Cloudflare tokenem dostepowym (02.09 01:00–01:35).
+Stan na 02.09.2026, godzina 03:05 UTC. Dwie sesje: audyt i naprawy z serwerow Danaco (01.09–02.09 00:30), nastepnie domkniecie strony Cloudflare tokenem dostepowym (02.09 01:00–01:35).
 
 ## 1. Czym jest ten produkt i gdzie stoi
 
@@ -204,14 +204,64 @@ grep -c 'payment_method_types\[2\]":"p24"' /srv/e-kancelaria/current/.next/serve
 
 Ustawienie `p24` w konfiguracji Stripe zostalo w trakcie diagnozy przelaczone na `off` i **przywrocone do stanu zastanego** (`on`).
 
-## 8. Decyzje czekajace na Operatora
+## 8. Analiza produkcyjna przeniesiona na silnik Code CLI — WDROZONE 02.09, 03:00 UTC
+
+Decyzja Operatora: **cala e-kancelaria liczy na `claude-opus-5` z wysilkiem `medium`, przez silnik Code CLI na koncie abonamentowym**, a nie przez platne API Anthropic.
+
+### 8.1. Silnik
+
+`danaco-system:/opt/danaco/ekancelaria-silnik/serwer.py` — `MODEL_PLANU` daje `claude-opus-5` dla **wszystkich** pakietow (demo, basic, standard, enterprise, pro, pakiet-sprawy), do polecenia doszlo `--effort medium` (wartosc z `SILNIK_WYSILEK`, domyslnie `medium`). `MODEL_ZAPASOWY = claude-sonnet-5` sluzy wylacznie na wypadek niedostepnosci opusa — to nie jest wybor jakosciowy. Kopia sprzed zmiany: `serwer.py.przed-opus5-*`.
+
+Konto: profil `/home/ubuntu/.claude` = **support@danaco-core.pl**. Limit rownoleglych analiz: **2**. Limit czasu silnika: 900 s.
+
+### 8.2. Dlaczego synchroniczne wywolanie nie moglo dzialac
+
+Pierwsze wpiecie czekalo na wynik wewnatrz Workera. Nie ma prawa dzialac: **Cloudflare zrywa subzadanie Workera po okolo 100 s**, a analiza na opusie trwa 96–112 s dla pakietu basic i do 10 minut dla pisma procesowego. Zmierzone: zadanie doszlo do serwera i zwrocilo wynik po 106,9 s, ale Worker juz nie zyl — sprawa zostala w `analyzing`.
+
+### 8.3. Rozwiazanie — silnik oddzwania
+
+| Krok | Kto | Co |
+|---|---|---|
+| 1 | Worker | `POST /silnik/zlec` na moscie, podpis HMAC, limit 20 s |
+| 2 | Most | odpowiada **202** od razu, analize liczy w watku w tle |
+| 3 | Most | po zakonczeniu `POST https://api.e-kancelaria.app/wynik-cli/<sprawa>` z naglowkiem `X-Worker-Secret`, trzy proby |
+| 4 | Worker | trasa `/wynik-cli/:caseId` zapisuje wynik do `cases` albo — przy bledzie silnika — uruchamia sciezke API |
+
+Zabezpieczenia:
+
+- **Kazde** niepowodzenie silnika (limit konta, przekroczony czas, most nieosiagalny, wynik bez tresci) konczy sie przejsciem na sciezke API. Silnik nigdy nie jest jedyna droga.
+- **Straznik**: drugi wyzwalacz `*/15 * * * *` szuka spraw wiszacych w `analyzing` dluzej niz 20 minut i dopycha je sciezka API. Zabezpiecza przypadek zgubionego oddzwonienia.
+- Kazde odpadniecie silnika zapisuje sie w tabeli `analizy_cli` (`case_id`, `kod`, `czas_ms`) — do przegladu jakosci.
+
+### 8.4. Dwie przeszkody, ktore trzeba bylo usunac po drodze
+
+1. **Tryb TLS strefy byl ustawiony na `off`.** Przez to zadanie Workera do wlasnej strefy wracalo z przekierowaniem w kolko — `TypeError: Too many redirects`, zero wpisow w nginx. Przestawione na **`full`**. Witryna, `www`, API Workera i most sprawdzone po zmianie — bez zmian w zachowaniu.
+2. **Cloudflare blokuje sygnature `Python-urllib`** (blad 1010) — oddzwonienie dostawalo 403. Most wysyla teraz wlasny naglowek `User-Agent: DanacoEkancelariaMost/1.0`.
+
+### 8.5. Pomiar
+
+| | sciezka API (przed) | silnik CLI (po) |
+|---|---|---|
+| model | `claude-haiku-4-5` | **`claude-opus-5`**, wysilek `medium` |
+| czas | ~40 s | 96–112 s |
+| dlugosc wyniku | ~4,8 kB | **13,5 kB** |
+| ustalenia / warstwy / orzeczenia | 5 / 5 / 1 | **6 / 5 / 1** |
+| kontekst z bazy prawnej | tak | **tak** (Worker przekazuje `kontekst_prawny`) |
+| rozliczenie | platne API Anthropic | abonament support@danaco-core.pl |
+
+Potwierdzenie w zapisie wyniku: `_meta.silnik = "code-cli"`, `_meta.model = "claude-opus-5"`, `_meta.hasRag = true`. Pelny wynik kontrolny: `dokumentacja/kontrola-silnik-opus5-20260902.json`.
+
+**Wersje Workera do cofniecia:** przed calym wieczorem `e9588ff9-7bd7-43ec-84f0-77a3e16fd981` (kod z 10.06), po naprawie pustej analizy `c4f3b684`, biezaca z silnikiem `d3aee16f-20c3-4b9f-bedf-663644f92419`.
+
+## 9. Decyzje czekajace na Operatora
 
 1. **Metoda platnosci p24 (§ 7)** — pozycja pierwsza. Wybrac: usunac `p24` ze zrodel witryny albo aktywowac Przelewy24 w Stripe. Do tego czasu kazde wdrozenie witryny na nowo blokuje sprzedaz.\n2. **Pomiar (§ 5.2)** — podpiac odbiornik zdarzen lejka; bez tego kazda zmiana formularza to zgadywanie. Wymaga zrodel witryny.
-3. **Cztery zawieszone zgloszenia** — czy wznowic analizy i odezwac sie do dwoch klientow zewnetrznych, czy zostawic.
-4. **Limity zadan** — warianty: (a) podniesc plan strefy z Free, (b) oddac jedyne wolne miejsce regule API kosztem `Leaked credential check`, (c) zrobic limitowanie w kodzie Workera (dzis licznik siedzi w pamieci jednej instancji i nie dziala — 40 rownoleglych zadan przeszlo bez jednej odpowiedzi 429), (d) zostawic.
-5. **Token Cloudflare** — token roboczy wygasa **04.09.2026 00:00 UTC**. Po zakonczeniu prac uniewaznic go w panelu; token nadrzedny `API key` zostawic albo tez uniewaznic.
+3. **Obciazenie abonamentu** — analiza kazdego klienta idzie teraz z konta support@danaco-core.pl, ktore ma limity sesyjne. Przy wiekszym ruchu trzeba obserwowac `analizy_cli` (wpisy `limit_konta`) i zdecydowac, czy zwiekszac limit rownoleglych (dzis 2), czy dokupic przepustowosc.
+4. **Cztery zawieszone zgloszenia** — czy wznowic analizy i odezwac sie do dwoch klientow zewnetrznych, czy zostawic.
+5. **Limity zadan** — warianty: (a) podniesc plan strefy z Free, (b) oddac jedyne wolne miejsce regule API kosztem `Leaked credential check`, (c) zrobic limitowanie w kodzie Workera (dzis licznik siedzi w pamieci jednej instancji i nie dziala — 40 rownoleglych zadan przeszlo bez jednej odpowiedzi 429), (d) zostawic.
+6. **Token Cloudflare** — token roboczy wygasa **04.09.2026 00:00 UTC**. Po zakonczeniu prac uniewaznic go w panelu; token nadrzedny `API key` zostawic albo tez uniewaznic.
 
-## 9. Zaplanowany bieg kontrolny
+## 10. Zaplanowany bieg kontrolny
 
 Na 02.09.2026 o 02:20 UTC zaplanowany jest jednorazowy bieg pelnej analizy na koncie **support@danaco-core.pl** (reset limitu sesyjnego o 02:10 UTC). Jednostka: `ekancelaria-kontrola-core.timer` na `danaco-data`. Wynik:
 
@@ -221,11 +271,11 @@ cat /srv/danaco/ekancelaria-cli/kontrola-konta-core.txt
 
 Oczekiwany zapis: `OK konto=.claude model=claude-sonnet-5 ustalen=… czas_ms=…`. Zapis `NIEUDANE: limit_konta` oznacza, ze konto nadal jest na limicie. Jednostka jest przejsciowa (`systemd-run`) i **nie przetrwa restartu serwera**; powtorka recznie: `/srv/danaco/monitoring-ekancelaria/kontrola-konta-core.sh`.
 
-## 10. Slad po pracach — usuniety
+## 11. Slad po pracach — usuniety
 
 Obie sprawy kontrolne skasowane z D1 02.09 o 01:30 UTC, kopia wierszy w `dokumentacja/usuniete-sprawy-kontrolne-20260902.json`. Sprawa z kontroli sciezki zakupu, zalozone przy niej konto klienta i link logowania usuniete o 01:42; kopia z pelnym wynikiem w `dokumentacja/kontrola-sciezki-zakupu-20260902.json`. Kontrolna sesja platnosci w Stripe wygaszona recznie. Trzy nieoplacone sesje Stripe z kontroli sciezki platnosci wygasaja samoczynnie.
 
-## 11. Pulapki, o ktorych trzeba pamietac
+## 12. Pulapki, o ktorych trzeba pamietac
 
 1. **Zasoby poza aplikacja.** `apple-icon.png` oraz tla stron sa serwowane przez nginx z `/var/www/e-kancelaria-statyczne`, z pominieciem Next.js. Po kazdym wdrozeniu nowej wersji witryny sprawdzic, czy oryginaly w `public/` sie nie zmienily.
 2. **HTTP/2 objelo caly serwer.** Wlaczenie `http2 on` w vhoscie e-kancelarii dziala na calym gniezdzie 443 `danaco-web`, wiec korzystaja z niego rowniez pozostale witryny tej maszyny. Sprawdzone, wszystkie odpowiadaja poprawnie.
@@ -236,7 +286,7 @@ Obie sprawy kontrolne skasowane z D1 02.09 o 01:30 UTC, kopia wierszy w `dokumen
 7. **Nazwa sekretu to nie miejsce na wartosc.** Zob. § 3.1 — jeden bledny wpis w `wrangler secret put` kosztowal miesiace niedzialajacej sciezki platnosci. Po kazdej zmianie sekretu sprawdzac liste nazw.
 8. **Tryb pracy.** Zmiany wylacznie na wyrazne polecenie Operatora. Diagnozy i odpowiedzi bez ograniczen.
 
-## 12. Punkty wejscia
+## 13. Punkty wejscia
 
 | Co | Gdzie |
 |---|---|

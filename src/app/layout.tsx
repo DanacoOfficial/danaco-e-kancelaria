@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Plus_Jakarta_Sans, Cormorant_Garamond } from "next/font/google";
+import { Plus_Jakarta_Sans, Cormorant_Garamond, JetBrains_Mono } from "next/font/google";
 import Script from "next/script";
 import dynamic from "next/dynamic";
 import "./globals.css";
@@ -29,6 +29,14 @@ const cormorantGaramond = Cormorant_Garamond({
   subsets: ["latin", "latin-ext"],
   weight: ["400", "500", "600", "700"],
   variable: "--font-display",
+  display: "swap",
+});
+
+// Kroj maszynowy z ksiegi marki. Bez tego --font-mono schodzil na domyslny
+// kroj przegladarki - numery artykulow i krokow renderowaly sie Courierem.
+const jetBrainsMono = JetBrains_Mono({
+  subsets: ["latin", "latin-ext"],
+  variable: "--font-mono",
   display: "swap",
 });
 
@@ -148,7 +156,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="pl" className={`${jakartaSans.variable} ${cormorantGaramond.variable}`} data-scroll-behavior="smooth">
+    <html lang="pl" className={`${jakartaSans.variable} ${cormorantGaramond.variable} ${jetBrainsMono.variable}`} data-scroll-behavior="smooth">
       <head>
         {/* Wczesne polaczenie z API — pierwsze zapytanie klienta (stan sesji,
             czat, wyszukiwarka) idzie na ta subdomene. Audyt wskazuje ~300 ms

@@ -401,7 +401,7 @@ export default function Navbar() {
               <NavLink href="/cennik" label="Cennik" isActive={isActivePath("/cennik")} />
               <NavLink href="/dla-firm" label="Dla firm" isActive={isActivePath("/dla-firm")} />
               <NavLink href="/legal-atlas" label="Legal Atlas" isActive={isActivePath("/legal-atlas")} />
-              <NavLink href="/przepisy" label="Przepisy" isActive={isActivePath("/przepisy")} />
+              <NavLink href="/przepisy" label="Danaco LEX" isActive={isActivePath("/przepisy")} />
               {/* LegalHub ▾ */}
               <NavDropdown
                 label="Legal Hub"
@@ -457,13 +457,6 @@ export default function Navbar() {
               >
                 <Search size={18} aria-hidden="true" />
               </Link>
-              {/* Strefa Kancelarii — desktop */}
-              {/* Online badge — desktop */}
-              <div className="hidden lg:flex items-center gap-2 px-4 py-2 rounded-full border border-white/[0.12] text-sm text-[var(--color-text-light-muted)] whitespace-nowrap">
-                <span className="w-2 h-2 rounded-full bg-green-400 animate-pulse" />
-                24/7
-              </div>
-
               <AuthNavLink variant="desktop" />
 
               <Link
@@ -569,7 +562,7 @@ export default function Navbar() {
               </Link>
 
               <Link href="/przepisy" className={`block py-3 px-4 rounded-xl text-base font-medium transition-colors ${isActivePath("/przepisy") ? "text-[var(--color-brand-gold)] bg-white/[0.04]" : "text-[var(--color-text-light-secondary)]"}`}>
-                Przepisy i wyszukiwarka
+                Danaco LEX — baza prawa
               </Link>
 
               <Link href="/legal-atlas" className={`block py-3 px-4 rounded-xl text-base font-medium transition-colors ${isActivePath("/legal-atlas") ? "text-[var(--color-brand-gold)] bg-white/[0.04]" : "text-[var(--color-text-light-secondary)]"}`}>
@@ -648,8 +641,7 @@ export default function Navbar() {
                   Rozpocznij analizę <ArrowRight size={16} />
                 </Link>
                 <div className="flex items-center justify-center gap-2 text-sm text-[var(--color-text-light-muted)]">
-                  <span className="w-2 h-2 rounded-full bg-green-400 animate-pulse" />
-                  Dostępne 24/7 · Analiza od 99 zł
+                  Analiza od 149 zł
                 </div>
               </div>
 

@@ -45,9 +45,12 @@ export default function AuthNavLink({ variant = "desktop" }: AuthNavLinkProps) {
   // placeholder: to jedyne wejscie do sekcji klienta w pasku, wiec musi byc
   // widoczne od pierwszej klatki i dostepne bez JavaScriptu. Szerokosc obu
   // wariantow jest zbliżona, wiec uklad i tak nie skacze.
+  // Etykieta nazywa strefe, nie czynnosc — tak samo jak „Strefa Kancelarii”
+  // po stronie B2B. Klient ma widziec, ze ma wlasne miejsce w serwisie,
+  // niezaleznie od tego, czy akurat jest zalogowany.
   const isAuthed = state === "authed";
   const href = isAuthed ? "/panel" : "/zaloguj";
-  const label = isAuthed ? "Moje konto" : "Zaloguj";
+  const label = "Strefa Użytkownika";
   const Icon = isAuthed ? User : LogIn;
 
   if (variant === "mobile") {

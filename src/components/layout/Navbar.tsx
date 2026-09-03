@@ -24,6 +24,7 @@ import {
   BookOpen,
   Info,
   Lock,
+  Search,
 } from "lucide-react";
 // Modal startuje zamkniety, wiec dynamic() nic nie usuwa z pierwszego renderu,
 // a zdejmuje z kazdej strony lancuch react-markdown i pelne teksty prawne.
@@ -448,6 +449,15 @@ export default function Navbar() {
 
             {/* ── Right side ────────────────────────────────────── */}
             <div className="ml-auto flex items-center gap-2 shrink-0">
+              {/* Wyszukiwarka prawa — jeden klik z kazdej strony */}
+              <Link
+                href="/przepisy/szukaj"
+                aria-label="Szukaj w bazie prawa Danaco LEX"
+                title="Szukaj w bazie prawa"
+                className="inline-flex items-center justify-center w-10 h-10 rounded-full border border-white/[0.12] text-[var(--color-text-light-secondary)] hover:text-white hover:border-white/30 transition-colors"
+              >
+                <Search size={18} aria-hidden="true" />
+              </Link>
               {/* Strefa Kancelarii — desktop */}
               {/* Online badge — desktop */}
               <div className="hidden lg:flex items-center gap-2 px-4 py-2 rounded-full border border-white/[0.12] text-sm text-[var(--color-text-light-muted)] whitespace-nowrap">

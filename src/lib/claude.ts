@@ -10,19 +10,27 @@
  * - User input (konkretna sprawa) — bez cache
  *
  * Modele:
- * - claude-haiku-4-5 — dla Demo + Basic (tanie, szybkie)
- * - claude-sonnet-5 — dla Standard+ (wysoka jakość rozumowania prawnego)
+ * - claude-opus-5 — wszystkie analizy spraw, wysilek medium
+ * - claude-haiku-4-5 — pozostaje wylacznie dla wyszukiwarki LEX
+ *
+ * Opus 5 odrzuca temperature, top_p i top_k bledem 400, dlatego zadanie
+ * ich nie wysyla. Glebokosc rozumowania ustawia output_config.effort.
+ * Mysli domyslnie — bloki thinking sa pomijane przy skladaniu tekstu.
  */
 
 const ANTHROPIC_API_URL = "https://api.anthropic.com/v1/messages";
 const ANTHROPIC_VERSION = "2023-06-01";
 
-export type ClaudeModel = "haiku" | "sonnet";
+export type ClaudeModel = "opus" | "sonnet";
 
 const MODEL_MAP: Record<ClaudeModel, string> = {
-  haiku: "claude-haiku-4-5",
+  opus: "claude-opus-5",
   sonnet: "claude-sonnet-5",
 };
+
+// Zgodnie z ustawieniem silnika CLI: analizy licza na opusie, sonnet
+// sluzy wylacznie na wypadek jego niedostepnosci.
+const WYSILEK = "medium";
 
 export interface ContentBlock {
   type: "text";
@@ -41,7 +49,6 @@ export interface ClaudeRequestInput {
   ragContext?: string;
   userPrompt: string;
   maxTokens?: number;
-  temperature?: number;
 }
 
 export interface ClaudeResponse {
@@ -61,7 +68,7 @@ export interface ClaudeResponse {
  *
  * System prompt i RAG context są oznaczone cache_control: ephemeral — cache
  * trwa 5 minut, ale przy kolejnych wywołaniach w tym oknie płacimy tylko
- * $0.30/M input tokenów zamiast $3/M (90% rabat).
+ * $0.50/M input tokenów zamiast $5/M (90% rabat).
  */
 export async function callClaude(
   apiKey: string,
@@ -73,7 +80,6 @@ export async function callClaude(
     ragContext,
     userPrompt,
     maxTokens = 2500,
-    temperature = 0.2,
   } = input;
 
   // System prompt jako content blocks z cache_control
@@ -102,7 +108,7 @@ export async function callClaude(
   const body = {
     model: MODEL_MAP[model],
     max_tokens: maxTokens,
-    temperature,
+    output_config: { effort: WYSILEK },
     system: systemBlocks,
     messages: [
       {
@@ -199,12 +205,12 @@ export function parseClaudeOutput<T = unknown>(content: string): T | null {
 /**
  * Oblicza koszt wywołania (w USD) na podstawie usage.
  * Stawki:
- * - Haiku 4.5: $1/M input, $5/M output, cache write $1.25/M, cache read $0.10/M
+ * - Opus 5: $5/M input, $25/M output, cache write $6.25/M, cache read $0.50/M
  * - Sonnet 5: $2/M input, $10/M output, cache write $2.50/M, cache read $0.20/M
  */
 export function estimateCost(model: ClaudeModel, usage: ClaudeResponse["usage"]): number {
-  const rates = model === "haiku"
-    ? { input: 1, output: 5, cacheWrite: 1.25, cacheRead: 0.10 }
+  const rates = model === "opus"
+    ? { input: 5, output: 25, cacheWrite: 6.25, cacheRead: 0.50 }
     : { input: 2, output: 10, cacheWrite: 2.50, cacheRead: 0.20 };
 
   const regularInput = usage.input_tokens;

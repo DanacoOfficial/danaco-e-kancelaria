@@ -57,10 +57,9 @@ async function _analyzeCase(caseId: string, env: Env, pomijajCli = false): Promi
     useFullRag ? 12 : 6,
   );
 
-  // Wybór modelu zależny od planu:
-  // - Demo/Basic → Haiku (tanie, szybkie, wystarczające dla prostych spraw)
-  // - Standard+ → Sonnet (wysokiej jakości reasoning prawniczy)
-  const model: ClaudeModel = ["demo", "basic"].includes(plan) ? "haiku" : "sonnet";
+  // Ten sam model dla wszystkich pakietow, co w silniku CLI: opus 5.
+  // Sonnet zostaje wylacznie jako model zapasowy w MODEL_MAP.
+  const model: ClaudeModel = "opus";
 
   // Max tokens zależne od planu
   const maxTokens = ["pro", "pakiet-sprawy"].includes(plan) ? 8000
@@ -110,7 +109,6 @@ async function _analyzeCase(caseId: string, env: Env, pomijajCli = false): Promi
     ragContext: ragContext || undefined,
     userPrompt,
     maxTokens,
-    temperature: 0.2,
   });
 
   // Odpowiedz ucieta na limicie — JSON sie nie domyka i parser przegrywa.
@@ -123,7 +121,6 @@ async function _analyzeCase(caseId: string, env: Env, pomijajCli = false): Promi
       ragContext: ragContext || undefined,
       userPrompt,
       maxTokens: maxTokens * 2,
-      temperature: 0.2,
     });
   }
 

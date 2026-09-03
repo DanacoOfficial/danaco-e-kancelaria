@@ -96,20 +96,15 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 function buildCityFaqs(topic: Topic, city: City) {
   const localFaqs = [
     {
-      question: `Który sąd w ${city.nameLocative.replace(/^w(e)? /, "")} prowadzi sprawy ${topic.shortName.toLowerCase()}?`,
+      question: `Który sąd w ${city.nameLocative.replace(/^w(e)? /, "")} prowadzi sprawy ${topic.nazwaSpraw}?`,
       answer:
         topic.courtType === "okregowy"
           ? `Właściwy jest ${city.sadOkregowy.name}, ${city.sadOkregowy.address}, ${city.sadOkregowy.postalCode}.`
           : `Właściwy jest ${city.sadRejonowy.name}, ${city.sadRejonowy.address}, ${city.sadRejonowy.postalCode}.`,
     },
-    {
-      question: `Ile kosztuje ${topic.shortName.toLowerCase()} ${city.nameLocative}?`,
-      answer:
-        topic.filingFeePln === 0
-          ? "Brak opłaty sądowej — postępowanie jest zwolnione od opłat. Koszt analizy i gotowego pisma w e-kancelaria.app: od 249 zł."
-          : `Opłata sądowa: ${topic.filingFeePln} zł (stała dla całej Polski). Koszt analizy i gotowego pisma w e-kancelaria.app: od 249 zł.`,
-    },
   ];
+  // Pytanie o koszt bylo tu drugi raz, slowo w slowo tak samo jak naglowek
+  // sekcji z tabela kosztow nizej. Sekcja odpowiada pelniej, wiec zostaje ona.
   return [...topic.faqs, ...localFaqs];
 }
 
@@ -135,6 +130,38 @@ export default async function CityTopicPage({ params }: PageProps) {
 
   // Rich local profile — dostarcza unikalną treść lokalną żeby przebić "duplicate content"
   const profile = cityProfiles[citySlug];
+
+  // Profil miasta opisuje wszystkie sprawy danego miasta. Podstawiony w calosci
+  // na strone tematyczna dawal tresc nie na temat — pytania o szkody gornicze
+  // na stronie o rozwodzie — i powtarzal sie identycznie na kazdej z siedmiu
+  // stron tematycznych tego miasta. Zostaja tylko pozycje pasujace do tematu.
+  // Slowa zbyt pospolite w tekstach prawniczych, zeby cokolwiek rozstrzygac.
+  // Bez tej listy rdzen „prawo" z frazy kluczowej wpuszczal na strone o spadkach
+  // pytanie zaczynajace sie od „Prawo do emerytury gorniczej".
+  const POSPOLITE = ["prawo", "prawa", "prawni", "sprawa", "sprawy", "sadow", "sądow",
+    "koszt", "online", "wniose", "pismo", "pisma", "proced", "postep", "postęp",
+    "termin", "oplata", "opłata", "umowa", "umowy", "sadu", "sądu"];
+  const trafienia = [
+    topic.shortName.toLowerCase(),
+    topic.nazwaSpraw.toLowerCase(),
+    ...topic.keywords.map((k) => k.toLowerCase()),
+  ]
+    .flatMap((s) => s.split(/\s+/))
+    .filter((s) => s.length >= 5)
+    .map((s) => s.slice(0, 6))
+    .filter((s) => !POSPOLITE.includes(s));
+  const pasujeDoTematu = (tekst: string): boolean => {
+    const t = tekst.toLowerCase();
+    // Rdzen musi zaczynac slowo. Dopasowanie w srodku wyrazu wpuszczalo pytanie
+    // „Co zrobic…" na strone nakazu zaplaty, bo fraza kluczowa zawiera „robic".
+    const slowa = t.split(/[^a-ząćęłńóśźż]+/);
+    return trafienia.some((s) => slowa.some((w) => w.startsWith(s)));
+  };
+  const sprawyTematu = profile?.typicalCases?.filter(pasujeDoTematu) ?? [];
+  // Tylko pytanie, nie odpowiedz. Odpowiedzi sa dlugie i pelne ogolnego
+  // slownictwa prawniczego — odpowiedz o szkodach gorniczych mowi o spadku
+  // wartosci i o roszczeniu, wiec trafiala na strony o spadkach i windykacji.
+  const pytaniaTematu = profile?.faqs?.filter((f) => pasujeDoTematu(f.question)) ?? [];
 
   const court = topic.courtType === "okregowy" ? city.sadOkregowy : city.sadRejonowy;
   const courtLabel =
@@ -353,8 +380,11 @@ export default async function CityTopicPage({ params }: PageProps) {
                 czy Krakowie. Nie pobieramy prowizji ani ukrytych opłat.
               </p>
 
-              {/* ── Sprawy w mieście — kontekst lokalny (z cityProfiles) ── */}
-              {profile && (
+              {/* ── Sprawy w mieście — kontekst lokalny (z cityProfiles) ──
+                  Sekcja pokazuje sie tylko wtedy, gdy profil miasta ma tresc
+                  zwiazana z tematem strony. Inaczej caly blok byl identyczny
+                  na siedmiu stronach tematycznych tego samego miasta. */}
+              {profile && (sprawyTematu.length > 0 || pytaniaTematu.length > 0) && (
                 <section className="mt-14" id="lokalny-kontekst">
                   <h2
                     className="text-2xl md:text-3xl font-bold mb-5 text-[var(--color-text-primary)] font-display"
@@ -370,26 +400,26 @@ export default async function CityTopicPage({ params }: PageProps) {
                     </p>
                   )}
 
-                  {profile.typicalCases?.length > 0 && (
+                  {sprawyTematu.length > 0 && (
                     <div className="mb-6">
                       <h3 className="text-lg font-semibold mb-3 text-[var(--color-text-primary)]">
                         Z czym najczęściej zgłaszają się mieszkańcy {city.nameGenitive}
                       </h3>
                       <ul className="list-disc pl-5 space-y-1.5 text-base text-[var(--color-text-secondary)]">
-                        {profile.typicalCases.map((sprawa) => (
+                        {sprawyTematu.map((sprawa) => (
                           <li key={sprawa}>{sprawa}</li>
                         ))}
                       </ul>
                     </div>
                   )}
 
-                  {profile.faqs?.length > 0 && (
+                  {pytaniaTematu.length > 0 && (
                     <div className="mb-6">
                       <h3 className="text-lg font-semibold mb-3 text-[var(--color-text-primary)]">
                         Pytania mieszkańców {city.nameGenitive}
                       </h3>
                       <dl className="space-y-4">
-                        {profile.faqs.map((f) => (
+                        {pytaniaTematu.map((f) => (
                           <div key={f.question}>
                             <dt className="font-semibold text-[var(--color-text-primary)]">{f.question}</dt>
                             <dd className="mt-1 text-base leading-relaxed text-[var(--color-text-secondary)]">

@@ -37,6 +37,11 @@ export interface Topic {
   name: string;
   /** Short display name for breadcrumbs */
   shortName: string;
+  /**
+   * Forma do zwrotu „sprawy ___". shortName jest w mianowniku, wiec podstawiony
+   * wprost dawal „sprawy rozwod". To pole trzyma poprawna forme przymiotnikowa.
+   */
+  nazwaSpraw: string;
   /** H1 template — `{{city}}` → city.nameLocative, `{{City}}` → city.name */
   h1Template: string;
   /** Meta title template */
@@ -62,6 +67,7 @@ export const topics: Topic[] = [
     slug: "rozwod",
     name: "Rozwód",
     shortName: "Rozwód",
+    nazwaSpraw: "rozwodowe",
     h1Template: "Rozwód {{city}} — pozew, koszty, gotowe pismo w 15 minut",
     titleTemplate: "Pozew o rozwód {{city}} 2026",
     descriptionTemplate:
@@ -108,6 +114,7 @@ export const topics: Topic[] = [
     slug: "nakaz-zaplaty",
     name: "Sprzeciw od nakazu zapłaty",
     shortName: "Nakaz zapłaty",
+    nazwaSpraw: "o zapłatę",
     h1Template: "Sprzeciw od nakazu zapłaty {{city}} 2026, gotowe pismo",
     titleTemplate: "Sprzeciw od nakazu zapłaty {{city}} 2026",
     descriptionTemplate:
@@ -154,6 +161,7 @@ export const topics: Topic[] = [
     slug: "alimenty",
     name: "Alimenty",
     shortName: "Alimenty",
+    nazwaSpraw: "alimentacyjne",
     h1Template: "Alimenty {{city}} — pozew o alimenty, zmiana, egzekucja",
     titleTemplate: "Pozew o alimenty {{city}} 2026",
     descriptionTemplate:
@@ -200,6 +208,7 @@ export const topics: Topic[] = [
     slug: "windykacja",
     name: "Windykacja",
     shortName: "Windykacja",
+    nazwaSpraw: "windykacyjne",
     h1Template: "Windykacja {{city}} — jak się bronić, przedawnienie, komornik",
     titleTemplate: "Windykacja {{city}} — jak się bronić",
     descriptionTemplate:
@@ -246,6 +255,7 @@ export const topics: Topic[] = [
     slug: "prawo-pracy",
     name: "Prawo pracy",
     shortName: "Prawo pracy",
+    nazwaSpraw: "z zakresu prawa pracy",
     h1Template: "Prawo pracy {{city}} — zwolnienie, mobbing, zaległe wynagrodzenie",
     titleTemplate: "Odwołanie od wypowiedzenia {{city}} 2026",
     descriptionTemplate:
@@ -292,6 +302,7 @@ export const topics: Topic[] = [
     slug: "spadki",
     name: "Spadek",
     shortName: "Spadek",
+    nazwaSpraw: "spadkowe",
     h1Template: "Sprawa spadkowa {{city}} — stwierdzenie nabycia spadku, dział, zachowek",
     titleTemplate: "Sprawa spadkowa {{city}} 2026",
     descriptionTemplate:
@@ -338,6 +349,7 @@ export const topics: Topic[] = [
     slug: "pisma-procesowe",
     name: "Pisma procesowe",
     shortName: "Pisma procesowe",
+    nazwaSpraw: "cywilne",
     h1Template: "Pisma procesowe {{city}} — gotowy dokument online w 15 minut",
     titleTemplate: "Pisma procesowe {{city}} 2026",
     descriptionTemplate:

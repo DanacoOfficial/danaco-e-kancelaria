@@ -71,7 +71,7 @@ export default function HowItWorks() {
               >
                 <div className="absolute top-3 right-4 z-10 text-[9px] font-bold opacity-40 group-hover:opacity-60 transition-opacity">
                   <span className="text-[var(--color-brand-primary)]">e-kancelaria</span>
-                  <span className="text-[var(--color-brand-gold)]">.app</span>
+                  <span className="text-[var(--color-brand-gold-ink)]">.app</span>
                 </div>
                 <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[var(--color-brand-gold)]/0 via-[var(--color-brand-gold)]/40 to-[var(--color-brand-gold)]/0 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
                 <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none bg-gradient-to-br from-white/10 via-transparent to-transparent" />

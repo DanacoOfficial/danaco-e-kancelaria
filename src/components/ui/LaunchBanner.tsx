@@ -38,10 +38,10 @@ export default function LaunchBanner() {
         <div className="px-8 pt-8 pb-8">
           {/* Logo */}
           <div className="mb-5">
-            <span className="text-2xl font-bold text-[var(--color-brand-400)]">
+            <span className="text-2xl font-bold text-[var(--color-brand-primary)]">
               e-kancelaria
             </span>
-            <span className="text-2xl font-bold text-[var(--color-brand-gold)]">
+            <span className="text-2xl font-bold text-[var(--color-brand-gold-ink)]">
               .app
             </span>
           </div>
@@ -64,7 +64,7 @@ export default function LaunchBanner() {
             o{"\u00A0"}aktualne ustawy i{"\u00A0"}orzecznictwo Sądu Najwyższego.
             Wynik w kilka minut.
           </p>
-          <p className="text-[var(--color-brand-gold)] font-semibold mb-6">
+          <p className="text-[var(--color-brand-gold-ink)] font-semibold mb-6">
             Sprawdź, jak możemy Ci pomóc.
           </p>
 

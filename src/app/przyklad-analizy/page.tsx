@@ -84,8 +84,8 @@ export default function PrzykladAnalizyPage() {
               <div className="flex items-start justify-between mb-6">
                 <div>
                   <div className="mb-1">
-                    <span className="text-lg font-bold text-[var(--color-brand-400)]">e-kancelaria</span>
-                    <span className="text-lg font-bold text-[var(--color-brand-gold)]">.app</span>
+                    <span className="text-lg font-bold text-[var(--color-brand-primary)]">e-kancelaria</span>
+                    <span className="text-lg font-bold text-[var(--color-brand-gold-ink)]">.app</span>
                   </div>
                   <p className="text-xs text-[var(--color-text-muted)]">Pomoc prawna online 24/7</p>
                 </div>

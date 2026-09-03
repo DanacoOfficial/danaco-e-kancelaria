@@ -136,7 +136,7 @@ export default function CaseTypesGrid() {
               {/* Mini logo top-right */}
               <div className="absolute top-3 right-4 z-10 text-[9px] font-bold opacity-30 group-hover:opacity-50 transition-opacity">
                 <span className="text-[var(--color-brand-primary)]">e-kancelaria</span>
-                <span className="text-[var(--color-brand-gold)]">.app</span>
+                <span className="text-[var(--color-brand-gold-ink)]">.app</span>
               </div>
 
               {/* Gold top accent line */}

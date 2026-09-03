@@ -58,7 +58,7 @@ export default function WhatYouGet() {
                 <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none bg-gradient-to-br from-[var(--color-brand-gold)]/5 via-transparent to-transparent" />
                 <div className="absolute top-3 right-4 text-[9px] font-bold opacity-30 select-none pointer-events-none">
                   <span className="text-[var(--color-brand-primary)]">e-kancelaria</span>
-                  <span className="text-[var(--color-brand-gold)]">.app</span>
+                  <span className="text-[var(--color-brand-gold-ink)]">.app</span>
                 </div>
                 <FileText
                   size={20}
@@ -76,7 +76,7 @@ export default function WhatYouGet() {
                 <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none bg-gradient-to-br from-[var(--color-brand-gold)]/5 via-transparent to-transparent" />
                 <div className="absolute top-3 right-4 text-[9px] font-bold opacity-30 select-none pointer-events-none">
                   <span className="text-[var(--color-brand-primary)]">e-kancelaria</span>
-                  <span className="text-[var(--color-brand-gold)]">.app</span>
+                  <span className="text-[var(--color-brand-gold-ink)]">.app</span>
                 </div>
                 <ScrollIcon
                   size={20}
@@ -149,8 +149,8 @@ export default function WhatYouGet() {
                   <div className="flex items-start justify-between mb-4">
                     <div>
                       <div>
-                        <span className="text-sm font-bold text-[var(--color-brand-400)]">e-kancelaria</span>
-                        <span className="text-sm font-bold text-[var(--color-brand-gold)]">.app</span>
+                        <span className="text-sm font-bold text-[var(--color-brand-primary)]">e-kancelaria</span>
+                        <span className="text-sm font-bold text-[var(--color-brand-gold-ink)]">.app</span>
                       </div>
                       <p className="text-[10px] text-[var(--color-text-muted)]">Kancelaria pomocy prawnej online 24H</p>
                     </div>
@@ -420,8 +420,8 @@ export default function WhatYouGet() {
                   <div className="flex items-start justify-between mb-3">
                     <div>
                       <div>
-                        <span className="text-sm font-bold text-[var(--color-brand-400)]">e-kancelaria</span>
-                        <span className="text-sm font-bold text-[var(--color-brand-gold)]">.app</span>
+                        <span className="text-sm font-bold text-[var(--color-brand-primary)]">e-kancelaria</span>
+                        <span className="text-sm font-bold text-[var(--color-brand-gold-ink)]">.app</span>
                       </div>
                       <p className="text-[10px] text-[var(--color-text-muted)]">Kancelaria pomocy prawnej online 24H</p>
                     </div>

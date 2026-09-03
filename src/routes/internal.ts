@@ -36,7 +36,8 @@ export async function handleStatystyki(request: Request, env: Env): Promise<Resp
   const progOkna = Date.now() - 30 * 24 * 60 * 60 * 1000;
 
   const [wgStatusu, wgPakietu, ogolem, ostatnie, porzucone, wgKroku,
-         zdarzenia, zdarzeniaDzien, bledyFormularza, kasaNieudana] = await Promise.all([
+         zdarzenia, zdarzeniaDzien, bledyFormularza, kasaNieudana,
+         biegiSilnika, biegiKonta] = await Promise.all([
     env.DB.prepare("SELECT status, COUNT(*) AS n FROM cases GROUP BY status").all<{ status: string; n: number }>(),
     env.DB.prepare("SELECT plan, COUNT(*) AS n FROM cases GROUP BY plan").all<{ plan: string; n: number }>(),
     env.DB.prepare(
@@ -78,6 +79,20 @@ export async function handleStatystyki(request: Request, env: Env): Promise<Resp
          SUM(CASE WHEN event = 'checkout_redirect' THEN 1 ELSE 0 END) AS przekierowane
        FROM funnel_events WHERE created_at > ?`,
     ).bind(progOkna).first<{ rozpoczete: number; przekierowane: number }>(),
+    // Biegi silnika: ile, ile udanych, ile trwa przecietnie. Rejestr zbiera
+    // udane biegi od 03.09.2026 — wczesniej wylacznie awarie.
+    env.DB.prepare(
+      `SELECT COUNT(*) AS ile,
+              SUM(CASE WHEN ok = 1 THEN 1 ELSE 0 END) AS udanych,
+              AVG(CASE WHEN ok = 1 THEN czas_ms END) AS sredni_ms,
+              MAX(CASE WHEN ok = 1 THEN czas_ms END) AS najdluzszy_ms
+       FROM analizy_cli WHERE created_at > ?`,
+    ).bind(progOkna).first<{ ile: number; udanych: number; sredni_ms: number | null; najdluzszy_ms: number | null }>(),
+    // Rozklad na konta abonamentowe — ktore z czterech w rotacji pracuje najwiecej.
+    env.DB.prepare(
+      `SELECT COALESCE(konto, 'nieznane') AS konto, COUNT(*) AS n
+       FROM analizy_cli WHERE created_at > ? GROUP BY konto ORDER BY n DESC`,
+    ).bind(progOkna).all<{ konto: string; n: number }>(),
   ]);
 
   const naMape = (r: { results?: Array<Record<string, unknown>> }, klucz: string) => {
@@ -110,6 +125,14 @@ export async function handleStatystyki(request: Request, env: Env): Promise<Resp
       kasaPrzekierowane: Number(kasaNieudana?.przekierowane ?? 0),
       kasaNieudane:
         Number(kasaNieudana?.rozpoczete ?? 0) - Number(kasaNieudana?.przekierowane ?? 0),
+    },
+    silnik: {
+      biegow: Number(biegiSilnika?.ile ?? 0),
+      udanych: Number(biegiSilnika?.udanych ?? 0),
+      nieudanych: Number(biegiSilnika?.ile ?? 0) - Number(biegiSilnika?.udanych ?? 0),
+      sredniCzasMs: biegiSilnika?.sredni_ms ? Math.round(biegiSilnika.sredni_ms) : null,
+      najdluzszyMs: biegiSilnika?.najdluzszy_ms ?? null,
+      wgKonta: naMape(biegiKonta, "konto"),
     },
     bledyFormularza: (bledyFormularza.results ?? []).map((r) => ({
       szczegoly: String(r.props ?? "").slice(0, 200),

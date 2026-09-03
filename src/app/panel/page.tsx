@@ -128,7 +128,7 @@ export default async function PanelPage() {
               </Link>
               {admin && (
                 <Link
-                  href="/panel/statystyki"
+                  href="/administracja"
                   className="inline-flex items-center gap-1.5 px-4 py-2 rounded-[var(--radius-button)] border border-[var(--color-brand-gold)]/40 text-sm font-semibold text-[var(--color-brand-gold)] hover:bg-[var(--color-brand-gold)]/10 transition-colors"
                 >
                   Zaplecze

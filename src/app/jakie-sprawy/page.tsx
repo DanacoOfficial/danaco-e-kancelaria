@@ -51,7 +51,7 @@ const steps = [
     icon: CreditCard,
     num: "02",
     title: "Zapłać",
-    desc: "Wybierasz pakiet dopasowany do złożoności sprawy. Płatność online — BLIK, karta, Revolut Pay. Bezpiecznie i od razu.",
+    desc: "Wybierasz pakiet dopasowany do złożoności sprawy. Płatność online — BLIK, karta, Google Pay, Apple Pay. Bezpiecznie i od razu.",
     time: "~1 min",
   },
   {

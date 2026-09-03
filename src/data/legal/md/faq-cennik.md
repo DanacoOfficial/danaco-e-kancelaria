@@ -29,7 +29,7 @@ Jednorazowa. Płacisz raz za jedną analizę. Nie ma subskrypcji, nie ma automat
 
 ### Jakie metody płatności akceptujecie?
 
-BLIK, karta płatnicza (Visa, Mastercard), przelew online przez Przelewy24. Płatność obsługiwana przez bezpiecznego operatora Przelewy24.
+BLIK, karta płatnicza (Visa, Mastercard), Google Pay, Apple Pay, MobilePay oraz Klarna. Płatność obsługiwana przez bezpiecznego operatora Stripe.
 
 ### Czy dostaję fakturę?
 

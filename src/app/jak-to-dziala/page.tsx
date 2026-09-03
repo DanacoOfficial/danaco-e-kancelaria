@@ -67,12 +67,12 @@ const steps = [
     desc: "Przed płatnością widzisz dokładną kwotę wyliczoną na podstawie objętości przesłanych dokumentów. Płacisz raz — bez abonamentu, bez ukrytych kosztów.",
     details: [
       "Karta Visa / Mastercard, BLIK, przelew online",
-      "Bezpieczne płatności Przelewy24",
+      "Bezpieczne płatności Stripe",
       "Cena: od 99 zł za dokument do 1 000 słów",
       "Każde dodatkowe 500 słów: +50% ceny bazowej",
       "Dokładna kwota widoczna przed kliknięciem Zapłać",
     ],
-    note: "Płatność szyfrowana standardem PCI DSS. Nie przechowujemy danych kart płatniczych — obsługuje je wyłącznie operator Przelewy24.",
+    note: "Płatność szyfrowana standardem PCI DSS. Nie przechowujemy danych kart płatniczych — obsługuje je wyłącznie operator Stripe.",
   },
   {
     num: "03",

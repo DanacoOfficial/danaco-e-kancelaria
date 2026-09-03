@@ -116,7 +116,7 @@ Obowiązuje od: 12.04.2026 r.
 5. Ostateczna cena Zamówienia jest prezentowana Użytkownikowi przed dokonaniem płatności.
 6. Płatności są obsługiwane przez zewnętrznego operatora płatności Stripe lub innego operatora wskazanego na Platformie.
 7. Operator nie przechowuje pełnych danych kart płatniczych Użytkowników, o ile nie wynika to z konieczności technicznej lub prawnej przewidzianej przez dostawcę płatności.
-8. Dostępne metody płatności są wskazywane na Platformie i mogą obejmować w szczególności kartę płatniczą, BLIK, Przelewy24 lub inne metody udostępnione przez operatora płatności.
+8. Dostępne metody płatności są wskazywane na Platformie i mogą obejmować w szczególności kartę płatniczą, BLIK, Google Pay, Apple Pay, MobilePay, Klarna lub inne metody udostępnione przez operatora płatności.
 9. Brak skutecznego zaksięgowania płatności może uniemożliwić zawarcie Umowy albo rozpoczęcie realizacji Zamówienia.
 10. Operator nie ponosi odpowiedzialności za opóźnienia, błędy lub brak możliwości dokonania płatności wynikające z działania zewnętrznego operatora płatności, banku Użytkownika albo infrastruktury teleinformatycznej niezależnej od Operatora.
 

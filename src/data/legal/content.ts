@@ -49,7 +49,7 @@ Ostateczna cena zamówienia jest prezentowana przed dokonaniem płatności. Cena
 
 ## Płatności
 
-Płatności obsługiwane są przez zewnętrznego operatora płatności wskazanego na Platformie. Dostępne metody płatności mogą obejmować w szczególności kartę płatniczą, BLIK, Przelewy24 lub inne metody udostępnione w procesie zakupowym.
+Płatności obsługiwane są przez zewnętrznego operatora płatności wskazanego na Platformie. Dostępne metody płatności mogą obejmować w szczególności kartę płatniczą, BLIK, Google Pay, Apple Pay, MobilePay, Klarna lub inne metody udostępnione w procesie zakupowym.
 
 ## Informacja dodatkowa
 
@@ -564,7 +564,7 @@ Twój email przechowujemy wyłącznie w celu dostarczenia analizy i obsługi pyt
 
 ### Czy płatność jest bezpieczna?
 
-Tak. Płatności obsługuje Przelewy24 — licencjonowany operator płatności z certyfikatem PCI DSS (to międzynarodowy standard bezpieczeństwa danych kart płatniczych). Nie przechowujemy numerów kart ani danych płatniczych — obsługuje je wyłącznie operator.
+Tak. Płatności obsługuje Stripe — licencjonowany operator płatności z certyfikatem PCI DSS (to międzynarodowy standard bezpieczeństwa danych kart płatniczych). Nie przechowujemy numerów kart ani danych płatniczych — obsługuje je wyłącznie operator.
 
 ### Czy ktoś inny może zobaczyć moją sprawę?
 
@@ -610,7 +610,7 @@ Jednorazowa. Płacisz raz za jedną analizę. Nie ma subskrypcji, nie ma automat
 
 ### Jakie metody płatności akceptujecie?
 
-BLIK, karta płatnicza (Visa, Mastercard), przelew online przez Przelewy24. Płatność obsługiwana przez bezpiecznego operatora Przelewy24.
+BLIK, karta płatnicza (Visa, Mastercard), Google Pay, Apple Pay, MobilePay oraz Klarna. Płatność obsługiwana przez bezpiecznego operatora Stripe.
 
 ### Czy dostaję fakturę?
 
@@ -2262,7 +2262,7 @@ Obowiązuje od: 12.04.2026 r.
 5. Ostateczna cena Zamówienia jest prezentowana Użytkownikowi przed dokonaniem płatności.
 6. Płatności są obsługiwane przez zewnętrznego operatora płatności Stripe lub innego operatora wskazanego na Platformie.
 7. Operator nie przechowuje pełnych danych kart płatniczych Użytkowników, o ile nie wynika to z konieczności technicznej lub prawnej przewidzianej przez dostawcę płatności.
-8. Dostępne metody płatności są wskazywane na Platformie i mogą obejmować w szczególności kartę płatniczą, BLIK, Przelewy24 lub inne metody udostępnione przez operatora płatności.
+8. Dostępne metody płatności są wskazywane na Platformie i mogą obejmować w szczególności kartę płatniczą, BLIK, Google Pay, Apple Pay, MobilePay, Klarna lub inne metody udostępnione przez operatora płatności.
 9. Brak skutecznego zaksięgowania płatności może uniemożliwić zawarcie Umowy albo rozpoczęcie realizacji Zamówienia.
 10. Operator nie ponosi odpowiedzialności za opóźnienia, błędy lub brak możliwości dokonania płatności wynikające z działania zewnętrznego operatora płatności, banku Użytkownika albo infrastruktury teleinformatycznej niezależnej od Operatora.
 

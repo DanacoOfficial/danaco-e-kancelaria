@@ -129,9 +129,9 @@ function getResponse(input: string): { text: string; suggestions: string[] } {
 
   // Płatność — SPECYFICZNE przed OGÓLNYMI
   if (has("płatność") && has("bezpieczna"))
-    return { text: "Tak — płatności obsługuje Stripe, certyfikowany system PCI DSS Level 1. Nie przechowujemy danych Twojej karty. BLIK i Przelewy24 są obsługiwane bezpośrednio przez polskich operatorów.", suggestions: ["Jak szybko dostanę wynik?"] };
+    return { text: "Tak — płatności obsługuje Stripe, certyfikowany system PCI DSS Level 1. Nie przechowujemy danych Twojej karty. BLIK jest obsługiwany bezpośrednio przez polskiego operatora.", suggestions: ["Jak szybko dostanę wynik?"] };
   if (has("płat") || has("blik") || has("kart") || has("przelew"))
-    return { text: "Akceptujemy: karty (Visa, Mastercard), BLIK, przelewy online (Przelewy24) oraz Revolut Pay. Płatność jednorazowa — bez abonamentu, bez ukrytych kosztów.", suggestions: ["Czy płatność jest bezpieczna?", "Jak szybko dostanę wynik?"] };
+    return { text: "Akceptujemy: karty (Visa, Mastercard), BLIK, Google Pay, Apple Pay, MobilePay oraz Klarna. Płatność jednorazowa — bez abonamentu, bez ukrytych kosztów.", suggestions: ["Czy płatność jest bezpieczna?", "Jak szybko dostanę wynik?"] };
 
   // Czas / szybkość
   if (has("czas") || has("szybk") || has("minut") || has("kiedy") || has("jak szybko"))
@@ -296,7 +296,7 @@ export default function ChatWidget() {
       3: { text: "📎 Wgraj dokumenty — pismo z sądu, umowę, wezwanie, korespondencję. Akceptujemy PDF, zdjęcia i DOC. Nie masz dokumentów? Możesz przejść dalej bez nich.", suggestions: ["Jakie dokumenty wgrać?", "Czy mogę dosłać później?", "Jaki format pliku?"] },
       4: { text: "✉️ Sprawdź podsumowanie i podaj email. Na ten adres wyślemy wynik analizy. Przeczytaj warunki — kliknij w link żeby zobaczyć pełny tekst.", suggestions: ["Gdzie zobaczę wynik?", "Czy mogę zmienić odpowiedzi?"] },
       5: { text: `🛒 Wybierz pakiet dopasowany do Twojej sprawy. Aktualnie wybrany: ${plan.name} (${plan.price} zł).\n\nKliknij "Porównaj pakiety" żeby zobaczyć co zawiera każdy.\n\n💰 Oszczędzasz nawet 90% vs wizyta u adwokata!`, suggestions: ["Ile oszczędzę vs adwokat?", "Co zawiera Pakiet Sprawy?", "Czy mogę zmienić pakiet później?"] },
-      6: { text: "💳 Wszystko gotowe — kliknij \"Zapłać\" i za kilka minut otrzymasz analizę. Płatność jest bezpieczna (Stripe/Przelewy24).", suggestions: ["Czy płatność jest bezpieczna?", "Jak szybko dostanę wynik?"] },
+      6: { text: "💳 Wszystko gotowe — kliknij \"Zapłać\" i za kilka minut otrzymasz analizę. Płatność jest bezpieczna (Stripe).", suggestions: ["Czy płatność jest bezpieczna?", "Jak szybko dostanę wynik?"] },
     };
     const wizardHandler = (e: Event) => {
       const stepNum = (e as CustomEvent).detail?.step as number;

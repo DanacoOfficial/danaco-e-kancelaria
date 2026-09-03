@@ -1,687 +1,137 @@
-"use client";
-
-import { useState, useMemo, useEffect, Suspense } from "react";
-import Link from "next/link";
-import { useSearchParams } from "next/navigation";
-import { ArrowLeft, ArrowRight, Loader2, Shield, RotateCcw, Clock as ClockIcon } from "lucide-react";
-import Navbar from "@/components/layout/Navbar";
-import Footer from "@/components/layout/Footer";
-import WizardProgress from "@/components/form/WizardProgress";
-import StepCategory from "@/components/form/StepCategory";
-import StepSubtype from "@/components/form/StepSubtype";
-import StepQuestions from "@/components/form/StepQuestions";
-import StepUpload from "@/components/form/StepUpload";
-import StepSummary from "@/components/form/StepSummary";
-import StepCart, { type CartState } from "@/components/form/StepCart";
-import FreePreview from "@/components/form/FreePreview";
-import { trackFunnel } from "@/lib/analytics";
-import { odciskUrzadzenia } from "@/lib/odcisk";
-import { questions as questionsData, subtypes, categories } from "@/data/categories";
-
-const WORKER_URL = process.env.NEXT_PUBLIC_WORKER_URL || "https://api.e-kancelaria.app";
-const FORM_STORAGE_KEY = "lexai_form_state_v1";
-const FORM_TTL_MS = 24 * 60 * 60 * 1000; // 24h
-const ABANDONMENT_TIMEOUT_MS = 60 * 1000; // wyślij webhook po 60s bez aktywności
-
-interface UploadedFile {
-  file: File;
-  description: string;
-}
-
-interface PersistedFormState {
-  step?: number;
-  categoryId?: string | null;
-  subtypeId?: string | null;
-  answers?: Record<string, string>;
-  email?: string;
-  consents?: { owu: boolean; regulamin: boolean; rodo: boolean; newsletter: boolean };
-  cartPlanId?: string;
-  savedAt?: number;
-}
+import Kreator from "./Kreator";
 
 /**
- * Wizard refactor po audycie 2026-05-30.
+ * Strona zamówienia analizy.
  *
- * STARA STRUKTURA: 7 kroków (kategoria, podtyp, pytania, upload, summary, cart, payment)
- *   — ~60% drop-off, główny blocker konwersji.
- *
- * NOWA STRUKTURA: 3 kroki
- *   0. SPRAWA — kategoria + podtyp + pytania (1 widok ze scroll)
- *   1. SZCZEGÓŁY — upload (opcjonalny) + email + zgody zbiorcze
- *   2. PAKIET + PŁATNOŚĆ — wybór planu + jeden klik Stripe Checkout
- *
- * Free preview pokazuje się na kroku 1 (po podaniu email) — buduje zaufanie
- * przed zażądaniem płatności.
+ * Sam kreator jest komponentem klienckim — bez tego opakowania Googlebot
+ * widział tu 241 słów i żadnego nagłówka, przez co strona była wykluczona
+ * tagiem `noindex`, mimo że jest celem około sześćdziesięciu odsyłaczy
+ * z całej witryny. Treść poniżej renderuje się po stronie serwera: daje
+ * robotowi czym się zająć, a człowiekowi — odpowiedź na pytania, które
+ * zadaje sobie tuż przed wypełnieniem formularza.
  */
-const STEP_LABELS = ["Sprawa", "Szczegóły", "Pakiet"];
-const TOTAL_STEPS = 3;
 
-// 3 pakiety bazowe + demo + premium (osobna strona /konsultacja).
-// Stare planId ("standard", "enterprise") nadal akceptowane przez router — mapują się
-// na nowy "pro" (DEFAULT po simplification) żeby istniejące deeplinki nie pękły.
-const VALID_PLAN_IDS = ["demo", "basic", "pro", "pakiet-sprawy", "konsultacja-ekspercka"];
-// Standard i Enterprise sa juz pelnymi pakietami — bez przemapowania.
-const LEGACY_PLAN_MAP: Record<string, string> = {};
-const PLAN_DEFAULTS: Record<string, { totalZl: number; totalAmount: number }> = {
-  demo: { totalZl: 0, totalAmount: 0 },
-  basic: { totalZl: 99, totalAmount: 9900 },
-  pro: { totalZl: 249, totalAmount: 24900 },
-  standard: { totalZl: 179, totalAmount: 17900 },
-  enterprise: { totalZl: 349, totalAmount: 34900 },
-  "pakiet-sprawy": { totalZl: 449, totalAmount: 44900 },
-  "konsultacja-ekspercka": { totalZl: 1000, totalAmount: 100000 },
-};
+const KROKI = [
+  {
+    numer: "01",
+    tytul: "Opisz sprawę",
+    tresc:
+      "Wybierasz rodzaj sprawy i odpowiadasz na pytania własnymi słowami. Możesz dołączyć pismo z sądu, umowę albo wezwanie do zapłaty. Nie musisz znać przepisów ani nazw procedur.",
+  },
+  {
+    numer: "02",
+    tytul: "Wybierz pakiet",
+    tresc:
+      "Od 99 zł za analizę sytuacji po 449 zł za komplet z pismem procesowym i mapą sprawy. Jedna opłata, bez abonamentu. Jest też bezpłatne Demo — raz na osobę.",
+  },
+  {
+    numer: "03",
+    tytul: "Odbierz wynik",
+    tresc:
+      "Do 15 minut od zapłaty dostajesz analizę z podstawami prawnymi i orzecznictwem, strategię działania krok po kroku, a w wyższych pakietach gotowe pismo w PDF i DOCX.",
+  },
+];
 
-export default function ZgloszeniePageWrapper() {
-  return (
-    <Suspense fallback={<div className="min-h-dvh" />}>
-      <ZgloszeniePage />
-    </Suspense>
-  );
-}
+const PYTANIA = [
+  {
+    pytanie: "Ile trwa przygotowanie analizy?",
+    odpowiedz:
+      "Zwykle kilka minut, najpóźniej do piętnastu od zaksięgowania płatności. Pakiety z pismem procesowym trwają dłużej niż sama analiza, bo dokument powstaje od zera pod Twoją sprawę.",
+  },
+  {
+    pytanie: "Czy to zastępuje adwokata?",
+    odpowiedz:
+      "Nie. Analizę przygotowuje system sztucznej inteligencji na bazie prawa Danaco LEX. To nie jest porada prawna i nie zastępuje adwokata ani radcy prawnego. Jeżeli sprawa jest pilna — zatrzymanie, areszt, termin sądowy w ciągu 48 godzin — skontaktuj się z pełnomocnikiem.",
+  },
+  {
+    pytanie: "Jakie dokumenty mam dołączyć?",
+    odpowiedz:
+      "To, co dotyczy sprawy: pismo z sądu, nakaz zapłaty, umowę, wezwanie, korespondencję. Im więcej materiału, tym konkretniejsza analiza. Limit stron i wielkości plików zależy od pakietu i jest podany przy każdym z nich.",
+  },
+  {
+    pytanie: "Jak mogę zapłacić?",
+    odpowiedz:
+      "Kartą, BLIK-iem, Google Pay lub Apple Pay. Płatność obsługuje Stripe. To jedna opłata — bez abonamentu i bez ukrytych kosztów.",
+  },
+  {
+    pytanie: "Co dostaję w wyniku?",
+    odpowiedz:
+      "Pełną analizę sytuacji z podstawami prawnymi i orzecznictwem, ocenę ryzyk, terminy procesowe i strategię działania. W pakietach wyższych dodatkowo gotowe pismo procesowe w formatach PDF i DOCX.",
+  },
+  {
+    pytanie: "Czy moje dane są bezpieczne?",
+    odpowiedz:
+      "Dane są szyfrowane, a serwery stoją w Unii Europejskiej. Dokumentów nie udostępniamy nikomu poza obsługą Twojej sprawy. Kopię swoich danych i usunięcie konta obsługujesz sam w panelu.",
+  },
+];
 
-function ZgloszeniePage() {
-  const searchParams = useSearchParams();
-
-  // Preselect pakietu z ?pakiet= query param
-  // Domyślny pakiet to "pro" (Gotowe pismo, 249 zł) — najpopularniejszy outcome
-  const initialPlanId = (() => {
-    const p = searchParams?.get("pakiet");
-    if (!p) return "pro";
-    const mapped = LEGACY_PLAN_MAP[p] || p;
-    return VALID_PLAN_IDS.includes(mapped) ? mapped : "pro";
-  })();
-
-  // Preselect kategorii z ?topic= query param (np. /zgloszenie?topic=rozwod)
-  const initialCategoryId = (() => {
-    const t = searchParams?.get("topic");
-    if (!t) return null;
-    return categories.some((c) => c.id === t) ? t : null;
-  })();
-
-  // Load persisted state z sessionStorage (24h TTL)
-  const loadPersisted = (): PersistedFormState | null => {
-    if (typeof window === "undefined") return null;
-    try {
-      const raw = sessionStorage.getItem(FORM_STORAGE_KEY);
-      if (!raw) return null;
-      const parsed = JSON.parse(raw) as PersistedFormState;
-      if (!parsed.savedAt || Date.now() - parsed.savedAt > FORM_TTL_MS) {
-        sessionStorage.removeItem(FORM_STORAGE_KEY);
-        return null;
-      }
-      return parsed;
-    } catch {
-      return null;
-    }
+export default function StronaZgloszenia() {
+  const schemat = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: PYTANIA.map((p) => ({
+      "@type": "Question",
+      name: p.pytanie,
+      acceptedAnswer: { "@type": "Answer", text: p.odpowiedz },
+    })),
   };
-
-  const persisted = typeof window !== "undefined" ? loadPersisted() : null;
-  const initialPlanDefaults = PLAN_DEFAULTS[initialPlanId] || PLAN_DEFAULTS.pro;
-
-  // Persisted może mieć stary step (4 z 7-step funnel) — clampuj do 0-2
-  const clampStep = (s: number | undefined): number => {
-    if (s === undefined || s < 0) return 0;
-    return Math.min(s, TOTAL_STEPS - 1);
-  };
-
-  const initialStep = clampStep(persisted?.step);
-
-  const [step, setStep] = useState(initialStep);
-  const [categoryId, setCategoryId] = useState<string | null>(persisted?.categoryId ?? initialCategoryId);
-  const [subtypeId, setSubtypeId] = useState<string | null>(persisted?.subtypeId ?? null);
-  const [answers, setAnswers] = useState<Record<string, string>>(persisted?.answers ?? {});
-  const [files, setFiles] = useState<UploadedFile[]>([]);
-  const [email, setEmail] = useState(persisted?.email ?? "");
-  const [consents, setConsents] = useState(persisted?.consents ?? { owu: false, regulamin: false, rodo: false, newsletter: false });
-  const [cart, setCart] = useState<CartState>({
-    planId: persisted?.cartPlanId ?? initialPlanId,
-    addons: [],
-    totalAmount: initialPlanDefaults.totalAmount,
-    totalZl: initialPlanDefaults.totalZl,
-  });
-  const [caseId, setCaseIdState] = useState<string | null>(() => {
-    if (typeof window !== "undefined") {
-      return sessionStorage.getItem("lexai_case_id");
-    }
-    return null;
-  });
-  const setCaseId = (id: string | null) => {
-    setCaseIdState(id);
-    if (id) {
-      sessionStorage.setItem("lexai_case_id", id);
-    } else {
-      sessionStorage.removeItem("lexai_case_id");
-    }
-  };
-  const [saving, setSaving] = useState(false);
-  const [saveError, setSaveError] = useState<string | null>(null);
-  const [checkoutLoading, setCheckoutLoading] = useState(false);
-  const [checkoutError, setCheckoutError] = useState<string | null>(null);
-
-  // Auto-save stanu formularza do sessionStorage (z debounce 500ms)
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      try {
-        const state: PersistedFormState = {
-          step,
-          categoryId,
-          subtypeId,
-          answers,
-          email,
-          consents,
-          cartPlanId: cart.planId,
-          savedAt: Date.now(),
-        };
-        sessionStorage.setItem(FORM_STORAGE_KEY, JSON.stringify(state));
-      } catch {
-        // sessionStorage może być niedostępny (private mode, quota exceeded)
-      }
-    }, 500);
-    return () => clearTimeout(timer);
-  }, [step, categoryId, subtypeId, answers, email, consents, cart.planId]);
-
-  // Ostrzeżenie przed zamknięciem przeglądarki z wypełnionym formularzem
-  useEffect(() => {
-    const hasData = categoryId !== null || Object.keys(answers).length > 0 || email !== "" || files.length > 0;
-    const isOnPaymentStep = step === TOTAL_STEPS - 1;
-    if (!hasData || isOnPaymentStep) return;
-
-    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
-      e.preventDefault();
-      e.returnValue = "";
-    };
-    window.addEventListener("beforeunload", handleBeforeUnload);
-    return () => window.removeEventListener("beforeunload", handleBeforeUnload);
-  }, [step, categoryId, answers, email, files.length]);
-
-  // ─── Abandonment recovery ─────────────────────────────────────────────
-  // Jeśli klient podał email ale nie ukończył checkout w 60s, wyślij webhook
-  // do Worker — pozwala wysłać follow-up po 24h (cron w Worker).
-  useEffect(() => {
-    const emailValid = /^[^\s@]+@[^\s@]+\.[a-zA-Z]{2,63}$/.test(email);
-    if (!emailValid || step >= TOTAL_STEPS - 1) return;
-
-    const timer = setTimeout(() => {
-      void fetch(`${WORKER_URL}/abandonment/register`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          email,
-          step,
-          categoryId,
-          subtypeId,
-          planId: cart.planId,
-          caseId,
-          firstSeenAt: Date.now(),
-        }),
-      }).catch(() => { /* swallow — best-effort */ });
-    }, ABANDONMENT_TIMEOUT_MS);
-
-    return () => clearTimeout(timer);
-  }, [email, step, categoryId, subtypeId, cart.planId, caseId]);
-
-  const currentQuestions = useMemo(() => {
-    if (!subtypeId) return questionsData._default || [];
-    return questionsData[subtypeId] || questionsData._default || [];
-  }, [subtypeId]);
-
-  const [showValidationErrors, setShowValidationErrors] = useState(false);
-
-  const getRequiredQuestions = () =>
-    currentQuestions.filter((q) => q.required !== false);
-
-  const getMissingAnswers = () =>
-    getRequiredQuestions().filter((q) => !answers[q.id] || answers[q.id].trim() === "");
-
-  const isDemoPlan = cart.planId === "demo";
-
-  /**
-   * Walidacja per krok dla nowego 3-stopniowego funnel.
-   *
-   * Step 0: SPRAWA — kategoria + podtyp + wszystkie wymagane pytania
-   * Step 1: SZCZEGÓŁY — email + 3 zgody obowiązkowe (regulamin/OWU/RODO).
-   *         Newsletter NIE jest już wymagany dla demo (audyt 2026-05-30 — dark
-   *         pattern + ryzyko RODO art. 7 ust. 4).
-   * Step 2: PAKIET — zawsze można "zapłacić" (przycisk decyduje).
-   */
-  const canProceed = () => {
-    switch (step) {
-      case 0: {
-        const hasCategory = !!categoryId;
-        const hasSubtype = !!subtypeId;
-        const hasAnswers = getMissingAnswers().length === 0;
-        return hasCategory && hasSubtype && hasAnswers;
-      }
-      case 1: {
-        const emailOk = /^[^\s@]+@[^\s@]+\.[a-zA-Z]{2,63}$/.test(email) && email.length <= 254;
-        const consentsOk = consents.owu && consents.regulamin && consents.rodo;
-        return emailOk && consentsOk;
-      }
-      case 2:
-        return true;
-      default:
-        return true;
-    }
-  };
-
-  const [uploadWarning, setUploadWarning] = useState<string | null>(null);
-
-  const uploadFilesInBackground = async (id: string) => {
-    let failed = 0;
-    for (const uf of files) {
-      try {
-        const fd = new FormData();
-        fd.append("file", uf.file);
-        fd.append("caseId", id);
-        const res = await fetch(`${WORKER_URL}/files`, { method: "POST", body: fd });
-        if (!res.ok) failed++;
-      } catch {
-        failed++;
-      }
-    }
-    if (failed > 0) {
-      setUploadWarning(`Nie udało się przesłać ${failed} z ${files.length} plików. Pliki możesz dosłać kontaktując się z support@e-kancelaria.app.`);
-    }
-  };
-
-  const saveCaseToWorker = async (): Promise<string | null> => {
-    if (caseId) return caseId;
-    setSaving(true);
-    setSaveError(null);
-    try {
-      const fingerprint = cart.planId === "demo" ? await odciskUrzadzenia() : undefined;
-      const res = await fetch(`${WORKER_URL}/cases`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          email,
-          category: categoryId!,
-          subtype: subtypeId,
-          answers,
-          fileKeys: [],
-          plan: cart.planId,
-          addons: cart.addons,
-          fingerprint,
-        }),
-      });
-      const data = await res.json().catch(() => ({})) as { caseId?: string; accessToken?: string; error?: string; kod?: string };
-      if (res.status === 409 && data.kod === "demo_wykorzystane") {
-        throw new Error(data.error || "Bezpłatne Demo zostało już wykorzystane. Wybierz pakiet płatny.");
-      }
-      if (!res.ok) throw new Error(data.error || `Błąd serwera: ${res.status}`);
-      if (!data.caseId) throw new Error(data.error || "Błąd zapisu sprawy");
-      setCaseId(data.caseId);
-      if (data.accessToken) {
-        try {
-          sessionStorage.setItem(`lexai_token_${data.caseId}`, data.accessToken);
-        } catch { /* ignore */ }
-      }
-      if (files.length > 0) void uploadFilesInBackground(data.caseId);
-      return data.caseId;
-    } catch (err) {
-      setSaveError(err instanceof Error ? err.message : "Błąd zapisu. Spróbuj ponownie.");
-      return null;
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  const [demoLinkSent, setDemoLinkSent] = useState(false);
-
-  const handleCheckout = async () => {
-    setCheckoutLoading(true);
-    setCheckoutError(null);
-    trackFunnel("checkout_initiated", { planId: cart.planId, totalZl: cart.totalZl, isDemoPlan });
-    try {
-      // ─── Demo flow: 0 zł, opcjonalny newsletter ─────────────────────
-      // PO AUDYCIE 2026-05-30 newsletter NIE jest już warunkiem demo —
-      // gdyby był, byłby to dark pattern i potencjalne naruszenie RODO art. 7 ust. 4
-      // (zgoda nie jest dobrowolna, jeśli wykonanie usługi jest uzależnione
-      // od zgody na przetwarzanie nieniezbędnych danych).
-      if (isDemoPlan) {
-        const id = await saveCaseToWorker();
-        if (!id) return;
-
-        const res = await fetch(`${WORKER_URL}/auth/request-link`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            email,
-            purpose: "demo-verify",
-            terms_accepted: true,
-            newsletter_opt_in: consents.newsletter,
-            case_id: id,
-          }),
-        });
-        const data = (await res.json()) as { ok?: boolean; error?: string };
-        if (!res.ok || !data.ok) {
-          setCheckoutError(data.error || "Nie udało się wysłać linku. Spróbuj ponownie.");
-          return;
-        }
-        setDemoLinkSent(true);
-        trackFunnel("demo_link_sent", { planId: cart.planId });
-        return;
-      }
-
-      // ─── Płatny flow: Stripe ────────────────────────────────────────────────────
-      if (cart.totalAmount <= 0) {
-        setCheckoutError("Kwota do zapłaty musi być większa niż 0 zł.");
-        return;
-      }
-      const id = await saveCaseToWorker();
-      if (!id) return;
-
-      const res = await fetch("/api/stripe/checkout", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          email,
-          category: categoryId,
-          amount: cart.totalAmount,
-          planId: cart.planId,
-          planName: `${cart.planId}${cart.addons.length ? " + " + cart.addons.join(", ") : ""}`,
-          caseId: id,
-          newsletterOptIn: consents.newsletter,
-        }),
-      });
-      const data = await res.json() as { url?: string; error?: string };
-      if (data.url) {
-        trackFunnel("checkout_redirect", { planId: cart.planId, totalZl: cart.totalZl });
-        window.location.href = data.url;
-      } else {
-        setCheckoutError("Nie udało się utworzyć sesji płatności. Spróbuj ponownie.");
-      }
-    } catch {
-      setCheckoutError("Błąd połączenia. Sprawdź internet i spróbuj ponownie.");
-    } finally {
-      setCheckoutLoading(false);
-    }
-  };
-
-  const next = () => {
-    if (!canProceed()) {
-      setShowValidationErrors(true);
-      return;
-    }
-    setShowValidationErrors(false);
-    const nextStep = step + 1;
-    if (nextStep < TOTAL_STEPS) {
-      setStep(nextStep);
-      trackFunnel("wizard_step_enter", { step: nextStep, label: STEP_LABELS[nextStep] });
-      window.dispatchEvent(new CustomEvent("wizard:step-change", { detail: { step: nextStep } }));
-    }
-  };
-
-  const back = () => {
-    if (step > 0) {
-      const prev = step - 1;
-      setStep(prev);
-      trackFunnel("wizard_step_back", { from: step, to: prev });
-      window.dispatchEvent(new CustomEvent("wizard:step-change", { detail: { step: prev } }));
-    }
-  };
-
-  // Krok 2 (ostatni) = wybór pakietu + płatność
-  const isPaymentStep = step === TOTAL_STEPS - 1;
-
-  // Auto-skip podtypu jeśli kategoria ma tylko 1 opcję
-  useEffect(() => {
-    if (step !== 0 || !categoryId) return;
-    if (subtypeId) return;
-    const subs = subtypes[categoryId] || [];
-    if (subs.length === 1) {
-      setSubtypeId(subs[0].id);
-    }
-  }, [categoryId, subtypeId, step]);
 
   return (
     <>
-      <Navbar />
-      <main id="main-content" className="flex-1 bg-[var(--color-bg-page)] pt-24 pb-16">
-        <div className="mx-auto max-w-[var(--container-narrow)] px-6">
-          <Link
-            href="/"
-            className="inline-flex items-center gap-1 text-sm text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)] mb-6"
-          >
-            <ArrowLeft size={14} /> Strona główna
-          </Link>
+      <Kreator />
 
-          <WizardProgress currentStep={step} totalSteps={TOTAL_STEPS} labels={STEP_LABELS} />
+      <section className="bg-[var(--color-bg-page)] border-t border-[var(--color-border-subtle)] py-16">
+        <div className="mx-auto max-w-[var(--container-default)] px-6">
+          <h1 className="text-3xl md:text-4xl font-bold font-display mb-3">
+            Analiza prawna online — złóż zgłoszenie
+          </h1>
+          <p className="text-[var(--color-text-secondary)] max-w-2xl mb-12 leading-relaxed">
+            Opisz sprawę własnymi słowami, dołącz dokumenty i wybierz zakres analizy.
+            Wynik dostaniesz do piętnastu minut od zapłaty — z podstawami prawnymi,
+            orzecznictwem i konkretnym planem działania. Bez wizyty, bez umawiania
+            terminu, o każdej porze.
+          </p>
 
-          <div className="bg-[var(--color-bg-surface)] rounded-[var(--radius-card)] border border-[var(--color-border-subtle)] p-6 md:p-8">
+          <h2 className="text-2xl font-bold font-display mb-6">Jak przebiega zgłoszenie</h2>
+          <ol className="grid gap-5 md:grid-cols-3 mb-14 list-none">
+            {KROKI.map((k) => (
+              <li
+                key={k.numer}
+                className="rounded-[var(--radius-card)] border border-[var(--color-border-subtle)] bg-[var(--color-bg-surface)] p-6"
+              >
+                <span className="block text-sm font-mono text-[var(--color-brand-gold)] mb-2">{k.numer}</span>
+                <h3 className="font-semibold mb-2">{k.tytul}</h3>
+                <p className="text-sm text-[var(--color-text-secondary)] leading-relaxed">{k.tresc}</p>
+              </li>
+            ))}
+          </ol>
 
-            {/* ─── STEP 0: SPRAWA — kategoria + podtyp + pytania ──────────── */}
-            {step === 0 && (
-              <div className="space-y-10">
-                <StepCategory
-                  selected={categoryId}
-                  onSelect={(id) => {
-                    setCategoryId(id);
-                    setSubtypeId(null);
-                    setAnswers({});
-                    trackFunnel("category_selected", { categoryId: id });
-                  }}
-                />
-
-                {categoryId && (subtypes[categoryId]?.length || 0) > 1 && (
-                  <div className="pt-2 border-t border-[var(--color-border-subtle)]">
-                    <StepSubtype
-                      categoryId={categoryId}
-                      selected={subtypeId}
-                      onSelect={(id) => {
-                        setSubtypeId(id);
-                        trackFunnel("subtype_selected", { categoryId, subtypeId: id });
-                      }}
-                    />
-                  </div>
-                )}
-
-                {categoryId && subtypeId && (
-                  <div className="pt-2 border-t border-[var(--color-border-subtle)]">
-                    <StepQuestions
-                      questions={currentQuestions}
-                      answers={answers}
-                      onAnswer={(id, val) => setAnswers(prev => ({ ...prev, [id]: val }))}
-                      showErrors={showValidationErrors}
-                      missingIds={getMissingAnswers().map(q => q.id)}
-                    />
-                  </div>
-                )}
+          <h2 className="text-2xl font-bold font-display mb-6">Najczęstsze pytania przed zamówieniem</h2>
+          <div className="grid gap-4 md:grid-cols-2 max-w-5xl">
+            {PYTANIA.map((p) => (
+              <div
+                key={p.pytanie}
+                className="rounded-[var(--radius-card)] border border-[var(--color-border-subtle)] p-5"
+              >
+                <h3 className="font-semibold mb-2">{p.pytanie}</h3>
+                <p className="text-sm text-[var(--color-text-secondary)] leading-relaxed">{p.odpowiedz}</p>
               </div>
-            )}
-
-            {/* ─── STEP 1: SZCZEGÓŁY — upload + email + zgody + free preview ─ */}
-            {step === 1 && categoryId && subtypeId && (
-              <div className="space-y-10">
-                <StepUpload files={files} onFilesChange={setFiles} />
-
-                <div className="pt-2 border-t border-[var(--color-border-subtle)]">
-                  <FreePreview
-                    categoryId={categoryId}
-                    subtypeId={subtypeId}
-                    answers={answers}
-                  />
-                </div>
-
-                <div className="pt-2 border-t border-[var(--color-border-subtle)]">
-                  <StepSummary
-                    categoryId={categoryId}
-                    subtypeId={subtypeId}
-                    answers={answers}
-                    fileCount={files.length}
-                    email={email}
-                    onEmailChange={setEmail}
-                    consents={consents}
-                    onConsentChange={(key, val) => setConsents(prev => ({ ...prev, [key]: val }))}
-                    isDemo={false}
-                  />
-                </div>
-              </div>
-            )}
-
-            {/* ─── STEP 2: PAKIET + PŁATNOŚĆ ───────────────────────────────── */}
-            {step === 2 && !demoLinkSent && (
-              <div className="space-y-8">
-                <StepCart fileCount={files.length} onChange={setCart} />
-
-                {/* Trust signals + przycisk płatności */}
-                <div className="pt-6 border-t border-[var(--color-border-subtle)]">
-                  <div className="mb-6 p-4 rounded-xl bg-[var(--color-bg-surface-2)] border border-[var(--color-border-subtle)]">
-                    <p className="text-xs text-[var(--color-text-muted)] mb-2 font-semibold uppercase tracking-wide">Twoje zamówienie</p>
-                    <p className="text-sm font-medium">{cart.planId}</p>
-                    {cart.addons.length > 0 && (
-                      <p className="text-xs text-[var(--color-text-secondary)]">+ {cart.addons.join(", ")}</p>
-                    )}
-                    <p className="text-2xl font-bold text-[var(--color-brand-primary)] mt-2">
-                      {isDemoPlan ? "0 zł — darmowe demo" : `${cart.totalZl} zł`}
-                    </p>
-                  </div>
-
-                  {/* Trust badges nad CTA */}
-                  <ul className="grid grid-cols-1 sm:grid-cols-3 gap-2 mb-5 text-xs text-[var(--color-text-secondary)]">
-                    <li className="flex items-start gap-2">
-                      <Shield size={14} className="mt-0.5 shrink-0 text-[var(--color-brand-primary)]" />
-                      <span>Płatność SSL · Stripe Level 1 PCI DSS</span>
-                    </li>
-                    <li className="flex items-start gap-2">
-                      <RotateCcw size={14} className="mt-0.5 shrink-0 text-[var(--color-brand-primary)]" />
-                      <span>100% zwrot przy błędzie merytorycznym</span>
-                    </li>
-                    <li className="flex items-start gap-2">
-                      <ClockIcon size={14} className="mt-0.5 shrink-0 text-[var(--color-brand-primary)]" />
-                      <span>Wynik zwykle w kilka minut, najpóźniej do 15 minut</span>
-                    </li>
-                  </ul>
-
-                  {!isDemoPlan && (
-                    <p className="text-xs text-[var(--color-text-muted)] mb-4 text-center">
-                      Karta &middot; BLIK &middot; Google Pay &middot; Apple Pay &middot; MobilePay &middot; Klarna
-                    </p>
-                  )}
-                  {isDemoPlan && (
-                    <p className="text-xs text-[var(--color-text-muted)] mb-4 text-center">
-                      Po kliknięciu wyślemy link potwierdzający na Twój email.
-                    </p>
-                  )}
-                  <p className="text-xs text-[var(--color-text-muted)] mb-4 leading-relaxed">
-                    Analizę przygotowuje system sztucznej inteligencji na bazie prawa
-                    Danaco LEX. Nie jest to porada prawna i nie zastępuje adwokata ani
-                    radcy prawnego. Jeżeli sprawa jest pilna — zatrzymanie, areszt,
-                    termin sądowy w ciągu 48 godzin — skontaktuj się z pełnomocnikiem.
-                  </p>
-                  {uploadWarning && (
-                    <p className="text-sm text-[var(--color-warning)] mb-4">{uploadWarning}</p>
-                  )}
-                  {checkoutError && (
-                    <p className="text-sm text-[var(--color-error)] mb-4">{checkoutError}</p>
-                  )}
-                  <button
-                    onClick={() => void handleCheckout()}
-                    disabled={checkoutLoading}
-                    className="w-full inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-[var(--radius-button)] bg-[var(--color-brand-primary)] text-white font-semibold hover:bg-[var(--color-brand-primary-hover)] transition-colors disabled:opacity-50"
-                  >
-                    {checkoutLoading
-                      ? <><Loader2 size={18} className="animate-spin" /> {isDemoPlan ? "Wysyłam link..." : "Przekierowuję..."}</>
-                      : isDemoPlan
-                        ? "Wyślij link potwierdzający"
-                        : `Zapłać ${cart.totalZl} zł i otrzymaj analizę`}
-                  </button>
-                  <p className="text-[11px] text-[var(--color-text-muted)] mt-3 text-center">
-                    Masz pytanie? Napisz na{" "}
-                    <a href="mailto:support@e-kancelaria.app" className="underline">support@e-kancelaria.app</a>
-                  </p>
-                </div>
-              </div>
-            )}
-
-            {/* Demo: link wysłany ─────────────────────────────────────── */}
-            {step === 2 && demoLinkSent && (
-              <div className="text-center py-4">
-                <div className="inline-flex w-14 h-14 rounded-full bg-[var(--color-brand-50)] items-center justify-center mb-4">
-                  <span className="text-[var(--color-brand-primary)] text-2xl">✓</span>
-                </div>
-                <h2 className="text-xl font-bold mb-2 font-display">Sprawdź skrzynkę email</h2>
-                <p className="text-sm text-[var(--color-text-secondary)] mb-2">
-                  Wysłaliśmy link potwierdzający na{" "}
-                  <span className="font-semibold text-[var(--color-text-primary)]">{email}</span>.
-                </p>
-                <p className="text-xs text-[var(--color-text-muted)] mb-6">
-                  Po kliknięciu linku otrzymasz darmowe demo Twojej sprawy i założymy Ci konto (bez hasła).
-                  Link jest ważny 15 minut.
-                </p>
-                <Link
-                  href="/"
-                  className="text-sm text-[var(--color-text-link)] hover:text-[var(--color-text-link-hover)] underline"
-                >
-                  Wróć na stronę główną
-                </Link>
-              </div>
-            )}
-
-            {/* ─── Nawigacja ───────────────────────────────────────────────── */}
-            {!isPaymentStep && (
-              <div className="flex flex-col gap-3 mt-8 pt-6 border-t border-[var(--color-border-subtle)]">
-                {saveError && (
-                  <p className="text-sm text-[var(--color-error)] text-center">{saveError}</p>
-                )}
-                {showValidationErrors && !canProceed() && (
-                  <div className="p-3 rounded-xl bg-[var(--color-error-bg)] border border-[var(--color-error)]/20 text-sm text-[var(--color-error)]">
-                    {step === 0 && (
-                      <>
-                        Uzupełnij wszystkie pola wymagane do kontynuacji.
-                        {!categoryId && <span className="block mt-1 text-xs">Wybierz kategorię sprawy.</span>}
-                        {categoryId && !subtypeId && <span className="block mt-1 text-xs">Wybierz konkretny typ sprawy.</span>}
-                        {categoryId && subtypeId && getMissingAnswers().length > 0 && (
-                          <span className="block mt-1 text-xs">
-                            Brakuje odpowiedzi: {getMissingAnswers().map(q => q.label).join(", ")}
-                          </span>
-                        )}
-                      </>
-                    )}
-                    {step === 1 && (
-                      <>
-                        Podaj prawidłowy email i zaznacz wszystkie wymagane zgody, aby kontynuować.
-                      </>
-                    )}
-                  </div>
-                )}
-                <div className="flex justify-between">
-                  <button
-                    onClick={back}
-                    disabled={step === 0 || saving}
-                    className="inline-flex items-center gap-1 px-5 py-2.5 rounded-[var(--radius-button)] text-sm font-medium border border-[var(--color-border-default)] hover:bg-[var(--color-bg-surface-2)] transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
-                  >
-                    <ArrowLeft size={16} /> Wstecz
-                  </button>
-                  <button
-                    onClick={next}
-                    disabled={saving}
-                    className="inline-flex items-center gap-1 px-5 py-2.5 rounded-[var(--radius-button)] text-sm font-medium bg-[var(--color-brand-primary)] text-white hover:bg-[var(--color-brand-primary-hover)] transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
-                  >
-                    {saving
-                      ? <><Loader2 size={16} className="animate-spin" /> Zapisuję...</>
-                      : <>{step === 1 ? "Wybierz pakiet" : "Dalej"} <ArrowRight size={16} /></>}
-                  </button>
-                </div>
-              </div>
-            )}
-
-            {/* Nawigacja na kroku płatności — tylko Wstecz */}
-            {isPaymentStep && !demoLinkSent && (
-              <div className="mt-4 text-center">
-                <button
-                  onClick={back}
-                  className="text-sm text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)] inline-flex items-center gap-1"
-                >
-                  <ArrowLeft size={14} /> Wróć do szczegółów
-                </button>
-              </div>
-            )}
+            ))}
           </div>
+
+          <p className="text-sm text-[var(--color-text-muted)] mt-10 max-w-3xl leading-relaxed">
+            Analizę przygotowuje system sztucznej inteligencji na bazie prawa Danaco LEX.
+            Nie jest to porada prawna w rozumieniu przepisów o świadczeniu pomocy prawnej
+            i nie zastępuje adwokata ani radcy prawnego.
+          </p>
         </div>
-      </main>
-      <Footer />
+      </section>
+
+      <script
+        type="application/ld+json"
+        // Dane strukturalne pytań — pochodzą wyłącznie ze stałej powyżej.
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(schemat) }}
+      />
     </>
   );
 }

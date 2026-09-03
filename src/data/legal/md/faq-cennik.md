@@ -37,7 +37,7 @@ Tak. Po dokonaniu płatności możesz poprosić o fakturę — wystarczy odpowie
 
 ### Czy mogę zapłacić przelewem tradycyjnym?
 
-Standardowo płatność odbywa się online — BLIKiem, kartą lub szybkim przelewem. Jeśli z jakiegoś powodu nie możesz zapłacić online, napisz do nas — znajdziemy rozwiązanie.
+Standardowo płatność odbywa się online — BLIKiem, kartą, Google Pay lub Apple Pay. Przelew tradycyjny nie jest dostępny w kasie. Jeśli z jakiegoś powodu nie możesz zapłacić online, napisz do nas — znajdziemy rozwiązanie.
 
 ### Co jeśli nie jestem zadowolony z analizy?
 

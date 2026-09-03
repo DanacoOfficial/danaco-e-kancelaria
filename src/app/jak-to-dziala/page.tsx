@@ -66,7 +66,7 @@ const steps = [
     subtitle: "Jednorazowa opłata, bez niespodzianek",
     desc: "Przed płatnością widzisz dokładną kwotę wyliczoną na podstawie objętości przesłanych dokumentów. Płacisz raz — bez abonamentu, bez ukrytych kosztów.",
     details: [
-      "Karta Visa / Mastercard, BLIK, przelew online",
+      "Karta Visa / Mastercard, BLIK, Google Pay, Apple Pay",
       "Bezpieczne płatności Stripe",
       "Cena: od 99 zł za dokument do 1 000 słów",
       "Każde dodatkowe 500 słów: +50% ceny bazowej",

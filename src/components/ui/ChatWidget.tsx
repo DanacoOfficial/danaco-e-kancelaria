@@ -5,7 +5,10 @@
  * Cały wygląd (kolory, animacje, spacing) → ChatWidget.module.css
  *
  * Panel boczny (full-height side panel) z dwoma zakładkami:
- *   • Asystent — chatbot z odpowiedziami na pytania prawne
+ *   • Asystent — ŻYWY model (Haiku) przez /api/asystent → most → silnik.
+ *     Odpowiedzi z wbudowanej listy (getResponse) zostają wyłącznie jako
+ *     ścieżka zapasowa, gdy model nie odpowie: lepiej podać rzeczową
+ *     odpowiedź z listy niż pokazać rozmówcy komunikat o awarii.
  *   • Twój Case — konfiguracja pakietu, add-onów i dokumentów
  */
 
@@ -320,6 +323,10 @@ export default function ChatWidget() {
 
   // ── Logika chatu ─────────────────────────────────────────────────
   const typingTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const messagesRef = useRef<Message[]>([]);
+  const pathnameRef = useRef<string>("");
+  useEffect(() => { messagesRef.current = messages; }, [messages]);
+  useEffect(() => { pathnameRef.current = pathname; }, [pathname]);
 
   const addMsg = useCallback((msg: Message) => {
     setMessages(prev => {
@@ -363,12 +370,39 @@ export default function ChatWidget() {
       return;
     }
 
-    setTimeout(() => {
-      const r = getResponse(text);
-      addMsg({ role: "assistant", content: r.text, suggestions: r.suggestions });
+    // Model odpowiada w kilka sekund, więc wskaźnik pisania trzyma się do
+    // końca żądania — bez sztywnego okna, które gasło przed odpowiedzią.
+    if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current);
+    typingTimeoutRef.current = setTimeout(() => setIsTyping(false), 60000);
+
+    const historia = messagesRef.current.slice(-6).map((m) => ({
+      rola: m.role === "user" ? "uzytkownik" : "asystent",
+      tresc: m.content,
+    }));
+
+    (async () => {
+      let tresc = "";
+      try {
+        const res = await fetch("/api/asystent", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ pytanie: text, historia, strona: pathnameRef.current }),
+        });
+        const dane = (await res.json().catch(() => ({}))) as { ok?: boolean; odpowiedz?: string; error?: string };
+        if (res.status === 429 && dane.error) tresc = dane.error;
+        else if (dane.ok && dane.odpowiedz) tresc = dane.odpowiedz;
+      } catch {
+        tresc = "";
+      }
+      const zapas = getResponse(text);
+      addMsg({
+        role: "assistant",
+        content: tresc || zapas.text,
+        suggestions: zapas.suggestions,
+      });
       setIsTyping(false);
       if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current);
-    }, 800 + Math.random() * 500);
+    })();
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [setPlan, addMsg]);
 

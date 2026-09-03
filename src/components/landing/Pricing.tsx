@@ -125,7 +125,7 @@ export default function Pricing() {
                     Rozpocznij analizę &rarr;
                   </Link>
                   <p className="text-center text-xs text-[var(--color-text-muted)] mt-3">
-                    Płatność kartą, BLIKiem lub przelewem
+                    Płatność kartą, BLIKiem, Google Pay lub Apple Pay
                   </p>
                 </div>
               </div>

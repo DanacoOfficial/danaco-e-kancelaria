@@ -9,7 +9,8 @@
     "lint": "eslint",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:coverage": "vitest run --coverage"
+    "test:coverage": "vitest run --coverage",
+    "kontrola:tokeny": "node narzedzia/kontrola-tokenow.mjs"
   },
   "dependencies": {
     "@tailwindcss/typography": "^0.5.19",

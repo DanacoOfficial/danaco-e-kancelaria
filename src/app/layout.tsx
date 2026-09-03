@@ -5,8 +5,10 @@ import dynamic from "next/dynamic";
 import "./globals.css";
 import ClientProviders from "@/components/layout/ClientProviders";
 import ErrorBoundary from "@/components/ui/ErrorBoundary";
+import TagGoogle from "@/components/layout/TagGoogle";
 
 const GA_ID = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID;
+const GOOGLE_ADS_ID = process.env.NEXT_PUBLIC_GOOGLE_ADS_ID;
 const CF_ANALYTICS_TOKEN = process.env.NEXT_PUBLIC_CF_ANALYTICS_TOKEN;
 const POSTHOG_KEY = process.env.NEXT_PUBLIC_POSTHOG_KEY;
 const POSTHOG_HOST = process.env.NEXT_PUBLIC_POSTHOG_HOST;
@@ -170,6 +172,7 @@ export default function RootLayout({
         <a href="#main-content" className="skip-to-content">
           Przejdź do treści
         </a>
+        {GOOGLE_ADS_ID && <TagGoogle id={GOOGLE_ADS_ID} />}
         {(GA_ID || POSTHOG_KEY) && (
           <AnalyticsGate
             gaId={GA_ID}

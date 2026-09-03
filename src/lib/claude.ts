@@ -32,6 +32,15 @@ const MODEL_MAP: Record<ClaudeModel, string> = {
 // sluzy wylacznie na wypadek jego niedostepnosci.
 const WYSILEK = "medium";
 
+// 30 minut na odpowiedz. Opus 5 mysli przed odpowiedzia, wiec wczesniejsze
+// 90 sekund przerywalo wywolanie po oplaceniu wygenerowanych tokenow.
+const LIMIT_CZASU_MS = 1_800_000;
+
+// Limit tokenow wyjscia. Dotyczy wylacznie odpowiedzi modelu — wejscie
+// idzie osobno, oknem kontekstu. Sufit Opusa 5 to 128 000, przyjeta
+// wartosc robocza jest nizsza i wystarcza na pismo z uzasadnieniem.
+export const LIMIT_ODPOWIEDZI = 50_000;
+
 export interface ContentBlock {
   type: "text";
   text: string;
@@ -119,7 +128,7 @@ export async function callClaude(
   };
 
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 90_000); // 90s timeout
+  const timeout = setTimeout(() => controller.abort(), LIMIT_CZASU_MS);
 
   try {
     const res = await fetch(ANTHROPIC_API_URL, {

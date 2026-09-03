@@ -1,6 +1,6 @@
 import { Env } from "../index";
 import { SYSTEM_PROMPT, SYSTEM_PROMPT_WITH_PISMO, buildUserPrompt } from "../prompts/legal";
-import { callClaude, parseClaudeOutput, estimateCost, type ClaudeModel } from "../lib/claude";
+import { callClaude, parseClaudeOutput, estimateCost, LIMIT_ODPOWIEDZI, type ClaudeModel } from "../lib/claude";
 import { trybSilnika, zlecSilnikCli, zapiszPorownanie } from "../lib/silnik-cli";
 
 export async function analyzeCase(caseId: string, env: Env, pomijajCli = false): Promise<void> {
@@ -61,11 +61,9 @@ async function _analyzeCase(caseId: string, env: Env, pomijajCli = false): Promi
   // Sonnet zostaje wylacznie jako model zapasowy w MODEL_MAP.
   const model: ClaudeModel = "opus";
 
-  // Max tokens zależne od planu
-  const maxTokens = ["pro", "pakiet-sprawy"].includes(plan) ? 8000
-    : ["enterprise"].includes(plan) ? 6000
-    : ["standard"].includes(plan) ? 6000
-    : 4000;
+  // Jeden limit odpowiedzi dla wszystkich pakietow. Wczesniejsze 8000
+  // tokenow dlawilo pakiety, ktorych produktem jest pismo procesowe.
+  const maxTokens = LIMIT_ODPOWIEDZI;
 
   // Wybierz system prompt — rozszerzony dla planów z pismem lub Lex Boost+
   const hasPismo = ["pro", "pakiet-sprawy"].includes(plan);
@@ -103,7 +101,7 @@ async function _analyzeCase(caseId: string, env: Env, pomijajCli = false): Promi
     try { await zapiszPorownanie(caseId, zlecone, env); } catch { /* diagnostyka nie przerywa sprawy */ }
   }
 
-  let response = await callClaude(env.ANTHROPIC_API_KEY, {
+  const response = await callClaude(env.ANTHROPIC_API_KEY, {
     model,
     systemPrompt,
     ragContext: ragContext || undefined,
@@ -111,17 +109,11 @@ async function _analyzeCase(caseId: string, env: Env, pomijajCli = false): Promi
     maxTokens,
   });
 
-  // Odpowiedz ucieta na limicie — JSON sie nie domyka i parser przegrywa.
-  // Ponow raz z podwojonym limitem.
+  // Ponowienie z podwojonym limitem usuniete: przy 50 000 tokenow urwanie
+  // odpowiedzi swiadczy o problemie z trescia, a nie o ciasnym limicie,
+  // wiec druga generacja tylko podwajala koszt bez zmiany wyniku.
   if (response.stop_reason === "max_tokens") {
-    console.warn(`Case ${caseId}: odpowiedz ucieta na max_tokens=${maxTokens} — ponawiam z ${maxTokens * 2}`);
-    response = await callClaude(env.ANTHROPIC_API_KEY, {
-      model,
-      systemPrompt,
-      ragContext: ragContext || undefined,
-      userPrompt,
-      maxTokens: maxTokens * 2,
-    });
+    console.warn(`Case ${caseId}: odpowiedz ucieta na suficie max_tokens=${maxTokens}`);
   }
 
   // Log kosztu (do audytu)

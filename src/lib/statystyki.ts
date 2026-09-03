@@ -59,6 +59,14 @@ export interface StanSprzedazy {
     kasaNieudane: number;
   };
   bledyFormularza?: Array<{ szczegoly: string; ile: number }>;
+  silnik?: {
+    biegow: number;
+    udanych: number;
+    nieudanych: number;
+    sredniCzasMs: number | null;
+    najdluzszyMs: number | null;
+    wgKonta: Record<string, number>;
+  };
 }
 
 export async function pobierzSprzedaz(): Promise<StanSprzedazy | null> {

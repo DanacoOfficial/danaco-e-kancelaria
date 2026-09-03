@@ -76,6 +76,33 @@ export default async function PrzegladAdministracji() {
         )}
       </Karta>
 
+      <Karta
+        tytul="Silnik analiz"
+        opis="Biegi z ostatnich 30 dni. Rejestr zbiera udane analizy od 3 września 2026 — wcześniej zapisywał wyłącznie awarie, więc pusta tabela nie oznaczała sprawności."
+      >
+        {sprzedaz?.silnik && sprzedaz.silnik.biegow > 0 ? (
+          <>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-6 mb-6">
+              <Liczba wartosc={sprzedaz.silnik.biegow} podpis="biegów" />
+              <Liczba wartosc={sprzedaz.silnik.udanych} podpis="udanych" uwaga={`${sprzedaz.silnik.nieudanych} nieudanych`} />
+              <Liczba
+                wartosc={sprzedaz.silnik.sredniCzasMs ? `${Math.round(sprzedaz.silnik.sredniCzasMs / 1000)} s` : "—"}
+                podpis="średnio na analizę"
+              />
+              <Liczba
+                wartosc={sprzedaz.silnik.najdluzszyMs ? `${Math.round(sprzedaz.silnik.najdluzszyMs / 1000)} s` : "—"}
+                podpis="najdłuższa"
+                uwaga="limit silnika: 1800 s"
+              />
+            </div>
+            <p className="text-sm font-semibold text-[var(--color-text-primary)] mb-2">Rozkład na konta abonamentowe</p>
+            <Wykaz dane={sprzedaz.silnik.wgKonta} pusty="Brak danych o kontach." />
+          </>
+        ) : (
+          <BrakDanych tresc="Żadnego biegu w ostatnich 30 dniach. Rejestr udanych analiz ruszył 3 września 2026." />
+        )}
+      </Karta>
+
       <Karta tytul="Płatności w Stripe" opis="Sesje z ostatnich 30 dni, prosto z konta Stripe.">
         {platnosci ? (
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6">

@@ -1,4 +1,4 @@
-# KARIERA W E-KANCELARIA.APP
+# KARIERA W e-kancelaria.app
 
 Budujemy platformę, która zmienia sposób, w jaki Polacy radzą sobie z problemami prawnymi. Łączymy technologię, prawo i design, żeby dać każdemu dostęp do rzetelnej analizy prawnej — bez barier, bez kolejek, bez stresu.
 

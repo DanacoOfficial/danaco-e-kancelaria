@@ -2,7 +2,7 @@
 
 ### Gdzie są przechowywane dane mojej kancelarii?
 
-Wyłącznie na serwerach w Unii Europejskiej — baza danych na Railway (Frankfurt), dokumenty na Cloudflare R2 (EU), model AI na RunPod (EU). Żadne dane nie opuszczają Unii Europejskiej. Wymóg RODO — nieprzekraczalny.
+Baza spraw i dokumenty utrzymywane są w Cloudflare (D1 i R2), a zaplecze platformy na własnych serwerach Danaco w Unii Europejskiej. Treść sprawy przekazywana do analizy jest przetwarzana przez model Claude firmy Anthropic. Szczegóły powierzenia i lokalizacji przetwarzania określa umowa powierzenia przetwarzania danych — prosimy o kontakt przed przekazaniem akt klientów.
 
 ### Czy dane mojej kancelarii są widoczne dla innych kancelarii?
 
@@ -30,11 +30,11 @@ JWT (token uwierzytelniający) z refresh tokenem w bezpiecznym ciasteczku (HttpO
 
 ### Czy platforma ma certyfikaty bezpieczeństwa?
 
-Platforma jest monitorowana przez Sentry i Logfire. Infrastruktura na Railway i Cloudflare — obie platformy z certyfikacjami SOC 2 i ISO 27001. Własny model AI hostowany na dedykowanych GPU w Europie.
+Infrastruktura opiera się na własnych serwerach Danaco oraz na Cloudflare (baza D1, dokumenty R2). Analizy wykonuje model Claude firmy Anthropic.
 
 ### Co się stanie jeśli serwer padnie?
 
-Railway zapewnia automatyczne restartowanie i redundancję. Dokumenty na Cloudflare R2 mają wbudowaną replikację. W przypadku awarii — platforma wznawia działanie automatycznie. Dane nie są tracone. Monitoring Sentry wykrywa problemy w czasie rzeczywistym.
+Usługi wznawiane są automatycznie przez nadzór systemowy, a dokumenty w Cloudflare R2 mają wbudowaną replikację. Baza objęta jest codzienną kopią zapasową poza Cloudflare.
 
 ### Czy mogę eksportować swoje dane z platformy?
 

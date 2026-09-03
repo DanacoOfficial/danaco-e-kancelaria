@@ -6,7 +6,7 @@ Danaco Core to środowisko pracy prawnika — platforma, w której prowadzisz sp
 
 ### Czym Danaco Core różni się od LEX-a, Legalis czy innych baz wiedzy?
 
-LEX, Legalis i podobne to bazy przepisów i orzecznictwa — narzędzia referencyjne. Danaco Core to coś innego: platforma do aktywnej pracy nad sprawą. Korzysta z LEX Omega jako źródła wiedzy, ale oprócz tego analizuje akta, diagnozuje podstawy zaskarżenia, pisze pisma, pilnuje terminów i zarządza sprawami. Bazy wiedzy to jeden z komponentów — nie cały produkt.
+LEX, Legalis i podobne to bazy przepisów i orzecznictwa — narzędzia referencyjne. Danaco Core to coś innego: platforma do aktywnej pracy nad sprawą. Korzysta z własnej bazy Danaco LEX jako źródła wiedzy, ale oprócz tego analizuje akta, diagnozuje podstawy zaskarżenia, pisze pisma, pilnuje terminów i zarządza sprawami. Bazy wiedzy to jeden z komponentów — nie cały produkt.
 
 ### Czym Danaco Core różni się od ChatGPT, Copilota i innych chatbotów AI?
 
@@ -18,7 +18,7 @@ Systemy kancelaryjne zarządzają sprawami — rejestrują, pilnują terminów, 
 
 ### Jakie moduły ma platforma?
 
-Sześć modułów tworzących cykl życia sprawy: LexCase (centrum zarządzania sprawą, oś czasu, rejestr dowodów), LexDiagnostics (diagnostyka prawna 7 warstw), LexDraft (studio pism procesowych z wbudowanym AI), LexBase (baza wiedzy prawnej przez LEX Omega), LexQuery (wyszukiwarka relacyjna po aktach, wykrywanie sprzeczności) i LexFlow (terminarz, workflow, Hard Controller).
+Sześć modułów tworzących cykl życia sprawy: LexCase (centrum zarządzania sprawą, oś czasu, rejestr dowodów), LexDiagnostics (diagnostyka prawna 7 warstw), LexDraft (studio pism procesowych z wbudowanym AI), LexBase (baza wiedzy prawnej Danaco LEX), LexQuery (wyszukiwarka relacyjna po aktach, wykrywanie sprzeczności) i LexFlow (terminarz, workflow, Hard Controller).
 
 ### Co to jest CRS — Case Reasoning System?
 
@@ -38,7 +38,7 @@ Tak. Po analizie jednorazowej B2C możesz wypróbować platformę za darmo przez
 
 ### Czy Danaco Core obsługuje tylko prawo polskie?
 
-Tak. Platforma jest zbudowana dla polskiego systemu prawnego — przepisy, orzecznictwo, procedury sądowe, integracje z polskimi rejestrami (KRS, CEIDG, EKW). Model AI jest wytrenowany na polskim prawie.
+Tak. Platforma jest zbudowana dla polskiego systemu prawnego — przepisy, orzecznictwo, procedury sądowe, a integracje z polskimi rejestrami (KRS, CEIDG, EKW) są w przygotowaniu. Model AI jest wytrenowany na polskim prawie.
 
 ### Czy platforma jest dostępna po angielsku?
 

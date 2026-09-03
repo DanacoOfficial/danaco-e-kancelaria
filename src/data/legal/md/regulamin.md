@@ -1,4 +1,4 @@
-# REGULAMIN PLATFORMY E-KANCELARIA.APP
+# REGULAMIN PLATFORMY e-kancelaria.app
 Obowiązuje od: 12.04.2026 r.
 
 ## § 1. Postanowienia ogólne

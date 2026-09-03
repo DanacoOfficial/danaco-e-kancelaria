@@ -213,7 +213,7 @@ const technologia = [
   {
     Icon: BookOpen,
     title: "RAG z Biblioteki Precedensów",
-    desc: "Przy każdej rundzie retrieval z 500+ precedensów SN/SA/SO. Argumenty AI-przeciwnika są oparte na linii orzeczniczej, nie na halucynacji.",
+    desc: "Przy każdej rundzie wyszukiwanie w bazie Danaco LEX — orzeczenia SN, SA i SO. Argumenty AI-przeciwnika są oparte na linii orzeczniczej, nie na halucynacji.",
   },
   {
     Icon: BarChart3,
@@ -477,7 +477,7 @@ export default function LexArenaPage() {
               <div className="flex flex-wrap gap-6 mt-10">
                 {[
                   { Icon: JusticeIcon, text: "AI-sędzia + AI-przeciwnik" },
-                  { Icon: ParagraphIcon, text: "500+ precedensów SN/SA/SO" },
+                  { Icon: ParagraphIcon, text: "Orzecznictwo SN, SA i SO z bazy Danaco LEX" },
                   { Icon: StampIcon, text: "Raport PDF + scoring" },
                   { Icon: Lock, text: "AES-256, serwery UE" },
                 ].map(({ Icon, text }) => (

@@ -246,7 +246,7 @@ Sprawdź folder SPAM — czasem tam trafiamy. Jeśli po godzinie nadal nie masz 
 
 ### Gdzie są przechowywane dane mojej kancelarii?
 
-Wyłącznie na serwerach w Unii Europejskiej — baza danych na Railway (Frankfurt), dokumenty na Cloudflare R2 (EU), model AI na RunPod (EU). Żadne dane nie opuszczają Unii Europejskiej. Wymóg RODO — nieprzekraczalny.
+Baza spraw i dokumenty utrzymywane są w Cloudflare (D1 i R2), a zaplecze platformy na własnych serwerach Danaco w Unii Europejskiej. Treść sprawy przekazywana do analizy jest przetwarzana przez model Claude firmy Anthropic. Szczegóły powierzenia i lokalizacji przetwarzania określa umowa powierzenia przetwarzania danych — prosimy o kontakt przed przekazaniem akt klientów.
 
 ### Czy dane mojej kancelarii są widoczne dla innych kancelarii?
 
@@ -274,11 +274,11 @@ JWT (token uwierzytelniający) z refresh tokenem w bezpiecznym ciasteczku (HttpO
 
 ### Czy platforma ma certyfikaty bezpieczeństwa?
 
-Platforma jest monitorowana przez Sentry i Logfire. Infrastruktura na Railway i Cloudflare — obie platformy z certyfikacjami SOC 2 i ISO 27001. Własny model AI hostowany na dedykowanych GPU w Europie.
+Infrastruktura opiera się na własnych serwerach Danaco oraz na Cloudflare (baza D1, dokumenty R2). Analizy wykonuje model Claude firmy Anthropic.
 
 ### Co się stanie jeśli serwer padnie?
 
-Railway zapewnia automatyczne restartowanie i redundancję. Dokumenty na Cloudflare R2 mają wbudowaną replikację. W przypadku awarii — platforma wznawia działanie automatycznie. Dane nie są tracone. Monitoring Sentry wykrywa problemy w czasie rzeczywistym.
+Usługi wznawiane są automatycznie przez nadzór systemowy, a dokumenty w Cloudflare R2 mają wbudowaną replikację. Baza objęta jest codzienną kopią zapasową poza Cloudflare.
 
 ### Czy mogę eksportować swoje dane z platformy?
 
@@ -321,7 +321,7 @@ Każdy prawnik powinien mieć własne konto. Dane spraw mogą być widoczne dla 
 
 ### Jakie są integracje zewnętrzne?
 
-LEX Omega (przepisy i orzecznictwo live), KRS, CEIDG, REGON (weryfikacja podmiotów), EKW (Elektroniczne Księgi Wieczyste), e-Doręczenia PURDE/PUH (doręczenia sądowe elektronicznie), ePUAP (administracja publiczna). Płatności przez Stripe. Synchronizacja kalendarza jako opcja.
+Działające dziś: Danaco LEX (przepisy i orzecznictwo) oraz Stripe (płatności). W przygotowaniu: KRS, CEIDG i REGON (weryfikacja podmiotów), EKW (Elektroniczne Księgi Wieczyste), e-Doręczenia PURDE/PUH, ePUAP oraz synchronizacja kalendarza. Terminy udostępnienia potwierdzamy indywidualnie.
 
 ### Jak wygląda wsparcie techniczne?
 
@@ -372,7 +372,7 @@ Tak. Po dodaniu nowych dokumentów, po zmianie strategii lub po pojawieniu się 
 
 ### Skąd AI bierze orzecznictwo?
 
-Z LEX Omega — profesjonalnej bazy wiedzy prawnej (Wolters Kluwer). Dostęp live, w czasie rzeczywistym, w ramach subskrypcji Danaco Core. Historyczne brzmienie przepisów na dowolną datę. System nie „pamięta" orzecznictwa z treningu — odpytuje aktualną bazę przy każdej analizie.
+Z Danaco LEX — własnej bazy orzeczeń i aktów prawnych Danaco. System nie „pamięta” orzecznictwa z treningu — odpytuje bazę przy każdej analizie.
 
 ### Czy mogę kwestionować wynik diagnostyki?
 
@@ -485,7 +485,7 @@ Danaco Core to środowisko pracy prawnika — platforma, w której prowadzisz sp
 
 ### Czym Danaco Core różni się od LEX-a, Legalis czy innych baz wiedzy?
 
-LEX, Legalis i podobne to bazy przepisów i orzecznictwa — narzędzia referencyjne. Danaco Core to coś innego: platforma do aktywnej pracy nad sprawą. Korzysta z LEX Omega jako źródła wiedzy, ale oprócz tego analizuje akta, diagnozuje podstawy zaskarżenia, pisze pisma, pilnuje terminów i zarządza sprawami. Bazy wiedzy to jeden z komponentów — nie cały produkt.
+LEX, Legalis i podobne to bazy przepisów i orzecznictwa — narzędzia referencyjne. Danaco Core to coś innego: platforma do aktywnej pracy nad sprawą. Korzysta z własnej bazy Danaco LEX jako źródła wiedzy, ale oprócz tego analizuje akta, diagnozuje podstawy zaskarżenia, pisze pisma, pilnuje terminów i zarządza sprawami. Bazy wiedzy to jeden z komponentów — nie cały produkt.
 
 ### Czym Danaco Core różni się od ChatGPT, Copilota i innych chatbotów AI?
 
@@ -497,7 +497,7 @@ Systemy kancelaryjne zarządzają sprawami — rejestrują, pilnują terminów, 
 
 ### Jakie moduły ma platforma?
 
-Sześć modułów tworzących cykl życia sprawy: LexCase (centrum zarządzania sprawą, oś czasu, rejestr dowodów), LexDiagnostics (diagnostyka prawna 7 warstw), LexDraft (studio pism procesowych z wbudowanym AI), LexBase (baza wiedzy prawnej przez LEX Omega), LexQuery (wyszukiwarka relacyjna po aktach, wykrywanie sprzeczności) i LexFlow (terminarz, workflow, Hard Controller).
+Sześć modułów tworzących cykl życia sprawy: LexCase (centrum zarządzania sprawą, oś czasu, rejestr dowodów), LexDiagnostics (diagnostyka prawna 7 warstw), LexDraft (studio pism procesowych z wbudowanym AI), LexBase (baza wiedzy prawnej Danaco LEX), LexQuery (wyszukiwarka relacyjna po aktach, wykrywanie sprzeczności) i LexFlow (terminarz, workflow, Hard Controller).
 
 ### Co to jest CRS — Case Reasoning System?
 

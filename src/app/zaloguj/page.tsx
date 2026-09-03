@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import { ArrowLeft, Loader2, Mail, CheckCircle2 } from "lucide-react";
 import Navbar from "@/components/layout/Navbar";
@@ -16,6 +16,16 @@ export default function ZalogujPage() {
 
   const emailValid = /^[^\s@]+@[^\s@]+\.[a-zA-Z]{2,}$/.test(email);
 
+  // Sciezka powrotu przychodzi w adresie i idzie z odsylaczem logowania, zeby
+  // klient wrocil tam, gdzie zaczynal — np. do wyszukiwarki bazy.
+  // Czytana z adresu okna, a nie hakiem useSearchParams: ten drugi wymaga
+  // granicy zawieszenia przy budowie strony, a tu chodzi o jeden parametr.
+  const [powrot, setPowrot] = useState<string | null>(null);
+  useEffect(() => {
+    const p = new URLSearchParams(window.location.search).get("powrot");
+    if (p && p.startsWith("/") && !p.startsWith("//")) setPowrot(p);
+  }, []);
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!emailValid || loading) return;
@@ -25,7 +35,11 @@ export default function ZalogujPage() {
       const res = await fetch(`${WORKER_URL}/auth/request-link`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: email.trim().toLowerCase(), purpose: "login" }),
+        body: JSON.stringify({
+          email: email.trim().toLowerCase(),
+          purpose: "login",
+          ...(powrot ? { powrot } : {}),
+        }),
       });
       const data = (await res.json()) as { ok?: boolean; error?: string };
       if (!res.ok || !data.ok) {

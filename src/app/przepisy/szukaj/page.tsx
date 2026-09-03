@@ -72,7 +72,9 @@ export default async function StronaWyszukiwarki({ searchParams }: Props) {
                 </p>
                 <div className="flex flex-wrap justify-center gap-3">
                   <Link
-                    href="/zaloguj"
+                    href={`/zaloguj?powrot=${encodeURIComponent(
+                      zapytanie ? `/przepisy/szukaj?q=${zapytanie}` : "/przepisy/szukaj",
+                    )}`}
                     className="inline-flex items-center gap-2 px-6 py-3 rounded-[var(--radius-button)] bg-[var(--color-brand-primary)] text-white font-semibold text-sm hover:bg-[var(--color-brand-primary-hover)] transition-colors"
                   >
                     Załóż konto albo zaloguj się

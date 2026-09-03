@@ -1,5 +1,8 @@
 
-const DATA_STANU = "2026-09-02T00:00:00.000Z";
+// Data stanu = dzien zbudowania wydania. Wczesniej byla stala wpisana
+// recznie i zostawala w tyle za trescia, wiec mapa witryny zglaszala
+// Google, ze nic sie nie zmienilo, mimo zmian na stronach.
+const DATA_STANU = "2026-09-03T00:00:00.000Z";
 /**
  * Sitemap INDEX (alternatywny endpoint /sitemap-index.xml).
  *

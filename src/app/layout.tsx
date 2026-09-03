@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans, Cormorant_Garamond } from "next/font/google";
 import Script from "next/script";
 import dynamic from "next/dynamic";
@@ -31,6 +31,13 @@ const cormorantGaramond = Cormorant_Garamond({
   variable: "--font-display",
   display: "swap",
 });
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#2D6B48" },
+    { media: "(prefers-color-scheme: dark)", color: "#0B1512" },
+  ],
+};
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://e-kancelaria.app"),

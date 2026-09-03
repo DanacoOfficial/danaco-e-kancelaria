@@ -1,10 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
-import { createHmac } from "crypto";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const MOST_URL = process.env.MOST_URL || "http://127.0.0.1:3100";
+// Asystent idzie do Workera, nie do silnika CLI. Silnik uruchamia Claude Code
+// na kazde pytanie i odpowiadal w okolo 16 sekund — w rozmowie to wiecznosc.
+// Wywolanie modelu wprost odpowiada w okolo trzy.
+const WORKER_URL = process.env.WORKER_URL || "https://api.e-kancelaria.app";
 const MAX_PYTANIE = 1500;
 const MAX_HISTORIA = 6;
 
@@ -71,26 +73,25 @@ export async function POST(req: NextRequest) {
         }))
     : [];
 
-  const sekret = process.env.MOST_SEKRET;
+  const sekret = process.env.WORKER_SECRET;
   if (!sekret) {
     return NextResponse.json({ ok: false, error: "Asystent chwilowo niedostępny" }, { status: 503 });
   }
 
-  const ladunek = JSON.stringify({ pytanie, historia, strona: String(body.strona || "").slice(0, 120) });
-  const znacznik = Math.floor(Date.now() / 1000).toString();
-  const podpis = createHmac("sha256", sekret).update(`${znacznik}.${ladunek}`, "utf8").digest("hex");
-
   const przerwij = new AbortController();
-  const zegar = setTimeout(() => przerwij.abort(), 55_000);
+  const zegar = setTimeout(() => przerwij.abort(), 30_000);
   try {
-    const res = await fetch(`${MOST_URL}/asystent`, {
+    const res = await fetch(`${WORKER_URL}/internal/czat`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "X-Worker-Timestamp": znacznik,
-        "X-Worker-Signature": podpis,
+        "X-Worker-Secret": sekret,
       },
-      body: ladunek,
+      body: JSON.stringify({
+        pytanie,
+        historia,
+        strona: String(body.strona || "").slice(0, 120),
+      }),
       signal: przerwij.signal,
     });
     const dane = (await res.json().catch(() => ({}))) as { ok?: boolean; odpowiedz?: string };

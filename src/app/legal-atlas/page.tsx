@@ -128,8 +128,8 @@ export default function LegalAtlasPage() {
               >
                 Publiczny dashboard aktualizowany tygodniowo. Ile osób w Twoim województwie
                 dostaje nakazy zapłaty? W których sądach konsumenci przegrywają najczęściej?
-                Jakie typy spraw rosną kwartalnie? Dane zagregowane z publicznych rejestrów
-                i anonimizowanej sieci Danaco Core.
+                Jakie typy spraw rosną kwartalnie? Zestawienie wyliczone z publicznych
+                rejestrów — GUS, sprawozdania Ministerstwa Sprawiedliwości, raporty UOKiK.
               </p>
 
               <div className="flex flex-wrap items-center gap-3 text-sm" style={{ color: "var(--color-text-light-muted)" }}>
@@ -137,12 +137,25 @@ export default function LegalAtlasPage() {
                   <Database size={14} className="text-[var(--color-brand-gold)]" />
                   <span>Wersja danych: <strong className="text-[var(--color-text-light)]">{legalAtlasMeta.dataVersion}</strong></span>
                 </div>
-                <span className="opacity-40">·</span>
-                <div className="flex items-center gap-2">
-                  <ArrowRight size={14} className="text-[var(--color-brand-gold)]" />
-                  <span>Następna aktualizacja: <strong className="text-[var(--color-text-light)]">{legalAtlasMeta.nextUpdate}</strong></span>
-                </div>
+                {legalAtlasMeta.nextUpdate && (
+                  <>
+                    <span className="opacity-40">·</span>
+                    <div className="flex items-center gap-2">
+                      <ArrowRight size={14} className="text-[var(--color-brand-gold)]" />
+                      <span>Następna aktualizacja: <strong className="text-[var(--color-text-light)]">{legalAtlasMeta.nextUpdate}</strong></span>
+                    </div>
+                  </>
+                )}
               </div>
+
+              {/* Zastrzezenie stoi tam, gdzie stoja liczby. Wczesniej bylo dopiero
+                  w metodologii na dole strony, wiec czytelnik poznawal wartosci,
+                  zanim dowiedzial sie, czym one sa. */}
+              <p className="mt-4 text-sm leading-relaxed rounded-[var(--radius-card)] border border-[var(--color-brand-gold)]/30 bg-[var(--color-brand-gold)]/[0.08] px-4 py-3" style={{ color: "var(--color-text-light-secondary)" }}>
+                <strong className="text-[var(--color-brand-gold)]">Czym są te liczby.</strong>{" "}
+                {legalAtlasMeta.disclaimerShort} Służą do porównania skali między
+                województwami i sądami, nie do wnioskowania o pojedynczej sprawie.
+              </p>
             </div>
           </div>
         </header>
@@ -478,12 +491,12 @@ export default function LegalAtlasPage() {
 
               <div className="p-4 rounded-lg bg-[var(--color-brand-primary)]/5 border-l-4 border-[var(--color-brand-primary)]">
                 <p className="text-xs font-bold uppercase tracking-wider text-[var(--color-brand-primary)] mb-1">
-                  Status: beta
+                  Skąd pochodzą dane
                 </p>
                 <p className="text-sm text-[var(--color-text-secondary)] leading-relaxed">
-                  {legalAtlasMeta.disclaimerShort} Obecna wersja używa publicznych źródeł
-                  (GUS, MS) z ekstrapolacją. Po osiągnięciu n ≥ 10 000 spraw w sieci Danaco Core
-                  przełączamy na pełne dane live.
+                  {legalAtlasMeta.disclaimerShort} Wartości powstają z publicznych
+                  sprawozdań (GUS, Ministerstwo Sprawiedliwości, UOKiK) przez ekstrapolację —
+                  nie pochodzą z pomiaru spraw prowadzonych na platformie.
                 </p>
               </div>
             </div>

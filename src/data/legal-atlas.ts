@@ -148,14 +148,16 @@ export const legalTrends: LegalTrend[] = [
 // ─── META ────────────────────────────────────────────────────────────────
 
 export const legalAtlasMeta = {
-  dataVersion: "Q1 2026 · rev. 2026-04-22",
+  dataVersion: "szacunki na podstawie danych publicznych, stan Q1 2026",
   sources: [
     "Ministerstwo Sprawiedliwości — sprawozdania z działalności sądów",
     "GUS — Rocznik Statystyczny Województw 2025",
     "UOKiK — raporty o klauzulach abuzywnych",
-    "Danaco Core — anonimizowana sieć analityczna (n=5 spraw w beta, plan Q2 2026)",
   ],
   disclaimerShort:
-    "Dane w wersji beta. Pełny dataset (n ≥ 10 000) planowany Q2 2026.",
-  nextUpdate: "2026-04-29",
+    "To są szacunki wyliczone z danych publicznych, a nie pomiar rzeczywistych spraw.",
+  // Data nastepnej aktualizacji byla wpisana na sztywno i minela bez zmiany
+  // danych, przez co strona wygladala na porzucona. Dopoki aktualizacja nie ma
+  // wlasciciela i terminu, uczciwiej nie obiecywac zadnej daty.
+  nextUpdate: null as string | null,
 };

@@ -32,24 +32,24 @@ import { breadcrumbSchema } from "@/lib/schema";
 import { JusticeIcon, StampIcon, ParagraphIcon } from "@/components/icons/LegalIcons";
 
 export const metadata: Metadata = {
-  title: "LexArena",
+  title: "Przygotowanie do rozprawy sądowej z AI — LexArena",
   description:
-    "Przygotuj się do własnej rozprawy z AI-sędzią i AI-przeciwnikiem. Scoring szans, skrypt odpowiedzi, raport PDF. Start Q3 2026 — zapisz się na listę i zgarnij 40% rabatu.",
+    "Idziesz do sądu i chcesz wiedzieć, o co zapytają i co odpowiedzieć? LexArena przeprowadza Cię przez próbną rozprawę z AI, wskazuje słabe punkty i daje skrypt odpowiedzi. Start Q3 2026 — zapisz się na listę (−40%).",
   keywords: [
-    "symulator rozprawy ai",
+    "jak przygotować się do rozprawy sądowej",
     "przygotowanie do rozprawy sądowej",
-    "ai sędzia",
+    "co powiedzieć na rozprawie",
+    "przygotowanie do przesłuchania w sądzie",
+    "pytania sądu na rozprawie",
+    "idę sam do sądu",
+    "trening przed rozprawą",
     "lexarena",
-    "trening procesowy ai",
-    "danaco core lexarena",
-    "symulacja przesłuchania",
-    "przygotowanie świadka ai",
   ],
   alternates: { canonical: "https://e-kancelaria.app/lexarena" },
   openGraph: {
-    title: "LexArena",
+    title: "Przygotowanie do rozprawy z AI — LexArena",
     description:
-      "Trenuj przed własną rozprawą. AI-sędzia, AI-przeciwnik, raport PDF ze szansami na wygraną. Start Q3 2026, early-access 40% rabatu.",
+      "Przećwicz własną rozprawę, zanim się odbędzie. AI zadaje pytania sądu, wskazuje słabe punkty, daje skrypt odpowiedzi. Start Q3 2026, −40% dla zapisanych.",
     url: "https://e-kancelaria.app/lexarena",
     siteName: "e-kancelaria.app",
     locale: "pl_PL",
@@ -59,15 +59,15 @@ export const metadata: Metadata = {
         url: "https://e-kancelaria.app/og-image.png",
         width: 1200,
         height: 630,
-        alt: "LexArena — Symulator Rozprawy AI",
+        alt: "LexArena — przygotowanie do rozprawy sądowej z AI",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "LexArena — Symulator Rozprawy AI",
+    title: "Przygotowanie do rozprawy z AI — LexArena",
     description:
-      "Przygotuj się do rozprawy z AI-sędzią. Scoring szans, raport PDF, skrypt odpowiedzi. Start Q3 2026.",
+      "Przećwicz rozprawę z AI, poznaj pytania sądu i słabe punkty swojej sprawy. Start Q3 2026.",
     images: ["https://e-kancelaria.app/og-image.png"],
   },
 };
@@ -457,6 +457,19 @@ export default function LexArenaPage() {
                   className="inline-flex items-center justify-center gap-2 px-8 py-4 rounded-[var(--radius-button)] border border-white/30 text-white font-semibold text-base hover:bg-white/10 transition-colors"
                 >
                   Zobacz jak działa
+                </a>
+              </div>
+
+              {/* Most do analizy — dla osob z rozprawa na widoku, zanim
+                  LexArena ruszy (Q3 2026). */}
+              <div className="mt-6 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-white/80">
+                <span>Rozprawa już niedługo, a LexArena startuje dopiero w Q3 2026?</span>
+                <a
+                  href="/zgloszenie"
+                  className="inline-flex items-center gap-1 font-semibold text-[var(--color-brand-gold)] hover:underline"
+                >
+                  Zamów analizę sprawy dostępną od razu — od 99 zł
+                  <ArrowRight size={14} />
                 </a>
               </div>
 

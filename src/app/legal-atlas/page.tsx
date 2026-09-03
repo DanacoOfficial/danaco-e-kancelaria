@@ -27,7 +27,7 @@ import { JusticeIcon, ParagraphIcon, StampIcon } from "@/components/icons/LegalI
 export const metadata: Metadata = {
   title: "Legal Atlas — mapa ryzyk prawnych w Polsce",
   description:
-    "Publiczny dashboard ryzyk prawnych w Polsce. Nakazy zapłaty per województwo, wskaźniki przegranych konsumentów, trendy spraw sądowych — aktualizowane tygodniowo.",
+    "Publiczny dashboard ryzyk prawnych w Polsce. Nakazy zapłaty per województwo, wskaźniki przegranych konsumentów, trendy spraw sądowych — oszacowane z publicznych sprawozdań, stan Q1 2026.",
   keywords: [
     "legal atlas polska",
     "statystyki sądów polskich",
@@ -126,10 +126,10 @@ export default function LegalAtlasPage() {
                 className="text-xl leading-relaxed max-w-3xl mb-8"
                 style={{ color: "var(--color-text-light-secondary)" }}
               >
-                Publiczny dashboard aktualizowany tygodniowo. Ile osób w Twoim województwie
-                dostaje nakazy zapłaty? W których sądach konsumenci przegrywają najczęściej?
-                Jakie typy spraw rosną kwartalnie? Zestawienie wyliczone z publicznych
-                rejestrów — GUS, sprawozdania Ministerstwa Sprawiedliwości, raporty UOKiK.
+                Ile osób w Twoim województwie dostaje nakazy zapłaty? W których sądach
+                konsumenci przegrywają najczęściej? Jakie typy spraw rosną kwartalnie?
+                Zestawienie oszacowane na podstawie publicznych sprawozdań — GUS,
+                Ministerstwo Sprawiedliwości, UOKiK.
               </p>
 
               <div className="flex flex-wrap items-center gap-3 text-sm" style={{ color: "var(--color-text-light-muted)" }}>

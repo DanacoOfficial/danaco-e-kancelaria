@@ -67,13 +67,13 @@ const initiatives: Initiative[] = [
     icon: Map,
     kicker: "Dostępne teraz — wersja beta",
     name: "Legal Atlas",
-    tagline: "Mapa ryzyk prawnych w Polsce — w czasie rzeczywistym",
+    tagline: "Mapa ryzyk prawnych w Polsce — oszacowana ze źródeł publicznych",
     description:
-      "Publiczny dashboard aktualizowany co tydzień. Ile osób dostaje nakazy zapłaty w woj. mazowieckim? W których sądach konsumenci przegrywają najczęściej? Jakie typy spraw windykacyjnych rosną w ostatnim kwartale? Dane anonimizowane i zagregowane z sieci Danaco Core — wystawione jako otwarty insight-feed dla obywateli, dziennikarzy, NGO i regulatorów.",
+      "Publiczny dashboard, stan Q1 2026. Ile osób dostaje nakazy zapłaty w woj. mazowieckim? W których sądach konsumenci przegrywają najczęściej? Jakie typy spraw windykacyjnych rosną w ostatnim kwartale? Wartości oszacowane z publicznych sprawozdań GUS, Ministerstwa Sprawiedliwości i UOKiK, nie z pomiaru spraw prowadzonych na platformie — wystawione jako otwarte zestawienie dla obywateli, dziennikarzy, NGO i regulatorów.",
     bullets: [
-      "Dane zanonimizowane zgodnie z RODO",
+      "Bez danych osobowych — wyłącznie wartości zbiorcze",
       "Statystyki per województwo, per typ sprawy, per sąd",
-      "Historical trends — 2 lata danych wstecz",
+      "Porównanie między województwami i sądami",
       "API dla dziennikarzy i NGO (na zapytanie)",
       "Export CSV/JSON dla analityków",
     ],

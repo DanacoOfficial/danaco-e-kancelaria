@@ -11,7 +11,7 @@
  *
  * Modele:
  * - claude-haiku-4-5 — dla Demo + Basic (tanie, szybkie)
- * - claude-sonnet-4-5 — dla Standard+ (wysoka jakość rozumowania prawnego)
+ * - claude-sonnet-5 — dla Standard+ (wysoka jakość rozumowania prawnego)
  */
 
 const ANTHROPIC_API_URL = "https://api.anthropic.com/v1/messages";
@@ -200,12 +200,12 @@ export function parseClaudeOutput<T = unknown>(content: string): T | null {
  * Oblicza koszt wywołania (w USD) na podstawie usage.
  * Stawki:
  * - Haiku 4.5: $1/M input, $5/M output, cache write $1.25/M, cache read $0.10/M
- * - Sonnet 4.5: $3/M input, $15/M output, cache write $3.75/M, cache read $0.30/M
+ * - Sonnet 5: $2/M input, $10/M output, cache write $2.50/M, cache read $0.20/M
  */
 export function estimateCost(model: ClaudeModel, usage: ClaudeResponse["usage"]): number {
   const rates = model === "haiku"
     ? { input: 1, output: 5, cacheWrite: 1.25, cacheRead: 0.10 }
-    : { input: 3, output: 15, cacheWrite: 3.75, cacheRead: 0.30 };
+    : { input: 2, output: 10, cacheWrite: 2.50, cacheRead: 0.20 };
 
   const regularInput = usage.input_tokens;
   const cacheWrite = usage.cache_creation_input_tokens ?? 0;

@@ -11,7 +11,7 @@
  *
  * Modele:
  * - claude-opus-5 — wszystkie analizy spraw, wysilek medium
- * - claude-haiku-4-5 — pozostaje wylacznie dla wyszukiwarki LEX
+ * - claude-haiku-4-5 — wylacznie omowienie trafien w wyszukiwarce Danaco LEX
  *
  * Opus 5 odrzuca temperature, top_p i top_k bledem 400, dlatego zadanie
  * ich nie wysyla. Glebokosc rozumowania ustawia output_config.effort.
@@ -21,11 +21,14 @@
 const ANTHROPIC_API_URL = "https://api.anthropic.com/v1/messages";
 const ANTHROPIC_VERSION = "2023-06-01";
 
-export type ClaudeModel = "opus" | "sonnet";
+export type ClaudeModel = "opus" | "sonnet" | "haiku";
 
 const MODEL_MAP: Record<ClaudeModel, string> = {
   opus: "claude-opus-5",
   sonnet: "claude-sonnet-5",
+  // Haiku sluzy wylacznie wyszukiwarce Danaco LEX — krotkie omowienie trafien,
+  // ktore ma pojawic sie od razu po wynikach. Analiz nie dotyka.
+  haiku: "claude-haiku-4-5",
 };
 
 // Zgodnie z ustawieniem silnika CLI: analizy licza na opusie, sonnet
@@ -114,10 +117,12 @@ export async function callClaude(
     text: userPrompt,
   });
 
+  // Haiku 4.5 nie przyjmuje output_config.effort — zadanie z tym polem konczy
+  // sie bledem. Wysilek dotyczy wylacznie modeli, ktore go obsluguja.
   const body = {
     model: MODEL_MAP[model],
     max_tokens: maxTokens,
-    output_config: { effort: WYSILEK },
+    ...(model === "haiku" ? {} : { output_config: { effort: WYSILEK } }),
     system: systemBlocks,
     messages: [
       {
@@ -216,10 +221,13 @@ export function parseClaudeOutput<T = unknown>(content: string): T | null {
  * Stawki:
  * - Opus 5: $5/M input, $25/M output, cache write $6.25/M, cache read $0.50/M
  * - Sonnet 5: $2/M input, $10/M output, cache write $2.50/M, cache read $0.20/M
+ * - Haiku 4.5: $1/M input, $5/M output, cache write $1.25/M, cache read $0.10/M
  */
 export function estimateCost(model: ClaudeModel, usage: ClaudeResponse["usage"]): number {
   const rates = model === "opus"
     ? { input: 5, output: 25, cacheWrite: 6.25, cacheRead: 0.50 }
+    : model === "haiku"
+    ? { input: 1, output: 5, cacheWrite: 1.25, cacheRead: 0.10 }
     : { input: 2, output: 10, cacheWrite: 2.50, cacheRead: 0.20 };
 
   const regularInput = usage.input_tokens;

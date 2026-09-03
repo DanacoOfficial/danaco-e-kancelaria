@@ -8,6 +8,7 @@ import { handleRequestLink, handleVerify, handleLogout, handleStanSesji } from "
 import { handleMe, handleUserCases, handleUnsubscribeNewsletter, handlePublicUnsubscribe,
   handleProfilZapis, handleNewsletter, handleEksport, handleUsunKonto } from "./routes/users";
 import { handleStatystyki } from "./routes/internal";
+import { handleOmowienieLex } from "./routes/lex-omowienie";
 import { handleAbandonmentRegister, runAbandonmentFollowup } from "./routes/abandonment";
 
 export interface Env {
@@ -61,6 +62,7 @@ const RATE_LIMITS: Record<string, number> = {
   "/users/me/profil": 20,
   "/users/me/eksport": 5,
   "/users/me/usun": 3,
+  "/internal/lex-omowienie": 30,
 };
 
 // Trasy, ktorych naduzycie kosztuje pieniadze albo reputacje nadawcy poczty.
@@ -293,6 +295,10 @@ export default {
     // POST /newsletter/unsubscribe — publiczny z linku w mailu
     else if (path === "/newsletter/unsubscribe" && request.method === "POST") {
       response = await handlePublicUnsubscribe(request, env);
+    }
+    // POST /internal/lex-omowienie — omowienie trafien wyszukiwarki, model Haiku
+    else if (path === "/internal/lex-omowienie" && request.method === "POST") {
+      response = await handleOmowienieLex(request, env);
     }
     else if (path === "/internal/statystyki" && request.method === "GET") {
       response = await handleStatystyki(request, env);

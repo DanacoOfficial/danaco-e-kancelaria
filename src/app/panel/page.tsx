@@ -5,6 +5,7 @@ import { ArrowRight, Mail, Sparkles, Trophy, Clock, FileText, User as UserIcon, 
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import LogoutButton from "./LogoutButton";
+import { adresAdministratora } from "@/lib/admin";
 import UnsubscribeButton from "./UnsubscribeButton";
 import FormularzProfilu, { type DaneProfilu } from "./FormularzProfilu";
 import DaneKonta from "./DaneKonta";
@@ -115,10 +116,11 @@ export default async function PanelPage() {
 
   const cookieHeader = `ek_session=${session.value}`;
 
-  const [user, loyalty, cases] = await Promise.all([
+  const [user, loyalty, cases, admin] = await Promise.all([
     fetchUser(cookieHeader),
     fetchLoyalty(cookieHeader),
     fetchCases(cookieHeader),
+    adresAdministratora(),
   ]);
 
   if (!user) redirect("/zaloguj");
@@ -144,6 +146,14 @@ export default async function PanelPage() {
               >
                 Nowa sprawa <ArrowRight size={14} />
               </Link>
+              {admin && (
+                <Link
+                  href="/panel/statystyki"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-[var(--radius-button)] border border-[var(--color-brand-gold)]/40 text-sm font-semibold text-[var(--color-brand-gold)] hover:bg-[var(--color-brand-gold)]/10 transition-colors"
+                >
+                  Zaplecze
+                </Link>
+              )}
               <LogoutButton />
             </div>
           </div>

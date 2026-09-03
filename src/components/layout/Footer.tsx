@@ -159,7 +159,7 @@ export default function Footer() {
 
               {/* Social proof */}
               <p className="text-sm text-[var(--color-text-light-muted)] mb-5">
-                <span className="text-[var(--color-brand-gold)] font-bold">5 000+</span> przeanalizowanych spraw
+                <span className="text-[var(--color-brand-gold)] font-bold">3,1 mln</span> orzeczeń w bazie prawa
               </p>
 
               {/* Newsletter UI-shell */}

@@ -23,6 +23,9 @@ export interface OdpowiedzCli {
   wynik?: Record<string, unknown>;
   czas_ms?: number;
   model?: string;
+  /** Profil konta abonamentowego, na ktorym liczyl silnik. Sluzy rozlozeniu
+      zuzycia na cztery konta w rotacji — bez tego nie wiadomo, ktore sie konczy. */
+  konto?: string;
 }
 
 export function trybSilnika(env: Env): TrybSilnika {
@@ -73,15 +76,22 @@ export async function wywolajSilnikCli(zadanie: ZadanieCli, env: Env): Promise<O
   }
 }
 
-/** Zapis wyniku rownoleglego do porownania. Nie dotyka tabeli cases. */
+/**
+ * Zapis biegu silnika do `analizy_cli`. Nie dotyka tabeli `cases`.
+ *
+ * Do 03.09.2026 wywolywana byla wylacznie przy niepowodzeniu, wiec udane analizy
+ * nie zostawialy zadnego sladu poza metadanymi sprawy. Nie dalo sie odpowiedziec,
+ * ile trwa przecietna analiza ani ile zuzywa abonamentu — a wlasnie te dwie
+ * liczby rozstrzygaja, czy platny ruch da sie obsluzyc.
+ */
 export async function zapiszPorownanie(
   caseId: string,
   odpowiedz: OdpowiedzCli,
   env: Env,
 ): Promise<void> {
   await env.DB.prepare(
-    `INSERT INTO analizy_cli (case_id, ok, kod, wynik, czas_ms, model, created_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?)`,
+    `INSERT INTO analizy_cli (case_id, ok, kod, wynik, czas_ms, model, konto, created_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
   ).bind(
     caseId,
     odpowiedz.ok ? 1 : 0,
@@ -89,6 +99,7 @@ export async function zapiszPorownanie(
     odpowiedz.wynik ? JSON.stringify(odpowiedz.wynik) : null,
     odpowiedz.czas_ms || null,
     odpowiedz.model || null,
+    odpowiedz.konto || null,
     Date.now(),
   ).run();
 }

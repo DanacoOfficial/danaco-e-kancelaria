@@ -260,7 +260,10 @@ export async function przyjmijWynikCli(
   ctx: ExecutionContext,
 ): Promise<Response> {
   const naglowki = { "Content-Type": "application/json" };
-  let dane: { ok?: boolean; kod?: string; wynik?: Record<string, unknown>; czas_ms?: number };
+  let dane: {
+    ok?: boolean; kod?: string; wynik?: Record<string, unknown>;
+    czas_ms?: number; model?: string; konto?: string;
+  };
   try {
     dane = await request.json();
   } catch {
@@ -274,6 +277,16 @@ export async function przyjmijWynikCli(
       "UPDATE cases SET status = 'completed', result = ?, updated_at = ? WHERE id = ?"
     ).bind(JSON.stringify(w), Date.now(), caseId).run();
     console.log(`Case ${caseId}: wynik z silnika CLI (${dane.czas_ms ?? "?"} ms)`);
+    // Udany bieg tez zostawia slad — inaczej rejestr pokazuje same awarie
+    // i nie wiadomo, ile analiza trwa ani na ktorym koncie sie liczyla.
+    try {
+      await zapiszPorownanie(caseId, {
+        ok: true,
+        czas_ms: dane.czas_ms,
+        model: dane.model,
+        konto: dane.konto,
+      }, env);
+    } catch { /* diagnostyka nie przerywa sprawy */ }
     return new Response(JSON.stringify({ ok: true }), { headers: naglowki });
   }
 

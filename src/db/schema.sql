@@ -141,3 +141,9 @@ CREATE INDEX IF NOT EXISTS funnel_events_czas ON funnel_events (created_at);
 -- uprawnien wymagala wdrozenia zamiast wpisu w bazie.
 -- Wartosci: "klient" (domyslna), "admin".
 ALTER TABLE users ADD COLUMN rola TEXT NOT NULL DEFAULT 'klient';
+
+-- Konto abonamentowe, na ktorym liczyl silnik CLI. Dodane 03.09.2026 razem
+-- z zapisem udanych biegow: do tej pory rejestr zbieral wylacznie awarie,
+-- wiec nie dalo sie odpowiedziec, ile trwa przecietna analiza ani ktore
+-- z czterech kont w rotacji zbliza sie do limitu tygodniowego.
+ALTER TABLE analizy_cli ADD COLUMN konto TEXT;

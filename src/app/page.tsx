@@ -21,6 +21,7 @@ const SocialProof   = dynamic(() => import("@/components/landing/SocialProof"));
 const LocalSeoLinks = dynamic(() => import("@/components/landing/LocalSeoLinks"));
 const FAQSection    = dynamic(() => import("@/components/landing/FAQSection"));
 const FinalCTA      = dynamic(() => import("@/components/landing/FinalCTA"));
+const HomeSzukaj    = dynamic(() => import("@/components/landing/HomeSzukaj"));
 
 export const metadata: Metadata = {
   title: "Pomoc prawna online",
@@ -53,6 +54,7 @@ export default function HomePage() {
         <HeroSection />
         <HowItWorks />
         <WhatYouGet />
+        <HomeSzukaj />
         <ForYouIf />
         <CaseTypesGrid />
         <Pricing />

@@ -29,7 +29,7 @@ export default async function StronaWyszukiwarki({ searchParams }: Props) {
     <>
       <Navbar />
       <main id="main-content" className="flex-1 bg-[var(--color-bg-page)] pt-24 pb-20">
-        <div className="mx-auto max-w-[var(--container-default)] px-6">
+        <div className="mx-auto max-w-4xl px-6">
           <Link
             href="/przepisy"
             className="inline-flex items-center gap-1.5 text-sm text-[var(--color-text-muted)] hover:text-[var(--color-brand-primary)] transition-colors mb-6"

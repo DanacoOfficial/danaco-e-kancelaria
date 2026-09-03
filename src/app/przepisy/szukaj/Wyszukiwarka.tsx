@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
   Search, Loader2, X, BookOpen, Scale, MessageSquareQuote,
-  GitBranch, ArrowRight, Sparkles, Type,
+  GitBranch, ArrowRight, Sparkles, Type, Wand2,
 } from "lucide-react";
 import type { WynikSzukania } from "@/lib/przepisy";
 
@@ -133,6 +133,9 @@ export default function Wyszukiwarka({ zapytaniePoczatkowe }: { zapytaniePoczatk
   const [zakladka, setZakladka] = useState<Zakladka>("wszystko");
   const poleRef = useRef<HTMLInputElement>(null);
   const biegRef = useRef(0);
+  const [asystent, setAsystent] = useState<string>("");
+  const [asystentLad, setAsystentLad] = useState(false);
+  const [asystentBlad, setAsystentBlad] = useState("");
 
   const szukaj = useCallback(async (q: string) => {
     const czyste = q.trim();
@@ -144,6 +147,7 @@ export default function Wyszukiwarka({ zapytaniePoczatkowe }: { zapytaniePoczatk
     const bieg = ++biegRef.current;
     setLadowanie(true);
     setBlad("");
+    setAsystent(""); setAsystentBlad("");
     try {
       const res = await fetch("/api/przepisy/szukaj", {
         method: "POST",
@@ -175,6 +179,34 @@ export default function Wyszukiwarka({ zapytaniePoczatkowe }: { zapytaniePoczatk
     if (zapytaniePoczatkowe.trim().length >= 3) void szukaj(zapytaniePoczatkowe);
     else poleRef.current?.focus();
   }, [zapytaniePoczatkowe, szukaj]);
+
+  async function zapytajAsystenta() {
+    if (!wynik) return;
+    setAsystentLad(true);
+    setAsystentBlad("");
+    // Do asystenta idzie tylko to, co baza juz zwrocila — po kilka trafien
+    // z kazdej kategorii, z etykieta i migawka. Model orientuje w wynikach,
+    // nie siega poza nie.
+    const trafienia = [
+      ...wynik.przepisy.slice(0, 4).map((p) => ({ typ: "przepis", etykieta: `Art. ${p.numer} ${p.akt_skrot}`, migawka: p.migawka })),
+      ...wynik.orzecznictwo.slice(0, 4).map((o) => ({ typ: "orzeczenie", etykieta: o.sygnatura, migawka: o.teza || o.migawka })),
+      ...wynik.komentarze.slice(0, 2).map((k) => ({ typ: "komentarz", etykieta: `${k.kodeks ?? ""} ${k.numer_artykulu ? "art. " + k.numer_artykulu : ""}`.trim(), migawka: k.migawka })),
+    ];
+    try {
+      const res = await fetch("/api/przepisy/asystent", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ zapytanie: wynik.fraza, trafienia }),
+      });
+      const d = (await res.json().catch(() => ({}))) as { ok?: boolean; odpowiedz?: string; error?: string };
+      if (!d.ok || !d.odpowiedz) setAsystentBlad(d.error || "Asystent nie odpowiedział.");
+      else setAsystent(d.odpowiedz);
+    } catch {
+      setAsystentBlad("Brak połączenia z asystentem.");
+    } finally {
+      setAsystentLad(false);
+    }
+  }
 
   function wyslij(e: React.FormEvent) {
     e.preventDefault();
@@ -272,6 +304,42 @@ export default function Wyszukiwarka({ zapytaniePoczatkowe }: { zapytaniePoczatk
         <div className="flex items-center gap-3 text-sm text-[var(--color-text-muted)] py-10 justify-center">
           <Loader2 size={18} className="animate-spin" />
           Przeszukuję bazę — przepisy, orzecznictwo, komentarze i linie orzecznicze…
+        </div>
+      )}
+
+      {wynik && !ladowanie && razem > 0 && (
+        <div className="mb-6 rounded-[var(--radius-card)] border border-[var(--color-brand-primary)]/25 bg-[var(--color-brand-50)] p-4">
+          {!asystent && !asystentLad && !asystentBlad && (
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <p className="text-sm text-[var(--color-text-secondary)] flex items-center gap-2">
+                <Wand2 size={16} className="text-[var(--color-brand-primary)]" aria-hidden="true" />
+                Nie wiesz, który wynik jest na temat? Asystent podpowie w kilku słowach.
+              </p>
+              <button
+                onClick={zapytajAsystenta}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-[var(--radius-button)] bg-[var(--color-brand-primary)] text-white text-sm font-semibold hover:bg-[var(--color-brand-primary-hover)] transition-colors whitespace-nowrap"
+              >
+                <Wand2 size={15} aria-hidden="true" /> Zapytaj asystenta
+              </button>
+            </div>
+          )}
+          {asystentLad && (
+            <p className="text-sm text-[var(--color-text-secondary)] flex items-center gap-2">
+              <Loader2 size={16} className="animate-spin" /> Asystent czyta wyniki…
+            </p>
+          )}
+          {asystent && (
+            <div className="flex items-start gap-2.5">
+              <Wand2 size={16} className="text-[var(--color-brand-primary)] mt-0.5 shrink-0" aria-hidden="true" />
+              <div>
+                <p className="text-sm leading-relaxed text-[var(--color-text-primary)]">{asystent}</p>
+                <p className="text-xs text-[var(--color-text-muted)] mt-1.5">
+                  Wskazówka asystenta na podstawie powyższych trafień — to nie porada prawna.
+                </p>
+              </div>
+            </div>
+          )}
+          {asystentBlad && <p className="text-sm text-[var(--color-error)]">{asystentBlad}</p>}
         </div>
       )}
 

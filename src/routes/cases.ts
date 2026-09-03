@@ -24,6 +24,7 @@ export async function handleCreateCase(request: Request, env: Env): Promise<Resp
       fileKeys?: string[];
       plan?: string;
       addons?: string[];
+      fingerprint?: string;
     };
 
     // Walidacja wymaganych pól
@@ -51,6 +52,24 @@ export async function handleCreateCase(request: Request, env: Env): Promise<Resp
       return json({ error: "Za dużo plików" }, 400);
     }
 
+    // Demo przysluguje raz na uzytkownika. Wykrywanie po adresie e-mail, adresie IP
+    // i odcisku urzadzenia — trafienie w ktorekolwiek blokuje kolejne Demo.
+    const emailLc = body.email.trim().toLowerCase();
+    const ip = request.headers.get("cf-connecting-ip") || "";
+    const fp = typeof body.fingerprint === "string" ? body.fingerprint.slice(0, 128) : "";
+    if ((body.plan || "basic") === "demo") {
+      const warunki: string[] = ["email = ?"];
+      const wartosci: string[] = [emailLc];
+      if (ip) { warunki.push("ip = ?"); wartosci.push(ip); }
+      if (fp) { warunki.push("fingerprint = ?"); wartosci.push(fp); }
+      const juz = await env.DB.prepare(
+        `SELECT 1 FROM demo_uzycia WHERE ${warunki.join(" OR ")} LIMIT 1`
+      ).bind(...wartosci).first();
+      if (juz) {
+        return json({ error: "Bezpłatne Demo zostało już wykorzystane. Wybierz pakiet płatny.", kod: "demo_wykorzystane" }, 409);
+      }
+    }
+
     const id = crypto.randomUUID();
     // 32-bytowy access token dla zabezpieczenia GET /cases/:id
     const tokenBytes = new Uint8Array(32);
@@ -74,6 +93,12 @@ export async function handleCreateCase(request: Request, env: Env): Promise<Resp
       now,
       now
     ).run();
+
+    if ((body.plan || "basic") === "demo") {
+      await env.DB.prepare(
+        "INSERT INTO demo_uzycia (email, ip, fingerprint, case_id, created_at) VALUES (?, ?, ?, ?, ?)"
+      ).bind(emailLc, ip || null, fp || null, id, now).run();
+    }
 
     return json({ caseId: id, accessToken });
   } catch (err) {
@@ -141,7 +166,7 @@ export async function handleGetCase(sessionId: string, env: Env, request?: Reque
 
       return json({
         status: "completed",
-        result: JSON.parse(row.result as string)
+        result: zaslonMeta(JSON.parse(row.result as string))
       });
     }
 
@@ -217,4 +242,19 @@ function json(data: unknown, status = 200): Response {
     status,
     headers: { "Content-Type": "application/json" }
   });
+}
+
+
+// Zdejmuje z wyniku wewnetrzne dane audytowe (_meta) przed wydaniem klientowi.
+// Nazwa modelu, konto, silnik i sesja to informacje serwerowe, nie dla klienta.
+function zaslonMeta(wynik: unknown): unknown {
+  if (!wynik || typeof wynik !== "object") return wynik;
+  const w = wynik as Record<string, unknown>;
+  const meta = w._meta as Record<string, unknown> | undefined;
+  if (!meta) return w;
+  const bezpieczne: Record<string, unknown> = {};
+  for (const k of ["legalDataDate", "generatedAt", "hasRag", "confidence", "confidenceNote"]) {
+    if (meta[k] !== undefined) bezpieczne[k] = meta[k];
+  }
+  return { ...w, _meta: bezpieczne };
 }

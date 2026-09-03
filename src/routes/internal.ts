@@ -1,7 +1,7 @@
 /**
  * Internal endpointy — wymagają X-Worker-Secret (call z Next.js API routes).
  *
- *   POST /internal/loyalty-discount
+ *   GET  /internal/statystyki — zestawienie dla zaplecza witryny
  *     { email, baseAmount }  // baseAmount w groszach
  *     → { finalAmount, discountGrosze, discountPercent, tier, applied, reason }
  *
@@ -15,100 +15,71 @@
 
 import { Env } from "../index";
 
-const ACTIVE_WINDOW_MS = 365 * 24 * 60 * 60 * 1000;
-const SYMBOLIC_PRICE_GROSZE = 100; // 1 zł — min. Stripe amount
+function json(body: unknown, status = 200): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { "Content-Type": "application/json" },
+  });
+}
 
-export async function handleLoyaltyDiscount(request: Request, env: Env): Promise<Response> {
-  // Weryfikacja shared secret
+
+// ─── GET /internal/statystyki ──────────────────────────────────────────
+// Zestawienie stanu sprzedaży dla zaplecza. Bez danych osobowych: adresy
+// e-mail i treści spraw zostają w bazie, na zewnątrz idą liczby i statusy.
+export async function handleStatystyki(request: Request, env: Env): Promise<Response> {
   const provided = request.headers.get("X-Worker-Secret");
   if (!provided || provided !== env.WORKER_SECRET) {
     return json({ error: "Unauthorized" }, 401);
   }
 
-  let input: { email?: string; baseAmount?: number };
-  try {
-    input = await request.json();
-  } catch {
-    return json({ error: "Invalid JSON" }, 400);
-  }
+  const [wgStatusu, wgPakietu, ogolem, ostatnie, porzucone, wgKroku] = await Promise.all([
+    env.DB.prepare("SELECT status, COUNT(*) AS n FROM cases GROUP BY status").all<{ status: string; n: number }>(),
+    env.DB.prepare("SELECT plan, COUNT(*) AS n FROM cases GROUP BY plan").all<{ plan: string; n: number }>(),
+    env.DB.prepare(
+      `SELECT COUNT(*) AS spraw,
+              SUM(CASE WHEN stripe_session_id IS NOT NULL AND stripe_session_id != '' THEN 1 ELSE 0 END) AS oplaconych
+       FROM cases`,
+    ).first<{ spraw: number; oplaconych: number }>(),
+    env.DB.prepare(
+      `SELECT id, status, plan, category, created_at,
+              (stripe_session_id IS NOT NULL AND stripe_session_id != '') AS oplacona
+       FROM cases ORDER BY created_at DESC LIMIT 15`,
+    ).all<{ id: string; status: string; plan: string; category: string; created_at: number; oplacona: number }>(),
+    env.DB.prepare("SELECT COUNT(*) AS n FROM abandonment WHERE status != 'recovered'").first<{ n: number }>(),
+    // Na ktorym kroku formularza ludzie odpadaja — jedyne zrodlo, ktore to
+    // widzi, bo dzienniki serwera koncza sie na wejsciu na strone.
+    env.DB.prepare(
+      "SELECT step, COUNT(*) AS n FROM abandonment GROUP BY step ORDER BY step",
+    ).all<{ step: number; n: number }>(),
+  ]);
 
-  const email = (input.email || "").trim().toLowerCase();
-  const baseAmount = Number(input.baseAmount || 0);
-  if (!email || baseAmount <= 0 || !Number.isInteger(baseAmount)) {
-    return json({ error: "Invalid input" }, 400);
-  }
+  const naMape = (r: { results?: Array<Record<string, unknown>> }, klucz: string) => {
+    const out: Record<string, number> = {};
+    for (const w of r.results ?? []) out[String(w[klucz] ?? "?")] = Number(w.n ?? 0);
+    return out;
+  };
 
-  const user = await env.DB
-    .prepare("SELECT id, paid_cases_count, last_active_at FROM users WHERE email = ?")
-    .bind(email)
-    .first<{ id: string; paid_cases_count: number; last_active_at: number | null }>();
-
-  // Brak usera = pierwsza sprawa = bez zniżki
-  if (!user) {
-    return json({
-      finalAmount: baseAmount,
-      discountGrosze: 0,
-      discountPercent: 0,
-      tier: null,
-      applied: false,
-      reason: "no_user",
-    });
-  }
-
-  const isActive = user.last_active_at && Date.now() - user.last_active_at < ACTIVE_WINDOW_MS;
-  if (!isActive) {
-    return json({
-      finalAmount: baseAmount,
-      discountGrosze: 0,
-      discountPercent: 0,
-      tier: null,
-      applied: false,
-      reason: "inactive_account",
-    });
-  }
-
-  const position = user.paid_cases_count + 1;
-  const mod = position % 10;
-
-  if (mod === 5) {
-    const discountGrosze = Math.floor(baseAmount / 2);
-    return json({
-      finalAmount: baseAmount - discountGrosze,
-      discountGrosze,
-      discountPercent: 50,
-      tier: "half",
-      applied: true,
-      reason: `position_${position}`,
-    });
-  }
-
-  if (mod === 0) {
-    // 10. sprawa = symboliczne 1 zł (minimum Stripe)
-    const finalAmount = Math.min(baseAmount, SYMBOLIC_PRICE_GROSZE);
-    const discountGrosze = baseAmount - finalAmount;
-    return json({
-      finalAmount,
-      discountGrosze,
-      discountPercent: Math.round((discountGrosze / baseAmount) * 100),
-      tier: "symbolic",
-      applied: true,
-      reason: `position_${position}`,
-    });
-  }
+  const spraw = ogolem?.spraw ?? 0;
+  const oplaconych = ogolem?.oplaconych ?? 0;
 
   return json({
-    finalAmount: baseAmount,
-    discountGrosze: 0,
-    discountPercent: 0,
-    tier: null,
-    applied: false,
-    reason: `position_${position}_no_reward`,
-  });
-}
-
-function json(body: unknown, status = 200): Response {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { "Content-Type": "application/json" },
+    spraw,
+    wgStatusu: naMape(wgStatusu, "status"),
+    wgPakietu: naMape(wgPakietu, "plan"),
+    oplaconych,
+    bezPlatnosci: spraw - oplaconych,
+    porzucone: porzucone?.n ?? 0,
+    porzuceniaWgKroku: (wgKroku.results ?? []).map((r) => ({
+      krok: Number(r.step ?? 0),
+      ile: Number(r.n ?? 0),
+    })),
+    ostatnie: (ostatnie.results ?? []).map((c) => ({
+      id: String(c.id).slice(0, 8),
+      status: c.status,
+      plan: c.plan,
+      category: c.category,
+      created_at: c.created_at,
+      oplacona: !!c.oplacona,
+    })),
   });
 }

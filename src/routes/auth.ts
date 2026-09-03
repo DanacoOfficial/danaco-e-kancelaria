@@ -21,6 +21,7 @@ import {
   signJwt,
   sessionCookie,
   clearSessionCookie,
+  authenticate,
 } from "../lib/auth";
 import { sendEmail } from "../lib/resend";
 import {
@@ -256,6 +257,22 @@ export async function handleLogout(_request: Request, _env: Env): Promise<Respon
     headers: {
       "Content-Type": "application/json",
       "Set-Cookie": clearSessionCookie(),
+    },
+  });
+}
+
+
+// ─── GET /auth/stan ────────────────────────────────────────────────────
+// Lekkie pytanie „czy jestem zalogowany" dla paska nawigacji. Zawsze 200,
+// zeby brak sesji u gościa nie zapalal bledu w konsoli przegladarki przy
+// kazdym otwarciu strony. Nie zwraca zadnych danych konta.
+export async function handleStanSesji(request: Request, env: Env): Promise<Response> {
+  const payload = await authenticate(request, env.JWT_SECRET);
+  return new Response(JSON.stringify({ zalogowany: !!payload }), {
+    status: 200,
+    headers: {
+      "Content-Type": "application/json",
+      "Cache-Control": "no-store",
     },
   });
 }

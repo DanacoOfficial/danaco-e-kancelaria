@@ -5,9 +5,9 @@ import { analyzeCase, przyjmijWynikCli } from "./routes/analyze";
 import { handleIngest } from "./routes/ingest";
 import { runScheduledUpdate } from "./routes/cron-update";
 import { handleRequestLink, handleVerify, handleLogout, handleStanSesji } from "./routes/auth";
-import { handleMe, handleLoyalty, handleUserCases, handleUnsubscribeNewsletter, handlePublicUnsubscribe,
+import { handleMe, handleUserCases, handleUnsubscribeNewsletter, handlePublicUnsubscribe,
   handleProfilZapis, handleNewsletter, handleEksport, handleUsunKonto } from "./routes/users";
-import { handleLoyaltyDiscount, handleStatystyki } from "./routes/internal";
+import { handleStatystyki } from "./routes/internal";
 import { handleAbandonmentRegister, runAbandonmentFollowup } from "./routes/abandonment";
 
 export interface Env {
@@ -272,9 +272,6 @@ export default {
     else if (path === "/users/me" && request.method === "GET") {
       response = await handleMe(request, env);
     }
-    else if (path === "/users/me/loyalty" && request.method === "GET") {
-      response = await handleLoyalty(request, env);
-    }
     else if (path === "/users/me/cases" && request.method === "GET") {
       response = await handleUserCases(request, env);
     }
@@ -297,12 +294,8 @@ export default {
     else if (path === "/newsletter/unsubscribe" && request.method === "POST") {
       response = await handlePublicUnsubscribe(request, env);
     }
-    // POST /internal/loyalty-discount — wymaga X-Worker-Secret
     else if (path === "/internal/statystyki" && request.method === "GET") {
       response = await handleStatystyki(request, env);
-    }
-    else if (path === "/internal/loyalty-discount" && request.method === "POST") {
-      response = await handleLoyaltyDiscount(request, env);
     }
     // POST /abandonment/register — niedokończone zgłoszenia, follow-up po 24h
     else if (path === "/abandonment/register" && request.method === "POST") {

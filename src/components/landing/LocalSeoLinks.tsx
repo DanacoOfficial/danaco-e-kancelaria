@@ -21,6 +21,24 @@ import { topics } from "@/data/topics";
  * Kategorie spadki, prawo-pracy i pisma-procesowe nie dostawały z tej sekcji
  * ani jednego odsyłacza.
  */
+const WIDOCZNYCH_MIAST = 10;
+const WIDOCZNYCH_W_TEMACIE = 4;
+const ODSYLACZY_W_TEMACIE = 8;
+
+function KafelMiasta({ slug, nazwa }: { slug: string; nazwa: string }) {
+  return (
+    <Link
+      href={`/miasta/${slug}`}
+      className="group flex items-center gap-2 px-3 py-2.5 rounded-[var(--radius-button)] bg-white border border-[var(--color-border-subtle)] hover:border-[var(--color-brand-primary)] hover:shadow-sm transition"
+    >
+      <MapPin size={14} className="shrink-0 text-[var(--color-brand-primary)] opacity-60 group-hover:opacity-100" />
+      <span className="text-sm font-semibold text-[var(--color-text-primary)] group-hover:text-[var(--color-brand-primary)]">
+        {nazwa}
+      </span>
+    </Link>
+  );
+}
+
 export default function LocalSeoLinks() {
   const featuredTopics = topics; // wszystkie 7 kategorii — komentarz nizej deklarowal to od poczatku
 
@@ -41,24 +59,28 @@ export default function LocalSeoLinks() {
           </p>
         </div>
 
-        {/* Cities grid */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 mb-12">
-          {cities.map((city) => (
-            <Link
-              key={city.slug}
-              href={`/miasta/${city.slug}`}
-              className="group flex items-center gap-2 px-3 py-2.5 rounded-[var(--radius-button)] bg-white border border-[var(--color-border-subtle)] hover:border-[var(--color-brand-primary)] hover:shadow-sm transition"
-            >
-              <MapPin
-                size={14}
-                className="shrink-0 text-[var(--color-brand-primary)] opacity-60 group-hover:opacity-100"
-              />
-              <span className="text-sm font-semibold text-[var(--color-text-primary)] group-hover:text-[var(--color-brand-primary)]">
-                {city.name}
-              </span>
-            </Link>
+        {/* Kafle miast — dziesiec widocznych, reszta na zadanie.
+            Element details chowa wizualnie, ale zostawia odsylacze w kodzie
+            strony: cala sekcja istnieje po to, zeby przekazywac wage stronom
+            miejskim, wiec usuniecie ich z dokumentu zniweczyloby jej cel. */}
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 mb-4">
+          {cities.slice(0, WIDOCZNYCH_MIAST).map((city) => (
+            <KafelMiasta key={city.slug} slug={city.slug} nazwa={city.name} />
           ))}
         </div>
+        {cities.length > WIDOCZNYCH_MIAST && (
+          <details className="mb-12 group/miasta">
+            <summary className="cursor-pointer list-none inline-flex items-center gap-1.5 text-sm font-medium text-[var(--color-brand-primary)] hover:underline">
+              Pokaż pozostałe {cities.length - WIDOCZNYCH_MIAST} miast
+              <ArrowRight size={14} className="transition-transform group-open/miasta:rotate-90" />
+            </summary>
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 mt-3">
+              {cities.slice(WIDOCZNYCH_MIAST).map((city) => (
+                <KafelMiasta key={city.slug} slug={city.slug} nazwa={city.name} />
+              ))}
+            </div>
+          </details>
+        )}
 
         {/* Featured topic + city combinations — direct links to deep pages */}
         <div className="mb-10">
@@ -72,7 +94,7 @@ export default function LocalSeoLinks() {
                   {topic.name}
                 </p>
                 <ul className="space-y-1.5">
-                  {cities.slice(0, 8).map((city) => (
+                  {cities.slice(0, WIDOCZNYCH_W_TEMACIE).map((city) => (
                     <li key={city.slug}>
                       <Link
                         href={`/${topic.slug}/${city.slug}`}
@@ -83,6 +105,23 @@ export default function LocalSeoLinks() {
                     </li>
                   ))}
                 </ul>
+                <details className="mt-1.5">
+                  <summary className="cursor-pointer list-none text-xs font-medium text-[var(--color-text-muted)] hover:text-[var(--color-brand-primary)]">
+                    jeszcze {ODSYLACZY_W_TEMACIE - WIDOCZNYCH_W_TEMACIE}
+                  </summary>
+                  <ul className="space-y-1.5 mt-1.5">
+                    {cities.slice(WIDOCZNYCH_W_TEMACIE, ODSYLACZY_W_TEMACIE).map((city) => (
+                      <li key={city.slug}>
+                        <Link
+                          href={`/${topic.slug}/${city.slug}`}
+                          className="text-sm text-[var(--color-text-secondary)] hover:text-[var(--color-brand-primary)] hover:underline"
+                        >
+                          {topic.shortName} {city.name}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </details>
                 <Link
                   href="/uslugi"
                   className="mt-2 inline-block text-xs font-medium text-[var(--color-brand-primary)] hover:underline"

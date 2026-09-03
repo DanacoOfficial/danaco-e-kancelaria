@@ -11,6 +11,45 @@ import dynamic from "next/dynamic";
 
 const LINK_CLASS = "text-sm text-[var(--color-text-light-muted)] hover:text-[var(--color-text-light)] transition-colors py-0.5 inline-block text-left";
 
+// Ile pozycji widac, zanim kolumna sie zwinie. Szesc, bo tyle ma najkrotsza
+// kolumna stopki — dzieki temu wszystkie konczą sie na tej samej wysokosci,
+// a nadmiar chowa sie za rozwinieciem zamiast ciagnac stopke w dol.
+const WIDOCZNYCH_W_KOLUMNIE = 6;
+
+/** Kolumna odsylaczy zrownana do pozostalych, z nadmiarem na zadanie. */
+function KolumnaOdsylaczy({
+  tytul,
+  pozycje,
+}: {
+  tytul: string;
+  pozycje: Array<{ klucz: string; element: React.ReactNode }>;
+}) {
+  const [rozwinieta, setRozwinieta] = useState(false);
+  const ukryte = pozycje.length - WIDOCZNYCH_W_KOLUMNIE;
+  return (
+    <div>
+      <h3 className="text-base font-bold uppercase tracking-wider text-[var(--color-brand-gold)] mb-4">{tytul}</h3>
+      <ul className="space-y-2">
+        {pozycje.map((p, i) => (
+          <li key={p.klucz} className={!rozwinieta && i >= WIDOCZNYCH_W_KOLUMNIE ? "hidden" : ""}>
+            {p.element}
+          </li>
+        ))}
+      </ul>
+      {ukryte > 0 && (
+        <button
+          onClick={() => setRozwinieta(!rozwinieta)}
+          aria-expanded={rozwinieta}
+          className="mt-2 inline-flex items-center gap-1 text-sm text-[var(--color-brand-gold)] hover:text-[var(--color-brand-gold-hover)] transition-colors"
+        >
+          {rozwinieta ? "Pokaż mniej" : `Pokaż więcej (${ukryte})`}
+          <ChevronDown size={14} className={`transition-transform duration-300 ${rozwinieta ? "rotate-180" : ""}`} />
+        </button>
+      )}
+    </div>
+  );
+}
+
 // ── Section data ──────────────────────────────────────────────────────
 const FIRMA_LINKS = [
   { label: "O nas", type: "link" as const, href: "/o-nas" },
@@ -31,8 +70,8 @@ const PLATFORMA_LINKS = [
   { label: "Wszystkie usługi", href: "/uslugi" },
   { label: "Konsultacja ekspercka", href: "/konsultacja" },
   { label: "Poradniki prawne", href: "/porady" },
-  { label: "Baza przepisów", href: "/przepisy" },
-  { label: "Wyszukiwarka prawa", href: "/przepisy/szukaj" },
+  { label: "Danaco LEX — baza prawa", href: "/przepisy" },
+  { label: "Danaco LEX — wyszukiwarka", href: "/przepisy/szukaj" },
   { label: "Biblioteka Precedensów", href: "/precedensy" },
   { label: "Legal Atlas", href: "/legal-atlas" },
   { label: "LexArena (wkrótce)", href: "/lexarena" },
@@ -230,31 +269,23 @@ export default function Footer() {
                 )}
               </div>
 
-              {/* Firma */}
-              <div>
-                <h3 className="text-base font-bold uppercase tracking-wider text-[var(--color-brand-gold)] mb-4">Firma</h3>
-                <ul className="space-y-2">
-                  {FIRMA_LINKS.map((l) => (
-                    <li key={l.label}>
-                      {l.type === "link" ? (
-                        <Link href={l.href!} className={LINK_CLASS}>{l.label}</Link>
-                      ) : (
-                        <button onClick={() => openLegal(l.panel!)} className={LINK_CLASS}>{l.label}</button>
-                      )}
-                    </li>
-                  ))}
-                </ul>
-              </div>
+              <KolumnaOdsylaczy
+                tytul="Firma"
+                pozycje={FIRMA_LINKS.map((l) => ({
+                  klucz: l.label,
+                  element: l.type === "link"
+                    ? <Link href={l.href!} className={LINK_CLASS}>{l.label}</Link>
+                    : <button onClick={() => openLegal(l.panel!)} className={LINK_CLASS}>{l.label}</button>,
+                }))}
+              />
 
-              {/* Platforma */}
-              <div>
-                <h3 className="text-base font-bold uppercase tracking-wider text-[var(--color-brand-gold)] mb-4">Platforma</h3>
-                <ul className="space-y-2">
-                  {PLATFORMA_LINKS.map((l) => (
-                    <li key={l.href}><Link href={l.href} className={LINK_CLASS}>{l.label}</Link></li>
-                  ))}
-                </ul>
-              </div>
+              <KolumnaOdsylaczy
+                tytul="Platforma"
+                pozycje={PLATFORMA_LINKS.map((l) => ({
+                  klucz: l.href,
+                  element: <Link href={l.href} className={LINK_CLASS}>{l.label}</Link>,
+                }))}
+              />
 
               {/* Polityka */}
               <div>

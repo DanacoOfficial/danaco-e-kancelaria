@@ -50,6 +50,7 @@ export interface StanSprzedazy {
   bezPlatnosci: number;
   ostatnie: Array<{ id: string; status: string; plan: string; category: string; created_at: number; oplacona: boolean }>;
   porzucone: number;
+  porzuceniaWgKroku?: Array<{ krok: number; ile: number }>;
 }
 
 export async function pobierzSprzedaz(): Promise<StanSprzedazy | null> {

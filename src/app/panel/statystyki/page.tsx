@@ -22,6 +22,13 @@ function data(ms: number): string {
   return new Date(ms).toLocaleDateString("pl-PL", { day: "2-digit", month: "2-digit", year: "numeric" });
 }
 
+// Kroki kreatora zgłoszenia — numeracja z formularza.
+const KROKI: Record<number, string> = {
+  0: "Krok 1 — rodzaj sprawy",
+  1: "Krok 2 — szczegóły i dokumenty",
+  2: "Krok 3 — wybór pakietu i płatność",
+};
+
 const ETYKIETY_STATUSU: Record<string, string> = {
   completed: "zakończone",
   analyzing: "w analizie",
@@ -153,6 +160,21 @@ export default async function StronaStatystyk() {
                   { nazwa: "Opłacone", wartosc: platnosci?.oplaconych ?? sprzedaz?.oplaconych ?? 0, opis: "płatności zaksięgowane" },
                 ]}
               />
+              {sprzedaz?.porzuceniaWgKroku && sprzedaz.porzuceniaWgKroku.length > 0 && (
+                <div className="mt-6 pt-5 border-t border-[var(--color-border-subtle)]">
+                  <p className="text-xs uppercase tracking-wide text-[var(--color-text-muted)] mb-2">
+                    Gdzie ludzie porzucają formularz
+                  </p>
+                  <ul className="space-y-1.5">
+                    {sprzedaz.porzuceniaWgKroku.map((k) => (
+                      <li key={k.krok} className="flex justify-between text-sm">
+                        <span>{KROKI[k.krok] ?? `Krok ${k.krok}`}</span>
+                        <span className="tabular-nums font-medium">{k.ile}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
               {sumaKasaBlad > 0 && (
                 <p className="mt-4 text-sm text-[var(--color-error)]">
                   {sumaKasaBlad} nieudanych prób utworzenia płatności — sprawdź dziennik aplikacji.

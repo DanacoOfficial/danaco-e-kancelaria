@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { wyslijFormularz } from "@/lib/poczta";
 import { z } from "zod/v4";
 
 export const runtime = "nodejs";
@@ -34,21 +35,28 @@ export async function POST(request: NextRequest) {
 
     const { name, email, company, phone, type, message } = parsed.data;
 
-    // Log do serwera — gdy backend email będzie gotowy, zastąpić wysyłką
-    console.log("B2B contact request:", {
-      name,
-      email,
-      company,
-      phone: phone || "-",
-      type,
-      message: message.slice(0, 100) + (message.length > 100 ? "..." : ""),
-      timestamp: new Date().toISOString(),
-    });
-
-    // TODO: Gdy będzie backend email (np. Resend, Postmark), wyślij:
-    // - email do support@e-kancelaria.app lub kancelarie@/b2b@ w zależności od type
-    // - email potwierdzający do klienta
-
+    // Zgłoszenie idzie mostem do zaplecza, które nadaje pocztę. Wcześniej
+    // trafiało wyłącznie do dziennika serwera — nadawca widział potwierdzenie,
+    // a wiadomość nie docierała do nikogo.
+    const wynik = await wyslijFormularz(
+      "kontakt-b2b",
+      `Zapytanie B2B (${type}) — ${company}`,
+      {
+        "Imię i nazwisko": name,
+        "Email": email,
+        "Firma": company,
+        "Telefon": phone || "-",
+        "Rodzaj zapytania": type,
+        "Wiadomość": message,
+      },
+    );
+    if (!wynik.ok) {
+      console.error("[kontakt-b2b] wysyłka nieudana:", wynik.kod);
+      return NextResponse.json(
+        { error: "Nie udało się wysłać wiadomości. Napisz na b2b@e-kancelaria.app" },
+        { status: 502 },
+      );
+    }
     return NextResponse.json({ received: true });
   } catch (err) {
     console.error("B2B contact error:", err instanceof Error ? err.message : String(err));

@@ -98,7 +98,7 @@ export const cities: City[] = [
       address: "ul. Przy Rondzie 7",
       postalCode: "31-547 Kraków",
       phone: "12 619 50 00",
-      website: "https://krakow-srodmiescie.sr.gov.pl",
+      website: "https://www.gov.pl/web/sprawiedliwosc/znajdz-wybrany-sad-powszechny",
     },
     sadOkregowy: {
       name: "Sąd Okręgowy w Krakowie",
@@ -173,7 +173,7 @@ export const cities: City[] = [
       address: "ul. 3 Maja 9A",
       postalCode: "80-802 Gdańsk",
       phone: "58 321 31 00",
-      website: "https://gdansk-srodmiescie.sr.gov.pl",
+      website: "https://www.gov.pl/web/sprawiedliwosc/znajdz-wybrany-sad-powszechny",
     },
     sadOkregowy: {
       name: "Sąd Okręgowy w Gdańsku",

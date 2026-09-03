@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { wyslijFormularz } from "@/lib/poczta";
 import { z } from "zod/v4";
 
 export const runtime = "nodejs";
@@ -170,21 +171,26 @@ export async function POST(request: NextRequest) {
 
     const apiKey = process.env.RESEND_API_KEY;
     if (!apiKey) {
-      // Degradacja z logiem — backend email nie wymusza awarii UX
-      console.warn("[kontakt-mediow] RESEND_API_KEY nie ustawiony — wiadomość zalogowana, nie wysłana");
-      console.log("[kontakt-mediow] Zapytanie prasowe:", {
-        to: MEDIA_INBOX,
-        subject,
-        from: data.name,
-        redakcja: data.redakcja,
-        email: data.email,
-        deadline: data.deadline || "-",
-        tematyka: data.tematyka,
-        zakres: data.zakres,
-        preview: data.message.slice(0, 200),
-        ts: new Date().toISOString(),
+      // Bez klucza Resend zapytanie trafiało wyłącznie do dziennika serwera —
+      // dziennikarz widział potwierdzenie, a wiadomość nie docierała. Teraz
+      // idzie mostem do zaplecza, które nadaje pocztę.
+      const wynik = await wyslijFormularz("kontakt-mediow", subject, {
+        "Imię i nazwisko": data.name,
+        "Redakcja": data.redakcja,
+        "Email": data.email,
+        "Termin publikacji": data.deadline || "-",
+        "Tematyka": data.tematyka,
+        "Zakres": Array.isArray(data.zakres) ? data.zakres.join(", ") : String(data.zakres ?? "-"),
+        "Wiadomość": data.message,
       });
-      return NextResponse.json({ received: true, delivery: "logged" });
+      if (!wynik.ok) {
+        console.error("[kontakt-mediow] wysyłka nieudana:", wynik.kod);
+        return NextResponse.json(
+          { error: "Nie udało się wysłać zapytania. Napisz na media@e-kancelaria.app" },
+          { status: 502 },
+        );
+      }
+      return NextResponse.json({ received: true, delivery: "most" });
     }
 
     const result = await sendViaResend(apiKey, {

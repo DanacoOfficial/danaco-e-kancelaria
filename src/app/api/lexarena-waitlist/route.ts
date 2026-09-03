@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { wyslijFormularz } from "@/lib/poczta";
 import { z } from "zod/v4";
 
 export const runtime = "nodejs";
@@ -201,18 +202,28 @@ export async function POST(request: NextRequest) {
     const apiKey = process.env.RESEND_API_KEY;
 
     if (!apiKey) {
-      console.warn("[lexarena-waitlist] RESEND_API_KEY brak — logowanie zamiast wysyłki");
-      console.log("[lexarena-waitlist] Zapis:", {
-        to: WAITLIST_INBOX,
-        name: data.name,
-        email: data.email,
-        role: data.role,
-        caseType: data.caseType,
-        interests: data.interests,
-        messagePreview: data.message.slice(0, 200),
-        ts: new Date().toISOString(),
-      });
-      return NextResponse.json({ received: true, delivery: "logged" });
+      // Bez klucza Resend zapis trafiał tylko do dziennika serwera — lista
+      // oczekujących nie powstawała. Teraz idzie mostem do zaplecza.
+      const wynik = await wyslijFormularz(
+        "lexarena-waitlist",
+        `[LexArena] ${data.name} (${ROLE_LABEL[data.role] || data.role})`,
+        {
+          "Imię i nazwisko": data.name,
+          "Email": data.email,
+          "Rola": data.role,
+          "Rodzaj sprawy": data.caseType,
+          "Zainteresowania": Array.isArray(data.interests) ? data.interests.join(", ") : String(data.interests ?? "-"),
+          "Wiadomość": data.message,
+        },
+      );
+      if (!wynik.ok) {
+        console.error("[lexarena-waitlist] wysyłka nieudana:", wynik.kod);
+        return NextResponse.json(
+          { error: "Nie udało się zapisać zgłoszenia. Spróbuj ponownie później." },
+          { status: 502 },
+        );
+      }
+      return NextResponse.json({ received: true, delivery: "most" });
     }
 
     // 1) Internal notification

@@ -1,11 +1,13 @@
 import { handleCreateCase, handleGetCase, handleUploadFile } from "./routes/cases";
+import { handleTrack } from "./routes/track";
 import { handleWebhook } from "./routes/webhook";
 import { analyzeCase, przyjmijWynikCli } from "./routes/analyze";
 import { handleIngest } from "./routes/ingest";
 import { runScheduledUpdate } from "./routes/cron-update";
-import { handleRequestLink, handleVerify, handleLogout } from "./routes/auth";
-import { handleMe, handleLoyalty, handleUserCases, handleUnsubscribeNewsletter, handlePublicUnsubscribe } from "./routes/users";
-import { handleLoyaltyDiscount } from "./routes/internal";
+import { handleRequestLink, handleVerify, handleLogout, handleStanSesji } from "./routes/auth";
+import { handleMe, handleLoyalty, handleUserCases, handleUnsubscribeNewsletter, handlePublicUnsubscribe,
+  handleProfilZapis, handleNewsletter, handleEksport, handleUsunKonto } from "./routes/users";
+import { handleLoyaltyDiscount, handleStatystyki } from "./routes/internal";
 import { handleAbandonmentRegister, runAbandonmentFollowup } from "./routes/abandonment";
 
 export interface Env {
@@ -31,8 +33,21 @@ const ALLOWED_ORIGINS = [
 ];
 
 /**
- * Prosty rate limiter per IP — in-memory (resetuje się przy redeploy).
- * Dla trwałego rozwiązania użyj Cloudflare Rate Limiting Rules w dashboardzie.
+ * Ograniczenie liczby zadan na adres.
+ *
+ * Dwie warstwy, bo jedna nie wystarcza:
+ *
+ * 1. Licznik w pamieci instancji — szybki, bez kosztu, ale Cloudflare uruchamia
+ *    wiele instancji rownolegle, wiec kolejne zadania trafiaja na swieze liczniki.
+ *    Sam z siebie nie zatrzyma nikogo, kto sie stara.
+ * 2. Licznik w bazie — wspolny dla wszystkich instancji. Kosztuje jeden zapis
+ *    na zadanie, wiec obejmuje wylacznie trasy kosztowne: te, ktore uruchamiaja
+ *    analize, zakladaja sprawe, przyjmuja plik albo wysylaja pocztre.
+ *
+ * Klucz licznika bierze sie ze **wzorca trasy**, nie z pelnej sciezki. Wczesniej
+ * bral sie ze sciezki, wiec `/analyze/<sprawa>` zakladalo nowy licznik przy kazdym
+ * zadaniu i limit nie dzialal wcale — sprawdzone 03.09.2026: osiem zadan przy
+ * limicie pieciu, zero odmow.
  */
 const rateBuckets = new Map<string, { count: number; resetAt: number }>();
 const RATE_WINDOW_MS = 60_000;
@@ -42,11 +57,28 @@ const RATE_LIMITS: Record<string, number> = {
   "/analyze/": 5,
   "/webhook": 50,
   "/auth/request-link": 5,
+  "/track": 120,
+  "/users/me/profil": 20,
+  "/users/me/eksport": 5,
+  "/users/me/usun": 3,
 };
 
+// Trasy, ktorych naduzycie kosztuje pieniadze albo reputacje nadawcy poczty.
+// Tylko one placa za licznik trwaly.
+const TRASY_KOSZTOWNE = ["/analyze/", "/cases", "/files", "/auth/request-link"];
+
+function wzorzecTrasy(path: string): string {
+  return Object.keys(RATE_LIMITS).find((p) => path.startsWith(p)) ?? "domyslna";
+}
+
+function limitTrasy(wzorzec: string): number {
+  return RATE_LIMITS[wzorzec] ?? 30;
+}
+
 function checkRateLimit(ip: string, path: string): boolean {
-  const limit = Object.entries(RATE_LIMITS).find(([p]) => path.startsWith(p))?.[1] ?? 30;
-  const key = `${ip}:${path}`;
+  const wzorzec = wzorzecTrasy(path);
+  const limit = limitTrasy(wzorzec);
+  const key = `${ip}:${wzorzec}`;
   const now = Date.now();
   const entry = rateBuckets.get(key);
   if (!entry || entry.resetAt < now) {
@@ -55,6 +87,32 @@ function checkRateLimit(ip: string, path: string): boolean {
   }
   entry.count++;
   return entry.count > limit;
+}
+
+/**
+ * Licznik trwaly w D1. Okno jest przypiete do pelnej minuty, wiec klucz sam
+ * wygasa i nie trzeba osobnego sprzatania poza cotygodniowym czyszczeniem.
+ * Blad bazy nie moze zablokowac klienta — przy niepowodzeniu przepuszczamy.
+ */
+async function limitTrwaly(env: Env, ip: string, path: string): Promise<boolean> {
+  const wzorzec = wzorzecTrasy(path);
+  if (!TRASY_KOSZTOWNE.includes(wzorzec)) return false;
+  const limit = limitTrasy(wzorzec);
+  const okno = Math.floor(Date.now() / RATE_WINDOW_MS);
+  const klucz = `${ip}|${wzorzec}|${okno}`;
+  try {
+    await env.DB.prepare(
+      `INSERT INTO limity_zadan (klucz, liczba, okno) VALUES (?, 1, ?)
+       ON CONFLICT(klucz) DO UPDATE SET liczba = liczba + 1`,
+    ).bind(klucz, okno).run();
+    const w = await env.DB
+      .prepare("SELECT liczba FROM limity_zadan WHERE klucz = ?")
+      .bind(klucz)
+      .first<{ liczba: number }>();
+    return (w?.liczba ?? 0) > limit;
+  } catch {
+    return false;
+  }
 }
 
 function getClientIp(request: Request): string {
@@ -88,19 +146,28 @@ export default {
     const url = new URL(request.url);
     const path = url.pathname;
 
-    // ─── ROBOTS / SITEMAP — oszczędzaj crawl budget Google'a ──────────
-    // GSC pokazuje 40 requestów Googlebot/mc do api subdomain. To backend,
-    // nie content — Google nigdy tu nic nie zaindeksuje. Lepiej powiedzieć
-    // crawlerom wprost: nie wchodź. Zwracamy zwykły 200 + tekst, żeby
-    // crawler dostał właściwą odpowiedź i nie próbował ponownie.
+    // ─── ROBOTS / SITEMAP ────────────────────────────────────────────
+    // UWAGA, wbrew pierwszemu odruchowi: NIE blokujemy tu crawlowania.
+    //
+    // Wcześniejsza wersja miała "Disallow: /" i to właśnie ono trzymało
+    // https://api.e-kancelaria.app/ w raporcie „zeskanowana, ale jeszcze nie
+    // zindeksowana". Zakaz w robots.txt nie usuwa adresu z indeksu — on tylko
+    // zabrania go POBRAĆ, więc Googlebot nigdy nie widzi nagłówka
+    // X-Robots-Tag: noindex, który każe adres wyrzucić. Żeby Google porzucił
+    // adres, musi mieć prawo go pobrać i zobaczyć noindex.
+    //
+    // Dlatego: crawlowanie dozwolone, a wykluczenie z indeksu realizuje
+    // nagłówek noindex zwracany przy każdej odpowiedzi tej subdomeny.
     if (path === "/robots.txt" && (request.method === "GET" || request.method === "HEAD")) {
       const body = [
         "# api.e-kancelaria.app — subdomena backendowa.",
-        "# Wszystkie endpointy zwracają JSON dla SPA, nigdy contentu.",
+        "# Wszystkie endpointy zwracają JSON dla SPA, nigdy treści dla ludzi.",
+        "# Wykluczenie z wyników realizuje nagłówek X-Robots-Tag: noindex,",
+        "# a nie zakaz pobierania — inaczej robot nie zobaczyłby tego nagłówka.",
         "# Strona produktu: https://e-kancelaria.app",
         "",
         "User-agent: *",
-        "Disallow: /",
+        "Allow: /",
         "",
       ].join("\n");
       return new Response(body, {
@@ -125,9 +192,9 @@ export default {
       });
     }
 
-    // Rate limiting
+    // Rate limiting — warstwa w pamieci, potem trwala dla tras kosztownych
     const clientIp = getClientIp(request);
-    if (checkRateLimit(clientIp, path)) {
+    if (checkRateLimit(clientIp, path) || await limitTrwaly(env, clientIp, path)) {
       return new Response(JSON.stringify({ error: "Zbyt wiele zapytań. Spróbuj za chwilę." }), {
         status: 429,
         headers: { ...cors, "Content-Type": "application/json", "Retry-After": "60" },
@@ -137,7 +204,10 @@ export default {
     let response: Response;
 
     // POST /cases — utwórz sprawę przed płatnością
-    if (path === "/cases" && request.method === "POST") {
+    if (path === "/track" && request.method === "POST") {
+      response = await handleTrack(request, env);
+    }
+    else if (path === "/cases" && request.method === "POST") {
       response = await handleCreateCase(request, env);
     }
     // GET /cases/:id — pobierz status/wynik sprawy (polling ze strony wynik)
@@ -196,6 +266,9 @@ export default {
       response = await handleLogout(request, env);
     }
     // ─── USER ROUTES (wymagają JWT) ──────────────────────
+    else if (path === "/auth/stan" && request.method === "GET") {
+      response = await handleStanSesji(request, env);
+    }
     else if (path === "/users/me" && request.method === "GET") {
       response = await handleMe(request, env);
     }
@@ -208,11 +281,26 @@ export default {
     else if (path === "/users/me/unsubscribe-newsletter" && request.method === "POST") {
       response = await handleUnsubscribeNewsletter(request, env);
     }
+    else if (path === "/users/me/profil" && request.method === "PATCH") {
+      response = await handleProfilZapis(request, env);
+    }
+    else if (path === "/users/me/newsletter" && request.method === "POST") {
+      response = await handleNewsletter(request, env);
+    }
+    else if (path === "/users/me/eksport" && request.method === "GET") {
+      response = await handleEksport(request, env);
+    }
+    else if (path === "/users/me/usun" && request.method === "POST") {
+      response = await handleUsunKonto(request, env);
+    }
     // POST /newsletter/unsubscribe — publiczny z linku w mailu
     else if (path === "/newsletter/unsubscribe" && request.method === "POST") {
       response = await handlePublicUnsubscribe(request, env);
     }
     // POST /internal/loyalty-discount — wymaga X-Worker-Secret
+    else if (path === "/internal/statystyki" && request.method === "GET") {
+      response = await handleStatystyki(request, env);
+    }
     else if (path === "/internal/loyalty-discount" && request.method === "POST") {
       response = await handleLoyaltyDiscount(request, env);
     }
@@ -304,6 +392,17 @@ export default {
       console.log("Retencja magic_links: usunieto", usuniete.meta?.changes ?? 0);
     } catch (err) {
       console.error("Retencja magic_links failed:", err);
+    }
+
+    // Liczniki zadan sprzed dwoch godzin nie sluza juz niczemu — okno trwa minute.
+    try {
+      const progOkna = Math.floor(Date.now() / 60_000) - 120;
+      const usuniete = await env.DB.prepare(
+        "DELETE FROM limity_zadan WHERE okno < ?"
+      ).bind(progOkna).run();
+      console.log("Czyszczenie limitow: usunieto", usuniete.meta?.changes ?? 0);
+    } catch (err) {
+      console.error("Czyszczenie limitow failed:", err);
     }
   },
 };

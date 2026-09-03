@@ -113,3 +113,25 @@ CREATE INDEX IF NOT EXISTS idx_abandonment_status_seen ON abandonment(status, fi
 -- wrangler d1 execute lexai-db --remote --command="ALTER TABLE cases ADD COLUMN access_token TEXT"
 -- wrangler d1 execute lexai-db --remote --command="ALTER TABLE cases ADD COLUMN plan TEXT DEFAULT 'basic'"
 -- wrangler d1 execute lexai-db --remote --command="ALTER TABLE cases ADD COLUMN addons TEXT DEFAULT '[]'"
+-- Licznik zadan wspolny dla wszystkich instancji Workera.
+-- Klucz zawiera numer okna czasowego, wiec stare wpisy nie koliduja z biezacymi;
+-- czyszczenie idzie cotygodniowym zegarem razem z retencja magic_links.
+CREATE TABLE IF NOT EXISTS limity_zadan (
+  klucz  TEXT PRIMARY KEY,
+  liczba INTEGER NOT NULL DEFAULT 0,
+  okno   INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS limity_zadan_okno ON limity_zadan (okno);
+
+
+-- Zdarzenia leja klienta z przegladarki. Tabela powstala recznie 03.09.2026
+-- i dlugo nie byla w tym pliku — odtworzenie bazy ze schematu gubiloby pomiar,
+-- a punkt /track przy bledzie zapisu zwraca "ok", wiec strata bylaby niewidoczna.
+CREATE TABLE IF NOT EXISTS funnel_events (
+  id         INTEGER PRIMARY KEY AUTOINCREMENT,
+  event      TEXT NOT NULL,
+  session_id TEXT,
+  props      TEXT,
+  created_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS funnel_events_czas ON funnel_events (created_at);

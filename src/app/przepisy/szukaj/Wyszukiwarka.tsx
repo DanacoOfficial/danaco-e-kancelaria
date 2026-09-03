@@ -155,50 +155,8 @@ export default function Wyszukiwarka({ zapytaniePoczatkowe }: { zapytaniePoczatk
   const [asystentLad, setAsystentLad] = useState(false);
   const [asystentBlad, setAsystentBlad] = useState("");
 
-  const szukaj = useCallback(async (q: string) => {
-    const czyste = q.trim();
-    if (czyste.length < 3) {
-      setBlad("Wpisz co najmniej trzy znaki.");
-      setWynik(null);
-      return;
-    }
-    const bieg = ++biegRef.current;
-    setLadowanie(true);
-    setBlad("");
-    setAsystent(""); setAsystentBlad("");
-    try {
-      const res = await fetch("/api/przepisy/szukaj", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ zapytanie: czyste, limit: 12 }),
-      });
-      const d = (await res.json().catch(() => ({}))) as { ok?: boolean; wynik?: WynikSzukania; error?: string };
-      if (bieg !== biegRef.current) return; // starsze żądanie — porzucamy
-      if (!d.ok || !d.wynik) {
-        setBlad(d.error || "Nie udało się wyszukać.");
-        setWynik(null);
-      } else {
-        setWynik(d.wynik);
-        setZakladka("wszystko");
-      }
-    } catch {
-      if (bieg === biegRef.current) {
-        setBlad("Brak połączenia z serwerem.");
-        setWynik(null);
-      }
-    } finally {
-      if (bieg === biegRef.current) setLadowanie(false);
-    }
-  }, []);
-
-  // Zapytanie żyje w adresie — wynik da się wysłać komuś odsyłaczem,
-  // a przyciski wstecz i dalej działają jak wszędzie indziej.
-  useEffect(() => {
-    if (zapytaniePoczatkowe.trim().length >= 3) void szukaj(zapytaniePoczatkowe);
-    else poleRef.current?.focus();
-  }, [zapytaniePoczatkowe, szukaj]);
-
-  async function zapytajAsystenta() {
+  const zapytajAsystenta = useCallback(async (zrodlo: WynikSzukania | null) => {
+    const wynik = zrodlo;
     if (!wynik) return;
     setAsystentLad(true);
     setAsystentBlad("");
@@ -224,7 +182,57 @@ export default function Wyszukiwarka({ zapytaniePoczatkowe }: { zapytaniePoczatk
     } finally {
       setAsystentLad(false);
     }
-  }
+  }, []);
+
+  const szukaj = useCallback(async (q: string) => {
+    const czyste = q.trim();
+    if (czyste.length < 3) {
+      setBlad("Wpisz co najmniej trzy znaki.");
+      setWynik(null);
+      return;
+    }
+    const bieg = ++biegRef.current;
+    setLadowanie(true);
+    setBlad("");
+    setAsystent(""); setAsystentBlad("");
+    try {
+      const res = await fetch("/api/przepisy/szukaj", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ zapytanie: czyste, limit: 12 }),
+      });
+      const d = (await res.json().catch(() => ({}))) as { ok?: boolean; wynik?: WynikSzukania; error?: string };
+      if (bieg !== biegRef.current) return; // starsze żądanie — porzucamy
+      if (!d.ok || !d.wynik) {
+        setBlad(d.error || "Nie udało się wyszukać.");
+        setWynik(null);
+      } else {
+        setWynik(d.wynik);
+        setZakladka("wszystko");
+        // Omowienie startuje samo — uzytkownik pisze pytanie i dostaje wyniki
+        // wraz z komentarzem, zamiast klikac drugi przycisk po wynikach.
+        const razemTrafien =
+          d.wynik.przepisy.length + d.wynik.orzecznictwo.length +
+          d.wynik.komentarze.length + d.wynik.linie.length;
+        if (razemTrafien > 0) void zapytajAsystenta(d.wynik);
+      }
+    } catch {
+      if (bieg === biegRef.current) {
+        setBlad("Brak połączenia z serwerem.");
+        setWynik(null);
+      }
+    } finally {
+      if (bieg === biegRef.current) setLadowanie(false);
+    }
+  }, [zapytajAsystenta]);
+
+  // Zapytanie żyje w adresie — wynik da się wysłać komuś odsyłaczem,
+  // a przyciski wstecz i dalej działają jak wszędzie indziej.
+  useEffect(() => {
+    if (zapytaniePoczatkowe.trim().length >= 3) void szukaj(zapytaniePoczatkowe);
+    else poleRef.current?.focus();
+  }, [zapytaniePoczatkowe, szukaj]);
+
 
   function wyslij(e: React.FormEvent) {
     e.preventDefault();
@@ -327,24 +335,18 @@ export default function Wyszukiwarka({ zapytaniePoczatkowe }: { zapytaniePoczatk
 
       {wynik && !ladowanie && razem > 0 && (
         <div className="mb-6 rounded-[var(--radius-card)] border border-[var(--color-brand-primary)]/25 bg-[var(--color-brand-50)] p-4">
-          {!asystent && !asystentLad && !asystentBlad && (
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <p className="text-sm text-[var(--color-text-secondary)] flex items-center gap-2">
-                <Wand2 size={16} className="text-[var(--color-brand-primary)]" aria-hidden="true" />
-                Nie wiesz, który wynik jest na temat? Asystent podpowie w kilku słowach.
-              </p>
-              <button
-                onClick={zapytajAsystenta}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-[var(--radius-button)] bg-[var(--color-brand-primary)] text-white text-sm font-semibold hover:bg-[var(--color-brand-primary-hover)] transition-colors whitespace-nowrap"
-              >
-                <Wand2 size={15} aria-hidden="true" /> Zapytaj asystenta
-              </button>
-            </div>
-          )}
           {asystentLad && (
             <p className="text-sm text-[var(--color-text-secondary)] flex items-center gap-2">
-              <Loader2 size={16} className="animate-spin" /> Asystent czyta wyniki…
+              <Loader2 size={16} className="animate-spin" /> Czytam wyniki i przygotowuję omówienie…
             </p>
+          )}
+          {!asystent && !asystentLad && asystentBlad && (
+            <button
+              onClick={() => void zapytajAsystenta(wynik)}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-[var(--radius-button)] border border-[var(--color-brand-primary)]/40 text-sm font-medium text-[var(--color-brand-primary)] hover:bg-[var(--color-brand-primary)]/[0.06] transition-colors"
+            >
+              <Wand2 size={15} aria-hidden="true" /> Spróbuj ponownie
+            </button>
           )}
           {asystent && (
             <div className="flex items-start gap-2.5">

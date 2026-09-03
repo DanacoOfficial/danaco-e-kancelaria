@@ -1,10 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
-import { createHmac } from "crypto";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const MOST_URL = process.env.MOST_URL || "http://127.0.0.1:3100";
+// Omowienie idzie do Workera, a nie do silnika CLI. Silnik uruchamia Claude Code
+// na kazde wywolanie i sam start przekracza limit 45 s przeznaczony na omowienie
+// — sprawdzone 03.09.2026: osiem trafien konczylo sie kodem przekroczony_czas.
+// Wywolanie Haiku wprost odpowiada w okolo trzy sekundy.
+const WORKER_URL = process.env.WORKER_URL || "https://api.e-kancelaria.app";
 const OKNO_MS = 60_000;
 const LIMIT = 10;
 const ruch = new Map<string, number[]>();
@@ -52,33 +55,28 @@ export async function POST(req: NextRequest) {
       }))
     : [];
 
-  const sekret = process.env.MOST_SEKRET;
+  const sekret = process.env.WORKER_SECRET;
   if (!sekret) {
     return NextResponse.json({ ok: false, error: "Asystent chwilowo niedostępny" }, { status: 503 });
   }
 
-  const ladunek = JSON.stringify({ tryb: "wyszukiwanie", pytanie: zapytanie, trafienia });
-  const znacznik = Math.floor(Date.now() / 1000).toString();
-  const podpis = createHmac("sha256", sekret).update(`${znacznik}.${ladunek}`, "utf8").digest("hex");
-
   const przerwij = new AbortController();
-  const zegar = setTimeout(() => przerwij.abort(), 55_000);
+  const zegar = setTimeout(() => przerwij.abort(), 30_000);
   try {
-    const res = await fetch(`${MOST_URL}/asystent`, {
+    const res = await fetch(`${WORKER_URL}/internal/lex-omowienie`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "X-Worker-Timestamp": znacznik,
-        "X-Worker-Signature": podpis,
+        "X-Worker-Secret": sekret,
       },
-      body: ladunek,
+      body: JSON.stringify({ zapytanie, trafienia }),
       signal: przerwij.signal,
     });
-    const dane = (await res.json().catch(() => ({}))) as { ok?: boolean; odpowiedz?: string };
-    if (!res.ok || !dane.ok || !dane.odpowiedz) {
+    const dane = (await res.json().catch(() => ({}))) as { ok?: boolean; omowienie?: string };
+    if (!res.ok || !dane.ok || !dane.omowienie) {
       return NextResponse.json({ ok: false, error: "Asystent chwilowo niedostępny" }, { status: 503 });
     }
-    return NextResponse.json({ ok: true, odpowiedz: dane.odpowiedz });
+    return NextResponse.json({ ok: true, odpowiedz: dane.omowienie });
   } catch {
     return NextResponse.json({ ok: false, error: "Asystent nie odpowiedział na czas" }, { status: 504 });
   } finally {

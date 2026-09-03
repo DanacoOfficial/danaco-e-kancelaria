@@ -19,7 +19,7 @@ export async function generateMetadata({ params }: { params: Promise<{ akt: stri
   if (!a) return { title: "Nie znaleziono" };
   const indeks = czyArtykulIndeksowany(akt, n);
   return {
-    title: `Art. ${n} ${a.skrot} — ${a.nazwa}`,
+    title: `Art. ${n} ${a.skrot} — treść przepisu`,
     description: `Pełne brzmienie art. ${n} ${a.skrot}. Stan prawny z bazy Danaco LEX.`,
     alternates: { canonical: `https://e-kancelaria.app/przepisy/${a.slug}/art-${n}` },
     robots: indeks ? { index: true, follow: true } : { index: false, follow: true },

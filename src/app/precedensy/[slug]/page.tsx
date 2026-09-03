@@ -33,8 +33,25 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   if (!p) return { title: "Precedens nie znaleziony" };
 
   // Sufiks marki dokleja szablon w layoutcie — tu go nie powtarzamy.
-  const pelny = `${p.signature} — ${p.title}`;
-  const title = pelny.length > 46 ? `${p.signature} — ${p.title.slice(0, 43 - p.signature.length)}…` : pelny;
+  // Sygnatura bywa opisem ("linia orzecznicza TSUE · SN · 2019-2026"), a nie
+  // numerem sprawy. Postawiona z przodu zjadała cały limit i tytuł urywał się
+  // po kilku znakach, w dodatku od małej litery. Numer sprawy zostaje z przodu,
+  // opis wędruje na koniec, a skrót idzie po granicy słowa.
+  const numerSprawy = /\d/.test(p.signature) && /(\/|nr\s)/.test(p.signature)
+    && p.signature.length <= 22;
+  const skroc = (s: string, n: number) => {
+    if (s.length <= n) return s;
+    const ciecie = s.slice(0, n).lastIndexOf(" ");
+    return `${s.slice(0, ciecie > n * 0.5 ? ciecie : n).replace(/[\s,;:·—-]+$/, "")}…`;
+  };
+  const pelny = numerSprawy
+    ? `${p.signature} — ${p.title}`
+    : `${p.title} — ${p.signature}`;
+  const title = pelny.length > 46
+    ? (numerSprawy
+        ? `${p.signature} — ${skroc(p.title, 43 - p.signature.length)}`
+        : skroc(p.title, 46))
+    : pelny;
   const description = p.thesis.slice(0, 155);
   const url = `https://e-kancelaria.app/precedensy/${slug}`;
 
@@ -43,6 +60,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     description,
     alternates: { canonical: url },
     openGraph: {
+    images: [{ url: "https://e-kancelaria.app/og-image.png", width: 1200, height: 630 }],
       title,
       description,
       url,

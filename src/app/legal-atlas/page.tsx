@@ -38,6 +38,7 @@ export const metadata: Metadata = {
   ],
   alternates: { canonical: "https://e-kancelaria.app/legal-atlas" },
   openGraph: {
+    images: [{ url: "https://e-kancelaria.app/og-image.png", width: 1200, height: 630 }],
     title: "Legal Atlas — mapa ryzyk prawnych w Polsce",
     description:
       "Publiczny dashboard ryzyk prawnych — nakazy zapłaty per województwo, przegrane konsumentów, trendy spraw.",

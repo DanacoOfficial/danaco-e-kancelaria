@@ -12,6 +12,7 @@ export const metadata: Metadata = {
     "Pełny przykład analizy prawnej generowanej przez e-kancelaria.app — sprzeciw od nakazu zapłaty, apelacja, pismo procesowe. Bez loginu, bez maila.",
   alternates: { canonical: "https://e-kancelaria.app/przyklad-analizy" },
   openGraph: {
+    images: [{ url: "https://e-kancelaria.app/og-image.png", width: 1200, height: 630 }],
     title: "Przykład analizy prawnej — e-kancelaria.app",
     description: "Pełny przykład tego, co otrzymujesz po zgłoszeniu sprawy. Bez loginu.",
     url: "https://e-kancelaria.app/przyklad-analizy",

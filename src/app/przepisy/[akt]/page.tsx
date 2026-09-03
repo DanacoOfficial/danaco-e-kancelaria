@@ -17,7 +17,9 @@ export async function generateMetadata({ params }: { params: Promise<{ akt: stri
   const a = znajdzAkt(akt);
   if (!a) return { title: "Akt nie znaleziony" };
   return {
-    title: `${a.nazwa} — przepisy`,
+    // Przy dlugich nazwach kodeksow dopisek "— przepisy" wypycha tytul
+    // ponad limit wyswietlania w wynikach wyszukiwania.
+    title: a.nazwa.length > 30 ? a.nazwa : `${a.nazwa} — przepisy`,
     description: a.wprowadzenie.slice(0, 155),
     alternates: { canonical: `https://e-kancelaria.app/przepisy/${a.slug}` },
   };

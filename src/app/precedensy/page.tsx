@@ -21,6 +21,7 @@ export const metadata: Metadata = {
   ],
   alternates: { canonical: "https://e-kancelaria.app/precedensy" },
   openGraph: {
+    images: [{ url: "https://e-kancelaria.app/og-image.png", width: 1200, height: 630 }],
     title: "Biblioteka Precedensów",
     description:
       "Strukturyzowana baza: sygnatura, teza, uzasadnienie, praktyczne wnioski. SN, SA, ETPC, TSUE.",

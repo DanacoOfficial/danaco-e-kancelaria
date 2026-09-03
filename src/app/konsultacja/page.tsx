@@ -5,7 +5,7 @@ import Footer from "@/components/layout/Footer";
 import { PREMIUM_PLAN } from "@/data/plans";
 
 export const metadata: Metadata = {
-  title: "Konsultacja ekspercka — analiza prowadzona osobiście",
+  title: "Konsultacja ekspercka — analiza osobista",
   description:
     "Pisemna konsultacja prawna dla spraw o najwyższej stawce: indywidualna analiza, weryfikacja wyników platformy, rekomendacje taktyczne. Odpowiedź w 24 godziny.",
   alternates: { canonical: "https://e-kancelaria.app/konsultacja" },

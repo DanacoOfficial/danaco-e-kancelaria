@@ -22,6 +22,7 @@ export const metadata: Metadata = {
     canonical: "https://e-kancelaria.app/dla-kancelarii",
   },
   openGraph: {
+    images: [{ url: "https://e-kancelaria.app/og-image.png", width: 1200, height: 630 }],
     title: "Dla kancelarii prawnych",
     description:
       "Silnik analizy prawnej AI dla profesjonalistów. Integracja API, white-label, przetwarzanie setek dokumentów dziennie.",

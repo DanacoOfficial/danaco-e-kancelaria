@@ -22,6 +22,7 @@ export const metadata: Metadata = {
   ],
   alternates: { canonical: "https://e-kancelaria.app/uslugi" },
   openGraph: {
+    images: [{ url: "https://e-kancelaria.app/og-image.png", width: 1200, height: 630 }],
     title: "Usługi prawne",
     description:
       "Pełna lista usług prawnych e-kancelaria.app w 15 miastach. Sprzeciw od nakazu zapłaty, rozwód, alimenty, spadki, pisma procesowe — gotowe pisma online od 249 zł.",

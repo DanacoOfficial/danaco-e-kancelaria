@@ -32,6 +32,7 @@ export const metadata: Metadata = {
   ],
   alternates: { canonical: "https://e-kancelaria.app/pro-bono" },
   openGraph: {
+    images: [{ url: "https://e-kancelaria.app/og-image.png", width: 1200, height: 630 }],
     title: "Pro Bono Layer",
     description:
       "Model 1-for-1: każdy płatny pakiet Enterprise lub Konsultacja finansuje 3-10 darmowych analiz dla osób w potrzebie. Start Q2 2026.",

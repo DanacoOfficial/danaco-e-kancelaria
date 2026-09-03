@@ -37,7 +37,7 @@ export default function WhatYouGet() {
           <div>
             <div className="flex items-center gap-3 mb-5">
               <div className="w-10 h-px bg-[var(--color-brand-gold)]" />
-              <span className="text-base font-semibold uppercase tracking-[0.1em] text-[var(--color-brand-gold)]">
+              <span className="text-base font-semibold uppercase tracking-[0.1em] text-[var(--color-brand-gold-ink)]">
                 Co dostajesz
               </span>
             </div>
@@ -540,12 +540,16 @@ export default function WhatYouGet() {
                           onClick={() => setPage(i)}
                           aria-label={`Strona ${i + 1} z ${totalPages}`}
                           aria-current={page === i ? "true" : undefined}
-                          className={`w-2 h-2 rounded-full transition-all ${
-                            page === i
-                              ? "bg-[var(--color-brand-gold)] w-5"
-                              : "bg-white/20 hover:bg-white/40"
-                          }`}
-                        />
+                          className="grid place-items-center min-w-[24px] min-h-[24px] -mx-1"
+                        >
+                          <span
+                            className={`h-2 rounded-full transition-all ${
+                              page === i
+                                ? "bg-[var(--color-brand-gold)] w-5"
+                                : "bg-white/20 hover:bg-white/40 w-2"
+                            }`}
+                          />
+                        </button>
                       ))}
                     </div>
                     <button

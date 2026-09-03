@@ -14,6 +14,9 @@
   --color-brand-dark: #1A4D2E;
   --color-brand-accent: #3D8B66;
   --color-brand-gold: #AE8A38;
+  /* Ciemne zloto do tekstu na jasnym tle — AE8A38 dawal 2,86:1 na
+     bg-page, ponizej progu WCAG AA. 82661F daje 4,8:1, wciaz zloto. */
+  --color-brand-gold-ink: #82661F;
   --color-brand-gold-hover: #C49E4A;
   --color-brand-gold-dark: #8C6F2D; /* WCAG AA contrast z bialym tekstem (4.8:1) */
   --color-brand-gold-darker: #6E5724; /* Dla CTA z bialym tekstem */
@@ -64,7 +67,7 @@
   /* Tekst na ciemnym tle (hero, footer) */
   --color-text-light: #f3f1eb;
   --color-text-light-secondary: rgba(243, 241, 235, 0.85);
-  --color-text-light-muted: rgba(243, 241, 235, 0.5);
+  --color-text-light-muted: rgba(243, 241, 235, 0.65);
 
   /* Granice */
   --color-border-default: #D9D6CC;

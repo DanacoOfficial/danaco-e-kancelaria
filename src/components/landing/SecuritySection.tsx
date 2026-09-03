@@ -53,7 +53,7 @@ export default function SecuritySection() {
           <div>
             <div className="flex items-center gap-3 mb-5">
               <div className="w-10 h-px bg-[var(--color-brand-gold)]" />
-              <span className="text-base font-semibold uppercase tracking-[0.1em] text-[var(--color-brand-gold)]">Bezpieczeństwo</span>
+              <span className="text-base font-semibold uppercase tracking-[0.1em] text-[var(--color-brand-gold-ink)]">Bezpieczeństwo</span>
             </div>
             <h2 className="text-5xl md:text-6xl font-bold font-display leading-[1.1] mb-5">
               Twoje dane są bezpieczne

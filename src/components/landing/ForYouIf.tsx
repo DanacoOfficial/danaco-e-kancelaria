@@ -36,7 +36,7 @@ export default function ForYouIf() {
           <div>
             <div className="flex items-center gap-3 mb-5">
               <div className="w-10 h-px bg-[var(--color-brand-gold)]" />
-              <span className="text-base font-semibold uppercase tracking-[0.1em] text-[var(--color-brand-gold)]">
+              <span className="text-base font-semibold uppercase tracking-[0.1em] text-[var(--color-brand-gold-ink)]">
                 Dla kogo
               </span>
             </div>

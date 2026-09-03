@@ -148,6 +148,11 @@ export default function RootLayout({
   return (
     <html lang="pl" className={`${jakartaSans.variable} ${cormorantGaramond.variable}`} data-scroll-behavior="smooth">
       <head>
+        {/* Wczesne polaczenie z API — pierwsze zapytanie klienta (stan sesji,
+            czat, wyszukiwarka) idzie na ta subdomene. Audyt wskazuje ~300 ms
+            oszczednosci LCP. Font stat pod fonts.gstatic dokladamy tak samo. */}
+        <link rel="preconnect" href="https://api.e-kancelaria.app" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(legalServiceSchema) }}

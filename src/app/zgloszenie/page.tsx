@@ -550,7 +550,7 @@ function ZgloszeniePage() {
                     </li>
                     <li className="flex items-start gap-2">
                       <ClockIcon size={14} className="mt-0.5 shrink-0 text-[var(--color-brand-primary)]" />
-                      <span>Wynik w 15 min lub zwrot opłaty</span>
+                      <span>Wynik zwykle w kilka minut, najpóźniej do 15 minut</span>
                     </li>
                   </ul>
 
@@ -564,6 +564,12 @@ function ZgloszeniePage() {
                       Po kliknięciu wyślemy link potwierdzający na Twój email.
                     </p>
                   )}
+                  <p className="text-xs text-[var(--color-text-muted)] mb-4 leading-relaxed">
+                    Analizę przygotowuje system sztucznej inteligencji na bazie prawa
+                    Danaco LEX. Nie jest to porada prawna i nie zastępuje adwokata ani
+                    radcy prawnego. Jeżeli sprawa jest pilna — zatrzymanie, areszt,
+                    termin sądowy w ciągu 48 godzin — skontaktuj się z pełnomocnikiem.
+                  </p>
                   {uploadWarning && (
                     <p className="text-sm text-[var(--color-warning)] mb-4">{uploadWarning}</p>
                   )}

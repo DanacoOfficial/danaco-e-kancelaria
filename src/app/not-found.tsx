@@ -1,6 +1,14 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
+
+// Bez własnego tytułu strona błędu przedstawiała się w karcie przeglądarki
+// i w historii jako strona główna — mylące przy powrocie do zakładki.
+export const metadata: Metadata = {
+  title: "Nie znaleziono strony",
+  robots: { index: false, follow: true },
+};
 
 export default function NotFound() {
   return (

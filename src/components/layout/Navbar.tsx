@@ -399,7 +399,6 @@ export default function Navbar() {
               </NavDropdown>
 
               <NavLink href="/cennik" label="Cennik" isActive={isActivePath("/cennik")} />
-              <NavLink href="/promocje" label="Promocje" isActive={isActivePath("/promocje")} />
               <NavLink href="/dla-firm" label="Dla firm" isActive={isActivePath("/dla-firm")} />
               <NavLink href="/legal-atlas" label="Legal Atlas" isActive={isActivePath("/legal-atlas")} />
               <NavLink href="/przepisy" label="Przepisy" isActive={isActivePath("/przepisy")} />
@@ -564,9 +563,6 @@ export default function Navbar() {
                 Cennik
               </Link>
 
-              <Link href="/promocje" className={`block py-3 px-4 rounded-xl text-base font-medium transition-colors ${isActivePath("/promocje") ? "text-[var(--color-brand-gold)] bg-white/[0.04]" : "text-[var(--color-text-light-secondary)]"}`}>
-                Promocje
-              </Link>
 
               <Link href="/dla-firm" className={`block py-3 px-4 rounded-xl text-base font-medium transition-colors ${isActivePath("/dla-firm") ? "text-[var(--color-brand-gold)] bg-white/[0.04]" : "text-[var(--color-text-light-secondary)]"}`}>
                 Dla firm

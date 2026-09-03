@@ -62,7 +62,6 @@ export default function MapaStronyPage() {
                 { href: "/", label: "Strona główna" },
                 { href: "/jak-to-dziala", label: "Jak to działa" },
                 { href: "/cennik", label: "Cennik" },
-                { href: "/promocje", label: "Promocje i program lojalnościowy" },
                 { href: "/przepisy", label: "Baza przepisów prawa polskiego" },
                 { href: "/przepisy/szukaj", label: "Wyszukiwarka prawa Danaco LEX" },
                 { href: "/jakie-sprawy", label: "Jakie sprawy obsługujemy" },

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createHmac } from "crypto";
 import { verifyStripeSignature } from "@/lib/stripe-signature";
+import { BASE_PLANS, PREMIUM_PLAN } from "@/data/plans";
 
 export const runtime = "nodejs";
 
@@ -35,6 +36,34 @@ export async function POST(request: NextRequest) {
   }
 
   if (event.type === "checkout.session.completed") {
+    // ─── Kwota faktycznie zaplacona musi zgadzac sie z cennikiem ───────────
+    // Podpis Stripe dowodzi, ze zdarzenie pochodzi od Stripe — nie dowodzi,
+    // ze zaplacono wlasciwa kwote. Sesja powstaje w naszej trasie platnosci,
+    // ale gdyby kiedykolwiek dalo sie utworzyc ja z zanizona kwota, to jest
+    // ostatnie miejsce, w ktorym mozna to zatrzymac przed uruchomieniem analizy.
+    const sesja = event.data.object as {
+      id?: string;
+      amount_total?: number;
+      metadata?: { planId?: string; caseId?: string };
+    };
+    const planId = sesja.metadata?.planId;
+    const pakiet = [...BASE_PLANS, PREMIUM_PLAN].find((p) => p.id === planId);
+
+    if (!pakiet) {
+      console.error(
+        `Webhook: nieznany pakiet w metadanych — planId=${planId}, sesja=${sesja.id}, sprawa=${sesja.metadata?.caseId}`
+      );
+      return NextResponse.json({ error: "Nieznany pakiet" }, { status: 400 });
+    }
+
+    const oczekiwanaKwota = pakiet.price * 100;
+    if (sesja.amount_total !== oczekiwanaKwota) {
+      console.error(
+        `Webhook: kwota niezgodna z cennikiem — pakiet ${pakiet.id}, zaplacono ${sesja.amount_total}, oczekiwano ${oczekiwanaKwota}, sesja=${sesja.id}, sprawa=${sesja.metadata?.caseId}`
+      );
+      return NextResponse.json({ error: "Kwota niezgodna z cennikiem" }, { status: 409 });
+    }
+
     // Przekaż do LexAI Worker z shared secret (z timeout i retry)
     const workerSecret = process.env.WORKER_SECRET;
     if (!workerSecret) {

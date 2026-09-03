@@ -67,7 +67,6 @@ export default async function sitemap({ id }: { id: Promise<number> | number }):
       { url: `${BASE}/dla-mediow`,        lastModified: now, changeFrequency: "monthly", priority: 0.65 },
       { url: `${BASE}/o-nas`,             lastModified: now, changeFrequency: "monthly", priority: 0.6 },
       { url: `${BASE}/miasta`,            lastModified: now, changeFrequency: "monthly", priority: 0.85 },
-      { url: `${BASE}/promocje`,          lastModified: now, changeFrequency: "weekly",  priority: 0.7 },
     ];
 
     // Strony prawne — compliance + E-E-A-T

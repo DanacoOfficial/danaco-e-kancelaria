@@ -25,16 +25,6 @@ interface MeResponse {
   profil?: DaneProfilu;
 }
 
-interface LoyaltyResponse {
-  paidCasesCount: number;
-  cyclePosition: number;
-  nextReward: "50%" | "1zl" | null;
-  nextAtCaseNumber: number | null;
-  progressToNextPercent: number;
-  isActive: boolean;
-  activeUntil: number | null;
-}
-
 interface CasesResponse {
   cases: Array<{
     id: string;
@@ -90,15 +80,6 @@ async function fetchUser(cookieHeader: string): Promise<MeResponse | null> {
   return (await res.json()) as MeResponse;
 }
 
-async function fetchLoyalty(cookieHeader: string): Promise<LoyaltyResponse | null> {
-  const res = await fetch(`${WORKER_URL}/users/me/loyalty`, {
-    headers: { Cookie: cookieHeader },
-    cache: "no-store",
-  });
-  if (!res.ok) return null;
-  return (await res.json()) as LoyaltyResponse;
-}
-
 async function fetchCases(cookieHeader: string): Promise<CasesResponse["cases"]> {
   const res = await fetch(`${WORKER_URL}/users/me/cases`, {
     headers: { Cookie: cookieHeader },
@@ -116,9 +97,8 @@ export default async function PanelPage() {
 
   const cookieHeader = `ek_session=${session.value}`;
 
-  const [user, loyalty, cases, admin] = await Promise.all([
+  const [user, cases, admin] = await Promise.all([
     fetchUser(cookieHeader),
-    fetchLoyalty(cookieHeader),
     fetchCases(cookieHeader),
     adresAdministratora(),
   ]);
@@ -159,86 +139,7 @@ export default async function PanelPage() {
           </div>
 
           {/* Grid */}
-          <div className="grid lg:grid-cols-3 gap-4 mb-8">
-            {/* Loyalty card */}
-            {loyalty && (
-              <div className="lg:col-span-2 bg-[var(--color-bg-surface)] rounded-[var(--radius-card)] border border-[var(--color-border-subtle)] p-6">
-                <div className="flex items-center gap-2 mb-4">
-                  <div className="inline-flex w-10 h-10 rounded-full bg-[var(--color-brand-50)] items-center justify-center">
-                    {loyalty.nextReward === "1zl" ? (
-                      <Trophy className="text-[var(--color-brand-primary)]" size={18} />
-                    ) : (
-                      <Sparkles className="text-[var(--color-brand-primary)]" size={18} />
-                    )}
-                  </div>
-                  <h2 className="text-lg font-bold font-display">Program lojalnościowy</h2>
-                </div>
-
-                {loyalty.isActive ? (
-                  <>
-                    <p className="text-sm text-[var(--color-text-secondary)] mb-4">
-                      Opłaconych spraw: <span className="font-semibold text-[var(--color-text-primary)]">{loyalty.paidCasesCount}</span>
-                      {loyalty.nextReward && (
-                        <>
-                          {" "}
-                          · Następna nagroda:{" "}
-                          <span className="font-semibold text-[var(--color-brand-primary)]">
-                            {loyalty.nextReward === "50%" ? "−50%" : "tylko 1 zł"}
-                          </span>
-                          {loyalty.nextAtCaseNumber && (
-                            <> przy {loyalty.nextAtCaseNumber}. sprawie</>
-                          )}
-                        </>
-                      )}
-                    </p>
-
-                    {/* Progress bar — 10 kropek */}
-                    <div className="flex gap-1 mb-3">
-                      {Array.from({ length: 10 }, (_, i) => {
-                        const pos = i + 1;
-                        const isFilled = pos <= loyalty.cyclePosition;
-                        const isReward = pos === 5 || pos === 10;
-                        return (
-                          <div
-                            key={i}
-                            className={`flex-1 h-2 rounded-full transition-colors ${
-                              isFilled
-                                ? isReward
-                                  ? "bg-[var(--color-brand-primary)]"
-                                  : "bg-[var(--color-brand-primary)]/60"
-                                : isReward
-                                ? "bg-[var(--color-brand-50)] border border-[var(--color-brand-primary)]/30"
-                                : "bg-[var(--color-bg-surface-2)]"
-                            }`}
-                            title={
-                              pos === 5
-                                ? "5. sprawa — −50%"
-                                : pos === 10
-                                ? "10. sprawa za 1 zł"
-                                : `${pos}. sprawa`
-                            }
-                          />
-                        );
-                      })}
-                    </div>
-                    <div className="flex justify-between text-[10px] text-[var(--color-text-muted)] uppercase tracking-wide">
-                      <span>Start</span>
-                      <span>5. sprawa −50%</span>
-                      <span>10. sprawa za 1 zł</span>
-                    </div>
-                  </>
-                ) : (
-                  <div className="text-sm text-[var(--color-text-secondary)] py-3">
-                    <p className="mb-2">
-                      Program jest aktywny, jeśli logowałeś się w ostatnich 12 miesiącach.
-                    </p>
-                    <p className="text-xs text-[var(--color-text-muted)]">
-                      Twoje konto pozostaje — zamów kolejną sprawę, żeby wznowić licznik.
-                    </p>
-                  </div>
-                )}
-              </div>
-            )}
+          <div className="grid lg:grid-cols-2 gap-4 mb-8">
 
             {/* Quick stats */}
             <div className="bg-[var(--color-bg-surface)] rounded-[var(--radius-card)] border border-[var(--color-border-subtle)] p-6">

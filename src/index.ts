@@ -9,6 +9,7 @@ import { handleMe, handleUserCases, handleUnsubscribeNewsletter, handlePublicUns
   handleProfilZapis, handleNewsletter, handleEksport, handleUsunKonto } from "./routes/users";
 import { handleStatystyki } from "./routes/internal";
 import { handleOmowienieLex } from "./routes/lex-omowienie";
+import { handleSprawy, handlePonow } from "./routes/sprawy";
 import { handleAbandonmentRegister, runAbandonmentFollowup } from "./routes/abandonment";
 
 export interface Env {
@@ -63,6 +64,8 @@ const RATE_LIMITS: Record<string, number> = {
   "/users/me/eksport": 5,
   "/users/me/usun": 3,
   "/internal/lex-omowienie": 30,
+  "/internal/sprawy": 60,
+  "/internal/ponow": 10,
 };
 
 // Trasy, ktorych naduzycie kosztuje pieniadze albo reputacje nadawcy poczty.
@@ -295,6 +298,14 @@ export default {
     // POST /newsletter/unsubscribe — publiczny z linku w mailu
     else if (path === "/newsletter/unsubscribe" && request.method === "POST") {
       response = await handlePublicUnsubscribe(request, env);
+    }
+    // GET /internal/sprawy — wykaz spraw z filtrowaniem, dla administracji
+    else if (path === "/internal/sprawy" && request.method === "GET") {
+      response = await handleSprawy(request, env);
+    }
+    // POST /internal/ponow — ponowne uruchomienie analizy
+    else if (path === "/internal/ponow" && request.method === "POST") {
+      response = await handlePonow(request, env);
     }
     // POST /internal/lex-omowienie — omowienie trafien wyszukiwarki, model Haiku
     else if (path === "/internal/lex-omowienie" && request.method === "POST") {

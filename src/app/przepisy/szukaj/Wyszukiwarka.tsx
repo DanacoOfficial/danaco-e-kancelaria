@@ -37,9 +37,27 @@ const SLUGI_AKTOW: Record<string, string> = {
   KPA: "kodeks-postepowania-administracyjnego",
 };
 
+// Skroty aktow rozwiniete do pelnych nazw. Sam skrot nic nie mowi osobie, ktora
+// nie zna prawa — a to ona jest klientem tej wyszukiwarki.
+const NAZWY_AKTOW: Record<string, string> = {
+  KC: "Kodeks cywilny",
+  KPC: "Kodeks postępowania cywilnego",
+  KK: "Kodeks karny",
+  KPK: "Kodeks postępowania karnego",
+  KW: "Kodeks wykroczeń",
+  KP: "Kodeks pracy",
+  KRO: "Kodeks rodzinny i opiekuńczy",
+  KPA: "Kodeks postępowania administracyjnego",
+  KSH: "Kodeks spółek handlowych",
+  ORD: "Ordynacja podatkowa",
+  UKSC: "Ustawa o kosztach sądowych w sprawach cywilnych",
+};
+
 /** Baza zwraca też akty jako długie slugi albo sygnatury Dz.U. — skracamy. */
 function czytelnyAkt(akt: string): string {
   if (!akt) return "";
+  const pelna = NAZWY_AKTOW[akt.toUpperCase()];
+  if (pelna) return pelna;
   if (akt.length <= 12) return akt;
   if (/^DU\//.test(akt)) return akt.replace("DU/", "Dz.U. ").replace("/", "/");
   return akt

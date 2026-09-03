@@ -37,7 +37,7 @@ export default async function StronaAktu({ params }: { params: Promise<{ akt: st
         <div className="max-w-3xl mx-auto">
           <nav aria-label="Ścieżka" className="text-sm text-[var(--color-text-muted)] mb-6">
             <Link href="/" className="hover:underline">Start</Link> ·{" "}
-            <Link href="/przepisy" className="hover:underline">Przepisy</Link> · {a.skrot}
+            <Link href="/przepisy" className="hover:underline">Danaco LEX</Link> · {a.nazwa}
           </nav>
           <span className="text-xs font-mono text-[var(--color-brand-gold)]">{a.skrot}</span>
           <h1 className="text-3xl font-semibold mt-1 mb-4">{a.nazwa}</h1>
@@ -55,7 +55,7 @@ export default async function StronaAktu({ params }: { params: Promise<{ akt: st
               <li key={n}>
                 <Link href={`/przepisy/${a.slug}/art-${n}`}
                   className="flex items-center justify-between py-3 hover:text-[var(--color-brand-gold)] transition-colors">
-                  <span>Art. {n} {a.skrot}</span>
+                  <span>Art. {n} — {a.nazwa}</span>
                   <span aria-hidden>→</span>
                 </Link>
               </li>

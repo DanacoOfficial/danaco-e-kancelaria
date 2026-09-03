@@ -13,6 +13,7 @@ import NearbyCitiesNav from "@/components/city/NearbyCitiesNav";
 import { cities, citiesBySlug } from "@/data/cities";
 import { topics, topicsBySlug, fillTemplate, type Topic } from "@/data/topics";
 import { cityProfiles } from "@/data/cityProfiles";
+import { AKTY_PRZEPISOW } from "@/data/przepisy";
 import type { City } from "@/data/cities";
 import {
   breadcrumbSchema,
@@ -441,7 +442,7 @@ export default async function CityTopicPage({ params }: PageProps) {
                               className="block rounded-xl border border-[var(--color-border)] p-3.5 hover:border-[var(--color-brand-gold)] transition-colors h-full"
                             >
                               <span className="block text-sm font-semibold text-[var(--color-brand-primary)]">
-                                Art. {p.numer} {p.skrot}
+                                Art. {p.numer} — {AKTY_PRZEPISOW.find((a) => a.slug === p.akt)?.nazwa ?? p.skrot}
                               </span>
                               <span className="block text-sm text-[var(--color-text-secondary)] mt-0.5">
                                 {p.opis}

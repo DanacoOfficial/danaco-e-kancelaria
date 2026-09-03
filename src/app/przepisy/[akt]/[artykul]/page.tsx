@@ -19,8 +19,8 @@ export async function generateMetadata({ params }: { params: Promise<{ akt: stri
   if (!a) return { title: "Nie znaleziono" };
   const indeks = czyArtykulIndeksowany(akt, n);
   return {
-    title: `Art. ${n} ${a.skrot} — treść przepisu`,
-    description: `Pełne brzmienie art. ${n} ${a.skrot}. Stan prawny z bazy Danaco LEX.`,
+    title: `Art. ${n} ${a.nazwa} — treść przepisu`,
+    description: `Pełne brzmienie art. ${n} ${a.nazwa} (${a.skrot}). Stan prawny z bazy Danaco LEX.`,
     alternates: { canonical: `https://e-kancelaria.app/przepisy/${a.slug}/art-${n}` },
     robots: indeks ? { index: true, follow: true } : { index: false, follow: true },
   };
@@ -36,8 +36,8 @@ export default async function StronaArtykulu({ params }: { params: Promise<{ akt
 
   const ldjson = {
     "@context": "https://schema.org", "@type": "Legislation",
-    legislationIdentifier: `${a.skrot} art. ${n}`,
-    name: art.tytul || `Art. ${n} ${a.skrot}`,
+    legislationIdentifier: `${a.nazwa} art. ${n}`,
+    name: art.tytul || `Art. ${n} ${a.nazwa}`,
     legislationJurisdiction: "PL",
     ...(metryka?.wejscie_w_zycie ? { legislationDate: metryka.wejscie_w_zycie } : {}),
     isPartOf: { "@type": "Legislation", name: a.nazwa, legislationIdentifier: a.skrot },
@@ -52,9 +52,9 @@ export default async function StronaArtykulu({ params }: { params: Promise<{ akt
           <nav aria-label="Ścieżka" className="text-sm text-[var(--color-text-muted)] mb-6">
             <Link href="/" className="hover:underline">Start</Link> ·{" "}
             <Link href="/przepisy" className="hover:underline">Przepisy</Link> ·{" "}
-            <Link href={`/przepisy/${a.slug}`} className="hover:underline">{a.skrot}</Link> · Art. {n}
+            <Link href={`/przepisy/${a.slug}`} className="hover:underline">{a.nazwa}</Link> · Art. {n}
           </nav>
-          <h1 className="text-2xl sm:text-3xl font-semibold mb-2">{art.oznaczenie || `Art. ${n} ${a.skrot}`}</h1>
+          <h1 className="text-2xl sm:text-3xl font-semibold mb-2">{art.oznaczenie || `Art. ${n} ${a.nazwa}`}</h1>
           {art.tytul && <p className="text-[var(--color-text-secondary)] mb-6">{art.tytul}</p>}
           <div className="rounded-2xl border border-[var(--color-border)] p-6 whitespace-pre-line leading-relaxed">
             {art.tekst}
@@ -66,7 +66,7 @@ export default async function StronaArtykulu({ params }: { params: Promise<{ akt
             </p>
           )}
           <div className="mt-10 rounded-2xl bg-[var(--color-surface)] border border-[var(--color-border)] p-6">
-            <p className="font-medium mb-1">Masz sprawę na tle art. {n} {a.skrot}?</p>
+            <p className="font-medium mb-1">Masz sprawę na tle art. {n} {a.nazwa}?</p>
             <p className="text-sm text-[var(--color-text-muted)] mb-4">
               Analiza dokumentu z podstawą prawną i orzecznictwem — gotowe pismo procesowe w 15 minut.
             </p>

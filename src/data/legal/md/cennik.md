@@ -17,7 +17,7 @@ Ostateczna cena zamówienia jest prezentowana przed dokonaniem płatności. Cena
 
 ## Płatności
 
-Płatności obsługiwane są przez zewnętrznego operatora płatności wskazanego na Platformie. Dostępne metody płatności mogą obejmować w szczególności kartę płatniczą, BLIK, Przelewy24 lub inne metody udostępnione w procesie zakupowym.
+Płatności obsługiwane są przez zewnętrznego operatora płatności wskazanego na Platformie. Dostępne metody płatności mogą obejmować w szczególności kartę płatniczą, BLIK lub inne metody udostępnione w procesie zakupowym.
 
 ## Informacja dodatkowa
 

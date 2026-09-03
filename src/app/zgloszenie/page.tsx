@@ -556,7 +556,7 @@ function ZgloszeniePage() {
 
                   {!isDemoPlan && (
                     <p className="text-xs text-[var(--color-text-muted)] mb-4 text-center">
-                      Karta &middot; BLIK &middot; Przelewy24 &middot; Revolut Pay
+                      Karta &middot; BLIK &middot; Revolut Pay
                     </p>
                   )}
                   {isDemoPlan && (

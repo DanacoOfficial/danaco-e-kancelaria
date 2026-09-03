@@ -228,7 +228,7 @@ const MessageBubble = memo(function MessageBubble({ msg }: { msg: Message }) {
       <div
         className={`${styles.bubble} ${msg.role === "user" ? styles.bubbleUser : styles.bubbleBot}`}
         role="article"
-        aria-label={msg.role === "user" ? "Twoja wiadomość" : "Odpowiedź asystenta"}
+        aria-label={msg.role === "user" ? "Twoja wiadomość" : "Odpowiedź Pana Paragrafa"}
       >
         {msg.content}
       </div>
@@ -432,7 +432,7 @@ export default function ChatWidget() {
         data-open={String(isOpen)}
         role="dialog"
         aria-modal="true"
-        aria-label="Asystent e-kancelaria"
+        aria-label="Pan Paragraf — asystent e-kancelaria.app"
       >
         {/* Header */}
         <div className={styles.header}>
@@ -459,7 +459,7 @@ export default function ChatWidget() {
             onClick={() => setActiveTab("chat")}
           >
             <MessageCircle size={14} />
-            Asystent
+            Pan Paragraf
           </button>
           <button
             className={styles.tab}
@@ -690,7 +690,7 @@ export default function ChatWidget() {
               <p className={styles.ctaSecondary}>
                 Masz pytania?{" "}
                 <button className={styles.ctaLink} onClick={() => setActiveTab("chat")}>
-                  Zapytaj asystenta
+                  Zapytaj Pana Paragrafa
                 </button>
               </p>
             </div>
@@ -704,7 +704,7 @@ export default function ChatWidget() {
           <button
             className={styles.peekBubble}
             onClick={openPanel}
-            aria-label="Otwórz asystenta — Masz pytania? Chętnie pomogę"
+            aria-label="Otwórz Pana Paragrafa — masz pytania, chętnie pomogę"
           >
             <span>Masz pytania? Chętnie pomogę</span>
             <X
@@ -721,13 +721,13 @@ export default function ChatWidget() {
           </button>
         )}
         <button className={styles.bubbleLabel} onClick={openPanel} aria-hidden="true" tabIndex={-1}>
-          💬 Zapytaj asystenta
+          💬 Zapytaj Pana Paragrafa
         </button>
         {hasNotification && !isOpen && <span className={styles.bubblePing} />}
         <button
           className={styles.bubbleBtn}
           onClick={openPanel}
-          aria-label="Otwórz asystenta"
+          aria-label="Otwórz Pana Paragrafa"
         >
           <MessageCircle size={28} />
         </button>

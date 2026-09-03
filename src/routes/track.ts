@@ -6,6 +6,8 @@ const DOZWOLONE = new Set([
   "form_start", "wizard_step", "wizard_step_back",
   "checkout_initiated", "checkout_redirect", "demo_link_sent",
   "case_created", "result_viewed",
+  // Zdarzenia decyzyjne — bez nich nie wiadomo, gdzie klient sie zatrzymuje.
+  "form_error", "plan_selected", "cennik_cta", "szukaj_otwarte", "asystent_zapytany",
 ]);
 
 export async function handleTrack(request: Request, env: Env): Promise<Response> {

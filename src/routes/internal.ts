@@ -32,7 +32,11 @@ export async function handleStatystyki(request: Request, env: Env): Promise<Resp
     return json({ error: "Unauthorized" }, 401);
   }
 
-  const [wgStatusu, wgPakietu, ogolem, ostatnie, porzucone, wgKroku] = await Promise.all([
+  // Okno raportu: 30 dni. Zdarzenia leja zbieraja sie od 03.09.2026.
+  const progOkna = Date.now() - 30 * 24 * 60 * 60 * 1000;
+
+  const [wgStatusu, wgPakietu, ogolem, ostatnie, porzucone, wgKroku,
+         zdarzenia, zdarzeniaDzien, bledyFormularza, kasaNieudana] = await Promise.all([
     env.DB.prepare("SELECT status, COUNT(*) AS n FROM cases GROUP BY status").all<{ status: string; n: number }>(),
     env.DB.prepare("SELECT plan, COUNT(*) AS n FROM cases GROUP BY plan").all<{ plan: string; n: number }>(),
     env.DB.prepare(
@@ -51,6 +55,29 @@ export async function handleStatystyki(request: Request, env: Env): Promise<Resp
     env.DB.prepare(
       "SELECT step, COUNT(*) AS n FROM abandonment GROUP BY step ORDER BY step",
     ).all<{ step: number; n: number }>(),
+    // Zdarzenia leja z przegladarki — jedyne zrodlo, ktore pokazuje klikniecia
+    // i zawracanie w kreatorze. Dzienniki serwera widza tylko wejscia na strony.
+    env.DB.prepare(
+      "SELECT event, COUNT(*) AS n FROM funnel_events WHERE created_at > ? GROUP BY event ORDER BY n DESC",
+    ).bind(progOkna).all<{ event: string; n: number }>(),
+    env.DB.prepare(
+      `SELECT date(created_at / 1000, 'unixepoch') AS dzien, COUNT(*) AS n
+       FROM funnel_events WHERE created_at > ?
+       GROUP BY dzien ORDER BY dzien DESC LIMIT 30`,
+    ).bind(progOkna).all<{ dzien: string; n: number }>(),
+    // Bledy formularza: co dokladnie odrzucilo klienta i na ktorym kroku.
+    env.DB.prepare(
+      `SELECT props, COUNT(*) AS n FROM funnel_events
+       WHERE event = 'form_error' AND created_at > ?
+       GROUP BY props ORDER BY n DESC LIMIT 20`,
+    ).bind(progOkna).all<{ props: string; n: number }>(),
+    // Nieudane przejscia do kasy: rozpoczete minus przekierowane do Stripe.
+    env.DB.prepare(
+      `SELECT
+         SUM(CASE WHEN event = 'checkout_initiated' THEN 1 ELSE 0 END) AS rozpoczete,
+         SUM(CASE WHEN event = 'checkout_redirect' THEN 1 ELSE 0 END) AS przekierowane
+       FROM funnel_events WHERE created_at > ?`,
+    ).bind(progOkna).first<{ rozpoczete: number; przekierowane: number }>(),
   ]);
 
   const naMape = (r: { results?: Array<Record<string, unknown>> }, klucz: string) => {
@@ -71,6 +98,21 @@ export async function handleStatystyki(request: Request, env: Env): Promise<Resp
     porzucone: porzucone?.n ?? 0,
     porzuceniaWgKroku: (wgKroku.results ?? []).map((r) => ({
       krok: Number(r.step ?? 0),
+      ile: Number(r.n ?? 0),
+    })),
+    lejek: {
+      wgZdarzenia: naMape(zdarzenia, "event"),
+      wgDnia: (zdarzeniaDzien.results ?? []).map((r) => ({
+        dzien: String(r.dzien ?? ""),
+        ile: Number(r.n ?? 0),
+      })),
+      kasaRozpoczete: Number(kasaNieudana?.rozpoczete ?? 0),
+      kasaPrzekierowane: Number(kasaNieudana?.przekierowane ?? 0),
+      kasaNieudane:
+        Number(kasaNieudana?.rozpoczete ?? 0) - Number(kasaNieudana?.przekierowane ?? 0),
+    },
+    bledyFormularza: (bledyFormularza.results ?? []).map((r) => ({
+      szczegoly: String(r.props ?? "").slice(0, 200),
       ile: Number(r.n ?? 0),
     })),
     ostatnie: (ostatnie.results ?? []).map((c) => ({

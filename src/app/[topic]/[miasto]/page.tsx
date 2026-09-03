@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { przepisyDlaTematu } from "@/data/przepisy-tematu";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { ArrowRight, Clock, FileCheck, Scale } from "lucide-react";
@@ -397,6 +398,39 @@ export default async function CityTopicPage({ params }: PageProps) {
                           </div>
                         ))}
                       </dl>
+                    </div>
+                  )}
+                  {przepisyDlaTematu(topic.slug).length > 0 && (
+                    <div className="mb-8">
+                      <h3 className="text-lg font-semibold mb-3">Przepisy w tej sprawie</h3>
+                      <ul className="grid gap-2 sm:grid-cols-2">
+                        {przepisyDlaTematu(topic.slug).map((p) => (
+                          <li key={`${p.akt}-${p.numer}`}>
+                            <Link
+                              href={`/przepisy/${p.akt}/art-${p.numer}`}
+                              className="block rounded-xl border border-[var(--color-border)] p-3.5 hover:border-[var(--color-brand-gold)] transition-colors h-full"
+                            >
+                              <span className="block text-sm font-semibold text-[var(--color-brand-primary)]">
+                                Art. {p.numer} {p.skrot}
+                              </span>
+                              <span className="block text-sm text-[var(--color-text-secondary)] mt-0.5">
+                                {p.opis}
+                              </span>
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                      <p className="text-sm text-[var(--color-text-muted)] mt-3">
+                        Pełne brzmienie z metryką aktu w{" "}
+                        <Link href="/przepisy" className="text-[var(--color-brand-primary)] underline hover:no-underline font-medium">
+                          bazie przepisów
+                        </Link>
+                        , a szerzej —{" "}
+                        <Link href="/przepisy/szukaj" className="text-[var(--color-brand-primary)] underline hover:no-underline font-medium">
+                          w wyszukiwarce Danaco LEX
+                        </Link>
+                        .
+                      </p>
                     </div>
                   )}
                   <p className="text-sm text-[var(--color-text-muted)]">

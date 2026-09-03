@@ -1332,6 +1332,11 @@ export default function CennikPage() {
                     Zamów konsultację — 1 000 zł
                     <ArrowRight size={16} />
                   </Link>
+                  <p className="text-sm text-[var(--color-text-muted)] mt-3">
+                    <Link href="/konsultacja" className="text-[var(--color-brand-primary)] underline hover:no-underline font-medium">
+                      Na czym polega konsultacja ekspercka
+                    </Link>
+                  </p>
                   <p className="mt-3 text-xs text-center text-[var(--color-text-muted)]">
                     Po złożeniu zgłoszenia potwierdzimy dostępność eksperta w ciągu 2 godzin.
                   </p>

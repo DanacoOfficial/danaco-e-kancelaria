@@ -60,6 +60,7 @@ export async function handleRequestLink(request: Request, env: Env): Promise<Res
     terms_accepted?: boolean;
     newsletter_opt_in?: boolean;
     case_id?: string;
+    powrot?: string;
   };
   try {
     input = await request.json();
@@ -98,10 +99,21 @@ export async function handleRequestLink(request: Request, env: Env): Promise<Res
     .bind(email)
     .first<{ id: string }>();
 
+  // Sciezka powrotu przechodzi przez odsylacz, bo wiadomosc otwiera sie czesto
+  // w innej przegladarce niz ta, w ktorej klient zaczynal. Przyjmujemy wylacznie
+  // sciezke wewnetrzna zaczynajaca sie od jednego ukosnika — inaczej odsylacz
+  // dalby sie uzyc do przekierowania na obca witryne.
+  const powrot = typeof input.powrot === "string"
+    && /^\/[A-Za-z0-9\-._~!$&'()*+,;=:@%/?]*$/.test(input.powrot)
+    && !input.powrot.startsWith("//")
+    ? input.powrot.slice(0, 200)
+    : null;
+
   const metadata = JSON.stringify({
     terms_accepted: !!input.terms_accepted,
     newsletter_opt_in: !!input.newsletter_opt_in,
     case_id: input.case_id || null,
+    powrot,
   });
 
   await env.DB
@@ -180,6 +192,7 @@ export async function handleVerify(request: Request, env: Env): Promise<Response
     terms_accepted?: boolean;
     newsletter_opt_in?: boolean;
     case_id?: string | null;
+    powrot?: string | null;
   };
 
   const now = Date.now();
@@ -236,10 +249,20 @@ export async function handleVerify(request: Request, env: Env): Promise<Response
   const jwt = await signJwt({ sub: userId, email: row.email }, env.JWT_SECRET);
 
   // Redirect w zależności od purpose
+  // Powrot tam, skad klient przyszedl — sprawdzony ponownie, bo metadane
+  // przeszly przez baze i nie sa juz tym samym, co przyszlo w zadaniu.
+  const zadanyPowrot = typeof meta.powrot === "string"
+    && /^\/[A-Za-z0-9\-._~!$&'()*+,;=:@%/?]*$/.test(meta.powrot)
+    && !meta.powrot.startsWith("//")
+    ? meta.powrot
+    : null;
+
   const redirect =
     row.purpose === "demo-verify" && meta.case_id
       ? `${FRONTEND}/wynik/${meta.case_id}`
-      : `${FRONTEND}/panel`;
+      : zadanyPowrot
+        ? `${FRONTEND}${zadanyPowrot}`
+        : `${FRONTEND}/panel`;
 
   return new Response(null, {
     status: 303,

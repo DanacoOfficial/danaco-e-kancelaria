@@ -1,11 +1,13 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import Link from "next/link";
-import { ArrowRight, Mail, Sparkles, Trophy, Clock, FileText } from "lucide-react";
+import { ArrowRight, Mail, Sparkles, Trophy, Clock, FileText, User as UserIcon, ShieldCheck as ShieldIcon } from "lucide-react";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import LogoutButton from "./LogoutButton";
 import UnsubscribeButton from "./UnsubscribeButton";
+import FormularzProfilu, { type DaneProfilu } from "./FormularzProfilu";
+import DaneKonta from "./DaneKonta";
 
 export const dynamic = "force-dynamic";
 
@@ -19,6 +21,7 @@ interface MeResponse {
   paidCasesCount: number;
   lastActiveAt: number | null;
   createdAt: number;
+  profil?: DaneProfilu;
 }
 
 interface LoyaltyResponse {
@@ -323,6 +326,34 @@ export default async function PanelPage() {
                 })}
               </div>
             )}
+          </div>
+
+          {/* Dane do zgłoszeń i faktury */}
+          <div className="bg-[var(--color-bg-surface)] rounded-[var(--radius-card)] border border-[var(--color-border-subtle)] p-6 mt-4">
+            <h2 className="text-lg font-bold font-display mb-1 flex items-center gap-2">
+              <UserIcon size={18} className="text-[var(--color-brand-primary)]" />
+              Twoje dane
+            </h2>
+            <p className="text-sm text-[var(--color-text-secondary)] mb-5">
+              Uzupełnij raz — przy kolejnym zgłoszeniu nie będziesz ich wpisywać ponownie.
+            </p>
+            <FormularzProfilu
+              dane={
+                user.profil ?? {
+                  imie_nazwisko: null, telefon: null, firma: null, nip: null,
+                  adres: null, kod_pocztowy: null, miejscowosc: null,
+                }
+              }
+            />
+          </div>
+
+          {/* Zarządzanie kontem */}
+          <div className="bg-[var(--color-bg-surface)] rounded-[var(--radius-card)] border border-[var(--color-border-subtle)] p-6 mt-4">
+            <h2 className="text-lg font-bold font-display mb-5 flex items-center gap-2">
+              <ShieldIcon size={18} className="text-[var(--color-brand-primary)]" />
+              Konto i prywatność
+            </h2>
+            <DaneKonta newsletterWlaczony={user.newsletter.subscribed} />
           </div>
         </div>
       </main>

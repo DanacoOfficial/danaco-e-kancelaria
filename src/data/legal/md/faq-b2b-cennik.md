@@ -34,7 +34,7 @@ Każdy prawnik powinien mieć własne konto. Dane spraw mogą być widoczne dla 
 
 ### Jakie są integracje zewnętrzne?
 
-LEX Omega (przepisy i orzecznictwo live), KRS, CEIDG, REGON (weryfikacja podmiotów), EKW (Elektroniczne Księgi Wieczyste), e-Doręczenia PURDE/PUH (doręczenia sądowe elektronicznie), ePUAP (administracja publiczna). Płatności przez Stripe. Synchronizacja kalendarza jako opcja.
+Działające dziś: Danaco LEX (przepisy i orzecznictwo) oraz Stripe (płatności). W przygotowaniu: KRS, CEIDG i REGON (weryfikacja podmiotów), EKW (Elektroniczne Księgi Wieczyste), e-Doręczenia PURDE/PUH, ePUAP oraz synchronizacja kalendarza. Terminy udostępnienia potwierdzamy indywidualnie.
 
 ### Jak wygląda wsparcie techniczne?
 

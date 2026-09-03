@@ -34,7 +34,7 @@ Tak. Po dodaniu nowych dokumentów, po zmianie strategii lub po pojawieniu się 
 
 ### Skąd AI bierze orzecznictwo?
 
-Z LEX Omega — profesjonalnej bazy wiedzy prawnej (Wolters Kluwer). Dostęp live, w czasie rzeczywistym, w ramach subskrypcji Danaco Core. Historyczne brzmienie przepisów na dowolną datę. System nie „pamięta" orzecznictwa z treningu — odpytuje aktualną bazę przy każdej analizie.
+Z Danaco LEX — własnej bazy orzeczeń i aktów prawnych Danaco. System nie „pamięta” orzecznictwa z treningu — odpytuje bazę przy każdej analizie.
 
 ### Czy mogę kwestionować wynik diagnostyki?
 

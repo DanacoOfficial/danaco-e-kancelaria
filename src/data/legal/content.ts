@@ -517,7 +517,7 @@ Tak. Po analizie jednorazowej B2C możesz wypróbować platformę za darmo przez
 
 ### Czy Danaco Core obsługuje tylko prawo polskie?
 
-Tak. Platforma jest zbudowana dla polskiego systemu prawnego — przepisy, orzecznictwo, procedury sądowe, integracje z polskimi rejestrami (KRS, CEIDG, EKW). Model AI jest wytrenowany na polskim prawie.
+Tak. Platforma jest zbudowana dla polskiego systemu prawnego — przepisy, orzecznictwo, procedury sądowe, a integracje z polskimi rejestrami (KRS, CEIDG, EKW) są w przygotowaniu. Model AI jest wytrenowany na polskim prawie.
 
 ### Czy platforma jest dostępna po angielsku?
 

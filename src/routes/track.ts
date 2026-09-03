@@ -2,12 +2,20 @@ import { Env } from "../index";
 
 // Pierwsza strona, bez zewnetrznej analityki. Zdarzenia leja klienta zapisywane
 // do D1 — dane zostaja na infrastrukturze produktu. Tylko biala lista nazw.
+// Biala lista nazw zdarzen. Uzgodniona z kodem witryny 03.09.2026 — wczesniej
+// piec zdarzen wysylanych przez kreator i strone glowna bylo odrzucanych, bo
+// wykaz i kod powstawaly niezaleznie. Kazde nowe zdarzenie w witrynie musi
+// trafic tutaj, inaczej przepada bez sladu.
 const DOZWOLONE = new Set([
-  "form_start", "wizard_step", "wizard_step_back",
+  // wejscie i kreator zgloszenia
+  "form_start", "wizard_step", "wizard_step_enter", "wizard_step_back",
+  "category_selected", "subtype_selected", "plan_selected", "form_error",
+  // zakup
   "checkout_initiated", "checkout_redirect", "demo_link_sent",
   "case_created", "result_viewed",
-  // Zdarzenia decyzyjne — bez nich nie wiadomo, gdzie klient sie zatrzymuje.
-  "form_error", "plan_selected", "cennik_cta", "szukaj_otwarte", "asystent_zapytany",
+  // miejsca decyzyjne poza kreatorem
+  "hero_cta_primary_clicked", "hero_cta_demo_clicked", "cennik_cta",
+  "szukaj_otwarte", "asystent_zapytany",
 ]);
 
 export async function handleTrack(request: Request, env: Env): Promise<Response> {

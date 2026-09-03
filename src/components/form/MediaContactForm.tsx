@@ -188,10 +188,10 @@ export default function MediaContactForm() {
       {/* Dane osobowe */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
-          <label className="block text-sm font-medium mb-1.5">
+          <label htmlFor="pole-0" className="block text-sm font-medium mb-1.5">
             Imię i nazwisko <span style={{ color: "var(--color-error)" }}>*</span>
           </label>
-          <input
+          <input id="pole-0"
             type="text"
             required
             minLength={2}
@@ -203,10 +203,10 @@ export default function MediaContactForm() {
           />
         </div>
         <div>
-          <label className="block text-sm font-medium mb-1.5">
+          <label htmlFor="pole-1" className="block text-sm font-medium mb-1.5">
             Redakcja / wydawca <span style={{ color: "var(--color-error)" }}>*</span>
           </label>
-          <input
+          <input id="pole-1"
             type="text"
             required
             minLength={2}
@@ -222,10 +222,10 @@ export default function MediaContactForm() {
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
-          <label className="block text-sm font-medium mb-1.5">
+          <label htmlFor="pole-2" className="block text-sm font-medium mb-1.5">
             Stanowisko / funkcja <span className="text-xs" style={{ color: "var(--color-text-muted)" }}>(opcjonalnie)</span>
           </label>
-          <input
+          <input id="pole-2"
             type="text"
             maxLength={100}
             value={formData.stanowisko}
@@ -236,10 +236,10 @@ export default function MediaContactForm() {
           />
         </div>
         <div>
-          <label className="block text-sm font-medium mb-1.5">
+          <label htmlFor="pole-3" className="block text-sm font-medium mb-1.5">
             Deadline publikacji <span className="text-xs" style={{ color: "var(--color-text-muted)" }}>(opcjonalnie)</span>
           </label>
-          <input
+          <input id="pole-3"
             type="text"
             maxLength={80}
             value={formData.deadline}
@@ -253,10 +253,10 @@ export default function MediaContactForm() {
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
-          <label className="block text-sm font-medium mb-1.5">
+          <label htmlFor="pole-4" className="block text-sm font-medium mb-1.5">
             Email <span style={{ color: "var(--color-error)" }}>*</span>
           </label>
-          <input
+          <input id="pole-4"
             type="email"
             required
             maxLength={254}
@@ -267,10 +267,10 @@ export default function MediaContactForm() {
           />
         </div>
         <div>
-          <label className="block text-sm font-medium mb-1.5">
+          <label htmlFor="pole-5" className="block text-sm font-medium mb-1.5">
             Telefon <span className="text-xs" style={{ color: "var(--color-text-muted)" }}>(opcjonalnie)</span>
           </label>
-          <input
+          <input id="pole-5"
             type="tel"
             maxLength={30}
             value={formData.phone}
@@ -283,10 +283,10 @@ export default function MediaContactForm() {
 
       {/* Główna tematyka — select */}
       <div>
-        <label className="block text-sm font-medium mb-1.5">
+        <label htmlFor="pole-6" className="block text-sm font-medium mb-1.5">
           Główna tematyka kontaktu <span style={{ color: "var(--color-error)" }}>*</span>
         </label>
-        <select
+        <select id="pole-6"
           required
           value={formData.tematyka}
           onChange={handleChange("tematyka")}
@@ -309,7 +309,7 @@ export default function MediaContactForm() {
         </p>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
           {ZAKRES_CHECKBOXES.map((opt) => (
-            <label
+            <label htmlFor="pole-7"
               key={opt.id}
               className="flex items-start gap-2.5 p-3 rounded-lg border cursor-pointer transition-colors hover:border-[var(--color-brand-primary)]/40"
               style={{
@@ -340,7 +340,7 @@ export default function MediaContactForm() {
         <label className="block text-sm font-medium mb-1.5">
           Temat / nagłówek wiadomości <span style={{ color: "var(--color-error)" }}>*</span>
         </label>
-        <input
+        <input id="pole-7"
           type="text"
           required
           minLength={3}
@@ -355,10 +355,10 @@ export default function MediaContactForm() {
 
       {/* Wiadomość */}
       <div>
-        <label className="block text-sm font-medium mb-1.5">
+        <label htmlFor="pole-8" className="block text-sm font-medium mb-1.5">
           Treść zapytania <span style={{ color: "var(--color-error)" }}>*</span>
         </label>
-        <textarea
+        <textarea id="pole-8"
           required
           minLength={20}
           maxLength={3000}

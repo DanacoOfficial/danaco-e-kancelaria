@@ -128,10 +128,10 @@ export default function ContactB2BForm({ type }: ContactB2BFormProps) {
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
-          <label className="block text-sm font-medium mb-1.5">
+          <label htmlFor="pole-0" className="block text-sm font-medium mb-1.5">
             Imię i nazwisko <span style={{ color: "var(--color-error)" }}>*</span>
           </label>
-          <input
+          <input id="pole-0"
             type="text"
             required
             minLength={2}
@@ -144,10 +144,10 @@ export default function ContactB2BForm({ type }: ContactB2BFormProps) {
         </div>
 
         <div>
-          <label className="block text-sm font-medium mb-1.5">
+          <label htmlFor="pole-1" className="block text-sm font-medium mb-1.5">
             Firma / Kancelaria <span style={{ color: "var(--color-error)" }}>*</span>
           </label>
-          <input
+          <input id="pole-1"
             type="text"
             required
             minLength={2}
@@ -162,10 +162,10 @@ export default function ContactB2BForm({ type }: ContactB2BFormProps) {
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
-          <label className="block text-sm font-medium mb-1.5">
+          <label htmlFor="pole-2" className="block text-sm font-medium mb-1.5">
             Email <span style={{ color: "var(--color-error)" }}>*</span>
           </label>
-          <input
+          <input id="pole-2"
             type="email"
             required
             maxLength={254}
@@ -177,10 +177,10 @@ export default function ContactB2BForm({ type }: ContactB2BFormProps) {
         </div>
 
         <div>
-          <label className="block text-sm font-medium mb-1.5">
+          <label htmlFor="pole-3" className="block text-sm font-medium mb-1.5">
             Telefon <span className="text-xs" style={{ color: "var(--color-text-muted)" }}>(opcjonalnie)</span>
           </label>
-          <input
+          <input id="pole-3"
             type="tel"
             maxLength={30}
             value={formData.phone}
@@ -192,10 +192,10 @@ export default function ContactB2BForm({ type }: ContactB2BFormProps) {
       </div>
 
       <div>
-        <label className="block text-sm font-medium mb-1.5">
+        <label htmlFor="pole-4" className="block text-sm font-medium mb-1.5">
           Jak możemy pomóc? <span style={{ color: "var(--color-error)" }}>*</span>
         </label>
-        <textarea
+        <textarea id="pole-4"
           required
           minLength={10}
           maxLength={2000}

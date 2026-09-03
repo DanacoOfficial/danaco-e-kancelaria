@@ -528,15 +528,18 @@ export default function WhatYouGet() {
                     <button
                       onClick={() => setPage(Math.max(0, page - 1))}
                       disabled={page === 0}
+                      aria-label="Poprzednia strona listy"
                       className="w-8 h-8 rounded-lg bg-white/[0.08] hover:bg-white/[0.15] flex items-center justify-center text-[var(--color-text-light-muted)] disabled:opacity-20 transition-colors"
                     >
-                      <ChevronLeft size={16} />
+                      <ChevronLeft size={16} aria-hidden="true" />
                     </button>
                     <div className="flex items-center gap-1.5">
                       {Array.from({ length: totalPages }).map((_, i) => (
                         <button
                           key={i}
                           onClick={() => setPage(i)}
+                          aria-label={`Strona ${i + 1} z ${totalPages}`}
+                          aria-current={page === i ? "true" : undefined}
                           className={`w-2 h-2 rounded-full transition-all ${
                             page === i
                               ? "bg-[var(--color-brand-gold)] w-5"
@@ -548,9 +551,10 @@ export default function WhatYouGet() {
                     <button
                       onClick={() => setPage(Math.min(totalPages - 1, page + 1))}
                       disabled={page === totalPages - 1}
+                      aria-label="Następna strona listy"
                       className="w-8 h-8 rounded-lg bg-white/[0.08] hover:bg-white/[0.15] flex items-center justify-center text-[var(--color-text-light-muted)] disabled:opacity-20 transition-colors"
                     >
-                      <ChevronRight size={16} />
+                      <ChevronRight size={16} aria-hidden="true" />
                     </button>
                   </div>
                   <span className="text-xs text-[var(--color-text-light-muted)]">

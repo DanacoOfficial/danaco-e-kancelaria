@@ -112,10 +112,10 @@ export default function StepSummary({
 
       {/* Email */}
       <div className="mb-6">
-        <label className="block text-sm font-medium mb-2">
+        <label htmlFor="pole-0" className="block text-sm font-medium mb-2">
           Twój email <span className="text-[var(--color-error)]">*</span>
         </label>
-        <input
+        <input id="pole-0"
           type="email"
           value={email}
           onChange={(e) => {

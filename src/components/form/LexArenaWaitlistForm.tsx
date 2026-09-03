@@ -175,10 +175,10 @@ export default function LexArenaWaitlistForm() {
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
-          <label className="block text-sm font-medium mb-1.5">
+          <label htmlFor="pole-0" className="block text-sm font-medium mb-1.5">
             Imię i nazwisko <span style={{ color: "var(--color-error)" }}>*</span>
           </label>
-          <input
+          <input id="pole-0"
             type="text"
             required
             minLength={2}
@@ -190,10 +190,10 @@ export default function LexArenaWaitlistForm() {
           />
         </div>
         <div>
-          <label className="block text-sm font-medium mb-1.5">
+          <label htmlFor="pole-1" className="block text-sm font-medium mb-1.5">
             Email <span style={{ color: "var(--color-error)" }}>*</span>
           </label>
-          <input
+          <input id="pole-1"
             type="email"
             required
             maxLength={254}
@@ -207,10 +207,10 @@ export default function LexArenaWaitlistForm() {
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
-          <label className="block text-sm font-medium mb-1.5">
+          <label htmlFor="pole-2" className="block text-sm font-medium mb-1.5">
             Kim jesteś? <span style={{ color: "var(--color-error)" }}>*</span>
           </label>
-          <select
+          <select id="pole-2"
             required
             value={formData.role}
             onChange={handleChange("role")}
@@ -226,10 +226,10 @@ export default function LexArenaWaitlistForm() {
           </select>
         </div>
         <div>
-          <label className="block text-sm font-medium mb-1.5">
+          <label htmlFor="pole-3" className="block text-sm font-medium mb-1.5">
             Typ sprawy <span className="text-xs" style={{ color: "var(--color-text-muted)" }}>(opcjonalnie)</span>
           </label>
-          <select
+          <select id="pole-3"
             value={formData.caseType}
             onChange={handleChange("caseType")}
             className="w-full px-4 py-2.5 rounded-[var(--radius-input)] border text-sm bg-[var(--color-bg-page)] focus:outline-none"
@@ -251,7 +251,7 @@ export default function LexArenaWaitlistForm() {
         </p>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
           {INTEREST_OPTIONS.map((opt) => (
-            <label
+            <label htmlFor="pole-4"
               key={opt.id}
               className="flex items-start gap-2.5 p-3 rounded-lg border cursor-pointer transition-colors"
               style={{
@@ -281,7 +281,7 @@ export default function LexArenaWaitlistForm() {
         <label className="block text-sm font-medium mb-1.5">
           Dodatkowe uwagi <span className="text-xs" style={{ color: "var(--color-text-muted)" }}>(opcjonalnie)</span>
         </label>
-        <textarea
+        <textarea id="pole-4"
           maxLength={800}
           rows={3}
           value={formData.message}

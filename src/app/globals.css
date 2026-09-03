@@ -123,6 +123,18 @@
   --easing-default: cubic-bezier(0.4, 0, 0.2, 1);
   --easing-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 
+  /* ── Warstwa apli ────────────────────────────────────────────────────
+     Biel i czern przy roznych stopniach krycia. W kodzie stalo jedenascie
+     roznych przezroczystosci bieli na czterdziesci uzyc — 0,03, 0,04 i 0,05
+     sa wizualnie nierozroznialne, wiec nie sa wariantami, tylko przypadkiem.
+     Cztery stopnie wystarczaja i daja spojna glebie na ciemnym tle. */
+  --apla-biel-1: rgba(255, 255, 255, 0.04);  /* tlo ledwie odrozniane */
+  --apla-biel-2: rgba(255, 255, 255, 0.08);  /* tlo karty na ciemnym */
+  --apla-biel-3: rgba(255, 255, 255, 0.12);  /* granica */
+  --apla-biel-4: rgba(255, 255, 255, 0.20);  /* granica po najechaniu */
+  --apla-czern-1: rgba(12, 31, 20, 0.06);    /* cien na jasnym tle */
+  --apla-czern-2: rgba(12, 31, 20, 0.10);
+
   /* ── Warstwy nakladania ──────────────────────────────────────────────
      Jedna drabina dla calego serwisu. Modul, ktory wpisuje wlasna wartosc
      wprost, wypada z tego porzadku — tak wlasnie powiadomienie (60) trafialo

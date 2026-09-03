@@ -54,7 +54,7 @@ export default function HomeSzukaj() {
             value={fraza}
             onChange={(e) => setFraza(e.target.value)}
             placeholder="np. przedawnienie roszczenia z pożyczki"
-            className="w-full pl-12 pr-32 py-5 rounded-[var(--radius-input)] border border-white/[0.14] bg-white/[0.06] text-base md:text-lg text-[var(--color-text-light)] placeholder:text-[var(--color-text-light-muted)] focus:outline-none focus:border-[var(--color-brand-gold)] focus:bg-white/[0.09] transition-colors"
+            className="w-full pl-12 pr-32 py-5 rounded-[var(--radius-input)] border border-[var(--apla-biel-3)] bg-[var(--apla-biel-2)] text-base md:text-lg text-[var(--color-text-light)] placeholder:text-[var(--color-text-light-muted)] focus:outline-none focus:border-[var(--color-brand-gold)] focus:bg-[var(--apla-biel-2)] transition-colors"
             enterKeyHint="search"
           />
           <button
@@ -70,7 +70,7 @@ export default function HomeSzukaj() {
             <button
               key={p}
               onClick={() => idz(p)}
-              className="px-3 py-1.5 rounded-full border border-white/[0.14] text-sm text-[var(--color-text-light-secondary)] hover:border-[var(--color-brand-gold)] hover:text-[var(--color-brand-gold)] transition-colors"
+              className="px-3 py-1.5 rounded-full border border-[var(--apla-biel-3)] text-sm text-[var(--color-text-light-secondary)] hover:border-[var(--color-brand-gold)] hover:text-[var(--color-brand-gold)] transition-colors"
             >
               {p}
             </button>

@@ -8,7 +8,7 @@ import { handleRequestLink, handleVerify, handleLogout, handleStanSesji } from "
 import { handleMe, handleUserCases, handleUnsubscribeNewsletter, handlePublicUnsubscribe,
   handleProfilZapis, handleNewsletter, handleEksport, handleUsunKonto } from "./routes/users";
 import { handleStatystyki } from "./routes/internal";
-import { handleOmowienieLex } from "./routes/lex-omowienie";
+import { handleOmowienieLex, handleCzat } from "./routes/lex-omowienie";
 import { handleSprawy, handlePonow } from "./routes/sprawy";
 import { handleAbandonmentRegister, runAbandonmentFollowup } from "./routes/abandonment";
 
@@ -64,6 +64,7 @@ const RATE_LIMITS: Record<string, number> = {
   "/users/me/eksport": 5,
   "/users/me/usun": 3,
   "/internal/lex-omowienie": 30,
+  "/internal/czat": 30,
   "/internal/sprawy": 60,
   "/internal/ponow": 10,
 };
@@ -306,6 +307,10 @@ export default {
     // POST /internal/ponow — ponowne uruchomienie analizy
     else if (path === "/internal/ponow" && request.method === "POST") {
       response = await handlePonow(request, env);
+    }
+    // POST /internal/czat — rozmowa z asystentem platformy, model Haiku
+    else if (path === "/internal/czat" && request.method === "POST") {
+      response = await handleCzat(request, env);
     }
     // POST /internal/lex-omowienie — omowienie trafien wyszukiwarki, model Haiku
     else if (path === "/internal/lex-omowienie" && request.method === "POST") {

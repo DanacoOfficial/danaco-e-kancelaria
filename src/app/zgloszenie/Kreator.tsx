@@ -320,7 +320,9 @@ function ZgloszeniePage() {
       if (files.length > 0) void uploadFilesInBackground(data.caseId);
       return data.caseId;
     } catch (err) {
-      setSaveError(err instanceof Error ? err.message : "Błąd zapisu. Spróbuj ponownie.");
+      const komunikat = err instanceof Error ? err.message : "Błąd zapisu. Spróbuj ponownie.";
+      trackFunnel("form_error", { krok: step, powod: "zapis_sprawy", komunikat: komunikat.slice(0, 120) });
+      setSaveError(komunikat);
       return null;
     } finally {
       setSaving(false);
@@ -356,6 +358,7 @@ function ZgloszeniePage() {
         });
         const data = (await res.json()) as { ok?: boolean; error?: string };
         if (!res.ok || !data.ok) {
+          trackFunnel("form_error", { krok: step, powod: "wysylka_linku", komunikat: String(data.error ?? "").slice(0, 120) });
           setCheckoutError(data.error || "Nie udało się wysłać linku. Spróbuj ponownie.");
           return;
         }
@@ -402,6 +405,13 @@ function ZgloszeniePage() {
   const next = () => {
     if (!canProceed()) {
       setShowValidationErrors(true);
+      // Bez tego zdarzenia nie da sie odpowiedziec, na czym klient utknal.
+      // Idzie sama nazwa brakujacego pola — zadnych wpisanych tresci.
+      trackFunnel("form_error", {
+        krok: step,
+        brakujace: getMissingAnswers().map((q) => q.id).slice(0, 8),
+        powod: getMissingAnswers().length ? "brak_odpowiedzi" : "warunek_kroku",
+      });
       return;
     }
     setShowValidationErrors(false);

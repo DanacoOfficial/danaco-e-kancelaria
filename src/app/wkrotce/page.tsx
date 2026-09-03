@@ -58,7 +58,7 @@ const initiatives: Initiative[] = [
       "Early-access: −40% rabatu dla listy oczekujących",
     ],
     why:
-      "W Polsce 40% spraw cywilnych idzie bez pełnomocnika. Nikt nie oferuje „próby generalnej” przed rozprawą. LexArena to pierwszy trenażer procesowy — pozycjonuje markę jako pioniera legal-tech w PL, dźwignia przychodu premium (1 000-2 500 zł za sesję) i media hook („pierwszy w Polsce AI-symulator rozprawy”).",
+      "Do rozprawy można się przygotować tak, jak do egzaminu: przećwiczyć pytania, usłyszeć argumenty drugiej strony i zobaczyć słabe punkty własnego stanowiska wcześniej, niż zobaczy je sąd.",
     detailUrl: "/lexarena",
     detailLabel: "Zobacz pełną stronę produktu",
   },
@@ -78,7 +78,7 @@ const initiatives: Initiative[] = [
       "Export CSV/JSON dla analityków",
     ],
     why:
-      "Pozycjonuje markę jako instytucję mającą dane — nie usługodawcę, lecz autorytet który widzi całość rynku prawnego w Polsce. Ruch Harvey / LEX Wolters Kluwer w skali kraju.",
+      "Zamiast ogólnika, że postępowanie trwa długo, dostajesz obraz tego, jak sprawy podobne do Twojej przebiegają w konkretnych sądach — i możesz oprzeć decyzję na danych, a nie na przeczuciu.",
     detailUrl: "/legal-atlas",
     detailLabel: "Otwórz Legal Atlas",
   },
@@ -98,7 +98,7 @@ const initiatives: Initiative[] = [
       "Komunikacja wprost: „1 Enterprise = 3 pro bono”",
     ],
     why:
-      "Buduje markę jako obrońcę małego człowieka — w kategorii, w której konkurenci pozycjonują się jako „prawo dla biznesu”. TOMS / Warby Parker w legaltechu. Pierwsza marka w Polsce ma przewagę komunikacyjną.",
+      "Narzędzia prawne powstają zwykle z myślą o działach prawnych dużych firm. To powstaje dla osoby, która staje przed sądem sama i nie ma za sobą kancelarii.",
     detailUrl: "/pro-bono",
     detailLabel: "Zobacz pełną stronę programu",
   },
@@ -113,12 +113,12 @@ const initiatives: Initiative[] = [
     bullets: [
       "Wpisy strukturyzowane: sygnatura → teza → faktyczność → uzasadnienie → wnioski",
       "Baza orzecznictwa SN, SA, SO — systematyzowana",
-      "Long-tail SEO: tysiąc mikro-tematów z konkretami",
+      "Tysiąc wąskich zagadnień, każde z konkretem zamiast ogólnika",
       "Cytowania w mediach i publikacjach naukowych",
       "API dla kancelarii B2B (na zapytanie)",
     ],
     why:
-      "Pozycjonuje markę jako kustosza wiedzy prawnej — nie bloga. Każdy wpis zyskuje organiczny autorytet SEO i staje się źródłem cytowanym przez innych. Unikalne case, nie re-brand znanej wiedzy.",
+      "Każdy wpis prowadzi od sygnatury do praktycznego wniosku, więc zamiast streszczenia wyroku dostajesz odpowiedź, co z niego wynika dla sprawy takiej jak Twoja.",
     detailUrl: "/precedensy",
     detailLabel: "Otwórz Bibliotekę Precedensów",
   },

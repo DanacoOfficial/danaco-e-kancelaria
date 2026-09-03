@@ -41,7 +41,7 @@
 .overlay {
   position: fixed;
   inset: 0;
-  z-index: 60;
+  z-index: var(--z-szuflada);
   background-color: rgb(0 0 0 / 0.42);
   backdrop-filter: blur(3px);
   -webkit-backdrop-filter: blur(3px);
@@ -62,7 +62,7 @@
   right: 0;
   top: 0;
   bottom: 0;
-  z-index: 61;
+  z-index: var(--z-szuflada-tresc);
   width: 100%;
   max-width: var(--drawer-width);
   background-color: var(--color-bg-page);

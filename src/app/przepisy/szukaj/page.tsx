@@ -4,6 +4,7 @@ import { Database, ArrowLeft } from "lucide-react";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import Wyszukiwarka from "./Wyszukiwarka";
+import { czyZalogowany } from "@/lib/sesja";
 
 // Strona żyje z interakcji, a wyniki zależą od zapytania — nie ma czego
 // indeksować, a robots.txt i tak wyłącza tę ścieżkę.
@@ -24,6 +25,7 @@ interface Props {
 export default async function StronaWyszukiwarki({ searchParams }: Props) {
   const { q } = await searchParams;
   const zapytanie = (q || "").slice(0, 300);
+  const zalogowany = await czyZalogowany();
 
   return (
     <>
@@ -52,7 +54,42 @@ export default async function StronaWyszukiwarki({ searchParams }: Props) {
           </div>
 
           <div className="mt-8">
-            <Wyszukiwarka zapytaniePoczatkowe={zapytanie} />
+            {zalogowany ? (
+              <Wyszukiwarka zapytaniePoczatkowe={zapytanie} />
+            ) : (
+              /* Baza jest bezplatna, ale po rejestracji. Zaproszenie zamiast
+                 pola wyszukiwania — pole, ktore po kliknieciu odmawia, jest
+                 gorsze niz jasna informacja z gory. */
+              <div className="rounded-[var(--radius-card)] border border-[var(--color-brand-gold)]/35 bg-[var(--color-bg-surface)] p-8 text-center">
+                <Database size={28} className="mx-auto text-[var(--color-brand-gold)] mb-4" aria-hidden="true" />
+                <h2 className="font-display text-2xl font-bold mb-3 text-[var(--color-text-primary)]">
+                  Wyszukiwarka jest bezpłatna — wymaga tylko konta
+                </h2>
+                <p className="text-base text-[var(--color-text-secondary)] max-w-xl mx-auto mb-6">
+                  Załóż konto, żeby przeszukiwać bazę Danaco LEX: orzeczenia, artykuły aktów
+                  prawnych, komentarze i linie orzecznicze. Bez opłat i bez hasła — wystarczy
+                  adres e-mail, na który przyjdzie odsyłacz do logowania.
+                </p>
+                <div className="flex flex-wrap justify-center gap-3">
+                  <Link
+                    href="/zaloguj"
+                    className="inline-flex items-center gap-2 px-6 py-3 rounded-[var(--radius-button)] bg-[var(--color-brand-primary)] text-white font-semibold text-sm hover:bg-[var(--color-brand-primary-hover)] transition-colors"
+                  >
+                    Załóż konto albo zaloguj się
+                  </Link>
+                  <Link
+                    href="/przepisy"
+                    className="inline-flex items-center gap-2 px-6 py-3 rounded-[var(--radius-button)] border border-[var(--color-border-default)] text-sm font-medium text-[var(--color-text-secondary)] hover:border-[var(--color-brand-primary)] transition-colors"
+                  >
+                    Przeglądaj kodeksy bez konta
+                  </Link>
+                </div>
+                <p className="text-sm text-[var(--color-text-muted)] mt-5">
+                  Treść przepisów i artykułów zostaje otwarta dla wszystkich — konto jest
+                  potrzebne wyłącznie do wyszukiwania w całej bazie.
+                </p>
+              </div>
+            )}
           </div>
 
           <div className="mt-16 grid sm:grid-cols-3 gap-4">

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { szukajWBazie } from "@/lib/przepisy";
+import { czyZalogowany } from "@/lib/sesja";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -24,6 +25,17 @@ export async function POST(req: NextRequest) {
   const wlasny = process.env.NEXT_PUBLIC_SITE_URL || "https://e-kancelaria.app";
   if (origin && !origin.startsWith(wlasny)) {
     return NextResponse.json({ ok: false, error: "Niedozwolone żądanie" }, { status: 403 });
+  }
+
+  // Baza Danaco LEX jest bezplatna, ale po rejestracji. Bramka stoi tutaj,
+  // a nie tylko w interfejsie: sam widok da sie ominac, punkt dostepowy nie.
+  // Strony przepisow i artykulow zostaja publiczne — to 73 adresy w mapie
+  // witryny i zamkniecie ich wypchneloby witryne z wyszukiwarki.
+  if (!(await czyZalogowany())) {
+    return NextResponse.json(
+      { ok: false, error: "Wyszukiwarka bazy wymaga konta", kod: "wymagane_konto" },
+      { status: 401 },
+    );
   }
 
   const ip = adres(req);

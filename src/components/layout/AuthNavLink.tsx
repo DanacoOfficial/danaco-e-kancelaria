@@ -37,14 +37,10 @@ interface AuthNavLinkProps {
 export default function AuthNavLink({ variant = "desktop" }: AuthNavLinkProps) {
   const state = useAuthState();
 
-  if (state === "loading") {
-    // Placeholder żeby layout się nie skakał
-    if (variant === "desktop") {
-      return <div className="hidden lg:inline-block w-[96px] h-9" aria-hidden />;
-    }
-    return null;
-  }
-
+  // W trakcie sprawdzania sesji pokazujemy stan anonimowy, a nie pusty
+  // placeholder: to jedyne wejscie do sekcji klienta w pasku, wiec musi byc
+  // widoczne od pierwszej klatki i dostepne bez JavaScriptu. Szerokosc obu
+  // wariantow jest zbliżona, wiec uklad i tak nie skacze.
   const isAuthed = state === "authed";
   const href = isAuthed ? "/panel" : "/zaloguj";
   const label = isAuthed ? "Moje konto" : "Zaloguj";

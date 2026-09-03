@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Search, ArrowRight } from "lucide-react";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import { AKTY_PRZEPISOW } from "@/data/przepisy";
@@ -34,6 +35,24 @@ export default function PrzepisyHub() {
             Pełne brzmienie artykułów najważniejszych kodeksów wraz z metryką aktu — stanem obowiązywania i datą wejścia w życie.
             Dane pochodzą z bazy prawa Danaco LEX. Masz sprawę na tle konkretnego przepisu? Zamów jej analizę.
           </p>
+          {/* Wejscie do wyszukiwarki — dla osoby, ktora nie wie, w ktorym
+              kodeksie szukac, lista aktow jest slepym zaulkiem. */}
+          <Link
+            href="/przepisy/szukaj"
+            className="flex items-center gap-4 rounded-2xl border border-[var(--color-brand-primary)]/30 bg-[var(--color-brand-50)] p-5 mb-10 hover:border-[var(--color-brand-primary)] transition-colors"
+          >
+            <span className="inline-flex w-11 h-11 rounded-full bg-white items-center justify-center shrink-0">
+              <Search size={19} className="text-[var(--color-brand-primary)]" aria-hidden="true" />
+            </span>
+            <span className="flex-1">
+              <span className="block font-semibold">Wyszukiwarka Danaco LEX</span>
+              <span className="block text-sm text-[var(--color-text-secondary)]">
+                Opisz zagadnienie własnymi słowami — przeszukamy 3,1 mln orzeczeń, przepisy, komentarze i linie orzecznicze.
+              </span>
+            </span>
+            <ArrowRight size={18} className="text-[var(--color-brand-primary)] shrink-0" aria-hidden="true" />
+          </Link>
+
           <ul className="grid gap-4 sm:grid-cols-2">
             {AKTY_PRZEPISOW.map((a) => (
               <li key={a.slug}>

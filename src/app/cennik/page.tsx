@@ -122,8 +122,8 @@ const packages: Package[] = [
     price: 179,
     subtitle: "1 dok. · do 18 stron / 12 MB",
     tagline: "Wiesz, co robić, kiedy i dlaczego",
-    badge: "Najpopularniejszy",
-    isPopular: true,
+    badge: "Polecany",
+    isPopular: false,
     features: [
       "Wszystko z Analizy",
       "Identyfikacja przemilczeń w dokumencie",
@@ -143,8 +143,8 @@ const packages: Package[] = [
     price: 249,
     subtitle: "1 dok. · do 20 stron / 15 MB",
     tagline: "Gotowe do złożenia w sądzie",
-    badge: null,
-    isPopular: false,
+    badge: "Najpopularniejszy",
+    isPopular: true,
     features: [
       "Wszystko ze Standardu",
       "Kompletny zestaw argumentów procesowych",

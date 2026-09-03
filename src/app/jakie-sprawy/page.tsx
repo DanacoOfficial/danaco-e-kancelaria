@@ -100,7 +100,7 @@ const packages = [
     id: "standard",
     name: "Analiza + Strategia",
     price: "179 zł",
-    badge: "Najpopularniejszy",
+    badge: "Polecany",
     badgeBg: "bg-[var(--color-brand-primary)]/10 text-[var(--color-brand-primary)]",
     tagline: "Wiesz, co robić i dlaczego",
     cases: [
@@ -117,7 +117,7 @@ const packages = [
     id: "pro",
     name: "Analiza + Pismo",
     price: "249 zł",
-    badge: "Do sądu",
+    badge: "Najpopularniejszy",
     badgeBg: "bg-[var(--color-brand-gold)]/15 text-amber-700",
     tagline: "Gotowe do złożenia w sądzie",
     cases: [

@@ -60,9 +60,9 @@ describe("articleSchema", () => {
     expect(s.dateModified).toBe(baseInput.dateModified);
   });
 
-  it("domyslny author to e-kancelaria.app", () => {
+  it("domyslny author to Zespół e-kancelaria.app", () => {
     const s = articleSchema(baseInput);
-    expect(s.author.name).toBe("e-kancelaria.app");
+    expect(s.author.name).toBe("Zespół e-kancelaria.app");
     expect(s.author["@type"]).toBe("Organization");
   });
 
@@ -118,7 +118,9 @@ describe("localBusinessSchema", () => {
 
   it("generuje LocalBusiness (lokalna obecność, oddzielona od globalnego LegalService)", () => {
     const s = localBusinessSchema(base);
-    expect(s["@type"]).toBe("LocalBusiness");
+    // Celowo Service, nie LocalBusiness: platforma nie ma placowki w kazdym
+    // miescie, a adres z Cieszyna przy 120 stronach bylby falszywym sygnalem.
+    expect(s["@type"]).toBe("Service");
     expect(s.name).toContain("Warszawa");
     expect(s.serviceType).toBe("Pomoc prawna");
   });

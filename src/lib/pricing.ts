@@ -30,7 +30,13 @@ export function calculatePrice(
   addonIds: string[],
   files: FileInput[],
 ): PriceCalculation {
-  const plan = BASE_PLANS.find((p) => p.id === planId) ?? BASE_PLANS[1];
+  // Pakiet zapasowy wskazywany po identyfikatorze, nie po pozycji w tablicy:
+  // dolozenie pakietu na poczatek listy po cichu zmienialo, co dostaje
+  // klient z nieznanym planId. Najtanszy platny pakiet — bledne zadanie
+  // nie moze zawyzyc rachunku.
+  const plan = BASE_PLANS.find((p) => p.id === planId)
+    ?? BASE_PLANS.find((p) => p.id === "basic")
+    ?? BASE_PLANS[0];
   const selectedAddons = addonIds
     .map((id) => ADDONS.find((a) => a.id === id))
     .filter((a): a is Addon => Boolean(a));

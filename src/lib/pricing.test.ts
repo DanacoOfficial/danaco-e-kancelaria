@@ -28,10 +28,10 @@ describe("calculatePrice", () => {
       expect(r.plan.id).toBe("pakiet-sprawy");
     });
 
-    it("fallback na pro (BASE_PLANS[1]) dla nieznanego planu", () => {
+    it("fallback na basic (po id, nie po pozycji) dla nieznanego planu", () => {
       const r = calculatePrice("nieistniejacy", [], []);
-      expect(r.plan.id).toBe("pro");
-      expect(r.totalZl).toBe(249);
+      expect(r.plan.id).toBe("basic");
+      expect(r.totalZl).toBe(99);
     });
   });
 

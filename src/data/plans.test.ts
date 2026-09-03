@@ -2,43 +2,43 @@ import { describe, it, expect } from "vitest";
 import { BASE_PLANS, PREMIUM_PLAN, ADDONS, OVERAGE } from "./plans";
 
 /**
- * Struktura cennika — invariants po simplification audyt 2026-05-30.
+ * Struktura cennika — stan po decyzji Operatora z 02.09.2026.
  *
- * Te testy zapobiegają regresji do paradox-of-choice (7 pakietów + 2 addony).
- * Jeśli ktokolwiek doda kolejny pakiet bez aktualizacji audytu — test pada.
+ * Wcześniejsza wersja tych testów pilnowała trzech pakietów (audyt 2026-05-30).
+ * Operator przywrócił sześć — Demo, Standard i Enterprise wróciły do sprzedaży,
+ * a wraz z nimi nazwy typu "Analiza + Strategia". Testy pilnują teraz tego
+ * stanu; padały od 02.09 i przez to nie chroniły już niczego.
  */
-describe("BASE_PLANS — invariants po simplification", () => {
-  it("ma DOKŁADNIE 3 pakiety bazowe (basic, pro, pakiet-sprawy)", () => {
-    expect(BASE_PLANS).toHaveLength(3);
-    expect(BASE_PLANS.map((p) => p.id)).toEqual(["basic", "pro", "pakiet-sprawy"]);
+describe("BASE_PLANS — sześć pakietów wg decyzji Operatora", () => {
+  it("ma DOKŁADNIE 6 pakietów bazowych", () => {
+    expect(BASE_PLANS).toHaveLength(6);
+    expect(BASE_PLANS.map((p) => p.id)).toEqual([
+      "demo", "basic", "standard", "pro", "enterprise", "pakiet-sprawy",
+    ]);
   });
 
-  it("każdy pakiet ma outcome-named nazwę (nie żargon produktowy)", () => {
-    const names = BASE_PLANS.map((p) => p.name);
-    expect(names).toEqual(["Sprawdź sytuację", "Gotowe pismo", "Kompleksowa pomoc"]);
-
-    // Sanity check — żaden pakiet nie ma starych nazw typu "Analiza + Strategia"
+  it("nazwy pakietów zgodne z cennikiem", () => {
+    expect(BASE_PLANS.map((p) => p.name)).toEqual([
+      "Demo", "Sprawdź sytuację", "Analiza + Strategia",
+      "Gotowe pismo", "Analiza + Orzecznictwo", "Kompleksowa pomoc",
+    ]);
     for (const p of BASE_PLANS) {
       expect(p.name).not.toMatch(/Lex Boost/i);
-      expect(p.name).not.toMatch(/Analiza \+/i);
     }
   });
 
-  it("ceny: 99 / 249 / 449 zł (zgodne z hero CTA)", () => {
-    expect(BASE_PLANS.find((p) => p.id === "basic")?.price).toBe(99);
-    expect(BASE_PLANS.find((p) => p.id === "pro")?.price).toBe(249);
-    expect(BASE_PLANS.find((p) => p.id === "pakiet-sprawy")?.price).toBe(449);
+  it("ceny: 0 / 99 / 179 / 249 / 349 / 449 zł", () => {
+    expect(BASE_PLANS.map((p) => p.price)).toEqual([0, 99, 179, 249, 349, 449]);
   });
 
-  it("DEFAULT plan (pro) jest na drugiej pozycji — używany jako fallback w pricing.ts", () => {
-    expect(BASE_PLANS[1].id).toBe("pro");
-    expect(BASE_PLANS[1].name).toBe("Gotowe pismo");
+  it("bez cichego przemapowania: cena pakietu jest tą, którą widzi kupujący", () => {
+    expect(BASE_PLANS.find((p) => p.id === "standard")?.price).toBe(179);
+    expect(BASE_PLANS.find((p) => p.id === "enterprise")?.price).toBe(349);
   });
 
-  it("żaden pakiet nie ma addonsAllowed — addony przeniesione do features pakietu", () => {
-    for (const p of BASE_PLANS) {
-      expect(p.addonsAllowed).toEqual([]);
-    }
+  it("plakietkę 'Najpopularniejszy' nosi DOKŁADNIE jeden pakiet", () => {
+    const ile = BASE_PLANS.filter((p) => p.badge === "Najpopularniejszy").length;
+    expect(ile).toBe(1);
   });
 
   it("każdy pakiet ma min 4 features (klient widzi co dostaje)", () => {

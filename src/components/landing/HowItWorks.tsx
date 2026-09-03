@@ -22,8 +22,8 @@ const steps = [
     title: "Opłać analizę",
     desc: "Kartą, BLIKiem lub przelewem. Jedna opłata — bez ukrytych kosztów, bez abonamentu.",
     accent: false,
-    details: "Płatność jednorazowa — od 99 zł. Obsługujemy karty Visa/Mastercard, BLIK, Revolut Pay. Żadnych abonamentów, żadnych ukrytych opłat.",
-    bullets: ["Karta, BLIK, Revolut Pay", "Jedna opłata: od 99 zł", "Bezpieczne płatności Stripe", "Bez abonamentu i ukrytych kosztów"],
+    details: "Płatność jednorazowa — od 99 zł. Obsługujemy karty Visa/Mastercard, BLIK, Przelewy24. Żadnych abonamentów, żadnych ukrytych opłat.",
+    bullets: ["Karta, BLIK, przelew online", "Jedna opłata: od 99 zł", "Bezpieczne płatności Przelewy24", "Bez abonamentu i ukrytych kosztów"],
   },
   {
     num: "03",

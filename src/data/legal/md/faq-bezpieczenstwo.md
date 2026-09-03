@@ -34,7 +34,7 @@ Twój email przechowujemy wyłącznie w celu dostarczenia analizy i obsługi pyt
 
 ### Czy płatność jest bezpieczna?
 
-Tak. Płatności obsługuje Stripe — licencjonowany operator płatności z certyfikatem PCI DSS (to międzynarodowy standard bezpieczeństwa danych kart płatniczych). Nie przechowujemy numerów kart ani danych płatniczych — obsługuje je wyłącznie operator.
+Tak. Płatności obsługuje Przelewy24 — licencjonowany operator płatności z certyfikatem PCI DSS (to międzynarodowy standard bezpieczeństwa danych kart płatniczych). Nie przechowujemy numerów kart ani danych płatniczych — obsługuje je wyłącznie operator.
 
 ### Czy ktoś inny może zobaczyć moją sprawę?
 

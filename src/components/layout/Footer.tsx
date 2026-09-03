@@ -364,7 +364,7 @@ export default function Footer() {
           <div className="border-t border-white/[0.08] pt-6 pb-2 space-y-3">
             <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-2">
               <p className="text-xs text-[var(--color-text-light-muted)] text-left">
-                Płatności: Karta · BLIK · Revolut Pay · Operator: Stripe (PCI DSS Level 1)
+                Płatności: Karta · BLIK · Przelewy24 · Revolut Pay · Operator: Stripe (PCI DSS Level 1)
               </p>
               <Link href="/mapa-strony" className="text-xs text-[var(--color-text-light-muted)] hover:text-[var(--color-text-light)] transition-colors">
                 Mapa strony

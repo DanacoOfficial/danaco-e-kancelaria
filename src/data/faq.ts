@@ -31,7 +31,7 @@ export const faqItems: FAQItem[] = [
   },
   {
     q: "Jakie formy płatności akceptujecie?",
-    a: "Karta płatnicza (Visa, Mastercard), BLIK oraz Revolut Pay. Płatności obsługiwane przez certyfikowanego operatora Stripe.",
+    a: "Karta płatnicza (Visa, Mastercard), BLIK, przelew online (Przelewy24) oraz Revolut Pay. Płatności obsługiwane przez certyfikowanego operatora Stripe.",
   },
   {
     q: "Czy mogę wgrać kilka dokumentów naraz?",

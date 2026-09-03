@@ -32,7 +32,7 @@ import { breadcrumbSchema } from "@/lib/schema";
 import { JusticeIcon, StampIcon, ParagraphIcon } from "@/components/icons/LegalIcons";
 
 export const metadata: Metadata = {
-  title: "Przygotowanie do rozprawy sądowej z AI — LexArena",
+  title: "Przygotowanie do rozprawy z AI — LexArena",
   description:
     "Idziesz do sądu i chcesz wiedzieć, o co zapytają i co odpowiedzieć? LexArena przeprowadza Cię przez próbną rozprawę z AI, wskazuje słabe punkty i daje skrypt odpowiedzi. Start Q3 2026 — zapisz się na listę (−40%).",
   keywords: [

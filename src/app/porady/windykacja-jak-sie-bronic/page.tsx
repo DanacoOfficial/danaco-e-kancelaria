@@ -22,7 +22,7 @@ import SekcjaFaq from "@/components/seo/SekcjaFaq";
 /* ─── METADATA ──────────────────────────────────────────────────────────── */
 
 export const metadata: Metadata = {
-  title: "Wezwanie do zapłaty od firmy windykacyjnej — czy płacić",
+  title: "Wezwanie do zapłaty — czy trzeba płacić",
   description:
     "Wezwanie od KRUK, Ultimo, Intrum, BEST lub EOS? Sprawdź, czy dług nie jest przedawniony, czego zażądać w odpowiedzi i czego nie robić. Prawa dłużnika 2026.",
   keywords: [

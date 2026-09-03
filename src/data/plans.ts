@@ -81,10 +81,10 @@ export const BASE_PLANS: Plan[] = [
     name: "Analiza + Strategia",
     price: 179,
     tagline: "Wiesz, co robić, kiedy i dlaczego",
-    badge: "Najpopularniejszy",
+    badge: "Polecany",
     docLimit: { pages: 18, mb: 12 },
     features: [
-      "Wszystko z \"Sprawdź sytuację\"",
+      "Wszystko z „Sprawdź sytuację”",
       "Identyfikacja przemilczeń w dokumencie",
       "Rejestr niespójności i twardych danych",
       "Dekonstrukcja stanowiska strony przeciwnej",
@@ -102,7 +102,7 @@ export const BASE_PLANS: Plan[] = [
     badge: "Najpopularniejszy",
     docLimit: { pages: 20, mb: 15 },
     features: [
-      "Wszystko ze \"Sprawdź sytuację\"",
+      "Wszystko ze „Sprawdź sytuację”",
       "Gotowe pismo procesowe (DOCX + PDF)",
       "Petitum, uzasadnienie, wnioski dowodowe",
       "Wskazanie właściwego sądu",
@@ -135,7 +135,7 @@ export const BASE_PLANS: Plan[] = [
     badge: "Kompletny",
     docLimit: { pages: 30, mb: 25 },
     features: [
-      "Wszystko z \"Gotowego pisma\"",
+      "Wszystko z „Gotowego pisma”",
       "Orzecznictwo SN i SA z sygnaturami",
       "Warianty strategii A / B / C",
       "Scenariusze pytań sędziego",

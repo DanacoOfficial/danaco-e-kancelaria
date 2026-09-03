@@ -223,7 +223,7 @@ export default function DlaMediowPage() {
               {[
                 { Icon: Clock, value: "24h", label: "Czas odpowiedzi" },
                 { Icon: Clock, value: "4h", label: "Deadline < 24h" },
-                { Icon: Users, value: "5 000+", label: "przeanalizowanych spraw" },
+                { Icon: Users, value: "3,1 mln", label: "orzeczeń w bazie prawa" },
                 { Icon: Scale, value: "16/16", label: "województw w Legal Atlas" },
               ].map(({ Icon, value, label }) => (
                 <div key={label}>

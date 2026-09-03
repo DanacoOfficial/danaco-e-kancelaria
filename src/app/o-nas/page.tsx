@@ -75,8 +75,8 @@ const values = [
 ];
 
 const stats = [
-  { value: "5 000+", label: "przeanalizowanych spraw" },
-  { value: "4.9★", label: "średnia ocena" },
+  { value: "3,1 mln", label: "orzeczeń w bazie prawa" },
+  { value: "870 tys.", label: "artykułów aktów prawnych" },
   { value: "<15 min", label: "średni czas analizy" },
   { value: "24/7", label: "dostępność" },
 ];

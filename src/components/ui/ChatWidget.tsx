@@ -36,7 +36,7 @@ const ADDON_ICON = { zap: Zap, sparkles: Sparkles, user: User } as const;
 
 // ── Powitanie zależne od strony ───────────────────────────────────────
 function getPageGreeting(path: string): Message {
-  const trust = "\n\n⚡ Ponad 5 000 przeanalizowanych spraw · wynik w ~15 min";
+  const trust = "\n\n⚡ Analiza oparta na bazie 3,1 mln orzeczeń · wynik w ~15 min";
   if (path.startsWith("/cennik"))
     return { role: "assistant", content: "Cześć! 👋 Przeglądasz cennik? Pomogę dobrać pakiet do Twojej sprawy — oszczędzisz nawet 90% kosztów tradycyjnego adwokata." + trust, suggestions: ["Ile oszczędzę vs adwokat?", "Który pakiet do nakazu zapłaty?", "Mam sprawę pracowniczą"] };
   if (path.startsWith("/jak-to-dziala"))

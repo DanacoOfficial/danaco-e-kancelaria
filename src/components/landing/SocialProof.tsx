@@ -2,9 +2,9 @@ import { testimonials } from "@/data/social-proof";
 import { Star } from "lucide-react";
 
 const stats = [
-  { value: "5 tys.+", label: "analiz" },
-  { value: "4.9★", label: "średnia ocena" },
-  { value: "94%", label: "poleca znajomym" },
+  { value: "3,1 mln", label: "orzeczeń w bazie prawa" },
+  { value: "6", label: "kodeksów w bazie przepisów" },
+  { value: "24/7", label: "dostępność" },
 ];
 
 export default function SocialProof() {

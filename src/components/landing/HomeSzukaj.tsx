@@ -26,15 +26,15 @@ export default function HomeSzukaj() {
   }
 
   return (
-    <section className="py-20 bg-[var(--color-bg-surface-2)] border-y border-[var(--color-border-subtle)]">
-      <div className="mx-auto max-w-3xl px-6 text-center">
-        <span className="inline-flex items-center gap-2 text-sm font-semibold uppercase tracking-[0.1em] text-[var(--color-brand-gold-ink)] mb-3">
+    <section className="py-16 md:py-20 bg-[var(--color-bg-hero)] border-y border-[var(--color-border-light)]">
+      <div className="mx-auto max-w-4xl px-6 text-center">
+        <span className="inline-flex items-center gap-2 text-sm font-semibold uppercase tracking-[0.1em] text-[var(--color-brand-gold)] mb-3">
           <Database size={15} aria-hidden="true" /> Baza prawa Danaco LEX
         </span>
-        <h2 className="text-3xl md:text-4xl font-bold font-display mb-3">
+        <h2 className="text-3xl md:text-5xl font-bold font-display mb-4 text-[var(--color-text-light)]">
           Przeszukaj 3,1 mln orzeczeń i przepisów
         </h2>
-        <p className="text-[var(--color-text-secondary)] mb-8">
+        <p className="text-base md:text-lg text-[var(--color-text-light-secondary)] mb-8 max-w-2xl mx-auto">
           Opisz zagadnienie własnymi słowami — baza szuka po znaczeniu, nie tylko po słowach.
           Za darmo, bez konta.
         </p>
@@ -47,14 +47,14 @@ export default function HomeSzukaj() {
           <Search
             size={20}
             aria-hidden="true"
-            className="absolute left-4 top-1/2 -translate-y-1/2 text-[var(--color-text-muted)] pointer-events-none"
+            className="absolute left-4 top-1/2 -translate-y-1/2 text-[var(--color-text-light-muted)] pointer-events-none"
           />
           <input
             id="home-szukaj"
             value={fraza}
             onChange={(e) => setFraza(e.target.value)}
             placeholder="np. przedawnienie roszczenia z pożyczki"
-            className="w-full pl-12 pr-32 py-4 rounded-[var(--radius-input)] border border-[var(--color-border-subtle)] bg-[var(--color-bg-surface)] text-base focus:outline-none focus:border-[var(--color-brand-primary)] transition-colors"
+            className="w-full pl-12 pr-32 py-5 rounded-[var(--radius-input)] border border-white/[0.14] bg-white/[0.06] text-base md:text-lg text-[var(--color-text-light)] placeholder:text-[var(--color-text-light-muted)] focus:outline-none focus:border-[var(--color-brand-gold)] focus:bg-white/[0.09] transition-colors"
             enterKeyHint="search"
           />
           <button
@@ -70,7 +70,7 @@ export default function HomeSzukaj() {
             <button
               key={p}
               onClick={() => idz(p)}
-              className="px-3 py-1.5 rounded-full border border-[var(--color-border-subtle)] text-sm text-[var(--color-text-secondary)] hover:border-[var(--color-brand-primary)] hover:text-[var(--color-brand-primary)] transition-colors"
+              className="px-3 py-1.5 rounded-full border border-white/[0.14] text-sm text-[var(--color-text-light-secondary)] hover:border-[var(--color-brand-gold)] hover:text-[var(--color-brand-gold)] transition-colors"
             >
               {p}
             </button>

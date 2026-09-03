@@ -10,6 +10,7 @@ import { faqPageSchema } from "@/lib/schema";
 // Above the fold — static imports
 import HeroSection from "@/components/landing/HeroSection";
 import HowItWorks from "@/components/landing/HowItWorks";
+import HomeSzukaj from "@/components/landing/HomeSzukaj";
 
 // Below the fold — lazy loaded
 const WhatYouGet    = dynamic(() => import("@/components/landing/WhatYouGet"));
@@ -21,7 +22,7 @@ const SocialProof   = dynamic(() => import("@/components/landing/SocialProof"));
 const LocalSeoLinks = dynamic(() => import("@/components/landing/LocalSeoLinks"));
 const FAQSection    = dynamic(() => import("@/components/landing/FAQSection"));
 const FinalCTA      = dynamic(() => import("@/components/landing/FinalCTA"));
-const HomeSzukaj    = dynamic(() => import("@/components/landing/HomeSzukaj"));
+
 
 export const metadata: Metadata = {
   title: "Pomoc prawna online",
@@ -52,9 +53,12 @@ export default function HomePage() {
       <Navbar />
       <main id="main-content">
         <HeroSection />
+        {/* Wyszukiwarka bazy prawa zaraz pod naglowkiem glownym. Wczesniej byla
+            czwarta w kolejnosci, miedzy sekcjami opisujacymi usluge — a jest
+            narzedziem o wartosci porownywalnej z cala reszta serwisu. */}
+        <HomeSzukaj />
         <HowItWorks />
         <WhatYouGet />
-        <HomeSzukaj />
         <ForYouIf />
         <CaseTypesGrid />
         <Pricing />

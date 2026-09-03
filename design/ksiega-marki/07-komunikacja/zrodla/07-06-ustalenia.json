@@ -1,0 +1,31 @@
+{
+ "metoda": "odczyt znaczników meta czterech stron i pobranie obrazu udostępnienia, 2026-09-03",
+ "strony": [
+  {"adres": "/", "tytul_znakow": 19, "og_obraz": "og-image.png", "obraz_alt": true},
+  {"adres": "/cennik", "tytul_znakow": 78, "og_obraz": "og-image.png", "obraz_alt": true},
+  {"adres": "/przyklad-analizy", "tytul_znakow": 43, "og_obraz": null, "obraz_alt": false},
+  {"adres": "/dla-mediow", "tytul_znakow": 36, "og_obraz": "og-image.png", "obraz_alt": true}
+ ],
+ "obraz": {"plik": "/og-image.png", "wymiary": "1200 × 630", "bajtow": 30267,
+           "opis": "Tło atramentowe, znak bez kafla, sygnatura słowna, podtytuł wersalikami, złota listwa u dołu."},
+ "ustalenia": [
+  {"waga": "poważna", "co": "Jeden obraz udostępnienia dla całego serwisu",
+   "pomiar": "3 z 4 zbadanych stron wskazują ten sam plik /og-image.png; czwarta nie wskazuje żadnego",
+   "opis": "Cennik, strefa dla mediów i strona główna wyglądają w udostępnieniu identycznie. Odnośnik do konkretnej strony nie mówi, dokąd prowadzi.",
+   "naprawa": "Obraz wytwarzany dla strony z jej własnego tytułu i nadtytułu, tym samym skryptem dla wszystkich."},
+  {"waga": "poważna", "co": "Strona z przykładem analizy nie ma obrazu udostępnienia",
+   "pomiar": "brak og:image i twitter:image na /przyklad-analizy",
+   "opis": "To jedna z mocniejszych stron w serwisie — pokazuje, co klient dostaje. Udostępniona, pokaże sam tekst albo obraz dobrany przez serwis społecznościowy.",
+   "naprawa": "Obraz wytwarzany dla każdej strony bez wyjątku; brak obrazu zatrzymuje wydanie."},
+  {"waga": "średnia", "co": "Tytuł strony cennika jest za długi dla podglądu",
+   "pomiar": "78 znaków przy około 60 mieszczących się w podglądzie",
+   "opis": "Podgląd utnie tytuł w połowie nazwy własnej.",
+   "naprawa": "og:title osobno od title: krótszy, bez nazwy serwisu, która i tak stoi obok jako adres."}
+ ],
+ "zdrowe": [
+  {"co": "Obraz ma opis alternatywny", "wynik": "3 z 4 stron", "dlaczego": "Czytnik ekranu w serwisie społecznościowym przeczyta, co jest na obrazie."},
+  {"co": "Wymiary obrazu są zadeklarowane", "wynik": "1200 × 630", "dlaczego": "Podgląd nie skacze przy wczytywaniu."},
+  {"co": "Rodzaj karty i język są ustawione", "wynik": "summary_large_image, pl_PL", "dlaczego": "Duża karta i poprawna odmiana językowa."},
+  {"co": "Znak na obrazie jest bez kafla", "wynik": "sam obrys ramy na tle atramentowym", "dlaczego": "Zgodnie z decyzją właściciela — inaczej niż plik logo-poziomy.svg, który kafel niesie."}
+ ]
+}

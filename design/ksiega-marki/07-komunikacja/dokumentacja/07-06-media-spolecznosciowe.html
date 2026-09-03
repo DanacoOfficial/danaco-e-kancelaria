@@ -1,0 +1,254 @@
+<!doctype html><html lang="pl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Media społecznościowe</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{--krem:#F3F1EB;--biel:#fff;--pow2:#F8F7F3;--atrament:#0C1F14;--zielen700:#1A4D2E;
+--zielen600:#2D6B48;--zielen400:#4FA87D;--zloto:#AE8A38;--zlotoC:#8C6F2D;--zlotoT:#6E5724;
+--zlotoJ:#EAD79B;--linia:#E8E5DD;--linia2:#D9D6CC;--grafika:#8E8A7E;
+--tekst2:#4A5C52;--tekst3:#5F7168;--blad:#C4392A;--ui:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+--display:"Cormorant Garamond",Georgia,"Times New Roman",serif;
+--mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,monospace}
+*{box-sizing:border-box;margin:0}
+body{background:var(--krem);color:var(--atrament);font-family:var(--ui);font-size:16px;line-height:24px;}
+.owij{max-width:1080px;margin:0 auto;padding:48px 28px 96px}
+h1{font-family:var(--display);font-size:clamp(32px,24.00px + 2.222vw,48px);line-height:clamp(40px,24.00px + 2.593vw,56px);overflow-wrap:break-word;font-weight:600;letter-spacing:-.02em;text-wrap:balance}
+h2{font-family:var(--display);font-size:clamp(20px,14.00px + 1.667vw,32px);line-height:clamp(32px,14.00px + 2.083vw,40px);overflow-wrap:break-word;font-weight:600;text-wrap:balance}
+h3{font-family:var(--display);font-size:25px;line-height:32px;font-weight:600;}
+.nad{font-family:var(--mono);font-size:11px;line-height:16px;font-weight:500;letter-spacing:0.16em;text-transform:uppercase;color:var(--zlotoT)}
+.lead{max-width:68ch;color:var(--tekst2);margin-top:12px;font-size:20px;line-height:32px;}
+section{margin-block-start:46px;border-top:1px solid var(--linia);padding-block-start:26px}
+code{font-family:var(--mono);font-size:13px;line-height:20px;color:var(--tekst3)}
+.mono{font-family:var(--mono);font-size:13px;line-height:20px;font-variant-numeric:tabular-nums}
+table{border-collapse:collapse;width:100%;margin-top:20px;font-size:13px;line-height:20px;background:var(--biel)}
+th,td{text-align:left;padding:11px;border-bottom:1px solid var(--linia);vertical-align:top}
+th{font-family:var(--mono);font-size:11px;line-height:16px;font-weight:500;letter-spacing:0.16em;text-transform:uppercase;color:var(--tekst3)}
+td.zle{color:var(--blad);font-weight:600}
+td.dobra-t{color:var(--zielen700);font-weight:600}
+.przewin{overflow-x:auto}
+.karty{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,232px),1fr));margin-top:22px}
+.karta{background:var(--biel);border:1px solid var(--linia);border-radius:16px;padding:22px}
+.karta .glowa{font-family:var(--mono);font-size:11px;line-height:16px;font-weight:500;letter-spacing:0.16em;text-transform:uppercase;
+  color:var(--tekst3);margin-bottom:10px}
+.karta .liczba{font-family:var(--display);font-size:clamp(25px,17.50px + 2.083vw,40px);line-height:clamp(32px,17.50px + 2.292vw,44px);overflow-wrap:break-word;font-weight:600;
+  font-variant-numeric:tabular-nums}
+.karta .liczba.zla{color:var(--blad)}
+.karta p{font-size:13px;line-height:20px;color:var(--tekst2);margin-top:8px}
+.uwaga{background:var(--biel);border-left:3px solid var(--zlotoC);padding:18px 20px;margin-top:20px;
+  font-size:16px;line-height:24px;color:var(--tekst2)}
+.uwaga--blad{border-left-color:var(--blad)}
+.blok-css{background:var(--atrament);color:var(--krem);border-radius:16px;padding:24px 26px;margin-top:22px}
+.blok-css pre{font-family:var(--mono);font-size:13px;line-height:20px;margin:0;
+  color:rgba(243,241,235,.9);overflow-x:auto}
+.blok-css .stopka{display:flex;gap:10px;align-items:center;margin-top:18px;padding-top:16px;
+  border-top:1px solid rgba(243,241,235,.14);font-size:13px;line-height:20px;color:rgba(243,241,235,.62)}
+ol.zasady{margin:22px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:10px;
+  max-width:74ch;color:var(--tekst2);font-size:16px;line-height:24px;}
+
+.metryczka{background:var(--pow2);border:1px solid var(--linia);border-radius:12px;
+  padding:16px 18px;margin-top:22px;display:grid;gap:6px;font-size:13px;line-height:20px;
+  color:var(--tekst2);max-width:74ch}
+.metryczka dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0}
+.metryczka dt{font-family:var(--mono);font-size:11px;line-height:20px;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--tekst3)}
+.metryczka dd{margin:0}
+.metryczka .mono{font-family:var(--mono);font-size:12px;line-height:20px}
+
+.usterki{display:grid;gap:14px;margin-top:22px}
+.ust{background:var(--biel);border:1px solid var(--linia);border-left:3px solid var(--blad);
+  border-radius:14px;padding:18px 20px;display:grid;gap:8px}
+.ust-glowa{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.ust-glowa b{font-size:14.5px}
+.waga{font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;padding:3px 8px;
+  border-radius:999px;white-space:nowrap}
+.w-pow{background:rgba(174,138,56,.18);color:var(--zlotoT)}
+.w-sr{background:var(--pow2);color:var(--tekst2);border:1px solid var(--linia2)}
+.ust-pomiar{font-size:11px;color:var(--zlotoT);background:var(--pow2);padding:5px 9px;
+  border-radius:6px;justify-self:start;max-width:100%;overflow-wrap:anywhere}
+.ust-opis{font-size:13.5px;color:var(--tekst2);line-height:1.55;max-width:74ch}
+.ust-nap{font-size:13px;color:var(--zielen700);line-height:1.55;max-width:74ch;
+  border-top:1px dashed var(--linia);padding-top:8px}
+.ust-nap span{font-family:var(--mono);font-size:9px;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--zielen600);margin-right:8px}
+
+/* karty pokazujemy w ich własnej wielkości, w pojemniku przewijanym:
+   zmniejszona karta kłamałaby o stopniu pisma, a stopień jest tu całą treścią rozdziału */
+.karty-okno{overflow-x:auto;margin-top:24px;padding-bottom:6px}
+.karty-siatka{display:flex;gap:22px;width:max-content}
+.kk{display:grid;gap:10px;flex:none}
+.kk-e{font-family:var(--mono);font-size:9.5px;letter-spacing:.13em;text-transform:uppercase;
+  color:var(--tekst3)}
+.kk .karta{border-radius:10px}
+.obraz-prod{width:100%;max-width:560px;height:auto;display:block;border-radius:10px;
+  border:1px solid var(--linia)}
+</style></head><body><div class="owij">
+
+<div class="nad">Rozdział VII · 7.6 — szkic roboczy</div>
+<h1>Media społecznościowe</h1>
+<p class="lead">Serwis ma dobrze ustawione znaczniki udostępniania: rodzaj karty, język,
+zadeklarowane wymiary, opis alternatywny obrazu. Ma jednak <b>jeden obraz na cały serwis</b> —
+a strona z przykładem analizy, jedna z mocniejszych, nie ma go wcale.</p>
+
+<div class="karty">
+  <div class="karta"><div class="glowa">Obrazów udostępnienia</div><div class="liczba zla">1</div>
+    <p>Ten sam plik na trzech z czterech zbadanych stron. Czwarta nie wskazuje żadnego.</p></div>
+  <div class="karta"><div class="glowa">Najdłuższy tytuł</div><div class="liczba zla">78</div>
+    <p>Znaków przy około 60 mieszczących się w podglądzie. Utnie się w połowie nazwy własnej.</p></div>
+  <div class="karta"><div class="glowa">Rodzajów kart</div><div class="liczba">3</div>
+    <p>Karta strony, karta tezy i karta liczby. Wszystkie z jednego skryptu.</p></div>
+  <div class="karta"><div class="glowa">Stopień w podglądzie</div><div class="liczba">19</div>
+    <p>Pikseli — tyle zostaje z tytułu 72 px, gdy karta 1200 px wyświetla się na 320 px.</p></div>
+</div>
+
+<section>
+<div class="nad">Stan zastany</div><h2>Jeden obraz, cztery strony</h2>
+<img class="obraz-prod" src="../pliki/07-06-og-image-produkcja.png" width="1200" height="630"
+  alt="Obraz udostępnienia serwisu: znak bez kafla i sygnatura słowna na tle atramentowym">
+<p class="podpis" style="font-size:12.5px;color:var(--tekst3);margin-top:10px">
+Tło atramentowe, znak bez kafla, sygnatura słowna, podtytuł wersalikami, złota listwa u dołu. Wart odnotowania szczegół: <b>znak na tym obrazie jest bez kafla</b> —
+inaczej niż w pliku logo-poziomy.svg, który kafel niesie (rozdział 1.5).</p>
+<div class="przewin"><table>
+<tr><th>Strona</th><th>Znaków w tytule</th><th>Obraz udostępnienia</th><th>Opis obrazu</th></tr>
+<tr><td class="mono">/</td><td class="mono ">19</td><td class="mono ">og-image.png</td><td class="mono dobra-t">jest</td></tr><tr><td class="mono">/cennik</td><td class="mono zle">78</td><td class="mono ">og-image.png</td><td class="mono dobra-t">jest</td></tr><tr><td class="mono">/przyklad-analizy</td><td class="mono ">43</td><td class="mono zle">brak</td><td class="mono zle">brak</td></tr><tr><td class="mono">/dla-mediow</td><td class="mono ">36</td><td class="mono ">og-image.png</td><td class="mono dobra-t">jest</td></tr>
+</table></div>
+</section>
+
+<section>
+<div class="nad">Ustalenia</div><h2>Trzy rzeczy do zmiany</h2>
+<div class="usterki"><div class="ust">
+  <div class="ust-glowa"><span class="waga w-pow">poważna</span>
+    <b>Jeden obraz udostępnienia dla całego serwisu</b></div>
+  <code class="ust-pomiar">3 z 4 zbadanych stron wskazują ten sam plik /og-image.png; czwarta nie wskazuje żadnego</code>
+  <p class="ust-opis">Cennik, strefa dla mediów i strona główna wyglądają w udostępnieniu identycznie. Odnośnik do konkretnej strony nie mówi, dokąd prowadzi.</p>
+  <p class="ust-nap"><span>naprawa</span>Obraz wytwarzany dla strony z jej własnego tytułu i nadtytułu, tym samym skryptem dla wszystkich.</p>
+</div><div class="ust">
+  <div class="ust-glowa"><span class="waga w-pow">poważna</span>
+    <b>Strona z przykładem analizy nie ma obrazu udostępnienia</b></div>
+  <code class="ust-pomiar">brak og:image i twitter:image na /przyklad-analizy</code>
+  <p class="ust-opis">To jedna z mocniejszych stron w serwisie — pokazuje, co klient dostaje. Udostępniona, pokaże sam tekst albo obraz dobrany przez serwis społecznościowy.</p>
+  <p class="ust-nap"><span>naprawa</span>Obraz wytwarzany dla każdej strony bez wyjątku; brak obrazu zatrzymuje wydanie.</p>
+</div><div class="ust">
+  <div class="ust-glowa"><span class="waga w-sr">średnia</span>
+    <b>Tytuł strony cennika jest za długi dla podglądu</b></div>
+  <code class="ust-pomiar">78 znaków przy około 60 mieszczących się w podglądzie</code>
+  <p class="ust-opis">Podgląd utnie tytuł w połowie nazwy własnej.</p>
+  <p class="ust-nap"><span>naprawa</span>og:title osobno od title: krótszy, bez nazwy serwisu, która i tak stoi obok jako adres.</p>
+</div></div>
+</section>
+
+<section>
+<div class="nad">Propozycja</div><h2>Trzy rodzaje karty, jeden skrypt</h2>
+<p class="lead">Karty poniżej renderują się z pliku danych — ten sam kod wytwarza obraz dla
+każdej strony serwisu. Zmiana tytułu strony zmienia obraz udostępnienia bez pracy grafika.</p>
+<div class="karty-okno"><div class="karty-siatka"><div class="kk"><div class="kk-e">strona</div><div class="karta" style="width:480px;height:252px;background:#0C1F14;
+  position:relative;overflow:hidden;box-sizing:border-box;padding:38px">
+  <div style="position:absolute;inset-inline:0;bottom:0;height:4px;
+    background:#AE8A38"></div>
+  <div style="height:100%;display:flex;flex-direction:column;justify-content:space-between">
+    <div style="font-family:'JetBrains Mono', monospace;font-size:9px;letter-spacing:.16em;
+      text-transform:uppercase;color:#AE8A38">Cennik 2026</div>
+    <div><div style="font-family:'Cormorant Garamond', Georgia, serif;font-size:29px;font-weight:600;line-height:1.15;color:#F3F1EB;max-width:18ch">Ile kosztuje analiza prawna online</div></div>
+    <div style="display:flex;align-items:center;gap:7px">
+      <div style="line-height:0"><svg viewBox="4 4 56 56" width="22" height="22" aria-hidden="true"><path d="M 11 8 H 53 A 3 3 0 0 1 56 11 V 53 A 3 3 0 0 1 53 56 H 11 A 3 3 0 0 1 8 53 V 11 A 3 3 0 0 1 11 8 Z" fill="none" stroke="#AE8A38" stroke-width="2.2" stroke-linejoin="round"/><path transform="translate(17.00,44.58)" d="M7.16 0.42Q4.87 0.42 3.26 -0.53Q1.66 -1.48 0.83 -3.05Q0 -4.62 0 -6.42Q0 -8.5 1.02 -10.2Q2.05 -11.89 3.85 -12.91Q5.64 -13.94 7.97 -13.94Q10.05 -13.94 11.31 -12.98Q12.56 -12.03 12.56 -9.88Q12.56 -9.42 12.49 -9.1Q12.42 -8.78 12.17 -8.78H8.78Q8.86 -10.8 8.4 -12.01Q7.94 -13.23 6.63 -13.23Q5.22 -13.23 4.39 -11.78Q3.56 -10.34 3.56 -7.94Q3.56 -5.89 4.2 -4.41Q4.83 -2.93 6.07 -2.12Q7.3 -1.31 9.1 -1.31Q10.16 -1.31 10.88 -1.57Q11.61 -1.83 12.49 -2.29Q12.56 -2.36 12.68 -2.22Q12.81 -2.08 12.74 -1.98Q11.43 -0.67 10.07 -0.12Q8.71 0.42 7.16 0.42ZM2.33 -8.75 2.29 -9.42 10.02 -9.56V-8.78Z" fill="#AE8A38"/><path transform="translate(29.36,44.58)" d="M0.73 0Q0.66 0 0.66 -0.21Q0.66 -0.42 0.73 -0.42Q1.83 -0.42 2.23 -0.93Q2.64 -1.45 2.64 -2.86V-20.78Q2.64 -21.98 2.43 -22.53Q2.22 -23.07 1.62 -23.07Q1.12 -23.07 0.28 -22.69Q0.17 -22.65 0.06 -22.86Q-0.04 -23.07 0.03 -23.11L5.18 -25.54Q5.28 -25.58 5.36 -25.58Q5.53 -25.58 5.73 -25.42Q5.92 -25.26 5.92 -25.12V-2.86Q5.92 -1.45 6.33 -0.93Q6.73 -0.42 7.83 -0.42Q7.97 -0.42 7.97 -0.21Q7.97 0 7.83 0Q7.12 0 6.22 -0.04Q5.32 -0.07 4.3 -0.07Q3.27 -0.07 2.36 -0.04Q1.44 0 0.73 0ZM9.62 0Q9.52 0 9.52 -0.21Q9.52 -0.42 9.62 -0.42Q10.58 -0.42 10.82 -0.85Q11.07 -1.27 10.61 -1.87L6.34 -7.34L8.74 -9.17L13.68 -2.86Q14.7 -1.55 15.64 -0.99Q16.57 -0.42 17.53 -0.42Q17.63 -0.42 17.63 -0.21Q17.63 0 17.53 0Q16.82 0 15.9 -0.04Q14.99 -0.07 13.96 -0.07Q12.55 -0.07 11.51 -0.04Q10.47 0 9.62 0ZM4.65 -5.26 4.44 -5.82 9.2 -10.41Q10.19 -11.32 10.1 -12.26Q10.01 -13.19 8.78 -13.19Q8.71 -13.19 8.71 -13.41Q8.71 -13.62 8.78 -13.62Q9.69 -13.62 10.63 -13.58Q11.56 -13.55 13.15 -13.55Q14.6 -13.55 15.46 -13.58Q16.33 -13.62 17.1 -13.62Q17.21 -13.62 17.21 -13.41Q17.21 -13.19 17.1 -13.19Q16.22 -13.19 15 -12.89Q13.79 -12.59 12.52 -11.94Q11.25 -11.29 10.12 -10.23Z" fill="#F3F1EB"/></svg></div>
+      <div style="font-family:'JetBrains Mono', monospace;font-size:9px;color:rgba(243,241,235,.72)">
+        e-kancelaria.app/cennik</div>
+    </div>
+  </div>
+</div></div><div class="kk"><div class="kk-e">strona</div><div class="karta" style="width:480px;height:252px;background:#0C1F14;
+  position:relative;overflow:hidden;box-sizing:border-box;padding:38px">
+  <div style="position:absolute;inset-inline:0;bottom:0;height:4px;
+    background:#AE8A38"></div>
+  <div style="height:100%;display:flex;flex-direction:column;justify-content:space-between">
+    <div style="font-family:'JetBrains Mono', monospace;font-size:9px;letter-spacing:.16em;
+      text-transform:uppercase;color:#AE8A38">Przykład analizy</div>
+    <div><div style="font-family:'Cormorant Garamond', Georgia, serif;font-size:29px;font-weight:600;line-height:1.15;color:#F3F1EB;max-width:18ch">Zobacz, co dostajesz, zanim zapłacisz</div></div>
+    <div style="display:flex;align-items:center;gap:7px">
+      <div style="line-height:0"><svg viewBox="4 4 56 56" width="22" height="22" aria-hidden="true"><path d="M 11 8 H 53 A 3 3 0 0 1 56 11 V 53 A 3 3 0 0 1 53 56 H 11 A 3 3 0 0 1 8 53 V 11 A 3 3 0 0 1 11 8 Z" fill="none" stroke="#AE8A38" stroke-width="2.2" stroke-linejoin="round"/><path transform="translate(17.00,44.58)" d="M7.16 0.42Q4.87 0.42 3.26 -0.53Q1.66 -1.48 0.83 -3.05Q0 -4.62 0 -6.42Q0 -8.5 1.02 -10.2Q2.05 -11.89 3.85 -12.91Q5.64 -13.94 7.97 -13.94Q10.05 -13.94 11.31 -12.98Q12.56 -12.03 12.56 -9.88Q12.56 -9.42 12.49 -9.1Q12.42 -8.78 12.17 -8.78H8.78Q8.86 -10.8 8.4 -12.01Q7.94 -13.23 6.63 -13.23Q5.22 -13.23 4.39 -11.78Q3.56 -10.34 3.56 -7.94Q3.56 -5.89 4.2 -4.41Q4.83 -2.93 6.07 -2.12Q7.3 -1.31 9.1 -1.31Q10.16 -1.31 10.88 -1.57Q11.61 -1.83 12.49 -2.29Q12.56 -2.36 12.68 -2.22Q12.81 -2.08 12.74 -1.98Q11.43 -0.67 10.07 -0.12Q8.71 0.42 7.16 0.42ZM2.33 -8.75 2.29 -9.42 10.02 -9.56V-8.78Z" fill="#AE8A38"/><path transform="translate(29.36,44.58)" d="M0.73 0Q0.66 0 0.66 -0.21Q0.66 -0.42 0.73 -0.42Q1.83 -0.42 2.23 -0.93Q2.64 -1.45 2.64 -2.86V-20.78Q2.64 -21.98 2.43 -22.53Q2.22 -23.07 1.62 -23.07Q1.12 -23.07 0.28 -22.69Q0.17 -22.65 0.06 -22.86Q-0.04 -23.07 0.03 -23.11L5.18 -25.54Q5.28 -25.58 5.36 -25.58Q5.53 -25.58 5.73 -25.42Q5.92 -25.26 5.92 -25.12V-2.86Q5.92 -1.45 6.33 -0.93Q6.73 -0.42 7.83 -0.42Q7.97 -0.42 7.97 -0.21Q7.97 0 7.83 0Q7.12 0 6.22 -0.04Q5.32 -0.07 4.3 -0.07Q3.27 -0.07 2.36 -0.04Q1.44 0 0.73 0ZM9.62 0Q9.52 0 9.52 -0.21Q9.52 -0.42 9.62 -0.42Q10.58 -0.42 10.82 -0.85Q11.07 -1.27 10.61 -1.87L6.34 -7.34L8.74 -9.17L13.68 -2.86Q14.7 -1.55 15.64 -0.99Q16.57 -0.42 17.53 -0.42Q17.63 -0.42 17.63 -0.21Q17.63 0 17.53 0Q16.82 0 15.9 -0.04Q14.99 -0.07 13.96 -0.07Q12.55 -0.07 11.51 -0.04Q10.47 0 9.62 0ZM4.65 -5.26 4.44 -5.82 9.2 -10.41Q10.19 -11.32 10.1 -12.26Q10.01 -13.19 8.78 -13.19Q8.71 -13.19 8.71 -13.41Q8.71 -13.62 8.78 -13.62Q9.69 -13.62 10.63 -13.58Q11.56 -13.55 13.15 -13.55Q14.6 -13.55 15.46 -13.58Q16.33 -13.62 17.1 -13.62Q17.21 -13.62 17.21 -13.41Q17.21 -13.19 17.1 -13.19Q16.22 -13.19 15 -12.89Q13.79 -12.59 12.52 -11.94Q11.25 -11.29 10.12 -10.23Z" fill="#F3F1EB"/></svg></div>
+      <div style="font-family:'JetBrains Mono', monospace;font-size:9px;color:rgba(243,241,235,.72)">
+        e-kancelaria.app/przyklad-analizy</div>
+    </div>
+  </div>
+</div></div><div class="kk"><div class="kk-e">teza</div><div class="karta" style="width:480px;height:252px;background:#0C1F14;
+  position:relative;overflow:hidden;box-sizing:border-box;padding:38px">
+  <div style="position:absolute;inset-inline:0;bottom:0;height:4px;
+    background:#AE8A38"></div>
+  <div style="height:100%;display:flex;flex-direction:column;justify-content:space-between">
+    <div style="font-family:'JetBrains Mono', monospace;font-size:9px;letter-spacing:.16em;
+      text-transform:uppercase;color:#AE8A38">Biblioteka Precedensów</div>
+    <div><div style="font-family:'Cormorant Garamond', Georgia, serif;font-size:25px;font-weight:600;line-height:1.2;color:#F3F1EB;max-width:20ch">Bieg przedawnienia liczy się osobno dla każdej raty, nie od daty cesji.</div></div>
+    <div style="display:flex;align-items:center;gap:7px">
+      <div style="line-height:0"><svg viewBox="4 4 56 56" width="22" height="22" aria-hidden="true"><path d="M 11 8 H 53 A 3 3 0 0 1 56 11 V 53 A 3 3 0 0 1 53 56 H 11 A 3 3 0 0 1 8 53 V 11 A 3 3 0 0 1 11 8 Z" fill="none" stroke="#AE8A38" stroke-width="2.2" stroke-linejoin="round"/><path transform="translate(17.00,44.58)" d="M7.16 0.42Q4.87 0.42 3.26 -0.53Q1.66 -1.48 0.83 -3.05Q0 -4.62 0 -6.42Q0 -8.5 1.02 -10.2Q2.05 -11.89 3.85 -12.91Q5.64 -13.94 7.97 -13.94Q10.05 -13.94 11.31 -12.98Q12.56 -12.03 12.56 -9.88Q12.56 -9.42 12.49 -9.1Q12.42 -8.78 12.17 -8.78H8.78Q8.86 -10.8 8.4 -12.01Q7.94 -13.23 6.63 -13.23Q5.22 -13.23 4.39 -11.78Q3.56 -10.34 3.56 -7.94Q3.56 -5.89 4.2 -4.41Q4.83 -2.93 6.07 -2.12Q7.3 -1.31 9.1 -1.31Q10.16 -1.31 10.88 -1.57Q11.61 -1.83 12.49 -2.29Q12.56 -2.36 12.68 -2.22Q12.81 -2.08 12.74 -1.98Q11.43 -0.67 10.07 -0.12Q8.71 0.42 7.16 0.42ZM2.33 -8.75 2.29 -9.42 10.02 -9.56V-8.78Z" fill="#AE8A38"/><path transform="translate(29.36,44.58)" d="M0.73 0Q0.66 0 0.66 -0.21Q0.66 -0.42 0.73 -0.42Q1.83 -0.42 2.23 -0.93Q2.64 -1.45 2.64 -2.86V-20.78Q2.64 -21.98 2.43 -22.53Q2.22 -23.07 1.62 -23.07Q1.12 -23.07 0.28 -22.69Q0.17 -22.65 0.06 -22.86Q-0.04 -23.07 0.03 -23.11L5.18 -25.54Q5.28 -25.58 5.36 -25.58Q5.53 -25.58 5.73 -25.42Q5.92 -25.26 5.92 -25.12V-2.86Q5.92 -1.45 6.33 -0.93Q6.73 -0.42 7.83 -0.42Q7.97 -0.42 7.97 -0.21Q7.97 0 7.83 0Q7.12 0 6.22 -0.04Q5.32 -0.07 4.3 -0.07Q3.27 -0.07 2.36 -0.04Q1.44 0 0.73 0ZM9.62 0Q9.52 0 9.52 -0.21Q9.52 -0.42 9.62 -0.42Q10.58 -0.42 10.82 -0.85Q11.07 -1.27 10.61 -1.87L6.34 -7.34L8.74 -9.17L13.68 -2.86Q14.7 -1.55 15.64 -0.99Q16.57 -0.42 17.53 -0.42Q17.63 -0.42 17.63 -0.21Q17.63 0 17.53 0Q16.82 0 15.9 -0.04Q14.99 -0.07 13.96 -0.07Q12.55 -0.07 11.51 -0.04Q10.47 0 9.62 0ZM4.65 -5.26 4.44 -5.82 9.2 -10.41Q10.19 -11.32 10.1 -12.26Q10.01 -13.19 8.78 -13.19Q8.71 -13.19 8.71 -13.41Q8.71 -13.62 8.78 -13.62Q9.69 -13.62 10.63 -13.58Q11.56 -13.55 13.15 -13.55Q14.6 -13.55 15.46 -13.58Q16.33 -13.62 17.1 -13.62Q17.21 -13.62 17.21 -13.41Q17.21 -13.19 17.1 -13.19Q16.22 -13.19 15 -12.89Q13.79 -12.59 12.52 -11.94Q11.25 -11.29 10.12 -10.23Z" fill="#F3F1EB"/></svg></div>
+      <div style="font-family:'JetBrains Mono', monospace;font-size:9px;color:rgba(243,241,235,.72)">
+        art. 118 KC w zw. z art. 120 § 1 KC</div>
+    </div>
+  </div>
+</div></div><div class="kk"><div class="kk-e">liczba</div><div class="karta" style="width:480px;height:252px;background:#0C1F14;
+  position:relative;overflow:hidden;box-sizing:border-box;padding:38px">
+  <div style="position:absolute;inset-inline:0;bottom:0;height:4px;
+    background:#AE8A38"></div>
+  <div style="height:100%;display:flex;flex-direction:column;justify-content:space-between">
+    <div style="font-family:'JetBrains Mono', monospace;font-size:9px;letter-spacing:.16em;
+      text-transform:uppercase;color:#AE8A38">Legal Atlas</div>
+    <div><div style="font-family:'Cormorant Garamond', Georgia, serif;font-size:96px;font-weight:600;line-height:.9;color:#EAD79B">14</div><div style="font-family:'Plus Jakarta Sans', system-ui, sans-serif;font-size:15px;color:#F3F1EB;margin-top:6px;max-width:20ch">dni na sprzeciw od nakazu zapłaty</div></div>
+    <div style="display:flex;align-items:center;gap:7px">
+      <div style="line-height:0"><svg viewBox="4 4 56 56" width="22" height="22" aria-hidden="true"><path d="M 11 8 H 53 A 3 3 0 0 1 56 11 V 53 A 3 3 0 0 1 53 56 H 11 A 3 3 0 0 1 8 53 V 11 A 3 3 0 0 1 11 8 Z" fill="none" stroke="#AE8A38" stroke-width="2.2" stroke-linejoin="round"/><path transform="translate(17.00,44.58)" d="M7.16 0.42Q4.87 0.42 3.26 -0.53Q1.66 -1.48 0.83 -3.05Q0 -4.62 0 -6.42Q0 -8.5 1.02 -10.2Q2.05 -11.89 3.85 -12.91Q5.64 -13.94 7.97 -13.94Q10.05 -13.94 11.31 -12.98Q12.56 -12.03 12.56 -9.88Q12.56 -9.42 12.49 -9.1Q12.42 -8.78 12.17 -8.78H8.78Q8.86 -10.8 8.4 -12.01Q7.94 -13.23 6.63 -13.23Q5.22 -13.23 4.39 -11.78Q3.56 -10.34 3.56 -7.94Q3.56 -5.89 4.2 -4.41Q4.83 -2.93 6.07 -2.12Q7.3 -1.31 9.1 -1.31Q10.16 -1.31 10.88 -1.57Q11.61 -1.83 12.49 -2.29Q12.56 -2.36 12.68 -2.22Q12.81 -2.08 12.74 -1.98Q11.43 -0.67 10.07 -0.12Q8.71 0.42 7.16 0.42ZM2.33 -8.75 2.29 -9.42 10.02 -9.56V-8.78Z" fill="#AE8A38"/><path transform="translate(29.36,44.58)" d="M0.73 0Q0.66 0 0.66 -0.21Q0.66 -0.42 0.73 -0.42Q1.83 -0.42 2.23 -0.93Q2.64 -1.45 2.64 -2.86V-20.78Q2.64 -21.98 2.43 -22.53Q2.22 -23.07 1.62 -23.07Q1.12 -23.07 0.28 -22.69Q0.17 -22.65 0.06 -22.86Q-0.04 -23.07 0.03 -23.11L5.18 -25.54Q5.28 -25.58 5.36 -25.58Q5.53 -25.58 5.73 -25.42Q5.92 -25.26 5.92 -25.12V-2.86Q5.92 -1.45 6.33 -0.93Q6.73 -0.42 7.83 -0.42Q7.97 -0.42 7.97 -0.21Q7.97 0 7.83 0Q7.12 0 6.22 -0.04Q5.32 -0.07 4.3 -0.07Q3.27 -0.07 2.36 -0.04Q1.44 0 0.73 0ZM9.62 0Q9.52 0 9.52 -0.21Q9.52 -0.42 9.62 -0.42Q10.58 -0.42 10.82 -0.85Q11.07 -1.27 10.61 -1.87L6.34 -7.34L8.74 -9.17L13.68 -2.86Q14.7 -1.55 15.64 -0.99Q16.57 -0.42 17.53 -0.42Q17.63 -0.42 17.63 -0.21Q17.63 0 17.53 0Q16.82 0 15.9 -0.04Q14.99 -0.07 13.96 -0.07Q12.55 -0.07 11.51 -0.04Q10.47 0 9.62 0ZM4.65 -5.26 4.44 -5.82 9.2 -10.41Q10.19 -11.32 10.1 -12.26Q10.01 -13.19 8.78 -13.19Q8.71 -13.19 8.71 -13.41Q8.71 -13.62 8.78 -13.62Q9.69 -13.62 10.63 -13.58Q11.56 -13.55 13.15 -13.55Q14.6 -13.55 15.46 -13.58Q16.33 -13.62 17.1 -13.62Q17.21 -13.62 17.21 -13.41Q17.21 -13.19 17.1 -13.19Q16.22 -13.19 15 -12.89Q13.79 -12.59 12.52 -11.94Q11.25 -11.29 10.12 -10.23Z" fill="#F3F1EB"/></svg></div>
+      <div style="font-family:'JetBrains Mono', monospace;font-size:9px;color:rgba(243,241,235,.72)">
+        art. 503 § 1 KPC</div>
+    </div>
+  </div>
+</div></div></div></div>
+<div class="przewin"><table>
+<tr><th>Rodzaj</th><th>Kiedy</th></tr>
+<tr><td><b>Karta strony</b></td><td>Tytuł strony i nadtytuł. Wytwarzana dla każdej strony serwisu z jej własnych danych.</td></tr><tr><td><b>Karta tezy</b></td><td>Jedno zdanie z analizy i podstawa prawna pod nim. Materiał z Biblioteki Precedensów.</td></tr><tr><td><b>Karta liczby</b></td><td>Jedna wielkość z Legal Atlas z podpisem i źródłem. Bez wykresu — na tej wielkości wykres jest nieczytelny.</td></tr>
+</table></div>
+</section>
+
+<section>
+<div class="nad">Formaty</div><h2>Trzy wielkości</h2>
+<div class="przewin"><table>
+<tr><th>Format</th><th>Wymiary</th><th>Gdzie</th></tr>
+<tr><td><b>Udostępnienie</b></td><td class="mono">1200 × 630</td><td>Odnośnik w serwisie społecznościowym i w komunikatorze.</td></tr><tr><td><b>Kwadrat</b></td><td class="mono">1080 × 1080</td><td>Wpis w serwisie obrazkowym.</td></tr><tr><td><b>Pion</b></td><td class="mono">1080 × 1920</td><td>Relacja. Strefa bezpieczna 14 % u góry i u dołu.</td></tr>
+</table></div>
+</section>
+
+<section>
+<div class="nad">Brama wytwarzania</div><h2>Krój, który się nie wczytał, zatrzymuje wydanie</h2>
+<p class="lead">Obraz wytwarzany automatycznie ma jedną groźną właściwość: jeśli krój się nie
+wczyta, plik wyjdzie z pismem zapasowym i nikt tego nie zauważy aż do publikacji. Skrypt
+wytwarzający sprawdza to przed zapisem i przerywa.</p>
+<div class="uwaga uwaga--blad"><b>Sprawdzenie kroju nie może polegać na
+<code>document.fonts.check</code>.</b> To wywołanie zwraca prawdę także wtedy, gdy arkusz krojów
+w ogóle się nie wczytał — sam sprawdziłem: karty wyszły z pismem zapasowym, a kontrola
+przepuściła je bez słowa. Wiarygodny sprawdzian mierzy szerokość napisu w kroju docelowym
+i w zapasowym: równe szerokości znaczą, że krój nie działa.<br><br>
+Uwaga porządkowa do rozdziału 3.2: tam <code>document.fonts.check</code> zwracał
+<b>fałsz</b> dla wagi 600 i to ustalenie pozostaje w mocy. Zawodna jest odpowiedź twierdząca,
+nie przecząca.</div>
+<div class="blok-css"><pre>node wytworz.cjs        # wytwarza karty; przerywa, gdy krój nie działa
+
+const zmierz = (rodzina, zapas) => {
+  const c = document.createElement('canvas').getContext('2d');
+  const probka = 'Handgloves 0123456789 ĄĆĘŁŃÓŚŹŻ';
+  c.font = `600 64px ${zapas}`;              const a = c.measureText(probka).width;
+  c.font = `600 64px "${rodzina}", ${zapas}`; const b = c.measureText(probka).width;
+  return Math.abs(a - b) &gt; 0.5;              // różna szerokość = krój działa
+};</pre>
+<div class="stopka"><svg viewBox="4 4 56 56" width="26" height="26" style="flex:none" aria-hidden="true"><path d="M 11 8 H 53 A 3 3 0 0 1 56 11 V 53 A 3 3 0 0 1 53 56 H 11 A 3 3 0 0 1 8 53 V 11 A 3 3 0 0 1 11 8 Z" fill="none" stroke="#AE8A38" stroke-width="2.2" stroke-linejoin="round"/><path transform="translate(17.00,44.58)" d="M7.16 0.42Q4.87 0.42 3.26 -0.53Q1.66 -1.48 0.83 -3.05Q0 -4.62 0 -6.42Q0 -8.5 1.02 -10.2Q2.05 -11.89 3.85 -12.91Q5.64 -13.94 7.97 -13.94Q10.05 -13.94 11.31 -12.98Q12.56 -12.03 12.56 -9.88Q12.56 -9.42 12.49 -9.1Q12.42 -8.78 12.17 -8.78H8.78Q8.86 -10.8 8.4 -12.01Q7.94 -13.23 6.63 -13.23Q5.22 -13.23 4.39 -11.78Q3.56 -10.34 3.56 -7.94Q3.56 -5.89 4.2 -4.41Q4.83 -2.93 6.07 -2.12Q7.3 -1.31 9.1 -1.31Q10.16 -1.31 10.88 -1.57Q11.61 -1.83 12.49 -2.29Q12.56 -2.36 12.68 -2.22Q12.81 -2.08 12.74 -1.98Q11.43 -0.67 10.07 -0.12Q8.71 0.42 7.16 0.42ZM2.33 -8.75 2.29 -9.42 10.02 -9.56V-8.78Z" fill="#AE8A38"/><path transform="translate(29.36,44.58)" d="M0.73 0Q0.66 0 0.66 -0.21Q0.66 -0.42 0.73 -0.42Q1.83 -0.42 2.23 -0.93Q2.64 -1.45 2.64 -2.86V-20.78Q2.64 -21.98 2.43 -22.53Q2.22 -23.07 1.62 -23.07Q1.12 -23.07 0.28 -22.69Q0.17 -22.65 0.06 -22.86Q-0.04 -23.07 0.03 -23.11L5.18 -25.54Q5.28 -25.58 5.36 -25.58Q5.53 -25.58 5.73 -25.42Q5.92 -25.26 5.92 -25.12V-2.86Q5.92 -1.45 6.33 -0.93Q6.73 -0.42 7.83 -0.42Q7.97 -0.42 7.97 -0.21Q7.97 0 7.83 0Q7.12 0 6.22 -0.04Q5.32 -0.07 4.3 -0.07Q3.27 -0.07 2.36 -0.04Q1.44 0 0.73 0ZM9.62 0Q9.52 0 9.52 -0.21Q9.52 -0.42 9.62 -0.42Q10.58 -0.42 10.82 -0.85Q11.07 -1.27 10.61 -1.87L6.34 -7.34L8.74 -9.17L13.68 -2.86Q14.7 -1.55 15.64 -0.99Q16.57 -0.42 17.53 -0.42Q17.63 -0.42 17.63 -0.21Q17.63 0 17.53 0Q16.82 0 15.9 -0.04Q14.99 -0.07 13.96 -0.07Q12.55 -0.07 11.51 -0.04Q10.47 0 9.62 0ZM4.65 -5.26 4.44 -5.82 9.2 -10.41Q10.19 -11.32 10.1 -12.26Q10.01 -13.19 8.78 -13.19Q8.71 -13.19 8.71 -13.41Q8.71 -13.62 8.78 -13.62Q9.69 -13.62 10.63 -13.58Q11.56 -13.55 13.15 -13.55Q14.6 -13.55 15.46 -13.58Q16.33 -13.62 17.1 -13.62Q17.21 -13.62 17.21 -13.41Q17.21 -13.19 17.1 -13.19Q16.22 -13.19 15 -12.89Q13.79 -12.59 12.52 -11.94Q11.25 -11.29 10.12 -10.23Z" fill="#F3F1EB"/></svg><span>Rozdział 7.6 — znak z rozdziału 1.5, brzmienie kart
+jak w komunikacji z 7.3, podstawy prawne z treści produktu.</span></div></div>
+</section>
+
+<section>
+<div class="nad">Co już działa</div><h2>Cztery rzeczy bez zmian</h2>
+<div class="przewin"><table>
+<tr><th>Co sprawdzono</th><th>Wynik</th><th>Dlaczego</th></tr>
+<tr><td>Obraz ma opis alternatywny</td><td class="dobra-t mono">3 z 4 stron</td><td>Czytnik ekranu w serwisie społecznościowym przeczyta, co jest na obrazie.</td></tr><tr><td>Wymiary obrazu są zadeklarowane</td><td class="dobra-t mono">1200 × 630</td><td>Podgląd nie skacze przy wczytywaniu.</td></tr><tr><td>Rodzaj karty i język są ustawione</td><td class="dobra-t mono">summary_large_image, pl_PL</td><td>Duża karta i poprawna odmiana językowa.</td></tr><tr><td>Znak na obrazie jest bez kafla</td><td class="dobra-t mono">sam obrys ramy na tle atramentowym</td><td>Zgodnie z decyzją właściciela — inaczej niż plik logo-poziomy.svg, który kafel niesie.</td></tr>
+</table></div>
+</section>
+
+<section>
+<div class="nad">Zasady</div><h2>Siedem reguł</h2>
+<ol class="zasady"><li>Obraz udostępnienia powstaje dla każdej strony z jej własnego tytułu. Jeden obraz na cały serwis to odnośnik, który nie mówi, dokąd prowadzi.</li><li>Tekst nie wchodzi w zewnętrzne 8 % pola. Podgląd bywa przycinany do kwadratu i do zaokrąglonego prostokąta.</li><li>Na karcie stoi jedno zdanie albo jedna liczba. Karta z akapitem jest nieczytelna w strumieniu.</li><li>Stopień pisma na karcie liczy się od podglądu, nie od pliku: karta 1200 px szerokości wyświetla się często na 320 px, więc 48 px w pliku to 13 px na ekranie.</li><li>Każdy obraz ma opis alternatywny powtarzający treść karty. Karta bez opisu jest dla części odbiorców pusta.</li><li>Podstawa prawna na karcie tezy pochodzi z treści produktu, nigdy z pamięci — reguła z rejestru, wpis 4.</li><li>Karta nie obiecuje wyniku sprawy. Mówi, co produkt robi, nie co osiągnie sąd.</li></ol>
+</section>
+
+<div class="metryczka"><dl><dt>metoda</dt><dd>odczyt znaczników meta czterech stron i pobranie obrazu udostępnienia</dd><dt>data pomiaru</dt><dd class="mono">2026-09-03</dd><dt>plik</dt><dd class="mono">spolecznosci/ustalenia.json</dd></dl><div>Liczby w tym rozdziale pochodzą z tego pomiaru. Powtórzenie go na nowej wersji serwisu jest jedynym sposobem, żeby sprawdzić, czy nadal są prawdziwe.</div></div>
+</div></body></html>

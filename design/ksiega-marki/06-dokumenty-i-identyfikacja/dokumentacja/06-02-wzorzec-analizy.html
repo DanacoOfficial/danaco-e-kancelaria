@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="pl" data-arkusz="A4">
+<head>
+<meta charset="utf-8">
+<title>Analiza prawna EK-2026/04/0847 — wzorzec dokumentu</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+@page{size:A4;margin:0}
+:root{
+  --atrament:#0C1F14;--zielen700:#1A4D2E;--zielen600:#2D6B48;--zielen400:#4FA87D;
+  --zloto:#AE8A38;--zlotoT:#6E5724;--krem:#F3F1EB;--pow2:#F8F7F3;--linia:#E8E5DD;--linia2:#D9D6CC;
+  --tekst:#0C1F14;--tekst2:#4A5C52;--tekst3:#5F7168;--blad:#C4392A;
+  --ui:"Plus Jakarta Sans",system-ui,sans-serif;--display:"Cormorant Garamond",Georgia,serif;--mono:"JetBrains Mono",monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:#DEDACE;font-family:var(--ui);color:var(--tekst);font-size:10.5pt;line-height:1.5}
+.strona{width:210mm;height:297mm;background:#fff;margin:8mm auto;position:relative;overflow:hidden;box-shadow:0 4px 18px rgba(12,31,20,.22)}
+.tresc{position:absolute;inset:25mm 20mm 22mm 25mm}
+/* ——— okladka ——— */
+.okladka{background:var(--atrament);color:var(--krem)}
+.okladka .tresc{inset:28mm 22mm 24mm 25mm;display:flex;flex-direction:column}
+.ok-znak{display:flex;align-items:center;gap:6mm}
+.ok-nazwa{font-family:var(--display);font-size:18pt;font-weight:600}
+.ok-nazwa span{color:var(--zloto)}      /* okładka atramentowa — 5,31 : 1 */
+.ok-desk{font-family:var(--mono);font-size:6pt;letter-spacing:.16em;text-transform:uppercase;color:rgba(243,241,235,.5);margin-top:1.5mm}
+.ok-tytul{font-family:var(--display);font-weight:300;font-size:40pt;line-height:1.05;margin-top:auto;letter-spacing:-.02em}
+.ok-tytul em{font-style:italic;color:var(--zloto)}  /* okładka atramentowa */
+.ok-sprawa{font-family:var(--display);font-size:16pt;margin-top:8mm;color:rgba(243,241,235,.9)}
+.ok-meta{margin-top:12mm;border-top:1px solid rgba(243,241,235,.18);padding-top:6mm;display:grid;grid-template-columns:repeat(2,1fr);gap:5mm 8mm}
+.ok-meta dt{font-family:var(--mono);font-size:6pt;letter-spacing:.14em;text-transform:uppercase;color:rgba(243,241,235,.55)}
+.ok-meta dd{margin:1mm 0 0;font-size:9.5pt}
+.ok-stopka{margin-top:auto;padding-top:8mm;border-top:1px solid rgba(243,241,235,.14);font-size:7.5pt;color:rgba(243,241,235,.55);line-height:1.5}
+/* ——— naglowek i stopka stron korpusu ——— */
+.glowa{position:absolute;top:12mm;left:25mm;right:20mm;display:flex;justify-content:space-between;align-items:baseline;padding-bottom:2.5mm;border-bottom:.5pt solid var(--zloto)}
+.glowa .nazwa{font-family:var(--display);font-size:11pt;font-weight:600}
+.glowa .nazwa span{color:var(--zlotoT)}
+.glowa .syg{font-family:var(--mono);font-size:6.5pt;letter-spacing:.1em;color:var(--tekst3)}
+.stopka{position:absolute;bottom:10mm;left:25mm;right:20mm;display:flex;justify-content:space-between;align-items:flex-end;padding-top:2.5mm;border-top:.5pt solid var(--linia);font-family:var(--mono);font-size:6pt;color:var(--tekst3);line-height:1.6}
+.stopka .klauzula{max-width:120mm;font-family:var(--ui);font-size:6.5pt;color:var(--tekst3)}
+.znak-wodny{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-family:var(--display);font-size:150pt;font-weight:700;color:var(--atrament);opacity:.055;pointer-events:none;user-select:none}
+/* ——— typografia korpusu ——— */
+h2.rozdzial{font-family:var(--display);font-size:15pt;font-weight:600;margin:0 0 3mm}
+.nad{font-family:var(--mono);font-size:6.5pt;letter-spacing:.16em;text-transform:uppercase;color:var(--zlotoT);margin-bottom:1.5mm}
+p{margin:0 0 3mm;max-width:150mm}
+.wyroz{background:var(--pow2);border-left:2pt solid var(--zielen600);padding:4mm 5mm;margin:4mm 0}
+.wyroz b{font-family:var(--display);font-size:12pt;font-weight:600;display:block;margin-bottom:1.5mm}
+.ustalenie{border:.5pt solid var(--linia);border-left:2pt solid var(--zielen600);padding:4mm 5mm;margin-bottom:3mm}
+.ustalenie--sredni{border-left-color:var(--zloto)}
+.ustalenie--formalny{border-left-color:var(--linia2)}
+.ust-glowa{display:flex;align-items:center;gap:3mm;margin-bottom:2mm}
+.plakietka{font-size:6.5pt;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:.8mm 2.4mm;border-radius:99px}
+.pl-silny{background:rgba(45,107,72,.12);color:var(--zielen700)}
+.pl-sredni{background:rgba(174,138,56,.16);color:var(--zlotoT)}
+.pl-formalny{background:var(--pow2);color:var(--tekst2);border:.5pt solid var(--linia2)}
+.ust-tytul{font-family:var(--display);font-size:12pt;font-weight:600}
+.podstawa{font-family:var(--mono);font-size:7.5pt;color:var(--tekst3);margin-top:1.5mm}
+.termin{border:.5pt solid var(--blad);background:rgba(196,57,42,.05);padding:4mm 5mm;margin-top:4mm;display:flex;gap:5mm;align-items:center}
+.termin .dni{font-family:var(--display);font-size:26pt;font-weight:600;color:var(--blad);line-height:1}
+.termin p{margin:0;font-size:9.5pt}
+table{border-collapse:collapse;width:100%;margin-top:3mm;font-size:9pt}
+th,td{text-align:left;padding:2mm 3mm;border-bottom:.5pt solid var(--linia)}
+th{font-family:var(--mono);font-size:6.5pt;letter-spacing:.1em;text-transform:uppercase;color:var(--tekst3)}
+td.mono{font-family:var(--mono);font-size:8pt}
+.spis-tresci{margin-top:4mm}
+.spis-tresci li{display:flex;justify-content:space-between;gap:4mm;padding:2mm 0;border-bottom:.5pt dotted var(--linia2);list-style:none}
+.spis-tresci{padding:0}
+.zalaczniki{display:flex;gap:4mm;margin-top:4mm}
+.zal{border:.5pt solid var(--linia2);padding:3mm 4mm;display:flex;gap:3mm;align-items:center;font-size:9pt}
+.zal .typ{font-family:var(--mono);font-size:6.5pt;letter-spacing:.1em;color:var(--zlotoT)}
+.kod{width:22mm;height:22mm;background:var(--atrament);display:grid;grid-template-columns:repeat(7,1fr);grid-template-rows:repeat(7,1fr);gap:0}
+.kod i{background:transparent}
+.kod i.p{background:var(--krem)}
+@media print{body{background:#fff}.strona{margin:0;box-shadow:none;page-break-after:always}}
+
+/* tabela szersza niż kolumna treści przewija się sama, nie razem ze stroną */
+.przewin{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.przewin>table{min-width:520px}
+</style>
+</head>
+<body>
+
+<!-- STRONA 1 — OKŁADKA -->
+<div class="strona okladka">
+  <div class="tresc">
+    <div class="ok-znak">
+      <svg viewBox="4 4 56 56" width="46" height="46" aria-hidden="true"><path d="M 11 8 H 53 A 3 3 0 0 1 56 11 V 53 A 3 3 0 0 1 53 56 H 11 A 3 3 0 0 1 8 53 V 11 A 3 3 0 0 1 11 8 Z" fill="none" stroke="#AE8A38" stroke-width="2.2" stroke-linejoin="round"/><path transform="translate(17.00,44.58)" d="M7.16 0.42Q4.87 0.42 3.26 -0.53Q1.66 -1.48 0.83 -3.05Q0 -4.62 0 -6.42Q0 -8.5 1.02 -10.2Q2.05 -11.89 3.85 -12.91Q5.64 -13.94 7.97 -13.94Q10.05 -13.94 11.31 -12.98Q12.56 -12.03 12.56 -9.88Q12.56 -9.42 12.49 -9.1Q12.42 -8.78 12.17 -8.78H8.78Q8.86 -10.8 8.4 -12.01Q7.94 -13.23 6.63 -13.23Q5.22 -13.23 4.39 -11.78Q3.56 -10.34 3.56 -7.94Q3.56 -5.89 4.2 -4.41Q4.83 -2.93 6.07 -2.12Q7.3 -1.31 9.1 -1.31Q10.16 -1.31 10.88 -1.57Q11.61 -1.83 12.49 -2.29Q12.56 -2.36 12.68 -2.22Q12.81 -2.08 12.74 -1.98Q11.43 -0.67 10.07 -0.12Q8.71 0.42 7.16 0.42ZM2.33 -8.75 2.29 -9.42 10.02 -9.56V-8.78Z" fill="#AE8A38"/><path transform="translate(29.36,44.58)" d="M0.73 0Q0.66 0 0.66 -0.21Q0.66 -0.42 0.73 -0.42Q1.83 -0.42 2.23 -0.93Q2.64 -1.45 2.64 -2.86V-20.78Q2.64 -21.98 2.43 -22.53Q2.22 -23.07 1.62 -23.07Q1.12 -23.07 0.28 -22.69Q0.17 -22.65 0.06 -22.86Q-0.04 -23.07 0.03 -23.11L5.18 -25.54Q5.28 -25.58 5.36 -25.58Q5.53 -25.58 5.73 -25.42Q5.92 -25.26 5.92 -25.12V-2.86Q5.92 -1.45 6.33 -0.93Q6.73 -0.42 7.83 -0.42Q7.97 -0.42 7.97 -0.21Q7.97 0 7.83 0Q7.12 0 6.22 -0.04Q5.32 -0.07 4.3 -0.07Q3.27 -0.07 2.36 -0.04Q1.44 0 0.73 0ZM9.62 0Q9.52 0 9.52 -0.21Q9.52 -0.42 9.62 -0.42Q10.58 -0.42 10.82 -0.85Q11.07 -1.27 10.61 -1.87L6.34 -7.34L8.74 -9.17L13.68 -2.86Q14.7 -1.55 15.64 -0.99Q16.57 -0.42 17.53 -0.42Q17.63 -0.42 17.63 -0.21Q17.63 0 17.53 0Q16.82 0 15.9 -0.04Q14.99 -0.07 13.96 -0.07Q12.55 -0.07 11.51 -0.04Q10.47 0 9.62 0ZM4.65 -5.26 4.44 -5.82 9.2 -10.41Q10.19 -11.32 10.1 -12.26Q10.01 -13.19 8.78 -13.19Q8.71 -13.19 8.71 -13.41Q8.71 -13.62 8.78 -13.62Q9.69 -13.62 10.63 -13.58Q11.56 -13.55 13.15 -13.55Q14.6 -13.55 15.46 -13.58Q16.33 -13.62 17.1 -13.62Q17.21 -13.62 17.21 -13.41Q17.21 -13.19 17.1 -13.19Q16.22 -13.19 15 -12.89Q13.79 -12.59 12.52 -11.94Q11.25 -11.29 10.12 -10.23Z" fill="#F3F1EB"/></svg>
+      <div>
+        <div class="ok-nazwa">e-kancelaria<span>.app</span></div>
+        <div class="ok-desk">Kancelaria pomocy prawnej online</div>
+      </div>
+    </div>
+    <h1 class="ok-tytul">Analiza<br><em>prawna</em></h1>
+    <div class="ok-sprawa">Sprzeciw od nakazu zapłaty<br>sygn. akt I Nc 387/26</div>
+    <dl class="ok-meta">
+      <div><dt>Numer analizy</dt><dd>EK-2026/04/0847</dd></div>
+      <div><dt>Data wytworzenia</dt><dd>12 kwietnia 2026, 14:07</dd></div>
+      <div><dt>Sąd</dt><dd>Sąd Rejonowy w Krakowie, I Wydział Cywilny</dd></div>
+      <div><dt>Zakres</dt><dd>Analiza z pismem procesowym</dd></div>
+    </dl>
+    <p class="ok-stopka">e-kancelaria.app nie jest kancelarią adwokacką ani radcowską. Niniejsze opracowanie ma charakter informacyjny i pomocniczy; nie stanowi porady prawnej w rozumieniu ustawy o adwokaturze ani ustawy o radcach prawnych. Autentyczność dokumentu można sprawdzić pod adresem e-kancelaria.app/weryfikacja po podaniu numeru analizy i sumy kontrolnej ze stopki.</p>
+  </div>
+</div>
+
+<!-- STRONA 2 — KORPUS -->
+<div class="strona">
+  <div class="glowa"><div class="nazwa">e-kancelaria<span>.app</span></div><div class="syg">EK-2026/04/0847 · I Nc 387/26</div></div>
+  <div class="znak-wodny">ek</div>
+  <div class="tresc">
+    <div class="nad">I. Ocena sytuacji</div>
+    <h2 class="rozdzial">Masz podstawy do złożenia sprzeciwu</h2>
+    <p>Roszczenie powoda obejmuje kwotę 4 287 zł wraz z odsetkami, nabytą na podstawie umowy cesji wierzytelności. Analiza dokumentów wskazuje trzy niezależne podstawy zaskarżenia, z których pierwsza — przedawnienie części roszczenia — ma najmocniejsze oparcie w przepisach i orzecznictwie.</p>
+    <div class="wyroz">
+      <b>Wniosek</b>
+      <p style="margin:0">Sprzeciw jest zasadny. Złożenie go w terminie powoduje utratę mocy nakazu zapłaty w całości (art. 503 § 1 KPC) i przeniesienie sprawy do postępowania zwykłego, w którym ciężar dowodu spoczywa na powodzie.</p>
+    </div>
+
+    <div class="nad" style="margin-top:8mm">II. Ustalenia — trzy podstawy zaskarżenia</div>
+    <div class="ustalenie">
+      <div class="ust-glowa"><span class="plakietka pl-silny">Silny</span><span class="ust-tytul">Przedawnienie roszczenia (częściowe)</span></div>
+      <p>Roszczenie związane z prowadzeniem działalności gospodarczej przedawnia się z upływem trzech lat. Termin biegnie od dnia wymagalności każdej raty osobno, a nie od daty cesji.</p>
+      <div class="podstawa">art. 118 KC w zw. z art. 120 § 1 KC · uchwała SN z 29.10.2019, III CZP 45/19</div>
+    </div>
+    <div class="ustalenie ustalenie--sredni">
+      <div class="ust-glowa"><span class="plakietka pl-sredni">Średni</span><span class="ust-tytul">Brak dowodu skutecznej cesji</span></div>
+      <p>Powód załączył umowę cesji, lecz nie wykazał zawiadomienia dłużnika ani nie przedłożył wyciągu z ksiąg funduszu sekurytyzacyjnego. Uzasadnia to zarzut braku legitymacji czynnej.</p>
+      <div class="podstawa">art. 509 § 1 KC · art. 512 KC · wyrok SA w Warszawie z 14.09.2023, V ACa 1043/21</div>
+    </div>
+    <div class="ustalenie ustalenie--formalny">
+      <div class="ust-glowa"><span class="plakietka pl-formalny">Formalny</span><span class="ust-tytul">Braki formalne pozwu po przekazaniu z EPU</span></div>
+      <p>Po przekazaniu sprawy z elektronicznego postępowania upominawczego powód nie uzupełnił pozwu o oryginały dokumentów w wymaganym terminie.</p>
+      <div class="podstawa">art. 505<sup>37</sup> § 1 KPC · wyrok SO w Krakowie z 12.03.2025, II Ca 456/24</div>
+    </div>
+
+    <div class="termin">
+      <div class="dni">14 dni</div>
+      <p><b>Termin na złożenie sprzeciwu mija 26 kwietnia 2026 r.</b><br>Liczony od dnia doręczenia nakazu. Data doręczenia widnieje na potwierdzeniu odbioru dołączonym do przesyłki sądowej.</p>
+    </div>
+  </div>
+  <div class="stopka">
+    <div class="klauzula">e-kancelaria.app · opracowanie informacyjne, nie stanowi porady prawnej · support@e-kancelaria.app</div>
+    <div>strona 2 z 4</div>
+  </div>
+</div>
+
+<!-- STRONA 3 — ORZECZNICTWO I ZAŁĄCZNIKI -->
+<div class="strona">
+  <div class="glowa"><div class="nazwa">e-kancelaria<span>.app</span></div><div class="syg">EK-2026/04/0847 · I Nc 387/26</div></div>
+  <div class="znak-wodny">ek</div>
+  <div class="tresc">
+    <div class="nad">III. Zalecane działanie</div>
+    <h2 class="rozdzial">Kolejność czynności</h2>
+    <ol style="padding-left:5mm;margin:0 0 6mm">
+      <li style="margin-bottom:2mm">Wydrukuj sprzeciw z załącznika, podpisz odręcznie i sporządź jeden odpis dla powoda.</li>
+      <li style="margin-bottom:2mm">Złóż komplet w biurze podawczym sądu albo wyślij listem poleconym — decyduje data nadania.</li>
+      <li style="margin-bottom:2mm">Zachowaj potwierdzenie nadania; jest jedynym dowodem dochowania terminu.</li>
+      <li>Jeżeli powód uzupełni braki, rozważ konsultację z adwokatem przed pierwszą rozprawą.</li>
+    </ol>
+
+    <div class="nad" style="margin-top:8mm">IV. Powołane orzecznictwo</div>
+    <div class="przewin"><table>
+      <thead><tr><th>Sąd i data</th><th>Sygnatura</th><th>Teza istotna dla sprawy</th></tr></thead>
+      <tbody>
+        <tr><td>SN, 29.10.2019</td><td class="mono">III CZP 45/19</td><td>Bieg przedawnienia liczy się osobno dla każdej raty.</td></tr>
+        <tr><td>SA w Warszawie, 14.09.2023</td><td class="mono">V ACa 1043/21</td><td>Sama umowa cesji nie dowodzi nabycia wierzytelności.</td></tr>
+        <tr><td>SO w Krakowie, 12.03.2025</td><td class="mono">II Ca 456/24</td><td>Braki pozwu po przekazaniu z EPU podlegają uzupełnieniu w terminie.</td></tr>
+      </tbody>
+    </table></div>
+
+    <div class="nad" style="margin-top:8mm">V. Załączniki</div>
+    <div class="zalaczniki">
+      <div class="zal"><div><div class="typ">PDF · 4 STRONY</div>Sprzeciw_I-Nc-387-26.pdf</div></div>
+      <div class="zal"><div><div class="typ">DOCX · EDYTOWALNY</div>Sprzeciw_I-Nc-387-26.docx</div></div>
+    </div>
+  </div>
+  <div class="stopka">
+    <div class="klauzula">e-kancelaria.app · opracowanie informacyjne, nie stanowi porady prawnej · support@e-kancelaria.app</div>
+    <div>strona 3 z 4</div>
+  </div>
+</div>
+
+<!-- STRONA 4 — WERYFIKACJA -->
+<div class="strona">
+  <div class="glowa"><div class="nazwa">e-kancelaria<span>.app</span></div><div class="syg">EK-2026/04/0847 · I Nc 387/26</div></div>
+  <div class="tresc">
+    <div class="nad">VI. Pochodzenie dokumentu</div>
+    <h2 class="rozdzial">Weryfikacja i zakres odpowiedzialności</h2>
+    <p>Dokument został wytworzony automatycznie przez serwis e-kancelaria.app na podstawie materiałów przekazanych przez zamawiającego. Poniższe dane pozwalają odbiorcy — sądowi, wierzycielowi lub pełnomocnikowi — sprawdzić, że treść nie została zmieniona po wytworzeniu.</p>
+    <div class="przewin"><table style="max-width:150mm">
+      <tbody>
+        <tr><th style="width:45mm">Numer analizy</th><td class="mono">EK-2026/04/0847</td></tr>
+        <tr><th>Data i godzina</th><td class="mono">2026-04-12 14:07:33 CEST</td></tr>
+        <tr><th>Suma kontrolna</th><td class="mono">4f21·a90c·77be·d013</td></tr>
+        <tr><th>Adres weryfikacji</th><td class="mono">e-kancelaria.app/weryfikacja</td></tr>
+      </tbody>
+    </table></div>
+    <div style="display:flex;gap:8mm;align-items:center;margin-top:8mm">
+      <div class="kod" aria-label="Kod prowadzący do strony weryfikacji">
+        <i class="p"></i><i class="p"></i><i class="p"></i><i></i><i class="p"></i><i class="p"></i><i class="p"></i>
+        <i class="p"></i><i></i><i class="p"></i><i></i><i class="p"></i><i></i><i class="p"></i>
+        <i class="p"></i><i></i><i class="p"></i><i class="p"></i><i class="p"></i><i></i><i class="p"></i>
+        <i></i><i></i><i></i><i class="p"></i><i></i><i></i><i></i>
+        <i class="p"></i><i class="p"></i><i></i><i class="p"></i><i></i><i class="p"></i><i class="p"></i>
+        <i class="p"></i><i></i><i class="p"></i><i></i><i class="p"></i><i></i><i></i>
+        <i class="p"></i><i class="p"></i><i class="p"></i><i></i><i class="p"></i><i class="p"></i><i class="p"></i>
+      </div>
+      <p style="max-width:105mm;font-size:9.5pt">Kod prowadzi do strony weryfikacji. Strona podaje wyłącznie datę wytworzenia i zgodność sumy kontrolnej — nie ujawnia treści analizy ani danych zamawiającego.</p>
+    </div>
+    <div class="wyroz" style="margin-top:10mm;border-left-color:var(--zloto)">
+      <b>Czego ten dokument nie stanowi</b>
+      <p style="margin:0">Opracowanie nie jest poświadczeniem urzędowym, opinią biegłego ani pismem sporządzonym przez adwokata lub radcę prawnego. Pieczęć i sygnatura identyfikują wyłącznie pochodzenie pliku. W sprawach o wysokiej wartości przedmiotu sporu oraz w sprawach karnych zalecana jest konsultacja z pełnomocnikiem zawodowym.</p>
+    </div>
+  </div>
+  <div class="stopka">
+    <div class="klauzula">e-kancelaria.app · opracowanie informacyjne, nie stanowi porady prawnej · support@e-kancelaria.app</div>
+    <div>strona 4 z 4</div>
+  </div>
+</div>
+
+</body>
+</html>

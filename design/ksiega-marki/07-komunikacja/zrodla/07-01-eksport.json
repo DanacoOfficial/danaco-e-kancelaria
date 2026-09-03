@@ -1,0 +1,969 @@
+{
+ "limit_bajtow": 153600,
+ "plikow": 160,
+ "jedynka": 60,
+ "dwojka": 100,
+ "ponad_limit": [],
+ "pliki": [
+  {
+   "nazwa": "nakaz-ciemne-300x250.png",
+   "gestosc": 1,
+   "format": "300x250",
+   "bajtow": 19581
+  },
+  {
+   "nazwa": "nakaz-ciemne-336x280.png",
+   "gestosc": 1,
+   "format": "336x280",
+   "bajtow": 22799
+  },
+  {
+   "nazwa": "nakaz-ciemne-250x250.png",
+   "gestosc": 1,
+   "format": "250x250",
+   "bajtow": 19106
+  },
+  {
+   "nazwa": "nakaz-ciemne-300x600.png",
+   "gestosc": 1,
+   "format": "300x600",
+   "bajtow": 32919
+  },
+  {
+   "nazwa": "nakaz-ciemne-160x600.png",
+   "gestosc": 1,
+   "format": "160x600",
+   "bajtow": 17237
+  },
+  {
+   "nazwa": "nakaz-ciemne-728x90.png",
+   "gestosc": 1,
+   "format": "728x90",
+   "bajtow": 14063
+  },
+  {
+   "nazwa": "nakaz-ciemne-970x90.png",
+   "gestosc": 1,
+   "format": "970x90",
+   "bajtow": 14306
+  },
+  {
+   "nazwa": "nakaz-ciemne-970x250.png",
+   "gestosc": 1,
+   "format": "970x250",
+   "bajtow": 25522
+  },
+  {
+   "nazwa": "nakaz-ciemne-320x50.png",
+   "gestosc": 1,
+   "format": "320x50",
+   "bajtow": 4723
+  },
+  {
+   "nazwa": "nakaz-ciemne-320x100.png",
+   "gestosc": 1,
+   "format": "320x100",
+   "bajtow": 5382
+  },
+  {
+   "nazwa": "nakaz-jasne-300x250.png",
+   "gestosc": 1,
+   "format": "300x250",
+   "bajtow": 20093
+  },
+  {
+   "nazwa": "nakaz-jasne-336x280.png",
+   "gestosc": 1,
+   "format": "336x280",
+   "bajtow": 23401
+  },
+  {
+   "nazwa": "nakaz-jasne-250x250.png",
+   "gestosc": 1,
+   "format": "250x250",
+   "bajtow": 19511
+  },
+  {
+   "nazwa": "nakaz-jasne-300x600.png",
+   "gestosc": 1,
+   "format": "300x600",
+   "bajtow": 33587
+  },
+  {
+   "nazwa": "nakaz-jasne-160x600.png",
+   "gestosc": 1,
+   "format": "160x600",
+   "bajtow": 17429
+  },
+  {
+   "nazwa": "nakaz-jasne-728x90.png",
+   "gestosc": 1,
+   "format": "728x90",
+   "bajtow": 14071
+  },
+  {
+   "nazwa": "nakaz-jasne-970x90.png",
+   "gestosc": 1,
+   "format": "970x90",
+   "bajtow": 14299
+  },
+  {
+   "nazwa": "nakaz-jasne-970x250.png",
+   "gestosc": 1,
+   "format": "970x250",
+   "bajtow": 25958
+  },
+  {
+   "nazwa": "nakaz-jasne-320x50.png",
+   "gestosc": 1,
+   "format": "320x50",
+   "bajtow": 4630
+  },
+  {
+   "nazwa": "nakaz-jasne-320x100.png",
+   "gestosc": 1,
+   "format": "320x100",
+   "bajtow": 5289
+  },
+  {
+   "nazwa": "nakaz-ciemne-300x250@2x.png",
+   "gestosc": 2,
+   "format": "300x250",
+   "bajtow": 45913
+  },
+  {
+   "nazwa": "nakaz-ciemne-336x280@2x.png",
+   "gestosc": 2,
+   "format": "336x280",
+   "bajtow": 48867
+  },
+  {
+   "nazwa": "nakaz-ciemne-250x250@2x.png",
+   "gestosc": 2,
+   "format": "250x250",
+   "bajtow": 45692
+  },
+  {
+   "nazwa": "nakaz-ciemne-300x600@2x.png",
+   "gestosc": 2,
+   "format": "300x600",
+   "bajtow": 69233
+  },
+  {
+   "nazwa": "nakaz-ciemne-160x600@2x.png",
+   "gestosc": 2,
+   "format": "160x600",
+   "bajtow": 40721
+  },
+  {
+   "nazwa": "nakaz-ciemne-728x90@2x.png",
+   "gestosc": 2,
+   "format": "728x90",
+   "bajtow": 28717
+  },
+  {
+   "nazwa": "nakaz-ciemne-970x90@2x.png",
+   "gestosc": 2,
+   "format": "970x90",
+   "bajtow": 29394
+  },
+  {
+   "nazwa": "nakaz-ciemne-970x250@2x.png",
+   "gestosc": 2,
+   "format": "970x250",
+   "bajtow": 54641
+  },
+  {
+   "nazwa": "nakaz-ciemne-320x50@2x.png",
+   "gestosc": 2,
+   "format": "320x50",
+   "bajtow": 11868
+  },
+  {
+   "nazwa": "nakaz-ciemne-320x100@2x.png",
+   "gestosc": 2,
+   "format": "320x100",
+   "bajtow": 12971
+  },
+  {
+   "nazwa": "nakaz-jasne-300x250@2x.png",
+   "gestosc": 2,
+   "format": "300x250",
+   "bajtow": 46898
+  },
+  {
+   "nazwa": "nakaz-jasne-336x280@2x.png",
+   "gestosc": 2,
+   "format": "336x280",
+   "bajtow": 49649
+  },
+  {
+   "nazwa": "nakaz-jasne-250x250@2x.png",
+   "gestosc": 2,
+   "format": "250x250",
+   "bajtow": 46782
+  },
+  {
+   "nazwa": "nakaz-jasne-300x600@2x.png",
+   "gestosc": 2,
+   "format": "300x600",
+   "bajtow": 70947
+  },
+  {
+   "nazwa": "nakaz-jasne-160x600@2x.png",
+   "gestosc": 2,
+   "format": "160x600",
+   "bajtow": 41657
+  },
+  {
+   "nazwa": "nakaz-jasne-728x90@2x.png",
+   "gestosc": 2,
+   "format": "728x90",
+   "bajtow": 28726
+  },
+  {
+   "nazwa": "nakaz-jasne-970x90@2x.png",
+   "gestosc": 2,
+   "format": "970x90",
+   "bajtow": 29399
+  },
+  {
+   "nazwa": "nakaz-jasne-970x250@2x.png",
+   "gestosc": 2,
+   "format": "970x250",
+   "bajtow": 55793
+  },
+  {
+   "nazwa": "nakaz-jasne-320x50@2x.png",
+   "gestosc": 2,
+   "format": "320x50",
+   "bajtow": 11748
+  },
+  {
+   "nazwa": "nakaz-jasne-320x100@2x.png",
+   "gestosc": 2,
+   "format": "320x100",
+   "bajtow": 12908
+  },
+  {
+   "nazwa": "windykacja-ciemne-300x250.png",
+   "gestosc": 1,
+   "format": "300x250",
+   "bajtow": 20445
+  },
+  {
+   "nazwa": "windykacja-ciemne-336x280.png",
+   "gestosc": 1,
+   "format": "336x280",
+   "bajtow": 23831
+  },
+  {
+   "nazwa": "windykacja-ciemne-250x250.png",
+   "gestosc": 1,
+   "format": "250x250",
+   "bajtow": 17275
+  },
+  {
+   "nazwa": "windykacja-ciemne-300x600.png",
+   "gestosc": 1,
+   "format": "300x600",
+   "bajtow": 33699
+  },
+  {
+   "nazwa": "windykacja-ciemne-160x600.png",
+   "gestosc": 1,
+   "format": "160x600",
+   "bajtow": 15807
+  },
+  {
+   "nazwa": "windykacja-ciemne-728x90.png",
+   "gestosc": 1,
+   "format": "728x90",
+   "bajtow": 14374
+  },
+  {
+   "nazwa": "windykacja-ciemne-970x90.png",
+   "gestosc": 1,
+   "format": "970x90",
+   "bajtow": 19155
+  },
+  {
+   "nazwa": "windykacja-ciemne-970x250.png",
+   "gestosc": 1,
+   "format": "970x250",
+   "bajtow": 24993
+  },
+  {
+   "nazwa": "windykacja-ciemne-320x50.png",
+   "gestosc": 1,
+   "format": "320x50",
+   "bajtow": 4827
+  },
+  {
+   "nazwa": "windykacja-ciemne-320x100.png",
+   "gestosc": 1,
+   "format": "320x100",
+   "bajtow": 5180
+  },
+  {
+   "nazwa": "praca-jasne-300x250.png",
+   "gestosc": 1,
+   "format": "300x250",
+   "bajtow": 23496
+  },
+  {
+   "nazwa": "praca-jasne-336x280.png",
+   "gestosc": 1,
+   "format": "336x280",
+   "bajtow": 27098
+  },
+  {
+   "nazwa": "praca-jasne-250x250.png",
+   "gestosc": 1,
+   "format": "250x250",
+   "bajtow": 18582
+  },
+  {
+   "nazwa": "praca-jasne-300x600.png",
+   "gestosc": 1,
+   "format": "300x600",
+   "bajtow": 28467
+  },
+  {
+   "nazwa": "praca-jasne-160x600.png",
+   "gestosc": 1,
+   "format": "160x600",
+   "bajtow": 14484
+  },
+  {
+   "nazwa": "praca-jasne-728x90.png",
+   "gestosc": 1,
+   "format": "728x90",
+   "bajtow": 12957
+  },
+  {
+   "nazwa": "praca-jasne-970x90.png",
+   "gestosc": 1,
+   "format": "970x90",
+   "bajtow": 15423
+  },
+  {
+   "nazwa": "praca-jasne-970x250.png",
+   "gestosc": 1,
+   "format": "970x250",
+   "bajtow": 25441
+  },
+  {
+   "nazwa": "praca-jasne-320x50.png",
+   "gestosc": 1,
+   "format": "320x50",
+   "bajtow": 4882
+  },
+  {
+   "nazwa": "praca-jasne-320x100.png",
+   "gestosc": 1,
+   "format": "320x100",
+   "bajtow": 5062
+  },
+  {
+   "nazwa": "windykacja-ciemne-300x250@2x.png",
+   "gestosc": 2,
+   "format": "300x250",
+   "bajtow": 45944
+  },
+  {
+   "nazwa": "windykacja-ciemne-336x280@2x.png",
+   "gestosc": 2,
+   "format": "336x280",
+   "bajtow": 51911
+  },
+  {
+   "nazwa": "windykacja-ciemne-250x250@2x.png",
+   "gestosc": 2,
+   "format": "250x250",
+   "bajtow": 39651
+  },
+  {
+   "nazwa": "windykacja-ciemne-300x600@2x.png",
+   "gestosc": 2,
+   "format": "300x600",
+   "bajtow": 71534
+  },
+  {
+   "nazwa": "windykacja-ciemne-160x600@2x.png",
+   "gestosc": 2,
+   "format": "160x600",
+   "bajtow": 40286
+  },
+  {
+   "nazwa": "windykacja-ciemne-728x90@2x.png",
+   "gestosc": 2,
+   "format": "728x90",
+   "bajtow": 30513
+  },
+  {
+   "nazwa": "windykacja-ciemne-970x90@2x.png",
+   "gestosc": 2,
+   "format": "970x90",
+   "bajtow": 38299
+  },
+  {
+   "nazwa": "windykacja-ciemne-970x250@2x.png",
+   "gestosc": 2,
+   "format": "970x250",
+   "bajtow": 56438
+  },
+  {
+   "nazwa": "windykacja-ciemne-320x50@2x.png",
+   "gestosc": 2,
+   "format": "320x50",
+   "bajtow": 12290
+  },
+  {
+   "nazwa": "windykacja-ciemne-320x100@2x.png",
+   "gestosc": 2,
+   "format": "320x100",
+   "bajtow": 12989
+  },
+  {
+   "nazwa": "praca-jasne-300x250@2x.png",
+   "gestosc": 2,
+   "format": "300x250",
+   "bajtow": 49988
+  },
+  {
+   "nazwa": "praca-jasne-336x280@2x.png",
+   "gestosc": 2,
+   "format": "336x280",
+   "bajtow": 55859
+  },
+  {
+   "nazwa": "praca-jasne-250x250@2x.png",
+   "gestosc": 2,
+   "format": "250x250",
+   "bajtow": 43597
+  },
+  {
+   "nazwa": "praca-jasne-300x600@2x.png",
+   "gestosc": 2,
+   "format": "300x600",
+   "bajtow": 66004
+  },
+  {
+   "nazwa": "praca-jasne-160x600@2x.png",
+   "gestosc": 2,
+   "format": "160x600",
+   "bajtow": 34572
+  },
+  {
+   "nazwa": "praca-jasne-728x90@2x.png",
+   "gestosc": 2,
+   "format": "728x90",
+   "bajtow": 28148
+  },
+  {
+   "nazwa": "praca-jasne-970x90@2x.png",
+   "gestosc": 2,
+   "format": "970x90",
+   "bajtow": 31810
+  },
+  {
+   "nazwa": "praca-jasne-970x250@2x.png",
+   "gestosc": 2,
+   "format": "970x250",
+   "bajtow": 56323
+  },
+  {
+   "nazwa": "praca-jasne-320x50@2x.png",
+   "gestosc": 2,
+   "format": "320x50",
+   "bajtow": 11474
+  },
+  {
+   "nazwa": "praca-jasne-320x100@2x.png",
+   "gestosc": 2,
+   "format": "320x100",
+   "bajtow": 12135
+  },
+  {
+   "nazwa": "nakaz-ciemne-300x250-2x.png",
+   "gestosc": 2,
+   "format": "300x250",
+   "bajtow": 45913
+  },
+  {
+   "nazwa": "nakaz-ciemne-336x280-2x.png",
+   "gestosc": 2,
+   "format": "336x280",
+   "bajtow": 48867
+  },
+  {
+   "nazwa": "nakaz-ciemne-250x250-2x.png",
+   "gestosc": 2,
+   "format": "250x250",
+   "bajtow": 45692
+  },
+  {
+   "nazwa": "nakaz-ciemne-300x600-2x.png",
+   "gestosc": 2,
+   "format": "300x600",
+   "bajtow": 69233
+  },
+  {
+   "nazwa": "nakaz-ciemne-160x600-2x.png",
+   "gestosc": 2,
+   "format": "160x600",
+   "bajtow": 40721
+  },
+  {
+   "nazwa": "nakaz-ciemne-728x90-2x.png",
+   "gestosc": 2,
+   "format": "728x90",
+   "bajtow": 28717
+  },
+  {
+   "nazwa": "nakaz-ciemne-970x90-2x.png",
+   "gestosc": 2,
+   "format": "970x90",
+   "bajtow": 29394
+  },
+  {
+   "nazwa": "nakaz-ciemne-970x250-2x.png",
+   "gestosc": 2,
+   "format": "970x250",
+   "bajtow": 54641
+  },
+  {
+   "nazwa": "nakaz-ciemne-320x50-2x.png",
+   "gestosc": 2,
+   "format": "320x50",
+   "bajtow": 11868
+  },
+  {
+   "nazwa": "nakaz-ciemne-320x100-2x.png",
+   "gestosc": 2,
+   "format": "320x100",
+   "bajtow": 12971
+  },
+  {
+   "nazwa": "nakaz-jasne-300x250-2x.png",
+   "gestosc": 2,
+   "format": "300x250",
+   "bajtow": 46898
+  },
+  {
+   "nazwa": "nakaz-jasne-336x280-2x.png",
+   "gestosc": 2,
+   "format": "336x280",
+   "bajtow": 49649
+  },
+  {
+   "nazwa": "nakaz-jasne-250x250-2x.png",
+   "gestosc": 2,
+   "format": "250x250",
+   "bajtow": 46782
+  },
+  {
+   "nazwa": "nakaz-jasne-300x600-2x.png",
+   "gestosc": 2,
+   "format": "300x600",
+   "bajtow": 70947
+  },
+  {
+   "nazwa": "nakaz-jasne-160x600-2x.png",
+   "gestosc": 2,
+   "format": "160x600",
+   "bajtow": 41657
+  },
+  {
+   "nazwa": "nakaz-jasne-728x90-2x.png",
+   "gestosc": 2,
+   "format": "728x90",
+   "bajtow": 28726
+  },
+  {
+   "nazwa": "nakaz-jasne-970x90-2x.png",
+   "gestosc": 2,
+   "format": "970x90",
+   "bajtow": 29399
+  },
+  {
+   "nazwa": "nakaz-jasne-970x250-2x.png",
+   "gestosc": 2,
+   "format": "970x250",
+   "bajtow": 55793
+  },
+  {
+   "nazwa": "nakaz-jasne-320x50-2x.png",
+   "gestosc": 2,
+   "format": "320x50",
+   "bajtow": 11748
+  },
+  {
+   "nazwa": "nakaz-jasne-320x100-2x.png",
+   "gestosc": 2,
+   "format": "320x100",
+   "bajtow": 12908
+  },
+  {
+   "nazwa": "windykacja-ciemne-300x250-2x.png",
+   "gestosc": 2,
+   "format": "300x250",
+   "bajtow": 45944
+  },
+  {
+   "nazwa": "windykacja-ciemne-336x280-2x.png",
+   "gestosc": 2,
+   "format": "336x280",
+   "bajtow": 51911
+  },
+  {
+   "nazwa": "windykacja-ciemne-250x250-2x.png",
+   "gestosc": 2,
+   "format": "250x250",
+   "bajtow": 39651
+  },
+  {
+   "nazwa": "windykacja-ciemne-300x600-2x.png",
+   "gestosc": 2,
+   "format": "300x600",
+   "bajtow": 71534
+  },
+  {
+   "nazwa": "windykacja-ciemne-160x600-2x.png",
+   "gestosc": 2,
+   "format": "160x600",
+   "bajtow": 40286
+  },
+  {
+   "nazwa": "windykacja-ciemne-728x90-2x.png",
+   "gestosc": 2,
+   "format": "728x90",
+   "bajtow": 30513
+  },
+  {
+   "nazwa": "windykacja-ciemne-970x90-2x.png",
+   "gestosc": 2,
+   "format": "970x90",
+   "bajtow": 38299
+  },
+  {
+   "nazwa": "windykacja-ciemne-970x250-2x.png",
+   "gestosc": 2,
+   "format": "970x250",
+   "bajtow": 56438
+  },
+  {
+   "nazwa": "windykacja-ciemne-320x50-2x.png",
+   "gestosc": 2,
+   "format": "320x50",
+   "bajtow": 12290
+  },
+  {
+   "nazwa": "windykacja-ciemne-320x100-2x.png",
+   "gestosc": 2,
+   "format": "320x100",
+   "bajtow": 12989
+  },
+  {
+   "nazwa": "praca-jasne-300x250-2x.png",
+   "gestosc": 2,
+   "format": "300x250",
+   "bajtow": 49988
+  },
+  {
+   "nazwa": "praca-jasne-336x280-2x.png",
+   "gestosc": 2,
+   "format": "336x280",
+   "bajtow": 55859
+  },
+  {
+   "nazwa": "praca-jasne-250x250-2x.png",
+   "gestosc": 2,
+   "format": "250x250",
+   "bajtow": 43597
+  },
+  {
+   "nazwa": "praca-jasne-300x600-2x.png",
+   "gestosc": 2,
+   "format": "300x600",
+   "bajtow": 66004
+  },
+  {
+   "nazwa": "praca-jasne-160x600-2x.png",
+   "gestosc": 2,
+   "format": "160x600",
+   "bajtow": 34572
+  },
+  {
+   "nazwa": "praca-jasne-728x90-2x.png",
+   "gestosc": 2,
+   "format": "728x90",
+   "bajtow": 28148
+  },
+  {
+   "nazwa": "praca-jasne-970x90-2x.png",
+   "gestosc": 2,
+   "format": "970x90",
+   "bajtow": 31810
+  },
+  {
+   "nazwa": "praca-jasne-970x250-2x.png",
+   "gestosc": 2,
+   "format": "970x250",
+   "bajtow": 56323
+  },
+  {
+   "nazwa": "praca-jasne-320x50-2x.png",
+   "gestosc": 2,
+   "format": "320x50",
+   "bajtow": 11474
+  },
+  {
+   "nazwa": "praca-jasne-320x100-2x.png",
+   "gestosc": 2,
+   "format": "320x100",
+   "bajtow": 12135
+  },
+  {
+   "nazwa": "windykacja-jasne-300x250.png",
+   "gestosc": 1,
+   "format": "300x250",
+   "bajtow": 20833
+  },
+  {
+   "nazwa": "windykacja-jasne-336x280.png",
+   "gestosc": 1,
+   "format": "336x280",
+   "bajtow": 24496
+  },
+  {
+   "nazwa": "windykacja-jasne-250x250.png",
+   "gestosc": 1,
+   "format": "250x250",
+   "bajtow": 17681
+  },
+  {
+   "nazwa": "windykacja-jasne-300x600.png",
+   "gestosc": 1,
+   "format": "300x600",
+   "bajtow": 34463
+  },
+  {
+   "nazwa": "windykacja-jasne-160x600.png",
+   "gestosc": 1,
+   "format": "160x600",
+   "bajtow": 15974
+  },
+  {
+   "nazwa": "windykacja-jasne-728x90.png",
+   "gestosc": 1,
+   "format": "728x90",
+   "bajtow": 14244
+  },
+  {
+   "nazwa": "windykacja-jasne-970x90.png",
+   "gestosc": 1,
+   "format": "970x90",
+   "bajtow": 18793
+  },
+  {
+   "nazwa": "windykacja-jasne-970x250.png",
+   "gestosc": 1,
+   "format": "970x250",
+   "bajtow": 25604
+  },
+  {
+   "nazwa": "windykacja-jasne-320x50.png",
+   "gestosc": 1,
+   "format": "320x50",
+   "bajtow": 4753
+  },
+  {
+   "nazwa": "windykacja-jasne-320x100.png",
+   "gestosc": 1,
+   "format": "320x100",
+   "bajtow": 5115
+  },
+  {
+   "nazwa": "windykacja-jasne-300x250-2x.png",
+   "gestosc": 2,
+   "format": "300x250",
+   "bajtow": 46799
+  },
+  {
+   "nazwa": "windykacja-jasne-336x280-2x.png",
+   "gestosc": 2,
+   "format": "336x280",
+   "bajtow": 53077
+  },
+  {
+   "nazwa": "windykacja-jasne-250x250-2x.png",
+   "gestosc": 2,
+   "format": "250x250",
+   "bajtow": 40503
+  },
+  {
+   "nazwa": "windykacja-jasne-300x600-2x.png",
+   "gestosc": 2,
+   "format": "300x600",
+   "bajtow": 73040
+  },
+  {
+   "nazwa": "windykacja-jasne-160x600-2x.png",
+   "gestosc": 2,
+   "format": "160x600",
+   "bajtow": 41162
+  },
+  {
+   "nazwa": "windykacja-jasne-728x90-2x.png",
+   "gestosc": 2,
+   "format": "728x90",
+   "bajtow": 30556
+  },
+  {
+   "nazwa": "windykacja-jasne-970x90-2x.png",
+   "gestosc": 2,
+   "format": "970x90",
+   "bajtow": 38332
+  },
+  {
+   "nazwa": "windykacja-jasne-970x250-2x.png",
+   "gestosc": 2,
+   "format": "970x250",
+   "bajtow": 57341
+  },
+  {
+   "nazwa": "windykacja-jasne-320x50-2x.png",
+   "gestosc": 2,
+   "format": "320x50",
+   "bajtow": 12109
+  },
+  {
+   "nazwa": "windykacja-jasne-320x100-2x.png",
+   "gestosc": 2,
+   "format": "320x100",
+   "bajtow": 12878
+  },
+  {
+   "nazwa": "praca-ciemne-300x250.png",
+   "gestosc": 1,
+   "format": "300x250",
+   "bajtow": 23072
+  },
+  {
+   "nazwa": "praca-ciemne-336x280.png",
+   "gestosc": 1,
+   "format": "336x280",
+   "bajtow": 26510
+  },
+  {
+   "nazwa": "praca-ciemne-250x250.png",
+   "gestosc": 1,
+   "format": "250x250",
+   "bajtow": 18347
+  },
+  {
+   "nazwa": "praca-ciemne-300x600.png",
+   "gestosc": 1,
+   "format": "300x600",
+   "bajtow": 28235
+  },
+  {
+   "nazwa": "praca-ciemne-160x600.png",
+   "gestosc": 1,
+   "format": "160x600",
+   "bajtow": 14394
+  },
+  {
+   "nazwa": "praca-ciemne-728x90.png",
+   "gestosc": 1,
+   "format": "728x90",
+   "bajtow": 13034
+  },
+  {
+   "nazwa": "praca-ciemne-970x90.png",
+   "gestosc": 1,
+   "format": "970x90",
+   "bajtow": 15600
+  },
+  {
+   "nazwa": "praca-ciemne-970x250.png",
+   "gestosc": 1,
+   "format": "970x250",
+   "bajtow": 24993
+  },
+  {
+   "nazwa": "praca-ciemne-320x50.png",
+   "gestosc": 1,
+   "format": "320x50",
+   "bajtow": 4954
+  },
+  {
+   "nazwa": "praca-ciemne-320x100.png",
+   "gestosc": 1,
+   "format": "320x100",
+   "bajtow": 5108
+  },
+  {
+   "nazwa": "praca-ciemne-300x250-2x.png",
+   "gestosc": 2,
+   "format": "300x250",
+   "bajtow": 49031
+  },
+  {
+   "nazwa": "praca-ciemne-336x280-2x.png",
+   "gestosc": 2,
+   "format": "336x280",
+   "bajtow": 55155
+  },
+  {
+   "nazwa": "praca-ciemne-250x250-2x.png",
+   "gestosc": 2,
+   "format": "250x250",
+   "bajtow": 42856
+  },
+  {
+   "nazwa": "praca-ciemne-300x600-2x.png",
+   "gestosc": 2,
+   "format": "300x600",
+   "bajtow": 65649
+  },
+  {
+   "nazwa": "praca-ciemne-160x600-2x.png",
+   "gestosc": 2,
+   "format": "160x600",
+   "bajtow": 34496
+  },
+  {
+   "nazwa": "praca-ciemne-728x90-2x.png",
+   "gestosc": 2,
+   "format": "728x90",
+   "bajtow": 28246
+  },
+  {
+   "nazwa": "praca-ciemne-970x90-2x.png",
+   "gestosc": 2,
+   "format": "970x90",
+   "bajtow": 31736
+  },
+  {
+   "nazwa": "praca-ciemne-970x250-2x.png",
+   "gestosc": 2,
+   "format": "970x250",
+   "bajtow": 55231
+  },
+  {
+   "nazwa": "praca-ciemne-320x50-2x.png",
+   "gestosc": 2,
+   "format": "320x50",
+   "bajtow": 11552
+  },
+  {
+   "nazwa": "praca-ciemne-320x100-2x.png",
+   "gestosc": 2,
+   "format": "320x100",
+   "bajtow": 12214
+  }
+ ]
+}

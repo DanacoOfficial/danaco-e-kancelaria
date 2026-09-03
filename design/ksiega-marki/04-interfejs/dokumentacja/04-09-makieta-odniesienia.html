@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>e-kancelaria.app — makieta odniesienia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../../08-utrzymanie/pliki/tokeny.css">
+<style>
+/* ——— warstwa 1–3: tokeny (zrodlo: roboczy/tokeny.css) ——— */
+/* Paleta nie jest tu wklejona. Jedno źródło: tokeny.css wytwarzany przez
+   tokeny/tokeny-warstwowe.py. Kopia tej palety cofnęła już raz poprawkę
+   tła przycisku po najechaniu — dlatego makieta odniesienia, ze wszystkich
+   dokumentów, nie ma prawa mieć własnej. */
+*{box-sizing:border-box}
+body{margin:0;background:var(--tlo-strony);color:var(--tekst-podstawowy);font-family:var(--ui);font-size:16px;line-height:24px}
+h1,h2,h3{font-family:var(--display);margin:0;font-weight:600;letter-spacing:-.015em}
+:focus-visible{outline:none;box-shadow:0 0 0 2px var(--neutral-0),0 0 0 4px var(--marka)}
+.uklad{display:grid;grid-template-columns:1fr;max-width:1400px;margin:0 auto}
+/* element siatki ma domyślnie min-width:auto, więc najszerszy blok w środku
+   rozpycha ścieżkę i całą stronę — zerujemy to jawnie */
+.uklad>*{min-width:0}
+@media(min-width:960px){.uklad{grid-template-columns:220px minmax(0,1fr)}}
+.spis{background:var(--tlo-hero);color:var(--tekst-na-ciemnym);padding:var(--przestrzen-6);position:sticky;top:0;align-self:start;height:100vh;overflow:auto}
+@media(max-width:959px){.spis{position:static;height:auto}}
+.spis h1{font-size:20px;line-height:32px;color:var(--tekst-na-ciemnym)}
+.spis p{font-family:var(--mono);font-size:11px;line-height:16px;letter-spacing:.12em;text-transform:uppercase;color:var(--akcent-tekst-na-ciemnym);margin:var(--przestrzen-2) 0 var(--przestrzen-6)}
+.spis a{display:flex;align-items:center;min-height:44px;padding:4px 0;color:rgba(243,241,235,.75);text-decoration:none;font-size:13px;line-height:20px;border-bottom:1px solid rgba(243,241,235,.08)}
+.spis a:hover{color:var(--tekst-na-ciemnym)}
+main{padding:var(--przestrzen-8) var(--przestrzen-6) var(--przestrzen-24)}
+section{padding-block:var(--przestrzen-12);border-top:1px solid var(--obramowanie-subtelne)}
+section:first-of-type{border-top:0;padding-top:0}
+.nad{font-family:var(--mono);font-size:11px;line-height:16px;letter-spacing:.16em;text-transform:uppercase;color:var(--nadtytul-sekcji)}
+h2{font-size:34px;margin-block:var(--przestrzen-2) var(--przestrzen-4)}
+.wstep{max-width:62ch;color:var(--tekst-uzupelniajacy);font-size:16px;line-height:24px}
+.rzad{display:flex;flex-wrap:wrap;gap:var(--przestrzen-3);align-items:center;margin-top:var(--przestrzen-6)}
+.siatka{display:grid;gap:var(--przestrzen-4);grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));margin-top:var(--przestrzen-6)}
+code,.kod{font-family:var(--mono);font-size:13px;line-height:20px}
+pre{background:var(--tlo-hero);color:var(--zielen-300);padding:var(--przestrzen-4);overflow-x:auto;border-radius:var(--promien-1);margin-top:var(--przestrzen-4)}
+/* przycisk */
+.przycisk{font-family:var(--ui);font-size:16px;line-height:24px;font-weight:600;padding:12px 20px;border-radius:var(--promien-2);border:1px solid transparent;cursor:pointer;transition:background var(--czas-2) var(--krzywa),color var(--czas-2) var(--krzywa);min-height:44px}
+.przycisk--glowny{background:var(--przycisk-glowny-tlo);color:var(--przycisk-glowny-etykieta)}
+.przycisk--glowny:hover{background:var(--przycisk-glowny-tlo-hover)}
+.przycisk--drugorzedny{background:transparent;border-color:var(--przycisk-drugorzedny-obramowanie);color:var(--przycisk-drugorzedny-etykieta)}
+.przycisk--drugorzedny:hover{background:rgba(45,107,72,.08)}
+.przycisk--tekstowy{background:transparent;color:var(--marka-mocna);padding-inline:4px}
+.przycisk--tekstowy:hover{text-decoration:underline;color:var(--marka-hover)}
+.przycisk:disabled{background:var(--neutral-300);border-color:var(--neutral-300);color:var(--neutral-600);cursor:not-allowed}
+/* karta */
+.karta{background:var(--karta-tlo);border:1px solid var(--karta-obramowanie);border-radius:var(--promien-3);padding:var(--przestrzen-6)}
+.karta--wyrozniona{border-color:var(--akcent-dzialanie)}
+.karta--ciemna{background:var(--tlo-hero);color:var(--tekst-na-ciemnym);border-color:transparent}
+.karta__tytul{font-size:20px;line-height:32px;margin-bottom:var(--przestrzen-2)}
+.karta__tresc{font-size:16px;line-height:24px;color:var(--tekst-uzupelniajacy);margin:0}
+.karta--ciemna .karta__tresc{color:rgba(243,241,235,.8)}
+/* plakietka */
+.plakietka{display:inline-block;font-size:11px;line-height:16px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:4px 9px;border-radius:999px}
+.plakietka--silny{background:rgba(45,107,72,.12);color:var(--marka-mocna)}
+.plakietka--sredni{background:rgba(174,138,56,.14);color:var(--akcent-tekst-na-jasnym)}
+.plakietka--formalny{background:var(--tlo-powierzchni-2);color:var(--tekst-uzupelniajacy);border:1px solid var(--obramowanie-subtelne)}
+.plakietka--blad{background:var(--tlo-blad-subtelne);color:var(--stan-blad-tekst)}
+/* pole */
+.pole{display:block;width:100%;max-width:min(420px,100%)}
+.pole__etykieta{display:block;font-size:13px;line-height:20px;font-weight:600;margin-bottom:6px}
+.pole__wejscie{width:100%;font-family:var(--ui);font-size:16px;line-height:24px;padding:11px 13px;border:1px solid var(--pole-obramowanie);border-radius:var(--promien-1);background:var(--tlo-powierzchni);min-height:44px}
+.pole__wejscie:focus-visible{border-color:var(--akcent-dzialanie);box-shadow:0 0 0 3px rgba(174,138,56,.3)}
+.pole__blad{color:var(--stan-blad-tekst);font-size:13px;line-height:20px;margin-top:6px}
+/* komunikat */
+.komunikat{display:flex;gap:var(--przestrzen-3);padding:var(--przestrzen-4);border-radius:var(--promien-1);border-left:3px solid;background:var(--tlo-powierzchni)}
+.komunikat--blad{border-color:var(--stan-blad);background:var(--tlo-blad-subtelne)}
+.komunikat--powodzenie{border-color:var(--stan-powodzenie);background:rgba(45,107,72,.07)}
+.komunikat--ostrzezenie{border-color:var(--stan-ostrzezenie);background:rgba(174,138,56,.08)}
+.komunikat b{display:block;margin-bottom:2px}
+.komunikat p{margin:0;font-size:16px;line-height:24px;color:var(--tekst-uzupelniajacy)}
+/* proba barwy */
+.barwy{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,120px),1fr));gap:2px;margin-top:var(--przestrzen-6)}
+.barwa{padding:var(--przestrzen-4) var(--przestrzen-3);min-height:84px;display:flex;flex-direction:column;justify-content:flex-end;font-family:var(--mono);font-size:11px;line-height:16px}
+table{border-collapse:collapse;width:100%;margin-top:var(--przestrzen-6);font-size:16px;line-height:24px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--obramowanie-subtelne)}
+th{font-family:var(--mono);font-size:11px;line-height:16px;letter-spacing:.1em;text-transform:uppercase;color:var(--tekst-etykiety)}
+td.liczba{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.szkielet{background:var(--neutral-200);border-radius:4px;height:12px;margin-bottom:8px}
+@media (prefers-reduced-motion: reduce){*{transition-duration:0ms !important;animation-duration:0ms !important}}
+
+/* tabela szersza niż kolumna treści przewija się sama, nie razem ze stroną */
+.przewin{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.przewin>table{min-width:520px}
+</style>
+</head>
+<body>
+<div class="uklad">
+<nav class="spis">
+  <h1>Makieta odniesienia</h1>
+  <p>e-kancelaria.app</p>
+  <a href="#tokeny">1 · Tokeny</a>
+  <a href="#typografia">2 · Typografia</a>
+  <a href="#barwy">3 · Barwy i kontrast</a>
+  <a href="#przyciski">4 · Przyciski</a>
+  <a href="#karty">5 · Karty</a>
+  <a href="#plakietki">6 · Plakietki</a>
+  <a href="#formularze">7 · Formularze</a>
+  <a href="#komunikaty">8 · Komunikaty</a>
+  <a href="#tabele">9 · Tabele</a>
+  <a href="#stany">10 · Stany widoku</a>
+  <a href="#ruch">11 · Ruch</a>
+  <a href="#wzorce">12 · Wzorce sekcji</a>
+</nav>
+<main>
+<section id="tokeny">
+  <div class="nad">Rozdział 1</div>
+  <h2>Tokeny</h2>
+  <p class="wstep">Trzy warstwy. Prymityw nazywa wartość, semantyka nazywa rolę, komponent nazywa miejsce. Komponent nie sięga po prymityw — jeśli w kodzie widać <code>var(--zielen-600)</code> w przycisku, to usterka przeglądu.</p>
+  <pre><code>/* warstwa 1 */  --zloto-800: #6E5724;
+/* warstwa 2 */  --akcent-tekst-na-jasnym: var(--zloto-800);
+/* warstwa 3 */  --nadtytul-sekcji: var(--akcent-tekst-na-jasnym);
+
+/* uzycie */     &lt;p class="nad"&gt;  →  color: var(--nadtytul-sekcji)</code></pre>
+  <div class="przewin"><table>
+    <thead><tr><th>Warstwa</th><th>Liczba tokenów</th><th>Kto z niej korzysta</th></tr></thead>
+    <tbody>
+      <tr><td>Prymityw</td><td class="liczba">42</td><td>wyłącznie warstwa semantyczna</td></tr>
+      <tr><td>Semantyka</td><td class="liczba">27</td><td>komponenty i widoki</td></tr>
+      <tr><td>Komponent</td><td class="liczba">14</td><td>jeden komponent, jedno miejsce</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="typografia">
+  <div class="nad">Rozdział 2</div>
+  <h2>Typografia</h2>
+  <p class="wstep">Trzy kroje, osiem stopni. Hierarchia wynika z kroju i stopnia, nie z koloru — kolor jest sygnałem dodatkowym (WCAG 1.4.1).</p>
+  <div style="margin-top:var(--przestrzen-6);display:flex;flex-direction:column;gap:var(--przestrzen-4)">
+    <div><span class="nad">72 / 1,05 · display 300</span><div style="font-family:var(--display);font-size:60px;line-height:1.05;font-weight:300">Nakaz zapłaty</div></div>
+    <div><span class="nad">48 / 1,08 · display 500</span><div style="font-family:var(--display);font-size:40px;line-height:1.08;font-weight:500">Trzy kroki bez komplikacji</div></div>
+    <div><span class="nad">20 / 1,40 · ui 600</span><div style="font-size:20px;font-weight:600">Gotowe pismo procesowe</div></div>
+    <div><span class="nad">16 / 1,50 · ui 400</span><div style="max-width:62ch">Każde twierdzenie poparte przepisem lub orzeczeniem sądu. Wynik dopasowany do Twojej sprawy.</div></div>
+    <div><span class="nad">12 · mono 500</span><div class="kod" style="color:var(--tekst-etykiety)">EK-2026/04/0847 · art. 118 KC w zw. z art. 120 §1 KC</div></div>
+  </div>
+</section>
+
+<section id="barwy">
+  <div class="nad">Rozdział 3</div>
+  <h2>Barwy i kontrast</h2>
+  <p class="wstep">Każda para tło/tekst ma zmierzony kontrast. Złoto podstawowe nie jest barwą tekstu na tle jasnym — tam obowiązuje stopień 800.</p>
+  <div class="barwy">
+    <div class="barwa" style="background:var(--zielen-900);color:var(--neutral-100)">900<br>#0C1F14</div>
+    <div class="barwa" style="background:var(--zielen-700);color:var(--neutral-100)">700<br>#1A4D2E</div>
+    <div class="barwa" style="background:var(--zielen-600);color:var(--neutral-0)">600<br>#2D6B48</div>
+    <div class="barwa" style="background:var(--zielen-400);color:var(--zielen-900)">400<br>#4FA87D</div>
+    <div class="barwa" style="background:var(--zloto-500);color:var(--neutral-900)">złoto 500<br>#AE8A38</div>
+    <div class="barwa" style="background:var(--zloto-700);color:var(--neutral-0)">złoto 700<br>#8C6F2D</div>
+    <div class="barwa" style="background:var(--zloto-800);color:var(--neutral-0)">złoto 800<br>#6E5724</div>
+    <div class="barwa" style="background:var(--neutral-100);color:var(--neutral-900);border:1px solid var(--obramowanie-subtelne)">krem<br>#F3F1EB</div>
+  </div>
+  <div class="przewin"><table>
+    <thead><tr><th>Para</th><th>Kontrast</th><th>Próg</th><th>Ocena</th></tr></thead>
+    <tbody>
+      <tr><td>tekst podstawowy na kremie</td><td class="liczba">15,22</td><td class="liczba">4,5</td><td>spełnia</td></tr>
+      <tr><td>etykiety na kremie</td><td class="liczba">4,59</td><td class="liczba">4,5</td><td>spełnia</td></tr>
+      <tr><td>złoto 500 na kremie</td><td class="liczba">2,86</td><td class="liczba">4,5</td><td><span class="plakietka plakietka--blad">nie spełnia</span></td></tr>
+      <tr><td>złoto 800 na kremie</td><td class="liczba">6,09</td><td class="liczba">4,5</td><td>spełnia</td></tr>
+      <tr><td>biel na złocie 700 (przycisk)</td><td class="liczba">4,74</td><td class="liczba">4,5</td><td>spełnia</td></tr>
+      <tr><td>złoto 500 na atramencie</td><td class="liczba">5,31</td><td class="liczba">3,0</td><td>spełnia</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="przyciski">
+  <div class="nad">Rozdział 4</div>
+  <h2>Przyciski</h2>
+  <p class="wstep">Trzy warianty, pięć stanów, pole dotykowe co najmniej 44 px. W jednym widoku występuje dokładnie jeden przycisk główny.</p>
+  <div class="rzad">
+    <button class="przycisk przycisk--glowny">Rozpocznij analizę</button>
+    <button class="przycisk przycisk--drugorzedny">Wypróbuj demo — 0 zł</button>
+    <button class="przycisk przycisk--tekstowy">Dowiedz się więcej</button>
+    <button class="przycisk przycisk--glowny" disabled>Wyłączony</button>
+  </div>
+  <pre><code>&lt;button class="przycisk przycisk--glowny"&gt;Rozpocznij analizę&lt;/button&gt;</code></pre>
+</section>
+
+<section id="karty">
+  <div class="nad">Rozdział 5</div>
+  <h2>Karty</h2>
+  <div class="siatka">
+    <article class="karta"><h3 class="karta__tytul">Pełna analiza sytuacji</h3><p class="karta__tresc">Jakie masz prawa, opcje i ryzyka. Co możesz zrobić i jakie masz terminy.</p></article>
+    <article class="karta karta--wyrozniona"><h3 class="karta__tytul">Gotowe pismo procesowe</h3><p class="karta__tresc">Sprzeciw, odwołanie, pozew, wniosek. PDF i DOCX, gotowe do złożenia w sądzie.</p></article>
+    <article class="karta karta--ciemna"><h3 class="karta__tytul" style="color:var(--tekst-na-ciemnym)">Podstawy prawne</h3><p class="karta__tresc">Przepisy i wyroki sądów z sygnaturami — każde twierdzenie ma źródło.</p></article>
+  </div>
+</section>
+
+<section id="plakietki">
+  <div class="nad">Rozdział 6</div>
+  <h2>Plakietki</h2>
+  <p class="wstep">Siła zarzutu ma etykietę tekstową obok koloru. Sam kolor nie niesie znaczenia.</p>
+  <div class="rzad">
+    <span class="plakietka plakietka--silny">Silny</span>
+    <span class="plakietka plakietka--sredni">Średni</span>
+    <span class="plakietka plakietka--formalny">Formalny</span>
+    <span class="plakietka plakietka--blad">Termin mija</span>
+  </div>
+</section>
+
+<section id="formularze">
+  <div class="nad">Rozdział 7</div>
+  <h2>Formularze</h2>
+  <p class="wstep">Etykieta widoczna zawsze. Komunikat błędu powiązany z polem przez <code>aria-describedby</code>, z przyczyną i sposobem naprawy w jednym zdaniu.</p>
+  <div class="rzad" style="align-items:flex-start;gap:var(--przestrzen-8)">
+    <label class="pole"><span class="pole__etykieta">Adres e-mail</span>
+      <input class="pole__wejscie" type="email" value="jan.kowalski@example.com"></label>
+    <label class="pole"><span class="pole__etykieta">Sygnatura akt</span>
+      <input class="pole__wejscie" type="text" value="I Nc 387" aria-describedby="b1" style="border-color:var(--stan-blad)">
+      <span class="pole__blad" id="b1">Sygnatura wymaga roku, na przykład I Nc 387/26.</span></label>
+  </div>
+</section>
+
+<section id="komunikaty">
+  <div class="nad">Rozdział 8</div>
+  <h2>Komunikaty</h2>
+  <div class="siatka" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr))">
+    <div class="komunikat komunikat--blad"><div><b>Płatność nie doszła do skutku</b><p>Bank odrzucił transakcję. Dane zgłoszenia są zachowane — spróbuj ponownie lub napisz na support@e-kancelaria.app.</p></div></div>
+    <div class="komunikat komunikat--powodzenie"><div><b>Analiza gotowa</b><p>Dokumenty czekają do pobrania. Kopia trafiła też na Twój adres e-mail.</p></div></div>
+    <div class="komunikat komunikat--ostrzezenie"><div><b>Termin mija za 3 dni</b><p>Sprzeciw należy złożyć do 26 kwietnia. Pismo jest gotowe do wydruku.</p></div></div>
+  </div>
+</section>
+
+<section id="tabele">
+  <div class="nad">Rozdział 9</div>
+  <h2>Tabele</h2>
+  <div class="przewin"><table>
+    <thead><tr><th>Pakiet</th><th>Zakres</th><th>Czas</th><th>Cena</th></tr></thead>
+    <tbody>
+      <tr><td>Demo</td><td>1 dokument</td><td>do 15 min</td><td class="liczba">0 zł</td></tr>
+      <tr><td>Analiza</td><td>do 8 stron</td><td>do 15 min</td><td class="liczba">99 zł</td></tr>
+      <tr><td>Analiza z pismem</td><td>do 8 stron + PDF i DOCX</td><td>do 15 min</td><td class="liczba">249 zł</td></tr>
+      <tr><td>Konsultacja ekspercka</td><td>pisemna odpowiedź</td><td>24 h</td><td class="liczba">1 000 zł</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="stany">
+  <div class="nad">Rozdział 10</div>
+  <h2>Stany widoku</h2>
+  <div class="siatka" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))">
+    <div class="karta"><span class="nad">Stan pusty</span><h3 class="karta__tytul" style="margin-top:8px">Nie masz jeszcze spraw</h3><p class="karta__tresc">Pierwsza analiza zajmuje około dwóch minut.</p><div class="rzad" style="margin-top:var(--przestrzen-4)"><button class="przycisk przycisk--glowny">Rozpocznij analizę</button></div></div>
+    <div class="karta"><span class="nad">Stan ładowania</span><div style="margin-top:14px"><div class="szkielet" style="width:60%;height:18px"></div><div class="szkielet" style="width:100%"></div><div class="szkielet" style="width:85%"></div><div class="szkielet" style="width:92%"></div></div></div>
+    <div class="karta karta--ciemna"><span class="nad" style="color:var(--akcent-tekst-na-ciemnym)">Stan oczekiwania</span><h3 class="karta__tytul" style="color:var(--tekst-na-ciemnym);margin-top:8px">7 min 14 s</h3><p class="karta__tresc">Etap 2 z 4 — sprawdzanie orzecznictwa. Wynik trafi też na Twój e-mail.</p></div>
+  </div>
+</section>
+
+<section id="ruch">
+  <div class="nad">Rozdział 11</div>
+  <h2>Ruch</h2>
+  <p class="wstep">Trzy krzywe, cztery czasy. Element wchodzi z przesunięciem 8 px i krycia 0 → 1; nie skaluje się i nie obraca. Przy <code>prefers-reduced-motion</code> wszystkie czasy schodzą do zera.</p>
+  <div class="przewin"><table>
+    <thead><tr><th>Rola</th><th>Czas</th><th>Krzywa</th></tr></thead>
+    <tbody>
+      <tr><td>zmiana stanu (hover, focus)</td><td class="liczba">100–200 ms</td><td class="kod">cubic-bezier(.4,0,.2,1)</td></tr>
+      <tr><td>wejście elementu</td><td class="liczba">300 ms</td><td class="kod">cubic-bezier(.34,1.56,.64,1)</td></tr>
+      <tr><td>pasek postępu analizy</td><td class="liczba">500 ms</td><td class="kod">cubic-bezier(.4,0,.2,1)</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="wzorce">
+  <div class="nad">Rozdział 12</div>
+  <h2>Wzorce sekcji</h2>
+  <p class="wstep">Nadtytuł, nagłówek, jedno zdanie wprowadzenia, siatka kart, jedno wezwanie na końcu. Nadtytuł składany w złocie 800 — nie w złocie podstawowym.</p>
+  <div style="margin-top:var(--przestrzen-8);padding:var(--przestrzen-8);background:var(--tlo-powierzchni);border-radius:var(--promien-3)">
+    <div class="nad">Co dostajesz</div>
+    <h2 style="margin-top:var(--przestrzen-2)">Konkretną analizę, nie ogólniki</h2>
+    <p class="wstep">Każde twierdzenie poparte przepisem lub orzeczeniem sądu.</p>
+    <div class="siatka">
+      <article class="karta"><h3 class="karta__tytul">Analiza sytuacji</h3><p class="karta__tresc">Prawa, opcje, ryzyka i terminy.</p></article>
+      <article class="karta"><h3 class="karta__tytul">Gotowe pismo</h3><p class="karta__tresc">PDF i DOCX do złożenia w sądzie.</p></article>
+      <article class="karta"><h3 class="karta__tytul">Strategia działania</h3><p class="karta__tresc">Kolejność kroków i terminy.</p></article>
+    </div>
+    <div class="rzad"><button class="przycisk przycisk--glowny">Rozpocznij analizę</button><button class="przycisk przycisk--drugorzedny">Wypróbuj demo — 0 zł</button></div>
+  </div>
+</section>
+</main>
+</div>
+</body>
+</html>

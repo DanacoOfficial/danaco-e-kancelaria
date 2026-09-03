@@ -1,0 +1,12 @@
+/* skala typograficzna — podstawa 16 px, iloraz 1.25 */
+:root {
+  --typ-etykieta: 500 11px/16px var(--kroj-mono);
+  --typ-podpis: 400 13px/20px var(--kroj-ui);
+  --typ-tekst: 400 16px/24px var(--kroj-ui);
+  --typ-wprowadzenie: 400 20px/32px var(--kroj-ui);
+  --typ-naglowek-karty: 600 25px/32px var(--kroj-display);
+  --typ-naglowek-sekcji: 600 32px/40px var(--kroj-display);
+  --typ-liczba: 600 40px/44px var(--kroj-display);
+  --typ-naglowek-strony: 600 48px/56px var(--kroj-display);
+  --typ-otwarcie: 600 clamp(40px, 5.2vw, 60px)/64px var(--kroj-display);
+}

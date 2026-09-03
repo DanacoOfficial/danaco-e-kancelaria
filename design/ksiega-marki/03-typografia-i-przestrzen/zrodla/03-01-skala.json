@@ -1,0 +1,163 @@
+{
+ "podstawa": 16,
+ "iloraz": 1.25,
+ "modul": 4,
+ "uzasadnienie": "Iloraz 1,25 (tercja wielka) daje stopnie, które da się odróżnić bez linijki. Dzisiejsze 1,067–1,111 nie dają. Każda interlinia jest wielokrotnością 4 px, więc tekst siada na tej samej siatce co odstępy.",
+ "stopnie": [
+  {
+   "nazwa": "etykieta",
+   "px": 11,
+   "lh": 16,
+   "krój": "mono",
+   "waga": 500,
+   "trac": "0.16em",
+   "wersaliki": true,
+   "rola": "Nadtytuł sekcji, etykieta danych, sygnatura. Jedyny stopień poniżej 13 px — czytelny dzięki wersalikom i rozstrzeleniu."
+  },
+  {
+   "nazwa": "podpis",
+   "px": 13,
+   "lh": 20,
+   "krój": "ui",
+   "waga": 400,
+   "rola": "Podpis pod ilustracją, metryka, przypis, stopka karty."
+  },
+  {
+   "nazwa": "tekst",
+   "px": 16,
+   "lh": 24,
+   "krój": "ui",
+   "waga": 400,
+   "rola": "Tekst podstawowy. Miara wiersza 62–68 znaków."
+  },
+  {
+   "nazwa": "wprowadzenie",
+   "px": 20,
+   "lh": 32,
+   "krój": "ui",
+   "waga": 400,
+   "rola": "Akapit otwierający stronę lub sekcję. Nigdy więcej niż cztery wiersze."
+  },
+  {
+   "nazwa": "nagłówek karty",
+   "px": 25,
+   "lh": 32,
+   "krój": "display",
+   "waga": 600,
+   "rola": "Tytuł karty, pozycji listy, wiersza tabeli danych."
+  },
+  {
+   "nazwa": "nagłówek sekcji",
+   "px": 32,
+   "lh": 40,
+   "krój": "display",
+   "waga": 600,
+   "rola": "Drugi poziom nagłówków na stronie."
+  },
+  {
+   "nazwa": "liczba",
+   "px": 40,
+   "lh": 44,
+   "krój": "display",
+   "waga": 600,
+   "tabular": true,
+   "rola": "Kwota, licznik, wyróżniona wartość. Cyfry tabelaryczne, żeby kolumny się zgadzały."
+  },
+  {
+   "nazwa": "nagłówek strony",
+   "px": 48,
+   "lh": 56,
+   "krój": "display",
+   "waga": 600,
+   "rola": "Jeden na stronę. Odpowiednik h1."
+  },
+  {
+   "nazwa": "otwarcie",
+   "px": 60,
+   "lh": 64,
+   "krój": "display",
+   "waga": 600,
+   "plynny": "clamp(40px, 5.2vw, 60px)",
+   "rola": "Zdanie otwierające stronę główną i strony kampanijne. Płynny — nie łamie się na wąskiej rzutni."
+  }
+ ],
+ "kroje": [
+  {
+   "klucz": "display",
+   "rodzina": "Cormorant Garamond",
+   "wagi": [
+    400,
+    600
+   ],
+   "zapas": "Georgia, 'Times New Roman', serif",
+   "uwaga": "Waga 600 musi zostać dociągnięta do arkusza — dziś jest deklarowana i niewczytana."
+  },
+  {
+   "klucz": "ui",
+   "rodzina": "Plus Jakarta Sans",
+   "wagi": [
+    400,
+    500,
+    700
+   ],
+   "zapas": "system-ui, -apple-system, 'Segoe UI', sans-serif",
+   "uwaga": "Krój zmienny 200–800. Wagi 800 i 900 wycofane — 900 i tak przycina się do 800."
+  },
+  {
+   "klucz": "mono",
+   "rodzina": "JetBrains Mono",
+   "wagi": [
+    400,
+    500
+   ],
+   "zapas": "ui-monospace, 'SF Mono', Menlo, monospace",
+   "uwaga": "Wymaga dociągnięcia z arkusza serwisu — dziś działa tylko tam, gdzie czytelnik ma go u siebie."
+  }
+ ],
+ "miary_wiersza": [
+  {
+   "rola": "tekst podstawowy",
+   "znakow": "62–68",
+   "css": "max-width: 66ch"
+  },
+  {
+   "rola": "wprowadzenie",
+   "znakow": "54–60",
+   "css": "max-width: 58ch"
+  },
+  {
+   "rola": "nagłówek",
+   "znakow": "28–36",
+   "css": "max-width: 20ch; text-wrap: balance"
+  },
+  {
+   "rola": "kolumna karty",
+   "znakow": "40–48",
+   "css": "max-width: 44ch"
+  }
+ ],
+ "zasady": [
+  "Stopień wybiera się po roli, nie po wyglądzie. Nie ma stopnia „trochę mniejszego”.",
+  "Interlinia jest własnością stopnia, nie miejsca — 16 px zawsze ma 26 px wiersza.",
+  "Nagłówki dostają text-wrap: balance; tekst podstawowy nie.",
+  "Wersaliki wyłącznie w stopniu „etykieta” i wyłącznie z rozstrzeleniem 0,16em.",
+  "Cyfry w tabeli i w liczbach wyróżnionych: font-variant-numeric: tabular-nums.",
+  "Żaden tekst produktowy nie schodzi poniżej 13 px. Stopień 11 px to etykieta, nie zdanie."
+ ],
+ "kontrola": {
+  "ilorazy_sasiednich": [
+   1.231,
+   1.25,
+   1.25,
+   1.28,
+   1.25,
+   1.2,
+   1.25
+  ],
+  "wszystkie_interlinie_wielokrotnoscia_modulu": true,
+  "zakres_ilorazow": [
+   1.2,
+   1.28
+  ]
+ }
+}

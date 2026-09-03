@@ -1,0 +1,327 @@
+<!doctype html><html lang="pl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Plan migracji kodu zastanego</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{--krem:#F3F1EB;--biel:#fff;--pow2:#F8F7F3;--atrament:#0C1F14;--zielen700:#1A4D2E;
+--zielen600:#2D6B48;--zielen400:#4FA87D;--zloto:#AE8A38;--zlotoC:#8C6F2D;--zlotoT:#6E5724;
+--zlotoJ:#EAD79B;--linia:#E8E5DD;--linia2:#D9D6CC;--grafika:#8E8A7E;
+--tekst2:#4A5C52;--tekst3:#5F7168;--blad:#C4392A;--ui:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+--display:"Cormorant Garamond",Georgia,"Times New Roman",serif;
+--mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,monospace}
+*{box-sizing:border-box;margin:0}
+body{background:var(--krem);color:var(--atrament);font-family:var(--ui);font-size:16px;line-height:24px;}
+.owij{max-width:1080px;margin:0 auto;padding:48px 28px 96px}
+h1{font-family:var(--display);font-size:clamp(32px,24.00px + 2.222vw,48px);line-height:clamp(40px,24.00px + 2.593vw,56px);overflow-wrap:break-word;font-weight:600;letter-spacing:-.02em;text-wrap:balance}
+h2{font-family:var(--display);font-size:clamp(20px,14.00px + 1.667vw,32px);line-height:clamp(32px,14.00px + 2.083vw,40px);overflow-wrap:break-word;font-weight:600;text-wrap:balance}
+h3{font-family:var(--display);font-size:25px;line-height:32px;font-weight:600;}
+.nad{font-family:var(--mono);font-size:11px;line-height:16px;font-weight:500;letter-spacing:0.16em;text-transform:uppercase;color:var(--zlotoT)}
+.lead{max-width:68ch;color:var(--tekst2);margin-top:12px;font-size:20px;line-height:32px;}
+section{margin-block-start:46px;border-top:1px solid var(--linia);padding-block-start:26px}
+code{font-family:var(--mono);font-size:13px;line-height:20px;color:var(--tekst3)}
+.mono{font-family:var(--mono);font-size:13px;line-height:20px;font-variant-numeric:tabular-nums}
+table{border-collapse:collapse;width:100%;margin-top:20px;font-size:13px;line-height:20px;background:var(--biel)}
+th,td{text-align:left;padding:11px;border-bottom:1px solid var(--linia);vertical-align:top}
+th{font-family:var(--mono);font-size:11px;line-height:16px;font-weight:500;letter-spacing:0.16em;text-transform:uppercase;color:var(--tekst3)}
+td.zle{color:var(--blad);font-weight:600}
+td.dobra-t{color:var(--zielen700);font-weight:600}
+.przewin{overflow-x:auto}
+.karty{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,232px),1fr));margin-top:22px}
+.karta{background:var(--biel);border:1px solid var(--linia);border-radius:16px;padding:22px}
+.karta .glowa{font-family:var(--mono);font-size:11px;line-height:16px;font-weight:500;letter-spacing:0.16em;text-transform:uppercase;
+  color:var(--tekst3);margin-bottom:10px}
+.karta .liczba{font-family:var(--display);font-size:clamp(25px,17.50px + 2.083vw,40px);line-height:clamp(32px,17.50px + 2.292vw,44px);overflow-wrap:break-word;font-weight:600;
+  font-variant-numeric:tabular-nums}
+.karta .liczba.zla{color:var(--blad)}
+.karta p{font-size:13px;line-height:20px;color:var(--tekst2);margin-top:8px}
+.uwaga{background:var(--biel);border-left:3px solid var(--zlotoC);padding:18px 20px;margin-top:20px;
+  font-size:16px;line-height:24px;color:var(--tekst2)}
+.uwaga--blad{border-left-color:var(--blad)}
+.blok-css{background:var(--atrament);color:var(--krem);border-radius:16px;padding:24px 26px;margin-top:22px}
+.blok-css pre{font-family:var(--mono);font-size:13px;line-height:20px;margin:0;
+  color:rgba(243,241,235,.9);overflow-x:auto}
+.blok-css .stopka{display:flex;gap:10px;align-items:center;margin-top:18px;padding-top:16px;
+  border-top:1px solid rgba(243,241,235,.14);font-size:13px;line-height:20px;color:rgba(243,241,235,.62)}
+ol.zasady{margin:22px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:10px;
+  max-width:74ch;color:var(--tekst2);font-size:16px;line-height:24px;}
+
+.metryczka{background:var(--pow2);border:1px solid var(--linia);border-radius:12px;
+  padding:16px 18px;margin-top:22px;display:grid;gap:6px;font-size:13px;line-height:20px;
+  color:var(--tekst2);max-width:74ch}
+.metryczka dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0}
+.metryczka dt{font-family:var(--mono);font-size:11px;line-height:20px;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--tekst3)}
+.metryczka dd{margin:0}
+.metryczka .mono{font-family:var(--mono);font-size:12px;line-height:20px}
+
+.et{display:grid;grid-template-columns:52px minmax(0,1fr);gap:18px;padding:22px 0;
+  border-top:1px solid var(--linia)}
+.et:first-child{border-top:0}
+.et-nr{font-family:var(--display);font-size:34px;font-weight:600;line-height:1;
+  color:var(--zlotoT);font-variant-numeric:tabular-nums}
+.et-tresc{display:grid;gap:8px;min-width:0}
+.et-glowa{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
+.et-glowa b{font-size:16px}
+.ryz{font-family:var(--mono);font-size:9.5px;letter-spacing:.06em;padding:3px 8px;border-radius:999px}
+.r-zadne{background:rgba(45,107,72,.13);color:var(--zielen700)}
+.r-niskie{background:rgba(174,138,56,.18);color:var(--zlotoT)}
+.r-srednie{background:rgba(196,57,42,.12);color:#B33324}
+.czas{font-family:var(--mono);font-size:11px;color:var(--tekst3)}
+.et-co{font-size:14px;color:var(--tekst2);line-height:1.55;max-width:74ch}
+.et-miara,.et-powod{font-size:12.5px;color:var(--tekst2);line-height:1.5;max-width:74ch;
+  border-left:2px solid var(--linia2);padding-left:12px}
+.et-miara i,.et-powod i{display:block;font-style:normal;font-family:var(--mono);font-size:9px;
+  letter-spacing:.13em;text-transform:uppercase;color:var(--tekst3);margin-bottom:3px}
+.et-miara{border-left-color:var(--zielen600)}
+
+td.pas{width:38%;min-width:120px}
+.pas-tor{position:relative;display:block;height:10px;background:var(--pow2);
+  border:1px solid var(--linia);border-radius:3px}
+.pas-teraz{position:absolute;inset-block:0;left:0;background:var(--blad);opacity:.75;
+  border-radius:2px}
+.pas-cel{position:absolute;inset-block:-4px;width:2px;background:var(--zielen700)}
+td.szara{color:var(--tekst3);font-size:12px}
+td.mono{white-space:nowrap}
+</style></head><body><div class="owij">
+
+<div class="nad">Rozdział VIII · 8.4 — szkic roboczy</div>
+<h1>Plan migracji kodu zastanego</h1>
+<p class="lead">Pomiar skompilowanego arkusza daje wynik lepszy, niż sugerował rejestr
+rozbieżności w księdze projektowej: <b>produkt jest już w 71 %
+otokenizowany</b>. Z 569
+deklaracji barwy 406 sięga po token, a
+163 ma wartość wpisaną wprost. To praca wykończeniowa,
+nie przebudowa.</p>
+
+<div class="karty">
+  <div class="karta"><div class="glowa">Otokenizowane</div>
+    <div class="liczba">71%</div>
+    <p>Deklaracji barwy w arkuszu. Pozostaje 163 do domknięcia.</p></div>
+  <div class="karta"><div class="glowa">Różnych literałów</div>
+    <div class="liczba zla">51</div>
+    <p>Z czego większość to jedna barwa w kilku przezroczystościach — dokładnie to,
+    do czego służy warstwa apli.</p></div>
+  <div class="karta"><div class="glowa">Łańcuchów klas</div>
+    <div class="liczba zla">53</div>
+    <p>Na 261 elementach sterujących strony głównej.
+    35 z nich użyto raz — to nie są warianty.</p></div>
+  <div class="karta"><div class="glowa">Stylów wprost w drzewie</div>
+    <div class="liczba">13</div>
+    <p>Zaledwie tyle elementów na stronie głównej ma atrybut stylu. To najmniejszy
+    z problemów.</p></div>
+</div>
+
+<div class="uwaga">Produkt jest w 71 % otokenizowany. Migracja to praca wykończeniowa, nie przebudowa: zostaje 163 deklaracje barwy z wartością wpisaną wprost i 51 różnych literałów, z czego większość to biel przy różnych stopniach krycia — dokładnie to, do czego służy warstwa apli. Trzydzieści pięć z pięćdziesięciu trzech łańcuchów klas na stronie głównej użyto raz; to nie są warianty, tylko jednorazowe zapisy.</div>
+
+<section>
+<div class="nad">Etapy</div><h2>Siedem kroków, bez dnia przełączenia</h2>
+<p class="lead">Migracja nie zatrzymuje produktu i nie ma dnia przełączenia. Plik dotknięty jakąkolwiek zmianą wychodzi z przeglądu bez własnych wartości wpisanych wprost — to jedyna reguła, która sama się egzekwuje.</p>
+<div class="et">
+  <div class="et-nr">1</div>
+  <div class="et-tresc">
+    <div class="et-glowa">
+      <b>Domknięcie warstwy apli</b>
+      <span class="ryz r-zadne">ryzyko żadne</span>
+      <span class="czas">jeden dzień</span>
+    </div>
+    <p class="et-co">Biel i czerń przy różnych stopniach krycia — 51 literałów, z czego większość to jedna barwa w sześciu przezroczystościach — dostają tokeny w warstwie prymitywów.</p>
+    <p class="et-miara"><i>miara</i>Liczba różnych literałów w arkuszu: 51 → poniżej 10.</p>
+    <p class="et-powod"><i>dlaczego w tym miejscu</i>Nie dotyka żadnego widoku. Same dodania, zero zmian wyglądu — a bez tego kroku każdy następny potyka się o brakujący token.</p>
+  </div>
+</div><div class="et">
+  <div class="et-nr">2</div>
+  <div class="et-tresc">
+    <div class="et-glowa">
+      <b>Naprawy, które nic nie kosztują</b>
+      <span class="ryz r-zadne">ryzyko żadne</span>
+      <span class="czas">jeden dzień</span>
+    </div>
+    <p class="et-co">Waga 600 kroju nagłówkowego dociągnięta do arkusza, wagi 800 i 900 wycofane, JetBrains Mono dociągnięty, cztery przezroczyste cienie usunięte, autouzupełnianie i tryb klawiatury na polach.</p>
+    <p class="et-miara"><i>miara</i>document.fonts.check zwraca prawdę dla wszystkich wag używanych w stylach.</p>
+    <p class="et-powod"><i>dlaczego w tym miejscu</i>To są wady, które dziś zmieniają wygląd produktu bez niczyjej wiedzy. Naprawa jest jednolinijkowa, a odkłada się ją latami.</p>
+  </div>
+</div><div class="et">
+  <div class="et-nr">3</div>
+  <div class="et-tresc">
+    <div class="et-glowa">
+      <b>Brama scalenia</b>
+      <span class="ryz r-niskie">ryzyko niskie</span>
+      <span class="czas">dwa dni</span>
+    </div>
+    <p class="et-co">Kontrola pakietu wpięta w potok budowania. Od tej chwili nowa wartość wpisana wprost nie wchodzi do gałęzi głównej.</p>
+    <p class="et-miara"><i>miara</i>Kontrola przechodzi na gałęzi głównej i zatrzymuje scalenie przy naruszeniu.</p>
+    <p class="et-powod"><i>dlaczego w tym miejscu</i>Bez bramy każdy kolejny etap odzyskuje mniej, niż w tym czasie przybywa. To jedyny etap, który zmienia kierunek, a nie tylko stan.</p>
+  </div>
+</div><div class="et">
+  <div class="et-nr">4</div>
+  <div class="et-tresc">
+    <div class="et-glowa">
+      <b>Przycisk jako jeden komponent</b>
+      <span class="ryz r-srednie">ryzyko średnie</span>
+      <span class="czas">tydzień</span>
+    </div>
+    <p class="et-co">Pięćdziesiąt trzy łańcuchy klas na stronie głównej zastąpione trzema wariantami w trzech rozmiarach. Trzydzieści pięć z nich użyto raz, więc nie są wariantami.</p>
+    <p class="et-miara"><i>miara</i>Liczba różnych łańcuchów klas na elementach sterujących: 53 → 9.</p>
+    <p class="et-powod"><i>dlaczego w tym miejscu</i>Przycisk jest najliczniejszym elementem i najczęściej kopiowanym wzorcem. Póki ma pięćdziesiąt trzy postaci, każda nowa strona dokłada pięćdziesiątą czwartą.</p>
+  </div>
+</div><div class="et">
+  <div class="et-nr">5</div>
+  <div class="et-tresc">
+    <div class="et-glowa">
+      <b>Naprawy dostępności o wysokiej wadze</b>
+      <span class="ryz r-srednie">ryzyko średnie</span>
+      <span class="czas">dwa tygodnie</span>
+    </div>
+    <p class="et-co">Znaczniki w tabeli porównania dostają tekst, formularz zgłoszenia dostaje dwa obszary żywe, grupa kategorii dostaje wędrujący tabindex, pasek górny schodzi do pięciu pozycji.</p>
+    <p class="et-miara"><i>miara</i>Zero komórek bez znaczenia dla czytnika, zero widoków bez obszaru żywego, jeden przystanek tabulatora na grupę.</p>
+    <p class="et-powod"><i>dlaczego w tym miejscu</i>Cztery usterki krytyczne z audytu. Dwie z nich leżą na stronie, na której klient decyduje o zakupie.</p>
+  </div>
+</div><div class="et">
+  <div class="et-nr">6</div>
+  <div class="et-tresc">
+    <div class="et-glowa">
+      <b>Warstwy i ognisko</b>
+      <span class="ryz r-niskie">ryzyko niskie</span>
+      <span class="czas">tydzień</span>
+    </div>
+    <p class="et-co">Drabina tokenów warstw domknięta i wyegzekwowana w modułach; jedna rodzina wskazania ogniska; barwa pierścienia idąca za podłożem.</p>
+    <p class="et-miara"><i>miara</i>Zero wartości z-index wpisanych wprost; jedna rodzina reguł ogniska w arkuszu.</p>
+    <p class="et-powod"><i>dlaczego w tym miejscu</i>Drabina już istnieje — trzeba tylko przestać ją omijać.</p>
+  </div>
+</div><div class="et">
+  <div class="et-nr">7</div>
+  <div class="et-tresc">
+    <div class="et-glowa">
+      <b>Reszta wartości wpisanych wprost</b>
+      <span class="ryz r-zadne">ryzyko żadne</span>
+      <span class="czas">w tle, kwartał</span>
+    </div>
+    <p class="et-co">Sto sześćdziesiąt trzy deklaracje barwy w miarę dotykania plików. Bez osobnego zadania, bez zamrażania gałęzi.</p>
+    <p class="et-miara"><i>miara</i>Udział deklaracji barwy z tokenem: 71 % → 100 %.</p>
+    <p class="et-powod"><i>dlaczego w tym miejscu</i>Bez bramy z etapu 3 ta praca się cofa. Z bramą dzieje się sama.</p>
+  </div>
+</div>
+</section>
+
+<section>
+<div class="nad">Miary</div><h2>Osiem liczb, które mówią, czy to działa</h2>
+<p class="lead">Każda z nich jest mierzalna dziś i będzie mierzalna za kwartał tym samym
+poleceniem. Czerwony pasek to stan bieżący, zielona kreska — cel.</p>
+<div class="przewin"><table>
+<tr><th>Miara</th><th>Dziś</th><th></th><th>Cel</th><th>Skąd</th></tr>
+<tr>
+  <td>Udział deklaracji barwy z tokenem</td>
+  <td class="mono dobra-t">71 %</td>
+  <td class="pas"><span class="pas-tor">
+    <span class="pas-teraz" style="width:71%"></span>
+    <span class="pas-cel" style="left:min(calc(100% - 2px), 100%)"></span>
+  </span></td>
+  <td class="mono dobra-t">100 %</td>
+  <td class="szara">arkusz skompilowany</td>
+</tr><tr>
+  <td>Różnych literałów barwy</td>
+  <td class="mono zle">51</td>
+  <td class="pas"><span class="pas-tor">
+    <span class="pas-teraz" style="width:100%"></span>
+    <span class="pas-cel" style="left:min(calc(100% - 2px), 20%)"></span>
+  </span></td>
+  <td class="mono dobra-t">poniżej 10</td>
+  <td class="szara">arkusz skompilowany</td>
+</tr><tr>
+  <td>Różnych łańcuchów klas na elementach sterujących</td>
+  <td class="mono zle">53</td>
+  <td class="pas"><span class="pas-tor">
+    <span class="pas-teraz" style="width:100%"></span>
+    <span class="pas-cel" style="left:min(calc(100% - 2px), 17%)"></span>
+  </span></td>
+  <td class="mono dobra-t">9</td>
+  <td class="szara">strona główna</td>
+</tr><tr>
+  <td>Pozycji paska górnego</td>
+  <td class="mono zle">13</td>
+  <td class="pas"><span class="pas-tor">
+    <span class="pas-teraz" style="width:100%"></span>
+    <span class="pas-cel" style="left:min(calc(100% - 2px), 38%)"></span>
+  </span></td>
+  <td class="mono dobra-t">5</td>
+  <td class="szara">pomiar nawigacji</td>
+</tr><tr>
+  <td>Rozmiarów pisma</td>
+  <td class="mono zle">19</td>
+  <td class="pas"><span class="pas-tor">
+    <span class="pas-teraz" style="width:100%"></span>
+    <span class="pas-cel" style="left:min(calc(100% - 2px), 47%)"></span>
+  </span></td>
+  <td class="mono dobra-t">9</td>
+  <td class="szara">dwie strony</td>
+</tr><tr>
+  <td>Wartości odstępu</td>
+  <td class="mono zle">24</td>
+  <td class="pas"><span class="pas-tor">
+    <span class="pas-teraz" style="width:100%"></span>
+    <span class="pas-cel" style="left:min(calc(100% - 2px), 42%)"></span>
+  </span></td>
+  <td class="mono dobra-t">10</td>
+  <td class="szara">strona cennika</td>
+</tr><tr>
+  <td>Komórek bez znaczenia dla czytnika</td>
+  <td class="mono zle">84</td>
+  <td class="pas"><span class="pas-tor">
+    <span class="pas-teraz" style="width:100%"></span>
+    <span class="pas-cel" style="left:min(calc(100% - 2px), 0%)"></span>
+  </span></td>
+  <td class="mono dobra-t">0</td>
+  <td class="szara">tabela porównania</td>
+</tr><tr>
+  <td>Obszarów żywych na ścieżce zgłoszenia</td>
+  <td class="mono dobra-t">0</td>
+  <td class="pas"><span class="pas-tor">
+    <span class="pas-teraz" style="width:0%"></span>
+    <span class="pas-cel" style="left:min(calc(100% - 2px), 100%)"></span>
+  </span></td>
+  <td class="mono dobra-t">2</td>
+  <td class="szara">strona zgłoszenia</td>
+</tr>
+</table></div>
+</section>
+
+<section>
+<div class="nad">Literały</div><h2>Co dokładnie zostało do domknięcia</h2>
+<div class="przewin"><table>
+<tr><th>Wartość</th><th></th><th>Użyć</th></tr>
+<tr><td class="mono">rgb(255, 255, 255)</td><td class="pas"><span class="pas-tor"><span class="pas-teraz" style="width:100%"></span></span></td><td class="mono">21</td></tr><tr><td class="mono">rgba(255, 255, 255, 0.12)</td><td class="pas"><span class="pas-tor"><span class="pas-teraz" style="width:71%"></span></span></td><td class="mono">15</td></tr><tr><td class="mono">rgba(255, 255, 255, 0.1)</td><td class="pas"><span class="pas-tor"><span class="pas-teraz" style="width:33%"></span></span></td><td class="mono">7</td></tr><tr><td class="mono">rgba(255, 255, 255, 0.05)</td><td class="pas"><span class="pas-tor"><span class="pas-teraz" style="width:33%"></span></span></td><td class="mono">7</td></tr><tr><td class="mono">rgba(174, 138, 56, 0.3)</td><td class="pas"><span class="pas-tor"><span class="pas-teraz" style="width:33%"></span></span></td><td class="mono">7</td></tr><tr><td class="mono">rgba(255, 255, 255, 0.2)</td><td class="pas"><span class="pas-tor"><span class="pas-teraz" style="width:29%"></span></span></td><td class="mono">6</td></tr><tr><td class="mono">rgba(196, 57, 42, 0.2)</td><td class="pas"><span class="pas-tor"><span class="pas-teraz" style="width:19%"></span></span></td><td class="mono">4</td></tr>
+</table></div>
+<div class="uwaga">Siedem najczęstszych literałów to biel przy sześciu stopniach krycia
+i złoto przy jednym. Warstwa apli z tablicy B · 02 pokrywa wszystkie siedem czterema tokenami.
+Pierwszy etap migracji nie zmienia ani jednego piksela — dokłada tokeny, żeby następne
+etapy miały po co sięgać.</div>
+</section>
+
+<section>
+<div class="nad">Zakres</div><h2>Czego ten plan nie zawiera</h2>
+<p class="lead">Wypisane wprost, bo to są cztery rzeczy, których zwykle się oczekuje po planie
+migracji — i cztery, które ten plan świadomie odrzuca.</p>
+<div class="przewin"><table>
+<tr><th>Nie robimy</th><th>Dlaczego</th></tr>
+<tr><td class="zle">Dnia przełączenia</td><td>Jednoczesna wymiana wszystkich stylów w produkcie, który sprzedaje codziennie, to ryzyko bez odpowiadającej mu korzyści.</td></tr><tr><td class="zle">Zamrożenia gałęzi</td><td>Zamrożenie zamienia migrację w wyścig z zespołem produktowym. Brama scalenia daje ten sam skutek bez wyścigu.</td></tr><tr><td class="zle">Przepisywania widoków, których nikt nie dotyka</td><td>Widok niezmieniany od roku nie generuje kosztu. Przepisanie go generuje ryzyko.</td></tr><tr><td class="zle">Osobnego zadania na resztę literałów</td><td>Zadanie na dług techniczny bez terminu jest zadaniem, które nigdy nie wchodzi do sprintu. Reguła przeglądu wchodzi do każdego.</td></tr>
+</table></div>
+</section>
+
+<section>
+<div class="nad">Reguła</div><h2>Jedno zdanie, które egzekwuje samo siebie</h2>
+<div class="blok-css"><pre>Plik dotknięty jakąkolwiek zmianą wychodzi z przeglądu
+bez własnych wartości wpisanych wprost.
+
+# to znaczy:
+#   · nowa funkcja  → jej pliki są otokenizowane
+#   · poprawka błędu → plik z poprawką jest otokenizowany
+#   · plik nietknięty od roku → zostaje, nie generuje kosztu
+#
+# brama scalenia (etap 3) sprawdza to za recenzenta:
+node 99-kontrola/kontrola-pakietu.cjs</pre>
+<div class="stopka"><svg viewBox="4 4 56 56" width="26" height="26" style="flex:none" aria-hidden="true"><path d="M 11 8 H 53 A 3 3 0 0 1 56 11 V 53 A 3 3 0 0 1 53 56 H 11 A 3 3 0 0 1 8 53 V 11 A 3 3 0 0 1 11 8 Z" fill="none" stroke="#AE8A38" stroke-width="2.2" stroke-linejoin="round"/><path transform="translate(17.00,44.58)" d="M7.16 0.42Q4.87 0.42 3.26 -0.53Q1.66 -1.48 0.83 -3.05Q0 -4.62 0 -6.42Q0 -8.5 1.02 -10.2Q2.05 -11.89 3.85 -12.91Q5.64 -13.94 7.97 -13.94Q10.05 -13.94 11.31 -12.98Q12.56 -12.03 12.56 -9.88Q12.56 -9.42 12.49 -9.1Q12.42 -8.78 12.17 -8.78H8.78Q8.86 -10.8 8.4 -12.01Q7.94 -13.23 6.63 -13.23Q5.22 -13.23 4.39 -11.78Q3.56 -10.34 3.56 -7.94Q3.56 -5.89 4.2 -4.41Q4.83 -2.93 6.07 -2.12Q7.3 -1.31 9.1 -1.31Q10.16 -1.31 10.88 -1.57Q11.61 -1.83 12.49 -2.29Q12.56 -2.36 12.68 -2.22Q12.81 -2.08 12.74 -1.98Q11.43 -0.67 10.07 -0.12Q8.71 0.42 7.16 0.42ZM2.33 -8.75 2.29 -9.42 10.02 -9.56V-8.78Z" fill="#AE8A38"/><path transform="translate(29.36,44.58)" d="M0.73 0Q0.66 0 0.66 -0.21Q0.66 -0.42 0.73 -0.42Q1.83 -0.42 2.23 -0.93Q2.64 -1.45 2.64 -2.86V-20.78Q2.64 -21.98 2.43 -22.53Q2.22 -23.07 1.62 -23.07Q1.12 -23.07 0.28 -22.69Q0.17 -22.65 0.06 -22.86Q-0.04 -23.07 0.03 -23.11L5.18 -25.54Q5.28 -25.58 5.36 -25.58Q5.53 -25.58 5.73 -25.42Q5.92 -25.26 5.92 -25.12V-2.86Q5.92 -1.45 6.33 -0.93Q6.73 -0.42 7.83 -0.42Q7.97 -0.42 7.97 -0.21Q7.97 0 7.83 0Q7.12 0 6.22 -0.04Q5.32 -0.07 4.3 -0.07Q3.27 -0.07 2.36 -0.04Q1.44 0 0.73 0ZM9.62 0Q9.52 0 9.52 -0.21Q9.52 -0.42 9.62 -0.42Q10.58 -0.42 10.82 -0.85Q11.07 -1.27 10.61 -1.87L6.34 -7.34L8.74 -9.17L13.68 -2.86Q14.7 -1.55 15.64 -0.99Q16.57 -0.42 17.53 -0.42Q17.63 -0.42 17.63 -0.21Q17.63 0 17.53 0Q16.82 0 15.9 -0.04Q14.99 -0.07 13.96 -0.07Q12.55 -0.07 11.51 -0.04Q10.47 0 9.62 0ZM4.65 -5.26 4.44 -5.82 9.2 -10.41Q10.19 -11.32 10.1 -12.26Q10.01 -13.19 8.78 -13.19Q8.71 -13.19 8.71 -13.41Q8.71 -13.62 8.78 -13.62Q9.69 -13.62 10.63 -13.58Q11.56 -13.55 13.15 -13.55Q14.6 -13.55 15.46 -13.58Q16.33 -13.62 17.1 -13.62Q17.21 -13.62 17.21 -13.41Q17.21 -13.19 17.1 -13.19Q16.22 -13.19 15 -12.89Q13.79 -12.59 12.52 -11.94Q11.25 -11.29 10.12 -10.23Z" fill="#F3F1EB"/></svg><span>Rozdział 8.4 — wraz z listą kontrolną z 8.3 i tokenami
+z 8.1 domyka tom o utrzymaniu.</span></div></div>
+</section>
+
+<div class="metryczka"><dl><dt>metoda</dt><dd>pomiar skompilowanego arkusza i drzewa dokumentu na stronie głównej oraz /przyklad-analizy</dd><dt>data pomiaru</dt><dd class="mono">2026-09-03</dd><dt>plik</dt><dd class="mono">migracja/ustalenia.json</dd></dl><div>Liczby w tym rozdziale pochodzą z tego pomiaru. Powtórzenie go na nowej wersji serwisu jest jedynym sposobem, żeby sprawdzić, czy nadal są prawdziwe.</div></div>
+</div></body></html>

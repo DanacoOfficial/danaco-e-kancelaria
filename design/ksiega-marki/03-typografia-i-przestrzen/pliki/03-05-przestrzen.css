@@ -1,0 +1,30 @@
+/* przestrzeń — moduł 4 px */
+:root {
+  --odstep-1: 4px;
+  --odstep-2: 8px;
+  --odstep-3: 12px;
+  --odstep-4: 16px;
+  --odstep-6: 24px;
+  --odstep-8: 32px;
+  --odstep-12: 48px;
+  --odstep-16: 64px;
+  --odstep-24: 96px;
+  --odstep-32: 128px;
+
+  --promien-ostry: 0px;
+  --promien-maly: 4px;
+  --promien-pole: 8px;
+  --promien-przycisk: 12px;
+  --promien-karta: 16px;
+  --promien-panel: 24px;
+  --promien-pigulka: 999px;
+
+  --obramowanie-1: 1px solid var(--obramowanie-subtelne);
+  --obramowanie-2: 2px solid var(--marka);
+  --obramowanie-3: 3px solid var(--akcent-dzialanie);
+
+  --wyniesienie-0: none;
+  --wyniesienie-1: 0 1px 2px rgba(12,31,20,.06), 0 2px 8px -4px rgba(12,31,20,.10);
+  --wyniesienie-2: 0 2px 4px rgba(12,31,20,.06), 0 8px 20px -10px rgba(12,31,20,.16);
+  --wyniesienie-3: 0 4px 8px rgba(12,31,20,.08), 0 18px 44px -22px rgba(12,31,20,.32);
+}

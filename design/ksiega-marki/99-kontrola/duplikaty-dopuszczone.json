@@ -1,0 +1,21 @@
+{
+ "opis": "Kopie dopuszczone świadomie. Każda ma powód i wskazanie, co pilnuje jej zgodności.",
+ "odstepstwa": [
+  {
+   "pliki": ["znak.py", "kreacje/znak.py", "landing/znak.py", "papier/znak.py", "wynik/znak.py"],
+   "powod": "Biblioteka rysująca znak. Każdy generator ma działać uruchomiony z własnego katalogu, bez ścieżki nadrzędnej w sys.path; kopie powstają z jednego pliku przy budowaniu, nie są edytowane osobno."
+  },
+  {
+   "pliki": ["makieta/tokeny.css", "prymitywy/podglad/tokeny.css", "tokeny/tokeny.css", "wynik/tokeny.css"],
+   "powod": "Arkusz tokenów wstrzykiwany do makiet. Zgodności tych kopii z kanonem pilnuje osobna kontrola kopie-tokenow.py, która porównuje deklaracje, a nie bajty."
+  },
+  {
+   "pliki": ["08-utrzymanie/zrodla/wspolne.py", "99-kontrola/wspolne.py"],
+   "powod": "Powłoka plansz. Rozdziałowe skrypty budujące importują ją z własnego katalogu źródeł, kontrole z 99-kontrola; obie kopie wydanie kładzie z jednego pliku roboczego w tym samym przebiegu."
+  },
+  {
+   "pliki": ["01-znak/zrodla/znak.py", "99-kontrola/znak.py"],
+   "powod": "Biblioteka znaku: źródło rozdziału I i zależność kontroli znaku. Jak wyżej — obie kopie z jednego pliku, w jednym przebiegu składania wydania."
+  }
+ ]
+}

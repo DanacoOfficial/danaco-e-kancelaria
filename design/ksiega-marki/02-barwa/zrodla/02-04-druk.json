@@ -1,0 +1,348 @@
+{
+ "metoda": "sRGB → XYZ D65 → Bradford → XYZ D50 → Lab, obserwator 2°",
+ "tolerancje": {
+  "znak i pola marki": 2.0,
+  "pozostałe elementy": 3.0,
+  "fotografia i tła": 5.0
+ },
+ "prog_rozroznialnosci": 5.0,
+ "granica_chromy": {
+  "powlekany": 74.0,
+  "niepowlekany": 52.0
+ },
+ "tac": {
+  "powlekany": 300,
+  "niepowlekany": 260
+ },
+ "barwy": {
+  "zieleń 700 — znak i nagłówki": {
+   "hex": "#1A4D2E",
+   "lab": [
+    28.68,
+    -23.97,
+    13.18
+   ],
+   "lch": [
+    28.68,
+    27.35,
+    151.2
+   ],
+   "zasieg": {
+    "powlekany": {
+     "granica": 74.0,
+     "miesci_sie": true,
+     "przekroczenie": 0.0
+    },
+    "niepowlekany": {
+     "granica": 52.0,
+     "miesci_sie": true,
+     "przekroczenie": 0.0
+    }
+   }
+  },
+  "zieleń 600 — marka": {
+   "hex": "#2D6B48",
+   "lab": [
+    40.44,
+    -27.64,
+    13.4
+   ],
+   "lch": [
+    40.44,
+    30.72,
+    154.1
+   ],
+   "zasieg": {
+    "powlekany": {
+     "granica": 74.0,
+     "miesci_sie": true,
+     "przekroczenie": 0.0
+    },
+    "niepowlekany": {
+     "granica": 52.0,
+     "miesci_sie": true,
+     "przekroczenie": 0.0
+    }
+   }
+  },
+  "złoto 500 — akcent graficzny": {
+   "hex": "#AE8A38",
+   "lab": [
+    59.78,
+    7.64,
+    47.73
+   ],
+   "lch": [
+    59.78,
+    48.33,
+    80.9
+   ],
+   "zasieg": {
+    "powlekany": {
+     "granica": 74.0,
+     "miesci_sie": true,
+     "przekroczenie": 0.0
+    },
+    "niepowlekany": {
+     "granica": 52.0,
+     "miesci_sie": true,
+     "przekroczenie": 0.0
+    }
+   }
+  },
+  "złoto 700 — akcent tekstowy": {
+   "hex": "#8C6F2D",
+   "lab": [
+    48.75,
+    6.32,
+    40.05
+   ],
+   "lch": [
+    48.75,
+    40.55,
+    81.0
+   ],
+   "zasieg": {
+    "powlekany": {
+     "granica": 74.0,
+     "miesci_sie": true,
+     "przekroczenie": 0.0
+    },
+    "niepowlekany": {
+     "granica": 52.0,
+     "miesci_sie": true,
+     "przekroczenie": 0.0
+    }
+   }
+  },
+  "atrament 900 — pismo": {
+   "hex": "#0C1F14",
+   "lab": [
+    9.85,
+    -10.63,
+    4.94
+   ],
+   "lch": [
+    9.85,
+    11.72,
+    155.1
+   ],
+   "zasieg": {
+    "powlekany": {
+     "granica": 74.0,
+     "miesci_sie": true,
+     "przekroczenie": 0.0
+    },
+    "niepowlekany": {
+     "granica": 52.0,
+     "miesci_sie": true,
+     "przekroczenie": 0.0
+    }
+   }
+  },
+  "krem 100 — podłoże": {
+   "hex": "#F3F1EB",
+   "lab": [
+    95.18,
+    -0.08,
+    3.15
+   ],
+   "lch": [
+    95.18,
+    3.15,
+    91.5
+   ],
+   "zasieg": {
+    "powlekany": {
+     "granica": 74.0,
+     "miesci_sie": true,
+     "przekroczenie": 0.0
+    },
+    "niepowlekany": {
+     "granica": 52.0,
+     "miesci_sie": true,
+     "przekroczenie": 0.0
+    }
+   }
+  },
+  "czerwień sygnału": {
+   "hex": "#C4392A",
+   "lab": [
+    46.12,
+    55.19,
+    42.2
+   ],
+   "lch": [
+    46.12,
+    69.47,
+    37.4
+   ],
+   "zasieg": {
+    "powlekany": {
+     "granica": 74.0,
+     "miesci_sie": true,
+     "przekroczenie": 0.0
+    },
+    "niepowlekany": {
+     "granica": 52.0,
+     "miesci_sie": false,
+     "przekroczenie": 17.5
+    }
+   }
+  }
+ },
+ "pary": [
+  {
+   "a": "zieleń 700 — znak i nagłówki",
+   "b": "zieleń 600 — marka",
+   "delta_e00": 9.78,
+   "rozroznialne": true
+  },
+  {
+   "a": "złoto 500 — akcent graficzny",
+   "b": "złoto 700 — akcent tekstowy",
+   "delta_e00": 10.88,
+   "rozroznialne": true
+  },
+  {
+   "a": "zieleń 700 — znak i nagłówki",
+   "b": "atrament 900 — pismo",
+   "delta_e00": 15.88,
+   "rozroznialne": true
+  },
+  {
+   "a": "zieleń 600 — marka",
+   "b": "atrament 900 — pismo",
+   "delta_e00": 24.78,
+   "rozroznialne": true
+  },
+  {
+   "a": "złoto 700 — akcent tekstowy",
+   "b": "czerwień sygnału",
+   "delta_e00": 27.57,
+   "rozroznialne": true
+  },
+  {
+   "a": "zieleń 600 — marka",
+   "b": "złoto 700 — akcent tekstowy",
+   "delta_e00": 28.66,
+   "rozroznialne": true
+  },
+  {
+   "a": "złoto 500 — akcent graficzny",
+   "b": "czerwień sygnału",
+   "delta_e00": 31.38,
+   "rozroznialne": true
+  },
+  {
+   "a": "zieleń 700 — znak i nagłówki",
+   "b": "złoto 700 — akcent tekstowy",
+   "delta_e00": 31.41,
+   "rozroznialne": true
+  },
+  {
+   "a": "złoto 500 — akcent graficzny",
+   "b": "krem 100 — podłoże",
+   "delta_e00": 32.82,
+   "rozroznialne": true
+  },
+  {
+   "a": "zieleń 600 — marka",
+   "b": "złoto 500 — akcent graficzny",
+   "delta_e00": 35.1,
+   "rozroznialne": true
+  },
+  {
+   "a": "złoto 700 — akcent tekstowy",
+   "b": "atrament 900 — pismo",
+   "delta_e00": 38.11,
+   "rozroznialne": true
+  },
+  {
+   "a": "złoto 700 — akcent tekstowy",
+   "b": "krem 100 — podłoże",
+   "delta_e00": 39.93,
+   "rozroznialne": true
+  },
+  {
+   "a": "zieleń 700 — znak i nagłówki",
+   "b": "złoto 500 — akcent graficzny",
+   "delta_e00": 40.32,
+   "rozroznialne": true
+  },
+  {
+   "a": "krem 100 — podłoże",
+   "b": "czerwień sygnału",
+   "delta_e00": 46.52,
+   "rozroznialne": true
+  },
+  {
+   "a": "złoto 500 — akcent graficzny",
+   "b": "atrament 900 — pismo",
+   "delta_e00": 48.19,
+   "rozroznialne": true
+  },
+  {
+   "a": "zieleń 600 — marka",
+   "b": "krem 100 — podłoże",
+   "delta_e00": 48.23,
+   "rozroznialne": true
+  },
+  {
+   "a": "atrament 900 — pismo",
+   "b": "czerwień sygnału",
+   "delta_e00": 48.83,
+   "rozroznialne": true
+  },
+  {
+   "a": "zieleń 700 — znak i nagłówki",
+   "b": "czerwień sygnału",
+   "delta_e00": 53.46,
+   "rozroznialne": true
+  },
+  {
+   "a": "zieleń 600 — marka",
+   "b": "czerwień sygnału",
+   "delta_e00": 54.03,
+   "rozroznialne": true
+  },
+  {
+   "a": "zieleń 700 — znak i nagłówki",
+   "b": "krem 100 — podłoże",
+   "delta_e00": 60.23,
+   "rozroznialne": true
+  },
+  {
+   "a": "atrament 900 — pismo",
+   "b": "krem 100 — podłoże",
+   "delta_e00": 84.59,
+   "rozroznialne": true
+  }
+ ],
+ "poza_zasiegiem": {
+  "powlekany": [],
+  "niepowlekany": [
+   "czerwień sygnału"
+  ]
+ },
+ "najblizsza_para": {
+  "a": "zieleń 700 — znak i nagłówki",
+  "b": "zieleń 600 — marka",
+  "delta_e00": 9.78,
+  "rozroznialne": true
+ },
+ "podmiany": {
+  "atrament zastąpiony czernią K100": {
+   "z": "#0C1F14",
+   "na": "#000000",
+   "delta_e00": 13.47,
+   "uwaga": "Atrament marki jest zielonkawy (a* ujemne). Czysta czerń gubi ten odcień."
+  },
+  "krem zastąpiony bielą papieru": {
+   "z": "#F3F1EB",
+   "na": "#FFFFFF",
+   "delta_e00": 4.08,
+   "uwaga": "Krem to wybór papieru, nie zadruk. Zalanie arkusza farbą kremową kosztuje farbę i daje inny wynik niż papier o tej barwie."
+  }
+ }
+}

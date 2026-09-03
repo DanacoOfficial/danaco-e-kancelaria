@@ -1,0 +1,351 @@
+{
+ "zasada": "Pięć pozycji w pasku. Każdy cel serwisu ma dokładnie jedną nazwę i dokładnie jedno miejsce w drzewie. Poziom 3 nie trafia do paska — mieszka w menu rozwijanym albo w mapie serwisu.",
+ "pasek": [
+  {
+   "nr": 1,
+   "etykieta": "Jak to działa",
+   "adres": "/jak-to-dziala",
+   "typ": "menu",
+   "sens": "Zanim ktoś zapłaci, chce wiedzieć, co dostanie i skąd to się bierze.",
+   "grupy": [
+    {
+     "tytul": "Przebieg",
+     "pozycje": [
+      {
+       "e": "Jak to działa",
+       "a": "/jak-to-dziala",
+       "o": "Trzy kroki od dokumentu do pisma"
+      },
+      {
+       "e": "Przykład analizy",
+       "a": "/przyklad-analizy",
+       "o": "Pełny wynik na prawdziwej sprawie"
+      },
+      {
+       "e": "Jakie sprawy",
+       "a": "/jakie-sprawy",
+       "o": "Zakres — i czego nie robimy"
+      }
+     ]
+    },
+    {
+     "tytul": "Zaufanie",
+     "pozycje": [
+      {
+       "e": "Ochrona danych",
+       "a": "/ochrona-danych",
+       "o": "Gdzie leżą dokumenty i jak długo"
+      },
+      {
+       "e": "Licencja",
+       "a": "/licencja",
+       "o": "Czyje jest pismo, które dostajesz"
+      },
+      {
+       "e": "O nas",
+       "a": "/o-nas",
+       "o": "Kto za tym stoi"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "nr": 2,
+   "etykieta": "Sprawy",
+   "adres": "/uslugi",
+   "typ": "menu",
+   "sens": "Wejście po problemie, nie po nazwie produktu. Najliczniejsza gałąź serwisu.",
+   "grupy": [
+    {
+     "tytul": "Po rodzaju sprawy",
+     "pozycje": [
+      {
+       "e": "Wszystkie usługi",
+       "a": "/uslugi",
+       "o": "Pełny katalog"
+      },
+      {
+       "e": "Jakie sprawy",
+       "a": "/jakie-sprawy",
+       "o": "Wykaz dziedzin"
+      },
+      {
+       "e": "Pomoc prawna",
+       "a": "/zgloszenie",
+       "o": "Zgłoszenie sprawy"
+      }
+     ]
+    },
+    {
+     "tytul": "Po miejscu",
+     "pozycje": [
+      {
+       "e": "Miasta",
+       "a": "/miasta",
+       "o": "15 stron lokalnych — Warszawa, Kraków, Wrocław…"
+      }
+     ]
+    },
+    {
+     "tytul": "Dla organizacji",
+     "pozycje": [
+      {
+       "e": "Dla firm",
+       "a": "/dla-firm",
+       "o": "Obsługa przedsiębiorstw"
+      },
+      {
+       "e": "Dla kancelarii",
+       "a": "/dla-kancelarii",
+       "o": "Współpraca z kancelariami"
+      },
+      {
+       "e": "Strefa dla mediów",
+       "a": "/dla-mediow",
+       "o": "Materiały prasowe"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "nr": 3,
+   "etykieta": "Wiedza",
+   "adres": "/porady",
+   "typ": "menu",
+   "sens": "Cztery zasoby treściowe rozproszone dziś po pasku i stopce. Jedna gałąź, jedna nazwa.",
+   "grupy": [
+    {
+     "tytul": "Dla czytającego",
+     "pozycje": [
+      {
+       "e": "Poradniki prawne",
+       "a": "/porady",
+       "o": "Wyjaśnienia krok po kroku"
+      },
+      {
+       "e": "Legal Atlas",
+       "a": "/legal-atlas",
+       "o": "Mapa dziedzin prawa"
+      }
+     ]
+    },
+    {
+     "tytul": "Dla szukającego podstawy",
+     "pozycje": [
+      {
+       "e": "Biblioteka Precedensów",
+       "a": "/precedensy",
+       "o": "Orzeczenia z sygnaturami"
+      },
+      {
+       "e": "Roadmap",
+       "a": "/wkrotce",
+       "o": "LexArena, Pro Bono Layer — w budowie"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "nr": 4,
+   "etykieta": "Cennik",
+   "adres": "/cennik",
+   "typ": "odnosnik",
+   "sens": "Cena to jedno pytanie i jedna odpowiedź — menu byłoby tu przeszkodą. Promocje wchodzą jako sekcja tej strony, nie jako osobna pozycja paska.",
+   "grupy": [
+    {
+     "tytul": "Na stronie",
+     "pozycje": [
+      {
+       "e": "Cennik",
+       "a": "/cennik",
+       "o": "Stawki i limity"
+      },
+      {
+       "e": "Promocje",
+       "a": "/promocje",
+       "o": "Sekcja na stronie cennika, przekierowanie zachowane"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "nr": 5,
+   "etykieta": "Kontakt",
+   "adres": "/kontakt",
+   "typ": "odnosnik",
+   "sens": "Pozycja, której dziś w pasku nie ma — a jest pierwszą rzeczą, jakiej szuka ktoś niepewny.",
+   "grupy": [
+    {
+     "tytul": "Na stronie",
+     "pozycje": [
+      {
+       "e": "Kontakt",
+       "a": "/kontakt",
+       "o": "Formularz, adres, godziny"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "prawa_strona": [
+  {
+   "e": "Zaloguj",
+   "a": "/zaloguj",
+   "rola": "wtorna",
+   "widoczna_od": 480,
+   "uwaga": "Po zalogowaniu zamienia się w Moje sprawy → /panel. Nigdy oba naraz."
+  },
+  {
+   "e": "Moje sprawy",
+   "a": "/panel",
+   "rola": "wtorna",
+   "widoczna_od": 480,
+   "uwaga": "Wariant pozycji Zaloguj po zalogowaniu — nie osobne miejsce w pasku.",
+   "tylko_zalogowany": true
+  },
+  {
+   "e": "Rozpocznij analizę",
+   "a": "/zgloszenie",
+   "rola": "glowna",
+   "widoczna_od": 0,
+   "uwaga": "Jedyny przycisk wypełniony złotem w całym pasku. Widoczny na każdej szerokości, także 360 px."
+  }
+ ],
+ "usuniete_z_paska": [
+  {
+   "e": "Dla firm",
+   "gdzie": "Sprawy → Dla organizacji",
+   "powod": "segment odbiorcy, nie zadanie — nie zasługuje na miejsce w pasku"
+  },
+  {
+   "e": "Legal Atlas",
+   "gdzie": "Wiedza → Dla czytającego",
+   "powod": "zasób treściowy obok trzech innych; osobno w pasku sugeruje, że jest ważniejszy"
+  },
+  {
+   "e": "Legal Hub",
+   "gdzie": "wycofana",
+   "powod": "pozycja bez adresu i bez strony docelowej — nazwa marketingowa bez celu"
+  },
+  {
+   "e": "Promocje",
+   "gdzie": "Cennik",
+   "powod": "cena i rabat to jedno pytanie użytkownika"
+  },
+  {
+   "e": "Strefa Kancelarii",
+   "gdzie": "Sprawy → Dla organizacji",
+   "powod": "trzecia nazwa tego samego celu /dla-kancelarii"
+  },
+  {
+   "e": "Moje sprawy",
+   "gdzie": "prawa strona paska, po zalogowaniu",
+   "powod": "stan konta, nie dział serwisu"
+  }
+ ],
+ "stopka": [
+  {
+   "tytul": "Platforma",
+   "pozycje": [
+    "/zgloszenie",
+    "/jak-to-dziala",
+    "/cennik",
+    "/jakie-sprawy",
+    "/uslugi",
+    "/przyklad-analizy"
+   ]
+  },
+  {
+   "tytul": "Wiedza",
+   "pozycje": [
+    "/porady",
+    "/precedensy",
+    "/legal-atlas",
+    "/wkrotce",
+    "/lexarena",
+    "/pro-bono"
+   ]
+  },
+  {
+   "tytul": "Dla organizacji",
+   "pozycje": [
+    "/dla-firm",
+    "/dla-kancelarii",
+    "/dla-mediow"
+   ]
+  },
+  {
+   "tytul": "Firma",
+   "pozycje": [
+    "/o-nas",
+    "/kontakt"
+   ]
+  },
+  {
+   "tytul": "Miasta",
+   "pozycje": [
+    "/miasta/warszawa",
+    "/miasta/krakow",
+    "/miasta/wroclaw",
+    "/miasta/poznan",
+    "/miasta/gdansk",
+    "/miasta/lodz",
+    "/miasta/katowice",
+    "/miasta/szczecin",
+    "/miasta/lublin",
+    "/miasta/bydgoszcz",
+    "/miasta/bialystok",
+    "/miasta/czestochowa",
+    "/miasta/torun",
+    "/miasta/gdynia",
+    "/miasta/radom"
+   ]
+  },
+  {
+   "tytul": "Warunki",
+   "pozycje": [
+    "/regulamin",
+    "/owu",
+    "/polityka-prywatnosci",
+    "/polityka-cookies",
+    "/rodo",
+    "/licencja",
+    "/prawa-autorskie",
+    "/odstapienie-od-umowy",
+    "/reklamacje",
+    "/ochrona-danych"
+   ]
+  }
+ ],
+ "punkty_zlamania": [
+  {
+   "od": 0,
+   "do": 767,
+   "pasek": "znak + Rozpocznij analizę + przycisk menu (48×48)",
+   "menu": "pełnoekranowe, jedna kolumna, sekcje rozwijane"
+  },
+  {
+   "od": 768,
+   "do": 1023,
+   "pasek": "znak + Rozpocznij analizę + Zaloguj + przycisk menu",
+   "menu": "panel z prawej, 420 px"
+  },
+  {
+   "od": 1024,
+   "do": 1279,
+   "pasek": "znak + 5 pozycji + Zaloguj + Rozpocznij analizę",
+   "menu": "rozwijane pod pozycją, szerokość treści"
+  },
+  {
+   "od": 1280,
+   "do": null,
+   "pasek": "jak wyżej, szersze odstępy",
+   "menu": "mega-menu w siatce kolumn, wyrównane do siatki strony"
+  }
+ ]
+}

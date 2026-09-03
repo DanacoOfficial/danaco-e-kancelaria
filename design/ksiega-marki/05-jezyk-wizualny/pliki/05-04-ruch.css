@@ -1,0 +1,27 @@
+/* ruch — cztery czasy, trzy krzywe */
+:root {
+  --czas-natychmiast: 0ms;
+  --czas-krotki: 150ms;
+  --czas-sredni: 250ms;
+  --czas-dlugi: 400ms;
+
+  --krzywa-domyslna: cubic-bezier(.4, 0, .2, 1);
+  --krzywa-wejscia: cubic-bezier(0, 0, .2, 1);
+  --krzywa-wyjscia: cubic-bezier(.4, 0, 1, 1);
+}
+
+/* wskazanie ogniska nigdy nie jest animowane */
+:focus-visible { transition-property: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+// ruch sterowany skryptem sprawdza to sam — reguła stylu go nie wyłączy:
+const bezRuchu = matchMedia('(prefers-reduced-motion: reduce)').matches;
+if (bezRuchu) element.style.opacity = '1';   // treść widoczna od razu

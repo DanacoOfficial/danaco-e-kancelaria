@@ -1,0 +1,18 @@
+{
+  "marka": {"nazwa": "e-kancelaria", "koncowka": ".app", "deskryptor": "Kancelaria pomocy prawnej online"},
+  "cennik": {"analiza": "99 zł", "z_pismem": "249 zł", "demo": "0 zł", "czas": "15 min"},
+  "kampania": [
+    {"klucz":"nakaz","liczba":"14","jednostka":"dni","naglowek":["Termin biegnie.","Ty jeszcze nie."],
+     "krotki":["Masz","14 dni."],"podtytul":"Sprzeciw od nakazu zapłaty — analiza od 99 zł.","wezwanie":"Sprawdź sprawę"},
+    {"klucz":"windykacja","liczba":"3","jednostka":"lata","naglowek":["Roszczenie sprzed","trzech lat?"],
+     "krotki":["Może być","przedawnione."],"podtytul":"Sprawdź, zanim zapłacisz. Analiza od 99 zł.","wezwanie":"Sprawdź roszczenie"},
+    {"klucz":"praca","liczba":"21","jednostka":"dni","naglowek":["Zwolnienie bez","podania przyczyny?"],
+     "krotki":["Masz","21 dni."],"podtytul":"Odwołanie do sądu pracy — analiza od 99 zł.","wezwanie":"Sprawdź wypowiedzenie"}
+  ],
+  "formaty": [
+    {"n":"300x250","w":300,"h":250},{"n":"336x280","w":336,"h":280},{"n":"250x250","w":250,"h":250},
+    {"n":"300x600","w":300,"h":600},{"n":"160x600","w":160,"h":600},
+    {"n":"728x90","w":728,"h":90},{"n":"970x90","w":970,"h":90},{"n":"970x250","w":970,"h":250},
+    {"n":"320x50","w":320,"h":50},{"n":"320x100","w":320,"h":100},{"n":"1080x1080","w":1080,"h":1080}
+  ]
+}

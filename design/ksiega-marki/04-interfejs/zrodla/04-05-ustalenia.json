@@ -1,0 +1,49 @@
+{
+ "adres": "https://e-kancelaria.app/",
+ "metoda": "pomiar w przeglądarce (emulacja rzutni), 2026-09-03",
+ "uwaga_o_playwright": "Chromium w kontenerze nie utrzymuje tunelu przez proxy sesji (ws_closed_mid_exchange dla e-kancelaria.app:443); pomiary wykonano przeglądarką wbudowaną. Skrypt audyt-nawigacji.js pozostaje do uruchomienia po stronie zespołu.",
+ "pasek": {
+  "pozycji": 13,
+  "etykiety": [
+   {"etykieta": "(znak)", "adres": "/", "wysokosc": 36},
+   {"etykieta": "Jak to działa", "adres": "/jak-to-dziala", "wysokosc": 31},
+   {"etykieta": "Sprawy", "adres": null, "wysokosc": 31},
+   {"etykieta": "Porady", "adres": null, "wysokosc": 31},
+   {"etykieta": "Cennik", "adres": "/cennik", "wysokosc": 31},
+   {"etykieta": "Promocje", "adres": "/promocje", "wysokosc": 31},
+   {"etykieta": "Dla firm", "adres": "/dla-firm", "wysokosc": 31},
+   {"etykieta": "Legal Atlas", "adres": "/legal-atlas", "wysokosc": 31},
+   {"etykieta": "Moje sprawy", "adres": "/panel", "wysokosc": 31},
+   {"etykieta": "Legal Hub", "adres": null, "wysokosc": 31},
+   {"etykieta": "Zaloguj", "adres": "/zaloguj", "wysokosc": 38},
+   {"etykieta": "Strefa Kancelarii", "adres": "/dla-kancelarii", "wysokosc": 38},
+   {"etykieta": "Rozpocznij analizę", "adres": "/zgloszenie", "wysokosc": 40}
+  ],
+  "szerokosc_tresci_px": 1686,
+  "minimalna_rzutnia_px": 1790,
+  "widoczny_od_px": 1024,
+  "pozycji_ponizej_44px": 13
+ },
+ "przemiatanie": [
+  {"rzutnia": 1265, "scrollW": 1480, "nadmiar_strony": 215, "prawa_krawedz_paska": 1711, "poza_oknem": 446},
+  {"rzutnia": 1351, "scrollW": 1480, "nadmiar_strony": 129, "prawa_krawedz_paska": 1711, "poza_oknem": 360},
+  {"rzutnia": 1745, "scrollW": 1745, "nadmiar_strony": 0,   "prawa_krawedz_paska": 1783, "poza_oknem": 38},
+  {"rzutnia": 1905, "scrollW": 1905, "nadmiar_strony": 0,   "prawa_krawedz_paska": 1863, "poza_oknem": -42}
+ ],
+ "stopka": {
+  "kotwic_w_dom": 91,
+  "widocznych": 39,
+  "unikalnych_adresow": 37,
+  "grup": 5,
+  "duplikat_widoczny": "/zgloszenie (2x)",
+  "wniosek": "mapa serwisu renderowana dwukrotnie — osobny wariant dla wąskiej i szerokiej rzutni, oba w drzewie dokumentu"
+ },
+ "rozbieznosci_nazewnictwa": [
+  {"cel": "/panel", "w_pasku": "Moje sprawy", "gdzie_indziej": "Panel"},
+  {"cel": "/dla-kancelarii", "w_pasku": "Strefa Kancelarii", "w_stopce": "Dla kancelarii"},
+  {"cel": "/zgloszenie", "w_pasku": "Rozpocznij analizę", "w_stopce": "Pomoc prawna"}
+ ],
+ "bez_adresu": ["Sprawy", "Porady", "Legal Hub"],
+ "inwentarz_celow": 46,
+ "ramkowanie_zablokowane": "contentDocument niedostępny w iframe — nagłówek X-Frame-Options/frame-ancestors działa (ustalenie pozytywne)"
+}

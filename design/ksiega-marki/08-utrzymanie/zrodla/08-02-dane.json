@@ -1,0 +1,230 @@
+{
+ "zasada": "Kontrola, która tylko raportuje, jest opinią. Kontrola wpięta w bramę scalenia jest regułą. Różnica nie leży w kodzie, tylko w tym, czy wynik ujemny zatrzymuje pracę.",
+ "kontrole": [
+  {
+   "plik": "brama.py",
+   "co": "Wszystkie kontrole jednym poleceniem",
+   "jak": "Uruchamia komplet kontroli w katalogu roboczym albo w gotowym wydaniu — sam rozpoznaje układ — i zbiera ich wyniki w jedną tabelę. Każda kontrola wypisuje linię „PODSUMOWANIE:”, więc brama nie zgaduje, która linia wyjścia coś znaczy.",
+   "wynik": "Jeden kod wyjścia dla całego zestawu. Brama zamknięta = scalenie wstrzymane.",
+   "znalazlo": "Nic sama z siebie — i o to chodzi. Pięć kontroli to pięć poleceń, czyli pięć okazji, żeby o którejś zapomnieć. Jedno polecenie takiej okazji nie daje."
+  },
+  {
+   "plik": "kontrola-pakietu.cjs",
+   "co": "Układ, kontrast, pola dotykowe",
+   "jak": "Otwiera każdy dokument na czterech szerokościach rzutni i mierzy: przewijanie w bok, przycięcia tekstu, kontrast każdej pary tekst–podłoże, wysokość pól dotykowych.",
+   "wynik": "Kod wyjścia różny od zera przy jakiejkolwiek uwadze.",
+   "znalazlo": "11 z 24 dokumentów przy pierwszym przebiegu, w tym złote napisy 3,23 : 1 w papierze firmowym, podpisy 1,13 : 1 na pasku taksonomii, 8 tablic przewijających się w bok, 48 pól dotykowych poniżej progu w makiecie."
+  },
+  {
+   "plik": "spojnosc.py",
+   "co": "Zgodność liczb między rozdziałami",
+   "jak": "Czyta z każdego dokumentu cytowane stosunki kontrastu razem z parą barw, którą zdanie nazywa, i przelicza je z palety produkcyjnej. Osobno porównuje wartości wycofane — minimum offsetowe — z aktualnym pomiarem w wymiary.json.",
+   "wynik": "Kod wyjścia różny od zera przy rozbieżności albo przy stosunku bez wskazanej pary barw.",
+   "znalazlo": "Stare minimum offsetowe 4,19 mm w trzech miejscach rozdziału identyfikacji oraz sześć zdań, w których liczba kontrastu nie nazywała obu barw — „biel na nim”, „złoto na kremie” bez stopnia."
+  },
+  {
+   "plik": "siatka/zmierz.cjs",
+   "co": "Rytm pionowy dokumentów",
+   "jak": "Otwiera każdy dokument na rzutni 1440 px i mierzy wysokość wiersza oraz marginesy pionowe każdego bloku tekstu. Liczy, ile z nich ląduje na module 4 px i ile ma wiersz równy rytmowi 24 px.",
+   "wynik": "Zapisuje rytm.json; wynik wchodzi wprost do rozdziału 3.4.",
+   "znalazlo": "Że pakiet nie stosował własnej skali: na module lądowało 17,5 % bloków tekstu, bo tablice miały własne stopnie i interlinię podaną ilorazem. Po przepięciu powłoki na skala.json — 86,7 %."
+  },
+  {
+   "plik": "ikony/zmierz.py",
+   "co": "Geometria rodziny ikon",
+   "jak": "Rozkłada każdą ścieżkę arkusza ikon na odcinki i łuki. Sprawdza pole rysunku, margines bezpieczny, kąt każdego odcinka prostego i promień zaokrąglenia narożnika — osobno od łuków, które rysują kształt przedmiotu.",
+   "wynik": "Kod wyjścia różny od zera przy kącie spoza reguły bez wpisu w odstepstwa.json.",
+   "znalazlo": "Że reguła była napisana za szeroko: 21 ścieżek z kątem spoza 0/45/90 i dziewięć „złych” promieni okazało się w większości kształtem przedmiotu, nie usterką. Dwie ikony — lejek filtra i ptaszek potwierdzenia — były narysowane niedbale i zostały poprawione."
+  },
+  {
+   "plik": "tokeny/kopie.py",
+   "co": "Kopie palety tokenów",
+   "jak": "Szuka każdego pliku, który definiuje tokeny prymitywne u siebie zamiast sięgnąć do jednego źródła, i porównuje wartość po wartości. Rozróżnia trzy stany: plik wytworzony tym samym przebiegiem, wycinek skali publikowany przez rozdział i ręczną kopię, która zaczęła się rozjeżdżać.",
+   "wynik": "Kod wyjścia różny od zera przy kopii rozbieżnej.",
+   "znalazlo": "Że kopia palety cofnęła poprawkę: makieta odniesienia i dwa arkusze obok niej trzymały --przycisk-glowny-tlo-hover w wartości sprzed naprawy, więc dokument wzorcowy pokazywał stan, który nie przechodzi progu. Do tego dwie różne krzywe ruchu pod tą samą nazwą — w tokenach odbicie ze sprężyną, w rozdziale 5.4 miękkie dojście."
+  },
+  {
+   "plik": "sprawdz-render.cjs",
+   "co": "Czy strona faktycznie coś rysuje",
+   "jak": "Wczytuje dokument, zbiera błędy skryptu i konsoli, liczy elementy w korzeniu.",
+   "wynik": "Zgłasza pustą stronę i każdy błąd wykonania.",
+   "znalazlo": "Samodzielny podgląd prymitywów, który nie renderował nic przez kilka tur — a kontrola układu przechodziła, bo badała pustą stronę."
+  },
+  {
+   "plik": "tokeny/kontrola_tokenow.py",
+   "co": "Rozwiązywanie odwołań w tokenach",
+   "jak": "Przechodzi trzy warstwy tokenów i sprawdza, czy każde odwołanie prowadzi do istniejącej wartości.",
+   "wynik": "Wypisuje nierozwiązane odwołania.",
+   "znalazlo": "Nic — i to jest wynik: 98 tokenów w trzech warstwach rozwiązuje się w całości."
+  },
+  {
+   "plik": "barwy/walidator_kontrastu.py",
+   "co": "Pary barw ze skali",
+   "jak": "Liczy kontrast 24 par przy trzech progach i trzech wagach pisma.",
+   "wynik": "Kod wyjścia 1 blokuje scalenie.",
+   "znalazlo": "Złoto 500 na kremie 2,86 : 1 i obramowanie pola #D9D6CC na bieli 1,45 : 1 — dwie pary blokujące."
+  },
+  {
+   "plik": "jednobarwny/zmierz.py",
+   "co": "Najwęższy prześwit w znaku",
+   "jak": "Rasteryzuje znak i liczy transformatę odległości od farby.",
+   "wynik": "Podaje prześwit w jednostkach i w milimetrach dla wielkości druku.",
+   "znalazlo": "Prześwit 1,345 jednostki, przez co minimum offsetowe wzrosło z 4,19 do 8 mm."
+  },
+  {
+   "plik": "konstrukcja/zmierz.cjs",
+   "co": "Geometria znaku",
+   "jak": "Mierzy pola ścieżek w układzie rysunku, z uwzględnieniem przekształceń.",
+   "wynik": "Zapisuje geometrię do pliku, z którego liczą się pole ochronne i minima.",
+   "znalazlo": "Odchyłkę wyśrodkowania 0,005 jednostki — czyli potwierdzenie, że znak jest zbudowany precyzyjnie."
+  },
+  {
+   "plik": "poziomy/zmierz.cjs",
+   "co": "Geometria znaku poziomego z produkcji",
+   "jak": "Pobiera plik produkcyjny i mierzy jego elementy.",
+   "wynik": "Wykaz elementów z barwami i wymiarami.",
+   "znalazlo": "Kafel wbudowany w plik używany w pasku każdej strony."
+  },
+  {
+   "plik": "spolecznosci/wytworz.cjs",
+   "co": "Czy krój wczytał się przed wytworzeniem obrazu",
+   "jak": "Porównuje szerokość napisu w kroju docelowym i zapasowym.",
+   "wynik": "Przerywa wytwarzanie, gdy krój nie działa.",
+   "znalazlo": "Że document.fonts.check zwraca prawdę także wtedy, gdy arkusz krojów w ogóle się nie wczytał."
+  },
+  {
+   "plik": "wydanie.py",
+   "co": "Kolizje nazw w pakiecie wydawniczym",
+   "jak": "Buduje plan przeniesienia i sprawdza, czy dwa pliki nie trafiają pod jedną nazwę.",
+   "wynik": "Przerywa składanie wydania.",
+   "znalazlo": "Dwukrotnie: pliki buduj.py z dwóch rozdziałów jednego tomu oraz dwa dokumenty HTML z jednego katalogu."
+  },
+  {
+   "plik": "wdrozenie/zloz.py",
+   "co": "Arkusz wdrożeniowy i pokrycie odwołań",
+   "jak": "Skleja siedem części CSS z siedmiu rozdziałów w jeden arkusz i przy okazji sprawdza dwie rzeczy: czy któraś własność nie jest zdefiniowana dwa razy z różną wartością w tym samym selektorze i czy każde var(--x) ma gdzie sięgnąć. W gotowym wydaniu nie składa go od nowa, tylko sprawdza to, co dostał odbiorca.",
+   "wynik": "Kod wyjścia różny od zera przy kolizji albo odwołaniu w próżnię.",
+   "znalazlo": "Sześć odwołań w próżnię. Trzy z nich to kroje pisma: skala typograficzna odwoływała się do --kroj-ui, --kroj-display i --kroj-mono, których nikt nie definiował — kroje były jedyną częścią systemu bez tokenu. Odwołanie w próżnię nie wywala strony; element dostaje krój systemowy i widzi to tylko czytelnik."
+  },
+  {
+   "plik": "pochodzenie.py",
+   "co": "Pochodzenie liczb o serwisie",
+   "jak": "Dla każdego pliku pomiaru sprawdza, czy podaje metodę i datę, czy dokument pokazuje je czytelnikowi w metryczce i czy data w dokumencie zgadza się z tą w pliku pomiaru.",
+   "wynik": "Kod wyjścia różny od zera przy pomiarze bez widocznego pochodzenia.",
+   "znalazlo": "Że tylko dwa z dwunastu rozdziałów mówiły czytelnikowi, kiedy pomiar był robiony. Pomiar bez daty jest twierdzeniem, nie pomiarem: za rok nikt nie odróżni stanu sprzed przebudowy serwisu od stanu po niej."
+  },
+  {
+   "plik": "kreacje/sprawdz-format.py",
+   "co": "Format i waga kreacji reklamowych",
+   "jak": "Czyta nagłówek każdego pliku PNG i porównuje wymiar w pikselach z formatem w nazwie — sufiks @2x oznacza podwojenie. Sprawdza wagę pliku wysyłkowego wobec limitu 150 kB i to, czy dla każdego formatu istnieje wersja do wysyłki, a nie tylko podgląd.",
+   "wynik": "Kod wyjścia różny od zera przy niezgodnym wymiarze albo przekroczonej wadze.",
+   "znalazlo": "Że wszystkie kreacje miały dwukrotnie za duży wymiar: eksport robił zrzuty w podwójnej gęstości i nazywał je formatem sieci. Wyglądało dobrze na ekranie i nie nadawało się do wysyłki — sieć displayowa odrzuca taki plik bez komentarza. Po rozdzieleniu gęstości pakiet wiezie 120 plików: 60 w formacie sieci i 60 w podglądzie."
+  },
+  {
+   "plik": "duplikaty.py",
+   "co": "Ten sam plik pod dwiema nazwami",
+   "jak": "Liczy sumę SHA-256 treści każdego pliku pakietu i grupuje ścieżki o tej samej sumie. Pliki krótsze niż 64 bajty pomija — tam powtórzenie treści nic nie znaczy. Kopia dozwolona musi być wpisana w duplikaty-dopuszczone.json razem z powodem; skrypt nie zna żadnego wyjątku z góry i nie da się go uciszyć bez zapisania, dlaczego.",
+   "wynik": "Kod wyjścia różny od zera przy każdym niezadeklarowanym duplikacie.",
+   "znalazlo": "Pięć skryptów kontrolnych, które jechały w pakiecie dwa razy: raz jako źródło rozdziału, raz w 99-kontrola pod nazwą docelową. Oraz dwa obrazy podpisu pocztowego, które po zmianie konwencji nazw zostały w katalogu docelowym obok swoich następców. Dwie kopie nie rozjeżdżają się w dniu, w którym powstają — rozjeżdżają się wtedy, gdy ktoś poprawi jedną."
+  },
+  {
+   "plik": "odnosniki.py",
+   "co": "Martwe odnośniki w dokumentach",
+   "jak": "Rozwiązuje każdy href, src i url() z dokumentów HTML i CSS pakietu względem pliku, w którym leży — tak jak zrobi to przeglądarka — i sprawdza, czy wskazany plik istnieje. Pomija zasoby zewnętrzne (http, data:), kotwice w dokumencie i serwery malowania SVG url(#id), również zapisane z kodowaniem procentowym %23id. Wnętrza <script> nie skanuje.",
+   "wynik": "Kod wyjścia różny od zera przy każdym odnośniku wskazującym plik, którego nie ma.",
+   "znalazlo": "Nic w złożonym pakiecie — i o to chodzi. Kontrola powstała jako druga warstwa nad bramą: brama pilnuje odnośników w chwili składania, ta patrzy na gotowy pakiet oczami czytelnika, więc złapie obraz skopiowany bez aktualizacji ścieżki albo arkusz przeniesiony do innego działu."
+  },
+  {
+   "plik": "poprawnosc-znacznikow.py",
+   "co": "Poprawność strukturalna HTML, SVG i CSS",
+   "jak": "Parsuje każdy dokument HTML i sprawdza domknięcie kluczowych kontenerów oraz brak znaku zastępczego U+FFFD. Każdy plik SVG parsuje jako XML i sprawdza korzeń <svg> z układem współrzędnych — rozpoznając arkusz sprite (ukryty kontener z elementami <symbol>, każdy z własnym viewBox). Dla CSS liczy bilans nawiasów i domknięcie komentarzy.",
+   "wynik": "Kod wyjścia różny od zera przy niedomkniętym kontenerze, uszkodzonym kodowaniu albo niezbilansowanym CSS.",
+   "znalazlo": "Nic błędnego w gotowym pakiecie — 50 dokumentów, 18 plików SVG i 12 arkuszy przechodzi czysto. Przy dokładaniu walidacji SVG kontrola słusznie wskazała arkusz ikon jako wyjątek: to sprite z ukrytym kontenerem, więc rozpoznanie tego wzorca weszło do reguły zamiast do wyjątku w kodzie."
+  },
+  {
+   "plik": "zgodnosc-tokenow.py",
+   "co": "Zgodnosc JSON i CSS systemu tokenow",
+   "jak": "Pakiet wydaje tokeny w dwoch postaciach: tokeny.json (drzewo warstw prymityw, semantyka, komponent) i tokeny.css (plaskie custom properties). Kontrola mapuje kazda sciezke JSON na nazwe tokenu CSS i sprawdza wartosci: lisc prymitywny musi miec identyczna deklaracje, a lisc referencyjny (sciezka a.b) musi w CSS wskazywac ten sam token (var(--a-b)).",
+   "wynik": "Kod wyjscia rozny od zera, gdy ktorys lisc JSON nie ma odpowiednika w CSS albo wskazuje inna wartosc.",
+   "znalazlo": "Nic rozbieznego: 102 liscie JSON zgadzaja sie z 102 deklaracjami CSS (53 prymitywy literalnie, 49 referencji semantyki i komponentow). Kontrola kopii pilnuje kopii wobec kanonu; ta pilnuje, zeby sam kanon w dwoch formatach sie nie rozjechal."
+  },
+  {
+   "plik": "warianty-znaku.py",
+   "co": "Spojnosc geometrii wariantow znaku",
+   "jak": "Znak jest wydany w wariantach barwnych (jasny, ciemny, mono bialy, mono czarny) w kilku miejscach pakietu. Kontrola grupuje pliki roznizce sie tylko koncowka wariantu i porownuje ich geometrie: sciezki d, viewBox i zestaw ksztaltow. Atrybuty barwne pomija. Wariant ma byc ta sama litera w innym kolorze, nigdy innym rysunkiem.",
+   "wynik": "Kod wyjscia rozny od zera, gdy ktorys wariant ma inna geometrie niz reszta grupy.",
+   "znalazlo": "Nic rozjechanego: 3 grupy wariantow (znak podstawowy, poziomy, komunikacyjny) po 4 warianty maja identyczna geometrie. To typowy cichy blad pakietow znaku: ktos poprawia jeden plik i zapomina o reszcie, a znak zaczyna wygladac inaczej zaleznie od tla."
+  }
+ ],
+ "wyjatki": [
+  {
+   "atrybut": "data-kontrola=\"okaz-niezgodny\"",
+   "co": "Element pokazuje celowo złą parę barw.",
+   "gdzie": "Rozdział o fotografii, podgląd prymitywów."
+  },
+  {
+   "atrybut": "data-arkusz=\"A4\"",
+   "co": "Dokument do druku, nie widok ekranowy — nie sprawdzamy przewijania na wąskiej rzutni.",
+   "gdzie": "Papier firmowy, wzorzec analizy."
+  },
+  {
+   "atrybut": "data-pole-inline=\"true\"",
+   "co": "Odnośnik osadzony w zdaniu — wytyczna 2.5.5 go nie obejmuje.",
+   "gdzie": "Komponent wgrywania plików."
+  },
+  {
+   "atrybut": "(bez atrybutu)",
+   "co": "Element wyłączony i element ukryty wizualnie — wyjęte z definicji.",
+   "gdzie": "Wszędzie."
+  },
+  {
+   "atrybut": "meta name=\"wycofane\"",
+   "co": "Rozdział świadomie przytacza wartość zastąpioną, bo opisuje właśnie tę poprawkę.",
+   "gdzie": "Znak w druku jednobarwnym, rejestr rozbieżności."
+  },
+  {
+   "atrybut": "html data-arkusz=\"A4\"",
+   "co": "Arkusz do druku ma rytm mierzony w milimetrach, nie w module ekranowym.",
+   "gdzie": "Papier firmowy, wzorzec analizy — ten sam atrybut wyjmuje je z kontroli przewijania."
+  },
+  {
+   "atrybut": "ikony/odstepstwa.json",
+   "co": "Ikona łamie regułę kątów świadomie, bo tak wygląda rzecz, którą rysuje.",
+   "gdzie": "Trójkąt ostrzegawczy, naczółek sądu, ogonek dymka, litera W w skrócie formatu."
+  }
+ ],
+ "czego_nie_widzi": [
+  "Czy tekst jest prawdziwy. Kontrola sprawdza kontrast napisu, nie to, czy podstawa prawna się zgadza.",
+  "Czy układ ma sens. Strona może przejść wszystkie progi i nadal być nieczytelna.",
+  "Kolejności czytania i pułapki ogniska — to wymaga przejścia klawiaturą.",
+  "Zachowania czytnika ekranu. Obszar żywy da się wykryć, ale nie to, czy ogłasza właściwą rzecz.",
+  "Wydruku. Skala szarości i zachowanie na papierze wymagają podglądu wydruku."
+ ],
+ "brama": [
+  {
+   "krok": "Przed scaleniem",
+   "kiedy": "każda zmiana w pakiecie",
+   "co": "python3 brama.py"
+  },
+  {
+   "krok": "Kontrola lokalna",
+   "kiedy": "Przed wysłaniem zmiany",
+   "co": "node kontrola-pakietu.cjs plik"
+  },
+  {
+   "krok": "Kontrola gałęzi",
+   "kiedy": "Przy każdym scaleniu",
+   "co": "node kontrola-pakietu.cjs — wynik ujemny zatrzymuje"
+  },
+  {
+   "krok": "Kontrola wydania",
+   "kiedy": "Przed złożeniem pakietu",
+   "co": "python3 wydanie.py — przerywa przy kolizji nazw"
+  },
+  {
+   "krok": "Przegląd ręczny",
+   "kiedy": "Przy zmianie widoku",
+   "co": "Lista kontrolna z rozdziału 8.3, grupa druga"
+  }
+ ]
+}

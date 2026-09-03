@@ -1,0 +1,357 @@
+{
+ "tytul": "Księga marki e-kancelaria.app",
+ "podtytul": "Struktura pełnego opracowania — etap II",
+ "zasada": "Każdy rozdział ma źródło danych, skrypt wytwarzający i kontrolę maszynową. Rozdział bez kontroli nie wchodzi do księgi — bo nie da się sprawdzić, czy produkt się od niego nie oddalił.",
+ "tomy": [
+  {
+   "nr": "I",
+   "tytul": "Znak",
+   "opis": "Konstrukcja, warianty, pole ochronne, wielkości, zakazy.",
+   "rozdzialy": [
+    {
+     "nr": "1.1",
+     "tytul": "Konstrukcja i geometria",
+     "katalog": "konstrukcja",
+     "stan": "szkic"
+    },
+    {
+     "nr": "1.2",
+     "tytul": "Pole ochronne i wielkości minimalne",
+     "katalog": "konstrukcja",
+     "stan": "szkic"
+    },
+    {
+     "nr": "1.3",
+     "tytul": "Warianty barwne i podłoża",
+     "katalog": "konstrukcja",
+     "stan": "szkic"
+    },
+    {
+     "nr": "1.4",
+     "tytul": "Zakazy i przypadki graniczne",
+     "katalog": "konstrukcja",
+     "stan": "szkic"
+    },
+    {
+     "nr": "1.5",
+     "tytul": "Znak w układzie poziomym z sygnaturą",
+     "katalog": "poziomy",
+     "stan": "szkic"
+    },
+    {
+     "nr": "1.6",
+     "tytul": "Znak w druku jednobarwnym i w tłoczeniu",
+     "katalog": "jednobarwny",
+     "stan": "szkic"
+    },
+    {
+     "nr": "1.7",
+     "tytul": "Pieczęć i znak wodny dokumentu",
+     "katalog": "papier",
+     "stan": "częściowo"
+    }
+   ]
+  },
+  {
+   "nr": "II",
+   "tytul": "Barwa",
+   "opis": "Prymitywy, semantyka, kontrast, zachowanie na podłożach.",
+   "rozdzialy": [
+    {
+     "nr": "2.1",
+     "tytul": "Skala barw i prymitywy",
+     "katalog": "barwy",
+     "stan": "szkic"
+    },
+    {
+     "nr": "2.2",
+     "tytul": "Walidator kontrastu jako brama scalenia",
+     "katalog": "barwy",
+     "stan": "szkic"
+    },
+    {
+     "nr": "2.3",
+     "tytul": "Barwa semantyczna — stan, ryzyko, termin",
+     "katalog": "stany",
+     "stan": "szkic"
+    },
+    {
+     "nr": "2.4",
+     "tytul": "Barwa w druku — CMYK i Pantone",
+     "katalog": "druk",
+     "stan": "szkic"
+    },
+    {
+     "nr": "2.5",
+     "tytul": "Tryb ciemny",
+     "katalog": "ciemny",
+     "stan": "szkic"
+    }
+   ]
+  },
+  {
+   "nr": "III",
+   "tytul": "Typografia i przestrzeń",
+   "opis": "Skala, rytm, odstępy, promienie, wyniesienie.",
+   "rozdzialy": [
+    {
+     "nr": "3.1",
+     "tytul": "Skala typograficzna i rytm pionowy",
+     "katalog": "typografia",
+     "stan": "szkic"
+    },
+    {
+     "nr": "3.2",
+     "tytul": "Kroje, wagi i wczytywanie",
+     "katalog": "typografia",
+     "stan": "szkic"
+    },
+    {
+     "nr": "3.3",
+     "tytul": "Miara wiersza i łamanie",
+     "katalog": "typografia",
+     "stan": "szkic"
+    },
+    {
+     "nr": "3.4",
+     "tytul": "Siatka bazowa i punkty złamania",
+     "katalog": "siatka",
+     "stan": "szkic"
+    },
+    {
+     "nr": "3.5",
+     "tytul": "Odstępy, promienie i wyniesienie",
+     "katalog": "przestrzen",
+     "stan": "szkic"
+    },
+    {
+     "nr": "3.6",
+     "tytul": "Typografia dokumentu drukowanego",
+     "katalog": "dokument",
+     "stan": "szkic"
+    }
+   ]
+  },
+  {
+   "nr": "IV",
+   "tytul": "Interfejs",
+   "opis": "Prymitywy, stany, warstwy, ognisko, nawigacja.",
+   "rozdzialy": [
+    {
+     "nr": "4.1",
+     "tytul": "Biblioteka prymitywów",
+     "katalog": "prymitywy",
+     "stan": "szkic"
+    },
+    {
+     "nr": "4.2",
+     "tytul": "Stany widoku i brzmienie komunikatów",
+     "katalog": "stany",
+     "stan": "szkic"
+    },
+    {
+     "nr": "4.3",
+     "tytul": "Warstwy i kolejność nakładania",
+     "katalog": "warstwy",
+     "stan": "szkic"
+    },
+    {
+     "nr": "4.4",
+     "tytul": "Ognisko klawiatury i obsługa bez myszy",
+     "katalog": "ognisko",
+     "stan": "szkic"
+    },
+    {
+     "nr": "4.5",
+     "tytul": "Architektura informacji i nawigacja",
+     "katalog": "nawigacja",
+     "stan": "szkic"
+    },
+    {
+     "nr": "4.6",
+     "tytul": "Wzorzec ładowania widoku",
+     "katalog": "wzorzec",
+     "stan": "szkic"
+    },
+    {
+     "nr": "4.7",
+     "tytul": "Ścieżka zgłoszenia sprawy",
+     "katalog": "sciezka",
+     "stan": "szkic"
+    },
+    {
+     "nr": "4.8",
+     "tytul": "Ikony — zestaw i zasady rysowania",
+     "katalog": "ikony",
+     "stan": "szkic"
+    },
+    {
+     "nr": "4.9",
+     "tytul": "Makieta odniesienia",
+     "katalog": "makieta",
+     "stan": "szkic"
+    },
+    {
+     "nr": "4.10",
+     "tytul": "Formularze i walidacja",
+     "katalog": "formularze",
+     "stan": "szkic"
+    },
+    {
+     "nr": "4.11",
+     "tytul": "Tabele danych i listy spraw",
+     "katalog": "tabele",
+     "stan": "szkic"
+    }
+   ]
+  },
+  {
+   "nr": "V",
+   "tytul": "Język wizualny",
+   "opis": "Fotografia, ilustracja, grafika informacyjna.",
+   "rozdzialy": [
+    {
+     "nr": "5.1",
+     "tytul": "Fotografia — duotone i pomiar apli",
+     "katalog": "fotografia",
+     "stan": "szkic"
+    },
+    {
+     "nr": "5.2",
+     "tytul": "Grafika informacyjna — jak rysować dane",
+     "katalog": "grafika",
+     "stan": "szkic"
+    },
+    {
+     "nr": "5.3",
+     "tytul": "Ornament i giloszowanie",
+     "katalog": "ornament",
+     "stan": "szkic"
+    },
+    {
+     "nr": "5.4",
+     "tytul": "Ruch i przejścia",
+     "katalog": "ruch",
+     "stan": "szkic"
+    }
+   ]
+  },
+  {
+   "nr": "VI",
+   "tytul": "Dokumenty i identyfikacja",
+   "opis": "Papier firmowy, pismo procesowe, wynik analizy.",
+   "rozdzialy": [
+    {
+     "nr": "6.1",
+     "tytul": "Papier firmowy",
+     "katalog": "papier",
+     "stan": "szkic"
+    },
+    {
+     "nr": "6.2",
+     "tytul": "Wzorzec analizy sytuacji prawnej",
+     "katalog": "dokument",
+     "stan": "szkic"
+    },
+    {
+     "nr": "6.3",
+     "tytul": "Wynik analizy — wersja ekranowa i do druku",
+     "katalog": "wynik",
+     "stan": "szkic"
+    },
+    {
+     "nr": "6.4",
+     "tytul": "Wizytówka, koperta, teczka",
+     "katalog": "identyfikacja",
+     "stan": "szkic"
+    },
+    {
+     "nr": "6.5",
+     "tytul": "Podpis poczty elektronicznej",
+     "katalog": "podpis",
+     "stan": "szkic"
+    }
+   ]
+  },
+  {
+   "nr": "VII",
+   "tytul": "Komunikacja",
+   "opis": "Kreacje reklamowe, strony lokalne, kampania.",
+   "rozdzialy": [
+    {
+     "nr": "7.1",
+     "tytul": "Kreacje reklamowe — generowanie i dopasowanie",
+     "katalog": "kreacje",
+     "stan": "szkic"
+    },
+    {
+     "nr": "7.2",
+     "tytul": "Strony kampanijne i lokalne",
+     "katalog": "landing",
+     "stan": "szkic"
+    },
+    {
+     "nr": "7.3",
+     "tytul": "Koncept kampanii",
+     "katalog": "kampania",
+     "stan": "szkic"
+    },
+    {
+     "nr": "7.4",
+     "tytul": "Taksonomia treści i nazewnictwo",
+     "katalog": "taksonomia",
+     "stan": "szkic"
+    },
+    {
+     "nr": "7.5",
+     "tytul": "Materiały prasowe",
+     "katalog": "prasa",
+     "stan": "szkic"
+    },
+    {
+     "nr": "7.6",
+     "tytul": "Media społecznościowe — formaty i rytm",
+     "katalog": "spolecznosci",
+     "stan": "szkic"
+    }
+   ]
+  },
+  {
+   "nr": "VIII",
+   "tytul": "Utrzymanie",
+   "opis": "Tokeny, kontrole, przegląd, migracja.",
+   "rozdzialy": [
+    {
+     "nr": "8.1",
+     "tytul": "Tokeny — trzy warstwy i reguły odwołań",
+     "katalog": "tokeny",
+     "stan": "szkic"
+    },
+    {
+     "nr": "8.2",
+     "tytul": "Kontrole maszynowe jako brama scalenia",
+     "katalog": "kontrole",
+     "stan": "szkic"
+    },
+    {
+     "nr": "8.3",
+     "tytul": "Lista kontrolna przeglądu",
+     "katalog": "przeglad",
+     "stan": "szkic"
+    },
+    {
+     "nr": "8.4",
+     "tytul": "Plan migracji kodu zastanego",
+     "katalog": "migracja",
+     "stan": "szkic"
+    },
+    {
+     "nr": "8.5",
+     "tytul": "Rejestr rozbieżności i decyzji",
+     "katalog": "rejestr",
+     "stan": "szkic"
+    }
+   ]
+  }
+ ]
+}

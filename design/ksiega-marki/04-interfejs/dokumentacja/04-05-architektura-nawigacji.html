@@ -1,0 +1,288 @@
+<!doctype html><html lang="pl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Architektura informacji i nawigacja</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600&family=Plus+Jakarta+Sans:wght@400;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{--krem:#F3F1EB;--biel:#fff;--pow2:#F8F7F3;--atrament:#0C1F14;--zielen700:#1A4D2E;--zielen600:#2D6B48;
+--zielen400:#4FA87D;--zloto:#AE8A38;--zlotoC:#8C6F2D;--zlotoT:#6E5724;--linia:#E8E5DD;--linia2:#D9D6CC;
+--tekst2:#4A5C52;--tekst3:#5F7168;--blad:#C4392A;
+--ui:"Plus Jakarta Sans",system-ui,sans-serif;--display:"Cormorant Garamond",Georgia,serif;--mono:"JetBrains Mono",monospace}
+*{box-sizing:border-box;margin:0}
+body{background:var(--krem);color:var(--atrament);font-family:var(--ui);font-size:15px;line-height:1.55}
+.owij{max-width:1080px;margin:0 auto;padding:48px 28px 96px}
+h1{font-family:var(--display);font-size:44px;font-weight:600;letter-spacing:-.02em;text-wrap:balance}
+h2{font-family:var(--display);font-size:27px;font-weight:600;text-wrap:balance}
+h4{font-family:var(--display);font-size:19px;font-weight:600}
+.nad{font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--zlotoT)}
+.lead{max-width:68ch;color:var(--tekst2);margin-top:12px}
+section{margin-block-start:46px;border-top:1px solid var(--linia);padding-block-start:26px}
+code{font-family:var(--mono);font-size:12px;color:var(--tekst3)}
+table{border-collapse:collapse;width:100%;margin-top:20px;font-size:14px;background:var(--biel)}
+th,td{text-align:left;padding:11px;border-bottom:1px solid var(--linia);vertical-align:top}
+th{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--tekst3)}
+td.zle{color:var(--blad)}
+td.dobra-t{color:var(--zielen700);font-weight:600}
+.mono{font-family:var(--mono);font-size:12.5px}
+.przewin{overflow-x:auto}
+
+/* ── wykres przemiatania ─────────────────────────────────────────── */
+.wykres{margin-top:24px;background:var(--biel);border:1px solid var(--linia);border-radius:16px;
+  padding:26px 24px 18px;overflow-x:auto}
+.wykres-tresc{min-width:560px}
+.wiersz{display:grid;grid-template-columns:66px minmax(0,1fr) 74px 118px;gap:14px;align-items:center;
+  padding:9px 0;border-top:1px solid var(--linia)}
+.wiersz:first-child{border-top:0}
+.wiersz .etyk{font-family:var(--mono);font-size:12px;color:var(--tekst3);font-variant-numeric:tabular-nums}
+.tor{position:relative;height:26px}
+.okno{position:absolute;inset-block:0;left:0;border:1px dashed var(--linia2);
+  border-radius:5px;background:transparent}
+.okno::after{content:"";position:absolute;right:-1px;inset-block:-4px;width:2px;background:var(--tekst3)}
+.okno span{position:absolute;right:8px;top:50%;transform:translateY(-50%);
+  font-family:var(--mono);font-size:8.5px;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--tekst3);background:var(--biel);padding:0 4px;z-index:3}
+.tresc{position:absolute;top:9px;left:0;height:8px;border-radius:2px;z-index:1}
+.tresc.za{background:var(--blad);opacity:.85}
+.tresc.ok{background:var(--zielen600)}
+.licz{font-family:var(--mono);font-size:12.5px;text-align:right;font-variant-numeric:tabular-nums}
+.licz.zla{color:var(--blad);font-weight:600}
+.licz.dobra{color:var(--zielen700)}
+.licz2{font-size:12px;color:var(--tekst3)}
+.os{position:relative;height:16px;margin-top:6px;margin-left:80px;margin-right:206px;min-width:0}
+.os span{position:absolute;transform:translateX(-50%);font-family:var(--mono);font-size:9.5px;color:var(--tekst3)}
+.legenda{display:flex;gap:18px;flex-wrap:wrap;margin-top:14px;font-size:12px;color:var(--tekst3)}
+.legenda i{width:22px;height:8px;border-radius:2px;display:inline-block;margin-right:6px;vertical-align:middle}
+
+/* ── paski ───────────────────────────────────────────────────────── */
+.pasek{background:var(--biel);border:1px solid var(--linia);border-radius:14px;padding:12px 16px;
+  display:flex;align-items:center;gap:10px;margin-top:16px;overflow-x:auto}
+.pasek--ciemny{background:var(--atrament);border-color:rgba(243,241,235,.14)}
+.pasek.pasek--ciemny li{color:rgba(243,241,235,.88)}
+.pasek.pasek--ciemny .nr{color:#EAD79B}
+.pasek.pasek--ciemny i{color:rgba(243,241,235,.62)}
+.pasek.pasek--ciemny li.wtorna{border-color:rgba(243,241,235,.28)}
+.pasek.pasek--ciemny li.glowna{background:var(--zloto);color:var(--atrament)}
+.pasek ul{list-style:none;padding:0;margin:0;display:flex;gap:8px;align-items:center}
+.pasek li{font-size:13.5px;white-space:nowrap;padding:6px 10px;border-radius:8px;color:var(--tekst2)}
+.pasek--dzis li{position:relative;padding-bottom:6px}
+.pasek--dzis li b{display:block;font-family:var(--mono);font-size:9px;font-weight:500;color:var(--blad);
+  letter-spacing:.06em}
+.pasek--dzis li.pusty{color:var(--blad)}
+.pasek--dzis li.pusty::after{content:" bez adresu";font-family:var(--mono);font-size:9px}
+.pasek .nr{font-family:var(--mono);font-size:9px;color:var(--zlotoT);margin-right:6px;vertical-align:2px}
+.pasek i{font-style:normal;font-size:10px;margin-left:5px;color:var(--tekst3)}
+.pasek .rozp{margin-left:auto}
+.pasek li.pr{min-height:44px;display:flex;align-items:center}
+.pasek li.glowna{background:var(--zlotoC);color:#fff;font-weight:600;padding-inline:18px}
+.pasek li.wtorna{border:1px solid var(--linia2)}
+.podpis{font-size:12.5px;color:var(--tekst3);margin-top:8px}
+
+/* ── mega-menu ───────────────────────────────────────────────────── */
+.menu{background:var(--biel);border:1px solid var(--linia);border-radius:16px;overflow:hidden;
+  box-shadow:0 18px 44px -28px rgba(12,31,20,.42)}
+.menu-glowa{padding:20px 24px 16px;border-bottom:1px solid var(--linia);background:var(--pow2)}
+.menu-glowa p{margin-top:6px;font-size:13.5px;color:var(--tekst2);max-width:62ch}
+.menu-kolumny{display:grid;gap:0;grid-template-columns:repeat(auto-fit,minmax(min(100%,236px),1fr))}
+.kol{padding:20px 24px;border-left:1px solid var(--linia)}
+.kol:first-child{border-left:0}
+.glowa{font-family:var(--mono);font-size:9.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--tekst3)}
+.kol ul{list-style:none;padding:0;margin:14px 0 0;display:flex;flex-direction:column;gap:14px}
+.kol li{display:flex;flex-direction:column;gap:2px;min-height:44px;justify-content:center}
+.kol b{font-size:14px;font-weight:600}
+.kol span{font-size:12.5px;color:var(--tekst2);line-height:1.4}
+.kol code{font-size:10.5px;color:var(--zlotoT);opacity:.8}
+.menusiatka{display:grid;gap:18px;margin-top:22px}
+
+/* ── mapa serwisu ────────────────────────────────────────────────── */
+.mapa{background:var(--atrament);color:var(--krem);border-radius:18px;padding:30px 28px;margin-top:22px;
+  display:grid;gap:26px;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}
+.mapa .glowa{color:rgba(243,241,235,.5)}
+.skol ul{list-style:none;padding:0;margin:12px 0 0;display:flex;flex-direction:column;gap:8px}
+.skol li{font-size:13px;color:rgba(243,241,235,.82)}
+.kol--miasta ul{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px 12px}
+.mapa-stopa{grid-column:1/-1;border-top:1px solid rgba(243,241,235,.14);padding-top:16px;
+  font-size:12.5px;color:rgba(243,241,235,.62);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+
+.karty{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));margin-top:22px}
+.karta{background:var(--biel);border:1px solid var(--linia);border-radius:16px;padding:22px}
+.karta .liczba{font-family:var(--display);font-size:38px;font-weight:600;line-height:1;
+  font-variant-numeric:tabular-nums}
+.karta .liczba.zla{color:var(--blad)}
+.karta p{font-size:13px;color:var(--tekst2);margin-top:8px}
+.karta .glowa{margin-bottom:10px}
+.uwaga{background:var(--biel);border-left:3px solid var(--zlotoC);padding:18px 20px;margin-top:20px;
+  font-size:14px;color:var(--tekst2);line-height:1.6}
+@media (prefers-reduced-motion:no-preference){*{scroll-behavior:smooth}}
+</style></head><body><div class="owij">
+
+<div class="nad">Tablica A · 08 — szkic roboczy</div>
+<h1>Architektura informacji i nawigacja</h1>
+<p class="lead">Pasek górny ma dziś trzynaście pozycji i potrzebuje 1686 px na samą treść.
+Pokazuje się od 1024 px. Między tymi dwiema liczbami leży niemal każdy laptop w Polsce —
+i na każdym z nich strona przewija się w bok. Ta tablica pokazuje pomiar, a potem
+proponuje pięć pozycji zamiast trzynastu.</p>
+
+<div class="karty">
+  <div class="karta"><div class="glowa">Pozycje paska</div>
+    <div class="liczba zla">13</div><p>Wszystkie trzynaście niższe niż 44 px — najniższe mają 31 px.
+    WCAG 2.5.5 wymaga 44 px, 2.5.8 dopuszcza 24 px jako minimum bezwzględne.</p></div>
+  <div class="karta"><div class="glowa">Minimalna rzutnia</div>
+    <div class="liczba zla">1790</div><p>Poniżej tej szerokości pasek nie mieści się w oknie.
+    Widoczny jest jednak już od 1024 px.</p></div>
+  <div class="karta"><div class="glowa">Kotwice w stopce</div>
+    <div class="liczba zla">91</div><p>Na 37 celów.
+    Mapa serwisu jest w drzewie dokumentu dwa razy — osobno dla wąskiej i szerokiej rzutni.</p></div>
+  <div class="karta"><div class="glowa">Celów w serwisie</div>
+    <div class="liczba">46</div><p>Tyle adresów da się osiągnąć z paska i stopki.
+    Ta liczba się nie zmienia — zmienia się to, ile z nich walczy o miejsce w pierwszym rzędzie.</p></div>
+</div>
+
+<section>
+<div class="nad">Pomiar</div><h2>Pasek nie mieści się na żadnym typowym laptopie</h2>
+<p class="lead">Każdy wiersz to jeden pomiar w przeglądarce: szara ramka to okno, belka pod nią to
+rzeczywista szerokość zajmowana przez pasek. Czerwona belka wystaje poza okno.</p>
+<div class="wykres"><div class="wykres-tresc">
+<div class="wiersz">
+  <div class="etyk">1265 px</div>
+  <div class="tor">
+    <div class="okno" style="width:29.33%"><span>rzutnia</span></div>
+    <div class="tresc za" style="width:72.21%"></div>
+  </div>
+  <div class="licz zla">+446 px</div>
+  <div class="licz2">przewija 215 px</div>
+</div>
+<div class="wiersz">
+  <div class="etyk">1351 px</div>
+  <div class="tor">
+    <div class="okno" style="width:37.60%"><span>rzutnia</span></div>
+    <div class="tresc za" style="width:72.21%"></div>
+  </div>
+  <div class="licz zla">+360 px</div>
+  <div class="licz2">przewija 129 px</div>
+</div>
+<div class="wiersz">
+  <div class="etyk">1745 px</div>
+  <div class="tor">
+    <div class="okno" style="width:75.48%"><span>rzutnia</span></div>
+    <div class="tresc za" style="width:79.13%"></div>
+  </div>
+  <div class="licz zla">+38 px</div>
+  <div class="licz2">bez przewijania</div>
+</div>
+<div class="wiersz">
+  <div class="etyk">1905 px</div>
+  <div class="tor">
+    <div class="okno" style="width:90.87%"><span>rzutnia</span></div>
+    <div class="tresc ok" style="width:86.83%"></div>
+  </div>
+  <div class="licz dobra">-42 px</div>
+  <div class="licz2">bez przewijania</div>
+</div><div class="os"><span style="left:6.15%">1024</span><span style="left:30.77%">1280</span><span style="left:46.15%">1440</span><span style="left:61.54%">1600</span><span style="left:79.81%">1790</span><span style="left:92.31%">1920</span></div>
+<div class="legenda">
+  <span><i style="border:1px dashed var(--linia2);height:12px;border-radius:3px"></i>szerokość okna</span>
+  <span><i style="background:var(--zielen600)"></i>pasek mieści się</span>
+  <span><i style="background:var(--blad);opacity:.85"></i>pasek wystaje poza okno</span>
+</div>
+</div></div>
+<div class="uwaga">Pomiar wykonano przeglądarką z emulacją rzutni; skrypt
+<code>audyt-nawigacji.js</code> powtarza go bezobsługowo na trzynastu szerokościach
+i zapisuje <code>ustalenia.json</code>, z którego czyta ten dokument. Chromium w środowisku
+roboczym nie utrzymywał połączenia przez pośrednik sesji, więc liczby powyżej pochodzą
+z pomiaru w przeglądarce — skrypt zostaje w pakiecie do uruchomienia po stronie zespołu.
+Osobne, pozytywne ustalenie: serwis nie daje się osadzić w ramce, więc nagłówek
+zabezpieczający przed przechwyceniem kliknięć działa.</div>
+</section>
+
+<section>
+<div class="nad">Stan zastany</div><h2>Trzynaście pozycji, trzy bez celu</h2>
+<div class="pasek pasek--dzis"><svg viewBox="4 4 56 56" width="28" height="28" style="flex:none" aria-hidden="true"><path d="M 11 8 H 53 A 3 3 0 0 1 56 11 V 53 A 3 3 0 0 1 53 56 H 11 A 3 3 0 0 1 8 53 V 11 A 3 3 0 0 1 11 8 Z" fill="none" stroke="#8C6F2D" stroke-width="2.2" stroke-linejoin="round"/><path transform="translate(17.00,44.58)" d="M7.16 0.42Q4.87 0.42 3.26 -0.53Q1.66 -1.48 0.83 -3.05Q0 -4.62 0 -6.42Q0 -8.5 1.02 -10.2Q2.05 -11.89 3.85 -12.91Q5.64 -13.94 7.97 -13.94Q10.05 -13.94 11.31 -12.98Q12.56 -12.03 12.56 -9.88Q12.56 -9.42 12.49 -9.1Q12.42 -8.78 12.17 -8.78H8.78Q8.86 -10.8 8.4 -12.01Q7.94 -13.23 6.63 -13.23Q5.22 -13.23 4.39 -11.78Q3.56 -10.34 3.56 -7.94Q3.56 -5.89 4.2 -4.41Q4.83 -2.93 6.07 -2.12Q7.3 -1.31 9.1 -1.31Q10.16 -1.31 10.88 -1.57Q11.61 -1.83 12.49 -2.29Q12.56 -2.36 12.68 -2.22Q12.81 -2.08 12.74 -1.98Q11.43 -0.67 10.07 -0.12Q8.71 0.42 7.16 0.42ZM2.33 -8.75 2.29 -9.42 10.02 -9.56V-8.78Z" fill="#8C6F2D"/><path transform="translate(29.36,44.58)" d="M0.73 0Q0.66 0 0.66 -0.21Q0.66 -0.42 0.73 -0.42Q1.83 -0.42 2.23 -0.93Q2.64 -1.45 2.64 -2.86V-20.78Q2.64 -21.98 2.43 -22.53Q2.22 -23.07 1.62 -23.07Q1.12 -23.07 0.28 -22.69Q0.17 -22.65 0.06 -22.86Q-0.04 -23.07 0.03 -23.11L5.18 -25.54Q5.28 -25.58 5.36 -25.58Q5.53 -25.58 5.73 -25.42Q5.92 -25.26 5.92 -25.12V-2.86Q5.92 -1.45 6.33 -0.93Q6.73 -0.42 7.83 -0.42Q7.97 -0.42 7.97 -0.21Q7.97 0 7.83 0Q7.12 0 6.22 -0.04Q5.32 -0.07 4.3 -0.07Q3.27 -0.07 2.36 -0.04Q1.44 0 0.73 0ZM9.62 0Q9.52 0 9.52 -0.21Q9.52 -0.42 9.62 -0.42Q10.58 -0.42 10.82 -0.85Q11.07 -1.27 10.61 -1.87L6.34 -7.34L8.74 -9.17L13.68 -2.86Q14.7 -1.55 15.64 -0.99Q16.57 -0.42 17.53 -0.42Q17.63 -0.42 17.63 -0.21Q17.63 0 17.53 0Q16.82 0 15.9 -0.04Q14.99 -0.07 13.96 -0.07Q12.55 -0.07 11.51 -0.04Q10.47 0 9.62 0ZM4.65 -5.26 4.44 -5.82 9.2 -10.41Q10.19 -11.32 10.1 -12.26Q10.01 -13.19 8.78 -13.19Q8.71 -13.19 8.71 -13.41Q8.71 -13.62 8.78 -13.62Q9.69 -13.62 10.63 -13.58Q11.56 -13.55 13.15 -13.55Q14.6 -13.55 15.46 -13.58Q16.33 -13.62 17.1 -13.62Q17.21 -13.62 17.21 -13.41Q17.21 -13.19 17.1 -13.19Q16.22 -13.19 15 -12.89Q13.79 -12.59 12.52 -11.94Q11.25 -11.29 10.12 -10.23Z" fill="#1A4D2E"/></svg><ul><li class="">Jak to działa<b>31 px</b></li><li class="pusty">Sprawy<b>31 px</b></li><li class="pusty">Porady<b>31 px</b></li><li class="">Cennik<b>31 px</b></li><li class="">Promocje<b>31 px</b></li><li class="">Dla firm<b>31 px</b></li><li class="">Legal Atlas<b>31 px</b></li><li class="">Moje sprawy<b>31 px</b></li><li class="pusty">Legal Hub<b>31 px</b></li><li class="">Zaloguj<b>38 px</b></li><li class="">Strefa Kancelarii<b>38 px</b></li><li class="">Rozpocznij analizę<b>40 px</b></li></ul></div>
+<p class="podpis">Pod każdą pozycją zmierzona wysokość pola dotykowego. Sprawy, Porady i Legal Hub
+nie mają adresu — są przyciskami menu; Legal Hub nie prowadzi też do żadnej strony.</p>
+<div class="przewin"><table>
+<tr><th>Pozycja</th><th>Nowe miejsce</th><th>Dlaczego nie w pasku</th></tr>
+<tr><td class="zle">Dla firm</td><td>Sprawy → Dla organizacji</td><td>segment odbiorcy, nie zadanie — nie zasługuje na miejsce w pasku</td></tr><tr><td class="zle">Legal Atlas</td><td>Wiedza → Dla czytającego</td><td>zasób treściowy obok trzech innych; osobno w pasku sugeruje, że jest ważniejszy</td></tr><tr><td class="zle">Legal Hub</td><td>wycofana</td><td>pozycja bez adresu i bez strony docelowej — nazwa marketingowa bez celu</td></tr><tr><td class="zle">Promocje</td><td>Cennik</td><td>cena i rabat to jedno pytanie użytkownika</td></tr><tr><td class="zle">Strefa Kancelarii</td><td>Sprawy → Dla organizacji</td><td>trzecia nazwa tego samego celu /dla-kancelarii</td></tr><tr><td class="zle">Moje sprawy</td><td>prawa strona paska, po zalogowaniu</td><td>stan konta, nie dział serwisu</td></tr>
+</table></div>
+</section>
+
+<section>
+<div class="nad">Nazewnictwo</div><h2>Jeden cel, jedna nazwa</h2>
+<p class="lead">Trzy adresy noszą dziś po dwie nazwy zależnie od tego, gdzie stoi odnośnik.
+Użytkownik nie wie, że „Strefa Kancelarii" i „Dla kancelarii" to ta sama strona — sprawdza obie.</p>
+<div class="przewin"><table>
+<tr><th>Adres</th><th>W pasku</th><th>Gdzie indziej</th><th>Nazwa obowiązująca</th></tr>
+<tr><td><code>/panel</code></td><td class="zle">Moje sprawy</td><td class="zle">Panel</td><td class="dobra-t">Moje sprawy</td></tr><tr><td><code>/dla-kancelarii</code></td><td class="zle">Strefa Kancelarii</td><td class="zle">Dla kancelarii</td><td class="dobra-t">Dla kancelarii</td></tr><tr><td><code>/zgloszenie</code></td><td class="zle">Rozpocznij analizę</td><td class="zle">Pomoc prawna</td><td class="dobra-t">Pomoc prawna</td></tr>
+</table></div>
+<div class="uwaga">Reguła do księgi: nazwa celu jest własnością celu, nie miejsca, w którym stoi odnośnik.
+Zmiana nazwy to zmiana w jednym pliku danych, nie w siedmiu szablonach.</div>
+</section>
+
+<section>
+<div class="nad">Propozycja</div><h2>Pięć pozycji i jedno działanie</h2>
+<div class="pasek"><svg viewBox="4 4 56 56" width="28" height="28" style="flex:none" aria-hidden="true"><path d="M 11 8 H 53 A 3 3 0 0 1 56 11 V 53 A 3 3 0 0 1 53 56 H 11 A 3 3 0 0 1 8 53 V 11 A 3 3 0 0 1 11 8 Z" fill="none" stroke="#8C6F2D" stroke-width="2.2" stroke-linejoin="round"/><path transform="translate(17.00,44.58)" d="M7.16 0.42Q4.87 0.42 3.26 -0.53Q1.66 -1.48 0.83 -3.05Q0 -4.62 0 -6.42Q0 -8.5 1.02 -10.2Q2.05 -11.89 3.85 -12.91Q5.64 -13.94 7.97 -13.94Q10.05 -13.94 11.31 -12.98Q12.56 -12.03 12.56 -9.88Q12.56 -9.42 12.49 -9.1Q12.42 -8.78 12.17 -8.78H8.78Q8.86 -10.8 8.4 -12.01Q7.94 -13.23 6.63 -13.23Q5.22 -13.23 4.39 -11.78Q3.56 -10.34 3.56 -7.94Q3.56 -5.89 4.2 -4.41Q4.83 -2.93 6.07 -2.12Q7.3 -1.31 9.1 -1.31Q10.16 -1.31 10.88 -1.57Q11.61 -1.83 12.49 -2.29Q12.56 -2.36 12.68 -2.22Q12.81 -2.08 12.74 -1.98Q11.43 -0.67 10.07 -0.12Q8.71 0.42 7.16 0.42ZM2.33 -8.75 2.29 -9.42 10.02 -9.56V-8.78Z" fill="#8C6F2D"/><path transform="translate(29.36,44.58)" d="M0.73 0Q0.66 0 0.66 -0.21Q0.66 -0.42 0.73 -0.42Q1.83 -0.42 2.23 -0.93Q2.64 -1.45 2.64 -2.86V-20.78Q2.64 -21.98 2.43 -22.53Q2.22 -23.07 1.62 -23.07Q1.12 -23.07 0.28 -22.69Q0.17 -22.65 0.06 -22.86Q-0.04 -23.07 0.03 -23.11L5.18 -25.54Q5.28 -25.58 5.36 -25.58Q5.53 -25.58 5.73 -25.42Q5.92 -25.26 5.92 -25.12V-2.86Q5.92 -1.45 6.33 -0.93Q6.73 -0.42 7.83 -0.42Q7.97 -0.42 7.97 -0.21Q7.97 0 7.83 0Q7.12 0 6.22 -0.04Q5.32 -0.07 4.3 -0.07Q3.27 -0.07 2.36 -0.04Q1.44 0 0.73 0ZM9.62 0Q9.52 0 9.52 -0.21Q9.52 -0.42 9.62 -0.42Q10.58 -0.42 10.82 -0.85Q11.07 -1.27 10.61 -1.87L6.34 -7.34L8.74 -9.17L13.68 -2.86Q14.7 -1.55 15.64 -0.99Q16.57 -0.42 17.53 -0.42Q17.63 -0.42 17.63 -0.21Q17.63 0 17.53 0Q16.82 0 15.9 -0.04Q14.99 -0.07 13.96 -0.07Q12.55 -0.07 11.51 -0.04Q10.47 0 9.62 0ZM4.65 -5.26 4.44 -5.82 9.2 -10.41Q10.19 -11.32 10.1 -12.26Q10.01 -13.19 8.78 -13.19Q8.71 -13.19 8.71 -13.41Q8.71 -13.62 8.78 -13.62Q9.69 -13.62 10.63 -13.58Q11.56 -13.55 13.15 -13.55Q14.6 -13.55 15.46 -13.58Q16.33 -13.62 17.1 -13.62Q17.21 -13.62 17.21 -13.41Q17.21 -13.19 17.1 -13.19Q16.22 -13.19 15 -12.89Q13.79 -12.59 12.52 -11.94Q11.25 -11.29 10.12 -10.23Z" fill="#1A4D2E"/></svg><ul><li><span class="nr">1</span>Jak to działa<i>▾</i></li><li><span class="nr">2</span>Sprawy<i>▾</i></li><li><span class="nr">3</span>Wiedza<i>▾</i></li><li><span class="nr">4</span>Cennik</li><li><span class="nr">5</span>Kontakt</li></ul>
+  <ul class="rozp"><li class="pr wtorna">Zaloguj</li><li class="pr glowna">Rozpocznij analizę</li></ul></div>
+<div class="pasek pasek--ciemny"><svg viewBox="4 4 56 56" width="28" height="28" style="flex:none" aria-hidden="true"><path d="M 11 8 H 53 A 3 3 0 0 1 56 11 V 53 A 3 3 0 0 1 53 56 H 11 A 3 3 0 0 1 8 53 V 11 A 3 3 0 0 1 11 8 Z" fill="none" stroke="#AE8A38" stroke-width="2.2" stroke-linejoin="round"/><path transform="translate(17.00,44.58)" d="M7.16 0.42Q4.87 0.42 3.26 -0.53Q1.66 -1.48 0.83 -3.05Q0 -4.62 0 -6.42Q0 -8.5 1.02 -10.2Q2.05 -11.89 3.85 -12.91Q5.64 -13.94 7.97 -13.94Q10.05 -13.94 11.31 -12.98Q12.56 -12.03 12.56 -9.88Q12.56 -9.42 12.49 -9.1Q12.42 -8.78 12.17 -8.78H8.78Q8.86 -10.8 8.4 -12.01Q7.94 -13.23 6.63 -13.23Q5.22 -13.23 4.39 -11.78Q3.56 -10.34 3.56 -7.94Q3.56 -5.89 4.2 -4.41Q4.83 -2.93 6.07 -2.12Q7.3 -1.31 9.1 -1.31Q10.16 -1.31 10.88 -1.57Q11.61 -1.83 12.49 -2.29Q12.56 -2.36 12.68 -2.22Q12.81 -2.08 12.74 -1.98Q11.43 -0.67 10.07 -0.12Q8.71 0.42 7.16 0.42ZM2.33 -8.75 2.29 -9.42 10.02 -9.56V-8.78Z" fill="#AE8A38"/><path transform="translate(29.36,44.58)" d="M0.73 0Q0.66 0 0.66 -0.21Q0.66 -0.42 0.73 -0.42Q1.83 -0.42 2.23 -0.93Q2.64 -1.45 2.64 -2.86V-20.78Q2.64 -21.98 2.43 -22.53Q2.22 -23.07 1.62 -23.07Q1.12 -23.07 0.28 -22.69Q0.17 -22.65 0.06 -22.86Q-0.04 -23.07 0.03 -23.11L5.18 -25.54Q5.28 -25.58 5.36 -25.58Q5.53 -25.58 5.73 -25.42Q5.92 -25.26 5.92 -25.12V-2.86Q5.92 -1.45 6.33 -0.93Q6.73 -0.42 7.83 -0.42Q7.97 -0.42 7.97 -0.21Q7.97 0 7.83 0Q7.12 0 6.22 -0.04Q5.32 -0.07 4.3 -0.07Q3.27 -0.07 2.36 -0.04Q1.44 0 0.73 0ZM9.62 0Q9.52 0 9.52 -0.21Q9.52 -0.42 9.62 -0.42Q10.58 -0.42 10.82 -0.85Q11.07 -1.27 10.61 -1.87L6.34 -7.34L8.74 -9.17L13.68 -2.86Q14.7 -1.55 15.64 -0.99Q16.57 -0.42 17.53 -0.42Q17.63 -0.42 17.63 -0.21Q17.63 0 17.53 0Q16.82 0 15.9 -0.04Q14.99 -0.07 13.96 -0.07Q12.55 -0.07 11.51 -0.04Q10.47 0 9.62 0ZM4.65 -5.26 4.44 -5.82 9.2 -10.41Q10.19 -11.32 10.1 -12.26Q10.01 -13.19 8.78 -13.19Q8.71 -13.19 8.71 -13.41Q8.71 -13.62 8.78 -13.62Q9.69 -13.62 10.63 -13.58Q11.56 -13.55 13.15 -13.55Q14.6 -13.55 15.46 -13.58Q16.33 -13.62 17.1 -13.62Q17.21 -13.62 17.21 -13.41Q17.21 -13.19 17.1 -13.19Q16.22 -13.19 15 -12.89Q13.79 -12.59 12.52 -11.94Q11.25 -11.29 10.12 -10.23Z" fill="#F3F1EB"/></svg><ul><li><span class="nr">1</span>Jak to działa<i>▾</i></li><li><span class="nr">2</span>Sprawy<i>▾</i></li><li><span class="nr">3</span>Wiedza<i>▾</i></li><li><span class="nr">4</span>Cennik</li><li><span class="nr">5</span>Kontakt</li></ul>
+  <ul class="rozp"><li class="pr wtorna">Zaloguj</li><li class="pr glowna">Rozpocznij analizę</li></ul></div>
+<p class="podpis">Ten sam pasek na tle jasnym i ciemnym. Znak w obu wersjach bez kafla —
+na jasnym tle złoto w stopniu 700, na ciemnym złoto bazowe.
+Trzy pozycje otwierają menu, dwie prowadzą wprost do strony.
+„Rozpocznij analizę" jest jedynym polem wypełnionym złotem w całym pasku.</p>
+</section>
+
+<section>
+<div class="nad">Poziom drugi</div><h2>Menu rozwijane pokazuje sens, nie tylko listę</h2>
+<p class="lead">Każda pozycja z menu ma zdanie wyjaśniające, po co tam wchodzić. Pole każdego
+odnośnika ma co najmniej 44 px wysokości — to samo, co wymusza księga na przyciskach.</p>
+<div class="menusiatka">
+<div class="menu">
+  <div class="menu-glowa"><span class="nad">Jak to działa</span>
+    <p>Zanim ktoś zapłaci, chce wiedzieć, co dostanie i skąd to się bierze.</p></div>
+  <div class="menu-kolumny"><div class="kol"><div class="glowa">Przebieg</div><ul><li><b>Jak to działa</b><span>Trzy kroki od dokumentu do pisma</span><code>/jak-to-dziala</code></li><li><b>Przykład analizy</b><span>Pełny wynik na prawdziwej sprawie</span><code>/przyklad-analizy</code></li><li><b>Jakie sprawy</b><span>Zakres — i czego nie robimy</span><code>/jakie-sprawy</code></li></ul></div><div class="kol"><div class="glowa">Zaufanie</div><ul><li><b>Ochrona danych</b><span>Gdzie leżą dokumenty i jak długo</span><code>/ochrona-danych</code></li><li><b>Licencja</b><span>Czyje jest pismo, które dostajesz</span><code>/licencja</code></li><li><b>O nas</b><span>Kto za tym stoi</span><code>/o-nas</code></li></ul></div></div>
+</div>
+<div class="menu">
+  <div class="menu-glowa"><span class="nad">Sprawy</span>
+    <p>Wejście po problemie, nie po nazwie produktu. Najliczniejsza gałąź serwisu.</p></div>
+  <div class="menu-kolumny"><div class="kol"><div class="glowa">Po rodzaju sprawy</div><ul><li><b>Wszystkie usługi</b><span>Pełny katalog</span><code>/uslugi</code></li><li><b>Jakie sprawy</b><span>Wykaz dziedzin</span><code>/jakie-sprawy</code></li><li><b>Pomoc prawna</b><span>Zgłoszenie sprawy</span><code>/zgloszenie</code></li></ul></div><div class="kol"><div class="glowa">Po miejscu</div><ul><li><b>Miasta</b><span>15 stron lokalnych — Warszawa, Kraków, Wrocław…</span><code>/miasta</code></li></ul></div><div class="kol"><div class="glowa">Dla organizacji</div><ul><li><b>Dla firm</b><span>Obsługa przedsiębiorstw</span><code>/dla-firm</code></li><li><b>Dla kancelarii</b><span>Współpraca z kancelariami</span><code>/dla-kancelarii</code></li><li><b>Strefa dla mediów</b><span>Materiały prasowe</span><code>/dla-mediow</code></li></ul></div></div>
+</div>
+<div class="menu">
+  <div class="menu-glowa"><span class="nad">Wiedza</span>
+    <p>Cztery zasoby treściowe rozproszone dziś po pasku i stopce. Jedna gałąź, jedna nazwa.</p></div>
+  <div class="menu-kolumny"><div class="kol"><div class="glowa">Dla czytającego</div><ul><li><b>Poradniki prawne</b><span>Wyjaśnienia krok po kroku</span><code>/porady</code></li><li><b>Legal Atlas</b><span>Mapa dziedzin prawa</span><code>/legal-atlas</code></li></ul></div><div class="kol"><div class="glowa">Dla szukającego podstawy</div><ul><li><b>Biblioteka Precedensów</b><span>Orzeczenia z sygnaturami</span><code>/precedensy</code></li><li><b>Roadmap</b><span>LexArena, Pro Bono Layer — w budowie</span><code>/wkrotce</code></li></ul></div></div>
+</div>
+</div>
+</section>
+
+<section>
+<div class="nad">Punkty złamania</div><h2>Cztery zachowania, nie jedno</h2>
+<p class="lead">Dziś pasek ma dwa stany: schowany i za szeroki. Poniżej cztery — z gwarancją,
+że „Rozpocznij analizę" jest widoczne na każdej szerokości, łącznie z 360 px.</p>
+<div class="przewin"><table>
+<tr><th>Szerokość</th><th>Pasek</th><th>Menu</th></tr>
+<tr><td class="mono">0–767 px</td><td>znak + Rozpocznij analizę + przycisk menu (48×48)</td><td>pełnoekranowe, jedna kolumna, sekcje rozwijane</td></tr><tr><td class="mono">768–1023 px</td><td>znak + Rozpocznij analizę + Zaloguj + przycisk menu</td><td>panel z prawej, 420 px</td></tr><tr><td class="mono">1024–1279 px</td><td>znak + 5 pozycji + Zaloguj + Rozpocznij analizę</td><td>rozwijane pod pozycją, szerokość treści</td></tr><tr><td class="mono">od 1280 px</td><td>jak wyżej, szersze odstępy</td><td>mega-menu w siatce kolumn, wyrównane do siatki strony</td></tr>
+</table></div>
+</section>
+
+<section>
+<div class="nad">Mapa serwisu</div><h2>Sześć grup, 42 celów, jeden render</h2>
+<p class="lead">Ta sama mapa na każdej szerokości — kolumny układa siatka, nie drugi zestaw znaczników.
+Znika 49 nadmiarowych kotwic z drzewa dokumentu.</p>
+<div class="mapa">
+<div class="skol"><div class="glowa">Platforma</div><ul><li>Pomoc prawna</li><li>Jak to działa</li><li>Cennik</li><li>Jakie sprawy</li><li>Wszystkie usługi</li><li>Przykład analizy</li></ul></div><div class="skol"><div class="glowa">Wiedza</div><ul><li>Poradniki prawne</li><li>Biblioteka Precedensów</li><li>Legal Atlas</li><li>Roadmap</li><li>LexArena</li><li>Pro Bono Layer</li></ul></div><div class="skol"><div class="glowa">Dla organizacji</div><ul><li>Dla firm</li><li>Dla kancelarii</li><li>Strefa dla mediów</li></ul></div><div class="skol"><div class="glowa">Firma</div><ul><li>O nas</li><li>Kontakt</li></ul></div><div class="skol kol--miasta"><div class="glowa">Miasta</div><ul><li>Warszawa</li><li>Kraków</li><li>Wrocław</li><li>Poznań</li><li>Gdańsk</li><li>Łódź</li><li>Katowice</li><li>Szczecin</li><li>Lublin</li><li>Bydgoszcz</li><li>Białystok</li><li>Częstochowa</li><li>Toruń</li><li>Gdynia</li><li>Radom</li></ul></div><div class="skol"><div class="glowa">Warunki</div><ul><li>Regulamin</li><li>OWU</li><li>Polityka prywatności</li><li>Polityka cookies</li><li>Klauzula RODO</li><li>Licencja</li><li>Prawa autorskie</li><li>Odstąpienie od umowy</li><li>Reklamacje</li><li>Ochrona danych</li></ul></div>
+<div class="mapa-stopa"><svg viewBox="4 4 56 56" width="28" height="28" style="flex:none" aria-hidden="true"><path d="M 11 8 H 53 A 3 3 0 0 1 56 11 V 53 A 3 3 0 0 1 53 56 H 11 A 3 3 0 0 1 8 53 V 11 A 3 3 0 0 1 11 8 Z" fill="none" stroke="#AE8A38" stroke-width="2.2" stroke-linejoin="round"/><path transform="translate(17.00,44.58)" d="M7.16 0.42Q4.87 0.42 3.26 -0.53Q1.66 -1.48 0.83 -3.05Q0 -4.62 0 -6.42Q0 -8.5 1.02 -10.2Q2.05 -11.89 3.85 -12.91Q5.64 -13.94 7.97 -13.94Q10.05 -13.94 11.31 -12.98Q12.56 -12.03 12.56 -9.88Q12.56 -9.42 12.49 -9.1Q12.42 -8.78 12.17 -8.78H8.78Q8.86 -10.8 8.4 -12.01Q7.94 -13.23 6.63 -13.23Q5.22 -13.23 4.39 -11.78Q3.56 -10.34 3.56 -7.94Q3.56 -5.89 4.2 -4.41Q4.83 -2.93 6.07 -2.12Q7.3 -1.31 9.1 -1.31Q10.16 -1.31 10.88 -1.57Q11.61 -1.83 12.49 -2.29Q12.56 -2.36 12.68 -2.22Q12.81 -2.08 12.74 -1.98Q11.43 -0.67 10.07 -0.12Q8.71 0.42 7.16 0.42ZM2.33 -8.75 2.29 -9.42 10.02 -9.56V-8.78Z" fill="#AE8A38"/><path transform="translate(29.36,44.58)" d="M0.73 0Q0.66 0 0.66 -0.21Q0.66 -0.42 0.73 -0.42Q1.83 -0.42 2.23 -0.93Q2.64 -1.45 2.64 -2.86V-20.78Q2.64 -21.98 2.43 -22.53Q2.22 -23.07 1.62 -23.07Q1.12 -23.07 0.28 -22.69Q0.17 -22.65 0.06 -22.86Q-0.04 -23.07 0.03 -23.11L5.18 -25.54Q5.28 -25.58 5.36 -25.58Q5.53 -25.58 5.73 -25.42Q5.92 -25.26 5.92 -25.12V-2.86Q5.92 -1.45 6.33 -0.93Q6.73 -0.42 7.83 -0.42Q7.97 -0.42 7.97 -0.21Q7.97 0 7.83 0Q7.12 0 6.22 -0.04Q5.32 -0.07 4.3 -0.07Q3.27 -0.07 2.36 -0.04Q1.44 0 0.73 0ZM9.62 0Q9.52 0 9.52 -0.21Q9.52 -0.42 9.62 -0.42Q10.58 -0.42 10.82 -0.85Q11.07 -1.27 10.61 -1.87L6.34 -7.34L8.74 -9.17L13.68 -2.86Q14.7 -1.55 15.64 -0.99Q16.57 -0.42 17.53 -0.42Q17.63 -0.42 17.63 -0.21Q17.63 0 17.53 0Q16.82 0 15.9 -0.04Q14.99 -0.07 13.96 -0.07Q12.55 -0.07 11.51 -0.04Q10.47 0 9.62 0ZM4.65 -5.26 4.44 -5.82 9.2 -10.41Q10.19 -11.32 10.1 -12.26Q10.01 -13.19 8.78 -13.19Q8.71 -13.19 8.71 -13.41Q8.71 -13.62 8.78 -13.62Q9.69 -13.62 10.63 -13.58Q11.56 -13.55 13.15 -13.55Q14.6 -13.55 15.46 -13.58Q16.33 -13.62 17.1 -13.62Q17.21 -13.62 17.21 -13.41Q17.21 -13.19 17.1 -13.19Q16.22 -13.19 15 -12.89Q13.79 -12.59 12.52 -11.94Q11.25 -11.29 10.12 -10.23Z" fill="#F3F1EB"/></svg><span>Grupa „Warunki" zbiera dzisiejsze „Polityka" i „Pomoc" —
+dziesięć dokumentów, których nikt nie szuka osobno.</span></div>
+</div>
+</section>
+
+<section>
+<div class="nad">Do rozstrzygnięcia</div><h2>Trzy decyzje właściciela marki</h2>
+<div class="przewin"><table>
+<tr><th>Rzecz</th><th>Ustalenie</th></tr>
+<tr><td>Legal Hub</td><td>Pozycja w pasku bez adresu i bez strony. Propozycja: wycofać z paska
+do czasu, aż powstanie strona; jeśli ma zostać, potrzebny jest cel i opis.</td></tr>
+<tr><td>Legal Atlas</td><td>Zejście do gałęzi Wiedza obniża jego widoczność. Jeśli to produkt,
+a nie zasób treściowy, wraca do paska — ale wtedy coś innego musi z niego zejść.</td></tr>
+<tr><td>Miasta</td><td>Piętnaście stron lokalnych trzyma dziś całą kolumnę stopki.
+Propozycja: strona zbiorcza <code>/miasta</code> w menu Sprawy, pełna lista tylko w mapie serwisu.</td></tr>
+</table></div>
+</section>
+
+<div class="metryczka"><dl><dt>metoda</dt><dd>pomiar w przeglądarce (emulacja rzutni)</dd><dt>data pomiaru</dt><dd class="mono">2026-09-03</dd><dt>plik</dt><dd class="mono">nawigacja/ustalenia.json</dd></dl><div>Liczby w tym rozdziale pochodzą z tego pomiaru. Powtórzenie go na nowej wersji serwisu jest jedynym sposobem, żeby sprawdzić, czy nadal są prawdziwe.</div></div>
+</div></body></html>

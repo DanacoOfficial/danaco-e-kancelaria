@@ -1,0 +1,193 @@
+<!doctype html><html lang="pl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Barwa w druku — CMYK i Pantone</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{--krem:#F3F1EB;--biel:#fff;--pow2:#F8F7F3;--atrament:#0C1F14;--zielen700:#1A4D2E;
+--zielen600:#2D6B48;--zielen400:#4FA87D;--zloto:#AE8A38;--zlotoC:#8C6F2D;--zlotoT:#6E5724;
+--zlotoJ:#EAD79B;--linia:#E8E5DD;--linia2:#D9D6CC;--grafika:#8E8A7E;
+--tekst2:#4A5C52;--tekst3:#5F7168;--blad:#C4392A;--ui:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+--display:"Cormorant Garamond",Georgia,"Times New Roman",serif;
+--mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,monospace}
+*{box-sizing:border-box;margin:0}
+body{background:var(--krem);color:var(--atrament);font-family:var(--ui);font-size:16px;line-height:24px;}
+.owij{max-width:1080px;margin:0 auto;padding:48px 28px 96px}
+h1{font-family:var(--display);font-size:clamp(32px,24.00px + 2.222vw,48px);line-height:clamp(40px,24.00px + 2.593vw,56px);overflow-wrap:break-word;font-weight:600;letter-spacing:-.02em;text-wrap:balance}
+h2{font-family:var(--display);font-size:clamp(20px,14.00px + 1.667vw,32px);line-height:clamp(32px,14.00px + 2.083vw,40px);overflow-wrap:break-word;font-weight:600;text-wrap:balance}
+h3{font-family:var(--display);font-size:25px;line-height:32px;font-weight:600;}
+.nad{font-family:var(--mono);font-size:11px;line-height:16px;font-weight:500;letter-spacing:0.16em;text-transform:uppercase;color:var(--zlotoT)}
+.lead{max-width:68ch;color:var(--tekst2);margin-top:12px;font-size:20px;line-height:32px;}
+section{margin-block-start:46px;border-top:1px solid var(--linia);padding-block-start:26px}
+code{font-family:var(--mono);font-size:13px;line-height:20px;color:var(--tekst3)}
+.mono{font-family:var(--mono);font-size:13px;line-height:20px;font-variant-numeric:tabular-nums}
+table{border-collapse:collapse;width:100%;margin-top:20px;font-size:13px;line-height:20px;background:var(--biel)}
+th,td{text-align:left;padding:11px;border-bottom:1px solid var(--linia);vertical-align:top}
+th{font-family:var(--mono);font-size:11px;line-height:16px;font-weight:500;letter-spacing:0.16em;text-transform:uppercase;color:var(--tekst3)}
+td.zle{color:var(--blad);font-weight:600}
+td.dobra-t{color:var(--zielen700);font-weight:600}
+.przewin{overflow-x:auto}
+.karty{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,232px),1fr));margin-top:22px}
+.karta{background:var(--biel);border:1px solid var(--linia);border-radius:16px;padding:22px}
+.karta .glowa{font-family:var(--mono);font-size:11px;line-height:16px;font-weight:500;letter-spacing:0.16em;text-transform:uppercase;
+  color:var(--tekst3);margin-bottom:10px}
+.karta .liczba{font-family:var(--display);font-size:clamp(25px,17.50px + 2.083vw,40px);line-height:clamp(32px,17.50px + 2.292vw,44px);overflow-wrap:break-word;font-weight:600;
+  font-variant-numeric:tabular-nums}
+.karta .liczba.zla{color:var(--blad)}
+.karta p{font-size:13px;line-height:20px;color:var(--tekst2);margin-top:8px}
+.uwaga{background:var(--biel);border-left:3px solid var(--zlotoC);padding:18px 20px;margin-top:20px;
+  font-size:16px;line-height:24px;color:var(--tekst2)}
+.uwaga--blad{border-left-color:var(--blad)}
+.blok-css{background:var(--atrament);color:var(--krem);border-radius:16px;padding:24px 26px;margin-top:22px}
+.blok-css pre{font-family:var(--mono);font-size:13px;line-height:20px;margin:0;
+  color:rgba(243,241,235,.9);overflow-x:auto}
+.blok-css .stopka{display:flex;gap:10px;align-items:center;margin-top:18px;padding-top:16px;
+  border-top:1px solid rgba(243,241,235,.14);font-size:13px;line-height:20px;color:rgba(243,241,235,.62)}
+ol.zasady{margin:22px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:10px;
+  max-width:74ch;color:var(--tekst2);font-size:16px;line-height:24px;}
+
+.plamka{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:9px;
+  vertical-align:-1px;outline:1px solid rgba(12,31,20,.14)}
+.podmiany{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));
+  margin-top:22px}
+.podm{background:var(--biel);border:1px solid var(--linia);border-radius:14px;padding:20px;
+  display:grid;gap:9px;align-content:start}
+.podm-pas{display:flex;align-items:center;gap:11px}
+.podm-pole{width:44px;height:30px;border-radius:6px;flex:none}
+.podm-strzalka{color:var(--tekst3);font-size:15px}
+.podm-de{margin-left:auto;font-size:12.5px;color:var(--blad);font-weight:600}
+.podm p{font-size:13px;color:var(--tekst2);line-height:1.5}
+.recepta{background:var(--biel);border-left:3px solid var(--zielen600);padding:22px 24px;
+  margin-top:22px}
+.recepta ol{margin:12px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:9px;
+  font-size:14px;color:var(--tekst2);max-width:74ch}
+.recepta b{font-family:var(--display);font-size:19px;font-weight:600}
+</style></head><body><div class="owij">
+
+<div class="nad">Rozdział II · 2.4 — szkic roboczy</div>
+<h1>Barwa w druku</h1>
+<p class="lead">Rozdział powstał bez decyzji właściciela marki i przyjmuję w nim jedno
+założenie, które wypada powiedzieć wprost: <b>nie podaję rozkładów CMYK ani numerów
+Pantone</b> — i uważam, że księga nie powinna ich podawać, dopóki nie ma odbitki próbnej.
+Ta sama czwórka liczb CMYK daje inną barwę na papierze powlekanym i niepowlekanym,
+przy innym rastrze i innym naświetlaniu. Księga, która podaje „zieleń: C80 M30 Y70 K60”
+i nic poza tym, przerzuca na drukarnię decyzję, którą sama powinna podjąć.</p>
+
+<div class="karty">
+  <div class="karta"><div class="glowa">Barw na papierze</div><div class="liczba">7</div>
+    <p>Reszta palety żyje wyłącznie na ekranie i nie ma wzorca drukarskiego.</p></div>
+  <div class="karta"><div class="glowa">Najbliższa para</div>
+    <div class="liczba">9,8</div>
+    <p>ΔE₀₀ między dwiema najbliższymi barwami marki. Próg rozróżnialności
+    to 5.</p></div>
+  <div class="karta"><div class="glowa">Poza zasięgiem</div>
+    <div class="liczba zla">1</div>
+    <p>Barwa nie wychodzi z farb procesowych na papierze niepowlekanym.</p></div>
+  <div class="karta"><div class="glowa">Koszt skrótu</div>
+    <div class="liczba zla">13,5</div>
+    <p>ΔE₀₀ przy zastąpieniu atramentu marki czystą czernią. To już inna barwa.</p></div>
+</div>
+
+<section>
+<div class="nad">Wzorzec</div><h2>Lab zamiast CMYK</h2>
+<p class="lead">Lab opisuje barwę, a nie sposób jej wydrukowania — i dlatego nadaje się
+na wzorzec. Drukarnia dobiera farby i profil pod swoją maszynę i swój papier, a odbiera
+się gotowe, mierząc odbitkę spektrofotometrem względem tych liczb.
+Przeliczenie: <span class="mono">sRGB → XYZ D65 → Bradford → XYZ D50 → Lab, obserwator 2°</span>.</p>
+<div class="przewin"><table>
+<tr><th>Barwa</th><th>sRGB</th><th>L* / a* / b*</th><th>Chroma C*</th><th>Zasięg farb procesowych</th></tr>
+<tr><td><span class="plamka" style="background:#1A4D2E"></span>zieleń 700 — znak i nagłówki</td><td class="mono">#1A4D2E</td><td class="mono">28,68 / -23,97 / 13,18</td><td class="mono">27,4</td><td class="dobra-t">w zasięgu obu</td></tr><tr><td><span class="plamka" style="background:#2D6B48"></span>zieleń 600 — marka</td><td class="mono">#2D6B48</td><td class="mono">40,44 / -27,64 / 13,40</td><td class="mono">30,7</td><td class="dobra-t">w zasięgu obu</td></tr><tr><td><span class="plamka" style="background:#AE8A38"></span>złoto 500 — akcent graficzny</td><td class="mono">#AE8A38</td><td class="mono">59,78 / 7,64 / 47,73</td><td class="mono">48,3</td><td class="dobra-t">w zasięgu obu</td></tr><tr><td><span class="plamka" style="background:#8C6F2D"></span>złoto 700 — akcent tekstowy</td><td class="mono">#8C6F2D</td><td class="mono">48,75 / 6,32 / 40,05</td><td class="mono">40,5</td><td class="dobra-t">w zasięgu obu</td></tr><tr><td><span class="plamka" style="background:#0C1F14"></span>atrament 900 — pismo</td><td class="mono">#0C1F14</td><td class="mono">9,85 / -10,63 / 4,94</td><td class="mono">11,7</td><td class="dobra-t">w zasięgu obu</td></tr><tr><td><span class="plamka" style="background:#F3F1EB"></span>krem 100 — podłoże</td><td class="mono">#F3F1EB</td><td class="mono">95,18 / -0,08 / 3,15</td><td class="mono">3,1</td><td class="dobra-t">w zasięgu obu</td></tr><tr><td><span class="plamka" style="background:#C4392A"></span>czerwień sygnału</td><td class="mono">#C4392A</td><td class="mono">46,12 / 55,19 / 42,20</td><td class="mono">69,5</td><td class="zle">poza zasięgiem niepowlekanego</td></tr>
+</table></div>
+<div class="uwaga uwaga--blad">Czerwień sygnału ma chromę 69,5
+przy granicy 52 dla papieru niepowlekanego. Na takim
+papierze wyjdzie przygaszona i przestanie być sygnałem. Trzy wyjścia, do wyboru właściciela:
+farba dodatkowa, zmiana papieru albo świadoma zgoda na to, że w drukach na papierze
+niepowlekanym rolę sygnału przejmuje forma — ramka i etykieta — a nie barwa.
+Trzecie wyjście jest zgodne z zasadą z rozdziału 2.3 i nic nie kosztuje.</div>
+</section>
+
+<section>
+<div class="nad">Odbiór</div><h2>Tolerancja, bez której wzorzec jest życzeniem</h2>
+<p class="lead">Wzorzec bez tolerancji nie daje się wyegzekwować: każda odbitka różni się
+od wzorca, pytanie tylko o ile. Trzy klasy, zależnie od tego, co barwa niesie.</p>
+<div class="przewin"><table>
+<tr><th>Klasa</th><th>Tolerancja</th><th>Dlaczego tyle</th></tr>
+<tr><td>znak i pola marki</td><td class="mono">ΔE₀₀ ≤ 2,0</td><td class="szara">Znak rozpoznaje się z odległości — różnicy w tej klasie nie widać przy porównaniu bok w bok.</td></tr><tr><td>pozostałe elementy</td><td class="mono">ΔE₀₀ ≤ 3,0</td><td class="szara">Elementy oglądane z bliska, ale nie niosące rozpoznania marki.</td></tr><tr><td>fotografia i tła</td><td class="mono">ΔE₀₀ ≤ 5,0</td><td class="szara">Zdjęcia i tła — tolerancja szersza, bo barwa nie jest tu nośnikiem znaczenia.</td></tr>
+</table></div>
+</section>
+
+<section>
+<div class="nad">Rozróżnialność</div><h2>Które pary barw przetrwają druk</h2>
+<p class="lead">Dwie barwy marki, które na ekranie są osobne, w druku mogą się zlać.
+Liczymy to ΔE₀₀ i sprawdzamy przy każdej parze — sześć par najbliższych sobie.</p>
+<div class="przewin"><table>
+<tr><th>Barwa</th><th>Barwa</th><th>ΔE₀₀</th><th>Wynik</th></tr>
+<tr><td>zieleń 700 — znak i nagłówki</td><td>zieleń 600 — marka</td><td class="mono dobra-t">9,78</td><td class="szara">rozróżnialne</td></tr><tr><td>złoto 500 — akcent graficzny</td><td>złoto 700 — akcent tekstowy</td><td class="mono dobra-t">10,88</td><td class="szara">rozróżnialne</td></tr><tr><td>zieleń 700 — znak i nagłówki</td><td>atrament 900 — pismo</td><td class="mono dobra-t">15,88</td><td class="szara">rozróżnialne</td></tr><tr><td>zieleń 600 — marka</td><td>atrament 900 — pismo</td><td class="mono dobra-t">24,78</td><td class="szara">rozróżnialne</td></tr><tr><td>złoto 700 — akcent tekstowy</td><td>czerwień sygnału</td><td class="mono dobra-t">27,57</td><td class="szara">rozróżnialne</td></tr><tr><td>zieleń 600 — marka</td><td>złoto 700 — akcent tekstowy</td><td class="mono dobra-t">28,66</td><td class="szara">rozróżnialne</td></tr>
+</table></div>
+<p class="lead">Wszystkie pary przechodzą próg 5 — najbliższa
+z zapasem prawie dwukrotnym. To wynik pomiaru, nie założenie: para zieleni 700 i 600 była
+jedyną, co do której miałem wątpliwość.</p>
+</section>
+
+<section>
+<div class="nad">Skróty</div><h2>Dwie propozycje, które padną w drukarni</h2>
+<p class="lead">Obie są rozsądne z jej strony — mniej farby, mniej pracy — i obie zmieniają
+barwę marki. Zamiast zakazywać ich w ciemno, podajemy cenę.</p>
+<div class="podmiany"><div class="podm">
+  <div class="podm-pas">
+    <span class="podm-pole" style="background:#0C1F14"></span>
+    <span class="podm-strzalka mono">→</span>
+    <span class="podm-pole" style="background:#000000;outline:1px solid var(--linia2)"></span>
+    <span class="podm-de mono">ΔE₀₀ 13,47</span>
+  </div>
+  <b>atrament zastąpiony czernią K100</b>
+  <p>Atrament marki jest zielonkawy (a* ujemne). Czysta czerń gubi ten odcień.</p>
+</div><div class="podm">
+  <div class="podm-pas">
+    <span class="podm-pole" style="background:#F3F1EB"></span>
+    <span class="podm-strzalka mono">→</span>
+    <span class="podm-pole" style="background:#FFFFFF;outline:1px solid var(--linia2)"></span>
+    <span class="podm-de mono">ΔE₀₀ 4,08</span>
+  </div>
+  <b>krem zastąpiony bielą papieru</b>
+  <p>Krem to wybór papieru, nie zadruk. Zalanie arkusza farbą kremową kosztuje farbę i daje inny wynik niż papier o tej barwie.</p>
+</div></div>
+</section>
+
+<section>
+<div class="nad">Procedura</div><h2>Jak dobrać farbę dodatkową, skoro nie podajemy numeru</h2>
+<div class="recepta">
+<b>Numer farby wybiera się przy wachlarzu, nie przy monitorze</b>
+<ol>
+<li>Drukarnia dostaje wartości Lab z tabeli wyżej i klasę tolerancji dla danego elementu.</li>
+<li>Dobiera kandydatów z własnego wachlarza — pod papier, na którym ma drukować,
+w oświetleniu D50 i przy obserwatorze 2°, bo przy innym świetle wybór wyjdzie inny.</li>
+<li>Mierzy kandydatów spektrofotometrem i zwraca zmierzone Lab oraz ΔE₀₀ względem wzorca.</li>
+<li>Przyjmujemy kandydata, którego ΔE₀₀ mieści się w tolerancji klasy. Numer farby
+wpisujemy do księgi <b>po</b> tym pomiarze — razem z nazwą papieru, przy którym został dobrany.</li>
+<li>Ten sam numer na innym papierze wymaga powtórzenia kroku 3. Farba jest ta sama,
+podłoże inne, wynik inny.</li>
+</ol>
+</div>
+<div class="uwaga">Ta procedura ma jeszcze jedną zaletę: numer w księdze przestaje być
+liczbą przepisaną z cudzej tabeli, a staje się wynikiem pomiaru, który da się powtórzyć
+i sprawdzić. Jeśli po roku odbitka wygląda inaczej, wiadomo, co porównać.</div>
+</section>
+
+<section>
+<div class="nad">Powiązania</div><h2>Co jeszcze wchodzi w druk znaku</h2>
+<ol class="zasady">
+<li>Minimum offsetowe znaku to <b>8 mm</b> — granicę wyznacza najwęższy prześwit
+w znaku, nie wysokość litery (rozdz. 1.6).</li>
+<li>Znak na aplach barwnych idzie w kontrze (wybranie), nie w nadruku — nadruk na apli
+zmienia barwę litery o wartość zależną od apli, a więc nieprzewidywalną z księgi.</li>
+<li>Wersja jednobarwna nie jest wariantem awaryjnym, tylko osobnym opracowaniem
+z własnymi prześwitami (rozdz. 1.6).</li>
+<li>Krem jest wyborem papieru, nie zadrukiem. Zalewanie arkusza farbą kremową kosztuje farbę
+i daje inną barwę niż papier o tej samej wartości.</li>
+</ol>
+<div class="blok-css"><div class="stopka"><svg viewBox="4 4 56 56" width="26" height="26" style="flex:none" aria-hidden="true"><path d="M 11 8 H 53 A 3 3 0 0 1 56 11 V 53 A 3 3 0 0 1 53 56 H 11 A 3 3 0 0 1 8 53 V 11 A 3 3 0 0 1 11 8 Z" fill="none" stroke="#AE8A38" stroke-width="2.2" stroke-linejoin="round"/><path transform="translate(17.00,44.58)" d="M7.16 0.42Q4.87 0.42 3.26 -0.53Q1.66 -1.48 0.83 -3.05Q0 -4.62 0 -6.42Q0 -8.5 1.02 -10.2Q2.05 -11.89 3.85 -12.91Q5.64 -13.94 7.97 -13.94Q10.05 -13.94 11.31 -12.98Q12.56 -12.03 12.56 -9.88Q12.56 -9.42 12.49 -9.1Q12.42 -8.78 12.17 -8.78H8.78Q8.86 -10.8 8.4 -12.01Q7.94 -13.23 6.63 -13.23Q5.22 -13.23 4.39 -11.78Q3.56 -10.34 3.56 -7.94Q3.56 -5.89 4.2 -4.41Q4.83 -2.93 6.07 -2.12Q7.3 -1.31 9.1 -1.31Q10.16 -1.31 10.88 -1.57Q11.61 -1.83 12.49 -2.29Q12.56 -2.36 12.68 -2.22Q12.81 -2.08 12.74 -1.98Q11.43 -0.67 10.07 -0.12Q8.71 0.42 7.16 0.42ZM2.33 -8.75 2.29 -9.42 10.02 -9.56V-8.78Z" fill="#AE8A38"/><path transform="translate(29.36,44.58)" d="M0.73 0Q0.66 0 0.66 -0.21Q0.66 -0.42 0.73 -0.42Q1.83 -0.42 2.23 -0.93Q2.64 -1.45 2.64 -2.86V-20.78Q2.64 -21.98 2.43 -22.53Q2.22 -23.07 1.62 -23.07Q1.12 -23.07 0.28 -22.69Q0.17 -22.65 0.06 -22.86Q-0.04 -23.07 0.03 -23.11L5.18 -25.54Q5.28 -25.58 5.36 -25.58Q5.53 -25.58 5.73 -25.42Q5.92 -25.26 5.92 -25.12V-2.86Q5.92 -1.45 6.33 -0.93Q6.73 -0.42 7.83 -0.42Q7.97 -0.42 7.97 -0.21Q7.97 0 7.83 0Q7.12 0 6.22 -0.04Q5.32 -0.07 4.3 -0.07Q3.27 -0.07 2.36 -0.04Q1.44 0 0.73 0ZM9.62 0Q9.52 0 9.52 -0.21Q9.52 -0.42 9.62 -0.42Q10.58 -0.42 10.82 -0.85Q11.07 -1.27 10.61 -1.87L6.34 -7.34L8.74 -9.17L13.68 -2.86Q14.7 -1.55 15.64 -0.99Q16.57 -0.42 17.53 -0.42Q17.63 -0.42 17.63 -0.21Q17.63 0 17.53 0Q16.82 0 15.9 -0.04Q14.99 -0.07 13.96 -0.07Q12.55 -0.07 11.51 -0.04Q10.47 0 9.62 0ZM4.65 -5.26 4.44 -5.82 9.2 -10.41Q10.19 -11.32 10.1 -12.26Q10.01 -13.19 8.78 -13.19Q8.71 -13.19 8.71 -13.41Q8.71 -13.62 8.78 -13.62Q9.69 -13.62 10.63 -13.58Q11.56 -13.55 13.15 -13.55Q14.6 -13.55 15.46 -13.58Q16.33 -13.62 17.1 -13.62Q17.21 -13.62 17.21 -13.41Q17.21 -13.19 17.1 -13.19Q16.22 -13.19 15 -12.89Q13.79 -12.59 12.52 -11.94Q11.25 -11.29 10.12 -10.23Z" fill="#F3F1EB"/></svg><span>Wartości Lab
+i ΔE₀₀ policzone przez <span class="mono">wylicz.py</span> z tokeny.json — bez biblioteki
+zewnętrznej, każdy krok przeliczenia w kodzie.</span></div></div>
+</section>
+
+</div></body></html>

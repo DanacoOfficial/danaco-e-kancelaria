@@ -1,0 +1,16 @@
+/* warstwy — skok 100 */
+:root {
+  --warstwa-podstawa: 0;
+  --warstwa-tlo-dekoracyjne: 100;
+  --warstwa-przyklejone: 200;
+  --warstwa-pasek-gorny: 300;
+  --warstwa-rozwiniete: 400;
+  --warstwa-przyciemnienie: 500;
+  --warstwa-panel-modalny: 600;
+  --warstwa-powiadomienie: 700;
+  --warstwa-pomocnik: 800;
+  --warstwa-dostepnosc: 900;
+}
+
+/* pomocnik schodzi pod przyciemnienie, gdy otwarte jest okno modalne */
+[data-modal-otwarty] .pomocnik { z-index: calc(var(--warstwa-przyciemnienie) - 1); }

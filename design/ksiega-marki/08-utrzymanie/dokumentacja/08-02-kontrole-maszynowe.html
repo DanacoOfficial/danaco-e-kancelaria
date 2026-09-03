@@ -1,0 +1,350 @@
+<!doctype html><html lang="pl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="wycofane" content="4,19 mm">
+<meta name="wycofane" content="4.19 mm">
+<title>Kontrole maszynowe</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{--krem:#F3F1EB;--biel:#fff;--pow2:#F8F7F3;--atrament:#0C1F14;--zielen700:#1A4D2E;
+--zielen600:#2D6B48;--zielen400:#4FA87D;--zloto:#AE8A38;--zlotoC:#8C6F2D;--zlotoT:#6E5724;
+--zlotoJ:#EAD79B;--linia:#E8E5DD;--linia2:#D9D6CC;--grafika:#8E8A7E;
+--tekst2:#4A5C52;--tekst3:#5F7168;--blad:#C4392A;--ui:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+--display:"Cormorant Garamond",Georgia,"Times New Roman",serif;
+--mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,monospace}
+*{box-sizing:border-box;margin:0}
+body{background:var(--krem);color:var(--atrament);font-family:var(--ui);font-size:16px;line-height:24px;}
+.owij{max-width:1080px;margin:0 auto;padding:48px 28px 96px}
+h1{font-family:var(--display);font-size:clamp(32px,24.00px + 2.222vw,48px);line-height:clamp(40px,24.00px + 2.593vw,56px);overflow-wrap:break-word;font-weight:600;letter-spacing:-.02em;text-wrap:balance}
+h2{font-family:var(--display);font-size:clamp(20px,14.00px + 1.667vw,32px);line-height:clamp(32px,14.00px + 2.083vw,40px);overflow-wrap:break-word;font-weight:600;text-wrap:balance}
+h3{font-family:var(--display);font-size:25px;line-height:32px;font-weight:600;}
+.nad{font-family:var(--mono);font-size:11px;line-height:16px;font-weight:500;letter-spacing:0.16em;text-transform:uppercase;color:var(--zlotoT)}
+.lead{max-width:68ch;color:var(--tekst2);margin-top:12px;font-size:20px;line-height:32px;}
+section{margin-block-start:46px;border-top:1px solid var(--linia);padding-block-start:26px}
+code{font-family:var(--mono);font-size:13px;line-height:20px;color:var(--tekst3)}
+.mono{font-family:var(--mono);font-size:13px;line-height:20px;font-variant-numeric:tabular-nums}
+table{border-collapse:collapse;width:100%;margin-top:20px;font-size:13px;line-height:20px;background:var(--biel)}
+th,td{text-align:left;padding:11px;border-bottom:1px solid var(--linia);vertical-align:top}
+th{font-family:var(--mono);font-size:11px;line-height:16px;font-weight:500;letter-spacing:0.16em;text-transform:uppercase;color:var(--tekst3)}
+td.zle{color:var(--blad);font-weight:600}
+td.dobra-t{color:var(--zielen700);font-weight:600}
+.przewin{overflow-x:auto}
+.karty{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,232px),1fr));margin-top:22px}
+.karta{background:var(--biel);border:1px solid var(--linia);border-radius:16px;padding:22px}
+.karta .glowa{font-family:var(--mono);font-size:11px;line-height:16px;font-weight:500;letter-spacing:0.16em;text-transform:uppercase;
+  color:var(--tekst3);margin-bottom:10px}
+.karta .liczba{font-family:var(--display);font-size:clamp(25px,17.50px + 2.083vw,40px);line-height:clamp(32px,17.50px + 2.292vw,44px);overflow-wrap:break-word;font-weight:600;
+  font-variant-numeric:tabular-nums}
+.karta .liczba.zla{color:var(--blad)}
+.karta p{font-size:13px;line-height:20px;color:var(--tekst2);margin-top:8px}
+.uwaga{background:var(--biel);border-left:3px solid var(--zlotoC);padding:18px 20px;margin-top:20px;
+  font-size:16px;line-height:24px;color:var(--tekst2)}
+.uwaga--blad{border-left-color:var(--blad)}
+.blok-css{background:var(--atrament);color:var(--krem);border-radius:16px;padding:24px 26px;margin-top:22px}
+.blok-css pre{font-family:var(--mono);font-size:13px;line-height:20px;margin:0;
+  color:rgba(243,241,235,.9);overflow-x:auto}
+.blok-css .stopka{display:flex;gap:10px;align-items:center;margin-top:18px;padding-top:16px;
+  border-top:1px solid rgba(243,241,235,.14);font-size:13px;line-height:20px;color:rgba(243,241,235,.62)}
+ol.zasady{margin:22px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:10px;
+  max-width:74ch;color:var(--tekst2);font-size:16px;line-height:24px;}
+
+.metryczka{background:var(--pow2);border:1px solid var(--linia);border-radius:12px;
+  padding:16px 18px;margin-top:22px;display:grid;gap:6px;font-size:13px;line-height:20px;
+  color:var(--tekst2);max-width:74ch}
+.metryczka dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0}
+.metryczka dt{font-family:var(--mono);font-size:11px;line-height:20px;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--tekst3)}
+.metryczka dd{margin:0}
+.metryczka .mono{font-family:var(--mono);font-size:12px;line-height:20px}
+
+.kontrole{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));
+  margin-top:24px}
+.kt{background:var(--biel);border:1px solid var(--linia);border-radius:14px;padding:20px;
+  display:grid;gap:8px;align-content:start}
+.kt-glowa{display:flex;gap:10px;align-items:baseline;justify-content:space-between;flex-wrap:wrap}
+.kt-glowa code{font-size:11.5px;color:var(--zlotoT);overflow-wrap:anywhere}
+.kt-linii{font-family:var(--mono);font-size:10px;color:var(--tekst3);white-space:nowrap}
+.kt b{font-size:14.5px}
+.kt-jak{font-size:13px;color:var(--tekst2);line-height:1.5}
+.kt-wynik,.kt-znal{font-size:12.5px;line-height:1.5;border-left:2px solid var(--linia2);
+  padding-left:11px;color:var(--tekst2)}
+.kt-znal{border-left-color:var(--zielen600)}
+.kt-wynik i,.kt-znal i{display:block;font-style:normal;font-family:var(--mono);font-size:9px;
+  letter-spacing:.13em;text-transform:uppercase;color:var(--tekst3);margin-bottom:3px}
+td.szara{color:var(--tekst3);font-size:12.5px}
+</style></head><body><div class="owij">
+
+<div class="nad">Rozdział VIII · 8.2 — szkic roboczy</div>
+<h1>Kontrole maszynowe</h1>
+<p class="lead">Kontrola, która tylko raportuje, jest opinią. Kontrola wpięta w bramę scalenia jest regułą. Różnica nie leży w kodzie, tylko w tym, czy wynik ujemny zatrzymuje pracę.</p>
+
+<div class="karty">
+  <div class="karta"><div class="glowa">Kontroli</div><div class="liczba">22</div>
+    <p>Wszystkie obecne na dysku — wykaz liczony z plików, nie z pamięci.</p></div>
+  <div class="karta"><div class="glowa">Linii kodu</div><div class="liczba">2912</div>
+    <p>Cały aparat kontrolny. Mniej niż jeden rozdział księgi.</p></div>
+  <div class="karta"><div class="glowa">Rozdziałów objętych</div>
+    <div class="liczba">49</div>
+    <p>Z 49. Rozdział jest objęty, gdy ma dokument albo własny skrypt pomiarowy.</p></div>
+  <div class="karta"><div class="glowa">Rodzajów wyjątku</div>
+    <div class="liczba">7</div>
+    <p>Każdy deklarowany w dokumencie, nigdy w kontroli.</p></div>
+</div>
+
+<section>
+<div class="nad">Wykaz</div><h2>22 kontroli i co każda znalazła</h2>
+<p class="lead">Przy każdej stoi nie tylko opis, ale i konkretna rzecz, którą wychwyciła w tym
+pakiecie. Kontrola, która nigdy niczego nie znalazła, jest podejrzana — albo nie działa,
+albo sprawdza coś, co i tak nigdy się nie psuje.</p>
+<div class="kontrole"><div class="kt">
+  <div class="kt-glowa">
+    <code>brama.py</code>
+    <span class="kt-linii">113 linii</span>
+  </div>
+  <b>Wszystkie kontrole jednym poleceniem</b>
+  <p class="kt-jak">Uruchamia komplet kontroli w katalogu roboczym albo w gotowym wydaniu — sam rozpoznaje układ — i zbiera ich wyniki w jedną tabelę. Każda kontrola wypisuje linię „PODSUMOWANIE:”, więc brama nie zgaduje, która linia wyjścia coś znaczy.</p>
+  <p class="kt-wynik"><i>wynik</i>Jeden kod wyjścia dla całego zestawu. Brama zamknięta = scalenie wstrzymane.</p>
+  <p class="kt-znal"><i>co znalazła</i>Nic sama z siebie — i o to chodzi. Pięć kontroli to pięć poleceń, czyli pięć okazji, żeby o którejś zapomnieć. Jedno polecenie takiej okazji nie daje.</p>
+</div><div class="kt">
+  <div class="kt-glowa">
+    <code>kontrola-pakietu.cjs</code>
+    <span class="kt-linii">310 linii</span>
+  </div>
+  <b>Układ, kontrast, pola dotykowe</b>
+  <p class="kt-jak">Otwiera każdy dokument na czterech szerokościach rzutni i mierzy: przewijanie w bok, przycięcia tekstu, kontrast każdej pary tekst–podłoże, wysokość pól dotykowych.</p>
+  <p class="kt-wynik"><i>wynik</i>Kod wyjścia różny od zera przy jakiejkolwiek uwadze.</p>
+  <p class="kt-znal"><i>co znalazła</i>11 z 24 dokumentów przy pierwszym przebiegu, w tym złote napisy 3,23 : 1 w papierze firmowym, podpisy 1,13 : 1 na pasku taksonomii, 8 tablic przewijających się w bok, 48 pól dotykowych poniżej progu w makiecie.</p>
+</div><div class="kt">
+  <div class="kt-glowa">
+    <code>spojnosc.py</code>
+    <span class="kt-linii">307 linii</span>
+  </div>
+  <b>Zgodność liczb między rozdziałami</b>
+  <p class="kt-jak">Czyta z każdego dokumentu cytowane stosunki kontrastu razem z parą barw, którą zdanie nazywa, i przelicza je z palety produkcyjnej. Osobno porównuje wartości wycofane — minimum offsetowe — z aktualnym pomiarem w wymiary.json.</p>
+  <p class="kt-wynik"><i>wynik</i>Kod wyjścia różny od zera przy rozbieżności albo przy stosunku bez wskazanej pary barw.</p>
+  <p class="kt-znal"><i>co znalazła</i>Stare minimum offsetowe 4,19 mm w trzech miejscach rozdziału identyfikacji oraz sześć zdań, w których liczba kontrastu nie nazywała obu barw — „biel na nim”, „złoto na kremie” bez stopnia.</p>
+</div><div class="kt">
+  <div class="kt-glowa">
+    <code>siatka/zmierz.cjs</code>
+    <span class="kt-linii">103 linii</span>
+  </div>
+  <b>Rytm pionowy dokumentów</b>
+  <p class="kt-jak">Otwiera każdy dokument na rzutni 1440 px i mierzy wysokość wiersza oraz marginesy pionowe każdego bloku tekstu. Liczy, ile z nich ląduje na module 4 px i ile ma wiersz równy rytmowi 24 px.</p>
+  <p class="kt-wynik"><i>wynik</i>Zapisuje rytm.json; wynik wchodzi wprost do rozdziału 3.4.</p>
+  <p class="kt-znal"><i>co znalazła</i>Że pakiet nie stosował własnej skali: na module lądowało 17,5 % bloków tekstu, bo tablice miały własne stopnie i interlinię podaną ilorazem. Po przepięciu powłoki na skala.json — 86,7 %.</p>
+</div><div class="kt">
+  <div class="kt-glowa">
+    <code>ikony/zmierz.py</code>
+    <span class="kt-linii">235 linii</span>
+  </div>
+  <b>Geometria rodziny ikon</b>
+  <p class="kt-jak">Rozkłada każdą ścieżkę arkusza ikon na odcinki i łuki. Sprawdza pole rysunku, margines bezpieczny, kąt każdego odcinka prostego i promień zaokrąglenia narożnika — osobno od łuków, które rysują kształt przedmiotu.</p>
+  <p class="kt-wynik"><i>wynik</i>Kod wyjścia różny od zera przy kącie spoza reguły bez wpisu w odstepstwa.json.</p>
+  <p class="kt-znal"><i>co znalazła</i>Że reguła była napisana za szeroko: 21 ścieżek z kątem spoza 0/45/90 i dziewięć „złych” promieni okazało się w większości kształtem przedmiotu, nie usterką. Dwie ikony — lejek filtra i ptaszek potwierdzenia — były narysowane niedbale i zostały poprawione.</p>
+</div><div class="kt">
+  <div class="kt-glowa">
+    <code>tokeny/kopie.py</code>
+    <span class="kt-linii">156 linii</span>
+  </div>
+  <b>Kopie palety tokenów</b>
+  <p class="kt-jak">Szuka każdego pliku, który definiuje tokeny prymitywne u siebie zamiast sięgnąć do jednego źródła, i porównuje wartość po wartości. Rozróżnia trzy stany: plik wytworzony tym samym przebiegiem, wycinek skali publikowany przez rozdział i ręczną kopię, która zaczęła się rozjeżdżać.</p>
+  <p class="kt-wynik"><i>wynik</i>Kod wyjścia różny od zera przy kopii rozbieżnej.</p>
+  <p class="kt-znal"><i>co znalazła</i>Że kopia palety cofnęła poprawkę: makieta odniesienia i dwa arkusze obok niej trzymały --przycisk-glowny-tlo-hover w wartości sprzed naprawy, więc dokument wzorcowy pokazywał stan, który nie przechodzi progu. Do tego dwie różne krzywe ruchu pod tą samą nazwą — w tokenach odbicie ze sprężyną, w rozdziale 5.4 miękkie dojście.</p>
+</div><div class="kt">
+  <div class="kt-glowa">
+    <code>sprawdz-render.cjs</code>
+    <span class="kt-linii">22 linii</span>
+  </div>
+  <b>Czy strona faktycznie coś rysuje</b>
+  <p class="kt-jak">Wczytuje dokument, zbiera błędy skryptu i konsoli, liczy elementy w korzeniu.</p>
+  <p class="kt-wynik"><i>wynik</i>Zgłasza pustą stronę i każdy błąd wykonania.</p>
+  <p class="kt-znal"><i>co znalazła</i>Samodzielny podgląd prymitywów, który nie renderował nic przez kilka tur — a kontrola układu przechodziła, bo badała pustą stronę.</p>
+</div><div class="kt">
+  <div class="kt-glowa">
+    <code>tokeny/kontrola_tokenow.py</code>
+    <span class="kt-linii">25 linii</span>
+  </div>
+  <b>Rozwiązywanie odwołań w tokenach</b>
+  <p class="kt-jak">Przechodzi trzy warstwy tokenów i sprawdza, czy każde odwołanie prowadzi do istniejącej wartości.</p>
+  <p class="kt-wynik"><i>wynik</i>Wypisuje nierozwiązane odwołania.</p>
+  <p class="kt-znal"><i>co znalazła</i>Nic — i to jest wynik: 98 tokenów w trzech warstwach rozwiązuje się w całości.</p>
+</div><div class="kt">
+  <div class="kt-glowa">
+    <code>barwy/walidator_kontrastu.py</code>
+    <span class="kt-linii">97 linii</span>
+  </div>
+  <b>Pary barw ze skali</b>
+  <p class="kt-jak">Liczy kontrast 24 par przy trzech progach i trzech wagach pisma.</p>
+  <p class="kt-wynik"><i>wynik</i>Kod wyjścia 1 blokuje scalenie.</p>
+  <p class="kt-znal"><i>co znalazła</i>Złoto 500 na kremie 2,86 : 1 i obramowanie pola #D9D6CC na bieli 1,45 : 1 — dwie pary blokujące.</p>
+</div><div class="kt">
+  <div class="kt-glowa">
+    <code>jednobarwny/zmierz.py</code>
+    <span class="kt-linii">110 linii</span>
+  </div>
+  <b>Najwęższy prześwit w znaku</b>
+  <p class="kt-jak">Rasteryzuje znak i liczy transformatę odległości od farby.</p>
+  <p class="kt-wynik"><i>wynik</i>Podaje prześwit w jednostkach i w milimetrach dla wielkości druku.</p>
+  <p class="kt-znal"><i>co znalazła</i>Prześwit 1,345 jednostki, przez co minimum offsetowe wzrosło z 4,19 do 8 mm.</p>
+</div><div class="kt">
+  <div class="kt-glowa">
+    <code>konstrukcja/zmierz.cjs</code>
+    <span class="kt-linii">29 linii</span>
+  </div>
+  <b>Geometria znaku</b>
+  <p class="kt-jak">Mierzy pola ścieżek w układzie rysunku, z uwzględnieniem przekształceń.</p>
+  <p class="kt-wynik"><i>wynik</i>Zapisuje geometrię do pliku, z którego liczą się pole ochronne i minima.</p>
+  <p class="kt-znal"><i>co znalazła</i>Odchyłkę wyśrodkowania 0,005 jednostki — czyli potwierdzenie, że znak jest zbudowany precyzyjnie.</p>
+</div><div class="kt">
+  <div class="kt-glowa">
+    <code>poziomy/zmierz.cjs</code>
+    <span class="kt-linii">31 linii</span>
+  </div>
+  <b>Geometria znaku poziomego z produkcji</b>
+  <p class="kt-jak">Pobiera plik produkcyjny i mierzy jego elementy.</p>
+  <p class="kt-wynik"><i>wynik</i>Wykaz elementów z barwami i wymiarami.</p>
+  <p class="kt-znal"><i>co znalazła</i>Kafel wbudowany w plik używany w pasku każdej strony.</p>
+</div><div class="kt">
+  <div class="kt-glowa">
+    <code>spolecznosci/wytworz.cjs</code>
+    <span class="kt-linii">53 linii</span>
+  </div>
+  <b>Czy krój wczytał się przed wytworzeniem obrazu</b>
+  <p class="kt-jak">Porównuje szerokość napisu w kroju docelowym i zapasowym.</p>
+  <p class="kt-wynik"><i>wynik</i>Przerywa wytwarzanie, gdy krój nie działa.</p>
+  <p class="kt-znal"><i>co znalazła</i>Że document.fonts.check zwraca prawdę także wtedy, gdy arkusz krojów w ogóle się nie wczytał.</p>
+</div><div class="kt">
+  <div class="kt-glowa">
+    <code>wydanie.py</code>
+    <span class="kt-linii">567 linii</span>
+  </div>
+  <b>Kolizje nazw w pakiecie wydawniczym</b>
+  <p class="kt-jak">Buduje plan przeniesienia i sprawdza, czy dwa pliki nie trafiają pod jedną nazwę.</p>
+  <p class="kt-wynik"><i>wynik</i>Przerywa składanie wydania.</p>
+  <p class="kt-znal"><i>co znalazła</i>Dwukrotnie: pliki buduj.py z dwóch rozdziałów jednego tomu oraz dwa dokumenty HTML z jednego katalogu.</p>
+</div><div class="kt">
+  <div class="kt-glowa">
+    <code>wdrozenie/zloz.py</code>
+    <span class="kt-linii">187 linii</span>
+  </div>
+  <b>Arkusz wdrożeniowy i pokrycie odwołań</b>
+  <p class="kt-jak">Skleja siedem części CSS z siedmiu rozdziałów w jeden arkusz i przy okazji sprawdza dwie rzeczy: czy któraś własność nie jest zdefiniowana dwa razy z różną wartością w tym samym selektorze i czy każde var(--x) ma gdzie sięgnąć. W gotowym wydaniu nie składa go od nowa, tylko sprawdza to, co dostał odbiorca.</p>
+  <p class="kt-wynik"><i>wynik</i>Kod wyjścia różny od zera przy kolizji albo odwołaniu w próżnię.</p>
+  <p class="kt-znal"><i>co znalazła</i>Sześć odwołań w próżnię. Trzy z nich to kroje pisma: skala typograficzna odwoływała się do --kroj-ui, --kroj-display i --kroj-mono, których nikt nie definiował — kroje były jedyną częścią systemu bez tokenu. Odwołanie w próżnię nie wywala strony; element dostaje krój systemowy i widzi to tylko czytelnik.</p>
+</div><div class="kt">
+  <div class="kt-glowa">
+    <code>pochodzenie.py</code>
+    <span class="kt-linii">114 linii</span>
+  </div>
+  <b>Pochodzenie liczb o serwisie</b>
+  <p class="kt-jak">Dla każdego pliku pomiaru sprawdza, czy podaje metodę i datę, czy dokument pokazuje je czytelnikowi w metryczce i czy data w dokumencie zgadza się z tą w pliku pomiaru.</p>
+  <p class="kt-wynik"><i>wynik</i>Kod wyjścia różny od zera przy pomiarze bez widocznego pochodzenia.</p>
+  <p class="kt-znal"><i>co znalazła</i>Że tylko dwa z dwunastu rozdziałów mówiły czytelnikowi, kiedy pomiar był robiony. Pomiar bez daty jest twierdzeniem, nie pomiarem: za rok nikt nie odróżni stanu sprzed przebudowy serwisu od stanu po niej.</p>
+</div><div class="kt">
+  <div class="kt-glowa">
+    <code>kreacje/sprawdz-format.py</code>
+    <span class="kt-linii">96 linii</span>
+  </div>
+  <b>Format i waga kreacji reklamowych</b>
+  <p class="kt-jak">Czyta nagłówek każdego pliku PNG i porównuje wymiar w pikselach z formatem w nazwie — sufiks @2x oznacza podwojenie. Sprawdza wagę pliku wysyłkowego wobec limitu 150 kB i to, czy dla każdego formatu istnieje wersja do wysyłki, a nie tylko podgląd.</p>
+  <p class="kt-wynik"><i>wynik</i>Kod wyjścia różny od zera przy niezgodnym wymiarze albo przekroczonej wadze.</p>
+  <p class="kt-znal"><i>co znalazła</i>Że wszystkie kreacje miały dwukrotnie za duży wymiar: eksport robił zrzuty w podwójnej gęstości i nazywał je formatem sieci. Wyglądało dobrze na ekranie i nie nadawało się do wysyłki — sieć displayowa odrzuca taki plik bez komentarza. Po rozdzieleniu gęstości pakiet wiezie 120 plików: 60 w formacie sieci i 60 w podglądzie.</p>
+</div><div class="kt">
+  <div class="kt-glowa">
+    <code>duplikaty.py</code>
+    <span class="kt-linii">66 linii</span>
+  </div>
+  <b>Ten sam plik pod dwiema nazwami</b>
+  <p class="kt-jak">Liczy sumę SHA-256 treści każdego pliku pakietu i grupuje ścieżki o tej samej sumie. Pliki krótsze niż 64 bajty pomija — tam powtórzenie treści nic nie znaczy. Kopia dozwolona musi być wpisana w duplikaty-dopuszczone.json razem z powodem; skrypt nie zna żadnego wyjątku z góry i nie da się go uciszyć bez zapisania, dlaczego.</p>
+  <p class="kt-wynik"><i>wynik</i>Kod wyjścia różny od zera przy każdym niezadeklarowanym duplikacie.</p>
+  <p class="kt-znal"><i>co znalazła</i>Pięć skryptów kontrolnych, które jechały w pakiecie dwa razy: raz jako źródło rozdziału, raz w 99-kontrola pod nazwą docelową. Oraz dwa obrazy podpisu pocztowego, które po zmianie konwencji nazw zostały w katalogu docelowym obok swoich następców. Dwie kopie nie rozjeżdżają się w dniu, w którym powstają — rozjeżdżają się wtedy, gdy ktoś poprawi jedną.</p>
+</div><div class="kt">
+  <div class="kt-glowa">
+    <code>odnosniki.py</code>
+    <span class="kt-linii">49 linii</span>
+  </div>
+  <b>Martwe odnośniki w dokumentach</b>
+  <p class="kt-jak">Rozwiązuje każdy href, src i url() z dokumentów HTML i CSS pakietu względem pliku, w którym leży — tak jak zrobi to przeglądarka — i sprawdza, czy wskazany plik istnieje. Pomija zasoby zewnętrzne (http, data:), kotwice w dokumencie i serwery malowania SVG url(#id), również zapisane z kodowaniem procentowym %23id. Wnętrza &lt;script&gt; nie skanuje.</p>
+  <p class="kt-wynik"><i>wynik</i>Kod wyjścia różny od zera przy każdym odnośniku wskazującym plik, którego nie ma.</p>
+  <p class="kt-znal"><i>co znalazła</i>Nic w złożonym pakiecie — i o to chodzi. Kontrola powstała jako druga warstwa nad bramą: brama pilnuje odnośników w chwili składania, ta patrzy na gotowy pakiet oczami czytelnika, więc złapie obraz skopiowany bez aktualizacji ścieżki albo arkusz przeniesiony do innego działu.</p>
+</div><div class="kt">
+  <div class="kt-glowa">
+    <code>poprawnosc-znacznikow.py</code>
+    <span class="kt-linii">106 linii</span>
+  </div>
+  <b>Poprawność strukturalna HTML, SVG i CSS</b>
+  <p class="kt-jak">Parsuje każdy dokument HTML i sprawdza domknięcie kluczowych kontenerów oraz brak znaku zastępczego U+FFFD. Każdy plik SVG parsuje jako XML i sprawdza korzeń &lt;svg&gt; z układem współrzędnych — rozpoznając arkusz sprite (ukryty kontener z elementami &lt;symbol&gt;, każdy z własnym viewBox). Dla CSS liczy bilans nawiasów i domknięcie komentarzy.</p>
+  <p class="kt-wynik"><i>wynik</i>Kod wyjścia różny od zera przy niedomkniętym kontenerze, uszkodzonym kodowaniu albo niezbilansowanym CSS.</p>
+  <p class="kt-znal"><i>co znalazła</i>Nic błędnego w gotowym pakiecie — 50 dokumentów, 18 plików SVG i 12 arkuszy przechodzi czysto. Przy dokładaniu walidacji SVG kontrola słusznie wskazała arkusz ikon jako wyjątek: to sprite z ukrytym kontenerem, więc rozpoznanie tego wzorca weszło do reguły zamiast do wyjątku w kodzie.</p>
+</div><div class="kt">
+  <div class="kt-glowa">
+    <code>zgodnosc-tokenow.py</code>
+    <span class="kt-linii">74 linii</span>
+  </div>
+  <b>Zgodnosc JSON i CSS systemu tokenow</b>
+  <p class="kt-jak">Pakiet wydaje tokeny w dwoch postaciach: tokeny.json (drzewo warstw prymityw, semantyka, komponent) i tokeny.css (plaskie custom properties). Kontrola mapuje kazda sciezke JSON na nazwe tokenu CSS i sprawdza wartosci: lisc prymitywny musi miec identyczna deklaracje, a lisc referencyjny (sciezka a.b) musi w CSS wskazywac ten sam token (var(--a-b)).</p>
+  <p class="kt-wynik"><i>wynik</i>Kod wyjscia rozny od zera, gdy ktorys lisc JSON nie ma odpowiednika w CSS albo wskazuje inna wartosc.</p>
+  <p class="kt-znal"><i>co znalazła</i>Nic rozbieznego: 102 liscie JSON zgadzaja sie z 102 deklaracjami CSS (53 prymitywy literalnie, 49 referencji semantyki i komponentow). Kontrola kopii pilnuje kopii wobec kanonu; ta pilnuje, zeby sam kanon w dwoch formatach sie nie rozjechal.</p>
+</div><div class="kt">
+  <div class="kt-glowa">
+    <code>warianty-znaku.py</code>
+    <span class="kt-linii">62 linii</span>
+  </div>
+  <b>Spojnosc geometrii wariantow znaku</b>
+  <p class="kt-jak">Znak jest wydany w wariantach barwnych (jasny, ciemny, mono bialy, mono czarny) w kilku miejscach pakietu. Kontrola grupuje pliki roznizce sie tylko koncowka wariantu i porownuje ich geometrie: sciezki d, viewBox i zestaw ksztaltow. Atrybuty barwne pomija. Wariant ma byc ta sama litera w innym kolorze, nigdy innym rysunkiem.</p>
+  <p class="kt-wynik"><i>wynik</i>Kod wyjscia rozny od zera, gdy ktorys wariant ma inna geometrie niz reszta grupy.</p>
+  <p class="kt-znal"><i>co znalazła</i>Nic rozjechanego: 3 grupy wariantow (znak podstawowy, poziomy, komunikacyjny) po 4 warianty maja identyczna geometrie. To typowy cichy blad pakietow znaku: ktos poprawia jeden plik i zapomina o reszcie, a znak zaczyna wygladac inaczej zaleznie od tla.</p>
+</div></div>
+</section>
+
+<section>
+<div class="nad">Brama</div><h2>Cztery momenty</h2>
+<div class="przewin"><table>
+<tr><th>Krok</th><th>Kiedy</th><th>Polecenie</th></tr>
+<tr><td><b>Przed scaleniem</b></td><td>każda zmiana w pakiecie</td><td class="mono">python3 brama.py</td></tr><tr><td><b>Kontrola lokalna</b></td><td>Przed wysłaniem zmiany</td><td class="mono">node kontrola-pakietu.cjs plik</td></tr><tr><td><b>Kontrola gałęzi</b></td><td>Przy każdym scaleniu</td><td class="mono">node kontrola-pakietu.cjs — wynik ujemny zatrzymuje</td></tr><tr><td><b>Kontrola wydania</b></td><td>Przed złożeniem pakietu</td><td class="mono">python3 wydanie.py — przerywa przy kolizji nazw</td></tr><tr><td><b>Przegląd ręczny</b></td><td>Przy zmianie widoku</td><td class="mono">Lista kontrolna z rozdziału 8.3, grupa druga</td></tr>
+</table></div>
+<div class="uwaga">Drugi wiersz jest tym, który zmienia charakter całej pracy. Kontrola
+uruchamiana ręcznie działa dopóty, dopóki ktoś o niej pamięta. Kontrola w bramie scalenia
+działa wtedy, gdy nikt o niej nie pamięta — a to jest jedyny stan, który utrzymuje się
+przez lata.</div>
+</section>
+
+<section>
+<div class="nad">Wyjątki</div><h2>Deklarowane w dokumencie, nie w kontroli</h2>
+<p class="lead">Wyciszenie fałszywego alarmu w skrypcie ukrywa też przypadki prawdziwe.
+Dlatego wyjątek zapisuje się przy elemencie, którego dotyczy — i podlega przeglądowi
+tak samo jak reszta kodu.</p>
+<div class="przewin"><table>
+<tr><th>Zapis</th><th>Co znaczy</th><th>Gdzie użyty</th></tr>
+<tr><td class="mono">data-kontrola=&quot;okaz-niezgodny&quot;</td><td>Element pokazuje celowo złą parę barw.</td><td class="szara">Rozdział o fotografii, podgląd prymitywów.</td></tr><tr><td class="mono">data-arkusz=&quot;A4&quot;</td><td>Dokument do druku, nie widok ekranowy — nie sprawdzamy przewijania na wąskiej rzutni.</td><td class="szara">Papier firmowy, wzorzec analizy.</td></tr><tr><td class="mono">data-pole-inline=&quot;true&quot;</td><td>Odnośnik osadzony w zdaniu — wytyczna 2.5.5 go nie obejmuje.</td><td class="szara">Komponent wgrywania plików.</td></tr><tr><td class="mono">(bez atrybutu)</td><td>Element wyłączony i element ukryty wizualnie — wyjęte z definicji.</td><td class="szara">Wszędzie.</td></tr><tr><td class="mono">meta name=&quot;wycofane&quot;</td><td>Rozdział świadomie przytacza wartość zastąpioną, bo opisuje właśnie tę poprawkę.</td><td class="szara">Znak w druku jednobarwnym, rejestr rozbieżności.</td></tr><tr><td class="mono">html data-arkusz=&quot;A4&quot;</td><td>Arkusz do druku ma rytm mierzony w milimetrach, nie w module ekranowym.</td><td class="szara">Papier firmowy, wzorzec analizy — ten sam atrybut wyjmuje je z kontroli przewijania.</td></tr><tr><td class="mono">ikony/odstepstwa.json</td><td>Ikona łamie regułę kątów świadomie, bo tak wygląda rzecz, którą rysuje.</td><td class="szara">Trójkąt ostrzegawczy, naczółek sądu, ogonek dymka, litera W w skrócie formatu.</td></tr>
+</table></div>
+</section>
+
+<section>
+<div class="nad">Granice</div><h2>Pięć rzeczy, których kontrola nie zobaczy</h2>
+<ol class="zasady"><li>Czy tekst jest prawdziwy. Kontrola sprawdza kontrast napisu, nie to, czy podstawa prawna się zgadza.</li><li>Czy układ ma sens. Strona może przejść wszystkie progi i nadal być nieczytelna.</li><li>Kolejności czytania i pułapki ogniska — to wymaga przejścia klawiaturą.</li><li>Zachowania czytnika ekranu. Obszar żywy da się wykryć, ale nie to, czy ogłasza właściwą rzecz.</li><li>Wydruku. Skala szarości i zachowanie na papierze wymagają podglądu wydruku.</li></ol>
+<div class="uwaga uwaga--blad">Pierwsza z nich jest najgroźniejsza i mam na nią własny przykład.
+Kontrola sprawdziła kontrast napisu z podstawą prawną i przepuściła go bez uwag — bo napis był
+czytelny. To, że przepis był błędny, wyszło dopiero z porównania z treścią produktu.
+<b>Kontrola pilnuje formy. Treści pilnuje człowiek.</b></div>
+</section>
+
+<section>
+<div class="nad">Porządki</div><h2>Jedna kontrola zamiast jedenastu kopii</h2>
+<p class="lead">Pakiet miał przez pewien czas kopię skryptu kontrolnego w każdym katalogu
+rozdziału — jedenaście plików, które zaczęły się różnić, bo poprawki trafiały tylko do tego,
+nad którym akurat pracowałem. Zastąpiła je jedna kontrola dla całego pakietu.</p>
+<div class="blok-css"><pre>node kontrola-pakietu.cjs               # wszystkie dokumenty, cztery szerokości
+node kontrola-pakietu.cjs <i>plik</i>          # jeden dokument
+node sprawdz-render.cjs <i>plik</i>            # czy strona faktycznie coś rysuje
+python3 tokeny/kontrola_tokenow.py      # rozwiązywanie odwołań w tokenach
+python3 barwy/walidator_kontrastu.py    # pary barw ze skali
+python3 spojnosc.py                     # te same liczby w różnych rozdziałach
+python3 wydanie.py                      # składa pakiet, przerywa przy kolizji nazw
+
+# podkatalog zrodla/ jest pomijany: zawiera pliki robocze generatorów,
+# a kontrola sprawdza to, co trafia do czytelnika</pre>
+<div class="stopka"><svg viewBox="4 4 56 56" width="26" height="26" style="flex:none" aria-hidden="true"><path d="M 11 8 H 53 A 3 3 0 0 1 56 11 V 53 A 3 3 0 0 1 53 56 H 11 A 3 3 0 0 1 8 53 V 11 A 3 3 0 0 1 11 8 Z" fill="none" stroke="#AE8A38" stroke-width="2.2" stroke-linejoin="round"/><path transform="translate(17.00,44.58)" d="M7.16 0.42Q4.87 0.42 3.26 -0.53Q1.66 -1.48 0.83 -3.05Q0 -4.62 0 -6.42Q0 -8.5 1.02 -10.2Q2.05 -11.89 3.85 -12.91Q5.64 -13.94 7.97 -13.94Q10.05 -13.94 11.31 -12.98Q12.56 -12.03 12.56 -9.88Q12.56 -9.42 12.49 -9.1Q12.42 -8.78 12.17 -8.78H8.78Q8.86 -10.8 8.4 -12.01Q7.94 -13.23 6.63 -13.23Q5.22 -13.23 4.39 -11.78Q3.56 -10.34 3.56 -7.94Q3.56 -5.89 4.2 -4.41Q4.83 -2.93 6.07 -2.12Q7.3 -1.31 9.1 -1.31Q10.16 -1.31 10.88 -1.57Q11.61 -1.83 12.49 -2.29Q12.56 -2.36 12.68 -2.22Q12.81 -2.08 12.74 -1.98Q11.43 -0.67 10.07 -0.12Q8.71 0.42 7.16 0.42ZM2.33 -8.75 2.29 -9.42 10.02 -9.56V-8.78Z" fill="#AE8A38"/><path transform="translate(29.36,44.58)" d="M0.73 0Q0.66 0 0.66 -0.21Q0.66 -0.42 0.73 -0.42Q1.83 -0.42 2.23 -0.93Q2.64 -1.45 2.64 -2.86V-20.78Q2.64 -21.98 2.43 -22.53Q2.22 -23.07 1.62 -23.07Q1.12 -23.07 0.28 -22.69Q0.17 -22.65 0.06 -22.86Q-0.04 -23.07 0.03 -23.11L5.18 -25.54Q5.28 -25.58 5.36 -25.58Q5.53 -25.58 5.73 -25.42Q5.92 -25.26 5.92 -25.12V-2.86Q5.92 -1.45 6.33 -0.93Q6.73 -0.42 7.83 -0.42Q7.97 -0.42 7.97 -0.21Q7.97 0 7.83 0Q7.12 0 6.22 -0.04Q5.32 -0.07 4.3 -0.07Q3.27 -0.07 2.36 -0.04Q1.44 0 0.73 0ZM9.62 0Q9.52 0 9.52 -0.21Q9.52 -0.42 9.62 -0.42Q10.58 -0.42 10.82 -0.85Q11.07 -1.27 10.61 -1.87L6.34 -7.34L8.74 -9.17L13.68 -2.86Q14.7 -1.55 15.64 -0.99Q16.57 -0.42 17.53 -0.42Q17.63 -0.42 17.63 -0.21Q17.63 0 17.53 0Q16.82 0 15.9 -0.04Q14.99 -0.07 13.96 -0.07Q12.55 -0.07 11.51 -0.04Q10.47 0 9.62 0ZM4.65 -5.26 4.44 -5.82 9.2 -10.41Q10.19 -11.32 10.1 -12.26Q10.01 -13.19 8.78 -13.19Q8.71 -13.19 8.71 -13.41Q8.71 -13.62 8.78 -13.62Q9.69 -13.62 10.63 -13.58Q11.56 -13.55 13.15 -13.55Q14.6 -13.55 15.46 -13.58Q16.33 -13.62 17.1 -13.62Q17.21 -13.62 17.21 -13.41Q17.21 -13.19 17.1 -13.19Q16.22 -13.19 15 -12.89Q13.79 -12.59 12.52 -11.94Q11.25 -11.29 10.12 -10.23Z" fill="#F3F1EB"/></svg><span>Rozdział 8.2 — lista kontrolna w 8.3, plan migracji w 8.4,
+rejestr w 8.5.</span></div></div>
+</section>
+
+</div></body></html>

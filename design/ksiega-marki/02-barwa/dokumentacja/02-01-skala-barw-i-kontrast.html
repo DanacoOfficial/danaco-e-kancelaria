@@ -1,0 +1,118 @@
+<!doctype html><html lang="pl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Skala barw i pomiar kontrastu — e-kancelaria.app</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600&family=Plus+Jakarta+Sans:wght@400;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{--krem:#F3F1EB;--biel:#fff;--atrament:#0C1F14;--zloto:#AE8A38;--zlotoT:#6E5724;
+--linia:#E8E5DD;--tekst2:#4A5C52;--tekst3:#5F7168;--blad:#C4392A;
+--ui:"Plus Jakarta Sans",system-ui,sans-serif;--display:"Cormorant Garamond",Georgia,serif;--mono:"JetBrains Mono",monospace}
+*{box-sizing:border-box;margin:0}
+body{background:var(--krem);color:var(--atrament);font-family:var(--ui);font-size:16px;line-height:24px}
+.owij{max-width:1080px;margin:0 auto;padding:48px 28px 96px}
+h1{font-family:var(--display);font-size:48px;line-height:56px;font-weight:600;letter-spacing:-.02em}
+h2{font-family:var(--display);font-size:32px;line-height:40px;font-weight:600}
+h3{font-family:var(--mono);font-size:11px;line-height:16px;letter-spacing:.16em;text-transform:uppercase;
+   color:var(--tekst3);margin:26px 0 8px;font-weight:500}
+.nad{font-family:var(--mono);font-size:11px;line-height:16px;letter-spacing:.16em;text-transform:uppercase;color:var(--zlotoT)}
+.lead{max-width:68ch;color:var(--tekst2);margin-top:12px}
+section{margin-top:48px;border-top:1px solid var(--linia);padding-top:26px}
+.skala{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,132px),1fr));gap:2px}
+.probka--podpis-pod{background:transparent!important;color:var(--tekst2);padding:0!important;
+  display:flex;flex-direction:column}
+.probka--podpis-pod .plama{display:block;height:44px;border-radius:3px;margin-bottom:6px}
+.probka--podpis-pod .nazwa,.probka--podpis-pod .hex{padding-inline:2px}
+.probka{min-height:88px;padding:10px 12px;display:flex;flex-direction:column;justify-content:flex-end;gap:2px}
+.probka .nazwa{font-family:var(--ui);font-size:13px;line-height:20px;font-weight:600}
+.probka .hex{font-family:var(--mono);font-size:11px;line-height:16px;opacity:.8}
+table{border-collapse:collapse;width:100%;margin-top:20px;font-size:13px;line-height:20px;background:var(--biel)}
+th,td{text-align:left;padding:9px 11px;border-bottom:1px solid var(--linia);vertical-align:top}
+th{font-family:var(--mono);font-size:11px;line-height:16px;letter-spacing:.1em;text-transform:uppercase;color:var(--tekst3)}
+td.liczba{font-family:var(--mono);font-variant-numeric:tabular-nums;width:8%}
+td.uw{color:var(--tekst3);font-size:13px;line-height:20px}
+tr.zle td{background:rgba(196,57,42,.06)}
+tr.zle td:nth-child(5){color:var(--blad);font-weight:600}
+tr.uwaga td{background:rgba(174,138,56,.07)}
+.kropka{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:5px;
+  box-shadow:inset 0 0 0 1px rgba(12,31,20,.18);vertical-align:-1px}
+.na{color:var(--tekst3);font-size:13px;line-height:20px}
+.ustalenie{background:var(--biel);border-left:3px solid var(--blad);padding:20px 22px;margin-top:18px}
+.ustalenie h4{font-family:var(--display);font-size:25px;line-height:32px;font-weight:600}
+.ustalenie p{margin-top:8px;color:var(--tekst2);max-width:74ch}
+.ustalenie .kod{font-family:var(--mono);font-size:13px;line-height:20px;background:var(--krem);
+  padding:10px 12px;margin-top:12px;display:block;white-space:pre-wrap}
+.ustalenie.rozw{border-left-color:#2D6B48}
+
+/* tabela szersza niż kolumna treści przewija się sama, nie razem ze stroną */
+.przewin{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.przewin>table{min-width:520px}
+</style></head><body><div class="owij">
+<div class="nad">Tablica B · 02 — szkic roboczy</div>
+<h1>Skala barw i pomiar kontrastu</h1>
+<p class="lead">Wszystkie liczby w tym dokumencie pochodzą z walidatora
+<span class="mono">walidator_kontrastu.py</span>, uruchamianego w pre-commit i w CI.
+Dokument nie przepisuje wartości — czyta wynik pomiaru. Rozbieżność między dokumentem
+a kodem jest więc niemożliwa z konstrukcji.</p>
+
+<section>
+<div class="nad">Paleta</div>
+<h2>Trzy skale</h2>
+<h3>Zieleń — barwa marki i treści</h3><div class="skala"><div class="probka" style="background:#F0F7F3;color:#0C1F14; box-shadow:inset 0 0 0 1px rgba(12,31,20,.12);"><span class="nazwa">zielen-50</span><span class="hex">#F0F7F3</span></div><div class="probka" style="background:#D9EDDF;color:#0C1F14; box-shadow:inset 0 0 0 1px rgba(12,31,20,.12);"><span class="nazwa">zielen-100</span><span class="hex">#D9EDDF</span></div><div class="probka" style="background:#B3DBBF;color:#0C1F14; box-shadow:inset 0 0 0 1px rgba(12,31,20,.12);"><span class="nazwa">zielen-200</span><span class="hex">#B3DBBF</span></div><div class="probka" style="background:#7CC29A;color:#0C1F14; box-shadow:inset 0 0 0 1px rgba(12,31,20,.12);"><span class="nazwa">zielen-300</span><span class="hex">#7CC29A</span></div><div class="probka" style="background:#4FA87D;color:#0C1F14;"><span class="nazwa">zielen-400</span><span class="hex">#4FA87D</span></div><div class="probka probka--podpis-pod"><span class="plama" style="background:#3D8B66;"></span><span class="nazwa">zielen-500</span><span class="hex">#3D8B66</span></div><div class="probka" style="background:#2D6B48;color:#F3F1EB;"><span class="nazwa">zielen-600</span><span class="hex">#2D6B48</span></div><div class="probka" style="background:#1A4D2E;color:#F3F1EB;"><span class="nazwa">zielen-700</span><span class="hex">#1A4D2E</span></div><div class="probka" style="background:#133A22;color:#F3F1EB;"><span class="nazwa">zielen-800</span><span class="hex">#133A22</span></div><div class="probka" style="background:#0C1F14;color:#F3F1EB;"><span class="nazwa">zielen-900</span><span class="hex">#0C1F14</span></div></div><h3>Złoto — barwa działania</h3><div class="skala"><div class="probka" style="background:#EAD79B;color:#0C1F14; box-shadow:inset 0 0 0 1px rgba(12,31,20,.12);"><span class="nazwa">zloto-200</span><span class="hex">#EAD79B</span></div><div class="probka" style="background:#C49E4A;color:#0C1F14;"><span class="nazwa">zloto-400</span><span class="hex">#C49E4A</span></div><div class="probka" style="background:#AE8A38;color:#0C1F14;"><span class="nazwa">zloto-500</span><span class="hex">#AE8A38</span></div><div class="probka probka--podpis-pod"><span class="plama" style="background:#8C6F2D;"></span><span class="nazwa">zloto-700</span><span class="hex">#8C6F2D</span></div><div class="probka" style="background:#6E5724;color:#F3F1EB;"><span class="nazwa">zloto-800</span><span class="hex">#6E5724</span></div></div><h3>Neutralne — powierzchnie i obramowania</h3><div class="skala"><div class="probka" style="background:#FFFFFF;color:#0C1F14; box-shadow:inset 0 0 0 1px rgba(12,31,20,.12);"><span class="nazwa">biel</span><span class="hex">#FFFFFF</span></div><div class="probka" style="background:#F8F7F3;color:#0C1F14; box-shadow:inset 0 0 0 1px rgba(12,31,20,.12);"><span class="nazwa">powierzchnia-2</span><span class="hex">#F8F7F3</span></div><div class="probka" style="background:#F3F1EB;color:#0C1F14; box-shadow:inset 0 0 0 1px rgba(12,31,20,.12);"><span class="nazwa">krem</span><span class="hex">#F3F1EB</span></div><div class="probka" style="background:#E8E5DD;color:#0C1F14; box-shadow:inset 0 0 0 1px rgba(12,31,20,.12);"><span class="nazwa">obramowanie-subtelne</span><span class="hex">#E8E5DD</span></div><div class="probka" style="background:#D9D6CC;color:#0C1F14; box-shadow:inset 0 0 0 1px rgba(12,31,20,.12);"><span class="nazwa">obramowanie-pola</span><span class="hex">#D9D6CC</span></div><div class="probka" style="background:#8F897C;color:#0C1F14;"><span class="nazwa">obramowanie-pola-proponowane</span><span class="hex">#8F897C</span></div><div class="probka" style="background:#B5B0A5;color:#0C1F14;"><span class="nazwa">obramowanie-mocne</span><span class="hex">#B5B0A5</span></div><div class="probka" style="background:#5F7168;color:#F3F1EB;"><span class="nazwa">tekst-3</span><span class="hex">#5F7168</span></div><div class="probka" style="background:#4A5C52;color:#F3F1EB;"><span class="nazwa">tekst-2</span><span class="hex">#4A5C52</span></div></div>
+</section>
+
+<section>
+<div class="nad">Pomiar</div>
+<h2>Macierz 24 par</h2>
+<p class="lead">Próg zależy od roli: 4,5 : 1 dla tekstu (WCAG 1.4.3), 3,0 : 1 dla tekstu dużego
+i dla elementów interfejsu (1.4.11). Waga blokująca zatrzymuje scalenie; ostrzeżenie trafia do rejestru.</p>
+<div class="przewin"><table>
+<thead><tr><th>Para</th><th>Kontrast</th><th>Próg</th><th>Rola</th><th>Ocena</th><th>Zastosowanie</th></tr></thead>
+<tbody><tr><td><span class="kropka" style="background:#0C1F14"></span>zielen-900 <span class="na">na</span> <span class="kropka" style="background:#F3F1EB"></span>krem</td><td class="liczba">15.22</td><td class="liczba">4.5</td><td>tekst</td><td>spełnia</td><td class="uw">tekst podstawowy na tle strony</td></tr><tr><td><span class="kropka" style="background:#4A5C52"></span>tekst-2 <span class="na">na</span> <span class="kropka" style="background:#F3F1EB"></span>krem</td><td class="liczba">6.32</td><td class="liczba">4.5</td><td>tekst</td><td>spełnia</td><td class="uw">tekst uzupełniający</td></tr><tr><td><span class="kropka" style="background:#5F7168"></span>tekst-3 <span class="na">na</span> <span class="kropka" style="background:#F3F1EB"></span>krem</td><td class="liczba">4.59</td><td class="liczba">4.5</td><td>tekst</td><td>spełnia</td><td class="uw">etykiety i podpisy</td></tr><tr><td><span class="kropka" style="background:#5F7168"></span>tekst-3 <span class="na">na</span> <span class="kropka" style="background:#FFFFFF"></span>biel</td><td class="liczba">5.19</td><td class="liczba">4.5</td><td>tekst</td><td>spełnia</td><td class="uw">etykiety na karcie</td></tr><tr><td><span class="kropka" style="background:#2D6B48"></span>zielen-600 <span class="na">na</span> <span class="kropka" style="background:#F3F1EB"></span>krem</td><td class="liczba">5.62</td><td class="liczba">4.5</td><td>tekst</td><td>spełnia</td><td class="uw">odnośnik na tle strony</td></tr><tr><td><span class="kropka" style="background:#2D6B48"></span>zielen-600 <span class="na">na</span> <span class="kropka" style="background:#FFFFFF"></span>biel</td><td class="liczba">6.35</td><td class="liczba">4.5</td><td>tekst</td><td>spełnia</td><td class="uw">odnośnik na karcie</td></tr><tr><td><span class="kropka" style="background:#3D8B66"></span>zielen-500 <span class="na">na</span> <span class="kropka" style="background:#FFFFFF"></span>biel</td><td class="liczba">4.13</td><td class="liczba">3.0</td><td>element</td><td>spełnia</td><td class="uw">stan hover powierzchni — nie barwa tekstu</td></tr><tr><td><span class="kropka" style="background:#6E5724"></span>zloto-800 <span class="na">na</span> <span class="kropka" style="background:#F3F1EB"></span>krem</td><td class="liczba">6.09</td><td class="liczba">4.5</td><td>tekst</td><td>spełnia</td><td class="uw">nadtytuł sekcji po naprawie poz. 5</td></tr><tr><td><span class="kropka" style="background:#8C6F2D"></span>zloto-700 <span class="na">na</span> <span class="kropka" style="background:#F3F1EB"></span>krem</td><td class="liczba">4.20</td><td class="liczba">3.0</td><td>tekst-duzy</td><td>spełnia</td><td class="uw">złoto ciemne jako tekst duży</td></tr><tr class="zle"><td><span class="kropka" style="background:#AE8A38"></span>zloto-500 <span class="na">na</span> <span class="kropka" style="background:#F3F1EB"></span>krem</td><td class="liczba">2.86</td><td class="liczba">3.0</td><td>element</td><td>nie spełnia — blokuje</td><td class="uw">złoto jako powierzchnia i obramowanie</td></tr><tr><td><span class="kropka" style="background:#FFFFFF"></span>biel <span class="na">na</span> <span class="kropka" style="background:#8C6F2D"></span>zloto-700</td><td class="liczba">4.74</td><td class="liczba">4.5</td><td>tekst</td><td>spełnia</td><td class="uw">etykieta przycisku głównego</td></tr><tr><td><span class="kropka" style="background:#FFFFFF"></span>biel <span class="na">na</span> <span class="kropka" style="background:#AE8A38"></span>zloto-500</td><td class="liczba">3.23</td><td class="liczba">3.0</td><td>element</td><td>spełnia</td><td class="uw">złoto bazowe wyłącznie jako apla bez tekstu</td></tr><tr><td><span class="kropka" style="background:#F3F1EB"></span>krem <span class="na">na</span> <span class="kropka" style="background:#0C1F14"></span>zielen-900</td><td class="liczba">15.22</td><td class="liczba">4.5</td><td>tekst</td><td>spełnia</td><td class="uw">tekst na sekcji otwierającej</td></tr><tr><td><span class="kropka" style="background:#AE8A38"></span>zloto-500 <span class="na">na</span> <span class="kropka" style="background:#0C1F14"></span>zielen-900</td><td class="liczba">5.31</td><td class="liczba">4.5</td><td>tekst</td><td>spełnia</td><td class="uw">akcent na tle ciemnym</td></tr><tr><td><span class="kropka" style="background:#4FA87D"></span>zielen-400 <span class="na">na</span> <span class="kropka" style="background:#0C1F14"></span>zielen-900</td><td class="liczba">5.92</td><td class="liczba">4.5</td><td>tekst</td><td>spełnia</td><td class="uw">logotyp na tle ciemnym</td></tr><tr><td><span class="kropka" style="background:#C4392A"></span>blad <span class="na">na</span> <span class="kropka" style="background:#FFFFFF"></span>biel</td><td class="liczba">5.30</td><td class="liczba">4.5</td><td>tekst</td><td>spełnia</td><td class="uw">komunikat błędu</td></tr><tr><td><span class="kropka" style="background:#C4392A"></span>blad <span class="na">na</span> <span class="kropka" style="background:#F3F1EB"></span>krem</td><td class="liczba">4.69</td><td class="liczba">4.5</td><td>tekst</td><td>spełnia</td><td class="uw">komunikat błędu na tle strony</td></tr><tr class="zle"><td><span class="kropka" style="background:#D9D6CC"></span>obramowanie-pola <span class="na">na</span> <span class="kropka" style="background:#FFFFFF"></span>biel</td><td class="liczba">1.45</td><td class="liczba">3.0</td><td>element</td><td>nie spełnia — blokuje</td><td class="uw">obramowanie pola formularza</td></tr><tr><td><span class="kropka" style="background:#8F897C"></span>obramowanie-pola-proponowane <span class="na">na</span> <span class="kropka" style="background:#FFFFFF"></span>biel</td><td class="liczba">3.48</td><td class="liczba">3.0</td><td>element</td><td>spełnia</td><td class="uw">propozycja naprawy: obramowanie pola na karcie</td></tr><tr><td><span class="kropka" style="background:#8F897C"></span>obramowanie-pola-proponowane <span class="na">na</span> <span class="kropka" style="background:#F3F1EB"></span>krem</td><td class="liczba">3.08</td><td class="liczba">3.0</td><td>element</td><td>spełnia</td><td class="uw">propozycja naprawy: obramowanie pola na tle strony</td></tr><tr><td><span class="kropka" style="background:#E8E5DD"></span>obramowanie-subtelne <span class="na">na</span> <span class="kropka" style="background:#FFFFFF"></span>biel</td><td class="liczba">1.26</td><td class="liczba">0.0</td><td>dekoracja</td><td>spełnia</td><td class="uw">podział dekoracyjny — nie wyróżnik pola</td></tr><tr><td><span class="kropka" style="background:#F3F1EB"></span>krem <span class="na">na</span> <span class="kropka" style="background:#14261B"></span>ciemny-powierzchnia</td><td class="liczba">14.06</td><td class="liczba">4.5</td><td>tekst</td><td>spełnia</td><td class="uw">tryb ciemny — tekst na powierzchni</td></tr><tr><td><span class="kropka" style="background:#C49E4A"></span>zloto-400 <span class="na">na</span> <span class="kropka" style="background:#14261B"></span>ciemny-powierzchnia</td><td class="liczba">6.30</td><td class="liczba">4.5</td><td>tekst</td><td>spełnia</td><td class="uw">tryb ciemny — akcent tekstowy</td></tr><tr><td><span class="kropka" style="background:#4FA87D"></span>zielen-400 <span class="na">na</span> <span class="kropka" style="background:#14261B"></span>ciemny-powierzchnia</td><td class="liczba">5.47</td><td class="liczba">3.0</td><td>element</td><td>spełnia</td><td class="uw">tryb ciemny — element</td></tr></tbody>
+</table></div>
+</section>
+
+<section>
+<div class="nad">Ustalenia</div>
+<h2>Dwie niezgodności blokujące</h2>
+
+<div class="ustalenie">
+<h4>1 · Złoto 500 jako barwa tekstu na kremie — 2,86 : 1</h4>
+<p>Pozycja znana z rejestru rozbieżności księgi projektowej (nr 5). Nadtytuły sekcji, ceny i etykiety
+składane w <span class="mono">--color-brand-gold</span> na tle strony nie osiągają progu.
+Rozwiązanie jest już opisane: stopień 800.</p>
+<span class="kod">--nadtytul-sekcji: var(--zloto-800);   /* #6E5724 — 6,09 : 1 */</span>
+</div>
+
+<div class="ustalenie">
+<h4>2 · Obramowanie pola formularza — 1,45 : 1 <span style="color:var(--blad)">(ustalenie nowe)</span></h4>
+<p>Księga projektowa w rozdz. 9.2 pkt 4 stwierdza, że <span class="mono">--color-border-subtle</span>
+(1,26 : 1) nie może być jedynym wyróżnikiem pola formularza, i kieruje do
+<span class="mono">--color-border-default</span>. Pomiar pokazuje, że wskazane rozwiązanie również
+nie spełnia progu: <span class="mono">#D9D6CC</span> na bieli daje 1,45 : 1 przy wymaganych 3,0 : 1
+(WCAG 1.4.11 — kontrast elementów nietekstowych). Naprawa opisana w księdze nie usuwa naruszenia.</p>
+<p>Najjaśniejsza barwa neutralna, która przechodzi próg na wszystkich trzech powierzchniach
+jednocześnie — bieli, kremie i powierzchni wtórnej:</p>
+<span class="kod">--obramowanie-pola: #8F897C;
+/* na bieli 3,48 : 1 · na kremie 3,08 : 1 · na powierzchni wtórnej 3,24 : 1 */</span>
+<p>Dotychczasowe <span class="mono">#D9D6CC</span> zostaje jako obramowanie dekoracyjne kart i tabel,
+gdzie nie pełni roli wyróżnika elementu interaktywnego.</p>
+</div>
+
+<div class="ustalenie rozw">
+<h4>Co pomiar potwierdza</h4>
+<p>Pozostałe 22 par spełnia progi, w tym komplet barw proponowanego trybu ciemnego
+(tablica B · 05): tekst 14,06 : 1, akcent 6,30 : 1, element 5,47 : 1. Decyzja o trybie ciemnym
+nie jest więc zablokowana pomiarem — pozostaje decyzją o zakresie produktu.</p>
+</div>
+</section>
+
+<section>
+<div class="nad">Użycie</div>
+<h2>Walidator w przeglądzie kodu</h2>
+<span class="kod" style="display:block;background:var(--biel);padding:20px 22px;border-left:3px solid var(--zloto)">python3 walidator_kontrastu.py
+# kod wyjścia 0 — brak niezgodności blokujących
+# kod wyjścia 1 — scalenie wstrzymane, raport wskazuje pary</span>
+<p class="lead" style="margin-top:16px">Reguła bez kontroli jest życzeniem. Walidator wchodzi do
+pre-commit i do CI; nowa para barw dopisana do zestawu <span class="mono">PARY</span> jest sprawdzana
+od następnego uruchomienia.</p>
+</section>
+</div></body></html>

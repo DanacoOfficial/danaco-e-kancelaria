@@ -1,0 +1,303 @@
+/* e-kancelaria.app — arkusz wdrożeniowy
+   PLIK WYTWORZONY przez wdrozenie/zloz.py — nie edytować ręcznie.
+   Poprawka idzie do rozdziału, z którego pochodzi dana część, a nie tutaj.
+
+   Zawiera 7 części z 7 rozdziałów, 158 własności
+   niestandardowych, 50 odwołań. Wszystkie odwołania mają pokrycie.
+
+   Kolejność jest znacząca: prymitywy przed tym, co się do nich odwołuje,
+   warstwa ciemna na końcu, bo nadpisuje semantykę.
+*/
+
+/* ────────────────────────────────────────────────────────────────────────
+   TOKENY — TRZY WARSTWY
+   rozdział VIII · 8.1 — Prymitywy, semantyka, tokeny komponentów. Jedyne miejsce z wartościami wprost.
+   ──────────────────────────────────────────────────────────────────────── */
+:root{
+  /* warstwa 1 — prymitywy */
+  --zielen-50: #F0F7F3;
+  --zielen-100: #D9EDDF;
+  --zielen-200: #B3DBBF;
+  --zielen-300: #7CC29A;
+  --zielen-400: #4FA87D;
+  --zielen-500: #3D8B66;
+  --zielen-600: #2D6B48;
+  --zielen-700: #1A4D2E;
+  --zielen-800: #133A22;
+  --zielen-900: #0C1F14;
+  --zloto-200: #EAD79B;
+  --zloto-400: #C49E4A;
+  --zloto-500: #AE8A38;
+  --zloto-700: #8C6F2D;
+  --zloto-800: #6E5724;
+  --neutral-0: #FFFFFF;
+  --neutral-50: #F8F7F3;
+  --neutral-100: #F3F1EB;
+  --neutral-200: #E8E5DD;
+  --neutral-300: #D9D6CC;
+  --neutral-400: #B5B0A5;
+  --neutral-600: #5F7168;
+  --neutral-700: #4A5C52;
+  --neutral-900: #0C1F14;
+  --sygnal-blad: #C4392A;
+  --sygnal-blad-ciemny: #B33324;
+  --kroj-ui: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --kroj-display: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --kroj-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --przestrzen-1: 0.25rem;
+  --przestrzen-2: 0.5rem;
+  --przestrzen-3: 0.75rem;
+  --przestrzen-4: 1rem;
+  --przestrzen-6: 1.5rem;
+  --przestrzen-8: 2rem;
+  --przestrzen-12: 3rem;
+  --przestrzen-16: 4rem;
+  --przestrzen-24: 6rem;
+  --promien-1: 0.5rem;
+  --promien-2: 0.75rem;
+  --promien-3: 1rem;
+  --promien-4: 1.5rem;
+  --czas-1: 100ms;
+  --czas-2: 200ms;
+  --czas-3: 300ms;
+  --czas-4: 500ms;
+  --krzywa-domyslna: cubic-bezier(.4,0,.2,1);
+  --krzywa-wejscia: cubic-bezier(0,0,.2,1);
+  --krzywa-wyjscia: cubic-bezier(.4,0,1,1);
+  --apla-marka: #2D6B4814;
+  --apla-akcent: #AE8A3824;
+  --apla-blad: #C4392A1A;
+  --apla-informacja: #3D8B6614;
+
+  /* warstwa 2 — semantyka */
+  --tlo-strony: var(--neutral-100);
+  --tlo-powierzchni: var(--neutral-0);
+  --tlo-powierzchni-2: var(--neutral-50);
+  --tlo-hero: var(--zielen-900);
+  --tekst-podstawowy: var(--neutral-900);
+  --tekst-uzupelniajacy: var(--neutral-700);
+  --tekst-etykiety: var(--neutral-600);
+  --tekst-na-ciemnym: var(--neutral-100);
+  --akcent-dzialanie: var(--zloto-500);
+  --akcent-dzialanie-hover: var(--zloto-400);
+  --akcent-dzialanie-tekst: var(--zloto-700);
+  --akcent-tekst-na-jasnym: var(--zloto-800);
+  --akcent-tekst-na-ciemnym: var(--zloto-500);
+  --marka: var(--zielen-600);
+  --marka-hover: var(--zielen-500);
+  --marka-mocna: var(--zielen-700);
+  --marka-hover-tekst: var(--zielen-700);
+  --stan-blad-tekst: var(--sygnal-blad-ciemny);
+  --obramowanie-subtelne: var(--neutral-200);
+  --obramowanie-pola: var(--neutral-300);
+  --obramowanie-mocne: var(--neutral-400);
+  --stan-powodzenie: var(--zielen-600);
+  --stan-blad: var(--sygnal-blad);
+  --stan-ostrzezenie: var(--zloto-500);
+  --stan-informacja: var(--zielen-500);
+  --promien-pola: var(--promien-1);
+  --promien-przycisku: var(--promien-2);
+  --promien-karty: var(--promien-3);
+  --promien-okna: var(--promien-4);
+  --tlo-marka-subtelne: var(--apla-marka);
+  --tlo-akcent-subtelne: var(--apla-akcent);
+  --tlo-blad-subtelne: var(--apla-blad);
+  --tlo-informacja-subtelne: var(--apla-informacja);
+
+  /* warstwa 3 — komponenty */
+  --przycisk-glowny-tlo: var(--akcent-dzialanie-tekst);
+  --przycisk-glowny-tlo-hover: var(--akcent-tekst-na-jasnym);
+  --przycisk-glowny-etykieta: var(--tlo-powierzchni);
+  --przycisk-drugorzedny-obramowanie: var(--marka);
+  --przycisk-drugorzedny-etykieta: var(--marka-mocna);
+  --karta-tlo: var(--tlo-powierzchni);
+  --karta-obramowanie: var(--obramowanie-subtelne);
+  --pole-obramowanie: var(--obramowanie-pola);
+  --pole-obramowanie-fokus: var(--marka-hover);
+  --plakietka-tlo: var(--tlo-powierzchni-2);
+  --plakietka-etykieta: var(--tekst-podstawowy);
+  --nadtytul-sekcji: var(--akcent-tekst-na-jasnym);
+  --przycisk-ghost-etykieta-hover: var(--marka-hover-tekst);
+  --plakietka-blad-etykieta: var(--stan-blad-tekst);
+  --tabela-linia: var(--obramowanie-subtelne);
+  --modal-promien: var(--promien-okna);
+}
+
+/* ────────────────────────────────────────────────────────────────────────
+   SKALA TYPOGRAFICZNA
+   rozdział III · 3.1 — Dziewięć stopni, każda interlinia wielokrotnością modułu 4 px.
+   ──────────────────────────────────────────────────────────────────────── */
+/* skala typograficzna — podstawa 16 px, iloraz 1.25 */
+:root {
+  --typ-etykieta: 500 11px/16px var(--kroj-mono);
+  --typ-podpis: 400 13px/20px var(--kroj-ui);
+  --typ-tekst: 400 16px/24px var(--kroj-ui);
+  --typ-wprowadzenie: 400 20px/32px var(--kroj-ui);
+  --typ-naglowek-karty: 600 25px/32px var(--kroj-display);
+  --typ-naglowek-sekcji: 600 32px/40px var(--kroj-display);
+  --typ-liczba: 600 40px/44px var(--kroj-display);
+  --typ-naglowek-strony: 600 48px/56px var(--kroj-display);
+  --typ-otwarcie: 600 clamp(40px, 5.2vw, 60px)/64px var(--kroj-display);
+}
+
+/* ────────────────────────────────────────────────────────────────────────
+   ODSTĘPY I WYNIESIENIE
+   rozdział III · 3.5 — Skala odstępów i cienie wyniesienia.
+   ──────────────────────────────────────────────────────────────────────── */
+/* przestrzeń — moduł 4 px */
+:root {
+  --odstep-1: 4px;
+  --odstep-2: 8px;
+  --odstep-3: 12px;
+  --odstep-4: 16px;
+  --odstep-6: 24px;
+  --odstep-8: 32px;
+  --odstep-12: 48px;
+  --odstep-16: 64px;
+  --odstep-24: 96px;
+  --odstep-32: 128px;
+
+  --promien-ostry: 0px;
+  --promien-maly: 4px;
+  --promien-pole: 8px;
+  --promien-przycisk: 12px;
+  --promien-karta: 16px;
+  --promien-panel: 24px;
+  --promien-pigulka: 999px;
+
+  --obramowanie-1: 1px solid var(--obramowanie-subtelne);
+  --obramowanie-2: 2px solid var(--marka);
+  --obramowanie-3: 3px solid var(--akcent-dzialanie);
+
+  --wyniesienie-0: none;
+  --wyniesienie-1: 0 1px 2px rgba(12,31,20,.06), 0 2px 8px -4px rgba(12,31,20,.10);
+  --wyniesienie-2: 0 2px 4px rgba(12,31,20,.06), 0 8px 20px -10px rgba(12,31,20,.16);
+  --wyniesienie-3: 0 4px 8px rgba(12,31,20,.08), 0 18px 44px -22px rgba(12,31,20,.32);
+}
+
+/* ────────────────────────────────────────────────────────────────────────
+   WARSTWY I NAKŁADANIE
+   rozdział IV · 4.3 — Kolejność nakładania — jeden zestaw wartości z-index zamiast liczb z powietrza.
+   ──────────────────────────────────────────────────────────────────────── */
+/* warstwy — skok 100 */
+:root {
+  --warstwa-podstawa: 0;
+  --warstwa-tlo-dekoracyjne: 100;
+  --warstwa-przyklejone: 200;
+  --warstwa-pasek-gorny: 300;
+  --warstwa-rozwiniete: 400;
+  --warstwa-przyciemnienie: 500;
+  --warstwa-panel-modalny: 600;
+  --warstwa-powiadomienie: 700;
+  --warstwa-pomocnik: 800;
+  --warstwa-dostepnosc: 900;
+}
+
+/* pomocnik schodzi pod przyciemnienie, gdy otwarte jest okno modalne */
+[data-modal-otwarty] .pomocnik { z-index: calc(var(--warstwa-przyciemnienie) - 1); }
+
+/* ────────────────────────────────────────────────────────────────────────
+   OGNISKO KLAWIATURY
+   rozdział IV · 4.4 — Widoczny pierścień ogniska, wspólny dla wszystkich elementów sterujących.
+   ──────────────────────────────────────────────────────────────────────── */
+/* ognisko klawiatury — jedna rodzina wskazania */
+:root {
+  --ognisko-grubosc: 2px;
+  --ognisko-halo: 2px;
+  --ognisko-barwa: var(--marka);            /* podłoża jasne */
+  --ognisko-halo-barwa: var(--tlo-powierzchni);
+  --ognisko-promien-dodatkowy: 4px;
+}
+
+:focus-visible {
+  box-shadow: 0 0 0 var(--ognisko-halo) var(--ognisko-halo-barwa), 0 0 0 calc(var(--ognisko-halo) + var(--ognisko-grubosc)) var(--ognisko-barwa);
+  outline: none;
+}
+
+/* na tle atramentowym marka 600 daje 2,71 : 1 — pierścień przechodzi na zieleń 400 */
+.na-ciemnym {
+  --ognisko-barwa: var(--marka-hover);
+  --ognisko-halo-barwa: var(--tlo-hero);
+}
+
+/* ────────────────────────────────────────────────────────────────────────
+   RUCH I PRZEJŚCIA
+   rozdział V · 5.4 — Cztery czasy, trzy krzywe, redukcja ruchu na życzenie systemu.
+   ──────────────────────────────────────────────────────────────────────── */
+/* ruch — cztery czasy, trzy krzywe */
+:root {
+  --czas-natychmiast: 0ms;
+  --czas-krotki: 150ms;
+  --czas-sredni: 250ms;
+  --czas-dlugi: 400ms;
+
+  --krzywa-domyslna: cubic-bezier(.4, 0, .2, 1);
+  --krzywa-wejscia: cubic-bezier(0, 0, .2, 1);
+  --krzywa-wyjscia: cubic-bezier(.4, 0, 1, 1);
+}
+
+/* wskazanie ogniska nigdy nie jest animowane */
+:focus-visible { transition-property: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+// ruch sterowany skryptem sprawdza to sam — reguła stylu go nie wyłączy:
+const bezRuchu = matchMedia('(prefers-reduced-motion: reduce)').matches;
+if (bezRuchu) element.style.opacity = '1';   // treść widoczna od razu
+
+/* ────────────────────────────────────────────────────────────────────────
+   WARSTWA CIEMNA
+   rozdział II · 2.5 — Nadpisuje wyłącznie warstwę semantyczną. Komponent nie wie, w jakim trybie stoi.
+   ──────────────────────────────────────────────────────────────────────── */
+/* Warstwa ciemna — rozdział II · 2.5.
+   Nadpisuje wyłącznie warstwę semantyczną. Prymitywy i tokeny komponentów
+   zostają nietknięte: komponent nie wie, w jakim trybie stoi. */
+@media (prefers-color-scheme: dark){:root:not([data-motyw="jasny"]){
+  --tlo-strony: #0C1F14;
+  --tlo-powierzchni: #14271C;
+  --tlo-powierzchni-2: #1D3024;
+  --tlo-wyniesione: #25392D;
+  --tekst-podstawowy: #E8E5DD;   /* neutral.200 · 9.8 : 1 */
+  --tekst-uzupelniajacy: #B5B0A5;   /* neutral.400 · 5.71 : 1 */
+  --tekst-etykiety: #B5B0A5;   /* neutral.400 · 5.71 : 1 */
+  --marka: #7CC29A;   /* zielen.300 · 5.9 : 1 */
+  --marka-nietekstowa: #4FA87D;   /* zielen.400 · 4.25 : 1 */
+  --akcent-tekst: #C49E4A;   /* zloto.400 · 4.9 : 1 */
+  --stan-blad-tekst: #FF705C;   /* sygnal.blad +0.165 L · 4.54 : 1 */
+  --stan-blad: #FF705C;   /* sygnal.blad +0.165 L · 4.54 : 1 */
+  --stan-powodzenie: #6CAB84;   /* zielen.600 +0.21 L · 4.58 : 1 */
+  --stan-ostrzezenie: #BC9847;   /* zloto.500 +0.045 L · 4.54 : 1 */
+  --stan-informacja: #5EAC85;   /* zielen.500 +0.105 L · 4.53 : 1 */
+  --obramowanie-subtelne: #4A5C52;   /* neutral.700 · 2.41 : 1 */
+  --obramowanie-pola: #5F7168;   /* neutral.600 · 3.31 : 1 */
+  --obramowanie-mocne: #B5B0A5;   /* neutral.400 · 7.95 : 1 */
+  --cien-1: none;  /* na ciemnym tle cień nie niesie wyniesienia — niesie je jasność */
+}}
+/* wybór ręczny wygrywa z ustawieniem systemu w obie strony */
+:root[data-motyw="ciemny"]{
+  --tlo-strony: #0C1F14;
+  --tlo-powierzchni: #14271C;
+  --tlo-powierzchni-2: #1D3024;
+  --tlo-wyniesione: #25392D;
+  --tekst-podstawowy: #E8E5DD;
+  --tekst-uzupelniajacy: #B5B0A5;
+  --tekst-etykiety: #B5B0A5;
+  --marka: #7CC29A;
+  --marka-nietekstowa: #4FA87D;
+  --akcent-tekst: #C49E4A;
+  --stan-blad-tekst: #FF705C;
+  --stan-blad: #FF705C;
+  --stan-powodzenie: #6CAB84;
+  --stan-ostrzezenie: #BC9847;
+  --stan-informacja: #5EAC85;
+  --obramowanie-subtelne: #4A5C52;
+  --obramowanie-pola: #5F7168;
+  --obramowanie-mocne: #B5B0A5;
+}

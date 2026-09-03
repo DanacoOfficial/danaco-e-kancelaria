@@ -1,0 +1,44 @@
+{
+ "czesci": [
+  {
+   "plik": "tokeny/tokeny.css",
+   "tytul": "Tokeny — trzy warstwy",
+   "rozdzial": "VIII · 8.1"
+  },
+  {
+   "plik": "typografia/skala.css",
+   "tytul": "Skala typograficzna",
+   "rozdzial": "III · 3.1"
+  },
+  {
+   "plik": "przestrzen/przestrzen.css",
+   "tytul": "Odstępy i wyniesienie",
+   "rozdzial": "III · 3.5"
+  },
+  {
+   "plik": "warstwy/warstwy.css",
+   "tytul": "Warstwy i nakładanie",
+   "rozdzial": "IV · 4.3"
+  },
+  {
+   "plik": "ognisko/ognisko.css",
+   "tytul": "Ognisko klawiatury",
+   "rozdzial": "IV · 4.4"
+  },
+  {
+   "plik": "ruch/ruch.css",
+   "tytul": "Ruch i przejścia",
+   "rozdzial": "V · 5.4"
+  },
+  {
+   "plik": "ciemny/ciemny.css",
+   "tytul": "Warstwa ciemna",
+   "rozdzial": "II · 2.5"
+  }
+ ],
+ "brakujace": [],
+ "wlasnosci": 158,
+ "odwolan": 50,
+ "kolizje": [],
+ "wiszace": []
+}

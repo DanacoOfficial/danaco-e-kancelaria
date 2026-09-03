@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="pl" data-arkusz="A4"><head><meta charset="utf-8">
+<title>Papier firmowy i wzór pisma procesowego — e-kancelaria.app</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+@page{size:A4;margin:0}
+:root{--atrament:#0C1F14;--zielen700:#1A4D2E;--zloto:#AE8A38;--zlotoT:#6E5724;
+      --krem:#F3F1EB;--linia:#E8E5DD;--linia2:#D9D6CC;--tekst2:#4A5C52;--tekst3:#5F7168;
+      --ui:"Plus Jakarta Sans",system-ui,sans-serif;--display:"Cormorant Garamond",Georgia,serif;--mono:"JetBrains Mono",monospace}
+*{box-sizing:border-box;margin:0}
+body{background:#DEDACE;font-family:var(--display);color:var(--atrament);font-size:11pt;line-height:1.5}
+.ark{width:210mm;height:297mm;background:#fff;margin:8mm auto;position:relative;overflow:hidden;
+     box-shadow:0 4px 18px rgba(12,31,20,.2)}
+/* siatka arkusza: marginesy 25 / 20 / 20 / 25 mm, kolumna 165 mm */
+.pole{position:absolute;left:25mm;right:20mm;top:25mm;bottom:20mm}
+/* naglowek */
+.glowa{display:flex;align-items:flex-start;justify-content:space-between;gap:10mm;
+       padding-bottom:4mm;border-bottom:.6pt solid var(--zloto)}
+.znak{display:flex;align-items:center;gap:4mm}
+.znak svg{flex:none}
+.nazwa{font-size:15pt;font-weight:600;letter-spacing:-.01em}
+.nazwa i{font-style:normal;color:var(--zlotoT)}   /* 4,74 : 1 — tekst, nie grafika */
+.desk{font-family:var(--mono);font-size:5.6pt;letter-spacing:.17em;text-transform:uppercase;
+      color:var(--tekst3);margin-top:1mm}
+.kontakt{font-family:var(--ui);font-size:7.5pt;color:var(--tekst2);text-align:right;line-height:1.7}
+/* stopka */
+.stopka{position:absolute;left:25mm;right:20mm;bottom:12mm;padding-top:3mm;
+        border-top:.5pt solid var(--linia);font-family:var(--ui);font-size:6.8pt;
+        color:var(--tekst3);display:flex;justify-content:space-between;gap:8mm}
+.etykieta{position:absolute;top:8mm;left:25mm;font-family:var(--mono);font-size:6pt;
+          letter-spacing:.16em;color:var(--zlotoT)}
+/* tresc listu */
+.data{font-family:var(--ui);font-size:9pt;color:var(--tekst2);text-align:right;margin-top:8mm}
+.adresat{margin-top:10mm;font-family:var(--ui);font-size:10pt;line-height:1.6}
+.tytul-listu{font-size:14pt;font-weight:600;margin-top:12mm}
+.tresc p{margin-top:4mm;text-align:justify;hyphens:auto}
+.podpis{margin-top:16mm;text-align:right}
+.podpis .linia{width:60mm;border-top:.5pt solid var(--linia2);margin-left:auto;padding-top:2mm;
+               font-family:var(--ui);font-size:8pt;color:var(--tekst3)}
+/* wariant B — pismo procesowe */
+.b .glowa{border-bottom-width:.4pt}
+.strony{display:grid;grid-template-columns:1fr 1fr;gap:8mm;margin-top:10mm;font-family:var(--ui);font-size:9.5pt}
+.strony .etyk{font-family:var(--mono);font-size:6pt;letter-spacing:.14em;text-transform:uppercase;
+              color:var(--tekst3);margin-bottom:1.5mm}
+.strony .osoba{line-height:1.5}
+.syg{margin-top:8mm;font-family:var(--mono);font-size:8.5pt;color:var(--atrament)}
+.tytul-pisma{margin-top:10mm;text-align:center;font-size:14pt;font-weight:600;letter-spacing:.02em;
+             text-transform:uppercase}
+.wartosc{text-align:center;font-family:var(--ui);font-size:9pt;color:var(--tekst2);margin-top:2mm}
+.zadania{margin-top:8mm;padding-left:6mm}
+.zadania li{margin-bottom:2.5mm;text-align:justify}
+.uzasadnienie{margin-top:8mm}
+.uzasadnienie h3{font-size:11.5pt;font-weight:600;text-align:center;margin-bottom:4mm;letter-spacing:.04em}
+.uzasadnienie p{margin-top:3.5mm;text-indent:6mm;text-align:justify;hyphens:auto}
+.zalaczniki{margin-top:8mm;font-family:var(--ui);font-size:9pt}
+.zalaczniki ol{padding-left:6mm;margin-top:2mm}
+.numer-strony{position:absolute;bottom:12mm;left:0;right:0;text-align:center;
+              font-family:var(--ui);font-size:8pt;color:var(--tekst3)}
+/* opis konstrukcji */
+.miary{position:absolute;inset:0;pointer-events:none}
+.miary .lin{position:absolute;background:rgba(174,138,56,.5)}
+.miary .opis{position:absolute;font-family:var(--mono);font-size:5.5pt;color:var(--zlotoT)}
+@media print{body{background:#fff}.ark{margin:0;box-shadow:none;page-break-after:always}
+             .miary{display:none}}
+</style></head><body>
+<div class="ark">
+  <div class="etykieta">WARIANT A · PAPIER FIRMOWY</div>
+  <div class="pole">
+    <div class="glowa">
+      <div class="znak"><svg viewBox="4 4 56 56" width="42" height="42" aria-hidden="true"><path d="M 11 8 H 53 A 3 3 0 0 1 56 11 V 53 A 3 3 0 0 1 53 56 H 11 A 3 3 0 0 1 8 53 V 11 A 3 3 0 0 1 11 8 Z" fill="none" stroke="#8C6F2D" stroke-width="2.2" stroke-linejoin="round"/><path transform="translate(17.00,44.58)" d="M7.16 0.42Q4.87 0.42 3.26 -0.53Q1.66 -1.48 0.83 -3.05Q0 -4.62 0 -6.42Q0 -8.5 1.02 -10.2Q2.05 -11.89 3.85 -12.91Q5.64 -13.94 7.97 -13.94Q10.05 -13.94 11.31 -12.98Q12.56 -12.03 12.56 -9.88Q12.56 -9.42 12.49 -9.1Q12.42 -8.78 12.17 -8.78H8.78Q8.86 -10.8 8.4 -12.01Q7.94 -13.23 6.63 -13.23Q5.22 -13.23 4.39 -11.78Q3.56 -10.34 3.56 -7.94Q3.56 -5.89 4.2 -4.41Q4.83 -2.93 6.07 -2.12Q7.3 -1.31 9.1 -1.31Q10.16 -1.31 10.88 -1.57Q11.61 -1.83 12.49 -2.29Q12.56 -2.36 12.68 -2.22Q12.81 -2.08 12.74 -1.98Q11.43 -0.67 10.07 -0.12Q8.71 0.42 7.16 0.42ZM2.33 -8.75 2.29 -9.42 10.02 -9.56V-8.78Z" fill="#8C6F2D"/><path transform="translate(29.36,44.58)" d="M0.73 0Q0.66 0 0.66 -0.21Q0.66 -0.42 0.73 -0.42Q1.83 -0.42 2.23 -0.93Q2.64 -1.45 2.64 -2.86V-20.78Q2.64 -21.98 2.43 -22.53Q2.22 -23.07 1.62 -23.07Q1.12 -23.07 0.28 -22.69Q0.17 -22.65 0.06 -22.86Q-0.04 -23.07 0.03 -23.11L5.18 -25.54Q5.28 -25.58 5.36 -25.58Q5.53 -25.58 5.73 -25.42Q5.92 -25.26 5.92 -25.12V-2.86Q5.92 -1.45 6.33 -0.93Q6.73 -0.42 7.83 -0.42Q7.97 -0.42 7.97 -0.21Q7.97 0 7.83 0Q7.12 0 6.22 -0.04Q5.32 -0.07 4.3 -0.07Q3.27 -0.07 2.36 -0.04Q1.44 0 0.73 0ZM9.62 0Q9.52 0 9.52 -0.21Q9.52 -0.42 9.62 -0.42Q10.58 -0.42 10.82 -0.85Q11.07 -1.27 10.61 -1.87L6.34 -7.34L8.74 -9.17L13.68 -2.86Q14.7 -1.55 15.64 -0.99Q16.57 -0.42 17.53 -0.42Q17.63 -0.42 17.63 -0.21Q17.63 0 17.53 0Q16.82 0 15.9 -0.04Q14.99 -0.07 13.96 -0.07Q12.55 -0.07 11.51 -0.04Q10.47 0 9.62 0ZM4.65 -5.26 4.44 -5.82 9.2 -10.41Q10.19 -11.32 10.1 -12.26Q10.01 -13.19 8.78 -13.19Q8.71 -13.19 8.71 -13.41Q8.71 -13.62 8.78 -13.62Q9.69 -13.62 10.63 -13.58Q11.56 -13.55 13.15 -13.55Q14.6 -13.55 15.46 -13.58Q16.33 -13.62 17.1 -13.62Q17.21 -13.62 17.21 -13.41Q17.21 -13.19 17.1 -13.19Q16.22 -13.19 15 -12.89Q13.79 -12.59 12.52 -11.94Q11.25 -11.29 10.12 -10.23Z" fill="#1A4D2E"/></svg>
+        <div><div class="nazwa">e-kancelaria<i>.app</i></div>
+        <div class="desk">Kancelaria pomocy prawnej online</div></div>
+      </div>
+      <div class="kontakt">support@e-kancelaria.app<br>e-kancelaria.app<br>Dostępni całą dobę</div>
+    </div>
+    <div class="data">Kraków, 12 kwietnia 2026 r.</div>
+    <div class="adresat"><strong>Jan Kowalski</strong><br>ul. Długa 14/3<br>31-147 Kraków</div>
+    <div class="tytul-listu">Potwierdzenie przyjęcia zgłoszenia</div>
+    <div class="tresc">
+      <p>Potwierdzamy przyjęcie zgłoszenia w sprawie sprzeciwu od nakazu zapłaty wydanego przez Sąd Rejonowy
+      w Krakowie w sprawie o sygnaturze I Nc 387/26. Zgłoszenie zostało zarejestrowane pod numerem EK-2026/04/0847.</p>
+      <p>Analiza obejmuje ocenę zasadności sprzeciwu, wskazanie podstaw zaskarżenia wraz z przepisami
+      i orzecznictwem oraz przygotowanie pisma procesowego w formacie PDF i DOCX. Wynik zostanie przesłany
+      na wskazany adres poczty elektronicznej w ciągu piętnastu minut od zaksięgowania opłaty.</p>
+      <p>Termin na wniesienie sprzeciwu upływa 26 kwietnia 2026 r. i biegnie od dnia doręczenia nakazu,
+      nie od daty jego wydania. Prosimy o zachowanie potwierdzenia nadania przesyłki — stanowi ono jedyny
+      dowód dochowania terminu.</p>
+      <p>W razie pytań pozostajemy do dyspozycji pod adresem support@e-kancelaria.app.</p>
+    </div>
+    <div class="podpis"><div class="linia">e-kancelaria.app</div></div>
+  </div>
+  <div class="stopka">
+    <div>e-kancelaria.app · support@e-kancelaria.app · EK-2026/04/0847</div>
+    <div>Serwis nie jest kancelarią adwokacką ani radcowską.</div>
+  </div>
+</div>
+<div class="ark b">
+  <div class="etykieta">WARIANT B · PISMO PROCESOWE — UKŁAD WG ART. 126 KPC</div>
+  <div class="pole">
+    <div class="glowa">
+      <div class="znak"><svg viewBox="4 4 56 56" width="26" height="26" aria-hidden="true"><path d="M 11 8 H 53 A 3 3 0 0 1 56 11 V 53 A 3 3 0 0 1 53 56 H 11 A 3 3 0 0 1 8 53 V 11 A 3 3 0 0 1 11 8 Z" fill="none" stroke="#8C6F2D" stroke-width="2.2" stroke-linejoin="round"/><path transform="translate(17.00,44.58)" d="M7.16 0.42Q4.87 0.42 3.26 -0.53Q1.66 -1.48 0.83 -3.05Q0 -4.62 0 -6.42Q0 -8.5 1.02 -10.2Q2.05 -11.89 3.85 -12.91Q5.64 -13.94 7.97 -13.94Q10.05 -13.94 11.31 -12.98Q12.56 -12.03 12.56 -9.88Q12.56 -9.42 12.49 -9.1Q12.42 -8.78 12.17 -8.78H8.78Q8.86 -10.8 8.4 -12.01Q7.94 -13.23 6.63 -13.23Q5.22 -13.23 4.39 -11.78Q3.56 -10.34 3.56 -7.94Q3.56 -5.89 4.2 -4.41Q4.83 -2.93 6.07 -2.12Q7.3 -1.31 9.1 -1.31Q10.16 -1.31 10.88 -1.57Q11.61 -1.83 12.49 -2.29Q12.56 -2.36 12.68 -2.22Q12.81 -2.08 12.74 -1.98Q11.43 -0.67 10.07 -0.12Q8.71 0.42 7.16 0.42ZM2.33 -8.75 2.29 -9.42 10.02 -9.56V-8.78Z" fill="#8C6F2D"/><path transform="translate(29.36,44.58)" d="M0.73 0Q0.66 0 0.66 -0.21Q0.66 -0.42 0.73 -0.42Q1.83 -0.42 2.23 -0.93Q2.64 -1.45 2.64 -2.86V-20.78Q2.64 -21.98 2.43 -22.53Q2.22 -23.07 1.62 -23.07Q1.12 -23.07 0.28 -22.69Q0.17 -22.65 0.06 -22.86Q-0.04 -23.07 0.03 -23.11L5.18 -25.54Q5.28 -25.58 5.36 -25.58Q5.53 -25.58 5.73 -25.42Q5.92 -25.26 5.92 -25.12V-2.86Q5.92 -1.45 6.33 -0.93Q6.73 -0.42 7.83 -0.42Q7.97 -0.42 7.97 -0.21Q7.97 0 7.83 0Q7.12 0 6.22 -0.04Q5.32 -0.07 4.3 -0.07Q3.27 -0.07 2.36 -0.04Q1.44 0 0.73 0ZM9.62 0Q9.52 0 9.52 -0.21Q9.52 -0.42 9.62 -0.42Q10.58 -0.42 10.82 -0.85Q11.07 -1.27 10.61 -1.87L6.34 -7.34L8.74 -9.17L13.68 -2.86Q14.7 -1.55 15.64 -0.99Q16.57 -0.42 17.53 -0.42Q17.63 -0.42 17.63 -0.21Q17.63 0 17.53 0Q16.82 0 15.9 -0.04Q14.99 -0.07 13.96 -0.07Q12.55 -0.07 11.51 -0.04Q10.47 0 9.62 0ZM4.65 -5.26 4.44 -5.82 9.2 -10.41Q10.19 -11.32 10.1 -12.26Q10.01 -13.19 8.78 -13.19Q8.71 -13.19 8.71 -13.41Q8.71 -13.62 8.78 -13.62Q9.69 -13.62 10.63 -13.58Q11.56 -13.55 13.15 -13.55Q14.6 -13.55 15.46 -13.58Q16.33 -13.62 17.1 -13.62Q17.21 -13.62 17.21 -13.41Q17.21 -13.19 17.1 -13.19Q16.22 -13.19 15 -12.89Q13.79 -12.59 12.52 -11.94Q11.25 -11.29 10.12 -10.23Z" fill="#1A4D2E"/></svg>
+        <div><div class="nazwa" style="font-size:11pt">e-kancelaria<i>.app</i></div></div>
+      </div>
+      <div class="kontakt" style="font-size:7pt">Pismo przygotowane w serwisie e-kancelaria.app<br>EK-2026/04/0847 · 12.04.2026</div>
+    </div>
+    <div class="data">Kraków, 12 kwietnia 2026 r.</div>
+    <div class="strony">
+      <div>
+        <div class="etyk">Pozwany</div>
+        <div class="osoba"><strong>Jan Kowalski</strong><br>ul. Długa 14/3, 31-147 Kraków<br>PESEL 78050512345</div>
+        <div class="etyk" style="margin-top:6mm">Powód</div>
+        <div class="osoba"><strong>PROFI Inkasso sp. z o.o.</strong><br>ul. Powstańców Śląskich 72, 53-333 Wrocław<br>KRS 0000412389</div>
+      </div>
+      <div>
+        <div class="etyk">Sąd</div>
+        <div class="osoba"><strong>Sąd Rejonowy w Krakowie</strong><br>I Wydział Cywilny<br>ul. Przy Rondzie 7, 31-547 Kraków</div>
+        <div class="syg">sygn. akt I Nc 387/26</div>
+      </div>
+    </div>
+    <div class="tytul-pisma">Sprzeciw od nakazu zapłaty</div>
+    <div class="wartosc">wartość przedmiotu sporu: 4 287 zł</div>
+    <p style="margin-top:8mm">Działając w imieniu własnym, na podstawie art. 503 § 1 ustawy z dnia
+    17 listopada 1964 r. — Kodeks postępowania cywilnego, wnoszę sprzeciw od nakazu zapłaty wydanego
+    w dniu 9 kwietnia 2026 r. w niniejszej sprawie i zaskarżam go w całości. Wnoszę o:</p>
+    <ol class="zadania">
+      <li>oddalenie powództwa w całości;</li>
+      <li>zasądzenie od powoda na rzecz pozwanego kosztów procesu według norm przepisanych;</li>
+      <li>przeprowadzenie dowodu z dokumentów wskazanych w uzasadnieniu na okoliczność przedawnienia
+      roszczenia oraz braku legitymacji czynnej powoda.</li>
+    </ol>
+    <div class="uzasadnienie">
+      <h3>Uzasadnienie</h3>
+      <p>Roszczenie dochodzone pozwem wynika z umowy zawartej w 2021 roku. Zgodnie z art. 118 KC
+      w związku z art. 120 § 1 KC roszczenia związane z prowadzeniem działalności gospodarczej przedawniają się
+      z upływem trzech lat, przy czym bieg terminu liczy się osobno dla każdej raty. Roszczenie stało się
+      wymagalne 12 czerwca 2021 r., a zatem przedawniło się w zakresie kwoty 2 841 zł z dniem 12 marca 2025 r.
+      Powód nie wykazał czynności przerywającej bieg terminu (art. 123 § 1 KC).</p>
+      <p>Niezależnie od powyższego powód nie wykazał skutecznego nabycia wierzytelności. Do pozwu załączono
+      wyłącznie umowę cesji, bez zawiadomienia dłużnika w trybie art. 512 KC oraz bez wyciągu z ksiąg funduszu
+      sekurytyzacyjnego. Ciężar dowodu nabycia wierzytelności spoczywa na powodzie zgodnie z art. 6 KC.</p>
+    </div>
+  </div>
+  <div class="numer-strony">strona 1 z 2</div>
+</div>
+<div class="ark b">
+  <div class="etykieta">WARIANT B · STRONA DALSZA — NAGŁÓWEK ZREDUKOWANY</div>
+  <div class="pole">
+    <div class="glowa" style="border-bottom-color:var(--linia)">
+      <div class="znak">
+        <div class="kontakt" style="text-align:left;font-size:7pt">Sprzeciw od nakazu zapłaty · sygn. akt I Nc 387/26</div>
+      </div>
+      <div class="kontakt" style="font-size:7pt">EK-2026/04/0847</div>
+    </div>
+    <div class="uzasadnienie" style="margin-top:8mm">
+      <p style="text-indent:6mm">Po przekazaniu sprawy z elektronicznego postępowania upominawczego powód
+      nie uzupełnił pozwu o oryginały dokumentów w terminie wynikającym z art. 505<sup>37</sup> § 1 KPC.
+      Stanowi to podstawę do wniosku o zawieszenie postępowania lub odrzucenie pozwu. Ponadto powód nie
+      złożył odpisu pozwu dla strony pozwanej (art. 128 § 1 KPC).</p>
+      <p style="text-indent:6mm">Mając na uwadze powyższe, wniesienie sprzeciwu i oddalenie powództwa jest
+      w pełni uzasadnione. Wskazane zarzuty mają charakter samodzielny — uwzględnienie któregokolwiek z nich
+      prowadzi do oddalenia powództwa w całości lub w części.</p>
+      <p style="text-indent:6mm">Sprzeciw wniesiono w terminie czternastu dni od doręczenia nakazu zapłaty
+      (doręczenie 12 kwietnia 2026 r., termin 26 kwietnia 2026 r.).</p>
+    </div>
+    <div class="podpis" style="margin-top:20mm"><div class="linia">podpis pozwanego</div></div>
+    <div class="zalaczniki" style="margin-top:16mm">
+      <strong>Załączniki:</strong>
+      <ol>
+        <li>odpis sprzeciwu wraz z załącznikami dla powoda;</li>
+        <li>kopia nakazu zapłaty z dnia 9 kwietnia 2026 r.;</li>
+        <li>potwierdzenie doręczenia nakazu zapłaty.</li>
+      </ol>
+    </div>
+  </div>
+  <div class="numer-strony">strona 2 z 2</div>
+</div>
+</body></html>

@@ -1,0 +1,238 @@
+<!doctype html><html lang="pl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wizytówka, koperta i teczka</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{--krem:#F3F1EB;--biel:#fff;--pow2:#F8F7F3;--atrament:#0C1F14;--zielen700:#1A4D2E;
+--zielen600:#2D6B48;--zielen400:#4FA87D;--zloto:#AE8A38;--zlotoC:#8C6F2D;--zlotoT:#6E5724;
+--zlotoJ:#EAD79B;--linia:#E8E5DD;--linia2:#D9D6CC;--grafika:#8E8A7E;
+--tekst2:#4A5C52;--tekst3:#5F7168;--blad:#C4392A;--ui:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+--display:"Cormorant Garamond",Georgia,"Times New Roman",serif;
+--mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,monospace}
+*{box-sizing:border-box;margin:0}
+body{background:var(--krem);color:var(--atrament);font-family:var(--ui);font-size:16px;line-height:24px;}
+.owij{max-width:1080px;margin:0 auto;padding:48px 28px 96px}
+h1{font-family:var(--display);font-size:clamp(32px,24.00px + 2.222vw,48px);line-height:clamp(40px,24.00px + 2.593vw,56px);overflow-wrap:break-word;font-weight:600;letter-spacing:-.02em;text-wrap:balance}
+h2{font-family:var(--display);font-size:clamp(20px,14.00px + 1.667vw,32px);line-height:clamp(32px,14.00px + 2.083vw,40px);overflow-wrap:break-word;font-weight:600;text-wrap:balance}
+h3{font-family:var(--display);font-size:25px;line-height:32px;font-weight:600;}
+.nad{font-family:var(--mono);font-size:11px;line-height:16px;font-weight:500;letter-spacing:0.16em;text-transform:uppercase;color:var(--zlotoT)}
+.lead{max-width:68ch;color:var(--tekst2);margin-top:12px;font-size:20px;line-height:32px;}
+section{margin-block-start:46px;border-top:1px solid var(--linia);padding-block-start:26px}
+code{font-family:var(--mono);font-size:13px;line-height:20px;color:var(--tekst3)}
+.mono{font-family:var(--mono);font-size:13px;line-height:20px;font-variant-numeric:tabular-nums}
+table{border-collapse:collapse;width:100%;margin-top:20px;font-size:13px;line-height:20px;background:var(--biel)}
+th,td{text-align:left;padding:11px;border-bottom:1px solid var(--linia);vertical-align:top}
+th{font-family:var(--mono);font-size:11px;line-height:16px;font-weight:500;letter-spacing:0.16em;text-transform:uppercase;color:var(--tekst3)}
+td.zle{color:var(--blad);font-weight:600}
+td.dobra-t{color:var(--zielen700);font-weight:600}
+.przewin{overflow-x:auto}
+.karty{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,232px),1fr));margin-top:22px}
+.karta{background:var(--biel);border:1px solid var(--linia);border-radius:16px;padding:22px}
+.karta .glowa{font-family:var(--mono);font-size:11px;line-height:16px;font-weight:500;letter-spacing:0.16em;text-transform:uppercase;
+  color:var(--tekst3);margin-bottom:10px}
+.karta .liczba{font-family:var(--display);font-size:clamp(25px,17.50px + 2.083vw,40px);line-height:clamp(32px,17.50px + 2.292vw,44px);overflow-wrap:break-word;font-weight:600;
+  font-variant-numeric:tabular-nums}
+.karta .liczba.zla{color:var(--blad)}
+.karta p{font-size:13px;line-height:20px;color:var(--tekst2);margin-top:8px}
+.uwaga{background:var(--biel);border-left:3px solid var(--zlotoC);padding:18px 20px;margin-top:20px;
+  font-size:16px;line-height:24px;color:var(--tekst2)}
+.uwaga--blad{border-left-color:var(--blad)}
+.blok-css{background:var(--atrament);color:var(--krem);border-radius:16px;padding:24px 26px;margin-top:22px}
+.blok-css pre{font-family:var(--mono);font-size:13px;line-height:20px;margin:0;
+  color:rgba(243,241,235,.9);overflow-x:auto}
+.blok-css .stopka{display:flex;gap:10px;align-items:center;margin-top:18px;padding-top:16px;
+  border-top:1px solid rgba(243,241,235,.14);font-size:13px;line-height:20px;color:rgba(243,241,235,.62)}
+ol.zasady{margin:22px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:10px;
+  max-width:74ch;color:var(--tekst2);font-size:16px;line-height:24px;}
+
+/* rysunki nośników — 1 mm = var(--sk) razy jednostka mm przeglądarki */
+.nosniki{display:grid;gap:26px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));
+  margin-top:24px}
+.nos{margin:0;background:var(--biel);border:1px solid var(--linia);border-radius:16px;
+  padding:22px;display:grid;gap:16px;justify-items:start}
+.nos-okno{overflow-x:auto;max-width:100%}
+/* pole rysunku obejmuje spad; arkusz po obcięciu leży w środku, więc nic nie wystaje */
+.nos-scena{position:relative;flex:none;
+  width:calc((var(--sz) + 2 * var(--spad)) * var(--sk) * 1mm);
+  height:calc((var(--wy) + 2 * var(--spad)) * var(--sk) * 1mm)}
+.nos-spad{position:absolute;inset:0;border:1px dashed var(--blad);border-radius:2px;opacity:.55}
+.nos-arkusz{position:absolute;inset:calc(var(--spad) * var(--sk) * 1mm);
+  border:1px solid var(--linia2);border-radius:2px;overflow:hidden}
+.nos-bezp{position:absolute;inset:calc(5 * var(--sk) * 1mm);
+  border:1px dashed var(--zielen600);opacity:.45}
+.nos-znak{position:absolute;
+  left:calc(5 * var(--sk) * 1mm + 3 * var(--sk) * 1mm);
+  top:calc(5 * var(--sk) * 1mm + 3 * var(--sk) * 1mm);
+  line-height:0}
+.nos-znak svg{display:block;width:auto;height:auto}
+figcaption{display:grid;gap:3px;font-size:12.5px;color:var(--tekst2);line-height:1.45}
+figcaption b{font-size:14.5px;color:var(--atrament)}
+figcaption .wym{font-family:var(--mono);font-size:11.5px;color:var(--zlotoT)}
+figcaption .zn{font-family:var(--mono);font-size:10.5px;color:var(--tekst3)}
+figcaption .uw{border-top:1px dashed var(--linia);padding-top:6px;margin-top:3px;
+  font-size:12px;color:var(--tekst3)}
+.legenda3{display:flex;flex-wrap:wrap;gap:18px;margin-top:16px;font-size:12.5px;color:var(--tekst2)}
+.legenda3 i{display:inline-block;width:22px;border-top:1px dashed;margin-right:7px;vertical-align:4px}
+</style></head><body><div class="owij">
+
+<div class="nad">Rozdział VI · 6.4 — szkic roboczy</div>
+<h1>Wizytówka, koperta i teczka</h1>
+<p class="lead">Każdy nośnik ma trzy prostokąty: format po obcięciu, spad i strefę bezpieczną. Znak nigdy nie wchodzi w spad, tekst nigdy nie wychodzi ze strefy bezpiecznej, a wielkość znaku bierze się z tablicy C · 01, nie z wyczucia.</p>
+
+<div class="karty">
+  <div class="karta"><div class="glowa">Nośników</div><div class="liczba">5</div>
+    <p>Pięć formatów, jedna siatka i jeden zestaw reguł odległości od krawędzi.</p></div>
+  <div class="karta"><div class="glowa">Spad</div><div class="liczba">3</div>
+    <p>Milimetry poza formatem po obcięciu. Tło sięga tu zawsze, znak nigdy.</p></div>
+  <div class="karta"><div class="glowa">Strefa bezpieczna</div><div class="liczba">5</div>
+    <p>Milimetry od krawędzi po obcięciu. Wewnątrz stoi wszystko, co ma być przeczytane.</p></div>
+  <div class="karta"><div class="glowa">Najmniejszy znak</div>
+    <div class="liczba">10</div>
+    <p>Milimetry — na kopercie DL. Przy druku offsetowym granica to
+    8 mm.</p></div>
+</div>
+
+<div class="legenda3">
+  <span><i style="border-color:var(--blad)"></i>spad — tło sięga tu zawsze</span>
+  <span><i style="border-color:var(--linia2);border-top-style:solid"></i>format po obcięciu</span>
+  <span><i style="border-color:var(--zielen600)"></i>strefa bezpieczna — treść nie wychodzi poza nią</span>
+</div>
+
+<section>
+<div class="nad">Nośniki</div><h2>Pięć formatów w skali</h2>
+<p class="lead">Rysunki wykreślone są w milimetrach: przeglądarka zna jednostkę mm, więc
+proporcje i odległości od krawędzi zgadzają się z tym, co pójdzie do drukarni.</p>
+<div class="nosniki"><figure class="nos">
+  <div class="nos-okno"><div class="nos-scena" style="--sz:90; --wy:50; --sk:0.3; --spad:3">
+    <div class="nos-spad"></div>
+    <div class="nos-arkusz" style="background:var(--biel)">
+      <div class="nos-bezp"></div>
+      <div class="nos-znak"><svg viewBox="4 4 56 56" width="14" height="14" aria-hidden="true"><path d="M 11 8 H 53 A 3 3 0 0 1 56 11 V 53 A 3 3 0 0 1 53 56 H 11 A 3 3 0 0 1 8 53 V 11 A 3 3 0 0 1 11 8 Z" fill="none" stroke="#8C6F2D" stroke-width="2.2" stroke-linejoin="round"/><path transform="translate(17.00,44.58)" d="M7.16 0.42Q4.87 0.42 3.26 -0.53Q1.66 -1.48 0.83 -3.05Q0 -4.62 0 -6.42Q0 -8.5 1.02 -10.2Q2.05 -11.89 3.85 -12.91Q5.64 -13.94 7.97 -13.94Q10.05 -13.94 11.31 -12.98Q12.56 -12.03 12.56 -9.88Q12.56 -9.42 12.49 -9.1Q12.42 -8.78 12.17 -8.78H8.78Q8.86 -10.8 8.4 -12.01Q7.94 -13.23 6.63 -13.23Q5.22 -13.23 4.39 -11.78Q3.56 -10.34 3.56 -7.94Q3.56 -5.89 4.2 -4.41Q4.83 -2.93 6.07 -2.12Q7.3 -1.31 9.1 -1.31Q10.16 -1.31 10.88 -1.57Q11.61 -1.83 12.49 -2.29Q12.56 -2.36 12.68 -2.22Q12.81 -2.08 12.74 -1.98Q11.43 -0.67 10.07 -0.12Q8.71 0.42 7.16 0.42ZM2.33 -8.75 2.29 -9.42 10.02 -9.56V-8.78Z" fill="#8C6F2D"/><path transform="translate(29.36,44.58)" d="M0.73 0Q0.66 0 0.66 -0.21Q0.66 -0.42 0.73 -0.42Q1.83 -0.42 2.23 -0.93Q2.64 -1.45 2.64 -2.86V-20.78Q2.64 -21.98 2.43 -22.53Q2.22 -23.07 1.62 -23.07Q1.12 -23.07 0.28 -22.69Q0.17 -22.65 0.06 -22.86Q-0.04 -23.07 0.03 -23.11L5.18 -25.54Q5.28 -25.58 5.36 -25.58Q5.53 -25.58 5.73 -25.42Q5.92 -25.26 5.92 -25.12V-2.86Q5.92 -1.45 6.33 -0.93Q6.73 -0.42 7.83 -0.42Q7.97 -0.42 7.97 -0.21Q7.97 0 7.83 0Q7.12 0 6.22 -0.04Q5.32 -0.07 4.3 -0.07Q3.27 -0.07 2.36 -0.04Q1.44 0 0.73 0ZM9.62 0Q9.52 0 9.52 -0.21Q9.52 -0.42 9.62 -0.42Q10.58 -0.42 10.82 -0.85Q11.07 -1.27 10.61 -1.87L6.34 -7.34L8.74 -9.17L13.68 -2.86Q14.7 -1.55 15.64 -0.99Q16.57 -0.42 17.53 -0.42Q17.63 -0.42 17.63 -0.21Q17.63 0 17.53 0Q16.82 0 15.9 -0.04Q14.99 -0.07 13.96 -0.07Q12.55 -0.07 11.51 -0.04Q10.47 0 9.62 0ZM4.65 -5.26 4.44 -5.82 9.2 -10.41Q10.19 -11.32 10.1 -12.26Q10.01 -13.19 8.78 -13.19Q8.71 -13.19 8.71 -13.41Q8.71 -13.62 8.78 -13.62Q9.69 -13.62 10.63 -13.58Q11.56 -13.55 13.15 -13.55Q14.6 -13.55 15.46 -13.58Q16.33 -13.62 17.1 -13.62Q17.21 -13.62 17.21 -13.41Q17.21 -13.19 17.1 -13.19Q16.22 -13.19 15 -12.89Q13.79 -12.59 12.52 -11.94Q11.25 -11.29 10.12 -10.23Z" fill="#1A4D2E"/></svg></div>
+    </div>
+  </div></div>
+  <figcaption>
+    <b>Wizytówka</b>
+    <span class="wym">90 × 50 mm</span>
+    <span class="pap">300 g, niepowlekany, chropowaty</span>
+    <span class="usz">znak tłoczony bezbarwnie na licu, druk jednostronny na odwrocie</span>
+    <span class="zn">znak 12 mm · spad 3 mm · strefa 5 mm
+      · skala 1 : 3.3</span>
+    <span class="uw">Tłoczenie wymaga 12 mm — to minimum matrycy z tablicy C · 01.</span>
+  </figcaption>
+</figure><figure class="nos">
+  <div class="nos-okno"><div class="nos-scena" style="--sz:220; --wy:110; --sk:0.3; --spad:3">
+    <div class="nos-spad"></div>
+    <div class="nos-arkusz" style="background:var(--biel)">
+      <div class="nos-bezp"></div>
+      <div class="nos-znak"><svg viewBox="4 4 56 56" width="11" height="11" aria-hidden="true"><path d="M 11 8 H 53 A 3 3 0 0 1 56 11 V 53 A 3 3 0 0 1 53 56 H 11 A 3 3 0 0 1 8 53 V 11 A 3 3 0 0 1 11 8 Z" fill="none" stroke="#8C6F2D" stroke-width="2.2" stroke-linejoin="round"/><path transform="translate(17.00,44.58)" d="M7.16 0.42Q4.87 0.42 3.26 -0.53Q1.66 -1.48 0.83 -3.05Q0 -4.62 0 -6.42Q0 -8.5 1.02 -10.2Q2.05 -11.89 3.85 -12.91Q5.64 -13.94 7.97 -13.94Q10.05 -13.94 11.31 -12.98Q12.56 -12.03 12.56 -9.88Q12.56 -9.42 12.49 -9.1Q12.42 -8.78 12.17 -8.78H8.78Q8.86 -10.8 8.4 -12.01Q7.94 -13.23 6.63 -13.23Q5.22 -13.23 4.39 -11.78Q3.56 -10.34 3.56 -7.94Q3.56 -5.89 4.2 -4.41Q4.83 -2.93 6.07 -2.12Q7.3 -1.31 9.1 -1.31Q10.16 -1.31 10.88 -1.57Q11.61 -1.83 12.49 -2.29Q12.56 -2.36 12.68 -2.22Q12.81 -2.08 12.74 -1.98Q11.43 -0.67 10.07 -0.12Q8.71 0.42 7.16 0.42ZM2.33 -8.75 2.29 -9.42 10.02 -9.56V-8.78Z" fill="#8C6F2D"/><path transform="translate(29.36,44.58)" d="M0.73 0Q0.66 0 0.66 -0.21Q0.66 -0.42 0.73 -0.42Q1.83 -0.42 2.23 -0.93Q2.64 -1.45 2.64 -2.86V-20.78Q2.64 -21.98 2.43 -22.53Q2.22 -23.07 1.62 -23.07Q1.12 -23.07 0.28 -22.69Q0.17 -22.65 0.06 -22.86Q-0.04 -23.07 0.03 -23.11L5.18 -25.54Q5.28 -25.58 5.36 -25.58Q5.53 -25.58 5.73 -25.42Q5.92 -25.26 5.92 -25.12V-2.86Q5.92 -1.45 6.33 -0.93Q6.73 -0.42 7.83 -0.42Q7.97 -0.42 7.97 -0.21Q7.97 0 7.83 0Q7.12 0 6.22 -0.04Q5.32 -0.07 4.3 -0.07Q3.27 -0.07 2.36 -0.04Q1.44 0 0.73 0ZM9.62 0Q9.52 0 9.52 -0.21Q9.52 -0.42 9.62 -0.42Q10.58 -0.42 10.82 -0.85Q11.07 -1.27 10.61 -1.87L6.34 -7.34L8.74 -9.17L13.68 -2.86Q14.7 -1.55 15.64 -0.99Q16.57 -0.42 17.53 -0.42Q17.63 -0.42 17.63 -0.21Q17.63 0 17.53 0Q16.82 0 15.9 -0.04Q14.99 -0.07 13.96 -0.07Q12.55 -0.07 11.51 -0.04Q10.47 0 9.62 0ZM4.65 -5.26 4.44 -5.82 9.2 -10.41Q10.19 -11.32 10.1 -12.26Q10.01 -13.19 8.78 -13.19Q8.71 -13.19 8.71 -13.41Q8.71 -13.62 8.78 -13.62Q9.69 -13.62 10.63 -13.58Q11.56 -13.55 13.15 -13.55Q14.6 -13.55 15.46 -13.58Q16.33 -13.62 17.1 -13.62Q17.21 -13.62 17.21 -13.41Q17.21 -13.19 17.1 -13.19Q16.22 -13.19 15 -12.89Q13.79 -12.59 12.52 -11.94Q11.25 -11.29 10.12 -10.23Z" fill="#1A4D2E"/></svg></div>
+    </div>
+  </div></div>
+  <figcaption>
+    <b>Koperta DL</b>
+    <span class="wym">220 × 110 mm</span>
+    <span class="pap">100 g, offsetowy, okno po prawej</span>
+    <span class="usz">nadruk jednobarwny złotem 700</span>
+    <span class="zn">znak 10 mm · spad 3 mm · strefa 5 mm
+      · skala 1 : 3.3</span>
+    <span class="uw">Nadawca w lewym górnym rogu, 15 mm od krawędzi.</span>
+  </figcaption>
+</figure><figure class="nos">
+  <div class="nos-okno"><div class="nos-scena" style="--sz:324; --wy:229; --sk:0.3; --spad:3">
+    <div class="nos-spad"></div>
+    <div class="nos-arkusz" style="background:var(--biel)">
+      <div class="nos-bezp"></div>
+      <div class="nos-znak"><svg viewBox="4 4 56 56" width="18" height="18" aria-hidden="true"><path d="M 11 8 H 53 A 3 3 0 0 1 56 11 V 53 A 3 3 0 0 1 53 56 H 11 A 3 3 0 0 1 8 53 V 11 A 3 3 0 0 1 11 8 Z" fill="none" stroke="#8C6F2D" stroke-width="2.2" stroke-linejoin="round"/><path transform="translate(17.00,44.58)" d="M7.16 0.42Q4.87 0.42 3.26 -0.53Q1.66 -1.48 0.83 -3.05Q0 -4.62 0 -6.42Q0 -8.5 1.02 -10.2Q2.05 -11.89 3.85 -12.91Q5.64 -13.94 7.97 -13.94Q10.05 -13.94 11.31 -12.98Q12.56 -12.03 12.56 -9.88Q12.56 -9.42 12.49 -9.1Q12.42 -8.78 12.17 -8.78H8.78Q8.86 -10.8 8.4 -12.01Q7.94 -13.23 6.63 -13.23Q5.22 -13.23 4.39 -11.78Q3.56 -10.34 3.56 -7.94Q3.56 -5.89 4.2 -4.41Q4.83 -2.93 6.07 -2.12Q7.3 -1.31 9.1 -1.31Q10.16 -1.31 10.88 -1.57Q11.61 -1.83 12.49 -2.29Q12.56 -2.36 12.68 -2.22Q12.81 -2.08 12.74 -1.98Q11.43 -0.67 10.07 -0.12Q8.71 0.42 7.16 0.42ZM2.33 -8.75 2.29 -9.42 10.02 -9.56V-8.78Z" fill="#8C6F2D"/><path transform="translate(29.36,44.58)" d="M0.73 0Q0.66 0 0.66 -0.21Q0.66 -0.42 0.73 -0.42Q1.83 -0.42 2.23 -0.93Q2.64 -1.45 2.64 -2.86V-20.78Q2.64 -21.98 2.43 -22.53Q2.22 -23.07 1.62 -23.07Q1.12 -23.07 0.28 -22.69Q0.17 -22.65 0.06 -22.86Q-0.04 -23.07 0.03 -23.11L5.18 -25.54Q5.28 -25.58 5.36 -25.58Q5.53 -25.58 5.73 -25.42Q5.92 -25.26 5.92 -25.12V-2.86Q5.92 -1.45 6.33 -0.93Q6.73 -0.42 7.83 -0.42Q7.97 -0.42 7.97 -0.21Q7.97 0 7.83 0Q7.12 0 6.22 -0.04Q5.32 -0.07 4.3 -0.07Q3.27 -0.07 2.36 -0.04Q1.44 0 0.73 0ZM9.62 0Q9.52 0 9.52 -0.21Q9.52 -0.42 9.62 -0.42Q10.58 -0.42 10.82 -0.85Q11.07 -1.27 10.61 -1.87L6.34 -7.34L8.74 -9.17L13.68 -2.86Q14.7 -1.55 15.64 -0.99Q16.57 -0.42 17.53 -0.42Q17.63 -0.42 17.63 -0.21Q17.63 0 17.53 0Q16.82 0 15.9 -0.04Q14.99 -0.07 13.96 -0.07Q12.55 -0.07 11.51 -0.04Q10.47 0 9.62 0ZM4.65 -5.26 4.44 -5.82 9.2 -10.41Q10.19 -11.32 10.1 -12.26Q10.01 -13.19 8.78 -13.19Q8.71 -13.19 8.71 -13.41Q8.71 -13.62 8.78 -13.62Q9.69 -13.62 10.63 -13.58Q11.56 -13.55 13.15 -13.55Q14.6 -13.55 15.46 -13.58Q16.33 -13.62 17.1 -13.62Q17.21 -13.62 17.21 -13.41Q17.21 -13.19 17.1 -13.19Q16.22 -13.19 15 -12.89Q13.79 -12.59 12.52 -11.94Q11.25 -11.29 10.12 -10.23Z" fill="#1A4D2E"/></svg></div>
+    </div>
+  </div></div>
+  <figcaption>
+    <b>Koperta C4</b>
+    <span class="wym">324 × 229 mm</span>
+    <span class="pap">120 g, offsetowy, bez okna</span>
+    <span class="usz">nadruk jednobarwny złotem 700</span>
+    <span class="zn">znak 16 mm · spad 3 mm · strefa 5 mm
+      · skala 1 : 3.3</span>
+    <span class="uw">Do wysyłki akt i dokumentów formatu A4 bez składania.</span>
+  </figcaption>
+</figure><figure class="nos">
+  <div class="nos-okno"><div class="nos-scena" style="--sz:220; --wy:307; --sk:0.3; --spad:3">
+    <div class="nos-spad"></div>
+    <div class="nos-arkusz" style="background:var(--biel)">
+      <div class="nos-bezp"></div>
+      <div class="nos-znak"><svg viewBox="4 4 56 56" width="27" height="27" aria-hidden="true"><path d="M 11 8 H 53 A 3 3 0 0 1 56 11 V 53 A 3 3 0 0 1 53 56 H 11 A 3 3 0 0 1 8 53 V 11 A 3 3 0 0 1 11 8 Z" fill="none" stroke="#8C6F2D" stroke-width="2.2" stroke-linejoin="round"/><path transform="translate(17.00,44.58)" d="M7.16 0.42Q4.87 0.42 3.26 -0.53Q1.66 -1.48 0.83 -3.05Q0 -4.62 0 -6.42Q0 -8.5 1.02 -10.2Q2.05 -11.89 3.85 -12.91Q5.64 -13.94 7.97 -13.94Q10.05 -13.94 11.31 -12.98Q12.56 -12.03 12.56 -9.88Q12.56 -9.42 12.49 -9.1Q12.42 -8.78 12.17 -8.78H8.78Q8.86 -10.8 8.4 -12.01Q7.94 -13.23 6.63 -13.23Q5.22 -13.23 4.39 -11.78Q3.56 -10.34 3.56 -7.94Q3.56 -5.89 4.2 -4.41Q4.83 -2.93 6.07 -2.12Q7.3 -1.31 9.1 -1.31Q10.16 -1.31 10.88 -1.57Q11.61 -1.83 12.49 -2.29Q12.56 -2.36 12.68 -2.22Q12.81 -2.08 12.74 -1.98Q11.43 -0.67 10.07 -0.12Q8.71 0.42 7.16 0.42ZM2.33 -8.75 2.29 -9.42 10.02 -9.56V-8.78Z" fill="#8C6F2D"/><path transform="translate(29.36,44.58)" d="M0.73 0Q0.66 0 0.66 -0.21Q0.66 -0.42 0.73 -0.42Q1.83 -0.42 2.23 -0.93Q2.64 -1.45 2.64 -2.86V-20.78Q2.64 -21.98 2.43 -22.53Q2.22 -23.07 1.62 -23.07Q1.12 -23.07 0.28 -22.69Q0.17 -22.65 0.06 -22.86Q-0.04 -23.07 0.03 -23.11L5.18 -25.54Q5.28 -25.58 5.36 -25.58Q5.53 -25.58 5.73 -25.42Q5.92 -25.26 5.92 -25.12V-2.86Q5.92 -1.45 6.33 -0.93Q6.73 -0.42 7.83 -0.42Q7.97 -0.42 7.97 -0.21Q7.97 0 7.83 0Q7.12 0 6.22 -0.04Q5.32 -0.07 4.3 -0.07Q3.27 -0.07 2.36 -0.04Q1.44 0 0.73 0ZM9.62 0Q9.52 0 9.52 -0.21Q9.52 -0.42 9.62 -0.42Q10.58 -0.42 10.82 -0.85Q11.07 -1.27 10.61 -1.87L6.34 -7.34L8.74 -9.17L13.68 -2.86Q14.7 -1.55 15.64 -0.99Q16.57 -0.42 17.53 -0.42Q17.63 -0.42 17.63 -0.21Q17.63 0 17.53 0Q16.82 0 15.9 -0.04Q14.99 -0.07 13.96 -0.07Q12.55 -0.07 11.51 -0.04Q10.47 0 9.62 0ZM4.65 -5.26 4.44 -5.82 9.2 -10.41Q10.19 -11.32 10.1 -12.26Q10.01 -13.19 8.78 -13.19Q8.71 -13.19 8.71 -13.41Q8.71 -13.62 8.78 -13.62Q9.69 -13.62 10.63 -13.58Q11.56 -13.55 13.15 -13.55Q14.6 -13.55 15.46 -13.58Q16.33 -13.62 17.1 -13.62Q17.21 -13.62 17.21 -13.41Q17.21 -13.19 17.1 -13.19Q16.22 -13.19 15 -12.89Q13.79 -12.59 12.52 -11.94Q11.25 -11.29 10.12 -10.23Z" fill="#1A4D2E"/></svg></div>
+    </div>
+  </div></div>
+  <figcaption>
+    <b>Teczka na dokumenty</b>
+    <span class="wym">220 × 307 mm · pionowa</span>
+    <span class="pap">350 g, jednostronnie powlekany, grzbiet 5 mm</span>
+    <span class="usz">zadruk pełny atramentem, znak w kremie</span>
+    <span class="zn">znak 24 mm · spad 3 mm · strefa 5 mm
+      · skala 1 : 3.3</span>
+    <span class="uw">Format mieści A4 z zapasem 3 mm na stronę.</span>
+  </figcaption>
+</figure><figure class="nos">
+  <div class="nos-okno"><div class="nos-scena" style="--sz:90; --wy:50; --sk:0.3; --spad:3">
+    <div class="nos-spad"></div>
+    <div class="nos-arkusz" style="background:var(--atrament)">
+      <div class="nos-bezp"></div>
+      <div class="nos-znak"><svg viewBox="4 4 56 56" width="14" height="14" aria-hidden="true"><path d="M 11 8 H 53 A 3 3 0 0 1 56 11 V 53 A 3 3 0 0 1 53 56 H 11 A 3 3 0 0 1 8 53 V 11 A 3 3 0 0 1 11 8 Z" fill="none" stroke="#AE8A38" stroke-width="2.2" stroke-linejoin="round"/><path transform="translate(17.00,44.58)" d="M7.16 0.42Q4.87 0.42 3.26 -0.53Q1.66 -1.48 0.83 -3.05Q0 -4.62 0 -6.42Q0 -8.5 1.02 -10.2Q2.05 -11.89 3.85 -12.91Q5.64 -13.94 7.97 -13.94Q10.05 -13.94 11.31 -12.98Q12.56 -12.03 12.56 -9.88Q12.56 -9.42 12.49 -9.1Q12.42 -8.78 12.17 -8.78H8.78Q8.86 -10.8 8.4 -12.01Q7.94 -13.23 6.63 -13.23Q5.22 -13.23 4.39 -11.78Q3.56 -10.34 3.56 -7.94Q3.56 -5.89 4.2 -4.41Q4.83 -2.93 6.07 -2.12Q7.3 -1.31 9.1 -1.31Q10.16 -1.31 10.88 -1.57Q11.61 -1.83 12.49 -2.29Q12.56 -2.36 12.68 -2.22Q12.81 -2.08 12.74 -1.98Q11.43 -0.67 10.07 -0.12Q8.71 0.42 7.16 0.42ZM2.33 -8.75 2.29 -9.42 10.02 -9.56V-8.78Z" fill="#AE8A38"/><path transform="translate(29.36,44.58)" d="M0.73 0Q0.66 0 0.66 -0.21Q0.66 -0.42 0.73 -0.42Q1.83 -0.42 2.23 -0.93Q2.64 -1.45 2.64 -2.86V-20.78Q2.64 -21.98 2.43 -22.53Q2.22 -23.07 1.62 -23.07Q1.12 -23.07 0.28 -22.69Q0.17 -22.65 0.06 -22.86Q-0.04 -23.07 0.03 -23.11L5.18 -25.54Q5.28 -25.58 5.36 -25.58Q5.53 -25.58 5.73 -25.42Q5.92 -25.26 5.92 -25.12V-2.86Q5.92 -1.45 6.33 -0.93Q6.73 -0.42 7.83 -0.42Q7.97 -0.42 7.97 -0.21Q7.97 0 7.83 0Q7.12 0 6.22 -0.04Q5.32 -0.07 4.3 -0.07Q3.27 -0.07 2.36 -0.04Q1.44 0 0.73 0ZM9.62 0Q9.52 0 9.52 -0.21Q9.52 -0.42 9.62 -0.42Q10.58 -0.42 10.82 -0.85Q11.07 -1.27 10.61 -1.87L6.34 -7.34L8.74 -9.17L13.68 -2.86Q14.7 -1.55 15.64 -0.99Q16.57 -0.42 17.53 -0.42Q17.63 -0.42 17.63 -0.21Q17.63 0 17.53 0Q16.82 0 15.9 -0.04Q14.99 -0.07 13.96 -0.07Q12.55 -0.07 11.51 -0.04Q10.47 0 9.62 0ZM4.65 -5.26 4.44 -5.82 9.2 -10.41Q10.19 -11.32 10.1 -12.26Q10.01 -13.19 8.78 -13.19Q8.71 -13.19 8.71 -13.41Q8.71 -13.62 8.78 -13.62Q9.69 -13.62 10.63 -13.58Q11.56 -13.55 13.15 -13.55Q14.6 -13.55 15.46 -13.58Q16.33 -13.62 17.1 -13.62Q17.21 -13.62 17.21 -13.41Q17.21 -13.19 17.1 -13.19Q16.22 -13.19 15 -12.89Q13.79 -12.59 12.52 -11.94Q11.25 -11.29 10.12 -10.23Z" fill="#F3F1EB"/></svg></div>
+    </div>
+  </div></div>
+  <figcaption>
+    <b>Wizytówka kancelarii</b>
+    <span class="wym">90 × 50 mm</span>
+    <span class="pap">300 g, niepowlekany</span>
+    <span class="usz">tło atramentowe, znak w wariancie ciemnym</span>
+    <span class="zn">znak 12 mm · spad 3 mm · strefa 5 mm
+      · skala 1 : 3.3</span>
+    <span class="uw">Wariant dla partnera — inny odbiorca, ta sama siatka.</span>
+  </figcaption>
+</figure></div>
+</section>
+
+<section>
+<div class="nad">Wielkości minimalne</div><h2>Skąd biorą się liczby przy znaku</h2>
+<p class="lead">Te wartości nie są przyjęte — wynikają z pomiaru obrysu znaku w tablicy C · 01.
+Obrys stanowi 4.38 % szerokości znaku, więc każda technika druku wyznacza
+własne minimum.</p>
+<div class="przewin"><table>
+<tr><th>Technika</th><th>Wielkość znaku</th><th>Obrys</th><th>Skąd ta liczba</th></tr>
+<tr><td>Druk offsetowy — minimum</td><td class="mono">8 mm</td><td class="mono">0.35 mm</td><td>Granicę wyznacza najwęższy prześwit w znaku (1,345 jednostki), nie wysokość litery. Przy 8 mm prześwit ma 0,214 mm — patrz rozdział 1.6.</td></tr><tr><td>Druk offsetowy — zalecane</td><td class="mono">8 mm</td><td class="mono">0.35 mm</td><td>Obrys 0,35 mm, bezpieczny przy każdym podłożu.</td></tr><tr><td>Tłoczenie i grawer</td><td class="mono">12 mm</td><td class="mono">0.53 mm</td><td>Obrys 0,53 mm — minimum dla matrycy tłoczącej.</td></tr><tr><td>Haft</td><td class="mono">20 mm</td><td class="mono">0.88 mm</td><td>Obrys 0,88 mm — poniżej tego ścieg zlewa ramę z literą.</td></tr>
+</table></div>
+<div class="uwaga">Tłoczenie bezbarwne na wizytówce wymaga 12 mm. Przy 90 mm szerokości nośnika
+znak zajmuje więc 13 % szerokości — i to jest powód, dla którego wizytówka
+nie ma na licu nic poza znakiem. Zmniejszenie znaku poniżej 12 mm oznacza zmianę techniki,
+nie zmianę projektu.</div>
+</section>
+
+<section>
+<div class="nad">Wizytówka</div><h2>Odwrocie — pięć wierszy i nic więcej</h2>
+<div class="przewin"><table>
+<tr><th>Wiersz</th><th>Stopień</th><th>Waga</th><th>Krój</th></tr>
+<tr><td>imię i nazwisko</td><td class="mono">9 pt</td><td class="mono">600</td><td class="mono">ui</td></tr><tr><td>funkcja</td><td class="mono">7 pt</td><td class="mono">400</td><td class="mono">ui</td></tr><tr><td>adres elektroniczny</td><td class="mono">7.5 pt</td><td class="mono">400</td><td class="mono">mono</td></tr><tr><td>telefon</td><td class="mono">7.5 pt</td><td class="mono">400</td><td class="mono">mono</td></tr><tr><td>adres serwisu</td><td class="mono">7.5 pt</td><td class="mono">500</td><td class="mono">mono</td></tr>
+</table></div>
+<div class="uwaga">Stopnie podane w punktach typograficznych, bo to nośnik drukowany.
+Adres elektroniczny i telefon idą krojem jednoelementowym — to dane do przepisania,
+nie tekst do czytania. Cyfry tabelaryczne sprawiają, że numer telefonu ma stałą szerokość
+niezależnie od cyfr.</div>
+</section>
+
+<section>
+<div class="nad">Zasady</div><h2>Sześć reguł</h2>
+<ol class="zasady"><li>Znak nie wchodzi w spad ani w strefę cięcia. Odległość od krawędzi po obcięciu to co najmniej pole ochronne z tablicy C · 01.</li><li>Wielkość znaku na każdym nośniku pochodzi z tabeli minimów, a nie z proporcji nośnika.</li><li>Tłoczenie bezbarwne wymaga 12 mm, haft 20 mm, druk offsetowy 8 mm. Poniżej tych wartości technika się zmienia albo znak rośnie.</li><li>Na jednym nośniku występuje jeden wariant barwny znaku. Nie miesza się jasnego z ciemnym po dwóch stronach jednej wizytówki.</li><li>Adres elektroniczny zapisuje się krojem jednoelementowym — to dane, nie tekst.</li><li>Papier jest częścią identyfikacji: chropowaty niepowlekany, nie błysk. Wybór podłoża wchodzi do księgi razem z gramaturą.</li></ol>
+<div class="blok-css"><pre>/* nośnik rysowany w milimetrach — te same liczby idą do drukarni */
+.nos-scena { width: calc(var(--sz) * var(--sk) * 1mm);
+              height: calc(var(--wy) * var(--sk) * 1mm); }
+.nos-spad  { inset: calc(-3 * var(--sk) * 1mm); }
+.nos-bezp  { inset: calc(5 * var(--sk) * 1mm); }
+
+# wielkości znaku pochodzą z pomiaru, nie z proporcji nośnika:
+# udział obrysu w szerokości znaku      4.38 %
+# minimum offsetowe                     8 mm
+# minimum dla tłoczenia                 12 mm
+# minimum dla haftu                     20 mm</pre>
+<div class="stopka"><svg viewBox="4 4 56 56" width="26" height="26" style="flex:none" aria-hidden="true"><path d="M 11 8 H 53 A 3 3 0 0 1 56 11 V 53 A 3 3 0 0 1 53 56 H 11 A 3 3 0 0 1 8 53 V 11 A 3 3 0 0 1 11 8 Z" fill="none" stroke="#AE8A38" stroke-width="2.2" stroke-linejoin="round"/><path transform="translate(17.00,44.58)" d="M7.16 0.42Q4.87 0.42 3.26 -0.53Q1.66 -1.48 0.83 -3.05Q0 -4.62 0 -6.42Q0 -8.5 1.02 -10.2Q2.05 -11.89 3.85 -12.91Q5.64 -13.94 7.97 -13.94Q10.05 -13.94 11.31 -12.98Q12.56 -12.03 12.56 -9.88Q12.56 -9.42 12.49 -9.1Q12.42 -8.78 12.17 -8.78H8.78Q8.86 -10.8 8.4 -12.01Q7.94 -13.23 6.63 -13.23Q5.22 -13.23 4.39 -11.78Q3.56 -10.34 3.56 -7.94Q3.56 -5.89 4.2 -4.41Q4.83 -2.93 6.07 -2.12Q7.3 -1.31 9.1 -1.31Q10.16 -1.31 10.88 -1.57Q11.61 -1.83 12.49 -2.29Q12.56 -2.36 12.68 -2.22Q12.81 -2.08 12.74 -1.98Q11.43 -0.67 10.07 -0.12Q8.71 0.42 7.16 0.42ZM2.33 -8.75 2.29 -9.42 10.02 -9.56V-8.78Z" fill="#AE8A38"/><path transform="translate(29.36,44.58)" d="M0.73 0Q0.66 0 0.66 -0.21Q0.66 -0.42 0.73 -0.42Q1.83 -0.42 2.23 -0.93Q2.64 -1.45 2.64 -2.86V-20.78Q2.64 -21.98 2.43 -22.53Q2.22 -23.07 1.62 -23.07Q1.12 -23.07 0.28 -22.69Q0.17 -22.65 0.06 -22.86Q-0.04 -23.07 0.03 -23.11L5.18 -25.54Q5.28 -25.58 5.36 -25.58Q5.53 -25.58 5.73 -25.42Q5.92 -25.26 5.92 -25.12V-2.86Q5.92 -1.45 6.33 -0.93Q6.73 -0.42 7.83 -0.42Q7.97 -0.42 7.97 -0.21Q7.97 0 7.83 0Q7.12 0 6.22 -0.04Q5.32 -0.07 4.3 -0.07Q3.27 -0.07 2.36 -0.04Q1.44 0 0.73 0ZM9.62 0Q9.52 0 9.52 -0.21Q9.52 -0.42 9.62 -0.42Q10.58 -0.42 10.82 -0.85Q11.07 -1.27 10.61 -1.87L6.34 -7.34L8.74 -9.17L13.68 -2.86Q14.7 -1.55 15.64 -0.99Q16.57 -0.42 17.53 -0.42Q17.63 -0.42 17.63 -0.21Q17.63 0 17.53 0Q16.82 0 15.9 -0.04Q14.99 -0.07 13.96 -0.07Q12.55 -0.07 11.51 -0.04Q10.47 0 9.62 0ZM4.65 -5.26 4.44 -5.82 9.2 -10.41Q10.19 -11.32 10.1 -12.26Q10.01 -13.19 8.78 -13.19Q8.71 -13.19 8.71 -13.41Q8.71 -13.62 8.78 -13.62Q9.69 -13.62 10.63 -13.58Q11.56 -13.55 13.15 -13.55Q14.6 -13.55 15.46 -13.58Q16.33 -13.62 17.1 -13.62Q17.21 -13.62 17.21 -13.41Q17.21 -13.19 17.1 -13.19Q16.22 -13.19 15 -12.89Q13.79 -12.59 12.52 -11.94Q11.25 -11.29 10.12 -10.23Z" fill="#F3F1EB"/></svg><span>Rozdział 6.4 — korzysta z pomiaru znaku z tablicy C · 01
+i z papieru firmowego z rozdziału 6.1.</span></div></div>
+</section>
+
+</div></body></html>

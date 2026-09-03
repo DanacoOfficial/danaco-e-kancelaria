@@ -1,0 +1,49 @@
+{
+  "zrodlo": "Odczyt /zgloszenie z witryny produkcyjnej, 3 września 2026. Krok 1 potwierdzony wprost; kroki 2–3 wymagają potwierdzenia po stronie klienta — nie przechodziłem formularza produkcyjnego, żeby nie utworzyć zgłoszenia.",
+  "kroki": [
+    {"nr": 1, "nazwa": "Sprawa", "potwierdzony": true,
+     "tresc": "Wybór jednej z dwunastu sytuacji życiowych, nie dziedzin prawa.",
+     "stany": [
+       {"stan": "domyślny", "opis": "Dwanaście kart, żadna niezaznaczona. Przycisk „Dalej” nieaktywny."},
+       {"stan": "wybrany", "opis": "Jedna karta zaznaczona, obramowanie w barwie marki, „Dalej” aktywne."},
+       {"stan": "powrót", "opis": "Wejście z kroku 2 przywraca wybór; karta pozostaje zaznaczona."},
+       {"stan": "wejście z reklamy", "opis": "Parametr kampanii zaznacza kartę z góry i przewija do niej."},
+       {"stan": "błąd", "opis": "Nie występuje — nie da się przejść dalej bez wyboru."}
+     ]},
+    {"nr": 2, "nazwa": "Opis i dokumenty", "potwierdzony": false,
+     "tresc": "Opis sytuacji własnymi słowami oraz wgranie pism. Bez wymogu terminologii prawnej.",
+     "stany": [
+       {"stan": "domyślny", "opis": "Pole opisu puste, obszar wgrywania pusty, licznik znaków ukryty."},
+       {"stan": "wypełniany", "opis": "Licznik znaków pojawia się po 200 znakach; zachęta do dodania pisma."},
+       {"stan": "z plikami", "opis": "Lista plików z rozmiarem i możliwością usunięcia pojedynczego."},
+       {"stan": "błąd pliku", "opis": "Format lub rozmiar poza zakresem — komunikat przy obszarze, plik nie wchodzi na listę."},
+       {"stan": "bez opisu i bez pliku", "opis": "„Dalej” nieaktywne; podpowiedź, że wystarczy jedno z dwojga."}
+     ]},
+    {"nr": 3, "nazwa": "Dane i płatność", "potwierdzony": false,
+     "tresc": "Imię i adres e-mail, wybór zakresu, płatność. Bez zakładania konta i bez hasła.",
+     "stany": [
+       {"stan": "domyślny", "opis": "Zakres z ceną wybrany wstępnie na podstawie kroku 1."},
+       {"stan": "walidacja", "opis": "Błąd adresu e-mail przy polu, powiązany przez aria-describedby."},
+       {"stan": "przekierowanie", "opis": "Przycisk w stanie zajętości, blokada podwójnego wysłania."},
+       {"stan": "płatność odrzucona", "opis": "Powrót na krok 3 z zachowanymi danymi i komunikatem o przyczynie."},
+       {"stan": "płatność zdublowana", "opis": "Wykrycie zapłaconego zgłoszenia w innej karcie — odesłanie do sprawy."}
+     ]}
+  ],
+  "po_platnosci": [
+    {"nazwa": "Oczekiwanie", "opis": "Ekran z etapem i czasem od zapłaty; wynik trafia też na e-mail."},
+    {"nazwa": "Wynik", "opis": "Analiza, strategia i trzy pliki do pobrania."}
+  ],
+  "wyjatkowe": [
+    {"nazwa": "Odrzucona płatność", "gdzie": "krok 3", "koszt": "utrata zgłoszenia po opłaceniu decyzji zakupowej",
+     "rozwiazanie": "Dane zgłoszenia zachowane po stronie serwera przed przekierowaniem; powrót nie kasuje opisu ani plików."},
+    {"nazwa": "Powrót przyciskiem przeglądarki", "gdzie": "każdy krok",
+     "koszt": "utrata opisu wpisanego własnymi słowami",
+     "rozwiazanie": "Stan kroku w adresie URL; opis i lista plików odtwarzane z pamięci przeglądarki."},
+    {"nazwa": "Przekroczony rozmiar pliku", "gdzie": "krok 2",
+     "koszt": "porzucenie ścieżki przy skanie z telefonu",
+     "rozwiazanie": "Komunikat z instrukcją zmniejszenia skanu; pozostałe pliki zostają na liście."},
+    {"nazwa": "Zamknięcie karty w trakcie analizy", "gdzie": "po płatności",
+     "koszt": "wrażenie utraty opłaconej usługi",
+     "rozwiazanie": "Zapewnienie o wysyłce na e-mail widoczne przed zamknięciem; link do sprawy w wiadomości."}
+  ]
+}

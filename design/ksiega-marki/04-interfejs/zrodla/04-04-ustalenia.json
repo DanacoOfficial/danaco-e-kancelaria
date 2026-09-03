@@ -1,0 +1,151 @@
+{
+ "metoda": "pomiar w przeglądarce na stronie /cennik plus przegląd 1725 reguł stylu w czterech arkuszach, 2026-09-03",
+ "zdrowe": [
+  {
+   "co": "Brak dodatnich wartości tabindex",
+   "wynik": "0 na 96 elementów ogniskowalnych",
+   "dlaczego": "Dodatni tabindex wyrywa element z kolejności czytania i psuje ją dla wszystkich pozostałych."
+  },
+  {
+   "co": "Brak elementów udających przycisk",
+   "wynik": "0 divów i spanów z obsługą kliknięcia",
+   "dlaczego": "Element udający przycisk nie reaguje na spację, nie mówi czytnikowi, czym jest, i nie da się go osiągnąć tabulatorem."
+  },
+  {
+   "co": "Hierarchia nagłówków bez przeskoków",
+   "wynik": "0 przeskoków poziomu",
+   "dlaczego": "Czytnik ekranu buduje z nagłówków spis treści strony."
+  },
+  {
+   "co": "Jeden nagłówek pierwszego poziomu",
+   "wynik": "1",
+   "dlaczego": "Tytuł strony musi być jeden."
+  },
+  {
+   "co": "Język dokumentu",
+   "wynik": "lang=\"pl\"",
+   "dlaczego": "Bez tego syntezator mowy czyta polski tekst po angielsku."
+  },
+  {
+   "co": "Punkt orientacyjny treści głównej",
+   "wynik": "1 element main",
+   "dlaczego": "Pozwala przeskoczyć nawigację jednym poleceniem czytnika."
+  },
+  {
+   "co": "Odnośnik pominięcia nawigacji",
+   "wynik": "obecny, ujawnia się przy ognisku",
+   "dlaczego": "Bez niego użytkownik klawiatury przechodzi przez kilkanaście pozycji paska na każdej podstronie."
+  },
+  {
+   "co": "Globalny pierścień ogniska",
+   "wynik": "box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--color-brand-primary)",
+   "dlaczego": "Dwuwarstwowy pierścień działa i na jasnym, i na ciemnym tle. To dobra robota, którą trzeba tylko opisać i obronić przed rozjechaniem."
+  }
+ ],
+ "pierscien": {
+  "zapis": "box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--color-brand-primary); border-radius: 4px; outline: none",
+  "barwa": "#2d6b48",
+  "kontrasty": [
+   {
+    "tlo": "#ffffff",
+    "nazwa": "powierzchnia biała",
+    "pierscien": 6.35,
+    "halo": 1.0
+   },
+   {
+    "tlo": "#f8f7f3",
+    "nazwa": "powierzchnia druga",
+    "pierscien": 5.92,
+    "halo": 1.07
+   },
+   {
+    "tlo": "#f3f1eb",
+    "nazwa": "tło strony",
+    "pierscien": 5.62,
+    "halo": 1.13
+   },
+   {
+    "tlo": "#0c1f14",
+    "nazwa": "tło atramentowe",
+    "pierscien": 2.71,
+    "halo": 17.19
+   }
+  ],
+  "wniosek": "Produkcyjny pierścień ma stałą barwę marki i stałe białe halo. Na trzech podłożach jasnych daje 5,62–6,35 : 1, czyli powyżej progu 3 : 1 z wytycznej 1.4.11. Na tle atramentowym daje 2,71 : 1 — poniżej progu. Widać go tam wyłącznie dzięki białej warstwie wewnętrznej (17,19 : 1 wobec atramentu), która pełni rolę wskazania zamiast pierścienia. To działa przypadkiem, nie z projektu: wystarczy zmienić barwę halo na barwę podłoża — co jest naturalnym odruchem przy porządkowaniu tokenów — żeby wskazanie ogniska na ciemnym tle spadło poniżej progu. Propozycja zamienia stałą barwę pierścienia na parę barw zależną od podłoża, więc wskazanie przechodzi próg z projektu, a nie z przypadku.",
+  "propozycja_kontrasty": [
+   {
+    "tlo": "#ffffff",
+    "nazwa": "powierzchnia biała",
+    "barwa": "#2d6b48",
+    "kontrast": 6.35
+   },
+   {
+    "tlo": "#f8f7f3",
+    "nazwa": "powierzchnia druga",
+    "barwa": "#2d6b48",
+    "kontrast": 5.92
+   },
+   {
+    "tlo": "#f3f1eb",
+    "nazwa": "tło strony",
+    "barwa": "#2d6b48",
+    "kontrast": 5.62
+   },
+   {
+    "tlo": "#0c1f14",
+    "nazwa": "tło atramentowe",
+    "barwa": "#4FA87D",
+    "kontrast": 5.92
+   }
+  ]
+ },
+ "rodziny_pierscienia_w_arkuszu": [
+  {
+   "nazwa": "globalny",
+   "selektory": ":focus-visible, button:focus-visible, a:focus-visible, [role=\"button\"]:focus-visible, [tabindex]:focus-visible",
+   "efekt": "biały halo 2 px + pierścień marki 2 px, outline: none"
+  },
+  {
+   "nazwa": "narzędziowa na focus-visible",
+   "selektory": ".focus-visible:ring-2, .focus-visible:ring-[var(--color-brand-primary)], .focus-visible:ring-offset-2",
+   "efekt": "pierścień 2 px z odsunięciem 2 px — inny rysunek niż globalny"
+  },
+  {
+   "nazwa": "narzędziowa na focus",
+   "selektory": ".focus:ring-2, .focus:ring-[var(--color-brand-primary)]/20, .focus:border-[var(--color-brand-gold)]/60",
+   "efekt": "pierścień przy 20 % krycia i zmiana barwy krawędzi — reaguje także na kliknięcie myszą"
+  },
+  {
+   "nazwa": "gaszenie",
+   "selektory": ".focus:outline-none",
+   "efekt": "outline-style: none na zwykłym :focus"
+  }
+ ],
+ "regul_focus_visible": 16,
+ "regul_focus": 9,
+ "regul_gaszacych_obwodke": 14,
+ "regul_stylu_ogolem": 1725,
+ "wniosek_o_rodzinach": "Na stronie cennika żaden element nie niesie klas narzędziowych ogniska, więc rządzi pierścień globalny. Ale wszystkie trzy rodziny są w skompilowanym arkuszu, czyli są używane gdzie indziej. Księga musi wskazać jedną i zabronić pozostałych, inaczej ten sam produkt ma trzy różne wskazania ogniska.",
+ "usterki": [
+  {
+   "co": "Pole wyboru pliku bez etykiety",
+   "ile": 1,
+   "opis": "input[type=file] bez aria-label, bez label i bez tekstu w środku — czytnik ekranu przeczyta „przycisk”."
+  },
+  {
+   "co": "Dwa punkty orientacyjne o tej samej nazwie",
+   "ile": 2,
+   "opis": "Dwa elementy nav opisane jako „Linki stopki”, po 47 pozycji każdy — to ta sama mapa serwisu wyrenderowana dwa razy (patrz tablica A · 08). Czytnik ekranu wymienia obie."
+  },
+  {
+   "co": "Nawigacja bez nazwy",
+   "ile": 1,
+   "opis": "Pasek sekcji cennika (5 pozycji) nie ma aria-label, więc na liście punktów orientacyjnych jest bezimienny."
+  },
+  {
+   "co": "Brak punktu orientacyjnego nagłówka strony",
+   "ile": 1,
+   "opis": "Zero elementów header przy obecnym pasku górnym."
+  }
+ ]
+}

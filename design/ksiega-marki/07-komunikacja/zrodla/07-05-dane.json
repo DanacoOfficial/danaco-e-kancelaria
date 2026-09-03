@@ -1,0 +1,59 @@
+{
+ "zrodlo": "Treść strony /dla-mediow serwisu e-kancelaria.app, odczytana 3 września 2026. Rozdział nie zmienia komunikatu — dostarcza to, co strona obiecuje.",
+ "ustalenia": [
+  {"co": "Press kit jest obiecany i nie ma go do pobrania",
+   "pomiar": "0 odnośników z atrybutem pobierania i 0 odnośników do plików .zip, .pdf, .svg lub .png na całej stronie",
+   "opis": "Strona zapowiada „Logo (SVG/PNG), zdjęcia zespołu, fact sheet, zrzuty ekranu platformy”. Dziennikarz musi o to poprosić formularzem i czekać do 24 godzin — a materiał prasowy pobiera się w chwili pisania tekstu, nie dzień później.",
+   "waga": "krytyczna"},
+  {"co": "Na stronie dla mediów nie ma ani jednego obrazu",
+   "pomiar": "0 elementów obrazu w treści głównej",
+   "opis": "Strona o materiałach wizualnych nie pokazuje żadnego materiału wizualnego. Redakcja nie wie, jak wygląda znak, zanim go dostanie.",
+   "waga": "poważna"},
+  {"co": "Fakty istnieją tylko jako tekst na stronie",
+   "pomiar": "8 wierszy karty faktów bez odpowiednika do pobrania",
+   "opis": "Rok założenia, spółka-matka, technologia, zasięg, ceny, zgodność. Dziennikarz przepisuje je ręcznie, z ryzykiem literówki w nazwie własnej.",
+   "waga": "poważna"}
+ ],
+ "atrybucja": {
+  "wzorzec": "e-kancelaria.app — platforma Danaco Holding Group",
+  "zrodlo_wzorca": "Warunek podany wprost na stronie /dla-mediow",
+  "przy_danych": "Dane z Legal Atlas cytuje się z podaniem źródła i daty odczytu."
+ },
+ "fakty": [
+  {"pole": "Rok założenia", "wartosc": "2025"},
+  {"pole": "Spółka-matka", "wartosc": "Danaco Holding Group"},
+  {"pole": "Technologia", "wartosc": "Danaco Core LexAI™"},
+  {"pole": "Główne produkty", "wartosc": "Analiza sprawy, pismo procesowe, Legal Atlas, Biblioteka Precedensów"},
+  {"pole": "Zasięg", "wartosc": "Cała Polska, 20+ miast z dedykowanymi stronami"},
+  {"pole": "Ceny", "wartosc": "Od 99 zł (konsument), indywidualnie dla B2B"},
+  {"pole": "Zgodność", "wartosc": "RODO, AES-256, serwery w UE"},
+  {"pole": "Kontakt prasowy", "wartosc": "support@e-kancelaria.app"}
+ ],
+ "zawartosc": [
+  {"katalog": "01-znak", "co": "Cztery warianty znaku w SVG i po trzy wielkości PNG każdego",
+   "uwaga": "Pole ochronne wliczone w plik: znak zajmuje 71,3 % szerokości obrazu, reszta to margines, którego nie da się zabrać."},
+  {"katalog": "02-barwy", "co": "Wartości barw marki w zapisie szesnastkowym i RGB",
+   "uwaga": "Bez wartości drukarskich do czasu decyzji o CMYK i Pantone (rejestr, wpis 14)."},
+  {"katalog": "03-fakty", "co": "Karta faktów w formacie tekstowym i tabelarycznym",
+   "uwaga": "Ten sam plik danych, z którego renderuje się tabela na stronie — nie może się z nią rozjechać."},
+  {"katalog": "04-zrzuty", "co": "Zrzuty ekranu platformy w wielkości pełnej i przyciętej",
+   "uwaga": "Do uzupełnienia po stronie zespołu — wymagają zgody na pokazane dane."},
+  {"katalog": "05-zdjecia", "co": "Zdjęcia zespołu",
+   "uwaga": "Do uzupełnienia. Zdjęcie osoby wymaga jej zgody na rozpowszechnianie wizerunku."},
+  {"katalog": "00-warunki.txt", "co": "Warunki użycia i wzorzec atrybucji",
+   "uwaga": "Pierwszy plik w archiwum alfabetycznie — żeby trafić na niego przed materiałami."}
+ ],
+ "wolno": [
+  "Użyć znaku w materiale redakcyjnym o platformie, w wariancie dobranym do podłoża.",
+  "Zmniejszyć znak równomiernie, nie poniżej 24 px na ekranie i 8 mm w druku.",
+  "Zacytować dane z Legal Atlas z podaniem źródła i daty odczytu.",
+  "Przyciąć zrzut ekranu, jeśli przycięcie nie zmienia sensu pokazanej treści."
+ ],
+ "nie_wolno": [
+  "Dokładać kafla, apli ani poświaty pod znakiem — plik niesie już pole ochronne.",
+  "Zmieniać barw znaku, obracać go, pochylać ani zmieniać proporcji.",
+  "Umieszczać znaku w polu ochronnym innego znaku ani łączyć go z cudzym znakiem w jedną całość.",
+  "Sugerować partnerstwa, patronatu ani rekomendacji, których nie ma.",
+  "Używać znaku jako ilustracji tematu niedotyczącego platformy."
+ ]
+}

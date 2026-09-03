@@ -1,0 +1,91 @@
+{
+ "metoda": "pomiar w przeglądarce na stronie /cennik, 2026-09-03",
+ "wartosci_z_index": [
+  20,
+  60,
+  61,
+  62,
+  63,
+  64,
+  999
+ ],
+ "warstwy_dzielace_wartosc_20": [
+  {
+   "element": "nav",
+   "pozycja": "fixed",
+   "opis": "pasek górny, zapis z tokenu --z-sticky",
+   "wysokosc": 56
+  },
+  {
+   "element": "nav",
+   "pozycja": "sticky",
+   "opis": "pasek sekcji cennika, przyklejony na 64 px",
+   "wysokosc": null
+  },
+  {
+   "element": "th ×7",
+   "pozycja": "sticky",
+   "opis": "nagłówki tabeli porównania, przyklejone na 0 px",
+   "wysokosc": 134
+  }
+ ],
+ "wniosek_o_20": "Trzy różne rodzaje warstwy mają tę samą wartość, a nagłówki tabeli są zakotwiczone na 0 px, czyli w pasie zajmowanym przez pasek górny. O tym, co jest na wierzchu, decyduje kolejność w drzewie dokumentu, a nie system warstw.",
+ "elementy_fixed": [
+  {
+   "nazwa": "pasek górny",
+   "z": 20,
+   "zapis": "token --z-sticky"
+  },
+  {
+   "nazwa": "przyciemnienie szuflady sprawy",
+   "z": 60,
+   "zapis": "liczba w module CSS"
+  },
+  {
+   "nazwa": "panel szuflady sprawy",
+   "z": 61,
+   "zapis": "liczba w module CSS"
+  },
+  {
+   "nazwa": "przyciemnienie czatu",
+   "z": 62,
+   "zapis": "liczba w module CSS"
+  },
+  {
+   "nazwa": "panel czatu",
+   "z": 63,
+   "zapis": "liczba w module CSS"
+  },
+  {
+   "nazwa": "dymek czatu",
+   "z": 64,
+   "zapis": "liczba w module CSS"
+  }
+ ],
+ "kolizja_dymka": "Dymek czatu (64) stoi wyżej niż przyciemnienie szuflady sprawy (60) i wyżej niż jej panel (61). Po otwarciu szuflady dymek zostaje nad przyciemnieniem i pozostaje klikalny — przyciemnienie przestaje być granicą.",
+ "pominiecie_nawigacji": {
+  "z": 999,
+  "uwaga": "Odnośnik „Przejdź do treści” stoi ponad wszystkim, także ponad otwartym oknem modalnym."
+ },
+ "kontekstow_nakladania_bez_z_index": 24,
+ "zrodla_kontekstow": [
+  "opacity poniżej 1 (animacje wejścia)",
+  "filter: blur(140px) i blur(100px) na plamach tła",
+  "transform na elementach wjeżdżających"
+ ],
+ "animacja_wejscia": {
+  "element": "h1 na /cennik — „Wybierz pakiet dopasowany do sprawy”",
+  "stan_poczatkowy": "opacity: 0, transform: translateY(20px)",
+  "typ": "sterowana skryptem — animation: none, transition-duration: 0s",
+  "obserwacja": "Element pozostawał przezroczysty przez cały czas, gdy karta przeglądarki była niewidoczna (pomiar po 830 s od wczytania); animacja ruszyła dopiero po pokazaniu karty.",
+  "skutek": "Największy element strony maluje się jako przezroczysty. Ponieważ ruch nie jest animacją CSS, reguła @media (prefers-reduced-motion) go nie wyłączy — musi to zrobić skrypt."
+ },
+ "obramowania_bez_zmian": "Warstwy nie mają dziś żadnego opisu w księdze projektowej — rozdział o nakładaniu nie istnieje.",
+ "tokeny_warstw_istnieja": {
+  "--z-dropdown": 10,
+  "--z-sticky": 20,
+  "--z-modal": 40,
+  "--z-toast": 60,
+  "uwaga": "Drabina tokenów już istnieje w korzeniu dokumentu — i jest omijana. Szuflada sprawy oraz czat trzymają wartości 60–64 wpisane wprost w moduły CSS, a --z-modal (40) nie jest przez nie używany. Wartość 60 to jednocześnie --z-toast i przyciemnienie szuflady, więc powiadomienie pojawi się pod panelem czatu (63) i pod dymkiem (64)."
+ }
+}

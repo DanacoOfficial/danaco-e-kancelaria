@@ -1,0 +1,35 @@
+{
+ "formaty": [
+  {"nazwa": "Udostępnienie", "szer": 1200, "wys": 630, "gdzie": "Odnośnik w serwisie społecznościowym i w komunikatorze."},
+  {"nazwa": "Kwadrat", "szer": 1080, "wys": 1080, "gdzie": "Wpis w serwisie obrazkowym."},
+  {"nazwa": "Pion", "szer": 1080, "wys": 1920, "gdzie": "Relacja. Strefa bezpieczna 14 % u góry i u dołu."}
+ ],
+ "rodzaje": [
+  {"klucz": "strona", "nazwa": "Karta strony",
+   "opis": "Tytuł strony i nadtytuł. Wytwarzana dla każdej strony serwisu z jej własnych danych."},
+  {"klucz": "teza", "nazwa": "Karta tezy",
+   "opis": "Jedno zdanie z analizy i podstawa prawna pod nim. Materiał z Biblioteki Precedensów."},
+  {"klucz": "liczba", "nazwa": "Karta liczby",
+   "opis": "Jedna wielkość z Legal Atlas z podpisem i źródłem. Bez wykresu — na tej wielkości wykres jest nieczytelny."}
+ ],
+ "karty": [
+  {"rodzaj": "strona", "nadtytul": "Cennik 2026", "tresc": "Ile kosztuje analiza prawna online",
+   "stopka": "e-kancelaria.app/cennik"},
+  {"rodzaj": "strona", "nadtytul": "Przykład analizy", "tresc": "Zobacz, co dostajesz, zanim zapłacisz",
+   "stopka": "e-kancelaria.app/przyklad-analizy"},
+  {"rodzaj": "teza", "nadtytul": "Biblioteka Precedensów",
+   "tresc": "Bieg przedawnienia liczy się osobno dla każdej raty, nie od daty cesji.",
+   "stopka": "art. 118 KC w zw. z art. 120 § 1 KC"},
+  {"rodzaj": "liczba", "nadtytul": "Legal Atlas", "tresc": "14",
+   "podpis": "dni na sprzeciw od nakazu zapłaty", "stopka": "art. 503 § 1 KPC"}
+ ],
+ "zasady": [
+  "Obraz udostępnienia powstaje dla każdej strony z jej własnego tytułu. Jeden obraz na cały serwis to odnośnik, który nie mówi, dokąd prowadzi.",
+  "Tekst nie wchodzi w zewnętrzne 8 % pola. Podgląd bywa przycinany do kwadratu i do zaokrąglonego prostokąta.",
+  "Na karcie stoi jedno zdanie albo jedna liczba. Karta z akapitem jest nieczytelna w strumieniu.",
+  "Stopień pisma na karcie liczy się od podglądu, nie od pliku: karta 1200 px szerokości wyświetla się często na 320 px, więc 48 px w pliku to 13 px na ekranie.",
+  "Każdy obraz ma opis alternatywny powtarzający treść karty. Karta bez opisu jest dla części odbiorców pusta.",
+  "Podstawa prawna na karcie tezy pochodzi z treści produktu, nigdy z pamięci — reguła z rejestru, wpis 4.",
+  "Karta nie obiecuje wyniku sprawy. Mówi, co produkt robi, nie co osiągnie sąd."
+ ]
+}

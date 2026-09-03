@@ -2,8 +2,6 @@ import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans, Cormorant_Garamond } from "next/font/google";
 import Script from "next/script";
 import dynamic from "next/dynamic";
-import { Analytics } from "@vercel/analytics/next";
-import { SpeedInsights } from "@vercel/speed-insights/next";
 import "./globals.css";
 import ClientProviders from "@/components/layout/ClientProviders";
 import ErrorBoundary from "@/components/ui/ErrorBoundary";
@@ -188,8 +186,6 @@ export default function RootLayout({
           <ErrorBoundary><CookieConsent /></ErrorBoundary>
           <ErrorBoundary><ChatWidget /></ErrorBoundary>
         </ClientProviders>
-        <Analytics />
-        <SpeedInsights />
       </body>
     </html>
   );

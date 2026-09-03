@@ -22,24 +22,26 @@ import SekcjaFaq from "@/components/seo/SekcjaFaq";
 /* ─── METADATA ──────────────────────────────────────────────────────────── */
 
 export const metadata: Metadata = {
-  title: "Windykacja",
+  title: "Wezwanie do zapłaty od firmy windykacyjnej — czy płacić",
   description:
-    "Firma windykacyjna straszy? Sprawdź czy dług nie jest przedawniony (6 lat / 3 lata). 7 sposobów obrony, wzór odpowiedzi, prawa dłużnika 2026. Pomoc online od 99 zł.",
+    "Wezwanie od KRUK, Ultimo, Intrum, BEST lub EOS? Sprawdź, czy dług nie jest przedawniony, czego zażądać w odpowiedzi i czego nie robić. Prawa dłużnika 2026.",
   keywords: [
+    "wezwanie do zapłaty czy płacić",
+    "kruk wezwanie do zapłaty",
+    "ultimo wezwanie do zapłaty",
+    "intrum wezwanie do zapłaty",
+    "eos ksi wezwanie do zapłaty",
     "windykacja jak się bronić",
-    "windykacja prawa dłużnika",
     "przedawnienie długu",
     "firma windykacyjna co robić",
-    "wezwanie do zapłaty windykacja",
-    "windykator prawa",
   ],
   alternates: {
     canonical: "https://e-kancelaria.app/porady/windykacja-jak-sie-bronic",
   },
   openGraph: {
-    title: "Windykacja",
+    title: "Wezwanie od firmy windykacyjnej — czy trzeba płacić",
     description:
-      "Sprawdź czy dług nie jest przedawniony (6 lat / 3 lata). 7 sposobów obrony, wzór odpowiedzi, prawa dłużnika. Pomoc prawna online od 99 zł.",
+      "KRUK, Ultimo, Intrum, BEST, EOS — sprawdź przedawnienie, zażądaj dokumentów, nie uznaj długu przez przypadek. Prawa dłużnika 2026.",
     url: "https://e-kancelaria.app/porady/windykacja-jak-sie-bronic",
     siteName: "e-kancelaria.app",
     locale: "pl_PL",
@@ -165,6 +167,7 @@ const tocItems = [
   { id: "czym-jest-windykacja", label: "Czym jest windykacja?" },
   { id: "twoje-prawa", label: "Twoje prawa wobec firmy windykacyjnej" },
   { id: "przedawnienie", label: "Przedawnienie roszczeń" },
+  { id: "od-jakiej-firmy", label: "Wezwanie od Kruka, Ultimo, Intrum, EOS" },
   { id: "krok-po-kroku", label: "Odpowiedź na wezwanie — krok po kroku" },
   { id: "najczestsze-bledy", label: "Najczęstsze błędy dłużników" },
   { id: "jak-pomozemy", label: "Jak e-kancelaria.app może pomóc?" },
@@ -601,6 +604,83 @@ export default function WindykacjaJakSieBronicPage() {
                     wymagalności roszczenia powinno być Twoim pierwszym
                     krokiem po otrzymaniu wezwania.
                   </p>
+                </section>
+
+                {/* SECTION 3b — Nazwana firma na wezwaniu */}
+                <section id="od-jakiej-firmy" className="mb-12 scroll-mt-32">
+                  <h2
+                    className="text-3xl md:text-4xl font-bold font-display mb-5"
+                    style={{
+                      fontFamily: "var(--font-display)",
+                      color: "var(--color-text-primary)",
+                    }}
+                  >
+                    Dostałeś wezwanie od Kruka, Ultimo, Intrum albo EOS?
+                  </h2>
+                  <p
+                    className="text-base leading-relaxed mb-4"
+                    style={{ color: "var(--color-text-secondary)" }}
+                  >
+                    Na polskim rynku działa kilkanaście większych firm zajmujących się
+                    dochodzeniem wierzytelności — między innymi KRUK, Ultimo, Intrum,
+                    BEST, EOS KSI, Kredyt Inkaso, Prokura, Hoist Finance, GPM Vindexus
+                    czy Alektum. Nazwa nadawcy nie zmienia Twojej sytuacji prawnej.
+                    Zmienia ją to, <strong>czym firma dysponuje</strong>.
+                  </p>
+                  <p
+                    className="text-base leading-relaxed mb-4"
+                    style={{ color: "var(--color-text-secondary)" }}
+                  >
+                    Firma pisze do Ciebie w jednej z dwóch ról. Albo działa
+                    <strong> na zlecenie wierzyciela</strong> — wtedy jest tylko
+                    pośrednikiem i nie ma własnych uprawnień wobec Ciebie. Albo
+                    <strong> kupiła wierzytelność</strong> na podstawie umowy przelewu
+                    (art. 509 Kodeksu cywilnego) i wtedy sama jest wierzycielem, ale
+                    musi to udowodnić. W obu przypadkach masz prawo zażądać dokumentów.
+                  </p>
+
+                  <div
+                    className="rounded-2xl border p-5 mb-5"
+                    style={{ borderColor: "var(--color-border)" }}
+                  >
+                    <p className="font-semibold mb-3">O co konkretnie zapytać w odpowiedzi</p>
+                    <ul className="space-y-2 text-base" style={{ color: "var(--color-text-secondary)" }}>
+                      <li>• umowę, z której ma wynikać dług, wraz z Twoim podpisem;</li>
+                      <li>• umowę przelewu wierzytelności, jeżeli firma twierdzi, że dług kupiła;</li>
+                      <li>• rozliczenie kwoty: ile stanowi kapitał, ile odsetki, ile koszty;</li>
+                      <li>• datę wymagalności roszczenia — od niej liczy się przedawnienie.</li>
+                    </ul>
+                  </div>
+
+                  <p
+                    className="text-base leading-relaxed mb-4"
+                    style={{ color: "var(--color-text-secondary)" }}
+                  >
+                    Wezwanie do zapłaty nie jest orzeczeniem sądu. Samo jego otrzymanie
+                    nie tworzy obowiązku zapłaty i nie pozwala nikomu zająć Twojego
+                    wynagrodzenia ani konta — do tego potrzebny jest tytuł wykonawczy.
+                    Jeżeli roszczenie jest przedawnione, sąd oddali powództwo wobec
+                    konsumenta z urzędu (art. 117 § 2<sup>1</sup> KC), ale{" "}
+                    <strong>tylko wtedy, gdy w ogóle odbierzesz pismo z sądu i się odezwiesz</strong>.
+                  </p>
+
+                  <div
+                    className="rounded-2xl border p-5"
+                    style={{
+                      borderColor: "var(--color-warning)",
+                      background: "color-mix(in srgb, var(--color-warning) 6%, transparent)",
+                    }}
+                  >
+                    <p className="font-semibold mb-2">Jedna rzecz, której nie rób</p>
+                    <p className="text-base" style={{ color: "var(--color-text-secondary)" }}>
+                      Nie wpłacaj „na dobrą wolę" nawet drobnej kwoty i nie podpisuj ugody
+                      ani planu spłaty, zanim nie sprawdzisz przedawnienia. Taka wpłata
+                      bywa traktowana jako uznanie długu, które <strong>przerywa bieg
+                      przedawnienia</strong> (art. 123 § 1 pkt 2 KC) i termin zaczyna
+                      biec od nowa — także dla roszczenia, które chwilę wcześniej było
+                      już nie do wyegzekwowania.
+                    </p>
+                  </div>
                 </section>
 
                 {/* SECTION 4 — Krok po kroku */}

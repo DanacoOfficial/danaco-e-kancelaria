@@ -15,9 +15,13 @@ export function useAuthState(): AuthState {
     let cancelled = false;
     (async () => {
       try {
-        const res = await fetch(`${WORKER_URL}/users/me`, { credentials: "include" });
+        // Lekki punkt „czy jestem zalogowany" zamiast /users/me: ten drugi
+        // odpowiada gościowi 401 i zapalal blad w konsoli przy kazdym
+        // otwarciu dowolnej strony (zgloszone przez kontrole diagnostyczna).
+        const res = await fetch(`${WORKER_URL}/auth/stan`, { credentials: "include" });
         if (cancelled) return;
-        setState(res.ok ? "authed" : "anon");
+        const d = (await res.json().catch(() => ({}))) as { zalogowany?: boolean };
+        setState(d.zalogowany ? "authed" : "anon");
       } catch {
         if (!cancelled) setState("anon");
       }

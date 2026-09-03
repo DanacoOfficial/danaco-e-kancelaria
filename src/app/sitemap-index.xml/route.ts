@@ -1,8 +1,5 @@
+import { DATA_STANU } from "@/data/data-stanu";
 
-// Data stanu = dzien zbudowania wydania. Wczesniej byla stala wpisana
-// recznie i zostawala w tyle za trescia, wiec mapa witryny zglaszala
-// Google, ze nic sie nie zmienilo, mimo zmian na stronach.
-const DATA_STANU = "2026-09-03T00:00:00.000Z";
 /**
  * Sitemap INDEX (alternatywny endpoint /sitemap-index.xml).
  *
@@ -14,14 +11,14 @@ const DATA_STANU = "2026-09-03T00:00:00.000Z";
  *
  *   https://e-kancelaria.app/sitemap-index.xml
  *
- * GSC po przesłaniu automatycznie "odkryje" wszystkie 4 segmenty
- * i zaindeksuje cały kontent (165 URL).
+ * GSC po przesłaniu automatycznie "odkryje" wszystkie segmenty.
  *
  * Pozostałe sitemap'y (segmenty) wciąż są dostępne pod:
- *   /sitemap/0.xml — 26 statycznych stron
- *   /sitemap/1.xml — 13 porad (artykułów)
- *   /sitemap/2.xml — 21 miast + precedensów
- *   /sitemap/3.xml — 105 usługi (city × topic)
+ *   /sitemap/0.xml — strony statyczne
+ *   /sitemap/1.xml — porady
+ *   /sitemap/2.xml — miasta i precedensy
+ *   /sitemap/3.xml — usługi (miasto × temat)
+ *   /sitemap/4.xml — przepisy (akty i artykuły)
  */
 
 const BASE = process.env.NEXT_PUBLIC_SITE_URL || "https://e-kancelaria.app";

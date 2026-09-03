@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Promocje — demo 0 zł, −50% i 10. sprawa za 1 zł",
+  title: "Promocje — demo 0 zł i 10. sprawa za 1 zł",
   description:
     "Zamów darmową analizę demo, każda 5. sprawa za pół ceny, każda 10. za symboliczną złotówkę. Konto zakładasz jednym kliknięciem — bez hasła, bez haczyków.",
   alternates: { canonical: "https://e-kancelaria.app/promocje" },

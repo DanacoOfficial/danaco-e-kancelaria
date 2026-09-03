@@ -21,6 +21,7 @@ export const metadata: Metadata = {
     canonical: "https://e-kancelaria.app/jakie-sprawy",
   },
   openGraph: {
+    images: [{ url: "https://e-kancelaria.app/og-image.png", width: 1200, height: 630 }],
     title: "Jakie sprawy obsługujemy | e-kancelaria.app",
     description:
       "12 kategorii spraw prawnych — jedna platforma. Analiza prawna online rodzaje spraw: cywilne, karne, rodzinne, pracy i wiele innych. Od 99 zł.",

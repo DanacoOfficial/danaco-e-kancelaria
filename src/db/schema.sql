@@ -135,3 +135,9 @@ CREATE TABLE IF NOT EXISTS funnel_events (
   created_at INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS funnel_events_czas ON funnel_events (created_at);
+
+-- Rola konta. Rozstrzyga o dostepie do sekcji /administracja. Do 03.09.2026
+-- dostep szedl wylacznie z wykazu adresow w zmiennej srodowiskowej, wiec zmiana
+-- uprawnien wymagala wdrozenia zamiast wpisu w bazie.
+-- Wartosci: "klient" (domyslna), "admin".
+ALTER TABLE users ADD COLUMN rola TEXT NOT NULL DEFAULT 'klient';

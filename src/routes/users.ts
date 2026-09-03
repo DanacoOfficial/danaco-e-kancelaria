@@ -39,7 +39,7 @@ export async function handleMe(request: Request, env: Env): Promise<Response> {
   const user = await env.DB
     .prepare(
       `SELECT id, email, email_verified_at, newsletter_opt_in_at, newsletter_unsubscribed_at,
-              paid_cases_count, last_active_at, created_at,
+              paid_cases_count, last_active_at, created_at, rola,
               imie_nazwisko, telefon, firma, nip, adres, kod_pocztowy, miejscowosc
        FROM users WHERE id = ?`,
     )
@@ -53,6 +53,7 @@ export async function handleMe(request: Request, env: Env): Promise<Response> {
       paid_cases_count: number;
       last_active_at: number | null;
       created_at: number;
+      rola: string;
       imie_nazwisko: string | null;
       telefon: string | null;
       firma: string | null;
@@ -67,6 +68,10 @@ export async function handleMe(request: Request, env: Env): Promise<Response> {
   return jsonResponse({
     id: user.id,
     email: user.email,
+    // Rola rozstrzyga o dostepie do administracji. Wykaz adresow w zmiennej
+    // srodowiskowej zostaje wylacznie jako rozruch, do czasu az kazde konto
+    // administracyjne bedzie mialo wpis w bazie.
+    rola: user.rola ?? "klient",
     emailVerified: !!user.email_verified_at,
     newsletter: {
       subscribed: !!(user.newsletter_opt_in_at && !user.newsletter_unsubscribed_at),

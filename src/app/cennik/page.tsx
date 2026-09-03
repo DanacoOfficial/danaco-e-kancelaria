@@ -721,10 +721,20 @@ function ComparisonTable() {
                           : ""
                       }`}
                     >
+                      {/* Znak graficzny sam nic nie mowi czytnikowi ekranu: ikona
+                          nie ma nazwy, a „nie ma” bylo pusta kreska. Osoba niewidoma
+                          nie dowiadywala sie, co zawiera pakiet — na stronie, na
+                          ktorej klient decyduje o zakupie. Stad tekst dla czytnika. */}
                       {val === true ? (
-                        <Check size={16} className="mx-auto text-[var(--color-brand-primary)]" strokeWidth={2.5} />
+                        <>
+                          <Check size={16} className="mx-auto text-[var(--color-brand-primary)]" strokeWidth={2.5} aria-hidden="true" />
+                          <span className="sr-only">jest w pakiecie</span>
+                        </>
                       ) : val === false ? (
-                        <span className="block mx-auto w-4 h-px bg-[var(--color-text-muted)]/40 mt-2" />
+                        <>
+                          <span className="block mx-auto w-4 h-px bg-[var(--color-text-muted)]/40 mt-2" aria-hidden="true" />
+                          <span className="sr-only">nie ma w pakiecie</span>
+                        </>
                       ) : (
                         <span className="text-[12px] font-semibold text-[var(--color-text-secondary)]">{val}</span>
                       )}

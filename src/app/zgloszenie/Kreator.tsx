@@ -60,7 +60,9 @@ const TOTAL_STEPS = 3;
 // (osobna strona /konsultacja). Adres ?pakiet= spoza listy dostaje "pro".
 const VALID_PLAN_IDS = ["basic", "standard", "pro", "enterprise", "pakiet-sprawy", "konsultacja-ekspercka"];
 // Standard i Enterprise sa juz pelnymi pakietami — bez przemapowania.
-const LEGACY_PLAN_MAP: Record<string, string> = {};
+// Demo wycofane 04.09.2026: stare odsylacze ?pakiet=demo (indeks Google, pamiec
+// podreczna) trafiaja na najtanszy pakiet, nie na domyslny pro za 399 zl.
+const LEGACY_PLAN_MAP: Record<string, string> = { demo: "basic" };
 const PLAN_DEFAULTS: Record<string, { totalZl: number; totalAmount: number }> = {
   basic: { totalZl: 149, totalAmount: 14900 },
   pro: { totalZl: 399, totalAmount: 39900 },

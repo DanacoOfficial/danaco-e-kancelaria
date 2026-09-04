@@ -98,6 +98,13 @@ export async function POST(request: NextRequest) {
       "metadata[planId]": pakiet.id,
       "metadata[newsletterOptIn]": newsletterOptIn ? "true" : "false",
     });
+    // Faktura do kazdej platnosci wystawiana przez Stripe (numeracja i dane
+    // sprzedawcy z ustawien konta). Wlaczane STRIPE_FAKTURY=1 po skonfigurowaniu
+    // konta — do tego czasu klient dostaje paragon Stripe, jak dotad.
+    if (process.env.STRIPE_FAKTURY === "1") {
+      params.set("invoice_creation[enabled]", "true");
+      params.set("tax_id_collection[enabled]", "true");
+    }
 
     const res = await fetch("https://api.stripe.com/v1/checkout/sessions", {
       method: "POST",

@@ -81,7 +81,7 @@ export default function StronaZgloszenia() {
       <Kreator />
 
       <section className="bg-[var(--color-bg-page)] border-t border-[var(--color-border-subtle)] py-16">
-        <div className="mx-auto max-w-[var(--container-default)] px-6">
+        <div className="mx-auto max-w-5xl px-6">
           <h1 className="text-3xl md:text-4xl font-bold font-display mb-3">
             Analiza prawna online — złóż zgłoszenie
           </h1>

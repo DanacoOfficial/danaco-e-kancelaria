@@ -25,7 +25,71 @@ const POLA: Array<{ klucz: keyof DaneProfilu; etykieta: string; podpowiedz?: str
   { klucz: "nip", etykieta: "NIP", podpowiedz: "1234567890" },
 ];
 
-export default function FormularzProfilu({ dane }: { dane: DaneProfilu }) {
+function ZmianaEmail({ obecny }: { obecny: string }) {
+  const [nowy, setNowy] = useState("");
+  const [stan, setStan] = useState<"gotowy" | "wysyla" | "wyslany" | "blad">("gotowy");
+  const [komunikat, setKomunikat] = useState("");
+
+  async function wyslij(e: React.FormEvent) {
+    e.preventDefault();
+    setStan("wysyla");
+    setKomunikat("");
+    try {
+      const res = await fetch(`${WORKER_URL}/users/me/zmien-email`, {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: nowy }),
+      });
+      const d = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string; message?: string };
+      if (!res.ok || !d.ok) {
+        setKomunikat(d.error || "Nie udało się wysłać wiadomości. Spróbuj ponownie.");
+        setStan("blad");
+        return;
+      }
+      setKomunikat(d.message || "Sprawdź skrzynkę nowego adresu i potwierdź zmianę.");
+      setStan("wyslany");
+    } catch {
+      setKomunikat("Brak połączenia z serwerem.");
+      setStan("blad");
+    }
+  }
+
+  return (
+    <form onSubmit={wyslij} className="mt-6 pt-6 border-t border-[var(--color-border-subtle)]">
+      <h3 className="text-sm font-bold mb-1">Adres e-mail konta</h3>
+      <p className="text-xs text-[var(--color-text-muted)] mb-3">
+        Obecny adres: <span className="font-medium text-[var(--color-text-primary)]">{obecny}</span>. Na nowy adres wyślemy odsyłacz
+        potwierdzający — zmiana nastąpi po jego kliknięciu.
+      </p>
+      <div className="flex flex-col sm:flex-row gap-3">
+        <label htmlFor="nowy-email" className="sr-only">Nowy adres e-mail</label>
+        <input
+          id="nowy-email"
+          type="email"
+          required
+          autoComplete="email"
+          value={nowy}
+          onChange={(e) => { setNowy(e.target.value); if (stan !== "gotowy") setStan("gotowy"); }}
+          placeholder="nowy@adres.pl"
+          className="flex-1 px-3 py-2 rounded-[var(--radius-input)] border border-[var(--color-border-subtle)] bg-[var(--color-bg-page)] text-sm"
+        />
+        <button
+          type="submit"
+          disabled={stan === "wysyla" || !nowy}
+          className="px-4 py-2 rounded-[var(--radius-button)] bg-[var(--color-brand-primary)] text-white text-sm font-semibold hover:bg-[var(--color-brand-primary-hover)] disabled:opacity-60"
+        >
+          {stan === "wysyla" ? "Wysyłam…" : "Wyślij odsyłacz"}
+        </button>
+      </div>
+      {komunikat && (
+        <p role="status" className={`text-sm mt-2 ${stan === "blad" ? "text-[var(--color-error)]" : "text-[var(--color-success)]"}`}>{komunikat}</p>
+      )}
+    </form>
+  );
+}
+
+export default function FormularzProfilu({ dane, email }: { dane: DaneProfilu; email?: string }) {
   const [wartosci, setWartosci] = useState<DaneProfilu>(dane);
   const [stan, setStan] = useState<"gotowy" | "zapisuje" | "zapisany" | "blad">("gotowy");
   const [blad, setBlad] = useState("");
@@ -60,6 +124,7 @@ export default function FormularzProfilu({ dane }: { dane: DaneProfilu }) {
   }
 
   return (
+    <>
     <form onSubmit={zapisz} className="grid sm:grid-cols-2 gap-4">
       {POLA.map((p) => (
         <div key={p.klucz} className={p.szerokie ? "sm:col-span-2" : ""}>
@@ -99,9 +164,10 @@ export default function FormularzProfilu({ dane }: { dane: DaneProfilu }) {
       </div>
 
       <p className="sm:col-span-2 text-xs text-[var(--color-text-muted)] leading-relaxed">
-        Dane podpowiadamy przy kolejnym zgłoszeniu i używamy do faktury. Adres e-mail
-        jest tożsamością konta — zmienia się wyłącznie przez ponowne logowanie, nie tutaj.
+        Dane podpowiadamy przy kolejnym zgłoszeniu i używamy do faktury.
       </p>
     </form>
+    {email && <ZmianaEmail obecny={email} />}
+    </>
   );
 }

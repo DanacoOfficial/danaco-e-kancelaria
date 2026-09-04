@@ -34,8 +34,17 @@ interface CasesResponse {
     status: string;
     created_at: number;
     updated_at: number;
+    oplacona?: boolean;
   }>;
 }
+
+// Filtr listy spraw z adresu (?sprawy=), bo panel jest komponentem serwerowym.
+const FILTRY: Array<{ klucz: string; etykieta: string; pasuje: (c: { status: string; oplacona?: boolean }) => boolean }> = [
+  { klucz: "wszystkie", etykieta: "Wszystkie", pasuje: () => true },
+  { klucz: "w-toku", etykieta: "W toku", pasuje: (c) => c.status === "paid" || c.status === "analyzing" },
+  { klucz: "gotowe", etykieta: "Gotowe", pasuje: (c) => c.status === "completed" },
+  { klucz: "nieoplacone", etykieta: "Nieopłacone", pasuje: (c) => !c.oplacona && c.status !== "completed" },
+];
 
 const CATEGORY_LABELS: Record<string, string> = {
   "pismo-sad": "Pismo z sądu",
@@ -90,7 +99,9 @@ async function fetchCases(cookieHeader: string): Promise<CasesResponse["cases"]>
   return data.cases || [];
 }
 
-export default async function PanelPage() {
+export default async function PanelPage({ searchParams }: { searchParams?: Promise<{ sprawy?: string }> }) {
+  const parametry = (await searchParams) ?? {};
+  const filtr = FILTRY.find((f) => f.klucz === parametry.sprawy) ?? FILTRY[0];
   const cookieStore = await cookies();
   const session = cookieStore.get("ek_session");
   if (!session) redirect("/zaloguj");
@@ -109,7 +120,7 @@ export default async function PanelPage() {
     <>
       <Navbar />
       <main id="main-content" className="flex-1 bg-[var(--color-bg-page)] pt-24 pb-16">
-        <div className="mx-auto max-w-[var(--container-default)] px-6">
+        <div className="mx-auto max-w-5xl px-6">
           {/* Header */}
           <div className="flex flex-col md:flex-row md:justify-between md:items-end gap-4 mb-8">
             <div>
@@ -202,7 +213,22 @@ export default async function PanelPage() {
               </div>
             ) : (
               <div className="divide-y divide-[var(--color-border-subtle)] -mx-6">
-                {cases.map((c) => {
+                <nav aria-label="Filtr spraw" className="flex flex-wrap gap-2 px-6 pb-3">
+                  {FILTRY.map((f) => (
+                    <Link
+                      key={f.klucz}
+                      href={f.klucz === "wszystkie" ? "/panel" : `/panel?sprawy=${f.klucz}`}
+                      aria-current={f.klucz === filtr.klucz ? "page" : undefined}
+                      className={`text-xs font-semibold px-3 py-1 rounded-full border ${f.klucz === filtr.klucz ? "bg-[var(--color-brand-primary)] text-white border-[var(--color-brand-primary)]" : "border-[var(--color-border-subtle)] text-[var(--color-text-secondary)] hover:bg-[var(--color-bg-surface-2)]"}`}
+                    >
+                      {f.etykieta} ({cases.filter(f.pasuje).length})
+                    </Link>
+                  ))}
+                </nav>
+                {cases.filter(filtr.pasuje).length === 0 && (
+                  <p className="px-6 py-4 text-sm text-[var(--color-text-muted)]">Brak spraw w tym widoku.</p>
+                )}
+                {cases.filter(filtr.pasuje).map((c) => {
                   const statusMeta = STATUS_LABELS[c.status] || { label: c.status, color: "text-[var(--color-text-muted)]" };
                   return (
                     <Link
@@ -224,6 +250,8 @@ export default async function PanelPage() {
                           <Clock size={11} /> {formatDate(c.created_at)}
                           <span>·</span>
                           <span>{PLAN_LABELS[c.plan] || c.plan}</span>
+                          <span>·</span>
+                          <span>{c.oplacona ? "opłacona" : c.plan === "demo" ? "bezpłatna" : "nieopłacona"}</span>
                         </p>
                       </div>
                       <div className="flex items-center gap-3 flex-shrink-0">
@@ -248,7 +276,7 @@ export default async function PanelPage() {
             <p className="text-sm text-[var(--color-text-secondary)] mb-5">
               Uzupełnij raz — przy kolejnym zgłoszeniu nie będziesz ich wpisywać ponownie.
             </p>
-            <FormularzProfilu
+            <FormularzProfilu email={user.email}
               dane={
                 user.profil ?? {
                   imie_nazwisko: null, telefon: null, firma: null, nip: null,

@@ -21,6 +21,13 @@ const KOMUNIKATY: Record<
     akcja: "Poproś o nowy link",
     adres: "/zaloguj",
   },
+  "adres-zajety": {
+    tytul: "Ten adres ma już konto",
+    tresc:
+      "Nowy adres e-mail jest przypisany do innego konta w e-kancelaria.app. Adres Twojego konta pozostał bez zmian. Zaloguj się i podaj inny adres.",
+    akcja: "Wróć do konta",
+    adres: "/panel",
+  },
   "uzyty": {
     tytul: "Ten link został już użyty",
     tresc:

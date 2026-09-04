@@ -130,3 +130,4 @@ Stan konta sprawdza `GET /stan` silnika (licznik `limit_konta`).
 - **Demo wycofane** — Worker odrzuca `plan=demo` (400). Ceny pakietów: 149/299/399/449/549/1000, liczone po stronie serwera.
 - **Zaplecze** liczy analizy zakończone bez orzecznictwa (`silnik.bezOrzecznictwa`) — sygnał, że baza LEX padła w trakcie biegu (04.09: OOM na danaco-data zabił most LEX w połowie analizy).
 - **danaco-data:** `OOMScoreAdjust=-800` dla `danaco-lex-api` i `danaco-lex-most-ekancelaria` (drop-iny), strażnik `alarm_ekancelaria.sh` restartuje `danaco-lex-api` przy ≥900 deskryptorach (wyciek połączeń SQLite w `api_lex.py` nadal nienaprawiony u źródła).
+- **Strażnik Workera** (`*/15 * * * *`) dopycha ścieżką API sprawy wiszące w `analyzing` dłużej niż **35 min** — próg celowo powyżej limitu silnika (1800 s), bo niższy próg uruchamiał drugą, słabszą analizę równolegle z jeszcze liczącym się biegiem CLI.

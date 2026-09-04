@@ -294,6 +294,15 @@ export async function przyjmijWynikCli(
 
   const w = dane.wynik;
   const maTresc = !!w && (Array.isArray(w.findings) || !!w.action || !!w.pismo);
+  // Straznik po 20 minutach mogl juz zakonczyc sprawe sciezka API. Spozniony wynik
+  // z silnika nie nadpisuje wyniku, ktory klient mogl juz czytac, i nie wysyla
+  // drugiego powiadomienia.
+  const stan = await env.DB.prepare("SELECT status FROM cases WHERE id = ?")
+    .bind(caseId).first<{ status: string }>();
+  if (stan?.status === "completed") {
+    console.log(`Case ${caseId}: wynik z silnika CLI odrzucony — sprawa juz zakonczona`);
+    return new Response(JSON.stringify({ ok: true, pominiete: "juz_zakonczona" }), { headers: naglowki });
+  }
   if (dane.ok && maTresc) {
     await env.DB.prepare(
       "UPDATE cases SET status = 'completed', result = ?, updated_at = ? WHERE id = ?"

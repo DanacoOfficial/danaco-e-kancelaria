@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { DATA_STANU } from "@/data/data-stanu";
 import Link from "next/link";
 import {
   Clock,
@@ -75,7 +76,7 @@ const articleSchema = {
   description:
     "Zmarł krewny w Niemczech albo zostawił majątek po obu stronach Odry? Rozporządzenie UE 650/2012, Erbschein, konwencja PL–DE o unikaniu podwójnego opodatkowania.",
   datePublished: "2026-05-30T00:00:00+02:00",
-  dateModified: new Date().toISOString(),
+  dateModified: DATA_STANU,
   author: {
     "@type": "Organization",
     name: "Zespół e-kancelaria.app",

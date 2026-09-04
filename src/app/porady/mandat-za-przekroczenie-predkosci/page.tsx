@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { DATA_STANU } from "@/data/data-stanu";
 import Link from "next/link";
 import {
   Clock,
@@ -67,7 +68,7 @@ const articleSchema = {
   description:
     "Mandat za prędkość 2026 — kiedy odmówić, kiedy przyjąć. Taryfikator, punkty karne, sprawa w sądzie.",
   datePublished: "2026-04-22T00:00:00+02:00",
-  dateModified: new Date().toISOString(),
+  dateModified: DATA_STANU,
   author: {
     "@type": "Organization",
     name: "Zespół e-kancelaria.app",

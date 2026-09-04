@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { DATA_STANU } from "@/data/data-stanu";
 import Link from "next/link";
 import {
   Clock,
@@ -76,7 +77,7 @@ const articleSchema = {
   description:
     "Przewodnik po postępowaniu egzekucyjnym w Polsce: tytuł wykonawczy, zajęcia, kwoty wolne, skarga z art. 767 KPC, powództwo przeciwegzekucyjne, przedawnienie.",
   datePublished: "2026-04-21T00:00:00+02:00",
-  dateModified: new Date().toISOString(),
+  dateModified: DATA_STANU,
   author: {
     "@type": "Organization",
     name: "Zespół e-kancelaria.app",

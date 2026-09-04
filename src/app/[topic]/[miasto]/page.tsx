@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { DATA_STANU } from "@/data/data-stanu";
 import { przepisyDlaTematu } from "@/data/przepisy-tematu";
 import { notFound } from "next/navigation";
 import Link from "next/link";
@@ -18,7 +19,6 @@ import type { City } from "@/data/cities";
 import {
   breadcrumbSchema,
   localBusinessSchema,
-  howToSchema,
   articleSchema,
   serviceOfferSchema,
 } from "@/lib/schema";
@@ -206,26 +206,14 @@ export default async function CityTopicPage({ params }: PageProps) {
     latitude: city.latitude,
     longitude: city.longitude,
   });
-  // HowTo zastępuje FAQPage — Google wycofuje FAQ rich results od 06.2026.
-  // HowTo wciąż pokazuje krokową instrukcję w SERP, co lepiej oddaje intencję
-  // "jak uzyskać/złożyć [topic] [city]" niż statyczne FAQ.
-  const howTo = howToSchema({
-    name: fillTemplate(topic.h1Template, ctx),
-    description,
-    url,
-    totalTime: "PT15M",
-    estimatedCostPln: 399,
-    steps: topic.steps.map((step, i) => ({
-      name: `Krok ${i + 1}`,
-      text: fillTemplate(step, ctx),
-    })),
-  });
+  // HowTo zdjete 04.09.2026: Google nie pokazuje wynikow rozszerzonych HowTo od 2023 r.,
+  // a kroki sa widoczne w tresci strony — schemat tylko powiekszal HTML o ~1,5 kB.
   const article = articleSchema({
     headline: h1,
     description,
     url,
     datePublished: "2026-04-12T00:00:00+02:00",
-    dateModified: new Date().toISOString(),
+    dateModified: DATA_STANU,
   });
   const offer = serviceOfferSchema({
     serviceName: `${topic.name} ${city.nameLocative} — gotowe pismo procesowe`,
@@ -249,10 +237,6 @@ export default async function CityTopicPage({ params }: PageProps) {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(local) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(howTo) }}
       />
       <script
         type="application/ld+json"

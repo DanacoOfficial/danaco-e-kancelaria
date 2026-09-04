@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { DATA_STANU } from "@/data/data-stanu";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
@@ -89,7 +90,7 @@ export default async function PrecedensPage({ params }: PageProps) {
     description: p.thesis,
     url,
     datePublished: p.dateISO + "T00:00:00+02:00",
-    dateModified: new Date().toISOString(),
+    dateModified: DATA_STANU,
   });
 
   const related = (p.relatedSlugs ?? [])

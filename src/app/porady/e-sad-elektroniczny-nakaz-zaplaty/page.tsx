@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { DATA_STANU } from "@/data/data-stanu";
 import Link from "next/link";
 import {
   Clock,
@@ -79,7 +80,7 @@ const articleSchema = {
   description:
     "Elektroniczne postępowanie upominawcze prowadzone przez Sąd Rejonowy Lublin-Zachód VI Wydział Cywilny — jak wnieść sprzeciw w 14 dni, fikcja doręczenia, przedawnienie roszczeń.",
   datePublished: "2026-04-21T00:00:00+02:00",
-  dateModified: new Date().toISOString(),
+  dateModified: DATA_STANU,
   author: {
     "@type": "Organization",
     name: "Zespół e-kancelaria.app",

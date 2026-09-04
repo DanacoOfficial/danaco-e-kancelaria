@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { DATA_STANU } from "@/data/data-stanu";
 import SekcjaFaq from "@/components/seo/SekcjaFaq";
 import Link from "next/link";
 import {
@@ -72,7 +73,7 @@ const articleSchema = {
   description:
     "Ubezpieczyciel zaniża odszkodowanie? Sprawdź, co Ci się należy po wypadku. Odszkodowanie, zadośćuczynienie, renta — krok po kroku jak odwołać się od decyzji.",
   datePublished: "2026-04-16T00:00:00+02:00",
-  dateModified: new Date().toISOString(),
+  dateModified: DATA_STANU,
   author: {
     "@type": "Organization",
     name: "Zespół e-kancelaria.app",

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { DATA_STANU } from "@/data/data-stanu";
 import Link from "next/link";
 import {
   Clock,
@@ -74,7 +75,7 @@ const articleSchema = {
   description:
     "Przewodnik po polskiej sprawie rozwodowej: art. 56 KRO, wina, opłata sądowa 600 zł, opieka nad dziećmi, alimenty.",
   datePublished: "2026-04-16T00:00:00+02:00",
-  dateModified: new Date().toISOString(),
+  dateModified: DATA_STANU,
   author: {
     "@type": "Organization",
     name: "Zespół e-kancelaria.app",

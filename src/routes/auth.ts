@@ -2,7 +2,7 @@
  * Auth routes — magic link signup/login + verify + logout.
  *
  * Flow:
- *  POST /auth/request-link  { email, purpose: 'signup' | 'login' | 'demo-verify', ...metadata }
+ *  POST /auth/request-link  { email, purpose: 'signup-verify' | 'login' | 'demo-verify', ...metadata }
  *    → tworzy magic_link (single-use, ważny 15m/30m/24h w zależności od purpose),
  *      wysyła Resend email z linkiem do /auth/verify?token=<plaintext>.
  *

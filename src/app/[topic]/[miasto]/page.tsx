@@ -147,21 +147,27 @@ export default async function CityTopicPage({ params }: PageProps) {
   const POSPOLITE = ["prawo", "prawa", "prawni", "sprawa", "sprawy", "sadow", "sądow",
     "koszt", "online", "wniose", "pismo", "pisma", "proced", "postep", "postęp",
     "termin", "oplata", "opłata", "umowa", "umowy", "sadu", "sądu", "przed"];
-  const trafienia = [
-    topic.shortName.toLowerCase(),
-    topic.nazwaSpraw.toLowerCase(),
-    ...topic.keywords.map((k) => k.toLowerCase()),
-  ]
-    .flatMap((s) => s.split(/\s+/))
-    .filter((s) => s.length >= 5)
-    .map((s) => s.slice(0, 6))
-    .filter((s) => !POSPOLITE.includes(s));
+  const rdzenie = (t: Topic): string[] =>
+    [t.shortName.toLowerCase(), t.nazwaSpraw.toLowerCase(), ...t.keywords.map((k) => k.toLowerCase())]
+      .flatMap((s) => s.split(/\s+/))
+      .filter((s) => s.length >= 5)
+      .map((s) => s.slice(0, 6))
+      .filter((s) => !POSPOLITE.includes(s));
+  // Rdzen musi zaczynac slowo. Dopasowanie w srodku wyrazu wpuszczalo pytanie
+  // „Co zrobic…" na strone nakazu zaplaty, bo fraza kluczowa zawiera „robic".
+  const ile = (tekst: string, t: Topic): number => {
+    const slowa = tekst.toLowerCase().split(/[^a-ząćęłńóśźż]+/);
+    return new Set(rdzenie(t).filter((s) => slowa.some((w) => w.startsWith(s)))).size;
+  };
+  // Samo trafienie w jeden rdzen nie wystarcza, zeby wpis nalezal do tematu:
+  // tematy dziela rdzenie („nakazu", „sprzec", „zapłat" maja i nakaz zaplaty,
+  // i pisma procesowe), wiec przy regule „dowolne trafienie" ten sam wpis szedl
+  // na trzy strony tego samego miasta naraz. Wpis idzie tam, gdzie pasuje
+  // najmocniej; przy remisie zostaje na wszystkich remisujacych tematach.
   const pasujeDoTematu = (tekst: string): boolean => {
-    const t = tekst.toLowerCase();
-    // Rdzen musi zaczynac slowo. Dopasowanie w srodku wyrazu wpuszczalo pytanie
-    // „Co zrobic…" na strone nakazu zaplaty, bo fraza kluczowa zawiera „robic".
-    const slowa = t.split(/[^a-ząćęłńóśźż]+/);
-    return trafienia.some((s) => slowa.some((w) => w.startsWith(s)));
+    const moj = ile(tekst, topic);
+    if (moj === 0) return false;
+    return moj >= Math.max(...topics.map((t) => ile(tekst, t)));
   };
   const sprawyTematu = profile?.typicalCases?.filter(pasujeDoTematu) ?? [];
   // Tylko pytanie, nie odpowiedz. Odpowiedzi sa dlugie i pelne ogolnego

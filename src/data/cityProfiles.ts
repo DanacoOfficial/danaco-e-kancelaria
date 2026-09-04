@@ -98,6 +98,11 @@ export const cityProfiles: Record<string, CityProfile> = {
       "zmiana alimentów po wzroście kosztów utrzymania dziecka w Warszawie — przedszkole, opieka, dojazdy i zajęcia dodatkowe",
       "odwołanie od wypowiedzenia umowy o pracę w warszawskich centralach spółek i korporacjach, w tym przy zwolnieniach grupowych",
       "pozew o zaległe wynagrodzenie, premię lub ekwiwalent za urlop przeciwko pracodawcy z siedzibą w Warszawie",
+      "rozwód bez orzekania o winie z porozumieniem rodzicielskim, gdy rodzice mieszkają w różnych dzielnicach Warszawy i dzielą opiekę naprzemiennie",
+      "sprzeciw od nakazu zapłaty wydanego przez warszawski sąd rejonowy z pozwu operatora telekomunikacyjnego lub firmy leasingowej",
+      "wezwania do zapłaty za przedawnione długi ze sprzedanych portfeli wierzytelności kierowane do mieszkańców Warszawy przez fundusze sekurytyzacyjne",
+      "dział spadku obejmującego mieszkanie w Warszawie, gdy jeden ze spadkobierców w nim mieszka, a pozostali żądają spłaty",
+      "apelacja od wyroku warszawskiego sądu rejonowego w sprawie o zapłatę, wnoszona do Sądu Okręgowego w Warszawie",
     ],
     localCostsNarrative:
       "W sprawach gospodarczych prowadzonych przed SO w Warszawie wartość przedmiotu sporu zazwyczaj uzasadnia maksymalną stawkę opłaty (5% WPS, nie więcej niż 200 000 zł). Stawka minimalna zastępstwa procesowego dla sprawy o WPS 200 000–2 000 000 zł wynosi 10 800 zł. W praktyce warszawskiej sąd często zasądza koszty wg stawki podwyższonej (do 6-krotności stawki minimalnej) przy sprawach precedensowych. Koszt pełnej analizy w e-kancelaria.app pozostaje stały dla całej Polski — od 99 zł za analizę, od 249 zł za gotowe pismo procesowe.",
@@ -147,6 +152,31 @@ export const cityProfiles: Record<string, CityProfile> = {
         answer:
           "Odwołanie od wypowiedzenia wnosi się w terminie 21 dni od doręczenia pisma pracodawcy (art. 264 § 1 Kodeksu pracy). Pracownik może wybrać sąd: właściwy dla siedziby pracodawcy albo dla miejsca, w którym praca była wykonywana (art. 461 § 1 KPC). W Warszawie sprawy pracownicze rozpoznają wydziały pracy sądów rejonowych, a przy wartości przedmiotu sporu powyżej 100 000 zł — Sąd Okręgowy w Warszawie. Do 50 000 zł wartości sporu pracownik nie płaci opłaty od pozwu.",
       },
+      {
+        question: "Który sąd w Warszawie rozpoznaje rozwód — Okręgowy czy Warszawa-Praga?",
+        answer:
+          "Zależy od ostatniego wspólnego miejsca zamieszkania małżonków (art. 41 KPC): dzielnice prawobrzeżne i część powiatów podwarszawskich należą do Sądu Okręgowego Warszawa-Praga, pozostałe do Sądu Okręgowego w Warszawie. Pozew złożony do niewłaściwego sądu zostanie przekazany, ale kosztuje to tygodnie. Opłata od pozwu wynosi 600 zł; przy rozwodzie bez orzekania o winie sąd zwraca połowę po uprawomocnieniu wyroku. Do pozwu dołącza się odpis aktu małżeństwa i akty urodzenia dzieci.",
+      },
+      {
+        question: "Nakaz zapłaty przyszedł na stary adres w Warszawie — czy termin na sprzeciw już minął?",
+        answer:
+          "Termin dwóch tygodni (art. 480² § 2 KPC) biegnie od skutecznego doręczenia. Jeśli pismo poszło na adres, pod którym pozwany już nie mieszkał, można wnieść o przywrócenie terminu w ciągu tygodnia od dowiedzenia się o nakazie (art. 169 KPC), dołączając sprzeciw i dowód, że adres był nieaktualny — np. potwierdzenie zameldowania lub umowę najmu. W postępowaniu upominawczym sąd nie może zostawić pisma w skrzynce jako doręczonego, gdy pozwany nie odebrał go po dwukrotnym awizowaniu — wtedy pozew trafia do doręczenia przez komornika.",
+      },
+      {
+        question: "Windykator straszy wpisem do BIK i wizytą w domu — co wolno mu w Warszawie?",
+        answer:
+          "Firma windykacyjna nie ma uprawnień komornika: nie może wejść do mieszkania, zająć majątku ani rozmawiać o długu z sąsiadami czy pracodawcą. Wpis do rejestru dłużników wymaga wcześniejszego wezwania z miesięcznym wyprzedzeniem, a dług przedawniony można wpisać tylko z adnotacją o przedawnieniu. Nękanie telefonami i wizytami może wypełniać znamiona przestępstwa z art. 190a Kodeksu karnego. Na piśmie warto zażądać dokumentów potwierdzających nabycie wierzytelności i podnieść przedawnienie (art. 118 KC).",
+      },
+      {
+        question: "Mieszkanie po rodzicach w Warszawie — jak podzielić spadek, gdy rodzeństwo się nie zgadza?",
+        answer:
+          "Najpierw potrzebne jest stwierdzenie nabycia spadku (sąd rejonowy ostatniego miejsca zwykłego pobytu zmarłego, opłata 100 zł) albo notarialny akt poświadczenia dziedziczenia. Potem dział spadku: zgodny u notariusza, sporny — wniosek do sądu rejonowego (opłata 500 zł, przy zgodnym projekcie 300 zł). Sąd może przyznać mieszkanie jednemu ze spadkobierców z obowiązkiem spłaty pozostałych według wyceny biegłego albo zarządzić sprzedaż. Spadkobierca, który ponosił koszty utrzymania lokalu, może żądać ich rozliczenia.",
+      },
+      {
+        question: "Ile kosztuje apelacja w Warszawie i czy potrzebny jest pełnomocnik?",
+        answer:
+          "Przed sądem okręgowym i apelacyjnym można występować samodzielnie — przymus adwokacki obowiązuje dopiero przed Sądem Najwyższym. Opłata od apelacji jest taka sama jak od pozwu (przy wartości sporu do 20 000 zł stała, od 30 do 1000 zł; powyżej 5 proc., nie więcej niż 200 000 zł). Najpierw w tydzień od ogłoszenia wyroku składa się wniosek o uzasadnienie (100 zł), a apelację w dwa tygodnie od jego doręczenia (art. 369 KPC), za pośrednictwem sądu, który wydał wyrok. Osoba w trudnej sytuacji może wnieść o zwolnienie od kosztów i pełnomocnika z urzędu.",
+      },
     ],
     recommendedCourts: [
       { name: "Sąd Okręgowy w Warszawie", address: "al. Solidarności 127, 00-898 Warszawa" },
@@ -195,6 +225,11 @@ export const cityProfiles: Record<string, CityProfile> = {
       "podwyższenie alimentów po rozpoczęciu przez dziecko nauki w krakowskiej szkole ponadpodstawowej lub na studiach",
       "obrona przed windykacją przedawnionego długu za pożyczkę pozabankową lub abonament, odsprzedanego funduszowi sekurytyzacyjnemu",
       "wezwania do zapłaty za najem krótkoterminowy i kary umowne po zakończonym pobycie w Krakowie",
+      "rozwód mieszkańców Krakowa z ustaleniem kontaktów z dzieckiem, gdy drugi rodzic wyjechał do pracy za granicę",
+      "sprzeciw od nakazu zapłaty za kredyt konsumencki po sprzedaży wierzytelności przez bank do funduszu z siedzibą poza Krakowem",
+      "odwołanie od wypowiedzenia umowy o pracę w krakowskim centrum usług wspólnych, w tym przy zwolnieniu z przyczyn niedotyczących pracownika",
+      "odrzucenie spadku z długami po krewnym z Krakowa w imieniu małoletnich dzieci, ze zgodą sądu opiekuńczego",
+      "zażalenie na postanowienie o kosztach i apelacja od wyroku sądu rejonowego w Krakowie w sprawie z umowy deweloperskiej",
     ],
     localCostsNarrative:
       "W Krakowie typowy spór deweloperski o wady lokalu (WPS 30 000–80 000 zł) generuje opłatę sądową w wysokości 1 500–4 000 zł oraz koszty zastępstwa w I instancji rzędu 3 600–5 400 zł. Sąd Okręgowy w Krakowie często wymaga opinii biegłego z zakresu budownictwa — koszt opinii rzędu 4 000–10 000 zł, płatny zaliczkowo przez stronę, która wniosła dowód. Koszty pomocy prawnej online w e-kancelaria.app są stałe dla całej Polski.",
@@ -249,6 +284,31 @@ export const cityProfiles: Record<string, CityProfile> = {
         answer:
           "Tak. Od 2018 r. sąd z urzędu bada, czy roszczenie przeciwko konsumentowi jest przedawnione (art. 117 § 2¹ KC) — nie trzeba podnosić zarzutu, choć warto to zrobić w sprzeciwie. Roszczenia z działalności gospodarczej i o świadczenia okresowe przedawniają się po trzech latach, licząc do końca roku kalendarzowego (art. 118 KC). Samo wezwanie od windykatora nie przerywa biegu przedawnienia; przerywa go pozew albo wniosek do komornika. Wezwania na przedawniony dług nie należy ignorować w sądzie, ale poza sądem nie trzeba na nie odpowiadać.",
       },
+      {
+        question: "Ile trwa rozwód w Krakowie i od czego zależy?",
+        answer:
+          "Sąd Okręgowy w Krakowie wyznacza pierwszą rozprawę zwykle po kilku miesiącach od wpływu pozwu. Rozwód zgodny, bez orzekania o winie i bez sporu o dzieci, kończy się często na jednej rozprawie. Spór o winę wymaga świadków, a spór o władzę rodzicielską — opinii Opiniodawczego Zespołu Sądowych Specjalistów, na którą czeka się kilka miesięcy. Przy jednym z małżonków za granicą sąd może przesłuchać go zdalnie. Opłata od pozwu wynosi 600 zł.",
+      },
+      {
+        question: "Dostałem nakaz zapłaty z sądu w Krakowie od funduszu, o którym nigdy nie słyszałem — co robić?",
+        answer:
+          "W sprzeciwie, wnoszonym w dwa tygodnie od doręczenia (art. 480² § 2 KPC), warto zażądać dowodu nabycia wierzytelności — umowy cesji z wykazem, w którym jest ta konkretna umowa — oraz podnieść przedawnienie: dla kredytu konsumenckiego trzy lata od wymagalności każdej raty, do końca roku kalendarzowego (art. 118 KC). Fundusze często dysponują tylko wyciągiem z ksiąg, który od 2013 r. nie jest dokumentem urzędowym. Sprzeciw w postępowaniu upominawczym jest wolny od opłaty.",
+      },
+      {
+        question: "Pracodawca z Krakowa wręczył wypowiedzenie z ogólną przyczyną — czy można je podważyć?",
+        answer:
+          "Tak. Przyczyna wypowiedzenia umowy na czas nieokreślony musi być prawdziwa i konkretna — „utrata zaufania” lub „reorganizacja” bez wyjaśnienia nie wystarczą. Odwołanie wnosi się w 21 dni (art. 264 § 1 Kodeksu pracy) do wydziału pracy sądu rejonowego w Krakowie właściwego dla siedziby pracodawcy albo miejsca pracy. Pracownik może żądać przywrócenia albo odszkodowania do wysokości trzymiesięcznego wynagrodzenia; przy likwidacji stanowiska z przyczyn ekonomicznych należy się też odprawa z ustawy o zwolnieniach grupowych, jeśli pracodawca zatrudnia co najmniej 20 osób.",
+      },
+      {
+        question: "Zmarły z Krakowa zostawił długi — jak uchronić dzieci przed dziedziczeniem?",
+        answer:
+          "Dorosły spadkobierca odrzuca spadek w sześć miesięcy od dowiedzenia się o powołaniu (art. 1015 KC) u notariusza albo przed sądem rejonowym. Po jego odrzuceniu spadek przechodzi na jego dzieci — za małoletnie oświadczenie składa rodzic, a od 2023 r. w typowym przypadku nie potrzebuje już zgody sądu opiekuńczego, gdy sam wcześniej odrzucił spadek i drugi rodzic się zgadza (art. 101 § 4 KRO). Termin dla dziecka liczy się od chwili, gdy rodzic odrzucił spadek za siebie. Brak oświadczenia oznacza przyjęcie z dobrodziejstwem inwentarza.",
+      },
+      {
+        question: "Wyrok sądu w Krakowie jest niekorzystny — jakie mam możliwości?",
+        answer:
+          "Od wyroku sądu pierwszej instancji przysługuje apelacja: wniosek o uzasadnienie w tydzień (opłata 100 zł), apelacja w dwa tygodnie od doręczenia uzasadnienia (art. 369 KPC). Od wyroku sądu rejonowego rozpoznaje ją Sąd Okręgowy w Krakowie, od wyroku sądu okręgowego — Sąd Apelacyjny w Krakowie. Samo rozstrzygnięcie o kosztach można zaskarżyć zażaleniem w tygodniu. Apelacja wstrzymuje wykonanie wyroku; jeśli wyrok ma rygor natychmiastowej wykonalności, trzeba osobno wnieść o jego wstrzymanie.",
+      },
     ],
     recommendedCourts: [
       { name: "Sąd Okręgowy w Krakowie", address: "ul. Przy Rondzie 7, 31-547 Kraków" },
@@ -297,6 +357,10 @@ export const cityProfiles: Record<string, CityProfile> = {
       "obniżenie alimentów po utracie pracy w sektorze usług wspólnych lub po urodzeniu kolejnego dziecka",
       "sprzeciw wobec windykacji rat kredytu konsumenckiego po sprzedaży wierzytelności przez bank do funduszu",
       "wniosek o umorzenie egzekucji komorniczej prowadzonej we Wrocławiu na podstawie przedawnionego bankowego tytułu egzekucyjnego",
+      "rozwód mieszkańców Wrocławia z jednoczesnym wnioskiem o podział majątku, gdy jedynym składnikiem jest mieszkanie z kredytem",
+      "sprzeciw od nakazu zapłaty wydanego wobec mieszkańca Dolnego Śląska z pozwu o zaległy czynsz i opłaty za media po wyprowadzce",
+      "stwierdzenie nabycia spadku po osobie zmarłej we Wrocławiu, gdy testament jest własnoręczny i część rodziny podważa jego ważność",
+      "apelacja od wyroku sądu rejonowego we Wrocławiu w sprawie konsumenckiej, w tym o nieważność umowy pożyczki",
     ],
     localCostsNarrative:
       "W sprawie frankowej (WPS = wysokość kredytu) opłata sądowa wynosi maksymalnie 1 000 zł (limit dla konsumenta w sprawach z bankiem). Koszty zastępstwa procesowego przy WPS 300 000–500 000 zł — stawka minimalna 10 800 zł, w praktyce wrocławskiej sąd zasądza pełną stawkę po wygranej. Opinie biegłych z zakresu finansów (rachunkowe) — koszt 3 000–8 000 zł. Pomoc prawna online w e-kancelaria.app pozostaje w cenie od 99 zł niezależnie od wartości sporu.",
@@ -356,6 +420,26 @@ export const cityProfiles: Record<string, CityProfile> = {
         answer:
           "Jeśli tytuł wykonawczy pochodzi sprzed lat, a roszczenie się przedawniło, można wnieść powództwo o pozbawienie tytułu wykonalności (art. 840 § 1 pkt 2 KPC) do sądu, w którego okręgu prowadzona jest egzekucja. Na czynności samego komornika przysługuje skarga do sądu rejonowego, przy którym działa, w terminie tygodnia (art. 767 KPC). Bankowe tytuły egzekucyjne wystawione przed 2015 r. są ważne tylko z klauzulą wykonalności — bez niej egzekucja jest niedopuszczalna.",
       },
+      {
+        question: "Czy sąd we Wrocławiu podzieli majątek w tej samej sprawie co rozwód?",
+        answer:
+          "Sąd Okręgowy we Wrocławiu może na wniosek dokonać podziału majątku wspólnego w wyroku rozwodowym, ale tylko jeśli nie spowoduje to nadmiernej zwłoki (art. 58 § 3 KRO) — w praktyce wtedy, gdy małżonkowie przedstawią zgodny projekt. Przy sporze o wartość mieszkania albo o kredyt podział trafia do osobnej sprawy przed sądem rejonowym (opłata 1000 zł, przy zgodnym projekcie 300 zł). Kredyt hipoteczny nie podlega podziałowi — wobec banku oboje odpowiadają dalej solidarnie, a sąd może uwzględnić obciążenie przy wycenie.",
+      },
+      {
+        question: "Sprzeciw od nakazu zapłaty we Wrocławiu — co musi zawierać, żeby sąd go nie odrzucił?",
+        answer:
+          "Oznaczenie sądu i sygnatury, wskazanie, czy nakaz zaskarża się w całości czy w części, zarzuty i dowody oraz podpis. W postępowaniu upominawczym sprzeciw nie wymaga opłaty ani uzasadnienia, ale braki formalne (np. brak podpisu) sąd każe uzupełnić w tygodniu pod rygorem odrzucenia. Termin: dwa tygodnie od doręczenia (art. 480² § 2 KPC). Po skutecznym sprzeciwie nakaz traci moc, a sąd rejonowy we Wrocławiu rozpoznaje sprawę na rozprawie.",
+      },
+      {
+        question: "Rodzina kwestionuje testament własnoręczny — jak przebiega sprawa spadkowa we Wrocławiu?",
+        answer:
+          "Testament własnoręczny jest ważny, jeśli spadkodawca napisał go w całości pismem ręcznym, podpisał i opatrzył datą (art. 949 KC). W postępowaniu o stwierdzenie nabycia spadku przed sądem rejonowym we Wrocławiu sąd otwiera i ogłasza testament, a przy zarzucie nieważności — np. podrobienia lub braku świadomości — dopuszcza opinię biegłego grafologa lub psychiatry. Nieważność testamentu można podnieść w ciągu trzech lat od dowiedzenia się o przyczynie, nie później niż dziesięć lat od otwarcia spadku (art. 945 KC).",
+      },
+      {
+        question: "Gdzie we Wrocławiu składa się apelację i ile mam czasu?",
+        answer:
+          "Apelację składa się w sądzie, który wydał wyrok — on przekazuje ją wyżej: od wyroku sądu rejonowego do Sądu Okręgowego we Wrocławiu, od wyroku sądu okręgowego do Sądu Apelacyjnego we Wrocławiu. Najpierw w tydzień od ogłoszenia wyroku wniosek o uzasadnienie (100 zł), potem dwa tygodnie na apelację od jego doręczenia (art. 369 § 1 KPC). Apelacja musi zawierać zarzuty i wniosek o zmianę albo uchylenie wyroku; nowych dowodów sąd drugiej instancji może nie dopuścić, jeśli dało się je powołać wcześniej.",
+      },
     ],
     recommendedCourts: [
       { name: "Sąd Okręgowy we Wrocławiu", address: "ul. Sądowa 1, 50-046 Wrocław" },
@@ -400,6 +484,12 @@ export const cityProfiles: Record<string, CityProfile> = {
       "egzekucja zaległych alimentów przez komornika w Łodzi i zgłoszenie do Funduszu Alimentacyjnego",
       "rozwód bez orzekania o winie mieszkańców Łodzi z ustaleniem sposobu wykonywania władzy rodzicielskiej i kontaktów",
       "rozwód z orzekaniem o winie, gdy jedno z małżonków porzuciło rodzinę i wyjechało z Łodzi za pracą",
+      "apelacje i zażalenia w procesie cywilnym kierowane do Sądu Apelacyjnego w Łodzi",
+      "sprzeciw od nakazu zapłaty w postępowaniu upominawczym wydanego przez łódzki sąd rejonowy z pozwu nabywcy długu za pożyczkę pozabankową",
+      "obrona przed egzekucją prowadzoną przez komornika w Łodzi na podstawie nakazu doręczonego na nieaktualny adres",
+      "pozew o zaległe wynagrodzenie i ekwiwalent za urlop przeciwko agencji pracy tymczasowej lub magazynowi z okolic Łodzi",
+      "stwierdzenie nabycia spadku po właścicielu udziału w łódzkiej kamienicy, gdy współwłaściciele są nieznani lub zmarli przed laty",
+      "apelacja od wyroku sądu rejonowego w Łodzi w sprawie o zapłatę z weksla lub z umowy pożyczki",
     ],
     localCostsNarrative:
       "Opłata sądowa od sprzeciwu od nakazu zapłaty wynosi 3/4 opłaty od pozwu (art. 19 ust. 2 pkt 1 u.k.s.c.). Przy WPS 10 000 zł — opłata 750 zł. Wniosek o ogłoszenie upadłości konsumenckiej — opłata stała 30 zł, wynagrodzenie syndyka pokrywa Skarb Państwa, jeśli dłużnik nie ma majątku. Stawka minimalna pełnomocnika w sprawach o upadłość konsumencką — 2 880 zł. Pomoc prawna online w e-kancelaria.app: analiza od 99 zł, gotowy sprzeciw od 249 zł.",
@@ -438,6 +528,36 @@ export const cityProfiles: Record<string, CityProfile> = {
         question: "Który sąd orzeka rozwód w Łodzi i ile to kosztuje?",
         answer:
           "Sprawy o rozwód rozpoznaje Sąd Okręgowy w Łodzi — właściwy, jeśli małżonkowie mieli tu ostatnie wspólne miejsce zamieszkania i choć jedno z nich nadal tu mieszka (art. 41 KPC). Opłata od pozwu wynosi 600 zł; przy rozwodzie bez orzekania o winie sąd zwraca połowę po uprawomocnieniu wyroku. Rozwód zgodny, bez sporu o dzieci i majątek, kończy się zwykle na pierwszej lub drugiej rozprawie; spór o winę albo o władzę rodzicielską wydłuża postępowanie o opinie biegłych.",
+      },
+      {
+        question: "Kto rozpoznaje apelację w procesie cywilnym w Łodzi?",
+        answer:
+          "Dla wyroków łódzkich sądów rejonowych — Sąd Okręgowy w Łodzi przy placu Dąbrowskiego 5. Dla wyroków sądu okręgowego wydanych w pierwszej instancji — Sąd Apelacyjny w Łodzi przy tym samym placu, w odrębnym budynku. Pismo wnosi się zawsze za pośrednictwem sądu, który orzekał, a warunkiem jest wcześniejszy wniosek o uzasadnienie wyroku, składany w ciągu tygodnia od ogłoszenia.",
+      },
+      {
+        question: "Nakaz zapłaty z Łodzi za chwilówkę sprzed lat — czy warto wnosić sprzeciw?",
+        answer:
+          "Tak, bo bez sprzeciwu nakaz uprawomocni się i trafi do komornika. W dwa tygodnie od doręczenia (art. 480² § 2 KPC) można podnieść przedawnienie (trzy lata do końca roku, art. 118 KC — sąd bada je z urzędu wobec konsumenta), zakwestionować pozaodsetkowe koszty ponad limit z ustawy o kredycie konsumenckim oraz zażądać dowodu nabycia wierzytelności. Sprzeciw w postępowaniu upominawczym jest wolny od opłaty. Po nim sprawa toczy się na zwykłych zasadach przed sądem rejonowym w Łodzi.",
+      },
+      {
+        question: "Komornik z Łodzi zajął konto, a ja nie wiedziałem o żadnej sprawie — co teraz?",
+        answer:
+          "Najpierw trzeba ustalić sygnaturę sprawy i sąd, który wydał tytuł — komornik ma obowiązek je podać. Jeśli nakaz doręczono na adres, pod którym dłużnik nie mieszkał, można wnieść o przywrócenie terminu do sprzeciwu (art. 169 KPC) i o wstrzymanie egzekucji. Osobno przysługuje skarga na czynności komornika do sądu rejonowego w Łodzi, przy którym działa, w terminie tygodnia (art. 767 KPC). Z rachunku bankowego wolna od zajęcia jest co miesiąc kwota 75 proc. minimalnego wynagrodzenia (art. 54 Prawa bankowego).",
+      },
+      {
+        question: "Pracowałem przez agencję w łódzkim magazynie i nie dostałem wypłaty — kogo pozwać?",
+        answer:
+          "Pracownika tymczasowego zatrudnia agencja pracy tymczasowej i to ona jest pracodawcą, więc pozew o wynagrodzenie kieruje się przeciwko agencji; pracodawca użytkownik odpowiada za bezpieczeństwo i czas pracy. Pozew składa się do wydziału pracy sądu rejonowego — do wyboru: siedziby agencji albo miejsca wykonywania pracy (art. 461 KPC), czyli w Łodzi. Roszczenia o wynagrodzenie przedawniają się po trzech latach (art. 291 Kodeksu pracy). Do 50 000 zł wartości sporu pracownik nie płaci opłaty od pozwu, a wyrok zasądzający do wysokości miesięcznej pensji ma rygor natychmiastowej wykonalności.",
+      },
+      {
+        question: "Odziedziczyłem udział w kamienicy w Łodzi — od czego zacząć?",
+        answer:
+          "Od stwierdzenia nabycia spadku przed sądem rejonowym w Łodzi (ostatnie miejsce zwykłego pobytu zmarłego, art. 628 KPC; opłata 100 zł) albo aktu poświadczenia dziedziczenia u notariusza. Następnie wpis do księgi wieczystej. Jeśli po drodze byli spadkobiercy, którzy sami nie przeprowadzili spraw spadkowych, każdą trzeba przeprowadzić — sąd może rozpoznać je łącznie. Przy współwłaścicielach nieznanych z miejsca pobytu sąd ustanawia kuratora. Podatek od spadku w najbliższej rodzinie jest zwolniony, jeśli nabycie zgłosi się do urzędu skarbowego w sześć miesięcy od uprawomocnienia postanowienia.",
+      },
+      {
+        question: "Sąd w Łodzi oddalił mój sprzeciw i zasądził dług — czy apelacja ma sens?",
+        answer:
+          "Apelacja ma sens, gdy sąd błędnie ocenił dowody lub zastosował prawo — na przykład nie zbadał przedawnienia albo kosztów pożyczki ponad limit. Wniosek o uzasadnienie składa się w tydzień od ogłoszenia (100 zł), apelację w dwa tygodnie od doręczenia uzasadnienia (art. 369 KPC), do Sądu Okręgowego w Łodzi za pośrednictwem sądu rejonowego. Opłata od apelacji równa jest opłacie od pozwu; można wnieść o zwolnienie od kosztów. Wniesienie apelacji wstrzymuje uprawomocnienie wyroku, więc komornik nie może jeszcze działać.",
       },
     ],
     recommendedCourts: [
@@ -484,6 +604,11 @@ export const cityProfiles: Record<string, CityProfile> = {
       "alimenty na rzecz małżonka po rozwodzie, gdy rozwód orzeczono z wyłącznej winy drugiej strony",
       "stwierdzenie nabycia spadku po rodzicu z Poznania, gdy część spadkobierców mieszka za granicą",
       "dział spadku obejmującego mieszkanie w Poznaniu i oszczędności, przy sporze o rozliczenie nakładów jednego ze spadkobierców",
+      "rozwód przedsiębiorców z Poznania z rozliczeniem nakładów z majątku wspólnego na firmę jednego z małżonków",
+      "sprzeciw od nakazu zapłaty wydanego przeciwko konsumentowi z Poznania z pozwu sklepu internetowego lub firmy kurierskiej",
+      "windykacja należności z faktur między poznańskimi firmami, w tym z rekompensatą za koszty odzyskiwania i odsetkami ustawowymi za opóźnienie w transakcjach handlowych",
+      "odwołanie od wypowiedzenia lub pozew o nadgodziny pracownika centrum logistycznego pod Poznaniem zatrudnionego w równoważnym czasie pracy",
+      "apelacja od wyroku sądu rejonowego w Poznaniu w sprawie gospodarczej o zapłatę z umowy przewozu lub sprzedaży",
     ],
     localCostsNarrative:
       "Postępowanie nakazowe — opłata 1,25% WPS, nie mniej niż 30 zł (z weksla, czeku lub udokumentowanej wierzytelności). Przy WPS 100 000 zł — opłata 1 250 zł. Pozwany ma 2 tygodnie na wniesienie zarzutów. Koszt elektronicznego postępowania upominawczego (EPU w Lublinie) — 1,25% WPS, min. 30 zł. Sąd w Poznaniu rozpoznaje sprawę po skutecznym wniesieniu sprzeciwu w EPU. Pomoc prawna online w e-kancelaria.app: analiza od 99 zł.",
@@ -527,6 +652,31 @@ export const cityProfiles: Record<string, CityProfile> = {
         question: "Ile czasu ma spadkobierca z Poznania na odrzucenie spadku z długami?",
         answer:
           "Oświadczenie o odrzuceniu spadku składa się w ciągu sześciu miesięcy od dnia, w którym spadkobierca dowiedział się o tytule swojego powołania (art. 1015 § 1 KC) — przed sądem rejonowym albo u notariusza. Brak oświadczenia oznacza przyjęcie spadku z dobrodziejstwem inwentarza, czyli odpowiedzialność za długi do wartości odziedziczonego majątku. W imieniu małoletniego dziecka odrzucenie wymaga wcześniejszej zgody sądu opiekuńczego. Wniosek o stwierdzenie nabycia spadku kieruje się do sądu ostatniego miejsca zwykłego pobytu zmarłego (art. 628 KPC); opłata wynosi 100 zł.",
+      },
+      {
+        question: "Mąż prowadzi firmę w Poznaniu — czy po rozwodzie mam prawo do jej części?",
+        answer:
+          "Przedsiębiorstwo założone w trakcie małżeństwa ze środków wspólnych wchodzi do majątku wspólnego, nawet jeśli zarejestrowane jest na jedno z małżonków. Udziały w spółce nabyte za wspólne pieniądze też są wspólne, choć wspólnikiem pozostaje ten, kto je objął. Po rozwodzie orzeczonym przez Sąd Okręgowy w Poznaniu podział majątku przeprowadza sąd rejonowy — wycenę firmy robi biegły. Małżonek, który wnosił nakłady z majątku osobistego, może żądać ich zwrotu (art. 45 KRO).",
+      },
+      {
+        question: "Dostałem nakaz zapłaty z Poznania za zamówienie, które zwróciłem — jak się bronić?",
+        answer:
+          "W sprzeciwie (dwa tygodnie od doręczenia, art. 480² § 2 KPC, bez opłaty w postępowaniu upominawczym) trzeba wykazać odstąpienie od umowy zawartej na odległość — konsument ma na nie 14 dni, a sprzedawca zwraca zapłatę w 14 dni od otrzymania oświadczenia (ustawa o prawach konsumenta). Dowodem jest potwierdzenie wysłania oświadczenia i nadania przesyłki zwrotnej. Sprawa po sprzeciwie toczy się przed sądem rejonowym w Poznaniu; sąd z urzędu bada też, czy roszczenie wobec konsumenta nie jest przedawnione.",
+      },
+      {
+        question: "Kontrahent z Poznania nie płaci faktury — ile mogę doliczyć i kiedy dług się przedawni?",
+        answer:
+          "W transakcjach między przedsiębiorcami wierzycielowi przysługują odsetki ustawowe za opóźnienie w transakcjach handlowych oraz rekompensata za koszty odzyskiwania należności: 40, 70 lub 100 euro zależnie od kwoty faktury (ustawa o przeciwdziałaniu nadmiernym opóźnieniom). Roszczenia z działalności gospodarczej przedawniają się po trzech latach, licząc do końca roku (art. 118 KC); między przedsiębiorcami sąd nie bada przedawnienia z urzędu — trzeba podnieść zarzut. Pozew o zapłatę z faktury nadaje się do postępowania upominawczego, a przy podpisanej fakturze i uznaniu długu — nakazowego.",
+      },
+      {
+        question: "Pracodawca w Poznaniu nie płaci za nadgodziny, bo „mam równoważny czas pracy” — czy to zgodne z prawem?",
+        answer:
+          "Równoważny czas pracy pozwala wydłużyć dobę roboczą do 12 godzin, ale w okresie rozliczeniowym średnia musi mieścić się w 40 godzinach tygodniowo; praca ponad harmonogram i ponad normę to nadgodziny z dodatkiem 50 lub 100 proc. (art. 151¹ Kodeksu pracy). Pozew składa się do wydziału pracy sądu rejonowego w Poznaniu — siedziby pracodawcy lub miejsca pracy (art. 461 KPC); roszczenie przedawnia się po trzech latach. Pracownik może żądać od pracodawcy ewidencji czasu pracy — jej brak obciąża pracodawcę.",
+      },
+      {
+        question: "Przegrałem sprawę gospodarczą w Poznaniu — jakie są wymogi apelacji?",
+        answer:
+          "W postępowaniu gospodarczym obowiązują surowsze reguły dowodowe: dowody trzeba było powołać w pozwie lub odpowiedzi na pozew, więc apelacja opiera się głównie na błędach w ocenie dowodów i w prawie. Wniosek o uzasadnienie składa się w tydzień od ogłoszenia (100 zł), apelację w dwa tygodnie od doręczenia (art. 369 KPC) do Sądu Okręgowego w Poznaniu przez sąd rejonowy. Opłata od apelacji równa jest opłacie od pozwu (5 proc. wartości sporu powyżej 20 000 zł). Warto od razu wnieść o wstrzymanie rygoru natychmiastowej wykonalności, jeśli został nadany.",
       },
     ],
     recommendedCourts: [
@@ -578,6 +728,10 @@ export const cityProfiles: Record<string, CityProfile> = {
       "obrona przed egzekucją komorniczą w Gdańsku z rachunku, na który wpływa wynagrodzenie z kontraktu morskiego",
       "sprzeciw od nakazu zapłaty wydanego w postępowaniu upominawczym przeciwko mieszkańcowi Gdańska za nieopłaconą fakturę telekomunikacyjną",
       "zarzuty od nakazu zapłaty w postępowaniu nakazowym z weksla wystawionego przy pożyczce zaciągniętej w Trójmieście",
+      "rozwód z orzekaniem o winie po długim rozstaniu, gdy małżonek pracuje na kontraktach poza Gdańskiem i unika odbioru pism",
+      "pozew marynarza lub pracownika portu w Gdańsku o zaległe wynagrodzenie, ekwiwalent i odszkodowanie za wypadek przy pracy",
+      "dział spadku obejmującego dom w Gdańsku i jacht, gdy spadkobiercy nie mogą uzgodnić wyceny i sposobu podziału",
+      "apelacja od wyroku sądu rejonowego w Gdańsku w sprawie z umowy najmu lub o odszkodowanie z ubezpieczenia",
     ],
     localCostsNarrative:
       "Sprawa o demurrage (przestój kontenera w porcie) — typowe WPS 10 000–80 000 zł, opłata sądowa 5% (500–4 000 zł). Sprawy z Izby Morskiej (rozpoznawanej w I instancji przez Izbę Morską przy SO w Gdańsku) — opłata stała 1 000 zł od pozwu. W sporach z umowy bunkrowej (paliwo dla statków) zwyczajowo zasądza się odsetki ustawowe za opóźnienie w transakcjach handlowych. Stawka pełnomocnika w sprawach morskich — często negocjowana ryczałtowo, z uwagi na specyfikę i międzynarodowy charakter sprawy. e-kancelaria.app oferuje analizę online od 99 zł.",
@@ -636,6 +790,26 @@ export const cityProfiles: Record<string, CityProfile> = {
         question: "Dostałem nakaz zapłaty z sądu w Gdańsku — ile mam czasu na sprzeciw?",
         answer:
           "Dwa tygodnie od doręczenia nakazu (art. 480² § 2 KPC). Sprzeciw w postępowaniu upominawczym jest wolny od opłaty; zarzuty od nakazu w postępowaniu nakazowym wymagają opłaty 3/4 opłaty od pozwu. Pismo składa się do sądu, który wydał nakaz — jeśli był to e-Sąd w Lublinie, po sprzeciwie sprawa trafia do sądu właściwego dla pozwanego, czyli do Gdańska. W sprzeciwie trzeba podnieść wszystkie zarzuty: przedawnienie, brak umowy, zawyżone odsetki. Nakaz, od którego nie wniesiono sprzeciwu, staje się prawomocny i trafia do komornika.",
+      },
+      {
+        question: "Małżonek nie odbiera pozwu o rozwód — czy sąd w Gdańsku może orzec rozwód bez niego?",
+        answer:
+          "Tak. Jeśli pozwany nie odbierze pisma pod znanym adresem, sąd zleca doręczenie komornikowi, a gdy adres jest nieznany — ustanawia kuratora dla nieznanego z miejsca pobytu, który reprezentuje pozwanego w procesie. Sąd Okręgowy w Gdańsku może orzec rozwód pod nieobecność pozwanego, ale zawsze przesłuchuje powoda i ustala, czy nastąpił trwały i zupełny rozkład pożycia (art. 56 KRO). Przy orzekaniu o winie potrzebne są dowody: świadkowie, korespondencja, dokumenty. Opłata od pozwu wynosi 600 zł.",
+      },
+      {
+        question: "Pracowałem w gdańskim porcie na umowie zlecenia jak na etacie — czy mogę żądać ustalenia stosunku pracy?",
+        answer:
+          "Tak, jeśli praca była wykonywana pod kierownictwem, w miejscu i czasie wyznaczonym przez zleceniodawcę — takie zatrudnienie jest stosunkiem pracy bez względu na nazwę umowy (art. 22 § 1¹ Kodeksu pracy). Pozew o ustalenie istnienia stosunku pracy składa się do wydziału pracy sądu rejonowego w Gdańsku; można z nim połączyć żądanie wynagrodzenia za nadgodziny i ekwiwalentu za urlop. Roszczenia pracownicze przedawniają się po trzech latach (art. 291 KP). Pracownik do 50 000 zł wartości sporu nie płaci opłaty od pozwu.",
+      },
+      {
+        question: "Jak sąd w Gdańsku dzieli spadek, gdy rodzeństwo nie może się dogadać?",
+        answer:
+          "Wniosek o dział spadku składa się do sądu rejonowego w Gdańsku (opłata 500 zł; 300 zł przy zgodnym projekcie; z jednoczesnym zniesieniem współwłasności 1000 zł). Sąd ustala skład i wartość spadku — przy sporze przez biegłego rzeczoznawcę — i dzieli go fizycznie, przyznaje składniki jednemu ze spadkobierców ze spłatą pozostałych albo zarządza sprzedaż. Uwzględnia darowizny otrzymane od spadkodawcy za życia (zaliczenie na schedę, art. 1039 KC) oraz nakłady poniesione na majątek spadkowy po śmierci spadkodawcy.",
+      },
+      {
+        question: "Ile trwa rozpoznanie apelacji w Gdańsku i czy odbywa się rozprawa?",
+        answer:
+          "Apelację od wyroku sądu rejonowego rozpoznaje Sąd Okręgowy w Gdańsku, od wyroku sądu okręgowego — Sąd Apelacyjny w Gdańsku. Od 2019 r. sąd drugiej instancji może rozpoznać apelację na posiedzeniu niejawnym, chyba że strona zażąda rozprawy w apelacji lub odpowiedzi na nią. Czas oczekiwania to zwykle od kilku miesięcy do roku. Terminy: wniosek o uzasadnienie w tydzień od ogłoszenia (100 zł), apelacja w dwa tygodnie od doręczenia uzasadnienia (art. 369 KPC). Wyrok sądu drugiej instancji jest prawomocny z chwilą wydania.",
       },
     ],
     recommendedCourts: [
@@ -888,6 +1062,8 @@ Object.assign(cityProfiles, {
       "rozwód mieszkańców Lublina, gdy jedno z małżonków pracuje na stałe w Wielkiej Brytanii lub Niemczech",
       "odwołanie od zwolnienia dyscyplinarnego pracownika lubelskiego zakładu produkcyjnego lub magazynu",
       "pozew o odszkodowanie za mobbing i o wynagrodzenie za nadgodziny w handlu i logistyce w Lublinie",
+      "obrona dłużnika w egzekucji komorniczej prowadzonej przez kancelarie komornicze w Lublinie, także po windykacji polubownej funduszu",
+      "apelacje i zażalenia w procesie cywilnym kierowane do Sądu Apelacyjnego w Lublinie",
     ],
     localCostsNarrative:
       "Sprzeciw od nakazu zapłaty z EPU — opłata stała 1/4 opłaty stałej od pozwu w postępowaniu zwykłym, ale uwaga: po sprzeciwie powód musi w terminie 14 dni wnieść opłatę uzupełniającą (różnicę między pełną opłatą a opłatą uiszczoną w EPU = 1,25%). Brak uzupełnienia = umorzenie. Sprawa o dopłaty ARiMR — opłata 5% wartości spornej (np. spór o 50 000 zł = 2 500 zł). Wniosek o stwierdzenie nabycia gospodarstwa rolnego — 100 zł + ewentualnie wycena gruntu przez biegłego (3 000–6 000 zł). Pomoc prawna online w e-kancelaria.app od 99 zł.",
@@ -931,6 +1107,16 @@ Object.assign(cityProfiles, {
         question: "Zwolniono mnie dyscyplinarnie w Lublinie — co mogę zrobić i w jakim terminie?",
         answer:
           "Odwołanie do sądu pracy wnosi się w ciągu 21 dni od doręczenia oświadczenia o rozwiązaniu umowy (art. 264 § 2 Kodeksu pracy). Sądem właściwym jest wydział pracy sądu rejonowego w Lublinie — według siedziby pracodawcy albo miejsca wykonywania pracy, do wyboru pracownika (art. 461 KPC). Pracownik może żądać przywrócenia do pracy albo odszkodowania; sąd bada, czy przyczyna była prawdziwa, konkretna i czy zachowano miesięczny termin od dowiedzenia się o niej przez pracodawcę. Do 50 000 zł wartości sporu pozew jest wolny od opłaty.",
+      },
+      {
+        question: "Komornik w Lublinie prowadzi egzekucję z dawnego długu — jak się bronić?",
+        answer:
+          "Najpierw sprawdzić, czy roszczenie nie uległo już przedawnieniu i czy tytuł nie zapadł zaocznie na adres, pod którym dłużnik nie mieszkał. Skarga na czynność komornika, wnoszona do niego w ciągu tygodnia i rozpoznawana przez sąd rejonowy nadzorujący kancelarię, dotyczy tylko prawidłowości samej czynności. Podważenie zasadności roszczenia wymaga powództwa przeciwegzekucyjnego, najlepiej z wnioskiem o zawieszenie egzekucji na czas jego rozpoznania.",
+      },
+      {
+        question: "Kto rozpoznaje apelację w procesie cywilnym w Lublinie?",
+        answer:
+          "Dla wyroków lubelskich sądów rejonowych — Sąd Okręgowy w Lublinie przy ul. Krakowskie Przedmieście 43. Dla wyroków sądu okręgowego wydanych w pierwszej instancji — Sąd Apelacyjny w Lublinie przy ul. Obrońców Pokoju 1, którego obszar obejmuje także okręgi radomski i siedlecki. Pismo składa się w sądzie, który orzekał, po uprzednim wniosku o uzasadnienie złożonym w ciągu tygodnia od ogłoszenia.",
       },
     ],
     recommendedCourts: [

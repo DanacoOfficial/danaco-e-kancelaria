@@ -857,6 +857,7 @@ export const cityProfiles: Record<string, CityProfile> = {
       "sprzeciw od nakazu zapłaty w EPU wydanego przeciwko mieszkańcowi Szczecina z pozwu nabywcy wierzytelności telekomunikacyjnych",
       "nakaz zapłaty za zaległości w opłatach za ogrzewanie i wodę w szczecińskich spółdzielniach mieszkaniowych",
       "rozwód mieszkańców Szczecina, gdy jedno z małżonków mieszka lub pracuje po niemieckiej stronie granicy",
+      "rozwód bez orzekania o winie mieszkańców Szczecina z porozumieniem o opiece i kontaktach z dzieckiem",
       "alimenty na dziecko od rodzica pracującego w Niemczech, dochodzone przed sądem w Szczecinie i egzekwowane przez niemieckie organy",
       "stwierdzenie nabycia spadku po osobie zmarłej w Szczecinie, gdy część majątku i spadkobierców znajduje się w Niemczech",
     ],
@@ -1162,7 +1163,7 @@ Object.assign(cityProfiles, {
           "W EPU nakaz doręczony na adres, pod którym pozwany nie mieszkał, można podważyć: wniosek o przywrócenie terminu do sprzeciwu (art. 169 KPC) składa się w tydzień od dowiedzenia się o nakazie, razem ze sprzeciwem, do Sądu Rejonowego Lublin-Zachód; jednocześnie wnosi się o wstrzymanie wykonania nakazu. Od 2013 r. powód musi w EPU podać PESEL pozwanego, a doręczenie sprawdzają komornicy. Na czynności komornika przysługuje skarga do sądu rejonowego w Lublinie, przy którym działa, w terminie tygodnia (art. 767 KPC).",
       },
       {
-        question: "Jak podzielić odziedziczone gospodarstwo rolne pod Lublinem między rodzeństwo?",
+        question: "Jak podzielić odziedziczone gospodarstwo rolne pod Lublinem — dział spadku między rodzeństwem?",
         answer:
           "Po stwierdzeniu nabycia spadku (sąd rejonowy właściwy dla ostatniego miejsca zwykłego pobytu zmarłego, opłata 100 zł) można wnieść o dział spadku. Sąd, dzieląc gospodarstwo, bierze pod uwagę, kto je prowadzi i ma kwalifikacje, i może przyznać je jednemu spadkobiercy ze spłatą pozostałych (art. 213–218 KC stosowane odpowiednio, art. 1070 KC); spłaty można rozłożyć na raty do dziesięciu lat. Zgodny dział możliwy jest u notariusza. Ograniczenia w obrocie ziemią rolną z ustawy o kształtowaniu ustroju rolnego nie dotyczą dziedziczenia ani działu spadku między spadkobiercami.",
       },
@@ -1814,12 +1815,12 @@ Object.assign(cityProfiles, {
           "Dług z rat i pożyczek przedawnia się po trzech latach, licząc do końca roku kalendarzowego (art. 118 KC); po tym terminie sąd z urzędu oddala powództwo przeciwko konsumentowi (art. 117 § 2¹ KC), chyba że dłużnik w międzyczasie uznał dług lub zapadł już wyrok. Nie należy podpisywać ugód ani wpłacać drobnych kwot — to uznanie długu, które przerywa przedawnienie. Jeśli mimo to przyjdzie nakaz zapłaty, sprzeciw wnosi się w dwa tygodnie do sądu rejonowego w Radomiu.",
       },
       {
-        question: "Pracodawca w Radomiu zalega z wypłatą od dwóch miesięcy — co mogę zrobić?",
+        question: "Pracodawca w Radomiu zalega z wynagrodzeniem od dwóch miesięcy — co mogę zrobić?",
         answer:
           "Niewypłacenie wynagrodzenia w terminie to ciężkie naruszenie obowiązków pracodawcy — pracownik może rozwiązać umowę bez wypowiedzenia z winy pracodawcy (art. 55 § 1¹ Kodeksu pracy) i żądać odszkodowania. O zaległą pensję pozywa się do wydziału pracy sądu rejonowego w Radomiu (siedziba pracodawcy lub miejsce pracy, art. 461 KPC), bez opłaty do 50 000 zł wartości sporu; roszczenie przedawnia się po trzech latach (art. 291 KP). Równolegle można złożyć skargę do Państwowej Inspekcji Pracy, która wydaje nakaz wypłaty.",
       },
       {
-        question: "Chcemy sprzedać dom po rodzicach w Radomiu — jakie kroki są konieczne?",
+        question: "Chcemy sprzedać dom po rodzicach w Radomiu — jak przeprowadzić sprawę spadkową?",
         answer:
           "Najpierw stwierdzenie nabycia spadku w sądzie rejonowym w Radomiu (ostatnie miejsce zwykłego pobytu zmarłego, art. 628 KPC; opłata 100 zł) albo akt poświadczenia dziedziczenia u notariusza. Następnie zgłoszenie nabycia do urzędu skarbowego w sześć miesięcy od uprawomocnienia — w najbliższej rodzinie daje zwolnienie z podatku. Sprzedaż przed upływem pięciu lat od nabycia przez spadkodawcę może rodzić PIT; okres liczy się od nabycia przez zmarłego, nie przez spadkobierców. Wszyscy spadkobiercy sprzedają wspólnie albo najpierw przeprowadzają dział spadku.",
       },

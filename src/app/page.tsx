@@ -56,9 +56,9 @@ export default function HomePage() {
         {/* Wyszukiwarka bazy prawa zaraz pod naglowkiem glownym. Wczesniej byla
             czwarta w kolejnosci, miedzy sekcjami opisujacymi usluge — a jest
             narzedziem o wartosci porownywalnej z cala reszta serwisu. */}
-        <HomeSzukaj />
         <HowItWorks />
         <WhatYouGet />
+        <HomeSzukaj />
         <ForYouIf />
         <CaseTypesGrid />
         <Pricing />

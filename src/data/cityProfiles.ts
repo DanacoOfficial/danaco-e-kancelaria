@@ -90,6 +90,10 @@ export const cityProfiles: Record<string, CityProfile> = {
       "sprawy z zakresu własności intelektualnej (znaki towarowe, patenty) — XXII Wydział SO",
       "spory gospodarcze B2B o wysokie wartości przedmiotu sporu",
       "windykacja należności korporacyjnych",
+      "nakazy wydane w elektronicznym postępowaniu upominawczym wobec mieszkańców Warszawy",
+      "alimenty na dziecko przy dochodach zobowiązanego znacznie powyżej średniej krajowej",
+      "stwierdzenie nabycia spadku obejmującego mieszkanie lub grunt w granicach Warszawy",
+      "apelacje i zażalenia w procesie cywilnym kierowane do Sądu Apelacyjnego w Warszawie",
     ],
     localCostsNarrative:
       "W sprawach gospodarczych prowadzonych przed SO w Warszawie wartość przedmiotu sporu zazwyczaj uzasadnia maksymalną stawkę opłaty (5% WPS, nie więcej niż 200 000 zł). Stawka minimalna zastępstwa procesowego dla sprawy o WPS 200 000–2 000 000 zł wynosi 10 800 zł. W praktyce warszawskiej sąd często zasądza koszty wg stawki podwyższonej (do 6-krotności stawki minimalnej) przy sprawach precedensowych. Koszt pełnej analizy w e-kancelaria.app pozostaje stały dla całej Polski — od 99 zł za analizę, od 249 zł za gotowe pismo procesowe.",
@@ -108,6 +112,26 @@ export const cityProfiles: Record<string, CityProfile> = {
         question: "Ile trwa rozwód w Warszawie?",
         answer:
           "Średni czas rozpoznania sprawy o rozwód w Sądzie Okręgowym w Warszawie wynosi 12–18 miesięcy w pierwszej instancji, ze względu na obłożenie sądu jednym z najwyższych w kraju. Sprawy bez orzekania o winie i bez sporu majątkowego mogą zakończyć się na jednej rozprawie w 4–6 miesięcy.",
+      },
+      {
+        question: "Co zrobić z nakazem doręczonym mieszkańcowi Warszawy?",
+        answer:
+          "To zależy od tego, kto nakaz wydał. Jeśli w nagłówku widnieje Sąd Rejonowy Lublin-Zachód w Lublinie i sygnatura z oznaczeniem Nc-e, sprzeciw wnosi się do tego sądu, a sprawa po skutecznym sprzeciwie trafia do sądu według miejsca zamieszkania pozwanego — w Warszawie do jednego z siedmiu sądów rejonowych właściwych dla dzielnicy. Jeśli nakaz wydał sąd warszawski, sprzeciw idzie do tego samego sądu i tego samego wydziału. Dwa tygodnie na wniesienie liczy się od doręczenia, a nie od daty widniejącej na dokumencie.",
+      },
+      {
+        question: "Który sąd w Warszawie rozpozna sprawę o alimenty na dziecko?",
+        answer:
+          "Sąd rejonowy właściwy dla miejsca zamieszkania dziecka, czyli w Warszawie jeden z sądów rejonowych obsługujących daną dzielnicę — dla Śródmieścia SR dla Warszawy-Śródmieścia, dla Mokotowa, Ursynowa i Wilanowa SR dla Warszawy-Mokotowa, dla prawobrzeżnej części miasta SR dla Warszawy-Pragi Południe albo Pragi Północ. Wydziałem właściwym jest wydział rodzinny i nieletnich. Strona dochodząca alimentów jest zwolniona z opłaty sądowej z mocy ustawy.",
+      },
+      {
+        question: "Gdzie złożyć wniosek o stwierdzenie nabycia spadku po osobie zmarłej w Warszawie?",
+        answer:
+          "Do sądu rejonowego ostatniego miejsca zwykłego pobytu zmarłego, a więc w Warszawie do sądu rejonowego właściwego dla jego dzielnicy. Wydziałem właściwym jest wydział cywilny. Jeżeli ostatniego miejsca pobytu nie da się ustalić, właściwy jest sąd miejsca położenia majątku. Przy masie spadkowej obejmującej warszawskie nieruchomości częstym drugim krokiem jest odrębne postępowanie o dział spadku, a przy pominięciu najbliższych — odrębne powództwo o zachowek.",
+      },
+      {
+        question: "Do którego sądu wnosi się apelację w Warszawie?",
+        answer:
+          "Apelację składa się zawsze za pośrednictwem sądu, który wydał zaskarżone orzeczenie — nie bezpośrednio do sądu wyższego. Od wyroków warszawskich sądów rejonowych rozpoznaje ją Sąd Okręgowy w Warszawie albo Sąd Okręgowy Warszawa-Praga, od wyroków sądu okręgowego jako pierwszej instancji — Sąd Apelacyjny w Warszawie przy placu Krasińskich 2/4/6. Bieg dwutygodniowy liczy się od doręczenia wyroku z uzasadnieniem, o które trzeba wystąpić osobno w ciągu tygodnia od ogłoszenia.",
       },
     ],
     recommendedCourts: [
@@ -148,6 +172,11 @@ export const cityProfiles: Record<string, CityProfile> = {
       "spory pracownicze w sektorze IT i centrach usług wspólnych (Capgemini, IBM, Motorola)",
       "sprawy spadkowe dotyczące nieruchomości w obszarze chronionym konserwatorsko",
       "spory wspólnot mieszkaniowych w obiektach historycznych",
+      "rozwód bez orzekania o winie oraz z orzekaniem o winie przy majątku obejmującym lokal w Krakowie",
+      "nakazy uzyskiwane przez nabywców wierzytelności konsumenckich w Małopolsce",
+      "alimenty na dziecko przy zatrudnieniu jednego z rodziców w krakowskich centrach usług wspólnych",
+      "obrona przed egzekucją komorniczą z rachunku bankowego prowadzoną przez kancelarie komornicze w Krakowie",
+      "apelacje w procesie cywilnym kierowane do Sądu Apelacyjnego w Krakowie",
     ],
     localCostsNarrative:
       "W Krakowie typowy spór deweloperski o wady lokalu (WPS 30 000–80 000 zł) generuje opłatę sądową w wysokości 1 500–4 000 zł oraz koszty zastępstwa w I instancji rzędu 3 600–5 400 zł. Sąd Okręgowy w Krakowie często wymaga opinii biegłego z zakresu budownictwa — koszt opinii rzędu 4 000–10 000 zł, płatny zaliczkowo przez stronę, która wniosła dowód. Koszty pomocy prawnej online w e-kancelaria.app są stałe dla całej Polski.",
@@ -166,6 +195,31 @@ export const cityProfiles: Record<string, CityProfile> = {
         question: "Co z opinią konserwatora przy sprawie spadkowej dotyczącej zabytku?",
         answer:
           "Przy sprawach spadkowych obejmujących nieruchomości wpisane do rejestru zabytków lub Listy Światowego Dziedzictwa UNESCO konieczne jest uzyskanie opinii Małopolskiego Wojewódzkiego Konserwatora Zabytków (ul. Kanonicza 24, Kraków) — szczególnie przy podziale spadku, gdy planowane są przekształcenia nieruchomości.",
+      },
+      {
+        question: "Który sąd orzeka rozwód w Krakowie i ile to trwa?",
+        answer:
+          "Rozwód orzeka wyłącznie Sąd Okręgowy w Krakowie, wydział cywilny-rodzinny, w kompleksie przy ul. Przy Rondzie 7. Właściwość ustala się według ostatniego wspólnego miejsca zamieszkania małżonków, o ile jedno z nich nadal tam mieszka. Sprawa zgodna, bez orzekania o winie i bez sporu o dzieci, kończy się zwykle na jednej rozprawie. Spór o winę wydłuża rzecz o kolejne rozprawy i postępowanie dowodowe ze świadków.",
+      },
+      {
+        question: "Dostałem nakaz z sądu w Krakowie — co zrobić najpierw?",
+        answer:
+          "Najpierw sprawdzić datę doręczenia i sygnaturę. Oznaczenie Nc-e oznacza elektroniczne postępowanie upominawcze prowadzone przez Sąd Rejonowy Lublin-Zachód, a nie sąd krakowski — wtedy sprzeciw idzie do Lublina. Oznaczenie Nc bez litery e oznacza sąd krakowski przy ul. Przy Rondzie 7 i tam trafia sprzeciw. Sprzeciw w postępowaniu upominawczym nie wymaga opłaty i wystarczy, że zaprzecza roszczeniu; zarzuty można rozwinąć w dalszym piśmie.",
+      },
+      {
+        question: "Do którego sądu w Krakowie kieruje się sprawę o alimenty na dziecko?",
+        answer:
+          "Do wydziału rodzinnego sądu rejonowego właściwego dla miejsca zamieszkania dziecka: SR dla Krakowa-Śródmieścia, Krakowa-Krowodrzy, Krakowa-Podgórza albo Krakowa-Nowej Huty. Wszystkie mieszczą się w tym samym kompleksie przy ul. Przy Rondzie 7, ale mają odrębne sekretariaty, więc na piśmie trzeba wskazać właściwy sąd, nie sam adres. Dochodzenie alimentów na rzecz dziecka jest wolne od opłaty sądowej.",
+      },
+      {
+        question: "Komornik w Krakowie zajął mi konto — dokąd z tym pójść?",
+        answer:
+          "Skargę na czynność komornika rozpoznaje sąd rejonowy, przy którym działa dana kancelaria komornicza, a wnosi się ją do samego komornika w ciągu tygodnia od czynności. Jeżeli podstawą egzekucji jest orzeczenie, o którym dłużnik nigdy się nie dowiedział, właściwszą drogą bywa powództwo przeciwegzekucyjne. Osobno warto sprawdzić przedawnienie roszczenia — dla należności okresowych i związanych z prowadzeniem firmy jest to trzy lata.",
+      },
+      {
+        question: "Gdzie w Krakowie składa się apelację od wyroku?",
+        answer:
+          "Za pośrednictwem sądu, który wydał wyrok — fizycznie w biurze podawczym kompleksu przy ul. Przy Rondzie 7 albo listem poleconym na jego adres. Sądem drugiej instancji dla wyroków krakowskich sądów rejonowych jest Sąd Okręgowy w Krakowie, a dla wyroków sądu okręgowego wydanych w pierwszej instancji — Sąd Apelacyjny w Krakowie przy ul. Przy Rondzie 3. Warunkiem jest wcześniejszy wniosek o uzasadnienie, złożony w ciągu tygodnia od ogłoszenia.",
       },
     ],
     recommendedCourts: [
@@ -205,6 +259,12 @@ export const cityProfiles: Record<string, CityProfile> = {
       "sprawy wspólnot mieszkaniowych w nowych osiedlach",
       "spory korporacyjne w branży tech (B2B, kontrakty IT)",
       "sprawy z zakresu RODO i prawa autorskiego w branży kreatywnej",
+      "rozwód z orzekaniem o winie i bez orzekania o winie przy majątku obejmującym lokal we Wrocławiu",
+      "nakazy wydawane wobec kredytobiorców i konsumentów z Dolnego Śląska",
+      "alimenty na dziecko przy zatrudnieniu rodzica we wrocławskich centrach usług i firmach informatycznych",
+      "obrona dłużnika w egzekucji komorniczej prowadzonej przez kancelarie komornicze we Wrocławiu",
+      "stwierdzenie nabycia spadku i zachowek przy nieruchomościach położonych we Wrocławiu",
+      "apelacje i zażalenia w procesie cywilnym kierowane do Sądu Apelacyjnego we Wrocławiu",
     ],
     localCostsNarrative:
       "W sprawie frankowej (WPS = wysokość kredytu) opłata sądowa wynosi maksymalnie 1 000 zł (limit dla konsumenta w sprawach z bankiem). Koszty zastępstwa procesowego przy WPS 300 000–500 000 zł — stawka minimalna 10 800 zł, w praktyce wrocławskiej sąd zasądza pełną stawkę po wygranej. Opinie biegłych z zakresu finansów (rachunkowe) — koszt 3 000–8 000 zł. Pomoc prawna online w e-kancelaria.app pozostaje w cenie od 99 zł niezależnie od wartości sporu.",
@@ -223,6 +283,36 @@ export const cityProfiles: Record<string, CityProfile> = {
         question: "Jak właściwie sformułować roszczenie w sprawie CHF?",
         answer:
           "Standardem orzeczniczym SA we Wrocławiu jest powództwo o ustalenie nieważności umowy + o zapłatę (zwrot świadczeń uiszczonych w wykonaniu nieważnej umowy). Po wyroku TSUE C-520/21 z 2023 r. banki nie mają prawa do wynagrodzenia za korzystanie z kapitału, co potwierdza linia orzecznicza wrocławska.",
+      },
+      {
+        question: "Który sąd orzeka rozwód we Wrocławiu?",
+        answer:
+          "Wyłącznie Sąd Okręgowy we Wrocławiu przy ul. Sądowej 1, wydział cywilny-rodzinny. Sądy rejonowe nie orzekają rozwodów w ogóle — trafia do nich dopiero późniejszy podział majątku albo sprawy o władzę rodzicielską. Właściwość ustala się według ostatniego wspólnego miejsca zamieszkania małżonków, jeżeli jedno z nich nadal we Wrocławiu mieszka; w przeciwnym razie decyduje miejsce zamieszkania strony pozwanej.",
+      },
+      {
+        question: "Mam nakaz z sądu we Wrocławiu — od czego zacząć?",
+        answer:
+          "Od sprawdzenia sygnatury i daty doręczenia. Sygnatura z oznaczeniem Nc-e oznacza elektroniczne postępowanie upominawcze prowadzone przez Sąd Rejonowy Lublin-Zachód w Lublinie, choćby dłużnik mieszkał we Wrocławiu — pismo idzie wtedy do Lublina. Sygnatura Nc bez litery e oznacza sąd wrocławski i tam trafia odpowiedź. Dwa tygodnie liczą się od doręczenia; po ich upływie orzeczenie staje się prawomocne i trafia do komornika.",
+      },
+      {
+        question: "Gdzie we Wrocławiu składa się sprawę o alimenty na dziecko?",
+        answer:
+          "W wydziale rodzinnym sądu rejonowego właściwego dla miejsca zamieszkania dziecka — dla centrum miasta jest to Sąd Rejonowy dla Wrocławia-Śródmieścia, dla pozostałych części miasta odpowiednio Wrocław-Fabryczna, Wrocław-Krzyki albo Wrocław-Psie Pole. Sprawa jest wolna od opłaty sądowej po stronie dochodzącej świadczenia. Wysokość ustala się z dwóch wielkości naraz: usprawiedliwionych potrzeb dziecka oraz zarobkowych i majątkowych możliwości rodzica.",
+      },
+      {
+        question: "Komornik we Wrocławiu zajął rachunek — co można z tym zrobić?",
+        answer:
+          "Skargę na czynność komornika wnosi się do tego komornika w ciągu tygodnia od czynności, a rozpoznaje ją sąd rejonowy, przy którym kancelaria działa. Kwota wolna od zajęcia rachunku odpowiada 75 procent minimalnego wynagrodzenia i odnawia się w każdym miesiącu. Jeżeli podstawą jest orzeczenie, o którym dłużnik nigdy się nie dowiedział, właściwsze bywa powództwo przeciwegzekucyjne niż sama skarga.",
+      },
+      {
+        question: "Do którego sądu we Wrocławiu kieruje się wniosek o stwierdzenie nabycia spadku?",
+        answer:
+          "Do wydziału cywilnego sądu rejonowego ostatniego miejsca zwykłego pobytu zmarłego. Dla mieszkańców centrum Wrocławia jest to Sąd Rejonowy dla Wrocławia-Śródmieścia, dla pozostałych dzielnic Wrocław-Fabryczna, Wrocław-Krzyki albo Wrocław-Psie Pole. Sam wniosek nie kończy podziału majątku — na rozdzielenie udziałów potrzebne jest odrębne postępowanie o dział spadku, a pominięty najbliższy dochodzi zachowku osobnym powództwem.",
+      },
+      {
+        question: "Gdzie we Wrocławiu wnosi się apelację od wyroku?",
+        answer:
+          "Zawsze za pośrednictwem sądu, który wydał zaskarżone orzeczenie — nie bezpośrednio do sądu wyższej instancji. Od wyroków wrocławskich sądów rejonowych apelację rozpoznaje Sąd Okręgowy we Wrocławiu, a od wyroków sądu okręgowego wydanych w pierwszej instancji — Sąd Apelacyjny we Wrocławiu. Warunkiem jest wcześniejszy wniosek o uzasadnienie wyroku, składany w ciągu tygodnia od ogłoszenia i podlegający opłacie zaliczanej później na poczet apelacji.",
       },
     ],
     recommendedCourts: [
@@ -262,6 +352,8 @@ export const cityProfiles: Record<string, CityProfile> = {
       "restrukturyzacja zobowiązań (postępowania o zatwierdzenie układu)",
       "sprawy z zakresu ochrony konsumenta — abuzywność klauzul w wzorcach umownych",
       "spory pracownicze w sektorze przemysłowym i logistycznym (Centrum Łódź)",
+      "alimenty na dziecko oraz ich podwyższenie po zmianie sytuacji rodziców mieszkających w Łodzi",
+      "stwierdzenie nabycia spadku obejmującego kamienice i lokale w łódzkich zasobach poremontowych",
     ],
     localCostsNarrative:
       "Opłata sądowa od sprzeciwu od nakazu zapłaty wynosi 3/4 opłaty od pozwu (art. 19 ust. 2 pkt 1 u.k.s.c.). Przy WPS 10 000 zł — opłata 750 zł. Wniosek o ogłoszenie upadłości konsumenckiej — opłata stała 30 zł, wynagrodzenie syndyka pokrywa Skarb Państwa, jeśli dłużnik nie ma majątku. Stawka minimalna pełnomocnika w sprawach o upadłość konsumencką — 2 880 zł. Pomoc prawna online w e-kancelaria.app: analiza od 99 zł, gotowy sprzeciw od 249 zł.",
@@ -280,6 +372,16 @@ export const cityProfiles: Record<string, CityProfile> = {
         question: "Ile kosztuje sprawa o nieważność pożyczki pozabankowej w Łodzi?",
         answer:
           "Przy WPS 5 000–15 000 zł opłata sądowa wynosi 5% (250–750 zł). Stawka minimalna pełnomocnika 1 800–3 600 zł. W razie wygranej koszty pokrywa pożyczkodawca. Sąd w Łodzi w sprawach o nieważność umów pożyczek z lat 2017–2020 często orzeka na korzyść konsumenta z uwagi na klauzule abuzywne dotyczące opłat dodatkowych przekraczających koszt prowizji.",
+      },
+      {
+        question: "Gdzie w Łodzi składa się sprawę o alimenty na dziecko?",
+        answer:
+          "W wydziale rodzinnym i nieletnich sądu rejonowego właściwego dla miejsca zamieszkania dziecka — dla centrum jest to Sąd Rejonowy dla Łodzi-Śródmieścia przy ul. Kopcińskiego 56, dla dzielnic zachodnich Łódź-Widzew albo Łódź-Śródmieście według rejonizacji, a dla powiatu odrębne sądy podłódzkie. Dochodzący świadczenia nie wnosi opłaty sądowej, a wyrok zasądzający jest natychmiast wykonalny z mocy ustawy.",
+      },
+      {
+        question: "Gdzie w Łodzi złożyć wniosek o stwierdzenie nabycia spadku?",
+        answer:
+          "W wydziale cywilnym sądu rejonowego ostatniego miejsca zwykłego pobytu zmarłego — dla centrum Sąd Rejonowy dla Łodzi-Śródmieścia. Przy łódzkich kamienicach o nieuregulowanym stanie prawnym częstym powikłaniem jest brak wcześniejszych orzeczeń po dziadkach i pradziadkach: sąd musi wtedy ustalić kolejno kilka spadków, zanim rozstrzygnie o obecnym. Rozdzielenie udziałów wymaga odrębnego postępowania o dział spadku.",
       },
     ],
     recommendedCourts: [
@@ -319,6 +421,9 @@ export const cityProfiles: Record<string, CityProfile> = {
       "spory e-commerce (reklamacje, zwroty, kary umowne dystrybutorów)",
       "sprawy frankowe (CHF) — duża aktywność tutejszego SA",
       "spory z zakresu prawa pracy w branży logistycznej i magazynowej",
+      "rozwody mieszkańców Poznania, w tym przy majątku obejmującym udziały w spółce rodzinnej",
+      "alimenty na dziecko przy dochodach rodzica prowadzącego firmę w Poznaniu",
+      "stwierdzenie nabycia spadku i zachowek przy majątku obejmującym udziały w poznańskich spółkach rodzinnych",
     ],
     localCostsNarrative:
       "Postępowanie nakazowe — opłata 1,25% WPS, nie mniej niż 30 zł (z weksla, czeku lub udokumentowanej wierzytelności). Przy WPS 100 000 zł — opłata 1 250 zł. Pozwany ma 2 tygodnie na wniesienie zarzutów. Koszt elektronicznego postępowania upominawczego (EPU w Lublinie) — 1,25% WPS, min. 30 zł. Sąd w Poznaniu rozpoznaje sprawę po skutecznym wniesieniu sprzeciwu w EPU. Pomoc prawna online w e-kancelaria.app: analiza od 99 zł.",
@@ -337,6 +442,21 @@ export const cityProfiles: Record<string, CityProfile> = {
         question: "Co zrobić, gdy dłużnik wniósł sprzeciw w EPU?",
         answer:
           "Po skutecznym sprzeciwie sprawa zostaje przekazana do sądu właściwości ogólnej pozwanego (lub powoda — wg art. 33 KPC w sprawach z umowy). Powód otrzymuje wezwanie do uzupełnienia braków formalnych pozwu (przede wszystkim — opłaty od pozwu w wysokości pełnej, nie 1,25%) w terminie 14 dni. Niewykonanie skutkuje umorzeniem postępowania.",
+      },
+      {
+        question: "Który sąd orzeka rozwód w Poznaniu?",
+        answer:
+          "Sąd Okręgowy w Poznaniu przy ul. Stanisława Hejmowskiego 2, wydział cywilny-rodzinny. Wyrok rozwodowy nie dzieli majątku — rozstrzyga o rozkładzie pożycia, o winie, o władzy rodzicielskiej i o świadczeniach na dzieci. Podział wspólności, także udziałów w spółce, idzie osobnym postępowaniem w sądzie rejonowym albo umową u notariusza, jeżeli strony są zgodne co do wartości i sposobu wyjścia ze wspólności.",
+      },
+      {
+        question: "Jak sąd w Poznaniu ustala alimenty, gdy rodzic prowadzi firmę?",
+        answer:
+          "Nie po samym dochodzie wykazanym w zeznaniu podatkowym, lecz po możliwościach zarobkowych i majątkowych — sąd bada obroty, stan majątku, standard życia i to, czy dochód nie jest zaniżany kosztami niesłużącymi firmie. Formą ryczałtową ani kartą podatkową nie da się więc zamknąć sprawy. Rozpoznaje ją wydział rodzinny sądu rejonowego właściwego dla miejsca zamieszkania dziecka, w centrum Poznania Sąd Rejonowy Poznań — Stare Miasto.",
+      },
+      {
+        question: "Jak liczy się zachowek po przedsiębiorcy z Poznania?",
+        answer:
+          "Od wartości udziału, który przypadłby uprawnionemu przy dziedziczeniu ustawowym: połowa tego udziału, a dla małoletniego i trwale niezdolnego do pracy dwie trzecie. Do podstawy dolicza się darowizny uczynione przez spadkodawcę, w tym przekazane wcześniej udziały w spółce — właśnie to bywa w sprawach poznańskich firm rodzinnych osią sporu. Powództwo wnosi się w sądzie ostatniego miejsca zwykłego pobytu zmarłego, w ciągu pięciu lat od ogłoszenia testamentu.",
       },
     ],
     recommendedCourts: [
@@ -377,6 +497,11 @@ export const cityProfiles: Record<string, CityProfile> = {
       "sprawy demurrage i detention (przestoje kontenerów w portach)",
       "spory turystyczne i jachtingowe (najem jachtów, awarie)",
       "sprawy z zakresu prawa pracy w branży portowej i stoczniowej",
+      "rozwody w rodzinach marynarzy i osób pracujących w systemie kontraktowym poza Gdańskiem",
+      "nakazy uzyskiwane przez firmy transportowe i spedycyjne wobec kontrahentów z Pomorza",
+      "alimenty na dziecko przy dochodach rodzica z kontraktów morskich i zatrudnienia u armatorów zagranicznych",
+      "stwierdzenie nabycia spadku obejmującego nieruchomości i udziały w spółkach z siedzibą w Gdańsku",
+      "apelacje w procesie cywilnym kierowane do Sądu Apelacyjnego w Gdańsku, w tym w sprawach rozpoznanych wcześniej przez Izbę Morską",
     ],
     localCostsNarrative:
       "Sprawa o demurrage (przestój kontenera w porcie) — typowe WPS 10 000–80 000 zł, opłata sądowa 5% (500–4 000 zł). Sprawy z Izby Morskiej (rozpoznawanej w I instancji przez Izbę Morską przy SO w Gdańsku) — opłata stała 1 000 zł od pozwu. W sporach z umowy bunkrowej (paliwo dla statków) zwyczajowo zasądza się odsetki ustawowe za opóźnienie w transakcjach handlowych. Stawka pełnomocnika w sprawach morskich — często negocjowana ryczałtowo, z uwagi na specyfikę i międzynarodowy charakter sprawy. e-kancelaria.app oferuje analizę online od 99 zł.",
@@ -395,6 +520,31 @@ export const cityProfiles: Record<string, CityProfile> = {
         question: "Jakie roszczenia ma marynarz w razie wypadku przy pracy na morzu?",
         answer:
           "Marynarze podlegają szczególnemu reżimowi prawa pracy morskiej (ustawa z 5 sierpnia 2015 r. o pracy na morzu). W razie wypadku przy pracy na statku przysługuje świadczenie z ZUS oraz roszczenia uzupełniające od armatora — odszkodowanie, zadośćuczynienie, renta. Sprawy rozpoznaje SO w Gdańsku, Wydział Pracy. Przedawnienie roszczeń — 3 lata od dnia uzyskania świadomości szkody i osoby zobowiązanej.",
+      },
+      {
+        question: "Czy można orzec rozwód w Gdańsku, gdy jeden z małżonków pływa w kontraktach?",
+        answer:
+          "Tak. Sprawę rozpoznaje Sąd Okręgowy w Gdańsku przy ul. Nowe Ogrody 30/34, a długa nieobecność jednej ze stron nie wstrzymuje postępowania — sąd może przesłuchać ją w drodze pomocy prawnej albo na odległość. Nieobecność bywa natomiast istotna przy ocenie winie rozkładu pożycia, jeżeli druga strona wywodzi z niej porzucenie rodziny. Przy zgodnym stanowisku i braku sporu o dzieci sprawa kończy się zwykle na jednej rozprawie.",
+      },
+      {
+        question: "Co zrobić z nakazem doręczonym firmie z Gdańska?",
+        answer:
+          "Sprawdzić sygnaturę i datę doręczenia, a potem, czy roszczenie nie jest wcześniejsze niż okres, w którym można je jeszcze dochodzić. W obrocie gospodarczym roszczenia związane z prowadzeniem firmy dochodzi się w ciągu trzech lat, a przy przewozie i spedycji morskiej stosuje się krótsze okresy z Kodeksu morskiego. Zarzut ten trzeba jednak podnieść samodzielnie — sąd nie uwzględnia go z urzędu wobec przedsiębiorcy.",
+      },
+      {
+        question: "Jak ustala się alimenty na dziecko, gdy rodzic zarabia w kontraktach morskich?",
+        answer:
+          "Podstawą są rzeczywiste dochody z kontraktu, także wypłacane w walucie obcej i za granicą — sąd przelicza je na złote według kursu z okresu wypłaty. Zaświadczenie od agencji crewingowej albo umowa zaokrętowania są tu dowodem równorzędnym z zaświadczeniem o zarobkach. Sprawę rozpoznaje wydział rodzinny sądu rejonowego właściwego dla miejsca zamieszkania dziecka, w Gdańsku Sąd Rejonowy Gdańsk-Śródmieście albo Gdańsk-Południe.",
+      },
+      {
+        question: "Gdzie w Gdańsku złożyć wniosek o stwierdzenie nabycia spadku?",
+        answer:
+          "W wydziale cywilnym sądu rejonowego ostatniego miejsca zwykłego pobytu zmarłego — dla śródmieścia jest to Sąd Rejonowy Gdańsk-Śródmieście, dla południowych dzielnic Gdańsk-Południe, a dla Sopotu odrębny sąd sopocki. Termin na odrzucenie spadku wynosi sześć miesięcy od dnia, w którym spadkobierca dowiedział się o swoim powołaniu; jego przekroczenie oznacza nabycie z dobrodziejstwem inwentarza, a więc odpowiedzialność do wysokości masy.",
+      },
+      {
+        question: "Do którego sądu w Gdańsku kieruje się apelację?",
+        answer:
+          "Za pośrednictwem sądu, który wydał orzeczenie. Dla wyroków gdańskich sądów rejonowych instancją odwoławczą jest Sąd Okręgowy w Gdańsku, dla wyroków sądu okręgowego wydanych w pierwszej instancji — Sąd Apelacyjny w Gdańsku przy ul. Nowe Ogrody 28/29. Odrębną ścieżkę mają orzeczenia Izby Morskiej: rozpoznaje je Odwoławcza Izba Morska działająca przy tym samym sądzie apelacyjnym, a nie zwykły wydział cywilny.",
       },
     ],
     recommendedCourts: [
@@ -435,6 +585,8 @@ export const cityProfiles: Record<string, CityProfile> = {
       "spory B2B z kontrahentami niemieckimi (CISG, klauzule prorogacyjne)",
       "sprawy morskie i portowe (terminal LNG w Świnoujściu)",
       "spory z zakresu prawa imigracyjnego (mieszane małżeństwa, pobyt)",
+      "obrona dłużnika w egzekucji komorniczej prowadzonej przez kancelarie komornicze w Szczecinie",
+      "apelacje i zażalenia w procesie cywilnym kierowane do Sądu Apelacyjnego w Szczecinie",
     ],
     localCostsNarrative:
       "Wniosek o stwierdzenie nabycia spadku — opłata stała 100 zł (od osoby), 50 zł od każdego kolejnego spadkobiercy. Wniosek o europejskie poświadczenie spadkowe (EPS) — opłata stała 300 zł. Sprawa o alimenty z elementem zagranicznym — opłata 5% od rocznej wartości świadczenia (jednak nie mniej niż 30 zł). Tłumaczenie przysięgłe z/na niemiecki — 35–45 zł za stronę 1125 znaków (stawki rozporządzenia MS). Analiza w e-kancelaria.app od 99 zł, gotowe pismo od 249 zł.",
@@ -453,6 +605,16 @@ export const cityProfiles: Record<string, CityProfile> = {
         question: "Ile kosztuje sprawa spadkowa transgraniczna w Szczecinie?",
         answer:
           "Wniosek o stwierdzenie nabycia spadku w Polsce — 100 zł od pierwszego spadkobiercy + 50 zł od każdego kolejnego. Wniosek o europejskie poświadczenie spadkowe (EPS) — 300 zł. Dodatkowe koszty: tłumaczenia dokumentów (akty zgonu, umowy małżeńskie z DE) — 35–45 zł/strona; uzyskanie odpisu aktu zgonu z Niemiec — ok. 12 EUR; kwerendy w niemieckich urzędach skarbowych i bankach (legalizacja Apostille) — koszt zmienny.",
+      },
+      {
+        question: "Komornik w Szczecinie zajął rachunek — dokąd z tym pójść?",
+        answer:
+          "Skargę na czynność komornika wnosi się do niego samego w ciągu tygodnia od czynności, a rozpoznaje ją Sąd Rejonowy Szczecin-Centrum jako sąd nadzorujący daną kancelarię. Kwota wolna od zajęcia rachunku odpowiada 75 procent minimalnego wynagrodzenia i odnawia się co miesiąc. Gdy roszczenie uległo już przedawnieniu, a orzeczenie zapadło zaocznie na nieaktualny adres, samą skargą sprawy się nie zamknie — potrzebne jest powództwo przeciwegzekucyjne.",
+      },
+      {
+        question: "Gdzie w Szczecinie wnosi się apelację od wyroku?",
+        answer:
+          "Za pośrednictwem sądu, który wydał orzeczenie. Dla wyroków Sądu Rejonowego Szczecin-Centrum i Szczecin-Prawobrzeże instancją odwoławczą jest Sąd Okręgowy w Szczecinie, a dla wyroków sądu okręgowego wydanych w pierwszej instancji — Sąd Apelacyjny w Szczecinie przy ul. Mickiewicza 163. Wniosek o uzasadnienie trzeba złożyć w ciągu tygodnia od ogłoszenia; bez niego apelacja podlega odrzuceniu.",
       },
     ],
     recommendedCourts: [
@@ -493,6 +655,12 @@ export const cityProfiles: Record<string, CityProfile> = {
       "spory zbiorowe (układy zbiorowe pracy, strajki — Tauron, JSW, PGG)",
       "restrukturyzacja przemysłu (postępowania sanacyjne, układowe)",
       "sprawy odszkodowawcze za szkody górnicze (wstrząsy, zalewanie)",
+      "rozwody w rodzinach zatrudnionych w systemie czterobrygadowym na Górnym Śląsku",
+      "nakazy kierowane do mieszkańców aglomeracji górnośląskiej przez nabywców wierzytelności konsumenckich",
+      "alimenty na dziecko przy dochodach rodzica z górnictwa, hutnictwa i pracodawców przemysłowych regionu",
+      "obrona dłużnika w egzekucji komorniczej prowadzonej przez kancelarie komornicze w Katowicach",
+      "stwierdzenie nabycia spadku obejmującego mieszkania w zasobie pogórniczym i grunty w rejonie szkód eksploatacyjnych",
+      "apelacje i zażalenia w procesie cywilnym kierowane do Sądu Apelacyjnego w Katowicach",
     ],
     localCostsNarrative:
       "Sprawy z zakresu prawa pracy i ubezpieczeń społecznych są wolne od opłat sądowych dla pracownika (art. 96 ust. 1 pkt 4 u.k.s.c.). Sprawa o emeryturę pomostową — bez opłat. Stawka minimalna pełnomocnika w sprawach pracowniczych: ustalenie stosunku pracy — 180 zł, odszkodowanie 75% wynagrodzenia za 3 miesiące pracy, w sprawach o świadczenia pracownicze — 50% stawki z innych spraw. Opinie biegłych z zakresu medycyny pracy — 800–2 500 zł, finansowane z budżetu sądu. Pomoc online w e-kancelaria.app od 99 zł.",
@@ -511,6 +679,36 @@ export const cityProfiles: Record<string, CityProfile> = {
         question: "Czy mogę domagać się odszkodowania za pylicę górniczą?",
         answer:
           "Pylica jest chorobą zawodową górników. Po stwierdzeniu choroby zawodowej (orzeczenie lekarza orzecznika ZUS i decyzja Państwowej Inspekcji Sanitarnej) przysługują: 1) jednorazowe odszkodowanie z ZUS; 2) renta z tytułu niezdolności do pracy; 3) ewentualne roszczenia uzupełniające od pracodawcy — odszkodowanie i zadośćuczynienie. Sprawy uzupełniające rozpoznaje SO w Katowicach. Przedawnienie — 3 lata od dnia, w którym poszkodowany dowiedział się o szkodzie i osobie zobowiązanej.",
+      },
+      {
+        question: "Który sąd orzeka rozwód w Katowicach?",
+        answer:
+          "Sąd Okręgowy w Katowicach przy ul. Francuskiej 38, wydział cywilny-rodzinny. Katowickie sądy rejonowe rozwodów nie orzekają — trafiają do nich dopiero późniejsze sprawy o podział majątku i o władzę rodzicielską. Praca zmianowa jednej ze stron nie wstrzymuje postępowania: sąd wyznacza terminy rozpraw z uwzględnieniem harmonogramu, jeżeli strona przedstawi go zawczasu wraz z odpowiedzią na pierwsze pismo.",
+      },
+      {
+        question: "Który sąd w Katowicach rozpozna sprawę po nakazie?",
+        answer:
+          "Sąd Rejonowy Katowice-Wschód albo Katowice-Zachód, zależnie od miejsca zamieszkania strony pozwanej, jeżeli wartość roszczenia nie przekracza stu tysięcy złotych. Powyżej tej wartości właściwy jest Sąd Okręgowy w Katowicach. Jeśli orzeczenie wydał Sąd Rejonowy Lublin-Zachód w postępowaniu elektronicznym, pierwsze pismo idzie do Lublina, a akta trafiają do sądu katowickiego dopiero po skutecznym zakwestionowaniu roszczenia.",
+      },
+      {
+        question: "Jak liczy się alimenty na dziecko przy zmiennych dochodach górniczych?",
+        answer:
+          "Sąd bierze pod uwagę całość rzeczywistych dochodów z ostatnich miesięcy, a nie samą płacę zasadniczą — wliczają się w to premie, deputat, czternasta pensja i dodatki zmianowe. Dlatego zaświadczenie z zakładu powinno obejmować co najmniej dwanaście miesięcy, żeby uśrednić wahania. Sprawę rozpoznaje wydział rodzinny sądu rejonowego właściwego dla miejsca zamieszkania dziecka, w Katowicach Katowice-Wschód albo Katowice-Zachód.",
+      },
+      {
+        question: "Komornik w Katowicach zajął wypłatę — co dalej?",
+        answer:
+          "Przy zatrudnieniu na etat wolna od zajęcia pozostaje kwota odpowiadająca minimalnemu wynagrodzeniu netto, a potrącić można co najwyżej połowę pensji; przy świadczeniach alimentacyjnych granice są ostrzejsze. Skargę na czynność komornika wnosi się do niego samego w ciągu tygodnia, a rozpoznaje ją sąd rejonowy nadzorujący kancelarię. Osobno warto sprawdzić, czy roszczenie nie uległo już przedawnieniu — dla należności okresowych okres wynosi trzy lata.",
+      },
+      {
+        question: "Gdzie w Katowicach złożyć wniosek o stwierdzenie nabycia spadku?",
+        answer:
+          "W wydziale cywilnym Sądu Rejonowego Katowice-Wschód albo Katowice-Zachód, właściwym dla ostatniego miejsca zwykłego pobytu zmarłego. Przy nieruchomościach w rejonie oddziaływania eksploatacji roszczenia wobec kopalni wchodzą do masy spadkowej tak samo jak sama nieruchomość, więc spadkobiercy dziedziczą także niezałatwione zgłoszenia szkód. Rozdzielenie udziałów wymaga odrębnego postępowania o dział spadku.",
+      },
+      {
+        question: "Gdzie w Katowicach składa się apelację od wyroku?",
+        answer:
+          "Za pośrednictwem sądu, który wydał orzeczenie, a nie bezpośrednio w sądzie wyższej instancji. Dla wyroków katowickich sądów rejonowych instancją odwoławczą jest Sąd Okręgowy w Katowicach, dla wyroków sądu okręgowego wydanych w pierwszej instancji — Sąd Apelacyjny w Katowicach przy ul. Alojzego Mickiewicza 5. Wcześniej trzeba w ciągu tygodnia od ogłoszenia wystąpić o uzasadnienie; dopiero od jego doręczenia biegnie dwutygodniowy okres na apelację.",
       },
     ],
     recommendedCourts: [
@@ -557,6 +755,9 @@ Object.assign(cityProfiles, {
       "dziedziczenie gospodarstwa rolnego (art. 1058 KC, ograniczenia)",
       "alimenty transgraniczne (UA, BY) — Konwencja Haska 2007",
       "sprawy dotyczące zatrudnienia obywateli UA (oświadczenia, zezwolenia)",
+      "rozwody mieszkańców Lublina i regionu, w tym z orzekaniem o winie rozkładu pożycia",
+      "odwołania od wypowiedzenia i sprawy o zaległe wynagrodzenie pracowników zatrudnionych w Lublinie",
+      "stwierdzenie nabycia spadku obejmującego gospodarstwa rolne na Lubelszczyźnie",
     ],
     localCostsNarrative:
       "Sprzeciw od nakazu zapłaty z EPU — opłata stała 1/4 opłaty stałej od pozwu w postępowaniu zwykłym, ale uwaga: po sprzeciwie powód musi w terminie 14 dni wnieść opłatę uzupełniającą (różnicę między pełną opłatą a opłatą uiszczoną w EPU = 1,25%). Brak uzupełnienia = umorzenie. Sprawa o dopłaty ARiMR — opłata 5% wartości spornej (np. spór o 50 000 zł = 2 500 zł). Wniosek o stwierdzenie nabycia gospodarstwa rolnego — 100 zł + ewentualnie wycena gruntu przez biegłego (3 000–6 000 zł). Pomoc prawna online w e-kancelaria.app od 99 zł.",
@@ -575,6 +776,21 @@ Object.assign(cityProfiles, {
         question: "ARiMR cofa mi dopłaty za nieprzestrzeganie ROŚ — co robić?",
         answer:
           "Decyzja ARiMR o cofnięciu pomocy podlega odwołaniu do Prezesa ARiMR w terminie 14 dni. Po wyczerpaniu trybu administracyjnego — skarga do Wojewódzkiego Sądu Administracyjnego w Lublinie (ul. Sławinkowska 11) w terminie 30 dni. Skarga musi zawierać zarzuty naruszenia prawa materialnego lub procesowego — sąd nie zastępuje organu, ocenia legalność. Opłata stała 200 zł.",
+      },
+      {
+        question: "Który sąd orzeka rozwód w Lublinie?",
+        answer:
+          "Sąd Okręgowy w Lublinie przy ul. Krakowskie Przedmieście 43, wydział cywilny-rodzinny. Lubelskie sądy rejonowe rozwodów nie orzekają, mimo że to właśnie w Lublinie działa Sąd Rejonowy Lublin-Zachód prowadzący elektroniczne postępowanie upominawcze dla całego kraju — te dwie rzeczy nie mają ze sobą nic wspólnego. O właściwości rozstrzyga ostatnie wspólne miejsce zamieszkania małżonków, o ile jedno z nich nadal tam mieszka.",
+      },
+      {
+        question: "Ile czasu ma pracownik w Lublinie na odwołanie od wypowiedzenia?",
+        answer:
+          "Dwadzieścia jeden dni od doręczenia oświadczenia pracodawcy — ten sam okres obowiązuje przy wypowiedzeniu, przy rozwiązaniu bez wypowiedzenia i przy odmowie przyjęcia do pracy. Pozwy pracownicze rozpoznaje wydział pracy Sądu Rejonowego Lublin-Zachód, a przy roszczeniach powyżej stu tysięcy złotych i przy sprawach o przywrócenie stanowiska — Sąd Okręgowy w Lublinie. Pracownik jest zwolniony z opłaty, jeżeli wartość roszczenia nie przekracza pięćdziesięciu tysięcy złotych.",
+      },
+      {
+        question: "Czy gospodarstwo rolne w spadku po mieszkańcu Lubelszczyzny dziedziczy się inaczej?",
+        answer:
+          "Dla spadków otwartych po 14 lutego 2001 r. nie — obowiązują ogólne zasady dziedziczenia, a dawne szczególne przepisy o dziedziczeniu gospodarstw stosuje się tylko do spadków wcześniejszych. Ma to znaczenie praktyczne na Lubelszczyźnie przy postępowaniach po osobach zmarłych wiele lat temu, gdzie wniosek składa się dopiero teraz. Właściwy jest wydział cywilny sądu rejonowego ostatniego miejsca zwykłego pobytu zmarłego.",
       },
     ],
     recommendedCourts: [
@@ -615,6 +831,12 @@ Object.assign(cityProfiles, {
       "sprawy z zakresu prawa ochrony środowiska (kary WIOŚ, opłaty za emisje)",
       "spory korporacyjne w branży chemicznej i papierniczej",
       "sprawy o zwrot diet kierowców (wyrok TK z 2016 r., późniejsze nowelizacje)",
+      "rozwody mieszkańców Bydgoszczy i powiatu, w tym z ustaleniem kontaktów przy rozdzielonym miejscu zamieszkania rodziców",
+      "nakazy kierowane do mieszkańców Bydgoszczy przez wierzycieli masowych i nabywców portfeli wierzytelności",
+      "alimenty na dziecko oraz ich podwyższenie po zmianie sytuacji rodzica mieszkającego w Bydgoszczy",
+      "obrona dłużnika w egzekucji komorniczej prowadzonej przez kancelarie komornicze w Bydgoszczy",
+      "stwierdzenie nabycia spadku i zachowek po mieszkańcach Bydgoszczy i regionu kujawsko-pomorskiego",
+      "apelacje i zażalenia w procesie cywilnym od orzeczeń sądów bydgoskich",
     ],
     localCostsNarrative:
       "Sprawa o zaległe wynagrodzenie i diety kierowcy zawodowego — zwolnienie z opłat (sprawa pracownicza). Stawka minimalna pełnomocnika w sprawach o zaległe wynagrodzenie — 75% stawki z innych spraw (np. przy WPS 50 000 zł — minimalna stawka 2 700 zł). Sprawa o zwrot kosztów przejazdów (diety) — często wymaga opinii biegłego księgowego (3 000–6 000 zł) z analizą tachografu i kart drogowych. Pomoc prawna online w e-kancelaria.app od 99 zł.",
@@ -633,6 +855,36 @@ Object.assign(cityProfiles, {
         question: "WIOŚ nałożył karę na zakład przemysłowy — co dalej?",
         answer:
           "Decyzja WIOŚ o nałożeniu administracyjnej kary pieniężnej podlega odwołaniu do Głównego Inspektora Ochrony Środowiska w terminie 14 dni. Po wyczerpaniu trybu administracyjnego — skarga do WSA w Bydgoszczy (ul. Jana Kazimierza 5) w terminie 30 dni. Opłata stała 200 zł. W praktyce SO w Bydgoszczy często rozpoznaje również sprawy cywilne związane ze szkodami środowiskowymi.",
+      },
+      {
+        question: "Który sąd orzeka rozwód w Bydgoszczy?",
+        answer:
+          "Sąd Okręgowy w Bydgoszczy przy ul. Wały Jagiellońskie 2, wydział cywilny. Sąd rejonowy rozwodów nie orzeka — przejmuje dopiero późniejsze sprawy o kontakty z dzieckiem i o podział majątku. O właściwości rozstrzyga ostatnie wspólne miejsce zamieszkania małżonków, jeżeli jedno z nich nadal tam mieszka. Gdy oboje wyprowadzili się z regionu, sprawa idzie do sądu miejsca zamieszkania strony pozwanej.",
+      },
+      {
+        question: "Który sąd w Bydgoszczy rozpozna sprawę po nakazie?",
+        answer:
+          "Sąd Rejonowy w Bydgoszczy przy ul. Wały Jagiellońskie 4 przy roszczeniach do stu tysięcy złotych, powyżej tej wartości Sąd Okręgowy w Bydgoszczy. Gdy orzeczenie ma sygnaturę z oznaczeniem Nc-e, wydał je Sąd Rejonowy Lublin-Zachód w postępowaniu elektronicznym i tam kieruje się pierwsze pismo, choćby obie strony mieszkały w Bydgoszczy. Dwa tygodnie liczą się od doręczenia, nie od daty orzeczenia.",
+      },
+      {
+        question: "Kiedy można wystąpić o podwyższenie alimentów na dziecko w Bydgoszczy?",
+        answer:
+          "Gdy od poprzedniego orzeczenia zmieniły się usprawiedliwione potrzeby dziecka albo możliwości zarobkowe rodzica — na przykład wraz z pójściem do szkoły, kosztami leczenia albo wzrostem dochodów zobowiązanego. Nie ma minimalnego odstępu czasu, liczy się sama zmiana okoliczności i jej udokumentowanie. Sprawę rozpoznaje wydział rodzinny Sądu Rejonowego w Bydgoszczy właściwy dla miejsca zamieszkania dziecka.",
+      },
+      {
+        question: "Jak podważyć egzekucję komorniczą w Bydgoszczy?",
+        answer:
+          "Zależnie od tego, co jest wadliwe. Jeżeli błędna jest sama czynność komornika, służy skarga wnoszona do niego w ciągu tygodnia i rozpoznawana przez Sąd Rejonowy w Bydgoszczy. Jeżeli wadliwa jest podstawa egzekucji — orzeczenie doręczone na nieaktualny adres albo roszczenie już przedawnione — potrzebne jest powództwo przeciwegzekucyjne wytoczone w sądzie właściwym dla miejsca zamieszkania dłużnika.",
+      },
+      {
+        question: "Ile czasu ma spadkobierca w Bydgoszczy na odrzucenie spadku?",
+        answer:
+          "Sześć miesięcy od dnia, w którym dowiedział się o swoim powołaniu — przy dziedziczeniu ustawowym zwykle od śmierci spadkodawcy, przy dalszych krewnych od chwili, gdy odrzucili go bliżsi. Oświadczenie składa się przed notariuszem albo w wydziale cywilnym Sądu Rejonowego w Bydgoszczy. Milczenie do końca tego okresu oznacza nabycie z dobrodziejstwem inwentarza, czyli odpowiedzialność za długi tylko do wartości masy.",
+      },
+      {
+        question: "Kto rozpoznaje apelację od wyroku sądu w Bydgoszczy?",
+        answer:
+          "Od wyroków Sądu Rejonowego w Bydgoszczy — Sąd Okręgowy w Bydgoszczy. Od wyroków sądu okręgowego wydanych w pierwszej instancji — Sąd Apelacyjny w Gdańsku, bo Bydgoszcz należy do jego obszaru, a nie do apelacji poznańskiej. Pismo w obu wypadkach składa się w sądzie, który orzekał, i dopiero on przekazuje akta wyżej. Bez wcześniejszego wniosku o uzasadnienie apelacja podlega odrzuceniu.",
       },
     ],
     recommendedCourts: [
@@ -672,6 +924,10 @@ Object.assign(cityProfiles, {
       "spory z Lasami Państwowymi (najem gruntów, gospodarka leśna)",
       "sprawy z zakresu obszarów chronionych (Natura 2000, parki narodowe)",
       "spory z zakresu zatrudnienia obywateli białoruskich i ukraińskich",
+      "rozwody mieszkańców Białegostoku, w tym przy jednej ze stron przebywającej za granicą",
+      "nakazy kierowane do mieszkańców Podlasia przez wierzycieli masowych",
+      "obrona dłużnika w egzekucji komorniczej prowadzonej przez kancelarie komornicze w Białymstoku",
+      "apelacje i zażalenia w procesie cywilnym kierowane do Sądu Apelacyjnego w Białymstoku",
     ],
     localCostsNarrative:
       "Sprawa o odszkodowanie za szkody łowieckie — przed wniesieniem pozwu konieczne jest wezwanie koła łowieckiego lub Lasów Państwowych do oględzin i ustalenia wysokości szkody (Rozporządzenie MŚ z 2019 r.). Pozew kieruje się do sądu rejonowego właściwego dla miejsca położenia uprawy. Opłata sądowa 5% WPS. Sprawa o alimenty zasądzane od obywatela BY mieszkającego w Polsce — opłata 5% rocznej wartości alimentów, możliwość zwolnienia od kosztów na wniosek. Pomoc online w e-kancelaria.app od 99 zł.",
@@ -690,6 +946,26 @@ Object.assign(cityProfiles, {
         question: "Co z planem zagospodarowania w gminie objętej Naturą 2000?",
         answer:
           "Gminy z większością obszaru w Naturze 2000 (np. Białowieża, Hajnówka, Narewka) podlegają szczególnym ograniczeniom przy uchwalaniu MPZP. Decyzje wymagają oceny oddziaływania na obszar Natura 2000. Skarga na uchwałę MPZP — do WSA w Białymstoku (ul. Sienkiewicza 84) w terminie 30 dni od opublikowania uchwały w dzienniku urzędowym. SO w Białymstoku rozpoznaje natomiast sprawy odszkodowawcze z art. 36 ustawy o planowaniu — za szkody wynikające z uchwalenia/zmiany MPZP.",
+      },
+      {
+        question: "Który sąd orzeka rozwód w Białymstoku?",
+        answer:
+          "Sąd Okręgowy w Białymstoku przy ul. Marii Skłodowskiej-Curie 1, wydział cywilny. Gdy jeden z małżonków mieszka poza Polską, sąd białostocki pozostaje właściwy, jeżeli to tu było ostatnie wspólne miejsce zamieszkania i druga strona nadal tu mieszka. Stronę przebywającą za granicą przesłuchuje się wtedy zdalnie albo w drodze pomocy prawnej — sama jej nieobecność nie wstrzymuje rozpoznania i nie przesądza o winie rozkładu pożycia.",
+      },
+      {
+        question: "Który sąd w Białymstoku rozpozna sprawę po nakazie?",
+        answer:
+          "Sąd Rejonowy w Białymstoku przy ul. Mickiewicza 103 przy roszczeniach do stu tysięcy złotych, powyżej Sąd Okręgowy w Białymstoku. Jeżeli orzeczenie ma sygnaturę z oznaczeniem Nc-e, wydał je w postępowaniu elektronicznym Sąd Rejonowy Lublin-Zachód i pierwsze pismo idzie tam, mimo podlaskiego adresu obu stron. Dwa tygodnie liczy się od doręczenia; po tym czasie orzeczenie staje się tytułem dla komornika.",
+      },
+      {
+        question: "Komornik w Białymstoku prowadzi egzekucję ze starego długu — czy da się ją zatrzymać?",
+        answer:
+          "Tak, jeżeli roszczenie uległo już przedawnieniu, a orzeczenie zapadło zaocznie na nieaktualny adres. Sama skarga na czynność komornika tego nie załatwi — ona dotyczy prawidłowości czynności, nie zasadności roszczenia. Właściwą drogą jest powództwo przeciwegzekucyjne w sądzie miejsca zamieszkania dłużnika, poprzedzone wnioskiem o zawieszenie egzekucji. Dla należności okresowych okres wynosi trzy lata, dla stwierdzonych orzeczeniem — sześć.",
+      },
+      {
+        question: "Gdzie w Białymstoku wnosi się apelację od wyroku?",
+        answer:
+          "Za pośrednictwem sądu, który wydał orzeczenie. Dla wyroków Sądu Rejonowego w Białymstoku instancją odwoławczą jest Sąd Okręgowy w Białymstoku, dla wyroków sądu okręgowego wydanych w pierwszej instancji — Sąd Apelacyjny w Białymstoku przy ul. Mickiewicza 5. Apelacja bez wcześniejszego wniosku o uzasadnienie podlega odrzuceniu, a wniosek ten trzeba złożyć w ciągu tygodnia od ogłoszenia wyroku.",
       },
     ],
     recommendedCourts: [
@@ -729,6 +1005,8 @@ Object.assign(cityProfiles, {
       "spory spadkowe — nieruchomości w obszarze chronionym Jury",
       "sprawy o naruszenie posiadania nieruchomości (turystyka, pielgrzymki)",
       "spory z zakresu prawa rodzinnego (rozwody, alimenty)",
+      "nakazy kierowane do mieszkańców Częstochowy przez nabywców portfeli wierzytelności konsumenckich",
+      "apelacje i zażalenia w procesie cywilnym od orzeczeń sądów częstochowskich",
     ],
     localCostsNarrative:
       "Sprawy z zakresu prawa pracy i ubezpieczeń społecznych są wolne od opłat sądowych dla pracownika (art. 96 ust. 1 pkt 4 u.k.s.c.). Sprawa o odszkodowanie po wypadku przy pracy — opłata 5% WPS, z możliwością zwolnienia ze względu na sytuację materialną. Sprawa spadkowa — opłata 100 zł od pierwszego wnioskodawcy. Opinie biegłych z zakresu medycyny pracy — 800–2 500 zł, finansowane z budżetu sądu. Analiza online w e-kancelaria.app od 99 zł.",
@@ -747,6 +1025,16 @@ Object.assign(cityProfiles, {
         question: "Ile trwa sprawa o rozwód w Sądzie Okręgowym w Częstochowie?",
         answer:
           "Sprawy o rozwód bez orzekania o winie i bez sporu o dzieci kończą się zazwyczaj na 1–2 rozprawach w ciągu 4–8 miesięcy. Sprawy z orzekaniem o winie lub sporem o opiekę nad dziećmi mogą trwać 12–24 miesięcy w I instancji. Sąd Okręgowy w Częstochowie jest sądem właściwym ze względu na ostatnie wspólne miejsce zamieszkania małżonków na terenie okręgu częstochowskiego.",
+      },
+      {
+        question: "Który sąd w Częstochowie rozpozna sprawę po nakazie?",
+        answer:
+          "Sąd Rejonowy w Częstochowie przy ul. Dąbrowskiego 23/35 przy roszczeniach do stu tysięcy złotych, powyżej tej wartości Sąd Okręgowy w Częstochowie. Sygnatura z oznaczeniem Nc-e wskazuje jednak nie na sąd częstochowski, lecz na Sąd Rejonowy Lublin-Zachód, który prowadzi postępowanie elektroniczne dla całego kraju — wtedy pierwsze pismo idzie do Lublina, a akta wracają do Częstochowy dopiero później.",
+      },
+      {
+        question: "Kto rozpoznaje apelację od wyroku sądu w Częstochowie?",
+        answer:
+          "Od wyroków Sądu Rejonowego w Częstochowie — Sąd Okręgowy w Częstochowie przy ul. Dąbrowskiego 23/35. Od wyroków sądu okręgowego wydanych w pierwszej instancji — Sąd Apelacyjny w Katowicach, bo Częstochowa należy do obszaru apelacji katowickiej. Pismo składa się w sądzie, który orzekał, i to on przekazuje akta wyżej; wcześniej trzeba w ciągu tygodnia od ogłoszenia wystąpić o uzasadnienie.",
       },
     ],
     recommendedCourts: [
@@ -786,6 +1074,7 @@ Object.assign(cityProfiles, {
       "spory gospodarcze podmiotów z branży biotech",
       "sprawy z zakresu prawa rodzinnego (rozwody, alimenty)",
       "windykacja należności konsumenckich i B2B",
+      "nakazy kierowane do mieszkańców Torunia przez nabywców wierzytelności konsumenckich",
     ],
     localCostsNarrative:
       "Sprawa spadkowa obejmująca nieruchomość w obszarze UNESCO — opłata standardowa 100 zł od wniosku o stwierdzenie nabycia + ewentualnie koszt opinii konserwatorskiej (1 500–4 000 zł), jeśli sprawa wymaga oceny dopuszczalnych przekształceń. Sprawy pracownicze pracowników naukowych — zwolnienie z opłat sądowych. Sprawy o prawa autorskie z stosunku pracy — opłata 5% WPS, ale w niektórych przypadkach zwolnienie ze względu na charakter naukowy. Pomoc prawna online w e-kancelaria.app od 99 zł.",
@@ -804,6 +1093,11 @@ Object.assign(cityProfiles, {
         question: "Mieszkam w Toruniu, ale pracodawca ma siedzibę w innym mieście — gdzie wnieść pozew pracowniczy?",
         answer:
           "Pracownik może wybrać sąd właściwy (art. 461 KPC): 1) sąd ogólnie właściwy dla pracodawcy (jego siedziba); 2) sąd, w którego okręgu praca jest, była lub miała być wykonywana; 3) sąd, w którego okręgu znajduje się zakład pracy. Jeśli wykonujesz pracę zdalnie z Torunia, możesz wnieść pozew do SR w Toruniu, Wydział Pracy. Sprawa pracownicza do 50 000 zł — bez opłaty sądowej dla pracownika.",
+      },
+      {
+        question: "Który sąd w Toruniu rozpozna sprawę po nakazie?",
+        answer:
+          "Sąd Rejonowy w Toruniu przy ul. Fosa Staromiejska 12/14 przy roszczeniach do stu tysięcy złotych, powyżej tej wartości Sąd Okręgowy w Toruniu. Sygnatura z oznaczeniem Nc-e wskazuje Sąd Rejonowy Lublin-Zachód, który prowadzi elektroniczne postępowanie upominawcze dla całego kraju — wtedy pierwsze pismo idzie do Lublina, choćby obie strony mieszkały w Toruniu. Dwa tygodnie liczy się od doręczenia, nie od daty orzeczenia.",
       },
     ],
     recommendedCourts: [
@@ -844,6 +1138,12 @@ Object.assign(cityProfiles, {
       "umowy spedycji morskiej i agencyjne",
       "spory korporacyjne podmiotów maritime services",
       "sprawy o mieszkania służbowe i lokale zakładowe",
+      "rozwody mieszkańców Gdyni rozpoznawane w Gdańsku, w tym w rodzinach marynarzy",
+      "nakazy kierowane do mieszkańców Gdyni przez nabywców wierzytelności konsumenckich",
+      "alimenty na dziecko przy dochodach rodzica z portu, stoczni i kontraktów morskich",
+      "obrona dłużnika w egzekucji komorniczej prowadzonej przez kancelarie komornicze w Gdyni",
+      "stwierdzenie nabycia spadku po mieszkańcach Gdyni, w tym przy majątku obejmującym jednostki pływające",
+      "apelacje w procesie cywilnym od orzeczeń Sądu Rejonowego w Gdyni",
     ],
     localCostsNarrative:
       "Sprawy pracownicze pracowników portowych (do WPS 50 000 zł) — zwolnienie z opłat sądowych dla pracownika. Sprawa o demurrage — opłata 5% WPS (typowo 500–4 000 zł). Sprawy spedycyjne — opłata 5% WPS, koszty zastępstwa wg WPS. Opinie biegłych z zakresu prawa morskiego — 3 000–8 000 zł, opinie tłumaczy przysięgłych dokumentacji obcojęzycznej (umowy frachtowe, konosamenty) — 35–45 zł za stronę 1125 znaków. Pomoc online w e-kancelaria.app od 99 zł.",
@@ -862,6 +1162,36 @@ Object.assign(cityProfiles, {
         question: "Mam mieszkanie służbowe ze Stoczni Marynarki Wojennej — czy mogę je wykupić?",
         answer:
           "Mieszkania służbowe i lokale zakładowe podlegają szczególnym regulacjom (ustawa o zakładowym funduszu mieszkaniowym). Najemca może wykupić mieszkanie na warunkach ustalonych przez właściciela (zakład pracy), zwykle z bonifikatą zależną od stażu pracy. W razie odmowy lub sporu — sprawa przed Sądem Rejonowym właściwym dla miejsca położenia nieruchomości (Gdynia). Warto przed wystąpieniem z roszczeniem przeanalizować akty wewnętrzne pracodawcy regulujące zasady wykupu.",
+      },
+      {
+        question: "Dlaczego rozwód mieszkańca Gdyni rozpoznaje sąd w Gdańsku?",
+        answer:
+          "Bo w Gdyni nie ma sądu okręgowego, a rozwód orzeka wyłącznie sąd okręgowy. Gdynia podlega Sądowi Okręgowemu w Gdańsku przy ul. Nowe Ogrody 30/34 i tam trafia całe postępowanie, mimo że sprawy rodzinne niższej rangi, alimentacyjne i o władzę rodzicielską, rozpoznaje na miejscu Sąd Rejonowy w Gdyni. Rozprawy odbywają się w Gdańsku, co warto uwzględnić przy planowaniu obecności świadków.",
+      },
+      {
+        question: "Który sąd w Gdyni rozpozna sprawę po nakazie?",
+        answer:
+          "Sąd Rejonowy w Gdyni przy placu Konstytucji 5, jeżeli wartość roszczenia nie przekracza stu tysięcy złotych; powyżej tej wartości sprawa trafia do Sądu Okręgowego w Gdańsku. Gdy orzeczenie wydał w postępowaniu elektronicznym Sąd Rejonowy Lublin-Zachód, pierwsze pismo idzie do Lublina, a dopiero potem akta wędrują do sądu gdyńskiego. Dwa tygodnie liczy się od doręczenia.",
+      },
+      {
+        question: "Gdzie w Gdyni składa się sprawę o alimenty na dziecko?",
+        answer:
+          "W wydziale rodzinnym i nieletnich Sądu Rejonowego w Gdyni, właściwym dla miejsca zamieszkania dziecka. To jedna z tych spraw, których nie przenosi się do Gdańska — sąd rejonowy w Gdyni rozpoznaje je na miejscu niezależnie od wysokości świadczenia. Dochodzący alimentów nie wnosi opłaty sądowej, a wyrok zasądzający ma z mocy ustawy rygor natychmiastowej wykonalności.",
+      },
+      {
+        question: "Do którego sądu w Gdyni wnosi się skargę na komornika?",
+        answer:
+          "Skargę składa się u samego komornika, który prowadzi egzekucję, w ciągu tygodnia od czynności, a rozpoznaje ją Sąd Rejonowy w Gdyni jako sąd nadzorujący daną kancelarię. Zajęcie rachunku bankowego pozostawia kwotę wolną odpowiadającą 75 procent minimalnego wynagrodzenia, odnawianą co miesiąc. Gdy egzekucja opiera się na orzeczeniu, o którym dłużnik nie wiedział, samą skargą sprawy się nie zamknie — potrzebne jest powództwo przeciwegzekucyjne.",
+      },
+      {
+        question: "Gdzie w Gdyni złożyć wniosek o stwierdzenie nabycia spadku?",
+        answer:
+          "W wydziale cywilnym Sądu Rejonowego w Gdyni, właściwym dla ostatniego miejsca zwykłego pobytu zmarłego. Jeżeli w masie znajduje się jacht albo inna jednostka wpisana do rejestru, po orzeczeniu potrzebna jest jeszcze zmiana wpisu w rejestrze prowadzonym przez izbę morską lub polski związek żeglarski. Rozdzielenie udziałów między spadkobierców wymaga odrębnego postępowania o dział spadku.",
+      },
+      {
+        question: "Kto rozpoznaje apelację od wyroku sądu w Gdyni?",
+        answer:
+          "Sąd Okręgowy w Gdańsku, bo Gdynia nie ma własnego sądu okręgowego. Samo pismo składa się jednak w Sądzie Rejonowym w Gdyni przy placu Konstytucji 5 — za jego pośrednictwem, a nie bezpośrednio w Gdańsku. Wcześniej trzeba wystąpić o uzasadnienie wyroku, w ciągu tygodnia od ogłoszenia; bez tego wniosku dwutygodniowy bieg na wniesienie apelacji rusza od samego ogłoszenia i zwykle upływa, zanim strona zdąży poznać motywy rozstrzygnięcia.",
       },
     ],
     recommendedCourts: [
@@ -902,6 +1232,8 @@ Object.assign(cityProfiles, {
       "sprawy spadkowe nieruchomości rolnych",
       "windykacja należności konsumenckich i B2B",
       "sprawy z zakresu prawa rodzinnego (rozwody, alimenty)",
+      "nakazy kierowane do mieszkańców Radomia i powiatu przez wierzycieli masowych",
+      "apelacje i zażalenia w procesie cywilnym od orzeczeń sądów radomskich",
     ],
     localCostsNarrative:
       "Sprawy pracownicze (WPS do 50 000 zł) — zwolnienie z opłaty sądowej. Sprawa o odszkodowanie po wypadku przy pracy — opłata 5% WPS, z możliwością zwolnienia ze względu na sytuację materialną. Sprawa spadkowa obejmująca gospodarstwo rolne — opłata 100 zł od wniosku, ewentualnie wycena gospodarstwa przez biegłego (3 000–6 000 zł, zależnie od skali). Opinia biegłego z zakresu medycyny pracy — 800–2 500 zł, finansowana z budżetu sądu. Pomoc online w e-kancelaria.app od 99 zł.",
@@ -920,6 +1252,16 @@ Object.assign(cityProfiles, {
         question: "Dziedziczę gospodarstwo rolne pod Radomiem — co dalej?",
         answer:
           "Spadkobierca-osoba fizyczna nabywa gospodarstwo rolne na zasadach ogólnych dziedziczenia (zarówno ustawowego, jak i testamentowego) — nie wymaga się kwalifikacji rolniczych. KOWR nie ma prawa pierwokupu przy dziedziczeniu. Wniosek o stwierdzenie nabycia spadku składa się do sądu rejonowego ostatniego miejsca zamieszkania spadkodawcy — dla mieszkańców powiatu radomskiego jest to SR w Radomiu. Opłata 100 zł. Jeśli planowana jest sprzedaż gospodarstwa po nabyciu — wówczas ograniczenia KOWR obowiązują.",
+      },
+      {
+        question: "Który sąd w Radomiu rozpozna sprawę po nakazie?",
+        answer:
+          "Sąd Rejonowy w Radomiu przy ul. Warszawskiej 1 przy roszczeniach do stu tysięcy złotych, powyżej Sąd Okręgowy w Radomiu przy ul. Marszałka Józefa Piłsudskiego 10. Radom ma własny sąd okręgowy, więc sprawy o wyższej wartości nie idą do Warszawy. Sygnatura z oznaczeniem Nc-e oznacza natomiast postępowanie elektroniczne prowadzone przez Sąd Rejonowy Lublin-Zachód i tam kieruje się pierwsze pismo.",
+      },
+      {
+        question: "Kto rozpoznaje apelację od wyroku sądu w Radomiu?",
+        answer:
+          "Od wyroków Sądu Rejonowego w Radomiu — Sąd Okręgowy w Radomiu. Od wyroków sądu okręgowego wydanych w pierwszej instancji — Sąd Apelacyjny w Lublinie, bo radomski okręg należy do apelacji lubelskiej, a nie warszawskiej; to najczęstsza pomyłka przy adresowaniu pism z tego regionu. W obu wypadkach pismo składa się w sądzie, który orzekał, po uprzednim wniosku o uzasadnienie złożonym w ciągu tygodnia od ogłoszenia.",
       },
     ],
     recommendedCourts: [

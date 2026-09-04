@@ -173,7 +173,6 @@ const pakiety = [
       "Dedykowana analiza sędziego z Legal Atlas",
       "Wersje dokumentów w formacie gotowym do sądu",
       "Dostęp 365 dni",
-      "Gwarancja satysfakcji — 100% zwrotu w 14 dni",
     ],
     bestFor:
       "Kompleksowe prowadzenie sprawy: apelacja, kasacja, spory gospodarcze >100 tys. zł. Dla osób które chcą przejść przez sprawę z pełnym wsparciem.",

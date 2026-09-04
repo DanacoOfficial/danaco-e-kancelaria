@@ -94,6 +94,10 @@ export const cityProfiles: Record<string, CityProfile> = {
       "alimenty na dziecko przy dochodach zobowiązanego znacznie powyżej średniej krajowej",
       "stwierdzenie nabycia spadku obejmującego mieszkanie lub grunt w granicach Warszawy",
       "apelacje i zażalenia w procesie cywilnym kierowane do Sądu Apelacyjnego w Warszawie",
+      "pozew o alimenty na dziecko składany w sądzie rejonowym właściwym dla dzielnicy zamieszkania dziecka, gdy rodzice mieszkają po obu stronach Wisły",
+      "zmiana alimentów po wzroście kosztów utrzymania dziecka w Warszawie — przedszkole, opieka, dojazdy i zajęcia dodatkowe",
+      "odwołanie od wypowiedzenia umowy o pracę w warszawskich centralach spółek i korporacjach, w tym przy zwolnieniach grupowych",
+      "pozew o zaległe wynagrodzenie, premię lub ekwiwalent za urlop przeciwko pracodawcy z siedzibą w Warszawie",
     ],
     localCostsNarrative:
       "W sprawach gospodarczych prowadzonych przed SO w Warszawie wartość przedmiotu sporu zazwyczaj uzasadnia maksymalną stawkę opłaty (5% WPS, nie więcej niż 200 000 zł). Stawka minimalna zastępstwa procesowego dla sprawy o WPS 200 000–2 000 000 zł wynosi 10 800 zł. W praktyce warszawskiej sąd często zasądza koszty wg stawki podwyższonej (do 6-krotności stawki minimalnej) przy sprawach precedensowych. Koszt pełnej analizy w e-kancelaria.app pozostaje stały dla całej Polski — od 99 zł za analizę, od 249 zł za gotowe pismo procesowe.",
@@ -132,6 +136,16 @@ export const cityProfiles: Record<string, CityProfile> = {
         question: "Do którego sądu wnosi się apelację w Warszawie?",
         answer:
           "Apelację składa się zawsze za pośrednictwem sądu, który wydał zaskarżone orzeczenie — nie bezpośrednio do sądu wyższego. Od wyroków warszawskich sądów rejonowych rozpoznaje ją Sąd Okręgowy w Warszawie albo Sąd Okręgowy Warszawa-Praga, od wyroków sądu okręgowego jako pierwszej instancji — Sąd Apelacyjny w Warszawie przy placu Krasińskich 2/4/6. Bieg dwutygodniowy liczy się od doręczenia wyroku z uzasadnieniem, o które trzeba wystąpić osobno w ciągu tygodnia od ogłoszenia.",
+      },
+      {
+        question: "Ile kosztuje pozew o alimenty na dziecko w Warszawie i kto go rozpoznaje?",
+        answer:
+          "Strona dochodząca alimentów nie płaci opłaty sądowej od pozwu (art. 96 ust. 1 pkt 2 ustawy o kosztach sądowych w sprawach cywilnych). Sprawę rozpoznaje wydział rodzinny sądu rejonowego — w Warszawie właściwość zależy od dzielnicy zamieszkania dziecka albo pozwanego (art. 32 KPC), dlatego przed wysłaniem pozwu trzeba ustalić, który z warszawskich sądów rejonowych obejmuje daną dzielnicę. Do pozwu dołącza się zestawienie miesięcznych kosztów utrzymania dziecka z dowodami: rachunki, umowy, potwierdzenia przelewów.",
+      },
+      {
+        question: "Ile mam czasu na odwołanie od wypowiedzenia w Warszawie i do którego sądu je złożyć?",
+        answer:
+          "Odwołanie od wypowiedzenia wnosi się w terminie 21 dni od doręczenia pisma pracodawcy (art. 264 § 1 Kodeksu pracy). Pracownik może wybrać sąd: właściwy dla siedziby pracodawcy albo dla miejsca, w którym praca była wykonywana (art. 461 § 1 KPC). W Warszawie sprawy pracownicze rozpoznają wydziały pracy sądów rejonowych, a przy wartości przedmiotu sporu powyżej 100 000 zł — Sąd Okręgowy w Warszawie. Do 50 000 zł wartości sporu pracownik nie płaci opłaty od pozwu.",
       },
     ],
     recommendedCourts: [
@@ -177,6 +191,10 @@ export const cityProfiles: Record<string, CityProfile> = {
       "alimenty na dziecko przy zatrudnieniu jednego z rodziców w krakowskich centrach usług wspólnych",
       "obrona przed egzekucją komorniczą z rachunku bankowego prowadzoną przez kancelarie komornicze w Krakowie",
       "apelacje w procesie cywilnym kierowane do Sądu Apelacyjnego w Krakowie",
+      "pozew o alimenty na dziecko przeciwko rodzicowi pracującemu w Krakowie na umowie B2B lub w branży turystycznej z nieregularnym dochodem",
+      "podwyższenie alimentów po rozpoczęciu przez dziecko nauki w krakowskiej szkole ponadpodstawowej lub na studiach",
+      "obrona przed windykacją przedawnionego długu za pożyczkę pozabankową lub abonament, odsprzedanego funduszowi sekurytyzacyjnemu",
+      "wezwania do zapłaty za najem krótkoterminowy i kary umowne po zakończonym pobycie w Krakowie",
     ],
     localCostsNarrative:
       "W Krakowie typowy spór deweloperski o wady lokalu (WPS 30 000–80 000 zł) generuje opłatę sądową w wysokości 1 500–4 000 zł oraz koszty zastępstwa w I instancji rzędu 3 600–5 400 zł. Sąd Okręgowy w Krakowie często wymaga opinii biegłego z zakresu budownictwa — koszt opinii rzędu 4 000–10 000 zł, płatny zaliczkowo przez stronę, która wniosła dowód. Koszty pomocy prawnej online w e-kancelaria.app są stałe dla całej Polski.",
@@ -220,6 +238,16 @@ export const cityProfiles: Record<string, CityProfile> = {
         question: "Gdzie w Krakowie składa się apelację od wyroku?",
         answer:
           "Za pośrednictwem sądu, który wydał wyrok — fizycznie w biurze podawczym kompleksu przy ul. Przy Rondzie 7 albo listem poleconym na jego adres. Sądem drugiej instancji dla wyroków krakowskich sądów rejonowych jest Sąd Okręgowy w Krakowie, a dla wyroków sądu okręgowego wydanych w pierwszej instancji — Sąd Apelacyjny w Krakowie przy ul. Przy Rondzie 3. Warunkiem jest wcześniejszy wniosek o uzasadnienie, złożony w ciągu tygodnia od ogłoszenia.",
+      },
+      {
+        question: "Jak sąd w Krakowie ustala alimenty, gdy rodzic ma nieregularne dochody?",
+        answer:
+          "Sąd bada usprawiedliwione potrzeby dziecka oraz możliwości zarobkowe i majątkowe zobowiązanego (art. 135 § 1 KRO) — liczą się nie tylko wykazane dochody, ale to, co rodzic mógłby zarabiać przy swoich kwalifikacjach. Przy pracy sezonowej lub na kontraktach warto przedstawić wyciągi z kilkunastu miesięcy, żeby pokazać realną średnią. Sprawę rozpoznaje wydział rodzinny sądu rejonowego w Krakowie właściwego dla miejsca zamieszkania dziecka; strona dochodząca alimentów jest zwolniona z opłaty od pozwu.",
+      },
+      {
+        question: "Firma windykacyjna żąda ode mnie starego długu — czy w Krakowie sąd sam sprawdzi przedawnienie?",
+        answer:
+          "Tak. Od 2018 r. sąd z urzędu bada, czy roszczenie przeciwko konsumentowi jest przedawnione (art. 117 § 2¹ KC) — nie trzeba podnosić zarzutu, choć warto to zrobić w sprzeciwie. Roszczenia z działalności gospodarczej i o świadczenia okresowe przedawniają się po trzech latach, licząc do końca roku kalendarzowego (art. 118 KC). Samo wezwanie od windykatora nie przerywa biegu przedawnienia; przerywa go pozew albo wniosek do komornika. Wezwania na przedawniony dług nie należy ignorować w sądzie, ale poza sądem nie trzeba na nie odpowiadać.",
       },
     ],
     recommendedCourts: [
@@ -265,6 +293,10 @@ export const cityProfiles: Record<string, CityProfile> = {
       "obrona dłużnika w egzekucji komorniczej prowadzonej przez kancelarie komornicze we Wrocławiu",
       "stwierdzenie nabycia spadku i zachowek przy nieruchomościach położonych we Wrocławiu",
       "apelacje i zażalenia w procesie cywilnym kierowane do Sądu Apelacyjnego we Wrocławiu",
+      "alimenty na dziecko, gdy rodzic zobowiązany wyjechał do pracy w Niemczech lub Czechach, a dziecko mieszka we Wrocławiu",
+      "obniżenie alimentów po utracie pracy w sektorze usług wspólnych lub po urodzeniu kolejnego dziecka",
+      "sprzeciw wobec windykacji rat kredytu konsumenckiego po sprzedaży wierzytelności przez bank do funduszu",
+      "wniosek o umorzenie egzekucji komorniczej prowadzonej we Wrocławiu na podstawie przedawnionego bankowego tytułu egzekucyjnego",
     ],
     localCostsNarrative:
       "W sprawie frankowej (WPS = wysokość kredytu) opłata sądowa wynosi maksymalnie 1 000 zł (limit dla konsumenta w sprawach z bankiem). Koszty zastępstwa procesowego przy WPS 300 000–500 000 zł — stawka minimalna 10 800 zł, w praktyce wrocławskiej sąd zasądza pełną stawkę po wygranej. Opinie biegłych z zakresu finansów (rachunkowe) — koszt 3 000–8 000 zł. Pomoc prawna online w e-kancelaria.app pozostaje w cenie od 99 zł niezależnie od wartości sporu.",
@@ -314,6 +346,16 @@ export const cityProfiles: Record<string, CityProfile> = {
         answer:
           "Zawsze za pośrednictwem sądu, który wydał zaskarżone orzeczenie — nie bezpośrednio do sądu wyższej instancji. Od wyroków wrocławskich sądów rejonowych apelację rozpoznaje Sąd Okręgowy we Wrocławiu, a od wyroków sądu okręgowego wydanych w pierwszej instancji — Sąd Apelacyjny we Wrocławiu. Warunkiem jest wcześniejszy wniosek o uzasadnienie wyroku, składany w ciągu tygodnia od ogłoszenia i podlegający opłacie zaliczanej później na poczet apelacji.",
       },
+      {
+        question: "Rodzic dziecka pracuje za granicą — czy pozew o alimenty składam we Wrocławiu?",
+        answer:
+          "Tak. Pozew o alimenty można wnieść przed sąd miejsca zamieszkania uprawnionego dziecka (art. 32 KPC), czyli do wydziału rodzinnego sądu rejonowego we Wrocławiu, nawet gdy pozwany mieszka w innym państwie Unii. Wyrok jest wykonalny w całej UE na podstawie rozporządzenia 4/2009; egzekucję za granicą prowadzi się przez sąd okręgowy jako organ przesyłający. Jeżeli dochód zobowiązanego jest trudny do ustalenia, sąd ocenia jego możliwości zarobkowe według stawek w kraju pracy.",
+      },
+      {
+        question: "Komornik we Wrocławiu prowadzi egzekucję ze starego bankowego tytułu — co można zrobić?",
+        answer:
+          "Jeśli tytuł wykonawczy pochodzi sprzed lat, a roszczenie się przedawniło, można wnieść powództwo o pozbawienie tytułu wykonalności (art. 840 § 1 pkt 2 KPC) do sądu, w którego okręgu prowadzona jest egzekucja. Na czynności samego komornika przysługuje skarga do sądu rejonowego, przy którym działa, w terminie tygodnia (art. 767 KPC). Bankowe tytuły egzekucyjne wystawione przed 2015 r. są ważne tylko z klauzulą wykonalności — bez niej egzekucja jest niedopuszczalna.",
+      },
     ],
     recommendedCourts: [
       { name: "Sąd Okręgowy we Wrocławiu", address: "ul. Sądowa 1, 50-046 Wrocław" },
@@ -354,6 +396,10 @@ export const cityProfiles: Record<string, CityProfile> = {
       "spory pracownicze w sektorze przemysłowym i logistycznym (Centrum Łódź)",
       "alimenty na dziecko oraz ich podwyższenie po zmianie sytuacji rodziców mieszkających w Łodzi",
       "stwierdzenie nabycia spadku obejmującego kamienice i lokale w łódzkich zasobach poremontowych",
+      "pozew o alimenty na dziecko przeciwko rodzicowi zatrudnionemu w łódzkiej logistyce lub produkcji na umowach tymczasowych",
+      "egzekucja zaległych alimentów przez komornika w Łodzi i zgłoszenie do Funduszu Alimentacyjnego",
+      "rozwód bez orzekania o winie mieszkańców Łodzi z ustaleniem sposobu wykonywania władzy rodzicielskiej i kontaktów",
+      "rozwód z orzekaniem o winie, gdy jedno z małżonków porzuciło rodzinę i wyjechało z Łodzi za pracą",
     ],
     localCostsNarrative:
       "Opłata sądowa od sprzeciwu od nakazu zapłaty wynosi 3/4 opłaty od pozwu (art. 19 ust. 2 pkt 1 u.k.s.c.). Przy WPS 10 000 zł — opłata 750 zł. Wniosek o ogłoszenie upadłości konsumenckiej — opłata stała 30 zł, wynagrodzenie syndyka pokrywa Skarb Państwa, jeśli dłużnik nie ma majątku. Stawka minimalna pełnomocnika w sprawach o upadłość konsumencką — 2 880 zł. Pomoc prawna online w e-kancelaria.app: analiza od 99 zł, gotowy sprzeciw od 249 zł.",
@@ -382,6 +428,16 @@ export const cityProfiles: Record<string, CityProfile> = {
         question: "Gdzie w Łodzi złożyć wniosek o stwierdzenie nabycia spadku?",
         answer:
           "W wydziale cywilnym sądu rejonowego ostatniego miejsca zwykłego pobytu zmarłego — dla centrum Sąd Rejonowy dla Łodzi-Śródmieścia. Przy łódzkich kamienicach o nieuregulowanym stanie prawnym częstym powikłaniem jest brak wcześniejszych orzeczeń po dziadkach i pradziadkach: sąd musi wtedy ustalić kolejno kilka spadków, zanim rozstrzygnie o obecnym. Rozdzielenie udziałów wymaga odrębnego postępowania o dział spadku.",
+      },
+      {
+        question: "Zobowiązany nie płaci alimentów w Łodzi — jak je wyegzekwować?",
+        answer:
+          "Wyrok alimentacyjny ma rygor natychmiastowej wykonalności, więc wniosek do komornika można złożyć od razu po jego wydaniu. Komornik zajmuje wynagrodzenie do 3/5 jego wysokości (art. 87 § 3 Kodeksu pracy) i rachunki bankowe. Gdy egzekucja jest bezskuteczna przez co najmniej dwa miesiące, rodzic może wystąpić do ośrodka pomocy społecznej o świadczenie z Funduszu Alimentacyjnego — przy spełnieniu kryterium dochodowego. Uporczywe uchylanie się od alimentów jest też przestępstwem (art. 209 Kodeksu karnego).",
+      },
+      {
+        question: "Który sąd orzeka rozwód w Łodzi i ile to kosztuje?",
+        answer:
+          "Sprawy o rozwód rozpoznaje Sąd Okręgowy w Łodzi — właściwy, jeśli małżonkowie mieli tu ostatnie wspólne miejsce zamieszkania i choć jedno z nich nadal tu mieszka (art. 41 KPC). Opłata od pozwu wynosi 600 zł; przy rozwodzie bez orzekania o winie sąd zwraca połowę po uprawomocnieniu wyroku. Rozwód zgodny, bez sporu o dzieci i majątek, kończy się zwykle na pierwszej lub drugiej rozprawie; spór o winę albo o władzę rodzicielską wydłuża postępowanie o opinie biegłych.",
       },
     ],
     recommendedCourts: [
@@ -424,6 +480,10 @@ export const cityProfiles: Record<string, CityProfile> = {
       "rozwody mieszkańców Poznania, w tym przy majątku obejmującym udziały w spółce rodzinnej",
       "alimenty na dziecko przy dochodach rodzica prowadzącego firmę w Poznaniu",
       "stwierdzenie nabycia spadku i zachowek przy majątku obejmującym udziały w poznańskich spółkach rodzinnych",
+      "alimenty na dziecko od rodzica prowadzącego w Poznaniu jednoosobową działalność gospodarczą z niskim dochodem wykazywanym w PIT",
+      "alimenty na rzecz małżonka po rozwodzie, gdy rozwód orzeczono z wyłącznej winy drugiej strony",
+      "stwierdzenie nabycia spadku po rodzicu z Poznania, gdy część spadkobierców mieszka za granicą",
+      "dział spadku obejmującego mieszkanie w Poznaniu i oszczędności, przy sporze o rozliczenie nakładów jednego ze spadkobierców",
     ],
     localCostsNarrative:
       "Postępowanie nakazowe — opłata 1,25% WPS, nie mniej niż 30 zł (z weksla, czeku lub udokumentowanej wierzytelności). Przy WPS 100 000 zł — opłata 1 250 zł. Pozwany ma 2 tygodnie na wniesienie zarzutów. Koszt elektronicznego postępowania upominawczego (EPU w Lublinie) — 1,25% WPS, min. 30 zł. Sąd w Poznaniu rozpoznaje sprawę po skutecznym wniesieniu sprzeciwu w EPU. Pomoc prawna online w e-kancelaria.app: analiza od 99 zł.",
@@ -457,6 +517,16 @@ export const cityProfiles: Record<string, CityProfile> = {
         question: "Jak liczy się zachowek po przedsiębiorcy z Poznania?",
         answer:
           "Od wartości udziału, który przypadłby uprawnionemu przy dziedziczeniu ustawowym: połowa tego udziału, a dla małoletniego i trwale niezdolnego do pracy dwie trzecie. Do podstawy dolicza się darowizny uczynione przez spadkodawcę, w tym przekazane wcześniej udziały w spółce — właśnie to bywa w sprawach poznańskich firm rodzinnych osią sporu. Powództwo wnosi się w sądzie ostatniego miejsca zwykłego pobytu zmarłego, w ciągu pięciu lat od ogłoszenia testamentu.",
+      },
+      {
+        question: "Rodzic prowadzi firmę i wykazuje niski dochód — jak sąd w Poznaniu policzy alimenty?",
+        answer:
+          "Sąd ocenia możliwości zarobkowe, nie tylko dochód z zeznania podatkowego (art. 135 § 1 KRO). Może uwzględnić obroty firmy, poziom życia, posiadany majątek i wydatki widoczne na rachunkach. Warto wnieść o zobowiązanie pozwanego do przedstawienia księgi przychodów lub wyciągów z konta firmowego. Pozew składa się do wydziału rodzinnego sądu rejonowego w Poznaniu właściwego dla miejsca zamieszkania dziecka; strona dochodząca alimentów nie płaci opłaty od pozwu.",
+      },
+      {
+        question: "Ile czasu ma spadkobierca z Poznania na odrzucenie spadku z długami?",
+        answer:
+          "Oświadczenie o odrzuceniu spadku składa się w ciągu sześciu miesięcy od dnia, w którym spadkobierca dowiedział się o tytule swojego powołania (art. 1015 § 1 KC) — przed sądem rejonowym albo u notariusza. Brak oświadczenia oznacza przyjęcie spadku z dobrodziejstwem inwentarza, czyli odpowiedzialność za długi do wartości odziedziczonego majątku. W imieniu małoletniego dziecka odrzucenie wymaga wcześniejszej zgody sądu opiekuńczego. Wniosek o stwierdzenie nabycia spadku kieruje się do sądu ostatniego miejsca zwykłego pobytu zmarłego (art. 628 KPC); opłata wynosi 100 zł.",
       },
     ],
     recommendedCourts: [
@@ -502,6 +572,12 @@ export const cityProfiles: Record<string, CityProfile> = {
       "alimenty na dziecko przy dochodach rodzica z kontraktów morskich i zatrudnienia u armatorów zagranicznych",
       "stwierdzenie nabycia spadku obejmującego nieruchomości i udziały w spółkach z siedzibą w Gdańsku",
       "apelacje w procesie cywilnym kierowane do Sądu Apelacyjnego w Gdańsku, w tym w sprawach rozpoznanych wcześniej przez Izbę Morską",
+      "pozew o alimenty, gdy rodzic pracuje na kontraktach u zagranicznego armatora i dochód nie jest widoczny w polskim PIT",
+      "podwyższenie alimentów na dziecko po rozpoczęciu leczenia lub terapii finansowanej prywatnie w Gdańsku",
+      "windykacja przedawnionych opłat za media i czynsz w gdańskich spółdzielniach oraz wspólnotach mieszkaniowych",
+      "obrona przed egzekucją komorniczą w Gdańsku z rachunku, na który wpływa wynagrodzenie z kontraktu morskiego",
+      "sprzeciw od nakazu zapłaty wydanego w postępowaniu upominawczym przeciwko mieszkańcowi Gdańska za nieopłaconą fakturę telekomunikacyjną",
+      "zarzuty od nakazu zapłaty w postępowaniu nakazowym z weksla wystawionego przy pożyczce zaciągniętej w Trójmieście",
     ],
     localCostsNarrative:
       "Sprawa o demurrage (przestój kontenera w porcie) — typowe WPS 10 000–80 000 zł, opłata sądowa 5% (500–4 000 zł). Sprawy z Izby Morskiej (rozpoznawanej w I instancji przez Izbę Morską przy SO w Gdańsku) — opłata stała 1 000 zł od pozwu. W sporach z umowy bunkrowej (paliwo dla statków) zwyczajowo zasądza się odsetki ustawowe za opóźnienie w transakcjach handlowych. Stawka pełnomocnika w sprawach morskich — często negocjowana ryczałtowo, z uwagi na specyfikę i międzynarodowy charakter sprawy. e-kancelaria.app oferuje analizę online od 99 zł.",
@@ -546,6 +622,21 @@ export const cityProfiles: Record<string, CityProfile> = {
         answer:
           "Za pośrednictwem sądu, który wydał orzeczenie. Dla wyroków gdańskich sądów rejonowych instancją odwoławczą jest Sąd Okręgowy w Gdańsku, dla wyroków sądu okręgowego wydanych w pierwszej instancji — Sąd Apelacyjny w Gdańsku przy ul. Nowe Ogrody 28/29. Odrębną ścieżkę mają orzeczenia Izby Morskiej: rozpoznaje je Odwoławcza Izba Morska działająca przy tym samym sądzie apelacyjnym, a nie zwykły wydział cywilny.",
       },
+      {
+        question: "Ile trwa sprawa o alimenty w Gdańsku i czy dziecko dostanie pieniądze przed wyrokiem?",
+        answer:
+          "Na czas procesu można wnieść o zabezpieczenie alimentów (art. 753 KPC) — sąd rozpoznaje taki wniosek zwykle w kilka tygodni, a postanowienie jest wykonalne od razu. Pozew składa się do wydziału rodzinnego sądu rejonowego w Gdańsku właściwego dla miejsca zamieszkania dziecka. Gdy dochody z kontraktów morskich są trudne do udokumentowania, sąd może uwzględnić stawki rynkowe dla danego stanowiska i standard życia zobowiązanego. Strona dochodząca alimentów nie płaci opłaty od pozwu.",
+      },
+      {
+        question: "Windykator z Gdańska dzwoni w sprawie długu sprzed lat — czy muszę płacić?",
+        answer:
+          "Dług przedawniony istnieje, ale nie można go skutecznie dochodzić przed sądem wobec konsumenta — sąd bada przedawnienie z urzędu (art. 117 § 2¹ KC). Termin dla roszczeń z działalności gospodarczej wynosi trzy lata i upływa z końcem roku kalendarzowego (art. 118 KC). Ostrożnie z uznaniem długu: podpisanie ugody, częściowa wpłata albo prośba o rozłożenie na raty przerywa bieg przedawnienia. Windykator nie ma uprawnień komornika — nie może zajmować konta ani wchodzić do mieszkania.",
+      },
+      {
+        question: "Dostałem nakaz zapłaty z sądu w Gdańsku — ile mam czasu na sprzeciw?",
+        answer:
+          "Dwa tygodnie od doręczenia nakazu (art. 480² § 2 KPC). Sprzeciw w postępowaniu upominawczym jest wolny od opłaty; zarzuty od nakazu w postępowaniu nakazowym wymagają opłaty 3/4 opłaty od pozwu. Pismo składa się do sądu, który wydał nakaz — jeśli był to e-Sąd w Lublinie, po sprzeciwie sprawa trafia do sądu właściwego dla pozwanego, czyli do Gdańska. W sprzeciwie trzeba podnieść wszystkie zarzuty: przedawnienie, brak umowy, zawyżone odsetki. Nakaz, od którego nie wniesiono sprzeciwu, staje się prawomocny i trafia do komornika.",
+      },
     ],
     recommendedCourts: [
       { name: "Sąd Okręgowy w Gdańsku", address: "ul. Nowe Ogrody 30/34, 80-803 Gdańsk" },
@@ -587,6 +678,10 @@ export const cityProfiles: Record<string, CityProfile> = {
       "spory z zakresu prawa imigracyjnego (mieszane małżeństwa, pobyt)",
       "obrona dłużnika w egzekucji komorniczej prowadzonej przez kancelarie komornicze w Szczecinie",
       "apelacje i zażalenia w procesie cywilnym kierowane do Sądu Apelacyjnego w Szczecinie",
+      "windykacja prowadzona przez niemieckie inkaso wobec mieszkańca Szczecina za zakupy i usługi po stronie niemieckiej",
+      "obrona przed egzekucją w Szczecinie z rachunku, na który wpływa wynagrodzenie z pracy w Niemczech",
+      "sprzeciw od nakazu zapłaty w EPU wydanego przeciwko mieszkańcowi Szczecina z pozwu nabywcy wierzytelności telekomunikacyjnych",
+      "nakaz zapłaty za zaległości w opłatach za ogrzewanie i wodę w szczecińskich spółdzielniach mieszkaniowych",
     ],
     localCostsNarrative:
       "Wniosek o stwierdzenie nabycia spadku — opłata stała 100 zł (od osoby), 50 zł od każdego kolejnego spadkobiercy. Wniosek o europejskie poświadczenie spadkowe (EPS) — opłata stała 300 zł. Sprawa o alimenty z elementem zagranicznym — opłata 5% od rocznej wartości świadczenia (jednak nie mniej niż 30 zł). Tłumaczenie przysięgłe z/na niemiecki — 35–45 zł za stronę 1125 znaków (stawki rozporządzenia MS). Analiza w e-kancelaria.app od 99 zł, gotowe pismo od 249 zł.",
@@ -615,6 +710,16 @@ export const cityProfiles: Record<string, CityProfile> = {
         question: "Gdzie w Szczecinie wnosi się apelację od wyroku?",
         answer:
           "Za pośrednictwem sądu, który wydał orzeczenie. Dla wyroków Sądu Rejonowego Szczecin-Centrum i Szczecin-Prawobrzeże instancją odwoławczą jest Sąd Okręgowy w Szczecinie, a dla wyroków sądu okręgowego wydanych w pierwszej instancji — Sąd Apelacyjny w Szczecinie przy ul. Mickiewicza 163. Wniosek o uzasadnienie trzeba złożyć w ciągu tygodnia od ogłoszenia; bez niego apelacja podlega odrzuceniu.",
+      },
+      {
+        question: "Niemiecka firma windykacyjna żąda zapłaty od mieszkańca Szczecina — co jest ważne?",
+        answer:
+          "Samo pismo z inkasa nie jest tytułem wykonawczym — egzekucja w Polsce wymaga orzeczenia sądu, a orzeczenie niemieckie jest wykonywane w Polsce bez osobnej procedury na podstawie rozporządzenia 1215/2012. Warto sprawdzić, według jakiego prawa liczy się przedawnienie: w Niemczech regularny termin wynosi trzy lata, w Polsce dla konsumenta również trzy lata do końca roku (art. 118 KC). Komornik w Szczecinie prowadzi egzekucję dopiero po nadaniu klauzuli wykonalności; skargę na jego czynności wnosi się w terminie tygodnia (art. 767 KPC).",
+      },
+      {
+        question: "Dostałem nakaz zapłaty z e-Sądu, a mieszkam w Szczecinie — gdzie składam sprzeciw?",
+        answer:
+          "Sprzeciw wnosi się do sądu, który wydał nakaz — w elektronicznym postępowaniu upominawczym jest to Sąd Rejonowy Lublin-Zachód w Lublinie. Termin wynosi dwa tygodnie od doręczenia (art. 480² § 2 KPC). Po skutecznym sprzeciwie nakaz traci moc, a powód może wnieść pozew do sądu właściwości ogólnej pozwanego, czyli do sądu rejonowego w Szczecinie. Sprzeciw w EPU nie wymaga uzasadnienia ani opłaty, ale w dalszym postępowaniu warto od razu podnieść przedawnienie i zakwestionować wysokość roszczenia.",
       },
     ],
     recommendedCourts: [
@@ -661,6 +766,12 @@ export const cityProfiles: Record<string, CityProfile> = {
       "obrona dłużnika w egzekucji komorniczej prowadzonej przez kancelarie komornicze w Katowicach",
       "stwierdzenie nabycia spadku obejmującego mieszkania w zasobie pogórniczym i grunty w rejonie szkód eksploatacyjnych",
       "apelacje i zażalenia w procesie cywilnym kierowane do Sądu Apelacyjnego w Katowicach",
+      "alimenty na dziecko przy dochodach rodzica obejmujących deputat, „czternastkę” i nagrody roczne wypłacane w górnictwie",
+      "obniżenie alimentów po przejściu zobowiązanego na emeryturę górniczą lub świadczenie rehabilitacyjne",
+      "windykacja przedawnionych rat za sprzęt i abonament przez nabywców wierzytelności wobec mieszkańców aglomeracji górnośląskiej",
+      "zajęcie przez komornika w Katowicach części emerytury górniczej i wniosek o ograniczenie egzekucji",
+      "apelacja od wyroku sądu rejonowego w Katowicach w sprawie o zapłatę, wnoszona do Sądu Okręgowego w Katowicach",
+      "wniosek o przywrócenie terminu i sprzeciw od wyroku zaocznego wydanego pod nieobecność pozwanego z aglomeracji śląskiej",
     ],
     localCostsNarrative:
       "Sprawy z zakresu prawa pracy i ubezpieczeń społecznych są wolne od opłat sądowych dla pracownika (art. 96 ust. 1 pkt 4 u.k.s.c.). Sprawa o emeryturę pomostową — bez opłat. Stawka minimalna pełnomocnika w sprawach pracowniczych: ustalenie stosunku pracy — 180 zł, odszkodowanie 75% wynagrodzenia za 3 miesiące pracy, w sprawach o świadczenia pracownicze — 50% stawki z innych spraw. Opinie biegłych z zakresu medycyny pracy — 800–2 500 zł, finansowane z budżetu sądu. Pomoc online w e-kancelaria.app od 99 zł.",
@@ -710,6 +821,21 @@ export const cityProfiles: Record<string, CityProfile> = {
         answer:
           "Za pośrednictwem sądu, który wydał orzeczenie, a nie bezpośrednio w sądzie wyższej instancji. Dla wyroków katowickich sądów rejonowych instancją odwoławczą jest Sąd Okręgowy w Katowicach, dla wyroków sądu okręgowego wydanych w pierwszej instancji — Sąd Apelacyjny w Katowicach przy ul. Alojzego Mickiewicza 5. Wcześniej trzeba w ciągu tygodnia od ogłoszenia wystąpić o uzasadnienie; dopiero od jego doręczenia biegnie dwutygodniowy okres na apelację.",
       },
+      {
+        question: "Rodzic pracuje w kopalni — czy nagrody i deputat liczą się do alimentów w Katowicach?",
+        answer:
+          "Tak. Sąd ocenia całość możliwości zarobkowych zobowiązanego (art. 135 § 1 KRO), więc uwzględnia także nagrody roczne, dodatki i ekwiwalent za deputat węglowy, nie tylko wynagrodzenie zasadnicze. Warto wnieść o zobowiązanie pracodawcy do przedstawienia zaświadczenia o dochodach z ostatnich dwunastu miesięcy. Sprawę rozpoznaje wydział rodzinny sądu rejonowego w Katowicach właściwego dla miejsca zamieszkania dziecka; strona dochodząca alimentów jest zwolniona z opłaty od pozwu.",
+      },
+      {
+        question: "Komornik w Katowicach zajął emeryturę — ile może zabrać i jak się bronić?",
+        answer:
+          "Ze świadczenia emerytalnego komornik może zająć do 25 proc. przy zwykłych długach, a kwota wolna od potrąceń wynosi 75 proc. najniższej emerytury (art. 141 ustawy o emeryturach i rentach z FUS). Jeśli tytuł wykonawczy dotyczy długu przedawnionego, można wnieść powództwo o pozbawienie tytułu wykonalności (art. 840 KPC). Na czynności komornika przysługuje skarga do sądu rejonowego, przy którym działa komornik, w terminie tygodnia od dowiedzenia się o czynności (art. 767 KPC).",
+      },
+      {
+        question: "Ile mam czasu na apelację od wyroku sądu w Katowicach?",
+        answer:
+          "Najpierw w ciągu tygodnia od ogłoszenia wyroku składa się wniosek o doręczenie wyroku z uzasadnieniem, opłacony kwotą 100 zł (art. 328 KPC). Apelację wnosi się w terminie dwóch tygodni od doręczenia uzasadnienia (art. 369 § 1 KPC), za pośrednictwem sądu, który wydał wyrok. Od wyroku sądu rejonowego apelację rozpoznaje Sąd Okręgowy w Katowicach, od wyroku sądu okręgowego — Sąd Apelacyjny w Katowicach. Opłata od apelacji jest taka sama jak od pozwu w danej sprawie.",
+      },
     ],
     recommendedCourts: [
       { name: "Sąd Okręgowy w Katowicach", address: "ul. Andrzeja 16/18, 40-957 Katowice" },
@@ -758,6 +884,10 @@ Object.assign(cityProfiles, {
       "rozwody mieszkańców Lublina i regionu, w tym z orzekaniem o winie rozkładu pożycia",
       "odwołania od wypowiedzenia i sprawy o zaległe wynagrodzenie pracowników zatrudnionych w Lublinie",
       "stwierdzenie nabycia spadku obejmującego gospodarstwa rolne na Lubelszczyźnie",
+      "rozwód z orzekaniem o winie przy przemocy domowej, z wnioskiem o eksmisję małżonka ze wspólnego mieszkania w Lublinie",
+      "rozwód mieszkańców Lublina, gdy jedno z małżonków pracuje na stałe w Wielkiej Brytanii lub Niemczech",
+      "odwołanie od zwolnienia dyscyplinarnego pracownika lubelskiego zakładu produkcyjnego lub magazynu",
+      "pozew o odszkodowanie za mobbing i o wynagrodzenie za nadgodziny w handlu i logistyce w Lublinie",
     ],
     localCostsNarrative:
       "Sprzeciw od nakazu zapłaty z EPU — opłata stała 1/4 opłaty stałej od pozwu w postępowaniu zwykłym, ale uwaga: po sprzeciwie powód musi w terminie 14 dni wnieść opłatę uzupełniającą (różnicę między pełną opłatą a opłatą uiszczoną w EPU = 1,25%). Brak uzupełnienia = umorzenie. Sprawa o dopłaty ARiMR — opłata 5% wartości spornej (np. spór o 50 000 zł = 2 500 zł). Wniosek o stwierdzenie nabycia gospodarstwa rolnego — 100 zł + ewentualnie wycena gruntu przez biegłego (3 000–6 000 zł). Pomoc prawna online w e-kancelaria.app od 99 zł.",
@@ -791,6 +921,16 @@ Object.assign(cityProfiles, {
         question: "Czy gospodarstwo rolne w spadku po mieszkańcu Lubelszczyzny dziedziczy się inaczej?",
         answer:
           "Dla spadków otwartych po 14 lutego 2001 r. nie — obowiązują ogólne zasady dziedziczenia, a dawne szczególne przepisy o dziedziczeniu gospodarstw stosuje się tylko do spadków wcześniejszych. Ma to znaczenie praktyczne na Lubelszczyźnie przy postępowaniach po osobach zmarłych wiele lat temu, gdzie wniosek składa się dopiero teraz. Właściwy jest wydział cywilny sądu rejonowego ostatniego miejsca zwykłego pobytu zmarłego.",
+      },
+      {
+        question: "Ile trwa rozwód w Lublinie i czy muszę być na rozprawie?",
+        answer:
+          "Sprawę rozpoznaje Sąd Okręgowy w Lublinie. Zgodny rozwód bez orzekania o winie, bez sporu o dzieci, kończy się zwykle na pierwszej rozprawie — po kilku miesiącach od złożenia pozwu. Spór o winę, władzę rodzicielską lub kontakty wydłuża postępowanie o przesłuchania świadków i opinię biegłych. Sąd przesłuchuje oboje małżonków; przy pobycie za granicą można wnieść o przesłuchanie zdalne. Opłata od pozwu wynosi 600 zł, a przy rozwodzie bez orzekania o winie sąd zwraca połowę.",
+      },
+      {
+        question: "Zwolniono mnie dyscyplinarnie w Lublinie — co mogę zrobić i w jakim terminie?",
+        answer:
+          "Odwołanie do sądu pracy wnosi się w ciągu 21 dni od doręczenia oświadczenia o rozwiązaniu umowy (art. 264 § 2 Kodeksu pracy). Sądem właściwym jest wydział pracy sądu rejonowego w Lublinie — według siedziby pracodawcy albo miejsca wykonywania pracy, do wyboru pracownika (art. 461 KPC). Pracownik może żądać przywrócenia do pracy albo odszkodowania; sąd bada, czy przyczyna była prawdziwa, konkretna i czy zachowano miesięczny termin od dowiedzenia się o niej przez pracodawcę. Do 50 000 zł wartości sporu pozew jest wolny od opłaty.",
       },
     ],
     recommendedCourts: [
@@ -837,6 +977,14 @@ Object.assign(cityProfiles, {
       "obrona dłużnika w egzekucji komorniczej prowadzonej przez kancelarie komornicze w Bydgoszczy",
       "stwierdzenie nabycia spadku i zachowek po mieszkańcach Bydgoszczy i regionu kujawsko-pomorskiego",
       "apelacje i zażalenia w procesie cywilnym od orzeczeń sądów bydgoskich",
+      "alimenty na dziecko od kierowcy w transporcie międzynarodowym, którego dochód składa się z diet i ryczałtów",
+      "alimenty na rodzica w podeszłym wieku od dorosłych dzieci mieszkających w Bydgoszczy i okolicach",
+      "rozwód bez orzekania o winie z porozumieniem rodzicielskim, gdy dziecko ma zostać w Bydgoszczy, a drugi rodzic wyprowadza się do innego miasta",
+      "rozwód z podziałem obowiązków wobec kredytu hipotecznego na mieszkanie w Bydgoszczy",
+      "stwierdzenie nabycia spadku po rodzicach z Bydgoszczy, gdy nie ma testamentu, a rodzeństwo nie utrzymuje kontaktu",
+      "zachowek dla pominiętego w testamencie dziecka po spadkodawcy z regionu kujawsko-pomorskiego",
+      "apelacja od wyroku sądu rejonowego w Bydgoszczy w sprawie o zapłatę z faktury transportowej",
+      "sprzeciw od wyroku zaocznego i wniosek o przywrócenie terminu po doręczeniu pisma na nieaktualny adres w Bydgoszczy",
     ],
     localCostsNarrative:
       "Sprawa o zaległe wynagrodzenie i diety kierowcy zawodowego — zwolnienie z opłat (sprawa pracownicza). Stawka minimalna pełnomocnika w sprawach o zaległe wynagrodzenie — 75% stawki z innych spraw (np. przy WPS 50 000 zł — minimalna stawka 2 700 zł). Sprawa o zwrot kosztów przejazdów (diety) — często wymaga opinii biegłego księgowego (3 000–6 000 zł) z analizą tachografu i kart drogowych. Pomoc prawna online w e-kancelaria.app od 99 zł.",
@@ -886,6 +1034,26 @@ Object.assign(cityProfiles, {
         answer:
           "Od wyroków Sądu Rejonowego w Bydgoszczy — Sąd Okręgowy w Bydgoszczy. Od wyroków sądu okręgowego wydanych w pierwszej instancji — Sąd Apelacyjny w Gdańsku, bo Bydgoszcz należy do jego obszaru, a nie do apelacji poznańskiej. Pismo w obu wypadkach składa się w sądzie, który orzekał, i dopiero on przekazuje akta wyżej. Bez wcześniejszego wniosku o uzasadnienie apelacja podlega odrzuceniu.",
       },
+      {
+        question: "Ojciec dziecka jest kierowcą w transporcie — czy diety liczą się do alimentów w Bydgoszczy?",
+        answer:
+          "Sąd ocenia rzeczywiste możliwości zarobkowe (art. 135 § 1 KRO), a w transporcie diety i ryczałty stanowią zwykle większość wypłaty — sąd bierze je pod uwagę przy ustalaniu, ile rodzic może łożyć na dziecko. Warto przedstawić wyciągi z kilku miesięcy i umowę z pracodawcą. Pozew składa się do wydziału rodzinnego sądu rejonowego w Bydgoszczy właściwego dla miejsca zamieszkania dziecka; strona dochodząca alimentów nie płaci opłaty od pozwu.",
+      },
+      {
+        question: "Co z kredytem na mieszkanie po rozwodzie w Bydgoszczy?",
+        answer:
+          "Rozwód nie zmienia umowy z bankiem — oboje byli małżonkowie odpowiadają za kredyt do jego spłaty, dopóki bank nie zgodzi się na przejęcie długu przez jedno z nich. Sąd Okręgowy w Bydgoszczy w wyroku rozwodowym może na wniosek dokonać podziału majątku wspólnego, jeśli nie wydłuży to postępowania; w praktyce podział z kredytem trafia zwykle do osobnej sprawy przed sądem rejonowym. Do czasu podziału warto spisać porozumienie o tym, kto płaci raty, bo spłacający może żądać rozliczenia.",
+      },
+      {
+        question: "Zostałem pominięty w testamencie — czy należy mi się zachowek po rodzicu z Bydgoszczy?",
+        answer:
+          "Zstępnym, małżonkowi i rodzicom spadkodawcy przysługuje zachowek w wysokości połowy udziału, jaki przypadłby im przy dziedziczeniu ustawowym, a osobom małoletnim i trwale niezdolnym do pracy — dwóch trzecich (art. 991 KC). Roszczenie przedawnia się po pięciu latach od ogłoszenia testamentu (art. 1007 KC). Pozew o zachowek kieruje się do sądu ostatniego miejsca zwykłego pobytu spadkodawcy — dla Bydgoszczy do sądu rejonowego, a przy wartości powyżej 100 000 zł do Sądu Okręgowego w Bydgoszczy.",
+      },
+      {
+        question: "Wyrok zapadł pod moją nieobecność w Bydgoszczy — jak go podważyć?",
+        answer:
+          "Od wyroku zaocznego pozwany wnosi sprzeciw w terminie dwóch tygodni od doręczenia (art. 344 KPC), do sądu, który wydał wyrok. Jeśli wyrok doręczono na nieaktualny adres i termin minął bez winy pozwanego, razem ze sprzeciwem składa się wniosek o przywrócenie terminu — w ciągu tygodnia od ustania przyczyny uchybienia (art. 169 KPC). Sprzeciw powinien zawierać wszystkie zarzuty i dowody, a opłata wynosi połowę opłaty od pozwu. Dalsze etapy: apelacja do Sądu Okręgowego w Bydgoszczy w dwa tygodnie od doręczenia wyroku z uzasadnieniem.",
+      },
     ],
     recommendedCourts: [
       { name: "Sąd Okręgowy w Bydgoszczy", address: "ul. Wały Jagiellońskie 4, 85-128 Bydgoszcz" },
@@ -928,6 +1096,8 @@ Object.assign(cityProfiles, {
       "nakazy kierowane do mieszkańców Podlasia przez wierzycieli masowych",
       "obrona dłużnika w egzekucji komorniczej prowadzonej przez kancelarie komornicze w Białymstoku",
       "apelacje i zażalenia w procesie cywilnym kierowane do Sądu Apelacyjnego w Białymstoku",
+      "rozwód, gdy jedno z małżonków jest obywatelem Białorusi lub Ukrainy i przebywa poza Polską",
+      "rozwód bez orzekania o winie mieszkańców Białegostoku z ustaleniem kontaktów z dzieckiem w układzie tygodniowym",
     ],
     localCostsNarrative:
       "Sprawa o odszkodowanie za szkody łowieckie — przed wniesieniem pozwu konieczne jest wezwanie koła łowieckiego lub Lasów Państwowych do oględzin i ustalenia wysokości szkody (Rozporządzenie MŚ z 2019 r.). Pozew kieruje się do sądu rejonowego właściwego dla miejsca położenia uprawy. Opłata sądowa 5% WPS. Sprawa o alimenty zasądzane od obywatela BY mieszkającego w Polsce — opłata 5% rocznej wartości alimentów, możliwość zwolnienia od kosztów na wniosek. Pomoc online w e-kancelaria.app od 99 zł.",
@@ -966,6 +1136,11 @@ Object.assign(cityProfiles, {
         question: "Gdzie w Białymstoku wnosi się apelację od wyroku?",
         answer:
           "Za pośrednictwem sądu, który wydał orzeczenie. Dla wyroków Sądu Rejonowego w Białymstoku instancją odwoławczą jest Sąd Okręgowy w Białymstoku, dla wyroków sądu okręgowego wydanych w pierwszej instancji — Sąd Apelacyjny w Białymstoku przy ul. Mickiewicza 5. Apelacja bez wcześniejszego wniosku o uzasadnienie podlega odrzuceniu, a wniosek ten trzeba złożyć w ciągu tygodnia od ogłoszenia wyroku.",
+      },
+      {
+        question: "Małżonek mieszka za granicą — czy sąd w Białymstoku orzeknie rozwód?",
+        answer:
+          "Tak, jeśli małżonkowie mieli ostatnie wspólne miejsce zamieszkania w okręgu Sądu Okręgowego w Białymstoku i choć jedno z nich nadal tu mieszka (art. 41 KPC). Pozew doręcza się za granicę — do państw Unii przez rozporządzenie o doręczeniach, poza Unię przez konwencję haską lub drogą konsularną, co wydłuża sprawę o kilka miesięcy. Gdy adres małżonka jest nieznany, sąd ustanawia kuratora dla nieznanego z miejsca pobytu. Opłata od pozwu wynosi 600 zł.",
       },
     ],
     recommendedCourts: [
@@ -1007,6 +1182,10 @@ Object.assign(cityProfiles, {
       "spory z zakresu prawa rodzinnego (rozwody, alimenty)",
       "nakazy kierowane do mieszkańców Częstochowy przez nabywców portfeli wierzytelności konsumenckich",
       "apelacje i zażalenia w procesie cywilnym od orzeczeń sądów częstochowskich",
+      "sprzeciw od nakazu zapłaty za pożyczkę „chwilówkę” z odsetkami i prowizją przekraczającymi limity ustawowe",
+      "nakaz zapłaty przeciwko mieszkańcowi Częstochowy za nieopłacone składki OC po sprzedaży samochodu bez wyrejestrowania",
+      "apelacja od wyroku sądu rejonowego w Częstochowie w sprawie o odszkodowanie za wypadek przy pracy w hucie",
+      "wniosek o uzasadnienie wyroku i zażalenie na postanowienie o kosztach w sprawach mieszkańców Częstochowy",
     ],
     localCostsNarrative:
       "Sprawy z zakresu prawa pracy i ubezpieczeń społecznych są wolne od opłat sądowych dla pracownika (art. 96 ust. 1 pkt 4 u.k.s.c.). Sprawa o odszkodowanie po wypadku przy pracy — opłata 5% WPS, z możliwością zwolnienia ze względu na sytuację materialną. Sprawa spadkowa — opłata 100 zł od pierwszego wnioskodawcy. Opinie biegłych z zakresu medycyny pracy — 800–2 500 zł, finansowane z budżetu sądu. Analiza online w e-kancelaria.app od 99 zł.",
@@ -1035,6 +1214,16 @@ Object.assign(cityProfiles, {
         question: "Kto rozpoznaje apelację od wyroku sądu w Częstochowie?",
         answer:
           "Od wyroków Sądu Rejonowego w Częstochowie — Sąd Okręgowy w Częstochowie przy ul. Dąbrowskiego 23/35. Od wyroków sądu okręgowego wydanych w pierwszej instancji — Sąd Apelacyjny w Katowicach, bo Częstochowa należy do obszaru apelacji katowickiej. Pismo składa się w sądzie, który orzekał, i to on przekazuje akta wyżej; wcześniej trzeba w ciągu tygodnia od ogłoszenia wystąpić o uzasadnienie.",
+      },
+      {
+        question: "Nakaz zapłaty za chwilówkę w Częstochowie — co sprawdzić przed sprzeciwem?",
+        answer:
+          "W sprzeciwie, wnoszonym w dwa tygodnie od doręczenia (art. 480² § 2 KPC), warto zakwestionować pozaodsetkowe koszty kredytu — ustawa o kredycie konsumenckim ogranicza je do 10 proc. kwoty pożyczki plus 10 proc. rocznie, łącznie nie więcej niż 45 proc. — oraz odsetki powyżej maksymalnych. Sąd bada też z urzędu, czy roszczenie wobec konsumenta nie jest przedawnione. Sprzeciw składa się do sądu, który wydał nakaz; po sprzeciwie z e-Sądu sprawa trafia do sądu rejonowego w Częstochowie.",
+      },
+      {
+        question: "Chcę się odwołać od wyroku sądu w Częstochowie — od czego zacząć?",
+        answer:
+          "W ciągu tygodnia od ogłoszenia wyroku składa się wniosek o doręczenie wyroku z uzasadnieniem, z opłatą 100 zł (art. 328 KPC). Od doręczenia uzasadnienia biegną dwa tygodnie na apelację (art. 369 § 1 KPC), którą wnosi się za pośrednictwem sądu pierwszej instancji. Od wyroku sądu rejonowego apelację rozpoznaje Sąd Okręgowy w Częstochowie, od wyroku sądu okręgowego — Sąd Apelacyjny w Katowicach. Apelacja musi wskazywać zaskarżony wyrok, zarzuty i wniosek o zmianę lub uchylenie.",
       },
     ],
     recommendedCourts: [
@@ -1075,6 +1264,8 @@ Object.assign(cityProfiles, {
       "sprawy z zakresu prawa rodzinnego (rozwody, alimenty)",
       "windykacja należności konsumenckich i B2B",
       "nakazy kierowane do mieszkańców Torunia przez nabywców wierzytelności konsumenckich",
+      "sprzeciw od nakazu zapłaty wydanego przeciwko studentowi w Toruniu za umowę najmu i zaległe media po wyprowadzce",
+      "nakaz zapłaty w EPU z pozwu funduszu sekurytyzacyjnego o dług z karty kredytowej sprzed kilku lat",
     ],
     localCostsNarrative:
       "Sprawa spadkowa obejmująca nieruchomość w obszarze UNESCO — opłata standardowa 100 zł od wniosku o stwierdzenie nabycia + ewentualnie koszt opinii konserwatorskiej (1 500–4 000 zł), jeśli sprawa wymaga oceny dopuszczalnych przekształceń. Sprawy pracownicze pracowników naukowych — zwolnienie z opłat sądowych. Sprawy o prawa autorskie z stosunku pracy — opłata 5% WPS, ale w niektórych przypadkach zwolnienie ze względu na charakter naukowy. Pomoc prawna online w e-kancelaria.app od 99 zł.",
@@ -1098,6 +1289,11 @@ Object.assign(cityProfiles, {
         question: "Który sąd w Toruniu rozpozna sprawę po nakazie?",
         answer:
           "Sąd Rejonowy w Toruniu przy ul. Fosa Staromiejska 12/14 przy roszczeniach do stu tysięcy złotych, powyżej tej wartości Sąd Okręgowy w Toruniu. Sygnatura z oznaczeniem Nc-e wskazuje Sąd Rejonowy Lublin-Zachód, który prowadzi elektroniczne postępowanie upominawcze dla całego kraju — wtedy pierwsze pismo idzie do Lublina, choćby obie strony mieszkały w Toruniu. Dwa tygodnie liczy się od doręczenia, nie od daty orzeczenia.",
+      },
+      {
+        question: "Dostałem nakaz zapłaty w Toruniu — czy sprzeciw coś kosztuje i co w nim napisać?",
+        answer:
+          "Sprzeciw od nakazu w postępowaniu upominawczym jest wolny od opłaty; wnosi się go w dwa tygodnie od doręczenia (art. 480² § 2 KPC) do sądu, który wydał nakaz. Trzeba w nim wskazać, czy zaskarża się nakaz w całości czy w części, oraz podnieść zarzuty: przedawnienie, brak dowodu istnienia umowy, brak legitymacji nabywcy wierzytelności, zawyżone odsetki. Po sprzeciwie sąd — dla mieszkańca Torunia sąd rejonowy w Toruniu — wyznacza rozprawę i rozpoznaje sprawę od nowa.",
       },
     ],
     recommendedCourts: [
@@ -1144,6 +1340,12 @@ Object.assign(cityProfiles, {
       "obrona dłużnika w egzekucji komorniczej prowadzonej przez kancelarie komornicze w Gdyni",
       "stwierdzenie nabycia spadku po mieszkańcach Gdyni, w tym przy majątku obejmującym jednostki pływające",
       "apelacje w procesie cywilnym od orzeczeń Sądu Rejonowego w Gdyni",
+      "alimenty na dziecko od marynarza z Gdyni zatrudnionego u zagranicznego armatora, z dochodem w walucie obcej",
+      "zabezpieczenie alimentów na czas procesu, gdy rodzic zobowiązany jest na kontrakcie i przez miesiące nie ma go w kraju",
+      "rozwód mieszkańców Gdyni bez orzekania o winie, z ustaleniem miejsca zamieszkania dziecka i kontaktów dostosowanych do rozkładu rejsów",
+      "rozwód z orzekaniem o winie po długotrwałym rozstaniu, gdy jedno z małżonków założyło nową rodzinę poza Trójmiastem",
+      "windykacja przedawnionych opłat za parkingi i abonamenty wobec mieszkańców Gdyni przez nabywców wierzytelności",
+      "obrona przed egzekucją komorniczą w Gdyni z wynagrodzenia wypłacanego przez port lub stocznię",
     ],
     localCostsNarrative:
       "Sprawy pracownicze pracowników portowych (do WPS 50 000 zł) — zwolnienie z opłat sądowych dla pracownika. Sprawa o demurrage — opłata 5% WPS (typowo 500–4 000 zł). Sprawy spedycyjne — opłata 5% WPS, koszty zastępstwa wg WPS. Opinie biegłych z zakresu prawa morskiego — 3 000–8 000 zł, opinie tłumaczy przysięgłych dokumentacji obcojęzycznej (umowy frachtowe, konosamenty) — 35–45 zł za stronę 1125 znaków. Pomoc online w e-kancelaria.app od 99 zł.",
@@ -1192,6 +1394,21 @@ Object.assign(cityProfiles, {
         question: "Kto rozpoznaje apelację od wyroku sądu w Gdyni?",
         answer:
           "Sąd Okręgowy w Gdańsku, bo Gdynia nie ma własnego sądu okręgowego. Samo pismo składa się jednak w Sądzie Rejonowym w Gdyni przy placu Konstytucji 5 — za jego pośrednictwem, a nie bezpośrednio w Gdańsku. Wcześniej trzeba wystąpić o uzasadnienie wyroku, w ciągu tygodnia od ogłoszenia; bez tego wniosku dwutygodniowy bieg na wniesienie apelacji rusza od samego ogłoszenia i zwykle upływa, zanim strona zdąży poznać motywy rozstrzygnięcia.",
+      },
+      {
+        question: "Rodzic dziecka jest w rejsie przez pół roku — jak uzyskać alimenty w Gdyni?",
+        answer:
+          "Pozew składa się do wydziału rodzinnego Sądu Rejonowego w Gdyni, właściwego dla miejsca zamieszkania dziecka (art. 32 KPC). Razem z pozwem warto wnieść o zabezpieczenie alimentów na czas procesu (art. 753 KPC) — sąd może je przyznać bez rozprawy, a postanowienie jest wykonalne od razu. Nieobecność pozwanego nie wstrzymuje sprawy: doręczenia idą na adres w kraju, a sąd może przesłuchać go zdalnie. Dochód w walucie obcej sąd przelicza według kursu NBP.",
+      },
+      {
+        question: "Ile kosztuje rozwód mieszkańca Gdyni i gdzie składa się pozew?",
+        answer:
+          "Pozew o rozwód mieszkańców Gdyni rozpoznaje Sąd Okręgowy w Gdańsku — Gdynia należy do jego okręgu, a sądem właściwym jest sąd ostatniego wspólnego miejsca zamieszkania małżonków, jeśli choć jedno z nich nadal tu mieszka (art. 41 KPC). Opłata od pozwu wynosi 600 zł; przy rozwodzie bez orzekania o winie sąd zwraca połowę po uprawomocnieniu wyroku. Osoba w trudnej sytuacji może wnieść o zwolnienie od kosztów, dołączając oświadczenie o stanie rodzinnym i majątku.",
+      },
+      {
+        question: "Komornik w Gdyni zajął pensję — ile może potrącić i gdzie się odwołać?",
+        answer:
+          "Z wynagrodzenia za pracę komornik potrąca do połowy przy zwykłych długach i do trzech piątych przy alimentach, a kwota wolna wynosi minimalne wynagrodzenie netto (art. 87 i 87¹ Kodeksu pracy). Na czynności komornika przysługuje skarga do Sądu Rejonowego w Gdyni, przy którym komornik działa, w terminie tygodnia (art. 767 KPC). Jeśli dług się przedawnił zanim powstał tytuł wykonawczy albo już po nim, można wnieść powództwo o pozbawienie tytułu wykonalności (art. 840 KPC).",
       },
     ],
     recommendedCourts: [

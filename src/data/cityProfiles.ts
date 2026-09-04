@@ -300,12 +300,12 @@ export const cityProfiles: Record<string, CityProfile> = {
           "Tak. Przyczyna wypowiedzenia umowy na czas nieokreślony musi być prawdziwa i konkretna — „utrata zaufania” lub „reorganizacja” bez wyjaśnienia nie wystarczą. Odwołanie wnosi się w 21 dni (art. 264 § 1 Kodeksu pracy) do wydziału pracy sądu rejonowego w Krakowie właściwego dla siedziby pracodawcy albo miejsca pracy. Pracownik może żądać przywrócenia albo odszkodowania do wysokości trzymiesięcznego wynagrodzenia; przy likwidacji stanowiska z przyczyn ekonomicznych należy się też odprawa z ustawy o zwolnieniach grupowych, jeśli pracodawca zatrudnia co najmniej 20 osób.",
       },
       {
-        question: "Zmarły z Krakowa zostawił długi — jak uchronić dzieci przed dziedziczeniem?",
+        question: "Zmarły z Krakowa zostawił długi — jak odrzucić spadek w imieniu dzieci?",
         answer:
           "Dorosły spadkobierca odrzuca spadek w sześć miesięcy od dowiedzenia się o powołaniu (art. 1015 KC) u notariusza albo przed sądem rejonowym. Po jego odrzuceniu spadek przechodzi na jego dzieci — za małoletnie oświadczenie składa rodzic, a od 2023 r. w typowym przypadku nie potrzebuje już zgody sądu opiekuńczego, gdy sam wcześniej odrzucił spadek i drugi rodzic się zgadza (art. 101 § 4 KRO). Termin dla dziecka liczy się od chwili, gdy rodzic odrzucił spadek za siebie. Brak oświadczenia oznacza przyjęcie z dobrodziejstwem inwentarza.",
       },
       {
-        question: "Wyrok sądu w Krakowie jest niekorzystny — jakie mam możliwości?",
+        question: "Wyrok sądu w Krakowie jest niekorzystny — jak wnieść apelację?",
         answer:
           "Od wyroku sądu pierwszej instancji przysługuje apelacja: wniosek o uzasadnienie w tydzień (opłata 100 zł), apelacja w dwa tygodnie od doręczenia uzasadnienia (art. 369 KPC). Od wyroku sądu rejonowego rozpoznaje ją Sąd Okręgowy w Krakowie, od wyroku sądu okręgowego — Sąd Apelacyjny w Krakowie. Samo rozstrzygnięcie o kosztach można zaskarżyć zażaleniem w tygodniu. Apelacja wstrzymuje wykonanie wyroku; jeśli wyrok ma rygor natychmiastowej wykonalności, trzeba osobno wnieść o jego wstrzymanie.",
       },
@@ -545,12 +545,12 @@ export const cityProfiles: Record<string, CityProfile> = {
           "Najpierw trzeba ustalić sygnaturę sprawy i sąd, który wydał tytuł — komornik ma obowiązek je podać. Jeśli nakaz doręczono na adres, pod którym dłużnik nie mieszkał, można wnieść o przywrócenie terminu do sprzeciwu (art. 169 KPC) i o wstrzymanie egzekucji. Osobno przysługuje skarga na czynności komornika do sądu rejonowego w Łodzi, przy którym działa, w terminie tygodnia (art. 767 KPC). Z rachunku bankowego wolna od zajęcia jest co miesiąc kwota 75 proc. minimalnego wynagrodzenia (art. 54 Prawa bankowego).",
       },
       {
-        question: "Pracowałem przez agencję w łódzkim magazynie i nie dostałem wypłaty — kogo pozwać?",
+        question: "Agencja pracy nie wypłaciła wynagrodzenia za pracę w łódzkim magazynie — kogo pozwać?",
         answer:
           "Pracownika tymczasowego zatrudnia agencja pracy tymczasowej i to ona jest pracodawcą, więc pozew o wynagrodzenie kieruje się przeciwko agencji; pracodawca użytkownik odpowiada za bezpieczeństwo i czas pracy. Pozew składa się do wydziału pracy sądu rejonowego — do wyboru: siedziby agencji albo miejsca wykonywania pracy (art. 461 KPC), czyli w Łodzi. Roszczenia o wynagrodzenie przedawniają się po trzech latach (art. 291 Kodeksu pracy). Do 50 000 zł wartości sporu pracownik nie płaci opłaty od pozwu, a wyrok zasądzający do wysokości miesięcznej pensji ma rygor natychmiastowej wykonalności.",
       },
       {
-        question: "Odziedziczyłem udział w kamienicy w Łodzi — od czego zacząć?",
+        question: "Odziedziczyłem udział w kamienicy w Łodzi — jak przeprowadzić sprawę spadkową?",
         answer:
           "Od stwierdzenia nabycia spadku przed sądem rejonowym w Łodzi (ostatnie miejsce zwykłego pobytu zmarłego, art. 628 KPC; opłata 100 zł) albo aktu poświadczenia dziedziczenia u notariusza. Następnie wpis do księgi wieczystej. Jeśli po drodze byli spadkobiercy, którzy sami nie przeprowadzili spraw spadkowych, każdą trzeba przeprowadzić — sąd może rozpoznać je łącznie. Przy współwłaścicielach nieznanych z miejsca pobytu sąd ustanawia kuratora. Podatek od spadku w najbliższej rodzinie jest zwolniony, jeśli nabycie zgłosi się do urzędu skarbowego w sześć miesięcy od uprawomocnienia postanowienia.",
       },
@@ -1236,7 +1236,7 @@ Object.assign(cityProfiles, {
           "Zstępnym, małżonkowi i rodzicom spadkodawcy przysługuje zachowek w wysokości połowy udziału, jaki przypadłby im przy dziedziczeniu ustawowym, a osobom małoletnim i trwale niezdolnym do pracy — dwóch trzecich (art. 991 KC). Roszczenie przedawnia się po pięciu latach od ogłoszenia testamentu (art. 1007 KC). Pozew o zachowek kieruje się do sądu ostatniego miejsca zwykłego pobytu spadkodawcy — dla Bydgoszczy do sądu rejonowego, a przy wartości powyżej 100 000 zł do Sądu Okręgowego w Bydgoszczy.",
       },
       {
-        question: "Wyrok zapadł pod moją nieobecność w Bydgoszczy — jak go podważyć?",
+        question: "Wyrok zapadł pod moją nieobecność w Bydgoszczy — jak wnieść sprzeciw i apelację?",
         answer:
           "Od wyroku zaocznego pozwany wnosi sprzeciw w terminie dwóch tygodni od doręczenia (art. 344 KPC), do sądu, który wydał wyrok. Jeśli wyrok doręczono na nieaktualny adres i termin minął bez winy pozwanego, razem ze sprzeciwem składa się wniosek o przywrócenie terminu — w ciągu tygodnia od ustania przyczyny uchybienia (art. 169 KPC). Sprzeciw powinien zawierać wszystkie zarzuty i dowody, a opłata wynosi połowę opłaty od pozwu. Dalsze etapy: apelacja do Sądu Okręgowego w Bydgoszczy w dwa tygodnie od doręczenia wyroku z uzasadnieniem.",
       },
@@ -1371,7 +1371,7 @@ Object.assign(cityProfiles, {
       "sprzeciw od nakazu zapłaty za pożyczkę „chwilówkę” z odsetkami i prowizją przekraczającymi limity ustawowe",
       "nakaz zapłaty przeciwko mieszkańcowi Częstochowy za nieopłacone składki OC po sprzedaży samochodu bez wyrejestrowania",
       "apelacja od wyroku sądu rejonowego w Częstochowie w sprawie o odszkodowanie za wypadek przy pracy w hucie",
-      "wniosek o uzasadnienie wyroku i zażalenie na postanowienie o kosztach w sprawach mieszkańców Częstochowy",
+      "wniosek o uzasadnienie wyroku i zażalenie na postanowienie o kosztach w procesie cywilnym mieszkańców Częstochowy",
     ],
     localCostsNarrative:
       "Sprawy z zakresu prawa pracy i ubezpieczeń społecznych są wolne od opłat sądowych dla pracownika (art. 96 ust. 1 pkt 4 u.k.s.c.). Sprawa o odszkodowanie po wypadku przy pracy — opłata 5% WPS, z możliwością zwolnienia ze względu na sytuację materialną. Sprawa spadkowa — opłata 100 zł od pierwszego wnioskodawcy. Opinie biegłych z zakresu medycyny pracy — 800–2 500 zł, finansowane z budżetu sądu. Analiza online w e-kancelaria.app od 99 zł.",
@@ -1407,7 +1407,7 @@ Object.assign(cityProfiles, {
           "W sprzeciwie, wnoszonym w dwa tygodnie od doręczenia (art. 480² § 2 KPC), warto zakwestionować pozaodsetkowe koszty kredytu — ustawa o kredycie konsumenckim ogranicza je do 10 proc. kwoty pożyczki plus 10 proc. rocznie, łącznie nie więcej niż 45 proc. — oraz odsetki powyżej maksymalnych. Sąd bada też z urzędu, czy roszczenie wobec konsumenta nie jest przedawnione. Sprzeciw składa się do sądu, który wydał nakaz; po sprzeciwie z e-Sądu sprawa trafia do sądu rejonowego w Częstochowie.",
       },
       {
-        question: "Chcę się odwołać od wyroku sądu w Częstochowie — od czego zacząć?",
+        question: "Chcę wnieść apelację od wyroku sądu w Częstochowie — od czego zacząć?",
         answer:
           "W ciągu tygodnia od ogłoszenia wyroku składa się wniosek o doręczenie wyroku z uzasadnieniem, z opłatą 100 zł (art. 328 KPC). Od doręczenia uzasadnienia biegną dwa tygodnie na apelację (art. 369 § 1 KPC), którą wnosi się za pośrednictwem sądu pierwszej instancji. Od wyroku sądu rejonowego apelację rozpoznaje Sąd Okręgowy w Częstochowie, od wyroku sądu okręgowego — Sąd Apelacyjny w Katowicach. Apelacja musi wskazywać zaskarżony wyrok, zarzuty i wniosek o zmianę lub uchylenie.",
       },

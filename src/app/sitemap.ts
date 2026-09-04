@@ -25,7 +25,7 @@ const BASE = process.env.NEXT_PUBLIC_SITE_URL || "https://e-kancelaria.app";
  * which segment has indexing issues.
  *
  * Exclusions (stan faktyczny, sprawdzony 02.09.2026):
- * - `/zgloszenie` — intentionally `noindex` (form page)
+ * - `/zgloszenie` — indexable landing (title, description, canonical), listed since 04.09.2026
  * - `/wynik/[id]` — private user results, blocked by robots.txt + `noindex`
  * - `/api/*` — API handlers, blocked by robots.txt
  * - `/mapa-strony` — `noindex`, sama lista odsylaczy bez wlasnej tresci
@@ -58,6 +58,7 @@ export default async function sitemap({ id }: { id: Promise<number> | number }):
       { url: `${BASE}/jakie-sprawy`,      lastModified: now, changeFrequency: "monthly", priority: 0.8 },
       { url: `${BASE}/uslugi`,            lastModified: now, changeFrequency: "weekly",  priority: 0.9 },
       { url: `${BASE}/przyklad-analizy`,  lastModified: now, changeFrequency: "monthly", priority: 0.9 },
+      { url: `${BASE}/zgloszenie`,        lastModified: now, changeFrequency: "monthly", priority: 0.9 },
       { url: `${BASE}/wkrotce`,           lastModified: now, changeFrequency: "monthly", priority: 0.7 },
       { url: `${BASE}/legal-atlas`,       lastModified: now, changeFrequency: "weekly",  priority: 0.95 },
       { url: `${BASE}/pro-bono`,          lastModified: now, changeFrequency: "monthly", priority: 0.85 },

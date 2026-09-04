@@ -60,7 +60,7 @@ export default function StepQuestions({
                 {idx + 1}
               </span>
               <div className="flex-1">
-                <label className="block text-sm font-medium mb-1">
+                <label htmlFor={`pytanie-${q.id}`} className="block text-sm font-medium mb-1">
                   {q.label}
                   {q.required === false ? (
                     <span className="text-[var(--color-text-muted)] font-normal"> (opcjonalne)</span>
@@ -129,6 +129,7 @@ export default function StepQuestions({
                 {/* SELECT */}
                 {q.type === "select" && q.options && (
                   <select
+                    id={`pytanie-${q.id}`}
                     value={answers[q.id] || ""}
                     onChange={(e) => onAnswer(q.id, e.target.value)}
                     className="w-full px-4 py-3 rounded-[var(--radius-input)] border border-[var(--color-border-default)] text-sm bg-[var(--color-bg-surface)] focus:border-[var(--color-brand-primary)] focus:outline-none"
@@ -143,6 +144,7 @@ export default function StepQuestions({
                 {/* TEXTAREA */}
                 {q.type === "textarea" && (
                   <textarea
+                    id={`pytanie-${q.id}`}
                     value={answers[q.id] || ""}
                     onChange={(e) => onAnswer(q.id, e.target.value)}
                     placeholder={q.placeholder}
@@ -154,6 +156,7 @@ export default function StepQuestions({
                 {/* TEXT */}
                 {q.type === "text" && (
                   <input
+                    id={`pytanie-${q.id}`}
                     type="text"
                     value={answers[q.id] || ""}
                     onChange={(e) => onAnswer(q.id, e.target.value)}

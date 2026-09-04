@@ -233,6 +233,7 @@ export default function CaseDrawer() {
               <p className={styles.dropZoneHint}>PDF, DOC, DOCX, TXT, JPG, PNG</p>
               <input
                 ref={fileInputRef}
+                aria-label="Dołącz plik do sprawy"
                 type="file"
                 multiple
                 accept=".pdf,.doc,.docx,.txt,.jpg,.png"

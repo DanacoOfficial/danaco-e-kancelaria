@@ -627,6 +627,7 @@ export default function ChatWidget() {
                 </button>
                 <input
                   ref={fileInputRef}
+                  aria-label="Dołącz plik do rozmowy"
                   type="file"
                   multiple
                   accept=".pdf,.doc,.docx,.txt,.jpg,.png"

@@ -128,6 +128,7 @@ export default function StepUpload({ files, onFilesChange }: StepUploadProps) {
 
       <input
         ref={fileInputRef}
+        aria-label="Wybierz pliki z dysku"
         type="file"
         multiple
         accept=".pdf,.jpg,.jpeg,.png,.doc,.docx"
@@ -139,6 +140,7 @@ export default function StepUpload({ files, onFilesChange }: StepUploadProps) {
       />
       <input
         ref={cameraInputRef}
+        aria-label="Zrób zdjęcie dokumentu"
         type="file"
         accept="image/*"
         capture="environment"
@@ -212,6 +214,7 @@ export default function StepUpload({ files, onFilesChange }: StepUploadProps) {
                 </p>
                 <input
                   type="text"
+                  aria-label="Opis dokumentu"
                   placeholder="Opis dokumentu (opcjonalnie)"
                   value={f.description}
                   onChange={(e) => updateDescription(i, e.target.value)}

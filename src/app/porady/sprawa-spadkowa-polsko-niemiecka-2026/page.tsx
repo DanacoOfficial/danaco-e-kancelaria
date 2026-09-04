@@ -835,10 +835,10 @@ export default function SprawaSpadkowaPolskoNiemieckaPage() {
           </div>
         </div>
 
-        <ZastrzezeniePrawne />
-      <Footer />
         <PomocPrawnaWMiescie kategoria="spadki" />
       </main>
+      <ZastrzezeniePrawne />
+      <Footer />
     </>
   );
 }

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import SekcjaFaq from "@/components/seo/SekcjaFaq";
 import Link from "next/link";
 import {
   Clock,
@@ -1093,6 +1094,7 @@ export default function OdszkodowanieZaWypadekPage() {
           </div>
         </section>
 
+        <SekcjaFaq pytania={faqSchema.mainEntity} />
       </main>
       <ZastrzezeniePrawne />
       <Footer />

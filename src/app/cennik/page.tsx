@@ -1382,7 +1382,6 @@ export default function CennikPage() {
                   color: "var(--color-brand-primary)",
                   title: "Czas realizacji",
                   items: [
-                    { label: "Demo",                    val: "natychmiast",         highlight: true },
                     { label: "Basic – Enterprise",      val: "od razu po płatności",highlight: false },
                     { label: "Pakiet Sprawy",           val: "do 5 minut",          highlight: true },
                     { label: "Konsultacja indyw.",      val: "do 24 godzin",        highlight: false },
@@ -1583,14 +1582,14 @@ export default function CennikPage() {
             >
               <div className="inline-flex items-center gap-2 mb-6 px-4 py-2 rounded-full border border-[var(--color-brand-gold)]/30 bg-[var(--color-brand-gold)]/10">
                 <CheckCircle2 size={14} className="text-[var(--color-brand-gold)]" />
-                <span className="text-sm font-semibold text-[var(--color-brand-gold)]">Demo bezpłatnie — bez rejestracji</span>
+                <span className="text-sm font-semibold text-[var(--color-brand-gold)]">Przykład analizy — bez rejestracji</span>
               </div>
               <h2
                 className="font-bold leading-[1.05] mb-5 text-[var(--color-text-light)]"
                 style={{ fontFamily: "var(--font-display)", fontSize: "clamp(2.5rem, 5vw, 4.5rem)" }}
               >
                 Zacznij od{" "}
-                <span className="text-[var(--color-brand-gold)]">darmowego Demo</span>
+                <span className="text-[var(--color-brand-gold)]">przykładu analizy</span>
               </h2>
               <p className="text-lg text-[var(--color-text-light-secondary)] mb-10 max-w-lg mx-auto leading-relaxed">
                 Zobacz na przykładzie, jak wygląda wynik analizy i poziom ryzyka sprawy. Gdy zdecydujesz się na pełną analizę, wybierz pakiet w formularzu.

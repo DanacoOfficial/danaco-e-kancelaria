@@ -856,6 +856,9 @@ export const cityProfiles: Record<string, CityProfile> = {
       "obrona przed egzekucją w Szczecinie z rachunku, na który wpływa wynagrodzenie z pracy w Niemczech",
       "sprzeciw od nakazu zapłaty w EPU wydanego przeciwko mieszkańcowi Szczecina z pozwu nabywcy wierzytelności telekomunikacyjnych",
       "nakaz zapłaty za zaległości w opłatach za ogrzewanie i wodę w szczecińskich spółdzielniach mieszkaniowych",
+      "rozwód mieszkańców Szczecina, gdy jedno z małżonków mieszka lub pracuje po niemieckiej stronie granicy",
+      "alimenty na dziecko od rodzica pracującego w Niemczech, dochodzone przed sądem w Szczecinie i egzekwowane przez niemieckie organy",
+      "stwierdzenie nabycia spadku po osobie zmarłej w Szczecinie, gdy część majątku i spadkobierców znajduje się w Niemczech",
     ],
     localCostsNarrative:
       "Wniosek o stwierdzenie nabycia spadku — opłata stała 100 zł (od osoby), 50 zł od każdego kolejnego spadkobiercy. Wniosek o europejskie poświadczenie spadkowe (EPS) — opłata stała 300 zł. Sprawa o alimenty z elementem zagranicznym — opłata 5% od rocznej wartości świadczenia (jednak nie mniej niż 30 zł). Tłumaczenie przysięgłe z/na niemiecki — 35–45 zł za stronę 1125 znaków (stawki rozporządzenia MS). Analiza w e-kancelaria.app od 99 zł, gotowe pismo od 249 zł.",
@@ -894,6 +897,21 @@ export const cityProfiles: Record<string, CityProfile> = {
         question: "Dostałem nakaz zapłaty z e-Sądu, a mieszkam w Szczecinie — gdzie składam sprzeciw?",
         answer:
           "Sprzeciw wnosi się do sądu, który wydał nakaz — w elektronicznym postępowaniu upominawczym jest to Sąd Rejonowy Lublin-Zachód w Lublinie. Termin wynosi dwa tygodnie od doręczenia (art. 480² § 2 KPC). Po skutecznym sprzeciwie nakaz traci moc, a powód może wnieść pozew do sądu właściwości ogólnej pozwanego, czyli do sądu rejonowego w Szczecinie. Sprzeciw w EPU nie wymaga uzasadnienia ani opłaty, ale w dalszym postępowaniu warto od razu podnieść przedawnienie i zakwestionować wysokość roszczenia.",
+      },
+      {
+        question: "Mieszkam w Szczecinie, mąż w Niemczech — który sąd orzeknie rozwód?",
+        answer:
+          "Jeśli ostatnie wspólne miejsce zamieszkania było w Szczecinie i jedno z małżonków nadal tu mieszka, pozew o rozwód składa się do Sądu Okręgowego w Szczecinie (art. 41 KPC); jurysdykcję sądu polskiego potwierdza rozporządzenie 2019/1111. Pozew doręcza się do Niemiec przez sąd, co wydłuża sprawę o kilka miesięcy; małżonek za granicą może być przesłuchany zdalnie. Opłata od pozwu wynosi 600 zł. Wyrok polskiego sądu jest uznawany w Niemczech bez osobnego postępowania.",
+      },
+      {
+        question: "Ojciec dziecka pracuje w Niemczech — jak uzyskać i wyegzekwować alimenty ze Szczecina?",
+        answer:
+          "Pozew składa się do wydziału rodzinnego sądu rejonowego w Szczecinie właściwego dla miejsca zamieszkania dziecka (art. 32 KPC); strona dochodząca alimentów nie płaci opłaty. Sąd ocenia możliwości zarobkowe według realnych zarobków w Niemczech. Wyrok wykonuje się tam na podstawie rozporządzenia 4/2009: wniosek o egzekucję za granicą składa się przez Sąd Okręgowy w Szczecinie jako organ przesyłający, a niemiecki organ centralny prowadzi sprawę bezpłatnie.",
+      },
+      {
+        question: "Spadek po rodzicu ze Szczecina z majątkiem w Polsce i Niemczech — gdzie prowadzić sprawę?",
+        answer:
+          "Właściwy jest sąd państwa ostatniego zwykłego pobytu zmarłego (rozporządzenie 650/2012). Jeśli był nim Szczecin, wniosek o stwierdzenie nabycia spadku składa się do sądu rejonowego w Szczecinie (opłata 100 zł), a do majątku w Niemczech służy europejskie poświadczenie spadkowe wydawane przez ten sam sąd. Spadkobiercy w Niemczech składają oświadczenie o przyjęciu lub odrzuceniu spadku w sześć miesięcy (art. 1015 KC) — mogą to zrobić przed sądem niemieckim, który przekaże je do Polski.",
       },
     ],
     recommendedCourts: [
@@ -946,6 +964,8 @@ export const cityProfiles: Record<string, CityProfile> = {
       "zajęcie przez komornika w Katowicach części emerytury górniczej i wniosek o ograniczenie egzekucji",
       "apelacja od wyroku sądu rejonowego w Katowicach w sprawie o zapłatę, wnoszona do Sądu Okręgowego w Katowicach",
       "wniosek o przywrócenie terminu i sprzeciw od wyroku zaocznego wydanego pod nieobecność pozwanego z aglomeracji śląskiej",
+      "rozwód w rodzinie górniczej z Katowic z ustaleniem alimentów na dzieci przy dochodach obejmujących nagrody i deputat",
+      "stwierdzenie nabycia spadku obejmującego mieszkanie z zasobu pogórniczego w Katowicach i roszczenia o odszkodowanie za szkody górnicze",
     ],
     localCostsNarrative:
       "Sprawy z zakresu prawa pracy i ubezpieczeń społecznych są wolne od opłat sądowych dla pracownika (art. 96 ust. 1 pkt 4 u.k.s.c.). Sprawa o emeryturę pomostową — bez opłat. Stawka minimalna pełnomocnika w sprawach pracowniczych: ustalenie stosunku pracy — 180 zł, odszkodowanie 75% wynagrodzenia za 3 miesiące pracy, w sprawach o świadczenia pracownicze — 50% stawki z innych spraw. Opinie biegłych z zakresu medycyny pracy — 800–2 500 zł, finansowane z budżetu sądu. Pomoc online w e-kancelaria.app od 99 zł.",
@@ -1010,6 +1030,16 @@ export const cityProfiles: Record<string, CityProfile> = {
         answer:
           "Najpierw w ciągu tygodnia od ogłoszenia wyroku składa się wniosek o doręczenie wyroku z uzasadnieniem, opłacony kwotą 100 zł (art. 328 KPC). Apelację wnosi się w terminie dwóch tygodni od doręczenia uzasadnienia (art. 369 § 1 KPC), za pośrednictwem sądu, który wydał wyrok. Od wyroku sądu rejonowego apelację rozpoznaje Sąd Okręgowy w Katowicach, od wyroku sądu okręgowego — Sąd Apelacyjny w Katowicach. Opłata od apelacji jest taka sama jak od pozwu w danej sprawie.",
       },
+      {
+        question: "Ile trwa rozwód w Katowicach i co sąd ustala poza samym rozwiązaniem małżeństwa?",
+        answer:
+          "Sąd Okręgowy w Katowicach orzeka w wyroku rozwodowym także o władzy rodzicielskiej, kontaktach i alimentach na wspólne małoletnie dzieci oraz — na wniosek — o sposobie korzystania ze wspólnego mieszkania (art. 58 KRO). Rozwód zgodny bez orzekania o winie kończy się zwykle na pierwszej rozprawie po kilku miesiącach od pozwu; spór o winę lub o dzieci wydłuża sprawę o przesłuchania świadków i opinię specjalistów. Opłata od pozwu wynosi 600 zł, połowa wraca przy rozwodzie bez orzekania o winie.",
+      },
+      {
+        question: "Odziedziczyłem mieszkanie w Katowicach ze szkodami górniczymi — czy roszczenie przechodzi na spadkobierców?",
+        answer:
+          "Tak, roszczenie o naprawienie szkody górniczej jest prawem majątkowym i wchodzi do spadku. Najpierw stwierdzenie nabycia spadku przed sądem rejonowym w Katowicach (ostatnie miejsce zwykłego pobytu zmarłego, art. 628 KPC; opłata 100 zł) albo akt poświadczenia dziedziczenia. Potem spadkobiercy występują do przedsiębiorcy górniczego z wnioskiem o ugodę, a przy odmowie — z pozwem; roszczenia o szkody górnicze przedawniają się po pięciu latach od dowiedzenia się o szkodzie (ustawa Prawo geologiczne i górnicze). Nabycie spadku zgłasza się do urzędu skarbowego w sześć miesięcy, żeby skorzystać ze zwolnienia dla najbliższej rodziny.",
+      },
     ],
     recommendedCourts: [
       { name: "Sąd Okręgowy w Katowicach", address: "ul. Andrzeja 16/18, 40-957 Katowice" },
@@ -1064,6 +1094,9 @@ Object.assign(cityProfiles, {
       "pozew o odszkodowanie za mobbing i o wynagrodzenie za nadgodziny w handlu i logistyce w Lublinie",
       "obrona dłużnika w egzekucji komorniczej prowadzonej przez kancelarie komornicze w Lublinie, także po windykacji polubownej funduszu",
       "apelacje i zażalenia w procesie cywilnym kierowane do Sądu Apelacyjnego w Lublinie",
+      "sprzeciw od nakazu zapłaty wydanego przez sąd rejonowy w Lublinie w zwykłym postępowaniu upominawczym z pozwu banku lub pożyczkodawcy",
+      "obrona przed windykacją i egzekucją komorniczą w Lublinie po nakazie z e-Sądu doręczonym na nieaktualny adres",
+      "stwierdzenie nabycia spadku i dział gospodarstwa rolnego na Lubelszczyźnie, gdy tylko jeden ze spadkobierców je prowadzi",
     ],
     localCostsNarrative:
       "Sprzeciw od nakazu zapłaty z EPU — opłata stała 1/4 opłaty stałej od pozwu w postępowaniu zwykłym, ale uwaga: po sprzeciwie powód musi w terminie 14 dni wnieść opłatę uzupełniającą (różnicę między pełną opłatą a opłatą uiszczoną w EPU = 1,25%). Brak uzupełnienia = umorzenie. Sprawa o dopłaty ARiMR — opłata 5% wartości spornej (np. spór o 50 000 zł = 2 500 zł). Wniosek o stwierdzenie nabycia gospodarstwa rolnego — 100 zł + ewentualnie wycena gruntu przez biegłego (3 000–6 000 zł). Pomoc prawna online w e-kancelaria.app od 99 zł.",
@@ -1117,6 +1150,21 @@ Object.assign(cityProfiles, {
         question: "Kto rozpoznaje apelację w procesie cywilnym w Lublinie?",
         answer:
           "Dla wyroków lubelskich sądów rejonowych — Sąd Okręgowy w Lublinie przy ul. Krakowskie Przedmieście 43. Dla wyroków sądu okręgowego wydanych w pierwszej instancji — Sąd Apelacyjny w Lublinie przy ul. Obrońców Pokoju 1, którego obszar obejmuje także okręgi radomski i siedlecki. Pismo składa się w sądzie, który orzekał, po uprzednim wniosku o uzasadnienie złożonym w ciągu tygodnia od ogłoszenia.",
+      },
+      {
+        question: "Nakaz zapłaty z Lublina — czy to zawsze e-Sąd i jak się od niego odwołać?",
+        answer:
+          "Nie zawsze. Sąd Rejonowy Lublin-Zachód prowadzi elektroniczne postępowanie upominawcze dla całego kraju, ale mieszkańcy Lublina dostają też zwykłe nakazy z sądów rejonowych właściwych dla swojej dzielnicy. W obu przypadkach sprzeciw wnosi się w dwa tygodnie od doręczenia (art. 480² § 2 KPC) do sądu, który wydał nakaz; w postępowaniu upominawczym bez opłaty. Sprzeciw od nakazu z e-Sądu można złożyć także na piśmie. Po sprzeciwie z EPU powód ma trzy miesiące na wniesienie pozwu do sądu właściwości ogólnej pozwanego.",
+      },
+      {
+        question: "Komornik w Lublinie egzekwuje nakaz z e-Sądu, o którym nie wiedziałem — co można zrobić?",
+        answer:
+          "W EPU nakaz doręczony na adres, pod którym pozwany nie mieszkał, można podważyć: wniosek o przywrócenie terminu do sprzeciwu (art. 169 KPC) składa się w tydzień od dowiedzenia się o nakazie, razem ze sprzeciwem, do Sądu Rejonowego Lublin-Zachód; jednocześnie wnosi się o wstrzymanie wykonania nakazu. Od 2013 r. powód musi w EPU podać PESEL pozwanego, a doręczenie sprawdzają komornicy. Na czynności komornika przysługuje skarga do sądu rejonowego w Lublinie, przy którym działa, w terminie tygodnia (art. 767 KPC).",
+      },
+      {
+        question: "Jak podzielić odziedziczone gospodarstwo rolne pod Lublinem między rodzeństwo?",
+        answer:
+          "Po stwierdzeniu nabycia spadku (sąd rejonowy właściwy dla ostatniego miejsca zwykłego pobytu zmarłego, opłata 100 zł) można wnieść o dział spadku. Sąd, dzieląc gospodarstwo, bierze pod uwagę, kto je prowadzi i ma kwalifikacje, i może przyznać je jednemu spadkobiercy ze spłatą pozostałych (art. 213–218 KC stosowane odpowiednio, art. 1070 KC); spłaty można rozłożyć na raty do dziesięciu lat. Zgodny dział możliwy jest u notariusza. Ograniczenia w obrocie ziemią rolną z ustawy o kształtowaniu ustroju rolnego nie dotyczą dziedziczenia ani działu spadku między spadkobiercami.",
       },
     ],
     recommendedCourts: [
@@ -1284,6 +1332,10 @@ Object.assign(cityProfiles, {
       "apelacje i zażalenia w procesie cywilnym kierowane do Sądu Apelacyjnego w Białymstoku",
       "rozwód, gdy jedno z małżonków jest obywatelem Białorusi lub Ukrainy i przebywa poza Polską",
       "rozwód bez orzekania o winie mieszkańców Białegostoku z ustaleniem kontaktów z dzieckiem w układzie tygodniowym",
+      "sprzeciw od nakazu zapłaty wydanego przeciwko mieszkańcowi Podlasia z pozwu nabywcy wierzytelności za telefon lub raty za sprzęt",
+      "wezwania do zapłaty i windykacja telefoniczna wobec mieszkańców Białegostoku prowadzona przez nabywców przedawnionych długów konsumenckich",
+      "stwierdzenie nabycia spadku po rolniku z Podlasia, gdy część spadkobierców mieszka na Białorusi lub Litwie",
+      "apelacja od wyroku sądu rejonowego w Białymstoku w sprawie o zapłatę i sprzeciw od wyroku zaocznego",
     ],
     localCostsNarrative:
       "Sprawa o odszkodowanie za szkody łowieckie — przed wniesieniem pozwu konieczne jest wezwanie koła łowieckiego lub Lasów Państwowych do oględzin i ustalenia wysokości szkody (Rozporządzenie MŚ z 2019 r.). Pozew kieruje się do sądu rejonowego właściwego dla miejsca położenia uprawy. Opłata sądowa 5% WPS. Sprawa o alimenty zasądzane od obywatela BY mieszkającego w Polsce — opłata 5% rocznej wartości alimentów, możliwość zwolnienia od kosztów na wniosek. Pomoc online w e-kancelaria.app od 99 zł.",
@@ -1327,6 +1379,26 @@ Object.assign(cityProfiles, {
         question: "Małżonek mieszka za granicą — czy sąd w Białymstoku orzeknie rozwód?",
         answer:
           "Tak, jeśli małżonkowie mieli ostatnie wspólne miejsce zamieszkania w okręgu Sądu Okręgowego w Białymstoku i choć jedno z nich nadal tu mieszka (art. 41 KPC). Pozew doręcza się za granicę — do państw Unii przez rozporządzenie o doręczeniach, poza Unię przez konwencję haską lub drogą konsularną, co wydłuża sprawę o kilka miesięcy. Gdy adres małżonka jest nieznany, sąd ustanawia kuratora dla nieznanego z miejsca pobytu. Opłata od pozwu wynosi 600 zł.",
+      },
+      {
+        question: "Nakaz zapłaty za dług z 2015 roku — czy mieszkaniec Białegostoku może jeszcze wnieść sprzeciw?",
+        answer:
+          "Sprzeciw wnosi się w dwa tygodnie od doręczenia nakazu (art. 480² § 2 KPC), bez względu na wiek długu. Roszczenia o raty i abonament przedawniają się po trzech latach, licząc do końca roku (art. 118 KC) — dług z 2015 r. jest przedawniony, chyba że w międzyczasie zapadł wyrok albo dłużnik uznał dług. Sąd bada przedawnienie wobec konsumenta z urzędu, ale w sprzeciwie warto je podnieść wprost i zażądać umowy oraz dowodu cesji. Sprzeciw w postępowaniu upominawczym jest wolny od opłaty; sprawę po nim rozpoznaje sąd rejonowy w Białymstoku.",
+      },
+      {
+        question: "Windykator dzwoni codziennie w sprawie długu, którego nie pamiętam — jak to zatrzymać w Białymstoku?",
+        answer:
+          "Na piśmie zażądać wskazania podstawy długu i dokumentów nabycia wierzytelności oraz oświadczyć, że kontakt ma odbywać się wyłącznie listownie. Dług przedawniony (trzy lata dla usług i pożyczek, art. 118 KC) nie może być skutecznie dochodzony przed sądem wobec konsumenta — sąd bada to z urzędu. Nie należy podpisywać ugody ani wpłacać „na zgodę”, bo uznanie długu przerywa przedawnienie. Uporczywe nękanie można zgłosić do UOKiK i na policję (art. 190a Kodeksu karnego).",
+      },
+      {
+        question: "Spadkobierca mieszka na Białorusi — czy sąd w Białymstoku przeprowadzi sprawę spadkową?",
+        answer:
+          "Tak, jeśli ostatnie miejsce zwykłego pobytu zmarłego było w Polsce, właściwy jest sąd rejonowy w Białymstoku (art. 628 KPC; opłata od wniosku 100 zł). Uczestnika za granicą sąd zawiadamia — do Białorusi przez umowę dwustronną o pomocy prawnej, na Litwę przez rozporządzenie o doręczeniach — a przy nieznanym adresie ustanawia kuratora. Spadkobierca za granicą może odrzucić spadek w sześć miesięcy (art. 1015 KC) przed konsulem RP. Do gruntów rolnych stosuje się przy dziedziczeniu ustawowym art. 1058 i nast. KC.",
+      },
+      {
+        question: "Jak wnieść apelację od wyroku sądu w Białymstoku i ile to kosztuje?",
+        answer:
+          "W tydzień od ogłoszenia wyroku składa się wniosek o doręczenie wyroku z uzasadnieniem (opłata 100 zł, art. 328 KPC). Apelację wnosi się w dwa tygodnie od doręczenia uzasadnienia (art. 369 § 1 KPC) za pośrednictwem sądu, który wydał wyrok: od sądu rejonowego do Sądu Okręgowego w Białymstoku, od sądu okręgowego do Sądu Apelacyjnego w Białymstoku. Opłata od apelacji równa jest opłacie od pozwu w tej sprawie. Strona bez pełnomocnika może wnieść o ustanowienie adwokata z urzędu wraz ze zwolnieniem od kosztów.",
       },
     ],
     recommendedCourts: [
@@ -1372,6 +1444,9 @@ Object.assign(cityProfiles, {
       "nakaz zapłaty przeciwko mieszkańcowi Częstochowy za nieopłacone składki OC po sprzedaży samochodu bez wyrejestrowania",
       "apelacja od wyroku sądu rejonowego w Częstochowie w sprawie o odszkodowanie za wypadek przy pracy w hucie",
       "wniosek o uzasadnienie wyroku i zażalenie na postanowienie o kosztach w procesie cywilnym mieszkańców Częstochowy",
+      "rozwód mieszkańców Częstochowy z uregulowaniem opieki nad dziećmi, gdy jeden z rodziców pracuje w systemie zmianowym w hucie",
+      "pozew o alimenty na dziecko przeciwko rodzicowi zatrudnionemu w częstochowskim przemyśle hutniczym lub motoryzacyjnym",
+      "stwierdzenie nabycia spadku po mieszkańcu Częstochowy, gdy spadkobiercy nie mogą ustalić, czy istnieje testament",
     ],
     localCostsNarrative:
       "Sprawy z zakresu prawa pracy i ubezpieczeń społecznych są wolne od opłat sądowych dla pracownika (art. 96 ust. 1 pkt 4 u.k.s.c.). Sprawa o odszkodowanie po wypadku przy pracy — opłata 5% WPS, z możliwością zwolnienia ze względu na sytuację materialną. Sprawa spadkowa — opłata 100 zł od pierwszego wnioskodawcy. Opinie biegłych z zakresu medycyny pracy — 800–2 500 zł, finansowane z budżetu sądu. Analiza online w e-kancelaria.app od 99 zł.",
@@ -1410,6 +1485,21 @@ Object.assign(cityProfiles, {
         question: "Chcę wnieść apelację od wyroku sądu w Częstochowie — od czego zacząć?",
         answer:
           "W ciągu tygodnia od ogłoszenia wyroku składa się wniosek o doręczenie wyroku z uzasadnieniem, z opłatą 100 zł (art. 328 KPC). Od doręczenia uzasadnienia biegną dwa tygodnie na apelację (art. 369 § 1 KPC), którą wnosi się za pośrednictwem sądu pierwszej instancji. Od wyroku sądu rejonowego apelację rozpoznaje Sąd Okręgowy w Częstochowie, od wyroku sądu okręgowego — Sąd Apelacyjny w Katowicach. Apelacja musi wskazywać zaskarżony wyrok, zarzuty i wniosek o zmianę lub uchylenie.",
+      },
+      {
+        question: "Ile kosztuje rozwód w Częstochowie i czy sąd może zwolnić z opłaty?",
+        answer:
+          "Opłata od pozwu o rozwód wynosi 600 zł; przy rozwodzie bez orzekania o winie Sąd Okręgowy w Częstochowie zwraca połowę po uprawomocnieniu wyroku. Osoba, której nie stać na opłatę, może wnieść o zwolnienie od kosztów sądowych, dołączając oświadczenie o stanie rodzinnym, majątku i dochodach (art. 102 ustawy o kosztach sądowych w sprawach cywilnych). Do pozwu dołącza się odpisy aktów stanu cywilnego i zaświadczenie o zarobkach, jeśli żąda się alimentów na dzieci.",
+      },
+      {
+        question: "Gdzie w Częstochowie złożyć pozew o alimenty na dziecko i co dołączyć?",
+        answer:
+          "Do wydziału rodzinnego sądu rejonowego w Częstochowie właściwego dla miejsca zamieszkania dziecka albo pozwanego (art. 32 KPC); strona dochodząca alimentów nie płaci opłaty od pozwu. Dołącza się odpis aktu urodzenia dziecka, zestawienie miesięcznych wydatków z dowodami (rachunki za przedszkole, leczenie, zajęcia) oraz to, co wiadomo o dochodach pozwanego. Wraz z pozwem warto wnieść o zabezpieczenie alimentów na czas procesu (art. 753 KPC), żeby dziecko dostawało pieniądze jeszcze przed wyrokiem.",
+      },
+      {
+        question: "Nie wiem, czy zmarły z Częstochowy zostawił testament — jak to sprawdzić przed sprawą spadkową?",
+        answer:
+          "Testamenty notarialne rejestruje Notarialny Rejestr Testamentów — o wpisie informuje każda kancelaria notarialna po okazaniu aktu zgonu. Testament własnoręczny może być w domu zmarłego; każdy, kto go ma, obowiązany jest złożyć go w sądzie spadku po dowiedzeniu się o śmierci (art. 646 KPC). Wniosek o stwierdzenie nabycia spadku składa się do sądu rejonowego w Częstochowie (opłata 100 zł); sąd na posiedzeniu odbiera od uczestników zapewnienie spadkowe, w którym pyta także o testamenty. Zatajenie testamentu może skutkować niegodnością dziedziczenia (art. 928 KC).",
       },
     ],
     recommendedCourts: [
@@ -1452,6 +1542,9 @@ Object.assign(cityProfiles, {
       "nakazy kierowane do mieszkańców Torunia przez nabywców wierzytelności konsumenckich",
       "sprzeciw od nakazu zapłaty wydanego przeciwko studentowi w Toruniu za umowę najmu i zaległe media po wyprowadzce",
       "nakaz zapłaty w EPU z pozwu funduszu sekurytyzacyjnego o dług z karty kredytowej sprzed kilku lat",
+      "rozwód mieszkańców Torunia, w tym pracowników i doktorantów UMK, z ustaleniem kontaktów z dzieckiem między dwoma miastami",
+      "alimenty na studiujące dorosłe dziecko od rodzica, gdy nauka na UMK trwa, a dziecko nie jest jeszcze samodzielne",
+      "stwierdzenie nabycia spadku i zachowek po mieszkańcu Torunia, gdy cały majątek został zapisany jednemu z dzieci w testamencie",
     ],
     localCostsNarrative:
       "Sprawa spadkowa obejmująca nieruchomość w obszarze UNESCO — opłata standardowa 100 zł od wniosku o stwierdzenie nabycia + ewentualnie koszt opinii konserwatorskiej (1 500–4 000 zł), jeśli sprawa wymaga oceny dopuszczalnych przekształceń. Sprawy pracownicze pracowników naukowych — zwolnienie z opłat sądowych. Sprawy o prawa autorskie z stosunku pracy — opłata 5% WPS, ale w niektórych przypadkach zwolnienie ze względu na charakter naukowy. Pomoc prawna online w e-kancelaria.app od 99 zł.",
@@ -1480,6 +1573,21 @@ Object.assign(cityProfiles, {
         question: "Dostałem nakaz zapłaty w Toruniu — czy sprzeciw coś kosztuje i co w nim napisać?",
         answer:
           "Sprzeciw od nakazu w postępowaniu upominawczym jest wolny od opłaty; wnosi się go w dwa tygodnie od doręczenia (art. 480² § 2 KPC) do sądu, który wydał nakaz. Trzeba w nim wskazać, czy zaskarża się nakaz w całości czy w części, oraz podnieść zarzuty: przedawnienie, brak dowodu istnienia umowy, brak legitymacji nabywcy wierzytelności, zawyżone odsetki. Po sprzeciwie sąd — dla mieszkańca Torunia sąd rejonowy w Toruniu — wyznacza rozprawę i rozpoznaje sprawę od nowa.",
+      },
+      {
+        question: "Który sąd orzeka rozwód w Toruniu i jakie dokumenty trzeba złożyć?",
+        answer:
+          "Sąd Okręgowy w Toruniu — jeśli małżonkowie mieli tu ostatnie wspólne miejsce zamieszkania i choć jedno nadal tu mieszka (art. 41 KPC). Pozew składa się w dwóch egzemplarzach z odpisem aktu małżeństwa, aktami urodzenia małoletnich dzieci, zaświadczeniem o zarobkach (przy alimentach) i dowodem opłaty 600 zł. Przy zgodnym rozwodzie warto dołączyć porozumienie rodzicielskie o opiece i kontaktach — sąd zwykle je uwzględnia, jeśli jest zgodne z dobrem dziecka.",
+      },
+      {
+        question: "Czy dorosłemu dziecku studiującemu w Toruniu należą się alimenty od rodzica?",
+        answer:
+          "Tak, obowiązek alimentacyjny nie wygasa z osiągnięciem pełnoletności — trwa, dopóki dziecko nie jest w stanie utrzymać się samodzielnie, a nauka w trybie dziennym zwykle to uzasadnia (art. 133 § 1 KRO). Rodzic może uchylić się od alimentów, gdy dziecko nie dokłada starań, by się usamodzielnić, np. powtarza lata bez postępów. Pozew składa dorosłe dziecko we własnym imieniu do wydziału rodzinnego sądu rejonowego w Toruniu, bez opłaty. Sąd bierze pod uwagę koszty utrzymania i nauki oraz możliwości zarobkowe rodzica.",
+      },
+      {
+        question: "Rodzic z Torunia zapisał wszystko bratu — czy mogę żądać zachowku?",
+        answer:
+          "Tak. Dziecko pominięte w testamencie ma prawo do zachowku — połowy tego, co dostałoby przy dziedziczeniu ustawowym, a jeśli jest małoletnie lub trwale niezdolne do pracy, dwóch trzecich (art. 991 KC). Roszczenie kieruje się do spadkobiercy testamentowego, najpierw wezwaniem do zapłaty, potem pozwem do sądu rejonowego w Toruniu (przy wartości ponad 100 000 zł do Sądu Okręgowego w Toruniu). Termin przedawnienia to pięć lat od ogłoszenia testamentu (art. 1007 KC). Darowizny otrzymane za życia spadkodawcy zalicza się na poczet zachowku.",
       },
     ],
     recommendedCourts: [
@@ -1532,6 +1640,8 @@ Object.assign(cityProfiles, {
       "rozwód z orzekaniem o winie po długotrwałym rozstaniu, gdy jedno z małżonków założyło nową rodzinę poza Trójmiastem",
       "windykacja przedawnionych opłat za parkingi i abonamenty wobec mieszkańców Gdyni przez nabywców wierzytelności",
       "obrona przed egzekucją komorniczą w Gdyni z wynagrodzenia wypłacanego przez port lub stocznię",
+      "sprzeciw od nakazu zapłaty wydanego przez Sąd Rejonowy w Gdyni z pozwu wspólnoty mieszkaniowej lub zarządcy o zaległe opłaty",
+      "stwierdzenie nabycia spadku po marynarzu z Gdyni, gdy majątek obejmuje oszczędności na zagranicznych rachunkach i udział w jachcie",
     ],
     localCostsNarrative:
       "Sprawy pracownicze pracowników portowych (do WPS 50 000 zł) — zwolnienie z opłat sądowych dla pracownika. Sprawa o demurrage — opłata 5% WPS (typowo 500–4 000 zł). Sprawy spedycyjne — opłata 5% WPS, koszty zastępstwa wg WPS. Opinie biegłych z zakresu prawa morskiego — 3 000–8 000 zł, opinie tłumaczy przysięgłych dokumentacji obcojęzycznej (umowy frachtowe, konosamenty) — 35–45 zł za stronę 1125 znaków. Pomoc online w e-kancelaria.app od 99 zł.",
@@ -1596,6 +1706,16 @@ Object.assign(cityProfiles, {
         answer:
           "Z wynagrodzenia za pracę komornik potrąca do połowy przy zwykłych długach i do trzech piątych przy alimentach, a kwota wolna wynosi minimalne wynagrodzenie netto (art. 87 i 87¹ Kodeksu pracy). Na czynności komornika przysługuje skarga do Sądu Rejonowego w Gdyni, przy którym komornik działa, w terminie tygodnia (art. 767 KPC). Jeśli dług się przedawnił zanim powstał tytuł wykonawczy albo już po nim, można wnieść powództwo o pozbawienie tytułu wykonalności (art. 840 KPC).",
       },
+      {
+        question: "Wspólnota z Gdyni uzyskała nakaz zapłaty za zaległości — czy mogę go zakwestionować?",
+        answer:
+          "Tak, sprzeciwem wniesionym w dwa tygodnie od doręczenia (art. 480² § 2 KPC) do Sądu Rejonowego w Gdyni, bez opłaty w postępowaniu upominawczym. W sprzeciwie kwestionuje się wysokość naliczeń — warto zażądać uchwał wspólnoty o wysokości zaliczek i rozliczeń mediów — oraz podnosi przedawnienie: opłaty za lokal to świadczenia okresowe przedawniające się po trzech latach (art. 118 KC). Po sprzeciwie nakaz traci moc, a sąd rozpoznaje sprawę na rozprawie.",
+      },
+      {
+        question: "Zmarły z Gdyni miał konto za granicą — czy polski sąd obejmie je sprawą spadkową?",
+        answer:
+          "Tak. Jeśli zmarły miał ostatnie zwykłe miejsce pobytu w Gdyni, Sąd Rejonowy w Gdyni stwierdza nabycie całego spadku, także majątku za granicą (rozporządzenie 650/2012), a spadkobiercy mogą uzyskać europejskie poświadczenie spadkowe, którym wykażą prawa przed bankiem w innym państwie UE. Poza Unią bank może wymagać własnej procedury. Wniosek o stwierdzenie nabycia spadku kosztuje 100 zł; jacht zarejestrowany w polskim rejestrze przechodzi na spadkobierców z chwilą otwarcia spadku, a zmianę wpisuje się na podstawie prawomocnego postanowienia.",
+      },
     ],
     recommendedCourts: [
       { name: "Sąd Rejonowy w Gdyni", address: "pl. Konstytucji 5, 81-369 Gdynia" },
@@ -1637,6 +1757,13 @@ Object.assign(cityProfiles, {
       "sprawy z zakresu prawa rodzinnego (rozwody, alimenty)",
       "nakazy kierowane do mieszkańców Radomia i powiatu przez wierzycieli masowych",
       "apelacje i zażalenia w procesie cywilnym od orzeczeń sądów radomskich",
+      "rozwód mieszkańców Radomia z ustaleniem alimentów i kontaktów, gdy jeden z rodziców dojeżdża do pracy w Warszawie",
+      "sprzeciw od nakazu zapłaty wydanego przez sąd rejonowy w Radomiu z pozwu pożyczkodawcy lub nabywcy wierzytelności",
+      "pozew o alimenty na dziecko przeciwko rodzicowi z Radomia zatrudnionemu za granicą lub w delegacji, z wnioskiem o zabezpieczenie na czas procesu",
+      "obrona przed windykacją przedawnionych rat za sprzęt AGD i pożyczek pozabankowych wobec mieszkańców Radomia",
+      "odwołanie od wypowiedzenia i pozew o zaległe wynagrodzenie pracownika radomskich zakładów produkcyjnych i handlu",
+      "stwierdzenie nabycia spadku po mieszkańcu Radomia obejmującego dom i grunt rolny, gdy spadkobiercy chcą sprzedać nieruchomość",
+      "apelacja od wyroku sądu rejonowego w Radomiu w sprawie o zapłatę oraz sprzeciw od wyroku zaocznego",
     ],
     localCostsNarrative:
       "Sprawy pracownicze (WPS do 50 000 zł) — zwolnienie z opłaty sądowej. Sprawa o odszkodowanie po wypadku przy pracy — opłata 5% WPS, z możliwością zwolnienia ze względu na sytuację materialną. Sprawa spadkowa obejmująca gospodarstwo rolne — opłata 100 zł od wniosku, ewentualnie wycena gospodarstwa przez biegłego (3 000–6 000 zł, zależnie od skali). Opinia biegłego z zakresu medycyny pracy — 800–2 500 zł, finansowana z budżetu sądu. Pomoc online w e-kancelaria.app od 99 zł.",
@@ -1665,6 +1792,41 @@ Object.assign(cityProfiles, {
         question: "Kto rozpoznaje apelację od wyroku sądu w Radomiu?",
         answer:
           "Od wyroków Sądu Rejonowego w Radomiu — Sąd Okręgowy w Radomiu. Od wyroków sądu okręgowego wydanych w pierwszej instancji — Sąd Apelacyjny w Lublinie, bo radomski okręg należy do apelacji lubelskiej, a nie warszawskiej; to najczęstsza pomyłka przy adresowaniu pism z tego regionu. W obu wypadkach pismo składa się w sądzie, który orzekał, po uprzednim wniosku o uzasadnienie złożonym w ciągu tygodnia od ogłoszenia.",
+      },
+      {
+        question: "Który sąd orzeka rozwód w Radomiu i ile trwa sprawa?",
+        answer:
+          "Sąd Okręgowy w Radomiu — właściwy, gdy małżonkowie mieli tu ostatnie wspólne miejsce zamieszkania i choć jedno z nich nadal mieszka w okręgu (art. 41 KPC). Opłata od pozwu wynosi 600 zł; przy rozwodzie bez orzekania o winie połowa wraca po uprawomocnieniu wyroku. Rozwód zgodny kończy się zwykle na pierwszej rozprawie kilka miesięcy po pozwie; spór o winę albo o władzę rodzicielską wymaga świadków lub opinii biegłych i wydłuża sprawę do roku i dłużej.",
+      },
+      {
+        question: "Dostałem nakaz zapłaty z sądu w Radomiu — ile mam czasu i czy sprzeciw coś kosztuje?",
+        answer:
+          "Dwa tygodnie od doręczenia (art. 480² § 2 KPC). Sprzeciw od nakazu w postępowaniu upominawczym jest wolny od opłaty; zarzuty od nakazu w postępowaniu nakazowym (z weksla, uznania długu) wymagają opłaty 3/4 opłaty od pozwu. Pismo składa się do sądu, który wydał nakaz. Trzeba w nim podnieść wszystkie zarzuty: przedawnienie (trzy lata do końca roku, art. 118 KC), brak dowodu cesji, zawyżone koszty pożyczki. Po sprzeciwie sąd rejonowy w Radomiu wyznacza rozprawę.",
+      },
+      {
+        question: "Gdzie w Radomiu składa się pozew o alimenty i czy trzeba płacić?",
+        answer:
+          "Do wydziału rodzinnego sądu rejonowego w Radomiu — właściwego dla miejsca zamieszkania dziecka albo pozwanego (art. 32 KPC). Strona dochodząca alimentów nie płaci opłaty od pozwu (art. 96 ust. 1 pkt 2 ustawy o kosztach sądowych). Do pozwu dołącza się akt urodzenia dziecka i zestawienie miesięcznych wydatków z dowodami. Wraz z pozwem można wnieść o zabezpieczenie alimentów (art. 753 KPC) — sąd rozpoznaje je bez rozprawy, a postanowienie jest wykonalne od razu.",
+      },
+      {
+        question: "Firma windykacyjna z Radomia grozi sądem za dług sprzed sześciu lat — czy może wygrać?",
+        answer:
+          "Dług z rat i pożyczek przedawnia się po trzech latach, licząc do końca roku kalendarzowego (art. 118 KC); po tym terminie sąd z urzędu oddala powództwo przeciwko konsumentowi (art. 117 § 2¹ KC), chyba że dłużnik w międzyczasie uznał dług lub zapadł już wyrok. Nie należy podpisywać ugód ani wpłacać drobnych kwot — to uznanie długu, które przerywa przedawnienie. Jeśli mimo to przyjdzie nakaz zapłaty, sprzeciw wnosi się w dwa tygodnie do sądu rejonowego w Radomiu.",
+      },
+      {
+        question: "Pracodawca w Radomiu zalega z wypłatą od dwóch miesięcy — co mogę zrobić?",
+        answer:
+          "Niewypłacenie wynagrodzenia w terminie to ciężkie naruszenie obowiązków pracodawcy — pracownik może rozwiązać umowę bez wypowiedzenia z winy pracodawcy (art. 55 § 1¹ Kodeksu pracy) i żądać odszkodowania. O zaległą pensję pozywa się do wydziału pracy sądu rejonowego w Radomiu (siedziba pracodawcy lub miejsce pracy, art. 461 KPC), bez opłaty do 50 000 zł wartości sporu; roszczenie przedawnia się po trzech latach (art. 291 KP). Równolegle można złożyć skargę do Państwowej Inspekcji Pracy, która wydaje nakaz wypłaty.",
+      },
+      {
+        question: "Chcemy sprzedać dom po rodzicach w Radomiu — jakie kroki są konieczne?",
+        answer:
+          "Najpierw stwierdzenie nabycia spadku w sądzie rejonowym w Radomiu (ostatnie miejsce zwykłego pobytu zmarłego, art. 628 KPC; opłata 100 zł) albo akt poświadczenia dziedziczenia u notariusza. Następnie zgłoszenie nabycia do urzędu skarbowego w sześć miesięcy od uprawomocnienia — w najbliższej rodzinie daje zwolnienie z podatku. Sprzedaż przed upływem pięciu lat od nabycia przez spadkodawcę może rodzić PIT; okres liczy się od nabycia przez zmarłego, nie przez spadkobierców. Wszyscy spadkobiercy sprzedają wspólnie albo najpierw przeprowadzają dział spadku.",
+      },
+      {
+        question: "Do którego sądu wnosi się apelację od wyroku sądu w Radomiu?",
+        answer:
+          "Apelację składa się w sądzie, który wydał wyrok, a on przekazuje ją wyżej: od wyroku sądu rejonowego do Sądu Okręgowego w Radomiu, od wyroku Sądu Okręgowego w Radomiu do Sądu Apelacyjnego w Lublinie. Najpierw w tydzień od ogłoszenia wyroku wniosek o uzasadnienie (opłata 100 zł), potem dwa tygodnie na apelację od doręczenia uzasadnienia (art. 369 § 1 KPC). Opłata od apelacji równa jest opłacie od pozwu; można wnieść o zwolnienie od kosztów. Wniesienie apelacji wstrzymuje uprawomocnienie wyroku.",
       },
     ],
     recommendedCourts: [

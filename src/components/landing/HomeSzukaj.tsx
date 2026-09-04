@@ -34,11 +34,11 @@ export default function HomeSzukaj() {
           <Database size={15} aria-hidden="true" /> Baza prawa Danaco LEX
         </span>
         <h2 className="text-3xl md:text-5xl font-bold font-display mb-4 text-[var(--color-text-light)]">
-          Przeszukaj 3,1 mln orzeczeń i przepisów
+          Ta sama baza, z której korzysta analiza Twojej sprawy
         </h2>
         <p className="text-base md:text-lg text-[var(--color-text-light-secondary)] mb-8 max-w-2xl mx-auto">
-          Opisz zagadnienie własnymi słowami — baza szuka po znaczeniu, nie tylko po słowach.
-          Za darmo, bez konta.
+          3,1 mln orzeczeń i przepisów. Opisz zagadnienie własnymi słowami — baza szuka po znaczeniu,
+          nie tylko po słowach. Bezpłatnie, po zalogowaniu na konto.
         </p>
 
         <form

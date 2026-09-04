@@ -53,9 +53,6 @@ export default function HomePage() {
       <Navbar />
       <main id="main-content">
         <HeroSection />
-        {/* Wyszukiwarka bazy prawa zaraz pod naglowkiem glownym. Wczesniej byla
-            czwarta w kolejnosci, miedzy sekcjami opisujacymi usluge — a jest
-            narzedziem o wartosci porownywalnej z cala reszta serwisu. */}
         <HowItWorks />
         <WhatYouGet />
         <HomeSzukaj />

@@ -57,6 +57,12 @@ ssh ubuntu@10.66.0.3 'sudo -u ekancelaria ln -sfn /srv/e-kancelaria/releases/pre
 ## Cofniecie zmian konfiguracji z 01.09.2026
 
 ```bash
+# UWAGA (04.09.2026): kopia z 01.09 NIE ma zmian z 02–04.09 (limity limit_req, /silnik/, /przepisy burst=30,
+# nagłówek Cache-Control dla HTML przez map $ekan_cc_html). Aktualny vhost i filtr fail2ban są w TYM repozytorium:
+#   nginx/e-kancelaria.vhost, nginx/e-kancelaria-wspolne.conf, nginx/fail2ban-filtr-skanowanie.conf
+# Kopie sprzed każdej zmiany na danaco-web: /etc/nginx/kopie/ i /etc/fail2ban/kopie/ (nigdy w sites-enabled/).
+# Odtworzenie z repozytorium:
+#   scp nginx/e-kancelaria.vhost ubuntu@10.66.0.3:/tmp/ && ssh ubuntu@10.66.0.3 'sudo install -m 644 /tmp/e-kancelaria.vhost /etc/nginx/sites-available/e-kancelaria && sudo nginx -t && sudo systemctl reload nginx'
 ssh ubuntu@10.66.0.3 'sudo cp /root/kopie/naprawa-ekancelaria-20260901/e-kancelaria.vhost /etc/nginx/sites-available/e-kancelaria \
   && sudo cp /root/kopie/naprawa-ekancelaria-20260901/nginx.conf /etc/nginx/nginx.conf \
   && sudo nginx -t && sudo systemctl reload nginx'

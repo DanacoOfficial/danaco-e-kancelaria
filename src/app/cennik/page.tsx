@@ -195,7 +195,7 @@ const addons: AddonDisplay[] = [
     price: "+99",
     tagline: "Drugi przebieg, głębsza pewność",
     desc: "Drugi, niezależny przebieg analizy często ujawnia ustalenia niewidoczne w pierwszym — szczególnie w sprawach złożonych lub z dużą liczbą faktów.",
-    availableFor: ["Basic", "Standard", "Pro"],
+    availableFor: ["Analiza", "Analiza + Strategia", "Analiza + Pismo"],
     features: [
       "Dodatkowy niezależny przebieg analizy",
       "Rozszerzone orzecznictwo — szerszy zakres czasowy",
@@ -212,7 +212,7 @@ const addons: AddonDisplay[] = [
     price: "+199",
     tagline: "Maksymalna głębokość + sala sądowa",
     desc: "Wszystkie elementy Lex Boost oraz analiza na najwyższej głębokości z kompletnym przygotowaniem do rozprawy — scenariusze pytań, taktyka, kolejność dowodów.",
-    availableFor: ["Standard", "Pro", "Enterprise", "Pakiet Sprawy"],
+    availableFor: ["Analiza + Strategia", "Analiza + Pismo", "Analiza + Orzecznictwo", "Pakiet Sprawy"],
     features: [
       "Wszystkie elementy pakietu Lex Boost",
       "Analiza na najwyższej głębokości",
@@ -1382,8 +1382,8 @@ export default function CennikPage() {
                   color: "var(--color-brand-primary)",
                   title: "Czas realizacji",
                   items: [
-                    { label: "Basic – Enterprise",      val: "od razu po płatności",highlight: false },
-                    { label: "Pakiet Sprawy",           val: "do 5 minut",          highlight: true },
+                    { label: "Wszystkie pakiety",       val: "start od razu po płatności", highlight: false },
+                    { label: "Wynik analizy",           val: "w ~15 minut",         highlight: true },
                     { label: "Konsultacja indyw.",      val: "do 24 godzin",        highlight: false },
                   ],
                 },

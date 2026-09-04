@@ -113,7 +113,7 @@ function getResponse(input: string): { text: string; suggestions: string[] } {
 
   // Pakiety — SPECYFICZNE przed OGÓLNYMI
   if (has("pakiet sprawy") || has("co zawiera pakiet"))
-    return { text: "Pakiet Sprawy (549 zł) to kompletna obsługa:\n\n✓ Pełna analiza 7-warstwowa\n✓ Strategia A/B/C\n✓ Gotowe pismo procesowe DOCX\n✓ Orzecznictwo SN i SA z sygnaturami\n✓ Mapa sprawy — 21 sekcji\n✓ Wynik do 5 minut\n\nNajlepsza opcja jeśli sprawa jest poważna i zależy Ci na kompletności.", suggestions: ["Czy mogę zmienić pakiet później?", "Zapłać i uzyskaj analizę"] };
+    return { text: "Pakiet Sprawy (549 zł) to kompletna obsługa:\n\n✓ Pełna analiza 7-warstwowa\n✓ Strategia A/B/C\n✓ Gotowe pismo procesowe DOCX\n✓ Orzecznictwo SN i SA z sygnaturami\n✓ Mapa sprawy — 21 sekcji\n✓ Wynik w ~15 minut\n\nNajlepsza opcja jeśli sprawa jest poważna i zależy Ci na kompletności.", suggestions: ["Czy mogę zmienić pakiet później?", "Zapłać i uzyskaj analizę"] };
   if (has("zmienić pakiet") || has("zmienic pakiet"))
     return { text: "Tak — przed płatnością możesz zmienić pakiet w dowolnym momencie. Wróć do kroku 5 (Zamówienie) i wybierz inny. Po płatności zmiana nie jest możliwa.", suggestions: ["Który pakiet wybrać?"] };
   if (has("który pakiet") || has("jaki pakiet") || (has("pakiet") && has("wybr")))
@@ -121,15 +121,15 @@ function getResponse(input: string): { text: string; suggestions: string[] } {
 
   // Cena / koszt
   if (has("nakaz zapłaty") || has("nakaz zaplaty"))
-    return { text: "Do sprzeciwu od nakazu zapłaty polecam pakiet **Analiza + Pismo (399 zł)** — zawiera gotowe pismo procesowe z petitum i uzasadnieniem, gotowe do złożenia w sądzie. Pamiętaj: masz 14 dni od doręczenia nakazu na złożenie sprzeciwu!", suggestions: ["Wybierz Pro w Twoim Case", "Ile mam czasu na sprzeciw?"] };
+    return { text: "Do sprzeciwu od nakazu zapłaty polecam pakiet **Analiza + Pismo (399 zł)** — zawiera gotowe pismo procesowe z petitum i uzasadnieniem, gotowe do złożenia w sądzie. Pamiętaj: masz 14 dni od doręczenia nakazu na złożenie sprzeciwu!", suggestions: ["Wybierz Gotowe pismo w Twoim Case", "Ile mam czasu na sprzeciw?"] };
   if (has("pracownic") || has("zwolni") || has("wypowiedz"))
-    return { text: "Sprawy pracownicze — **Analiza + Strategia (299 zł)** jako minimum. Jeśli chcesz gotowe odwołanie do sądu pracy, weź **Analiza + Pismo (399 zł)**. Pamiętaj: na odwołanie od wypowiedzenia masz 21 dni!", suggestions: ["Wybierz Standard w Twoim Case", "Wybierz Pro w Twoim Case"] };
+    return { text: "Sprawy pracownicze — **Analiza + Strategia (299 zł)** jako minimum. Jeśli chcesz gotowe odwołanie do sądu pracy, weź **Analiza + Pismo (399 zł)**. Pamiętaj: na odwołanie od wypowiedzenia masz 21 dni!", suggestions: ["Wybierz Analiza + Strategia w Twoim Case", "Wybierz Gotowe pismo w Twoim Case"] };
   if (has("umow") || has("kontrakt") || has("najem"))
-    return { text: "Do analizy umowy przed podpisaniem wystarczy **Analiza (149 zł)**. Jeśli chcesz strategię negocjacyjną i projekt zmian — **Analiza + Strategia (299 zł)**.", suggestions: ["Wybierz Basic w Twoim Case", "Wybierz Standard w Twoim Case"] };
+    return { text: "Do analizy umowy przed podpisaniem wystarczy **Analiza (149 zł)**. Jeśli chcesz strategię negocjacyjną i projekt zmian — **Analiza + Strategia (299 zł)**.", suggestions: ["Wybierz Sprawdź sytuację w Twoim Case", "Wybierz Analiza + Strategia w Twoim Case"] };
   if ((has("cen") || has("kosztu") || has("ile")) && has("kosztuje"))
-    return { text: "Ceny pakietów:\n\n• Analiza: 99 zł\n• Analiza + Strategia: 179 zł\n• Analiza + Pismo: 249 zł\n• Analiza + Orzecznictwo: 349 zł\n• Pakiet Sprawy: 449 zł\n\nDodatkowo: Lex Boost (+99 zł), Lex Boost+ (+199 zł). Cenę zobaczysz przed płatnością — bez ukrytych kosztów.", suggestions: ["Który pakiet wybrać?", "Otwórz Twój Case"] };
+    return { text: "Ceny pakietów:\n\n• Analiza: 149 zł\n• Analiza + Strategia: 299 zł\n• Analiza + Pismo: 399 zł\n• Analiza + Orzecznictwo: 449 zł\n• Pakiet Sprawy: 549 zł\n• Konsultacja ekspercka: 1000 zł\n\nDodatkowo: Lex Boost (+99 zł), Lex Boost+ (+199 zł). Cenę zobaczysz przed płatnością — bez ukrytych kosztów.", suggestions: ["Który pakiet wybrać?", "Otwórz Twój Case"] };
   if (has("ile") && !has("kosztuje"))
-    return { text: "Pakiety od 149 zł (Basic) do 549 zł (Pakiet Sprawy). Dokładną kwotę zobaczysz w kroku Zamówienie. Kliknij \"Porównaj pakiety\" żeby zobaczyć co zawiera każdy.", suggestions: ["Który pakiet wybrać?", "Otwórz Twój Case"] };
+    return { text: "Pakiety od 149 zł (Analiza) do 549 zł (Pakiet Sprawy). Dokładną kwotę zobaczysz w kroku Zamówienie. Kliknij \"Porównaj pakiety\" żeby zobaczyć co zawiera każdy.", suggestions: ["Który pakiet wybrać?", "Otwórz Twój Case"] };
 
   // Płatność — SPECYFICZNE przed OGÓLNYMI
   if (has("płatność") && has("bezpieczna"))
@@ -356,7 +356,7 @@ export default function ChatWidget() {
           setIsTyping(false);
           addMsg({
             role: "assistant",
-            content: `Gotowe! Wybrałem pakiet "${found.name}" (${found.price} zł) w Twoim Case. Przełączyłem zakładkę — możesz teraz dodać opcje rozszerzające i dokumenty.`,
+            content: `Gotowe! Pakiet "${found.name}" (${found.price} zł) jest wybrany w Twoim Case. Zakładka przełączona — możesz teraz dodać opcje rozszerzające i dokumenty.`,
             suggestions: ["Jak złożyć sprawę?", "Ile trwa analiza?"],
           });
         }, 600);

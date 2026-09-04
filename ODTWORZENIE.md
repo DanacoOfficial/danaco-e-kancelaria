@@ -73,3 +73,4 @@ ssh ubuntu@10.66.0.3 'sudo cp /root/kopie/naprawa-ekancelaria-20260901/e-kancela
 - Kod Workera: lustro `/srv/danaco/repozytoria/lexai-worker.git` (odswiezane co godzine z danaco-web).
 - Stan i pomiary z 04.09: `dokumentacja/prace-20260904.md`.
 - Zrodla witryny: lustro `/srv/danaco/repozytoria/e-kancelaria.git` (odswiezane co godzine z danaco-web); odtworzenie: `git clone` do `/srv/danaco/budowa-ekancelaria/e-kancelaria`, `npm install`, `.env.production` w drzewie (NEXT_PUBLIC_*) i budowa wg `dokumentacja/PROCEDURA-WDROZENIA.md`.
+- Silnik (danaco-system): `silnik/` = stan produkcji z 03–04.09 (`serwer.py`, 5 promptow, `mcp-lex.json`, jednostka z izolacja, przyklad konfiguracji z czterema profilami). NIE w repo: tokeny profili (`/var/lib/ekancelaria-silnik/profil-*`, kopie z Huba) i wtyczka `/opt/danaco/silniki/e-kancelaria.app/wtyczka-danaco-core-crs` (104 MB; zrodlo `danaco-system:/home/ubuntu/danaco-core-crs-2.0.0.plugin`).

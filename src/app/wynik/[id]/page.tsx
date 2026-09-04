@@ -93,37 +93,43 @@ function buildAnalysisResult(sessionId: string, r: WorkerResult): AnalysisResult
 }
 
 function PismoSection({ pismo }: { pismo: Pismo }) {
-  const downloadPismo = () => {
-    const content = `${pismo.rodzaj.toUpperCase()}
+  const [pobieranie, setPobieranie] = useState<"docx" | "pdf" | null>(null);
+  const [bladPobierania, setBladPobierania] = useState<string | null>(null);
 
-═══════════════════════════════════════════
-ŻĄDANIE / PETITUM
-═══════════════════════════════════════════
-
-${pismo.petitum}
-
-═══════════════════════════════════════════
-UZASADNIENIE
-═══════════════════════════════════════════
-
-${pismo.uzasadnienie}
-
-═══════════════════════════════════════════
-
-${pismo.podpis_section || "Miejscowość, dnia .......................       Podpis strony/pełnomocnika"}
-
-─────────────────────────────────────────
-Wygenerowano przez LexAI — e-kancelaria.app
-UWAGA: Niniejsze pismo stanowi wzór do weryfikacji przez prawnika.
-Przed złożeniem skonsultuj się z adwokatem lub radcą prawnym.`;
-
-    const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `pismo_${pismo.rodzaj.toLowerCase().replace(/\s+/g, "_")}.txt`;
-    a.click();
-    URL.revokeObjectURL(url);
+  // Regulamin obiecuje PDF i DOCX. Plik sklada serwer (trasa /api/pismo) z tresci,
+  // ktora klient ma juz na ekranie — przegladarka dostaje gotowy dokument.
+  const pobierz = async (format: "docx" | "pdf") => {
+    setPobieranie(format);
+    setBladPobierania(null);
+    try {
+      const res = await fetch("/api/pismo", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          format,
+          pismo: {
+            rodzaj: pismo.rodzaj,
+            petitum: pismo.petitum,
+            uzasadnienie: pismo.uzasadnienie,
+            podpis_section: pismo.podpis_section ?? null,
+          },
+        }),
+      });
+      if (!res.ok) throw new Error(`Serwer odpowiedział ${res.status}`);
+      const blob = await res.blob();
+      const nazwa = res.headers.get("Content-Disposition")?.match(/filename="([^"]+)"/)?.[1]
+        || `pismo.${format}`;
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = nazwa;
+      a.click();
+      URL.revokeObjectURL(url);
+    } catch {
+      setBladPobierania("Nie udało się przygotować pliku. Spróbuj ponownie za chwilę.");
+    } finally {
+      setPobieranie(null);
+    }
   };
 
   return (
@@ -137,13 +143,29 @@ Przed złożeniem skonsultuj się z adwokatem lub radcą prawnym.`;
             {pismo.rodzaj}
           </h3>
         </div>
-        <button
-          onClick={downloadPismo}
-          className="inline-flex items-center gap-2 px-5 py-3 rounded-[var(--radius-button)] bg-[var(--color-brand-primary)] text-white text-sm font-semibold hover:bg-[var(--color-brand-primary-hover)] transition-colors"
-          aria-label="Pobierz pismo procesowe"
-        >
-          ↓ Pobierz pismo
-        </button>
+        <div className="flex flex-col items-end gap-2">
+          <div className="flex gap-2">
+            <button
+              onClick={() => pobierz("docx")}
+              disabled={pobieranie !== null}
+              className="inline-flex items-center gap-2 px-5 py-3 rounded-[var(--radius-button)] bg-[var(--color-brand-primary)] text-white text-sm font-semibold hover:bg-[var(--color-brand-primary-hover)] transition-colors disabled:opacity-60"
+              aria-label="Pobierz pismo procesowe w formacie DOCX"
+            >
+              {pobieranie === "docx" ? "Przygotowuję…" : "↓ Pobierz DOCX"}
+            </button>
+            <button
+              onClick={() => pobierz("pdf")}
+              disabled={pobieranie !== null}
+              className="inline-flex items-center gap-2 px-5 py-3 rounded-[var(--radius-button)] border-2 border-[var(--color-brand-primary)] text-[var(--color-brand-primary)] text-sm font-semibold hover:bg-[var(--color-bg-page)] transition-colors disabled:opacity-60"
+              aria-label="Pobierz pismo procesowe w formacie PDF"
+            >
+              {pobieranie === "pdf" ? "Przygotowuję…" : "↓ Pobierz PDF"}
+            </button>
+          </div>
+          {bladPobierania && (
+            <p role="alert" className="text-xs text-red-700">{bladPobierania}</p>
+          )}
+        </div>
       </div>
 
       <div className="space-y-5">

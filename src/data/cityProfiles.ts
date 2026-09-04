@@ -1650,7 +1650,7 @@ Object.assign(cityProfiles, {
       {
         question: "Jakie prawa ma pracownik portowy w razie sporu z pracodawcą w Gdyni?",
         answer:
-          "Pracownik sektora portowego ma takie same uprawnienia jak pracownik w innych branżach (KP), z dodatkowymi przepisami branżowymi (ustawa o pracy na morzu z 5 sierpnia 2015 r. w odniesieniu do marynarzy). Sprawy pracownicze rozpoznaje SR w Gdyni, Wydział Pracy (do 75 000 zł) lub SO w Gdańsku (powyżej). Pracownik ma prawo do bezpłatnej drogi sądowej do 50 000 zł WPS. Wybór sądu — sąd siedziby pracodawcy lub sąd wykonywania pracy (port w Gdyni).",
+          "Pracownik sektora portowego ma takie same uprawnienia jak pracownik w innych branżach (KP), z dodatkowymi przepisami branżowymi (ustawa o pracy na morzu z 5 sierpnia 2015 r. w odniesieniu do marynarzy). Sprawy pracownicze rozpoznaje SR w Gdyni, Wydział Pracy (do 100 000 zł wartości przedmiotu sporu, art. 17 pkt 4 KPC) lub SO w Gdańsku (powyżej). Pracownik ma prawo do bezpłatnej drogi sądowej do 50 000 zł WPS. Wybór sądu — sąd siedziby pracodawcy lub sąd wykonywania pracy (port w Gdyni).",
       },
       {
         question: "Statek przekroczył free time w Porcie Gdynia — jak egzekwować demurrage?",

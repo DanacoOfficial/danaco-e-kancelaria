@@ -38,6 +38,11 @@ sudo systemctl restart e-kancelaria
 
 Zapis w gicie robic **przed** budowa, osobnym zapisem na kazda grupe zmian.
 
+**Dwa pliki srodowiska, dwie role.** Zmienne `NEXT_PUBLIC_*` sa wtapiane w budowe ze `.env.production` w drzewie zrodel
+(`/srv/danaco/budowa-ekancelaria/e-kancelaria/.env.production` — m.in. `NEXT_PUBLIC_GOOGLE_ADS_ID`); zmienne serwerowe usluga
+czyta w czasie dzialania z `/srv/e-kancelaria/.env.production` (`EnvironmentFile` jednostki). Nowa zmienna publiczna bez wpisu
+w pliku zrodel nie trafi do wydania mimo poprawnego wpisu w pliku uslugi. Oba pliki poza gitem.
+
 ## Kontrola powdrozeniowa — lista zamknieta
 
 ```bash

@@ -37,7 +37,7 @@ export async function handleStatystyki(request: Request, env: Env): Promise<Resp
 
   const [wgStatusu, wgPakietu, ogolem, ostatnie, porzucone, wgKroku,
          zdarzenia, zdarzeniaDzien, bledyFormularza, kasaNieudana,
-         biegiSilnika, biegiKonta, poczta, pocztaNieudane] = await Promise.all([
+         biegiSilnika, biegiKonta, poczta, pocztaNieudane, bezOrzecznictwa] = await Promise.all([
     env.DB.prepare("SELECT status, COUNT(*) AS n FROM cases GROUP BY status").all<{ status: string; n: number }>(),
     env.DB.prepare("SELECT plan, COUNT(*) AS n FROM cases GROUP BY plan").all<{ plan: string; n: number }>(),
     env.DB.prepare(
@@ -103,6 +103,13 @@ export async function handleStatystyki(request: Request, env: Env): Promise<Resp
       `SELECT rodzaj, adres, blad, created_at FROM poczta_dziennik
        WHERE ok = 0 AND created_at > ? ORDER BY created_at DESC LIMIT 10`,
     ).bind(progOkna).all<{ rodzaj: string; adres: string; blad: string | null; created_at: number }>(),
+    // Analiza bez ani jednego orzeczenia to zwykle bieg, w ktorym baza LEX padla
+    // w trakcie (04.09.2026: OOM na danaco-data zabil most w polowie analizy).
+    env.DB.prepare(
+      `SELECT COUNT(*) AS n FROM cases
+       WHERE status = 'completed' AND updated_at > ?
+         AND json_valid(result) AND COALESCE(json_array_length(json_extract(result, '$.rulings')), 0) = 0`,
+    ).bind(progOkna).first<{ n: number }>(),
   ]);
 
   const naMape = (r: { results?: Array<Record<string, unknown>> }, klucz: string) => {
@@ -143,6 +150,7 @@ export async function handleStatystyki(request: Request, env: Env): Promise<Resp
       sredniCzasMs: biegiSilnika?.sredni_ms ? Math.round(biegiSilnika.sredni_ms) : null,
       najdluzszyMs: biegiSilnika?.najdluzszy_ms ?? null,
       wgKonta: naMape(biegiKonta, "konto"),
+      bezOrzecznictwa: Number(bezOrzecznictwa?.n ?? 0),
     },
     poczta: {
       wyslanych: Number(poczta?.ile ?? 0),

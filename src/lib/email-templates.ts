@@ -138,19 +138,19 @@ export function templateAbandonmentRecovery(
   return {
     subject: `Wróć do swojego zgłoszenia${subjectSuffix} — masz je w 2 klikach`,
     html: layout({
-      preheader: "Zapisaliśmy Twoje odpowiedzi — możesz dokończyć w 2 minuty.",
+      preheader: "Zapisaliśmy Twoje odpowiedzi — możesz dokończyć w kilka minut.",
       title: "Twoje zgłoszenie wciąż czeka",
       body: `<p>Cześć,</p>
-<p>Wczoraj rozpocząłeś zgłoszenie sprawy ${caseLabel ? `o ${caseLabel}` : "prawnej"} na e-kancelaria.app, ale nie ukończyłeś procesu.</p>
-<p><strong>Dobra wiadomość:</strong> Twoje odpowiedzi są zapisane — wystarczy 2 minuty żeby dokończyć i otrzymać analizę.</p>
+<p>Zgłoszenie sprawy ${caseLabel ? `o ${caseLabel}` : "prawnej"} rozpoczęte na e-kancelaria.app nie zostało dokończone.</p>
+<p><strong>Dobra wiadomość:</strong> odpowiedzi są zapisane — wystarczy kilka minut, żeby dokończyć zgłoszenie i otrzymać analizę.</p>
 <p>Jeśli coś było niejasne lub masz pytania:</p>
 <ul style="margin:8px 0 16px;padding-left:20px;">
   <li>Napisz: <a href="mailto:support@e-kancelaria.app" style="color:${BRAND_PRIMARY};">support@e-kancelaria.app</a></li>
-  <li>Pomożemy bezpłatnie wybrać pakiet i odpowiedzieć na pytania</li>
+  <li>Odpowiemy na pytania o pakiety i przebieg analizy</li>
 </ul>`,
       ctaLabel: "Dokończ zgłoszenie",
       ctaHref: resumeUrl,
-      footerNote: "Otrzymujesz ten email bo podałeś go w formularzu zgłoszenia. To jednorazowe przypomnienie — nie wyślemy kolejnych bez Twojej aktywności.",
+      footerNote: "Otrzymujesz tę wiadomość, bo ten adres został podany w formularzu zgłoszenia. To jednorazowe przypomnienie — nie wyślemy kolejnych bez Twojej aktywności.",
     }),
   };
 }
@@ -161,16 +161,11 @@ export function templateNewsletterWelcome(email: string, unsubscribeUrl: string)
   return {
     subject: "Witamy w newsletterze e-kancelaria.app",
     html: layout({
-      preheader: "Co dostaniesz w newsletterze i jak się wypisać.",
+      preheader: "Czego się spodziewać i jak się wypisać.",
       title: "Dzięki, że jesteś z nami",
-      body: `<p>Dołączyłeś do newslettera e-kancelaria.app (${email}).</p>
-<p>Co tydzień dostaniesz:</p>
-<ul style="margin:8px 0 16px;padding-left:20px;">
-  <li>1 praktyczny poradnik prawny (np. "Jak nie dać się firmie windykacyjnej")</li>
-  <li>Aktualności prawne dotyczące Twojego portfela</li>
-  <li>Okazjonalne zniżki na analizy prawne</li>
-</ul>
-<p>Bez spamu. Bez reklam produktów których nie używamy. Wypisz się jednym klikiem z dowolnego emaila.</p>`,
+      body: `<p>Adres ${email} został zapisany do newslettera e-kancelaria.app.</p>
+<p>Będziemy pisać rzadko i tylko wtedy, gdy mamy coś konkretnego: nowy poradnik na e-kancelaria.app albo zmianę w prawie, która dotyczy spraw obsługiwanych na platformie.</p>
+<p>Bez spamu i bez reklam cudzych produktów. Wypisać się można jednym kliknięciem z każdej wiadomości.</p>`,
       footerNote: `Nie chcesz newslettera? <a href="${unsubscribeUrl}" style="color:${BRAND_PRIMARY};">Wypisz się tutaj</a>.`,
     }),
   };

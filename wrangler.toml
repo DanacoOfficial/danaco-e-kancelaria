@@ -36,7 +36,7 @@ FRONTEND_URL = "https://e-kancelaria.app"
 SILNIK_TRYB = "pierwszy"
 SILNIK_URL = "https://e-kancelaria.app"
 # "1" dopiero po wydaniu witryny, ktora wysyla accessToken przy wgrywaniu plikow.
-PLIKI_WYMAGAJA_TOKENU = "0"
+PLIKI_WYMAGAJA_TOKENU = "1"
 
 # Cron triggers — cotygodniowy update bazy prawnej (ustawy + orzecznictwo)
 [triggers]

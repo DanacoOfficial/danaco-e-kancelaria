@@ -71,6 +71,7 @@ export interface StanSprzedazy {
     sredniCzasMs: number | null;
     najdluzszyMs: number | null;
     wgKonta: Record<string, number>;
+    bezOrzecznictwa?: number;
   };
 }
 

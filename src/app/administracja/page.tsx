@@ -94,6 +94,11 @@ export default async function PrzegladAdministracji() {
                 podpis="najdłuższa"
                 uwaga="limit silnika: 1800 s"
               />
+              <Liczba
+                wartosc={sprzedaz.silnik.bezOrzecznictwa ?? 0}
+                podpis="zakończonych bez orzecznictwa"
+                uwaga={(sprzedaz.silnik.bezOrzecznictwa ?? 0) > 0 ? "sygnał: baza LEX padła w trakcie biegu" : undefined}
+              />
             </div>
             <p className="text-sm font-semibold text-[var(--color-text-primary)] mb-2">Rozkład na konta abonamentowe</p>
             <Wykaz dane={sprzedaz.silnik.wgKonta} pusty="Brak danych o kontach." />

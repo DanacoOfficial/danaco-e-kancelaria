@@ -165,7 +165,7 @@ function PismoSection({ pismo }: { pismo: Pismo }) {
             </Przycisk>
           </div>
           {bladPobierania && (
-            <p role="alert" className="text-xs text-red-700">{bladPobierania}</p>
+            <p role="alert" className="text-xs text-[var(--color-error)]">{bladPobierania}</p>
           )}
         </div>
       </div>

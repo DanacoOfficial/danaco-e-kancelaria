@@ -137,7 +137,7 @@ export default function LocalSeoLinks() {
         <div className="text-center">
           <Link
             href="/uslugi"
-            className="inline-flex items-center gap-2 px-6 py-3 rounded-[var(--radius-button)] bg-[var(--color-brand-primary)] text-white font-semibold text-sm hover:bg-[var(--color-brand-primary-hover,#0a2e23)] transition"
+            className="inline-flex items-center gap-2 px-6 py-3 rounded-[var(--radius-button)] bg-[var(--color-brand-primary)] text-white font-semibold text-sm hover:bg-[var(--color-brand-primary-hover)] transition"
           >
             Zobacz wszystkie {topics.length * cities.length} usług lokalnych
             <ArrowRight size={16} />

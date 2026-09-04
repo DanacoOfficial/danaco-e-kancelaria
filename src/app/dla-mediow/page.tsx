@@ -134,7 +134,7 @@ export default function DlaMediowPage() {
           className="relative overflow-hidden py-20 md:py-28 px-6"
           style={{
             background:
-              "linear-gradient(135deg, var(--color-bg-hero) 0%, #0c1f14 100%)",
+              "linear-gradient(135deg, var(--color-bg-hero) 0%, var(--color-brand-900) 100%)",
           }}
         >
           {/* Grid texture */}
@@ -200,7 +200,7 @@ export default function DlaMediowPage() {
                 className="inline-flex items-center justify-center gap-2 px-8 py-4 rounded-[var(--radius-button)] font-semibold text-base transition-colors"
                 style={{
                   background: "var(--color-brand-gold)",
-                  color: "#fff",
+                  color: "var(--color-text-on-brand)",
                 }}
               >
                 Formularz prasowy
@@ -354,7 +354,7 @@ export default function DlaMediowPage() {
                   className="inline-flex items-center gap-2 px-5 py-3 rounded-[var(--radius-button)] font-medium text-sm transition-colors"
                   style={{
                     background: "var(--color-brand-primary)",
-                    color: "#fff",
+                    color: "var(--color-text-on-brand)",
                   }}
                 >
                   <Download size={16} /> Poproś o press kit
@@ -598,7 +598,7 @@ export default function DlaMediowPage() {
                 className="inline-flex items-center gap-2 px-5 py-3 rounded-[var(--radius-button)] font-medium text-sm transition-colors"
                 style={{
                   background: "var(--color-brand-gold-dark)",
-                  color: "#fff",
+                  color: "var(--color-text-on-brand)",
                 }}
               >
                 <Building size={16} /> Dla firm

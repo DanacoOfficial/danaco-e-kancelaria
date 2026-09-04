@@ -73,10 +73,10 @@ export default function FreePreview({ categoryId, subtypeId, answers }: FreePrev
 
       {/* Pilny termin — jeśli dotyczy */}
       {urgentDeadline && (
-        <div className="mb-4 p-3 rounded-[var(--radius-input)] bg-[var(--color-error-bg,#fef2f2)] border border-[var(--color-error,#dc2626)]/30 flex items-start gap-3">
-          <AlertTriangle size={18} className="mt-0.5 shrink-0 text-[var(--color-error,#dc2626)]" />
+        <div className="mb-4 p-3 rounded-[var(--radius-input)] bg-[var(--color-error-bg,#fef2f2)] border border-[var(--color-error)]/30 flex items-start gap-3">
+          <AlertTriangle size={18} className="mt-0.5 shrink-0 text-[var(--color-error)]" />
           <div>
-            <p className="text-sm font-semibold text-[var(--color-error,#dc2626)] mb-0.5">
+            <p className="text-sm font-semibold text-[var(--color-error)] mb-0.5">
               UWAGA — pilny termin
             </p>
             <p className="text-xs text-[var(--color-text-secondary)] leading-relaxed">

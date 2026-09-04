@@ -65,7 +65,7 @@ export default function HowItWorks() {
                 onClick={() => setSelected(step)}
                 className={`flex-1 p-8 border relative overflow-hidden cursor-pointer text-left transition-all duration-500 hover:shadow-xl hover:-translate-y-1 ${
                   step.accent
-                    ? "bg-[var(--color-brand-gold)]/50 border-[var(--color-brand-gold)]/35 text-[#0C1F14] rounded-[1.5rem] hover:bg-[var(--color-brand-gold)]/60"
+                    ? "bg-[var(--color-brand-gold)]/50 border-[var(--color-brand-gold)]/35 text-[var(--color-text-primary)] rounded-[1.5rem] hover:bg-[var(--color-brand-gold)]/60"
                     : "bg-[var(--color-bg-surface)] border-[var(--color-border-subtle)] rounded-[var(--radius-card)] hover:border-[var(--color-brand-gold)]/30"
                 }`}
               >

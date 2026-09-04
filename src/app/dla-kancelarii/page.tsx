@@ -137,7 +137,7 @@ export default function DlaKancelariiPage() {
               <div className="flex flex-wrap gap-4">
                 <a
                   href="mailto:kancelarie@e-kancelaria.app"
-                  className="inline-flex items-center gap-2 px-7 py-3.5 rounded-[var(--radius-button)] font-semibold text-[#0c1f14] transition-all hover:opacity-90"
+                  className="inline-flex items-center gap-2 px-7 py-3.5 rounded-[var(--radius-button)] font-semibold text-[var(--color-text-primary)] transition-all hover:opacity-90"
                   style={{ background: "var(--color-brand-gold)" }}
                 >
                   Umów demo

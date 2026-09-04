@@ -624,7 +624,7 @@ export default function LexArenaPage() {
                     className="absolute -top-4 left-6 px-3 py-1 rounded-full text-xs font-bold"
                     style={{
                       background: "var(--color-brand-gold)",
-                      color: "#fff",
+                      color: "var(--color-text-on-brand)",
                     }}
                   >
                     KROK {step}
@@ -716,7 +716,7 @@ export default function LexArenaPage() {
                         className="absolute -top-3 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full text-xs font-bold uppercase tracking-wider whitespace-nowrap"
                         style={{
                           background: accent,
-                          color: "#fff",
+                          color: "var(--color-text-on-brand)",
                         }}
                       >
                         Najczęściej wybierany
@@ -803,7 +803,7 @@ export default function LexArenaPage() {
                       className="block text-center px-5 py-3 rounded-[var(--radius-button)] font-semibold text-sm transition-opacity hover:opacity-90"
                       style={{
                         background: p.highlight ? accent : "transparent",
-                        color: p.highlight ? "#fff" : accent,
+                        color: p.highlight ? "var(--color-text-on-brand)" : accent,
                         border: p.highlight ? "none" : `1px solid ${accent}`,
                       }}
                     >
@@ -1150,7 +1150,7 @@ export default function LexArenaPage() {
           className="py-20 px-6 scroll-mt-20"
           style={{
             background:
-              "linear-gradient(135deg, var(--color-bg-hero) 0%, #0c1f14 100%)",
+              "linear-gradient(135deg, var(--color-bg-hero) 0%, var(--color-brand-900) 100%)",
           }}
         >
           <div className="mx-auto max-w-3xl">
@@ -1225,7 +1225,7 @@ export default function LexArenaPage() {
                 className="inline-flex items-center gap-2 px-5 py-3 rounded-[var(--radius-button)] font-medium text-sm transition-colors"
                 style={{
                   background: "var(--color-brand-primary)",
-                  color: "#fff",
+                  color: "var(--color-text-on-brand)",
                 }}
               >
                 <TrendingUp size={16} /> Zobacz roadmap

@@ -228,7 +228,7 @@ export default function JakieSpragyPage() {
                 className="inline-flex items-center gap-2 px-7 py-3.5 text-sm font-semibold rounded-[var(--radius-button)] transition-all duration-200 hover:opacity-90 hover:-translate-y-0.5 active:translate-y-0"
                 style={{
                   backgroundColor: "var(--color-brand-gold)",
-                  color: "#0c1f14",
+                  color: "var(--color-text-primary)",
                 }}
               >
                 Złóż sprawę
@@ -607,7 +607,7 @@ export default function JakieSpragyPage() {
                 className="inline-flex items-center gap-2 px-8 py-4 text-sm font-bold rounded-[var(--radius-button)] transition-all duration-200 hover:opacity-90 hover:-translate-y-0.5 active:translate-y-0"
                 style={{
                   backgroundColor: "var(--color-brand-gold)",
-                  color: "#0c1f14",
+                  color: "var(--color-text-primary)",
                 }}
               >
                 Złóż sprawę

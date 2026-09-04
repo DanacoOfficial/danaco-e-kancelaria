@@ -131,7 +131,7 @@ const passes = [
     title: "Weryfikacja krzyżowa",
     icon: Crosshair,
     color: "border-[#1A4D2E]/15",
-    iconColor: "text-[#1A4D2E]",
+    iconColor: "text-[var(--color-brand-dark)]",
     desc: "Dane ze wszystkich dokumentów są zestawiane wzajemnie. System wykrywa sprzeczności, luki dowodowe, pominięte terminy i niespójności istotne procesowo.",
     bullets: [
       "Sprzeczności między dokumentami",

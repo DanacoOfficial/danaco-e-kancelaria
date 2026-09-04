@@ -219,7 +219,7 @@ export default function DlaFirmPage() {
                 className="inline-flex items-center justify-center gap-2 px-8 py-4 rounded-[var(--radius-button)] font-semibold text-base transition-colors"
                 style={{
                   background: "var(--color-brand-gold)",
-                  color: "#fff",
+                  color: "var(--color-text-on-brand)",
                 }}
               >
                 Porozmawiaj z nami
@@ -470,7 +470,7 @@ export default function DlaFirmPage() {
                   className="inline-flex items-center gap-2 px-7 py-3 rounded-[var(--radius-button)] font-semibold text-sm transition-colors"
                   style={{
                     background: "var(--color-brand-primary)",
-                    color: "#fff",
+                    color: "var(--color-text-on-brand)",
                   }}
                 >
                   Poproś o klucz API
@@ -482,7 +482,7 @@ export default function DlaFirmPage() {
               <div
                 className="rounded-[var(--radius-card)] overflow-hidden"
                 style={{
-                  background: "#0c1f14",
+                  background: "var(--color-bg-hero)",
                   border: "1px solid rgba(243,241,235,0.08)",
                   boxShadow: "var(--shadow-lg)",
                 }}
@@ -578,7 +578,7 @@ export default function DlaFirmPage() {
                 className="inline-flex items-center justify-center gap-2 px-8 py-4 rounded-[var(--radius-button)] font-semibold text-base transition-colors"
                 style={{
                   background: "var(--color-brand-gold)",
-                  color: "#fff",
+                  color: "var(--color-text-on-brand)",
                 }}
               >
                 Wyślij zapytanie B2B

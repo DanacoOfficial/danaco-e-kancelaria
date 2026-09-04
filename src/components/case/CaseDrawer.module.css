@@ -24,7 +24,7 @@
 
   --cta-bg: var(--color-brand-primary);
   --cta-bg-hover: var(--color-brand-primary-hover);
-  --cta-color: #ffffff;
+  --cta-color: var(--color-text-on-brand);
 
   /* Kolory stanu "wybrany" dla pakietów */
   --plan-selected-border: var(--color-brand-primary);
@@ -110,7 +110,7 @@
   padding: 0 0.25rem;
   border-radius: 9999px;
   background-color: var(--color-brand-primary);
-  color: #ffffff;
+  color: var(--color-text-on-brand);
   font-size: 0.625rem;
   font-weight: 700;
   line-height: 1;
@@ -213,7 +213,7 @@
   justify-content: center;
   flex-shrink: 0;
   transition: border-color 150ms ease, background-color 150ms ease;
-  color: #ffffff;
+  color: var(--color-text-on-brand);
 }
 .radio[data-selected="true"] {
   border-color: var(--color-brand-primary);
@@ -320,7 +320,7 @@
   flex-shrink: 0;
   cursor: pointer;
   transition: border-color 150ms ease, background-color 150ms ease;
-  color: #ffffff;
+  color: var(--color-text-on-brand);
 }
 .addonCheckbox[data-selected="true"] {
   border-color: var(--color-brand-primary);

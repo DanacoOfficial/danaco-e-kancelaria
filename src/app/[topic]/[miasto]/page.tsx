@@ -382,10 +382,16 @@ export default async function CityTopicPage({ params }: PageProps) {
               </p>
 
               {/* ── Sprawy w mieście — kontekst lokalny (z cityProfiles) ──
-                  Sekcja pokazuje sie tylko wtedy, gdy profil miasta ma tresc
-                  zwiazana z tematem strony. Inaczej caly blok byl identyczny
-                  na siedmiu stronach tematycznych tego samego miasta. */}
-              {profile && (sprawyTematu.length > 0 || pytaniaTematu.length > 0) && (
+                  Wczesniej sekcja pokazywala sie tylko przy dopasowaniu profilu
+                  do tematu. Skutek zmierzony 04.09: Gdansk ma w profilu wylacznie
+                  sprawy morskie, wiec na /alimenty/gdansk caly blok znikal i
+                  zostawal sam szablon — strona miala 441 znakow wlasnej tresci
+                  na 8013 i byla w 94% zgodna z /alimenty/bydgoszcz.
+                  To zamieniało powtorzenia miedzy tematami na powtorzenia miedzy
+                  miastami, a wyszukiwarka porownuje wlasnie ten sam temat
+                  w roznych miastach. Opis miasta idzie wiec zawsze; sprawy
+                  i pytania nadal tylko te pasujace do tematu. */}
+              {profile && (
                 <section className="mt-14" id="lokalny-kontekst">
                   <h2
                     className="text-2xl md:text-3xl font-bold mb-5 text-[var(--color-text-primary)] font-display"

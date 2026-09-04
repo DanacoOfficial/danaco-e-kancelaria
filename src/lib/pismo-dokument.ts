@@ -1,6 +1,6 @@
 import { readFile } from "fs/promises";
 import { AlignmentType, Document, Packer, Paragraph, TextRun } from "docx";
-import { PDFDocument, rgb, type PDFFont, type PDFPage } from "pdf-lib";
+import { PDFDocument, rgb as kolorPdf, type PDFFont, type PDFPage } from "pdf-lib";
 import fontkit from "@pdf-lib/fontkit";
 
 /**
@@ -127,7 +127,7 @@ export async function pismoPdf(pismo: PismoDoDokumentu): Promise<Uint8Array> {
       const szer = czcionka.widthOfTextAtSize(wiersz, rozmiar);
       const x = opcje.srodek ? (A4.szerokosc - szer) / 2 : margines;
       const [r, g, b] = opcje.kolor ?? [0, 0, 0];
-      strona.drawText(wiersz, { x, y: y - rozmiar, size: rozmiar, font: czcionka, color: rgb(r, g, b) });
+      strona.drawText(wiersz, { x, y: y - rozmiar, size: rozmiar, font: czcionka, color: kolorPdf(r, g, b) });
       y -= interlinia;
     }
     y -= opcje.odstepPo ?? 0;

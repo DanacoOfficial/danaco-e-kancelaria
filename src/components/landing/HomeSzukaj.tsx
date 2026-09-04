@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Search, Database, ArrowRight } from "lucide-react";
+import { trackFunnel } from "@/lib/analytics";
 
 const PRZYKLADY = [
   "przedawnienie długu",
@@ -22,6 +23,7 @@ export default function HomeSzukaj() {
 
   function idz(q: string) {
     const czyste = q.trim();
+    trackFunnel("szukaj_otwarte", { skad: "strona_glowna", zFraza: czyste.length > 0 });
     router.push(czyste ? `/przepisy/szukaj?q=${encodeURIComponent(czyste)}` : "/przepisy/szukaj");
   }
 

@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef } from "react";
 import { Check, Zap, Sparkles, User, ChevronDown, ChevronUp } from "lucide-react";
 import { BASE_PLANS, ADDONS, OVERAGE } from "@/data/plans";
+import { trackFunnel } from "@/lib/analytics";
 
 // ── Mapowanie iconId na komponenty ikon ───────────────────────────────────
 const ADDON_ICON_MAP = {
@@ -71,6 +72,7 @@ export default function StepCart({
 
   const handleSelectPlan = (id: string) => {
     setSelectedPlanId(id);
+    trackFunnel("plan_selected", { pakiet: id, poprzedni: selectedPlanId });
     const newPlan = BASE_PLANS.find(p => p.id === id)!;
     const removed = selectedAddons.filter(a => !newPlan.addonsAllowed.includes(a));
     if (removed.length > 0) {

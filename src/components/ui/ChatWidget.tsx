@@ -22,6 +22,7 @@ import {
 import styles from "./ChatWidget.module.css";
 import { useCaseContext } from "@/context/CaseContext";
 import { BASE_PLANS, ADDONS } from "@/data/plans";
+import { trackFunnel } from "@/lib/analytics";
 import { detectCase, DEADLINES, DOCUMENT_CHECKLISTS } from "@/utils/caseDetector";
 
 // ── Typy ─────────────────────────────────────────────────────────────
@@ -336,6 +337,7 @@ export default function ChatWidget() {
   }, []);
 
   const sendMessage = useCallback((text: string) => {
+    trackFunnel("asystent_zapytany", { dlugosc: text.length });
     addMsg({ role: "user", content: text });
     setInput("");
     setIsTyping(true);

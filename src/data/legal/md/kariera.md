@@ -7,7 +7,7 @@ Jeśli chcesz współtworzyć coś, co ma realny wpływ na życie ludzi — jest
 ## Dlaczego my
 
 - **Misja z sensem** — pomagamy ludziom zrozumieć ich sytuację prawną i podjąć świadome decyzje.
-- **Technologia od podstaw** — budujemy własny silnik analityczny Danaco Core LexAI, nie korzystamy z gotowych rozwiązań.
+- **Technologia od podstaw** — budujemy własny silnik analityczny Danaco Core LexAI — własną bazę orzecznictwa i własną metodykę analizy, opartą na wiodącym modelu językowym.
 - **Mały zespół, duży wpływ** — każda osoba w zespole ma realny wpływ na produkt i kierunek rozwoju.
 - **Praca zdalna** — pracujemy w modelu remote-first z siedzibą w Cieszynie.
 - **Autonomia i zaufanie** — stawiamy na samodzielność, jasną komunikację i odpowiedzialność za wyniki.

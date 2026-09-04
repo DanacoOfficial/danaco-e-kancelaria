@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Check, Loader2, Save } from "lucide-react";
+import Przycisk from "@/components/ui/Przycisk";
 
 const WORKER_URL = process.env.NEXT_PUBLIC_WORKER_URL || "https://api.e-kancelaria.app";
 
@@ -74,13 +75,9 @@ function ZmianaEmail({ obecny }: { obecny: string }) {
           placeholder="nowy@adres.pl"
           className="flex-1 px-3 py-2 rounded-[var(--radius-input)] border border-[var(--color-border-subtle)] bg-[var(--color-bg-page)] text-sm"
         />
-        <button
-          type="submit"
-          disabled={stan === "wysyla" || !nowy}
-          className="px-4 py-2 rounded-[var(--radius-button)] bg-[var(--color-brand-primary)] text-white text-sm font-semibold hover:bg-[var(--color-brand-primary-hover)] disabled:opacity-60"
-        >
+        <Przycisk type="submit" disabled={stan === "wysyla" || !nowy}>
           {stan === "wysyla" ? "Wysyłam…" : "Wyślij odsyłacz"}
-        </button>
+        </Przycisk>
       </div>
       {komunikat && (
         <p role="status" className={`text-sm mt-2 ${stan === "blad" ? "text-[var(--color-error)]" : "text-[var(--color-success)]"}`}>{komunikat}</p>

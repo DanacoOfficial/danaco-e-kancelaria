@@ -10,6 +10,7 @@ import FindingCard from "@/components/result/FindingCard";
 import ActionCard from "@/components/result/ActionCard";
 import RulingsTable from "@/components/result/RulingsTable";
 import type { AnalysisResult, Pismo } from "@/types";
+import Przycisk from "@/components/ui/Przycisk";
 
 const WORKER_URL = process.env.NEXT_PUBLIC_WORKER_URL || "https://api.e-kancelaria.app";
 const POLL_INTERVAL = 4000; // 4 sekundy
@@ -145,22 +146,23 @@ function PismoSection({ pismo }: { pismo: Pismo }) {
         </div>
         <div className="flex flex-col items-end gap-2">
           <div className="flex gap-2">
-            <button
+            <Przycisk
+              rozmiar="duzy"
               onClick={() => pobierz("docx")}
               disabled={pobieranie !== null}
-              className="inline-flex items-center gap-2 px-5 py-3 rounded-[var(--radius-button)] bg-[var(--color-brand-primary)] text-white text-sm font-semibold hover:bg-[var(--color-brand-primary-hover)] transition-colors disabled:opacity-60"
               aria-label="Pobierz pismo procesowe w formacie DOCX"
             >
               {pobieranie === "docx" ? "Przygotowuję…" : "↓ Pobierz DOCX"}
-            </button>
-            <button
+            </Przycisk>
+            <Przycisk
+              odmiana="kontur"
+              rozmiar="duzy"
               onClick={() => pobierz("pdf")}
               disabled={pobieranie !== null}
-              className="inline-flex items-center gap-2 px-5 py-3 rounded-[var(--radius-button)] border-2 border-[var(--color-brand-primary)] text-[var(--color-brand-primary)] text-sm font-semibold hover:bg-[var(--color-bg-page)] transition-colors disabled:opacity-60"
               aria-label="Pobierz pismo procesowe w formacie PDF"
             >
               {pobieranie === "pdf" ? "Przygotowuję…" : "↓ Pobierz PDF"}
-            </button>
+            </Przycisk>
           </div>
           {bladPobierania && (
             <p role="alert" className="text-xs text-red-700">{bladPobierania}</p>

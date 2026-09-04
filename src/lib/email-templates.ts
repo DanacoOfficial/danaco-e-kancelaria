@@ -129,48 +129,6 @@ export function templateSignupVerify(email: string, link: string): { subject: st
   };
 }
 
-// ─── LOYALTY TRIGGERS ──────────────────────────────────────────────────
-
-export function templateLoyalty50Ready(email: string, dashboardUrl: string): { subject: string; html: string } {
-  return {
-    subject: "🎁 Odblokowałeś −50% na następną analizę",
-    html: layout({
-      preheader: "Twoja 5. analiza z rabatem 50%.",
-      title: "Odblokowałeś rabat −50%",
-      body: `<p>Dziękujemy za zaufanie, ${email}!</p>
-<p>Twoja następna (5.) analiza prawna ma <strong>50% rabat</strong>. Rabat zostanie zastosowany automatycznie przy kolejnym zakupie — nie musisz wpisywać żadnego kodu.</p>
-<p>Aktualna cena pakietu Analiza: <strong>99 zł → 49,50 zł</strong>.</p>`,
-      ctaLabel: "Złóż kolejną sprawę",
-      ctaHref: dashboardUrl,
-      footerNote: "Kolejna nagroda: 10. analiza za 0 zł. Postęp widzisz w panelu klienta.",
-    }),
-  };
-}
-
-export function templateLoyalty100Ready(email: string, dashboardUrl: string): { subject: string; html: string } {
-  return {
-    subject: "🎉 Twoja 10. analiza — kosztuje tylko 1 zł",
-    html: layout({
-      preheader: "Kolejna analiza za symboliczną złotówkę.",
-      title: "10. analiza za 1 zł czeka",
-      body: `<p>${email}, jesteś z nami na 10. analizie — należy Ci się nagroda.</p>
-<p><strong>Twoja następna sprawa kosztuje 1 zł</strong> — symboliczna złotówka zamiast pełnej ceny pakietu. Zniżka zostanie zastosowana automatycznie przy kolejnym zamówieniu. Bez kodu, bez warunków.</p>`,
-      ctaLabel: "Wykorzystaj 10. sprawę za 1 zł",
-      ctaHref: dashboardUrl,
-      footerNote: "Po wykorzystaniu licznik się zeruje — a po 4 kolejnych zakupach ponownie wchodzisz w rabat −50%.",
-    }),
-  };
-}
-
-// ─── ABANDONMENT RECOVERY ──────────────────────────────────────────────
-
-/**
- * Email wysyłany ~24h po porzuceniu formularza zgłoszenia.
- *
- * Audyt 2026-05-30: brak abandonment recovery zmniejsza konwersję 15-25%.
- * Klienci często porzucają formularz w połowie — przerywa telefon, klient
- * chce się zastanowić, brakuje dokumentów. Bez follow-upa nigdy nie wracają.
- */
 export function templateAbandonmentRecovery(
   email: string,
   resumeUrl: string,

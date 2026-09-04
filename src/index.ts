@@ -378,11 +378,13 @@ export default {
     env.ctx = ctx;
 
     // Straznik: sprawy, ktore utknely w 'analyzing' — oddzwonienie nie doszlo.
-    // Po 20 minutach sprawa idzie sciezka API, zeby klient nie zostal bez wyniku.
+    // Prog musi byc WYZSZY niz limit silnika CLI (SILNIK_LIMIT_CZASU=1800 s), inaczej
+    // dlugi bieg Pro z pismem dostawalby rownolegle slabszy wynik z API, a wynik
+    // z silnika bylby odrzucony jako spozniony. 35 minut = limit silnika + oddzwonienie.
     if (controller.cron !== "0 3 * * 1") {
       const zawieszone = await env.DB.prepare(
         "SELECT id FROM cases WHERE status = 'analyzing' AND updated_at < ? LIMIT 5"
-      ).bind(Date.now() - 20 * 60 * 1000).all();
+      ).bind(Date.now() - 35 * 60 * 1000).all();
       for (const wiersz of (zawieszone.results ?? []) as Array<{ id: string }>) {
         console.log(`Straznik: sprawa ${wiersz.id} wisi w analyzing — uruchamiam sciezke API`);
         ctx.waitUntil(analyzeCase(wiersz.id, env, true));

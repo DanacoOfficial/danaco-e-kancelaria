@@ -376,7 +376,7 @@ export default function SprawaSpadkowaPolskoNiemieckaPage() {
                 <strong>art. 22 rozporządzenia 650/2012</strong>, każdy może w
                 testamencie wybrać <strong>prawo swojej narodowości</strong>.
                 Polak w Berlinie może w testamencie napisać: „Wybieram prawo
-                polskie". Wówczas obowiązują zachowki z art. 991 KC, kolejność
+                polskie”. Wówczas obowiązują zachowki z art. 991 KC, kolejność
                 dziedziczenia z art. 931-940 KC, zasady działu spadku z art.
                 1037 i nast. KC — choć sprawa będzie prowadzona w Niemczech.
               </p>

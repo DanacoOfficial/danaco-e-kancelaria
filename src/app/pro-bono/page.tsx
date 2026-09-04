@@ -217,7 +217,7 @@ export default function ProBonoPage() {
                   <p className="text-sm text-[var(--color-text-secondary)] leading-relaxed">
                     Konsultacja ekspercka ma wyższą marżę i bardziej wspiera model pro bono.
                     Jedna konsultacja finansuje dziesięć kompletnych pakietów „Pierwsza pomoc
-                    prawna" — to realny wpływ dla dziesięciu rodzin.
+                    prawna” — to realny wpływ dla dziesięciu rodzin.
                   </p>
                 </div>
               </div>

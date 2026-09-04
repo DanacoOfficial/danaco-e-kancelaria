@@ -113,6 +113,7 @@ export default function CookieConsent() {
                   </div>
                 </div>
                 <button
+                  aria-label="Zgoda na statystyki odwiedzin"
                   onClick={() => setAnalytics(!analytics)}
                   className={`relative w-10 h-5.5 rounded-full transition-colors ${
                     analytics

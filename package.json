@@ -10,7 +10,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
-    "kontrola:tokeny": "node narzedzia/kontrola-tokenow.mjs"
+    "kontrola:tokeny": "node narzedzia/kontrola-tokenow.mjs",
+    "kontrola:dostepnosc": "node narzedzia/kontrola-dostepnosci.mjs"
   },
   "dependencies": {
     "@tailwindcss/typography": "^0.5.19",

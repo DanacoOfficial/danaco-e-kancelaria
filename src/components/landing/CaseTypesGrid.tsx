@@ -200,6 +200,7 @@ export default function CaseTypesGrid() {
                 {selected.title}
               </h3>
               <button
+                aria-label="Zamknij szczegóły"
                 onClick={() => setSelected(null)}
                 className="p-1.5 rounded-lg hover:bg-[var(--color-bg-surface-2)] text-[var(--color-text-muted)] transition-colors"
               >

@@ -15,7 +15,7 @@
  */
 
 import { templateAbandonmentRecovery } from "../lib/email-templates";
-import { sendEmail } from "../lib/resend";
+import { wyslijPoczte } from "../lib/resend";
 import type { Env } from "../index";
 
 interface RegisterRequest {
@@ -154,7 +154,7 @@ export async function runAbandonmentFollowup(env: Env): Promise<{ reminded: numb
 
       const tpl = templateAbandonmentRecovery(row.email, resumeUrl, caseLabel);
 
-      const result = await sendEmail(env.RESEND_API_KEY, {
+      const result = await wyslijPoczte(env, "porzucenie-przypomnienie", {
         to: row.email,
         subject: tpl.subject,
         html: tpl.html,

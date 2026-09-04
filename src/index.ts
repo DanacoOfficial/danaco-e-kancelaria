@@ -22,6 +22,7 @@ export interface Env {
   WORKER_SECRET: string;
   SILNIK_TRYB?: string;    // wylaczony | cien | pierwszy
   SILNIK_URL?: string;     // adres mostu, np. https://e-kancelaria.app
+  PLIKI_WYMAGAJA_TOKENU?: string; // "1" = wgranie pliku wymaga tokenu dostepu sprawy
   SILNIK_SEKRET?: string;  // sekret mostu — wylacznie przez wrangler secret put       // shared secret: Next.js → Worker (wrangler secret put WORKER_SECRET)
   ANTHROPIC_API_KEY: string;   // Claude API key (wrangler secret put ANTHROPIC_API_KEY)
   TAVILY_API_KEY?: string;     // Opcjonalne — live web search dla premium pakietów
@@ -407,6 +408,17 @@ export default {
       console.log("Retencja magic_links: usunieto", usuniete.meta?.changes ?? 0);
     } catch (err) {
       console.error("Retencja magic_links failed:", err);
+    }
+
+    // Dziennik poczty zawiera adresy — po 90 dniach nie sluzy juz diagnostyce.
+    try {
+      const prog = Date.now() - 90 * 24 * 60 * 60 * 1000;
+      const usuniete = await env.DB.prepare(
+        "DELETE FROM poczta_dziennik WHERE created_at < ?"
+      ).bind(prog).run();
+      console.log("Retencja poczta_dziennik: usunieto", usuniete.meta?.changes ?? 0);
+    } catch (err) {
+      console.error("Retencja poczta_dziennik failed:", err);
     }
 
     // Liczniki zadan sprzed dwoch godzin nie sluza juz niczemu — okno trwa minute.

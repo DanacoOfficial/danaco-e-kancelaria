@@ -2,6 +2,27 @@ import { Env } from "../index";
 import { SYSTEM_PROMPT, SYSTEM_PROMPT_WITH_PISMO, buildUserPrompt } from "../prompts/legal";
 import { callClaude, parseClaudeOutput, estimateCost, LIMIT_ODPOWIEDZI, type ClaudeModel } from "../lib/claude";
 import { trybSilnika, zlecSilnikCli, zapiszPorownanie } from "../lib/silnik-cli";
+import { wyslijPoczte } from "../lib/resend";
+import { templateWynikGotowy } from "../lib/email-templates";
+
+/**
+ * Klient dostaje wiadomosc, gdy wynik jest gotowy. Do 04.09.2026 jedyna droga do
+ * wyniku bylo trzymanie otwartej karty przegladarki; analiza trwa do kilkunastu minut.
+ */
+export async function powiadomOWyniku(caseId: string, env: Env): Promise<void> {
+  try {
+    const row = await env.DB.prepare(
+      "SELECT email, access_token FROM cases WHERE id = ?"
+    ).bind(caseId).first<{ email: string; access_token: string | null }>();
+    if (!row?.email) return;
+    const baza = env.FRONTEND_URL || "https://e-kancelaria.app";
+    const link = `${baza}/wynik/${caseId}${row.access_token ? `?token=${encodeURIComponent(row.access_token)}` : ""}`;
+    const tpl = templateWynikGotowy(row.email, link);
+    await wyslijPoczte(env, "wynik-gotowy", { to: row.email, subject: tpl.subject, html: tpl.html });
+  } catch (e) {
+    console.error(`powiadomOWyniku ${caseId}:`, e);
+  }
+}
 
 export async function analyzeCase(caseId: string, env: Env, pomijajCli = false): Promise<void> {
   try {
@@ -177,6 +198,7 @@ async function _analyzeCase(caseId: string, env: Env, pomijajCli = false): Promi
   await env.DB.prepare(
     "UPDATE cases SET status = 'completed', result = ?, updated_at = ? WHERE id = ?"
   ).bind(JSON.stringify(result), Date.now(), caseId).run();
+  await powiadomOWyniku(caseId, env);
 }
 
 /**
@@ -277,6 +299,7 @@ export async function przyjmijWynikCli(
       "UPDATE cases SET status = 'completed', result = ?, updated_at = ? WHERE id = ?"
     ).bind(JSON.stringify(w), Date.now(), caseId).run();
     console.log(`Case ${caseId}: wynik z silnika CLI (${dane.czas_ms ?? "?"} ms)`);
+    await powiadomOWyniku(caseId, env);
     // Udany bieg tez zostawia slad — inaczej rejestr pokazuje same awarie
     // i nie wiadomo, ile analiza trwa ani na ktorym koncie sie liczyla.
     try {

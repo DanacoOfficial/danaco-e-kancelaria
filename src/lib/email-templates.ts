@@ -49,6 +49,23 @@ ${preheader ? `<div style="display:none;max-height:0;overflow:hidden;">${prehead
 </body></html>`;
 }
 
+// ─── WYNIK ANALIZY ─────────────────────────────────────────────────────
+
+export function templateWynikGotowy(email: string, link: string): { subject: string; html: string } {
+  return {
+    subject: "Twoja analiza jest gotowa — e-kancelaria.app",
+    html: layout({
+      preheader: "Wynik analizy czeka na Ciebie.",
+      title: "Analiza gotowa",
+      body: `<p>Zakończyliśmy analizę Twojej sprawy. Wynik znajdziesz pod poniższym odsyłaczem — jest dostępny także po zalogowaniu w sekcji „Moje sprawy”.</p>
+<p style="font-size:13px;color:${TEXT_MUTED};">Odsyłacz otwiera wynik bez logowania, dlatego nie przekazuj go dalej. Wiadomość wysłana na adres ${email}.</p>`,
+      ctaLabel: "Otwórz wynik analizy",
+      ctaHref: link,
+      footerNote: "Analizę przygotował system oparty na sztucznej inteligencji. Nie zastępuje ona porady adwokata ani radcy prawnego.",
+    }),
+  };
+}
+
 // ─── MAGIC LINKS ───────────────────────────────────────────────────────
 
 export function templateDemoVerify(email: string, link: string): { subject: string; html: string } {

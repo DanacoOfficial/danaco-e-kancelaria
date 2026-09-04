@@ -1,13 +1,11 @@
 import { Env } from "../index";
 import { analyzeCase } from "./analyze";
 import { createMagicToken } from "../lib/auth";
-import { sendEmail } from "../lib/resend";
+import { wyslijPoczte } from "../lib/resend";
 import {
   templateSignupVerify,
   templateLoginLink,
   templateNewsletterWelcome,
-  templateLoyalty50Ready,
-  templateLoyalty100Ready,
 } from "../lib/email-templates";
 import { markRecovered } from "./abandonment";
 
@@ -208,7 +206,7 @@ export async function handleWebhook(request: Request, env: Env): Promise<Respons
           .run();
         const verifyUrl = `${FRONTEND}/potwierdz-email?token=${plaintext}&purpose=signup-verify`;
         const tpl = templateSignupVerify(email, verifyUrl);
-        await sendEmail(env.RESEND_API_KEY, { to: email, subject: tpl.subject, html: tpl.html });
+        await wyslijPoczte(env, "signup-verify", { to: email, subject: tpl.subject, html: tpl.html });
       } catch (err) {
         console.error("Signup email failed:", err);
       }
@@ -224,7 +222,7 @@ export async function handleWebhook(request: Request, env: Env): Promise<Respons
           .run();
         const loginUrl = `${FRONTEND}/potwierdz-email?token=${plaintext}&purpose=login`;
         const tpl = templateLoginLink(email, loginUrl);
-        await sendEmail(env.RESEND_API_KEY, { to: email, subject: tpl.subject, html: tpl.html });
+        await wyslijPoczte(env, "login", { to: email, subject: tpl.subject, html: tpl.html });
       } catch (err) {
         console.error("Login email failed:", err);
       }
@@ -235,7 +233,7 @@ export async function handleWebhook(request: Request, env: Env): Promise<Respons
       const unsubUrl = `${FRONTEND}/wypisz?u=${userId}`;
       const tpl = templateNewsletterWelcome(email, unsubUrl);
       try {
-        await sendEmail(env.RESEND_API_KEY, {
+        await wyslijPoczte(env, "newsletter-powitanie", {
           to: email,
           subject: tpl.subject,
           html: tpl.html,
@@ -246,18 +244,6 @@ export async function handleWebhook(request: Request, env: Env): Promise<Respons
       }
     }
 
-    // Loyalty triggery — po 4. (kolejna =5., -50%) i 9. sprawie (kolejna =10., za 1 zł)
-    if (userId && (newPaidCount === 4 || newPaidCount === 9)) {
-      const dashboardUrl = `${FRONTEND}/panel`;
-      const tpl = newPaidCount === 4
-        ? templateLoyalty50Ready(email, dashboardUrl)
-        : templateLoyalty100Ready(email, dashboardUrl);
-      try {
-        await sendEmail(env.RESEND_API_KEY, { to: email, subject: tpl.subject, html: tpl.html });
-      } catch (err) {
-        console.error("Loyalty email failed:", err);
-      }
-    }
   })());
 
   return new Response("ok");

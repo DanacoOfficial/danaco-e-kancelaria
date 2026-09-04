@@ -37,7 +37,7 @@ export async function handleStatystyki(request: Request, env: Env): Promise<Resp
 
   const [wgStatusu, wgPakietu, ogolem, ostatnie, porzucone, wgKroku,
          zdarzenia, zdarzeniaDzien, bledyFormularza, kasaNieudana,
-         biegiSilnika, biegiKonta] = await Promise.all([
+         biegiSilnika, biegiKonta, poczta, pocztaNieudane] = await Promise.all([
     env.DB.prepare("SELECT status, COUNT(*) AS n FROM cases GROUP BY status").all<{ status: string; n: number }>(),
     env.DB.prepare("SELECT plan, COUNT(*) AS n FROM cases GROUP BY plan").all<{ plan: string; n: number }>(),
     env.DB.prepare(
@@ -93,6 +93,16 @@ export async function handleStatystyki(request: Request, env: Env): Promise<Resp
       `SELECT COALESCE(konto, 'nieznane') AS konto, COUNT(*) AS n
        FROM analizy_cli WHERE created_at > ? GROUP BY konto ORDER BY n DESC`,
     ).bind(progOkna).all<{ konto: string; n: number }>(),
+    // Poczta: nieudany odsylacz logowania albo powiadomienie o wyniku to utrata
+    // klienta, ktorej do 04.09.2026 nie widzial nikt poza console.error.
+    env.DB.prepare(
+      `SELECT COUNT(*) AS ile, SUM(CASE WHEN ok = 1 THEN 1 ELSE 0 END) AS udanych
+       FROM poczta_dziennik WHERE created_at > ?`,
+    ).bind(progOkna).first<{ ile: number; udanych: number }>(),
+    env.DB.prepare(
+      `SELECT rodzaj, adres, blad, created_at FROM poczta_dziennik
+       WHERE ok = 0 AND created_at > ? ORDER BY created_at DESC LIMIT 10`,
+    ).bind(progOkna).all<{ rodzaj: string; adres: string; blad: string | null; created_at: number }>(),
   ]);
 
   const naMape = (r: { results?: Array<Record<string, unknown>> }, klucz: string) => {
@@ -133,6 +143,16 @@ export async function handleStatystyki(request: Request, env: Env): Promise<Resp
       sredniCzasMs: biegiSilnika?.sredni_ms ? Math.round(biegiSilnika.sredni_ms) : null,
       najdluzszyMs: biegiSilnika?.najdluzszy_ms ?? null,
       wgKonta: naMape(biegiKonta, "konto"),
+    },
+    poczta: {
+      wyslanych: Number(poczta?.ile ?? 0),
+      nieudanych: Number(poczta?.ile ?? 0) - Number(poczta?.udanych ?? 0),
+      ostatnieNieudane: (pocztaNieudane.results ?? []).map((r) => ({
+        rodzaj: String(r.rodzaj ?? ""),
+        adres: String(r.adres ?? "").replace(/^(.{2}).*(@.*)$/, "$1…$2"),
+        blad: String(r.blad ?? "").slice(0, 160),
+        kiedy: Number(r.created_at ?? 0),
+      })),
     },
     bledyFormularza: (bledyFormularza.results ?? []).map((r) => ({
       szczegoly: String(r.props ?? "").slice(0, 200),

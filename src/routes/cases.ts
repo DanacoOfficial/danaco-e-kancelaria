@@ -52,21 +52,30 @@ export async function handleCreateCase(request: Request, env: Env): Promise<Resp
       return json({ error: "Za dużo plików" }, 400);
     }
 
-    // Demo przysluguje raz na uzytkownika. Wykrywanie po adresie e-mail, adresie IP
-    // i odcisku urzadzenia — trafienie w ktorekolwiek blokuje kolejne Demo.
+    // Demo przysluguje raz na uzytkownika: blokuje trafienie w adres e-mail albo
+    // odcisk urzadzenia. Sam adres IP nie blokuje — za CGNAT operatora komorkowego
+    // jeden adres dzieli tysiace osob — liczy sie dopiero jako naduzycie od 3 Demo
+    // z jednego adresu w dobie.
     const emailLc = body.email.trim().toLowerCase();
     const ip = request.headers.get("cf-connecting-ip") || "";
     const fp = typeof body.fingerprint === "string" ? body.fingerprint.slice(0, 128) : "";
     if ((body.plan || "basic") === "demo") {
       const warunki: string[] = ["email = ?"];
       const wartosci: string[] = [emailLc];
-      if (ip) { warunki.push("ip = ?"); wartosci.push(ip); }
       if (fp) { warunki.push("fingerprint = ?"); wartosci.push(fp); }
       const juz = await env.DB.prepare(
         `SELECT 1 FROM demo_uzycia WHERE ${warunki.join(" OR ")} LIMIT 1`
       ).bind(...wartosci).first();
       if (juz) {
         return json({ error: "Bezpłatne Demo zostało już wykorzystane. Wybierz pakiet płatny.", kod: "demo_wykorzystane" }, 409);
+      }
+      if (ip) {
+        const zAdresu = await env.DB.prepare(
+          "SELECT COUNT(*) AS n FROM demo_uzycia WHERE ip = ? AND created_at > ?"
+        ).bind(ip, Date.now() - 24 * 60 * 60 * 1000).first<{ n: number }>();
+        if ((zAdresu?.n ?? 0) >= 3) {
+          return json({ error: "Z tego adresu skorzystano już z Demo kilka razy. Wybierz pakiet płatny.", kod: "demo_wykorzystane" }, 409);
+        }
       }
     }
 
@@ -219,9 +228,19 @@ export async function handleUploadFile(request: Request, env: Env): Promise<Resp
 
     // Sanityzacja nazwy pliku — usunięcie path traversal
     // Sprawa musi istnieć. Bez tego dowolny poprawny UUID pozwalał zapisywać do R2.
-    const istnieje = await env.DB.prepare("SELECT id FROM cases WHERE id = ?").bind(caseId).first();
-    if (!istnieje) {
+    const sprawa = await env.DB.prepare("SELECT id, access_token FROM cases WHERE id = ?")
+      .bind(caseId).first<{ id: string; access_token: string | null }>();
+    if (!sprawa) {
       return json({ error: "Nie znaleziono sprawy" }, 404);
+    }
+    // Sam identyfikator sprawy nie moze wystarczac do dolozenia pliku. Wymog
+    // tokenu wlacza PLIKI_WYMAGAJA_TOKENU=1 — dopiero gdy witryna go wysyla,
+    // inaczej wgrywanie padloby u wszystkich (procedura wdrozenia, pulapka 4).
+    if (env.PLIKI_WYMAGAJA_TOKENU === "1" && sprawa.access_token) {
+      const token = formData.get("accessToken");
+      if (typeof token !== "string" || token !== sprawa.access_token) {
+        return json({ error: "Brak uprawnień do tej sprawy" }, 403);
+      }
     }
 
     const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_").slice(0, 100);

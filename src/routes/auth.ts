@@ -23,7 +23,7 @@ import {
   clearSessionCookie,
   authenticate,
 } from "../lib/auth";
-import { sendEmail } from "../lib/resend";
+import { wyslijPoczte } from "../lib/resend";
 import {
   templateDemoVerify,
   templateLoginLink,
@@ -132,7 +132,7 @@ export async function handleRequestLink(request: Request, env: Env): Promise<Res
     : purpose === "signup-verify" ? templateSignupVerify(email, verifyUrl)
     : templateLoginLink(email, verifyUrl);
 
-  const sendResult = await sendEmail(env.RESEND_API_KEY, {
+  const sendResult = await wyslijPoczte(env, purpose, {
     to: email,
     subject: tpl.subject,
     html: tpl.html,
@@ -223,7 +223,7 @@ export async function handleVerify(request: Request, env: Env): Promise<Response
     if (meta.newsletter_opt_in) {
       const unsubUrl = `${FRONTEND}/wypisz?u=${userId}`;
       const nlTpl = templateNewsletterWelcome(row.email, unsubUrl);
-      await sendEmail(env.RESEND_API_KEY, {
+      await wyslijPoczte(env, "newsletter-powitanie", {
         to: row.email,
         subject: nlTpl.subject,
         html: nlTpl.html,

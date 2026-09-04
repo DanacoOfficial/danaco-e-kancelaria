@@ -147,3 +147,17 @@ ALTER TABLE users ADD COLUMN rola TEXT NOT NULL DEFAULT 'klient';
 -- wiec nie dalo sie odpowiedziec, ile trwa przecietna analiza ani ktore
 -- z czterech kont w rotacji zbliza sie do limitu tygodniowego.
 ALTER TABLE analizy_cli ADD COLUMN konto TEXT;
+
+-- Dziennik wysylki poczty. Do 04.09.2026 nieudany odsylacz logowania konczyl
+-- w console.error, ktorego nikt nie czytal — a nieudany odsylacz to utrata klienta.
+-- Adres jest dana osobowa: wpisy starsze niz 90 dni usuwa cotygodniowy zegar.
+CREATE TABLE IF NOT EXISTS poczta_dziennik (
+  id         INTEGER PRIMARY KEY AUTOINCREMENT,
+  rodzaj     TEXT NOT NULL,
+  adres      TEXT NOT NULL,
+  ok         INTEGER NOT NULL,
+  blad       TEXT,
+  resend_id  TEXT,
+  created_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS poczta_dziennik_czas ON poczta_dziennik (created_at);

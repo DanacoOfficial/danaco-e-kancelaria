@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { testimonials } from "@/data/social-proof";
 import { Star } from "lucide-react";
 
@@ -39,18 +40,18 @@ export default function SocialProof() {
 
             {/* CTA pod statystykami */}
             <div className="mt-8 flex flex-col sm:flex-row items-start sm:items-center justify-start gap-3">
-              <a
+              <Link
                 href="/zgloszenie"
                 className="inline-flex items-center gap-2 px-7 py-3.5 rounded-[var(--radius-button)] bg-[var(--color-brand-primary)] text-white font-semibold text-sm hover:bg-[var(--color-brand-primary-hover)] transition-colors shadow-md"
               >
                 Rozpocznij — 149 zł analiza · 399 zł z pismem
-              </a>
-              <a
+              </Link>
+              <Link
                 href="/przyklad-analizy"
                 className="inline-flex items-center gap-2 px-6 py-3.5 rounded-[var(--radius-button)] border-2 border-[var(--color-brand-gold)]/50 text-[var(--color-brand-gold)] font-semibold text-sm hover:bg-[var(--color-brand-gold)]/10 transition-colors"
               >
                 Zobacz przykład analizy
-              </a>
+              </Link>
             </div>
           </div>
 

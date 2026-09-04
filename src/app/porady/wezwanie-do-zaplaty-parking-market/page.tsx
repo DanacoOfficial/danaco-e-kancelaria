@@ -55,7 +55,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "Wezwanie za parking pod marketem",
-    description: "Dostałeś wezwanie na 500 zł? W większości przypadków nie musisz płacić. Poznaj prawa.",
+    description: "Wezwanie na 500 zł? W większości przypadków nie musisz płacić. Poznaj prawa.",
     images: ["https://e-kancelaria.app/og-image.png"],
   },
 };
@@ -236,7 +236,7 @@ export default function WezwanieParkingMarketPage() {
                 className="text-lg md:text-xl leading-relaxed max-w-2xl"
                 style={{ color: "var(--color-text-light-secondary)" }}
               >
-                APCOA Parking, City Parking Group, Mobilet, BUP — jeśli dostałeś list
+                APCOA Parking, City Parking Group, Mobilet, BUP — jeśli przyszedł list
                 z żądaniem zapłaty 250, 500 albo 2000 zł za „nieuprawniony postój",
                 najprawdopodobniej <strong>nie musisz go uregulować</strong>. Sprawdź
                 dlaczego i co zrobić.
@@ -409,13 +409,13 @@ export default function WezwanieParkingMarketPage() {
             <ul className="list-disc ml-6 space-y-2 mb-6">
               <li>Regulamin parkingu był jednoznaczny i dobrze widoczny (np. szlaban z czytnikiem,
                 konieczność pobrania biletu przy wjeździe).</li>
-              <li>Rzeczywiście przekroczyłeś czas postoju o wiele godzin lub dni.</li>
+              <li>Czas postoju rzeczywiście został przekroczony o wiele godzin lub dni.</li>
               <li>Kwota jest niska (np. 50-100 zł) i nie warto angażować się w spór.</li>
               <li>Parking był prywatny i oznakowany wyraźnie („parking płatny", tabliczki
                 z regulaminem przy każdym miejscu).</li>
             </ul>
             <p className="mb-6">
-              Jeśli regulamin był niewątpliwy i faktycznie go naruszyłeś — zapłata zamyka sprawę.
+              Jeśli regulamin był niewątpliwy i faktycznie doszło do jego naruszenia — zapłata zamyka sprawę.
               Ale wezwania „masowe" od firm typu APCOA rzadko spełniają te warunki.
             </p>
 

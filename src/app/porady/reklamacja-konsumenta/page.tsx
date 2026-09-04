@@ -924,7 +924,7 @@ export default function ReklamacjaKonsumentaPage() {
                       },
                       {
                         q: "Czy mogę reklamować bez paragonu?",
-                        a: "Tak. Paragon nie jest jedynym dowodem zakupu. Wystarczy dowolny dowód potwierdzający, że dokonałeś transakcji u danego sprzedawcy: wyciąg z konta bankowego, potwierdzenie przelewu, e-mail z potwierdzeniem zamówienia, zapis w historii zakupów, a nawet zeznanie świadka. Sprzedawca nie ma podstawy prawnej, by odmówić przyjęcia reklamacji wyłącznie z powodu braku paragonu.",
+                        a: "Tak. Paragon nie jest jedynym dowodem zakupu. Wystarczy dowolny dowód potwierdzający, że transakcja u danego sprzedawcy miała miejsce: wyciąg z konta bankowego, potwierdzenie przelewu, e-mail z potwierdzeniem zamówienia, zapis w historii zakupów, a nawet zeznanie świadka. Sprzedawca nie ma podstawy prawnej, by odmówić przyjęcia reklamacji wyłącznie z powodu braku paragonu.",
                       },
                       {
                         q: "Jak długo obowiązuje rękojmia?",

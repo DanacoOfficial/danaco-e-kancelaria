@@ -6,7 +6,7 @@ Tak. Dokumenty są szyfrowane i przechowywane wyłącznie na serwerach w Unii Eu
 
 ### Czy moje dane są używane do trenowania AI?
 
-Nie. Twoje dokumenty i opis sprawy służą wyłącznie do przeprowadzenia analizy którą zamówiłeś. Nie są wykorzystywane do trenowania, uczenia ani ulepszania modeli AI. To nieprzekraczalna zasada.
+Nie. Twoje dokumenty i opis sprawy służą wyłącznie do przeprowadzenia zamówionej analizy. Nie są wykorzystywane do trenowania, uczenia ani ulepszania modeli AI. To nieprzekraczalna zasada.
 
 ### Gdzie przechowywane są moje dane?
 
@@ -30,7 +30,7 @@ Korespondencja email (wynik analizy, odpowiedzi na pytania) wysyłana jest przez
 
 ### Co się stanie z moim emailem po analizie?
 
-Twój email przechowujemy wyłącznie w celu dostarczenia analizy i obsługi pytań. Jeśli przy składaniu zlecenia zapisałeś się na newsletter — będziemy go używać do wysyłki porad prawnych (możesz zrezygnować jednym kliknięciem w dowolnej chwili). Jeśli nie zapisałeś się — email jest usuwany razem z resztą danych po 30 dniach.
+Twój email przechowujemy wyłącznie w celu dostarczenia analizy i obsługi pytań. Jeśli przy składaniu zlecenia był zapis na newsletter — będziemy go używać do wysyłki porad prawnych (możesz zrezygnować jednym kliknięciem w dowolnej chwili). Bez zapisu — email jest usuwany razem z resztą danych po 30 dniach.
 
 ### Czy płatność jest bezpieczna?
 

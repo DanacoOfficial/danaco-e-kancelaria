@@ -284,7 +284,7 @@ export default function SprzeciwOdNakazuZaplatyPage() {
                 className="text-lg leading-relaxed"
                 style={{ color: "var(--color-text-light-secondary)" }}
               >
-                Dostałeś nakaz zapłaty? Masz{" "}
+                Nakaz zapłaty? Masz{" "}
                 <strong style={{ color: "var(--color-brand-gold)" }}>
                   dokładnie 14 dni
                 </strong>{" "}
@@ -399,8 +399,8 @@ export default function SprzeciwOdNakazuZaplatyPage() {
                     style={{ color: "var(--color-text-secondary)" }}
                   >
                     Termin 14 dni liczy się od momentu faktycznego odbioru
-                    pisma. Jeśli odbierałeś list na poczcie — liczy się data
-                    odbioru z awizo, nie data nadania. Jeśli nie odbierałeś i
+                    pisma. Jeśli list był odebrany na poczcie — liczy się data
+                    odbioru z awizo, nie data nadania. Jeśli nie było odbioru i
                     list wróci jako niepodjęty — sąd może uznać, że doręczenie
                     nastąpiło przez podwójne awizo (fikcja doręczenia).
                   </p>
@@ -601,7 +601,7 @@ export default function SprzeciwOdNakazuZaplatyPage() {
                     {[
                       {
                         title: "Przekroczenie 14-dniowego terminu",
-                        desc: "To najpoważniejszy błąd. Termin biegnie niezależnie od tego, czy znałeś jego treść — sąd nie uwzględni spóźnionego sprzeciwu bez wniosku o przywrócenie terminu z uzasadnionych przyczyn.",
+                        desc: "To najpoważniejszy błąd. Termin biegnie niezależnie od tego, czy treść była Ci znana — sąd nie uwzględni spóźnionego sprzeciwu bez wniosku o przywrócenie terminu z uzasadnionych przyczyn.",
                       },
                       {
                         title: "Brak sygnatury akt lub złe oznaczenie sądu",

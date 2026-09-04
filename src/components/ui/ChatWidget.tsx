@@ -68,9 +68,9 @@ function getResponse(input: string): { text: string; suggestions: string[] } {
 
   // Kategoria / podtyp
   if (has("nie wiem któr") || has("która kategori") || has("którą wybrać"))
-    return { text: "Nie martw się! Wybierz tę, która najbardziej pasuje do Twojej sytuacji. Jeśli np. dostałeś pismo z sądu — wybierz \"Dostałem pismo z sądu\". Jeśli masz problem z umową — \"Sprawa z umową\". A jeśli naprawdę nic nie pasuje — \"Inne\" i opisz swoją sytuację.", suggestions: ["A jeśli pasuje do dwóch kategorii?", "Co to zmienia w analizie?"] };
+    return { text: "Nie martw się! Wybierz tę, która najbardziej pasuje do Twojej sytuacji. Jeśli np. masz pismo z sądu — wybierz \"Mam pismo z sądu\". Jeśli masz problem z umową — \"Sprawa z umową\". A jeśli naprawdę nic nie pasuje — \"Inne\" i opisz swoją sytuację.", suggestions: ["A jeśli pasuje do dwóch kategorii?", "Co to zmienia w analizie?"] };
   if (has("pasuje do dwóch") || has("dwie kategori"))
-    return { text: "Wybierz tę kategorię, która opisuje Twój GŁÓWNY problem. Np. jeśli dostałeś nakaz zapłaty w sprawie z umową — wybierz \"Pismo z sądu\" bo najważniejszy jest teraz termin na sprzeciw. W opisie sytuacji wspomnij o drugim aspekcie — analiza uwzględni oba.", suggestions: ["Ile mam czasu na reakcję?", "Co jeśli termin minął?"] };
+    return { text: "Wybierz tę kategorię, która opisuje Twój GŁÓWNY problem. Np. jeśli nakaz zapłaty dotyczy sprawy z umową — wybierz \"Pismo z sądu\" bo najważniejszy jest teraz termin na sprzeciw. W opisie sytuacji wspomnij o drugim aspekcie — analiza uwzględni oba.", suggestions: ["Ile mam czasu na reakcję?", "Co jeśli termin minął?"] };
   if (has("żadna nie pasuje") || has("zadna nie pasuje"))
     return { text: "Wybierz \"Inne — opiszę swoją sprawę\" na dole listy. W opisie wyjaśnij dokładnie co się stało — nasz system dopasuje analizę do Twojej sytuacji niezależnie od kategorii.", suggestions: ["Jak szczegółowo opisać?", "Ile to będzie kosztować?"] };
   if (has("wpływa na cenę") || has("wplywa na cene"))
@@ -161,7 +161,7 @@ function getResponse(input: string): { text: string; suggestions: string[] } {
   if (has("ile to będzie kosztować") || has("ile to kosztuje") || has("jaki to koszt"))
     return { text: "Cena zależy od wybranego pakietu — od 149 zł do 549 zł. Dokładną kwotę zobaczysz w kroku Zamówienie, zanim zapłacisz. Bez ukrytych kosztów.", suggestions: ["Który pakiet wybrać?", "Co zawiera Pakiet Sprawy?"] };
   if (has("termin biegnie") || has("od doręczenia") || has("od kiedy liczyć"))
-    return { text: "Tak — terminy procesowe biegną od dnia doręczenia pisma. Jeśli odebrałeś osobiście — od tego dnia. Jeśli było awizo — liczy się data odbioru z poczty (lub upływ 14-dniowego terminu awizowania). Jeśli e-Sąd — od momentu zalogowania do systemu.", suggestions: ["Co jeśli termin minął?", "Ile mam czasu na sprzeciw?"] };
+    return { text: "Tak — terminy procesowe biegną od dnia doręczenia pisma. Przy odbiorze osobistym — od tego dnia. Jeśli było awizo — liczy się data odbioru z poczty (lub upływ 14-dniowego terminu awizowania). Jeśli e-Sąd — od momentu zalogowania do systemu.", suggestions: ["Co jeśli termin minął?", "Ile mam czasu na sprzeciw?"] };
   if (has("muszę podać kwotę") || has("czy kwota"))
     return { text: "Podanie kwoty nie jest obowiązkowe, ale bardzo pomaga w analizie — pozwala nam ocenić proporcjonalność roszczeń i dobrać odpowiednią strategię. Wpisz orientacyjną kwotę jeśli ją znasz.", suggestions: ["Co jeśli nie znam kwoty?", "Dalej do następnego kroku"] };
   if (has("kto ma dostęp") || has("dostęp do danych") || has("dostęp do moich"))
@@ -169,7 +169,7 @@ function getResponse(input: string): { text: string; suggestions: string[] } {
   if (has("co to zmienia") || has("zmienia w analizie"))
     return { text: "Wybór kategorii wpływa na to, jakie pytania zobaczysz w wywiadzie i jak będzie przeprowadzona analiza. System dostosowuje głębokość i kierunek analizy do rodzaju sprawy. Cena zależy od pakietu, nie od kategorii.", suggestions: ["Który pakiet wybrać?"] };
   if (has("dalej") && (has("krok") || has("dokumentów") || has("bez")))
-    return { text: "Możesz przejść dalej — kliknij przycisk \"Dalej\" na dole formularza. Jeśli widzisz, że przycisk nie działa — sprawdź czy wypełniłeś wymagane pola (oznaczone *).", suggestions: ["Które pola są wymagane?"] };
+    return { text: "Możesz przejść dalej — kliknij przycisk \"Dalej\" na dole formularza. Jeśli widzisz, że przycisk nie działa — sprawdź, czy wymagane pola są wypełnione (oznaczone *).", suggestions: ["Które pola są wymagane?"] };
   if (has("ile mam czasu") || has("czas na reakcję") || has("czas na sprzeciw"))
     return { text: "Kluczowe terminy:\n\n• Sprzeciw od nakazu zapłaty: **14 dni**\n• Odpowiedź na pozew: **14 dni**\n• Zażalenie: **7 dni**\n• Apelacja: **14 dni** od uzasadnienia\n• Odwołanie od wypowiedzenia: **21 dni**\n\nTermin biegnie od dnia doręczenia pisma.", suggestions: ["Co jeśli termin minął?", "Czy termin biegnie od doręczenia?"] };
   if (has("wydrukować") || has("drukować"))

@@ -37,7 +37,7 @@ export default function FAQSection() {
               Częste pytania
             </h2>
             <p className="text-sm text-[var(--color-text-secondary)] mb-6">
-              Nie znalazłeś odpowiedzi? Zapytaj — jesteśmy dostępni całą dobę.
+              Brak odpowiedzi na Twoje pytanie? Zapytaj — jesteśmy dostępni całą dobę.
             </p>
             <div className="space-y-3">
               <button

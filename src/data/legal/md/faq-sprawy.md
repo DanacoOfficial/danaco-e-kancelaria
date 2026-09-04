@@ -4,17 +4,17 @@
 
 Analizujemy sprawy z zakresu prawa cywilnego, karnego, administracyjnego, gospodarczego i pracowniczego. To obejmuje większość problemów prawnych z jakimi spotykają się osoby fizyczne — od wezwań do zapłaty po umowy, od spraw pracowniczych po problemy z nieruchomościami.
 
-### Dostałem nakaz zapłaty — możecie pomóc?
+### Mam nakaz zapłaty — możecie pomóc?
 
 Tak. Nakaz zapłaty (to pismo z sądu, w którym sąd nakazuje Ci zapłacić określoną kwotę) to jeden z najczęstszych problemów z jakimi trafiają do nas klienci. Przeanalizujemy czy nakaz jest zasadny, sprawdzimy czy nie przedawnił się dług, zbadamy czy wierzyciel ma prawo żądać tej kwoty i przygotujemy sprzeciw do złożenia w sądzie. Pamiętaj: na sprzeciw masz 14 dni od odebrania nakazu.
 
-### Dostałem pozew — co robić?
+### Mam pozew — co robić?
 
 Złóż zlecenie jak najszybciej. Przeanalizujemy pozew, ocenimy Twoją pozycję i przygotujemy odpowiedź na pozew. Termin na odpowiedź jest wskazany w piśmie z sądu — zazwyczaj 14 dni. Im szybciej złożysz zlecenie, tym więcej czasu zostanie na działanie.
 
 ### Chcę złożyć apelację od wyroku — możecie pomóc?
 
-Tak. Przeanalizujemy wyrok, sprawdzimy czy są podstawy do zaskarżenia (czyli powody, dla których sąd wyższej instancji mógłby zmienić wyrok) i przygotujemy apelację. Na apelację od wyroku sądu rejonowego masz zazwyczaj 14 dni od daty doręczenia wyroku z uzasadnieniem. Jeśli nie złożyłeś jeszcze wniosku o uzasadnienie — masz na to 7 dni od ogłoszenia wyroku.
+Tak. Przeanalizujemy wyrok, sprawdzimy czy są podstawy do zaskarżenia (czyli powody, dla których sąd wyższej instancji mógłby zmienić wyrok) i przygotujemy apelację. Na apelację od wyroku sądu rejonowego masz zazwyczaj 14 dni od daty doręczenia wyroku z uzasadnieniem. Jeśli wniosek o uzasadnienie nie został jeszcze złożony — masz na to 7 dni od ogłoszenia wyroku.
 
 ### Mam problem z umową — możecie sprawdzić?
 
@@ -32,13 +32,13 @@ Złóż zlecenie. Przeanalizujemy sytuację i przygotujemy wezwanie do zapłaty 
 
 Tak. Sprawy najmu to częsty temat. Analizujemy problemy z kaucją (gdy wynajmujący nie chce jej zwrócić), z wypowiedzeniem umowy (gdy jest bezprawne lub z naruszeniem terminu), z podwyżką czynszu, z naprawami i odpowiedzialnością za szkody, z eksmisją i z lokatorami którzy nie płacą.
 
-### Dostałem mandat lub wezwanie na policję — możecie pomóc?
+### Mam mandat lub wezwanie na policję — możecie pomóc?
 
 Tak, w zakresie spraw o wykroczenia. Przeanalizujemy czy mandat jest zasadny i jakie masz opcje — odmowa przyjęcia mandatu, wniosek o uchylenie, odwołanie do sądu. Przy wezwaniu na przesłuchanie — wyjaśnimy Twoje prawa i na co uważać.
 
 ### Sprawa spadkowa — przyjąć czy odrzucić spadek?
 
-Przeanalizujemy co wchodzi w skład spadku i jakie są konsekwencje przyjęcia (wprost lub z dobrodziejstwem inwentarza — czyli z ograniczeniem odpowiedzialności za długi) oraz odrzucenia. Na odrzucenie spadku masz 6 miesięcy od dnia, w którym dowiedziałeś się o powołaniu do spadku. To termin nieprzekraczalny.
+Przeanalizujemy co wchodzi w skład spadku i jakie są konsekwencje przyjęcia (wprost lub z dobrodziejstwem inwentarza — czyli z ograniczeniem odpowiedzialności za długi) oraz odrzucenia. Na odrzucenie spadku masz 6 miesięcy od dnia, w którym dotarła informacja o powołaniu do spadku. To termin nieprzekraczalny.
 
 ### Kupuję nieruchomość — możecie sprawdzić umowę?
 

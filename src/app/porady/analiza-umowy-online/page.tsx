@@ -526,7 +526,7 @@ export default function AnalizaUmowyOnlinePage() {
                     className="text-base leading-relaxed"
                     style={{ color: "var(--color-text-secondary)" }}
                   >
-                    Pamiętaj: nawet jeśli podpisałeś umowę zawierającą
+                    Pamiętaj: nawet po podpisaniu umowy zawierającą
                     klauzulę abuzywną, nie jesteś nią związany. Możesz
                     powołać się na jej nieważność w każdym momencie — także
                     w trakcie postępowania sądowego. Sąd ma obowiązek badać

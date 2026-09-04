@@ -616,7 +616,7 @@ export default function WindykacjaJakSieBronicPage() {
                       color: "var(--color-text-primary)",
                     }}
                   >
-                    Dostałeś wezwanie od Kruka, Ultimo, Intrum albo EOS?
+                    Masz wezwanie od Kruka, Ultimo, Intrum albo EOS?
                   </h2>
                   <p
                     className="text-base leading-relaxed mb-4"

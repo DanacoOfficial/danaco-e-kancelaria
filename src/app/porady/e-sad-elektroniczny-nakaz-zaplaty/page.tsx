@@ -27,7 +27,7 @@ import SekcjaFaq from "@/components/seo/SekcjaFaq";
 export const metadata: Metadata = {
   title: "Czym jest e-Sąd i elektroniczny nakaz zapłaty",
   description:
-    "e-Sąd w Lublinie i elektroniczne postępowanie upominawcze (EPU) — jak działa, co zrobić gdy dostałeś nakaz zapłaty, jak wnieść sprzeciw i uniknąć egzekucji komorniczej. Art. 505(28)-505(39) KPC.",
+    "e-Sąd w Lublinie i elektroniczne postępowanie upominawcze (EPU) — jak działa, co zrobić, gdy przychodzi nakaz zapłaty, jak wnieść sprzeciw i uniknąć egzekucji komorniczej. Art. 505(28)-505(39) KPC.",
   keywords: [
     "e-sąd Lublin",
     "elektroniczny nakaz zapłaty",
@@ -47,7 +47,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Czym jest e-Sąd i elektroniczny nakaz zapłaty",
     description:
-      "Dostałeś nakaz zapłaty z Sądu Rejonowego Lublin-Zachód? Wyjaśniamy jak działa EPU, jak wnieść sprzeciw i co robić, gdy roszczenie jest przedawnione.",
+      "Masz nakaz zapłaty z Sądu Rejonowego Lublin-Zachód? Wyjaśniamy jak działa EPU, jak wnieść sprzeciw i co robić, gdy roszczenie jest przedawnione.",
     url: "https://e-kancelaria.app/porady/e-sad-elektroniczny-nakaz-zaplaty",
     siteName: "e-kancelaria.app",
     locale: "pl_PL",
@@ -125,7 +125,7 @@ const faqSchema = {
       name: "Ile mam czasu na sprzeciw od nakazu z e-Sądu?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "14 dni od doręczenia nakazu zapłaty (art. 505(36) § 1 KPC). Termin biegnie od dnia skutecznego doręczenia — również wtedy, gdy listonosz zostawił drugie awizo, a Ty nie odebrałeś przesyłki (tzw. fikcja doręczenia z art. 139 KPC). Sprzeciw wnosi się na piśmie do Sądu Rejonowego Lublin-Zachód w Lublinie, VI Wydziału Cywilnego.",
+        text: "14 dni od doręczenia nakazu zapłaty (art. 505(36) § 1 KPC). Termin biegnie od dnia skutecznego doręczenia — również wtedy, gdy listonosz zostawił drugie awizo, a przesyłka nie została odebrana (tzw. fikcja doręczenia z art. 139 KPC). Sprzeciw wnosi się na piśmie do Sądu Rejonowego Lublin-Zachód w Lublinie, VI Wydziału Cywilnego.",
       },
     },
     {
@@ -317,11 +317,11 @@ export default function ESadElektronicznyNakazZaplatyPage() {
                 className="text-lg leading-relaxed"
                 style={{ color: "var(--color-text-light-secondary)" }}
               >
-                Dostałeś pismo z{" "}
+                Masz pismo z{" "}
                 <strong style={{ color: "var(--color-brand-gold)" }}>
                   Sądu Rejonowego Lublin-Zachód w Lublinie, VI Wydziału Cywilnego
                 </strong>
-                , a nigdy w Lublinie nie byłeś? To elektroniczny nakaz zapłaty
+                , a z Lublinem nie masz nic wspólnego? To elektroniczny nakaz zapłaty
                 z EPU. Masz 14 dni, żeby wnieść bezpłatny sprzeciw — w
                 przeciwnym razie nakaz się uprawomocni i trafi do komornika.
                 Wyjaśniamy, jak działa ten system i co zrobić, żeby się obronić.
@@ -779,7 +779,7 @@ export default function ESadElektronicznyNakazZaplatyPage() {
                       color: "var(--color-text-light)",
                     }}
                   >
-                    Dostałeś nakaz zapłaty z e-Sądu w Lublinie?
+                    Masz nakaz zapłaty z e-Sądu w Lublinie?
                   </h3>
                   <p
                     className="text-base leading-relaxed mb-6"
@@ -1091,7 +1091,7 @@ export default function ESadElektronicznyNakazZaplatyPage() {
                       color: "var(--color-text-primary)",
                     }}
                   >
-                    Jak działać krok po kroku gdy dostałeś nakaz z e-Sądu
+                    Jak działać krok po kroku, gdy przychodzi nakaz z e-Sądu
                   </h2>
                   <div className="space-y-5">
                     {[
@@ -1201,7 +1201,7 @@ export default function ESadElektronicznyNakazZaplatyPage() {
                       },
                       {
                         label: "Brak zawiadomienia o cesji — art. 512 KC",
-                        desc: "Do czasu zawiadomienia spełnienie świadczenia do rąk poprzedniego wierzyciela zwalnia dłużnika. Jeśli wpłaciłeś pieniądze poprzedniemu wierzycielowi, nie wiedząc o cesji — to skuteczna zapłata.",
+                        desc: "Do czasu zawiadomienia spełnienie świadczenia do rąk poprzedniego wierzyciela zwalnia dłużnika. Jeśli wpłata trafiła do poprzedniego wierzyciela, nie wiedząc o cesji — to skuteczna zapłata.",
                       },
                       {
                         label: "Brak dowodów wysokości roszczenia",
@@ -1411,7 +1411,7 @@ export default function ESadElektronicznyNakazZaplatyPage() {
                   >
                     Nakaz z e-Sądu to wyścig z czasem — 14 dni, a stawką jest
                     często kilka tysięcy złotych plus koszty egzekucji. Platforma
-                    przeprowadzi Cię przez pytania (co dostałeś, kiedy, od kogo),
+                    przeprowadzi Cię przez pytania (co przyszło, kiedy, od kogo),
                     zweryfikuje ryzyko przedawnienia i wad cesji, a następnie
                     przygotuje kompletny sprzeciw gotowy do wysyłki listem
                     poleconym.

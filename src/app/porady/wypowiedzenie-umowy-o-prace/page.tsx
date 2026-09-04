@@ -24,7 +24,7 @@ import PomocPrawnaWMiescie from "@/components/seo/PomocPrawnaWMiescie";
 export const metadata: Metadata = {
   title: "Wypowiedzenie umowy o pracę — prawa pracownika",
   description:
-    "Dostałeś wypowiedzenie? Masz 21 dni na odwołanie do sądu pracy. Sprawdź prawa pracownika i dowiedz się, kiedy zwolnienie jest niezgodne z prawem.",
+    "Wypowiedzenie z pracy? Masz 21 dni na odwołanie do sądu pracy. Sprawdź prawa pracownika i dowiedz się, kiedy zwolnienie jest niezgodne z prawem.",
   keywords: [
     "wypowiedzenie umowy o pracę",
     "odwołanie od wypowiedzenia",
@@ -70,7 +70,7 @@ const articleSchema = {
   "@type": "Article",
   headline: "Wypowiedzenie umowy o pracę — prawa pracownika",
   description:
-    "Dostałeś wypowiedzenie umowy o pracę? Masz 21 dni na odwołanie do sądu pracy. Sprawdź swoje prawa i dowiedz się kiedy wypowiedzenie jest niezgodne z prawem.",
+    "Wypowiedzenie umowy o pracę? Masz 21 dni na odwołanie do sądu pracy. Sprawdź swoje prawa i dowiedz się kiedy wypowiedzenie jest niezgodne z prawem.",
   datePublished: "2026-04-16T00:00:00+02:00",
   dateModified: DATA_STANU,
   author: {
@@ -284,7 +284,7 @@ export default function WypowiedzenieUmowyOPracePage() {
                 className="text-lg leading-relaxed"
                 style={{ color: "var(--color-text-light-secondary)" }}
               >
-                Dostałeś wypowiedzenie? Masz{" "}
+                Wypowiedzenie z pracy? Masz{" "}
                 <strong style={{ color: "var(--color-brand-gold)" }}>
                   21 dni na odwołanie
                 </strong>{" "}
@@ -578,7 +578,7 @@ export default function WypowiedzenieUmowyOPracePage() {
                       {
                         num: "01",
                         title: "Ustal datę doręczenia wypowiedzenia",
-                        desc: "Sprawdź, kiedy dokładnie otrzymałeś wypowiedzenie — podpis na kopii, data odbioru listu poleconego, data wręczenia w obecności świadków. Od tego dnia liczysz 21 dni kalendarzowych. Wpisz datę graniczną w kalendarzu i ustaw przypomnienie na 3 dni przed terminem.",
+                        desc: "Sprawdź, kiedy dokładnie doręczono Ci wypowiedzenie — podpis na kopii, data odbioru listu poleconego, data wręczenia w obecności świadków. Od tego dnia liczysz 21 dni kalendarzowych. Wpisz datę graniczną w kalendarzu i ustaw przypomnienie na 3 dni przed terminem.",
                       },
                       {
                         num: "02",

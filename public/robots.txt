@@ -4,6 +4,8 @@ Disallow: /api/
 Disallow: /wynik/
 Disallow: /przepisy/szukaj
 Disallow: /przepisy/orzeczenie/
+Disallow: /*?_rsc=
+Disallow: /*&_rsc=
 
 # Sitemap index — wskazuje 5 segmentow (statyczne, porady, miasta, uslugi, przepisy)
 Sitemap: https://e-kancelaria.app/sitemap-index.xml

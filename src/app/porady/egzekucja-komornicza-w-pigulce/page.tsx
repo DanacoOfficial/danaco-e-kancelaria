@@ -919,7 +919,7 @@ export default function EgzekucjaKomorniczaPage() {
                         className="text-sm leading-relaxed"
                         style={{ color: "var(--color-text-secondary)" }}
                       >
-                        Liczysz od dnia dokonania czynności (jeśli byłeś obecny) albo od dnia zawiadomienia. Spóźnienie = utrata prawa. Wyjątkowo można wnioskować o przywrócenie terminu (art. 168 KPC) — ale tylko w uzasadnionych przypadkach.
+                        Liczysz od dnia dokonania czynności (przy Twojej obecności) albo od dnia zawiadomienia. Spóźnienie = utrata prawa. Wyjątkowo można wnioskować o przywrócenie terminu (art. 168 KPC) — ale tylko w uzasadnionych przypadkach.
                       </p>
                     </div>
                   </div>
@@ -1199,7 +1199,7 @@ export default function EgzekucjaKomorniczaPage() {
                       color: "var(--color-text-primary)",
                     }}
                   >
-                    Co robić, gdy dostałeś zawiadomienie od komornika
+                    Co robić, gdy przychodzi zawiadomienie od komornika
                   </h2>
 
                   <div className="space-y-5">

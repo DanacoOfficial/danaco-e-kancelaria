@@ -54,7 +54,7 @@ export const precedensy: PrecedensCase[] = [
     reasoning:
       "Sąd Najwyższy przyjął, że czynności banku związane z wystawieniem BTE (uprawnienie wyłącznie bankowe na mocy art. 96-97 Prawa bankowego sprzed 2016 r.) nie przerywają przedawnienia wobec podmiotu, który nie jest bankiem. Cesjonariusz niebędący bankiem nie może korzystać z uprawnień, które przysługiwały wyłącznie zbywcy. Samo nabycie wierzytelności nie przenosi na nabywcę skutków procesowych czynności zarezerwowanych dla banku.",
     practicalImplications: [
-      "Jeśli dostałeś nakaz zapłaty od firmy windykacyjnej lub funduszu sekurytyzacyjnego, a pierwotny wierzyciel był bankiem — zweryfikuj daty. Wniosek banku o klauzulę BTE nie przerywa biegu przedawnienia wobec obecnego powoda.",
+      "Jeśli nakaz zapłaty pochodzi od firmy windykacyjnej lub funduszu sekurytyzacyjnego, a pierwotny wierzyciel był bankiem — zweryfikuj daty. Wniosek banku o klauzulę BTE nie przerywa biegu przedawnienia wobec obecnego powoda.",
       "Zarzut przedawnienia to jedna z najskuteczniejszych strategii obrony w sprzeciwie od nakazu zapłaty z tytułu cesji bankowej. Linia orzecznicza konsekwentna od 2019 r.",
       "W obliczeniu terminu 3-letniego (art. 118 KC) liczy się data wymagalności pierwotna — BEZ przerwań z wniosków banku o BTE.",
     ],

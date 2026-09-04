@@ -515,7 +515,7 @@ export default function LegalAtlasPage() {
                   className="text-3xl md:text-4xl font-bold font-display mb-4"
                   style={{ color: "var(--color-text-light)" }}
                 >
-                  Trafiłeś do sądu w jednym z województw wysokiego ryzyka?
+                  Masz sprawę w sądzie w jednym z województw wysokiego ryzyka?
                 </h2>
                 <p className="text-lg mb-8" style={{ color: "var(--color-text-light-secondary)" }}>
                   Twoja analiza uwzględni linię orzeczniczą dokładnie Twojego sądu — nie ogólnopolski

@@ -2,7 +2,7 @@ import type { Headline } from "@/types";
 
 export const headlines: Headline[] = [
   {
-    main: "Dostałeś pismo z sądu?",
+    main: "Masz pismo z sądu?",
     accent: "Przygotujemy odpowiedź.",
     desc: "Pełna analiza prawna, strategia działania i gotowe pismo — w ciągu minut, bez wychodzenia z domu.",
   },

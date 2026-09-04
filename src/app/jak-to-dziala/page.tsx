@@ -666,7 +666,7 @@ export default function HowItWorksPage() {
                   Pytania o proces
                 </h2>
                 <p className="text-lg text-[var(--color-text-secondary)] leading-relaxed mb-8">
-                  Nie znalazłeś odpowiedzi? Napisz do nas — jesteśmy dostępni całą dobę.
+                  Brak odpowiedzi na Twoje pytanie? Napisz do nas — jesteśmy dostępni całą dobę.
                 </p>
                 <div className="space-y-3">
                   <Link

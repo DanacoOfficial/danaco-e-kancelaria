@@ -98,7 +98,7 @@ const caseTypes: GridCaseType[] = [
     icon: Gavel,
     title: "Inne sprawy prawne",
     desc: "Ochrona dóbr osobistych, mediacje, prawo administracyjne, skargi, wnioski",
-    details: "Nie znalazłeś swojej kategorii? Opisz sprawę własnymi słowami — nasz system przeanalizuje ją niezależnie od kategorii i znajdzie odpowiednie przepisy oraz orzecznictwo.",
+    details: "Nie ma tu Twojej kategorii? Opisz sprawę własnymi słowami — nasz system przeanalizuje ją niezależnie od kategorii i znajdzie odpowiednie przepisy oraz orzecznictwo.",
     examples: ["Ochrona dóbr osobistych", "Skarga do WSA", "Wniosek o mediację"],
   },
 ];

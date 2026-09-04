@@ -255,7 +255,7 @@ export const cityProfiles: Record<string, CityProfile> = {
           "Rozwód orzeka wyłącznie Sąd Okręgowy w Krakowie, wydział cywilny-rodzinny, w kompleksie przy ul. Przy Rondzie 7. Właściwość ustala się według ostatniego wspólnego miejsca zamieszkania małżonków, o ile jedno z nich nadal tam mieszka. Sprawa zgodna, bez orzekania o winie i bez sporu o dzieci, kończy się zwykle na jednej rozprawie. Spór o winę wydłuża rzecz o kolejne rozprawy i postępowanie dowodowe ze świadków.",
       },
       {
-        question: "Dostałem nakaz z sądu w Krakowie — co zrobić najpierw?",
+        question: "Mam nakaz z sądu w Krakowie — co zrobić najpierw?",
         answer:
           "Najpierw sprawdzić datę doręczenia i sygnaturę. Oznaczenie Nc-e oznacza elektroniczne postępowanie upominawcze prowadzone przez Sąd Rejonowy Lublin-Zachód, a nie sąd krakowski — wtedy sprzeciw idzie do Lublina. Oznaczenie Nc bez litery e oznacza sąd krakowski przy ul. Przy Rondzie 7 i tam trafia sprzeciw. Sprzeciw w postępowaniu upominawczym nie wymaga opłaty i wystarczy, że zaprzecza roszczeniu; zarzuty można rozwinąć w dalszym piśmie.",
       },
@@ -290,7 +290,7 @@ export const cityProfiles: Record<string, CityProfile> = {
           "Sąd Okręgowy w Krakowie wyznacza pierwszą rozprawę zwykle po kilku miesiącach od wpływu pozwu. Rozwód zgodny, bez orzekania o winie i bez sporu o dzieci, kończy się często na jednej rozprawie. Spór o winę wymaga świadków, a spór o władzę rodzicielską — opinii Opiniodawczego Zespołu Sądowych Specjalistów, na którą czeka się kilka miesięcy. Przy jednym z małżonków za granicą sąd może przesłuchać go zdalnie. Opłata od pozwu wynosi 600 zł.",
       },
       {
-        question: "Dostałem nakaz zapłaty z sądu w Krakowie od funduszu, o którym nigdy nie słyszałem — co robić?",
+        question: "Mam nakaz zapłaty z sądu w Krakowie od funduszu, o którym nigdy nie słyszałem — co robić?",
         answer:
           "W sprzeciwie, wnoszonym w dwa tygodnie od doręczenia (art. 480² § 2 KPC), warto zażądać dowodu nabycia wierzytelności — umowy cesji z wykazem, w którym jest ta konkretna umowa — oraz podnieść przedawnienie: dla kredytu konsumenckiego trzy lata od wymagalności każdej raty, do końca roku kalendarzowego (art. 118 KC). Fundusze często dysponują tylko wyciągiem z ksiąg, który od 2013 r. nie jest dokumentem urzędowym. Sprzeciw w postępowaniu upominawczym jest wolny od opłaty.",
       },
@@ -495,7 +495,7 @@ export const cityProfiles: Record<string, CityProfile> = {
       "Opłata sądowa od sprzeciwu od nakazu zapłaty wynosi 3/4 opłaty od pozwu (art. 19 ust. 2 pkt 1 u.k.s.c.). Przy WPS 10 000 zł — opłata 750 zł. Wniosek o ogłoszenie upadłości konsumenckiej — opłata stała 30 zł, wynagrodzenie syndyka pokrywa Skarb Państwa, jeśli dłużnik nie ma majątku. Stawka minimalna pełnomocnika w sprawach o upadłość konsumencką — 2 880 zł. Pomoc prawna online w e-kancelaria.app: analiza od 149 zł, gotowy sprzeciw od 399 zł.",
     faqs: [
       {
-        question: "Dostałem nakaz zapłaty z KRUK/EOS/ULTIMO — co robić?",
+        question: "Mam nakaz zapłaty z KRUK/EOS/ULTIMO — co robić?",
         answer:
           "Termin na wniesienie sprzeciwu od nakazu zapłaty wynosi 2 tygodnie od doręczenia — jest to termin ZAWITY, nieprzywracalny. W sprzeciwie należy podnieść wszystkie zarzuty (przedawnienie, nieistnienie wierzytelności, nieskuteczność cesji, brak legitymacji procesowej cesjonariusza). W Łodzi linia orzecznicza jest korzystna dla dłużników, gdy wierzytelność pochodzi z umowy pożyczki pozabankowej zawartej przed 2020 r. — wiele klauzul uznaje się za abuzywne.",
       },
@@ -659,7 +659,7 @@ export const cityProfiles: Record<string, CityProfile> = {
           "Przedsiębiorstwo założone w trakcie małżeństwa ze środków wspólnych wchodzi do majątku wspólnego, nawet jeśli zarejestrowane jest na jedno z małżonków. Udziały w spółce nabyte za wspólne pieniądze też są wspólne, choć wspólnikiem pozostaje ten, kto je objął. Po rozwodzie orzeczonym przez Sąd Okręgowy w Poznaniu podział majątku przeprowadza sąd rejonowy — wycenę firmy robi biegły. Małżonek, który wnosił nakłady z majątku osobistego, może żądać ich zwrotu (art. 45 KRO).",
       },
       {
-        question: "Dostałem nakaz zapłaty z Poznania za zamówienie, które zwróciłem — jak się bronić?",
+        question: "Mam nakaz zapłaty z Poznania za zamówienie, które zwróciłem — jak się bronić?",
         answer:
           "W sprzeciwie (dwa tygodnie od doręczenia, art. 480² § 2 KPC, bez opłaty w postępowaniu upominawczym) trzeba wykazać odstąpienie od umowy zawartej na odległość — konsument ma na nie 14 dni, a sprzedawca zwraca zapłatę w 14 dni od otrzymania oświadczenia (ustawa o prawach konsumenta). Dowodem jest potwierdzenie wysłania oświadczenia i nadania przesyłki zwrotnej. Sprawa po sprzeciwie toczy się przed sądem rejonowym w Poznaniu; sąd z urzędu bada też, czy roszczenie wobec konsumenta nie jest przedawnione.",
       },
@@ -787,7 +787,7 @@ export const cityProfiles: Record<string, CityProfile> = {
           "Dług przedawniony istnieje, ale nie można go skutecznie dochodzić przed sądem wobec konsumenta — sąd bada przedawnienie z urzędu (art. 117 § 2¹ KC). Termin dla roszczeń z działalności gospodarczej wynosi trzy lata i upływa z końcem roku kalendarzowego (art. 118 KC). Ostrożnie z uznaniem długu: podpisanie ugody, częściowa wpłata albo prośba o rozłożenie na raty przerywa bieg przedawnienia. Windykator nie ma uprawnień komornika — nie może zajmować konta ani wchodzić do mieszkania.",
       },
       {
-        question: "Dostałem nakaz zapłaty z sądu w Gdańsku — ile mam czasu na sprzeciw?",
+        question: "Mam nakaz zapłaty z sądu w Gdańsku — ile mam czasu na sprzeciw?",
         answer:
           "Dwa tygodnie od doręczenia nakazu (art. 480² § 2 KPC). Sprzeciw w postępowaniu upominawczym jest wolny od opłaty; zarzuty od nakazu w postępowaniu nakazowym wymagają opłaty 3/4 opłaty od pozwu. Pismo składa się do sądu, który wydał nakaz — jeśli był to e-Sąd w Lublinie, po sprzeciwie sprawa trafia do sądu właściwego dla pozwanego, czyli do Gdańska. W sprzeciwie trzeba podnieść wszystkie zarzuty: przedawnienie, brak umowy, zawyżone odsetki. Nakaz, od którego nie wniesiono sprzeciwu, staje się prawomocny i trafia do komornika.",
       },
@@ -895,7 +895,7 @@ export const cityProfiles: Record<string, CityProfile> = {
           "Samo pismo z inkasa nie jest tytułem wykonawczym — egzekucja w Polsce wymaga orzeczenia sądu, a orzeczenie niemieckie jest wykonywane w Polsce bez osobnej procedury na podstawie rozporządzenia 1215/2012. Warto sprawdzić, według jakiego prawa liczy się przedawnienie: w Niemczech regularny termin wynosi trzy lata, w Polsce dla konsumenta również trzy lata do końca roku (art. 118 KC). Komornik w Szczecinie prowadzi egzekucję dopiero po nadaniu klauzuli wykonalności; skargę na jego czynności wnosi się w terminie tygodnia (art. 767 KPC).",
       },
       {
-        question: "Dostałem nakaz zapłaty z e-Sądu, a mieszkam w Szczecinie — gdzie składam sprzeciw?",
+        question: "Mam nakaz zapłaty z e-Sądu, a mieszkam w Szczecinie — gdzie składam sprzeciw?",
         answer:
           "Sprzeciw wnosi się do sądu, który wydał nakaz — w elektronicznym postępowaniu upominawczym jest to Sąd Rejonowy Lublin-Zachód w Lublinie. Termin wynosi dwa tygodnie od doręczenia (art. 480² § 2 KPC). Po skutecznym sprzeciwie nakaz traci moc, a powód może wnieść pozew do sądu właściwości ogólnej pozwanego, czyli do sądu rejonowego w Szczecinie. Sprzeciw w EPU nie wymaga uzasadnienia ani opłaty, ale w dalszym postępowaniu warto od razu podnieść przedawnienie i zakwestionować wysokość roszczenia.",
       },
@@ -1103,7 +1103,7 @@ Object.assign(cityProfiles, {
       "Sprzeciw od nakazu zapłaty z EPU jest wolny od opłaty. Po skutecznym sprzeciwie e-Sąd umarza postępowanie, a powód ma trzy miesiące na wniesienie pozwu do sądu właściwości ogólnej pozwanego — wtedy opłata uiszczona w EPU zalicza się na poczet opłaty od nowego pozwu (art. 505³⁷ KPC). Sprawa o dopłaty ARiMR — opłata 5% wartości spornej (np. spór o 50 000 zł = 2 500 zł). Wniosek o stwierdzenie nabycia gospodarstwa rolnego — 100 zł + ewentualnie wycena gruntu przez biegłego (3 000–6 000 zł). Pomoc prawna online w e-kancelaria.app od 149 zł.",
     faqs: [
       {
-        question: "Dostałem nakaz zapłaty z e-Sądu w Lublinie — jak wnieść sprzeciw?",
+        question: "Mam nakaz zapłaty z e-Sądu w Lublinie — jak wnieść sprzeciw?",
         answer:
           "Sprzeciw wnosi się elektronicznie przez Portal Informacyjny Sądów Powszechnych lub portal e-Sądu (epu.ms.gov.pl), w terminie 2 tygodni od doręczenia nakazu. Sprzeciw nie musi zawierać zarzutów ani uzasadnienia — wystarczy zaznaczyć „wnoszę sprzeciw od nakazu zapłaty”. Po skutecznym sprzeciwie sprawa zostaje przekazana do sądu właściwego dla miejsca zamieszkania pozwanego, gdzie odbędzie się pełny proces.",
       },
@@ -1571,7 +1571,7 @@ Object.assign(cityProfiles, {
           "Sąd Rejonowy w Toruniu przy ul. Fosa Staromiejska 12/14 przy roszczeniach do stu tysięcy złotych, powyżej tej wartości Sąd Okręgowy w Toruniu. Sygnatura z oznaczeniem Nc-e wskazuje Sąd Rejonowy Lublin-Zachód, który prowadzi elektroniczne postępowanie upominawcze dla całego kraju — wtedy pierwsze pismo idzie do Lublina, choćby obie strony mieszkały w Toruniu. Dwa tygodnie liczy się od doręczenia, nie od daty orzeczenia.",
       },
       {
-        question: "Dostałem nakaz zapłaty w Toruniu — czy sprzeciw coś kosztuje i co w nim napisać?",
+        question: "Mam nakaz zapłaty w Toruniu — czy sprzeciw coś kosztuje i co w nim napisać?",
         answer:
           "Sprzeciw od nakazu w postępowaniu upominawczym jest wolny od opłaty; wnosi się go w dwa tygodnie od doręczenia (art. 480² § 2 KPC) do sądu, który wydał nakaz. Trzeba w nim wskazać, czy zaskarża się nakaz w całości czy w części, oraz podnieść zarzuty: przedawnienie, brak dowodu istnienia umowy, brak legitymacji nabywcy wierzytelności, zawyżone odsetki. Po sprzeciwie sąd — dla mieszkańca Torunia sąd rejonowy w Toruniu — wyznacza rozprawę i rozpoznaje sprawę od nowa.",
       },
@@ -1800,7 +1800,7 @@ Object.assign(cityProfiles, {
           "Sąd Okręgowy w Radomiu — właściwy, gdy małżonkowie mieli tu ostatnie wspólne miejsce zamieszkania i choć jedno z nich nadal mieszka w okręgu (art. 41 KPC). Opłata od pozwu wynosi 600 zł; przy rozwodzie bez orzekania o winie połowa wraca po uprawomocnieniu wyroku. Rozwód zgodny kończy się zwykle na pierwszej rozprawie kilka miesięcy po pozwie; spór o winę albo o władzę rodzicielską wymaga świadków lub opinii biegłych i wydłuża sprawę do roku i dłużej.",
       },
       {
-        question: "Dostałem nakaz zapłaty z sądu w Radomiu — ile mam czasu i czy sprzeciw coś kosztuje?",
+        question: "Mam nakaz zapłaty z sądu w Radomiu — ile mam czasu i czy sprzeciw coś kosztuje?",
         answer:
           "Dwa tygodnie od doręczenia (art. 480² § 2 KPC). Sprzeciw od nakazu w postępowaniu upominawczym jest wolny od opłaty; zarzuty od nakazu w postępowaniu nakazowym (z weksla, uznania długu) wymagają opłaty 3/4 opłaty od pozwu. Pismo składa się do sądu, który wydał nakaz. Trzeba w nim podnieść wszystkie zarzuty: przedawnienie (trzy lata do końca roku, art. 118 KC), brak dowodu cesji, zawyżone koszty pożyczki. Po sprzeciwie sąd rejonowy w Radomiu wyznacza rozprawę.",
       },

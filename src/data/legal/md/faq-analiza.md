@@ -50,4 +50,4 @@ Analiza e-Kancelarii to opracowanie pomocnicze — pomaga Ci zrozumieć sytuacj�
 
 ### Co jeśli nie dostanę emaila z wynikiem?
 
-Sprawdź folder SPAM — czasem tam trafiamy. Jeśli po godzinie nadal nie masz wiadomości, napisz do nas z adresu który podałeś przy składaniu zlecenia. Wyślemy wynik ponownie.
+Sprawdź folder SPAM — czasem tam trafiamy. Jeśli po godzinie nadal nie masz wiadomości, napisz do nas z adresu podanego przy składaniu zlecenia. Wyślemy wynik ponownie.

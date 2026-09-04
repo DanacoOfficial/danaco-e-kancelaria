@@ -3,7 +3,7 @@ import { CheckCircle } from "lucide-react";
 
 const scenarios = [
   {
-    title: "Dostałem nakaz zapłaty",
+    title: "Mam nakaz zapłaty",
     desc: "Przyszło pismo z sądu i nie wiem co robić. Mam 14 dni na odpowiedź — pomocy.",
   },
   {

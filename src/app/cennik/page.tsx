@@ -1537,7 +1537,7 @@ export default function CennikPage() {
                   <span className="text-[var(--color-brand-gold)]">o cennik</span>
                 </h2>
                 <p className="text-base text-[var(--color-text-secondary)] leading-relaxed mb-6">
-                  Nie znalazłeś odpowiedzi? Napisz — odpiszemy w ciągu jednego dnia roboczego.
+                  Brak odpowiedzi na Twoje pytanie? Napisz — odpiszemy w ciągu jednego dnia roboczego.
                 </p>
                 <Link
                   href="mailto:support@e-kancelaria.app"

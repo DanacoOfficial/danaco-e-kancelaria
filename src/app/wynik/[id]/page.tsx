@@ -320,7 +320,7 @@ export default function WynikPage() {
                 {errorMsg ?? "Wystąpił błąd podczas analizy."}
               </p>
               <p className="text-sm text-[var(--color-text-secondary)] mb-6">
-                Jeśli opłaciłeś analizę, Twoje zgłoszenie jest bezpieczne. Spróbuj odświeżyć stronę
+                Jeśli analiza została opłacona, Twoje zgłoszenie jest bezpieczne. Spróbuj odświeżyć stronę
                 lub napisz do nas — pomożemy.
               </p>
               <div className="flex flex-col sm:flex-row items-center justify-center gap-3">

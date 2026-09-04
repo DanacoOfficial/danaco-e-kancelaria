@@ -206,7 +206,7 @@ const articles = [
     title: "Czym jest e-Sąd i elektroniczny nakaz zapłaty",
     category: "Nakaz zapłaty",
     excerpt:
-      "Dostałeś nakaz zapłaty z e-Sądu w Lublinie? Poznaj jak działa EPU, jakie masz 14 dni na reakcję i dlaczego brak odbioru pisma to pułapka.",
+      "Masz nakaz zapłaty z e-Sądu w Lublinie? Poznaj jak działa EPU, jakie masz 14 dni na reakcję i dlaczego brak odbioru pisma to pułapka.",
     readTime: "7 min",
     Icon: FileText,
     featured: false,
@@ -594,7 +594,7 @@ export default function PoradyPage() {
                 className="text-base leading-relaxed mb-8 max-w-2xl"
                 style={{ color: "var(--color-text-secondary)" }}
               >
-                Nie znalazłeś swojej sprawy? Wybierz najbliższą kategorię — platforma
+                Nie ma tu Twojej sprawy? Wybierz najbliższą kategorię — platforma
                 dopasuje analizę do Twojej konkretnej sytuacji.
               </p>
 

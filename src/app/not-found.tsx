@@ -52,7 +52,7 @@ export default function NotFound() {
               className="text-lg mb-10 max-w-md mx-auto leading-relaxed"
               style={{ color: "var(--color-text-light-secondary)" }}
             >
-              Adres który wpisałeś nie istnieje lub strona została przeniesiona.
+              Wpisany adres nie istnieje lub strona została przeniesiona.
             </p>
 
             <div className="flex flex-wrap gap-4 justify-center">

@@ -131,7 +131,7 @@ const faqSchema = {
       name: "Czy muszę odpowiadać na pytania policjanta?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Nie — zgodnie z art. 183 § 1 Kodeksu postępowania karnego masz prawo odmówić odpowiedzi na pytania, jeżeli odpowiedź mogłaby narazić Ciebie lub osobę najbliższą na odpowiedzialność karną. Obowiązkowe jest tylko podanie danych osobowych. Nie musisz tłumaczyć dokąd jedziesz, skąd wracasz, co robiłeś.",
+        text: "Nie — zgodnie z art. 183 § 1 Kodeksu postępowania karnego masz prawo odmówić odpowiedzi na pytania, jeżeli odpowiedź mogłaby narazić Ciebie lub osobę najbliższą na odpowiedzialność karną. Obowiązkowe jest tylko podanie danych osobowych. Nie musisz tłumaczyć dokąd jedziesz, skąd wracasz ani w jakim celu.",
       },
     },
     {
@@ -362,7 +362,7 @@ export default function KontrolaDrogowaPage() {
               <li className="flex gap-3">
                 <AlertTriangle size={20} className="text-[var(--color-warning)] shrink-0 mt-1" />
                 <div>
-                  <strong>Tłumaczyć dlaczego przekroczyłeś prędkość</strong> — jakiekolwiek
+                  <strong>Tłumaczyć, dlaczego doszło do przekroczenia prędkości</strong> — jakiekolwiek
                   Twoje wyjaśnienie może być użyte jako przyznanie się do winy. Możesz powiedzieć
                   „odmawiam składania wyjaśnień".
                 </div>

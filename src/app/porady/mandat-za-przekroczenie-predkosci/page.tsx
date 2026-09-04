@@ -131,7 +131,7 @@ const faqSchema = {
       name: "Kiedy warto odmówić przyjęcia mandatu?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Gdy: (1) nie jesteś pewien, czy naprawdę przekroczyłeś prędkość, (2) pomiar był wątpliwy (brak kalibracji, duża odległość, pojazd o podobnym wyglądzie), (3) zagrożenie utraty prawa jazdy (zbliżanie się do 24 punktów), (4) zarzut mógłby być niesłuszny (np. wykroczenie nie zostało popełnione przez Ciebie, tylko przez inną osobę prowadzącą). Sąd ma możliwość uznać czyn za mniejszej wagi (art. 39 KW) i odstąpić od ukarania.",
+        text: "Gdy: (1) nie masz pewności, czy prędkość naprawdę została przekroczona, (2) pomiar był wątpliwy (brak kalibracji, duża odległość, pojazd o podobnym wyglądzie), (3) zagrożenie utraty prawa jazdy (zbliżanie się do 24 punktów), (4) zarzut mógłby być niesłuszny (np. wykroczenie nie zostało popełnione przez Ciebie, tylko przez inną osobę prowadzącą). Sąd ma możliwość uznać czyn za mniejszej wagi (art. 39 KW) i odstąpić od ukarania.",
       },
     },
     {
@@ -417,7 +417,7 @@ export default function MandatPrzekroczeniePredkosciPage() {
                 className="text-2xl md:text-3xl font-bold mb-3 font-display"
                 style={{ color: "var(--color-text-light)" }}
               >
-                Odmówiłeś mandatu — potrzebujesz gotowej obrony?
+                Odmowa mandatu — potrzebujesz gotowej obrony?
               </h3>
               <p className="text-base mb-6 max-w-xl" style={{ color: "var(--color-text-light-secondary)" }}>
                 Platforma e-kancelaria.app przygotuje komplet: analizę prawną pomiaru,

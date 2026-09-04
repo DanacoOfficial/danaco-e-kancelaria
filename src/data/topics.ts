@@ -71,7 +71,7 @@ export const topics: Topic[] = [
     h1Template: "Rozwód {{city}} — pozew, koszty, gotowe pismo w 15 minut",
     titleTemplate: "Pozew o rozwód {{city}} 2026",
     descriptionTemplate:
-      "Pozew o rozwód {{city}}: opłata sądowa 600 zł, sąd okręgowy dla {{cityGenitive}}. Z orzekaniem o winie lub bez. Gotowe pismo procesowe online w 15 min, od 399 zł.",
+      "Pozew o rozwód {{city}}: opłata sądowa 600 zł, sąd okręgowy dla {{cityGenitive}}. Z orzekaniem o winie lub bez. Gotowe pismo online w 15 min, od 399 zł.",
     intro:
       "Rozwód {{city}} — sprawy rozwodowe z orzekaniem lub bez orzekania o winie trafiają do sądu okręgowego. Przygotowanie profesjonalnego pozwu o rozwód wymaga znajomości procedury, wskazania podstawy prawnej oraz prawidłowego sformułowania żądania. Platforma e-kancelaria.app analizuje sytuację faktyczną i generuje gotowe pismo procesowe zawierające petitum, komparycję, uzasadnienie oraz wykaz dowodów — w ~15 minut, bez konieczności wizyty u prawnika. Koszt: od 399 zł za gotowy pozew. Sąd właściwy miejscowo dla mieszkańców {{City}} ustala się według ostatniego wspólnego miejsca zamieszkania małżonków — co dla osób z {{cityGenitive}} w praktyce oznacza wskazanie właściwego sądu okręgowego w województwie.",
     courtType: "okregowy",
@@ -120,12 +120,12 @@ export const topics: Topic[] = [
     descriptionTemplate:
       "Nakaz zapłaty {{city}}? Masz 14 dni na sprzeciw. Analiza zarzutów (przedawnienie, brak umowy), gotowe pismo procesowe online w 15 min od 399 zł.",
     intro:
-      "Sprzeciw od nakazu zapłaty {{city}} — nakaz zapłaty w postępowaniu upominawczym (lub elektronicznym z EPU w Lublinie) to orzeczenie sądowe, które po 14 dniach staje się prawomocne i podlega egzekucji komorniczej. Jeśli mieszkasz {{city}} i odebrałeś nakaz, masz dokładnie 14 dni kalendarzowych od doręczenia na złożenie sprzeciwu. Termin jest nieprzekraczalny. Platforma e-kancelaria.app przeanalizuje nakaz, zweryfikuje roszczenie pod kątem zarzutów (przedawnienie, brak umowy, nienależne świadczenie) i wygeneruje kompletny sprzeciw z petitum, uzasadnieniem i wnioskami dowodowymi — gotowy do złożenia w sądzie rejonowym właściwym dla {{cityGenitive}} albo do wysłania listem poleconym.",
+      "Sprzeciw od nakazu zapłaty {{city}} — nakaz zapłaty w postępowaniu upominawczym (lub elektronicznym z EPU w Lublinie) to orzeczenie sądowe, które po 14 dniach staje się prawomocne i podlega egzekucji komorniczej. Jeśli mieszkasz {{city}} i masz doręczony nakaz, masz dokładnie 14 dni kalendarzowych od doręczenia na złożenie sprzeciwu. Termin jest nieprzekraczalny. Platforma e-kancelaria.app przeanalizuje nakaz, zweryfikuje roszczenie pod kątem zarzutów (przedawnienie, brak umowy, nienależne świadczenie) i wygeneruje kompletny sprzeciw z petitum, uzasadnieniem i wnioskami dowodowymi — gotowy do złożenia w sądzie rejonowym właściwym dla {{cityGenitive}} albo do wysłania listem poleconym.",
     courtType: "rejonowy",
     filingFeePln: 0,
     steps: [
       "Wgraj nakaz zapłaty (PDF lub zdjęcie telefonem) — system odczyta strony i wysokość roszczenia.",
-      "Odpowiedz na 4 pytania: z jakiego tytułu jest roszczenie, czy znasz wierzyciela, czy podpisywałeś umowę, czy otrzymywałeś wezwania.",
+      "Odpowiedz na 4 pytania: z jakiego tytułu jest roszczenie, czy znasz wierzyciela, czy była podpisana umowa, czy przychodziły wezwania.",
       "System przeanalizuje zasadność zarzutów (przedawnienie, brak umowy, nienależne świadczenie) i wygeneruje sprzeciw.",
       "Otrzymasz komplet: sprzeciw z petitum i uzasadnieniem, wnioski dowodowe, instrukcję złożenia w sądzie rejonowym.",
       "Sprzeciw NIE wymaga opłaty sądowej — wystarczy go złożyć lub wysłać listem poleconym na adres podany poniżej.",
@@ -165,7 +165,7 @@ export const topics: Topic[] = [
     h1Template: "Alimenty {{city}} — pozew o alimenty, zmiana, egzekucja",
     titleTemplate: "Pozew o alimenty {{city}} 2026",
     descriptionTemplate:
-      "Alimenty na dziecko {{city}}: pozew zwolniony z opłaty sądowej. Wyliczamy kwotę i generujemy pismo procesowe w 15 min. Sąd rodzinny dla {{cityGenitive}}. Od 399 zł.",
+      "Alimenty na dziecko {{city}}: pozew zwolniony z opłaty sądowej. Wyliczamy kwotę i przygotowujemy pismo w 15 min. Sąd rodzinny dla {{cityGenitive}}. Od 399 zł.",
     intro:
       "Alimenty {{city}} — pozew o alimenty na dziecko składa się do sądu rejonowego, wydziału rodzinnego, właściwego dla miejsca zamieszkania osoby uprawnionej (czyli dziecka). Dla mieszkańców {{cityGenitive}} oznacza to sąd rejonowy wskazany poniżej. Sprawy alimentacyjne dotyczące dzieci są zwolnione od opłaty sądowej (art. 96 ust. 1 pkt 2 UKSC) — wystarczy prawidłowo napisany pozew. Platforma e-kancelaria.app przygotuje kompletny pozew uwzględniający usprawiedliwione potrzeby dziecka (mieszkanie, wyżywienie, odzież, edukacja, opieka medyczna, rozrywka) oraz zarobkowe i majątkowe możliwości rodzica zobowiązanego. W uzasadnieniu zostaną zawarte argumenty dotyczące zmian sytuacji (urodzenie kolejnego dziecka, utrata pracy, choroba) — jeśli chodzi o zmianę wysokości już zasądzonych alimentów.",
     courtType: "rejonowy",
@@ -212,7 +212,7 @@ export const topics: Topic[] = [
     h1Template: "Windykacja {{city}} — jak się bronić, przedawnienie, komornik",
     titleTemplate: "Windykacja {{city}} — jak się bronić",
     descriptionTemplate:
-      "Windykator straszy {{city}}? Sprawdź przedawnienie (6 lat / 3 lata) i swoje prawa. Gotowa odpowiedź na wezwanie, sprzeciw od nakazu — pomoc online od 149 zł.",
+      "Windykator straszy {{city}}? Sprawdź przedawnienie (6 lat / 3 lata) i swoje prawa. Gotowa odpowiedź na wezwanie lub sprzeciw — pomoc online od 149 zł.",
     intro:
       "Windykacja {{city}} — wezwania do zapłaty od firm windykacyjnych dotyczą często roszczeń przedawnionych (6 lat ogólny, 3 lata dla świadczeń okresowych) lub cesji wierzytelności, w których firma nie dysponuje pełną dokumentacją. Platforma e-kancelaria.app analizuje podstawę prawną roszczenia, sprawdza ewentualne przedawnienie (art. 118 KC) oraz wykrywa naruszenia — nękanie, groźby, wejście do mieszkania bez zgody. Generuje profesjonalną odpowiedź na wezwanie, sprzeciw od nakazu zapłaty, a w razie egzekucji komorniczej — wniosek o umorzenie postępowania lub skargę na czynności komornika. Sprawy windykacyjne dla mieszkańców {{cityGenitive}} trafiają do sądu rejonowego wskazanego poniżej.",
     courtType: "rejonowy",
@@ -306,7 +306,7 @@ export const topics: Topic[] = [
     h1Template: "Sprawa spadkowa {{city}} — stwierdzenie nabycia spadku, dział, zachowek",
     titleTemplate: "Sprawa spadkowa {{city}} 2026",
     descriptionTemplate:
-      "Ile kosztuje sprawa spadkowa {{city}}? Stwierdzenie nabycia spadku 100 zł + analiza online 399 zł. Zachowek, dział spadku, terminy. Sąd dla {{cityGenitive}}.",
+      "Ile kosztuje sprawa spadkowa {{city}}? Stwierdzenie nabycia spadku 100 zł + analiza online 399 zł. Zachowek, dział spadku. Sąd dla {{cityGenitive}}.",
     intro:
       "Sprawa spadkowa {{city}} — sprawy spadkowe (stwierdzenie nabycia spadku, dział spadku, zachowek, odrzucenie spadku) trafiają do sądu rejonowego właściwego dla ostatniego miejsca zamieszkania spadkodawcy. Termin na odrzucenie spadku wynosi 6 miesięcy od dnia, w którym spadkobierca dowiedział się o powołaniu (art. 1015 KC) — przekroczenie oznacza przyjęcie z dobrodziejstwem inwentarza. Platforma e-kancelaria.app analizuje sytuację spadkową: dziedziczenie ustawowe lub testamentowe, zachowek dla pominiętych bliskich (art. 991 KC), podział majątku między spadkobiercami. Generuje wniosek o stwierdzenie nabycia spadku, pozew o zachowek lub wniosek o dział spadku — z kompletną argumentacją prawną. Dla {{city}} właściwy sąd rejonowy wskazany jest poniżej.",
     courtType: "rejonowy",
@@ -353,7 +353,7 @@ export const topics: Topic[] = [
     h1Template: "Pisma procesowe {{city}} — gotowy dokument online w 15 minut",
     titleTemplate: "Pisma procesowe {{city}} 2026",
     descriptionTemplate:
-      "Pisma procesowe {{city}}: pozew, sprzeciw od nakazu, apelacja, zażalenie, wniosek. Gotowy dokument online w 15 min — bez wizyty u prawnika. Od 399 zł, sąd dla {{cityGenitive}}.",
+      "Pisma procesowe {{city}}: pozew, sprzeciw od nakazu, apelacja, zażalenie, wniosek. Gotowy dokument online w 15 min, od 399 zł. Sąd dla {{cityGenitive}}.",
     intro:
       "Pisma procesowe {{city}} — każda sprawa sądowa zaczyna się od pisma. Pozew, sprzeciw od nakazu zapłaty, apelacja, zażalenie, wniosek o stwierdzenie nabycia spadku, wniosek o zwolnienie od kosztów — wszystkie podlegają rygorom formalnym z art. 126 KPC. Pismo wadliwe formalnie zostanie zwrócone, a Ty stracisz czas (a często i termin). Platforma e-kancelaria.app generuje kompletne, zgodne z procedurą pisma procesowe dla mieszkańców {{cityGenitive}} w ~15 minut. Petitum, komparycja, uzasadnienie, wykaz dowodów, wnioski formalne — wszystko gotowe do złożenia w sądzie wskazanym poniżej. Bez wizyty u prawnika, bez kosztu kancelarii liczonego za godzinę, bez czekania tygodniami na termin. Cena stała: 399 zł za standardowy dokument.",
     courtType: "rejonowy",

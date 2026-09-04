@@ -862,7 +862,7 @@ export const cityProfiles: Record<string, CityProfile> = {
       "stwierdzenie nabycia spadku po osobie zmarłej w Szczecinie, gdy część majątku i spadkobierców znajduje się w Niemczech",
     ],
     localCostsNarrative:
-      "Wniosek o stwierdzenie nabycia spadku — opłata stała 100 zł (od osoby), 50 zł od każdego kolejnego spadkobiercy. Wniosek o europejskie poświadczenie spadkowe (EPS) — opłata stała 300 zł. Sprawa o alimenty z elementem zagranicznym — opłata 5% od rocznej wartości świadczenia (jednak nie mniej niż 30 zł). Tłumaczenie przysięgłe z/na niemiecki — 35–45 zł za stronę 1125 znaków (stawki rozporządzenia MS). Analiza w e-kancelaria.app od 99 zł, gotowe pismo od 249 zł.",
+      "Wniosek o stwierdzenie nabycia spadku — opłata stała 100 zł od wniosku, niezależnie od liczby spadkobierców (art. 49 ust. 1 pkt 1 ustawy o kosztach sądowych w sprawach cywilnych). Wniosek o europejskie poświadczenie spadkowe (EPS) — opłata stała 300 zł. Sprawa o alimenty z elementem zagranicznym — strona dochodząca alimentów nie płaci opłaty od pozwu (art. 96 ust. 1 pkt 2 tej ustawy). Tłumaczenie przysięgłe z/na niemiecki — 35–45 zł za stronę 1125 znaków (stawki rozporządzenia MS). Analiza w e-kancelaria.app od 99 zł, gotowe pismo od 249 zł.",
     faqs: [
       {
         question: "Zmarł rodzic mieszkający w Niemczech, ale miał majątek w Szczecinie — co robić?",
@@ -877,7 +877,7 @@ export const cityProfiles: Record<string, CityProfile> = {
       {
         question: "Ile kosztuje sprawa spadkowa transgraniczna w Szczecinie?",
         answer:
-          "Wniosek o stwierdzenie nabycia spadku w Polsce — 100 zł od pierwszego spadkobiercy + 50 zł od każdego kolejnego. Wniosek o europejskie poświadczenie spadkowe (EPS) — 300 zł. Dodatkowe koszty: tłumaczenia dokumentów (akty zgonu, umowy małżeńskie z DE) — 35–45 zł/strona; uzyskanie odpisu aktu zgonu z Niemiec — ok. 12 EUR; kwerendy w niemieckich urzędach skarbowych i bankach (legalizacja Apostille) — koszt zmienny.",
+          "Wniosek o stwierdzenie nabycia spadku w Polsce — 100 zł od wniosku, bez dopłat za kolejnych spadkobierców. Wniosek o europejskie poświadczenie spadkowe (EPS) — 300 zł. Dodatkowe koszty: tłumaczenia dokumentów (akty zgonu, umowy małżeńskie z DE) — 35–45 zł/strona; uzyskanie odpisu aktu zgonu z Niemiec — ok. 12 EUR; kwerendy w niemieckich urzędach skarbowych i bankach (legalizacja Apostille) — koszt zmienny.",
       },
       {
         question: "Komornik w Szczecinie zajął rachunek — dokąd z tym pójść?",
@@ -1100,7 +1100,7 @@ Object.assign(cityProfiles, {
       "stwierdzenie nabycia spadku i dział gospodarstwa rolnego na Lubelszczyźnie, gdy tylko jeden ze spadkobierców je prowadzi",
     ],
     localCostsNarrative:
-      "Sprzeciw od nakazu zapłaty z EPU — opłata stała 1/4 opłaty stałej od pozwu w postępowaniu zwykłym, ale uwaga: po sprzeciwie powód musi w terminie 14 dni wnieść opłatę uzupełniającą (różnicę między pełną opłatą a opłatą uiszczoną w EPU = 1,25%). Brak uzupełnienia = umorzenie. Sprawa o dopłaty ARiMR — opłata 5% wartości spornej (np. spór o 50 000 zł = 2 500 zł). Wniosek o stwierdzenie nabycia gospodarstwa rolnego — 100 zł + ewentualnie wycena gruntu przez biegłego (3 000–6 000 zł). Pomoc prawna online w e-kancelaria.app od 99 zł.",
+      "Sprzeciw od nakazu zapłaty z EPU jest wolny od opłaty. Po skutecznym sprzeciwie e-Sąd umarza postępowanie, a powód ma trzy miesiące na wniesienie pozwu do sądu właściwości ogólnej pozwanego — wtedy opłata uiszczona w EPU zalicza się na poczet opłaty od nowego pozwu (art. 505³⁷ KPC). Sprawa o dopłaty ARiMR — opłata 5% wartości spornej (np. spór o 50 000 zł = 2 500 zł). Wniosek o stwierdzenie nabycia gospodarstwa rolnego — 100 zł + ewentualnie wycena gruntu przez biegłego (3 000–6 000 zł). Pomoc prawna online w e-kancelaria.app od 99 zł.",
     faqs: [
       {
         question: "Dostałem nakaz zapłaty z e-Sądu w Lublinie — jak wnieść sprzeciw?",

@@ -458,6 +458,10 @@ function ZgloszeniePage() {
           </Link>
 
           <WizardProgress currentStep={step} totalSteps={TOTAL_STEPS} labels={STEP_LABELS} />
+          {/* Czytnik ekranu inaczej nie dowie sie o zmianie kroku - wskaznik jest wylacznie wizualny. */}
+          <p className="sr-only" role="status" aria-live="polite">
+            Krok {step + 1} z {TOTAL_STEPS}: {STEP_LABELS[step]}
+          </p>
 
           <div className="bg-[var(--color-bg-surface)] rounded-[var(--radius-card)] border border-[var(--color-border-subtle)] p-6 md:p-8">
 
@@ -584,7 +588,7 @@ function ZgloszeniePage() {
                     <p className="text-sm text-[var(--color-warning)] mb-4">{uploadWarning}</p>
                   )}
                   {checkoutError && (
-                    <p className="text-sm text-[var(--color-error)] mb-4">{checkoutError}</p>
+                    <p role="alert" className="text-sm text-[var(--color-error)] mb-4">{checkoutError}</p>
                   )}
                   <button
                     onClick={() => void handleCheckout()}
@@ -633,7 +637,7 @@ function ZgloszeniePage() {
             {!isPaymentStep && (
               <div className="flex flex-col gap-3 mt-8 pt-6 border-t border-[var(--color-border-subtle)]">
                 {saveError && (
-                  <p className="text-sm text-[var(--color-error)] text-center">{saveError}</p>
+                  <p role="alert" className="text-sm text-[var(--color-error)] text-center">{saveError}</p>
                 )}
                 {showValidationErrors && !canProceed() && (
                   <div className="p-3 rounded-xl bg-[var(--color-error-bg)] border border-[var(--color-error)]/20 text-sm text-[var(--color-error)]">

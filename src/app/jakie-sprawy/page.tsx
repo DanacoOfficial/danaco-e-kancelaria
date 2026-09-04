@@ -529,7 +529,7 @@ export default function JakieSpragyPage() {
               className="text-center text-sm mt-8"
               style={{ color: "var(--color-text-muted)" }}
             >
-              Nie jesteś pewien? Możesz skonsultować sprawę bezpłatnie z asystentem przed zakupem.{" "}
+              Brak pewności? Możesz skonsultować sprawę bezpłatnie z asystentem przed zakupem.{" "}
               <Link
                 href="/zgloszenie"
                 className="underline underline-offset-2 hover:opacity-80 transition-opacity"

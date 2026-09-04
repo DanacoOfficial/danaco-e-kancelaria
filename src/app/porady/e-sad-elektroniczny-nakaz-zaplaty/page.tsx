@@ -25,9 +25,9 @@ import SekcjaFaq from "@/components/seo/SekcjaFaq";
 /* ─── METADATA ───────────────────────────────────────────────── */
 
 export const metadata: Metadata = {
-  title: "Czym jest e-Sąd i elektroniczny nakaz zapłaty",
+  title: "e-Sąd i elektroniczny nakaz zapłaty",
   description:
-    "e-Sąd w Lublinie i elektroniczne postępowanie upominawcze (EPU) — jak działa, co zrobić, gdy przychodzi nakaz zapłaty, jak wnieść sprzeciw i uniknąć egzekucji komorniczej. Art. 505(28)-505(39) KPC.",
+    "e-Sąd w Lublinie i EPU: jak działa, co zrobić, gdy przychodzi nakaz zapłaty, jak wnieść sprzeciw i uniknąć egzekucji komorniczej. Art. 505(28)–505(39) KPC.",
   keywords: [
     "e-sąd Lublin",
     "elektroniczny nakaz zapłaty",
@@ -45,7 +45,7 @@ export const metadata: Metadata = {
       "https://e-kancelaria.app/porady/e-sad-elektroniczny-nakaz-zaplaty",
   },
   openGraph: {
-    title: "Czym jest e-Sąd i elektroniczny nakaz zapłaty",
+    title: "e-Sąd i elektroniczny nakaz zapłaty",
     description:
       "Masz nakaz zapłaty z Sądu Rejonowego Lublin-Zachód? Wyjaśniamy jak działa EPU, jak wnieść sprzeciw i co robić, gdy roszczenie jest przedawnione.",
     url: "https://e-kancelaria.app/porady/e-sad-elektroniczny-nakaz-zaplaty",
@@ -76,7 +76,7 @@ const articleSchema = {
   "@context": "https://schema.org",
   "@type": "Article",
   headline:
-    "Czym jest e-Sąd i elektroniczny nakaz zapłaty — przewodnik po EPU",
+    "e-Sąd i elektroniczny nakaz zapłaty — przewodnik po EPU",
   description:
     "Elektroniczne postępowanie upominawcze prowadzone przez Sąd Rejonowy Lublin-Zachód VI Wydział Cywilny — jak wnieść sprzeciw w 14 dni, fikcja doręczenia, przedawnienie roszczeń.",
   datePublished: "2026-04-21T00:00:00+02:00",
@@ -310,7 +310,7 @@ export default function ESadElektronicznyNakazZaplatyPage() {
                   color: "var(--color-text-light)",
                 }}
               >
-                Czym jest e-Sąd i elektroniczny nakaz zapłaty
+                e-Sąd i elektroniczny nakaz zapłaty
               </h1>
 
               <p

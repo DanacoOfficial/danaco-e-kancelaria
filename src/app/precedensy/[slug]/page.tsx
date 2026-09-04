@@ -48,10 +48,10 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const pelny = numerSprawy
     ? `${p.signature} — ${p.title}`
     : `${p.title} — ${p.signature}`;
-  const title = pelny.length > 46
+  const title = pelny.length > 42
     ? (numerSprawy
-        ? `${p.signature} — ${skroc(p.title, 43 - p.signature.length)}`
-        : skroc(p.title, 46))
+        ? `${p.signature} — ${skroc(p.title, 39 - p.signature.length)}`
+        : skroc(p.title, 42))
     : pelny;
   const description = p.thesis.slice(0, 155);
   const url = `https://e-kancelaria.app/precedensy/${slug}`;

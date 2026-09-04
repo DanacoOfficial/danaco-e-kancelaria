@@ -294,7 +294,7 @@ export default function ChatWidget() {
     };
     const caseHandler = () => { setIsOpen(true); setActiveTab("case"); setHasNotification(false); };
     const wizardStepHints: Record<number, { text: string; suggestions: string[] }> = {
-      0: { text: "💡 Wybierz kategorię, która najlepiej opisuje Twoją sytuację. Nie jesteś pewien? Wybierz \"Inne\" — dopasujemy analizę.", suggestions: ["Nie wiem którą wybrać", "Co jeśli moja sprawa pasuje do dwóch?"] },
+      0: { text: "💡 Wybierz kategorię, która najlepiej opisuje Twoją sytuację. Brak pewności? Wybierz \"Inne\" — dopasujemy analizę.", suggestions: ["Nie wiem którą wybrać", "Co jeśli moja sprawa pasuje do dwóch?"] },
       1: { text: "💡 Doprecyzuj rodzaj sprawy. Opis pod każdą opcją pomoże Ci wybrać. Jeśli żadna nie pasuje idealnie — wybierz najbliższą.", suggestions: ["Co jeśli żadna nie pasuje?", "Czy to wpływa na cenę?"] },
       2: { text: "📋 To najważniejszy krok — Twoje odpowiedzi bezpośrednio wpływają na jakość analizy. Im więcej szczegółów podasz, tym precyzyjniejszy wynik.\n\n💡 Wskazówka: Nie pomijaj pól z * — są wymagane. W polach tekstowych podaj daty, kwoty i fakty.", suggestions: ["Co mam napisać w opisie?", "Które pola są najważniejsze?", "A jeśli nie pamiętam dat?"] },
       3: { text: "📎 Wgraj dokumenty — pismo z sądu, umowę, wezwanie, korespondencję. Akceptujemy PDF, zdjęcia i DOC. Nie masz dokumentów? Możesz przejść dalej bez nich.", suggestions: ["Jakie dokumenty wgrać?", "Czy mogę dosłać później?", "Jaki format pliku?"] },

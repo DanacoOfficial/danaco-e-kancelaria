@@ -25,7 +25,7 @@ import SekcjaFaq from "@/components/seo/SekcjaFaq";
 export const metadata: Metadata = {
   title: "Sprzeciw od nakazu zapłaty 2026",
   description:
-    "Masz 14 dni na sprzeciw od nakazu zapłaty. Wzór pisma, lista zarzutów (przedawnienie, brak umowy), najczęstsze błędy. Gotowe pismo procesowe AI w 15 min, od 149 zł.",
+    "Masz 14 dni na sprzeciw od nakazu zapłaty. Wzór pisma, lista zarzutów (przedawnienie, brak umowy), najczęstsze błędy. Gotowe pismo w 15 min, od 149 zł.",
   keywords: [
     "sprzeciw od nakazu zapłaty",
     "sprzeciw od nakazu zapłaty wzór",
@@ -147,14 +147,14 @@ const relatedArticles = [
   },
   {
     slug: "wypowiedzenie-umowy-o-prace",
-    title: "Wypowiedzenie umowy o pracę — prawa pracownika",
+    title: "Wypowiedzenie umowy o pracę — Twoje prawa",
     category: "Prawo pracy",
     readTime: "7 min",
     Icon: Briefcase,
   },
   {
     slug: "analiza-umowy-online",
-    title: "Analiza umowy online — na co zwracać uwagę",
+    title: "Analiza umowy online — na co uważać",
     category: "Umowy",
     readTime: "5 min",
     Icon: FileText,

@@ -205,7 +205,7 @@ export default function ContactB2BForm({ type }: ContactB2BFormProps) {
           placeholder={
             type === "firma"
               ? "Opisz jak wykorzystujesz analizę prawną w firmie. Wielkość, branża, liczba spraw miesięcznie..."
-              : "Opisz swoją kancelarię. Liczba prawników, liczba spraw, które obszary chciałbyś zautomatyzować..."
+              : "Opisz swoją kancelarię. Liczba prawników, liczba spraw, które obszary chcesz zautomatyzować..."
           }
           className="w-full px-4 py-2.5 rounded-[var(--radius-input)] border text-sm bg-[var(--color-bg-page)] focus:outline-none resize-y min-h-[120px]"
           style={{ borderColor: "var(--color-border-default)" }}

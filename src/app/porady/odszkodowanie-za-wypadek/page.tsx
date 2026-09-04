@@ -22,7 +22,7 @@ import { breadcrumbSchema } from "@/lib/schema";
 /* ─── METADATA ──────────────────────────────────────────────────────────── */
 
 export const metadata: Metadata = {
-  title: "Odszkodowanie za wypadek — jak uzyskać więcej",
+  title: "Odszkodowanie za wypadek — ile i jak",
   description:
     "Ubezpieczyciel zaniża odszkodowanie? Sprawdź, co Ci się należy po wypadku. Odszkodowanie, zadośćuczynienie, renta — krok po kroku jak odwołać się od decyzji.",
   keywords: [
@@ -51,13 +51,13 @@ export const metadata: Metadata = {
         url: "https://e-kancelaria.app/og-image.png",
         width: 1200,
         height: 630,
-        alt: "Odszkodowanie za wypadek — jak uzyskać więcej",
+        alt: "Odszkodowanie za wypadek — ile i jak",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Odszkodowanie za wypadek — jak uzyskać więcej",
+    title: "Odszkodowanie za wypadek — ile i jak",
     description:
       "Ubezpieczyciel zaniża odszkodowanie? Sprawdź, co Ci się należy i jak odwołać się krok po kroku.",
     images: ["https://e-kancelaria.app/og-image.png"],
@@ -69,7 +69,7 @@ export const metadata: Metadata = {
 const articleSchema = {
   "@context": "https://schema.org",
   "@type": "Article",
-  headline: "Odszkodowanie za wypadek — jak uzyskać więcej",
+  headline: "Odszkodowanie za wypadek — ile i jak",
   description:
     "Ubezpieczyciel zaniża odszkodowanie? Sprawdź, co Ci się należy po wypadku. Odszkodowanie, zadośćuczynienie, renta — krok po kroku jak odwołać się od decyzji.",
   datePublished: "2026-04-16T00:00:00+02:00",
@@ -155,7 +155,7 @@ const relatedArticles = [
   },
   {
     slug: "analiza-umowy-online",
-    title: "Analiza umowy online — na co zwracać uwagę",
+    title: "Analiza umowy online — na co uważać",
     category: "Umowy",
     readTime: "5 min",
     Icon: FileText,
@@ -278,7 +278,7 @@ export default function OdszkodowanieZaWypadekPage() {
                   color: "var(--color-text-light)",
                 }}
               >
-                Odszkodowanie za wypadek — jak uzyskać więcej
+                Odszkodowanie za wypadek — ile i jak
               </h1>
 
               <p

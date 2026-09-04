@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Cennik 2026 — analiza prawna online od 149 zł",
+  title: "Cennik 2026 — analiza prawna od 149 zł",
   description: "Ile kosztuje analiza prawna online? Analiza od 149 zł, gotowe pismo procesowe od 399 zł, Pakiet Sprawy 549 zł. Jednorazowa opłata, bez subskrypcji.",
   alternates: { canonical: "https://e-kancelaria.app/cennik" },
   openGraph: {
-    title: "Cennik 2026 — analiza prawna online od 149 zł",
+    title: "Cennik 2026 — analiza prawna od 149 zł",
     description: "Analiza od 149 zł, gotowe pismo procesowe od 399 zł, Pakiet Sprawy 549 zł. Jednorazowa opłata.",
     url: "https://e-kancelaria.app/cennik",
     siteName: "e-kancelaria.app",

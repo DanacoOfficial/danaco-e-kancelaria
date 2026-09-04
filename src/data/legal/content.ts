@@ -653,7 +653,7 @@ Nie. e-Kancelaria daje Ci wiedzę — jakie masz opcje, na co uważać, co zrobi
 
 ### Czy mogę powoływać się na analizę w sądzie?
 
-Analiza służy Tobie — pomaga przygotować się do sprawy. W sądzie powoływać się powinieneś na przepisy i orzecznictwo, które są wskazane w analizie — nie na samą analizę jako dokument. Gotowe pismo procesowe natomiast możesz złożyć bezpośrednio.
+Analiza służy Tobie — pomaga przygotować się do sprawy. W sądzie należy powoływać się na przepisy i orzecznictwo, które są wskazane w analizie — nie na samą analizę jako dokument. Gotowe pismo procesowe natomiast możesz złożyć bezpośrednio.
 
 ### Czy gwarantujecie wygraną?
 

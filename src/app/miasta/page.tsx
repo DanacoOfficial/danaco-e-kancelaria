@@ -12,12 +12,12 @@ import { breadcrumbSchema } from "@/lib/schema";
 const URL = "https://e-kancelaria.app/miasta";
 
 export const metadata: Metadata = {
-  title: "Pomoc prawna online — wybierz swoje miasto",
+  title: "Pomoc prawna online — wybierz miasto",
   description:
-    "Pomoc prawna online w 15 polskich miastach: Warszawa, Kraków, Wrocław, Poznań, Gdańsk i więcej. Gotowe pismo procesowe w ~15 minut, sąd lokalny, opłata stała. Od 149 zł.",
+    "Pomoc prawna online w 15 polskich miastach: Warszawa, Kraków, Wrocław, Poznań, Gdańsk i inne. Gotowe pismo w ~15 minut, sąd lokalny, stała opłata od 149 zł.",
   alternates: { canonical: URL },
   openGraph: {
-    title: "Pomoc prawna online — wybierz swoje miasto",
+    title: "Pomoc prawna online — wybierz miasto",
     description:
       "Pomoc prawna online dla 15 polskich miast. Pozew, rozwód, alimenty, sprzeciw od nakazu zapłaty — gotowe pismo w 15 minut.",
     url: URL,

@@ -34,7 +34,7 @@ import { JusticeIcon, StampIcon, ParagraphIcon } from "@/components/icons/LegalI
 export const metadata: Metadata = {
   title: "Przygotowanie do rozprawy z AI — LexArena",
   description:
-    "Idziesz do sądu i chcesz wiedzieć, o co zapytają i co odpowiedzieć? LexArena przeprowadza Cię przez próbną rozprawę z AI, wskazuje słabe punkty i daje skrypt odpowiedzi. Start Q3 2026 — zapisz się na listę (−40%).",
+    "LexArena przeprowadza Cię przez próbną rozprawę z AI: pytania sądu, słabe punkty, skrypt odpowiedzi. Start Q3 2026 — zapisz się na listę (−40%).",
   keywords: [
     "jak przygotować się do rozprawy sądowej",
     "przygotowanie do rozprawy sądowej",

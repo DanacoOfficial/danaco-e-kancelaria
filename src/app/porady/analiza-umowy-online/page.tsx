@@ -22,7 +22,7 @@ import PomocPrawnaWMiescie from "@/components/seo/PomocPrawnaWMiescie";
 /* ─── METADATA ──────────────────────────────────────────────────────────── */
 
 export const metadata: Metadata = {
-  title: "Analiza umowy online — na co zwracać uwagę",
+  title: "Analiza umowy online — na co uważać",
   description:
     "Dowiedz się, jak analizować umowę przed podpisaniem. Klauzule niedozwolone, czerwone flagi, prawa konsumenta. Analiza umowy online od 149 zł w ~15 minut.",
   keywords: [
@@ -39,7 +39,7 @@ export const metadata: Metadata = {
     canonical: "https://e-kancelaria.app/porady/analiza-umowy-online",
   },
   openGraph: {
-    title: "Analiza umowy online — na co zwracać uwagę",
+    title: "Analiza umowy online — na co uważać",
     description:
       "Jak analizować umowę przed podpisaniem? Klauzule niedozwolone, czerwone flagi, prawa konsumenta. Analiza od 149 zł w ~15 minut.",
     url: "https://e-kancelaria.app/porady/analiza-umowy-online",
@@ -51,13 +51,13 @@ export const metadata: Metadata = {
         url: "https://e-kancelaria.app/og-image.png",
         width: 1200,
         height: 630,
-        alt: "Analiza umowy online — na co zwracać uwagę",
+        alt: "Analiza umowy online — na co uważać",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Analiza umowy online — na co zwracać uwagę",
+    title: "Analiza umowy online — na co uważać",
     description:
       "Klauzule niedozwolone, czerwone flagi, prawa konsumenta. Analiza umowy od 149 zł.",
     images: ["https://e-kancelaria.app/og-image.png"],
@@ -69,7 +69,7 @@ export const metadata: Metadata = {
 const articleSchema = {
   "@context": "https://schema.org",
   "@type": "Article",
-  headline: "Analiza umowy online — na co zwracać uwagę",
+  headline: "Analiza umowy online — na co uważać",
   description:
     "Dowiedz się, jak analizować umowę przed podpisaniem. Klauzule niedozwolone, czerwone flagi, prawa konsumenta. Analiza umowy online od 149 zł w ~15 minut.",
   datePublished: "2026-04-16T00:00:00+02:00",
@@ -155,7 +155,7 @@ const relatedArticles = [
   },
   {
     slug: "wypowiedzenie-umowy-o-prace",
-    title: "Wypowiedzenie umowy o pracę — prawa pracownika",
+    title: "Wypowiedzenie umowy o pracę — Twoje prawa",
     category: "Prawo pracy",
     readTime: "7 min",
     Icon: Scale,
@@ -278,7 +278,7 @@ export default function AnalizaUmowyOnlinePage() {
                   color: "var(--color-text-light)",
                 }}
               >
-                Analiza umowy online — na co zwracać uwagę
+                Analiza umowy online — na co uważać
               </h1>
 
               <p
@@ -551,7 +551,7 @@ export default function AnalizaUmowyOnlinePage() {
                     style={{ color: "var(--color-text-secondary)" }}
                   >
                     Każdy typ umowy ma swoje specyficzne pułapki. Poniżej
-                    najważniejsze elementy, które powinieneś sprawdzić
+                    najważniejsze elementy, które warto sprawdzić
                     w zależności od rodzaju dokumentu.
                   </p>
 

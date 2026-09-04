@@ -139,14 +139,14 @@ const faqSchema = {
 const relatedArticles = [
   {
     slug: "analiza-umowy-online",
-    title: "Analiza umowy online — na co zwracać uwagę",
+    title: "Analiza umowy online — na co uważać",
     category: "Umowy",
     readTime: "5 min",
     Icon: FileText,
   },
   {
     slug: "odszkodowanie-za-wypadek",
-    title: "Odszkodowanie za wypadek — jak uzyskać więcej",
+    title: "Odszkodowanie za wypadek — ile i jak",
     category: "Odszkodowania",
     readTime: "6 min",
     Icon: Scale,

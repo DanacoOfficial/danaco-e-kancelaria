@@ -452,7 +452,7 @@ export default function KontrolaDrogowaPage() {
                 </li>
                 <li>
                   <Link href="/porady/odszkodowanie-za-wypadek" className="flex items-center justify-between gap-3 text-sm hover:text-[var(--color-brand-primary)] transition-colors">
-                    <span>Odszkodowanie za wypadek — jak uzyskać więcej</span>
+                    <span>Odszkodowanie za wypadek — ile i jak</span>
                     <ArrowRight size={14} className="shrink-0 opacity-50" />
                   </Link>
                 </li>

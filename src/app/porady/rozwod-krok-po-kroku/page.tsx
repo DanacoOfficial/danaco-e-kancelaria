@@ -25,7 +25,7 @@ import SekcjaFaq from "@/components/seo/SekcjaFaq";
 export const metadata: Metadata = {
   title: "Rozwód krok po kroku",
   description:
-    "Rozwód krok po kroku: kiedy możesz wnieść pozew, z winy czy bez, opłata 600 zł, opieka nad dziećmi i alimenty. Praktyczny przewodnik po polskim prawie rodzinnym.",
+    "Rozwód krok po kroku: kiedy można wnieść pozew, z winy czy bez, opłata 600 zł, opieka nad dziećmi i alimenty. Przewodnik po polskim prawie rodzinnym.",
   keywords: [
     "rozwód krok po kroku",
     "jak złożyć pozew rozwodowy",
@@ -150,7 +150,7 @@ const relatedArticles = [
   },
   {
     slug: "wypowiedzenie-umowy-o-prace",
-    title: "Wypowiedzenie umowy o pracę — prawa pracownika",
+    title: "Wypowiedzenie umowy o pracę — Twoje prawa",
     category: "Prawo pracy",
     readTime: "7 min",
     Icon: Briefcase,

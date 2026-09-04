@@ -30,7 +30,7 @@ export const LEGAL_URLS: LegalUrlEntry[] = [
     panelKey: "regulamin",
     title: "Regulamin świadczenia usług",
     description:
-      "Regulamin świadczenia usług e-kancelaria.app. Zasady korzystania z platformy pomocy prawnej online, prawa i obowiązki użytkownika, reklamacje, odstąpienie od umowy.",
+      "Regulamin e-kancelaria.app: zasady korzystania z platformy pomocy prawnej online, prawa i obowiązki użytkownika, reklamacje, odstąpienie od umowy.",
     breadcrumbLabel: "Regulamin",
     priority: 0.7,
   },
@@ -39,7 +39,7 @@ export const LEGAL_URLS: LegalUrlEntry[] = [
     panelKey: "prywatnosc",
     title: "Polityka prywatności",
     description:
-      "Polityka prywatności e-kancelaria.app. Jak przetwarzamy Twoje dane osobowe zgodnie z RODO, podstawy prawne, prawa użytkownika, kontakt z inspektorem ochrony danych.",
+      "Polityka prywatności e-kancelaria.app: jak przetwarzamy dane osobowe zgodnie z RODO, podstawy prawne, prawa użytkownika, kontakt w sprawie danych.",
     breadcrumbLabel: "Polityka prywatności",
     priority: 0.7,
   },

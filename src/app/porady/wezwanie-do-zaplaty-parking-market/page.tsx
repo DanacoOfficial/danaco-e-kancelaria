@@ -20,7 +20,7 @@ import SekcjaFaq from "@/components/seo/SekcjaFaq";
 /* ─── METADATA ──────────────────────────────────────────────────────────── */
 
 export const metadata: Metadata = {
-  title: "Wezwanie do zapłaty za parking pod marketem",
+  title: "Wezwanie za parking pod marketem",
   description:
     "APCOA, City Parking Group wysyła wezwanie na 500 zł za parking pod Lidlem czy Biedronką? W większości przypadków nie musisz płacić. Poznaj swoje prawa.",
   keywords: [
@@ -48,7 +48,7 @@ export const metadata: Metadata = {
         url: "https://e-kancelaria.app/og-image.png",
         width: 1200,
         height: 630,
-        alt: "Wezwanie do zapłaty za parking pod marketem",
+        alt: "Wezwanie za parking pod marketem",
       },
     ],
   },
@@ -65,7 +65,7 @@ export const metadata: Metadata = {
 const articleSchema = {
   "@context": "https://schema.org",
   "@type": "Article",
-  headline: "Wezwanie do zapłaty za parking pod marketem — czy musisz płacić?",
+  headline: "Wezwanie za parking pod marketem — czy musisz płacić?",
   description:
     "APCOA, City Parking Group wysyła wezwanie na 500 zł za parking pod Lidlem czy Biedronką? W większości przypadków nie musisz płacić. Poznaj swoje prawa.",
   datePublished: "2026-04-22T00:00:00+02:00",

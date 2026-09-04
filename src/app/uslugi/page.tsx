@@ -12,7 +12,7 @@ import { topics } from "@/data/topics";
 export const metadata: Metadata = {
   title: "Usługi prawne",
   description:
-    "Pełna lista usług prawnych e-kancelaria.app: rozwód, alimenty, sprzeciw od nakazu zapłaty, sprawa spadkowa, prawo pracy, windykacja, pisma procesowe — w 15 miastach w Polsce.",
+    "Usługi prawne e-kancelaria.app: rozwód, alimenty, sprzeciw od nakazu zapłaty, sprawa spadkowa, prawo pracy, windykacja, pisma procesowe — w 15 miastach.",
   keywords: [
     "usługi prawne online",
     "pomoc prawna w Polsce",

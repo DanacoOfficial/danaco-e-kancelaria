@@ -19,7 +19,7 @@ import SekcjaFaq from "@/components/seo/SekcjaFaq";
 /* ─── METADATA ──────────────────────────────────────────────────────────── */
 
 export const metadata: Metadata = {
-  title: "Przyjmować mandat za przekroczenie prędkości?",
+  title: "Mandat za prędkość — przyjąć czy odmówić?",
   description:
     "Mandat za prędkość 2026 — kiedy odmówić, kiedy przyjąć. Taryfikator, punkty karne, sprawa w sądzie. Poznaj obowiązujące prawo i podejmij świadomą decyzję.",
   keywords: [
@@ -35,7 +35,7 @@ export const metadata: Metadata = {
     canonical: "https://e-kancelaria.app/porady/mandat-za-przekroczenie-predkosci",
   },
   openGraph: {
-    title: "Przyjmować mandat za przekroczenie prędkości?",
+    title: "Mandat za prędkość — przyjąć czy odmówić?",
     description:
       "Kiedy odmówić mandatu, kiedy przyjąć. Taryfikator, punkty karne, sprawa w sądzie. Poznaj obowiązujące prawo.",
     url: "https://e-kancelaria.app/porady/mandat-za-przekroczenie-predkosci",
@@ -64,7 +64,7 @@ export const metadata: Metadata = {
 const articleSchema = {
   "@context": "https://schema.org",
   "@type": "Article",
-  headline: "Przyjmować mandat za przekroczenie prędkości? Kiedy tak, kiedy nie",
+  headline: "Mandat za prędkość — przyjąć czy odmówić? Kiedy tak, kiedy nie",
   description:
     "Mandat za prędkość 2026 — kiedy odmówić, kiedy przyjąć. Taryfikator, punkty karne, sprawa w sądzie.",
   datePublished: "2026-04-22T00:00:00+02:00",
@@ -228,7 +228,7 @@ export default function MandatPrzekroczeniePredkosciPage() {
                 className="text-4xl md:text-5xl lg:text-6xl font-bold font-display leading-[1.1] mb-6"
                 style={{ color: "var(--color-text-light)" }}
               >
-                Przyjmować mandat za przekroczenie prędkości? Kiedy tak, a kiedy nie
+                Mandat za prędkość — przyjąć czy odmówić? Kiedy tak, a kiedy nie
               </h1>
 
               <p
@@ -446,7 +446,7 @@ export default function MandatPrzekroczeniePredkosciPage() {
                 </li>
                 <li>
                   <Link href="/porady/odszkodowanie-za-wypadek" className="flex items-center justify-between gap-3 text-sm hover:text-[var(--color-brand-primary)] transition-colors">
-                    <span>Odszkodowanie za wypadek — jak uzyskać więcej</span>
+                    <span>Odszkodowanie za wypadek — ile i jak</span>
                     <ArrowRight size={14} className="shrink-0 opacity-50" />
                   </Link>
                 </li>

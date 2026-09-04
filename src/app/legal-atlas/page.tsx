@@ -25,9 +25,9 @@ import {
 import { JusticeIcon, ParagraphIcon, StampIcon } from "@/components/icons/LegalIcons";
 
 export const metadata: Metadata = {
-  title: "Legal Atlas — mapa ryzyk prawnych w Polsce",
+  title: "Legal Atlas — mapa ryzyk prawnych",
   description:
-    "Publiczny dashboard ryzyk prawnych w Polsce. Nakazy zapłaty per województwo, wskaźniki przegranych konsumentów, trendy spraw sądowych — oszacowane z publicznych sprawozdań, stan Q1 2026.",
+    "Dashboard ryzyk prawnych w Polsce: nakazy zapłaty per województwo, wskaźniki przegranych konsumentów, trendy spraw — z publicznych sprawozdań, stan Q1 2026.",
   keywords: [
     "legal atlas polska",
     "statystyki sądów polskich",
@@ -39,7 +39,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "https://e-kancelaria.app/legal-atlas" },
   openGraph: {
     images: [{ url: "https://e-kancelaria.app/og-image.png", width: 1200, height: 630 }],
-    title: "Legal Atlas — mapa ryzyk prawnych w Polsce",
+    title: "Legal Atlas — mapa ryzyk prawnych",
     description:
       "Publiczny dashboard ryzyk prawnych — nakazy zapłaty per województwo, przegrane konsumentów, trendy spraw.",
     url: "https://e-kancelaria.app/legal-atlas",

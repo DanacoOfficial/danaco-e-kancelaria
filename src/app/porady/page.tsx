@@ -123,7 +123,7 @@ const articles = [
   },
   {
     slug: "wypowiedzenie-umowy-o-prace",
-    title: "Wypowiedzenie umowy o pracę — prawa pracownika",
+    title: "Wypowiedzenie umowy o pracę — Twoje prawa",
     category: "Prawo pracy",
     excerpt:
       "Czy wypowiedzenie jest zgodne z prawem? Poznaj swoje prawa i dowiedz się, kiedy możesz je skutecznie zakwestionować.",
@@ -133,7 +133,7 @@ const articles = [
   },
   {
     slug: "analiza-umowy-online",
-    title: "Analiza umowy online — na co zwracać uwagę",
+    title: "Analiza umowy online — na co uważać",
     category: "Umowy",
     excerpt:
       "Podpisujesz umowę? Sprawdź kluczowe klauzule przed podpisaniem. Jeden akapit może zmienić wszystko.",
@@ -153,7 +153,7 @@ const articles = [
   },
   {
     slug: "odszkodowanie-za-wypadek",
-    title: "Odszkodowanie za wypadek — jak uzyskać więcej",
+    title: "Odszkodowanie za wypadek — ile i jak",
     category: "Odszkodowania",
     excerpt:
       "Ubezpieczyciel zaniżył odszkodowanie? Możesz się odwołać. Pierwsze pismo ubezpieczyciela rzadko jest ostateczne.",
@@ -203,7 +203,7 @@ const articles = [
   },
   {
     slug: "e-sad-elektroniczny-nakaz-zaplaty",
-    title: "Czym jest e-Sąd i elektroniczny nakaz zapłaty",
+    title: "e-Sąd i elektroniczny nakaz zapłaty",
     category: "Nakaz zapłaty",
     excerpt:
       "Masz nakaz zapłaty z e-Sądu w Lublinie? Poznaj jak działa EPU, jakie masz 14 dni na reakcję i dlaczego brak odbioru pisma to pułapka.",
@@ -216,7 +216,7 @@ const articles = [
     title: "Polsko-niemiecka sprawa spadkowa 2026",
     category: "Prawo spadkowe",
     excerpt:
-      "Zmarł krewny w Niemczech albo zostawił majątek po obu stronach Odry? Rozporządzenie UE 650/2012, Erbschein, konwencja PL–DE o unikaniu podwójnego opodatkowania. Pełen przewodnik 2026.",
+      "Zmarł krewny w Niemczech albo zostawił majątek po obu stronach Odry? Rozporządzenie UE 650/2012, Erbschein, podwójne opodatkowanie PL–DE. Przewodnik 2026.",
     readTime: "12 min",
     Icon: Plane,
     featured: true,

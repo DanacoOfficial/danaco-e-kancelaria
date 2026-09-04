@@ -25,7 +25,7 @@ import SekcjaFaq from "@/components/seo/SekcjaFaq";
 export const metadata: Metadata = {
   title: "Egzekucja komornicza w pigułce",
   description:
-    "Egzekucja komornicza 2026: co komornik może zająć, kwoty wolne od egzekucji, skarga na czynności komornika (7 dni), przedawnienie, powództwo przeciwegzekucyjne. Praktyczny poradnik.",
+    "Egzekucja komornicza 2026: co komornik może zająć, kwoty wolne, skarga na czynności komornika (7 dni), przedawnienie, powództwo przeciwegzekucyjne.",
   keywords: [
     "egzekucja komornicza",
     "co komornik może zająć",

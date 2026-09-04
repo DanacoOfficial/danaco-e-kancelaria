@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Jak to działa — analiza prawna w 3 krokach",
+  title: "Jak to działa — analiza w 3 krokach",
   description: "Trzy kroki do gotowego pisma procesowego. Wgraj dokumenty, wybierz pakiet, odbierz wynik w ~15 minut. Bez rejestracji, bez wizyty u prawnika.",
   alternates: { canonical: "https://e-kancelaria.app/jak-to-dziala" },
   openGraph: {

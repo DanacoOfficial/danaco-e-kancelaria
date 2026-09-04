@@ -148,14 +148,14 @@ const relatedArticles = [
   },
   {
     slug: "wypowiedzenie-umowy-o-prace",
-    title: "Wypowiedzenie umowy o pracę — prawa pracownika",
+    title: "Wypowiedzenie umowy o pracę — Twoje prawa",
     category: "Prawo pracy",
     readTime: "7 min",
     Icon: Briefcase,
   },
   {
     slug: "analiza-umowy-online",
-    title: "Analiza umowy online — na co zwracać uwagę",
+    title: "Analiza umowy online — na co uważać",
     category: "Umowy",
     readTime: "5 min",
     Icon: FileText,

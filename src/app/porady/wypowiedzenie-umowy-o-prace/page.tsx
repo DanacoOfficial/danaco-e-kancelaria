@@ -22,7 +22,7 @@ import PomocPrawnaWMiescie from "@/components/seo/PomocPrawnaWMiescie";
 /* ─── METADATA ──────────────────────────────────────────────────────────── */
 
 export const metadata: Metadata = {
-  title: "Wypowiedzenie umowy o pracę — prawa pracownika",
+  title: "Wypowiedzenie umowy o pracę — Twoje prawa",
   description:
     "Wypowiedzenie z pracy? Masz 21 dni na odwołanie do sądu pracy. Sprawdź prawa pracownika i dowiedz się, kiedy zwolnienie jest niezgodne z prawem.",
   keywords: [
@@ -51,13 +51,13 @@ export const metadata: Metadata = {
         url: "https://e-kancelaria.app/og-image.png",
         width: 1200,
         height: 630,
-        alt: "Wypowiedzenie umowy o pracę — prawa pracownika",
+        alt: "Wypowiedzenie umowy o pracę — Twoje prawa",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Wypowiedzenie umowy o pracę — prawa pracownika",
+    title: "Wypowiedzenie umowy o pracę — Twoje prawa",
     description: "21 dni na odwołanie. Sprawdź swoje prawa i uzyskaj odszkodowanie.",
     images: ["https://e-kancelaria.app/og-image.png"],
   },
@@ -68,7 +68,7 @@ export const metadata: Metadata = {
 const articleSchema = {
   "@context": "https://schema.org",
   "@type": "Article",
-  headline: "Wypowiedzenie umowy o pracę — prawa pracownika",
+  headline: "Wypowiedzenie umowy o pracę — Twoje prawa",
   description:
     "Wypowiedzenie umowy o pracę? Masz 21 dni na odwołanie do sądu pracy. Sprawdź swoje prawa i dowiedz się kiedy wypowiedzenie jest niezgodne z prawem.",
   datePublished: "2026-04-16T00:00:00+02:00",
@@ -154,7 +154,7 @@ const relatedArticles = [
   },
   {
     slug: "analiza-umowy-online",
-    title: "Analiza umowy online — na co zwracać uwagę",
+    title: "Analiza umowy online — na co uważać",
     category: "Umowy",
     readTime: "5 min",
     Icon: FileText,
@@ -277,7 +277,7 @@ export default function WypowiedzenieUmowyOPracePage() {
                   color: "var(--color-text-light)",
                 }}
               >
-                Wypowiedzenie umowy o pracę — prawa pracownika
+                Wypowiedzenie umowy o pracę — Twoje prawa
               </h1>
 
               <p
@@ -454,7 +454,7 @@ export default function WypowiedzenieUmowyOPracePage() {
                     className="text-base leading-relaxed mb-4"
                     style={{ color: "var(--color-text-secondary)" }}
                   >
-                    Do odwołania powinieneś dołączyć: kopię wypowiedzenia,
+                    Do odwołania trzeba dołączyć: kopię wypowiedzenia,
                     umowę o pracę, świadectwa pracy potwierdzające staż,
                     korespondencję z pracodawcą (e-maile, SMS-y),
                     dokumentację medyczną (jeśli dotyczy ochrony zdrowotnej)

@@ -24,7 +24,7 @@ import PomocPrawnaWMiescie from "@/components/seo/PomocPrawnaWMiescie";
 export const metadata: Metadata = {
   title: "Polsko-niemiecka sprawa spadkowa 2026",
   description:
-    "Zmarł krewny w Niemczech albo zostawił majątek po obu stronach Odry? Rozporządzenie UE 650/2012, Erbschein, konwencja PL–DE o unikaniu podwójnego opodatkowania. Pełen przewodnik 2026.",
+    "Zmarł krewny w Niemczech albo zostawił majątek po obu stronach Odry? Rozporządzenie UE 650/2012, Erbschein, podwójne opodatkowanie PL–DE. Przewodnik 2026.",
   keywords: [
     "sprawa spadkowa polsko-niemiecka",
     "spadek po zmarłym w Niemczech",

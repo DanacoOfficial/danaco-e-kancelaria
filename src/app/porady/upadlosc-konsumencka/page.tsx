@@ -25,7 +25,7 @@ import SekcjaFaq from "@/components/seo/SekcjaFaq";
 export const metadata: Metadata = {
   title: "Upadłość konsumencka",
   description:
-    "Upadłość konsumencka krok po kroku: przesłanki, wniosek za 30 zł, rola syndyka, plan spłaty 3 lata, długi niepodlegające umorzeniu. Praktyczny przewodnik po Prawie upadłościowym.",
+    "Upadłość konsumencka krok po kroku: przesłanki, wniosek za 30 zł, rola syndyka, plan spłaty 3 lata, długi niepodlegające umorzeniu. Przewodnik.",
   keywords: [
     "upadłość konsumencka",
     "bankructwo osoby fizycznej",

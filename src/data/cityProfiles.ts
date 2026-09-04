@@ -290,7 +290,7 @@ export const cityProfiles: Record<string, CityProfile> = {
           "Sąd Okręgowy w Krakowie wyznacza pierwszą rozprawę zwykle po kilku miesiącach od wpływu pozwu. Rozwód zgodny, bez orzekania o winie i bez sporu o dzieci, kończy się często na jednej rozprawie. Spór o winę wymaga świadków, a spór o władzę rodzicielską — opinii Opiniodawczego Zespołu Sądowych Specjalistów, na którą czeka się kilka miesięcy. Przy jednym z małżonków za granicą sąd może przesłuchać go zdalnie. Opłata od pozwu wynosi 600 zł.",
       },
       {
-        question: "Mam nakaz zapłaty z sądu w Krakowie od funduszu, o którym nigdy nie słyszałem — co robić?",
+        question: "Mam nakaz zapłaty z sądu w Krakowie od funduszu, którego nie znam — co robić?",
         answer:
           "W sprzeciwie, wnoszonym w dwa tygodnie od doręczenia (art. 480² § 2 KPC), warto zażądać dowodu nabycia wierzytelności — umowy cesji z wykazem, w którym jest ta konkretna umowa — oraz podnieść przedawnienie: dla kredytu konsumenckiego trzy lata od wymagalności każdej raty, do końca roku kalendarzowego (art. 118 KC). Fundusze często dysponują tylko wyciągiem z ksiąg, który od 2013 r. nie jest dokumentem urzędowym. Sprzeciw w postępowaniu upominawczym jest wolny od opłaty.",
       },
@@ -540,7 +540,7 @@ export const cityProfiles: Record<string, CityProfile> = {
           "Tak, bo bez sprzeciwu nakaz uprawomocni się i trafi do komornika. W dwa tygodnie od doręczenia (art. 480² § 2 KPC) można podnieść przedawnienie (trzy lata do końca roku, art. 118 KC — sąd bada je z urzędu wobec konsumenta), zakwestionować pozaodsetkowe koszty ponad limit z ustawy o kredycie konsumenckim oraz zażądać dowodu nabycia wierzytelności. Sprzeciw w postępowaniu upominawczym jest wolny od opłaty. Po nim sprawa toczy się na zwykłych zasadach przed sądem rejonowym w Łodzi.",
       },
       {
-        question: "Komornik z Łodzi zajął konto, a ja nie wiedziałem o żadnej sprawie — co teraz?",
+        question: "Komornik z Łodzi zajął konto, a ja nic nie wiem o żadnej sprawie — co teraz?",
         answer:
           "Najpierw trzeba ustalić sygnaturę sprawy i sąd, który wydał tytuł — komornik ma obowiązek je podać. Jeśli nakaz doręczono na adres, pod którym dłużnik nie mieszkał, można wnieść o przywrócenie terminu do sprzeciwu (art. 169 KPC) i o wstrzymanie egzekucji. Osobno przysługuje skarga na czynności komornika do sądu rejonowego w Łodzi, przy którym działa, w terminie tygodnia (art. 767 KPC). Z rachunku bankowego wolna od zajęcia jest co miesiąc kwota 75 proc. minimalnego wynagrodzenia (art. 54 Prawa bankowego).",
       },
@@ -1158,7 +1158,7 @@ Object.assign(cityProfiles, {
           "Nie zawsze. Sąd Rejonowy Lublin-Zachód prowadzi elektroniczne postępowanie upominawcze dla całego kraju, ale mieszkańcy Lublina dostają też zwykłe nakazy z sądów rejonowych właściwych dla swojej dzielnicy. W obu przypadkach sprzeciw wnosi się w dwa tygodnie od doręczenia (art. 480² § 2 KPC) do sądu, który wydał nakaz; w postępowaniu upominawczym bez opłaty. Sprzeciw od nakazu z e-Sądu można złożyć także na piśmie. Po sprzeciwie z EPU powód ma trzy miesiące na wniesienie pozwu do sądu właściwości ogólnej pozwanego.",
       },
       {
-        question: "Komornik w Lublinie egzekwuje nakaz z e-Sądu, o którym nie wiedziałem — co można zrobić?",
+        question: "Komornik w Lublinie egzekwuje nakaz z e-Sądu, o którym nic nie wiem — co można zrobić?",
         answer:
           "W EPU nakaz doręczony na adres, pod którym pozwany nie mieszkał, można podważyć: wniosek o przywrócenie terminu do sprzeciwu (art. 169 KPC) składa się w tydzień od dowiedzenia się o nakazie, razem ze sprzeciwem, do Sądu Rejonowego Lublin-Zachód; jednocześnie wnosi się o wstrzymanie wykonania nakazu. Od 2013 r. powód musi w EPU podać PESEL pozwanego, a doręczenie sprawdzają komornicy. Na czynności komornika przysługuje skarga do sądu rejonowego w Lublinie, przy którym działa, w terminie tygodnia (art. 767 KPC).",
       },

@@ -280,7 +280,7 @@ const faqItems = [
     a: "Tak — sprzeciw od nakazu zapłaty nie wymaga podpisu adwokata ani radcy prawnego. Możesz złożyć go samodzielnie. Platforma e-kancelaria.app przygotuje kompletne pismo procesowe z petitum, oznaczeniem stron i uzasadnieniem — gotowe do złożenia lub wysłania do sądu.",
   },
   {
-    q: "Co zrobić gdy dostałem nakaz zapłaty?",
+    q: "Co zrobić, gdy przychodzi nakaz zapłaty?",
     a: "Działaj w trzech krokach: (1) Sprawdź datę doręczenia na kopercie lub awizo — od niej liczy się 14 dni. (2) Zbierz dokumenty: umowę, korespondencję z wierzycielem, dowody wpłat, paragony. (3) Opisz sprawę w formularzu e-kancelaria.app — platforma przygotuje sprzeciw i wskaże, do którego sądu go złożyć.",
   },
   {

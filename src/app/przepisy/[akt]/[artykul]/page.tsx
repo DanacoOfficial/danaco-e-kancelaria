@@ -20,11 +20,11 @@ export async function generateMetadata({ params }: { params: Promise<{ akt: stri
   const indeks = czyArtykulIndeksowany(akt, n);
   return {
     // Szablon Next dokleja " | e-kancelaria.app" (19 znakow). Pelna nazwa aktu
-    // jest wazniejsza od dopisku, wiec dopisek odpada, gdy tytul nie miescilby sie w 65.
+    // jest wazniejsza od dopisku, wiec dopisek odpada, gdy tytul nie miescilby sie w 60.
     title: (() => {
       const podstawa = `Art. ${n} ${a.nazwaDopelniacz}`;
       const zDopiskiem = `${podstawa} \u2014 tre\u015b\u0107 przepisu`;
-      return zDopiskiem.length + 19 <= 65 ? zDopiskiem : podstawa;
+      return zDopiskiem.length + 19 <= 60 ? zDopiskiem : podstawa;
     })(),
     description: `Pełne brzmienie art. ${n} ${a.nazwaDopelniacz} (${a.skrot}). Stan prawny z bazy Danaco LEX.`,
     alternates: { canonical: `https://e-kancelaria.app/przepisy/${a.slug}/art-${n}` },

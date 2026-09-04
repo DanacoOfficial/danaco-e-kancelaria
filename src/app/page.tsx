@@ -25,12 +25,12 @@ const FinalCTA      = dynamic(() => import("@/components/landing/FinalCTA"));
 
 
 export const metadata: Metadata = {
-  title: "Pomoc prawna online",
+  title: "Pomoc prawna online — pismo w 15 minut",
   description:
     "Pomoc prawna online w całej Polsce: pozew, rozwód, alimenty, sprzeciw od nakazu zapłaty, analiza umów. Gotowe pismo w 15 minut, od 149 zł, bez rejestracji.",
   alternates: { canonical: "https://e-kancelaria.app" },
   openGraph: {
-    title: "Pomoc prawna online",
+    title: "Pomoc prawna online — pismo w 15 minut",
     description:
       "Gotowe pismo procesowe w 15 minut. Rozwód, alimenty, nakaz zapłaty, podział majątku, analiza umów — bez wizyty u prawnika.",
     url: "https://e-kancelaria.app",

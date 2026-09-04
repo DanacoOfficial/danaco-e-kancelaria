@@ -342,7 +342,7 @@ export const questions: Record<string, Question[]> = {
 
   "wezwanie-zaplaty": [
     { id: "od-kogo", type: "radio", label: "Od kogo jest wezwanie?",
-      options: ["Od firmy/osoby, z którą miałem umowę", "Od firmy windykacyjnej", "Od kancelarii prawnej", "Od komornika", "Nie wiem kto to jest"] },
+      options: ["Od firmy/osoby, z którą była umowa", "Od firmy windykacyjnej", "Od kancelarii prawnej", "Od komornika", "Nie wiem kto to jest"] },
     { id: "kwota", type: "text", label: "Jakiej kwoty dotyczy wezwanie?", placeholder: "np. 3 200 zł" },
     { id: "kiedy-otrzymane", type: "select", label: "Kiedy doręczono wezwanie?",
       options: ["Mniej niż 7 dni temu", "7-14 dni temu", "Ponad 14 dni temu", "Ponad miesiąc temu"] },
@@ -504,7 +504,7 @@ export const questions: Record<string, Question[]> = {
     { id: "typ-umowy", type: "radio", label: "Jaki typ umowy?",
       options: ["Umowa o pracę na czas nieokreślony", "Umowa o pracę na czas określony", "Umowa o pracę na okres próbny", "Umowa zlecenie", "Umowa o dzieło"] },
     { id: "tryb", type: "radio", label: "Jak doszło do zwolnienia?",
-      options: ["Wypowiedzenie z zachowaniem okresu", "Zwolnienie dyscyplinarne (art. 52)", "Porozumienie stron", "Wygaśnięcie umowy terminowej", "Nie wiem — nie dostałem dokumentu"] },
+      options: ["Wypowiedzenie z zachowaniem okresu", "Zwolnienie dyscyplinarne (art. 52)", "Porozumienie stron", "Wygaśnięcie umowy terminowej", "Nie wiem — brak dokumentu"] },
     { id: "kiedy", type: "select", label: "Kiedy doręczono wypowiedzenie?",
       options: ["Dziś lub wczoraj", "W tym tygodniu", "W ciągu ostatnich 21 dni", "Ponad 21 dni temu"] },
     { id: "obawy", type: "checkbox", label: "Co Cię niepokoi?",

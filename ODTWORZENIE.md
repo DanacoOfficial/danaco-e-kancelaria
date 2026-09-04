@@ -72,3 +72,4 @@ ssh ubuntu@10.66.0.3 'sudo cp /root/kopie/naprawa-ekancelaria-20260901/e-kancela
 - `monitoring/alarm_ekancelaria.sh` — straznik z sekcja 6 (samonaprawa deskryptorow `danaco-lex-api` przy >= 900).
 - Kod Workera: lustro `/srv/danaco/repozytoria/lexai-worker.git` (odswiezane co godzine z danaco-web).
 - Stan i pomiary z 04.09: `dokumentacja/prace-20260904.md`.
+- Zrodla witryny: lustro `/srv/danaco/repozytoria/e-kancelaria.git` (odswiezane co godzine z danaco-web); odtworzenie: `git clone` do `/srv/danaco/budowa-ekancelaria/e-kancelaria`, `npm install`, `.env.production` w drzewie (NEXT_PUBLIC_*) i budowa wg `dokumentacja/PROCEDURA-WDROZENIA.md`.

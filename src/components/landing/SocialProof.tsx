@@ -43,7 +43,7 @@ export default function SocialProof() {
                 href="/zgloszenie"
                 className="inline-flex items-center gap-2 px-7 py-3.5 rounded-[var(--radius-button)] bg-[var(--color-brand-primary)] text-white font-semibold text-sm hover:bg-[var(--color-brand-primary-hover)] transition-colors shadow-md"
               >
-                Rozpocznij — 99 zł analiza · 249 zł z pismem
+                Rozpocznij — 149 zł analiza · 399 zł z pismem
               </a>
               <a
                 href="/zgloszenie?pakiet=demo"

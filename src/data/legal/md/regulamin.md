@@ -110,7 +110,7 @@ Obowiązuje od: 12.04.2026 r.
 ## § 7. Ceny i płatności
 
 1. Ceny Usług prezentowane na Platformie są cenami brutto, chyba że wyraźnie wskazano inaczej.
-2. Cena podstawowa Usługi wynosi 99 zł brutto za analizę jednego dokumentu do 8 stron.
+2. Cena podstawowa Usługi wynosi 149 zł brutto za analizę jednego dokumentu do 8 stron.
 3. Dokument przekraczający 8 stron może zostać potraktowany jako dwa lub więcej dokumentów zgodnie z zasadami rozliczania wskazanymi na Platformie.
 4. Każdy kolejny dokument w ramach jednego zgłoszenia może podlegać dodatkowej opłacie w wysokości wskazanej w aktualnej ofercie, w tym +50% ceny bazowej, jeżeli taka zasada została wskazana na Platformie.
 5. Ostateczna cena Zamówienia jest prezentowana Użytkownikowi przed dokonaniem płatności.

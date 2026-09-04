@@ -22,7 +22,7 @@ const KROKI = [
     numer: "02",
     tytul: "Wybierz pakiet",
     tresc:
-      "Od 99 zł za analizę sytuacji po 449 zł za komplet z pismem procesowym i mapą sprawy. Jedna opłata, bez abonamentu. Jest też bezpłatne Demo — raz na osobę.",
+      "Od 149 zł za analizę sytuacji po 549 zł za komplet z pismem procesowym i mapą sprawy. Jedna opłata, bez abonamentu. Jest też bezpłatne Demo — raz na osobę.",
   },
   {
     numer: "03",

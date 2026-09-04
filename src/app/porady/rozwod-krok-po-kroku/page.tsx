@@ -971,7 +971,7 @@ export default function RozwodKrokPoKrokuPage() {
                     className="text-xs mt-3"
                     style={{ color: "var(--color-text-muted)" }}
                   >
-                    Analiza prawna od 99 zł · Płatność po zapoznaniu się z wyceną
+                    Analiza prawna od 149 zł · Płatność po zapoznaniu się z wyceną
                   </p>
                 </section>
 
@@ -1015,7 +1015,7 @@ export default function RozwodKrokPoKrokuPage() {
                       style={{ color: "var(--color-text-light-secondary)" }}
                     >
                       Opisz sytuację rodzinną, wgraj dokumenty. Kompletny pozew
-                      z petitum i uzasadnieniem — od 99 zł.
+                      z petitum i uzasadnieniem — od 149 zł.
                     </p>
                     <Link
                       href="/zgloszenie"

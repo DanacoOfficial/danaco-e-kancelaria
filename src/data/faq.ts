@@ -35,7 +35,7 @@ export const faqItems: FAQItem[] = [
   },
   {
     q: "Czy mogę wgrać kilka dokumentów naraz?",
-    a: "Tak. Każdy dokument do 8 stron to 99 zł. Kolejne dokumenty w tym samym zgłoszeniu z rabatem 50%. Możesz wgrać do 10 plików jednocześnie.",
+    a: "Tak. Każdy dokument do 8 stron to 149 zł. Kolejne dokumenty w tym samym zgłoszeniu z rabatem 50%. Możesz wgrać do 10 plików jednocześnie.",
   },
   {
     q: "Czy wynik można pobrać jako PDF?",

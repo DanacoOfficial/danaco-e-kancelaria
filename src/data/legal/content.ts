@@ -35,7 +35,7 @@ Obowiązuje od: 12.04.2026 r.
 
 ## Cena podstawowa
 
-Cena podstawowa Usługi wynosi **99 zł brutto** za analizę jednego dokumentu do **8 stron**.
+Cena podstawowa Usługi wynosi **149 zł brutto** za analizę jednego dokumentu do **8 stron**.
 
 ## Zasady liczenia dokumentów
 
@@ -587,7 +587,7 @@ Cena zależy od objętości dokumentu:
 
 | Objętość | Cena |
 |---|---|
-| Do 1000 słów | 99 zł |
+| Do 1000 słów | 149 zł |
 | Do 1500 słów | 200 zł |
 | Do 2000 słów | 300 zł |
 | Do 2500 słów | 400 zł |
@@ -763,7 +763,7 @@ e-Kancelaria to usługa jednorazowej analizy prawnej online. Opisujesz swój pro
 
 ### Czym e-Kancelaria różni się od wizyty u prawnika?
 
-Tradycyjna porada prawna w kancelarii kosztuje od 200 do 500 zł za samą rozmowę. Zanim dowiesz się czy masz szansę — płacisz. e-Kancelaria daje Ci pełną analizę sytuacji od 99 zł, z gotowym pismem w zestawie. Wynik dostajesz na email w ciągu godziny, nie za dwa tygodnie.
+Tradycyjna porada prawna w kancelarii kosztuje od 200 do 500 zł za samą rozmowę. Zanim dowiesz się czy masz szansę — płacisz. e-Kancelaria daje Ci pełną analizę sytuacji od 149 zł, z gotowym pismem w zestawie. Wynik dostajesz na email w ciągu godziny, nie za dwa tygodnie.
 
 ### Czym e-Kancelaria różni się od darmowych porad w internecie?
 
@@ -2256,7 +2256,7 @@ Obowiązuje od: 12.04.2026 r.
 ## § 7. Ceny i płatności
 
 1. Ceny Usług prezentowane na Platformie są cenami brutto, chyba że wyraźnie wskazano inaczej.
-2. Cena podstawowa Usługi wynosi 99 zł brutto za analizę jednego dokumentu do 8 stron.
+2. Cena podstawowa Usługi wynosi 149 zł brutto za analizę jednego dokumentu do 8 stron.
 3. Dokument przekraczający 8 stron może zostać potraktowany jako dwa lub więcej dokumentów zgodnie z zasadami rozliczania wskazanymi na Platformie.
 4. Każdy kolejny dokument w ramach jednego zgłoszenia może podlegać dodatkowej opłacie w wysokości wskazanej w aktualnej ofercie, w tym +50% ceny bazowej, jeżeli taka zasada została wskazana na Platformie.
 5. Ostateczna cena Zamówienia jest prezentowana Użytkownikowi przed dokonaniem płatności.

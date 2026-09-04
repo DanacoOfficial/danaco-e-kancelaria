@@ -679,7 +679,7 @@ export default function UpadloscKonsumenckaPage() {
                     >
                       Przygotujemy kompletny wniosek
                     </Link>
-                    {" "}ze spisem wierzycieli i spisem majątku — od 99 zł.
+                    {" "}ze spisem wierzycieli i spisem majątku — od 149 zł.
                   </p>
                 </section>
 
@@ -1466,7 +1466,7 @@ export default function UpadloscKonsumenckaPage() {
                     className="inline-flex items-center gap-2 px-7 py-3.5 rounded-[var(--radius-button)] font-semibold text-white transition-colors shadow-md text-sm"
                     style={{ background: "var(--color-brand-primary)" }}
                   >
-                    Przygotuj wniosek o upadłość od 99 zł
+                    Przygotuj wniosek o upadłość od 149 zł
                     <ArrowRight size={16} />
                   </Link>
                   <p
@@ -1517,7 +1517,7 @@ export default function UpadloscKonsumenckaPage() {
                       style={{ color: "var(--color-text-light-secondary)" }}
                     >
                       Opisz swoje długi, wgraj dokumenty. Kompletny wniosek
-                      gotowy do złożenia w KRZ — od 99 zł.
+                      gotowy do złożenia w KRZ — od 149 zł.
                     </p>
                     <Link
                       href="/zgloszenie?category=inne"
@@ -1640,7 +1640,7 @@ export default function UpadloscKonsumenckaPage() {
               className="inline-flex items-center gap-2 px-8 py-4 rounded-[var(--radius-button)] font-semibold text-white text-base transition-all shadow-md hover:scale-[1.02]"
               style={{ background: "var(--color-brand-gold)" }}
             >
-              Przygotuj wniosek od 99 zł
+              Przygotuj wniosek od 149 zł
               <ArrowRight size={18} />
             </Link>
           </div>

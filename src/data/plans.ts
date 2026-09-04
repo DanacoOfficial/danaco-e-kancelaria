@@ -5,9 +5,9 @@
  * powodowała paradox of choice (Hick's Law) i była głównym blockerem konwersji.
  *
  * Nowa struktura — 3 pakiety nazwane przez REZULTAT, nie przez technologię:
- *   1. "Sprawdź sytuację"     99 zł — analiza prawna (czy mam szanse, co robić)
- *   2. "Gotowe pismo"        249 zł — analiza + pismo procesowe DOCX  ← DEFAULT
- *   3. "Kompleksowa pomoc"   449 zł — wszystko + orzecznictwo + mapa sprawy
+ *   1. "Sprawdź sytuację"     149 zł — analiza prawna (czy mam szanse, co robić)
+ *   2. "Gotowe pismo"        399 zł — analiza + pismo procesowe DOCX  ← DEFAULT
+ *   3. "Kompleksowa pomoc"   549 zł — wszystko + orzecznictwo + mapa sprawy
  *
  * Konsultacja ekspercka (1000 zł) — przeniesiona na osobną stronę /konsultacja.
  * Lex Boost / Lex Boost+ — wbudowane w odpowiednie pakiety, nie pokazywane osobno.
@@ -15,8 +15,8 @@
  * Demo (0 zł) jest poza tym array — obsługiwane przez "demo" planId w formularzu.
  *
  * Cennik jest FLAT FEE per pakiet, bez wycen słownych/per-page overage.
- * Audyt: poprzednia logika "99 zł + 50% za każde dodatkowe 500 słów" stwarzała
- * niespójność z hero "99 zł" i odstraszała.
+ * Audyt: poprzednia logika "149 zł + 50% za każde dodatkowe 500 słów" stwarzała
+ * niespójność z hero "149 zł" i odstraszała.
  */
 
 export type PlanColor = "default" | "primary" | "gold" | "premium";
@@ -64,7 +64,7 @@ export const BASE_PLANS: Plan[] = [
   {
     id: "basic",
     name: "Sprawdź sytuację",
-    price: 99,
+    price: 149,
     tagline: "Wiesz, czy masz szanse — i co robić",
     docLimit: { pages: 15, mb: 10 },
     features: [
@@ -79,7 +79,7 @@ export const BASE_PLANS: Plan[] = [
   {
     id: "standard",
     name: "Analiza + Strategia",
-    price: 179,
+    price: 299,
     tagline: "Wiesz, co robić, kiedy i dlaczego",
     badge: "Polecany",
     docLimit: { pages: 18, mb: 12 },
@@ -97,7 +97,7 @@ export const BASE_PLANS: Plan[] = [
   {
     id: "pro",
     name: "Gotowe pismo",
-    price: 249,
+    price: 399,
     tagline: "Pismo procesowe gotowe do złożenia w sądzie",
     badge: "Najpopularniejszy",
     docLimit: { pages: 20, mb: 15 },
@@ -114,7 +114,7 @@ export const BASE_PLANS: Plan[] = [
   {
     id: "enterprise",
     name: "Analiza + Orzecznictwo",
-    price: 349,
+    price: 449,
     tagline: "Głębia prawna na poziomie kancelarii",
     docLimit: { pages: 25, mb: 20 },
     features: [
@@ -130,7 +130,7 @@ export const BASE_PLANS: Plan[] = [
   {
     id: "pakiet-sprawy",
     name: "Kompleksowa pomoc",
-    price: 449,
+    price: 549,
     tagline: "Analiza. Strategia. Pismo. Mapa sprawy.",
     badge: "Kompletny",
     docLimit: { pages: 30, mb: 25 },

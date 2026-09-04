@@ -31,7 +31,7 @@ import FaqAccordion from "@/components/ui/FaqAccordion";
 export const metadata: Metadata = {
   title: "Porady prawne online",
   description:
-    "Bezpłatne porady prawne online. Jak napisać sprzeciw od nakazu zapłaty, windykacja, prawo pracy, umowy. Analiza prawna od 99 zł.",
+    "Bezpłatne porady prawne online. Jak napisać sprzeciw od nakazu zapłaty, windykacja, prawo pracy, umowy. Analiza prawna od 149 zł.",
   keywords: [
     "porady prawne online",
     "jak napisać sprzeciw od nakazu zapłaty",
@@ -46,7 +46,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Porady prawne online",
     description:
-      "Bezpłatne porady prawne online. Sprzeciw od nakazu zapłaty, windykacja, prawo pracy, umowy. Analiza prawna od 99 zł.",
+      "Bezpłatne porady prawne online. Sprzeciw od nakazu zapłaty, windykacja, prawo pracy, umowy. Analiza prawna od 149 zł.",
     url: "https://e-kancelaria.app/porady",
     siteName: "e-kancelaria.app",
     locale: "pl_PL",
@@ -63,7 +63,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "Porady prawne online",
-    description: "Bezpłatne porady prawne online. Analiza prawna od 99 zł.",
+    description: "Bezpłatne porady prawne online. Analiza prawna od 149 zł.",
     images: ["https://e-kancelaria.app/og-image.png"],
   },
 };
@@ -759,7 +759,7 @@ export default function PoradyPage() {
               className="flex flex-wrap justify-center gap-6 mt-12 text-sm"
               style={{ color: "var(--color-text-light-muted)" }}
             >
-              <span>Analiza od 99 zł</span>
+              <span>Analiza od 149 zł</span>
               <span className="opacity-30">·</span>
               <span>Wynik w ~15 minut</span>
               <span className="opacity-30">·</span>

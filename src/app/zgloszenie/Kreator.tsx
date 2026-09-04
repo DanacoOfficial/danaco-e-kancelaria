@@ -63,11 +63,11 @@ const VALID_PLAN_IDS = ["demo", "basic", "standard", "pro", "enterprise", "pakie
 const LEGACY_PLAN_MAP: Record<string, string> = {};
 const PLAN_DEFAULTS: Record<string, { totalZl: number; totalAmount: number }> = {
   demo: { totalZl: 0, totalAmount: 0 },
-  basic: { totalZl: 99, totalAmount: 9900 },
-  pro: { totalZl: 249, totalAmount: 24900 },
-  standard: { totalZl: 179, totalAmount: 17900 },
-  enterprise: { totalZl: 349, totalAmount: 34900 },
-  "pakiet-sprawy": { totalZl: 449, totalAmount: 44900 },
+  basic: { totalZl: 149, totalAmount: 14900 },
+  pro: { totalZl: 399, totalAmount: 39900 },
+  standard: { totalZl: 299, totalAmount: 29900 },
+  enterprise: { totalZl: 449, totalAmount: 44900 },
+  "pakiet-sprawy": { totalZl: 549, totalAmount: 54900 },
   "konsultacja-ekspercka": { totalZl: 1000, totalAmount: 100000 },
 };
 
@@ -83,7 +83,7 @@ function ZgloszeniePage() {
   const searchParams = useSearchParams();
 
   // Preselect pakietu z ?pakiet= query param
-  // Domyślny pakiet to "pro" (Gotowe pismo, 249 zł) — najpopularniejszy outcome
+  // Domyślny pakiet to "pro" (Gotowe pismo, 399 zł) — najpopularniejszy outcome
   const initialPlanId = (() => {
     const p = searchParams?.get("pakiet");
     if (!p) return "pro";

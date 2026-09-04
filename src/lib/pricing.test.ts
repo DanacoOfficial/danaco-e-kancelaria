@@ -9,29 +9,29 @@ import { calculatePrice, filterAllowedAddons } from "./pricing";
  */
 describe("calculatePrice", () => {
   describe("flat fee pricing", () => {
-    it("zwraca 99 zł dla basic (Sprawdź sytuację)", () => {
+    it("zwraca 149 zł dla basic (Sprawdź sytuację)", () => {
       const r = calculatePrice("basic", [], []);
-      expect(r.totalZl).toBe(99);
-      expect(r.totalAmount).toBe(9900);
+      expect(r.totalZl).toBe(149);
+      expect(r.totalAmount).toBe(14900);
       expect(r.plan.id).toBe("basic");
     });
 
-    it("zwraca 249 zł dla pro (Gotowe pismo) — domyślny pakiet", () => {
+    it("zwraca 399 zł dla pro (Gotowe pismo) — domyślny pakiet", () => {
       const r = calculatePrice("pro", [], []);
-      expect(r.totalZl).toBe(249);
+      expect(r.totalZl).toBe(399);
       expect(r.plan.id).toBe("pro");
     });
 
-    it("zwraca 449 zł dla pakiet-sprawy (Kompleksowa pomoc)", () => {
+    it("zwraca 549 zł dla pakiet-sprawy (Kompleksowa pomoc)", () => {
       const r = calculatePrice("pakiet-sprawy", [], []);
-      expect(r.totalZl).toBe(449);
+      expect(r.totalZl).toBe(549);
       expect(r.plan.id).toBe("pakiet-sprawy");
     });
 
     it("fallback na basic (po id, nie po pozycji) dla nieznanego planu", () => {
       const r = calculatePrice("nieistniejacy", [], []);
       expect(r.plan.id).toBe("basic");
-      expect(r.totalZl).toBe(99);
+      expect(r.totalZl).toBe(149);
     });
   });
 
@@ -39,7 +39,7 @@ describe("calculatePrice", () => {
     it("ignoruje wszystkie addonIds — addons nie istnieją", () => {
       const r = calculatePrice("pro", ["lex-boost", "lex-boost-plus"], []);
       expect(r.addonsCost).toBe(0);
-      expect(r.totalZl).toBe(249);
+      expect(r.totalZl).toBe(399);
     });
 
     it("pusta lista addonów = 0 zł addonsCost", () => {
@@ -52,7 +52,7 @@ describe("calculatePrice", () => {
     it("nie nalicza overage nawet przy dużym pliku (flat fee)", () => {
       const r = calculatePrice("basic", [], [{ size: 100 * 1024 * 1024 }]);
       expect(r.overageCost).toBe(0);
-      expect(r.totalZl).toBe(99);
+      expect(r.totalZl).toBe(149);
     });
 
     it("estimatedPages dalej liczony (do informacji), ale bez kosztu", () => {
@@ -86,17 +86,17 @@ describe("calculatePrice", () => {
   describe("totalAmount (grosze dla Stripe)", () => {
     it("mnozy totalZl przez 100 dla basic", () => {
       const r = calculatePrice("basic", [], []);
-      expect(r.totalAmount).toBe(99 * 100);
+      expect(r.totalAmount).toBe(149 * 100);
     });
 
     it("mnozy totalZl przez 100 dla pro", () => {
       const r = calculatePrice("pro", [], []);
-      expect(r.totalAmount).toBe(249 * 100);
+      expect(r.totalAmount).toBe(399 * 100);
     });
 
     it("mnozy totalZl przez 100 dla pakiet-sprawy", () => {
       const r = calculatePrice("pakiet-sprawy", [], []);
-      expect(r.totalAmount).toBe(449 * 100);
+      expect(r.totalAmount).toBe(549 * 100);
     });
   });
 });

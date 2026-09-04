@@ -145,7 +145,7 @@ describe("localBusinessSchema", () => {
 
   it("ma priceRange i openingHours 24/7", () => {
     const s = localBusinessSchema(base);
-    expect(s.priceRange).toContain("99");
+    expect(s.priceRange).toContain("149");
     expect(s.openingHoursSpecification.opens).toBe("00:00");
     expect(s.openingHoursSpecification.dayOfWeek).toHaveLength(7);
   });

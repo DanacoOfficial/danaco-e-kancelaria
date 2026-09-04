@@ -134,7 +134,7 @@ export default function FreePreview({ categoryId, subtypeId, answers }: FreePrev
           </li>
           <li className="flex items-start gap-2">
             <span className="text-[var(--color-brand-primary)] mt-0.5 shrink-0">✓</span>
-            <span>Gotowe pismo procesowe (pakiet od 249 zł)</span>
+            <span>Gotowe pismo procesowe (pakiet od 399 zł)</span>
           </li>
         </ul>
       </div>

@@ -91,7 +91,7 @@ const initiatives: Initiative[] = [
     description:
       "Model 1-for-1: każda analiza w pakiecie Enterprise lub konsultacja ekspercka finansuje 3 pakiety bezpłatnej pierwszej pomocy prawnej dla osób z dochodem poniżej progu socjalnego. Weryfikacja dochodu przez zaświadczenie z MOPS/MOPR lub decyzję 500+. Patronat: organizacje pozarządowe działające w obszarze pomocy prawnej.",
     bullets: [
-      "Bezpłatny pakiet „Pierwsza pomoc prawna” (wartość 249 zł)",
+      "Bezpłatny pakiet „Pierwsza pomoc prawna” (wartość 399 zł)",
       "Weryfikacja dochodu przez dokumenty MOPS/MOPR",
       "Finansowane z marży Enterprise i B2B",
       "Patronat NGO — do ustalenia",

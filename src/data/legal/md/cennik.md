@@ -3,7 +3,7 @@ Obowiązuje od: 12.04.2026 r.
 
 ## Cena podstawowa
 
-Cena podstawowa Usługi wynosi **99 zł brutto** za analizę jednego dokumentu do **8 stron**.
+Cena podstawowa Usługi wynosi **149 zł brutto** za analizę jednego dokumentu do **8 stron**.
 
 ## Zasady liczenia dokumentów
 

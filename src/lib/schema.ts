@@ -186,7 +186,7 @@ export function localBusinessSchema(input: LocalBusinessInput) {
     description: input.description,
     url,
     image: `${SITE_URL}/og-image.png`,
-    priceRange: "99–1000 PLN",
+    priceRange: "149–1000 PLN",
     areaServed: {
       "@type": "City",
       name: input.cityName,
@@ -263,7 +263,7 @@ export function serviceOfferSchema(input: ServiceOfferInput) {
         : {}),
     },
     offers: {
-      // Strona mowi "od 249 zl", wiec cena sztywna byla deklaracja niezgodna
+      // Strona mowi "od 399 zl", wiec cena sztywna byla deklaracja niezgodna
       // z trescia widoczna dla czytelnika. AggregateOffer oddaje widelki.
       "@type": "AggregateOffer",
       lowPrice: String(input.price),

@@ -467,7 +467,7 @@ export default function LexArenaPage() {
                   href="/zgloszenie"
                   className="inline-flex items-center gap-1 font-semibold text-[var(--color-brand-gold)] hover:underline"
                 >
-                  Zamów analizę sprawy dostępną od razu — od 99 zł
+                  Zamów analizę sprawy dostępną od razu — od 149 zł
                   <ArrowRight size={14} />
                 </a>
               </div>

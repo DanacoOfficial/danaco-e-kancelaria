@@ -25,7 +25,7 @@ export const metadata: Metadata = {
     images: [{ url: "https://e-kancelaria.app/og-image.png", width: 1200, height: 630 }],
     title: "Usługi prawne",
     description:
-      "Pełna lista usług prawnych e-kancelaria.app w 15 miastach. Sprzeciw od nakazu zapłaty, rozwód, alimenty, spadki, pisma procesowe — gotowe pisma online od 249 zł.",
+      "Pełna lista usług prawnych e-kancelaria.app w 15 miastach. Sprzeciw od nakazu zapłaty, rozwód, alimenty, spadki, pisma procesowe — gotowe pisma online od 399 zł.",
     url: "https://e-kancelaria.app/uslugi",
     siteName: "e-kancelaria.app",
     locale: "pl_PL",
@@ -84,7 +84,7 @@ export default function UslugiHubPage() {
               Każda usługa prawna e-kancelaria.app jest dostępna w {cities.length}{" "}
               największych miastach w Polsce. Wybierz rodzaj sprawy i miasto —
               otrzymasz gotowe pismo procesowe ze wskazaniem właściwego sądu, w
-              15 minut, od 249 zł.
+              15 minut, od 399 zł.
             </p>
           </div>
         </header>
@@ -193,7 +193,7 @@ export default function UslugiHubPage() {
                 style={{ color: "var(--color-text-light-secondary)" }}
               >
                 System sam dobierze właściwy sąd, podstawę prawną i wygeneruje
-                pismo procesowe. Od 249 zł, w 15 minut, bez wizyty u prawnika.
+                pismo procesowe. Od 399 zł, w 15 minut, bez wizyty u prawnika.
               </p>
             </div>
             <Link

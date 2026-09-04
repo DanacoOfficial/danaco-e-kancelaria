@@ -105,7 +105,7 @@ export default function ProBonoPage() {
                 className="text-xl leading-relaxed max-w-3xl mb-6"
                 style={{ color: "var(--color-text-light-secondary)" }}
               >
-                Każda analiza w pakiecie <strong>Enterprise</strong> (349 zł) finansuje
+                Każda analiza w pakiecie <strong>Enterprise</strong> (449 zł) finansuje
                 <strong> 3 bezpłatne pakiety „Pierwsza pomoc prawna"</strong> dla osób,
                 które nie mogą sobie na nią pozwolić. Każda{" "}
                 <strong>Konsultacja ekspercka</strong> (1 000 zł) — <strong>10 pakietów</strong>.
@@ -177,7 +177,7 @@ export default function ProBonoPage() {
                   <div className="flex items-center gap-4 mb-5">
                     <div className="px-4 py-3 rounded-xl bg-[var(--color-brand-primary)]/10 border border-[var(--color-brand-primary)]/20">
                       <p className="text-xs font-semibold uppercase tracking-wider text-[var(--color-brand-primary)] mb-0.5">Enterprise</p>
-                      <p className="text-2xl font-bold font-display text-[var(--color-brand-primary)]">349 zł</p>
+                      <p className="text-2xl font-bold font-display text-[var(--color-brand-primary)]">449 zł</p>
                     </div>
                     <ArrowRight size={24} className="text-[var(--color-brand-gold)] shrink-0" />
                     <div className="px-4 py-3 rounded-xl bg-[var(--color-brand-gold)]/10 border border-[var(--color-brand-gold)]/20">
@@ -189,7 +189,7 @@ export default function ProBonoPage() {
                   <p className="text-sm text-[var(--color-text-secondary)] leading-relaxed">
                     Około 22% marży pakietu Enterprise trafia do puli Pro Bono. Każda sprzedana
                     analiza Enterprise finansuje trzy kompletne pakiety „Pierwsza pomoc prawna"
-                    (wartość 249 zł każdy) dla osób z dochodem poniżej progu socjalnego.
+                    (wartość 399 zł każdy) dla osób z dochodem poniżej progu socjalnego.
                   </p>
                 </div>
               </div>
@@ -247,7 +247,7 @@ export default function ProBonoPage() {
                 </h2>
                 <p className="text-base text-[var(--color-text-secondary)] leading-relaxed mb-4">
                   W ramach programu Pro Bono osoby zakwalifikowane otrzymują <strong>bezpłatnie</strong>{" "}
-                  pełnowartościowy pakiet „Analiza + Pismo" — standardowo wyceniany na 249 zł.
+                  pełnowartościowy pakiet „Analiza + Pismo" — standardowo wyceniany na 399 zł.
                 </p>
                 <p className="text-sm text-[var(--color-text-muted)] leading-relaxed">
                   To nie jest uproszczona wersja — to dokładnie ten sam produkt, który otrzymują
@@ -265,7 +265,7 @@ export default function ProBonoPage() {
                 <div className="relative">
                   <div className="flex items-center gap-3 mb-4">
                     <span className="inline-block text-[10px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-full bg-[var(--color-brand-gold)]/20 text-[var(--color-brand-gold-dark)]">
-                      Pro Bono · Wartość 249 zł
+                      Pro Bono · Wartość 399 zł
                     </span>
                   </div>
                   <h3 className="text-2xl font-bold font-display mb-2">
@@ -544,7 +544,7 @@ export default function ProBonoPage() {
                 },
                 {
                   q: "Czy pakiet Pro Bono jest słabszej jakości niż płatny?",
-                  a: "Nie. To dokładnie ten sam produkt „Analiza + Pismo” (wartość 249 zł). Ten sam silnik analityczny, te same źródła orzecznictwa, to samo pismo procesowe. Jedyna różnica to sposób finansowania.",
+                  a: "Nie. To dokładnie ten sam produkt „Analiza + Pismo” (wartość 399 zł). Ten sam silnik analityczny, te same źródła orzecznictwa, to samo pismo procesowe. Jedyna różnica to sposób finansowania.",
                 },
                 {
                   q: "Co się stanie, jeśli zostanę zakwalifikowany, a moja sytuacja się zmieni?",

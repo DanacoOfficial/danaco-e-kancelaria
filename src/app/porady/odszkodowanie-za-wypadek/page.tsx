@@ -822,7 +822,7 @@ export default function OdszkodowanieZaWypadekPage() {
                     className="text-xs mt-3"
                     style={{ color: "var(--color-text-muted)" }}
                   >
-                    Analiza prawna od 99 zł · Płatność po zapoznaniu się z wyceną
+                    Analiza prawna od 149 zł · Płatność po zapoznaniu się z wyceną
                   </p>
                 </section>
 
@@ -923,7 +923,7 @@ export default function OdszkodowanieZaWypadekPage() {
                     >
                       Opisz sprawę, wgraj decyzję ubezpieczyciela.
                       Odwołanie z pełnym uzasadnieniem prawnym
-                      w ~15 minut. Od 99 zł.
+                      w ~15 minut. Od 149 zł.
                     </p>
                     <Link
                       href="/zgloszenie"

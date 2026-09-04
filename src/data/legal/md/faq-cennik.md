@@ -6,7 +6,7 @@ Cena zależy od objętości dokumentu:
 
 | Objętość | Cena |
 |---|---|
-| Do 1000 słów | 99 zł |
+| Do 1000 słów | 149 zł |
 | Do 1500 słów | 200 zł |
 | Do 2000 słów | 300 zł |
 | Do 2500 słów | 400 zł |

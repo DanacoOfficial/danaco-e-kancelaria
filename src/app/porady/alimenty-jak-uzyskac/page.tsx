@@ -1108,7 +1108,7 @@ export default function AlimentyJakUzyskacPage() {
                     className="text-xs mt-3"
                     style={{ color: "var(--color-text-muted)" }}
                   >
-                    Analiza prawna od 99 zł · Płatność po zapoznaniu się z wyceną
+                    Analiza prawna od 149 zł · Płatność po zapoznaniu się z wyceną
                   </p>
                 </section>
 
@@ -1152,7 +1152,7 @@ export default function AlimentyJakUzyskacPage() {
                       style={{ color: "var(--color-text-light-secondary)" }}
                     >
                       Opisz sytuację, wgraj dokumenty. Gotowy pozew z
-                      uzasadnieniem i wnioskiem o zabezpieczenie. Od 99 zł.
+                      uzasadnieniem i wnioskiem o zabezpieczenie. Od 149 zł.
                     </p>
                     <Link
                       href="/zgloszenie"

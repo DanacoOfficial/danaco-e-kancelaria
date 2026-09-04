@@ -69,7 +69,7 @@ export default function PrzepisyHub() {
           <div className="mt-12 rounded-2xl bg-[var(--color-surface)] border border-[var(--color-border)] p-6 text-center">
             <p className="text-[var(--color-text-secondary)] mb-4">Potrzebujesz analizy sprawy na tle przepisu?</p>
             <Link href="/zgloszenie" className="inline-block rounded-xl bg-[var(--color-brand-primary)] text-white px-6 py-3 font-medium">
-              Zamów analizę — od 99 zł
+              Zamów analizę — od 149 zł
             </Link>
           </div>
         </div>

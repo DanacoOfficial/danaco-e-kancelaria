@@ -79,7 +79,7 @@ export const cityProfiles: Record<string, CityProfile> = {
     population: 1_860_000,
     metaTitle: "Pomoc prawna online Warszawa",
     metaDescription:
-      "Pomoc prawna online w Warszawie. Sąd Okręgowy w Warszawie i Warszawa-Praga. Sprawy korporacyjne, IP (XXII Wydział), spadkowe. Gotowe pisma od 99 zł.",
+      "Pomoc prawna online w Warszawie. Sąd Okręgowy w Warszawie i Warszawa-Praga. Sprawy korporacyjne, IP (XXII Wydział), spadkowe. Gotowe pisma od 149 zł.",
     h1: "Pomoc prawna online w Warszawie — sprawy, sądy i koszty",
     introNarrative:
       "Warszawa to największy ośrodek sądowy w Polsce. Sąd Okręgowy w Warszawie obsługuje sprawy o najwyższych wartościach przedmiotu sporu w kraju — gospodarcze, korporacyjne, spory akcjonariuszy spółek notowanych na GPW oraz wyłącznie właściwy w skali kraju XXII Wydział Własności Intelektualnej. Sąd Okręgowy Warszawa-Praga przejmuje znaczną część spraw spadkowych i rodzinnych z prawobrzeżnej Warszawy. Z uwagi na koncentrację dużych kancelarii i wysoką wartość sporów, koszty zastępstwa procesowego ustalane przez sąd warszawski są często wyższe niż w innych miastach. Mieszkańcy Warszawy korzystający z e-kancelaria.app otrzymują analizę sprawy i gotowe pismo procesowe z uwzględnieniem specyfiki lokalnego forum — w tym wskazania właściwego sądu rejonowego po dzielnicy oraz właściwego wydziału w sądzie okręgowym.",
@@ -105,7 +105,7 @@ export const cityProfiles: Record<string, CityProfile> = {
       "apelacja od wyroku warszawskiego sądu rejonowego w sprawie o zapłatę, wnoszona do Sądu Okręgowego w Warszawie",
     ],
     localCostsNarrative:
-      "W sprawach gospodarczych prowadzonych przed SO w Warszawie wartość przedmiotu sporu zazwyczaj uzasadnia maksymalną stawkę opłaty (5% WPS, nie więcej niż 200 000 zł). Stawka minimalna zastępstwa procesowego dla sprawy o WPS 200 000–2 000 000 zł wynosi 10 800 zł. W praktyce warszawskiej sąd często zasądza koszty wg stawki podwyższonej (do 6-krotności stawki minimalnej) przy sprawach precedensowych. Koszt pełnej analizy w e-kancelaria.app pozostaje stały dla całej Polski — od 99 zł za analizę, od 249 zł za gotowe pismo procesowe.",
+      "W sprawach gospodarczych prowadzonych przed SO w Warszawie wartość przedmiotu sporu zazwyczaj uzasadnia maksymalną stawkę opłaty (5% WPS, nie więcej niż 200 000 zł). Stawka minimalna zastępstwa procesowego dla sprawy o WPS 200 000–2 000 000 zł wynosi 10 800 zł. W praktyce warszawskiej sąd często zasądza koszty wg stawki podwyższonej (do 6-krotności stawki minimalnej) przy sprawach precedensowych. Koszt pełnej analizy w e-kancelaria.app pozostaje stały dla całej Polski — od 149 zł za analizę, od 399 zł za gotowe pismo procesowe.",
     faqs: [
       {
         question: "Który sąd jest właściwy dla mojej sprawy w Warszawie?",
@@ -205,7 +205,7 @@ export const cityProfiles: Record<string, CityProfile> = {
     population: 800_000,
     metaTitle: "Pomoc prawna online Kraków",
     metaDescription:
-      "Pomoc prawna online w Krakowie. Sąd Okręgowy przy ul. Przy Rondzie 7. Spory deweloperskie, najem krótkoterminowy, ochrona zabytków. Gotowe pisma od 99 zł.",
+      "Pomoc prawna online w Krakowie. Sąd Okręgowy przy ul. Przy Rondzie 7. Spory deweloperskie, najem krótkoterminowy, ochrona zabytków. Gotowe pisma od 149 zł.",
     h1: "Pomoc prawna online w Krakowie — sprawy, sądy i koszty",
     introNarrative:
       "Wszystkie sądy krakowskie mieszczą się w jednym kompleksie przy ul. Przy Rondzie 7 — to istotne dla logistyki klienta i pełnomocnika. Sąd Okręgowy w Krakowie obsługuje szeroki katalog spraw deweloperskich (wynikających z intensywnej zabudowy), spory dotyczące najmu krótkoterminowego (Stare Miasto, Kazimierz), sprawy z zakresu ochrony dziedzictwa kulturowego oraz znaczną liczbę spraw IT związanych z krakowskim ekosystemem startupowym i centrami usług. Mieszkańcy Krakowa kierujący się do e-kancelaria.app otrzymują pełne pismo procesowe uwzględniające specyfikę lokalnego forum, w tym właściwy wydział i sąd rejonowy dla dzielnicy zamieszkania pozwanego.",
@@ -336,7 +336,7 @@ export const cityProfiles: Record<string, CityProfile> = {
     population: 670_000,
     metaTitle: "Pomoc prawna online Wrocław",
     metaDescription:
-      "Pomoc prawna online we Wrocławiu. Centrum spraw frankowych (CHF) — prokonsumencka linia SO Wrocław. Spory IT (Nokia, Capgemini). Gotowe pisma od 99 zł.",
+      "Pomoc prawna online we Wrocławiu. Centrum spraw frankowych (CHF) — prokonsumencka linia SO Wrocław. Spory IT (Nokia, Capgemini). Gotowe pisma od 149 zł.",
     h1: "Pomoc prawna online we Wrocławiu — sprawy frankowe, IT i spory deweloperskie",
     introNarrative:
       "Wrocław jest jednym z trzech polskich liderów spraw frankowych (CHF) — Sąd Okręgowy we Wrocławiu wykształcił bogate, w większości prokonsumenckie orzecznictwo w sprawach o nieważność umów kredytów indeksowanych i denominowanych. Drugą specyfiką miasta są spory pracownicze w sektorze IT (Nokia, Capgemini, IBM, Credit Suisse) oraz spory deweloperskie — Wrocław ma jedną z najwyższych dynamik zabudowy w kraju. Sprawy mieszkańców Wrocławia korzystających z e-kancelaria.app prowadzimy z uwzględnieniem specyfiki tutejszej linii orzeczniczej, w tym standardów dowodowych w sporach z bankami.",
@@ -363,7 +363,7 @@ export const cityProfiles: Record<string, CityProfile> = {
       "apelacja od wyroku sądu rejonowego we Wrocławiu w sprawie konsumenckiej, w tym o nieważność umowy pożyczki",
     ],
     localCostsNarrative:
-      "W sprawie frankowej (WPS = wysokość kredytu) opłata sądowa wynosi maksymalnie 1 000 zł (limit dla konsumenta w sprawach z bankiem). Koszty zastępstwa procesowego przy WPS 300 000–500 000 zł — stawka minimalna 10 800 zł, w praktyce wrocławskiej sąd zasądza pełną stawkę po wygranej. Opinie biegłych z zakresu finansów (rachunkowe) — koszt 3 000–8 000 zł. Pomoc prawna online w e-kancelaria.app pozostaje w cenie od 99 zł niezależnie od wartości sporu.",
+      "W sprawie frankowej (WPS = wysokość kredytu) opłata sądowa wynosi maksymalnie 1 000 zł (limit dla konsumenta w sprawach z bankiem). Koszty zastępstwa procesowego przy WPS 300 000–500 000 zł — stawka minimalna 10 800 zł, w praktyce wrocławskiej sąd zasądza pełną stawkę po wygranej. Opinie biegłych z zakresu finansów (rachunkowe) — koszt 3 000–8 000 zł. Pomoc prawna online w e-kancelaria.app pozostaje w cenie od 149 zł niezależnie od wartości sporu.",
     faqs: [
       {
         question: "Czy Sąd Okręgowy we Wrocławiu jest właściwy dla wszystkich spraw frankowych z regionu?",
@@ -467,7 +467,7 @@ export const cityProfiles: Record<string, CityProfile> = {
     population: 660_000,
     metaTitle: "Pomoc prawna online Łódź",
     metaDescription:
-      "Pomoc prawna online w Łodzi. Krajowe centrum windykacji (KRUK, EOS, ULTIMO) i upadłości konsumenckiej. Sprzeciw od nakazu zapłaty 14 dni. Od 99 zł.",
+      "Pomoc prawna online w Łodzi. Krajowe centrum windykacji (KRUK, EOS, ULTIMO) i upadłości konsumenckiej. Sprzeciw od nakazu zapłaty 14 dni. Od 149 zł.",
     h1: "Pomoc prawna online w Łodzi — windykacja, upadłość, sprzeciw od nakazu zapłaty",
     introNarrative:
       "Łódź jest krajowym epicentrum spraw windykacyjnych i upadłości konsumenckiej — z uwagi na koncentrację central wierzycieli masowych (PKO BP, KRUK, ULTIMO, EOS, Vivus, Provident) oraz wysoki udział kredytów konsumenckich wśród mieszkańców regionu. Sąd Okręgowy w Łodzi należy do najbardziej obciążonych sądów w Polsce pod względem liczby spraw o zapłatę z weksli, EPU oraz spraw upadłościowych. Wykształciło się tu charakterystyczne orzecznictwo w zakresie skutecznego sprzeciwu od nakazu zapłaty z weksla in blanco oraz oceny abuzywności klauzul w umowach pożyczkowych. Sprawy mieszkańców Łodzi w e-kancelaria.app prowadzimy w oparciu o aktualną linię SO Łódź i orzecznictwo SA w Łodzi w sporach konsumenckich.",
@@ -492,7 +492,7 @@ export const cityProfiles: Record<string, CityProfile> = {
       "apelacja od wyroku sądu rejonowego w Łodzi w sprawie o zapłatę z weksla lub z umowy pożyczki",
     ],
     localCostsNarrative:
-      "Opłata sądowa od sprzeciwu od nakazu zapłaty wynosi 3/4 opłaty od pozwu (art. 19 ust. 2 pkt 1 u.k.s.c.). Przy WPS 10 000 zł — opłata 750 zł. Wniosek o ogłoszenie upadłości konsumenckiej — opłata stała 30 zł, wynagrodzenie syndyka pokrywa Skarb Państwa, jeśli dłużnik nie ma majątku. Stawka minimalna pełnomocnika w sprawach o upadłość konsumencką — 2 880 zł. Pomoc prawna online w e-kancelaria.app: analiza od 99 zł, gotowy sprzeciw od 249 zł.",
+      "Opłata sądowa od sprzeciwu od nakazu zapłaty wynosi 3/4 opłaty od pozwu (art. 19 ust. 2 pkt 1 u.k.s.c.). Przy WPS 10 000 zł — opłata 750 zł. Wniosek o ogłoszenie upadłości konsumenckiej — opłata stała 30 zł, wynagrodzenie syndyka pokrywa Skarb Państwa, jeśli dłużnik nie ma majątku. Stawka minimalna pełnomocnika w sprawach o upadłość konsumencką — 2 880 zł. Pomoc prawna online w e-kancelaria.app: analiza od 149 zł, gotowy sprzeciw od 399 zł.",
     faqs: [
       {
         question: "Dostałem nakaz zapłaty z KRUK/EOS/ULTIMO — co robić?",
@@ -586,7 +586,7 @@ export const cityProfiles: Record<string, CityProfile> = {
     population: 530_000,
     metaTitle: "Pomoc prawna online Poznań",
     metaDescription:
-      "Pomoc prawna online w Poznaniu. Spory B2B o zapłatę z faktur, weksle handlowe, CMR. Sąd Okręgowy w Poznaniu. Postępowanie nakazowe i EPU. Od 99 zł.",
+      "Pomoc prawna online w Poznaniu. Spory B2B o zapłatę z faktur, weksle handlowe, CMR. Sąd Okręgowy w Poznaniu. Postępowanie nakazowe i EPU. Od 149 zł.",
     h1: "Pomoc prawna online w Poznaniu — sprawy B2B, transport, postępowanie nakazowe",
     introNarrative:
       "Poznań tradycyjnie pełni rolę zaplecza handlowego i logistycznego Polski Zachodniej — co przekłada się na bardzo wysoki udział spraw gospodarczych B2B w obciążeniu Sądu Okręgowego w Poznaniu (X Wydział Gospodarczy). Charakterystyczne jest orzecznictwo w sprawach o zapłatę z faktur, kontraktów handlowych, spraw wekslowych B2B oraz spraw transportowych (CMR). Region wielkopolski jest również znaczącym ośrodkiem e-commerce (Allegro, InPost, Modivo). e-kancelaria świadczy pomoc prawną online dla przedsiębiorców z Wielkopolski, generując pisma z uwzględnieniem standardów postępowania nakazowego i upominawczego stosowanych w SO Poznań.",
@@ -611,7 +611,7 @@ export const cityProfiles: Record<string, CityProfile> = {
       "apelacja od wyroku sądu rejonowego w Poznaniu w sprawie gospodarczej o zapłatę z umowy przewozu lub sprzedaży",
     ],
     localCostsNarrative:
-      "Postępowanie nakazowe — opłata 1,25% WPS, nie mniej niż 30 zł (z weksla, czeku lub udokumentowanej wierzytelności). Przy WPS 100 000 zł — opłata 1 250 zł. Pozwany ma 2 tygodnie na wniesienie zarzutów. Koszt elektronicznego postępowania upominawczego (EPU w Lublinie) — 1,25% WPS, min. 30 zł. Sąd w Poznaniu rozpoznaje sprawę po skutecznym wniesieniu sprzeciwu w EPU. Pomoc prawna online w e-kancelaria.app: analiza od 99 zł.",
+      "Postępowanie nakazowe — opłata 1,25% WPS, nie mniej niż 30 zł (z weksla, czeku lub udokumentowanej wierzytelności). Przy WPS 100 000 zł — opłata 1 250 zł. Pozwany ma 2 tygodnie na wniesienie zarzutów. Koszt elektronicznego postępowania upominawczego (EPU w Lublinie) — 1,25% WPS, min. 30 zł. Sąd w Poznaniu rozpoznaje sprawę po skutecznym wniesieniu sprzeciwu w EPU. Pomoc prawna online w e-kancelaria.app: analiza od 149 zł.",
     faqs: [
       {
         question: "Jak wyegzekwować zapłatę za fakturę B2B w Poznaniu?",
@@ -706,7 +706,7 @@ export const cityProfiles: Record<string, CityProfile> = {
     metroArea: "Trójmiasto: 750 tys.",
     metaTitle: "Pomoc prawna online Gdańsk",
     metaDescription:
-      "Pomoc prawna online w Gdańsku. Jedyny w Polsce ośrodek prawa morskiego (Izba Morska). Spory transportowe, demurrage, sprawy załogowe. Gotowe pisma od 99 zł.",
+      "Pomoc prawna online w Gdańsku. Jedyny w Polsce ośrodek prawa morskiego (Izba Morska). Spory transportowe, demurrage, sprawy załogowe. Gotowe pisma od 149 zł.",
     h1: "Pomoc prawna online w Gdańsku — prawo morskie, port, transport",
     introNarrative:
       "Gdańsk jest jedynym w Polsce ośrodkiem prawa morskiego — przy Sądzie Okręgowym w Gdańsku działa Wydział Morski oraz Izba Morska, które rozpoznają sprawy szczególne związane z żeglugą morską, kolizjami statków, awariami, salvage, sporami załogowymi. Drugą specyfiką jest koncentracja największych terminali kontenerowych Bałtyku (BCT, DCT Gdańsk) — co generuje sprawy z zakresu prawa transportowego morskiego, ubezpieczeń ładunków, demurrage. Trójmiasto jest również ośrodkiem turystyki morskiej i jachtingu. Pomoc prawna online w e-kancelaria.app dla mieszkańców Trójmiasta uwzględnia specyfikę lokalnych regulacji morskich i pomocniczych instytucji portowych.",
@@ -734,7 +734,7 @@ export const cityProfiles: Record<string, CityProfile> = {
       "apelacja od wyroku sądu rejonowego w Gdańsku w sprawie z umowy najmu lub o odszkodowanie z ubezpieczenia",
     ],
     localCostsNarrative:
-      "Sprawa o demurrage (przestój kontenera w porcie) — typowe WPS 10 000–80 000 zł, opłata sądowa 5% (500–4 000 zł). Sprawy z Izby Morskiej (rozpoznawanej w I instancji przez Izbę Morską przy SO w Gdańsku) — opłata stała 1 000 zł od pozwu. W sporach z umowy bunkrowej (paliwo dla statków) zwyczajowo zasądza się odsetki ustawowe za opóźnienie w transakcjach handlowych. Stawka pełnomocnika w sprawach morskich — często negocjowana ryczałtowo, z uwagi na specyfikę i międzynarodowy charakter sprawy. e-kancelaria.app oferuje analizę online od 99 zł.",
+      "Sprawa o demurrage (przestój kontenera w porcie) — typowe WPS 10 000–80 000 zł, opłata sądowa 5% (500–4 000 zł). Sprawy z Izby Morskiej (rozpoznawanej w I instancji przez Izbę Morską przy SO w Gdańsku) — opłata stała 1 000 zł od pozwu. W sporach z umowy bunkrowej (paliwo dla statków) zwyczajowo zasądza się odsetki ustawowe za opóźnienie w transakcjach handlowych. Stawka pełnomocnika w sprawach morskich — często negocjowana ryczałtowo, z uwagi na specyfikę i międzynarodowy charakter sprawy. e-kancelaria.app oferuje analizę online od 149 zł.",
     faqs: [
       {
         question: "Czym jest Izba Morska i kiedy się przed nią pojawić?",
@@ -839,7 +839,7 @@ export const cityProfiles: Record<string, CityProfile> = {
     population: 395_000,
     metaTitle: "Pomoc prawna online Szczecin",
     metaDescription:
-      "Pomoc prawna online w Szczecinie. Sprawy spadkowe polsko-niemieckie (EPS), pracownicze DE, alimenty transgraniczne. Sąd Okręgowy w Szczecinie. Od 99 zł.",
+      "Pomoc prawna online w Szczecinie. Sprawy spadkowe polsko-niemieckie (EPS), pracownicze DE, alimenty transgraniczne. Sąd Okręgowy w Szczecinie. Od 149 zł.",
     h1: "Pomoc prawna online w Szczecinie — sprawy spadkowe, pracownicze i transgraniczne polsko-niemieckie",
     introNarrative:
       "Szczecin pełni rolę bramy do Polski od zachodu — bliskość Berlina (130 km) i intensywna współpraca transgraniczna polsko-niemiecka generują charakterystyczne dla tego ośrodka sprawy: spadkowe polsko-niemieckie, pracownicze z umów o pracę zawartych w Niemczech, sprawy alimentacyjne z elementem międzynarodowym, spory gospodarcze B2B z partnerami niemieckimi (CISG, Rzym I). SO w Szczecinie wykształcił bogate orzecznictwo w stosowaniu rozporządzeń UE: 650/2012 (sprawy spadkowe), 1215/2012 (Bruksela I bis), Rzym I. Drugą specyfiką są sprawy morskie i portowe (port w Świnoujściu). e-kancelaria wspiera mieszkańców Pomorza Zachodniego w sprawach wymagających znajomości prawa unijnego i prawa niemieckiego.",
@@ -862,7 +862,7 @@ export const cityProfiles: Record<string, CityProfile> = {
       "stwierdzenie nabycia spadku po osobie zmarłej w Szczecinie, gdy część majątku i spadkobierców znajduje się w Niemczech",
     ],
     localCostsNarrative:
-      "Wniosek o stwierdzenie nabycia spadku — opłata stała 100 zł od wniosku, niezależnie od liczby spadkobierców (art. 49 ust. 1 pkt 1 ustawy o kosztach sądowych w sprawach cywilnych). Wniosek o europejskie poświadczenie spadkowe (EPS) — opłata stała 300 zł. Sprawa o alimenty z elementem zagranicznym — strona dochodząca alimentów nie płaci opłaty od pozwu (art. 96 ust. 1 pkt 2 tej ustawy). Tłumaczenie przysięgłe z/na niemiecki — 35–45 zł za stronę 1125 znaków (stawki rozporządzenia MS). Analiza w e-kancelaria.app od 99 zł, gotowe pismo od 249 zł.",
+      "Wniosek o stwierdzenie nabycia spadku — opłata stała 100 zł od wniosku, niezależnie od liczby spadkobierców (art. 49 ust. 1 pkt 1 ustawy o kosztach sądowych w sprawach cywilnych). Wniosek o europejskie poświadczenie spadkowe (EPS) — opłata stała 300 zł. Sprawa o alimenty z elementem zagranicznym — strona dochodząca alimentów nie płaci opłaty od pozwu (art. 96 ust. 1 pkt 2 tej ustawy). Tłumaczenie przysięgłe z/na niemiecki — 35–45 zł za stronę 1125 znaków (stawki rozporządzenia MS). Analiza w e-kancelaria.app od 149 zł, gotowe pismo od 399 zł.",
     faqs: [
       {
         question: "Zmarł rodzic mieszkający w Niemczech, ale miał majątek w Szczecinie — co robić?",
@@ -942,7 +942,7 @@ export const cityProfiles: Record<string, CityProfile> = {
     metroArea: "Górnośląsko-Zagłębiowska Metropolia: 2,3 mln",
     metaTitle: "Pomoc prawna online Katowice",
     metaDescription:
-      "Pomoc prawna online w Katowicach. Emerytury górnicze i pomostowe, choroby zawodowe (pylica), szkody górnicze. Sąd Okręgowy w Katowicach. Od 99 zł.",
+      "Pomoc prawna online w Katowicach. Emerytury górnicze i pomostowe, choroby zawodowe (pylica), szkody górnicze. Sąd Okręgowy w Katowicach. Od 149 zł.",
     h1: "Pomoc prawna online w Katowicach — górnictwo, emerytury, choroby zawodowe",
     introNarrative:
       "Katowice i cała Metropolia Górnośląsko-Zagłębiowska to centrum polskiego przemysłu ciężkiego — co generuje specyficzne dla tego ośrodka sprawy: spory wynikające z pracy w warunkach szczególnych (emerytury górnicze, hutnicze), wypadki przy pracy w branży górniczej, sprawy z zakresu bezpieczeństwa i higieny pracy, zbiorowe spory pracy, sprawy o ustalenie stażu pracy w warunkach szkodliwych. Sąd Okręgowy w Katowicach wykształcił specyficzne orzecznictwo w sprawach o świadczenia z tytułu chorób zawodowych górników (pylica, zwyrodnienia) oraz w sprawach o uznanie wypadku w drodze do/z pracy w branży górniczej. e-kancelaria świadczy pomoc prawną online dla mieszkańców Śląska w sprawach pracowniczych i emerytalnych zwolnionych z opłat sądowych.",
@@ -969,7 +969,7 @@ export const cityProfiles: Record<string, CityProfile> = {
       "stwierdzenie nabycia spadku obejmującego mieszkanie z zasobu pogórniczego w Katowicach i roszczenia o odszkodowanie za szkody górnicze",
     ],
     localCostsNarrative:
-      "Sprawy z zakresu prawa pracy i ubezpieczeń społecznych są wolne od opłat sądowych dla pracownika (art. 96 ust. 1 pkt 4 u.k.s.c.). Sprawa o emeryturę pomostową — bez opłat. Stawka minimalna pełnomocnika w sprawach pracowniczych: ustalenie stosunku pracy — 180 zł, odszkodowanie 75% wynagrodzenia za 3 miesiące pracy, w sprawach o świadczenia pracownicze — 50% stawki z innych spraw. Opinie biegłych z zakresu medycyny pracy — 800–2 500 zł, finansowane z budżetu sądu. Pomoc online w e-kancelaria.app od 99 zł.",
+      "Sprawy z zakresu prawa pracy i ubezpieczeń społecznych są wolne od opłat sądowych dla pracownika (art. 96 ust. 1 pkt 4 u.k.s.c.). Sprawa o emeryturę pomostową — bez opłat. Stawka minimalna pełnomocnika w sprawach pracowniczych: ustalenie stosunku pracy — 180 zł, odszkodowanie 75% wynagrodzenia za 3 miesiące pracy, w sprawach o świadczenia pracownicze — 50% stawki z innych spraw. Opinie biegłych z zakresu medycyny pracy — 800–2 500 zł, finansowane z budżetu sądu. Pomoc online w e-kancelaria.app od 149 zł.",
     faqs: [
       {
         question: "Czy mam prawo do emerytury górniczej, jeśli pracowałem 25 lat pod ziemią?",
@@ -1075,7 +1075,7 @@ Object.assign(cityProfiles, {
     population: 340_000,
     metaTitle: "Pomoc prawna online Lublin",
     metaDescription:
-      "Pomoc prawna online w Lublinie. e-Sąd / EPU (Lublin-Zachód), sprawy ARiMR/KOWR, gospodarstwa rolne, transgraniczne UA/BY. Sąd Okręgowy. Od 99 zł.",
+      "Pomoc prawna online w Lublinie. e-Sąd / EPU (Lublin-Zachód), sprawy ARiMR/KOWR, gospodarstwa rolne, transgraniczne UA/BY. Sąd Okręgowy. Od 149 zł.",
     h1: "Pomoc prawna online w Lublinie — e-Sąd (EPU), sprawy rolne i transgraniczne",
     introNarrative:
       "Lublin jest siedzibą Sądu Rejonowego Lublin-Zachód, w którym znajduje się ogólnopolskie elektroniczne postępowanie upominawcze (EPU) — tzw. „e-sąd”. Każdy nakaz zapłaty wydany w EPU w Polsce pochodzi z Lublina. Drugą specyfiką regionu jest dominacja rolnictwa — co generuje sprawy z zakresu ARiMR (dotacje, kary, zwroty), KOWR (obrót gruntami rolnymi), spadkowe gospodarstwa rolne (art. 1058 i n. KC), spory wspólników w spółkach rolnych. Bliskość granicy z Ukrainą i Białorusią przekłada się na rosnący segment spraw transgranicznych — alimenty, spadki, działalność gospodarcza obywateli UA w Polsce. e-kancelaria oferuje pomoc prawną online w sprawach mieszkańców Lubelszczyzny.",
@@ -1100,7 +1100,7 @@ Object.assign(cityProfiles, {
       "stwierdzenie nabycia spadku i dział gospodarstwa rolnego na Lubelszczyźnie, gdy tylko jeden ze spadkobierców je prowadzi",
     ],
     localCostsNarrative:
-      "Sprzeciw od nakazu zapłaty z EPU jest wolny od opłaty. Po skutecznym sprzeciwie e-Sąd umarza postępowanie, a powód ma trzy miesiące na wniesienie pozwu do sądu właściwości ogólnej pozwanego — wtedy opłata uiszczona w EPU zalicza się na poczet opłaty od nowego pozwu (art. 505³⁷ KPC). Sprawa o dopłaty ARiMR — opłata 5% wartości spornej (np. spór o 50 000 zł = 2 500 zł). Wniosek o stwierdzenie nabycia gospodarstwa rolnego — 100 zł + ewentualnie wycena gruntu przez biegłego (3 000–6 000 zł). Pomoc prawna online w e-kancelaria.app od 99 zł.",
+      "Sprzeciw od nakazu zapłaty z EPU jest wolny od opłaty. Po skutecznym sprzeciwie e-Sąd umarza postępowanie, a powód ma trzy miesiące na wniesienie pozwu do sądu właściwości ogólnej pozwanego — wtedy opłata uiszczona w EPU zalicza się na poczet opłaty od nowego pozwu (art. 505³⁷ KPC). Sprawa o dopłaty ARiMR — opłata 5% wartości spornej (np. spór o 50 000 zł = 2 500 zł). Wniosek o stwierdzenie nabycia gospodarstwa rolnego — 100 zł + ewentualnie wycena gruntu przez biegłego (3 000–6 000 zł). Pomoc prawna online w e-kancelaria.app od 149 zł.",
     faqs: [
       {
         question: "Dostałem nakaz zapłaty z e-Sądu w Lublinie — jak wnieść sprzeciw?",
@@ -1195,7 +1195,7 @@ Object.assign(cityProfiles, {
     population: 340_000,
     metaTitle: "Pomoc prawna online Bydgoszcz",
     metaDescription:
-      "Pomoc prawna online w Bydgoszczy. Spory transportowe (CMR, Pakiet Mobilności), diety kierowców, prawo ochrony środowiska. Sąd Okręgowy. Od 99 zł.",
+      "Pomoc prawna online w Bydgoszczy. Spory transportowe (CMR, Pakiet Mobilności), diety kierowców, prawo ochrony środowiska. Sąd Okręgowy. Od 149 zł.",
     h1: "Pomoc prawna online w Bydgoszczy — transport, CMR, prawo pracy kierowców",
     introNarrative:
       "Bydgoszcz pełni rolę głównego ośrodka logistyczno-transportowego północnej Polski centralnej — co przekłada się na charakterystyczne dla tutejszego SO sprawy: transportowe (CMR, krajowy przewóz drogowy), magazynowe (umowy składu — Bydgoska Strefa Inwestycyjna), spory z umów spedycji, sprawy z zakresu prawa pracy w branży transportowej (czas pracy kierowców, AETR, ETS Pakiet Mobilności). Region jest również ośrodkiem przemysłu chemicznego i papierniczego, co generuje sprawy z zakresu prawa ochrony środowiska (decyzje WIOŚ, opłaty za korzystanie ze środowiska). e-kancelaria świadczy pomoc prawną online dla przedsiębiorców i pracowników branży transportowej z Kujaw i Pomorza.",
@@ -1222,7 +1222,7 @@ Object.assign(cityProfiles, {
       "sprzeciw od wyroku zaocznego i wniosek o przywrócenie terminu po doręczeniu pisma na nieaktualny adres w Bydgoszczy",
     ],
     localCostsNarrative:
-      "Sprawa o zaległe wynagrodzenie i diety kierowcy zawodowego — zwolnienie z opłat (sprawa pracownicza). Stawka minimalna pełnomocnika w sprawach o zaległe wynagrodzenie — 75% stawki z innych spraw (np. przy WPS 50 000 zł — minimalna stawka 2 700 zł). Sprawa o zwrot kosztów przejazdów (diety) — często wymaga opinii biegłego księgowego (3 000–6 000 zł) z analizą tachografu i kart drogowych. Pomoc prawna online w e-kancelaria.app od 99 zł.",
+      "Sprawa o zaległe wynagrodzenie i diety kierowcy zawodowego — zwolnienie z opłat (sprawa pracownicza). Stawka minimalna pełnomocnika w sprawach o zaległe wynagrodzenie — 75% stawki z innych spraw (np. przy WPS 50 000 zł — minimalna stawka 2 700 zł). Sprawa o zwrot kosztów przejazdów (diety) — często wymaga opinii biegłego księgowego (3 000–6 000 zł) z analizą tachografu i kart drogowych. Pomoc prawna online w e-kancelaria.app od 149 zł.",
     faqs: [
       {
         question: "Kierowca pracuje na trasie międzynarodowej — gdzie pozywać o zaległe wynagrodzenie?",
@@ -1316,7 +1316,7 @@ Object.assign(cityProfiles, {
     population: 290_000,
     metaTitle: "Pomoc prawna online Białystok",
     metaDescription:
-      "Pomoc prawna online w Białymstoku. Sprawy spadkowe i alimentacyjne transgraniczne (BY, LT, RU), szkody łowieckie, Natura 2000. Od 99 zł.",
+      "Pomoc prawna online w Białymstoku. Sprawy spadkowe i alimentacyjne transgraniczne (BY, LT, RU), szkody łowieckie, Natura 2000. Od 149 zł.",
     h1: "Pomoc prawna online w Białymstoku — sprawy transgraniczne, szkody łowieckie, Natura 2000",
     introNarrative:
       "Białystok jest najbardziej wysuniętym na wschód dużym ośrodkiem sądowym Polski — bliskość granicy z Białorusią (60 km) i Litwą (90 km) generuje znaczący segment spraw transgranicznych, w tym alimentacyjnych, spadkowych po obywatelach białoruskich, działalność gospodarczą podmiotów ze Wschodu w Polsce. Region podlaski to również lider w produkcji rolnej i leśnej, co przekłada się na sprawy z zakresu prawa rolnego (KOWR, ARiMR), leśnego (Lasy Państwowe), sprawy o szkody łowieckie (gospodarka łowiecka — wilki, łosie, dziki) oraz sprawy planowania przestrzennego w gminach z dużym udziałem obszarów chronionych (Puszcza Białowieska, Knyszyńska). e-kancelaria świadczy pomoc prawną online dla mieszkańców Podlasia.",
@@ -1339,7 +1339,7 @@ Object.assign(cityProfiles, {
       "apelacja od wyroku sądu rejonowego w Białymstoku w sprawie o zapłatę i sprzeciw od wyroku zaocznego",
     ],
     localCostsNarrative:
-      "Sprawa o odszkodowanie za szkody łowieckie — przed wniesieniem pozwu konieczne jest wezwanie koła łowieckiego lub Lasów Państwowych do oględzin i ustalenia wysokości szkody (Rozporządzenie MŚ z 2019 r.). Pozew kieruje się do sądu rejonowego właściwego dla miejsca położenia uprawy. Opłata sądowa 5% WPS. Sprawa o alimenty zasądzane od obywatela BY mieszkającego w Polsce — opłata 5% rocznej wartości alimentów, możliwość zwolnienia od kosztów na wniosek. Pomoc online w e-kancelaria.app od 99 zł.",
+      "Sprawa o odszkodowanie za szkody łowieckie — przed wniesieniem pozwu konieczne jest wezwanie koła łowieckiego lub Lasów Państwowych do oględzin i ustalenia wysokości szkody (Rozporządzenie MŚ z 2019 r.). Pozew kieruje się do sądu rejonowego właściwego dla miejsca położenia uprawy. Opłata sądowa 5% WPS. Sprawa o alimenty zasądzane od obywatela BY mieszkającego w Polsce — opłata 5% rocznej wartości alimentów, możliwość zwolnienia od kosztów na wniosek. Pomoc online w e-kancelaria.app od 149 zł.",
     faqs: [
       {
         question: "Wilk/dzik zniszczył mi uprawę — kto płaci?",
@@ -1428,7 +1428,7 @@ Object.assign(cityProfiles, {
     population: 215_000,
     metaTitle: "Pomoc prawna online Częstochowa",
     metaDescription:
-      "Pomoc prawna online w Częstochowie. Sąd Okręgowy w Częstochowie. Sprawy pracownicze (huta, przemysł), spadkowe, rozwody. Gotowe pisma od 99 zł.",
+      "Pomoc prawna online w Częstochowie. Sąd Okręgowy w Częstochowie. Sprawy pracownicze (huta, przemysł), spadkowe, rozwody. Gotowe pisma od 149 zł.",
     h1: "Pomoc prawna online w Częstochowie — sprawy procesowe, pracownicze, spadkowe",
     introNarrative:
       "Częstochowa, druga co do wielkości aglomeracja województwa śląskiego, łączy charakter ośrodka turystyczno-pielgrzymkowego z silnym zapleczem przemysłowym (huta ISD Częstochowa, ArcelorMittal Poland, przemysł szklarski w okolicy). Sąd Okręgowy w Częstochowie obsługuje sprawy całego subregionu — od spraw pracowniczych w przemyśle hutniczym i szklarskim, przez sprawy odszkodowawcze za wypadki przy pracy, po sprawy z zakresu prawa konsumenckiego i windykacji. Charakterystyczne są również sprawy z zakresu obrotu nieruchomościami w obszarze chronionym Jury Krakowsko-Częstochowskiej (Parkowy Krajobraz Orlich Gniazd). e-kancelaria świadczy pomoc prawną online dla mieszkańców Częstochowy i okolicznych powiatów.",
@@ -1450,7 +1450,7 @@ Object.assign(cityProfiles, {
       "stwierdzenie nabycia spadku po mieszkańcu Częstochowy, gdy spadkobiercy nie mogą ustalić, czy istnieje testament",
     ],
     localCostsNarrative:
-      "Sprawy z zakresu prawa pracy i ubezpieczeń społecznych są wolne od opłat sądowych dla pracownika (art. 96 ust. 1 pkt 4 u.k.s.c.). Sprawa o odszkodowanie po wypadku przy pracy — opłata 5% WPS, z możliwością zwolnienia ze względu na sytuację materialną. Sprawa spadkowa — opłata 100 zł od pierwszego wnioskodawcy. Opinie biegłych z zakresu medycyny pracy — 800–2 500 zł, finansowane z budżetu sądu. Analiza online w e-kancelaria.app od 99 zł.",
+      "Sprawy z zakresu prawa pracy i ubezpieczeń społecznych są wolne od opłat sądowych dla pracownika (art. 96 ust. 1 pkt 4 u.k.s.c.). Sprawa o odszkodowanie po wypadku przy pracy — opłata 5% WPS, z możliwością zwolnienia ze względu na sytuację materialną. Sprawa spadkowa — opłata 100 zł od pierwszego wnioskodawcy. Opinie biegłych z zakresu medycyny pracy — 800–2 500 zł, finansowane z budżetu sądu. Analiza online w e-kancelaria.app od 149 zł.",
     faqs: [
       {
         question: "Doznałem wypadku przy pracy w hucie — jakie świadczenia mi przysługują?",
@@ -1529,7 +1529,7 @@ Object.assign(cityProfiles, {
     population: 200_000,
     metaTitle: "Pomoc prawna online Toruń",
     metaDescription:
-      "Pomoc prawna online w Toruniu. Sąd Okręgowy w Toruniu. Sprawy akademickie (UMK), spadkowe (Stare Miasto UNESCO), pracownicze, gospodarcze. Od 99 zł.",
+      "Pomoc prawna online w Toruniu. Sąd Okręgowy w Toruniu. Sprawy akademickie (UMK), spadkowe (Stare Miasto UNESCO), pracownicze, gospodarcze. Od 149 zł.",
     h1: "Pomoc prawna online w Toruniu — sprawy procesowe, akademickie, spadkowe",
     introNarrative:
       "Toruń łączy charakter dużego ośrodka akademickiego (Uniwersytet Mikołaja Kopernika — drugi co do wielkości uniwersytet w Polsce) z dziedzictwem historycznym (Stare Miasto wpisane na Listę UNESCO). Sąd Okręgowy w Toruniu rozpoznaje sprawy z całego regionu — w tym charakterystyczne sprawy dotyczące własności intelektualnej w środowisku akademickim, spory o staż naukowy i prawa autorskie pracowników naukowych, sprawy spadkowe obejmujące nieruchomości w obszarze konserwatorskim oraz sprawy gospodarcze podmiotów z branży biotech i farmaceutycznej (klaster wokół UMK Collegium Medicum w Bydgoszczy). e-kancelaria świadczy pomoc prawną online dla mieszkańców Torunia i okolicznych powiatów.",
@@ -1548,7 +1548,7 @@ Object.assign(cityProfiles, {
       "stwierdzenie nabycia spadku i zachowek po mieszkańcu Torunia, gdy cały majątek został zapisany jednemu z dzieci w testamencie",
     ],
     localCostsNarrative:
-      "Sprawa spadkowa obejmująca nieruchomość w obszarze UNESCO — opłata standardowa 100 zł od wniosku o stwierdzenie nabycia + ewentualnie koszt opinii konserwatorskiej (1 500–4 000 zł), jeśli sprawa wymaga oceny dopuszczalnych przekształceń. Sprawy pracownicze pracowników naukowych — zwolnienie z opłat sądowych. Sprawy o prawa autorskie z stosunku pracy — opłata 5% WPS, ale w niektórych przypadkach zwolnienie ze względu na charakter naukowy. Pomoc prawna online w e-kancelaria.app od 99 zł.",
+      "Sprawa spadkowa obejmująca nieruchomość w obszarze UNESCO — opłata standardowa 100 zł od wniosku o stwierdzenie nabycia + ewentualnie koszt opinii konserwatorskiej (1 500–4 000 zł), jeśli sprawa wymaga oceny dopuszczalnych przekształceń. Sprawy pracownicze pracowników naukowych — zwolnienie z opłat sądowych. Sprawy o prawa autorskie z stosunku pracy — opłata 5% WPS, ale w niektórych przypadkach zwolnienie ze względu na charakter naukowy. Pomoc prawna online w e-kancelaria.app od 149 zł.",
     faqs: [
       {
         question: "Komu przysługują prawa autorskie do publikacji naukowej powstałej na UMK?",
@@ -1618,7 +1618,7 @@ Object.assign(cityProfiles, {
     metroArea: "Trójmiasto: 750 tys.",
     metaTitle: "Pomoc prawna online Gdynia",
     metaDescription:
-      "Pomoc prawna online w Gdyni. Sprawy portowe i morskie (Port Gdynia), pracownicze załogowe, transportowe, korporacyjne. Sąd właściwy w Gdańsku. Od 99 zł.",
+      "Pomoc prawna online w Gdyni. Sprawy portowe i morskie (Port Gdynia), pracownicze załogowe, transportowe, korporacyjne. Sąd właściwy w Gdańsku. Od 149 zł.",
     h1: "Pomoc prawna online w Gdyni — port, sprawy morskie i portowe",
     introNarrative:
       "Gdynia, dynamicznie rozwijające się miasto Trójmiasta, koncentruje się wokół Portu Gdynia — jednego z dwóch największych portów morskich w Polsce. Sąd Okręgowy w Gdańsku (właściwy również dla Gdyni) obsługuje sprawy portowe i morskie, w tym spory pracownicze załogowe (stevedorzy, kierowcy reach-stackerów, dyspozytorzy portowi), umowy spedycji morskiej, sprawy z zakresu Konwencji Międzynarodowej o Pracy na Morzu (MLC 2006), sprawy demurrage i detention kontenerów oraz spory korporacyjne w branżach maritime services. Charakterystyczne są również sprawy dotyczące mieszkań służbowych i lokali zakładowych (Stocznia Marynarki Wojennej). e-kancelaria świadczy pomoc prawną online dla mieszkańców Gdyni i okolic.",
@@ -1645,7 +1645,7 @@ Object.assign(cityProfiles, {
       "stwierdzenie nabycia spadku po marynarzu z Gdyni, gdy majątek obejmuje oszczędności na zagranicznych rachunkach i udział w jachcie",
     ],
     localCostsNarrative:
-      "Sprawy pracownicze pracowników portowych (do WPS 50 000 zł) — zwolnienie z opłat sądowych dla pracownika. Sprawa o demurrage — opłata 5% WPS (typowo 500–4 000 zł). Sprawy spedycyjne — opłata 5% WPS, koszty zastępstwa wg WPS. Opinie biegłych z zakresu prawa morskiego — 3 000–8 000 zł, opinie tłumaczy przysięgłych dokumentacji obcojęzycznej (umowy frachtowe, konosamenty) — 35–45 zł za stronę 1125 znaków. Pomoc online w e-kancelaria.app od 99 zł.",
+      "Sprawy pracownicze pracowników portowych (do WPS 50 000 zł) — zwolnienie z opłat sądowych dla pracownika. Sprawa o demurrage — opłata 5% WPS (typowo 500–4 000 zł). Sprawy spedycyjne — opłata 5% WPS, koszty zastępstwa wg WPS. Opinie biegłych z zakresu prawa morskiego — 3 000–8 000 zł, opinie tłumaczy przysięgłych dokumentacji obcojęzycznej (umowy frachtowe, konosamenty) — 35–45 zł za stronę 1125 znaków. Pomoc online w e-kancelaria.app od 149 zł.",
     faqs: [
       {
         question: "Jakie prawa ma pracownik portowy w razie sporu z pracodawcą w Gdyni?",
@@ -1745,7 +1745,7 @@ Object.assign(cityProfiles, {
     population: 210_000,
     metaTitle: "Pomoc prawna online Radom",
     metaDescription:
-      "Pomoc prawna online w Radomiu. Sąd Okręgowy w Radomiu. Sprawy pracownicze (przemysł zbrojeniowy, lotniczy), spadkowe, gospodarcze. Od 99 zł.",
+      "Pomoc prawna online w Radomiu. Sąd Okręgowy w Radomiu. Sprawy pracownicze (przemysł zbrojeniowy, lotniczy), spadkowe, gospodarcze. Od 149 zł.",
     h1: "Pomoc prawna online w Radomiu — sprawy procesowe, pracownicze, przemysłowe",
     introNarrative:
       "Radom jest największym ośrodkiem miejskim w południowej części Mazowsza, z silną tradycją przemysłową — Fabryka Broni „Łucznik”, lotnisko wojskowe i cywilne Radom-Sadków (Air Show), zakłady tytoniowe, przemysł obuwniczy. Sąd Okręgowy w Radomiu rozpoznaje sprawy z całego subregionu radomskiego — w tym charakterystyczne sprawy pracownicze w przemyśle zbrojeniowym i lotniczym, sprawy odszkodowawcze za wypadki przy pracy w zakładach produkcyjnych oraz sprawy z zakresu prawa pracy delegowanych pracowników na bazach NATO (Powidz, Łask). Region radomski to również duży obszar rolny — występują sprawy z zakresu obrotu gruntami rolnymi (KOWR) i dopłat ARiMR. e-kancelaria świadczy pomoc prawną online dla mieszkańców Radomia i powiatów sąsiednich.",
@@ -1767,7 +1767,7 @@ Object.assign(cityProfiles, {
       "apelacja od wyroku sądu rejonowego w Radomiu w sprawie o zapłatę oraz sprzeciw od wyroku zaocznego",
     ],
     localCostsNarrative:
-      "Sprawy pracownicze (WPS do 50 000 zł) — zwolnienie z opłaty sądowej. Sprawa o odszkodowanie po wypadku przy pracy — opłata 5% WPS, z możliwością zwolnienia ze względu na sytuację materialną. Sprawa spadkowa obejmująca gospodarstwo rolne — opłata 100 zł od wniosku, ewentualnie wycena gospodarstwa przez biegłego (3 000–6 000 zł, zależnie od skali). Opinia biegłego z zakresu medycyny pracy — 800–2 500 zł, finansowana z budżetu sądu. Pomoc online w e-kancelaria.app od 99 zł.",
+      "Sprawy pracownicze (WPS do 50 000 zł) — zwolnienie z opłaty sądowej. Sprawa o odszkodowanie po wypadku przy pracy — opłata 5% WPS, z możliwością zwolnienia ze względu na sytuację materialną. Sprawa spadkowa obejmująca gospodarstwo rolne — opłata 100 zł od wniosku, ewentualnie wycena gospodarstwa przez biegłego (3 000–6 000 zł, zależnie od skali). Opinia biegłego z zakresu medycyny pracy — 800–2 500 zł, finansowana z budżetu sądu. Pomoc online w e-kancelaria.app od 149 zł.",
     faqs: [
       {
         question: "Doznałem wypadku w Fabryce Broni — jakie świadczenia mi przysługują?",

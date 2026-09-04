@@ -169,7 +169,7 @@ export default function Footer() {
                 />
               </div>
               <p className="text-sm text-[var(--color-text-light-muted)] leading-relaxed mb-5 max-w-md">
-                Platforma pomocy prawnej online. Sprzeciw od nakazu zapłaty, analiza umów, pozew — gotowe pismo procesowe w 15 minut. Od 99 zł.
+                Platforma pomocy prawnej online. Sprzeciw od nakazu zapłaty, analiza umów, pozew — gotowe pismo procesowe w 15 minut. Od 149 zł.
               </p>
 
               <div className="space-y-2.5 mb-5">

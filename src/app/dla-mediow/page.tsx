@@ -95,7 +95,7 @@ const factSheet = [
   { label: "Technologia", value: "Danaco Core LexAI™" },
   { label: "Główne produkty", value: "Analiza sprawy, pismo procesowe, Legal Atlas, Biblioteka Precedensów" },
   { label: "Zasięg", value: "Cała Polska, 20+ miast z dedykowanymi stronami" },
-  { label: "Ceny", value: "Od 99 zł (konsument), indywidualnie dla B2B" },
+  { label: "Ceny", value: "Od 149 zł (konsument), indywidualnie dla B2B" },
   { label: "Zgodność", value: "RODO, AES-256, serwery w UE" },
   { label: "Kontakt prasowy", value: "support@e-kancelaria.app" },
 ];

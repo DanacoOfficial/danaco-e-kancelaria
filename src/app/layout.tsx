@@ -50,10 +50,10 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL("https://e-kancelaria.app"),
   title: {
-    default: "Analiza prawna online w 15 minut — od 99 zł | e-kancelaria.app",
+    default: "Analiza prawna online w 15 minut — od 149 zł | e-kancelaria.app",
     template: "%s | e-kancelaria.app",
   },
-  description: "Analiza prawna online w 15 minut, bez wizyty u prawnika. Sprzeciw od nakazu zapłaty, sprawa spadkowa, rozwód, windykacja. Od 99 zł, pomoc 24/7.",
+  description: "Analiza prawna online w 15 minut, bez wizyty u prawnika. Sprzeciw od nakazu zapłaty, sprawa spadkowa, rozwód, windykacja. Od 149 zł, pomoc 24/7.",
   keywords: ["sprzeciw od nakazu zapłaty", "analiza prawna online", "pomoc prawna online", "analiza umowy", "pismo procesowe", "analiza dokumentu prawnego", "windykacja pomoc prawna"],
   robots: {
     index: true,
@@ -64,8 +64,8 @@ export const metadata: Metadata = {
     canonical: "https://e-kancelaria.app",
   },
   openGraph: {
-    title: "Analiza prawna online w 15 minut — od 99 zł | e-kancelaria.app",
-    description: "Analiza prawna online bez wizyty u prawnika. Sprzeciw od nakazu zapłaty, sprawa spadkowa, rozwód, windykacja. Od 99 zł, pomoc 24/7.",
+    title: "Analiza prawna online w 15 minut — od 149 zł | e-kancelaria.app",
+    description: "Analiza prawna online bez wizyty u prawnika. Sprzeciw od nakazu zapłaty, sprawa spadkowa, rozwód, windykacja. Od 149 zł, pomoc 24/7.",
     url: "https://e-kancelaria.app",
     siteName: "e-kancelaria.app",
     locale: "pl_PL",
@@ -74,7 +74,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Analiza prawna online w 15 minut — od 99 zł",
+    title: "Analiza prawna online w 15 minut — od 149 zł",
     description: "Sprzeciw od nakazu zapłaty, sprawa spadkowa, rozwód, windykacja. Pomoc 24/7.",
     // Twitter image równiez z konwencji `src/app/twitter-image.tsx` / fallback do opengraph-image.
   },
@@ -92,7 +92,7 @@ const legalServiceSchema = {
   description: "Platforma pomocy prawnej online — analiza dokumentów, strategia działania i gotowe pisma procesowe",
   url: "https://e-kancelaria.app",
   provider: { "@type": "Organization", name: "e-kancelaria.app", url: "https://e-kancelaria.app" },
-  priceRange: "99–1000 PLN",
+  priceRange: "149–1000 PLN",
   areaServed: { "@type": "Country", name: "PL" },
   availableLanguage: "pl",
   openingHours: "Mo-Su 00:00-24:00",

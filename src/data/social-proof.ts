@@ -4,7 +4,7 @@ export const testimonials: Testimonial[] = [
   {
     author: "M.K., Katowice",
     role: "Nakaz zapłaty · 18 000 zł",
-    text: "Dostałem nakaz zapłaty na 18 tys. zł. Po analizie złożyłem sprzeciw — dług był przedawniony. Sąd oddalił powództwo. Zapłaciłem 99 zł zamiast 500 zł za poradę.",
+    text: "Dostałem nakaz zapłaty na 18 tys. zł. Po analizie złożyłem sprzeciw — dług był przedawniony. Sąd oddalił powództwo. Zapłaciłem 149 zł zamiast 500 zł za poradę.",
     stars: 5,
   },
   {

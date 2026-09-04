@@ -22,8 +22,8 @@ const steps = [
     title: "Opłać analizę",
     desc: "Kartą, BLIKiem, Google Pay lub Apple Pay. Jedna opłata — bez ukrytych kosztów, bez abonamentu.",
     accent: false,
-    details: "Płatność jednorazowa — od 99 zł. Obsługujemy karty Visa/Mastercard, BLIK, Google Pay, Apple Pay, MobilePay i Klarna. Żadnych abonamentów, żadnych ukrytych opłat.",
-    bullets: ["Karta, BLIK, Google Pay, Apple Pay", "Jedna opłata: od 99 zł", "Bezpieczne płatności Stripe", "Bez abonamentu i ukrytych kosztów"],
+    details: "Płatność jednorazowa — od 149 zł. Obsługujemy karty Visa/Mastercard, BLIK, Google Pay, Apple Pay, MobilePay i Klarna. Żadnych abonamentów, żadnych ukrytych opłat.",
+    bullets: ["Karta, BLIK, Google Pay, Apple Pay", "Jedna opłata: od 149 zł", "Bezpieczne płatności Stripe", "Bez abonamentu i ukrytych kosztów"],
   },
   {
     num: "03",

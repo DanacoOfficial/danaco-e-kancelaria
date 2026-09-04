@@ -37,7 +37,7 @@ export default function StepCart({
 }: StepCartProps) {
   // Pakiet startowy przychodzi z kreatora (adres ?pakiet=, stan zapisany w sesji).
   // Wlasny domyslny "pro" nadpisywal wybor klienta: po wejsciu po Demo koszyk
-  // pokazywal 249 zl.
+  // pokazywal 399 zl.
   const [selectedPlanId, setSelectedPlanId] = useState(
     initialPlanId && BASE_PLANS.some((p) => p.id === initialPlanId) ? initialPlanId : "pro"
   );

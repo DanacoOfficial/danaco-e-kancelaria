@@ -58,7 +58,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "Windykacja",
-    description: "Sprawdź przedawnienie (6 lat). 7 sposobów obrony przed windykatorem. Pomoc od 99 zł.",
+    description: "Sprawdź przedawnienie (6 lat). 7 sposobów obrony przed windykatorem. Pomoc od 149 zł.",
     images: ["https://e-kancelaria.app/og-image.png"],
   },
 };
@@ -900,7 +900,7 @@ export default function WindykacjaJakSieBronicPage() {
                     className="text-xs mt-3"
                     style={{ color: "var(--color-text-muted)" }}
                   >
-                    Analiza prawna od 99 zł · Płatność po zapoznaniu się z wyceną
+                    Analiza prawna od 149 zł · Płatność po zapoznaniu się z wyceną
                   </p>
                 </section>
 
@@ -944,7 +944,7 @@ export default function WindykacjaJakSieBronicPage() {
                       style={{ color: "var(--color-text-light-secondary)" }}
                     >
                       Wgraj wezwanie do zapłaty, opisz sytuację. Analiza
-                      przedawnienia i gotowe pismo w ~15 minut. Od 99 zł.
+                      przedawnienia i gotowe pismo w ~15 minut. Od 149 zł.
                     </p>
                     <Link
                       href="/zgloszenie"

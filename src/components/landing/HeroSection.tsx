@@ -44,7 +44,7 @@ export default function HeroSection() {
             {/* Stable, server-rendered H1 for SEO. Visually hidden to preserve
                 the rotating hero design, but fully readable by Googlebot. Keyword-rich. */}
             <h1 className="sr-only">
-              Pomoc prawna online — pozew, nakaz zapłaty, rozwód, alimenty i analiza umów w całej Polsce. Gotowe pismo procesowe w 15 minut od 99 zł.
+              Pomoc prawna online — pozew, nakaz zapłaty, rozwód, alimenty i analiza umów w całej Polsce. Gotowe pismo procesowe w 15 minut od 149 zł.
             </h1>
 
             <HeroHeadlineRotator />
@@ -66,9 +66,9 @@ export default function HeroSection() {
               </Link>
             </div>
             <div className="mt-4 text-sm md:text-base text-[var(--color-text-light-secondary)] font-medium tracking-wide animate-fade-in">
-              <span className="text-[var(--color-brand-gold)] font-bold">99 zł</span> — analiza{" "}
+              <span className="text-[var(--color-brand-gold)] font-bold">149 zł</span> — analiza{" "}
               <span className="text-[var(--color-brand-gold)]">&middot;</span>{" "}
-              <span className="text-[var(--color-brand-gold)] font-bold">249 zł</span> — z gotowym pismem{" "}
+              <span className="text-[var(--color-brand-gold)] font-bold">399 zł</span> — z gotowym pismem{" "}
               <span className="text-[var(--color-brand-gold)]">&middot;</span>{" "}
               w 15 min
             </div>

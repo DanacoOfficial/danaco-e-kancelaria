@@ -27,13 +27,13 @@ describe("BASE_PLANS — sześć pakietów wg decyzji Operatora", () => {
     }
   });
 
-  it("ceny: 0 / 99 / 179 / 249 / 349 / 449 zł", () => {
-    expect(BASE_PLANS.map((p) => p.price)).toEqual([0, 99, 179, 249, 349, 449]);
+  it("ceny: 0 / 149 / 299 / 399 / 449 / 549 zł", () => {
+    expect(BASE_PLANS.map((p) => p.price)).toEqual([0, 149, 299, 399, 449, 549]);
   });
 
   it("bez cichego przemapowania: cena pakietu jest tą, którą widzi kupujący", () => {
-    expect(BASE_PLANS.find((p) => p.id === "standard")?.price).toBe(179);
-    expect(BASE_PLANS.find((p) => p.id === "enterprise")?.price).toBe(349);
+    expect(BASE_PLANS.find((p) => p.id === "standard")?.price).toBe(299);
+    expect(BASE_PLANS.find((p) => p.id === "enterprise")?.price).toBe(449);
   });
 
   it("plakietkę 'Najpopularniejszy' nosi DOKŁADNIE jeden pakiet", () => {

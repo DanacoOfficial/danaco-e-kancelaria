@@ -26,7 +26,7 @@ export default function MobileCtaBar() {
           href="/zgloszenie"
           className="flex-1 flex items-center justify-center gap-2 py-3 rounded-xl bg-[var(--color-brand-gold-dark)] text-white font-bold text-[15px] shadow-lg active:scale-95 transition-transform"
         >
-          Rozpocznij analizę · od 99 zł
+          Rozpocznij analizę · od 149 zł
           <ArrowRight size={16} />
         </Link>
         <button

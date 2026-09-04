@@ -628,7 +628,7 @@ export default function SprawaSpadkowaPolskoNiemieckaPage() {
                       style={{ color: "var(--color-text-light-secondary)" }}
                     >
                       Analiza jurysdykcji + wniosek o stwierdzenie nabycia
-                      spadku + SD-Z2/SD-3. Od 249 zł, w 15 minut.
+                      spadku + SD-Z2/SD-3. Od 399 zł, w 15 minut.
                     </p>
                   </div>
                   <Link

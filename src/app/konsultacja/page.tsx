@@ -64,7 +64,7 @@ export default function KonsultacjaPage() {
           </div>
 
           <p className="text-sm text-[var(--color-text-muted)]">
-            Potrzebujesz szybciej i taniej? <Link href="/zgloszenie" className="text-[var(--color-brand-gold)] hover:underline">Zamów analizę online od 99 zł</Link> —
+            Potrzebujesz szybciej i taniej? <Link href="/zgloszenie" className="text-[var(--color-brand-gold)] hover:underline">Zamów analizę online od 149 zł</Link> —
             wynik w 15 minut.
           </p>
         </div>

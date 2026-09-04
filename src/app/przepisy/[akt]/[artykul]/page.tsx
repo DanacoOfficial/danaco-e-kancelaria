@@ -77,7 +77,7 @@ export default async function StronaArtykulu({ params }: { params: Promise<{ akt
               Analiza dokumentu z podstawą prawną i orzecznictwem — gotowe pismo procesowe w 15 minut.
             </p>
             <Link href="/zgloszenie" className="inline-block rounded-xl bg-[var(--color-brand-primary)] text-white px-6 py-3 font-medium">
-              Zamów analizę — od 99 zł
+              Zamów analizę — od 149 zł
             </Link>
           </div>
           <p className="text-xs text-[var(--color-text-muted)] mt-6">

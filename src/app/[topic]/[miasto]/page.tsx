@@ -214,7 +214,7 @@ export default async function CityTopicPage({ params }: PageProps) {
     description,
     url,
     totalTime: "PT15M",
-    estimatedCostPln: 249,
+    estimatedCostPln: 399,
     steps: topic.steps.map((step, i) => ({
       name: `Krok ${i + 1}`,
       text: fillTemplate(step, ctx),
@@ -232,7 +232,7 @@ export default async function CityTopicPage({ params }: PageProps) {
     description,
     url,
     cityName: city.name,
-    price: 249,
+    price: 399,
     filingFeePln: topic.filingFeePln,
     latitude: city.latitude,
     longitude: city.longitude,
@@ -299,7 +299,7 @@ export default async function CityTopicPage({ params }: PageProps) {
                   <p className="text-xs uppercase tracking-wide text-[var(--color-text-muted)] mb-1">
                     Koszt platformy
                   </p>
-                  <p className="text-sm font-semibold">Od 249 zł</p>
+                  <p className="text-sm font-semibold">Od 399 zł</p>
                 </div>
                 <div className="rounded-[var(--radius-button)] border border-[var(--color-border-subtle)] p-4">
                   <Scale size={16} className="text-[var(--color-brand-primary)] mb-2" />
@@ -360,26 +360,26 @@ export default async function CityTopicPage({ params }: PageProps) {
                       <td className="px-5 py-3">
                         Analiza prawna (e-kancelaria.app)
                       </td>
-                      <td className="px-5 py-3 text-right font-semibold">od 99 zł</td>
+                      <td className="px-5 py-3 text-right font-semibold">od 149 zł</td>
                     </tr>
                     <tr>
                       <td className="px-5 py-3">
                         Analiza + gotowe pismo procesowe
                       </td>
-                      <td className="px-5 py-3 text-right font-semibold">od 249 zł</td>
+                      <td className="px-5 py-3 text-right font-semibold">od 399 zł</td>
                     </tr>
                     <tr>
                       <td className="px-5 py-3">
                         Pakiet Sprawy — kompletna obsługa z orzecznictwem SN/SA
                       </td>
-                      <td className="px-5 py-3 text-right font-semibold">449 zł</td>
+                      <td className="px-5 py-3 text-right font-semibold">549 zł</td>
                     </tr>
                     <tr className="bg-[var(--color-bg-card)]">
                       <td className="px-5 py-3 font-semibold">
                         Łącznie minimum dla pełnego pisma ({city.nameLocative})
                       </td>
                       <td className="px-5 py-3 text-right font-bold text-[var(--color-brand-primary)]">
-                        {topic.filingFeePln === 0 ? "249 zł" : `${249 + topic.filingFeePln} zł`}
+                        {topic.filingFeePln === 0 ? "399 zł" : `${399 + topic.filingFeePln} zł`}
                       </td>
                     </tr>
                   </tbody>
@@ -531,7 +531,7 @@ export default async function CityTopicPage({ params }: PageProps) {
                   href="/zgloszenie"
                   className="inline-flex items-center gap-2 px-6 py-3 rounded-[var(--radius-button)] bg-[var(--color-brand-primary)] text-white font-semibold hover:bg-[var(--color-brand-primary-hover)] transition-colors"
                 >
-                  Rozpocznij — od 249 zł
+                  Rozpocznij — od 399 zł
                   <ArrowRight size={16} />
                 </Link>
               </div>

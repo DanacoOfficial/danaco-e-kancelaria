@@ -46,7 +46,7 @@ function getPageGreeting(path: string): Message {
     return { role: "assistant", content: "Cześć! 👋 Widzę, że wypełniasz zgłoszenie. Jeśli masz pytania — jestem tu. Mogę pomóc ocenić sprawę, dobrać pakiet i przeprowadzić Cię przez formularz." + trust, suggestions: ["Jakie dokumenty wgrać?", "Jak opisać sprawę?", "Ile to będzie kosztować?"] };
   if (path.startsWith("/dla-kancelarii"))
     return { role: "assistant", content: "Cześć! 👋 Interesujesz się ofertą dla kancelarii? Chętnie opowiem o integracji API, modelu white-label lub warunkach licencji.", suggestions: ["Jak działa integracja API?", "Ile kosztuje licencja B2B?", "Porozmawiaj z nami"] };
-  return { role: "assistant", content: "Cześć! 👋 Masz sprawę prawną? Opisz mi w kilku słowach co się dzieje — powiem który pakiet będzie odpowiedni. Analiza od 99 zł, wynik w ~15 minut." + trust, suggestions: ["Który pakiet wybrać?", "Ile kosztuje analiza?", "Ile oszczędzę vs adwokat?"] };
+  return { role: "assistant", content: "Cześć! 👋 Masz sprawę prawną? Opisz mi w kilku słowach co się dzieje — powiem który pakiet będzie odpowiedni. Analiza od 149 zł, wynik w ~15 minut." + trust, suggestions: ["Który pakiet wybrać?", "Ile kosztuje analiza?", "Ile oszczędzę vs adwokat?"] };
 }
 
 // ── Helpers ──────────────────────────────────────────────────────────
@@ -95,7 +95,7 @@ function getResponse(input: string): { text: string; suggestions: string[] } {
 
   // Savings calculator
   if (has("oszczędzę") || has("oszczędze") || has("vs adwokat") || has("ile zaoszczędze") || has("porównanie"))
-    return { text: "💰 Porównanie kosztów:\n\n🏛️ Tradycyjny adwokat:\n• Konsultacja: ~200-400 zł\n• Pismo procesowe: ~800-1500 zł\n• Prowadzenie sprawy: ~2000-5000 zł\n• Czas oczekiwania: 7-14 dni\n\n⚡ e-kancelaria.app:\n• Analiza + pismo: 249 zł\n• Czas: ~15 minut\n• Oszczędność: do 90%\n\n🎯 Oszczędzasz ~2000 zł i 2 tygodnie czekania.", suggestions: ["Który pakiet wybrać?", "Wypełnij formularz"] };
+    return { text: "💰 Porównanie kosztów:\n\n🏛️ Tradycyjny adwokat:\n• Konsultacja: ~200-400 zł\n• Pismo procesowe: ~800-1500 zł\n• Prowadzenie sprawy: ~2000-5000 zł\n• Czas oczekiwania: 7-14 dni\n\n⚡ e-kancelaria.app:\n• Analiza + pismo: 399 zł\n• Czas: ~15 minut\n• Oszczędność: do 90%\n\n🎯 Oszczędzasz ~2000 zł i 2 tygodnie czekania.", suggestions: ["Który pakiet wybrać?", "Wypełnij formularz"] };
 
   // Dokumenty — SPECYFICZNE pytania PRZED ogólnym matcherem "dokument"
   if (has("nie mam dokumentów") || has("bez dokumentów") || has("nie mam dokument"))
@@ -113,23 +113,23 @@ function getResponse(input: string): { text: string; suggestions: string[] } {
 
   // Pakiety — SPECYFICZNE przed OGÓLNYMI
   if (has("pakiet sprawy") || has("co zawiera pakiet"))
-    return { text: "Pakiet Sprawy (449 zł) to kompletna obsługa:\n\n✓ Pełna analiza 7-warstwowa\n✓ Strategia A/B/C\n✓ Gotowe pismo procesowe DOCX\n✓ Orzecznictwo SN i SA z sygnaturami\n✓ Mapa sprawy — 21 sekcji\n✓ Wynik do 5 minut\n\nNajlepsza opcja jeśli sprawa jest poważna i zależy Ci na kompletności.", suggestions: ["Czy mogę zmienić pakiet później?", "Zapłać i uzyskaj analizę"] };
+    return { text: "Pakiet Sprawy (549 zł) to kompletna obsługa:\n\n✓ Pełna analiza 7-warstwowa\n✓ Strategia A/B/C\n✓ Gotowe pismo procesowe DOCX\n✓ Orzecznictwo SN i SA z sygnaturami\n✓ Mapa sprawy — 21 sekcji\n✓ Wynik do 5 minut\n\nNajlepsza opcja jeśli sprawa jest poważna i zależy Ci na kompletności.", suggestions: ["Czy mogę zmienić pakiet później?", "Zapłać i uzyskaj analizę"] };
   if (has("zmienić pakiet") || has("zmienic pakiet"))
     return { text: "Tak — przed płatnością możesz zmienić pakiet w dowolnym momencie. Wróć do kroku 5 (Zamówienie) i wybierz inny. Po płatności zmiana nie jest możliwa.", suggestions: ["Który pakiet wybrać?"] };
   if (has("który pakiet") || has("jaki pakiet") || (has("pakiet") && has("wybr")))
-    return { text: "Zależy od Twojej sprawy:\n\n• **Analiza (99 zł)** — chcesz wiedzieć na czym stoisz\n• **Analiza + Strategia (179 zł)** — chcesz wiedzieć CO robić\n• **Analiza + Pismo (249 zł)** — potrzebujesz gotowego pisma do sądu\n• **Pakiet Sprawy (449 zł)** — pełna obsługa: analiza, strategia, pismo, orzecznictwo\n\nJeśli nie wiesz — opisz sprawę, a podpowiem.", suggestions: ["Mam nakaz zapłaty", "Sprawa pracownicza", "Umowa do sprawdzenia"] };
+    return { text: "Zależy od Twojej sprawy:\n\n• **Analiza (149 zł)** — chcesz wiedzieć na czym stoisz\n• **Analiza + Strategia (299 zł)** — chcesz wiedzieć CO robić\n• **Analiza + Pismo (399 zł)** — potrzebujesz gotowego pisma do sądu\n• **Pakiet Sprawy (549 zł)** — pełna obsługa: analiza, strategia, pismo, orzecznictwo\n\nJeśli nie wiesz — opisz sprawę, a podpowiem.", suggestions: ["Mam nakaz zapłaty", "Sprawa pracownicza", "Umowa do sprawdzenia"] };
 
   // Cena / koszt
   if (has("nakaz zapłaty") || has("nakaz zaplaty"))
-    return { text: "Do sprzeciwu od nakazu zapłaty polecam pakiet **Analiza + Pismo (249 zł)** — zawiera gotowe pismo procesowe z petitum i uzasadnieniem, gotowe do złożenia w sądzie. Pamiętaj: masz 14 dni od doręczenia nakazu na złożenie sprzeciwu!", suggestions: ["Wybierz Pro w Twoim Case", "Ile mam czasu na sprzeciw?"] };
+    return { text: "Do sprzeciwu od nakazu zapłaty polecam pakiet **Analiza + Pismo (399 zł)** — zawiera gotowe pismo procesowe z petitum i uzasadnieniem, gotowe do złożenia w sądzie. Pamiętaj: masz 14 dni od doręczenia nakazu na złożenie sprzeciwu!", suggestions: ["Wybierz Pro w Twoim Case", "Ile mam czasu na sprzeciw?"] };
   if (has("pracownic") || has("zwolni") || has("wypowiedz"))
-    return { text: "Sprawy pracownicze — **Analiza + Strategia (179 zł)** jako minimum. Jeśli chcesz gotowe odwołanie do sądu pracy, weź **Analiza + Pismo (249 zł)**. Pamiętaj: na odwołanie od wypowiedzenia masz 21 dni!", suggestions: ["Wybierz Standard w Twoim Case", "Wybierz Pro w Twoim Case"] };
+    return { text: "Sprawy pracownicze — **Analiza + Strategia (299 zł)** jako minimum. Jeśli chcesz gotowe odwołanie do sądu pracy, weź **Analiza + Pismo (399 zł)**. Pamiętaj: na odwołanie od wypowiedzenia masz 21 dni!", suggestions: ["Wybierz Standard w Twoim Case", "Wybierz Pro w Twoim Case"] };
   if (has("umow") || has("kontrakt") || has("najem"))
-    return { text: "Do analizy umowy przed podpisaniem wystarczy **Analiza (99 zł)**. Jeśli chcesz strategię negocjacyjną i projekt zmian — **Analiza + Strategia (179 zł)**.", suggestions: ["Wybierz Basic w Twoim Case", "Wybierz Standard w Twoim Case"] };
+    return { text: "Do analizy umowy przed podpisaniem wystarczy **Analiza (149 zł)**. Jeśli chcesz strategię negocjacyjną i projekt zmian — **Analiza + Strategia (299 zł)**.", suggestions: ["Wybierz Basic w Twoim Case", "Wybierz Standard w Twoim Case"] };
   if ((has("cen") || has("kosztu") || has("ile")) && has("kosztuje"))
     return { text: "Ceny pakietów:\n\n• Analiza: 99 zł\n• Analiza + Strategia: 179 zł\n• Analiza + Pismo: 249 zł\n• Analiza + Orzecznictwo: 349 zł\n• Pakiet Sprawy: 449 zł\n\nDodatkowo: Lex Boost (+99 zł), Lex Boost+ (+199 zł). Cenę zobaczysz przed płatnością — bez ukrytych kosztów.", suggestions: ["Który pakiet wybrać?", "Otwórz Twój Case"] };
   if (has("ile") && !has("kosztuje"))
-    return { text: "Pakiety od 99 zł (Basic) do 449 zł (Pakiet Sprawy). Dokładną kwotę zobaczysz w kroku Zamówienie. Kliknij \"Porównaj pakiety\" żeby zobaczyć co zawiera każdy.", suggestions: ["Który pakiet wybrać?", "Otwórz Twój Case"] };
+    return { text: "Pakiety od 149 zł (Basic) do 549 zł (Pakiet Sprawy). Dokładną kwotę zobaczysz w kroku Zamówienie. Kliknij \"Porównaj pakiety\" żeby zobaczyć co zawiera każdy.", suggestions: ["Który pakiet wybrać?", "Otwórz Twój Case"] };
 
   // Płatność — SPECYFICZNE przed OGÓLNYMI
   if (has("płatność") && has("bezpieczna"))
@@ -159,7 +159,7 @@ function getResponse(input: string): { text: string; suggestions: string[] } {
 
   // Brakujące kontekstowe matchery
   if (has("ile to będzie kosztować") || has("ile to kosztuje") || has("jaki to koszt"))
-    return { text: "Cena zależy od wybranego pakietu — od 99 zł do 449 zł. Dokładną kwotę zobaczysz w kroku Zamówienie, zanim zapłacisz. Bez ukrytych kosztów.", suggestions: ["Który pakiet wybrać?", "Co zawiera Pakiet Sprawy?"] };
+    return { text: "Cena zależy od wybranego pakietu — od 149 zł do 549 zł. Dokładną kwotę zobaczysz w kroku Zamówienie, zanim zapłacisz. Bez ukrytych kosztów.", suggestions: ["Który pakiet wybrać?", "Co zawiera Pakiet Sprawy?"] };
   if (has("termin biegnie") || has("od doręczenia") || has("od kiedy liczyć"))
     return { text: "Tak — terminy procesowe biegną od dnia doręczenia pisma. Jeśli odebrałeś osobiście — od tego dnia. Jeśli było awizo — liczy się data odbioru z poczty (lub upływ 14-dniowego terminu awizowania). Jeśli e-Sąd — od momentu zalogowania do systemu.", suggestions: ["Co jeśli termin minął?", "Ile mam czasu na sprzeciw?"] };
   if (has("muszę podać kwotę") || has("czy kwota"))

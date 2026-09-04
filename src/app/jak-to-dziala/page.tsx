@@ -68,7 +68,7 @@ const steps = [
     details: [
       "Karta Visa / Mastercard, BLIK, Google Pay, Apple Pay",
       "Bezpieczne płatności Stripe",
-      "Cena: od 99 zł za dokument do 1 000 słów",
+      "Cena: od 149 zł za dokument do 1 000 słów",
       "Każde dodatkowe 500 słów: +50% ceny bazowej",
       "Dokładna kwota widoczna przed kliknięciem Zapłać",
     ],
@@ -231,7 +231,7 @@ const outputItems = [
 const faqItems = [
   {
     q: "Co jeśli moja sprawa jest bardzo złożona?",
-    a: "Nasza metodologia była projektowana z myślą o złożonych przypadkach. Trójprzebiegowa analiza i 7 warstw diagnostycznych są szczególnie skuteczne w sprawach wielowątkowych, z wieloma dokumentami lub z niestandardowymi aspektami prawnymi. Przy sprawach wymagających analizy powyżej 50 stron dokumentów rekomendujemy Pakiet Sprawy (449 zł) lub kontakt z zespołem pod support@e-kancelaria.app.",
+    a: "Nasza metodologia była projektowana z myślą o złożonych przypadkach. Trójprzebiegowa analiza i 7 warstw diagnostycznych są szczególnie skuteczne w sprawach wielowątkowych, z wieloma dokumentami lub z niestandardowymi aspektami prawnymi. Przy sprawach wymagających analizy powyżej 50 stron dokumentów rekomendujemy Pakiet Sprawy (549 zł) lub kontakt z zespołem pod support@e-kancelaria.app.",
   },
   {
     q: "Czy mogę wgrać wiele dokumentów do jednej sprawy?",
@@ -626,7 +626,7 @@ export default function HowItWorksPage() {
                 >
                   Wyślij zgłoszenie →
                 </Link>
-                <p className="text-center text-xs text-[var(--color-text-muted)] mt-2">Karta, BLIK lub przelew · od 99 zł</p>
+                <p className="text-center text-xs text-[var(--color-text-muted)] mt-2">Karta, BLIK lub przelew · od 149 zł</p>
               </div>
 
               {/* Prawy */}

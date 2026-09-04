@@ -35,7 +35,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const title = profile?.metaTitle
     ?? `Pomoc prawna ${city.nameLocative} — pozew, rozwód, alimenty, nakaz zapłaty`;
   const description = profile?.metaDescription
-    ?? `Pomoc prawna ${city.nameLocative} online. Gotowe pismo procesowe w 15 minut: rozwód, sprzeciw od nakazu zapłaty, alimenty i więcej. Od 249 zł.`;
+    ?? `Pomoc prawna ${city.nameLocative} online. Gotowe pismo procesowe w 15 minut: rozwód, sprzeciw od nakazu zapłaty, alimenty i więcej. Od 399 zł.`;
   const url = `https://e-kancelaria.app/miasta/${city.slug}`;
 
   return {
@@ -103,7 +103,7 @@ export default async function CityHubPage({ params }: PageProps) {
 
   // FAQ — preferuj specyficzne dla miasta z profile, fallback do generycznych
   const cityFaqs = profile?.faqs ?? [
-    { question: `Ile kosztuje analiza prawna ${city.nameLocative}?`, answer: "Od 99 zł za dokument. Cenę zobaczysz przed płatnością — zależy od objętości dokumentów." },
+    { question: `Ile kosztuje analiza prawna ${city.nameLocative}?`, answer: "Od 149 zł za dokument. Cenę zobaczysz przed płatnością — zależy od objętości dokumentów." },
     { question: `Jak szybko dostanę wynik analizy ${city.nameLocative}?`, answer: "Zazwyczaj do 15 minut od płatności. Przy prostszych sprawach szybciej." },
     { question: `Czy muszę jechać do sądu ${city.nameLocative}?`, answer: "Nie. e-kancelaria.app działa w 100% online — wystarczy przesłać dokumenty." },
   ];
@@ -172,7 +172,7 @@ export default async function CityHubPage({ params }: PageProps) {
               <div className="flex flex-wrap gap-4 mb-10">
                 {[
                   { icon: <Clock size={16} />, label: "~15 minut", sub: "czas przygotowania pisma" },
-                  { icon: <Banknote size={16} />, label: "Od 99 zł", sub: "analiza dokumentu" },
+                  { icon: <Banknote size={16} />, label: "Od 149 zł", sub: "analiza dokumentu" },
                   { icon: <Laptop size={16} />, label: "100% online", sub: "bez wizyty w kancelarii" },
                 ].map((s) => (
                   <div key={s.label} className="flex items-center gap-3 px-4 py-3 rounded-[var(--radius-card)] border border-[var(--color-border-subtle)] bg-[var(--color-bg-card)]">

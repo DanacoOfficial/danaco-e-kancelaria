@@ -98,7 +98,7 @@ const packages: Package[] = [
     id: "basic",
     tier: "Basic",
     name: "Analiza",
-    price: 99,
+    price: 149,
     subtitle: "1 dok. · do 15 stron / 10 MB",
     tagline: "Wiesz, na czym stoisz",
     badge: null,
@@ -119,7 +119,7 @@ const packages: Package[] = [
     id: "standard",
     tier: "Standard",
     name: "Analiza + Strategia",
-    price: 179,
+    price: 299,
     subtitle: "1 dok. · do 18 stron / 12 MB",
     tagline: "Wiesz, co robić, kiedy i dlaczego",
     badge: "Polecany",
@@ -140,7 +140,7 @@ const packages: Package[] = [
     id: "pro",
     tier: "Pro",
     name: "Analiza + Pismo",
-    price: 249,
+    price: 399,
     subtitle: "1 dok. · do 20 stron / 15 MB",
     tagline: "Gotowe do złożenia w sądzie",
     badge: "Najpopularniejszy",
@@ -159,7 +159,7 @@ const packages: Package[] = [
     id: "enterprise",
     tier: "Enterprise",
     name: "Analiza + Orzecznictwo",
-    price: 349,
+    price: 449,
     subtitle: "1–2 dok. · do 25 stron / 20 MB",
     tagline: "Głębia prawna na poziomie kancelarii",
     badge: null,
@@ -178,7 +178,7 @@ const packages: Package[] = [
     id: "pakiet-sprawy",
     tier: "Enterprise Plus",
     name: "Pakiet Sprawy",
-    price: 449,
+    price: 549,
     subtitle: "do 3 dok. · do 30 stron / 25 MB",
     tagline: "Analiza. Strategia. Pismo. Mapa. Karta.",
     badge: "Kompletny",
@@ -199,11 +199,11 @@ const packages: Package[] = [
 
 const priceScale = [
   { label: "Demo", price: "0 zł", id: "demo" },
-  { label: "Basic", price: "99 zł", id: "basic" },
-  { label: "Standard", price: "179 zł", id: "standard", popular: true },
-  { label: "Pro", price: "249 zł", id: "pro" },
-  { label: "Enterprise", price: "349 zł", id: "enterprise" },
-  { label: "Pakiet Sprawy", price: "449 zł", id: "pakiet-sprawy" },
+  { label: "Basic", price: "149 zł", id: "basic" },
+  { label: "Standard", price: "299 zł", id: "standard", popular: true },
+  { label: "Pro", price: "399 zł", id: "pro" },
+  { label: "Enterprise", price: "449 zł", id: "enterprise" },
+  { label: "Pakiet Sprawy", price: "549 zł", id: "pakiet-sprawy" },
 ];
 
 const addons: AddonDisplay[] = [
@@ -356,7 +356,7 @@ const pricingFaq: FAQItem[] = [
   },
   {
     q: "Co to jest Rozbudowa analizy i kiedy jej używać?",
-    a: "Rozbudowa to mechanizm powrotu do platformy przy każdym nowym dokumencie lub zmianie stanu sprawy — za 99 zł, bez zamawiania pełnej analizy od nowa. Platforma pamięta kontekst poprzedniej analizy. Dostępna dla wszystkich pakietów płatnych przez link w e-mailu z wynikami.",
+    a: "Rozbudowa to mechanizm powrotu do platformy przy każdym nowym dokumencie lub zmianie stanu sprawy — za 149 zł, bez zamawiania pełnej analizy od nowa. Platforma pamięta kontekst poprzedniej analizy. Dostępna dla wszystkich pakietów płatnych przez link w e-mailu z wynikami.",
   },
   {
     q: "Co jeśli mam więcej niż jeden dokument?",
@@ -1038,7 +1038,7 @@ export default function CennikPage() {
               <div className="flex-1 text-center sm:text-left">
                 <span className="font-bold text-[var(--color-text-primary)]">Rozbudowa analizy</span>
                 <span className="mx-2 text-[var(--color-text-muted)]">·</span>
-                <span className="font-bold text-[var(--color-brand-gold)]">99 zł</span>
+                <span className="font-bold text-[var(--color-brand-gold)]">149 zł</span>
                 <span className="text-sm text-[var(--color-text-muted)]"> za rozszerzenie</span>
                 <p className="text-sm text-[var(--color-text-secondary)] mt-0.5">
                   Nowy dokument lub zmiana okoliczności — platforma aktualizuje wnioski bez zamawiania pełnej analizy od nowa.
@@ -1192,7 +1192,7 @@ export default function CennikPage() {
               {[
                 {
                   quote:
-                    "Dostałam nakaz zapłaty na 4 200 zł za pożyczkę sprzed 5 lat. Myślałam, że trzeba zapłacić. Analiza wskazała przedawnienie — napisali sprzeciw, sąd oddalił powództwo. Kosztowało 249 zł zamiast tysięcy.",
+                    "Dostałam nakaz zapłaty na 4 200 zł za pożyczkę sprzed 5 lat. Myślałam, że trzeba zapłacić. Analiza wskazała przedawnienie — napisali sprzeciw, sąd oddalił powództwo. Kosztowało 399 zł zamiast tysięcy.",
                   author: "Anna",
                   meta: "43 lata · Warszawa · sprzeciw od nakazu zapłaty",
                 },
@@ -1204,7 +1204,7 @@ export default function CennikPage() {
                 },
                 {
                   quote:
-                    "Zachowek po moim ojcu — kancelaria chciała 8 000 zł za prowadzenie sprawy. W Pakiecie Sprawy za 449 zł dostałam pełną analizę, strategię i gotowy pozew. Sprawa rozstrzygnęła się na pierwszym terminie.",
+                    "Zachowek po moim ojcu — kancelaria chciała 8 000 zł za prowadzenie sprawy. W Pakiecie Sprawy za 549 zł dostałam pełną analizę, strategię i gotowy pozew. Sprawa rozstrzygnęła się na pierwszym terminie.",
                   author: "Marta",
                   meta: "55 lat · Wrocław · sprawa spadkowa (zachowek)",
                 },
@@ -1326,7 +1326,7 @@ export default function CennikPage() {
                       "Weryfikacja i rozszerzenie wyników platformy",
                       "Rekomendacje taktyczne dopasowane do specyfiki sprawy",
                       "Możliwość zadawania dodatkowych pytań przez 7 dni",
-                      "Zawiera pełny Pakiet Sprawy (449 zł w cenie)",
+                      "Zawiera pełny Pakiet Sprawy (549 zł w cenie)",
                     ].map((f) => (
                       <div key={f} className="flex items-start gap-2.5">
                         <Check size={16} className="text-[var(--color-brand-gold)] shrink-0 mt-0.5" />

@@ -16,7 +16,7 @@ import {
 export const metadata: Metadata = {
   title: "Jakie sprawy obsługujemy",
   description:
-    "Analiza prawna online dla 12 kategorii spraw: prawo cywilne, karne, rodzinne, pracy, budowlane i więcej. Wynik w ~15 minut, od 99 zł, bez rejestracji.",
+    "Analiza prawna online dla 12 kategorii spraw: prawo cywilne, karne, rodzinne, pracy, budowlane i więcej. Wynik w ~15 minut, od 149 zł, bez rejestracji.",
   alternates: {
     canonical: "https://e-kancelaria.app/jakie-sprawy",
   },
@@ -24,7 +24,7 @@ export const metadata: Metadata = {
     images: [{ url: "https://e-kancelaria.app/og-image.png", width: 1200, height: 630 }],
     title: "Jakie sprawy obsługujemy | e-kancelaria.app",
     description:
-      "12 kategorii spraw prawnych — jedna platforma. Analiza prawna online rodzaje spraw: cywilne, karne, rodzinne, pracy i wiele innych. Od 99 zł.",
+      "12 kategorii spraw prawnych — jedna platforma. Analiza prawna online rodzaje spraw: cywilne, karne, rodzinne, pracy i wiele innych. Od 149 zł.",
     url: "https://e-kancelaria.app/jakie-sprawy",
     siteName: "e-kancelaria.app",
     type: "website",
@@ -33,7 +33,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "Jakie sprawy obsługujemy | e-kancelaria.app",
-    description: "12 kategorii spraw prawnych. Analiza online od 99 zł, wynik w ~15 minut.",
+    description: "12 kategorii spraw prawnych. Analiza online od 149 zł, wynik w ~15 minut.",
     images: ["https://e-kancelaria.app/og-image.png"],
   },
 };
@@ -83,7 +83,7 @@ const packages = [
   {
     id: "basic",
     name: "Analiza",
-    price: "99 zł",
+    price: "149 zł",
     badge: "Podstawowy",
     badgeBg: "bg-[var(--color-bg-surface-2)] text-[var(--color-text-primary)]",
     tagline: "Wiesz, na czym stoisz",
@@ -99,7 +99,7 @@ const packages = [
   {
     id: "standard",
     name: "Analiza + Strategia",
-    price: "179 zł",
+    price: "299 zł",
     badge: "Polecany",
     badgeBg: "bg-[var(--color-brand-primary)]/10 text-[var(--color-brand-primary)]",
     tagline: "Wiesz, co robić i dlaczego",
@@ -116,7 +116,7 @@ const packages = [
   {
     id: "pro",
     name: "Analiza + Pismo",
-    price: "249 zł",
+    price: "399 zł",
     badge: "Najpopularniejszy",
     badgeBg: "bg-[var(--color-brand-gold)]/15 text-amber-700",
     tagline: "Gotowe do złożenia w sądzie",
@@ -133,7 +133,7 @@ const packages = [
   {
     id: "enterprise",
     name: "Analiza + Orzecznictwo",
-    price: "349 zł",
+    price: "449 zł",
     badge: "Głębia",
     badgeBg: "bg-[var(--color-brand-primary)]/15 text-[var(--color-brand-primary)]",
     tagline: "Głębia na poziomie kancelarii",
@@ -150,7 +150,7 @@ const packages = [
   {
     id: "pakiet-sprawy",
     name: "Pakiet Sprawy",
-    price: "449 zł",
+    price: "549 zł",
     badge: "Kompletny",
     badgeBg: "bg-[var(--color-brand-gold)]/20 text-[var(--color-brand-gold-dark)]",
     tagline: "Analiza · Strategia · Pismo · Mapa",
@@ -251,7 +251,7 @@ export default function JakieSpragyPage() {
               {[
                 { value: "12", label: "kategorii spraw" },
                 { value: "~15 min", label: "czas analizy" },
-                { value: "od 99 zł", label: "cena startowa" },
+                { value: "od 149 zł", label: "cena startowa" },
                 { value: "bez rejestracji", label: "wystarczy e-mail" },
               ].map((stat) => (
                 <div

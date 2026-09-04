@@ -19,6 +19,7 @@ Zrodla: `danaco-web:/srv/danaco/budowa-ekancelaria/e-kancelaria` (git). Nigdy ni
 ```bash
 cd /srv/danaco/budowa-ekancelaria/e-kancelaria
 npx tsc --noEmit          # musi przejsc bez wyjscia
+npm run kontrola:tokeny   # brama: wartosci wpisanych wprost nie moze przybywac
 npm run build             # oczekiwane "Compiled successfully"
 
 Z=/srv/danaco/budowa-ekancelaria/e-kancelaria

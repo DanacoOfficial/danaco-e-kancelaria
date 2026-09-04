@@ -106,7 +106,7 @@ Stan konta sprawdza `GET /stan` silnika (licznik `limit_konta`).
 
 ## 6. Granice bezpieczeństwa
 
-- Silnik startuje z `--tools ""`, czyli **bez żadnych narzędzi**; w etapie 3 dostaje wyłącznie jeden serwer MCP bazy prawa, przy `--strict-mcp-config`.
+- **Narzędzia silnika (stan od 03.09.2026):** `--tools ""` w CLI 2.1.207 NIE blokuje narzędzi wbudowanych — sprawdzone. Silnik dostaje jawną białą listę `--allowed-tools` (Bash, Read, Write, Edit, Glob, Grep, TodoWrite, NotebookEdit, Skill, Task oraz sześć `lex_*` z jednego serwera MCP przy `--strict-mcp-config`) i `--disallowed-tools WebSearch WebFetch` — decyzja Operatora z 03.09, żeby model miał niemal pełne narzędzia środowiska. Granica jest po stronie systemu: konto usługowe `ekancelaria-silnik`, `ProtectHome`, `ProtectSystem=strict`, brak `.ssh`, zapis tylko do własnego katalogu. Audyt 04.09 wskazuje powłokę przy dokumentach od anonimów jako otwarte ryzyko (wstrzyknięcie przez PDF) — do decyzji Operatora.
 - Katalog pracy jest pusty i opisany własnym `CLAUDE.md`; nie ma tam repozytorium ani akt.
 - Prompt systemowy traktuje treść zgłoszenia jako dane, nie jako polecenie; przypadek testowy `test-wstrzykniecie` sprawdza tę granicę przy każdym biegu testów.
 - Sesje nie są utrwalane (`--no-session-persistence`) — treść spraw nie zostaje na dysku poza katalogiem wyników, który podlega tej samej retencji co reszta danych sprawy.
@@ -121,3 +121,12 @@ Stan konta sprawdza `GET /stan` silnika (licznik `limit_konta`).
 
 *Danaco Core CRS v0.1.0*
 *© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — [LICENSE](../LICENSE), Dariusz Naharnowicz*
+
+## 8. Zmiany z 04.09.2026 (protokół: `dokumentacja/prace-20260904.md`)
+
+- **Oddzwonienie mostu naprawione.** `most.py` od 03.09 11:40 miał w funkcji oddzwaniającej niezdefiniowaną nazwę (`NameError` łapany przez `except`), więc żaden wynik z silnika nie docierał do Workera, a sprawy dopychał strażnik tańszą ścieżką API. Limit oddzwonienia to teraz `ODDZWON_LIMIT_S` (`MOST_ODDZWON_LIMIT`, domyślnie 30 s). Potwierdzone sprawą kontrolną: `oddzwonienie dostarczone kod=200`, wiersz w `analizy_cli` z `ok=1`.
+- **Wgrywanie plików wymaga tokenu sprawy.** Witryna wysyła `accessToken` w `POST /files`; Worker sprawdza go, gdy `PLIKI_WYMAGAJA_TOKENU="1"` (`[vars]` w `wrangler.toml`). Zmiana kontraktu szła w dwóch krokach: najpierw witryna, potem przełącznik.
+- **Dziennik poczty.** Każda wysyłka przez `wyslijPoczte()` trafia do tabeli `poczta_dziennik` (rodzaj, adres, ok, błąd; retencja 90 dni w cronie); zaplecze `/administracja` pokazuje wysłane i nieudane. Po zakończeniu analizy (obie ścieżki) klient dostaje wiadomość z odsyłaczem do wyniku (`powiadomOWyniku`).
+- **Demo wycofane** — Worker odrzuca `plan=demo` (400). Ceny pakietów: 149/299/399/449/549/1000, liczone po stronie serwera.
+- **Zaplecze** liczy analizy zakończone bez orzecznictwa (`silnik.bezOrzecznictwa`) — sygnał, że baza LEX padła w trakcie biegu (04.09: OOM na danaco-data zabił most LEX w połowie analizy).
+- **danaco-data:** `OOMScoreAdjust=-800` dla `danaco-lex-api` i `danaco-lex-most-ekancelaria` (drop-iny), strażnik `alarm_ekancelaria.sh` restartuje `danaco-lex-api` przy ≥900 deskryptorach (wyciek połączeń SQLite w `api_lex.py` nadal nienaprawiony u źródła).

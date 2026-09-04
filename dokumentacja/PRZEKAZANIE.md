@@ -13,6 +13,8 @@ mark: Danaco Core CRS
 # Przekazanie prowadzenia — e-kancelaria.app
 
 > **Prowadzenie laczne od 02.09.2026:** punktem wejscia jest `/srv/danaco/PROWADZENIE-ekancelaria.md`. Ten dokument pozostaje pakietem szczegolowym swojego nurtu.
+>
+> **Stan biezacy (04.09.2026):** `dokumentacja/prace-20260904.md` — wdrozenia, pomiary, decyzje. Zapisy nizej o tokenie Cloudflare, trybie `cien` i najstarszych usterkach sa historyczne.
 
 
 Stan na 02.09.2026, 04:15 UTC. Dokument zastepuje wszystkie wczesniejsze wersje.
@@ -64,7 +66,7 @@ Wdrozonego kodu Workera **nie da sie pobrac tokenem API** (kod 10405).
 
 `/srv/danaco/.sekrety/cloudflare-api.conf` (600) zawiera dwa tokeny:
 
-- `CF_API_TOKEN` — roboczy `danaco-ekancelaria-domkniecie`, id `fd622a53…`, **wygasa 04.09.2026 00:00 UTC**,
+- `CF_API_TOKEN` — roboczy, od 02.09 po poludniu id `70507bd3…`, **wazny do 01.11.2026** (poprzedni `fd622a53…` uniewazniony),
 - `CF_TOKEN_ZARZADCA` — token Operatora `API key`, id `ab4a4941…`, ma **wylacznie** uprawnienie API Tokens (sam nie widzi ani konta, ani strefy).
 
 Gdy roboczy wygasnie, nowy tworzy sie tokenem zarzadcy przez `POST /user/tokens`. Potrzebne grupy uprawnien:
@@ -148,7 +150,7 @@ Protokoly: `dokumentacja/naprawy-2026-09-02.md`, audyt: `dokumentacja/audyt-ekan
 1. **Piec zawieszonych zgloszen** w bazie, w tym dwa od klientow zewnetrznych z pakietem `pro` (`t.markowski23@gmail.com` 07.07, `martajarzab92@gmail.com` 16.07). Wszystkie sprzed migracji, bez sesji Stripe. Czy wznawiamy analizy i czy odzywamy sie do tych osob — to decyzja Operatora, sesja niczego z nimi nie robila.
 2. **Obciazenie abonamentu.** Analiza kazdego klienta idzie z konta `support@danaco-core.pl`, ktore ma limity sesyjne. Przy wiekszym ruchu obserwowac wpisy `limit_konta` w tabeli `analizy_cli` i zdecydowac: wiecej rownoleglych (dzis 2) czy dokupienie przepustowosci.
 3. **Reguly limitu zadan.** Plan Free dopuszcza **jedna** regule limitu, a zajmuje ja `Leaked credential check`. Warianty: wyzszy plan, oddanie tego miejsca regule API, limitowanie w kodzie Workera, albo nic. Dzis licznik w kodzie siedzi w pamieci jednej instancji i **nie dziala** — 40 rownoleglych zadan przeszlo bez jednej odpowiedzi 429.
-4. **Token Cloudflare** wygasa 04.09 00:00 UTC — odnowic albo uniewaznic razem z tokenem zarzadcy.
+4. **Token Cloudflare** — wymieniony 02.09 (`70507bd3…`, wazny do 01.11.2026); kolejna wymiana przed ta data, tokenem zarzadcy.
 
 ## 6. Co zostalo do zrobienia
 

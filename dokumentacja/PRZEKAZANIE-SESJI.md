@@ -10,6 +10,8 @@ date: 02.09.2026
 mark: Danaco Core CRS
 ---
 
+> **Stan biezacy (04.09.2026):** grupa B planu poprawek jest WYKONANA i zweryfikowana na produkcji (B1, B2, B4, B5, B7–B10, B12, B13, B11c; HowTo zdjete, `dateModified` z daty stanu) — zob. `/srv/danaco/pakiet-ekancelaria-cli/dokumentacja/prace-20260904.md` § 4b i 4d–4j. Zapisy nizej o blokadzie grupy B i braku zrodel sa historyczne: zrodla produkcji sa w `danaco-web:/srv/danaco/budowa-ekancelaria/e-kancelaria` (git).
+
 # Przekazanie sesji — e-kancelaria.app
 
 > **Prowadzenie laczne od 02.09.2026:** punktem wejscia jest `/srv/danaco/PROWADZENIE-ekancelaria.md`. Ten dokument pozostaje pakietem szczegolowym swojego nurtu.

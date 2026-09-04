@@ -14,6 +14,8 @@ TERAZ="$(TZ=Europe/Warsaw date '+%Y-%m-%d %H:%M')"
 OKNO_TLUMIENIA=21600
 PROG_CERT_DNI=21
 PROG_DYSK_GB=10
+PROG_WYMIANA_PROC=85
+PROG_DESKRYPTORY=900
 WEB="ubuntu@10.66.0.3"
 SYSTEM="ubuntu@10.66.0.1"
 
@@ -36,7 +38,9 @@ for cel in \
     "strona glowna|https://e-kancelaria.app/" \
     "api zdrowia|https://e-kancelaria.app/api/health" \
     "ikona iOS|https://e-kancelaria.app/apple-icon" \
-    "strefa przepisow|https://e-kancelaria.app/przepisy/kodeks-cywilny/art-415" \
+    "przepisy KC|https://e-kancelaria.app/przepisy/kodeks-cywilny/art-415" \
+    "przepisy KRO|https://e-kancelaria.app/przepisy/kodeks-rodzinny-i-opiekunczy/art-138" \
+    "przepisy KPC|https://e-kancelaria.app/przepisy/kodeks-postepowania-cywilnego/art-187" \
     "Worker|https://api.e-kancelaria.app/health"
 do
     NAZWA="${cel%%|*}"; URL="${cel#*|}"
@@ -52,8 +56,17 @@ fi
 
 # 2. Uslugi
 MARTWE=()
-ssh -o BatchMode=yes -o ConnectTimeout=15 "$WEB" 'systemctl is-active --quiet e-kancelaria' 2>/dev/null || MARTWE+=("e-kancelaria.service na danaco-web")
-ssh -o BatchMode=yes -o ConnectTimeout=15 "$WEB" 'systemctl is-active --quiet nginx' 2>/dev/null || MARTWE+=("nginx na danaco-web")
+BEZ_LACZNOSCI=()
+# Zerwane polaczenie to nie to samo co martwa usluga. Bez tego rozroznienia
+# chwilowa awaria sieci zglasza wszystkie uslugi zdalne jako niedzialajace.
+lacznosc() { ssh -o BatchMode=yes -o ConnectTimeout=15 "$1" true 2>/dev/null; }
+lacznosc "$WEB"    || BEZ_LACZNOSCI+=("danaco-web")
+lacznosc "$SYSTEM" || BEZ_LACZNOSCI+=("danaco-system")
+
+if lacznosc "$WEB"; then
+  ssh -o BatchMode=yes -o ConnectTimeout=15 "$WEB" 'systemctl is-active --quiet e-kancelaria' 2>/dev/null || MARTWE+=("e-kancelaria.service na danaco-web")
+  ssh -o BatchMode=yes -o ConnectTimeout=15 "$WEB" 'systemctl is-active --quiet nginx' 2>/dev/null || MARTWE+=("nginx na danaco-web")
+fi
 if ssh -o BatchMode=yes -o ConnectTimeout=15 "$WEB" 'systemctl list-unit-files ekancelaria-most.service >/dev/null 2>&1 && systemctl is-enabled --quiet ekancelaria-most' 2>/dev/null; then
     ssh -o BatchMode=yes -o ConnectTimeout=15 "$WEB" 'systemctl is-active --quiet ekancelaria-most' 2>/dev/null || MARTWE+=("ekancelaria-most.service na danaco-web")
 fi
@@ -68,6 +81,12 @@ fi
 if systemctl list-unit-files danaco-lex-most-ekancelaria.service >/dev/null 2>&1 && systemctl is-enabled --quiet danaco-lex-most-ekancelaria 2>/dev/null; then
     systemctl is-active --quiet danaco-lex-most-ekancelaria 2>/dev/null || MARTWE+=("danaco-lex-most-ekancelaria.service na danaco-data")
 fi
+if [[ ${#BEZ_LACZNOSCI[@]} -gt 0 ]] && wolno_wyslac alarm_lacznosc; then
+    LISTA_L="$(printf '%s, ' "${BEZ_LACZNOSCI[@]}")"
+    PROBLEMY+=("BRAK LACZNOSCI SSH: ${LISTA_L%, }. Stanu uslug na tych serwerach nie dalo sie sprawdzic.")
+    WYSLANE+=(alarm_lacznosc)
+fi
+
 if [[ ${#MARTWE[@]} -gt 0 ]] && wolno_wyslac alarm_uslugi; then
     LISTA="$(printf '%s, ' "${MARTWE[@]}")"
     PROBLEMY+=("USLUGI NIE DZIALAJA: ${LISTA%, }.")
@@ -91,24 +110,34 @@ if [[ -n "$WOLNE_GB" && "$WOLNE_GB" -lt "$PROG_DYSK_GB" ]] && wolno_wyslac alarm
     WYSLANE+=(alarm_dysk)
 fi
 
-# 5. Kasa: wdrozony pakiet nie moze zadac Przelewy24. Metoda jest nieaktywna na
-#    koncie Stripe (Operator: "przelewy 24 nie mamy"), a jawna lista metod bierze
-#    gore nad konfiguracja konta — kazde takie wdrozenie blokuje CALA sprzedaz.
-#    Wykrycie konczy sie naprawa pakietu i restartem: czekanie do rana kosztuje
-#    wiecej niz tymczasowa poprawka na pakiecie. Kopia oryginalu zostaje obok.
-NAPRAWA_P24="$(ssh -o BatchMode=yes -o ConnectTimeout=25 "$WEB" 'PLIKI=$(sudo grep -rl "payment_method_types\[[0-9]\]\":\"p24\"" /srv/e-kancelaria/current/.next/server 2>/dev/null); [ -z "$PLIKI" ] && exit 0; for P in $PLIKI; do sudo cp -a "$P" "$P.przed-poprawka-p24-$(date +%Y%m%d-%H%M)"; sudo perl -pi -e "s/\"payment_method_types\[[0-9]+\]\":\"p24\",//g" "$P"; done; sudo systemctl restart e-kancelaria; sudo readlink /srv/e-kancelaria/current' 2>/dev/null)"
-if [[ -n "$NAPRAWA_P24" ]]; then
-    # Kazde wystapienie to rozjazd zrodel z produkcja — poczta idzie ZAWSZE,
-    # bez tlumienia. Automat, ktory naprawia po cichu, ukrywa przyczyne.
-    WYDANIE="${NAPRAWA_P24##*/}"
-    echo "$(date '+%Y-%m-%dT%H:%M:%S%z') wydanie=$WYDANIE" >> "$KATALOG/naprawy-p24.log"
-    ILE=$(grep -c '' "$KATALOG/naprawy-p24.log" 2>/dev/null || echo 1)
-    if [[ "$ILE" -gt 1 ]]; then
-        PROBLEMY+=("PO RAZ $ILE: wdrozenie witryny ($WYDANIE) znowu przywrocilo Przelewy24 w liscie metod platnosci. Pakiet naprawiony automatycznie, ale POWTARZALNOSC OZNACZA ROZJAZD ZRODEL Z PRODUKCJA — budowa idzie z drzewa, w ktorym p24 nadal jest. Sprawdzic, z jakiego drzewa powstalo wydanie: zrodlo produkcji to danaco-web:/srv/danaco/budowa-ekancelaria/e-kancelaria (pod gitem). Historia napraw: $KATALOG/naprawy-p24.log")
-    else
-        PROBLEMY+=("WDROZENIE WITRYNY ($WYDANIE) PRZYWROCILO Przelewy24 W LISCIE METOD PLATNOSCI — bez reakcji zadna platnosc by nie przeszla. Pakiet naprawiony automatycznie, usluga zrestartowana, kopia oryginalu obok pliku. To poprawka na pakiecie: p24 musi zniknac ze ZRODEL witryny (handler /api/stripe/checkout).")
+# 5. Pamiec na danaco-data. Baza prawa wazy ponad 100 GB i przy braku pamieci
+#    SQLite nie otwiera nowych polaczen. Awaria jest wtedy czesciowa: watki
+#    z juz otwartym polaczeniem odpowiadaja dalej, wiec pojedyncza sonda HTTP
+#    moze jej nie zobaczyc. Miary "wolne" i "dostepne" tego nie rozroznily
+#    (2773 MB dostepnych w chwili awarii 04.09) - rozroznila tylko wymiana.
+WYMIANA_PROC="$(free -m | awk 'NR==3{if ($2>0) printf "%d", $3*100/$2; else print 0}')"
+if [[ -n "$WYMIANA_PROC" && "$WYMIANA_PROC" -ge "$PROG_WYMIANA_PROC" ]] && wolno_wyslac alarm_wymiana; then
+    PROBLEMY+=("PRZESTRZEN WYMIANY NA danaco-data ZAPELNIONA W ${WYMIANA_PROC}% (prog ${PROG_WYMIANA_PROC}%).")
+    WYSLANE+=(alarm_wymiana)
+fi
+
+# 6. Deskryptory danaco-lex-api. Usluga przecieka po 2 polaczenia SQLite na
+#    zadanie i przy 1024 przestaje otwierac baze: /artykul oddaje 500, strefa
+#    /przepisy e-kancelarii 404 (04.09.2026: 1023/1024, 66 stron). Restart jest
+#    udokumentowana lata doraźna, wiec przy progu robimy go sami i zglaszamy.
+PID_LEX_API="$(systemctl show -p MainPID --value danaco-lex-api 2>/dev/null)"
+if [[ -n "$PID_LEX_API" && "$PID_LEX_API" != "0" ]]; then
+    DESKRYPTORY="$(ls /proc/"$PID_LEX_API"/fd 2>/dev/null | wc -l)"
+    if [[ "$DESKRYPTORY" -ge "$PROG_DESKRYPTORY" ]]; then
+        sudo -n systemctl restart danaco-lex-api 2>/dev/null
+        sleep 8
+        PO="$(ls /proc/"$(systemctl show -p MainPID --value danaco-lex-api)"/fd 2>/dev/null | wc -l)"
+        echo "$TERAZ restart danaco-lex-api: deskryptory $DESKRYPTORY -> $PO" >> "$KATALOG/samonaprawa.log"
+        if wolno_wyslac alarm_deskryptory; then
+            PROBLEMY+=("danaco-lex-api MIAL ${DESKRYPTORY} DESKRYPTOROW (prog ${PROG_DESKRYPTORY}, limit 1024) - ZRESTARTOWANY, po restarcie ${PO}. Wyciek polaczen w api_lex.py nadal nienaprawiony.")
+            WYSLANE+=(alarm_deskryptory)
+        fi
     fi
-    WYSLANE+=(alarm_p24)
 fi
 
 [[ ${#PROBLEMY[@]} -eq 0 ]] && exit 0

@@ -64,3 +64,11 @@ ssh ubuntu@10.66.0.3 'sudo cp /root/kopie/naprawa-ekancelaria-20260901/e-kancela
 
 *Danaco Core CRS v0.1.0*
 *© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — [LICENSE](../LICENSE), Dariusz Naharnowicz*
+
+## Uzupelnienie 04.09.2026
+
+- `most/most.py` — most z oddzwonieniem (`ODDZWON_LIMIT_S`); instalowac do `/srv/e-kancelaria/most/` jako `ekancelaria:ekancelaria`, konfiguracja wg `most/konfiguracja.przyklad.env` (w tym `MOST_WORKER_SEKRET`).
+- `systemd/danaco-data/*.service.d/oom.conf` — `OOMScoreAdjust=-800` dla `danaco-lex-api` i `danaco-lex-most-ekancelaria`; skopiowac do `/etc/systemd/system/` i `systemctl daemon-reload`.
+- `monitoring/alarm_ekancelaria.sh` — straznik z sekcja 6 (samonaprawa deskryptorow `danaco-lex-api` przy >= 900).
+- Kod Workera: lustro `/srv/danaco/repozytoria/lexai-worker.git` (odswiezane co godzine z danaco-web).
+- Stan i pomiary z 04.09: `dokumentacja/prace-20260904.md`.

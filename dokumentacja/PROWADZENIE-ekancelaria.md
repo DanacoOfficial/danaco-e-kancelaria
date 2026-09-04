@@ -61,7 +61,7 @@ Sprawdzone teraz, nie przepisane z dokumentow poprzednikow.
 
 | Kiedy | Co |
 |---|---|
-| **04.09.2026, 00:00 UTC** | wygasa roboczy token Cloudflare. Nowy tworzy sie tokenem zarzadcy — przepis i identyfikatory grup uprawnien w pakiecie platformy, § 1. Bez tego znika dostep do Workera, D1 i strefy DNS. |
+| ~~04.09.2026, 00:00 UTC~~ (nieaktualne — token wymieniony 02.09, wazny do **01.11.2026**) | wygasa roboczy token Cloudflare. Nowy tworzy sie tokenem zarzadcy — przepis i identyfikatory grup uprawnien w pakiecie platformy, § 1. Bez tego znika dostep do Workera, D1 i strefy DNS. |
 | **01.10.2026** | prog dochodowy do Funduszu Alimentacyjnego zmienia sie z 1209 na 1665 zl. `/porady/alimenty-jak-uzyskac` podaje dzis wylacznie stary prog. Poprawka niezalezna od wszystkiego innego. |
 
 ## 3. Na decyzje Operatora
@@ -94,7 +94,7 @@ Kolejnosc wynika z wagi handlowej, nie z trudnosci.
 
 1. **Wdrozenie witryny uzgadnia sie przed budowa.** 02.09 poszlo siedem wydan w kilka godzin i dwa razy zablokowaly cala sprzedaz. Tryb: zmiana w drzewie `budowa-ekancelaria`, osobny zapis w gicie, dolaczenie do najblizszego wdrozenia.
 2. **Zgodnosc wyrenderowanych stron nie dowodzi zgodnosci zrodel.** Porownanie 174 stron nie wykazalo ani jednej roznicy i mimo to przepuscilo jedna linijke w trasie API, ktora zatrzymala sprzedaz. Trasy API nie generuja HTML. Sprawdzac wprost miejsca, gdzie kod wola cos platnego albo zewnetrznego.
-3. **Po kazdym wdrozeniu:** `sudo grep -ro "payment_method_types" /srv/e-kancelaria/current/.next/server/ | wc -l` musi dac **0**; `sprawdz.sh` 12/12; `/silnik/stan` odpowiada; tla i ikona w `public/` zgodne z tymi w `/var/www/e-kancelaria-statyczne`.
+3. **Po kazdym wdrozeniu:** `sudo grep -ro "payment_method_types" /srv/e-kancelaria/current/.next/server/ | wc -l` musi dac **0**; `npm test` (118/118); `npm run kontrola:tokeny`; `npm run kontrola:dostepnosc`; `https://e-kancelaria.app/silnik/stan` odpowiada 200; tla i ikona w `public/` zgodne z tymi w `/var/www/e-kancelaria-statyczne`. Raz na kilka wydan warto przejsc cala mape witryny (241 adresow) — tak wyszla awaria bazy prawa 04.09, ktorej nie widzial zaden monitor. **`sprawdz.sh` z wczesniejszych zapisow nie istnieje na zadnym serwerze** — sprawdzone 04.09; nie szukac go i nie powolywac sie na niego.
 4. **Vhost nginx nalezy do obu nurtow.** Pracowac na jawnej roznicy wobec kopii w `danaco-web:/root/kopie/`, nigdy przez nadpisanie calosci.
 5. **Zrodlem produkcji jest wylacznie `danaco-web:/srv/danaco/budowa-ekancelaria/e-kancelaria`.** Migawka `wzorzec-ekancelaria` (15.07) jest trujaca dla witryny i wierna dla Workera. Drzewo z komputera Operatora nie zawiera prac z nocy 1–2.09 — jesli kiedys potrzebne, to przez scalenie, nigdy podmiane.
 6. **Naglowek przegladarki nie dowodzi, kim jest robot.** Jedyny wiarygodny sprawdzian to odwrotny DNS z potwierdzeniem w przod. Obserwator indeksacji tak robi; kazda nowa sonda tez musi.
@@ -105,6 +105,115 @@ Kolejnosc wynika z wagi handlowej, nie z trudnosci.
 Po stronie kodu praca jest zrobiona w tym, co nie wymaga cudzych decyzji i danych. Dziewiec spornych stron zalezy teraz od tego, czy podniesione linkowanie wewnetrzne wystarczy, zeby Google po nie wrocilo; robot nie odwiedzil ich od przelomu czerwca i lipca, a dzis robi okolo 23 zadania na dobe przy 169 adresach w mapie. Pozycje `?dpl=` wypadna z raportu same, bo oddaja 410 — to czyszczenie licznika, nie odzyskiwanie zasiegu. **Realnie odzyskiwalnych jest dziewiec pozycji, nie trzydziesci dwie.**
 
 Po stronie handlowej rozstrzygniecie nie zapadnie w kodzie, tylko w pomiarze: dopoki nie wiadomo, na ktorym kroku odpada komplet odwiedzajacych, nie ma czego naprawiac w lejku.
+
+---
+
+## 8. Stan na 03.09.2026 — sprostowania i wdrozenia
+
+**Zapisy wyzej, ktore sa juz nieaktualne.** Sprawdzone tego dnia, nie przepisane.
+
+| Zapis w tym dokumencie | Stan faktyczny 03.09 |
+|---|---|
+| § 2 — token Cloudflare wygasa 04.09 | wymieniony, wazny do **01.11.2026**, status czynny |
+| § 5.1 — zdarzen lejka nie ma kto odebrac | odbiera je wlasny punkt `/track` na Workerze, zapis do `funnel_events`; identyfikator GA4 przestal byc warunkiem pomiaru |
+| § 0 — `/konsultacja` zwraca 404 | zwraca 200, strona kompletna, w mapie witryny |
+| § 1 — `robot_potwierdzony=0` | **96** potwierdzonych wizyt Googlebota na dobe; sporne strony nadal nietkniete |
+| § 5.4 — `lastmod` z czasu zadania | naprawione, data stanu w `src/data/data-stanu.ts` |
+
+**Wdrozone 03.09 — komplet.** Dzien zamknal sie okolo dwudziestoma wydaniami witryny
+i Workera. Ponizej po obszarach; pelna lista pozycji z uwagami: `~/plan prac.html`
+(na danaco-data i danaco-web).
+
+*Silnik i modele*
+- Worker `d99b362e` — analizy na `claude-opus-5` z wysilkiem medium takze na sciezce zapasowej, usuniety `temperature` (Opus 5 i Sonnet 5 odrzucaja go bledem 400), limit czasu 30 minut, limit odpowiedzi 50 tys. tokenow, przeliczone stawki.
+- danaco-system — `SILNIK_LIMIT_CZASU` 900 → 1800 s; `SILNIK_ROWNOLEGLE` 2 → 4 (silnik ma cztery konta w rotacji, pracowaly dwa).
+- Rejestr `analizy_cli` zbiera **takze udane biegi**, z czasem, modelem i kontem — dotad wylacznie awarie, wiec nie dalo sie zmierzyc ani czasu analizy, ani zuzycia abonamentu.
+
+*Pieniadze i naduzycia*
+- **Kwota platnosci liczona z cennika po stronie serwera**, sprawdzana dwukrotnie: w trasie platnosci i w webhooku przed uruchomieniem analizy. Do 03.09 pakiet za 449 zl mozna bylo kupic za zlotowke.
+- **Ochrona przed zalewem zadan dziala** — klucz ze wzorca trasy zamiast pelnej sciezki plus licznik trwaly w D1 dla tras kosztownych. Sprawdzone: 5 przechodzi, 6. daje 429.
+- **Promocje lojalnosciowe usuniete** w calosci (strona, pasek, panel, trasy Workera, rabat w platnosci).
+- **Kopia bazy D1** wpieta w zegar kopii, ze sprawdzeniem, czy zrzut wczytuje sie do pustej bazy.
+
+*Danaco LEX*
+- Pelne nazwy aktow zamiast skrotow w widokach; dodane pole `nazwaDopelniacz`, bo mianownik dawal „art. 56 Kodeks rodzinny".
+- Zakladka nazwana **Danaco LEX**; wyszukiwarka przeniesiona z 4. na 2. miejsce strony glownej.
+- **Omowienie wynikow na Haiku przez API Workera: 2,8 s.** Wczesniej szlo przez silnik CLI i **zawsze** przekraczalo limit 45 s — funkcja nie dzialala nigdy od powstania.
+- **Wyszukiwarka wymaga konta** (bramka po stronie serwera, 401). Strony przepisow zostaja publiczne — 73 adresy w mapie nietkniete. Powrot po zalogowaniu do miejsca, z ktorego klient przyszedl; adresy zewnetrzne odrzucane.
+
+*Pan Paragraf*
+- Asystent na Haiku przez Workera: **2,3 s zamiast 16,6**. Prompt z jawnym opisem, czym platforma jest i czego NIE robi, oraz **zakazem podawania jakichkolwiek liczb** — terminow, kwot, sygnatur. Po pierwszym wdrozeniu twierdzil, ze analize robi „jeden z naszych adwokatow"; po drugim podal 7 dni na sprzeciw zamiast 14.
+
+*Zaplecze administracyjne*
+- Osobna sekcja `/administracja` z czterema raportami: przeglad, lejek i zdarzenia, sprawy (filtr po statusie, ponowienie analizy), platnosci.
+- **Rola w bazie** (`users.rola`) zamiast wykazu adresow w zmiennej srodowiskowej; wykaz zostaje jako rozruch, bo 2 z 3 kont administracyjnych nie ma jeszcze wpisu w bazie.
+- **Wykaz zdarzen uzgodniony z kodem witryny** — piec zdarzen wysylanych przez kreator i strone glowna bylo po cichu odrzucanych przez Workera. Kreator zglasza tez `form_error`.
+
+*Wyglad i tresc*
+- Znacznik 24/7 usuniety z paska; **Strefa Uzytkownika** obok Strefy Kancelarii.
+- Stopka: wszystkie kolumny po szesc pozycji, nadmiar za „Pokaz wiecej". Sekcja miast zwijana elementem `details`, wiec 56 odsylaczy i 15 kafli **zostaje w kodzie strony** — linkowanie wewnetrzne nietkniete.
+- **Tabela porownania pakietow czytelna dla czytnika ekranu**: 84 komorki (42+42) dostaly tekst. Pomiar ksiegi potwierdzony co do sztuki.
+- **Jedna drabina warstw nakladania**; powiadomienie podniesione z 60 na 80, bo trafialo pod panel czatu (63).
+- **Warstwa apli** — cztery stopnie bieli zamiast jedenastu dowolnych przezroczystosci na 40 uzyc.
+- **Brama scalenia**: `npm run kontrola:tokeny`, wpieta w procedure wdrozenia. Stan wyjsciowy 505 literalow barwy, 0 wartosci warstw. Sprawdzone, ze zatrzymuje przyrost.
+- **Atlas** — usuniete twierdzenie o zagregowaniu z sieci Danaco (n=5), znikla przeterminowana data aktualizacji, zastrzezenie przeniesione z dolu strony do liczb.
+- **Ksiega marki w projekcie** (`design/`, zapis `c86d7b0`, 389 plikow) razem z brakujaca dotad `KSIEGA-ZNAKU.md`.
+
+**Pomiar stron miejskich po poprawce.** Usunieto tresc nie na temat, ale podobienstwo stron tego samego tematu miedzy miastami wzroslo z 54% do 74%, bo usunieta tresc byla tym, co je odrozniało. Zadna z tych postaci nie odblokuje indeksacji — wyjscie jest redakcyjne. Do rozstrzygniecia: zostawic, wycofac (`git revert f71f5ca`), czy dokonczyc trescia per para temat-miasto.
+
+**Zagrozenia zgloszone 03.09 — stan.** Trzy najpilniejsze **zamkniete** tego samego
+dnia: kwota platnosci, ochrona przed zalewem, kopia bazy D1. Zamkniete tez:
+`funnel_events` dopisane do schematu.
+
+**Zostaje otwarte:**
+- **Blokada Demo po adresie IP** — zablokuje wszystkich za CGNAT operatora komorkowego. Tabela `demo_uzycia` pusta, wiec wada jeszcze nie zadzialala; przy wygaszaniu Demo znika sama.
+- **Wgrywanie plikow bez sprawdzenia `access_token`** — kto zna identyfikator sprawy, moze dolozyc plik. Zaostrzenie idzie po stronie witryny najpierw (zasada z procedury wdrozenia).
+- **Prog alimentacyjny 1665 zl** podany jako obowiazujacy; wchodzi 01.10, do konca wrzesnia jest 1209 zl. Tresc prawna — czeka na decyzje.
+- **Piec opinii klientow z inicjalami** (`src/data/social-proof.ts`) opisuje sprawy, ktorych nie bylo. Na witrynie prowadzacej platna kampanie to ryzyko regulacyjne, nie tylko wizerunkowe. Decyzja produktowa Operatora.
+- **Zdanie „Cytujemy zrodla — zawsze"** na `/o-nas` bez pokrycia (pozycja 2 z § 3).
+
+**Czeka na cztery decyzje Operatora i blokuje cennik:** generator pisma w DOCX/PDF.
+Kontrakt wejscia mowi, ze generator i szablony przygotowuje Operator; do rozstrzygniecia
+format, miejsce dzialania, struktura wg art. 126–128 KPC i marka na dokumencie.
+Dopoki pakiet z pismem oddaje plik `.txt`, podnoszenie cen jest nie do obrony.
+
+**Pasek gorny — zostaje Operatorowi.** Ksiega mierzy, ze pasek wymaga 1686 px tresci
+przy rzutni ~1790 px, a pokazuje sie od 1024 px: przy 1265 px strona przewija sie
+w bok o 215 px. Zejscie z trzynastu pozycji do pieciu wymaga rozstrzygniecia,
+co z czym pogrupowac — decyzja projektowa, nie techniczna.
+
+**Waga witryny — sprostowanie.** Zapis o 1,8 MB byl bledny: pomiar wykonano bez naglowkow kompresji i bez deklaracji obslugi WebP, wiec serwer podawal wersje nieskompresowane. Rzeczywista waga strony glownej to **471 kB** (44 kB kodu, 319 kB skryptow i stylow, 108 kB tla). WebP jest wdrozony po stronie nginx z negocjacja zawartosci — nie ma tu pracy do wykonania.
+
+**Nauka z tego pomiaru.** Pomiary wydajnosci i tresci wykonywac naglowkami, ktore wysyla przegladarka (`Accept-Encoding`, `Accept: image/webp`). Trzy bledne ustalenia z 03.09 wzialy sie z pomiaru narzedziem zachowujacym sie inaczej niz przegladarka.
+
+
+---
+
+## 9. Stan na 04.09.2026, 02:00 UTC — sesja przejmujaca
+
+Plan wykonany w kodzie i **przepiety na produkcje 02:31–02:35 UTC** (witryna `2026-09-04-pakiet`, Worker `6ba0bd93`, most z poprawka). Protokol z zapisami, kolejnoscia przepiecia i kontrola:
+`pakiet-ekancelaria-cli/dokumentacja/prace-20260904.md`. Plan pozycji: `~/plan prac.html` (57 z 73 wykonane).
+
+**Nowe ustalenia (potwierdzone w kodzie):** most `most.py:207` — `NameError limit_s`, oddzwonienie nie dochodzilo
+od 03.09 11:40; koszyk resetowal wybor do `pro`; strona glowna oglaszala „0 zl za 1 wgrany dokument"
+(`BASE_PLANS[0]` = Demo po przywroceniu szesciu pakietow); webhook Stripe zwracal 200 po nieudanym przekazaniu.
+Wszystko naprawione w zrodlach.
+
+**Wdrozenie:** do ok. 02:20 UTC klasyfikator uprawnien odmawial `sudo ln`/restartu, `sudo install` mostu i `wrangler deploy`;
+po ponownym wywolaniu zlecenia przez Operatora polecenia przeszly i przepiecie zostalo wykonane (§ 4b protokolu).
+Kontrola po przepieciu z § 5 — zaliczona; do obserwacji: pierwszy wpis `oddzwonienie dostarczone` w `most.log`
+i `wynik-gotowy` w `poczta_dziennik` po najblizszej realnej analizie. Stan zrodel 02:50 UTC: witryna `b338a8e`
+(wszystkie 105 par temat–miasto z wlasna trescia; 128 testow), Worker `315ed88`.
+
+**Sprostowanie do § 6.3:** `sprawdz.sh` istnieje — `/srv/danaco/pakiet-ekancelaria-cli/sprawdz.sh` na danaco-data.
+
+**Lustro Workera:** `danaco-data:/srv/danaco/repozytoria/lexai-worker.git`, odswiezane co godzine.
+
+**02:40–02:57 UTC, na polecenia Operatora z czatu:** nowy cennik 149/299/399/449/549/1000 wdrozony (e22, `6b9a99d`); wyszukiwarka
+LEX zdjeta spod hero i przeniesiona pod „Co dostajesz” z tytulem wiazacym ja z analiza; pakiet Demo wycofany (e24) — przyciski
+prowadza na `/przyklad-analizy`, Worker odrzuca plan `demo`; naglowek kosztow na stronach miejskich gramatyczny.
+Uwaga dla nastepnej sesji: **zrzut ekranu Operatora pokazywal stara strone z pamieci przegladarki** — przy rozbieznosci
+miedzy zrzutem a produkcja sprawdzac `curl --compressed` zanim sie cokolwiek zmieni.
 
 *Danaco Core CRS v0.1.0*
 *© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — Dariusz Naharnowicz*

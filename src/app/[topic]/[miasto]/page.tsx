@@ -139,9 +139,14 @@ export default async function CityTopicPage({ params }: PageProps) {
   // Slowa zbyt pospolite w tekstach prawniczych, zeby cokolwiek rozstrzygac.
   // Bez tej listy rdzen „prawo" z frazy kluczowej wpuszczal na strone o spadkach
   // pytanie zaczynajace sie od „Prawo do emerytury gorniczej".
+  // „przed" wchodzi tu jako przyimek z frazy kluczowej windykacji. Jako rdzen
+  // wpuszczal na strony windykacji kazde slowo zaczynajace sie tak samo:
+  // „przedmiotu sporu" w Warszawie, „przedsiebiorcami" w Poznaniu i pytanie
+  // „kiedy sie przed nia pojawic" o Izbie Morskiej w Gdansku. Rdzen „przeda"
+  // z przedawnienia zostaje — on rozstrzyga o temacie.
   const POSPOLITE = ["prawo", "prawa", "prawni", "sprawa", "sprawy", "sadow", "sądow",
     "koszt", "online", "wniose", "pismo", "pisma", "proced", "postep", "postęp",
-    "termin", "oplata", "opłata", "umowa", "umowy", "sadu", "sądu"];
+    "termin", "oplata", "opłata", "umowa", "umowy", "sadu", "sądu", "przed"];
   const trafienia = [
     topic.shortName.toLowerCase(),
     topic.nazwaSpraw.toLowerCase(),

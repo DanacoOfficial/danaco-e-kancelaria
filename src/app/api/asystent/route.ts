@@ -20,8 +20,13 @@ const ruch = new Map<string, number[]>();
 const dzienny = new Map<string, { dzien: string; ile: number }>();
 
 function adres(req: NextRequest): string {
+  // nginx wpisuje X-Real-IP z adresu polaczenia; pierwszy element X-Forwarded-For
+  // podaje sam klient, wiec limit dalo sie obejsc dowolna wartoscia naglowka.
+  const rzeczywisty = req.headers.get("x-real-ip");
+  if (rzeczywisty) return rzeczywisty.trim();
   const f = req.headers.get("x-forwarded-for") || "";
-  return (f.split(",")[0] || req.headers.get("x-real-ip") || "nieznany").trim();
+  const czlony = f.split(",").map((x) => x.trim()).filter(Boolean);
+  return czlony.length ? czlony[czlony.length - 1] : "nieznany";
 }
 
 function poLimicie(ip: string): string | null {

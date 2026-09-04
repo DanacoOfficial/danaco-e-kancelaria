@@ -59,7 +59,7 @@ const TOTAL_STEPS = 3;
 // 3 pakiety bazowe + demo + premium (osobna strona /konsultacja).
 // Stare planId ("standard", "enterprise") nadal akceptowane przez router — mapują się
 // na nowy "pro" (DEFAULT po simplification) żeby istniejące deeplinki nie pękły.
-const VALID_PLAN_IDS = ["demo", "basic", "pro", "pakiet-sprawy", "konsultacja-ekspercka"];
+const VALID_PLAN_IDS = ["demo", "basic", "standard", "pro", "enterprise", "pakiet-sprawy", "konsultacja-ekspercka"];
 // Standard i Enterprise sa juz pelnymi pakietami — bez przemapowania.
 const LEGACY_PLAN_MAP: Record<string, string> = {};
 const PLAN_DEFAULTS: Record<string, { totalZl: number; totalAmount: number }> = {
@@ -267,13 +267,16 @@ function ZgloszeniePage() {
 
   const [uploadWarning, setUploadWarning] = useState<string | null>(null);
 
-  const uploadFilesInBackground = async (id: string) => {
+  // Token dostepu sprawy idzie razem z plikiem: Worker w kolejnym wydaniu odrzuci
+  // wgranie bez tokenu, zeby sam identyfikator sprawy nie wystarczal do dolozenia pliku.
+  const uploadFilesInBackground = async (id: string, token?: string) => {
     let failed = 0;
     for (const uf of files) {
       try {
         const fd = new FormData();
         fd.append("file", uf.file);
         fd.append("caseId", id);
+        if (token) fd.append("accessToken", token);
         const res = await fetch(`${WORKER_URL}/files`, { method: "POST", body: fd });
         if (!res.ok) failed++;
       } catch {
@@ -317,7 +320,7 @@ function ZgloszeniePage() {
           sessionStorage.setItem(`lexai_token_${data.caseId}`, data.accessToken);
         } catch { /* ignore */ }
       }
-      if (files.length > 0) void uploadFilesInBackground(data.caseId);
+      if (files.length > 0) void uploadFilesInBackground(data.caseId, data.accessToken);
       return data.caseId;
     } catch (err) {
       const komunikat = err instanceof Error ? err.message : "Błąd zapisu. Spróbuj ponownie.";
@@ -537,7 +540,7 @@ function ZgloszeniePage() {
             {/* ─── STEP 2: PAKIET + PŁATNOŚĆ ───────────────────────────────── */}
             {step === 2 && !demoLinkSent && (
               <div className="space-y-8">
-                <StepCart fileCount={files.length} onChange={setCart} />
+                <StepCart fileCount={files.length} initialPlanId={cart.planId} onChange={setCart} />
 
                 {/* Trust signals + przycisk płatności */}
                 <div className="pt-6 border-t border-[var(--color-border-subtle)]">

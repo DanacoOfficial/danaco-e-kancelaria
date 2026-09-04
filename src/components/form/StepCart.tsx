@@ -23,6 +23,7 @@ interface StepCartProps {
   fileCount: number;
   estimatedPages?: number;
   estimatedMb?: number;
+  initialPlanId?: string;
   onChange: (cart: CartState) => void;
 }
 
@@ -30,11 +31,15 @@ export default function StepCart({
   fileCount,
   estimatedPages = 0,
   estimatedMb = 0,
+  initialPlanId,
   onChange,
 }: StepCartProps) {
-  // DEFAULT: "pro" (Gotowe pismo, 249 zł) — najpopularniejszy outcome.
-  // Po simplification plans.ts (audyt 2026-05-30) "standard" przestał istnieć.
-  const [selectedPlanId, setSelectedPlanId] = useState("pro");
+  // Pakiet startowy przychodzi z kreatora (adres ?pakiet=, stan zapisany w sesji).
+  // Wlasny domyslny "pro" nadpisywal wybor klienta: po wejsciu po Demo koszyk
+  // pokazywal 249 zl.
+  const [selectedPlanId, setSelectedPlanId] = useState(
+    initialPlanId && BASE_PLANS.some((p) => p.id === initialPlanId) ? initialPlanId : "pro"
+  );
   const [selectedAddons, setSelectedAddons] = useState<string[]>([]);
   const [expandedAddon, setExpandedAddon] = useState<string | null>(null);
 

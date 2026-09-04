@@ -2,7 +2,9 @@ import Link from "next/link";
 import { Check, Minus, Sparkles, ArrowRight, Lock } from "lucide-react";
 import { BASE_PLANS } from "@/data/plans";
 
-const BASE_PRICE = BASE_PLANS[0].price; // najtańszy pakiet
+// Najtanszy pakiet PLATNY. Pozycja 0 to Demo za 0 zl, przez co strona glowna
+// oglaszala "0 zl za 1 wgrany dokument".
+const BASE_PRICE = Math.min(...BASE_PLANS.filter((p) => p.price > 0).map((p) => p.price));
 
 const hiddenPackages = [
   { name: "Konsultacja ekspercka", hint: "Premium · 1 000 zł · pisemna odpowiedź eksperta w 24h" },

@@ -74,6 +74,7 @@ export async function POST(request: NextRequest) {
 
     const MAX_RETRIES = 3;
     const TIMEOUT_MS = 10_000;
+    let przekazano = false;
 
     for (let attempt = 1; attempt <= MAX_RETRIES; attempt++) {
       try {
@@ -98,7 +99,7 @@ export async function POST(request: NextRequest) {
         });
         clearTimeout(timeoutId);
 
-        if (res.ok) break;
+        if (res.ok) { przekazano = true; break; }
         console.error(`Worker webhook error (attempt ${attempt}/${MAX_RETRIES}):`, res.status);
       } catch (err) {
         console.error(`Worker webhook fetch error (attempt ${attempt}/${MAX_RETRIES}):`, err);
@@ -107,6 +108,14 @@ export async function POST(request: NextRequest) {
       if (attempt < MAX_RETRIES) {
         await new Promise((r) => setTimeout(r, attempt * 1000));
       }
+    }
+
+    // Odpowiedz 200 po nieudanym przekazaniu konczyla sprawe: Stripe nie ponawial,
+    // a sprawa zostawala w 'pending' bez analizy — tak powstalo piec zawieszonych
+    // zgloszen. Przy 5xx Stripe ponawia zdarzenie przez trzy doby.
+    if (!przekazano) {
+      console.error(`Webhook: nie przekazano do Workera — sesja=${sesja.id}, sprawa=${sesja.metadata?.caseId}`);
+      return NextResponse.json({ error: "Nie przekazano do systemu analiz" }, { status: 502 });
     }
   }
 

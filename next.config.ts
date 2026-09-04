@@ -10,8 +10,9 @@ const nextConfig: NextConfig = {
     optimizePackageImports: ["lucide-react", "framer-motion"],
   },
   compiler: {
-    // Usuń console.* w produkcji
-    removeConsole: process.env.NODE_ENV === "production",
+    // W produkcji znikaja console.log/info/debug; console.error i console.warn
+    // zostaja — bez nich awarii platnosci nie da sie zdiagnozowac z dziennika.
+    removeConsole: process.env.NODE_ENV === "production" ? { exclude: ["error", "warn"] } : false,
   },
   // Redirect www → non-www (canonical domain)
   //

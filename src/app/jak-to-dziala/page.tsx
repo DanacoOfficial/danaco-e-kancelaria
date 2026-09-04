@@ -279,7 +279,7 @@ export default function HowItWorksPage() {
           <div
             className="absolute inset-0 opacity-[0.04]"
             style={{
-              backgroundImage: "radial-gradient(circle at 1px 1px, #AE8A38 1px, transparent 0)",
+              backgroundImage: "radial-gradient(circle at 1px 1px, var(--color-brand-gold) 1px, transparent 0)",
               backgroundSize: "28px 28px",
             }}
           />

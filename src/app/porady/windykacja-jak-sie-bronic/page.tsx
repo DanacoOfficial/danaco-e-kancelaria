@@ -801,7 +801,7 @@ export default function WindykacjaJakSieBronicPage() {
                         <AlertTriangle
                           size={18}
                           className="shrink-0 mt-0.5"
-                          style={{ color: "#C4392A" }}
+                          style={{ color: "var(--color-error)" }}
                         />
                         <div>
                           <p

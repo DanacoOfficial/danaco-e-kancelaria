@@ -59,6 +59,11 @@ export async function handleCreateCase(request: Request, env: Env): Promise<Resp
     const emailLc = body.email.trim().toLowerCase();
     const ip = request.headers.get("cf-connecting-ip") || "";
     const fp = typeof body.fingerprint === "string" ? body.fingerprint.slice(0, 128) : "";
+    // Pakiet Demo wycofany 04.09.2026 (plan prac, e24): witryna go nie oferuje,
+    // a bezposrednie zadanie do API nie moze uruchamiac bezplatnej analizy.
+    if (body.plan === "demo") {
+      return json({ error: "Pakiet Demo został wycofany. Wybierz pakiet płatny.", kod: "demo_wycofany" }, 400);
+    }
     if ((body.plan || "basic") === "demo") {
       const warunki: string[] = ["email = ?"];
       const wartosci: string[] = [emailLc];

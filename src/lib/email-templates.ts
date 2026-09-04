@@ -66,6 +66,20 @@ export function templateWynikGotowy(email: string, link: string): { subject: str
   };
 }
 
+export function templateZmianaEmail(email: string, link: string): { subject: string; html: string } {
+  return {
+    subject: "Potwierdź nowy adres e-mail — e-kancelaria.app",
+    html: layout({
+      preheader: "Potwierdź zmianę adresu konta.",
+      title: "Nowy adres e-mail konta",
+      body: `<p>Ktoś poprosił o zmianę adresu konta w e-kancelaria.app na <strong>${email}</strong>. Jeśli to Ty, potwierdź zmianę przyciskiem poniżej — odsyłacz jest ważny 30 minut.</p>
+<p style="font-size:13px;color:${TEXT_MUTED};">Jeśli nie prosiłeś o zmianę, zignoruj tę wiadomość — adres konta pozostanie bez zmian.</p>`,
+      ctaLabel: "Potwierdzam nowy adres",
+      ctaHref: link,
+    }),
+  };
+}
+
 // ─── MAGIC LINKS ───────────────────────────────────────────────────────
 
 export function templateDemoVerify(email: string, link: string): { subject: string; html: string } {

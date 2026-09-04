@@ -28,15 +28,15 @@ import {
   templateDemoVerify,
   templateLoginLink,
   templateSignupVerify,
-  templateNewsletterWelcome,
-} from "../lib/email-templates";
+  templateNewsletterWelcome, templateZmianaEmail } from "../lib/email-templates";
 
-type Purpose = "signup-verify" | "login" | "demo-verify";
+type Purpose = "signup-verify" | "login" | "demo-verify" | "email-change";
 
 const TTL: Record<Purpose, number> = {
   "demo-verify": 15 * 60 * 1000,      // 15 min
   "login": 30 * 60 * 1000,            // 30 min
   "signup-verify": 24 * 60 * 60 * 1000, // 24h
+  "email-change": 30 * 60 * 1000,     // 30 min
 };
 
 const FRONTEND = "https://e-kancelaria.app";
@@ -75,6 +75,7 @@ export async function handleRequestLink(request: Request, env: Env): Promise<Res
     return jsonResponse({ error: "Nieprawidłowy adres email" }, 400);
   }
   if (!purpose || !["signup-verify", "login", "demo-verify"].includes(purpose)) {
+    // "email-change" ma wlasna trase (/users/me/zmien-email) — wymaga sesji.
     return jsonResponse({ error: "Nieprawidłowy purpose" }, 400);
   }
 
@@ -230,6 +231,18 @@ export async function handleVerify(request: Request, env: Env): Promise<Response
         headers: { "List-Unsubscribe": `<${unsubUrl}>` },
       });
     }
+  } else if (userId && row.purpose === "email-change") {
+    // Odsylacz poszedl na NOWY adres (row.email), wiec klikniecie dowodzi, ze
+    // klient nim wlada. Stary adres zostaje w sprawach jako kontakt z chwili zlecenia.
+    const zajety = await env.DB
+      .prepare("SELECT id FROM users WHERE email = ? AND id != ?")
+      .bind(row.email, userId)
+      .first<{ id: string }>();
+    if (zajety) return powrotZBledem("adres-zajety");
+    await env.DB
+      .prepare("UPDATE users SET email = ?, email_verified_at = ?, last_active_at = ? WHERE id = ?")
+      .bind(row.email, now, now, userId)
+      .run();
   } else if (userId) {
     // Login — oznacz verified jeśli jeszcze nie, bump last_active
     await env.DB
@@ -298,4 +311,51 @@ export async function handleStanSesji(request: Request, env: Env): Promise<Respo
       "Cache-Control": "no-store",
     },
   });
+}
+
+// ─── POST /users/me/zmien-email ───────────────────────────────────────
+// Adres jest tozsamoscia konta, wiec zmiana wymaga sesji ORAZ potwierdzenia
+// odsylaczem wyslanym na nowy adres. Do 04.09.2026 zmiana byla niemozliwa.
+export async function handleZmienEmail(request: Request, env: Env): Promise<Response> {
+  const auth = await authenticate(request, env.JWT_SECRET);
+  if (!auth) return jsonResponse({ error: "Unauthorized" }, 401);
+
+  let input: { email?: string };
+  try {
+    input = await request.json();
+  } catch {
+    return jsonResponse({ error: "Invalid JSON" }, 400);
+  }
+  const nowy = (input.email || "").trim().toLowerCase();
+  if (!nowy || !isValidEmail(nowy)) {
+    return jsonResponse({ error: "Nieprawidłowy adres e-mail" }, 400);
+  }
+  if (nowy === auth.email) {
+    return jsonResponse({ error: "To jest obecny adres konta" }, 400);
+  }
+  const zajety = await env.DB
+    .prepare("SELECT id FROM users WHERE email = ?")
+    .bind(nowy)
+    .first<{ id: string }>();
+  if (zajety) {
+    // Ten sam komunikat, co przy powodzeniu — inaczej trasa zdradzalaby, kto ma konto.
+    return jsonResponse({ ok: true, message: "Jeśli adres jest dostępny, wysłaliśmy na niego odsyłacz potwierdzający." });
+  }
+
+  const { plaintext, hash } = await createMagicToken();
+  const now = Date.now();
+  await env.DB
+    .prepare(
+      "INSERT INTO magic_links (token_hash, email, user_id, purpose, metadata, expires_at, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)"
+    )
+    .bind(hash, nowy, auth.sub, "email-change", JSON.stringify({ poprzedni: auth.email }), now + TTL["email-change"], now)
+    .run();
+
+  const verifyUrl = `${FRONTEND}/potwierdz-email?token=${plaintext}&purpose=email-change`;
+  const tpl = templateZmianaEmail(nowy, verifyUrl);
+  const wynik = await wyslijPoczte(env, "email-change", { to: nowy, subject: tpl.subject, html: tpl.html });
+  if (!wynik.ok) {
+    return jsonResponse({ error: "Nie udało się wysłać wiadomości. Spróbuj ponownie." }, 502);
+  }
+  return jsonResponse({ ok: true, message: "Jeśli adres jest dostępny, wysłaliśmy na niego odsyłacz potwierdzający." });
 }

@@ -7,6 +7,7 @@ import { runScheduledUpdate } from "./routes/cron-update";
 import { handleRequestLink, handleVerify, handleLogout, handleStanSesji } from "./routes/auth";
 import { handleMe, handleUserCases, handleUnsubscribeNewsletter, handlePublicUnsubscribe,
   handleProfilZapis, handleNewsletter, handleEksport, handleUsunKonto } from "./routes/users";
+import { handleZmienEmail } from "./routes/auth";
 import { handleStatystyki } from "./routes/internal";
 import { handleOmowienieLex, handleCzat } from "./routes/lex-omowienie";
 import { handleSprawy, handlePonow } from "./routes/sprawy";
@@ -68,6 +69,7 @@ const RATE_LIMITS: Record<string, number> = {
   "/internal/czat": 30,
   "/internal/sprawy": 60,
   "/internal/ponow": 10,
+  "/users/me/zmien-email": 5,
 };
 
 // Trasy, ktorych naduzycie kosztuje pieniadze albo reputacje nadawcy poczty.
@@ -287,6 +289,9 @@ export default {
     }
     else if (path === "/users/me/profil" && request.method === "PATCH") {
       response = await handleProfilZapis(request, env);
+    }
+    else if (path === "/users/me/zmien-email" && request.method === "POST") {
+      response = await handleZmienEmail(request, env);
     }
     else if (path === "/users/me/newsletter" && request.method === "POST") {
       response = await handleNewsletter(request, env);

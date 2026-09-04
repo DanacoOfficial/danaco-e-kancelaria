@@ -99,7 +99,8 @@ export async function handleUserCases(request: Request, env: Env): Promise<Respo
 
   const { results } = await env.DB
     .prepare(
-      `SELECT id, category, subtype, plan, status, created_at, updated_at
+      `SELECT id, category, subtype, plan, status, created_at, updated_at,
+              (stripe_session_id IS NOT NULL AND stripe_session_id != '') AS oplacona
        FROM cases WHERE user_id = ? ORDER BY created_at DESC LIMIT 100`,
     )
     .bind(auth.sub)
@@ -111,9 +112,10 @@ export async function handleUserCases(request: Request, env: Env): Promise<Respo
       status: string;
       created_at: number;
       updated_at: number;
+      oplacona: number;
     }>();
 
-  return jsonResponse({ cases: results });
+  return jsonResponse({ cases: results.map((c) => ({ ...c, oplacona: !!c.oplacona })) });
 }
 
 // ─── POST /users/me/unsubscribe-newsletter ────────────────────────────

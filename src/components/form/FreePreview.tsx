@@ -22,7 +22,7 @@ interface FreePreviewProps {
  *   1. Auto-categorized typ sprawy (zaufanie do precyzji systemu)
  *   2. Krytyczny deadline (jeśli dotyczy) — pokazuje że system rozumie sprawę
  *   3. Lista dokumentów do dołączenia (czego potrzeba do analizy)
- *   4. „Co dostaniesz w pełnej analizie" — buduje wartość pakietu
+ *   4. „Co dostaniesz w pełnej analizie” — buduje wartość pakietu
  *
  * Wszystko client-side, bez API call — natychmiastowy feedback.
  */

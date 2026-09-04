@@ -211,7 +211,7 @@ Tak. Pismo w formacie DOCX możesz otworzyć w Wordzie, Google Docs lub LibreOff
 
 ### Na jakim orzecznictwie opiera się analiza?
 
-Analiza powołuje się na aktualne orzecznictwo Sądu Najwyższego, sądów apelacyjnych i sądów okręgowych. Każde powołanie zawiera sygnaturę wyroku, datę i kluczową tezę. Nie podajemy orzeczeń „na ozdobę" — każde ma konkretne znaczenie dla Twojej sprawy.
+Analiza powołuje się na aktualne orzecznictwo Sądu Najwyższego, sądów apelacyjnych i sądów okręgowych. Każde powołanie zawiera sygnaturę wyroku, datę i kluczową tezę. Nie podajemy orzeczeń „na ozdobę” — każde ma konkretne znaczenie dla Twojej sprawy.
 
 ### Czy mogę dopytać o wynik?
 
@@ -282,7 +282,7 @@ Usługi wznawiane są automatycznie przez nadzór systemowy, a dokumenty w Cloud
 
 ### Czy mogę eksportować swoje dane z platformy?
 
-Tak. W każdej chwili możesz wyeksportować akta spraw, dokumenty, pisma i dane klientów. Format eksportu: ZIP z dokumentami w DOCX/PDF i metadanymi w JSON. Nie jesteś „zamknięty" w platformie — Twoje dane są Twoje.
+Tak. W każdej chwili możesz wyeksportować akta spraw, dokumenty, pisma i dane klientów. Format eksportu: ZIP z dokumentami w DOCX/PDF i metadanymi w JSON. Nie jesteś „zamknięty” w platformie — Twoje dane są Twoje.
 `,
 
   "faq-b2b-cennik": `# FAQ — Cennik i wdrożenie
@@ -309,7 +309,7 @@ EUR. Płatność przez Stripe — kartą lub przelewem SEPA.
 
 ### Jak wygląda wdrożenie?
 
-Rejestracja, konfiguracja kancelarii (użytkownicy, dane), import istniejących spraw (opcjonalnie). Nie ma „wdrożenia" w rozumieniu tradycyjnych systemów IT — platforma jest gotowa do pracy od pierwszego logowania. Jeśli masz duży wolumen spraw do migracji — pomagamy w imporcie.
+Rejestracja, konfiguracja kancelarii (użytkownicy, dane), import istniejących spraw (opcjonalnie). Nie ma „wdrożenia” w rozumieniu tradycyjnych systemów IT — platforma jest gotowa do pracy od pierwszego logowania. Jeśli masz duży wolumen spraw do migracji — pomagamy w imporcie.
 
 ### Czy oferujecie szkolenie?
 
@@ -344,7 +344,7 @@ To automatyczna analiza sprawy w siedmiu warstwach — od kwestii formalnych (do
 
 ### Na jakim modelu AI opiera się platforma?
 
-Danaco Core korzysta z własnego modelu Qwen 2.5 72B z dedykowanym fine-tuningiem na prawie polskim. To nie jest „nakładka na GPT" — to model trenowany specjalnie pod rozumowanie prawnicze, hostowany na własnych serwerach GPU w Europie. Jeden model obsługuje wszystkie funkcje platformy.
+Danaco Core korzysta z własnego modelu Qwen 2.5 72B z dedykowanym fine-tuningiem na prawie polskim. To nie jest „nakładka na GPT” — to model trenowany specjalnie pod rozumowanie prawnicze, hostowany na własnych serwerach GPU w Europie. Jeden model obsługuje wszystkie funkcje platformy.
 
 ### Czy mogę zaufać wynikom AI?
 
@@ -380,7 +380,7 @@ Oczywiście. Pan Paragraf (agent AI platformy) wyjaśni dlaczego ocenił siłę 
 
 ### Co jeśli moja sprawa nie pasuje do żadnej kategorii?
 
-System pytania wstępne pozwalają określić charakter sprawy. Jeśli sprawa jest hybrydowa (np. element cywilny i karny jednocześnie) — diagnostyka obsługuje to jako odrębne wątki z odrębnymi warstwami. Nie ma sprawy, która „nie pasuje" — jest tylko kwestia złożoności analizy.
+System pytania wstępne pozwalają określić charakter sprawy. Jeśli sprawa jest hybrydowa (np. element cywilny i karny jednocześnie) — diagnostyka obsługuje to jako odrębne wątki z odrębnymi warstwami. Nie ma sprawy, która „nie pasuje” — jest tylko kwestia złożoności analizy.
 `,
 
   "faq-b2b-narzedzia": `# FAQ — Narzędzia wbudowane
@@ -450,11 +450,11 @@ Możesz wyciszyć poszczególne formy obecności — np. wyłączyć toasty na c
 
 ### Dlaczego mówi w pierwszej osobie?
 
-Bo nie jest „systemem" — jest partnerem pracy. „Sprawdziłem", „Znalazłem", „Widzę" buduje relację. „System wykrył anomalię" brzmi jak korporacyjna notyfikacja. Pan Paragraf to postać z osobowością — precyzyjny, pewny siebie, z okazjonalnym suchym humorem. Prawnik z 20-letnim stażem, nie bot.
+Bo nie jest „systemem” — jest partnerem pracy. „Sprawdziłem”, „Znalazłem”, „Widzę” buduje relację. „System wykrył anomalię” brzmi jak korporacyjna notyfikacja. Pan Paragraf to postać z osobowością — precyzyjny, pewny siebie, z okazjonalnym suchym humorem. Prawnik z 20-letnim stażem, nie bot.
 
 ### Czy Pan Paragraf uczy się moich preferencji?
 
-Pan Paragraf widzi kontekst Twojej pracy — nad czym pracujesz, w jakim jesteś etapie, jakie masz priorytety. Dostosowuje komunikaty do sytuacji. Nie „uczy się stylu pisania" w sensie trenowania modelu na Twoich danych — ale kontekstualnie rozumie Twoją pracę w ramach sesji i historii sprawy.
+Pan Paragraf widzi kontekst Twojej pracy — nad czym pracujesz, w jakim jesteś etapie, jakie masz priorytety. Dostosowuje komunikaty do sytuacji. Nie „uczy się stylu pisania” w sensie trenowania modelu na Twoich danych — ale kontekstualnie rozumie Twoją pracę w ramach sesji i historii sprawy.
 
 ### Czy inne osoby w kancelarii widzą komunikaty mojego Pana Paragrafu?
 
@@ -466,7 +466,7 @@ Milczy. Pan Paragraf nie komentuje oczywistości i nie generuje komunikatów dla
 
 ### Czy Pan Paragraf może pisać za mnie pisma?
 
-Pan Paragraf generuje szkic pisma na podstawie diagnostyki i strategii — w module LexDraft. Ale nie pisze „za prawnika". Tworzy pierwszą wersję, którą prawnik przegląda, edytuje, uzupełnia. W trakcie edycji sugeruje orzecznictwo, sygnalizuje braki, wykrywa sprzeczności z diagnostyką. Praca jest wspólna — prawnik decyduje, system wspiera.
+Pan Paragraf generuje szkic pisma na podstawie diagnostyki i strategii — w module LexDraft. Ale nie pisze „za prawnika”. Tworzy pierwszą wersję, którą prawnik przegląda, edytuje, uzupełnia. W trakcie edycji sugeruje orzecznictwo, sygnalizuje braki, wykrywa sprzeczności z diagnostyką. Praca jest wspólna — prawnik decyduje, system wspiera.
 
 ### Czy Pan Paragraf działa też poza platformą (email, telefon)?
 
@@ -632,7 +632,7 @@ Tak. Dla spraw złożonych lub o wysokiej stawce oferujemy analizę indywidualn�
 
 Cenę widzisz po opisaniu sprawy i dodaniu dokumentów, przed płatnością. System oblicza objętość i pokazuje dokładną kwotę. Nie zapłacisz ani złotówki nie wiedząc ile to będzie kosztować.
 
-### Co oznacza „3 pytania w cenie"?
+### Co oznacza „3 pytania w cenie”?
 
 Po otrzymaniu analizy na email możesz odpowiedzieć na tego maila i zadać do 3 pytań dotyczących wyników. Mogą dotyczyć czegokolwiek co jest niejasne — wyjaśnimy, doprecyzujemy, uzupełnimy. To element każdej analizy, nie opcja premium.
 
@@ -673,7 +673,7 @@ Nie. e-Kancelaria nie jest kancelarią adwokacką i nie świadczy usług zastęp
 
 ### Czy mogę z analizy skorzystać jadąc do prawnika?
 
-Tak, i to jest jeden z najczęstszych scenariuszy. Analiza e-Kancelarii daje Ci wiedzę, z którą możesz pójść do prawnika — zamiast płacić za pierwszą konsultację „od zera", mówisz: „mam taką sytuację, te opcje, te terminy — chcę żebyś poprowadził sprawę dalej". Oszczędzasz czas i pieniądze obu stron.
+Tak, i to jest jeden z najczęstszych scenariuszy. Analiza e-Kancelarii daje Ci wiedzę, z którą możesz pójść do prawnika — zamiast płacić za pierwszą konsultację „od zera”, mówisz: „mam taką sytuację, te opcje, te terminy — chcę żebyś poprowadził sprawę dalej”. Oszczędzasz czas i pieniądze obu stron.
 
 ### Co jeśli termin mija jutro?
 
@@ -767,7 +767,7 @@ Tradycyjna porada prawna w kancelarii kosztuje od 200 do 500 zł za samą rozmow
 
 ### Czym e-Kancelaria różni się od darmowych porad w internecie?
 
-Darmowe porady w internecie są ogólne — dotyczą „typowej sytuacji", nie Twojej. e-Kancelaria analizuje konkretnie Twój przypadek, Twoje dokumenty, Twoje daty i Twoje okoliczności. Każda odpowiedź jest poparta przepisami i orzecznictwem sądowym.
+Darmowe porady w internecie są ogólne — dotyczą „typowej sytuacji”, nie Twojej. e-Kancelaria analizuje konkretnie Twój przypadek, Twoje dokumenty, Twoje daty i Twoje okoliczności. Każda odpowiedź jest poparta przepisami i orzecznictwem sądowym.
 
 ### Czy e-Kancelaria to kancelaria prawna?
 
@@ -791,7 +791,7 @@ Trzy kroki. Krok 1: opisujesz swoją sprawę własnymi słowami i opcjonalnie do
 
 ### Czy muszę znać terminy prawne żeby opisać sprawę?
 
-Nie. Pisz własnymi słowami. „Dostałem pismo z sądu o zapłatę" jest wystarczające. Im więcej szczegółów podasz — daty, kwoty, nazwy stron — tym dokładniejsza będzie analiza. Ale nie musisz wiedzieć jak to się nazywa prawnie.
+Nie. Pisz własnymi słowami. „Dostałem pismo z sądu o zapłatę” jest wystarczające. Im więcej szczegółów podasz — daty, kwoty, nazwy stron — tym dokładniejsza będzie analiza. Ale nie musisz wiedzieć jak to się nazywa prawnie.
 
 ### Czy mogę wgrać dokumenty?
 

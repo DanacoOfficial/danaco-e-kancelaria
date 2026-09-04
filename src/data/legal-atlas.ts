@@ -64,7 +64,7 @@ export const voivodeships: VoivodeshipStat[] = [
 ];
 
 // ─── SĄDY — STATYSTYKI KONSUMENTA ───────────────────────────────────────
-// Wskaźnik „przegrana konsumenta" = procent spraw w których konsument
+// Wskaźnik „przegrana konsumenta” = procent spraw w których konsument
 // został zobowiązany do pełnej zapłaty. Niższy = lepiej dla konsumentów.
 
 export const courtStats: CourtStat[] = [

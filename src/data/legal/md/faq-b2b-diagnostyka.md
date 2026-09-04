@@ -6,7 +6,7 @@ To automatyczna analiza sprawy w siedmiu warstwach — od kwestii formalnych (do
 
 ### Na jakim modelu AI opiera się platforma?
 
-Danaco Core korzysta z własnego modelu Qwen 2.5 72B z dedykowanym fine-tuningiem na prawie polskim. To nie jest „nakładka na GPT" — to model trenowany specjalnie pod rozumowanie prawnicze, hostowany na własnych serwerach GPU w Europie. Jeden model obsługuje wszystkie funkcje platformy.
+Danaco Core korzysta z własnego modelu Qwen 2.5 72B z dedykowanym fine-tuningiem na prawie polskim. To nie jest „nakładka na GPT” — to model trenowany specjalnie pod rozumowanie prawnicze, hostowany na własnych serwerach GPU w Europie. Jeden model obsługuje wszystkie funkcje platformy.
 
 ### Czy mogę zaufać wynikom AI?
 
@@ -42,4 +42,4 @@ Oczywiście. Pan Paragraf (agent AI platformy) wyjaśni dlaczego ocenił siłę 
 
 ### Co jeśli moja sprawa nie pasuje do żadnej kategorii?
 
-System pytania wstępne pozwalają określić charakter sprawy. Jeśli sprawa jest hybrydowa (np. element cywilny i karny jednocześnie) — diagnostyka obsługuje to jako odrębne wątki z odrębnymi warstwami. Nie ma sprawy, która „nie pasuje" — jest tylko kwestia złożoności analizy.
+System pytania wstępne pozwalają określić charakter sprawy. Jeśli sprawa jest hybrydowa (np. element cywilny i karny jednocześnie) — diagnostyka obsługuje to jako odrębne wątki z odrębnymi warstwami. Nie ma sprawy, która „nie pasuje” — jest tylko kwestia złożoności analizy.

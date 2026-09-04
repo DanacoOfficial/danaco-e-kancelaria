@@ -48,7 +48,7 @@ export async function pobierzMetryke(akt: string): Promise<MetrykaAktu | null> {
 }
 
 // ─── Wyszukiwanie w bazie Danaco LEX ───────────────────────────────────
-// Baza zwraca cztery rodzaje trafien naraz. Kazde niesie „warstwy" — ktora
+// Baza zwraca cztery rodzaje trafien naraz. Kazde niesie „warstwy” — ktora
 // droga je znalazla: `fts` to dopasowanie slow, `wektor` to blizkosc
 // znaczeniowa. Pokazujemy to uzytkownikowi, bo tlumaczy, dlaczego wynik bez
 // wspolnego slowa z zapytaniem bywa trafny.

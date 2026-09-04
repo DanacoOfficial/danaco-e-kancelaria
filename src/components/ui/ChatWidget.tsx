@@ -74,11 +74,11 @@ function getResponse(input: string): { text: string; suggestions: string[] } {
   if (has("żadna nie pasuje") || has("zadna nie pasuje"))
     return { text: "Wybierz \"Inne — opiszę swoją sprawę\" na dole listy. W opisie wyjaśnij dokładnie co się stało — nasz system dopasuje analizę do Twojej sytuacji niezależnie od kategorii.", suggestions: ["Jak szczegółowo opisać?", "Ile to będzie kosztować?"] };
   if (has("wpływa na cenę") || has("wplywa na cene"))
-    return { text: "Wybór kategorii nie wpływa na cenę — cenę ustalasz sam wybierając pakiet w kroku 5. Kategoria wpływa tylko na to, jakie pytania zobaczysz i jak będzie przeprowadzona analiza.", suggestions: ["Ile kosztuje analiza?", "Który pakiet wybrać?"] };
+    return { text: "Wybór kategorii nie wpływa na cenę — o cenie decyduje pakiet wybrany w kroku 5. Kategoria wpływa tylko na to, jakie pytania zobaczysz i jak będzie przeprowadzona analiza.", suggestions: ["Ile kosztuje analiza?", "Który pakiet wybrać?"] };
 
   // Wywiad / pytania
   if (has("co mam napisać") || has("co napisać w opisie") || has("jak opisać") || has("szczegółowo opisać") || has("jak opisac"))
-    return { text: "Opisz sytuację tak, jakbyś opowiadał ją znajomemu prawnikowi. Najważniejsze:\n\n• Co się stało? (fakty)\n• Kiedy? (daty, terminy)\n• Kto jest drugą stroną?\n• Jakie masz dokumenty?\n• Czego oczekujesz?\n\nNie musisz znać terminów prawnych — opisz własnymi słowami.", suggestions: ["Czy muszę podać kwotę?", "A jeśli nie pamiętam dat?"] };
+    return { text: "Opisz sytuację tak, jak opowiada się ją znajomemu prawnikowi. Najważniejsze:\n\n• Co się stało? (fakty)\n• Kiedy? (daty, terminy)\n• Kto jest drugą stroną?\n• Jakie masz dokumenty?\n• Czego oczekujesz?\n\nNie musisz znać terminów prawnych — opisz własnymi słowami.", suggestions: ["Czy muszę podać kwotę?", "A jeśli nie pamiętam dat?"] };
   if (has("pola są najważniejsze") || has("które pola"))
     return { text: "Pola z czerwoną gwiazdką * są wymagane — bez nich nie przejdziesz dalej. Ale im więcej wypełnisz, tym lepsza analiza. Szczególnie ważne jest pole \"Opisz sytuację\" — tam daj jak najwięcej szczegółów.", suggestions: ["Co jeśli nie znam odpowiedzi?", "Czy mogę wrócić i poprawić?"] };
   if (has("nie znam odpowiedzi") || has("nie wiem co wpisać") || has("nie pamiętam"))
@@ -109,7 +109,7 @@ function getResponse(input: string): { text: string; suggestions: string[] } {
 
   // Email / podsumowanie
   if (has("gdzie zobaczę wynik") || has("gdzie wynik"))
-    return { text: "Wynik analizy zobaczysz od razu po zapłacie — na ekranie w przeglądarce. Dodatkowo wyślemy go na Twój email w formacie PDF. Zachowaj link do strony wyników — możesz wrócić do analizy w dowolnym momencie.", suggestions: ["Jak szybko dostanę wynik?", "Czy mogę wydrukować wynik?"] };
+    return { text: "Wynik analizy pojawi się na ekranie po zakończeniu analizy (~15 minut od zapłaty). Dodatkowo wyślemy go na Twój e-mail w formacie PDF. Zachowaj link do strony wyników — możesz wrócić do analizy w dowolnym momencie.", suggestions: ["Jak szybko dostanę wynik?", "Czy mogę wydrukować wynik?"] };
 
   // Pakiety — SPECYFICZNE przed OGÓLNYMI
   if (has("pakiet sprawy") || has("co zawiera pakiet"))
@@ -139,7 +139,7 @@ function getResponse(input: string): { text: string; suggestions: string[] } {
 
   // Czas / szybkość
   if (has("czas") || has("szybk") || has("minut") || has("kiedy") || has("jak szybko"))
-    return { text: "Wynik analizy otrzymasz do 15 minut od płatności. Przy prostszych sprawach — nawet w 3-5 minut. Zobaczysz go od razu na ekranie + PDF na email.", suggestions: ["Co zawiera analiza?", "Ile to kosztuje?"] };
+    return { text: "Wynik analizy otrzymasz do 15 minut od płatności — przy prostszych sprawach szybciej. Zobaczysz go na ekranie, a PDF przyjdzie na e-mail.", suggestions: ["Co zawiera analiza?", "Ile to kosztuje?"] };
 
   // Termin / sprzeciw
   if (has("termin") || has("sprzeciw") || has("ile mam czasu"))
@@ -264,7 +264,7 @@ export default function ChatWidget() {
   useEffect(() => { if (isOpen && activeTab === "chat") setTimeout(() => inputRef.current?.focus(), 100); }, [isOpen, activeTab]);
   useEffect(() => { setMessages([getPageGreeting(pathname)]); setActiveTab("chat"); }, [pathname]);
 
-  // Auto-zaczepka — pokazuje dymek „Masz pytania? Chętnie pomogę" na KAŻDEJ stronie
+  // Auto-zaczepka — pokazuje dymek „Masz pytania? Chętnie pomogę” na KAŻDEJ stronie
   // po 4s. Dymek chowa się automatycznie po 10s (nie blokuje ponownego pokazania).
   // Tylko RĘCZNE zamknięcie (X) dezaktywuje dymek do końca sesji (chat_peek_dismissed).
   useEffect(() => {

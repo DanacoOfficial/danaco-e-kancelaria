@@ -209,7 +209,7 @@ export default function PrecedensyHubPage() {
                 </p>
                 <p className="text-base text-[var(--color-text-secondary)] leading-relaxed">
                   Celem nie jest powielanie treści LEX czy Legalis — lecz destylacja praktycznych
-                  wniosków. „Co z tego wynika dla czytelnika?" jest częścią każdego wpisu.
+                  wniosków. „Co z tego wynika dla czytelnika?” jest częścią każdego wpisu.
                 </p>
               </div>
 

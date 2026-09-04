@@ -22,7 +22,7 @@ EUR. Płatność przez Stripe — kartą lub przelewem SEPA.
 
 ### Jak wygląda wdrożenie?
 
-Rejestracja, konfiguracja kancelarii (użytkownicy, dane), import istniejących spraw (opcjonalnie). Nie ma „wdrożenia" w rozumieniu tradycyjnych systemów IT — platforma jest gotowa do pracy od pierwszego logowania. Jeśli masz duży wolumen spraw do migracji — pomagamy w imporcie.
+Rejestracja, konfiguracja kancelarii (użytkownicy, dane), import istniejących spraw (opcjonalnie). Nie ma „wdrożenia” w rozumieniu tradycyjnych systemów IT — platforma jest gotowa do pracy od pierwszego logowania. Jeśli masz duży wolumen spraw do migracji — pomagamy w imporcie.
 
 ### Czy oferujecie szkolenie?
 

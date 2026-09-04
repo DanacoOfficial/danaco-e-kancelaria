@@ -51,7 +51,7 @@ Tak. Dla spraw złożonych lub o wysokiej stawce oferujemy analizę indywidualn�
 
 Cenę widzisz po opisaniu sprawy i dodaniu dokumentów, przed płatnością. System oblicza objętość i pokazuje dokładną kwotę. Nie zapłacisz ani złotówki nie wiedząc ile to będzie kosztować.
 
-### Co oznacza „3 pytania w cenie"?
+### Co oznacza „3 pytania w cenie”?
 
 Po otrzymaniu analizy na email możesz odpowiedzieć na tego maila i zadać do 3 pytań dotyczących wyników. Mogą dotyczyć czegokolwiek co jest niejasne — wyjaśnimy, doprecyzujemy, uzupełnimy. To element każdej analizy, nie opcja premium.
 

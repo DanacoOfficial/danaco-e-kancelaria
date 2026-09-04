@@ -237,7 +237,7 @@ export default function WezwanieParkingMarketPage() {
                 style={{ color: "var(--color-text-light-secondary)" }}
               >
                 APCOA Parking, City Parking Group, Mobilet, BUP — jeśli przyszedł list
-                z żądaniem zapłaty 250, 500 albo 2000 zł za „nieuprawniony postój",
+                z żądaniem zapłaty 250, 500 albo 2000 zł za „nieuprawniony postój”,
                 najprawdopodobniej <strong>nie musisz go uregulować</strong>. Sprawdź
                 dlaczego i co zrobić.
               </p>
@@ -290,7 +290,7 @@ export default function WezwanieParkingMarketPage() {
               Firmy parkingowe próbują skonstruować swoje roszczenie jako <strong>stosunek
               umowny</strong>: regulamin parkingu na tablicy = oferta (art. 66 KC), wjazd pojazdem
               = przyjęcie oferty w sposób dorozumiany (art. 69 KC). Na tej podstawie żądają
-              „kary umownej" za naruszenie regulaminu.
+              „kary umownej” za naruszenie regulaminu.
             </p>
             <p className="mb-4">
               Problem: aby umowa została skutecznie zawarta, osoba przystępująca musi mieć
@@ -388,11 +388,11 @@ export default function WezwanieParkingMarketPage() {
             >
               <AlertTriangle size={24} className="text-[var(--color-warning)] shrink-0 mt-0.5" />
               <div>
-                <p className="font-semibold mb-2">Uwaga — straszak „BUP"</p>
+                <p className="font-semibold mb-2">Uwaga — straszak „BUP”</p>
                 <p className="text-base leading-relaxed">
                   Firma parkingowa po kilku miesiącach często przekazuje sprawę do{" "}
                   <strong>Biura Usług Pozasądowych (BUP)</strong> lub innej firmy windykacyjnej.
-                  Monity BUP brzmią groźnie („sprawa zostanie skierowana na drogę sądową")
+                  Monity BUP brzmią groźnie („sprawa zostanie skierowana na drogę sądową”)
                   — ale są to w 99% straszaki. Firma windykacyjna nie ma żadnych dodatkowych
                   uprawnień w stosunku do firmy parkingowej. Tylko sąd może nakazać zapłatę.
                 </p>
@@ -411,12 +411,12 @@ export default function WezwanieParkingMarketPage() {
                 konieczność pobrania biletu przy wjeździe).</li>
               <li>Czas postoju rzeczywiście został przekroczony o wiele godzin lub dni.</li>
               <li>Kwota jest niska (np. 50-100 zł) i nie warto angażować się w spór.</li>
-              <li>Parking był prywatny i oznakowany wyraźnie („parking płatny", tabliczki
+              <li>Parking był prywatny i oznakowany wyraźnie („parking płatny”, tabliczki
                 z regulaminem przy każdym miejscu).</li>
             </ul>
             <p className="mb-6">
               Jeśli regulamin był niewątpliwy i faktycznie doszło do jego naruszenia — zapłata zamyka sprawę.
-              Ale wezwania „masowe" od firm typu APCOA rzadko spełniają te warunki.
+              Ale wezwania „masowe” od firm typu APCOA rzadko spełniają te warunki.
             </p>
 
             {/* CTA */}

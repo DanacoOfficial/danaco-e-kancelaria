@@ -137,12 +137,12 @@ export default async function CityTopicPage({ params }: PageProps) {
   // na stronie o rozwodzie — i powtarzal sie identycznie na kazdej z siedmiu
   // stron tematycznych tego miasta. Zostaja tylko pozycje pasujace do tematu.
   // Slowa zbyt pospolite w tekstach prawniczych, zeby cokolwiek rozstrzygac.
-  // Bez tej listy rdzen „prawo" z frazy kluczowej wpuszczal na strone o spadkach
-  // pytanie zaczynajace sie od „Prawo do emerytury gorniczej".
-  // „przed" wchodzi tu jako przyimek z frazy kluczowej windykacji. Jako rdzen
+  // Bez tej listy rdzen „prawo” z frazy kluczowej wpuszczal na strone o spadkach
+  // pytanie zaczynajace sie od „Prawo do emerytury gorniczej”.
+  // „przed” wchodzi tu jako przyimek z frazy kluczowej windykacji. Jako rdzen
   // wpuszczal na strony windykacji kazde slowo zaczynajace sie tak samo:
-  // „przedmiotu sporu" w Warszawie, „przedsiebiorcami" w Poznaniu i pytanie
-  // „kiedy sie przed nia pojawic" o Izbie Morskiej w Gdansku. Rdzen „przeda"
+  // „przedmiotu sporu” w Warszawie, „przedsiebiorcami” w Poznaniu i pytanie
+  // „kiedy sie przed nia pojawic” o Izbie Morskiej w Gdansku. Rdzen „przeda”
   // z przedawnienia zostaje — on rozstrzyga o temacie.
   const POSPOLITE = ["prawo", "prawa", "prawni", "sprawa", "sprawy", "sadow", "sądow",
     "koszt", "online", "wniose", "pismo", "pisma", "proced", "postep", "postęp",
@@ -154,14 +154,14 @@ export default async function CityTopicPage({ params }: PageProps) {
       .map((s) => s.slice(0, 6))
       .filter((s) => !POSPOLITE.includes(s));
   // Rdzen musi zaczynac slowo. Dopasowanie w srodku wyrazu wpuszczalo pytanie
-  // „Co zrobic…" na strone nakazu zaplaty, bo fraza kluczowa zawiera „robic".
+  // „Co zrobic…” na strone nakazu zaplaty, bo fraza kluczowa zawiera „robic”.
   const ile = (tekst: string, t: Topic): number => {
     const slowa = tekst.toLowerCase().split(/[^a-ząćęłńóśźż]+/);
     return new Set(rdzenie(t).filter((s) => slowa.some((w) => w.startsWith(s)))).size;
   };
   // Samo trafienie w jeden rdzen nie wystarcza, zeby wpis nalezal do tematu:
-  // tematy dziela rdzenie („nakazu", „sprzec", „zapłat" maja i nakaz zaplaty,
-  // i pisma procesowe), wiec przy regule „dowolne trafienie" ten sam wpis szedl
+  // tematy dziela rdzenie („nakazu”, „sprzec”, „zapłat” maja i nakaz zaplaty,
+  // i pisma procesowe), wiec przy regule „dowolne trafienie” ten sam wpis szedl
   // na trzy strony tego samego miasta naraz. Wpis idzie tam, gdzie pasuje
   // najmocniej; przy remisie zostaje na wszystkich remisujacych tematach.
   const pasujeDoTematu = (tekst: string): boolean => {

@@ -883,7 +883,7 @@ export default function ESadElektronicznyNakazZaplatyPage() {
                   >
                     Minimalna treść sprzeciwu: oznaczenie sądu (Sąd Rejonowy
                     Lublin-Zachód w Lublinie, VI Wydział Cywilny), sygnatura akt
-                    (znajdziesz ją w prawym górnym rogu nakazu, zwykle „Nc-e ..."),
+                    (znajdziesz ją w prawym górnym rogu nakazu, zwykle „Nc-e ...”),
                     dane stron, oświadczenie o zaskarżeniu nakazu w całości,
                     data i własnoręczny podpis.
                   </p>

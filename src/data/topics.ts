@@ -38,8 +38,8 @@ export interface Topic {
   /** Short display name for breadcrumbs */
   shortName: string;
   /**
-   * Forma do zwrotu „sprawy ___". shortName jest w mianowniku, wiec podstawiony
-   * wprost dawal „sprawy rozwod". To pole trzyma poprawna forme przymiotnikowa.
+   * Forma do zwrotu „sprawy ___”. shortName jest w mianowniku, wiec podstawiony
+   * wprost dawal „sprawy rozwod”. To pole trzyma poprawna forme przymiotnikowa.
    */
   nazwaSpraw: string;
   /** H1 template — `{{city}}` → city.nameLocative, `{{City}}` → city.name */

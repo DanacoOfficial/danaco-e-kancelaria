@@ -674,7 +674,7 @@ export default function WindykacjaJakSieBronicPage() {
                   >
                     <p className="font-semibold mb-2">Jedna rzecz, której nie rób</p>
                     <p className="text-base" style={{ color: "var(--color-text-secondary)" }}>
-                      Nie wpłacaj „na dobrą wolę" nawet drobnej kwoty i nie podpisuj ugody
+                      Nie wpłacaj „na dobrą wolę” nawet drobnej kwoty i nie podpisuj ugody
                       ani planu spłaty, zanim nie sprawdzisz przedawnienia. Taka wpłata
                       bywa traktowana jako uznanie długu, które <strong>przerywa bieg
                       przedawnienia</strong> (art. 123 § 1 pkt 2 KC) i termin zaczyna

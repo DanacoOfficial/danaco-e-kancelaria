@@ -18,11 +18,11 @@ Możesz wyciszyć poszczególne formy obecności — np. wyłączyć toasty na c
 
 ### Dlaczego mówi w pierwszej osobie?
 
-Bo nie jest „systemem" — jest partnerem pracy. „Sprawdziłem", „Znalazłem", „Widzę" buduje relację. „System wykrył anomalię" brzmi jak korporacyjna notyfikacja. Pan Paragraf to postać z osobowością — precyzyjny, pewny siebie, z okazjonalnym suchym humorem. Prawnik z 20-letnim stażem, nie bot.
+Bo nie jest „systemem” — jest partnerem pracy. „Sprawdziłem”, „Znalazłem”, „Widzę” buduje relację. „System wykrył anomalię” brzmi jak korporacyjna notyfikacja. Pan Paragraf to postać z osobowością — precyzyjny, pewny siebie, z okazjonalnym suchym humorem. Prawnik z 20-letnim stażem, nie bot.
 
 ### Czy Pan Paragraf uczy się moich preferencji?
 
-Pan Paragraf widzi kontekst Twojej pracy — nad czym pracujesz, w jakim jesteś etapie, jakie masz priorytety. Dostosowuje komunikaty do sytuacji. Nie „uczy się stylu pisania" w sensie trenowania modelu na Twoich danych — ale kontekstualnie rozumie Twoją pracę w ramach sesji i historii sprawy.
+Pan Paragraf widzi kontekst Twojej pracy — nad czym pracujesz, w jakim jesteś etapie, jakie masz priorytety. Dostosowuje komunikaty do sytuacji. Nie „uczy się stylu pisania” w sensie trenowania modelu na Twoich danych — ale kontekstualnie rozumie Twoją pracę w ramach sesji i historii sprawy.
 
 ### Czy inne osoby w kancelarii widzą komunikaty mojego Pana Paragrafu?
 
@@ -34,7 +34,7 @@ Milczy. Pan Paragraf nie komentuje oczywistości i nie generuje komunikatów dla
 
 ### Czy Pan Paragraf może pisać za mnie pisma?
 
-Pan Paragraf generuje szkic pisma na podstawie diagnostyki i strategii — w module LexDraft. Ale nie pisze „za prawnika". Tworzy pierwszą wersję, którą prawnik przegląda, edytuje, uzupełnia. W trakcie edycji sugeruje orzecznictwo, sygnalizuje braki, wykrywa sprzeczności z diagnostyką. Praca jest wspólna — prawnik decyduje, system wspiera.
+Pan Paragraf generuje szkic pisma na podstawie diagnostyki i strategii — w module LexDraft. Ale nie pisze „za prawnika”. Tworzy pierwszą wersję, którą prawnik przegląda, edytuje, uzupełnia. W trakcie edycji sugeruje orzecznictwo, sygnalizuje braki, wykrywa sprzeczności z diagnostyką. Praca jest wspólna — prawnik decyduje, system wspiera.
 
 ### Czy Pan Paragraf działa też poza platformą (email, telefon)?
 

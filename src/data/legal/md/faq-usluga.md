@@ -10,7 +10,7 @@ Tradycyjna porada prawna w kancelarii kosztuje od 200 do 500 zł za samą rozmow
 
 ### Czym e-Kancelaria różni się od darmowych porad w internecie?
 
-Darmowe porady w internecie są ogólne — dotyczą „typowej sytuacji", nie Twojej. e-Kancelaria analizuje konkretnie Twój przypadek, Twoje dokumenty, Twoje daty i Twoje okoliczności. Każda odpowiedź jest poparta przepisami i orzecznictwem sądowym.
+Darmowe porady w internecie są ogólne — dotyczą „typowej sytuacji”, nie Twojej. e-Kancelaria analizuje konkretnie Twój przypadek, Twoje dokumenty, Twoje daty i Twoje okoliczności. Każda odpowiedź jest poparta przepisami i orzecznictwem sądowym.
 
 ### Czy e-Kancelaria to kancelaria prawna?
 
@@ -34,7 +34,7 @@ Trzy kroki. Krok 1: opisujesz swoją sprawę własnymi słowami i opcjonalnie do
 
 ### Czy muszę znać terminy prawne żeby opisać sprawę?
 
-Nie. Pisz własnymi słowami. „Dostałem pismo z sądu o zapłatę" jest wystarczające. Im więcej szczegółów podasz — daty, kwoty, nazwy stron — tym dokładniejsza będzie analiza. Ale nie musisz wiedzieć jak to się nazywa prawnie.
+Nie. Pisz własnymi słowami. „Dostałem pismo z sądu o zapłatę” jest wystarczające. Im więcej szczegółów podasz — daty, kwoty, nazwy stron — tym dokładniejsza będzie analiza. Ale nie musisz wiedzieć jak to się nazywa prawnie.
 
 ### Czy mogę wgrać dokumenty?
 

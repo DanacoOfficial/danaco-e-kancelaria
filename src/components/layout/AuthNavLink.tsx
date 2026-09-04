@@ -15,7 +15,7 @@ export function useAuthState(): AuthState {
     let cancelled = false;
     (async () => {
       try {
-        // Lekki punkt „czy jestem zalogowany" zamiast /users/me: ten drugi
+        // Lekki punkt „czy jestem zalogowany” zamiast /users/me: ten drugi
         // odpowiada gościowi 401 i zapalal blad w konsoli przy kazdym
         // otwarciu dowolnej strony (zgloszone przez kontrole diagnostyczna).
         const res = await fetch(`${WORKER_URL}/auth/stan`, { credentials: "include" });

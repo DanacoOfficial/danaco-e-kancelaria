@@ -194,7 +194,7 @@ export default function ONasPage() {
                   className="text-lg leading-relaxed"
                   style={{ color: "var(--color-text-primary)" }}
                 >
-                  Platforma e-kancelaria.app powstała z przekonania, że dostęp do rzetelnej analizy prawnej nie powinien być przywilejem. Każdy Polak — niezależnie od dochodu, miasta zamieszkania czy złożoności sprawy — zasługuje na konkretną, zrozumiałą i natychmiastową odpowiedź na pytanie „co zrobić?".
+                  Platforma e-kancelaria.app powstała z przekonania, że dostęp do rzetelnej analizy prawnej nie powinien być przywilejem. Każdy Polak — niezależnie od dochodu, miasta zamieszkania czy złożoności sprawy — zasługuje na konkretną, zrozumiałą i natychmiastową odpowiedź na pytanie „co zrobić?”.
                 </p>
                 <p
                   className="text-base leading-relaxed"

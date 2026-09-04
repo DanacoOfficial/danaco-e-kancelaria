@@ -38,4 +38,4 @@ Usługi wznawiane są automatycznie przez nadzór systemowy, a dokumenty w Cloud
 
 ### Czy mogę eksportować swoje dane z platformy?
 
-Tak. W każdej chwili możesz wyeksportować akta spraw, dokumenty, pisma i dane klientów. Format eksportu: ZIP z dokumentami w DOCX/PDF i metadanymi w JSON. Nie jesteś „zamknięty" w platformie — Twoje dane są Twoje.
+Tak. W każdej chwili możesz wyeksportować akta spraw, dokumenty, pisma i dane klientów. Format eksportu: ZIP z dokumentami w DOCX/PDF i metadanymi w JSON. Nie jesteś „zamknięty” w platformie — Twoje dane są Twoje.

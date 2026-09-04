@@ -7,8 +7,8 @@ export type AktPrzepisow = {
   slug: string;
   nazwa: string;
   /**
-   * Forma dopelniacza — „art. 56 Kodeksu rodzinnego i opiekunczego".
-   * Mianownik podstawiony w to miejsce daje „art. 56 Kodeks rodzinny", co jest
+   * Forma dopelniacza — „art. 56 Kodeksu rodzinnego i opiekunczego”.
+   * Mianownik podstawiony w to miejsce daje „art. 56 Kodeks rodzinny”, co jest
    * bledem, a nie skrotem myslowym.
    */
   nazwaDopelniacz: string;

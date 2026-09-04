@@ -30,7 +30,7 @@ Nie. e-Kancelaria nie jest kancelarią adwokacką i nie świadczy usług zastęp
 
 ### Czy mogę z analizy skorzystać jadąc do prawnika?
 
-Tak, i to jest jeden z najczęstszych scenariuszy. Analiza e-Kancelarii daje Ci wiedzę, z którą możesz pójść do prawnika — zamiast płacić za pierwszą konsultację „od zera", mówisz: „mam taką sytuację, te opcje, te terminy — chcę żebyś poprowadził sprawę dalej". Oszczędzasz czas i pieniądze obu stron.
+Tak, i to jest jeden z najczęstszych scenariuszy. Analiza e-Kancelarii daje Ci wiedzę, z którą możesz pójść do prawnika — zamiast płacić za pierwszą konsultację „od zera”, mówisz: „mam taką sytuację, te opcje, te terminy — chcę żebyś poprowadził sprawę dalej”. Oszczędzasz czas i pieniądze obu stron.
 
 ### Co jeśli termin mija jutro?
 

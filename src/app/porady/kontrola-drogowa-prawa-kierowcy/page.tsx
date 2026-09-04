@@ -331,7 +331,7 @@ export default function KontrolaDrogowaPage() {
               <li className="flex gap-3">
                 <AlertTriangle size={20} className="text-[var(--color-warning)] shrink-0 mt-1" />
                 <div>
-                  <strong>Odpowiadać na pytania „dokąd jedziesz, skąd wracasz"</strong>
+                  <strong>Odpowiadać na pytania „dokąd jedziesz, skąd wracasz”</strong>
                   {" "}— to pytania orientacyjne, nie obowiązkowe. Art. 183 KPK: masz prawo
                   odmówić odpowiedzi jeśli mogłaby Ci zaszkodzić.
                 </div>
@@ -364,7 +364,7 @@ export default function KontrolaDrogowaPage() {
                 <div>
                   <strong>Tłumaczyć, dlaczego doszło do przekroczenia prędkości</strong> — jakiekolwiek
                   Twoje wyjaśnienie może być użyte jako przyznanie się do winy. Możesz powiedzieć
-                  „odmawiam składania wyjaśnień".
+                  „odmawiam składania wyjaśnień”.
                 </div>
               </li>
             </ul>

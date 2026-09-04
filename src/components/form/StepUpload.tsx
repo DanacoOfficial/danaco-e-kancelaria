@@ -27,12 +27,12 @@ const MAX_FILES = 10;
  * Step upload — REDESIGN po audycie 2026-05-30.
  *
  * Stary problem: krok 3 wymagał (lub umożliwiał) upload plików — ~30-50% drop-off
- * na mobile. Komunikat „Wgraj dokumenty" sugerował, że to OBOWIĄZKOWE.
+ * na mobile. Komunikat „Wgraj dokumenty” sugerował, że to OBOWIĄZKOWE.
  *
  * Nowe podejście:
- * 1. Explicit „Krok opcjonalny" w nagłówku.
- * 2. Wyraźna sekcja „Nie masz dokumentu?" z linkiem-akcją „Pomiń".
- * 3. Dedykowany przycisk „Zrób zdjęcie" (capture="environment") dla mobile —
+ * 1. Explicit „Krok opcjonalny” w nagłówku.
+ * 2. Wyraźna sekcja „Nie masz dokumentu?” z linkiem-akcją „Pomiń”.
+ * 3. Dedykowany przycisk „Zrób zdjęcie” (capture="environment") dla mobile —
  *    nie wymaga otwierania menedżera plików.
  * 4. Lepszy hint dlaczego to pomaga (transparentność wartości).
  */
@@ -238,7 +238,7 @@ export default function StepUpload({ files, onFilesChange }: StepUploadProps) {
         <div className="mt-5 p-4 rounded-[var(--radius-input)] bg-[var(--color-bg-surface-2)] border border-[var(--color-border-subtle)]">
           <p className="text-xs text-[var(--color-text-secondary)] text-center">
             <strong className="text-[var(--color-text-primary)]">Nie masz dokumentu?</strong>{" "}
-            Nic nie szkodzi — kliknij <span className="font-semibold text-[var(--color-brand-primary)]">„Dalej"</span> u dołu strony, żeby pominąć ten krok i opisać sprawę słownie w poprzednim formularzu.
+            Nic nie szkodzi — kliknij <span className="font-semibold text-[var(--color-brand-primary)]">„Dalej”</span> u dołu strony, żeby pominąć ten krok i opisać sprawę słownie w poprzednim formularzu.
           </p>
         </div>
       )}

@@ -106,7 +106,7 @@ export default function ProBonoPage() {
                 style={{ color: "var(--color-text-light-secondary)" }}
               >
                 Każda analiza w pakiecie <strong>Enterprise</strong> (449 zł) finansuje
-                <strong> 3 bezpłatne pakiety „Pierwsza pomoc prawna"</strong> dla osób,
+                <strong> 3 bezpłatne pakiety „Pierwsza pomoc prawna”</strong> dla osób,
                 które nie mogą sobie na nią pozwolić. Każda{" "}
                 <strong>Konsultacja ekspercka</strong> (1 000 zł) — <strong>10 pakietów</strong>.
                 Pierwszy model 1-for-1 w polskim legaltechu.
@@ -127,7 +127,7 @@ export default function ProBonoPage() {
           </div>
         </header>
 
-        {/* ── STATUS NOTICE — „już wkrótce" ────────────────────────────── */}
+        {/* ── STATUS NOTICE — „już wkrótce” ────────────────────────────── */}
         <section className="py-10 bg-[var(--color-brand-gold)]/5 border-y border-[var(--color-brand-gold)]/20">
           <div className="mx-auto max-w-[var(--container-wide)] px-6">
             <div className="flex items-start gap-4">
@@ -188,7 +188,7 @@ export default function ProBonoPage() {
                   <h3 className="text-xl font-bold mb-2 font-display">Każdy Enterprise = 3 analizy bezpłatne</h3>
                   <p className="text-sm text-[var(--color-text-secondary)] leading-relaxed">
                     Około 22% marży pakietu Enterprise trafia do puli Pro Bono. Każda sprzedana
-                    analiza Enterprise finansuje trzy kompletne pakiety „Pierwsza pomoc prawna"
+                    analiza Enterprise finansuje trzy kompletne pakiety „Pierwsza pomoc prawna”
                     (wartość 399 zł każdy) dla osób z dochodem poniżej progu socjalnego.
                   </p>
                 </div>
@@ -225,7 +225,7 @@ export default function ProBonoPage() {
 
             <p className="mt-8 text-sm text-[var(--color-text-muted)] italic max-w-3xl">
               Model inspirowany sprawdzonymi rozwiązaniami z branży konsumenckiej — TOMS Shoes
-              („One for One"), Warby Parker („Buy a Pair, Give a Pair"). W polskim legaltechu
+              („One for One”), Warby Parker („Buy a Pair, Give a Pair”). W polskim legaltechu
               e-kancelaria.app jest pierwszą marką wprowadzającą ten mechanizm.
             </p>
           </div>
@@ -243,11 +243,11 @@ export default function ProBonoPage() {
                   </span>
                 </div>
                 <h2 className="text-3xl md:text-4xl font-bold font-display mb-4">
-                  Pakiet „<span className="text-[var(--color-brand-gold)]">Pierwsza pomoc prawna</span>"
+                  Pakiet „<span className="text-[var(--color-brand-gold)]">Pierwsza pomoc prawna</span>”
                 </h2>
                 <p className="text-base text-[var(--color-text-secondary)] leading-relaxed mb-4">
                   W ramach programu Pro Bono osoby zakwalifikowane otrzymują <strong>bezpłatnie</strong>{" "}
-                  pełnowartościowy pakiet „Analiza + Pismo" — standardowo wyceniany na 399 zł.
+                  pełnowartościowy pakiet „Analiza + Pismo” — standardowo wyceniany na 399 zł.
                 </p>
                 <p className="text-sm text-[var(--color-text-muted)] leading-relaxed">
                   To nie jest uproszczona wersja — to dokładnie ten sam produkt, który otrzymują

@@ -22,7 +22,7 @@ Tak. Pismo w formacie DOCX możesz otworzyć w Wordzie, Google Docs lub LibreOff
 
 ### Na jakim orzecznictwie opiera się analiza?
 
-Analiza powołuje się na aktualne orzecznictwo Sądu Najwyższego, sądów apelacyjnych i sądów okręgowych. Każde powołanie zawiera sygnaturę wyroku, datę i kluczową tezę. Nie podajemy orzeczeń „na ozdobę" — każde ma konkretne znaczenie dla Twojej sprawy.
+Analiza powołuje się na aktualne orzecznictwo Sądu Najwyższego, sądów apelacyjnych i sądów okręgowych. Każde powołanie zawiera sygnaturę wyroku, datę i kluczową tezę. Nie podajemy orzeczeń „na ozdobę” — każde ma konkretne znaczenie dla Twojej sprawy.
 
 ### Czy mogę dopytać o wynik?
 

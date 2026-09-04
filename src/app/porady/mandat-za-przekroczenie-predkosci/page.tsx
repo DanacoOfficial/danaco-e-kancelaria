@@ -249,7 +249,7 @@ export default function MandatPrzekroczeniePredkosciPage() {
 
             <p className="text-lg leading-relaxed mb-10">
               Policjant zatrzymuje Cię, pokazuje wynik pomiaru, wypełnia druk i pyta:{" "}
-              <em>„Przyjmuje pan mandat?"</em>. To moment, w którym wielu kierowców podpisuje
+              <em>„Przyjmuje pan mandat?”</em>. To moment, w którym wielu kierowców podpisuje
               automatycznie, chcąc jak najszybciej skończyć sytuację. To błąd — zwłaszcza przy
               wysokim mandacie lub zagrożeniu utraty prawa jazdy. Zanim podpiszesz, wiedz co
               wybierasz.

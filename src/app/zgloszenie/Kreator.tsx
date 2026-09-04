@@ -56,9 +56,8 @@ interface PersistedFormState {
 const STEP_LABELS = ["Sprawa", "Szczegóły", "Pakiet"];
 const TOTAL_STEPS = 3;
 
-// 3 pakiety bazowe + demo + premium (osobna strona /konsultacja).
-// Stare planId ("standard", "enterprise") nadal akceptowane przez router — mapują się
-// na nowy "pro" (DEFAULT po simplification) żeby istniejące deeplinki nie pękły.
+// Szesc pakietow (Demo, Basic, Standard, Pro, Enterprise, Pakiet Sprawy) + premium
+// (osobna strona /konsultacja). Adres ?pakiet= spoza listy dostaje "pro".
 const VALID_PLAN_IDS = ["demo", "basic", "standard", "pro", "enterprise", "pakiet-sprawy", "konsultacja-ekspercka"];
 // Standard i Enterprise sa juz pelnymi pakietami — bez przemapowania.
 const LEGACY_PLAN_MAP: Record<string, string> = {};

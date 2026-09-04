@@ -54,6 +54,25 @@ if [[ ${#NIEDOSTEPNE[@]} -gt 0 ]] && wolno_wyslac alarm_http; then
     WYSLANE+=(alarm_http)
 fi
 
+# 1b. Tresc strefy przepisow. Kod 200 z pamieci podrecznej (revalidate 86400)
+# przez dobe ukrywa martwe zaplecze LEX (04.09 02:00-02:25). Parametr ?kontrola=
+# omija pamiec podreczna; fraza „baza Danaco LEX” jest w opisie kazdej strony artykulu.
+tresc_ok() { curl -s --max-time 25 "$1?kontrola=$(date +%s)" 2>/dev/null | grep -q 'baza Danaco LEX'; }
+BEZ_TRESCI=()
+for cel in \
+    "KC art. 415|https://e-kancelaria.app/przepisy/kodeks-cywilny/art-415" \
+    "KRO art. 138|https://e-kancelaria.app/przepisy/kodeks-rodzinny-i-opiekunczy/art-138" \
+    "KPC art. 187|https://e-kancelaria.app/przepisy/kodeks-postepowania-cywilnego/art-187"
+do
+    NAZWA="${cel%%|*}"; URL="${cel#*|}"
+    tresc_ok "$URL" || BEZ_TRESCI+=("$NAZWA")
+done
+if [[ ${#BEZ_TRESCI[@]} -gt 0 ]] && wolno_wyslac alarm_tresc; then
+    LISTA="$(printf '%s, ' "${BEZ_TRESCI[@]}")"
+    PROBLEMY+=("STREFA PRZEPISOW BEZ TRESCI (zaplecze LEX nie oddaje artykulow, pamiec podreczna ukrywa awarie): ${LISTA%, }.")
+    WYSLANE+=(alarm_tresc)
+fi
+
 # 2. Uslugi
 MARTWE=()
 BEZ_LACZNOSCI=()
@@ -81,6 +100,17 @@ fi
 if systemctl list-unit-files danaco-lex-most-ekancelaria.service >/dev/null 2>&1 && systemctl is-enabled --quiet danaco-lex-most-ekancelaria 2>/dev/null; then
     systemctl is-active --quiet danaco-lex-most-ekancelaria 2>/dev/null || MARTWE+=("danaco-lex-most-ekancelaria.service na danaco-data")
 fi
+# Most ma Restart=on-failure i wraca w sekundy — is-active go nie zdradzi.
+# Pilnujemy skumulowanego licznika restartow miedzy kontrolami (5 zabic OOM 04.09 bez sladu).
+LICZNIK="$ZNACZNIKI/.restarty-most-ekancelaria"
+RESTARTY_TERAZ="$(systemctl show danaco-lex-most-ekancelaria -p NRestarts --value 2>/dev/null || echo 0)"
+RESTARTY_POPRZEDNIO="$(cat "$LICZNIK" 2>/dev/null || echo "$RESTARTY_TERAZ")"
+if [[ "$RESTARTY_TERAZ" =~ ^[0-9]+$ && "$RESTARTY_POPRZEDNIO" =~ ^[0-9]+$ && "$RESTARTY_TERAZ" -gt "$RESTARTY_POPRZEDNIO" ]] && wolno_wyslac alarm_restarty; then
+    PROBLEMY+=("MOST LEX E-KANCELARII RESTARTOWAL SIE $((RESTARTY_TERAZ-RESTARTY_POPRZEDNIO)) raz(y) od ostatniej kontroli (licznik $RESTARTY_TERAZ).")
+    WYSLANE+=(alarm_restarty)
+fi
+echo "$RESTARTY_TERAZ" > "$LICZNIK"
+
 if [[ ${#BEZ_LACZNOSCI[@]} -gt 0 ]] && wolno_wyslac alarm_lacznosc; then
     LISTA_L="$(printf '%s, ' "${BEZ_LACZNOSCI[@]}")"
     PROBLEMY+=("BRAK LACZNOSCI SSH: ${LISTA_L%, }. Stanu uslug na tych serwerach nie dalo sie sprawdzic.")

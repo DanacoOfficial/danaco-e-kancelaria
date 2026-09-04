@@ -215,5 +215,14 @@ prowadza na `/przyklad-analizy`, Worker odrzuca plan `demo`; naglowek kosztow na
 Uwaga dla nastepnej sesji: **zrzut ekranu Operatora pokazywal stara strone z pamieci przegladarki** — przy rozbieznosci
 miedzy zrzutem a produkcja sprawdzac `curl --compressed` zanim sie cokolwiek zmieni.
 
+**04.09 11:08–11:50 UTC, na polecenie Operatora „pracuj caly czas nad e-kancelaria.app” (protokol `prace-20260904.md` § 4r):**
+dziewiec wydan witryny (`…-jezyk-neutralny` → `…-sitemap`, HEAD `f630b93`) i Worker `d191b662`: jezyk neutralny plciowo
+(72 + 8 + 6 miejsc, zero form „-les” w witrynie i poczcie), tytuly/opisy meta w limitach, tytul strony glownej z marka,
+naglowki `/cennik`, 89 cudzyslowow „…”, `robots.txt` `?_rsc=`, `/zgloszenie` w mapie, nginx: HTML bez `s-maxage` roku
+i `/przepisy` `burst=30`. **Zrodlo „banerow z 99 zl”, ktore Operator widzial po wdrozeniu cennika: widzet czatu mial osobna,
+zaszyta tabele cen** — zmiana cennika to trzy miejsca (`plans.ts`, `/cennik`, `ChatWidget.tsx`). Nierozstrzygniete, do decyzji:
+potrojne nazewnictwo pakietow, siatka „Rodzaje spraw”, obietnice czasu odpowiedzi (24h/4h, „kilka godzin”). Zasada: kopie
+vhostow nginx trzymac w `/etc/nginx/kopie/`, nigdy w `sites-enabled/`.
+
 *Danaco Core CRS v0.1.0*
 *© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — Dariusz Naharnowicz*

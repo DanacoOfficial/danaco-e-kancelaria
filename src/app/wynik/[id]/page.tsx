@@ -201,6 +201,16 @@ export default function WynikPage() {
       let token: string | null = null;
       try {
         token = sessionStorage.getItem(`lexai_token_${sessionId}`);
+        // Odsylacz z wiadomosci o gotowym wyniku niesie token w adresie —
+        // klient otwiera wynik z poczty, nie z tej samej karty przegladarki.
+        if (!token) {
+          const zAdresu = new URLSearchParams(window.location.search).get("token");
+          if (zAdresu && /^[A-Za-z0-9_-]{16,128}$/.test(zAdresu)) {
+            token = zAdresu;
+            sessionStorage.setItem(`lexai_token_${sessionId}`, zAdresu);
+            window.history.replaceState(null, "", window.location.pathname);
+          }
+        }
       } catch { /* ignore */ }
 
       const url = `${WORKER_URL}/cases/${sessionId}${token ? `?token=${encodeURIComponent(token)}` : ""}`;

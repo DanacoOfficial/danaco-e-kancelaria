@@ -103,6 +103,40 @@ export default async function PrzegladAdministracji() {
         )}
       </Karta>
 
+      <Karta
+        tytul="Poczta wychodząca"
+        opis="Odsyłacze logowania, potwierdzenia i powiadomienia o wyniku z ostatnich 30 dni. Nieudana wysyłka odsyłacza to klient, który nie wejdzie do sprawy."
+      >
+        {sprzedaz?.poczta ? (
+          <>
+            <div className="grid grid-cols-2 md:grid-cols-3 gap-6 mb-6">
+              <Liczba wartosc={sprzedaz.poczta.wyslanych} podpis="wysłanych" />
+              <Liczba
+                wartosc={sprzedaz.poczta.nieudanych}
+                podpis="nieudanych"
+                uwaga={sprzedaz.poczta.nieudanych > 0 ? "wymaga sprawdzenia" : undefined}
+              />
+            </div>
+            {sprzedaz.poczta.ostatnieNieudane.length ? (
+              <ul className="space-y-2">
+                {sprzedaz.poczta.ostatnieNieudane.map((p, i) => (
+                  <li key={i} className="text-sm flex flex-wrap gap-x-3 gap-y-1">
+                    <span className="text-[var(--color-text-muted)]">{new Date(p.kiedy).toLocaleString("pl-PL")}</span>
+                    <span className="font-semibold">{p.rodzaj}</span>
+                    <span>{p.adres}</span>
+                    <span className="text-[var(--color-text-secondary)] break-all">{p.blad}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <BrakDanych tresc="Żadnej nieudanej wysyłki w ostatnich 30 dniach." />
+            )}
+          </>
+        ) : (
+          <BrakDanych tresc="Dziennik poczty ruszył 4 września 2026 — Worker nie zwrócił jeszcze danych." />
+        )}
+      </Karta>
+
       <Karta tytul="Płatności w Stripe" opis="Sesje z ostatnich 30 dni, prosto z konta Stripe.">
         {platnosci ? (
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6">

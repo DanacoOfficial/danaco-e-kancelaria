@@ -40,6 +40,25 @@ export default async function LejekAdministracji() {
       </Karta>
 
       <Karta
+        tytul="Nieudane zakupy"
+        opis="Kliknięcia w płatność bez przekierowania do Stripe. Różnica to błąd kasy albo odrzucone żądanie — szczegóły w błędach formularza (powód: kasa)."
+      >
+        {lejek ? (
+          <div className="grid grid-cols-3 gap-6">
+            <Liczba wartosc={lejek.kasaRozpoczete} podpis="rozpoczętych" />
+            <Liczba wartosc={lejek.kasaPrzekierowane} podpis="przekierowanych do Stripe" />
+            <Liczba
+              wartosc={lejek.kasaNieudane}
+              podpis="bez przekierowania"
+              uwaga={lejek.kasaNieudane > 0 ? "do wyjaśnienia" : undefined}
+            />
+          </div>
+        ) : (
+          <BrakDanych tresc="Brak zdarzeń kasy w ostatnich 30 dniach." />
+        )}
+      </Karta>
+
+      <Karta
         tytul="Porzucenia wg kroku formularza"
         opis="Na którym kroku klient zamknął zgłoszenie. Osobny rejestr, niezależny od zdarzeń przeglądarki."
       >

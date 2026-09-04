@@ -161,7 +161,7 @@ export default function WhatYouGet() {
                       <p className="text-[10px] text-[var(--color-text-muted)]">Data: 12.04.2026</p>
                     </div>
                   </div>
-                  <h3 className="text-base font-bold mb-1">ANALIZA PRAWNA</h3>
+                  <p className="text-base font-bold mb-1">ANALIZA PRAWNA</p>
                   <p className="text-sm text-[var(--color-text-secondary)]">Sprzeciw od nakazu zapłaty — syg. akt I Nc 387/26</p>
                 </div>
                 {/* Parties */}
@@ -432,7 +432,7 @@ export default function WhatYouGet() {
                       <p className="text-[10px] text-[var(--color-text-muted)]">Data: 12.04.2026</p>
                     </div>
                   </div>
-                  <h3 className="text-base font-bold mb-1">ANALIZA PRAWNA — SPRAWA KARNA</h3>
+                  <p className="text-base font-bold mb-1">ANALIZA PRAWNA — SPRAWA KARNA</p>
                   <p className="text-sm text-[var(--color-text-secondary)]">
                     Apelacja od wyroku — syg. akt II K 847/25
                   </p>

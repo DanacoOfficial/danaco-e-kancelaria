@@ -115,7 +115,7 @@ export const topics: Topic[] = [
     name: "Sprzeciw od nakazu zapłaty",
     shortName: "Nakaz zapłaty",
     nazwaSpraw: "o zapłatę",
-    h1Template: "Sprzeciw od nakazu zapłaty {{city}} 2026, gotowe pismo",
+    h1Template: "Sprzeciw od nakazu zapłaty {{city}} — gotowe pismo w 15 minut",
     titleTemplate: "Sprzeciw od nakazu zapłaty {{city}} 2026",
     descriptionTemplate:
       "Nakaz zapłaty {{city}}? Masz 14 dni na sprzeciw. Analiza zarzutów (przedawnienie, brak umowy), gotowe pismo procesowe online w 15 min od 399 zł.",

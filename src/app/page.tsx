@@ -25,7 +25,8 @@ const FinalCTA      = dynamic(() => import("@/components/landing/FinalCTA"));
 
 
 export const metadata: Metadata = {
-  title: "Pomoc prawna online — pismo w 15 minut",
+  // Strona glowna nie dostaje sufiksu z szablonu layoutu (zmierzone 04.09), wiec marka jawnie.
+  title: { absolute: "Pomoc prawna online — pismo w 15 minut | e-kancelaria.app" },
   description:
     "Pomoc prawna online w całej Polsce: pozew, rozwód, alimenty, sprzeciw od nakazu zapłaty, analiza umów. Gotowe pismo w 15 minut, od 149 zł, bez rejestracji.",
   alternates: { canonical: "https://e-kancelaria.app" },

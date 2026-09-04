@@ -866,7 +866,7 @@ export default function CennikPage() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.55, delay: 0.08 }}
               >
-                Wybierz pakiet
+                Wybierz pakiet{" "}
                 <br />
                 <span className="text-[var(--color-brand-gold)]">dopasowany do sprawy</span>
               </motion.h1>
@@ -980,8 +980,8 @@ export default function CennikPage() {
               <h2
                 className="text-5xl md:text-6xl font-bold leading-[1.05] max-w-2xl font-display mb-5"
               >
-                Wybierz pakiet{" "}
-                <span className="text-[var(--color-brand-gold)]">dopasowany do Twojej sprawy</span>
+                Porównaj pakiety{" "}
+                <span className="text-[var(--color-brand-gold)]">i wybierz zakres analizy</span>
               </h2>
               <p className="text-base text-[var(--color-text-secondary)] max-w-xl leading-relaxed">
                 Każdy pakiet to inny zakres analizy. Sprawdź, co zawiera — a jeśli nie wiesz, który wybrać, zapytaj asystenta. Dobierze optymalny wariant do Twojej sytuacji.
@@ -1053,7 +1053,7 @@ export default function CennikPage() {
                 <h2
                   className="text-4xl md:text-5xl font-bold leading-[1.05] mb-5 font-display"
                 >
-                  Idź głębiej,
+                  Idź głębiej,{" "}
                   <br />
                   <span className="text-[var(--color-brand-gold)]">gdy sprawa tego wymaga</span>
                 </h2>

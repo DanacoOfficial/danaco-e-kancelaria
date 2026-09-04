@@ -337,7 +337,7 @@ export default async function CityTopicPage({ params }: PageProps) {
                 className="text-2xl md:text-3xl font-bold mt-14 mb-6 text-[var(--color-text-primary)] font-display"
                 id="koszty"
               >
-                Ile kosztuje {topic.shortName.toLowerCase()} {city.nameLocative}?
+                Ile kosztują sprawy {topic.nazwaSpraw} {city.nameLocative}?
               </h2>
               <div className="overflow-hidden rounded-[var(--radius-card)] border border-[var(--color-border-subtle)]">
                 <table className="w-full text-sm">

@@ -162,7 +162,7 @@ export default function WkrotcePage() {
             </p>
             <p className="text-base text-[var(--color-text-muted)] leading-relaxed">
               Chcesz być pierwszy, gdy ruszą? Zostaw email na {" "}
-              <Link href="/zgloszenie?pakiet=demo" className="text-[var(--color-brand-primary)] hover:underline">
+              <Link href="/zgloszenie" className="text-[var(--color-brand-primary)] hover:underline">
                 demo
               </Link>
               {" "}— o starcie każdej z nich informujemy bezpośrednio.
@@ -267,15 +267,15 @@ export default function WkrotcePage() {
               Chcesz dostać info gdy ruszamy?
             </h2>
             <p className="text-lg mb-8 max-w-xl mx-auto" style={{ color: "var(--color-text-light-secondary)" }}>
-              Zostaw email na bezpłatnym demo — o starcie każdej inicjatywy poinformujemy
+              Zostaw e-mail w formularzu zgłoszenia — o starcie każdej inicjatywy poinformujemy
               Cię osobiście.
             </p>
             <div className="flex flex-wrap justify-center gap-3">
               <Link
-                href="/zgloszenie?pakiet=demo"
+                href="/zgloszenie"
                 className="inline-flex items-center gap-2 px-7 py-3.5 rounded-[var(--radius-button)] bg-[var(--color-brand-gold-dark)] text-white font-bold hover:opacity-90 transition-opacity"
               >
-                Wypróbuj Demo — 0 zł
+                Zgłoś sprawę
                 <ArrowRight size={16} />
               </Link>
               <Link

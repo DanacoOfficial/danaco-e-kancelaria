@@ -76,25 +76,6 @@ interface ComparisonGroup {
 
 const packages: Package[] = [
   {
-    id: "demo",
-    tier: "Demo",
-    name: "Demo",
-    price: 0,
-    subtitle: "1 dokument · do 5 stron",
-    tagline: "Zanim zdecydujesz",
-    badge: null,
-    isPopular: false,
-    features: [
-      "Wstępna ocena sprawy i obszar prawa",
-      "Poziom ryzyka — niskie / średnie / wysokie / krytyczne",
-      "Podgląd 2 pierwszych warstw diagnostycznych",
-      "Informacja o liczbie wykrytych ustaleń",
-    ],
-    notIncluded: ["Pełna analiza — warstwy 3–7", "Strategia, orzecznictwo, pismo"],
-    ctaLabel: "Zacznij bezpłatnie",
-    ctaVariant: "free",
-  },
-  {
     id: "basic",
     tier: "Basic",
     name: "Analiza",
@@ -198,7 +179,6 @@ const packages: Package[] = [
 ];
 
 const priceScale = [
-  { label: "Demo", price: "0 zł", id: "demo" },
   { label: "Basic", price: "149 zł", id: "basic" },
   { label: "Standard", price: "299 zł", id: "standard", popular: true },
   { label: "Pro", price: "399 zł", id: "pro" },
@@ -897,7 +877,7 @@ export default function CennikPage() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.55, delay: 0.16 }}
               >
-                Sześć pakietów — od bezpłatnego Demo po Pakiet Sprawy z gotowym pismem i mapą na salę sądową.
+                Pięć pakietów — od analizy sytuacji po Pakiet Sprawy z gotowym pismem i mapą na salę sądową.
                 Jednorazowa opłata. Bez subskrypcji.
               </motion.p>
 
@@ -943,12 +923,11 @@ export default function CennikPage() {
                 </button>
               ))}
               <div className="ml-auto hidden md:flex items-center gap-4 pl-4 border-l border-[var(--color-border-subtle)]">
-                <span className="text-xs text-[var(--color-text-muted)]">od</span>
                 <Link
-                  href="/zgloszenie?pakiet=demo"
+                  href="/przyklad-analizy"
                   className="text-xs font-bold text-[var(--color-brand-primary)] hover:text-[var(--color-brand-gold)] transition-colors"
                 >
-                  Demo bezpłatnie →
+                  Zobacz przykład analizy →
                 </Link>
               </div>
             </div>
@@ -1614,15 +1593,15 @@ export default function CennikPage() {
                 <span className="text-[var(--color-brand-gold)]">darmowego Demo</span>
               </h2>
               <p className="text-lg text-[var(--color-text-light-secondary)] mb-10 max-w-lg mx-auto leading-relaxed">
-                Sprawdź jak wygląda wynik analizy i poziom ryzyka sprawy — bez opłat. Gdy zdecydujesz się na pełną analizę, wybierz pakiet w formularzu.
+                Zobacz na przykładzie, jak wygląda wynik analizy i poziom ryzyka sprawy. Gdy zdecydujesz się na pełną analizę, wybierz pakiet w formularzu.
               </p>
             </motion.div>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-10">
               <Link
-                href="/zgloszenie?pakiet=demo"
+                href="/przyklad-analizy"
                 className="inline-flex items-center gap-2 px-10 py-4 rounded-[var(--radius-button)] bg-[var(--color-brand-gold-dark)] text-white text-lg font-bold hover:bg-[var(--color-brand-gold-hover)] transition-colors shadow-lg"
               >
-                Wypróbuj Demo — 0 zł
+                Zobacz przykład analizy
                 <ArrowRight size={20} />
               </Link>
               <Link

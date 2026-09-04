@@ -584,12 +584,6 @@ export default function WhatYouGet() {
           >
             Zobacz pełny przykład PDF
           </a>
-          <a
-            href="/zgloszenie?pakiet=demo"
-            className="inline-flex items-center gap-2 px-5 py-3 rounded-[var(--radius-button)] text-[var(--color-text-secondary)] font-medium hover:text-[var(--color-brand-primary)] transition-colors text-sm"
-          >
-            lub wypróbuj Demo — 0 zł
-          </a>
         </div>
       </div>
     </section>

@@ -2,11 +2,11 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "Cennik 2026 — analiza prawna online od 149 zł",
-  description: "Ile kosztuje analiza prawna online? Demo 0 zł, analiza od 149 zł, gotowe pismo procesowe od 399 zł, Pakiet Sprawy 549 zł. Jednorazowa opłata, bez subskrypcji.",
+  description: "Ile kosztuje analiza prawna online? Analiza od 149 zł, gotowe pismo procesowe od 399 zł, Pakiet Sprawy 549 zł. Jednorazowa opłata, bez subskrypcji.",
   alternates: { canonical: "https://e-kancelaria.app/cennik" },
   openGraph: {
     title: "Cennik 2026 — analiza prawna online od 149 zł",
-    description: "Demo 0 zł, analiza od 149 zł, gotowe pismo procesowe od 399 zł, Pakiet Sprawy 549 zł. Jednorazowa opłata.",
+    description: "Analiza od 149 zł, gotowe pismo procesowe od 399 zł, Pakiet Sprawy 549 zł. Jednorazowa opłata.",
     url: "https://e-kancelaria.app/cennik",
     siteName: "e-kancelaria.app",
     locale: "pl_PL",
@@ -16,7 +16,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "Cennik 2026 — analiza prawna od 149 zł",
-    description: "Demo 0 zł. Analiza od 149 zł. Pismo procesowe od 399 zł. Jednorazowa opłata.",
+    description: "Analiza od 149 zł. Pismo procesowe od 399 zł. Jednorazowa opłata.",
     images: ["https://e-kancelaria.app/og-image.png"],
   },
 };

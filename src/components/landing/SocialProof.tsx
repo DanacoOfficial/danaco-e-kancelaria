@@ -46,10 +46,10 @@ export default function SocialProof() {
                 Rozpocznij — 149 zł analiza · 399 zł z pismem
               </a>
               <a
-                href="/zgloszenie?pakiet=demo"
+                href="/przyklad-analizy"
                 className="inline-flex items-center gap-2 px-6 py-3.5 rounded-[var(--radius-button)] border-2 border-[var(--color-brand-gold)]/50 text-[var(--color-brand-gold)] font-semibold text-sm hover:bg-[var(--color-brand-gold)]/10 transition-colors"
               >
-                Wypróbuj Demo — 0 zł
+                Zobacz przykład analizy
               </a>
             </div>
           </div>

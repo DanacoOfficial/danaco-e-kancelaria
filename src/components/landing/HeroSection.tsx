@@ -58,11 +58,11 @@ export default function HeroSection() {
                 Rozpocznij analizę &rarr;
               </Link>
               <Link
-                href="/zgloszenie?pakiet=demo"
-                onClick={() => trackFunnel("hero_cta_demo_clicked", { variant: "demo" })}
+                href="/przyklad-analizy"
+                onClick={() => trackFunnel("hero_cta_demo_clicked", { variant: "przyklad" })}
                 className="inline-flex items-center px-7 py-3.5 rounded-[var(--radius-button)] border-2 border-[var(--color-brand-gold)]/60 text-[var(--color-brand-gold)] font-semibold text-base hover:bg-[var(--color-brand-gold)]/10 hover:border-[var(--color-brand-gold)] transition-all"
               >
-                Wypróbuj Demo &mdash; 0 zł
+                Zobacz przykład analizy
               </Link>
             </div>
             <div className="mt-4 text-sm md:text-base text-[var(--color-text-light-secondary)] font-medium tracking-wide animate-fade-in">

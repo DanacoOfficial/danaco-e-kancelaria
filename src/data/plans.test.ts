@@ -9,17 +9,16 @@ import { BASE_PLANS, PREMIUM_PLAN, ADDONS, OVERAGE } from "./plans";
  * a wraz z nimi nazwy typu "Analiza + Strategia". Testy pilnują teraz tego
  * stanu; padały od 02.09 i przez to nie chroniły już niczego.
  */
-describe("BASE_PLANS — sześć pakietów wg decyzji Operatora", () => {
-  it("ma DOKŁADNIE 6 pakietów bazowych", () => {
-    expect(BASE_PLANS).toHaveLength(6);
-    expect(BASE_PLANS.map((p) => p.id)).toEqual([
-      "demo", "basic", "standard", "pro", "enterprise", "pakiet-sprawy",
+describe("BASE_PLANS — pięć pakietów wg decyzji Operatora", () => {
+  it("ma DOKŁADNIE 5 pakietów bazowych", () => {
+    expect(BASE_PLANS).toHaveLength(5);
+    expect(BASE_PLANS.map((p) => p.id)).toEqual(["basic", "standard", "pro", "enterprise", "pakiet-sprawy",
     ]);
   });
 
   it("nazwy pakietów zgodne z cennikiem", () => {
     expect(BASE_PLANS.map((p) => p.name)).toEqual([
-      "Demo", "Sprawdź sytuację", "Analiza + Strategia",
+      "Sprawdź sytuację", "Analiza + Strategia",
       "Gotowe pismo", "Analiza + Orzecznictwo", "Kompleksowa pomoc",
     ]);
     for (const p of BASE_PLANS) {
@@ -27,8 +26,8 @@ describe("BASE_PLANS — sześć pakietów wg decyzji Operatora", () => {
     }
   });
 
-  it("ceny: 0 / 149 / 299 / 399 / 449 / 549 zł", () => {
-    expect(BASE_PLANS.map((p) => p.price)).toEqual([0, 149, 299, 399, 449, 549]);
+  it("ceny: 149 / 299 / 399 / 449 / 549 zł", () => {
+    expect(BASE_PLANS.map((p) => p.price)).toEqual([149, 299, 399, 449, 549]);
   });
 
   it("bez cichego przemapowania: cena pakietu jest tą, którą widzi kupujący", () => {

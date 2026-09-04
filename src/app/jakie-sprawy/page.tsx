@@ -66,21 +66,6 @@ const steps = [
 
 const packages = [
   {
-    id: "demo",
-    name: "Demo",
-    price: "0 zł",
-    badge: "Start",
-    badgeBg: "bg-[var(--color-bg-surface-2)] text-[var(--color-text-muted)]",
-    tagline: "Poznaj jak działa platforma",
-    cases: [
-      "Pierwsze zapytanie bez opłaty",
-      "Krótka ocena sytuacji",
-      "Weryfikacja czy Twoja sprawa podlega obsłudze",
-    ],
-    highlight: false,
-    premium: false,
-  },
-  {
     id: "basic",
     name: "Analiza",
     price: "149 zł",

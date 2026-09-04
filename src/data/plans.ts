@@ -12,7 +12,7 @@
  * Konsultacja ekspercka (1000 zł) — przeniesiona na osobną stronę /konsultacja.
  * Lex Boost / Lex Boost+ — wbudowane w odpowiednie pakiety, nie pokazywane osobno.
  *
- * Demo (0 zł) jest poza tym array — obsługiwane przez "demo" planId w formularzu.
+ * Pakiet Demo (0 zł) wycofany 04.09.2026 (plan prac, e24) — przyciski prowadza na /przyklad-analizy.
  *
  * Cennik jest FLAT FEE per pakiet, bez wycen słownych/per-page overage.
  * Audyt: poprzednia logika "149 zł + 50% za każde dodatkowe 500 słów" stwarzała
@@ -46,21 +46,6 @@ export interface Addon {
 }
 
 export const BASE_PLANS: Plan[] = [
-  {
-    id: "demo",
-    name: "Demo",
-    price: 0,
-    tagline: "Sprawdź, zanim zapłacisz — raz na osobę",
-    docLimit: { pages: 5, mb: 5 },
-    features: [
-      "Wstępna ocena sprawy i obszar prawa",
-      "Poziom ryzyka sprawy",
-      "Podgląd 2 pierwszych warstw analizy",
-      "Bez pełnej analizy, strategii i pisma",
-    ],
-    addonsAllowed: [],
-    color: "default",
-  },
   {
     id: "basic",
     name: "Sprawdź sytuację",

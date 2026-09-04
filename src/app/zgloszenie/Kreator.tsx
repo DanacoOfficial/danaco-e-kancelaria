@@ -58,11 +58,10 @@ const TOTAL_STEPS = 3;
 
 // Szesc pakietow (Demo, Basic, Standard, Pro, Enterprise, Pakiet Sprawy) + premium
 // (osobna strona /konsultacja). Adres ?pakiet= spoza listy dostaje "pro".
-const VALID_PLAN_IDS = ["demo", "basic", "standard", "pro", "enterprise", "pakiet-sprawy", "konsultacja-ekspercka"];
+const VALID_PLAN_IDS = ["basic", "standard", "pro", "enterprise", "pakiet-sprawy", "konsultacja-ekspercka"];
 // Standard i Enterprise sa juz pelnymi pakietami — bez przemapowania.
 const LEGACY_PLAN_MAP: Record<string, string> = {};
 const PLAN_DEFAULTS: Record<string, { totalZl: number; totalAmount: number }> = {
-  demo: { totalZl: 0, totalAmount: 0 },
   basic: { totalZl: 149, totalAmount: 14900 },
   pro: { totalZl: 399, totalAmount: 39900 },
   standard: { totalZl: 299, totalAmount: 29900 },

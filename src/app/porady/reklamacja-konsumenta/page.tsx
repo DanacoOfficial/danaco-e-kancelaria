@@ -560,7 +560,7 @@ export default function ReklamacjaKonsumentaPage() {
                     <strong style={{ color: "var(--color-text-primary)" }}>
                       niezgodności towaru z umową
                     </strong>{" "}
-                    (zamiast dotychczasowej &quot;wady fizycznej&quot;), co
+                    (zamiast dotychczasowej „wady fizycznej”), co
                     rozszerza ochronę konsumenta. Towar jest niezgodny z umową,
                     gdy nie odpowiada opisowi, próbce lub wzorowi, nie nadaje się
                     do celu wskazanego przez konsumenta, nie posiada cech
@@ -787,7 +787,7 @@ export default function ReklamacjaKonsumentaPage() {
                       },
                       {
                         title: "Zbyt ogólne pismo reklamacyjne",
-                        desc: "Pismo ograniczone do &quot;towar jest wadliwy, proszę o zwrot pieniędzy&quot; bez wskazania konkretnej wady, daty zakupu i podstawy prawnej ułatwia sprzedawcy odmowę. Skuteczna reklamacja powinna precyzyjnie opisywać niezgodność towaru z umową i wskazywać konkretne żądanie (naprawa, wymiana, obniżenie ceny lub odstąpienie).",
+                        desc: "Pismo ograniczone do „towar jest wadliwy, proszę o zwrot pieniędzy” bez wskazania konkretnej wady, daty zakupu i podstawy prawnej ułatwia sprzedawcy odmowę. Skuteczna reklamacja powinna precyzyjnie opisywać niezgodność towaru z umową i wskazywać konkretne żądanie (naprawa, wymiana, obniżenie ceny lub odstąpienie).",
                       },
                     ].map((item, i) => (
                       <div

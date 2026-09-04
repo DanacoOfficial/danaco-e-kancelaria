@@ -780,11 +780,11 @@ export default function WindykacjaJakSieBronicPage() {
                       },
                       {
                         title: "Uznanie długu — nawet nieświadome",
-                        desc: "Wystarczy powiedzieć przez telefon &quot;wiem, że jestem winien, ale teraz nie mogę zapłacić&quot; lub podpisać &quot;potwierdzenie salda&quot; przesłane przez windykatora. Takie oświadczenie stanowi uznanie długu i przerywa bieg przedawnienia — nawet jeśli roszczenie byłoby przedawnione za tydzień.",
+                        desc: "Wystarczy powiedzieć przez telefon „wiem, że jestem winien, ale teraz nie mogę zapłacić” lub podpisać „potwierdzenie salda” przesłane przez windykatora. Takie oświadczenie stanowi uznanie długu i przerywa bieg przedawnienia — nawet jeśli roszczenie byłoby przedawnione za tydzień.",
                       },
                       {
-                        title: "Wpłata niewielkiej kwoty &quot;na dobro&quot;",
-                        desc: "Wpłata nawet symbolicznej kwoty (np. 50 zł z 15 000 zł długu) jest traktowana jako uznanie roszczenia i restartuje bieg przedawnienia od zera. Firmy windykacyjne celowo zachęcają do &quot;wpłaty dobrej woli&quot; — właśnie po to, by odnowić termin przedawnienia.",
+                        title: "Wpłata niewielkiej kwoty „na dobro”",
+                        desc: "Wpłata nawet symbolicznej kwoty (np. 50 zł z 15 000 zł długu) jest traktowana jako uznanie roszczenia i restartuje bieg przedawnienia od zera. Firmy windykacyjne celowo zachęcają do „wpłaty dobrej woli” — właśnie po to, by odnowić termin przedawnienia.",
                       },
                       {
                         title: "Brak negocjacji i bierna postawa",

@@ -712,7 +712,7 @@ export default function OdszkodowanieZaWypadekPage() {
                       },
                       {
                         title: "Nieodwołanie się od niekorzystnej decyzji",
-                        desc: "Wielu poszkodowanych rezygnuje z odwołania, bo uważa, że &quot;nic to nie da&quot; lub &quot;ubezpieczyciel ma prawników&quot;. Tymczasem procedura odwoławcza jest prosta, bezpłatna i — w przypadku odmowy — otwiera drogę do Rzecznika Finansowego lub sądu, gdzie szanse poszkodowanego są znacznie wyższe.",
+                        desc: "Wielu poszkodowanych rezygnuje z odwołania, bo uważa, że „nic to nie da” lub „ubezpieczyciel ma prawników”. Tymczasem procedura odwoławcza jest prosta, bezpłatna i — w przypadku odmowy — otwiera drogę do Rzecznika Finansowego lub sądu, gdzie szanse poszkodowanego są znacznie wyższe.",
                       },
                     ].map((item, i) => (
                       <div

@@ -82,9 +82,8 @@ export function articleSchema(input: ArticleSchemaInput) {
 // Komunikat w GSC: "Raport o stanie wyników FAQ zostanie usunięty w czerwcu 2026".
 // Schema FAQPage NADAL jest poprawna — Google ją indeksuje i może zaliczyć
 // na poczet contentu — ale nie pokazuje już rich snippets w SERP.
-// Trzymamy helper na wypadek przyszłej zmiany, ale na stronach [topic]/[miasto]
-// migrujemy się na howToSchema (steps) + articleSchema (treść), które
-// nadal generują rich results.
+// Trzymamy helper na wypadek przyszlej zmiany; strony [topic]/[miasto] uzywaja
+// articleSchema (tresc) — HowTo zdjete 04.09.2026, Google nie pokazuje go od 2023 r.
 
 export interface FAQItem {
   question: string;
@@ -102,52 +101,6 @@ export function faqPageSchema(items: FAQItem[]) {
         "@type": "Answer",
         text: f.answer,
       },
-    })),
-  };
-}
-
-// ---------- HowTo (kroki "jak coś zrobić") ----------
-// Zamiennik FAQPage dla stron [topic]/[miasto] — Google nadal pokazuje
-// rich results HowTo (dla treści edukacyjnych/proceduralnych).
-
-export interface HowToStepInput {
-  name: string;
-  text: string;
-  url?: string;
-}
-
-export interface HowToSchemaInput {
-  name: string;
-  description: string;
-  url: string;
-  totalTime?: string; // ISO 8601 duration, np. "PT15M"
-  estimatedCostPln?: number;
-  steps: HowToStepInput[];
-}
-
-export function howToSchema(input: HowToSchemaInput) {
-  const url = input.url.startsWith("http") ? input.url : `${SITE_URL}${input.url}`;
-  return {
-    "@context": "https://schema.org",
-    "@type": "HowTo",
-    name: input.name,
-    description: input.description,
-    ...(input.totalTime ? { totalTime: input.totalTime } : {}),
-    ...(input.estimatedCostPln
-      ? {
-          estimatedCost: {
-            "@type": "MonetaryAmount",
-            currency: "PLN",
-            value: String(input.estimatedCostPln),
-          },
-        }
-      : {}),
-    step: input.steps.map((s, i) => ({
-      "@type": "HowToStep",
-      position: i + 1,
-      name: s.name,
-      text: s.text,
-      ...(s.url ? { url: s.url.startsWith("http") ? s.url : `${SITE_URL}${s.url}` } : {}),
     })),
   };
 }

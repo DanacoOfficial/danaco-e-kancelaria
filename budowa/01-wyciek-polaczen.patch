@@ -1,0 +1,50 @@
+Propozycja (NIEZASTOSOWANA) — domkniecie cyklu zycia polaczenia w API LEX.
+Przyczyna: lex_query.py:246 dopisuje KAZDE utworzone polaczenie do self._polaczenia,
+wiec polaczenie watku, ktory juz zginal, nigdy nie jest zwalniane. ThreadingHTTPServer
+zaklada nowy watek na kazde zadanie -> +2 deskryptory na zadanie (lex.db + lex.db-wal).
+Zmierzone 04.09.2026 02:30: 466 uchwytow, 944 z limitu 1024, usluga zakleszczona,
+lex.db-wal urosl do 2,4 GB (czytelnicy blokuja domkniecie dziennika).
+
+Krok 1 — /srv/danaco/lex/lex_query.py, metoda addytywna (nic istniejacego nie zmienia):
+
+@@ class LexNavigator, obok istniejacego close() @@
++    def zamknij_watek(self) -> None:
++        """Zamyka polaczenie BIEZACEGO watku i usuwa je z rejestru.
++        Do wolania na koncu obslugi zadania w serwerach, ktore zakladaja
++        watek na zadanie (ThreadingHTTPServer) — bez tego polaczenie zyje
++        dalej w self._polaczenia i blokuje domkniecie dziennika WAL."""
++        con = getattr(self._lokalne, "con", None)
++        if con is None:
++            return
++        self._lokalne.con = None
++        with self._polaczenia_lock:
++            try:
++                self._polaczenia.remove(con)
++            except ValueError:
++                pass
++        try:
++            con.close()
++        except sqlite3.Error:
++            pass
+
+Krok 2 — /srv/danaco/lex-api/api_lex.py, w klasie Obsluga:
+
+@@ do_GET / do_POST @@
+         ...
++        finally:
++            # Watek zaraz zginie; bez tego jego polaczenie zostaje w nawigatorze.
++            try:
++                nawigator().zamknij_watek()
++            except Exception:
++                pass
+
+Uwaga do wdrozenia: `lex_query.py` jest wspolny dla Pana Paragrafa, e-kancelarii
+i witryny danaco-lex.pl. Krok 1 jest wylacznie dodaniem metody — zaden istniejacy
+call-site sie nie zmienia. Krok 2 dotyka tylko api_lex.py.
+
+Weryfikacja po wdrozeniu (nie „compiled successfully", tylko pomiar):
+  p=$(systemctl show danaco-lex-api -p MainPID --value)
+  a=$(sudo ls /proc/$p/fd | wc -l)
+  # trzy zadania /artykul
+  b=$(sudo ls /proc/$p/fd | wc -l)
+  echo "przyrost: $((b-a))"   # przed poprawka: 6, po poprawce ma byc 0

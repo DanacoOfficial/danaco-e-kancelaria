@@ -1,0 +1,16 @@
+# Kontrakt komponentu DanacoEvent (silnik `generuj_warstwy.py` -> kontrakty.py).
+# Definiuje: tozsamosc agenta (agent/skill/runner) i narzedzia MCP ktore komponent
+# smie wolac. Komponent typu `scenariusz` — bez sekcji `kontrakt`/`kontrakt_modulu`,
+# bo nie zasila bramek DanacoGate wprost (orkiestruje/deleguje, nie audytowany token).
+# NIE edytowac recznie wygenerowanych pochodnych — to jest zrodlo prawdy.
+komponent: DanacoEvent        # nazwa kanoniczna komponentu (CamelCase, klucz w rejestrze agentow)
+warstwa: scenariusz           # etap|modul|scenariusz — poziom w hierarchii kontraktow
+agent: agent_danacoevent      # id agenta w danaco_agenci.rejestr_agentow
+skill: danaco-event            # slug katalogu components/<grupa>/<skill>/
+runner: runner.py              # nazwa pliku wykonawczego w warstwie skilli
+narzedzia:                     # lista narzedzi MCP ktore ten komponent smie wywolac
+- studio_analiza_prawna
+- gate_audyt
+- etap_waliduj
+- sprawa_init
+- sprawa_projekcja

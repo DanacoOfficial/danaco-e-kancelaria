@@ -1,0 +1,116 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "danaco-vault/vault.schema.json",
+  "title": "danaco-vault — schemat MASTER (główny plik prawdy sprawy)",
+  "description": "Strukturalny, wersjonowany zapis stanu merytorycznego jednej sprawy. Właściciel WRITE: wyłącznie danaco_orchestrator. Sekcje 1:1 z etapami pipeline. TBD-06 v1.0.",
+  "type": "object",
+  "required": ["vault"],
+  "additionalProperties": false,
+  "properties": {
+    "vault": {
+      "type": "object",
+      "required": ["meta"],
+      "additionalProperties": false,
+      "properties": {
+        "meta": { "$ref": "#/$defs/meta" },
+        "case": {
+          "type": "object", "additionalProperties": true,
+          "description": "Sekcja case (zintegrowana). Strict per-pole (agent-vault): av-case.schema.json.",
+          "properties": {
+            "strony": { "type": "array" }, "rezim_procesowy": { "type": "object" },
+            "terminy_wejsciowe": { "type": "object" }, "koszty": { "type": "object" },
+            "sygnatura": { "$ref": "_defs.schema.json#/$defs/sygnatura" }, "powiazania": { "type": "object" }
+          }
+        },
+        "akta": {
+          "type": "object", "additionalProperties": true,
+          "description": "Sekcja akta (zintegrowana). Strict per-pole (agent-vault): av-akta.schema.json.",
+          "properties": {
+            "index_dokumentow": { "type": "array" }, "rekonstrukcja_warstwy": { "type": "object" },
+            "dekompozycja_narracji": { "type": "object" }, "hipotezy_niewiarygodnosci": { "type": "array" },
+            "harmonogram": { "type": "object" }, "mapa_dowodowa": { "type": "object" }
+          }
+        },
+        "ratio": {
+          "type": "object", "additionalProperties": true,
+          "description": "Sekcja ratio (zintegrowana). Strict per-pole (agent-vault): av-ratio.schema.json.",
+          "properties": {
+            "podstawy_prawne": { "type": "array" }, "orzecznictwo": { "type": "array" },
+            "zgodnosc_konst": { "type": ["object", "null"] }, "subsumpcja": { "type": "array" },
+            "argumentacja_niezbo": { "type": "object" }, "kandydaci_linia": { "type": "array" }
+          }
+        },
+        "strategia": {
+          "type": "object", "additionalProperties": true,
+          "description": "Sekcja strategia (zintegrowana). Strict per-pole (agent-vault): av-strategia.schema.json.",
+          "properties": {
+            "kontrargumentacja": { "type": "object" }, "armata": { "type": "object" },
+            "linia_wiodaca": { "type": "array" }, "linie_zapasowe": { "type": "array" },
+            "prognoza": { "type": "object" }, "ugoda": { "type": "object" }
+          }
+        },
+        "sad": {
+          "description": "Wskaźnik do danaco-agent-vault-sad (plik OSOBNY, nienadpisywalny per iteracja; schemat: av-sad.schema.json). Treść NIE inline'owana — string-wskaźnik lub obiekt referencyjny.",
+          "oneOf": [
+            { "type": "string" },
+            { "type": "object", "properties": { "ref": { "type": "string" } }, "required": ["ref"], "additionalProperties": true }
+          ]
+        },
+        "redakcja": {
+          "type": "object", "additionalProperties": true,
+          "description": "Sekcja redakcja (zintegrowana). Strict per-pole (agent-vault): av-redakcja.schema.json.",
+          "properties": {
+            "brief": { "type": "object" }, "draft": { "type": "object" }, "pismo": { "type": "object" },
+            "artefakty_pdf": { "type": "array" }, "doreczone": { "type": "array" }
+          }
+        }
+      },
+      "patternProperties": {
+        "^delta_[0-9]+$": { "$ref": "av-delta.schema.json" }
+      }
+    }
+  },
+  "$defs": {
+    "meta": {
+      "type": "object",
+      "description": "Wpis integralności vault.meta — KTO/KIEDY/NA JAKIEJ PODSTAWIE.",
+      "required": ["id_sprawy", "wersja", "timestamp", "wywolanie"],
+      "additionalProperties": true,
+      "properties": {
+        "id_sprawy": { "$ref": "_defs.schema.json#/$defs/id_sprawy" },
+        "wersja": { "type": "integer", "minimum": 1, "description": "1 eksport orchestratora = 1 wersja (narastająca)." },
+        "timestamp": { "$ref": "_defs.schema.json#/$defs/timestamp" },
+        "wywolanie": { "$ref": "_defs.schema.json#/$defs/wywolanie" },
+        "wykonawca": {
+          "type": "object",
+          "description": "Autor per etap: danaco-agent-[etap] | danaco_orchestrator (per takeover STAN 2).",
+          "additionalProperties": { "type": "string" }
+        },
+        "hash_sekcji": {
+          "type": "object",
+          "description": "SHA-256 serializacji każdej sekcji (liczony PO przesianiu).",
+          "additionalProperties": { "$ref": "_defs.schema.json#/$defs/hash_sha256" }
+        },
+        "hash_vault": { "$ref": "_defs.schema.json#/$defs/hash_sha256" },
+        "stan_wyjscia": { "$ref": "_defs.schema.json#/$defs/stan_wyjscia" },
+        "wersja_bazowa": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Wersja-rodzic (N-1); buduje łańcuch pochodzenia delta_N → N-1. Wymagane gdy wywolanie=delta. Brak gdy wywolanie=bazowe (pierwsza wersja) lub w wersji 1."
+        }
+      },
+      "allOf": [
+        {
+          "description": "Reguła wersjonowania: delta ⇒ wersja_bazowa wymagane.",
+          "if": {
+            "properties": { "wywolanie": { "const": "delta" } },
+            "required": ["wywolanie"]
+          },
+          "then": {
+            "required": ["wersja_bazowa"]
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,27 @@
+# Kontrakt komponentu DanacoKoszty (silnik `generuj_warstwy.py` -> kontrakty.py).
+# Definiuje: tozsamosc agenta (agent/skill/runner), narzedzia MCP ktore komponent
+# smie wolac, oraz PROG/BRAMKI ktore musi spelnic (sekcja kontrakt/kontrakt_modulu).
+# NIE edytowac recznie wygenerowanych pochodnych — to jest zrodlo prawdy.
+komponent: DanacoKoszty        # nazwa kanoniczna komponentu (CamelCase, klucz w rejestrze agentow)
+warstwa: modul                 # etap|modul|scenariusz|sterowanie — poziom w hierarchii kontraktow
+agent: agent_danacokoszty      # id agenta w danaco_agenci.rejestr_agentow
+skill: danaco-koszty            # slug katalogu components/<grupa>/<skill>/
+runner: runner.py               # nazwa pliku wykonawczego
+narzedzia:                      # lista narzedzi MCP ktore ten komponent smie wywolac
+- koszty_oplata_cywilna
+- lex_szukaj
+- lex_pakiet
+- lex_wiernosc_cytatu
+- studio_analiza_prawna
+- gate_audyt
+- kontrakt_etap
+- etap_waliduj
+- sprawa_zapisz_sekcje
+kontrakt_modulu:                # kontrakt modulu doradczego (bez pelnego zestawu progow etapowych)
+  bramki:                       # numery DanacoGate zasilane przez komponent
+  - 1                           # "Dopuszczalność środka (terminy)" — koszty współzasila jako część
+                                # formalnej dopuszczalności pisma (nieuiszczona opłata sądowa = brak
+                                # formalny pisma, analogicznie do uchybienia terminowi). Współwłasność
+                                # z danaco-wszczecie/danaco-terminy/danaco-zabezpieczenie/danaco-egzekucja/
+                                # danaco-reach/danaco-doreczenia — każdy per swój aspekt terminowo-formalny.
+  zakres: kosztorys/WPS          # zakres merytoryczny modulu

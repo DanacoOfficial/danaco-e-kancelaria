@@ -1,0 +1,132 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "danaco-vault/av-delta.schema.json",
+  "title": "danaco-agent-vault-delta — wynik sesji delta (nowy plik per sesja)",
+  "description": "Plik roboczy per sesja danaco-delta. NIE nadpisuje vaultu bazowego; integrowany przez merge orchestratora do vault.delta_[N] i sekcji bazowych wg wyniku. Pięć trybów wyniku R5 (w tym WYCOFANIE = flaga, nie delete). Twardy warunek powrotu do akt R6 (FALSE/UNCERTAIN/TRUE, domniemanie FALSE). Zapalnik otwarty (nieenumeratywny). TBD-06 v1.0.",
+  "type": "object",
+  "required": ["sesja_id", "zapalnik", "wywolanie", "per_etap"],
+  "additionalProperties": true,
+  "properties": {
+    "sesja_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Unikalny identyfikator sesji delta — timestamp ISO + opis zapalnika, format 'ISO | opis', np. '2026-07-02T09:00:00+02:00 | zapalnik: wyrok SO oddalający powództwo'."
+    },
+    "zapalnik": {
+      "type": "object",
+      "description": "Zapalnik delty — nowe okoliczności wywołujące ponowne uruchomienie pipeline'u.",
+      "required": ["opis", "klasa", "cel_adwers"],
+      "additionalProperties": true,
+      "properties": {
+        "opis": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Opis nowych okoliczności (niepusty)."
+        },
+        "klasa": {
+          "$ref": "_defs.schema.json#/$defs/klasa_zapalnika"
+        },
+        "cel_adwers": {
+          "$ref": "_defs.schema.json#/$defs/cel_adwersaryjny"
+        },
+        "twardy_warunek_akt": {
+          "type": "object",
+          "description": "R6 — twardy warunek powrotu do akt; decyzja binarna if/then, nie uznaniowa.",
+          "required": ["stan"],
+          "additionalProperties": true,
+          "properties": {
+            "stan": {
+              "type": "string",
+              "enum": ["FALSE", "UNCERTAIN", "TRUE"],
+              "default": "FALSE",
+              "description": "Trójstanowy z domniemaniem FALSE. FALSE = brak powrotu (delta lekka); UNCERTAIN = filtr relacyjny rozstrzyga; TRUE = obligatoryjny powrót do akt (delta-akta pełna)."
+            },
+            "uzasadnienie": {
+              "type": "string",
+              "description": "Uzasadnienie stanu twardego warunku."
+            }
+          }
+        }
+      }
+    },
+    "wywolanie": {
+      "const": "delta",
+      "description": "Ścieżka wywołania — w pliku delta zawsze 'delta'."
+    },
+    "per_etap": {
+      "type": "object",
+      "description": "Wyniki delegatury delta per etap (delta-case → delta-akta → delta-ratio → delta-strategia → delta-sad → delta-redakcja).",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "delta-case": { "$ref": "#/$defs/wynik_etapu" },
+        "delta-akta": { "$ref": "#/$defs/wynik_etapu" },
+        "delta-ratio": { "$ref": "#/$defs/wynik_etapu" },
+        "delta-strategia": { "$ref": "#/$defs/wynik_etapu" },
+        "delta-sad": { "$ref": "#/$defs/wynik_etapu" },
+        "delta-redakcja": { "$ref": "#/$defs/wynik_etapu" }
+      }
+    },
+    "pismo": {
+      "description": "Artefakty PDF sesji delta (lista) lub adnotacja braku pisma (delta analityczna).",
+      "oneOf": [
+        {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["typ"],
+            "additionalProperties": true,
+            "properties": {
+              "typ": { "type": "string", "minLength": 1, "description": "np. apelacja, kasacja, skarga, odpowiedź, stanowisko." },
+              "plik": { "type": "string" },
+              "hash": { "$ref": "_defs.schema.json#/$defs/hash_sha256" }
+            }
+          }
+        },
+        {
+          "type": "string",
+          "const": "brak pisma — delta analityczna"
+        }
+      ]
+    }
+  },
+  "$defs": {
+    "wynik_etapu": {
+      "type": "object",
+      "description": "Wynik delegatury delta pojedynczego etapu. Reguła brzegowa: wynik == UTRZYMAJ ⟹ zakres == null.",
+      "required": ["wynik", "uzasadnienie"],
+      "additionalProperties": true,
+      "properties": {
+        "wynik": {
+          "$ref": "_defs.schema.json#/$defs/wynik_delta"
+        },
+        "zakres": {
+          "description": "Zmienione sekcje (ścieżki); null jeśli UTRZYMAJ (sekcja bez zmian).",
+          "oneOf": [
+            {
+              "type": "array",
+              "items": { "type": "string", "minLength": 1 },
+              "minItems": 1
+            },
+            { "type": "null" }
+          ]
+        },
+        "uzasadnienie": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Opis delty etapu (niepusty)."
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": { "wynik": { "const": "UTRZYMAJ" } }
+          },
+          "then": {
+            "properties": { "zakres": { "type": "null" } }
+          }
+        }
+      ]
+    }
+  }
+}

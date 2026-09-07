@@ -1,0 +1,29 @@
+# Kontrakt komponentu DanacoSentinel (silnik `generuj_warstwy.py` -> kontrakty.py).
+# Definiuje: tozsamosc agenta (agent/skill/runner), narzedzia MCP ktore komponent
+# smie wolac, oraz PROG/BRAMKI ktore musi spelnic (sekcja kontrakt/kontrakt_modulu).
+# NIE edytowac recznie wygenerowanych pochodnych — to jest zrodlo prawdy.
+komponent: DanacoSentinel      # nazwa kanoniczna komponentu (CamelCase, klucz w rejestrze agentow)
+warstwa: etap                  # etap|modul|scenariusz|sterowanie — poziom w hierarchii kontraktow
+agent: agent_danacosentinel    # id agenta w danaco_agenci.rejestr_agentow
+skill: danaco-sentinel          # slug katalogu components/<grupa>/<skill>/
+runner: runner.py               # nazwa pliku wykonawczego
+narzedzia:                      # lista narzedzi MCP ktore ten komponent smie wywolac
+- lex_artykul
+- lex_szukaj
+- gate_audyt
+- etap_waliduj
+- sprawa_zapisz_sekcje
+kontrakt:                       # warunki progowe (komponenty etapowe z twardym kontraktem)
+  rola: Sonda dostępności prawa z bazy LEX (krok niezależny)   # jednozdaniowy opis roli
+  wymagane_sekcje:              # sekcje .danaco-index wymagane
+  - lex
+  progi: {}                     # progi ilosciowe egzekwowane przez etap_waliduj (brak — sonda bez progow liczbowych)
+  bramki:                       # numery DanacoGate zasilane przez komponent
+  - 3
+  artefakt: Raport Sentinel (KONTYNUUJ / DEGRADED / STOP)   # produkt koncowy komponentu
+  reguly:                       # zasady jakosciowe
+  - Krok NIEZALEŻNY — sonda realnej dostępności prawa z bazy LEX PRZED pracą prawną.
+  - 'Kontrola śladu LEX_TRACE: baza odpowiada (ślad obecny) czy cicho pusta (brak śladu).'
+  - Rekomendacja KONTYNUUJ / DEGRADED / STOP zasila bramkę 3 (prowenancja).
+  zakazy:                       # czego komponent nigdy nie robi
+  - Wejście w subsumpcję/redakcję przy rekomendacji STOP (cytaty bez śladu LEX_TRACE).

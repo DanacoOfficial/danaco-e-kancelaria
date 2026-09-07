@@ -1,0 +1,12 @@
+{
+  "$komentarz": "WARIANT HUB/PRODUKCJA (HTTP): Claude Desktop -> MCP HTTP -> serwer danaco-core na VPS -> Danaco HUB. Endpoint: mcp.danaco-core.pl (Caddy TLS -> 127.0.0.1:8765/mcp; rownolegle vps-9cc5cfa6.vps.ovh.net). Autoryzacja: statyczny token Bearer — ustaw DANACO_MCP_TOKEN w srodowisku klienta (wartosc = DANACO_MCP_TOKEN z bridge/.env na VPS). Aktywacja: skopiuj jako .mcp.json (nadpisujac domyslny wariant stdio-lokalny). Opcjonalny OAuth2 (rozdzial scope RO/RW) wymaga wczesniejszego skonfigurowania DANACO_OAUTH_DB na serwerze — patrz bridge/RUNBOOK-VPS.md.",
+  "mcpServers": {
+    "danaco-core": {
+      "type": "http",
+      "url": "https://mcp.danaco-core.pl/mcp",
+      "headers": {
+        "Authorization": "Bearer ${DANACO_MCP_TOKEN}"
+      }
+    }
+  }
+}

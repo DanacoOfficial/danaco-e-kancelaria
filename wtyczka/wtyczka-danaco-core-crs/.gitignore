@@ -1,0 +1,15 @@
+# Artefakty runtime/testowe — NIE należą do pakietu.
+# Baza prawna dystrybuowana WYŁĄCZNIE jako lex.db.xz; serwer rozpakowuje lex.db
+# automatycznie przy pierwszym starcie (server._zapewnij_lex_db).
+engine/danaco-lex/lex.db
+
+# Cache i środowiska
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.danaco-venv/
+*.egg-info/
+
+# Lokalne artefakty sesji Claude (ustawienia per maszyna, worktrees) — nie do dystrybucji
+.claude/

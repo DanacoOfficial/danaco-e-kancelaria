@@ -1,0 +1,26 @@
+# Kontrakt komponentu DanacoPrognoza (silnik `generuj_warstwy.py` -> kontrakty.py).
+# Definiuje: tozsamosc agenta (agent/skill/runner), narzedzia MCP ktore komponent
+# smie wolac, oraz lekki kontrakt modulowy (sekcja kontrakt_modulu) — bramki ktore
+# zasila i zakres tematyczny. Komponent typu `modul` — bez pelnego kontraktu etapowego
+# (progi/reguly/zakazy), bo dziala jako serwis pomocniczy w ramach etapu nadrzednego.
+# NIE edytowac recznie wygenerowanych pochodnych — to jest zrodlo prawdy.
+komponent: DanacoPrognoza     # nazwa kanoniczna komponentu (CamelCase, klucz w rejestrze agentow)
+warstwa: modul                 # etap|modul|scenariusz — poziom w hierarchii kontraktow
+agent: agent_danacoprognoza    # id agenta w danaco_agenci.rejestr_agentow
+skill: danaco-prognoza           # slug katalogu components/<grupa>/<skill>/
+runner: runner.py               # nazwa pliku wykonawczego w warstwie skilli
+narzedzia:                      # lista narzedzi MCP ktore ten komponent smie wywolac
+- lex_szukaj
+- lex_pakiet
+- lex_wiernosc_cytatu
+- studio_analiza_prawna
+- gate_audyt
+- kontrakt_etap
+- etap_waliduj
+- sprawa_zapisz_sekcje
+kontrakt_modulu:                # lekki kontrakt modulu (bez progow/regul/zakazow jak w kontrakt etapowym)
+  bramki:                       # numery DanacoGate (patrz _bramki.yaml) ktore ten modul zasila
+  - 9                           # "Synteza i werdykt" — 3 scenariusze (Σp=1.0) + profil ryzyka ogona
+                                # (R4, OBOWIĄZKOWY) muszą dać spójną, kompletną prognozę; brak profilu
+                                # ogona = FAIL, bo EV bez ryzyka ogona wprowadza w błąd.
+  zakres: scoring/BATNA          # jednozdaniowy opis tematycznego zakresu odpowiedzialnosci modulu

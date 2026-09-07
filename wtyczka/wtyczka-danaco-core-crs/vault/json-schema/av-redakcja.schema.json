@@ -1,0 +1,248 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "danaco-vault/av-redakcja.schema.json",
+  "title": "danaco-agent-vault (redakcja) — etap DANACO REDAKCJA",
+  "description": "Roboczy vault agenta etapu finalnego REDAKCJA: brief (11 elementów + checkpoint operatora) → warstwa językowa (most argumentacyjny P5, mikroredakcja) → zarzuty/zabezpieczenie (warunkowe) → Draft pisma (TYPE 5, branding danaco_core_crs) → Pismo procesowe (TYPE 6, branding operator) → artefakty PDF → doręczenia → audyt finalny DanacoGate 0–9. Po DOPUSZCZONE: KANAŁ 1 (PDF) + KANAŁ 2 (vault/index/log). Właściciel WRITE: danaco-agent-redakcja. TBD-06 v1.0.",
+  "type": "object",
+  "required": ["agent_vault_redakcja"],
+  "additionalProperties": true,
+  "properties": {
+    "agent_vault_redakcja": {
+      "type": "object",
+      "description": "Korzeń vaulta agenta etapu redakcja.",
+      "required": ["wywolanie"],
+      "additionalProperties": true,
+      "properties": {
+        "wywolanie": { "$ref": "_defs.schema.json#/$defs/wywolanie" },
+
+        "brief": {
+          "type": "object",
+          "description": "Brief 11-elementowy + checkpoint operatora (warunek wejścia M5).",
+          "required": ["elementy_11", "checkpoint_operatora"],
+          "additionalProperties": true,
+          "properties": {
+            "elementy_11": {
+              "type": "object",
+              "description": "11 obligatoryjnych elementów briefu — wszystkie obecne.",
+              "required": [
+                "1_cel", "2_typ_pisma", "3_rezim", "4_sad", "5_strony",
+                "6_petitum", "7_linia", "8_dowody", "9_termin", "10_zalaczniki", "11_uwagi"
+              ],
+              "additionalProperties": true,
+              "properties": {
+                "1_cel": { "type": "string" },
+                "2_typ_pisma": { "type": "string" },
+                "3_rezim": { "type": "string" },
+                "4_sad": { "type": "string" },
+                "5_strony": { "type": "string" },
+                "6_petitum": { "type": "string" },
+                "7_linia": { "type": "string" },
+                "8_dowody": { "type": "array", "items": { "type": "string" } },
+                "9_termin": { "type": "string" },
+                "10_zalaczniki": { "type": "array", "items": { "type": "string" } },
+                "11_uwagi": { "type": "string" }
+              }
+            },
+            "checkpoint_operatora": {
+              "type": "object",
+              "description": "Zgoda operatora = warunek wejścia. zatwierdzony=true wymagane przed M5.",
+              "required": ["zatwierdzony"],
+              "additionalProperties": true,
+              "properties": {
+                "zatwierdzony": {
+                  "type": "boolean",
+                  "const": true,
+                  "description": "Warunek wejścia M5 (TBD-06): musi być true przed startem produkcji pisma."
+                },
+                "data": { "type": ["string", "null"] },
+                "operator": { "type": "string" }
+              }
+            }
+          }
+        },
+
+        "jezyk": {
+          "type": "object",
+          "description": "Warstwa językowa: most argumentacyjny (P5 — dwa człony) + poziom mikroredakcji.",
+          "additionalProperties": true,
+          "properties": {
+            "most_argumentacyjny": {
+              "type": "array",
+              "description": "Każdy element = zdanie nośne (P5): WSKAZUJE NORMĘ + POPIERA AUTORYTETEM.",
+              "items": {
+                "type": "object",
+                "required": ["wskazuje_norme", "popiera_autorytetem"],
+                "additionalProperties": true,
+                "properties": {
+                  "wskazuje_norme": {
+                    "type": "object",
+                    "description": "Człon 1: przepis + brzmienie + zakres.",
+                    "additionalProperties": true,
+                    "properties": {
+                      "przepis": { "type": "string" },
+                      "brzmienie": { "type": "string" },
+                      "zakres": { "type": "string" }
+                    }
+                  },
+                  "popiera_autorytetem": {
+                    "type": "object",
+                    "description": "Człon 2: autorytet z pinpointem adwersaryjnym (R3).",
+                    "additionalProperties": true,
+                    "properties": {
+                      "podmiot": { "type": "string" },
+                      "verbatim": { "type": "string" },
+                      "pinpoint": { "$ref": "_defs.schema.json#/$defs/pinpoint" }
+                    }
+                  }
+                }
+              }
+            },
+            "mikroredakcja_poziom": { "type": "string" }
+          }
+        },
+
+        "zarzuty": {
+          "description": "Warunkowy moduł M3 — null jeśli nie środek zaskarżenia (bramka 5 POMINIĘTA).",
+          "type": ["object", "null"],
+          "additionalProperties": true
+        },
+
+        "zabezpieczenie": {
+          "description": "Warunkowy moduł M4 — null jeśli brak przesłanek zabezpieczenia.",
+          "type": ["object", "null"],
+          "additionalProperties": true
+        },
+
+        "draft": {
+          "type": "object",
+          "description": "Draft pisma — TYPE 5, STRUMIEŃ A (Danaco), working draft z watermarkiem.",
+          "required": ["typ_artefaktu", "branding", "szablon"],
+          "additionalProperties": true,
+          "properties": {
+            "typ_artefaktu": {
+              "type": "string",
+              "const": "TYPE 5",
+              "description": "Draft pisma = artefakt Danaco TYPE 5."
+            },
+            "nazwa": { "type": "string" },
+            "branding": {
+              "const": "danaco_core_crs",
+              "description": "TWARDO: STRUMIEŃ A — wspólny branding wizualny Danaco (TYPE 1–5). NIGDY operator."
+            },
+            "szablon": {
+              "const": "draft_pisma.md (A-G)",
+              "description": "Spec TREŚCI artefaktu (.md), NIE wizualny DOCX."
+            },
+            "strumien": { "type": "string" },
+            "watermark": {
+              "type": "string",
+              "description": "Znak roboczy — obecny, NIE trafia na pismo procesowe (TYPE 6)."
+            },
+            "struktura": { "type": "string", "enum": ["A-G", "A-D"] },
+            "charakter": { "type": "string" },
+            "akcept_operatora": {
+              "type": "object",
+              "additionalProperties": true,
+              "properties": {
+                "zatwierdzony": { "type": "boolean" },
+                "data": { "type": ["string", "null"] }
+              }
+            },
+            "uwaga": { "type": "string" }
+          }
+        },
+
+        "pismo": {
+          "type": "object",
+          "description": "Pismo procesowe — TYPE 6, STRUMIEŃ B (operator). Rozwinięte z zatwierdzonego draftu (nie 1:1).",
+          "required": ["typ_artefaktu", "branding", "szablon"],
+          "additionalProperties": true,
+          "properties": {
+            "typ_artefaktu": {
+              "type": "string",
+              "const": "TYPE 6",
+              "description": "Pismo procesowe = artefakt operatora TYPE 6."
+            },
+            "branding": {
+              "const": "operator",
+              "description": "TWARDO: STRUMIEŃ B — tożsamość operatora. NIGDY danaco_core_crs."
+            },
+            "szablon": {
+              "type": "string",
+              "enum": ["szablon_pism_obszerne.docx", "szablon_pism_krotkie.docx"],
+              "description": "Wizualny DOCX operatora per typ: A-G → obszerne; A-D → krótkie."
+            },
+            "strumien": { "type": "string" },
+            "zrodlo": {
+              "const": "rozwiniecie zatwierdzonego draftu (nie 1:1)",
+              "description": "Relacja TYPE 5 → TYPE 6 (TBD-06)."
+            },
+            "warunek_generacji": { "type": "string" },
+            "typ": {
+              "type": "string",
+              "enum": ["A-G", "A-D"],
+              "description": "Architektura pisma: A-G (pełne) lub A-D (krótkie)."
+            },
+            "sekcje": { "type": "object", "additionalProperties": true },
+            "studio_analiza_ref": { "type": "string" }
+          }
+        },
+
+        "artefakty_pdf": {
+          "type": "array",
+          "description": "Artefakty PDF na papierze brandowym — każdy z hash + timestamp + branding.",
+          "items": {
+            "type": "object",
+            "required": ["branding", "hash", "timestamp"],
+            "additionalProperties": true,
+            "properties": {
+              "typ": { "type": "string" },
+              "branding": { "$ref": "_defs.schema.json#/$defs/branding_artefaktu" },
+              "plik": { "type": "string" },
+              "hash": { "$ref": "_defs.schema.json#/$defs/hash_sha256" },
+              "timestamp": { "$ref": "_defs.schema.json#/$defs/timestamp" }
+            }
+          }
+        },
+
+        "doreczone": {
+          "type": "array",
+          "description": "Doręczenia — każde z kanałem, adresatem, terminem i podstawą prawną (bramka 1).",
+          "items": {
+            "type": "object",
+            "required": ["kanal", "adresat", "podstawa"],
+            "additionalProperties": true,
+            "properties": {
+              "kanal": { "type": "string" },
+              "adresat": { "type": "string" },
+              "termin_potwierdzenia": { "type": "string" },
+              "podstawa": { "type": "string", "description": "Podstawa prawna doręczenia (bramka 1)." }
+            }
+          }
+        },
+
+        "audyt_final": {
+          "type": "object",
+          "description": "Pełny audyt DanacoGate 0–9 po M5. Bramka 5 POMINIĘTA jeśli nie środek zaskarżenia; bramka 9 = synteza.",
+          "additionalProperties": true,
+          "properties": {
+            "0": { "$ref": "_defs.schema.json#/$defs/bramka_status" },
+            "1": { "$ref": "_defs.schema.json#/$defs/bramka_status" },
+            "2": { "$ref": "_defs.schema.json#/$defs/bramka_status" },
+            "3": { "$ref": "_defs.schema.json#/$defs/bramka_status" },
+            "4": { "$ref": "_defs.schema.json#/$defs/bramka_status" },
+            "5": { "type": "string", "description": "POMINIĘTA jeśli nie środek zaskarżenia (jawna adnotacja, nie udawany PASS)." },
+            "6": { "$ref": "_defs.schema.json#/$defs/bramka_status" },
+            "7": { "$ref": "_defs.schema.json#/$defs/bramka_status" },
+            "8": { "$ref": "_defs.schema.json#/$defs/bramka_status" },
+            "9": {
+              "type": "string",
+              "enum": ["DOPUSZCZONE", "DO POPRAWY", "ZABLOKOWANE"],
+              "description": "Synteza: DOPUSZCZONE → KANAŁ 1+2; DO POPRAWY → zawrócenie etapu; ZABLOKOWANE → STOP/STAN 3."
+            }
+          }
+        }
+      }
+    }
+  }
+}

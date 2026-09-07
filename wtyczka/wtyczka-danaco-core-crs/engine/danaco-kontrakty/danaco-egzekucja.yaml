@@ -1,0 +1,31 @@
+# Kontrakt komponentu DanacoEgzekucja (silnik `generuj_warstwy.py` -> kontrakty.py).
+# Definiuje: tozsamosc agenta (agent/skill/runner), narzedzia MCP ktore komponent
+# smie wolac, oraz PROG/BRAMKI ktore musi spelnic (sekcja kontrakt/kontrakt_modulu).
+# NIE edytowac recznie wygenerowanych pochodnych — to jest zrodlo prawdy.
+komponent: DanacoEgzekucja     # nazwa kanoniczna komponentu (CamelCase, klucz w rejestrze agentow)
+warstwa: modul                 # etap|modul|scenariusz|sterowanie — poziom w hierarchii kontraktow
+agent: agent_danacoegzekucja   # id agenta w danaco_agenci.rejestr_agentow
+skill: danaco-egzekucja         # slug katalogu components/<grupa>/<skill>/
+runner: runner.py               # nazwa pliku wykonawczego
+narzedzia:                      # lista narzedzi MCP ktore ten komponent smie wywolac
+- egzekucja_oplata_komornicza
+- lex_szukaj
+- lex_pakiet
+- lex_wiernosc_cytatu
+- studio_analiza_prawna
+- gate_audyt
+- kontrakt_etap
+- etap_waliduj
+- sprawa_zapisz_sekcje
+kontrakt_modulu:                # kontrakt modulu doradczego (bez pelnego zestawu progow etapowych)
+  bramki:                       # numery DanacoGate zasilane przez komponent
+  - 0                          # "Zgodność reżimowa" — w praktyce: dopuszczalność trybu egzekucji
+                                # (istnienie tytułu wykonawczego/klauzuli przed wszczęciem, art. 776 KPC).
+  - 1                          # "Dopuszczalność środka (terminy)" — termin skargi na czynności
+                                # komornika (art. 767 KPC, tydzień).
+  # UWAGA (rozbieżność do wyjaśnienia): components/delta-group/danaco-egzekucja/contract.md opisuje
+  # bramki [1, 3] (bramka 3 = prowenancja stawek/przepisów egzekucyjnych z LEX, KRYTYCZNA) — BEZ
+  # bramki 0. Ten YAML ma [0, 1] — BEZ bramki 3. Do zweryfikowania z właścicielem, która lista jest
+  # aktualna; bramka 3 (prowenancja) wydaje się merytorycznie równie istotna jak w innych komponentach
+  # cytujących LEX, więc jej brak tutaj może być przeoczeniem, nie decyzją.
+  zakres: egzekucja              # zakres merytoryczny modulu

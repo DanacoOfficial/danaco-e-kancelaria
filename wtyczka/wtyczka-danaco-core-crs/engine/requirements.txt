@@ -1,0 +1,14 @@
+# Danaco Core CRS Pro — zależności serwera MCP
+mcp>=1.2.0,<2          # SDK MCP (FastMCP) — serwer narzędzi; górna granica chroni przed łamiącym major
+python-docx>=1.1.0,<2  # generacja DOCX (DanacoStudio/DanacoTools)
+numpy>=1.24,<3         # warstwa semantyczna LEX (LSA: TF-IDF+SVD offline) — zasila
+                     # lex_szukaj (pojęciowo), lex_pakiet (linie), lex_wiernosc_cytatu (Gate 8)
+pypdfium2>=4,<6        # rasteryzacja PDF→obraz dla OCR skanów — PDFium wkompilowany w wheel
+                     # (BEZ poppler / zależności systemowych; licencja Apache-2.0/BSD-3,
+                     # bezpieczna we wdrożeniu produktowym). Domyka stan pdf2image:false.
+# Opcjonalne (degradacja łagodna, raportowane przez tools.capabilities):
+#   pytesseract, Pillow   — OCR skanów (wymaga systemowego tesseract-ocr-pol)
+#   pdfplumber            — natywny PDF (tekst/tabele)
+#   pdf2image (+ poppler) — alternatywny backend rasteryzacji (gdy preferowany poppler)
+#   LibreOffice (soffice) — skład DOCX→PDF 1:1 (pakiet systemowy; SOFFICE_CMD gdy poza PATH)
+#   docx2pdf (+ MS Word)  — fallback składu DOCX→PDF (Windows/macOS)

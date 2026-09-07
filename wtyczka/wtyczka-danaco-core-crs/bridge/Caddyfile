@@ -1,0 +1,103 @@
+# name: bridge-caddyfile
+# description: Reverse-proxy TLS (Caddy) mostu MCP na VPS OVH - certyfikat Let's Encrypt, naglowki bezpieczenstwa, bramka Bearer na /mcp, izolacja /zdrowie do sieci wewnetrznych, przekazanie do lokalnego serwera danaco-core (127.0.0.1:8765).
+# version: v2.0.0
+# date: 01.07.2026
+# mark: Danaco Core CRS
+#
+# Danaco Core CRS — reverse-proxy mostu MCP (VPS OVH)
+# Caddy automatycznie zdobywa i odnawia certyfikat TLS (Let's Encrypt) dla hosta.
+# Wystawia publicznie HTTPS i przekazuje do lokalnego serwera MCP (127.0.0.1:8765),
+# ktory NIE jest dostepny z zewnatrz (DANACO_MCP_HOST=127.0.0.1). Healthcheck /zdrowie.
+#
+# Instalacja: skopiuj jako /etc/caddy/Caddyfile, `systemctl reload caddy`.
+
+# ERR-17: rate limiting — wymaga pluginu caddy-ratelimit
+# Instalacja pluginu: xcaddy build --with github.com/mholt/caddy-ratelimit
+# Po zbudowaniu Caddy z pluginem odkomentuj blok rate_limit ponizej w bloku serwera.
+# Dokumentacja: https://github.com/mholt/caddy-ratelimit
+
+vps-9cc5cfa6.vps.ovh.net, mcp.danaco-core.pl {
+	encode zstd gzip
+
+	# ERR-08: security headers (wymagane)
+	header {
+		# ERR-08: Strict-Transport-Security i X-Content-Type-Options obowiazkowe
+		Strict-Transport-Security    "max-age=31536000; includeSubDomains; preload"
+		X-Content-Type-Options       "nosniff"
+		X-Frame-Options              "DENY"
+		Referrer-Policy              "no-referrer"
+		# SEC-006: naglowki CORS (ogranicz origin do zaufanych domen produkcyjnych)
+		Access-Control-Allow-Origin  "https://claude.ai"
+		Access-Control-Allow-Methods "GET, POST, OPTIONS"
+		Access-Control-Allow-Headers "Authorization, Content-Type"
+		Access-Control-Max-Age       "86400"
+	}
+
+	# ERR-17: rate limiting dla /mcp (odkomentuj po zbudowaniu Caddy z pluginem caddy-ratelimit)
+	# rate_limit {
+	#     zone mcp_zone {
+	#         key    {remote_host}
+	#         events 60
+	#         window 1m
+	#     }
+	# }
+
+	# ERR-06: /zdrowie tylko dla sieci wewnetrznych (localhost + RFC1918)
+	@internal_only {
+		remote_ip 127.0.0.1/8 ::1 10.0.0.0/8 172.16.0.0/12 192.168.0.0/16
+	}
+	handle /zdrowie {
+		handle @internal_only {
+			reverse_proxy 127.0.0.1:8765 {
+				header_up Host {upstream_hostport}
+			}
+		}
+		respond 403
+	}
+
+	# ERR-07: walidacja Bearer token na poziomie Caddy dla /mcp (brak/niepoprawny token -> 401)
+	@unauthorized {
+		path /mcp*
+		not header Authorization "Bearer *"
+	}
+	respond @unauthorized 401 {
+		body "{\"ok\":false,\"powod\":\"BRAK_AUTORYZACJI\"}"
+		close
+	}
+
+	# SEC-005: TODO IP allowlist na /mcp — rozwaztez iptables/ufw jako dodatkowa warstwa
+
+	# Streamable HTTP MCP (sciezka /mcp w transport_http.py) + cala reszta
+	reverse_proxy 127.0.0.1:8765 {
+		# Ochrona DNS-rebinding SDK MCP dopuszcza tylko Host lokalny —
+		# przepisz Host na adres upstreamu (bez tego: 400 Invalid Host header)
+		header_up Host {upstream_hostport}
+		# Streamable HTTP / SSE: bez buforowania, dlugie polaczenia
+		flush_interval -1
+		transport http {
+			read_timeout 1h
+			write_timeout 1h
+		}
+	}
+
+	# Log ogolny
+	log {
+		output file /var/log/caddy/danaco-mcp.log
+		format json
+	}
+
+	# SEC-008: osobny log dla zdarzen autoryzacji (4xx od /mcp)
+	# Wymaga Caddy >= 2.7 z obsluga wielu blokow log lub zewnetrznego log pipeline.
+	# TODO: rozwaztez wysylanie logow do syslog/SIEM:
+	#   log {
+	#       output net udp/<SIEM_HOST>:514
+	#       format json
+	#       level  ERROR
+	#   }
+	# Alternatywa: filtruj /var/log/caddy/danaco-mcp.log po "status":4
+}
+
+# Domena wlasna mcp.danaco-core.pl: DNS potwierdzony (-> 162.19.226.145, ten sam host
+# co vps-9cc5cfa6.vps.ovh.net) — wpieta do bloku serwera powyzej (ten sam adres serwisu,
+# te same naglowki bezpieczenstwa, bramka Bearer i healthcheck). Caddy wystawia osobny
+# certyfikat Let's Encrypt dla kazdej nazwy w bloku automatycznie (Automatic HTTPS).

@@ -1,0 +1,45 @@
+# Kontrakt komponentu DanacoStudio (silnik `generuj_warstwy.py` -> kontrakty.py).
+# Definiuje: tozsamosc agenta (agent/skill/runner), narzedzia MCP ktore komponent
+# smie wolac, oraz PROG/BRAMKI ktore musi spelnic (sekcja kontrakt).
+# NIE edytowac recznie wygenerowanych pochodnych — to jest zrodlo prawdy.
+komponent: DanacoStudio      # nazwa kanoniczna komponentu (CamelCase, klucz w rejestrze agentow)
+warstwa: etap                 # etap|modul|scenariusz|sterowanie — poziom w hierarchii kontraktow
+agent: agent_danacostudio     # id agenta w danaco_agenci.rejestr_agentow
+skill: danaco-studio          # slug katalogu components/<grupa>/<skill>/
+runner: runner.py             # nazwa pliku wykonawczego w warstwie skilli
+narzedzia:                    # lista narzedzi MCP ktore ten komponent smie wywolac
+- tools_docx_na_pdf
+- tools_diff
+- studio_analiza_prawna
+- studio_artefakt
+- gate_audyt
+- kontrakt_etap
+- etap_waliduj
+- orchestrator_checkpoint
+- sprawa_zapisz_sekcje
+kontrakt:                     # warunki progowe dla komponentu etapowego (twardy kontrakt)
+  rola: Generowanie artefaktów i pisma   # jednozdaniowy opis roli komponentu
+  wymagane_sekcje: []                     # sekcje .danaco-index ktore musza byc obecne (brak wymogu)
+  progi:                                  # progi ilosciowe — odwolania do sciezek w centralnym slowniku progow
+    liczba_elementow_briefu: progi.KONSPEKT.liczba_elementow_konstytutywnych
+    min_linii_pisma: progi.PISMO_LINT.min_linii_pisma
+    min_odwolan_do_rol_stron: progi.PISMO_LINT.min_odwolan_do_rol_stron
+    max_zdan_warunkowych: progi.PISMO_LINT.max_zdan_warunkowych
+    max_linii_wypunktowanych: progi.PISMO_LINT.max_linii_wypunktowanych
+  bramki:                                 # numery DanacoGate ktore ten komponent zasila
+  - 4                                     # "Formalia + zgodność z briefem" — pismo realizuje WSZYSTKIE
+                                          # elementy zatwierdzonego briefu (11 elementów konstytutywnych).
+  - 6                                     # "Styl/język" — most argumentacyjny kompletny, poziom ≥EKSPERT.
+  - 8                                     # "Pewność i wierność cytatu" — WSKAZUJE+POPIERA zweryfikowane 1:1.
+  # UWAGA (rozbieżność do wyjaśnienia): artefakt niżej nazywa architekturę "Pismo A–I", ale
+  # dokumentacja plugin (components/redakcja-group/danaco-studio/SKILL.md) opisuje architekturę
+  # jako A–G (pismo pełne) / A–D (pismo skrócone) — 7/4 sekcji, NIE 9 (A–I). Do zweryfikowania
+  # z właścicielem, czy "A–I" to relikt wcześniejszej wersji, czy realna, szersza struktura.
+  artefakt: Pakiet brandowany + Brief (11 elementów) + Pismo A–I   # nazwa produktu koncowego komponentu
+  reguly:                                 # zasady jakosciowe (nie liczbowe) ktore komponent musi spelnic
+  - Brief pisma w 11 elementach konstytutywnych — PUNKT KONTROLNY operatora.
+  - Pismo realizuje wszystkie elementy zatwierdzonego briefu (Gate 4).
+  - Min. 3 odwołania do ról stron; styl ekspercki; zakaz hedgingu.
+  - Pismo procesowe w kanonicznym wzorcu A–I (DOCX, edytowalne).
+  zakazy:                                 # czego komponent NIGDY nie robi
+  - Pełne pismo przed akceptacją briefu przez operatora.

@@ -3,6 +3,7 @@ Allow: /
 Disallow: /api/
 Disallow: /wynik/
 Disallow: /przepisy/szukaj
+Disallow: /instytucje/wlasciwosc
 Disallow: /przepisy/orzeczenie/
 Disallow: /*?_rsc=
 Disallow: /*&_rsc=

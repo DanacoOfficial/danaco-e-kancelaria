@@ -3,10 +3,21 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
-import { AKTY_PRZEPISOW, znajdzAkt } from "@/data/przepisy";
+import {
+  AKTY_PRZEPISOW,
+  znajdzAkt,
+  wpisPoSlugu,
+  segmentJednostki,
+  jednostkaCzytelnie,
+} from "@/data/przepisy";
 import { pobierzMetryke } from "@/lib/przepisy";
+import { spisJednostek, kluczDoSegmentu } from "@/app/repozytorium/most";
 
 export const revalidate = 86400;
+
+// Okno spisu jednostek dla aktów spoza bramki indeksacji — tyle, ile daje
+// jeden odczyt z bazy w około sekundę; dalsze jednostki są w repozytorium.
+const OKNO_POZA_INDEKSEM = 24;
 
 export function generateStaticParams() {
   return AKTY_PRZEPISOW.map((a) => ({ akt: a.slug }));
@@ -14,22 +25,37 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: { params: Promise<{ akt: string }> }): Promise<Metadata> {
   const { akt } = await params;
+  const w = wpisPoSlugu(akt);
+  if (!w) return { title: "Akt nie znaleziony" };
   const a = znajdzAkt(akt);
-  if (!a) return { title: "Akt nie znaleziony" };
   return {
     // Przy dlugich nazwach kodeksow dopisek "— przepisy" wypycha tytul
     // ponad limit wyswietlania w wynikach wyszukiwania.
-    title: a.nazwa.length > 30 ? a.nazwa : `${a.nazwa} — przepisy`,
-    description: a.wprowadzenie.slice(0, 155),
-    alternates: { canonical: `https://e-kancelaria.app/przepisy/${a.slug}` },
+    title: w.nazwa.length > 30 ? w.nazwa : `${w.nazwa} — przepisy`,
+    description: a
+      ? a.wprowadzenie.slice(0, 155)
+      : `${w.nazwa} — jednostki redakcyjne czytane z bazy Danaco LEX.`,
+    alternates: { canonical: `https://e-kancelaria.app/przepisy/${w.slug}` },
+    // Bramka indeksacji: do wyszukiwarek wchodzą wyłącznie akty z jawnej listy.
+    // Pozostałe mają stronę, bo karta wyniku prowadzi do nich odsyłaczem —
+    // ale nie wchodzą do indeksu i nie ma ich w sitemapie.
+    robots: w.indeksowany ? { index: true, follow: true } : { index: false, follow: true },
   };
 }
 
 export default async function StronaAktu({ params }: { params: Promise<{ akt: string }> }) {
   const { akt } = await params;
+  const w = wpisPoSlugu(akt);
+  if (!w) notFound();
   const a = znajdzAkt(akt);
-  if (!a) notFound();
-  const metryka = await pobierzMetryke(a.skrot);
+
+  const [metryka, jednostki] = await Promise.all([
+    pobierzMetryke(w.kluczBazy),
+    a ? Promise.resolve([]) : spisJednostek(w.kluczBazy, 1, OKNO_POZA_INDEKSEM),
+  ]);
+
+  const sciezkaRepozytorium = `/repozytorium/akt/${encodeURIComponent(kluczDoSegmentu(w.kluczBazy))}`;
+
   return (
     <>
       <Navbar />
@@ -37,11 +63,11 @@ export default async function StronaAktu({ params }: { params: Promise<{ akt: st
         <div className="max-w-3xl mx-auto">
           <nav aria-label="Ścieżka" className="text-sm text-[var(--color-text-muted)] mb-6">
             <Link href="/" className="hover:underline">Start</Link> ·{" "}
-            <Link href="/przepisy" className="hover:underline">Danaco LEX</Link> · {a.nazwa}
+            <Link href="/przepisy" className="hover:underline">Danaco LEX</Link> · {w.nazwa}
           </nav>
-          <span className="text-xs font-mono text-[var(--color-brand-gold)]">{a.skrot}</span>
-          <h1 className="text-3xl font-semibold mt-1 mb-4">{a.nazwa}</h1>
-          <p className="text-[var(--color-text-secondary)] mb-6">{a.wprowadzenie}</p>
+          <span className="text-xs font-mono text-[var(--color-brand-gold)]">{w.skrot}</span>
+          <h1 className="text-3xl font-semibold mt-1 mb-4">{w.nazwa}</h1>
+          {a && <p className="text-[var(--color-text-secondary)] mb-6">{a.wprowadzenie}</p>}
           {metryka && (
             <dl className="grid grid-cols-2 gap-x-6 gap-y-2 text-sm rounded-xl border border-[var(--color-border)] p-4 mb-10">
               {metryka.status && (<><dt className="text-[var(--color-text-muted)]">Stan</dt><dd>{metryka.status}</dd></>)}
@@ -49,18 +75,64 @@ export default async function StronaAktu({ params }: { params: Promise<{ akt: st
               {metryka.publikator && (<><dt className="text-[var(--color-text-muted)]">Publikator</dt><dd>{metryka.publikator}</dd></>)}
             </dl>
           )}
-          <h2 className="text-lg font-semibold mb-3">Wybrane artykuły</h2>
-          <ul className="divide-y divide-[var(--color-border)]">
-            {a.artykuly.map((n) => (
-              <li key={n}>
-                <Link href={`/przepisy/${a.slug}/art-${n}`}
-                  className="flex items-center justify-between py-3 hover:text-[var(--color-brand-gold)] transition-colors">
-                  <span>Art. {n} — {a.nazwa}</span>
-                  <span aria-hidden>→</span>
+
+          {a ? (
+            <>
+              <h2 className="text-lg font-semibold mb-3">Wybrane artykuły</h2>
+              <ul className="divide-y divide-[var(--color-border)]">
+                {a.artykuly.map((n) => (
+                  <li key={n}>
+                    <Link href={`/przepisy/${a.slug}/${segmentJednostki(n)}`}
+                      className="flex items-center justify-between py-3 hover:text-[var(--color-brand-gold)] transition-colors">
+                      <span>Art. {n} — {a.nazwa}</span>
+                      <span aria-hidden>→</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </>
+          ) : (
+            <>
+              <h2 className="text-lg font-semibold mb-1">Jednostki redakcyjne — od art. 1</h2>
+              <p className="text-xs text-[var(--color-text-muted)] mb-4">
+                Ten akt jest w bazie w całości, ale poza listą stron wpuszczonych do
+                wyszukiwarek. Poniżej pierwsze {OKNO_POZA_INDEKSEM} jednostek czytanych
+                z bazy; pełne przeglądanie — w{" "}
+                <Link href={sciezkaRepozytorium} className="underline">repozytorium bazy</Link>{" "}
+                (dla zalogowanych).
+              </p>
+              {jednostki.length === 0 ? (
+                <p className="rounded-xl border border-[var(--color-border)] p-4 text-sm">
+                  Baza nie odpowiedziała spisem jednostek tego aktu. Treść pojedynczego
+                  artykułu jest osiągalna adresem /przepisy/{w.slug}/art-numer oraz w{" "}
+                  <Link href={sciezkaRepozytorium} className="underline">repozytorium bazy</Link>.
+                </p>
+              ) : (
+                <ul className="divide-y divide-[var(--color-border)]">
+                  {jednostki.map((j) => (
+                    <li key={j.numerKanon || j.numer}>
+                      <Link
+                        href={`/przepisy/${w.slug}/${segmentJednostki(j.numer, j.numerKanon)}`}
+                        className="flex items-center justify-between gap-4 py-3 hover:text-[var(--color-brand-gold)] transition-colors"
+                      >
+                        <span>
+                          Art. {jednostkaCzytelnie(j.numer, j.numerKanon)}
+                          {j.tytul ? ` — ${j.tytul}` : ""}
+                        </span>
+                        <span aria-hidden>→</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <p className="mt-6 text-sm">
+                <Link href={sciezkaRepozytorium} className="hover:underline">
+                  Dalsze jednostki w repozytorium bazy →
                 </Link>
-              </li>
-            ))}
-          </ul>
+              </p>
+            </>
+          )}
+
           <p className="text-xs text-[var(--color-text-muted)] mt-8">
             Stan prawny na podstawie bazy Danaco LEX. Treść ma charakter informacyjny i nie zastępuje porady prawnej.
           </p>

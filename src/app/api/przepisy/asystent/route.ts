@@ -1,7 +1,19 @@
 import { NextRequest, NextResponse } from "next/server";
+import { czyZalogowany } from "@/lib/sesja";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+
+/**
+ * Jednolity ksztalt bledu dla calego modulu przepisow: zawsze `ok`, `error`
+ * (zdanie dla czlowieka) i `kod` (staly identyfikator dla klienta). Do
+ * 05.09.2026 trzy trasy tego modulu odpowiadaly trzema roznymi ksztaltami,
+ * wiec interfejs nie mial po czym rozpoznac przyczyny inaczej niz po tresci
+ * komunikatu.
+ */
+function blad(kod: string, komunikat: string, status: number) {
+  return NextResponse.json({ ok: false, error: komunikat, kod }, { status });
+}
 
 // Omowienie idzie do Workera, a nie do silnika CLI. Silnik uruchamia Claude Code
 // na kazde wywolanie i sam start przekracza limit 45 s przeznaczony na omowienie
@@ -28,14 +40,24 @@ export async function POST(req: NextRequest) {
   const origin = req.headers.get("origin") || "";
   const wlasny = process.env.NEXT_PUBLIC_SITE_URL || "https://e-kancelaria.app";
   if (origin && !origin.startsWith(wlasny)) {
-    return NextResponse.json({ ok: false, error: "Niedozwolone żądanie" }, { status: 403 });
+    // Ochrona przed zadaniem z obcej witryny. Odpowiedz czyta program, a nie
+    // czlowiek — stad kod maszynowy obok zdania. Slownik kodow wspolny z
+    // trasami szukania i doczytu orzeczenia.
+    return blad("niedozwolone_zrodlo", "Niedozwolone żądanie", 403);
+  }
+
+  // Omowienie uruchamia model na tresci podanej przez zadajacego. Bramka konta
+  // stoi tu tak samo jak na trasach szukania i doczytu orzeczenia — inaczej ten
+  // jeden punkt dostepowy byl otwarty dla kazdego.
+  if (!(await czyZalogowany())) {
+    return blad("wymagane_konto", "Asystent bazy wymaga konta", 401);
   }
 
   const ip = adres(req);
   const teraz = Date.now();
   const wpisy = (ruch.get(ip) || []).filter((tt) => teraz - tt < OKNO_MS);
   if (wpisy.length >= LIMIT) {
-    return NextResponse.json({ ok: false, error: "Za dużo pytań. Odczekaj chwilę." }, { status: 429 });
+    return blad("za_duzo_zapytan", "Za dużo pytań. Odczekaj chwilę.", 429);
   }
   wpisy.push(teraz);
   ruch.set(ip, wpisy);
@@ -44,12 +66,12 @@ export async function POST(req: NextRequest) {
   try {
     body = (await req.json()) as typeof body;
   } catch {
-    return NextResponse.json({ ok: false, error: "Nieprawidłowe żądanie" }, { status: 400 });
+    return blad("zle_zadanie", "Nieprawidłowe żądanie", 400);
   }
 
   const zapytanie = String(body.zapytanie || "").trim().slice(0, 300);
   if (zapytanie.length < 3) {
-    return NextResponse.json({ ok: false, error: "Za krótkie zapytanie" }, { status: 400 });
+    return blad("za_krotkie_zapytanie", "Wpisz co najmniej trzy znaki.", 400);
   }
 
   const trafienia: Trafienie[] = Array.isArray(body.trafienia)
@@ -62,7 +84,7 @@ export async function POST(req: NextRequest) {
 
   const sekret = process.env.WORKER_SECRET;
   if (!sekret) {
-    return NextResponse.json({ ok: false, error: "Asystent chwilowo niedostępny" }, { status: 503 });
+    return blad("asystent_niedostepny", "Asystent chwilowo niedostępny", 503);
   }
 
   const przerwij = new AbortController();
@@ -79,11 +101,11 @@ export async function POST(req: NextRequest) {
     });
     const dane = (await res.json().catch(() => ({}))) as { ok?: boolean; omowienie?: string };
     if (!res.ok || !dane.ok || !dane.omowienie) {
-      return NextResponse.json({ ok: false, error: "Asystent chwilowo niedostępny" }, { status: 503 });
+      return blad("asystent_niedostepny", "Asystent chwilowo niedostępny", 503);
     }
     return NextResponse.json({ ok: true, odpowiedz: dane.omowienie });
   } catch {
-    return NextResponse.json({ ok: false, error: "Asystent nie odpowiedział na czas" }, { status: 504 });
+    return blad("przekroczony_czas", "Asystent nie odpowiedział na czas", 504);
   } finally {
     clearTimeout(zegar);
   }

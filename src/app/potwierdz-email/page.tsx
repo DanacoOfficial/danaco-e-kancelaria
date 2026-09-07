@@ -45,9 +45,9 @@ const KOMUNIKATY: Record<
   "blad-sesji": {
     tytul: "Nie udało się zalogować",
     tresc:
-      "Konto zostało potwierdzone, ale nie udało się otworzyć sesji. Spróbuj zalogować się jeszcze raz. Jeśli problem wróci, napisz na support@e-kancelaria.app.",
-    akcja: "Zaloguj się",
-    adres: "/zaloguj",
+      "Dla tego adresu nie ma jeszcze konta, więc nie było czego zalogować. Załóż konto — zajmie to chwilę i nic nie kosztuje. Jeśli konto masz, a to się powtarza, napisz na support@e-kancelaria.app.",
+    akcja: "Załóż konto",
+    adres: "/rejestracja",
   },
   "brak-tokenu": {
     tytul: "Brak tokenu",

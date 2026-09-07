@@ -57,3 +57,117 @@ export function czyArtykulIndeksowany(slug: string, numer: string): boolean {
   const akt = znajdzAkt(slug);
   return !!akt && akt.artykuly.includes(numer);
 }
+
+// ── Katalog aktów rozpoznawanych przez interfejs ────────────────────────────
+// Powyższa lista AKTY_PRZEPISOW to bramka indeksacji: co na niej stoi, dostaje
+// stronę wpuszczoną do Google i wpis w sitemapie. Katalog poniżej jest szerszy
+// i służy do czegoś innego: karta wyniku wyszukiwarki zna jedenaście skrótów
+// aktów i buduje z nich odsyłacze. Bez tego katalogu cztery z nich prowadziły
+// do 404 (pomiar 05.09.2026: KPK, KSH, ORD, KW). Akty spoza bramki indeksacji
+// mają stronę czytaną z bazy na żywo, oznaczoną `noindex` i nieobecną w sitemapie.
+export type WpisKatalogu = {
+  skrot: string;
+  /**
+   * Oznaczenie aktu przyjmowane przez bazę Danaco LEX. Zwykle równe skrótowi
+   * z etykiet, ale nie zawsze: baza zna Ordynację podatkową jako „OP",
+   * a zapytanie o „ORD" zwraca `znaleziono: false` (sprawdzone 05.09.2026).
+   */
+  kluczBazy: string;
+  slug: string;
+  nazwa: string;
+  nazwaDopelniacz: string;
+  /** Czy akt ma stronę w indeksie Google i wpis w sitemapie. */
+  indeksowany: boolean;
+};
+
+export const KATALOG_AKTOW: WpisKatalogu[] = [
+  { skrot: "KC", kluczBazy: "KC", slug: "kodeks-cywilny", nazwa: "Kodeks cywilny", nazwaDopelniacz: "Kodeksu cywilnego", indeksowany: true },
+  { skrot: "KPC", kluczBazy: "KPC", slug: "kodeks-postepowania-cywilnego", nazwa: "Kodeks postępowania cywilnego", nazwaDopelniacz: "Kodeksu postępowania cywilnego", indeksowany: true },
+  { skrot: "KK", kluczBazy: "KK", slug: "kodeks-karny", nazwa: "Kodeks karny", nazwaDopelniacz: "Kodeksu karnego", indeksowany: true },
+  { skrot: "KP", kluczBazy: "KP", slug: "kodeks-pracy", nazwa: "Kodeks pracy", nazwaDopelniacz: "Kodeksu pracy", indeksowany: true },
+  { skrot: "KRO", kluczBazy: "KRO", slug: "kodeks-rodzinny-i-opiekunczy", nazwa: "Kodeks rodzinny i opiekuńczy", nazwaDopelniacz: "Kodeksu rodzinnego i opiekuńczego", indeksowany: true },
+  { skrot: "KPA", kluczBazy: "KPA", slug: "kodeks-postepowania-administracyjnego", nazwa: "Kodeks postępowania administracyjnego", nazwaDopelniacz: "Kodeksu postępowania administracyjnego", indeksowany: true },
+  { skrot: "KPK", kluczBazy: "KPK", slug: "kodeks-postepowania-karnego", nazwa: "Kodeks postępowania karnego", nazwaDopelniacz: "Kodeksu postępowania karnego", indeksowany: false },
+  { skrot: "KW", kluczBazy: "KW", slug: "kodeks-wykroczen", nazwa: "Kodeks wykroczeń", nazwaDopelniacz: "Kodeksu wykroczeń", indeksowany: false },
+  { skrot: "KSH", kluczBazy: "KSH", slug: "kodeks-spolek-handlowych", nazwa: "Kodeks spółek handlowych", nazwaDopelniacz: "Kodeksu spółek handlowych", indeksowany: false },
+  { skrot: "ORD", kluczBazy: "OP", slug: "ordynacja-podatkowa", nazwa: "Ordynacja podatkowa", nazwaDopelniacz: "Ordynacji podatkowej", indeksowany: false },
+  { skrot: "UKSC", kluczBazy: "UKSC", slug: "ustawa-o-kosztach-sadowych-w-sprawach-cywilnych", nazwa: "Ustawa o kosztach sądowych w sprawach cywilnych", nazwaDopelniacz: "ustawy o kosztach sądowych w sprawach cywilnych", indeksowany: false },
+];
+
+export function wpisPoSlugu(slug: string): WpisKatalogu | undefined {
+  return KATALOG_AKTOW.find((w) => w.slug === slug);
+}
+
+export function wpisPoSkrocie(skrot: string): WpisKatalogu | undefined {
+  const s = (skrot || "").toUpperCase();
+  return KATALOG_AKTOW.find((w) => w.skrot === s || w.kluczBazy === s);
+}
+
+/** Skrót z etykiet interfejsu → oznaczenie aktu, którym woła się bazę. */
+export function kluczBazyAktu(skrot: string): string {
+  return wpisPoSkrocie(skrot)?.kluczBazy ?? skrot;
+}
+
+/** Adres strony aktu; `null`, gdy akt nie ma jeszcze strony w serwisie. */
+export function slugAktu(skrot: string): string | null {
+  return wpisPoSkrocie(skrot)?.slug ?? null;
+}
+
+// ── Numeracja jednostek w adresach ──────────────────────────────────────────
+// Baza trzyma numer jednostki dwutorowo: `numer` to postać sklejona („211"),
+// `numer_kanon` — kanoniczna z indeksem górnym („21^1"). Obie postacie potrafią
+// oznaczać różne przepisy tego samego aktu: w Kodeksie spółek handlowych „211"
+// to zarówno art. 21(1), jak i art. 211 (dwa różne przepisy, sprawdzone w bazie
+// 05.09.2026). Adres musi więc nieść postać kanoniczną, inaczej odsyłacz trafia
+// w niewłaściwy przepis albo w próżnię. Zapis w adresie: daszek → myślnik
+// (`art-21-1`), bo daszek w ścieżce URL wymaga kodowania procentowego.
+// W numerach jednostek myślnik nie występuje (sprawdzone: 0 wystąpień w 8 262
+// jednostkach jedenastu aktów katalogu), więc rozbiór jest jednoznaczny.
+
+/** Numer jednostki → segment adresu (`art-505-37`). */
+export function segmentJednostki(numer: string, numerKanon?: string | null): string {
+  const zrodlo = numerKanon && numerKanon.includes("^") ? numerKanon : numer;
+  const zapis = String(zrodlo)
+    .trim()
+    .replace(/\^/g, "-")
+    .replace(/_/g, "-")
+    .replace(/\((\d+)\)/g, "-$1")
+    .replace(/\s+/g, "");
+  return `art-${zapis.toLowerCase()}`;
+}
+
+/** Segment adresu → numer jednostki w postaci przyjmowanej przez bazę. */
+export function jednostkaZSegmentu(segment: string): string {
+  const surowy = decodeURIComponent(String(segment || "")).trim();
+  const bezPrzedrostka = surowy.toLowerCase().startsWith("art-") ? surowy.slice(4) : surowy;
+  const czlony = bezPrzedrostka.split("-").filter((c) => c.length > 0);
+  if (czlony.length === 0) return "";
+  if (czlony.length === 1) return czlony[0];
+  return czlony[0] + czlony.slice(1).map((c) => `(${c})`).join("");
+}
+
+/** Postać do wyświetlenia w tekście: „art. 505(37)" zamiast „art-505-37". */
+export function jednostkaCzytelnie(numer: string, numerKanon?: string | null): string {
+  const zrodlo = numerKanon && numerKanon.includes("^") ? numerKanon : numer;
+  return String(zrodlo).replace(/\^(\w+)/g, "($1)");
+}
+
+/**
+ * Oznaczenie jednostki w postaci czytelnej dla człowieka. Baza podaje je
+ * z numerem sklejonym („art. 211 KSH" dla art. 21(1) KSH), a taki zapis nie
+ * odróżnia dwóch różnych przepisów tego samego kodeksu. Podmieniamy sam numer
+ * na postać kanoniczną, resztę oznaczenia zostawiamy tak, jak przyszła z bazy.
+ */
+export function oznaczenieCzytelne(
+  oznaczenie: string | undefined | null,
+  numer: string,
+  numerKanon?: string | null,
+): string | null {
+  if (!oznaczenie) return null;
+  if (!numerKanon || !numerKanon.includes("^")) return oznaczenie;
+  const czytelny = jednostkaCzytelnie(numer, numerKanon);
+  const plaski = String(numerKanon).replace(/\^/g, "");
+  const i = oznaczenie.indexOf(plaski);
+  if (i < 0) return oznaczenie;
+  return oznaczenie.slice(0, i) + czytelny + oznaczenie.slice(i + plaski.length);
+}

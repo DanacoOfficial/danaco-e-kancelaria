@@ -402,6 +402,7 @@ export default function Navbar() {
               <NavLink href="/dla-firm" label="Dla firm" isActive={isActivePath("/dla-firm")} />
               <NavLink href="/legal-atlas" label="Legal Atlas" isActive={isActivePath("/legal-atlas")} />
               <NavLink href="/przepisy" label="Danaco LEX" isActive={isActivePath("/przepisy")} />
+              <NavLink href="/instytucje" label="Instytucje" isActive={isActivePath("/instytucje")} />
               {/* LegalHub ▾ */}
               <NavDropdown
                 label="Legal Hub"
@@ -563,6 +564,9 @@ export default function Navbar() {
 
               <Link href="/przepisy" className={`block py-3 px-4 rounded-xl text-base font-medium transition-colors ${isActivePath("/przepisy") ? "text-[var(--color-brand-gold)] bg-white/[0.04]" : "text-[var(--color-text-light-secondary)]"}`}>
                 Danaco LEX — baza prawa
+              </Link>
+              <Link href="/instytucje" className={`block py-3 px-4 rounded-xl text-base font-medium transition-colors ${isActivePath("/instytucje") ? "text-[var(--color-brand-gold)] bg-white/[0.04]" : "text-[var(--color-text-light-secondary)]"}`}>
+                Repozytorium instytucji — sądy, prokuratury, komornicy
               </Link>
 
               <Link href="/legal-atlas" className={`block py-3 px-4 rounded-xl text-base font-medium transition-colors ${isActivePath("/legal-atlas") ? "text-[var(--color-brand-gold)] bg-white/[0.04]" : "text-[var(--color-text-light-secondary)]"}`}>

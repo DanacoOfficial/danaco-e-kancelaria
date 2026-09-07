@@ -64,6 +64,7 @@ export default function MapaStronyPage() {
                 { href: "/cennik", label: "Cennik" },
                 { href: "/przepisy", label: "Baza przepisów prawa polskiego" },
                 { href: "/przepisy/szukaj", label: "Wyszukiwarka prawa Danaco LEX" },
+                { href: "/instytucje", label: "Repozytorium instytucji — sądy, prokuratury, komornicy" },
                 { href: "/jakie-sprawy", label: "Jakie sprawy obsługujemy" },
                 { href: "/porady", label: "Poradniki prawne" },
                 { href: "/precedensy", label: "Biblioteka Precedensów" },

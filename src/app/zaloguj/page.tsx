@@ -26,6 +26,12 @@ export default function ZalogujPage() {
     if (p && p.startsWith("/") && !p.startsWith("//")) setPowrot(p);
   }, []);
 
+  // Sciezka powrotu idzie dalej na rejestracje, zeby fraza wpisana przed
+  // bramka przetrwala takze wybor „nie mam jeszcze konta".
+  const adresRejestracji = powrot
+    ? `/rejestracja?powrot=${encodeURIComponent(powrot)}`
+    : "/rejestracja";
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!emailValid || loading) return;
@@ -140,12 +146,12 @@ export default function ZalogujPage() {
                 <p className="text-xs text-[var(--color-text-muted)] mt-6 text-center">
                   Nie masz jeszcze konta?{" "}
                   <Link
-                    href="/zgloszenie"
+                    href={adresRejestracji}
                     className="text-[var(--color-text-link)] hover:text-[var(--color-text-link-hover)] underline"
                   >
-                    Zamów pierwszą analizę
+                    Załóż bezpłatne konto
                   </Link>{" "}
-                  — konto założy się automatycznie.
+                  — bez opłat i bez zamówienia.
                 </p>
               </>
             )}

@@ -1,0 +1,164 @@
+// Klient repozytorium instytucji — wołany wyłącznie po stronie serwera (SSR).
+// Nigdy nie sięga bazy wprost: idzie przez most na 127.0.0.1:3400
+// (most_instytucje.py), który realizuje białą listę czynności, limity czasu
+// i bramkę współbieżności, a dalej przez sieć prywatną do API na danaco-data.
+// Wzorzec: src/lib/przepisy.ts (strefa przepisów).
+
+const MOST = process.env.INSTYTUCJE_MOST_URL || "http://127.0.0.1:3400";
+
+type Koperta<T> = { ok: boolean; dane?: T; kod?: string; przyczyna?: string };
+
+export type WynikMostu<T> = { dane: T | null; blad: string | null };
+
+async function wolaj<T>(czynnosc: string, parametry: Record<string, string | number | undefined>, limitMs = 6000): Promise<WynikMostu<T>> {
+  const q = new URLSearchParams();
+  for (const [k, v] of Object.entries(parametry)) if (v !== undefined && v !== "") q.set(k, String(v));
+  try {
+    const res = await fetch(`${MOST}/${czynnosc}?${q.toString()}`, {
+      method: "GET",
+      signal: AbortSignal.timeout(limitMs),
+      next: { revalidate: 3600 },
+    });
+    const koperta = (await res.json()) as Koperta<T>;
+    if (!res.ok || !koperta.ok) {
+      if (res.status === 404) return { dane: null, blad: "nie_znaleziono" };
+      return { dane: null, blad: koperta.przyczyna || koperta.kod || `kod ${res.status}` };
+    }
+    return { dane: koperta.dane ?? null, blad: null };
+  } catch {
+    return { dane: null, blad: "Repozytorium instytucji nie odpowiada. Spróbuj za chwilę." };
+  }
+}
+
+export interface JednostkaSkrot {
+  id: number;
+  rodzaj: "sad" | "prokuratura" | "kancelaria_komornicza";
+  szczebel: string | null;
+  nazwa: string;
+  etykieta: string;
+  adres: string | null;
+  ulica: string | null;
+  nr_domu: string | null;
+  kod_pocztowy: string | null;
+  miejscowosc: string | null;
+  wojewodztwo: string | null;
+  telefon: string | null;
+  email: string | null;
+  www: string | null;
+  jednostka_nadrzedna_id: number | null;
+}
+
+export interface Wydzial {
+  id: number;
+  numer: string | null;
+  nazwa: string;
+  rodzaj_spraw: string | null;
+  rodzaj_spraw_nazwa: string | null;
+  telefon: string | null;
+  email: string | null;
+  ulica: string | null;
+  nr_domu: string | null;
+  kod_pocztowy: string | null;
+  miejscowosc: string | null;
+  przewodniczacy: string | null;
+}
+
+export interface Osoba {
+  funkcja: string;
+  imie: string | null;
+  nazwisko: string | null;
+  zrodlo_url: string | null;
+}
+
+export interface Obszar { rodzaj_obszaru: string; nazwa_obszaru: string }
+
+export interface Kancelaria {
+  jednostka_id: number;
+  imie_nazwisko: string | null;
+  nazwa_kancelarii: string;
+  numer_kancelarii: string | null;
+  czy_zastepca: number | null;
+  status_kancelarii: string | null;
+  ulica: string | null;
+  nr_domu: string | null;
+  kod_pocztowy: string | null;
+  miejscowosc: string | null;
+  telefon: string | null;
+  email: string | null;
+  sad_rejonowy: string | null;
+}
+
+export interface Jednostka extends JednostkaSkrot {
+  faks: string | null;
+  epuap: string | null;
+  nip: string | null;
+  regon: string | null;
+  zrodlo_url: string | null;
+  pobrano: string | null;
+  jednostka_nadrzedna: JednostkaSkrot | null;
+  lancuch_nadrzednych: JednostkaSkrot[];
+  podlegle: JednostkaSkrot[];
+  wydzialy: Wydzial[];
+  osoby_funkcyjne: Osoba[];
+  zakres_spraw: { zakres_spraw: string | null; rodzaje_spraw: string[] | null } | null;
+  wlasciwosc_miejscowa: { liczba: number; obszary: Obszar[]; ucieto: boolean };
+  komornicy?: { liczba: number; kancelarie: Kancelaria[]; ucieto: boolean };
+  komornik?: Record<string, string | number | null> | null;
+  sad_rejonowy?: JednostkaSkrot | null;
+  rewir?: { liczba: number; obszary: Obszar[]; ucieto: boolean };
+}
+
+export interface KartaWlasciwosci extends JednostkaSkrot {
+  epuap: string | null;
+  dopasowane_obszary: Obszar[];
+  dzielnice?: string[];
+  zakres_spraw: { zakres_spraw: string | null } | null;
+  wydzialy_wg_rodzaju_spraw: Record<string, Wydzial[]>;
+  liczba_wydzialow: number;
+  osoby_funkcyjne: Osoba[];
+  komornicy?: { liczba: number; kancelarie: Kancelaria[]; ucieto: boolean };
+}
+
+export interface Wlasciwosc {
+  miejsce: string;
+  znaleziono: boolean;
+  uwaga?: string;
+  propozycje?: Obszar[];
+  sady: Record<string, KartaWlasciwosci[]>;
+  prokuratury: Record<string, KartaWlasciwosci[]>;
+  uwagi: string[];
+  zrodla: string[];
+}
+
+export interface Stan {
+  pokrycie_procent: Record<string, { jednostki: number }>;
+  wydzialy: number;
+  obszary_wlasciwosci: number;
+  ostatnia_udana_aktualizacja: string | null;
+}
+
+export function szukajJednostek(q: string, rodzaj?: string, limit = 60) {
+  return wolaj<{ wyniki: JednostkaSkrot[]; wiecej: boolean; liczba: number }>("szukaj", { q, rodzaj, limit });
+}
+
+export function pobierzJednostke(id: number) {
+  return wolaj<Jednostka>("jednostka", { id });
+}
+
+export function sprawdzWlasciwosc(miejsce: string) {
+  return wolaj<Wlasciwosc>("wlasciwosc", { miejsce }, 8000);
+}
+
+export function stanRepozytorium() {
+  return wolaj<Stan>("stan", {}, 5000);
+}
+
+/** Zakres spraw z rozporządzenia zaczyna się od „oraz do rozpoznawania…” — pokazujemy od czasownika. */
+export function czytelnyZakres(z: string | null | undefined): string | null {
+  if (!z) return null;
+  return z.replace(/^\s*oraz\s+/u, "").trim();
+}
+
+export function czytelnaFunkcja(f: string): string {
+  return f.replace(/_/g, " ");
+}

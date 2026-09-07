@@ -1,0 +1,98 @@
+import { NextRequest, NextResponse } from "next/server";
+import { pobierzLinieOrzecznicza, pobierzPowolania } from "@/lib/przepisy";
+import { czyZalogowany } from "@/lib/sesja";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+// Linia orzecznicza (SPEC wyszukiwarki § 11.2). Trasa wyłącznie odczytowa:
+// oddaje to, co zwróciła baza, bez przeliczania i bez skracania tez.
+function blad(kod: string, komunikat: string, status: number) {
+  return NextResponse.json({ ok: false, kod, error: komunikat }, { status });
+}
+
+const OKNO_MS = 60_000;
+const LIMIT_NA_OKNO = 12;
+const ruch = new Map<string, number[]>();
+
+const PAMIEC_MS = 10 * 60_000;
+const pamiec = new Map<string, { czas: number; dane: unknown }>();
+
+function adres(req: NextRequest): string {
+  const rzeczywisty = req.headers.get("x-real-ip");
+  if (rzeczywisty) return rzeczywisty.trim();
+  const f = req.headers.get("x-forwarded-for") || "";
+  const czlony = f.split(",").map((x) => x.trim()).filter(Boolean);
+  return czlony.length ? czlony[czlony.length - 1] : "nieznany";
+}
+
+export async function POST(req: NextRequest) {
+  const origin = req.headers.get("origin") || "";
+  const wlasny = process.env.NEXT_PUBLIC_SITE_URL || "https://e-kancelaria.app";
+  if (origin && !origin.startsWith(wlasny)) {
+    return blad("niedozwolone_zrodlo", "Niedozwolone żądanie", 403);
+  }
+  if (!(await czyZalogowany())) {
+    return blad("wymagane_konto", "Wyszukiwarka bazy wymaga konta", 401);
+  }
+
+  const ip = adres(req);
+  const teraz = Date.now();
+  const wpisy = (ruch.get(ip) || []).filter((t) => teraz - t < OKNO_MS);
+  if (wpisy.length >= LIMIT_NA_OKNO) {
+    return blad("za_duzo_zapytan", "Za dużo zapytań. Odczekaj chwilę.", 429);
+  }
+  wpisy.push(teraz);
+  ruch.set(ip, wpisy);
+  if (ruch.size > 5000) {
+    for (const [k, v] of ruch) if (v.every((t) => teraz - t > OKNO_MS)) ruch.delete(k);
+  }
+
+  let body: { zapytanie?: string; sygnatura?: string; id?: number; tryb?: string };
+  try {
+    body = (await req.json()) as typeof body;
+  } catch {
+    return blad("zle_zadanie", "Nieprawidłowe żądanie", 400);
+  }
+
+  const zapytanie = String(body.zapytanie || "").trim().slice(0, 300);
+  const tryb = String(body.tryb || "linia");
+
+  if (tryb === "powolania") {
+    const id = Number(body.id);
+    const sygnatura = String(body.sygnatura || "").trim().slice(0, 60);
+    if (!Number.isFinite(id) && !sygnatura) {
+      return blad("zle_zadanie", "Podaj identyfikator albo sygnaturę orzeczenia.", 400);
+    }
+    const klucz = `p:${id || sygnatura}:${zapytanie.toLowerCase()}`;
+    const zapamietane = pamiec.get(klucz);
+    if (zapamietane && teraz - zapamietane.czas < PAMIEC_MS) {
+      return NextResponse.json({ ok: true, wynik: zapamietane.dane, zPamieci: true });
+    }
+    const wynik = await pobierzPowolania(
+      Number.isFinite(id) ? { id } : { sygnatura }, zapytanie);
+    if (!wynik) {
+      return blad("baza_niedostepna", "Baza prawa chwilowo nie odpowiada. Spróbuj ponownie.", 503);
+    }
+    pamiec.set(klucz, { czas: teraz, dane: wynik });
+    return NextResponse.json({ ok: true, wynik });
+  }
+
+  if (zapytanie.length < 3) {
+    return blad("za_krotkie_zapytanie", "Wpisz co najmniej trzy znaki.", 400);
+  }
+  const klucz = `l:${zapytanie.toLowerCase()}`;
+  const zapamietane = pamiec.get(klucz);
+  if (zapamietane && teraz - zapamietane.czas < PAMIEC_MS) {
+    return NextResponse.json({ ok: true, wynik: zapamietane.dane, zPamieci: true });
+  }
+  const wynik = await pobierzLinieOrzecznicza(zapytanie);
+  if (!wynik) {
+    return blad("baza_niedostepna", "Linii orzeczniczej nie udało się policzyć. Spróbuj ponownie.", 503);
+  }
+  pamiec.set(klucz, { czas: teraz, dane: wynik });
+  if (pamiec.size > 300) {
+    for (const [k, v] of pamiec) if (teraz - v.czas > PAMIEC_MS) pamiec.delete(k);
+  }
+  return NextResponse.json({ ok: true, wynik });
+}

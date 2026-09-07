@@ -72,6 +72,7 @@ const PLATFORMA_LINKS = [
   { label: "Poradniki prawne", href: "/porady" },
   { label: "Danaco LEX — baza prawa", href: "/przepisy" },
   { label: "Danaco LEX — wyszukiwarka", href: "/przepisy/szukaj" },
+  { label: "Repozytorium instytucji — sądy, prokuratury, komornicy", href: "/instytucje" },
   { label: "Biblioteka Precedensów", href: "/precedensy" },
   { label: "Legal Atlas", href: "/legal-atlas" },
   { label: "LexArena (wkrótce)", href: "/lexarena" },

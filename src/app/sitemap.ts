@@ -30,6 +30,13 @@ const BASE = process.env.NEXT_PUBLIC_SITE_URL || "https://e-kancelaria.app";
  * - `/api/*` — API handlers, blocked by robots.txt
  * - `/mapa-strony` — `noindex`, sama lista odsylaczy bez wlasnej tresci
  * - `/zaloguj` — `noindex`, publiczny formularz logowania
+ * - `/repozytorium/**` — repozytorium bazy dla zalogowanych, `noindex`;
+ *   czyta bazę na żywo (37 944 akty), więc lista adresów byłaby otwarta,
+ *   a bramką indeksacji pozostaje jawna lista w `src/data/przepisy.ts`
+ * - `/przepisy/<akt spoza AKTY_PRZEPISOW>` — strony aktów, do których prowadzi
+ *   karta wyniku wyszukiwarki (KPK, KW, KSH, ORD, UKSC); zwracają 200, ale mają
+ *   `noindex` i nie ma ich w segmencie 4 — segment buduje się wyłącznie
+ *   z AKTY_PRZEPISOW, więc rozjazd sitemapy z indeksem jest niemożliwy
  */
 
 export async function generateSitemaps() {
@@ -61,6 +68,7 @@ export default async function sitemap({ id }: { id: Promise<number> | number }):
       { url: `${BASE}/zgloszenie`,        lastModified: now, changeFrequency: "monthly", priority: 0.9 },
       { url: `${BASE}/wkrotce`,           lastModified: now, changeFrequency: "monthly", priority: 0.7 },
       { url: `${BASE}/legal-atlas`,       lastModified: now, changeFrequency: "weekly",  priority: 0.95 },
+      { url: `${BASE}/instytucje`,        lastModified: now, changeFrequency: "monthly", priority: 0.8 },
       { url: `${BASE}/pro-bono`,          lastModified: now, changeFrequency: "monthly", priority: 0.85 },
       { url: `${BASE}/lexarena`,          lastModified: now, changeFrequency: "weekly",  priority: 0.95 },
       { url: `${BASE}/dla-firm`,          lastModified: now, changeFrequency: "monthly", priority: 0.7 },

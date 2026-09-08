@@ -270,6 +270,13 @@ export function zbudujStrumien(s: Sesja, opcje: OpcjeStrumienia = {}): ReadableS
           s.wywolan_modelu += 1;
         }
 
+        // Sugerowane pytania dalsze — cala lista z silnika, nie tylko pierwsza
+        // pozycja (§ 5.4 pkt 6). Piec sztuk to gorna granica jednego ekranu.
+        const pytaniaDalsze = (silnik.wynik?.dalej || [])
+          .map((x) => String(x).trim())
+          .filter(Boolean)
+          .slice(0, 5);
+
         if (!silnik.ok || !silnik.wynik) {
           wyslij({
             typ: "lex.blad", id_sesji: s.id, nr: 0, czas: teraz(),
@@ -292,6 +299,7 @@ export function zbudujStrumien(s: Sesja, opcje: OpcjeStrumienia = {}): ReadableS
               wariantowe,
               budzet_niepelny: budzetNiepelny,
               zastrzezenie: ZASTRZEZENIE,
+              pytania_dalsze: pytaniaDalsze,
               walidacja: { u2: "nieudana", poprawek, naruszenia: kontrola.naruszenia.map((x) => x.kod) },
             });
             wyslij({
@@ -311,6 +319,7 @@ export function zbudujStrumien(s: Sesja, opcje: OpcjeStrumienia = {}): ReadableS
               wariantowe,
               budzet_niepelny: budzetNiepelny,
               zastrzezenie: ZASTRZEZENIE,
+              pytania_dalsze: pytaniaDalsze,
               walidacja: { u2: "przeszla", poprawek },
             });
           }

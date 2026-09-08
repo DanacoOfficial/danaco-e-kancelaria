@@ -20,7 +20,9 @@ export async function generateMetadata({ params }: { params: Promise<{ akt: stri
   const w = wpisPoSlugu(akt);
   if (!w) return { title: "Nie znaleziono" };
   const n = jednostkaZSegmentu(artykul);
-  const czytelny = jednostkaCzytelnie(n);
+  // Postać z adresu („44(1)") nie niesie daszka, więc bez odtworzenia postaci
+  // kanonicznej tytuł strony pokazywał „Art. 44(1)" zamiast „Art. 44¹" (§ 7).
+  const czytelny = jednostkaCzytelnie(n, n.includes("(") ? n.replace(/\((\w+)\)/g, "^$1") : null);
   // Do indeksu wchodzi wyłącznie artykuł z jawnej listy w akcie z jawnej listy.
   const indeks = w.indeksowany && czyArtykulIndeksowany(akt, n);
   return {
@@ -45,11 +47,11 @@ export default async function StronaArtykulu({ params }: { params: Promise<{ akt
   if (!w) notFound();
   const n = jednostkaZSegmentu(artykul);
   if (!n) notFound();
-  const czytelny = jednostkaCzytelnie(n);
   // Postać kanoniczna numeru odtworzona z adresu: „505(37)” → „505^37”.
   // Baza podaje oznaczenie z numerem sklejonym, więc bez tego nagłówek
   // art. 505(37) wyglądałby jak nieistniejący art. 50537.
   const kanon = n.includes("(") ? n.replace(/\((\w+)\)/g, "^$1") : null;
+  const czytelny = jednostkaCzytelnie(n, kanon);
   const [art, metryka] = await Promise.all([
     pobierzArtykul(w.kluczBazy, n),
     pobierzMetryke(w.kluczBazy),

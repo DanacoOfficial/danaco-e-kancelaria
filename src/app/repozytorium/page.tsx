@@ -79,6 +79,36 @@ export default async function StronaRepozytorium({ searchParams }: Props) {
               <BramkaKonta sciezkaPowrotu={sciezkaPowrotu} />
             ) : (
               <>
+                {/* Wejścia do pozostałych zbiorów bazy. Bez nich komentarze,
+                    linie orzecznicze i klauzule były osiągalne wyłącznie przez
+                    kartę wyniku — z poziomu adresu nie prowadziło do nich nic. */}
+                <section className="mb-10">
+                  <h2 className="text-lg font-semibold mb-3">Zbiory bazy</h2>
+                  <ul className="grid sm:grid-cols-2 gap-3">
+                    {[
+                      { adres: "/repozytorium/drzewo", nazwa: "Drzewo aktów prawnych", opis: "Publikator → rocznik → akt, cała zawartość bazy." },
+                      { adres: "/repozytorium/orzecznictwo", nazwa: "Orzecznictwo", opis: "Dziedzina prawa → rodzaj sądu → sąd." },
+                      { adres: "/komentarze", nazwa: "Komentarze", opis: "Opracowania doktryny przy jednostkach redakcyjnych." },
+                      { adres: "/linie", nazwa: "Linie orzecznicze", opis: "Poglądy sądów zebrane w jednym zagadnieniu." },
+                      { adres: "/klauzule", nazwa: "Klauzule niedozwolone", opis: "Rejestr postanowień wzorców umów." },
+                      { adres: "/zagadnienia", nazwa: "Zagadnienia prawne", opis: "Wejście od strony dziedziny prawa." },
+                      { adres: "/slownik", nazwa: "Słownik bazy", opis: "Rodzaje sądów, stany aktów, branże, dziedziny." },
+                    ].map((w) => (
+                      <li key={w.adres}>
+                        <Link
+                          href={w.adres}
+                          className="block h-full rounded-2xl border border-[var(--color-border)] p-4 hover:border-[var(--color-brand-gold)] transition-colors"
+                        >
+                          <span className="block font-medium">{w.nazwa}</span>
+                          <span className="block text-sm text-[var(--color-text-secondary)] mt-1">
+                            {w.opis}
+                          </span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+
                 <form action="/repozytorium" method="get" role="search" className="mb-8">
                   <label htmlFor="q" className="block text-sm font-medium mb-2">
                     Szukaj jednostki redakcyjnej w całej bazie aktów

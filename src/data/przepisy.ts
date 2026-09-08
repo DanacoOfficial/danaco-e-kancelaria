@@ -146,10 +146,21 @@ export function jednostkaZSegmentu(segment: string): string {
   return czlony[0] + czlony.slice(1).map((c) => `(${c})`).join("");
 }
 
-/** Postać do wyświetlenia w tekście: „art. 505(37)" zamiast „art-505-37". */
+/**
+ * Postać do wyświetlenia w tekście: „art. 505³⁷" zamiast „art-505-37".
+ * § 7 zlecenia żąda indeksu górnego, a nie zapisu w nawiasie ani numeru
+ * sklejonego („50537"). Indeks nieliczbowy zostaje w nawiasie — cyfr górnych
+ * dla liter Unicode nie ma kompletu, a zapis w nawiasie jest jednoznaczny.
+ */
+const CYFRY_GORNE = "⁰¹²³⁴⁵⁶⁷⁸⁹";
+
 export function jednostkaCzytelnie(numer: string, numerKanon?: string | null): string {
   const zrodlo = numerKanon && numerKanon.includes("^") ? numerKanon : numer;
-  return String(zrodlo).replace(/\^(\w+)/g, "($1)");
+  return String(zrodlo).replace(/\^(\w+)/g, (_, indeks: string) =>
+    /^\d+$/.test(indeks)
+      ? [...indeks].map((c) => CYFRY_GORNE[Number(c)]).join("")
+      : `(${indeks})`,
+  );
 }
 
 /**

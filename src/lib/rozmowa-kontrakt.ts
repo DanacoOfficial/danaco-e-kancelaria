@@ -217,6 +217,12 @@ export interface RamkaAnaliza {
   budzet_niepelny: boolean;
   /** Stala tresc z kontraktu. Interfejs renderuje tym samym stopniem pisma co omowienie. */
   zastrzezenie: string;
+  /**
+   * Sugerowane pytania dalsze (§ 5.4 pkt 6 zlecenia: co najmniej trzy).
+   * Do 07.09.2026 silnik oddawal je w polu `dalej`, a interfejs brał z nich
+   * wylacznie pierwsze — jako sekcje „Co zawezi wynik". Reszta ginela.
+   */
+  pytania_dalsze: string[];
   walidacja: { u2: "przeszla" | "nieudana"; poprawek: number; naruszenia?: string[] };
 }
 

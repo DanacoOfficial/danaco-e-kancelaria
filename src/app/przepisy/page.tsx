@@ -53,6 +53,33 @@ export default function PrzepisyHub() {
             <ArrowRight size={18} className="text-[var(--color-brand-primary)] shrink-0" aria-hidden="true" />
           </Link>
 
+
+          {/* Wejścia do pozostałych zbiorów bazy — repozytorium jest drzewem
+              całej bazy, a nie listą sześciu kodeksów. */}
+          <section className="mb-10">
+            <h2 className="text-lg font-semibold mb-3">Cała baza Danaco LEX</h2>
+            <ul className="grid gap-3 sm:grid-cols-2">
+              {[
+                { adres: "/repozytorium/drzewo", nazwa: "Drzewo aktów prawnych", opis: "Publikator → rocznik → akt — cały zbiór, nie tylko kodeksy." },
+                { adres: "/repozytorium/orzecznictwo", nazwa: "Orzecznictwo", opis: "Dziedzina prawa → rodzaj sądu → sąd." },
+                { adres: "/komentarze", nazwa: "Komentarze", opis: "Opracowania doktryny przy artykułach." },
+                { adres: "/linie", nazwa: "Linie orzecznicze", opis: "Poglądy sądów w jednym zagadnieniu." },
+                { adres: "/klauzule", nazwa: "Klauzule niedozwolone", opis: "Rejestr postanowień wzorców umów." },
+                { adres: "/zagadnienia", nazwa: "Zagadnienia prawne", opis: "Wejście od strony dziedziny prawa." },
+              ].map((w) => (
+                <li key={w.adres}>
+                  <Link
+                    href={w.adres}
+                    className="block h-full rounded-2xl border border-[var(--color-border)] p-4 hover:border-[var(--color-brand-gold)] transition-colors"
+                  >
+                    <span className="block font-medium">{w.nazwa}</span>
+                    <span className="block text-sm text-[var(--color-text-muted)] mt-1">{w.opis}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+
           <ul className="grid gap-4 sm:grid-cols-2">
             {AKTY_PRZEPISOW.map((a) => (
               <li key={a.slug}>

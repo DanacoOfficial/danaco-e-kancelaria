@@ -51,6 +51,7 @@ interface Analiza {
   budzet_niepelny: boolean;
   zastrzezenie: string;
   walidacja: { u2: string; poprawek: number; naruszenia?: string[] };
+  pytania_dalsze?: string[];
 }
 
 const KOLEJNOSC_SEKCJI: Array<[keyof Analiza["sekcje"], string]> = [
@@ -483,6 +484,30 @@ export default function Rozmowa({
                 <p className="text-sm text-[var(--color-text-secondary)] mt-1.5 leading-relaxed">
                   Do omówienia nie weszła całość materiału — budżet sesji objął tylko część dokumentów.
                 </p>
+              )}
+
+              {/* Sugerowane pytania dalsze (§ 5.4 pkt 6). Klikniecie zadaje
+                  pytanie od nowa — rozmowa nie konczy sie slepym zaulkiem. */}
+              {(analiza.pytania_dalsze?.length ?? 0) > 0 && (
+                <div className="mt-4">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-[var(--color-text-muted)] mb-2">
+                    Pytania dalsze
+                  </p>
+                  <ul className="flex flex-wrap gap-2">
+                    {(analiza.pytania_dalsze ?? []).map((p) => (
+                      <li key={p}>
+                        <button
+                          type="button"
+                          disabled={pracuje}
+                          onClick={() => zacznij(p)}
+                          className="rounded-full border border-[var(--color-border-default)] px-3.5 py-1.5 text-sm text-[var(--color-text-secondary)] hover:border-[var(--color-brand-primary)] hover:text-[var(--color-text-primary)] transition-colors disabled:opacity-50"
+                        >
+                          {p}
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               )}
 
               {/* Różnica (c): zastrzeżenie tym samym stopniem pisma co omówienie. */}

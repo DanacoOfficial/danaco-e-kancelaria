@@ -1,28 +1,24 @@
 import { NextRequest, NextResponse } from "next/server";
 import { czyZalogowany } from "@/lib/sesja";
+import {
+  WYSZUKIWARKA,
+  policzWywolanie,
+  zapiszZuzycie,
+  znacznikUslugi,
+} from "@/lib/uslugi-ai";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 /**
- * Jednolity ksztalt bledu dla calego modulu przepisow: zawsze `ok`, `error`
- * (zdanie dla czlowieka) i `kod` (staly identyfikator dla klienta). Do
- * 05.09.2026 trzy trasy tego modulu odpowiadaly trzema roznymi ksztaltami,
- * wiec interfejs nie mial po czym rozpoznac przyczyny inaczej niz po tresci
- * komunikatu.
+ * Omówienie wyników należy do USŁUGI WYSZUKIWARKI (§ 5.2): model Sonnet 5,
+ * limit odpowiedzi 500 tokenów, własny klucz, własny licznik zużycia i własny
+ * dziennik. Usługa analizy prawnej pracuje obok, na osobnej trasie i osobnym
+ * kluczu — te dwa potoki nie stykają się w żadnym punkcie tego pliku.
  */
 function blad(kod: string, komunikat: string, status: number) {
   return NextResponse.json({ ok: false, error: komunikat, kod }, { status });
 }
-
-// Omowienie idzie do Workera, a nie do silnika CLI. Silnik uruchamia Claude Code
-// na kazde wywolanie i sam start przekracza limit 45 s przeznaczony na omowienie
-// — sprawdzone 03.09.2026: osiem trafien konczylo sie kodem przekroczony_czas.
-// Wywolanie Haiku wprost odpowiada w okolo trzy sekundy.
-const WORKER_URL = process.env.WORKER_URL || "https://api.e-kancelaria.app";
-const OKNO_MS = 60_000;
-const LIMIT = 10;
-const ruch = new Map<string, number[]>();
 
 function adres(req: NextRequest): string {
   // nginx wpisuje X-Real-IP z adresu polaczenia; pierwszy element X-Forwarded-For
@@ -37,30 +33,24 @@ function adres(req: NextRequest): string {
 interface Trafienie { typ: string; etykieta: string; migawka: string }
 
 export async function POST(req: NextRequest) {
+  const start = Date.now();
   const origin = req.headers.get("origin") || "";
   const wlasny = process.env.NEXT_PUBLIC_SITE_URL || "https://e-kancelaria.app";
   if (origin && !origin.startsWith(wlasny)) {
-    // Ochrona przed zadaniem z obcej witryny. Odpowiedz czyta program, a nie
-    // czlowiek — stad kod maszynowy obok zdania. Slownik kodow wspolny z
-    // trasami szukania i doczytu orzeczenia.
     return blad("niedozwolone_zrodlo", "Niedozwolone żądanie", 403);
   }
 
-  // Omowienie uruchamia model na tresci podanej przez zadajacego. Bramka konta
-  // stoi tu tak samo jak na trasach szukania i doczytu orzeczenia — inaczej ten
-  // jeden punkt dostepowy byl otwarty dla kazdego.
+  // Bramka konta stoi tu tak samo jak na trasach szukania i doczytu orzeczenia.
   if (!(await czyZalogowany())) {
     return blad("wymagane_konto", "Asystent bazy wymaga konta", 401);
   }
 
   const ip = adres(req);
-  const teraz = Date.now();
-  const wpisy = (ruch.get(ip) || []).filter((tt) => teraz - tt < OKNO_MS);
-  if (wpisy.length >= LIMIT) {
+  const stan = policzWywolanie(WYSZUKIWARKA, ip);
+  if (stan.przekroczony) {
+    await zapiszZuzycie(WYSZUKIWARKA, { trasa: "/api/przepisy/asystent", kod: "za_duzo_zapytan", stan });
     return blad("za_duzo_zapytan", "Za dużo pytań. Odczekaj chwilę.", 429);
   }
-  wpisy.push(teraz);
-  ruch.set(ip, wpisy);
 
   let body: { zapytanie?: string; trafienia?: unknown };
   try {
@@ -82,29 +72,52 @@ export async function POST(req: NextRequest) {
       }))
     : [];
 
-  const sekret = process.env.WORKER_SECRET;
-  if (!sekret) {
+  if (!WYSZUKIWARKA.sekret) {
+    await zapiszZuzycie(WYSZUKIWARKA, { trasa: "/api/przepisy/asystent", kod: "brak_klucza", stan });
     return blad("asystent_niedostepny", "Asystent chwilowo niedostępny", 503);
   }
 
   const przerwij = new AbortController();
   const zegar = setTimeout(() => przerwij.abort(), 30_000);
   try {
-    const res = await fetch(`${WORKER_URL}/internal/lex-omowienie`, {
+    const res = await fetch(`${WYSZUKIWARKA.adres}/internal/lex-omowienie`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "X-Worker-Secret": sekret,
+        "X-Worker-Secret": WYSZUKIWARKA.sekret,
+        "X-Danaco-Usluga": WYSZUKIWARKA.nazwa,
       },
-      body: JSON.stringify({ zapytanie, trafienia }),
+      // Model i limit odpowiedzi jadą w ładunku, żeby odbiorca nie musiał ich
+      // zgadywać z adresu trasy. Limit 500 tokenów obowiązuje TYLKO tu.
+      body: JSON.stringify({ zapytanie, trafienia, ...znacznikUslugi(WYSZUKIWARKA) }),
       signal: przerwij.signal,
     });
     const dane = (await res.json().catch(() => ({}))) as { ok?: boolean; omowienie?: string };
     if (!res.ok || !dane.ok || !dane.omowienie) {
+      await zapiszZuzycie(WYSZUKIWARKA, {
+        trasa: "/api/przepisy/asystent",
+        kod: `odmowa_${res.status}`,
+        czasMs: Date.now() - start,
+        stan,
+      });
       return blad("asystent_niedostepny", "Asystent chwilowo niedostępny", 503);
     }
+    await zapiszZuzycie(WYSZUKIWARKA, {
+      trasa: "/api/przepisy/asystent",
+      kod: "ok",
+      czasMs: Date.now() - start,
+      znakowWejscia: zapytanie.length,
+      znakowOdpowiedzi: dane.omowienie.length,
+      stan,
+    });
     return NextResponse.json({ ok: true, odpowiedz: dane.omowienie });
   } catch {
+    await zapiszZuzycie(WYSZUKIWARKA, {
+      trasa: "/api/przepisy/asystent",
+      kod: "przekroczony_czas",
+      czasMs: Date.now() - start,
+      stan,
+    });
     return blad("przekroczony_czas", "Asystent nie odpowiedział na czas", 504);
   } finally {
     clearTimeout(zegar);

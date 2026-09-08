@@ -5,6 +5,47 @@ import { BASE_PLANS, PREMIUM_PLAN } from "@/data/plans";
 
 export const runtime = "nodejs";
 
+
+/**
+ * Przekazanie zdarzenia Stripe do Workera podpisem HMAC. Zwraca `true`, gdy
+ * Worker potwierdził przyjęcie. Trzy próby z narastającą przerwą.
+ */
+async function przekazDoWorkera(ladunek: string, typ: string): Promise<boolean> {
+  const workerSecret = process.env.WORKER_SECRET;
+  if (!workerSecret) {
+    console.error("Webhook: brak WORKER_SECRET — zdarzenie", typ);
+    return false;
+  }
+  const workerUrl = process.env.WORKER_URL || "https://api.e-kancelaria.app";
+  for (let proba = 1; proba <= 3; proba++) {
+    try {
+      const kontroler = new AbortController();
+      const zegar = setTimeout(() => kontroler.abort(), 10_000);
+      const timestamp = Math.floor(Date.now() / 1000).toString();
+      const signature = createHmac("sha256", workerSecret)
+        .update(`${timestamp}.${ladunek}`, "utf8")
+        .digest("hex");
+      const res = await fetch(`${workerUrl}/webhook`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-Worker-Timestamp": timestamp,
+          "X-Worker-Signature": signature,
+        },
+        body: ladunek,
+        signal: kontroler.signal,
+      });
+      clearTimeout(zegar);
+      if (res.ok) return true;
+      console.error(`Webhook ${typ}: Worker odpowiedział ${res.status} (próba ${proba}/3)`);
+    } catch (blad) {
+      console.error(`Webhook ${typ}: przekazanie nieudane (próba ${proba}/3)`, blad);
+    }
+    if (proba < 3) await new Promise((r) => setTimeout(r, proba * 1000));
+  }
+  return false;
+}
+
 export async function POST(request: NextRequest) {
   const body = await request.text();
   const sig = request.headers.get("stripe-signature");
@@ -29,10 +70,33 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Nieprawidłowy JSON" }, { status: 400 });
   }
 
-  const HANDLED_EVENTS = ["checkout.session.completed"];
+  // Zdarzenie zakupu pakietu — po nim rusza analiza sprawy, więc nieudane
+  // przekazanie musi skończyć się kodem 5xx (Stripe ponawia przez trzy doby).
+  const ZAKUP = "checkout.session.completed";
+  // Cykl życia subskrypcji (§ 8): utworzenie, odnowienie, wygaśnięcie,
+  // nieudana płatność, rezygnacja i koniec okresu bezpłatnego. Do 07.09.2026
+  // te zdarzenia odpadały na białej liście i ginęły bez śladu — Stripe dostawał
+  // `handled: false`, a stan konta nigdy się nie zmieniał.
+  const SUBSKRYPCJA = [
+    "customer.subscription.created",
+    "customer.subscription.updated",
+    "customer.subscription.deleted",
+    "customer.subscription.trial_will_end",
+    "invoice.payment_succeeded",
+    "invoice.payment_failed",
+    "invoice.paid",
+  ];
 
-  if (!HANDLED_EVENTS.includes(event.type)) {
+  if (event.type !== ZAKUP && !SUBSKRYPCJA.includes(event.type)) {
     return NextResponse.json({ received: true, handled: false });
+  }
+
+  if (SUBSKRYPCJA.includes(event.type)) {
+    // Zdarzenia subskrypcji przekazujemy tym samym podpisanym kanałem, ale
+    // nieudane przekazanie kończymy kodem 200: subskrypcja nie blokuje żadnej
+    // pracy w toku, a lawina ponowień Stripe zajęłaby kanał zakupu pakietu.
+    const przekazane = await przekazDoWorkera(body, event.type);
+    return NextResponse.json({ received: true, handled: przekazane, typ: event.type });
   }
 
   if (event.type === "checkout.session.completed") {

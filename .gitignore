@@ -49,3 +49,7 @@ serwis/dzienniki/
 budowa/witryna/
 budowa/e-kancelaria/
 
+
+# Surowe dane audytu (adresy IP, pełne HTML) — poza repozytorium
+dokumentacja/audyt-seo-20260910/surowe/
+logi/

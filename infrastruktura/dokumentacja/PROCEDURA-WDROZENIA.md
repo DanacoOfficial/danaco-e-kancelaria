@@ -14,33 +14,28 @@ mark: Danaco Core CRS
 
 ## Witryna
 
-Zrodla: `danaco-web:/srv/danaco/budowa-ekancelaria/e-kancelaria` (git). Nigdy nie edytowac w `/srv/e-kancelaria/current` ani w `releases/*` — to katalogi wydan i zmiana przepadnie.
+> **Aktualizacja 10.09.2026 (scalenie repozytoriów):** ścieżki `/srv/danaco/budowa-ekancelaria/…`
+> i `/srv/e-kancelaria/…` nie istnieją. Źródła witryny: `/srv/danaco/e-kancelaria/aplikacja/`
+> (repozytorium główne), wydania: `/srv/danaco/e-kancelaria/serwis/releases/`, dowiązania
+> `serwis/current` i `serwis/prev`. Wydanie wykonuje skrypt `skrypty/wdroz-witryne.sh`.
+
+Zrodla: `danaco-web:/srv/danaco/e-kancelaria/aplikacja` (repozytorium główne). Nigdy nie edytowac w `serwis/current` ani w `serwis/releases/*` — to katalogi wydan i zmiana przepadnie.
 
 ```bash
-cd /srv/danaco/budowa-ekancelaria/e-kancelaria
-npx tsc --noEmit          # musi przejsc bez wyjscia
-npm run kontrola:tokeny   # brama: wartosci wpisanych wprost nie moze przybywac
-npm run build             # oczekiwane "Compiled successfully"
-
-Z=/srv/danaco/budowa-ekancelaria/e-kancelaria
-W=/srv/e-kancelaria/releases/$(date +%Y-%m-%d)-<nazwa>
-sudo rm -rf "$W"; sudo mkdir -p "$W"
-sudo cp -r "$Z/.next/standalone/." "$W/"
-sudo mkdir -p "$W/.next"
-sudo cp -r "$Z/.next/static" "$W/.next/static"
-sudo cp -r "$Z/public" "$W/public"
-sudo rm -f "$W/.env.production"          # zmienne podaje usluga, nie wydanie
-sudo chown -R ekancelaria:ekancelaria "$W"
-
-sudo ln -sfn "$W" /srv/e-kancelaria/current
-sudo systemctl restart e-kancelaria
+cd /srv/danaco/e-kancelaria
+skrypty/wdroz-witryne.sh                          # podgląd kroków, niczego nie zmienia
+skrypty/wdroz-witryne.sh --proba                  # budowa + instancja próbna 127.0.0.1:4001
+skrypty/wdroz-witryne.sh --wykonaj <nazwa>        # wydanie serwis/releases/<data>-<nazwa>, plik WYDANIE z SHA
+skrypty/wdroz-witryne.sh --wycofaj                # current -> prev, restart usługi
 ```
 
-Zapis w gicie robic **przed** budowa, osobnym zapisem na kazda grupe zmian.
+Zapis w gicie robic **przed** budowa, osobnym zapisem na kazda grupe zmian — skrypt odmawia wydania,
+gdy `aplikacja/` ma niezapisane zmiany. Każde wydanie ma plik `WYDANIE` (commit, gałąź, czas UTC):
+na produkcji zawsze wiadomo, który kod działa.
 
 **Dwa pliki srodowiska, dwie role.** Zmienne `NEXT_PUBLIC_*` sa wtapiane w budowe ze `.env.production` w drzewie zrodel
-(`/srv/danaco/budowa-ekancelaria/e-kancelaria/.env.production` — m.in. `NEXT_PUBLIC_GOOGLE_ADS_ID`); zmienne serwerowe usluga
-czyta w czasie dzialania z `/srv/e-kancelaria/.env.production` (`EnvironmentFile` jednostki). Nowa zmienna publiczna bez wpisu
+(`/srv/danaco/e-kancelaria/aplikacja/.env.production` — m.in. `NEXT_PUBLIC_GOOGLE_ADS_ID`); zmienne serwerowe usluga
+czyta w czasie dzialania z `/srv/danaco/e-kancelaria/serwis/.env.production` (`EnvironmentFile` jednostki). Nowa zmienna publiczna bez wpisu
 w pliku zrodel nie trafi do wydania mimo poprawnego wpisu w pliku uslugi. Oba pliki poza gitem.
 
 ## Kontrola powdrozeniowa — lista zamknieta
@@ -56,10 +51,11 @@ Do tego: tla i ikona w `public/` musza byc zgodne z plikami w `/var/www/e-kancel
 
 ## Worker
 
-Zrodla: `danaco-web:~/naprawa-worker/lexai-worker` (git od 02.09.2026).
+Zrodla: `danaco-web:/srv/danaco/e-kancelaria/worker` (repozytorium główne; do 10.09.2026 osobne repozytorium w `~/naprawa-worker/lexai-worker`).
+Zależności (`node_modules`) instaluje się w `worker/` przed pierwszym wdrożeniem: `npm ci`.
 
 ```bash
-cd ~/naprawa-worker/lexai-worker
+cd /srv/danaco/e-kancelaria/worker
 npx tsc --noEmit
 CLOUDFLARE_API_TOKEN=<token roboczy> \
 CLOUDFLARE_ACCOUNT_ID=c3deb1c3e1edbbc79a9dc39dc470e5e3 \
@@ -78,15 +74,17 @@ Wdrozenie Workera **nie koliduje** z wydaniem witryny — mozna je robic niezale
 
 ## Sprzatanie wydan
 
-Kazde wdrozenie tworzy katalog w `releases/` po ~30-90 MB (z `node_modules`). Przy
-serii wdrozen jednego dnia katalog rosnie do gigabajtow i puchnie kopia zapasowa.
-Po potwierdzeniu, ze biezace wydanie dziala, usun posrednie — zachowujac cztery:
+Kazde wdrozenie tworzy katalog w `serwis/releases/` po ~110-150 MB (z `node_modules`).
+**Usuwanie wydań wymaga zgody Operatora** (decyzja z 10.09.2026: pozostałości usuwane wyłącznie
+po osobnej zgodzie). Po jej uzyskaniu, gdy bieżące wydanie działa, usun posrednie — zachowujac cztery:
 
 ```bash
-BIEZACE=$(sudo readlink /srv/e-kancelaria/current | xargs basename)
-ZACHOWAJ="live prev $BIEZACE <jedno-poprzednie>"
-for d in $(sudo ls -1 /srv/e-kancelaria/releases/); do
-  case " $ZACHOWAJ " in *" $d "*) ;; *) sudo rm -rf "/srv/e-kancelaria/releases/$d";; esac
+S=/srv/danaco/e-kancelaria/serwis
+BIEZACE=$(readlink -f $S/current | xargs basename)
+POPRZEDNIE=$(readlink -f $S/prev | xargs basename)
+ZACHOWAJ="live $POPRZEDNIE $BIEZACE"
+for d in $(ls -1 $S/releases/); do
+  case " $ZACHOWAJ " in *" $d "*) ;; *) sudo rm -rf "$S/releases/$d";; esac
 done
 ```
 
@@ -96,7 +94,10 @@ zmian. Zostaw tez `prev`, biezace i jedno poprzednie wydanie.
 ## Wycofanie
 
 ```bash
-sudo ln -sfn /srv/e-kancelaria/releases/live /srv/e-kancelaria/current   # stan z 29.07
+cd /srv/danaco/e-kancelaria
+skrypty/wdroz-witryne.sh --wycofaj                                   # current -> prev (poprzednie wydanie)
+# stan sprzed wszystkich zmian (29.07):
+sudo ln -sfn /srv/danaco/e-kancelaria/serwis/releases/live /srv/danaco/e-kancelaria/serwis/current
 sudo systemctl restart e-kancelaria
 ```
 

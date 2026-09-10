@@ -1,0 +1,55 @@
+{
+  "metryka": {
+    "opracowanie": "Stany widoku — brzmienie komunikatów",
+    "tablica": "A · 06",
+    "zasada": "Przyczyna i naprawa w jednym zdaniu. Bez wykrzykników, bez przeprosin, bez wersalików."
+  },
+  "pusty": [
+    {"widok": "Moje sprawy", "naglowek": "Nie masz jeszcze spraw",
+     "tresc": "Pierwsza analiza zajmuje około dwóch minut.", "dzialanie": "Rozpocznij analizę"},
+    {"widok": "Wyniki wyszukiwania", "naglowek": "Brak wyników dla tego zapytania",
+     "tresc": "Spróbuj krótszej frazy albo wybierz kategorię sprawy z listy.", "dzialanie": "Zobacz kategorie"},
+    {"widok": "Pliki sprawy", "naglowek": "Nie dodano dokumentów",
+     "tresc": "Analiza bez dokumentu jest możliwa, ale mniej dokładna.", "dzialanie": "Wgraj dokument"},
+    {"widok": "Historia płatności", "naglowek": "Brak płatności",
+     "tresc": "Rozliczenia pojawią się tu po pierwszej opłaconej analizie.", "dzialanie": null}
+  ],
+  "bledu": [
+    {"kod": "platnosc-odrzucona", "naglowek": "Płatność nie doszła do skutku",
+     "tresc": "Bank odrzucił transakcję. Dane zgłoszenia są zachowane — spróbuj ponownie lub napisz na support@e-kancelaria.app.",
+     "dzialanie": "Ponów płatność", "waga": "blokujaca"},
+    {"kod": "plik-za-duzy", "naglowek": "Plik jest za duży",
+     "tresc": "Maksymalny rozmiar to 20 MB. Zmniejsz rozdzielczość skanu albo podziel dokument na części.",
+     "dzialanie": "Wybierz inny plik", "waga": "blokujaca"},
+    {"kod": "plik-nieobslugiwany", "naglowek": "Nieobsługiwany format pliku",
+     "tresc": "Przyjmujemy PDF, JPG i PNG. Dokument z edytora tekstu zapisz jako PDF przed wgraniem.",
+     "dzialanie": "Wybierz inny plik", "waga": "blokujaca"},
+    {"kod": "analiza-opoznienie", "naglowek": "Analiza trwa dłużej niż zwykle",
+     "tresc": "Przy dużym obciążeniu wynik może zająć do 30 minut. Trafi na Twój adres e-mail także wtedy, gdy zamkniesz tę stronę.",
+     "dzialanie": null, "waga": "ostrzezenie"},
+    {"kod": "sesja-wygasla", "naglowek": "Ta strona jest nieaktualna",
+     "tresc": "Zgłoszenie zostało już opłacone w innej karcie. Otwórz sprawę z linku w wiadomości e-mail.",
+     "dzialanie": "Otwórz sprawę", "waga": "blokujaca"},
+    {"kod": "polaczenie", "naglowek": "Brak połączenia z serwerem",
+     "tresc": "Wpisane dane są zachowane w tej karcie. Sprawdź połączenie i spróbuj ponownie za chwilę.",
+     "dzialanie": "Spróbuj ponownie", "waga": "blokujaca"}
+  ],
+  "oczekiwania": {
+    "naglowek": "Analiza w toku",
+    "etapy": [
+      {"nr": 1, "nazwa": "Odczyt dokumentów", "opis": "Rozpoznajemy treść i typ pisma."},
+      {"nr": 2, "nazwa": "Sprawdzanie orzecznictwa", "opis": "Szukamy wyroków w sprawach o tym samym stanie faktycznym."},
+      {"nr": 3, "nazwa": "Ocena podstaw", "opis": "Ustalamy, które zarzuty mają oparcie w przepisach."},
+      {"nr": 4, "nazwa": "Przygotowanie pisma", "opis": "Składamy sprzeciw w PDF i DOCX."}
+    ],
+    "zapewnienie": "Wynik trafi też na Twój adres e-mail. Możesz zamknąć tę stronę.",
+    "po_przekroczeniu": "Mija już {minuty} minut. Jeśli w ciągu 30 minut nie dostaniesz wyniku, napisz na support@e-kancelaria.app — zwrócimy opłatę."
+  },
+  "zakazane": [
+    {"zle": "Ups! Coś poszło nie tak 😕", "czemu": "Nie podaje przyczyny, nie mówi co robić, ton nieadekwatny do stawki."},
+    {"zle": "Wystąpił błąd o kodzie 500.", "czemu": "Kod serwera nie jest informacją dla użytkownika."},
+    {"zle": "Przepraszamy za niedogodności.", "czemu": "Przeprosiny zamiast naprawy. Zajmują miejsce, którego potrzebuje instrukcja."},
+    {"zle": "Twoja sesja wygasła. Zaloguj się ponownie.", "czemu": "Serwis nie prowadzi kont z logowaniem — komunikat opisuje nieistniejący mechanizm."},
+    {"zle": "Nie udało się przetworzyć żądania.", "czemu": "Język systemu, nie języka sprawy. Użytkownik nie wysyłał żądania, tylko wgrywał nakaz."}
+  ]
+}

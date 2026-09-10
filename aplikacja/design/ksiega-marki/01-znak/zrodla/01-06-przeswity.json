@@ -1,0 +1,32 @@
+{
+ "polozenie_najwezszego": {
+  "x_j": 35.92,
+  "y_j": 38.61
+ },
+ "obraz_px": 1792,
+ "px_na_jednostke": 35.7,
+ "kanalow_wewnetrznych": 1657,
+ "najwezszy_przeswit_px": 48.0,
+ "najwezszy_przeswit_j": 1.345,
+ "mediana_przeswitu_j": 10.365,
+ "udzial_farby": 24.6,
+ "grubosc_obrysu_j": 2.2,
+ "w_milimetrach": {
+  "4.19 mm": {
+   "najwezszy_przeswit_mm": 0.112,
+   "obrys_mm": 0.184
+  },
+  "8 mm": {
+   "najwezszy_przeswit_mm": 0.214,
+   "obrys_mm": 0.351
+  },
+  "12 mm": {
+   "najwezszy_przeswit_mm": 0.322,
+   "obrys_mm": 0.526
+  },
+  "20 mm": {
+   "najwezszy_przeswit_mm": 0.536,
+   "obrys_mm": 0.876
+  }
+ }
+}

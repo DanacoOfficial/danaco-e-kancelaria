@@ -1,0 +1,51 @@
+{
+ "gestosc": [
+  {"nazwa": "zwarta", "wiersz": 40, "pismo": 13, "wnetrze": 8,
+   "gdzie": "Lista spraw w panelu, gdzie liczy się liczba wierszy naraz."},
+  {"nazwa": "podstawowa", "wiersz": 48, "pismo": 14, "wnetrze": 12,
+   "gdzie": "Domyślna. Tabela porównania, wykaz dokumentów, historia sprawy."},
+  {"nazwa": "swobodna", "wiersz": 64, "pismo": 16, "wnetrze": 16,
+   "gdzie": "Tabela z dwuwierszową komórką: nazwa i opis pod spodem."}
+ ],
+ "wyrownanie": [
+  {"rodzaj": "Tekst", "jak": "do lewej", "dlaczego": "Oko wraca zawsze w to samo miejsce."},
+  {"rodzaj": "Liczba, kwota, procent", "jak": "do prawej, cyfry tabelaryczne",
+   "dlaczego": "Rząd wielkości widać z odległości — 99 i 449 kończą się w jednej osi."},
+  {"rodzaj": "Data", "jak": "do lewej, format 26.04.2026",
+   "dlaczego": "Data czyta się jak tekst, a stała długość i tak ją wyrównuje."},
+  {"rodzaj": "Znacznik jest/nie ma", "jak": "wyśrodkowany, z tekstem dla czytnika",
+   "dlaczego": "To jedyny przypadek, w którym środek ma sens — komórka niesie jeden symbol."},
+  {"rodzaj": "Działanie", "jak": "do prawej, ostatnia kolumna",
+   "dlaczego": "Przycisk stoi tam, gdzie kończy się czytanie wiersza."}
+ ],
+ "przewijanie": [
+  {"szerokosc": "od 1024 px", "zachowanie": "Cała tabela mieści się w kolumnie treści.",
+   "kolumna": "Pierwsza kolumna zwykła."},
+  {"szerokosc": "768–1023 px", "zachowanie": "Tabela przewija się w poziomie w swoim pojemniku.",
+   "kolumna": "Pierwsza kolumna przyklejona do lewej, z cieniem po prawej stronie."},
+  {"szerokosc": "poniżej 768 px", "zachowanie": "Tabela zamienia się w listę kart — jedna karta na wiersz.",
+   "kolumna": "Nazwa funkcji staje się tytułem karty, kolumny stają się parami etykieta–wartość."}
+ ],
+ "puste": [
+  {"stan": "Brak danych", "znak": "—", "tekst_dla_czytnika": "brak danych",
+   "kiedy": "Wartości nie znamy. Różnica wobec zera jest istotna."},
+  {"stan": "Nie dotyczy", "znak": "·", "tekst_dla_czytnika": "nie dotyczy",
+   "kiedy": "Wiersz nie ma sensu w tej kolumnie."},
+  {"stan": "Nie ma w pakiecie", "znak": "krzyżyk", "tekst_dla_czytnika": "nie ma",
+   "kiedy": "Świadome wykluczenie. Nigdy pusta komórka."},
+  {"stan": "Jest w pakiecie", "znak": "znacznik", "tekst_dla_czytnika": "jest",
+   "kiedy": "Świadome włączenie."},
+  {"stan": "Wartość zerowa", "znak": "0", "tekst_dla_czytnika": "zero",
+   "kiedy": "Zero to liczba, nie brak. Pisze się cyfrą."}
+ ],
+ "zasady": [
+  "Znaczenie komórki nie może zależeć od obecności rysunku. Każdy znacznik ma tekst — choćby widoczny tylko dla czytnika.",
+  "Pusta komórka nie znaczy nic. Brak, wykluczenie i zero to trzy różne stany i mają trzy różne zapisy.",
+  "Każdy nagłówek ma scope. Tabela ma caption albo aria-label.",
+  "Liczby do prawej, w cyfrach tabelarycznych. Tekst do lewej.",
+  "Wysokość wiersza pochodzi ze skali gęstości, nie z treści.",
+  "Tabela szersza niż pojemnik przewija się sama, nie razem ze stroną, a jej pierwsza kolumna zostaje na miejscu.",
+  "Poniżej 768 px tabela porównawcza staje się listą kart. Siedem kolumn na telefonie to nie jest tabela.",
+  "Element przyklejony w tabeli kotwiczy się pod paskiem górnym, nie na zerze (tablica B · 06)."
+ ]
+}

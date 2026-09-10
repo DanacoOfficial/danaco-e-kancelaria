@@ -1,0 +1,37 @@
+{
+ "zrodlo": "Wszystkie liczby i podstawy prawne pochodzą ze strony /przyklad-analizy serwisu e-kancelaria.app, odczytanej 3 września 2026. Rozdział nie wprowadza własnych ustaleń prawnych — pokazuje, jak rysować te, które produkt już podaje.",
+ "termin": {
+  "tytul": "Sprzeciw od nakazu zapłaty",
+  "podstawa": "art. 503 § 1 KPC",
+  "dni": 14,
+  "doreczenie": "12.04.2026",
+  "uplyw": "26.04.2026",
+  "dzis": "24.04.2026",
+  "pozostalo": 2
+ },
+ "przedawnienie": {
+  "tytul": "Bieg przedawnienia roszczenia",
+  "podstawa": "art. 118 KC w zw. z art. 120 § 1 KC",
+  "lat": 3,
+  "uwaga_o_koncu_roku": "Termin liczony od wymagalności; przerwanie biegu następuje w przypadkach z art. 123 § 1 KC.",
+  "punkty": [
+   {"etykieta": "Wymagalność raty", "rok": 2016, "udzial": 0.0, "rodzaj": "start"},
+   {"etykieta": "Cesja wierzytelności", "rok": 2018, "udzial": 0.42, "rodzaj": "zdarzenie",
+    "uwaga": "art. 509 § 1 KC — cesja nie przerywa biegu"},
+   {"etykieta": "Upływ terminu 3 lat", "rok": 2019, "udzial": 1.0, "rodzaj": "koniec"},
+   {"etykieta": "Pozew", "rok": 2026, "udzial": 1.0, "rodzaj": "po", "uwaga": "siedem lat po upływie"}
+  ]
+ },
+ "argumenty": [
+  {"teza": "Roszczenie przedawnione", "waga": "silny", "podstawa": "art. 118 KC"},
+  {"teza": "Brak dowodu zawiadomienia o cesji", "waga": "silny", "podstawa": "art. 512 KC"},
+  {"teza": "Ciężar dowodu po stronie powoda", "waga": "średni", "podstawa": "art. 6 KC"},
+  {"teza": "Braki formalne pozwu", "waga": "formalny", "podstawa": "art. 128 § 1 KPC"}
+ ],
+ "koszty": [
+  {"nazwa": "Kancelaria stacjonarna", "kwota": 500, "jednostka": "zł", "rodzaj": "odniesienie"},
+  {"nazwa": "Pakiet Standard", "kwota": 179, "jednostka": "zł", "rodzaj": "produkt"},
+  {"nazwa": "Pakiet Basic", "kwota": 99, "jednostka": "zł", "rodzaj": "produkt"},
+  {"nazwa": "Demo", "kwota": 0, "jednostka": "zł", "rodzaj": "produkt"}
+ ]
+}

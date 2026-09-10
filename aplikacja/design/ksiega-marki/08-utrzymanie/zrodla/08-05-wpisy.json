@@ -1,0 +1,197 @@
+{
+ "zasada": "Rejestr istnieje po to, żeby za rok dało się odpowiedzieć na pytanie „dlaczego księga mówi akurat to”. Każdy wpis ma datę, rodzaj, powód i skutek. Wpis bez powodu jest nieważny — a odstępstwo bez wpisu jest błędem, nie odstępstwem.",
+ "rodzaje": [
+  {
+   "klucz": "wlasciciel",
+   "nazwa": "Decyzja właściciela marki",
+   "opis": "Rozstrzygnięcie, którego nie da się wyprowadzić z pomiaru. Wiąże księgę."
+  },
+  {
+   "klucz": "pomiar",
+   "nazwa": "Ustalenie z pomiaru",
+   "opis": "Wniosek z liczby. Zmienia się, gdy zmieni się liczba."
+  },
+  {
+   "klucz": "blad",
+   "nazwa": "Błąd wykonawcy",
+   "opis": "Pomyłka po mojej stronie, znaleziona i naprawiona. Zostaje w rejestrze, żeby nie wróciła."
+  },
+  {
+   "klucz": "otwarte",
+   "nazwa": "Do rozstrzygnięcia",
+   "opis": "Czeka na decyzję albo na pracę zespołu produktowego."
+  }
+ ],
+ "wpisy": [
+  {
+   "nr": 1,
+   "data": "2026-09-03",
+   "rodzaj": "wlasciciel",
+   "stan": "obowiązuje",
+   "tytul": "Znak występuje bez kafla we wszystkich materiałach",
+   "powod": "Polecenie właściciela marki. Kafel i podświetlenie pojawiały się tam, gdzie znak nie miał kontrastu — obejście, nie rozwiązanie.",
+   "skutek": "Zastępuje rozdz. 8.3 księgi znaku. Katalog naruszeń traci pozycję o sygnecie bez kafla na kremie, zyskuje zakaz dokładania kafla, apli i poświaty pod znakiem.",
+   "gdzie": "C · 01"
+  },
+  {
+   "nr": 2,
+   "data": "2026-09-03",
+   "rodzaj": "pomiar",
+   "stan": "obowiązuje",
+   "tytul": "Na podłożach jasnych znak używa złota 700, nie złota 500",
+   "powod": "Złoto 500 na kremie daje 2,86 : 1. Po usunięciu kafla znak stoi wprost na kremie, więc barwa musi przejść próg sama.",
+   "skutek": "Warianty jasne: rama i litera „e” w złocie 700 (4,74 / 4,20 / 4,43 : 1), litera „k” w zieleni 700. Wariant ciemny bez zmian — złoto 500 na atramencie daje 5,31 : 1.",
+   "gdzie": "C · 01, B · 02"
+  },
+  {
+   "nr": 3,
+   "data": "2026-09-03",
+   "rodzaj": "pomiar",
+   "stan": "obowiązuje",
+   "tytul": "Minimum ekranowe znaku pozostaje 24 px",
+   "powod": "Pomiar obrysu daje granicę 22,82 px. Wartość z tabeli 7.1 księgi znaku jest zatem potwierdzona i lekko zapasowa.",
+   "skutek": "Tabela 7.1 zostaje bez zmian. Do księgi wchodzi wyprowadzenie tej liczby, żeby nie trzeba było jej przyjmować na wiarę.",
+   "gdzie": "C · 01"
+  },
+  {
+   "nr": 4,
+   "data": "2026-09-03",
+   "rodzaj": "blad",
+   "stan": "naprawione",
+   "tytul": "Błędna podstawa prawna sprzeciwu w materiałach roboczych",
+   "powod": "W mapie terminów wpisałem art. 505 § 1 KPC. Strona /przyklad-analizy samego serwisu podaje art. 503 § 1 KPC, a dla postępowania elektronicznego art. 505³⁷ § 1 KPC.",
+   "skutek": "Poprawione w koncepcie kampanii, wzorcu pisma i wzorcu analizy; pliki do druku przebudowane. Reguła: podstawy prawne w materiałach pochodzą wyłącznie z treści produktu, nigdy z pamięci.",
+   "gdzie": "V · 5.2, VI · 6.2, VII · 7.3"
+  },
+  {
+   "nr": 5,
+   "data": "2026-09-03",
+   "rodzaj": "blad",
+   "stan": "naprawione",
+   "tytul": "Ścieżka zgłoszenia opisana jako pięcioetapowa",
+   "powod": "Przyjąłem pięć kroków bez sprawdzenia. Produkcja podaje „Krok 1 z 3”.",
+   "skutek": "Tablica A · 04 poprawiona, teka przebudowana. Reguła: liczba kroków pochodzi ze wskaźnika postępu, nie z projektu.",
+   "gdzie": "A · 04"
+  },
+  {
+   "nr": 6,
+   "data": "2026-09-03",
+   "rodzaj": "blad",
+   "stan": "naprawione",
+   "tytul": "Samodzielny podgląd prymitywów nie renderował się",
+   "powod": "Plik składany był ręcznie i rozjechał się ze źródłami; kontrola przechodziła, bo badała pustą stronę.",
+   "skutek": "Napisany brakujący skrypt składający oraz osobna kontrola sprawdzająca, czy strona faktycznie coś rysuje. Punkt 1.7 listy kontrolnej.",
+   "gdzie": "IV · 4.1, VIII · 8.3"
+  },
+  {
+   "nr": 7,
+   "data": "2026-09-03",
+   "rodzaj": "blad",
+   "stan": "naprawione",
+   "tytul": "Rysunki nośników w różnych skalach",
+   "powod": "Każdy nośnik miał własną skalę dobraną do szerokości karty, więc wizytówka wyglądała jak koperta DL.",
+   "skutek": "Jedna skala 1 : 3,3 dla wszystkich nośników, wypisana pod każdym. Rysunek porównawczy w różnych skalach kłamie.",
+   "gdzie": "VI · 6.4"
+  },
+  {
+   "nr": 8,
+   "data": "2026-09-03",
+   "rodzaj": "pomiar",
+   "stan": "do naprawy w produkcie",
+   "tytul": "Waga 600 kroju nagłówkowego jest deklarowana i niewczytana",
+   "powod": "document.fonts.check zwraca fałsz dla Cormorant Garamond 600. Arkusz dociąga 400 i 700.",
+   "skutek": "Około dwustu użyć na dwóch stronach renderuje się zaokrąglone do 700. Naprawa jednolinijkowa, etap 2 planu migracji.",
+   "gdzie": "III · 3.2, VIII · 8.4"
+  },
+  {
+   "nr": 9,
+   "data": "2026-09-03",
+   "rodzaj": "pomiar",
+   "stan": "do naprawy w produkcie",
+   "tytul": "Drabina tokenów warstw istnieje i jest omijana",
+   "powod": "W korzeniu dokumentu stoją --z-dropdown, --z-sticky, --z-modal i --z-toast. Moduły szuflady i czatu trzymają wartości 60–64 wpisane wprost.",
+   "skutek": "Powiadomienie na --z-toast (60) pojawi się pod panelem czatu (63) i pod dymkiem (64). Etap 6 planu migracji.",
+   "gdzie": "IV · 4.3, VIII · 8.4"
+  },
+  {
+   "nr": 10,
+   "data": "2026-09-03",
+   "rodzaj": "pomiar",
+   "stan": "do naprawy w produkcie",
+   "tytul": "Osiemdziesiąt cztery komórki tabeli porównania milczą dla czytnika ekranu",
+   "powod": "Czterdzieści dwa znaczniki to elementy SVG z aria-hidden i bez nazwy; czterdzieści dwie komórki „nie ma” są puste.",
+   "skutek": "Osoba niewidoma nie dowie się, co zawiera pakiet. Etap 5 planu migracji, priorytet najwyższy.",
+   "gdzie": "IV · 4.11, VIII · 8.4"
+  },
+  {
+   "nr": 11,
+   "data": "2026-09-03",
+   "rodzaj": "pomiar",
+   "stan": "do naprawy w produkcie",
+   "tytul": "Pasek górny nie mieści się na żadnym typowym laptopie",
+   "powod": "Pasek wymaga 1686 px treści i około 1790 px rzutni, a pokazuje się od 1024 px. Przy 1265 px strona przewija się w bok o 215 px.",
+   "skutek": "Propozycja pięciu pozycji zamiast trzynastu. Etap 5 planu migracji.",
+   "gdzie": "A · 08, VIII · 8.4"
+  },
+  {
+   "nr": 12,
+   "data": "2026-09-03",
+   "rodzaj": "pomiar",
+   "stan": "obowiązuje",
+   "tytul": "Tło przycisku po najechaniu ciemnieje, nie jaśnieje",
+   "powod": "Token --przycisk-glowny-tlo-hover wskazywał złoto 500; biel na złocie 500 daje 3,23 : 1, podczas gdy biel na złocie 700 daje 4,74 : 1 w stanie spoczynku. Najechanie pogarszało czytelność.",
+   "skutek": "Token wskazuje złoto 800 (6,88 : 1). Dodane --marka-hover-tekst i --stan-blad-tekst dla przypadków, w których jaśniejsza barwa jest tekstem.",
+   "gdzie": "B · 04, VIII · 8.1"
+  },
+  {
+   "nr": 13,
+   "data": "2026-09-03",
+   "rodzaj": "pomiar",
+   "stan": "obowiązuje",
+   "tytul": "Wyjątek od kontroli deklaruje się w dokumencie, nie w kontroli",
+   "powod": "Okazy celowo niezgodne, arkusze do druku i odnośniki w zdaniu wywoływały fałszywy alarm. Wyciszenie ich w skrypcie ukryłoby też przypadki prawdziwe.",
+   "skutek": "Atrybuty data-kontrola, data-arkusz i data-pole-inline. Wyjątek jest widoczny w źródle i podlega przeglądowi.",
+   "gdzie": "VIII · 8.3"
+  },
+  {
+   "nr": 14,
+   "data": "2026-09-03",
+   "rodzaj": "otwarte",
+   "stan": "czeka na decyzję",
+   "tytul": "Barwa w druku — CMYK i Pantone",
+   "powod": "Skala ma dziś jeden zestaw wartości ekranowych. Wersja drukowana wymaga przeliczenia i próbnika na papierze docelowym.",
+   "skutek": "Rozdział 2.4 pozostaje pusty do czasu decyzji. To koszt i czas, nie oczywistość.",
+   "gdzie": "II · 2.4"
+  },
+  {
+   "nr": 15,
+   "data": "2026-09-03",
+   "rodzaj": "otwarte",
+   "stan": "czeka na decyzję",
+   "tytul": "Tryb ciemny",
+   "powod": "Podwaja liczbę par barw do sprawdzenia i wymaga drugiego kompletu materiałów.",
+   "skutek": "Rozdział 2.5 pozostaje pusty. Decyzja zapada przed pisaniem rozdziału, nie po.",
+   "gdzie": "II · 2.5"
+  },
+  {
+   "nr": 16,
+   "data": "2026-09-03",
+   "rodzaj": "otwarte",
+   "stan": "czeka na decyzję",
+   "tytul": "Legal Hub — pozycja paska bez adresu i bez strony",
+   "powod": "Pozycja nie ma atrybutu adresu i nie prowadzi do żadnej strony.",
+   "skutek": "Propozycja: wycofać z paska do czasu, aż powstanie strona. Jeśli ma zostać, potrzebny jest cel i opis.",
+   "gdzie": "A · 08"
+  },
+  {
+   "nr": 17,
+   "data": "2026-09-03",
+   "rodzaj": "blad",
+   "stan": "naprawione",
+   "tytul": "Minimum offsetowe znaku wyliczone z wysokości litery, nie z prześwitu",
+   "powod": "W tablicy C · 01 wyprowadziłem minimum druku offsetowego z wysokości litery „e” i wyszło 4,19 mm. Pomiar prześwitów pokazuje, że przy tej wielkości najwęższy kanał w znaku ma 0,112 mm, a offset zamyka kanały poniżej mniej więcej 0,20 mm.",
+   "skutek": "Minimum offsetowe podniesione z 4,19 mm do 8 mm. Reguła ogólna: o wielkości minimalnej decyduje najwęższy prześwit, a nie wysokość litery — prześwit zamyka się pierwszy.",
+   "gdzie": "C · 01, I · 1.6"
+  }
+ ]
+}

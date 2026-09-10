@@ -1,0 +1,329 @@
+<!doctype html><html lang="pl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Formularze i walidacja</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{--krem:#F3F1EB;--biel:#fff;--pow2:#F8F7F3;--atrament:#0C1F14;--zielen700:#1A4D2E;
+--zielen600:#2D6B48;--zielen400:#4FA87D;--zloto:#AE8A38;--zlotoC:#8C6F2D;--zlotoT:#6E5724;
+--zlotoJ:#EAD79B;--linia:#E8E5DD;--linia2:#D9D6CC;--grafika:#8E8A7E;
+--tekst2:#4A5C52;--tekst3:#5F7168;--blad:#C4392A;--ui:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+--display:"Cormorant Garamond",Georgia,"Times New Roman",serif;
+--mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,monospace}
+*{box-sizing:border-box;margin:0}
+body{background:var(--krem);color:var(--atrament);font-family:var(--ui);font-size:16px;line-height:24px;}
+.owij{max-width:1080px;margin:0 auto;padding:48px 28px 96px}
+h1{font-family:var(--display);font-size:clamp(32px,24.00px + 2.222vw,48px);line-height:clamp(40px,24.00px + 2.593vw,56px);overflow-wrap:break-word;font-weight:600;letter-spacing:-.02em;text-wrap:balance}
+h2{font-family:var(--display);font-size:clamp(20px,14.00px + 1.667vw,32px);line-height:clamp(32px,14.00px + 2.083vw,40px);overflow-wrap:break-word;font-weight:600;text-wrap:balance}
+h3{font-family:var(--display);font-size:25px;line-height:32px;font-weight:600;}
+.nad{font-family:var(--mono);font-size:11px;line-height:16px;font-weight:500;letter-spacing:0.16em;text-transform:uppercase;color:var(--zlotoT)}
+.lead{max-width:68ch;color:var(--tekst2);margin-top:12px;font-size:20px;line-height:32px;}
+section{margin-block-start:46px;border-top:1px solid var(--linia);padding-block-start:26px}
+code{font-family:var(--mono);font-size:13px;line-height:20px;color:var(--tekst3)}
+.mono{font-family:var(--mono);font-size:13px;line-height:20px;font-variant-numeric:tabular-nums}
+table{border-collapse:collapse;width:100%;margin-top:20px;font-size:13px;line-height:20px;background:var(--biel)}
+th,td{text-align:left;padding:11px;border-bottom:1px solid var(--linia);vertical-align:top}
+th{font-family:var(--mono);font-size:11px;line-height:16px;font-weight:500;letter-spacing:0.16em;text-transform:uppercase;color:var(--tekst3)}
+td.zle{color:var(--blad);font-weight:600}
+td.dobra-t{color:var(--zielen700);font-weight:600}
+.przewin{overflow-x:auto}
+.karty{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,232px),1fr));margin-top:22px}
+.karta{background:var(--biel);border:1px solid var(--linia);border-radius:16px;padding:22px}
+.karta .glowa{font-family:var(--mono);font-size:11px;line-height:16px;font-weight:500;letter-spacing:0.16em;text-transform:uppercase;
+  color:var(--tekst3);margin-bottom:10px}
+.karta .liczba{font-family:var(--display);font-size:clamp(25px,17.50px + 2.083vw,40px);line-height:clamp(32px,17.50px + 2.292vw,44px);overflow-wrap:break-word;font-weight:600;
+  font-variant-numeric:tabular-nums}
+.karta .liczba.zla{color:var(--blad)}
+.karta p{font-size:13px;line-height:20px;color:var(--tekst2);margin-top:8px}
+.uwaga{background:var(--biel);border-left:3px solid var(--zlotoC);padding:18px 20px;margin-top:20px;
+  font-size:16px;line-height:24px;color:var(--tekst2)}
+.uwaga--blad{border-left-color:var(--blad)}
+.blok-css{background:var(--atrament);color:var(--krem);border-radius:16px;padding:24px 26px;margin-top:22px}
+.blok-css pre{font-family:var(--mono);font-size:13px;line-height:20px;margin:0;
+  color:rgba(243,241,235,.9);overflow-x:auto}
+.blok-css .stopka{display:flex;gap:10px;align-items:center;margin-top:18px;padding-top:16px;
+  border-top:1px solid rgba(243,241,235,.14);font-size:13px;line-height:20px;color:rgba(243,241,235,.62)}
+ol.zasady{margin:22px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:10px;
+  max-width:74ch;color:var(--tekst2);font-size:16px;line-height:24px;}
+
+.metryczka{background:var(--pow2);border:1px solid var(--linia);border-radius:12px;
+  padding:16px 18px;margin-top:22px;display:grid;gap:6px;font-size:13px;line-height:20px;
+  color:var(--tekst2);max-width:74ch}
+.metryczka dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0}
+.metryczka dt{font-family:var(--mono);font-size:11px;line-height:20px;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--tekst3)}
+.metryczka dd{margin:0}
+.metryczka .mono{font-family:var(--mono);font-size:12px;line-height:20px}
+
+/* ── okazy pól ────────────────────────────────────────────────── */
+.okazy{display:grid;gap:24px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));
+  margin-top:22px}
+.pole-o{background:var(--biel);border:1px solid var(--linia);border-radius:16px;padding:24px}
+.pole-e{display:block;font-size:14px;font-weight:600;margin-bottom:4px}
+.pole-e i{font-style:normal;font-weight:400;color:var(--tekst3);font-size:12.5px}
+.pole-h{font-size:12.5px;color:var(--tekst2);margin-bottom:10px;line-height:1.45}
+.pole-w{width:100%;min-height:44px;font-family:var(--ui);font-size:16px;padding:10px 14px;
+  border:1px solid var(--linia2);border-radius:8px;background:var(--biel);color:var(--atrament)}
+.pole-w::placeholder{color:var(--tekst3)}
+.pole-w--blad{border-color:var(--blad);border-width:2px}
+.pole-b{display:flex;gap:7px;align-items:flex-start;margin-top:8px;font-size:12.5px;
+  color:var(--blad);line-height:1.45}
+.pole-b svg{width:15px;height:15px;flex:none;margin-top:1px}
+.pole-l{font-family:var(--mono);font-size:11px;color:var(--tekst3);text-align:right;margin-top:6px}
+.pole-stan{font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--tekst3);margin-bottom:12px}
+
+/* ── usterki ──────────────────────────────────────────────────── */
+.usterki{display:grid;gap:14px;margin-top:22px}
+.ust{background:var(--biel);border:1px solid var(--linia);border-radius:14px;padding:18px 20px;
+  display:grid;gap:8px}
+.ust-glowa{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.ust-glowa b{font-size:14.5px}
+.waga{font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;padding:3px 8px;border-radius:999px;
+  white-space:nowrap}
+.w-kryt{background:rgba(196,57,42,.12);color:#B33324}   /* 5,14 : 1 na tej apli */
+.w-pow{background:rgba(174,138,56,.18);color:var(--zlotoT)}
+.w-sr{background:var(--pow2);color:var(--tekst2);border:1px solid var(--linia2)}
+.ust-pomiar{font-size:11px;color:var(--zlotoT);background:var(--pow2);padding:5px 9px;
+  border-radius:6px;justify-self:start;max-width:100%;overflow-wrap:anywhere}
+.ust-opis{font-size:13.5px;color:var(--tekst2);line-height:1.55;max-width:74ch}
+.ust-nap{font-size:13px;color:var(--zielen700);line-height:1.55;max-width:74ch;
+  border-top:1px dashed var(--linia);padding-top:8px}
+.ust-nap span{font-family:var(--mono);font-size:9px;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--zielen600);margin-right:8px}
+
+/* ── kolejność walidacji ──────────────────────────────────────── */
+ol.kolej{list-style:none;padding:0;margin:22px 0 0;display:flex;flex-direction:column;gap:0}
+ol.kolej li{display:grid;grid-template-columns:34px minmax(0,1fr);gap:3px 14px;
+  padding:15px 0;border-top:1px solid var(--linia)}
+ol.kolej li:first-child{border-top:0}
+.knr{grid-row:1/4;font-family:var(--mono);font-size:12px;color:var(--zlotoT);padding-top:2px}
+ol.kolej b{font-size:14.5px}
+ol.kolej span{font-size:13.5px;color:var(--tekst2)}
+ol.kolej .wyj{font-size:12.5px;color:var(--tekst3);font-style:italic}
+
+/* ── grupa radiowa ────────────────────────────────────────────── */
+.grupa{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));
+  margin-top:22px}
+.gr{background:var(--biel);border:1px solid var(--linia);border-radius:16px;padding:20px}
+.gr-t{font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;
+  margin-bottom:12px}
+.gr-t.zla{color:var(--blad)} .gr-t.dobra{color:var(--zielen700)}
+.gr-lista{display:grid;gap:8px}
+.gr-p{border:1px solid var(--linia2);border-radius:10px;padding:10px 12px;font-size:13px;
+  display:flex;gap:9px;align-items:center;min-height:44px}
+.gr-p.zazn{border-color:var(--zielen600);border-width:2px;background:rgba(45,107,72,.06)}
+.gr-k{font-family:var(--mono);font-size:9.5px;color:var(--tekst3);margin-left:auto;white-space:nowrap}
+.gr-podpis{font-size:12.5px;color:var(--tekst2);margin-top:12px;line-height:1.5}
+</style></head><body><div class="owij">
+
+<div class="nad">Tablica IV · 4.10 — szkic roboczy</div>
+<h1>Formularze i walidacja</h1>
+<p class="lead">Ścieżka zgłoszenia jest tym miejscem, w którym produkt zarabia — i jednym
+z lepiej zrobionych w serwisie. Grupa wyboru ma poprawną rolę, wskaźnik postępu jest prawdziwym
+wskaźnikiem, a dwanaście kategorii opisano ludzkim językiem. Ale wszystkie dwanaście opcji jest
+osiągalnych tabulatorem, a na całej stronie nie ma <b>ani jednego</b> obszaru żywego — więc
+komunikat walidacji nie dotrze do nikogo, kto nie patrzy na ekran.</p>
+
+<div class="karty">
+  <div class="karta"><div class="glowa">Opcji w grupie</div><div class="liczba">12</div>
+    <p>Wszystkie z <code>tabIndex = 0</code>. Wzorzec grupy radiowej wymaga
+    jednego przystanku, nie dwunastu.</p></div>
+  <div class="karta"><div class="glowa">Obszarów żywych</div><div class="liczba zla">0</div>
+    <p>Ani <code>aria-live</code>, ani <code>role="alert"</code>, ani <code>role="status"</code>
+    na całej stronie zgłoszenia.</p></div>
+  <div class="karta"><div class="glowa">Usterek krytycznych</div>
+    <div class="liczba zla">2</div>
+    <p>Z 8 znalezionych. Obie dotyczą obsługi bez wzroku i bez myszy.</p></div>
+  <div class="karta"><div class="glowa">Wskaźnik postępu</div>
+    <div class="liczba">1/3</div>
+    <p>Prawdziwy <code>role="progressbar"</code> z nazwą „Krok 1 z 3”. Zrobione dobrze.</p></div>
+</div>
+
+<section>
+<div class="nad">Co już działa</div><h2>Cztery rzeczy zrobione dobrze</h2>
+<div class="przewin"><table>
+<tr><th>Co sprawdzono</th><th>Wynik</th><th>Dlaczego to ważne</th></tr>
+<tr><td>Grupa wyboru ma poprawną rolę</td><td class="dobra-t mono">role=&quot;radiogroup&quot; z nazwą „Kategoria sprawy”</td><td>Czytnik ekranu zapowiada grupę i mówi, ile jest opcji.</td></tr><tr><td>Opcje mają rolę radio i stan</td><td class="dobra-t mono">12 × role=&quot;radio&quot;, aria-checked=&quot;false&quot;</td><td>Stan wyboru jest odczytywalny, nie tylko widoczny.</td></tr><tr><td>Wskaźnik postępu jest prawdziwy</td><td class="dobra-t mono">role=&quot;progressbar&quot;, aria-valuenow=1, aria-valuemax=3, nazwa „Krok 1 z 3”</td><td>To nie jest sam napis — postęp jest maszynowo odczytywalny.</td></tr><tr><td>Opisy kategorii są konkretne</td><td class="dobra-t mono">12 kafli, każdy z jednozdaniowym wyjaśnieniem zakresu</td><td>Użytkownik wybiera po swojej sytuacji, nie po nazwie działu prawa.</td></tr>
+</table></div>
+</section>
+
+<section>
+<div class="nad">Grupa wyboru</div><h2>Jeden przystanek tabulatora, nie dwanaście</h2>
+<div class="grupa">
+  <div class="gr"><div class="gr-t zla">Dziś — 12 przystanków</div>
+    <div class="gr-lista">
+      <div class="gr-p">Dostałem pismo z sądu<span class="gr-k">tab · 0</span></div>
+      <div class="gr-p">Podpisuję ważną umowę<span class="gr-k">tab · 0</span></div>
+      <div class="gr-p">Sprawa z umową<span class="gr-k">tab · 0</span></div>
+      <div class="gr-p">Rozwód lub alimenty<span class="gr-k">tab · 0</span></div>
+    </div>
+    <p class="gr-podpis">Tabulator przechodzi przez każdą kategorię osobno. Strzałki nie mają
+    czego przenosić, bo zaznaczenie nie wędruje razem z ogniskiem.</p></div>
+  <div class="gr"><div class="gr-t dobra">Wzorzec — jeden przystanek</div>
+    <div class="gr-lista">
+      <div class="gr-p zazn">Dostałem pismo z sądu<span class="gr-k">tab · 0</span></div>
+      <div class="gr-p">Podpisuję ważną umowę<span class="gr-k">tab · −1</span></div>
+      <div class="gr-p">Sprawa z umową<span class="gr-k">tab · −1</span></div>
+      <div class="gr-p">Rozwód lub alimenty<span class="gr-k">tab · −1</span></div>
+    </div>
+    <p class="gr-podpis">Tabulator wchodzi do grupy raz, na element zaznaczony. Strzałki przenoszą
+    zaznaczenie i ognisko razem — to samo zachowanie, co w zwykłych przyciskach radiowych.</p></div>
+</div>
+</section>
+
+<section>
+<div class="nad">Anatomia</div><h2>Sześć części pola</h2>
+<p class="lead">Okazy poniżej narysowane są z wartości opisanych w tabeli — wysokość 44 px,
+pismo w stopniu „tekst” 16 px, komunikat wiązany z polem.</p>
+<div class="okazy">
+  <div class="pole-o">
+    <div class="pole-stan">stan spoczynku</div>
+    <label class="pole-e" for="ok1">Sygnatura sprawy</label>
+    <div class="pole-h" id="ok1-h">Znajdziesz ją w prawym górnym rogu pierwszej strony pisma,
+    w postaci <span style="font-family:var(--mono)">I C 1234/25</span>.</div>
+    <input class="pole-w" id="ok1" type="text" aria-describedby="ok1-h" placeholder="I C 1234/25"
+      inputmode="text" autocomplete="off" readonly>
+  </div>
+  <div class="pole-o">
+    <div class="pole-stan">stan błędu</div>
+    <label class="pole-e" for="ok2">Adres e-mail</label>
+    <div class="pole-h" id="ok2-h">Na ten adres wyślemy gotową analizę.</div>
+    <input class="pole-w pole-w--blad" id="ok2" type="email" value="jan.kowalski@"
+      aria-invalid="true" aria-describedby="ok2-h ok2-b" autocomplete="email" inputmode="email" readonly>
+    <div class="pole-b" id="ok2-b">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+        stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/></svg>
+      <span>Wpisz adres w postaci jan.kowalski@poczta.pl</span>
+    </div>
+  </div>
+  <div class="pole-o">
+    <div class="pole-stan">pole nieobowiązkowe z licznikiem</div>
+    <label class="pole-e" for="ok3">Opis sytuacji <i>— opcjonalne</i></label>
+    <div class="pole-h" id="ok3-h">Cokolwiek, co Twoim zdaniem ma znaczenie. Możesz zostawić puste.</div>
+    <textarea class="pole-w" id="ok3" rows="3" aria-describedby="ok3-h ok3-l"
+      style="min-height:88px;resize:vertical" readonly>Nakaz przyszedł 14 kwietnia, dług jest z 2016 roku</textarea>
+    <div class="pole-l" id="ok3-l">1 850 z 2 000 znaków</div>
+  </div>
+</div>
+<div class="przewin"><table>
+<tr><th>Część</th><th>Kiedy</th><th>Zasada</th></tr>
+<tr><td><b>Etykieta</b></td><td class="mono">obowiązkowa</td><td>Zawsze widoczna, nad polem, nigdy zastąpiona tekstem zastępczym. Tekst zastępczy znika przy pisaniu i nie jest etykietą.</td></tr><tr><td><b>Wymóg</b></td><td class="mono">obowiązkowa</td><td>Oznaczamy pola nieobowiązkowe słowem „opcjonalne”, nie obowiązkowe gwiazdką. W tym formularzu prawie wszystko jest wymagane, więc gwiazdki byłyby szumem.</td></tr><tr><td><b>Podpowiedź</b></td><td class="mono">zależnie od pola</td><td>Pod etykietą, przed polem — użytkownik czyta ją zanim zacznie pisać, nie po błędzie. Wiązana przez aria-describedby.</td></tr><tr><td><b>Pole</b></td><td class="mono">obowiązkowa</td><td>Wysokość 44 px, pismo w stopniu „tekst” 16 px. Poniżej 16 px przeglądarki mobilne przybliżają widok przy dotknięciu pola.</td></tr><tr><td><b>Komunikat błędu</b></td><td class="mono">zależnie od pola</td><td>Pod polem, ta sama szerokość, wiązany przez aria-describedby, pole dostaje aria-invalid. Barwa nie niesie znaczenia sama — obok jest ikona i tekst.</td></tr><tr><td><b>Licznik</b></td><td class="mono">zależnie od pola</td><td>Tylko przy polach z twardym limitem. Ostrzega przy 90 % limitu, nie od pierwszego znaku.</td></tr>
+</table></div>
+</section>
+
+<section>
+<div class="nad">Walidacja</div><h2>Kiedy formularz się odzywa</h2>
+<ol class="kolej"><li><span class="knr">1</span><b>Podczas pisania</b><span>Nic. Nie przerywamy człowieka w połowie słowa.</span><span class="wyj">Wyjątek: licznik znaków i siła hasła — informują, nie oceniają.</span></li><li><span class="knr">2</span><b>Po opuszczeniu pola</b><span>Pierwsze sprawdzenie. Błąd pojawia się dopiero teraz.</span><span class="wyj">Nie dotyczy pola, którego użytkownik jeszcze nie tknął.</span></li><li><span class="knr">3</span><b>Podczas poprawiania</b><span>Komunikat znika, gdy tylko wartość staje się poprawna.</span><span class="wyj">Bez czekania na ponowne opuszczenie pola — poprawa ma być natychmiast widoczna.</span></li><li><span class="knr">4</span><b>Przy próbie przejścia dalej</b><span>Sprawdzenie wszystkiego. Ognisko przechodzi na pierwsze błędne pole, a podsumowanie błędów trafia do obszaru natarczywego.</span><span class="wyj">Przycisk „Dalej” nigdy nie jest wyłączony — wyłączony przycisk nie mówi, czego brakuje.</span></li><li><span class="knr">5</span><b>Po wysłaniu</b><span>Odpowiedź serwera trafia do tego samego obszaru błędu co walidacja lokalna.</span><span class="wyj">Błąd serwera nie kasuje wpisanych danych. Nigdy.</span></li></ol>
+<div class="uwaga">Najważniejsza z tych pięciu reguł to czwarta: <b>przycisk przejścia dalej
+nigdy nie jest wyłączony</b>. Wyłączony przycisk nie mówi, czego brakuje — użytkownik szuka
+po omacku, a czytnik ekranu w ogóle go nie znajdzie. Przycisk czynny, który po naciśnięciu
+wskazuje brakujące pole, załatwia to samo i mówi po ludzku.</div>
+</section>
+
+<section>
+<div class="nad">Obszary żywe</div><h2>Dwa, i nie więcej</h2>
+<div class="przewin"><table>
+<tr><th>Rodzaj</th><th>Zapis</th><th>Do czego</th><th>Zachowanie</th></tr>
+<tr><td><b>uprzejmy</b></td><td class="mono">aria-live=&quot;polite&quot;</td><td>Zmiana kroku, postęp wgrywania, zapis kopii roboczej.</td><td>Czytnik przeczyta po skończeniu bieżącego zdania. Nie przerywa.</td></tr><tr><td><b>natarczywy</b></td><td class="mono">role=&quot;alert&quot;</td><td>Błąd walidacji przy przejściu dalej, błąd wysyłki, wygaśnięcie sesji.</td><td>Czytnik przerywa. Dlatego wyłącznie do rzeczy, które blokują.</td></tr>
+</table></div>
+<div class="uwaga uwaga--blad">Dziś na stronie zgłoszenia nie ma ani jednego. Zmiana kroku
+z pierwszego na drugi, postęp wgrywania dokumentu i błąd wysyłki nie docierają do czytnika
+ekranu. To jest ta usterka, którą naprawia się dwoma pustymi znacznikami w korzeniu dokumentu.</div>
+</section>
+
+<section>
+<div class="nad">Brzmienie</div><h2>Pięć komunikatów przed i po</h2>
+<div class="przewin"><table>
+<tr><th>Zamiast</th><th>Piszemy</th><th>Reguła</th></tr>
+<tr><td class="zle">Nieprawidłowy format</td><td class="dobra-t">Wpisz adres w postaci jan.kowalski@poczta.pl</td><td>Powiedz, jak ma być, nie że jest źle.</td></tr><tr><td class="zle">To pole jest wymagane</td><td class="dobra-t">Podaj sygnaturę sprawy — jest na pierwszej stronie pisma</td><td>Nazwij, czego brakuje, i podpowiedz, gdzie to znaleźć.</td></tr><tr><td class="zle">Wystąpił błąd</td><td class="dobra-t">Nie udało się wysłać zgłoszenia. Dane zostały zapisane — spróbuj ponownie za chwilę</td><td>Powiedz, co się stało z pracą użytkownika.</td></tr><tr><td class="zle">Plik odrzucony</td><td class="dobra-t">Ten plik ma 24 MB, a przyjmujemy do 10 MB. Możesz go podzielić albo wgrać wersję o mniejszej rozdzielczości</td><td>Podaj wartość, granicę i wyjście.</td></tr><tr><td class="zle">Przepraszamy, coś poszło nie tak</td><td class="dobra-t">Analiza trwa dłużej niż zwykle. Zostawimy ją w Twoich sprawach i damy znać, gdy będzie gotowa</td><td>Bez przeprosin. Z informacją, co dalej.</td></tr>
+</table></div>
+</section>
+
+<section>
+<div class="nad">Usterki</div><h2>Osiem rzeczy do poprawienia</h2>
+<div class="usterki"><div class="ust">
+  <div class="ust-glowa">
+    <span class="waga w-kryt">krytyczna</span>
+    <b>Wszystkie dwanaście opcji jest osiągalnych tabulatorem</b>
+  </div>
+  <code class="ust-pomiar">tabIndex = 0 dla 12 z 12 elementów role=&quot;radio&quot;</code>
+  <p class="ust-opis">Wzorzec grupy radiowej wymaga jednego przystanku tabulatora na całą grupę i ruchu strzałkami wewnątrz niej. Dziś tabulator zatrzymuje się dwanaście razy, a strzałki nie mają czego przenosić.</p>
+  <p class="ust-nap"><span>naprawa</span>Roving tabindex: element zaznaczony ma 0, pozostałe −1; gdy nic nie jest zaznaczone, 0 dostaje pierwszy. Strzałki przenoszą zaznaczenie i ognisko razem.</p>
+</div><div class="ust">
+  <div class="ust-glowa">
+    <span class="waga w-kryt">krytyczna</span>
+    <b>Na całej stronie nie ma ani jednego obszaru żywego</b>
+  </div>
+  <code class="ust-pomiar">0 elementów z aria-live, role=&quot;alert&quot; lub role=&quot;status&quot;</code>
+  <p class="ust-opis">Zmiana kroku, komunikat walidacji, postęp wgrywania pliku i błąd wysyłki nie docierają do czytnika ekranu. Użytkownik niewidomy nie wie, że coś się stało.</p>
+  <p class="ust-nap"><span>naprawa</span>Jeden obszar uprzejmy na zmiany stanu (krok, postęp) i jeden natarczywy na błędy. Oba w korzeniu dokumentu, oba puste na starcie.</p>
+</div><div class="ust">
+  <div class="ust-glowa">
+    <span class="waga w-pow">poważna</span>
+    <b>Opcje wyboru mają typ submit</b>
+  </div>
+  <code class="ust-pomiar">type=&quot;submit&quot; dla 12 z 12 elementów role=&quot;radio&quot;</code>
+  <p class="ust-opis">Przycisk, który nie wysyła formularza, nie powinien być typu submit. W obrębie formularza Enter na takim elemencie wysyła krok zamiast wybrać kategorię.</p>
+  <p class="ust-nap"><span>naprawa</span>type=&quot;button&quot; albo prawdziwe input[type=radio] ukryte wizualnie.</p>
+</div><div class="ust">
+  <div class="ust-glowa">
+    <span class="waga w-pow">poważna</span>
+    <b>Pole wgrywania pliku bez nazwy dostępnej</b>
+  </div>
+  <code class="ust-pomiar">input[type=file] bez aria-label, bez label i bez tekstu</code>
+  <p class="ust-opis">Czytnik ekranu przeczyta „przycisk”. To pole jest osią całego produktu — wgranie dokumentu.</p>
+  <p class="ust-nap"><span>naprawa</span>aria-label „Wgraj dokument sprawy” plus opis dopuszczalnych formatów przez aria-describedby.</p>
+</div><div class="ust">
+  <div class="ust-glowa">
+    <span class="waga w-pow">poważna</span>
+    <b>Grupa wyboru nie jest oznaczona jako wymagana</b>
+  </div>
+  <code class="ust-pomiar">brak aria-required na role=&quot;radiogroup&quot;</code>
+  <p class="ust-opis">Bez tego użytkownik dowiaduje się o wymogu dopiero po naciśnięciu „Dalej”.</p>
+  <p class="ust-nap"><span>naprawa</span>aria-required=&quot;true&quot; na grupie i widoczne oznaczenie przy nagłówku.</p>
+</div><div class="ust">
+  <div class="ust-glowa">
+    <span class="waga w-sr">średnia</span>
+    <b>Pola nie deklarują przeznaczenia</b>
+  </div>
+  <code class="ust-pomiar">0 atrybutów autocomplete i 0 inputmode na 3 zmierzonych polach</code>
+  <p class="ust-opis">Przeglądarka i menedżer haseł nie potrafią uzupełnić pola; na telefonie pojawia się niewłaściwa klawiatura. Wytyczna 1.3.5 wymaga deklaracji przeznaczenia pola.</p>
+  <p class="ust-nap"><span>naprawa</span>autocomplete=&quot;email&quot;, inputmode=&quot;email&quot; i odpowiedniki dla telefonu, imienia i adresu.</p>
+</div><div class="ust">
+  <div class="ust-glowa">
+    <span class="waga w-sr">średnia</span>
+    <b>Pole newslettera poniżej progów</b>
+  </div>
+  <code class="ust-pomiar">wysokość 34 px, pismo 12 px</code>
+  <p class="ust-opis">Poniżej 44 px pola dotykowego i poniżej 13 px, czyli dolnej granicy skali z tablicy B · 03.</p>
+  <p class="ust-nap"><span>naprawa</span>Wysokość 44 px, pismo w stopniu „podpis” 13 px albo „tekst” 16 px.</p>
+</div><div class="ust">
+  <div class="ust-glowa">
+    <span class="waga w-sr">średnia</span>
+    <b>Formularz newslettera wysyła metodą GET bez adresu docelowego</b>
+  </div>
+  <code class="ust-pomiar">form method=&quot;get&quot;, action pusty</code>
+  <p class="ust-opis">Jeśli skrypt nie przechwyci wysyłki, adres e-mail trafi do paska adresu jako parametr zapytania — i do dziennika serwera oraz historii przeglądarki.</p>
+  <p class="ust-nap"><span>naprawa</span>method=&quot;post&quot; i jawny adres docelowy, niezależnie od tego, że wysyłkę obsługuje skrypt.</p>
+</div></div>
+</section>
+
+<section>
+<div class="nad">Zasady</div><h2>Osiem reguł</h2>
+<ol class="zasady"><li>Etykieta jest widoczna zawsze. Tekst zastępczy nie jest etykietą.</li><li>Walidacja odzywa się po opuszczeniu pola, nie w trakcie pisania.</li><li>Przycisk przejścia dalej nigdy nie jest wyłączony — po naciśnięciu mówi, czego brakuje.</li><li>Komunikat błędu jest wiązany z polem przez aria-describedby, a pole dostaje aria-invalid.</li><li>Każdy formularz ma dwa obszary żywe: uprzejmy na stan i natarczywy na błąd.</li><li>Grupa wyboru ma jeden przystanek tabulatora i ruch strzałkami wewnątrz.</li><li>Każde pole deklaruje przeznaczenie przez autocomplete i tryb klawiatury przez inputmode.</li><li>Błąd serwera nie kasuje wpisanych danych.</li></ol>
+<div class="blok-css"><pre>&lt;!-- dwa obszary żywe, oba puste na starcie, oba w korzeniu dokumentu --&gt;
+&lt;div id="stan-formularza" aria-live="polite" class="tylko-dla-czytnika"&gt;&lt;/div&gt;
+&lt;div id="blad-formularza" role="alert" class="tylko-dla-czytnika"&gt;&lt;/div&gt;
+
+&lt;!-- pole z pełną obudową --&gt;
+&lt;label for="email"&gt;Adres e-mail&lt;/label&gt;
+&lt;p id="email-h"&gt;Na ten adres wyślemy gotową analizę.&lt;/p&gt;
+&lt;input id="email" type="email" autocomplete="email" inputmode="email"
+       aria-describedby="email-h email-b" aria-invalid="true"&gt;
+&lt;p id="email-b" class="blad"&gt;Wpisz adres w postaci jan.kowalski@poczta.pl&lt;/p&gt;</pre>
+<div class="stopka"><svg viewBox="4 4 56 56" width="26" height="26" style="flex:none" aria-hidden="true"><path d="M 11 8 H 53 A 3 3 0 0 1 56 11 V 53 A 3 3 0 0 1 53 56 H 11 A 3 3 0 0 1 8 53 V 11 A 3 3 0 0 1 11 8 Z" fill="none" stroke="#AE8A38" stroke-width="2.2" stroke-linejoin="round"/><path transform="translate(17.00,44.58)" d="M7.16 0.42Q4.87 0.42 3.26 -0.53Q1.66 -1.48 0.83 -3.05Q0 -4.62 0 -6.42Q0 -8.5 1.02 -10.2Q2.05 -11.89 3.85 -12.91Q5.64 -13.94 7.97 -13.94Q10.05 -13.94 11.31 -12.98Q12.56 -12.03 12.56 -9.88Q12.56 -9.42 12.49 -9.1Q12.42 -8.78 12.17 -8.78H8.78Q8.86 -10.8 8.4 -12.01Q7.94 -13.23 6.63 -13.23Q5.22 -13.23 4.39 -11.78Q3.56 -10.34 3.56 -7.94Q3.56 -5.89 4.2 -4.41Q4.83 -2.93 6.07 -2.12Q7.3 -1.31 9.1 -1.31Q10.16 -1.31 10.88 -1.57Q11.61 -1.83 12.49 -2.29Q12.56 -2.36 12.68 -2.22Q12.81 -2.08 12.74 -1.98Q11.43 -0.67 10.07 -0.12Q8.71 0.42 7.16 0.42ZM2.33 -8.75 2.29 -9.42 10.02 -9.56V-8.78Z" fill="#AE8A38"/><path transform="translate(29.36,44.58)" d="M0.73 0Q0.66 0 0.66 -0.21Q0.66 -0.42 0.73 -0.42Q1.83 -0.42 2.23 -0.93Q2.64 -1.45 2.64 -2.86V-20.78Q2.64 -21.98 2.43 -22.53Q2.22 -23.07 1.62 -23.07Q1.12 -23.07 0.28 -22.69Q0.17 -22.65 0.06 -22.86Q-0.04 -23.07 0.03 -23.11L5.18 -25.54Q5.28 -25.58 5.36 -25.58Q5.53 -25.58 5.73 -25.42Q5.92 -25.26 5.92 -25.12V-2.86Q5.92 -1.45 6.33 -0.93Q6.73 -0.42 7.83 -0.42Q7.97 -0.42 7.97 -0.21Q7.97 0 7.83 0Q7.12 0 6.22 -0.04Q5.32 -0.07 4.3 -0.07Q3.27 -0.07 2.36 -0.04Q1.44 0 0.73 0ZM9.62 0Q9.52 0 9.52 -0.21Q9.52 -0.42 9.62 -0.42Q10.58 -0.42 10.82 -0.85Q11.07 -1.27 10.61 -1.87L6.34 -7.34L8.74 -9.17L13.68 -2.86Q14.7 -1.55 15.64 -0.99Q16.57 -0.42 17.53 -0.42Q17.63 -0.42 17.63 -0.21Q17.63 0 17.53 0Q16.82 0 15.9 -0.04Q14.99 -0.07 13.96 -0.07Q12.55 -0.07 11.51 -0.04Q10.47 0 9.62 0ZM4.65 -5.26 4.44 -5.82 9.2 -10.41Q10.19 -11.32 10.1 -12.26Q10.01 -13.19 8.78 -13.19Q8.71 -13.19 8.71 -13.41Q8.71 -13.62 8.78 -13.62Q9.69 -13.62 10.63 -13.58Q11.56 -13.55 13.15 -13.55Q14.6 -13.55 15.46 -13.58Q16.33 -13.62 17.1 -13.62Q17.21 -13.62 17.21 -13.41Q17.21 -13.19 17.1 -13.19Q16.22 -13.19 15 -12.89Q13.79 -12.59 12.52 -11.94Q11.25 -11.29 10.12 -10.23Z" fill="#F3F1EB"/></svg><span>Rozdział 4.10 księgi — wchodzi razem z prymitywami z 4.1
+i ogniskiem z 4.4.</span></div></div>
+</section>
+
+<div class="metryczka"><dl><dt>metoda</dt><dd>pomiar w przeglądarce na stronie /zgloszenie, krok 1 z 3</dd><dt>data pomiaru</dt><dd class="mono">2026-09-03</dd><dt>plik</dt><dd class="mono">formularze/ustalenia.json</dd></dl><div>Liczby w tym rozdziale pochodzą z tego pomiaru. Powtórzenie go na nowej wersji serwisu jest jedynym sposobem, żeby sprawdzić, czy nadal są prawdziwe.</div></div>
+</div></body></html>

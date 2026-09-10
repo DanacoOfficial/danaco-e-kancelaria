@@ -1,0 +1,277 @@
+{
+ "podstawa": "#0C1F14",
+ "skok_jasnosci": 0.035,
+ "odwrocenie": {
+  "par": 8,
+  "przechodzi": 5,
+  "szczegoly": [
+   {
+    "para": "tekst podstawowy na stronie",
+    "prog": 4.5,
+    "jasny": {
+     "przod": "#0C1F14",
+     "tlo": "#F3F1EB",
+     "kontrast": 15.22
+    },
+    "odwrocony": {
+     "przod": "#FFFFFF",
+     "tlo": "#4A5C52",
+     "kontrast": 7.13
+    },
+    "przechodzi": true
+   },
+   {
+    "para": "tekst podstawowy na powierzchni",
+    "prog": 4.5,
+    "jasny": {
+     "przod": "#0C1F14",
+     "tlo": "#FFFFFF",
+     "kontrast": 17.19
+    },
+    "odwrocony": {
+     "przod": "#FFFFFF",
+     "tlo": "#0C1F14",
+     "kontrast": 17.19
+    },
+    "przechodzi": true
+   },
+   {
+    "para": "tekst uzupełniający na powierzchni",
+    "prog": 4.5,
+    "jasny": {
+     "przod": "#4A5C52",
+     "tlo": "#FFFFFF",
+     "kontrast": 7.13
+    },
+    "odwrocony": {
+     "przod": "#F3F1EB",
+     "tlo": "#0C1F14",
+     "kontrast": 15.22
+    },
+    "przechodzi": true
+   },
+   {
+    "para": "tekst etykiety na powierzchni",
+    "prog": 4.5,
+    "jasny": {
+     "przod": "#5F7168",
+     "tlo": "#FFFFFF",
+     "kontrast": 5.19
+    },
+    "odwrocony": {
+     "przod": "#E8E5DD",
+     "tlo": "#0C1F14",
+     "kontrast": 13.66
+    },
+    "przechodzi": true
+   },
+   {
+    "para": "marka na powierzchni",
+    "prog": 4.5,
+    "jasny": {
+     "przod": "#1A4D2E",
+     "tlo": "#FFFFFF",
+     "kontrast": 9.79
+    },
+    "odwrocony": null,
+    "przechodzi": false
+   },
+   {
+    "para": "akcent tekstowy na powierzchni",
+    "prog": 4.5,
+    "jasny": {
+     "przod": "#6E5724",
+     "tlo": "#FFFFFF",
+     "kontrast": 6.88
+    },
+    "odwrocony": null,
+    "przechodzi": false
+   },
+   {
+    "para": "obramowanie pola na powierzchni",
+    "prog": 3.0,
+    "jasny": {
+     "przod": "#D9D6CC",
+     "tlo": "#FFFFFF",
+     "kontrast": 1.45
+    },
+    "odwrocony": null,
+    "przechodzi": false
+   },
+   {
+    "para": "obramowanie mocne na stronie",
+    "prog": 3.0,
+    "jasny": {
+     "przod": "#B5B0A5",
+     "tlo": "#F3F1EB",
+     "kontrast": 1.91
+    },
+    "odwrocony": {
+     "przod": "#B5B0A5",
+     "tlo": "#4A5C52",
+     "kontrast": 3.3
+    },
+    "przechodzi": true
+   }
+  ]
+ },
+ "powierzchnie": {
+  "tlo-strony": {
+   "hex": "#0C1F14",
+   "L": 0.219,
+   "krok": 0,
+   "wzgledem_strony": 1.0
+  },
+  "tlo-powierzchni": {
+   "hex": "#14271C",
+   "L": 0.2524,
+   "krok": 1,
+   "wzgledem_strony": 1.09
+  },
+  "tlo-powierzchni-2": {
+   "hex": "#1D3024",
+   "L": 0.2886,
+   "krok": 2,
+   "wzgledem_strony": 1.23
+  },
+  "tlo-wyniesione": {
+   "hex": "#25392D",
+   "L": 0.3234,
+   "krok": 3,
+   "wzgledem_strony": 1.39
+  }
+ },
+ "semantyka": {
+  "tekst-podstawowy": {
+   "token": "neutral.200",
+   "hex": "#E8E5DD",
+   "kontrast": 9.8,
+   "na_stronie": 13.66,
+   "na_wyniesionej": 9.8
+  },
+  "tekst-uzupelniajacy": {
+   "token": "neutral.400",
+   "hex": "#B5B0A5",
+   "kontrast": 5.71,
+   "na_stronie": 7.95,
+   "na_wyniesionej": 5.71
+  },
+  "tekst-etykiety": {
+   "token": "neutral.400",
+   "hex": "#B5B0A5",
+   "kontrast": 5.71,
+   "na_stronie": 7.95,
+   "na_wyniesionej": 5.71
+  },
+  "marka": {
+   "token": "zielen.300",
+   "hex": "#7CC29A",
+   "kontrast": 5.9,
+   "na_stronie": 8.22,
+   "na_wyniesionej": 5.9
+  },
+  "marka-nietekstowa": {
+   "token": "zielen.400",
+   "hex": "#4FA87D",
+   "kontrast": 4.25,
+   "na_stronie": 5.92,
+   "na_wyniesionej": 4.25
+  },
+  "akcent-tekst": {
+   "token": "zloto.400",
+   "hex": "#C49E4A",
+   "kontrast": 4.9,
+   "na_stronie": 6.82,
+   "na_wyniesionej": 4.9
+  },
+  "stan-blad-tekst": {
+   "hex": "#FF705C",
+   "kontrast": 4.54,
+   "podniesienie_L": 0.165,
+   "z": "#C4392A",
+   "token": "sygnal.blad +0.165 L",
+   "na_stronie": 6.32,
+   "na_wyniesionej": 4.54
+  },
+  "stan-blad": {
+   "hex": "#FF705C",
+   "kontrast": 4.54,
+   "podniesienie_L": 0.165,
+   "z": "#C4392A",
+   "token": "sygnal.blad +0.165 L",
+   "na_stronie": 6.32,
+   "na_wyniesionej": 4.54
+  },
+  "stan-powodzenie": {
+   "hex": "#6CAB84",
+   "kontrast": 4.58,
+   "podniesienie_L": 0.21,
+   "z": "#2D6B48",
+   "token": "zielen.600 +0.21 L",
+   "na_stronie": 6.38,
+   "na_wyniesionej": 4.58
+  },
+  "stan-ostrzezenie": {
+   "hex": "#BC9847",
+   "kontrast": 4.54,
+   "podniesienie_L": 0.045,
+   "z": "#AE8A38",
+   "token": "zloto.500 +0.045 L",
+   "na_stronie": 6.32,
+   "na_wyniesionej": 4.54
+  },
+  "stan-informacja": {
+   "hex": "#5EAC85",
+   "kontrast": 4.53,
+   "podniesienie_L": 0.105,
+   "z": "#3D8B66",
+   "token": "zielen.500 +0.105 L",
+   "na_stronie": 6.32,
+   "na_wyniesionej": 4.53
+  }
+ },
+ "obramowania": {
+  "obramowanie-subtelne": {
+   "token": "neutral.700",
+   "hex": "#4A5C52",
+   "kontrast": 2.41,
+   "na_stronie": 2.41,
+   "na_wyniesionej": 1.73
+  },
+  "obramowanie-pola": {
+   "token": "neutral.600",
+   "hex": "#5F7168",
+   "kontrast": 3.31,
+   "na_stronie": 3.31,
+   "na_wyniesionej": 2.38
+  },
+  "obramowanie-mocne": {
+   "token": "neutral.400",
+   "hex": "#B5B0A5",
+   "kontrast": 7.95,
+   "na_stronie": 7.95,
+   "na_wyniesionej": 5.71
+  }
+ },
+ "wnioski": {
+  "stopni_tekstu_na_jasnym": {
+   "ile": 3,
+   "ktore": [
+    "neutral.900",
+    "neutral.700",
+    "neutral.600"
+   ]
+  },
+  "stopni_tekstu_na_ciemnym": {
+   "ile": 2,
+   "ktore": [
+    "neutral.400",
+    "neutral.300"
+   ]
+  },
+  "cien_na_jasnym": 21.0,
+  "cien_na_ciemnym": 1.34,
+  "wyniesienie_jasnoscia": 1.39,
+  "sygnalow_wymagajacych_podniesienia": 5
+ }
+}

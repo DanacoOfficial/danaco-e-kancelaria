@@ -1,0 +1,59 @@
+// Brama tras rozmowy: jednolity ksztalt bledu, kontrola zrodla, limit zapytan,
+// naglowki SSE. Jedno miejsce, zeby obie trasy rozmowy mialy identyczne warunki
+// wejscia — i zeby dopisanie trzeciej nie zaczynalo sie od kopiowania bramki.
+
+import { NextRequest, NextResponse } from "next/server";
+
+/** Ten sam ksztalt, co na trasach szukania, doczytu orzeczenia i asystenta:
+ *  zdanie dla czlowieka w `error`, staly identyfikator w `kod`. */
+export function blad(kod: string, komunikat: string, status: number) {
+  return NextResponse.json({ ok: false, error: komunikat, kod }, { status });
+}
+
+export function sprawdzZrodlo(req: NextRequest): NextResponse | null {
+  const origin = req.headers.get("origin") || "";
+  const wlasny = process.env.NEXT_PUBLIC_SITE_URL || "https://e-kancelaria.app";
+  if (origin && !origin.startsWith(wlasny)) {
+    return blad("niedozwolone_zrodlo", "Niedozwolone żądanie", 403);
+  }
+  return null;
+}
+
+// Rozmowa jest drozsza od pojedynczego zapytania — jeden bieg zajmuje silnik na
+// 61-97 s, a silnik ma dwa miejsca rownolegle na obie witryny razem. Stad limit
+// nizszy niz 10/min z trasy asystenta.
+const OKNO_MS = 60_000;
+const LIMIT = Number(process.env.DANACO_LEX_ROZMOWA_LIMIT_NA_MINUTE || 4);
+const ruch = new Map<string, number[]>();
+
+function adres(req: NextRequest): string {
+  // nginx wpisuje X-Real-IP z adresu polaczenia; pierwszy element X-Forwarded-For
+  // podaje sam klient, wiec limit dalo sie obejsc dowolna wartoscia naglowka.
+  const rzeczywisty = req.headers.get("x-real-ip");
+  if (rzeczywisty) return rzeczywisty.trim();
+  const f = req.headers.get("x-forwarded-for") || "";
+  const czlony = f.split(",").map((x) => x.trim()).filter(Boolean);
+  return czlony.length ? czlony[czlony.length - 1] : "nieznany";
+}
+
+export function granicaZapytan(req: NextRequest, trasa: string): NextResponse | null {
+  const klucz = `${adres(req)}:${trasa}`;
+  const teraz = Date.now();
+  const wpisy = (ruch.get(klucz) || []).filter((t) => teraz - t < OKNO_MS);
+  if (wpisy.length >= LIMIT) {
+    return blad("za_duzo_zapytan", "Za dużo rozmów naraz. Odczekaj chwilę.", 429);
+  }
+  wpisy.push(teraz);
+  ruch.set(klucz, wpisy);
+  return null;
+}
+
+/** kontrakt.json -> transport.naglowki_obowiazkowe.
+ *  `X-Accel-Buffering: no` jest konieczne — bez niego nginx buforuje strumien
+ *  i uzytkownik zobaczy wszystko naraz na koncu zamiast na biezaco. */
+export const NAGLOWKI_SSE: Record<string, string> = {
+  "Content-Type": "text/event-stream; charset=utf-8",
+  "Cache-Control": "no-cache, no-transform",
+  Connection: "keep-alive",
+  "X-Accel-Buffering": "no",
+};

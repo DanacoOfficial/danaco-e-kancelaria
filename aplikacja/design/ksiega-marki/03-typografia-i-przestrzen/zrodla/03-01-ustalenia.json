@@ -1,0 +1,34 @@
+{
+ "metoda": "pomiar w przeglądarce na dwóch stronach produkcyjnych, 2026-09-03",
+ "strony": [
+  {"adres": "/", "rozmiarow": 17, "par_rozmiar_interlinia": 31,
+   "rozmiary": [9,10,11,12,13,14,15,16,18,20,21.6,24,30,36,48,112,160]},
+  {"adres": "/cennik", "rozmiarow": 17, "par_rozmiar_interlinia": 34,
+   "rozmiary": [9,10,11,12,13,14,15,16,18,20,21.6,24,30,36,40,48,60]}
+ ],
+ "suma_rozmiarow": 19,
+ "wagi": {"/": {"400":344,"700":159,"600":102,"500":26,"800":2,"900":1},
+          "/cennik": {"400":264,"700":157,"600":98,"500":18,"900":6,"800":2}},
+ "kroje_zaladowane": [
+  {"rodzina": "Cormorant Garamond", "waga": 400, "stan": "wczytany"},
+  {"rodzina": "Cormorant Garamond", "waga": 600, "stan": "NIEWCZYTANY", "uwaga": "document.fonts.check zwraca false — 200 użyć wagi 600 na dwóch stronach renderuje się krojem zastępczym albo zaokrągla do 700"},
+  {"rodzina": "Cormorant Garamond", "waga": 700, "stan": "wczytany"},
+  {"rodzina": "Plus Jakarta Sans", "waga": "200–800 (zmienny)", "stan": "wczytany", "uwaga": "waga 900 użyta 7 razy przycina się do 800"},
+  {"rodzina": "JetBrains Mono", "waga": 400, "stan": "dostępny w przeglądarce, nie z arkusza serwisu"}
+ ],
+ "wycieki_stosu": [{"rodzina": "ui-sans-serif", "uzyc": 4, "gdzie": "/"}],
+ "interlinie_bez_systemu": [
+  {"rozmiar": 48, "interlinia": 50.4, "iloraz": 1.05},
+  {"rozmiar": 36, "interlinia": 40, "iloraz": 1.11},
+  {"rozmiar": 30, "interlinia": 36, "iloraz": 1.2},
+  {"rozmiar": 24, "interlinia": 32, "iloraz": 1.33},
+  {"rozmiar": 20, "interlinia": 28, "iloraz": 1.4},
+  {"rozmiar": 18, "interlinia": 29.3, "iloraz": 1.63}
+ ],
+ "ilorazy_sasiednich_stopni_male": [1.111,1.1,1.091,1.083,1.077,1.071,1.067],
+ "najmniejszy_rozmiar": {"px": 9, "uzyc": 38, "waga": 700, "gdzie": "/"},
+ "ten_sam_element_dwa_kroje": [
+  {"tresc": "01", "px": 112, "rodzina": "Cormorant Garamond"},
+  {"tresc": "03", "px": 160, "rodzina": "Plus Jakarta Sans"}
+ ]
+}

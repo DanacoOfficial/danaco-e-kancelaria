@@ -1,0 +1,98 @@
+<!doctype html><html lang="pl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ścieżka zgłoszenia — przepływ i stany</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600&family=Plus+Jakarta+Sans:wght@400;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{--krem:#F3F1EB;--biel:#fff;--pow2:#F8F7F3;--atrament:#0C1F14;--zielen700:#1A4D2E;--zielen600:#2D6B48;
+--zloto:#AE8A38;--zlotoC:#8C6F2D;--zlotoT:#6E5724;--linia:#E8E5DD;--linia2:#D9D6CC;
+--tekst2:#4A5C52;--tekst3:#5F7168;--blad:#C4392A;
+--ui:"Plus Jakarta Sans",system-ui,sans-serif;--display:"Cormorant Garamond",Georgia,serif;--mono:"JetBrains Mono",monospace}
+*{box-sizing:border-box;margin:0}
+body{background:var(--krem);color:var(--atrament);font-family:var(--ui);font-size:16px;line-height:24px}
+.owij{max-width:1120px;margin:0 auto;padding:48px 28px 96px}
+h1{font-family:var(--display);font-size:48px;line-height:56px;font-weight:600;letter-spacing:-.02em}
+h2{font-family:var(--display);font-size:32px;line-height:40px;font-weight:600}
+h3{font-family:var(--display);font-size:21px;font-weight:600}
+h4{font-family:var(--display);font-size:25px;line-height:32px;font-weight:600}
+.nad{font-family:var(--mono);font-size:11px;line-height:16px;letter-spacing:.16em;text-transform:uppercase;color:var(--zlotoT)}
+.lead{max-width:70ch;color:var(--tekst2);margin-top:12px}
+section{margin-top:46px;border-top:1px solid var(--linia);padding-top:26px}
+.kroki{display:grid;gap:16px;grid-template-columns:1fr;margin-top:24px}
+@media(min-width:900px){.kroki{grid-template-columns:repeat(3,1fr)}}
+.krok{background:var(--biel);border:1px solid var(--linia);border-radius:16px;padding:22px}
+.krok-glowa{display:flex;gap:14px;align-items:flex-start}
+.krok-glowa .nr{font-family:var(--display);font-size:34px;font-weight:600;color:var(--zlotoT);line-height:.9}
+.zn{display:inline-block;margin-top:6px;font-family:var(--mono);font-size:11px;line-height:16px;letter-spacing:.1em;
+  text-transform:uppercase;padding:3px 8px;border-radius:999px}
+.zn-ok{background:rgba(45,107,72,.12);color:var(--zielen700)}
+.zn-do{background:rgba(174,138,56,.16);color:var(--zlotoT)}
+.krok-op{margin-top:12px;font-size:16px;line-height:24px;color:var(--tekst2)}
+.stany{list-style:none;padding:0;margin-top:16px;border-top:1px solid var(--linia)}
+.stany li{padding:10px 0;border-bottom:1px solid var(--linia)}
+.stany b{display:block;font-size:13px;line-height:20px;font-family:var(--mono);letter-spacing:.06em;
+  text-transform:uppercase;color:var(--zielen700)}
+.stany span{display:block;margin-top:4px;font-size:13px;line-height:20px;color:var(--tekst2)}
+.po-siatka{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));margin-top:20px}
+.po{background:var(--atrament);color:var(--krem);border-radius:16px;padding:22px}
+.po h4{color:var(--krem)}
+.po p{margin-top:8px;font-size:16px;line-height:24px;color:rgba(243,241,235,.75)}
+table{border-collapse:collapse;width:100%;margin-top:20px;font-size:16px;line-height:24px;background:var(--biel)}
+th,td{text-align:left;padding:12px;border-bottom:1px solid var(--linia);vertical-align:top}
+th{font-family:var(--mono);font-size:11px;line-height:16px;letter-spacing:.1em;text-transform:uppercase;color:var(--tekst3)}
+td .gdzie{display:block;font-family:var(--mono);font-size:11px;line-height:16px;color:var(--tekst3);margin-top:4px}
+td.koszt{color:var(--blad);width:28%}
+.uwaga{background:var(--biel);border-left:3px solid var(--zloto);padding:20px 22px;margin-top:22px;
+  color:var(--tekst2);font-size:16px;line-height:24px;max-width:80ch}
+
+/* tabela szersza niż kolumna treści przewija się sama, nie razem ze stroną */
+.przewin{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.przewin>table{min-width:520px}
+</style></head><body><div class="owij">
+<div class="nad">Tablica A · 04 — szkic roboczy</div>
+<h1>Ścieżka zgłoszenia</h1>
+<p class="lead">Ścieżka ma trzy kroki, nie pięć — pierwotne założenie z etapu I było błędne.
+Krok pierwszy odczytałem z witryny produkcyjnej: dwanaście kart nazywa <b>sytuacje życiowe</b>,
+nie dziedziny prawa. To dobra decyzja produktowa i utrwalam ją jako regułę, zamiast proponować zmianę.</p>
+
+<section>
+<div class="nad">Przepływ</div>
+<h2>Trzy kroki, piętnaście stanów</h2>
+<div class="kroki"><div class="krok">
+      <div class="krok-glowa"><span class="nr">1</span>
+        <div><h3>Sprawa</h3><span class="zn zn-ok">potwierdzony</span></div></div>
+      <p class="krok-op">Wybór jednej z dwunastu sytuacji życiowych, nie dziedzin prawa.</p>
+      <ul class="stany"><li><b>domyślny</b><span>Dwanaście kart, żadna niezaznaczona. Przycisk „Dalej” nieaktywny.</span></li><li><b>wybrany</b><span>Jedna karta zaznaczona, obramowanie w barwie marki, „Dalej” aktywne.</span></li><li><b>powrót</b><span>Wejście z kroku 2 przywraca wybór; karta pozostaje zaznaczona.</span></li><li><b>wejście z reklamy</b><span>Parametr kampanii zaznacza kartę z góry i przewija do niej.</span></li><li><b>błąd</b><span>Nie występuje — nie da się przejść dalej bez wyboru.</span></li></ul>
+    </div><div class="krok">
+      <div class="krok-glowa"><span class="nr">2</span>
+        <div><h3>Opis i dokumenty</h3><span class="zn zn-do">do potwierdzenia</span></div></div>
+      <p class="krok-op">Opis sytuacji własnymi słowami oraz wgranie pism. Bez wymogu terminologii prawnej.</p>
+      <ul class="stany"><li><b>domyślny</b><span>Pole opisu puste, obszar wgrywania pusty, licznik znaków ukryty.</span></li><li><b>wypełniany</b><span>Licznik znaków pojawia się po 200 znakach; zachęta do dodania pisma.</span></li><li><b>z plikami</b><span>Lista plików z rozmiarem i możliwością usunięcia pojedynczego.</span></li><li><b>błąd pliku</b><span>Format lub rozmiar poza zakresem — komunikat przy obszarze, plik nie wchodzi na listę.</span></li><li><b>bez opisu i bez pliku</b><span>„Dalej” nieaktywne; podpowiedź, że wystarczy jedno z dwojga.</span></li></ul>
+    </div><div class="krok">
+      <div class="krok-glowa"><span class="nr">3</span>
+        <div><h3>Dane i płatność</h3><span class="zn zn-do">do potwierdzenia</span></div></div>
+      <p class="krok-op">Imię i adres e-mail, wybór zakresu, płatność. Bez zakładania konta i bez hasła.</p>
+      <ul class="stany"><li><b>domyślny</b><span>Zakres z ceną wybrany wstępnie na podstawie kroku 1.</span></li><li><b>walidacja</b><span>Błąd adresu e-mail przy polu, powiązany przez aria-describedby.</span></li><li><b>przekierowanie</b><span>Przycisk w stanie zajętości, blokada podwójnego wysłania.</span></li><li><b>płatność odrzucona</b><span>Powrót na krok 3 z zachowanymi danymi i komunikatem o przyczynie.</span></li><li><b>płatność zdublowana</b><span>Wykrycie zapłaconego zgłoszenia w innej karcie — odesłanie do sprawy.</span></li></ul>
+    </div></div>
+<div class="po-siatka"><div class="po"><h4>Oczekiwanie</h4><p>Ekran z etapem i czasem od zapłaty; wynik trafia też na e-mail.</p></div><div class="po"><h4>Wynik</h4><p>Analiza, strategia i trzy pliki do pobrania.</p></div></div>
+</section>
+
+<section>
+<div class="nad">Ścieżki wyjątkowe</div>
+<h2>Gdzie produkt traci pieniądze najciszej</h2>
+<p class="lead">Cztery zdarzenia, po których użytkownik odchodzi bez śladu w statystykach —
+bo formalnie nic się nie zepsuło.</p>
+<div class="przewin"><table>
+<thead><tr><th>Zdarzenie</th><th>Koszt</th><th>Rozwiązanie w układzie</th></tr></thead>
+<tbody><tr><td><b>Odrzucona płatność</b><span class="gdzie">krok 3</span></td><td class="koszt">utrata zgłoszenia po opłaceniu decyzji zakupowej</td><td>Dane zgłoszenia zachowane po stronie serwera przed przekierowaniem; powrót nie kasuje opisu ani plików.</td></tr><tr><td><b>Powrót przyciskiem przeglądarki</b><span class="gdzie">każdy krok</span></td><td class="koszt">utrata opisu wpisanego własnymi słowami</td><td>Stan kroku w adresie URL; opis i lista plików odtwarzane z pamięci przeglądarki.</td></tr><tr><td><b>Przekroczony rozmiar pliku</b><span class="gdzie">krok 2</span></td><td class="koszt">porzucenie ścieżki przy skanie z telefonu</td><td>Komunikat z instrukcją zmniejszenia skanu; pozostałe pliki zostają na liście.</td></tr><tr><td><b>Zamknięcie karty w trakcie analizy</b><span class="gdzie">po płatności</span></td><td class="koszt">wrażenie utraty opłaconej usługi</td><td>Zapewnienie o wysyłce na e-mail widoczne przed zamknięciem; link do sprawy w wiadomości.</td></tr></tbody>
+</table></div>
+</section>
+
+<section>
+<div class="nad">Zastrzeżenie</div>
+<h2>Co jest potwierdzone, a co nie</h2>
+<div class="uwaga">Odczyt /zgloszenie z witryny produkcyjnej, 3 września 2026. Krok 1 potwierdzony wprost; kroki 2–3 wymagają potwierdzenia po stronie klienta — nie przechodziłem formularza produkcyjnego, żeby nie utworzyć zgłoszenia.</div>
+<p class="lead" style="margin-top:16px">Kroki 2 i 3 opisałem na podstawie treści serwisu — cennika,
+zakresu pakietów i deklaracji „bez rejestracji” — oraz komponentu wgrywania plików. Ich stany wymagają
+zestawienia z rzeczywistym formularzem, zanim wejdą do dokumentu kanonicznego.</p>
+</section>
+</div></body></html>

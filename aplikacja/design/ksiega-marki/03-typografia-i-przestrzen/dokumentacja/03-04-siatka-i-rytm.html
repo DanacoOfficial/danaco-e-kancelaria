@@ -1,0 +1,200 @@
+<!doctype html><html lang="pl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Siatka bazowa i rytm pionowy — e-kancelaria.app</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600&family=Plus+Jakarta+Sans:wght@400;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{--krem:#F3F1EB;--biel:#fff;--atrament:#0C1F14;--zielen:#1A4D2E;--zloto:#AE8A38;--zlotoT:#6E5724;
+--linia:#E8E5DD;--linia2:#D9D6CC;--tekst2:#4A5C52;--tekst3:#5F7168;
+--ui:"Plus Jakarta Sans",system-ui,sans-serif;--display:"Cormorant Garamond",Georgia,serif;--mono:"JetBrains Mono",monospace}
+*{box-sizing:border-box;margin:0}
+body{background:var(--krem);color:var(--atrament);font-family:var(--ui);font-size:15px;line-height:1.55}
+.owij{max-width:1000px;margin:0 auto;padding:48px 28px 96px}
+h1{font-family:var(--display);font-size:44px;font-weight:600;letter-spacing:-.02em}
+h2{font-family:var(--display);font-size:26px;font-weight:600;margin-top:8px}
+.nad{font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--zlotoT)}
+.lead{max-width:66ch;color:var(--tekst2);margin-top:12px}
+section{margin-top:52px;border-top:1px solid var(--linia);padding-top:26px}
+.rys{margin:22px 0 0;background:var(--biel);border:1px solid var(--linia)}
+.rys svg{width:100%;height:auto;display:block;border-bottom:1px solid var(--linia)}
+.rys figcaption{padding:10px 14px;font-family:var(--mono);font-size:10.5px;color:var(--tekst3)}
+.rys figcaption b{color:var(--zlotoT);letter-spacing:.1em;text-transform:uppercase}
+table{border-collapse:collapse;width:100%;margin-top:20px;font-size:14px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--linia)}
+th{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--tekst3)}
+td.liczba{font-family:var(--mono);font-variant-numeric:tabular-nums;width:15%}
+.reguly li{margin-top:10px;max-width:74ch;color:var(--tekst2)}
+code{font-family:var(--mono);font-size:13px}
+.mono{font-family:var(--mono);font-size:13px;font-variant-numeric:tabular-nums}
+.karty-p{display:grid;gap:2px;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));
+  margin-top:24px}
+.karty-p div{background:var(--biel);padding:22px 20px}
+.karty-p b{font-family:var(--display);font-size:40px;line-height:44px;font-weight:600;display:block}
+.karty-p span{display:block;margin-top:8px;font-size:13px;line-height:20px;color:var(--tekst2)}
+.przewin{overflow-x:auto}
+</style></head><body><div class="owij">
+<div class="nad">Tablica A · 02 — szkic roboczy</div>
+<h1>Siatka bazowa i rytm pionowy</h1>
+<p class="lead">Rysunki nie są narysowane ręcznie — powstają z tych samych liczb, które obowiązują w kodzie:
+kontener 1400 px, rynna 24 px, moduł 4 px, rytm pionowy 16 px.
+Zmiana wartości w jednym miejscu przerysowuje komplet.</p>
+
+<section>
+<div class="nad">Sześć szerokości</div>
+<h2>Siatka na punktach łamania</h2>
+<p class="lead">Liczba kolumn zmienia się trzy razy: 4 na telefonie, 8 na tablecie, 12 od 1024 px.
+Kontener nie rośnie powyżej 1400 px — na szerszym ekranie rosną marginesy, nie kolumny.</p>
+<figure class="rys">
+  <figcaption><b>baza</b> · okno 375 px · margines 20 px · 4 kolumn
+    · kontener 335 px · kolumna 65.8 px</figcaption>
+  <svg viewBox="0 0 560 150" role="img" aria-label="Siatka baza">
+    <rect width="560" height="150" fill="#FFFFFF"/>
+    <rect x="29.87" y="26" width="500.27" height="98" fill="none" stroke="#1A4D2E" stroke-width=".8"/>
+    <rect x="29.87" y="26" width="98.26" height="98" fill="#2D6B48" opacity=".10"/><rect x="163.97" y="26" width="98.26" height="98" fill="#2D6B48" opacity=".10"/><rect x="298.07" y="26" width="98.26" height="98" fill="#2D6B48" opacity=".10"/><rect x="432.17" y="26" width="98.26" height="98" fill="#2D6B48" opacity=".10"/><path d="M29.87 49.89H530.13" stroke="#AE8A38" stroke-width=".3" opacity=".3"/><path d="M29.87 73.79H530.13" stroke="#AE8A38" stroke-width=".3" opacity=".3"/><path d="M29.87 97.68H530.13" stroke="#AE8A38" stroke-width=".3" opacity=".3"/><path d="M29.87 121.57H530.13" stroke="#AE8A38" stroke-width=".7" opacity=".6"/>
+    <g font-family="JetBrains Mono, monospace" font-size="7" fill="#5F7168">
+      <text x="4" y="16">0</text>
+      <text x="29.87" y="16">20</text>
+      <text x="504.13" y="16">355</text>
+      <text x="4" y="142">rytm 16 px · rynna 24 px · modul 4 px</text>
+    </g>
+  </svg>
+</figure>
+<figure class="rys">
+  <figcaption><b>sm</b> · okno 640 px · margines 24 px · 4 kolumn
+    · kontener 592 px · kolumna 130 px</figcaption>
+  <svg viewBox="0 0 560 150" role="img" aria-label="Siatka sm">
+    <rect width="560" height="150" fill="#FFFFFF"/>
+    <rect x="21.00" y="26" width="518.00" height="98" fill="none" stroke="#1A4D2E" stroke-width=".8"/>
+    <rect x="21.00" y="26" width="113.75" height="98" fill="#2D6B48" opacity=".10"/><rect x="155.75" y="26" width="113.75" height="98" fill="#2D6B48" opacity=".10"/><rect x="290.50" y="26" width="113.75" height="98" fill="#2D6B48" opacity=".10"/><rect x="425.25" y="26" width="113.75" height="98" fill="#2D6B48" opacity=".10"/><path d="M21.00 40.00H539.00" stroke="#AE8A38" stroke-width=".3" opacity=".3"/><path d="M21.00 54.00H539.00" stroke="#AE8A38" stroke-width=".3" opacity=".3"/><path d="M21.00 68.00H539.00" stroke="#AE8A38" stroke-width=".3" opacity=".3"/><path d="M21.00 82.00H539.00" stroke="#AE8A38" stroke-width=".7" opacity=".6"/><path d="M21.00 96.00H539.00" stroke="#AE8A38" stroke-width=".3" opacity=".3"/><path d="M21.00 110.00H539.00" stroke="#AE8A38" stroke-width=".3" opacity=".3"/><path d="M21.00 124.00H539.00" stroke="#AE8A38" stroke-width=".3" opacity=".3"/>
+    <g font-family="JetBrains Mono, monospace" font-size="7" fill="#5F7168">
+      <text x="4" y="16">0</text>
+      <text x="21.00" y="16">24</text>
+      <text x="513.00" y="16">616</text>
+      <text x="4" y="142">rytm 16 px · rynna 24 px · modul 4 px</text>
+    </g>
+  </svg>
+</figure>
+<figure class="rys">
+  <figcaption><b>md</b> · okno 768 px · margines 32 px · 8 kolumn
+    · kontener 704 px · kolumna 67 px</figcaption>
+  <svg viewBox="0 0 560 150" role="img" aria-label="Siatka md">
+    <rect width="560" height="150" fill="#FFFFFF"/>
+    <rect x="23.33" y="26" width="513.33" height="98" fill="none" stroke="#1A4D2E" stroke-width=".8"/>
+    <rect x="23.33" y="26" width="48.85" height="98" fill="#2D6B48" opacity=".10"/><rect x="89.69" y="26" width="48.85" height="98" fill="#2D6B48" opacity=".10"/><rect x="156.04" y="26" width="48.85" height="98" fill="#2D6B48" opacity=".10"/><rect x="222.40" y="26" width="48.85" height="98" fill="#2D6B48" opacity=".10"/><rect x="288.75" y="26" width="48.85" height="98" fill="#2D6B48" opacity=".10"/><rect x="355.10" y="26" width="48.85" height="98" fill="#2D6B48" opacity=".10"/><rect x="421.46" y="26" width="48.85" height="98" fill="#2D6B48" opacity=".10"/><rect x="487.81" y="26" width="48.85" height="98" fill="#2D6B48" opacity=".10"/><path d="M23.33 37.67H536.67" stroke="#AE8A38" stroke-width=".3" opacity=".3"/><path d="M23.33 49.33H536.67" stroke="#AE8A38" stroke-width=".3" opacity=".3"/><path d="M23.33 61.00H536.67" stroke="#AE8A38" stroke-width=".3" opacity=".3"/><path d="M23.33 72.67H536.67" stroke="#AE8A38" stroke-width=".7" opacity=".6"/><path d="M23.33 84.33H536.67" stroke="#AE8A38" stroke-width=".3" opacity=".3"/><path d="M23.33 96.00H536.67" stroke="#AE8A38" stroke-width=".3" opacity=".3"/><path d="M23.33 107.67H536.67" stroke="#AE8A38" stroke-width=".3" opacity=".3"/><path d="M23.33 119.33H536.67" stroke="#AE8A38" stroke-width=".7" opacity=".6"/>
+    <g font-family="JetBrains Mono, monospace" font-size="7" fill="#5F7168">
+      <text x="4" y="16">0</text>
+      <text x="23.33" y="16">32</text>
+      <text x="510.67" y="16">736</text>
+      <text x="4" y="142">rytm 16 px · rynna 24 px · modul 4 px</text>
+    </g>
+  </svg>
+</figure>
+<figure class="rys">
+  <figcaption><b>lg</b> · okno 1024 px · margines 40 px · 12 kolumn
+    · kontener 944 px · kolumna 56.7 px</figcaption>
+  <svg viewBox="0 0 560 150" role="img" aria-label="Siatka lg">
+    <rect width="560" height="150" fill="#FFFFFF"/>
+    <rect x="21.88" y="26" width="516.25" height="98" fill="none" stroke="#1A4D2E" stroke-width=".8"/>
+    <rect x="21.88" y="26" width="31.01" height="98" fill="#2D6B48" opacity=".10"/><rect x="66.01" y="26" width="31.01" height="98" fill="#2D6B48" opacity=".10"/><rect x="110.14" y="26" width="31.01" height="98" fill="#2D6B48" opacity=".10"/><rect x="154.27" y="26" width="31.01" height="98" fill="#2D6B48" opacity=".10"/><rect x="198.41" y="26" width="31.01" height="98" fill="#2D6B48" opacity=".10"/><rect x="242.54" y="26" width="31.01" height="98" fill="#2D6B48" opacity=".10"/><rect x="286.67" y="26" width="31.01" height="98" fill="#2D6B48" opacity=".10"/><rect x="330.80" y="26" width="31.01" height="98" fill="#2D6B48" opacity=".10"/><rect x="374.94" y="26" width="31.01" height="98" fill="#2D6B48" opacity=".10"/><rect x="419.07" y="26" width="31.01" height="98" fill="#2D6B48" opacity=".10"/><rect x="463.20" y="26" width="31.01" height="98" fill="#2D6B48" opacity=".10"/><rect x="507.34" y="26" width="31.01" height="98" fill="#2D6B48" opacity=".10"/><path d="M21.88 34.75H538.12" stroke="#AE8A38" stroke-width=".3" opacity=".3"/><path d="M21.88 43.50H538.12" stroke="#AE8A38" stroke-width=".3" opacity=".3"/><path d="M21.88 52.25H538.12" stroke="#AE8A38" stroke-width=".3" opacity=".3"/><path d="M21.88 61.00H538.12" stroke="#AE8A38" stroke-width=".7" opacity=".6"/><path d="M21.88 69.75H538.12" stroke="#AE8A38" stroke-width=".3" opacity=".3"/><path d="M21.88 78.50H538.12" stroke="#AE8A38" stroke-width=".3" opacity=".3"/><path d="M21.88 87.25H538.12" stroke="#AE8A38" stroke-width=".3" opacity=".3"/><path d="M21.88 96.00H538.12" stroke="#AE8A38" stroke-width=".7" opacity=".6"/><path d="M21.88 104.75H538.12" stroke="#AE8A38" stroke-width=".3" opacity=".3"/><path d="M21.88 113.50H538.12" stroke="#AE8A38" stroke-width=".3" opacity=".3"/><path d="M21.88 122.25H538.12" stroke="#AE8A38" stroke-width=".3" opacity=".3"/>
+    <g font-family="JetBrains Mono, monospace" font-size="7" fill="#5F7168">
+      <text x="4" y="16">0</text>
+      <text x="21.88" y="16">40</text>
+      <text x="512.12" y="16">984</text>
+      <text x="4" y="142">rytm 16 px · rynna 24 px · modul 4 px</text>
+    </g>
+  </svg>
+</figure>
+<figure class="rys">
+  <figcaption><b>xl</b> · okno 1280 px · margines 48 px · 12 kolumn
+    · kontener 1184 px · kolumna 76.7 px</figcaption>
+  <svg viewBox="0 0 560 150" role="img" aria-label="Siatka xl">
+    <rect width="560" height="150" fill="#FFFFFF"/>
+    <rect x="21.00" y="26" width="518.00" height="98" fill="none" stroke="#1A4D2E" stroke-width=".8"/>
+    <rect x="21.00" y="26" width="33.56" height="98" fill="#2D6B48" opacity=".10"/><rect x="65.06" y="26" width="33.56" height="98" fill="#2D6B48" opacity=".10"/><rect x="109.11" y="26" width="33.56" height="98" fill="#2D6B48" opacity=".10"/><rect x="153.17" y="26" width="33.56" height="98" fill="#2D6B48" opacity=".10"/><rect x="197.22" y="26" width="33.56" height="98" fill="#2D6B48" opacity=".10"/><rect x="241.28" y="26" width="33.56" height="98" fill="#2D6B48" opacity=".10"/><rect x="285.34" y="26" width="33.56" height="98" fill="#2D6B48" opacity=".10"/><rect x="329.39" y="26" width="33.56" height="98" fill="#2D6B48" opacity=".10"/><rect x="373.45" y="26" width="33.56" height="98" fill="#2D6B48" opacity=".10"/><rect x="417.51" y="26" width="33.56" height="98" fill="#2D6B48" opacity=".10"/><rect x="461.56" y="26" width="33.56" height="98" fill="#2D6B48" opacity=".10"/><rect x="505.62" y="26" width="33.56" height="98" fill="#2D6B48" opacity=".10"/><path d="M21.00 33.00H539.00" stroke="#AE8A38" stroke-width=".3" opacity=".3"/><path d="M21.00 40.00H539.00" stroke="#AE8A38" stroke-width=".3" opacity=".3"/><path d="M21.00 47.00H539.00" stroke="#AE8A38" stroke-width=".3" opacity=".3"/><path d="M21.00 54.00H539.00" stroke="#AE8A38" stroke-width=".7" opacity=".6"/><path d="M21.00 61.00H539.00" stroke="#AE8A38" stroke-width=".3" opacity=".3"/><path d="M21.00 68.00H539.00" stroke="#AE8A38" stroke-width=".3" opacity=".3"/><path d="M21.00 75.00H539.00" stroke="#AE8A38" stroke-width=".3" opacity=".3"/><path d="M21.00 82.00H539.00" stroke="#AE8A38" stroke-width=".7" opacity=".6"/><path d="M21.00 89.00H539.00" stroke="#AE8A38" stroke-width=".3" opacity=".3"/><path d="M21.00 96.00H539.00" stroke="#AE8A38" stroke-width=".3" opacity=".3"/><path d="M21.00 103.00H539.00" stroke="#AE8A38" stroke-width=".3" opacity=".3"/><path d="M21.00 110.00H539.00" stroke="#AE8A38" stroke-width=".7" opacity=".6"/><path d="M21.00 117.00H539.00" stroke="#AE8A38" stroke-width=".3" opacity=".3"/><path d="M21.00 124.00H539.00" stroke="#AE8A38" stroke-width=".3" opacity=".3"/>
+    <g font-family="JetBrains Mono, monospace" font-size="7" fill="#5F7168">
+      <text x="4" y="16">0</text>
+      <text x="21.00" y="16">48</text>
+      <text x="513.00" y="16">1232</text>
+      <text x="4" y="142">rytm 16 px · rynna 24 px · modul 4 px</text>
+    </g>
+  </svg>
+</figure>
+<figure class="rys">
+  <figcaption><b>2xl</b> · okno 1536 px · margines 48 px · 12 kolumn
+    · kontener 1400 px · kolumna 94.7 px</figcaption>
+  <svg viewBox="0 0 560 150" role="img" aria-label="Siatka 2xl">
+    <rect width="560" height="150" fill="#FFFFFF"/>
+    <rect x="17.50" y="26" width="510.42" height="98" fill="none" stroke="#1A4D2E" stroke-width=".8"/>
+    <rect x="17.50" y="26" width="34.53" height="98" fill="#2D6B48" opacity=".10"/><rect x="60.78" y="26" width="34.53" height="98" fill="#2D6B48" opacity=".10"/><rect x="104.05" y="26" width="34.53" height="98" fill="#2D6B48" opacity=".10"/><rect x="147.33" y="26" width="34.53" height="98" fill="#2D6B48" opacity=".10"/><rect x="190.60" y="26" width="34.53" height="98" fill="#2D6B48" opacity=".10"/><rect x="233.88" y="26" width="34.53" height="98" fill="#2D6B48" opacity=".10"/><rect x="277.16" y="26" width="34.53" height="98" fill="#2D6B48" opacity=".10"/><rect x="320.43" y="26" width="34.53" height="98" fill="#2D6B48" opacity=".10"/><rect x="363.71" y="26" width="34.53" height="98" fill="#2D6B48" opacity=".10"/><rect x="406.98" y="26" width="34.53" height="98" fill="#2D6B48" opacity=".10"/><rect x="450.26" y="26" width="34.53" height="98" fill="#2D6B48" opacity=".10"/><rect x="493.54" y="26" width="34.53" height="98" fill="#2D6B48" opacity=".10"/><path d="M17.50 31.83H527.92" stroke="#AE8A38" stroke-width=".3" opacity=".3"/><path d="M17.50 37.67H527.92" stroke="#AE8A38" stroke-width=".3" opacity=".3"/><path d="M17.50 43.50H527.92" stroke="#AE8A38" stroke-width=".3" opacity=".3"/><path d="M17.50 49.33H527.92" stroke="#AE8A38" stroke-width=".7" opacity=".6"/><path d="M17.50 55.17H527.92" stroke="#AE8A38" stroke-width=".3" opacity=".3"/><path d="M17.50 61.00H527.92" stroke="#AE8A38" stroke-width=".3" opacity=".3"/><path d="M17.50 66.83H527.92" stroke="#AE8A38" stroke-width=".3" opacity=".3"/><path d="M17.50 72.67H527.92" stroke="#AE8A38" stroke-width=".7" opacity=".6"/><path d="M17.50 78.50H527.92" stroke="#AE8A38" stroke-width=".3" opacity=".3"/><path d="M17.50 84.33H527.92" stroke="#AE8A38" stroke-width=".3" opacity=".3"/><path d="M17.50 90.17H527.92" stroke="#AE8A38" stroke-width=".3" opacity=".3"/><path d="M17.50 96.00H527.92" stroke="#AE8A38" stroke-width=".7" opacity=".6"/><path d="M17.50 101.83H527.92" stroke="#AE8A38" stroke-width=".3" opacity=".3"/><path d="M17.50 107.67H527.92" stroke="#AE8A38" stroke-width=".3" opacity=".3"/><path d="M17.50 113.50H527.92" stroke="#AE8A38" stroke-width=".3" opacity=".3"/><path d="M17.50 119.33H527.92" stroke="#AE8A38" stroke-width=".7" opacity=".6"/>
+    <g font-family="JetBrains Mono, monospace" font-size="7" fill="#5F7168">
+      <text x="4" y="16">0</text>
+      <text x="17.50" y="16">48</text>
+      <text x="501.92" y="16">1448</text>
+      <text x="4" y="142">rytm 16 px · rynna 24 px · modul 4 px</text>
+    </g>
+  </svg>
+</figure>
+</section>
+
+<section>
+<div class="nad">Odstępy</div>
+<h2>Skala dopuszczona w układach</h2>
+<p class="lead">Dziewięć wartości, wszystkie wielokrotności modułu 4 px. Odstęp spoza tej listy
+jest usterką przeglądu — nie kwestią gustu.</p>
+<div class="przewin"><table>
+<thead><tr><th>px</th><th>rem</th><th>moduł</th><th>Rola</th></tr></thead>
+<tbody><tr><td class="liczba">4</td><td class="liczba">0.25rem</td><td class="liczba">1×</td><td>odstęp wewnątrz plakietki</td></tr><tr><td class="liczba">8</td><td class="liczba">0.5rem</td><td class="liczba">2×</td><td>ikona do etykiety</td></tr><tr><td class="liczba">12</td><td class="liczba">0.75rem</td><td class="liczba">3×</td><td>wiersze w karcie</td></tr><tr><td class="liczba">16</td><td class="liczba">1rem</td><td class="liczba">4×</td><td>akapit do akapitu</td></tr><tr><td class="liczba">24</td><td class="liczba">1.5rem</td><td class="liczba">6×</td><td>wnętrze karty</td></tr><tr><td class="liczba">32</td><td class="liczba">2rem</td><td class="liczba">8×</td><td>nagłówek do treści</td></tr><tr><td class="liczba">48</td><td class="liczba">3rem</td><td class="liczba">12×</td><td>blok do bloku</td></tr><tr><td class="liczba">64</td><td class="liczba">4rem</td><td class="liczba">16×</td><td>sekcja na telefonie</td></tr><tr><td class="liczba">96</td><td class="liczba">6rem</td><td class="liczba">24×</td><td>sekcja na ekranie szerokim</td></tr></tbody>
+</table></div>
+</section>
+
+
+<section>
+<div class="nad">Pomiar</div>
+<h2>Czy pakiet stosuje własny moduł</h2>
+<p class="lead">Reguła bez pomiaru jest życzeniem. Kontrola
+<span class="mono">siatka/zmierz.cjs</span> otwiera każdy dokument tego pakietu na rzutni
+1440 px i mierzy wysokość wiersza oraz marginesy pionowe każdego bloku
+tekstu — 3463 bloków w 37 dokumentach.</p>
+
+<div class="karty-p">
+  <div><b>86,7 %</b><span>wysokości wiersza na module 4 px</span></div>
+  <div><b>97,4 %</b><span>marginesów pionowych na module</span></div>
+  <div><b>12,3 %</b><span>wierszy równych rytmowi 16 px</span></div>
+</div>
+
+<p class="lead">Pierwszy przebieg dał <b>17,5 %</b> — i to jest właściwy wynik tego rozdziału.
+Tablice pakietu miały własne stopnie (15, 27, 19 px) i wysokość wiersza podaną ilorazem,
+więc interlinia lądowała gdzie popadnie, mimo że rozdział 3.1 deklaruje skalę z interlinią
+zawsze wielokrotną modułu. Dokumentacja nie była budowana systemem, który opisuje.</p>
+
+<p class="lead">Naprawa nie polegała na poprawianiu liczb w arkuszach, tylko na tym, żeby
+powłoka tablic (<span class="mono">wspolne.py</span>) czytała stopnie wprost ze
+<span class="mono">skala.json</span>. Zmiana skali przerysowuje teraz wszystkie tablice,
+a wynik pomiaru podniósł się do wartości w kartach wyżej.</p>
+
+<div class="przewin"><table>
+<thead><tr><th>Dokument</th><th>Bloków</th><th>Na module</th></tr></thead>
+<tbody><tr><td class="mono">fotografia/fotografia.html</td><td class="liczba">30</td><td class="liczba">16,7 %</td></tr><tr><td class="mono">podpis/pliki/podpis-poczty.html</td><td class="liczba">6</td><td class="liczba">16,7 %</td></tr><tr><td class="mono">typografia/typografia.html</td><td class="liczba">109</td><td class="liczba">20,2 %</td></tr><tr><td class="mono">siatka/siatka-i-rytm.html</td><td class="liczba">78</td><td class="liczba">28,2 %</td></tr></tbody>
+</table></div>
+<p class="lead">Reszta odstępstw to trzeci stopień: wielkości podane w rysunkach SVG
+i pojedyncze reguły lokalne. Arkusze do druku są z pomiaru wyjęte — deklarują to
+atrybutem <span class="mono">data-arkusz</span>, bo rytm strony drukowanej mierzy się
+w milimetrach, nie w module ekranowym.</p>
+</section>
+
+
+<section>
+<div class="nad">Reguły</div>
+<h2>Co z tego wynika</h2>
+<ol class="reguly">
+<li>Wysokość każdego elementu interaktywnego jest wielokrotnością modułu i nie schodzi poniżej 44 px
+(kryterium WCAG 2.5.5).</li>
+<li>Odstęp pionowy między blokami pochodzi ze skali; wartość pośrednia oznacza, że blok jest źle zbudowany,
+a nie że skala jest za rzadka.</li>
+<li>Kolumna tekstu ciągłego nie przekracza 800 px — to około 68 znaków w wierszu przy stopniu 16 px.</li>
+<li>Na ekranie szerszym niż 1400 px rosną marginesy boczne. Kontener zostaje, bo długość wiersza
+jest wartością czytelnościową, nie estetyczną.</li>
+<li>Punkty łamania pochodzą z jednego zestawu <code>sm md lg xl 2xl</code>; zapisy typu
+<code>@media (min-width: 743px)</code> nie występują.</li>
+</ol>
+</section>
+</div></body></html>

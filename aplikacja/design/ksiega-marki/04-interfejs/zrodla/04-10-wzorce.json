@@ -1,0 +1,56 @@
+{
+ "anatomia": [
+  {"czesc": "Etykieta", "obowiazkowa": true,
+   "zasada": "Zawsze widoczna, nad polem, nigdy zastąpiona tekstem zastępczym. Tekst zastępczy znika przy pisaniu i nie jest etykietą."},
+  {"czesc": "Wymóg", "obowiazkowa": true,
+   "zasada": "Oznaczamy pola nieobowiązkowe słowem „opcjonalne”, nie obowiązkowe gwiazdką. W tym formularzu prawie wszystko jest wymagane, więc gwiazdki byłyby szumem."},
+  {"czesc": "Podpowiedź", "obowiazkowa": false,
+   "zasada": "Pod etykietą, przed polem — użytkownik czyta ją zanim zacznie pisać, nie po błędzie. Wiązana przez aria-describedby."},
+  {"czesc": "Pole", "obowiazkowa": true,
+   "zasada": "Wysokość 44 px, pismo w stopniu „tekst” 16 px. Poniżej 16 px przeglądarki mobilne przybliżają widok przy dotknięciu pola."},
+  {"czesc": "Komunikat błędu", "obowiazkowa": false,
+   "zasada": "Pod polem, ta sama szerokość, wiązany przez aria-describedby, pole dostaje aria-invalid. Barwa nie niesie znaczenia sama — obok jest ikona i tekst."},
+  {"czesc": "Licznik", "obowiazkowa": false,
+   "zasada": "Tylko przy polach z twardym limitem. Ostrzega przy 90 % limitu, nie od pierwszego znaku."}
+ ],
+ "walidacja": [
+  {"kiedy": "Podczas pisania", "co": "Nic. Nie przerywamy człowieka w połowie słowa.",
+   "wyjatek": "Wyjątek: licznik znaków i siła hasła — informują, nie oceniają."},
+  {"kiedy": "Po opuszczeniu pola", "co": "Pierwsze sprawdzenie. Błąd pojawia się dopiero teraz.",
+   "wyjatek": "Nie dotyczy pola, którego użytkownik jeszcze nie tknął."},
+  {"kiedy": "Podczas poprawiania", "co": "Komunikat znika, gdy tylko wartość staje się poprawna.",
+   "wyjatek": "Bez czekania na ponowne opuszczenie pola — poprawa ma być natychmiast widoczna."},
+  {"kiedy": "Przy próbie przejścia dalej", "co": "Sprawdzenie wszystkiego. Ognisko przechodzi na pierwsze błędne pole, a podsumowanie błędów trafia do obszaru natarczywego.",
+   "wyjatek": "Przycisk „Dalej” nigdy nie jest wyłączony — wyłączony przycisk nie mówi, czego brakuje."},
+  {"kiedy": "Po wysłaniu", "co": "Odpowiedź serwera trafia do tego samego obszaru błędu co walidacja lokalna.",
+   "wyjatek": "Błąd serwera nie kasuje wpisanych danych. Nigdy."}
+ ],
+ "brzmienie": [
+  {"zle": "Nieprawidłowy format", "dobrze": "Wpisz adres w postaci jan.kowalski@poczta.pl",
+   "reguła": "Powiedz, jak ma być, nie że jest źle."},
+  {"zle": "To pole jest wymagane", "dobrze": "Podaj sygnaturę sprawy — jest na pierwszej stronie pisma",
+   "reguła": "Nazwij, czego brakuje, i podpowiedz, gdzie to znaleźć."},
+  {"zle": "Wystąpił błąd", "dobrze": "Nie udało się wysłać zgłoszenia. Dane zostały zapisane — spróbuj ponownie za chwilę",
+   "reguła": "Powiedz, co się stało z pracą użytkownika."},
+  {"zle": "Plik odrzucony", "dobrze": "Ten plik ma 24 MB, a przyjmujemy do 10 MB. Możesz go podzielić albo wgrać wersję o mniejszej rozdzielczości",
+   "reguła": "Podaj wartość, granicę i wyjście."},
+  {"zle": "Przepraszamy, coś poszło nie tak", "dobrze": "Analiza trwa dłużej niż zwykle. Zostawimy ją w Twoich sprawach i damy znać, gdy będzie gotowa",
+   "reguła": "Bez przeprosin. Z informacją, co dalej."}
+ ],
+ "obszary_zywe": [
+  {"rodzaj": "uprzejmy", "atrybut": "aria-live=\"polite\"", "do_czego": "Zmiana kroku, postęp wgrywania, zapis kopii roboczej.",
+   "uwaga": "Czytnik przeczyta po skończeniu bieżącego zdania. Nie przerywa."},
+  {"rodzaj": "natarczywy", "atrybut": "role=\"alert\"", "do_czego": "Błąd walidacji przy przejściu dalej, błąd wysyłki, wygaśnięcie sesji.",
+   "uwaga": "Czytnik przerywa. Dlatego wyłącznie do rzeczy, które blokują."}
+ ],
+ "zasady": [
+  "Etykieta jest widoczna zawsze. Tekst zastępczy nie jest etykietą.",
+  "Walidacja odzywa się po opuszczeniu pola, nie w trakcie pisania.",
+  "Przycisk przejścia dalej nigdy nie jest wyłączony — po naciśnięciu mówi, czego brakuje.",
+  "Komunikat błędu jest wiązany z polem przez aria-describedby, a pole dostaje aria-invalid.",
+  "Każdy formularz ma dwa obszary żywe: uprzejmy na stan i natarczywy na błąd.",
+  "Grupa wyboru ma jeden przystanek tabulatora i ruch strzałkami wewnątrz.",
+  "Każde pole deklaruje przeznaczenie przez autocomplete i tryb klawiatury przez inputmode.",
+  "Błąd serwera nie kasuje wpisanych danych."
+ ]
+}

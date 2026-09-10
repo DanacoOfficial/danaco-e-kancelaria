@@ -1,0 +1,24 @@
+{
+ "ostrzezenie": "Gilosz jest teksturą marki i znakiem wodnym własnych dokumentów. Nie jest zabezpieczeniem: nie potwierdza autentyczności, nie zastępuje podpisu ani pieczęci i nie może być użyty w sposób sugerujący urzędowe poświadczenie. Dokument opatrzony giloszem pozostaje opracowaniem informacyjnym.",
+ "dlaczego": "Znak wodny na wyniku analizy i na wzorcu pisma ma jeden cel: żeby wydruk był rozpoznawalny jako pochodzący z platformy, gdy leży na biurku obok dziesięciu innych kartek. Nie ma udawać dokumentu urzędowego — przeciwnie, wzór jest wyraźnie ozdobny, a stopka mówi wprost, czym dokument jest.",
+ "zastosowania": [
+  {"gdzie": "Wynik analizy — znak wodny", "wzor": "Rozeta dokumentu", "wielkosc": "120 mm",
+   "krycie": "6 %", "barwa": "złoto 500", "uwaga": "Krycie mierzone tak, żeby tekst nad wzorem zachował 4,5 : 1."},
+  {"gdzie": "Wzorzec pisma procesowego", "wzor": "Rozeta dokumentu", "wielkosc": "90 mm",
+   "krycie": "5 %", "barwa": "złoto 500", "uwaga": "Mniejsza, bo pismo procesowe ma gęstszy skład."},
+  {"gdzie": "Teczka na dokumenty — okładka", "wzor": "Rozeta gęsta", "wielkosc": "160 mm",
+   "krycie": "tłoczenie bezbarwne", "barwa": "brak", "uwaga": "Wzór czytelny wyłącznie w świetle bocznym."},
+  {"gdzie": "Pieczęć w stopce", "wzor": "Rozeta rzadka", "wielkosc": "24 mm",
+   "krycie": "100 %", "barwa": "złoto 700", "uwaga": "Jedyne zastosowanie w pełnym kryciu."},
+  {"gdzie": "Wstęga nad stopką", "wzor": "Wstęga", "wielkosc": "szerokość kolumny × 12 mm",
+   "krycie": "18 %", "barwa": "złoto 500", "uwaga": "Rozdziela treść od klauzuli informacyjnej."}
+ ],
+ "zasady": [
+  "Wzór powstaje z trzech liczb: R, r i d. Trzy liczby wystarczą, żeby odtworzyć go za dziesięć lat bez pliku źródłowego.",
+  "Liczba ramion nie jest dobierana na oko — wynika z arytmetyki: R podzielone przez największy wspólny dzielnik R i r.",
+  "Krycie znaku wodnego dobiera się pomiarem: tekst leżący nad wzorem musi zachować próg 4,5 : 1 w każdym punkcie.",
+  "Gilosz nie występuje w interfejsie ekranowym. Jest teksturą druku i wielkich powierzchni, nie ozdobą przycisku.",
+  "W jednym materiale występuje jeden wzór. Dwa nałożone gilosze dają wrażenie zadruku zabezpieczającego, czego ten rozdział zakazuje.",
+  "Wzór nigdy nie stoi pod znakiem marki — pole ochronne znaku pozostaje puste także dla tekstury."
+ ]
+}

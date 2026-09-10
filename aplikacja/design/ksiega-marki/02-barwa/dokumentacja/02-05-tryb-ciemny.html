@@ -1,0 +1,239 @@
+<!doctype html><html lang="pl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tryb ciemny</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{--krem:#F3F1EB;--biel:#fff;--pow2:#F8F7F3;--atrament:#0C1F14;--zielen700:#1A4D2E;
+--zielen600:#2D6B48;--zielen400:#4FA87D;--zloto:#AE8A38;--zlotoC:#8C6F2D;--zlotoT:#6E5724;
+--zlotoJ:#EAD79B;--linia:#E8E5DD;--linia2:#D9D6CC;--grafika:#8E8A7E;
+--tekst2:#4A5C52;--tekst3:#5F7168;--blad:#C4392A;--ui:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+--display:"Cormorant Garamond",Georgia,"Times New Roman",serif;
+--mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,monospace}
+*{box-sizing:border-box;margin:0}
+body{background:var(--krem);color:var(--atrament);font-family:var(--ui);font-size:16px;line-height:24px;}
+.owij{max-width:1080px;margin:0 auto;padding:48px 28px 96px}
+h1{font-family:var(--display);font-size:clamp(32px,24.00px + 2.222vw,48px);line-height:clamp(40px,24.00px + 2.593vw,56px);overflow-wrap:break-word;font-weight:600;letter-spacing:-.02em;text-wrap:balance}
+h2{font-family:var(--display);font-size:clamp(20px,14.00px + 1.667vw,32px);line-height:clamp(32px,14.00px + 2.083vw,40px);overflow-wrap:break-word;font-weight:600;text-wrap:balance}
+h3{font-family:var(--display);font-size:25px;line-height:32px;font-weight:600;}
+.nad{font-family:var(--mono);font-size:11px;line-height:16px;font-weight:500;letter-spacing:0.16em;text-transform:uppercase;color:var(--zlotoT)}
+.lead{max-width:68ch;color:var(--tekst2);margin-top:12px;font-size:20px;line-height:32px;}
+section{margin-block-start:46px;border-top:1px solid var(--linia);padding-block-start:26px}
+code{font-family:var(--mono);font-size:13px;line-height:20px;color:var(--tekst3)}
+.mono{font-family:var(--mono);font-size:13px;line-height:20px;font-variant-numeric:tabular-nums}
+table{border-collapse:collapse;width:100%;margin-top:20px;font-size:13px;line-height:20px;background:var(--biel)}
+th,td{text-align:left;padding:11px;border-bottom:1px solid var(--linia);vertical-align:top}
+th{font-family:var(--mono);font-size:11px;line-height:16px;font-weight:500;letter-spacing:0.16em;text-transform:uppercase;color:var(--tekst3)}
+td.zle{color:var(--blad);font-weight:600}
+td.dobra-t{color:var(--zielen700);font-weight:600}
+.przewin{overflow-x:auto}
+.karty{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,232px),1fr));margin-top:22px}
+.karta{background:var(--biel);border:1px solid var(--linia);border-radius:16px;padding:22px}
+.karta .glowa{font-family:var(--mono);font-size:11px;line-height:16px;font-weight:500;letter-spacing:0.16em;text-transform:uppercase;
+  color:var(--tekst3);margin-bottom:10px}
+.karta .liczba{font-family:var(--display);font-size:clamp(25px,17.50px + 2.083vw,40px);line-height:clamp(32px,17.50px + 2.292vw,44px);overflow-wrap:break-word;font-weight:600;
+  font-variant-numeric:tabular-nums}
+.karta .liczba.zla{color:var(--blad)}
+.karta p{font-size:13px;line-height:20px;color:var(--tekst2);margin-top:8px}
+.uwaga{background:var(--biel);border-left:3px solid var(--zlotoC);padding:18px 20px;margin-top:20px;
+  font-size:16px;line-height:24px;color:var(--tekst2)}
+.uwaga--blad{border-left-color:var(--blad)}
+.blok-css{background:var(--atrament);color:var(--krem);border-radius:16px;padding:24px 26px;margin-top:22px}
+.blok-css pre{font-family:var(--mono);font-size:13px;line-height:20px;margin:0;
+  color:rgba(243,241,235,.9);overflow-x:auto}
+.blok-css .stopka{display:flex;gap:10px;align-items:center;margin-top:18px;padding-top:16px;
+  border-top:1px solid rgba(243,241,235,.14);font-size:13px;line-height:20px;color:rgba(243,241,235,.62)}
+ol.zasady{margin:22px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:10px;
+  max-width:74ch;color:var(--tekst2);font-size:16px;line-height:24px;}
+
+.prob-siatka{display:grid;gap:2px;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));
+  margin-top:24px;border-radius:14px;overflow:hidden}
+.prob{padding:22px 20px;display:grid;gap:5px;align-content:start;min-height:112px}
+.prob b{font-size:13.5px}
+.prob .mono{font-size:11px;opacity:.85}
+.plamka{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:8px;
+  vertical-align:-1px}
+.okaz{padding:30px;border-radius:16px;margin-top:24px;display:grid;gap:16px;justify-items:center}
+.okaz-karta{border:1px solid;border-radius:14px;padding:24px;max-width:420px;width:100%;
+  display:grid;gap:9px}
+.okaz-nad{font-size:10px;letter-spacing:.13em;text-transform:uppercase}
+.okaz-tyt{font-family:var(--display);font-size:22px;font-weight:600;line-height:1.15}
+.okaz-karta p{font-size:13.5px;line-height:1.5}
+.okaz-pas{display:flex;gap:8px;flex-wrap:wrap;margin-top:5px}
+.okaz-plak{font-size:11.5px;padding:6px 11px;border-radius:999px;line-height:1}
+.okaz-podpis{font-size:11px}
+.dwie{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));
+  margin-top:22px}
+.dwie>div{background:var(--biel);border:1px solid var(--linia);border-radius:14px;padding:20px}
+.dwie h3{margin-bottom:8px}
+.dwie p{font-size:13.5px;color:var(--tekst2);line-height:1.55}
+</style></head><body><div class="owij">
+
+<div class="nad">Rozdział II · 2.5 — szkic roboczy</div>
+<h1>Tryb ciemny</h1>
+<p class="lead">Rozdział powstał bez decyzji właściciela marki, więc przyjmuję założenie
+i zapisuję je wprost: tryb ciemny ma być <b>wariantem tej samej marki</b>, a nie drugą
+marką. Znak, krój i proporcje zostają; zmienia się wyłącznie warstwa semantyczna barw.
+Gdyby założenie okazało się złe, do wymiany jest jeden plik — <span class="mono">ciemny.css</span> —
+a nie żaden komponent.</p>
+
+<div class="karty">
+  <div class="karta"><div class="glowa">Odwrócenie skali</div>
+    <div class="liczba zla">5 z 8</div>
+    <p>Par przechodzi próg, gdy tryb ciemny robi się przez zamianę stopni miejscami.</p></div>
+  <div class="karta"><div class="glowa">Stopni tekstu</div>
+    <div class="liczba">3 → 2</div>
+    <p>Na jasnym tle mieszczą się trzy stopnie szarości pisma. Na ciemnym — dwa.</p></div>
+  <div class="karta"><div class="glowa">Cień czarny</div>
+    <div class="liczba zla">1.34 : 1</div>
+    <p>Na bieli ten sam cień daje 21 : 1. Na ciemnym tle cień nie niesie nic.</p></div>
+  <div class="karta"><div class="glowa">Sygnałów do poprawki</div>
+    <div class="liczba">5</div>
+    <p>Barw stanu, które w postaci z palety jasnej nie przechodzą progu na ciemnym tle.</p></div>
+</div>
+
+<section>
+<div class="nad">Próba</div><h2>Dlaczego odwrócenie skali nie wystarcza</h2>
+<p class="lead">Najczęstszy sposób robienia trybu ciemnego to zamiana stopni miejscami:
+900 idzie na 0, 800 na 50 i tak dalej. Poniżej ta zamiana zmierzona parami, których
+naprawdę używa interfejs.</p>
+<div class="przewin"><table>
+<tr><th>Para</th><th>Tryb jasny</th><th>Po odwróceniu</th><th>Wynik</th></tr>
+<tr><td>tekst podstawowy na stronie</td><td class="mono">15,22 : 1</td><td class="mono dobra-t">7,13 : 1</td><td class="szara">przechodzi</td></tr><tr><td>tekst podstawowy na powierzchni</td><td class="mono">17,19 : 1</td><td class="mono dobra-t">17,19 : 1</td><td class="szara">przechodzi</td></tr><tr><td>tekst uzupełniający na powierzchni</td><td class="mono">7,13 : 1</td><td class="mono dobra-t">15,22 : 1</td><td class="szara">przechodzi</td></tr><tr><td>tekst etykiety na powierzchni</td><td class="mono">5,19 : 1</td><td class="mono dobra-t">13,66 : 1</td><td class="szara">przechodzi</td></tr><tr><td>marka na powierzchni</td><td class="mono">9,79 : 1</td><td class="mono zle">brak odpowiednika</td><td class="szara">barwa marki nie ma pary w odwróceniu skali</td></tr><tr><td>akcent tekstowy na powierzchni</td><td class="mono">6,88 : 1</td><td class="mono zle">brak odpowiednika</td><td class="szara">barwa marki nie ma pary w odwróceniu skali</td></tr><tr><td>obramowanie pola na powierzchni</td><td class="mono">1,45 : 1</td><td class="mono zle">brak odpowiednika</td><td class="szara">barwa marki nie ma pary w odwróceniu skali</td></tr><tr><td>obramowanie mocne na stronie</td><td class="mono">1,91 : 1</td><td class="mono dobra-t">3,30 : 1</td><td class="szara">przechodzi</td></tr>
+</table></div>
+<div class="uwaga uwaga--blad">Trzy pary wypadają, ale ważniejsze jest to, czego tabela nie
+pokazuje: odwrócenie nie ma co zrobić z barwami marki. Zieleń i złoto nie mają
+„odpowiednika po drugiej stronie skali” — mają własną jasność, dobraną pod jedno podłoże.
+Tryb ciemny to nie jest ta sama paleta widziana z drugiej strony. To druga paleta.</div>
+</section>
+
+<section>
+<div class="nad">Powierzchnie</div><h2>Cztery poziomy, jeden skok jasności</h2>
+<p class="lead">Podstawą jest atrament marki <span class="mono">#0C1F14</span>.
+Kolejne powierzchnie powstają przez podniesienie jasności w OKLab o stały skok
+0,035 — odcień i chroma bez zmian, więc każda warstwa
+jest tym samym atramentem, tylko bliżej patrzącego. W HSL równy skok zapisu daje
+nierówny skok postrzegany i warstwy przestają być równo oddalone.</p>
+<div class="prob-siatka"><div class="prob" style="background:#0C1F14;color:#E8E5DD"><b>tlo-strony</b><span class="mono" style="color:#B5B0A5">#0C1F14</span><span class="mono" style="color:#B5B0A5">L = 0,219 · krok 0</span></div><div class="prob" style="background:#14271C;color:#E8E5DD"><b>tlo-powierzchni</b><span class="mono" style="color:#B5B0A5">#14271C</span><span class="mono" style="color:#B5B0A5">L = 0,252 · krok 1</span></div><div class="prob" style="background:#1D3024;color:#E8E5DD"><b>tlo-powierzchni-2</b><span class="mono" style="color:#B5B0A5">#1D3024</span><span class="mono" style="color:#B5B0A5">L = 0,289 · krok 2</span></div><div class="prob" style="background:#25392D;color:#E8E5DD"><b>tlo-wyniesione</b><span class="mono" style="color:#B5B0A5">#25392D</span><span class="mono" style="color:#B5B0A5">L = 0,323 · krok 3</span></div></div>
+<div class="uwaga">Na jasnym tle wyniesienie niesie cień. Na ciemnym nie ma czego cieniować —
+czarny cień na powierzchni #14271C daje 1.34 : 1, czyli nic.
+Dlatego w trybie ciemnym wyniesienie niesie <b>jasność</b>: karta stojąca wyżej ma jaśniejsze tło,
+a różnica 1.39 : 1 między stroną a warstwą najwyższą jest mierzalna.</div>
+</section>
+
+<section>
+<div class="nad">Okaz</div><h2>Karta sprawy w barwach wyliczonych</h2>
+<p class="lead">Nie rysunek poglądowy — ten sam układ, który stoi w rozdziale 4.1,
+przemalowany wartościami z tabeli poniżej.</p>
+<div class="okaz" style="background:#0C1F14">
+  <div class="okaz-karta" style="background:#14271C;border-color:#5F7168">
+    <div class="okaz-nad mono" style="color:#C49E4A">Sprawa EK-2026/04/0847</div>
+    <div class="okaz-tyt" style="color:#E8E5DD">Sprzeciw od nakazu zapłaty</div>
+    <p style="color:#B5B0A5">Sąd Rejonowy dla Krakowa-Śródmieścia. Pismo gotowe do podpisu.</p>
+    <div class="okaz-pas">
+      <span class="okaz-plak" style="background:#25392D;color:#FF705C;border:1px solid #FF705C">
+        Termin mija za 2 dni</span>
+      <span class="okaz-plak" style="background:#25392D;color:#7CC29A;border:1px solid #5F7168">
+        Gotowa</span>
+    </div>
+  </div>
+  <div class="okaz-podpis mono" style="color:#B5B0A5">
+    Wszystkie pary w tym okazie zmierzone — najniższa 4.54 : 1</div>
+</div>
+</section>
+
+<section>
+<div class="nad">Warstwa semantyczna</div><h2>Co dostaje którą wartość i dlaczego właśnie tę</h2>
+<p class="lead">Reguła doboru jest jedna: bierzemy <b>najciemniejszy</b> stopień, który przechodzi próg,
+nie najjaśniejszy. Biały tekst na ciemnym tle rozlewa się optycznie (halo) i męczy przy dłuższym
+czytaniu — im bliżej progu, tym spokojniej się czyta.</p>
+<div class="przewin"><table>
+<tr><th>Token</th><th>Wartość</th><th>Kontrast na powierzchni</th><th>Skąd</th></tr>
+<tr><td class="mono">--tekst-podstawowy</td><td><span class="plamka" style="background:#E8E5DD;outline:1px solid #5F7168"></span><span class="mono">#E8E5DD</span></td><td class="mono">9,80 : 1</td><td class="szara">neutral.200</td></tr><tr><td class="mono">--tekst-uzupelniajacy</td><td><span class="plamka" style="background:#B5B0A5;outline:1px solid #5F7168"></span><span class="mono">#B5B0A5</span></td><td class="mono">5,71 : 1</td><td class="szara">neutral.400</td></tr><tr><td class="mono">--tekst-etykiety</td><td><span class="plamka" style="background:#B5B0A5;outline:1px solid #5F7168"></span><span class="mono">#B5B0A5</span></td><td class="mono">5,71 : 1</td><td class="szara">neutral.400</td></tr><tr><td class="mono">--marka</td><td><span class="plamka" style="background:#7CC29A;outline:1px solid #5F7168"></span><span class="mono">#7CC29A</span></td><td class="mono">5,90 : 1</td><td class="szara">zielen.300</td></tr><tr><td class="mono">--marka-nietekstowa</td><td><span class="plamka" style="background:#4FA87D;outline:1px solid #5F7168"></span><span class="mono">#4FA87D</span></td><td class="mono">4,25 : 1</td><td class="szara">zielen.400</td></tr><tr><td class="mono">--akcent-tekst</td><td><span class="plamka" style="background:#C49E4A;outline:1px solid #5F7168"></span><span class="mono">#C49E4A</span></td><td class="mono">4,90 : 1</td><td class="szara">zloto.400</td></tr><tr><td class="mono">--stan-blad-tekst</td><td><span class="plamka" style="background:#FF705C;outline:1px solid #5F7168"></span><span class="mono">#FF705C</span></td><td class="mono">4,54 : 1</td><td class="szara">sygnal.blad +0.165 L — podniesiona jasność</td></tr><tr><td class="mono">--stan-blad</td><td><span class="plamka" style="background:#FF705C;outline:1px solid #5F7168"></span><span class="mono">#FF705C</span></td><td class="mono">4,54 : 1</td><td class="szara">sygnal.blad +0.165 L — podniesiona jasność</td></tr><tr><td class="mono">--stan-powodzenie</td><td><span class="plamka" style="background:#6CAB84;outline:1px solid #5F7168"></span><span class="mono">#6CAB84</span></td><td class="mono">4,58 : 1</td><td class="szara">zielen.600 +0.21 L — podniesiona jasność</td></tr><tr><td class="mono">--stan-ostrzezenie</td><td><span class="plamka" style="background:#BC9847;outline:1px solid #5F7168"></span><span class="mono">#BC9847</span></td><td class="mono">4,54 : 1</td><td class="szara">zloto.500 +0.045 L — podniesiona jasność</td></tr><tr><td class="mono">--stan-informacja</td><td><span class="plamka" style="background:#5EAC85;outline:1px solid #5F7168"></span><span class="mono">#5EAC85</span></td><td class="mono">4,53 : 1</td><td class="szara">zielen.500 +0.105 L — podniesiona jasność</td></tr><tr><td class="mono">--obramowanie-subtelne</td><td><span class="plamka" style="background:#4A5C52;outline:1px solid #5F7168"></span><span class="mono">#4A5C52</span></td><td class="mono">2,41 : 1</td><td class="szara">neutral.700</td></tr><tr><td class="mono">--obramowanie-pola</td><td><span class="plamka" style="background:#5F7168;outline:1px solid #5F7168"></span><span class="mono">#5F7168</span></td><td class="mono">3,31 : 1</td><td class="szara">neutral.600</td></tr><tr><td class="mono">--obramowanie-mocne</td><td><span class="plamka" style="background:#B5B0A5;outline:1px solid #5F7168"></span><span class="mono">#B5B0A5</span></td><td class="mono">7,95 : 1</td><td class="szara">neutral.400</td></tr>
+</table></div>
+<div class="dwie">
+  <div><h3>Dwa stopnie pisma, nie trzy</h3>
+  <p>Na bieli próg 4,5 : 1 przechodzą 3 stopnie szarości,
+  więc tekst ma trzy głosy: podstawowy, uzupełniający i etykietę. Na powierzchni ciemnej
+  przechodzą 2. Trzeci głos trzeba oddać czemu innemu niż barwa —
+  wielkości albo krojowi — bo szarość go już nie udźwignie.</p></div>
+  <div><h3>Sygnał zostaje sobą</h3>
+  <p>Czerwień błędu z palety jasnej nie przechodzi progu na ciemnym tle. Zamiast podmieniać ją
+  na inną barwę z palety podnosimy jej jasność w OKLab dokładnie tyle, ile trzeba — odcień
+  i chroma bez zmian. Czerwień zostaje czerwienią, tylko jaśniejszą; użytkownik nie uczy się
+  drugiego kodu barw dla drugiego trybu.</p></div>
+</div>
+</section>
+
+<section>
+<div class="nad">Wdrożenie</div><h2>Jeden plik, żadnej zmiany w komponentach</h2>
+<p class="lead">Warstwa ciemna nadpisuje wyłącznie tokeny semantyczne. Prymitywy zostają
+nietknięte, tokeny komponentów też — komponent nie wie, w jakim trybie stoi, i nie powinien
+wiedzieć. Wybór ręczny wygrywa z ustawieniem systemu w obie strony, dlatego bloków są dwa.</p>
+<div class="blok-css"><pre>/* Warstwa ciemna — rozdział II · 2.5.
+   Nadpisuje wyłącznie warstwę semantyczną. Prymitywy i tokeny komponentów
+   zostają nietknięte: komponent nie wie, w jakim trybie stoi. */
+@media (prefers-color-scheme: dark){:root:not([data-motyw=&quot;jasny&quot;]){
+  --tlo-strony: #0C1F14;
+  --tlo-powierzchni: #14271C;
+  --tlo-powierzchni-2: #1D3024;
+  --tlo-wyniesione: #25392D;
+  --tekst-podstawowy: #E8E5DD;   /* neutral.200 · 9.8 : 1 */
+  --tekst-uzupelniajacy: #B5B0A5;   /* neutral.400 · 5.71 : 1 */
+  --tekst-etykiety: #B5B0A5;   /* neutral.400 · 5.71 : 1 */
+  --marka: #7CC29A;   /* zielen.300 · 5.9 : 1 */
+  --marka-nietekstowa: #4FA87D;   /* zielen.400 · 4.25 : 1 */
+  --akcent-tekst: #C49E4A;   /* zloto.400 · 4.9 : 1 */
+  --stan-blad-tekst: #FF705C;   /* sygnal.blad +0.165 L · 4.54 : 1 */
+  --stan-blad: #FF705C;   /* sygnal.blad +0.165 L · 4.54 : 1 */
+  --stan-powodzenie: #6CAB84;   /* zielen.600 +0.21 L · 4.58 : 1 */
+  --stan-ostrzezenie: #BC9847;   /* zloto.500 +0.045 L · 4.54 : 1 */
+  --stan-informacja: #5EAC85;   /* zielen.500 +0.105 L · 4.53 : 1 */
+  --obramowanie-subtelne: #4A5C52;   /* neutral.700 · 2.41 : 1 */
+  --obramowanie-pola: #5F7168;   /* neutral.600 · 3.31 : 1 */
+  --obramowanie-mocne: #B5B0A5;   /* neutral.400 · 7.95 : 1 */
+  --cien-1: none;  /* na ciemnym tle cień nie niesie wyniesienia — niesie je jasność */
+}}
+/* wybór ręczny wygrywa z ustawieniem systemu w obie strony */
+:root[data-motyw=&quot;ciemny&quot;]{
+  --tlo-strony: #0C1F14;
+  --tlo-powierzchni: #14271C;
+  --tlo-powierzchni-2: #1D3024;
+  --tlo-wyniesione: #25392D;
+  --tekst-podstawowy: #E8E5DD;
+  --tekst-uzupelniajacy: #B5B0A5;
+  --tekst-etykiety: #B5B0A5;
+  --marka: #7CC29A;
+  --marka-nietekstowa: #4FA87D;
+  --akcent-tekst: #C49E4A;
+  --stan-blad-tekst: #FF705C;
+  --stan-blad: #FF705C;
+  --stan-powodzenie: #6CAB84;
+  --stan-ostrzezenie: #BC9847;
+  --stan-informacja: #5EAC85;
+  --obramowanie-subtelne: #4A5C52;
+  --obramowanie-pola: #5F7168;
+  --obramowanie-mocne: #B5B0A5;
+}
+</pre>
+<div class="stopka"><svg viewBox="4 4 56 56" width="26" height="26" style="flex:none" aria-hidden="true"><path d="M 11 8 H 53 A 3 3 0 0 1 56 11 V 53 A 3 3 0 0 1 53 56 H 11 A 3 3 0 0 1 8 53 V 11 A 3 3 0 0 1 11 8 Z" fill="none" stroke="#AE8A38" stroke-width="2.2" stroke-linejoin="round"/><path transform="translate(17.00,44.58)" d="M7.16 0.42Q4.87 0.42 3.26 -0.53Q1.66 -1.48 0.83 -3.05Q0 -4.62 0 -6.42Q0 -8.5 1.02 -10.2Q2.05 -11.89 3.85 -12.91Q5.64 -13.94 7.97 -13.94Q10.05 -13.94 11.31 -12.98Q12.56 -12.03 12.56 -9.88Q12.56 -9.42 12.49 -9.1Q12.42 -8.78 12.17 -8.78H8.78Q8.86 -10.8 8.4 -12.01Q7.94 -13.23 6.63 -13.23Q5.22 -13.23 4.39 -11.78Q3.56 -10.34 3.56 -7.94Q3.56 -5.89 4.2 -4.41Q4.83 -2.93 6.07 -2.12Q7.3 -1.31 9.1 -1.31Q10.16 -1.31 10.88 -1.57Q11.61 -1.83 12.49 -2.29Q12.56 -2.36 12.68 -2.22Q12.81 -2.08 12.74 -1.98Q11.43 -0.67 10.07 -0.12Q8.71 0.42 7.16 0.42ZM2.33 -8.75 2.29 -9.42 10.02 -9.56V-8.78Z" fill="#AE8A38"/><path transform="translate(29.36,44.58)" d="M0.73 0Q0.66 0 0.66 -0.21Q0.66 -0.42 0.73 -0.42Q1.83 -0.42 2.23 -0.93Q2.64 -1.45 2.64 -2.86V-20.78Q2.64 -21.98 2.43 -22.53Q2.22 -23.07 1.62 -23.07Q1.12 -23.07 0.28 -22.69Q0.17 -22.65 0.06 -22.86Q-0.04 -23.07 0.03 -23.11L5.18 -25.54Q5.28 -25.58 5.36 -25.58Q5.53 -25.58 5.73 -25.42Q5.92 -25.26 5.92 -25.12V-2.86Q5.92 -1.45 6.33 -0.93Q6.73 -0.42 7.83 -0.42Q7.97 -0.42 7.97 -0.21Q7.97 0 7.83 0Q7.12 0 6.22 -0.04Q5.32 -0.07 4.3 -0.07Q3.27 -0.07 2.36 -0.04Q1.44 0 0.73 0ZM9.62 0Q9.52 0 9.52 -0.21Q9.52 -0.42 9.62 -0.42Q10.58 -0.42 10.82 -0.85Q11.07 -1.27 10.61 -1.87L6.34 -7.34L8.74 -9.17L13.68 -2.86Q14.7 -1.55 15.64 -0.99Q16.57 -0.42 17.53 -0.42Q17.63 -0.42 17.63 -0.21Q17.63 0 17.53 0Q16.82 0 15.9 -0.04Q14.99 -0.07 13.96 -0.07Q12.55 -0.07 11.51 -0.04Q10.47 0 9.62 0ZM4.65 -5.26 4.44 -5.82 9.2 -10.41Q10.19 -11.32 10.1 -12.26Q10.01 -13.19 8.78 -13.19Q8.71 -13.19 8.71 -13.41Q8.71 -13.62 8.78 -13.62Q9.69 -13.62 10.63 -13.58Q11.56 -13.55 13.15 -13.55Q14.6 -13.55 15.46 -13.58Q16.33 -13.62 17.1 -13.62Q17.21 -13.62 17.21 -13.41Q17.21 -13.19 17.1 -13.19Q16.22 -13.19 15 -12.89Q13.79 -12.59 12.52 -11.94Q11.25 -11.29 10.12 -10.23Z" fill="#F3F1EB"/></svg><span>Wartości wyliczone przez
+<span class="mono">wylicz.py</span> z tokeny.json — plik CSS nie jest pisany ręcznie.</span></div></div>
+<ol class="zasady">
+<li>Tryb ciemny nie jest odwróceniem — jest drugą paletą, wyprowadzoną z tej samej podstawy.</li>
+<li>Wyniesienie na ciemnym tle niesie jasność powierzchni, nie cień.</li>
+<li>Dobieramy najciemniejszy stopień, który przechodzi próg, nie najjaśniejszy dostępny.</li>
+<li>Sygnał podnosi jasność, nie zmienia odcienia — kod barw zostaje jeden dla obu trybów.</li>
+<li>Nadpisujemy tylko warstwę semantyczną; komponent nie zna trybu.</li>
+</ol>
+</section>
+
+<section>
+<div class="nad">Do decyzji</div><h2>Czego ten rozdział nie rozstrzyga</h2>
+<div class="uwaga">Trzy rzeczy wymagają decyzji właściciela marki i celowo zostawiam je otwarte,
+zamiast rozstrzygać po cichu: (1) czy tryb ciemny ma być domyślny przy ustawieniu systemowym,
+czy wyłącznie do wyboru; (2) czy dokumenty do druku i podgląd pisma mają iść w tryb ciemny —
+moje założenie brzmi „nie”, bo dokument ma wyglądać jak wydruk; (3) czy znak w pasku ma używać
+wariantu ciemnego automatycznie — wariant istnieje i jest zmierzony (złoto 500 na atramencie daje 5,31 : 1),
+ale przełączanie znaku razem z motywem to decyzja o marce, nie o dostępności.</div>
+</section>
+
+</div></body></html>

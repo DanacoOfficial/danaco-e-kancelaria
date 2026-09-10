@@ -1,0 +1,57 @@
+# FAQ — O usłudze
+
+### Co to jest e-Kancelaria?
+
+e-Kancelaria to usługa jednorazowej analizy prawnej online. Opisujesz swój problem, płacisz jednorazowo i otrzymujesz na email konkretną analizę — jakie masz opcje, na co uważać, co zrobić i do kiedy. Do tego gotowe pismo procesowe, jeśli Twoja sprawa tego wymaga.
+
+### Czym e-Kancelaria różni się od wizyty u prawnika?
+
+Tradycyjna porada prawna w kancelarii kosztuje od 200 do 500 zł za samą rozmowę. Zanim dowiesz się czy masz szansę — płacisz. e-Kancelaria daje Ci pełną analizę sytuacji od 149 zł, z gotowym pismem w zestawie. Wynik dostajesz na email w ciągu godziny, nie za dwa tygodnie.
+
+### Czym e-Kancelaria różni się od darmowych porad w internecie?
+
+Darmowe porady w internecie są ogólne — dotyczą „typowej sytuacji”, nie Twojej. e-Kancelaria analizuje konkretnie Twój przypadek, Twoje dokumenty, Twoje daty i Twoje okoliczności. Każda odpowiedź jest poparta przepisami i orzecznictwem sądowym.
+
+### Czy e-Kancelaria to kancelaria prawna?
+
+Nie. e-Kancelaria świadczy usługę analizy prawnej z wykorzystaniem AI. Nie jest kancelarią adwokacką ani radcowską. Nie reprezentujemy klientów w sądzie i nie świadczymy usług prawnych w rozumieniu ustawy o adwokaturze lub ustawy o radcach prawnych.
+
+### Czy e-Kancelaria to chatbot?
+
+Nie. Chatbot odpowiada na pytania — zazwyczaj z bazy gotowych odpowiedzi. e-Kancelaria analizuje Twoją sprawę indywidualnie: czyta dokumenty, identyfikuje problemy prawne, szuka argumentów i tworzy gotowe pismo. To analiza, nie rozmowa z botem.
+
+### Czy muszę zakładać konto?
+
+Nie. Podajesz imię i email — na ten adres wyślemy wynik analizy. Żadnego hasła, żadnego logowania, żadnego panelu użytkownika. Nie tworzymy konta.
+
+### Czy muszę się gdzieś rejestrować?
+
+Nie. Nie ma rejestracji. Nie ma formularza z 15 polami. Opisujesz sprawę, podajesz email, płacisz — i to wszystko. Wynik trafia na Twój email.
+
+### Jak wygląda cały proces krok po kroku?
+
+Trzy kroki. Krok 1: opisujesz swoją sprawę własnymi słowami i opcjonalnie dodajesz dokumenty (pismo z sądu, umowę, wezwanie). Krok 2: podajesz email, widzisz cenę i płacisz jednorazowo. Krok 3: na Twój email trafia analiza prawna, strategia działania i gotowe pismo — w ciągu godziny, zazwyczaj dużo szybciej.
+
+### Czy muszę znać terminy prawne żeby opisać sprawę?
+
+Nie. Pisz własnymi słowami. „Dostałem pismo z sądu o zapłatę” jest wystarczające. Im więcej szczegółów podasz — daty, kwoty, nazwy stron — tym dokładniejsza będzie analiza. Ale nie musisz wiedzieć jak to się nazywa prawnie.
+
+### Czy mogę wgrać dokumenty?
+
+Tak. Możesz dodać pismo z sądu, umowę, wezwanie, korespondencję lub cokolwiek innego co dotyczy Twojej sprawy. Akceptowane formaty: PDF, DOCX, JPG, PNG. Maksymalny rozmiar pojedynczego pliku: 25 MB; łączny limit zależny od wybranego pakietu. Wgrywanie dokumentów jest opcjonalne — analiza jest możliwa też na podstawie samego opisu.
+
+### Czy mogę skorzystać z e-Kancelarii z telefonu?
+
+Tak. Strona i formularz działają na każdym urządzeniu — komputer, telefon, tablet. Możesz też zrobić zdjęcie dokumentu telefonem i wgrać je bezpośrednio.
+
+### Co się stanie jeśli moja sprawa jest zbyt skomplikowana?
+
+Jeśli podczas analizy okaże się, że sprawa wymaga głębszej analizy niż jednorazowa usługa pozwala — poinformujemy Cię o tym. Podpowiemy na co zwrócić uwagę szukając prawnika i jakie pytania mu zadać. Nie zostawiamy bez odpowiedzi.
+
+### Czy mogę skorzystać wielokrotnie?
+
+Tak. Każde zlecenie jest osobne. Jeśli masz inną sprawę albo potrzebujesz analizy nowego dokumentu — składasz nowe zlecenie. Każde z osobną płatnością.
+
+### Czy e-Kancelaria działa 24/7?
+
+Tak. Zlecenie możesz złożyć o każdej porze. Analizy realizowane są w trybie ciągłym — wynik otrzymasz w ciągu godziny niezależnie od pory dnia.

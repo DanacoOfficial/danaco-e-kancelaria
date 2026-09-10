@@ -1,0 +1,287 @@
+<!doctype html><html lang="pl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Skala odstępów i wyniesienia</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{--krem:#F3F1EB;--biel:#fff;--pow2:#F8F7F3;--atrament:#0C1F14;--zielen700:#1A4D2E;
+--zielen600:#2D6B48;--zielen400:#4FA87D;--zloto:#AE8A38;--zlotoC:#8C6F2D;--zlotoT:#6E5724;
+--zlotoJ:#EAD79B;--linia:#E8E5DD;--linia2:#D9D6CC;--grafika:#8E8A7E;
+--tekst2:#4A5C52;--tekst3:#5F7168;--blad:#C4392A;--ui:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+--display:"Cormorant Garamond",Georgia,"Times New Roman",serif;
+--mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,monospace}
+*{box-sizing:border-box;margin:0}
+body{background:var(--krem);color:var(--atrament);font-family:var(--ui);font-size:16px;line-height:24px;}
+.owij{max-width:1080px;margin:0 auto;padding:48px 28px 96px}
+h1{font-family:var(--display);font-size:clamp(32px,24.00px + 2.222vw,48px);line-height:clamp(40px,24.00px + 2.593vw,56px);overflow-wrap:break-word;font-weight:600;letter-spacing:-.02em;text-wrap:balance}
+h2{font-family:var(--display);font-size:clamp(20px,14.00px + 1.667vw,32px);line-height:clamp(32px,14.00px + 2.083vw,40px);overflow-wrap:break-word;font-weight:600;text-wrap:balance}
+h3{font-family:var(--display);font-size:25px;line-height:32px;font-weight:600;}
+.nad{font-family:var(--mono);font-size:11px;line-height:16px;font-weight:500;letter-spacing:0.16em;text-transform:uppercase;color:var(--zlotoT)}
+.lead{max-width:68ch;color:var(--tekst2);margin-top:12px;font-size:20px;line-height:32px;}
+section{margin-block-start:46px;border-top:1px solid var(--linia);padding-block-start:26px}
+code{font-family:var(--mono);font-size:13px;line-height:20px;color:var(--tekst3)}
+.mono{font-family:var(--mono);font-size:13px;line-height:20px;font-variant-numeric:tabular-nums}
+table{border-collapse:collapse;width:100%;margin-top:20px;font-size:13px;line-height:20px;background:var(--biel)}
+th,td{text-align:left;padding:11px;border-bottom:1px solid var(--linia);vertical-align:top}
+th{font-family:var(--mono);font-size:11px;line-height:16px;font-weight:500;letter-spacing:0.16em;text-transform:uppercase;color:var(--tekst3)}
+td.zle{color:var(--blad);font-weight:600}
+td.dobra-t{color:var(--zielen700);font-weight:600}
+.przewin{overflow-x:auto}
+.karty{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,232px),1fr));margin-top:22px}
+.karta{background:var(--biel);border:1px solid var(--linia);border-radius:16px;padding:22px}
+.karta .glowa{font-family:var(--mono);font-size:11px;line-height:16px;font-weight:500;letter-spacing:0.16em;text-transform:uppercase;
+  color:var(--tekst3);margin-bottom:10px}
+.karta .liczba{font-family:var(--display);font-size:clamp(25px,17.50px + 2.083vw,40px);line-height:clamp(32px,17.50px + 2.292vw,44px);overflow-wrap:break-word;font-weight:600;
+  font-variant-numeric:tabular-nums}
+.karta .liczba.zla{color:var(--blad)}
+.karta p{font-size:13px;line-height:20px;color:var(--tekst2);margin-top:8px}
+.uwaga{background:var(--biel);border-left:3px solid var(--zlotoC);padding:18px 20px;margin-top:20px;
+  font-size:16px;line-height:24px;color:var(--tekst2)}
+.uwaga--blad{border-left-color:var(--blad)}
+.blok-css{background:var(--atrament);color:var(--krem);border-radius:16px;padding:24px 26px;margin-top:22px}
+.blok-css pre{font-family:var(--mono);font-size:13px;line-height:20px;margin:0;
+  color:rgba(243,241,235,.9);overflow-x:auto}
+.blok-css .stopka{display:flex;gap:10px;align-items:center;margin-top:18px;padding-top:16px;
+  border-top:1px solid rgba(243,241,235,.14);font-size:13px;line-height:20px;color:rgba(243,241,235,.62)}
+ol.zasady{margin:22px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:10px;
+  max-width:74ch;color:var(--tekst2);font-size:16px;line-height:24px;}
+
+.metryczka{background:var(--pow2);border:1px solid var(--linia);border-radius:12px;
+  padding:16px 18px;margin-top:22px;display:grid;gap:6px;font-size:13px;line-height:20px;
+  color:var(--tekst2);max-width:74ch}
+.metryczka dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0}
+.metryczka dt{font-family:var(--mono);font-size:11px;line-height:20px;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--tekst3)}
+.metryczka dd{margin:0}
+.metryczka .mono{font-family:var(--mono);font-size:12px;line-height:20px}
+
+/* ── odstępy ──────────────────────────────────────────────────── */
+.wo{display:grid;grid-template-columns:74px minmax(0,1fr) minmax(0,1.5fr);gap:16px;align-items:center;
+  padding:10px 0;border-top:1px solid var(--obramowanie-subtelne)}
+.wo:first-child{border-top:0}
+.wo-n{font-family:var(--mono);font-variant-numeric:tabular-nums;display:flex;gap:8px;align-items:baseline}
+.wo-n b{font-size:15px;color:var(--zlotoT)}
+.wo-n span{font-size:11px;color:var(--tekst3)}
+.wo-b{height:14px;background:var(--pow2);border-radius:2px;overflow:hidden}
+.wo-b span{display:block;height:100%;background:var(--zielen600);border-radius:2px}
+.wo-r{font-size:13px;color:var(--tekst2)}
+.pojemnik{background:var(--biel);border:1px solid var(--obramowanie-subtelne);border-radius:16px;
+  padding:22px 24px;margin-top:22px}
+.pojemnik.przewijany{overflow-x:auto}
+.pojemnik .wewn{min-width:520px}
+
+/* ── promienie ────────────────────────────────────────────────── */
+.wp{display:grid;grid-template-columns:64px 132px minmax(0,1fr);gap:16px;align-items:center;
+  padding:12px 0;border-top:1px solid var(--obramowanie-subtelne)}
+.wp:first-child{border-top:0}
+.wp-k{width:56px;height:44px;background:var(--pow2);border:2px solid var(--zielen600)}
+.wp-n{font-size:14px;font-weight:600;display:flex;flex-direction:column;gap:2px}
+.wp-n span{font-family:var(--mono);font-size:11px;font-weight:400;color:var(--tekst3)}
+.wp-r{font-size:13px;color:var(--tekst2)}
+
+/* ── wyniesienie ──────────────────────────────────────────────── */
+.wyn{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,228px),1fr));
+  margin-top:22px}
+.ww{background:var(--pow2);border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:12px}
+.ww-k{width:100%;height:78px;background:var(--biel);border:1px solid var(--obramowanie-subtelne);border-radius:12px;
+  display:flex;align-items:center;justify-content:center;font-family:var(--display);font-size:30px;
+  font-weight:600;color:var(--zlotoT)}
+.ww-r{font-size:13px;color:var(--tekst2);flex:1}
+.ww-c{font-size:10px;line-height:1.5;word-break:break-word;color:var(--tekst3)}
+
+.podpis{font-size:12.5px;color:var(--tekst3);margin-top:10px}
+@media (max-width:600px){
+  .wp{grid-template-columns:64px minmax(0,1fr);row-gap:8px}
+  .wp-r{grid-column:1/-1}
+  .ww-c{font-size:9.5px}
+}
+</style></head><body><div class="owij">
+
+<div class="nad">Tablica B · 05 — szkic roboczy</div>
+<h1>Odstępy, promienie i wyniesienie</h1>
+<p class="lead">Jedna zmierzona strona używa 24 różnych wartości odstępu,
+9 promieni i 13 cieni — z czego
+4 są całkowicie przezroczyste i nie robią nic. Ta tablica sprowadza to
+do 10 odstępów liczonych w modułach, 7 promieni,
+3 grubości krawędzi i 4 poziomów wyniesienia.</p>
+
+<div class="karty">
+  <div class="karta"><div class="glowa">Odstępów dziś</div>
+    <div class="liczba zla">24</div>
+    <p>Dziewięć z nich nie dzieli się przez 4: 2, 3, 5, 6, 6.4, 10, 11, 13, 14. To nie są wyjątki — 14 px użyte
+    256 razy, 10 px 232 razy.</p></div>
+  <div class="karta"><div class="glowa">Promieni dziś</div>
+    <div class="liczba zla">9</div>
+    <p>W tym dwa różne zapisy pigułki i jeden promień asymetryczny użyty raz.</p></div>
+  <div class="karta"><div class="glowa">Cieni dziś</div>
+    <div class="liczba zla">13</div>
+    <p>Cztery z nich są przezroczyste. Trafiają do arkusza, ważą i nic nie zmieniają.</p></div>
+  <div class="karta"><div class="glowa">Grubości krawędzi</div>
+    <div class="liczba">2</div>
+    <p>1 px i 2 px. Jedyna skala w tym pomiarze, która już dziś jest zdrowa — propozycja tylko
+    dokłada 3 px na listwę akcentową.</p></div>
+</div>
+
+<section>
+<div class="nad">Odstępy</div><h2>Dziesięć wartości liczonych w modułach</h2>
+<p class="lead">Nazwa mówi, ile modułów po 4 px zajmuje odstęp. <code>--odstep-6</code> to
+sześć modułów, czyli 24 px — projektant i programista mówią o tej samej rzeczy bez przeliczania.</p>
+<div class="pojemnik przewijany"><div class="wewn"><div class="wo">
+  <div class="wo-n"><b>1</b><span>4 px</span></div>
+  <div class="wo-b"><span style="width:3.12%"></span></div>
+  <div class="wo-r">Odstęp wewnątrz jednego elementu — ikona i jej etykieta, dwie linie w plakietce.</div>
+</div><div class="wo">
+  <div class="wo-n"><b>2</b><span>8 px</span></div>
+  <div class="wo-b"><span style="width:6.25%"></span></div>
+  <div class="wo-r">Odstęp między elementami tego samego wiersza — przyciski obok siebie.</div>
+</div><div class="wo">
+  <div class="wo-n"><b>3</b><span>12 px</span></div>
+  <div class="wo-b"><span style="width:9.38%"></span></div>
+  <div class="wo-r">Wnętrze małego pola: plakietka, pole formularza, pozycja listy.</div>
+</div><div class="wo">
+  <div class="wo-n"><b>4</b><span>16 px</span></div>
+  <div class="wo-b"><span style="width:12.50%"></span></div>
+  <div class="wo-r">Odstęp między akapitem a tym, co po nim. Wnętrze przycisku w poziomie.</div>
+</div><div class="wo">
+  <div class="wo-n"><b>6</b><span>24 px</span></div>
+  <div class="wo-b"><span style="width:18.75%"></span></div>
+  <div class="wo-r">Wnętrze karty. Odstęp między kartami w siatce.</div>
+</div><div class="wo">
+  <div class="wo-n"><b>8</b><span>32 px</span></div>
+  <div class="wo-b"><span style="width:25.00%"></span></div>
+  <div class="wo-r">Odstęp między blokiem a nagłówkiem następnego bloku.</div>
+</div><div class="wo">
+  <div class="wo-n"><b>12</b><span>48 px</span></div>
+  <div class="wo-b"><span style="width:37.50%"></span></div>
+  <div class="wo-r">Odstęp między sekcjami wewnątrz jednej strony.</div>
+</div><div class="wo">
+  <div class="wo-n"><b>16</b><span>64 px</span></div>
+  <div class="wo-b"><span style="width:50.00%"></span></div>
+  <div class="wo-r">Wnętrze panelu i dużej karty na szerokiej rzutni.</div>
+</div><div class="wo">
+  <div class="wo-n"><b>24</b><span>96 px</span></div>
+  <div class="wo-b"><span style="width:75.00%"></span></div>
+  <div class="wo-r">Odstęp między sekcjami strony na rzutni od 1024 px.</div>
+</div><div class="wo">
+  <div class="wo-n"><b>32</b><span>128 px</span></div>
+  <div class="wo-b"><span style="width:100.00%"></span></div>
+  <div class="wo-r">Otwarcie i zamknięcie strony. Jedyny odstęp tej wielkości.</div>
+</div></div></div>
+<p class="podpis">Belki narysowane są w skali: 128 px to pełna szerokość toru.</p>
+</section>
+
+<section>
+<div class="nad">Promienie</div><h2>Siedem kształtów, jeden zapis pigułki</h2>
+<div class="pojemnik"><div class="wp">
+  <div class="wp-k" style="border-radius:0px"></div>
+  <div class="wp-n">ostry<span>0 px</span></div>
+  <div class="wp-r">Tabela danych, pasek postępu, krawędź przylegająca do krawędzi okna.</div>
+</div><div class="wp">
+  <div class="wp-k" style="border-radius:4px"></div>
+  <div class="wp-n">mały<span>4 px</span></div>
+  <div class="wp-r">Pole wyboru, znacznik, mały wskaźnik.</div>
+</div><div class="wp">
+  <div class="wp-k" style="border-radius:8px"></div>
+  <div class="wp-n">pole<span>8 px</span></div>
+  <div class="wp-r">Pole formularza, plakietka, przycisk mały.</div>
+</div><div class="wp">
+  <div class="wp-k" style="border-radius:12px"></div>
+  <div class="wp-n">przycisk<span>12 px</span></div>
+  <div class="wp-r">Przycisk w rozmiarze podstawowym i dużym.</div>
+</div><div class="wp">
+  <div class="wp-k" style="border-radius:16px"></div>
+  <div class="wp-n">karta<span>16 px</span></div>
+  <div class="wp-r">Karta, blok treści, panel boczny.</div>
+</div><div class="wp">
+  <div class="wp-k" style="border-radius:24px"></div>
+  <div class="wp-n">panel<span>24 px</span></div>
+  <div class="wp-r">Okno modalne, duży panel, arkusz wysuwany.</div>
+</div><div class="wp">
+  <div class="wp-k" style="border-radius:999px"></div>
+  <div class="wp-n">pigułka<span>pigułka</span></div>
+  <div class="wp-r">Wyłącznie kształt pigułki: znacznik stanu, awatar, przełącznik. Jeden zapis, nie dwa.</div>
+</div></div>
+<div class="przewin"><table>
+<tr><th>Promień dziś</th><th>Użyć</th><th>Uwaga</th></tr>
+<tr><td class="mono">3.35544e+07px</td><td class="mono">36</td><td>dwa zapisy tego samego kształtu</td></tr><tr><td class="mono">16px</td><td class="mono">35</td><td>—</td></tr><tr><td class="mono">12px</td><td class="mono">32</td><td>—</td></tr><tr><td class="mono">9999px</td><td class="mono">19</td><td>dwa zapisy tego samego kształtu</td></tr><tr><td class="mono">8px</td><td class="mono">12</td><td>—</td></tr><tr><td class="mono">16px 16px 0px 0px</td><td class="mono">9</td><td>promień asymetryczny użyty raz</td></tr><tr><td class="mono">32px</td><td class="mono">2</td><td>—</td></tr><tr><td class="mono">14px</td><td class="mono">2</td><td>—</td></tr><tr><td class="mono">18px 18px 18px 4px</td><td class="mono">1</td><td>promień asymetryczny użyty raz</td></tr>
+</table></div>
+</section>
+
+<section>
+<div class="nad">Krawędzie</div><h2>Trzy grubości, każda z rolą</h2>
+<div class="przewin"><table>
+<tr><th>Grubość</th><th>Rola</th><th>Barwa</th></tr>
+<tr><td class="mono">1 px</td><td>Krawędź domyślna — karta, pole, wiersz tabeli.</td><td class="mono">var(--obramowanie-subtelne)</td></tr><tr><td class="mono">2 px</td><td>Krawędź wyróżniona — pole aktywne, karta wybrana.</td><td class="mono">var(--marka)</td></tr><tr><td class="mono">3 px</td><td>Listwa akcentowa przy bloku cytatu i uwadze.</td><td class="mono">var(--akcent-dzialanie)</td></tr>
+</table></div>
+</section>
+
+<section>
+<div class="nad">Wyniesienie</div><h2>Cztery poziomy, każdy dwuwarstwowy</h2>
+<p class="lead">Każdy cień ma warstwę bliską (kontakt z podłożem) i daleką (rozproszenie).
+Światło pada z góry, więc przesunięcie jest zawsze dodatnie w pionie i zerowe w poziomie —
+poza tym nie ma wyjątków.</p>
+<div class="wyn"><div class="ww">
+  <div class="ww-k" style="box-shadow:none">0</div>
+  <div class="ww-r">Domyślne. Blok leży na podłożu — obramowanie wystarczy.</div>
+  <code class="ww-c">none</code>
+</div><div class="ww">
+  <div class="ww-k" style="box-shadow:0 1px 2px rgba(12,31,20,.06), 0 2px 8px -4px rgba(12,31,20,.10)">1</div>
+  <div class="ww-r">Karta uniesiona na najechanie. Nic więcej.</div>
+  <code class="ww-c">0 1px 2px rgba(12,31,20,.06), 0 2px 8px -4px rgba(12,31,20,.10)</code>
+</div><div class="ww">
+  <div class="ww-k" style="box-shadow:0 2px 4px rgba(12,31,20,.06), 0 8px 20px -10px rgba(12,31,20,.16)">2</div>
+  <div class="ww-r">Menu rozwijane, podpowiedź, pasek przyklejony po przewinięciu.</div>
+  <code class="ww-c">0 2px 4px rgba(12,31,20,.06), 0 8px 20px -10px rgba(12,31,20,.16)</code>
+</div><div class="ww">
+  <div class="ww-k" style="box-shadow:0 4px 8px rgba(12,31,20,.08), 0 18px 44px -22px rgba(12,31,20,.32)">3</div>
+  <div class="ww-r">Okno modalne i arkusz wysuwany. Jedyny poziom z przyciemnieniem tła.</div>
+  <code class="ww-c">0 4px 8px rgba(12,31,20,.08), 0 18px 44px -22px rgba(12,31,20,.32)</code>
+</div></div>
+<div class="uwaga uwaga--blad">Cztery deklaracje cienia na zmierzonej stronie mają barwę
+<code>rgba(0, 0, 0, 0)</code> — są w pełni przezroczyste. To ślad po narzędziowych klasach
+pierścienia, które zostały w arkuszu po zmianie stylu. Kontrola odrzuca taką deklarację jako
+błąd, nie jako styl.</div>
+</section>
+
+<section>
+<div class="nad">Tokeny</div><h2>Cała przestrzeń w jednym pliku</h2>
+<div class="blok-css"><pre>/* przestrzeń — moduł 4 px */
+:root {
+  --odstep-1: 4px;
+  --odstep-2: 8px;
+  --odstep-3: 12px;
+  --odstep-4: 16px;
+  --odstep-6: 24px;
+  --odstep-8: 32px;
+  --odstep-12: 48px;
+  --odstep-16: 64px;
+  --odstep-24: 96px;
+  --odstep-32: 128px;
+
+  --promien-ostry: 0px;
+  --promien-maly: 4px;
+  --promien-pole: 8px;
+  --promien-przycisk: 12px;
+  --promien-karta: 16px;
+  --promien-panel: 24px;
+  --promien-pigulka: 999px;
+
+  --obramowanie-1: 1px solid var(--obramowanie-subtelne);
+  --obramowanie-2: 2px solid var(--marka);
+  --obramowanie-3: 3px solid var(--akcent-dzialanie);
+
+  --wyniesienie-0: none;
+  --wyniesienie-1: 0 1px 2px rgba(12,31,20,.06), 0 2px 8px -4px rgba(12,31,20,.10);
+  --wyniesienie-2: 0 2px 4px rgba(12,31,20,.06), 0 8px 20px -10px rgba(12,31,20,.16);
+  --wyniesienie-3: 0 4px 8px rgba(12,31,20,.08), 0 18px 44px -22px rgba(12,31,20,.32);
+}</pre>
+<div class="stopka"><svg viewBox="4 4 56 56" width="26" height="26" style="flex:none" aria-hidden="true"><path d="M 11 8 H 53 A 3 3 0 0 1 56 11 V 53 A 3 3 0 0 1 53 56 H 11 A 3 3 0 0 1 8 53 V 11 A 3 3 0 0 1 11 8 Z" fill="none" stroke="#AE8A38" stroke-width="2.2" stroke-linejoin="round"/><path transform="translate(17.00,44.58)" d="M7.16 0.42Q4.87 0.42 3.26 -0.53Q1.66 -1.48 0.83 -3.05Q0 -4.62 0 -6.42Q0 -8.5 1.02 -10.2Q2.05 -11.89 3.85 -12.91Q5.64 -13.94 7.97 -13.94Q10.05 -13.94 11.31 -12.98Q12.56 -12.03 12.56 -9.88Q12.56 -9.42 12.49 -9.1Q12.42 -8.78 12.17 -8.78H8.78Q8.86 -10.8 8.4 -12.01Q7.94 -13.23 6.63 -13.23Q5.22 -13.23 4.39 -11.78Q3.56 -10.34 3.56 -7.94Q3.56 -5.89 4.2 -4.41Q4.83 -2.93 6.07 -2.12Q7.3 -1.31 9.1 -1.31Q10.16 -1.31 10.88 -1.57Q11.61 -1.83 12.49 -2.29Q12.56 -2.36 12.68 -2.22Q12.81 -2.08 12.74 -1.98Q11.43 -0.67 10.07 -0.12Q8.71 0.42 7.16 0.42ZM2.33 -8.75 2.29 -9.42 10.02 -9.56V-8.78Z" fill="#AE8A38"/><path transform="translate(29.36,44.58)" d="M0.73 0Q0.66 0 0.66 -0.21Q0.66 -0.42 0.73 -0.42Q1.83 -0.42 2.23 -0.93Q2.64 -1.45 2.64 -2.86V-20.78Q2.64 -21.98 2.43 -22.53Q2.22 -23.07 1.62 -23.07Q1.12 -23.07 0.28 -22.69Q0.17 -22.65 0.06 -22.86Q-0.04 -23.07 0.03 -23.11L5.18 -25.54Q5.28 -25.58 5.36 -25.58Q5.53 -25.58 5.73 -25.42Q5.92 -25.26 5.92 -25.12V-2.86Q5.92 -1.45 6.33 -0.93Q6.73 -0.42 7.83 -0.42Q7.97 -0.42 7.97 -0.21Q7.97 0 7.83 0Q7.12 0 6.22 -0.04Q5.32 -0.07 4.3 -0.07Q3.27 -0.07 2.36 -0.04Q1.44 0 0.73 0ZM9.62 0Q9.52 0 9.52 -0.21Q9.52 -0.42 9.62 -0.42Q10.58 -0.42 10.82 -0.85Q11.07 -1.27 10.61 -1.87L6.34 -7.34L8.74 -9.17L13.68 -2.86Q14.7 -1.55 15.64 -0.99Q16.57 -0.42 17.53 -0.42Q17.63 -0.42 17.63 -0.21Q17.63 0 17.53 0Q16.82 0 15.9 -0.04Q14.99 -0.07 13.96 -0.07Q12.55 -0.07 11.51 -0.04Q10.47 0 9.62 0ZM4.65 -5.26 4.44 -5.82 9.2 -10.41Q10.19 -11.32 10.1 -12.26Q10.01 -13.19 8.78 -13.19Q8.71 -13.19 8.71 -13.41Q8.71 -13.62 8.78 -13.62Q9.69 -13.62 10.63 -13.58Q11.56 -13.55 13.15 -13.55Q14.6 -13.55 15.46 -13.58Q16.33 -13.62 17.1 -13.62Q17.21 -13.62 17.21 -13.41Q17.21 -13.19 17.1 -13.19Q16.22 -13.19 15 -12.89Q13.79 -12.59 12.52 -11.94Q11.25 -11.29 10.12 -10.23Z" fill="#F3F1EB"/></svg><span>Warstwa prymitywów — wchodzi pod warstwę semantyczną
+z tablicy B · 01, razem ze skalą typograficzną z B · 03.</span></div></div>
+</section>
+
+<section>
+<div class="nad">Zasady</div><h2>Sześć reguł</h2>
+<ol class="zasady"><li>Każdy odstęp jest wielokrotnością modułu. Wartość spoza skali zatrzymuje budowanie.</li><li>Odstęp wybiera się po roli, nie po wyglądzie. Nie ma odstępu „trochę większego”.</li><li>Kształt pigułki ma jeden zapis. Promień 9999 px i 33 554 400 px to ten sam kształt i jedna wartość w skali.</li><li>Cień jest stanem, nie ozdobą: poziom 0 jest domyślny, a każdy wyższy musi mieć powód w interakcji.</li><li>Deklaracja cienia całkowicie przezroczystego jest błędem, nie stylem — kontrola ją odrzuca.</li><li>Promień asymetryczny wymaga wpisu w księdze. Jedno użycie bez wpisu to pomyłka.</li></ol>
+</section>
+
+<div class="metryczka"><dl><dt>metoda</dt><dd>pomiar w przeglądarce na stronie /cennik</dd><dt>data pomiaru</dt><dd class="mono">2026-09-03</dd><dt>plik</dt><dd class="mono">przestrzen/ustalenia.json</dd></dl><div>Liczby w tym rozdziale pochodzą z tego pomiaru. Powtórzenie go na nowej wersji serwisu jest jedynym sposobem, żeby sprawdzić, czy nadal są prawdziwe.</div></div>
+</div></body></html>

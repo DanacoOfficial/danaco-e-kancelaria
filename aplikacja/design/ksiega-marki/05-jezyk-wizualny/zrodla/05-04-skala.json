@@ -1,0 +1,40 @@
+{
+ "czasy": [
+  {"nazwa": "natychmiast", "ms": 0, "rola": "Wskazanie ogniska, zaznaczenie, przełącznik stanu. Wszystko, co potwierdza działanie użytkownika.",
+   "zasada": "Reakcja na klawisz albo kliknięcie nie ma czasu trwania. Animowane potwierdzenie to opóźnione potwierdzenie."},
+  {"nazwa": "krótki", "ms": 150, "rola": "Najechanie, zmiana barwy, podniesienie karty, otwarcie podpowiedzi.",
+   "zasada": "Domyślny. Pokrywa 112 ze 124 dzisiejszych użyć, więc nie wymaga niczyjej zmiany nawyku."},
+  {"nazwa": "średni", "ms": 250, "rola": "Rozwinięcie menu, wsunięcie panelu, pojawienie się powiadomienia.",
+   "zasada": "Dla ruchu, który zmienia układ. Oko musi zdążyć zobaczyć, skąd element przyszedł."},
+  {"nazwa": "długi", "ms": 400, "rola": "Wejście okna modalnego z przyciemnieniem, przejście między krokami zgłoszenia.",
+   "zasada": "Najdłuższy dopuszczalny. Powyżej 400 ms interfejs zaczyna wydawać się wolny, a nie płynny."}
+ ],
+ "krzywe": [
+  {"nazwa": "domyślna", "zapis": "cubic-bezier(.4, 0, .2, 1)",
+   "rola": "Wszystko, co zmienia się w miejscu: barwa, cień, krycie."},
+  {"nazwa": "wejścia", "zapis": "cubic-bezier(0, 0, .2, 1)",
+   "rola": "Element pojawiający się na ekranie. Szybki start, miękkie dojście."},
+  {"nazwa": "wyjścia", "zapis": "cubic-bezier(.4, 0, 1, 1)",
+   "rola": "Element znikający. Miękki start, szybkie zejście — bo nie warto na niego czekać."}
+ ],
+ "co_animujemy": [
+  {"wlasciwosc": "opacity", "koszt": "niski", "uwaga": "Nie wywołuje przeliczenia układu."},
+  {"wlasciwosc": "transform", "koszt": "niski", "uwaga": "Przesunięcie i skala bez przeliczania układu."},
+  {"wlasciwosc": "background-color, color, border-color", "koszt": "średni", "uwaga": "Przemalowanie bez przeliczenia układu."},
+  {"wlasciwosc": "box-shadow", "koszt": "średni", "uwaga": "Dopuszczalne dla jednego poziomu wyniesienia w górę."},
+  {"wlasciwosc": "width, height, top, left, margin", "koszt": "wysoki", "uwaga": "Przelicza układ przy każdej klatce. Zamiast tego transform."},
+  {"wlasciwosc": "outline-color, box-shadow wskazania ogniska", "koszt": "zakazane", "uwaga": "Wskazanie ogniska pojawia się natychmiast."}
+ ],
+ "redukcja": [
+  "Reguła @media (prefers-reduced-motion: reduce) obejmuje cały produkt, nie pojedynczy moduł: zerowy czas przejść, wyłączone animacje bez końca, wyłączone animacje wejścia.",
+  "Ruch sterowany skryptem sprawdza matchMedia('(prefers-reduced-motion: reduce)') sam — reguła stylu go nie wyłączy.",
+  "Wyłączenie ruchu nie może wyłączyć treści: element, który bez animacji zostaje przezroczysty, jest ukryty, nie animowany.",
+  "Zmiana stanu, którą niósł ruch, musi być czytelna bez ruchu — inna barwa, inna krawędź, inny napis."
+ ],
+ "bez_konca": [
+  "Animacja bez końca dopuszczalna jest wyłącznie tam, gdzie oznacza trwający proces: wskaźnik wgrywania pliku, wskaźnik oczekiwania na analizę.",
+  "Kończy się wraz z procesem, który oznacza. Wskaźnik kręcący się po zakończeniu pracy to błąd, nie ozdoba.",
+  "Poza tym jednym przypadkiem żaden element na stronie nie porusza się sam z siebie.",
+  "Element pływający, który pulsuje, żeby zwrócić uwagę, konkuruje z treścią — a treścią jest tu czyjaś sprawa sądowa."
+ ]
+}

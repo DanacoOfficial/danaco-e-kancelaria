@@ -1,0 +1,302 @@
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
+import Link from "next/link";
+import { ArrowRight, Mail, Sparkles, Trophy, Clock, FileText, User as UserIcon, ShieldCheck as ShieldIcon } from "lucide-react";
+import Navbar from "@/components/layout/Navbar";
+import Footer from "@/components/layout/Footer";
+import LogoutButton from "./LogoutButton";
+import { adresAdministratora } from "@/lib/admin";
+import UnsubscribeButton from "./UnsubscribeButton";
+import FormularzProfilu, { type DaneProfilu } from "./FormularzProfilu";
+import DaneKonta from "./DaneKonta";
+
+export const dynamic = "force-dynamic";
+
+const WORKER_URL = process.env.NEXT_PUBLIC_WORKER_URL || "https://api.e-kancelaria.app";
+
+interface MeResponse {
+  id: string;
+  email: string;
+  emailVerified: boolean;
+  newsletter: { subscribed: boolean; subscribedAt: number | null; unsubscribedAt: number | null };
+  paidCasesCount: number;
+  lastActiveAt: number | null;
+  createdAt: number;
+  profil?: DaneProfilu;
+}
+
+interface CasesResponse {
+  cases: Array<{
+    id: string;
+    category: string;
+    subtype: string | null;
+    plan: string;
+    status: string;
+    created_at: number;
+    updated_at: number;
+    oplacona?: boolean;
+  }>;
+}
+
+// Filtr listy spraw z adresu (?sprawy=), bo panel jest komponentem serwerowym.
+const FILTRY: Array<{ klucz: string; etykieta: string; pasuje: (c: { status: string; oplacona?: boolean }) => boolean }> = [
+  { klucz: "wszystkie", etykieta: "Wszystkie", pasuje: () => true },
+  { klucz: "w-toku", etykieta: "W toku", pasuje: (c) => c.status === "paid" || c.status === "analyzing" },
+  { klucz: "gotowe", etykieta: "Gotowe", pasuje: (c) => c.status === "completed" },
+  { klucz: "nieoplacone", etykieta: "Nieopłacone", pasuje: (c) => !c.oplacona && c.status !== "completed" },
+];
+
+const CATEGORY_LABELS: Record<string, string> = {
+  "pismo-sad": "Pismo z sądu",
+  "umowa-podpis": "Analiza umowy",
+  "sprawa-umowa": "Spór z umowy",
+  "rozwod": "Rozwód / alimenty",
+  "windykacja": "Windykacja",
+  "wyrok-odwolanie": "Odwołanie od wyroku",
+  "podejrzany": "Sprawa karna",
+  "praca": "Prawo pracy",
+  "firma": "Firma",
+  "inne": "Inne",
+};
+
+const PLAN_LABELS: Record<string, string> = {
+  demo: "Demo",
+  basic: "Analiza",
+  standard: "Analiza + Strategia",
+  pro: "Analiza + Pismo",
+  enterprise: "Pismo + Strategia",
+  "pakiet-sprawy": "Pakiet Sprawy",
+};
+
+const STATUS_LABELS: Record<string, { label: string; color: string }> = {
+  created: { label: "Utworzona", color: "text-[var(--color-text-muted)]" },
+  paid: { label: "Opłacona", color: "text-[var(--color-brand-primary)]" },
+  analyzing: { label: "W analizie", color: "text-[var(--color-brand-primary)]" },
+  completed: { label: "Gotowa", color: "text-[var(--color-success)]" },
+  failed: { label: "Błąd", color: "text-[var(--color-error)]" },
+};
+
+function formatDate(ts: number): string {
+  return new Date(ts).toLocaleDateString("pl-PL", { day: "2-digit", month: "2-digit", year: "numeric" });
+}
+
+async function fetchUser(cookieHeader: string): Promise<MeResponse | null> {
+  const res = await fetch(`${WORKER_URL}/users/me`, {
+    headers: { Cookie: cookieHeader },
+    cache: "no-store",
+  });
+  if (!res.ok) return null;
+  return (await res.json()) as MeResponse;
+}
+
+async function fetchCases(cookieHeader: string): Promise<CasesResponse["cases"]> {
+  const res = await fetch(`${WORKER_URL}/users/me/cases`, {
+    headers: { Cookie: cookieHeader },
+    cache: "no-store",
+  });
+  if (!res.ok) return [];
+  const data = (await res.json()) as CasesResponse;
+  return data.cases || [];
+}
+
+export default async function PanelPage({ searchParams }: { searchParams?: Promise<{ sprawy?: string }> }) {
+  const parametry = (await searchParams) ?? {};
+  const filtr = FILTRY.find((f) => f.klucz === parametry.sprawy) ?? FILTRY[0];
+  const cookieStore = await cookies();
+  const session = cookieStore.get("ek_session");
+  if (!session) redirect("/zaloguj");
+
+  const cookieHeader = `ek_session=${session.value}`;
+
+  const [user, cases, admin] = await Promise.all([
+    fetchUser(cookieHeader),
+    fetchCases(cookieHeader),
+    adresAdministratora(),
+  ]);
+
+  if (!user) redirect("/zaloguj");
+
+  return (
+    <>
+      <Navbar />
+      <main id="main-content" className="flex-1 bg-[var(--color-bg-page)] pt-24 pb-16">
+        <div className="mx-auto max-w-5xl px-6">
+          {/* Header */}
+          <div className="flex flex-col md:flex-row md:justify-between md:items-end gap-4 mb-8">
+            <div>
+              <h1 className="text-3xl md:text-4xl font-bold font-display mb-1">Twoje konto</h1>
+              <p className="text-sm text-[var(--color-text-secondary)] flex items-center gap-2">
+                <Mail size={14} className="text-[var(--color-text-muted)]" />
+                {user.email}
+              </p>
+            </div>
+            <div className="flex gap-2">
+              <Link
+                href="/zgloszenie"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-[var(--radius-button)] bg-[var(--color-brand-primary)] text-white text-sm font-semibold hover:bg-[var(--color-brand-primary-hover)] transition-colors"
+              >
+                Nowa sprawa <ArrowRight size={14} />
+              </Link>
+              {admin && (
+                <Link
+                  href="/administracja"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-[var(--radius-button)] border border-[var(--color-brand-gold)]/40 text-sm font-semibold text-[var(--color-brand-gold)] hover:bg-[var(--color-brand-gold)]/10 transition-colors"
+                >
+                  Zaplecze
+                </Link>
+              )}
+              <LogoutButton />
+            </div>
+          </div>
+
+          {/* Grid */}
+          <div className="grid lg:grid-cols-2 gap-4 mb-8">
+
+            {/* Quick stats */}
+            <div className="bg-[var(--color-bg-surface)] rounded-[var(--radius-card)] border border-[var(--color-border-subtle)] p-6">
+              <h2 className="text-sm font-semibold uppercase tracking-wide text-[var(--color-text-muted)] mb-4">
+                Konto
+              </h2>
+              <dl className="space-y-3 text-sm">
+                <div className="flex justify-between">
+                  <dt className="text-[var(--color-text-muted)]">Spraw razem</dt>
+                  <dd className="font-semibold">{cases.length}</dd>
+                </div>
+                <div className="flex justify-between">
+                  <dt className="text-[var(--color-text-muted)]">Opłaconych</dt>
+                  <dd className="font-semibold">{user.paidCasesCount}</dd>
+                </div>
+                <div className="flex justify-between">
+                  <dt className="text-[var(--color-text-muted)]">Konto od</dt>
+                  <dd className="font-semibold">{formatDate(user.createdAt)}</dd>
+                </div>
+                <div className="flex justify-between pt-2 border-t border-[var(--color-border-subtle)]">
+                  <dt className="text-[var(--color-text-muted)]">Newsletter</dt>
+                  <dd>
+                    {user.newsletter.subscribed ? (
+                      <UnsubscribeButton />
+                    ) : (
+                      <span className="text-[var(--color-text-muted)] text-xs">wypisany</span>
+                    )}
+                  </dd>
+                </div>
+              </dl>
+            </div>
+          </div>
+
+          {/* Historia spraw */}
+          <div className="bg-[var(--color-bg-surface)] rounded-[var(--radius-card)] border border-[var(--color-border-subtle)] p-6">
+            <h2 className="text-lg font-bold font-display mb-4 flex items-center gap-2">
+              <FileText size={18} className="text-[var(--color-text-muted)]" />
+              Historia spraw
+            </h2>
+
+            {cases.length === 0 ? (
+              <div className="text-center py-8">
+                <p className="text-sm text-[var(--color-text-secondary)] mb-4">
+                  Nie masz jeszcze zleceń. Zacznij od zgłoszenia sprawy albo zobacz przykład analizy.
+                </p>
+                <div className="flex gap-2 justify-center">
+                  <Link
+                    href="/przyklad-analizy"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-[var(--radius-button)] border border-[var(--color-border-default)] text-sm hover:bg-[var(--color-bg-surface-2)] transition-colors"
+                  >
+                    Zobacz przykład analizy
+                  </Link>
+                  <Link
+                    href="/cennik"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-[var(--radius-button)] bg-[var(--color-brand-primary)] text-white text-sm font-semibold hover:bg-[var(--color-brand-primary-hover)] transition-colors"
+                  >
+                    Zobacz cennik
+                  </Link>
+                </div>
+              </div>
+            ) : (
+              <div className="divide-y divide-[var(--color-border-subtle)] -mx-6">
+                <nav aria-label="Filtr spraw" className="flex flex-wrap gap-2 px-6 pb-3">
+                  {FILTRY.map((f) => (
+                    <Link
+                      key={f.klucz}
+                      href={f.klucz === "wszystkie" ? "/panel" : `/panel?sprawy=${f.klucz}`}
+                      aria-current={f.klucz === filtr.klucz ? "page" : undefined}
+                      className={`text-xs font-semibold px-3 py-1 rounded-full border ${f.klucz === filtr.klucz ? "bg-[var(--color-brand-primary)] text-white border-[var(--color-brand-primary)]" : "border-[var(--color-border-subtle)] text-[var(--color-text-secondary)] hover:bg-[var(--color-bg-surface-2)]"}`}
+                    >
+                      {f.etykieta} ({cases.filter(f.pasuje).length})
+                    </Link>
+                  ))}
+                </nav>
+                {cases.filter(filtr.pasuje).length === 0 && (
+                  <p className="px-6 py-4 text-sm text-[var(--color-text-muted)]">Brak spraw w tym widoku.</p>
+                )}
+                {cases.filter(filtr.pasuje).map((c) => {
+                  const statusMeta = STATUS_LABELS[c.status] || { label: c.status, color: "text-[var(--color-text-muted)]" };
+                  return (
+                    <Link
+                      key={c.id}
+                      href={`/wynik/${c.id}`}
+                      className="flex items-center justify-between gap-4 px-6 py-3 hover:bg-[var(--color-bg-surface-2)] transition-colors"
+                    >
+                      <div className="min-w-0">
+                        <p className="font-medium text-sm truncate">
+                          {CATEGORY_LABELS[c.category] || c.category}
+                          {c.subtype && (
+                            <span className="text-[var(--color-text-muted)] font-normal">
+                              {" · "}
+                              {c.subtype.replace(/-/g, " ")}
+                            </span>
+                          )}
+                        </p>
+                        <p className="text-xs text-[var(--color-text-muted)] flex items-center gap-2 mt-0.5">
+                          <Clock size={11} /> {formatDate(c.created_at)}
+                          <span>·</span>
+                          <span>{PLAN_LABELS[c.plan] || c.plan}</span>
+                          <span>·</span>
+                          <span>{c.oplacona ? "opłacona" : c.plan === "demo" ? "bezpłatna" : "nieopłacona"}</span>
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-3 flex-shrink-0">
+                        <span className={`text-xs font-semibold ${statusMeta.color}`}>
+                          {statusMeta.label}
+                        </span>
+                        <ArrowRight size={14} className="text-[var(--color-text-muted)]" />
+                      </div>
+                    </Link>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          {/* Dane do zgłoszeń i faktury */}
+          <div className="bg-[var(--color-bg-surface)] rounded-[var(--radius-card)] border border-[var(--color-border-subtle)] p-6 mt-4">
+            <h2 className="text-lg font-bold font-display mb-1 flex items-center gap-2">
+              <UserIcon size={18} className="text-[var(--color-brand-primary)]" />
+              Twoje dane
+            </h2>
+            <p className="text-sm text-[var(--color-text-secondary)] mb-5">
+              Uzupełnij raz — przy kolejnym zgłoszeniu nie będziesz ich wpisywać ponownie.
+            </p>
+            <FormularzProfilu email={user.email}
+              dane={
+                user.profil ?? {
+                  imie_nazwisko: null, telefon: null, firma: null, nip: null,
+                  adres: null, kod_pocztowy: null, miejscowosc: null,
+                }
+              }
+            />
+          </div>
+
+          {/* Zarządzanie kontem */}
+          <div className="bg-[var(--color-bg-surface)] rounded-[var(--radius-card)] border border-[var(--color-border-subtle)] p-6 mt-4">
+            <h2 className="text-lg font-bold font-display mb-5 flex items-center gap-2">
+              <ShieldIcon size={18} className="text-[var(--color-brand-primary)]" />
+              Konto i prywatność
+            </h2>
+            <DaneKonta newsletterWlaczony={user.newsletter.subscribed} />
+          </div>
+        </div>
+      </main>
+      <Footer />
+    </>
+  );
+}

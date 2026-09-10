@@ -1,0 +1,19 @@
+/* ognisko klawiatury — jedna rodzina wskazania */
+:root {
+  --ognisko-grubosc: 2px;
+  --ognisko-halo: 2px;
+  --ognisko-barwa: var(--marka);            /* podłoża jasne */
+  --ognisko-halo-barwa: var(--tlo-powierzchni);
+  --ognisko-promien-dodatkowy: 4px;
+}
+
+:focus-visible {
+  box-shadow: 0 0 0 var(--ognisko-halo) var(--ognisko-halo-barwa), 0 0 0 calc(var(--ognisko-halo) + var(--ognisko-grubosc)) var(--ognisko-barwa);
+  outline: none;
+}
+
+/* na tle atramentowym marka 600 daje 2,71 : 1 — pierścień przechodzi na zieleń 400 */
+.na-ciemnym {
+  --ognisko-barwa: var(--marka-hover);
+  --ognisko-halo-barwa: var(--tlo-hero);
+}

@@ -1,0 +1,26 @@
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Cennik 2026 — analiza prawna od 149 zł",
+  description: "Ile kosztuje analiza prawna online? Analiza od 149 zł, gotowe pismo procesowe od 399 zł, Pakiet Sprawy 549 zł. Jednorazowa opłata, bez subskrypcji.",
+  alternates: { canonical: "https://e-kancelaria.app/cennik" },
+  openGraph: {
+    title: "Cennik 2026 — analiza prawna od 149 zł",
+    description: "Analiza od 149 zł, gotowe pismo procesowe od 399 zł, Pakiet Sprawy 549 zł. Jednorazowa opłata.",
+    url: "https://e-kancelaria.app/cennik",
+    siteName: "e-kancelaria.app",
+    locale: "pl_PL",
+    type: "website",
+    images: [{ url: "https://e-kancelaria.app/og-image.png", width: 1200, height: 630, alt: "Cennik pomocy prawnej online — e-kancelaria.app" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Cennik 2026 — analiza prawna od 149 zł",
+    description: "Analiza od 149 zł. Pismo procesowe od 399 zł. Jednorazowa opłata.",
+    images: ["https://e-kancelaria.app/og-image.png"],
+  },
+};
+
+export default function CennikLayout({ children }: { children: React.ReactNode }) {
+  return <>{children}</>;
+}

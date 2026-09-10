@@ -1,0 +1,45 @@
+/* Warstwa ciemna — rozdział II · 2.5.
+   Nadpisuje wyłącznie warstwę semantyczną. Prymitywy i tokeny komponentów
+   zostają nietknięte: komponent nie wie, w jakim trybie stoi. */
+@media (prefers-color-scheme: dark){:root:not([data-motyw="jasny"]){
+  --tlo-strony: #0C1F14;
+  --tlo-powierzchni: #14271C;
+  --tlo-powierzchni-2: #1D3024;
+  --tlo-wyniesione: #25392D;
+  --tekst-podstawowy: #E8E5DD;   /* neutral.200 · 9.8 : 1 */
+  --tekst-uzupelniajacy: #B5B0A5;   /* neutral.400 · 5.71 : 1 */
+  --tekst-etykiety: #B5B0A5;   /* neutral.400 · 5.71 : 1 */
+  --marka: #7CC29A;   /* zielen.300 · 5.9 : 1 */
+  --marka-nietekstowa: #4FA87D;   /* zielen.400 · 4.25 : 1 */
+  --akcent-tekst: #C49E4A;   /* zloto.400 · 4.9 : 1 */
+  --stan-blad-tekst: #FF705C;   /* sygnal.blad +0.165 L · 4.54 : 1 */
+  --stan-blad: #FF705C;   /* sygnal.blad +0.165 L · 4.54 : 1 */
+  --stan-powodzenie: #6CAB84;   /* zielen.600 +0.21 L · 4.58 : 1 */
+  --stan-ostrzezenie: #BC9847;   /* zloto.500 +0.045 L · 4.54 : 1 */
+  --stan-informacja: #5EAC85;   /* zielen.500 +0.105 L · 4.53 : 1 */
+  --obramowanie-subtelne: #4A5C52;   /* neutral.700 · 2.41 : 1 */
+  --obramowanie-pola: #5F7168;   /* neutral.600 · 3.31 : 1 */
+  --obramowanie-mocne: #B5B0A5;   /* neutral.400 · 7.95 : 1 */
+  --cien-1: none;  /* na ciemnym tle cień nie niesie wyniesienia — niesie je jasność */
+}}
+/* wybór ręczny wygrywa z ustawieniem systemu w obie strony */
+:root[data-motyw="ciemny"]{
+  --tlo-strony: #0C1F14;
+  --tlo-powierzchni: #14271C;
+  --tlo-powierzchni-2: #1D3024;
+  --tlo-wyniesione: #25392D;
+  --tekst-podstawowy: #E8E5DD;
+  --tekst-uzupelniajacy: #B5B0A5;
+  --tekst-etykiety: #B5B0A5;
+  --marka: #7CC29A;
+  --marka-nietekstowa: #4FA87D;
+  --akcent-tekst: #C49E4A;
+  --stan-blad-tekst: #FF705C;
+  --stan-blad: #FF705C;
+  --stan-powodzenie: #6CAB84;
+  --stan-ostrzezenie: #BC9847;
+  --stan-informacja: #5EAC85;
+  --obramowanie-subtelne: #4A5C52;
+  --obramowanie-pola: #5F7168;
+  --obramowanie-mocne: #B5B0A5;
+}

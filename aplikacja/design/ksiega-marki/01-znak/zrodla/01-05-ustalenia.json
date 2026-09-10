@@ -1,0 +1,30 @@
+{
+ "metoda": "pomiar pliku /logo-poziomy.svg z produkcji, getBoundingClientRect w układzie SVG, 2026-09-03",
+ "plik": {"adres": "/logo-poziomy.svg", "bajtow": 15714, "viewBox": "0 0 369 64",
+          "sciezek": 5, "prostokatow": 1, "wielkosc_w_pasku": "185 × 32 px"},
+ "ustalenia": [
+  {"waga": "krytyczna", "co": "Znak poziomy niesie kafel",
+   "pomiar": "rect 64 × 64, promień 14, wypełnienie #0C1F14 jako pierwszy element pliku",
+   "opis": "Decyzja właściciela marki z 3 września 2026 mówi, że znak występuje bez kafla we wszystkich materiałach i w sieci. Plik używany w pasku górnym każdej strony ma kafel wbudowany w rysunek.",
+   "naprawa": "Wariant bez kafla z barwami dobranymi do podłoża. Kafel wraca do księgi wyłącznie jako pozycja katalogu naruszeń."},
+  {"waga": "krytyczna", "co": "Sygnatura słowna nie przechodzi progu na podłożach jasnych",
+   "pomiar": "„e-kancelaria” w zieleni 400 — 2,57 : 1 na kremie i 2,90 : 1 na bieli; „.app” w złocie 500 — 2,86 : 1 na kremie i 3,23 : 1 na bieli",
+   "opis": "Jeden plik jest używany na wszystkich podłożach. Na ciemnym pasku barwy działają (5,92 i 5,31 : 1), na jasnym nie.",
+   "naprawa": "Dwa warianty: na jasnym zieleń 700 (8,67 : 1) i złoto 700 (4,20 : 1); na ciemnym krem (15,22 : 1) i złoto 500 (5,31 : 1)."},
+  {"waga": "poważna", "co": "Odstęp między sygnetem a sygnaturą nie wynika z niczego",
+   "pomiar": "15,41 jednostki od krawędzi kafla do początku sygnatury; 22,31 od zewnętrznej krawędzi obrysu",
+   "opis": "Po usunięciu kafla punkt odniesienia znika, a wraz z nim jedyne uzasadnienie tej liczby.",
+   "naprawa": "Odstęp równy dwóm marginesom wewnętrznym znaku: 2 × 10,10 = 20,20 jednostki. Ta sama liczba wyznacza pole ochronne w tablicy C · 01."}
+ ],
+ "zdrowe": [
+  {"co": "Sygnatura stoi na tej samej linii podstawowej co litery w sygnecie",
+   "wynik": "44,58 dla sygnetu, 44,00 dla sygnatury — różnica 0,58 jednostki",
+   "dlaczego": "Optyczne wyrównanie kroju szeryfowego. Zamierzone, nie do poprawiania."},
+  {"co": "Nazwa dostępna obrazu jest poprawna",
+   "wynik": "alt=\"e-kancelaria.app\"",
+   "dlaczego": "Odnośnik do strony głównej ma czytelną nazwę dla czytnika ekranu."},
+  {"co": "Sygnatura złożona jest krojem nagłówkowym",
+   "wynik": "kształty liter zgodne z Cormorant Garamond",
+   "dlaczego": "Znak i nagłówki mówią jednym głosem."}
+ ]
+}

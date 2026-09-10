@@ -1,0 +1,45 @@
+{
+ "zasada": "Każdy nośnik ma trzy prostokąty: format po obcięciu, spad i strefę bezpieczną. Znak nigdy nie wchodzi w spad, tekst nigdy nie wychodzi ze strefy bezpiecznej, a wielkość znaku bierze się z tablicy C · 01, nie z wyczucia.",
+ "spad": 3,
+ "strefa_bezpieczna": 5,
+ "nosniki": [
+  {"nazwa": "Wizytówka", "szer": 90, "wys": 50, "orientacja": "pozioma",
+   "papier": "300 g, niepowlekany, chropowaty",
+   "uszlachetnienie": "znak tłoczony bezbarwnie na licu, druk jednostronny na odwrocie",
+   "znak_mm": 12, "uwaga": "Tłoczenie wymaga 12 mm — to minimum matrycy z tablicy C · 01."},
+  {"nazwa": "Koperta DL", "szer": 220, "wys": 110, "orientacja": "pozioma",
+   "papier": "100 g, offsetowy, okno po prawej",
+   "uszlachetnienie": "nadruk jednobarwny złotem 700",
+   "znak_mm": 10, "uwaga": "Nadawca w lewym górnym rogu, 15 mm od krawędzi."},
+  {"nazwa": "Koperta C4", "szer": 324, "wys": 229, "orientacja": "pozioma",
+   "papier": "120 g, offsetowy, bez okna",
+   "uszlachetnienie": "nadruk jednobarwny złotem 700",
+   "znak_mm": 16, "uwaga": "Do wysyłki akt i dokumentów formatu A4 bez składania."},
+  {"nazwa": "Teczka na dokumenty", "szer": 220, "wys": 307, "orientacja": "pionowa",
+   "papier": "350 g, jednostronnie powlekany, grzbiet 5 mm",
+   "uszlachetnienie": "zadruk pełny atramentem, znak w kremie",
+   "znak_mm": 24, "uwaga": "Format mieści A4 z zapasem 3 mm na stronę."},
+  {"nazwa": "Wizytówka kancelarii", "szer": 90, "wys": 50, "orientacja": "pozioma",
+   "papier": "300 g, niepowlekany",
+   "uszlachetnienie": "tło atramentowe, znak w wariancie ciemnym",
+   "znak_mm": 12, "uwaga": "Wariant dla partnera — inny odbiorca, ta sama siatka."}
+ ],
+ "wizytowka": {
+  "lico": {"znak": 12, "margines": 8, "polozenie": "lewy górny róg strefy bezpiecznej"},
+  "odwrocie": [
+   {"rola": "imię i nazwisko", "stopien": 9, "waga": 600, "krój": "ui"},
+   {"rola": "funkcja", "stopien": 7, "waga": 400, "krój": "ui", "barwa": "tekst2"},
+   {"rola": "adres elektroniczny", "stopien": 7.5, "waga": 400, "krój": "mono"},
+   {"rola": "telefon", "stopien": 7.5, "waga": 400, "krój": "mono"},
+   {"rola": "adres serwisu", "stopien": 7.5, "waga": 500, "krój": "mono", "barwa": "zlotoT"}
+  ]
+ },
+ "zasady": [
+  "Znak nie wchodzi w spad ani w strefę cięcia. Odległość od krawędzi po obcięciu to co najmniej pole ochronne z tablicy C · 01.",
+  "Wielkość znaku na każdym nośniku pochodzi z tabeli minimów, a nie z proporcji nośnika.",
+  "Tłoczenie bezbarwne wymaga 12 mm, haft 20 mm, druk offsetowy 8 mm. Poniżej tych wartości technika się zmienia albo znak rośnie.",
+  "Na jednym nośniku występuje jeden wariant barwny znaku. Nie miesza się jasnego z ciemnym po dwóch stronach jednej wizytówki.",
+  "Adres elektroniczny zapisuje się krojem jednoelementowym — to dane, nie tekst.",
+  "Papier jest częścią identyfikacji: chropowaty niepowlekany, nie błysk. Wybór podłoża wchodzi do księgi razem z gramaturą."
+ ]
+}

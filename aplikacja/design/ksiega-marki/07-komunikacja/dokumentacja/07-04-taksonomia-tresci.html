@@ -1,0 +1,86 @@
+<!doctype html><html lang="pl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Taksonomia widoków</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600&family=Plus+Jakarta+Sans:wght@400;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{--krem:#F3F1EB;--biel:#fff;--atrament:#0C1F14;--zloto:#AE8A38;--zlotoT:#6E5724;
+--linia:#E8E5DD;--tekst2:#4A5C52;--tekst3:#5F7168;
+--ui:"Plus Jakarta Sans",system-ui,sans-serif;--display:"Cormorant Garamond",Georgia,serif;--mono:"JetBrains Mono",monospace}
+*{box-sizing:border-box;margin:0}
+body{background:var(--krem);color:var(--atrament);font-family:var(--ui);font-size:16px;line-height:24px}
+.owij{max-width:1080px;margin:0 auto;padding:48px 28px 96px}
+h1{font-family:var(--display);font-size:48px;line-height:56px;font-weight:600;letter-spacing:-.02em}
+h2{font-family:var(--display);font-size:32px;line-height:40px;font-weight:600}
+.nad{font-family:var(--mono);font-size:11px;line-height:16px;letter-spacing:.16em;text-transform:uppercase;color:var(--zlotoT)}
+.lead{max-width:68ch;color:var(--tekst2);margin-top:12px}
+section{margin-top:46px;border-top:1px solid var(--linia);padding-top:26px}
+.liczby{display:grid;gap:2px;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));margin-top:24px}
+.liczby div{background:var(--biel);padding:20px}
+.liczby b{font-family:var(--display);font-size:38px;font-weight:600;display:block;line-height:1;color:var(--atrament)}
+.liczby span{font-size:13px;line-height:20px;color:var(--tekst2);display:block;margin-top:8px}
+.pasek{margin-top:24px}
+.pasek svg{width:100%;height:auto;display:block}
+.legenda{display:grid;gap:8px 20px;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));margin-top:16px}
+.leg{display:flex;align-items:baseline;gap:8px;font-size:13px;line-height:20px}
+.leg b{font-weight:600}
+.leg .n{color:var(--tekst3);font-family:var(--mono);font-size:11px;margin-left:auto}
+.kropka{display:inline-block;width:10px;height:10px;border-radius:2px;flex:none}
+table{border-collapse:collapse;width:100%;margin-top:22px;font-size:13px;line-height:20px;background:var(--biel)}
+th,td{text-align:left;padding:10px 11px;border-bottom:1px solid var(--linia);vertical-align:top}
+th{font-family:var(--mono);font-size:11px;line-height:16px;letter-spacing:.1em;text-transform:uppercase;color:var(--tekst3)}
+td.liczba{font-family:var(--mono);font-variant-numeric:tabular-nums;width:7%}
+td.male{font-size:11px;color:var(--tekst3)}
+.wniosek{background:var(--biel);border-left:3px solid var(--zloto);padding:22px 24px;margin-top:22px}
+.wniosek p{max-width:74ch;color:var(--tekst2);margin-top:8px}
+
+/* tabela szersza niż kolumna treści przewija się sama, nie razem ze stroną */
+.przewin{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.przewin>table{min-width:520px}
+</style></head><body><div class="owij">
+<div class="nad">Tablica A · 01 — szkic roboczy</div>
+<h1>Taksonomia widoków</h1>
+<p class="lead">Spis nie powstał z rozmowy ani z nawigacji, tylko z odczytu
+<span class="mono">sitemap.xml</span> witryny produkcyjnej. Odczyt 3 września 2026.</p>
+
+<div class="liczby">
+  <div><b>251</b><span>widoków łącznie</span></div>
+  <div><b>242</b><span>w mapie witryny</span></div>
+  <div><b>10</b><span>szablonów do zaprojektowania</span></div>
+  <div><b>120</b><span>stron na jednym szablonie</span></div>
+</div>
+
+<section>
+<div class="nad">Proporcje</div>
+<h2>Dziesięć szablonów obsługuje 251 stron</h2>
+<p class="lead">Szerokość segmentu odpowiada liczbie stron. Pojedynczy szablon strony lokalnej
+odpowiada za blisko połowę serwisu — i to on decyduje o tym, ile pracy wymaga zmiana układu.</p>
+<div class="pasek"><svg viewBox="0 -16 1000 62" role="img"
+  aria-label="Udział szablonów w liczbie stron"><rect x="0.0" y="0" width="477.1" height="46" fill="#C49E4A"/><text x="6.0" y="28" font-family="JetBrains Mono, monospace" font-size="10" fill="#0C1F14">120</text><rect x="478.1" y="0" width="261.9" height="46" fill="#4FA87D"/><text x="484.1" y="28" font-family="JetBrains Mono, monospace" font-size="10" fill="#0C1F14">66</text><rect x="741.0" y="0" width="62.7" height="46" fill="#8C6F2D"/><text x="747.0" y="-6" font-family="JetBrains Mono, monospace" font-size="10" fill="#4A5C52">16</text><rect x="804.8" y="0" width="58.8" height="46" fill="#0C1F14"/><text x="810.8" y="28" font-family="JetBrains Mono, monospace" font-size="10" fill="#F3F1EB">15</text><rect x="864.5" y="0" width="42.8" height="46" fill="#1A4D2E"/><text x="870.5" y="28" font-family="JetBrains Mono, monospace" font-size="10" fill="#F3F1EB">11</text><rect x="908.4" y="0" width="22.9" height="46" fill="#AE8A38"/><rect x="932.3" y="0" width="18.9" height="46" fill="#7CC29A"/><rect x="952.2" y="0" width="14.9" height="46" fill="#2D6B48"/><rect x="968.1" y="0" width="14.9" height="46" fill="#3D8B66"/><rect x="984.1" y="0" width="14.9" height="46" fill="#6E5724"/></svg></div>
+<div class="legenda"><div class="leg"><span class="kropka" style="background:#C49E4A"></span><b>Strona lokalna</b><span class="n">120 stron</span></div><div class="leg"><span class="kropka" style="background:#4FA87D"></span><b>Karta przepisu</b><span class="n">66 stron</span></div><div class="leg"><span class="kropka" style="background:#8C6F2D"></span><b>Strona sprzedażowa</b><span class="n">16 stron</span></div><div class="leg"><span class="kropka" style="background:#0C1F14"></span><b>Artykuł</b><span class="n">15 stron</span></div><div class="leg"><span class="kropka" style="background:#1A4D2E"></span><b>Dokument tekstowy</b><span class="n">11 stron</span></div><div class="leg"><span class="kropka" style="background:#AE8A38"></span><b>Spis kodeksu</b><span class="n">6 stron</span></div><div class="leg"><span class="kropka" style="background:#7CC29A"></span><b>Kreator</b><span class="n">5 stron</span></div><div class="leg"><span class="kropka" style="background:#2D6B48"></span><b>Indeks treści</b><span class="n">4 stron</span></div><div class="leg"><span class="kropka" style="background:#3D8B66"></span><b>Karta orzeczenia</b><span class="n">4 stron</span></div><div class="leg"><span class="kropka" style="background:#6E5724"></span><b>Widok wyniku</b><span class="n">4 stron</span></div></div>
+</section>
+
+<section>
+<div class="nad">Spis</div>
+<h2>Czternaście klas widoku</h2>
+<div class="przewin"><table>
+<thead><tr><th>Klasa</th><th>Szablon</th><th>Stron</th><th>Przykłady</th><th>W mapie</th></tr></thead>
+<tbody><tr><td>Usługa × miasto</td><td><span class="kropka" style="background:#C49E4A"></span>Strona lokalna</td><td class="liczba">105</td><td class="mono male">/nakaz-zaplaty/krakow, /rozwod/warszawa, /alimenty/gdansk</td><td>tak</td></tr><tr><td>Przepisy — artykuł</td><td><span class="kropka" style="background:#4FA87D"></span>Karta przepisu</td><td class="liczba">66</td><td class="mono male">/przepisy/kodeks-cywilny/art-118, /przepisy/kodeks-pracy/art-264</td><td>tak</td></tr><tr><td>Sprzedażowe</td><td><span class="kropka" style="background:#8C6F2D"></span>Strona sprzedażowa</td><td class="liczba">16</td><td class="mono male">/, /jak-to-dziala, /cennik</td><td>tak</td></tr><tr><td>Poradnik — artykuł</td><td><span class="kropka" style="background:#0C1F14"></span>Artykuł</td><td class="liczba">15</td><td class="mono male">/porady/sprzeciw-od-nakazu-zaplaty, /porady/upadlosc-konsumencka</td><td>tak</td></tr><tr><td>Miasta — strona miasta</td><td><span class="kropka" style="background:#C49E4A"></span>Strona lokalna</td><td class="liczba">15</td><td class="mono male">/miasta/krakow, /miasta/warszawa</td><td>tak</td></tr><tr><td>Dokumenty prawne</td><td><span class="kropka" style="background:#1A4D2E"></span>Dokument tekstowy</td><td class="liczba">11</td><td class="mono male">/regulamin, /polityka-prywatnosci, /owu</td><td>tak</td></tr><tr><td>Przepisy — kodeks</td><td><span class="kropka" style="background:#AE8A38"></span>Spis kodeksu</td><td class="liczba">6</td><td class="mono male">/przepisy/kodeks-cywilny, /przepisy/kodeks-pracy</td><td>tak</td></tr><tr><td>Ścieżka zgłoszenia</td><td><span class="kropka" style="background:#7CC29A"></span>Kreator</td><td class="liczba">5</td><td class="mono male">krok 1 — rodzaj sprawy, krok 2 — opis, krok 3 — dokumenty</td><td>nie</td></tr><tr><td>Precedensy — orzeczenie</td><td><span class="kropka" style="background:#3D8B66"></span>Karta orzeczenia</td><td class="liczba">4</td><td class="mono male">/precedensy/iii-czp-45-19-sn-bte-cesja-przedawnienie</td><td>tak</td></tr><tr><td>Wynik i konto</td><td><span class="kropka" style="background:#6E5724"></span>Widok wyniku</td><td class="liczba">4</td><td class="mono male">oczekiwanie na wynik, wynik analizy, moje sprawy</td><td>nie</td></tr><tr><td>Poradnik — indeks</td><td><span class="kropka" style="background:#2D6B48"></span>Indeks treści</td><td class="liczba">1</td><td class="mono male">/porady</td><td>tak</td></tr><tr><td>Miasta — indeks</td><td><span class="kropka" style="background:#2D6B48"></span>Indeks treści</td><td class="liczba">1</td><td class="mono male">/miasta</td><td>tak</td></tr><tr><td>Precedensy — indeks</td><td><span class="kropka" style="background:#2D6B48"></span>Indeks treści</td><td class="liczba">1</td><td class="mono male">/precedensy</td><td>tak</td></tr><tr><td>Przepisy — indeks</td><td><span class="kropka" style="background:#2D6B48"></span>Indeks treści</td><td class="liczba">1</td><td class="mono male">/przepisy</td><td>tak</td></tr></tbody>
+</table></div>
+</section>
+
+<section>
+<div class="nad">Wniosek</div>
+<h2>Co ten spis zmienia w wycenie</h2>
+<div class="wniosek">
+<b style="font-family:var(--display);font-size:25px;line-height:32px">Projektuje się dziesięć układów, nie dwieście pięćdziesiąt stron</b>
+<p>Bez tego spisu zakres prac wygląda na dwieście pięćdziesiąt widoków. Po zgrupowaniu okazuje się,
+że 176 stron — strony lokalne, artykuły przepisów i poradnik — obsługują trzy szablony parametryczne.
+Praca projektowa dotyczy dziesięciu układów i warstwy danych, która je wypełnia.</p>
+<p>Druga konsekwencja jest odwrotna: zmiana szablonu strony lokalnej dotyka 120 stron naraz.
+Ten szablon wymaga najwięcej uwagi i jako jedyny powinien mieć przegląd wizualny przed każdym wdrożeniem.</p>
+<p>Trzecia: sekcja przepisów liczy 73 strony, a nie ma jej w nawigacji ani w opracowaniach marki.
+Karta przepisu i spis kodeksu to dwa szablony, których nie przewiduje żadna z dotychczasowych ksiąg.</p>
+</div>
+</section>
+<div class="metryczka"><dl><dt>metoda</dt><dd>sitemap.xml witryny produkcyjnej, odczyt</dd><dt>data pomiaru</dt><dd class="mono">3 września 2026</dd><dt>plik</dt><dd class="mono">taksonomia/inwentarz.json</dd></dl><div>Liczby w tym rozdziale pochodzą z tego pomiaru. Powtórzenie go na nowej wersji serwisu jest jedynym sposobem, żeby sprawdzić, czy nadal są prawdziwe.</div></div>
+</div></body></html>

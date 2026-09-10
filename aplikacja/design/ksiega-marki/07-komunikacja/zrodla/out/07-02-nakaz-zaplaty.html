@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sprzeciw od nakazu zapłaty — e-kancelaria.app</title>
+<meta name="description" content="Sprzeciw od nakazu zapłaty — analiza od 99 zł, gotowe pismo w 15 minut.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>:root{
+  /* warstwa 1 — prymitywy */
+  --zielen-50: #F0F7F3;
+  --zielen-100: #D9EDDF;
+  --zielen-200: #B3DBBF;
+  --zielen-300: #7CC29A;
+  --zielen-400: #4FA87D;
+  --zielen-500: #3D8B66;
+  --zielen-600: #2D6B48;
+  --zielen-700: #1A4D2E;
+  --zielen-800: #133A22;
+  --zielen-900: #0C1F14;
+  --zloto-200: #EAD79B;
+  --zloto-400: #C49E4A;
+  --zloto-500: #AE8A38;
+  --zloto-700: #8C6F2D;
+  --zloto-800: #6E5724;
+  --neutral-0: #FFFFFF;
+  --neutral-50: #F8F7F3;
+  --neutral-100: #F3F1EB;
+  --neutral-200: #E8E5DD;
+  --neutral-300: #D9D6CC;
+  --neutral-400: #B5B0A5;
+  --neutral-600: #5F7168;
+  --neutral-700: #4A5C52;
+  --neutral-900: #0C1F14;
+  --sygnal-blad: #C4392A;
+  --sygnal-blad-ciemny: #B33324;
+  --przestrzen-1: 0.25rem;
+  --przestrzen-2: 0.5rem;
+  --przestrzen-3: 0.75rem;
+  --przestrzen-4: 1rem;
+  --przestrzen-6: 1.5rem;
+  --przestrzen-8: 2rem;
+  --przestrzen-12: 3rem;
+  --przestrzen-16: 4rem;
+  --przestrzen-24: 6rem;
+  --promien-1: 0.5rem;
+  --promien-2: 0.75rem;
+  --promien-3: 1rem;
+  --promien-4: 1.5rem;
+  --czas-1: 100ms;
+  --czas-2: 200ms;
+  --czas-3: 300ms;
+  --czas-4: 500ms;
+  --krzywa-domyslna: cubic-bezier(.4,0,.2,1);
+  --krzywa-wejscia: cubic-bezier(.34,1.56,.64,1);
+  --apla-marka: #2D6B4814;
+  --apla-akcent: #AE8A3824;
+  --apla-blad: #C4392A1A;
+  --apla-informacja: #3D8B6614;
+
+  /* warstwa 2 — semantyka */
+  --tlo-strony: var(--neutral-100);
+  --tlo-powierzchni: var(--neutral-0);
+  --tlo-powierzchni-2: var(--neutral-50);
+  --tlo-hero: var(--zielen-900);
+  --tekst-podstawowy: var(--neutral-900);
+  --tekst-uzupelniajacy: var(--neutral-700);
+  --tekst-etykiety: var(--neutral-600);
+  --tekst-na-ciemnym: var(--neutral-100);
+  --akcent-dzialanie: var(--zloto-500);
+  --akcent-dzialanie-hover: var(--zloto-400);
+  --akcent-dzialanie-tekst: var(--zloto-700);
+  --akcent-tekst-na-jasnym: var(--zloto-800);
+  --akcent-tekst-na-ciemnym: var(--zloto-500);
+  --marka: var(--zielen-600);
+  --marka-hover: var(--zielen-500);
+  --marka-mocna: var(--zielen-700);
+  --marka-hover-tekst: var(--zielen-700);
+  --stan-blad-tekst: var(--sygnal-blad-ciemny);
+  --obramowanie-subtelne: var(--neutral-200);
+  --obramowanie-pola: var(--neutral-300);
+  --obramowanie-mocne: var(--neutral-400);
+  --stan-powodzenie: var(--zielen-600);
+  --stan-blad: var(--sygnal-blad);
+  --stan-ostrzezenie: var(--zloto-500);
+  --stan-informacja: var(--zielen-500);
+  --promien-pola: var(--promien-1);
+  --promien-przycisku: var(--promien-2);
+  --promien-karty: var(--promien-3);
+  --promien-okna: var(--promien-4);
+  --tlo-marka-subtelne: var(--apla-marka);
+  --tlo-akcent-subtelne: var(--apla-akcent);
+  --tlo-blad-subtelne: var(--apla-blad);
+  --tlo-informacja-subtelne: var(--apla-informacja);
+
+  /* warstwa 3 — komponenty */
+  --przycisk-glowny-tlo: var(--akcent-dzialanie-tekst);
+  --przycisk-glowny-tlo-hover: var(--akcent-tekst-na-jasnym);
+  --przycisk-glowny-etykieta: var(--tlo-powierzchni);
+  --przycisk-drugorzedny-obramowanie: var(--marka);
+  --przycisk-drugorzedny-etykieta: var(--marka-mocna);
+  --karta-tlo: var(--tlo-powierzchni);
+  --karta-obramowanie: var(--obramowanie-subtelne);
+  --pole-obramowanie: var(--obramowanie-pola);
+  --pole-obramowanie-fokus: var(--marka-hover);
+  --plakietka-tlo: var(--tlo-powierzchni-2);
+  --plakietka-etykieta: var(--tekst-podstawowy);
+  --nadtytul-sekcji: var(--akcent-tekst-na-jasnym);
+  --przycisk-ghost-etykieta-hover: var(--marka-hover-tekst);
+  --plakietka-blad-etykieta: var(--stan-blad-tekst);
+  --tabela-linia: var(--obramowanie-subtelne);
+  --modal-promien: var(--promien-okna);
+}
+
+*{box-sizing:border-box;margin:0}
+body{background:var(--tlo-strony);color:var(--tekst-podstawowy);
+  font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-size:16px;line-height:1.55}
+h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;letter-spacing:-.018em;text-wrap:balance}
+a{color:var(--marka-mocna)}
+:focus-visible{outline:none;box-shadow:0 0 0 2px var(--tlo-powierzchni),0 0 0 4px var(--marka)}
+.srodek{max-width:1120px;margin:0 auto;padding-inline:clamp(20px,4vw,40px)}
+.nad{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--akcent-tekst-na-jasnym)}
+/* pasek — bez nawigacji: strona kampanijna nie ma dokad odsylac */
+.pasek{background:var(--tlo-hero);color:var(--tekst-na-ciemnym)}
+.pasek .srodek{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:64px}
+.znak{display:flex;align-items:center;gap:12px}
+.znak b{font-family:"Cormorant Garamond",serif;font-size:19px;font-weight:600}
+.znak b i{font-style:normal;color:var(--akcent-dzialanie)}
+.pasek .tel{font-size:13.5px;color:rgba(243,241,235,.72)}
+/* sekcja otwierajaca: wgranie dokumentu w pierwszym ekranie */
+.hero{background:var(--tlo-hero);color:var(--tekst-na-ciemnym);padding-block:clamp(40px,6vw,72px) clamp(48px,7vw,84px)}
+.hero .srodek{display:grid;gap:clamp(28px,4vw,56px);grid-template-columns:1fr}
+@media(min-width:900px){.hero .srodek{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);align-items:start}}
+.hero h1{font-size:clamp(38px,5.6vw,62px);line-height:1.03;font-weight:300;margin-top:14px}
+.hero h1 em{font-style:normal;color:var(--akcent-dzialanie)}
+.hero .lead{margin-top:20px;max-width:52ch;color:rgba(243,241,235,.8);font-size:clamp(15px,1.6vw,17px)}
+.fakty{margin-top:28px;display:flex;flex-wrap:wrap;gap:10px 26px;font-size:13.5px;color:rgba(243,241,235,.72)}
+.fakty span{display:flex;align-items:center;gap:8px}
+.fakty svg{width:16px;height:16px;fill:none;stroke:var(--akcent-dzialanie);stroke-width:2;
+  stroke-linecap:round;stroke-linejoin:round;flex:none}
+/* panel wgrania */
+.panel{background:var(--tlo-powierzchni);color:var(--tekst-podstawowy);
+  border-radius:var(--promien-3);padding:clamp(22px,3vw,30px);box-shadow:0 24px 48px -28px rgba(0,0,0,.6)}
+.panel h2{font-size:22px}
+.zrzut{margin-top:16px;border:2px dashed var(--obramowanie-pola);border-radius:var(--promien-2);
+  padding:26px 20px;text-align:center;background:var(--tlo-powierzchni-2)}
+.zrzut svg{width:30px;height:30px;fill:none;stroke:var(--marka);stroke-width:1.8;
+  stroke-linecap:round;stroke-linejoin:round}
+.zrzut p{font-size:14px;color:var(--tekst-uzupelniajacy);margin-top:10px}
+.zrzut .typy{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--tekst-etykiety);margin-top:6px}
+.przycisk{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;
+  padding:13px 22px;border:1px solid transparent;border-radius:var(--promien-2);
+  font-family:inherit;font-size:16px;font-weight:600;cursor:pointer;width:100%;
+  background:var(--przycisk-glowny-tlo);color:var(--przycisk-glowny-etykieta);margin-top:18px;
+  transition:background var(--czas-2) var(--krzywa)}
+.przycisk:hover{background:var(--przycisk-glowny-tlo-hover)}
+.panel .cena{margin-top:14px;font-size:13.5px;color:var(--tekst-uzupelniajacy);text-align:center}
+.panel .cena b{color:var(--tekst-podstawowy)}
+/* sekcje */
+section{padding-block:clamp(44px,6vw,76px)}
+section h2{font-size:clamp(26px,3.6vw,40px);margin-top:10px}
+.wstep{margin-top:14px;max-width:60ch;color:var(--tekst-uzupelniajacy)}
+.kroki{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));margin-top:32px}
+.krok{background:var(--karta-tlo);border:1px solid var(--karta-obramowanie);
+  border-radius:var(--promien-3);padding:24px}
+.krok .nr{font-family:"Cormorant Garamond",serif;font-size:34px;font-weight:300;
+  color:var(--akcent-tekst-na-jasnym);line-height:1}
+.krok h3{font-size:19px;margin-top:10px}
+.krok p{margin-top:6px;font-size:14px;color:var(--tekst-uzupelniajacy)}
+/* termin */
+.termin{background:var(--tlo-powierzchni);border:1px solid var(--stan-blad);
+  border-radius:var(--promien-3);padding:clamp(22px,3vw,30px);display:flex;gap:24px;
+  align-items:center;flex-wrap:wrap;margin-top:8px}
+.termin .liczba{font-family:"Cormorant Garamond",serif;font-size:56px;font-weight:600;
+  color:var(--stan-blad);line-height:1}
+.termin p{max-width:56ch}
+.termin .podstawa{font-family:"JetBrains Mono",monospace;font-size:12px;
+  color:var(--tekst-etykiety);margin-top:8px}
+/* sady */
+.sady{display:grid;gap:14px;margin-top:26px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.sad{background:var(--tlo-powierzchni);border:1px solid var(--karta-obramowanie);
+  border-radius:var(--promien-2);padding:18px 20px;font-size:14.5px}
+.sad .adres{font-family:"JetBrains Mono",monospace;font-size:11.5px;
+  color:var(--tekst-etykiety);margin-top:8px}
+/* pytania */
+.pytania{margin-top:26px;border-top:1px solid var(--obramowanie-subtelne)}
+details{border-bottom:1px solid var(--obramowanie-subtelne)}
+summary{cursor:pointer;list-style:none;padding:18px 40px 18px 0;position:relative;
+  font-family:"Cormorant Garamond",serif;font-size:20px;font-weight:600}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";position:absolute;right:8px;top:50%;width:10px;height:10px;
+  border-right:2px solid var(--marka);border-bottom:2px solid var(--marka);
+  transform:translateY(-70%) rotate(45deg);transition:transform var(--czas-2) var(--krzywa)}
+details[open] summary::after{transform:translateY(-30%) rotate(225deg)}
+details p{padding-bottom:20px;max-width:70ch;color:var(--tekst-uzupelniajacy);font-size:15px}
+/* stopka */
+footer{background:var(--tlo-hero);color:rgba(243,241,235,.66);padding-block:36px;font-size:13px}
+footer .srodek{display:flex;flex-wrap:wrap;gap:20px;justify-content:space-between;align-items:center}
+footer strong{color:var(--tekst-na-ciemnym);font-weight:600}
+@media (prefers-reduced-motion: reduce){*{transition-duration:0ms!important}}
+</style></head><body>
+<header class="pasek"><div class="srodek">
+  <div class="znak"><svg viewBox="4 4 56 56" width="34" height="34" aria-hidden="true"><path d="M 11 8 H 53 A 3 3 0 0 1 56 11 V 53 A 3 3 0 0 1 53 56 H 11 A 3 3 0 0 1 8 53 V 11 A 3 3 0 0 1 11 8 Z" fill="none" stroke="#AE8A38" stroke-width="2.2" stroke-linejoin="round"/><path transform="translate(17.00,44.58)" d="M7.16 0.42Q4.87 0.42 3.26 -0.53Q1.66 -1.48 0.83 -3.05Q0 -4.62 0 -6.42Q0 -8.5 1.02 -10.2Q2.05 -11.89 3.85 -12.91Q5.64 -13.94 7.97 -13.94Q10.05 -13.94 11.31 -12.98Q12.56 -12.03 12.56 -9.88Q12.56 -9.42 12.49 -9.1Q12.42 -8.78 12.17 -8.78H8.78Q8.86 -10.8 8.4 -12.01Q7.94 -13.23 6.63 -13.23Q5.22 -13.23 4.39 -11.78Q3.56 -10.34 3.56 -7.94Q3.56 -5.89 4.2 -4.41Q4.83 -2.93 6.07 -2.12Q7.3 -1.31 9.1 -1.31Q10.16 -1.31 10.88 -1.57Q11.61 -1.83 12.49 -2.29Q12.56 -2.36 12.68 -2.22Q12.81 -2.08 12.74 -1.98Q11.43 -0.67 10.07 -0.12Q8.71 0.42 7.16 0.42ZM2.33 -8.75 2.29 -9.42 10.02 -9.56V-8.78Z" fill="#AE8A38"/><path transform="translate(29.36,44.58)" d="M0.73 0Q0.66 0 0.66 -0.21Q0.66 -0.42 0.73 -0.42Q1.83 -0.42 2.23 -0.93Q2.64 -1.45 2.64 -2.86V-20.78Q2.64 -21.98 2.43 -22.53Q2.22 -23.07 1.62 -23.07Q1.12 -23.07 0.28 -22.69Q0.17 -22.65 0.06 -22.86Q-0.04 -23.07 0.03 -23.11L5.18 -25.54Q5.28 -25.58 5.36 -25.58Q5.53 -25.58 5.73 -25.42Q5.92 -25.26 5.92 -25.12V-2.86Q5.92 -1.45 6.33 -0.93Q6.73 -0.42 7.83 -0.42Q7.97 -0.42 7.97 -0.21Q7.97 0 7.83 0Q7.12 0 6.22 -0.04Q5.32 -0.07 4.3 -0.07Q3.27 -0.07 2.36 -0.04Q1.44 0 0.73 0ZM9.62 0Q9.52 0 9.52 -0.21Q9.52 -0.42 9.62 -0.42Q10.58 -0.42 10.82 -0.85Q11.07 -1.27 10.61 -1.87L6.34 -7.34L8.74 -9.17L13.68 -2.86Q14.7 -1.55 15.64 -0.99Q16.57 -0.42 17.53 -0.42Q17.63 -0.42 17.63 -0.21Q17.63 0 17.53 0Q16.82 0 15.9 -0.04Q14.99 -0.07 13.96 -0.07Q12.55 -0.07 11.51 -0.04Q10.47 0 9.62 0ZM4.65 -5.26 4.44 -5.82 9.2 -10.41Q10.19 -11.32 10.1 -12.26Q10.01 -13.19 8.78 -13.19Q8.71 -13.19 8.71 -13.41Q8.71 -13.62 8.78 -13.62Q9.69 -13.62 10.63 -13.58Q11.56 -13.55 13.15 -13.55Q14.6 -13.55 15.46 -13.58Q16.33 -13.62 17.1 -13.62Q17.21 -13.62 17.21 -13.41Q17.21 -13.19 17.1 -13.19Q16.22 -13.19 15 -12.89Q13.79 -12.59 12.52 -11.94Q11.25 -11.29 10.12 -10.23Z" fill="#F3F1EB"/></svg><b>e-kancelaria<i>.app</i></b></div>
+  <div class="tel">Pomoc: support@e-kancelaria.app</div>
+</div></header>
+
+<div class="hero"><div class="srodek">
+  <div>
+    <div class="nad" style="color:var(--akcent-dzialanie)">Sprzeciw od nakazu zapłaty</div>
+    <h1>Masz 14 dni.<br><em>Zdążymy.</em></h1>
+    <p class="lead">Nakaz z e-sądu jest prawdziwym pismem. Sprzeciw wniesiony w terminie pozbawia go mocy w całości — bez rozprawy, bez adwokata.</p>
+    <div class="fakty">
+      <span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 3"/></svg>Wynik do 15 minut po zapłacie</span>
+      <span><svg viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 13h6M9 17h4"/></svg>Przepis i sygnatura przy każdym twierdzeniu</span>
+      <span><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>Dane szyfrowane, serwery w Unii Europejskiej</span>
+    </div>
+  </div>
+  <form class="panel" onsubmit="return false">
+    <h2>Wgraj nakaz zapłaty</h2>
+    <div class="zrzut">
+      <svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg>
+      <p>Przeciągnij plik albo wybierz z dysku</p>
+      <div class="typy">PDF · JPG · PNG · do 10 plików</div>
+    </div>
+    <button class="przycisk" type="submit">Rozpocznij analizę — 99 zł</button>
+    <p class="cena">Analiza <b>99 zł</b> · z gotowym pismem <b>249 zł</b> · bez rejestracji</p>
+  </form>
+</div></div>
+
+<section><div class="srodek">
+  <div class="nad">Termin</div>
+  <h2 style="margin-bottom:24px">Ile masz czasu</h2>
+  <div class="termin">
+    <div class="liczba">14 dni</div>
+    <div>
+      <p><strong>Termin biegnie od doręczenia nakazu</strong>, nie od daty wydania pisma.
+      Wniesienie sprzeciwu w terminie powoduje utratę mocy nakazu w całości i przeniesienie sprawy
+      do postępowania zwykłego, w którym ciężar dowodu spoczywa na powodzie.</p>
+      <div class="podstawa">art. 505§36 § 1 KPC</div>
+    </div>
+  </div>
+</div></section>
+
+<section style="background:var(--tlo-powierzchni-2)"><div class="srodek">
+  <div class="nad">Jak to działa</div>
+  <h2>Trzy kroki</h2>
+  <div class="kroki"><article class="krok"><div class="nr">01</div><h3>Wgraj nakaz</h3><p>PDF, skan albo zdjęcie z telefonu. Do 10 plików.</p></article><article class="krok"><div class="nr">02</div><h3>Opłać analizę</h3><p>Karta, BLIK lub przelew. Jedna opłata, bez abonamentu.</p></article><article class="krok"><div class="nr">03</div><h3>Pobierz sprzeciw</h3><p>Do 15 minut: analiza, strategia i gotowe pismo w PDF i DOCX.</p></article></div>
+</div></section>
+
+
+
+<section><div class="srodek">
+  <div class="nad">Częste pytania</div>
+  <h2>Sprzeciw od nakazu zapłaty — co warto wiedzieć</h2>
+  <div class="pytania"><details open><summary>Czy nakaz z e-sądu jest prawdziwy?</summary><p>Tak. Sąd Rejonowy Lublin-Zachód wydaje nakazy w elektronicznym postępowaniu upominawczym. Pismo jest wiążące, a termin biegnie od doręczenia.</p></details><details><summary>Od kiedy liczy się 14 dni?</summary><p>Od dnia doręczenia nakazu, nie od daty jego wydania. Data doręczenia widnieje na potwierdzeniu odbioru dołączonym do przesyłki.</p></details><details><summary>Co, jeśli termin już minął?</summary><p>Można złożyć wniosek o przywrócenie terminu wraz ze sprzeciwem, ale wymaga to uprawdopodobnienia braku winy. Analiza wskaże, czy w Twojej sprawie są ku temu podstawy.</p></details><details><summary>Czy muszę uzasadniać sprzeciw?</summary><p>W postępowaniu upominawczym sam sprzeciw wniesiony w terminie powoduje utratę mocy nakazu. Uzasadnienie wzmacnia pozycję na dalszym etapie i jest częścią przygotowanego pisma.</p></details><details><summary>Czy to zastępuje adwokata?</summary><p>Nie. e-kancelaria.app nie jest kancelarią adwokacką ani radcowską. Przy wysokiej wartości przedmiotu sporu analiza wskaże, kiedy warto skorzystać z pomocy pełnomocnika.</p></details></div>
+</div></section>
+
+<footer><div class="srodek">
+  <div><strong>e-kancelaria.app</strong> · Kancelaria pomocy prawnej online</div>
+  <div style="max-width:62ch">Serwis nie jest kancelarią adwokacką ani radcowską. Analiza ma charakter
+  informacyjny i pomocniczy; nie stanowi porady prawnej.</div>
+</div></footer>
+</body></html>

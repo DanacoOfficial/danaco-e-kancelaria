@@ -1,0 +1,9 @@
+{
+ "zasada": "Kąt spoza 0/45/90 jest dopuszczony tylko wtedy, gdy wynika z kształtu rzeczy, a nie z niedbałości rysunku. Każde odstępstwo ma tu powód; ikona bez wpisu i z kątem spoza reguły jest usterką przeglądu.",
+ "dopuszczone": {
+  "i-docx": "Litera „W” w skrócie formatu — kształt znaku pisma, nie geometria interfejsu.",
+  "i-sad": "Naczółek gmachu sądu. Przy 45° dach staje się namiotem i gubi skojarzenie.",
+  "i-uwaga": "Trójkąt ostrzegawczy jest równoboczny — to znak drogowy, a nie forma dowolna.",
+  "i-asystent": "Ogonek dymka. Przy 45° dymek wygląda na przechylony, a nie na mówiący."
+ }
+}

@@ -1,0 +1,125 @@
+import { NextRequest, NextResponse } from "next/server";
+import { czyZalogowany } from "@/lib/sesja";
+import {
+  WYSZUKIWARKA,
+  policzWywolanie,
+  zapiszZuzycie,
+  znacznikUslugi,
+} from "@/lib/uslugi-ai";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+/**
+ * Omówienie wyników należy do USŁUGI WYSZUKIWARKI (§ 5.2): model Sonnet 5,
+ * limit odpowiedzi 500 tokenów, własny klucz, własny licznik zużycia i własny
+ * dziennik. Usługa analizy prawnej pracuje obok, na osobnej trasie i osobnym
+ * kluczu — te dwa potoki nie stykają się w żadnym punkcie tego pliku.
+ */
+function blad(kod: string, komunikat: string, status: number) {
+  return NextResponse.json({ ok: false, error: komunikat, kod }, { status });
+}
+
+function adres(req: NextRequest): string {
+  // nginx wpisuje X-Real-IP z adresu polaczenia; pierwszy element X-Forwarded-For
+  // podaje sam klient, wiec limit dalo sie obejsc dowolna wartoscia naglowka.
+  const rzeczywisty = req.headers.get("x-real-ip");
+  if (rzeczywisty) return rzeczywisty.trim();
+  const f = req.headers.get("x-forwarded-for") || "";
+  const czlony = f.split(",").map((x) => x.trim()).filter(Boolean);
+  return czlony.length ? czlony[czlony.length - 1] : "nieznany";
+}
+
+interface Trafienie { typ: string; etykieta: string; migawka: string }
+
+export async function POST(req: NextRequest) {
+  const start = Date.now();
+  const origin = req.headers.get("origin") || "";
+  const wlasny = process.env.NEXT_PUBLIC_SITE_URL || "https://e-kancelaria.app";
+  if (origin && !origin.startsWith(wlasny)) {
+    return blad("niedozwolone_zrodlo", "Niedozwolone żądanie", 403);
+  }
+
+  // Bramka konta stoi tu tak samo jak na trasach szukania i doczytu orzeczenia.
+  if (!(await czyZalogowany())) {
+    return blad("wymagane_konto", "Asystent bazy wymaga konta", 401);
+  }
+
+  const ip = adres(req);
+  const stan = policzWywolanie(WYSZUKIWARKA, ip);
+  if (stan.przekroczony) {
+    await zapiszZuzycie(WYSZUKIWARKA, { trasa: "/api/przepisy/asystent", kod: "za_duzo_zapytan", stan });
+    return blad("za_duzo_zapytan", "Za dużo pytań. Odczekaj chwilę.", 429);
+  }
+
+  let body: { zapytanie?: string; trafienia?: unknown };
+  try {
+    body = (await req.json()) as typeof body;
+  } catch {
+    return blad("zle_zadanie", "Nieprawidłowe żądanie", 400);
+  }
+
+  const zapytanie = String(body.zapytanie || "").trim().slice(0, 300);
+  if (zapytanie.length < 3) {
+    return blad("za_krotkie_zapytanie", "Wpisz co najmniej trzy znaki.", 400);
+  }
+
+  const trafienia: Trafienie[] = Array.isArray(body.trafienia)
+    ? (body.trafienia as Array<Record<string, unknown>>).slice(0, 12).map((w) => ({
+        typ: String(w?.typ ?? "").slice(0, 20),
+        etykieta: String(w?.etykieta ?? "").slice(0, 120),
+        migawka: String(w?.migawka ?? "").slice(0, 280),
+      }))
+    : [];
+
+  if (!WYSZUKIWARKA.sekret) {
+    await zapiszZuzycie(WYSZUKIWARKA, { trasa: "/api/przepisy/asystent", kod: "brak_klucza", stan });
+    return blad("asystent_niedostepny", "Asystent chwilowo niedostępny", 503);
+  }
+
+  const przerwij = new AbortController();
+  const zegar = setTimeout(() => przerwij.abort(), 30_000);
+  try {
+    const res = await fetch(`${WYSZUKIWARKA.adres}/internal/lex-omowienie`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-Worker-Secret": WYSZUKIWARKA.sekret,
+        "X-Danaco-Usluga": WYSZUKIWARKA.nazwa,
+      },
+      // Model i limit odpowiedzi jadą w ładunku, żeby odbiorca nie musiał ich
+      // zgadywać z adresu trasy. Limit 500 tokenów obowiązuje TYLKO tu.
+      body: JSON.stringify({ zapytanie, trafienia, ...znacznikUslugi(WYSZUKIWARKA) }),
+      signal: przerwij.signal,
+    });
+    const dane = (await res.json().catch(() => ({}))) as { ok?: boolean; omowienie?: string };
+    if (!res.ok || !dane.ok || !dane.omowienie) {
+      await zapiszZuzycie(WYSZUKIWARKA, {
+        trasa: "/api/przepisy/asystent",
+        kod: `odmowa_${res.status}`,
+        czasMs: Date.now() - start,
+        stan,
+      });
+      return blad("asystent_niedostepny", "Asystent chwilowo niedostępny", 503);
+    }
+    await zapiszZuzycie(WYSZUKIWARKA, {
+      trasa: "/api/przepisy/asystent",
+      kod: "ok",
+      czasMs: Date.now() - start,
+      znakowWejscia: zapytanie.length,
+      znakowOdpowiedzi: dane.omowienie.length,
+      stan,
+    });
+    return NextResponse.json({ ok: true, odpowiedz: dane.omowienie });
+  } catch {
+    await zapiszZuzycie(WYSZUKIWARKA, {
+      trasa: "/api/przepisy/asystent",
+      kod: "przekroczony_czas",
+      czasMs: Date.now() - start,
+      stan,
+    });
+    return blad("przekroczony_czas", "Asystent nie odpowiedział na czas", 504);
+  } finally {
+    clearTimeout(zegar);
+  }
+}

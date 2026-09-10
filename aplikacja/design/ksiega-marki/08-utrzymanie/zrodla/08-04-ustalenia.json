@@ -1,0 +1,36 @@
+{
+ "metoda": "pomiar skompilowanego arkusza i drzewa dokumentu na stronie głównej oraz /przyklad-analizy, 2026-09-03",
+ "arkusz": {
+  "regul_stylu": 1725,
+  "wlasnosci_wlasnych": 324,
+  "deklaracji_barwy_z_tokenem": 406,
+  "deklaracji_barwy_z_literalem": 163,
+  "udzial_tokenow_procent": 71,
+  "roznych_literalow": 51,
+  "najczestsze_literaly": [
+   {"wartosc": "rgb(255, 255, 255)", "uzyc": 21},
+   {"wartosc": "rgba(255, 255, 255, 0.12)", "uzyc": 15},
+   {"wartosc": "rgba(255, 255, 255, 0.1)", "uzyc": 7},
+   {"wartosc": "rgba(255, 255, 255, 0.05)", "uzyc": 7},
+   {"wartosc": "rgba(174, 138, 56, 0.3)", "uzyc": 7},
+   {"wartosc": "rgba(255, 255, 255, 0.2)", "uzyc": 6},
+   {"wartosc": "rgba(196, 57, 42, 0.2)", "uzyc": 4}
+  ]
+ },
+ "strona_glowna": {
+  "elementow_sterujacych": 261,
+  "roznych_lancuchow_klas": 53,
+  "lancuchow_uzytych_raz": 35,
+  "roznych_rdzeni": 30,
+  "najdluzszy_lancuch": 19,
+  "srednia_dlugosc_lancucha": 9,
+  "elementow_ze_stylem_wprost": 13
+ },
+ "przyklad_analizy": {
+  "elementow_sterujacych": 138,
+  "roznych_lancuchow_klas": 26,
+  "lancuchow_uzytych_raz": 21,
+  "elementow_ze_stylem_wprost": 11
+ },
+ "wniosek": "Produkt jest w 71 % otokenizowany. Migracja to praca wykończeniowa, nie przebudowa: zostaje 163 deklaracje barwy z wartością wpisaną wprost i 51 różnych literałów, z czego większość to biel przy różnych stopniach krycia — dokładnie to, do czego służy warstwa apli. Trzydzieści pięć z pięćdziesięciu trzech łańcuchów klas na stronie głównej użyto raz; to nie są warianty, tylko jednorazowe zapisy."
+}

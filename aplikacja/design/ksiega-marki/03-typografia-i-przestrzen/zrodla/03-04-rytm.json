@@ -1,0 +1,1474 @@
+{
+ "modul": 4,
+ "rytm": 24,
+ "szerokosc": 1440,
+ "suma": {
+  "blokow": 3463,
+  "wierszNaModule": 3002,
+  "marginesNaModule": 3373,
+  "wierszNaRytmie": 425
+ },
+ "dokumenty": [
+  {
+   "plik": "barwy/skala-barw.html",
+   "blokow": 169,
+   "wierszNaModule": 169,
+   "marginesNaModule": 166,
+   "wierszNaRytmie": 8,
+   "arkuszDruku": false,
+   "odstajace": [
+    {
+     "tag": "h3",
+     "kls": "",
+     "wiersz": 16,
+     "gora": 26,
+     "dol": 8,
+     "t": "Zieleń — barwa marki i tre"
+    },
+    {
+     "tag": "h3",
+     "kls": "",
+     "wiersz": 16,
+     "gora": 26,
+     "dol": 8,
+     "t": "Złoto — barwa działania"
+    },
+    {
+     "tag": "h3",
+     "kls": "",
+     "wiersz": 16,
+     "gora": 26,
+     "dol": 8,
+     "t": "Neutralne — powierzchnie i"
+    }
+   ]
+  },
+  {
+   "plik": "ciemny/tryb-ciemny.html",
+   "blokow": 123,
+   "wierszNaModule": 121,
+   "marginesNaModule": 123,
+   "wierszNaRytmie": 5,
+   "arkuszDruku": false,
+   "odstajace": [
+    {
+     "tag": "p",
+     "kls": "",
+     "wiersz": 20.93,
+     "gora": 0,
+     "dol": 0,
+     "t": "Na bieli próg 4,5 : 1 prze"
+    },
+    {
+     "tag": "p",
+     "kls": "",
+     "wiersz": 20.93,
+     "gora": 0,
+     "dol": 0,
+     "t": "Czerwień błędu z palety ja"
+    }
+   ]
+  },
+  {
+   "plik": "dokument/wzorzec-analizy.html",
+   "blokow": 0,
+   "wierszNaModule": 0,
+   "marginesNaModule": 0,
+   "wierszNaRytmie": 0,
+   "arkuszDruku": true,
+   "odstajace": []
+  },
+  {
+   "plik": "druk/barwa-w-druku.html",
+   "blokow": 108,
+   "wierszNaModule": 108,
+   "marginesNaModule": 108,
+   "wierszNaRytmie": 9,
+   "arkuszDruku": false,
+   "odstajace": []
+  },
+  {
+   "plik": "formularze/formularze.html",
+   "blokow": 112,
+   "wierszNaModule": 102,
+   "marginesNaModule": 112,
+   "wierszNaRytmie": 13,
+   "arkuszDruku": false,
+   "odstajace": [
+    {
+     "tag": "p",
+     "kls": "gr-podpis",
+     "wiersz": 18.75,
+     "gora": 12,
+     "dol": 0,
+     "t": "Tabulator przechodzi przez"
+    },
+    {
+     "tag": "p",
+     "kls": "gr-podpis",
+     "wiersz": 18.75,
+     "gora": 12,
+     "dol": 0,
+     "t": "Tabulator wchodzi do grupy"
+    },
+    {
+     "tag": "p",
+     "kls": "ust-opis",
+     "wiersz": 20.93,
+     "gora": 0,
+     "dol": 0,
+     "t": "Wzorzec grupy radiowej wym"
+    },
+    {
+     "tag": "p",
+     "kls": "ust-opis",
+     "wiersz": 20.93,
+     "gora": 0,
+     "dol": 0,
+     "t": "Zmiana kroku, komunikat wa"
+    },
+    {
+     "tag": "p",
+     "kls": "ust-opis",
+     "wiersz": 20.93,
+     "gora": 0,
+     "dol": 0,
+     "t": "Przycisk, który nie wysyła"
+    },
+    {
+     "tag": "p",
+     "kls": "ust-opis",
+     "wiersz": 20.93,
+     "gora": 0,
+     "dol": 0,
+     "t": "Czytnik ekranu przeczyta „"
+    }
+   ]
+  },
+  {
+   "plik": "fotografia/fotografia.html",
+   "blokow": 30,
+   "wierszNaModule": 5,
+   "marginesNaModule": 15,
+   "wierszNaRytmie": 0,
+   "arkuszDruku": false,
+   "odstajace": [
+    {
+     "tag": "p",
+     "kls": "lead",
+     "wiersz": 23.25,
+     "gora": 12,
+     "dol": 0,
+     "t": "Karta obróbki jest skrypte"
+    },
+    {
+     "tag": "h2",
+     "kls": "",
+     "wiersz": 41.85,
+     "gora": 0,
+     "dol": 0,
+     "t": "Trzy punkty rozdzielenia"
+    },
+    {
+     "tag": "p",
+     "kls": "lead",
+     "wiersz": 23.25,
+     "gora": 12,
+     "dol": 0,
+     "t": "Cień #0C1F14 → półton #2D6"
+    },
+    {
+     "tag": "h2",
+     "kls": "",
+     "wiersz": 41.85,
+     "gora": 0,
+     "dol": 0,
+     "t": "Sześć kroków"
+    },
+    {
+     "tag": "li",
+     "kls": "",
+     "wiersz": 23.25,
+     "gora": 9,
+     "dol": 0,
+     "t": "Odbarwienie do luminancji "
+    },
+    {
+     "tag": "li",
+     "kls": "",
+     "wiersz": 23.25,
+     "gora": 9,
+     "dol": 0,
+     "t": "Kontrast +12 % i przyciemn"
+    }
+   ]
+  },
+  {
+   "plik": "grafika/grafika-informacyjna.html",
+   "blokow": 68,
+   "wierszNaModule": 61,
+   "marginesNaModule": 61,
+   "wierszNaRytmie": 1,
+   "arkuszDruku": false,
+   "odstajace": [
+    {
+     "tag": "p",
+     "kls": "plansza-p",
+     "wiersz": 18.75,
+     "gora": 14,
+     "dol": 0,
+     "t": "Trzy punkty: doręczenie, d"
+    },
+    {
+     "tag": "p",
+     "kls": "plansza-p",
+     "wiersz": 18.75,
+     "gora": 14,
+     "dol": 0,
+     "t": "Rysunek zachowuje sens po "
+    },
+    {
+     "tag": "p",
+     "kls": "",
+     "wiersz": 22.4,
+     "gora": 8,
+     "dol": 0,
+     "t": "„Oś terminu: 14 dni od dor"
+    },
+    {
+     "tag": "p",
+     "kls": "plansza-p",
+     "wiersz": 18.75,
+     "gora": 14,
+     "dol": 0,
+     "t": "Tekst zastępczy nie mówi „"
+    },
+    {
+     "tag": "p",
+     "kls": "plansza-p",
+     "wiersz": 18.75,
+     "gora": 14,
+     "dol": 0,
+     "t": "Termin liczony od wymagaln"
+    },
+    {
+     "tag": "p",
+     "kls": "podpis",
+     "wiersz": 24,
+     "gora": 10,
+     "dol": 0,
+     "t": "Każdy rysunek ma pod sobą "
+    }
+   ]
+  },
+  {
+   "plik": "identyfikacja/identyfikacja.html",
+   "blokow": 67,
+   "wierszNaModule": 62,
+   "marginesNaModule": 67,
+   "wierszNaRytmie": 6,
+   "arkuszDruku": false,
+   "odstajace": [
+    {
+     "tag": "figcaption",
+     "kls": "",
+     "wiersz": 18.13,
+     "gora": 0,
+     "dol": 0,
+     "t": "Wizytówka\n    90 × 50 mm\n "
+    },
+    {
+     "tag": "figcaption",
+     "kls": "",
+     "wiersz": 18.13,
+     "gora": 0,
+     "dol": 0,
+     "t": "Koperta DL\n    220 × 110 m"
+    },
+    {
+     "tag": "figcaption",
+     "kls": "",
+     "wiersz": 18.13,
+     "gora": 0,
+     "dol": 0,
+     "t": "Koperta C4\n    324 × 229 m"
+    },
+    {
+     "tag": "figcaption",
+     "kls": "",
+     "wiersz": 18.13,
+     "gora": 0,
+     "dol": 0,
+     "t": "Teczka na dokumenty\n    22"
+    },
+    {
+     "tag": "figcaption",
+     "kls": "",
+     "wiersz": 18.13,
+     "gora": 0,
+     "dol": 0,
+     "t": "Wizytówka kancelarii\n    9"
+    }
+   ]
+  },
+  {
+   "plik": "ikony/specymen-ikon.html",
+   "blokow": 93,
+   "wierszNaModule": 93,
+   "marginesNaModule": 93,
+   "wierszNaRytmie": 11,
+   "arkuszDruku": false,
+   "odstajace": []
+  },
+  {
+   "plik": "jednobarwny/jednobarwny.html",
+   "blokow": 71,
+   "wierszNaModule": 71,
+   "marginesNaModule": 70,
+   "wierszNaRytmie": 7,
+   "arkuszDruku": false,
+   "odstajace": [
+    {
+     "tag": "p",
+     "kls": "podpis",
+     "wiersz": 24,
+     "gora": 14,
+     "dol": 0,
+     "t": "Najwęższy prześwit leży w "
+    }
+   ]
+  },
+  {
+   "plik": "kampania/koncept-kampanii.html",
+   "blokow": 199,
+   "wierszNaModule": 198,
+   "marginesNaModule": 193,
+   "wierszNaRytmie": 18,
+   "arkuszDruku": false,
+   "odstajace": [
+    {
+     "tag": "h1",
+     "kls": "",
+     "wiersz": 69.36,
+     "gora": 0,
+     "dol": 0,
+     "t": "Termin biegnie.Ty jeszcze "
+    },
+    {
+     "tag": "li",
+     "kls": "",
+     "wiersz": 24,
+     "gora": 9,
+     "dol": 0,
+     "t": "Nie obiecuje wygranej, umo"
+    },
+    {
+     "tag": "li",
+     "kls": "",
+     "wiersz": 24,
+     "gora": 9,
+     "dol": 0,
+     "t": "Nie straszy komornikiem, l"
+    },
+    {
+     "tag": "li",
+     "kls": "",
+     "wiersz": 24,
+     "gora": 9,
+     "dol": 0,
+     "t": "Nie podszywa się pod pismo"
+    },
+    {
+     "tag": "li",
+     "kls": "",
+     "wiersz": 24,
+     "gora": 9,
+     "dol": 0,
+     "t": "Nie podaje terminu bez wsk"
+    },
+    {
+     "tag": "li",
+     "kls": "",
+     "wiersz": 24,
+     "gora": 9,
+     "dol": 0,
+     "t": "Nie nazywa serwisu kancela"
+    }
+   ]
+  },
+  {
+   "plik": "konstrukcja/konstrukcja-znaku.html",
+   "blokow": 54,
+   "wierszNaModule": 54,
+   "marginesNaModule": 54,
+   "wierszNaRytmie": 0,
+   "arkuszDruku": false,
+   "odstajace": []
+  },
+  {
+   "plik": "kontrole/kontrole.html",
+   "blokow": 88,
+   "wierszNaModule": 66,
+   "marginesNaModule": 88,
+   "wierszNaRytmie": 5,
+   "arkuszDruku": false,
+   "odstajace": [
+    {
+     "tag": "p",
+     "kls": "kt-wynik",
+     "wiersz": 18.75,
+     "gora": 0,
+     "dol": 0,
+     "t": "wynikKod wyjścia różny od "
+    },
+    {
+     "tag": "p",
+     "kls": "kt-znal",
+     "wiersz": 18.75,
+     "gora": 0,
+     "dol": 0,
+     "t": "co znalazła11 z 24 dokumen"
+    },
+    {
+     "tag": "p",
+     "kls": "kt-wynik",
+     "wiersz": 18.75,
+     "gora": 0,
+     "dol": 0,
+     "t": "wynikKod wyjścia różny od "
+    },
+    {
+     "tag": "p",
+     "kls": "kt-znal",
+     "wiersz": 18.75,
+     "gora": 0,
+     "dol": 0,
+     "t": "co znalazłaStare minimum o"
+    },
+    {
+     "tag": "p",
+     "kls": "kt-wynik",
+     "wiersz": 18.75,
+     "gora": 0,
+     "dol": 0,
+     "t": "wynikZapisuje rytm.json; w"
+    },
+    {
+     "tag": "p",
+     "kls": "kt-znal",
+     "wiersz": 18.75,
+     "gora": 0,
+     "dol": 0,
+     "t": "co znalazłaŻe pakiet nie s"
+    }
+   ]
+  },
+  {
+   "plik": "ksiega/architektura-ksiegi.html",
+   "blokow": 314,
+   "wierszNaModule": 314,
+   "marginesNaModule": 313,
+   "wierszNaRytmie": 0,
+   "arkuszDruku": false,
+   "odstajace": [
+    {
+     "tag": "p",
+     "kls": "lead",
+     "wiersz": 32,
+     "gora": 10,
+     "dol": 0,
+     "t": "Objętość opisuje katalog ź"
+    }
+   ]
+  },
+  {
+   "plik": "makieta/makieta-odniesienia.html",
+   "blokow": 115,
+   "wierszNaModule": 115,
+   "marginesNaModule": 115,
+   "wierszNaRytmie": 88,
+   "arkuszDruku": false,
+   "odstajace": []
+  },
+  {
+   "plik": "migracja/plan-migracji.html",
+   "blokow": 97,
+   "wierszNaModule": 76,
+   "marginesNaModule": 97,
+   "wierszNaRytmie": 0,
+   "arkuszDruku": false,
+   "odstajace": [
+    {
+     "tag": "p",
+     "kls": "et-co",
+     "wiersz": 21.7,
+     "gora": 0,
+     "dol": 0,
+     "t": "Biel i czerń przy różnych "
+    },
+    {
+     "tag": "p",
+     "kls": "et-miara",
+     "wiersz": 18.75,
+     "gora": 0,
+     "dol": 0,
+     "t": "miaraLiczba różnych litera"
+    },
+    {
+     "tag": "p",
+     "kls": "et-powod",
+     "wiersz": 18.75,
+     "gora": 0,
+     "dol": 0,
+     "t": "dlaczego w tym miejscuNie "
+    },
+    {
+     "tag": "p",
+     "kls": "et-co",
+     "wiersz": 21.7,
+     "gora": 0,
+     "dol": 0,
+     "t": "Waga 600 kroju nagłówkoweg"
+    },
+    {
+     "tag": "p",
+     "kls": "et-miara",
+     "wiersz": 18.75,
+     "gora": 0,
+     "dol": 0,
+     "t": "miaradocument.fonts.check "
+    },
+    {
+     "tag": "p",
+     "kls": "et-powod",
+     "wiersz": 18.75,
+     "gora": 0,
+     "dol": 0,
+     "t": "dlaczego w tym miejscuTo s"
+    }
+   ]
+  },
+  {
+   "plik": "nawigacja/architektura-nawigacji.html",
+   "blokow": 169,
+   "wierszNaModule": 59,
+   "marginesNaModule": 166,
+   "wierszNaRytmie": 0,
+   "arkuszDruku": false,
+   "odstajace": [
+    {
+     "tag": "p",
+     "kls": "lead",
+     "wiersz": 23.25,
+     "gora": 12,
+     "dol": 0,
+     "t": "Pasek górny ma dziś trzyna"
+    },
+    {
+     "tag": "h2",
+     "kls": "",
+     "wiersz": 41.85,
+     "gora": 0,
+     "dol": 0,
+     "t": "Pasek nie mieści się na ża"
+    },
+    {
+     "tag": "p",
+     "kls": "lead",
+     "wiersz": 23.25,
+     "gora": 12,
+     "dol": 0,
+     "t": "Każdy wiersz to jeden pomi"
+    },
+    {
+     "tag": "h2",
+     "kls": "",
+     "wiersz": 41.85,
+     "gora": 0,
+     "dol": 0,
+     "t": "Trzynaście pozycji, trzy b"
+    },
+    {
+     "tag": "li",
+     "kls": "",
+     "wiersz": 20.93,
+     "gora": 0,
+     "dol": 0,
+     "t": "Jak to działa31 px"
+    },
+    {
+     "tag": "li",
+     "kls": "pusty",
+     "wiersz": 20.93,
+     "gora": 0,
+     "dol": 0,
+     "t": "Sprawy31 px"
+    }
+   ]
+  },
+  {
+   "plik": "ognisko/ognisko.html",
+   "blokow": 167,
+   "wierszNaModule": 167,
+   "marginesNaModule": 164,
+   "wierszNaRytmie": 17,
+   "arkuszDruku": false,
+   "odstajace": [
+    {
+     "tag": "p",
+     "kls": "podpis",
+     "wiersz": 24,
+     "gora": 10,
+     "dol": 0,
+     "t": "Ten sam zapis pierścienia "
+    },
+    {
+     "tag": "h3",
+     "kls": "",
+     "wiersz": 32,
+     "gora": 26,
+     "dol": 0,
+     "t": "Propozycja — barwa pierści"
+    },
+    {
+     "tag": "p",
+     "kls": "podpis",
+     "wiersz": 24,
+     "gora": 10,
+     "dol": 0,
+     "t": "Cztery podłoża, dwie barwy"
+    }
+   ]
+  },
+  {
+   "plik": "ornament/ornament.html",
+   "blokow": 50,
+   "wierszNaModule": 46,
+   "marginesNaModule": 48,
+   "wierszNaRytmie": 8,
+   "arkuszDruku": false,
+   "odstajace": [
+    {
+     "tag": "figcaption",
+     "kls": "",
+     "wiersz": 18.13,
+     "gora": 0,
+     "dol": 0,
+     "t": "Rozeta dokumentu\n    R = 1"
+    },
+    {
+     "tag": "figcaption",
+     "kls": "",
+     "wiersz": 18.13,
+     "gora": 0,
+     "dol": 0,
+     "t": "Rozeta gęsta\n    R = 17 · "
+    },
+    {
+     "tag": "figcaption",
+     "kls": "",
+     "wiersz": 18.13,
+     "gora": 0,
+     "dol": 0,
+     "t": "Rozeta rzadka\n    R = 9 · "
+    },
+    {
+     "tag": "p",
+     "kls": "podpis",
+     "wiersz": 24,
+     "gora": 10,
+     "dol": 0,
+     "t": "Suma dwóch sinusoid o okre"
+    },
+    {
+     "tag": "h4",
+     "kls": "",
+     "wiersz": 24,
+     "gora": 6,
+     "dol": 10,
+     "t": "Roszczenie jest przedawnio"
+    },
+    {
+     "tag": "p",
+     "kls": "",
+     "wiersz": 22.4,
+     "gora": 0,
+     "dol": 0,
+     "t": "Termin trzyletni upłynął w"
+    }
+   ]
+  },
+  {
+   "plik": "papier/papier-firmowy.html",
+   "blokow": 0,
+   "wierszNaModule": 0,
+   "marginesNaModule": 0,
+   "wierszNaRytmie": 0,
+   "arkuszDruku": true,
+   "odstajace": []
+  },
+  {
+   "plik": "podpis/pliki/podpis-poczty.html",
+   "blokow": 6,
+   "wierszNaModule": 1,
+   "marginesNaModule": 6,
+   "wierszNaRytmie": 0,
+   "arkuszDruku": false,
+   "odstajace": [
+    {
+     "tag": "td",
+     "kls": "",
+     "wiersz": 22,
+     "gora": 0,
+     "dol": 0,
+     "t": "Anna Zielińska"
+    },
+    {
+     "tag": "td",
+     "kls": "",
+     "wiersz": 19,
+     "gora": 0,
+     "dol": 0,
+     "t": "Zespół komunikacji"
+    },
+    {
+     "tag": "td",
+     "kls": "",
+     "wiersz": 19,
+     "gora": 0,
+     "dol": 0,
+     "t": "support@e-kancelaria.app"
+    },
+    {
+     "tag": "td",
+     "kls": "",
+     "wiersz": 19,
+     "gora": 0,
+     "dol": 0,
+     "t": "+48 22 000 00 00"
+    },
+    {
+     "tag": "td",
+     "kls": "",
+     "wiersz": 19,
+     "gora": 0,
+     "dol": 0,
+     "t": "e-kancelaria.app"
+    }
+   ]
+  },
+  {
+   "plik": "podpis/podpis-poczty.html",
+   "blokow": 104,
+   "wierszNaModule": 91,
+   "marginesNaModule": 103,
+   "wierszNaRytmie": 6,
+   "arkuszDruku": false,
+   "odstajace": [
+    {
+     "tag": "p",
+     "kls": "wiad",
+     "wiersz": 22.4,
+     "gora": 0,
+     "dol": 22,
+     "t": "Dzień dobry,przesyłam goto"
+    },
+    {
+     "tag": "td",
+     "kls": "",
+     "wiersz": 22,
+     "gora": 0,
+     "dol": 0,
+     "t": "Anna Zielińska"
+    },
+    {
+     "tag": "td",
+     "kls": "",
+     "wiersz": 19,
+     "gora": 0,
+     "dol": 0,
+     "t": "Zespół komunikacji"
+    },
+    {
+     "tag": "td",
+     "kls": "",
+     "wiersz": 19,
+     "gora": 0,
+     "dol": 0,
+     "t": "support@e-kancelaria.app"
+    },
+    {
+     "tag": "td",
+     "kls": "",
+     "wiersz": 19,
+     "gora": 0,
+     "dol": 0,
+     "t": "+48 22 000 00 00"
+    },
+    {
+     "tag": "td",
+     "kls": "",
+     "wiersz": 19,
+     "gora": 0,
+     "dol": 0,
+     "t": "e-kancelaria.app"
+    }
+   ]
+  },
+  {
+   "plik": "poziomy/znak-poziomy.html",
+   "blokow": 29,
+   "wierszNaModule": 26,
+   "marginesNaModule": 29,
+   "wierszNaRytmie": 0,
+   "arkuszDruku": false,
+   "odstajace": [
+    {
+     "tag": "p",
+     "kls": "ust-opis",
+     "wiersz": 20.93,
+     "gora": 0,
+     "dol": 0,
+     "t": "Decyzja właściciela marki "
+    },
+    {
+     "tag": "p",
+     "kls": "ust-opis",
+     "wiersz": 20.93,
+     "gora": 0,
+     "dol": 0,
+     "t": "Jeden plik jest używany na"
+    },
+    {
+     "tag": "p",
+     "kls": "ust-opis",
+     "wiersz": 20.93,
+     "gora": 0,
+     "dol": 0,
+     "t": "Po usunięciu kafla punkt o"
+    }
+   ]
+  },
+  {
+   "plik": "prasa/materialy-prasowe.html",
+   "blokow": 124,
+   "wierszNaModule": 112,
+   "marginesNaModule": 123,
+   "wierszNaRytmie": 0,
+   "arkuszDruku": false,
+   "odstajace": [
+    {
+     "tag": "p",
+     "kls": "ust-opis",
+     "wiersz": 20.93,
+     "gora": 0,
+     "dol": 0,
+     "t": "Strona zapowiada „Logo (SV"
+    },
+    {
+     "tag": "p",
+     "kls": "ust-opis",
+     "wiersz": 20.93,
+     "gora": 0,
+     "dol": 0,
+     "t": "Strona o materiałach wizua"
+    },
+    {
+     "tag": "p",
+     "kls": "ust-opis",
+     "wiersz": 20.93,
+     "gora": 0,
+     "dol": 0,
+     "t": "Rok założenia, spółka-matk"
+    },
+    {
+     "tag": "li",
+     "kls": "tak",
+     "wiersz": 21,
+     "gora": 0,
+     "dol": 0,
+     "t": "Użyć znaku w materiale red"
+    },
+    {
+     "tag": "li",
+     "kls": "tak",
+     "wiersz": 21,
+     "gora": 0,
+     "dol": 0,
+     "t": "Zmniejszyć znak równomiern"
+    },
+    {
+     "tag": "li",
+     "kls": "tak",
+     "wiersz": 21,
+     "gora": 0,
+     "dol": 0,
+     "t": "Zacytować dane z Legal Atl"
+    }
+   ]
+  },
+  {
+   "plik": "prymitywy/prymitywy-podglad.html",
+   "blokow": 25,
+   "wierszNaModule": 20,
+   "marginesNaModule": 22,
+   "wierszNaRytmie": 6,
+   "arkuszDruku": false,
+   "odstajace": [
+    {
+     "tag": "p",
+     "kls": "lead",
+     "wiersz": 24.8,
+     "gora": 12,
+     "dol": 0,
+     "t": "Strona renderuje komponent"
+    },
+    {
+     "tag": "p",
+     "kls": "lead",
+     "wiersz": 24.8,
+     "gora": 12,
+     "dol": 0,
+     "t": "Wariant primary używa złot"
+    },
+    {
+     "tag": "p",
+     "kls": "lead",
+     "wiersz": 24.8,
+     "gora": 12,
+     "dol": 0,
+     "t": "Obramowanie, wypełnienie i"
+    },
+    {
+     "tag": "p",
+     "kls": "lead",
+     "wiersz": 24.8,
+     "gora": 12,
+     "dol": 0,
+     "t": "Produkt ich wymaga, a bibl"
+    },
+    {
+     "tag": "p",
+     "kls": "sr-only",
+     "wiersz": 24,
+     "gora": -1,
+     "dol": -1,
+     "t": "Nie wybrano plików"
+    },
+    {
+     "tag": "h3",
+     "kls": "mt-1.5 font-display text-x",
+     "wiersz": 28,
+     "gora": 6,
+     "dol": 0,
+     "t": "Sprzeciw od nakazu zapłaty"
+    }
+   ]
+  },
+  {
+   "plik": "przeglad/lista-kontrolna.html",
+   "blokow": 54,
+   "wierszNaModule": 54,
+   "marginesNaModule": 54,
+   "wierszNaRytmie": 22,
+   "arkuszDruku": false,
+   "odstajace": []
+  },
+  {
+   "plik": "przestrzen/przestrzen.html",
+   "blokow": 63,
+   "wierszNaModule": 63,
+   "marginesNaModule": 62,
+   "wierszNaRytmie": 7,
+   "arkuszDruku": false,
+   "odstajace": [
+    {
+     "tag": "p",
+     "kls": "podpis",
+     "wiersz": 24,
+     "gora": 10,
+     "dol": 0,
+     "t": "Belki narysowane są w skal"
+    }
+   ]
+  },
+  {
+   "plik": "rejestr/rejestr.html",
+   "blokow": 75,
+   "wierszNaModule": 24,
+   "marginesNaModule": 75,
+   "wierszNaRytmie": 0,
+   "arkuszDruku": false,
+   "odstajace": [
+    {
+     "tag": "h3",
+     "kls": "",
+     "wiersz": 22.95,
+     "gora": 0,
+     "dol": 0,
+     "t": "Znak występuje bez kafla w"
+    },
+    {
+     "tag": "p",
+     "kls": "wp-p",
+     "wiersz": 20.93,
+     "gora": 0,
+     "dol": 0,
+     "t": "powódPolecenie właściciela"
+    },
+    {
+     "tag": "p",
+     "kls": "wp-p wp-p--skutek",
+     "wiersz": 20.93,
+     "gora": 0,
+     "dol": 0,
+     "t": "skutekZastępuje rozdz. 8.3"
+    },
+    {
+     "tag": "h3",
+     "kls": "",
+     "wiersz": 22.95,
+     "gora": 0,
+     "dol": 0,
+     "t": "Na podłożach jasnych znak "
+    },
+    {
+     "tag": "p",
+     "kls": "wp-p",
+     "wiersz": 20.93,
+     "gora": 0,
+     "dol": 0,
+     "t": "powódZłoto 500 na kremie d"
+    },
+    {
+     "tag": "p",
+     "kls": "wp-p wp-p--skutek",
+     "wiersz": 20.93,
+     "gora": 0,
+     "dol": 0,
+     "t": "skutekWarianty jasne: rama"
+    }
+   ]
+  },
+  {
+   "plik": "ruch/ruch.html",
+   "blokow": 83,
+   "wierszNaModule": 83,
+   "marginesNaModule": 82,
+   "wierszNaRytmie": 9,
+   "arkuszDruku": false,
+   "odstajace": [
+    {
+     "tag": "p",
+     "kls": "podpis",
+     "wiersz": 24,
+     "gora": 10,
+     "dol": 0,
+     "t": "Wszystkie oznaczone jako p"
+    }
+   ]
+  },
+  {
+   "plik": "sciezka/sciezka-zgloszenia.html",
+   "blokow": 47,
+   "wierszNaModule": 47,
+   "marginesNaModule": 47,
+   "wierszNaRytmie": 38,
+   "arkuszDruku": false,
+   "odstajace": []
+  },
+  {
+   "plik": "siatka/siatka-i-rytm.html",
+   "blokow": 78,
+   "wierszNaModule": 22,
+   "marginesNaModule": 73,
+   "wierszNaRytmie": 0,
+   "arkuszDruku": false,
+   "odstajace": [
+    {
+     "tag": "p",
+     "kls": "lead",
+     "wiersz": 23.25,
+     "gora": 12,
+     "dol": 0,
+     "t": "Rysunki nie są narysowane "
+    },
+    {
+     "tag": "p",
+     "kls": "lead",
+     "wiersz": 23.25,
+     "gora": 12,
+     "dol": 0,
+     "t": "Liczba kolumn zmienia się "
+    },
+    {
+     "tag": "p",
+     "kls": "lead",
+     "wiersz": 23.25,
+     "gora": 12,
+     "dol": 0,
+     "t": "Dziewięć wartości, wszystk"
+    },
+    {
+     "tag": "td",
+     "kls": "liczba",
+     "wiersz": 21.7,
+     "gora": 0,
+     "dol": 0,
+     "t": "4"
+    },
+    {
+     "tag": "td",
+     "kls": "liczba",
+     "wiersz": 21.7,
+     "gora": 0,
+     "dol": 0,
+     "t": "0.25rem"
+    },
+    {
+     "tag": "td",
+     "kls": "liczba",
+     "wiersz": 21.7,
+     "gora": 0,
+     "dol": 0,
+     "t": "1×"
+    }
+   ]
+  },
+  {
+   "plik": "spolecznosci/spolecznosci.html",
+   "blokow": 84,
+   "wierszNaModule": 81,
+   "marginesNaModule": 83,
+   "wierszNaRytmie": 8,
+   "arkuszDruku": false,
+   "odstajace": [
+    {
+     "tag": "p",
+     "kls": "podpis",
+     "wiersz": 24,
+     "gora": 10,
+     "dol": 0,
+     "t": "Tło atramentowe, znak bez "
+    },
+    {
+     "tag": "p",
+     "kls": "ust-opis",
+     "wiersz": 20.93,
+     "gora": 0,
+     "dol": 0,
+     "t": "Cennik, strefa dla mediów "
+    },
+    {
+     "tag": "p",
+     "kls": "ust-opis",
+     "wiersz": 20.93,
+     "gora": 0,
+     "dol": 0,
+     "t": "To jedna z mocniejszych st"
+    },
+    {
+     "tag": "p",
+     "kls": "ust-opis",
+     "wiersz": 20.93,
+     "gora": 0,
+     "dol": 0,
+     "t": "Podgląd utnie tytuł w poło"
+    }
+   ]
+  },
+  {
+   "plik": "stany/stany-widoku.html",
+   "blokow": 49,
+   "wierszNaModule": 49,
+   "marginesNaModule": 39,
+   "wierszNaRytmie": 41,
+   "arkuszDruku": false,
+   "odstajace": [
+    {
+     "tag": "p",
+     "kls": "",
+     "wiersz": 24,
+     "gora": 6,
+     "dol": 0,
+     "t": "Pierwsza analiza zajmuje o"
+    },
+    {
+     "tag": "p",
+     "kls": "",
+     "wiersz": 24,
+     "gora": 6,
+     "dol": 0,
+     "t": "Spróbuj krótszej frazy alb"
+    },
+    {
+     "tag": "p",
+     "kls": "",
+     "wiersz": 24,
+     "gora": 6,
+     "dol": 0,
+     "t": "Analiza bez dokumentu jest"
+    },
+    {
+     "tag": "p",
+     "kls": "",
+     "wiersz": 24,
+     "gora": 6,
+     "dol": 0,
+     "t": "Rozliczenia pojawią się tu"
+    },
+    {
+     "tag": "p",
+     "kls": "",
+     "wiersz": 24,
+     "gora": 6,
+     "dol": 0,
+     "t": "Bank odrzucił transakcję. "
+    },
+    {
+     "tag": "p",
+     "kls": "",
+     "wiersz": 24,
+     "gora": 6,
+     "dol": 0,
+     "t": "Maksymalny rozmiar to 20 M"
+    }
+   ]
+  },
+  {
+   "plik": "tabele/tabele.html",
+   "blokow": 167,
+   "wierszNaModule": 165,
+   "marginesNaModule": 166,
+   "wierszNaRytmie": 9,
+   "arkuszDruku": false,
+   "odstajace": [
+    {
+     "tag": "p",
+     "kls": "ust-opis",
+     "wiersz": 20.93,
+     "gora": 0,
+     "dol": 0,
+     "t": "Tabela porównania pakietów"
+    },
+    {
+     "tag": "p",
+     "kls": "ust-opis",
+     "wiersz": 20.93,
+     "gora": 0,
+     "dol": 0,
+     "t": "Na rzutni 690 px tabela pr"
+    },
+    {
+     "tag": "p",
+     "kls": "podpis",
+     "wiersz": 24,
+     "gora": 10,
+     "dol": 0,
+     "t": "Wiersz ma 48 px z gęstości"
+    }
+   ]
+  },
+  {
+   "plik": "taksonomia/taksonomia.html",
+   "blokow": 84,
+   "wierszNaModule": 84,
+   "marginesNaModule": 84,
+   "wierszNaRytmie": 5,
+   "arkuszDruku": false,
+   "odstajace": []
+  },
+  {
+   "plik": "typografia/typografia.html",
+   "blokow": 109,
+   "wierszNaModule": 22,
+   "marginesNaModule": 109,
+   "wierszNaRytmie": 1,
+   "arkuszDruku": false,
+   "odstajace": [
+    {
+     "tag": "p",
+     "kls": "lead",
+     "wiersz": 23.25,
+     "gora": 12,
+     "dol": 0,
+     "t": "Na dwóch zmierzonych stron"
+    },
+    {
+     "tag": "h2",
+     "kls": "",
+     "wiersz": 41.85,
+     "gora": 0,
+     "dol": 0,
+     "t": "Waga 600 kroju nagłówkoweg"
+    },
+    {
+     "tag": "p",
+     "kls": "lead",
+     "wiersz": 23.25,
+     "gora": 12,
+     "dol": 0,
+     "t": "Cormorant Garamond ma w ar"
+    },
+    {
+     "tag": "td",
+     "kls": "",
+     "wiersz": 21.7,
+     "gora": 0,
+     "dol": 0,
+     "t": "Cormorant Garamond"
+    },
+    {
+     "tag": "td",
+     "kls": "mono",
+     "wiersz": 19.38,
+     "gora": 0,
+     "dol": 0,
+     "t": "400"
+    },
+    {
+     "tag": "td",
+     "kls": "dobra-t",
+     "wiersz": 21.7,
+     "gora": 0,
+     "dol": 0,
+     "t": "wczytany"
+    }
+   ]
+  },
+  {
+   "plik": "warstwy/warstwy.html",
+   "blokow": 96,
+   "wierszNaModule": 96,
+   "marginesNaModule": 95,
+   "wierszNaRytmie": 15,
+   "arkuszDruku": false,
+   "odstajace": [
+    {
+     "tag": "p",
+     "kls": "podpis",
+     "wiersz": 24,
+     "gora": 10,
+     "dol": 0,
+     "t": "Trzy różne rodzaje warstwy"
+    }
+   ]
+  },
+  {
+   "plik": "wynik/wynik-analizy.html",
+   "blokow": 24,
+   "wierszNaModule": 7,
+   "marginesNaModule": 16,
+   "wierszNaRytmie": 3,
+   "arkuszDruku": false,
+   "odstajace": [
+    {
+     "tag": "h1",
+     "kls": "spr",
+     "wiersz": 28.8,
+     "gora": 0,
+     "dol": 0,
+     "t": "Sprzeciw od nakazu zapłaty"
+    },
+    {
+     "tag": "h2",
+     "kls": "",
+     "wiersz": 51.2,
+     "gora": 8,
+     "dol": 0,
+     "t": "Masz podstawy do złożenia "
+    },
+    {
+     "tag": "h3",
+     "kls": "",
+     "wiersz": 35.2,
+     "gora": 0,
+     "dol": 0,
+     "t": "Szanse na oddalenie powódz"
+    },
+    {
+     "tag": "p",
+     "kls": "",
+     "wiersz": 25.6,
+     "gora": 10,
+     "dol": 0,
+     "t": "Roszczenie powoda — 4 287 "
+    },
+    {
+     "tag": "h2",
+     "kls": "",
+     "wiersz": 51.2,
+     "gora": 8,
+     "dol": 0,
+     "t": "Co przemawia na Twoją korz"
+    },
+    {
+     "tag": "p",
+     "kls": "",
+     "wiersz": 24,
+     "gora": 10,
+     "dol": 0,
+     "t": "Termin trzyletni dla roszc"
+    }
+   ]
+  },
+  {
+   "plik": "wzorzec/wzorzec-ladowania.html",
+   "blokow": 68,
+   "wierszNaModule": 68,
+   "marginesNaModule": 52,
+   "wierszNaRytmie": 59,
+   "arkuszDruku": false,
+   "odstajace": [
+    {
+     "tag": "p",
+     "kls": "",
+     "wiersz": 24,
+     "gora": 10,
+     "dol": 0,
+     "t": "Przycisk „Rozpocznij anali"
+    },
+    {
+     "tag": "p",
+     "kls": "regula",
+     "wiersz": 24,
+     "gora": 10,
+     "dol": 0,
+     "t": "Reguła: Pryncypium 3.2 ksi"
+    },
+    {
+     "tag": "p",
+     "kls": "rozstrzyg",
+     "wiersz": 24,
+     "gora": 10,
+     "dol": 0,
+     "t": "Rozstrzygnięcie: Barwą dzi"
+    },
+    {
+     "tag": "p",
+     "kls": "",
+     "wiersz": 24,
+     "gora": 10,
+     "dol": 0,
+     "t": "Na stronie głównej to samo"
+    },
+    {
+     "tag": "p",
+     "kls": "regula",
+     "wiersz": 24,
+     "gora": 10,
+     "dol": 0,
+     "t": "Reguła: Rozdz. 11 księgi p"
+    },
+    {
+     "tag": "p",
+     "kls": "rozstrzyg",
+     "wiersz": 24,
+     "gora": 10,
+     "dol": 0,
+     "t": "Rozstrzygnięcie: Jedno brz"
+    }
+   ]
+  }
+ ]
+}

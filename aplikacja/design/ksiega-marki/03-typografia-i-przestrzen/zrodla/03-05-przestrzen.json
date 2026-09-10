@@ -1,0 +1,47 @@
+{
+ "modul": 4,
+ "uzasadnienie": "Skala jest liczona w modułach, nie w pikselach. Nazwa mówi, ile modułów zajmuje odstęp, więc projektant i programista mówią o tej samej rzeczy bez przeliczania.",
+ "odstepy": [
+  {"m": 1,  "px": 4,   "rola": "Odstęp wewnątrz jednego elementu — ikona i jej etykieta, dwie linie w plakietce."},
+  {"m": 2,  "px": 8,   "rola": "Odstęp między elementami tego samego wiersza — przyciski obok siebie."},
+  {"m": 3,  "px": 12,  "rola": "Wnętrze małego pola: plakietka, pole formularza, pozycja listy."},
+  {"m": 4,  "px": 16,  "rola": "Odstęp między akapitem a tym, co po nim. Wnętrze przycisku w poziomie."},
+  {"m": 6,  "px": 24,  "rola": "Wnętrze karty. Odstęp między kartami w siatce."},
+  {"m": 8,  "px": 32,  "rola": "Odstęp między blokiem a nagłówkiem następnego bloku."},
+  {"m": 12, "px": 48,  "rola": "Odstęp między sekcjami wewnątrz jednej strony."},
+  {"m": 16, "px": 64,  "rola": "Wnętrze panelu i dużej karty na szerokiej rzutni."},
+  {"m": 24, "px": 96,  "rola": "Odstęp między sekcjami strony na rzutni od 1024 px."},
+  {"m": 32, "px": 128, "rola": "Otwarcie i zamknięcie strony. Jedyny odstęp tej wielkości."}
+ ],
+ "promienie": [
+  {"nazwa": "ostry",   "px": 0,   "rola": "Tabela danych, pasek postępu, krawędź przylegająca do krawędzi okna."},
+  {"nazwa": "mały",    "px": 4,   "rola": "Pole wyboru, znacznik, mały wskaźnik."},
+  {"nazwa": "pole",    "px": 8,   "rola": "Pole formularza, plakietka, przycisk mały."},
+  {"nazwa": "przycisk","px": 12,  "rola": "Przycisk w rozmiarze podstawowym i dużym."},
+  {"nazwa": "karta",   "px": 16,  "rola": "Karta, blok treści, panel boczny."},
+  {"nazwa": "panel",   "px": 24,  "rola": "Okno modalne, duży panel, arkusz wysuwany."},
+  {"nazwa": "pigułka", "px": 999, "rola": "Wyłącznie kształt pigułki: znacznik stanu, awatar, przełącznik. Jeden zapis, nie dwa."}
+ ],
+ "obramowania": [
+  {"px": 1, "rola": "Krawędź domyślna — karta, pole, wiersz tabeli.", "barwa": "--linia"},
+  {"px": 2, "rola": "Krawędź wyróżniona — pole aktywne, karta wybrana.", "barwa": "--marka"},
+  {"px": 3, "rola": "Listwa akcentowa przy bloku cytatu i uwadze.", "barwa": "--akcent-dzialanie"}
+ ],
+ "wyniesienie": [
+  {"poziom": 0, "css": "none", "rola": "Domyślne. Blok leży na podłożu — obramowanie wystarczy."},
+  {"poziom": 1, "css": "0 1px 2px rgba(12,31,20,.06), 0 2px 8px -4px rgba(12,31,20,.10)",
+   "rola": "Karta uniesiona na najechanie. Nic więcej."},
+  {"poziom": 2, "css": "0 2px 4px rgba(12,31,20,.06), 0 8px 20px -10px rgba(12,31,20,.16)",
+   "rola": "Menu rozwijane, podpowiedź, pasek przyklejony po przewinięciu."},
+  {"poziom": 3, "css": "0 4px 8px rgba(12,31,20,.08), 0 18px 44px -22px rgba(12,31,20,.32)",
+   "rola": "Okno modalne i arkusz wysuwany. Jedyny poziom z przyciemnieniem tła."}
+ ],
+ "zasady": [
+  "Każdy odstęp jest wielokrotnością modułu. Wartość spoza skali zatrzymuje budowanie.",
+  "Odstęp wybiera się po roli, nie po wyglądzie. Nie ma odstępu „trochę większego”.",
+  "Kształt pigułki ma jeden zapis. Promień 9999 px i 33 554 400 px to ten sam kształt i jedna wartość w skali.",
+  "Cień jest stanem, nie ozdobą: poziom 0 jest domyślny, a każdy wyższy musi mieć powód w interakcji.",
+  "Deklaracja cienia całkowicie przezroczystego jest błędem, nie stylem — kontrola ją odrzuca.",
+  "Promień asymetryczny wymaga wpisu w księdze. Jedno użycie bez wpisu to pomyłka."
+ ]
+}

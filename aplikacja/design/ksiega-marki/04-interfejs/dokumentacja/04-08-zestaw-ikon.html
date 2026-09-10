@@ -1,0 +1,257 @@
+<!doctype html><html lang="pl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rodzina ikon</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{--krem:#F3F1EB;--biel:#fff;--pow2:#F8F7F3;--atrament:#0C1F14;--zielen700:#1A4D2E;
+--zielen600:#2D6B48;--zielen400:#4FA87D;--zloto:#AE8A38;--zlotoC:#8C6F2D;--zlotoT:#6E5724;
+--zlotoJ:#EAD79B;--linia:#E8E5DD;--linia2:#D9D6CC;--grafika:#8E8A7E;
+--tekst2:#4A5C52;--tekst3:#5F7168;--blad:#C4392A;--ui:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+--display:"Cormorant Garamond",Georgia,"Times New Roman",serif;
+--mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,monospace}
+*{box-sizing:border-box;margin:0}
+body{background:var(--krem);color:var(--atrament);font-family:var(--ui);font-size:16px;line-height:24px;}
+.owij{max-width:1080px;margin:0 auto;padding:48px 28px 96px}
+h1{font-family:var(--display);font-size:clamp(32px,24.00px + 2.222vw,48px);line-height:clamp(40px,24.00px + 2.593vw,56px);overflow-wrap:break-word;font-weight:600;letter-spacing:-.02em;text-wrap:balance}
+h2{font-family:var(--display);font-size:clamp(20px,14.00px + 1.667vw,32px);line-height:clamp(32px,14.00px + 2.083vw,40px);overflow-wrap:break-word;font-weight:600;text-wrap:balance}
+h3{font-family:var(--display);font-size:25px;line-height:32px;font-weight:600;}
+.nad{font-family:var(--mono);font-size:11px;line-height:16px;font-weight:500;letter-spacing:0.16em;text-transform:uppercase;color:var(--zlotoT)}
+.lead{max-width:68ch;color:var(--tekst2);margin-top:12px;font-size:20px;line-height:32px;}
+section{margin-block-start:46px;border-top:1px solid var(--linia);padding-block-start:26px}
+code{font-family:var(--mono);font-size:13px;line-height:20px;color:var(--tekst3)}
+.mono{font-family:var(--mono);font-size:13px;line-height:20px;font-variant-numeric:tabular-nums}
+table{border-collapse:collapse;width:100%;margin-top:20px;font-size:13px;line-height:20px;background:var(--biel)}
+th,td{text-align:left;padding:11px;border-bottom:1px solid var(--linia);vertical-align:top}
+th{font-family:var(--mono);font-size:11px;line-height:16px;font-weight:500;letter-spacing:0.16em;text-transform:uppercase;color:var(--tekst3)}
+td.zle{color:var(--blad);font-weight:600}
+td.dobra-t{color:var(--zielen700);font-weight:600}
+.przewin{overflow-x:auto}
+.karty{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,232px),1fr));margin-top:22px}
+.karta{background:var(--biel);border:1px solid var(--linia);border-radius:16px;padding:22px}
+.karta .glowa{font-family:var(--mono);font-size:11px;line-height:16px;font-weight:500;letter-spacing:0.16em;text-transform:uppercase;
+  color:var(--tekst3);margin-bottom:10px}
+.karta .liczba{font-family:var(--display);font-size:clamp(25px,17.50px + 2.083vw,40px);line-height:clamp(32px,17.50px + 2.292vw,44px);overflow-wrap:break-word;font-weight:600;
+  font-variant-numeric:tabular-nums}
+.karta .liczba.zla{color:var(--blad)}
+.karta p{font-size:13px;line-height:20px;color:var(--tekst2);margin-top:8px}
+.uwaga{background:var(--biel);border-left:3px solid var(--zlotoC);padding:18px 20px;margin-top:20px;
+  font-size:16px;line-height:24px;color:var(--tekst2)}
+.uwaga--blad{border-left-color:var(--blad)}
+.blok-css{background:var(--atrament);color:var(--krem);border-radius:16px;padding:24px 26px;margin-top:22px}
+.blok-css pre{font-family:var(--mono);font-size:13px;line-height:20px;margin:0;
+  color:rgba(243,241,235,.9);overflow-x:auto}
+.blok-css .stopka{display:flex;gap:10px;align-items:center;margin-top:18px;padding-top:16px;
+  border-top:1px solid rgba(243,241,235,.14);font-size:13px;line-height:20px;color:rgba(243,241,235,.62)}
+ol.zasady{margin:22px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:10px;
+  max-width:74ch;color:var(--tekst2);font-size:16px;line-height:24px;}
+
+.siatka-ikon{display:grid;gap:2px;grid-template-columns:repeat(auto-fill,minmax(min(100%,132px),1fr));
+  margin-top:22px}
+.ik{background:var(--biel);border:1px solid var(--linia);margin:0;padding:18px 14px;
+  display:grid;gap:10px;justify-items:center;text-align:center}
+.ik svg{stroke:var(--atrament);stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.ik figcaption{font-size:11px;line-height:16px;color:var(--tekst2);display:grid;gap:3px}
+.ik figcaption .mono{font-size:11px;line-height:16px;color:var(--tekst3)}
+td.ikonka{white-space:nowrap}
+td.ikonka svg{stroke:var(--atrament);stroke-width:2;fill:none;stroke-linecap:round;
+  stroke-linejoin:round;vertical-align:-5px;margin-right:9px}
+td.szara{color:var(--tekst3)}
+.skale{display:flex;gap:26px;align-items:flex-end;flex-wrap:wrap;margin-top:22px;
+  background:var(--biel);border:1px solid var(--linia);border-radius:14px;padding:26px}
+.skale figure{margin:0;display:grid;gap:9px;justify-items:center}
+.skale svg{stroke:var(--atrament);stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.skale figcaption{font-family:var(--mono);font-size:11px;line-height:16px;color:var(--tekst3)}
+.ciemne{background:var(--atrament);border-radius:14px;padding:26px;margin-top:22px;
+  display:flex;gap:22px;flex-wrap:wrap;align-items:center}
+.ciemne svg{stroke:var(--krem);stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+</style></head><body><div class="owij">
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+<!-- Rodzina ikon e-kancelaria.app — siatka 24, kreska 2, zakonczenia i laczenia zaokraglone,
+     pole bezpieczne 20 x 20, katy 0/45/90, promien naroznika 2. Bez wypelnien. -->
+
+<!-- GRUPA 1 — INTERFEJS -->
+<symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></symbol>
+<symbol id="i-zamknij" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+<symbol id="i-strzalka-prawo" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></symbol>
+<symbol id="i-strzalka-lewo" viewBox="0 0 24 24"><path d="M20 12H5M11 6l-6 6 6 6"/></symbol>
+<symbol id="i-rozwin" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+<symbol id="i-zwin" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></symbol>
+<symbol id="i-szukaj" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M15.5 15.5L20 20"/></symbol>
+<symbol id="i-filtr" viewBox="0 0 24 24"><path d="M4 6h16l-6 6v8h-4v-8z"/></symbol>
+<symbol id="i-zewnetrzny" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
+<symbol id="i-kopiuj" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v1"/></symbol>
+
+<!-- GRUPA 2 — DOKUMENT -->
+<symbol id="i-dokument" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 13h6M9 17h4"/></symbol>
+<symbol id="i-pdf" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 12v6M9 12h2a1.5 1.5 0 0 1 0 3H9"/></symbol>
+<symbol id="i-docx" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 12l1.5 6L12 14l1.5 4L15 12"/></symbol>
+<symbol id="i-wgraj" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></symbol>
+<symbol id="i-pobierz" viewBox="0 0 24 24"><path d="M12 4v12M7 11l5 5 5-5"/><path d="M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></symbol>
+<symbol id="i-drukuj" viewBox="0 0 24 24"><path d="M7 8V4h10v4"/><path d="M5 8h14a1 1 0 0 1 1 1v6h-4"/><path d="M4 15h3"/><rect x="7" y="13" width="10" height="7" rx="1"/></symbol>
+<symbol id="i-zalacznik" viewBox="0 0 24 24"><path d="M17 8l-7.5 7.5a2.5 2.5 0 0 0 3.5 3.5L21 11a4.5 4.5 0 0 0-6.5-6.2L6 13.4"/></symbol>
+<symbol id="i-podpis" viewBox="0 0 24 24"><path d="M4 17c3-6 5 3 8-3s4 2 8-3"/><path d="M4 20h16"/></symbol>
+
+<!-- GRUPA 3 — SPRAWA -->
+<symbol id="i-sprawa" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5h6v2"/><path d="M3 12h18"/></symbol>
+<symbol id="i-sad" viewBox="0 0 24 24"><path d="M3 19h18"/><path d="M5 19V10M9 19V10M15 19V10M19 19V10"/><path d="M3 10l9-5 9 5"/></symbol>
+<symbol id="i-termin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 3"/></symbol>
+<symbol id="i-kalendarz" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></symbol>
+<symbol id="i-przepis" viewBox="0 0 24 24"><path d="M5 4h11a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2z"/><path d="M18 20a2 2 0 0 0 2-2V6"/><path d="M9 9h5M9 13h5"/></symbol>
+<symbol id="i-orzeczenie" viewBox="0 0 24 24"><path d="M6 3h8l4 4v9H6z"/><path d="M14 3v4h4"/><circle cx="12" cy="18" r="3"/><path d="M10 21l-1 1M14 21l1 1"/></symbol>
+<symbol id="i-etap" viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="12" r="2.5"/><path d="M8.5 12h7"/></symbol>
+<symbol id="i-wynik" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 14l2 2 4-4"/></symbol>
+
+<!-- GRUPA 4 — BEZPIECZENSTWO -->
+<symbol id="i-tarcza" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></symbol>
+<symbol id="i-tarcza-ok" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></symbol>
+<symbol id="i-klodka" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
+<symbol id="i-serwer-ue" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="7" rx="1.5"/><rect x="3" y="13" width="18" height="7" rx="1.5"/><path d="M7 7.5h.01M7 16.5h.01"/></symbol>
+<symbol id="i-usun-dane" viewBox="0 0 24 24"><path d="M5 7h14"/><path d="M9 7V5h6v2"/><path d="M6 7l1 12a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-12"/><path d="M10 11v6M14 11v6"/></symbol>
+<symbol id="i-oko-nie" viewBox="0 0 24 24"><path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6z"/><circle cx="12" cy="12" r="2.5"/><path d="M4 20L20 4"/></symbol>
+
+<!-- GRUPA 5 — PLATNOSC -->
+<symbol id="i-karta" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/><path d="M7 15h3"/></symbol>
+<symbol id="i-blik" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 9h3a2 2 0 0 1 0 4H9zM9 13h3.5a2 2 0 0 1 0 4H9z"/></symbol>
+<symbol id="i-przelew" viewBox="0 0 24 24"><path d="M4 9h13M14 5l3.5 4-3.5 4"/><path d="M20 15H7M10 11l-3.5 4 3.5 4"/></symbol>
+<symbol id="i-faktura" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 9h6M9 13h4"/></symbol>
+<symbol id="i-cena" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M14.5 9.2c-.8-1-2-1.4-3.2-1.4-1.8 0-3 .9-3 2.1 0 2.9 6.4 1.7 6.4 4.7 0 1.4-1.3 2.4-3.3 2.4-1.5 0-2.7-.6-3.4-1.6"/><path d="M12 6v12"/></symbol>
+
+<!-- GRUPA 6 — STAN -->
+<symbol id="i-ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M8.5 12.5l2.5 2.5 5-5"/></symbol>
+<symbol id="i-uwaga" viewBox="0 0 24 24"><path d="M12 4l9 16H3z"/><path d="M12 10v4"/><path d="M12 17.2h.01"/></symbol>
+<symbol id="i-blad" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M9 9l6 6M15 9l-6 6"/></symbol>
+<symbol id="i-informacja" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 11v5"/><path d="M12 8.2h.01"/></symbol>
+<symbol id="i-czekanie" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 12h4"/><path d="M12 8v4"/></symbol>
+<symbol id="i-asystent" viewBox="0 0 24 24"><path d="M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H9l-5 4z"/><path d="M9 9h6M9 12h4"/></symbol>
+
+<!-- GRUPA 7 — DWANASCIE DZIEDZIN PRAWA -->
+<symbol id="d-budowlane" viewBox="0 0 24 24"><path d="M3 20V9l9-6 9 6v11"/><path d="M3 20h18"/><path d="M9 20v-6h6v6"/></symbol>
+<symbol id="d-odszkodowania" viewBox="0 0 24 24"><path d="M3 16l6-9 5 4 5-7"/><circle cx="19.5" cy="4.5" r="1.5"/><path d="M3 20h18"/></symbol>
+<symbol id="d-karne" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M12 9v4"/><path d="M12 16.2h.01"/></symbol>
+<symbol id="d-cywilne" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 13h6M9 17h4"/></symbol>
+<symbol id="d-rodzinne" viewBox="0 0 24 24"><circle cx="8" cy="7" r="3"/><circle cx="16" cy="7" r="3"/><path d="M3 20c0-3.9 2.2-6 5-6s5 2.1 5 6"/><path d="M13 20c0-3.9 1.8-6 4-6s4 2.1 4 6"/></symbol>
+<symbol id="d-alimenty" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="10" rx="1.5"/><path d="M12 4v16" stroke-dasharray="2 2"/><path d="M7 12h2M15 12h2"/><path d="M6 20l-2-2 2-2M18 20l2-2-2-2"/></symbol>
+<symbol id="d-spolki" viewBox="0 0 24 24"><path d="M4 20V6l7-3v17"/><path d="M11 10l8 3v7"/><path d="M3 20h18"/><path d="M7 9h.01M7 13h.01M15 15h.01"/></symbol>
+<symbol id="d-konsumenckie" viewBox="0 0 24 24"><path d="M4 5h2l2.5 10h9L20 8H7"/><circle cx="10" cy="19" r="1.4"/><circle cx="17" cy="19" r="1.4"/></symbol>
+<symbol id="d-praca" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5h6v2"/><path d="M3 12h18"/><path d="M11 12v2h2v-2"/></symbol>
+<symbol id="d-skarbowe" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M10 17l4-6"/><circle cx="10.2" cy="11.2" r="1.2"/><circle cx="13.8" cy="16.8" r="1.2"/></symbol>
+<symbol id="d-opiekuncze" viewBox="0 0 24 24"><circle cx="12" cy="7" r="3.4"/><path d="M5 20c0-4 3-6.5 7-6.5s7 2.5 7 6.5"/><path d="M3 11l2 1.5L3 14M21 11l-2 1.5 2 1.5"/></symbol>
+<symbol id="d-inne" viewBox="0 0 24 24"><path d="M12 3.5l2.4 5.4 5.6.6-4.2 3.9 1.2 5.6L12 16.2l-5 2.8 1.2-5.6L4 9.5l5.6-.6z"/></symbol>
+</svg>
+
+<div class="nad">Rozdział IV · 4.8 — szkic roboczy</div>
+<h1>Rodzina ikon</h1>
+<p class="lead">Spis nie jest przepisany do dokumentu — pochodzi wprost z arkusza
+<span class="mono">ikony.svg</span>, a reguły z pomiaru geometrii. Dorysowanie ikony
+zmienia ten dokument samo; złamanie reguły zatrzymuje kontrolę przed scaleniem.</p>
+
+<div class="karty">
+  <div class="karta"><div class="glowa">Ikon</div><div class="liczba">55</div>
+    <p>W 7 grupach. Jeden arkusz symboli, jedno wywołanie <span class="mono">use</span>.</p></div>
+  <div class="karta"><div class="glowa">Odcinków zmierzonych</div>
+    <div class="liczba">273</div>
+    <p>Każdy sprawdzony pod kątem reguły 0/45/90.</p></div>
+  <div class="karta"><div class="glowa">Poza polem</div>
+    <div class="liczba">0</div>
+    <p>Ścieżek wychodzących poza margines 2 jednostek.</p></div>
+  <div class="karta"><div class="glowa">Odstępstw</div>
+    <div class="liczba">4</div>
+    <p>Wszystkie z podanym powodem. Niezadeklarowanych: 0.</p></div>
+</div>
+
+<section>
+<div class="nad">Reguły</div><h2>Pięć reguł i wynik ich pomiaru</h2>
+<p class="lead">Reguła rysowania, której nikt nie mierzy, rozjeżdża się przy pierwszej ikonie
+dorysowanej w pośpiechu. Każda z poniższych jest sprawdzana skryptem
+<span class="mono">zmierz.py</span> na wszystkich 108 ścieżkach.</p>
+<div class="przewin"><table>
+<tr><th>Reguła</th><th>Wartość</th><th>Wynik pomiaru</th></tr>
+<tr><td><b>Siatka</b></td><td class="mono">24 × 24</td><td class="szara">55 ikon, 0 z innym polem rysunku</td></tr><tr><td><b>Pole bezpieczne</b></td><td class="mono">2–22</td><td class="szara">0 ścieżek wychodzi poza margines</td></tr><tr><td><b>Kąt odcinka</b></td><td class="mono">0 / 45 / 90</td><td class="szara">0 niezadeklarowanych odstępstw w grupach: Dokument, Interfejs, Sprawa, Stan</td></tr><tr><td><b>Promień narożnika</b></td><td class="mono">1 lub 2</td><td class="szara">19 narożników zaokrąglonych</td></tr><tr><td><b>Łuk kształtu</b></td><td class="mono">1.5 · 2 · 2.5 · 4 · 4.5</td><td class="szara">6 łuków, które rysują przedmiot, nie narożnik</td></tr>
+</table></div>
+<div class="uwaga">Pierwszy przebieg pomiaru zgłosił 21 ścieżek z kątem spoza reguły i dziewięć
+„złych” promieni. Po rozdzieleniu przypadków okazało się, że reguła była za szeroko napisana:
+kąt 0/45/90 trzyma się w geometrii umownej, ale nie w piktogramie przedmiotu, a promień 2
+dotyczy zaokrąglenia narożnika, nie kabłąka kłódki czy pętli spinacza. Dwie ikony —
+lejek filtra i ptaszek potwierdzenia — były po prostu narysowane niedbale i zostały poprawione.</div>
+</section>
+
+<section>
+<div class="nad">Odstępstwa</div><h2>Cztery ikony, które łamią regułę świadomie</h2>
+<p class="lead">Kąt spoza 0/45/90 jest dopuszczony tylko wtedy, gdy wynika z kształtu rzeczy, a nie z niedbałości rysunku. Każde odstępstwo ma tu powód; ikona bez wpisu i z kątem spoza reguły jest usterką przeglądu.</p>
+<div class="przewin"><table>
+<tr><th>Ikona</th><th>Powód</th></tr>
+<tr><td class="ikonka"><svg width="22" height="22" aria-hidden="true"><use href="#i-docx"/></svg><span class="mono">i-docx</span></td><td>Litera „W” w skrócie formatu — kształt znaku pisma, nie geometria interfejsu.</td></tr><tr><td class="ikonka"><svg width="22" height="22" aria-hidden="true"><use href="#i-sad"/></svg><span class="mono">i-sad</span></td><td>Naczółek gmachu sądu. Przy 45° dach staje się namiotem i gubi skojarzenie.</td></tr><tr><td class="ikonka"><svg width="22" height="22" aria-hidden="true"><use href="#i-uwaga"/></svg><span class="mono">i-uwaga</span></td><td>Trójkąt ostrzegawczy jest równoboczny — to znak drogowy, a nie forma dowolna.</td></tr><tr><td class="ikonka"><svg width="22" height="22" aria-hidden="true"><use href="#i-asystent"/></svg><span class="mono">i-asystent</span></td><td>Ogonek dymka. Przy 45° dymek wygląda na przechylony, a nie na mówiący.</td></tr>
+</table></div>
+</section>
+
+<section>
+<div class="nad">Skala</div><h2>Jak ikona zachowuje się przy zmniejszaniu</h2>
+<p class="lead">Kreska ma stałą grubość 2 jednostki siatki, więc przy zmniejszeniu rysunku
+gęstnieje. Poniżej ta sama ikona w czterech wielkościach — 16 px to granica, poniżej której
+kreska zlewa się z prześwitem.</p>
+<div class="skale">
+  <figure><svg width="16" height="16" aria-hidden="true"><use href="#i-sprawa"/></svg><figcaption>16 px</figcaption></figure><figure><svg width="20" height="20" aria-hidden="true"><use href="#i-sprawa"/></svg><figcaption>20 px</figcaption></figure><figure><svg width="24" height="24" aria-hidden="true"><use href="#i-sprawa"/></svg><figcaption>24 px</figcaption></figure><figure><svg width="32" height="32" aria-hidden="true"><use href="#i-sprawa"/></svg><figcaption>32 px</figcaption></figure><figure><svg width="48" height="48" aria-hidden="true"><use href="#i-sprawa"/></svg><figcaption>48 px</figcaption></figure>
+</div>
+<div class="ciemne">
+  <svg width="20" height="20" aria-hidden="true"><use href="#i-tarcza"/></svg><svg width="24" height="24" aria-hidden="true"><use href="#i-tarcza"/></svg><svg width="32" height="32" aria-hidden="true"><use href="#i-tarcza"/></svg>
+  <span class="mono" style="color:rgba(243,241,235,.75)">Na tle ciemnym kreska bierze barwę kremu —
+  ikona nie ma własnej barwy, dziedziczy ją po tekście.</span>
+</div>
+</section>
+
+<section>
+<div class="nad">Interfejs · 10</div>
+<h2>Interfejs</h2>
+<p class="lead">Geometria umowna — obowiązuje pełna reguła kątów 0/45/90.</p>
+<div class="siatka-ikon"><figure class="ik"><svg width="24" height="24" aria-hidden="true"><use href="#i-menu"/></svg><figcaption>Menu<span class="mono">i-menu</span></figcaption></figure><figure class="ik"><svg width="24" height="24" aria-hidden="true"><use href="#i-zamknij"/></svg><figcaption>Zamknij<span class="mono">i-zamknij</span></figcaption></figure><figure class="ik"><svg width="24" height="24" aria-hidden="true"><use href="#i-strzalka-prawo"/></svg><figcaption>Strzalka prawo<span class="mono">i-strzalka-prawo</span></figcaption></figure><figure class="ik"><svg width="24" height="24" aria-hidden="true"><use href="#i-strzalka-lewo"/></svg><figcaption>Strzalka lewo<span class="mono">i-strzalka-lewo</span></figcaption></figure><figure class="ik"><svg width="24" height="24" aria-hidden="true"><use href="#i-rozwin"/></svg><figcaption>Rozwin<span class="mono">i-rozwin</span></figcaption></figure><figure class="ik"><svg width="24" height="24" aria-hidden="true"><use href="#i-zwin"/></svg><figcaption>Zwin<span class="mono">i-zwin</span></figcaption></figure><figure class="ik"><svg width="24" height="24" aria-hidden="true"><use href="#i-szukaj"/></svg><figcaption>Szukaj<span class="mono">i-szukaj</span></figcaption></figure><figure class="ik"><svg width="24" height="24" aria-hidden="true"><use href="#i-filtr"/></svg><figcaption>Filtr<span class="mono">i-filtr</span></figcaption></figure><figure class="ik"><svg width="24" height="24" aria-hidden="true"><use href="#i-zewnetrzny"/></svg><figcaption>Zewnetrzny<span class="mono">i-zewnetrzny</span></figcaption></figure><figure class="ik"><svg width="24" height="24" aria-hidden="true"><use href="#i-kopiuj"/></svg><figcaption>Kopiuj<span class="mono">i-kopiuj</span></figcaption></figure></div>
+</section><section>
+<div class="nad">Dokument · 8</div>
+<h2>Dokument</h2>
+<p class="lead">Geometria umowna — obowiązuje pełna reguła kątów 0/45/90.</p>
+<div class="siatka-ikon"><figure class="ik"><svg width="24" height="24" aria-hidden="true"><use href="#i-dokument"/></svg><figcaption>Dokument<span class="mono">i-dokument</span></figcaption></figure><figure class="ik"><svg width="24" height="24" aria-hidden="true"><use href="#i-pdf"/></svg><figcaption>Pdf<span class="mono">i-pdf</span></figcaption></figure><figure class="ik"><svg width="24" height="24" aria-hidden="true"><use href="#i-docx"/></svg><figcaption>Docx<span class="mono">i-docx</span></figcaption></figure><figure class="ik"><svg width="24" height="24" aria-hidden="true"><use href="#i-wgraj"/></svg><figcaption>Wgraj<span class="mono">i-wgraj</span></figcaption></figure><figure class="ik"><svg width="24" height="24" aria-hidden="true"><use href="#i-pobierz"/></svg><figcaption>Pobierz<span class="mono">i-pobierz</span></figcaption></figure><figure class="ik"><svg width="24" height="24" aria-hidden="true"><use href="#i-drukuj"/></svg><figcaption>Drukuj<span class="mono">i-drukuj</span></figcaption></figure><figure class="ik"><svg width="24" height="24" aria-hidden="true"><use href="#i-zalacznik"/></svg><figcaption>Zalacznik<span class="mono">i-zalacznik</span></figcaption></figure><figure class="ik"><svg width="24" height="24" aria-hidden="true"><use href="#i-podpis"/></svg><figcaption>Podpis<span class="mono">i-podpis</span></figcaption></figure></div>
+</section><section>
+<div class="nad">Sprawa · 8</div>
+<h2>Sprawa</h2>
+<p class="lead">Geometria umowna — obowiązuje pełna reguła kątów 0/45/90.</p>
+<div class="siatka-ikon"><figure class="ik"><svg width="24" height="24" aria-hidden="true"><use href="#i-sprawa"/></svg><figcaption>Sprawa<span class="mono">i-sprawa</span></figcaption></figure><figure class="ik"><svg width="24" height="24" aria-hidden="true"><use href="#i-sad"/></svg><figcaption>Sad<span class="mono">i-sad</span></figcaption></figure><figure class="ik"><svg width="24" height="24" aria-hidden="true"><use href="#i-termin"/></svg><figcaption>Termin<span class="mono">i-termin</span></figcaption></figure><figure class="ik"><svg width="24" height="24" aria-hidden="true"><use href="#i-kalendarz"/></svg><figcaption>Kalendarz<span class="mono">i-kalendarz</span></figcaption></figure><figure class="ik"><svg width="24" height="24" aria-hidden="true"><use href="#i-przepis"/></svg><figcaption>Przepis<span class="mono">i-przepis</span></figcaption></figure><figure class="ik"><svg width="24" height="24" aria-hidden="true"><use href="#i-orzeczenie"/></svg><figcaption>Orzeczenie<span class="mono">i-orzeczenie</span></figcaption></figure><figure class="ik"><svg width="24" height="24" aria-hidden="true"><use href="#i-etap"/></svg><figcaption>Etap<span class="mono">i-etap</span></figcaption></figure><figure class="ik"><svg width="24" height="24" aria-hidden="true"><use href="#i-wynik"/></svg><figcaption>Wynik<span class="mono">i-wynik</span></figcaption></figure></div>
+</section><section>
+<div class="nad">Bezpieczenstwo · 6</div>
+<h2>Bezpieczenstwo</h2>
+<p class="lead">Piktogramy przedmiotów. Obowiązuje siatka, kreska i pole bezpieczne; kąt wynika z kształtu rzeczy.</p>
+<div class="siatka-ikon"><figure class="ik"><svg width="24" height="24" aria-hidden="true"><use href="#i-tarcza"/></svg><figcaption>Tarcza<span class="mono">i-tarcza</span></figcaption></figure><figure class="ik"><svg width="24" height="24" aria-hidden="true"><use href="#i-tarcza-ok"/></svg><figcaption>Tarcza ok<span class="mono">i-tarcza-ok</span></figcaption></figure><figure class="ik"><svg width="24" height="24" aria-hidden="true"><use href="#i-klodka"/></svg><figcaption>Klodka<span class="mono">i-klodka</span></figcaption></figure><figure class="ik"><svg width="24" height="24" aria-hidden="true"><use href="#i-serwer-ue"/></svg><figcaption>Serwer ue<span class="mono">i-serwer-ue</span></figcaption></figure><figure class="ik"><svg width="24" height="24" aria-hidden="true"><use href="#i-usun-dane"/></svg><figcaption>Usun dane<span class="mono">i-usun-dane</span></figcaption></figure><figure class="ik"><svg width="24" height="24" aria-hidden="true"><use href="#i-oko-nie"/></svg><figcaption>Oko nie<span class="mono">i-oko-nie</span></figcaption></figure></div>
+</section><section>
+<div class="nad">Platnosc · 5</div>
+<h2>Platnosc</h2>
+<p class="lead">Piktogramy przedmiotów. Obowiązuje siatka, kreska i pole bezpieczne; kąt wynika z kształtu rzeczy.</p>
+<div class="siatka-ikon"><figure class="ik"><svg width="24" height="24" aria-hidden="true"><use href="#i-karta"/></svg><figcaption>Karta<span class="mono">i-karta</span></figcaption></figure><figure class="ik"><svg width="24" height="24" aria-hidden="true"><use href="#i-blik"/></svg><figcaption>Blik<span class="mono">i-blik</span></figcaption></figure><figure class="ik"><svg width="24" height="24" aria-hidden="true"><use href="#i-przelew"/></svg><figcaption>Przelew<span class="mono">i-przelew</span></figcaption></figure><figure class="ik"><svg width="24" height="24" aria-hidden="true"><use href="#i-faktura"/></svg><figcaption>Faktura<span class="mono">i-faktura</span></figcaption></figure><figure class="ik"><svg width="24" height="24" aria-hidden="true"><use href="#i-cena"/></svg><figcaption>Cena<span class="mono">i-cena</span></figcaption></figure></div>
+</section><section>
+<div class="nad">Stan · 6</div>
+<h2>Stan</h2>
+<p class="lead">Geometria umowna — obowiązuje pełna reguła kątów 0/45/90.</p>
+<div class="siatka-ikon"><figure class="ik"><svg width="24" height="24" aria-hidden="true"><use href="#i-ok"/></svg><figcaption>Ok<span class="mono">i-ok</span></figcaption></figure><figure class="ik"><svg width="24" height="24" aria-hidden="true"><use href="#i-uwaga"/></svg><figcaption>Uwaga<span class="mono">i-uwaga</span></figcaption></figure><figure class="ik"><svg width="24" height="24" aria-hidden="true"><use href="#i-blad"/></svg><figcaption>Blad<span class="mono">i-blad</span></figcaption></figure><figure class="ik"><svg width="24" height="24" aria-hidden="true"><use href="#i-informacja"/></svg><figcaption>Informacja<span class="mono">i-informacja</span></figcaption></figure><figure class="ik"><svg width="24" height="24" aria-hidden="true"><use href="#i-czekanie"/></svg><figcaption>Czekanie<span class="mono">i-czekanie</span></figcaption></figure><figure class="ik"><svg width="24" height="24" aria-hidden="true"><use href="#i-asystent"/></svg><figcaption>Asystent<span class="mono">i-asystent</span></figcaption></figure></div>
+</section><section>
+<div class="nad">Dwanascie dziedzin prawa · 12</div>
+<h2>Dwanascie dziedzin prawa</h2>
+<p class="lead">Piktogramy przedmiotów. Obowiązuje siatka, kreska i pole bezpieczne; kąt wynika z kształtu rzeczy.</p>
+<div class="siatka-ikon"><figure class="ik"><svg width="24" height="24" aria-hidden="true"><use href="#d-budowlane"/></svg><figcaption>Budowlane<span class="mono">d-budowlane</span></figcaption></figure><figure class="ik"><svg width="24" height="24" aria-hidden="true"><use href="#d-odszkodowania"/></svg><figcaption>Odszkodowania<span class="mono">d-odszkodowania</span></figcaption></figure><figure class="ik"><svg width="24" height="24" aria-hidden="true"><use href="#d-karne"/></svg><figcaption>Karne<span class="mono">d-karne</span></figcaption></figure><figure class="ik"><svg width="24" height="24" aria-hidden="true"><use href="#d-cywilne"/></svg><figcaption>Cywilne<span class="mono">d-cywilne</span></figcaption></figure><figure class="ik"><svg width="24" height="24" aria-hidden="true"><use href="#d-rodzinne"/></svg><figcaption>Rodzinne<span class="mono">d-rodzinne</span></figcaption></figure><figure class="ik"><svg width="24" height="24" aria-hidden="true"><use href="#d-alimenty"/></svg><figcaption>Alimenty<span class="mono">d-alimenty</span></figcaption></figure><figure class="ik"><svg width="24" height="24" aria-hidden="true"><use href="#d-spolki"/></svg><figcaption>Spolki<span class="mono">d-spolki</span></figcaption></figure><figure class="ik"><svg width="24" height="24" aria-hidden="true"><use href="#d-konsumenckie"/></svg><figcaption>Konsumenckie<span class="mono">d-konsumenckie</span></figcaption></figure><figure class="ik"><svg width="24" height="24" aria-hidden="true"><use href="#d-praca"/></svg><figcaption>Praca<span class="mono">d-praca</span></figcaption></figure><figure class="ik"><svg width="24" height="24" aria-hidden="true"><use href="#d-skarbowe"/></svg><figcaption>Skarbowe<span class="mono">d-skarbowe</span></figcaption></figure><figure class="ik"><svg width="24" height="24" aria-hidden="true"><use href="#d-opiekuncze"/></svg><figcaption>Opiekuncze<span class="mono">d-opiekuncze</span></figcaption></figure><figure class="ik"><svg width="24" height="24" aria-hidden="true"><use href="#d-inne"/></svg><figcaption>Inne<span class="mono">d-inne</span></figcaption></figure></div>
+</section>
+
+<section>
+<div class="nad">Użycie</div><h2>Co z tego wynika dla wdrożenia</h2>
+<ol class="zasady">
+<li>Ikona nie ma własnej barwy — dziedziczy ją po tekście przez
+<span class="mono">stroke:currentColor</span>. Jedna rodzina obsługuje tryb jasny i ciemny.</li>
+<li>Ikona nie niesie znaczenia samodzielnie. Przy każdej stoi etykieta albo
+<span class="mono">aria-label</span>; sama ikona z <span class="mono">aria-hidden</span>.</li>
+<li>Arkusz wstawia się raz w dokumencie, ikony wywołuje się przez
+<span class="mono">&lt;use href="#i-..."&gt;</span>. Kopiowanie ścieżek do komponentów jest usterką przeglądu.</li>
+<li>Nowa ikona przechodzi <span class="mono">python3 zmierz.py</span> przed scaleniem.
+Kąt spoza reguły wymaga wpisu w <span class="mono">odstepstwa.json</span> z powodem.</li>
+<li>Poniżej 16 px nie zmniejszamy — zamiast tego zmienia się ikonę na prostszą.</li>
+</ol>
+<div class="blok-css"><div class="stopka"><svg viewBox="4 4 56 56" width="26" height="26" style="flex:none" aria-hidden="true"><path d="M 11 8 H 53 A 3 3 0 0 1 56 11 V 53 A 3 3 0 0 1 53 56 H 11 A 3 3 0 0 1 8 53 V 11 A 3 3 0 0 1 11 8 Z" fill="none" stroke="#AE8A38" stroke-width="2.2" stroke-linejoin="round"/><path transform="translate(17.00,44.58)" d="M7.16 0.42Q4.87 0.42 3.26 -0.53Q1.66 -1.48 0.83 -3.05Q0 -4.62 0 -6.42Q0 -8.5 1.02 -10.2Q2.05 -11.89 3.85 -12.91Q5.64 -13.94 7.97 -13.94Q10.05 -13.94 11.31 -12.98Q12.56 -12.03 12.56 -9.88Q12.56 -9.42 12.49 -9.1Q12.42 -8.78 12.17 -8.78H8.78Q8.86 -10.8 8.4 -12.01Q7.94 -13.23 6.63 -13.23Q5.22 -13.23 4.39 -11.78Q3.56 -10.34 3.56 -7.94Q3.56 -5.89 4.2 -4.41Q4.83 -2.93 6.07 -2.12Q7.3 -1.31 9.1 -1.31Q10.16 -1.31 10.88 -1.57Q11.61 -1.83 12.49 -2.29Q12.56 -2.36 12.68 -2.22Q12.81 -2.08 12.74 -1.98Q11.43 -0.67 10.07 -0.12Q8.71 0.42 7.16 0.42ZM2.33 -8.75 2.29 -9.42 10.02 -9.56V-8.78Z" fill="#AE8A38"/><path transform="translate(29.36,44.58)" d="M0.73 0Q0.66 0 0.66 -0.21Q0.66 -0.42 0.73 -0.42Q1.83 -0.42 2.23 -0.93Q2.64 -1.45 2.64 -2.86V-20.78Q2.64 -21.98 2.43 -22.53Q2.22 -23.07 1.62 -23.07Q1.12 -23.07 0.28 -22.69Q0.17 -22.65 0.06 -22.86Q-0.04 -23.07 0.03 -23.11L5.18 -25.54Q5.28 -25.58 5.36 -25.58Q5.53 -25.58 5.73 -25.42Q5.92 -25.26 5.92 -25.12V-2.86Q5.92 -1.45 6.33 -0.93Q6.73 -0.42 7.83 -0.42Q7.97 -0.42 7.97 -0.21Q7.97 0 7.83 0Q7.12 0 6.22 -0.04Q5.32 -0.07 4.3 -0.07Q3.27 -0.07 2.36 -0.04Q1.44 0 0.73 0ZM9.62 0Q9.52 0 9.52 -0.21Q9.52 -0.42 9.62 -0.42Q10.58 -0.42 10.82 -0.85Q11.07 -1.27 10.61 -1.87L6.34 -7.34L8.74 -9.17L13.68 -2.86Q14.7 -1.55 15.64 -0.99Q16.57 -0.42 17.53 -0.42Q17.63 -0.42 17.63 -0.21Q17.63 0 17.53 0Q16.82 0 15.9 -0.04Q14.99 -0.07 13.96 -0.07Q12.55 -0.07 11.51 -0.04Q10.47 0 9.62 0ZM4.65 -5.26 4.44 -5.82 9.2 -10.41Q10.19 -11.32 10.1 -12.26Q10.01 -13.19 8.78 -13.19Q8.71 -13.19 8.71 -13.41Q8.71 -13.62 8.78 -13.62Q9.69 -13.62 10.63 -13.58Q11.56 -13.55 13.15 -13.55Q14.6 -13.55 15.46 -13.58Q16.33 -13.62 17.1 -13.62Q17.21 -13.62 17.21 -13.41Q17.21 -13.19 17.1 -13.19Q16.22 -13.19 15 -12.89Q13.79 -12.59 12.52 -11.94Q11.25 -11.29 10.12 -10.23Z" fill="#F3F1EB"/></svg><span>Spis ikon i wszystkie
+liczby w tym rozdziale pochodzą z <span class="mono">ikony.svg</span> i
+<span class="mono">pomiar.json</span> — nic nie jest wpisane ręcznie.</span></div></div>
+</section>
+
+</div></body></html>

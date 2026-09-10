@@ -1,0 +1,356 @@
+<!doctype html><html lang="pl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Warstwy i kolejność nakładania</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{--krem:#F3F1EB;--biel:#fff;--pow2:#F8F7F3;--atrament:#0C1F14;--zielen700:#1A4D2E;
+--zielen600:#2D6B48;--zielen400:#4FA87D;--zloto:#AE8A38;--zlotoC:#8C6F2D;--zlotoT:#6E5724;
+--zlotoJ:#EAD79B;--linia:#E8E5DD;--linia2:#D9D6CC;--grafika:#8E8A7E;
+--tekst2:#4A5C52;--tekst3:#5F7168;--blad:#C4392A;--ui:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+--display:"Cormorant Garamond",Georgia,"Times New Roman",serif;
+--mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,monospace}
+*{box-sizing:border-box;margin:0}
+body{background:var(--krem);color:var(--atrament);font-family:var(--ui);font-size:16px;line-height:24px;}
+.owij{max-width:1080px;margin:0 auto;padding:48px 28px 96px}
+h1{font-family:var(--display);font-size:clamp(32px,24.00px + 2.222vw,48px);line-height:clamp(40px,24.00px + 2.593vw,56px);overflow-wrap:break-word;font-weight:600;letter-spacing:-.02em;text-wrap:balance}
+h2{font-family:var(--display);font-size:clamp(20px,14.00px + 1.667vw,32px);line-height:clamp(32px,14.00px + 2.083vw,40px);overflow-wrap:break-word;font-weight:600;text-wrap:balance}
+h3{font-family:var(--display);font-size:25px;line-height:32px;font-weight:600;}
+.nad{font-family:var(--mono);font-size:11px;line-height:16px;font-weight:500;letter-spacing:0.16em;text-transform:uppercase;color:var(--zlotoT)}
+.lead{max-width:68ch;color:var(--tekst2);margin-top:12px;font-size:20px;line-height:32px;}
+section{margin-block-start:46px;border-top:1px solid var(--linia);padding-block-start:26px}
+code{font-family:var(--mono);font-size:13px;line-height:20px;color:var(--tekst3)}
+.mono{font-family:var(--mono);font-size:13px;line-height:20px;font-variant-numeric:tabular-nums}
+table{border-collapse:collapse;width:100%;margin-top:20px;font-size:13px;line-height:20px;background:var(--biel)}
+th,td{text-align:left;padding:11px;border-bottom:1px solid var(--linia);vertical-align:top}
+th{font-family:var(--mono);font-size:11px;line-height:16px;font-weight:500;letter-spacing:0.16em;text-transform:uppercase;color:var(--tekst3)}
+td.zle{color:var(--blad);font-weight:600}
+td.dobra-t{color:var(--zielen700);font-weight:600}
+.przewin{overflow-x:auto}
+.karty{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,232px),1fr));margin-top:22px}
+.karta{background:var(--biel);border:1px solid var(--linia);border-radius:16px;padding:22px}
+.karta .glowa{font-family:var(--mono);font-size:11px;line-height:16px;font-weight:500;letter-spacing:0.16em;text-transform:uppercase;
+  color:var(--tekst3);margin-bottom:10px}
+.karta .liczba{font-family:var(--display);font-size:clamp(25px,17.50px + 2.083vw,40px);line-height:clamp(32px,17.50px + 2.292vw,44px);overflow-wrap:break-word;font-weight:600;
+  font-variant-numeric:tabular-nums}
+.karta .liczba.zla{color:var(--blad)}
+.karta p{font-size:13px;line-height:20px;color:var(--tekst2);margin-top:8px}
+.uwaga{background:var(--biel);border-left:3px solid var(--zlotoC);padding:18px 20px;margin-top:20px;
+  font-size:16px;line-height:24px;color:var(--tekst2)}
+.uwaga--blad{border-left-color:var(--blad)}
+.blok-css{background:var(--atrament);color:var(--krem);border-radius:16px;padding:24px 26px;margin-top:22px}
+.blok-css pre{font-family:var(--mono);font-size:13px;line-height:20px;margin:0;
+  color:rgba(243,241,235,.9);overflow-x:auto}
+.blok-css .stopka{display:flex;gap:10px;align-items:center;margin-top:18px;padding-top:16px;
+  border-top:1px solid rgba(243,241,235,.14);font-size:13px;line-height:20px;color:rgba(243,241,235,.62)}
+ol.zasady{margin:22px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:10px;
+  max-width:74ch;color:var(--tekst2);font-size:16px;line-height:24px;}
+
+.metryczka{background:var(--pow2);border:1px solid var(--linia);border-radius:12px;
+  padding:16px 18px;margin-top:22px;display:grid;gap:6px;font-size:13px;line-height:20px;
+  color:var(--tekst2);max-width:74ch}
+.metryczka dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0}
+.metryczka dt{font-family:var(--mono);font-size:11px;line-height:20px;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--tekst3)}
+.metryczka dd{margin:0}
+.metryczka .mono{font-family:var(--mono);font-size:12px;line-height:20px}
+
+/* ── drabina warstw ───────────────────────────────────────────── */
+.stos{position:relative;margin-top:26px;display:flex;flex-direction:column;gap:10px}
+.pw{display:grid;grid-template-columns:60px minmax(0,1fr);gap:16px;align-items:stretch}
+.pw-z{font-family:var(--mono);font-size:13px;font-variant-numeric:tabular-nums;color:var(--zlotoT);
+  display:flex;align-items:center;justify-content:flex-end;padding-top:2px}
+.pw-plyta{background:var(--biel);border:1px solid var(--linia);border-radius:12px;
+  padding:14px 18px;display:grid;gap:4px;
+  margin-left:calc(var(--i) * 14px);
+  box-shadow:0 1px 2px rgba(12,31,20,.05), 0 calc(2px + var(--i) * 1px) calc(8px + var(--i) * 3px)
+    calc(-4px - var(--i) * 1px) rgba(12,31,20,.16)}
+.pw-plyta b{font-size:14.5px}
+.pw-plyta code{font-size:10.5px;color:var(--zlotoT)}
+.pw-co{font-size:13px;color:var(--tekst2)}
+.pw-kiedy{font-size:12.5px;color:var(--tekst3);border-top:1px dashed var(--linia);
+  padding-top:6px;margin-top:2px}
+
+/* ── makieta kolizji ──────────────────────────────────────────── */
+.scena{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));
+  margin-top:22px}
+.ekran{background:var(--pow2);border:1px solid var(--linia);border-radius:14px;overflow:hidden;
+  position:relative;height:210px}
+.ekran .pasekg{position:absolute;inset-inline:0;top:0;height:36px;background:var(--atrament);
+  color:rgba(243,241,235,.9);font-size:11px;display:flex;align-items:center;padding-inline:14px;
+  font-family:var(--mono);letter-spacing:.06em;z-index:3}
+.ekran .thead{position:absolute;inset-inline:0;height:30px;background:var(--zlotoJ);
+  color:var(--atrament);font-size:11px;display:flex;align-items:center;padding-inline:14px;
+  font-family:var(--mono);z-index:4}
+.ekran--zle .thead{top:8px;right:34%;box-shadow:0 2px 10px -4px rgba(12,31,20,.5)}
+.ekran--dobrze .thead{top:44px;z-index:2}
+.ekran .tresc{position:absolute;inset-inline:0;top:82px;bottom:0;padding:14px;
+  font-size:12px;color:var(--tekst3);line-height:1.5}
+.ekran-opis{font-size:12.5px;color:var(--tekst2);margin-top:8px}
+.ekran-etyk{font-family:var(--mono);font-size:9.5px;letter-spacing:.13em;text-transform:uppercase;
+  margin-bottom:8px}
+.ekran-etyk.zla{color:var(--blad)}
+.ekran-etyk.dobra{color:var(--zielen700)}
+
+/* ── dymek nad przyciemnieniem ────────────────────────────────── */
+.ekran .cien{position:absolute;inset:0;background:rgba(12,31,20,.55);z-index:5}
+.ekran .panel{position:absolute;top:0;bottom:0;right:0;width:56%;background:var(--biel);
+  z-index:6;padding:14px;font-size:11.5px;color:var(--tekst2);border-left:1px solid var(--linia)}
+.ekran .dymek{position:absolute;left:12px;bottom:12px;background:var(--zlotoC);color:#fff;
+  font-size:11px;padding:8px 12px;border-radius:999px;font-weight:600}
+.ekran--zle2 .dymek{z-index:7}
+.ekran--dobrze2 .dymek{z-index:4;opacity:.45}
+
+.podpis{font-size:12.5px;color:var(--tekst3);margin-top:10px}
+@media (max-width:640px){ .pw-plyta{margin-left:calc(var(--i) * 7px)} }
+</style></head><body><div class="owij">
+
+<div class="nad">Tablica B · 06 — szkic roboczy</div>
+<h1>Warstwy i kolejność nakładania</h1>
+<p class="lead">Księga projektowa nie ma rozdziału o warstwach. W kodzie jest ich
+7 wartości: 20, 60, 61, 62, 63, 64, 999 — jedna
+z tokenu, pięć wpisanych wprost w moduły, jedna na dziewięćset dziewięćdziesiąt dziewięć.
+Trzy różne rodzaje warstwy dzielą tę samą wartość 20.</p>
+
+<div class="karty">
+  <div class="karta"><div class="glowa">Wartości dziś</div>
+    <div class="liczba zla">7</div>
+    <p>Jedna z tokenu, pięć wpisanych wprost w moduły CSS. Połowa systemu i połowa liczby z ręki.</p></div>
+  <div class="karta"><div class="glowa">Warstw na wartości 20</div>
+    <div class="liczba zla">3</div>
+    <p>Pasek górny, pasek sekcji i nagłówki tabeli. O wierzchu decyduje kolejność w drzewie
+    dokumentu.</p></div>
+  <div class="karta"><div class="glowa">Kontekstów bez z-index</div>
+    <div class="liczba zla">24</div>
+    <p>Rozmycia i animacje wejścia tworzą własne konteksty nakładania. To najczęstsza przyczyna
+    „podniosłem z-index i nic się nie stało”.</p></div>
+  <div class="karta"><div class="glowa">Poziomów w propozycji</div>
+    <div class="liczba">10</div>
+    <p>Skok 100, więc nową warstwę da się wstawić bez przenumerowania reszty.</p></div>
+</div>
+
+<section>
+<div class="nad">Kolizja</div><h2>Trzy warstwy na jednej wartości</h2>
+<div class="przewin"><table>
+<tr><th>Element</th><th>Pozycja</th><th>Co to jest</th></tr>
+<tr><td class="mono">nav</td><td class="mono">fixed</td><td>pasek górny, zapis z tokenu --z-sticky</td></tr><tr><td class="mono">nav</td><td class="mono">sticky</td><td>pasek sekcji cennika, przyklejony na 64 px</td></tr><tr><td class="mono">th ×7</td><td class="mono">sticky</td><td>nagłówki tabeli porównania, przyklejone na 0 px</td></tr>
+</table></div>
+<p class="podpis">Trzy różne rodzaje warstwy mają tę samą wartość, a nagłówki tabeli są zakotwiczone na 0 px, czyli w pasie zajmowanym przez pasek górny. O tym, co jest na wierzchu, decyduje kolejność w drzewie dokumentu, a nie system warstw.</p>
+<div class="scena">
+  <div><div class="ekran-etyk zla">Zakotwiczenie na zerze</div>
+    <div class="ekran ekran--zle">
+      <div class="thead">nagłówek tabeli · top: 0</div>
+      <div class="pasekg">pasek górny · 56 px</div>
+      <div class="tresc">Nagłówek tabeli kotwiczy się na zerze, czyli w pasie zajętym przez pasek
+      górny. Obie warstwy mają z-index 20.</div>
+    </div>
+    <p class="ekran-opis">Wynik zależy od kolejności w drzewie dokumentu — a ta zmienia się
+    przy każdej przebudowie widoku.</p></div>
+  <div><div class="ekran-etyk dobra">Zakotwiczenie pod paskiem</div>
+    <div class="ekran ekran--dobrze">
+      <div class="pasekg">pasek górny · warstwa 300</div>
+      <div class="thead">nagłówek tabeli · warstwa 200, top: 56 px</div>
+      <div class="tresc">Nagłówek tabeli kotwiczy się od dolnej krawędzi paska i stoi
+      o jeden poziom niżej.</div>
+    </div>
+    <p class="ekran-opis">Kolejność wynika z drabiny, nie z przypadku.</p></div>
+</div>
+</section>
+
+<section>
+<div class="nad">Kolizja</div><h2>Dymek pomocnika ponad przyciemnieniem</h2>
+<p class="lead">Dymek czatu (64) stoi wyżej niż przyciemnienie szuflady sprawy (60) i wyżej niż jej panel (61). Po otwarciu szuflady dymek zostaje nad przyciemnieniem i pozostaje klikalny — przyciemnienie przestaje być granicą.</p>
+<div class="scena">
+  <div><div class="ekran-etyk zla">Dziś</div>
+    <div class="ekran ekran--zle2">
+      <div class="tresc">treść strony</div>
+      <div class="cien"></div>
+      <div class="panel">Szuflada sprawy<br><br>warstwa 61</div>
+      <div class="dymek">💬 Zapytaj asystenta</div>
+    </div>
+    <p class="ekran-opis">Dymek (64) stoi ponad przyciemnieniem (60). Tło jest wygaszone,
+    ale jeden element pozostaje aktywny.</p></div>
+  <div><div class="ekran-etyk dobra">Propozycja</div>
+    <div class="ekran ekran--dobrze2">
+      <div class="tresc">treść strony</div>
+      <div class="cien"></div>
+      <div class="panel">Szuflada sprawy<br><br>warstwa 600</div>
+      <div class="dymek">💬 Zapytaj asystenta</div>
+    </div>
+    <p class="ekran-opis">Pomocnik schodzi pod przyciemnienie na czas otwartego panelu.
+    Jedyny wyjątek warunkowy w drabinie — i dlatego opisany.</p></div>
+</div>
+</section>
+
+<section>
+<div class="nad">Konteksty nakładania</div><h2>24 kontekstów bez ani jednego z-index</h2>
+<p class="lead">Nowy kontekst nakładania powstaje bez pytania o zdanie, gdy element dostaje
+którąś z tych własności:</p>
+<ol class="zasady"><li>opacity poniżej 1 (animacje wejścia)</li><li>filter: blur(140px) i blur(100px) na plamach tła</li><li>transform na elementach wjeżdżających</li></ol>
+<div class="uwaga">Wewnątrz takiego kontekstu żadna wartość z-index nie wyniesie elementu ponad
+rodzeństwo kontekstu — nawet 999. Dlatego warstwy z drabiny mieszkają w korzeniu dokumentu,
+a nie w środku sekcji, i dlatego rozdział o warstwach musi opisywać także to, czego się
+nie widzi w stylach.</div>
+</section>
+
+<section>
+<div class="nad">Stan spoczynku</div><h2>Nagłówek strony maluje się jako przezroczysty</h2>
+<p class="lead">h1 na /cennik — „Wybierz pakiet dopasowany do sprawy” startuje ze stanu <code>opacity: 0, transform: translateY(20px)</code>.
+Ruch jest sterowany skryptem, nie stylem: <code>animation: none</code>,
+<code>transition-duration: 0s</code>.</p>
+<div class="przewin"><table>
+<tr><th>Co zmierzono</th><th>Wynik</th></tr>
+<tr><td>Stan początkowy</td><td class="mono zle">opacity: 0, transform: translateY(20px)</td></tr>
+<tr><td>Rodzaj ruchu</td><td>sterowana skryptem — animation: none, transition-duration: 0s</td></tr>
+<tr><td>Obserwacja</td><td>Element pozostawał przezroczysty przez cały czas, gdy karta przeglądarki była niewidoczna (pomiar po 830 s od wczytania); animacja ruszyła dopiero po pokazaniu karty.</td></tr>
+<tr><td>Skutek</td><td>Największy element strony maluje się jako przezroczysty. Ponieważ ruch nie jest animacją CSS, reguła @media (prefers-reduced-motion) go nie wyłączy — musi to zrobić skrypt.</td></tr>
+</table></div>
+<div class="uwaga uwaga--blad">Reguła do księgi: animacja wejścia startuje ze stanu widocznego
+i tylko go modyfikuje. Element, który bez działającego skryptu nie istnieje na ekranie, nie jest
+animowany — jest ukryty. Dotyczy to zwłaszcza największego elementu strony, po którym mierzy się
+czas do wyświetlenia treści.</div>
+</section>
+
+<section>
+<div class="nad">Drabina</div><h2>Dziesięć poziomów, skok 100</h2>
+<p class="lead">Odstęp 100 między poziomami zostawia miejsce na warstwę, której dziś nie ma, bez przenumerowania reszty. Nazwa mówi, co to za warstwa, a nie jak wysoko stoi.</p>
+<div class="stos"><div class="pw" style="--i:9">
+  <div class="pw-z">900</div>
+  <div class="pw-plyta">
+    <b>Dostępność</b>
+    <code>--warstwa-dostepnosc</code>
+    <span class="pw-co">Odnośnik pominięcia nawigacji, obwódka ogniska rysowana poza pojemnikiem.</span>
+    <span class="pw-kiedy">Ponad wszystkim. Jedyna warstwa, której nic nie przykrywa.</span>
+  </div>
+</div><div class="pw" style="--i:8">
+  <div class="pw-z">800</div>
+  <div class="pw-plyta">
+    <b>Pomocnik</b>
+    <code>--warstwa-pomocnik</code>
+    <span class="pw-co">Dymek czatu i jego panel.</span>
+    <span class="pw-kiedy">Nad treścią, ale schodzi pod przyciemnienie, gdy otwarte jest okno modalne. To jedyny wyjątek warunkowy w całej drabinie.</span>
+  </div>
+</div><div class="pw" style="--i:7">
+  <div class="pw-z">700</div>
+  <div class="pw-plyta">
+    <b>Powiadomienie</b>
+    <code>--warstwa-powiadomienie</code>
+    <span class="pw-co">Komunikat o zapisaniu, o błędzie wysyłki, o wygaśnięciu sesji.</span>
+    <span class="pw-kiedy">Ponad oknem modalnym, bo dotyczy całej sesji, nie jednego okna.</span>
+  </div>
+</div><div class="pw" style="--i:6">
+  <div class="pw-z">600</div>
+  <div class="pw-plyta">
+    <b>Panel modalny</b>
+    <code>--warstwa-panel-modalny</code>
+    <span class="pw-co">Okno modalne, szuflada sprawy, arkusz wysuwany.</span>
+    <span class="pw-kiedy">Zawsze bezpośrednio nad własnym przyciemnieniem. Pułapka na klawiaturę, powrót ogniska po zamknięciu.</span>
+  </div>
+</div><div class="pw" style="--i:5">
+  <div class="pw-z">500</div>
+  <div class="pw-plyta">
+    <b>Przyciemnienie</b>
+    <code>--warstwa-przyciemnienie</code>
+    <span class="pw-co">Warstwa gasząca tło pod oknem modalnym i szufladą.</span>
+    <span class="pw-kiedy">Zawsze razem z panelem, nigdy sama. Wszystko poniżej przestaje być klikalne i wychodzi z kolejności czytania.</span>
+  </div>
+</div><div class="pw" style="--i:4">
+  <div class="pw-z">400</div>
+  <div class="pw-plyta">
+    <b>Rozwinięte z paska</b>
+    <code>--warstwa-rozwiniete</code>
+    <span class="pw-co">Menu rozwijane, lista podpowiedzi, wybór z pola formularza.</span>
+    <span class="pw-kiedy">Ponad paskiem, bo z niego wychodzi. Zamyka się na Escape i na kliknięcie poza.</span>
+  </div>
+</div><div class="pw" style="--i:3">
+  <div class="pw-z">300</div>
+  <div class="pw-plyta">
+    <b>Pasek górny</b>
+    <code>--warstwa-pasek-gorny</code>
+    <span class="pw-co">Nawigacja serwisu i pasek sekcji.</span>
+    <span class="pw-kiedy">Zawsze ponad treścią i ponad tym, co przyklejone w treści.</span>
+  </div>
+</div><div class="pw" style="--i:2">
+  <div class="pw-z">200</div>
+  <div class="pw-plyta">
+    <b>Przyklejone w treści</b>
+    <code>--warstwa-przyklejone</code>
+    <span class="pw-co">Nagłówek tabeli, pasek narzędzi listy, nagłówek grupy.</span>
+    <span class="pw-kiedy">Przykleja się do własnego pojemnika, nie do okna. Zakotwiczenie liczone od dolnej krawędzi paska górnego, nie od zera.</span>
+  </div>
+</div><div class="pw" style="--i:1">
+  <div class="pw-z">100</div>
+  <div class="pw-plyta">
+    <b>Tło dekoracyjne</b>
+    <code>--warstwa-tlo-dekoracyjne</code>
+    <span class="pw-co">Plamy rozmycia, ziarno, siatka — wszystko, co nie jest treścią.</span>
+    <span class="pw-kiedy">Wewnątrz sekcji, nigdy ponad jej treścią. Zawsze pointer-events: none.</span>
+  </div>
+</div><div class="pw" style="--i:0">
+  <div class="pw-z">0</div>
+  <div class="pw-plyta">
+    <b>Podstawa</b>
+    <code>--warstwa-podstawa</code>
+    <span class="pw-co">Treść strony. Domyślny poziom każdego bloku.</span>
+    <span class="pw-kiedy">Zawsze, gdy nie ma powodu, żeby było inaczej.</span>
+  </div>
+</div></div>
+</section>
+
+<section>
+<div class="nad">Stan zastany</div><h2>Skąd biorą się dzisiejsze wartości</h2>
+<div class="przewin"><table>
+<tr><th>Warstwa</th><th>z-index</th><th>Skąd wartość</th></tr>
+<tr><td>pasek górny</td><td class="mono">20</td><td class="dobra-t">token --z-sticky</td></tr><tr><td>przyciemnienie szuflady sprawy</td><td class="mono">60</td><td class="zle">liczba w module CSS</td></tr><tr><td>panel szuflady sprawy</td><td class="mono">61</td><td class="zle">liczba w module CSS</td></tr><tr><td>przyciemnienie czatu</td><td class="mono">62</td><td class="zle">liczba w module CSS</td></tr><tr><td>panel czatu</td><td class="mono">63</td><td class="zle">liczba w module CSS</td></tr><tr><td>dymek czatu</td><td class="mono">64</td><td class="zle">liczba w module CSS</td></tr>
+<tr><td>Odnośnik „Przejdź do treści”</td>
+    <td class="mono">999</td>
+    <td class="zle">liczba wpisana wprost</td></tr>
+</table></div>
+</section>
+
+<section>
+<div class="nad">Ustalenie</div><h2>Drabina tokenów już istnieje — i jest omijana</h2>
+<p class="lead">W korzeniu dokumentu stoją cztery tokeny warstw. Żaden z modułów, które faktycznie
+budują okna nakładane, ich nie używa.</p>
+<div class="przewin"><table>
+<tr><th>Token</th><th>Wartość</th><th>Kto go używa</th></tr>
+<tr><td class="mono">--z-dropdown</td><td class="mono">10</td><td>nikt spośród zmierzonych elementów</td></tr>
+<tr><td class="mono">--z-sticky</td><td class="mono">20</td><td class="dobra-t">pasek górny i pasek sekcji</td></tr>
+<tr><td class="mono">--z-modal</td><td class="mono">40</td><td class="zle">nikt — szuflada sprawy używa 60 i 61</td></tr>
+<tr><td class="mono">--z-toast</td><td class="mono">60</td><td class="zle">wartość zajęta przez przyciemnienie szuflady</td></tr>
+</table></div>
+<div class="uwaga uwaga--blad">Skutek wprost z liczb: powiadomienie ustawione na
+<code>--z-toast</code> (60) pojawi się <b>pod</b> panelem czatu (63) i pod dymkiem (64).
+Komunikat o wygaśnięciu sesji albo o nieudanym zapisie zniknie za oknem pomocnika.
+Propozycja poniżej nie dokłada nowego pomysłu — porządkuje ten, który już jest, i domyka go
+tak, żeby moduły nie miały powodu go omijać.</div>
+</section>
+
+<section>
+<div class="nad">Tokeny</div><h2>Drabina jako dziesięć wartości</h2>
+<div class="blok-css"><pre>/* warstwy — skok 100 */
+:root {
+  --warstwa-podstawa: 0;
+  --warstwa-tlo-dekoracyjne: 100;
+  --warstwa-przyklejone: 200;
+  --warstwa-pasek-gorny: 300;
+  --warstwa-rozwiniete: 400;
+  --warstwa-przyciemnienie: 500;
+  --warstwa-panel-modalny: 600;
+  --warstwa-powiadomienie: 700;
+  --warstwa-pomocnik: 800;
+  --warstwa-dostepnosc: 900;
+}
+
+/* pomocnik schodzi pod przyciemnienie, gdy otwarte jest okno modalne */
+[data-modal-otwarty] .pomocnik { z-index: calc(var(--warstwa-przyciemnienie) - 1); }</pre>
+<div class="stopka"><svg viewBox="4 4 56 56" width="26" height="26" style="flex:none" aria-hidden="true"><path d="M 11 8 H 53 A 3 3 0 0 1 56 11 V 53 A 3 3 0 0 1 53 56 H 11 A 3 3 0 0 1 8 53 V 11 A 3 3 0 0 1 11 8 Z" fill="none" stroke="#AE8A38" stroke-width="2.2" stroke-linejoin="round"/><path transform="translate(17.00,44.58)" d="M7.16 0.42Q4.87 0.42 3.26 -0.53Q1.66 -1.48 0.83 -3.05Q0 -4.62 0 -6.42Q0 -8.5 1.02 -10.2Q2.05 -11.89 3.85 -12.91Q5.64 -13.94 7.97 -13.94Q10.05 -13.94 11.31 -12.98Q12.56 -12.03 12.56 -9.88Q12.56 -9.42 12.49 -9.1Q12.42 -8.78 12.17 -8.78H8.78Q8.86 -10.8 8.4 -12.01Q7.94 -13.23 6.63 -13.23Q5.22 -13.23 4.39 -11.78Q3.56 -10.34 3.56 -7.94Q3.56 -5.89 4.2 -4.41Q4.83 -2.93 6.07 -2.12Q7.3 -1.31 9.1 -1.31Q10.16 -1.31 10.88 -1.57Q11.61 -1.83 12.49 -2.29Q12.56 -2.36 12.68 -2.22Q12.81 -2.08 12.74 -1.98Q11.43 -0.67 10.07 -0.12Q8.71 0.42 7.16 0.42ZM2.33 -8.75 2.29 -9.42 10.02 -9.56V-8.78Z" fill="#AE8A38"/><path transform="translate(29.36,44.58)" d="M0.73 0Q0.66 0 0.66 -0.21Q0.66 -0.42 0.73 -0.42Q1.83 -0.42 2.23 -0.93Q2.64 -1.45 2.64 -2.86V-20.78Q2.64 -21.98 2.43 -22.53Q2.22 -23.07 1.62 -23.07Q1.12 -23.07 0.28 -22.69Q0.17 -22.65 0.06 -22.86Q-0.04 -23.07 0.03 -23.11L5.18 -25.54Q5.28 -25.58 5.36 -25.58Q5.53 -25.58 5.73 -25.42Q5.92 -25.26 5.92 -25.12V-2.86Q5.92 -1.45 6.33 -0.93Q6.73 -0.42 7.83 -0.42Q7.97 -0.42 7.97 -0.21Q7.97 0 7.83 0Q7.12 0 6.22 -0.04Q5.32 -0.07 4.3 -0.07Q3.27 -0.07 2.36 -0.04Q1.44 0 0.73 0ZM9.62 0Q9.52 0 9.52 -0.21Q9.52 -0.42 9.62 -0.42Q10.58 -0.42 10.82 -0.85Q11.07 -1.27 10.61 -1.87L6.34 -7.34L8.74 -9.17L13.68 -2.86Q14.7 -1.55 15.64 -0.99Q16.57 -0.42 17.53 -0.42Q17.63 -0.42 17.63 -0.21Q17.63 0 17.53 0Q16.82 0 15.9 -0.04Q14.99 -0.07 13.96 -0.07Q12.55 -0.07 11.51 -0.04Q10.47 0 9.62 0ZM4.65 -5.26 4.44 -5.82 9.2 -10.41Q10.19 -11.32 10.1 -12.26Q10.01 -13.19 8.78 -13.19Q8.71 -13.19 8.71 -13.41Q8.71 -13.62 8.78 -13.62Q9.69 -13.62 10.63 -13.58Q11.56 -13.55 13.15 -13.55Q14.6 -13.55 15.46 -13.58Q16.33 -13.62 17.1 -13.62Q17.21 -13.62 17.21 -13.41Q17.21 -13.19 17.1 -13.19Q16.22 -13.19 15 -12.89Q13.79 -12.59 12.52 -11.94Q11.25 -11.29 10.12 -10.23Z" fill="#F3F1EB"/></svg><span>Warstwa prymitywów — obok skali odstępów z tablicy B · 05
+i skali typograficznej z B · 03.</span></div></div>
+</section>
+
+<section>
+<div class="nad">Zasady</div><h2>Siedem reguł</h2>
+<ol class="zasady"><li>Wartość z-index bierze się wyłącznie z tokenu. Liczba wpisana wprost w moduł CSS jest błędem, nawet jeśli działa.</li><li>Przyciemnienie i panel to jedna para — dwa sąsiednie poziomy, nigdy rozstrzelone po drabinie.</li><li>Nowy kontekst nakładania powstaje przy transform, filter, opacity poniżej 1 i backdrop-filter. Wewnątrz takiego kontekstu żadna wartość z-index nie wyniesie elementu ponad rodzeństwo kontekstu — dlatego warstwy z drabiny mieszkają w korzeniu dokumentu, nie w środku sekcji.</li><li>Element przyklejony kotwiczy się od dolnej krawędzi paska górnego. Zakotwiczenie na zerze oznacza, że coś wjedzie pod pasek.</li><li>Otwarte okno modalne zabiera ognisko, zamyka się Escape i przywraca ognisko na element, który je otworzył.</li><li>Pomocnik schodzi pod przyciemnienie. Element pływający, który zostaje nad wygaszonym tłem, unieważnia przyciemnienie jako granicę.</li><li>Treść jest widoczna w stanie spoczynku. Animacja wejścia startuje z widocznego, a nie z przezroczystego — inaczej brak skryptu oznacza brak treści.</li></ol>
+</section>
+
+<div class="metryczka"><dl><dt>metoda</dt><dd>pomiar w przeglądarce na stronie /cennik</dd><dt>data pomiaru</dt><dd class="mono">2026-09-03</dd><dt>plik</dt><dd class="mono">warstwy/ustalenia.json</dd></dl><div>Liczby w tym rozdziale pochodzą z tego pomiaru. Powtórzenie go na nowej wersji serwisu jest jedynym sposobem, żeby sprawdzić, czy nadal są prawdziwe.</div></div>
+</div></body></html>

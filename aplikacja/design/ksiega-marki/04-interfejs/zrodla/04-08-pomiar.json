@@ -1,0 +1,60 @@
+{
+ "siatka": 24,
+ "pole_bezpieczne": [
+  2.0,
+  22.0
+ ],
+ "katy_dozwolone": [
+  0,
+  45,
+  90,
+  135,
+  180,
+  225,
+  270,
+  315
+ ],
+ "ikon": 55,
+ "sciezek": 108,
+ "grup": [
+  "Bezpieczenstwo",
+  "Dokument",
+  "Dwanascie dziedzin prawa",
+  "Interfejs",
+  "Platnosc",
+  "Sprawa",
+  "Stan"
+ ],
+ "viewbox_niezgodny": [],
+ "poza_polem": [],
+ "kat_niedozwolony": [],
+ "grupy_scisle": [
+  "Dokument",
+  "Interfejs",
+  "Sprawa",
+  "Stan"
+ ],
+ "odstepstwa_zadeklarowane": [
+  "i-asystent",
+  "i-docx",
+  "i-sad",
+  "i-uwaga"
+ ],
+ "kat_niezadeklarowany": 0,
+ "kat_swobodny_piktogramy": 15,
+ "promienie_naroznikow": [
+  1.0,
+  2.0
+ ],
+ "promienie_ksztaltow": [
+  1.5,
+  2.0,
+  2.5,
+  4.0,
+  4.5
+ ],
+ "naroznikow": 19,
+ "lukow_ksztaltu": 6,
+ "odcinkow_lacznie": 273,
+ "lukow_lacznie": 25
+}

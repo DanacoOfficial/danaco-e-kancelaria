@@ -1,0 +1,10 @@
+KARTA FAKTÓW — e-kancelaria.app
+
+Rok założenia	2025
+Spółka-matka	Danaco Holding Group
+Technologia	Danaco Core LexAI™
+Główne produkty	Analiza sprawy, pismo procesowe, Legal Atlas, Biblioteka Precedensów
+Zasięg	Cała Polska, 20+ miast z dedykowanymi stronami
+Ceny	Od 99 zł (konsument), indywidualnie dla B2B
+Zgodność	RODO, AES-256, serwery w UE
+Kontakt prasowy	support@e-kancelaria.app

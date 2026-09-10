@@ -1,0 +1,35 @@
+{
+ "metoda": "pomiar w przeglądarce na stronie /cennik, tabela porównania pakietów, 2026-09-03",
+ "tabela": {"kolumn": 7, "wierszy": 23, "komorek": 138, "szerokosc": 867, "pojemnik": 642,
+  "rzutnia": 690},
+ "krytyczne": [
+  {"co": "Osiemdziesiąt cztery komórki są puste dla czytnika ekranu",
+   "pomiar": "84 z 138 komórek bez treści tekstowej; 42 znaczniki są elementami SVG z aria-hidden=\"true\" i bez nazwy dostępnej",
+   "opis": "Tabela porównania pakietów to miejsce, w którym klient wybiera, za co zapłaci. Osoba korzystająca z czytnika ekranu słyszy 138 komórek, z których 84 nie mówią nic. Nie dowie się, co zawiera pakiet za 99 zł, a czego w nim nie ma.",
+   "naprawa": "Każda komórka dostaje tekst: „jest” albo „nie ma” w klasie widocznej tylko dla czytnika, a znacznik graficzny zostaje jako uzupełnienie. Znaczenie przestaje zależeć od obecności rysunku."},
+  {"co": "Pierwsza kolumna nie jest przyklejona w poziomie",
+   "pomiar": "0 komórek pierwszej kolumny z position: sticky i left różnym od auto; tabela 867 px w pojemniku 642 px",
+   "opis": "Na rzutni 690 px tabela przewija się w bok o 225 px. Po przewinięciu do kolumny „Pro” nazwa funkcji znika z ekranu — użytkownik widzi kolumnę znaczników bez wiedzy, czego dotyczą.",
+   "naprawa": "Pierwsza kolumna przyklejona do lewej krawędzi pojemnika, z cieniem po prawej stronie jako sygnałem, że dalej jest treść."}
+ ],
+ "powazne": [
+  {"co": "Nagłówki bez zakresu", "pomiar": "0 z 7 elementów th ma atrybut scope",
+   "opis": "W siatce 7 × 23 czytnik ekranu nie wie, który nagłówek opisuje którą komórkę."},
+  {"co": "Tabela bez nazwy", "pomiar": "brak caption, brak aria-label",
+   "opis": "Na liście tabel czytnika pozycja jest bezimienna."},
+  {"co": "Cyfry bez wersji tabelarycznej", "pomiar": "0 z 40 zbadanych komórek ma font-variant-numeric: tabular-nums",
+   "opis": "Ceny w kolumnach nie stoją w jednej osi — 99 zł i 449 zł mają różną szerokość cyfr, więc porównanie wzrokowe jest trudniejsze, niż musi być."},
+  {"co": "Liczby wyśrodkowane", "pomiar": "4 z 4 komórek liczbowych z text-align: center",
+   "opis": "Wyśrodkowane kwoty nie tworzą kolumny do porównania. Liczby wyrównuje się do prawej albo do przecinka."},
+  {"co": "Sześć różnych wysokości wiersza", "pomiar": "45, 53, 54, 69, 89 i 109 px w jedenastu zbadanych wierszach",
+   "opis": "Wysokość wynika z treści, nie z modułu. Oko nie ma po czym prowadzić wzroku wzdłuż wiersza."}
+ ],
+ "zdrowe": [
+  {"co": "Pojemnik tabeli przewija się w poziomie", "wynik": "overflow-x: auto na rodzicu",
+   "dlaczego": "Strona nie przewija się w bok przez tabelę — przewija się sama tabela."},
+  {"co": "Naprzemienne tło wierszy", "wynik": "biel i #F8F7F3",
+   "dlaczego": "Oko trzyma się wiersza przy siedmiu kolumnach."},
+  {"co": "Nagłówek przyklejony w pionie", "wynik": "position: sticky na wszystkich 7 nagłówkach",
+   "dlaczego": "Przy 23 wierszach nazwa pakietu zostaje widoczna. Uwaga z tablicy B · 06: kotwiczenie na 0 koliduje z paskiem górnym."}
+ ]
+}

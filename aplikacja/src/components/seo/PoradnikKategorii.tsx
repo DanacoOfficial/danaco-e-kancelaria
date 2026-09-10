@@ -1,0 +1,43 @@
+import Link from "next/link";
+import { BookOpen } from "lucide-react";
+import { PORADY_DLA_KATEGORII } from "@/data/porady";
+
+/**
+ * Wiaze strone miasto x kategoria z klastrem poradnikowym.
+ *
+ * Do 02.09.2026 105 stron miejskich prowadzilo do 12 artykulow zerem
+ * odsylaczy — dwa silosy nie mialy ze soba ani jednej krawedzi.
+ */
+export default function PoradnikKategorii({
+  topicSlug,
+  topicName,
+  limit = 3,
+}: {
+  topicSlug: string;
+  topicName: string;
+  limit?: number;
+}) {
+  const porady = (PORADY_DLA_KATEGORII[topicSlug] ?? []).slice(0, limit);
+  if (porady.length === 0) return null;
+
+  return (
+    <div className="mt-10 rounded-[var(--radius-card)] border border-[var(--color-border-subtle)] p-6">
+      <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[var(--color-brand-primary)] mb-3">
+        Poradnik: {topicName}
+      </p>
+      <ul className="space-y-2">
+        {porady.map((p) => (
+          <li key={p.slug} className="flex items-start gap-2">
+            <BookOpen size={15} className="mt-1 shrink-0 text-[var(--color-brand-primary)] opacity-70" />
+            <Link
+              href={`/porady/${p.slug}`}
+              className="text-sm text-[var(--color-text-secondary)] hover:text-[var(--color-brand-primary)] hover:underline"
+            >
+              {p.tytul}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}

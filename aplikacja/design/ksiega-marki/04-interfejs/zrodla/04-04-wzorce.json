@@ -1,0 +1,112 @@
+{
+ "pierscien": {
+  "zapis": "box-shadow: 0 0 0 var(--ognisko-halo) var(--ognisko-halo-barwa), 0 0 0 calc(var(--ognisko-halo) + var(--ognisko-grubosc)) var(--ognisko-barwa)",
+  "halo": 2,
+  "grubosc": 2,
+  "promien_dodatkowy": 4,
+  "zasada": "Jedna geometria wskazania na cały produkt: przerwa w barwie podłoża i pierścień w barwie marki. Barwa pierścienia zmienia się razem z podłożem, bo próg 3 : 1 dotyczy pierścienia wobec tła, nie wobec elementu. Marka 600 daje 5,62–6,35 : 1 na podłożach jasnych i tylko 2,71 : 1 na atramencie — dlatego na ciemnym tle pierścień przechodzi na zieleń 400 (5,92 : 1).",
+  "barwa_jasne": "#2d6b48",
+  "barwa_ciemne": "#4FA87D"
+ },
+ "skroty": [
+  {
+   "klawisz": "Tab",
+   "co": "Następny element w kolejności czytania.",
+   "gdzie": "Wszędzie."
+  },
+  {
+   "klawisz": "Shift + Tab",
+   "co": "Poprzedni element.",
+   "gdzie": "Wszędzie."
+  },
+  {
+   "klawisz": "Enter",
+   "co": "Uruchomienie odnośnika i przycisku.",
+   "gdzie": "Wszędzie."
+  },
+  {
+   "klawisz": "Spacja",
+   "co": "Uruchomienie przycisku, przewinięcie strony gdy ognisko jest na treści.",
+   "gdzie": "Przycisk, pole wyboru."
+  },
+  {
+   "klawisz": "Escape",
+   "co": "Zamknięcie okna, szuflady, menu i podpowiedzi. Ognisko wraca na element, który je otworzył.",
+   "gdzie": "Każda warstwa nakładana."
+  },
+  {
+   "klawisz": "Strzałki",
+   "co": "Ruch wewnątrz jednej grupy: zakładki, wybór pakietu, wiersze tabeli.",
+   "gdzie": "Grupa radiowa, zakładki, lista wyboru."
+  },
+  {
+   "klawisz": "Home / End",
+   "co": "Pierwsza i ostatnia pozycja grupy.",
+   "gdzie": "Zakładki, listy."
+  },
+  {
+   "klawisz": "Enter na wierszu tabeli",
+   "co": "Otwarcie sprawy z listy.",
+   "gdzie": "Panel „Moje sprawy”."
+  }
+ ],
+ "pulapka": [
+  "Ognisko przechodzi na panel natychmiast po otwarciu — na pierwszy element sterujący, nie na tło panelu.",
+  "Tabulator krąży wewnątrz panelu i nie wychodzi na treść pod przyciemnieniem.",
+  "Treść pod przyciemnieniem dostaje inert, więc znika też z kolejności czytania czytnika ekranu.",
+  "Escape zamyka panel.",
+  "Po zamknięciu ognisko wraca dokładnie na element, który panel otworzył.",
+  "Panel ma rolę dialog i nazwę wskazującą, czego dotyczy."
+ ],
+ "kolejnosc": [
+  {
+   "nr": 1,
+   "co": "Odnośnik pominięcia nawigacji",
+   "uwaga": "Ukryty do chwili ogniska, potem widoczny w lewym górnym rogu."
+  },
+  {
+   "nr": 2,
+   "co": "Znak marki (powrót na stronę główną)",
+   "uwaga": "Nazwa dostępna: „e-kancelaria.app — strona główna”."
+  },
+  {
+   "nr": 3,
+   "co": "Pięć pozycji paska",
+   "uwaga": "Pozycja z menu otwiera je strzałką w dół, nie Enterem."
+  },
+  {
+   "nr": 4,
+   "co": "Zaloguj albo Moje sprawy",
+   "uwaga": "Jedno albo drugie, nigdy oba."
+  },
+  {
+   "nr": 5,
+   "co": "Rozpocznij analizę",
+   "uwaga": "Ostatni element paska — najkrótsza droga do działania głównego."
+  },
+  {
+   "nr": 6,
+   "co": "Treść główna",
+   "uwaga": "Cel odnośnika pominięcia."
+  },
+  {
+   "nr": 7,
+   "co": "Stopka",
+   "uwaga": "Jedna mapa serwisu, nie dwie."
+  },
+  {
+   "nr": 8,
+   "co": "Pomocnik",
+   "uwaga": "Na końcu kolejności, bo to narzędzie poboczne."
+  }
+ ],
+ "zasady": [
+  "Jedna rodzina wskazania ogniska w całym produkcie. Klasa narzędziowa rysująca inny pierścień jest błędem przeglądu.",
+  "Wskazanie ogniska ma co najmniej 3 : 1 wobec tego, co je otacza — sprawdzane skryptem dla każdej pary podłoże–pierścień.",
+  "Nigdy outline: none bez wskazania zastępczego w tej samej regule.",
+  "Każdy element sterujący ma nazwę dostępną. Ikona bez tekstu wymaga aria-label.",
+  "Każdy punkt orientacyjny ma nazwę, a dwa punkty tego samego rodzaju nie mogą mieć tej samej nazwy.",
+  "Kolejność czytania wynika z kolejności w dokumencie. Dodatni tabindex jest zakazany.",
+  "Każda warstwa nakładana pułapkuje ognisko, zamyka się Escape i zwraca ognisko na element otwierający."
+ ]
+}

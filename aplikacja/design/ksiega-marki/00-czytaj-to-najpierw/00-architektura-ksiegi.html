@@ -1,0 +1,577 @@
+<!doctype html><html lang="pl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Architektura księgi marki</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{--krem:#F3F1EB;--biel:#fff;--pow2:#F8F7F3;--atrament:#0C1F14;--zielen700:#1A4D2E;
+--zielen600:#2D6B48;--zielen400:#4FA87D;--zloto:#AE8A38;--zlotoC:#8C6F2D;--zlotoT:#6E5724;
+--zlotoJ:#EAD79B;--linia:#E8E5DD;--linia2:#D9D6CC;--grafika:#8E8A7E;
+--tekst2:#4A5C52;--tekst3:#5F7168;--blad:#C4392A;--ui:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+--display:"Cormorant Garamond",Georgia,"Times New Roman",serif;
+--mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,monospace}
+*{box-sizing:border-box;margin:0}
+body{background:var(--krem);color:var(--atrament);font-family:var(--ui);font-size:16px;line-height:24px;}
+.owij{max-width:1080px;margin:0 auto;padding:48px 28px 96px}
+h1{font-family:var(--display);font-size:clamp(32px,24.00px + 2.222vw,48px);line-height:clamp(40px,24.00px + 2.593vw,56px);overflow-wrap:break-word;font-weight:600;letter-spacing:-.02em;text-wrap:balance}
+h2{font-family:var(--display);font-size:clamp(20px,14.00px + 1.667vw,32px);line-height:clamp(32px,14.00px + 2.083vw,40px);overflow-wrap:break-word;font-weight:600;text-wrap:balance}
+h3{font-family:var(--display);font-size:25px;line-height:32px;font-weight:600;}
+.nad{font-family:var(--mono);font-size:11px;line-height:16px;font-weight:500;letter-spacing:0.16em;text-transform:uppercase;color:var(--zlotoT)}
+.lead{max-width:68ch;color:var(--tekst2);margin-top:12px;font-size:20px;line-height:32px;}
+section{margin-block-start:46px;border-top:1px solid var(--linia);padding-block-start:26px}
+code{font-family:var(--mono);font-size:13px;line-height:20px;color:var(--tekst3)}
+.mono{font-family:var(--mono);font-size:13px;line-height:20px;font-variant-numeric:tabular-nums}
+table{border-collapse:collapse;width:100%;margin-top:20px;font-size:13px;line-height:20px;background:var(--biel)}
+th,td{text-align:left;padding:11px;border-bottom:1px solid var(--linia);vertical-align:top}
+th{font-family:var(--mono);font-size:11px;line-height:16px;font-weight:500;letter-spacing:0.16em;text-transform:uppercase;color:var(--tekst3)}
+td.zle{color:var(--blad);font-weight:600}
+td.dobra-t{color:var(--zielen700);font-weight:600}
+.przewin{overflow-x:auto}
+.karty{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,232px),1fr));margin-top:22px}
+.karta{background:var(--biel);border:1px solid var(--linia);border-radius:16px;padding:22px}
+.karta .glowa{font-family:var(--mono);font-size:11px;line-height:16px;font-weight:500;letter-spacing:0.16em;text-transform:uppercase;
+  color:var(--tekst3);margin-bottom:10px}
+.karta .liczba{font-family:var(--display);font-size:clamp(25px,17.50px + 2.083vw,40px);line-height:clamp(32px,17.50px + 2.292vw,44px);overflow-wrap:break-word;font-weight:600;
+  font-variant-numeric:tabular-nums}
+.karta .liczba.zla{color:var(--blad)}
+.karta p{font-size:13px;line-height:20px;color:var(--tekst2);margin-top:8px}
+.uwaga{background:var(--biel);border-left:3px solid var(--zlotoC);padding:18px 20px;margin-top:20px;
+  font-size:16px;line-height:24px;color:var(--tekst2)}
+.uwaga--blad{border-left-color:var(--blad)}
+.blok-css{background:var(--atrament);color:var(--krem);border-radius:16px;padding:24px 26px;margin-top:22px}
+.blok-css pre{font-family:var(--mono);font-size:13px;line-height:20px;margin:0;
+  color:rgba(243,241,235,.9);overflow-x:auto}
+.blok-css .stopka{display:flex;gap:10px;align-items:center;margin-top:18px;padding-top:16px;
+  border-top:1px solid rgba(243,241,235,.14);font-size:13px;line-height:20px;color:rgba(243,241,235,.62)}
+ol.zasady{margin:22px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:10px;
+  max-width:74ch;color:var(--tekst2);font-size:16px;line-height:24px;}
+
+.metryczka{background:var(--pow2);border:1px solid var(--linia);border-radius:12px;
+  padding:16px 18px;margin-top:22px;display:grid;gap:6px;font-size:13px;line-height:20px;
+  color:var(--tekst2);max-width:74ch}
+.metryczka dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0}
+.metryczka dt{font-family:var(--mono);font-size:11px;line-height:20px;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--tekst3)}
+.metryczka dd{margin:0}
+.metryczka .mono{font-family:var(--mono);font-size:12px;line-height:20px}
+
+.tom{border-top:1px solid var(--linia);padding-block-start:26px;margin-block-start:46px}
+.tom-glowa{display:grid;gap:20px;grid-template-columns:minmax(0,1fr);align-items:start}
+@media (min-width:760px){.tom-glowa{grid-template-columns:minmax(0,1fr) 190px}}
+.tom-licz{display:grid;gap:6px}
+.tom-ulamek{font-family:var(--display);font-weight:600;line-height:1;
+  font-variant-numeric:tabular-nums;display:flex;align-items:baseline;gap:4px}
+.tom-ulamek b{font-size:34px}
+.tom-ulamek span{font-size:17px;color:var(--tekst3)}
+.tom-pasek{height:6px;background:var(--linia);border-radius:3px;overflow:hidden}
+.tom-pasek span{display:block;height:100%;background:var(--zielen600);border-radius:3px}
+.tom-podpis{font-family:var(--mono);font-size:9.5px;letter-spacing:.11em;text-transform:uppercase;
+  color:var(--tekst3)}
+td.nrr{width:52px;color:var(--zlotoT)}
+td.miara{color:var(--tekst3);font-size:11.5px;white-space:nowrap}
+.stan{display:inline-block;font-family:var(--mono);font-size:10px;letter-spacing:.06em;
+  padding:3px 8px;border-radius:999px;white-space:nowrap}
+.st-szkic{background:rgba(45,107,72,.12);color:var(--zielen700)}
+.st-czesc{background:rgba(174,138,56,.16);color:var(--zlotoT)}
+.st-brak{background:var(--pow2);color:var(--tekst3);border:1px solid var(--linia2)}
+.st-decyzja{background:rgba(196,57,42,.10);color:var(--blad)}
+.zn-kom{white-space:nowrap}
+.zn{display:inline-block;font-family:var(--mono);font-size:9px;letter-spacing:.05em;
+  padding:2px 6px;border-radius:4px;margin-right:4px}
+.zn--tak{background:rgba(45,107,72,.14);color:var(--zielen700)}
+.zn--nie{background:var(--pow2);color:var(--tekst3);border:1px solid var(--linia2);
+  text-decoration:line-through;text-decoration-thickness:1px}
+.zn-pusty{color:var(--linia2)}
+.legenda2{display:flex;flex-wrap:wrap;gap:14px;margin-top:16px;font-size:12.5px;color:var(--tekst2)}
+</style></head><body><div class="owij">
+
+<div class="nad">Tablica D · 02 — szkic roboczy</div>
+<h1>Architektura księgi marki</h1>
+<p class="lead">Każdy rozdział ma źródło danych, skrypt wytwarzający i kontrolę maszynową. Rozdział bez kontroli nie wchodzi do księgi — bo nie da się sprawdzić, czy produkt się od niego nie oddalił. Stan każdego rozdziału w tej tabeli nie jest deklaracją —
+liczy go skrypt, przeglądając katalog roboczy i sprawdzając, czy rozdział ma źródło danych,
+skrypt wytwarzający i kontrolę.</p>
+
+<div class="karty">
+  <div class="karta"><div class="glowa">Rozdziałów</div><div class="liczba">49</div>
+    <p>W ośmiu tomach. Tyle liczy pełne opracowanie z etapu drugiego.</p></div>
+  <div class="karta"><div class="glowa">Ze szkicem roboczym</div>
+    <div class="liczba">49</div>
+    <p>Rozdziałów, pod którymi leży już materiał na dysku — 487 plików,
+    33.8 MB w 40 katalogach.</p></div>
+  <div class="karta"><div class="glowa">Z kontrolą maszynową</div>
+    <div class="liczba">49</div>
+    <p>Rozdziałów, które mają skrypt sprawdzający, czy produkt się od nich nie oddalił.</p></div>
+  <div class="karta"><div class="glowa">Decyzji właściciela</div>
+    <div class="liczba zla">0</div>
+    <p>Rozdziały, których nie da się napisać bez rozstrzygnięcia — bo zmieniają zakres, a nie treść.</p></div>
+</div>
+
+<div class="legenda2">
+  <span><span class="zn zn--tak">✓ dane</span> rozdział ma plik danych, z którego się renderuje</span>
+  <span><span class="zn zn--tak">✓ skrypt</span> rozdział powstaje ze skryptu, nie z ręki</span>
+  <span><span class="zn zn--tak">✓ kontrola</span> rozdział ma sprawdzenie maszynowe</span>
+</div>
+<p class="lead" style="font-size:12.5px;margin-top:10px">Objętość opisuje katalog źródłowy
+rozdziału. Kilka rozdziałów jednego tomu może dzielić katalog — wtedy powtarza się ta sama
+liczba, bo materiał jest wspólny.</p>
+
+<section class="tom">
+  <div class="tom-glowa">
+    <div>
+      <div class="nad">Tom I</div>
+      <h2>Znak</h2>
+      <p class="lead">Konstrukcja, warianty, pole ochronne, wielkości, zakazy.</p>
+    </div>
+    <div class="tom-licz">
+      <div class="tom-ulamek"><b>7</b><span>/ 7</span></div>
+      <div class="tom-pasek"><span style="width:100%"></span></div>
+      <div class="tom-podpis">rozdziałów ze szkicem</div>
+    </div>
+  </div>
+  <div class="przewin"><table>
+    <tr><th>Nr</th><th>Rozdział</th><th>Stan</th><th>Dowód</th><th>Objętość</th></tr>
+    <tr>
+  <td class="mono nrr">1.1</td>
+  <td>Konstrukcja i geometria</td>
+  <td><span class="stan st-szkic">szkic</span></td>
+  <td class="zn-kom"><span class="zn zn--tak">✓ dane</span><span class="zn zn--tak">✓ skrypt</span><span class="zn zn--tak">✓ kontrola</span></td>
+  <td class="mono miara">6 plików · 71 kB</td>
+</tr><tr>
+  <td class="mono nrr">1.2</td>
+  <td>Pole ochronne i wielkości minimalne</td>
+  <td><span class="stan st-szkic">szkic</span></td>
+  <td class="zn-kom"><span class="zn zn--tak">✓ dane</span><span class="zn zn--tak">✓ skrypt</span><span class="zn zn--tak">✓ kontrola</span></td>
+  <td class="mono miara">6 plików · 71 kB</td>
+</tr><tr>
+  <td class="mono nrr">1.3</td>
+  <td>Warianty barwne i podłoża</td>
+  <td><span class="stan st-szkic">szkic</span></td>
+  <td class="zn-kom"><span class="zn zn--tak">✓ dane</span><span class="zn zn--tak">✓ skrypt</span><span class="zn zn--tak">✓ kontrola</span></td>
+  <td class="mono miara">6 plików · 71 kB</td>
+</tr><tr>
+  <td class="mono nrr">1.4</td>
+  <td>Zakazy i przypadki graniczne</td>
+  <td><span class="stan st-szkic">szkic</span></td>
+  <td class="zn-kom"><span class="zn zn--tak">✓ dane</span><span class="zn zn--tak">✓ skrypt</span><span class="zn zn--tak">✓ kontrola</span></td>
+  <td class="mono miara">6 plików · 71 kB</td>
+</tr><tr>
+  <td class="mono nrr">1.5</td>
+  <td>Znak w układzie poziomym z sygnaturą</td>
+  <td><span class="stan st-szkic">szkic</span></td>
+  <td class="zn-kom"><span class="zn zn--tak">✓ dane</span><span class="zn zn--tak">✓ skrypt</span><span class="zn zn--tak">✓ kontrola</span></td>
+  <td class="mono miara">12 plików · 184 kB</td>
+</tr><tr>
+  <td class="mono nrr">1.6</td>
+  <td>Znak w druku jednobarwnym i w tłoczeniu</td>
+  <td><span class="stan st-szkic">szkic</span></td>
+  <td class="zn-kom"><span class="zn zn--tak">✓ dane</span><span class="zn zn--tak">✓ skrypt</span><span class="zn zn--tak">✓ kontrola</span></td>
+  <td class="mono miara">5 plików · 39 kB</td>
+</tr><tr>
+  <td class="mono nrr">1.7</td>
+  <td>Pieczęć i znak wodny dokumentu</td>
+  <td><span class="stan st-czesc">częściowo</span></td>
+  <td class="zn-kom"><span class="zn zn--nie">× dane</span><span class="zn zn--tak">✓ skrypt</span><span class="zn zn--tak">✓ kontrola</span></td>
+  <td class="mono miara">5 plików · 133 kB</td>
+</tr>
+  </table></div>
+</section><section class="tom">
+  <div class="tom-glowa">
+    <div>
+      <div class="nad">Tom II</div>
+      <h2>Barwa</h2>
+      <p class="lead">Prymitywy, semantyka, kontrast, zachowanie na podłożach.</p>
+    </div>
+    <div class="tom-licz">
+      <div class="tom-ulamek"><b>5</b><span>/ 5</span></div>
+      <div class="tom-pasek"><span style="width:100%"></span></div>
+      <div class="tom-podpis">rozdziałów ze szkicem</div>
+    </div>
+  </div>
+  <div class="przewin"><table>
+    <tr><th>Nr</th><th>Rozdział</th><th>Stan</th><th>Dowód</th><th>Objętość</th></tr>
+    <tr>
+  <td class="mono nrr">2.1</td>
+  <td>Skala barw i prymitywy</td>
+  <td><span class="stan st-szkic">szkic</span></td>
+  <td class="zn-kom"><span class="zn zn--tak">✓ dane</span><span class="zn zn--tak">✓ skrypt</span><span class="zn zn--tak">✓ kontrola</span></td>
+  <td class="mono miara">4 plików · 40 kB</td>
+</tr><tr>
+  <td class="mono nrr">2.2</td>
+  <td>Walidator kontrastu jako brama scalenia</td>
+  <td><span class="stan st-szkic">szkic</span></td>
+  <td class="zn-kom"><span class="zn zn--tak">✓ dane</span><span class="zn zn--tak">✓ skrypt</span><span class="zn zn--tak">✓ kontrola</span></td>
+  <td class="mono miara">4 plików · 40 kB</td>
+</tr><tr>
+  <td class="mono nrr">2.3</td>
+  <td>Barwa semantyczna — stan, ryzyko, termin</td>
+  <td><span class="stan st-szkic">szkic</span></td>
+  <td class="zn-kom"><span class="zn zn--tak">✓ dane</span><span class="zn zn--tak">✓ skrypt</span><span class="zn zn--tak">✓ kontrola</span></td>
+  <td class="mono miara">3 plików · 25 kB</td>
+</tr><tr>
+  <td class="mono nrr">2.4</td>
+  <td>Barwa w druku — CMYK i Pantone</td>
+  <td><span class="stan st-szkic">szkic</span></td>
+  <td class="zn-kom"><span class="zn zn--tak">✓ dane</span><span class="zn zn--tak">✓ skrypt</span><span class="zn zn--tak">✓ kontrola</span></td>
+  <td class="mono miara">5 plików · 43 kB</td>
+</tr><tr>
+  <td class="mono nrr">2.5</td>
+  <td>Tryb ciemny</td>
+  <td><span class="stan st-szkic">szkic</span></td>
+  <td class="zn-kom"><span class="zn zn--tak">✓ dane</span><span class="zn zn--tak">✓ skrypt</span><span class="zn zn--tak">✓ kontrola</span></td>
+  <td class="mono miara">5 plików · 54 kB</td>
+</tr>
+  </table></div>
+</section><section class="tom">
+  <div class="tom-glowa">
+    <div>
+      <div class="nad">Tom III</div>
+      <h2>Typografia i przestrzeń</h2>
+      <p class="lead">Skala, rytm, odstępy, promienie, wyniesienie.</p>
+    </div>
+    <div class="tom-licz">
+      <div class="tom-ulamek"><b>6</b><span>/ 6</span></div>
+      <div class="tom-pasek"><span style="width:100%"></span></div>
+      <div class="tom-podpis">rozdziałów ze szkicem</div>
+    </div>
+  </div>
+  <div class="przewin"><table>
+    <tr><th>Nr</th><th>Rozdział</th><th>Stan</th><th>Dowód</th><th>Objętość</th></tr>
+    <tr>
+  <td class="mono nrr">3.1</td>
+  <td>Skala typograficzna i rytm pionowy</td>
+  <td><span class="stan st-szkic">szkic</span></td>
+  <td class="zn-kom"><span class="zn zn--tak">✓ dane</span><span class="zn zn--tak">✓ skrypt</span><span class="zn zn--tak">✓ kontrola</span></td>
+  <td class="mono miara">5 plików · 50 kB</td>
+</tr><tr>
+  <td class="mono nrr">3.2</td>
+  <td>Kroje, wagi i wczytywanie</td>
+  <td><span class="stan st-szkic">szkic</span></td>
+  <td class="zn-kom"><span class="zn zn--tak">✓ dane</span><span class="zn zn--tak">✓ skrypt</span><span class="zn zn--tak">✓ kontrola</span></td>
+  <td class="mono miara">5 plików · 50 kB</td>
+</tr><tr>
+  <td class="mono nrr">3.3</td>
+  <td>Miara wiersza i łamanie</td>
+  <td><span class="stan st-szkic">szkic</span></td>
+  <td class="zn-kom"><span class="zn zn--tak">✓ dane</span><span class="zn zn--tak">✓ skrypt</span><span class="zn zn--tak">✓ kontrola</span></td>
+  <td class="mono miara">5 plików · 50 kB</td>
+</tr><tr>
+  <td class="mono nrr">3.4</td>
+  <td>Siatka bazowa i punkty złamania</td>
+  <td><span class="stan st-szkic">szkic</span></td>
+  <td class="zn-kom"><span class="zn zn--tak">✓ dane</span><span class="zn zn--tak">✓ skrypt</span><span class="zn zn--tak">✓ kontrola</span></td>
+  <td class="mono miara">4 plików · 62 kB</td>
+</tr><tr>
+  <td class="mono nrr">3.5</td>
+  <td>Odstępy, promienie i wyniesienie</td>
+  <td><span class="stan st-szkic">szkic</span></td>
+  <td class="zn-kom"><span class="zn zn--tak">✓ dane</span><span class="zn zn--tak">✓ skrypt</span><span class="zn zn--tak">✓ kontrola</span></td>
+  <td class="mono miara">5 plików · 35 kB</td>
+</tr><tr>
+  <td class="mono nrr">3.6</td>
+  <td>Typografia dokumentu drukowanego</td>
+  <td><span class="stan st-szkic">szkic</span></td>
+  <td class="zn-kom"><span class="zn zn--nie">× dane</span><span class="zn zn--nie">× skrypt</span><span class="zn zn--tak">✓ kontrola</span></td>
+  <td class="mono miara">2 plików · 163 kB</td>
+</tr>
+  </table></div>
+</section><section class="tom">
+  <div class="tom-glowa">
+    <div>
+      <div class="nad">Tom IV</div>
+      <h2>Interfejs</h2>
+      <p class="lead">Prymitywy, stany, warstwy, ognisko, nawigacja.</p>
+    </div>
+    <div class="tom-licz">
+      <div class="tom-ulamek"><b>11</b><span>/ 11</span></div>
+      <div class="tom-pasek"><span style="width:100%"></span></div>
+      <div class="tom-podpis">rozdziałów ze szkicem</div>
+    </div>
+  </div>
+  <div class="przewin"><table>
+    <tr><th>Nr</th><th>Rozdział</th><th>Stan</th><th>Dowód</th><th>Objętość</th></tr>
+    <tr>
+  <td class="mono nrr">4.1</td>
+  <td>Biblioteka prymitywów</td>
+  <td><span class="stan st-szkic">szkic</span></td>
+  <td class="zn-kom"><span class="zn zn--tak">✓ dane</span><span class="zn zn--tak">✓ skrypt</span><span class="zn zn--tak">✓ kontrola</span></td>
+  <td class="mono miara">194 plików · 25918 kB</td>
+</tr><tr>
+  <td class="mono nrr">4.2</td>
+  <td>Stany widoku i brzmienie komunikatów</td>
+  <td><span class="stan st-szkic">szkic</span></td>
+  <td class="zn-kom"><span class="zn zn--tak">✓ dane</span><span class="zn zn--tak">✓ skrypt</span><span class="zn zn--tak">✓ kontrola</span></td>
+  <td class="mono miara">3 plików · 25 kB</td>
+</tr><tr>
+  <td class="mono nrr">4.3</td>
+  <td>Warstwy i kolejność nakładania</td>
+  <td><span class="stan st-szkic">szkic</span></td>
+  <td class="zn-kom"><span class="zn zn--tak">✓ dane</span><span class="zn zn--tak">✓ skrypt</span><span class="zn zn--tak">✓ kontrola</span></td>
+  <td class="mono miara">5 plików · 45 kB</td>
+</tr><tr>
+  <td class="mono nrr">4.4</td>
+  <td>Ognisko klawiatury i obsługa bez myszy</td>
+  <td><span class="stan st-szkic">szkic</span></td>
+  <td class="zn-kom"><span class="zn zn--tak">✓ dane</span><span class="zn zn--tak">✓ skrypt</span><span class="zn zn--tak">✓ kontrola</span></td>
+  <td class="mono miara">5 plików · 50 kB</td>
+</tr><tr>
+  <td class="mono nrr">4.5</td>
+  <td>Architektura informacji i nawigacja</td>
+  <td><span class="stan st-szkic">szkic</span></td>
+  <td class="zn-kom"><span class="zn zn--tak">✓ dane</span><span class="zn zn--tak">✓ skrypt</span><span class="zn zn--tak">✓ kontrola</span></td>
+  <td class="mono miara">5 plików · 66 kB</td>
+</tr><tr>
+  <td class="mono nrr">4.6</td>
+  <td>Wzorzec ładowania widoku</td>
+  <td><span class="stan st-szkic">szkic</span></td>
+  <td class="zn-kom"><span class="zn zn--tak">✓ dane</span><span class="zn zn--tak">✓ skrypt</span><span class="zn zn--tak">✓ kontrola</span></td>
+  <td class="mono miara">4 plików · 26 kB</td>
+</tr><tr>
+  <td class="mono nrr">4.7</td>
+  <td>Ścieżka zgłoszenia sprawy</td>
+  <td><span class="stan st-szkic">szkic</span></td>
+  <td class="zn-kom"><span class="zn zn--tak">✓ dane</span><span class="zn zn--tak">✓ skrypt</span><span class="zn zn--tak">✓ kontrola</span></td>
+  <td class="mono miara">3 plików · 19 kB</td>
+</tr><tr>
+  <td class="mono nrr">4.8</td>
+  <td>Ikony — zestaw i zasady rysowania</td>
+  <td><span class="stan st-szkic">szkic</span></td>
+  <td class="zn-kom"><span class="zn zn--tak">✓ dane</span><span class="zn zn--tak">✓ skrypt</span><span class="zn zn--tak">✓ kontrola</span></td>
+  <td class="mono miara">6 plików · 61 kB</td>
+</tr><tr>
+  <td class="mono nrr">4.9</td>
+  <td>Makieta odniesienia</td>
+  <td><span class="stan st-szkic">szkic</span></td>
+  <td class="zn-kom"><span class="zn zn--nie">× dane</span><span class="zn zn--nie">× skrypt</span><span class="zn zn--tak">✓ kontrola</span></td>
+  <td class="mono miara">2 plików · 24 kB</td>
+</tr><tr>
+  <td class="mono nrr">4.10</td>
+  <td>Formularze i walidacja</td>
+  <td><span class="stan st-szkic">szkic</span></td>
+  <td class="zn-kom"><span class="zn zn--tak">✓ dane</span><span class="zn zn--tak">✓ skrypt</span><span class="zn zn--tak">✓ kontrola</span></td>
+  <td class="mono miara">4 plików · 51 kB</td>
+</tr><tr>
+  <td class="mono nrr">4.11</td>
+  <td>Tabele danych i listy spraw</td>
+  <td><span class="stan st-szkic">szkic</span></td>
+  <td class="zn-kom"><span class="zn zn--tak">✓ dane</span><span class="zn zn--tak">✓ skrypt</span><span class="zn zn--tak">✓ kontrola</span></td>
+  <td class="mono miara">4 plików · 50 kB</td>
+</tr>
+  </table></div>
+</section><section class="tom">
+  <div class="tom-glowa">
+    <div>
+      <div class="nad">Tom V</div>
+      <h2>Język wizualny</h2>
+      <p class="lead">Fotografia, ilustracja, grafika informacyjna.</p>
+    </div>
+    <div class="tom-licz">
+      <div class="tom-ulamek"><b>4</b><span>/ 4</span></div>
+      <div class="tom-pasek"><span style="width:100%"></span></div>
+      <div class="tom-podpis">rozdziałów ze szkicem</div>
+    </div>
+  </div>
+  <div class="przewin"><table>
+    <tr><th>Nr</th><th>Rozdział</th><th>Stan</th><th>Dowód</th><th>Objętość</th></tr>
+    <tr>
+  <td class="mono nrr">5.1</td>
+  <td>Fotografia — duotone i pomiar apli</td>
+  <td><span class="stan st-szkic">szkic</span></td>
+  <td class="zn-kom"><span class="zn zn--tak">✓ dane</span><span class="zn zn--tak">✓ skrypt</span><span class="zn zn--tak">✓ kontrola</span></td>
+  <td class="mono miara">8 plików · 3281 kB</td>
+</tr><tr>
+  <td class="mono nrr">5.2</td>
+  <td>Grafika informacyjna — jak rysować dane</td>
+  <td><span class="stan st-szkic">szkic</span></td>
+  <td class="zn-kom"><span class="zn zn--tak">✓ dane</span><span class="zn zn--tak">✓ skrypt</span><span class="zn zn--tak">✓ kontrola</span></td>
+  <td class="mono miara">4 plików · 52 kB</td>
+</tr><tr>
+  <td class="mono nrr">5.3</td>
+  <td>Ornament i giloszowanie</td>
+  <td><span class="stan st-szkic">szkic</span></td>
+  <td class="zn-kom"><span class="zn zn--tak">✓ dane</span><span class="zn zn--tak">✓ skrypt</span><span class="zn zn--tak">✓ kontrola</span></td>
+  <td class="mono miara">8 plików · 816 kB</td>
+</tr><tr>
+  <td class="mono nrr">5.4</td>
+  <td>Ruch i przejścia</td>
+  <td><span class="stan st-szkic">szkic</span></td>
+  <td class="zn-kom"><span class="zn zn--tak">✓ dane</span><span class="zn zn--tak">✓ skrypt</span><span class="zn zn--tak">✓ kontrola</span></td>
+  <td class="mono miara">5 plików · 33 kB</td>
+</tr>
+  </table></div>
+</section><section class="tom">
+  <div class="tom-glowa">
+    <div>
+      <div class="nad">Tom VI</div>
+      <h2>Dokumenty i identyfikacja</h2>
+      <p class="lead">Papier firmowy, pismo procesowe, wynik analizy.</p>
+    </div>
+    <div class="tom-licz">
+      <div class="tom-ulamek"><b>5</b><span>/ 5</span></div>
+      <div class="tom-pasek"><span style="width:100%"></span></div>
+      <div class="tom-podpis">rozdziałów ze szkicem</div>
+    </div>
+  </div>
+  <div class="przewin"><table>
+    <tr><th>Nr</th><th>Rozdział</th><th>Stan</th><th>Dowód</th><th>Objętość</th></tr>
+    <tr>
+  <td class="mono nrr">6.1</td>
+  <td>Papier firmowy</td>
+  <td><span class="stan st-szkic">szkic</span></td>
+  <td class="zn-kom"><span class="zn zn--nie">× dane</span><span class="zn zn--tak">✓ skrypt</span><span class="zn zn--tak">✓ kontrola</span></td>
+  <td class="mono miara">5 plików · 133 kB</td>
+</tr><tr>
+  <td class="mono nrr">6.2</td>
+  <td>Wzorzec analizy sytuacji prawnej</td>
+  <td><span class="stan st-szkic">szkic</span></td>
+  <td class="zn-kom"><span class="zn zn--nie">× dane</span><span class="zn zn--nie">× skrypt</span><span class="zn zn--tak">✓ kontrola</span></td>
+  <td class="mono miara">2 plików · 163 kB</td>
+</tr><tr>
+  <td class="mono nrr">6.3</td>
+  <td>Wynik analizy — wersja ekranowa i do druku</td>
+  <td><span class="stan st-szkic">szkic</span></td>
+  <td class="zn-kom"><span class="zn zn--nie">× dane</span><span class="zn zn--tak">✓ skrypt</span><span class="zn zn--tak">✓ kontrola</span></td>
+  <td class="mono miara">4 plików · 100 kB</td>
+</tr><tr>
+  <td class="mono nrr">6.4</td>
+  <td>Wizytówka, koperta, teczka</td>
+  <td><span class="stan st-szkic">szkic</span></td>
+  <td class="zn-kom"><span class="zn zn--tak">✓ dane</span><span class="zn zn--tak">✓ skrypt</span><span class="zn zn--tak">✓ kontrola</span></td>
+  <td class="mono miara">3 plików · 39 kB</td>
+</tr><tr>
+  <td class="mono nrr">6.5</td>
+  <td>Podpis poczty elektronicznej</td>
+  <td><span class="stan st-szkic">szkic</span></td>
+  <td class="zn-kom"><span class="zn zn--tak">✓ dane</span><span class="zn zn--tak">✓ skrypt</span><span class="zn zn--tak">✓ kontrola</span></td>
+  <td class="mono miara">9 plików · 48 kB</td>
+</tr>
+  </table></div>
+</section><section class="tom">
+  <div class="tom-glowa">
+    <div>
+      <div class="nad">Tom VII</div>
+      <h2>Komunikacja</h2>
+      <p class="lead">Kreacje reklamowe, strony lokalne, kampania.</p>
+    </div>
+    <div class="tom-licz">
+      <div class="tom-ulamek"><b>6</b><span>/ 6</span></div>
+      <div class="tom-pasek"><span style="width:100%"></span></div>
+      <div class="tom-podpis">rozdziałów ze szkicem</div>
+    </div>
+  </div>
+  <div class="przewin"><table>
+    <tr><th>Nr</th><th>Rozdział</th><th>Stan</th><th>Dowód</th><th>Objętość</th></tr>
+    <tr>
+  <td class="mono nrr">7.1</td>
+  <td>Kreacje reklamowe — generowanie i dopasowanie</td>
+  <td><span class="stan st-szkic">szkic</span></td>
+  <td class="zn-kom"><span class="zn zn--tak">✓ dane</span><span class="zn zn--tak">✓ skrypt</span><span class="zn zn--tak">✓ kontrola</span></td>
+  <td class="mono miara">93 plików · 2450 kB</td>
+</tr><tr>
+  <td class="mono nrr">7.2</td>
+  <td>Strony kampanijne i lokalne</td>
+  <td><span class="stan st-szkic">szkic</span></td>
+  <td class="zn-kom"><span class="zn zn--tak">✓ dane</span><span class="zn zn--tak">✓ skrypt</span><span class="zn zn--tak">✓ kontrola</span></td>
+  <td class="mono miara">6 plików · 69 kB</td>
+</tr><tr>
+  <td class="mono nrr">7.3</td>
+  <td>Koncept kampanii</td>
+  <td><span class="stan st-szkic">szkic</span></td>
+  <td class="zn-kom"><span class="zn zn--nie">× dane</span><span class="zn zn--tak">✓ skrypt</span><span class="zn zn--tak">✓ kontrola</span></td>
+  <td class="mono miara">2 plików · 26 kB</td>
+</tr><tr>
+  <td class="mono nrr">7.4</td>
+  <td>Taksonomia treści i nazewnictwo</td>
+  <td><span class="stan st-szkic">szkic</span></td>
+  <td class="zn-kom"><span class="zn zn--tak">✓ dane</span><span class="zn zn--tak">✓ skrypt</span><span class="zn zn--tak">✓ kontrola</span></td>
+  <td class="mono miara">3 plików · 22 kB</td>
+</tr><tr>
+  <td class="mono nrr">7.5</td>
+  <td>Materiały prasowe</td>
+  <td><span class="stan st-szkic">szkic</span></td>
+  <td class="zn-kom"><span class="zn zn--tak">✓ dane</span><span class="zn zn--tak">✓ skrypt</span><span class="zn zn--tak">✓ kontrola</span></td>
+  <td class="mono miara">22 plików · 196 kB</td>
+</tr><tr>
+  <td class="mono nrr">7.6</td>
+  <td>Media społecznościowe — formaty i rytm</td>
+  <td><span class="stan st-szkic">szkic</span></td>
+  <td class="zn-kom"><span class="zn zn--tak">✓ dane</span><span class="zn zn--tak">✓ skrypt</span><span class="zn zn--tak">✓ kontrola</span></td>
+  <td class="mono miara">8 plików · 91 kB</td>
+</tr>
+  </table></div>
+</section><section class="tom">
+  <div class="tom-glowa">
+    <div>
+      <div class="nad">Tom VIII</div>
+      <h2>Utrzymanie</h2>
+      <p class="lead">Tokeny, kontrole, przegląd, migracja.</p>
+    </div>
+    <div class="tom-licz">
+      <div class="tom-ulamek"><b>5</b><span>/ 5</span></div>
+      <div class="tom-pasek"><span style="width:100%"></span></div>
+      <div class="tom-podpis">rozdziałów ze szkicem</div>
+    </div>
+  </div>
+  <div class="przewin"><table>
+    <tr><th>Nr</th><th>Rozdział</th><th>Stan</th><th>Dowód</th><th>Objętość</th></tr>
+    <tr>
+  <td class="mono nrr">8.1</td>
+  <td>Tokeny — trzy warstwy i reguły odwołań</td>
+  <td><span class="stan st-szkic">szkic</span></td>
+  <td class="zn-kom"><span class="zn zn--tak">✓ dane</span><span class="zn zn--tak">✓ skrypt</span><span class="zn zn--tak">✓ kontrola</span></td>
+  <td class="mono miara">6 plików · 27 kB</td>
+</tr><tr>
+  <td class="mono nrr">8.2</td>
+  <td>Kontrole maszynowe jako brama scalenia</td>
+  <td><span class="stan st-szkic">szkic</span></td>
+  <td class="zn-kom"><span class="zn zn--tak">✓ dane</span><span class="zn zn--tak">✓ skrypt</span><span class="zn zn--tak">✓ kontrola</span></td>
+  <td class="mono miara">3 plików · 44 kB</td>
+</tr><tr>
+  <td class="mono nrr">8.3</td>
+  <td>Lista kontrolna przeglądu</td>
+  <td><span class="stan st-szkic">szkic</span></td>
+  <td class="zn-kom"><span class="zn zn--tak">✓ dane</span><span class="zn zn--tak">✓ skrypt</span><span class="zn zn--tak">✓ kontrola</span></td>
+  <td class="mono miara">3 plików · 32 kB</td>
+</tr><tr>
+  <td class="mono nrr">8.4</td>
+  <td>Plan migracji kodu zastanego</td>
+  <td><span class="stan st-szkic">szkic</span></td>
+  <td class="zn-kom"><span class="zn zn--tak">✓ dane</span><span class="zn zn--tak">✓ skrypt</span><span class="zn zn--tak">✓ kontrola</span></td>
+  <td class="mono miara">4 plików · 37 kB</td>
+</tr><tr>
+  <td class="mono nrr">8.5</td>
+  <td>Rejestr rozbieżności i decyzji</td>
+  <td><span class="stan st-szkic">szkic</span></td>
+  <td class="zn-kom"><span class="zn zn--tak">✓ dane</span><span class="zn zn--tak">✓ skrypt</span><span class="zn zn--tak">✓ kontrola</span></td>
+  <td class="mono miara">3 plików · 39 kB</td>
+</tr>
+  </table></div>
+</section>
+
+<section>
+<div class="nad">Do rozstrzygnięcia</div><h2>Dwa rozdziały czekają na decyzję</h2>
+<div class="przewin"><table>
+<tr><th>Nr</th><th>Rozdział</th><th>Dlaczego to decyzja, nie robota</th></tr>
+
+</table></div>
+<div class="uwaga">Pozostałe 0 rozdziałów oznaczonych jako „do zrobienia”
+nie czekają na nic poza pracą — mają ustalony zakres i miejsce w strukturze.
+Są to między innymi: .</div>
+</section>
+
+<section>
+<div class="nad">Metoda</div><h2>Dlaczego stan liczy skrypt</h2>
+<p class="lead">Spis treści, w którym ktoś sam wpisuje „gotowe”, mówi o intencjach.
+Ten spis czyta katalog roboczy i podaje liczbę plików oraz objętość każdego rozdziału.
+Kiedy rozdział zniknie albo przestanie mieć kontrolę, tabela to pokaże przy najbliższym
+przebudowaniu — bez niczyjej pamięci.</p>
+<div class="blok-css"><pre>python3 inwentarz.py     # przegląda katalog roboczy, zapisuje stan.json
+python3 buduj.py         # renderuje tę tablicę ze stan.json
+node sprawdz.cjs         # kontrola układu i kontrastu na czterech szerokościach
+
+# stan policzony 49/49 rozdziałów ze szkicem
+#               49/49 z kontrolą maszynową
+#               42/49 ze źródłem danych</pre>
+<div class="stopka"><svg viewBox="4 4 56 56" width="26" height="26" style="flex:none" aria-hidden="true"><path d="M 11 8 H 53 A 3 3 0 0 1 56 11 V 53 A 3 3 0 0 1 53 56 H 11 A 3 3 0 0 1 8 53 V 11 A 3 3 0 0 1 11 8 Z" fill="none" stroke="#AE8A38" stroke-width="2.2" stroke-linejoin="round"/><path transform="translate(17.00,44.58)" d="M7.16 0.42Q4.87 0.42 3.26 -0.53Q1.66 -1.48 0.83 -3.05Q0 -4.62 0 -6.42Q0 -8.5 1.02 -10.2Q2.05 -11.89 3.85 -12.91Q5.64 -13.94 7.97 -13.94Q10.05 -13.94 11.31 -12.98Q12.56 -12.03 12.56 -9.88Q12.56 -9.42 12.49 -9.1Q12.42 -8.78 12.17 -8.78H8.78Q8.86 -10.8 8.4 -12.01Q7.94 -13.23 6.63 -13.23Q5.22 -13.23 4.39 -11.78Q3.56 -10.34 3.56 -7.94Q3.56 -5.89 4.2 -4.41Q4.83 -2.93 6.07 -2.12Q7.3 -1.31 9.1 -1.31Q10.16 -1.31 10.88 -1.57Q11.61 -1.83 12.49 -2.29Q12.56 -2.36 12.68 -2.22Q12.81 -2.08 12.74 -1.98Q11.43 -0.67 10.07 -0.12Q8.71 0.42 7.16 0.42ZM2.33 -8.75 2.29 -9.42 10.02 -9.56V-8.78Z" fill="#AE8A38"/><path transform="translate(29.36,44.58)" d="M0.73 0Q0.66 0 0.66 -0.21Q0.66 -0.42 0.73 -0.42Q1.83 -0.42 2.23 -0.93Q2.64 -1.45 2.64 -2.86V-20.78Q2.64 -21.98 2.43 -22.53Q2.22 -23.07 1.62 -23.07Q1.12 -23.07 0.28 -22.69Q0.17 -22.65 0.06 -22.86Q-0.04 -23.07 0.03 -23.11L5.18 -25.54Q5.28 -25.58 5.36 -25.58Q5.53 -25.58 5.73 -25.42Q5.92 -25.26 5.92 -25.12V-2.86Q5.92 -1.45 6.33 -0.93Q6.73 -0.42 7.83 -0.42Q7.97 -0.42 7.97 -0.21Q7.97 0 7.83 0Q7.12 0 6.22 -0.04Q5.32 -0.07 4.3 -0.07Q3.27 -0.07 2.36 -0.04Q1.44 0 0.73 0ZM9.62 0Q9.52 0 9.52 -0.21Q9.52 -0.42 9.62 -0.42Q10.58 -0.42 10.82 -0.85Q11.07 -1.27 10.61 -1.87L6.34 -7.34L8.74 -9.17L13.68 -2.86Q14.7 -1.55 15.64 -0.99Q16.57 -0.42 17.53 -0.42Q17.63 -0.42 17.63 -0.21Q17.63 0 17.53 0Q16.82 0 15.9 -0.04Q14.99 -0.07 13.96 -0.07Q12.55 -0.07 11.51 -0.04Q10.47 0 9.62 0ZM4.65 -5.26 4.44 -5.82 9.2 -10.41Q10.19 -11.32 10.1 -12.26Q10.01 -13.19 8.78 -13.19Q8.71 -13.19 8.71 -13.41Q8.71 -13.62 8.78 -13.62Q9.69 -13.62 10.63 -13.58Q11.56 -13.55 13.15 -13.55Q14.6 -13.55 15.46 -13.58Q16.33 -13.62 17.1 -13.62Q17.21 -13.62 17.21 -13.41Q17.21 -13.19 17.1 -13.19Q16.22 -13.19 15 -12.89Q13.79 -12.59 12.52 -11.94Q11.25 -11.29 10.12 -10.23Z" fill="#F3F1EB"/></svg><span>Tablica przebudowuje się razem z pakietem — nie trzeba jej
+aktualizować ręcznie.</span></div></div>
+</section>
+
+</div></body></html>

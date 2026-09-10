@@ -1,0 +1,41 @@
+{
+ "zasada": "Podpis poczty jest jedynym miejscem w tym pakiecie, w którym obowiązują reguły odwrotne niż wszędzie indziej: tabela zamiast siatki, styl wpisany wprost zamiast tokenu, raster zamiast rysunku wektorowego. Nie z niechlujstwa — programy pocztowe nie renderują niczego innego w sposób przewidywalny.",
+ "ograniczenia": [
+  {"co": "Brak obsługi rysunku wektorowego", "gdzie": "Outlook na Windows, Gmail w przeglądarce",
+   "skutek": "Znak idzie jako PNG w podwójnej rozdzielczości, z jawnie podaną szerokością wyświetlania."},
+  {"co": "Arkusz zewnętrzny i znacznik style są usuwane", "gdzie": "Gmail, Outlook.com, większość programów",
+   "skutek": "Każda deklaracja stylu stoi przy elemencie. To jedyne miejsce, gdzie styl wpisany wprost jest poprawny."},
+  {"co": "Brak siatki i układu elastycznego", "gdzie": "Outlook na Windows (silnik składu Worda)",
+   "skutek": "Układ buduje tabela z jawnie podanymi szerokościami komórek."},
+  {"co": "Brak jednostek względnych w części programów", "gdzie": "Outlook na Windows",
+   "skutek": "Wymiary w pikselach, wysokość wiersza podana liczbą bezwzględną."},
+  {"co": "Odwracanie barw w trybie ciemnym", "gdzie": "Outlook na Windows i macOS, Apple Mail",
+   "skutek": "Znak w wariancie jasnym na przezroczystym tle staje się niewidoczny. Stąd PNG na białym polu z widocznym marginesem."},
+  {"co": "Blokowanie obrazów przy pierwszym otwarciu", "gdzie": "wszystkie programy domyślnie",
+   "skutek": "Podpis musi być zrozumiały bez obrazu. Tekst niesie wszystkie dane, obraz tylko znak."}
+ ],
+ "pola": [
+  {"pole": "Imię i nazwisko", "stopien": 15, "waga": 600, "barwa": "atrament", "obowiazkowe": true},
+  {"pole": "Funkcja", "stopien": 13, "waga": 400, "barwa": "tekst2", "obowiazkowe": true},
+  {"pole": "Adres elektroniczny", "stopien": 13, "waga": 400, "barwa": "zieleń 700", "obowiazkowe": true},
+  {"pole": "Telefon", "stopien": 13, "waga": 400, "barwa": "tekst2", "obowiazkowe": false},
+  {"pole": "Adres serwisu", "stopien": 13, "waga": 500, "barwa": "złoto 700", "obowiazkowe": true},
+  {"pole": "Klauzula informacyjna", "stopien": 11, "waga": 400, "barwa": "tekst3", "obowiazkowe": true}
+ ],
+ "czego_nie_ma": [
+  {"co": "Obrazu z tekstem", "dlaczego": "Przy zablokowanych obrazach znika nazwisko i telefon. Tekst jest tekstem."},
+  {"co": "Odnośników do mediów społecznościowych jako ikon bez podpisu", "dlaczego": "Ikona bez nazwy dostępnej to dla czytnika ekranu pusty odnośnik."},
+  {"co": "Cytatu, sentencji ani hasła", "dlaczego": "Podpis to dane kontaktowe. Wszystko poza nimi wydłuża każdy wątek o kolejne wiersze."},
+  {"co": "Piksela śledzącego", "dlaczego": "Podpis nie jest narzędziem analitycznym."},
+  {"co": "Prośby o niedrukowanie wiadomości", "dlaczego": "Nie wpływa na zachowanie odbiorcy, a zajmuje dwa wiersze w każdym wątku."},
+  {"co": "Rozbudowanej klauzuli poufności", "dlaczego": "Jedno zdanie wystarcza. Dłuższe i tak nikt nie czyta, a wydłuża każdą odpowiedź."}
+ ],
+ "zasady": [
+  "Podpis mieści się w pięciu wierszach plus klauzula. Każdy dodatkowy wiersz mnoży się przez liczbę wiadomości w wątku.",
+  "Wszystkie dane są tekstem. Obraz niesie wyłącznie znak i jest nadmiarowy.",
+  "Znak idzie jako PNG w podwójnej rozdzielczości, z podaną szerokością wyświetlania — inaczej w programach o wysokiej gęstości pikseli jest rozmyty.",
+  "Znak stoi na białym polu z widocznym marginesem, żeby przetrwał odwracanie barw w trybie ciemnym.",
+  "Adres elektroniczny i telefon są odnośnikami, ale ich treścią jest pełny adres i pełny numer — nie słowo „tutaj”.",
+  "Odpowiedź w wątku nie powtarza podpisu w pełnej postaci. Drugi i kolejny raz wystarczy imię i nazwisko."
+ ]
+}

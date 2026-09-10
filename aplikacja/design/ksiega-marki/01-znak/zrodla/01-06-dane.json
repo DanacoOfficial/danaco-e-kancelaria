@@ -1,0 +1,33 @@
+{
+ "zasada": "W druku jednobarwnym i w tłoczeniu o czytelności decyduje nie grubość kreski, tylko najwęższy prześwit między kreskami. Farba się rozlewa, a matryca tłocząca ma promień krawędzi — oba zjawiska zamykają prześwit, zanim zniknie linia.",
+ "techniki": [
+  {"nazwa": "Offset jednobarwny", "minimum_mm": 8, "przyrost": "0,10–0,15 mm na stronę",
+   "wariant": "mono-czarny", "uwaga": "Podłoże niepowlekane rozlewa farbę mocniej niż powlekane. Przy 8 mm prześwit wynosi 0,214 mm i mieści się w zapasie."},
+  {"nazwa": "Sitodruk", "minimum_mm": 14, "przyrost": "0,20–0,30 mm",
+   "wariant": "mono-czarny lub mono-biały", "uwaga": "Oczko sita ogranicza najcieńszą kreskę. Poniżej 14 mm obrys zlewa się z literą."},
+  {"nazwa": "Tłoczenie bezbarwne", "minimum_mm": 12, "przyrost": "promień krawędzi 0,15 mm",
+   "wariant": "obrys bez wypełnienia", "uwaga": "Matryca nie odwzorowuje krawędzi ostrej. Prześwit 0,322 mm przy 12 mm to dwukrotność promienia."},
+  {"nazwa": "Grawer laserowy", "minimum_mm": 10, "przyrost": "szerokość wiązki 0,05 mm",
+   "wariant": "mono-czarny", "uwaga": "Najdokładniejsza z technik przestrzennych. Ograniczeniem jest materiał, nie rysunek."},
+  {"nazwa": "Haft", "minimum_mm": 20, "przyrost": "ścieg 0,4 mm",
+   "wariant": "mono-biały na ciemnym", "uwaga": "Poniżej 20 mm prześwit między obrysem a literą zamyka jeden ścieg."},
+  {"nazwa": "Tłoczenie folią", "minimum_mm": 14, "przyrost": "0,20 mm",
+   "wariant": "mono-czarny", "uwaga": "Folia przenosi się szerzej niż matryca. Wersja z wypełnieniem, nie z obrysem."}
+ ],
+ "warianty": [
+  {"nazwa": "mono-czarny", "kiedy": "Druk jednobarwny na jasnym podłożu, faks, kopia, pieczęć.",
+   "uwaga": "Rama, litera „e” i litera „k” w jednej barwie. Rozróżnienie barwne znika — znak trzyma się rysunkiem."},
+  {"nazwa": "mono-biały", "kiedy": "Nadruk na ciemnym materiale, haft, wytłoczenie w ciemnym podłożu.",
+   "uwaga": "Ta sama geometria. Przy nadruku na tkaninie prześwit rośnie o grubość włókna."},
+  {"nazwa": "obrys bez wypełnienia", "kiedy": "Tłoczenie bezbarwne, grawer, matryca.",
+   "uwaga": "Litery zamieniają się w kontur o tej samej grubości co rama. Wariant wytwarzany osobno."}
+ ],
+ "zasady": [
+  "Wielkość minimalna wynika z najwęższego prześwitu, nie z wysokości litery. Prześwit zamyka się pierwszy.",
+  "Każda technika ma własne minimum. Jedna liczba dla wszystkich technik jest zawsze albo za ostrożna, albo błędna.",
+  "Poniżej minimum nie zmniejsza się znaku — zmienia się technikę albo rezygnuje ze znaku na tym nośniku.",
+  "Wariant jednobarwny nie jest wariantem barwnym pozbawionym barwy. To osobny plik, sprawdzony osobno.",
+  "Przy tłoczeniu i grawerze obowiązuje wariant konturowy: wypełnione litery w tłoczeniu zlewają się w plamę.",
+  "Znak jednobarwny nie dostaje obwódki, cienia ani konturu pomocniczego, żeby „lepiej wyszedł”. Jeśli nie wychodzi, jest za mały."
+ ]
+}

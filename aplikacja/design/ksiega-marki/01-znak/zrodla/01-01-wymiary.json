@@ -1,0 +1,88 @@
+{
+ "szerokosc_znaku_w_jednostkach": 50.2,
+ "obrys": 2.2,
+ "udzial_obrysu": 4.38,
+ "udzial_litery_e": 28.61,
+ "udzial_litery_k": 50.96,
+ "margines_wewnetrzny": {
+  "lewy": 10.1,
+  "prawy": 10.11,
+  "udzial": 20.1
+ },
+ "wysrodkowanie": {
+  "srodek_liter": [
+   31.99,
+   32.0
+  ],
+  "srodek_ramy": [
+   32.0,
+   32.0
+  ],
+  "odchylka_x": 0.005,
+  "odchylka_y": 0.0
+ },
+ "przewyzszenie_litery_e": 0.42,
+ "pole_ochronne": {
+  "regula": "Pole ochronne równa się marginesowi wewnętrznemu znaku.",
+  "jednostek": 10.1,
+  "udzial_szerokosci": 20.1
+ },
+ "minima": [
+  {
+   "zastosowanie": "Ekran — minimum bezwzględne",
+   "jednostka": "px",
+   "wielkosc": 22.82,
+   "obrys": 1.0,
+   "litera_e": 6.53,
+   "uwaga": "Obrys schodzi do 1 px. Poniżej rama zanika przy zaokrągleniu do piksela."
+  },
+  {
+   "zastosowanie": "Ekran — minimum zalecane",
+   "jednostka": "px",
+   "wielkosc": 32,
+   "obrys": 1.4,
+   "litera_e": 9.15,
+   "uwaga": "Obrys 1,4 px, litera „e” powyżej 9 px. Wielkość dla paska nawigacji."
+  },
+  {
+   "zastosowanie": "Ekran — ikona aplikacji",
+   "jednostka": "px",
+   "wielkosc": 48,
+   "obrys": 2.1,
+   "litera_e": 13.73,
+   "uwaga": "Znak w polu dotykowym 48 px, bez kafla pod spodem."
+  },
+  {
+   "zastosowanie": "Druk offsetowy — minimum",
+   "jednostka": "mm",
+   "wielkosc": 8.0,
+   "obrys": 0.35,
+   "litera_e": 2.29,
+   "uwaga": "Granicę wyznacza najwęższy prześwit w znaku (1,345 jednostki), nie wysokość litery. Przy 8 mm prześwit ma 0,214 mm — patrz rozdział 1.6."
+  },
+  {
+   "zastosowanie": "Druk offsetowy — zalecane",
+   "jednostka": "mm",
+   "wielkosc": 8,
+   "obrys": 0.35,
+   "litera_e": 2.29,
+   "uwaga": "Obrys 0,35 mm, bezpieczny przy każdym podłożu."
+  },
+  {
+   "zastosowanie": "Tłoczenie i grawer",
+   "jednostka": "mm",
+   "wielkosc": 12,
+   "obrys": 0.53,
+   "litera_e": 3.43,
+   "uwaga": "Obrys 0,53 mm — minimum dla matrycy tłoczącej."
+  },
+  {
+   "zastosowanie": "Haft",
+   "jednostka": "mm",
+   "wielkosc": 20,
+   "obrys": 0.88,
+   "litera_e": 5.72,
+   "uwaga": "Obrys 0,88 mm — poniżej tego ścieg zlewa ramę z literą."
+  }
+ ]
+}

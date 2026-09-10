@@ -1,0 +1,268 @@
+<!doctype html><html lang="pl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Grafika informacyjna</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{--krem:#F3F1EB;--biel:#fff;--pow2:#F8F7F3;--atrament:#0C1F14;--zielen700:#1A4D2E;
+--zielen600:#2D6B48;--zielen400:#4FA87D;--zloto:#AE8A38;--zlotoC:#8C6F2D;--zlotoT:#6E5724;
+--zlotoJ:#EAD79B;--linia:#E8E5DD;--linia2:#D9D6CC;--grafika:#8E8A7E;
+--tekst2:#4A5C52;--tekst3:#5F7168;--blad:#C4392A;--ui:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+--display:"Cormorant Garamond",Georgia,"Times New Roman",serif;
+--mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,monospace}
+*{box-sizing:border-box;margin:0}
+body{background:var(--krem);color:var(--atrament);font-family:var(--ui);font-size:16px;line-height:24px;}
+.owij{max-width:1080px;margin:0 auto;padding:48px 28px 96px}
+h1{font-family:var(--display);font-size:clamp(32px,24.00px + 2.222vw,48px);line-height:clamp(40px,24.00px + 2.593vw,56px);overflow-wrap:break-word;font-weight:600;letter-spacing:-.02em;text-wrap:balance}
+h2{font-family:var(--display);font-size:clamp(20px,14.00px + 1.667vw,32px);line-height:clamp(32px,14.00px + 2.083vw,40px);overflow-wrap:break-word;font-weight:600;text-wrap:balance}
+h3{font-family:var(--display);font-size:25px;line-height:32px;font-weight:600;}
+.nad{font-family:var(--mono);font-size:11px;line-height:16px;font-weight:500;letter-spacing:0.16em;text-transform:uppercase;color:var(--zlotoT)}
+.lead{max-width:68ch;color:var(--tekst2);margin-top:12px;font-size:20px;line-height:32px;}
+section{margin-block-start:46px;border-top:1px solid var(--linia);padding-block-start:26px}
+code{font-family:var(--mono);font-size:13px;line-height:20px;color:var(--tekst3)}
+.mono{font-family:var(--mono);font-size:13px;line-height:20px;font-variant-numeric:tabular-nums}
+table{border-collapse:collapse;width:100%;margin-top:20px;font-size:13px;line-height:20px;background:var(--biel)}
+th,td{text-align:left;padding:11px;border-bottom:1px solid var(--linia);vertical-align:top}
+th{font-family:var(--mono);font-size:11px;line-height:16px;font-weight:500;letter-spacing:0.16em;text-transform:uppercase;color:var(--tekst3)}
+td.zle{color:var(--blad);font-weight:600}
+td.dobra-t{color:var(--zielen700);font-weight:600}
+.przewin{overflow-x:auto}
+.karty{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,232px),1fr));margin-top:22px}
+.karta{background:var(--biel);border:1px solid var(--linia);border-radius:16px;padding:22px}
+.karta .glowa{font-family:var(--mono);font-size:11px;line-height:16px;font-weight:500;letter-spacing:0.16em;text-transform:uppercase;
+  color:var(--tekst3);margin-bottom:10px}
+.karta .liczba{font-family:var(--display);font-size:clamp(25px,17.50px + 2.083vw,40px);line-height:clamp(32px,17.50px + 2.292vw,44px);overflow-wrap:break-word;font-weight:600;
+  font-variant-numeric:tabular-nums}
+.karta .liczba.zla{color:var(--blad)}
+.karta p{font-size:13px;line-height:20px;color:var(--tekst2);margin-top:8px}
+.uwaga{background:var(--biel);border-left:3px solid var(--zlotoC);padding:18px 20px;margin-top:20px;
+  font-size:16px;line-height:24px;color:var(--tekst2)}
+.uwaga--blad{border-left-color:var(--blad)}
+.blok-css{background:var(--atrament);color:var(--krem);border-radius:16px;padding:24px 26px;margin-top:22px}
+.blok-css pre{font-family:var(--mono);font-size:13px;line-height:20px;margin:0;
+  color:rgba(243,241,235,.9);overflow-x:auto}
+.blok-css .stopka{display:flex;gap:10px;align-items:center;margin-top:18px;padding-top:16px;
+  border-top:1px solid rgba(243,241,235,.14);font-size:13px;line-height:20px;color:rgba(243,241,235,.62)}
+ol.zasady{margin:22px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:10px;
+  max-width:74ch;color:var(--tekst2);font-size:16px;line-height:24px;}
+
+.rys{width:100%;height:auto;display:block}
+.plansza{background:var(--biel);border:1px solid var(--linia);border-radius:16px;
+  padding:26px 24px;margin-top:22px}
+.plansza--ciemna{background:var(--atrament)}
+.plansza--ciemna .rys text{fill:#F3F1EB}
+.plansza-e{font-family:var(--mono);font-size:9.5px;letter-spacing:.13em;text-transform:uppercase;
+  color:var(--tekst3);margin-bottom:16px}
+.plansza-p{font-size:12.5px;color:var(--tekst2);margin-top:14px;line-height:1.5;max-width:72ch}
+.dwie{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));
+  margin-top:22px}
+.zasady-siatka{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));
+  margin-top:22px}
+.zas{background:var(--biel);border:1px solid var(--linia);border-radius:14px;padding:18px 20px;
+  display:grid;gap:6px}
+.zas b{font-size:14px}
+.zas span{font-size:13px;color:var(--tekst2);line-height:1.5}
+.szara{color:var(--tekst3);font-size:13px}
+.szarosc{filter:grayscale(1)}
+</style></head><body><div class="owij">
+
+<div class="nad">Rozdział V · 5.2 — szkic roboczy</div>
+<h1>Grafika informacyjna</h1>
+<p class="lead">Produkt sprzedaje jedną rzecz: zrozumienie własnej sytuacji prawnej. Termin,
+podstawa, waga argumentu i koszt to cztery wielkości, które trzeba pokazać tak, żeby dało się
+je pojąć w kilka sekund — i żeby dało się je wydrukować, przeczytać czytnikiem ekranu
+i odczytać bez rozróżniania barw.</p>
+
+<div class="uwaga">Wszystkie liczby i podstawy prawne pochodzą ze strony /przyklad-analizy serwisu e-kancelaria.app, odczytanej 3 września 2026. Rozdział nie wprowadza własnych ustaleń prawnych — pokazuje, jak rysować te, które produkt już podaje.</div>
+
+<section>
+<div class="nad">Oś terminu</div><h2>Licznik bez daty jest niekompletny</h2>
+<div class="plansza">
+  <div class="plansza-e">rysunek podstawowy · tło jasne</div>
+  <svg viewBox="0 0 560 132" class="rys" role="img"
+  aria-label="Oś terminu: 14 dni od doręczenia 12.04.2026 do upływu 26.04.2026. Dziś 24.04.2026, pozostały 2 dni.">
+  <line x1="34" y1="62" x2="526" y2="62" stroke="#D9D6CC" stroke-width="8"
+    stroke-linecap="round"/>
+  <line x1="34" y1="62" x2="455.7" y2="62" stroke="#C4392A" stroke-width="8"
+    stroke-linecap="round"/>
+  <line x1="34" y1="49" x2="34" y2="75" stroke="#5F7168" stroke-width="1.5"/>
+  <line x1="526" y1="49" x2="526" y2="75" stroke="#C4392A"
+    stroke-width="2.5"/>
+  <circle cx="455.7" cy="62" r="7" fill="#fff" stroke="#C4392A" stroke-width="3"/>
+  <text x="34" y="38" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#5F7168">DORĘCZENIE</text>
+  <text x="34" y="92" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="13" fill="#0C1F14">12.04.2026</text>
+  <text x="526" y="38" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#C4392A"
+    text-anchor="end">UPŁYW TERMINU</text>
+  <text x="526" y="92" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="13" font-weight="600" fill="#C4392A"
+    text-anchor="end">26.04.2026</text>
+  <text x="455.7" y="108" font-family="JetBrains Mono, monospace" font-size="10" fill="#5F7168"
+    text-anchor="middle">DZIŚ 24.04.2026</text>
+  <text x="280" y="20" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="13" font-weight="600" fill="#0C1F14"
+    text-anchor="middle">Sprzeciw od nakazu zapłaty · 14 dni · art. 503 § 1 KPC</text>
+  <text x="280" y="126" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="12.5" fill="#C4392A"
+    text-anchor="middle">Pozostały 2 dni</text>
+</svg>
+  <p class="plansza-p">Trzy punkty: doręczenie, dziś, upływ. Wypełniona część osi pokazuje,
+  ile czasu minęło; barwa zmienia się na ostrzegawczą, gdy zostają trzy dni albo mniej —
+  ale samo „pozostały 2 dni” stoi też słowami, a data upływu jest zawsze
+  widoczna.</p>
+</div>
+<div class="plansza plansza--ciemna">
+  <div class="plansza-e" style="color:rgba(243,241,235,.55)">ten sam rysunek · tło atramentowe</div>
+  <svg viewBox="0 0 560 132" class="rys" role="img"
+  aria-label="Oś terminu: 14 dni od doręczenia 12.04.2026 do upływu 26.04.2026. Dziś 24.04.2026, pozostały 2 dni.">
+  <line x1="34" y1="62" x2="526" y2="62" stroke="#D9D6CC" stroke-width="8"
+    stroke-linecap="round"/>
+  <line x1="34" y1="62" x2="455.7" y2="62" stroke="#C4392A" stroke-width="8"
+    stroke-linecap="round"/>
+  <line x1="34" y1="49" x2="34" y2="75" stroke="#5F7168" stroke-width="1.5"/>
+  <line x1="526" y1="49" x2="526" y2="75" stroke="#C4392A"
+    stroke-width="2.5"/>
+  <circle cx="455.7" cy="62" r="7" fill="#fff" stroke="#C4392A" stroke-width="3"/>
+  <text x="34" y="38" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#5F7168">DORĘCZENIE</text>
+  <text x="34" y="92" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="13" fill="#0C1F14">12.04.2026</text>
+  <text x="526" y="38" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#C4392A"
+    text-anchor="end">UPŁYW TERMINU</text>
+  <text x="526" y="92" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="13" font-weight="600" fill="#C4392A"
+    text-anchor="end">26.04.2026</text>
+  <text x="455.7" y="108" font-family="JetBrains Mono, monospace" font-size="10" fill="#5F7168"
+    text-anchor="middle">DZIŚ 24.04.2026</text>
+  <text x="280" y="20" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="13" font-weight="600" fill="#0C1F14"
+    text-anchor="middle">Sprzeciw od nakazu zapłaty · 14 dni · art. 503 § 1 KPC</text>
+  <text x="280" y="126" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="12.5" fill="#C4392A"
+    text-anchor="middle">Pozostały 2 dni</text>
+</svg>
+</div>
+<div class="dwie">
+  <div class="plansza"><div class="plansza-e">próba druku jednobarwnego</div>
+    <div class="szarosc"><svg viewBox="0 0 560 132" class="rys" role="img"
+  aria-label="Oś terminu: 14 dni od doręczenia 12.04.2026 do upływu 26.04.2026. Dziś 24.04.2026, pozostały 2 dni.">
+  <line x1="34" y1="62" x2="526" y2="62" stroke="#D9D6CC" stroke-width="8"
+    stroke-linecap="round"/>
+  <line x1="34" y1="62" x2="455.7" y2="62" stroke="#C4392A" stroke-width="8"
+    stroke-linecap="round"/>
+  <line x1="34" y1="49" x2="34" y2="75" stroke="#5F7168" stroke-width="1.5"/>
+  <line x1="526" y1="49" x2="526" y2="75" stroke="#C4392A"
+    stroke-width="2.5"/>
+  <circle cx="455.7" cy="62" r="7" fill="#fff" stroke="#C4392A" stroke-width="3"/>
+  <text x="34" y="38" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#5F7168">DORĘCZENIE</text>
+  <text x="34" y="92" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="13" fill="#0C1F14">12.04.2026</text>
+  <text x="526" y="38" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#C4392A"
+    text-anchor="end">UPŁYW TERMINU</text>
+  <text x="526" y="92" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="13" font-weight="600" fill="#C4392A"
+    text-anchor="end">26.04.2026</text>
+  <text x="455.7" y="108" font-family="JetBrains Mono, monospace" font-size="10" fill="#5F7168"
+    text-anchor="middle">DZIŚ 24.04.2026</text>
+  <text x="280" y="20" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="13" font-weight="600" fill="#0C1F14"
+    text-anchor="middle">Sprzeciw od nakazu zapłaty · 14 dni · art. 503 § 1 KPC</text>
+  <text x="280" y="126" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="12.5" fill="#C4392A"
+    text-anchor="middle">Pozostały 2 dni</text>
+</svg></div>
+    <p class="plansza-p">Rysunek zachowuje sens po odjęciu barwy: pozostaje kształt osi,
+    położenie znacznika i liczba wypisana słowami.</p></div>
+  <div class="plansza"><div class="plansza-e">co czyta czytnik ekranu</div>
+    <p style="font-size:14px;line-height:1.6;color:var(--tekst2);margin-top:8px">
+    „Oś terminu: 14 dni od doręczenia 12.04.2026 do upływu 26.04.2026.
+    Dziś 24.04.2026, pozostały 2 dni.”</p>
+    <p class="plansza-p">Tekst zastępczy nie mówi „wykres”. Mówi to samo, co widzi
+    patrzący — z liczbami.</p></div>
+</div>
+</section>
+
+<section>
+<div class="nad">Oś biegu</div><h2>Siedem lat po upływie terminu</h2>
+<div class="plansza">
+  <div class="plansza-e">wiele zdarzeń, dwa okresy</div>
+  <svg viewBox="0 0 560 196" class="rys" role="img" aria-label="Oś biegu przedawnienia: 3 lata od 2016, upływ w 2019, pozew w 2026 — 7 lat po upływie terminu.">
+  <rect x="40" y="91" width="144.0" height="10" rx="5" fill="#2D6B48" opacity=".22"/>
+  <rect x="184.0" y="91" width="336.0" height="10" rx="5"
+    fill="#C4392A" opacity=".14"/>
+  <line x1="40" y1="96" x2="520" y2="96" stroke="#D9D6CC" stroke-width="1"/>
+  <line x1="40.0" y1="72" x2="40.0" y2="84" stroke="#2D6B48" stroke-width="1" opacity=".45"/><circle cx="40.0" cy="96" r="6" fill="#fff" stroke="#2D6B48" stroke-width="3"/><text x="40.0" y="72" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="12" fill="#0C1F14" text-anchor="start">2016</text><text x="40.0" y="58" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#2D6B48" text-anchor="start">WYMAGALNOŚĆ RATY</text><line x1="136.0" y1="108" x2="136.0" y2="114" stroke="#AE8A38" stroke-width="1" opacity=".45"/><circle cx="136.0" cy="96" r="6" fill="#fff" stroke="#AE8A38" stroke-width="3"/><text x="136.0" y="126" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="12" fill="#0C1F14" text-anchor="middle">2018</text><text x="136.0" y="140" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#6E5724" text-anchor="middle">CESJA WIERZYTELNOŚCI</text><line x1="184.0" y1="44" x2="184.0" y2="84" stroke="#C4392A" stroke-width="1" opacity=".45"/><rect x="179.0" y="86" width="10" height="20" rx="2" fill="#C4392A"/><text x="184.0" y="44" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="12" fill="#0C1F14" text-anchor="middle">2019</text><text x="184.0" y="30" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#C4392A" text-anchor="middle">UPŁYW TERMINU 3 LAT</text><line x1="520.0" y1="72" x2="520.0" y2="84" stroke="#5F7168" stroke-width="1" opacity=".45"/><circle cx="520.0" cy="96" r="6" fill="#fff" stroke="#5F7168" stroke-width="3"/><text x="520.0" y="72" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="12" fill="#0C1F14" text-anchor="end">2026</text><text x="520.0" y="58" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#5F7168" text-anchor="end">POZEW</text>
+  <text x="112" y="188" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#2D6B48"
+    text-anchor="middle">TERMIN BIEGNIE · 3 LATA</text>
+  <text x="352" y="188" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#C4392A"
+    text-anchor="middle">PO UPŁYWIE</text>
+  <text x="280" y="20" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="13" font-weight="600" fill="#0C1F14"
+    text-anchor="middle">Bieg przedawnienia roszczenia · art. 118 KC w zw. z art. 120 § 1 KC</text>
+</svg>
+  <p class="plansza-p">Termin liczony od wymagalności; przerwanie biegu następuje w przypadkach z art. 123 § 1 KC. Okres, w którym termin
+  biegnie, i okres po upływie mają różne wypełnienie tła — a dodatkowo podpisy pod osią,
+  bo różnica nasycenia znika w druku.</p>
+</div>
+<div class="przewin"><table>
+<tr><th>Rok</th><th>Zdarzenie</th><th>Uwaga</th></tr>
+<tr><td class="mono">2016</td><td>Wymagalność raty</td><td>—</td></tr><tr><td class="mono">2018</td><td>Cesja wierzytelności</td><td>art. 509 § 1 KC — cesja nie przerywa biegu</td></tr><tr><td class="mono">2019</td><td>Upływ terminu 3 lat</td><td>—</td></tr><tr><td class="mono">2026</td><td>Pozew</td><td>siedem lat po upływie</td></tr>
+</table></div>
+<p class="podpis" style="font-size:12.5px;color:var(--tekst3);margin-top:10px">
+Każdy rysunek ma pod sobą tę samą treść w tabeli. Nie jest to powtórzenie — to jedyna postać,
+z której da się skopiować liczbę.</p>
+</section>
+
+<section>
+<div class="nad">Waga argumentów</div><h2>Trzy sposoby zapisania jednej wielkości</h2>
+<div class="plansza">
+  <div class="plansza-e">barwa, liczba pól i podpis — każde wystarczy osobno</div>
+  <svg viewBox="0 0 560 210" class="rys" role="img" aria-label="Waga argumentów: Roszczenie przedawnione — silny; Brak dowodu zawiadomienia o cesji — silny; Ciężar dowodu po stronie powoda — średni; Braki formalne pozwu — formalny">
+  <text x="0" y="14" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#5F7168">ARGUMENT I PODSTAWA</text>
+  <text x="560" y="14" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#5F7168" text-anchor="end">WAGA</text>
+  <text x="0" y="46" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="13.5" fill="#0C1F14">Roszczenie przedawnione</text><text x="0" y="62" font-family="JetBrains Mono, monospace" font-size="10" fill="#6E5724">art. 118 KC</text><rect x="392" y="36" width="11" height="11" rx="2" fill="#2D6B48" stroke="#2D6B48" stroke-width="1.2"/><rect x="407" y="36" width="11" height="11" rx="2" fill="#2D6B48" stroke="#2D6B48" stroke-width="1.2"/><rect x="422" y="36" width="11" height="11" rx="2" fill="#2D6B48" stroke="#2D6B48" stroke-width="1.2"/><text x="443" y="46" font-family="JetBrains Mono, monospace" font-size="10" fill="#2D6B48">SILNY</text><line x1="0" y1="70" x2="560" y2="70" stroke="#E8E5DD" stroke-width="1"/><text x="0" y="90" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="13.5" fill="#0C1F14">Brak dowodu zawiadomienia o cesji</text><text x="0" y="106" font-family="JetBrains Mono, monospace" font-size="10" fill="#6E5724">art. 512 KC</text><rect x="392" y="80" width="11" height="11" rx="2" fill="#2D6B48" stroke="#2D6B48" stroke-width="1.2"/><rect x="407" y="80" width="11" height="11" rx="2" fill="#2D6B48" stroke="#2D6B48" stroke-width="1.2"/><rect x="422" y="80" width="11" height="11" rx="2" fill="#2D6B48" stroke="#2D6B48" stroke-width="1.2"/><text x="443" y="90" font-family="JetBrains Mono, monospace" font-size="10" fill="#2D6B48">SILNY</text><line x1="0" y1="114" x2="560" y2="114" stroke="#E8E5DD" stroke-width="1"/><text x="0" y="134" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="13.5" fill="#0C1F14">Ciężar dowodu po stronie powoda</text><text x="0" y="150" font-family="JetBrains Mono, monospace" font-size="10" fill="#6E5724">art. 6 KC</text><rect x="392" y="124" width="11" height="11" rx="2" fill="#AE8A38" stroke="#AE8A38" stroke-width="1.2"/><rect x="407" y="124" width="11" height="11" rx="2" fill="#AE8A38" stroke="#AE8A38" stroke-width="1.2"/><rect x="422" y="124" width="11" height="11" rx="2" fill="#fff" stroke="#AE8A38" stroke-width="1.2"/><text x="443" y="134" font-family="JetBrains Mono, monospace" font-size="10" fill="#6E5724">ŚREDNI</text><line x1="0" y1="158" x2="560" y2="158" stroke="#E8E5DD" stroke-width="1"/><text x="0" y="178" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="13.5" fill="#0C1F14">Braki formalne pozwu</text><text x="0" y="194" font-family="JetBrains Mono, monospace" font-size="10" fill="#6E5724">art. 128 § 1 KPC</text><rect x="392" y="168" width="11" height="11" rx="2" fill="#5F7168" stroke="#5F7168" stroke-width="1.2"/><rect x="407" y="168" width="11" height="11" rx="2" fill="#fff" stroke="#5F7168" stroke-width="1.2"/><rect x="422" y="168" width="11" height="11" rx="2" fill="#fff" stroke="#5F7168" stroke-width="1.2"/><text x="443" y="178" font-family="JetBrains Mono, monospace" font-size="10" fill="#4A5C52">FORMALNY</text><line x1="0" y1="202" x2="560" y2="202" stroke="#E8E5DD" stroke-width="1"/>
+</svg>
+  <p class="plansza-p">To jest wprost odpowiedź na wytyczną 1.4.1: barwa nie może być jedynym
+  nośnikiem znaczenia. Trzy wypełnione pola to argument silny, jedno — formalny; obok stoi
+  słowo. Osoba nierozróżniająca zieleni i złota czyta ten rysunek bez straty.</p>
+</div>
+<div class="dwie">
+  <div class="plansza"><div class="plansza-e">próba druku jednobarwnego</div>
+    <div class="szarosc"><svg viewBox="0 0 560 122" class="rys" role="img" aria-label="Waga argumentów: Roszczenie przedawnione — silny; Brak dowodu zawiadomienia o cesji — silny">
+  <text x="0" y="14" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#5F7168">ARGUMENT I PODSTAWA</text>
+  <text x="560" y="14" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#5F7168" text-anchor="end">WAGA</text>
+  <text x="0" y="46" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="13.5" fill="#0C1F14">Roszczenie przedawnione</text><text x="0" y="62" font-family="JetBrains Mono, monospace" font-size="10" fill="#6E5724">art. 118 KC</text><rect x="392" y="36" width="11" height="11" rx="2" fill="#2D6B48" stroke="#2D6B48" stroke-width="1.2"/><rect x="407" y="36" width="11" height="11" rx="2" fill="#2D6B48" stroke="#2D6B48" stroke-width="1.2"/><rect x="422" y="36" width="11" height="11" rx="2" fill="#2D6B48" stroke="#2D6B48" stroke-width="1.2"/><text x="443" y="46" font-family="JetBrains Mono, monospace" font-size="10" fill="#2D6B48">SILNY</text><line x1="0" y1="70" x2="560" y2="70" stroke="#E8E5DD" stroke-width="1"/><text x="0" y="90" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="13.5" fill="#0C1F14">Brak dowodu zawiadomienia o cesji</text><text x="0" y="106" font-family="JetBrains Mono, monospace" font-size="10" fill="#6E5724">art. 512 KC</text><rect x="392" y="80" width="11" height="11" rx="2" fill="#2D6B48" stroke="#2D6B48" stroke-width="1.2"/><rect x="407" y="80" width="11" height="11" rx="2" fill="#2D6B48" stroke="#2D6B48" stroke-width="1.2"/><rect x="422" y="80" width="11" height="11" rx="2" fill="#2D6B48" stroke="#2D6B48" stroke-width="1.2"/><text x="443" y="90" font-family="JetBrains Mono, monospace" font-size="10" fill="#2D6B48">SILNY</text><line x1="0" y1="114" x2="560" y2="114" stroke="#E8E5DD" stroke-width="1"/>
+</svg></div></div>
+  <div class="plansza"><div class="plansza-e">te same dane w tabeli</div>
+    <div class="przewin"><table style="margin-top:8px">
+    <tr><th>Teza</th><th>Podstawa</th><th>Waga</th></tr>
+    <tr><td>Roszczenie przedawnione</td><td class="mono">art. 118 KC</td><td class="mono">silny</td></tr><tr><td>Brak dowodu zawiadomienia o cesji</td><td class="mono">art. 512 KC</td><td class="mono">silny</td></tr><tr><td>Ciężar dowodu po stronie powoda</td><td class="mono">art. 6 KC</td><td class="mono">średni</td></tr><tr><td>Braki formalne pozwu</td><td class="mono">art. 128 § 1 KPC</td><td class="mono">formalny</td></tr>
+    </table></div></div>
+</div>
+</section>
+
+<section>
+<div class="nad">Porównanie</div><h2>Cztery wielkości, jedna jednostka</h2>
+<div class="plansza">
+  <div class="plansza-e">słupki poziome z odniesieniem</div>
+  <svg viewBox="0 0 560 190" class="rys" role="img" aria-label="Porównanie kosztów: Kancelaria stacjonarna 500 zł; Pakiet Standard 179 zł; Pakiet Basic 99 zł; Demo 0 zł">
+  <text x="0" y="12" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#5F7168">KOSZT ANALIZY</text>
+  <text x="156" y="43" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="13" fill="#0C1F14" text-anchor="end">Kancelaria stacjonarna</text><rect x="168" y="30" width="332.0" height="18" rx="3" fill="#5F7168" opacity=".35"/><text x="508.0" y="43" font-family="JetBrains Mono, monospace" font-size="12" fill="#0C1F14">500 zł</text><text x="156" y="83" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="13" fill="#0C1F14" text-anchor="end">Pakiet Standard</text><rect x="168" y="70" width="118.9" height="18" rx="3" fill="#2D6B48" opacity="1"/><text x="294.9" y="83" font-family="JetBrains Mono, monospace" font-size="12" fill="#0C1F14">179 zł</text><text x="156" y="123" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="13" fill="#0C1F14" text-anchor="end">Pakiet Basic</text><rect x="168" y="110" width="65.7" height="18" rx="3" fill="#2D6B48" opacity="1"/><text x="241.7" y="123" font-family="JetBrains Mono, monospace" font-size="12" fill="#0C1F14">99 zł</text><text x="156" y="163" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="13" fill="#0C1F14" text-anchor="end">Demo</text><line x1="168" y1="159" x2="182" y2="159" stroke="#2D6B48" stroke-width="2.5" stroke-linecap="round"/><text x="196.0" y="163" font-family="JetBrains Mono, monospace" font-size="12" fill="#0C1F14">0 zł</text>
+</svg>
+  <p class="plansza-p">Wartość odniesienia — koszt kancelarii stacjonarnej — narysowana jest
+  słabszym wypełnieniem, bo nie jest ofertą. Zero ma własny znak: krótka kreska, nie brak słupka,
+  żeby nie dało się pomylić zera z brakiem danych (tablica IV · 4.11).</p>
+</div>
+</section>
+
+<section>
+<div class="nad">Repertuar</div><h2>Sześć typów rysunku i nic poza nimi</h2>
+<p class="lead">Zamknięty zestaw jest wart więcej niż swoboda: rysunek spoza listy wymaga wpisu
+do księgi, a to wymusza pytanie, czy naprawdę jest potrzebny.</p>
+<div class="przewin"><table>
+<tr><th>Typ</th><th>Kiedy</th><th>Przykłady w produkcie</th></tr>
+<tr><td><b>Oś terminu</b></td><td>Jedno zdarzenie z datą początku i końca.</td><td class="szara">Sprzeciw, odwołanie, apelacja, odstąpienie od umowy.</td></tr><tr><td><b>Oś biegu</b></td><td>Wiele zdarzeń rozłożonych w czasie, z podziałem na okresy.</td><td class="szara">Przedawnienie, historia sprawy, kolejne pisma w postępowaniu.</td></tr><tr><td><b>Waga argumentów</b></td><td>Lista pozycji z porządkiem ważności.</td><td class="szara">Podstawy sprzeciwu, mocne i słabe strony sprawy.</td></tr><tr><td><b>Porównanie wartości</b></td><td>Kilka wielkości tej samej jednostki, z odniesieniem.</td><td class="szara">Koszt, czas realizacji, kwota roszczenia wobec kosztów procesu.</td></tr><tr><td><b>Łańcuch podmiotów</b></td><td>Przepływ prawa albo obowiązku między stronami.</td><td class="szara">Cesja wierzytelności, droga pisma przez sąd.</td></tr><tr><td><b>Rozgałęzienie</b></td><td>Wybór z następstwami — co się stanie, jeśli.</td><td class="szara">Ścieżka po nakazie zapłaty: sprzeciw, ugoda, brak reakcji.</td></tr>
+</table></div>
+</section>
+
+<section>
+<div class="nad">Zasady</div><h2>Osiem reguł</h2>
+<div class="zasady-siatka"><div class="zas"><b>Rysunek powstaje z danych</b><span>Każdy rysunek w tym rozdziale renderuje się z pliku <code>dane.json</code>. Zmiana liczby zmienia rysunek — nie trzeba go przerysowywać, więc nie da się go zapomnieć.</span></div><div class="zas"><b>Barwa nie niesie znaczenia sama</b><span>Waga argumentu ma barwę, liczbę wypełnionych pól i podpis słowem. Wystarczy jedno z trzech, żeby zrozumieć rysunek.</span></div><div class="zas"><b>Termin ma zawsze datę</b><span>Sam licznik „pozostały 2 dni” nie mówi, do kiedy. Data i licznik stoją razem, bo użytkownik czyta pismo w środę, a działa w piątek.</span></div><div class="zas"><b>Jedna skala na rysunek</b><span>Bez dwóch osi, bez podwójnych jednostek, bez skali przerywanej. Rysunek, który wymaga wyjaśnienia skali, jest źle narysowany.</span></div><div class="zas"><b>Każdy rysunek ma tekst zastępczy</b><span>Nie „wykres”, tylko zdanie z liczbami: „14 dni od doręczenia 12.04.2026 do upływu 26.04.2026, pozostały 2 dni”.</span></div><div class="zas"><b>Liczba na rysunku, nie w legendzie</b><span>Podpis stoi przy tym, co opisuje. Legenda to koszt przenoszenia wzroku i pierwszy element, który znika przy druku jednobarwnym.</span></div><div class="zas"><b>Bez wykresu kołowego powyżej trzech części</b><span>Oko nie porównuje kątów. Cztery kategorie to słupki poziome z podpisami.</span></div><div class="zas"><b>Rysunek musi działać w druku jednobarwnym</b><span>Sprawdzenie: wydruk w skali szarości. Jeśli rysunek przestaje być czytelny, znaczenie niosła sama barwa.</span></div><div class="zas"><b>Podpisy nie nachodzą na siebie</b><span>Rozmieszczenie podpisów wylicza program: szacuje szerokość napisu i przydziela mu wolny pas nad albo pod osią, prowadząc kreskę do punktu. Podpis przesunięty ręcznie przestaje pasować przy pierwszej zmianie danych.</span></div><div class="zas"><b>Znak może być złoty, napis nie</b><span>Złoto 500 na bieli daje 3,23 : 1 — dość dla rysunku (próg 3 : 1), za mało dla tekstu (próg 4,5 : 1). Znacznik zostaje złoty, podpis schodzi do złota 700. To ta sama reguła, co przy znaku marki.</span></div></div>
+<div class="blok-css"><pre>python3 -c "import wykresy, json; \
+  d = json.load(open('dane.json')); print(wykresy.os_terminu(d['termin']))"
+
+# rysunki są funkcjami przyjmującymi dane:
+#   os_terminu(termin)            oś jednego terminu z datami
+#   bieg_przedawnienia(bieg)      oś wielu zdarzeń z podziałem na okresy
+#   waga_argumentow(lista)        lista z porządkiem ważności
+#   porownanie_kosztow(lista)     słupki poziome z wartością odniesienia</pre>
+<div class="stopka"><svg viewBox="4 4 56 56" width="26" height="26" style="flex:none" aria-hidden="true"><path d="M 11 8 H 53 A 3 3 0 0 1 56 11 V 53 A 3 3 0 0 1 53 56 H 11 A 3 3 0 0 1 8 53 V 11 A 3 3 0 0 1 11 8 Z" fill="none" stroke="#AE8A38" stroke-width="2.2" stroke-linejoin="round"/><path transform="translate(17.00,44.58)" d="M7.16 0.42Q4.87 0.42 3.26 -0.53Q1.66 -1.48 0.83 -3.05Q0 -4.62 0 -6.42Q0 -8.5 1.02 -10.2Q2.05 -11.89 3.85 -12.91Q5.64 -13.94 7.97 -13.94Q10.05 -13.94 11.31 -12.98Q12.56 -12.03 12.56 -9.88Q12.56 -9.42 12.49 -9.1Q12.42 -8.78 12.17 -8.78H8.78Q8.86 -10.8 8.4 -12.01Q7.94 -13.23 6.63 -13.23Q5.22 -13.23 4.39 -11.78Q3.56 -10.34 3.56 -7.94Q3.56 -5.89 4.2 -4.41Q4.83 -2.93 6.07 -2.12Q7.3 -1.31 9.1 -1.31Q10.16 -1.31 10.88 -1.57Q11.61 -1.83 12.49 -2.29Q12.56 -2.36 12.68 -2.22Q12.81 -2.08 12.74 -1.98Q11.43 -0.67 10.07 -0.12Q8.71 0.42 7.16 0.42ZM2.33 -8.75 2.29 -9.42 10.02 -9.56V-8.78Z" fill="#AE8A38"/><path transform="translate(29.36,44.58)" d="M0.73 0Q0.66 0 0.66 -0.21Q0.66 -0.42 0.73 -0.42Q1.83 -0.42 2.23 -0.93Q2.64 -1.45 2.64 -2.86V-20.78Q2.64 -21.98 2.43 -22.53Q2.22 -23.07 1.62 -23.07Q1.12 -23.07 0.28 -22.69Q0.17 -22.65 0.06 -22.86Q-0.04 -23.07 0.03 -23.11L5.18 -25.54Q5.28 -25.58 5.36 -25.58Q5.53 -25.58 5.73 -25.42Q5.92 -25.26 5.92 -25.12V-2.86Q5.92 -1.45 6.33 -0.93Q6.73 -0.42 7.83 -0.42Q7.97 -0.42 7.97 -0.21Q7.97 0 7.83 0Q7.12 0 6.22 -0.04Q5.32 -0.07 4.3 -0.07Q3.27 -0.07 2.36 -0.04Q1.44 0 0.73 0ZM9.62 0Q9.52 0 9.52 -0.21Q9.52 -0.42 9.62 -0.42Q10.58 -0.42 10.82 -0.85Q11.07 -1.27 10.61 -1.87L6.34 -7.34L8.74 -9.17L13.68 -2.86Q14.7 -1.55 15.64 -0.99Q16.57 -0.42 17.53 -0.42Q17.63 -0.42 17.63 -0.21Q17.63 0 17.53 0Q16.82 0 15.9 -0.04Q14.99 -0.07 13.96 -0.07Q12.55 -0.07 11.51 -0.04Q10.47 0 9.62 0ZM4.65 -5.26 4.44 -5.82 9.2 -10.41Q10.19 -11.32 10.1 -12.26Q10.01 -13.19 8.78 -13.19Q8.71 -13.19 8.71 -13.41Q8.71 -13.62 8.78 -13.62Q9.69 -13.62 10.63 -13.58Q11.56 -13.55 13.15 -13.55Q14.6 -13.55 15.46 -13.58Q16.33 -13.62 17.1 -13.62Q17.21 -13.62 17.21 -13.41Q17.21 -13.19 17.1 -13.19Q16.22 -13.19 15 -12.89Q13.79 -12.59 12.52 -11.94Q11.25 -11.29 10.12 -10.23Z" fill="#F3F1EB"/></svg><span>Rozdział 5.2 — rysunki wchodzą do wyniku analizy (6.3),
+do kreacji (7.1) i do stron lokalnych (7.2) z tego samego pliku.</span></div></div>
+</section>
+
+</div></body></html>

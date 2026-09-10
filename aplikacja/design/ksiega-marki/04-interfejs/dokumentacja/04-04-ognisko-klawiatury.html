@@ -1,0 +1,250 @@
+<!doctype html><html lang="pl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ognisko klawiatury i obsługa bez myszy</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{--krem:#F3F1EB;--biel:#fff;--pow2:#F8F7F3;--atrament:#0C1F14;--zielen700:#1A4D2E;
+--zielen600:#2D6B48;--zielen400:#4FA87D;--zloto:#AE8A38;--zlotoC:#8C6F2D;--zlotoT:#6E5724;
+--zlotoJ:#EAD79B;--linia:#E8E5DD;--linia2:#D9D6CC;--grafika:#8E8A7E;
+--tekst2:#4A5C52;--tekst3:#5F7168;--blad:#C4392A;--ui:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+--display:"Cormorant Garamond",Georgia,"Times New Roman",serif;
+--mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,monospace}
+*{box-sizing:border-box;margin:0}
+body{background:var(--krem);color:var(--atrament);font-family:var(--ui);font-size:16px;line-height:24px;}
+.owij{max-width:1080px;margin:0 auto;padding:48px 28px 96px}
+h1{font-family:var(--display);font-size:clamp(32px,24.00px + 2.222vw,48px);line-height:clamp(40px,24.00px + 2.593vw,56px);overflow-wrap:break-word;font-weight:600;letter-spacing:-.02em;text-wrap:balance}
+h2{font-family:var(--display);font-size:clamp(20px,14.00px + 1.667vw,32px);line-height:clamp(32px,14.00px + 2.083vw,40px);overflow-wrap:break-word;font-weight:600;text-wrap:balance}
+h3{font-family:var(--display);font-size:25px;line-height:32px;font-weight:600;}
+.nad{font-family:var(--mono);font-size:11px;line-height:16px;font-weight:500;letter-spacing:0.16em;text-transform:uppercase;color:var(--zlotoT)}
+.lead{max-width:68ch;color:var(--tekst2);margin-top:12px;font-size:20px;line-height:32px;}
+section{margin-block-start:46px;border-top:1px solid var(--linia);padding-block-start:26px}
+code{font-family:var(--mono);font-size:13px;line-height:20px;color:var(--tekst3)}
+.mono{font-family:var(--mono);font-size:13px;line-height:20px;font-variant-numeric:tabular-nums}
+table{border-collapse:collapse;width:100%;margin-top:20px;font-size:13px;line-height:20px;background:var(--biel)}
+th,td{text-align:left;padding:11px;border-bottom:1px solid var(--linia);vertical-align:top}
+th{font-family:var(--mono);font-size:11px;line-height:16px;font-weight:500;letter-spacing:0.16em;text-transform:uppercase;color:var(--tekst3)}
+td.zle{color:var(--blad);font-weight:600}
+td.dobra-t{color:var(--zielen700);font-weight:600}
+.przewin{overflow-x:auto}
+.karty{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,232px),1fr));margin-top:22px}
+.karta{background:var(--biel);border:1px solid var(--linia);border-radius:16px;padding:22px}
+.karta .glowa{font-family:var(--mono);font-size:11px;line-height:16px;font-weight:500;letter-spacing:0.16em;text-transform:uppercase;
+  color:var(--tekst3);margin-bottom:10px}
+.karta .liczba{font-family:var(--display);font-size:clamp(25px,17.50px + 2.083vw,40px);line-height:clamp(32px,17.50px + 2.292vw,44px);overflow-wrap:break-word;font-weight:600;
+  font-variant-numeric:tabular-nums}
+.karta .liczba.zla{color:var(--blad)}
+.karta p{font-size:13px;line-height:20px;color:var(--tekst2);margin-top:8px}
+.uwaga{background:var(--biel);border-left:3px solid var(--zlotoC);padding:18px 20px;margin-top:20px;
+  font-size:16px;line-height:24px;color:var(--tekst2)}
+.uwaga--blad{border-left-color:var(--blad)}
+.blok-css{background:var(--atrament);color:var(--krem);border-radius:16px;padding:24px 26px;margin-top:22px}
+.blok-css pre{font-family:var(--mono);font-size:13px;line-height:20px;margin:0;
+  color:rgba(243,241,235,.9);overflow-x:auto}
+.blok-css .stopka{display:flex;gap:10px;align-items:center;margin-top:18px;padding-top:16px;
+  border-top:1px solid rgba(243,241,235,.14);font-size:13px;line-height:20px;color:rgba(243,241,235,.62)}
+ol.zasady{margin:22px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:10px;
+  max-width:74ch;color:var(--tekst2);font-size:16px;line-height:24px;}
+
+.metryczka{background:var(--pow2);border:1px solid var(--linia);border-radius:12px;
+  padding:16px 18px;margin-top:22px;display:grid;gap:6px;font-size:13px;line-height:20px;
+  color:var(--tekst2);max-width:74ch}
+.metryczka dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0}
+.metryczka dt{font-family:var(--mono);font-size:11px;line-height:20px;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--tekst3)}
+.metryczka dd{margin:0}
+.metryczka .mono{font-family:var(--mono);font-size:12px;line-height:20px}
+
+kbd{font-family:var(--mono);font-size:11.5px;background:var(--pow2);border:1px solid var(--linia2);
+  border-bottom-width:2px;border-radius:5px;padding:3px 7px;white-space:nowrap;color:var(--atrament)}
+td.szara{color:var(--tekst3);font-size:13px}
+
+/* ── okazy pierścienia ────────────────────────────────────────── */
+.okazy{display:grid;gap:0;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));
+  margin-top:22px;border:1px solid var(--linia);border-radius:16px;overflow:hidden}
+.ok{padding:34px 22px 20px;display:flex;flex-direction:column;align-items:center;gap:16px}
+.ok-p{font-family:var(--ui);font-size:13.5px;font-weight:600;padding:11px 18px;border-radius:12px;
+  border:1px solid;min-height:44px;cursor:default}
+.ok-e{font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;
+  text-align:center;line-height:1.7}
+.ok-k{letter-spacing:.04em;text-transform:none;opacity:.8}
+
+/* ── kolejność ────────────────────────────────────────────────── */
+ol.kolej{list-style:none;padding:0;margin:22px 0 0;display:flex;flex-direction:column;gap:0}
+ol.kolej li{display:grid;grid-template-columns:34px minmax(0,1fr);gap:4px 14px;
+  padding:14px 0;border-top:1px solid var(--linia)}
+ol.kolej li:first-child{border-top:0}
+.knr{grid-row:1/3;font-family:var(--mono);font-size:12px;color:var(--zlotoT);
+  display:flex;align-items:flex-start;padding-top:2px}
+ol.kolej b{font-size:14.5px}
+ol.kolej span:last-child{font-size:13px;color:var(--tekst2)}
+
+/* ── pułapka ──────────────────────────────────────────────────── */
+.pulapka{background:var(--atrament);color:var(--krem);border-radius:16px;padding:26px 28px;
+  margin-top:22px;display:grid;gap:0}
+.pulapka .krok{display:grid;grid-template-columns:26px minmax(0,1fr);gap:14px;padding:12px 0;
+  border-top:1px solid rgba(243,241,235,.14);font-size:14px;color:rgba(243,241,235,.86)}
+.pulapka .krok:first-child{border-top:0}
+.pulapka .nr{font-family:var(--mono);font-size:11px;color:var(--zlotoJ);padding-top:3px}
+.pulapka .stopka{display:flex;gap:10px;align-items:center;margin-top:16px;padding-top:16px;
+  border-top:1px solid rgba(243,241,235,.14);font-size:12.5px;color:rgba(243,241,235,.62)}
+</style></head><body><div class="owij">
+
+<div class="nad">Tablica B · 08 — szkic roboczy</div>
+<h1>Ognisko klawiatury i obsługa bez myszy</h1>
+<p class="lead">Ta tablica zaczyna się od dobrych wiadomości, bo pomiar je przyniósł.
+Serwis ma poprawną kolejność czytania, nie ma elementów udających przyciski, nie ma dodatnich
+wartości tabindex — i ma dwuwarstwowy pierścień ogniska, który działa. Problem jest inny:
+w skompilowanym arkuszu są <b>trzy różne rodziny</b> wskazania ogniska, a księga nie wskazuje
+żadnej z nich.</p>
+
+<div class="karty">
+  <div class="karta"><div class="glowa">Elementów ogniskowalnych</div><div class="liczba">96</div>
+    <p>Na stronie cennika. Wszystkie osiągalne tabulatorem, w kolejności wynikającej z dokumentu.</p></div>
+  <div class="karta"><div class="glowa">Dodatnich tabindex</div><div class="liczba">0</div>
+    <p>Najczęstszy błąd kolejności czytania tu nie występuje.</p></div>
+  <div class="karta"><div class="glowa">Rodzin pierścienia</div>
+    <div class="liczba zla">3</div>
+    <p>Plus jedna reguła gasząca obwódkę. Wszystkie w jednym arkuszu, żadna nie jest opisana.</p></div>
+  <div class="karta"><div class="glowa">Reguł ogniska</div>
+    <div class="liczba">25</div>
+    <p>16 na <code>:focus-visible</code>, 9 na zwykłym
+    <code>:focus</code> — z 1725 reguł stylu.</p></div>
+</div>
+
+<section>
+<div class="nad">Co już działa</div><h2>Osiem rzeczy, których nie trzeba naprawiać</h2>
+<p class="lead">Wypisuję je, bo księga musi je utrwalić — inaczej pierwsza przebudowa widoku
+zabierze je po cichu.</p>
+<div class="przewin"><table>
+<tr><th>Co sprawdzono</th><th>Wynik</th><th>Dlaczego to ważne</th></tr>
+<tr><td>Brak dodatnich wartości tabindex</td><td class="dobra-t mono">0 na 96 elementów ogniskowalnych</td><td>Dodatni tabindex wyrywa element z kolejności czytania i psuje ją dla wszystkich pozostałych.</td></tr><tr><td>Brak elementów udających przycisk</td><td class="dobra-t mono">0 divów i spanów z obsługą kliknięcia</td><td>Element udający przycisk nie reaguje na spację, nie mówi czytnikowi, czym jest, i nie da się go osiągnąć tabulatorem.</td></tr><tr><td>Hierarchia nagłówków bez przeskoków</td><td class="dobra-t mono">0 przeskoków poziomu</td><td>Czytnik ekranu buduje z nagłówków spis treści strony.</td></tr><tr><td>Jeden nagłówek pierwszego poziomu</td><td class="dobra-t mono">1</td><td>Tytuł strony musi być jeden.</td></tr><tr><td>Język dokumentu</td><td class="dobra-t mono">lang=&quot;pl&quot;</td><td>Bez tego syntezator mowy czyta polski tekst po angielsku.</td></tr><tr><td>Punkt orientacyjny treści głównej</td><td class="dobra-t mono">1 element main</td><td>Pozwala przeskoczyć nawigację jednym poleceniem czytnika.</td></tr><tr><td>Odnośnik pominięcia nawigacji</td><td class="dobra-t mono">obecny, ujawnia się przy ognisku</td><td>Bez niego użytkownik klawiatury przechodzi przez kilkanaście pozycji paska na każdej podstronie.</td></tr><tr><td>Globalny pierścień ogniska</td><td class="dobra-t mono">box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--color-brand-primary)</td><td>Dwuwarstwowy pierścień działa i na jasnym, i na ciemnym tle. To dobra robota, którą trzeba tylko opisać i obronić przed rozjechaniem.</td></tr>
+</table></div>
+</section>
+
+<section>
+<div class="nad">Pierścień</div><h2>Dwie warstwy, i obie są konieczne</h2>
+<p class="lead">Warstwa wewnętrzna jest przerwą w barwie podłoża — oddziela pierścień od krawędzi
+elementu. Warstwa zewnętrzna to samo wskazanie i to ona musi przejść próg 3 : 1 wobec tła.</p>
+<div class="okazy"><div class="ok" style="background:#ffffff">
+  <button class="ok-p" style="background:var(--biel);
+    color:var(--atrament);border-color:var(--linia2);
+    box-shadow:0 0 0 2px #ffffff, 0 0 0 4px #2d6b48">Rozpocznij analizę</button>
+  <div class="ok-e" style="color:var(--tekst3)">
+    powierzchnia biała<br><span class="ok-k">#2d6b48 · 6.35 : 1</span></div>
+</div><div class="ok" style="background:#f8f7f3">
+  <button class="ok-p" style="background:var(--biel);
+    color:var(--atrament);border-color:var(--linia2);
+    box-shadow:0 0 0 2px #f8f7f3, 0 0 0 4px #2d6b48">Rozpocznij analizę</button>
+  <div class="ok-e" style="color:var(--tekst3)">
+    powierzchnia druga<br><span class="ok-k">#2d6b48 · 5.92 : 1</span></div>
+</div><div class="ok" style="background:#f3f1eb">
+  <button class="ok-p" style="background:var(--biel);
+    color:var(--atrament);border-color:var(--linia2);
+    box-shadow:0 0 0 2px #f3f1eb, 0 0 0 4px #2d6b48">Rozpocznij analizę</button>
+  <div class="ok-e" style="color:var(--tekst3)">
+    tło strony<br><span class="ok-k">#2d6b48 · 5.62 : 1</span></div>
+</div><div class="ok" style="background:#0c1f14">
+  <button class="ok-p" style="background:rgba(243,241,235,.06);
+    color:var(--krem);border-color:rgba(243,241,235,.28);
+    box-shadow:0 0 0 2px #0c1f14, 0 0 0 4px #4FA87D">Rozpocznij analizę</button>
+  <div class="ok-e" style="color:rgba(243,241,235,.6)">
+    tło atramentowe<br><span class="ok-k">#4FA87D · 5.92 : 1</span></div>
+</div></div>
+<p class="podpis" style="font-size:12.5px;color:var(--tekst3);margin-top:10px">
+Ten sam zapis pierścienia na czterech podłożach. Rysunek powstaje z liczb ze wzorca:
+halo 2 px, pierścień 2 px.</p>
+<div class="przewin"><table>
+<tr><th>Podłoże</th><th>Barwa</th><th>Pierścień wobec podłoża</th><th>Halo wobec podłoża</th><th>Ocena</th></tr>
+<tr><td>powierzchnia biała</td><td class="mono">#ffffff</td><td class="mono dobra-t">6.35 : 1</td><td class="mono">1.00 : 1</td><td>powyżej progu 3 : 1</td></tr><tr><td>powierzchnia druga</td><td class="mono">#f8f7f3</td><td class="mono dobra-t">5.92 : 1</td><td class="mono">1.07 : 1</td><td>powyżej progu 3 : 1</td></tr><tr><td>tło strony</td><td class="mono">#f3f1eb</td><td class="mono dobra-t">5.62 : 1</td><td class="mono">1.13 : 1</td><td>powyżej progu 3 : 1</td></tr><tr><td>tło atramentowe</td><td class="mono">#0c1f14</td><td class="mono zle">2.71 : 1</td><td class="mono">17.19 : 1</td><td>poniżej progu — ratuje halo</td></tr>
+</table></div>
+<div class="uwaga uwaga--blad">Produkcyjny pierścień ma stałą barwę marki i stałe białe halo. Na trzech podłożach jasnych daje 5,62–6,35 : 1, czyli powyżej progu 3 : 1 z wytycznej 1.4.11. Na tle atramentowym daje 2,71 : 1 — poniżej progu. Widać go tam wyłącznie dzięki białej warstwie wewnętrznej (17,19 : 1 wobec atramentu), która pełni rolę wskazania zamiast pierścienia. To działa przypadkiem, nie z projektu: wystarczy zmienić barwę halo na barwę podłoża — co jest naturalnym odruchem przy porządkowaniu tokenów — żeby wskazanie ogniska na ciemnym tle spadło poniżej progu. Propozycja zamienia stałą barwę pierścienia na parę barw zależną od podłoża, więc wskazanie przechodzi próg z projektu, a nie z przypadku.</div>
+<h3 style="margin-top:26px">Propozycja — barwa pierścienia idzie za podłożem</h3>
+<div class="przewin"><table>
+<tr><th>Podłoże</th><th>Barwa podłoża</th><th>Barwa pierścienia</th><th>Kontrast</th></tr>
+<tr><td>powierzchnia biała</td><td class="mono">#ffffff</td><td class="mono">#2d6b48</td><td class="mono dobra-t">6.35 : 1</td></tr><tr><td>powierzchnia druga</td><td class="mono">#f8f7f3</td><td class="mono">#2d6b48</td><td class="mono dobra-t">5.92 : 1</td></tr><tr><td>tło strony</td><td class="mono">#f3f1eb</td><td class="mono">#2d6b48</td><td class="mono dobra-t">5.62 : 1</td></tr><tr><td>tło atramentowe</td><td class="mono">#0c1f14</td><td class="mono">#4FA87D</td><td class="mono dobra-t">5.92 : 1</td></tr>
+</table></div>
+<p class="podpis" style="font-size:12.5px;color:var(--tekst3);margin-top:10px">
+Cztery podłoża, dwie barwy pierścienia, wszystkie powyżej progu — najniższa 5,62 : 1
+przy wymaganych 3 : 1. Okazy powyżej narysowane są już według tej reguły.</p>
+</section>
+
+<section>
+<div class="nad">Rozjazd</div><h2>Trzy rodziny wskazania w jednym arkuszu</h2>
+<div class="przewin"><table>
+<tr><th>Rodzina</th><th>Selektory</th><th>Co rysuje</th></tr>
+<tr><td><b>globalny</b></td><td class="mono">:focus-visible, button:focus-visible, a:focus-visible, [role=&quot;button&quot;]:focus-visible, [tabindex]:focus-visible</td><td>biały halo 2 px + pierścień marki 2 px, outline: none</td></tr><tr><td><b>narzędziowa na focus-visible</b></td><td class="mono">.focus-visible:ring-2, .focus-visible:ring-[var(--color-brand-primary)], .focus-visible:ring-offset-2</td><td>pierścień 2 px z odsunięciem 2 px — inny rysunek niż globalny</td></tr><tr><td><b>narzędziowa na focus</b></td><td class="mono">.focus:ring-2, .focus:ring-[var(--color-brand-primary)]/20, .focus:border-[var(--color-brand-gold)]/60</td><td>pierścień przy 20 % krycia i zmiana barwy krawędzi — reaguje także na kliknięcie myszą</td></tr><tr><td><b>gaszenie</b></td><td class="mono">.focus:outline-none</td><td>outline-style: none na zwykłym :focus</td></tr>
+</table></div>
+<div class="uwaga uwaga--blad">Na stronie cennika żaden element nie niesie klas narzędziowych ogniska, więc rządzi pierścień globalny. Ale wszystkie trzy rodziny są w skompilowanym arkuszu, czyli są używane gdzie indziej. Księga musi wskazać jedną i zabronić pozostałych, inaczej ten sam produkt ma trzy różne wskazania ogniska.</div>
+</section>
+
+<section>
+<div class="nad">Usterki</div><h2>Cztery rzeczy do poprawienia</h2>
+<div class="przewin"><table>
+<tr><th>Co</th><th>Ile</th><th>Opis</th></tr>
+<tr><td class="zle">Pole wyboru pliku bez etykiety</td><td class="mono">1</td><td>input[type=file] bez aria-label, bez label i bez tekstu w środku — czytnik ekranu przeczyta „przycisk”.</td></tr><tr><td class="zle">Dwa punkty orientacyjne o tej samej nazwie</td><td class="mono">2</td><td>Dwa elementy nav opisane jako „Linki stopki”, po 47 pozycji każdy — to ta sama mapa serwisu wyrenderowana dwa razy (patrz tablica A · 08). Czytnik ekranu wymienia obie.</td></tr><tr><td class="zle">Nawigacja bez nazwy</td><td class="mono">1</td><td>Pasek sekcji cennika (5 pozycji) nie ma aria-label, więc na liście punktów orientacyjnych jest bezimienny.</td></tr><tr><td class="zle">Brak punktu orientacyjnego nagłówka strony</td><td class="mono">1</td><td>Zero elementów header przy obecnym pasku górnym.</td></tr>
+</table></div>
+</section>
+
+<section>
+<div class="nad">Kolejność czytania</div><h2>Osiem przystanków tabulatora</h2>
+<p class="lead">Kolejność wynika z dokumentu, nie z wartości tabindex. Wersja z pięcioma
+pozycjami paska (tablica A · 08) skraca drogę do treści z czternastu przystanków do siedmiu.</p>
+<ol class="kolej"><li><span class="knr">1</span><b>Odnośnik pominięcia nawigacji</b><span>Ukryty do chwili ogniska, potem widoczny w lewym górnym rogu.</span></li><li><span class="knr">2</span><b>Znak marki (powrót na stronę główną)</b><span>Nazwa dostępna: „e-kancelaria.app — strona główna”.</span></li><li><span class="knr">3</span><b>Pięć pozycji paska</b><span>Pozycja z menu otwiera je strzałką w dół, nie Enterem.</span></li><li><span class="knr">4</span><b>Zaloguj albo Moje sprawy</b><span>Jedno albo drugie, nigdy oba.</span></li><li><span class="knr">5</span><b>Rozpocznij analizę</b><span>Ostatni element paska — najkrótsza droga do działania głównego.</span></li><li><span class="knr">6</span><b>Treść główna</b><span>Cel odnośnika pominięcia.</span></li><li><span class="knr">7</span><b>Stopka</b><span>Jedna mapa serwisu, nie dwie.</span></li><li><span class="knr">8</span><b>Pomocnik</b><span>Na końcu kolejności, bo to narzędzie poboczne.</span></li></ol>
+</section>
+
+<section>
+<div class="nad">Warstwy nakładane</div><h2>Sześć kroków pułapki ogniska</h2>
+<p class="lead">Każde okno modalne i każda szuflada przechodzi tę samą sekwencję. Bez niej
+użytkownik klawiatury wychodzi tabulatorem poza panel i błądzi po wygaszonym tle.</p>
+<div class="pulapka">
+<div class="krok"><span class="nr">1</span><span>Ognisko przechodzi na panel natychmiast po otwarciu — na pierwszy element sterujący, nie na tło panelu.</span></div><div class="krok"><span class="nr">2</span><span>Tabulator krąży wewnątrz panelu i nie wychodzi na treść pod przyciemnieniem.</span></div><div class="krok"><span class="nr">3</span><span>Treść pod przyciemnieniem dostaje inert, więc znika też z kolejności czytania czytnika ekranu.</span></div><div class="krok"><span class="nr">4</span><span>Escape zamyka panel.</span></div><div class="krok"><span class="nr">5</span><span>Po zamknięciu ognisko wraca dokładnie na element, który panel otworzył.</span></div><div class="krok"><span class="nr">6</span><span>Panel ma rolę dialog i nazwę wskazującą, czego dotyczy.</span></div>
+<div class="stopka"><svg viewBox="4 4 56 56" width="26" height="26" style="flex:none" aria-hidden="true"><path d="M 11 8 H 53 A 3 3 0 0 1 56 11 V 53 A 3 3 0 0 1 53 56 H 11 A 3 3 0 0 1 8 53 V 11 A 3 3 0 0 1 11 8 Z" fill="none" stroke="#AE8A38" stroke-width="2.2" stroke-linejoin="round"/><path transform="translate(17.00,44.58)" d="M7.16 0.42Q4.87 0.42 3.26 -0.53Q1.66 -1.48 0.83 -3.05Q0 -4.62 0 -6.42Q0 -8.5 1.02 -10.2Q2.05 -11.89 3.85 -12.91Q5.64 -13.94 7.97 -13.94Q10.05 -13.94 11.31 -12.98Q12.56 -12.03 12.56 -9.88Q12.56 -9.42 12.49 -9.1Q12.42 -8.78 12.17 -8.78H8.78Q8.86 -10.8 8.4 -12.01Q7.94 -13.23 6.63 -13.23Q5.22 -13.23 4.39 -11.78Q3.56 -10.34 3.56 -7.94Q3.56 -5.89 4.2 -4.41Q4.83 -2.93 6.07 -2.12Q7.3 -1.31 9.1 -1.31Q10.16 -1.31 10.88 -1.57Q11.61 -1.83 12.49 -2.29Q12.56 -2.36 12.68 -2.22Q12.81 -2.08 12.74 -1.98Q11.43 -0.67 10.07 -0.12Q8.71 0.42 7.16 0.42ZM2.33 -8.75 2.29 -9.42 10.02 -9.56V-8.78Z" fill="#AE8A38"/><path transform="translate(29.36,44.58)" d="M0.73 0Q0.66 0 0.66 -0.21Q0.66 -0.42 0.73 -0.42Q1.83 -0.42 2.23 -0.93Q2.64 -1.45 2.64 -2.86V-20.78Q2.64 -21.98 2.43 -22.53Q2.22 -23.07 1.62 -23.07Q1.12 -23.07 0.28 -22.69Q0.17 -22.65 0.06 -22.86Q-0.04 -23.07 0.03 -23.11L5.18 -25.54Q5.28 -25.58 5.36 -25.58Q5.53 -25.58 5.73 -25.42Q5.92 -25.26 5.92 -25.12V-2.86Q5.92 -1.45 6.33 -0.93Q6.73 -0.42 7.83 -0.42Q7.97 -0.42 7.97 -0.21Q7.97 0 7.83 0Q7.12 0 6.22 -0.04Q5.32 -0.07 4.3 -0.07Q3.27 -0.07 2.36 -0.04Q1.44 0 0.73 0ZM9.62 0Q9.52 0 9.52 -0.21Q9.52 -0.42 9.62 -0.42Q10.58 -0.42 10.82 -0.85Q11.07 -1.27 10.61 -1.87L6.34 -7.34L8.74 -9.17L13.68 -2.86Q14.7 -1.55 15.64 -0.99Q16.57 -0.42 17.53 -0.42Q17.63 -0.42 17.63 -0.21Q17.63 0 17.53 0Q16.82 0 15.9 -0.04Q14.99 -0.07 13.96 -0.07Q12.55 -0.07 11.51 -0.04Q10.47 0 9.62 0ZM4.65 -5.26 4.44 -5.82 9.2 -10.41Q10.19 -11.32 10.1 -12.26Q10.01 -13.19 8.78 -13.19Q8.71 -13.19 8.71 -13.41Q8.71 -13.62 8.78 -13.62Q9.69 -13.62 10.63 -13.58Q11.56 -13.55 13.15 -13.55Q14.6 -13.55 15.46 -13.58Q16.33 -13.62 17.1 -13.62Q17.21 -13.62 17.21 -13.41Q17.21 -13.19 17.1 -13.19Q16.22 -13.19 15 -12.89Q13.79 -12.59 12.52 -11.94Q11.25 -11.29 10.12 -10.23Z" fill="#F3F1EB"/></svg><span>Sekwencja obowiązuje warstwy 500–600 z drabiny w tablicy B · 06.</span></div>
+</div>
+</section>
+
+<section>
+<div class="nad">Klawisze</div><h2>Osiem skrótów, żadnego wymyślonego</h2>
+<p class="lead">To są zachowania, których użytkownik klawiatury już się spodziewa. Produkt nie
+wprowadza własnych skrótów — wprowadza kompletność tych, które są standardem.</p>
+<div class="przewin"><table>
+<tr><th>Klawisz</th><th>Co robi</th><th>Gdzie</th></tr>
+<tr><td><kbd>Tab</kbd></td><td>Następny element w kolejności czytania.</td><td class="szara">Wszędzie.</td></tr><tr><td><kbd>Shift + Tab</kbd></td><td>Poprzedni element.</td><td class="szara">Wszędzie.</td></tr><tr><td><kbd>Enter</kbd></td><td>Uruchomienie odnośnika i przycisku.</td><td class="szara">Wszędzie.</td></tr><tr><td><kbd>Spacja</kbd></td><td>Uruchomienie przycisku, przewinięcie strony gdy ognisko jest na treści.</td><td class="szara">Przycisk, pole wyboru.</td></tr><tr><td><kbd>Escape</kbd></td><td>Zamknięcie okna, szuflady, menu i podpowiedzi. Ognisko wraca na element, który je otworzył.</td><td class="szara">Każda warstwa nakładana.</td></tr><tr><td><kbd>Strzałki</kbd></td><td>Ruch wewnątrz jednej grupy: zakładki, wybór pakietu, wiersze tabeli.</td><td class="szara">Grupa radiowa, zakładki, lista wyboru.</td></tr><tr><td><kbd>Home / End</kbd></td><td>Pierwsza i ostatnia pozycja grupy.</td><td class="szara">Zakładki, listy.</td></tr><tr><td><kbd>Enter na wierszu tabeli</kbd></td><td>Otwarcie sprawy z listy.</td><td class="szara">Panel „Moje sprawy”.</td></tr>
+</table></div>
+</section>
+
+<section>
+<div class="nad">Tokeny</div><h2>Wskazanie ogniska jako pięć wartości</h2>
+<div class="blok-css"><pre>/* ognisko klawiatury — jedna rodzina wskazania */
+:root {
+  --ognisko-grubosc: 2px;
+  --ognisko-halo: 2px;
+  --ognisko-barwa: var(--marka);            /* podłoża jasne */
+  --ognisko-halo-barwa: var(--tlo-powierzchni);
+  --ognisko-promien-dodatkowy: 4px;
+}
+
+:focus-visible {
+  box-shadow: 0 0 0 var(--ognisko-halo) var(--ognisko-halo-barwa), 0 0 0 calc(var(--ognisko-halo) + var(--ognisko-grubosc)) var(--ognisko-barwa);
+  outline: none;
+}
+
+/* na tle atramentowym marka 600 daje 2,71 : 1 — pierścień przechodzi na zieleń 400 */
+.na-ciemnym {
+  --ognisko-barwa: var(--marka-hover);
+  --ognisko-halo-barwa: var(--tlo-hero);
+}</pre>
+<div class="stopka"><svg viewBox="4 4 56 56" width="26" height="26" style="flex:none" aria-hidden="true"><path d="M 11 8 H 53 A 3 3 0 0 1 56 11 V 53 A 3 3 0 0 1 53 56 H 11 A 3 3 0 0 1 8 53 V 11 A 3 3 0 0 1 11 8 Z" fill="none" stroke="#AE8A38" stroke-width="2.2" stroke-linejoin="round"/><path transform="translate(17.00,44.58)" d="M7.16 0.42Q4.87 0.42 3.26 -0.53Q1.66 -1.48 0.83 -3.05Q0 -4.62 0 -6.42Q0 -8.5 1.02 -10.2Q2.05 -11.89 3.85 -12.91Q5.64 -13.94 7.97 -13.94Q10.05 -13.94 11.31 -12.98Q12.56 -12.03 12.56 -9.88Q12.56 -9.42 12.49 -9.1Q12.42 -8.78 12.17 -8.78H8.78Q8.86 -10.8 8.4 -12.01Q7.94 -13.23 6.63 -13.23Q5.22 -13.23 4.39 -11.78Q3.56 -10.34 3.56 -7.94Q3.56 -5.89 4.2 -4.41Q4.83 -2.93 6.07 -2.12Q7.3 -1.31 9.1 -1.31Q10.16 -1.31 10.88 -1.57Q11.61 -1.83 12.49 -2.29Q12.56 -2.36 12.68 -2.22Q12.81 -2.08 12.74 -1.98Q11.43 -0.67 10.07 -0.12Q8.71 0.42 7.16 0.42ZM2.33 -8.75 2.29 -9.42 10.02 -9.56V-8.78Z" fill="#AE8A38"/><path transform="translate(29.36,44.58)" d="M0.73 0Q0.66 0 0.66 -0.21Q0.66 -0.42 0.73 -0.42Q1.83 -0.42 2.23 -0.93Q2.64 -1.45 2.64 -2.86V-20.78Q2.64 -21.98 2.43 -22.53Q2.22 -23.07 1.62 -23.07Q1.12 -23.07 0.28 -22.69Q0.17 -22.65 0.06 -22.86Q-0.04 -23.07 0.03 -23.11L5.18 -25.54Q5.28 -25.58 5.36 -25.58Q5.53 -25.58 5.73 -25.42Q5.92 -25.26 5.92 -25.12V-2.86Q5.92 -1.45 6.33 -0.93Q6.73 -0.42 7.83 -0.42Q7.97 -0.42 7.97 -0.21Q7.97 0 7.83 0Q7.12 0 6.22 -0.04Q5.32 -0.07 4.3 -0.07Q3.27 -0.07 2.36 -0.04Q1.44 0 0.73 0ZM9.62 0Q9.52 0 9.52 -0.21Q9.52 -0.42 9.62 -0.42Q10.58 -0.42 10.82 -0.85Q11.07 -1.27 10.61 -1.87L6.34 -7.34L8.74 -9.17L13.68 -2.86Q14.7 -1.55 15.64 -0.99Q16.57 -0.42 17.53 -0.42Q17.63 -0.42 17.63 -0.21Q17.63 0 17.53 0Q16.82 0 15.9 -0.04Q14.99 -0.07 13.96 -0.07Q12.55 -0.07 11.51 -0.04Q10.47 0 9.62 0ZM4.65 -5.26 4.44 -5.82 9.2 -10.41Q10.19 -11.32 10.1 -12.26Q10.01 -13.19 8.78 -13.19Q8.71 -13.19 8.71 -13.41Q8.71 -13.62 8.78 -13.62Q9.69 -13.62 10.63 -13.58Q11.56 -13.55 13.15 -13.55Q14.6 -13.55 15.46 -13.58Q16.33 -13.62 17.1 -13.62Q17.21 -13.62 17.21 -13.41Q17.21 -13.19 17.1 -13.19Q16.22 -13.19 15 -12.89Q13.79 -12.59 12.52 -11.94Q11.25 -11.29 10.12 -10.23Z" fill="#F3F1EB"/></svg><span>Warstwa semantyczna — pod nią prymitywy barw z tablicy B · 02,
+nad nią komponenty z B · 04.</span></div></div>
+</section>
+
+<section>
+<div class="nad">Zasady</div><h2>Siedem reguł</h2>
+<ol class="zasady"><li>Jedna rodzina wskazania ogniska w całym produkcie. Klasa narzędziowa rysująca inny pierścień jest błędem przeglądu.</li><li>Wskazanie ogniska ma co najmniej 3 : 1 wobec tego, co je otacza — sprawdzane skryptem dla każdej pary podłoże–pierścień.</li><li>Nigdy outline: none bez wskazania zastępczego w tej samej regule.</li><li>Każdy element sterujący ma nazwę dostępną. Ikona bez tekstu wymaga aria-label.</li><li>Każdy punkt orientacyjny ma nazwę, a dwa punkty tego samego rodzaju nie mogą mieć tej samej nazwy.</li><li>Kolejność czytania wynika z kolejności w dokumencie. Dodatni tabindex jest zakazany.</li><li>Każda warstwa nakładana pułapkuje ognisko, zamyka się Escape i zwraca ognisko na element otwierający.</li></ol>
+<div class="uwaga">Sześć z tych siedmiu reguł sprawdza skrypt: liczy dodatnie tabindex, elementy
+bez nazwy dostępnej, punkty orientacyjne o powtórzonej nazwie, reguły gaszące obwódkę bez
+zastępstwa i kontrast każdej pary podłoże–pierścień. Siódma — pułapka ogniska — wymaga
+przejścia ręcznego i wchodzi na listę kontrolną przeglądu.</div>
+</section>
+
+<div class="metryczka"><dl><dt>metoda</dt><dd>pomiar w przeglądarce na stronie /cennik plus przegląd 1725 reguł stylu w czterech arkuszach</dd><dt>data pomiaru</dt><dd class="mono">2026-09-03</dd><dt>plik</dt><dd class="mono">ognisko/ustalenia.json</dd></dl><div>Liczby w tym rozdziale pochodzą z tego pomiaru. Powtórzenie go na nowej wersji serwisu jest jedynym sposobem, żeby sprawdzić, czy nadal są prawdziwe.</div></div>
+</div></body></html>

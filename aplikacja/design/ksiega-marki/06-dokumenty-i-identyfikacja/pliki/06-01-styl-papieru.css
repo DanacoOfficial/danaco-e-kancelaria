@@ -1,0 +1,60 @@
+
+@page{size:A4;margin:0}
+:root{--atrament:#0C1F14;--zielen700:#1A4D2E;--zloto:#AE8A38;--zlotoT:#6E5724;
+      --krem:#F3F1EB;--linia:#E8E5DD;--linia2:#D9D6CC;--tekst2:#4A5C52;--tekst3:#5F7168;
+      --ui:"Plus Jakarta Sans",system-ui,sans-serif;--display:"Cormorant Garamond",Georgia,serif;--mono:"JetBrains Mono",monospace}
+*{box-sizing:border-box;margin:0}
+body{background:#DEDACE;font-family:var(--display);color:var(--atrament);font-size:11pt;line-height:1.5}
+.ark{width:210mm;height:297mm;background:#fff;margin:8mm auto;position:relative;overflow:hidden;
+     box-shadow:0 4px 18px rgba(12,31,20,.2)}
+/* siatka arkusza: marginesy 25 / 20 / 20 / 25 mm, kolumna 165 mm */
+.pole{position:absolute;left:25mm;right:20mm;top:25mm;bottom:20mm}
+/* naglowek */
+.glowa{display:flex;align-items:flex-start;justify-content:space-between;gap:10mm;
+       padding-bottom:4mm;border-bottom:.6pt solid var(--zloto)}
+.znak{display:flex;align-items:center;gap:4mm}
+.znak svg{flex:none}
+.nazwa{font-size:15pt;font-weight:600;letter-spacing:-.01em}
+.nazwa i{font-style:normal;color:var(--zlotoT)}   /* 4,74 : 1 — tekst, nie grafika */
+.desk{font-family:var(--mono);font-size:5.6pt;letter-spacing:.17em;text-transform:uppercase;
+      color:var(--tekst3);margin-top:1mm}
+.kontakt{font-family:var(--ui);font-size:7.5pt;color:var(--tekst2);text-align:right;line-height:1.7}
+/* stopka */
+.stopka{position:absolute;left:25mm;right:20mm;bottom:12mm;padding-top:3mm;
+        border-top:.5pt solid var(--linia);font-family:var(--ui);font-size:6.8pt;
+        color:var(--tekst3);display:flex;justify-content:space-between;gap:8mm}
+.etykieta{position:absolute;top:8mm;left:25mm;font-family:var(--mono);font-size:6pt;
+          letter-spacing:.16em;color:var(--zlotoT)}
+/* tresc listu */
+.data{font-family:var(--ui);font-size:9pt;color:var(--tekst2);text-align:right;margin-top:8mm}
+.adresat{margin-top:10mm;font-family:var(--ui);font-size:10pt;line-height:1.6}
+.tytul-listu{font-size:14pt;font-weight:600;margin-top:12mm}
+.tresc p{margin-top:4mm;text-align:justify;hyphens:auto}
+.podpis{margin-top:16mm;text-align:right}
+.podpis .linia{width:60mm;border-top:.5pt solid var(--linia2);margin-left:auto;padding-top:2mm;
+               font-family:var(--ui);font-size:8pt;color:var(--tekst3)}
+/* wariant B — pismo procesowe */
+.b .glowa{border-bottom-width:.4pt}
+.strony{display:grid;grid-template-columns:1fr 1fr;gap:8mm;margin-top:10mm;font-family:var(--ui);font-size:9.5pt}
+.strony .etyk{font-family:var(--mono);font-size:6pt;letter-spacing:.14em;text-transform:uppercase;
+              color:var(--tekst3);margin-bottom:1.5mm}
+.strony .osoba{line-height:1.5}
+.syg{margin-top:8mm;font-family:var(--mono);font-size:8.5pt;color:var(--atrament)}
+.tytul-pisma{margin-top:10mm;text-align:center;font-size:14pt;font-weight:600;letter-spacing:.02em;
+             text-transform:uppercase}
+.wartosc{text-align:center;font-family:var(--ui);font-size:9pt;color:var(--tekst2);margin-top:2mm}
+.zadania{margin-top:8mm;padding-left:6mm}
+.zadania li{margin-bottom:2.5mm;text-align:justify}
+.uzasadnienie{margin-top:8mm}
+.uzasadnienie h3{font-size:11.5pt;font-weight:600;text-align:center;margin-bottom:4mm;letter-spacing:.04em}
+.uzasadnienie p{margin-top:3.5mm;text-indent:6mm;text-align:justify;hyphens:auto}
+.zalaczniki{margin-top:8mm;font-family:var(--ui);font-size:9pt}
+.zalaczniki ol{padding-left:6mm;margin-top:2mm}
+.numer-strony{position:absolute;bottom:12mm;left:0;right:0;text-align:center;
+              font-family:var(--ui);font-size:8pt;color:var(--tekst3)}
+/* opis konstrukcji */
+.miary{position:absolute;inset:0;pointer-events:none}
+.miary .lin{position:absolute;background:rgba(174,138,56,.5)}
+.miary .opis{position:absolute;font-family:var(--mono);font-size:5.5pt;color:var(--zlotoT)}
+@media print{body{background:#fff}.ark{margin:0;box-shadow:none;page-break-after:always}
+             .miary{display:none}}

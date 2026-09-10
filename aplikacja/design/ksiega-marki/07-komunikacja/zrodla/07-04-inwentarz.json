@@ -1,0 +1,29 @@
+{
+  "zrodlo": "sitemap.xml witryny produkcyjnej, odczyt 3 września 2026",
+  "klasy": [
+    {"klasa": "Sprzedażowe", "szablon": "Strona sprzedażowa", "liczba": 16, "indeksowane": true,
+     "przyklady": ["/", "/jak-to-dziala", "/cennik", "/konsultacja", "/jakie-sprawy", "/przyklad-analizy", "/dla-firm", "/o-nas"]},
+    {"klasa": "Dokumenty prawne", "szablon": "Dokument tekstowy", "liczba": 11, "indeksowane": true,
+     "przyklady": ["/regulamin", "/polityka-prywatnosci", "/owu", "/rodo", "/reklamacje", "/licencja"]},
+    {"klasa": "Poradnik — indeks", "szablon": "Indeks treści", "liczba": 1, "indeksowane": true, "przyklady": ["/porady"]},
+    {"klasa": "Poradnik — artykuł", "szablon": "Artykuł", "liczba": 15, "indeksowane": true,
+     "przyklady": ["/porady/sprzeciw-od-nakazu-zaplaty", "/porady/upadlosc-konsumencka"]},
+    {"klasa": "Miasta — indeks", "szablon": "Indeks treści", "liczba": 1, "indeksowane": true, "przyklady": ["/miasta"]},
+    {"klasa": "Miasta — strona miasta", "szablon": "Strona lokalna", "liczba": 15, "indeksowane": true,
+     "przyklady": ["/miasta/krakow", "/miasta/warszawa"]},
+    {"klasa": "Usługa × miasto", "szablon": "Strona lokalna", "liczba": 105, "indeksowane": true,
+     "przyklady": ["/nakaz-zaplaty/krakow", "/rozwod/warszawa", "/alimenty/gdansk"]},
+    {"klasa": "Precedensy — indeks", "szablon": "Indeks treści", "liczba": 1, "indeksowane": true, "przyklady": ["/precedensy"]},
+    {"klasa": "Precedensy — orzeczenie", "szablon": "Karta orzeczenia", "liczba": 4, "indeksowane": true,
+     "przyklady": ["/precedensy/iii-czp-45-19-sn-bte-cesja-przedawnienie"]},
+    {"klasa": "Przepisy — indeks", "szablon": "Indeks treści", "liczba": 1, "indeksowane": true, "przyklady": ["/przepisy"]},
+    {"klasa": "Przepisy — kodeks", "szablon": "Spis kodeksu", "liczba": 6, "indeksowane": true,
+     "przyklady": ["/przepisy/kodeks-cywilny", "/przepisy/kodeks-pracy"]},
+    {"klasa": "Przepisy — artykuł", "szablon": "Karta przepisu", "liczba": 66, "indeksowane": true,
+     "przyklady": ["/przepisy/kodeks-cywilny/art-118", "/przepisy/kodeks-pracy/art-264"]},
+    {"klasa": "Ścieżka zgłoszenia", "szablon": "Kreator", "liczba": 5, "indeksowane": false,
+     "przyklady": ["krok 1 — rodzaj sprawy", "krok 2 — opis", "krok 3 — dokumenty", "podsumowanie", "płatność"]},
+    {"klasa": "Wynik i konto", "szablon": "Widok wyniku", "liczba": 4, "indeksowane": false,
+     "przyklady": ["oczekiwanie na wynik", "wynik analizy", "moje sprawy", "weryfikacja dokumentu"]}
+  ]
+}

@@ -1,0 +1,15 @@
+{
+ "metoda": "pomiar w przeglądarce na stronie /cennik, 2026-09-03",
+ "odstepow_roznych": 24,
+ "najczestsze": [[12,410],[8,262],[14,256],[10,232],[16,175],[6,162],[2,161],[20,152],[24,107],[4,100],[28,40],[32,23],[40,13],[48,9],[96,8],[80,7]],
+ "niepodzielne_przez_4": [2,3,5,6,6.4,10,11,13,14],
+ "uwaga_o_niepodzielnych": "To nie są rzadkie wyjątki: 14 px użyte 256 razy, 10 px — 232 razy, 6 px — 162 razy. Wartość 6,4 px to ślad przeliczenia rem.",
+ "promieni_roznych": 9,
+ "promienie": [["3.35544e+07px",36],["16px",35],["12px",32],["9999px",19],["8px",12],["16px 16px 0px 0px",9],["32px",2],["14px",2],["18px 18px 18px 4px",1]],
+ "uwaga_o_promieniach": "Dwa różne zapisy tego samego kształtu pigułki (33 554 400 px i 9999 px) oraz jeden promień asymetryczny użyty raz.",
+ "cieni_roznych": 13,
+ "cienie_przezroczyste": 4,
+ "uwaga_o_cieniach": "Cztery z trzynastu deklaracji to cienie całkowicie przezroczyste (rgba(0,0,0,0)) — ślad po narzędziowych klasach pierścienia. Trafiają do arkusza i nie robią nic.",
+ "obramowania": [[1,129],[2,20]],
+ "uwaga_o_obramowaniach": "Jedyna zdrowa skala w tym pomiarze: dwie grubości, obie sensowne."
+}

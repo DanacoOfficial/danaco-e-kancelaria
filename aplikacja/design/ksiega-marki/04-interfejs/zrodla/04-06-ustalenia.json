@@ -1,0 +1,107 @@
+{
+  "zrodlo": "Audyt maszynowy strony głównej e-kancelaria.app, 3 września 2026",
+  "ustalenia": [
+    {
+      "waga": "systemowa",
+      "tytul": "Ta sama etykieta w dwóch barwach działania",
+      "opis": "Przycisk „Rozpocznij analizę” występuje na jednej stronie w zieleni #2D6B48 (10 wystąpień) i w złocie ciemnym #8C6F2D (2 wystąpienia). Obie pary spełniają kontrast — 6,35 i 4,74 — więc to nie usterka dostępności, tylko rozjazd systemu.",
+      "regula": "Pryncypium 3.2 księgi projektowej: zieleń niesie treść, złoto niesie działanie.",
+      "rozstrzygniecie": "Barwą działania nadrzędnego jest złoto ciemne #8C6F2D. Zieleń wraca do roli barwy treści i działań drugorzędnych."
+    },
+    {
+      "waga": "systemowa",
+      "tytul": "Jedno działanie, sześć etykiet",
+      "opis": "Na stronie głównej to samo działanie nazywa się: „Rozpocznij analizę”, „Rozpocznij analizę →”, „Rozpocznij analizę — od 99 zł”, „Rozpocznij analizę · od 99 zł”, „Rozpocznij — 99 zł analiza · 249 zł z pismem” oraz „Złóż sprawę →”. Sześć brzmień, jeden cel.",
+      "regula": "Rozdz. 11 księgi projektowej: etykieta przycisku jest czasownikiem opisującym skutek.",
+      "rozstrzygniecie": "Jedno brzmienie działania nadrzędnego na stronę: „Rozpocznij analizę”. Cena należy do wiersza pod przyciskiem, nie do etykiety — inaczej zmiana cennika wymaga edycji kilkunastu przycisków."
+    },
+    {
+      "waga": "dostepnosc",
+      "tytul": "Złoto jako barwa tekstu na tle jasnym",
+      "opis": "69 elementów tekstowych w złocie 500, z czego część na kremie daje 2,86 : 1 — poniżej progu 4,5 : 1 dla tekstu i poniżej 3,0 : 1 nawet dla tekstu dużego. Dotyczy między innymi drugiego wiersza nagłówka otwierającego (48 px), cen 99 zł i 249 zł oraz deskryptora w znaku.",
+      "regula": "Rozdz. 9.2 pkt 1 księgi projektowej i pozycja 5 rejestru rozbieżności.",
+      "rozstrzygniecie": "Podmiana na stopień 800 #6E5724 (6,09 : 1) wszędzie, gdzie złoto jest barwą tekstu na tle jasnym."
+    },
+    {
+      "waga": "dostepnosc",
+      "tytul": "Pola dotykowe poniżej 44 px",
+      "opis": "21 elementów interaktywnych ma wysokość poniżej 44 px, w tym odnośniki miast (42 px) i odnośnik pomijający nawigację (37 px).",
+      "regula": "Rozdz. 9 księgi projektowej, kryterium WCAG 2.5.5.",
+      "rozstrzygniecie": "Podniesienie do 44 px przez wypełnienie, nie przez stopień pisma. Odnośniki wewnątrz zdania pozostają wyjątkiem deklarowanym atrybutem."
+    },
+    {
+      "waga": "potwierdzenie",
+      "tytul": "Struktura nagłówków bez zarzutu",
+      "opis": "Jeden h1 na stronie, zero przeskoków poziomów w całym dokumencie.",
+      "regula": "Rozdz. 9 księgi projektowej, kryterium WCAG 1.3.1.",
+      "rozstrzygniecie": "Bez zmian. Reguła wchodzi do audytu jako test regresji."
+    }
+  ],
+  "wzorzec": [
+    {
+      "blok": "Obietnica",
+      "obowiazkowy": true,
+      "opis": "Nagłówek, jedno zdanie, dwa działania: nadrzędne i demo.",
+      "dzialan": 1
+    },
+    {
+      "blok": "Dowód natychmiastowy",
+      "obowiazkowy": true,
+      "opis": "Cztery fakty weryfikowalne: czas, podstawa, dane, dostępność.",
+      "dzialan": 0
+    },
+    {
+      "blok": "Jak to działa",
+      "obowiazkowy": true,
+      "opis": "Trzy kroki z czasem każdego.",
+      "dzialan": 1
+    },
+    {
+      "blok": "Co dostajesz",
+      "obowiazkowy": true,
+      "opis": "Zakres wyniku, nie lista funkcji.",
+      "dzialan": 0
+    },
+    {
+      "blok": "Przykład",
+      "obowiazkowy": false,
+      "opis": "Fragment prawdziwej analizy albo odesłanie do pełnego przykładu.",
+      "dzialan": 1
+    },
+    {
+      "blok": "Dla kogo",
+      "obowiazkowy": false,
+      "opis": "Sytuacje życiowe, nie dziedziny prawa.",
+      "dzialan": 0
+    },
+    {
+      "blok": "Cena",
+      "obowiazkowy": true,
+      "opis": "Jeden zapis ceny, zgodny z tabelą źródłową.",
+      "dzialan": 1
+    },
+    {
+      "blok": "Bezpieczeństwo",
+      "obowiazkowy": true,
+      "opis": "Każda deklaracja z odnośnikiem do dokumentu.",
+      "dzialan": 0
+    },
+    {
+      "blok": "Zamknięcie",
+      "obowiazkowy": true,
+      "opis": "Powtórzenie działania nadrzędnego i terminu.",
+      "dzialan": 1
+    }
+  ],
+  "pomiar": {
+    "dzialan_wypelnionych": 14,
+    "roznych_etykiet": 10,
+    "etykiet_tego_samego_dzialania": 6,
+    "najwiecej_w_jednym_oknie": 3,
+    "tekstow_ponizej_progu": 69,
+    "pol_ponizej_44": 21,
+    "h1": 1,
+    "przeskoki_poziomow": 0
+  },
+  "regula_dzialania": "Reguła „jedno działanie nadrzędne” dotyczy ekranu, nie strony. Na stronie długiej działanie nadrzędne powtarza się w kilku blokach — warunkiem jest, że w jednym oknie widać najwyżej jedno działanie nadrzędne i że wszystkie mają to samo brzmienie oraz tę samą barwę."
+}

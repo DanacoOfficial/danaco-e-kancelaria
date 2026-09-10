@@ -1,0 +1,130 @@
+{
+  "prymityw": {
+    "zielen": {
+      "50": "#F0F7F3",
+      "100": "#D9EDDF",
+      "200": "#B3DBBF",
+      "300": "#7CC29A",
+      "400": "#4FA87D",
+      "500": "#3D8B66",
+      "600": "#2D6B48",
+      "700": "#1A4D2E",
+      "800": "#133A22",
+      "900": "#0C1F14"
+    },
+    "zloto": {
+      "200": "#EAD79B",
+      "400": "#C49E4A",
+      "500": "#AE8A38",
+      "700": "#8C6F2D",
+      "800": "#6E5724"
+    },
+    "neutral": {
+      "0": "#FFFFFF",
+      "50": "#F8F7F3",
+      "100": "#F3F1EB",
+      "200": "#E8E5DD",
+      "300": "#D9D6CC",
+      "400": "#B5B0A5",
+      "600": "#5F7168",
+      "700": "#4A5C52",
+      "900": "#0C1F14"
+    },
+    "sygnal": {
+      "blad": "#C4392A",
+      "blad-ciemny": "#B33324"
+    },
+    "kroj": {
+      "ui": "\"Plus Jakarta Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "display": "\"Cormorant Garamond\", Georgia, \"Times New Roman\", serif",
+      "mono": "\"JetBrains Mono\", ui-monospace, \"SF Mono\", Menlo, monospace"
+    },
+    "przestrzen": {
+      "1": "0.25rem",
+      "2": "0.5rem",
+      "3": "0.75rem",
+      "4": "1rem",
+      "6": "1.5rem",
+      "8": "2rem",
+      "12": "3rem",
+      "16": "4rem",
+      "24": "6rem"
+    },
+    "promien": {
+      "1": "0.5rem",
+      "2": "0.75rem",
+      "3": "1rem",
+      "4": "1.5rem"
+    },
+    "czas": {
+      "1": "100ms",
+      "2": "200ms",
+      "3": "300ms",
+      "4": "500ms"
+    },
+    "krzywa": {
+      "domyslna": "cubic-bezier(.4,0,.2,1)",
+      "wejscia": "cubic-bezier(0,0,.2,1)",
+      "wyjscia": "cubic-bezier(.4,0,1,1)"
+    },
+    "apla": {
+      "marka": "#2D6B4814",
+      "akcent": "#AE8A3824",
+      "blad": "#C4392A1A",
+      "informacja": "#3D8B6614"
+    }
+  },
+  "semantyka": {
+    "tlo-strony": "neutral.100",
+    "tlo-powierzchni": "neutral.0",
+    "tlo-powierzchni-2": "neutral.50",
+    "tlo-hero": "zielen.900",
+    "tekst-podstawowy": "neutral.900",
+    "tekst-uzupelniajacy": "neutral.700",
+    "tekst-etykiety": "neutral.600",
+    "tekst-na-ciemnym": "neutral.100",
+    "akcent-dzialanie": "zloto.500",
+    "akcent-dzialanie-hover": "zloto.400",
+    "akcent-dzialanie-tekst": "zloto.700",
+    "akcent-tekst-na-jasnym": "zloto.800",
+    "akcent-tekst-na-ciemnym": "zloto.500",
+    "marka": "zielen.600",
+    "marka-hover": "zielen.500",
+    "marka-mocna": "zielen.700",
+    "marka-hover-tekst": "zielen.700",
+    "stan-blad-tekst": "sygnal.blad-ciemny",
+    "obramowanie-subtelne": "neutral.200",
+    "obramowanie-pola": "neutral.300",
+    "obramowanie-mocne": "neutral.400",
+    "stan-powodzenie": "zielen.600",
+    "stan-blad": "sygnal.blad",
+    "stan-ostrzezenie": "zloto.500",
+    "stan-informacja": "zielen.500",
+    "promien-pola": "promien.1",
+    "promien-przycisku": "promien.2",
+    "promien-karty": "promien.3",
+    "promien-okna": "promien.4",
+    "tlo-marka-subtelne": "apla.marka",
+    "tlo-akcent-subtelne": "apla.akcent",
+    "tlo-blad-subtelne": "apla.blad",
+    "tlo-informacja-subtelne": "apla.informacja"
+  },
+  "komponent": {
+    "przycisk-glowny-tlo": "akcent-dzialanie-tekst",
+    "przycisk-glowny-tlo-hover": "akcent-tekst-na-jasnym",
+    "przycisk-glowny-etykieta": "tlo-powierzchni",
+    "przycisk-drugorzedny-obramowanie": "marka",
+    "przycisk-drugorzedny-etykieta": "marka-mocna",
+    "karta-tlo": "tlo-powierzchni",
+    "karta-obramowanie": "obramowanie-subtelne",
+    "pole-obramowanie": "obramowanie-pola",
+    "pole-obramowanie-fokus": "marka-hover",
+    "plakietka-tlo": "tlo-powierzchni-2",
+    "plakietka-etykieta": "tekst-podstawowy",
+    "nadtytul-sekcji": "akcent-tekst-na-jasnym",
+    "przycisk-ghost-etykieta-hover": "marka-hover-tekst",
+    "plakietka-blad-etykieta": "stan-blad-tekst",
+    "tabela-linia": "obramowanie-subtelne",
+    "modal-promien": "promien-okna"
+  }
+}

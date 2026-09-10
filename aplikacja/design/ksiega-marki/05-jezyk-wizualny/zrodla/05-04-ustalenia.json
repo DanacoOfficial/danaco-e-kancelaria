@@ -1,0 +1,29 @@
+{
+ "metoda": "pomiar w przeglądarce na stronie /dla-mediow, 2026-09-03",
+ "elementow_widocznych": 669,
+ "z_przejsciem": 94,
+ "roznych_czasow": 5,
+ "czasy": [{"czas": "0.15 s", "uzyc": 112}, {"czas": "0.3 s", "uzyc": 7},
+           {"czas": "0.5 s", "uzyc": 2}, {"czas": "0.22 s", "uzyc": 2}, {"czas": "0.1 s", "uzyc": 1}],
+ "roznych_krzywych": 2,
+ "krzywe": [{"krzywa": "cubic-bezier(0.4, 0, 0.2, 1)", "uzyc": 66}, {"krzywa": "ease", "uzyc": 58}],
+ "animacje_bez_konca": [
+  {"nazwa": "pulse", "czas": "2 s", "gdzie": "kropka stanu „online”"},
+  {"nazwa": "headerShimmer", "czas": "8 s", "gdzie": "nagłówek panelu czatu"},
+  {"nazwa": "statusPulse", "czas": "2 s", "gdzie": "kropka stanu w czacie"},
+  {"nazwa": "ping", "czas": "1,2 s", "gdzie": "dymek czatu"}
+ ],
+ "redukcja_ruchu": {
+  "regul_w_arkuszu": 2,
+  "gdzie": "obie wewnątrz modułu czatu",
+  "co_pokrywaja": "animacje awatara i przejście panelu czatu",
+  "czego_nie_pokrywaja": "animacje wejścia sekcji sterowane skryptem, cztery animacje bez końca poza czatem, przejścia 94 elementów"
+ },
+ "ognisko": {
+  "elementow_sterujacych": 164,
+  "z_animowanym_wskazaniem": 126,
+  "udzial_procent": 77,
+  "skutek": "Pierścień ogniska pojawia się przez 0,15 s zamiast natychmiast. Przy szybkim przechodzeniu tabulatorem wskazanie nie nadąża za ogniskiem."
+ },
+ "wniosek": "Skala czasu prawie istnieje: 0,15 s pokrywa 112 z 124 użyć, a wartości 0,22 s i 0,1 s to pojedyncze wyjątki. Prawdziwy problem leży gdzie indziej — cztery animacje bez końca chodzą na każdej stronie, redukcja ruchu obsłużona jest w jednym module z kilkunastu, a wskazanie ogniska animuje się razem z resztą."
+}

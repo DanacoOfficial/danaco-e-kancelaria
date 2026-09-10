@@ -1,0 +1,331 @@
+import { Env } from "../index";
+import { SYSTEM_PROMPT, SYSTEM_PROMPT_WITH_PISMO, buildUserPrompt } from "../prompts/legal";
+import { callClaude, parseClaudeOutput, estimateCost, LIMIT_ODPOWIEDZI, type ClaudeModel } from "../lib/claude";
+import { trybSilnika, zlecSilnikCli, zapiszPorownanie } from "../lib/silnik-cli";
+import { wyslijPoczte } from "../lib/resend";
+import { templateWynikGotowy } from "../lib/email-templates";
+
+/**
+ * Klient dostaje wiadomosc, gdy wynik jest gotowy. Do 04.09.2026 jedyna droga do
+ * wyniku bylo trzymanie otwartej karty przegladarki; analiza trwa do kilkunastu minut.
+ */
+export async function powiadomOWyniku(caseId: string, env: Env): Promise<void> {
+  try {
+    const row = await env.DB.prepare(
+      "SELECT email, access_token FROM cases WHERE id = ?"
+    ).bind(caseId).first<{ email: string; access_token: string | null }>();
+    if (!row?.email) return;
+    const baza = env.FRONTEND_URL || "https://e-kancelaria.app";
+    const link = `${baza}/wynik/${caseId}${row.access_token ? `?token=${encodeURIComponent(row.access_token)}` : ""}`;
+    const tpl = templateWynikGotowy(row.email, link);
+    await wyslijPoczte(env, "wynik-gotowy", { to: row.email, subject: tpl.subject, html: tpl.html });
+  } catch (e) {
+    console.error(`powiadomOWyniku ${caseId}:`, e);
+  }
+}
+
+export async function analyzeCase(caseId: string, env: Env, pomijajCli = false): Promise<void> {
+  try {
+    await _analyzeCase(caseId, env, pomijajCli);
+  } catch (err) {
+    // Zawsze zapisz błąd — nigdy nie zostawiaj statusu "analyzing" na zawsze
+    console.error("analyzeCase error:", err);
+    try {
+      await env.DB.prepare(
+        "UPDATE cases SET status = 'error', result = ?, updated_at = ? WHERE id = ?"
+      ).bind(
+        JSON.stringify({
+          error: err instanceof Error ? err.message : String(err),
+          raw: "Wystąpił błąd podczas analizy. Skontaktuj się z support@e-kancelaria.app — pełny zwrot.",
+        }),
+        Date.now(),
+        caseId
+      ).run();
+    } catch { /* ignore */ }
+  }
+}
+
+async function _analyzeCase(caseId: string, env: Env, pomijajCli = false): Promise<void> {
+  // Pobierz sprawę z D1
+  const caseRow = await env.DB.prepare(
+    "SELECT * FROM cases WHERE id = ?"
+  ).bind(caseId).first();
+
+  if (!caseRow) throw new Error("Sprawa nie znaleziona");
+
+  if (!env.ANTHROPIC_API_KEY) {
+    throw new Error("ANTHROPIC_API_KEY nie jest skonfigurowany");
+  }
+
+  // Zaktualizuj status
+  await env.DB.prepare(
+    "UPDATE cases SET status = 'analyzing', updated_at = ? WHERE id = ?"
+  ).bind(Date.now(), caseId).run();
+
+  const answers = JSON.parse((caseRow.answers as string) || "{}");
+  const category = caseRow.category as string;
+  const subtype = caseRow.subtype as string | null;
+  const plan = (caseRow.plan as string) || "basic";
+  const addons: string[] = JSON.parse((caseRow.addons as string) || "[]");
+
+  // RAG — zawsze próbujemy (jeśli nic nie znajdziemy, RAG context jest pusty)
+  // Płatne plany dostają większy topK
+  const useFullRag = ["pro", "enterprise", "pakiet-sprawy"].includes(plan) ||
+    addons.includes("lex-boost-plus") || addons.includes("lex-boost");
+  const ragContext = await buildRagContext(
+    `${category} ${subtype || ""} ${Object.values(answers).join(" ")}`,
+    env,
+    useFullRag ? 12 : 6,
+  );
+
+  // Ten sam model dla wszystkich pakietow, co w silniku CLI: opus 5.
+  // Sonnet zostaje wylacznie jako model zapasowy w MODEL_MAP.
+  const model: ClaudeModel = "opus";
+
+  // Jeden limit odpowiedzi dla wszystkich pakietow. Wczesniejsze 8000
+  // tokenow dlawilo pakiety, ktorych produktem jest pismo procesowe.
+  const maxTokens = LIMIT_ODPOWIEDZI;
+
+  // Wybierz system prompt — rozszerzony dla planów z pismem lub Lex Boost+
+  const hasPismo = ["pro", "pakiet-sprawy"].includes(plan);
+  const hasLexBoostPlus = addons.includes("lex-boost-plus");
+  const systemPrompt = (hasPismo || hasLexBoostPlus)
+    ? SYSTEM_PROMPT_WITH_PISMO
+    : SYSTEM_PROMPT;
+
+  // Wbudujmy user prompt
+  const userPrompt = buildUserPrompt(category, subtype, answers, "", plan, addons);
+
+  // Timestamp aktualności bazy prawa
+  const legalDataDate = await getLegalDataDate(env);
+
+  // Wywołanie Claude z prompt cachingiem
+  // Silnik Code CLI jako droga podstawowa (decyzja Operatora 02.09.2026).
+  // Zlecenie konczy sie od razu — gotowy wynik most odsyla na /wynik-cli/<sprawa>.
+  // Kazde niepowodzenie zlecenia oznacza natychmiastowe przejscie na sciezke API.
+  if (!pomijajCli && trybSilnika(env) === "pierwszy") {
+    const zlecone = await zlecSilnikCli({
+      sprawa_id: caseId,
+      kategoria: category,
+      podtyp: subtype,
+      odpowiedzi: answers,
+      plan,
+      dodatki: addons,
+      kontekst_prawny: ragContext || undefined,
+    }, env);
+
+    if (zlecone.ok) {
+      console.log(`Case ${caseId}: zlecone silnikowi CLI — czekam na oddzwonienie`);
+      return;
+    }
+    console.log(`Case ${caseId}: zlecenie do silnika CLI nieudane (${zlecone.kod}) — przejscie na API`);
+    try { await zapiszPorownanie(caseId, zlecone, env); } catch { /* diagnostyka nie przerywa sprawy */ }
+  }
+
+  const response = await callClaude(env.ANTHROPIC_API_KEY, {
+    model,
+    systemPrompt,
+    ragContext: ragContext || undefined,
+    userPrompt,
+    maxTokens,
+  });
+
+  // Ponowienie z podwojonym limitem usuniete: przy 50 000 tokenow urwanie
+  // odpowiedzi swiadczy o problemie z trescia, a nie o ciasnym limicie,
+  // wiec druga generacja tylko podwajala koszt bez zmiany wyniku.
+  if (response.stop_reason === "max_tokens") {
+    console.warn(`Case ${caseId}: odpowiedz ucieta na suficie max_tokens=${maxTokens}`);
+  }
+
+  // Log kosztu (do audytu)
+  const costUsd = estimateCost(model, response.usage);
+  console.log(`Case ${caseId}: model=${model} cost=$${costUsd.toFixed(4)} tokens_in=${response.usage.input_tokens} tokens_out=${response.usage.output_tokens} cache_read=${response.usage.cache_read_input_tokens ?? 0}`);
+
+  // Parsuj wynik
+  let content = response.content;
+  // Usuń tagi <think>...</think> (rzadko ale defensywnie)
+  content = content.replace(/<think>[\s\S]*?<\/think>/gi, "").trim();
+
+  const parsed = parseClaudeOutput<Record<string, unknown>>(content);
+
+  let result: Record<string, unknown>;
+  if (parsed && typeof parsed === "object") {
+    const knownFields = ["findings", "action", "layers", "rulings", "pismo", "raw"];
+    const hasKnownField = Object.keys(parsed).some(k => knownFields.includes(k));
+    result = hasKnownField ? parsed : { raw: content || "Brak odpowiedzi modelu" };
+  } else {
+    result = { raw: content || "Brak odpowiedzi modelu" };
+  }
+
+  // Wynik bez ustalen jest dla klienta pusta strona. Lepiej jawny blad niz
+  // zaplacona analiza bez tresci — status 'error' widzi klient i straznik stanu.
+  const bezTresci = !Array.isArray(result.findings) && !result.action && !result.pismo;
+  if (bezTresci) {
+    console.error(`Case ${caseId}: wynik nie do sparsowania (stop_reason=${response.stop_reason}, dlugosc=${content.length})`);
+    await env.DB.prepare(
+      "UPDATE cases SET status = 'error', result = ?, updated_at = ? WHERE id = ?"
+    ).bind(
+      JSON.stringify({
+        error: "Analiza nie zakonczyla sie poprawnie. Skontaktuj sie z support@e-kancelaria.app — pelny zwrot.",
+        raw: content,
+      }),
+      Date.now(),
+      caseId
+    ).run();
+    return;
+  }
+
+  // Dodaj metadane do wyniku — data aktualności bazy + model + koszt (dla audytu)
+  result._meta = {
+    legalDataDate,
+    model,
+    generatedAt: new Date().toISOString(),
+    hasRag: ragContext.length > 0,
+    // Cost i tokens NIE są ujawniane w frontend — to tylko dla logów serwerowych
+  };
+
+  // Confidence scoring — jeśli nie było RAG + output krótki = niska pewność
+  const lowConfidence = !ragContext || ragContext.length === 0 || content.length < 500;
+  if (lowConfidence) {
+    result._meta = {
+      ...result._meta as Record<string, unknown>,
+      confidence: "low",
+      confidenceNote: "Zalecamy weryfikację z prawnikiem — wykryto ograniczony dostęp do orzecznictwa lub niestandardową sprawę.",
+    };
+  }
+
+  // Zapisz wynik
+  await env.DB.prepare(
+    "UPDATE cases SET status = 'completed', result = ?, updated_at = ? WHERE id = ?"
+  ).bind(JSON.stringify(result), Date.now(), caseId).run();
+  await powiadomOWyniku(caseId, env);
+}
+
+/**
+ * Buduje kontekst RAG z Vectorize — zawiera teksty ustaw + orzeczenia.
+ * Zwraca sformatowany string gotowy do wstrzyknięcia w prompt.
+ */
+async function buildRagContext(query: string, env: Env, topK: number): Promise<string> {
+  try {
+    // Utwórz embedding zapytania (bge-m3 — multilingual, wspiera polski)
+    const embeddingResponse = await env.AI.run("@cf/baai/bge-m3", { text: query });
+    const embedding = (embeddingResponse as { data: number[][] }).data[0];
+
+    if (!embedding) return "";
+
+    // Szukaj w Vectorize
+    const results = await env.VECTORIZE.query(embedding, {
+      topK,
+      returnMetadata: "all",
+    });
+
+    if (!results.matches || results.matches.length === 0) return "";
+
+    // Rozdziel na ustawy (tekst prawa) i orzeczenia
+    const ustawy: string[] = [];
+    const orzeczenia: string[] = [];
+
+    for (const m of results.matches) {
+      if (m.score < 0.4) continue; // filtruj słabe dopasowania
+      const meta = m.metadata as Record<string, string>;
+      const type = meta.type || "orzeczenie";
+
+      if (type === "ustawa") {
+        ustawy.push(
+          `[${meta.kodeks} ${meta.artykul}] ${meta.text}`
+        );
+      } else {
+        orzeczenia.push(
+          `[${meta.signature}] ${meta.court} (${meta.date})\nTEZA: ${meta.thesis}`
+        );
+      }
+    }
+
+    const parts: string[] = [];
+    if (ustawy.length > 0) {
+      parts.push("AKTUALNE PRZEPISY PRAWA:\n\n" + ustawy.join("\n\n"));
+    }
+    if (orzeczenia.length > 0) {
+      parts.push("AKTUALNE ORZECZNICTWO:\n\n" + orzeczenia.join("\n\n"));
+    }
+
+    return parts.join("\n\n---\n\n");
+  } catch (err) {
+    console.error("buildRagContext error:", err);
+    return "";
+  }
+}
+
+/**
+ * Pobiera datę ostatniego update bazy prawnej z D1.
+ * Używane do disclaimera na wyniku analizy.
+ */
+async function getLegalDataDate(env: Env): Promise<string> {
+  try {
+    const row = await env.DB.prepare(
+      "SELECT value FROM meta WHERE key = 'legal_data_updated_at'"
+    ).first();
+    if (row?.value) return String(row.value);
+  } catch { /* tabela może nie istnieć, fallback poniżej */ }
+  // Fallback — dzisiejsza data
+  return new Date().toISOString().slice(0, 10);
+}
+
+/**
+ * Przyjecie wyniku odeslanego przez most po zakonczeniu pracy silnika CLI.
+ * Wynik bez tresci albo blad silnika uruchamia sciezke API jako zapasowa.
+ */
+export async function przyjmijWynikCli(
+  caseId: string,
+  request: Request,
+  env: Env,
+  ctx: ExecutionContext,
+): Promise<Response> {
+  const naglowki = { "Content-Type": "application/json" };
+  let dane: {
+    ok?: boolean; kod?: string; wynik?: Record<string, unknown>;
+    czas_ms?: number; model?: string; konto?: string;
+  };
+  try {
+    dane = await request.json();
+  } catch {
+    return new Response(JSON.stringify({ error: "Nieprawidlowy JSON" }), { status: 400, headers: naglowki });
+  }
+
+  const w = dane.wynik;
+  const maTresc = !!w && (Array.isArray(w.findings) || !!w.action || !!w.pismo);
+  // Straznik po 20 minutach mogl juz zakonczyc sprawe sciezka API. Spozniony wynik
+  // z silnika nie nadpisuje wyniku, ktory klient mogl juz czytac, i nie wysyla
+  // drugiego powiadomienia.
+  const stan = await env.DB.prepare("SELECT status FROM cases WHERE id = ?")
+    .bind(caseId).first<{ status: string }>();
+  if (stan?.status === "completed") {
+    console.log(`Case ${caseId}: wynik z silnika CLI odrzucony — sprawa juz zakonczona`);
+    return new Response(JSON.stringify({ ok: true, pominiete: "juz_zakonczona" }), { headers: naglowki });
+  }
+  if (dane.ok && maTresc) {
+    await env.DB.prepare(
+      "UPDATE cases SET status = 'completed', result = ?, updated_at = ? WHERE id = ?"
+    ).bind(JSON.stringify(w), Date.now(), caseId).run();
+    console.log(`Case ${caseId}: wynik z silnika CLI (${dane.czas_ms ?? "?"} ms)`);
+    await powiadomOWyniku(caseId, env);
+    // Udany bieg tez zostawia slad — inaczej rejestr pokazuje same awarie
+    // i nie wiadomo, ile analiza trwa ani na ktorym koncie sie liczyla.
+    try {
+      await zapiszPorownanie(caseId, {
+        ok: true,
+        czas_ms: dane.czas_ms,
+        model: dane.model,
+        konto: dane.konto,
+      }, env);
+    } catch { /* diagnostyka nie przerywa sprawy */ }
+    return new Response(JSON.stringify({ ok: true }), { headers: naglowki });
+  }
+
+  console.log(`Case ${caseId}: silnik CLI odpadl (${dane.kod ?? "brak tresci"}) — przejscie na API`);
+  try {
+    await zapiszPorownanie(caseId, { ok: false, kod: dane.kod, czas_ms: dane.czas_ms }, env);
+  } catch { /* diagnostyka nie przerywa sprawy */ }
+  ctx.waitUntil(analyzeCase(caseId, env, true));
+  return new Response(JSON.stringify({ ok: true, zapasowa: true }), { headers: naglowki });
+}

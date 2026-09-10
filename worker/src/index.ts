@@ -1,0 +1,442 @@
+import { handleCreateCase, handleGetCase, handleUploadFile } from "./routes/cases";
+import { handleTrack } from "./routes/track";
+import { handleWebhook } from "./routes/webhook";
+import { analyzeCase, przyjmijWynikCli } from "./routes/analyze";
+import { handleIngest } from "./routes/ingest";
+import { runScheduledUpdate } from "./routes/cron-update";
+import { handleRequestLink, handleVerify, handleLogout, handleStanSesji } from "./routes/auth";
+import { handleMe, handleUserCases, handleUnsubscribeNewsletter, handlePublicUnsubscribe,
+  handleProfilZapis, handleNewsletter, handleEksport, handleUsunKonto } from "./routes/users";
+import { handleZmienEmail } from "./routes/auth";
+import { handleStatystyki } from "./routes/internal";
+import { handleOmowienieLex, handleCzat } from "./routes/lex-omowienie";
+import { handleSprawy, handlePonow } from "./routes/sprawy";
+import { handleAbandonmentRegister, runAbandonmentFollowup } from "./routes/abandonment";
+
+export interface Env {
+  DB: D1Database;
+  FILES: R2Bucket;
+  VECTORIZE: VectorizeIndex;
+  AI: Ai;                      // Cloudflare Workers AI (tylko do embeddingów bge-m3)
+  ctx: ExecutionContext;
+  FRONTEND_URL: string;
+  WORKER_SECRET: string;
+  SILNIK_TRYB?: string;    // wylaczony | cien | pierwszy
+  SILNIK_URL?: string;     // adres mostu, np. https://e-kancelaria.app
+  PLIKI_WYMAGAJA_TOKENU?: string; // "1" = wgranie pliku wymaga tokenu dostepu sprawy
+  SILNIK_SEKRET?: string;  // sekret mostu — wylacznie przez wrangler secret put       // shared secret: Next.js → Worker (wrangler secret put WORKER_SECRET)
+  ANTHROPIC_API_KEY: string;   // Claude API key (wrangler secret put ANTHROPIC_API_KEY)
+  TAVILY_API_KEY?: string;     // Opcjonalne — live web search dla premium pakietów
+  RESEND_API_KEY: string;      // Resend — wysyłka magic linków i newslettera
+  JWT_SECRET: string;          // HS256 secret do session JWT (32+ bajtów hex)
+}
+
+const ALLOWED_ORIGINS = [
+  "https://e-kancelaria.app",
+  "https://www.e-kancelaria.app",
+];
+
+/**
+ * Ograniczenie liczby zadan na adres.
+ *
+ * Dwie warstwy, bo jedna nie wystarcza:
+ *
+ * 1. Licznik w pamieci instancji — szybki, bez kosztu, ale Cloudflare uruchamia
+ *    wiele instancji rownolegle, wiec kolejne zadania trafiaja na swieze liczniki.
+ *    Sam z siebie nie zatrzyma nikogo, kto sie stara.
+ * 2. Licznik w bazie — wspolny dla wszystkich instancji. Kosztuje jeden zapis
+ *    na zadanie, wiec obejmuje wylacznie trasy kosztowne: te, ktore uruchamiaja
+ *    analize, zakladaja sprawe, przyjmuja plik albo wysylaja pocztre.
+ *
+ * Klucz licznika bierze sie ze **wzorca trasy**, nie z pelnej sciezki. Wczesniej
+ * bral sie ze sciezki, wiec `/analyze/<sprawa>` zakladalo nowy licznik przy kazdym
+ * zadaniu i limit nie dzialal wcale — sprawdzone 03.09.2026: osiem zadan przy
+ * limicie pieciu, zero odmow.
+ */
+const rateBuckets = new Map<string, { count: number; resetAt: number }>();
+const RATE_WINDOW_MS = 60_000;
+const RATE_LIMITS: Record<string, number> = {
+  "/cases": 10,
+  "/files": 20,
+  "/analyze/": 5,
+  "/webhook": 50,
+  "/auth/request-link": 5,
+  "/track": 120,
+  "/users/me/profil": 20,
+  "/users/me/eksport": 5,
+  "/users/me/usun": 3,
+  "/internal/lex-omowienie": 30,
+  "/internal/czat": 30,
+  "/internal/sprawy": 60,
+  "/internal/ponow": 10,
+  "/users/me/zmien-email": 5,
+};
+
+// Trasy, ktorych naduzycie kosztuje pieniadze albo reputacje nadawcy poczty.
+// Tylko one placa za licznik trwaly.
+const TRASY_KOSZTOWNE = ["/analyze/", "/cases", "/files", "/auth/request-link"];
+
+function wzorzecTrasy(path: string): string {
+  return Object.keys(RATE_LIMITS).find((p) => path.startsWith(p)) ?? "domyslna";
+}
+
+function limitTrasy(wzorzec: string): number {
+  return RATE_LIMITS[wzorzec] ?? 30;
+}
+
+function checkRateLimit(ip: string, path: string): boolean {
+  const wzorzec = wzorzecTrasy(path);
+  const limit = limitTrasy(wzorzec);
+  const key = `${ip}:${wzorzec}`;
+  const now = Date.now();
+  const entry = rateBuckets.get(key);
+  if (!entry || entry.resetAt < now) {
+    rateBuckets.set(key, { count: 1, resetAt: now + RATE_WINDOW_MS });
+    return false;
+  }
+  entry.count++;
+  return entry.count > limit;
+}
+
+/**
+ * Licznik trwaly w D1. Okno jest przypiete do pelnej minuty, wiec klucz sam
+ * wygasa i nie trzeba osobnego sprzatania poza cotygodniowym czyszczeniem.
+ * Blad bazy nie moze zablokowac klienta — przy niepowodzeniu przepuszczamy.
+ */
+async function limitTrwaly(env: Env, ip: string, path: string): Promise<boolean> {
+  const wzorzec = wzorzecTrasy(path);
+  if (!TRASY_KOSZTOWNE.includes(wzorzec)) return false;
+  const limit = limitTrasy(wzorzec);
+  const okno = Math.floor(Date.now() / RATE_WINDOW_MS);
+  const klucz = `${ip}|${wzorzec}|${okno}`;
+  try {
+    await env.DB.prepare(
+      `INSERT INTO limity_zadan (klucz, liczba, okno) VALUES (?, 1, ?)
+       ON CONFLICT(klucz) DO UPDATE SET liczba = liczba + 1`,
+    ).bind(klucz, okno).run();
+    const w = await env.DB
+      .prepare("SELECT liczba FROM limity_zadan WHERE klucz = ?")
+      .bind(klucz)
+      .first<{ liczba: number }>();
+    return (w?.liczba ?? 0) > limit;
+  } catch {
+    return false;
+  }
+}
+
+function getClientIp(request: Request): string {
+  return request.headers.get("cf-connecting-ip") || request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+}
+
+function getCorsHeaders(origin: string | null): Record<string, string> {
+  const allowed = origin && ALLOWED_ORIGINS.includes(origin) ? origin : ALLOWED_ORIGINS[0];
+  return {
+    "Access-Control-Allow-Origin": allowed,
+    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type, Authorization, X-Worker-Secret",
+    "Access-Control-Allow-Credentials": "true",
+    "Vary": "Origin",
+    // API subdomain nigdy nie powinna być indeksowana — to backend, nie content
+    "X-Robots-Tag": "noindex, nofollow, noarchive",
+  };
+}
+
+export default {
+  async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+    env.ctx = ctx;
+
+    const origin = request.headers.get("Origin");
+    const cors = getCorsHeaders(origin);
+
+    if (request.method === "OPTIONS") {
+      return new Response(null, { status: 204, headers: cors });
+    }
+
+    const url = new URL(request.url);
+    const path = url.pathname;
+
+    // ─── ROBOTS / SITEMAP ────────────────────────────────────────────
+    // UWAGA, wbrew pierwszemu odruchowi: NIE blokujemy tu crawlowania.
+    //
+    // Wcześniejsza wersja miała "Disallow: /" i to właśnie ono trzymało
+    // https://api.e-kancelaria.app/ w raporcie „zeskanowana, ale jeszcze nie
+    // zindeksowana". Zakaz w robots.txt nie usuwa adresu z indeksu — on tylko
+    // zabrania go POBRAĆ, więc Googlebot nigdy nie widzi nagłówka
+    // X-Robots-Tag: noindex, który każe adres wyrzucić. Żeby Google porzucił
+    // adres, musi mieć prawo go pobrać i zobaczyć noindex.
+    //
+    // Dlatego: crawlowanie dozwolone, a wykluczenie z indeksu realizuje
+    // nagłówek noindex zwracany przy każdej odpowiedzi tej subdomeny.
+    if (path === "/robots.txt" && (request.method === "GET" || request.method === "HEAD")) {
+      const body = [
+        "# api.e-kancelaria.app — subdomena backendowa.",
+        "# Wszystkie endpointy zwracają JSON dla SPA, nigdy treści dla ludzi.",
+        "# Wykluczenie z wyników realizuje nagłówek X-Robots-Tag: noindex,",
+        "# a nie zakaz pobierania — inaczej robot nie zobaczyłby tego nagłówka.",
+        "# Strona produktu: https://e-kancelaria.app",
+        "",
+        "User-agent: *",
+        "Allow: /",
+        "",
+      ].join("\n");
+      return new Response(body, {
+        status: 200,
+        headers: {
+          ...cors,
+          "Content-Type": "text/plain; charset=utf-8",
+          "Cache-Control": "public, max-age=86400",
+        },
+      });
+    }
+    // Niektóre crawlery próbują też /sitemap.xml — odpowiadamy pustą listą
+    if (path === "/sitemap.xml" && (request.method === "GET" || request.method === "HEAD")) {
+      const body = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"></urlset>\n';
+      return new Response(body, {
+        status: 200,
+        headers: {
+          ...cors,
+          "Content-Type": "application/xml; charset=utf-8",
+          "Cache-Control": "public, max-age=86400",
+        },
+      });
+    }
+
+    // Rate limiting — warstwa w pamieci, potem trwala dla tras kosztownych
+    const clientIp = getClientIp(request);
+    if (checkRateLimit(clientIp, path) || await limitTrwaly(env, clientIp, path)) {
+      return new Response(JSON.stringify({ error: "Zbyt wiele zapytań. Spróbuj za chwilę." }), {
+        status: 429,
+        headers: { ...cors, "Content-Type": "application/json", "Retry-After": "60" },
+      });
+    }
+
+    let response: Response;
+
+    // POST /cases — utwórz sprawę przed płatnością
+    if (path === "/track" && request.method === "POST") {
+      response = await handleTrack(request, env);
+    }
+    else if (path === "/cases" && request.method === "POST") {
+      response = await handleCreateCase(request, env);
+    }
+    // GET /cases/:id — pobierz status/wynik sprawy (polling ze strony wynik)
+    else if (path.startsWith("/cases/") && request.method === "GET") {
+      const id = path.slice("/cases/".length);
+      response = await handleGetCase(id, env, request);
+    }
+    // POST /files — upload pliku do R2
+    else if (path === "/files" && request.method === "POST") {
+      response = await handleUploadFile(request, env);
+    }
+    // POST /webhook — Stripe event przekazany z Next.js
+    else if (path === "/webhook" && request.method === "POST") {
+      response = await handleWebhook(request, env);
+    }
+    // POST /analyze/:caseId — ręczny trigger (wymaga WORKER_SECRET)
+    else if (path.startsWith("/analyze/") && request.method === "POST") {
+      const secret = env.WORKER_SECRET;
+      const provided = request.headers.get("X-Worker-Secret");
+      if (!secret || !provided || provided !== secret) {
+        response = new Response(JSON.stringify({ error: "Nieautoryzowany" }), {
+          status: 401, headers: { "Content-Type": "application/json" },
+        });
+      } else {
+        const caseId = path.slice("/analyze/".length);
+        ctx.waitUntil(analyzeCase(caseId, env));
+        response = new Response(JSON.stringify({ status: "analyzing" }), {
+          headers: { "Content-Type": "application/json" },
+        });
+      }
+    }
+    // POST /wynik-cli/:caseId — wynik odeslany przez most po pracy silnika CLI
+    else if (path.startsWith("/wynik-cli/") && request.method === "POST") {
+      const secret = env.WORKER_SECRET;
+      const provided = request.headers.get("X-Worker-Secret");
+      if (!secret || !provided || provided !== secret) {
+        response = new Response(JSON.stringify({ error: "Nieautoryzowany" }), {
+          status: 401, headers: { "Content-Type": "application/json" },
+        });
+      } else {
+        response = await przyjmijWynikCli(path.slice("/wynik-cli/".length), request, env, ctx);
+      }
+    }
+    // POST /ingest — seed bazy prawnej (ustawy) — wymaga WORKER_SECRET
+    else if (path === "/ingest" && (request.method === "POST" || request.method === "GET")) {
+      response = await handleIngest(request, env);
+    }
+    // ─── AUTH ROUTES ──────────────────────────────────────
+    else if (path === "/auth/request-link" && request.method === "POST") {
+      response = await handleRequestLink(request, env);
+    }
+    else if (path === "/auth/verify" && request.method === "GET") {
+      response = await handleVerify(request, env);
+    }
+    else if (path === "/auth/logout" && request.method === "POST") {
+      response = await handleLogout(request, env);
+    }
+    // ─── USER ROUTES (wymagają JWT) ──────────────────────
+    else if (path === "/auth/stan" && request.method === "GET") {
+      response = await handleStanSesji(request, env);
+    }
+    else if (path === "/users/me" && request.method === "GET") {
+      response = await handleMe(request, env);
+    }
+    else if (path === "/users/me/cases" && request.method === "GET") {
+      response = await handleUserCases(request, env);
+    }
+    else if (path === "/users/me/unsubscribe-newsletter" && request.method === "POST") {
+      response = await handleUnsubscribeNewsletter(request, env);
+    }
+    else if (path === "/users/me/profil" && request.method === "PATCH") {
+      response = await handleProfilZapis(request, env);
+    }
+    else if (path === "/users/me/zmien-email" && request.method === "POST") {
+      response = await handleZmienEmail(request, env);
+    }
+    else if (path === "/users/me/newsletter" && request.method === "POST") {
+      response = await handleNewsletter(request, env);
+    }
+    else if (path === "/users/me/eksport" && request.method === "GET") {
+      response = await handleEksport(request, env);
+    }
+    else if (path === "/users/me/usun" && request.method === "POST") {
+      response = await handleUsunKonto(request, env);
+    }
+    // POST /newsletter/unsubscribe — publiczny z linku w mailu
+    else if (path === "/newsletter/unsubscribe" && request.method === "POST") {
+      response = await handlePublicUnsubscribe(request, env);
+    }
+    // GET /internal/sprawy — wykaz spraw z filtrowaniem, dla administracji
+    else if (path === "/internal/sprawy" && request.method === "GET") {
+      response = await handleSprawy(request, env);
+    }
+    // POST /internal/ponow — ponowne uruchomienie analizy
+    else if (path === "/internal/ponow" && request.method === "POST") {
+      response = await handlePonow(request, env);
+    }
+    // POST /internal/czat — rozmowa z asystentem platformy, model Haiku
+    else if (path === "/internal/czat" && request.method === "POST") {
+      response = await handleCzat(request, env);
+    }
+    // POST /internal/lex-omowienie — omowienie trafien wyszukiwarki, model Haiku
+    else if (path === "/internal/lex-omowienie" && request.method === "POST") {
+      response = await handleOmowienieLex(request, env);
+    }
+    else if (path === "/internal/statystyki" && request.method === "GET") {
+      response = await handleStatystyki(request, env);
+    }
+    // POST /abandonment/register — niedokończone zgłoszenia, follow-up po 24h
+    else if (path === "/abandonment/register" && request.method === "POST") {
+      response = await handleAbandonmentRegister(request, env);
+    }
+    // GET/HEAD / — root healthcheck (zapobiega 404 w GSC; X-Robots-Tag i tak ucina indeksację)
+    else if (path === "/" && (request.method === "GET" || request.method === "HEAD")) {
+      response = new Response(
+        JSON.stringify({
+          ok: true,
+          service: "lexai-worker",
+          info: "Backend API. Strona produktu: https://e-kancelaria.app",
+          ts: Date.now(),
+        }),
+        { status: 200, headers: { "Content-Type": "application/json" } }
+      );
+    }
+    // GET /health
+    else if (path === "/health") {
+      let dbOk = false;
+      try {
+        await env.DB.prepare("SELECT 1").first();
+        dbOk = true;
+      } catch { /* db unreachable */ }
+      const healthy = dbOk;
+      response = new Response(
+        JSON.stringify({ status: healthy ? "ok" : "degraded", service: "LexAI Worker", db: dbOk, ts: Date.now() }),
+        { status: healthy ? 200 : 503, headers: { "Content-Type": "application/json" } }
+      );
+    }
+    else {
+      response = new Response(JSON.stringify({ error: "Not found" }), {
+        status: 404,
+        headers: { "Content-Type": "application/json" },
+      });
+    }
+
+    // Przepisz odpowiedź z CORS headers
+    const headers = new Headers(response.headers);
+    Object.entries(cors).forEach(([k, v]) => headers.set(k, v));
+
+    return new Response(response.body, { status: response.status, headers });
+  },
+
+  /**
+   * Cron trigger — cotygodniowy update bazy prawnej (ustawy + orzecznictwo).
+   * Configured in wrangler.toml:
+   *   [triggers]
+   *   crons = ["0 3 * * 1"]  # Każdy poniedziałek 03:00 UTC
+   */
+  async scheduled(controller: ScheduledController, env: Env, ctx: ExecutionContext) {
+    env.ctx = ctx;
+
+    // Straznik: sprawy, ktore utknely w 'analyzing' — oddzwonienie nie doszlo.
+    // Prog musi byc WYZSZY niz limit silnika CLI (SILNIK_LIMIT_CZASU=1800 s), inaczej
+    // dlugi bieg Pro z pismem dostawalby rownolegle slabszy wynik z API, a wynik
+    // z silnika bylby odrzucony jako spozniony. 35 minut = limit silnika + oddzwonienie.
+    if (controller.cron !== "0 3 * * 1") {
+      const zawieszone = await env.DB.prepare(
+        "SELECT id FROM cases WHERE status = 'analyzing' AND updated_at < ? LIMIT 5"
+      ).bind(Date.now() - 35 * 60 * 1000).all();
+      for (const wiersz of (zawieszone.results ?? []) as Array<{ id: string }>) {
+        console.log(`Straznik: sprawa ${wiersz.id} wisi w analyzing — uruchamiam sciezke API`);
+        ctx.waitUntil(analyzeCase(wiersz.id, env, true));
+      }
+      return;
+    }
+
+    const result = await runScheduledUpdate(env);
+    console.log("Scheduled update:", JSON.stringify(result));
+
+    // Abandonment recovery follow-up — odpalane przy tym samym cron triggerze
+    // (raz w tygodniu). Worker nie ma osobnych daily cronów na Free planie,
+    // więc piggybackujemy. ~200 recordów per uruchomienie wystarcza dla MVP.
+    try {
+      const recovery = await runAbandonmentFollowup(env);
+      console.log("Abandonment follow-up:", JSON.stringify(recovery));
+    } catch (err) {
+      console.error("Abandonment follow-up failed:", err);
+    }
+
+    // Retencja magic_links (RODO): odsylacze zawieraja adres e-mail. Usuwamy te
+    // starsze niz 30 dni — po tym czasie sa juz nieaktualne (TTL najdluzej 24 h).
+    try {
+      const prog = Date.now() - 30 * 24 * 60 * 60 * 1000;
+      const usuniete = await env.DB.prepare(
+        "DELETE FROM magic_links WHERE created_at < ?"
+      ).bind(prog).run();
+      console.log("Retencja magic_links: usunieto", usuniete.meta?.changes ?? 0);
+    } catch (err) {
+      console.error("Retencja magic_links failed:", err);
+    }
+
+    // Dziennik poczty zawiera adresy — po 90 dniach nie sluzy juz diagnostyce.
+    try {
+      const prog = Date.now() - 90 * 24 * 60 * 60 * 1000;
+      const usuniete = await env.DB.prepare(
+        "DELETE FROM poczta_dziennik WHERE created_at < ?"
+      ).bind(prog).run();
+      console.log("Retencja poczta_dziennik: usunieto", usuniete.meta?.changes ?? 0);
+    } catch (err) {
+      console.error("Retencja poczta_dziennik failed:", err);
+    }
+
+    // Liczniki zadan sprzed dwoch godzin nie sluza juz niczemu — okno trwa minute.
+    try {
+      const progOkna = Math.floor(Date.now() / 60_000) - 120;
+      const usuniete = await env.DB.prepare(
+        "DELETE FROM limity_zadan WHERE okno < ?"
+      ).bind(progOkna).run();
+      console.log("Czyszczenie limitow: usunieto", usuniete.meta?.changes ?? 0);
+    } catch (err) {
+      console.error("Czyszczenie limitow failed:", err);
+    }
+  },
+};

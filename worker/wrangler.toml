@@ -1,0 +1,53 @@
+name = "lexai-worker"
+main = "src/index.ts"
+compatibility_date = "2024-11-01"
+compatibility_flags = ["nodejs_compat"]
+
+[placement]
+mode = "smart"
+
+# Routing produkcji stoi na domenie wlasnej (Workers Custom Domain), nie na trasie
+# strefowej. Blok tras wylaczony, zeby wdrozenie kodu nie zmienialo routingu.
+# routes = [
+#   { pattern = "api.e-kancelaria.app/*", zone_name = "e-kancelaria.app" }
+# ]
+workers_dev = false
+
+[[d1_databases]]
+binding = "DB"
+database_name = "lexai-db"
+database_id = "38ccea44-ade4-41aa-934a-2e3c6bb9d57b"
+
+[[r2_buckets]]
+binding = "FILES"
+bucket_name = "lexai-files"
+
+[[vectorize]]
+binding = "VECTORIZE"
+index_name = "lexai-vectors-pl"
+# 1024D — zgodny z bge-m3 (multilingual, wspiera polski)
+# Stary index lexai-vectors (768D) nieużywany — usunąć po migracji
+
+[ai]
+binding = "AI"
+
+[vars]
+FRONTEND_URL = "https://e-kancelaria.app"
+SILNIK_TRYB = "pierwszy"
+SILNIK_URL = "https://e-kancelaria.app"
+# "1" dopiero po wydaniu witryny, ktora wysyla accessToken przy wgrywaniu plikow.
+PLIKI_WYMAGAJA_TOKENU = "1"
+
+# Cron triggers — cotygodniowy update bazy prawnej (ustawy + orzecznictwo)
+[triggers]
+crons = ["0 3 * * 1", "*/15 * * * *"]  # Każdy poniedziałek 03:00 UTC
+
+# SEKRETY — ustaw przez CLI, nie commituj wartości:
+# wrangler secret put STRIPE_WEBHOOK_SECRET
+# wrangler secret put WORKER_SECRET
+# wrangler secret put ANTHROPIC_API_KEY
+#
+# WORKER_SECRET to shared secret między Next.js a tym Workerem.
+# Ustaw tę samą wartość w Vercel jako zmienną środowiskową WORKER_SECRET.
+#
+# ANTHROPIC_API_KEY — klucz Claude API z https://console.anthropic.com

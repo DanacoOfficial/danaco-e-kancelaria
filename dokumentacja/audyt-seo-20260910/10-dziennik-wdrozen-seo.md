@@ -33,4 +33,17 @@ Każde wdrożenie = jeden wpis, dopisywany w dniu wdrożenia, przed kontrolą po
 
 ## Wpisy
 
-_Brak — czeka na akceptację._
+### W-1 — dokończenie prac (przygotowane, przed wydaniem)
+
+| Pole | Treść |
+|---|---|
+| Identyfikator | wykaz Operatora z 10.09.2026, pozycje 1–9; plan `11-plan-dokonczenia-prac.md` (N-1…N-11) |
+| Data i godzina | _uzupełnić przy wydaniu_ |
+| Commit / wydanie | gałąź `zmiana/dokonczenie-prac-20260910`; _SHA i katalog wydania z pliku `WYDANIE`_ |
+| Zmiana | twierdzenia bez pokrycia usunięte; próg alimentacyjny; strefa przepisów ze źródłami; 7 hubów tematów; 105 stron miasto×temat przepisanych; linkowanie; canonical, schema, robots, CSP, fonty, daty zmian; dziennik z hostem i retencją 120 dni; licznik Googlebota |
+| Przewidywany wpływ SEO | wzrost popytu na pobieranie stron strefy przepisów i stron miasto×temat (więcej linków wewnętrznych, treść źródłowa, wiarygodne daty); ustąpienie statusu „zeskanowana – niezindeksowana” dla 5 stron miasto×temat po ponownym obchodzie; brak obietnic liczbowych |
+| Miernik | pobrania zweryfikowanego Googlebota na grupach `przepisy-artykul`, `przepisy-kodeks`, `miasto-temat`, `huby-tematow` (`logi/googlebot-dobowo.tsv`); liczby w kubełkach GSC; wejścia z wyszukiwarek |
+| Stan wyjściowy | 0 pobrań artykułów przepisów w 02–10.09; ≈ 36 żądań Googlebota na dobę; 75 „wykryta”, 7 „zeskanowana”; ≈ 6 wejść organicznych na dobę |
+| Kontrola | +7, +14, +28 dni od wydania |
+| Wycofanie | `skrypty/wdroz-witryne.sh --wycofaj` |
+| Wynik | _uzupełniany przy kontrolach_ |

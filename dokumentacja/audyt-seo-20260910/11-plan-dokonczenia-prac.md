@@ -64,6 +64,21 @@ Reguły wykonawcze:
 Decyzja Operatora 10.09.2026: kopii ani repliki repozytorium nie wykonywać do czasu ukończenia
 wszystkich prac z planu; po ich ukończeniu zgłosić się do Operatora z tą sprawą.
 
+## Stan realizacji (gałąź `zmiana/dokonczenie-prac-20260910`, na produkcji bez zmian)
+
+| Pozycja wykazu | Stan | Commit |
+|---|---|---|
+| 1. Scalenie 4 repozytoriów, pełna historia, bez kopii | wykonane: 201 commitów, drzewa zgodne z R2, R3, R4, tagi `zrodlo/*`; R3 i R4 na miejscu do zgody na usunięcie | `b4cc9f6` i wcześniejsze |
+| 3. Próg Funduszu Alimentacyjnego (N-5) | wykonane na gałęzi | `fd5a8d2` |
+| 2. Fikcyjne opinie, `/dla-mediow`, `/o-nas`, `/pro-bono` | wykonane | `83dd182` |
+| 8. Canonical z layoutu, `robots.txt`, `X-Powered-By`, CSP Google Ads | wykonane | `83dd182` |
+| 8. `LegalService` tylko na stronie głównej, bez `SearchAction`; fonty bez preload | wykonane | `af8b130` |
+| 8. Prawdziwe daty zmian (generator `prebuild`) | generator gotowy; podpięcie w `sitemap.ts` po WF-2 | `b109d53` |
+| 9. Host w dzienniku, retencja 120 dni, licznik Googlebota | przygotowane w `infrastruktura/`, instalacja przy wydaniu | `36e0f7b`, `b109d53` |
+| Etap 0: `infrastruktura/` zgodna z produkcją, procedura i skrypt wydania z `WYDANIE` | wykonane | `36e0f7b`, `9393fc9` |
+| 3–7. Strefa przepisów (N-1, N-2, N-4, N-6) | w toku — orkiestracja WF-1 | — |
+| 5–6. Huby tematów i 105 stron miasto×temat (N-3, N-11) | w toku — orkiestracja WF-2 | — |
+
 ## Realizacja
 
 - **Teraz (orkiestracja agentów w tle):** N-1, N-2, N-3, N-4, N-5, N-6 — kod na gałęzi

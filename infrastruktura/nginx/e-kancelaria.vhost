@@ -126,6 +126,18 @@ server {
         add_header Cache-Control $ekan_cc_html always;
         add_header Strict-Transport-Security "max-age=63072000; includeSubDomains; preload" always;
         proxy_read_timeout 15s;
+        # Awaria mostu bazy LEX przy braku strony w pamięci ISR daje w aplikacji 500. Dla robota to
+        # sygnał trwały; 503 z Retry-After mówi „wróć później” i nie zdejmuje adresu z indeksu (P-09).
+        proxy_intercept_errors on;
+        error_page 500 502 504 =503 @przepisy_niedostepne;
+    }
+
+    location @przepisy_niedostepne {
+        add_header Retry-After 600 always;
+        add_header Cache-Control "no-store" always;
+        add_header Strict-Transport-Security "max-age=63072000; includeSubDomains; preload" always;
+        default_type text/plain;
+        return 503 "Baza przepisów chwilowo niedostępna. Spróbuj ponownie za kilka minut.\n";
     }
 
     location / {

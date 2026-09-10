@@ -10,6 +10,10 @@ const nextConfig: NextConfig = {
   // Tree-shake duże paczki — mniejszy bundle
   experimental: {
     optimizePackageImports: ["lucide-react", "framer-motion"],
+    // Prerender strefy przepisów woła most bazy LEX (semafor 4, współdzielony z produkcją):
+    // mniej stron naraz i ponowienie zamiast przerwanej budowy przy chwilowym 503 mostu.
+    staticGenerationMaxConcurrency: 2,
+    staticGenerationRetryCount: 2,
   },
   compiler: {
     // W produkcji znikaja console.log/info/debug; console.error i console.warn

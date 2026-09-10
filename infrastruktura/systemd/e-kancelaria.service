@@ -7,8 +7,8 @@ After=network.target
 [Service]
 Type=simple
 User=ekancelaria
-WorkingDirectory=/srv/e-kancelaria/current
-EnvironmentFile=/srv/e-kancelaria/.env.production
+WorkingDirectory=/srv/danaco/e-kancelaria/serwis/current
+EnvironmentFile=/srv/danaco/e-kancelaria/serwis/.env.production
 Environment=NODE_ENV=production
 Environment=PORT=3000
 Environment=HOSTNAME=127.0.0.1

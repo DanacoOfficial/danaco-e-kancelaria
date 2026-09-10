@@ -1,0 +1,11 @@
+[Unit]
+Description=e-kancelaria.app — zbieracz statystyk co 15 minut · Danaco Core CRS
+
+[Timer]
+OnBootSec=3min
+OnUnitActiveSec=15min
+AccuracySec=1min
+Persistent=true
+
+[Install]
+WantedBy=timers.target

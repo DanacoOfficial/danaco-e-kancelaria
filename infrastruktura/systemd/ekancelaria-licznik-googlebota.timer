@@ -1,0 +1,10 @@
+[Unit]
+Description=e-kancelaria.app — licznik Googlebota raz na dobę (poprzednia doba UTC) · Danaco Core CRS
+
+[Timer]
+OnCalendar=*-*-* 00:20:00 UTC
+Persistent=true
+AccuracySec=5min
+
+[Install]
+WantedBy=timers.target

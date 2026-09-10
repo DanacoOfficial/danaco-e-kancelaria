@@ -7,9 +7,9 @@ Wants=network-online.target
 Type=simple
 User=ekancelaria
 Group=ekancelaria
-WorkingDirectory=/srv/e-kancelaria/most
-EnvironmentFile=/srv/e-kancelaria/most/konfiguracja.env
-ExecStart=/usr/bin/python3 /srv/e-kancelaria/most/most.py
+WorkingDirectory=/srv/danaco/e-kancelaria/serwis/most
+EnvironmentFile=/srv/danaco/e-kancelaria/serwis/most/konfiguracja.env
+ExecStart=/usr/bin/python3 /srv/danaco/e-kancelaria/serwis/most/most.py
 Restart=always
 RestartSec=5
 StandardOutput=journal
@@ -17,7 +17,8 @@ StandardError=journal
 NoNewPrivileges=true
 PrivateTmp=true
 ProtectSystem=full
-ReadWritePaths=/srv/danaco/ekancelaria-cli
+ReadWritePaths=/srv/danaco/e-kancelaria/serwis/dzienniki
+ReadWritePaths=/srv/danaco/e-kancelaria/cli
 
 [Install]
 WantedBy=multi-user.target

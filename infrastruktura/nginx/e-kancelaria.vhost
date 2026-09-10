@@ -63,6 +63,19 @@ server {
         return 301 https://e-kancelaria.app/sitemap-index.xml;
     }
 
+    # robots.txt szedl z max-age=0 i Googlebot pobieral go po kilka razy dziennie
+    # (37 pobran na 185 zadan w dniach 02-07.09.2026 — okolo 20% budzetu indeksowania).
+    # Doba wystarczy; przy zmianie pliku wystarczy odczekac tyle samo.
+    location = /robots.txt {
+        proxy_pass http://127.0.0.1:3000;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_hide_header Cache-Control;
+        proxy_hide_header Strict-Transport-Security;
+        add_header Strict-Transport-Security "max-age=63072000; includeSubDomains; preload" always;
+        add_header Cache-Control "public, max-age=86400" always;
+    }
+
     # Most do silnika Claude Code CLI (danaco-system przez WireGuard).
     location /silnik/ {
         limit_req zone=ekancelaria_silnik burst=5 nodelay;

@@ -1,0 +1,25 @@
+[Unit]
+Description=e-kancelaria.app — most repozytorium instytucji do API na danaco-data · Danaco Core CRS
+After=network-online.target wg-quick@wg0.service
+Wants=network-online.target
+
+[Service]
+ReadWritePaths=/srv/danaco/e-kancelaria/serwis/dzienniki
+Type=simple
+User=ekancelaria
+Group=ekancelaria
+WorkingDirectory=/srv/danaco/e-kancelaria/serwis/most-instytucje
+EnvironmentFile=/srv/danaco/e-kancelaria/serwis/most-instytucje/konfiguracja.env
+Environment=MOST_ADRES=127.0.0.1
+Environment=MOST_PORT=3400
+Environment=MOST_API=http://10.66.0.2:8772
+ExecStart=/usr/bin/python3 /srv/danaco/e-kancelaria/serwis/most-instytucje/most_instytucje.py
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+MemoryMax=256M
+
+[Install]
+WantedBy=multi-user.target

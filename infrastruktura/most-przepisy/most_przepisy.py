@@ -19,8 +19,30 @@ PORT = int(os.environ.get("MOST_PORT", "3200"))
 API = os.environ.get("MOST_API", "http://10.66.0.2:8761")
 KLUCZ = os.environ.get("MOST_KLUCZ", "")
 LIMIT_ROWNOLEGLE = int(os.environ.get("MOST_ROWNOLEGLE", "4"))
-LIMIT_SZYBKI_S = float(os.environ.get("MOST_LIMIT_SZYBKI", "3"))
-LIMIT_SZUKAJ_S = float(os.environ.get("MOST_LIMIT_SZUKAJ", "6"))
+# Limity czasu 8/25 s (bylo 3/6 s): mediana wyszukiwania w API LEX to ~5,5 s, a odczyt
+# przepisu pod obciazeniem bazy przekraczal 3 s — most odpowiadal 504, choc API konczylo
+# prace (naprawy po audycie LEX 05.09.2026, poz. 4.1). Bramka API czeka do 30 s.
+LIMIT_SZYBKI_S = float(os.environ.get("MOST_LIMIT_SZYBKI", "8"))
+LIMIT_SZUKAJ_S = float(os.environ.get("MOST_LIMIT_SZUKAJ", "25"))
+# Rozdzial dwoch uslug AI (P-9, § 5.2): ten most obsluguje WYSZUKIWARKE. Nazwa
+# uslugi wchodzi do kazdego wiersza dziennika, zeby zuzycia wyszukiwarki nie
+# dalo sie pomylic z zuzyciem analizy prawnej, ktora idzie mostem na 3100.
+USLUGA = os.environ.get("MOST_USLUGA", "wyszukiwarka")
+DZIENNIK = os.environ.get("MOST_DZIENNIK", "")
+
+
+def zapisz(wiersz: str) -> None:
+    """Dziennik uslugi. Do 07.09.2026 sciezka byla w konfiguracji, a kod do niej
+    nie pisal — zuzycie mostu przepisow nie zostawialo sladu poza dziennikiem
+    systemowym. Blad zapisu nie moze przerwac obslugi zadania."""
+    if not DZIENNIK:
+        return
+    try:
+        os.makedirs(os.path.dirname(DZIENNIK), exist_ok=True)
+        with open(DZIENNIK, "a", encoding="utf-8") as f:
+            f.write(f"{time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())} usluga={USLUGA} {wiersz}\n")
+    except OSError:
+        pass
 
 # Biala lista: czynnosc -> (sciezka API, limit czasu). Nic poza nia nie przechodzi.
 CZYNNOSCI = {
@@ -28,10 +50,15 @@ CZYNNOSCI = {
     "metryka":     ("/aktualnosc", LIMIT_SZYBKI_S),
     "komentarz":   ("/komentarz", LIMIT_SZYBKI_S),
     "orzeczenie":  ("/eksport", LIMIT_SZYBKI_S),
+    "orzeczenie_pelne": ("/orzeczenie", LIMIT_SZYBKI_S),
     "orzecznictwo":("/orzecznictwo", LIMIT_SZUKAJ_S),
     "szukaj":      ("/szukaj", LIMIT_SZUKAJ_S),
     "pakiet":      ("/pakiet", LIMIT_SZUKAJ_S),
     "stan":        ("/stan", LIMIT_SZYBKI_S),
+    # Linia orzecznicza (SPEC wyszukiwarki 11.2, 05.09.2026): graf cytowan liczony
+    # na zywo dla frazy. Obie trasy sa wylacznie odczytem, jak reszta bialej listy.
+    "linia_orzecznicza": ("/linia_orzecznicza", LIMIT_SZUKAJ_S),
+    "cytowane_przez":    ("/cytowane_przez", LIMIT_SZUKAJ_S),
 }
 
 _bramka = threading.BoundedSemaphore(LIMIT_ROWNOLEGLE)
@@ -76,8 +103,10 @@ class Obsluga(BaseHTTPRequestHandler):
     def _przekaz(self, czynnosc, dane):
         sciezka, limit = CZYNNOSCI[czynnosc]
         if not _bramka.acquire(blocking=True, timeout=8):
+            zapisz(f"czynnosc={czynnosc} kod=baza_obciazona")
             self._odp(503, {"ok": False, "kod": "baza_obciazona"})
             return
+        start = time.time()
         try:
             zad = urllib.request.Request(
                 f"{API}{sciezka}",
@@ -92,10 +121,14 @@ class Obsluga(BaseHTTPRequestHandler):
                                              headers={"X-Danaco-Klucz": KLUCZ,
                                                       "User-Agent": "danaco-most-przepisy"})
             with urllib.request.urlopen(zad, timeout=limit) as o:
-                self._odp(o.status, {"ok": True, "dane": json.loads(o.read())})
+                tresc = json.loads(o.read())
+                zapisz(f"czynnosc={czynnosc} kod={o.status} czas_ms={int((time.time() - start) * 1000)}")
+                self._odp(o.status, {"ok": True, "dane": tresc})
         except urllib.error.HTTPError as blad:
+            zapisz(f"czynnosc={czynnosc} kod=api_odrzucilo status={blad.code}")
             self._odp(blad.code, {"ok": False, "kod": "api_odrzucilo"})
         except Exception:
+            zapisz(f"czynnosc={czynnosc} kod=przekroczony_czas czas_ms={int((time.time() - start) * 1000)}")
             self._odp(504, {"ok": False, "kod": "przekroczony_czas"})
         finally:
             _bramka.release()
@@ -105,7 +138,8 @@ def main():
     if not KLUCZ:
         raise SystemExit("Brak MOST_KLUCZ — usluga nie startuje.")
     serwer = ThreadingHTTPServer((ADRES, PORT), Obsluga)
-    print(f"most przepisow: {ADRES}:{PORT} -> {API}, rownolegle {LIMIT_ROWNOLEGLE}", flush=True)
+    print(f"most przepisow ({USLUGA}): {ADRES}:{PORT} -> {API}, rownolegle {LIMIT_ROWNOLEGLE}", flush=True)
+    zapisz(f"start port={PORT} api={API}")
     serwer.serve_forever()
 
 

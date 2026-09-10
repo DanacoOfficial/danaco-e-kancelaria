@@ -1,0 +1,15 @@
+[Unit]
+Description=e-kancelaria.app — dobowy licznik zweryfikowanego Googlebota na grupach stron · Danaco Core CRS
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=root
+ExecStart=/usr/bin/python3 /srv/danaco/e-kancelaria/skrypty/licznik-googlebota.py
+Nice=10
+IOSchedulingClass=idle
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=/srv/danaco/e-kancelaria/logi
+ProtectHome=true
+NoNewPrivileges=true

@@ -23,6 +23,9 @@ SILNIK_SEKRET = os.environ.get("MOST_SILNIK_SEKRET", "")
 LIMIT_CZASU_S = int(os.environ.get("MOST_LIMIT_CZASU", "620"))
 DRYF_S = int(os.environ.get("MOST_DRYF", "300"))
 DZIENNIK = os.environ.get("MOST_DZIENNIK", "/srv/danaco/ekancelaria-cli/most.log")
+# Rozdzial dwoch uslug AI (P-9, § 5.2): ten most obsluguje ANALIZE PRAWNA.
+# Wyszukiwarka idzie osobnym mostem (3200) i pisze do osobnego dziennika.
+USLUGA = os.environ.get("MOST_USLUGA", "analiza")
 # Oddzwonienie: analiza trwa dluzej niz zniesie polaczenie wychodzace z Workera
 # (Cloudflare zrywa subzadanie po ~100 s), wiec zlecenie konczy sie od razu,
 # a gotowy wynik most odsyla sam pod adres Workera.
@@ -56,7 +59,7 @@ def zapisz(wiersz: str) -> None:
     try:
         os.makedirs(os.path.dirname(DZIENNIK), exist_ok=True)
         with open(DZIENNIK, "a", encoding="utf-8") as f:
-            f.write(f"{time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())} {wiersz}\n")
+            f.write(f"{time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())} usluga={USLUGA} {wiersz}\n")
     except OSError:
         pass
 
@@ -219,7 +222,8 @@ def main():
     if not WORKER_SEKRET:
         print("UWAGA: brak MOST_WORKER_SEKRET — tryb oddzwonienia nieczynny", flush=True)
     serwer = ThreadingHTTPServer((ADRES, PORT), Obsluga)
-    print(f"most e-kancelaria: nasluch {ADRES}:{PORT} -> {SILNIK_URL}", flush=True)
+    print(f"most e-kancelaria ({USLUGA}): nasluch {ADRES}:{PORT} -> {SILNIK_URL}", flush=True)
+    zapisz(f"start port={PORT} silnik={SILNIK_URL}")
     serwer.serve_forever()
 
 

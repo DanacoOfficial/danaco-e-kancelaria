@@ -923,9 +923,10 @@ export default function AlimentyJakUzyskacPage() {
                   >
                     Warunki otrzymania świadczenia z Funduszu Alimentacyjnego:
                     bezskuteczna egzekucja w ciągu ostatnich 2 miesięcy
-                    (zaświadczenie od komornika), kryterium dochodowe (na
-                    2026 r. 1665 zł netto na osobę w rodzinie; jeśli
-                    przekroczysz — stosuje się zasadę „złotówka za
+                    (zaświadczenie od komornika), kryterium dochodowe
+                    (do 30 września 2026 r. — 1209 zł netto na osobę
+                    w rodzinie; od 1 października 2026 r. — 1665 zł; jeśli
+                    przekroczysz próg — stosuje się zasadę „złotówka za
                     złotówkę”), wiek dziecka do 18 lat lub do 25 lat
                     w przypadku nauki, bez ograniczeń wieku w przypadku
                     orzeczenia niepełnosprawności.

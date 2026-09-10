@@ -41,6 +41,19 @@ export const metadata: Metadata = {
   },
 };
 
+// Dane usługi tylko tutaj; organizacja i witryna są w layoucie (P-15).
+const legalServiceSchema = {
+  "@context": "https://schema.org",
+  "@type": "LegalService",
+  name: "e-kancelaria.app",
+  description: "Platforma pomocy prawnej online — analiza dokumentów, strategia działania i gotowe pisma procesowe",
+  url: "https://e-kancelaria.app",
+  provider: { "@id": "https://e-kancelaria.app/#organizacja" },
+  priceRange: "149–1000 PLN",
+  areaServed: { "@type": "Country", name: "PL" },
+  availableLanguage: "pl",
+};
+
 export default function HomePage() {
   const faqLd = faqPageSchema(faqItems.map((item) => ({ question: item.q, answer: item.a })));
 
@@ -49,6 +62,10 @@ export default function HomePage() {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(legalServiceSchema) }}
       />
       <Navbar />
       <main id="main-content">

@@ -30,6 +30,9 @@ const cormorantGaramond = Cormorant_Garamond({
   weight: ["400", "500", "600", "700"],
   variable: "--font-display",
   display: "swap",
+  // Bez wstępnego ładowania: 6 plików fontów w <head> opóźniało LCP (lab 4,2 s, P-20);
+  // kroj nagłówków dociąga się z display: swap.
+  preload: false,
 });
 
 // Kroj maszynowy z ksiegi marki. Bez tego --font-mono schodzil na domyslny
@@ -38,6 +41,7 @@ const jetBrainsMono = JetBrains_Mono({
   subsets: ["latin", "latin-ext"],
   variable: "--font-mono",
   display: "swap",
+  preload: false,
 });
 
 export const viewport: Viewport = {
@@ -84,19 +88,7 @@ export const metadata: Metadata = {
   }),
 };
 
-const legalServiceSchema = {
-  "@context": "https://schema.org",
-  "@type": "LegalService",
-  name: "e-kancelaria.app",
-  description: "Platforma pomocy prawnej online — analiza dokumentów, strategia działania i gotowe pisma procesowe",
-  url: "https://e-kancelaria.app",
-  provider: { "@type": "Organization", name: "e-kancelaria.app", url: "https://e-kancelaria.app" },
-  priceRange: "149–1000 PLN",
-  areaServed: { "@type": "Country", name: "PL" },
-  availableLanguage: "pl",
-  openingHours: "Mo-Su 00:00-24:00",
-};
-
+// LegalService opisuje usługę, nie każdą podstronę — jest wyłącznie na stronie głównej (P-15).
 const organizationSchema = {
   "@context": "https://schema.org",
   "@type": "Organization",
@@ -142,11 +134,8 @@ const websiteSchema = {
   name: "e-kancelaria.app",
   url: "https://e-kancelaria.app",
   publisher: { "@id": "https://e-kancelaria.app/#organizacja" },
-  potentialAction: {
-    "@type": "SearchAction",
-    target: { "@type": "EntryPoint", urlTemplate: "https://e-kancelaria.app/zgloszenie?q={search_term_string}" },
-    "query-input": "required name=search_term_string",
-  },
+  // Bez SearchAction: wskazywał formularz zamówienia, nie wyszukiwarkę, a Google wycofał
+  // pole wyszukiwania w wynikach (11.2024).
 };
 
 export default function RootLayout({
@@ -162,10 +151,6 @@ export default function RootLayout({
             oszczednosci LCP. Font stat pod fonts.gstatic dokladamy tak samo. */}
         <link rel="preconnect" href="https://api.e-kancelaria.app" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(legalServiceSchema) }}
-        />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema) }}

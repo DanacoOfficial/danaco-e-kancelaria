@@ -1,0 +1,12 @@
+[Unit]
+Description=e-kancelaria.app — strażnik stanu (alarm przy problemie) · Danaco Core CRS
+Documentation=file:/srv/danaco/monitoring-ekancelaria/alarm_ekancelaria.sh
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=ubuntu
+ExecStart=/srv/danaco/monitoring-ekancelaria/alarm_ekancelaria.sh
+Nice=10
+TimeoutStartSec=300

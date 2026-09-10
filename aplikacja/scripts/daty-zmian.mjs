@@ -1,0 +1,75 @@
+#!/usr/bin/env node
+// Prawdziwe daty zmian treści dla mapy witryny i widoku „Ostatnia aktualizacja” (P-14).
+// Uruchamiany przed budową (npm run prebuild). Data = ostatni commit pliku, który niesie treść
+// danej grupy stron; poza gitem (np. wydanie bez historii) zostaje plik z poprzedniej budowy.
+import { execFileSync } from "node:child_process";
+import { existsSync, readdirSync, writeFileSync } from "node:fs";
+import path from "node:path";
+
+const APP = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
+const WYJSCIE = path.join(APP, "src/data/daty-zmian.json");
+
+const git = (...a) => {
+  try {
+    return execFileSync("git", a, { cwd: APP, encoding: "utf8" }).trim();
+  } catch {
+    return "";
+  }
+};
+// Commit scalenia repozytoriów (git subtree add) dotyka każdego pliku — pomijamy commity scalające,
+// a dla plików niezmienionych od scalenia bierzemy historię sprzed niego (tag źródła, ścieżki od korzenia).
+const TAG_ZRODLA = git("tag", "-l", "zrodlo/aplikacja-*").split("\n")[0];
+
+function dataCommitu(...pliki) {
+  const istniejace = pliki.filter((p) => existsSync(path.join(APP, p)));
+  if (!istniejace.length) return null;
+  const po = git("log", "-1", "--no-merges", "--format=%cs", "--", ...istniejace);
+  const przed = TAG_ZRODLA ? git("log", "-1", "--format=%cs", TAG_ZRODLA, "--", ...istniejace.map((p) => `:(top)${p}`)) : "";
+  return [po, przed].filter(Boolean).sort().pop() || null;
+}
+
+const plikiKatalogu = (kat) =>
+  existsSync(path.join(APP, kat)) ? readdirSync(path.join(APP, kat)).map((f) => path.join(kat, f)) : [];
+
+const daty = {
+  // Strony statyczne i poradniki: plik strony.
+  strony: {},
+  // Strefa przepisów: dane źródłowe kodeksu + szablon strony artykułu.
+  przepisy: {},
+  // Strony miasto×temat: plik treści tematu + szablon.
+  miastaTematy: {},
+  wygenerowano: new Date().toISOString().slice(0, 10),
+};
+
+const szablonArtykulu = "src/app/przepisy/[akt]/[artykul]/page.tsx";
+for (const f of plikiKatalogu("src/data/przepisy-zrodla")) {
+  const slug = path.basename(f, ".ts");
+  if (slug === "typ" || slug === "index") continue;
+  daty.przepisy[slug] = dataCommitu(f, szablonArtykulu, "src/data/przepisy.ts");
+}
+
+const szablonMiasta = "src/app/[topic]/[miasto]/page.tsx";
+for (const f of plikiKatalogu("src/data/tresci-miejskie")) {
+  const temat = path.basename(f, ".ts");
+  if (temat === "typ" || temat === "index") continue;
+  daty.miastaTematy[temat] = dataCommitu(f, szablonMiasta);
+}
+
+for (const kat of readdirSync(path.join(APP, "src/app"), { withFileTypes: true })) {
+  if (!kat.isDirectory() || kat.name.startsWith("[") || kat.name.startsWith("(") || kat.name === "api") continue;
+  const strona = path.join("src/app", kat.name, "page.tsx");
+  if (existsSync(path.join(APP, strona))) daty.strony[`/${kat.name}`] = dataCommitu(strona);
+  for (const pod of plikiKatalogu(path.join("src/app", kat.name))) {
+    const p = path.join(pod, "page.tsx");
+    if (!pod.includes("[") && existsSync(path.join(APP, p))) daty.strony[`/${kat.name}/${path.basename(pod)}`] = dataCommitu(p);
+  }
+}
+daty.strony["/"] = dataCommitu("src/app/page.tsx");
+
+const brak = Object.values(daty.strony).every((d) => d === null);
+if (brak && existsSync(WYJSCIE)) {
+  console.log("daty-zmian: brak historii git — zostaje poprzedni plik");
+} else {
+  writeFileSync(WYJSCIE, JSON.stringify(daty, null, 1) + "\n");
+  console.log(`daty-zmian: ${Object.keys(daty.strony).length} stron, ${Object.keys(daty.przepisy).length} kodeksów, ${Object.keys(daty.miastaTematy).length} tematów`);
+}

@@ -16,7 +16,8 @@ pary=(
 for p in "${pary[@]}"; do
   zr=${p%%:*}; cel=${p#*:}
   if sudo test -f "$cel" && sudo diff -q "$zr" "$cel" >/dev/null; then echo "bez zmian: $cel"; continue; fi
-  echo "== $cel"; sudo diff -u "$cel" "$zr" 2>/dev/null | head -40 || echo "   (nowy plik)"
+  echo "== $cel"
+  if sudo test -f "$cel"; then sudo diff -u "$cel" "$zr" | head -40 || true; else echo "   (nowy plik)"; fi
   [ "$TRYB" = "--wykonaj" ] && sudo install -m 0644 -o root -g root "$zr" "$cel"
 done
 

@@ -8,12 +8,5 @@ Disallow: /przepisy/orzeczenie/
 Disallow: /*?_rsc=
 Disallow: /*&_rsc=
 
-# Sitemap index — wskazuje 5 segmentow (statyczne, porady, miasta, uslugi, przepisy)
+# Indeks map witryny — segmenty (statyczne, porady, miasta, uslugi, przepisy) sa wskazane w nim
 Sitemap: https://e-kancelaria.app/sitemap-index.xml
-
-# Pojedyncze segmenty (Next.js 16 generateSitemaps)
-Sitemap: https://e-kancelaria.app/sitemap/0.xml
-Sitemap: https://e-kancelaria.app/sitemap/1.xml
-Sitemap: https://e-kancelaria.app/sitemap/2.xml
-Sitemap: https://e-kancelaria.app/sitemap/3.xml
-Sitemap: https://e-kancelaria.app/sitemap/4.xml

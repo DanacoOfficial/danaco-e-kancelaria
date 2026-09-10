@@ -21,7 +21,7 @@ import { JusticeIcon, StampIcon, ScrollIcon } from "@/components/icons/LegalIcon
 export const metadata: Metadata = {
   title: "Pro Bono Layer",
   description:
-    "Darmowy pakiet „Pierwsza pomoc prawna” finansowany z marży na pakietach Enterprise i Konsultacji eksperckiej. Start Q2 2026. Poznaj program 1-for-1.",
+    "Darmowy pakiet „Pierwsza pomoc prawna” finansowany z marży na pakietach Enterprise i Konsultacji eksperckiej. Program w przygotowaniu — termin startu ogłosimy.",
   keywords: [
     "pro bono prawne",
     "darmowa pomoc prawna",
@@ -35,7 +35,7 @@ export const metadata: Metadata = {
     images: [{ url: "https://e-kancelaria.app/og-image.png", width: 1200, height: 630 }],
     title: "Pro Bono Layer",
     description:
-      "Model 1-for-1: każdy płatny pakiet Enterprise lub Konsultacja finansuje 3-10 darmowych analiz dla osób w potrzebie. Start Q2 2026.",
+      "Model 1-for-1: każdy płatny pakiet Enterprise lub Konsultacja ma finansować 3-10 darmowych analiz dla osób w potrzebie. Program w przygotowaniu.",
     url: "https://e-kancelaria.app/pro-bono",
     siteName: "e-kancelaria.app",
     locale: "pl_PL",
@@ -89,7 +89,7 @@ export default function ProBonoPage() {
                 </span>
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[var(--color-brand-gold)]/20 border border-[var(--color-brand-gold)]/40 text-[11px] font-bold uppercase tracking-widest text-[var(--color-brand-gold)]">
                   <Clock size={11} />
-                  Start Q2 2026 — już wkrótce
+                  W przygotowaniu
                 </span>
               </div>
 
@@ -109,7 +109,6 @@ export default function ProBonoPage() {
                 <strong> 3 bezpłatne pakiety „Pierwsza pomoc prawna”</strong> dla osób,
                 które nie mogą sobie na nią pozwolić. Każda{" "}
                 <strong>Konsultacja ekspercka</strong> (1 000 zł) — <strong>10 pakietów</strong>.
-                Pierwszy model 1-for-1 w polskim legaltechu.
               </p>
 
               <div className="flex flex-wrap items-center gap-4 text-sm" style={{ color: "var(--color-text-light-muted)" }}>
@@ -136,7 +135,7 @@ export default function ProBonoPage() {
               </div>
               <div className="flex-1">
                 <p className="text-base font-bold text-[var(--color-text-primary)] mb-1">
-                  Program Pro Bono ruszy w II kwartale 2026 roku
+                  Program Pro Bono jest w przygotowaniu — termin startu ogłosimy
                 </p>
                 <p className="text-sm text-[var(--color-text-secondary)] leading-relaxed">
                   Obecnie finalizujemy proces weryfikacji dochodów oraz porozumienia z organizacjami
@@ -474,8 +473,7 @@ export default function ProBonoPage() {
                   merytorycznego.
                 </p>
                 <p className="text-base text-[var(--color-text-secondary)] leading-relaxed">
-                  Trwają rozmowy z kilkoma wiodącymi organizacjami — ogłoszenie partnerstwa
-                  nastąpi razem ze startem programu w II kwartale 2026.
+                  Organizacje partnerskie ogłosimy razem z terminem startu programu.
                 </p>
               </div>
 
@@ -540,7 +538,7 @@ export default function ProBonoPage() {
               {[
                 {
                   q: "Kiedy dokładnie ruszycie?",
-                  a: "Plan startu: II kwartał 2026 roku. Przed startem potrzebujemy zakończyć: (1) formalizację partnerstwa z organizacją NGO, (2) testy procesu weryfikacji dochodu, (3) zbudowanie puli finansowej z pierwszych sprzedaży Enterprise. Konkretną datę podamy 2 tygodnie przed uruchomieniem.",
+                  a: "Termin startu ogłosimy, gdy zakończymy przygotowania. Przed startem potrzebujemy zakończyć: (1) formalizację partnerstwa z organizacją NGO, (2) testy procesu weryfikacji dochodu, (3) zbudowanie puli finansowej z pierwszych sprzedaży Enterprise. Konkretną datę podamy 2 tygodnie przed uruchomieniem.",
                 },
                 {
                   q: "Czy pakiet Pro Bono jest słabszej jakości niż płatny?",

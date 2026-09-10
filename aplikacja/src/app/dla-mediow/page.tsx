@@ -8,7 +8,6 @@ import {
   Clock,
   Users,
   Scale,
-  FileText,
   Mail,
   Download,
   CheckCircle2,
@@ -69,23 +68,18 @@ const breadcrumbs = breadcrumbSchema([
 const mediaOptions = [
   {
     Icon: Mic,
-    title: "Wywiad / komentarz ekspercki",
-    desc: "Założyciel, zespół prawny, CTO. Tematy: AI w prawie, dostępność pomocy prawnej, statystyki sądów, legal-tech w Polsce.",
+    title: "Komentarz do materiału",
+    desc: "Tematy: AI w prawie, dostępność pomocy prawnej, legal-tech w Polsce, działanie bazy prawa Danaco LEX. Prośby przez formularz poniżej.",
   },
   {
     Icon: BarChart3,
-    title: "Dane z Legal Atlas",
-    desc: "Publiczne statystyki: nakazy zapłaty per województwo, consumer loss rate top 10 sądów, trendy kwartalne. Gotowe do cytowania z atrybucją.",
+    title: "Legal Atlas — wersja beta",
+    desc: "Szacunki wyliczone z danych publicznych (stan Q1 2026), nie pomiar rzeczywistych spraw. Do czasu publikacji danych źródłowych i metody nie udostępniamy ich jako statystyk do cytowania.",
   },
   {
     Icon: ImageIcon,
     title: "Press kit",
-    desc: "Logo (SVG/PNG), zdjęcia zespołu, fact sheet, zrzuty ekranu platformy. Warunki: atrybucja „e-kancelaria.app — platforma Danaco Holding Group”.",
-  },
-  {
-    Icon: FileText,
-    title: "Raporty branżowe",
-    desc: "White papers: „Stan windykacji w Polsce 2026”, „AI w sądach: co jest legalne, co nie”, „Jak Polacy korzystają z pomocy prawnej online”.",
+    desc: "Logo (SVG/PNG), zrzuty ekranu platformy i zestawienie faktów — na prośbę przez formularz. Warunki: atrybucja „e-kancelaria.app — platforma Danaco Holding Group”.",
   },
 ];
 
@@ -94,7 +88,7 @@ const factSheet = [
   { label: "Spółka-matka", value: "Danaco Holding Group" },
   { label: "Technologia", value: "Danaco Core LexAI™" },
   { label: "Główne produkty", value: "Analiza sprawy, pismo procesowe, Legal Atlas, Biblioteka Precedensów" },
-  { label: "Zasięg", value: "Cała Polska, 20+ miast z dedykowanymi stronami" },
+  { label: "Zasięg", value: "Cała Polska, 15 miast z dedykowanymi stronami" },
   { label: "Ceny", value: "Od 149 zł (konsument), indywidualnie dla B2B" },
   { label: "Zgodność", value: "RODO, AES-256, serwery w UE" },
   { label: "Kontakt prasowy", value: "support@e-kancelaria.app" },
@@ -104,7 +98,6 @@ const tematyBadania = [
   "Czy AI może zastąpić prawnika — rzeczywistość vs marketing",
   "Statystyki nakazów zapłaty — gdzie w Polsce ludzie tracą pieniądze",
   "Pro Bono Layer: model 1-for-1 w legal-tech",
-  "Dlaczego 76% Polaków nie korzysta z pomocy prawnej mimo, że jej potrzebuje",
   "Jak działa silnik analizy sprawy Danaco Core — case study",
   "Przyszłość automatyzacji pism procesowych w Polsce",
 ];
@@ -345,8 +338,8 @@ export default function DlaMediowPage() {
                 className="text-base leading-relaxed mb-6"
                 style={{ color: "var(--color-text-secondary)" }}
               >
-                Gotowe dane do cytowania. Wszystkie informacje można używać w materiałach
-                redakcyjnych z atrybucją źródła.
+                Fakty o platformie w stanie na dziś. Przy wykorzystaniu w materiałach
+                redakcyjnych prosimy o atrybucję źródła.
               </p>
               <div className="flex flex-col sm:flex-row gap-3">
                 <a

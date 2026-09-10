@@ -18,7 +18,6 @@ const ForYouIf      = dynamic(() => import("@/components/landing/ForYouIf"));
 const CaseTypesGrid = dynamic(() => import("@/components/landing/CaseTypesGrid"));
 const Pricing       = dynamic(() => import("@/components/landing/Pricing"));
 const SecuritySection = dynamic(() => import("@/components/landing/SecuritySection"));
-const SocialProof   = dynamic(() => import("@/components/landing/SocialProof"));
 const LocalSeoLinks = dynamic(() => import("@/components/landing/LocalSeoLinks"));
 const FAQSection    = dynamic(() => import("@/components/landing/FAQSection"));
 const FinalCTA      = dynamic(() => import("@/components/landing/FinalCTA"));
@@ -61,7 +60,6 @@ export default function HomePage() {
         <CaseTypesGrid />
         <Pricing />
         <SecuritySection />
-        <SocialProof />
         <LocalSeoLinks />
         <FAQSection />
         <FinalCTA />

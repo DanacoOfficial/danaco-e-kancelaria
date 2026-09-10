@@ -5,6 +5,8 @@ const nextConfig: NextConfig = {
   // usluga startuje przez . Rozwinieta konfiguracja
   // zapisana w produkcyjnym server.js z 29.07 potwierdza to ustawienie.
   output: "standalone",
+  // Bez naglowka X-Powered-By: Next.js — zbedna informacja o stosie.
+  poweredByHeader: false,
   // Tree-shake duże paczki — mniejszy bundle
   experimental: {
     optimizePackageImports: ["lucide-react", "framer-motion"],
@@ -82,7 +84,7 @@ const nextConfig: NextConfig = {
               "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
               "font-src 'self' https://fonts.gstatic.com",
               "img-src 'self' data: https:",
-              "connect-src 'self' https://api.e-kancelaria.app https://www.google-analytics.com https://www.googleadservices.com https://googleads.g.doubleclick.net https://www.google.com https://api.stripe.com",
+              "connect-src 'self' https://api.e-kancelaria.app https://www.google-analytics.com https://www.googleadservices.com https://googleads.g.doubleclick.net https://www.google.com https://pagead2.googlesyndication.com https://api.stripe.com",
               "frame-src https://js.stripe.com https://hooks.stripe.com",
               "frame-ancestors 'none'",
               "base-uri 'self'",

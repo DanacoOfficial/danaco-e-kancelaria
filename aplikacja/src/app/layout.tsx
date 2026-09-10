@@ -60,9 +60,8 @@ export const metadata: Metadata = {
     follow: true,
     googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 },
   },
-  alternates: {
-    canonical: "https://e-kancelaria.app",
-  },
+  // Bez canonical na poziomie layoutu: dziedziczyly go strony 404 i trasy bez wlasnego
+  // canonical, wskazujac strone glowna (P-23). Kazda strona indeksowana ma wlasny.
   openGraph: {
     title: "Analiza prawna online w 15 minut — od 149 zł | e-kancelaria.app",
     description: "Analiza prawna online bez wizyty u prawnika. Sprzeciw od nakazu zapłaty, sprawa spadkowa, rozwód, windykacja. Od 149 zł, pomoc 24/7.",

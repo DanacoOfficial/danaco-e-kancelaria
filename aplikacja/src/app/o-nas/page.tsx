@@ -20,7 +20,7 @@ import { breadcrumbSchema } from "@/lib/schema";
 export const metadata: Metadata = {
   title: "O nas — kto stoi za e-kancelaria.app",
   description:
-    "Danaco Holding Group — operator platformy e-kancelaria.app. Technologia Danaco Core LexAI, zespół prawników i inżynierów. Dane firmy, misja, wartości.",
+    "Danaco Holding Group — operator platformy e-kancelaria.app. Technologia Danaco Core LexAI i baza prawa Danaco LEX. Dane firmy, misja, wartości.",
   keywords: [
     "o nas e-kancelaria",
     "danaco holding group",
@@ -55,7 +55,7 @@ const values = [
   {
     Icon: Scale,
     title: "Precyzja prawna",
-    desc: "Każda analiza oparta na aktualnych przepisach, orzecznictwie Sądu Najwyższego i sądów apelacyjnych. Cytujemy źródła — zawsze.",
+    desc: "Każda analiza oparta na aktualnych przepisach i orzecznictwie z bazy Danaco LEX. Wynik wskazuje przepisy i orzeczenia, na których się opiera.",
   },
   {
     Icon: Shield,
@@ -134,7 +134,7 @@ export default function ONasPage() {
                 className="text-lg md:text-xl leading-relaxed mb-10 max-w-2xl"
                 style={{ color: "var(--color-text-light-secondary)" }}
               >
-                Jesteśmy platformą analizy prawnej online. Łączymy autorską technologię Danaco Core LexAI z doświadczeniem prawników i inżynierów. Nasz cel: dać każdemu Polakowi dostęp do rzetelnej analizy prawnej — bez barier, bez kolejek, bez stresu.
+                Jesteśmy platformą analizy prawnej online. Łączymy autorską technologię Danaco Core LexAI z bazą prawa Danaco LEX: przepisami i orzecznictwem sądów. Nasz cel: dać każdemu Polakowi dostęp do rzetelnej analizy prawnej — bez barier, bez kolejek, bez stresu.
               </p>
 
               <div className="flex flex-wrap gap-4">

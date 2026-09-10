@@ -286,7 +286,7 @@ export const topics: Topic[] = [
       {
         question: "Jakie odszkodowanie za bezprawne zwolnienie?",
         answer:
-          "Sąd może orzec przywrócenie do pracy lub odszkodowanie w wysokości od 1 do 3 miesięcznego wynagrodzenia (art. 47¹ KP). Kwota zależy od stażu pracy i okoliczności.",
+          "Przy wadliwym wypowiedzeniu sąd może orzec przywrócenie do pracy albo odszkodowanie (art. 45 KP) w wysokości wynagrodzenia za okres od 2 tygodni do 3 miesięcy, nie niższej jednak od wynagrodzenia za okres wypowiedzenia (art. 47¹ KP).",
       },
     ],
     keywords: [

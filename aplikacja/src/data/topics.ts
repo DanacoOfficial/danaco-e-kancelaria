@@ -333,7 +333,7 @@ export const topics: Topic[] = [
       {
         question: "Ile kosztuje sprawa spadkowa?",
         answer:
-          "Stwierdzenie nabycia spadku: 100 zł opłaty sądowej. Dział spadku: 1000 zł (przy zgodnym podziale) lub 5% wartości spadku (przy sporze). Zachowek: 5% wartości żądanej kwoty.",
+          "Stwierdzenie nabycia spadku: 100 zł (art. 49 ust. 1 pkt 1 ustawy o kosztach sądowych w sprawach cywilnych). Dział spadku: 500 zł, a przy zgodnym projekcie działu 300 zł; połączony ze zniesieniem współwłasności: 1000 zł albo 600 zł przy zgodnym projekcie (art. 51). Pozew o zachowek: opłata według wartości żądania — do 20 000 zł stała z art. 13 ust. 1, powyżej 5% tej wartości (art. 13 ust. 2).",
       },
     ],
     keywords: [

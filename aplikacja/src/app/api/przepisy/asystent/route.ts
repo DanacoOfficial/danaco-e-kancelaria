@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { czyZalogowany } from "@/lib/sesja";
 import {
   WYSZUKIWARKA,
+  type PomiarWywolania,
   policzWywolanie,
   zapiszZuzycie,
   znacznikUslugi,
@@ -92,7 +93,7 @@ export async function POST(req: NextRequest) {
       body: JSON.stringify({ zapytanie, trafienia, ...znacznikUslugi(WYSZUKIWARKA) }),
       signal: przerwij.signal,
     });
-    const dane = (await res.json().catch(() => ({}))) as { ok?: boolean; omowienie?: string };
+    const dane = (await res.json().catch(() => ({}))) as { ok?: boolean; omowienie?: string; pomiar?: PomiarWywolania };
     if (!res.ok || !dane.ok || !dane.omowienie) {
       await zapiszZuzycie(WYSZUKIWARKA, {
         trasa: "/api/przepisy/asystent",
@@ -109,6 +110,7 @@ export async function POST(req: NextRequest) {
       znakowWejscia: zapytanie.length,
       znakowOdpowiedzi: dane.omowienie.length,
       stan,
+      pomiar: dane.pomiar,
     });
     return NextResponse.json({ ok: true, odpowiedz: dane.omowienie });
   } catch {

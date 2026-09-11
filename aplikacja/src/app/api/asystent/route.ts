@@ -1,17 +1,24 @@
 import { NextRequest, NextResponse } from "next/server";
-import { ANALIZA, policzWywolanie, zapiszZuzycie, znacznikUslugi } from "@/lib/uslugi-ai";
+import { ANALIZA, policzWywolanie, zapiszZuzycie, znacznikUslugi, type PomiarWywolania } from "@/lib/uslugi-ai";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 /**
- * Trasa USŁUGI ANALIZY PRAWNEJ (§ 5.2): model Opus 5 w trybie low, własny
- * klucz, własny licznik zużycia i własny dziennik. Limit odpowiedzi 500
- * tokenów, obowiązujący wyszukiwarkę, tej usługi NIE dotyczy — dlatego
- * `ANALIZA.maksTokenowOdpowiedzi` jest pusty i nic nie wchodzi do ładunku.
+ * Trasa pływającego czatu w oknie witryny („Pan Paragraf"), nie płatnej
+ * analizy sprawy — ta idzie mostem na 3100 do silnika CLI.
  *
- * Asystent idzie do Workera, nie do silnika CLI. Silnik uruchamia Claude Code
- * na kazde pytanie i odpowiadal w okolo 16 sekund — w rozmowie to wiecznosc.
+ * Czat wychodzi do Workera na `/internal/czat`, a Worker woła model wprost
+ * przez Anthropic API. Silnik CLI startuje Claude Code na każde pytanie i
+ * odpowiadał w około 16 sekund, co w rozmowie jest wiecznością.
+ *
+ * ROZJAZD DEKLARACJI I PRZEBIEGU (ustalone pomiarem 11.09.2026): trasa liczy
+ * zużycie na usłudze `ANALIZA`, która deklaruje Opus 5 w trybie low i brak
+ * limitu odpowiedzi, a Worker obsługuje to wywołanie modelem Haiku 4.5 z
+ * limitem 400 tokenów — pól `model`, `tryb` i `max_tokens` z ładunku nie
+ * czyta. Do rozstrzygnięcia przez Operatora: albo Worker ma honorować
+ * deklarację, albo deklaracja ma opisywać Haiku. Dziennik zużycia zapisuje
+ * od 11.09.2026 obie wartości osobno, więc nie wprowadza już w błąd.
  */
 const MAX_PYTANIE = 1500;
 const MAX_HISTORIA = 6;
@@ -95,7 +102,7 @@ export async function POST(req: NextRequest) {
       }),
       signal: przerwij.signal,
     });
-    const dane = (await res.json().catch(() => ({}))) as { ok?: boolean; odpowiedz?: string };
+    const dane = (await res.json().catch(() => ({}))) as { ok?: boolean; odpowiedz?: string; pomiar?: PomiarWywolania };
     if (!res.ok || !dane.ok || !dane.odpowiedz) {
       await zapiszZuzycie(ANALIZA, {
         trasa: "/api/asystent",
@@ -112,6 +119,7 @@ export async function POST(req: NextRequest) {
       znakowWejscia: pytanie.length,
       znakowOdpowiedzi: dane.odpowiedz.length,
       stan,
+      pomiar: dane.pomiar,
     });
     return NextResponse.json({ ok: true, odpowiedz: dane.odpowiedz });
   } catch {

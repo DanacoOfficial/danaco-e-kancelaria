@@ -121,7 +121,23 @@ export function policzWywolanie(usluga: Usluga, klucz: string): StanLicznika {
  * Dziennik usługi. Osobny plik na usługę — po zużyciu wyszukiwarki nie da się
  * pomylić z zużyciem analizy ani odwrotnie. Zapis nie może przewrócić żądania,
  * więc każdy błąd zapisu jest połykany.
+ *
+ * Deklaracja i pomiar stoją w osobnych polach. Do 11.09.2026 wiersz podawał
+ * `model=` z konfiguracji usługi, więc świadczył o zamiarze, nie o przebiegu:
+ * wpisywał `claude-opus-5` wywołaniom, które odbiorca obsłużył innym modelem.
+ * `model_uzyty` i liczby tokenów pochodzą z odpowiedzi odbiorcy; gdy ich nie
+ * poda, w dzienniku stoi `nieznany` — nigdy wartość zadeklarowana.
  */
+export interface PomiarWywolania {
+  model?: string;
+  maks_tokenow?: number;
+  tokeny_wejscia?: number;
+  tokeny_wyjscia?: number;
+  tokeny_z_pamieci?: number;
+  tokeny_do_pamieci?: number;
+  powod_konca?: string | null;
+}
+
 export async function zapiszZuzycie(
   usluga: Usluga,
   wpis: {
@@ -131,14 +147,23 @@ export async function zapiszZuzycie(
     znakowWejscia?: number;
     znakowOdpowiedzi?: number;
     stan?: StanLicznika;
+    pomiar?: PomiarWywolania;
   },
 ): Promise<void> {
+  const p = wpis.pomiar;
   const wiersz = [
     new Date().toISOString(),
     `usluga=${usluga.nazwa}`,
-    `model=${usluga.model}`,
-    usluga.tryb ? `tryb=${usluga.tryb}` : "",
-    `maks_tokenow=${usluga.maksTokenowOdpowiedzi ?? "bez_limitu"}`,
+    `model_zadeklarowany=${usluga.model}`,
+    `model_uzyty=${p?.model ?? "nieznany"}`,
+    usluga.tryb ? `tryb_zadeklarowany=${usluga.tryb}` : "",
+    `maks_tokenow_zadeklarowany=${usluga.maksTokenowOdpowiedzi ?? "bez_limitu"}`,
+    `maks_tokenow_uzyty=${p?.maks_tokenow ?? "nieznany"}`,
+    p?.tokeny_wejscia !== undefined ? `tokeny_wejscia=${p.tokeny_wejscia}` : "",
+    p?.tokeny_wyjscia !== undefined ? `tokeny_wyjscia=${p.tokeny_wyjscia}` : "",
+    p?.tokeny_z_pamieci !== undefined ? `tokeny_z_pamieci=${p.tokeny_z_pamieci}` : "",
+    p?.tokeny_do_pamieci !== undefined ? `tokeny_do_pamieci=${p.tokeny_do_pamieci}` : "",
+    p?.powod_konca ? `powod_konca=${p.powod_konca}` : "",
     `trasa=${wpis.trasa}`,
     `kod=${wpis.kod}`,
     wpis.czasMs !== undefined ? `czas_ms=${wpis.czasMs}` : "",

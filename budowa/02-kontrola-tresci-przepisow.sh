@@ -19,8 +19,8 @@ if [ -z "$KLUCZ" ]; then
   # Klucz abonencki mostu przepisow (danaco-web). UWAGA: DANACO_LEX_TOKEN z .env
   # uslugi API to NIE jest ten klucz — API prowadzi wlasny rejestr subskrypcji
   # i token uslugi dostaje "Brak uprawnienia". Sprawdzone 04.09.2026.
-  KLUCZ=$(sudo grep -h '^MOST_KLUCZ=' /srv/e-kancelaria/most-przepisy/konfiguracja.env 2>/dev/null | cut -d= -f2- | tr -d '"' | tr -d "'")
-  [ -n "$KLUCZ" ] || KLUCZ=$(ssh -o ConnectTimeout=5 ubuntu@10.66.0.3 "sudo grep -h '^MOST_KLUCZ=' /srv/e-kancelaria/most-przepisy/konfiguracja.env" 2>/dev/null | cut -d= -f2- | tr -d '"' | tr -d "'")
+  KLUCZ=$(sudo grep -h '^MOST_KLUCZ=' /srv/danaco/e-kancelaria/serwis/most-przepisy/konfiguracja.env 2>/dev/null | cut -d= -f2- | tr -d '"' | tr -d "'")
+  [ -n "$KLUCZ" ] || KLUCZ=$(ssh -o ConnectTimeout=5 ubuntu@10.66.0.3 "sudo grep -h '^MOST_KLUCZ=' /srv/danaco/e-kancelaria/serwis/most-przepisy/konfiguracja.env" 2>/dev/null | cut -d= -f2- | tr -d '"' | tr -d "'")
 fi
 [ -n "$KLUCZ" ] || { echo "BRAK KLUCZA — ustaw DANACO_LEX_KLUCZ"; exit 1; }
 

@@ -8,7 +8,7 @@ import { readFile } from "fs/promises";
  * Każde źródło może zawieść osobno; brak jednego nie gasi całej strony.
  */
 
-const PLIK_RUCHU = process.env.STATYSTYKI_PLIK || "/srv/e-kancelaria/statystyki/dzienne.json";
+const PLIK_RUCHU = process.env.STATYSTYKI_PLIK || "/srv/danaco/e-kancelaria/serwis/statystyki/dzienne.json";
 const WORKER_URL = process.env.NEXT_PUBLIC_WORKER_URL || "https://api.e-kancelaria.app";
 
 export interface DzienRuchu {

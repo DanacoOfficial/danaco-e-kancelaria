@@ -6,7 +6,7 @@ wola go tylko serwer aplikacji. Biala lista czynnosci (wylacznie odczyt), semafo
 ograniczajacy rownoleglosc, limity czasu, token w naglowku X-Danaco-Instytucje-Token.
 Odpowiedz zawsze w kopercie {"ok": bool, "dane": ..., "kod": ...}.
 
-Instalacja (danaco-web): /srv/e-kancelaria/most-instytucje/most_instytucje.py,
+Instalacja (danaco-web): /srv/danaco/e-kancelaria/serwis/most-instytucje/most_instytucje.py,
 konfiguracja.env (MOST_TOKEN), jednostka ekancelaria-most-instytucje.service.
 """
 

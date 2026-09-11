@@ -14,8 +14,8 @@ mark: Danaco Core CRS
 
 ## Witryna
 
-> **Aktualizacja 10.09.2026 (scalenie repozytoriów):** ścieżki `/srv/danaco/budowa-ekancelaria/…`
-> i `/srv/e-kancelaria/…` nie istnieją. Źródła witryny: `/srv/danaco/e-kancelaria/aplikacja/`
+> **Aktualizacja 10.09.2026 (scalenie repozytoriów):** ścieżki `/srv/danaco/e-kancelaria/aplikacja/…`
+> i `/srv/danaco/e-kancelaria/serwis/…` nie istnieją. Źródła witryny: `/srv/danaco/e-kancelaria/aplikacja/`
 > (repozytorium główne), wydania: `/srv/danaco/e-kancelaria/serwis/releases/`, dowiązania
 > `serwis/current` i `serwis/prev`. Wydanie wykonuje skrypt `skrypty/wdroz-witryne.sh`.
 
@@ -41,13 +41,13 @@ w pliku zrodel nie trafi do wydania mimo poprawnego wpisu w pliku uslugi. Oba pl
 ## Kontrola powdrozeniowa — lista zamknieta
 
 ```bash
-sudo grep -ro "payment_method_types" /srv/e-kancelaria/current/.next/server/ | wc -l   # 0
+sudo grep -ro "payment_method_types" /srv/danaco/e-kancelaria/serwis/current/.next/server/ | wc -l   # 0
 /srv/danaco/pakiet-ekancelaria-cli/sprawdz.sh                                          # 12/12
 curl -sS -o /dev/null -w "%{http_code}\n" https://e-kancelaria.app/silnik/stan          # 200
 curl -sS -o /dev/null -w "%{http_code}\n" https://e-kancelaria.app/apple-icon           # 200
 ```
 
-Do tego: tla i ikona w `public/` musza byc zgodne z plikami w `/var/www/e-kancelaria-statyczne` — nginx serwuje je **z pominieciem aplikacji**, wiec rozjazd jest niewidoczny w przegladarce. Blok `location /silnik/` i nadpisania obrazow w vhoscie sa czescia dzialajacej witryny; wdrozenie, ktore nadpisze vhost, przywroci bledy usuniete 01.09.
+Do tego: tla i ikona w `public/` musza byc zgodne z plikami w `/srv/danaco/e-kancelaria/infrastruktura/statyczne` — nginx serwuje je **z pominieciem aplikacji**, wiec rozjazd jest niewidoczny w przegladarce. Blok `location /silnik/` i nadpisania obrazow w vhoscie sa czescia dzialajacej witryny; wdrozenie, ktore nadpisze vhost, przywroci bledy usuniete 01.09.
 
 ## Worker
 

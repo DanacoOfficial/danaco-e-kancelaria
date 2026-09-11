@@ -3,7 +3,7 @@
 # Uruchamiana po odnowieniu limitu sesyjnego konta.
 set -uo pipefail
 WYNIK="/srv/danaco/ekancelaria-cli/kontrola-konta-core.txt"
-SEKRET="$(ssh -o BatchMode=yes ubuntu@10.66.0.3 "sudo grep -oP '(?<=^MOST_SEKRET=).*' /srv/e-kancelaria/most/konfiguracja.env" 2>/dev/null)"
+SEKRET="$(ssh -o BatchMode=yes ubuntu@10.66.0.3 "sudo grep -oP '(?<=^MOST_SEKRET=).*' /srv/danaco/e-kancelaria/serwis/most/konfiguracja.env" 2>/dev/null)"
 [ -z "$SEKRET" ] && { echo "$(date -Is) BLAD: brak sekretu mostu" >> "$WYNIK"; exit 1; }
 
 CIALO='{"sprawa_id":"kontrola-konta-core","kategoria":"windykacja","podtyp":"wezwanie-do-zaplaty","plan":"basic","odpowiedzi":{"opis":"Kontrola konta. Wezwanie do zaplaty 450 zl za parkowanie przy markecie, brak podpisanej umowy.","kwota":"450 zl"}}'

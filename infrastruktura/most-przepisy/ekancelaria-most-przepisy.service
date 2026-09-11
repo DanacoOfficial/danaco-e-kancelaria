@@ -7,12 +7,12 @@ Wants=network-online.target
 Type=simple
 User=ekancelaria
 Group=ekancelaria
-WorkingDirectory=/srv/e-kancelaria/most-przepisy
-EnvironmentFile=/srv/e-kancelaria/most-przepisy/konfiguracja.env
+WorkingDirectory=/srv/danaco/e-kancelaria/serwis/most-przepisy
+EnvironmentFile=/srv/danaco/e-kancelaria/serwis/most-przepisy/konfiguracja.env
 Environment=MOST_ADRES=127.0.0.1
 Environment=MOST_PORT=3200
 Environment=MOST_API=http://10.66.0.2:8761
-ExecStart=/usr/bin/python3 /srv/e-kancelaria/most-przepisy/most_przepisy.py
+ExecStart=/usr/bin/python3 /srv/danaco/e-kancelaria/serwis/most-przepisy/most_przepisy.py
 Restart=always
 RestartSec=5
 NoNewPrivileges=true

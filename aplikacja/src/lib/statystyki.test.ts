@@ -6,7 +6,7 @@ import { readFile } from "fs/promises";
  * ruchu — to jedyne źródło spoza bazy i Stripe, więc jego rozjazd z kodem
  * strony nie odezwałby się nigdzie indziej.
  */
-const PLIK = process.env.STATYSTYKI_PLIK || "/srv/e-kancelaria/statystyki/dzienne.json";
+const PLIK = process.env.STATYSTYKI_PLIK || "/srv/danaco/e-kancelaria/serwis/statystyki/dzienne.json";
 
 describe("podsumowanie ruchu ze zbieracza", () => {
   it("ma pola, których używa strona zaplecza", async () => {

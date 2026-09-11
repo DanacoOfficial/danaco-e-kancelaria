@@ -92,7 +92,7 @@ Kolejnosc wynika z wagi handlowej, nie z trudnosci.
 
 ## 6. Zasady wspolne — z czego wzielo sie kazde dzisiejsze zalamanie
 
-1. **Wdrozenie witryny uzgadnia sie przed budowa.** 02.09 poszlo siedem wydan w kilka godzin i dwa razy zablokowaly cala sprzedaz. Tryb: zmiana w drzewie `budowa-ekancelaria`, osobny zapis w gicie, dolaczenie do najblizszego wdrozenia.
+1. **Wdrozenie witryny uzgadnia sie przed budowa.** 02.09 poszlo siedem wydan w kilka godzin i dwa razy zablokowaly cala sprzedaz. Tryb: zmiana w drzewie `aplikacja/`, osobny zapis w gicie, dolaczenie do najblizszego wdrozenia.
 2. **Zgodnosc wyrenderowanych stron nie dowodzi zgodnosci zrodel.** Porownanie 174 stron nie wykazalo ani jednej roznicy i mimo to przepuscilo jedna linijke w trasie API, ktora zatrzymala sprzedaz. Trasy API nie generuja HTML. Sprawdzac wprost miejsca, gdzie kod wola cos platnego albo zewnetrznego.
 3. **Po kazdym wdrozeniu:** `sudo grep -ro "payment_method_types" /srv/danaco/e-kancelaria/serwis/current/.next/server/ | wc -l` musi dac **0**; `npm test` (118/118); `npm run kontrola:tokeny`; `npm run kontrola:dostepnosc`; `https://e-kancelaria.app/silnik/stan` odpowiada 200; tla i ikona w `public/` zgodne z tymi w `/srv/danaco/e-kancelaria/infrastruktura/statyczne`. Raz na kilka wydan warto przejsc cala mape witryny (241 adresow) — tak wyszla awaria bazy prawa 04.09, ktorej nie widzial zaden monitor. **`sprawdz.sh` z wczesniejszych zapisow nie istnieje na zadnym serwerze** — sprawdzone 04.09; nie szukac go i nie powolywac sie na niego.
 4. **Vhost nginx nalezy do obu nurtow.** Pracowac na jawnej roznicy wobec kopii w `danaco-web:/root/kopie/`, nigdy przez nadpisanie calosci.

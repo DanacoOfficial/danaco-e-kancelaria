@@ -42,6 +42,7 @@ zrob "cd '$APP' && npm run build"
 if [ "$TRYB" = "--proba" ]; then
   krok "2. Instancja próbna 127.0.0.1:4001 (dziennik: $KORZEN/logi/proba-4001.log)"
   P=$APP/.next/standalone
+  mkdir -p "$KORZEN/logi"
   cp -r "$APP/.next/static" "$P/.next/static" 2>/dev/null || true
   cp -r "$APP/public" "$P/public" 2>/dev/null || true
   sudo -u ekancelaria bash -c "set -a; . '$SERWIS/.env.production'; set +a; cd '$P' && PORT=4001 HOSTNAME=127.0.0.1 NODE_ENV=production nohup node server.js > '$KORZEN/logi/proba-4001.log' 2>&1 &"

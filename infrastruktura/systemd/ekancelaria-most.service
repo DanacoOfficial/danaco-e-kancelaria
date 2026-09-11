@@ -18,7 +18,6 @@ NoNewPrivileges=true
 PrivateTmp=true
 ProtectSystem=full
 ReadWritePaths=/srv/danaco/e-kancelaria/serwis/dzienniki
-ReadWritePaths=/srv/danaco/e-kancelaria/cli
 
 [Install]
 WantedBy=multi-user.target

@@ -24,7 +24,7 @@ server {
 
     # Ikona iOS. Trasa aplikacji /apple-icon zwracala 502 (generator obrazu).
     location = /apple-icon {
-        alias /var/www/e-kancelaria-statyczne/apple-icon.png;
+        alias /srv/danaco/e-kancelaria/infrastruktura/statyczne/apple-icon.png;
         default_type image/png;
         add_header Strict-Transport-Security "max-age=63072000; includeSubDomains; preload" always;
         add_header Cache-Control "public, max-age=2592000";
@@ -44,14 +44,14 @@ server {
 
     # Tla stron — wersja WebP dla przegladarek, ktore ja przyjmuja.
     location = /hero-bg.jpg {
-        root /var/www/e-kancelaria-statyczne;
+        root /srv/danaco/e-kancelaria/infrastruktura/statyczne;
         try_files /hero-bg$ekancelaria_webp /hero-bg.jpg =404;
         add_header Strict-Transport-Security "max-age=63072000; includeSubDomains; preload" always;
         add_header Cache-Control "public, max-age=2592000";
         add_header Vary "Accept";
     }
     location = /subpage-bg.jpg {
-        root /var/www/e-kancelaria-statyczne;
+        root /srv/danaco/e-kancelaria/infrastruktura/statyczne;
         try_files /subpage-bg$ekancelaria_webp /subpage-bg.jpg =404;
         add_header Strict-Transport-Security "max-age=63072000; includeSubDomains; preload" always;
         add_header Cache-Control "public, max-age=2592000";

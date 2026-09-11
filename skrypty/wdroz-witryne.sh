@@ -19,6 +19,9 @@ krok() { printf '\n== %s\n' "$1"; }
 zrob() { if [ "$TRYB" = "--wykonaj" ] || [ "$TRYB" = "--proba" ]; then eval "$@"; else printf '   [podgląd] %s\n' "$*"; fi; }
 
 if [ "$TRYB" = "--wycofaj" ]; then
+  if [ ! -e "$SERWIS/prev" ]; then
+    echo "Brak wydania poprzedniego — wycofanie niemożliwe. Zbuduj wydanie z wcześniejszego commitu."; exit 2
+  fi
   POP=$(readlink -f "$SERWIS/prev")
   echo "Przełączam current na $POP"
   sudo ln -sfn "$POP" "$SERWIS/current" && sudo systemctl restart e-kancelaria

@@ -5,7 +5,7 @@ set -u
 BAZA=${1:-http://127.0.0.1:4001}
 KAT=${2:-/srv/danaco/e-kancelaria/logi/lighthouse-$(date -u +%Y%m%d-%H%M)}
 mkdir -p "$KAT"
-export CHROME_PATH=$(ls -d /home/ubuntu/.cache/ms-playwright/chromium-*/chrome-linux64/chrome 2>/dev/null | head -1)
+export CHROME_PATH=${CHROME_PATH:-/usr/local/bin/chrome}
 for s in / /przepisy/kodeks-cywilny/art-118 /rozwod/katowice /rozwod; do
   n=$(echo "$s" | sed 's#/#_#g'); [ "$n" = "_" ] && n=_glowna
   npx -y lighthouse@12 "$BAZA$s" --quiet --only-categories=performance,seo,accessibility,best-practices \

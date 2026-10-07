@@ -138,3 +138,49 @@ class ScalaniePrzebiegow(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class PismoZProjektu(unittest.TestCase):
+    PROJEKT = {
+        "rodzaj": "Sprzeciw od nakazu zapłaty",
+        "komparycja": {"miejscowosc_data": "[miejscowość], dnia [data] r.",
+                       "oznaczenie_sadu": "Sąd Rejonowy Lublin-Zachód w Lublinie\nVI Wydział Cywilny\nul. Boczna Lubomelskiej 13, 20-070 Lublin",
+                       "sygnatura": "EK PRZEDSIO/26", "strony": "Powód: Windykacja S.A.\nPozwany: [imię i nazwisko]",
+                       "wartosc_przedmiotu_sporu": "4 800 zł", "oznaczenie_pisma": "SPRZECIW OD NAKAZU ZAPŁATY"},
+        "petitum": [{"tresc": "uchylenie nakazu zapłaty w całości"}, {"tresc": "oddalenie powództwa w całości"}],
+        "uzasadnienie": [{"tytul": "Zarzut przedawnienia", "tresc": "a" * 120}, {"tytul": "Brak legitymacji", "tresc": "b" * 120}],
+        "wnioski_dowodowe": ["dowód z umowy cesji"],
+        "zalaczniki": ["odpis sprzeciwu"],
+        "podpis_section": "[własnoręczny podpis]",
+    }
+
+    def test_pismo_w_postaci_dla_generatora(self):
+        p = pakiety.pismo_z_draftu(self.PROJEKT, {"sygnatura": None})
+        self.assertEqual(p["rodzaj"], "Sprzeciw od nakazu zapłaty")
+        self.assertEqual(p["sygnatura"], "[sygnatura akt]")
+        linie = p["komparycja"].split("\n")
+        self.assertEqual(linie[0], "[miejscowość], dnia [data] r.")
+        self.assertIn("Sygn. akt: [sygnatura akt]", linie)
+        self.assertIn("Powód: Windykacja S.A.", linie)
+        self.assertIn("Wartość przedmiotu sporu: 4 800 zł", linie)
+        self.assertEqual(linie[-1], "SPRZECIW OD NAKAZU ZAPŁATY")
+        self.assertTrue(p["petitum"].startswith("Wnoszę o:"))
+        self.assertIn("2) oddalenie powództwa w całości", p["petitum"])
+        self.assertIn("I. Zarzut przedawnienia", p["uzasadnienie"])
+        self.assertIn("II. Brak legitymacji", p["uzasadnienie"])
+        self.assertEqual(p["zalaczniki"], "Załączniki:\n1. odpis sprzeciwu")
+        self.assertEqual(p["wnioski_dowodowe"], "1. dowód z umowy cesji")
+        self.assertEqual(pakiety.braki({"pismo": p}, pakiety.zakres({"plan": "pro"}))
+                         .count("pismo"), 0)
+
+    def test_sygnatura_z_naglowka_sprawy_i_brak_projektu(self):
+        self.assertEqual(pakiety.pismo_z_draftu(self.PROJEKT, {"sygnatura": "VI Nc-e 123/26"})["sygnatura"], "VI Nc-e 123/26")
+        self.assertIsNone(pakiety.pismo_z_draftu({"petitum": []}))
+        self.assertIsNone(pakiety.pismo_z_draftu(None))
+
+    def test_zakres_bez_mapy_i_karty_wymaga_null(self):
+        tekst = "\n".join(pakiety.polecenie_zakresu(pakiety.zakres({"plan": "basic"})))
+        self.assertIn("`mapa_sprawy` ma wartość null", tekst)
+        self.assertIn("`karta_kontrolna` ma wartość null", tekst)
+        tekst = "\n".join(pakiety.polecenie_zakresu(pakiety.zakres({"plan": "pakiet-sprawy"})))
+        self.assertNotIn("`mapa_sprawy` ma wartość null", tekst)

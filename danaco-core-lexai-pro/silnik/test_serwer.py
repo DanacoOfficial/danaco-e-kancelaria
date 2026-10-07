@@ -68,8 +68,11 @@ class CzystyStan(unittest.TestCase):
         S._licznik_profilu = __import__("itertools").count()
         self._druk = mock.patch("builtins.print")
         self._druk.start()
+        self._zuzycie = mock.patch.object(S, "zuzycie", S.konta.ZuzycieKont(""))
+        self._zuzycie.start()
 
     def tearDown(self):
+        self._zuzycie.stop()
         self._druk.stop()
 
 
@@ -140,6 +143,29 @@ class TestRotacjiKont(CzystyStan):
         for p in PROFILE + [REZERWA]:
             S._limity[p] = time.time() + 600
         self.assertIn(S.nastepny_profil(), PROFILE)
+
+    def test_najmniej_obciazone_konto_przed_karuzela(self):
+        S.zuzycie.bieg("profil-a", "ok", 800, "glowny")
+        S.zuzycie.bieg("profil-b", "ok", 5, "asystent")
+        self.assertEqual(S.nastepny_profil(), PROFILE[2])
+
+    def test_karencje_wracaja_po_restarcie(self):
+        S.zuzycie.karencja("profil-b", "limit", 1800)
+        S.zuzycie.karencja("profil-c", "limit", -10)
+        with mock.patch.object(S, "ZUZYCIE_INNE", []):
+            S.przywroc_karencje()
+        self.assertGreater(S._limity[PROFILE[1]], time.time() + 1700)
+        self.assertEqual(S._powody[PROFILE[1]], "limit")
+        self.assertNotIn(PROFILE[2], S._limity)
+
+    def test_karencje_z_dziennika_innej_instancji(self):
+        plik = os.path.join(_TMP.name, "zuzycie-produkcji.jsonl")
+        with open(plik, "w", encoding="utf-8") as f:
+            f.write(json.dumps({"t": time.time(), "k": "profil-a", "z": "karencja", "w": "konto", "s": 600}) + "\n")
+        with mock.patch.object(S, "ZUZYCIE_INNE", [plik]):
+            S.przywroc_karencje()
+        self.assertEqual(S._powody[PROFILE[0]], "konto")
+        self.assertNotIn(PROFILE[0], {S.nastepny_profil() for _ in range(4)})
 
     def test_profil_zastepczy(self):
         self.assertEqual(S.profil_zastepczy({PROFILE[0]}), PROFILE[1])
@@ -232,6 +258,38 @@ class TestPomocnikow(CzystyStan):
     def test_bez_polskich_znakow(self):
         self.assertTrue(S.bez_polskich_znakow("To jest dluga odpowiedz bez zadnych polskich znakow w calym tekscie tutaj"))
         self.assertFalse(S.bez_polskich_znakow("Krótko"))
+
+
+class TestPoleceniaWtyczki(CzystyStan):
+    def test_pakiet_bez_pisma_bez_draftu_z_audytem_bez_pisma(self):
+        tekst = "\n".join(S.polecenie_wtyczki({"sprawa_id": "abc", "plan": "basic"}, "pelny"))
+        self.assertIn("audyt-bez-pisma", tekst)
+        self.assertNotIn("danaco_draft/draft.py", tekst)
+        self.assertNotIn("danaco_audit/audit.py --root", tekst)
+        self.assertIn("D-01", tekst)
+        self.assertNotIn("D001", tekst)
+        self.assertNotIn("kontrargumenty.json", tekst)
+
+    def test_pakiet_z_pismem_sklada_pismo_z_draftu(self):
+        tekst = "\n".join(S.polecenie_wtyczki({"sprawa_id": "abc", "plan": "pro"}, "pelny"))
+        for fragment in ("draft.py --root", "--draft-json", "danaco_audit/audit.py", "kontrargumenty.json",
+                         "Pole `pismo` w wyniku koncowym ma wartosc null", "draft.json: {rodzaj"):
+            self.assertIn(fragment, tekst)
+        self.assertNotIn("audyt-bez-pisma", tekst)
+
+    def test_akta_numerowane_jak_w_walidatorach_wtyczki(self):
+        with mock.patch.object(S, "KATALOG_AKT", os.path.join(_TMP.name, "akta")):
+            akta = S.przygotuj_akta({"sprawa_id": "akt1", "pliki": [{"nazwa": "nakaz", "typ": "text/plain", "tresc_b64": "eA=="}]})
+        self.assertEqual(akta[0]["doc_id"], "D-02")
+
+    def test_pismo_z_projektu_draftu_po_biegu_pelnym(self):
+        katalog = S.katalog_sprawy("pismo1")
+        os.makedirs(katalog, exist_ok=True)
+        with open(os.path.join(katalog, "draft.json"), "w", encoding="utf-8") as f:
+            json.dump({"rodzaj": "Sprzeciw od nakazu zapłaty", "petitum": [{"tresc": "uchylenie nakazu zapłaty w całości"}],
+                       "uzasadnienie": [{"tytul": "Stan faktyczny", "tresc": "t" * 120}]}, f)
+        self.assertEqual(S.projekt_pisma("pismo1")["rodzaj"], "Sprzeciw od nakazu zapłaty")
+        self.assertIsNone(S.projekt_pisma("brak-sprawy"))
 
 
 class TestLexArena(CzystyStan):

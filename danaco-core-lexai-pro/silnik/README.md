@@ -31,6 +31,18 @@ Most `ekancelaria-most` (3100, `/silnik/analiza`, `/silnik/zlec`, `/poczta`), ap
    (`_meta.bieg_zastepczy`). Przebieg zdarzeń (typy i nazwy narzędzi, bez treści) w `/var/lib/ekancelaria-silnik/przebiegi`.
    Ponowne zlecenie tej samej sprawy dołącza do trwającego biegu (`dolaczone`); `/stan` pokazuje `w_kolejce`.
 
+## Skrócenie pełnego biegu (od 08.10.2026, wersja 1.1.0)
+Pomiar przebiegów 07.10.2026 (przedsionek, pakiet basic, 810 s; produkcja, pakiet pro, 846 s): najdłużej trwały
+odpowiedź końcowa modelu (204 s i 326 s — przepisywanie gotowych treści, w tym pisma), pliki modułów odrzucane przez
+walidatory i poprawiane (DanacoCompas: identyfikator `D001` zamiast wymaganego `D-01`; DanacoRatio: brakujące pola)
+oraz w pakiecie bez pisma projekt pisma tworzony tylko dlatego, że `audit.py` wymaga `draft_pisma` (ok. 140 s).
+- Polecenie biegu zawiera wymogi pól każdego pliku (`wymogi_plikow_wtyczki`), dokumenty numerowane `D-01` (zgłoszenie), `D-02`… (akta).
+- Pakiet bez pisma: bez DanacoDraft; audyt `ekancelaria_etapy.py audyt-bez-pisma` (Gate 2 i Gate 3 na danych z vault).
+- Pakiet z pismem: model nie przepisuje pisma do wyniku (`pismo` = null); silnik składa pole `pismo` z `draft.json`
+  po DanacoDraft i DanacoAudit (`pakiety.pismo_z_draftu`, postać czytana przez generator PDF), `_meta.pismo` = `draft.json`.
+- Pola `mapa_sprawy` i `karta_kontrolna` poza zakresem pakietu mają wartość null.
+- Dziennik przebiegu oznacza odrzucony krok znacznikiem `blad_narzedzia` (bez treści) — liczba ponowień walidacji.
+
 ## Pakiety i dodatki (od 07.10.2026, etap 3b)
 `silnik/pakiety.py` — zakres wyniku każdego pakietu i dodatku z oferty (cennik, kreator, „Jak to działa”):
 elementy obowiązkowe (warstwy, pismo, mapa sprawy 21 sekcji, karta kontrolna), moduły wtyczki
@@ -92,6 +104,10 @@ sprawdza każde konto wywołaniem modelu.
   kontach i dwunastu slotach równolegle liczy się do 10 części, przy jednym koncie jedna. Kolejne części czekają na wolny slot
   (`SILNIK_CZEKANIE_SLOTU`, 900 s, potem idą mimo limitu). `/stan` → `sloty` (`limit_priorytetu`, `limit_priorytetu_teraz`,
   `sloty_wolne`, `priorytet_w_toku`, `zwykle_w_toku`, `czeka_priorytet`); `_meta.priorytet.rownolegle` — ile części liczyło się naraz.
+- Wybór konta (od 08.10.2026): przy równej liczbie zajętych slotów wygrywa konto o najmniejszym czasie biegów w ostatnich
+  `SILNIK_OKNO_OBCIAZENIA` sekundach (18000 = okno limitu sesji), karuzela rozstrzyga remis. Karencje z dziennika zużycia
+  (własnego i drugiej instancji: `SILNIK_ZUZYCIE_INNE`, domyślnie dziennik produkcji dla przedsionka i odwrotnie) wracają
+  przy starcie usługi. Wcześniej kolejność ginęła przy każdym restarcie i biegi szły na pierwsze konto z listy aż do jego limitu.
 - Alarm pocztą: strażnik `ekancelaria-alarm` czyta `/stan` co 15 min i zgłasza większość kont na karencji (limit lub odmowa konta).
 
 ## Sprzątanie

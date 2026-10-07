@@ -12,6 +12,11 @@ Uzupełnia moduły tam, gdzie silnik 8.3.15 nie ma wywołania z wiersza poleceń
         Gate 3 (istnienie sygnatur i przepisów w pełnej bazie LEX) i deep-lint pisma
         (Gate 4, markery hipotez, hedging). Zapis `audit_wynik` w vault, raport JSON.
 
+    ekancelaria_etapy.py audyt-bez-pisma --root <vault> --sygnatura <syg>
+        DanacoAudit pakietu bez pisma (od 08.10.2026): Gate 2 (subsumpcje z dokumentami
+        z DanacoCompas) i Gate 3 (przepisy i sygnatury w pełnej bazie LEX) na danych z vault.
+        audit.py wymaga draft_pisma, więc w pakiecie bez pisma bieg tworzył pismo tylko dla audytu.
+
     ekancelaria_etapy.py stan --root <vault>
         Zestawienie wykonanych etapów każdej sprawy w vault (JSON) — sprawdza je
         silnik e-kancelarii po biegu i zapisuje w `_meta.etapy_wtyczki`.
@@ -101,7 +106,7 @@ def audyt_wyniku(root: str, sygnatura: str, wynik: dict) -> dict:
     if not idx.load("naglowek_sprawy"):
         idx.save("naglowek_sprawy", {"sygnatura": sygnatura, "zrodlo": "e-kancelaria, bieg priorytetowy"})
     idx.save("subsumpcje", {"lista": [
-        {"norma_prawna": str(f.get("legalBasis") or ""), "fakt": str(f.get("description") or "")[:400], "dokument": "D001"}
+        {"norma_prawna": str(f.get("legalBasis") or ""), "fakt": str(f.get("description") or "")[:400], "dokument": "D-01"}
         for f in wynik.get("findings") or [] if isinstance(f, dict)]})
     idx.save("wzmocnienia", {"lista": [
         {"typ": "orzeczenie", "sygnatura": str(r.get("signature") or ""), "sad": r.get("court"), "data": r.get("date")}
@@ -127,6 +132,25 @@ def audyt_wyniku(root: str, sygnatura: str, wynik: dict) -> dict:
     return raport
 
 
+def audyt_bez_pisma(root: str, sygnatura: str) -> dict:
+    """Gate 2 i Gate 3 DanacoAudit bez projektu pisma; zapis `audit_wynik` i punkt kontrolny po-audit."""
+    from danaco_audit.audit import gate2_dowody, gate3_prawo
+
+    idx = DanacoIndex(root, sygnatura)
+    if not idx.load("naglowek_sprawy"):
+        raise SystemExit("Brak nagłówka sprawy — najpierw DanacoBrief (danaco_brief/brief.py).")
+    bramki = [gate2_dowody(idx, {}), gate3_prawo(idx)]
+    blokady = [{"gate": g["gate"], "priorytet": g.get("blokada", "ŚREDNIA"), "opis": g.get("opis", "")}
+               for g in bramki if not g["ok"]]
+    zgodnosc = not [b for b in blokady if b["priorytet"] in ("KRYTYCZNA", "WYSOKA")]
+    idx.save("audit_wynik", {"gate2": bramki[0], "gate3": bramki[1], "blokady_aktywne": blokady,
+                             "ostateczna_zgodnosc": zgodnosc, "tryb": "bez-pisma"})
+    idx.save("_meta_etap", {"etap": "AUDIT_OK → GOTOWE" if zgodnosc else "BLOKADA — wymaga naprawy"})
+    idx.checkpoint("po-audit")
+    return {"ok": zgodnosc, "tryb": "bez-pisma", "blokady": blokady,
+            "ostrzezenia": len(bramki[1].get("ostrzezenia") or [])}
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -140,7 +164,14 @@ def main() -> int:
     a.add_argument("--root", required=True)
     a.add_argument("--sygnatura", required=True)
     a.add_argument("--wynik", required=True)
+    b = sub.add_parser("audyt-bez-pisma")
+    b.add_argument("--root", required=True)
+    b.add_argument("--sygnatura", required=True)
     args = ap.parse_args()
+    if args.cmd == "audyt-bez-pisma":
+        wynik = audyt_bez_pisma(args.root, args.sygnatura)
+        print(json.dumps(wynik, ensure_ascii=False, indent=2))
+        return 0 if wynik["ok"] else 1
     if args.cmd == "audyt-wyniku":
         wynik = audyt_wyniku(args.root, args.sygnatura, json.loads(Path(args.wynik).read_text(encoding="utf-8")))
     else:

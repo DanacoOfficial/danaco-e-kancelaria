@@ -115,7 +115,7 @@ const faqSchema = {
       name: "Czy mogę analizować umowę przed podpisaniem?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Tak, to Twoje prawo. Druga strona nie może odmówić Ci czasu na zapoznanie się z treścią umowy.",
+        text: "Tak, i warto to zrobić zawsze. Wzorzec umowy (np. regulamin, ogólne warunki umów) wiąże drugą stronę, jeżeli został jej doręczony przed zawarciem umowy (art. 384 § 1 KC), a gdy przedsiębiorca posługuje się wzorcem w postaci elektronicznej, powinien udostępnić go przed zawarciem umowy w taki sposób, aby można go było przechowywać i odtwarzać (art. 384 § 4 KC).",
       },
     },
     {
@@ -123,7 +123,7 @@ const faqSchema = {
       name: "Co to są klauzule niedozwolone?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Postanowienia umowne kształtujące prawa i obowiązki konsumenta w sposób sprzeczny z dobrymi obyczajami, rażąco naruszające jego interesy (art. 385¹ KC).",
+        text: "Postanowienia umowne nieuzgodnione indywidualnie, które kształtują prawa i obowiązki konsumenta w sposób sprzeczny z dobrymi obyczajami, rażąco naruszając jego interesy (art. 385¹ § 1 KC).",
       },
     },
     {
@@ -288,10 +288,10 @@ export default function AnalizaUmowyOnlinePage() {
               >
                 Zanim podpiszesz umowę — przeczytaj ją ze zrozumieniem.{" "}
                 <strong style={{ color: "var(--color-brand-gold)" }}>
-                  Ponad 40% Polaków
+                  Wiele osób
                 </strong>{" "}
-                przyznaje, że podpisało dokument bez dokładnego zapoznania się
-                z jego treścią. Ten artykuł pokaże Ci, na co zwrócić uwagę
+                podpisuje dokumenty bez dokładnego zapoznania się
+                z ich treścią. Ten artykuł pokaże Ci, na co zwrócić uwagę
                 i jak platforma może przeanalizować umowę w 15 minut.
               </p>
             </div>
@@ -334,9 +334,9 @@ export default function AnalizaUmowyOnlinePage() {
                     className="text-base leading-relaxed mb-4"
                     style={{ color: "var(--color-text-secondary)" }}
                   >
-                    Dane Urzędu Ochrony Konkurencji i Konsumentów wskazują, że
-                    rocznie do rejestru klauzul niedozwolonych trafia kilkaset
-                    nowych postanowień. Najczęściej dotyczą umów z operatorami
+                    Prezes Urzędu Ochrony Konkurencji i Konsumentów prowadzi rejestr
+                    postanowień wzorców umowy uznanych za niedozwolone. Klauzule
+                    niedozwolone mogą występować m.in. w umowach z operatorami
                     telekomunikacyjnymi, deweloperami, bankami i firmami
                     ubezpieczeniowymi. Konsekwencje podpisania wadliwej umowy
                     mogą obejmować:
@@ -396,11 +396,9 @@ export default function AnalizaUmowyOnlinePage() {
                     className="text-base leading-relaxed"
                     style={{ color: "var(--color-text-secondary)" }}
                   >
-                    Statystyki pokazują, że osoby, które przed podpisaniem
-                    konsultują treść umowy z prawnikiem lub korzystają z narzędzi
-                    do analizy, oszczędzają średnio kilka tysięcy złotych rocznie
-                    na unikniętych pułapkach i ukrytych kosztach. Analiza umowy
-                    to inwestycja, nie koszt.
+                    Konsultacja treści umowy z prawnikiem lub analiza z użyciem
+                    narzędzi do analizy przed podpisaniem pozwala zawczasu wychwycić
+                    pułapki i ukryte koszty. Analiza umowy to inwestycja, nie koszt.
                   </p>
                 </section>
 
@@ -445,8 +443,8 @@ export default function AnalizaUmowyOnlinePage() {
                         kształtują jego prawa i obowiązki w sposób sprzeczny
                         z dobrymi obyczajami, rażąco naruszając jego interesy.
                         Nie dotyczy to postanowień określających główne
-                        świadczenia stron, jeśli zostały sformułowane
-                        w sposób jednoznaczny.
+                        świadczenia stron, w tym cenę lub wynagrodzenie, jeśli
+                        zostały sformułowane w sposób jednoznaczny.
                       </p>
                     </div>
                   </div>
@@ -457,10 +455,18 @@ export default function AnalizaUmowyOnlinePage() {
                   >
                     Klauzule niedozwolone (abuzywne) to postanowienia umowne,
                     które naruszają równowagę kontraktową na niekorzyść
-                    konsumenta. Prezes UOKiK prowadzi rejestr takich klauzul —
-                    każdy może go sprawdzić online. Jeśli w Twojej umowie
-                    znajduje się postanowienie wpisane do rejestru (lub
-                    tożsame co do treści), nie wiąże Cię ono z mocy prawa.
+                    konsumenta. Prezes UOKiK prowadzi rejestr postanowień wzorców
+                    umowy uznanych za niedozwolone, a rejestr jest jawny
+                    (art. 479⁴⁵ § 2–3 KPC). Prezes Urzędu może też sam wydać decyzję
+                    o uznaniu postanowienia wzorca umowy za niedozwolone i zakazującą
+                    jego wykorzystywania (art. 23b ustawy o ochronie konkurencji
+                    i konsumentów); prawomocna decyzja ma skutek wobec przedsiębiorcy
+                    oraz wszystkich konsumentów, którzy zawarli z nim umowę na podstawie
+                    wzorca wskazanego w decyzji (art. 23d). Jeśli w Twojej umowie
+                    znajduje się postanowienie podobne do wpisanego do rejestru,
+                    to sygnał ostrzegawczy: postanowienie nieuzgodnione indywidualnie,
+                    które spełnia przesłanki art. 385¹ § 1 KC, nie wiąże konsumenta,
+                    a w razie sporu ostateczną ocenę przeprowadza sąd.
                   </p>
                   <p
                     className="text-base leading-relaxed mb-6"
@@ -473,23 +479,23 @@ export default function AnalizaUmowyOnlinePage() {
                     {[
                       {
                         label: "Jednostronna zmiana ceny",
-                        desc: "„Sprzedawca zastrzega sobie prawo do zmiany ceny bez zgody kupującego” — narusza art. 385³ pkt 20 KC",
+                        desc: "„Sprzedawca zastrzega sobie prawo do zmiany ceny bez zgody kupującego” — w razie wątpliwości uważa się za niedozwolone postanowienia uprawniające do określenia lub podwyższenia ceny po zawarciu umowy bez przyznania konsumentowi prawa odstąpienia (art. 385³ pkt 20 KC)",
                       },
                       {
                         label: "Wyłączenie prawa do reklamacji",
-                        desc: "„Towar nie podlega reklamacji po opuszczeniu magazynu” — sprzeczne z ustawą o prawach konsumenta",
+                        desc: "„Towar nie podlega reklamacji po opuszczeniu magazynu” — sprzeczne z przepisami ustawy o prawach konsumenta o niezgodności towaru z umową (art. 43a i następne); w razie wątpliwości niedozwolone jest też wyłączanie lub istotne ograniczanie odpowiedzialności za niewykonanie lub nienależyte wykonanie zobowiązania (art. 385³ pkt 2 KC)",
                       },
                       {
                         label: "Kara umowna tylko dla konsumenta",
-                        desc: "„Kupujący zapłaci karę w wysokości 10% wartości umowy za odstąpienie” — bez analogicznego prawa dla konsumenta",
+                        desc: "„Kupujący zapłaci karę w wysokości 10% wartości umowy za odstąpienie” — w razie wątpliwości niedozwolone jest nakładanie wyłącznie na konsumenta obowiązku zapłaty ustalonej sumy na wypadek rezygnacji z umowy (art. 385³ pkt 16 KC)",
                       },
                       {
                         label: "Automatyczne przedłużenie umowy",
-                        desc: "„Umowa ulega automatycznemu przedłużeniu na kolejny rok, jeśli klient nie złoży wypowiedzenia 90 dni przed końcem okresu”",
+                        desc: "„Umowa ulega automatycznemu przedłużeniu na kolejny rok, jeśli klient nie złoży wypowiedzenia na 3 dni przed końcem okresu” — w razie wątpliwości niedozwolone jest przedłużenie umowy zawartej na czas oznaczony, o ile konsument, dla którego zastrzeżono rażąco krótki termin, nie złoży przeciwnego oświadczenia (art. 385³ pkt 18 KC)",
                       },
                       {
                         label: "Właściwość sądu narzucona przez przedsiębiorcę",
-                        desc: "„Wszelkie spory rozstrzygane będą przez sąd właściwy dla siedziby sprzedawcy” — narusza prawo konsumenta do sądu właściwego ze względu na miejsce zamieszkania",
+                        desc: "„Wszelkie spory rozstrzygane będą przez sąd właściwy dla siedziby sprzedawcy” — w razie wątpliwości niedozwolone jest narzucanie rozpoznania sprawy przez sąd, który według ustawy nie jest miejscowo właściwy (art. 385³ pkt 23 KC)",
                       },
                     ].map((item, i) => (
                       <div
@@ -527,11 +533,13 @@ export default function AnalizaUmowyOnlinePage() {
                     className="text-base leading-relaxed"
                     style={{ color: "var(--color-text-secondary)" }}
                   >
-                    Pamiętaj: nawet po podpisaniu umowy zawierającą
-                    klauzulę abuzywną, nie jesteś nią związany. Możesz
-                    powołać się na jej nieważność w każdym momencie — także
-                    w trakcie postępowania sądowego. Sąd ma obowiązek badać
-                    postanowienia umowne z urzędu pod kątem ich abuzywności.
+                    Pamiętaj: nawet po podpisaniu umowy zawierającej
+                    klauzulę abuzywną nie jesteś nią związany — niedozwolone
+                    postanowienie umowne nie wiąże konsumenta, a strony są
+                    związane umową w pozostałym zakresie (art. 385¹ § 1–2 KC).
+                    Ciężar dowodu, że postanowienie zostało uzgodnione
+                    indywidualnie, spoczywa na tym, kto się na to powołuje
+                    (art. 385¹ § 4 KC).
                   </p>
                 </section>
 
@@ -577,15 +585,15 @@ export default function AnalizaUmowyOnlinePage() {
                       {[
                         {
                           label: "Kaucja",
-                          desc: "Sprawdź, czy kwota kaucji nie przekracza 12-krotności czynszu (limit ustawowy dla najmu okazjonalnego). Upewnij się, że umowa precyzuje warunki i termin zwrotu kaucji — brak takiego zapisu to częsta pułapka.",
+                          desc: "Sprawdź, czy kwota kaucji nie przekracza 12-krotności miesięcznego czynszu za dany lokal (art. 6 ust. 1 ustawy o ochronie praw lokatorów, mieszkaniowym zasobie gminy i o zmianie Kodeksu cywilnego). Upewnij się, że umowa precyzuje warunki i termin zwrotu kaucji — brak takiego zapisu to częsta pułapka.",
                         },
                         {
                           label: "Okres wypowiedzenia",
-                          desc: "Czy wypowiedzenie przysługuje obu stronom? Jaki jest termin — 1, 2, 3 miesiące? Czy wynajmujący może wypowiedzieć umowę z dowolnego powodu? Ustawa o ochronie praw lokatorów ogranicza możliwość wypowiedzenia przez właściciela.",
+                          desc: "Czy wypowiedzenie przysługuje obu stronom? Jaki jest termin — 1, 2, 3 miesiące? Czy wynajmujący może wypowiedzieć umowę z dowolnego powodu? Zgodnie z art. 11 ustawy o ochronie praw lokatorów wypowiedzenie przez właściciela stosunku prawnego z lokatorem uprawnionym do odpłatnego używania lokalu może nastąpić tylko z przyczyn określonych w ustawie, a wypowiedzenie powinno być pod rygorem nieważności dokonane na piśmie i określać przyczynę.",
                         },
                         {
                           label: "Podwyżki czynszu",
-                          desc: "Czy umowa zawiera mechanizm waloryzacji (np. inflacja, wskaźnik GUS)? Czy wynajmujący może jednostronnie podnieść czynsz bez zgody najemcy? Takie postanowienie może stanowić klauzulę niedozwoloną.",
+                          desc: "Czy umowa zawiera mechanizm waloryzacji (np. inflacja, wskaźnik GUS)? Czy wynajmujący może jednostronnie podnieść czynsz bez zgody najemcy? Wynajmujący lokal może podwyższyć czynsz, wypowiadając dotychczasową wysokość czynszu najpóźniej na miesiąc naprzód, na koniec miesiąca kalendarzowego (art. 685¹ KC); postanowienia o jednostronnej podwyżce poza tym trybem mogą stanowić klauzulę niedozwoloną.",
                         },
                         {
                           label: "Stan lokalu i protokół zdawczo-odbiorczy",
@@ -638,15 +646,15 @@ export default function AnalizaUmowyOnlinePage() {
                       {[
                         {
                           label: "Zakaz konkurencji",
-                          desc: "Czy zakaz obowiązuje po ustaniu stosunku pracy? Jeśli tak, pracodawca ma obowiązek wypłacać odszkodowanie — minimum 25% wynagrodzenia (art. 101² KP). Zakaz bez odszkodowania jest nieważny.",
+                          desc: "Czy zakaz obowiązuje po ustaniu stosunku pracy? Zakaz konkurencji po ustaniu stosunku pracy dotyczy pracownika mającego dostęp do szczególnie ważnych informacji; umowa określa okres zakazu oraz wysokość odszkodowania, które nie może być niższe od 25% wynagrodzenia otrzymanego przez pracownika przed ustaniem stosunku pracy przez okres odpowiadający okresowi zakazu (art. 101² § 1 i 3 KP). Zakaz przestaje obowiązywać m.in. w razie niewywiązywania się pracodawcy z obowiązku wypłaty odszkodowania (art. 101² § 2 KP).",
                         },
                         {
                           label: "Nadgodziny i czas pracy",
-                          desc: "Sprawdź system czasu pracy, okres rozliczeniowy i zasady rekompensaty za nadgodziny. Klauzula „wynagrodzenie obejmuje pracę w nadgodzinach” jest sprzeczna z Kodeksem pracy.",
+                          desc: "Sprawdź system czasu pracy, okres rozliczeniowy i zasady rekompensaty za nadgodziny. Za pracę w godzinach nadliczbowych, oprócz normalnego wynagrodzenia, przysługuje dodatek (art. 151¹ § 1 KP); zastąpienie wynagrodzenia i dodatku ryczałtem przewidziano w stosunku do pracowników wykonujących stale pracę poza zakładem pracy (art. 151¹ § 4 KP), a postanowienia umowy mniej korzystne dla pracownika niż przepisy prawa pracy są nieważne (art. 18 § 2 KP). Klauzula „wynagrodzenie obejmuje pracę w nadgodzinach” w innych przypadkach budzi poważne wątpliwości.",
                         },
                         {
                           label: "Miejsce wykonywania pracy",
-                          desc: "Zbyt szerokie określenie miejsca pracy (np. „terytorium RP”) pozwala pracodawcy delegować pracownika bez dodatkowego wynagrodzenia.",
+                          desc: "Umowa o pracę określa miejsce lub miejsca wykonywania pracy (art. 29 § 1 pkt 2 KP). Zbyt szerokie określenie miejsca pracy (np. „terytorium RP”) może oznaczać, że praca w różnych miejscowościach nie będzie podróżą służbową, od której zależą należności z art. 77⁵ KP (zadanie służbowe poza miejscowością siedziby pracodawcy lub poza stałym miejscem pracy).",
                         },
                         {
                           label: "Klauzula poufności",
@@ -699,7 +707,7 @@ export default function AnalizaUmowyOnlinePage() {
                       {[
                         {
                           label: "Harmonogram płatności",
-                          desc: "Wpłaty powinny trafiać na mieszkaniowy rachunek powierniczy (MRP). Sprawdź, czy harmonogram płatności jest powiązany z postępem prac budowlanych, a nie z datami kalendarzowymi.",
+                          desc: "Wpłaty powinny trafiać na mieszkaniowy rachunek powierniczy (MRP). Zgodnie z art. 8 ustawy deweloperskiej nabywca dokonuje wpłat zgodnie z postępem realizacji przedsięwzięcia deweloperskiego, po zakończeniu danego etapu określonego w harmonogramie. Sprawdź, czy harmonogram płatności jest powiązany z postępem prac budowlanych, a nie z datami kalendarzowymi.",
                         },
                         {
                           label: "Kary umowne",
@@ -711,7 +719,7 @@ export default function AnalizaUmowyOnlinePage() {
                         },
                         {
                           label: "Odbiór lokalu i protokół",
-                          desc: "Masz prawo zgłosić wady w trakcie odbioru. Deweloper ma 14 dni na odniesienie się do nich i 30 dni na usunięcie uznanych wad (ustawa deweloperska 2021).",
+                          desc: "Z odbioru sporządza się protokół, do którego nabywca może zgłosić wady. Deweloper ma 14 dni od dnia podpisania protokołu na przekazanie informacji o uznaniu wad albo oświadczenia o odmowie ich uznania (brak informacji w tym terminie oznacza uznanie wad) oraz 30 dni od dnia podpisania protokołu na usunięcie uznanych wad (art. 41 ust. 3–6 ustawy deweloperskiej).",
                         },
                       ].map((item, i) => (
                         <div key={i} className="flex items-start gap-2.5">
@@ -760,7 +768,7 @@ export default function AnalizaUmowyOnlinePage() {
                       {[
                         {
                           label: "RRSO (Rzeczywista Roczna Stopa Oprocentowania)",
-                          desc: "To jedyny wskaźnik, który pozwala porównać oferty różnych banków. Uwzględnia oprocentowanie nominalne, prowizje, ubezpieczenia i inne koszty. Bank ma obowiązek podać RRSO przed podpisaniem umowy.",
+                          desc: "To podstawowy wskaźnik pozwalający porównywać oferty kredytowe: całkowity koszt kredytu ponoszony przez konsumenta, wyrażony jako wartość procentowa całkowitej kwoty kredytu w stosunku rocznym (art. 5 pkt 12 ustawy o kredycie konsumenckim). Całkowity koszt kredytu obejmuje m.in. odsetki, opłaty, prowizje, podatki i marże oraz koszty usług dodatkowych, w szczególności ubezpieczeń, gdy ich poniesienie jest niezbędne do uzyskania kredytu lub do uzyskania go na oferowanych warunkach (art. 5 pkt 6). Umowa o kredyt konsumencki powinna określać rzeczywistą roczną stopę oprocentowania (art. 30 ust. 1 pkt 7).",
                         },
                         {
                           label: "Prowizje ukryte",
@@ -768,11 +776,11 @@ export default function AnalizaUmowyOnlinePage() {
                         },
                         {
                           label: "Ubezpieczenie pomostowe",
-                          desc: "Naliczane do momentu wpisu hipoteki w księdze wieczystej. Może trwać nawet kilka miesięcy i kosztować 0,5-2% wartości kredytu rocznie. Upewnij się, że jest zwracane proporcjonalnie.",
+                          desc: "Naliczane do momentu wpisu hipoteki w księdze wieczystej. Może trwać nawet kilka miesięcy. Sprawdź, jak długo jest naliczane, ile kosztuje i czy po ustaniu przysługuje zwrot części składki.",
                         },
                         {
                           label: "Cross-selling",
-                          desc: "Bank nie może uzależniać udzielenia kredytu od zakupu dodatkowych produktów (np. karta kredytowa, ubezpieczenie na życie), chyba że wpływa to na obniżenie oprocentowania — sprawdź wariant z i bez dodatkowych produktów.",
+                          desc: "Sprawdź, czy udzielenie kredytu nie jest uzależnione od zakupu dodatkowych produktów (np. karta kredytowa, ubezpieczenie na życie). W razie wątpliwości za niedozwolone uważa się postanowienia uzależniające zawarcie, treść lub wykonanie umowy od zawarcia innej umowy, niemającej bezpośredniego związku z umową zawierającą oceniane postanowienie (art. 385³ pkt 7 KC). Porównaj wariant z dodatkowymi produktami i bez nich.",
                         },
                       ].map((item, i) => (
                         <div key={i} className="flex items-start gap-2.5">
@@ -818,7 +826,7 @@ export default function AnalizaUmowyOnlinePage() {
                       {
                         num: "01",
                         title: "Przeczytaj umowę w całości",
-                        desc: "Regulaminy, ogólne warunki umowy (OWU), tabele opłat i prowizji — to tam najczęściej kryją się klauzule niekorzystne dla konsumenta. Jeśli umowa odsyła do regulaminu, zażądaj go przed podpisaniem. Masz do tego pełne prawo.",
+                        desc: "Regulaminy, ogólne warunki umowy (OWU), tabele opłat i prowizji — to tam najczęściej kryją się klauzule niekorzystne dla konsumenta. Jeśli umowa odsyła do regulaminu, zażądaj go przed podpisaniem — wzorzec umowy (np. regulamin, ogólne warunki umów) wiąże drugą stronę, jeżeli został jej doręczony przed zawarciem umowy (art. 384 § 1 KC).",
                       },
                       {
                         num: "02",
@@ -838,7 +846,7 @@ export default function AnalizaUmowyOnlinePage() {
                       {
                         num: "05",
                         title: "Porównaj z rejestrem klauzul niedozwolonych",
-                        desc: "Wejdź na stronę Prezesa UOKiK i wyszukaj klauzule podobne do tych z Twojej umowy. Jeśli znajdziesz tożsame zapisy — nie wiążą Cię z mocy prawa. Możesz też skorzystać z platformy e-kancelaria.app, która automatycznie porównuje zapisy z rejestrem.",
+                        desc: "Wejdź na stronę Prezesa UOKiK i wyszukaj klauzule podobne do tych z Twojej umowy. Jeśli znajdziesz podobne zapisy — to sygnał, że postanowienie może być niedozwolone i nie wiązać Cię (art. 385¹ § 1 KC); w razie sporu ostateczną ocenę przeprowadza sąd. Możesz też skorzystać z platformy e-kancelaria.app, która automatycznie porównuje zapisy z rejestrem.",
                       },
                     ].map((step) => (
                       <div
@@ -911,11 +919,11 @@ export default function AnalizaUmowyOnlinePage() {
                       },
                       {
                         title: "Automatyczne przedłużenie umowy",
-                        desc: "Klauzula, która automatycznie wydłuża okres obowiązywania umowy, jeśli nie złożysz wypowiedzenia w określonym terminie — często bardzo krótkim (np. 14 dni przed końcem okresu). W umowach z konsumentem taka klauzula może być uznana za niedozwoloną, jeśli termin na rezygnację jest nieproporcjonalnie krótki.",
+                        desc: "Klauzula, która automatycznie wydłuża okres obowiązywania umowy, jeśli nie złożysz wypowiedzenia w określonym terminie — często bardzo krótkim (np. 14 dni przed końcem okresu). W umowach z konsumentem taka klauzula może być uznana za niedozwoloną — w razie wątpliwości za niedozwolone uważa się postanowienia, według których umowa zawarta na czas oznaczony ulega przedłużeniu, o ile konsument, dla którego zastrzeżono rażąco krótki termin, nie złoży przeciwnego oświadczenia (art. 385³ pkt 18 KC).",
                       },
                       {
                         title: "Wyłączenie lub ograniczenie odpowiedzialności",
-                        desc: "Zapisy w stylu „Sprzedawca nie ponosi odpowiedzialności za jakiekolwiek szkody wynikające z użytkowania produktu” lub „Odpowiedzialność ograniczona do wartości zamówienia”. W relacjach z konsumentem takie klauzule są z reguły nieważne — nie można wyłączyć odpowiedzialności za szkody wyrządzone umyślnie ani ograniczyć rękojmi w umowach B2C.",
+                        desc: "Zapisy w stylu „Sprzedawca nie ponosi odpowiedzialności za jakiekolwiek szkody wynikające z użytkowania produktu” lub „Odpowiedzialność ograniczona do wartości zamówienia”. W relacjach z konsumentem takie klauzule mogą zostać uznane za niedozwolone — w razie wątpliwości za niedozwolone uważa się postanowienia wyłączające lub ograniczające odpowiedzialność względem konsumenta za szkody na osobie oraz wyłączające lub istotnie ograniczające odpowiedzialność za niewykonanie lub nienależyte wykonanie zobowiązania (art. 385³ pkt 1–2 KC). Nieważne jest zastrzeżenie, że dłużnik nie będzie odpowiedzialny za szkodę, którą może wyrządzić wierzycielowi umyślnie (art. 473 § 2 KC), a ograniczenie lub wyłączenie odpowiedzialności z tytułu rękojmi wobec konsumenta jest dopuszczalne tylko w przypadkach określonych w przepisach szczególnych (art. 558 § 1 KC).",
                       },
                     ].map((item, i) => (
                       <div
@@ -1048,11 +1056,11 @@ export default function AnalizaUmowyOnlinePage() {
                     {[
                       {
                         q: "Czy mogę analizować umowę przed podpisaniem?",
-                        a: "Tak, to Twoje prawo. Druga strona nie może odmówić Ci czasu na zapoznanie się z treścią umowy. Jeśli kontrahent wywiera presję czasową i odmawia udostępnienia dokumentu do analizy — to poważny sygnał ostrzegawczy.",
+                        a: "Tak, i warto to zrobić zawsze. Wzorzec umowy (np. regulamin, ogólne warunki umów) wiąże drugą stronę, jeżeli został jej doręczony przed zawarciem umowy (art. 384 § 1 KC). Jeśli kontrahent wywiera presję czasową i odmawia udostępnienia dokumentu do analizy — to poważny sygnał ostrzegawczy.",
                       },
                       {
                         q: "Co to są klauzule niedozwolone?",
-                        a: "Postanowienia umowne kształtujące prawa i obowiązki konsumenta w sposób sprzeczny z dobrymi obyczajami, rażąco naruszające jego interesy (art. 385¹ KC). Nie wiążą konsumenta z mocy prawa, nawet jeśli je podpisał. Rejestr prowadzony przez Prezesa UOKiK zawiera tysiące takich klauzul z różnych branż.",
+                        a: "Postanowienia umowne nieuzgodnione indywidualnie, które kształtują prawa i obowiązki konsumenta w sposób sprzeczny z dobrymi obyczajami, rażąco naruszając jego interesy (art. 385¹ § 1 KC). Takie postanowienia nie wiążą konsumenta, nawet jeśli podpisał umowę. Rejestr postanowień wzorców umowy uznanych za niedozwolone prowadzi Prezes UOKiK, a rejestr jest jawny (art. 479⁴⁵ § 2–3 KPC).",
                       },
                       {
                         q: "Ile kosztuje analiza umowy online?",

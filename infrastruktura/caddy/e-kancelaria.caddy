@@ -13,9 +13,12 @@ e-kancelaria.app {
 		-Server
 	}
 	log {
+		# Retencja zgodna z retencja_ekancelaria.py (90 dni): roll_keep 10 dawało ok. 13 dni, za mało na kontrolę
+		# indeksacji po 28 dniach (pobrania Googlebota); 60 plików po 50 MiB to najwyżej 3 GiB.
 		output file /danaco-services/logs/e-kancelaria-app/production/caddy/e-kancelaria.access.log {
 			roll_size 50MiB
-			roll_keep 10
+			roll_keep 60
+			roll_keep_for 2160h
 		}
 	}
 	# R4-N3 (07.10.2026): apex jest za proxy Cloudflare, więc origin przyjmuje tylko połączenia z jego zakresów (te same co trusted_proxies

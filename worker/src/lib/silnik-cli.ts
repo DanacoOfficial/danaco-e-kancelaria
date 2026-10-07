@@ -15,6 +15,7 @@ export interface ZadanieCli {
   plan?: string;
   dodatki?: string[];
   kontekst_prawny?: string;
+  rodzic?: { plan: string; dodatki: string[]; wynik: unknown; odpowiedzi: Record<string, string> };
 }
 
 export interface OdpowiedzCli {

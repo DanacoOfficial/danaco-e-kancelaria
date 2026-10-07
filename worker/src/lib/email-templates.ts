@@ -51,14 +51,21 @@ ${preheader ? `<div style="display:none;max-height:0;overflow:hidden;">${prehead
 
 // ─── WYNIK ANALIZY ─────────────────────────────────────────────────────
 
-export function templateWynikGotowy(email: string, link: string): { subject: string; html: string } {
+function esc(tekst: string): string {
+  return tekst.replace(/[&<>"']/g, (z) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[z] as string));
+}
+
+export function templateWynikGotowy(email: string, link: string, linkDokupienia?: string): { subject: string; html: string } {
+  const dokupienie = linkDokupienia ? `
+<p style="margin-top:20px;"><strong>Rozbudowa analizy · 149 zł</strong> — nowy dokument lub zmiana okoliczności: platforma aktualizuje wnioski bez zamawiania pełnej analizy od nowa. Tym samym odsyłaczem dodasz też rozszerzenie Lex Boost lub Lex Boost+ dostępne dla Twojego pakietu.</p>
+<p><a href="${linkDokupienia}" style="color:${BRAND_PRIMARY};font-weight:600;">Rozbuduj analizę lub dodaj rozszerzenie</a></p>` : "";
   return {
     subject: "Twoja analiza jest gotowa — e-kancelaria.app",
     html: layout({
       preheader: "Wynik analizy czeka na Ciebie.",
       title: "Analiza gotowa",
       body: `<p>Zakończyliśmy analizę Twojej sprawy. Wynik znajdziesz pod poniższym odsyłaczem — jest dostępny także po zalogowaniu w sekcji „Moje sprawy”.</p>
-<p style="font-size:13px;color:${TEXT_MUTED};">Odsyłacz otwiera wynik bez logowania, dlatego nie przekazuj go dalej. Wiadomość wysłana na adres ${email}.</p>`,
+<p style="font-size:13px;color:${TEXT_MUTED};">Odsyłacz otwiera wynik bez logowania, dlatego nie przekazuj go dalej. Wiadomość wysłana na adres ${email}.</p>${dokupienie}`,
       ctaLabel: "Otwórz wynik analizy",
       ctaHref: link,
       footerNote: "Analizę przygotował system oparty na sztucznej inteligencji. Nie zastępuje ona porady adwokata ani radcy prawnego.",
@@ -76,6 +83,52 @@ export function templateZmianaEmail(email: string, link: string): { subject: str
 <p style="font-size:13px;color:${TEXT_MUTED};">Jeśli ta zmiana nie była zamawiana, zignoruj tę wiadomość — adres konta pozostanie bez zmian.</p>`,
       ctaLabel: "Potwierdzam nowy adres",
       ctaHref: link,
+    }),
+  };
+}
+
+// ─── KONSULTACJA EKSPERCKA ─────────────────────────────────────────────
+
+export function templateKonsultacjaKlient(email: string, link: string): { subject: string; html: string } {
+  return {
+    subject: "Konsultacja ekspercka opłacona — umów termin — e-kancelaria.app",
+    html: layout({
+      preheader: "Wybierz termin i formę konsultacji.",
+      title: "Konsultacja ekspercka",
+      body: `<p>Dziękujemy za zamówienie konsultacji eksperckiej. Potwierdzimy dostępność eksperta w ciągu 2 godzin.</p>
+<p>Pod poniższym odsyłaczem zaproponujesz dogodne terminy i formę konsultacji. Pełna analiza w zakresie Pakietu Sprawy jest już w przygotowaniu — wynik otrzymasz osobną wiadomością; ekspert zweryfikuje go i rozszerzy. Pisemna konsultacja: odpowiedź w 24 godziny od kompletu materiałów; dodatkowe pytania możesz zadawać przez 7 dni.</p>
+<p style="font-size:13px;color:${TEXT_MUTED};">Wiadomość wysłana na adres ${esc(email)}. Odsyłacz otwiera Twoją sprawę — nie przekazuj go dalej.</p>`,
+      ctaLabel: "Umów termin konsultacji",
+      ctaHref: link,
+    }),
+  };
+}
+
+export function templateKonsultacjaOperator(d: { sprawa: string; email: string; kategoria: string; zdarzenie: string }): { subject: string; html: string } {
+  return {
+    subject: `[Konsultacja ekspercka] ${d.zdarzenie.slice(0, 90)}`,
+    html: layout({
+      title: "Konsultacja ekspercka",
+      body: `<p>${esc(d.zdarzenie)}</p>
+<ul><li>Sprawa: ${esc(d.sprawa)}</li><li>Klient: ${esc(d.email)}</li>${d.kategoria ? `<li>Kategoria: ${esc(d.kategoria)}</li>` : ""}</ul>
+<p style="font-size:13px;color:${TEXT_MUTED};">Decyzje: POST /internal/konsultacje/${esc(d.sprawa)} z nagłówkiem X-Worker-Secret i akcją potwierdz, ustal_termin (pole termin) albo zakoncz. Wykaz: GET /internal/konsultacje.</p>`,
+    }),
+  };
+}
+
+const FORMA_OPIS: Record<string, string> = { pisemna: "pisemna", telefon: "telefoniczna", wideo: "wideorozmowa" };
+
+export function templateKonsultacjaTermin(email: string, termin: string, forma: string, uwagi: string): { subject: string; html: string } {
+  const data = new Date(termin);
+  const kiedy = Number.isNaN(data.getTime()) ? termin : data.toLocaleString("pl-PL", { timeZone: "Europe/Warsaw", dateStyle: "full", timeStyle: "short" });
+  return {
+    subject: "Termin konsultacji eksperckiej potwierdzony — e-kancelaria.app",
+    html: layout({
+      preheader: "Potwierdzenie terminu konsultacji.",
+      title: "Termin konsultacji potwierdzony",
+      body: `<p>Termin Twojej konsultacji eksperckiej: <strong>${esc(kiedy)}</strong>, forma: <strong>${esc(FORMA_OPIS[forma] ?? forma)}</strong>.</p>
+${uwagi ? `<p>${esc(uwagi)}</p>` : ""}
+<p style="font-size:13px;color:${TEXT_MUTED};">Wiadomość wysłana na adres ${esc(email)}. W razie zmiany planów odpowiedz na tę wiadomość.</p>`,
     }),
   };
 }

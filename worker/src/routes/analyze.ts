@@ -4,6 +4,7 @@ import { callClaude, parseClaudeOutput, estimateCost, LIMIT_ODPOWIEDZI, type Cla
 import { trybSilnika, zlecSilnikCli, zapiszPorownanie, nieudaneBiegiCli } from "../lib/silnik-cli";
 import { wyslijPoczte } from "../lib/resend";
 import { templateWynikGotowy } from "../lib/email-templates";
+import { kontekstRodzica } from "./zamowienia";
 
 /**
  * Klient dostaje wiadomosc, gdy wynik jest gotowy. Do 04.09.2026 jedyna droga do
@@ -16,8 +17,10 @@ export async function powiadomOWyniku(caseId: string, env: Env): Promise<void> {
     ).bind(caseId).first<{ email: string; access_token: string | null }>();
     if (!row?.email) return;
     const baza = env.FRONTEND_URL || "https://e-kancelaria.app";
-    const link = `${baza}/wynik/${caseId}${row.access_token ? `?token=${encodeURIComponent(row.access_token)}` : ""}`;
-    const tpl = templateWynikGotowy(row.email, link);
+    const token = row.access_token ? `?token=${encodeURIComponent(row.access_token)}` : "";
+    const link = `${baza}/wynik/${caseId}${token}`;
+    // Rozbudowa analizy i rozszerzenia dokupowane są „przez link w e-mailu z wynikami” (cennik).
+    const tpl = templateWynikGotowy(row.email, link, `${baza}/rozbudowa/${caseId}${token}`);
     await wyslijPoczte(env, "wynik-gotowy", { to: row.email, subject: tpl.subject, html: tpl.html });
   } catch (e) {
     console.error(`powiadomOWyniku ${caseId}:`, e);
@@ -70,6 +73,10 @@ async function _analyzeCase(caseId: string, env: Env, pomijajCli = false): Promi
   const subtype = caseRow.subtype as string | null;
   const plan = (caseRow.plan as string) || "basic";
   const addons: string[] = JSON.parse((caseRow.addons as string) || "[]");
+  // Rozbudowa analizy i dodatek dokupiony po wyniku: silnik dostaje pakiet, dodatki,
+  // wynik i odpowiedzi sprawy macierzystej („platforma pamięta kontekst”).
+  const rodzicId = (caseRow.parent_case_id as string | null) || null;
+  const { rodzic } = rodzicId ? await kontekstRodzica(env, rodzicId) : { rodzic: null };
 
   // RAG — zawsze próbujemy (jeśli nic nie znajdziemy, RAG context jest pusty)
   // Płatne plany dostają większy topK
@@ -90,9 +97,9 @@ async function _analyzeCase(caseId: string, env: Env, pomijajCli = false): Promi
   const maxTokens = LIMIT_ODPOWIEDZI;
 
   // Wybierz system prompt — rozszerzony dla planów z pismem lub Lex Boost+
-  const hasPismo = ["pro", "pakiet-sprawy"].includes(plan);
-  const hasLexBoostPlus = addons.includes("lex-boost-plus");
-  const systemPrompt = (hasPismo || hasLexBoostPlus)
+  // Lex Boost+ nie obejmuje pisma (cennik) — pismo tylko w pakietach z pismem.
+  const hasPismo = ["pro", "pakiet-sprawy", "konsultacja-ekspercka"].includes(plan);
+  const systemPrompt = hasPismo
     ? SYSTEM_PROMPT_WITH_PISMO
     : SYSTEM_PROMPT;
 
@@ -113,9 +120,10 @@ async function _analyzeCase(caseId: string, env: Env, pomijajCli = false): Promi
       sprawa_id: caseId,
       kategoria: category,
       podtyp: subtype,
-      odpowiedzi: answers,
+      odpowiedzi: rodzic ? { ...rodzic.odpowiedzi, ...answers } : answers,
       plan,
       dodatki: addons,
+      rodzic: rodzic ?? undefined,
       kontekst_prawny: ragContext || undefined,
     };
     const proby = tryb === "wylacznie" ? 3 : 1;

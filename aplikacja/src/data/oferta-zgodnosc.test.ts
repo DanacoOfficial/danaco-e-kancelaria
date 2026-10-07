@@ -1,0 +1,64 @@
+import { describe, it, expect } from "vitest";
+import { BASE_PLANS, PREMIUM_PLAN, ADDONS, PRODUKTY_DOKUPIENIA } from "./plans";
+import { kwotaZamowienia as kwotaWitryny } from "@/lib/pricing";
+import {
+  CENY_PAKIETOW, CENY_DODATKOW, DODATKI_PAKIETU, CENY_DOKUPIEN, PLANY_DOZWOLONE, DODATKI_DOZWOLONE,
+  PAKIETY_PRIORYTETOWE, kwotaZamowienia as kwotaWorkera, dodatkiDoDokupienia, dozwoloneDodatki,
+  dodatkiZMetadanych, produktDokupienia, planDozwolony,
+} from "../../../worker/src/lib/oferta";
+
+/** Katalog Workera (lib/oferta.ts) musi być tym samym cennikiem co witryna (data/plans.ts). */
+describe("zgodność cennika witryny i Workera", () => {
+  const pakiety = [...BASE_PLANS, PREMIUM_PLAN];
+
+  it("te same pakiety i ceny", () => {
+    expect(Object.fromEntries(pakiety.map((p) => [p.id, p.price]))).toEqual(CENY_PAKIETOW);
+    expect([...PLANY_DOZWOLONE].sort()).toEqual(pakiety.map((p) => p.id).sort());
+  });
+
+  it("te same dodatki, ceny i dostępność", () => {
+    expect(Object.fromEntries(ADDONS.map((a) => [a.id, a.price]))).toEqual(CENY_DODATKOW);
+    expect([...DODATKI_DOZWOLONE].sort()).toEqual(ADDONS.map((a) => a.id).sort());
+    expect(Object.fromEntries(pakiety.map((p) => [p.id, p.addonsAllowed]))).toEqual(DODATKI_PAKIETU);
+  });
+
+  it("te same produkty dokupione", () => {
+    expect(Object.fromEntries(PRODUKTY_DOKUPIENIA.map((p) => [p.id, p.price]))).toEqual(CENY_DOKUPIEN);
+  });
+
+  it("ta sama kwota każdego zamówienia z kreatora", () => {
+    for (const p of pakiety) {
+      const warianty: string[][] = [[], ...p.addonsAllowed.map((a) => [a]), p.addonsAllowed];
+      for (const d of warianty) expect(kwotaWorkera(p.id, d)).toBe(kwotaWitryny(p.id, d));
+    }
+  });
+
+  it("priorytet „wynik do 5 minut” ma Pakiet Sprawy i konsultacja (zawiera Pakiet Sprawy)", () => {
+    expect([...PAKIETY_PRIORYTETOWE].sort()).toEqual(["konsultacja-ekspercka", "pakiet-sprawy"]);
+    expect(BASE_PLANS.find((p) => p.id === "pakiet-sprawy")?.features).toContain("Priorytet — wynik do 5 minut");
+  });
+});
+
+describe("Worker — dodatki i dokupienia", () => {
+  it("dodatki z przeglądarki ograniczone do dozwolonych dla pakietu", () => {
+    expect(dozwoloneDodatki("basic", ["lex-boost-plus", "lex-boost", "lex-boost"])).toEqual(["lex-boost"]);
+    expect(dozwoloneDodatki("enterprise", "lex-boost")).toEqual([]);
+  });
+
+  it("metadane Stripe: tylko znane dodatki", () => {
+    expect(dodatkiZMetadanych("lex-boost, vip ,lex-boost-plus")).toEqual(["lex-boost", "lex-boost-plus"]);
+    expect(dodatkiZMetadanych(undefined)).toEqual([]);
+  });
+
+  it("dokupienie po wyniku: niekupione dodatki pakietu, Lex Boost+ zawiera Lex Boost", () => {
+    expect(dodatkiDoDokupienia("pro", [])).toEqual(["lex-boost", "lex-boost-plus"]);
+    expect(dodatkiDoDokupienia("pro", ["lex-boost"])).toEqual(["lex-boost-plus"]);
+    expect(dodatkiDoDokupienia("pro", ["lex-boost-plus"])).toEqual([]);
+    expect(dodatkiDoDokupienia("konsultacja-ekspercka", [])).toEqual([]);
+  });
+
+  it("produkt dokupienia nie jest pakietem kreatora", () => {
+    expect(produktDokupienia("rozbudowa-analizy")).toBe(true);
+    expect(planDozwolony("rozbudowa-analizy")).toBe(false);
+  });
+});

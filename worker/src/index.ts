@@ -13,6 +13,8 @@ import { handleStatystyki } from "./routes/internal";
 import { handleOmowienieLex, handleCzat } from "./routes/lex-omowienie";
 import { handleSprawy, handlePonow } from "./routes/sprawy";
 import { handleAbandonmentRegister, runAbandonmentFollowup } from "./routes/abandonment";
+import { handleOfertaDokupienia, handleDokupienie, handleStanKonsultacji, handleTerminKonsultacji,
+  handleWykazKonsultacji, handleDecyzjaKonsultacji, przypomnijKonsultacje } from "./routes/zamowienia";
 
 export interface Env {
   DB: D1Database;
@@ -30,6 +32,7 @@ export interface Env {
   TAVILY_API_KEY?: string;     // Opcjonalne — live web search dla premium pakietów
   RESEND_API_KEY: string;      // Resend — wysyłka magic linków i newslettera
   JWT_SECRET: string;          // HS256 secret do session JWT (32+ bajtów hex)
+  ALERT_EMAIL?: string;        // skrzynka obsługi (konsultacje, alerty); domyślnie support@
 }
 
 const ALLOWED_ORIGINS = [
@@ -71,11 +74,14 @@ const RATE_LIMITS: Record<string, number> = {
   "/internal/sprawy": 60,
   "/internal/ponow": 10,
   "/users/me/zmien-email": 5,
+  "/dokupienie": 10,
+  "/konsultacje/": 20,
+  "/internal/konsultacje": 60,
 };
 
 // Trasy, ktorych naduzycie kosztuje pieniadze albo reputacje nadawcy poczty.
 // Tylko one placa za licznik trwaly.
-const TRASY_KOSZTOWNE = ["/analyze/", "/cases", "/files", "/auth/request-link"];
+const TRASY_KOSZTOWNE = ["/analyze/", "/cases", "/files", "/auth/request-link", "/dokupienie", "/konsultacje/"];
 
 function wzorzecTrasy(path: string): string {
   return Object.keys(RATE_LIMITS).find((p) => path.startsWith(p)) ?? "domyslna";
@@ -328,6 +334,26 @@ export default {
     else if (path === "/internal/statystyki" && request.method === "GET") {
       response = await handleStatystyki(request, env);
     }
+    // Rozbudowa analizy i dodatek dokupiony z linku w mailu z wynikiem
+    else if (path.startsWith("/dokupienie/") && request.method === "GET") {
+      response = await handleOfertaDokupienia(path.slice("/dokupienie/".length), request, env);
+    }
+    else if (path === "/dokupienie" && request.method === "POST") {
+      response = await handleDokupienie(request, env);
+    }
+    // Konsultacja ekspercka: stan i umówienie terminu (klient), wykaz i decyzje (operator)
+    else if (path.startsWith("/konsultacje/") && path.endsWith("/termin") && request.method === "POST") {
+      response = await handleTerminKonsultacji(path.slice("/konsultacje/".length, -"/termin".length), request, env);
+    }
+    else if (path.startsWith("/konsultacje/") && request.method === "GET") {
+      response = await handleStanKonsultacji(path.slice("/konsultacje/".length), request, env);
+    }
+    else if (path === "/internal/konsultacje" && request.method === "GET") {
+      response = await handleWykazKonsultacji(request, env);
+    }
+    else if (path.startsWith("/internal/konsultacje/") && request.method === "POST") {
+      response = await handleDecyzjaKonsultacji(path.slice("/internal/konsultacje/".length), request, env);
+    }
     // POST /abandonment/register — niedokończone zgłoszenia, follow-up po 24h
     else if (path === "/abandonment/register" && request.method === "POST") {
       response = await handleAbandonmentRegister(request, env);
@@ -385,6 +411,7 @@ export default {
     // dlugi bieg Pro z pismem dostawalby rownolegle slabszy wynik z API, a wynik
     // z silnika bylby odrzucony jako spozniony. 35 minut = limit silnika + oddzwonienie.
     if (controller.cron !== "0 3 * * 1") {
+      try { await przypomnijKonsultacje(env); } catch (err) { console.error("Przypomnienie konsultacji:", err); }
       const zawieszone = await env.DB.prepare(
         "SELECT id FROM cases WHERE status = 'analyzing' AND updated_at < ? LIMIT 5"
       ).bind(Date.now() - 35 * 60 * 1000).all();

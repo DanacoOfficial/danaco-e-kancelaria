@@ -8,6 +8,8 @@ import {
   templateNewsletterWelcome,
 } from "../lib/email-templates";
 import { markRecovered } from "./abandonment";
+import { dodatkiZMetadanych, dozwoloneDodatki } from "../lib/oferta";
+import { przyjmijKonsultacje, PAKIET_KONSULTACJI } from "./zamowienia";
 
 const FRONTEND = "https://e-kancelaria.app";
 const SIGNUP_TTL_MS = 24 * 60 * 60 * 1000; // 24h
@@ -79,6 +81,7 @@ export async function handleWebhook(request: Request, env: Env): Promise<Respons
         metadata?: {
           caseId?: string;
           planId?: string;
+          addons?: string;
           newsletterOptIn?: string; // "true" / "false"
         };
       };
@@ -99,6 +102,8 @@ export async function handleWebhook(request: Request, env: Env): Promise<Respons
   const session = body.data.object;
   const caseId = session.metadata?.caseId;
   const planId = session.metadata?.planId || "basic";
+  // Dodatki z opłaconej sesji (kwotę z dodatkami sprawdziła trasa Next), tylko dozwolone dla pakietu.
+  const dodatki = dozwoloneDodatki(planId, dodatkiZMetadanych(session.metadata?.addons));
   const newsletterOptIn = session.metadata?.newsletterOptIn === "true";
   const email = (session.customer_email || session.customer_details?.email || "").trim().toLowerCase();
 
@@ -173,8 +178,8 @@ export async function handleWebhook(request: Request, env: Env): Promise<Respons
 
   // ─── Powiąż sprawę i zwiększ licznik ──────────────────────────────────
   await env.DB.prepare(
-    "UPDATE cases SET stripe_session_id = ?, plan = ?, status = 'paid', user_id = COALESCE(user_id, ?), updated_at = ? WHERE id = ?"
-  ).bind(session.id, planId, userId, now, caseId).run();
+    "UPDATE cases SET stripe_session_id = ?, plan = ?, addons = ?, status = 'paid', user_id = COALESCE(user_id, ?), updated_at = ? WHERE id = ?"
+  ).bind(session.id, planId, JSON.stringify(dodatki), userId, now, caseId).run();
 
   let newPaidCount = 0;
   if (userId) {
@@ -191,6 +196,11 @@ export async function handleWebhook(request: Request, env: Env): Promise<Respons
 
   // ─── Uruchom analizę asynchronicznie ──────────────────────────────────
   env.ctx.waitUntil(analyzeCase(caseId, env));
+  // Konsultacja ekspercka: analiza w zakresie Pakietu Sprawy rusza jak wyżej, a obok
+  // zapis w D1, powiadomienie operatora i link do umówienia terminu dla klienta.
+  if (planId === PAKIET_KONSULTACJI) {
+    env.ctx.waitUntil(przyjmijKonsultacje(env, caseId).catch((e) => console.error("Konsultacja:", e)));
+  }
 
   // ─── Wyślij emaile (nie blokuj analizy) ───────────────────────────────
   env.ctx.waitUntil((async () => {

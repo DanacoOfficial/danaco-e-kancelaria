@@ -17,9 +17,10 @@ import FreePreview from "@/components/form/FreePreview";
 import DanePisma from "@/components/form/DanePisma";
 import { trackFunnel } from "@/lib/analytics";
 import { zapamietajKoszyk } from "@/lib/google-ads";
+import { kategoriaZAdresu, podtypZAdresu } from "@/lib/kategoria-zgloszenia";
 import { METODY_PLATNOSCI_PASEK } from "@/data/metody-platnosci";
 import { odciskUrzadzenia } from "@/lib/odcisk";
-import { questions as questionsData, subtypes, categories } from "@/data/categories";
+import { questions as questionsData, subtypes } from "@/data/categories";
 import { ADDONS } from "@/data/plans";
 import { ZGODY_POCZATKOWE, zgodyKompletne, zgodyDoZapisu, type ZgodyFormularza } from "@/lib/zgody";
 import {
@@ -129,12 +130,9 @@ function ZgloszeniePage() {
   // Dodatek z przycisku „Dodaj do sprawy” w cenniku (?addon=lex-boost).
   const initialAddons = (searchParams?.getAll("addon") ?? []).filter((a) => ADDONS.some((d) => d.id === a));
 
-  // Preselect kategorii z ?topic= query param (np. /zgloszenie?topic=rozwod)
-  const initialCategoryId = (() => {
-    const t = searchParams?.get("topic");
-    if (!t) return null;
-    return categories.some((c) => c.id === t) ? t : null;
-  })();
+  // Kategoria z ?topic= albo ?category= (np. /zgloszenie?topic=rozwod&podtyp=alimenty ze stron tematów i porad).
+  const initialCategoryId = kategoriaZAdresu(searchParams?.get("topic"), searchParams?.get("category"));
+  const initialSubtypeId = podtypZAdresu(initialCategoryId, searchParams?.get("podtyp"));
 
   // Kreator renderuje się tylko w przeglądarce (useSearchParams na stronie statycznej),
   // więc odczyt sessionStorage w inicjalizatorze nie grozi rozjazdem hydratacji.
@@ -152,7 +150,9 @@ function ZgloszeniePage() {
   const [step, setStep] = useState(initialStep);
   const [categoryId, setCategoryId] = useState<string | null>(persisted?.categoryId ?? initialCategoryId);
   const [subtypeId, setSubtypeId] = useState<string | null>(
-    () => persisted?.subtypeId ?? (initialStep === 0 ? soleSubtype(persisted?.categoryId ?? initialCategoryId) : null),
+    () => persisted?.subtypeId
+      ?? (persisted?.categoryId ? null : initialSubtypeId)
+      ?? (initialStep === 0 ? soleSubtype(persisted?.categoryId ?? initialCategoryId) : null),
   );
   const [answers, setAnswers] = useState<Record<string, string>>(persisted?.answers ?? {});
   const [files, setFiles] = useState<UploadedFile[]>([]);

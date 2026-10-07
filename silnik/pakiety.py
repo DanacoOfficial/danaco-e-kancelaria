@@ -11,6 +11,8 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 
+import sprawa as naglowek
+
 PLANY = ("basic", "standard", "pro", "enterprise", "pakiet-sprawy", "konsultacja-ekspercka")
 DODATKI = ("lex-boost", "lex-boost-plus")
 # Zamówienia dokupione do zakończonej sprawy (link w mailu z wynikiem).
@@ -80,6 +82,7 @@ class Element:
 
 
 E = {e.klucz: e for e in (
+    Element("naglowek", naglowek.INSTRUKCJA_NAGLOWKA),
     Element("przebiegi", "Analizę prowadzisz w trzech przebiegach (inwentaryzacja i klasyfikacja; ekstrakcja twardych danych; "
             "weryfikacja krzyżowa). Warstwa „Trzy przebiegi analizy” ma trzy pozycje zaczynające się od: "
             + "; ".join(f"„{p}:”" for p in PRZEBIEGI) + ".", "Trzy przebiegi analizy", 3),
@@ -138,7 +141,9 @@ E = {e.klucz: e for e in (
             "Rozbudowa — zmiany względem poprzedniej analizy", 1),
 )}
 
-PODSTAWA = ("przebiegi", "diagnostyka", "cytaty", "chronologia", "podstawy", "rekomendacja")
+# Nagłówek sprawy (`sprawa`) wchodzi do KAŻDEGO pakietu: pisma i raport PDF biorą z niego sąd,
+# sygnaturę, strony i termin (od 07.10.2026).
+PODSTAWA = ("naglowek", "przebiegi", "diagnostyka", "cytaty", "chronologia", "podstawy", "rekomendacja")
 STANDARD = PODSTAWA + ("przemilczenia", "twarde_dane", "niespojnosci", "dekonstrukcja", "warianty", "ofensywne_zarys")
 PRO = STANDARD + ("pismo", "argumenty", "wlasciwy_sad")
 # Wersja pełna zastępuje zarys tej samej warstwy (enterprise i Pakiet Sprawy).
@@ -309,6 +314,9 @@ def braki(wynik: dict, z: Zakres) -> list:
             a = wynik.get("action")
             if not (isinstance(a, dict) and str(a.get("title") or "").strip()):
                 brak.append(k)
+        elif k == "naglowek":
+            if not naglowek.kompletny_naglowek(wynik.get("sprawa")):
+                brak.append(k)
     return brak
 
 
@@ -316,7 +324,7 @@ def braki(wynik: dict, z: Zakres) -> list:
 # Czas biegu wyznacza długość odpowiedzi modelu, więc obszerne elementy (warstwy,
 # pismo, mapa 21 sekcji) idą osobno. Pierwsza część daje ustalenia — podstawę wyniku.
 CZESCI_PRIORYTETU = (
-    ("ustalenia", ("cytaty", "podstawy", "rekomendacja", "orzecznictwo", "rozbudowa")),
+    ("ustalenia", ("naglowek", "cytaty", "podstawy", "rekomendacja", "orzecznictwo", "rozbudowa")),
     ("linia", ("linia", "doktryna")),
     ("warstwy-a", ("przebiegi", "diagnostyka", "chronologia", "twarde_dane", "krzyzowa")),
     ("warstwy-b", ("przemilczenia", "niespojnosci", "warianty", "ofensywne_zarys", "ofensywne_pelne",
@@ -465,6 +473,8 @@ def uzupelnij(wynik: dict, dodatek: dict, brakujace: list) -> dict:
             wynik["karta_kontrolna"] = dodatek["karta_kontrolna"]
         elif k == "rekomendacja" and isinstance(dodatek.get("action"), dict):
             wynik["action"] = dodatek["action"]
+        elif k == "naglowek" and isinstance(dodatek.get("sprawa"), dict):
+            wynik["sprawa"] = dodatek["sprawa"]
     wynik["layers"] = warstwy
     if "orzecznictwo" in brakujace and dodatek.get("rulings"):
         znane = {_klucz(r.get("signature")) for r in wynik.get("rulings") or [] if isinstance(r, dict)}

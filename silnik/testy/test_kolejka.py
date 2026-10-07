@@ -117,6 +117,7 @@ class PrzebiegPakietu(unittest.TestCase):
                  "rulings": [{"signature": f"III CZP {len(self.wywolania)}/20", "relevance": "r"}],
                  "layers": [{"name": pakiety.E[k].warstwa, "items": ["x"] * pakiety.E[k].min_pozycji}
                             for k in (z.elementy if z else ()) if pakiety.E[k].warstwa], "_meta": {}}
+        wynik["sprawa"] = {k: None for k in __import__("sprawa").KLUCZE}
         if etykieta == "drugi":
             wynik["findings"].append({"number": "II", "legalBasis": "art. 6 KC", "description": "d"})
         if z_pismem:
@@ -154,6 +155,72 @@ class PrzebiegPakietu(unittest.TestCase):
         self.assertIn("audyt_wtyczki", wynik["_meta"])
         self.assertEqual(len(wynik["mapa_sprawy"]["sekcje"]), 21)
         self.assertTrue(wynik["pismo"])
+
+    def test_naglowek_sprawy_w_wyniku_kazdego_pakietu_z_danymi_klienta(self):
+        dane_stron = {"klient": {"imie_nazwisko": "Jan Kowalski", "adres": "ul. Długa 5/7, 00-001 Warszawa", "pesel": "44051401359"},
+                      "strona_przeciwna": {"nazwa": "Kredyt-Pol Sp. z o.o."}, "sygnatura": "VI Nc-e 7654321/26"}
+        for plan in ("basic", "standard", "pro", "enterprise", "pakiet-sprawy", "konsultacja-ekspercka"):
+            self.wywolania.clear()
+            w = self.serwer.uruchom_pakiet({"plan": plan, "kategoria": "windykacja", "sprawa_id": f"n-{plan}",
+                                            "odpowiedzi": {"opis": "nakaz na 4 800 zł"}, "dane_stron": dane_stron})
+            n = w["wynik"]["sprawa"]
+            self.assertEqual(tuple(n), __import__("sprawa").KLUCZE, plan)
+            self.assertEqual(n["sygnatura"], "VI Nc-e 7654321/26", plan)
+            self.assertEqual(n["strona_klienta"]["nazwa"], "Jan Kowalski", plan)
+            self.assertEqual(n["strona_przeciwna"]["nazwa"], "Kredyt-Pol Sp. z o.o.", plan)
+            self.assertNotIn("44051401359", str(w["wynik"]), plan)
+            self.assertNotIn("naglowek", w["wynik"]["_meta"]["pakiet"]["braki"], plan)
+
+    def test_brak_naglowka_w_wyniku_modelu_uruchamia_uzupelnienie(self):
+        wzorzec = self._atrapa
+
+        def bez_naglowka(dane, *a, **k):
+            odp = wzorzec(dane, *a, **k)
+            if k.get("etykieta", "glowny") == "glowny":
+                odp["wynik"].pop("sprawa")
+            else:
+                odp["wynik"]["sprawa"] = dict.fromkeys(__import__("sprawa").KLUCZE)
+                odp["wynik"]["sprawa"]["sad"] = "Sąd Rejonowy w Lublinie"
+            return odp
+
+        self.serwer.uruchom_cli = bez_naglowka
+        w = self.serwer.uruchom_pakiet({"plan": "basic", "kategoria": "windykacja", "sprawa_id": "n-uzup"})
+        self.assertEqual([e for e, _, _ in self.wywolania], ["glowny", "uzupelnienie"])
+        self.assertEqual(w["wynik"]["_meta"]["uzupelnienie"]["braki"], ["naglowek"])
+        self.assertEqual(w["wynik"]["sprawa"]["sad"], "Sąd Rejonowy w Lublinie")
+        self.assertEqual(w["wynik"]["_meta"]["pakiet"]["braki"], [])
+
+    def test_naglowek_odrzuca_dane_spoza_materialu_klienta(self):
+        wzorzec = self._atrapa
+
+        def zmyslony(dane, *a, **k):
+            odp = wzorzec(dane, *a, **k)
+            odp["wynik"]["sprawa"] = dict.fromkeys(__import__("sprawa").KLUCZE)
+            odp["wynik"]["sprawa"].update(sygnatura="I C 999/26", wartosc_sporu="9 999,00 zł", sad="Sąd Rejonowy w Lublinie")
+            return odp
+
+        self.serwer.uruchom_cli = zmyslony
+        w = self.serwer.uruchom_pakiet({"plan": "basic", "kategoria": "windykacja", "sprawa_id": "n-zm",
+                                        "odpowiedzi": {"opis": "nakaz na 4 800 zł"}})
+        n = w["wynik"]["sprawa"]
+        self.assertEqual((n["sad"], n["sygnatura"], n["wartosc_sporu"]), ("Sąd Rejonowy w Lublinie", None, None))
+        self.assertEqual(sorted(w["wynik"]["_meta"]["sprawa_odrzucone"]), ["sygnatura", "wartosc_sporu"])
+
+    def test_polecenie_zawiera_dane_stron_ale_nie_pesel(self):
+        tekst = self.serwer.zbuduj_polecenie({"plan": "pro", "kategoria": "windykacja", "sprawa_id": "n-pol", "dane_stron": {
+            "klient": {"imie_nazwisko": "Jan Kowalski", "adres": "ul. Długa 5/7, 00-001 Warszawa", "pesel": "44051401359"}}})
+        self.assertIn("DANE STRON PODANE PRZEZ KLIENTA", tekst)
+        self.assertIn("Jan Kowalski; ul. Długa 5/7", tekst)
+        self.assertIn("Pole `sprawa`", tekst)
+        self.assertNotIn("44051401359", tekst)
+        bez = self.serwer.zbuduj_polecenie({"plan": "pro", "kategoria": "windykacja", "sprawa_id": "n-pol2"})
+        self.assertNotIn("DANE STRON PODANE", bez)
+
+    def test_schemat_wyniku_ma_naglowek_z_kompletem_kluczy(self):
+        schemat = self.serwer.SCHEMAT["properties"]["sprawa"]
+        self.assertEqual(tuple(schemat["required"]), __import__("sprawa").KLUCZE)
+        self.assertEqual(set(schemat["properties"]["strona_klienta"]["properties"]), {"rola", "nazwa", "adres"})
+        self.assertNotIn("sprawa", self.serwer.SCHEMAT["required"])
 
     def test_dokupiony_lex_boost_plus(self):
         rodzic = {"plan": "pro", "dodatki": [], "wynik": {"findings": [], "action": {"title": "a"}, "layers": [], "rulings": []}}

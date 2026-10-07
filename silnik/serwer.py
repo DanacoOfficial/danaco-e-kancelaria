@@ -26,6 +26,7 @@ import zipfile
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import pakiety
+import sprawa as naglowek
 from kolejka import KolejkaPriorytetowa
 
 KATALOG = os.path.dirname(os.path.abspath(__file__))
@@ -334,9 +335,28 @@ KATEGORIE = {
     "inne": "sprawa prawna",
 }
 
+_TEKST_LUB_NULL = {"type": ["string", "null"]}
+_STRONA_SPRAWY = {
+    "type": ["object", "null"],
+    "properties": {"rola": _TEKST_LUB_NULL, "nazwa": _TEKST_LUB_NULL, "adres": _TEKST_LUB_NULL},
+    "required": list(naglowek.KLUCZE_STRONY),
+}
+# Nagłówek sprawy (od 07.10.2026) w każdym pakiecie; wartość nieznana to null (sprawa.py).
+SCHEMAT_SPRAWY = {
+    "type": ["object", "null"],
+    "properties": {
+        "sad": _TEKST_LUB_NULL, "wydzial": _TEKST_LUB_NULL, "adres_sadu": _TEKST_LUB_NULL,
+        "sygnatura": _TEKST_LUB_NULL, "termin": _TEKST_LUB_NULL, "wartosc_sporu": _TEKST_LUB_NULL,
+        "strona_klienta": _STRONA_SPRAWY, "strona_przeciwna": _STRONA_SPRAWY,
+        "rodzaj_postepowania": _TEKST_LUB_NULL,
+    },
+    "required": list(naglowek.KLUCZE),
+}
+
 SCHEMAT = {
     "type": "object",
     "properties": {
+        "sprawa": SCHEMAT_SPRAWY,
         "findings": {
             "type": "array",
             "items": {
@@ -609,6 +629,7 @@ def zbuduj_polecenie(dane: dict, tryb: str = "", z=None, sekcja_zakresu=None) ->
         "DANE OD KLIENTA:",
         opis or "- brak danych szczegolowych",
     ] + opis_akt(dane.get("_akta") or [])
+    czesci += naglowek.polecenie_danych_stron(dane.get("dane_stron"))
     czesci += kontekst_rodzica(dane)
     # Pole kontekst_prawny z Workera (zamrożona mini-baza 39 przepisów) jest pomijane
     # od 07.10.2026: prawo pochodzi wyłącznie z pełnej bazy Danaco LEX.
@@ -671,7 +692,7 @@ def polecenie_wtyczki(dane: dict, tryb: str = "", z=None) -> list[str]:
         "Blad walidacji modulu poprawiasz w pliku JSON i ponawiasz krok (najwyzej 2 razy); --force tylko przy ostrzezeniach srednich.",
         f"Uprawnienia biegu: Bash wylacznie w postaci '{PY_WTYCZKI} {WTYCZKA}/danaco-lexai-pro/<skrypt> <argumenty>' (jedno polecenie, bez cd, bez &&, ;, | i przekierowan); "
         f"pliki JSON zapisujesz i poprawiasz narzedziami Write/Edit wylacznie w {katalog} (nie przez python -c); inne polecenia i sciezki sa odrzucane.",
-        "Prawo wylacznie z pelnej bazy Danaco LEX (narzedzia lex_* i nawigator wtyczki). Wynik JSON e-kancelarii budujesz z ustalen modulow (subsumpcje, wzmocnienia, rekomendacja, kontrargumenty, audyt).",
+        "Prawo wylacznie z pelnej bazy Danaco LEX (narzedzia lex_* i nawigator wtyczki). Wynik JSON e-kancelarii budujesz z ustalen modulow (subsumpcje, wzmocnienia, rekomendacja, kontrargumenty, audyt); pole `sprawa` (naglowek sprawy) z danych DanacoBrief i DanacoProc oraz z dokumentow i danych stron klienta — nieznane = null.",
     ]
 
 
@@ -1244,6 +1265,11 @@ def uruchom_pakiet(dane: dict) -> dict:
                 wynik["mapa_sprawy"] = pakiety.uporzadkuj_mape(wynik["mapa_sprawy"])
         meta["uzupelnienie"] = {"braki": brakujace, "kod": "ok" if dodatek.get("ok") else dodatek.get("kod")}
         brakujace = pakiety.braki(wynik, z)
+    # Nagłówek sprawy w stałej postaci: dane klienta mają pierwszeństwo, wartości spoza materiału klienta wypadają (null).
+    wynik["sprawa"], odrzucone = naglowek.normalizuj(wynik.get("sprawa"), dane)
+    if odrzucone:
+        meta["sprawa_odrzucone"] = odrzucone
+        print("ekancelaria-silnik sprawa_odrzucone sprawa=%s pola=%s" % (dane.get("sprawa_id"), ",".join(odrzucone)), flush=True)
     if z.priorytet and TRYB_PRIORYTETU == "rownolegly":
         # Wtyczka obowiązkowa w każdej analizie: bieg priorytetowy (bez pipeline'u
         # skryptów) przechodzi bramkę DanacoAudit na wyniku scalonym.
@@ -1641,6 +1667,8 @@ class Obsluga(BaseHTTPRequestHandler):
             return
 
         sprawa_id = str(dane.get("sprawa_id") or uuid.uuid4())
+        # PESEL i obce klucze nie wchodzą do polecenia ani do archiwum wyników.
+        dane["dane_stron"] = naglowek.oczysc_dane_stron(dane.get("dane_stron"))
         with _zamek:
             trwajacy = _sprawy_w_toku.get(sprawa_id)
             if trwajacy is None:

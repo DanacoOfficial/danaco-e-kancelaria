@@ -10,7 +10,9 @@ DZIS=$(date +%Y%m%d)
 SD=/etc/systemd/system
 
 pary=("$I/caddy/e-kancelaria.caddy:/etc/caddy/witryny/e-kancelaria.caddy"
-      "$I/logrotate/ekancelaria-dzienniki:/etc/logrotate.d/ekancelaria-dzienniki")
+      "$I/logrotate/ekancelaria-dzienniki:/etc/logrotate.d/ekancelaria-dzienniki"
+      "$I/monitoring/alarm_ekancelaria.py:/usr/local/sbin/ekancelaria-alarm.py"
+      "$I/silnik/retencja_danych.py:/usr/local/sbin/ekancelaria-retencja.py")
 for f in "$I"/systemd/*.service "$I"/systemd/*.timer; do
   pary+=("$f:$SD/$(basename "$f")")
 done
@@ -30,6 +32,7 @@ for p in "${pary[@]}"; do
   case "$cel" in /etc/logrotate.d/*) ;; *) sudo test -f "$cel" && sudo cp -a "$cel" "$cel.przed-$DZIS" ;; esac
   case "$cel" in
     /etc/caddy/*) sudo install -m 0664 -o admin -g admin "$zr" "$cel" ;;
+    /usr/local/sbin/*) sudo install -D -m 0755 -o root -g root "$zr" "$cel" ;;
     *) sudo install -D -m 0644 -o root -g root "$zr" "$cel" ;;
   esac
 done
@@ -39,10 +42,11 @@ done
 
 sudo systemctl daemon-reload
 if printf '%s\n' "${zmienione[@]}" | grep -q '^/etc/caddy/'; then
-  sudo /danaco-services/caddy/app/caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile >/dev/null
+  # Walidacja jako konto bramy (INFRA-1): jako root założyłaby brakujące pliki dzienników z właścicielem root.
+  sudo -u caddy /danaco-services/caddy/app/caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile >/dev/null
   sudo systemctl reload danaco-caddy
 fi
-sudo systemctl enable --now ekancelaria-licznik-googlebota.timer >/dev/null
+sudo systemctl enable --now ekancelaria-licznik-googlebota.timer ekancelaria-retencja.timer >/dev/null
 echo
 echo "zainstalowane. Do restartu (ręcznie, po sprawdzeniu ruchu):"
 printf '%s\n' "${zmienione[@]}" | grep "^$SD/" | sed -E "s#^$SD/##; s#\.service(\.d/.*)?\$##; /\.timer\$/d" | sort -u | sed 's/^/  sudo systemctl restart /'

@@ -1,0 +1,17 @@
+[Unit]
+Description=e-kancelaria.app — retencja danych silnika analiz (wyniki, przebiegi i sprawy CRS starsze niż 30 dni) · BEZ-2
+Documentation=file:/danaco-projects/e-kancelaria-app/repozytorium-aplikacja/infrastruktura/silnik/retencja_danych.py
+
+[Service]
+Type=oneshot
+User=ekancelaria-silnik
+ExecStart=/usr/bin/python3 /usr/local/sbin/ekancelaria-retencja.py --wykonaj
+Environment=SILNIK_RETENCJA_DNI=30
+Nice=10
+IOSchedulingClass=idle
+# Zapis wyłącznie w danych silnika (usuwanie); reszta systemu tylko do odczytu.
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=true
+NoNewPrivileges=true
+ReadWritePaths=/var/lib/ekancelaria-silnik

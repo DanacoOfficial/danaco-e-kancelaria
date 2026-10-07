@@ -51,6 +51,23 @@ repozytorium (`cp` do `infrastruktura/...`), inaczej następna instalacja ją co
 
 Zasoby `infrastruktura/statyczne` (ikona, tła) Caddy serwuje wprost z repozytorium, z pominięciem aplikacji.
 
+Skrypt instaluje też `/usr/local/sbin/ekancelaria-alarm.py` (strażnik) i `/usr/local/sbin/ekancelaria-retencja.py`
+(retencja danych silnika: wyniki, przebiegi i sprawy CRS starsze niż 30 dni, timer `ekancelaria-retencja.timer`
+o 03:40 UTC; próba bez usuwania: `sudo -u ekancelaria-silnik python3 /usr/local/sbin/ekancelaria-retencja.py`).
+
+**Brama Caddy (wszystkie domeny serwera).** Od 07.10.2026 działa na koncie `caddy` (bez sudo, `ProtectSystem=strict`,
+zapis tylko w `/var/lib/caddy` i `/danaco-services/logs`); opis w `/danaco-services/caddy/README.md`. Walidacja
+konfiguracji zawsze jako to konto: `sudo -u caddy /danaco-services/caddy/app/caddy validate --config /etc/caddy/Caddyfile`,
+potem `sudo systemctl reload danaco-caddy` (restart przerywa ruch na ok. 10 s). Witryna e-kancelaria.app przyjmuje
+tylko połączenia z zakresów Cloudflare, sieci prywatnych i własnych adresów serwera (blok `@poza_cloudflare`): przy
+wyłączeniu proxy Cloudflare dla apex blok trzeba usunąć, przy zmianie zakresów
+(`https://api.cloudflare.com/client/v4/ips`) zaktualizować go razem z `trusted_proxies` w `/etc/caddy/Caddyfile`.
+
+**Prawa do kodu (BEZ-5).** Wydania w `releases/`, `repozytorium-silnik` i `repozytorium-aplikacja` nie mają zapisu dla
+grupy `danaco-projekty` ani wpisów ACL innych kont; domyślny ACL katalogów (`g::r-x`) sprawia, że nowe pliki też nie
+dostają zapisu grupy, nawet po `chmod g+w`. Skrypty wydań ustawiają `g=rX`. Przywrócenie dawnych praw:
+`setfacl --restore=audyt-2026-10-07/infra-dodatek-20261007/acl-bez5-przed.txt` (plus `chmod -R g+w`).
+
 ## 3. Worker (api.e-kancelaria.app)
 
 Źródła: `repozytorium-aplikacja/worker`. Tryb analiz: `SILNIK_TRYB = "wylacznie"` (tylko Claude Code CLI; API Anthropic

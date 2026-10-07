@@ -47,7 +47,7 @@ export function OrzecznictwoArtykulu({
               <p className="mt-2 text-xs text-[var(--color-text-muted)]">{k.rodzajTezy}</p>
               {k.autorytet && <p className="mt-1 text-xs text-[var(--color-text-muted)]">{k.autorytet}</p>}
               {k.uwaga && <p className="mt-1 text-xs text-[var(--color-text-muted)]">{k.uwaga}</p>}
-              <Link href={k.adres} rel="nofollow" className="mt-2 inline-block text-xs text-[var(--color-brand-primary)] underline underline-offset-2">
+              <Link href={k.adres} rel="nofollow" prefetch={false} className="mt-2 inline-block text-xs text-[var(--color-brand-primary)] underline underline-offset-2">
                 Karta orzeczenia w serwisie (dla zalogowanych)
               </Link>
             </li>
@@ -56,7 +56,7 @@ export function OrzecznictwoArtykulu({
       )}
       {uwaga && <p className="mt-3 text-xs text-[var(--color-text-muted)]">{uwaga}</p>}
       <p className="mt-3 text-sm">
-        <Link href={adresWyszukiwarki} rel="nofollow" className="text-[var(--color-brand-primary)] underline underline-offset-2">
+        <Link href={adresWyszukiwarki} rel="nofollow" prefetch={false} className="text-[var(--color-brand-primary)] underline underline-offset-2">
           Szukaj dalszego orzecznictwa do tego przepisu w wyszukiwarce bazy (po założeniu bezpłatnego konta)
         </Link>
       </p>

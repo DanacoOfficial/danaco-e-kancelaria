@@ -61,7 +61,7 @@ export default function ForYouIf() {
               </Link>
               <Link
                 href="/przyklad-analizy"
-                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-[var(--radius-button)] border-2 border-[var(--color-brand-gold)]/50 text-[var(--color-brand-gold)] font-semibold hover:bg-[var(--color-brand-gold)]/10 transition-colors"
+                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-[var(--radius-button)] border-2 border-[var(--color-brand-gold-ink)]/60 text-[var(--color-brand-gold-ink)] font-semibold hover:bg-[var(--color-brand-gold)]/10 transition-colors"
               >
                 Zobacz przykład analizy
               </Link>

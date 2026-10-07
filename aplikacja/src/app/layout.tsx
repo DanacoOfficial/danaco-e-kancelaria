@@ -5,7 +5,9 @@ import dynamic from "next/dynamic";
 import "./globals.css";
 import ClientProviders from "@/components/layout/ClientProviders";
 import ErrorBoundary from "@/components/ui/ErrorBoundary";
+import OdroczoneWidzety from "@/components/layout/OdroczoneWidzety";
 import TagGoogle from "@/components/layout/TagGoogle";
+import { SKRYPT_ZNACZNIKA_ZGODY } from "@/lib/zgoda-cookies";
 
 const GA_ID = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID;
 const GOOGLE_ADS_ID = process.env.NEXT_PUBLIC_GOOGLE_ADS_ID;
@@ -15,8 +17,6 @@ const POSTHOG_HOST = process.env.NEXT_PUBLIC_POSTHOG_HOST;
 
 // Lazy-load — nie blokują initial render, ładują się po hydration
 const CookieConsent = dynamic(() => import("@/components/ui/CookieConsent"));
-const ChatWidget    = dynamic(() => import("@/components/ui/ChatWidget"));
-const LaunchBanner  = dynamic(() => import("@/components/ui/LaunchBanner"));
 const AnalyticsGate = dynamic(() => import("@/components/layout/AnalyticsGate"));
 
 const jakartaSans = Plus_Jakarta_Sans({
@@ -89,6 +89,8 @@ const organizationSchema = {
   "@type": "Organization",
   "@id": "https://e-kancelaria.app/#organizacja",
   name: "e-kancelaria.app",
+  alternateName: "e-kancelaria",
+  description: "e-kancelaria.app — kancelaria pomocy prawnej online: analiza sprawy, strategia i gotowe pisma procesowe.",
   legalName: "Danaco Holding Group sp. z o.o.",
   url: "https://e-kancelaria.app",
   logo: {
@@ -127,7 +129,9 @@ const websiteSchema = {
   "@type": "WebSite",
   "@id": "https://e-kancelaria.app/#witryna",
   name: "e-kancelaria.app",
-  url: "https://e-kancelaria.app",
+  alternateName: "e-kancelaria",
+  url: "https://e-kancelaria.app/",
+  inLanguage: "pl-PL",
   publisher: { "@id": "https://e-kancelaria.app/#organizacja" },
   // Bez SearchAction: wskazywał formularz zamówienia, nie wyszukiwarkę, a Google wycofał
   // pole wyszukiwania w wynikach (11.2024).
@@ -139,8 +143,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="pl" className={`${jakartaSans.variable} ${cormorantGaramond.variable} ${jetBrainsMono.variable}`} data-scroll-behavior="smooth">
+    <html lang="pl" className={`${jakartaSans.variable} ${cormorantGaramond.variable} ${jetBrainsMono.variable}`} data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
+        {/* Znacznik zgody przed pierwszym malowaniem: baner zgody, pasek CTA i dymek czatu (globals.css). */}
+        <script dangerouslySetInnerHTML={{ __html: SKRYPT_ZNACZNIKA_ZGODY }} />
         {/* Wczesne polaczenie z API — pierwsze zapytanie klienta (stan sesji,
             czat, wyszukiwarka) idzie na ta subdomene. Audyt wskazuje ~300 ms
             oszczednosci LCP. Font stat pod fonts.gstatic dokladamy tak samo. */}
@@ -177,9 +183,8 @@ export default function RootLayout({
         )}
         <ClientProviders>
           {children}
-          <ErrorBoundary><LaunchBanner /></ErrorBoundary>
           <ErrorBoundary><CookieConsent /></ErrorBoundary>
-          <ErrorBoundary><ChatWidget /></ErrorBoundary>
+          <ErrorBoundary><OdroczoneWidzety /></ErrorBoundary>
         </ClientProviders>
       </body>
     </html>

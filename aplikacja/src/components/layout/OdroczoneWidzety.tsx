@@ -1,0 +1,62 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
+import { usePathname } from "next/navigation";
+
+// Czat i powitanie ładują się po pierwszej interakcji albo w czasie bezczynności, a nie przy
+// hydracji: ok. 100 KiB nieużywanego JS na każdej stronie (Lighthouse 07.10.2026, K9).
+const ChatWidget = dynamic(() => import("@/components/ui/ChatWidget"), { ssr: false });
+const LaunchBanner = dynamic(() => import("@/components/ui/LaunchBanner"), { ssr: false });
+
+/** Zdarzenia, którymi strony otwierają czat; przed załadowaniem czatu są buforowane. */
+const ZDARZENIA_CZATU = ["chat:open", "case:open", "wizard:step-change"] as const;
+export const ZDARZENIE_CZAT_GOTOWY = "czat:gotowy";
+
+const INTERAKCJE = ["pointerdown", "keydown", "touchstart", "scroll"] as const;
+
+export default function OdroczoneWidzety() {
+  const pathname = usePathname();
+  const [gotowe, setGotowe] = useState(false);
+  const zalegle = useRef<CustomEvent[]>([]);
+  const czatGotowy = useRef(false);
+
+  useEffect(() => {
+    const start = () => setGotowe(true);
+    const buforuj = (e: Event) => {
+      if (czatGotowy.current) return;
+      zalegle.current.push(new CustomEvent(e.type, { detail: (e as CustomEvent).detail }));
+      start();
+    };
+    const poGotowosci = () => {
+      czatGotowy.current = true;
+      const kolejka = zalegle.current;
+      zalegle.current = [];
+      for (const e of kolejka) window.dispatchEvent(e);
+    };
+
+    let bezczynnosc: number | undefined;
+    let zegar: ReturnType<typeof setTimeout> | undefined;
+    if (typeof window.requestIdleCallback === "function") bezczynnosc = window.requestIdleCallback(start, { timeout: 6000 });
+    else zegar = setTimeout(start, 4000);
+
+    for (const z of INTERAKCJE) window.addEventListener(z, start, { once: true, passive: true });
+    for (const z of ZDARZENIA_CZATU) window.addEventListener(z, buforuj);
+    window.addEventListener(ZDARZENIE_CZAT_GOTOWY, poGotowosci);
+    return () => {
+      if (bezczynnosc !== undefined) window.cancelIdleCallback(bezczynnosc);
+      if (zegar) clearTimeout(zegar);
+      for (const z of INTERAKCJE) window.removeEventListener(z, start);
+      for (const z of ZDARZENIA_CZATU) window.removeEventListener(z, buforuj);
+      window.removeEventListener(ZDARZENIE_CZAT_GOTOWY, poGotowosci);
+    };
+  }, []);
+
+  if (!gotowe) return null;
+  return (
+    <>
+      {pathname === "/" && <LaunchBanner />}
+      <ChatWidget />
+    </>
+  );
+}

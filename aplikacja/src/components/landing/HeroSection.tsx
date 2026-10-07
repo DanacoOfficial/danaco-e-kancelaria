@@ -5,6 +5,7 @@ import { Clock, Shield, FileCheck } from "lucide-react";
 import HeroHeadlineRotator from "./HeroHeadlineRotator";
 import { JusticeIcon } from "@/components/icons/LegalIcons";
 import { trackFunnel } from "@/lib/analytics";
+import ObrazTla from "@/components/ui/ObrazTla";
 
 const heroTrust = [
   { icon: JusticeIcon, text: "Analiza oparta na przepisach i orzecznictwie" },
@@ -17,34 +18,24 @@ export default function HeroSection() {
   return (
     <>
       <section className="relative min-h-dvh flex flex-col overflow-hidden">
-        {/* Preload tla — tylko na stronach, ktore je renderuja.
-            W layoucie stal na 165 stronach, z czego uzywaly go 2. */}
-        <link rel="preload" href="/hero-bg.jpg" as="image" fetchPriority="high" />
-        {/* Background photo */}
-        <div
-          className="absolute inset-0 bg-cover bg-no-repeat"
-          style={{ backgroundImage: "url('/hero-bg.jpg')", backgroundPosition: "center calc(50% + 12px)" }}
-        />
+        {/* Tło jako <picture> z wariantami AVIF/WebP — element LCP strony głównej. */}
+        <ObrazTla priorytet pozycja="center calc(50% + 12px)" />
         {/* Dark overlay — stronger on left for text readability, lighter on right to show photo */}
         <div className="absolute inset-0 bg-gradient-to-r from-[#0c1f14]/95 via-[#0c1f14]/85 to-[#0c1f14]/60" />
 
         {/* Content — aligned with navbar logo (same max-w and px) */}
         <div className="relative w-full max-w-[var(--container-wide)] mx-auto px-6 pt-16 pb-12 md:pt-20 md:pb-16 flex-1 flex flex-col justify-center">
           <div className="max-w-full lg:max-w-[72%]">
-            {/* Logo */}
-            <div className="mb-3 mt-2">
-              <span className="text-2xl md:text-[2.25rem] font-bold font-display text-[var(--color-brand-400)]">e-kancelaria</span>
-              <span className="text-2xl md:text-[2.25rem] font-bold font-display text-[var(--color-brand-gold)]">.app</span>
-            </div>
-            {/* Section label */}
-            <p className="text-sm md:text-[1.2rem] font-semibold uppercase tracking-[0.08em] text-[var(--color-brand-gold)] mb-14">
-              Kancelaria pomocy prawnej online
-            </p>
-
-            {/* Stable, server-rendered H1 for SEO. Visually hidden to preserve
-                the rotating hero design, but fully readable by Googlebot. Keyword-rich. */}
-            <h1 className="sr-only">
-              Pomoc prawna online — pozew, nakaz zapłaty, rozwód, alimenty i analiza umów w całej Polsce. Gotowe pismo procesowe w 15 minut od 149 zł.
+            {/* Jedyny H1 strony: widoczna nazwa marki i rodzaj usługi (SEO-N2, SEO-N1).
+                Wcześniej był tu ukryty (sr-only) H1 z frazami, inny niż widoczny nagłówek. */}
+            <h1 className="mb-14">
+              <span className="block mb-3 mt-2 text-2xl md:text-[2.25rem] font-bold font-display">
+                <span className="text-[var(--color-brand-400)]">e-kancelaria</span>
+                <span className="text-[var(--color-brand-gold)]">.app</span>
+              </span>
+              <span className="block text-sm md:text-[1.2rem] font-semibold uppercase tracking-[0.08em] text-[var(--color-brand-gold)]">
+                Kancelaria pomocy prawnej online
+              </span>
             </h1>
 
             <HeroHeadlineRotator />

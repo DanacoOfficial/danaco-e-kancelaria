@@ -32,7 +32,7 @@ import { SEGMENTY_MAPY, segmentMapy } from "@/lib/mapa-witryny";
  */
 
 export async function generateSitemaps() {
-  // 0 statyczne, 1 porady, 2 miasta + precedensy, 3 usługi (miasto × temat), 4 przepisy
+  // 0 statyczne, 1 porady, 2 miasta + precedensy, 3 usługi (miasto × temat), 4 przepisy (hub, kodeksy), 5 artykuły
   return SEGMENTY_MAPY.map((id) => ({ id }));
 }
 

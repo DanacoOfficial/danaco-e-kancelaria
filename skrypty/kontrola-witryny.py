@@ -41,8 +41,9 @@ def main():
     ap.add_argument("--raport", default="")
     a = ap.parse_args()
     sciezki = []
-    for i in range(5):
-        _, xml = pobierz(a.baza, f"/sitemap/{i}.xml")
+    _, indeks = pobierz(a.baza, "/sitemap-index.xml")
+    for mapa in re.findall(r"<loc>([^<]+)</loc>", indeks):
+        _, xml = pobierz(a.baza, mapa.replace(KANON, ""))
         sciezki += [l.replace(KANON, "") or "/" for l in re.findall(r"<loc>([^<]+)</loc>", xml)]
     bledy, info, tytuly = defaultdict(list), {}, Counter()
     odsylacze = set()

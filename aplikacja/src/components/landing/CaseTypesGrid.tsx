@@ -134,20 +134,17 @@ export default function CaseTypesGrid() {
               className="group p-6 pt-8 rounded-2xl bg-[var(--color-bg-surface)] border border-[var(--color-border-subtle)] transition-all duration-500 hover:shadow-xl hover:-translate-y-1.5 hover:border-[var(--color-brand-primary)]/30 cursor-pointer relative overflow-hidden text-left"
             >
               {/* Mini logo top-right */}
-              <div className="absolute top-3 right-4 z-10 text-[9px] font-bold opacity-30 group-hover:opacity-50 transition-opacity">
-                <span className="text-[var(--color-brand-primary)]">e-kancelaria</span>
-                <span className="text-[var(--color-brand-gold-ink)]">.app</span>
-              </div>
+              <div className="absolute top-3 right-4 z-10 text-[9px] font-bold opacity-30 group-hover:opacity-50 transition-opacity znak-marki" aria-hidden="true" />
 
               {/* Gold top accent line */}
               <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[var(--color-brand-gold)]/0 via-[var(--color-brand-gold)]/40 to-[var(--color-brand-gold)]/0 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
 
               {/* Background index number */}
               <div
-                className="absolute -bottom-4 -right-2 text-[7rem] font-bold text-[var(--color-brand-primary)]/[0.04] leading-none transition-all duration-700 group-hover:text-[var(--color-brand-gold)]/[0.08] group-hover:scale-110 font-display"
-              >
-                {String(i + 1).padStart(2, "0")}
-              </div>
+                aria-hidden="true"
+                data-numer={String(i + 1).padStart(2, "0")}
+                className="numer-tla absolute -bottom-4 -right-2 text-[7rem] font-bold text-[var(--color-brand-primary)]/[0.04] leading-none transition-all duration-700 group-hover:text-[var(--color-brand-gold)]/[0.08] group-hover:scale-110 font-display"
+              />
 
               {/* Hover glow */}
               <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none bg-gradient-to-br from-[var(--color-brand-gold)]/5 via-transparent to-transparent" />

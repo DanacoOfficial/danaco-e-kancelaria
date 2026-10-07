@@ -262,6 +262,7 @@ export default function WynikPage() {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   // „logowanie”: wynik gotowy, ale ta przeglądarka nie ma tokenu ani sesji właściciela.
   const [rodzajBledu, setRodzajBledu] = useState<"ogolny" | "logowanie">("ogolny");
+  const fokusNaBledzie = useCallback((el: HTMLHeadingElement | null) => el?.focus(), []);
   const [animDone, setAnimDone] = useState(false);
 
   // Zmiana licznika (przycisk „Spróbuj ponownie”) restartuje odpytywanie.
@@ -402,7 +403,15 @@ export default function WynikPage() {
         <div className="mx-auto max-w-[var(--container-max)] px-6">
           {status === "error" ? (
             <div className="max-w-md mx-auto py-16 text-center">
-              <p className="text-[var(--color-error)] font-medium mb-4">
+              {/* Nagłówek i komunikat jako alert z fokusem: czytnik ekranu ogłasza błąd od razu. */}
+              <h1
+                ref={fokusNaBledzie}
+                tabIndex={-1}
+                className="text-2xl font-bold mb-4 font-display outline-none"
+              >
+                Nie udało się wyświetlić wyniku
+              </h1>
+              <p role="alert" className="text-[var(--color-error)] font-medium mb-4">
                 {errorMsg ?? "Wystąpił błąd podczas analizy."}
               </p>
               {rodzajBledu === "logowanie" ? (
@@ -440,8 +449,10 @@ export default function WynikPage() {
               </div>
             </div>
           ) : !showResults ? (
-            <div className="max-w-md mx-auto py-16" role="status" aria-live="polite" aria-atomic="true">
+            // Bez aria-atomic na całym bloku: licznik sekund w środku powodował odczyt co sekundę.
+            <div className="max-w-md mx-auto py-16" aria-busy={status !== "completed"}>
               <h1
+                role="status"
                 className="text-2xl font-bold mb-8 text-center font-display"
               >
                 Analizujemy Twoją sprawę...
@@ -471,7 +482,7 @@ export default function WynikPage() {
                         borderColor: "rgba(174,138,56,0.3)",
                       }}
                     >
-                      <p className="text-sm font-semibold mb-1" style={{ color: "var(--color-brand-gold)" }}>
+                      <p className="text-sm font-semibold mb-1" style={{ color: "var(--color-brand-gold-ink)" }}>
                         ⚠ Ograniczona pewność analizy
                       </p>
                       <p className="text-sm" style={{ color: "var(--color-text-secondary)" }}>

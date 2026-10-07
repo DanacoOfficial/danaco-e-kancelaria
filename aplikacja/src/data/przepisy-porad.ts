@@ -13,9 +13,9 @@ const KC = "kodeks-cywilny";
 const KPC = "kodeks-postepowania-cywilnego";
 
 /** Dobór ręczny tam, gdzie kategoria poradnika nie pasuje albo jej brak. */
-const WLASNE: Record<string, PrzepisTematu[]> = {
+export const WLASNE: Record<string, PrzepisTematu[]> = {
   "analiza-umowy-online": [
-    { akt: KC, numer: "353", skrot: "KC", opis: "swoboda umów i jej granice" },
+    { akt: KC, numer: "353", skrot: "KC", opis: "czym jest zobowiązanie i świadczenie" },
     { akt: KC, numer: "385", skrot: "KC", opis: "wzorce umowne" },
     { akt: KC, numer: "65", skrot: "KC", opis: "jak tłumaczyć postanowienia umowy" },
   ],
@@ -37,8 +37,8 @@ const WLASNE: Record<string, PrzepisTematu[]> = {
     { akt: KPC, numer: "777", skrot: "KPC", opis: "tytuły egzekucyjne" },
   ],
   "e-sad-elektroniczny-nakaz-zaplaty": [
-    { akt: KPC, numer: "505", skrot: "KPC", opis: "elektroniczne postępowanie upominawcze" },
-    { akt: KPC, numer: "480", skrot: "KPC", opis: "sprzeciw od nakazu zapłaty" },
+    { akt: KPC, numer: "505", skrot: "KPC", opis: "sprzeciw od nakazu zapłaty" },
+    { akt: KPC, numer: "480(2)", skrot: "KPC", opis: "termin na zaskarżenie nakazu zapłaty" },
     { akt: KC, numer: "118", skrot: "KC", opis: "terminy przedawnienia roszczeń" },
   ],
   "wezwanie-do-zaplaty-parking-market": [

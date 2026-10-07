@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { AKTY_PRZEPISOW, segmentJednostki } from "@/data/przepisy";
+import { AKTY_PRZEPISOW, adresArtykulu, numerCzytelny } from "@/data/przepisy";
 import { przepisyPoradnika } from "@/data/przepisy-porad";
 
 /** Odsyłacze z poradnika do brzmienia przepisów, na które się powołuje. */
@@ -17,11 +17,11 @@ export default function PrzepisyPoradnika({ slug }: { slug: string }) {
           {przepisy.map((p) => (
             <li key={`${p.akt}-${p.numer}`}>
               <Link
-                href={`/przepisy/${p.akt}/${segmentJednostki(p.numer)}`}
+                href={adresArtykulu(p.akt, p.numer)}
                 className="block rounded-xl border border-[var(--color-border)] p-3.5 hover:border-[var(--color-brand-gold)] transition-colors h-full"
               >
                 <span className="block text-sm font-semibold text-[var(--color-brand-primary)]">
-                  Art. {p.numer} {AKTY_PRZEPISOW.find((a) => a.slug === p.akt)?.nazwaDopelniacz ?? p.skrot}
+                  Art. {numerCzytelny(p.numer)} {AKTY_PRZEPISOW.find((a) => a.slug === p.akt)?.nazwaDopelniacz ?? p.skrot}
                 </span>
                 <span className="block text-sm text-[var(--color-text-secondary)] mt-0.5">{p.opis}</span>
               </Link>

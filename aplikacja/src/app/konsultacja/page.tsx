@@ -24,7 +24,7 @@ export default function KonsultacjaPage() {
   return (
     <>
       <Navbar />
-      <main className="min-h-dvh bg-[var(--color-bg)] px-4 pt-28 pb-20">
+      <main id="main-content" tabIndex={-1} className="min-h-dvh bg-[var(--color-bg)] px-4 pt-28 pb-20">
         <div className="max-w-3xl mx-auto">
           <nav aria-label="Ścieżka" className="text-sm text-[var(--color-text-muted)] mb-6">
             <Link href="/" className="hover:underline">Start</Link> ·{" "}

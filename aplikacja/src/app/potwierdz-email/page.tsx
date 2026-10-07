@@ -77,7 +77,7 @@ export default async function PotwierdzEmailPage({
   const komunikat = (sp.blad && KOMUNIKATY[sp.blad]) || DOMYSLNY;
 
   return (
-    <main className="min-h-dvh flex items-center justify-center bg-[var(--color-bg-page)] px-6">
+    <main id="main-content" tabIndex={-1} className="min-h-dvh flex items-center justify-center bg-[var(--color-bg-page)] px-6">
       <div className="max-w-md w-full text-center bg-[var(--color-bg-surface)] rounded-[var(--radius-card)] border border-[var(--color-border-subtle)] p-8">
         <h1 className="text-2xl font-bold mb-3 font-display">{komunikat.tytul}</h1>
         <p className="text-sm text-[var(--color-text-secondary)] mb-6">{komunikat.tresc}</p>

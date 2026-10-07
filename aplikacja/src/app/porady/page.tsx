@@ -25,6 +25,7 @@ import {
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import FaqAccordion from "@/components/ui/FaqAccordion";
+import PrzepisyWSprawach from "@/components/seo/PrzepisyWSprawach";
 
 /* ─── METADATA ──────────────────────────────────────────────────────────── */
 
@@ -630,6 +631,8 @@ export default function PoradyPage() {
             </div>
           </div>
         </section>
+
+        <PrzepisyWSprawach className="py-16 border-t border-[var(--color-border-subtle)]" />
 
         {/* ── SZYBKIE PYTANIA (FAQ) ─────────────────────────────────────── */}
         <section

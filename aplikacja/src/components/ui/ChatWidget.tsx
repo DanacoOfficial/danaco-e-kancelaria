@@ -28,10 +28,14 @@ interface Message {
   role: "user" | "assistant";
   content: string;
   suggestions?: string[];
+  /** Komunikat o niedostępności asystenta (bez treści merytorycznej). */
+  blad?: boolean;
 }
 type Tab = "chat" | "case";
 
 const ADDON_ICON = { zap: Zap, sparkles: Sparkles, user: User } as const;
+const PONOW = "Spróbuj ponownie";
+const ADRES_POMOCY = "support@e-kancelaria.app";
 
 // ── Powitanie zależne od strony ───────────────────────────────────────
 function getPageGreeting(path: string): Message {
@@ -56,7 +60,7 @@ function normalizePolish(str: string): string {
 }
 
 // ── Odpowiedzi chatbota ───────────────────────────────────────────────
-function getResponse(input: string): { text: string; suggestions: string[] } {
+export function getResponse(input: string): { text: string; suggestions: string[] } {
   const raw = input.toLowerCase();
   const q = normalizePolish(raw); // normalized for matching
   // Helper: match against both raw and normalized
@@ -124,9 +128,11 @@ function getResponse(input: string): { text: string; suggestions: string[] } {
     return { text: "Sprawy pracownicze — **Analiza + Strategia (299 zł)** jako minimum. Jeśli chcesz gotowe odwołanie do sądu pracy, weź **Gotowe pismo (399 zł)**. Pamiętaj: na odwołanie od wypowiedzenia masz 21 dni!", suggestions: ["Wybierz Analiza + Strategia w Twoim Case", "Wybierz Gotowe pismo w Twoim Case"] };
   if (has("umow") || has("kontrakt") || has("najem"))
     return { text: "Do analizy umowy przed podpisaniem wystarczy **Sprawdź sytuację (149 zł)**. Jeśli chcesz strategię negocjacyjną i projekt zmian — **Analiza + Strategia (299 zł)**.", suggestions: ["Wybierz Sprawdź sytuację w Twoim Case", "Wybierz Analiza + Strategia w Twoim Case"] };
-  if ((has("cen") || has("kosztu") || has("ile")) && has("kosztuje"))
+  // „ile” jako całe słowo: dopasowanie podciągu łapało „ile dni na sprzeciw” i podsuwało cennik.
+  const ileSlowo = /(^|[^\p{L}])ile([^\p{L}]|$)/u.test(raw);
+  if ((has("cen") || has("kosztu") || ileSlowo) && has("kosztuje"))
     return { text: "Ceny pakietów:\n\n• Sprawdź sytuację: 149 zł\n• Analiza + Strategia: 299 zł\n• Gotowe pismo: 399 zł\n• Analiza + Orzecznictwo: 449 zł\n• Kompleksowa pomoc: 549 zł\n• Konsultacja ekspercka: 1000 zł\n\nJedna opłata, bez dopłat i abonamentu. Cenę zobaczysz przed płatnością — bez ukrytych kosztów.", suggestions: ["Który pakiet wybrać?", "Otwórz Twój Case"] };
-  if (has("ile") && !has("kosztuje"))
+  if (ileSlowo && (has("kosztow") || has("płac") || has("plac") || has("zapłac") || has("zaplac") || has("cena") || has("pakiet")))
     return { text: "Pakiety od 149 zł (Sprawdź sytuację) do 549 zł (Kompleksowa pomoc). Dokładną kwotę zobaczysz w kroku Zamówienie. Kliknij \"Porównaj pakiety\" żeby zobaczyć co zawiera każdy.", suggestions: ["Który pakiet wybrać?", "Otwórz Twój Case"] };
 
   // Płatność — SPECYFICZNE przed OGÓLNYMI
@@ -233,8 +239,8 @@ const MessageBubble = memo(function MessageBubble({ msg }: { msg: Message }) {
       )}
       <div
         className={`${styles.bubble} ${msg.role === "user" ? styles.bubbleUser : styles.bubbleBot}`}
-        role="article"
-        aria-label={msg.role === "user" ? "Twoja wiadomość" : "Odpowiedź Pana Paragrafa"}
+        role={msg.blad ? "alert" : "article"}
+        aria-label={msg.role === "user" ? "Twoja wiadomość" : msg.blad ? "Asystent niedostępny" : "Odpowiedź Pana Paragrafa"}
       >
         {msg.role === "assistant" ? sformatuj(msg.content) : msg.content}
       </div>
@@ -261,6 +267,8 @@ export default function ChatWidget() {
   const [isTyping, setIsTyping] = useState(false);
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const bubbleBtnRef = useRef<HTMLButtonElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -299,6 +307,7 @@ export default function ChatWidget() {
   // ── Logika chatu ─────────────────────────────────────────────────
   const typingTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const messagesRef = useRef<Message[]>([]);
+  const ostatniePytanieRef = useRef<string>("");
   const pathnameRef = useRef<string>("");
   useEffect(() => { messagesRef.current = messages; }, [messages]);
   useEffect(() => { pathnameRef.current = pathname; }, [pathname]);
@@ -310,7 +319,8 @@ export default function ChatWidget() {
     });
   }, []);
 
-  const sendMessage = useCallback((text: string) => {
+  const sendMessage = useCallback((wejscie: string) => {
+    const text = wejscie === PONOW && ostatniePytanieRef.current ? ostatniePytanieRef.current : wejscie;
     trackFunnel("asystent_zapytany", { dlugosc: text.length });
     addMsg({ role: "user", content: text });
     setInput("");
@@ -358,6 +368,7 @@ export default function ChatWidget() {
 
     (async () => {
       let tresc = "";
+      let blad = "";
       try {
         const res = await fetch("/api/asystent", {
           method: "POST",
@@ -369,15 +380,23 @@ export default function ChatWidget() {
         const dane = (await res.json().catch(() => ({}))) as { ok?: boolean; odpowiedz?: string; error?: string };
         if (res.status === 429 && dane.error) tresc = dane.error;
         else if (dane.ok && dane.odpowiedz) tresc = dane.odpowiedz;
+        else if ((res.status === 503 || res.status === 504) && dane.error) blad = dane.error;
       } catch {
         tresc = "";
       }
-      const zapas = getResponse(text);
-      addMsg({
-        role: "assistant",
-        content: tresc || zapas.text,
-        suggestions: zapas.suggestions,
-      });
+      // Bez odpowiedzi modelu nie podstawiamy gotowej odpowiedzi z listy: na pytanie
+      // o termin procesowy wracał wtedy cennik (UX-WYDAJNOSC-2). Komunikat jest jawny.
+      if (tresc) {
+        addMsg({ role: "assistant", content: tresc, suggestions: getResponse(text).suggestions });
+      } else {
+        ostatniePytanieRef.current = text;
+        addMsg({
+          role: "assistant",
+          blad: true,
+          content: `${blad || "Asystent jest chwilowo niedostępny i nie udzielił odpowiedzi."} Spróbuj ponownie za chwilę albo napisz: ${ADRES_POMOCY}.`,
+          suggestions: [PONOW],
+        });
+      }
       setIsTyping(false);
       if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current);
     })();
@@ -419,6 +438,8 @@ export default function ChatWidget() {
     window.addEventListener("chat:open", chatHandler);
     window.addEventListener("case:open", caseHandler);
     window.addEventListener("wizard:step-change", wizardHandler);
+    // Czat ładuje się z opóźnieniem (OdroczoneWidzety): sygnał, że zdarzenia z bufora można już podać.
+    window.dispatchEvent(new Event("czat:gotowy"));
     return () => { window.removeEventListener("chat:open", chatHandler); window.removeEventListener("case:open", caseHandler); window.removeEventListener("wizard:step-change", wizardHandler); };
   }, []);
 
@@ -427,7 +448,22 @@ export default function ChatWidget() {
   const addonsCost = selectedAddons.reduce((s, a) => s + a.price, 0);
 
   const openPanel = () => { setIsOpen(true); setHasNotification(false); setShowPeek(false); };
-  const closePanel = () => setIsOpen(false);
+  // Po zamknięciu fokus wraca na przycisk, który otwiera panel (WCAG 2.4.3).
+  const closePanel = () => { setIsOpen(false); bubbleBtnRef.current?.focus(); };
+
+  // Escape zamyka panel, a Tab krąży wyłącznie po jego elementach (panel ma aria-modal).
+  const onPanelKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.key === "Escape") { e.stopPropagation(); closePanel(); return; }
+    if (e.key !== "Tab") return;
+    const elementy = panelRef.current?.querySelectorAll<HTMLElement>(
+      'button:not([disabled]), [href], input:not([type="hidden"]):not([style*="display: none"]), [tabindex]:not([tabindex="-1"])',
+    );
+    if (!elementy || elementy.length === 0) return;
+    const pierwszy = elementy[0];
+    const ostatni = elementy[elementy.length - 1];
+    if (e.shiftKey && document.activeElement === pierwszy) { e.preventDefault(); ostatni.focus(); }
+    else if (!e.shiftKey && document.activeElement === ostatni) { e.preventDefault(); pierwszy.focus(); }
+  };
 
   const handleGoToForm = () => { closePanel(); router.push("/zgloszenie"); };
 
@@ -444,8 +480,12 @@ export default function ChatWidget() {
 
       {/* ── Panel boczny ─────────────────────────────────────────── */}
       <div
+        ref={panelRef}
         className={styles.panel}
         data-open={String(isOpen)}
+        onKeyDown={onPanelKeyDown}
+        inert={!isOpen}
+        aria-hidden={!isOpen}
         role="dialog"
         aria-modal="true"
         aria-label="Pan Paragraf — asystent e-kancelaria.app"
@@ -493,7 +533,7 @@ export default function ChatWidget() {
         {/* ── TAB: ASYSTENT ──────────────────────────────────────── */}
         {activeTab === "chat" && (
           <>
-            <div className={styles.chatBody}>
+            <div className={styles.chatBody} role="log" aria-live="polite" aria-relevant="additions" aria-label="Rozmowa z asystentem">
               {messages.map((msg, i) => (
                 <div key={i}>
                   <MessageBubble msg={msg} />
@@ -510,7 +550,7 @@ export default function ChatWidget() {
               ))}
 
               {isTyping && (
-                <div style={{ display: "flex" }}>
+                <div style={{ display: "flex" }} role="status" aria-label="Asystent przygotowuje odpowiedź">
                   <div className={`${styles.bubble} ${styles.bubbleBot}`}>
                     <div className={styles.typingDots}>
                       <span className={styles.dot} />
@@ -716,7 +756,7 @@ export default function ChatWidget() {
       </div>
 
       {/* ── Bubble (ukrywany przez CSS gdy panel otwarty) ────────── */}
-      <div className={styles.bubbleWrap} data-panel-open={String(isOpen)}>
+      <div className={`${styles.bubbleWrap} ukryj-bez-zgody`} data-panel-open={String(isOpen)}>
         {showPeek && !isOpen && (
           <button
             className={styles.peekBubble}
@@ -742,6 +782,7 @@ export default function ChatWidget() {
         </button>
         {hasNotification && !isOpen && <span className={styles.bubblePing} />}
         <button
+          ref={bubbleBtnRef}
           className={styles.bubbleBtn}
           onClick={openPanel}
           aria-label="Otwórz Pana Paragrafa"

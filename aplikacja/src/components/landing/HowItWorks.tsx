@@ -69,10 +69,7 @@ export default function HowItWorks() {
                     : "bg-[var(--color-bg-surface)] border-[var(--color-border-subtle)] rounded-[var(--radius-card)] hover:border-[var(--color-brand-gold)]/30"
                 }`}
               >
-                <div className="absolute top-3 right-4 z-10 text-[9px] font-bold opacity-40 group-hover:opacity-60 transition-opacity">
-                  <span className="text-[var(--color-brand-primary)]">e-kancelaria</span>
-                  <span className="text-[var(--color-brand-gold-ink)]">.app</span>
-                </div>
+                <div className="absolute top-3 right-4 z-10 text-[9px] font-bold opacity-40 group-hover:opacity-60 transition-opacity znak-marki" aria-hidden="true" />
                 <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[var(--color-brand-gold)]/0 via-[var(--color-brand-gold)]/40 to-[var(--color-brand-gold)]/0 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
                 <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none bg-gradient-to-br from-white/10 via-transparent to-transparent" />
                 <div
@@ -109,7 +106,7 @@ export default function HowItWorks() {
                 {/* Time badge — bottom right */}
                 <span className={`absolute bottom-4 right-4 text-[11px] font-bold px-2.5 py-1 rounded-full tracking-wide z-10 ${
                   step.accent
-                    ? "bg-[var(--color-brand-gold-dark)]/15 text-[var(--color-brand-gold-darker)]"
+                    ? "bg-white/70 text-[var(--color-brand-gold-darker)]"
                     : "bg-[var(--color-brand-primary)]/10 text-[var(--color-brand-primary)]"
                 }`}>
                   ⚡ {step.time}
@@ -136,7 +133,7 @@ export default function HowItWorks() {
           </Link>
           <Link
             href="/przyklad-analizy"
-            className="inline-flex items-center gap-2 px-6 py-3.5 rounded-[var(--radius-button)] border-2 border-[var(--color-brand-gold)]/50 text-[var(--color-brand-gold)] font-semibold hover:bg-[var(--color-brand-gold)]/10 transition-colors"
+            className="inline-flex items-center gap-2 px-6 py-3.5 rounded-[var(--radius-button)] border-2 border-[var(--color-brand-gold-ink)]/60 text-[var(--color-brand-gold-ink)] font-semibold hover:bg-[var(--color-brand-gold)]/10 transition-colors"
           >
             Zobacz przykład analizy
           </Link>
@@ -153,7 +150,7 @@ export default function HowItWorks() {
               </div>
               <div className="flex-1">
                 <div className="flex items-center gap-2 mb-0.5">
-                  <span className="text-xs font-bold text-[var(--color-brand-gold)] uppercase tracking-wider">Krok {selected.num}</span>
+                  <span className="text-xs font-bold text-[var(--color-brand-gold-ink)] uppercase tracking-wider">Krok {selected.num}</span>
                   <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[var(--color-brand-primary)]/10 text-[var(--color-brand-primary)]">⚡ {selected.time}</span>
                 </div>
                 <h3 className="text-xl font-bold">{selected.title}</h3>

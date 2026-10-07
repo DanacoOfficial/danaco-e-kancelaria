@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
+import ObrazTla from "@/components/ui/ObrazTla";
 
 export type SubpageHeroVariant = "photo" | "flat";
 
@@ -17,7 +18,7 @@ interface SubpageHeroProps {
   description?: string;
   /**
    * Zdjęcie tła dla wariantu "photo".
-   * Domyślnie /subpage-bg.jpg — inne niż hero strony głównej.
+   * Domyślnie wspólne tło z wariantami AVIF/WebP (ObrazTla).
    * Możesz nadpisać per podstrona: image="/cennik-bg.jpg"
    */
   image?: string;
@@ -29,7 +30,7 @@ export default function SubpageHero({
   label,
   title,
   description,
-  image = "/subpage-bg.jpg",
+  image,
 }: SubpageHeroProps) {
 
   /* ── Wariant A: wąski foto-header ~45vh ──────────────────────── */
@@ -40,10 +41,15 @@ export default function SubpageHero({
         style={{ minHeight: "clamp(340px, 45vh, 560px)" }}
       >
         {/* Zdjęcie tła */}
-        <div
-          className="absolute inset-0 bg-cover bg-center bg-no-repeat"
-          style={{ backgroundImage: `url('${image}')` }}
-        />
+        {image ? (
+          <div
+            className="absolute inset-0 bg-cover bg-center bg-no-repeat"
+            style={{ backgroundImage: `url('${image}')` }}
+          />
+        ) : (
+          // Sekcja ma ok. 45vh: na telefonie obraz wypełnia ją w poziomie z zapasem ~1,5×.
+          <ObrazTla priorytet rozmiary="(max-width: 767px) 150vw, 100vw" />
+        )}
 
         {/*
           Nakładka — jaśniejsza niż na stronie głównej:
@@ -140,7 +146,7 @@ export default function SubpageHero({
         <div className="flex items-center gap-3 mb-3">
           <div className="w-10 h-px bg-[var(--color-brand-gold)]" />
           {label && (
-            <span className="text-sm font-semibold uppercase tracking-[0.1em] text-[var(--color-brand-gold)]">
+            <span className="text-sm font-semibold uppercase tracking-[0.1em] text-[var(--color-brand-gold-ink)]">
               {label}
             </span>
           )}

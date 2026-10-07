@@ -91,7 +91,7 @@ export const legalTrends: LegalTrend[] = [
     changePercent: -24.1,
     period: "Q1 2026 vs Q1 2025",
     insight:
-      "Spadek po linii orzeczniczej SN (III CZP 45/19) — sądy częściej oddalają powództwa cesjonariuszy z niekompletną dokumentacją cesji.",
+      "Sądy częściej oddalają powództwa cesjonariuszy z niekompletną dokumentacją cesji.",
   },
   {
     id: "sprawy-spadkowe",

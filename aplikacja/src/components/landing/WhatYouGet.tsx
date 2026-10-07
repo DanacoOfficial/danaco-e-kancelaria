@@ -260,14 +260,14 @@ export default function WhatYouGet() {
                           Formalny
                         </span>
                         <span className="font-semibold">
-                          3. Braki formalne pozwu po przekazaniu z EPU
+                          3. Brak wykazania wysokości roszczenia i odsetek
                         </span>
                       </div>
                       <p className="text-[var(--color-text-muted)] text-xs leading-relaxed">
-                        art. 505<sup>37</sup> §1 KPC — po przekazaniu sprawy
-                        z e-sądu powód nie uzupełnił pozwu o oryginały
-                        dokumentów. Podstawa do wniosku o zawieszenie lub
-                        odrzucenie.
+                        art. 6 KC · art. 481 §1 KC — powód nie przedstawił
+                        wyliczenia należności głównej i odsetek ani
+                        harmonogramu spłat. Ciężar wykazania wysokości
+                        roszczenia spoczywa na powodzie.
                       </p>
                     </motion.div>
                   </motion.div>
@@ -279,9 +279,8 @@ export default function WhatYouGet() {
                     Powołane orzecznictwo
                   </p>
                   <div className="space-y-1 text-xs text-[var(--color-text-muted)]">
-                    <p>Por. wyrok SA w Warszawie z 14.09.2023, V ACa 1043/21.</p>
-                    <p>Por. uchwała SN z 29.10.2019, III CZP 45/19.</p>
-                    <p>Por. wyrok SO w Krakowie z 12.03.2025, II Ca 456/24.</p>
+                    <p>W analizie rzeczywistej: sąd, data i sygnatura orzeczenia z bazy Danaco LEX wraz z tezą.</p>
+                    <p>Przykład nie powołuje konkretnych orzeczeń (dane fikcyjne).</p>
                   </div>
                 </div>
 
@@ -350,7 +349,7 @@ export default function WhatYouGet() {
 
                   <div className="text-xs leading-relaxed space-y-3 text-[var(--color-text-secondary)]">
                     <p>
-                      Działając w imieniu własnym, na podstawie art. 503 §1 KPC, wnoszę sprzeciw od nakazu zapłaty wydanego w dniu 9 kwietnia 2026 r. przez Sąd Rejonowy w Krakowie w sprawie o sygn. akt I Nc 387/26 i wnoszę o:
+                      Działając w imieniu własnym, na podstawie art. 505 §1 KPC, wnoszę sprzeciw od nakazu zapłaty wydanego w dniu 9 kwietnia 2026 r. przez Sąd Rejonowy w Krakowie w sprawie o sygn. akt I Nc 387/26 i wnoszę o:
                     </p>
                     <p className="pl-4 font-medium text-[var(--color-text-primary)]">
                       1. oddalenie powództwa w całości,<br/>
@@ -365,10 +364,10 @@ export default function WhatYouGet() {
                       <strong>I. Zarzut przedawnienia roszczenia (art. 118 KC w zw. z art. 120 §1 KC)</strong>
                     </p>
                     <p>
-                      Roszczenie powoda wynika z umowy pożyczki z dnia 12.03.2021 r. zawartej przez pozwanego z pierwotnym wierzycielem. Termin przedawnienia dla roszczeń związanych z działalnością gospodarczą wynosi 3 lata (art. 118 KC). Roszczenie stało się wymagalne w dniu 12.06.2021 r., a zatem uległo przedawnieniu w zakresie kwoty 2 841 zł z dniem 12.03.2025 r. Nie doszło do skutecznego przerwania biegu przedawnienia — powód nie wykazał żadnej czynności z art. 123 §1 KC podjętej przed upływem terminu.
+                      Roszczenie powoda wynika z umowy pożyczki z dnia 12.03.2021 r. zawartej przez pozwanego z pierwotnym wierzycielem. Termin przedawnienia dla roszczeń związanych z działalnością gospodarczą wynosi 3 lata (art. 118 KC). Roszczenie stało się wymagalne w dniu 12.06.2021 r., a zatem uległo przedawnieniu w zakresie kwoty 2 841 zł z końcem 2024 r. (art. 118 zdanie drugie KC) Nie doszło do skutecznego przerwania biegu przedawnienia — powód nie wykazał żadnej czynności z art. 123 §1 KC podjętej przed upływem terminu.
                     </p>
                     <p className="text-xs text-[var(--color-text-muted)] italic">
-                      Por. wyrok SA w Warszawie z 14.09.2023, V ACa 1043/21 — &ldquo;Sam wniosek o nadanie klauzuli wykonalności bankowemu tytułowi egzekucyjnemu nie przerywa biegu przedawnienia wobec cesjonariusza niebędącego bankiem.&rdquo;
+                      [W analizie rzeczywistej w tym miejscu: powołanie orzecznictwa z sygnaturą i tezą z bazy Danaco LEX.]
                     </p>
 
                     <p>
@@ -379,10 +378,10 @@ export default function WhatYouGet() {
                     </p>
 
                     <p>
-                      <strong>III. Braki formalne pozwu po przekazaniu z EPU (art. 505<sup>37</sup> §1 KPC)</strong>
+                      <strong>III. Brak wykazania wysokości roszczenia i odsetek (art. 6 KC, art. 481 §1 KC)</strong>
                     </p>
                     <p>
-                      Sprawa została pierwotnie wszczęta w elektronicznym postępowaniu upominawczym. Po przekazaniu sprawy z e-sądu powód nie uzupełnił pozwu o oryginały dokumentów w terminie wynikającym z art. 505<sup>37</sup> §1 KPC. Stanowi to podstawę do wniosku o zawieszenie postępowania lub odrzucenie pozwu. Ponadto powód nie złożył odpisu pozwu dla strony pozwanej w formie wymaganej przez art. 128 §1 KPC.
+                      Powód nie przedstawił wyliczenia należności głównej i odsetek za opóźnienie ani harmonogramu spłat pożyczki. Pozwany kwestionuje wysokość dochodzonego roszczenia. Ciężar wykazania wysokości roszczenia spoczywa na powodzie zgodnie z art. 6 KC.
                     </p>
 
                     <p>

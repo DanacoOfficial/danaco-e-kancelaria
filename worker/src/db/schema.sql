@@ -169,3 +169,18 @@ CREATE INDEX IF NOT EXISTS poczta_dziennik_czas ON poczta_dziennik (created_at);
 -- Dane do pisma (07.10.2026): dane stron podane przez klienta do komparycji pisma
 -- (cases.dane_pisma JSON, cases.dane_pisma_at). Pełna treść i procedura:
 -- src/db/migracje/2026-10-07-dane-pisma.sql (kolumny dodaje migracja, nie ten plik)
+-- Dziennik zdarzeń Workera (07.10.2026): zdarzenia biznesowe i błędy bez danych osobowych,
+-- retencja w cotygodniowym zegarze. Treść: src/db/migracje/2026-10-07-niezawodnosc-dziennik-zdarzen.sql
+CREATE TABLE IF NOT EXISTS dziennik_zdarzen (
+  id         INTEGER PRIMARY KEY AUTOINCREMENT,
+  created_at INTEGER NOT NULL,
+  poziom     TEXT NOT NULL,
+  zdarzenie  TEXT NOT NULL,
+  sprawa     TEXT,
+  kod        TEXT,
+  czas_ms    INTEGER,
+  szczegoly  TEXT
+);
+CREATE INDEX IF NOT EXISTS dziennik_zdarzen_czas ON dziennik_zdarzen (created_at);
+CREATE INDEX IF NOT EXISTS dziennik_zdarzen_zdarzenie ON dziennik_zdarzen (zdarzenie, created_at);
+CREATE INDEX IF NOT EXISTS dziennik_zdarzen_sprawa ON dziennik_zdarzen (sprawa);

@@ -1,0 +1,11 @@
+[Unit]
+Description=e-kancelaria.app — niezależny monitoring z danaco-nexus co 5 minut · Danaco Core CRS
+
+[Timer]
+OnBootSec=3min
+OnUnitActiveSec=5min
+AccuracySec=15s
+RandomizedDelaySec=15s
+
+[Install]
+WantedBy=timers.target

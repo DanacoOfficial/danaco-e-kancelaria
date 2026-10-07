@@ -3,6 +3,8 @@
  * Docs: https://resend.com/docs/api-reference/emails/send-email
  */
 
+import { zapiszZdarzenie, blad as bladDziennika } from "./dziennik";
+
 const RESEND_API = "https://api.resend.com/emails";
 const FROM_DEFAULT = "e-kancelaria.app <no-reply@e-kancelaria.app>";
 
@@ -37,9 +39,11 @@ export async function wyslijPoczte(
       Date.now(),
     ).run();
   } catch (e) {
-    console.error("poczta_dziennik zapis nieudany:", e);
+    await bladDziennika(env, "poczta_dziennik", e, { rodzaj });
   }
-  if (!wynik.ok) console.error(`Poczta ${rodzaj} do ${input.to} nieudana: ${wynik.error}`);
+  await (wynik.ok
+    ? zapiszZdarzenie(env, "poczta.wyslana", { kod: rodzaj })
+    : zapiszZdarzenie(env, "poczta.nieudana", { kod: rodzaj, opis: wynik.error }, "error"));
   return wynik;
 }
 

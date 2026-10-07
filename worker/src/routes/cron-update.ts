@@ -19,6 +19,7 @@
 import { Env } from "../index";
 import { SEED_USTAWY, SEED_METADATA, type UstawaArticle } from "../data/seed-ustawy";
 import { SEED_ORZECZENIA, type Orzeczenie } from "../data/seed-orzeczenia";
+import { zapiszZdarzenie, blad as bladDziennika } from "../lib/dziennik";
 
 export async function runScheduledUpdate(env: Env): Promise<{ ok: boolean; summary: string }> {
   const logs: string[] = [];
@@ -61,11 +62,11 @@ export async function runScheduledUpdate(env: Env): Promise<{ ok: boolean; summa
     logs.push(`Meta legal_data_updated_at = ${stateDate}`);
 
     const summary = logs.join("; ");
-    console.log("Cron update OK:", summary);
+    await zapiszZdarzenie(env, "cron.aktualizacja_bazy", { kod: "ok" });
     return { ok: true, summary };
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);
-    console.error("Cron update FAILED:", msg);
+    await bladDziennika(env, "cron_aktualizacja_bazy", err);
     logs.push(`BŁĄD: ${msg}`);
     return { ok: false, summary: logs.join("; ") };
   }

@@ -28,6 +28,13 @@ PROG_DESKRYPTORY = 900
 # Kontrola kont CLI kosztuje wywołanie modelu, więc najwyżej raz na 6 h.
 ODSTEP_KONT_S = 6 * 3600
 ENV_ANALIZ_CLI = "/etc/danaco/ekancelaria-silnik.env"
+STAN_SILNIKA = "http://127.0.0.1:8792/stan"
+STAN_GENERATORA = "http://127.0.0.1:3500/stan"
+# Generator PDF liczy tylko własne błędy składu (500); już jeden oznacza dokument, którego klient nie dostał.
+PROG_BLEDOW_GENERATORA = 1
+# Dziennik zdarzeń Workera: błędy serwera (5xx i wyjątki) w ostatniej godzinie.
+PROG_BLEDOW_WORKERA = 5
+OKNO_BLEDOW_WORKERA_S = 3600
 ENV_WITRYNY = "/etc/danaco/ekancelaria.env"
 WORKER = "https://api.e-kancelaria.app"
 DZIENNIK_MOSTU = "/danaco-services/logs/e-kancelaria-app/production/mosty/ekancelaria-most.log"
@@ -58,7 +65,7 @@ PRZEPISY = {
 }
 USLUGI = [
     "e-kancelaria", "ekancelaria-most", "ekancelaria-most-przepisy", "ekancelaria-most-instytucje",
-    "ekancelaria-silnik", "danaco-lex-most-ekancelaria", "danaco-lex-api", "danaco-lex-zapytania",
+    "ekancelaria-silnik", "ekancelaria-generator-pdf", "danaco-lex-most-ekancelaria", "danaco-lex-api", "danaco-lex-zapytania",
     "danaco-lex-repo", "danaco-caddy", "danaco-postgresql-18",
 ]
 # Zapytanie wzorcowe: od 15.09 do 07.10.2026 wyszukiwarka zwracała tu losowe przepisy.
@@ -163,6 +170,63 @@ def kontrola_wtyczki(sprawy):
     brak = [n for n in ("lex-baza-prawa",) if n not in serwery]
     if brak:
         sprawy.append(("mcp", "W konfiguracji MCP analiz brakuje serwerów: " + ", ".join(brak) + "."))
+
+
+def czas_pl(sekundy):
+    minuty = max(1, int(sekundy // 60))
+    return f"{minuty // 60} h {minuty % 60} min" if minuty >= 60 else f"{minuty} min"
+
+
+def kontrola_generatora(sprawy):
+    """Generator PDF (127.0.0.1:3500): odpowiada na /stan i nie zgłasza nowych błędów składu."""
+    kod, tresc = pobierz(STAN_GENERATORA, limit=10)
+    try:
+        stan = json.loads(tresc)
+    except ValueError:
+        stan = {}
+    if kod != 200 or not stan.get("ok"):
+        sprawy.append(("generator-pdf", f"Generator PDF nie odpowiada poprawnie na /stan (HTTP {kod or 'brak odpowiedzi'}) "
+                                        "— klienci nie dostaną raportu ani pisma w PDF."))
+        return
+    if not stan.get("sekret_ustawiony"):
+        sprawy.append(("generator-pdf-sekret", "Generator PDF działa bez sekretu — odrzuca każde zlecenie składu."))
+    bledy, czas_pracy = int((stan.get("licznik") or {}).get("bledy", 0)), int(stan.get("czas_pracy_s", 0))
+    plik = os.path.join(STAN, "generator.json")
+    try:
+        with open(plik, encoding="utf-8") as f:
+            poprzednio = json.load(f)
+    except (OSError, ValueError):
+        poprzednio = None
+    if poprzednio is not None:
+        # Licznik zeruje się z restartem usługi (krótszy czas pracy): wtedy liczą się wszystkie błędy od startu.
+        baza = poprzednio.get("bledy", 0) if czas_pracy >= poprzednio.get("czas_pracy_s", 0) else 0
+        if bledy - baza >= PROG_BLEDOW_GENERATORA:
+            sprawy.append(("generator-pdf-bledy", f"Generator PDF zgłosił {bledy - baza} błąd(ów) składu od ostatniej kontroli "
+                                                  "(dziennik: /danaco-services/logs/e-kancelaria-app/production/generator-pdf/)."))
+    if not PROBA:
+        with open(plik, "w", encoding="utf-8") as f:
+            json.dump({"bledy": bledy, "czas_pracy_s": czas_pracy}, f)
+
+
+def kontrola_limitow_kont(sprawy):
+    """Limity kont Claude Code silnika: alarm, gdy większość kont głównych jest na karencji (limit albo odmowa konta)."""
+    _, tresc = pobierz(STAN_SILNIKA, limit=10)
+    try:
+        konta = [k for k in json.loads(tresc)["profile"] if not k.get("rezerwa")]
+    except (ValueError, KeyError, TypeError):
+        return  # brak odpowiedzi silnika zgłasza kontrola_wtyczki
+    wyczerpane = [k for k in konta if k.get("karencja_s", 0) > 0]
+    if not konta or len(wyczerpane) * 2 <= len(konta):
+        return
+    powody = {"limit": "limit użycia", "konto": "odmowa konta"}
+    opis = "; ".join(f"{k['konto']} ({powody.get(k.get('powod'), 'karencja')}, jeszcze {czas_pl(k['karencja_s'])})"
+                     for k in wyczerpane)
+    if len(wyczerpane) == len(konta):
+        sprawy.append(("konta-limity-wszystkie", f"Wszystkie {len(konta)} konta Claude Code silnika analiz są wyczerpane: {opis}. "
+                                                 "Analizy odbijają się o limit i kończą błędem."))
+    else:
+        sprawy.append(("konta-limity", f"Limity wyczerpane na {len(wyczerpane)} z {len(konta)} kont Claude Code silnika analiz: "
+                                       f"{opis}. Analizy liczą się na pozostałych i trwają dłużej."))
 
 
 def kontrola_dziennika(sprawy):
@@ -289,6 +353,24 @@ def kontrola_spraw(sprawy, teraz_ms=None):
                                        f"(klient czeka na zwrot): " + ", ".join(c["id"][:8] for c in nowe[:10]) + "."))
 
 
+def kontrola_dziennika_workera(sprawy, teraz_ms=None):
+    """Dziennik zdarzeń Workera (/internal/dziennik): błędy serwera w ostatniej godzinie. 404 = Worker bez dziennika."""
+    teraz_ms = teraz_ms or int(time.time() * 1000)
+    od = teraz_ms - OKNO_BLEDOW_WORKERA_S * 1000
+    kod, tresc = pobierz(f"{WORKER}/internal/dziennik?podsumowanie=1&poziom=error&od={od}",
+                         naglowki={"X-Worker-Secret": sekret_workera()})
+    if kod == 404:
+        return
+    if kod != 200:
+        raise RuntimeError(f"Worker /internal/dziennik → HTTP {kod or 'brak odpowiedzi'}")
+    bledy = [w for w in json.loads(tresc)["podsumowanie"] if w["zdarzenie"] in ("blad.http", "blad.wyjatek")]
+    razem = sum(w["n"] for w in bledy)
+    if razem >= PROG_BLEDOW_WORKERA:
+        opis = ", ".join(f"{w['zdarzenie']} {w['kod'] or '?'} ×{w['n']}" for w in bledy[:5])
+        sprawy.append(("worker-bledy", f"Worker zwrócił {razem} błąd(ów) serwera w ostatniej godzinie ({opis}); "
+                                       "szczegóły: GET /internal/dziennik?poziom=error albo Workers Logs."))
+
+
 def kontrola_poczty(sprawy, teraz_ms=None):
     """Poczta do klientów (Resend przez Worker) i oddzwonienia mostu w ostatniej dobie."""
     teraz_ms = teraz_ms or int(time.time() * 1000)
@@ -343,8 +425,9 @@ def main(argv=None):
     proba = PROBA = "--proba" in (argv if argv is not None else __import__("sys").argv[1:])
     os.makedirs(STAN, exist_ok=True)
     sprawy = []
-    kontrole = [kontrola_http, kontrola_wyszukiwarki, kontrola_uslug, kontrola_wtyczki, kontrola_dziennika,
-                kontrola_kont_cli, kontrola_zasobow, kontrola_systemu, kontrola_spraw, kontrola_poczty]
+    kontrole = [kontrola_http, kontrola_wyszukiwarki, kontrola_uslug, kontrola_wtyczki, kontrola_generatora,
+                kontrola_limitow_kont, kontrola_dziennika, kontrola_kont_cli, kontrola_zasobow, kontrola_systemu,
+                kontrola_spraw, kontrola_dziennika_workera, kontrola_poczty]
     if proba:
         kontrole.remove(kontrola_kont_cli)
     for kontrola in kontrole:

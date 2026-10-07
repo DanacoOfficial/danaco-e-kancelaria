@@ -1,6 +1,7 @@
 import { Env } from "../index";
 import { sekretZgodny } from "../lib/auth";
 import { analyzeCase } from "./analyze";
+import { blad as bladDziennika } from "../lib/dziennik";
 
 /**
  * Wykaz spraw dla sekcji administracji — z filtrowaniem.
@@ -51,7 +52,7 @@ export async function handleSprawy(request: Request, env: Env): Promise<Response
       })),
     });
   } catch (blad) {
-    console.error("Wykaz spraw:", blad);
+    await bladDziennika(env, "wykaz_spraw", blad);
     return json({ ok: false, kod: "blad_bazy" }, 500);
   }
 }

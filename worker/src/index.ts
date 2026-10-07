@@ -11,6 +11,8 @@ import { handleMe, handleUserCases, handleUnsubscribeNewsletter, handlePublicUns
 import { handleZmienEmail } from "./routes/auth";
 import { sekretZgodny } from "./lib/auth";
 import { handleStatystyki } from "./routes/internal";
+import { handleDziennik } from "./routes/dziennik";
+import { zapiszZdarzenie, blad as bladDziennika, wzorzecSciezki, usunStareZdarzenia } from "./lib/dziennik";
 import { handleOmowienieLex, handleCzat } from "./routes/lex-omowienie";
 import { handleSprawy, handlePonow } from "./routes/sprawy";
 import { handleAbandonmentRegister, handleAbandonmentWypisz, runAbandonmentFollowup } from "./routes/abandonment";
@@ -83,6 +85,7 @@ const RATE_LIMITS: Record<string, number> = {
   "/internal/lex-omowienie": 30,
   "/internal/czat": 30,
   "/internal/sprawy": 60,
+  "/internal/dziennik": 60,
   "/internal/ponow": 10,
   "/internal/plik/": 120,
   "/users/me/zmien-email": 5,
@@ -177,7 +180,7 @@ function getCorsHeaders(origin: string | null): Record<string, string> {
   };
 }
 
-export default {
+const obsluga = {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     env.ctx = ctx;
 
@@ -367,6 +370,9 @@ export default {
     else if (path === "/internal/statystyki" && request.method === "GET") {
       response = await handleStatystyki(request, env);
     }
+    else if (path === "/internal/dziennik" && request.method === "GET") {
+      response = await handleDziennik(request, env);
+    }
     // Rozbudowa analizy i dodatek dokupiony z linku w mailu z wynikiem
     else if (path.startsWith("/dokupienie/") && request.method === "GET") {
       response = await handleOfertaDokupienia(path.slice("/dokupienie/".length), request, env);
@@ -516,14 +522,14 @@ export default {
     // dlugi bieg Pro z pismem dostawalby rownolegle slabszy wynik z API, a wynik
     // z silnika bylby odrzucony jako spozniony. 35 minut = limit silnika + oddzwonienie.
     if (controller.cron !== "0 3 * * 1") {
-      try { await przypomnijKonsultacje(env); } catch (err) { console.error("Przypomnienie konsultacji:", err); }
-      try { await przypomnijObsluge(env); } catch (err) { console.error("Przypomnienie obsługi zamówień:", err); }
+      try { await przypomnijKonsultacje(env); } catch (err) { await bladDziennika(env, "cron_konsultacje", err); }
+      try { await przypomnijObsluge(env); } catch (err) { await bladDziennika(env, "cron_obsluga_zamowien", err); }
       // Sprawa opłacona, której analiza nie ruszyła (przerwany waitUntil po webhooku).
       const nieruszone = await env.DB.prepare(
         "SELECT id FROM cases WHERE status = 'paid' AND updated_at < ? LIMIT 5"
       ).bind(Date.now() - 15 * 60 * 1000).all();
       for (const wiersz of (nieruszone.results ?? []) as Array<{ id: string }>) {
-        console.log(`Straznik: sprawa ${wiersz.id} oplacona, analiza nie ruszyla — uruchamiam`);
+        await zapiszZdarzenie(env, "zlecenie.ponowione", { sprawa: wiersz.id, kod: "straznik_oplacona" }, "warn");
         ctx.waitUntil(analyzeCase(wiersz.id, env));
       }
 
@@ -536,11 +542,12 @@ export default {
           // biegow ponawiamy silnik, potem sprawa konczy sie bledem.
           try { await zapiszPorownanie(wiersz.id, { ok: false, kod: "brak_oddzwonienia" }, env); } catch { /* diagnostyka */ }
           const ponowic = await nieudaneBiegiCli(wiersz.id, env) < 3;
-          console.log(`Straznik: sprawa ${wiersz.id} wisi w analyzing — ${ponowic ? "ponowny bieg CLI" : "blad sprawy"}`);
+          await zapiszZdarzenie(env, ponowic ? "zlecenie.ponowione" : "wynik.niepowodzenie_straznika",
+            { sprawa: wiersz.id, kod: "straznik_analyzing" }, ponowic ? "warn" : "error");
           ctx.waitUntil(analyzeCase(wiersz.id, env, !ponowic));
           continue;
         }
-        console.log(`Straznik: sprawa ${wiersz.id} wisi w analyzing — uruchamiam sciezke API`);
+        await zapiszZdarzenie(env, "zlecenie.ponowione", { sprawa: wiersz.id, kod: "straznik_analyzing_api" }, "warn");
         ctx.waitUntil(analyzeCase(wiersz.id, env, true));
       }
 
@@ -549,16 +556,16 @@ export default {
       if (czas.getUTCHours() === 9 && czas.getUTCMinutes() < 15) {
         try {
           const recovery = await runAbandonmentFollowup(env);
-          console.log("Abandonment follow-up:", JSON.stringify(recovery));
+          await zapiszZdarzenie(env, "cron.porzucone_przypomnienia", { kod: "ok", ...recovery });
         } catch (err) {
-          console.error("Abandonment follow-up failed:", err);
+          await bladDziennika(env, "cron_porzucone", err);
         }
       }
       return;
     }
 
     const result = await runScheduledUpdate(env);
-    console.log("Scheduled update:", JSON.stringify(result));
+    await zapiszZdarzenie(env, "cron.aktualizacja_prawa", { kod: result.ok ? "ok" : "blad" }, result.ok ? "info" : "error");
 
     // Retencja magic_links (RODO): odsylacze zawieraja adres e-mail. Usuwamy te
     // starsze niz 30 dni — po tym czasie sa juz nieaktualne (TTL najdluzej 24 h).
@@ -567,9 +574,9 @@ export default {
       const usuniete = await env.DB.prepare(
         "DELETE FROM magic_links WHERE created_at < ?"
       ).bind(prog).run();
-      console.log("Retencja magic_links: usunieto", usuniete.meta?.changes ?? 0);
+      await zapiszZdarzenie(env, "cron.retencja", { kod: "magic_links", usuniete: usuniete.meta?.changes ?? 0 });
     } catch (err) {
-      console.error("Retencja magic_links failed:", err);
+      await bladDziennika(env, "cron_retencja", err, { kod: "magic_links" });
     }
 
     // Dziennik poczty zawiera adresy — po 90 dniach nie sluzy juz diagnostyce.
@@ -578,16 +585,24 @@ export default {
       const usuniete = await env.DB.prepare(
         "DELETE FROM poczta_dziennik WHERE created_at < ?"
       ).bind(prog).run();
-      console.log("Retencja poczta_dziennik: usunieto", usuniete.meta?.changes ?? 0);
+      await zapiszZdarzenie(env, "cron.retencja", { kod: "poczta_dziennik", usuniete: usuniete.meta?.changes ?? 0 });
     } catch (err) {
-      console.error("Retencja poczta_dziennik failed:", err);
+      await bladDziennika(env, "cron_retencja", err, { kod: "poczta_dziennik" });
+    }
+
+    // Dziennik zdarzeń: info 30 dni, ostrzeżenia i błędy 180 dni.
+    try {
+      const usuniete = await usunStareZdarzenia(env);
+      await zapiszZdarzenie(env, "cron.retencja", { kod: "dziennik_zdarzen", usuniete: usuniete.info + usuniete.bledy });
+    } catch (err) {
+      await bladDziennika(env, "cron_retencja", err, { kod: "dziennik_zdarzen" });
     }
 
     // Transkrypty i raporty LexArena: usuniecie po wygasnieciu dostepu pakietu (FAQ strony).
     try {
-      console.log("Retencja LexArena: usunieto", await usunWygasleSesjeLexArena(env));
+      await zapiszZdarzenie(env, "cron.retencja", { kod: "lexarena", usuniete: await usunWygasleSesjeLexArena(env) });
     } catch (err) {
-      console.error("Retencja LexArena failed:", err);
+      await bladDziennika(env, "cron_retencja", err, { kod: "lexarena" });
     }
 
     // Liczniki zadan sprzed dwoch godzin nie sluza juz niczemu — okno trwa minute.
@@ -596,9 +611,39 @@ export default {
       const usuniete = await env.DB.prepare(
         "DELETE FROM limity_zadan WHERE okno < ?"
       ).bind(progOkna).run();
-      console.log("Czyszczenie limitow: usunieto", usuniete.meta?.changes ?? 0);
+      await zapiszZdarzenie(env, "cron.retencja", { kod: "limity_zadan", usuniete: usuniete.meta?.changes ?? 0 });
     } catch (err) {
-      console.error("Czyszczenie limitow failed:", err);
+      await bladDziennika(env, "cron_retencja", err, { kod: "limity_zadan" });
+    }
+  },
+};
+
+// Opakowanie: wyjątek poza obsługą trasy i odpowiedź 5xx trafiają do dziennika zdarzeń; wyjątek daje JSON z CORS.
+export default {
+  async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+    const metoda = request.method;
+    const sciezka = wzorzecSciezki(new URL(request.url).pathname);
+    try {
+      const odpowiedz = await obsluga.fetch(request, env, ctx);
+      if (odpowiedz.status >= 500) {
+        ctx.waitUntil(zapiszZdarzenie(env, "blad.http", { kod: String(odpowiedz.status), sciezka, metoda }, "error"));
+      }
+      return odpowiedz;
+    } catch (przyczyna) {
+      ctx.waitUntil(bladDziennika(env, "wyjatek", przyczyna, { sciezka, metoda }));
+      return new Response(JSON.stringify({ error: "Błąd serwera" }), {
+        status: 500,
+        headers: { ...getCorsHeaders(request.headers.get("Origin")), "Content-Type": "application/json" },
+      });
+    }
+  },
+
+  async scheduled(controller: ScheduledController, env: Env, ctx: ExecutionContext) {
+    try {
+      await obsluga.scheduled(controller, env, ctx);
+    } catch (przyczyna) {
+      await bladDziennika(env, "cron", przyczyna, { cron: controller.cron });
+      throw przyczyna;
     }
   },
 };

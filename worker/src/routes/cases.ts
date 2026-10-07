@@ -3,6 +3,7 @@ import { authenticate, sha256Hex } from "../lib/auth";
 import { kluczePlikow, MAX_PLIKOW, MAX_ROZMIAR_LACZNIE, MAX_ROZMIAR_PLIKU } from "../lib/pliki";
 import { planDozwolony } from "../lib/oferta";
 import { danePismaSprawy, walidujDanePisma } from "../lib/dane-pisma";
+import { zapiszZdarzenie, blad as bladDziennika } from "../lib/dziennik";
 
 export const VALID_CATEGORIES = [
   "pismo-sad", "umowa-podpis", "sprawa-umowa", "rozwod", "windykacja",
@@ -146,9 +147,12 @@ export async function handleCreateCase(request: Request, env: Env): Promise<Resp
       ).bind(emailLc, ip || null, fp || null, id, now).run();
     }
 
+    await zapiszZdarzenie(env, "sprawa.zalozona", {
+      sprawa: id, plan: body.plan || "basic", kategoria: body.category, podtyp: body.subtype ?? null,
+    });
     return json({ caseId: id, accessToken });
   } catch (err) {
-    console.error("handleCreateCase error:", err);
+    await bladDziennika(env, "sprawa_zaloz", err);
     return json({ error: "Błąd serwera" }, 500);
   }
 }
@@ -225,7 +229,7 @@ export async function handleGetCase(sessionId: string, env: Env, request?: Reque
 
     return json({ status: row.status });
   } catch (err) {
-    console.error("handleGetCase error:", err);
+    await bladDziennika(env, "sprawa_odczyt", err, { sprawa: sessionId });
     return json({ error: "Błąd serwera" }, 500);
   }
 }
@@ -381,7 +385,7 @@ export async function handleUploadFile(request: Request, env: Env): Promise<Resp
 
     return json({ key });
   } catch (err) {
-    console.error("handleUploadFile error:", err);
+    await bladDziennika(env, "plik_wgranie", err);
     return json({ error: "Błąd przesyłania pliku" }, 500);
   }
 }

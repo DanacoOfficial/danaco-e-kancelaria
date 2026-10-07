@@ -12,6 +12,7 @@
 import { Env } from "../index";
 import { sekretZgodny } from "../lib/auth";
 import { SEED_USTAWY, SEED_METADATA, type UstawaArticle } from "../data/seed-ustawy";
+import { blad as bladDziennika } from "../lib/dziennik";
 
 interface IngestResult {
   inserted: number;
@@ -66,7 +67,7 @@ export async function handleIngest(request: Request, env: Env): Promise<Response
         else if (ingested === "updated") result.updated++;
         else result.skipped++;
       } catch (err) {
-        console.error(`Ingest error for ${article.kodeks} ${article.artykul}:`, err);
+        await bladDziennika(env, "ingest_artykul", err, { kodeks: article.kodeks, artykul: String(article.artykul) });
         result.errors++;
       }
     }
@@ -84,7 +85,7 @@ export async function handleIngest(request: Request, env: Env): Promise<Response
       total: SEED_USTAWY.length,
     });
   } catch (err) {
-    console.error("Ingest error:", err);
+    await bladDziennika(env, "ingest", err);
     return json({ error: "Błąd ingestion", detail: String(err) }, 500);
   }
 }

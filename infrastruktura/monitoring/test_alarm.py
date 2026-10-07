@@ -5,6 +5,7 @@ Uruchomienie: python3 -m unittest discover -s infrastruktura/monitoring -p 'test
 
 import datetime
 import importlib.util
+import json
 import os
 import tempfile
 import unittest
@@ -90,6 +91,139 @@ class TestKontroliPoczty(unittest.TestCase):
         self.assertIn("1 raz(y)", wynik["poczta-formularzy"])
 
 
+class TestKontroliGeneratora(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.latki = [mock.patch.object(A, "STAN", self.tmp.name)]
+        for latka in self.latki:
+            latka.start()
+
+    def tearDown(self):
+        mock.patch.stopall()
+        A.PROBA = False
+        self.tmp.cleanup()
+
+    def uruchom(self, kod=200, bledy=0, czas_pracy=100, sekret=True, ok=True, tresc=None):
+        stan = {"ok": ok, "czas_pracy_s": czas_pracy, "licznik": {"pismo": 3, "raport": 5, "bledy": bledy},
+                "sekret_ustawiony": sekret}
+        sprawy = []
+        with mock.patch.object(A, "pobierz", return_value=(kod, json.dumps(stan) if tresc is None else tresc)) as zapytanie:
+            A.kontrola_generatora(sprawy)
+        zapytanie.assert_called_once()
+        self.assertEqual(zapytanie.call_args[0][0], "http://127.0.0.1:3500/stan")
+        return dict(sprawy)
+
+    def test_sprawny_generator_bez_uwag(self):
+        self.assertEqual(self.uruchom(), {})
+        self.assertEqual(self.uruchom(bledy=0, czas_pracy=400), {})
+
+    def test_brak_odpowiedzi_albo_zly_stan(self):
+        self.assertIn("HTTP 503", self.uruchom(kod=503, tresc="")["generator-pdf"])
+        self.assertIn("brak odpowiedzi", self.uruchom(kod=0, tresc="Connection refused")["generator-pdf"])
+        self.assertIn("generator-pdf", self.uruchom(ok=False))
+        self.assertIn("generator-pdf", self.uruchom(tresc="to nie json"))
+
+    def test_brak_sekretu(self):
+        self.assertIn("generator-pdf-sekret", self.uruchom(sekret=False))
+
+    def test_nowe_bledy_skladu_od_ostatniej_kontroli(self):
+        self.assertEqual(self.uruchom(bledy=2, czas_pracy=100), {})
+        self.assertEqual(self.uruchom(bledy=2, czas_pracy=1000), {})
+        wynik = self.uruchom(bledy=5, czas_pracy=2000)
+        self.assertIn("3 błąd(ów) składu", wynik["generator-pdf-bledy"])
+        self.assertEqual(self.uruchom(bledy=5, czas_pracy=3000), {})
+
+    def test_restart_generatora_liczy_bledy_od_zera(self):
+        self.uruchom(bledy=7, czas_pracy=5000)
+        self.assertIn("1 błąd(ów)", self.uruchom(bledy=1, czas_pracy=60)["generator-pdf-bledy"])
+        self.assertEqual(self.uruchom(bledy=0, czas_pracy=10), {})
+
+    def test_proba_nie_zapisuje_stanu(self):
+        A.PROBA = True
+        self.uruchom(bledy=4)
+        self.assertEqual(os.listdir(self.tmp.name), [])
+
+
+class TestKontroliLimitowKont(unittest.TestCase):
+    def konto(self, nazwa, karencja_s=0, powod="", rezerwa=False):
+        return {"konto": nazwa, "rezerwa": rezerwa, "karencja_s": karencja_s, "powod": powod if karencja_s else "", "biegi": 0}
+
+    def uruchom(self, profile, kod=200, tresc=None):
+        sprawy = []
+        with mock.patch.object(A, "pobierz", return_value=(kod, json.dumps({"profile": profile}) if tresc is None else tresc)) as zapytanie:
+            A.kontrola_limitow_kont(sprawy)
+        self.assertEqual(zapytanie.call_args[0][0], "http://127.0.0.1:8792/stan")
+        return dict(sprawy)
+
+    def cztery(self, wyczerpane):
+        return [self.konto(n, 7380 if i < wyczerpane else 0, "limit") for i, n in enumerate("abcd")]
+
+    def test_mniej_niz_polowa_i_polowa_kont_bez_alarmu(self):
+        self.assertEqual(self.uruchom(self.cztery(0)), {})
+        self.assertEqual(self.uruchom(self.cztery(1)), {})
+        self.assertEqual(self.uruchom(self.cztery(2)), {})
+
+    def test_wiekszosc_kont_na_karencji_to_alarm_z_powodem_i_czasem_resetu(self):
+        profile = self.cztery(3)
+        profile[1] = self.konto("b", 90 * 60, "konto")
+        wynik = self.uruchom(profile)
+        self.assertEqual(list(wynik), ["konta-limity"])
+        self.assertIn("3 z 4 kont", wynik["konta-limity"])
+        self.assertIn("a (limit użycia, jeszcze 2 h 3 min)", wynik["konta-limity"])
+        self.assertIn("b (odmowa konta, jeszcze 1 h 30 min)", wynik["konta-limity"])
+        self.assertNotIn("d (", wynik["konta-limity"])
+
+    def test_wszystkie_konta_wyczerpane_to_osobny_alarm(self):
+        wynik = self.uruchom(self.cztery(4))
+        self.assertEqual(list(wynik), ["konta-limity-wszystkie"])
+        self.assertIn("Wszystkie 4 konta", wynik["konta-limity-wszystkie"])
+
+    def test_rezerwa_nie_liczy_sie_do_wiekszosci(self):
+        profile = self.cztery(2) + [self.konto("rez", 600, "limit", rezerwa=True), self.konto("rez2", 600, "limit", rezerwa=True)]
+        self.assertEqual(self.uruchom(profile), {})
+
+    def test_brak_odpowiedzi_silnika_nie_jest_alarmem_limitow(self):
+        self.assertEqual(self.uruchom([], kod=0, tresc="Connection refused"), {})
+        self.assertEqual(self.uruchom([]), {})
+
+    def test_czas_pl(self):
+        self.assertEqual([A.czas_pl(s) for s in (5, 59 * 60, 3600, 7380)], ["1 min", "59 min", "1 h 0 min", "2 h 3 min"])
+
+
+class TestKontroliDziennikaWorkera(unittest.TestCase):
+    def uruchom(self, kod=200, podsumowanie=None, tresc=None):
+        sprawy = []
+        odpowiedz = json.dumps({"ok": True, "podsumowanie": podsumowanie or []}) if tresc is None else tresc
+        with mock.patch.object(A, "pobierz", return_value=(kod, odpowiedz)) as zapytanie, \
+             mock.patch.object(A, "sekret_workera", return_value="x"):
+            A.kontrola_dziennika_workera(sprawy, TERAZ_MS)
+        adres = zapytanie.call_args[0][0]
+        self.assertIn("/internal/dziennik?podsumowanie=1&poziom=error&od=" + str(TERAZ_MS - 3600_000), adres)
+        return dict(sprawy)
+
+    def test_kilka_bledow_bez_alarmu(self):
+        self.assertEqual(self.uruchom(podsumowanie=[{"zdarzenie": "blad.http", "poziom": "error", "kod": "500", "n": 4}]), {})
+
+    def test_pieciu_bledow_serwera_to_alarm_z_podzialem(self):
+        wynik = self.uruchom(podsumowanie=[
+            {"zdarzenie": "blad.http", "poziom": "error", "kod": "500", "n": 3},
+            {"zdarzenie": "blad.wyjatek", "poziom": "error", "kod": "TypeError", "n": 2},
+            {"zdarzenie": "poczta.nieudana", "poziom": "error", "kod": "login", "n": 9},
+        ])
+        self.assertIn("5 błąd(ów) serwera", wynik["worker-bledy"])
+        self.assertIn("blad.http 500 ×3", wynik["worker-bledy"])
+        self.assertNotIn("poczta.nieudana", wynik["worker-bledy"])
+
+    def test_worker_bez_dziennika_to_nie_alarm(self):
+        self.assertEqual(self.uruchom(kod=404, tresc="{}"), {})
+
+    def test_inny_blad_odpowiedzi_to_blad_kontroli(self):
+        with self.assertRaisesRegex(RuntimeError, "HTTP 500"):
+            self.uruchom(kod=500, tresc="")
+        with self.assertRaisesRegex(RuntimeError, "brak odpowiedzi"):
+            self.uruchom(kod=0, tresc="timeout")
+
+
 class TestProby(unittest.TestCase):
     def test_proba_nie_wysyla_poczty_ani_nie_zapisuje_stanu(self):
         with tempfile.TemporaryDirectory() as stan, \
@@ -97,8 +231,9 @@ class TestProby(unittest.TestCase):
              mock.patch.object(A, "wyslij") as wyslij, \
              mock.patch("builtins.print"):
             for nazwa in ("kontrola_http", "kontrola_wyszukiwarki", "kontrola_uslug", "kontrola_wtyczki",
-                          "kontrola_dziennika", "kontrola_kont_cli", "kontrola_zasobow", "kontrola_systemu",
-                          "kontrola_spraw", "kontrola_poczty"):
+                          "kontrola_generatora", "kontrola_limitow_kont", "kontrola_dziennika", "kontrola_kont_cli",
+                          "kontrola_zasobow", "kontrola_systemu", "kontrola_spraw", "kontrola_dziennika_workera",
+                          "kontrola_poczty"):
                 mock.patch.object(A, nazwa, side_effect=lambda s: s.append(("x", "uwaga"))).start()
             try:
                 self.assertEqual(A.main(["--proba"]), 0)

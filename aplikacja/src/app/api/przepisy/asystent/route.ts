@@ -86,14 +86,18 @@ export async function POST(req: NextRequest) {
         znakowWejscia: zapytanie.length,
         znakowOdpowiedzi: wynik.odpowiedz?.length,
         stan,
+        pomiar: { model: wynik.model },
       });
       if (!wynik.ok || !wynik.odpowiedz) {
         return blad("asystent_niedostepny", "Asystent chwilowo niedostępny", 503);
       }
       return NextResponse.json({ ok: true, odpowiedz: wynik.odpowiedz });
     } catch {
-      await zapiszZuzycie(WYSZUKIWARKA, { trasa: "/api/przepisy/asystent", kod: "przekroczony_czas", czasMs: Date.now() - start, stan });
-      return blad("przekroczony_czas", "Asystent nie odpowiedział na czas", 504);
+      const czas = przerwijCli.signal.aborted;
+      await zapiszZuzycie(WYSZUKIWARKA, { trasa: "/api/przepisy/asystent", kod: czas ? "przekroczony_czas" : "cli_nieosiagalny", czasMs: Date.now() - start, stan });
+      return czas
+        ? blad("przekroczony_czas", "Asystent nie odpowiedział na czas", 504)
+        : blad("asystent_niedostepny", "Asystent chwilowo niedostępny", 503);
     } finally {
       clearTimeout(zegarCli);
     }

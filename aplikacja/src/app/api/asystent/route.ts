@@ -86,6 +86,7 @@ export async function POST(req: NextRequest) {
         znakowWejscia: pytanie.length,
         znakowOdpowiedzi: wynik.odpowiedz?.length,
         stan,
+        pomiar: { model: wynik.model },
       });
       if (!wynik.ok || !wynik.odpowiedz) {
         const status = wynik.kod === "przekroczony_czas" ? 504 : 503;
@@ -93,8 +94,11 @@ export async function POST(req: NextRequest) {
       }
       return NextResponse.json({ ok: true, odpowiedz: wynik.odpowiedz });
     } catch {
-      await zapiszZuzycie(ANALIZA, { trasa: "/api/asystent", kod: "przekroczony_czas", czasMs: Date.now() - start, stan });
-      return NextResponse.json({ ok: false, error: "Asystent nie odpowiedział na czas" }, { status: 504 });
+      const czas = przerwijCli.signal.aborted;
+      await zapiszZuzycie(ANALIZA, { trasa: "/api/asystent", kod: czas ? "przekroczony_czas" : "cli_nieosiagalny", czasMs: Date.now() - start, stan });
+      return czas
+        ? NextResponse.json({ ok: false, error: "Asystent nie odpowiedział na czas" }, { status: 504 })
+        : NextResponse.json({ ok: false, error: "Asystent chwilowo niedostępny" }, { status: 503 });
     } finally {
       clearTimeout(zegarCli);
     }

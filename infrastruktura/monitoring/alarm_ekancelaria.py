@@ -19,7 +19,7 @@ from email.message import EmailMessage
 
 STAN = "/var/lib/ekancelaria-alarm"
 NADAWCA = "noreply@danaco-group.pl"
-ODBIORCA = "dnaharnowicz@danaco-group.pl"
+ODBIORCA = os.environ.get("ALARM_ODBIORCA", "support@e-kancelaria.app")
 HASLO_NADAWCY = "/etc/danaco/danaco-hotmail/noreply.haslo"
 CISZA_S = 6 * 3600
 PROG_CERT_DNI = 21

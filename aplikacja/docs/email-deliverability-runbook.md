@@ -11,7 +11,7 @@
 | Rekord | Wartość | Status |
 |---|---|---|
 | **SPF** (`e-kancelaria.app` TXT) | `v=spf1 include:_spf.mx.cloudflare.net ~all` | 🔴 **Brak Resend** |
-| **DMARC** (`_dmarc.e-kancelaria.app` TXT) | `v=DMARC1; p=none; rua=mailto:dnaharnowicz@naharnowicz.com.pl` | 🟡 monitor-only |
+| **DMARC** (`_dmarc.e-kancelaria.app` TXT) | `v=DMARC1; p=none; rua=mailto:[adres raportów DMARC]` | 🟡 monitor-only |
 | **DKIM Resend** (`resend._domainkey...` TXT) | Wpisany, klucz publiczny RSA-1024 | ✅ OK |
 
 **Diagnoza:** SPF nie autoryzuje Resend (główny dostawca emaili transakcyjnych dla naszego Workera).
@@ -65,14 +65,14 @@ Wyślij testowy email przez Resend (np. demo-link na własny Gmail) i sprawdź w
 ### Krok 4 — Podnieś DMARC z `p=none` do `p=quarantine`
 
 Po 7-14 dniach obserwacji DMARC reports (dostajesz je na
-`dnaharnowicz@naharnowicz.com.pl`), jeśli widzisz że:
+`[adres raportów DMARC]`), jeśli widzisz że:
 - 100% legitimate maili dostaje SPF/DKIM pass
 - Wszystkie 3rd party (Stripe, GSC etc.) są autoryzowane przez SPF lub
   alignmentem DKIM
 
 **Zaktualizuj DMARC TXT:**
 ```
-v=DMARC1; p=quarantine; pct=25; rua=mailto:dnaharnowicz@naharnowicz.com.pl; sp=quarantine; adkim=r; aspf=r;
+v=DMARC1; p=quarantine; pct=25; rua=mailto:[adres raportów DMARC]; sp=quarantine; adkim=r; aspf=r;
 ```
 
 Co znaczy:
@@ -83,7 +83,7 @@ Co znaczy:
 ### Krok 5 — Pełna kwarantanna po kolejnych 14 dniach
 
 ```
-v=DMARC1; p=quarantine; pct=100; rua=mailto:dnaharnowicz@naharnowicz.com.pl; sp=quarantine; adkim=r; aspf=r;
+v=DMARC1; p=quarantine; pct=100; rua=mailto:[adres raportów DMARC]; sp=quarantine; adkim=r; aspf=r;
 ```
 
 ### Krok 6 — `p=reject` (cel docelowy)
@@ -91,7 +91,7 @@ v=DMARC1; p=quarantine; pct=100; rua=mailto:dnaharnowicz@naharnowicz.com.pl; sp=
 Dopiero po 30+ dniach `p=quarantine` na 100% i ZERO regresji:
 
 ```
-v=DMARC1; p=reject; rua=mailto:dnaharnowicz@naharnowicz.com.pl; sp=reject; adkim=r; aspf=r;
+v=DMARC1; p=reject; rua=mailto:[adres raportów DMARC]; sp=reject; adkim=r; aspf=r;
 ```
 
 ---
@@ -124,7 +124,7 @@ subskrybentów.
 
 ### DMARC Aggregate Reports
 
-Reports trafiają na `dnaharnowicz@naharnowicz.com.pl` jako XML.
+Reports trafiają na `[adres raportów DMARC]` jako XML.
 **Tooling:**
 - [Postmark DMARC Digests](https://dmarc.postmarkapp.com) — free, weekly digest
 - [Dmarcian](https://dmarcian.com) — bardziej zaawansowane, free do 100 domen

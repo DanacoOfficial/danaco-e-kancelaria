@@ -31,7 +31,7 @@ export async function powiadomOWyniku(caseId: string, env: Env): Promise<void> {
 const KOMUNIKAT_NIEPOWODZENIA =
   "Analiza nie zakończyła się powodzeniem. Wysłaliśmy Ci e-mail z dalszymi krokami; " +
   "możesz też napisać na support@e-kancelaria.app — przysługuje Ci pełny zwrot.";
-const OPERATOR_DOMYSLNY = "dnaharnowicz@danaco-group.pl";
+const OPERATOR_DOMYSLNY = "support@e-kancelaria.app";
 
 /**
  * Ostateczne niepowodzenie sprawy: status 'error', mail do klienta z dalszym

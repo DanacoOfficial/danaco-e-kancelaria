@@ -757,7 +757,25 @@ UKRYTE_W_PIASKOWNICY = (
     "/danaco-projects", "/danaco-services", "/danaco-user", "/danaco-cloud", "/danaco-trash",
     "/danaco-cache", "/danaco-config", "/danaco-mail", "/danaco-server",
 )
-ODCZYT_W_PIASKOWNICY = ("/danaco-services/claude-code", "/run/systemd/resolve")
+ODCZYT_W_PIASKOWNICY = ("/danaco-services/claude-code", "/danaco-server/danaco-services/claude-code", "/run/systemd/resolve")
+
+
+def katalogi_cli(polecenie: str = "claude") -> list[str]:
+    """Katalogi całego łańcucha dowiązań polecenia CLI (np. /usr/local/bin/claude → …/bin/claude-uslugi → wersje/…).
+    Ukryte katalogi piaskownicy zasłaniały cel dowiązania po zmianie układu serwera 07.10.2026 (bwrap: execvp claude)."""
+    sciezka = shutil.which(polecenie, path=os.environ.get("PATH", "/usr/local/bin:/usr/bin:/bin"))
+    katalogi: list[str] = []
+    for _ in range(10):
+        if not sciezka:
+            break
+        katalog = os.path.dirname(os.path.abspath(sciezka))
+        if katalog not in katalogi:
+            katalogi.append(katalog)
+        if not os.path.islink(sciezka):
+            break
+        cel = os.readlink(sciezka)
+        sciezka = cel if os.path.isabs(cel) else os.path.normpath(os.path.join(katalog, cel))
+    return katalogi
 # Zmienne przekazywane procesowi CLI. Reszta srodowiska uslugi (SILNIK_SEKRET,
 # SILNIK_SMTP_HASLO) nie trafia do modelu ani do skryptow wtyczki.
 ZMIENNE_CLI = ("PATH", "LANG", "LC_ALL", "LC_CTYPE", "TZ", "PYTHONUNBUFFERED")
@@ -816,7 +834,7 @@ def polecenie_w_piaskownicy(polecenie: list, profil: str, katalog: str = "",
         # Dowiązanie (np. /danaco-cache -> /danaco-server/...) nie przyjmie tmpfs; jego cel jest ukryty osobno.
         if os.path.isdir(sciezka) and not os.path.islink(sciezka):
             w += ["--tmpfs", sciezka]
-    for sciezka in ODCZYT_W_PIASKOWNICY:
+    for sciezka in ODCZYT_W_PIASKOWNICY + tuple(katalogi_cli()):
         w += ["--ro-bind-try", sciezka, sciezka]
     for sciezka in (KATALOG, WTYCZKA, os.path.dirname(os.path.dirname(PY_WTYCZKI)), MCP_KONFIGURACJA):
         if sciezka and os.path.exists(sciezka):

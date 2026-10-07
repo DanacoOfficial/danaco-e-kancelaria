@@ -32,6 +32,7 @@ ETAPY = (
     ("ratio", "subsumpcje"),
     ("wzmocnienia_lex", "wzmocnienia"),
     ("rekomendacja", "rekomendacja_strategiczna"),
+    ("contra", "kontrargumenty"),
     ("strategia", "strategia_pelna"),
     ("draft", "draft_pisma"),
     ("audit", "audit_wynik"),

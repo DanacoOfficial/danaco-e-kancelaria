@@ -1,0 +1,140 @@
+"""Testy zakresu pakietów, scalania przebiegów i kontroli kompletności wyniku."""
+
+import os
+import sys
+import unittest
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+import pakiety  # noqa: E402
+
+
+def _wynik(warstwy=(), **pola):
+    return {"findings": [], "action": {"title": "Złóż sprzeciw", "description": "x"},
+            "layers": [{"name": n, "items": [f"{n} {i}" for i in range(ile)]} for n, ile in warstwy],
+            "rulings": [], **pola}
+
+
+class ZakresPakietow(unittest.TestCase):
+    def test_pakiety_rozne(self):
+        elementy = {p: set(pakiety.zakres({"plan": p}).elementy) for p in pakiety.PLANY}
+        self.assertLess(elementy["basic"], elementy["standard"])
+        self.assertLess(elementy["standard"], elementy["pro"] | elementy["standard"])
+        self.assertIn("warianty", elementy["standard"])
+        self.assertNotIn("warianty", elementy["basic"])
+        self.assertIn("linia", elementy["enterprise"])
+        self.assertNotIn("pismo", elementy["enterprise"])
+        self.assertIn("pismo", elementy["pro"])
+        self.assertTrue({"mapa", "karta", "pytania_sedziego", "prognoza", "pismo", "linia"} <= elementy["pakiet-sprawy"])
+        self.assertEqual(elementy["konsultacja-ekspercka"], elementy["pakiet-sprawy"])
+
+    def test_wersja_pelna_zastepuje_zarys(self):
+        e = pakiety.zakres({"plan": "pakiet-sprawy"}).elementy
+        self.assertIn("ofensywne_pelne", e)
+        self.assertNotIn("ofensywne_zarys", e)
+        self.assertIn("dekonstrukcja_poglebiona", e)
+        self.assertNotIn("dekonstrukcja", e)
+
+    def test_drugi_przebieg_i_priorytet(self):
+        self.assertFalse(pakiety.zakres({"plan": "basic"}).drugi_przebieg)
+        self.assertTrue(pakiety.zakres({"plan": "pro"}).drugi_przebieg)
+        self.assertTrue(pakiety.zakres({"plan": "basic", "dodatki": ["lex-boost"]}).drugi_przebieg)
+        self.assertTrue(pakiety.zakres({"plan": "pakiet-sprawy"}).priorytet)
+        self.assertTrue(pakiety.zakres({"plan": "konsultacja-ekspercka"}).priorytet)
+        for p in ("basic", "standard", "pro", "enterprise"):
+            self.assertFalse(pakiety.zakres({"plan": p}).priorytet, p)
+
+    def test_dodatki_tylko_dozwolone(self):
+        # Lex Boost+ nie jest dostępny dla Analizy (basic); Lex Boost nie dla Enterprise.
+        self.assertEqual(pakiety.zakres({"plan": "basic", "dodatki": ["lex-boost-plus"]}).dodatki, ())
+        self.assertEqual(pakiety.zakres({"plan": "enterprise", "dodatki": ["lex-boost"]}).dodatki, ())
+        z = pakiety.zakres({"plan": "standard", "dodatki": ["lex-boost-plus"]})
+        self.assertEqual(set(z.dodatki), {"lex-boost-plus", "lex-boost"})
+        self.assertTrue(z.glebokosc_max)
+        self.assertTrue({"taktyka", "kolejnosc_dowodow", "pytania_sedziego"} <= set(z.elementy))
+
+    def test_lex_boost_plus_nie_daje_pisma(self):
+        self.assertFalse(pakiety.zakres({"plan": "standard", "dodatki": ["lex-boost-plus"]}).z_pismem)
+
+    def test_nieznany_plan_to_basic(self):
+        self.assertEqual(pakiety.zakres({"plan": "xyz"}).plan, "basic")
+
+    def test_dokupienie_i_rozbudowa(self):
+        z = pakiety.zakres({"plan": "lex-boost", "rodzic": {"plan": "pro", "dodatki": []}})
+        self.assertEqual(z.plan, "pro")
+        self.assertIn("lex-boost", z.dodatki)
+        r = pakiety.zakres({"plan": "rozbudowa-analizy", "rodzic": {"plan": "pakiet-sprawy"}})
+        self.assertTrue(r.rozbudowa)
+        self.assertFalse(r.priorytet)
+        self.assertIn("rozbudowa", r.elementy)
+        self.assertIn("mapa", r.elementy)
+
+    def test_polecenie_zawiera_elementy(self):
+        tekst = "\n".join(pakiety.polecenie_zakresu(pakiety.zakres({"plan": "pakiet-sprawy"})))
+        self.assertIn("DOKŁADNIE 21", tekst)
+        self.assertIn("Warianty strategii A / B / C", tekst)
+        tekst_basic = "\n".join(pakiety.polecenie_zakresu(pakiety.zakres({"plan": "basic"})))
+        self.assertIn("`pismo` ma wartość null", tekst_basic)
+
+
+class KontrolaWyniku(unittest.TestCase):
+    def test_braki_i_uzupelnienie(self):
+        z = pakiety.zakres({"plan": "standard"})
+        wynik = _wynik([("Trzy przebiegi analizy", 3), ("Diagnostyka 7 warstw", 7), ("Oś chronologiczna", 2),
+                        ("Podstawa prawna", 2)])
+        braki = pakiety.braki(wynik, z)
+        self.assertIn("warianty", braki)
+        self.assertIn("dekonstrukcja", braki)
+        dodatek = _wynik([("Warianty strategii A/B/C", 3)])
+        uzup = pakiety.uzupelnij(wynik, dodatek, braki)
+        self.assertNotIn("warianty", pakiety.braki(uzup, z))
+
+    def test_skrocona_nazwa_warstwy(self):
+        z = pakiety.zakres({"plan": "enterprise"})
+        w = _wynik([("Dekonstrukcja stanowiska przeciwnika", 3)])
+        self.assertNotIn("dekonstrukcja_poglebiona", pakiety.braki(w, z))
+        self.assertIn("podstawy", pakiety.braki(_wynik([("Podstawy", 1)]), z))
+
+    def test_mapa_21_sekcji(self):
+        z = pakiety.zakres({"plan": "pakiet-sprawy"})
+        niepelna = {"sekcje": [{"tytul": t, "pozycje": ["x"]} for t in pakiety.SEKCJE_MAPY[:20]]}
+        self.assertIn("mapa", pakiety.braki(_wynik(mapa_sprawy=niepelna), z))
+        pelna = {"sekcje": [{"tytul": t, "pozycje": ["x"]} for t in reversed(pakiety.SEKCJE_MAPY)]}
+        uporzadkowana = pakiety.uporzadkuj_mape(pelna)
+        self.assertEqual([s["numer"] for s in uporzadkowana["sekcje"]], list(range(1, 22)))
+        self.assertEqual(uporzadkowana["sekcje"][0]["tytul"], "Nagłówek sprawy")
+        self.assertNotIn("mapa", pakiety.braki(_wynik(mapa_sprawy=uporzadkowana), z))
+
+    def test_pismo_wymagane_w_pro(self):
+        z = pakiety.zakres({"plan": "pro"})
+        self.assertIn("pismo", pakiety.braki(_wynik(pismo=None), z))
+        self.assertNotIn("pismo", pakiety.braki(_wynik(pismo={"petitum": "a", "uzasadnienie": "b"}), z))
+
+
+class ScalaniePrzebiegow(unittest.TestCase):
+    def test_scalanie(self):
+        p1 = {"findings": [{"number": "I", "legalBasis": "art. 505 § 1 KPC", "description": "termin"},
+                           {"number": "II", "legalBasis": "art. 117 KC", "description": "przedawnienie"}],
+              "action": {"title": "Sprzeciw"}, "layers": [{"name": "Strategia", "items": ["A"]}],
+              "rulings": [{"signature": "III CZP 1/20", "relevance": "x"}]}
+        p2 = {"findings": [{"number": "I", "legalBasis": "Art. 505 §1 kpc", "description": "termin 14 dni"},
+                           {"number": "II", "legalBasis": "art. 6 KC", "description": "ciężar dowodu"}],
+              "action": {"title": "Sprzeciw"}, "layers": [],
+              "rulings": [{"signature": "III CZP 1/20", "relevance": "x"}, {"signature": "I CSK 5/19", "relevance": "y"}]}
+        w = pakiety.scal_przebiegi(p1, p2)
+        self.assertEqual([f["number"] for f in w["findings"]], ["I", "II", "III"])
+        self.assertEqual(w["findings"][2]["legalBasis"], "art. 6 KC")
+        self.assertEqual(len(w["rulings"]), 2)
+        warstwa = [l for l in w["layers"] if l["name"] == pakiety.NAZWA_DRUGIEGO][0]
+        tekst = "\n".join(warstwa["items"])
+        self.assertIn("Potwierdzone w obu przebiegach: art. 505 § 1 KPC", tekst)
+        self.assertIn("I CSK 5/19", tekst)
+        self.assertIn("bez potwierdzenia w drugim", tekst)
+
+    def test_bez_drugiego(self):
+        p1 = _wynik()
+        self.assertEqual(pakiety.scal_przebiegi(p1, None), p1)
+
+
+if __name__ == "__main__":
+    unittest.main()

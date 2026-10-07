@@ -92,7 +92,7 @@ const organizationSchema = {
   "@id": "https://e-kancelaria.app/#organizacja",
   name: "e-kancelaria.app",
   alternateName: "e-kancelaria",
-  description: "e-kancelaria.app — elektroniczna kancelaria pomocy prawnej online: analiza sprawy, strategia i gotowe pisma procesowe.",
+  description: "e-kancelaria.app — kancelaria pomocy prawnej online: analiza sprawy, strategia i gotowe pisma procesowe.",
   legalName: "Danaco Holding Group sp. z o.o.",
   url: "https://e-kancelaria.app",
   logo: {

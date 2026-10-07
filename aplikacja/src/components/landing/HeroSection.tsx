@@ -26,15 +26,15 @@ export default function HeroSection() {
         {/* Content — aligned with navbar logo (same max-w and px) */}
         <div className="relative w-full max-w-[var(--container-wide)] mx-auto px-6 pt-16 pb-12 md:pt-20 md:pb-16 flex-1 flex flex-col justify-center">
           <div className="max-w-full lg:max-w-[72%]">
-            {/* Jedyny H1 strony: widoczna nazwa marki i rodzaj usługi (SEO-N2, SEO-N1). „Elektroniczna kancelaria” to
-                fraza markowa, dla której Google pokazywał /regulamin (GSC 07.10.2026: 144 wyświetlenia). */}
+            {/* Jedyny H1 strony: widoczna nazwa marki i rodzaj usługi (SEO-N2, SEO-N1).
+                Wcześniej był tu ukryty (sr-only) H1 z frazami, inny niż widoczny nagłówek. */}
             <h1 className="mb-14">
               <span className="block mb-3 mt-2 text-2xl md:text-[2.25rem] font-bold font-display">
                 <span className="text-[var(--color-brand-400)]">e-kancelaria</span>
                 <span className="text-[var(--color-brand-gold)]">.app</span>
               </span>
               <span className="block text-sm md:text-[1.2rem] font-semibold uppercase tracking-[0.08em] text-[var(--color-brand-gold)]">
-                Elektroniczna kancelaria pomocy prawnej online
+                Kancelaria pomocy prawnej online
               </span>
             </h1>
 

@@ -46,6 +46,19 @@ drugi przebieg (Gotowe pismo, Pakiet Sprawy, Lex Boost, Lex Boost+), najwyższa 
    ponad limit (`silnik/kolejka.py`, `SILNIK_REZERWA_PRIORYTETU`, 1) oraz `SILNIK_TRYB_PRIORYTETU=rownolegly`:
    części wyniku (`pakiety.CZESCI_PRIORYTETU`) i drugi przebieg liczone naraz na najmniej zajętych kontach,
    każda część najwyżej `SILNIK_LIMIT_PRIORYTET` (420 s); czasy części w `_meta.priorytet`.
+
+## Nagłówek sprawy i dane stron (od 07.10.2026)
+Wynik KAŻDEGO pakietu (basic, standard, pro, enterprise, Pakiet Sprawy, konsultacja, dokupienia, tryb priorytetowy) ma pole
+`sprawa` — dziewięć kluczy zawsze obecnych: `sad`, `wydzial`, `adres_sadu`, `sygnatura`, `termin`, `wartosc_sporu`,
+`strona_klienta` i `strona_przeciwna` ({`rola`, `nazwa`, `adres`}), `rodzaj_postepowania`; wartość nieznana to `null`.
+`silnik/sprawa.py` (bez zależności od serwera): `normalizuj` zostawia wartość tylko wtedy, gdy przechodzi kontrolę —
+sygnatura i kwota muszą występować w materiale klienta (opis, dane stron, tekst akt), opis zamiast nazwy strony
+(„firma windykacyjna”) i treść zastępcza („brak”, „[…]”) wypadają, adres sądu wymaga kodu pocztowego z miastem zgodnym
+z nazwą sądu albo obecności w materiale; odrzucone pola wymienia `_meta.sprawa_odrzucone`. Element `naglowek` jest w
+zakresie pakietu (`pakiety.E`), więc brak nagłówka w wyniku uruchamia bieg uzupełniający.
+Zlecenie może nieść `dane_stron` (imię i nazwisko, adres, strona przeciwna, sygnatura) — dane klienta mają pierwszeństwo
+przed wynikiem modelu. PESEL i obce klucze są usuwane przy przyjęciu zlecenia: PESEL trafia tylko do generatora PDF.
+
 Testy: `cd silnik && python3 -m unittest discover -s testy`.
 
 ## Izolacja biegu CLI (od 07.10.2026, BEZ-1)

@@ -283,6 +283,23 @@ class TestSerweraHttp(CzystyStan):
             self.assertEqual(kod, oczekiwany)
             self.assertEqual(dane["sprawa_id"], f"k-{oczekiwany}")
 
+    def test_pesel_z_danych_stron_nie_wchodzi_do_biegu(self):
+        widziane = []
+
+        def bieg(dane):
+            widziane.append(json.dumps(dane, ensure_ascii=False))
+            return {"ok": True, "wynik": {"findings": []}}
+
+        ladunek = {"sprawa_id": "dane-stron", "kategoria": "x", "dane_stron": {
+            "klient": {"imie_nazwisko": "Jan Kowalski", "pesel": "44051401359", "obce": "x"}, "sygnatura": "I C 1/26"}}
+        with mock.patch.object(S, "uruchom_pakiet", side_effect=bieg), mock.patch.object(S, "zapisz_wynik") as zapis:
+            kod, _ = self.zapytaj("POST", "/analiza", ladunek)
+        self.assertEqual(kod, 200)
+        self.assertIn("Jan Kowalski", widziane[0])
+        self.assertNotIn("44051401359", widziane[0])
+        self.assertNotIn("obce", widziane[0])
+        self.assertNotIn("44051401359", json.dumps(zapis.call_args[0][1], ensure_ascii=False))
+
     def test_scalanie_zlecen_tej_samej_sprawy_i_kolejka(self):
         """Zlecenia A, A, B, C przy dwóch slotach: trzy biegi, drugie A dostaje wynik pierwszego."""
         start = queue.Queue()

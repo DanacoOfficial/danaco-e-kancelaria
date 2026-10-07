@@ -18,6 +18,8 @@ import {
   articleSchema,
 } from "@/lib/schema";
 import { precedensy, precedensyBySlug } from "@/data/precedensy";
+import { poradnikiPrecedensu } from "@/data/powiazania-tresci";
+import PowiazaneTresci from "@/components/seo/PowiazaneTresci";
 import { ParagraphIcon, StampIcon, JusticeIcon } from "@/components/icons/LegalIcons";
 
 export const dynamicParams = false;
@@ -363,6 +365,12 @@ export default async function PrecedensPage({ params }: PageProps) {
                     </ul>
                   </div>
                 )}
+
+                <PowiazaneTresci
+                  naglowek="Poradniki powołujące to orzeczenie"
+                  odsylacze={poradnikiPrecedensu(p.slug)}
+                  className="bg-[var(--color-bg-surface)]"
+                />
 
                 {/* Back to library */}
                 <Link

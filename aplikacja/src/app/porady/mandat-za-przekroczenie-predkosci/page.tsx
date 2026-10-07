@@ -23,7 +23,7 @@ import SekcjaFaq from "@/components/seo/SekcjaFaq";
 export const metadata: Metadata = {
   title: "Mandat za prędkość — przyjąć czy odmówić?",
   description:
-    "Mandat za prędkość 2026 — kiedy odmówić, kiedy przyjąć. Zasady nakładania mandatu, punkty karne, sprawa w sądzie. Poznaj obowiązujące prawo i podejmij świadomą decyzję.",
+    "Mandat za prędkość 2026: kiedy odmówić, a kiedy przyjąć. Zasady nakładania mandatu, punkty karne i sprawa w sądzie według obowiązujących przepisów.",
   keywords: [
     "mandat za przekroczenie prędkości",
     "przyjąć mandat czy nie",

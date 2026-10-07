@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Search, ArrowRight } from "lucide-react";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
+import BreadcrumbJsonLd from "@/components/seo/BreadcrumbJsonLd";
 import { AKTY_PRZEPISOW, adresArtykulu, numerCzytelny } from "@/data/przepisy";
 import { kontekstArtykulu } from "@/data/przepisy-kontekst";
 
@@ -25,6 +26,7 @@ export const metadata: Metadata = {
 export default function PrzepisyHub() {
   return (
     <>
+      <BreadcrumbJsonLd elementy={[{ name: "Przepisy", url: "/przepisy" }]} />
       <Navbar />
       <main id="main-content" tabIndex={-1} className="min-h-dvh bg-[var(--color-bg)] px-4 pt-28 pb-20">
         <div className="max-w-4xl mx-auto">

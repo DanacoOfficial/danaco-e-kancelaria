@@ -18,6 +18,7 @@ export const metadata: Metadata = {
     siteName: "e-kancelaria.app",
     locale: "pl_PL",
     type: "website",
+    images: [{ url: "https://e-kancelaria.app/og-image.png", width: 1200, height: 630, alt: "Repozytorium instytucji — e-kancelaria.app" }],
   },
 };
 

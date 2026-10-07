@@ -5,6 +5,7 @@ Klucz konta usługi leży na danaco-nexus i jest czytany przez ssh w pamięci; n
 Moduł używają: gsc-audyt.py (pełny audyt), gsc-kontrola-cykliczna.py (pomiar po wdrożeniu) i kolejka-indeksacji.py.
 """
 import json
+import os
 import re
 import subprocess
 import time
@@ -12,6 +13,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
+from datetime import date
 
 import jwt  # PyJWT
 
@@ -180,3 +182,59 @@ def zapytanie_skutecznosci(T, od, do, wymiary, limit=25000, typ="web", filtr=Non
 def mapy_witryny(T):
     q = urllib.parse.quote(WITRYNA, safe="")
     return wolaj(T, "GET", f"{API_WM}/sites/{q}/sitemaps")
+
+
+# ── Lista kontrolna zmian SEO: adresy zmienione w danej pracy i data jej wdrożenia ─────────────────────────────
+LISTA_KONTROLNA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "gsc-lista-kontrolna.tsv")
+WYDANIE_BIEZACE = "/danaco-projects/e-kancelaria-app/releases/current"
+
+
+def lista_kontrolna(plik=LISTA_KONTROLNA):
+    """Wiersze listy kontrolnej: [{zmiana, znacznik, adres, opis}] (pomija komentarze i nagłówek)."""
+    try:
+        linie = open(plik, encoding="utf-8").read().splitlines()
+    except FileNotFoundError:
+        return []
+    wiersze = [l.split("\t") for l in linie if l.strip() and not l.startswith("#")]
+    if not wiersze:
+        return []
+    naglowek, dane = wiersze[0], wiersze[1:]
+    return [dict(zip(naglowek, w)) for w in dane if len(w) >= len(naglowek)]
+
+
+def daty_wdrozen(lista, stan, wydanie=WYDANIE_BIEZACE):
+    """Uzupełnia `stan` (zmiana -> data RRRR-MM-DD) datą wydania, w którym pierwszy raz pojawił się znacznik zmiany.
+
+    Data pochodzi z pola `data` pliku WYDANIE bieżącego wydania; zmiana jeszcze niewdrożona nie dostaje daty."""
+    for zmiana, znacznik in {(w["zmiana"], w["znacznik"]) for w in lista}:
+        if zmiana in stan or not os.path.exists(os.path.join(wydanie, znacznik)):
+            continue
+        data = None
+        try:
+            for linia in open(os.path.join(wydanie, "WYDANIE"), encoding="utf-8"):
+                if linia.startswith("data="):
+                    data = linia[5:15]
+        except OSError:
+            pass
+        stan[zmiana] = data or time.strftime("%Y-%m-%d", time.gmtime())
+    return stan
+
+
+def podsumuj_liste(lista, wyniki, stan, dzien):
+    """Stan indeksacji adresów listy kontrolnej względem daty wdrożenia każdej zmiany."""
+    po_adresie = {w["u"].replace(BAZA, "") or "/": w for w in wyniki}
+    zmiany = {}
+    for w in lista:
+        z = zmiany.setdefault(w["zmiana"], {"wdrozono": stan.get(w["zmiana"]), "adresy": []})
+        r = po_adresie.get(w["adres"], {})
+        skan = (r.get("skan") or "")[:10]
+        z["adresy"].append({"adres": w["adres"], "kategoria": r.get("kategoria") or "blad", "skan": skan or None,
+                            "skan_po_wdrozeniu": bool(z["wdrozono"] and skan and skan >= z["wdrozono"]), "opis": w["opis"]})
+    for z in zmiany.values():
+        a = z["adresy"]
+        z["dni_od_wdrozenia"] = (dzien - date.fromisoformat(z["wdrozono"])).days if z["wdrozono"] else None
+        z["razem"] = len(a)
+        z["zaindeksowane"] = sum(1 for x in a if x["kategoria"] == "zaindeksowana")
+        z["zeskanowane_po_wdrozeniu"] = sum(1 for x in a if x["skan_po_wdrozeniu"])
+        z["kategorie"] = {k: sum(1 for x in a if x["kategoria"] == k) for k in sorted({x["kategoria"] for x in a})}
+    return zmiany

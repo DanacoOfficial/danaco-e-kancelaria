@@ -1,102 +1,85 @@
 #!/usr/bin/env python3
-"""Zgłoszenia do Google Search Console po wdrożeniu etapu 4 (uruchamia koordynator PO wdrożeniu).
+"""Zgłoszenia do Google Search Console po wdrożeniu witryny (uruchamia sesja wdrażająca PO przełączeniu wydania).
 
 Kolejno:
-  1. sprawdza na produkcji, że mapy i nowe strony odpowiadają 200 (bez tego nic nie zgłasza);
-  2. zgłasza ponownie sitemap-index.xml i segmenty 0–5 (nowy segment 5.xml = artykuły przepisów);
-  3. robi inspekcję URL strony głównej, /przepisy, 6 kodeksów i wszystkich artykułów z 5.xml
-     i zapisuje wynik (punkt odniesienia do porównań po 7, 14 i 28 dniach).
+  1. sprawdza na produkcji, że indeks map, wszystkie segmenty i każdy adres z map odpowiadają 200, a adresy z listy
+     kontrolnej (gsc-lista-kontrolna.tsv) 200 albo przekierowaniem trwałym (301/308); bez tego niczego nie zgłasza;
+  2. sprawdza, które zmiany z listy kontrolnej są w bieżącym wydaniu (plik `znacznik` w releases/current);
+  3. zgłasza ponownie sitemap-index.xml i wszystkie segmenty (PUT sitemaps; Google pobiera je ponownie);
+  4. robi inspekcję URL adresów z listy kontrolnej i zapisuje punkt odniesienia do porównań po 7, 14 i 28 dniach
+     (te same adresy mierzy codziennie gsc-kontrola-cykliczna.py).
 
-Klucz konta usługi czytany z danaco-nexus przez ssh, wartości nie są wypisywane.
+API nie ma „Poproś o zindeksowanie” dla zwykłych stron (Indexing API obejmuje tylko JobPosting i BroadcastEvent).
 Użycie:  python3 gsc-po-wdrozeniu.py [--bez-zgloszen] [--wynik plik.json]
-API nie ma „Poproś o zindeksowanie” — to robi się ręcznie w interfejsie GSC.
 """
-import argparse, json, re, subprocess, sys, time, urllib.error, urllib.parse, urllib.request
-from concurrent.futures import ThreadPoolExecutor
+import argparse
+import json
+import sys
+import urllib.error
+import urllib.parse
+import urllib.request
+from collections import Counter
 
-import jwt  # PyJWT
+import gsc_klient as g
 
-WITRYNA = "sc-domain:e-kancelaria.app"
-BAZA = "https://e-kancelaria.app"
-KLUCZ = "/danaco/uzytkownik/admin/.sekrety/danaco-nexus-b3032ef55523.json"
-
-
-def token():
-    d = json.loads(subprocess.check_output(["ssh", "danaco-nexus", f"cat {KLUCZ}"]))
-    teraz = int(time.time())
-    a = jwt.encode({"iss": d["client_email"], "scope": "https://www.googleapis.com/auth/webmasters",
-                    "aud": d["token_uri"], "iat": teraz, "exp": teraz + 3600}, d["private_key"], algorithm="RS256")
-    b = urllib.parse.urlencode({"grant_type": "urn:ietf:params:oauth:grant-type:jwt-bearer", "assertion": a}).encode()
-    return json.load(urllib.request.urlopen(d["token_uri"], b))["access_token"]
+ZAKRES_ZAPISU = "https://www.googleapis.com/auth/webmasters"
 
 
-def wolaj(T, metoda, url, cialo=None):
-    zad = urllib.request.Request(url, method=metoda, data=json.dumps(cialo).encode() if cialo is not None else None,
-                                 headers={"Authorization": "Bearer " + T, "Content-Type": "application/json"})
+def kod_bez_przekierowan(sciezka):
+    class Stop(urllib.request.HTTPRedirectHandler):
+        def redirect_request(self, *a, **k):
+            return None
+
+    zad = urllib.request.Request(g.BAZA + sciezka, headers={"User-Agent": "e-kancelaria-kontrola"})
     try:
-        with urllib.request.urlopen(zad, timeout=60) as r:
-            s = r.read().decode()
-            return r.status, (json.loads(s) if s else {})
+        with urllib.request.build_opener(Stop).open(zad, timeout=30) as r:
+            return r.status
     except urllib.error.HTTPError as e:
-        return e.code, e.read().decode()[:300]
-
-
-def pobierz(sciezka):
-    with urllib.request.urlopen(urllib.request.Request(BAZA + sciezka, headers={"User-Agent": "e-kancelaria-kontrola"}), timeout=30) as r:
-        return r.status, r.read().decode()
+        return e.code
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--bez-zgloszen", action="store_true", help="tylko inspekcja, bez ponownego zgłaszania map")
+    ap.add_argument("--bez-zgloszen", action="store_true", help="bez ponownego zgłaszania map (tylko kontrola i inspekcja)")
     ap.add_argument("--wynik", default="gsc-po-wdrozeniu.json")
     a = ap.parse_args()
 
-    # 1. Kontrola produkcji
-    _, indeks = pobierz("/sitemap-index.xml")
-    mapy = re.findall(r"<loc>([^<]+)</loc>", indeks)
-    if f"{BAZA}/sitemap/5.xml" not in mapy:
-        sys.exit("BŁĄD: w sitemap-index.xml nie ma sitemap/5.xml — wydanie etapu 4 nie jest wdrożone.")
-    adresy = []
+    mapy, adresy = g.adresy_z_map()
+    if not mapy:
+        sys.exit("BŁĄD: sitemap-index.xml nie zwrócił żadnej mapy.")
+    bledy = []
     for m in mapy:
-        st, xml = pobierz(m.replace(BAZA, ""))
+        st, _ = g.pobierz(m)
         if st != 200:
-            sys.exit(f"BŁĄD: {m} → {st}")
-        if m.endswith(("/4.xml", "/5.xml")):
-            adresy += re.findall(r"<loc>([^<]+)</loc>", xml)
-    adresy = [BAZA + "/"] + adresy
+            bledy.append(f"{m} → {st}")
     for u in adresy:
-        st, _ = pobierz(u.replace(BAZA, "") or "/")
+        st, _ = g.pobierz(u)
         if st != 200:
-            sys.exit(f"BŁĄD: {u} → {st}")
-    print(f"Produkcja: {len(mapy)} map, {len(adresy)} adresów do inspekcji, wszystkie 200.")
+            bledy.append(f"{u} → {st}")
+    lista = g.lista_kontrolna()
+    for w in lista:
+        st = kod_bez_przekierowan(w["adres"])
+        if st not in (200, 301, 308):
+            bledy.append(f"{w['adres']} (lista kontrolna) → {st}")
+    if bledy:
+        sys.exit("BŁĄD: produkcja nie jest gotowa do zgłoszenia:\n  " + "\n  ".join(bledy[:30]))
+    print(f"Produkcja: {len(mapy)} map, {len(adresy)} adresów z map i {len(lista)} adresów listy kontrolnej odpowiadają poprawnie.")
 
-    T = token()
-    q = urllib.parse.quote(WITRYNA, safe="")
+    wdrozone = g.daty_wdrozen(lista, {})
+    for zmiana in sorted({w["zmiana"] for w in lista}):
+        print(f"zmiana {zmiana}: " + (f"w bieżącym wydaniu (data wydania {wdrozone[zmiana]})" if zmiana in wdrozone else "BRAK w bieżącym wydaniu"))
 
-    # 2. Ponowne zgłoszenie map
+    T = g.token(ZAKRES_ZAPISU)
+    q = urllib.parse.quote(g.WITRYNA, safe="")
     if not a.bez_zgloszen:
-        for m in [f"{BAZA}/sitemap-index.xml"] + mapy:
-            st, _ = wolaj(T, "PUT", f"https://www.googleapis.com/webmasters/v3/sites/{q}/sitemaps/{urllib.parse.quote(m, safe='')}")
-            print(f"zgłoszenie {m}: {st}")
+        for m in [f"{g.BAZA}/sitemap-index.xml"] + mapy:
+            st, _ = g.wolaj(T, "PUT", f"{g.API_WM}/sites/{q}/sitemaps/{urllib.parse.quote(m, safe='')}")
+            print(f"zgłoszenie {m.replace(g.BAZA, '')}: {st}")
 
-    # 3. Inspekcja URL (limit API 2000/dzień, 600/min)
-    def jeden(u):
-        st, d = wolaj(T, "POST", "https://searchconsole.googleapis.com/v1/urlInspection/index:inspect",
-                      {"inspectionUrl": u, "siteUrl": WITRYNA, "languageCode": "pl"})
-        if st != 200:
-            return {"u": u, "blad": st}
-        i = d["inspectionResult"]["indexStatusResult"]
-        return {"u": u, "stan": i.get("coverageState"), "skan": i.get("lastCrawlTime"), "mapy": i.get("sitemap")}
-
-    with ThreadPoolExecutor(5) as ex:
-        wyniki = list(ex.map(jeden, adresy))
+    wyniki = g.inspekcje(T, sorted({g.BAZA + w["adres"] for w in lista}))
     json.dump(wyniki, open(a.wynik, "w"), ensure_ascii=False, indent=1)
-    licz = {}
-    for w in wyniki:
-        k = w.get("stan") or f"błąd {w.get('blad')}"
-        licz[k] = licz.get(k, 0) + 1
-    for k, v in sorted(licz.items(), key=lambda x: -x[1]):
+    licz = Counter(w.get("kategoria") or f"błąd {w.get('blad')}" for w in wyniki)
+    for k, v in licz.most_common():
         print(v, k)
     print(f"Wynik: {a.wynik}")
 

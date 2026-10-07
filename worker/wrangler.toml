@@ -45,7 +45,7 @@ OPERATOR_EMAIL = "dnaharnowicz@danaco-group.pl"
 crons = ["0 3 * * 1", "*/15 * * * *"]  # Każdy poniedziałek 03:00 UTC
 
 # SEKRETY — ustaw przez CLI, nie commituj wartości:
-# wrangler secret put STRIPE_WEBHOOK_SECRET
+# (STRIPE_WEBHOOK_SECRET nie jest używany przez Workera: podpis Stripe weryfikuje witryna w Next; sekret usunięty z Workera 07.10.2026)
 # wrangler secret put WORKER_SECRET
 # wrangler secret put ANTHROPIC_API_KEY
 #

@@ -1,0 +1,41 @@
+# Kontrakt komponentu DanacoSubsumpcja (silnik `generuj_warstwy.py` -> kontrakty.py).
+# Definiuje: tozsamosc agenta (agent/skill/runner), narzedzia MCP ktore komponent
+# smie wolac, oraz PROG/BRAMKI ktore musi spelnic (sekcja kontrakt/kontrakt_modulu).
+# NIE edytowac recznie wygenerowanych pochodnych — to jest zrodlo prawdy.
+komponent: DanacoSubsumpcja    # nazwa kanoniczna komponentu (CamelCase, klucz w rejestrze agentow)
+warstwa: etap                  # etap|modul|scenariusz|sterowanie — poziom w hierarchii kontraktow
+agent: agent_danacosubsumpcja  # id agenta w danaco_agenci.rejestr_agentow
+skill: danaco-subsumpcja        # slug katalogu components/<grupa>/<skill>/
+runner: runner.py               # nazwa pliku wykonawczego
+narzedzia:                      # lista narzedzi MCP ktore ten komponent smie wywolac
+- lex_pakiet
+- lex_wiernosc_cytatu
+- gate_audyt
+- orchestrator_armata
+- kontrakt_etap
+- etap_waliduj
+- sprawa_zapisz_sekcje
+kontrakt:                       # warunki progowe (komponenty etapowe z twardym kontraktem)
+  rola: Subsumpcja klasyczna — kotwica 5-elementowa i PVP   # jednozdaniowy opis roli
+  wymagane_sekcje:              # sekcje .danaco-index wymagane
+  - subsumpcje
+  progi:                        # progi ilosciowe egzekwowane przez etap_waliduj
+    min_elementow_kotwicy: progi.SUBSUMPCJA_KLASYCZNA.min_elementow_kotwicy
+    min_wariantow_pvp: progi.SUBSUMPCJA_KLASYCZNA.min_wariantow_pvp
+    min_kandydatow_armaty: progi.SUBSUMPCJA_KLASYCZNA.min_kandydatow_armaty
+    min_norm_oczywistych_per_teza: progi.RATIO_DIAGNOSTYKA.min_norm_oczywistych_per_teza
+    min_norm_nieoczywistych_per_teza: progi.RATIO_DIAGNOSTYKA.min_norm_nieoczywistych_per_teza
+    min_kontrargumentow_per_teza: progi.RATIO_DIAGNOSTYKA.min_kontrargumentow_per_teza
+    max_kandydatow_armaty_glownej: progi.RATIO_DIAGNOSTYKA.max_kandydatow_armaty_glownej
+  bramki:                       # numery DanacoGate zasilane przez komponent
+  - 2
+  - 7
+  - 8
+  artefakt: Raport subsumpcyjny klasyczny (PVP A/B/C)   # produkt koncowy komponentu
+  reguly:                       # zasady jakosciowe
+  - 'Kotwica 5-elementowa: norma + próg uznania + fakt + dowód + skutek.'
+  - 'Warianty PVP: A (ostrożny), B (zbalansowany), C (agresywny) — min. 3 (PODŁOGA).'
+  - Min. 5 norm bazowych i 3 normy dodatkowe per teza.
+  - 'Kandydaci armaty: liczba ścieżek to podłoga; BRAMKĄ jest selekcja — z dostępnych ścieżek grafu wskaż ≥2 realnie decydujące o wyniku (z uzasadnieniem każdej) i uzasadnij, czemu reszta to rezerwa (kandydaci_armaty.decydujace + rezerwa_uzasadnienie).'
+  zakazy:                       # czego komponent nigdy nie robi
+  - Teza bez kotwicy 5-elementowej = niekompletna subsumpcja.

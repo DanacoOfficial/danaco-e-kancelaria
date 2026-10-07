@@ -1,0 +1,25 @@
+# Kontrakt komponentu DanacoProof (silnik `generuj_warstwy.py` -> kontrakty.py).
+# Definiuje: tozsamosc agenta (agent/skill/runner), narzedzia MCP ktore komponent
+# smie wolac, oraz lekki kontrakt modulowy (sekcja kontrakt_modulu) — bramki ktore
+# zasila i zakres tematyczny. Komponent typu `modul` — bez pelnego kontraktu etapowego
+# (progi/reguly/zakazy), bo dziala jako serwis pomocniczy w ramach etapu nadrzednego.
+# NIE edytowac recznie wygenerowanych pochodnych — to jest zrodlo prawdy.
+komponent: DanacoProof        # nazwa kanoniczna komponentu (CamelCase, klucz w rejestrze agentow)
+warstwa: modul                 # etap|modul|scenariusz — poziom w hierarchii kontraktow
+agent: agent_danacoproof       # id agenta w danaco_agenci.rejestr_agentow
+skill: danaco-proof              # slug katalogu components/<grupa>/<skill>/
+runner: runner.py               # nazwa pliku wykonawczego w warstwie skilli
+narzedzia:                      # lista narzedzi MCP ktore ten komponent smie wywolac
+- lex_szukaj
+- lex_pakiet
+- lex_wiernosc_cytatu
+- studio_analiza_prawna
+- gate_audyt
+- kontrakt_etap
+- etap_waliduj
+- sprawa_zapisz_sekcje
+kontrakt_modulu:                # lekki kontrakt modulu (bez progow/regul/zakazow jak w kontrakt etapowym)
+  bramki:                       # numery DanacoGate (patrz _bramki.yaml) ktore ten modul zasila
+  - 2                           # "Pokrycie dowodowe" — proof analizuje ciężar dowodu i luki, wspierając
+                                # kanoniczną bramkę 2, której właścicielem jest danaco-diagnostic.
+  zakres: ciężar i luki dowodowe   # jednozdaniowy opis tematycznego zakresu odpowiedzialnosci modulu

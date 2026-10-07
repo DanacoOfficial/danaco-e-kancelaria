@@ -1,0 +1,48 @@
+# Kontrakt komponentu DanacoDiagnostic (silnik `generuj_warstwy.py` -> kontrakty.py).
+# Definiuje: tozsamosc agenta (agent/skill/runner), narzedzia MCP ktore komponent
+# smie wolac, oraz PROG/BRAMKI ktore musi spelnic (sekcja kontrakt). Komponent typu
+# `etap` — twardy kontrakt egzekwowany przez etap_waliduj i zasilajacy DanacoGate.
+# NIE edytowac recznie wygenerowanych pochodnych — to jest zrodlo prawdy.
+komponent: DanacoDiagnostic   # nazwa kanoniczna komponentu (CamelCase, klucz w rejestrze agentow)
+warstwa: etap                 # etap|modul|scenariusz — poziom w hierarchii kontraktow
+agent: agent_danacodiagnostic # id agenta w danaco_agenci.rejestr_agentow
+skill: danaco-diagnostic       # slug katalogu components/<grupa>/<skill>/
+runner: runner.py              # nazwa pliku wykonawczego w warstwie skilli
+narzedzia:                     # lista narzedzi MCP ktore ten komponent smie wywolac
+- tools_pdf_analiza
+- tools_pdf_tekst
+- tools_ocr_pdf
+- studio_artefakt
+- gate_audyt
+- kontrakt_etap
+- etap_waliduj
+- sprawa_zapisz_sekcje
+kontrakt:                      # warunki progowe dla komponentu etapowego z twardym kontraktem
+  rola: Diagnostyka akt i rekonstrukcja stanu faktycznego   # jednozdaniowy opis roli komponentu
+  wymagane_sekcje:             # sekcje .danaco-index ktore musza byc obecne po przebiegu
+  - fakty
+  - dowody
+  progi:                       # progi ilosciowe (min/max), odsylacze do progi.* egzekwowane przez etap_waliduj
+    min_faktow: progi.KONSTRUKCJA.min_faktow_zidentyfikowanych
+    min_dowodow: progi.KONSTRUKCJA.min_dowodow_powiazanych
+    min_korelacji_krossdok: progi.KONSTRUKCJA.min_korelacji_krossdok
+    min_znalezisk_dekonstrukcji: progi.DEKONSTRUKCJA.min_znalezisk_lacznie
+    min_znalezisk_per_wymiar: progi.DEKONSTRUKCJA.min_znalezisk_per_wymiar
+    liczba_wymiarow_dekonstrukcji: progi.DEKONSTRUKCJA.liczba_wymiarow
+  bramki:                      # numery DanacoGate (patrz _bramki.yaml) ktore ten komponent zasila
+  - 2                          # "Pokrycie dowodowe" — TEN komponent jest jej kanonicznym właścicielem
+                               # (fakty/dowody to jego dosłowny artefakt). Inne "bramka 2"-podobne progi
+                               # w innych komponentach (np. P2 w danaco-lex/danaco-orzecznictwo) to ICH
+                               # WŁASNE, wewnętrzne kontrole ilościowe — NIE ta sama bramka.
+  - 7                          # "Spójność grafu" — współwłasność z danaco-contra/danaco-flow/
+                               # danaco-korelacje/danaco-sedzia/danaco-subsumpcja/danaco-trigger/
+                               # danaco-zgodnosc.
+  artefakt: Mapa sprawy + Karta kontrolna + Raport dekonstrukcyjny   # nazwa produktu koncowego komponentu
+  reguly:                      # zasady jakosciowe (nie liczbowe) ktore komponent musi spelnic
+  - Każdy fakt z pinpointem dowodowym (D-XX / karta akt).
+  - 'Entity tracking: osoby, podmioty, kwoty, daty; timeline as proof.'
+  - 'Dekonstrukcja narracji przeciwnika w 6 wymiarach: sprzeczności inter dicta, różnice wersji, przemilczenia,
+    wytrychy proceduralne, błędy sądu, nieadekwatność dowodu.'
+  - Każdy fakt → węzeł grafu; relacja dowód→fakt (udowadnia).
+  zakazy:                      # czego komponent NIGDY nie robi
+  - Brak faktu bez dowodu = FAKT_NIEUDOWODNIONY (blokada Gate 2).

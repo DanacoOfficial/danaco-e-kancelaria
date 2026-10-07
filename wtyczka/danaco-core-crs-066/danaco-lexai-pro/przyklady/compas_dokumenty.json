@@ -1,0 +1,63 @@
+[
+  {
+    "doc_id": "D-01",
+    "nazwa": "Wyrok SO Bielsko-Biała II K 1329/24",
+    "data": "2024-11-30",
+    "strona": 1,
+    "rola": "RDZEŃ",
+    "kluczowe_fakty": [
+      "Sąd Okręgowy w Bielsku-Białej II Wydział Karny w wyroku z dnia 30 listopada 2024 r., sygnatura akt II K 1329/24, uznał oskarżonego za winnego czynu z art. 286 § 1 k.k. w zw. z art. 12 k.k.",
+      "Oskarżonemu wymierzono karę 1 roku i 6 miesięcy pozbawienia wolności, której wykonanie warunkowo zawieszono na okres próby 3 lat.",
+      "Sąd ustalił szkodę pokrzywdzonego na 47 350 zł i orzekł obowiązek jej naprawienia w terminie 6 miesięcy od uprawomocnienia."
+    ],
+    "potencjal_procesowy": "wysoki"
+  },
+  {
+    "doc_id": "D-02",
+    "nazwa": "Pisemne uzasadnienie wyroku SO",
+    "data": "2025-02-15",
+    "strona": 1,
+    "rola": "RDZEŃ",
+    "kluczowe_fakty": [
+      "Sąd Okręgowy w pisemnym uzasadnieniu wyroku przyjął, że obwiniony działał z pełną świadomością wprowadzenia pokrzywdzonego w błąd co do możliwości realizacji umowy.",
+      "Sąd oparł się głównie na zeznaniach pokrzywdzonego oraz świadków przesłuchanych w toku postępowania przygotowawczego."
+    ],
+    "potencjal_procesowy": "wysoki"
+  },
+  {
+    "doc_id": "D-03",
+    "nazwa": "Akt oskarżenia",
+    "data": "2024-03-10",
+    "strona": 1,
+    "rola": "TŁO",
+    "kluczowe_fakty": [
+      "Prokurator Rejonowy w Cieszynie wniósł akt oskarżenia przeciwko obwinionemu o czyn z art. 286 § 1 k.k. polegający na doprowadzeniu pokrzywdzonego do niekorzystnego rozporządzenia mieniem w wysokości 47 350 zł.",
+      "W akcie oskarżenia powołano się na 4 świadków oraz dowody z dokumentów (faktura, korespondencja e-mailowa)."
+    ],
+    "potencjal_procesowy": "średni"
+  },
+  {
+    "doc_id": "D-04",
+    "nazwa": "Zeznania pokrzywdzonego z 15.06.2024",
+    "data": "2024-06-15",
+    "strona": 1,
+    "rola": "TŁO",
+    "kluczowe_fakty": [
+      "Pokrzywdzony zeznał że obwiniony zapewniał go o realizacji zlecenia w terminie 30 dni od wpłaty zaliczki.",
+      "Pokrzywdzony przyznał że nie zweryfikował dokładnie przedstawionych mu danych firmy obwinionego przed dokonaniem wpłaty."
+    ],
+    "potencjal_procesowy": "średni"
+  },
+  {
+    "doc_id": "D-05",
+    "nazwa": "Korespondencja e-mailowa stron",
+    "data": "2024-01-15",
+    "strona": 1,
+    "rola": "POMOCNICZE",
+    "kluczowe_fakty": [
+      "Wymiana 8 wiadomości e-mailowych między obwinionym a pokrzywdzonym z okresu styczeń-luty 2024 dotycząca warunków umowy i terminów realizacji.",
+      "W treści korespondencji obwiniony wielokrotnie zapewniał o realizacji zlecenia, mimo że — jak ustalono w toku postępowania — nie miał faktycznych możliwości jego wykonania."
+    ],
+    "potencjal_procesowy": "niski"
+  }
+]

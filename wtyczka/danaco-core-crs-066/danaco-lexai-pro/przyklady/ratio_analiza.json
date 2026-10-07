@@ -1,0 +1,103 @@
+{
+  "subsumpcje": [
+    {
+      "przedmiot": "Wypełnienie znamion oszustwa z art. 286 § 1 k.k.",
+      "norma_prawna": "art. 286 § 1 k.k.",
+      "fakty": "Obwiniony przedstawiał pokrzywdzonemu informacje o możliwościach realizacji umowy, skłaniając go do wpłaty 47 350 zł zaliczki. W aktach brak jednoznacznego dowodu że obwiniony w chwili zawierania umowy wiedział o niemożności jej realizacji.",
+      "wynik": "Czyn obwinionego nie wypełnia wszystkich znamion oszustwa — sąd nie ustalił z należytą starannością elementu wprowadzenia w błąd ani świadomości obwinionego co do braku możliwości realizacji umowy.",
+      "zrodla_dokumenty": ["D-01", "D-02", "D-04"]
+    },
+    {
+      "przedmiot": "Naruszenie art. 410 k.p.k. — pominięcie istotnych dowodów",
+      "norma_prawna": "art. 410 k.p.k.",
+      "fakty": "Sąd I instancji oparł rozstrzygnięcie głównie na zeznaniach pokrzywdzonego, pomijając rozbieżności między jego zeznaniami a treścią korespondencji e-mailowej (D-05).",
+      "wynik": "Doszło do naruszenia art. 410 k.p.k. — sąd nie wziął pod uwagę całokształtu materiału dowodowego, co miało wpływ na treść wyroku.",
+      "zrodla_dokumenty": ["D-02", "D-04", "D-05"]
+    },
+    {
+      "przedmiot": "Naruszenie art. 7 k.p.k. — dowolna ocena dowodów",
+      "norma_prawna": "art. 7 k.p.k.",
+      "fakty": "Sąd I instancji dał wiarę zeznaniom pokrzywdzonego, mimo że ten przyznał brak weryfikacji obwinionego przed wpłatą oraz mimo niespójności z dokumentacją mailową.",
+      "wynik": "Ocena dowodów dokonana przez sąd I instancji wykracza poza ramy swobodnej oceny dowodów i jest dowolna — naruszenie art. 7 k.p.k.",
+      "zrodla_dokumenty": ["D-02", "D-04", "D-05"]
+    }
+  ],
+  "rejestr_argumentow": [
+    {
+      "kategoria": "ATUT_WLASNY",
+      "tresc": "Brak w aktach jednoznacznego dowodu na świadomość obwinionego co do braku możliwości realizacji umowy w chwili jej zawierania — element konieczny dla wypełnienia znamion oszustwa.",
+      "znacznik_dokumentu": "D-04",
+      "do_pisma": "TAK"
+    },
+    {
+      "kategoria": "ATUT_WLASNY",
+      "tresc": "Korespondencja e-mailowa wskazuje że obwiniony do końca okresu objętego zarzutem przedstawiał konkretne, weryfikowalne plany realizacji umowy.",
+      "znacznik_dokumentu": "D-05",
+      "do_pisma": "TAK"
+    },
+    {
+      "kategoria": "ATUT_PRZECIWNIKA",
+      "tresc": "Pokrzywdzony konsekwentnie utrzymywał w toku postępowania że został wprowadzony w błąd przez obwinionego.",
+      "znacznik_dokumentu": "D-04",
+      "do_pisma": "TAK"
+    },
+    {
+      "kategoria": "ATUT_PRZECIWNIKA",
+      "tresc": "Sąd I instancji szczegółowo uzasadnił wybór dowodów na których oparł rozstrzygnięcie.",
+      "znacznik_dokumentu": "D-02",
+      "do_pisma": "NIE"
+    }
+  ],
+  "macierz_ryzyka": [
+    {
+      "kategoria": "PROCESOWE",
+      "profil": "WYSOKI",
+      "opis": "Sąd II instancji może podzielić ocenę dowodów sądu I instancji uznając ją za swobodną a nie dowolną.",
+      "mitigacja": "Wskazanie konkretnych zaniedbań w analizie dowodów (D-05 vs D-04) oraz przywołanie linii orzeczniczej SN dotyczącej granic swobodnej oceny."
+    },
+    {
+      "kategoria": "DOWODOWE",
+      "profil": "ŚREDNI",
+      "opis": "Brak jednoznacznych dowodów na zamiar oszukania w chwili zawierania umowy może utrudnić uniewinnienie.",
+      "mitigacja": "Powołanie się na korespondencję e-mailową D-05 jako dowód kontrargumentu; wniosek o uchylenie i przekazanie do ponownego rozpoznania jako bezpieczniejszy scenariusz."
+    },
+    {
+      "kategoria": "KOSZTOWE",
+      "profil": "NISKI",
+      "opis": "W przypadku oddalenia apelacji oskarżony może zostać obciążony kosztami postępowania apelacyjnego.",
+      "mitigacja": "Wniosek o zwolnienie od kosztów na podstawie art. 624 § 1 k.p.k."
+    }
+  ],
+  "pvp": {
+    "warianty": {
+      "A": {
+        "nazwa": "Pełna apelacja z 3 zarzutami procesowymi i materialnym",
+        "teoria_sprawy": "Wyrok sądu I instancji jest wadliwy zarówno w warstwie materialnej (brak wypełnienia znamion oszustwa z art. 286 § 1 k.k.) jak i procesowej (naruszenie art. 410 i art. 7 k.p.k. przez dowolną ocenę dowodów oraz pominięcie istotnej części materiału dowodowego). Sąd II instancji powinien uchylić wyrok i przekazać sprawę do ponownego rozpoznania.",
+        "srodki": "apelacja zawierająca 3 zarzuty: (1) obraza prawa materialnego — art. 286 § 1 k.k.; (2) naruszenie art. 410 k.p.k.; (3) naruszenie art. 7 k.p.k.; wniosek o uchylenie wyroku i przekazanie sprawy do ponownego rozpoznania, ewentualnie zmianę wyroku przez uniewinnienie",
+        "ocena_ryzyka": "ŚREDNI",
+        "uzasadnienie_ryzyka": "Sąd II instancji może podzielić ocenę dowodów sądu I instancji, ale szeroka argumentacja procesowa ogranicza ryzyko utrzymania wyroku w mocy",
+        "szanse_powodzenia": "wysoki potencjał uchylenia z uwagi na braki w ocenie dowodów (rozbieżność D-04 vs D-05 nieuzasadniona w wyroku)"
+      },
+      "B": {
+        "nazwa": "Apelacja z zarzutem materialnym i wnioskiem o zmianę",
+        "teoria_sprawy": "Czyn obwinionego nie wypełnia wszystkich znamion oszustwa z art. 286 § 1 k.k. — brak dowodu na świadomość niemożności realizacji umowy. Sąd II instancji powinien zmienić wyrok przez uniewinnienie.",
+        "srodki": "apelacja zawierająca zarzut obrazy prawa materialnego (art. 286 § 1 k.k.); wniosek o zmianę wyroku i uniewinnienie obwinionego",
+        "ocena_ryzyka": "WYSOKI",
+        "uzasadnienie_ryzyka": "Wymaga jednoznacznego dowodu na brak zamiaru oszukania, którego w aktach brakuje",
+        "szanse_powodzenia": "uniewinnienie wymaga jednoznacznego dowodu — przy obecnym stanie aktów trudne; ryzyko utrzymania wyroku"
+      },
+      "C": {
+        "nazwa": "Apelacja procesowa z 2 zarzutami i wnioskiem o uchylenie",
+        "teoria_sprawy": "Sąd I instancji naruszył przepisy postępowania (art. 410 i art. 7 k.p.k.) co miało wpływ na treść wyroku. Sąd II instancji powinien uchylić wyrok bez wnikania w materialną stronę sprawy.",
+        "srodki": "apelacja zawierająca 2 zarzuty procesowe (art. 410 i art. 7 k.p.k.); wniosek o uchylenie wyroku i przekazanie sprawy do ponownego rozpoznania",
+        "ocena_ryzyka": "NISKI",
+        "uzasadnienie_ryzyka": "Naruszenia procesowe są obiektywne i nie wymagają oceny merytorycznej",
+        "szanse_powodzenia": "uchylenie z powodu naruszeń procesowych jest bezpieczniejszym scenariuszem; ryzyko niskie"
+      }
+    }
+  },
+  "rekomendacja": {
+    "wybrany_wariant": "A",
+    "uzasadnienie": "Wariant A daje najszerszy zakres zaskarżenia — zarzuty procesowe zabezpieczają potencjalne uchylenie nawet jeśli sąd II instancji nie podzieli zarzutu materialnego. Wariant B jest zbyt ryzykowny przy obecnym stanie aktów. Wariant C pomija mocny argument materialny."
+  }
+}

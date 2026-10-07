@@ -1,0 +1,98 @@
+# repozytorium-silnik — silnik analiz e-kancelaria.app
+
+## Cel
+Silnik analiz prawnych e-kancelaria.app: usługa `ekancelaria-silnik` (127.0.0.1:8792) uruchamia
+Claude Code CLI na kontach abonamentowych z wtyczką **Danaco Core CRS** jako silnikiem analitycznym.
+API Anthropic jest nieaktywne — wszystko idzie przez CLI.
+
+## Kto korzysta
+Most `ekancelaria-most` (3100, `/silnik/analiza`, `/silnik/zlec`, `/poczta`), aplikacja Next
+(`/asystent` przez `ASYSTENT_CLI_*`), Worker `lexai-worker` (oddzwonienie `/wynik-cli`).
+
+## Wykaz
+| Plik/katalog | Rola |
+|---|---|
+| `silnik/serwer.py` | serwer HTTP: `/analiza`, `/asystent`, `/poczta`, `/stan`; rotacja kont, karencje, przycinanie odpowiedzi |
+| `silnik/prompt-*.md` | prompty: LexAI Pro (system), analiza, pismo, asystent, asystent wyszukiwania |
+| `wtyczka/wtyczka-danaco-core-crs/` | wtyczka Danaco Core CRS v2.0.0: orchestrator (skill `danaco`), 6 agentów etapowych, bramki DanacoGate, silnik MCP `engine/` (96 narzędzi) |
+| `wtyczka/.../.claude-plugin/plugin.json` | manifest wtyczki (musi być w repozytorium; wyjątek w `.gitignore`) |
+
+## Jak analiza używa wtyczki
+1. `--plugin-dir` z `SILNIK_WTYCZKA`; brak katalogu = analiza odrzucona kodem `brak_wtyczki` (pole `wtyczka` w `/stan`).
+2. MCP z `SILNIK_MCP` (`/etc/danaco/mcp-lex-ekancelaria.json`): `lex-baza-prawa` (8013, PostgreSQL LEX)
+   oraz `danaco-core` (stdio, `engine/bootstrap.py`, venv `/var/lib/ekancelaria-silnik/crs/venv`,
+   pełna baza SQLite `lex.db` LexAI Pro).
+3. `SILNIK_TRYB_WTYCZKI=pelny`: polecenie każe wywołać skill wtyczki, założyć sprawę (`sprawa_init`,
+   katalog `SILNIK_SPRAWY_CRS`) i delegować agentów etapowych z walidacją bram (`etap_waliduj`).
+   Bieg trwa >10 min, stąd `SILNIK_LIMIT_CZASU=1800` (sam bieg) i `MOST_LIMIT_CZASU=7200` (kolejka + bieg).
+   Nadzór biegu (od 07.10.2026): CLI w `--output-format stream-json`; bieg pełny dostaje `SILNIK_LIMIT_PELNY`
+   (domyślnie limit − 600 s), cisza w strumieniu dłuższa niż `SILNIK_CISZA` (420 s) kończy go jako `zawieszenie`.
+   Pełny bieg zawieszony, przekroczony albo bez JSON-u kończy bieg zastępczy metodyką w reszcie budżetu
+   (`_meta.bieg_zastepczy`). Przebieg zdarzeń (typy i nazwy narzędzi, bez treści) w `/var/lib/ekancelaria-silnik/przebiegi`.
+   Ponowne zlecenie tej samej sprawy dołącza do trwającego biegu (`dolaczone`); `/stan` pokazuje `w_kolejce`.
+
+## Pakiety i dodatki (od 07.10.2026, etap 3b)
+`silnik/pakiety.py` — zakres wyniku każdego pakietu i dodatku z oferty (cennik, kreator, „Jak to działa”):
+elementy obowiązkowe (warstwy, pismo, mapa sprawy 21 sekcji, karta kontrolna), moduły wtyczki
+(DanacoContra od pakietu „standard”, DanacoStrategia poza „basic”, DanacoDraft przy piśmie),
+drugi przebieg (Gotowe pismo, Pakiet Sprawy, Lex Boost, Lex Boost+), najwyższa głębokość (Lex Boost+:
+`SILNIK_WYSILEK_MAKS`, domyślnie high), rozbudowa analizy i dodatki dokupione po wyniku (pole `rodzic`).
+`uruchom_pakiet` w `serwer.py`:
+1. drugi, niezależny przebieg liczy się równolegle na innym koncie (`SILNIK_LIMIT_DRUGIEGO`, 900 s)
+   i jest scalany z wynikiem (warstwa „Drugi przebieg — weryfikacja i uzupełnienie”);
+2. brakujące elementy zakresu dokłada bieg uzupełniający (`SILNIK_LIMIT_UZUPELNIENIA`, 600 s);
+   `_meta.pakiet.braki` pokazuje, czego mimo to brakuje;
+3. Pakiet Sprawy i Konsultacja („Priorytet — wynik do 5 minut”): kolejka z pierwszeństwem i miejscem
+   ponad limit (`silnik/kolejka.py`, `SILNIK_REZERWA_PRIORYTETU`, 1) oraz `SILNIK_TRYB_PRIORYTETU=rownolegly`:
+   części wyniku (`pakiety.CZESCI_PRIORYTETU`) i drugi przebieg liczone naraz na wolnych slotach kont (limit i rezerwa
+   dla zwykłych analiz: sekcja „Zużycie kont i sloty”), każda część najwyżej `SILNIK_LIMIT_PRIORYTET` (420 s); czasy części w `_meta.priorytet`.
+
+## Nagłówek sprawy i dane stron (od 07.10.2026)
+Wynik KAŻDEGO pakietu (basic, standard, pro, enterprise, Pakiet Sprawy, konsultacja, dokupienia, tryb priorytetowy) ma pole
+`sprawa` — dziewięć kluczy zawsze obecnych: `sad`, `wydzial`, `adres_sadu`, `sygnatura`, `termin`, `wartosc_sporu`,
+`strona_klienta` i `strona_przeciwna` ({`rola`, `nazwa`, `adres`}), `rodzaj_postepowania`; wartość nieznana to `null`.
+`silnik/sprawa.py` (bez zależności od serwera): `normalizuj` zostawia wartość tylko wtedy, gdy przechodzi kontrolę —
+sygnatura i kwota muszą występować w materiale klienta (opis, dane stron, tekst akt), opis zamiast nazwy strony
+(„firma windykacyjna”) i treść zastępcza („brak”, „[…]”) wypadają, adres sądu wymaga kodu pocztowego z miastem zgodnym
+z nazwą sądu albo obecności w materiale; odrzucone pola wymienia `_meta.sprawa_odrzucone`. Element `naglowek` jest w
+zakresie pakietu (`pakiety.E`), więc brak nagłówka w wyniku uruchamia bieg uzupełniający.
+Zlecenie może nieść `dane_stron` (imię i nazwisko, adres, strona przeciwna, sygnatura) — dane klienta mają pierwszeństwo
+przed wynikiem modelu. PESEL i obce klucze są usuwane przy przyjęciu zlecenia: PESEL trafia tylko do generatora PDF.
+
+Testy: `cd silnik && python3 -m unittest discover -s testy`.
+
+## Izolacja biegu CLI (od 07.10.2026, BEZ-1)
+- Każdy bieg (analiza i asystent) idzie w piaskownicy `bwrap` (`SILNIK_PIASKOWNICA=bwrap`, `SILNIK_BWRAP`; brak programu = kod `brak_piaskownicy`).
+  System plików tylko do odczytu; ukryte: `/var/lib` (dane silnika, inne profile, wyniki, przebiegi), `/etc/danaco`, katalogi `/danaco-*`,
+  `/srv`, `/home`, `/root`, `/run`. Widoczne: kod silnika, wtyczka, venv wtyczki, konfiguracja MCP, Claude Code.
+  Zapis: katalog sprawy CRS (`crs/sprawy/ekancelaria-<id>`, katalog roboczy biegu), własny profil (plik `oauth-token` zasłonięty), ulotny `/tmp`.
+  Własna przestrzeń PID: z biegu nie da się odczytać `/proc` procesu silnika.
+- Środowisko procesu CLI z białej listy (`PATH`, `LANG`, `LC_*`, `TZ`, `PYTHONUNBUFFERED`, `DANACO_LEX_*`) plus token jednego profilu; `SILNIK_SEKRET` i `SILNIK_SMTP_*` nie trafiają do modelu.
+- Reguły Claude Code (`--tools`, `--allowed-tools`, `--disallowed-tools`, `--permission-mode dontAsk`, `--setting-sources ""`):
+  Bash wyłącznie `<venv>/bin/python <wtyczka>/danaco-lexai-pro/<skrypt>`, bez `..`; Write/Edit tylko w katalogu sprawy; bez Task, NotebookEdit, WebFetch, WebSearch;
+  odczyt `/proc`, `/etc/danaco`, profili, wyników i przebiegów zakazany. Asystent: `--tools ""`.
+- Prawa: proces ustawia `umask 077` (oraz `UMask=0077` w jednostce); wyniki, przebiegi i sprawy CRS tylko dla konta usługi.
+
+## Konta
+Profile `/var/lib/ekancelaria-silnik/profil-*/oauth-token` (długoterminowe tokeny `claude setup-token`),
+lista w `SILNIK_PROFILE`, rezerwa w `SILNIK_PROFILE_REZERWA`. Strażnik `ekancelaria-alarm` co 6 h
+sprawdza każde konto wywołaniem modelu.
+
+### Zużycie kont i sloty (od 07.10.2026, `silnik/konta.py`)
+- Pomiar na konto: każdy bieg CLI (analiza, części priorytetu, drugi przebieg, asystent) zostawia zdarzenie z wynikiem
+  (`ok`, `limit`, `konto`, `przerwany`, `blad`) i czasem; odstawienie konta na karencję to osobne zdarzenie.
+  `GET /stan` → `profile[].zuzycie.okna` (`1h`, `24h`, `7d`: biegi, ok, czas_s, limity, odmowy_konta, bledy, przerwane, karencje),
+  `ostatni_bieg`, `ostatni_limit`. Dziennik usługi: wiersz `ekancelaria-silnik zuzycie konto=… bieg=… wynik=… czas_s=…`
+  (bez treści sprawy, sprawa skrócona do 8 znaków) oraz `… ALARM limity_kont wyczerpane=N/M`, gdy większość kont głównych jest na karencji.
+  Zdarzenia z 7 dni trwają w `SILNIK_ZUZYCIE` (JSONL, domyślnie `/var/lib/ekancelaria-silnik/zuzycie-kont.jsonl`; pusta wartość wyłącza zapis)
+  i wracają po restarcie; starsze wiersze wypadają przy starcie.
+- Sloty: `SILNIK_SLOTY_KONTA` (3) biegów naraz na koncie. Bieg zwykły nigdy nie czeka — bierze najmniej obciążone konto bez karencji.
+  Części pakietu priorytetowego zajmują naraz najwyżej sloty kont dostępnych (bez karencji) minus `SILNIK_REZERWA_ZWYKLYCH`
+  (domyślnie `SILNIK_ROWNOLEGLE`, nie mniej niż 1; rezerwa rośnie razem z liczbą biegów zwykłych w toku), więc przy czterech
+  kontach i dwunastu slotach równolegle liczy się do 10 części, przy jednym koncie jedna. Kolejne części czekają na wolny slot
+  (`SILNIK_CZEKANIE_SLOTU`, 900 s, potem idą mimo limitu). `/stan` → `sloty` (`limit_priorytetu`, `limit_priorytetu_teraz`,
+  `sloty_wolne`, `priorytet_w_toku`, `zwykle_w_toku`, `czeka_priorytet`); `_meta.priorytet.rownolegle` — ile części liczyło się naraz.
+- Alarm pocztą: strażnik `ekancelaria-alarm` czyta `/stan` co 15 min i zgłasza większość kont na karencji (limit lub odmowa konta).
+
+## Sprzątanie
+Katalogi `praca/`, `wyniki/` i sprawy CRS są poza repozytorium (`/var/lib/ekancelaria-silnik`).

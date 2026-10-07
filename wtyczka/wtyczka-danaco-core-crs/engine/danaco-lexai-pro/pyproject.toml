@@ -1,0 +1,58 @@
+# Danaco Core CRS Pro — manifest projektu i zależności (standard PEP 621).
+#
+# Zakres: jedno, standardowe źródło metadanych i zależności (zastępuje rozproszone
+# deklaracje; requirements.txt pozostaje mirrorem dla `pip install -r`). Konfiguracja
+# build/pakietów obejmuje pakiety `danaco_*` z tego katalogu.
+#
+# UWAGA (dług techniczny, świadomie odroczony): moduły używają jeszcze płaskich
+# importów rodzeństwa (`from rejestr import ...`, `from lex_query import ...`,
+# `from narzedzia import ...`) wspartych wstawkami `sys.path.insert` w runtime.
+# Pełne przejście na importy pakietowe (`from danaco_rejestr.rejestr import ...`)
+# i usunięcie ~42 wstawek to osobny, przekrojowy refaktor — do wykonania w stabilnym
+# środowisku (poza OneDrive / pod kontrolą git), bo dotyka każdego modułu i serwera.
+
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "danaco-core-crs"
+version = "2.0.0"
+description = "Danaco Core CRS Pro — lokalny serwer MCP i warstwa agentowa do prowadzenia polskich spraw procesowych"
+readme = "../README.md"
+requires-python = ">=3.10"
+license = { text = "Proprietary" }
+authors = [{ name = "Danaco Holding Group sp. z o.o." }]
+keywords = ["legal-tech", "mcp", "danaco", "lex", "pismo procesowe"]
+
+# Zależności obowiązkowe (rdzeń serwera + warstwa semantyczna LEX).
+dependencies = [
+    "mcp>=1.2.0",          # SDK serwera MCP (FastMCP)
+    "python-docx>=1.1.0",  # generowanie DOCX (DanacoStudio / DanacoTools)
+    "numpy>=1.24",         # warstwa semantyczna LEX (LSA: TF-IDF+SVD offline)
+    "pypdfium2>=4,<5",     # rasteryzacja PDF→obraz dla OCR (PDFium w wheel — bez poppler; Apache-2.0/BSD-3)
+]
+
+[project.optional-dependencies]
+# Łagodna degradacja — instalowane tylko, gdy potrzebne (raportowane przez `capabilities`).
+ocr = ["pytesseract", "Pillow"]                  # OCR skanów (+ systemowy tesseract-ocr-pol)
+pdf = ["pdfplumber", "pdf2image"]                # pdf2image = alternatywny raster (wymaga poppler)
+docx = ["docx2pdf"]                              # fallback DOCX→PDF (wymaga MS Word; LibreOffice preferowany)
+dev = ["pytest>=7"]
+
+[project.urls]
+Specyfikacja = "file:../SKILL.md"
+Architektura = "file:../ARCHITEKTURA_AGENTOWA.md"
+
+# Pakiety serwera. (Importy płaskie rodzeństwa nadal wymagają runtime path-shim — zob. nagłówek.)
+[tool.setuptools]
+packages = [
+    "danaco_agenci", "danaco_audit", "danaco_brief", "danaco_compas", "danaco_contra",
+    "danaco_draft", "danaco_egzekucja", "danaco_graf", "danaco_index", "danaco_intake",
+    "danaco_kontrakty", "danaco_koszty", "danaco_mowa", "danaco_orchestrator", "danaco_proc",
+    "danaco_ratio", "danaco_rejestr", "danaco_render", "danaco_strategia", "danaco_studio",
+    "danaco_styl", "danaco_terminy", "danaco_wspolne", "danaco_zarzuty",
+    "danaco_most", "danaco_sedzia", "danaco_server",
+]
+
+# Konfiguracja pytest pozostaje w `pytest.ini` (jedno źródło — pytest.ini ma pierwszeństwo).

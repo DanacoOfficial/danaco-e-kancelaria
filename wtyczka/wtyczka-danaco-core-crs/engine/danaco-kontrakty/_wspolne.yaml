@@ -1,0 +1,248 @@
+# Kontrakt WSPÓLNY/GLOBALNY Danaco Core CRS (silnik `generuj_warstwy.py` -> kontrakty.py).
+# W odróżnieniu od plików `danaco-<komponent>.yaml` ten plik NIE opisuje pojedynczego
+# komponentu — to wspoldzielone slowniki i kolejnosci konsumowane przez WSZYSTKIE
+# komponenty oraz przez silnik generujacy `danaco_kontrakty/kontrakty.py` i
+# `etapy_runtime.py`. Kazda glowna (top-level) sekcja ponizej ma osobne przeznaczenie —
+# patrz inline-komentarze przy każdym kluczu. NIE edytować ręcznie wygenerowanych
+# pochodnych — ten plik jest zrodlem prawdy.
+rygory:                          # dozwolone wartosci "rygoru" rozpoznania sprawy (liberalny/rygor/sciezka_sn) — steruja progami per-rygor
+- liberalny
+- rygor
+- sciezka_sn
+rezimy:                          # dozwolone rezimy procesowe (galezie prawa) obslugiwane przez system
+- karny
+- cywilny
+- administracyjny
+- podatkowy
+- pracowniczy
+- ubezpieczeniowy
+profile_zaskarzeniowe:           # profile pism zaskarzeniowych (wymagaja Gate 5 — kontrola zarzutow)
+- apelacja
+- zazalenie
+- kasacja
+- skarga_kasacyjna
+- skarga_wsa
+- sprzeciw
+- skarga
+profile_pierwszoinstancyjne:     # profile pism pierwszoinstancyjnych (bez wymogu Gate 5)
+- pozew
+- odpowiedz_na_pozew
+- wniosek
+- akt_oskarzenia
+- odwolanie
+kolejnosc_kontraktow:            # kolejnosc wykonania komponentow ETAPOWYCH (z twardym kontraktem `kontrakt:`) w pipeline
+- DanacoWszczecie
+- DanacoDiagnostic
+- DanacoLex
+- DanacoSentinel
+- DanacoSubsumpcja
+- DanacoFlow
+- DanacoContra
+- DanacoTrigger
+- DanacoSedzia
+- DanacoStudio
+- DanacoGate
+- DanacoReach
+kolejnosc_modulow:                # kolejnosc wykonania komponentow MODULOWYCH (doradczych, `kontrakt_modulu:`) w pipeline
+- DanacoForum
+- DanacoTerminy
+- DanacoOrzecznictwo
+- DanacoProof
+- DanacoZgodnosc
+- DanacoPrognoza
+- DanacoZabezpieczenie
+- DanacoZarzuty
+- DanacoKoszty
+- DanacoEgzekucja
+- DanacoUgoda
+- DanacoDoreczenia
+- DanacoStyl
+- DanacoKorelacje
+- DanacoCompas
+- DanacoStreszczenia
+klastry_operacyjne:               # grupowanie komponentow w uruchamialne jednostki pracy (klaster = sekwencja delegowana agentom przez orchestrator_etap/petla_klastra)
+  # UWAGA — system RÓWNOLEGŁY do `moduly_zbiorcze` niżej, nie ten sam podział:
+  # 10 klastrów tutaj vs 7 modułów niżej to DWIE różne, nakładające się siatki
+  # tych samych 33 komponentów (np. DanacoIntake tu = [Entry, Wszczecie, Update,
+  # Event], a moduł `case` niżej = [wszczecie, forum, terminy, koszty, korelacje]
+  # — różne zestawy). Oba są żywe: ten czytany przez `petla_klastra()`
+  # (`danaco_orchestrator/orchestrator.py`), tamten przez `etapy_runtime.py`/
+  # `deleguj_etap`; test parytetu (`test_parytet_etapy.py`, faza F3) porównuje
+  # wyniki obu ścieżek na tej samej sprawie. Pole `skill_etapu` USUNIĘTE
+  # (2026-07-01): wskazywało na skille `etap-*` skasowane w P-1 (`etap-wejscie`,
+  # `etap-sterowanie` itd. już nie istnieją w `engine/skills/`) — nie było
+  # czytane przez żaden kod (`petla_klastra` używa wyłącznie `komponenty`/`opis`),
+  # samo `skill_etapu` było więc martwym, mylącym odniesieniem.
+  DanacoControl:
+    opis: sterowanie i orkiestracja
+    komponenty:
+    - DanacoOrchestrator
+    - DanacoRejestr
+    - DanacoTools
+    - DanacoMost
+  DanacoIntake:
+    opis: wejście i ramowanie sprawy (pre-0, 0, 1)
+    komponenty:
+    - DanacoEntry
+    - DanacoWszczecie
+    - DanacoUpdate
+    - DanacoEvent
+  DanacoDiagnostic:
+    opis: diagnostyka akt i dowodu (2, 7)
+    komponenty:
+    - DanacoDiagnostic
+    - DanacoProof
+  DanacoLex:
+    opis: prawo i orzecznictwo (3, 8)
+    komponenty:
+    - DanacoLex
+    - DanacoSentinel
+    - DanacoOrzecznictwo
+    - DanacoZgodnosc
+  DanacoSubsumpcja:
+    opis: subsumpcja i argumentacja (zasila 7)
+    komponenty:
+    - DanacoSubsumpcja
+    - DanacoFlow
+  DanacoContra:
+    opis: kontrargumentacja i analiza przeciwnika (7)
+    komponenty:
+    - DanacoContra
+    - DanacoArmata
+  DanacoStrategia:
+    opis: strategia, próbny sąd wiodącej linii, prognoza, koszty, ugoda
+    komponenty:
+    - DanacoTrigger
+    - DanacoSedzia
+    - DanacoPrognoza
+    - DanacoKoszty
+    - DanacoUgoda
+  DanacoStudio:
+    opis: redakcja i kontrola pisma (4, 5, 6)
+    komponenty:
+    - DanacoStudio
+    - DanacoStyl
+    - DanacoZarzuty
+    - DanacoZabezpieczenie
+  DanacoGate:
+    opis: audyt jakości i werdykt (0–9)
+    komponenty:
+    - DanacoGate
+  DanacoEgzekucja:
+    opis: etap wykonawczy i egzekucyjny
+    komponenty:
+    - DanacoReach
+    - DanacoEgzekucja
+    - DanacoDoreczenia
+# Moduły zbiorcze Case–Delta — "widoczne drzwi" (MASTER §2.2, §5, §4.3 P-1/P-2).
+# 7 grubych wejść scenariuszowych: za każdymi drzwiami orchestrator deleguje WPROST
+# do komponentów `danaco-*` (Wzorzec 1, statyczny PLAN; bez warstwy pośredniej, bez
+# rejestracji serwera — D-1). Pochłaniają 10 skilli `etap-*` (kasowane jako osobne
+# pozycje); etap-audyt→bramki/Gate i etap-sterowanie→orchestrator NIE są drzwiami.
+# `komponenty` to slugi `danaco-*` w kolejności delegacji (kontrakt C-1: pole
+# `komponenty`). `sekcje_vault` to sekcje vault zasilane przez moduł (MASTER §5).
+# 7 etapów pipeline GEN3 (case/akta/ratio/strategia/sad/redakcja/delta) z ich
+# składem komponentów — konsumowane przez `etapy_runtime.py`.
+moduly_zbiorcze:                  # definicje 7 grubych etapow scenariuszowych Case-Delta (case/akta/ratio/strategia/sad/redakcja/delta)
+  case:
+    nazwa: Danaco Case
+    tytul: Wszczęcie i ramowanie sprawy
+    opis: przyjęcie i ramowanie — reżim, rola, forum, terminy materialne, koszty, powiązania portfela
+    wchlania:
+    - etap-wejscie
+    komponenty:
+    - danaco-wszczecie
+    - danaco-forum
+    - danaco-terminy
+    - danaco-koszty
+    - danaco-korelacje
+    sekcje_vault:
+    - koszty
+  akta:
+    nazwa: Danaco Akta
+    tytul: Analiza akt i dowodu
+    opis: diagnostyka akt, mapa dowodów, ciężar i luki dowodowe
+    wchlania:
+    - etap-diagnostyka
+    komponenty:
+    - danaco-tools
+    - danaco-compas
+    - danaco-diagnostic
+    - danaco-proof
+    - danaco-streszczenia
+    sekcje_vault:
+    - dowody
+  ratio:
+    nazwa: Danaco Ratio
+    tytul: Prawo i subsumpcja
+    opis: podstawy prawne z prowenancją, orzecznictwo, kontrola konstytucyjno-konwencyjna oraz subsumpcja i argumentacja
+    wchlania:
+    - etap-prawo
+    - etap-subsumpcja
+    komponenty:
+    - danaco-sentinel
+    - danaco-lex
+    - danaco-orzecznictwo
+    - danaco-zgodnosc
+    - danaco-subsumpcja
+    - danaco-flow
+    sekcje_vault:
+    - lex
+    - subsumpcje
+  strategia:
+    nazwa: Danaco Strategia
+    tytul: Strategia, kontra, prognoza i ugoda
+    opis: kontrargumentacja i analiza przeciwnika, synteza wiodącej linii, prognoza/BATNA, kosztorys i widełki ugodowe
+    wchlania:
+    - etap-kontra
+    - etap-strategia
+    komponenty:
+    - danaco-contra
+    - danaco-armata
+    - danaco-trigger
+    - danaco-prognoza
+    - danaco-ugoda
+    sekcje_vault:
+    - ryzyko
+    - briefing
+    - prognoza_scenariusze
+    - ugoda
+  sad:
+    nazwa: Danaco Sad
+    tytul: Próbny sąd (red team linii wiodącej)
+    opis: adwersaryjna weryfikacja osi pisma w pętli PETL×3 — werdykt BRONI SIĘ / UPADA / DO PRZEBUDOWY
+    wchlania: []
+    komponenty:
+    - danaco-sedzia
+    sekcje_vault:
+    - werdykt_sedziego
+  redakcja:
+    nazwa: Danaco Redakcja
+    tytul: Redakcja i kontrola pisma
+    opis: redakcja pisma we wzorcu sądowym, linter stylu, zarzuty zaskarżeniowe, zabezpieczenie roszczenia, doręczenia
+    wchlania:
+    - etap-redakcja
+    komponenty:
+    - danaco-studio
+    - danaco-styl
+    - danaco-zarzuty
+    - danaco-zabezpieczenie
+    - danaco-doreczenia
+    sekcje_vault:
+    - artefakty
+    - gate_raport
+    - briefing
+  delta:
+    nazwa: Danaco Delta
+    tytul: Wznowienie i prowadzenie postępowania
+    opis: re-run sprawy w toku — nowe zdarzenia, kaskada terminów, egzekucja, doręczenia, chronologia
+    wchlania:
+    - etap-egzekucja
+    komponenty:
+    - danaco-update
+    - danaco-event
+    - danaco-egzekucja
+    - danaco-reach
+    sekcje_vault:
+    - chronologia
+    - terminy

@@ -1,0 +1,117 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "danaco-vault/av-sad.schema.json",
+  "title": "danaco-agent-vault-sad — próbny sąd (plik OSOBNY, nienadpisywalny per iteracja)",
+  "description": "Vault próbnego sądu (etap danaco-sad · komponent danaco-sedzia). STATUS WYJĄTKOWY: osobny plik append-only — każda iteracja PETL×3 zachowana odrębnie; vault.sad w master vault jest jedynie wskaźnikiem do tego pliku. Właściciel WRITE: danaco_orchestrator (APPEND iteracji + werdykt); agent danaco-agent-sad pisze treść tezy nowej iteracji, BEZ prawa modyfikacji poprzednich. TBD-06 v1.0.",
+  "type": "object",
+  "required": ["agent_vault_sad"],
+  "additionalProperties": false,
+  "properties": {
+    "agent_vault_sad": {
+      "type": "object",
+      "description": "Kontener sesji próbnego sądu. Klucze sesji: 'sesja_bazowa_<id_sprawy>' oraz 'sesja_delta_<id_sprawy>'.",
+      "minProperties": 1,
+      "additionalProperties": false,
+      "patternProperties": {
+        "^sesja_bazowa_DNC-[0-9]{4}-[0-9]{6}$": { "$ref": "#/$defs/sesja_bazowa" },
+        "^sesja_delta_DNC-[0-9]{4}-[0-9]{6}$": { "$ref": "#/$defs/sesja_delta" }
+      }
+    }
+  },
+  "$defs": {
+    "sesja_bazowa": {
+      "type": "object",
+      "description": "Sesja bazowa: wejscie_A + iteracja_1..3 (+ ewentualne iteracja_zap_N przy zapalniku w trakcie). Append-only.",
+      "required": ["wejscie_A"],
+      "additionalProperties": false,
+      "properties": {
+        "wejscie_A": { "$ref": "#/$defs/wejscie_A" },
+        "iteracja_1": { "$ref": "#/$defs/iteracja" },
+        "iteracja_2": { "$ref": "#/$defs/iteracja" },
+        "iteracja_3": { "$ref": "#/$defs/iteracja" }
+      },
+      "patternProperties": {
+        "^iteracja_zap_[0-9]+$": { "$ref": "#/$defs/iteracja" }
+      }
+    },
+    "sesja_delta": {
+      "type": "object",
+      "description": "Sesja delta: wejscie_A (DELTA) + iteracja_delta_1..3. Nienadpisywalność dotyczy także iteracji delta.",
+      "required": ["wejscie_A"],
+      "additionalProperties": false,
+      "properties": {
+        "wejscie_A": { "$ref": "#/$defs/wejscie_A" },
+        "iteracja_delta_1": { "$ref": "#/$defs/iteracja" },
+        "iteracja_delta_2": { "$ref": "#/$defs/iteracja" },
+        "iteracja_delta_3": { "$ref": "#/$defs/iteracja" }
+      }
+    },
+    "wejscie_A": {
+      "type": "object",
+      "description": "Wejście A: linia wiodąca + armata w IZOLACJI (bez linii zapasowych). Agent_sad nie zna linii zapasowych.",
+      "required": ["linia_ref"],
+      "additionalProperties": true,
+      "properties": {
+        "linia_ref": { "type": "string", "minLength": 1, "description": "Referencja linii wiodącej, np. 'L1'." },
+        "armata_ref": { "type": "string", "description": "Referencja armaty (najmocniejszego argumentu)." },
+        "_izolacja": { "type": "string", "const": "bez linii_zapasowych", "description": "Twardy marker izolacji — agent_sad nie zna linii zapasowych." }
+      }
+    },
+    "iteracja": {
+      "type": "object",
+      "description": "Pojedyncza iteracja konfrontacji adwersaryjnej (cios 4-elementowy). Nienadpisywalna: nowa iteracja = nowy klucz; brak update/delete poprzednich. FAIL ⟺ przekonanie_% ≥ 80 AND warunki_PETL (a∧b∧c∧d) — P7.",
+      "required": ["teza", "kontrteza", "ognisko", "podstawa", "skutek", "werdykt", "przekonanie_%", "werdykt_orchestratora", "timestamp"],
+      "additionalProperties": true,
+      "properties": {
+        "teza": { "type": "string", "minLength": 1, "description": "Pełna teza obalająca (kontrteza+ognisko+podstawa+skutek)." },
+        "kontrteza": { "type": "string", "minLength": 1, "description": "Twierdzenie obalające (1 zdanie, falsyfikowalne, sprzeczne z linią — nie parafraza)." },
+        "ognisko": { "type": "string", "minLength": 1, "description": "Pinpoint punktu linii pod ostrzałem (konkretny paragraf/fakt/norma, NIE 'całość')." },
+        "podstawa": { "$ref": "#/$defs/podstawa" },
+        "skutek": { "type": "string", "minLength": 1, "description": "Konkretny skutek procesowy gdy cios pada (oddalenie / nieważność / niemożność ochrony)." },
+        "werdykt": {
+          "type": "string",
+          "enum": ["BRONI SIĘ", "UPADA", "DO PRZEBUDOWY"],
+          "description": "Werdykt jakościowy agenta."
+        },
+        "przekonanie_%": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100,
+          "description": "Przekonanie o obaleniu linii. ≥80 = warunek FAIL (linia upada)."
+        },
+        "werdykt_orchestratora": {
+          "type": "string",
+          "enum": ["PASS", "FAIL"],
+          "description": "Werdykt progowy orchestratora: PASS (<80%) / FAIL (≥80% AND koniunkcja warunków_PETL)."
+        },
+        "warunki_PETL": { "$ref": "#/$defs/warunki_PETL" },
+        "timestamp": { "$ref": "_defs.schema.json#/$defs/timestamp" },
+        "wywolanie": { "$ref": "_defs.schema.json#/$defs/wywolanie" }
+      }
+    },
+    "podstawa": {
+      "type": "object",
+      "description": "Podstawa ciosu — norma/orzeczenie 1:1 z bazy LEX z pinpointem (R3 PINPOINT-ADWERSARYJNY). Cios z pamięci = FAIL bramki.",
+      "required": ["pinpoint", "weryfikacja"],
+      "additionalProperties": true,
+      "properties": {
+        "zrodlo": { "type": "string", "description": "np. 'wyrok SN II CSK 14/19'." },
+        "cytat": { "type": "string", "description": "Treść 1:1 z bazy LEX (nie z pamięci)." },
+        "pinpoint": { "$ref": "_defs.schema.json#/$defs/pinpoint" },
+        "weryfikacja": { "type": "string", "minLength": 1, "description": "Dowód weryfikacji wierności cytatu, np. 'danaco-tool-lex-wiernosc → 1:1 PASS'." },
+        "prowenancja_lex": { "$ref": "_defs.schema.json#/$defs/prowenancja_lex" }
+      }
+    },
+    "warunki_PETL": {
+      "type": "object",
+      "description": "Koniunkcja warunków konfrontacji (a)–(d) — P7. FAIL wymaga (a∧b∧c∧d): cios trafia w punkt nośny, podstawa zweryfikowana, skutek realny, przekonanie ≥80%.",
+      "additionalProperties": false,
+      "properties": {
+        "a": { "type": "boolean" },
+        "b": { "type": "boolean" },
+        "c": { "type": "boolean" },
+        "d": { "type": "boolean" }
+      }
+    }
+  }
+}

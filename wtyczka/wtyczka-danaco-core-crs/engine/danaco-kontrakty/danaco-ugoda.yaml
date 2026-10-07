@@ -1,0 +1,21 @@
+# Kontrakt komponentu DanacoUgoda (silnik `generuj_warstwy.py` -> kontrakty.py).
+# Definiuje: tozsamosc agenta (agent/skill/runner), narzedzia MCP ktore komponent
+# smie wolac, oraz BRAMKI/ZAKRES ktore musi spelnic (sekcja kontrakt_modulu — komponent
+# typu `modul`, lzejszy kontrakt niz pelny `kontrakt` etapu).
+# NIE edytowac recznie wygenerowanych pochodnych — to jest zrodlo prawdy.
+komponent: DanacoUgoda       # nazwa kanoniczna komponentu (CamelCase, klucz w rejestrze agentow)
+warstwa: modul                # etap|modul|scenariusz|sterowanie — poziom w hierarchii kontraktow
+agent: agent_danacougoda      # id agenta w danaco_agenci.rejestr_agentow
+skill: danaco-ugoda           # slug katalogu components/<grupa>/<skill>/
+runner: runner.py             # nazwa pliku wykonawczego w warstwie skilli
+narzedzia:                    # lista narzedzi MCP ktore ten komponent smie wywolac
+- studio_analiza_prawna
+- sprawa_zapisz_sekcje
+- prognoza_ilosciowa
+- ugoda_analiza
+kontrakt_modulu:              # warunki dla komponentu modulowego (lzejszy kontrakt niz `kontrakt` etapu)
+  # bramki: [] — ŚWIADOMIE puste (nie przeoczenie): moduł doradczy (widełki ugodowe /
+  # spór vs ugoda) zasila prognozę i decyzję operatora; nie jest pismem procesowym,
+  # więc nie podlega bramkom audytu 0–9. Patrz centralny słownik: _bramki.yaml (bez_bramki).
+  bramki: []
+  zakres: widełki ugodowe / spór vs ugoda   # zakres merytoryczny/tematyczny modulu

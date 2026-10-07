@@ -1,0 +1,89 @@
+# Centralny słownik bramek audytu jakości Danaco Core CRS (pre-0 + 0–9).
+# =============================================================================
+# GLOBALNE zrodlo wspoldzielone przez WSZYSTKIE komponenty (nie pojedynczy
+# komponent) — plik konfiguracyjny bez wlasnego klucza `skill:`, pomijany
+# przez `wczytaj_zrodlo()` w generatorze (pliki zaczynajace sie od `_`).
+# JEDNO ŹRÓDŁO PRAWDY znaczenia bramek. Kontrakty komponentów (danaco-*.yaml)
+# odwołują się do bramek wyłącznie NUMEREM (np. `bramki: [7, 9]`) — tutaj jest ich
+# kanoniczna definicja, bez rekonstrukcji z rozproszonych modułów.
+# Walidatory implementuje danaco_audit/gate.py (funkcje gateN); werdykt scala gate9.
+# Wagi blokady (rosnąco): SREDNIA < WYSOKA < KRYTYCZNA = BLOK — KRYTYCZNA/BLOK
+# blokują werdykt DOPUSZCZONE.
+bramki:                          # tabela definicji bramek DanacoGate pre-0..9 (numer -> opis/waga/walidator)
+  pre-0:
+    nazwa: Konflikt interesów i zgodność przyjęcia
+    przedmiot: kontrola konfliktu interesów i dopuszczalności przyjęcia sprawy (Recepcja / DanacoIntake)
+    waga_blokady: KRYTYCZNA
+    walidator: gate.pre0 (narzędzie intake_pre0)
+    typ: walidator na żądanie
+  0:
+    nazwa: Zgodność reżimowa
+    przedmiot: ustalony i dopuszczalny reżim procesowy w metryce sprawy
+    waga_blokady: KRYTYCZNA
+    walidator: gate.gate0
+    typ: walidator sekcyjny
+  1:
+    nazwa: Dopuszczalność środka (terminy)
+    przedmiot: termin i dopuszczalność środka wg profilu i reżimu (zawity / przedawnienie)
+    waga_blokady: KRYTYCZNA
+    walidator: gate.gate1
+    typ: walidator sekcyjny
+  2:
+    nazwa: Pokrycie dowodowe
+    przedmiot: integralność grafu sprawy + każda teza poparta dowodem albo faktem
+    waga_blokady: KRYTYCZNA
+    walidator: gate.gate2
+    typ: walidator sekcyjny
+  3:
+    nazwa: Prawo i autorytet (LEX_TRACE)
+    przedmiot: każdy cytat ma ślad prowenancji w LEX_TRACE (rdzeń antyhalucynacyjny)
+    waga_blokady: BLOK
+    walidator: gate.gate3
+    typ: walidator sekcyjny
+  4:
+    nazwa: Formalia + zgodność z briefem
+    przedmiot: pismo realizuje wszystkie elementy zatwierdzonego briefu
+    waga_blokady: WYSOKA
+    walidator: gate.gate4
+    typ: walidator sekcyjny
+  5:
+    nazwa: Zarzuty zaskarżeniowe
+    przedmiot: poprawność zarzutów (fragment wyroku, format przepisu, uzasadnienie wpływu) — pisma zaskarżeniowe
+    waga_blokady: KRYTYCZNA przy braku fragmentu wyroku; WYSOKA dla pozostałych uchybień
+    walidator: gate.gate5
+    typ: walidator sekcyjny
+  6:
+    nazwa: Styl/język
+    przedmiot: styl ekspercki, zakaz hedgingu, mosty argumentacyjne (linter DanacoStyl)
+    waga_blokady: BLOK przy naruszeniach krytycznych; SREDNIA przy nadmiarze ostrzeżeń
+    walidator: gate.gate6
+    typ: walidator sekcyjny
+  7:
+    nazwa: Spójność grafu
+    przedmiot: brak sprzeczności w grafie; najsłabsze ogniwo powyżej progu pewności
+    waga_blokady: WYSOKA
+    walidator: gate.gate7
+    typ: walidator sekcyjny
+  8:
+    nazwa: Pewność i wierność cytatu
+    przedmiot: teza pisma zgodna z tezą powoływanego orzeczenia (pomiar wierności ≥ próg)
+    waga_blokady: WYSOKA
+    walidator: gate.gate8
+    typ: walidator sekcyjny
+  9:
+    nazwa: Synteza i werdykt
+    przedmiot: roll-up bramek 0–8 (+ pre-0) → werdykt + scoring + plan naprawczy
+    waga_blokady: lustrzy werdykt (KRYTYCZNA gdy ZABLOKOWANE, SREDNIA gdy DO_POPRAWY)
+    walidator: gate.gate9
+    typ: synteza (NIE walidator sekcyjny)
+
+# Werdykt audytu (gate9): DOPUSZCZONE wymaga braku FAIL z blokadą KRYTYCZNA/BLOK.
+werdykt:                         # dozwolone wartosci koncowego werdyktu gate9 (enum wynikowy audytu)
+- DOPUSZCZONE
+- DO_POPRAWY
+- ZABLOKOWANE
+
+# Moduły doradcze BEZ bramki (świadomie pusta lista `bramki: []` — NIE przeoczenie):
+# ich wynik jest materiałem doradczym, nie pismem audytowanym tokiem 0–9.
+bez_bramki:                      # komponenty swiadomie wylaczone z tokenu bramek 0-9 (lista wyjatkow + uzasadnienie)
+  DanacoUgoda: analiza widełek ugodowych / spór vs ugoda — materiał doradczy zasilający prognozę i decyzję operatora; nie jest pismem procesowym, więc nie podlega bramkom 0–9

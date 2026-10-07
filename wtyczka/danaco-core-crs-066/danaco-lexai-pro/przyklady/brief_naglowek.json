@@ -1,0 +1,22 @@
+{
+  "_komentarz": "Przykładowy nagłówek sprawy dla DanacoBrief. CLI brief.py akceptuje te wartości jako argumenty --sygnatura, --rezim, --rola, --cel, --tryb. Plik JSON jest dokumentacją pól, nie input dla CLI.",
+  "sygnatura": "II K 1329/24",
+  "rezim": "karny",
+  "rola_strony": "oskarzony",
+  "cel_procesowy": "uchylenie wyroku z umorzeniem postępowania karnego (zarzut z art. 286 § 1 k.k.)",
+  "tryb_pracy": "BOOTSTRAP",
+  "_aliasy_dozwolone": {
+    "rezim": "cywilny | cywilne | civil → cywilny; karny | karna | criminal → karny; admin → administracyjny",
+    "rola_strony": "powod | powódka → powód; oskarzony → oskarżony; pokrzywdzony → pokrzywdzony",
+    "tryb_pracy": "BOOTSTRAP | init | start | nowa → BOOTSTRAP; delta | aktualizacja → DELTA"
+  },
+  "_uzycie_cli": [
+    "python3 danaco_brief/brief.py \\",
+    "    --root /vault \\",
+    "    --sygnatura 'II K 1329/24' \\",
+    "    --rezim karny \\",
+    "    --rola oskarzony \\",
+    "    --cel 'uchylenie wyroku z umorzeniem postępowania karnego' \\",
+    "    --tryb BOOTSTRAP"
+  ]
+}

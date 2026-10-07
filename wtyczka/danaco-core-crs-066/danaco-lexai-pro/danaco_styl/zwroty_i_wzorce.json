@@ -1,0 +1,134 @@
+{
+  "_meta": {
+    "wersja": "1.0",
+    "stan": "2026-05-03",
+    "zrodlo": "Konsolidacja: instrukcja DanacoDraft (sekcja 'Bezwzględna lista zakazanych formuł') + standardy redakcyjne SN + kanon judykatury",
+    "uzycie": "DanacoStyl skanuje pisma pod kątem zakazanych zwrotów. Severity: 'BLOK' (twarda blokada), 'OSTRZ' (ostrzeżenie ŚREDNIE), 'STYL' (sugestia poprawy)."
+  },
+  "zwroty_zakazane": {
+    "hedging": {
+      "_kategoria": "Hedging — niepewność procesowa, zakazana w piśmie procesowym",
+      "_severity": "BLOK",
+      "frazy": [
+        {"fraza": "wydaje się", "zamiennik": "[teza stanowcza] / rezygnacja z argumentu"},
+        {"fraza": "być może", "zamiennik": "[teza stanowcza]"},
+        {"fraza": "można przyjąć", "zamiennik": "[teza stanowcza] / 'należy przyjąć'"},
+        {"fraza": "nie można wykluczyć", "zamiennik": "[teza stanowcza]"},
+        {"fraza": "prawdopodobnie", "zamiennik": "[teza stanowcza]"},
+        {"fraza": "chyba", "zamiennik": "[teza stanowcza]"},
+        {"fraza": "raczej", "zamiennik": "[teza stanowcza]"},
+        {"fraza": "podobno", "zamiennik": "[teza stanowcza]"},
+        {"fraza": "pewnie", "zamiennik": "[teza stanowcza]"},
+        {"fraza": "możliwe że", "zamiennik": "[teza stanowcza]"},
+        {"fraza": "sądzę że", "zamiennik": "[teza stanowcza]"},
+        {"fraza": "mam wrażenie", "zamiennik": "[teza stanowcza]"},
+        {"fraza": "jakby", "zamiennik": "[teza stanowcza]"},
+        {"fraza": "niejako", "zamiennik": "[teza stanowcza]"},
+        {"fraza": "wydaje mi się", "zamiennik": "[teza stanowcza]"}
+      ]
+    },
+    "introduktorzy_pustych": {
+      "_kategoria": "Wstępy bez treści — opóźniają tezę, marnują przestrzeń",
+      "_severity": "OSTRZ",
+      "frazy": [
+        {"fraza": "Na wstępie należy wskazać", "zamiennik": "[od razu teza materialna]"},
+        {"fraza": "Na wstępie należy zauważyć", "zamiennik": "[od razu teza materialna]"},
+        {"fraza": "Na początku warto zaznaczyć", "zamiennik": "[od razu teza materialna]"},
+        {"fraza": "Na początek wypada wskazać", "zamiennik": "[od razu teza materialna]"},
+        {"fraza": "Niniejszym wnoszę", "zamiennik": "[Powód] wnosi… / [Strona skarżąca] domaga się…"},
+        {"fraza": "Pismo ma na celu", "zamiennik": "[od razu meritum]"},
+        {"fraza": "Niniejsze pismo dotyczy", "zamiennik": "[od razu meritum]"},
+        {"fraza": "W niniejszym piśmie wnoszę", "zamiennik": "[Strona] wnosi…"},
+        {"fraza": "W odpowiedzi na", "zamiennik": "[od razu meritum, jeśli kontekst oczywisty]"}
+      ]
+    },
+    "puste_konkluzje": {
+      "_kategoria": "Puste konkluzje — powtarzają to co już zostało powiedziane",
+      "_severity": "OSTRZ",
+      "frazy": [
+        {"fraza": "Jak wynika z powyższego", "zamiennik": "[powtórz konkluzję wprost bez introduktora]"},
+        {"fraza": "W świetle powyższego", "zamiennik": "[powtórz konkluzję wprost]"},
+        {"fraza": "Mając na uwadze powyższe", "zamiennik": "[powtórz konkluzję wprost]"},
+        {"fraza": "W konsekwencji powyższego", "zamiennik": "[powtórz skutek wprost]"},
+        {"fraza": "Reasumując powyższe", "zamiennik": "[powtórz tezę bez wstępu]"}
+      ]
+    },
+    "ataki_eskalacyjne": {
+      "_kategoria": "Eskalujące struktury list — zastąp narracją z łącznikami logicznymi",
+      "_severity": "STYL",
+      "frazy": [
+        {"fraza": "Po pierwsze", "zamiennik": "[narracja: 'Decydujące znaczenie ma...', 'Niezależnie od powyższego', 'Co więcej']"},
+        {"fraza": "Po drugie", "zamiennik": "[narracja: 'Co więcej', 'Dodatkowo', 'Niezależnie od powyższego']"},
+        {"fraza": "Po trzecie", "zamiennik": "[narracja]"}
+      ]
+    },
+    "warto_nalezy": {
+      "_kategoria": "Bezosobowe 'warto/należy' — zamień na konkretne wskazanie",
+      "_severity": "STYL",
+      "frazy": [
+        {"fraza": "Warto podkreślić", "zamiennik": "Decydujące znaczenie ma…"},
+        {"fraza": "Warto zauważyć", "zamiennik": "Kluczowym aspektem jest…"},
+        {"fraza": "Warto wskazać", "zamiennik": "Należy wskazać…"},
+        {"fraza": "Warto przypomnieć", "zamiennik": "[wskaż wprost: 'Sąd Najwyższy w wyroku…']"}
+      ]
+    },
+    "warunkowe": {
+      "_kategoria": "Warunkowe — w piśmie procesowym pozycje muszą być stanowcze",
+      "_severity": "OSTRZ",
+      "frazy": [
+        {"fraza": "W zależności od okoliczności", "zamiennik": "[DanacoRatio ustala i rekomenduje stanowczo]"},
+        {"fraza": "w pewnych przypadkach", "zamiennik": "[konkretny przypadek niniejszej sprawy]"},
+        {"fraza": "co do zasady", "zamiennik": "[pomiń lub doprecyzuj]"}
+      ]
+    }
+  },
+  "wzorce_narracyjne_sn": {
+    "_kategoria": "Wzorce narracyjne na poziomie judykatury Sądu Najwyższego — do wykorzystania w uzasadnieniu",
+    "art_233_kpc_swobodna_ocena_dowodow": {
+      "wzorzec": "Sąd pierwszej instancji naruszył art. 233 § 1 Kodeksu postępowania cywilnego poprzez dowolną, a nie swobodną ocenę dowodów, polegającą na odmowie przyznania mocy dowodowej zeznaniom świadka [X] w zakresie dotyczącym [okoliczności], pomimo że zeznania te pozostawały spójne wewnętrznie i znajdowały potwierdzenie w treści [dokumentu D-XX z dnia Y].",
+      "wzmocnienie": "Sąd Najwyższy konsekwentnie wskazuje, że swobodna ocena dowodów musi uwzględniać całokształt zebranego materiału, zaś pominięcie dowodu bez należytego uzasadnienia narusza zasadę bezpośredniości.",
+      "domkniecie": "W stanie faktycznym niniejszej sprawy odmowa dania wiary zeznaniom świadka skutkowała błędnym ustaleniem [faktu], co doprowadziło do [skutek] — wbrew wnioskom płynącym z materiału dowodowego ocenianego w całości."
+    },
+    "venire_contra_factum_proprium": {
+      "wzorzec": "Zachowanie pozwanego w toku niniejszego postępowania jest wewnętrznie sprzeczne i narusza zasadę lojalności procesowej wywodzoną z art. 3 Kodeksu postępowania cywilnego. W odpowiedzi na pozew pozwany twierdził, iż [Y] (pismo z dnia X, k. [strona akt]), tymczasem w korespondencji przedprocesowej z dnia Z — złożonej przez samego pozwanego jako dowód w sprawie (załącznik nr A) — pozwany powoływał się na [twierdzenie sprzeczne].",
+      "wzmocnienie": "Zestawienie tych oświadczeń ujawnia fundamentalną niespójność stanowiska procesowego.",
+      "domkniecie": "Czyni twierdzenie pozwanego o [kwestia] niewiarygodnym w świetle zasady nemo potest venire contra factum proprium."
+    },
+    "naruszenie_art_438_pkt_2_kpk": {
+      "wzorzec": "Zaskarżony wyrok narusza art. 438 pkt 2 Kodeksu postępowania karnego poprzez błąd w ustaleniach faktycznych przyjętych za podstawę orzeczenia, mający istotny wpływ na jego treść, polegający na uznaniu za udowodnione, iż [Y], podczas gdy zgromadzony w sprawie materiał dowodowy nie pozwalał na wyciągnięcie takiego wniosku.",
+      "wzmocnienie": "Sąd Najwyższy wielokrotnie wskazywał, że błąd w ustaleniach faktycznych zachodzi wówczas, gdy sąd przyjął za udowodnione fakty niewynikające z dowodów lub odrzucił jako nieudowodnione fakty wyraźnie z dowodów wynikające.",
+      "domkniecie": "W realiach niniejszej sprawy [konkretne wskazanie] — stan faktyczny ustalony przez Sąd Rejonowy nie znajduje pełnego odzwierciedlenia w materiale dowodowym."
+    },
+    "ne_bis_in_idem": {
+      "wzorzec": "Postępowanie powinno zostać umorzone na podstawie art. 17 § 1 pkt 7 Kodeksu postępowania karnego, albowiem wcześniej w stosunku do tego samego oskarżonego o ten sam czyn zostało prawomocnie zakończone postępowanie [w sprawie nr Y, wyrokiem/postanowieniem z dnia Z].",
+      "wzmocnienie": "Tożsamość czynu należy oceniać w kategoriach normatywnych — zgodnie z utrwaloną linią orzeczniczą decyduje historyczne zdarzenie objęte zakresem zarzutu, nie sama kwalifikacja prawna.",
+      "domkniecie": "W sprawie zachodzi przesłanka procesowa wykluczająca możliwość prowadzenia postępowania."
+    },
+    "naruszenie_zasady_swobodnej_oceny_kpk": {
+      "wzorzec": "Sąd dopuścił się obrazy art. 7 Kodeksu postępowania karnego poprzez dowolną ocenę dowodów, niemającą oparcia w zasadach prawidłowego rozumowania ani we wskazaniach wiedzy i doświadczenia życiowego, polegającą na [konkretne uchybienie].",
+      "wzmocnienie": "Swobodna ocena dowodów nie oznacza dowolności — sąd musi rozważyć całokształt okoliczności ujawnionych w toku rozprawy.",
+      "domkniecie": "Naruszenie to miało istotny wpływ na treść orzeczenia, prowadząc do błędnego ustalenia stanu faktycznego."
+    }
+  },
+  "minimalne_dlugosci": {
+    "akapit_argumentacyjny_zn": 200,
+    "sekcja_uzasadnienia_zn": 100,
+    "petitum_glowny_zn": 30,
+    "rekomendacja_strategiczna_zn": 80
+  },
+  "czasowniki_performatywne_pisma": [
+    "wnoszę", "wnosi", "domagam się", "domaga się", "żądam", "żąda",
+    "zasądzić", "uchylić", "oddalić", "umorzyć", "przekazać", "zmienić",
+    "zwolnić", "ustanowić", "stwierdzić", "orzec", "nakazać"
+  ],
+  "lista_kontrolna_8pkt_jakosci": [
+    "Czy każdy zarzut posiada tezę bezwzględną (nie warunkową)?",
+    "Czy każdy akapit argumentacyjny zamknięty jest konkluzją procesową?",
+    "Czy każde przywołane orzeczenie posiada zdanie aplikacyjne wykazujące zastosowanie do tej sprawy?",
+    "Czy w uzasadnieniu nie pojawia się żadna formuła z listy zakazanej?",
+    "Czy pismo zawiera co najmniej jeden argument nieoczywisty z kategorii N-1 do N-7?",
+    "Czy każde twierdzenie o faktach posiada pinpoint do dokumentu źródłowego?",
+    "Czy w każdym akapicie kluczowym i głównym zastosowany jest pełny most argumentacyjny?",
+    "Czy teza przewodnia pisma powraca w petitum i konkluzji?"
+  ]
+}

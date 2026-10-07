@@ -1,0 +1,57 @@
+{
+  "profil_pisma": "apelacja",
+  "komparycja": {
+    "oznaczenie_sadu": "Sąd Apelacyjny w Katowicach\nII Wydział Karny",
+    "sygnatura": "II K 9999/26",
+    "strony": "Obrońca oskarżonego (adw. [imię i nazwisko])\nProkuratura Rejonowa w [miejscowość]",
+    "oznaczenie_pisma": "APELACJA OBROŃCY OSKARŻONEGO",
+    "miejscowosc_data": "Cieszyn, dnia 1 maja 2026 r.",
+    "oplata": "do zapłaty z urzędu (art. 624 § 1 k.p.k.)"
+  },
+  "petitum": [
+    {
+      "rodzaj": "główny",
+      "tresc": "uchylenie zaskarżonego wyroku w całości i przekazanie sprawy Sądowi Okręgowemu w Bielsku-Białej II Wydziałowi Karnemu do ponownego rozpoznania"
+    },
+    {
+      "rodzaj": "ewentualny",
+      "tresc": "zmiana zaskarżonego wyroku poprzez uniewinnienie oskarżonego od popełnienia zarzucanego mu czynu"
+    },
+    {
+      "rodzaj": "kosztowy",
+      "tresc": "zasądzenie od Skarbu Państwa na rzecz oskarżonego kosztów obrony z wyboru w postępowaniu apelacyjnym według norm przepisanych"
+    }
+  ],
+  "uzasadnienie": [
+    {
+      "tytul": "1. Stan faktyczny i procesowy",
+      "tresc": "Zaskarżonym wyrokiem Sądu Okręgowego w Bielsku-Białej z dnia 30 listopada 2024 r., sygn. akt II K 1329/24, oskarżony został uznany winnym czynu z art. 286 § 1 k.k. w zw. z art. 12 k.k. i skazany na karę 1 roku i 6 miesięcy pozbawienia wolności z warunkowym zawieszeniem jej wykonania na okres próby 3 lat. Sąd orzekł również obowiązek naprawienia szkody w wysokości 47 350 zł na rzecz pokrzywdzonego. Pisemne uzasadnienie wyroku zostało doręczone obrońcy w dniu 15 lutego 2025 r."
+    },
+    {
+      "tytul": "2. Zarzut naruszenia prawa materialnego — art. 286 § 1 k.k.",
+      "tresc": "Sąd I instancji błędnie uznał, że zostały wypełnione wszystkie znamiona oszustwa. W aktach sprawy brak jednoznacznego dowodu na świadomość oskarżonego co do braku możliwości realizacji umowy w chwili jej zawierania — element konieczny dla wypełnienia znamion czynu z art. 286 § 1 k.k. Korespondencja e-mailowa stron (D-05) wskazuje wręcz przeciwnie: do końca okresu objętego zarzutem oskarżony przedstawiał konkretne, weryfikowalne plany realizacji zlecenia."
+    },
+    {
+      "tytul": "3. Zarzut naruszenia art. 410 k.p.k.",
+      "tresc": "Sąd I instancji oparł rozstrzygnięcie głównie na zeznaniach pokrzywdzonego, pomijając rozbieżności między jego zeznaniami a treścią korespondencji e-mailowej dołączonej do akt sprawy. Sąd nie dokonał oceny korespondencji ani nie odniósł jej do zeznań pokrzywdzonego, mimo że są to dowody prowadzące do przeciwstawnych ustaleń faktycznych. Doszło zatem do naruszenia art. 410 k.p.k. — sąd nie wziął pod uwagę całokształtu materiału dowodowego, co miało istotny wpływ na treść wyroku."
+    },
+    {
+      "tytul": "4. Zarzut naruszenia art. 7 k.p.k.",
+      "tresc": "Sąd I instancji dał wiarę zeznaniom pokrzywdzonego, mimo że ten przyznał brak weryfikacji firmy oskarżonego przed dokonaniem wpłaty zaliczki oraz mimo niespójności jego zeznań z dokumentacją mailową stron. Ocena dowodów dokonana przez sąd I instancji wykracza poza ramy swobodnej oceny dowodów określone w art. 7 k.p.k. i jest oceną dowolną."
+    },
+    {
+      "tytul": "5. Wniosek końcowy",
+      "tresc": "Wskazane wyżej naruszenia prawa procesowego (art. 410 k.p.k., art. 7 k.p.k.) miały istotny wpływ na treść wyroku, gdyż doprowadziły do błędnego ustalenia stanu faktycznego oraz do błędnego zastosowania prawa materialnego (art. 286 § 1 k.k.). W tym stanie rzeczy konieczne jest uchylenie zaskarżonego wyroku i przekazanie sprawy do ponownego rozpoznania, w celu prawidłowej oceny całokształtu materiału dowodowego."
+    }
+  ],
+  "zalaczniki": [
+    {
+      "lp": 1,
+      "opis": "odpis apelacji dla Prokuratury Rejonowej w Cieszynie"
+    },
+    {
+      "lp": 2,
+      "opis": "odpis pełnomocnictwa obrońcy"
+    }
+  ]
+}

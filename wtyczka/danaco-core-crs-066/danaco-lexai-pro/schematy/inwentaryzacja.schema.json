@@ -1,0 +1,303 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "danaco-inventory-input",
+  "title": "DANACO LexAI Pro — Inwentarz Akt v5.0 (wejście)",
+  "description": "Format JSON produkowany przez Claude i walidowany przez build_inventory.py. Wersja v5.0 z Lock System.",
+  "type": "object",
+  "required": [
+    "documents"
+  ],
+  "properties": {
+    "case_header": {
+      "type": "object",
+      "description": "Nagłówek sprawy — CASE HEADER",
+      "properties": {
+        "rezim": {
+          "type": "string",
+          "enum": [
+            "karny",
+            "cywilny",
+            "administracyjny",
+            "inny"
+          ]
+        },
+        "etap": {
+          "type": "string",
+          "enum": [
+            "I instancja",
+            "odwoławcze",
+            "wykonawcze",
+            "incydentalne"
+          ]
+        },
+        "rola_strony": {
+          "type": "string",
+          "enum": [
+            "powód",
+            "pozwany",
+            "wnioskodawca",
+            "skarżący",
+            "oskarżony",
+            "pokrzywdzony",
+            "organ"
+          ]
+        },
+        "cel_procesowy": {
+          "type": "string"
+        },
+        "akt_lub_czyn": {
+          "type": "string"
+        },
+        "sygnatura": {
+          "type": "string"
+        },
+        "sad_lub_organ": {
+          "type": "string"
+        },
+        "daty_krytyczne": {
+          "type": "object",
+          "properties": {
+            "data_orzeczenia": {
+              "type": "string"
+            },
+            "data_doreczenia": {
+              "type": "string"
+            },
+            "termin_uplyw": {
+              "type": "string"
+            }
+          }
+        },
+        "central_documents": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Lista doc_id dokumentów objętych CENTRAL_DOCUMENT_LOCK"
+        },
+        "dokumenty_centralne_odblokowane": {
+          "type": "boolean",
+          "default": false,
+          "description": "Czy CENTRAL_DOCUMENT_LOCK odblokowany dla wszystkich dokumentów centralnych"
+        }
+      }
+    },
+    "documents": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Lista dokumentów procesowych (produkowana przez Claude po analizie akt)",
+      "items": {
+        "type": "object",
+        "required": [
+          "doc_id",
+          "file_name_or_label",
+          "document_type",
+          "role_in_case",
+          "source_pages_or_span",
+          "review_level",
+          "materiality"
+        ],
+        "properties": {
+          "doc_id": {
+            "type": "string",
+            "description": "Unikalny identyfikator, np. DOC_001"
+          },
+          "file_name_or_label": {
+            "type": "string",
+            "description": "Nazwa pliku lub opis dokumentu"
+          },
+          "date": {
+            "type": "string",
+            "description": "Data dokumentu (DD.MM.RRRR lub NIEUSTALONE)"
+          },
+          "document_type": {
+            "type": "string",
+            "description": "Rodzaj dokumentu",
+            "examples": [
+              "pismo_inicjujące",
+              "odpowiedź",
+              "orzeczenie",
+              "uzasadnienie",
+              "dowód_rzeczowy",
+              "pouczenie",
+              "korespondencja"
+            ]
+          },
+          "role_in_case": {
+            "type": "string",
+            "description": "Rola dokumentu w sprawie",
+            "examples": [
+              "pismo_strony",
+              "pismo_przeciwnika",
+              "wyrok",
+              "uzasadnienie",
+              "opinia",
+              "decyzja",
+              "postanowienie"
+            ]
+          },
+          "source_pages_or_span": {
+            "type": "string",
+            "description": "Strony lub zakres, np. str. 1–12"
+          },
+          "review_level": {
+            "type": "string",
+            "enum": [
+              "DEEP",
+              "SKIM"
+            ],
+            "description": "DEEP = rdzeń akt (pełna analiza), SKIM = tło (pobieżna)"
+          },
+          "materiality": {
+            "type": "string",
+            "enum": [
+              "core",
+              "background"
+            ],
+            "description": "core = rdzeń akt (kluczowe dla meritum i dopuszczalności)"
+          },
+          "core_facts": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Kluczowe fakty wynikające z dokumentu"
+          },
+          "core_assertions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Kluczowe twierdzenia (własne lub przeciwnika)"
+          },
+          "opponent_use_risk": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Jak przeciwnik może użyć tego dokumentu przeciwko nam"
+          },
+          "gaps_or_conflicts": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Luki, sprzeczności lub konflikty danych twardych"
+          },
+          "key_quotes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Cytaty procesowo nośne verbatim z dokumentu"
+          },
+          "processual_potential": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "WYNIKOWOŚĆ: co można uderzyć z tego dokumentu (zarzuty, argumenty)"
+          },
+          "deconstruction_targets": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "WYNIKOWOŚĆ: twierdzenia przeciwnika/sądu do zdekonstruowania"
+          },
+          "offensive_use": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "WYNIKOWOŚĆ: konkretne zarzuty i wnioski wynikające z dokumentu"
+          },
+          "notes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Notatki dodatkowe (tylko CZAT, nie do pisma)"
+          },
+          "central_lock": {
+            "type": "string",
+            "enum": [
+              "AKTYWNY",
+              "ODBLOKOWANY",
+              "NIEAKTYWNY"
+            ],
+            "description": "Status CENTRAL_DOCUMENT_LOCK. AKTYWNY = pełny odczyt wymagany przed oceną."
+          },
+          "killer_potential": {
+            "type": "string",
+            "enum": [
+              "TAK",
+              "NIE",
+              "WERYFIKACJA_WYMAGANA"
+            ],
+            "description": "Czy dokument zasila KILLER_DISCOVERY_ENGINE. TAK = przekaż do silnika."
+          },
+          "killer_layer": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 7,
+            "description": "Warstwa KILLER_DISCOVERY (1–7) do której mapuje się potencjał killer z dokumentu."
+          },
+          "central_document_unlock_log": {
+            "type": "object",
+            "description": "Log odblokowania CENTRAL_DOCUMENT_LOCK (tylko dla dokumentów centralnych)",
+            "properties": {
+              "odczyt_pelny": {
+                "type": "boolean"
+              },
+              "zarzuty_wyodrebnione": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "argumenty_obecne": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "argumenty_nieobecne": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "data_odblokowania": {
+                "type": "string"
+              }
+            }
+          },
+          "chronology_anchors": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Daty kluczowych zdarzeń z dokumentu — do osi chronologicznej"
+          },
+          "entity_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Osoby i podmioty wymienione w dokumencie z pełnymi danymi"
+          },
+          "verified_output_status": {
+            "type": "string",
+            "enum": [
+              "ZWERYFIKOWANY",
+              "ROBOCZY",
+              "WYMAGA_KONTROLI"
+            ],
+            "description": "Status VERIFIED OUTPUT CONTRACT (LOCK 10) dla danych z dokumentu"
+          }
+        }
+      }
+    }
+  }
+}

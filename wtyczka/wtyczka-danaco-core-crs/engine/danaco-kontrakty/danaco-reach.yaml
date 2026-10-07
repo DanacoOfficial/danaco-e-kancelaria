@@ -1,0 +1,35 @@
+# Kontrakt komponentu DanacoReach (silnik `generuj_warstwy.py` -> kontrakty.py).
+# Definiuje: tozsamosc agenta (agent/skill/runner), narzedzia MCP ktore komponent
+# smie wolac, oraz PROG/BRAMKI ktore musi spelnic (sekcja kontrakt).
+# NIE edytowac recznie wygenerowanych pochodnych — to jest zrodlo prawdy.
+komponent: DanacoReach       # nazwa kanoniczna komponentu (CamelCase, klucz w rejestrze agentow)
+warstwa: etap                # etap|modul|scenariusz|sterowanie — poziom w hierarchii kontraktow
+agent: agent_danacoreach     # id agenta w danaco_agenci.rejestr_agentow
+skill: danaco-reach          # slug katalogu components/<grupa>/<skill>/
+runner: runner.py            # nazwa pliku wykonawczego w warstwie skilli
+narzedzia:                   # lista narzedzi MCP ktore ten komponent smie wywolac
+- lex_pakiet
+- studio_analiza_prawna
+- studio_artefakt
+- gate_audyt
+- kontrakt_etap
+- etap_waliduj
+- sprawa_zapisz_sekcje
+kontrakt:                    # warunki progowe dla komponentu etapowego (twardy kontrakt)
+  rola: Etap wykonawczy i egzekucyjny   # jednozdaniowy opis roli komponentu
+  wymagane_sekcje: []                    # sekcje .danaco-index ktore musza byc obecne (brak wymogu)
+  progi: {}                              # progi ilosciowe (min/max) egzekwowane przez etap_waliduj (brak)
+  bramki:                                # numery DanacoGate ktore ten komponent zasila
+  - 0                                    # "Zgodność reżimowa" — dopuszczalność fazy wykonawczej
+                                          # (tytuł wykonawczy istnieje/jest prawomocny, art. 776 KPC).
+  - 1                                    # "Dopuszczalność środka (terminy)" — termin skargi 767 KPC.
+  # UWAGA (rozbieżność do wyjaśnienia): components/delta-group/danaco-reach/contract.md wymienia
+  # bramki [0, 1, 3] (bramka 3 = prowenancja przepisów KPC cz. III i stawek opłat, KRYTYCZNA) — ten
+  # YAML ma tylko [0, 1], BEZ bramki 3. Ten sam wzorzec rozjazdu jak w danaco-egzekucja.yaml — do
+  # zweryfikowania łącznie, bo `danaco-reach` orkiestruje `danaco-egzekucja` (woła ją jako silnik
+  # czynności), więc oba kontrakty powinny być spójne co do bramki 3.
+  artefakt: Pisma egzekucyjne + Analiza prawna   # nazwa produktu koncowego komponentu
+  reguly:                                # zasady jakosciowe (nie liczbowe) ktore komponent musi spelnic
+  - Sposób egzekucji + kalkulacja opłat komorniczych.
+  - Skarga na czynności komornika — art. 767 KPC; termin 7 dni.
+  zakazy: []                             # czego komponent NIGDY nie robi (brak dodatkowych zakazow)

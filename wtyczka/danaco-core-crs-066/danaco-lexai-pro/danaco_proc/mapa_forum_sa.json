@@ -1,0 +1,83 @@
+{
+  "_meta": {
+    "wersja": "1.0",
+    "stan_prawny": "2026-04-01",
+    "zrodlo": "Rozporządzenie Ministra Sprawiedliwości z dnia 28 grudnia 2018 r. w sprawie ustalenia siedzib i obszarów właściwości sądów apelacyjnych, sądów okręgowych i sądów rejonowych oraz zakresu rozpoznawanych przez nie spraw (Dz.U. 2018 poz. 2548 ze zm.)",
+    "uwaga": "Mapa zawiera 11 sądów apelacyjnych. Dla pełnego mapowania SO i SR — patrz mapa_forum_so.json i mapa_forum_sr.json. Apelacje są stabilne (rzadko reorganizowane), SO/SR podlegają częstszym zmianom rozporządzeniami MS."
+  },
+  "sady_apelacyjne": {
+    "SA_BIALYSTOK": {
+      "nazwa": "Sąd Apelacyjny w Białymstoku",
+      "adres": "ul. Mickiewicza 5, 15-213 Białystok",
+      "obszar_wlasciwosci": ["SO Białystok", "SO Łomża", "SO Olsztyn", "SO Ostrołęka", "SO Suwałki"],
+      "wojewodztwa": ["podlaskie", "warmińsko-mazurskie (część)", "mazowieckie (część)"]
+    },
+    "SA_GDANSK": {
+      "nazwa": "Sąd Apelacyjny w Gdańsku",
+      "adres": "ul. Nowe Ogrody 28/29, 80-803 Gdańsk",
+      "obszar_wlasciwosci": ["SO Gdańsk", "SO Bydgoszcz", "SO Elbląg", "SO Słupsk", "SO Toruń", "SO Włocławek"],
+      "wojewodztwa": ["pomorskie", "kujawsko-pomorskie", "warmińsko-mazurskie (część)"]
+    },
+    "SA_KATOWICE": {
+      "nazwa": "Sąd Apelacyjny w Katowicach",
+      "adres": "al. W. Korfantego 117, 40-156 Katowice",
+      "obszar_wlasciwosci": ["SO Bielsko-Biała", "SO Częstochowa", "SO Gliwice", "SO Katowice", "SO Rybnik"],
+      "wojewodztwa": ["śląskie"]
+    },
+    "SA_KRAKOW": {
+      "nazwa": "Sąd Apelacyjny w Krakowie",
+      "adres": "ul. Przy Rondzie 3, 31-547 Kraków",
+      "obszar_wlasciwosci": ["SO Kielce", "SO Kraków", "SO Nowy Sącz", "SO Tarnów"],
+      "wojewodztwa": ["małopolskie", "świętokrzyskie"]
+    },
+    "SA_LUBLIN": {
+      "nazwa": "Sąd Apelacyjny w Lublinie",
+      "adres": "ul. Obrońców Pokoju 1, 20-950 Lublin",
+      "obszar_wlasciwosci": ["SO Lublin", "SO Radom", "SO Siedlce", "SO Zamość"],
+      "wojewodztwa": ["lubelskie", "mazowieckie (część)"]
+    },
+    "SA_LODZ": {
+      "nazwa": "Sąd Apelacyjny w Łodzi",
+      "adres": "pl. Dąbrowskiego 5, 90-921 Łódź",
+      "obszar_wlasciwosci": ["SO Kalisz", "SO Łódź", "SO Piotrków Trybunalski", "SO Płock", "SO Sieradz"],
+      "wojewodztwa": ["łódzkie", "wielkopolskie (część)", "mazowieckie (część)"]
+    },
+    "SA_POZNAN": {
+      "nazwa": "Sąd Apelacyjny w Poznaniu",
+      "adres": "ul. Trójpole 21, 61-693 Poznań",
+      "obszar_wlasciwosci": ["SO Konin", "SO Koszalin", "SO Poznań", "SO Szczecin", "SO Zielona Góra", "SO Gorzów Wielkopolski"],
+      "wojewodztwa": ["wielkopolskie", "lubuskie", "zachodniopomorskie"]
+    },
+    "SA_RZESZOW": {
+      "nazwa": "Sąd Apelacyjny w Rzeszowie",
+      "adres": "al. Piłsudskiego 28, 35-001 Rzeszów",
+      "obszar_wlasciwosci": ["SO Krosno", "SO Przemyśl", "SO Rzeszów", "SO Tarnobrzeg"],
+      "wojewodztwa": ["podkarpackie"]
+    },
+    "SA_SZCZECIN": {
+      "nazwa": "Sąd Apelacyjny w Szczecinie",
+      "adres": "ul. Mickiewicza 163, 71-165 Szczecin",
+      "obszar_wlasciwosci": ["SO Szczecin", "SO Koszalin"],
+      "wojewodztwa": ["zachodniopomorskie"],
+      "_uwaga": "W praktyce SA Szczecin obsługuje SO Szczecin i SO Koszalin; w niektórych okresach reorganizacji włączane do SA Poznań — sprawdzaj aktualny stan."
+    },
+    "SA_WARSZAWA": {
+      "nazwa": "Sąd Apelacyjny w Warszawie",
+      "adres": "pl. Krasińskich 2/4/6, 00-207 Warszawa",
+      "obszar_wlasciwosci": ["SO Warszawa", "SO Warszawa-Praga"],
+      "wojewodztwa": ["mazowieckie (część)"]
+    },
+    "SA_WROCLAW": {
+      "nazwa": "Sąd Apelacyjny we Wrocławiu",
+      "adres": "ul. Energetyczna 4, 53-330 Wrocław",
+      "obszar_wlasciwosci": ["SO Jelenia Góra", "SO Legnica", "SO Opole", "SO Świdnica", "SO Wrocław"],
+      "wojewodztwa": ["dolnośląskie", "opolskie"]
+    }
+  },
+  "ns_pin": {
+    "nazwa": "Sąd Najwyższy",
+    "adres": "pl. Krasińskich 2/4/6, 00-951 Warszawa",
+    "izby": ["Cywilna", "Karna", "Pracy i Ubezpieczeń Społecznych", "Kontroli Nadzwyczajnej i Spraw Publicznych", "Dyscyplinarna"],
+    "kompetencje_skarga_kasacyjna": "Skarga kasacyjna (cywilna i karna), zażalenie po orzeczeniu SA, skarga nadzwyczajna"
+  }
+}

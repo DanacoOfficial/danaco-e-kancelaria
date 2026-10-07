@@ -1,0 +1,7 @@
+{
+  "name": "danaco-core-crs-066",
+  "version": "0.6.6",
+  "description": "Danaco Core CRS 0.6.6 (silnik Danaco LexAI Pro 8.3.15) — silnik analityczny e-kancelaria.app na pełnej bazie Danaco LEX: bez próbnego sądu, bez pytań do klienta w trakcie analizy.",
+  "author": { "name": "Danaco Holding Group Sp. z o.o." },
+  "license": "LicenseRef-Danaco-Proprietary"
+}

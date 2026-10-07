@@ -1,0 +1,35 @@
+# Kontrakt komponentu DanacoTrigger (silnik `generuj_warstwy.py` -> kontrakty.py).
+# Definiuje: tozsamosc agenta (agent/skill/runner), narzedzia MCP ktore komponent
+# smie wolac, oraz PROG/BRAMKI ktore musi spelnic (sekcja kontrakt).
+# NIE edytowac recznie wygenerowanych pochodnych — to jest zrodlo prawdy.
+komponent: DanacoTrigger     # nazwa kanoniczna komponentu (CamelCase, klucz w rejestrze agentow)
+warstwa: etap                 # etap|modul|scenariusz|sterowanie — poziom w hierarchii kontraktow
+agent: agent_danacotrigger    # id agenta w danaco_agenci.rejestr_agentow
+skill: danaco-trigger         # slug katalogu components/<grupa>/<skill>/
+runner: runner.py             # nazwa pliku wykonawczego w warstwie skilli
+narzedzia:                    # lista narzedzi MCP ktore ten komponent smie wywolac
+- gate_audyt
+- orchestrator_armata
+- kontrakt_etap
+- etap_waliduj
+- sprawa_projekcja
+- sprawa_zapisz_sekcje
+kontrakt:                     # warunki progowe dla komponentu etapowego (twardy kontrakt)
+  rola: Synteza strategiczna i selekcja armaty   # jednozdaniowy opis roli komponentu
+  wymagane_sekcje:                                # sekcje .danaco-index ktore musza byc obecne
+  - armata
+  progi:                                          # progi ilosciowe — odwolania do sciezek w centralnym slowniku progow
+    min_kandydatow_armaty_glownej: progi.RATIO_DIAGNOSTYKA.min_kandydatow_armaty_glownej
+    max_kandydatow_armaty_glownej: progi.RATIO_DIAGNOSTYKA.max_kandydatow_armaty_glownej
+  bramki:                                         # numery DanacoGate ktore ten komponent zasila
+  - 7                                              # "Spójność grafu" — S (formuła P8) musi być
+                                                   # WYPROWADZONA z ogniw, nie wpisana ręcznie.
+  - 9                                              # "Synteza i werdykt" — synteza linii wiodącej
+                                                   # spójna z armatą (M2) i prognozą (M4).
+  artefakt: Synteza strategiczna                  # nazwa produktu koncowego komponentu
+  reguly:                                         # zasady jakosciowe (nie liczbowe) ktore komponent musi spelnic
+  - Konwergencja wyników wszystkich etapów analitycznych.
+  - Selekcja armaty głównej (1–2) jako najsilniejsza ścieżka grafu.
+  - Scoring szans + plan długoterminowy (lista pism w cyklu sprawy).
+  zakazy:                                         # czego komponent NIGDY nie robi
+  - Więcej niż 2 armaty główne = rozmycie strategii.

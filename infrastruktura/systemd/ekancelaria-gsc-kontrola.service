@@ -1,0 +1,21 @@
+[Unit]
+Description=e-kancelaria.app — cykliczna kontrola indeksacji i widoczności w Google Search Console · Danaco Core CRS
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+# Klucz ssh do danaco-nexus (tam leży klucz konta usługi Search Console) ma konto admin; tylko odczyt Search Console.
+User=admin
+Group=admin
+WorkingDirectory=/danaco-projects/e-kancelaria-app/repozytorium-aplikacja/skrypty
+ExecStart=/usr/bin/python3 /danaco-projects/e-kancelaria-app/repozytorium-aplikacja/skrypty/gsc-kontrola-cykliczna.py
+TimeoutStartSec=1800
+Nice=10
+IOSchedulingClass=idle
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadOnlyPaths=/danaco-projects/e-kancelaria-app
+ReadWritePaths=/danaco-services/logs/e-kancelaria-app/production/gsc

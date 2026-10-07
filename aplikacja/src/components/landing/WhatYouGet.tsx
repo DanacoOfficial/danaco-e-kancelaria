@@ -163,6 +163,7 @@ export default function WhatYouGet() {
                   </div>
                   <p className="text-base font-bold mb-1">ANALIZA PRAWNA</p>
                   <p className="text-sm text-[var(--color-text-secondary)]">Sprzeciw od nakazu zapłaty — syg. akt I Nc 387/26</p>
+                  <p className="text-[10px] text-[var(--color-text-muted)] mt-1">Przykład poglądowy — dane stron i sprawy są fikcyjne.</p>
                 </div>
                 {/* Parties */}
                 <div className="mx-8 my-4 p-3 rounded-lg bg-[var(--color-bg-surface-2)] border border-[var(--color-border-subtle)] grid grid-cols-2 gap-4 text-xs">
@@ -170,9 +171,9 @@ export default function WhatYouGet() {
                     <p className="text-[10px] font-bold uppercase tracking-wider text-[var(--color-text-muted)] mb-1">
                       Powód
                     </p>
-                    <p className="font-semibold">PROFI Inkasso sp. z o.o.</p>
+                    <p className="font-semibold">Przykładowy Wierzyciel sp. z o.o.</p>
                     <p className="text-[var(--color-text-muted)]">
-                      KRS 0000412389 &bull; Wrocław
+                      dane fikcyjne &bull; Wrocław
                     </p>
                   </div>
                   <div>
@@ -346,7 +347,7 @@ export default function WhatYouGet() {
                   <div className="mb-4 text-xs">
                     <p className="mb-1"><strong>Sygn. akt:</strong> I Nc 387/26</p>
                     <p className="mb-1"><strong>Pozwany:</strong> Jan Kowalski, zam. Kraków</p>
-                    <p><strong>Powód:</strong> PROFI Inkasso sp. z o.o., KRS 0000412389</p>
+                    <p><strong>Powód:</strong> Przykładowy Wierzyciel sp. z o.o. (dane fikcyjne)</p>
                   </div>
 
                   <h3 className="text-base font-bold text-center mb-4 uppercase tracking-wider">

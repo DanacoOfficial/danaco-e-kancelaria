@@ -114,7 +114,7 @@ const faqSchema = {
       name: "Ile czasu mam na sprzeciw od nakazu zapłaty?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Masz 14 dni kalendarzowych od dnia doręczenia nakazu zapłaty. Termin jest nieprzekraczalny.",
+        text: "Masz dwa tygodnie (14 dni kalendarzowych) od dnia doręczenia nakazu zapłaty w postępowaniu upominawczym (art. 480(2) § 2 pkt 1 KPC). Termin uchybiony bez Twojej winy można przywrócić na wniosek złożony w ciągu tygodnia od ustania przeszkody (art. 168 i 169 KPC).",
       },
     },
     {
@@ -122,7 +122,7 @@ const faqSchema = {
       name: "Co powinien zawierać sprzeciw od nakazu zapłaty?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Sprzeciw powinien zawierać: nagłówek z oznaczeniem sądu i stron, petitum (żądanie uchylenia nakazu), uzasadnienie z opisem stanu faktycznego i zarzutami wobec roszczenia, podpis oraz odpis dla strony przeciwnej.",
+        text: "Sprzeciw powinien zawierać: oznaczenie sądu, sygnatury i stron, wskazanie, czy zaskarżasz nakaz w całości czy w części, zarzuty, które trzeba zgłosić przed wdaniem się w spór co do istoty sprawy (art. 480(3) § 2 KPC), najlepiej też opis stanu faktycznego i dowody, podpis oraz odpis dla strony przeciwnej.",
       },
     },
     {
@@ -327,7 +327,15 @@ export default function SprzeciwOdNakazuZaplatyPage() {
                     przeprowadzania rozprawy. Wierzyciel składa pozew, dołącza
                     dokumenty (np. umowę, fakturę, wezwanie do zapłaty) i sąd —
                     jeśli uzna żądanie za uprawdopodobnione — wydaje nakaz w
-                    trybie nakazowym lub upominawczym.
+                    postępowaniu upominawczym albo nakazowym. To ważne
+                    rozróżnienie: od nakazu wydanego w postępowaniu
+                    upominawczym (także w e-Sądzie) wnosi się{" "}
+                    <strong>sprzeciw</strong> (art. 505 § 1 KPC), a od nakazu
+                    wydanego w postępowaniu nakazowym (np. na podstawie weksla
+                    lub faktury zaakceptowanej przez dłużnika) —{" "}
+                    <strong>zarzuty</strong> (art. 493 § 1 KPC). Rodzaj
+                    nakazu i właściwy środek wskazuje pouczenie dołączone do
+                    nakazu. Ten poradnik dotyczy sprzeciwu.
                   </p>
                   <p
                     className="text-base leading-relaxed mb-4"
@@ -335,7 +343,8 @@ export default function SprzeciwOdNakazuZaplatyPage() {
                   >
                     Nakaz doręczany jest pozwanemu listem poleconym za
                     potwierdzeniem odbioru. Zawiera kwotę roszczenia, koszty
-                    postępowania oraz pouczenie o prawie wniesienia sprzeciwu.
+                    postępowania oraz pouczenie o środku zaskarżenia (sprzeciwie
+                    albo zarzutach).
                     Właśnie to pouczenie jest kluczowe — od daty odbioru liczy
                     się termin 14 dni.
                   </p>
@@ -343,8 +352,8 @@ export default function SprzeciwOdNakazuZaplatyPage() {
                     className="text-base leading-relaxed"
                     style={{ color: "var(--color-text-secondary)" }}
                   >
-                    Nakaz zapłaty wydany w postępowaniu upominawczym (EPU lub
-                    tradycyjnym) może stać się tytułem egzekucyjnym po uprawomocnieniu
+                    Nakaz zapłaty wydany w postępowaniu upominawczym (w EPU lub
+                    w zwykłym sądzie) po uprawomocnieniu staje się tytułem egzekucyjnym
                     — co oznacza, że wierzyciel może skierować sprawę do komornika
                     bez dalszego procesu sądowego. Dlatego tak ważne jest działanie
                     w terminie.
@@ -381,16 +390,18 @@ export default function SprzeciwOdNakazuZaplatyPage() {
                         className="font-semibold text-sm mb-1"
                         style={{ color: "var(--color-text-primary)" }}
                       >
-                        Termin nieprzekraczalny
+                        Termin ustawowy
                       </p>
                       <p
                         className="text-sm leading-relaxed"
                         style={{ color: "var(--color-text-secondary)" }}
                       >
-                        14 dni od doręczenia to termin ustawowy. Po jego
-                        upływie sąd nie przyjmie sprzeciwu — chyba że złożysz
-                        wniosek o przywrócenie terminu z ważnych przyczyn, co
-                        jest trudne i niepewne.
+                        14 dni od doręczenia to termin ustawowy. Spóźniony
+                        sprzeciw sąd odrzuci (art. 480(3) § 3 KPC) — chyba że
+                        termin zostanie przywrócony: wniosek składasz razem ze
+                        sprzeciwem w ciągu tygodnia od ustania przeszkody
+                        i uprawdopodabniasz, że uchybienie nastąpiło bez Twojej
+                        winy (art. 168 i 169 KPC).
                       </p>
                     </div>
                   </div>
@@ -462,7 +473,7 @@ export default function SprzeciwOdNakazuZaplatyPage() {
                       {
                         num: "05",
                         title: "Złóż pismo w sądzie",
-                        desc: "Sprzeciw składasz do sądu, który wydał nakaz (wskazany w nagłówku nakazu). Możesz złożyć osobiście w biurze podawczym lub wysłać listem poleconym za potwierdzeniem nadania. Datą złożenia jest data nadania na poczcie.",
+                        desc: "Sprzeciw składasz do sądu, który wydał nakaz (wskazany w nagłówku nakazu). Możesz złożyć osobiście w biurze podawczym tego sądu lub wysłać listem poleconym za potwierdzeniem nadania. Data nadania jest datą złożenia tylko wtedy, gdy nadajesz w placówce operatora wyznaczonego, czyli Poczty Polskiej (art. 165 § 2 KPC); list nadany u innego przewoźnika liczy się z dniem, w którym dotrze do sądu.",
                       },
                     ].map((step) => (
                       <div
@@ -609,8 +620,8 @@ export default function SprzeciwOdNakazuZaplatyPage() {
                         desc: "Sprzeciw złożony do niewłaściwego sądu lub bez sygnatury akt może zostać odrzucony jako obarczony brakiem formalnym. Sygnatura widnieje na nakazie zapłaty.",
                       },
                       {
-                        title: "Brak uzasadnienia",
-                        desc: "Samo zaprzeczenie bez wskazania konkretnych zarzutów jest prawnie nieskuteczne. Musisz podać podstawy: czy kwota jest błędna, czy roszczenie jest przedawnione, czy zobowiązanie zostało już wykonane.",
+                        title: "Brak zarzutów i uzasadnienia",
+                        desc: "Sprzeciw bez uzasadnienia pozbawia nakaz mocy, ale zarzuty, które trzeba zgłosić przed wdaniem się w spór co do istoty sprawy (np. niewłaściwość sądu), przepadają, jeśli ich w nim nie podniesiesz (art. 480(3) § 2 KPC). Podstawy obrony — błędna kwota, przedawnienie, spłata — warto wskazać od razu, z dowodami.",
                       },
                       {
                         title: "Brak odpisu dla strony przeciwnej",

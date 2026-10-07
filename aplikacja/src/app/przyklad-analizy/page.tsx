@@ -56,10 +56,9 @@ export default function PrzykladAnalizyPage() {
               Co dokładnie <span className="text-[var(--color-brand-gold)]">otrzymujesz</span>
             </h1>
             <p className="text-lg text-[var(--color-text-secondary)] max-w-3xl leading-relaxed">
-              To jest autentyczny, anonimizowany przykład analizy prawnej wygenerowanej przez
-              platformę e-kancelaria.app dla sprzeciwu od nakazu zapłaty. Pokazujemy strukturę,
-              głębokość argumentacji, orzecznictwo oraz finalne pismo procesowe — dokładnie w takiej
-              formie, w jakiej trafia do klienta na email.
+              To poglądowy przykład analizy prawnej dla sprzeciwu od nakazu zapłaty. Pokazujemy
+              strukturę, głębokość argumentacji, orzecznictwo oraz pismo procesowe. Strony, sygnatura
+              i kwoty są fikcyjne, a treść i układ rzeczywistej analizy zależą od sprawy i pakietu.
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
               <Link
@@ -101,7 +100,7 @@ export default function PrzykladAnalizyPage() {
                 </div>
                 <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-[var(--color-brand-gold)]/30 bg-[var(--color-brand-gold)]/[0.04] text-[10px] font-bold uppercase tracking-widest text-[var(--color-brand-gold)]">
                   <StampIcon size={12} />
-                  Próbka autentyczna
+                  Przykład poglądowy · dane fikcyjne
                 </div>
               </div>
               <h2 className="text-2xl md:text-3xl font-bold font-display mb-2">
@@ -119,9 +118,9 @@ export default function PrzykladAnalizyPage() {
                   <p className="text-xs font-bold uppercase tracking-widest text-[var(--color-text-muted)] mb-2">
                     Powód
                   </p>
-                  <p className="font-semibold text-base mb-1">PROFI Inkasso sp. z o.o.</p>
+                  <p className="font-semibold text-base mb-1">Przykładowy Wierzyciel sp. z o.o.</p>
                   <p className="text-sm text-[var(--color-text-muted)]">
-                    KRS 0000412389 · ul. Powstańców Śląskich 72, 53-333 Wrocław
+                    dane fikcyjne · ul. Przykładowa 1, 50-001 Wrocław
                   </p>
                 </div>
                 <div>
@@ -300,7 +299,7 @@ export default function PrzykladAnalizyPage() {
               <div className="mb-6 text-sm space-y-1">
                 <p><strong>Sygn. akt:</strong> I Nc 387/26</p>
                 <p><strong>Pozwany:</strong> Jan Kowalski, zam. Kraków</p>
-                <p><strong>Powód:</strong> PROFI Inkasso sp. z o.o., KRS 0000412389</p>
+                <p><strong>Powód:</strong> Przykładowy Wierzyciel sp. z o.o. (dane fikcyjne)</p>
               </div>
 
               <h3 className="text-lg font-bold text-center uppercase tracking-widest mb-6">

@@ -7,6 +7,8 @@ import { Check, Loader2 } from "lucide-react";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import { ADDONS, PRODUKTY_DOKUPIENIA } from "@/data/plans";
+import ZgodyZamowienia from "@/components/form/ZgodyZamowienia";
+import { ZGODY_POCZATKOWE, zgodyKompletne, zgodyDoZapisu, type ZgodyFormularza } from "@/lib/zgody";
 
 const WORKER_URL = process.env.NEXT_PUBLIC_WORKER_URL || "https://api.e-kancelaria.app";
 const ROZBUDOWA = "rozbudowa-analizy";
@@ -38,6 +40,7 @@ function Rozbudowa() {
   const [opis, setOpis] = useState("");
   const [pliki, setPliki] = useState<File[]>([]);
   const [wysylanie, setWysylanie] = useState(false);
+  const [zgody, setZgody] = useState<ZgodyFormularza>(ZGODY_POCZATKOWE);
 
   useEffect(() => {
     if (!sprawa) return;
@@ -60,26 +63,29 @@ function Rozbudowa() {
       setBlad("Opisz nowe okoliczności albo nowy dokument (co najmniej 20 znaków).");
       return;
     }
+    if (!zgodyKompletne(zgody)) {
+      setBlad("Zaznacz wymagane zgody i oświadczenia przed przejściem do płatności.");
+      return;
+    }
     setWysylanie(true);
     setBlad(null);
     try {
-      const klucze: string[] = [];
-      for (const plik of pliki.slice(0, MAKS_PLIKOW)) {
-        const fd = new FormData();
-        fd.append("file", plik);
-        fd.append("caseId", sprawa);
-        fd.append("accessToken", token);
-        const r = await fetch(`${WORKER_URL}/files`, { method: "POST", body: fd });
-        if (r.ok) klucze.push(((await r.json()) as { key: string }).key);
-      }
       const r = await fetch(`${WORKER_URL}/dokupienie`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
-        body: JSON.stringify({ rodzic: sprawa, token, rodzaj: wybor, opis, fileKeys: klucze }),
+        body: JSON.stringify({ rodzic: sprawa, token, rodzaj: wybor, opis, zgody: zgodyDoZapisu(zgody) }),
       });
       const nowa = await r.json() as { caseId?: string; accessToken?: string; kategoria?: string; email?: string; kwota?: number; error?: string };
       if (!r.ok || !nowa.caseId) throw new Error(nowa.error || "Nie udało się przyjąć zamówienia.");
+      // Pliki trafiają do nowej sprawy jej własnym tokenem (/files dopisuje klucze).
+      for (const plik of pliki.slice(0, MAKS_PLIKOW)) {
+        const fd = new FormData();
+        fd.append("file", plik);
+        fd.append("caseId", nowa.caseId);
+        fd.append("accessToken", nowa.accessToken ?? "");
+        await fetch(`${WORKER_URL}/files`, { method: "POST", body: fd }).catch(() => undefined);
+      }
       try { sessionStorage.setItem(`lexai_token_${nowa.caseId}`, nowa.accessToken ?? ""); } catch { /* tryb prywatny */ }
       const k = await fetch("/api/stripe/checkout", {
         method: "POST",
@@ -156,7 +162,9 @@ function Rozbudowa() {
                   className="mt-1 block text-sm" />
               </label>
 
-              <button type="button" onClick={zamow} disabled={wysylanie}
+              <ZgodyZamowienia zgody={zgody} onZmiana={(k, v) => setZgody((p) => ({ ...p, [k]: v }))} />
+
+              <button type="button" onClick={zamow} disabled={wysylanie || !zgodyKompletne(zgody)}
                 className="w-full px-6 py-3 rounded-[var(--radius-button)] bg-[var(--color-brand-primary)] text-white font-semibold disabled:opacity-60">
                 {wysylanie ? <Loader2 size={16} className="inline animate-spin" /> : `Zapłać ${produkt?.price ?? ""} zł`}
               </button>

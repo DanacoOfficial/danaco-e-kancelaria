@@ -1,0 +1,62 @@
+#!/usr/bin/env bash
+# Wdrożenie Workera lexai-worker (api.e-kancelaria.app) wyłącznie z zatwierdzonego commita (KOD-WYDANIA-13).
+#
+#   wdroz-workera.sh              podgląd kroków
+#   wdroz-workera.sh --proba      bramki (tsc, vitest) i wrangler deploy --dry-run; Cloudflare bez zmian
+#   wdroz-workera.sh --wykonaj    bramki, potem wrangler deploy z SHA w --tag i --message
+#   wdroz-workera.sh --wycofaj [WERSJA]   wrangler rollback (bez WERSJI: poprzednia)
+#   wdroz-workera.sh --lista      wrangler deployments list
+#
+# Kod idzie z `git archive HEAD` repozytorium REPO (czyste drzewo); wrangler działa na danaco-nexus
+# z danymi Cloudflare z ~/.sekrety/cloudflare.env (wartości nie są wypisywane).
+set -euo pipefail
+
+KORZEN=/danaco-projects/e-kancelaria-app
+REPO=${REPO:-$KORZEN/repozytorium-aplikacja}
+NEXUS=danaco-nexus
+TRYB=${1:-}
+CF='set -a; . ~/.sekrety/cloudflare.env; set +a; export CLOUDFLARE_API_TOKEN=$DANACO_CF_API_TOKEN CLOUDFLARE_ACCOUNT_ID=$DANACO_CF_ID_KONTA'
+
+blad() { printf 'BŁĄD: %s\n' "$1" >&2; exit "${2:-2}"; }
+
+case "$TRYB" in
+  --lista) ssh "$NEXUS" "$CF; cd /tmp && WRANGLER_SEND_METRICS=false wrangler deployments list --name lexai-worker"; exit ;;
+  --wycofaj)
+    ssh "$NEXUS" "$CF; cd /tmp && WRANGLER_SEND_METRICS=false wrangler rollback ${2:-} --name lexai-worker --message 'wycofanie wdroz-workera.sh' -y"; exit ;;
+  ""|--proba|--wykonaj) ;;
+  *) sed -n '2,12p' "$0"; exit 2 ;;
+esac
+
+SHA=$(git -C "$REPO" rev-parse HEAD)
+OPIS="$(git -C "$REPO" rev-parse --short=8 HEAD) $(git -C "$REPO" log -1 --format=%s | cut -c1-80)"
+[ -z "$(git -C "$REPO" status --porcelain --untracked-files=no)" ] \
+  || blad "drzewo $REPO ma niezatwierdzone zmiany — wdrożenie tylko z zatwierdzonego commita"
+if [ "$TRYB" = --wykonaj ] && [ -z "$(git -C "$REPO" branch -r --contains "$SHA")" ] && [ "${BEZ_WYPCHNIECIA:-}" != 1 ]; then
+  blad "commit nie jest na origin — wypchnij go (albo BEZ_WYPCHNIECIA=1)"
+fi
+echo "== Worker z $REPO @ $OPIS"
+if [ -z "$TRYB" ]; then
+  echo "   [podgląd] git archive -> $NEXUS, npm ci, tsc --noEmit, vitest run, wrangler deploy --tag ${SHA:0:8}"
+  exit 0
+fi
+
+ZD=$(ssh "$NEXUS" 'mktemp -d /tmp/ekancelaria-worker.XXXXXX')
+[[ "$ZD" == /tmp/ekancelaria-worker.* ]] || blad "nie powstał katalog na $NEXUS" 3
+trap 'ssh "$NEXUS" "rm -rf $ZD"' EXIT
+git -C "$REPO" archive "$SHA" worker | ssh "$NEXUS" "tar -x -C $ZD"
+echo "== Bramki (tsc, vitest)"
+ssh "$NEXUS" "cd $ZD/worker && npm ci --ignore-scripts --no-audit --no-fund >/dev/null && npx tsc --noEmit && VITE_CONFIG_NATIVE_IGNORE_WARNING=true npx vitest run"
+
+if [ "$TRYB" = --proba ]; then
+  echo "== wrangler deploy --dry-run"
+  ssh "$NEXUS" "cd $ZD/worker && WRANGLER_SEND_METRICS=false npx wrangler deploy --dry-run --outdir dist 2>&1 | tail -15"
+  echo "Proba zaliczona; wdrożenie: $0 --wykonaj"
+  exit 0
+fi
+
+echo "== wrangler deploy (tag ${SHA:0:8})"
+ssh "$NEXUS" "$CF; cd $ZD/worker && WRANGLER_SEND_METRICS=false npx wrangler deploy --tag '${SHA:0:8}' --message $(printf '%q' "$OPIS")"
+for u in /health /; do
+  printf '   %-10s %s\n' "$u" "$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 "https://api.e-kancelaria.app$u")"
+done
+echo "Wycofanie: $0 --wycofaj"

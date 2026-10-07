@@ -1,6 +1,6 @@
-import { readFile } from "fs/promises";
 import { PDFDocument, rgb as kolorPdf, type PDFFont, type PDFPage } from "pdf-lib";
 import fontkit from "@pdf-lib/fontkit";
+import { czcionkiPdf } from "./czcionki-pdf";
 
 /**
  * Eksport pojedynczego orzeczenia do PDF na papierze firmowym serwisu (§ 7).
@@ -19,8 +19,6 @@ export interface OrzeczenieDoPdf {
   tekst: string | null;
 }
 
-const CZCIONKA = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf";
-const CZCIONKA_POGRUBIONA = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf";
 const SERWIS = "e-kancelaria.app";
 const ZRODLO = "Baza prawa Danaco LEX";
 const ZASTRZEZENIE =
@@ -44,8 +42,9 @@ export async function orzeczeniePdf(o: OrzeczenieDoPdf): Promise<Uint8Array> {
   pdf.registerFontkit(fontkit);
   pdf.setTitle(`${o.sygnatura} — ${ZRODLO}`);
   pdf.setProducer(SERWIS);
-  const zwykla = await pdf.embedFont(await readFile(CZCIONKA), { subset: true });
-  const pogrubiona = await pdf.embedFont(await readFile(CZCIONKA_POGRUBIONA), { subset: true });
+  const czcionki = await czcionkiPdf();
+  const zwykla = await pdf.embedFont(czcionki.zwykla, { subset: true });
+  const pogrubiona = await pdf.embedFont(czcionki.pogrubiona, { subset: true });
 
   const A4 = { szerokosc: 595.28, wysokosc: 841.89 };
   const margines = 70.87;

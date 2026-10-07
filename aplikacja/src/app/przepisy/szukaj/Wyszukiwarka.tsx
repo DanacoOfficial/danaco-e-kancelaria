@@ -477,7 +477,7 @@ function PelneOrzeczenie({ id, sygnatura, znakow, fraza, warstwy }: {
             <Loader2 size={14} className="animate-spin" aria-hidden="true" /> Pobieram całość
           </p>
         )}
-        {blad && <p className="text-sm text-[var(--color-feedback-error,#b00)]">{blad}</p>}
+        {blad && <p role="alert" className="text-sm text-[var(--color-feedback-error,#b00)]">{blad}</p>}
         {tekst && (
           <Tresc
             tekst={tekst}
@@ -760,7 +760,7 @@ export default function Wyszukiwarka({ zapytaniePoczatkowe }: { zapytaniePoczatk
               </div>
             </div>
           )}
-          {asystentBlad && <p className="text-sm text-[var(--color-error)]">{asystentBlad}</p>}
+          {asystentBlad && <p role="alert" className="text-sm text-[var(--color-error)]">{asystentBlad}</p>}
         </div>
       )}
 

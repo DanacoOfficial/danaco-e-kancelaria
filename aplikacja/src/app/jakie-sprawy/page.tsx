@@ -157,7 +157,7 @@ export default function JakieSpragyPage() {
   return (
     <>
       <Navbar />
-      <main>
+      <main id="main-content" tabIndex={-1}>
         {/* ─── SECTION 1: HERO ──────────────────────────────────────────── */}
         <section className="bg-[var(--color-bg-hero)] relative overflow-hidden">
           {/* Background decorative elements */}

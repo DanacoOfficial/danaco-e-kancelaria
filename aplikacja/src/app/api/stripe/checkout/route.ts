@@ -13,12 +13,40 @@ const CheckoutSchema = z.object({
   email: z.email(),
   category: z.enum(VALID_CATEGORIES),
   amount: z.number().int().min(100).max(200000), // 1 zł – 2 000 zł w groszach
-  caseId: z.string().optional(),
+  caseId: z.uuid(),
   planId: z.string(),
   planName: z.string().max(100).optional(),
   addons: z.array(z.string().max(40)).max(5).optional(),
   newsletterOptIn: z.boolean().optional(),
 });
+
+const WORKER_URL = process.env.WORKER_URL || "https://api.e-kancelaria.app";
+
+/**
+ * Stan sprawy w Workerze przed utworzeniem sesji. Płatność za sprawę nieistniejącą
+ * albo już opłaconą kończyła się pieniędzmi bez analizy. Brak łączności z Workerem
+ * nie blokuje sprzedaży — drugą płatność za tę samą sprawę wychwyci webhook.
+ */
+async function stanSprawy(caseId: string, ip: string | null): Promise<string | null | "nieosiagalny"> {
+  const naglowki: Record<string, string> = {};
+  if (ip && process.env.WORKER_SECRET) {
+    naglowki["X-Klient-IP"] = ip;
+    naglowki["X-Worker-Secret"] = process.env.WORKER_SECRET;
+  }
+  try {
+    const res = await fetch(`${WORKER_URL}/cases/${caseId}`, {
+      headers: naglowki,
+      cache: "no-store",
+      signal: AbortSignal.timeout(5000),
+    });
+    if (res.status === 404) return null;
+    if (!res.ok) return "nieosiagalny";
+    const d = (await res.json()) as { status?: string };
+    return d.status ?? "nieosiagalny";
+  } catch {
+    return "nieosiagalny";
+  }
+}
 
 export async function POST(request: NextRequest) {
   const key = process.env.STRIPE_SECRET_KEY;
@@ -44,19 +72,20 @@ export async function POST(request: NextRequest) {
 
     const { category, amount, caseId, planId, newsletterOptIn } = parsed.data;
     const email = parsed.data.email.trim().toLowerCase();
-    const dodatki = [...new Set(parsed.data.addons ?? [])];
 
     // ─── Cena pochodzi z cennika, nie z przegladarki ───────────────────────
     // Wczesniej kwota przychodzila z formularza i sprawdzany byl tylko przedzial
     // 1–2000 zl. Zadanie z planId najdrozszego pakietu i amount 100 kupowalo go
     // za zlotowke. Po usunieciu rabatu lojalnosciowego cena pakietu jest jedyna
     // dopuszczalna kwota — dodatkow i doplat za nadmiar stron nie ma.
-    // Pakiet z dodatkami dozwolonymi dla pakietu albo produkt dokupiony po wyniku (od 07.10.2026).
+    // Pakiet z dodatkami dozwolonymi dla pakietu albo produkt dokupiony po wyniku
+    // (Rozbudowa analizy, Lex Boost, Lex Boost+) — jedna funkcja cennika z webhookiem.
+    const dodatki = [...new Set(parsed.data.addons ?? [])];
     const oczekiwanaKwota = kwotaZamowienia(planId, dodatki);
     if (oczekiwanaKwota === null) {
       console.error("Checkout: pakiet albo dodatek spoza cennika", planId, dodatki.join(","));
       return NextResponse.json(
-        { error: "Nieznany pakiet. Odśwież stronę i wybierz pakiet ponownie." },
+        { error: "Wybrany pakiet albo dodatek nie jest dostępny. Odśwież stronę i wybierz ponownie." },
         { status: 400 }
       );
     }
@@ -66,6 +95,20 @@ export async function POST(request: NextRequest) {
       );
       return NextResponse.json(
         { error: "Kwota nie zgadza się z cennikiem. Odśwież stronę i spróbuj ponownie." },
+        { status: 409 }
+      );
+    }
+
+    const stan = await stanSprawy(caseId, request.headers.get("x-real-ip"));
+    if (stan === null) {
+      return NextResponse.json(
+        { error: "Nie znaleziono zgłoszenia. Wróć do formularza i spróbuj ponownie." },
+        { status: 404 }
+      );
+    }
+    if (stan !== "pending" && stan !== "nieosiagalny") {
+      return NextResponse.json(
+        { error: "To zgłoszenie zostało już opłacone. Wynik znajdziesz na stronie sprawy." },
         { status: 409 }
       );
     }
@@ -85,17 +128,20 @@ export async function POST(request: NextRequest) {
       "line_items[0][price_data][currency]": "pln",
       "line_items[0][price_data][unit_amount]": String(finalAmount),
       "line_items[0][price_data][product_data][name]": `${nazwaPozycji} — e-kancelaria.app`,
-      "line_items[0][price_data][product_data][description]": `Pakiet: ${nazwaPozycji} | Kategoria: ${category}`,
+      "line_items[0][price_data][product_data][description]": `Analiza prawna online, sprawa ${caseId.slice(0, 8)}`,
       "line_items[0][quantity]": "1",
-      success_url: `${origin}/wynik/${caseId || "{CHECKOUT_SESSION_ID}"}`,
+      success_url: `${origin}/wynik/${caseId}`,
       cancel_url: `${origin}/zgloszenie?cancelled=true`,
       customer_email: email,
       "metadata[category]": category,
-      "metadata[caseId]": caseId || "",
+      "metadata[caseId]": caseId,
       "metadata[planId]": planId,
       "metadata[addons]": dodatki.join(","),
       "metadata[serwis]": "e-kancelaria",
       "metadata[newsletterOptIn]": newsletterOptIn ? "true" : "false",
+      // Zwrot i spór dotyczą płatności, nie sesji: identyfikator sprawy musi być też tutaj.
+      "payment_intent_data[metadata][caseId]": caseId,
+      "payment_intent_data[metadata][serwis]": "e-kancelaria",
     });
     // Faktura do kazdej platnosci wystawiana przez Stripe (numeracja i dane
     // sprzedawcy z ustawien konta). Wlaczane STRIPE_FAKTURY=1 po skonfigurowaniu

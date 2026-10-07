@@ -5,11 +5,17 @@
   "scripts": {
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
-    "db:migrate": "wrangler d1 execute lexai-db --file=src/db/schema.sql"
+    "db:migrate": "wrangler d1 execute lexai-db --file=src/db/schema.sql",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
-    "@cloudflare/workers-types": "^4.20241127.0",
+    "@cloudflare/workers-types": "^5.20261007.1",
     "typescript": "^5.5.2",
-    "wrangler": "^4.0.0"
+    "vitest": "^5.0.3",
+    "wrangler": "^4.148.0"
+  },
+  "overrides": {
+    "sharp": "^0.35.5"
   }
 }

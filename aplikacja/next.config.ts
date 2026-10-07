@@ -5,6 +5,11 @@ const nextConfig: NextConfig = {
   output: "standalone",
   // Bez naglowka X-Powered-By: Next.js — zbedna informacja o stosie.
   poweredByHeader: false,
+  outputFileTracingIncludes: {
+    "/api/pismo": ["./assets/fonts/*.ttf"],
+    "/api/raport": ["./assets/fonts/*.ttf"],
+    "/orzeczenia/\\[id\\]/pdf": ["./assets/fonts/*.ttf"],
+  },
   // Tree-shake duże paczki — mniejszy bundle
   experimental: {
     optimizePackageImports: ["lucide-react", "framer-motion"],
@@ -48,6 +53,12 @@ const nextConfig: NextConfig = {
         source: "/_next/static/:path*",
         headers: [
           { key: "X-Robots-Tag", value: "noindex, nofollow" },
+        ],
+      },
+      {
+        source: "/tla/:path*",
+        headers: [
+          { key: "Cache-Control", value: "public, max-age=31536000, immutable" },
         ],
       },
       // Favicon i pliki ikon — to nie są strony, nie indeksować

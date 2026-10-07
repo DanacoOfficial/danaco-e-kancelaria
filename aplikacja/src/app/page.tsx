@@ -11,6 +11,7 @@ import { faqPageSchema } from "@/lib/schema";
 import HeroSection from "@/components/landing/HeroSection";
 import HowItWorks from "@/components/landing/HowItWorks";
 import HomeSzukaj from "@/components/landing/HomeSzukaj";
+import PrzepisyWSprawach from "@/components/seo/PrzepisyWSprawach";
 
 // Below the fold — lazy loaded
 const WhatYouGet    = dynamic(() => import("@/components/landing/WhatYouGet"));
@@ -25,12 +26,13 @@ const FinalCTA      = dynamic(() => import("@/components/landing/FinalCTA"));
 
 export const metadata: Metadata = {
   // Strona glowna nie dostaje sufiksu z szablonu layoutu (zmierzone 04.09), wiec marka jawnie.
-  title: { absolute: "Pomoc prawna online — pismo w 15 minut | e-kancelaria.app" },
+  // Marka na początku tytułu: strona główna była na pozycjach 65–96 dla własnej nazwy (SEO-N1).
+  title: { absolute: "e-kancelaria.app — pomoc prawna online, pismo w 15 minut" },
   description:
     "Pomoc prawna online w całej Polsce: pozew, rozwód, alimenty, sprzeciw od nakazu zapłaty, analiza umów. Gotowe pismo w 15 minut, od 149 zł, bez rejestracji.",
   alternates: { canonical: "https://e-kancelaria.app" },
   openGraph: {
-    title: "Pomoc prawna online — pismo w 15 minut",
+    title: "e-kancelaria.app — pomoc prawna online, pismo w 15 minut",
     description:
       "Gotowe pismo procesowe w 15 minut. Rozwód, alimenty, nakaz zapłaty, podział majątku, analiza umów — bez wizyty u prawnika.",
     url: "https://e-kancelaria.app",
@@ -78,6 +80,7 @@ export default function HomePage() {
         <Pricing />
         <SecuritySection />
         <LocalSeoLinks />
+        <PrzepisyWSprawach className="py-16 lg:py-20" />
         <FAQSection />
         <FinalCTA />
       </main>

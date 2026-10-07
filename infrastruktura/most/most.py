@@ -5,6 +5,7 @@ Wejscie chronione podpisem HMAC-SHA256 (ten sam schemat, co most Next -> Worker)
 Wyjscie idzie wylacznie na adres tunelu WireGuard.
 """
 
+import base64
 import hashlib
 import hmac
 import json
@@ -33,6 +34,36 @@ USLUGA = os.environ.get("MOST_USLUGA", "analiza")
 WORKER_SEKRET = os.environ.get("MOST_WORKER_SEKRET", "")
 ODDZWON_URL = os.environ.get("MOST_ODDZWON_URL", "https://api.e-kancelaria.app")
 ODDZWON_LIMIT_S = int(os.environ.get("MOST_ODDZWON_LIMIT", "30"))
+# Dokumenty klienta: Worker podaje w zleceniu same metadane, tresc most pobiera
+# z /internal/plik/<klucz> i przekazuje silnikowi w base64 (lacze lokalne).
+PLIK_MAX_B = int(os.environ.get("MOST_PLIK_MAX", str(20 * 1024 * 1024)))
+PLIKI_MAX_B = int(os.environ.get("MOST_PLIKI_MAX", str(60 * 1024 * 1024)))
+PLIK_LIMIT_S = int(os.environ.get("MOST_PLIK_LIMIT", "60"))
+
+
+# Podpisy przyjete w oknie DRYF_S (BEZ-7): powtorka tego samego zadania jest odrzucana.
+# Worker podpisuje kazde zlecenie i kazde ponowienie od nowa (swiezy znacznik czasu).
+_uzyte_podpisy: dict = {}
+_zamek_podpisow = threading.Lock()
+
+
+def _pierwsze_uzycie(podpis: str) -> bool:
+    teraz = time.time()
+    with _zamek_podpisow:
+        for stary in [k for k, v in _uzyte_podpisy.items() if v < teraz]:
+            del _uzyte_podpisy[stary]
+        if podpis in _uzyte_podpisy:
+            return False
+        _uzyte_podpisy[podpis] = teraz + 2 * DRYF_S + 1
+        return True
+
+
+def dlugosc_tresci(naglowki) -> int:
+    """Content-Length jako liczba; -1 dla wartosci nienumerycznej (odpowiedz 413)."""
+    try:
+        return int(naglowki.get("Content-Length") or 0)
+    except ValueError:
+        return -1
 
 
 def podpis_zgodny(naglowki, cialo: bytes) -> bool:
@@ -53,7 +84,12 @@ def podpis_zgodny(naglowki, cialo: bytes) -> bool:
         f"{znacznik}.".encode("utf-8") + cialo,
         hashlib.sha256,
     ).hexdigest()
-    return hmac.compare_digest(oczekiwany, podpis)
+    if not hmac.compare_digest(oczekiwany, podpis):
+        return False
+    if not _pierwsze_uzycie(podpis):
+        zapisz("odrzucone: powtorka podpisu")
+        return False
+    return True
 
 
 def zapisz(wiersz: str) -> None:
@@ -87,7 +123,7 @@ class Obsluga(BaseHTTPRequestHandler):
         self._odpowiedz(404, {"ok": False, "kod": "nieznana_sciezka"})
 
     def _przekaz(self, cel: str, limit_s: int, max_ladunek: int = 20_000):
-        dlugosc = int(self.headers.get("Content-Length") or 0)
+        dlugosc = dlugosc_tresci(self.headers)
         if dlugosc <= 0 or dlugosc > max_ladunek:
             self._odpowiedz(413, {"ok": False, "kod": "zly_rozmiar"})
             return
@@ -131,7 +167,7 @@ class Obsluga(BaseHTTPRequestHandler):
         if sciezka not in ("/silnik/analiza", "/analiza", "/silnik/zlec", "/zlec"):
             self._odpowiedz(404, {"ok": False, "kod": "nieznana_sciezka"})
             return
-        dlugosc = int(self.headers.get("Content-Length") or 0)
+        dlugosc = dlugosc_tresci(self.headers)
         if dlugosc <= 0 or dlugosc > 2_000_000:
             self._odpowiedz(413, {"ok": False, "kod": "zly_rozmiar"})
             return
@@ -164,8 +200,72 @@ class Obsluga(BaseHTTPRequestHandler):
         self._odpowiedz(kod, ladunek)
 
 
+def pobierz_plik(klucz: str) -> bytes:
+    """Tresc jednego dokumentu z Workera; trzy proby, limit rozmiaru."""
+    adres = f"{ODDZWON_URL}/internal/plik/{urllib.request.quote(klucz, safe='/')}"
+    ostatni = None
+    for proba in range(1, 4):
+        try:
+            zadanie = urllib.request.Request(adres, headers={
+                "X-Worker-Secret": WORKER_SEKRET, "User-Agent": "DanacoEkancelariaMost/1.0"})
+            with urllib.request.urlopen(zadanie, timeout=PLIK_LIMIT_S) as odp:
+                dane = odp.read(PLIK_MAX_B + 1)
+            if len(dane) > PLIK_MAX_B:
+                raise ValueError("plik ponad limit")
+            return dane
+        except urllib.error.HTTPError as blad:
+            ostatni = blad
+            if 400 <= blad.code < 500 and blad.code not in (408, 429):
+                break
+        except Exception as blad:  # noqa: BLE001
+            ostatni = blad
+            if isinstance(blad, ValueError):
+                break
+        time.sleep(proba)
+    raise RuntimeError(str(ostatni)[:200])
+
+
+def dolacz_pliki(cialo: bytes) -> bytes:
+    """Dopisuje do zlecenia tresc dokumentow (tresc_b64) albo opis bledu pobrania."""
+    try:
+        zlecenie = json.loads(cialo)
+    except json.JSONDecodeError:
+        return cialo
+    pliki = zlecenie.get("pliki") if isinstance(zlecenie, dict) else None
+    if not isinstance(pliki, list) or not pliki:
+        return cialo
+    sprawa = zlecenie.get("sprawa_id") or "?"
+    if not WORKER_SEKRET:
+        for plik in pliki:
+            if isinstance(plik, dict):
+                plik["blad"] = "brak_sekretu_mostu"
+        return json.dumps(zlecenie, ensure_ascii=False).encode("utf-8")
+    lacznie = 0
+    for plik in pliki:
+        if not isinstance(plik, dict):
+            continue
+        klucz = str(plik.get("klucz") or "")
+        if not klucz.startswith(f"{sprawa}/"):
+            plik["blad"] = "zly_klucz"
+            continue
+        try:
+            dane = pobierz_plik(klucz)
+        except Exception as blad:  # noqa: BLE001
+            plik["blad"] = "pobranie_nieudane"
+            zapisz(f"plik nieudany sprawa={sprawa} klucz={klucz[-40:]}: {blad}")
+            continue
+        if lacznie + len(dane) > PLIKI_MAX_B:
+            plik["blad"] = "limit_lacznego_rozmiaru"
+            continue
+        lacznie += len(dane)
+        plik["tresc_b64"] = base64.b64encode(dane).decode("ascii")
+    zapisz(f"pliki sprawa={sprawa} liczba={len(pliki)} bajty={lacznie}")
+    return json.dumps(zlecenie, ensure_ascii=False).encode("utf-8")
+
+
 def wywolaj_silnik(cialo: bytes):
     """Synchroniczne wywolanie silnika. Zwraca (kod HTTP, ladunek, czas w ms)."""
+    cialo = dolacz_pliki(cialo)
     zadanie = urllib.request.Request(
         f"{SILNIK_URL}/analiza",
         data=cialo,

@@ -1,0 +1,57 @@
+import Link from "next/link";
+import type { ZgodyFormularza } from "@/lib/zgody";
+
+interface ZgodyZamowieniaProps {
+  zgody: ZgodyFormularza;
+  onZmiana: (klucz: keyof ZgodyFormularza, wartosc: boolean) => void;
+}
+
+const DOKUMENTY = [
+  { key: "regulamin" as const, label: "Akceptuję", linkText: "Regulamin", href: "/regulamin" },
+  { key: "owu" as const, label: "Akceptuję", linkText: "Ogólne Warunki Umowy (OWU)", href: "/owu" },
+  { key: "rodo" as const, label: "Wyrażam zgodę na przetwarzanie danych osobowych zgodnie z", linkText: "Klauzulą RODO", href: "/rodo" },
+];
+
+const OSWIADCZENIA = [
+  { key: "zadanieSwiadczenia" as const, tekst: "Żądam rozpoczęcia świadczenia, czyli przygotowania i dostarczenia analizy, przed upływem 14-dniowego terminu do odstąpienia od umowy." },
+  { key: "utrataOdstapienia" as const, tekst: "Przyjmuję do wiadomości, że po pełnym wykonaniu świadczenia, czyli udostępnieniu mi wyniku analizy, utracę prawo odstąpienia od umowy." },
+];
+
+/** Zgody zamówienia dokupionego po wyniku — te same co w kreatorze (art. 38 pkt 13 upk). */
+export default function ZgodyZamowienia({ zgody, onZmiana }: ZgodyZamowieniaProps) {
+  const pole = "mt-0.5 w-6 h-6 shrink-0 rounded accent-[var(--color-brand-primary)] cursor-pointer";
+  return (
+    <div className="space-y-3">
+      {DOKUMENTY.map((d) => (
+        <label key={d.key} className="flex items-start gap-3 text-sm cursor-pointer">
+          <input type="checkbox" checked={zgody[d.key]} onChange={(e) => onZmiana(d.key, e.target.checked)} className={pole} />
+          <span className="text-[var(--color-text-secondary)]">
+            {d.label}{" "}
+            <Link href={d.href} target="_blank" className="underline text-[var(--color-text-link)]">{d.linkText}</Link>
+            {" "}<span className="text-[var(--color-error)]" aria-hidden="true">*</span>
+          </span>
+        </label>
+      ))}
+      <fieldset className="p-4 rounded-[var(--radius-card)] border border-[var(--color-border-subtle)] bg-[var(--color-bg-surface-2)] space-y-3">
+        <legend className="px-1 text-xs font-semibold uppercase tracking-wide text-[var(--color-text-muted)]">
+          Rozpoczęcie analizy przed upływem 14 dni
+        </legend>
+        <p className="text-xs text-[var(--color-text-secondary)] leading-relaxed">
+          Konsument może odstąpić od umowy zawartej na odległość w ciągu 14 dni. Analizę zaczynamy
+          od razu po płatności, dlatego potrzebujemy Twojego żądania i potwierdzenia, że prawo
+          odstąpienia wygasa po dostarczeniu wyniku (art. 38 pkt 13 ustawy o prawach konsumenta,{" "}
+          <Link href="/regulamin" target="_blank" className="underline text-[var(--color-text-link)]">§ 11 Regulaminu</Link>
+          ). Potwierdzenie oświadczeń wyślemy e-mailem po zakupie.
+        </p>
+        {OSWIADCZENIA.map((z) => (
+          <label key={z.key} className="flex items-start gap-3 text-sm cursor-pointer">
+            <input type="checkbox" checked={zgody[z.key]} onChange={(e) => onZmiana(z.key, e.target.checked)} className={pole} />
+            <span className="text-[var(--color-text-secondary)]">
+              {z.tekst} <span className="text-[var(--color-error)]" aria-hidden="true">*</span>
+            </span>
+          </label>
+        ))}
+      </fieldset>
+    </div>
+  );
+}

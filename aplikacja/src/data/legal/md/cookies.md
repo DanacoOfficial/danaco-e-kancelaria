@@ -1,5 +1,5 @@
 # POLITYKA COOKIES PLATFORMY e-kancelaria.app
-Obowiązuje od: 12.04.2026 r.
+Obowiązuje od: 07.10.2026 r.
 
 ## § 1. Postanowienia ogólne
 
@@ -59,14 +59,15 @@ Obowiązuje od: 12.04.2026 r.
 1. Cookies funkcjonalne, analityczne, statystyczne lub marketingowe mogą być stosowane wyłącznie w zakresie zgodnym z obowiązującymi przepisami prawa.
 2. Jeżeli przepisy prawa wymagają uzyskania zgody na stosowanie danej kategorii cookies, Operator korzysta z takich plików dopiero po uzyskaniu zgody użytkownika.
 3. Brak wyrażenia zgody na cookies inne niż niezbędne nie powinien uniemożliwiać korzystania z podstawowych funkcji Platformy, z zastrzeżeniem że niektóre funkcje dodatkowe mogą działać w sposób ograniczony.
-4. Użytkownik może w każdej chwili zmienić swoje preferencje dotyczące cookies, w szczególności za pomocą ustawień banera zgód, jeżeli został wdrożony, albo za pomocą ustawień przeglądarki internetowej.
+4. Użytkownik może w każdej chwili zmienić swoje preferencje dotyczące cookies, w szczególności za pomocą paska zgody wyświetlanego na Platformie (wybór zapisywany jest w pliku `cookie_consent` na 12 miesięcy) albo za pomocą ustawień przeglądarki internetowej.
+5. Po wyrażeniu zgody na cookies analityczne Platforma zapisuje własne zdarzenia statystyczne formularza zgłoszenia w bazie Operatora w Cloudflare, bez adresu e-mail i treści zgłoszenia, z losowym identyfikatorem w pamięci sesji przeglądarki (sessionStorage), usuwanym po zamknięciu karty.
 
 ## § 7. Narzędzia podmiotów trzecich
 
 1. Platforma może wykorzystywać narzędzia dostarczane przez podmioty trzecie, które zapisują lub odczytują cookies albo korzystają z podobnych technologii.
 2. W zależności od rzeczywistego stosu technologicznego Platforma może korzystać w szczególności z narzędzi takich jak:
    - a) Stripe — obsługa płatności;
-   - b) Google Analytics, Matomo, Plausible lub inne narzędzia analityczne;
+   - b) narzędzia analityczne podmiotów trzecich (np. Google Analytics) — obecnie nie są włączone; ich włączenie zostanie poprzedzone aktualizacją niniejszej Polityki i będzie wymagało zgody w pasku zgody;
    - c) Cloudflare, reCAPTCHA lub inne narzędzia bezpieczeństwa i ochrony antyspamowej;
    - d) narzędzia marketingowe lub reklamowe, jeżeli zostały wdrożone.
 3. Zakres danych zbieranych przez te narzędzia oraz cele ich przetwarzania zależą od rzeczywistej konfiguracji Platformy oraz polityk prywatności dostawców tych narzędzi.

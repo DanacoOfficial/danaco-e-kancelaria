@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import {
   verifyStripeSignature,
   generateStripeSignatureForTest,
+  TOLERANCJA_PODPISU_S,
 } from "./stripe-signature";
 
 const TEST_SECRET = "whsec_test_abcdef1234567890abcdef1234567890abcdef12";
@@ -15,17 +16,29 @@ describe("verifyStripeSignature", () => {
     });
 
     it("weryfikuje podpis z wielokrotnymi v1 (retry scenario)", () => {
-      const ts = 1700000000;
+      const ts = Math.floor(Date.now() / 1000);
       const validSig = generateStripeSignatureForTest(TEST_PAYLOAD, TEST_SECRET, ts);
       const sigMatch = validSig.match(/v1=([a-f0-9]+)/);
       const extractedSig = sigMatch![1];
       // Dodaj dodatkowy invalid v1 — powinien i tak przejść bo jeden jest OK
       const multiSig = `t=${ts},v1=invalid123,v1=${extractedSig}`;
-      expect(verifyStripeSignature(TEST_PAYLOAD, multiSig, TEST_SECRET)).toBe(true);
+      expect(verifyStripeSignature(TEST_PAYLOAD, multiSig, TEST_SECRET, ts)).toBe(true);
     });
   });
 
   describe("odrzucanie nieprawidlowych", () => {
+    it("odrzuca poprawny podpis starszy niz tolerancja (powtorka)", () => {
+      const stary = Math.floor(Date.now() / 1000) - 600;
+      const sig = generateStripeSignatureForTest(TEST_PAYLOAD, TEST_SECRET, stary);
+      expect(verifyStripeSignature(TEST_PAYLOAD, sig, TEST_SECRET)).toBe(false);
+    });
+
+    it("przyjmuje podpis w granicy tolerancji", () => {
+      const ts = Math.floor(Date.now() / 1000) - 120;
+      const sig = generateStripeSignatureForTest(TEST_PAYLOAD, TEST_SECRET, ts);
+      expect(verifyStripeSignature(TEST_PAYLOAD, sig, TEST_SECRET)).toBe(true);
+    });
+
     it("odrzuca pusty header", () => {
       expect(verifyStripeSignature(TEST_PAYLOAD, "", TEST_SECRET)).toBe(false);
     });
@@ -68,20 +81,43 @@ describe("verifyStripeSignature", () => {
 
   describe("edge cases parsera", () => {
     it("ignoruje nieznane klucze (np. v0=)", () => {
-      const ts = 1700000000;
+      const ts = Math.floor(Date.now() / 1000);
       const validSig = generateStripeSignatureForTest(TEST_PAYLOAD, TEST_SECRET, ts);
       const sigMatch = validSig.match(/v1=([a-f0-9]+)/);
       const extractedSig = sigMatch![1];
       const headerWithNoise = `t=${ts},v0=legacy_sig,v1=${extractedSig}`;
-      expect(verifyStripeSignature(TEST_PAYLOAD, headerWithNoise, TEST_SECRET)).toBe(true);
+      expect(verifyStripeSignature(TEST_PAYLOAD, headerWithNoise, TEST_SECRET, ts)).toBe(true);
     });
 
     it("obsluguje podpis z = w wartosci (jesli sig zawiera =)", () => {
       // Pierwszy = wyznacza klucz/wartość, reszta jest częścią wartości
-      const ts = 1700000000;
+      const ts = Math.floor(Date.now() / 1000);
       const validSig = generateStripeSignatureForTest(TEST_PAYLOAD, TEST_SECRET, ts);
-      expect(verifyStripeSignature(TEST_PAYLOAD, validSig, TEST_SECRET)).toBe(true);
+      expect(verifyStripeSignature(TEST_PAYLOAD, validSig, TEST_SECRET, ts)).toBe(true);
     });
+  });
+});
+
+describe("tolerancja czasu podpisu", () => {
+  const ts = 1700000000;
+  const sig = generateStripeSignatureForTest(TEST_PAYLOAD, TEST_SECRET, ts);
+
+  it("przyjmuje podpis w granicy tolerancji", () => {
+    expect(verifyStripeSignature(TEST_PAYLOAD, sig, TEST_SECRET, ts + TOLERANCJA_PODPISU_S)).toBe(true);
+    expect(verifyStripeSignature(TEST_PAYLOAD, sig, TEST_SECRET, ts - TOLERANCJA_PODPISU_S)).toBe(true);
+  });
+
+  it("odrzuca odtworzone stare zdarzenie", () => {
+    expect(verifyStripeSignature(TEST_PAYLOAD, sig, TEST_SECRET, ts + TOLERANCJA_PODPISU_S + 1)).toBe(false);
+  });
+
+  it("odrzuca znacznik czasu z przyszłości", () => {
+    expect(verifyStripeSignature(TEST_PAYLOAD, sig, TEST_SECRET, ts - TOLERANCJA_PODPISU_S - 1)).toBe(false);
+  });
+
+  it("odrzuca nieliczbowy znacznik czasu", () => {
+    const zly = sig.replace(`t=${ts}`, "t=abc");
+    expect(verifyStripeSignature(TEST_PAYLOAD, zly, TEST_SECRET, ts)).toBe(false);
   });
 });
 

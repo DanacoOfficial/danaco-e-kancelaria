@@ -6,6 +6,7 @@ import Footer from "@/components/layout/Footer";
 import { breadcrumbSchema } from "@/lib/schema";
 import { cities } from "@/data/cities";
 import { topics } from "@/data/topics";
+import PrzepisyWSprawach from "@/components/seo/PrzepisyWSprawach";
 
 /* ─── METADATA ──────────────────────────────────────────────────────────── */
 
@@ -164,6 +165,8 @@ export default function UslugiHubPage() {
             </div>
           </div>
         </section>
+
+        <PrzepisyWSprawach tytul="Przepisy w sprawach, które obsługujemy" className="py-14" />
 
         {/* ── CTA ─────────────────────────────────────────────────── */}
         <section className="mx-auto max-w-[var(--container-wide)] px-6 py-14">

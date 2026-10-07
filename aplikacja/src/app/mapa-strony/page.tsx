@@ -9,7 +9,7 @@ import { cities } from "@/data/cities";
 import { topics } from "@/data/topics";
 import { precedensy } from "@/data/precedensy";
 import { LEGAL_URLS } from "@/data/legal/url-mapping";
-import { AKTY_PRZEPISOW } from "@/data/przepisy";
+import { AKTY_PRZEPISOW, adresArtykulu, numerCzytelny } from "@/data/przepisy";
 
 export const metadata: Metadata = {
   title: "Mapa strony",
@@ -128,7 +128,7 @@ export default function MapaStronyPage() {
                   <ul className="flex flex-wrap gap-x-4 gap-y-1">
                     {akt.artykuly.map((n) => (
                       <li key={n}>
-                        <Link href={`/przepisy/${akt.slug}/art-${n}`} className={LINK_CLS}>art. {n} {akt.skrot}</Link>
+                        <Link href={adresArtykulu(akt.slug, n)} className={LINK_CLS}>art. {numerCzytelny(n)} {akt.skrot}</Link>
                       </li>
                     ))}
                   </ul>

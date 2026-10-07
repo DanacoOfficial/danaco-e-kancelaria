@@ -332,6 +332,17 @@ body {
   top: 1rem;
 }
 
+/* Zgoda na cookies: html[data-zgoda] ustawia skrypt w <head> albo baner po decyzji.
+   Bez zgody baner jest widoczny, a pasek CTA i dymek czatu nie zasłaniają jego przycisków. */
+html[data-zgoda] .baner-zgody { display: none; }
+html:not([data-zgoda]) .ukryj-bez-zgody { display: none; }
+
+/* Dekoracyjny znak marki i numer w tle kart: treść w CSS, bo to ozdoba, a nie tekst strony
+   (Lighthouse liczył je jako tekst o kontraście 1,5:1). */
+.znak-marki::before { content: "e-kancelaria"; color: var(--color-brand-primary); }
+.znak-marki::after { content: ".app"; color: var(--color-brand-gold-ink); }
+.numer-tla::before { content: attr(data-numer); }
+
 /* Smooth scroll */
 html {
   scroll-behavior: smooth;

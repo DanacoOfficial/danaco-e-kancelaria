@@ -4,6 +4,7 @@
  */
 
 import type { Env } from "../index";
+import type { PlikSprawy } from "./pliki";
 
 export type TrybSilnika = "wylaczony" | "cien" | "pierwszy" | "wylacznie";
 
@@ -14,8 +15,9 @@ export interface ZadanieCli {
   odpowiedzi?: Record<string, string>;
   plan?: string;
   dodatki?: string[];
-  kontekst_prawny?: string;
   rodzic?: { plan: string; dodatki: string[]; wynik: unknown; odpowiedzi: Record<string, string> };
+  /** Dokumenty klienta (metadane); treść most pobiera z /internal/plik/<klucz>. */
+  pliki?: PlikSprawy[];
 }
 
 export interface OdpowiedzCli {

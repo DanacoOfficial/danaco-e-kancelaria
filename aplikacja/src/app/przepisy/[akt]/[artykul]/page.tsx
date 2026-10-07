@@ -10,10 +10,14 @@ import {
   jednostkaZSegmentu,
   segmentJednostki,
   jednostkaCzytelnie,
-  oznaczenieCzytelne,
+  adresArtykulu,
+  numerCzytelny,
 } from "@/data/przepisy";
 import { pobierzArtykulScisle, pobierzMetryke } from "@/lib/przepisy";
 import { poradnikiArtykulu } from "@/data/przepisy-porad";
+import { kontekstArtykulu, MIASTA_LINKOW_TEMATU } from "@/data/przepisy-kontekst";
+import { citiesBySlug } from "@/data/cities";
+import { oczyscTekstPrzepisu } from "@/lib/tekst-przepisu";
 import { breadcrumbSchema, jsonLdString } from "@/lib/schema";
 
 // ISR jak strona aktu: Googlebot dostaje stronę z pamięci, a nie zależy przy każdej
@@ -39,7 +43,10 @@ export async function generateMetadata({ params }: { params: Promise<{ akt: stri
   const podstawa = `Art. ${czytelny} ${w.nazwaDopelniacz}`;
   const zDopiskiem = `${podstawa} — treść przepisu`;
   const tytul = zDopiskiem.length + 19 <= 60 ? zDopiskiem : podstawa;
-  const opis = `Pełne brzmienie art. ${czytelny} ${w.nazwaDopelniacz} (${w.skrot}). Stan prawny z bazy Danaco LEX.`;
+  const czego = indeks ? kontekstArtykulu(akt, n).opisy[0] : undefined;
+  const opis = czego
+    ? `Art. ${czytelny} ${w.skrot} — ${czego}. Pełne brzmienie przepisu ze stanem prawnym z bazy Danaco LEX.`
+    : `Pełne brzmienie art. ${czytelny} ${w.nazwaDopelniacz} (${w.skrot}). Stan prawny z bazy Danaco LEX.`;
   const adres = `https://e-kancelaria.app/przepisy/${w.slug}/${segmentJednostki(n)}`;
   return {
     title: tytul,
@@ -62,13 +69,16 @@ export default async function StronaArtykulu({ params }: { params: Promise<{ akt
   const kanon = n.includes("(") ? n.replace(/\((\w+)\)/g, "^$1") : null;
   const czytelny = jednostkaCzytelnie(n, kanon);
   const [art, metryka] = await Promise.all([
-    pobierzArtykulScisle(w.kluczBazy, n),
+    // Baza przyjmuje numer z indeksem górnym w postaci kanonicznej („480^2”), nie z adresu („480(2)”).
+    pobierzArtykulScisle(w.kluczBazy, kanon ?? n),
     pobierzMetryke(w.kluczBazy),
   ]);
   if (!art.znaleziono) notFound();
   const aktJawny = znajdzAkt(w.slug);
   const sasiednie = (aktJawny?.artykuly ?? []).filter((x) => x !== n);
   const poradniki = poradnikiArtykulu(w.slug, n);
+  const kontekst = aktJawny ? kontekstArtykulu(w.slug, n) : { opisy: [], tematy: [], powiazane: [] };
+  const tekst = oczyscTekstPrzepisu(art.tekst);
 
   const ldjson = {
     "@context": "https://schema.org", "@type": "Legislation",
@@ -90,7 +100,7 @@ export default async function StronaArtykulu({ params }: { params: Promise<{ akt
   return (
     <>
       <Navbar />
-      <main className="min-h-dvh bg-[var(--color-bg)] px-4 pt-28 pb-20">
+      <main id="main-content" tabIndex={-1} className="min-h-dvh bg-[var(--color-bg)] px-4 pt-28 pb-20">
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(ldjson) }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(okruchy) }} />
         <div className="max-w-3xl mx-auto">
@@ -100,12 +110,18 @@ export default async function StronaArtykulu({ params }: { params: Promise<{ akt
             <Link href={`/przepisy/${w.slug}`} className="hover:underline">{w.nazwa}</Link> · Art. {czytelny}
           </nav>
           <h1 className="text-2xl sm:text-3xl font-semibold mb-2">
-            {oznaczenieCzytelne(art.oznaczenie, n, kanon) ||
-              `Art. ${czytelny} ${w.nazwaDopelniacz}`}
+            Art. {czytelny} {w.nazwaDopelniacz}
           </h1>
-          {art.tytul && <p className="text-[var(--color-text-secondary)] mb-6">{art.tytul}</p>}
-          <div className="rounded-2xl border border-[var(--color-border)] p-6 whitespace-pre-line leading-relaxed">
-            {art.tekst}
+          {art.tytul && <p className="text-[var(--color-text-secondary)] mb-2">{art.tytul}</p>}
+          {kontekst.opisy.length > 0 && (
+            <p className="text-[var(--color-text-secondary)] mb-6">
+              Czego dotyczy: {kontekst.opisy.join("; ")}.
+              {kontekst.tematy.length > 0 && <> Powołujemy go w sprawach: {kontekst.tematy.map((t) => t.nazwa.toLowerCase()).join(", ")}.</>}
+            </p>
+          )}
+          <h2 className="sr-only">Brzmienie przepisu</h2>
+          <div className="rounded-2xl border border-[var(--color-border)] p-6 whitespace-pre-line leading-relaxed mt-4">
+            {tekst}
           </div>
           {metryka && (
             <p className="text-xs text-[var(--color-text-muted)] mt-4">
@@ -122,6 +138,40 @@ export default async function StronaArtykulu({ params }: { params: Promise<{ akt
               Zamów analizę — od 149 zł
             </Link>
           </div>
+          {kontekst.tematy.length > 0 && (
+            <section className="mt-10">
+              <h2 className="text-lg font-semibold mb-3">Sprawy, w których stosuje się ten przepis</h2>
+              <ul className="space-y-3">
+                {kontekst.tematy.map((t) => (
+                  <li key={t.slug} className="rounded-xl border border-[var(--color-border)] p-3.5">
+                    <span className="block text-sm font-semibold mb-1.5">{t.nazwa}</span>
+                    <span className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
+                      {MIASTA_LINKOW_TEMATU.map((m) => (
+                        <Link key={m} href={`/${t.slug}/${m}`} className="text-[var(--color-brand-primary)] underline underline-offset-2">
+                          {t.nazwa} — {citiesBySlug[m]?.name ?? m}
+                        </Link>
+                      ))}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+          {kontekst.powiazane.length > 0 && (
+            <section className="mt-10">
+              <h2 className="text-lg font-semibold mb-3">Przepisy powiązane w tych sprawach</h2>
+              <ul className="grid gap-2 sm:grid-cols-2">
+                {kontekst.powiazane.map((p) => (
+                  <li key={`${p.akt}-${p.numer}`}>
+                    <Link href={adresArtykulu(p.akt, p.numer)} className="block rounded-xl border border-[var(--color-border)] p-3.5 hover:border-[var(--color-brand-gold)] transition-colors h-full">
+                      <span className="block text-sm font-semibold text-[var(--color-brand-primary)]">Art. {numerCzytelny(p.numer)} {p.skrot}</span>
+                      <span className="block text-sm text-[var(--color-text-secondary)] mt-0.5">{p.opis}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
           {poradniki.length > 0 && (
             <section className="mt-10">
               <h2 className="text-lg font-semibold mb-3">Poradniki, w których omawiamy ten przepis</h2>
@@ -142,8 +192,8 @@ export default async function StronaArtykulu({ params }: { params: Promise<{ akt
               <ul className="flex flex-wrap gap-2">
                 {sasiednie.map((x) => (
                   <li key={x}>
-                    <Link href={`/przepisy/${w.slug}/${segmentJednostki(x)}`} className="inline-block rounded-full border border-[var(--color-border)] px-3.5 py-1.5 text-sm hover:border-[var(--color-brand-gold)] transition-colors">
-                      Art. {x} {w.skrot}
+                    <Link href={adresArtykulu(w.slug, x)} className="inline-block rounded-full border border-[var(--color-border)] px-3.5 py-2 text-sm hover:border-[var(--color-brand-gold)] transition-colors">
+                      Art. {numerCzytelny(x)} {w.skrot}
                     </Link>
                   </li>
                 ))}

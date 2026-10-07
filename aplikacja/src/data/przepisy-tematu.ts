@@ -29,8 +29,8 @@ export const PRZEPISY_TEMATU: Record<string, PrzepisTematu[]> = {
     { akt: "kodeks-rodzinny-i-opiekunczy", numer: "138", skrot: "KRO", opis: "zmiana wysokości alimentów" },
   ],
   "nakaz-zaplaty": [
-    { akt: "kodeks-postepowania-cywilnego", numer: "480", skrot: "KPC", opis: "sprzeciw od nakazu zapłaty" },
-    { akt: "kodeks-postepowania-cywilnego", numer: "505", skrot: "KPC", opis: "postępowanie upominawcze" },
+    { akt: "kodeks-postepowania-cywilnego", numer: "480(2)", skrot: "KPC", opis: "termin na zaskarżenie nakazu zapłaty" },
+    { akt: "kodeks-postepowania-cywilnego", numer: "505", skrot: "KPC", opis: "sprzeciw od nakazu zapłaty w postępowaniu upominawczym" },
     { akt: "kodeks-postepowania-cywilnego", numer: "499", skrot: "KPC", opis: "kiedy sąd nie wyda nakazu" },
   ],
   windykacja: [

@@ -28,6 +28,18 @@ PROG_DESKRYPTORY = 900
 # Kontrola kont CLI kosztuje wywołanie modelu, więc najwyżej raz na 6 h.
 ODSTEP_KONT_S = 6 * 3600
 ENV_ANALIZ_CLI = "/etc/danaco/ekancelaria-silnik.env"
+ENV_WITRYNY = "/etc/danaco/ekancelaria.env"
+WORKER = "https://api.e-kancelaria.app"
+DZIENNIK_MOSTU = "/danaco-services/logs/e-kancelaria-app/production/mosty/ekancelaria-most.log"
+# Sprawy: strażnik Workera ponawia bieg po 35 min, więc 40 min w analyzing to już zawieszenie.
+PROG_ANALYZING_MIN = 40
+# Opłacona sprawa rusza w ciągu sekund; 15 min w "paid" znaczy, że zlecenie nie wyszło.
+PROG_PAID_MIN = 15
+OKNO_BLEDOW_S = 24 * 3600
+PROG_SWAP_PROC = 90
+PROG_RESTART_DNI = 3
+# Bieg --proba niczego nie zapisuje: ani znaczników ciszy, ani stanu restartów, ani kontroli kont CLI.
+PROBA = False
 
 ADRESY = {
     "strona główna": "https://e-kancelaria.app/",
@@ -35,7 +47,10 @@ ADRESY = {
     "ikona iOS": "https://e-kancelaria.app/apple-icon",
     "Worker": "https://api.e-kancelaria.app/health",
     "most silnika (brama)": "https://e-kancelaria.app/silnik/stan",
+    "robots.txt": "https://e-kancelaria.app/robots.txt",
+    "mapa witryny": "https://e-kancelaria.app/sitemap-index.xml",
 }
+DOMENY_CERT = ("e-kancelaria.app", "www.e-kancelaria.app", "api.e-kancelaria.app")
 PRZEPISY = {
     "KC art. 415": "https://e-kancelaria.app/przepisy/kodeks-cywilny/art-415",
     "KRO art. 138": "https://e-kancelaria.app/przepisy/kodeks-rodzinny-i-opiekunczy/art-138",
@@ -50,10 +65,10 @@ USLUGI = [
 WZORZEC_SZUKANIA = ("zasiedzenie nieruchomości", "KC", "art. 172")
 
 
-def pobierz(adres, cialo=None, limit=25):
+def pobierz(adres, cialo=None, limit=25, naglowki=None):
     dane = json.dumps(cialo).encode() if cialo is not None else None
     zad = urllib.request.Request(adres, data=dane, headers={"Content-Type": "application/json",
-                                                            "User-Agent": "ekancelaria-alarm"})
+                                                            "User-Agent": "ekancelaria-alarm", **(naglowki or {})})
     try:
         with urllib.request.urlopen(zad, timeout=limit) as odp:
             return odp.status, odp.read().decode("utf-8", "replace")
@@ -114,7 +129,8 @@ def kontrola_uslug(sprawy):
             continue
         if u in poprzednio and teraz[u] > poprzednio[u]:
             wzrosty.append(f"{u} +{teraz[u] - poprzednio[u]}")
-    json.dump(teraz, open(plik, "w"))
+    if not PROBA:
+        json.dump(teraz, open(plik, "w"))
     if wzrosty:
         sprawy.append(("restarty", "Samoczynne restarty od ostatniej kontroli: " + ", ".join(wzrosty) + "."))
     pid = systemctl("show", "-p", "MainPID", "--value", "danaco-lex-api")
@@ -143,7 +159,8 @@ def kontrola_wtyczki(sprawy):
         serwery = json.load(open("/etc/danaco/mcp-lex-ekancelaria.json")).get("mcpServers", {})
     except (OSError, ValueError):
         serwery = {}
-    brak = [n for n in ("lex-baza-prawa", "danaco-core") if n not in serwery]
+    # Od wtyczki 0.6.6 (07.10.2026) jedynym serwerem MCP analiz jest pełna baza LEX; danaco-core usunięty celowo.
+    brak = [n for n in ("lex-baza-prawa",) if n not in serwery]
     if brak:
         sprawy.append(("mcp", "W konfiguracji MCP analiz brakuje serwerów: " + ", ".join(brak) + "."))
 
@@ -200,19 +217,109 @@ def kontrola_kont_cli(sprawy):
 
 
 def kontrola_zasobow(sprawy):
-    wynik = subprocess.run(["bash", "-c", "echo | openssl s_client -connect e-kancelaria.app:443 "
-                            "-servername e-kancelaria.app 2>/dev/null | openssl x509 -noout -enddate"],
-                           capture_output=True, text=True).stdout
-    if "notAfter=" in wynik:
+    for domena in DOMENY_CERT:
+        wynik = subprocess.run(["bash", "-c", f"echo | openssl s_client -connect {domena}:443 "
+                                f"-servername {domena} 2>/dev/null | openssl x509 -noout -enddate"],
+                               capture_output=True, text=True, timeout=60).stdout
+        if "notAfter=" not in wynik:
+            sprawy.append((f"certyfikat-{domena}", f"Nie udało się odczytać certyfikatu {domena}."))
+            continue
         koniec = datetime.datetime.strptime(wynik.split("=", 1)[1].strip(), "%b %d %H:%M:%S %Y %Z")
         dni = (koniec - datetime.datetime.now(datetime.UTC).replace(tzinfo=None)).days
         if dni < PROG_CERT_DNI:
-            sprawy.append(("certyfikat", f"Certyfikat e-kancelaria.app wygasa za {dni} dni ({koniec:%Y-%m-%d})."))
+            sprawy.append((f"certyfikat-{domena}", f"Certyfikat {domena} wygasa za {dni} dni ({koniec:%Y-%m-%d})."))
     for punkt in ("/", "/danaco-projects", "/danaco-services"):
         d = shutil.disk_usage(punkt)
         proc = int(d.used * 100 / d.total)
         if proc >= PROG_DYSK_PROC:
             sprawy.append((f"dysk{punkt}", f"Dysk {punkt} zajęty w {proc}% (próg {PROG_DYSK_PROC}%)."))
+
+
+def kontrola_systemu(sprawy):
+    """Swap i oczekujący restart po aktualizacji jądra (INFRA-6)."""
+    pamiec = {}
+    with open("/proc/meminfo", encoding="utf-8") as f:
+        for wiersz in f:
+            klucz, _, reszta = wiersz.partition(":")
+            pamiec[klucz] = int(reszta.split()[0])
+    if pamiec.get("SwapTotal"):
+        proc = int((pamiec["SwapTotal"] - pamiec.get("SwapFree", 0)) * 100 / pamiec["SwapTotal"])
+        if proc >= PROG_SWAP_PROC:
+            sprawy.append(("swap", f"Swap zajęty w {proc}% (próg {PROG_SWAP_PROC}%)."))
+    znacznik = "/var/run/reboot-required"
+    if os.path.exists(znacznik):
+        dni = (time.time() - os.path.getmtime(znacznik)) / 86400
+        if dni >= PROG_RESTART_DNI:
+            sprawy.append(("restart-jadra", f"Serwer czeka na restart po aktualizacji od {int(dni)} dni "
+                                            "(/var/run/reboot-required); restart przy w_toku 0 silnika."))
+
+
+def sekret_workera():
+    with open(ENV_WITRYNY, encoding="utf-8") as f:
+        for wiersz in f:
+            if wiersz.startswith("WORKER_SECRET="):
+                return wiersz.split("=", 1)[1].strip().strip('"').strip("'")
+    return ""
+
+
+def pobierz_worker(sciezka):
+    kod, tresc = pobierz(f"{WORKER}{sciezka}", naglowki={"X-Worker-Secret": sekret_workera()})
+    if kod != 200:
+        raise RuntimeError(f"Worker {sciezka.split('?')[0]} → HTTP {kod or 'brak odpowiedzi'}")
+    return json.loads(tresc)
+
+
+def kontrola_spraw(sprawy, teraz_ms=None):
+    """Sprawy klientów w D1: zawieszone w analizie, opłacone bez startu, zakończone błędem."""
+    teraz_ms = teraz_ms or int(time.time() * 1000)
+    analyzing = pobierz_worker("/internal/sprawy?status=analyzing&limit=200")["sprawy"]
+    wiszace = [c for c in analyzing if teraz_ms - c["zmieniona"] > PROG_ANALYZING_MIN * 60_000]
+    if wiszace:
+        sprawy.append(("sprawy-analyzing", f"{len(wiszace)} spraw(y) w analizie dłużej niż {PROG_ANALYZING_MIN} min "
+                                           f"bez wyniku: " + ", ".join(c["id"][:8] for c in wiszace[:10]) + "."))
+    paid = pobierz_worker("/internal/sprawy?status=paid&limit=200")["sprawy"]
+    bez_startu = [c for c in paid if teraz_ms - c["zmieniona"] > PROG_PAID_MIN * 60_000]
+    if bez_startu:
+        sprawy.append(("sprawy-paid", f"{len(bez_startu)} opłacon(e) spraw(y) bez startu analizy ponad "
+                                      f"{PROG_PAID_MIN} min: " + ", ".join(c["id"][:8] for c in bez_startu[:10]) + "."))
+    bledy = pobierz_worker("/internal/sprawy?status=error&limit=200")["sprawy"]
+    nowe = [c for c in bledy if teraz_ms - c["zmieniona"] < OKNO_BLEDOW_S * 1000]
+    if nowe:
+        sprawy.append(("sprawy-error", f"{len(nowe)} spraw(y) zakończon(e) błędem w ostatniej dobie "
+                                       f"(klient czeka na zwrot): " + ", ".join(c["id"][:8] for c in nowe[:10]) + "."))
+
+
+def kontrola_poczty(sprawy, teraz_ms=None):
+    """Poczta do klientów (Resend przez Worker) i oddzwonienia mostu w ostatniej dobie."""
+    teraz_ms = teraz_ms or int(time.time() * 1000)
+    poczta = pobierz_worker("/internal/statystyki").get("poczta") or {}
+    nieudane = [p for p in poczta.get("ostatnieNieudane") or [] if teraz_ms - p.get("kiedy", 0) < OKNO_BLEDOW_S * 1000]
+    if nieudane:
+        opis = "; ".join(f"{p['rodzaj']} → {p['adres']}: {p['blad'][:80]}" for p in nieudane[:5])
+        sprawy.append(("poczta-klientow", f"{len(nieudane)} nieudan(e) wysyłk(i) poczty do klientów w ostatniej dobie: {opis}."))
+    prog = datetime.datetime.now(datetime.UTC) - datetime.timedelta(seconds=OKNO_BLEDOW_S)
+    zle = {"oddzwonienie": 0, "poczta": 0}
+    try:
+        with open(DZIENNIK_MOSTU, encoding="utf-8", errors="replace") as f:
+            for wiersz in f:
+                try:
+                    kiedy = datetime.datetime.strptime(wiersz[:20], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=datetime.UTC)
+                except ValueError:
+                    continue
+                if kiedy < prog:
+                    continue
+                if "oddzwonienie nieudane" in wiersz or "oddzwonienie odrzucone" in wiersz:
+                    zle["oddzwonienie"] += 1
+                elif "/poczta kod=" in wiersz and "/poczta kod=200" not in wiersz:
+                    zle["poczta"] += 1
+    except OSError:
+        return
+    if zle["oddzwonienie"]:
+        sprawy.append(("oddzwonienia", f"Most nie dostarczył wyniku do Workera {zle['oddzwonienie']} raz(y) w ostatniej "
+                                       f"dobie ({DZIENNIK_MOSTU})."))
+    if zle["poczta"]:
+        sprawy.append(("poczta-formularzy", f"Wysyłka formularzy przez silnik (/poczta) nieudana {zle['poczta']} "
+                                            f"raz(y) w ostatniej dobie."))
 
 
 def wyslij(tresci):
@@ -230,19 +337,28 @@ def wyslij(tresci):
     s.quit()
 
 
-def main():
+def main(argv=None):
+    # --proba: wszystkie kontrole bez wysyłki poczty i bez znaczników ciszy (sprawdzenie po zmianie).
+    global PROBA
+    proba = PROBA = "--proba" in (argv if argv is not None else __import__("sys").argv[1:])
     os.makedirs(STAN, exist_ok=True)
     sprawy = []
-    for kontrola in (kontrola_http, kontrola_wyszukiwarki, kontrola_uslug, kontrola_wtyczki, kontrola_dziennika,
-                     kontrola_kont_cli, kontrola_zasobow):
+    kontrole = [kontrola_http, kontrola_wyszukiwarki, kontrola_uslug, kontrola_wtyczki, kontrola_dziennika,
+                kontrola_kont_cli, kontrola_zasobow, kontrola_systemu, kontrola_spraw, kontrola_poczty]
+    if proba:
+        kontrole.remove(kontrola_kont_cli)
+    for kontrola in kontrole:
         try:
             kontrola(sprawy)
         except Exception as blad:  # noqa: BLE001 — awaria jednej kontroli nie wstrzymuje pozostałych
             sprawy.append((f"kontrola-{kontrola.__name__}", f"Kontrola {kontrola.__name__} nie wykonała się: {blad}"))
-    with open(os.path.join(STAN, "ostatni-bieg"), "w") as f:
-        f.write(datetime.datetime.now(datetime.UTC).strftime("%Y-%m-%dT%H:%M:%SZ") + f" uwag={len(sprawy)}\n")
     for _, tresc in sprawy:
         print(tresc)
+    if proba:
+        print(f"proba: uwag={len(sprawy)} (bez poczty)")
+        return 0
+    with open(os.path.join(STAN, "ostatni-bieg"), "w") as f:
+        f.write(datetime.datetime.now(datetime.UTC).strftime("%Y-%m-%dT%H:%M:%SZ") + f" uwag={len(sprawy)}\n")
     nowe = [(k, t) for k, t in sprawy
             if not (os.path.exists(z := os.path.join(STAN, "cisza-" + k.replace("/", "_")))
                     and time.time() - os.path.getmtime(z) < CISZA_S)]

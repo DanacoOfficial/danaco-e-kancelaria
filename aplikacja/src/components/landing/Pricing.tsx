@@ -30,7 +30,7 @@ export default function Pricing() {
               className="text-5xl md:text-6xl lg:text-7xl font-bold mb-5 leading-[1.05] font-display"
             >
               Pomoc prawna dostępna{" "}
-              <span className="text-[var(--color-brand-gold)]">kiedy Ty potrzebujesz</span>
+              <span className="text-[var(--color-brand-gold-ink)]">kiedy Ty potrzebujesz</span>
             </h2>
             <p className="text-xl text-[var(--color-text-secondary)] leading-relaxed">
               Bez umawiania wizyt. Bez czekania w kolejce. Wyślij zgłoszenie o
@@ -99,7 +99,7 @@ export default function Pricing() {
                     </div>
                     <div className="flex justify-between text-xs text-[var(--color-text-muted)]">
                       <span>Każde dodatkowe 500 słów</span>
-                      <span className="font-bold text-[var(--color-brand-gold)]">+50%</span>
+                      <span className="font-bold text-[var(--color-brand-gold-ink)]">+50%</span>
                     </div>
                     <div className="mt-3 pt-3 border-t border-[var(--color-border-subtle)] text-xs text-[var(--color-text-muted)]">
                       Do 10 plików &middot; limit zależny od pakietu

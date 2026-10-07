@@ -5,6 +5,7 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
+import ObrazTla from "@/components/ui/ObrazTla";
 import {
   FileText,
   CreditCard,
@@ -710,12 +711,8 @@ export default function HowItWorksPage() {
 
         {/* ── FINAL CTA ────────────────────────────────────────────── */}
         <section className="relative overflow-hidden">
-          {/* Preload tla — ta strona renderuje ten sam obraz co strona glowna. */}
-          <link rel="preload" href="/hero-bg.jpg" as="image" fetchPriority="high" />
-          <div
-            className="absolute inset-0 bg-cover bg-no-repeat"
-            style={{ backgroundImage: "url('/hero-bg.jpg')", backgroundPosition: "center 60%" }}
-          />
+          {/* Tło sekcji na dole strony — ładowane leniwie, bez wywłaszczania zasobów LCP. */}
+          <ObrazTla pozycja="center 60%" />
           <div className="absolute inset-0 bg-gradient-to-r from-[#0c1f14]/97 via-[#0c1f14]/92 to-[#0c1f14]/80" />
 
           <div className="relative py-28 mx-auto max-w-[var(--container-wide)] px-6 text-center">

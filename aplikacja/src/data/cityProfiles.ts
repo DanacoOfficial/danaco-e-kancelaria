@@ -497,7 +497,7 @@ export const cityProfiles: Record<string, CityProfile> = {
       {
         question: "Mam nakaz zapłaty z KRUK/EOS/ULTIMO — co robić?",
         answer:
-          "Termin na wniesienie sprzeciwu od nakazu zapłaty wynosi 2 tygodnie od doręczenia — jest to termin ZAWITY, nieprzywracalny. W sprzeciwie należy podnieść wszystkie zarzuty (przedawnienie, nieistnienie wierzytelności, nieskuteczność cesji, brak legitymacji procesowej cesjonariusza). W Łodzi linia orzecznicza jest korzystna dla dłużników, gdy wierzytelność pochodzi z umowy pożyczki pozabankowej zawartej przed 2020 r. — wiele klauzul uznaje się za abuzywne.",
+          "Termin na wniesienie sprzeciwu od nakazu zapłaty wynosi 2 tygodnie od doręczenia (art. 480(2) § 2 pkt 1 KPC). To termin ustawowy: uchybiony bez winy pozwanego można przywrócić na wniosek złożony w ciągu tygodnia od ustania przeszkody (art. 168 i 169 KPC). W sprzeciwie należy podnieść wszystkie zarzuty (przedawnienie, nieistnienie wierzytelności, nieskuteczność cesji, brak legitymacji procesowej cesjonariusza). W Łodzi linia orzecznicza jest korzystna dla dłużników, gdy wierzytelność pochodzi z umowy pożyczki pozabankowej zawartej przed 2020 r. — wiele klauzul uznaje się za abuzywne.",
       },
       {
         question: "Czy mogę ogłosić upadłość konsumencką w Łodzi?",

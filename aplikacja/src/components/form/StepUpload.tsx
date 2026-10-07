@@ -20,7 +20,7 @@ const ACCEPTED_TYPES = [
   "application/msword",
   "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
 ];
-const MAX_SIZE = 25 * 1024 * 1024; // 25MB — najwyzszy limit pakietu bazowego
+const MAX_SIZE = 20 * 1024 * 1024; // 20 MB — ten sam limit co Worker (/files)
 const MAX_FILES = 10;
 
 /**

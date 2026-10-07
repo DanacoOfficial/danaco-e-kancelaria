@@ -1,96 +1,274 @@
 #!/usr/bin/env bash
-# Wydanie witryny e-kancelaria.app na danaco-server. Budowa na danaco-nexus (tu nie ma node_modules).
-# Tryby:  (bez flag)          — wypisuje kroki, niczego nie zmienia
-#         --proba [nazwa]     — buduje wydanie w releases/ i uruchamia je na 127.0.0.1:4001 (produkcja bez zmian)
-#         --wykonaj [nazwa]   — buduje wydanie, przełącza releases/current, restartuje usługę e-kancelaria
-#         --przelacz KATALOG  — przełącza current na zbudowane wcześniej wydanie (także wycofanie)
+# Wydanie witryny e-kancelaria.app na danaco-server — wyłącznie z zatwierdzonego commita.
+#
+#   wdroz-witryne.sh                          podgląd kroków, niczego nie zmienia
+#   wdroz-witryne.sh --bramki                 tylko bramki dla HEAD (eslint, tsc, vitest, Worker, most, alarm)
+#   wdroz-witryne.sh --proba NAZWA            bramki + budowa + wydanie releases/<data>-NAZWA + instancja próbna :4001
+#   wdroz-witryne.sh --wykonaj NAZWA          jak --proba, potem atomowe przełączenie current, restart i kontrola;
+#                                             nieudana kontrola produkcji = samoczynne wycofanie
+#   wdroz-witryne.sh --przelacz KATALOG       przełączenie current na gotowe wydanie (także ręczne wycofanie)
+#   wdroz-witryne.sh --wycofaj                powrót do wydania zapisanego w releases/.poprzednie
+#   wdroz-witryne.sh --lista                  wydania: commit, bramki, data
+#
+# Źródło: HEAD repozytorium REPO (domyślnie repozytorium-aplikacja; można wskazać kopię roboczą git worktree).
+# Drzewo musi być czyste; do budowy idzie `git archive HEAD`, nigdy pliki z dysku.
+# Zależności: npm ci na danaco-nexus (tu nie instalujemy narzędzi), pamięć podręczna wg skrótu package-lock.json.
+# Bramki i budowa biegną NA danaco-server tym samym node co usługa (zgodność z produkcją: czcionki, ścieżki).
+# Zmienne: REPO, ESLINT_MAKS_OSTRZEZEN (33), WYMUS=1 (przełączenie mimo bramek), BEZ_WYPCHNIECIA=1.
 set -euo pipefail
 
 KORZEN=/danaco-projects/e-kancelaria-app
-REPO=$KORZEN/repozytorium-aplikacja
-APP=$REPO/aplikacja
+REPO=${REPO:-$KORZEN/repozytorium-aplikacja}
 REL=$KORZEN/releases
+BUD=$KORZEN/budowa/wydania
+ZAL=$KORZEN/budowa/zaleznosci
 ENVF=/etc/danaco/ekancelaria.env
 NODE=/danaco-services/runtimes/node/app/bin/node
+PY=/usr/bin/python3
 NEXUS=danaco-nexus
 CACHE=/var/lib/ekancelaria/next-cache
+GRUPA=danaco-projekty
+USLUGA=e-kancelaria
+PORT_PROBY=4001
+ESLINT_MAKS_OSTRZEZEN=${ESLINT_MAKS_OSTRZEZEN:-33}
+PRODUKCJA=https://e-kancelaria.app
 TRYB=${1:-}
-NAZWA=${2:-wydanie}
-SHA=$(git -C "$REPO" rev-parse HEAD)
-W=$REL/$(date -u +%Y-%m-%d)-$NAZWA
 
 krok() { printf '\n== %s\n' "$1"; }
-zrob() { if [ "$TRYB" = "--wykonaj" ] || [ "$TRYB" = "--proba" ]; then eval "$@"; else printf '   [podgląd] %s\n' "$*"; fi; }
+blad() { printf 'BŁĄD: %s\n' "$1" >&2; exit "${2:-2}"; }
 
-kontrola() {
-  for u in / /przepisy /przepisy/kodeks-cywilny/art-118 /rozwod /rozwod/katowice /porady/alimenty-jak-uzyskac \
-           /sitemap-index.xml /robots.txt /apple-icon /silnik/stan; do
-    printf '   %-45s %s\n' "$u" "$(curl -s -o /dev/null -w '%{http_code}' "$1$u")"
+# Adresy kontrolowane po starcie wydania: [kod oczekiwany] ścieżka.
+# /apple-icon.png zamiast /apple-icon: przepisanie robi Caddy, instancja próbna go nie ma.
+ADRESY=(/ /przepisy /przepisy/kodeks-cywilny/art-118 /cennik /regulamin /rozwod/katowice /porady/alimenty-jak-uzyskac
+        /sitemap-index.xml /robots.txt /apple-icon.png /api/health)
+PISMO='{"format":"pdf","pismo":{"rodzaj":"Kontrola wydania","petitum":"Zażółć gęślą jaźń","uzasadnienie":"Kontrola PDF."}}'
+
+kontrola() {  # $1 = adres bazowy; zwraca 1 przy pierwszym kodzie innym niż 200
+  local baza=$1 zle=0 kod
+  for u in "${ADRESY[@]}"; do
+    kod=$(curl -s -o /dev/null -w '%{http_code}' --max-time 30 --retry 20 --retry-delay 1 --retry-connrefused "$baza$u" || true)
+    printf '   %-45s %s\n' "$u" "$kod"
+    [ "$kod" = 200 ] || zle=1
   done
+  # Pismo PDF: jedyna trasa zależna od czcionek systemu (KOD-WYDANIA-1).
+  kod=$(curl -s -o /dev/null -w '%{http_code} %{content_type}' --max-time 60 -X POST "$baza/api/pismo" \
+        -H "Origin: $PRODUKCJA" -H 'Content-Type: application/json' --data "$PISMO" || true)
+  printf '   %-45s %s\n' "POST /api/pismo (pdf)" "$kod"
+  [[ "$kod" == "200 application/pdf"* ]] || zle=1
+  return $zle
 }
 
-przelacz() {
+pole() { sed -n "s/^$2=//p" "$1/WYDANIE" 2>/dev/null | head -1; }
+
+przelacz() {  # $1 = katalog wydania; przełączenie atomowe (rename dowiązania), restart i kontrola
   local cel; cel=$(readlink -f "$1")
-  [ -f "$cel/server.js" ] || { echo "$cel nie jest wydaniem (brak server.js)"; exit 2; }
-  echo "current: $(readlink -f "$REL/current") -> $cel"
-  sudo ln -sfn "$(basename "$cel")" "$REL/current"
-  sudo systemctl restart e-kancelaria
-  sleep 5
-  kontrola https://e-kancelaria.app
+  [ -f "$cel/server.js" ] || blad "$cel nie jest wydaniem (brak server.js)"
+  [[ "$(dirname "$cel")" == "$REL" ]] || blad "$cel leży poza $REL"
+  [ "$(readlink "$cel/.next/cache" 2>/dev/null)" = "$CACHE" ] \
+    || blad "$cel nie ma .next/cache -> $CACHE (ISR pisałby w katalogu tylko do odczytu)"
+  if [ "$(pole "$cel" bramki)" = niezaliczone ] && [ "${WYMUS:-}" != 1 ]; then
+    blad "$cel ma bramki=niezaliczone; świadome przełączenie: WYMUS=1 $0 --przelacz $cel"
+  fi
+  local pop; pop=$(readlink -f "$REL/current")
+  [ "$pop" = "$cel" ] && { echo "current już wskazuje $cel"; return 0; }
+  echo "current: $pop -> $cel"
+  ln -sfn "$(basename "$cel")" "$REL/.current.nowy"
+  mv -Tf "$REL/.current.nowy" "$REL/current"
+  basename "$pop" > "$REL/.poprzednie"
+  sudo systemctl restart "$USLUGA"
+  if kontrola "$PRODUKCJA"; then
+    echo "   kontrola produkcji: zaliczona; wycofanie: $0 --wycofaj"
+    return 0
+  fi
+  echo "   kontrola produkcji NIEUDANA — wracam do $pop"
+  ln -sfn "$(basename "$pop")" "$REL/.current.nowy"
+  mv -Tf "$REL/.current.nowy" "$REL/current"
+  basename "$cel" > "$REL/.poprzednie"
+  sudo systemctl restart "$USLUGA"
+  kontrola "$PRODUKCJA" || true
+  return 3
 }
 
-if [ "$TRYB" = "--przelacz" ]; then
-  [ -n "${2:-}" ] || { echo "podaj katalog wydania; dostępne:"; ls -1d "$REL"/20*; exit 2; }
-  przelacz "$2"; exit 0
+case "$TRYB" in
+  --przelacz)
+    [ -n "${2:-}" ] || { echo "podaj katalog wydania:"; ls -1d "$REL"/20*; exit 2; }
+    przelacz "$2"; exit $? ;;
+  --wycofaj)
+    [ -s "$REL/.poprzednie" ] || blad "brak $REL/.poprzednie — użyj --przelacz KATALOG"
+    przelacz "$REL/$(cat "$REL/.poprzednie")"; exit $? ;;
+  --lista)
+    for w in "$REL"/20*; do
+      printf '%-32s %-9s %-14s %s\n' "$(basename "$w")" "$(pole "$w" commit | cut -c1-8)" \
+        "$(pole "$w" bramki || true)" "$(pole "$w" data)"
+    done
+    echo "current -> $(readlink "$REL/current")"; exit 0 ;;
+  ""|--bramki|--proba|--wykonaj) ;;
+  *) sed -n '2,19p' "$0"; exit 2 ;;
+esac
+
+NAZWA=${2:-}
+if [ "$TRYB" = --proba ] || [ "$TRYB" = --wykonaj ]; then
+  [[ "$NAZWA" =~ ^[a-z0-9][a-z0-9-]{1,40}$ ]] || blad "podaj NAZWĘ wydania (małe litery, cyfry, '-')"
 fi
+SHA=$(git -C "$REPO" rev-parse HEAD)
+KROTKI=${SHA:0:8}
+W=$REL/$(date -u +%Y-%m-%d)-${NAZWA:-podglad}
+ZB=$BUD/$(date -u +%Y%m%d-%H%M%S)-${NAZWA:-bramki}-$KROTKI
+DZIENNIK=$ZB.log
 
-krok "0. Stan repozytorium"
-if [ "$TRYB" = "--wykonaj" ] && [ -n "$(git -C "$REPO" status --porcelain -- aplikacja)" ]; then
-  echo "aplikacja/ ma niezapisane zmiany — wydanie produkcyjne tylko z zapisanego stanu"; exit 2
+krok "0. Źródło: $REPO @ $KROTKI ($(git -C "$REPO" log -1 --format=%s | cut -c1-70))"
+[ -z "$(git -C "$REPO" status --porcelain --untracked-files=no)" ] \
+  || blad "drzewo $REPO ma niezatwierdzone zmiany — wydanie tylko z zatwierdzonego commita"
+if [ "$TRYB" = --wykonaj ] && [ "${BEZ_WYPCHNIECIA:-}" != 1 ] && [ -z "$(git -C "$REPO" branch -r --contains "$SHA")" ]; then
+  blad "commit $KROTKI nie jest na origin — wypchnij go (albo BEZ_WYPCHNIECIA=1)"
 fi
-[ -e "$W" ] && [ "$TRYB" != "" ] && { echo "$W już istnieje — podaj inną nazwę"; exit 2; }
-echo "   commit $SHA -> $W"
-
-krok "1. Daty zmian treści (git jest tylko tutaj)"
-zrob "(cd '$APP' && '$NODE' scripts/daty-zmian.mjs)"
-
-krok "2. Budowa na $NEXUS (bramki: tsc, vitest, next build)"
-ZD=/tmp/ekancelaria-budowa.XXXXXX
-if [ "$TRYB" = "--wykonaj" ] || [ "$TRYB" = "--proba" ]; then
-  ZD=$(ssh "$NEXUS" 'mktemp -d /tmp/ekancelaria-budowa.XXXXXX')
-  [[ "$ZD" == /tmp/ekancelaria-budowa.* ]] || { echo "nie powstał katalog budowy na $NEXUS"; exit 3; }
-fi
-zrob "rsync -a --delete --exclude node_modules --exclude .next --exclude '.env*' '$APP/' '$NEXUS:$ZD/'"
-# Do budowy idą wyłącznie zmienne NEXT_PUBLIC_* (wkompilowane w klienta, jawne).
-zrob "sudo grep '^NEXT_PUBLIC_' '$ENVF' | ssh '$NEXUS' 'cat > $ZD/.env.production.local'"
-zrob "ssh '$NEXUS' 'cd $ZD && npm ci --no-audit --no-fund >/dev/null && npx tsc --noEmit --incremental false && npx vitest run --reporter=dot && npx next build'"
-
-krok "3. Katalog wydania $W"
-zrob "mkdir -p '$W/.next'"
-zrob "rsync -a '$NEXUS:$ZD/.next/standalone/' '$W/'"
-zrob "rsync -a '$NEXUS:$ZD/.next/static' '$W/.next/'"
-zrob "rsync -a '$NEXUS:$ZD/public' '$W/'"
-zrob "rm -f '$W'/.env*"
-# Wydanie jest tylko do odczytu; pamięć podręczna ISR żyje w /var/lib/ekancelaria.
-zrob "rm -rf '$W/.next/cache' && ln -s '$CACHE' '$W/.next/cache'"
-zrob "printf 'commit=%s\ndata=%s\n' '$SHA' \"\$(date -u +%FT%TZ)\" > '$W/WYDANIE'"
-zrob "ssh '$NEXUS' 'rm -rf $ZD'"
-
-if [ "$TRYB" = "--proba" ]; then
-  krok "4. Instancja próbna 127.0.0.1:4001"
-  sudo -u ekancelaria bash -c "set -a; . '$ENVF'; set +a; cd '$W' && PORT=4001 HOSTNAME=127.0.0.1 NODE_ENV=production nohup '$NODE' server.js >/dev/null 2>&1 &"
-  sleep 5
-  kontrola http://127.0.0.1:4001
-  echo "   zatrzymanie: sudo fuser -k 4001/tcp"
-  echo "   przełączenie produkcji na to wydanie: $0 --przelacz $W"
+[ -e "$W" ] && [ -n "$NAZWA" ] && blad "$W już istnieje — podaj inną nazwę"
+if [ -z "$TRYB" ]; then
+  cat <<EOF
+   [podgląd] git archive $KROTKI aplikacja worker infrastruktura -> $ZB
+   [podgląd] daty-zmian.mjs na historii commita; npm ci na $NEXUS (pamięć: $ZAL/<część>-<skrót locka>)
+   [podgląd] bramki tu, node $($NODE -v): eslint (maks. $ESLINT_MAKS_OSTRZEZEN ostrz.), tsc, vitest; Worker: tsc, vitest; most i alarm: unittest
+   [podgląd] next build (NEXT_PUBLIC_* z $ENVF) -> $W (standalone + .next/static + public, grupa $GRUPA)
+   [podgląd] instancja próbna 127.0.0.1:$PORT_PROBY + kontrola (w tym PDF pisma)
+   [podgląd] --wykonaj: mv -T current, systemctl restart $USLUGA, kontrola $PRODUKCJA, samoczynne wycofanie
+EOF
   exit 0
 fi
 
-krok "4. Przełączenie i kontrola"
-if [ "$TRYB" = "--wykonaj" ]; then
-  POP=$(readlink -f "$REL/current")
-  przelacz "$W"
-  echo; echo "Wycofanie: $0 --przelacz $POP"
-else
-  echo "   [podgląd] ln -sfn $(basename "$W") $REL/current && systemctl restart e-kancelaria"
+exec 9>"$KORZEN/budowa/.wydanie.lock"
+flock -n 9 || blad "trwa inne wydanie (budowa/.wydanie.lock)"
+mkdir -p "$BUD" "$ZAL"
+exec > >(tee -a "$DZIENNIK") 2>&1
+echo "   dziennik: $DZIENNIK"
+
+krok "1. Eksport commita $KROTKI"
+mkdir -p "$ZB"
+git -C "$REPO" archive "$SHA" aplikacja worker infrastruktura | tar -x -C "$ZB"
+# daty-zmian.mjs czyta historię git: kopia ma tylko pliki, więc dostaje repozytorium i indeks tego commita.
+GD=$(git -C "$REPO" rev-parse --absolute-git-dir)
+GIT_INDEX_FILE=$ZB/.indeks GIT_DIR=$GD GIT_WORK_TREE=$ZB git read-tree "$SHA"
+(cd "$ZB/aplikacja" && GIT_DIR=$GD GIT_WORK_TREE=$ZB GIT_INDEX_FILE=$ZB/.indeks GIT_OPTIONAL_LOCKS=0 \
+  "$NODE" scripts/daty-zmian.mjs)
+rm -f "$ZB/.indeks"
+cmp -s <(git -C "$REPO" show "$SHA:aplikacja/src/data/daty-zmian.json") "$ZB/aplikacja/src/data/daty-zmian.json" \
+  || echo "   uwaga: daty-zmian.json z historii różni się od zatwierdzonego (wydanie ma daty z historii commita)"
+
+zaleznosci() {  # $1 = część (aplikacja|worker); node_modules z pamięci albo npm ci na nexusie
+  local czesc=$1 skrot dz zd
+  skrot=$(sha256sum "$ZB/$czesc/package-lock.json" | cut -c1-16)
+  dz=$ZAL/$czesc-$skrot
+  if [ ! -d "$dz/node_modules" ]; then
+    echo "   npm ci ($czesc) na $NEXUS"
+    zd=$(ssh "$NEXUS" 'mktemp -d /tmp/ekancelaria-zaleznosci.XXXXXX')
+    [[ "$zd" == /tmp/ekancelaria-zaleznosci.* ]] || blad "nie powstał katalog na $NEXUS" 3
+    rsync -a "$ZB/$czesc/package.json" "$ZB/$czesc/package-lock.json" "$NEXUS:$zd/"
+    ssh "$NEXUS" "cd $zd && npm ci --ignore-scripts --no-audit --no-fund >/dev/null"
+    mkdir -p "$dz.tmp"
+    rsync -a "$NEXUS:$zd/node_modules" "$dz.tmp/"
+    ssh "$NEXUS" "rm -rf $zd"
+    mv -T "$dz.tmp" "$dz"
+  else
+    echo "   node_modules ($czesc) z pamięci $dz"
+  fi
+  # Twarde dowiązania: bez kopiowania danych, budowa nie zmienia plików pamięci.
+  cp -al "$dz/node_modules" "$ZB/$czesc/node_modules"
+}
+
+krok "2. Zależności"
+zaleznosci aplikacja
+zaleznosci worker
+
+krok "3. Bramki na $(hostname) (node $($NODE -v), python $($PY -V | cut -d' ' -f2))"
+WYNIKI=()
+bramka() {  # $1 = nazwa, $2 = katalog, reszta = polecenie
+  local nazwa=$1 kat=$2; shift 2
+  printf -- '-- %s\n' "$nazwa"
+  if (cd "$kat" && CI=1 NEXT_TELEMETRY_DISABLED=1 VITE_CONFIG_NATIVE_IGNORE_WARNING=true "$@"); then WYNIKI+=("$nazwa:ok"); else WYNIKI+=("$nazwa:BLAD"); fi
+}
+export PATH=$(dirname "$NODE"):$PATH
+bramka eslint "$ZB/aplikacja" "$NODE" node_modules/eslint/bin/eslint.js . --max-warnings "$ESLINT_MAKS_OSTRZEZEN"
+bramka tsc "$ZB/aplikacja" "$NODE" node_modules/typescript/bin/tsc --noEmit --incremental false
+bramka vitest "$ZB/aplikacja" "$NODE" node_modules/vitest/vitest.mjs run
+bramka tsc-worker "$ZB/worker" "$NODE" node_modules/typescript/bin/tsc --noEmit
+bramka vitest-worker "$ZB/worker" "$NODE" node_modules/vitest/vitest.mjs run
+bramka most "$ZB" "$PY" -W ignore::ResourceWarning -m unittest discover -s infrastruktura/most -p 'test_*.py'
+bramka alarm "$ZB" "$PY" -m unittest discover -s infrastruktura/monitoring -p 'test_*.py'
+BRAMKI=zaliczone
+for w in "${WYNIKI[@]}"; do [[ "$w" == *:ok ]] || BRAMKI=niezaliczone; done
+echo "   wynik: ${WYNIKI[*]} => $BRAMKI"
+if [ "$TRYB" = --bramki ]; then
+  rm -rf "$ZB"
+  [ "$BRAMKI" = zaliczone ]; exit $?
 fi
+if [ "$BRAMKI" != zaliczone ] && [ "$TRYB" = --wykonaj ]; then
+  blad "bramki niezaliczone — wydanie produkcyjne przerwane (katalog budowy zostaje: $ZB)" 4
+fi
+
+krok "4. Budowa (next build, NEXT_PUBLIC_* z $ENVF)"
+# Do budowy idą wyłącznie zmienne NEXT_PUBLIC_* (wkompilowane w klienta, jawne).
+sudo grep '^NEXT_PUBLIC_' "$ENVF" > "$ZB/aplikacja/.env.production.local"
+(cd "$ZB/aplikacja" && NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 "$NODE" node_modules/next/dist/bin/next build)
+
+krok "5. Wydanie $W"
+T=$W.tmp
+mkdir -p "$T/.next"
+rsync -a "$ZB/aplikacja/.next/standalone/" "$T/"
+rsync -a "$ZB/aplikacja/.next/static" "$T/.next/"
+rsync -a "$ZB/aplikacja/public" "$T/"
+rm -f "$T"/.env*
+# Wydanie jest tylko do odczytu; pamięć podręczna ISR żyje w /var/lib/ekancelaria.
+rm -rf "$T/.next/cache"
+ln -s "$CACHE" "$T/.next/cache"
+[ -f "$T/server.js" ] && [ -f "$T/.next/BUILD_ID" ] && [ -d "$T/.next/static" ] || blad "niekompletne wydanie w $T" 3
+cat > "$T/WYDANIE" <<EOF
+commit=$SHA
+opis=$(git -C "$REPO" log -1 --format=%s "$SHA" | tr -d '\n' | cut -c1-200)
+galaz=$(git -C "$REPO" rev-parse --abbrev-ref HEAD)
+data=$(date -u +%FT%TZ)
+budowa=$(hostname) $ZB (git archive, czyste drzewo)
+node=$($NODE -v)
+build_id=$(cat "$T/.next/BUILD_ID")
+bramki=$BRAMKI
+bramki_szczegoly=${WYNIKI[*]}
+dziennik=$DZIENNIK
+EOF
+chgrp -R "$GRUPA" "$T"
+chmod -R u+rwX,g+rwX,o+rX "$T"
+chmod 3775 "$T"
+mv -T "$T" "$W"
+echo "   $(du -sh "$W" | cut -f1)  $W"
+
+krok "6. Instancja próbna 127.0.0.1:$PORT_PROBY (osobna pamięć ISR)"
+! ss -ltn "sport = :$PORT_PROBY" | grep -q LISTEN || blad "port $PORT_PROBY zajęty" 3
+PC=$ZB/proba-cache
+install -d -m 2777 "$PC"
+ln -sfn "$PC" "$W/.next/cache"
+sudo -u ekancelaria setsid bash -c "set -a; . '$ENVF'; set +a; cd '$W' && \
+  PORT=$PORT_PROBY HOSTNAME=127.0.0.1 NODE_ENV=production exec '$NODE' server.js" >"$ZB/proba.log" 2>&1 < /dev/null &
+PROBA=zaliczona
+kontrola "http://127.0.0.1:$PORT_PROBY" || PROBA=nieudana
+sudo fuser -k -TERM "$PORT_PROBY/tcp" >/dev/null 2>&1 || true
+ln -sfn "$CACHE" "$W/.next/cache"
+echo "proba=$PROBA" >> "$W/WYDANIE"
+echo "   instancja próbna: $PROBA (dziennik $ZB/proba.log)"
+grep -iE 'error|ENOENT' "$ZB/proba.log" | head -5 || true
+
+if [ "$TRYB" = --proba ]; then
+  cp "$ZB/proba.log" "$ZB.proba.log"
+  sudo rm -rf "$ZB"
+  echo
+  echo "Wydanie gotowe, produkcja bez zmian. Bramki: $BRAMKI, próba: $PROBA."
+  if [ "$BRAMKI" = zaliczone ] && [ "$PROBA" = zaliczona ]; then
+    echo "Przełączenie: $0 --przelacz $W"
+  else
+    echo "Przełączenie zablokowane (bramki/próba). Dzienniki: $DZIENNIK, $ZB.proba.log"
+  fi
+  exit 0
+fi
+[ "$PROBA" = zaliczona ] || blad "instancja próbna nie przeszła kontroli — produkcja bez zmian ($ZB)" 4
+
+krok "7. Przełączenie produkcji"
+cp "$ZB/proba.log" "$ZB.proba.log"
+przelacz "$W"
+sudo rm -rf "$ZB"
+echo "Wycofanie: $0 --wycofaj"

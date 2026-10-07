@@ -1,0 +1,229 @@
+"""Testy kontraktowe mostu (most.py) bez sieci zewnętrznej.
+
+Atrapy silnika i Workera to lokalne serwery HTTP na 127.0.0.1 z losowym portem.
+Uruchomienie: python3 -m unittest discover -s infrastruktura/most -p 'test_*.py' -v
+"""
+
+import hashlib
+import hmac
+import http.client
+import importlib.util
+import json
+import os
+import queue
+import tempfile
+import threading
+import time
+import unittest
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from unittest import mock
+
+KATALOG = os.path.dirname(os.path.abspath(__file__))
+SEKRET_WEJSCIA = "sekret-testowy"
+SEKRET_SILNIKA = "sekret-silnika-testowy"
+SEKRET_WORKERA = "sekret-workera-testowy"
+# Ten sam wektor co w worker/test/podpisy.test.ts (kontrakt Worker ↔ most).
+WEKTOR = ("1700000000", b'{"sprawa_id":"abc","kategoria":"windykacja"}',
+          "baa4fb5b65811a918f19ac648dd8ffc8a33b67a1ad9cb5d4f27500dabe1a36d8")
+
+
+class Atrapa:
+    """Serwer HTTP odpowiadający z kolejki odpowiedzi i zapisujący żądania."""
+
+    def __init__(self):
+        self.zadania = queue.Queue()
+        self.odpowiedzi = queue.Queue()
+        atrapa = self
+
+        class Obsluga(BaseHTTPRequestHandler):
+            def log_message(self, *a):
+                pass
+
+            def do_POST(self):
+                cialo = self.rfile.read(int(self.headers.get("Content-Length") or 0))
+                try:
+                    kod, ladunek = atrapa.odpowiedzi.get_nowait()
+                except queue.Empty:
+                    kod, ladunek = 200, {"ok": True}
+                tresc = json.dumps(ladunek).encode()
+                self.send_response(kod)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(tresc)))
+                self.end_headers()
+                self.wfile.write(tresc)
+                atrapa.zadania.put((self.path, dict(self.headers), cialo))
+
+        self.serwer = ThreadingHTTPServer(("127.0.0.1", 0), Obsluga)
+        self.adres = f"http://127.0.0.1:{self.serwer.server_address[1]}"
+        threading.Thread(target=self.serwer.serve_forever, daemon=True).start()
+
+    def zamknij(self):
+        self.serwer.shutdown()
+        self.serwer.server_close()
+
+
+def zaladuj_most(srodowisko: dict):
+    with mock.patch.dict(os.environ, srodowisko):
+        spec = importlib.util.spec_from_file_location("most_testowany", os.path.join(KATALOG, "most.py"))
+        modul = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(modul)
+    return modul
+
+
+def podpisz(cialo: bytes, znacznik: str = "", sekret: str = SEKRET_WEJSCIA) -> dict:
+    znacznik = znacznik or str(int(time.time()))
+    podpis = hmac.new(sekret.encode(), f"{znacznik}.".encode() + cialo, hashlib.sha256).hexdigest()
+    return {"X-Worker-Timestamp": znacznik, "X-Worker-Signature": podpis}
+
+
+class TestMostu(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.silnik = Atrapa()
+        cls.worker = Atrapa()
+        cls.tmp = tempfile.TemporaryDirectory()
+        cls.dziennik = os.path.join(cls.tmp.name, "most.log")
+        cls.most = zaladuj_most({
+            "MOST_SEKRET": SEKRET_WEJSCIA, "MOST_SILNIK_SEKRET": SEKRET_SILNIKA,
+            "MOST_SILNIK_URL": cls.silnik.adres, "MOST_WORKER_SEKRET": SEKRET_WORKERA,
+            "MOST_ODDZWON_URL": cls.worker.adres, "MOST_DZIENNIK": cls.dziennik,
+            "MOST_LIMIT_CZASU": "10", "MOST_ODDZWON_LIMIT": "5",
+        })
+        cls.most.Obsluga.log_message = lambda *a: None
+        cls.serwer = ThreadingHTTPServer(("127.0.0.1", 0), cls.most.Obsluga)
+        cls.port = cls.serwer.server_address[1]
+        threading.Thread(target=cls.serwer.serve_forever, daemon=True).start()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.serwer.shutdown()
+        cls.serwer.server_close()
+        cls.silnik.zamknij()
+        cls.worker.zamknij()
+        cls.tmp.cleanup()
+
+    def setUp(self):
+        for atrapa in (self.silnik, self.worker):
+            for q in (atrapa.zadania, atrapa.odpowiedzi):
+                while not q.empty():
+                    q.get_nowait()
+
+    def zapytaj(self, metoda, sciezka, cialo=b"", naglowki=None):
+        polaczenie = http.client.HTTPConnection("127.0.0.1", self.port, timeout=10)
+        polaczenie.request(metoda, sciezka, body=cialo or None, headers=naglowki or {})
+        odp = polaczenie.getresponse()
+        tresc = odp.read()
+        polaczenie.close()
+        return odp.status, (json.loads(tresc) if tresc else {})
+
+    # --- podpis -----------------------------------------------------------
+    def test_wektor_wspolny_z_workerem(self):
+        znacznik, cialo, podpis = WEKTOR
+        with mock.patch.object(self.most.time, "time", return_value=int(znacznik)):
+            self.assertTrue(self.most.podpis_zgodny(
+                {"X-Worker-Timestamp": znacznik, "X-Worker-Signature": podpis}, cialo))
+
+    def test_podpis_odrzucony(self):
+        cialo = b'{"sprawa_id":"x"}'
+        dobre = podpisz(cialo)
+        self.assertTrue(self.most.podpis_zgodny(dobre, cialo))
+        self.assertFalse(self.most.podpis_zgodny(dobre, cialo + b" "))
+        self.assertFalse(self.most.podpis_zgodny(podpisz(cialo, sekret="inny"), cialo))
+        self.assertFalse(self.most.podpis_zgodny(podpisz(cialo, str(int(time.time()) - 301)), cialo))
+        self.assertFalse(self.most.podpis_zgodny({"X-Worker-Timestamp": "abc", "X-Worker-Signature": "00"}, cialo))
+        self.assertFalse(self.most.podpis_zgodny({}, cialo))
+        with mock.patch.object(self.most, "SEKRET_WEJSCIA", ""):
+            self.assertFalse(self.most.podpis_zgodny(podpisz(cialo, sekret=""), cialo))
+
+    # --- trasy ------------------------------------------------------------
+    def test_stan_i_nieznana_sciezka(self):
+        self.assertEqual(self.zapytaj("GET", "/silnik/stan"), (200, {"ok": True, "usluga": "ekancelaria-most"}))
+        self.assertEqual(self.zapytaj("GET", "/inne")[0], 404)
+        self.assertEqual(self.zapytaj("POST", "/silnik/inne", b"{}")[0], 404)
+
+    def test_bez_podpisu_401_i_silnik_nietkniety(self):
+        for sciezka in ("/silnik/analiza", "/silnik/zlec", "/silnik/asystent", "/silnik/poczta"):
+            kod, dane = self.zapytaj("POST", sciezka, b'{"sprawa_id":"x"}', {"Content-Type": "application/json"})
+            self.assertEqual((kod, dane.get("kod")), (401, "brak_upowaznienia"), sciezka)
+        self.assertTrue(self.silnik.zadania.empty())
+
+    def test_puste_cialo_413(self):
+        self.assertEqual(self.zapytaj("POST", "/silnik/analiza", b"", {"Content-Length": "0"})[0], 413)
+
+    def test_analiza_przekazana_z_sekretem_silnika(self):
+        cialo = json.dumps({"sprawa_id": "s1", "kategoria": "windykacja"}).encode()
+        self.silnik.odpowiedzi.put((200, {"ok": True, "sprawa_id": "s1", "wynik": {"findings": []}}))
+        kod, dane = self.zapytaj("POST", "/silnik/analiza", cialo, podpisz(cialo))
+        self.assertEqual(kod, 200)
+        self.assertEqual(dane["sprawa_id"], "s1")
+        self.assertIn("czas_mostu_ms", dane)
+        sciezka, naglowki, przekazane = self.silnik.zadania.get(timeout=5)
+        self.assertEqual((sciezka, przekazane), ("/analiza", cialo))
+        self.assertEqual(naglowki.get("X-Silnik-Sekret"), SEKRET_SILNIKA)
+
+    def test_kod_silnika_przechodzi_do_wywolujacego(self):
+        cialo = b'{"sprawa_id":"s2","kategoria":"x"}'
+        self.silnik.odpowiedzi.put((429, {"ok": False, "kod": "limit_konta"}))
+        kod, dane = self.zapytaj("POST", "/silnik/analiza", cialo, podpisz(cialo))
+        self.assertEqual((kod, dane["kod"]), (429, "limit_konta"))
+
+    def test_silnik_nieosiagalny_504(self):
+        cialo = b'{"sprawa_id":"s3","kategoria":"x"}'
+        with mock.patch.object(self.most, "SILNIK_URL", "http://127.0.0.1:9"):
+            kod, dane = self.zapytaj("POST", "/silnik/analiza", cialo, podpisz(cialo))
+        self.assertEqual((kod, dane["kod"]), (504, "silnik_nieosiagalny"))
+
+    def test_zlecenie_bez_sprawy_albo_zle(self):
+        for cialo, oczekiwany in ((b'{"kategoria":"x"}', "brak_sprawy"), (b"{nie-json", "zle_zadanie")):
+            kod, dane = self.zapytaj("POST", "/silnik/zlec", cialo, podpisz(cialo))
+            self.assertEqual((kod, dane["kod"]), (400, oczekiwany))
+
+    def test_zlecenie_202_i_oddzwonienie_do_workera(self):
+        cialo = b'{"sprawa_id":"s4","kategoria":"x"}'
+        wynik = {"ok": True, "sprawa_id": "s4", "wynik": {"findings": ["a"]}}
+        self.silnik.odpowiedzi.put((200, wynik))
+        kod, dane = self.zapytaj("POST", "/silnik/zlec", cialo, podpisz(cialo))
+        self.assertEqual((kod, dane), (202, {"ok": True, "kod": "przyjete", "sprawa_id": "s4"}))
+        sciezka, naglowki, odeslane = self.worker.zadania.get(timeout=10)
+        self.assertEqual(sciezka, "/wynik-cli/s4")
+        self.assertEqual(naglowki.get("X-Worker-Secret"), SEKRET_WORKERA)
+        # Cloudflare blokuje domyślny User-Agent urllib (błąd 1010).
+        self.assertFalse(naglowki.get("User-Agent", "").startswith("Python-urllib"))
+        ladunek = json.loads(odeslane)
+        self.assertEqual(ladunek["wynik"], wynik["wynik"])
+        self.assertIn("czas_mostu_ms", ladunek)
+
+    def test_blad_silnika_tez_jest_odsylany(self):
+        cialo = b'{"sprawa_id":"s5","kategoria":"x"}'
+        self.silnik.odpowiedzi.put((502, {"ok": False, "kod": "przekroczony_czas"}))
+        self.assertEqual(self.zapytaj("POST", "/silnik/zlec", cialo, podpisz(cialo))[0], 202)
+        _, _, odeslane = self.worker.zadania.get(timeout=10)
+        self.assertEqual(json.loads(odeslane)["kod"], "przekroczony_czas")
+
+    def test_oddzwonienie_ponawiane_po_5xx(self):
+        self.worker.odpowiedzi.put((503, {"ok": False}))
+        self.worker.odpowiedzi.put((200, {"ok": True}))
+        self.silnik.odpowiedzi.put((200, {"ok": True, "wynik": {"findings": []}}))
+        with mock.patch.object(self.most.time, "sleep"):
+            self.most.wykonaj_i_oddzwon(b'{"sprawa_id":"s6"}', "s6")
+        self.assertEqual(self.worker.zadania.qsize(), 2)
+        with open(self.dziennik, encoding="utf-8") as f:
+            self.assertIn("oddzwonienie dostarczone sprawa=s6", f.read())
+
+    def test_oddzwonienie_401_bez_ponowien(self):
+        self.worker.odpowiedzi.put((401, {"ok": False}))
+        self.silnik.odpowiedzi.put((200, {"ok": True}))
+        with mock.patch.object(self.most.time, "sleep") as pauza:
+            self.most.wykonaj_i_oddzwon(b'{"sprawa_id":"s7"}', "s7")
+        self.assertEqual(self.worker.zadania.qsize(), 1)
+        pauza.assert_not_called()
+
+    def test_zlecenie_bez_sekretu_oddzwonienia_500(self):
+        cialo = b'{"sprawa_id":"s8","kategoria":"x"}'
+        with mock.patch.object(self.most, "WORKER_SEKRET", ""):
+            kod, dane = self.zapytaj("POST", "/silnik/zlec", cialo, podpisz(cialo))
+        self.assertEqual((kod, dane["kod"]), (500, "brak_sekretu_oddzwonienia"))
+
+
+if __name__ == "__main__":
+    unittest.main()

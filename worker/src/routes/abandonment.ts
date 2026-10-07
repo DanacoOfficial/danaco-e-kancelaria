@@ -5,18 +5,20 @@
  * Typowy scenariusz: klient zaczyna wypełniać formularz, telefonuje teściowa,
  * zamyka kartę → nigdy nie wraca. Z follow-up wraca ~20% z nich.
  *
- * Flow:
- *  1. Next.js po 60s bezczynności na kroku 0/1 wysyła POST /abandonment/register
- *     z email + step + categoryId.
- *  2. Worker zapisuje (UPSERT) — jeden rekord na email.
- *  3. Cron (codziennie 09:00 UTC) szuka rekordów z first_seen_at >= 23h temu,
- *     status='pending' → wysyła email.
- *  4. Po recovery (klient ukończył checkout) wpis oznaczany jako 'recovered'.
+ * Przebieg:
+ *  1. Kreator wysyła POST /abandonment/register wyłącznie po zaznaczeniu zgody
+ *     na przypomnienie (pole `zgoda: true`); czas pierwszego wpisu ustala serwer.
+ *  2. Zegar co 15 minut raz na dobę (09:00 UTC) wysyła jedno przypomnienie po 23 h,
+ *     z odsyłaczem rezygnacji (List-Unsubscribe, GET /abandonment/wypisz).
+ *  3. Po zakupie wpis dostaje status 'recovered'; wpisy starsze niż 30 dni są usuwane.
  */
 
 import { templateAbandonmentRecovery } from "../lib/email-templates";
 import { wyslijPoczte } from "../lib/resend";
+import { sha256Hex } from "../lib/auth";
 import type { Env } from "../index";
+
+const RETENCJA_MS = 30 * 24 * 60 * 60 * 1000;
 
 interface RegisterRequest {
   email: string;
@@ -25,7 +27,7 @@ interface RegisterRequest {
   planId?: string | null;
   step?: number;
   caseId?: string | null;
-  firstSeenAt?: number;
+  zgoda?: boolean;
 }
 
 /** Czytelne polskie etykiety kategorii — duplikat z Next.js żeby Worker był standalone. */
@@ -45,9 +47,7 @@ const CATEGORY_LABELS: Record<string, string> = {
 };
 
 /**
- * POST /abandonment/register — UPSERT rekordu abandonment.
- * Wywoływane z front-endu best-effort, brak autentykacji (email = id).
- * Rate limiting na poziomie index.ts.
+ * POST /abandonment/register — UPSERT rekordu abandonment, tylko ze zgodą.
  */
 export async function handleAbandonmentRegister(request: Request, env: Env): Promise<Response> {
   try {
@@ -58,13 +58,18 @@ export async function handleAbandonmentRegister(request: Request, env: Env): Pro
       return jsonResponse({ ok: false, error: "Niepoprawny email" }, 400);
     }
 
-    const now = Date.now();
-    const firstSeen = body.firstSeenAt && body.firstSeenAt > 0 ? body.firstSeenAt : now;
+    if (body.zgoda !== true) {
+      return jsonResponse({ ok: false, error: "Brak zgody na przypomnienie" }, 400);
+    }
+    const kategoria = typeof body.categoryId === "string" && CATEGORY_LABELS[body.categoryId]
+      ? body.categoryId
+      : null;
 
+    const now = Date.now();
     await env.DB.prepare(
       `INSERT INTO abandonment
-        (email, case_id, category, subtype, plan_id, step, first_seen_at, last_seen_at, status)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'pending')
+        (email, case_id, category, subtype, plan_id, step, first_seen_at, last_seen_at, status, zgoda_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?)
         ON CONFLICT(email) DO UPDATE SET
           case_id = COALESCE(excluded.case_id, abandonment.case_id),
           category = COALESCE(excluded.category, abandonment.category),
@@ -72,16 +77,18 @@ export async function handleAbandonmentRegister(request: Request, env: Env): Pro
           plan_id = COALESCE(excluded.plan_id, abandonment.plan_id),
           step = excluded.step,
           last_seen_at = excluded.last_seen_at,
-          status = CASE WHEN abandonment.status = 'recovered' THEN 'recovered' ELSE 'pending' END`
+          zgoda_at = excluded.zgoda_at,
+          status = CASE WHEN abandonment.status IN ('recovered', 'reminded') THEN abandonment.status ELSE 'pending' END`
     )
       .bind(
         email,
-        body.caseId ?? null,
-        body.categoryId ?? null,
-        body.subtypeId ?? null,
-        body.planId ?? null,
-        body.step ?? 0,
-        firstSeen,
+        null,
+        kategoria,
+        typeof body.subtypeId === "string" ? body.subtypeId.slice(0, 60) : null,
+        typeof body.planId === "string" ? body.planId.slice(0, 40) : null,
+        Number.isInteger(body.step) ? body.step : 0,
+        now,
+        now,
         now,
       )
       .run();
@@ -112,8 +119,7 @@ export async function markRecovered(env: Env, email: string): Promise<void> {
 }
 
 /**
- * Cron — wywoływane raz dziennie z cron-update.ts.
- * Szuka rekordów porzuconych >23h temu i wysyła follow-up.
+ * Raz na dobę z zegara co 15 minut: jedno przypomnienie po 23 h, potem retencja 30 dni.
  */
 export async function runAbandonmentFollowup(env: Env): Promise<{ reminded: number; errors: number }> {
   const now = Date.now();
@@ -124,6 +130,7 @@ export async function runAbandonmentFollowup(env: Env): Promise<{ reminded: numb
     `SELECT email, case_id, category, subtype, plan_id, first_seen_at
        FROM abandonment
        WHERE status = 'pending'
+         AND zgoda_at IS NOT NULL
          AND first_seen_at <= ?
          AND first_seen_at > ?
          AND (reminded_at IS NULL OR reminded_at < first_seen_at)
@@ -146,18 +153,21 @@ export async function runAbandonmentFollowup(env: Env): Promise<{ reminded: numb
 
   for (const row of candidates.results ?? []) {
     try {
-      const resumeUrl = row.case_id
-        ? `${frontend}/zgloszenie?resume=${encodeURIComponent(row.case_id)}`
+      const resumeUrl = row.category
+        ? `${frontend}/zgloszenie?topic=${encodeURIComponent(row.category)}`
         : `${frontend}/zgloszenie`;
-
       const caseLabel = row.category ? CATEGORY_LABELS[row.category] : undefined;
-
-      const tpl = templateAbandonmentRecovery(row.email, resumeUrl, caseLabel);
+      const wypiszUrl = await adresWypisu(env, row.email);
+      const tpl = templateAbandonmentRecovery(row.email, resumeUrl, caseLabel, wypiszUrl);
 
       const result = await wyslijPoczte(env, "porzucenie-przypomnienie", {
         to: row.email,
         subject: tpl.subject,
         html: tpl.html,
+        headers: {
+          "List-Unsubscribe": `<${wypiszUrl}>`,
+          "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+        },
       });
 
       if (!result.ok) {
@@ -179,15 +189,41 @@ export async function runAbandonmentFollowup(env: Env): Promise<{ reminded: numb
     }
   }
 
-  // Mark old records as expired
-  await env.DB.prepare(
-    `UPDATE abandonment SET status = 'expired'
-       WHERE status = 'pending' AND first_seen_at <= ?`
-  )
-    .bind(maxAge)
+  await env.DB.prepare("DELETE FROM abandonment WHERE first_seen_at <= ?")
+    .bind(now - RETENCJA_MS)
     .run();
 
   return { reminded, errors };
+}
+
+async function podpisWypisu(env: Env, email: string): Promise<string> {
+  return (await sha256Hex(`abandonment-wypisz|${env.JWT_SECRET}|${email}`)).slice(0, 32);
+}
+
+async function adresWypisu(env: Env, email: string): Promise<string> {
+  const baza = "https://api.e-kancelaria.app";
+  return `${baza}/abandonment/wypisz?e=${encodeURIComponent(email)}&p=${await podpisWypisu(env, email)}`;
+}
+
+/**
+ * GET/POST /abandonment/wypisz?e=&p= — usunięcie adresu z przypomnień (odsyłacz z maila,
+ * List-Unsubscribe-Post). Podpis wiąże odsyłacz z adresem, więc nie da się wypisać cudzego.
+ */
+export async function handleAbandonmentWypisz(request: Request, env: Env): Promise<Response> {
+  const url = new URL(request.url);
+  const email = (url.searchParams.get("e") || "").trim().toLowerCase();
+  const podpis = url.searchParams.get("p") || "";
+  const poprawny = !!email && podpis.length === 32 && podpis === await podpisWypisu(env, email);
+  if (poprawny) {
+    await env.DB.prepare("DELETE FROM abandonment WHERE email = ?").bind(email).run();
+  }
+  const tresc = poprawny
+    ? "Adres usunięty z przypomnień e-kancelaria.app. Nie wyślemy kolejnych wiadomości o tym zgłoszeniu."
+    : "Odsyłacz jest nieprawidłowy. Napisz na support@e-kancelaria.app, a usuniemy adres ręcznie.";
+  return new Response(
+    `<!doctype html><html lang="pl"><meta charset="utf-8"><title>e-kancelaria.app</title><body style="font-family:sans-serif;max-width:560px;margin:48px auto;padding:0 16px"><p>${tresc}</p><p><a href="https://e-kancelaria.app">e-kancelaria.app</a></p></body></html>`,
+    { status: poprawny ? 200 : 400, headers: { "Content-Type": "text/html; charset=utf-8" } },
+  );
 }
 
 function jsonResponse(body: unknown, status = 200): Response {

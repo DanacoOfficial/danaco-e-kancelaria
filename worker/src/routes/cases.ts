@@ -1,5 +1,7 @@
 import { Env } from "../index";
-import { authenticate } from "../lib/auth";
+import { authenticate, sha256Hex } from "../lib/auth";
+import { kluczePlikow, MAX_PLIKOW, MAX_ROZMIAR_LACZNIE, MAX_ROZMIAR_PLIKU } from "../lib/pliki";
+import { planDozwolony } from "../lib/oferta";
 
 const VALID_CATEGORIES = [
   "pismo-sad", "umowa-podpis", "sprawa-umowa", "rozwod", "windykacja",
@@ -25,6 +27,7 @@ export async function handleCreateCase(request: Request, env: Env): Promise<Resp
       plan?: string;
       addons?: string[];
       fingerprint?: string;
+      zgody?: Record<string, unknown>;
     };
 
     // Walidacja wymaganych pól
@@ -50,6 +53,16 @@ export async function handleCreateCase(request: Request, env: Env): Promise<Resp
     }
     if (body.fileKeys && (!Array.isArray(body.fileKeys) || body.fileKeys.length > 10)) {
       return json({ error: "Za dużo plików" }, 400);
+    }
+    if (body.plan !== undefined && body.plan !== "demo" && !planDozwolony(body.plan)) {
+      return json({ error: "Nieznany pakiet", kod: "nieznany_pakiet" }, 400);
+    }
+    const zgody = odczytajZgody(body.zgody);
+    if (!zgody) {
+      return json({
+        error: "Zaznacz wymagane zgody i oświadczenia przed przejściem do płatności.",
+        kod: "brak_zgod",
+      }, 400);
     }
 
     // Demo przysluguje raz na uzytkownika: blokuje trafienie w adres e-mail albo
@@ -91,9 +104,14 @@ export async function handleCreateCase(request: Request, env: Env): Promise<Resp
     const accessToken = Array.from(tokenBytes).map(b => b.toString(16).padStart(2, "0")).join("");
     const now = Date.now();
 
+    // Dodatki zapisuje dopiero webhook z opłaconej sesji Stripe — wartość od klienta
+    // pozwalała włączyć zakres „z pismem” bez dopłaty.
+    const ipSkrot = ip ? (await sha256Hex(`zgody|${ip}`)).slice(0, 16) : null;
+    const zapisZgod = JSON.stringify({ ...zgody, ip_skrot: ipSkrot, czas: now });
     await env.DB.prepare(`
-      INSERT INTO cases (id, access_token, email, category, subtype, answers, file_keys, plan, addons, status, created_at, updated_at)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?, ?)
+      INSERT INTO cases (id, access_token, email, category, subtype, answers, file_keys, plan, addons, status,
+                         zgody, zgody_wersja, zgody_at, created_at, updated_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?, ?, ?, ?, ?)
     `).bind(
       id,
       accessToken,
@@ -101,9 +119,13 @@ export async function handleCreateCase(request: Request, env: Env): Promise<Resp
       body.category,
       body.subtype || null,
       JSON.stringify(body.answers || {}),
-      JSON.stringify(body.fileKeys || []),
+      // Klucze plików dopisuje wyłącznie /files — klient nie wskazuje obiektów R2.
+      "[]",
       body.plan || "basic",
-      JSON.stringify(body.addons || []),
+      "[]",
+      zapisZgod,
+      zgody.wersja,
+      now,
       now,
       now
     ).run();
@@ -184,6 +206,10 @@ export async function handleGetCase(sessionId: string, env: Env, request?: Reque
       });
     }
 
+    if (row.status === "error") {
+      return json({ status: "error", error: komunikatBledu(row.result) });
+    }
+
     return json({ status: row.status });
   } catch (err) {
     console.error("handleGetCase error:", err);
@@ -191,7 +217,7 @@ export async function handleGetCase(sessionId: string, env: Env, request?: Reque
   }
 }
 
-const MAX_FILE_SIZE = 20 * 1024 * 1024; // 20MB — zgodne z limitem frontendu
+const MAX_FILE_SIZE = MAX_ROZMIAR_PLIKU; // 20 MB — zgodne z limitem kreatora
 const ALLOWED_MIME_TYPES = [
   "application/pdf",
   "image/jpeg",
@@ -233,8 +259,8 @@ export async function handleUploadFile(request: Request, env: Env): Promise<Resp
 
     // Sanityzacja nazwy pliku — usunięcie path traversal
     // Sprawa musi istnieć. Bez tego dowolny poprawny UUID pozwalał zapisywać do R2.
-    const sprawa = await env.DB.prepare("SELECT id, access_token FROM cases WHERE id = ?")
-      .bind(caseId).first<{ id: string; access_token: string | null }>();
+    const sprawa = await env.DB.prepare("SELECT id, access_token, status, file_keys FROM cases WHERE id = ?")
+      .bind(caseId).first<{ id: string; access_token: string | null; status: string; file_keys: string | null }>();
     if (!sprawa) {
       return json({ error: "Nie znaleziono sprawy" }, 404);
     }
@@ -248,17 +274,90 @@ export async function handleUploadFile(request: Request, env: Env): Promise<Resp
       }
     }
 
+    // Dokumenty przyjmujemy do startu analizy; później nie trafiłyby już do silnika.
+    if (sprawa.status !== "pending" && sprawa.status !== "paid") {
+      return json({ error: "Analiza tej sprawy już ruszyła. Dokument prześlij na support@e-kancelaria.app." }, 409);
+    }
+    const obecne = kluczePlikow(sprawa.file_keys);
+    if (obecne.length >= MAX_PLIKOW) {
+      return json({ error: `Do sprawy można dołączyć najwyżej ${MAX_PLIKOW} plików` }, 409);
+    }
+    let lacznie = file.size;
+    for (const k of obecne) lacznie += (await env.FILES.head(k))?.size ?? 0;
+    if (lacznie > MAX_ROZMIAR_LACZNIE) {
+      return json({ error: `Łączny rozmiar dokumentów sprawy przekracza ${MAX_ROZMIAR_LACZNIE / 1024 / 1024} MB` }, 413);
+    }
+
     const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_").slice(0, 100);
     const key = `${caseId}/${crypto.randomUUID()}-${safeName}`;
+    const opis = formData.get("opis");
     await env.FILES.put(key, file.stream(), {
-      httpMetadata: { contentType: file.type }
+      httpMetadata: { contentType: file.type },
+      customMetadata: {
+        nazwa: encodeURIComponent(file.name.slice(0, 200)),
+        ...(typeof opis === "string" && opis.trim() ? { opis: encodeURIComponent(opis.trim().slice(0, 300)) } : {}),
+      },
     });
+
+    // Warunek w UPDATE pilnuje limitu także przy równoległych wysyłkach.
+    const dopisane = await env.DB.prepare(
+      `UPDATE cases SET file_keys = json_insert(COALESCE(NULLIF(file_keys, ''), '[]'), '$[#]', ?), updated_at = ?
+       WHERE id = ? AND status IN ('pending', 'paid') AND json_array_length(COALESCE(NULLIF(file_keys, ''), '[]')) < ?`
+    ).bind(key, Date.now(), caseId, MAX_PLIKOW).run();
+    if (!dopisane.meta?.changes) {
+      await env.FILES.delete(key);
+      return json({ error: "Nie udało się dołączyć pliku do sprawy" }, 409);
+    }
 
     return json({ key });
   } catch (err) {
     console.error("handleUploadFile error:", err);
     return json({ error: "Błąd przesyłania pliku" }, 500);
   }
+}
+
+const KOMUNIKAT_BLEDU =
+  "Analiza nie zakończyła się powodzeniem. Wysłaliśmy Ci e-mail z dalszymi krokami; " +
+  "możesz też napisać na support@e-kancelaria.app — przysługuje Ci pełny zwrot.";
+
+// Klient widzi komunikat przygotowany dla niego, nigdy techniczny opis błędu.
+function komunikatBledu(wynik: unknown): string {
+  try {
+    const w = JSON.parse(String(wynik || "{}")) as { komunikat?: unknown };
+    return typeof w.komunikat === "string" && w.komunikat ? w.komunikat : KOMUNIKAT_BLEDU;
+  } catch {
+    return KOMUNIKAT_BLEDU;
+  }
+}
+
+const WYMAGANE_ZGODY = ["regulamin", "owu", "rodo", "zadanieSwiadczenia", "utrataOdstapienia"] as const;
+
+interface Zgody {
+  regulamin: true;
+  owu: true;
+  rodo: true;
+  zadanieSwiadczenia: true;
+  utrataOdstapienia: true;
+  newsletter: boolean;
+  wersja: string;
+}
+
+// Zgody z formularza zamówienia (art. 38 pkt 13 u.p.k., Regulamin § 11): każda
+// wymagana musi być jawnie true, wersja dokumentów w formacie nazwa:RRRR-MM-DD;…
+export function odczytajZgody(z: Record<string, unknown> | undefined): Zgody | null {
+  if (!z || typeof z !== "object") return null;
+  for (const k of WYMAGANE_ZGODY) if (z[k] !== true) return null;
+  const wersja = typeof z.wersja === "string" ? z.wersja : "";
+  if (!/^[a-z-]+:\d{4}-\d{2}-\d{2}(;[a-z-]+:\d{4}-\d{2}-\d{2}){0,9}$/.test(wersja)) return null;
+  return {
+    regulamin: true,
+    owu: true,
+    rodo: true,
+    zadanieSwiadczenia: true,
+    utrataOdstapienia: true,
+    newsletter: z.newsletter === true,
+    wersja,
+  };
 }
 
 function json(data: unknown, status = 200): Response {

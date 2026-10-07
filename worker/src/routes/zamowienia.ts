@@ -1,5 +1,6 @@
 import type { Env } from "../index";
-import { authenticate } from "../lib/auth";
+import { authenticate, sha256Hex } from "../lib/auth";
+import { odczytajZgody } from "./cases";
 import { wyslijPoczte } from "../lib/resend";
 import {
   CENY_PAKIETOW, czyPakiet, dodatkiDoDokupienia, kwotaDokupienia,
@@ -126,7 +127,7 @@ export async function handleOfertaDokupienia(id: string, request: Request, env: 
  * 'pending'; analizę uruchamia płatność (webhook), jak przy zamówieniu z kreatora.
  */
 export async function handleDokupienie(request: Request, env: Env): Promise<Response> {
-  let body: { rodzic?: string; token?: string; rodzaj?: string; opis?: string; fileKeys?: unknown };
+  let body: { rodzic?: string; token?: string; rodzaj?: string; opis?: string; zgody?: Record<string, unknown> };
   try { body = await request.json(); } catch { return json({ error: "Nieprawidłowy JSON" }, 400); }
   const rodzaj = String(body.rodzaj || "");
   if (!body.rodzic || !UUID.test(body.rodzic) || kwotaDokupienia(rodzaj) === null) {
@@ -146,7 +147,11 @@ export async function handleDokupienie(request: Request, env: Env): Promise<Resp
       return json({ error: "Ten dodatek nie jest dostępny dla pakietu sprawy albo został już kupiony", kod: "niedostepny" }, 409);
     }
   }
-  const pliki = Array.isArray(body.fileKeys) ? body.fileKeys.filter((k): k is string => typeof k === "string").slice(0, 10) : [];
+  // Zgody i oświadczenia z art. 38 pkt 13 upk — jak przy zamówieniu z kreatora (/cases).
+  const zgody = odczytajZgody(body.zgody);
+  if (!zgody) {
+    return json({ error: "Zaznacz wymagane zgody i oświadczenia przed przejściem do płatności.", kod: "brak_zgod" }, 400);
+  }
 
   const id = crypto.randomUUID();
   const bajty = new Uint8Array(32);
@@ -154,12 +159,16 @@ export async function handleDokupienie(request: Request, env: Env): Promise<Resp
   const accessToken = Array.from(bajty).map((b) => b.toString(16).padStart(2, "0")).join("");
   const now = Date.now();
   const odpowiedzi = opis ? { "Nowe okoliczności (rozbudowa analizy)": opis } : {};
+  const ip = request.headers.get("cf-connecting-ip") || "";
+  const ipSkrot = ip ? (await sha256Hex(`zgody|${ip}`)).slice(0, 16) : null;
+  // Klucze plików dopisuje wyłącznie /files (tokenem tej sprawy) — klient nie wskazuje obiektów R2.
   await env.DB.prepare(
     `INSERT INTO cases (id, access_token, email, category, subtype, answers, file_keys, plan, addons, status,
-                        user_id, parent_case_id, created_at, updated_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, '[]', 'pending', ?, ?, ?, ?)`,
+                        user_id, parent_case_id, zgody, zgody_wersja, zgody_at, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, '[]', ?, '[]', 'pending', ?, ?, ?, ?, ?, ?, ?)`,
   ).bind(id, accessToken, rodzic.email, rodzic.category, rodzic.subtype, JSON.stringify(odpowiedzi),
-    JSON.stringify(pliki), rodzaj, rodzic.user_id, rodzic.id, now, now).run();
+    rodzaj, rodzic.user_id, rodzic.id, JSON.stringify({ ...zgody, ip_skrot: ipSkrot, czas: now }), zgody.wersja,
+    now, now, now).run();
   return json({ caseId: id, accessToken, kategoria: rodzic.category, email: rodzic.email, kwota: kwotaDokupienia(rodzaj) });
 }
 

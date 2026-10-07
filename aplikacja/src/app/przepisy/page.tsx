@@ -3,7 +3,8 @@ import Link from "next/link";
 import { Search, ArrowRight } from "lucide-react";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
-import { AKTY_PRZEPISOW } from "@/data/przepisy";
+import { AKTY_PRZEPISOW, adresArtykulu, numerCzytelny } from "@/data/przepisy";
+import { kontekstArtykulu } from "@/data/przepisy-kontekst";
 
 export const metadata: Metadata = {
   title: "Przepisy — baza prawa polskiego",
@@ -25,7 +26,7 @@ export default function PrzepisyHub() {
   return (
     <>
       <Navbar />
-      <main className="min-h-dvh bg-[var(--color-bg)] px-4 pt-28 pb-20">
+      <main id="main-content" tabIndex={-1} className="min-h-dvh bg-[var(--color-bg)] px-4 pt-28 pb-20">
         <div className="max-w-4xl mx-auto">
           <nav aria-label="Ścieżka" className="text-sm text-[var(--color-text-muted)] mb-6">
             <Link href="/" className="hover:underline">Start</Link> · Przepisy
@@ -80,16 +81,31 @@ export default function PrzepisyHub() {
             </ul>
           </section>
 
+          {/* Każdy kodeks z listą artykułów: hub miał 0 linków do artykułów (SEO-GOOGLE-1). */}
           <ul className="grid gap-4 sm:grid-cols-2">
             {AKTY_PRZEPISOW.map((a) => (
-              <li key={a.slug}>
-                <Link href={`/przepisy/${a.slug}`}
-                  className="block rounded-2xl border border-[var(--color-border)] p-5 hover:border-[var(--color-brand-gold)] transition-colors h-full">
-                  <span className="text-xs font-mono text-[var(--color-brand-gold)]">{a.skrot}</span>
-                  <h2 className="text-lg font-semibold mt-1 mb-2">{a.nazwa}</h2>
-                  <p className="text-sm text-[var(--color-text-muted)] line-clamp-3">{a.wprowadzenie}</p>
-                  <span className="text-sm text-[var(--color-brand-gold)] mt-3 inline-block">{a.artykuly.length} artykułów →</span>
-                </Link>
+              <li key={a.slug} className="rounded-2xl border border-[var(--color-border)] p-5 h-full">
+                <span className="text-xs font-mono text-[var(--color-brand-gold-ink)]">{a.skrot}</span>
+                <h2 className="text-lg font-semibold mt-1 mb-2">
+                  <Link href={`/przepisy/${a.slug}`} className="hover:underline">{a.nazwa}</Link>
+                </h2>
+                <p className="text-sm text-[var(--color-text-muted)] line-clamp-3 mb-3">{a.wprowadzenie}</p>
+                <ul className="flex flex-wrap gap-1.5" aria-label={`Artykuły ${a.nazwaDopelniacz}`}>
+                  {a.artykuly.map((n) => {
+                    const opis = kontekstArtykulu(a.slug, n).opisy[0];
+                    return (
+                      <li key={n}>
+                        <Link
+                          href={adresArtykulu(a.slug, n)}
+                          title={opis}
+                          className="inline-block rounded-full border border-[var(--color-border)] px-3 py-1.5 text-sm hover:border-[var(--color-brand-gold)] transition-colors"
+                        >
+                          Art. {numerCzytelny(n)}
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
               </li>
             ))}
           </ul>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, useEffect, Suspense } from "react";
+import { useState, useMemo, useEffect, useRef, Suspense } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { ArrowLeft, ArrowRight, Loader2, Shield, RotateCcw, Clock as ClockIcon } from "lucide-react";
@@ -18,6 +18,7 @@ import { trackFunnel } from "@/lib/analytics";
 import { odciskUrzadzenia } from "@/lib/odcisk";
 import { questions as questionsData, subtypes, categories } from "@/data/categories";
 import { ADDONS } from "@/data/plans";
+import { ZGODY_POCZATKOWE, zgodyKompletne, zgodyDoZapisu, type ZgodyFormularza } from "@/lib/zgody";
 
 const WORKER_URL = process.env.NEXT_PUBLIC_WORKER_URL || "https://api.e-kancelaria.app";
 const FORM_STORAGE_KEY = "lexai_form_state_v1";
@@ -35,7 +36,7 @@ interface PersistedFormState {
   subtypeId?: string | null;
   answers?: Record<string, string>;
   email?: string;
-  consents?: { owu: boolean; regulamin: boolean; rodo: boolean; newsletter: boolean };
+  consents?: Partial<ZgodyFormularza>;
   cartPlanId?: string;
   savedAt?: number;
 }
@@ -147,7 +148,7 @@ function ZgloszeniePage() {
   const [answers, setAnswers] = useState<Record<string, string>>(persisted?.answers ?? {});
   const [files, setFiles] = useState<UploadedFile[]>([]);
   const [email, setEmail] = useState(persisted?.email ?? "");
-  const [consents, setConsents] = useState(persisted?.consents ?? { owu: false, regulamin: false, rodo: false, newsletter: false });
+  const [consents, setConsents] = useState<ZgodyFormularza>({ ...ZGODY_POCZATKOWE, ...persisted?.consents });
   const [cart, setCart] = useState<CartState>({
     planId: persisted?.cartPlanId ?? initialPlanId,
     addons: [],
@@ -209,12 +210,11 @@ function ZgloszeniePage() {
     return () => window.removeEventListener("beforeunload", handleBeforeUnload);
   }, [step, categoryId, answers, email, files.length]);
 
-  // ─── Abandonment recovery ─────────────────────────────────────────────
-  // Jeśli klient podał email ale nie ukończył checkout w 60s, wyślij webhook
-  // do Worker — pozwala wysłać follow-up po 24h (cron w Worker).
+  // ─── Przypomnienie o porzuconym zgłoszeniu ────────────────────────────
+  // Tylko po zaznaczeniu zgody na przypomnienie; Worker wysyła je raz, po dobie.
   useEffect(() => {
     const emailValid = /^[^\s@]+@[^\s@]+\.[a-zA-Z]{2,63}$/.test(email);
-    if (!emailValid || step >= TOTAL_STEPS - 1) return;
+    if (!emailValid || !consents.przypomnienie || step >= TOTAL_STEPS - 1) return;
 
     const timer = setTimeout(() => {
       void fetch(`${WORKER_URL}/abandonment/register`, {
@@ -226,14 +226,13 @@ function ZgloszeniePage() {
           categoryId,
           subtypeId,
           planId: cart.planId,
-          caseId,
-          firstSeenAt: Date.now(),
+          zgoda: true,
         }),
       }).catch(() => { /* swallow — best-effort */ });
     }, ABANDONMENT_TIMEOUT_MS);
 
     return () => clearTimeout(timer);
-  }, [email, step, categoryId, subtypeId, cart.planId, caseId]);
+  }, [email, step, categoryId, subtypeId, cart.planId, consents.przypomnienie]);
 
   const currentQuestions = useMemo(() => {
     if (!subtypeId) return questionsData._default || [];
@@ -269,8 +268,7 @@ function ZgloszeniePage() {
       }
       case 1: {
         const emailOk = /^[^\s@]+@[^\s@]+\.[a-zA-Z]{2,63}$/.test(email) && email.length <= 254;
-        const consentsOk = consents.owu && consents.regulamin && consents.rodo;
-        return emailOk && consentsOk;
+        return emailOk && zgodyKompletne(consents);
       }
       case 2:
         return true;
@@ -280,26 +278,33 @@ function ZgloszeniePage() {
   };
 
   const [uploadWarning, setUploadWarning] = useState<string | null>(null);
+  const wyslanePliki = useRef(new Set<File>());
 
-  // Token dostepu sprawy idzie razem z plikiem: Worker w kolejnym wydaniu odrzuci
-  // wgranie bez tokenu, zeby sam identyfikator sprawy nie wystarczal do dolozenia pliku.
-  const uploadFilesInBackground = async (id: string, token?: string) => {
+  // Pliki idą przed przejściem do płatności: analiza startuje z webhooka płatności
+  // i bierze dokumenty zapisane przy sprawie. Wysłane wcześniej nie idą drugi raz.
+  const wyslijPliki = async (id: string): Promise<number> => {
+    let token: string | null = null;
+    try { token = sessionStorage.getItem(`lexai_token_${id}`); } catch { /* ignore */ }
     let failed = 0;
     for (const uf of files) {
+      if (wyslanePliki.current.has(uf.file)) continue;
       try {
         const fd = new FormData();
         fd.append("file", uf.file);
         fd.append("caseId", id);
+        if (uf.description) fd.append("opis", uf.description.slice(0, 300));
         if (token) fd.append("accessToken", token);
         const res = await fetch(`${WORKER_URL}/files`, { method: "POST", body: fd });
-        if (!res.ok) failed++;
+        if (res.ok) wyslanePliki.current.add(uf.file);
+        else failed++;
       } catch {
         failed++;
       }
     }
-    if (failed > 0) {
-      setUploadWarning(`Nie udało się przesłać ${failed} z ${files.length} plików. Pliki możesz dosłać kontaktując się z support@e-kancelaria.app.`);
-    }
+    setUploadWarning(failed > 0
+      ? `Nie udało się przesłać ${failed} z ${files.length} plików. Spróbuj ponownie albo usuń je z listy, aby kontynuować bez nich.`
+      : null);
+    return failed;
   };
 
   const saveCaseToWorker = async (): Promise<string | null> => {
@@ -320,6 +325,7 @@ function ZgloszeniePage() {
           plan: cart.planId,
           addons: cart.addons,
           fingerprint,
+          zgody: zgodyDoZapisu(consents),
         }),
       });
       const data = await res.json().catch(() => ({})) as { caseId?: string; accessToken?: string; error?: string; kod?: string };
@@ -334,7 +340,6 @@ function ZgloszeniePage() {
           sessionStorage.setItem(`lexai_token_${data.caseId}`, data.accessToken);
         } catch { /* ignore */ }
       }
-      if (files.length > 0) void uploadFilesInBackground(data.caseId, data.accessToken);
       return data.caseId;
     } catch (err) {
       const komunikat = err instanceof Error ? err.message : "Błąd zapisu. Spróbuj ponownie.";
@@ -361,6 +366,7 @@ function ZgloszeniePage() {
       if (isDemoPlan) {
         const id = await saveCaseToWorker();
         if (!id) return;
+        if (await wyslijPliki(id) > 0) return;
 
         const res = await fetch(`${WORKER_URL}/auth/request-link`, {
           method: "POST",
@@ -391,6 +397,7 @@ function ZgloszeniePage() {
       }
       const id = await saveCaseToWorker();
       if (!id) return;
+      if (await wyslijPliki(id) > 0) return;
 
       const res = await fetch("/api/stripe/checkout", {
         method: "POST",
@@ -400,7 +407,6 @@ function ZgloszeniePage() {
           category: categoryId,
           amount: cart.totalAmount,
           planId: cart.planId,
-          planName: `${cart.planId}${cart.addons.length ? " + " + cart.addons.join(", ") : ""}`,
           addons: cart.addons,
           caseId: id,
           newsletterOptIn: consents.newsletter,

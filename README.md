@@ -44,8 +44,8 @@ drugi przebieg (Gotowe pismo, Pakiet Sprawy, Lex Boost, Lex Boost+), najwyższa 
    `_meta.pakiet.braki` pokazuje, czego mimo to brakuje;
 3. Pakiet Sprawy i Konsultacja („Priorytet — wynik do 5 minut”): kolejka z pierwszeństwem i miejscem
    ponad limit (`silnik/kolejka.py`, `SILNIK_REZERWA_PRIORYTETU`, 1) oraz `SILNIK_TRYB_PRIORYTETU=rownolegly`:
-   części wyniku (`pakiety.CZESCI_PRIORYTETU`) i drugi przebieg liczone naraz na najmniej zajętych kontach,
-   każda część najwyżej `SILNIK_LIMIT_PRIORYTET` (420 s); czasy części w `_meta.priorytet`.
+   części wyniku (`pakiety.CZESCI_PRIORYTETU`) i drugi przebieg liczone naraz na wolnych slotach kont (limit i rezerwa
+   dla zwykłych analiz: sekcja „Zużycie kont i sloty”), każda część najwyżej `SILNIK_LIMIT_PRIORYTET` (420 s); czasy części w `_meta.priorytet`.
 Testy: `cd silnik && python3 -m unittest discover -s testy`.
 
 ## Izolacja biegu CLI (od 07.10.2026, BEZ-1)
@@ -64,6 +64,22 @@ Testy: `cd silnik && python3 -m unittest discover -s testy`.
 Profile `/var/lib/ekancelaria-silnik/profil-*/oauth-token` (długoterminowe tokeny `claude setup-token`),
 lista w `SILNIK_PROFILE`, rezerwa w `SILNIK_PROFILE_REZERWA`. Strażnik `ekancelaria-alarm` co 6 h
 sprawdza każde konto wywołaniem modelu.
+
+### Zużycie kont i sloty (od 07.10.2026, `silnik/konta.py`)
+- Pomiar na konto: każdy bieg CLI (analiza, części priorytetu, drugi przebieg, asystent) zostawia zdarzenie z wynikiem
+  (`ok`, `limit`, `konto`, `przerwany`, `blad`) i czasem; odstawienie konta na karencję to osobne zdarzenie.
+  `GET /stan` → `profile[].zuzycie.okna` (`1h`, `24h`, `7d`: biegi, ok, czas_s, limity, odmowy_konta, bledy, przerwane, karencje),
+  `ostatni_bieg`, `ostatni_limit`. Dziennik usługi: wiersz `ekancelaria-silnik zuzycie konto=… bieg=… wynik=… czas_s=…`
+  (bez treści sprawy, sprawa skrócona do 8 znaków) oraz `… ALARM limity_kont wyczerpane=N/M`, gdy większość kont głównych jest na karencji.
+  Zdarzenia z 7 dni trwają w `SILNIK_ZUZYCIE` (JSONL, domyślnie `/var/lib/ekancelaria-silnik/zuzycie-kont.jsonl`; pusta wartość wyłącza zapis)
+  i wracają po restarcie; starsze wiersze wypadają przy starcie.
+- Sloty: `SILNIK_SLOTY_KONTA` (3) biegów naraz na koncie. Bieg zwykły nigdy nie czeka — bierze najmniej obciążone konto bez karencji.
+  Części pakietu priorytetowego zajmują naraz najwyżej sloty kont dostępnych (bez karencji) minus `SILNIK_REZERWA_ZWYKLYCH`
+  (domyślnie `SILNIK_ROWNOLEGLE`, nie mniej niż 1; rezerwa rośnie razem z liczbą biegów zwykłych w toku), więc przy czterech
+  kontach i dwunastu slotach równolegle liczy się do 10 części, przy jednym koncie jedna. Kolejne części czekają na wolny slot
+  (`SILNIK_CZEKANIE_SLOTU`, 900 s, potem idą mimo limitu). `/stan` → `sloty` (`limit_priorytetu`, `limit_priorytetu_teraz`,
+  `sloty_wolne`, `priorytet_w_toku`, `zwykle_w_toku`, `czeka_priorytet`); `_meta.priorytet.rownolegle` — ile części liczyło się naraz.
+- Alarm pocztą: strażnik `ekancelaria-alarm` czyta `/stan` co 15 min i zgłasza większość kont na karencji (limit lub odmowa konta).
 
 ## Sprzątanie
 Katalogi `praca/`, `wyniki/` i sprawy CRS są poza repozytorium (`/var/lib/ekancelaria-silnik`).

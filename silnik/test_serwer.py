@@ -35,7 +35,7 @@ def _zaladuj():
         "SILNIK_KATALOG_WYNIKOW": os.path.join(_TMP.name, "wyniki"),
         "SILNIK_PRZEBIEGI": os.path.join(_TMP.name, "przebiegi"), "SILNIK_SPRAWY_CRS": os.path.join(_TMP.name, "crs"),
         "SILNIK_ROWNOLEGLE": "2", "SILNIK_LIMIT_CZASU": "1800", "SILNIK_LIMIT_PELNY": "1200",
-        "SILNIK_MIN_ZASTEPCZY": "300", "SILNIK_TRYB_WTYCZKI": "pelny",
+        "SILNIK_MIN_ZASTEPCZY": "300", "SILNIK_TRYB_WTYCZKI": "pelny", "SILNIK_ZUZYCIE": "",
     }
     with mock.patch.dict(os.environ, srodowisko):
         spec = importlib.util.spec_from_file_location("serwer_testowany", os.path.join(KATALOG, "serwer.py"))
@@ -265,6 +265,13 @@ class TestSerweraHttp(CzystyStan):
         self.assertEqual(set(dane["licznik"]), {"w_toku", "w_kolejce", "wykonane", "bledy", "limit_konta"})
         self.assertEqual([p["konto"] for p in dane["profile"]], ["profil-a", "profil-b", "profil-c", "profil-rezerwa"])
         self.assertTrue(dane["wtyczka"])
+        self.assertEqual(set(dane["sloty"]), {"sloty_na_konto", "rezerwa_zwyklych", "konta_dostepne", "sloty_wolne",
+                                              "limit_priorytetu", "limit_priorytetu_teraz",
+                                              "priorytet_w_toku", "zwykle_w_toku", "czeka_priorytet"})
+        self.assertGreaterEqual(dane["sloty"]["rezerwa_zwyklych"], 1)
+        for konto in dane["profile"]:
+            self.assertEqual(set(konto["zuzycie"]["okna"]), {"1h", "24h", "7d"})
+            self.assertIn("sloty_wolne", konto)
 
     def test_upowaznienie_i_walidacja(self):
         for sciezka in ("/analiza", "/asystent", "/poczta"):
@@ -341,6 +348,152 @@ class TestSerweraHttp(CzystyStan):
         self.assertTrue(all(k == 200 for _, k, _ in wyniki))
         self.assertEqual((S._licznik["w_toku"], S._licznik["w_kolejce"]), (0, 0))
         self.assertEqual(S._sprawy_w_toku, {})
+
+
+class TestPomiaruZuzycia(CzystyStan):
+    def setUp(self):
+        super().setUp()
+        self.zuzycie = S.konta.ZuzycieKont("")
+        self._latka = mock.patch.object(S, "zuzycie", self.zuzycie)
+        self._latka.start()
+
+    def tearDown(self):
+        self._latka.stop()
+        super().tearDown()
+
+    def okno(self, profil):
+        return self.zuzycie.podsumowanie(os.path.basename(profil))["okna"]["1h"]
+
+    def test_bieg_zapisuje_zuzycie_konta_wg_wyniku(self):
+        wyniki = [{"ok": True, "profil": PROFILE[0], "czas_ms": 90_000},
+                  {"ok": False, "kod": "limit_konta", "profil": PROFILE[0], "czas_ms": 3_000},
+                  {"ok": False, "kod": "brak_autoryzacji", "profil": PROFILE[1], "czas_ms": 1_000},
+                  {"ok": False, "kod": "zawieszenie", "profil": PROFILE[1], "czas_ms": 420_000},
+                  {"ok": False, "kod": "brak_json", "profil": PROFILE[2], "czas_ms": 5_000}]
+        for wynik in wyniki:
+            with mock.patch.object(S, "_bieg_cli", return_value=wynik):
+                self.assertIs(S.uruchom_cli({"sprawa_id": "abcdef123456"}), wynik)
+        a, b, c = (self.okno(p) for p in PROFILE)
+        self.assertEqual((a["biegi"], a["ok"], a["limity"], a["czas_s"]), (2, 1, 1, 93))
+        self.assertEqual((b["odmowy_konta"], b["przerwane"]), (1, 1))
+        self.assertEqual((c["bledy"], c["biegi"]), (1, 1))
+
+    def test_bieg_bez_konta_nie_jest_liczony(self):
+        for wynik in ({"ok": False, "kod": "brak_wtyczki"},
+                      {"ok": False, "kod": "brak_piaskownicy", "profil": PROFILE[0]}):
+            with mock.patch.object(S, "_bieg_cli", return_value=wynik):
+                S.uruchom_cli({"sprawa_id": "x"})
+        self.assertEqual(self.okno(PROFILE[0])["biegi"], 0)
+
+    def test_wiersz_dziennika_ma_konto_wynik_i_czas_bez_tresci_sprawy(self):
+        with mock.patch.object(S, "_bieg_cli", return_value={"ok": True, "profil": PROFILE[1], "czas_ms": 12_400}), \
+                mock.patch("builtins.print") as druk:
+            S.uruchom_cli({"sprawa_id": "abcdef123456", "odpowiedzi": {"imie": "Jan"}}, etykieta="drugi", tryb="metodyka")
+        wiersz = druk.call_args[0][0]
+        self.assertEqual(wiersz, "ekancelaria-silnik zuzycie konto=profil-b bieg=drugi tryb=metodyka wynik=ok czas_s=12 sprawa=abcdef12")
+
+    def test_karencja_zapisuje_zdarzenie_i_zglasza_wiekszosc_kont(self):
+        with mock.patch("builtins.print") as druk:
+            S.oznacz_limit(PROFILE[0], "usage limit")
+            wypisane = [c[0][0] for c in druk.call_args_list]
+            self.assertFalse([w for w in wypisane if "ALARM" in w])
+            S.oznacz_konto(PROFILE[1], "token revoked")
+            wypisane = [c[0][0] for c in druk.call_args_list]
+        self.assertIn("ekancelaria-silnik ALARM limity_kont wyczerpane=2/3", wypisane)
+        self.assertEqual(self.okno(PROFILE[0])["karencje"], 1)
+        self.assertEqual(S.wyczerpane_konta(), (2, 3))
+
+    def test_asystent_liczy_sie_do_zuzycia_konta(self):
+        koperta = json.dumps({"is_error": False, "result": "Termin wynosi 14 dni zgodnie z art. 505 KPC, więc działaj szybko."})
+        with mock.patch.object(S.subprocess, "run", return_value=proces(0, koperta)), \
+                mock.patch.object(S, "PIASKOWNICA", "wylaczona"):
+            wynik = S.uruchom_asystenta({"pytanie": "ile dni na sprzeciw", "_profil": PROFILE[2]})
+        self.assertTrue(wynik["ok"])
+        self.assertEqual(self.okno(PROFILE[2])["ok"], 1)
+        with mock.patch.object(S.subprocess, "run", return_value=proces(1, "usage limit reached")), \
+                mock.patch.object(S, "PIASKOWNICA", "wylaczona"):
+            S.uruchom_asystenta({"pytanie": "ile dni na sprzeciw", "_profil": PROFILE[2], "_probowane": list(PROFILE) + [REZERWA]})
+        self.assertEqual(self.okno(PROFILE[2])["limity"], 1)
+
+
+class TestPriorytetuNaSlotach(CzystyStan):
+    """Bieg priorytetowy z prawdziwym uruchom_cli i podmienionym procesem CLI."""
+
+    DANE = {"plan": "pakiet-sprawy", "kategoria": "windykacja", "sprawa_id": "prio1"}
+    KOPERTA = json.dumps({"session_id": "s", "structured_output": {
+        "findings": [{"number": "I", "legalBasis": "art. 505 KPC", "description": "d"}],
+        "action": {"title": "Sprzeciw", "description": "d"}, "layers": [], "rulings": []}})
+
+    def setUp(self):
+        super().setUp()
+        self.start, self.zwolnij = queue.Queue(), queue.Queue()
+        self.zamek = threading.Lock()
+        self.licznik = {"priorytet": 0, "zwykle": 0, "maks_priorytet": 0, "konta": []}
+        self._latki = [mock.patch.object(S, "przebieg_cli", self._przebieg), mock.patch.object(S, "PIASKOWNICA", "wylaczona"),
+                       mock.patch.object(S, "zuzycie", S.konta.ZuzycieKont(""))]
+        for latka in self._latki:
+            latka.start()
+
+    def tearDown(self):
+        for latka in self._latki:
+            latka.stop()
+        super().tearDown()
+
+    def _przebieg(self, polecenie, srodowisko, limit_s, cisza_s, dziennik="", katalog=""):
+        klasa = "priorytet" if "-priorytet-" in dziennik or dziennik.endswith("-drugi.log") else "zwykle"
+        with self.zamek:
+            self.licznik[klasa] += 1
+            self.licznik["maks_priorytet"] = max(self.licznik["maks_priorytet"], self.licznik["priorytet"])
+            self.licznik["konta"].append(srodowisko["CLAUDE_CONFIG_DIR"])
+        self.start.put(klasa)
+        if self.blokada:
+            self.zwolnij.get(timeout=15)
+        with self.zamek:
+            self.licznik[klasa] -= 1
+        return proces(0, self.KOPERTA), ""
+
+    blokada = True
+
+    def pula(self, glowne, sloty=2, rezerwa=1):
+        return S.konta.PulaSlotow(glowne, [], sloty, rezerwa, lambda p: S._limity.get(p, 0) > time.time(), zajete={})
+
+    def test_czesci_zajmuja_tylko_sloty_ponad_rezerwe_zwyklych(self):
+        pula = self.pula(PROFILE[:2])
+        z = S.pakiety.zakres(self.DANE)
+        liczba = len(S.pakiety.podzial_priorytetu(z)) + 1
+        wynik = {}
+        with mock.patch.object(S, "pula", pula):
+            glowny = threading.Thread(target=lambda: wynik.update(S.uruchom_priorytet(dict(self.DANE), z)))
+            glowny.start()
+            for _ in range(3):
+                self.assertEqual(self.start.get(timeout=5), "priorytet")
+            czekaj_az(lambda: pula.stan()["priorytet_w_toku"] == 3)
+            self.assertEqual(pula.stan()["sloty_wolne"], 1)
+            zwykly = threading.Thread(target=lambda: S.uruchom_cli(
+                {"plan": "basic", "kategoria": "windykacja", "sprawa_id": "zw1"}, tryb="metodyka"))
+            zwykly.start()
+            self.assertEqual(self.start.get(timeout=5), "zwykle")
+            self.assertEqual(pula.stan()["zwykle_w_toku"], 1)
+            for _ in range(liczba + 1):
+                self.zwolnij.put(True)
+            glowny.join(15)
+            zwykly.join(15)
+        self.assertEqual(self.licznik["maks_priorytet"], 3)
+        self.assertEqual(wynik["wynik"]["_meta"]["priorytet"]["rownolegle"], 3)
+        self.assertEqual(wynik["wynik"]["_meta"]["priorytet"]["nieudane"], [])
+        self.assertEqual(len(self.licznik["konta"]), liczba + 1)
+
+    def test_konta_na_karencji_zmniejszaja_rownoleglosc_do_jednej_czesci(self):
+        for p in PROFILE[:2]:
+            S._limity[p] = time.time() + 600
+        self.blokada = False
+        pula = self.pula(PROFILE, sloty=3, rezerwa=2)
+        with mock.patch.object(S, "pula", pula):
+            wynik = S.uruchom_priorytet(dict(self.DANE), S.pakiety.zakres(self.DANE))
+        meta = wynik["wynik"]["_meta"]["priorytet"]
+        self.assertEqual((meta["rownolegle"], meta["konta"]), (1, ["profil-c"]))
+        self.assertEqual(self.licznik["maks_priorytet"], 1)
+        self.assertEqual(set(self.licznik["konta"]), {PROFILE[2]})
 
 
 if __name__ == "__main__":

@@ -35,6 +35,31 @@ ODDZWON_URL = os.environ.get("MOST_ODDZWON_URL", "https://api.e-kancelaria.app")
 ODDZWON_LIMIT_S = int(os.environ.get("MOST_ODDZWON_LIMIT", "30"))
 
 
+# Podpisy przyjete w oknie DRYF_S (BEZ-7): powtorka tego samego zadania jest odrzucana.
+# Worker podpisuje kazde zlecenie i kazde ponowienie od nowa (swiezy znacznik czasu).
+_uzyte_podpisy: dict = {}
+_zamek_podpisow = threading.Lock()
+
+
+def _pierwsze_uzycie(podpis: str) -> bool:
+    teraz = time.time()
+    with _zamek_podpisow:
+        for stary in [k for k, v in _uzyte_podpisy.items() if v < teraz]:
+            del _uzyte_podpisy[stary]
+        if podpis in _uzyte_podpisy:
+            return False
+        _uzyte_podpisy[podpis] = teraz + 2 * DRYF_S + 1
+        return True
+
+
+def dlugosc_tresci(naglowki) -> int:
+    """Content-Length jako liczba; -1 dla wartosci nienumerycznej (odpowiedz 413)."""
+    try:
+        return int(naglowki.get("Content-Length") or 0)
+    except ValueError:
+        return -1
+
+
 def podpis_zgodny(naglowki, cialo: bytes) -> bool:
     if not SEKRET_WEJSCIA:
         return False
@@ -53,7 +78,12 @@ def podpis_zgodny(naglowki, cialo: bytes) -> bool:
         f"{znacznik}.".encode("utf-8") + cialo,
         hashlib.sha256,
     ).hexdigest()
-    return hmac.compare_digest(oczekiwany, podpis)
+    if not hmac.compare_digest(oczekiwany, podpis):
+        return False
+    if not _pierwsze_uzycie(podpis):
+        zapisz("odrzucone: powtorka podpisu")
+        return False
+    return True
 
 
 def zapisz(wiersz: str) -> None:
@@ -87,7 +117,7 @@ class Obsluga(BaseHTTPRequestHandler):
         self._odpowiedz(404, {"ok": False, "kod": "nieznana_sciezka"})
 
     def _przekaz(self, cel: str, limit_s: int, max_ladunek: int = 20_000):
-        dlugosc = int(self.headers.get("Content-Length") or 0)
+        dlugosc = dlugosc_tresci(self.headers)
         if dlugosc <= 0 or dlugosc > max_ladunek:
             self._odpowiedz(413, {"ok": False, "kod": "zly_rozmiar"})
             return
@@ -131,7 +161,7 @@ class Obsluga(BaseHTTPRequestHandler):
         if sciezka not in ("/silnik/analiza", "/analiza", "/silnik/zlec", "/zlec"):
             self._odpowiedz(404, {"ok": False, "kod": "nieznana_sciezka"})
             return
-        dlugosc = int(self.headers.get("Content-Length") or 0)
+        dlugosc = dlugosc_tresci(self.headers)
         if dlugosc <= 0 or dlugosc > 2_000_000:
             self._odpowiedz(413, {"ok": False, "kod": "zly_rozmiar"})
             return

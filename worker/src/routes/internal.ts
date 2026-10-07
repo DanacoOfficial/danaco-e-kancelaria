@@ -14,6 +14,7 @@
  */
 
 import { Env } from "../index";
+import { sekretZgodny } from "../lib/auth";
 
 function json(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
@@ -27,8 +28,7 @@ function json(body: unknown, status = 200): Response {
 // Zestawienie stanu sprzedaży dla zaplecza. Bez danych osobowych: adresy
 // e-mail i treści spraw zostają w bazie, na zewnątrz idą liczby i statusy.
 export async function handleStatystyki(request: Request, env: Env): Promise<Response> {
-  const provided = request.headers.get("X-Worker-Secret");
-  if (!provided || provided !== env.WORKER_SECRET) {
+  if (!(await sekretZgodny(request, env.WORKER_SECRET))) {
     return json({ error: "Unauthorized" }, 401);
   }
 

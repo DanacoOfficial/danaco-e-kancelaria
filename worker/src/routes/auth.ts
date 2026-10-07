@@ -197,6 +197,14 @@ export async function handleVerify(request: Request, env: Env): Promise<Response
   };
 
   const now = Date.now();
+  // Przejęcie linku jednym warunkowym UPDATE przed skutkami ubocznymi (BEZ-4):
+  // z dwóch równoległych użyć tylko jedno dostaje changes = 1 i sesję.
+  const przejecie = await env.DB
+    .prepare("UPDATE magic_links SET used_at = ? WHERE token_hash = ? AND used_at IS NULL AND expires_at >= ?")
+    .bind(now, hash, now)
+    .run();
+  if ((przejecie.meta?.changes ?? 0) !== 1) return powrotZBledem("uzyty");
+
   let userId = row.user_id;
 
   // Signup / demo-verify — utwórz user jeśli nie istnieje, lub oznacz verified
@@ -250,12 +258,6 @@ export async function handleVerify(request: Request, env: Env): Promise<Response
       .bind(now, now, userId)
       .run();
   }
-
-  // Oznaczamy token jako użyty
-  await env.DB
-    .prepare("UPDATE magic_links SET used_at = ? WHERE token_hash = ?")
-    .bind(now, hash)
-    .run();
 
   // Generujemy JWT
   if (!userId) return powrotZBledem("blad-sesji");

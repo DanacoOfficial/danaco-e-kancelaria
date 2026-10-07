@@ -15,7 +15,7 @@ describe("verifyStripeSignature", () => {
     });
 
     it("weryfikuje podpis z wielokrotnymi v1 (retry scenario)", () => {
-      const ts = 1700000000;
+      const ts = Math.floor(Date.now() / 1000);
       const validSig = generateStripeSignatureForTest(TEST_PAYLOAD, TEST_SECRET, ts);
       const sigMatch = validSig.match(/v1=([a-f0-9]+)/);
       const extractedSig = sigMatch![1];
@@ -26,6 +26,18 @@ describe("verifyStripeSignature", () => {
   });
 
   describe("odrzucanie nieprawidlowych", () => {
+    it("odrzuca poprawny podpis starszy niz tolerancja (powtorka)", () => {
+      const stary = Math.floor(Date.now() / 1000) - 600;
+      const sig = generateStripeSignatureForTest(TEST_PAYLOAD, TEST_SECRET, stary);
+      expect(verifyStripeSignature(TEST_PAYLOAD, sig, TEST_SECRET)).toBe(false);
+    });
+
+    it("przyjmuje podpis w granicy tolerancji", () => {
+      const ts = Math.floor(Date.now() / 1000) - 120;
+      const sig = generateStripeSignatureForTest(TEST_PAYLOAD, TEST_SECRET, ts);
+      expect(verifyStripeSignature(TEST_PAYLOAD, sig, TEST_SECRET)).toBe(true);
+    });
+
     it("odrzuca pusty header", () => {
       expect(verifyStripeSignature(TEST_PAYLOAD, "", TEST_SECRET)).toBe(false);
     });
@@ -68,7 +80,7 @@ describe("verifyStripeSignature", () => {
 
   describe("edge cases parsera", () => {
     it("ignoruje nieznane klucze (np. v0=)", () => {
-      const ts = 1700000000;
+      const ts = Math.floor(Date.now() / 1000);
       const validSig = generateStripeSignatureForTest(TEST_PAYLOAD, TEST_SECRET, ts);
       const sigMatch = validSig.match(/v1=([a-f0-9]+)/);
       const extractedSig = sigMatch![1];
@@ -78,7 +90,7 @@ describe("verifyStripeSignature", () => {
 
     it("obsluguje podpis z = w wartosci (jesli sig zawiera =)", () => {
       // Pierwszy = wyznacza klucz/wartość, reszta jest częścią wartości
-      const ts = 1700000000;
+      const ts = Math.floor(Date.now() / 1000);
       const validSig = generateStripeSignatureForTest(TEST_PAYLOAD, TEST_SECRET, ts);
       expect(verifyStripeSignature(TEST_PAYLOAD, validSig, TEST_SECRET)).toBe(true);
     });

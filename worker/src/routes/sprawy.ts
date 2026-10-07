@@ -1,4 +1,5 @@
 import { Env } from "../index";
+import { sekretZgodny } from "../lib/auth";
 import { analyzeCase } from "./analyze";
 
 /**
@@ -10,8 +11,7 @@ import { analyzeCase } from "./analyze";
  * jest za sekretem.
  */
 export async function handleSprawy(request: Request, env: Env): Promise<Response> {
-  const podany = request.headers.get("X-Worker-Secret");
-  if (!podany || podany !== env.WORKER_SECRET) {
+  if (!(await sekretZgodny(request, env.WORKER_SECRET))) {
     return json({ ok: false, kod: "brak_upowaznienia" }, 401);
   }
 
@@ -62,8 +62,7 @@ export async function handleSprawy(request: Request, env: Env): Promise<Response
  * zlecenie na tych samych danych.
  */
 export async function handlePonow(request: Request, env: Env): Promise<Response> {
-  const podany = request.headers.get("X-Worker-Secret");
-  if (!podany || podany !== env.WORKER_SECRET) {
+  if (!(await sekretZgodny(request, env.WORKER_SECRET))) {
     return json({ ok: false, kod: "brak_upowaznienia" }, 401);
   }
 

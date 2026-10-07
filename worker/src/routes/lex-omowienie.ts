@@ -1,4 +1,5 @@
 import { Env } from "../index";
+import { sekretZgodny } from "../lib/auth";
 import { callClaude, type ClaudeResponse } from "../lib/claude";
 import { trybSilnika, zapytajAsystentaCli, type ZadanieAsystenta } from "../lib/silnik-cli";
 
@@ -118,8 +119,7 @@ interface Trafienie {
  * bo na kazde pytanie uruchamial Claude Code od nowa — w czacie to wieczność.
  */
 export async function handleCzat(request: Request, env: Env): Promise<Response> {
-  const podany = request.headers.get("X-Worker-Secret");
-  if (!podany || podany !== env.WORKER_SECRET) {
+  if (!(await sekretZgodny(request, env.WORKER_SECRET))) {
     return json({ ok: false, kod: "brak_upowaznienia" }, 401);
   }
   let dane: { pytanie?: string; strona?: string; historia?: Array<{ rola?: string; tresc?: string }> };
@@ -173,8 +173,7 @@ export async function handleCzat(request: Request, env: Env): Promise<Response> 
 }
 
 export async function handleOmowienieLex(request: Request, env: Env): Promise<Response> {
-  const podany = request.headers.get("X-Worker-Secret");
-  if (!podany || podany !== env.WORKER_SECRET) {
+  if (!(await sekretZgodny(request, env.WORKER_SECRET))) {
     return json({ ok: false, kod: "brak_upowaznienia" }, 401);
   }
   let dane: { zapytanie?: string; trafienia?: Trafienie[] };

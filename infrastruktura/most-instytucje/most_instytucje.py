@@ -73,8 +73,12 @@ class Obsluga(BaseHTTPRequestHandler):
         if czynnosc not in CZYNNOSCI:
             self._odp(404, {"ok": False, "kod": "poza_biala_lista"})
             return
-        dlugosc = int(self.headers.get("Content-Length") or 0)
-        if dlugosc > MAKS_CIALO:
+        try:
+            dlugosc = int(self.headers.get("Content-Length") or 0)
+        except ValueError:
+            dlugosc = -1
+        # Nienumeryczny albo ujemny Content-Length konczyl watek wyjatkiem (BEZ-7).
+        if dlugosc < 0 or dlugosc > MAKS_CIALO:
             self._odp(413, {"ok": False, "kod": "zly_rozmiar"})
             return
         try:

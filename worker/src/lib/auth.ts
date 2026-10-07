@@ -60,7 +60,7 @@ export async function verifyJwt(token: string, secret: string): Promise<JwtPaylo
   if (parts.length !== 3) return null;
   const [header, body, sig] = parts;
   const expectedSig = b64urlEncode(await hmacSha256(secret, `${header}.${body}`));
-  if (expectedSig !== sig) return null;
+  if (!(await rowneStalyCzas(expectedSig, sig))) return null;
   try {
     const payload = JSON.parse(b64urlDecodeToString(body)) as JwtPayload;
     if (payload.exp < Math.floor(Date.now() / 1000)) return null;
@@ -78,6 +78,30 @@ export async function createMagicToken(): Promise<{ plaintext: string; hash: str
   const plaintext = b64urlEncode(bytes);
   const hash = await sha256Hex(plaintext);
   return { plaintext, hash };
+}
+
+/**
+ * Porównanie w stałym czasie (BEZ-6): skróty SHA-256 obu wartości porównywane
+ * bajt po bajcie bez wczesnego wyjścia, więc czas nie zależy od wspólnego prefiksu.
+ */
+export async function rowneStalyCzas(a: string, b: string): Promise<boolean> {
+  const enc = new TextEncoder();
+  const [x, y] = await Promise.all([
+    crypto.subtle.digest("SHA-256", enc.encode(a)),
+    crypto.subtle.digest("SHA-256", enc.encode(b)),
+  ]);
+  const bx = new Uint8Array(x);
+  const by = new Uint8Array(y);
+  let roznica = 0;
+  for (let i = 0; i < bx.length; i++) roznica |= bx[i] ^ by[i];
+  return roznica === 0;
+}
+
+/** Nagłówek X-Worker-Secret zgodny z sekretem; brak sekretu albo nagłówka = odmowa. */
+export async function sekretZgodny(request: Request, sekret: string | undefined): Promise<boolean> {
+  const podany = request.headers.get("X-Worker-Secret");
+  if (!sekret || !podany) return false;
+  return rowneStalyCzas(podany, sekret);
 }
 
 export async function sha256Hex(s: string): Promise<string> {

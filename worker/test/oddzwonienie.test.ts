@@ -35,6 +35,29 @@ describe("POST /wynik-cli/<sprawa> (oddzwonienie mostu)", () => {
     expect(wywolania.filter((w) => w.adres.startsWith("https://api.resend.com/"))).toHaveLength(1);
   });
 
+  it("mail o wyniku niesie odsyłacze do PDF, a witryna dostaje zlecenie przygotowania dokumentów", async () => {
+    const db = bazaD1();
+    const id = dodajSprawe(db, { status: "analyzing" });
+    const wywolania = atrapaFetch();
+    await oddzwon(db, id, { ok: true, wynik: { ...WYNIK, pismo: { rodzaj: "Sprzeciw", petitum: "Wnoszę.", uzasadnienie: "Bo." } } });
+    const mail = wywolania.find((w) => w.adres.startsWith("https://api.resend.com/"));
+    const html = (JSON.parse(mail?.cialo ?? "{}") as { html?: string }).html ?? "";
+    expect(html).toContain(`https://e-kancelaria.app/api/raport?id=${id}&token=token-dostepu`);
+    expect(html).toContain(`https://e-kancelaria.app/api/pismo?id=${id}&token=token-dostepu`);
+    expect(wywolania.filter((w) => w.adres === `https://e-kancelaria.app/api/dokumenty?id=${id}&token=token-dostepu`)).toHaveLength(1);
+  });
+
+  it("wynik bez pisma: w mailu tylko odsyłacz do raportu PDF", async () => {
+    const db = bazaD1();
+    const id = dodajSprawe(db, { status: "analyzing" });
+    const wywolania = atrapaFetch();
+    await oddzwon(db, id, { ok: true, wynik: WYNIK });
+    const mail = wywolania.find((w) => w.adres.startsWith("https://api.resend.com/"));
+    const html = (JSON.parse(mail?.cialo ?? "{}") as { html?: string }).html ?? "";
+    expect(html).toContain("/api/raport?id=");
+    expect(html).not.toContain("/api/pismo?id=");
+  });
+
   it("spóźniony wynik nie nadpisuje zakończonej sprawy", async () => {
     const db = bazaD1();
     const id = dodajSprawe(db, { status: "completed", result: JSON.stringify({ findings: ["pierwszy"] }) });

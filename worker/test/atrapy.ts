@@ -104,7 +104,7 @@ export function srodowisko(db: BazaTestowa, nadpisz: Partial<Env> = {}): Env {
 export interface Wywolanie { adres: string; metoda: string; naglowki: Headers; cialo: string }
 
 /**
- * Podmienia globalny fetch. Zlecenia do mostu dostają 202, poczta Resend 200;
+ * Podmienia globalny fetch. Zlecenia do mostu dostają 202, poczta Resend 200, przygotowanie PDF w witrynie 200;
  * wszystko inne kończy test błędem, żeby żaden test nie wyszedł do sieci.
  */
 export function atrapaFetch(odpowiedzMostu: () => Response = () => new Response("{}", { status: 202 })) {
@@ -115,6 +115,9 @@ export function atrapaFetch(odpowiedzMostu: () => Response = () => new Response(
       adres: zadanie.url, metoda: zadanie.method, naglowki: zadanie.headers, cialo: await zadanie.text(),
     });
     if (zadanie.url.startsWith("https://most.test/")) return odpowiedzMostu();
+    if (zadanie.url.startsWith("https://e-kancelaria.app/api/dokumenty?")) {
+      return new Response(JSON.stringify({ raport: "gotowy", pismo: "gotowy" }), { status: 200 });
+    }
     if (zadanie.url.startsWith("https://api.resend.com/")) {
       return new Response(JSON.stringify({ id: "re_" + wywolania.length }), { status: 200 });
     }

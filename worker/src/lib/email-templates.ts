@@ -51,7 +51,13 @@ ${preheader ? `<div style="display:none;max-height:0;overflow:hidden;">${prehead
 
 // ─── WYNIK ANALIZY ─────────────────────────────────────────────────────
 
-export function templateWynikGotowy(email: string, link: string, linkDokupienia?: string): { subject: string; html: string } {
+export interface OdsylaczePdf { raport: string; pismo?: string | null }
+
+export function templateWynikGotowy(email: string, link: string, linkDokupienia?: string, pdf?: OdsylaczePdf): { subject: string; html: string } {
+  const dokumenty = pdf ? `
+<p style="margin-top:20px;"><strong>Dokumenty PDF</strong></p>
+<p><a href="${pdf.raport}" style="color:${BRAND_PRIMARY};font-weight:600;">Pobierz raport analizy (PDF)</a></p>${pdf.pismo ? `
+<p><a href="${pdf.pismo}" style="color:${BRAND_PRIMARY};font-weight:600;">Pobierz propozycję pisma procesowego (PDF)</a></p>` : ""}` : "";
   const dokupienie = linkDokupienia ? `
 <p style="margin-top:20px;"><strong>Rozbudowa analizy · 149 zł</strong> — nowy dokument lub zmiana okoliczności: platforma aktualizuje wnioski bez zamawiania pełnej analizy od nowa. Tym samym odsyłaczem dodasz też rozszerzenie Lex Boost lub Lex Boost+ dostępne dla Twojego pakietu.</p>
 <p><a href="${linkDokupienia}" style="color:${BRAND_PRIMARY};font-weight:600;">Rozbuduj analizę lub dodaj rozszerzenie</a></p>` : "";
@@ -61,7 +67,7 @@ export function templateWynikGotowy(email: string, link: string, linkDokupienia?
       preheader: "Wynik analizy czeka na Ciebie.",
       title: "Analiza gotowa",
       body: `<p>Zakończyliśmy analizę Twojej sprawy. Wynik znajdziesz pod poniższym odsyłaczem — jest dostępny także po zalogowaniu w sekcji „Moje sprawy”.</p>
-<p style="font-size:13px;color:${TEXT_MUTED};">Odsyłacz otwiera wynik bez logowania, dlatego nie przekazuj go dalej. Wiadomość wysłana na adres ${email}.</p>${dokupienie}`,
+<p style="font-size:13px;color:${TEXT_MUTED};">Odsyłacz otwiera wynik bez logowania, dlatego nie przekazuj go dalej. Wiadomość wysłana na adres ${email}.</p>${dokumenty}${dokupienie}`,
       ctaLabel: "Otwórz wynik analizy",
       ctaHref: link,
       footerNote: "Analizę przygotował system oparty na sztucznej inteligencji. Nie zastępuje ona porady adwokata ani radcy prawnego.",

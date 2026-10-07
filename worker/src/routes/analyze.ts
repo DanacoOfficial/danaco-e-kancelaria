@@ -11,20 +11,46 @@ import { kontekstRodzica } from "./zamowienia";
  * Klient dostaje wiadomosc, gdy wynik jest gotowy. Do 04.09.2026 jedyna droga do
  * wyniku bylo trzymanie otwartej karty przegladarki; analiza trwa do kilkunastu minut.
  */
-export async function powiadomOWyniku(caseId: string, env: Env): Promise<void> {
+export async function powiadomOWyniku(caseId: string, env: Env, ctx?: { waitUntil(p: Promise<unknown>): void }): Promise<void> {
   try {
     const row = await env.DB.prepare(
-      "SELECT email, access_token FROM cases WHERE id = ?"
-    ).bind(caseId).first<{ email: string; access_token: string | null }>();
+      "SELECT email, access_token, result FROM cases WHERE id = ?"
+    ).bind(caseId).first<{ email: string; access_token: string | null; result: string | null }>();
     if (!row?.email) return;
     const baza = env.FRONTEND_URL || "https://e-kancelaria.app";
     const token = row.access_token ? `?token=${encodeURIComponent(row.access_token)}` : "";
     const link = `${baza}/wynik/${caseId}${token}`;
+    // PDF raportu i pisma składa witryna (generator dokumentów); odsyłacz składa plik przy
+    // pobraniu, jeśli przygotowanie poniżej jeszcze się nie skończyło.
+    const dostep = `id=${encodeURIComponent(caseId)}${row.access_token ? `&token=${encodeURIComponent(row.access_token)}` : ""}`;
+    const pdf = { raport: `${baza}/api/raport?${dostep}`, pismo: wynikMaPismo(row.result) ? `${baza}/api/pismo?${dostep}` : null };
+    const przygotowanie = przygotujDokumentyPdf(`${baza}/api/dokumenty?${dostep}`, caseId);
+    if (ctx) ctx.waitUntil(przygotowanie);
     // Rozbudowa analizy i rozszerzenia dokupowane są „przez link w e-mailu z wynikami” (cennik).
-    const tpl = templateWynikGotowy(row.email, link, `${baza}/rozbudowa/${caseId}${token}`);
+    const tpl = templateWynikGotowy(row.email, link, `${baza}/rozbudowa/${caseId}${token}`, pdf);
     await wyslijPoczte(env, "wynik-gotowy", { to: row.email, subject: tpl.subject, html: tpl.html });
+    if (!ctx) await przygotowanie;
   } catch (e) {
     console.error(`powiadomOWyniku ${caseId}:`, e);
+  }
+}
+
+export function wynikMaPismo(wynik: string | null): boolean {
+  try {
+    const p = wynik ? (JSON.parse(wynik) as { pismo?: { petitum?: unknown; uzasadnienie?: unknown } | null }).pismo : null;
+    return !!p && (typeof p.petitum === "string" || typeof p.uzasadnienie === "string");
+  } catch {
+    return false;
+  }
+}
+
+/** Zamawia skład PDF w witrynie zaraz po zakończeniu analizy; błąd nie zatrzymuje powiadomienia. */
+async function przygotujDokumentyPdf(adres: string, caseId: string): Promise<void> {
+  try {
+    const res = await fetch(adres, { signal: AbortSignal.timeout(240_000) });
+    if (!res.ok) console.error(`Dokumenty PDF ${caseId}: witryna odpowiedziała ${res.status}`);
+  } catch (e) {
+    console.error(`Dokumenty PDF ${caseId}:`, e);
   }
 }
 
@@ -376,7 +402,7 @@ export async function przyjmijWynikCli(
       "UPDATE cases SET status = 'completed', result = ?, updated_at = ? WHERE id = ?"
     ).bind(JSON.stringify(w), Date.now(), caseId).run();
     console.log(`Case ${caseId}: wynik z silnika CLI (${dane.czas_ms ?? "?"} ms)`);
-    await powiadomOWyniku(caseId, env);
+    await powiadomOWyniku(caseId, env, ctx);
     // Udany bieg tez zostawia slad — inaczej rejestr pokazuje same awarie
     // i nie wiadomo, ile analiza trwa ani na ktorym koncie sie liczyla.
     try {

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { BASE_PLANS, PREMIUM_PLAN, ADDONS, OVERAGE } from "./plans";
+import { BASE_PLANS, PREMIUM_PLAN, ADDONS, OVERAGE, PRODUKTY_DOKUPIENIA } from "./plans";
 
 /**
  * Struktura cennika — stan po decyzji Operatora z 02.09.2026.
@@ -66,9 +66,40 @@ describe("PREMIUM_PLAN — konsultacja ekspercka, osobno", () => {
   });
 });
 
-describe("ADDONS — pusta lista po simplification", () => {
-  it("ADDONS jest pustym array (addony wbudowane w pakiety)", () => {
-    expect(ADDONS).toEqual([]);
+describe("ADDONS — rozszerzenia z cennika", () => {
+  it("Lex Boost +99 zł i Lex Boost+ +199 zł", () => {
+    expect(ADDONS.map((a) => [a.id, a.name, a.price])).toEqual([
+      ["lex-boost", "Lex Boost", 99],
+      ["lex-boost-plus", "Lex Boost+", 199],
+    ]);
+  });
+
+  it("dostępność jak w cenniku („Dostępny dla”)", () => {
+    const dozwolone = Object.fromEntries(BASE_PLANS.map((p) => [p.id, p.addonsAllowed]));
+    expect(dozwolone).toEqual({
+      basic: ["lex-boost"],
+      standard: ["lex-boost", "lex-boost-plus"],
+      pro: ["lex-boost", "lex-boost-plus"],
+      enterprise: ["lex-boost-plus"],
+      "pakiet-sprawy": ["lex-boost-plus"],
+    });
+    expect(PREMIUM_PLAN.addonsAllowed).toEqual([]);
+  });
+
+  it("każdy dozwolony dodatek istnieje w ADDONS", () => {
+    for (const p of BASE_PLANS) {
+      for (const id of p.addonsAllowed) expect(ADDONS.some((a) => a.id === id)).toBe(true);
+    }
+  });
+});
+
+describe("PRODUKTY_DOKUPIENIA — link w mailu z wynikiem", () => {
+  it("Rozbudowa analizy 149 zł i dodatki w cenie z koszyka", () => {
+    expect(PRODUKTY_DOKUPIENIA.map((p) => [p.id, p.price])).toEqual([
+      ["rozbudowa-analizy", 149],
+      ["lex-boost", 99],
+      ["lex-boost-plus", 199],
+    ]);
   });
 });
 

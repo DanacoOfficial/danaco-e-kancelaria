@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createHmac } from "crypto";
 import { verifyStripeSignature } from "@/lib/stripe-signature";
-import { BASE_PLANS, PREMIUM_PLAN } from "@/data/plans";
+import { kwotaZamowienia } from "@/lib/pricing";
 
 export const runtime = "nodejs";
 
@@ -104,27 +104,27 @@ export async function POST(request: NextRequest) {
     const sesja = event.data.object as {
       id?: string;
       amount_total?: number;
-      metadata?: { planId?: string; caseId?: string };
+      metadata?: { planId?: string; caseId?: string; addons?: string };
     };
     // Konto Stripe jest wspólne z danaco-lex.pl i danaco-nexus.pl, więc ten adres
     // dostaje też ich zakupy. Sesja bez sprawy nie jest nasza — 200, bez ponowień.
     if (!sesja.metadata?.caseId) {
       return NextResponse.json({ received: true, handled: false, powod: "obca_sesja" });
     }
-    const planId = sesja.metadata?.planId;
-    const pakiet = [...BASE_PLANS, PREMIUM_PLAN].find((p) => p.id === planId);
+    const planId = sesja.metadata?.planId ?? "";
+    const dodatki = (sesja.metadata?.addons ?? "").split(",").map((d) => d.trim()).filter(Boolean);
+    const oczekiwanaKwota = kwotaZamowienia(planId, dodatki);
 
-    if (!pakiet) {
+    if (oczekiwanaKwota === null) {
       console.error(
         `Webhook: nieznany pakiet w metadanych — planId=${planId}, sesja=${sesja.id}, sprawa=${sesja.metadata?.caseId}`
       );
       return NextResponse.json({ error: "Nieznany pakiet" }, { status: 400 });
     }
 
-    const oczekiwanaKwota = pakiet.price * 100;
     if (sesja.amount_total !== oczekiwanaKwota) {
       console.error(
-        `Webhook: kwota niezgodna z cennikiem — pakiet ${pakiet.id}, zaplacono ${sesja.amount_total}, oczekiwano ${oczekiwanaKwota}, sesja=${sesja.id}, sprawa=${sesja.metadata?.caseId}`
+        `Webhook: kwota niezgodna z cennikiem — pakiet ${planId} + [${dodatki.join(",")}], zaplacono ${sesja.amount_total}, oczekiwano ${oczekiwanaKwota}, sesja=${sesja.id}, sprawa=${sesja.metadata?.caseId}`
       );
       return NextResponse.json({ error: "Kwota niezgodna z cennikiem" }, { status: 409 });
     }

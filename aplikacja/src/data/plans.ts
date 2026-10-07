@@ -10,7 +10,7 @@
  *   3. "Kompleksowa pomoc"   549 zł — wszystko + orzecznictwo + mapa sprawy
  *
  * Konsultacja ekspercka (1000 zł) — przeniesiona na osobną stronę /konsultacja.
- * Lex Boost / Lex Boost+ — wbudowane w odpowiednie pakiety, nie pokazywane osobno.
+ * Lex Boost / Lex Boost+ — dodatki z cennika, w koszyku kreatora i w mailu z wynikiem.
  *
  * Pakiet Demo (0 zł) wycofany 04.09.2026 (plan prac, e24) — przyciski prowadza na /przyklad-analizy.
  *
@@ -58,7 +58,7 @@ export const BASE_PLANS: Plan[] = [
       "Rekomendacja kroków",
       "Raport PDF do pobrania",
     ],
-    addonsAllowed: [],
+    addonsAllowed: ["lex-boost"],
     color: "default",
   },
   {
@@ -76,7 +76,7 @@ export const BASE_PLANS: Plan[] = [
       "Warianty strategii A / B / C z oceną szans",
       "Raport PDF rozszerzony",
     ],
-    addonsAllowed: [],
+    addonsAllowed: ["lex-boost", "lex-boost-plus"],
     color: "primary",
   },
   {
@@ -93,7 +93,7 @@ export const BASE_PLANS: Plan[] = [
       "Wskazanie właściwego sądu",
       "Drugi przebieg analizy (głębsza pewność)",
     ],
-    addonsAllowed: [],
+    addonsAllowed: ["lex-boost", "lex-boost-plus"],
     color: "primary",
   },
   {
@@ -109,7 +109,7 @@ export const BASE_PLANS: Plan[] = [
       "Pełna dokumentacja prawna i doktryna",
       "Środki ofensywne — pełne",
     ],
-    addonsAllowed: [],
+    addonsAllowed: ["lex-boost-plus"],
     color: "default",
   },
   {
@@ -127,7 +127,7 @@ export const BASE_PLANS: Plan[] = [
       "Mapa sprawy — 21 sekcji",
       "Priorytet — wynik do 5 minut",
     ],
-    addonsAllowed: [],
+    addonsAllowed: ["lex-boost-plus"],
     color: "gold",
   },
 ];
@@ -157,13 +157,51 @@ export const PREMIUM_PLAN: Plan = {
   isPremium: true,
 };
 
-/**
- * Dodatki — pusty array po simplification. Dodatki są teraz wbudowane w pakiety
- * "Gotowe pismo" (drugi przebieg) i "Kompleksowa pomoc" (strategia + sala sądowa).
- *
- * Pusty array zachowany dla backwards compatibility z importami w istniejącym kodzie.
- */
-export const ADDONS: Addon[] = [];
+/** Dodatki z cennika (/cennik#dodatki); dostępność per pakiet w `addonsAllowed`. */
+export const ADDONS: Addon[] = [
+  {
+    id: "lex-boost",
+    name: "Lex Boost",
+    label: "PAKIET ROZSZERZONY",
+    price: 99,
+    tagline: "Drugi przebieg, głębsza pewność",
+    iconId: "zap",
+    features: [
+      "Dodatkowy niezależny przebieg analizy",
+      "Rozszerzone orzecznictwo — szerszy zakres czasowy",
+      "Weryfikacja i uzupełnienie wyników",
+      "Identyfikacja dodatkowych argumentów procesowych",
+      "Zaktualizowany raport PDF z wynikami obu przebiegów",
+    ],
+  },
+  {
+    id: "lex-boost-plus",
+    name: "Lex Boost+",
+    label: "PAKIET ROZSZERZONY PLUS",
+    price: 199,
+    tagline: "Maksymalna głębokość + sala sądowa",
+    iconId: "sparkles",
+    features: [
+      "Wszystkie elementy pakietu Lex Boost",
+      "Analiza na najwyższej głębokości",
+      "Scenariusze pytań sędziego z sugerowanymi odpowiedziami",
+      "Taktyka zachowania na sali — co mówić, czego unikać",
+      "Rekomendacje dotyczące kolejności dowodów i zeznań",
+    ],
+  },
+];
+
+export interface ProduktDokupienia {
+  id: string;
+  name: string;
+  price: number;
+}
+
+/** Zamówienia z linku w mailu z wynikiem: rozbudowa analizy i dodatek dokupiony. */
+export const PRODUKTY_DOKUPIENIA: ProduktDokupienia[] = [
+  { id: "rozbudowa-analizy", name: "Rozbudowa analizy", price: 149 },
+  ...ADDONS.map((a) => ({ id: a.id, name: a.name, price: a.price })),
+];
 
 /**
  * Overage — zachowane jako 0/0 dla backwards compatibility z istniejącym kodem

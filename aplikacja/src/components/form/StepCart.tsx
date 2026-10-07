@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef } from "react";
 import { Check, Zap, Sparkles, User, ChevronDown, ChevronUp } from "lucide-react";
-import { BASE_PLANS, ADDONS, OVERAGE } from "@/data/plans";
+import { BASE_PLANS, PREMIUM_PLAN, ADDONS, OVERAGE } from "@/data/plans";
 import { trackFunnel } from "@/lib/analytics";
 
 // ── Mapowanie iconId na komponenty ikon ───────────────────────────────────
@@ -25,6 +25,8 @@ interface StepCartProps {
   estimatedPages?: number;
   estimatedMb?: number;
   initialPlanId?: string;
+  /** Dodatki z odsyłacza cennika (`/zgloszenie?addon=`). */
+  initialAddons?: string[];
   onChange: (cart: CartState) => void;
 }
 
@@ -33,20 +35,26 @@ export default function StepCart({
   estimatedPages = 0,
   estimatedMb = 0,
   initialPlanId,
+  initialAddons = [],
   onChange,
 }: StepCartProps) {
+  // Konsultacja ekspercka (osobny produkt 1000 zł) jest w koszyku tylko po wejściu z jej odsyłacza.
+  const planyKoszyka = initialPlanId === PREMIUM_PLAN.id ? [...BASE_PLANS, PREMIUM_PLAN] : BASE_PLANS;
   // Pakiet startowy przychodzi z kreatora (adres ?pakiet=, stan zapisany w sesji).
   // Wlasny domyslny "pro" nadpisywal wybor klienta: po wejsciu po Demo koszyk
   // pokazywal 399 zl.
   const [selectedPlanId, setSelectedPlanId] = useState(
-    initialPlanId && BASE_PLANS.some((p) => p.id === initialPlanId) ? initialPlanId : "pro"
+    initialPlanId && planyKoszyka.some((p) => p.id === initialPlanId) ? initialPlanId : "pro"
   );
-  const [selectedAddons, setSelectedAddons] = useState<string[]>([]);
+  const [selectedAddons, setSelectedAddons] = useState<string[]>(() => {
+    const startowy = planyKoszyka.find((p) => p.id === (initialPlanId ?? "pro")) ?? planyKoszyka.find((p) => p.id === "pro");
+    return initialAddons.filter((a) => startowy?.addonsAllowed.includes(a));
+  });
   const [expandedAddon, setExpandedAddon] = useState<string | null>(null);
 
   // Fallback do pierwszego dostępnego planu jeśli selectedPlanId nie istnieje
   // (np. po deeplinku do legacy planId który został usunięty)
-  const plan = BASE_PLANS.find(p => p.id === selectedPlanId) || BASE_PLANS[0];
+  const plan = planyKoszyka.find(p => p.id === selectedPlanId) || BASE_PLANS[0];
 
   // Oblicz nadwyżki dokumentów
   const overagePages = Math.max(0, estimatedPages - plan.docLimit.pages);
@@ -73,7 +81,7 @@ export default function StepCart({
   const handleSelectPlan = (id: string) => {
     setSelectedPlanId(id);
     trackFunnel("plan_selected", { pakiet: id, poprzedni: selectedPlanId });
-    const newPlan = BASE_PLANS.find(p => p.id === id)!;
+    const newPlan = planyKoszyka.find(p => p.id === id)!;
     const removed = selectedAddons.filter(a => !newPlan.addonsAllowed.includes(a));
     if (removed.length > 0) {
       const names = removed.map(r => ADDONS.find(a => a.id === r)?.name).filter(Boolean).join(", ");
@@ -103,7 +111,7 @@ export default function StepCart({
         Pakiet bazowy
       </p>
       <div className="space-y-1.5 mb-5">
-        {BASE_PLANS.map(p => {
+        {planyKoszyka.map(p => {
           const isSelected = selectedPlanId === p.id;
           const isGold = p.color === "gold";
 

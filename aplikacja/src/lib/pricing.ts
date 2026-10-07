@@ -1,4 +1,4 @@
-import { BASE_PLANS, ADDONS, OVERAGE, type Plan, type Addon } from "@/data/plans";
+import { BASE_PLANS, PREMIUM_PLAN, ADDONS, OVERAGE, PRODUKTY_DOKUPIENIA, type Plan, type Addon } from "@/data/plans";
 
 export interface PriceCalculation {
   plan: Plan;
@@ -77,4 +77,30 @@ export function filterAllowedAddons(planId: string, addonIds: string[]): string[
   const plan = BASE_PLANS.find((p) => p.id === planId);
   if (!plan) return addonIds;
   return addonIds.filter((a) => plan.addonsAllowed.includes(a));
+}
+
+/**
+ * Kwota zamówienia w groszach dla kasy i webhooka: pakiet (z konsultacją) z dodatkami
+ * dozwolonymi dla pakietu albo produkt dokupiony po wyniku. null = spoza cennika.
+ */
+export function kwotaZamowienia(planId: string, addonIds: readonly string[] = []): number | null {
+  const pakiet = [...BASE_PLANS, PREMIUM_PLAN].find((p) => p.id === planId);
+  if (!pakiet) {
+    const produkt = PRODUKTY_DOKUPIENIA.find((p) => p.id === planId);
+    return produkt && addonIds.length === 0 ? produkt.price * 100 : null;
+  }
+  let zl = pakiet.price;
+  for (const id of new Set(addonIds)) {
+    const dodatek = ADDONS.find((a) => a.id === id);
+    if (!dodatek || !pakiet.addonsAllowed.includes(id)) return null;
+    zl += dodatek.price;
+  }
+  return zl * 100;
+}
+
+/** Nazwa pozycji na rachunku Stripe: pakiet i dodatki po nazwie z cennika. */
+export function nazwaZamowienia(planId: string, addonIds: readonly string[] = []): string {
+  const pakiet = [...BASE_PLANS, PREMIUM_PLAN, ...PRODUKTY_DOKUPIENIA].find((p) => p.id === planId);
+  const dodatki = addonIds.map((id) => ADDONS.find((a) => a.id === id)?.name).filter(Boolean);
+  return [pakiet?.name ?? "Analiza prawna", ...dodatki].join(" + ");
 }

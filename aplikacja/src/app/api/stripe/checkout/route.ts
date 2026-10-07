@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod/v4";
-import { BASE_PLANS, PREMIUM_PLAN } from "@/data/plans";
+import { kwotaZamowienia, nazwaZamowienia } from "@/lib/pricing";
 
 export const runtime = "nodejs";
 
@@ -16,12 +16,9 @@ const CheckoutSchema = z.object({
   caseId: z.string().optional(),
   planId: z.string(),
   planName: z.string().max(100).optional(),
+  addons: z.array(z.string().max(40)).max(5).optional(),
   newsletterOptIn: z.boolean().optional(),
 });
-
-function sanitize(str: string): string {
-  return str.replace(/[<>"'&]/g, "");
-}
 
 export async function POST(request: NextRequest) {
   const key = process.env.STRIPE_SECRET_KEY;
@@ -45,28 +42,27 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const { category, amount, caseId, planId, planName, newsletterOptIn } = parsed.data;
+    const { category, amount, caseId, planId, newsletterOptIn } = parsed.data;
     const email = parsed.data.email.trim().toLowerCase();
-    const safePlanName = sanitize(planName || "Analiza prawna");
+    const dodatki = [...new Set(parsed.data.addons ?? [])];
 
     // ─── Cena pochodzi z cennika, nie z przegladarki ───────────────────────
     // Wczesniej kwota przychodzila z formularza i sprawdzany byl tylko przedzial
     // 1–2000 zl. Zadanie z planId najdrozszego pakietu i amount 100 kupowalo go
     // za zlotowke. Po usunieciu rabatu lojalnosciowego cena pakietu jest jedyna
     // dopuszczalna kwota — dodatkow i doplat za nadmiar stron nie ma.
-    const pakiet = [...BASE_PLANS, PREMIUM_PLAN].find((p) => p.id === planId);
-    if (!pakiet) {
-      console.error("Checkout: nieznany planId", planId);
+    // Pakiet z dodatkami dozwolonymi dla pakietu albo produkt dokupiony po wyniku (od 07.10.2026).
+    const oczekiwanaKwota = kwotaZamowienia(planId, dodatki);
+    if (oczekiwanaKwota === null) {
+      console.error("Checkout: pakiet albo dodatek spoza cennika", planId, dodatki.join(","));
       return NextResponse.json(
         { error: "Nieznany pakiet. Odśwież stronę i wybierz pakiet ponownie." },
         { status: 400 }
       );
     }
-
-    const oczekiwanaKwota = pakiet.price * 100;
     if (amount !== oczekiwanaKwota) {
       console.error(
-        `Checkout: kwota niezgodna z cennikiem — pakiet ${pakiet.id}, przyslano ${amount}, oczekiwano ${oczekiwanaKwota}`
+        `Checkout: kwota niezgodna z cennikiem — pakiet ${planId}, przyslano ${amount}, oczekiwano ${oczekiwanaKwota}`
       );
       return NextResponse.json(
         { error: "Kwota nie zgadza się z cennikiem. Odśwież stronę i spróbuj ponownie." },
@@ -75,6 +71,7 @@ export async function POST(request: NextRequest) {
     }
 
     const finalAmount = oczekiwanaKwota;
+    const nazwaPozycji = nazwaZamowienia(planId, dodatki);
 
     const origin = process.env.NEXT_PUBLIC_SITE_URL || "https://e-kancelaria.app";
 
@@ -87,15 +84,16 @@ export async function POST(request: NextRequest) {
       // nie mialo tego pola; Stripe dobiera metody z ustawien konta.
       "line_items[0][price_data][currency]": "pln",
       "line_items[0][price_data][unit_amount]": String(finalAmount),
-      "line_items[0][price_data][product_data][name]": `${safePlanName} — e-kancelaria.app`,
-      "line_items[0][price_data][product_data][description]": `Pakiet: ${safePlanName} | Kategoria: ${category}`,
+      "line_items[0][price_data][product_data][name]": `${nazwaPozycji} — e-kancelaria.app`,
+      "line_items[0][price_data][product_data][description]": `Pakiet: ${nazwaPozycji} | Kategoria: ${category}`,
       "line_items[0][quantity]": "1",
       success_url: `${origin}/wynik/${caseId || "{CHECKOUT_SESSION_ID}"}`,
       cancel_url: `${origin}/zgloszenie?cancelled=true`,
       customer_email: email,
       "metadata[category]": category,
       "metadata[caseId]": caseId || "",
-      "metadata[planId]": pakiet.id,
+      "metadata[planId]": planId,
+      "metadata[addons]": dodatki.join(","),
       "metadata[serwis]": "e-kancelaria",
       "metadata[newsletterOptIn]": newsletterOptIn ? "true" : "false",
     });

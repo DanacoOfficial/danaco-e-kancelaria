@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { calculatePrice, filterAllowedAddons } from "./pricing";
+import { calculatePrice, filterAllowedAddons, kwotaZamowienia, nazwaZamowienia } from "./pricing";
 
 /**
  * Testy zaktualizowane po simplification plans.ts (audyt 2026-05-30).
@@ -35,11 +35,16 @@ describe("calculatePrice", () => {
     });
   });
 
-  describe("addons (po simplification — pusta lista)", () => {
-    it("ignoruje wszystkie addonIds — addons nie istnieją", () => {
+  describe("addons — Lex Boost (+99) i Lex Boost+ (+199) z cennika", () => {
+    it("dolicza cenę dodatków do pakietu", () => {
       const r = calculatePrice("pro", ["lex-boost", "lex-boost-plus"], []);
+      expect(r.addonsCost).toBe(298);
+      expect(r.totalZl).toBe(697);
+    });
+
+    it("ignoruje nieznany identyfikator dodatku", () => {
+      const r = calculatePrice("pro", ["vip"], []);
       expect(r.addonsCost).toBe(0);
-      expect(r.totalZl).toBe(399);
     });
 
     it("pusta lista addonów = 0 zł addonsCost", () => {
@@ -101,20 +106,18 @@ describe("calculatePrice", () => {
   });
 });
 
-describe("filterAllowedAddons", () => {
-  it("zwraca pustą listę dla basic (brak dozwolonych addonów)", () => {
-    const result = filterAllowedAddons("basic", ["lex-boost", "lex-boost-plus"]);
-    expect(result).toEqual([]);
+describe("filterAllowedAddons — „Dostępny dla” z cennika", () => {
+  it("Analiza (basic): tylko Lex Boost", () => {
+    expect(filterAllowedAddons("basic", ["lex-boost", "lex-boost-plus"])).toEqual(["lex-boost"]);
   });
 
-  it("zwraca pustą listę dla pro (brak dozwolonych addonów)", () => {
-    const result = filterAllowedAddons("pro", ["lex-boost"]);
-    expect(result).toEqual([]);
+  it("Analiza + Pismo (pro): oba dodatki", () => {
+    expect(filterAllowedAddons("pro", ["lex-boost", "lex-boost-plus"])).toEqual(["lex-boost", "lex-boost-plus"]);
   });
 
-  it("zwraca pustą listę dla pakiet-sprawy (brak dozwolonych addonów)", () => {
-    const result = filterAllowedAddons("pakiet-sprawy", ["lex-boost-plus"]);
-    expect(result).toEqual([]);
+  it("Enterprise i Pakiet Sprawy: tylko Lex Boost+", () => {
+    expect(filterAllowedAddons("enterprise", ["lex-boost", "lex-boost-plus"])).toEqual(["lex-boost-plus"]);
+    expect(filterAllowedAddons("pakiet-sprawy", ["lex-boost", "lex-boost-plus"])).toEqual(["lex-boost-plus"]);
   });
 
   it("zwraca oryginalna liste dla nieznanego planu (passthrough)", () => {
@@ -125,5 +128,49 @@ describe("filterAllowedAddons", () => {
   it("zwraca pusta liste dla pustego wejscia", () => {
     const result = filterAllowedAddons("basic", []);
     expect(result).toEqual([]);
+  });
+});
+
+describe("kwotaZamowienia — kwota kasy i webhooka (grosze)", () => {
+  it("pakiet bez dodatków", () => {
+    expect(kwotaZamowienia("standard")).toBe(29900);
+    expect(kwotaZamowienia("konsultacja-ekspercka")).toBe(100000);
+  });
+
+  it("pakiet z dozwolonymi dodatkami", () => {
+    expect(kwotaZamowienia("basic", ["lex-boost"])).toBe(24800);
+    expect(kwotaZamowienia("standard", ["lex-boost", "lex-boost-plus"])).toBe(59700);
+    expect(kwotaZamowienia("pakiet-sprawy", ["lex-boost-plus"])).toBe(74800);
+  });
+
+  it("dodatek niedozwolony dla pakietu albo nieznany → null", () => {
+    expect(kwotaZamowienia("basic", ["lex-boost-plus"])).toBeNull();
+    expect(kwotaZamowienia("enterprise", ["lex-boost"])).toBeNull();
+    expect(kwotaZamowienia("konsultacja-ekspercka", ["lex-boost-plus"])).toBeNull();
+    expect(kwotaZamowienia("pro", ["vip"])).toBeNull();
+  });
+
+  it("produkty dokupione po wyniku: rozbudowa 149 zł, dodatki w cenie z koszyka", () => {
+    expect(kwotaZamowienia("rozbudowa-analizy")).toBe(14900);
+    expect(kwotaZamowienia("lex-boost")).toBe(9900);
+    expect(kwotaZamowienia("lex-boost-plus")).toBe(19900);
+    expect(kwotaZamowienia("rozbudowa-analizy", ["lex-boost"])).toBeNull();
+  });
+
+  it("nieznany pakiet → null (bez cichego przemapowania)", () => {
+    expect(kwotaZamowienia("demo")).toBeNull();
+    expect(kwotaZamowienia("vip")).toBeNull();
+  });
+
+  it("powtórzony dodatek liczony raz", () => {
+    expect(kwotaZamowienia("pro", ["lex-boost", "lex-boost"])).toBe(49800);
+  });
+});
+
+describe("nazwaZamowienia — pozycja na rachunku", () => {
+  it("nazwa pakietu i dodatków z cennika", () => {
+    expect(nazwaZamowienia("pro", ["lex-boost"])).toBe("Gotowe pismo + Lex Boost");
+    expect(nazwaZamowienia("rozbudowa-analizy")).toBe("Rozbudowa analizy");
+    expect(nazwaZamowienia("konsultacja-ekspercka")).toBe("Konsultacja ekspercka");
   });
 });

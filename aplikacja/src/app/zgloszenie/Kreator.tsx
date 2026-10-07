@@ -17,6 +17,7 @@ import FreePreview from "@/components/form/FreePreview";
 import { trackFunnel } from "@/lib/analytics";
 import { odciskUrzadzenia } from "@/lib/odcisk";
 import { questions as questionsData, subtypes, categories } from "@/data/categories";
+import { ADDONS } from "@/data/plans";
 
 const WORKER_URL = process.env.NEXT_PUBLIC_WORKER_URL || "https://api.e-kancelaria.app";
 const FORM_STORAGE_KEY = "lexai_form_state_v1";
@@ -114,6 +115,9 @@ function ZgloszeniePage() {
     const mapped = LEGACY_PLAN_MAP[p] || p;
     return VALID_PLAN_IDS.includes(mapped) ? mapped : "pro";
   })();
+
+  // Dodatek z przycisku „Dodaj do sprawy” w cenniku (?addon=lex-boost).
+  const initialAddons = (searchParams?.getAll("addon") ?? []).filter((a) => ADDONS.some((d) => d.id === a));
 
   // Preselect kategorii z ?topic= query param (np. /zgloszenie?topic=rozwod)
   const initialCategoryId = (() => {
@@ -397,6 +401,7 @@ function ZgloszeniePage() {
           amount: cart.totalAmount,
           planId: cart.planId,
           planName: `${cart.planId}${cart.addons.length ? " + " + cart.addons.join(", ") : ""}`,
+          addons: cart.addons,
           caseId: id,
           newsletterOptIn: consents.newsletter,
         }),
@@ -542,7 +547,7 @@ function ZgloszeniePage() {
             {/* ─── STEP 2: PAKIET + PŁATNOŚĆ ───────────────────────────────── */}
             {step === 2 && !demoLinkSent && (
               <div className="space-y-8">
-                <StepCart fileCount={files.length} initialPlanId={cart.planId} onChange={setCart} />
+                <StepCart fileCount={files.length} initialPlanId={cart.planId} initialAddons={initialAddons} onChange={setCart} />
 
                 {/* Trust signals + przycisk płatności */}
                 <div className="pt-6 border-t border-[var(--color-border-subtle)]">

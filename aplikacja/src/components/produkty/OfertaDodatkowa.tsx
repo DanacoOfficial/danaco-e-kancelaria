@@ -2,6 +2,14 @@ import Link from "next/link";
 import { ArrowRight, Check, Gavel, Users } from "lucide-react";
 import ZamowProdukt from "./ZamowProdukt";
 
+function ZapytajOOferte() {
+  return (
+    <Link href="/kontakt" className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-[var(--radius-button)] border border-[var(--color-brand-primary)] text-[var(--color-brand-primary)] font-semibold text-sm">
+      Napisz do nas <ArrowRight size={14} />
+    </Link>
+  );
+}
+
 /**
  * Pakiet rodzinny, analiza VIP i abonament kancelarii w cenniku. Opisy pochodzą z dotychczasowych treści strony
  * (zapowiedź na stronie głównej, FAQ cennika, plany B2B); przyciski zakupu pojawiają się, gdy zakup jest włączony.
@@ -19,7 +27,7 @@ export default function OfertaDodatkowa() {
             <Users size={22} className="text-[var(--color-brand-primary)] mb-3" />
             <h3 className="text-2xl font-bold font-display mb-2">Pakiet rodzinny</h3>
             <p className="text-sm text-[var(--color-text-secondary)] mb-4 flex-1">Nieograniczona liczba spraw w miesiącu.</p>
-            <ZamowProdukt produktId="pakiet-rodzinny" etykieta="Wykup Pakiet rodzinny" pokazCene />
+            <ZamowProdukt produktId="pakiet-rodzinny" etykieta="Wykup Pakiet rodzinny" pokazCene zamiast={<ZapytajOOferte />} />
           </article>
 
           <article id="vip" className="p-6 rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-bg-surface)] flex flex-col" style={{ scrollMarginTop: "136px" }}>
@@ -32,7 +40,7 @@ export default function OfertaDodatkowa() {
                 </li>
               ))}
             </ul>
-            <ZamowProdukt produktId="analiza-vip" etykieta="Zamów analizę VIP — 1 000 zł" akcent="var(--color-brand-gold-dark)" />
+            <ZamowProdukt produktId="analiza-vip" etykieta="Zamów analizę VIP — 1 000 zł" akcent="var(--color-brand-gold-dark)" zamiast={<ZapytajOOferte />} />
           </article>
 
           <article id="abonament-kancelarii" className="p-6 rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-bg-surface)] flex flex-col" style={{ scrollMarginTop: "136px" }}>

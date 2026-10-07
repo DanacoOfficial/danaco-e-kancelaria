@@ -110,7 +110,9 @@ export async function handleOfertaProduktow(env: Env): Promise<Response> {
       cenaWczesnaGr: p.cenaWczesnaGr ?? null,
     });
   }
-  return json({ produkty: wynik });
+  return new Response(JSON.stringify({ produkty: wynik }), {
+    status: 200, headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=30" },
+  });
 }
 
 // ─── POST /produkty/zamow ───────────────────────────────────────────────

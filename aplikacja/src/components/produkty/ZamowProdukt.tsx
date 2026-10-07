@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Loader2, X } from "lucide-react";
 import ZgodyZamowienia from "@/components/form/ZgodyZamowienia";
 import { ZGODY_POCZATKOWE, zgodyDoZapisu, zgodyKompletne, type ZgodyFormularza } from "@/lib/zgody";
@@ -29,6 +29,8 @@ interface Props {
   kontur?: boolean;
   /** Dopisuje cenę z oferty do napisu na przycisku (np. abonament B2B, którego cena nie jest wpisana na stronie). */
   pokazCene?: boolean;
+  /** Co pokazać, gdy zakup tego produktu nie jest włączony (po wczytaniu oferty). */
+  zamiast?: ReactNode;
 }
 
 const MAKS_PLIKOW = 10;
@@ -39,7 +41,7 @@ const POLE = "mt-1 w-full rounded-xl border border-[var(--color-border-default)]
  * podsumowanie z kwotą z Workera i przejście do płatności Stripe. Gdy zakup nie jest włączony
  * (strona nie podaje ceny i nikt jej nie ustawił), komponent nic nie wyświetla.
  */
-export default function ZamowProdukt({ produktId, etykieta, akcent = "var(--color-brand-primary)", className = "", kontur = false, pokazCene = false }: Props) {
+export default function ZamowProdukt({ produktId, etykieta, akcent = "var(--color-brand-primary)", className = "", kontur = false, pokazCene = false, zamiast = null }: Props) {
   const grupa = GRUPY_PRODUKTOW[produktId];
   const idOkna = useId();
   const [oferta, setOferta] = useState<OfertaProduktu | null | undefined>(undefined);
@@ -74,7 +76,7 @@ export default function ZamowProdukt({ produktId, etykieta, akcent = "var(--colo
     return () => document.removeEventListener("keydown", naKlawisz);
   }, [otwarte, zamknij]);
 
-  if (!grupa || !oferta?.dostepny) return null;
+  if (!grupa || !oferta?.dostepny) return oferta === undefined ? null : <>{zamiast}</>;
 
   const wymagaSprawy = grupa === "vip";
   const poprawny = email.includes("@") && zgodyKompletne(zgody)

@@ -11,7 +11,7 @@ import { czyZalogowany } from "@/lib/sesja";
 export const metadata: Metadata = {
   title: "Wyszukiwarka prawa Danaco LEX",
   description:
-    "Przeszukaj bazę Danaco LEX: 3,1 mln orzeczeń, 870 tys. artykułów aktów prawnych, komentarze i linie orzecznicze. Wyszukiwanie po słowach i po znaczeniu.",
+    "Przeszukaj bazę Danaco LEX: 2,8 mln orzeczeń, 1,9 mln artykułów aktów prawnych, komentarze i linie orzecznicze. Wyszukiwanie po słowach i po znaczeniu.",
   robots: { index: false, follow: true },
   alternates: { canonical: "https://e-kancelaria.app/przepisy/szukaj" },
 };
@@ -56,7 +56,7 @@ export default async function StronaWyszukiwarki({ searchParams }: Props) {
                 Wyszukiwarka prawa Danaco LEX
               </h1>
               <p className="text-[var(--color-text-secondary)] mt-1.5">
-                3,1 mln orzeczeń · 870 tys. artykułów · komentarze i linie orzecznicze
+                2,8 mln orzeczeń · 1,9 mln artykułów · komentarze i linie orzecznicze
               </p>
             </div>
           </div>

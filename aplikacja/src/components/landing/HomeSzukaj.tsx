@@ -37,7 +37,7 @@ export default function HomeSzukaj() {
           Ta sama baza, z której korzysta analiza Twojej sprawy
         </h2>
         <p className="text-base md:text-lg text-[var(--color-text-light-secondary)] mb-8 max-w-2xl mx-auto">
-          3,1 mln orzeczeń i przepisów. Opisz zagadnienie własnymi słowami — baza szuka po znaczeniu,
+          2,8 mln orzeczeń i przepisów. Opisz zagadnienie własnymi słowami — baza szuka po znaczeniu,
           nie tylko po słowach. Bezpłatnie, po zalogowaniu na konto.
         </p>
 

@@ -48,7 +48,7 @@ export default function PrzepisyHub() {
             <span className="flex-1">
               <span className="block font-semibold">Wyszukiwarka Danaco LEX</span>
               <span className="block text-sm text-[var(--color-text-secondary)]">
-                Opisz zagadnienie własnymi słowami — przeszukamy 3,1 mln orzeczeń, przepisy, komentarze i linie orzecznicze.
+                Opisz zagadnienie własnymi słowami — przeszukamy 2,8 mln orzeczeń, przepisy, komentarze i linie orzecznicze.
               </span>
             </span>
             <ArrowRight size={18} className="text-[var(--color-brand-primary)] shrink-0" aria-hidden="true" />

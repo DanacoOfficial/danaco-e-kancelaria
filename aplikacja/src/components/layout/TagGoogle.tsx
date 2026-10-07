@@ -1,25 +1,41 @@
 "use client";
 
 import Script from "next/script";
-import { SKRYPT_CONSENT_MODE } from "@/lib/consent-mode";
+import { useSyncExternalStore } from "react";
+import { SKRYPT_CONSENT_MODE, wartoscZgody, zgodaReklamowa } from "@/lib/consent-mode";
+import { ZDARZENIE_ZGODY } from "@/lib/zgoda-cookies";
+import { TAG_TYLKO_PO_ZGODZIE } from "@/lib/google-ads";
 
-// Tag Google Ads z Consent Mode v2: ładuje się na każdej stronie z domyślną odmową wszystkich zgód
-// (robot weryfikujący tag nie udziela zgody), a zgody podnosi i cofa pasek zgody (lib/consent-mode.ts).
+// Tag Google Ads z Consent Mode v2. Skrypt zgód (domyślna odmowa czterech zgód) jest zawsze; gtag.js ładuje się albo
+// dopiero po zgodzie reklamowej (tryb podstawowy, domyślny), albo od razu (tryb zaawansowany).
 
 interface TagGoogleProps {
   id: string;
 }
 
+function subskrybuj(powiadom: () => void): () => void {
+  window.addEventListener(ZDARZENIE_ZGODY, powiadom);
+  return () => window.removeEventListener(ZDARZENIE_ZGODY, powiadom);
+}
+
+const maZgode = () => zgodaReklamowa(wartoscZgody(document.cookie));
+
 export default function TagGoogle({ id }: TagGoogleProps) {
+  const zgoda = useSyncExternalStore(subskrybuj, maZgode, () => false);
+  const ladujTag = zgoda || !TAG_TYLKO_PO_ZGODZIE;
   return (
     <>
       <Script id="tag-google-zgoda" strategy="beforeInteractive" dangerouslySetInnerHTML={{ __html: SKRYPT_CONSENT_MODE }} />
-      <Script id="tag-google" strategy="afterInteractive" src={`https://www.googletagmanager.com/gtag/js?id=${id}`} />
-      <Script
-        id="tag-google-config"
-        strategy="afterInteractive"
-        dangerouslySetInnerHTML={{ __html: `gtag('js', new Date());\ngtag('config', '${id}');` }}
-      />
+      {ladujTag && (
+        <>
+          <Script id="tag-google" strategy="afterInteractive" src={`https://www.googletagmanager.com/gtag/js?id=${id}`} />
+          <Script
+            id="tag-google-config"
+            strategy="afterInteractive"
+            dangerouslySetInnerHTML={{ __html: `gtag('js', new Date());\ngtag('config', '${id}');` }}
+          />
+        </>
+      )}
     </>
   );
 }

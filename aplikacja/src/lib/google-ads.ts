@@ -5,6 +5,10 @@ import { wartoscZgody, zgodaReklamowa } from "@/lib/consent-mode";
 export const ID_GOOGLE_ADS_DOMYSLNY = "AW-18428421445";
 export const ID_GOOGLE_ADS = (process.env.NEXT_PUBLIC_GOOGLE_ADS_ID || ID_GOOGLE_ADS_DOMYSLNY).trim();
 
+// Tryb podstawowy (domyślny): gtag.js i pomiar ładują się dopiero po „Akceptuję wszystkie”, zgodnie z polityką prywatności
+// (narzędzia reklamowe tylko za zgodą). Zaawansowany: tag od pierwszej wizyty, bez cookies do czasu zgody, ale z pingami do Google.
+export const TAG_TYLKO_PO_ZGODZIE = (process.env.NEXT_PUBLIC_GOOGLE_ADS_TRYB || "podstawowy") !== "zaawansowany";
+
 export type RodzajKonwersji = "zgloszenie" | "koszyk" | "zakup" | "wynik";
 
 // Etykiety działań konwersji (Google Ads → Cele → Konwersje → Tag). Brak etykiety = zdarzenie idzie tylko pod nazwą.

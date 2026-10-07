@@ -40,7 +40,7 @@ describe("Podpis HMAC: wektor wspólny Worker ↔ most", () => {
 describe("POST /webhook (zdarzenie Stripe przekazane przez Next z podpisem HMAC)", () => {
   const zdarzenie = (sesja: string, sprawa: string) => JSON.stringify({
     type: "checkout.session.completed",
-    data: { object: { id: sesja, customer_email: "Klient@Example.com", metadata: { caseId: sprawa, planId: "pro" } } },
+    data: { object: { id: sesja, payment_status: "paid", customer_email: "Klient@Example.com", metadata: { caseId: sprawa, planId: "pro" } } },
   });
 
   it("bez nagłówków podpisu zwraca 401", async () => {

@@ -393,19 +393,20 @@ function PackageCard({ pkg }: { pkg: Package }) {
       <div className="flex items-center justify-between mb-4 pt-1">
         <span
           className={`text-sm font-black uppercase tracking-[0.18em] ${
-            isDark ? "text-[var(--color-brand-gold)]" : pkg.isPopular ? "text-[var(--color-brand-gold)]" : "text-[var(--color-brand-primary)]"
+            isDark ? "text-[var(--color-brand-gold)]" : pkg.isPopular ? "text-[var(--color-brand-gold-ink)]" : "text-[var(--color-brand-primary)]"
           }`}
         >
           {pkg.tier}
         </span>
         {/* Logo — wyraźnie widoczne */}
-        <span
-          className={`text-[13px] font-bold select-none ${isDark ? "opacity-55" : "opacity-60"}`}
-         
-        >
-          <span className={isDark ? "text-[var(--color-brand-400)]" : "text-[var(--color-brand-primary)]"}>e-kancelaria</span>
-          <span className="text-[var(--color-brand-gold)]">.app</span>
-        </span>
+        {isDark ? (
+          <span className="text-[13px] font-bold select-none opacity-55">
+            <span className="text-[var(--color-brand-400)]">e-kancelaria</span>
+            <span className="text-[var(--color-brand-gold)]">.app</span>
+          </span>
+        ) : (
+          <span className="text-[13px] font-bold select-none opacity-60 znak-marki" aria-hidden="true" />
+        )}
       </div>
 
       {/* ── Badges ── */}
@@ -416,7 +417,7 @@ function PackageCard({ pkg }: { pkg: Package }) {
           </span>
         )}
         {pkg.badge && (
-          <span className="text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-[var(--color-brand-gold)]/20 text-[var(--color-brand-gold)] border border-[var(--color-brand-gold)]/30">
+          <span className="text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-[var(--color-brand-gold)]/20 text-[var(--color-brand-gold-darker)] border border-[var(--color-brand-gold)]/30">
             {pkg.badge}
           </span>
         )}
@@ -452,7 +453,7 @@ function PackageCard({ pkg }: { pkg: Package }) {
       </div>
       <p className={`text-xs ${tm} mb-1.5`}>{pkg.subtitle}</p>
       <p className={`text-sm font-semibold pb-5 mb-5 border-b ${sep} ${
-        isDark || pkg.isPopular ? "text-[var(--color-brand-gold)]" : "text-[var(--color-brand-primary)]"
+        isDark ? "text-[var(--color-brand-gold)]" : pkg.isPopular ? "text-[var(--color-brand-gold-ink)]" : "text-[var(--color-brand-primary)]"
       }`}>
         {pkg.tagline}
       </p>
@@ -527,17 +528,14 @@ function AddonCard({ addon }: { addon: AddonDisplay }) {
       {/* Hover glow */}
       <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none bg-gradient-to-br from-[var(--color-brand-gold)]/5 via-transparent to-transparent" />
       {/* Logo w górnym prawym rogu */}
-      <div className="absolute top-4 right-5 text-[11px] font-bold opacity-30 select-none">
-        <span className="text-[var(--color-brand-primary)]">e-kancelaria</span>
-        <span className="text-[var(--color-brand-gold)]">.app</span>
-      </div>
+      <div className="absolute top-4 right-5 text-[11px] font-bold opacity-30 select-none znak-marki" aria-hidden="true" />
       {/* Header — tylko icon + nazwa, bez ceny */}
       <div className="flex items-start gap-3 mb-4">
         <div className="w-9 h-9 rounded-xl bg-[var(--color-brand-gold)]/10 flex items-center justify-center shrink-0 mt-0.5">
           <Icon size={16} className="text-[var(--color-brand-gold)]" />
         </div>
         <div>
-          <span className="text-[10px] font-bold uppercase tracking-widest text-[var(--color-brand-gold)]">
+          <span className="text-[10px] font-bold uppercase tracking-widest text-[var(--color-brand-gold-ink)]">
             {addon.label}
           </span>
           <h3
@@ -628,7 +626,7 @@ function ComparisonTable() {
                   <div className="flex flex-col items-center gap-2">
                     <span
                       className={`text-sm font-bold uppercase tracking-widest ${
-                        pkg.isPopular ? "text-[var(--color-brand-gold)]" : "text-[var(--color-text-light-muted)]"
+                        pkg.isPopular ? "text-[var(--color-gold-light)]" : "text-[var(--color-text-light-muted)]"
                       }`}
                     >
                       {pkg.tier}
@@ -638,7 +636,7 @@ function ComparisonTable() {
                         pkg.price === 0
                           ? "text-[var(--color-text-light-muted)]"
                           : pkg.isPopular || pkg.accent
-                          ? "text-[var(--color-brand-gold)]"
+                          ? "text-[var(--color-gold-light)]"
                           : "text-[var(--color-text-light)]"
                       }`}
                      
@@ -664,7 +662,7 @@ function ComparisonTable() {
             <tr key={`group-${group.label}`}>
               <td
                 colSpan={cols.length}
-                className={`pl-5 pb-2 text-[11px] font-bold uppercase tracking-widest text-[var(--color-brand-gold)] bg-[var(--color-bg-surface-2)] border-b border-[var(--color-border-subtle)] ${
+                className={`pl-5 pb-2 text-[11px] font-bold uppercase tracking-widest text-[var(--color-brand-gold-ink)] bg-[var(--color-bg-surface-2)] border-b border-[var(--color-border-subtle)] ${
                   gi === 0 ? "pt-5" : "pt-7"
                 }`}
               >
@@ -748,7 +746,7 @@ function ComparisonTable() {
                       pkg.isPopular
                         ? "bg-[var(--color-brand-gold-dark)] text-white hover:bg-[var(--color-brand-gold-hover)]"
                         : pkg.accent
-                        ? "bg-[var(--color-brand-gold)]/80 text-white hover:bg-[var(--color-brand-gold)]"
+                        ? "bg-[var(--color-brand-gold-darker)] text-white hover:bg-[var(--color-brand-gold-dark)]"
                         : "bg-white/10 border border-white/20 text-[var(--color-text-light-muted)] hover:border-[var(--color-brand-gold)]/50 hover:text-[var(--color-brand-gold)]"
                     }`}
                   >
@@ -851,42 +849,23 @@ export default function CennikPage() {
 
           <div className="relative mx-auto max-w-[var(--container-wide)] px-6">
             <div className="max-w-3xl">
-              <motion.div
-                className="flex items-center gap-3 mb-6"
-                initial={{ opacity: 0, y: 16 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.45 }}
-              >
-              </motion.div>
+              <div className="flex items-center gap-3 mb-6" />
 
-              <motion.h1
+              <h1
                 className="font-bold leading-[1.0] mb-5 text-[var(--color-text-light)]"
                 style={{ fontFamily: "var(--font-display)", fontSize: "clamp(3rem, 6vw, 5.5rem)" }}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.55, delay: 0.08 }}
               >
                 Wybierz pakiet{" "}
                 <br />
                 <span className="text-[var(--color-brand-gold)]">dopasowany do sprawy</span>
-              </motion.h1>
+              </h1>
 
-              <motion.p
-                className="text-lg text-[var(--color-text-light-secondary)] leading-relaxed mb-10 max-w-xl"
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.55, delay: 0.16 }}
-              >
+              <p className="text-lg text-[var(--color-text-light-secondary)] leading-relaxed mb-10 max-w-xl">
                 Pięć pakietów — od analizy sytuacji po Pakiet Sprawy z gotowym pismem i mapą na salę sądową.
                 Jednorazowa opłata. Bez subskrypcji.
-              </motion.p>
+              </p>
 
-              <motion.div
-                className="flex flex-wrap items-center gap-x-6 gap-y-3"
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.55, delay: 0.32 }}
-              >
+              <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
                 <Link
                   href="/zgloszenie"
                   className="inline-flex items-center gap-2 px-8 py-4 rounded-[var(--radius-button)] bg-[var(--color-brand-gold-dark)] text-white font-bold text-base hover:bg-[var(--color-brand-gold-hover)] transition-colors shadow-lg"
@@ -900,7 +879,7 @@ export default function CennikPage() {
                 >
                   Zobacz wszystkie pakiety ↓
                 </button>
-              </motion.div>
+              </div>
             </div>
           </div>
         </section>
@@ -972,7 +951,7 @@ export default function CennikPage() {
           <div className="mx-auto max-w-[var(--container-wide)] px-6">
             <div className="flex items-center gap-3 mb-4">
               <div className="w-10 h-px bg-[var(--color-brand-gold)]" />
-              <span className="text-sm font-semibold uppercase tracking-[0.1em] text-[var(--color-brand-gold)]">
+              <span className="text-sm font-semibold uppercase tracking-[0.1em] text-[var(--color-brand-gold-ink)]">
                 Pakiety główne
               </span>
             </div>
@@ -981,7 +960,7 @@ export default function CennikPage() {
                 className="text-5xl md:text-6xl font-bold leading-[1.05] max-w-2xl font-display mb-5"
               >
                 Porównaj pakiety{" "}
-                <span className="text-[var(--color-brand-gold)]">i wybierz zakres analizy</span>
+                <span className="text-[var(--color-brand-gold-ink)]">i wybierz zakres analizy</span>
               </h2>
               <p className="text-base text-[var(--color-text-secondary)] max-w-xl leading-relaxed">
                 Każdy pakiet to inny zakres analizy. Sprawdź, co zawiera — a jeśli nie wiesz, który wybrać, zapytaj asystenta. Dobierze optymalny wariant do Twojej sytuacji.
@@ -1017,7 +996,7 @@ export default function CennikPage() {
               <div className="flex-1 text-center sm:text-left">
                 <span className="font-bold text-[var(--color-text-primary)]">Rozbudowa analizy</span>
                 <span className="mx-2 text-[var(--color-text-muted)]">·</span>
-                <span className="font-bold text-[var(--color-brand-gold)]">149 zł</span>
+                <span className="font-bold text-[var(--color-brand-gold-ink)]">149 zł</span>
                 <span className="text-sm text-[var(--color-text-muted)]"> za rozszerzenie</span>
                 <p className="text-sm text-[var(--color-text-secondary)] mt-0.5">
                   Nowy dokument lub zmiana okoliczności — platforma aktualizuje wnioski bez zamawiania pełnej analizy od nowa.
@@ -1046,7 +1025,7 @@ export default function CennikPage() {
               <div className="lg:sticky lg:top-[136px] lg:self-start">
                 <div className="flex items-center gap-3 mb-5">
                   <div className="w-10 h-px bg-[var(--color-brand-gold)]" />
-                  <span className="text-sm font-semibold uppercase tracking-[0.1em] text-[var(--color-brand-gold)]">
+                  <span className="text-sm font-semibold uppercase tracking-[0.1em] text-[var(--color-brand-gold-ink)]">
                     Rozszerzenia
                   </span>
                 </div>
@@ -1055,7 +1034,7 @@ export default function CennikPage() {
                 >
                   Idź głębiej,{" "}
                   <br />
-                  <span className="text-[var(--color-brand-gold)]">gdy sprawa tego wymaga</span>
+                  <span className="text-[var(--color-brand-gold-ink)]">gdy sprawa tego wymaga</span>
                 </h2>
                 <p className="text-base text-[var(--color-text-secondary)] leading-relaxed mb-6">
                   Rozszerzenia dodajesz do wybranego pakietu w formularzu lub w e-mailu z wynikami analizy — bez konieczności nowego zlecenia.
@@ -1079,10 +1058,7 @@ export default function CennikPage() {
                 {/* Rozbudowa baner */}
                 <div className="relative p-6 rounded-2xl border border-[var(--color-brand-primary)]/20 bg-[var(--color-brand-primary)]/[0.04]">
                   {/* Logo w górnym prawym rogu */}
-                  <div className="absolute top-4 right-5 text-[11px] font-bold opacity-25 select-none">
-                    <span className="text-[var(--color-brand-primary)]">e-kancelaria</span>
-                    <span className="text-[var(--color-brand-gold)]">.app</span>
-                  </div>
+                  <div className="absolute top-4 right-5 text-[11px] font-bold opacity-25 select-none znak-marki" aria-hidden="true" />
                   <div className="flex items-start gap-3 mb-3">
                     <div className="w-9 h-9 rounded-xl bg-[var(--color-brand-primary)]/10 flex items-center justify-center shrink-0">
                       <RefreshCw size={16} className="text-[var(--color-brand-primary)]" />
@@ -1138,12 +1114,12 @@ export default function CennikPage() {
           <div className="mx-auto max-w-[var(--container-wide)] px-6">
             <div className="flex items-center gap-3 mb-4">
               <div className="w-10 h-px bg-[var(--color-brand-gold)]" />
-              <span className="text-sm font-semibold uppercase tracking-[0.1em] text-[var(--color-brand-gold)]">
+              <span className="text-sm font-semibold uppercase tracking-[0.1em] text-[var(--color-brand-gold-ink)]">
                 Zaufali nam
               </span>
             </div>
             <h2 className="text-4xl md:text-5xl font-bold font-display leading-[1.05] mb-10 max-w-2xl">
-              Co mówią <span className="text-[var(--color-brand-gold)]">klienci</span>
+              Co mówią <span className="text-[var(--color-brand-gold-ink)]">klienci</span>
             </h2>
 
             {/* Stats row */}
@@ -1193,10 +1169,7 @@ export default function CennikPage() {
                   className="group relative p-7 rounded-2xl bg-[var(--color-bg-surface)] border border-[var(--color-border-subtle)] flex flex-col transition-all duration-500 hover:shadow-xl hover:-translate-y-1 hover:border-[var(--color-brand-gold)]/40 overflow-hidden"
                 >
                   <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none bg-gradient-to-br from-[var(--color-brand-gold)]/5 via-transparent to-transparent" />
-                  <div className="absolute top-4 right-5 text-[10px] font-bold opacity-30 select-none pointer-events-none">
-                    <span className="text-[var(--color-brand-primary)]">e-kancelaria</span>
-                    <span className="text-[var(--color-brand-gold)]">.app</span>
-                  </div>
+                  <div className="absolute top-4 right-5 text-[10px] font-bold opacity-30 select-none pointer-events-none znak-marki" aria-hidden="true" />
                   <div className="relative text-5xl font-display text-[var(--color-brand-gold)]/30 leading-none mb-2">
                     &ldquo;
                   </div>
@@ -1224,7 +1197,7 @@ export default function CennikPage() {
           <div className="mx-auto max-w-[var(--container-wide)] px-6">
             <div className="flex items-center gap-3 mb-4">
               <div className="w-10 h-px bg-[var(--color-brand-gold)]" />
-              <span className="text-sm font-semibold uppercase tracking-[0.1em] text-[var(--color-brand-gold)]">
+              <span className="text-sm font-semibold uppercase tracking-[0.1em] text-[var(--color-brand-gold-ink)]">
                 Pakiet Premium
               </span>
             </div>
@@ -1234,7 +1207,7 @@ export default function CennikPage() {
               <div>
                 <h2 className="text-5xl md:text-6xl font-bold leading-[1.05] mb-5 font-display">
                   Konsultacja{" "}
-                  <span className="text-[var(--color-brand-gold)]">ekspercka</span>
+                  <span className="text-[var(--color-brand-gold-ink)]">ekspercka</span>
                 </h2>
                 <p className="text-xl text-[var(--color-text-secondary)] leading-relaxed mb-6">
                   Kiedy sprawa ma najwyższą stawkę — indywidualna analiza prawna
@@ -1281,7 +1254,7 @@ export default function CennikPage() {
                   </div>
 
                   <div className="mb-6">
-                    <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--color-brand-gold)] mb-2">
+                    <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--color-brand-gold-ink)] mb-2">
                       Pakiet indywidualny
                     </p>
                     <h3 className="text-3xl md:text-4xl font-bold mb-3 font-display">
@@ -1344,7 +1317,7 @@ export default function CennikPage() {
           <div className="mx-auto max-w-[var(--container-wide)] px-6">
             <div className="flex items-center gap-3 mb-4">
               <div className="w-10 h-px bg-[var(--color-brand-gold)]" />
-              <span className="text-sm font-semibold uppercase tracking-[0.1em] text-[var(--color-brand-gold)]">
+              <span className="text-sm font-semibold uppercase tracking-[0.1em] text-[var(--color-brand-gold-ink)]">
                 Porównanie pakietów
               </span>
             </div>
@@ -1353,7 +1326,7 @@ export default function CennikPage() {
                 className="text-5xl md:text-6xl font-bold leading-[1.05] max-w-2xl font-display mb-4"
               >
                 Co dokładnie{" "}
-                <span className="text-[var(--color-brand-gold)]">zawiera każdy pakiet</span>
+                <span className="text-[var(--color-brand-gold-ink)]">zawiera każdy pakiet</span>
               </h2>
               <p className="text-sm text-[var(--color-text-muted)] max-w-xl leading-relaxed">
                 Porównanie funkcji wszystkich pakietów. Na urządzeniach mobilnych tabela jest przewijana poziomo.
@@ -1369,7 +1342,7 @@ export default function CennikPage() {
 
             <div className="flex items-center gap-3 mb-10">
               <div className="w-10 h-px bg-[var(--color-brand-gold)]" />
-              <span className="text-sm font-semibold uppercase tracking-[0.1em] text-[var(--color-brand-gold)]">
+              <span className="text-sm font-semibold uppercase tracking-[0.1em] text-[var(--color-brand-gold-ink)]">
                 Szczegóły
               </span>
             </div>
@@ -1466,14 +1439,14 @@ export default function CennikPage() {
                   Icon: Download,
                   label: "Pismo procesowe PDF",
                   sub: "Edytowalny przed złożeniem w sądzie",
-                  color: "var(--color-brand-gold)",
+                  color: "var(--color-brand-gold-ink)",
                   badge: "Pro · Pakiet Sprawy",
                 },
                 {
                   Icon: Layers,
                   label: "Mapa sprawy + Karta kontrolna",
                   sub: "21 sekcji na salę sądową + terminy",
-                  color: "var(--color-brand-gold)",
+                  color: "var(--color-brand-gold-ink)",
                   badge: "Tylko Pakiet Sprawy",
                 },
               ].map(({ Icon, label, sub, color, badge }) => (
@@ -1526,7 +1499,7 @@ export default function CennikPage() {
               <div className="lg:sticky lg:top-[136px] lg:self-start">
                 <div className="flex items-center gap-3 mb-5">
                   <div className="w-10 h-px bg-[var(--color-brand-gold)]" />
-                  <span className="text-sm font-semibold uppercase tracking-[0.1em] text-[var(--color-brand-gold)]">
+                  <span className="text-sm font-semibold uppercase tracking-[0.1em] text-[var(--color-brand-gold-ink)]">
                     FAQ
                   </span>
                 </div>
@@ -1534,7 +1507,7 @@ export default function CennikPage() {
                   className="text-4xl md:text-5xl font-bold leading-[1.05] mb-5 font-display"
                 >
                   Najczęstsze pytania{" "}
-                  <span className="text-[var(--color-brand-gold)]">o cennik</span>
+                  <span className="text-[var(--color-brand-gold-ink)]">o cennik</span>
                 </h2>
                 <p className="text-base text-[var(--color-text-secondary)] leading-relaxed mb-6">
                   Brak odpowiedzi na Twoje pytanie? Napisz — odpiszemy w ciągu jednego dnia roboczego.

@@ -38,15 +38,17 @@ export default function CookieConsent() {
   if (!visible) return null;
 
   return (
-    <div className="fixed inset-0 z-[var(--z-modal)] flex items-end sm:items-center justify-center p-4">
-      {/* Backdrop */}
-      <div className="absolute inset-0 bg-black/40 backdrop-blur-sm animate-fade-in" />
-
-      {/* Popup */}
-      <div className="relative w-full max-w-lg bg-[var(--color-bg-surface)] rounded-2xl shadow-2xl animate-scale-in overflow-hidden">
+    // Pasek u dołu bez zaciemnienia strony: pełnoekranowe okno zasłaniało treść
+    // przy pierwszym wejściu z Google i pogarszało LCP na telefonie (07.10.2026).
+    <div className="fixed inset-x-0 bottom-0 z-[var(--z-modal)] flex justify-center p-3 sm:p-4 pointer-events-none">
+      <div
+        role="dialog"
+        aria-label="Zgoda na pliki cookies"
+        className="pointer-events-auto w-full max-w-2xl max-h-[80dvh] overflow-y-auto bg-[var(--color-bg-surface)] rounded-2xl border border-[var(--color-border-subtle)] shadow-2xl animate-fade-in"
+      >
         {/* Header */}
-        <div className="flex items-center gap-3 px-6 pt-6 pb-4">
-          <div className="w-10 h-10 rounded-xl bg-[var(--color-brand-gold-muted)] flex items-center justify-center">
+        <div className="flex items-center gap-3 px-5 pt-4 pb-2">
+          <div className="w-9 h-9 rounded-xl bg-[var(--color-brand-gold-muted)] flex items-center justify-center">
             <Cookie size={20} className="text-[var(--color-brand-gold)]" />
           </div>
           <div className="flex-1">
@@ -62,7 +64,7 @@ export default function CookieConsent() {
         </div>
 
         {/* Body */}
-        <div className="px-6 pb-4">
+        <div className="px-5 pb-3">
           <p className="text-sm text-[var(--color-text-secondary)] leading-relaxed">
             Używamy plików cookies niezbędnych do działania serwisu oraz
             opcjonalnych cookies analitycznych, które pomagają nam ulepszać
@@ -133,7 +135,7 @@ export default function CookieConsent() {
         </div>
 
         {/* Actions */}
-        <div className="flex gap-3 px-6 pb-6 pt-2">
+        <div className="flex gap-3 px-5 pb-4 pt-1">
           <button
             onClick={() => accept(false)}
             className="flex-1 px-5 py-2.5 rounded-[var(--radius-button)] border border-[var(--color-border-default)] text-sm font-medium hover:bg-[var(--color-bg-surface-2)] transition-colors"

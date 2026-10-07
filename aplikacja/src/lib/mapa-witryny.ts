@@ -28,7 +28,6 @@ export async function segmentMapy(id: Promise<number> | number): Promise<Metadat
       { url: `${BASE}/uslugi`,            lastModified: dataStrony("/uslugi"), changeFrequency: "weekly",  priority: 0.9 },
       { url: `${BASE}/przyklad-analizy`,  lastModified: dataStrony("/przyklad-analizy"), changeFrequency: "monthly", priority: 0.9 },
       { url: `${BASE}/zgloszenie`,        lastModified: dataStrony("/zgloszenie"), changeFrequency: "monthly", priority: 0.9 },
-      { url: `${BASE}/wkrotce`,           lastModified: dataStrony("/wkrotce"), changeFrequency: "monthly", priority: 0.7 },
       { url: `${BASE}/legal-atlas`,       lastModified: dataStrony("/legal-atlas"), changeFrequency: "weekly",  priority: 0.95 },
       { url: `${BASE}/instytucje`,        lastModified: dataStrony("/instytucje"), changeFrequency: "monthly", priority: 0.8 },
       { url: `${BASE}/pro-bono`,          lastModified: dataStrony("/pro-bono"), changeFrequency: "monthly", priority: 0.85 },

@@ -50,11 +50,22 @@ e-kancelaria.app {
 	# Stare adresy grafik, o które nadal pyta Googlebot (404 w dzienniku 01-02.10.2026).
 	redir /logo.png /logo-512.png permanent
 	redir /opengraph-image /opengraph-image.png permanent
+	# Most czeka na silnik do MOST_LIMIT_CZASU (7200 s, z kolejką); krótszy limit bramy zwracał 504 z pustym ciałem.
 	handle /silnik/* {
 		reverse_proxy 127.0.0.1:3100 {
 			transport http {
-				read_timeout 660s
+				read_timeout 7260s
 			}
+		}
+	}
+	handle_errors {
+		@silnik path /silnik/*
+		handle @silnik {
+			header Content-Type "application/json; charset=utf-8"
+			respond `{"ok": false, "kod": "brama_{err.status_code}"}` {err.status_code}
+		}
+		handle {
+			respond {err.status_code}
 		}
 	}
 	handle {

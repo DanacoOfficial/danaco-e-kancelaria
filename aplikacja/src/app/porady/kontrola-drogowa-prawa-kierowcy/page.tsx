@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
+import PrzepisyPoradnika from "@/components/seo/PrzepisyPoradnika";
 import { breadcrumbSchema } from "@/lib/schema";
 import SekcjaFaq from "@/components/seo/SekcjaFaq";
 
@@ -468,6 +469,7 @@ export default function KontrolaDrogowaPage() {
         </article>
         <SekcjaFaq pytania={faqSchema.mainEntity} />
       </main>
+      <PrzepisyPoradnika slug="kontrola-drogowa-prawa-kierowcy" />
       <Footer />
     </>
   );

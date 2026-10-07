@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
+import PrzepisyPoradnika from "@/components/seo/PrzepisyPoradnika";
 import ZastrzezeniePrawne from "@/components/ZastrzezeniePrawne";
 import { breadcrumbSchema } from "@/lib/schema";
 import PomocPrawnaWMiescie from "@/components/seo/PomocPrawnaWMiescie";
@@ -839,6 +840,7 @@ export default function SprawaSpadkowaPolskoNiemieckaPage() {
         <PomocPrawnaWMiescie kategoria="spadki" />
       </main>
       <ZastrzezeniePrawne />
+      <PrzepisyPoradnika slug="sprawa-spadkowa-polsko-niemiecka-2026" />
       <Footer />
     </>
   );

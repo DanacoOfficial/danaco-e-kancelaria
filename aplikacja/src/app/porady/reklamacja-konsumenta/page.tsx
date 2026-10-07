@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
+import PrzepisyPoradnika from "@/components/seo/PrzepisyPoradnika";
 import ZastrzezeniePrawne from "@/components/ZastrzezeniePrawne";
 import { breadcrumbSchema } from "@/lib/schema";
 
@@ -1168,6 +1169,7 @@ export default function ReklamacjaKonsumentaPage() {
 
       </main>
       <ZastrzezeniePrawne />
+      <PrzepisyPoradnika slug="reklamacja-konsumenta" />
       <Footer />
     </>
   );

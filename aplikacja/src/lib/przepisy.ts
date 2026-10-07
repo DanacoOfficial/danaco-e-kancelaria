@@ -48,6 +48,33 @@ export async function pobierzArtykul(akt: string, numer: string): Promise<TrescA
   return wolaj<TrescArtykulu>("artykul", { akt, jednostka: numer }, LIMIT_SZYBKI_MS);
 }
 
+/** Błąd zaplecza (most lub baza nie odpowiedziały) — odróżniony od braku przepisu. */
+export class BladZapleczaPrzepisow extends Error {}
+
+/**
+ * Jak pobierzArtykul, ale awaria zaplecza rzuca wyjątek zamiast dawać null.
+ * Strona artykułu nie może wtedy odpowiedzieć 404: Googlebot usunąłby ją z indeksu.
+ */
+export async function pobierzArtykulScisle(akt: string, numer: string): Promise<TrescArtykulu> {
+  for (let proba = 1; ; proba++) {
+    try {
+      const res = await fetch(`${MOST}/artykul`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ akt, jednostka: numer }),
+        signal: AbortSignal.timeout(LIMIT_SZYBKI_MS),
+        next: { revalidate: 86400 },
+      });
+      if (!res.ok) throw new BladZapleczaPrzepisow(`most przepisów: ${res.status}`);
+      const koperta = (await res.json()) as OdpowiedzMostu<TrescArtykulu>;
+      if (!koperta.ok || !koperta.dane) throw new BladZapleczaPrzepisow(`most przepisów: ${koperta.kod ?? "brak danych"}`);
+      return koperta.dane;
+    } catch (blad) {
+      if (proba >= 2) throw blad instanceof BladZapleczaPrzepisow ? blad : new BladZapleczaPrzepisow(String(blad));
+    }
+  }
+}
+
 // Metryka aktu (stan prawny, publikator, wejście w życie) zmienia się przy
 // nowelizacji, nie przy każdym wyszukiwaniu. Krótka pamięć w procesie zdejmuje
 // z bazy jedno zapytanie na akt na każdą kartę wyników — przy 12 trafieniach

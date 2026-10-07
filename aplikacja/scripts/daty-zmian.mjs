@@ -23,6 +23,8 @@ const TAG_ZRODLA = git("tag", "-l", "zrodlo/aplikacja-*").split("\n")[0];
 function dataCommitu(...pliki) {
   const istniejace = pliki.filter((p) => existsSync(path.join(APP, p)));
   if (!istniejace.length) return null;
+  // Zmiana jeszcze niezatwierdzona (budowa z drzewa roboczego) ma datę budowy, nie ostatniego commitu.
+  if (git("status", "--porcelain", "--", ...istniejace)) return new Date().toISOString().slice(0, 10);
   const po = git("log", "-1", "--no-merges", "--format=%cs", "--", ...istniejace);
   const przed = TAG_ZRODLA ? git("log", "-1", "--format=%cs", TAG_ZRODLA, "--", ...istniejace.map((p) => `:(top)${p}`)) : "";
   return [po, przed].filter(Boolean).sort().pop() || null;

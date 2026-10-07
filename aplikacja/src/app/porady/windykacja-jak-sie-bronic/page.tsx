@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
+import PrzepisyPoradnika from "@/components/seo/PrzepisyPoradnika";
 import ZastrzezeniePrawne from "@/components/ZastrzezeniePrawne";
 import { breadcrumbSchema } from "@/lib/schema";
 import PomocPrawnaWMiescie from "@/components/seo/PomocPrawnaWMiescie";
@@ -1119,6 +1120,7 @@ export default function WindykacjaJakSieBronicPage() {
         <SekcjaFaq pytania={faqSchema.mainEntity} />
       </main>
       <ZastrzezeniePrawne />
+      <PrzepisyPoradnika slug="windykacja-jak-sie-bronic" />
       <Footer />
     </>
   );

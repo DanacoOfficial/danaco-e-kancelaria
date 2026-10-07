@@ -1,4 +1,5 @@
-import { appendFile, mkdir } from "fs/promises";
+import { readFileSync } from "fs";
+import { appendFile, mkdir, writeFile } from "fs/promises";
 import { dirname } from "path";
 
 /**
@@ -84,6 +85,44 @@ const licznikiDzienne: Record<NazwaUslugi, Map<string, { dzien: string; ile: num
   analiza: new Map(),
 };
 
+// Liczniki dobowe przeżywają restart usługi (07.10.2026: zerowały się przy każdym wydaniu).
+const PLIK_LICZNIKOW = process.env.LICZNIKI_AI_PLIK || "/var/lib/ekancelaria/liczniki-ai.json";
+let zapisZaplanowany = false;
+
+function wczytajLicznikiDzienne(): void {
+  try {
+    const dzien = new Date().toISOString().slice(0, 10);
+    const dane = JSON.parse(readFileSync(PLIK_LICZNIKOW, "utf-8")) as
+      { dzien?: string } & Partial<Record<NazwaUslugi, Record<string, number>>>;
+    if (dane.dzien !== dzien) return;
+    for (const nazwa of ["wyszukiwarka", "analiza"] as NazwaUslugi[]) {
+      for (const [klucz, ile] of Object.entries(dane[nazwa] || {})) {
+        licznikiDzienne[nazwa].set(klucz, { dzien, ile: Number(ile) || 0 });
+      }
+    }
+  } catch {
+    // Brak pliku albo uszkodzony: liczymy od zera.
+  }
+}
+wczytajLicznikiDzienne();
+
+function zaplanujZapisLicznikow(): void {
+  if (zapisZaplanowany) return;
+  zapisZaplanowany = true;
+  const zegar = setTimeout(() => {
+    zapisZaplanowany = false;
+    const dzien = new Date().toISOString().slice(0, 10);
+    const dane: Record<string, unknown> = { dzien };
+    for (const nazwa of ["wyszukiwarka", "analiza"] as NazwaUslugi[]) {
+      dane[nazwa] = Object.fromEntries(
+        [...licznikiDzienne[nazwa]].filter(([, v]) => v.dzien === dzien).map(([k, v]) => [k, v.ile]),
+      );
+    }
+    writeFile(PLIK_LICZNIKOW, JSON.stringify(dane), "utf-8").catch(() => {});
+  }, 2_000);
+  zegar.unref?.();
+}
+
 /** Zużycie w bieżącym oknie i w dobie — do dziennika i do decyzji o odmowie. */
 export interface StanLicznika {
   wOknie: number;
@@ -110,6 +149,7 @@ export function policzWywolanie(usluga: Usluga, klucz: string): StanLicznika {
   }
   stan.ile += 1;
   mapaD.set(klucz, stan);
+  zaplanujZapisLicznikow();
 
   if (mapa.size > 5000) {
     for (const [k, v] of mapa) if (v.every((t) => teraz - t > usluga.oknoMs)) mapa.delete(k);

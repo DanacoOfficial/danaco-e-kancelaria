@@ -5,16 +5,24 @@ import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import {
   wpisPoSlugu,
+  znajdzAkt,
   czyArtykulIndeksowany,
   jednostkaZSegmentu,
   segmentJednostki,
   jednostkaCzytelnie,
   oznaczenieCzytelne,
 } from "@/data/przepisy";
-import { pobierzArtykul, pobierzMetryke } from "@/lib/przepisy";
+import { pobierzArtykulScisle, pobierzMetryke } from "@/lib/przepisy";
+import { poradnikiArtykulu } from "@/data/przepisy-porad";
 import { breadcrumbSchema, jsonLdString } from "@/lib/schema";
 
-export const dynamic = "force-dynamic";
+// ISR jak strona aktu: Googlebot dostaje stronę z pamięci, a nie zależy przy każdej
+// wizycie od mostu. Awaria zaplecza rzuca błąd (5xx), nigdy notFound (07.10.2026).
+export const revalidate = 86400;
+
+export function generateStaticParams() {
+  return [];
+}
 
 export async function generateMetadata({ params }: { params: Promise<{ akt: string; artykul: string }> }): Promise<Metadata> {
   const { akt, artykul } = await params;
@@ -54,10 +62,13 @@ export default async function StronaArtykulu({ params }: { params: Promise<{ akt
   const kanon = n.includes("(") ? n.replace(/\((\w+)\)/g, "^$1") : null;
   const czytelny = jednostkaCzytelnie(n, kanon);
   const [art, metryka] = await Promise.all([
-    pobierzArtykul(w.kluczBazy, n),
+    pobierzArtykulScisle(w.kluczBazy, n),
     pobierzMetryke(w.kluczBazy),
   ]);
-  if (!art || !art.znaleziono) notFound();
+  if (!art.znaleziono) notFound();
+  const aktJawny = znajdzAkt(w.slug);
+  const sasiednie = (aktJawny?.artykuly ?? []).filter((x) => x !== n);
+  const poradniki = poradnikiArtykulu(w.slug, n);
 
   const ldjson = {
     "@context": "https://schema.org", "@type": "Legislation",
@@ -111,6 +122,34 @@ export default async function StronaArtykulu({ params }: { params: Promise<{ akt
               Zamów analizę — od 149 zł
             </Link>
           </div>
+          {poradniki.length > 0 && (
+            <section className="mt-10">
+              <h2 className="text-lg font-semibold mb-3">Poradniki, w których omawiamy ten przepis</h2>
+              <ul className="grid gap-2 sm:grid-cols-2">
+                {poradniki.map((p) => (
+                  <li key={p.slug}>
+                    <Link href={`/porady/${p.slug}`} className="block rounded-xl border border-[var(--color-border)] p-3.5 text-sm font-medium text-[var(--color-brand-primary)] hover:border-[var(--color-brand-gold)] transition-colors h-full">
+                      {p.tytul}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+          {sasiednie.length > 0 && (
+            <nav aria-label={`Inne artykuły ${w.nazwaDopelniacz}`} className="mt-10">
+              <h2 className="text-lg font-semibold mb-3">Inne artykuły {w.nazwaDopelniacz}</h2>
+              <ul className="flex flex-wrap gap-2">
+                {sasiednie.map((x) => (
+                  <li key={x}>
+                    <Link href={`/przepisy/${w.slug}/${segmentJednostki(x)}`} className="inline-block rounded-full border border-[var(--color-border)] px-3.5 py-1.5 text-sm hover:border-[var(--color-brand-gold)] transition-colors">
+                      Art. {x} {w.skrot}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          )}
           <p className="text-xs text-[var(--color-text-muted)] mt-6">
             Treść ma charakter informacyjny i nie zastępuje porady prawnej.
           </p>

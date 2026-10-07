@@ -600,7 +600,7 @@ function ComparisonTable() {
   return (
     /* kontener przewijalny — max 520px wysokości, scroll pionowy + poziomy */
     <div
-      className="overflow-auto rounded-2xl border border-[var(--color-border-subtle)] shadow-md"
+      className="relative overflow-auto rounded-2xl border border-[var(--color-border-subtle)] shadow-md"
       style={{ maxHeight: "520px" }}
     >
       <table className="w-full min-w-[820px] border-collapse">

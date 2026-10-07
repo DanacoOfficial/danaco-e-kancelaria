@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
+import PrzepisyPoradnika from "@/components/seo/PrzepisyPoradnika";
 import ZastrzezeniePrawne from "@/components/ZastrzezeniePrawne";
 import { breadcrumbSchema } from "@/lib/schema";
 import PomocPrawnaWMiescie from "@/components/seo/PomocPrawnaWMiescie";
@@ -1297,6 +1298,7 @@ export default function AnalizaUmowyOnlinePage() {
         <PomocPrawnaWMiescie kategoria="pisma-procesowe" />
       </main>
       <ZastrzezeniePrawne />
+      <PrzepisyPoradnika slug="analiza-umowy-online" />
       <Footer />
     </>
   );

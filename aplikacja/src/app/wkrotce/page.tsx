@@ -10,6 +10,8 @@ export const metadata: Metadata = {
   description:
     "Cztery inicjatywy e-kancelaria.app: LexArena (symulator rozprawy AI), Legal Atlas (mapa ryzyk), Pro Bono Layer (darmowa pomoc), Biblioteka Precedensów.",
   alternates: { canonical: "https://e-kancelaria.app/wkrotce" },
+  // Strona zapowiedzi bez własnej treści — poza indeksem i mapą witryny (07.10.2026).
+  robots: { index: false, follow: true },
   openGraph: {
     images: [{ url: "https://e-kancelaria.app/og-image.png", width: 1200, height: 630 }],
     title: "Już wkrótce — roadmap e-kancelaria.app",

@@ -354,7 +354,7 @@ export default async function CityTopicPage({ params }: PageProps) {
                     </tr>
                     <tr>
                       <td className="px-5 py-3">
-                        Pakiet Sprawy — kompletna obsługa z orzecznictwem SN/SA
+                        Kompleksowa pomoc — analiza, strategia, pismo i orzecznictwo SN/SA
                       </td>
                       <td className="px-5 py-3 text-right font-semibold">549 zł</td>
                     </tr>

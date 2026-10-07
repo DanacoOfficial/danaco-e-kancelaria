@@ -9,6 +9,7 @@ import { adresAdministratora } from "@/lib/admin";
 import UnsubscribeButton from "./UnsubscribeButton";
 import FormularzProfilu, { type DaneProfilu } from "./FormularzProfilu";
 import DaneKonta from "./DaneKonta";
+import { BASE_PLANS, PREMIUM_PLAN } from "@/data/plans";
 
 export const dynamic = "force-dynamic";
 
@@ -59,13 +60,10 @@ const CATEGORY_LABELS: Record<string, string> = {
   "inne": "Inne",
 };
 
+// Nazwy pakietow z jednego zrodla (data/plans.ts), jak w kreatorze i na kasie.
 const PLAN_LABELS: Record<string, string> = {
   demo: "Demo",
-  basic: "Analiza",
-  standard: "Analiza + Strategia",
-  pro: "Analiza + Pismo",
-  enterprise: "Pismo + Strategia",
-  "pakiet-sprawy": "Pakiet Sprawy",
+  ...Object.fromEntries([...BASE_PLANS, PREMIUM_PLAN].map((p) => [p.id, p.name])),
 };
 
 const STATUS_LABELS: Record<string, { label: string; color: string }> = {

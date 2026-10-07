@@ -6,15 +6,19 @@ import { kwotaZamowienia } from "@/lib/pricing";
 export const runtime = "nodejs";
 
 
+interface OdpowiedzWorkera {
+  anulujSubskrypcje?: string;
+}
+
 /**
- * Przekazanie zdarzenia Stripe do Workera podpisem HMAC. Zwraca `true`, gdy
- * Worker potwierdził przyjęcie. Trzy próby z narastającą przerwą.
+ * Przekazanie zdarzenia Stripe do Workera podpisem HMAC. Zwraca treść odpowiedzi, gdy
+ * Worker potwierdził przyjęcie, albo `null`. Trzy próby z narastającą przerwą.
  */
-async function przekazDoWorkera(ladunek: string, typ: string): Promise<boolean> {
+async function przekazDoWorkera(ladunek: string, typ: string): Promise<OdpowiedzWorkera | null> {
   const workerSecret = process.env.WORKER_SECRET;
   if (!workerSecret) {
     console.error("Webhook: brak WORKER_SECRET — zdarzenie", typ);
-    return false;
+    return null;
   }
   const workerUrl = process.env.WORKER_URL || "https://api.e-kancelaria.app";
   for (let proba = 1; proba <= 3; proba++) {
@@ -36,12 +40,43 @@ async function przekazDoWorkera(ladunek: string, typ: string): Promise<boolean> 
         signal: kontroler.signal,
       });
       clearTimeout(zegar);
-      if (res.ok) return true;
+      if (res.ok) return ((await res.json().catch(() => ({}))) ?? {}) as OdpowiedzWorkera;
       console.error(`Webhook ${typ}: Worker odpowiedział ${res.status} (próba ${proba}/3)`);
     } catch (blad) {
       console.error(`Webhook ${typ}: przekazanie nieudane (próba ${proba}/3)`, blad);
     }
     if (proba < 3) await new Promise((r) => setTimeout(r, proba * 1000));
+  }
+  return null;
+}
+
+const ID_SUBSKRYPCJI = /^sub_[A-Za-z0-9]+$/;
+
+/**
+ * Anulowanie subskrypcji ze skutkiem natychmiastowym po pełnym zwrocie płatności za abonament
+ * (wskazanie z Workera). Subskrypcja już anulowana liczy się jako sukces, więc ponowienie jest bezpieczne.
+ */
+async function anulujSubskrypcje(id: string): Promise<boolean> {
+  const klucz = process.env.STRIPE_SECRET_KEY;
+  if (!klucz || !ID_SUBSKRYPCJI.test(id)) {
+    console.error(`Webhook: nie można anulować subskrypcji ${id} — brak STRIPE_SECRET_KEY albo błędny identyfikator`);
+    return false;
+  }
+  const adres = `https://api.stripe.com/v1/subscriptions/${encodeURIComponent(id)}`;
+  const naglowki = { Authorization: `Bearer ${klucz}` };
+  try {
+    const res = await fetch(adres, {
+      method: "DELETE",
+      headers: naglowki,
+      signal: AbortSignal.timeout(10_000),
+    });
+    if (res.ok) return true;
+    const stan = await fetch(adres, { headers: naglowki, signal: AbortSignal.timeout(10_000) });
+    const sub = (await stan.json().catch(() => ({}))) as { status?: string };
+    if (stan.ok && sub.status === "canceled") return true;
+    console.error(`Webhook: Stripe nie anulował subskrypcji ${id} (HTTP ${res.status})`);
+  } catch (blad) {
+    console.error(`Webhook: anulowanie subskrypcji ${id} nieudane`, blad);
   }
   return false;
 }
@@ -93,6 +128,13 @@ export async function POST(request: NextRequest) {
     const przekazane = await przekazDoWorkera(body, event.type);
     if (!przekazane) {
       return NextResponse.json({ error: "Nie przekazano do systemu analiz" }, { status: 502 });
+    }
+    // Pełny zwrot za abonament: Worker wygasił dostęp, subskrypcję w Stripe kończy witryna.
+    // Niepowodzenie → 502, Stripe ponowi dostawę, a Worker wskaże tę samą subskrypcję.
+    if (event.type === "charge.refunded" && przekazane.anulujSubskrypcje) {
+      if (!(await anulujSubskrypcje(przekazane.anulujSubskrypcje))) {
+        return NextResponse.json({ error: "Nie anulowano subskrypcji" }, { status: 502 });
+      }
     }
     return NextResponse.json({ received: true });
   }

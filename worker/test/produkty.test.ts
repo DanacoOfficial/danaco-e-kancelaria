@@ -455,14 +455,60 @@ describe("Webhook Stripe: faktury i subskrypcje abonamentu", () => {
     expect(rodzajePoczty(db)).toEqual(["abonament-zakonczony"]);
   });
 
-  it("zwrot płatności abonamentu (po fakturze): alert z uwagą o decyzji obsługi, abonament nieanulowany", async () => {
+  it("pełny zwrot płatności abonamentu: abonament zakończony, klucze API unieważnione, mail i alert, subskrypcja do anulowania", async () => {
     const { db } = await aktywny();
     atrapaFetch();
+    const aid = wiersz<{ id: string }>(db, "SELECT id FROM abonamenty").id;
+    db.surowa.prepare("INSERT INTO abonamenty_klucze (id, abonament_id, prefiks, skrot, created_at) VALUES ('k1', ?, 'ek_live_abcd', 'skrot', ?)").run(aid, Date.now());
     await webhook(zdarzenie("invoice.paid", { id: "in_5", subscription: "sub_1", payment_intent: "pi_5", amount_paid: 4_900 }), db);
     db.surowa.prepare("DELETE FROM poczta_dziennik").run();
-    await webhook(zdarzenie("charge.refunded", { id: "ch_1", payment_intent: "pi_5", invoice: "in_5", amount: 4_900, amount_refunded: 4_900, refunded: true }), db);
-    expect(rodzajePoczty(db)).toEqual(["alert-operatora"]);
+    const odp = await webhook(zdarzenie("charge.refunded", { id: "ch_1", payment_intent: "pi_5", invoice: "in_5", amount: 4_900, amount_refunded: 4_900, refunded: true }), db);
+    expect(await odp.json()).toMatchObject({ ok: true, anulujSubskrypcje: "sub_1" });
+    expect(stan(db).status).toBe("zakonczony");
+    expect(wiersz<{ zakonczono_at: number | null }>(db, "SELECT zakonczono_at FROM abonamenty").zakonczono_at).not.toBeNull();
+    expect(wiersz<{ uniewazniono_at: number | null }>(db, "SELECT uniewazniono_at FROM abonamenty_klucze").uniewazniono_at).not.toBeNull();
+    expect(rodzajePoczty(db)).toEqual(["abonament-zakonczony", "alert-operatora"]);
+  });
+
+  it("pełny zwrot abonamentu: ponowiona dostawa wskazuje subskrypcję ponownie, bez drugiego maila; późniejsze subscription.deleted nic nie dubluje", async () => {
+    const { db } = await aktywny();
+    atrapaFetch();
+    await webhook(zdarzenie("invoice.paid", { id: "in_6", subscription: "sub_1", payment_intent: "pi_6", amount_paid: 4_900 }), db);
+    db.surowa.prepare("DELETE FROM poczta_dziennik").run();
+    const zd = zdarzenie("charge.refunded", { id: "ch_6", payment_intent: "pi_6", amount: 4_900, amount_refunded: 4_900, refunded: true });
+    await webhook(zd, db);
+    const powtorka = await webhook(zd, db);
+    expect(await powtorka.json()).toMatchObject({ powtorka: true, anulujSubskrypcje: "sub_1" });
+    const inna = await webhook(zdarzenie("charge.refunded", { id: "ch_6", payment_intent: "pi_6", amount: 4_900, amount_refunded: 4_900, refunded: true }), db);
+    expect(await inna.json()).toMatchObject({ anulujSubskrypcje: "sub_1" });
+    await webhook(zdarzenie("customer.subscription.deleted", { id: "sub_1" }), db);
+    expect(stan(db).status).toBe("zakonczony");
+    expect(rodzajePoczty(db)).toEqual(["abonament-zakonczony", "alert-operatora", "alert-operatora"]);
+  });
+
+  it("częściowy zwrot abonamentu: dostęp bez zmian, tylko alert, bez anulowania subskrypcji", async () => {
+    const { db } = await aktywny();
+    atrapaFetch();
+    await webhook(zdarzenie("invoice.paid", { id: "in_7", subscription: "sub_1", payment_intent: "pi_7", amount_paid: 4_900 }), db);
+    db.surowa.prepare("DELETE FROM poczta_dziennik").run();
+    const odp = await webhook(zdarzenie("charge.refunded", { id: "ch_7", payment_intent: "pi_7", amount: 4_900, amount_refunded: 900, refunded: false }), db);
+    const tresc = await odp.json() as Record<string, unknown>;
+    expect(tresc.anulujSubskrypcje).toBeUndefined();
     expect(stan(db).status).toBe("aktywny");
+    expect(rodzajePoczty(db)).toEqual(["alert-operatora"]);
+  });
+
+  it("pełny zwrot Pakietu rodzinnego wskazany przez klienta Stripe także kończy abonament", async () => {
+    const db = bazaD1();
+    ustawCene(db, "pakiet-rodzinny", 9_900, "pln");
+    const { tresc } = await zamow(db, "pakiet-rodzinny", "rodzina@example.com");
+    atrapaFetch();
+    await webhook(sesja(tresc.zamowienieId as string, "pakiet-rodzinny", { amount_total: 9_900, currency: "pln", customer: "cus_r", subscription: "sub_r" }), db);
+    db.surowa.prepare("DELETE FROM poczta_dziennik").run();
+    const odp = await webhook(zdarzenie("charge.refunded", { id: "ch_r", customer: "cus_r", payment_intent: "pi_r", amount: 9_900, amount_refunded: 9_900, refunded: true }), db);
+    expect(await odp.json()).toMatchObject({ anulujSubskrypcje: "sub_r" });
+    expect(stan(db).status).toBe("zakonczony");
+    expect(rodzajePoczty(db)).toEqual(["abonament-zakonczony", "alert-operatora"]);
   });
 
   it("faktura pierwszej płatności dostarczona przed sesją Checkout jest zapisana, a późniejszy zwrot trafia do zamówienia", async () => {
@@ -479,7 +525,7 @@ describe("Webhook Stripe: faktury i subskrypcje abonamentu", () => {
     await webhook(sesja(id, "b2b-starter"), db);
     db.surowa.prepare("DELETE FROM poczta_dziennik").run();
     await webhook(zdarzenie("charge.refunded", { id: "ch_p", payment_intent: "pi_pierwsza", invoice: "in_pierwsza", amount: 4_900, amount_refunded: 4_900, refunded: true }), db);
-    expect(rodzajePoczty(db)).toEqual(["alert-operatora"]);
+    expect(rodzajePoczty(db)).toEqual(["abonament-zakonczony", "alert-operatora"]);
     expect(wiersz<{ platnosc: string }>(db, "SELECT platnosc FROM zamowienia_produktow WHERE id = ?", id).platnosc).toBe("zwrocona");
   });
 
@@ -503,9 +549,23 @@ describe("Webhook Stripe: faktury i subskrypcje abonamentu", () => {
     const { tresc } = await zamow(db, "lexarena-solo", "ola@example.com");
     atrapaFetch();
     await webhook(sesja(tresc.zamowienieId as string, "lexarena-solo", { subscription: null, amount_total: 79_900, currency: "pln", payment_intent: "pi_l" }), db);
-    await webhook(zdarzenie("charge.refunded", { id: "ch_l", payment_intent: "pi_l", amount: 79_900, amount_refunded: 79_900, refunded: true }), db);
+    const odp = await webhook(zdarzenie("charge.refunded", { id: "ch_l", payment_intent: "pi_l", amount: 79_900, amount_refunded: 79_900, refunded: true }), db);
+    expect((await odp.json() as Record<string, unknown>).anulujSubskrypcje).toBeUndefined();
     expect(wiersz(db, "SELECT status, platnosc FROM zamowienia_produktow")).toMatchObject({ status: "zwrocone", platnosc: "zwrocona" });
     expect(wiersz<{ dostep_do: number }>(db, "SELECT dostep_do FROM lexarena_dostepy").dostep_do).toBeLessThanOrEqual(Date.now());
+  });
+
+  it("częściowy zwrot za LexArena nie skraca dostępu, tylko alarmuje obsługę", async () => {
+    const db = bazaD1();
+    const { tresc } = await zamow(db, "lexarena-solo", "ola@example.com");
+    atrapaFetch();
+    await webhook(sesja(tresc.zamowienieId as string, "lexarena-solo", { subscription: null, amount_total: 79_900, currency: "pln", payment_intent: "pi_lc" }), db);
+    const przed = wiersz<{ dostep_do: number }>(db, "SELECT dostep_do FROM lexarena_dostepy").dostep_do;
+    db.surowa.prepare("DELETE FROM poczta_dziennik").run();
+    await webhook(zdarzenie("charge.refunded", { id: "ch_lc", payment_intent: "pi_lc", amount: 79_900, amount_refunded: 10_000, refunded: false }), db);
+    expect(wiersz<{ dostep_do: number }>(db, "SELECT dostep_do FROM lexarena_dostepy").dostep_do).toBe(przed);
+    expect(wiersz(db, "SELECT status, platnosc FROM zamowienia_produktow")).toMatchObject({ status: "oplacone", platnosc: "zwrocona_czesciowo" });
+    expect(rodzajePoczty(db)).toEqual(["alert-operatora"]);
   });
 
   it("spór płatności za produkt oznacza zamówienie i alarmuje obsługę", async () => {

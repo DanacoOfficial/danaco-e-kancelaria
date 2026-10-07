@@ -13,6 +13,7 @@ import { planDozwolony, produktDokupienia, dodatkiZMetadanych, dozwoloneDodatki 
 import { przyjmijKonsultacje, PAKIET_KONSULTACJI } from "./zamowienia";
 import {
   obsluzPlatnoscProduktu, obsluzSesjeProduktu, obsluzZdarzenieAbonamentu, platnoscNieudanaProduktu,
+  subskrypcjaDoAnulowania,
 } from "./produkty";
 import { zapiszZdarzenie, blad as bladDziennika } from "../lib/dziennik";
 import { sqlLicznikOplaconych } from "../lib/platnosc";
@@ -112,7 +113,11 @@ export async function handleWebhook(request: Request, env: Env): Promise<Respons
   const idZdarzenia = tekst(zdarzenie.id);
   if (idZdarzenia) {
     const byl = await env.DB.prepare("SELECT 1 FROM stripe_zdarzenia WHERE id = ?").bind(idZdarzenia).first();
-    if (byl) return json({ ok: true, powtorka: true });
+    if (byl) {
+      // Witryna anuluje subskrypcję po odpowiedzi; ponowiona dostawa musi wskazać ją ponownie.
+      const anuluj = typ === "charge.refunded" ? await subskrypcjaDoAnulowania(obiekt, env) : null;
+      return json({ ok: true, powtorka: true, ...(anuluj ? { anulujSubskrypcje: anuluj } : {}) });
+    }
   }
 
   let odpowiedz: Response;
@@ -137,10 +142,12 @@ export async function handleWebhook(request: Request, env: Env): Promise<Respons
       odpowiedz = json({ ok: true });
       break;
     }
-    case "charge.refunded":
+    case "charge.refunded": {
       sprawaId = (await obsluzZwrot(obiekt, env)) ?? (await obsluzPlatnoscProduktu(typ, obiekt, env));
-      odpowiedz = json({ ok: true });
+      const anuluj = await subskrypcjaDoAnulowania(obiekt, env);
+      odpowiedz = json({ ok: true, ...(anuluj ? { anulujSubskrypcje: anuluj } : {}) });
       break;
+    }
     case "charge.dispute.created":
     case "charge.dispute.closed":
       sprawaId = (await obsluzSpor(typ, obiekt, env)) ?? (await obsluzPlatnoscProduktu(typ, obiekt, env));

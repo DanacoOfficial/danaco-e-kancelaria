@@ -9,6 +9,7 @@ import {
 } from "../lib/email-produkty";
 import { cenaProduktu, okresAbonamentu, platnoscZgodna, produkt, PRODUKTY, type Produkt } from "../lib/produkty";
 import { analyzeCase } from "./analyze";
+import { zapiszZdarzenie } from "../lib/dziennik";
 import { EMAIL_RE, odczytajZgody, VALID_CATEGORIES } from "./cases";
 
 /**
@@ -602,11 +603,10 @@ export async function zapiszRezygnacje(env: Env, ab: Abonament, doKiedy: number 
 
 // ─── Webhook: zwroty i spory dotyczące produktów ────────────────────────
 
-/**
- * Zwrot albo spór płatności za produkt (sprawy z kreatora obsługuje webhook.ts). Zwraca identyfikator
- * zamówienia albo null, gdy płatność nie należy do żadnego produktu.
- */
-export async function obsluzPlatnoscProduktu(typ: string, obiekt: Obiekt, env: Env): Promise<string | null> {
+/** Zamówienie produktu, do którego należy płatność (zwrot, spór), i abonament wskazany przez zapisaną fakturę. */
+async function zamowieniePlatnosci(
+  env: Env, typ: string, obiekt: Obiekt,
+): Promise<{ zamowienie: Zamowienie; abonamentId: string | null } | null> {
   const metadane = obiekt.metadata as Obiekt | undefined;
   const pi = tekst(obiekt.payment_intent);
   const fakturaId = tekst(obiekt.invoice);
@@ -636,25 +636,85 @@ export async function obsluzPlatnoscProduktu(typ: string, obiekt: Obiekt, env: E
        ORDER BY created_at DESC LIMIT 1`,
     ).bind(klient).first<Zamowienie>();
   }
-  if (!zamowienie) return null;
+  return zamowienie ? { zamowienie, abonamentId } : null;
+}
+
+function zwrotPelny(charge: Obiekt): { pelny: boolean; kwota: number; zwrocono: number } {
+  const kwota = Number(charge.amount ?? 0);
+  const zwrocono = Number(charge.amount_refunded ?? 0);
+  return { pelny: charge.refunded === true || (kwota > 0 && zwrocono >= kwota), kwota, zwrocono };
+}
+
+async function abonamentZamowienia(
+  env: Env, zamowienieId: string, abonamentId: string | null,
+): Promise<(Abonament & { stripe_subscription_id: string | null }) | null> {
+  return env.DB.prepare(
+    `SELECT id, zamowienie_id, email, produkt_id, status, oplacony_do, stripe_subscription_id FROM abonamenty
+     WHERE id = ? OR zamowienie_id = ? ORDER BY CASE WHEN id = ? THEN 0 ELSE 1 END LIMIT 1`,
+  ).bind(abonamentId ?? "", zamowienieId, abonamentId ?? "").first<Abonament & { stripe_subscription_id: string | null }>();
+}
+
+/**
+ * Subskrypcja Stripe do anulowania ze skutkiem natychmiastowym po pełnym zwrocie płatności za abonament.
+ * Wynik zależy tylko od zdarzenia i D1, więc ponowna dostawa zwraca ten sam identyfikator; anulowanie
+ * wykonuje witryna (klucz Stripe jest tylko w jej środowisku).
+ */
+export async function subskrypcjaDoAnulowania(obiekt: Obiekt, env: Env): Promise<string | null> {
+  if (!zwrotPelny(obiekt).pelny) return null;
+  const wynik = await zamowieniePlatnosci(env, "charge.refunded", obiekt);
+  if (!wynik || produkt(wynik.zamowienie.produkt_id)?.rodzaj !== "abonament") return null;
+  const ab = await abonamentZamowienia(env, wynik.zamowienie.id, wynik.abonamentId);
+  return tekst(ab?.stripe_subscription_id) ?? tekst(wynik.zamowienie.stripe_subscription_id);
+}
+
+/** Pełny zwrot za abonament: wygaszenie, unieważnienie kluczy API i mail do klienta raz, jak po zakończeniu subskrypcji. */
+async function zakonczAbonamentPoZwrocie(env: Env, ab: Abonament, now: number): Promise<boolean> {
+  const zmiana = await env.DB.prepare(
+    "UPDATE abonamenty SET status = 'zakonczony', zakonczono_at = ?, updated_at = ? WHERE id = ? AND status != 'zakonczony'",
+  ).bind(now, now, ab.id).run();
+  if ((zmiana.meta?.changes ?? 0) === 0) return false;
+  await env.DB.prepare("UPDATE abonamenty_klucze SET uniewazniono_at = ? WHERE abonament_id = ? AND uniewazniono_at IS NULL")
+    .bind(now, ab.id).run();
+  const tpl = templateAbonamentZakonczony(ab.email, nazwaProduktu(ab.produkt_id));
+  await wyslijPoczte(env, "abonament-zakonczony", { to: ab.email, subject: tpl.subject, html: tpl.html, replyTo: adresOperatora(env) });
+  return true;
+}
+
+/**
+ * Zwrot albo spór płatności za produkt (sprawy z kreatora obsługuje webhook.ts). Zwraca identyfikator
+ * zamówienia albo null, gdy płatność nie należy do żadnego produktu.
+ */
+export async function obsluzPlatnoscProduktu(typ: string, obiekt: Obiekt, env: Env): Promise<string | null> {
+  const wynik = await zamowieniePlatnosci(env, typ, obiekt);
+  if (!wynik) return null;
+  const { zamowienie, abonamentId } = wynik;
 
   const now = Date.now();
   const p = produkt(zamowienie.produkt_id);
   if (typ === "charge.refunded") {
-    const kwota = Number(obiekt.amount ?? 0);
-    const zwrocono = Number(obiekt.amount_refunded ?? 0);
-    const pelny = obiekt.refunded === true || (kwota > 0 && zwrocono >= kwota);
+    const { pelny, kwota, zwrocono } = zwrotPelny(obiekt);
     await env.DB.prepare("UPDATE zamowienia_produktow SET platnosc = ?, platnosc_at = ?, updated_at = ?, status = CASE WHEN ? = 1 AND status = 'oplacone' AND rodzaj = 'jednorazowy' THEN 'zwrocone' ELSE status END WHERE id = ?")
       .bind(pelny ? "zwrocona" : "zwrocona_czesciowo", now, now, pelny ? 1 : 0, zamowienie.id).run();
-    // Pełny zwrot za LexArenę wygasza dostęp; abonament i VIP zostawiamy decyzji obsługi (alert poniżej).
+    // Pełny zwrot za LexArenę kończy okres dostępu (Regulamin § 8b ust. 10).
     if (pelny && p?.grupa === "lexarena") {
       await env.DB.prepare("UPDATE lexarena_dostepy SET dostep_do = ? WHERE zamowienie_id = ? AND dostep_do > ?")
         .bind(now, zamowienie.id, now).run();
     }
+    let uwaga = "";
+    let ab: Abonament | null = null;
+    if (p?.rodzaj === "abonament") {
+      ab = await abonamentZamowienia(env, zamowienie.id, abonamentId);
+      if (pelny && ab) await zakonczAbonamentPoZwrocie(env, ab, now);
+      uwaga = !pelny
+        ? "Zwrot częściowy — abonament i dostęp bez zmian."
+        : "Abonament zakończony, klucze API unieważnione; subskrypcja w Stripe anulowana ze skutkiem natychmiastowym przez witrynę.";
+    }
+    await zapiszZdarzenie(env, "produkt.zwrot", {
+      sprawa: zamowienie.id, produkt: zamowienie.produkt_id, kod: pelny ? "pelny" : "czesciowy", kwota_gr: kwota, zwrocono_gr: zwrocono,
+    }, "warn");
     await alertOperatora(env, pelny ? "Zwrot płatności za produkt (pełny)" : "Zwrot płatności za produkt (częściowy)", {
       zamowienie: zamowienie.id, produkt: zamowienie.produkt_id, klient: zamowienie.email,
-      abonament: abonamentId ?? "", charge: obiekt.id ?? "", kwota_gr: kwota, zwrocono_gr: zwrocono,
-      uwaga: p?.rodzaj === "abonament" ? "Abonament nie został anulowany automatycznie — zdecyduj o dalszym dostępie." : "",
+      abonament: ab?.id ?? abonamentId ?? "", charge: obiekt.id ?? "", kwota_gr: kwota, zwrocono_gr: zwrocono, uwaga,
     });
     return zamowienie.id;
   }

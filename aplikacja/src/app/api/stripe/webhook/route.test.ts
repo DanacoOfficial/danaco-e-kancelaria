@@ -93,6 +93,48 @@ describe("webhook Stripe → Worker", () => {
     }
   });
 
+  describe("pełny zwrot za abonament: anulowanie subskrypcji wskazanej przez Workera", () => {
+    const zwrot = () => zadanie({ id: "evt_z", type: "charge.refunded", data: { object: { id: "ch_z", refunded: true } } });
+    const zWorkera = () => new Response(JSON.stringify({ ok: true, anulujSubskrypcje: "sub_123" }), { status: 200 });
+
+    beforeEach(() => { process.env.STRIPE_SECRET_KEY = "sk_test_atrapa"; });
+    afterEach(() => { delete process.env.STRIPE_SECRET_KEY; });
+
+    it("Worker wskazuje subskrypcję: DELETE w Stripe ze skutkiem natychmiastowym, 200", async () => {
+      fetchMock.mockResolvedValueOnce(zWorkera()).mockResolvedValueOnce(new Response(JSON.stringify({ status: "canceled" }), { status: 200 }));
+      const res = await POST(zwrot());
+      expect(res.status).toBe(200);
+      expect(fetchMock).toHaveBeenCalledTimes(2);
+      const [adres, opcje] = fetchMock.mock.calls[1];
+      expect(String(adres)).toBe("https://api.stripe.com/v1/subscriptions/sub_123");
+      expect(opcje.method).toBe("DELETE");
+    });
+
+    it("subskrypcja już anulowana (ponowiona dostawa) liczy się jako sukces", async () => {
+      fetchMock.mockResolvedValueOnce(zWorkera())
+        .mockResolvedValueOnce(new Response(JSON.stringify({ error: { message: "already canceled" } }), { status: 400 }))
+        .mockResolvedValueOnce(new Response(JSON.stringify({ id: "sub_123", status: "canceled" }), { status: 200 }));
+      const res = await POST(zwrot());
+      expect(res.status).toBe(200);
+      expect(fetchMock).toHaveBeenCalledTimes(3);
+    });
+
+    it("Stripe odmawia, a subskrypcja nadal aktywna: 502, żeby Stripe ponowił dostawę", async () => {
+      fetchMock.mockResolvedValueOnce(zWorkera())
+        .mockResolvedValueOnce(new Response("{}", { status: 500 }))
+        .mockResolvedValueOnce(new Response(JSON.stringify({ status: "active" }), { status: 200 }));
+      const res = await POST(zwrot());
+      expect(res.status).toBe(502);
+    });
+
+    it("zwrot bez wskazania subskrypcji (częściowy, LexArena, sprawa) nie woła Stripe", async () => {
+      fetchMock.mockResolvedValueOnce(new Response(JSON.stringify({ ok: true }), { status: 200 }));
+      const res = await POST(zwrot());
+      expect(res.status).toBe(200);
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+    });
+  });
+
   it("zdarzenie nieobsługiwane nie trafia do Workera", async () => {
     const res = await POST(zadanie({ id: "evt_y", type: "customer.created", data: { object: {} } }));
     expect((await res.json()).handled).toBe(false);

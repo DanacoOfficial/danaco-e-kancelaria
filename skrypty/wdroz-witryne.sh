@@ -38,8 +38,9 @@ krok() { printf '\n== %s\n' "$1"; }
 blad() { printf 'BŁĄD: %s\n' "$1" >&2; exit "${2:-2}"; }
 
 # Adresy kontrolowane po starcie wydania: [kod oczekiwany] ścieżka.
-ADRESY=(/ /przepisy /przepisy/kodeks-cywilny/art-118 /cennik /rozwod /rozwod/katowice /porady/alimenty-jak-uzyskac
-        /sitemap-index.xml /robots.txt /apple-icon /api/health)
+# /apple-icon.png zamiast /apple-icon: przepisanie robi Caddy, instancja próbna go nie ma.
+ADRESY=(/ /przepisy /przepisy/kodeks-cywilny/art-118 /cennik /regulamin /rozwod/katowice /porady/alimenty-jak-uzyskac
+        /sitemap-index.xml /robots.txt /apple-icon.png /api/health)
 PISMO='{"format":"pdf","pismo":{"rodzaj":"Kontrola wydania","petitum":"Zażółć gęślą jaźń","uzasadnienie":"Kontrola PDF."}}'
 
 kontrola() {  # $1 = adres bazowy; zwraca 1 przy pierwszym kodzie innym niż 200
@@ -247,7 +248,6 @@ PROBA=zaliczona
 kontrola "http://127.0.0.1:$PORT_PROBY" || PROBA=nieudana
 sudo fuser -k -TERM "$PORT_PROBY/tcp" >/dev/null 2>&1 || true
 ln -sfn "$CACHE" "$W/.next/cache"
-chgrp -h "$GRUPA" "$W/.next/cache"
 echo "proba=$PROBA" >> "$W/WYDANIE"
 echo "   instancja próbna: $PROBA (dziennik $ZB/proba.log)"
 grep -iE 'error|ENOENT' "$ZB/proba.log" | head -5 || true

@@ -1,5 +1,10 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
 import {
+  adresZParametramiKlikniecia,
+  parametryKlikniecia,
+  przekazPlatnoscZamowienia,
+  przekazStanZamowienia,
+  zapamietajKoszyk,
   ID_GOOGLE_ADS,
   ID_GOOGLE_ADS_DOMYSLNY,
   odczytajKoszyk,
@@ -13,6 +18,7 @@ class Pamiec {
   private d = new Map<string, string>();
   getItem(k: string) { return this.d.get(k) ?? null; }
   setItem(k: string, v: string) { this.d.set(k, v); }
+  removeItem(k: string) { this.d.delete(k); }
 }
 
 let ciastka = "";
@@ -90,9 +96,10 @@ describe("zdarzenia kreatora", () => {
     expect(gtag.mock.calls.filter((c) => c[1] === "rozpoczecie_zgloszenia")).toHaveLength(1);
   });
 
-  it("przejście do płatności zapamiętuje koszyk i wysyła begin_checkout z wartością", () => {
+  it("przejście do płatności wysyła begin_checkout z wartością, a koszyk wiąże kwotę ze sprawą", () => {
+    zapamietajKoszyk("sprawa-1", "pro", 399);
     przekazZdarzenieKreatora("checkout_redirect", { planId: "pro", totalZl: 399 });
-    expect(odczytajKoszyk()).toEqual({ pakiet: "pro", kwotaZl: 399 });
+    expect(odczytajKoszyk()).toEqual({ pakiet: "pro", kwotaZl: 399, idSprawy: "sprawa-1" });
     const wywolanie = gtag.mock.calls.find((c) => c[1] === "begin_checkout");
     expect(wywolanie?.[2]).toMatchObject({ value: 399, currency: "PLN" });
   });
@@ -107,6 +114,7 @@ describe("zdarzenia kreatora", () => {
 
 describe("przekazStanSprawy", () => {
   it("zakup tylko po potwierdzeniu płatności i raz, wynik po ukończeniu", () => {
+    zapamietajKoszyk("sprawa-9", "basic", 149);
     przekazZdarzenieKreatora("checkout_redirect", { planId: "basic", totalZl: 149 });
     gtag.mockClear();
 
@@ -130,9 +138,59 @@ describe("przekazStanSprawy", () => {
     expect(gtag.mock.calls.some((c) => c[1] === "wynik_wyswietlony")).toBe(true);
   });
 
+  it("koszyk innej sprawy (np. sprawa demo otwarta później) nie daje zakupu", () => {
+    zapamietajKoszyk("sprawa-oplacona", "pro", 399);
+    przekazStanSprawy("sprawa-demo", "completed");
+    expect(gtag.mock.calls.some((c) => c[1] === "purchase")).toBe(false);
+    przekazStanSprawy("sprawa-oplacona", "paid");
+    expect(gtag.mock.calls.filter((c) => c[1] === "purchase")).toHaveLength(1);
+    expect(odczytajKoszyk()).toBeNull();
+  });
+
+  it("koszyk bez zgody reklamowej nie jest zapisywany", () => {
+    ciastka = "cookie_consent=analytics";
+    zapamietajKoszyk("sprawa-12", "pro", 399);
+    expect(odczytajKoszyk()).toBeNull();
+  });
+
   it("błąd analizy i nieznane statusy nie dają konwersji", () => {
     przekazStanSprawy("sprawa-11", "error");
     przekazStanSprawy("", "completed");
     expect(gtag).not.toHaveBeenCalled();
+  });
+});
+
+describe("zamówienia produktów", () => {
+  it("zakup po statusie oplacone, z kwotą i walutą zamówienia, raz na zamówienie", () => {
+    przekazStanZamowienia("z1", "oczekuje", "pakiet-vip", 129900, "pln");
+    expect(gtag).not.toHaveBeenCalled();
+    przekazStanZamowienia("z1", "oplacone", "pakiet-vip", 129900, "pln");
+    przekazStanZamowienia("z1", "oplacone", "pakiet-vip", 129900, "pln");
+    const zakupy = gtag.mock.calls.filter((c) => c[1] === "purchase");
+    expect(zakupy).toHaveLength(1);
+    expect(zakupy[0][2]).toMatchObject({ value: 1299, currency: "PLN", transaction_id: "zamowienie-z1" });
+  });
+
+  it("waluta EUR i przejście do płatności jako begin_checkout", () => {
+    przekazPlatnoscZamowienia("z2", "lexarena", 4900, "eur");
+    przekazPlatnoscZamowienia("z2", "lexarena", 4900, "eur");
+    const koszyk = gtag.mock.calls.filter((c) => c[1] === "begin_checkout");
+    expect(koszyk).toHaveLength(1);
+    expect(koszyk[0][2]).toMatchObject({ value: 49, currency: "EUR" });
+  });
+});
+
+describe("parametry kliknięcia reklamy", () => {
+  it("wyciąga tylko parametry kliknięcia, gdy jest identyfikator kliknięcia", () => {
+    expect(parametryKlikniecia("https://e-kancelaria.app/?gclid=Abc_1&gad_source=1&utm_x=y")).toBe("gclid=Abc_1&gad_source=1");
+    expect(parametryKlikniecia("https://e-kancelaria.app/?gad_source=1")).toBe("");
+    expect(parametryKlikniecia("https://e-kancelaria.app/cennik")).toBe("");
+  });
+
+  it("dopisuje parametry do adresu bez gclid i nie zmienia adresu, który go ma", () => {
+    expect(adresZParametramiKlikniecia("https://e-kancelaria.app/zgloszenie?topic=rozwod", "gclid=Abc"))
+      .toBe("https://e-kancelaria.app/zgloszenie?topic=rozwod&gclid=Abc");
+    expect(adresZParametramiKlikniecia("https://e-kancelaria.app/?gclid=X", "gclid=Abc")).toBe("https://e-kancelaria.app/?gclid=X");
+    expect(adresZParametramiKlikniecia("https://e-kancelaria.app/cennik", "")).toBe("https://e-kancelaria.app/cennik");
   });
 });

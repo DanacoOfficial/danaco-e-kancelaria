@@ -30,8 +30,11 @@ const KLUCZ_KOSZYKA = "ek_koszyk_ads";
 const KLUCZ_WYSLANYCH = "ek_konwersje_ads";
 const WAZNOSC_MS = 30 * 24 * 3600 * 1000;
 
+export type WalutaKonwersji = "PLN" | "EUR";
+
 export interface DaneKonwersji {
   wartosc?: number;
+  waluta?: WalutaKonwersji;
   idTransakcji?: string;
   pakiet?: string;
 }
@@ -48,7 +51,7 @@ export function wywolaniaKonwersji(
   const parametry: Record<string, unknown> = {};
   if (typeof dane.wartosc === "number" && Number.isFinite(dane.wartosc) && dane.wartosc > 0) {
     parametry.value = dane.wartosc;
-    parametry.currency = "PLN";
+    parametry.currency = dane.waluta ?? "PLN";
   }
   if (dane.idTransakcji) parametry.transaction_id = dane.idTransakcji;
   if (dane.pakiet && parametry.value !== undefined) {
@@ -108,31 +111,45 @@ export function wyslijKonwersje(rodzaj: RodzajKonwersji, dane: DaneKonwersji = {
   return true;
 }
 
-export function zapamietajKoszyk(pakiet: string, kwotaZl: number): void {
-  if (!maZgodeReklamowa() || !(kwotaZl > 0)) return;
+export interface Koszyk {
+  pakiet: string;
+  kwotaZl: number;
+  idSprawy: string;
+}
+
+// Koszyk wiąże kwotę z konkretną sprawą: zakup liczy się tylko dla sprawy, za którą klient przeszedł do płatności.
+export function zapamietajKoszyk(idSprawy: string, pakiet: string, kwotaZl: number): void {
+  if (!idSprawy || !maZgodeReklamowa() || !(kwotaZl > 0)) return;
   try {
-    pamiec("local")?.setItem(KLUCZ_KOSZYKA, JSON.stringify({ pakiet, kwotaZl, t: Date.now() }));
+    pamiec("local")?.setItem(KLUCZ_KOSZYKA, JSON.stringify({ pakiet, kwotaZl, idSprawy, t: Date.now() }));
   } catch { /* ignoruj */ }
 }
 
-export function odczytajKoszyk(): { pakiet: string; kwotaZl: number } | null {
+export function odczytajKoszyk(): Koszyk | null {
   try {
-    const d = JSON.parse(pamiec("local")?.getItem(KLUCZ_KOSZYKA) ?? "null") as { pakiet?: string; kwotaZl?: number; t?: number } | null;
-    if (!d || typeof d.pakiet !== "string" || typeof d.kwotaZl !== "number" || Date.now() - (d.t ?? 0) > 3 * 24 * 3600 * 1000) return null;
-    return { pakiet: d.pakiet, kwotaZl: d.kwotaZl };
+    const d = JSON.parse(pamiec("local")?.getItem(KLUCZ_KOSZYKA) ?? "null") as Partial<Koszyk> & { t?: number } | null;
+    if (!d || typeof d.pakiet !== "string" || typeof d.kwotaZl !== "number" || typeof d.idSprawy !== "string") return null;
+    if (Date.now() - (d.t ?? 0) > 3 * 24 * 3600 * 1000) return null;
+    return { pakiet: d.pakiet, kwotaZl: d.kwotaZl, idSprawy: d.idSprawy };
   } catch {
     return null;
   }
 }
 
+function usunKoszyk(): void {
+  try {
+    pamiec("local")?.removeItem(KLUCZ_KOSZYKA);
+  } catch { /* ignoruj */ }
+}
+
 // Zdarzenia kreatora, które są konwersjami: start zgłoszenia (raz na sesję) i przejście do płatności.
+// Koszyk do konwersji zakupu zapisuje kreator osobno (zapamietajKoszyk), bo numer sprawy nie idzie do pomiaru lejka.
 export function przekazZdarzenieKreatora(zdarzenie: string, props: Record<string, unknown>): void {
   const sesja = sesjaKonwersji();
   if (!sesja) return;
   if (zdarzenie === "category_selected") {
     wyslijKonwersje("zgloszenie", {}, sesja);
   } else if (zdarzenie === "checkout_redirect" && typeof props.planId === "string" && typeof props.totalZl === "number") {
-    zapamietajKoszyk(props.planId, props.totalZl);
     wyslijKonwersje("koszyk", { wartosc: props.totalZl, pakiet: props.planId }, `${sesja}:${props.planId}`);
   }
 }
@@ -151,12 +168,63 @@ function sesjaKonwersji(): string {
   }
 }
 
-// Strona wyniku: zakup po potwierdzeniu płatności (status analyzing lub completed), wynik po ukończeniu analizy.
+const STATUSY_OPLACONEJ_SPRAWY = new Set(["paid", "analyzing", "completed"]);
+
+// Strona wyniku: zakup po potwierdzeniu płatności, tylko dla sprawy z koszyka (sprawa demo i cudza sprawa nie są zakupem).
 export function przekazStanSprawy(idSprawy: string, status: string): void {
-  if (!idSprawy || (status !== "analyzing" && status !== "completed")) return;
+  if (!idSprawy || !STATUSY_OPLACONEJ_SPRAWY.has(status)) return;
   const koszyk = odczytajKoszyk();
-  if (koszyk) {
+  if (koszyk && koszyk.idSprawy === idSprawy) {
     wyslijKonwersje("zakup", { wartosc: koszyk.kwotaZl, idTransakcji: idSprawy, pakiet: koszyk.pakiet });
+    if (odczytajWyslane()[`zakup:${idSprawy}`]) usunKoszyk();
   }
   if (status === "completed") wyslijKonwersje("wynik", { idTransakcji: idSprawy });
+}
+
+// Produkty spoza kreatora (pakiety, abonamenty, LexArena): przejście do płatności Stripe.
+export function przekazPlatnoscZamowienia(idZamowienia: string, produktId: string, kwotaGr: number | null, waluta: string): void {
+  if (!idZamowienia) return;
+  wyslijKonwersje("koszyk", { ...wartoscZamowienia(kwotaGr, waluta), pakiet: produktId }, `zamowienie:${idZamowienia}`);
+}
+
+// Strona zamówienia: zakup po zaksięgowaniu płatności przez Stripe (status „oplacone”), z kwotą i walutą zamówienia.
+export function przekazStanZamowienia(idZamowienia: string, status: string, produktId: string, kwotaGr: number | null, waluta: string): void {
+  if (!idZamowienia || status !== "oplacone") return;
+  wyslijKonwersje("zakup", { ...wartoscZamowienia(kwotaGr, waluta), idTransakcji: `zamowienie-${idZamowienia}`, pakiet: produktId });
+}
+
+function wartoscZamowienia(kwotaGr: number | null, waluta: string): Pick<DaneKonwersji, "wartosc" | "waluta"> {
+  if (typeof kwotaGr !== "number" || !(kwotaGr > 0)) return {};
+  return { wartosc: Math.round(kwotaGr) / 100, waluta: waluta.toUpperCase() === "EUR" ? "EUR" : "PLN" };
+}
+
+const PARAMETRY_KLIKNIECIA = ["gclid", "gbraid", "wbraid", "gad_source", "gad_campaignid"];
+
+// Parametry kliknięcia reklamy z adresu (np. „gclid=…&gad_source=1”); pusty napis, gdy wejście nie było z reklamy.
+export function parametryKlikniecia(adres: string): string {
+  try {
+    const q = new URL(adres).searchParams;
+    if (!["gclid", "gbraid", "wbraid"].some((p) => q.has(p))) return "";
+    const wynik = new URLSearchParams();
+    for (const p of PARAMETRY_KLIKNIECIA) {
+      const v = q.get(p);
+      if (v) wynik.set(p, v.slice(0, 200));
+    }
+    return wynik.toString();
+  } catch {
+    return "";
+  }
+}
+
+// Adres bieżącej strony z dopisanymi parametrami kliknięcia; bez zmian, gdy już je ma.
+export function adresZParametramiKlikniecia(adres: string, parametry: string): string {
+  if (!parametry) return adres;
+  try {
+    const url = new URL(adres);
+    if (["gclid", "gbraid", "wbraid"].some((p) => url.searchParams.has(p))) return adres;
+    new URLSearchParams(parametry).forEach((v, k) => url.searchParams.set(k, v));
+    return url.toString();
+  } catch {
+    return adres;
+  }
 }

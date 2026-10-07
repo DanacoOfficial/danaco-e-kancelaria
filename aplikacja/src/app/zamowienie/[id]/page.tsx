@@ -7,6 +7,7 @@ import { CheckCircle2, Loader2, AlertTriangle } from "lucide-react";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import { WORKER_URL, formatKwoty } from "@/lib/produkty";
+import { przekazStanZamowienia } from "@/lib/google-ads";
 
 interface StanZamowienia {
   id: string;
@@ -54,6 +55,7 @@ function Zamowienie() {
         const d = (await res.json()) as StanZamowienia;
         if (!aktywny) return;
         setStan(d);
+        przekazStanZamowienia(d.id || id, d.status, d.produkt?.id ?? "", d.kwotaGr, d.waluta);
         if (d.status === "oczekuje" && !anulowano) {
           if (Date.now() - start > LIMIT_OCZEKIWANIA_MS) { setPrzeterminowane(true); return; }
           zegar = setTimeout(odczytaj, ODPYTYWANIE_MS);

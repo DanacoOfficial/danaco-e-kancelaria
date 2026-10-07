@@ -12,6 +12,7 @@ import LocalCourtCard from "@/components/city/LocalCourtCard";
 import NearbyCitiesNav from "@/components/city/NearbyCitiesNav";
 
 import { cities, citiesBySlug } from "@/data/cities";
+import { adresZgloszeniaTematu } from "@/lib/kategoria-zgloszenia";
 import { topics, topicsBySlug, fillTemplate, type Topic } from "@/data/topics";
 import { cityProfiles } from "@/data/cityProfiles";
 import { AKTY_PRZEPISOW, adresArtykulu, numerCzytelny } from "@/data/przepisy";
@@ -268,6 +269,13 @@ export default async function CityTopicPage({ params }: PageProps) {
               <div className="prose max-w-none text-[var(--color-text-primary)]">
                 <p className="text-lg leading-relaxed">{intro}</p>
               </div>
+              <Link
+                href={adresZgloszeniaTematu(topic.slug)}
+                className="mt-6 inline-flex items-center gap-2 px-6 py-3 rounded-[var(--radius-button)] bg-[var(--color-brand-primary)] text-white font-semibold hover:bg-[var(--color-brand-primary-hover)] transition-colors"
+              >
+                Rozpocznij analizę
+                <ArrowRight size={16} />
+              </Link>
 
               {/* Key facts row */}
               <div className="mt-8 grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -512,7 +520,7 @@ export default async function CityTopicPage({ params }: PageProps) {
                   w ~15 minut. Bez rejestracji, bez wizyty u prawnika.
                 </p>
                 <Link
-                  href="/zgloszenie"
+                  href={adresZgloszeniaTematu(topic.slug)}
                   className="inline-flex items-center gap-2 px-6 py-3 rounded-[var(--radius-button)] bg-[var(--color-brand-primary)] text-white font-semibold hover:bg-[var(--color-brand-primary-hover)] transition-colors"
                 >
                   Rozpocznij — od 399 zł

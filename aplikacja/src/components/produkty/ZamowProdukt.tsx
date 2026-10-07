@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Loader2, X } from "lucide-react";
 import ZgodyZamowienia from "@/components/form/ZgodyZamowienia";
+import { przekazPlatnoscZamowienia } from "@/lib/google-ads";
 import { ZGODY_POCZATKOWE, zgodyDoZapisu, zgodyKompletne, type ZgodyFormularza } from "@/lib/zgody";
 import {
   GRUPY_PRODUKTOW, KATEGORIE_ZAMOWIEN, WORKER_URL, formatKwoty, pobierzOferte, type OfertaProduktu,
@@ -130,6 +131,7 @@ export default function ZamowProdukt({ produktId, etykieta, akcent = "var(--colo
       });
       const d = (await res.json().catch(() => ({}))) as { url?: string; error?: string };
       if (!d.url) throw new Error(d.error || "Nie udało się utworzyć sesji płatności.");
+      przekazPlatnoscZamowienia(zamowienie.zamowienieId, produktId, zamowienie.kwotaGr, zamowienie.waluta);
       window.location.href = d.url;
     } catch (e) {
       setBlad(e instanceof Error ? e.message : "Błąd połączenia. Spróbuj ponownie.");

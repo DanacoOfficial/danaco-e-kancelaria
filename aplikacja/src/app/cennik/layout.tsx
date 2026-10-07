@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import BreadcrumbJsonLd from "@/components/seo/BreadcrumbJsonLd";
 
 export const metadata: Metadata = {
   title: "Cennik 2026 — analiza prawna od 149 zł",
@@ -22,5 +23,10 @@ export const metadata: Metadata = {
 };
 
 export default function CennikLayout({ children }: { children: React.ReactNode }) {
-  return <>{children}</>;
+  return (
+    <>
+      <BreadcrumbJsonLd elementy={[{ name: "Cennik", url: "/cennik" }]} />
+      {children}
+    </>
+  );
 }

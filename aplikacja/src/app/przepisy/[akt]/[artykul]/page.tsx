@@ -74,7 +74,7 @@ export async function generateMetadata({ params }: { params: Promise<{ akt: stri
     title: tytul,
     description: opis,
     alternates: { canonical: adres },
-    openGraph: { title: praktyka ? tytulArtykulu(dane) : podstawa, description: opis, url: adres, siteName: "e-kancelaria.app", locale: "pl_PL", type: "article" },
+    openGraph: { title: praktyka ? tytulArtykulu(dane) : podstawa, description: opis, url: adres, siteName: "e-kancelaria.app", locale: "pl_PL", type: "article", images: [{ url: "https://e-kancelaria.app/og-image.png", width: 1200, height: 630, alt: podstawa }] },
     robots: indeks ? { index: true, follow: true } : { index: false, follow: true },
   };
 }

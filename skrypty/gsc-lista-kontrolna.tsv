@@ -1,0 +1,46 @@
+# Adresy zmienione w pracach SEO: kontrola indeksacji po 7, 14 i 28 dniach od wdrożenia (gsc-kontrola-cykliczna.py).
+# Datę wdrożenia zmiany skrypt ustala sam: pierwszy bieg, w którym releases/current zawiera plik ze `znacznik`.
+zmiana	znacznik	adres	opis
+seo-20261008	src/data/powiazania-tresci.ts	/precedensy/klauzule-abuzywne-umowy-kredytowe-linia-tsue-sn	orzeczenie: łącza ze stron usług i poradników, odsyłacze do poradników
+seo-20261008	src/data/powiazania-tresci.ts	/precedensy/rozwod-bez-orzekania-o-winie-linia-orzecznicza	orzeczenie: łącza ze stron usług i poradników, odsyłacze do poradników
+seo-20261008	src/data/powiazania-tresci.ts	/precedensy/iii-czp-45-19-sn-bte-cesja-przedawnienie	orzeczenie: łącza ze stron usług i poradników, odsyłacze do poradników
+seo-20261008	src/data/powiazania-tresci.ts	/precedensy/reczkowicz-polska-etpc-neo-krs	orzeczenie: łącza ze stron usług i poradników, odsyłacze do poradników
+seo-20261008	src/data/powiazania-tresci.ts	/porady/analiza-umowy-online	poradnik: bloki orzecznictwa i poradników powiązanych
+seo-20261008	src/data/powiazania-tresci.ts	/porady/reklamacja-konsumenta	poradnik: bloki orzecznictwa i poradników powiązanych
+seo-20261008	src/data/powiazania-tresci.ts	/porady/odszkodowanie-za-wypadek	poradnik: bloki orzecznictwa i poradników powiązanych
+seo-20261008	src/data/powiazania-tresci.ts	/porady/upadlosc-konsumencka	poradnik: bloki orzecznictwa i poradników powiązanych
+seo-20261008	src/data/powiazania-tresci.ts	/porady/sprawa-spadkowa-polsko-niemiecka-2026	poradnik: kontrola stanu (zeskanowany, niezindeksowany od maja)
+seo-20261008	src/data/powiazania-tresci.ts	/porady/mandat-za-przekroczenie-predkosci	poradnik: bloki orzecznictwa i poradników powiązanych; opis do 160 znaków
+seo-20261008	src/data/powiazania-tresci.ts	/porady/kontrola-drogowa-prawa-kierowcy	poradnik: bloki orzecznictwa i poradników powiązanych
+seo-20261008	src/data/powiazania-tresci.ts	/porady/windykacja-jak-sie-bronic	poradnik: bloki orzecznictwa i poradników powiązanych
+seo-20261008	src/data/powiazania-tresci.ts	/porady/egzekucja-komornicza-w-pigulce	poradnik: bloki orzecznictwa i poradników powiązanych
+seo-20261008	src/data/powiazania-tresci.ts	/porady/sprzeciw-od-nakazu-zaplaty	poradnik: bloki orzecznictwa i poradników powiązanych
+seo-20261008	src/data/powiazania-tresci.ts	/porady/rozwod-krok-po-kroku	poradnik: bloki orzecznictwa i poradników powiązanych
+seo-20261008	src/data/powiazania-tresci.ts	/porady/alimenty-jak-uzyskac	poradnik: bloki orzecznictwa i poradników powiązanych
+seo-20261008	src/data/powiazania-tresci.ts	/rozwod/gdansk	strona usługi: blok orzecznictwa w sekcji poradnika
+seo-20261008	src/data/powiazania-tresci.ts	/rozwod/poznan	strona usługi: blok orzecznictwa w sekcji poradnika
+seo-20261008	src/data/powiazania-tresci.ts	/alimenty/torun	strona usługi: blok orzecznictwa w sekcji poradnika
+seo-20261008	src/data/powiazania-tresci.ts	/alimenty/warszawa	strona usługi: blok orzecznictwa w sekcji poradnika
+seo-20261008	src/data/powiazania-tresci.ts	/nakaz-zaplaty/bialystok	strona usługi: blok orzecznictwa w sekcji poradnika
+seo-20261008	src/data/powiazania-tresci.ts	/nakaz-zaplaty/lodz	strona usługi: blok orzecznictwa w sekcji poradnika
+seo-20261008	src/data/powiazania-tresci.ts	/windykacja/lodz	strona usługi: blok orzecznictwa w sekcji poradnika
+seo-20261008	src/data/powiazania-tresci.ts	/pisma-procesowe/wroclaw	strona usługi: blok orzecznictwa w sekcji poradnika
+seo-20261008	src/data/powiazania-tresci.ts	/pisma-procesowe/lodz	strona usługi: blok orzecznictwa w sekcji poradnika
+seo-20261008	src/data/powiazania-tresci.ts	/prawo-pracy/warszawa	strona usługi: kontrola stanu (bez zmiany treści)
+seo-20261008	src/data/powiazania-tresci.ts	/prawo-pracy/bialystok	strona usługi: kontrola stanu (bez zmiany treści)
+seo-20261008	src/data/powiazania-tresci.ts	/spadki/poznan	strona usługi: kontrola stanu (bez zmiany treści)
+seo-20261008	src/data/powiazania-tresci.ts	/	strona główna: H1 „Elektroniczna kancelaria pomocy prawnej online”, opis organizacji
+seo-20261008	src/data/powiazania-tresci.ts	/cennik	BreadcrumbList
+seo-20261008	src/data/powiazania-tresci.ts	/przepisy	BreadcrumbList
+seo-20261008	src/data/powiazania-tresci.ts	/instytucje	obraz Open Graph
+seo-20261008	src/data/powiazania-tresci.ts	/konsultacja	kontrola stanu (wykryta, niezindeksowana)
+seo-20261008	src/data/powiazania-tresci.ts	/zgloszenie	kontrola stanu (w GSC noindex z 20.05, dziś index)
+seo-20261008	src/data/powiazania-tresci.ts	/przepisy/kodeks-cywilny	kodeks: opis do 160 znaków, obraz Open Graph
+seo-20261008	src/data/powiazania-tresci.ts	/przepisy/kodeks-postepowania-cywilnego	kodeks: opis do 160 znaków, obraz Open Graph
+seo-20261008	src/data/powiazania-tresci.ts	/przepisy/kodeks-postepowania-administracyjnego	kodeks: opis do 160 znaków, obraz Open Graph
+seo-20261008	src/data/powiazania-tresci.ts	/przepisy/kodeks-karny	kodeks: opis do 160 znaków, obraz Open Graph
+seo-20261008	src/data/powiazania-tresci.ts	/przepisy/kodeks-pracy	kodeks: opis do 160 znaków, obraz Open Graph
+seo-20261008	src/data/powiazania-tresci.ts	/przepisy/kodeks-rodzinny-i-opiekunczy	kodeks: opis do 160 znaków, obraz Open Graph
+seo-20261008	src/data/powiazania-tresci.ts	/rozmowa	przekierowanie trwałe 308 zamiast 307
+seo-20261008	src/data/powiazania-tresci.ts	/szukaj	przekierowanie trwałe 308 zamiast 307
+seo-20261008	src/data/powiazania-tresci.ts	/wyszukiwarka	przekierowanie trwałe 308 zamiast 307

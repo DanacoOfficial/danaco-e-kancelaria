@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { BookOpen } from "lucide-react";
+import { BookOpen, Scale } from "lucide-react";
 import { PORADY_DLA_KATEGORII } from "@/data/porady";
+import { precedensyKategorii } from "@/data/powiazania-tresci";
 
 /**
  * Wiaze strone miasto x kategoria z klastrem poradnikowym.
@@ -18,7 +19,8 @@ export default function PoradnikKategorii({
   limit?: number;
 }) {
   const porady = (PORADY_DLA_KATEGORII[topicSlug] ?? []).slice(0, limit);
-  if (porady.length === 0) return null;
+  const orzeczenia = precedensyKategorii(topicSlug);
+  if (porady.length === 0 && orzeczenia.length === 0) return null;
 
   return (
     <div className="mt-10 rounded-[var(--radius-card)] border border-[var(--color-border-subtle)] p-6">
@@ -38,6 +40,26 @@ export default function PoradnikKategorii({
           </li>
         ))}
       </ul>
+      {orzeczenia.length > 0 && (
+        <>
+          <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[var(--color-brand-primary)] mt-5 mb-3">
+            Orzecznictwo: {topicName}
+          </p>
+          <ul className="space-y-2">
+            {orzeczenia.map((o) => (
+              <li key={o.href} className="flex items-start gap-2">
+                <Scale size={15} className="mt-1 shrink-0 text-[var(--color-brand-primary)] opacity-70" />
+                <Link
+                  href={o.href}
+                  className="text-sm text-[var(--color-text-secondary)] hover:text-[var(--color-brand-primary)] hover:underline"
+                >
+                  {o.tytul}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
     </div>
   );
 }

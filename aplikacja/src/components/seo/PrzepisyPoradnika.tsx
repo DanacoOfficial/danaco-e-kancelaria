@@ -1,14 +1,19 @@
 import Link from "next/link";
 import { AKTY_PRZEPISOW, adresArtykulu, numerCzytelny } from "@/data/przepisy";
 import { przepisyPoradnika } from "@/data/przepisy-porad";
+import { poradyPowiazane, precedensyPoradnika } from "@/data/powiazania-tresci";
+import PowiazaneTresci from "@/components/seo/PowiazaneTresci";
 
-/** Odsyłacze z poradnika do brzmienia przepisów, na które się powołuje. */
+/** Odsyłacze z poradnika do brzmienia przepisów, orzeczeń z Biblioteki Precedensów i poradników pokrewnych. */
 export default function PrzepisyPoradnika({ slug }: { slug: string }) {
   const przepisy = przepisyPoradnika(slug);
-  if (przepisy.length === 0) return null;
+  const orzeczenia = precedensyPoradnika(slug);
+  const porady = poradyPowiazane(slug);
+  if (przepisy.length === 0 && orzeczenia.length === 0 && porady.length === 0) return null;
 
   return (
-    <section className="mx-auto max-w-[var(--container-text)] px-6 py-10">
+    <section className="mx-auto max-w-[var(--container-text)] px-6 py-10 space-y-6">
+      {przepisy.length > 0 && (
       <div className="rounded-[var(--radius-card)] border border-[var(--color-border-subtle)] p-6">
         <h2 className="text-xs font-semibold uppercase tracking-[0.08em] text-[var(--color-brand-primary)] mb-3">
           Przepisy omówione w poradniku
@@ -29,6 +34,13 @@ export default function PrzepisyPoradnika({ slug }: { slug: string }) {
           ))}
         </ul>
       </div>
+      )}
+      {(orzeczenia.length > 0 || porady.length > 0) && (
+        <div className="grid gap-6 sm:grid-cols-2">
+          <PowiazaneTresci naglowek="Orzecznictwo w tej sprawie" odsylacze={orzeczenia} />
+          <PowiazaneTresci naglowek="Powiązane poradniki" odsylacze={porady} />
+        </div>
+      )}
     </section>
   );
 }

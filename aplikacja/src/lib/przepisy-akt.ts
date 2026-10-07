@@ -71,6 +71,6 @@ export function podsumowanieAktu(akt: AktPrzepisow, nazwaDopelniacz: string): Po
         : ""
     } Liczby dotyczą rekordów przypisanych w bazie do konkretnego przepisu, a nie wszystkich orzeczeń, które go kiedykolwiek powołały.`,
   });
-  const opis = `${akt.nazwa} (${akt.skrot}): ${pozycje.length} ${liczebnik(pozycje.length, ["najczęściej stosowany przepis", "najczęściej stosowane przepisy", "najczęściej stosowanych przepisów"])} z brzmieniem, orzecznictwem, pytaniami i skutkami w praktyce. Stan prawny z bazy Danaco LEX.`;
+  const opis = `${akt.nazwa} (${akt.skrot}): ${pozycje.length} ${liczebnik(pozycje.length, ["najczęściej stosowany przepis", "najczęściej stosowane przepisy", "najczęściej stosowanych przepisów"])} — brzmienie, orzecznictwo i praktyka. Stan prawny z bazy Danaco LEX.`;
   return { pozycje, sumaOrzeczen, sumaKomentarzy, sprawy, jakCzytac: praktyka?.jakCzytac ?? [], pytania, opis };
 }

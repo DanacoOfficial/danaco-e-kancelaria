@@ -3,7 +3,7 @@
 export const WERSJE_DOKUMENTOW = {
   regulamin: "2026-10-07",
   owu: "2026-10-07",
-  rodo: "2026-04-12",
+  rodo: "2026-10-07",
   odstapienie: "2026-10-07",
   prywatnosc: "2026-10-07",
 } as const;

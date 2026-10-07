@@ -117,7 +117,7 @@ Obowiązuje od: 07.10.2026 r.
 1. Cookies funkcjonalne, analityczne, statystyczne lub marketingowe mogą być stosowane wyłącznie w zakresie zgodnym z obowiązującymi przepisami prawa.
 2. Jeżeli przepisy prawa wymagają uzyskania zgody na stosowanie danej kategorii cookies, Operator korzysta z takich plików dopiero po uzyskaniu zgody użytkownika.
 3. Brak wyrażenia zgody na cookies inne niż niezbędne nie powinien uniemożliwiać korzystania z podstawowych funkcji Platformy, z zastrzeżeniem że niektóre funkcje dodatkowe mogą działać w sposób ograniczony.
-4. Użytkownik może w każdej chwili zmienić swoje preferencje dotyczące cookies, w szczególności za pomocą paska zgody wyświetlanego na Platformie (wybór zapisywany jest w pliku \`cookie_consent\` na 12 miesięcy) albo za pomocą ustawień przeglądarki internetowej.
+4. Użytkownik może w każdej chwili zmienić lub wycofać zgodę na cookies, wybierając link „Ustawienia cookies” w stopce każdej strony: usuwa on zapisany wybór i ponownie wyświetla pasek zgody (wybór zapisywany jest w pliku \`cookie_consent\` na 12 miesięcy). Zgodę można także wycofać za pomocą ustawień przeglądarki internetowej.
 5. Po wyrażeniu zgody na cookies analityczne Platforma zapisuje własne zdarzenia statystyczne formularza zgłoszenia w bazie Operatora w Cloudflare, bez adresu e-mail i treści zgłoszenia, z losowym identyfikatorem w pamięci sesji przeglądarki (sessionStorage), usuwanym po zamknięciu karty.
 
 ## § 7. Narzędzia podmiotów trzecich
@@ -134,7 +134,7 @@ Obowiązuje od: 07.10.2026 r.
 ## § 8. Zarządzanie cookies
 
 1. Użytkownik może zarządzać plikami cookies na kilka sposobów:
-   - a) poprzez ustawienia banera lub panelu zarządzania zgodami dostępnego na Platformie, jeżeli taki mechanizm został wdrożony;
+   - a) poprzez pasek zgody oraz link „Ustawienia cookies” w stopce Platformy;
    - b) poprzez ustawienia swojej przeglądarki internetowej;
    - c) poprzez usunięcie zapisanych cookies z urządzenia końcowego.
 2. Większość przeglądarek internetowych domyślnie dopuszcza zapisywanie cookies na urządzeniu końcowym użytkownika, jednak użytkownik może zmienić te ustawienia w dowolnym momencie.
@@ -147,6 +147,10 @@ Obowiązuje od: 07.10.2026 r.
 2. Cookies sesyjne są co do zasady usuwane po zakończeniu sesji przeglądarki.
 3. Cookies trwałe pozostają na urządzeniu użytkownika przez okres wskazany w parametrach danego pliku albo do momentu ich usunięcia przez użytkownika.
 4. Szczegółowy okres przechowywania poszczególnych cookies może wynikać z konfiguracji technicznej Platformy albo z polityk dostawców zewnętrznych narzędzi.
+5. Platforma stosuje następujące pliki cookies:
+   - a) \`cookie_consent\` — własny, trwały (12 miesięcy); zapamiętuje wybór użytkownika w pasku zgody;
+   - b) \`ek_session\` — własny, niezbędny, HttpOnly i Secure (7 dni); utrzymuje sesję zalogowanego użytkownika.
+6. Poza plikami cookies Platforma korzysta z pamięci przeglądarki: sessionStorage (stan formularza zgłoszenia, odsyłacz dostępu do wyniku, a po zgodzie analitycznej losowy identyfikator pomiaru — do zamknięcia karty lub, dla stanu formularza, do 24 godzin) oraz localStorage (podręczna kopia danych sprawy na urządzeniu użytkownika).
 
 ## § 10. Dane osobowe a cookies
 
@@ -2094,7 +2098,7 @@ Obowiązuje od: 07.10.2026 r.
 3. Zakres wykorzystywanych cookies, czas ich działania oraz podmioty trzecie, które mogą uzyskiwać do nich dostęp, zależą od aktualnej konfiguracji Platformy i narzędzi zewnętrznych wdrożonych przez Administratora.
 4. Cookies niezbędne mogą być stosowane bez odrębnej zgody, jeżeli są konieczne do świadczenia usługi społeczeństwa informacyjnego żądanej przez użytkownika.
 5. Cookies analityczne, statystyczne, preferencyjne lub marketingowe, które nie są niezbędne, powinny być wykorzystywane po uzyskaniu odpowiedniej zgody użytkownika, jeżeli przepisy tego wymagają.
-6. Użytkownik może zarządzać cookies za pomocą ustawień przeglądarki oraz za pomocą paska zgody wyświetlanego na Platformie; wybór zapisywany jest w pliku cookie \`cookie_consent\` na 12 miesięcy.
+6. Użytkownik może zarządzać cookies za pomocą ustawień przeglądarki oraz za pomocą paska zgody wyświetlanego na Platformie; wybór zapisywany jest w pliku cookie \`cookie_consent\` na 12 miesięcy. Zgodę można zmienić lub wycofać w każdej chwili linkiem „Ustawienia cookies” w stopce Platformy. Wykaz plików cookies zawiera Polityka cookies.
 7. Ograniczenie stosowania cookies może wpływać na niektóre funkcjonalności Platformy.
 8. Po wyrażeniu zgody na cookies analityczne Platforma zapisuje własne zdarzenia statystyczne formularza zgłoszenia (np. przejście do kolejnego kroku, rozpoczęcie płatności) w bazie Administratora w Cloudflare. Zdarzenia nie zawierają adresu e-mail ani treści zgłoszenia; łączy je losowy identyfikator przechowywany w pamięci sesji przeglądarki (sessionStorage), usuwany po zamknięciu karty. Bez zgody zdarzenia nie są wysyłane.
 9. Formularz zgłoszenia przechowuje wpisane odpowiedzi i adres e-mail w pamięci sesji przeglądarki (sessionStorage) do 24 godzin, aby nie zginęły przy odświeżeniu strony; dane te nie opuszczają urządzenia do chwili złożenia zgłoszenia.
@@ -2387,7 +2391,7 @@ Obowiązuje od: 07.10.2026 r.
 `,
 
   "rodo": `# KLAUZULA INFORMACYJNA RODO
-Obowiązuje od: 12.04.2026 r.
+Obowiązuje od: 07.10.2026 r.
 
 ## § 1. Administrator danych
 
@@ -2427,11 +2431,12 @@ Obowiązuje od: 12.04.2026 r.
 ## § 4. Odbiorcy danych
 
 1. Dane osobowe mogą być przekazywane podmiotom współpracującym z Administratorem wyłącznie w zakresie niezbędnym do realizacji celów przetwarzania, w szczególności:
-   - a) dostawcom hostingu, poczty elektronicznej i infrastruktury IT;  
-   - b) operatorom płatności;  
-   - c) dostawcom narzędzi analitycznych, bezpieczeństwa i wsparcia technicznego;  
-   - d) biuru rachunkowemu, doradcom i kancelariom współpracującym;  
-   - e) organom publicznym, jeżeli obowiązek ujawnienia wynika z przepisów prawa.
+   - a) dostawcom hostingu, poczty elektronicznej i infrastruktury IT (w szczególności OVH SAS, Cloudflare, Inc. i Resend);  
+   - b) operatorom płatności (Stripe Payments Europe, Ltd.);  
+   - c) dostawcy modelu językowego Claude (Anthropic PBC, Stany Zjednoczone), któremu przekazywana jest treść zgłoszenia sprawy oraz pytania kierowane do asystenta na Platformie, wyłącznie w celu przygotowania zamówionej analizy albo odpowiedzi asystenta;  
+   - d) dostawcom narzędzi bezpieczeństwa i wsparcia technicznego;  
+   - e) biuru rachunkowemu, doradcom i kancelariom współpracującym;  
+   - f) organom publicznym, jeżeli obowiązek ujawnienia wynika z przepisów prawa.
 2. Odbiorcy danych mogą działać jako podmioty przetwarzające albo jako odrębni administratorzy, zależnie od charakteru usługi.
 
 ## § 5. Okres przechowywania danych
@@ -2470,6 +2475,7 @@ Obowiązuje od: 12.04.2026 r.
 
 1. Dane osobowe mogą być przekazywane poza Europejski Obszar Gospodarczy, jeżeli Administrator korzysta z usług dostawców technologicznych lub płatniczych działających poza EOG.
 2. W takim przypadku Administrator stosuje mechanizmy wymagane przez obowiązujące przepisy prawa, w szczególności standardowe klauzule umowne albo inne odpowiednie zabezpieczenia.
+3. Dane przekazywane dostawcy modelu językowego, o którym mowa w § 4 ust. 1 lit. c), trafiają do Stanów Zjednoczonych na zasadach określonych w warunkach tej usługi; szczegóły opisuje Polityka prywatności (§ 14).
 
 ## § 9. Zautomatyzowane podejmowanie decyzji
 

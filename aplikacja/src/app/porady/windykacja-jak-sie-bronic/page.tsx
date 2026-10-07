@@ -60,7 +60,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "Windykacja",
-    description: "Sprawdź przedawnienie (6 lat). 7 sposobów obrony przed windykatorem. Pomoc od 149 zł.",
+    description: "Sprawdź przedawnienie roszczenia i odpowiedz na wezwanie krok po kroku. Pomoc od 149 zł.",
     images: ["https://e-kancelaria.app/og-image.png"],
   },
 };
@@ -115,7 +115,7 @@ const faqSchema = {
       name: "Czy firma windykacyjna może zająć konto bankowe?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Nie. Zajęcie rachunku bankowego może nastąpić wyłącznie na podstawie tytułu wykonawczego (nakaz zapłaty lub wyrok z klauzulą wykonalności) i wyłącznie przez komornika sądowego. Firma windykacyjna nie posiada takich uprawnień.",
+        text: "Nie. Podstawą egzekucji jest tytuł wykonawczy, czyli tytuł egzekucyjny (np. orzeczenie sądu prawomocne lub podlegające natychmiastowemu wykonaniu) zaopatrzony w klauzulę wykonalności (art. 776 i 777 KPC), a zajęcia wierzytelności z rachunku bankowego w egzekucji sądowej dokonuje komornik (art. 889 KPC). Firma windykacyjna nie jest organem egzekucyjnym i nie posiada takich uprawnień.",
       },
     },
     {
@@ -123,7 +123,7 @@ const faqSchema = {
       name: "Ile wynosi termin przedawnienia długu?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Ogólny termin przedawnienia wynosi 6 lat. Świadczenia okresowe (czynsz, raty kredytu, abonament) przedawniają się po 3 latach. Od 2018 r. koniec terminu przedawnienia przypada na 31 grudnia danego roku kalendarzowego.",
+        text: "Jeżeli przepis szczególny nie stanowi inaczej, termin przedawnienia wynosi sześć lat, a dla roszczeń o świadczenia okresowe oraz roszczeń związanych z prowadzeniem działalności gospodarczej — trzy lata (art. 118 KC). Koniec terminu przedawnienia przypada na ostatni dzień roku kalendarzowego, chyba że termin przedawnienia jest krótszy niż dwa lata (art. 118 KC). Bieg przedawnienia rozpoczyna się od dnia, w którym roszczenie stało się wymagalne (art. 120 § 1 KC).",
       },
     },
     {
@@ -131,7 +131,7 @@ const faqSchema = {
       name: "Czy muszę wpuścić windykatora do domu?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Nie. Windykator nie jest funkcjonariuszem publicznym i nie ma żadnego prawa wejścia do Twojego mieszkania bez Twojej wyraźnej zgody. Prawo do wejścia do lokalu przysługuje wyłącznie komornikowi sądowemu na podstawie tytułu wykonawczego.",
+        text: "Nie. Windykator działający na zlecenie wierzyciela nie jest organem egzekucyjnym i nie ma prawa wejścia do Twojego mieszkania bez Twojej zgody; nietykalność mieszkania należy do dóbr osobistych chronionych prawem cywilnym (art. 23 KC). Czynności egzekucyjne w egzekucji sądowej dokonuje komornik sądowy na podstawie tytułu wykonawczego (art. 776 KPC).",
       },
     },
   ],
@@ -338,11 +338,11 @@ export default function WindykacjaJakSieBronicPage() {
                       },
                       {
                         label: "Windykacja sądowa",
-                        desc: "Jeśli windykacja polubowna nie przyniesie rezultatu, wierzyciel może złożyć pozew do sądu. Sąd rozpatruje sprawę i wydaje nakaz zapłaty lub wyrok. Dopiero prawomocne orzeczenie sądu z klauzulą wykonalności stanowi podstawę do egzekucji komorniczej.",
+                        desc: "Jeśli windykacja polubowna nie przyniesie rezultatu, wierzyciel może złożyć pozew do sądu. Sąd rozpatruje sprawę i wydaje nakaz zapłaty lub wyrok. Podstawą egzekucji komorniczej jest tytuł wykonawczy, czyli tytuł egzekucyjny (np. orzeczenie sądu prawomocne lub podlegające natychmiastowemu wykonaniu) zaopatrzony w klauzulę wykonalności (art. 776 i 777 KPC).",
                       },
                       {
                         label: "Egzekucja komornicza",
-                        desc: "Na podstawie tytułu wykonawczego komornik sądowy może zająć rachunek bankowy, wynagrodzenie za pracę, ruchomości, a w skrajnych przypadkach — nieruchomość dłużnika. Tylko komornik posiada takie uprawnienia — firma windykacyjna nie.",
+                        desc: "Na podstawie tytułu wykonawczego komornik sądowy może zająć rachunek bankowy, wynagrodzenie za pracę, ruchomości, a w skrajnych przypadkach — nieruchomość dłużnika (art. 845, 881, 889 i 921 KPC). Firma windykacyjna nie jest organem egzekucyjnym i takich uprawnień nie posiada.",
                       },
                     ].map((item, i) => (
                       <div
@@ -414,23 +414,23 @@ export default function WindykacjaJakSieBronicPage() {
                     {[
                       {
                         label: "Zakaz nękania i zastraszania",
-                        desc: "Wielokrotne telefony o różnych porach dnia i nocy, groźby wizyty w miejscu pracy czy informowanie sąsiadów o długu to praktyki niezgodne z prawem. Stanowią naruszenie dóbr osobistych (art. 23-24 Kodeksu cywilnego) i mogą wypełniać znamiona przestępstwa uporczywego nękania (art. 190a Kodeksu karnego).",
+                        desc: "Wielokrotne telefony o różnych porach dnia i nocy, groźby wizyty w miejscu pracy czy informowanie sąsiadów o długu to praktyki, które mogą być niezgodne z prawem. Mogą stanowić naruszenie dóbr osobistych (art. 23-24 Kodeksu cywilnego), a w skrajnych przypadkach wypełniać znamiona przestępstwa uporczywego nękania (art. 190a § 1 Kodeksu karnego).",
                       },
                       {
-                        label: "Zakaz wizyt domowych bez zgody",
-                        desc: "Windykator nie jest funkcjonariuszem publicznym. Nie ma prawa wejść do Twojego mieszkania, pukać do drzwi sąsiadów ani zostawiać pism w widocznym miejscu na klatce schodowej. Możesz odmówić otwarcia drzwi — i powinieneś to zrobić, jeśli czujesz się zagrożony.",
+                        label: "Nietykalność mieszkania",
+                        desc: "Windykator nie jest funkcjonariuszem publicznym ani organem egzekucyjnym. Nie ma prawa wejść do Twojego mieszkania bez Twojej zgody — nietykalność mieszkania należy do dóbr osobistych (art. 23 Kodeksu cywilnego). Ujawnianie długu sąsiadom lub zostawianie pism w widocznym miejscu na klatce schodowej może naruszać Twoje dobra osobiste. Możesz odmówić otwarcia drzwi — i powinieneś to zrobić, jeśli czujesz się zagrożony.",
                       },
                       {
-                        label: "Prawo do informacji o wierzytelności",
-                        desc: "Na podstawie art. 14 ust. 1 RODO masz prawo żądać od firmy windykacyjnej pełnej informacji: kto jest pierwotnym wierzycielem, jaka jest podstawa prawna roszczenia, kiedy powstał dług, na podstawie jakiej umowy cesji firma windykacyjna nabyła wierzytelność oraz jakie jest aktualne saldo (kapitał, odsetki, koszty).",
+                        label: "Żądanie informacji o wierzytelności",
+                        desc: "Możesz pisemnie zażądać od firmy windykacyjnej informacji o wierzytelności: kto jest pierwotnym wierzycielem, jaka jest podstawa roszczenia, kiedy powstał dług, na podstawie jakiej umowy przelewu (art. 509 Kodeksu cywilnego) firma windykacyjna nabyła wierzytelność oraz jakie jest aktualne saldo (kapitał, odsetki, koszty).",
                       },
                       {
                         label: "Ochrona danych osobowych",
-                        desc: "Firma windykacyjna przetwarza Twoje dane osobowe. Na podstawie RODO masz prawo do informacji o źródle danych, prawo do sprzeciwu wobec przetwarzania w celach marketingowych oraz prawo do skargi do Prezesa UODO, jeśli dane są przetwarzane niezgodnie z prawem.",
+                        desc: "Firma windykacyjna przetwarza Twoje dane osobowe. Przepisy RODO przyznają osobie, której dane dotyczą, prawo do informacji o przetwarzaniu jej danych. Naruszenia przepisów o ochronie danych osobowych możesz zgłosić Prezesowi UODO, który jest organem właściwym w sprawach ochrony danych osobowych (art. 34 ust. 1 i art. 60 ustawy o ochronie danych osobowych).",
                       },
                       {
-                        label: "Prawo do kontaktu wyłącznie pisemnego",
-                        desc: "Możesz pisemnie zażądać, aby firma windykacyjna kontaktowała się z Tobą wyłącznie drogą listowną. Takie oświadczenie warto wysłać listem poleconym za potwierdzeniem odbioru — od momentu doręczenia windykator powinien zaprzestać telefonów i wizyt.",
+                        label: "Prośba o kontakt wyłącznie pisemny",
+                        desc: "Możesz pisemnie poprosić, aby firma windykacyjna kontaktowała się z Tobą wyłącznie drogą listowną. Takie pismo warto wysłać listem poleconym za potwierdzeniem odbioru. Natarczywe telefony i wizyty mimo wyraźnej prośby mogą być oceniane jako naruszenie dóbr osobistych (art. 23-24 Kodeksu cywilnego) lub uporczywe nękanie (art. 190a Kodeksu karnego).",
                       },
                     ].map((item, i) => (
                       <div
@@ -493,25 +493,27 @@ export default function WindykacjaJakSieBronicPage() {
                   >
                     Przedawnienie to instytucja prawa cywilnego, która
                     ogranicza w czasie możliwość dochodzenia roszczenia.
-                    Jeśli wierzyciel nie podjął czynności prawnych w terminie
-                    — roszczenie przedawnia się, a sąd z urzędu uwzględnia
-                    przedawnienie w sprawach przeciwko konsumentom (od
-                    nowelizacji z 2018 r.).
+                    Jeśli wierzyciel w odpowiednim terminie nie dochodzi
+                    roszczenia, a bieg przedawnienia nie został przerwany —
+                    roszczenie się przedawnia. Po upływie terminu przedawnienia
+                    dłużnik może uchylić się od zaspokojenia roszczenia
+                    (art. 117 § 2 KC), a roszczenia przysługującego przeciwko
+                    konsumentowi nie można już dochodzić (art. 117 § 2<sup>1</sup> KC).
                   </p>
 
                   <div className="space-y-3 mb-6">
                     {[
                       {
                         label: "6 lat — termin ogólny",
-                        desc: "Dotyczy większości roszczeń cywilnych: pożyczki prywatne, roszczenia z umów, odszkodowania. Termin biegnie od dnia wymagalności roszczenia, a kończy się 31 grudnia roku, w którym upływa.",
+                        desc: "Dotyczy roszczeń majątkowych, jeżeli przepis szczególny nie stanowi inaczej (art. 118 KC), np. pożyczki prywatnej. Termin biegnie od dnia wymagalności roszczenia (art. 120 § 1 KC), a jego koniec przypada na ostatni dzień roku kalendarzowego.",
                       },
                       {
                         label: "3 lata — świadczenia okresowe",
-                        desc: "Dotyczy czynszu najmu, rat kredytu, abonamentów telekomunikacyjnych, alimentów, rachunków za media. Każda rata przedawnia się osobno — co oznacza, że część długu może być przedawniona, a część nie.",
+                        desc: "Dotyczy roszczeń o świadczenia okresowe (np. czynsz najmu) oraz roszczeń związanych z prowadzeniem działalności gospodarczej (art. 118 KC); roszczenia o świadczenia alimentacyjne przedawniają się z upływem trzech lat (art. 137 § 1 Kodeksu rodzinnego i opiekuńczego). Każde świadczenie okresowe przedawnia się osobno — co oznacza, że część długu może być przedawniona, a część nie.",
                       },
                       {
                         label: "2 lata — roszczenia z umowy sprzedaży",
-                        desc: "Roszczenia przedsiębiorcy z tytułu sprzedaży w zakresie działalności przedsiębiorstwa (np. niezapłacona faktura za towar) przedawniają się po 2 latach.",
+                        desc: "Roszczenia z tytułu sprzedaży dokonanej w zakresie działalności przedsiębiorstwa sprzedawcy (np. niezapłacona faktura za towar) przedawniają się z upływem dwóch lat (art. 554 KC).",
                       },
                     ].map((item, i) => (
                       <div
@@ -569,16 +571,19 @@ export default function WindykacjaJakSieBronicPage() {
                         className="text-sm leading-relaxed"
                         style={{ color: "var(--color-text-secondary)" }}
                       >
-                        Bieg przedawnienia przerywa się przez wniesienie
-                        powództwa do sądu, złożenie wniosku o zawezwanie do
-                        próby ugodowej, wszczęcie mediacji lub — co
-                        najważniejsze —{" "}
+                        Bieg przedawnienia przerywa się przez czynność przed
+                        sądem lub innym organem, przedsięwziętą bezpośrednio
+                        w celu dochodzenia, ustalenia, zaspokojenia lub
+                        zabezpieczenia roszczenia (np. wniesienie pozwu), lub —
+                        co najważniejsze —{" "}
                         <strong style={{ color: "var(--color-text-primary)" }}>
-                          uznanie długu przez dłużnika.
+                          uznanie roszczenia przez dłużnika
                         </strong>{" "}
-                        Nawet częściowa wpłata, podpisanie ugody lub pisemne
-                        potwierdzenie salda restartuje bieg przedawnienia od
-                        zera. Dlatego nigdy nie podpisuj żadnych dokumentów
+                        (art. 123 § 1 KC). Po każdym przerwaniu przedawnienie
+                        biegnie na nowo (art. 124 § 1 KC). Częściowa wpłata,
+                        podpisanie ugody lub pisemne potwierdzenie salda mogą
+                        zostać uznane za uznanie roszczenia i przerwać bieg
+                        przedawnienia. Dlatego nigdy nie podpisuj żadnych dokumentów
                         i nie dokonuj wpłat bez uprzedniej analizy prawnej.
                       </p>
                     </div>
@@ -592,18 +597,18 @@ export default function WindykacjaJakSieBronicPage() {
                     firmy windykacyjnej (lub do sądu, jeśli sprawa jest już
                     na etapie sądowym), w którym oświadczasz, że roszczenie
                     jest przedawnione i odmawiasz zapłaty. W sprawach
-                    konsumenckich sąd bada przedawnienie z urzędu — ale
-                    podniesienie zarzutu w piśmie procesowym wzmacnia Twoją
-                    pozycję.
+                    przeciwko konsumentom po upływie terminu przedawnienia nie
+                    można domagać się zaspokojenia roszczenia (art. 117 § 2<sup>1</sup> KC)
+                    — mimo to podniesienie zarzutu w piśmie procesowym wzmacnia
+                    Twoją pozycję.
                   </p>
                   <p
                     className="text-base leading-relaxed"
                     style={{ color: "var(--color-text-secondary)" }}
                   >
-                    Firmy windykacyjne często skupują wierzytelności
-                    przedawnione za ułamek wartości, licząc na to, że dłużnik
-                    nie zna swoich praw i zapłaci pod presją. Sprawdzenie daty
-                    wymagalności roszczenia powinno być Twoim pierwszym
+                    Dochodzone wierzytelności bywają przedawnione, a dłużnik
+                    może o tym nie wiedzieć i zapłacić pod presją. Sprawdzenie
+                    daty wymagalności roszczenia powinno być Twoim pierwszym
                     krokiem po otrzymaniu wezwania.
                   </p>
                 </section>
@@ -638,7 +643,7 @@ export default function WindykacjaJakSieBronicPage() {
                     pośrednikiem i nie ma własnych uprawnień wobec Ciebie. Albo
                     <strong> kupiła wierzytelność</strong> na podstawie umowy przelewu
                     (art. 509 Kodeksu cywilnego) i wtedy sama jest wierzycielem, ale
-                    musi to udowodnić. W obu przypadkach masz prawo zażądać dokumentów.
+                    w razie sporu musi to wykazać (art. 6 Kodeksu cywilnego). W obu przypadkach możesz zażądać dokumentów.
                   </p>
 
                   <div
@@ -660,10 +665,11 @@ export default function WindykacjaJakSieBronicPage() {
                   >
                     Wezwanie do zapłaty nie jest orzeczeniem sądu. Samo jego otrzymanie
                     nie tworzy obowiązku zapłaty i nie pozwala nikomu zająć Twojego
-                    wynagrodzenia ani konta — do tego potrzebny jest tytuł wykonawczy.
-                    Jeżeli roszczenie jest przedawnione, sąd oddali powództwo wobec
-                    konsumenta z urzędu (art. 117 § 2<sup>1</sup> KC), ale{" "}
-                    <strong>tylko wtedy, gdy w ogóle odbierzesz pismo z sądu i się odezwiesz</strong>.
+                    wynagrodzenia ani konta — do tego potrzebny jest tytuł wykonawczy
+                    (art. 776 KPC). Po upływie terminu przedawnienia nie można
+                    domagać się zaspokojenia roszczenia przysługującego przeciwko
+                    konsumentowi (art. 117 § 2<sup>1</sup> KC), ale{" "}
+                    <strong>warto w ogóle odebrać pismo z sądu i się odezwać</strong>.
                   </p>
 
                   <div
@@ -678,9 +684,10 @@ export default function WindykacjaJakSieBronicPage() {
                       Nie wpłacaj „na dobrą wolę” nawet drobnej kwoty i nie podpisuj ugody
                       ani planu spłaty, zanim nie sprawdzisz przedawnienia. Taka wpłata
                       bywa traktowana jako uznanie długu, które <strong>przerywa bieg
-                      przedawnienia</strong> (art. 123 § 1 pkt 2 KC) i termin zaczyna
-                      biec od nowa — także dla roszczenia, które chwilę wcześniej było
-                      już nie do wyegzekwowania.
+                      przedawnienia</strong> (art. 123 § 1 pkt 2 KC), po czym przedawnienie
+                      biegnie na nowo (art. 124 § 1 KC). Jeżeli roszczenie było już
+                      przedawnione, takie zachowanie może być też uznane za zrzeczenie się
+                      zarzutu przedawnienia (art. 117 § 2 KC).
                     </p>
                   </div>
                 </section>
@@ -707,12 +714,12 @@ export default function WindykacjaJakSieBronicPage() {
                       {
                         num: "02",
                         title: "Sprawdź, czy roszczenie jest przedawnione",
-                        desc: "Zidentyfikuj datę wymagalności roszczenia — powinna wynikać z treści wezwania lub dołączonych dokumentów. Oblicz, ile lat upłynęło, i sprawdź, czy obowiązuje termin 3-letni (świadczenia okresowe) czy 6-letni (ogólny). Pamiętaj, że od 2018 r. termin upływa 31 grudnia danego roku.",
+                        desc: "Zidentyfikuj datę wymagalności roszczenia — powinna wynikać z treści wezwania lub dołączonych dokumentów. Oblicz, ile lat upłynęło, i sprawdź, który termin obowiązuje: 3-letni (świadczenia okresowe i roszczenia związane z działalnością gospodarczą), 6-letni (ogólny) albo inny przewidziany w przepisach szczególnych. Pamiętaj, że koniec terminu przypada na ostatni dzień roku kalendarzowego (art. 118 KC).",
                       },
                       {
                         num: "03",
                         title: "Zażądaj dokumentów potwierdzających dług",
-                        desc: "Napisz pismo (listem poleconym) do firmy windykacyjnej z żądaniem udokumentowania roszczenia: umowy cesji, pierwotnej umowy, historii naliczonych odsetek i kosztów. Firma windykacyjna ma obowiązek wykazać, że nabyła wierzytelność skutecznie i że roszczenie istnieje.",
+                        desc: "Napisz pismo (listem poleconym) do firmy windykacyjnej z żądaniem udokumentowania roszczenia: umowy przelewu wierzytelności, pierwotnej umowy, historii naliczonych odsetek i kosztów. W razie sporu sądowego to firma windykacyjna musi wykazać, że nabyła wierzytelność skutecznie i że roszczenie istnieje (art. 6 KC).",
                       },
                       {
                         num: "04",
@@ -722,7 +729,7 @@ export default function WindykacjaJakSieBronicPage() {
                       {
                         num: "05",
                         title: "Rozważ negocjacje lub pomoc prawną",
-                        desc: "Jeśli dług nie jest przedawniony i jest zasadny — rozważ negocjacje. Firmy windykacyjne często akceptują ugodę na 30-60% kwoty, bo nabyły wierzytelność taniej. Jeśli sprawa jest złożona — skorzystaj z pomocy platformy e-kancelaria.app, która przeanalizuje dokumenty i przygotuje odpowiednie pismo.",
+                        desc: "Jeśli dług nie jest przedawniony i jest zasadny — rozważ negocjacje. Firmy, które nabyły wierzytelność, bywają skłonne do ugody na korzystniejszych warunkach, ale nie jest to regułą — pamiętaj, że ugoda może zostać uznana za uznanie roszczenia. Jeśli sprawa jest złożona — skorzystaj z pomocy platformy e-kancelaria.app, która przeanalizuje dokumenty i przygotuje odpowiednie pismo.",
                       },
                     ].map((step) => (
                       <div
@@ -777,19 +784,19 @@ export default function WindykacjaJakSieBronicPage() {
                     {[
                       {
                         title: "Ignorowanie korespondencji sądowej",
-                        desc: "Wezwanie od firmy windykacyjnej to jedno — ale korespondencja z sądu wymaga natychmiastowej reakcji. Nieodebrany nakaz zapłaty uprawomocni się po podwójnym awizo (fikcja doręczenia), a wierzyciel skieruje sprawę do komornika. Nie ignoruj żadnych przesyłek sądowych.",
+                        desc: "Wezwanie od firmy windykacyjnej to jedno — ale korespondencja z sądu wymaga natychmiastowej reakcji. Nieodebrany nakaz zapłaty może zostać uznany za doręczony po awizo (art. 139 KPC); nakaz zapłaty, od którego nie wniesiono środka zaskarżenia, ma skutki prawomocnego wyroku (art. 480² § 4 KPC), a wierzyciel może skierować sprawę do komornika. Nie ignoruj żadnych przesyłek sądowych.",
                       },
                       {
                         title: "Uznanie długu — nawet nieświadome",
-                        desc: "Wystarczy powiedzieć przez telefon „wiem, że jestem winien, ale teraz nie mogę zapłacić” lub podpisać „potwierdzenie salda” przesłane przez windykatora. Takie oświadczenie stanowi uznanie długu i przerywa bieg przedawnienia — nawet jeśli roszczenie byłoby przedawnione za tydzień.",
+                        desc: "Wystarczy powiedzieć przez telefon „wiem, że jestem winien, ale teraz nie mogę zapłacić” lub podpisać „potwierdzenie salda” przesłane przez windykatora. Takie oświadczenie może zostać uznane za uznanie roszczenia, które przerywa bieg przedawnienia (art. 123 § 1 pkt 2 KC) — nawet jeśli roszczenie miałoby się przedawnić za tydzień.",
                       },
                       {
                         title: "Wpłata niewielkiej kwoty „na dobro”",
-                        desc: "Wpłata nawet symbolicznej kwoty (np. 50 zł z 15 000 zł długu) jest traktowana jako uznanie roszczenia i restartuje bieg przedawnienia od zera. Firmy windykacyjne celowo zachęcają do „wpłaty dobrej woli” — właśnie po to, by odnowić termin przedawnienia.",
+                        desc: "Wpłata nawet symbolicznej kwoty (np. 50 zł z 15 000 zł długu) może zostać potraktowana jako uznanie roszczenia, po którym przedawnienie biegnie na nowo (art. 123 § 1 pkt 2 i art. 124 § 1 KC). Dlatego „wpłata dobrej woli” bywa ryzykowna, zanim sprawdzisz przedawnienie.",
                       },
                       {
                         title: "Brak negocjacji i bierna postawa",
-                        desc: "Jeśli dług jest zasadny i nieprzedawniony — bierność jest najgorszą strategią. Wierzyciel skieruje sprawę do sądu, uzyska nakaz zapłaty, a komornik doliczy koszty egzekucji (ok. 10% wartości roszczenia). Aktywna negocjacja ugody — szczególnie z firmą windykacyjną, która kupiła dług z dyskontem — pozwala często obniżyć kwotę o 40-70%.",
+                        desc: "Jeśli dług jest zasadny i nieprzedawniony — bierność jest najgorszą strategią. Wierzyciel może skierować sprawę do sądu, uzyskać nakaz zapłaty, a komornik ściąga od dłużnika opłatę egzekucyjną w wysokości 10% wartości wyegzekwowanego świadczenia (art. 27 ust. 1 ustawy o kosztach komorniczych). Aktywna negocjacja ugody — szczególnie z firmą, która nabyła dług — może w niektórych sprawach pozwolić obniżyć kwotę.",
                       },
                     ].map((item, i) => (
                       <div

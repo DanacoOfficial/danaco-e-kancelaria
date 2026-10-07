@@ -15,6 +15,7 @@ import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import PrzepisyPoradnika from "@/components/seo/PrzepisyPoradnika";
 import { breadcrumbSchema } from "@/lib/schema";
+import ZastrzezeniePrawne from "@/components/ZastrzezeniePrawne";
 import PomocPrawnaWMiescie from "@/components/seo/PomocPrawnaWMiescie";
 import SekcjaFaq from "@/components/seo/SekcjaFaq";
 
@@ -23,7 +24,7 @@ import SekcjaFaq from "@/components/seo/SekcjaFaq";
 export const metadata: Metadata = {
   title: "Wezwanie za parking pod marketem",
   description:
-    "APCOA, City Parking Group wysyła wezwanie na 500 zł za parking pod Lidlem czy Biedronką? W większości przypadków nie musisz płacić. Poznaj swoje prawa.",
+    "Wezwanie do zapłaty za parking pod Lidlem czy Biedronką od APCOA, City Parking Group lub innej firmy? Sprawdź, czy doszło do zawarcia umowy i jak odpowiedzieć na wezwanie.",
   keywords: [
     "wezwanie do zapłaty parking",
     "opłata dodatkowa parking lidl",
@@ -39,7 +40,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Wezwanie za parking pod marketem",
     description:
-      "APCOA, City Parking Group wysyła wezwanie na 500 zł? W większości przypadków nie musisz płacić. Poznaj swoje prawa.",
+      "Wezwanie do zapłaty za parking pod marketem? Sprawdź, czy doszło do zawarcia umowy i jak odpowiedzieć.",
     url: "https://e-kancelaria.app/porady/wezwanie-do-zaplaty-parking-market",
     siteName: "e-kancelaria.app",
     locale: "pl_PL",
@@ -56,7 +57,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "Wezwanie za parking pod marketem",
-    description: "Wezwanie na 500 zł? W większości przypadków nie musisz płacić. Poznaj prawa.",
+    description: "Wezwanie do zapłaty za parking pod marketem? Sprawdź, na jakiej podstawie roszczenie jest dochodzone.",
     images: ["https://e-kancelaria.app/og-image.png"],
   },
 };
@@ -68,7 +69,7 @@ const articleSchema = {
   "@type": "Article",
   headline: "Wezwanie za parking pod marketem — czy musisz płacić?",
   description:
-    "APCOA, City Parking Group wysyła wezwanie na 500 zł za parking pod Lidlem czy Biedronką? W większości przypadków nie musisz płacić. Poznaj swoje prawa.",
+    "Wezwanie do zapłaty za parking pod Lidlem czy Biedronką od APCOA, City Parking Group lub innej firmy? Sprawdź, czy doszło do zawarcia umowy i jak odpowiedzieć na wezwanie.",
   datePublished: "2026-04-22T00:00:00+02:00",
   dateModified: dataStrony("/porady/wezwanie-do-zaplaty-parking-market"),
   author: {
@@ -109,7 +110,7 @@ const faqSchema = {
       name: "Czy muszę zapłacić wezwanie od APCOA / City Parking Group?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "W większości przypadków nie. Firmy parkingowe muszą udowodnić, że doszło do zawarcia umowy — samo wjechanie na parking nie jest równoznaczne z akceptacją regulaminu, jeśli ten nie był widoczny i czytelny. Sąd Najwyższy wielokrotnie oddalał takie powództwa.",
+        text: "To zależy od okoliczności sprawy. Firma parkingowa, która dochodzi roszczenia, musi wykazać jego podstawę, w tym zawarcie umowy (art. 6 KC). Regulamin wiąże drugą stronę, jeżeli został jej doręczony przed zawarciem umowy (art. 384 § 1 KC), a w umowach z konsumentami powszechnie zawieranych w drobnych, bieżących sprawach życia codziennego — jeżeli konsument mógł się z łatwością dowiedzieć o jego treści (art. 384 § 2 KC). Samo wjechanie na parking nie przesądza więc automatycznie o akceptacji regulaminu.",
       },
     },
     {
@@ -117,7 +118,7 @@ const faqSchema = {
       name: "Co się stanie, jeśli nie zapłacę wezwania?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Firma parkingowa może wysyłać kolejne monity, skierować sprawę do firmy windykacyjnej lub pozwać Cię do sądu. W praktyce większość spraw nigdy nie trafia do sądu, bo koszty procesowe przewyższają kwotę roszczenia. Jeśli trafi — masz 14 dni na sprzeciw od nakazu zapłaty.",
+        text: "Firma parkingowa może wysyłać kolejne monity, skierować sprawę do firmy windykacyjnej lub pozwać Cię do sądu. Jeśli otrzymasz nakaz zapłaty wydany w postępowaniu upominawczym, masz dwa tygodnie od jego doręczenia na wniesienie sprzeciwu (art. 480² § 2 pkt 1 i art. 505 § 1 KPC); nakaz zapłaty, od którego nie wniesiono środka zaskarżenia, ma skutki prawomocnego wyroku (art. 480² § 4 KPC). W postępowaniu nakazowym środkiem zaskarżenia są zarzuty (art. 493 KPC).",
       },
     },
     {
@@ -125,7 +126,7 @@ const faqSchema = {
       name: "Czy komornik może zająć konto za niezapłacone wezwanie za parking?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Tylko po wyroku sądu i klauzuli wykonalności. Samo wezwanie do zapłaty lub monit firmy windykacyjnej nie daje takich uprawnień. Straszenie komornikiem bez wyroku to częsta praktyka firm windykacyjnych i nie ma umocowania prawnego.",
+        text: "Podstawą egzekucji jest tytuł wykonawczy, czyli tytuł egzekucyjny (np. orzeczenie sądu prawomocne lub podlegające natychmiastowemu wykonaniu) zaopatrzony w klauzulę wykonalności (art. 776 i 777 KPC). Samo wezwanie do zapłaty lub monit firmy windykacyjnej nie jest tytułem wykonawczym i nie daje takich uprawnień.",
       },
     },
     {
@@ -133,7 +134,7 @@ const faqSchema = {
       name: "Kiedy roszczenie za parking się przedawnia?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Zgodnie z art. 118 KC roszczenia z działalności gospodarczej przedawniają się po 3 latach. Po tym terminie możesz powołać się na przedawnienie i sąd oddali powództwo. Przedawnienie liczy się od daty naruszenia (pozostawienia pojazdu).",
+        text: "Zgodnie z art. 118 KC roszczenia związane z prowadzeniem działalności gospodarczej przedawniają się z upływem trzech lat, a koniec terminu przypada na ostatni dzień roku kalendarzowego. Bieg przedawnienia rozpoczyna się od dnia, w którym roszczenie stało się wymagalne (art. 120 § 1 KC). Po upływie terminu przedawnienia dłużnik może uchylić się od zaspokojenia roszczenia (art. 117 § 2 KC), a roszczenia przysługującego przeciwko konsumentowi nie można już dochodzić (art. 117 § 2¹ KC).",
       },
     },
     {
@@ -141,7 +142,7 @@ const faqSchema = {
       name: "Jak napisać odpowiedź na wezwanie do zapłaty?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "W odpowiedzi należy zakwestionować: (1) zawarcie umowy — brak dowodu akceptacji regulaminu, (2) wysokość opłaty — abuzywna kara umowna, (3) podstawę prawną — brak wykazania szkody. Wezwanie nie wymaga formalnej odpowiedzi — można zignorować, ale profesjonalne pismo zmniejsza ryzyko pozwu.",
+        text: "W odpowiedzi można zakwestionować: (1) zawarcie umowy — brak dowodu akceptacji regulaminu (art. 384 KC), (2) wysokość opłaty — kara umowna rażąco wygórowana może zostać zmniejszona (art. 484 § 2 KC), a postanowienia umowne nieuzgodnione indywidualnie, rażąco naruszające interesy konsumenta, nie wiążą go (art. 385¹ § 1 KC), (3) podstawę roszczenia — jeżeli nie opiera się ono na umowie, firma musi wykazać jego przesłanki (art. 6 KC). Odpowiedź na wezwanie przedsądowe zwykle nie jest wymagana formalnie, ale uporządkowane pismo pomaga zabezpieczyć Twoje stanowisko.",
       },
     },
   ],
@@ -238,9 +239,9 @@ export default function WezwanieParkingMarketPage() {
                 style={{ color: "var(--color-text-light-secondary)" }}
               >
                 APCOA Parking, City Parking Group, Mobilet, BUP — jeśli przyszedł list
-                z żądaniem zapłaty 250, 500 albo 2000 zł za „nieuprawniony postój”,
-                najprawdopodobniej <strong>nie musisz go uregulować</strong>. Sprawdź
-                dlaczego i co zrobić.
+                z żądaniem zapłaty kilkuset złotych albo więcej za „nieuprawniony postój”,
+                <strong> nie płać automatycznie</strong>. Sprawdź, na jakiej podstawie
+                roszczenie jest dochodzone i co zrobić.
               </p>
             </div>
           </div>
@@ -252,16 +253,17 @@ export default function WezwanieParkingMarketPage() {
 
             {/* Intro / problem */}
             <p className="text-lg leading-relaxed mb-6">
-              Parkingi pod supermarketami w Polsce coraz częściej są zarządzane przez
+              Parkingi pod supermarketami w Polsce bywają zarządzane przez
               zewnętrzne firmy parkingowe — APCOA, City Parking Group, Mobilet, Dust Parking,
-              Parking Solutions. Ich model biznesowy polega na skanowaniu tablic rejestracyjnych
-              i wysyłaniu wezwań do zapłaty kierowcom, którzy rzekomo przekroczyli dozwolony czas
+              Parking Solutions. Część z nich identyfikuje pojazdy na podstawie tablic rejestracyjnych
+              i wysyła wezwania do zapłaty kierowcom, którzy według nadawcy przekroczyli dozwolony czas
               postoju lub nie zarejestrowali pojazdu.
             </p>
             <p className="text-lg leading-relaxed mb-10">
-              Kwoty: najczęściej od <strong>250 do 500 zł</strong>, przy ponownym wezwaniu
-              rosnące do 1000-2000 zł. Masowa praktyka — co miesiąc wysyłanych są dziesiątki
-              tysięcy takich pism. Większość jest <strong>bezpodstawna</strong>.
+              Wezwania opiewają zwykle na <strong>kilkaset złotych</strong>, a w kolejnych
+              monitach kwota bywa podwyższana. Samo wezwanie nie jest jednak
+              orzeczeniem sądu ani <strong>tytułem wykonawczym</strong>, a podstawę roszczenia
+              można sprawdzić i zakwestionować.
             </p>
 
             {/* Short answer */}
@@ -276,10 +278,12 @@ export default function WezwanieParkingMarketPage() {
               <div>
                 <p className="font-semibold mb-2">Krótka odpowiedź</p>
                 <p className="text-base leading-relaxed">
-                  W <strong>większości przypadków nie musisz płacić</strong>. Firmy parkingowe
-                  muszą udowodnić przed sądem, że doszło do zawarcia umowy — a samo wjechanie
-                  na parking nie jest równoznaczne z akceptacją regulaminu, jeśli ten nie był
-                  widoczny i czytelny. Sądy powszechne w Polsce masowo oddalają takie powództwa.
+                  To, <strong>czy musisz płacić, zależy od okoliczności</strong>. Firma
+                  parkingowa, która dochodzi roszczenia, musi wykazać jego podstawę, w tym
+                  zawarcie umowy (art. 6 KC) — a samo wjechanie na parking nie przesądza
+                  automatycznie o akceptacji regulaminu, jeśli ten nie był doręczony przed
+                  zawarciem umowy, a konsument nie mógł się z łatwością zapoznać z jego treścią
+                  (art. 384 KC).
                 </p>
               </div>
             </div>
@@ -290,27 +294,32 @@ export default function WezwanieParkingMarketPage() {
             <p className="mb-4">
               Firmy parkingowe próbują skonstruować swoje roszczenie jako <strong>stosunek
               umowny</strong>: regulamin parkingu na tablicy = oferta (art. 66 KC), wjazd pojazdem
-              = przyjęcie oferty w sposób dorozumiany (art. 69 KC). Na tej podstawie żądają
+              = przyjęcie oferty przez przystąpienie do wykonania umowy (art. 69 KC). Na tej podstawie żądają
               „kary umownej” za naruszenie regulaminu.
             </p>
             <p className="mb-4">
-              Problem: aby umowa została skutecznie zawarta, osoba przystępująca musi mieć
-              <strong> realną możliwość zapoznania się z regulaminem</strong> (art. 384 KC).
-              W praktyce:
+              Problem: regulamin <strong>wiąże drugą stronę, jeżeli został jej doręczony przed
+              zawarciem umowy</strong> (art. 384 § 1 KC). W umowach z konsumentami powszechnie
+              zawieranych w drobnych, bieżących sprawach życia codziennego wystarczy, że konsument
+              mógł się z łatwością dowiedzieć o treści regulaminu (art. 384 § 2 KC). Dlatego
+              znaczenie ma, czy regulamin był faktycznie dostępny i czytelny. Wątpliwości mogą
+              budzić na przykład:
             </p>
             <ul className="list-disc ml-6 space-y-2 mb-6">
-              <li>Tablica z regulaminem jest często umieszczona zbyt wysoko, zbyt daleko
-                od wjazdu, albo zasłonięta.</li>
-              <li>Regulamin ma drobną czcionkę nieczytelną z samochodu.</li>
-              <li>Kierowca fizycznie nie ma jak przeczytać 2-stronicowego regulaminu
-                zanim wjedzie — nie ma na to czasu ani miejsca.</li>
+              <li>Tablica z regulaminem umieszczona zbyt wysoko, zbyt daleko
+                od wjazdu albo zasłonięta.</li>
+              <li>Regulamin zapisany drobną czcionką, nieczytelną z samochodu.</li>
+              <li>Brak realnej możliwości przeczytania wielostronicowego regulaminu
+                przed wjazdem.</li>
             </ul>
             <p className="mb-4">
-              Sąd Najwyższy w uchwale <strong>III CZP 19/19</strong> oraz linia orzecznicza
-              sądów okręgowych jednoznacznie wskazują, że <strong>brak zawarcia umowy</strong>
-              {" "}oznacza brak podstawy do żądania kary umownej. Firma parkingowa może co najwyżej
-              dochodzić roszczenia na zasadach ogólnych — wykazując rzeczywistą szkodę.
-              Czego zazwyczaj nie robi, bo żadnej szkody nie ma.
+              <strong>Brak zawarcia umowy</strong> oznacza brak podstawy do żądania kary umownej,
+              którą zastrzega się w umowie (art. 483 § 1 KC). Jeżeli umowa została zawarta,
+              kara umowna rażąco wygórowana może zostać zmniejszona (art. 484 § 2 KC), a postanowienia
+              nieuzgodnione indywidualnie, rażąco naruszające interesy konsumenta, nie wiążą go
+              (art. 385¹ § 1 KC). Gdy umowy brak, firma parkingowa może co najwyżej
+              próbować dochodzić roszczenia na innych podstawach — a wówczas to na niej spoczywa
+              ciężar wykazania jego przesłanek (art. 6 KC).
             </p>
 
             <h2 id="co-robic" className="text-2xl md:text-3xl font-bold mt-14 mb-5 font-display">
@@ -323,7 +332,8 @@ export default function WezwanieParkingMarketPage() {
                   <p className="font-semibold mb-1">Nie panikuj i nie płać od razu</p>
                   <p className="text-[var(--color-text-secondary)]">
                     Wezwanie do zapłaty to nie nakaz zapłaty i nie tytuł wykonawczy.
-                    Firma parkingowa nie może zająć Twojego konta ani pensji bez wyroku sądu.
+                    Zajęcia konta lub pensji dokonuje komornik na podstawie tytułu
+                    wykonawczego (art. 776 KPC), a nie firma parkingowa na podstawie samego wezwania.
                   </p>
                 </div>
               </li>
@@ -343,8 +353,9 @@ export default function WezwanieParkingMarketPage() {
                   <p className="font-semibold mb-1">Sprawdź szczegóły wezwania</p>
                   <p className="text-[var(--color-text-secondary)]">
                     Data, godzina, miejsce, numer rejestracyjny — musi się zgadzać.
-                    Wezwania często zawierają błędy (niewłaściwy numer, niewłaściwa data),
-                    które same w sobie są podstawą do uchylenia.
+                    Wezwania mogą zawierać błędy (niewłaściwy numer, niewłaściwa data),
+                    które świadczą o tym, że roszczenie nie dotyczy Ciebie albo nie zostało
+                    należycie wykazane.
                   </p>
                 </div>
               </li>
@@ -353,22 +364,25 @@ export default function WezwanieParkingMarketPage() {
                 <div>
                   <p className="font-semibold mb-1">Możesz odpowiedzieć lub zignorować</p>
                   <p className="text-[var(--color-text-secondary)]">
-                    Dwie strategie działają w praktyce:{" "}
-                    <strong>a) zignorować</strong> — większość wezwań kończy się ponowami,
-                    ale nigdy nie trafia do sądu (koszty procesu przewyższają roszczenie).{" "}
-                    <strong>b) napisać odpowiedź</strong> — profesjonalne pismo kwestionujące
-                    podstawę prawną znacznie zmniejsza szansę na pozew.
+                    Możliwe są dwie strategie:{" "}
+                    <strong>a) nie odpowiadać</strong> — samo wezwanie przedsądowe nie jest
+                    orzeczeniem sądu, ale nie wyklucza wniesienia pozwu.{" "}
+                    <strong>b) napisać odpowiedź</strong> — uporządkowane pismo kwestionujące
+                    podstawę roszczenia pozwala zabezpieczyć Twoje stanowisko. W odpowiedzi
+                    nie uznawaj roszczenia — uznanie przerywa bieg przedawnienia (art. 123 § 1 pkt 2 KC).
                   </p>
                 </div>
               </li>
               <li className="flex gap-4">
                 <span className="shrink-0 w-8 h-8 rounded-full bg-[var(--color-brand-primary)] text-white font-semibold text-sm flex items-center justify-center">5</span>
                 <div>
-                  <p className="font-semibold mb-1">Jeśli dostaniesz nakaz zapłaty — sprzeciw w 14 dni</p>
+                  <p className="font-semibold mb-1">Jeśli dostaniesz nakaz zapłaty — sprzeciw w 2 tygodnie</p>
                   <p className="text-[var(--color-text-secondary)]">
-                    Rzadko, ale się zdarza. W takim przypadku masz <strong>14 dni</strong> na
-                    złożenie sprzeciwu — przekroczenie terminu oznacza prawomocność nakazu
-                    i możliwość egzekucji komorniczej.{" "}
+                    Jeśli sprawa trafi do sądu, możesz otrzymać nakaz zapłaty. W postępowaniu
+                    upominawczym masz <strong>dwa tygodnie</strong> od doręczenia nakazu na
+                    złożenie sprzeciwu (art. 480² § 2 pkt 1 KPC) — nakaz zapłaty, od którego
+                    nie wniesiono środka zaskarżenia, ma skutki prawomocnego wyroku (art. 480² § 4 KPC),
+                    co otwiera drogę do egzekucji komorniczej.{" "}
                     <Link
                       href="/porady/sprzeciw-od-nakazu-zaplaty"
                       className="text-[var(--color-brand-primary)] underline hover:no-underline"
@@ -389,13 +403,15 @@ export default function WezwanieParkingMarketPage() {
             >
               <AlertTriangle size={24} className="text-[var(--color-warning)] shrink-0 mt-0.5" />
               <div>
-                <p className="font-semibold mb-2">Uwaga — straszak „BUP”</p>
+                <p className="font-semibold mb-2">Uwaga — monity „BUP” i firm windykacyjnych</p>
                 <p className="text-base leading-relaxed">
-                  Firma parkingowa po kilku miesiącach często przekazuje sprawę do{" "}
+                  Firma parkingowa po pewnym czasie może przekazać sprawę do{" "}
                   <strong>Biura Usług Pozasądowych (BUP)</strong> lub innej firmy windykacyjnej.
-                  Monity BUP brzmią groźnie („sprawa zostanie skierowana na drogę sądową”)
-                  — ale są to w 99% straszaki. Firma windykacyjna nie ma żadnych dodatkowych
-                  uprawnień w stosunku do firmy parkingowej. Tylko sąd może nakazać zapłatę.
+                  Monity takich firm brzmią groźnie („sprawa zostanie skierowana na drogę sądową”)
+                  — ale firma windykacyjna działająca na zlecenie nie jest organem egzekucyjnym
+                  i nie ma uprawnień wykraczających poza uprawnienia wierzyciela. Zajęcie majątku
+                  wymaga tytułu wykonawczego (art. 776 KPC) i dokonuje go komornik; o obowiązku
+                  zapłaty rozstrzyga sąd.
                 </p>
               </div>
             </div>
@@ -417,7 +433,7 @@ export default function WezwanieParkingMarketPage() {
             </ul>
             <p className="mb-6">
               Jeśli regulamin był niewątpliwy i faktycznie doszło do jego naruszenia — zapłata zamyka sprawę.
-              Ale wezwania „masowe” od firm typu APCOA rzadko spełniają te warunki.
+              Ocena zależy od tego, czy w Twojej sprawie warunki te rzeczywiście zostały spełnione.
             </p>
 
             {/* CTA */}
@@ -492,6 +508,7 @@ export default function WezwanieParkingMarketPage() {
         <PomocPrawnaWMiescie kategoria="windykacja" />
         <SekcjaFaq pytania={faqSchema.mainEntity} />
       </main>
+      <ZastrzezeniePrawne />
       <PrzepisyPoradnika slug="wezwanie-do-zaplaty-parking-market" />
       <Footer />
     </>

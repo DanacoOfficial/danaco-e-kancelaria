@@ -44,6 +44,14 @@ gtag('consent', 'default', {
     var v = w.split('=')[1];
     return v === 'all' || v === 'analytics';
   }
+  function odbierz() {
+    gtag('consent', 'update', {
+      ad_storage: 'denied',
+      ad_user_data: 'denied',
+      ad_personalization: 'denied',
+      analytics_storage: 'denied'
+    });
+  }
   function podnies() {
     gtag('consent', 'update', {
       ad_storage: 'granted',
@@ -56,6 +64,7 @@ gtag('consent', 'default', {
   window.addEventListener('cookie-consent:change', function (e) {
     var v = e && e.detail && e.detail.value;
     if (v === 'all' || v === 'analytics') podnies();
+    else odbierz();
   });
 })();
 `,

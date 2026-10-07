@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Cookie, Shield, X } from "lucide-react";
-import { CIASTKO_ZGODY, ZDARZENIE_ZGODY } from "@/lib/zgoda-cookies";
+import { CIASTKO_ZGODY, ZDARZENIE_ZGODY, ZDARZENIE_PONOWNEGO_OTWARCIA } from "@/lib/zgoda-cookies";
 
 export default function CookieConsent() {
   // Pasek jest w HTML od pierwszego renderu; przy zapisanej zgodzie chowa go CSS
@@ -11,6 +11,17 @@ export default function CookieConsent() {
   const [visible, setVisible] = useState(true);
   const [showSettings, setShowSettings] = useState(false);
   const [analytics, setAnalytics] = useState(false);
+
+  // Link „Ustawienia cookies” w stopce: wycofanie zgody i ponowny wybór.
+  useEffect(() => {
+    const otworz = () => {
+      setAnalytics(false);
+      setShowSettings(true);
+      setVisible(true);
+    };
+    window.addEventListener(ZDARZENIE_PONOWNEGO_OTWARCIA, otworz);
+    return () => window.removeEventListener(ZDARZENIE_PONOWNEGO_OTWARCIA, otworz);
+  }, []);
 
   const accept = (all: boolean) => {
     const val = all ? "all" : analytics ? "analytics" : "essential";

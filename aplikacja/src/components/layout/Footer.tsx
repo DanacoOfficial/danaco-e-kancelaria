@@ -7,6 +7,7 @@ import { Mail, Shield, ArrowRight, ArrowUp, Lock, CheckCircle, Globe, Send, Chev
 // a zdejmuje z kazdej strony lancuch react-markdown i pelne teksty prawne.
 const LegalHubModal = dynamic(() => import("./LegalHubModal"));
 import { cities } from "@/data/cities";
+import { otworzUstawieniaCookies } from "@/lib/zgoda-cookies";
 import dynamic from "next/dynamic";
 
 const LINK_CLASS = "text-sm text-[var(--color-text-light-muted)] hover:text-[var(--color-text-light)] transition-colors py-0.5 inline-block text-left";
@@ -401,9 +402,18 @@ export default function Footer() {
               <p className="text-xs text-[var(--color-text-light-muted)] text-left">
                 Płatności: Karta · BLIK · Google Pay · Apple Pay · MobilePay · Klarna · Operator: Stripe (PCI DSS Level 1)
               </p>
-              <Link href="/mapa-strony" className="text-xs text-[var(--color-text-light-muted)] hover:text-[var(--color-text-light)] transition-colors">
-                Mapa strony
-              </Link>
+              <div className="flex items-center gap-4">
+                <button
+                  type="button"
+                  onClick={otworzUstawieniaCookies}
+                  className="text-xs text-[var(--color-text-light-muted)] hover:text-[var(--color-text-light)] transition-colors"
+                >
+                  Ustawienia cookies
+                </button>
+                <Link href="/mapa-strony" className="text-xs text-[var(--color-text-light-muted)] hover:text-[var(--color-text-light)] transition-colors">
+                  Mapa strony
+                </Link>
+              </div>
             </div>
             <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-1">
               <p className="text-xs text-[var(--color-text-light-muted)] text-left">

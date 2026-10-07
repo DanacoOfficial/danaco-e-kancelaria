@@ -1,0 +1,126 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "danaco-risk-matrix",
+  "title": "DANACO LexAI Pro — Litigation Risk Matrix v5.0",
+  "description": "Format wyjściowy scripts/risk_matrix.py. Wersja v5.0 z kategorią KILLER_ARGUMENTU.",
+  "type": "object",
+  "required": [
+    "overall_risk_level",
+    "categories",
+    "blocks_pleading_mode"
+  ],
+  "properties": {
+    "overall_risk_level": {
+      "type": "string",
+      "enum": [
+        "NISKIE",
+        "SREDNIE",
+        "WYSOKIE",
+        "KRYTYCZNE"
+      ]
+    },
+    "overall_risk_score": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 4
+    },
+    "overall_icon": {
+      "type": "string"
+    },
+    "blocks_pleading_mode": {
+      "type": "boolean",
+      "description": "Jeśli true — TRYB_PISMO jest zablokowany"
+    },
+    "pleading_clearance": {
+      "type": "string",
+      "enum": [
+        "DOPUSZCZONE",
+        "ZABLOKOWANE"
+      ]
+    },
+    "critical_categories": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Kategorie wymagające natychmiastowej mitigacji"
+    },
+    "summary": {
+      "type": "string"
+    },
+    "categories": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "category",
+          "level",
+          "score",
+          "items",
+          "mitigation",
+          "action"
+        ],
+        "properties": {
+          "category": {
+            "type": "string",
+            "enum": [
+              "DOWODOWE",
+              "PROCEDURALNE",
+              "SUBSUMPCYJNE",
+              "WIARYGODNOŚCI",
+              "KONTRNARRACJI",
+              "NIEWYKONALNOŚCI",
+              "KOSZTOWE",
+              "KILLER_ARGUMENTU"
+            ]
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "NISKIE",
+              "SREDNIE",
+              "WYSOKIE",
+              "KRYTYCZNE"
+            ]
+          },
+          "score": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 4
+          },
+          "icon": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "mitigation": {
+            "type": "string"
+          },
+          "action": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "lock_system_status": {
+      "type": "string",
+      "enum": [
+        "WSZYSTKIE_ODBLOKOWANE",
+        "CRITICAL_ZABLOKOWANE",
+        "HIGH_ZABLOKOWANE"
+      ],
+      "description": "Stan Lock System — czy wszystkie CRITICAL locki są odblokowane"
+    },
+    "pleading_pipeline_ready": {
+      "type": "boolean",
+      "description": "Czy pełny pipeline PISMO jest gotowy: locki + gates + reconstruction + pack"
+    }
+  }
+}

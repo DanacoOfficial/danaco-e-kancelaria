@@ -1,0 +1,348 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "danaco-state",
+  "title": "DANACO LexAI Pro — Stan Projektu v5.0 (state.json)",
+  "description": "Plik stanu projektu — wejście dla route_case.py. Wersja v5.0 z Lock System.",
+  "type": "object",
+  "properties": {
+    "operator_command": {
+      "type": "string",
+      "description": "Aktualne polecenie operatora — router wykrywa tryb na jego podstawie",
+      "examples": [
+        "przygotuj apelację od wyroku z dnia 10.01.2024",
+        "przeanalizuj akta i zaproponuj strategię",
+        "napisz pozew o zapłatę 87500 zł"
+      ]
+    },
+    "has_mapa_akt": {
+      "type": "boolean",
+      "default": false,
+      "description": "Czy mapa akt / inwentarz dokumentów istnieje w projekcie"
+    },
+    "has_inventory_dataset": {
+      "type": "boolean",
+      "default": false,
+      "description": "Czy dataset inwentarza (JSON z build_inventory) istnieje"
+    },
+    "new_documents_count": {
+      "type": "integer",
+      "minimum": 0,
+      "default": 0,
+      "description": "Liczba nowych dokumentów nie uwzględnionych w mapie akt"
+    },
+    "sparse_material": {
+      "type": "boolean",
+      "default": false,
+      "description": "Czy materiał jest skąpy (brak pełnych akt) — triggeruje INTAKE"
+    },
+    "analysis_complete": {
+      "type": "boolean",
+      "default": false,
+      "description": "Czy analiza strategiczna (PVP 2.0, matryca) jest zakończona"
+    },
+    "pack_pismo_exists": {
+      "type": "boolean",
+      "default": false,
+      "description": "Czy PACK_PISMO (pakiet pre-pleadingowy) istnieje i jest zwalidowany"
+    },
+    "rezim": {
+      "type": "string",
+      "enum": [
+        "karny",
+        "cywilny",
+        "administracyjny",
+        "inny"
+      ],
+      "description": "Reżim procesowy sprawy"
+    },
+    "etap": {
+      "type": "string",
+      "enum": [
+        "I instancja",
+        "odwoławcze",
+        "wykonawcze",
+        "incydentalne"
+      ],
+      "description": "Etap postępowania"
+    },
+    "sygnatura": {
+      "type": "string",
+      "description": "Sygnatura akt sprawy"
+    },
+    "profil": {
+      "type": "string",
+      "enum": [
+        "FAST",
+        "STANDARD",
+        "HARDCORE"
+      ],
+      "default": "STANDARD",
+      "description": "Profil rygoru analizy"
+    },
+    "lock_states": {
+      "type": "object",
+      "description": "Stan wszystkich 10 blokad Lock System",
+      "properties": {
+        "FINAL_OPINION": {
+          "type": "object",
+          "properties": {
+            "unlocked": {
+              "type": "boolean"
+            },
+            "conditions_met": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "audit_log": {
+              "type": "string"
+            }
+          }
+        },
+        "CENTRAL_DOCUMENT": {
+          "type": "object",
+          "properties": {
+            "unlocked": {
+              "type": "boolean"
+            },
+            "conditions_met": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "audit_log": {
+              "type": "string"
+            }
+          }
+        },
+        "REANALYSIS_AUDIT": {
+          "type": "object",
+          "properties": {
+            "unlocked": {
+              "type": "boolean"
+            },
+            "conditions_met": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "ARGUMENT_ALREADY_PRESENT": {
+          "type": "object",
+          "properties": {
+            "unlocked": {
+              "type": "boolean"
+            }
+          }
+        },
+        "SOURCE_LOCK": {
+          "type": "object",
+          "properties": {
+            "unlocked": {
+              "type": "boolean"
+            }
+          }
+        },
+        "SOURCE_OR_SILENCE": {
+          "type": "object",
+          "properties": {
+            "unlocked": {
+              "type": "boolean"
+            }
+          }
+        },
+        "NEGATIVE_CLAIM": {
+          "type": "object",
+          "properties": {
+            "unlocked": {
+              "type": "boolean"
+            },
+            "audit_log": {
+              "type": "string"
+            }
+          }
+        },
+        "PUBLIC_VERIFICATION": {
+          "type": "object",
+          "properties": {
+            "unlocked": {
+              "type": "boolean"
+            },
+            "audit_log": {
+              "type": "string"
+            }
+          }
+        },
+        "CASE_LAW": {
+          "type": "object",
+          "properties": {
+            "unlocked": {
+              "type": "boolean"
+            }
+          }
+        },
+        "VERIFIED_OUTPUT": {
+          "type": "object",
+          "properties": {
+            "unlocked": {
+              "type": "boolean"
+            }
+          }
+        }
+      }
+    },
+    "central_documents": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Lista doc_id dokumentów objętych CENTRAL_DOCUMENT_LOCK"
+    },
+    "killer_path": {
+      "type": "object",
+      "description": "Wynik KILLER_DISCOVERY_ENGINE",
+      "properties": {
+        "killer_layer": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 7
+        },
+        "killer_argument": {
+          "type": "string"
+        },
+        "kill_condition": {
+          "type": "string"
+        },
+        "kill_verified": {
+          "type": "boolean"
+        },
+        "kill_strength": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10
+        },
+        "rescue_path": {
+          "type": "string"
+        }
+      }
+    },
+    "winning_paths": {
+      "type": "object",
+      "description": "Wynik WINNING_PATHS_RANKING",
+      "properties": {
+        "path_priority": {
+          "type": "string",
+          "enum": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ]
+        },
+        "decision": {
+          "type": "string"
+        },
+        "decision_status": {
+          "type": "string",
+          "enum": [
+            "ZWERYFIKOWANY",
+            "ROBOCZY",
+            "WYMAGA_KONTROLI"
+          ]
+        }
+      }
+    },
+    "teoria_wybrana": {
+      "type": "boolean",
+      "default": false,
+      "description": "Czy teoria sprawy jest wybrana i zatwierdzona przez operatora"
+    },
+    "reconstruction_complete": {
+      "type": "boolean",
+      "default": false,
+      "description": "Czy RECONSTRUCTION ENGINE przeszedł dla wszystkich słabości"
+    },
+    "deadline_hours": {
+      "type": "number",
+      "description": "Godziny do terminu procesowego (jeśli dotyczy)"
+    },
+    "data_conflicts_count": {
+      "type": "integer",
+      "minimum": 0,
+      "default": 0,
+      "description": "Liczba nierozwiązanych konfliktów danych twardych"
+    },
+    "missing_critical_docs": {
+      "type": "integer",
+      "minimum": 0,
+      "default": 0,
+      "description": "Liczba brakujących dokumentów krytycznych"
+    },
+    "risk_matrix_status": {
+      "type": "string",
+      "enum": [
+        "NISKIE",
+        "SREDNIE",
+        "WYSOKIE",
+        "KRYTYCZNE",
+        "NIEOCENIONE"
+      ],
+      "default": "NIEOCENIONE",
+      "description": "Wynik LITIGATION_RISK_MATRIX"
+    }
+  },
+  "examples": [
+    {
+      "operator_command": "przygotuj apelację od wyroku z dnia 10.01.2024",
+      "has_mapa_akt": true,
+      "has_inventory_dataset": true,
+      "new_documents_count": 0,
+      "sparse_material": false,
+      "analysis_complete": true,
+      "pack_pismo_exists": true,
+      "rezim": "cywilny",
+      "etap": "odwoławcze",
+      "sygnatura": "I C 1234/2024",
+      "profil": "STANDARD",
+      "teoria_wybrana": true,
+      "reconstruction_complete": true,
+      "risk_matrix_status": "NISKIE",
+      "central_documents": [],
+      "winning_paths": {
+        "path_priority": "A",
+        "decision": "Złożyć apelację na naruszeniu art. 233 KPC",
+        "decision_status": "ZWERYFIKOWANY"
+      },
+      "lock_states": {
+        "FINAL_OPINION": {
+          "unlocked": true,
+          "conditions_met": [
+            "pełny odczyt dokumentów rdzeniowych",
+            "mapa zarzutów zbudowana"
+          ],
+          "audit_log": "2026-03-19"
+        },
+        "CENTRAL_DOCUMENT": {
+          "unlocked": true,
+          "conditions_met": [
+            "odczyt pełny",
+            "dekompozycja zarzutów",
+            "mapa argumentów",
+            "identyfikacja luk"
+          ],
+          "audit_log": "2026-03-19"
+        }
+      }
+    },
+    {
+      "operator_command": "mam sprawę, opisz co mam zrobić",
+      "has_mapa_akt": false,
+      "has_inventory_dataset": false,
+      "sparse_material": true
+    }
+  ]
+}

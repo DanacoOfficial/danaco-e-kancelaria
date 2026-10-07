@@ -1,0 +1,70 @@
+{
+  "package_format": "skill_bundle",
+  "package_version": "1.0",
+  "skill_name": "danaco-core-crs",
+  "skill_version": "0.6.5",
+  "release_date": "2026-05-03",
+  "display_name": "Danaco Core CRS — System prowadzenia spraw procesowych",
+  "description": "Danaco Core CRS to profesjonalne oprogramowanie prawne do prowadzenia polskich spraw procesowych od wywiadu, przez analizę akt i budowę strategii, aż po etap wykonawczy i egzekucyjny. System porządkuje pracę nad sprawą według ścieżki: ustalenie faktów, analiza dokumentów i dowodów, weryfikacja trybu postępowania oraz właściwości sądu, dobór podstaw prawnych i orzecznictwa z bazy LEX, opracowanie wariantów strategii procesowej, przygotowanie projektu pisma oraz kontrola jakości argumentacji. Przekształca materiał z akt w uporządkowaną strukturę procesową od rekonstrukcji stanu faktycznego do gotowego pisma. Obejmuje obsługę kluczowych reżimów postępowań oraz typów pism procesowych — pozwów, odpowiedzi na pozew, apelacji, zażaleń, wniosków dowodowych, pism egzekucyjnych i skarg na czynności komornika. System wymusza pracę opartą na faktach, dowodach, właściwej procedurze, podstawie prawnej oraz wieloetapowym audycie jakości.",
+  "entry_point": "SKILL.md",
+  "components": {
+    "danaco-lexai-pro": {
+      "version": "8.3.15",
+      "role": "Silnik analizy prawnej — 14 modułów workflow-driven (wszystkie wpięte w pipeline lub jako opcjonalne etapy)",
+      "files": 119
+    },
+    "danaco-lex": {
+      "version": "0.1.13",
+      "role": "Bazy prawne (53 ustawy, 2 163 tezy SN/SA, 60 linii orzeczniczych, 2 komentarze: Raglewski KK + Przybysz KPA, 34 wzory)",
+      "archived_files": 2280,
+      "archive_size_mb": 7.7
+    },
+    "danaco-docx": {
+      "version": "1.0.1",
+      "role": "MCP server — 9 narzędzi generowania DOCX (szablon A-J wpięty w Draft)",
+      "files": 14
+    },
+    "danaco-ocr": {
+      "version": "1.0.0",
+      "role": "OCR skanów akt - Tesseract + pol, preprocessing, batch",
+      "files": 3,
+      "status": "active"
+    },
+    "danaco-pdf": {
+      "version": "1.0.0",
+      "role": "Parser PDF - tekst, metadane, tabele, detekcja OCR",
+      "files": 3,
+      "status": "active"
+    }
+  },
+  "installation": {
+    "destination": "/mnt/skills/user/danaco-core-crs/",
+    "instructions": "Upload .skill przez Claude UI lub: rozpakuj plik do /mnt/skills/user/. Bazy LEX (bazy_publiczne.tar.gz + bazy_chronione.tar.gz) są auto-rozpakowywane przy pierwszym użyciu LexNavigator.",
+    "requirements": [
+      "Python 3.10+",
+      "pytest",
+      "python-docx",
+      "pdfplumber"
+    ],
+    "post_install": "pip install pytest python-docx pdfplumber --break-system-packages"
+  },
+  "stats": {
+    "files_in_skill_archive": 157,
+    "files_after_lex_unpack": 2437,
+    "files_under_anthropic_limit": "157 / 200 (paczka skill)",
+    "skill_size_mb_compressed": 31.5,
+    "lex_archive_size_mb": 31.1,
+    "test_count": 924,
+    "test_status": "PASS",
+    "test_duration_seconds": 22.3,
+    "lex_publiczne_mb": 4.8,
+    "lex_chronione_mb": 2.9
+  },
+  "operator": {
+    "name": "Adw. Dariusz Naharnowicz",
+    "office": "Kancelaria adwokacka",
+    "address": "ul. gen. J. Hallera 81, 43-400 Cieszyn"
+  },
+  "license": "Proprietary",
+  "copyright": "© 2026 Danaco Holding Group sp. z o.o."
+}

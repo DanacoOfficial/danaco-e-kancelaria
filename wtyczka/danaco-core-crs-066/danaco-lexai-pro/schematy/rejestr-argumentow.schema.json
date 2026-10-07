@@ -1,0 +1,186 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "danaco-argument-matrix",
+  "title": "DANACO LexAI Pro — Matryca Argumentacyjna PVP 2.0 v5.0 (wejście)",
+  "description": "Format JSON produkowany przez Claude. Wersja v5.0 z integracją KILLER_DISCOVERY i VERIFIED OUTPUT CONTRACT.",
+  "type": "object",
+  "required": [
+    "issues"
+  ],
+  "properties": {
+    "issues": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Lista zagadnień procesowych / wpisów PVP 2.0",
+      "items": {
+        "type": "object",
+        "required": [
+          "issue_id",
+          "issue_label",
+          "carrier_types"
+        ],
+        "properties": {
+          "issue_id": {
+            "type": "string",
+            "description": "Unikalny identyfikator zagadnienia, np. I_001",
+            "pattern": "^[A-Z_0-9]+$"
+          },
+          "issue_label": {
+            "type": "string",
+            "description": "Krótka nazwa zagadnienia procesowego"
+          },
+          "legal_relevance": {
+            "type": "string",
+            "description": "Relewancja prawna — art. i ustawa lub zagadnienie prawne"
+          },
+          "carrier_types": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "direct_document",
+                "own_assertion",
+                "opponent_assertion",
+                "correlation",
+                "gap",
+                "life_logic",
+                "jurisprudential_pattern",
+                "opponent_gap_exploited",
+                "formal_error_opponent",
+                "internal_contradiction"
+              ]
+            },
+            "description": "Typy nośników argumentacyjnych (z katalogu DANACO)"
+          },
+          "carrier_material": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Konkretne materiały — doc_id + opis"
+          },
+          "supporting_items": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Dodatkowe elementy wspierające argument"
+          },
+          "weaknesses": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Słabości własnego argumentu — Red Team QA"
+          },
+          "opponent_counterstory": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Przewidywane kontrargumenty przeciwnika"
+          },
+          "processual_strength": {
+            "type": "string",
+            "enum": [
+              "hard",
+              "mixed",
+              "narrative",
+              "counterattack",
+              "weak"
+            ],
+            "description": "Siła procesowa (opcjonalnie — skrypt inferuje jeśli brak)"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "TAK_PELNE",
+              "TAK_CZESCIOWE",
+              "NIE",
+              "SPORNE",
+              "WYMAGA_INTAKE"
+            ],
+            "description": "Status PVP — czy przesłanka spełniona."
+          },
+          "deconstruction": {
+            "type": "object",
+            "description": "WYNIKOWOŚĆ: Dekonstrukcja stanowiska przeciwnika / sądu",
+            "properties": {
+              "lokalizacja": {
+                "type": "string"
+              },
+              "podstawy_przeciwnika": {
+                "type": "string"
+              },
+              "luka_dowodowa": {
+                "type": "string"
+              },
+              "sprzecznosc": {
+                "type": "string"
+              },
+              "zarzut": {
+                "type": "string"
+              }
+            }
+          },
+          "offensive_actions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "WYNIKOWOŚĆ: Konkretne zarzuty i wnioski procesowe wynikające z zagadnienia"
+          },
+          "how_to_sell_it": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "WYNIKOWOŚĆ: Strategia prezentacji argumentu w piśmie"
+          },
+          "lex_support": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Gate B: Pokrycie orzecznicze z LEX_PDF (sygnatura + teza)"
+          },
+          "killer_potential": {
+            "type": "string",
+            "enum": [
+              "TAK",
+              "NIE",
+              "WERYFIKACJA_WYMAGANA"
+            ],
+            "description": "Czy zagadnienie może być killer argumentem. TAK = przekaż do KILLER_DISCOVERY_ENGINE."
+          },
+          "killer_layer": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 7,
+            "description": "Warstwa KILLER_DISCOVERY (1–7) do której mapuje się zagadnienie."
+          },
+          "reconstruction_needed": {
+            "type": "boolean",
+            "default": false,
+            "description": "Czy argument wymaga przejścia przez RECONSTRUCTION ENGINE przed PACK_PISMO."
+          },
+          "reconstruction_path": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10,
+            "description": "Numer ścieżki rekonstrukcji (1–10) z reconstruction-engine.md."
+          },
+          "verified_output_status": {
+            "type": "string",
+            "enum": [
+              "ZWERYFIKOWANY",
+              "ROBOCZY",
+              "WYMAGA_KONTROLI"
+            ],
+            "description": "Status VERIFIED OUTPUT CONTRACT (LOCK 10). Tylko ZWERYFIKOWANY może wejść do PACK_PISMO."
+          }
+        }
+      }
+    }
+  }
+}

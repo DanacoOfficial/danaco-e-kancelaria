@@ -1,0 +1,189 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Stan sprawy — Danaco LexAI Pro v8.3.13",
+  "description": "Pola zsynchronizowane z kontrolerem (skrypty/kontroler.py).",
+  "type": "object",
+  "required": ["wersja", "znacznik_czasu", "etap", "rezim"],
+  "properties": {
+    "wersja": {"type": "string", "const": "8.2.1"},
+    "znacznik_czasu": {"type": "string", "format": "date-time"},
+    "numer_punktu_kontrolnego": {"type": "integer", "minimum": 0},
+    "etap": {"type": "string", "enum": ["rozpoznanie", "porzadkowanie", "strategia", "konsolidacja", "pismo", "awaryjny"]},
+    "rezim": {"type": "string", "enum": ["karny", "cywilny", "administracyjny", ""]},
+    "profil": {"type": "string", "enum": ["szybki", "standardowy", "doglebny"], "default": "standardowy"},
+    "tryb_autonomiczny": {"type": "boolean", "default": true},
+    "blokady_aktywne": {"type": "integer", "minimum": 0, "maximum": 12},
+    "naglowek_sprawy": {
+      "type": "object",
+      "properties": {
+        "rezim": {"type": "string"},
+        "etap_postepowania": {"type": "string"},
+        "rola_strony": {"type": "string"},
+        "cel_procesowy": {"type": "string"},
+        "przedmiot": {"type": "string"},
+        "sygnatura": {"type": "string"},
+        "sad": {"type": "string"},
+        "daty_krytyczne": {"type": "array", "items": {"type": "string"}},
+        "dokumenty_centralne": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "dokumenty": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["nazwa", "status", "tryb_odczytu"],
+        "properties": {
+          "nazwa": {"type": "string"},
+          "rodzaj": {"type": "string"},
+          "data": {"type": "string"},
+          "strona": {"type": "string"},
+          "status": {"type": "string", "enum": ["rdzeń", "tło"]},
+          "tryb_odczytu": {"type": "string", "enum": ["DEEP", "SKIM"]},
+          "analiza_szczegolowa": {"type": "boolean"},
+          "kluczowe_wydobycie": {"type": "string"},
+          "potencjal_ofensywny": {"type": "string"}
+        }
+      }
+    },
+    "macierz_twardych_danych": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "element": {"type": "string"},
+          "wartosci": {"type": "object"},
+          "zgodnosc": {"type": "boolean"}
+        }
+      }
+    },
+    "os_chronologiczna": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "data": {"type": "string"},
+          "zdarzenie": {"type": "string"},
+          "dokument": {"type": "string"},
+          "znaczenie": {"type": "string"}
+        }
+      }
+    },
+    "rejestr_niespojnosci": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "element": {"type": "string"},
+          "wersja_a": {"type": "string"},
+          "wersja_b": {"type": "string"},
+          "typ": {"type": "string"},
+          "znaczenie": {"type": "string"},
+          "zastosowanie": {"type": "string"}
+        }
+      }
+    },
+    "mapa_sprawy_wersja": {"type": "integer", "minimum": 0},
+    "mapa_sprawy_plik": {"type": ["string", "null"]},
+    "dekonstrukcja_przeciwnika": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "twierdzenie": {"type": "string"},
+          "podstawa": {"type": "string"},
+          "luki": {"type": "string"},
+          "sprzecznosci": {"type": "string"},
+          "wniosek": {"type": "string"}
+        }
+      }
+    },
+    "fakty": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "fakt": {"type": "string"},
+          "status": {"type": "string", "enum": ["ustalony", "sporny", "konflikt"]},
+          "dowod_pro": {"type": "string"},
+          "dowod_contra": {"type": ["string", "null"]},
+          "waga": {"type": "string", "enum": ["silny", "średni", "słaby"]}
+        }
+      }
+    },
+    "rejestr_argumentow": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["tresc", "do_pisma"],
+        "properties": {
+          "id": {"type": "string"},
+          "tresc": {"type": "string"},
+          "sila": {"type": "string"},
+          "funkcja": {"type": "string", "enum": ["kluczowy", "główny", "wspierający", "kontrujący"]},
+          "status": {"type": "string"},
+          "do_pisma": {"type": "string", "enum": ["TAK", "NIE"]},
+          "subsumpcja": {
+            "type": "object",
+            "properties": {
+              "norma": {"type": "string"},
+              "fakt": {"type": "string"},
+              "dowod": {"type": "string"},
+              "skutek": {"type": "string"}
+            }
+          },
+          "autorytet": {"type": ["string", "null"]}
+        }
+      }
+    },
+    "diagnostyka_warstwy": {
+      "type": "object",
+      "properties": {
+        "1_formalna": {"type": "object", "properties": {"wykonana": {"type": "boolean"}, "wynik": {"type": "string"}}},
+        "2_proceduralna": {"type": "object", "properties": {"wykonana": {"type": "boolean"}, "wynik": {"type": "string"}}},
+        "3_ustrojowa": {"type": "object", "properties": {"wykonana": {"type": "boolean"}, "wynik": {"type": "string"}}},
+        "4_niewaznosc": {"type": "object", "properties": {"wykonana": {"type": "boolean"}, "wynik": {"type": "string"}}},
+        "5_bezwzgledne": {"type": "object", "properties": {"wykonana": {"type": "boolean"}, "wynik": {"type": "string"}}},
+        "6_nieoczywiste": {"type": "object", "properties": {"wykonana": {"type": "boolean"}, "wynik": {"type": "string"}}},
+        "7_publiczne": {"type": "object", "properties": {"wykonana": {"type": "boolean"}, "wynik": {"type": "string"}}}
+      }
+    },
+    "sciezki_wygrywajace": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "sciezka": {"type": "string"},
+          "opis": {"type": "string"},
+          "sila": {"type": "string"},
+          "warunek": {"type": "string"}
+        }
+      }
+    },
+    "rekomendacja_strategiczna": {"type": ["string", "null"]},
+    "strategia_zatwierdzona": {"type": "boolean", "default": false},
+    "lista_kontrolna": {"type": "object", "additionalProperties": {"type": "boolean"}},
+    "konsolidacja_pass": {"type": "boolean", "default": false},
+    "material_do_pisma": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "akapit": {"type": "string"},
+          "argument_id": {"type": "string"},
+          "most": {"type": "string"}
+        }
+      }
+    },
+    "metryki": {
+      "type": "object",
+      "properties": {
+        "argumenty_total": {"type": "integer"},
+        "dokumenty_total": {"type": "integer"},
+        "subsumpcje_kompletne": {"type": "integer"},
+        "zakazane_wzorce": {"type": "integer"},
+        "blokady_naruszone": {"type": "integer"}
+      }
+    },
+    "nastepny_krok": {"type": "string"}
+  }
+}

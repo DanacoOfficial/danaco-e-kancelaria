@@ -1,0 +1,44 @@
+[
+  {
+    "subsumpcja_id": 1,
+    "wymiar": "PREMISA",
+    "kontrargument": "Sąd I instancji oparł ustalenie o wprowadzeniu w błąd głównie na zeznaniach pokrzywdzonego, mimo że ten przyznał brak wcześniejszej weryfikacji obwinionego. Premisa faktyczna jest słabo udowodniona.",
+    "sila": "WYSOKA",
+    "odpowiedz_taktyczna": "Wskazać konkretne fragmenty protokołu rozprawy z 12.03.2024 r. — przyznanie braku weryfikacji + treść korespondencji D-05 świadcząca o realnych planach realizacji."
+  },
+  {
+    "subsumpcja_id": 1,
+    "wymiar": "INFERENCJA",
+    "kontrargument": "Wniosek o świadomości obwinionego co do niemożności realizacji umowy nie wynika z faktów ustalonych przez sąd — sąd skoczył od faktu niewykonania do wniosku o zamiarze, pomijając pośrednie kroki rozumowania.",
+    "sila": "ŚREDNIA",
+    "odpowiedz_taktyczna": "Powołać linię orzeczniczą SN dot. wymogu udowodnienia zamiaru w chwili zawierania umowy (nie ex post)."
+  },
+  {
+    "subsumpcja_id": 2,
+    "wymiar": "PREMISA",
+    "kontrargument": "Czy dowód D-05 (korespondencja mailowa) faktycznie był złożony do akt na etapie I instancji? Jeśli nie — zarzut z art. 410 KPK może zostać oddalony jako nieoparty na materiale w aktach.",
+    "sila": "WYSOKA",
+    "odpowiedz_taktyczna": "Sprawdzić w aktach pełnomocniczych potwierdzenie złożenia D-05 + protokół rozprawy. W razie braku — wniosek o uzupełnienie postępowania dowodowego."
+  },
+  {
+    "subsumpcja_id": 2,
+    "wymiar": "RELEWANTNOSC",
+    "kontrargument": "Sąd II instancji może ocenić, że pominięcie D-05 nie miało wpływu na treść wyroku, ponieważ inne dowody były wystarczające.",
+    "sila": "ŚREDNIA",
+    "odpowiedz_taktyczna": "Wykazać konkretnie, jak treść D-05 zmieniłaby ustalenie faktyczne — ujawnić rozbieżność z zeznaniami pokrzywdzonego."
+  },
+  {
+    "subsumpcja_id": 3,
+    "wymiar": "INFERENCJA",
+    "kontrargument": "Sąd II instancji może uznać, że ocena dowodów I instancji była swobodna, a nie dowolna — granica jest cienka, wymaga konkretnego wykazania błędu.",
+    "sila": "WYSOKA",
+    "odpowiedz_taktyczna": "Powołać uchwałę SN III KK 200/19 — kryteria odróżniania swobodnej od dowolnej oceny + wskazać konkretne błędy logiczne w uzasadnieniu wyroku."
+  },
+  {
+    "subsumpcja_id": 3,
+    "wymiar": "KONTRORZECZ",
+    "kontrargument": "Linia orzecznicza chroniąca swobodną ocenę dowodów I instancji jest szeroka — sąd II instancji rzadko ingeruje w ustalenia.",
+    "sila": "ŚREDNIA",
+    "odpowiedz_taktyczna": "Wskazać konkretne wyroki SN, w których uchylono wyrok mimo formalnie swobodnej oceny — gdy uzasadnienie pomijało istotne dowody."
+  }
+]

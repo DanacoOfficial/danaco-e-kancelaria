@@ -231,11 +231,11 @@ MODEL_PLANU = {
     "pro": "claude-opus-5",
     "pakiet-sprawy": "claude-opus-5",
 }
-# Całe serwery MCP z SILNIK_MCP: baza prawa LEX i silnik wtyczki Danaco Core CRS
-# (bramki gate_, etapy etap_, kontrakty, narzędzia spraw; od 07.10.2026).
+# Serwer MCP z SILNIK_MCP: pełna baza prawa Danaco LEX. Od 07.10.2026 (wtyczka
+# Danaco Core CRS 0.6.6) bez serwera danaco-core wtyczki 2.0.0 — jedynym źródłem
+# prawa jest pełna baza, także dla nawigatora wtyczki (ten sam most 8013).
 NARZEDZIA_LEX = [
     "mcp__lex-baza-prawa",
-    "mcp__danaco-core",
 ]
 
 # Decyzja Operatora 03.09.2026: model ma miec zaladowane praktycznie wszystkie
@@ -253,7 +253,9 @@ NARZEDZIA_ZAKAZANE = ["WebSearch", "WebFetch"]
 # jedno jawne zrodlo, widoczne w poleceniu, takie samo dla wszystkich kont.
 WTYCZKA = os.environ.get(
     "SILNIK_WTYCZKA",
-    os.path.join(os.path.dirname(KATALOG), "wtyczka", "wtyczka-danaco-core-crs"))
+    os.path.join(os.path.dirname(KATALOG), "wtyczka", "danaco-core-crs-066"))
+# Skill wtyczki 0.6.6 (bez próbnego sądu i pytań do klienta, decyzja właściciela 07.10.2026).
+SKILL_WTYCZKI = os.environ.get("SILNIK_SKILL_WTYCZKI", "danaco-core-crs-066:danaco-core-crs")
 if not os.path.isdir(WTYCZKA):
     # Po przeprowadzce 15.09.2026 stara ścieżka nie istniała i analizy szły bez wtyczki.
     print(f"UWAGA: brak wtyczki Danaco Core CRS pod {WTYCZKA} — analizy odrzucane", flush=True)
@@ -381,7 +383,6 @@ def zbuduj_polecenie(dane: dict, tryb: str = "") -> str:
     dodatki = ", ".join(dane.get("dodatki") or []) or "brak"
     odpowiedzi = dane.get("odpowiedzi") or {}
     opis = "\n".join(f"- {k}: {v}" for k, v in odpowiedzi.items())
-    kontekst = dane.get("kontekst_prawny") or ""
     czesci = [
         f"KATEGORIA SPRAWY: {kategoria}",
         f"PODTYP: {podtyp}",
@@ -391,15 +392,15 @@ def zbuduj_polecenie(dane: dict, tryb: str = "") -> str:
         "DANE OD KLIENTA:",
         opis or "- brak danych szczegolowych",
     ]
-    if kontekst:
-        czesci += ["", "KONTEKST PRAWNY (zrodla LEX — cytuj wylacznie stad):", kontekst]
+    # Pole kontekst_prawny z Workera (zamrożona mini-baza 39 przepisów) jest pomijane
+    # od 07.10.2026: prawo pochodzi wyłącznie z pełnej bazy Danaco LEX.
     czesci += [""] + polecenie_wtyczki(dane, tryb) + [
         "Przeanalizuj sprawe i zwroc JSON zgodny ze schematem. Minimum 3 ustalenia w findings."]
     return "\n".join(czesci)
 
 
-# Tryb wtyczki Danaco Core CRS: "pelny" = orchestrator i agenci etapowi z bramkami,
-# "metodyka" = sama metodyka bez delegowania (szybciej). Od 07.10.2026.
+# Tryb wtyczki Danaco Core CRS 0.6.6: "pelny" = pipeline modułów silnika LexAI Pro
+# ze skryptami i audytem, "metodyka" = sama metodyka skilla bez skryptów (szybciej).
 TRYB_WTYCZKI = os.environ.get("SILNIK_TRYB_WTYCZKI", "pelny")
 KATALOG_SPRAW_CRS = os.environ.get("SILNIK_SPRAWY_CRS", "/var/lib/ekancelaria-silnik/crs/sprawy")
 
@@ -410,17 +411,19 @@ def polecenie_wtyczki(dane: dict, tryb: str = "") -> list[str]:
     z_pismem = plan in ("pro", "pakiet-sprawy") or "lex-boost-plus" in (dane.get("dodatki") or [])
     # Etap akta tylko przy dokumentach; zgłoszenie z kreatora niesie same odpowiedzi klienta.
     z_aktami = bool(dane.get("pliki") or dane.get("dokumenty"))
-    etapy = "case, " + ("akta, " if z_aktami else "") + "ratio, strategia" + (", sad, redakcja" if z_pismem else "")
+    etapy = ("DanacoBrief, DanacoProc, DanacoCompas" + (" (z dokumentami)" if z_aktami else "")
+             + ", DanacoRatio, DanacoStrategia" + (", DanacoDraft" if z_pismem else "") + ", DanacoAudit")
     if tryb != "pelny":
-        return [f"Prowadz analize metodyka Danaco Core CRS (skill wtyczka-danaco-core-crs:danaco; etapy {etapy})."]
+        return [f"Prowadz analize metodyka Danaco Core CRS 0.6.6 (skill {SKILL_WTYCZKI}; moduly {etapy}), "
+                "bez uruchamiania skryptow; prawo wylacznie z narzedzi lex_*."]
     sprawa = re.sub(r"[^A-Za-z0-9-]", "", str(dane.get("sprawa_id") or "bez-id"))[:64]
     return [
-        "PLUGIN: danaco-core-crs. TRYB: pelny (bieg bazowy, nowa sprawa).",
+        "PLUGIN: danaco-core-crs-066 (Danaco Core CRS 0.6.6, silnik Danaco LexAI Pro 8.3.15). TRYB: pelny, nowa sprawa.",
+        f"ID SPRAWY: {sprawa}",
         f"KATALOG SPRAWY: {KATALOG_SPRAW_CRS}/ekancelaria-{sprawa}",
-        f"Najpierw wywolaj skill wtyczka-danaco-core-crs:danaco i prowadz pipeline etapow: {etapy}.",
-        "Deleguj agentow etapowych wtyczki, zakladaj sprawe narzedziami sprawa_*,",
-        "oceniaj przejscia bramkami (gate_audyt, etap_waliduj), zrodla prawa bierz z bazy LEX.",
-        "Eksport PDF i kanal 2 pomin: jedynym wyjsciem jest JSON e-kancelarii zbudowany z ustalen etapow.",
+        f"Najpierw wywolaj skill {SKILL_WTYCZKI} i stosuj jego sekcje 0 (tryb e-kancelaria: bez pytan do klienta).",
+        f"Prowadz pipeline modulow: {etapy}. Prawo wylacznie z pelnej bazy Danaco LEX (narzedzia lex_* i nawigator wtyczki).",
+        "Jedynym wyjsciem jest JSON e-kancelarii zbudowany z ustalen modulow.",
     ]
 
 
@@ -597,7 +600,7 @@ def uruchom_cli(dane: dict, wymuszony_profil: str = "", tryb: str = "", limit_s:
         "model": model,
         "modele_uzyte": sorted((koperta.get("modelUsage") or {}).keys()),
         "generatedAt": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-        "hasRag": bool(dane.get("kontekst_prawny")),
+        "hasRag": False,
         "sesja": koperta.get("session_id"),
         "tryb_wtyczki": tryb,
     }

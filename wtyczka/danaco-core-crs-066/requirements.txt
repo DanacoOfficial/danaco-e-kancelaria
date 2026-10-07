@@ -1,0 +1,32 @@
+# Danaco Core CRS — zależności Python
+#
+# Plik agreguje zależności wszystkich komponentów ekosystemu.
+# Każdy komponent może deklarować własne zależności w lokalnym requirements.txt —
+# ten plik jest unią.
+#
+# Wszystkie zależności są opcjonalne — silnik Danaco LexAI Pro w trybie
+# minimalnym (Brief, Compas, Ratio, Audit, Index) działa bez żadnych
+# zewnętrznych pakietów (czysty Python 3.10+).
+
+# === Danaco Docx (DOCX A–J) ===
+python-docx>=1.0.0       # template-based generowanie DOCX
+mcp[cli]>=1.0.0          # MCP server (opcjonalne — tryb integracji z Cowork Desktop)
+
+# === Danaco OCR (skanowane akta) ===
+pytesseract>=0.3.10      # binding do tesseract
+Pillow>=10.0.0           # przetwarzanie obrazów + preprocessing
+pdf2image>=1.17.0        # konwersja skanowanego PDF → obrazy (alternatywnie: pdftoppm z poppler-utils)
+
+# === Danaco PDF (analiza akt natywnych) ===
+pdfplumber>=0.11.0       # ekstrakcja tekstu, tabel, metadanych
+
+# === Testowanie ===
+pytest>=7.0.0            # uruchamianie testów regresyjnych
+
+# === System (apt) ===
+# Niezbędne pakiety systemowe poza pip:
+#   tesseract-ocr            — silnik OCR
+#   tesseract-ocr-pol        — model języka polskiego
+#   poppler-utils            — pdf2image fallback (pdftoppm)
+#
+# Instalacja: apt-get install tesseract-ocr tesseract-ocr-pol poppler-utils

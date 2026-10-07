@@ -403,6 +403,15 @@ export default {
     // Przepisz odpowiedź z CORS headers
     const headers = new Headers(response.headers);
     Object.entries(cors).forEach(([k, v]) => headers.set(k, v));
+    // BEZ-10: odpowiedzi API (JSON) nie wczytują żadnych zasobów, więc CSP jest zamknięta; jedyna strona HTML
+    // (wypis z przypomnień) potrzebuje wyłącznie stylu w atrybucie. HSTS nadaje strefa Cloudflare.
+    const html = (headers.get("Content-Type") || "").startsWith("text/html");
+    headers.set("Content-Security-Policy", html
+      ? "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
+      : "default-src 'none'; frame-ancestors 'none'");
+    headers.set("Referrer-Policy", "no-referrer");
+    headers.set("X-Frame-Options", "DENY");
+    headers.set("X-Content-Type-Options", "nosniff");
 
     return new Response(response.body, { status: response.status, headers });
   },

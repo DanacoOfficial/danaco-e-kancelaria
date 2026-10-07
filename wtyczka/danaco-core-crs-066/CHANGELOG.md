@@ -475,8 +475,7 @@ Proprietary — Danaco Holding Group sp. z o.o. Szczegółowe warunki w pliku `L
 
 ## Kontakt
 
-Adw. Dariusz Naharnowicz, kancelaria adwokacka, ul. gen. J. Hallera 81, 43-400 Cieszyn.
-e-mail: dnaharnowicz@naharnowicz.com.pl · ePUAP: DariuszNaharnowicz · e-Doręczenia: AE:PL-70381-43221-RDVWF-16
+Adw. Dariusz Naharnowicz.
 
 ---
 

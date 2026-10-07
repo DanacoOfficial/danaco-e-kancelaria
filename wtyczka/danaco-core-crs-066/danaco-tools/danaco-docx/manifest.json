@@ -7,7 +7,7 @@
   "long_description": "Danaco Docx MCP to silnik generowania pism procesowych dla aplikacji Danaco Core CRS. Produkuje dokumenty DOCX spełniające standardy judykatury Sądu Najwyższego, zgodnie z regułami silnika Danaco LexAI Pro.\n\n## Funkcjonalności\n\n- **Pełna komparycja** — data, miejscowość, sąd, sygnatura, strony z prawidłową reprezentacją\n- **Struktura A–J** — komparycja, tytuł, podstawa prawna, wstęp, wnioski, petitum, uzasadnienie, konkluzja, załączniki, spis treści\n- **Formatowanie Cambria 11 pt** — zgodne z profilem „pismo\" z silnika Danaco\n- **Integracja z silnikiem** — generowanie pisma bezpośrednio ze `stan-sprawy.json` po wypełnieniu checkpointu CP-5\n- **Boilerplate** — standardowe fragmenty (komparycja, petitum, podpis) dla różnych typów pism\n- **Walidacja danych** — sprawdzenie kompletności przed generowaniem (obowiązkowe pola per typ pisma)\n- **Obsługiwane typy pism** — pozew, apelacja, zażalenie, sprzeciw, skarga, wniosek, odpowiedź, zawiadomienie, prywatny akt oskarżenia, pismo procesowe\n\n## Wymagania\n\n- Python 3.10+\n- python-docx\n- Szablon `szablony/pismo_procesowe.docx` (w pakiecie)\n\n## Po instalacji rozszerzenia — jeden raz uruchom:\n\n```\npip install -r ${__dirname}/requirements.txt\n```\n\nNastępnie skonfiguruj dane operatora w `operator_config.py` (nazwa, adres, NIP) lub przez narzędzie `docx_operator_info`.",
   "author": {
     "name": "Danaco Core CRS",
-    "email": "dnaharnowicz@naharnowicz.com.pl"
+    "email": "support@danaco-core.pl"
   },
   "repository": {
     "type": "git",
@@ -15,7 +15,7 @@
   },
   "homepage": "https://danaco.pl",
   "documentation": "https://danaco.pl/docs/docx-mcp",
-  "support": "dnaharnowicz@naharnowicz.com.pl",
+  "support": "support@danaco-core.pl",
   "license": "Proprietary",
   "keywords": [
     "legal",

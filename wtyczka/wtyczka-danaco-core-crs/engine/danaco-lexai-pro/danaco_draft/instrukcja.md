@@ -45,7 +45,7 @@ Z gotowej analizy prawnej (DanacoSubsumpcja) zbudować **finalne pismo procesowe
 {
     "oznaczenie_sadu": "Sąd Okręgowy w Bielsku-Białej, VII Wydział Karny Odwoławczy",
     "sygnatura": "II K 1329/24",
-    "strony": "Oskarżony: Dariusz Naharnowicz\nObrońca: Dariusz Naharnowicz",
+    "strony": "Oskarżony: Jan Kowalski\nObrońca: [imię i nazwisko]",
     "oznaczenie_pisma": "APELACJA"
 }
 ```
@@ -272,7 +272,7 @@ Szablon zawiera następujące sekcje i pola oznaczone nawiasami kwadratowymi `[.
 #### Stopka (footer1)
 ```
 [nr ewidencji wew] → sygnatura wewnętrzna kancelarii lub sygnatura akt sądu
-[autor]            → Dariusz Naharnowicz (wpisane na stałe w szablonie)
+[autor]            → [imię i nazwisko] (wypełnia składający pismo)
 ```
 
 #### A. KOMPARYCJA PROCESOWA

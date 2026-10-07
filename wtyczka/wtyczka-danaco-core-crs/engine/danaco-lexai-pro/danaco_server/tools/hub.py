@@ -1189,7 +1189,7 @@ def register(mcp, ctx) -> None:
           z urzedu'); 'reprezentacja_przeciw' = pelnomocnik strony przeciwnej (np.
           'r.pr. Jan Nowak') — wyodrebnij z tresci akt do osobnych pol, nie tylko w 'klient'.
         - 'prowadzacy' / 'sedzia' = sklad orzekajacy / sedzia-referent (np. 'SSR
-          Malgorzata Srokol') — wyodrebnij do osobnego pola, nie tylko w 'sad'.
+          Jan Kowalski') — wyodrebnij do osobnego pola, nie tylko w 'sad'.
         - 'przedmiot' (oraz 'rodzaj') = realny PRZEDMIOT sprawy (np. 'Zazalenie na
           postanowienie o odmowie wszczecia sledztwa'), a nie ogolne 'Inna'.
         - 'termin_posiedzenia' = data najblizszego posiedzenia/rozprawy (+ '_label' opis).

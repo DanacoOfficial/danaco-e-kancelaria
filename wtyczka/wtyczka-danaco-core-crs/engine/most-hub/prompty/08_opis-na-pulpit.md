@@ -35,7 +35,7 @@ Wytworzyć zwięzły, czytelny **opis sprawy na pulpit** — narracja kontekstow
 ## Wynik (outbox)
 ```json
 { "status": "OK", "etap": "opis_pulpit",
-  "artefakty": [{"typ":"opis_pulpit","tekst":"Prowadzimy sprawę pokrzywdzonego Dariusza Naharnowicza przeciwko Patrycji Micie. Przedmiotem jest zażalenie na postanowienie Prokuratury Rejonowej w Cieszynie o odmowie wszczęcia śledztwa. Sprawę rozpozna Sąd Rejonowy w Cieszynie, Wydział II Karny, na posiedzeniu 17.06.2026 (godz. 13:30, sala 56). Celem jest uchylenie postanowienia i nakazanie wszczęcia śledztwa."}],
+  "artefakty": [{"typ":"opis_pulpit","tekst":"Prowadzimy sprawę pokrzywdzonego Jana Kowalskiego przeciwko Annie Nowak. Przedmiotem jest zażalenie na postanowienie Prokuratury Rejonowej w Krakowie o odmowie wszczęcia śledztwa. Sprawę rozpozna Sąd Rejonowy w Krakowie, Wydział II Karny, na posiedzeniu [data, godzina, sala]. Celem jest uchylenie postanowienia i nakazanie wszczęcia śledztwa."}],
   "log": ["opis_naglowka zapisany", "opis pelny w artefaktach"] }
 ```
 

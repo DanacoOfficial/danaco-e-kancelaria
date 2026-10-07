@@ -30,7 +30,7 @@ Z gotowej analizy prawnej (DanacoRatio) zbudować **finalne pismo procesowe** w 
 {
     "oznaczenie_sadu": "Sąd Okręgowy w Bielsku-Białej, VII Wydział Karny Odwoławczy",
     "sygnatura": "II K 1329/24",
-    "strony": "Oskarżony: Dariusz Naharnowicz\nObrońca: adw. Dariusz Naharnowicz",
+    "strony": "Oskarżony: Jan Kowalski\nObrońca: adw. [imię i nazwisko]",
     "oznaczenie_pisma": "APELACJA"
 }
 ```
@@ -250,7 +250,7 @@ Szablon zawiera następujące sekcje i pola oznaczone nawiasami kwadratowymi `[.
 #### Stopka (footer1)
 ```
 [nr ewidencji wew] → sygnatura wewnętrzna kancelarii lub sygnatura akt sądu
-[autor]            → Dariusz Naharnowicz (pre-filled in template)
+[autor]            → [imię i nazwisko] (wypełnia składający pismo)
 ```
 
 #### A. KOMPARYCJA PROCESOWA
@@ -355,7 +355,7 @@ doc.fill_section("A", komparycja)  # sąd, strony, sygnatura
 
 # Krok 3: wypełnienie nagłówka i stopki
 doc.fill_header({"[Tytuł dokumentu]": tytul_pisma, "[Data]": data})
-doc.fill_footer({"[nr ewidencji wew]": sygnatura_akt, "[autor]": "Dariusz Naharnowicz"})
+doc.fill_footer({"[nr ewidencji wew]": sygnatura_akt, "[autor]": autor_pisma})
 
 # Krok 4: wypełnienie B–H treścią merytoryczną
 doc.fill_section("B", tytul_i_podtytul)

@@ -40,13 +40,13 @@ Na podstawie akt przygotować **kompletny, automatycznie ładowalny zestaw ewide
 ### Mapowanie pól (przykład z ekranu sprawy)
 | Pole `vault` | Wartość z akt (przykład) | Źródło |
 |---|---|---|
-| `sygnatura` | II Kp 204/26 (4084‑4.Ds.229.2026) | nagłówek postanowienia / zażalenia |
-| `klient` | Dariusz Naharnowicz | strona wnosząca |
+| `sygnatura` | II Kp 100/26 (1000‑1.Ds.100.2026) | nagłówek postanowienia / zażalenia |
+| `klient` | Jan Kowalski | strona wnosząca |
 | `rola` | pokrzywdzony | tryb i charakter pisma |
-| `strona_przeciw` | Patrycja Mita (sprawca) | treść zawiadomienia/postanowienia |
-| `sad` | Sąd Rejonowy w Cieszynie, Wydział II Karny | organ rozpoznający zażalenie |
-| `prowadzacy` | SSR Małgorzata Srokol | skład orzekający — pole osobne, nie tylko w `sad` |
-| `reprezentacja` | adw. Jakub Nieślanik, z urzędu | pełnomocnik naszej strony |
+| `strona_przeciw` | Anna Nowak (sprawca) | treść zawiadomienia/postanowienia |
+| `sad` | Sąd Rejonowy w Krakowie, Wydział II Karny | organ rozpoznający zażalenie |
+| `prowadzacy` | SSR [imię i nazwisko] | skład orzekający — pole osobne, nie tylko w `sad` |
+| `reprezentacja` | adw. [imię i nazwisko], z urzędu | pełnomocnik naszej strony |
 | `rodzaj` / `przedmiot` | Zażalenie na postanowienie o odmowie wszczęcia śledztwa | przedmiot pisma |
 | `data_poczatkowa` | 2026‑05‑08 | data wniesienia |
 | `termin` / `termin_label` | 2026‑06‑17 / „posiedzenie — godz. 13:30 sala 56" | zawiadomienie o terminie |
@@ -58,7 +58,7 @@ Na podstawie akt przygotować **kompletny, automatycznie ładowalny zestaw ewide
 ## Wynik (outbox)
 ```json
 { "status": "OK", "etap": "ewidencja",
-  "artefakty": [{"typ":"ewidencja_rozszerzona","dane":{"reprezentacja":"adw. Jakub Nieślanik","prowadzacy":"SSR Małgorzata Srokol"}}],
+  "artefakty": [{"typ":"ewidencja_rozszerzona","dane":{"reprezentacja":"adw. [imię i nazwisko]","prowadzacy":"SSR [imię i nazwisko]"}}],
   "log": ["odczyt: 3 dok. natywne, 1 skan (OCR)", "metadane: 10 pol zapisane, wps pominiete"] }
 ```
 

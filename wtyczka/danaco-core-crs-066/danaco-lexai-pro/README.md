@@ -143,7 +143,7 @@ Python 3.10+. Pakiety: `pyyaml`, `python-docx`, `pytest`. Brak innych obowiązko
 
 ## Operator
 
-**Adw. Dariusz Naharnowicz** — kancelaria adwokacka, ul. gen. J. Hallera 81, 43-400 Cieszyn.
+**Adw. Dariusz Naharnowicz**
 
 ---
 

@@ -323,12 +323,7 @@ Niniejsza Licencja stanowi **całość porozumienia** między Wydawcą a Licencj
 > Reprezentowana przez:
 > adw. Dariusz Naharnowicz
 > Kancelaria adwokacka
-> ul. gen. J. Hallera 81, 43-400 Cieszyn
 >
-> e-mail: dnaharnowicz@naharnowicz.com.pl
-> ePUAP: DariuszNaharnowicz
-> e-Doręczenia: AE:PL-70381-43221-RDVWF-16
-> tel.: +48 511 768 001
 
 **Sprawy licencyjne:**
 

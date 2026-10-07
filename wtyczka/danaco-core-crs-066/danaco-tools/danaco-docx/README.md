@@ -121,15 +121,15 @@ Plik `operator_config.py` zawiera dane stałe wstawiane automatycznie w komparyc
 
 ```python
 {
-    "imie_nazwisko": "DARIUSZ NAHARNOWICZ",
-    "imie_nazwisko_podpis": "Dariusz Naharnowicz",
-    "adres_zamieszkania": "ul. gen. J. Hallera 81, 43-400 Cieszyn",
-    "adres_korespondencji": "gen. J. Hallera 81, 43-400 Cieszyn",
-    "adres_eDoreczen": "AE:PL-70381-43221-RDVWF-16",
-    "adres_ePUAP": "DariuszNaharnowicz",
-    "telefon": "48511768001",
-    "email": "dnaharnowicz@naharnowicz.com.pl",
-    "miejscowosc_pism": "Cieszyn",
+    "imie_nazwisko": "[IMIĘ I NAZWISKO]",
+    "imie_nazwisko_podpis": "[imię i nazwisko]",
+    "adres_zamieszkania": "[adres zamieszkania]",
+    "adres_korespondencji": "[adres do korespondencji]",
+    "adres_eDoreczen": "[adres e-Doręczeń]",
+    "adres_ePUAP": "[adres ePUAP]",
+    "telefon": "[telefon]",
+    "email": "[e-mail]",
+    "miejscowosc_pism": "[miejscowość]",
 }
 ```
 

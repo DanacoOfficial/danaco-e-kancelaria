@@ -161,6 +161,6 @@ Albo w Claude.ai UI: `Customize → Skills → danaco-core-crs → Delete`, pote
 
 ## Wsparcie
 
-**Operator:** adw. Dariusz Naharnowicz, kancelaria adwokacka, ul. gen. J. Hallera 81, 43-400 Cieszyn.
+**Operator:** adw. Dariusz Naharnowicz.
 
 W razie problemów: `git log --oneline` w katalogu po instalacji pokaże historię commitów release v0.6.5.

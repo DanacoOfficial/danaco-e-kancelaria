@@ -268,9 +268,8 @@ Python 3.10+ (testowane na 3.12). Główne zależności: `pyyaml`, `python-docx`
 
 ## Operator
 
-**Adw. Dariusz Naharnowicz** — kancelaria adwokacka, ul. gen. J. Hallera 81, 43-400 Cieszyn  
-ePUAP: DariuszNaharnowicz · eDoreczenia: AE:PL-70381-43221-RDVWF-16 · tel. +48 511 768 001  
-e-mail: dnaharnowicz@naharnowicz.com.pl
+**Adw. Dariusz Naharnowicz**  
+e-mail: support@danaco-core.pl
 
 ---
 

@@ -104,6 +104,33 @@ class Odpornosc(unittest.TestCase):
         self.assertEqual(S.dlugosc_tresci({}), 0)
 
 
+
+class EtapOdpowiedzi(unittest.TestCase):
+    def zd(self, typ, narzedzia=(), blad=None, podagent=False):
+        if typ == "assistant":
+            tresc = [{"type": "tool_use", "name": n} for n in narzedzia] or [{"type": "text", "text": "x"}]
+        else:
+            tresc = [{"type": "tool_result", "is_error": blad is not None, "content": blad or "ok"}]
+        z = {"type": typ, "message": {"content": tresc}}
+        if podagent:
+            z["parent_tool_use_id"] = "t1"
+        return z
+
+    def test_tekst_i_structured_output_to_odpowiedz_koncowa(self):
+        self.assertTrue(S.etap_odpowiedzi(self.zd("assistant"), False))
+        self.assertTrue(S.etap_odpowiedzi(self.zd("assistant", ["StructuredOutput"]), False))
+        self.assertFalse(S.etap_odpowiedzi(self.zd("assistant", ["Bash"]), True))
+
+    def test_wynik_narzedzia_i_podagent_nie_zmieniaja_etapu(self):
+        self.assertTrue(S.etap_odpowiedzi(self.zd("user", blad="zly format"), True))
+        self.assertFalse(S.etap_odpowiedzi(self.zd("assistant", podagent=True), False))
+
+    def test_powod_odrzucenia(self):
+        self.assertEqual(S.powod_odrzucenia_odpowiedzi(self.zd("user", blad="'sprawa' is a required  property")),
+                         "'sprawa' is a required property")
+        self.assertEqual(S.powod_odrzucenia_odpowiedzi(self.zd("user")), "")
+        self.assertEqual(len(S.powod_odrzucenia_odpowiedzi(self.zd("user", blad="x" * 500))), 200)
+
 if __name__ == "__main__":
     unittest.main()
 

@@ -1016,15 +1016,45 @@ def _zdarzenie_do_dziennika(zdarzenie: dict) -> str:
     return typ + podagent + (" " + ",".join(narzedzia) if narzedzia else "") + (" blad_narzedzia" if bledy else "")
 
 
+def etap_odpowiedzi(zdarzenie: dict, poprzedni: bool) -> bool:
+    """Czy model pisze odpowiedź końcową: ostatni komunikat modelu bez narzędzi albo z samym StructuredOutput.
+    Zdarzenia użytkownika (wyniki narzędzi, odrzucenie formatu) nie zmieniają etapu."""
+    if zdarzenie.get("type") != "assistant" or zdarzenie.get("parent_tool_use_id"):
+        return poprzedni
+    wiadomosc = zdarzenie.get("message")
+    tresc = wiadomosc.get("content") if isinstance(wiadomosc, dict) else None
+    narzedzia = [c.get("name") for c in tresc if isinstance(c, dict) and c.get("type") == "tool_use"] \
+        if isinstance(tresc, list) else []
+    return not narzedzia or narzedzia == ["StructuredOutput"]
+
+
+def powod_odrzucenia_odpowiedzi(zdarzenie: dict) -> str:
+    """Komunikat odrzucenia odpowiedzi końcowej (kontrola schematu), skrócony do 200 znaków; pusty, gdy brak błędu."""
+    if zdarzenie.get("type") != "user":
+        return ""
+    wiadomosc = zdarzenie.get("message")
+    tresc = wiadomosc.get("content") if isinstance(wiadomosc, dict) else None
+    for c in tresc if isinstance(tresc, list) else []:
+        if isinstance(c, dict) and c.get("type") == "tool_result" and c.get("is_error"):
+            tekst = c.get("content")
+            if isinstance(tekst, list):
+                tekst = " ".join(str(t.get("text", "")) for t in tekst if isinstance(t, dict))
+            return " ".join(str(tekst or "").split())[:200]
+    return ""
+
+
 def przebieg_cli(polecenie: list, srodowisko: dict, limit_s: float, cisza_s: float, dziennik: str = "",
-                 katalog: str = ""):
+                 katalog: str = "", cisza_odpowiedzi_s: float | None = None):
     """Bieg CLI ze strumieniem zdarzeń. Kończy go limit całkowity albo cisza dłuższa
     niż cisza_s (zawieszony podagent trzymał konto do 30 min, 07.10.2026).
     Zwraca (proces-podobny obiekt, kod przerwania albo "")."""
     proces = subprocess.Popen(
         polecenie, cwd=katalog or KATALOG_PRACY, env=srodowisko, stdin=subprocess.DEVNULL,
         stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, start_new_session=True)
-    stan = {"ostatnie": time.time(), "wynik": "", "linie": 0}
+    stan = {"ostatnie": time.time(), "wynik": "", "linie": 0, "odpowiedz": False}
+    # Odpowiedź końcowa pakietu pro to ok. 6 min bez zdarzeń w strumieniu (przedsionek 07.10.2026); po odrzuceniu
+    # formatu i ponownym pisaniu cisza 420 s kończyła pełny bieg jako zawieszenie.
+    cisza_odpowiedzi_s = max(cisza_s, cisza_odpowiedzi_s or CISZA_ODPOWIEDZI_S)
     bledy: list = []
     plik = None
     if dziennik:
@@ -1046,10 +1076,14 @@ def przebieg_cli(polecenie: list, srodowisko: dict, limit_s: float, cisza_s: flo
                 continue
             if zdarzenie.get("type") == "result":
                 stan["wynik"] = linia
+            stan["odpowiedz"] = etap_odpowiedzi(zdarzenie, stan["odpowiedz"])
+            odrzucenie = powod_odrzucenia_odpowiedzi(zdarzenie) if stan["odpowiedz"] else ""
             if plik and zdarzenie.get("subtype") != "thinking_tokens":
                 # Wyjątek w wątku czytającym zatrzymywał odbiór strumienia i bieg kończył się jako zawieszenie.
                 try:
                     plik.write(time.strftime("%H:%M:%S ") + _zdarzenie_do_dziennika(zdarzenie) + "\n")
+                    if odrzucenie:
+                        plik.write(time.strftime("%H:%M:%S ") + "odrzucenie_odpowiedzi " + odrzucenie + "\n")
                     plik.flush()
                 except (OSError, AttributeError, TypeError, ValueError):
                     pass
@@ -1067,7 +1101,7 @@ def przebieg_cli(polecenie: list, srodowisko: dict, limit_s: float, cisza_s: flo
         teraz = time.time()
         if teraz - start > limit_s:
             przerwanie = "przekroczony_czas"
-        elif teraz - stan["ostatnie"] > cisza_s:
+        elif teraz - stan["ostatnie"] > (cisza_odpowiedzi_s if stan["odpowiedz"] else cisza_s):
             przerwanie = "zawieszenie"
         if przerwanie:
             try:
@@ -1097,6 +1131,7 @@ def przebieg_cli(polecenie: list, srodowisko: dict, limit_s: float, cisza_s: flo
 # metodyką, gdy pełny utknie albo nie odda JSON-u (od 07.10.2026).
 LIMIT_PELNY_S = int(os.environ.get("SILNIK_LIMIT_PELNY", str(max(LIMIT_CZASU_S - 600, 300))))
 CISZA_S = int(os.environ.get("SILNIK_CISZA", "420"))
+CISZA_ODPOWIEDZI_S = int(os.environ.get("SILNIK_CISZA_ODPOWIEDZI", "900"))
 MIN_ZASTEPCZY_S = int(os.environ.get("SILNIK_MIN_ZASTEPCZY", "300"))
 KATALOG_PRZEBIEGOW = os.environ.get("SILNIK_PRZEBIEGI", "/var/lib/ekancelaria-silnik/przebiegi")
 KODY_ZASTEPCZEGO = ("przekroczony_czas", "zawieszenie", "brak_json", "zla_koperta", "blad_cli")

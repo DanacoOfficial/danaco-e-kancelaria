@@ -31,6 +31,12 @@ index_name = "lexai-vectors-pl"
 [ai]
 binding = "AI"
 
+# Workers Logs (07.10.2026): zdarzenia i błędy z src/lib/dziennik.ts jako obiekty JSON z poziomem
+# log/warn/error, do przeglądania w panelu Cloudflare (Workers → lexai-worker → Logs).
+[observability]
+enabled = true
+head_sampling_rate = 1
+
 [vars]
 FRONTEND_URL = "https://e-kancelaria.app"
 SILNIK_TRYB = "wylacznie"   # 07.10.2026: API Anthropic nieaktywne — analizy wylacznie silnikiem CLI

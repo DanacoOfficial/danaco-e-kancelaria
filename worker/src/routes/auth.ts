@@ -24,6 +24,7 @@ import {
   authenticate,
 } from "../lib/auth";
 import { wyslijPoczte } from "../lib/resend";
+import { zapiszZdarzenie } from "../lib/dziennik";
 import {
   templateLoginLink,
   templateSignupVerify,
@@ -147,7 +148,7 @@ export async function handleRequestLink(request: Request, env: Env): Promise<Res
   });
 
   if (!sendResult.ok) {
-    console.error("Resend failed:", sendResult.error);
+    await zapiszZdarzenie(env, "blad.mail_logowania", { kod: purpose, opis: sendResult.error }, "error");
     // Nie ujawniamy szczegółów błędu zewnętrznie, ale sygnalizujemy problem
     return jsonResponse({ error: "Nie udało się wysłać emaila. Spróbuj ponownie." }, 502);
   }

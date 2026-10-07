@@ -32,6 +32,9 @@ STAN_SILNIKA = "http://127.0.0.1:8792/stan"
 STAN_GENERATORA = "http://127.0.0.1:3500/stan"
 # Generator PDF liczy tylko własne błędy składu (500); już jeden oznacza dokument, którego klient nie dostał.
 PROG_BLEDOW_GENERATORA = 1
+# Dziennik zdarzeń Workera: błędy serwera (5xx i wyjątki) w ostatniej godzinie.
+PROG_BLEDOW_WORKERA = 5
+OKNO_BLEDOW_WORKERA_S = 3600
 ENV_WITRYNY = "/etc/danaco/ekancelaria.env"
 WORKER = "https://api.e-kancelaria.app"
 DZIENNIK_MOSTU = "/danaco-services/logs/e-kancelaria-app/production/mosty/ekancelaria-most.log"
@@ -350,6 +353,24 @@ def kontrola_spraw(sprawy, teraz_ms=None):
                                        f"(klient czeka na zwrot): " + ", ".join(c["id"][:8] for c in nowe[:10]) + "."))
 
 
+def kontrola_dziennika_workera(sprawy, teraz_ms=None):
+    """Dziennik zdarzeń Workera (/internal/dziennik): błędy serwera w ostatniej godzinie. 404 = Worker bez dziennika."""
+    teraz_ms = teraz_ms or int(time.time() * 1000)
+    od = teraz_ms - OKNO_BLEDOW_WORKERA_S * 1000
+    kod, tresc = pobierz(f"{WORKER}/internal/dziennik?podsumowanie=1&poziom=error&od={od}",
+                         naglowki={"X-Worker-Secret": sekret_workera()})
+    if kod == 404:
+        return
+    if kod != 200:
+        raise RuntimeError(f"Worker /internal/dziennik → HTTP {kod or 'brak odpowiedzi'}")
+    bledy = [w for w in json.loads(tresc)["podsumowanie"] if w["zdarzenie"] in ("blad.http", "blad.wyjatek")]
+    razem = sum(w["n"] for w in bledy)
+    if razem >= PROG_BLEDOW_WORKERA:
+        opis = ", ".join(f"{w['zdarzenie']} {w['kod'] or '?'} ×{w['n']}" for w in bledy[:5])
+        sprawy.append(("worker-bledy", f"Worker zwrócił {razem} błąd(ów) serwera w ostatniej godzinie ({opis}); "
+                                       "szczegóły: GET /internal/dziennik?poziom=error albo Workers Logs."))
+
+
 def kontrola_poczty(sprawy, teraz_ms=None):
     """Poczta do klientów (Resend przez Worker) i oddzwonienia mostu w ostatniej dobie."""
     teraz_ms = teraz_ms or int(time.time() * 1000)
@@ -406,7 +427,7 @@ def main(argv=None):
     sprawy = []
     kontrole = [kontrola_http, kontrola_wyszukiwarki, kontrola_uslug, kontrola_wtyczki, kontrola_generatora,
                 kontrola_limitow_kont, kontrola_dziennika, kontrola_kont_cli, kontrola_zasobow, kontrola_systemu,
-                kontrola_spraw, kontrola_poczty]
+                kontrola_spraw, kontrola_dziennika_workera, kontrola_poczty]
     if proba:
         kontrole.remove(kontrola_kont_cli)
     for kontrola in kontrole:

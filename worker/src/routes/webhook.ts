@@ -11,6 +11,7 @@ import { markRecovered } from "./abandonment";
 import { alertOperatora } from "../lib/alert-operatora";
 import { planDozwolony, produktDokupienia, dodatkiZMetadanych, dozwoloneDodatki } from "../lib/oferta";
 import { przyjmijKonsultacje, PAKIET_KONSULTACJI } from "./zamowienia";
+import { zapiszZdarzenie, blad as bladDziennika } from "../lib/dziennik";
 
 const FRONTEND = "https://e-kancelaria.app";
 const SIGNUP_TTL_MS = 24 * 60 * 60 * 1000; // 24h
@@ -25,7 +26,7 @@ const MAX_TIMESTAMP_DRIFT_S = 300; // 5 minut — tolerancja na zegar
 async function verifyWorkerSignature(request: Request, body: string, env: Env): Promise<boolean> {
   const secret = env.WORKER_SECRET;
   if (!secret) {
-    console.error("WORKER_SECRET is not configured — rejecting request");
+    await zapiszZdarzenie(env, "blad.konfiguracja", { kod: "brak_worker_secret" }, "error");
     return false;
   }
 
@@ -129,6 +130,7 @@ export async function handleWebhook(request: Request, env: Env): Promise<Respons
       odpowiedz = json({ ok: true });
       break;
     case "ekancelaria.kwota_niezgodna":
+      await zapiszZdarzenie(env, "platnosc.kwota_niezgodna", { sprawa: tekst(obiekt.sprawa) ?? tekst(obiekt.caseId) }, "error");
       await alertOperatora(env, "Kwota płatności niezgodna z cennikiem — analiza nie ruszyła", obiekt);
       odpowiedz = json({ ok: true });
       break;
@@ -167,6 +169,7 @@ async function obsluzSesje(
        WHERE id = ? AND status = 'pending'
          AND (stripe_session_id IS NULL OR stripe_session_id = '' OR stripe_session_id = ?)`
     ).bind(sesja.id, tekst(sesja.payment_intent), now, now, caseId, sesja.id).run();
+    await zapiszZdarzenie(env, "platnosc.oczekuje", { sprawa: caseId, plan: planId, kod: sesja.payment_status ?? null });
     return { odpowiedz: json({ ok: true, oczekuje: true }), sprawaId: caseId };
   }
 
@@ -185,6 +188,7 @@ async function obsluzSesje(
       .bind(caseId)
       .first<{ stripe_session_id: string | null; status: string }>();
     if (zapisana?.stripe_session_id !== sesja.id) {
+      await zapiszZdarzenie(env, "platnosc.pominieta", { sprawa: caseId, plan: planId, kod: zapisana?.status ?? "brak_sprawy" }, "warn");
       await alertOperatora(env, "Płatność bez analizy — sprawa nieznana albo już opłacona (zwrot?)", {
         sprawa: caseId,
         sesja: sesja.id,
@@ -232,11 +236,14 @@ async function obsluzSesje(
     }
   }
 
+  await zapiszZdarzenie(env, "platnosc.oplacona", {
+    sprawa: caseId, plan: planId, kwota_gr: sesja.amount_total ?? null, dodatki: dodatki.length, nowy_klient: isNewUser,
+  });
   env.ctx.waitUntil(analyzeCase(caseId, env));
   // Konsultacja ekspercka: obok analizy w zakresie Pakietu Sprawy zapis w D1,
   // powiadomienie obsługi i link do umówienia terminu dla klienta.
   if (planId === PAKIET_KONSULTACJI) {
-    env.ctx.waitUntil(przyjmijKonsultacje(env, caseId).catch((e) => console.error("Konsultacja:", e)));
+    env.ctx.waitUntil(przyjmijKonsultacje(env, caseId).catch((e) => bladDziennika(env, "konsultacja", e, { sprawa: caseId })));
   }
   env.ctx.waitUntil(wyslijPoZakupie(env, {
     caseId, email, userId, isNewUser, newsletterOptIn, planId, kwotaGr: sesja.amount_total ?? null, now,
@@ -265,7 +272,7 @@ async function wyslijPoZakupie(env: Env, d: {
     });
     await wyslijPoczte(env, "potwierdzenie-zamowienia", { to: d.email, subject: tpl.subject, html: tpl.html });
   } catch (err) {
-    console.error("Potwierdzenie zamówienia nieudane:", err);
+    await bladDziennika(env, "potwierdzenie_zamowienia", err, { sprawa: d.caseId });
   }
 
   if (d.isNewUser && d.userId) {
@@ -282,7 +289,7 @@ async function wyslijPoZakupie(env: Env, d: {
       const tpl = templateSignupVerify(d.email, verifyUrl);
       await wyslijPoczte(env, "signup-verify", { to: d.email, subject: tpl.subject, html: tpl.html });
     } catch (err) {
-      console.error("Signup email failed:", err);
+      await bladDziennika(env, "mail_rejestracji", err, { sprawa: d.caseId });
     }
   }
 
@@ -297,7 +304,7 @@ async function wyslijPoZakupie(env: Env, d: {
         headers: { "List-Unsubscribe": `<${unsubUrl}>` },
       });
     } catch (err) {
-      console.error("Newsletter welcome failed:", err);
+      await bladDziennika(env, "mail_newslettera", err, { sprawa: d.caseId });
     }
   }
 }
@@ -309,6 +316,7 @@ async function platnoscNieudana(sesja: SesjaCheckout, env: Env): Promise<string 
     `UPDATE cases SET platnosc = 'nieudana', platnosc_at = ?, updated_at = ?
      WHERE id = ? AND stripe_session_id = ? AND status = 'pending'`
   ).bind(Date.now(), Date.now(), caseId, sesja.id).run();
+  await zapiszZdarzenie(env, "platnosc.nieudana", { sprawa: caseId, plan: sesja.metadata?.planId ?? null }, "warn");
   return caseId;
 }
 
@@ -342,6 +350,9 @@ async function obsluzZwrot(charge: Obiekt, env: Env): Promise<string | null> {
             status = CASE WHEN ? = 1 AND status IN ('pending', 'paid') THEN 'refunded' ELSE status END
      WHERE id = ?`
   ).bind(pelny ? "zwrocona" : "zwrocona_czesciowo", now, now, pelny ? 1 : 0, sprawa.id).run();
+  await zapiszZdarzenie(env, "platnosc.zwrot", {
+    sprawa: sprawa.id, kod: pelny ? "pelny" : "czesciowy", kwota_gr: kwota, zwrocono_gr: zwrocono, stan_analizy: sprawa.status,
+  }, "warn");
   await alertOperatora(env, pelny ? "Zwrot płatności (pełny)" : "Zwrot płatności (częściowy)", {
     sprawa: sprawa.id,
     stan_analizy: sprawa.status,
@@ -361,6 +372,7 @@ async function obsluzSpor(typ: string, spor: Obiekt, env: Env): Promise<string |
   const now = Date.now();
   await env.DB.prepare("UPDATE cases SET platnosc = ?, platnosc_at = ?, updated_at = ? WHERE id = ?")
     .bind(stan, now, now, sprawa.id).run();
+  await zapiszZdarzenie(env, "platnosc.spor", { sprawa: sprawa.id, kod: stan, powod: tekst(spor.reason), kwota_gr: Number(spor.amount ?? 0) }, "warn");
   await alertOperatora(env, typ === "charge.dispute.created" ? "Spór płatności (chargeback) otwarty" : "Spór płatności zamknięty", {
     sprawa: sprawa.id,
     spor: spor.id ?? "",

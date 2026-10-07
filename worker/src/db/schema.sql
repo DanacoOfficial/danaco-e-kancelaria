@@ -165,3 +165,19 @@ CREATE INDEX IF NOT EXISTS poczta_dziennik_czas ON poczta_dziennik (created_at);
 -- Etap 3 (07.10.2026): zgody konsumenta w cases, stan płatności Stripe,
 -- tabela stripe_zdarzenia (idempotencja webhooka), zgoda w abandonment.
 -- Pełna treść i procedura: src/db/migracje/2026-10-07-etap3-zgody-platnosci.sql
+
+-- Dziennik zdarzeń Workera (07.10.2026): zdarzenia biznesowe i błędy bez danych osobowych,
+-- retencja w cotygodniowym zegarze. Treść: src/db/migracje/2026-10-07-niezawodnosc-dziennik-zdarzen.sql
+CREATE TABLE IF NOT EXISTS dziennik_zdarzen (
+  id         INTEGER PRIMARY KEY AUTOINCREMENT,
+  created_at INTEGER NOT NULL,
+  poziom     TEXT NOT NULL,
+  zdarzenie  TEXT NOT NULL,
+  sprawa     TEXT,
+  kod        TEXT,
+  czas_ms    INTEGER,
+  szczegoly  TEXT
+);
+CREATE INDEX IF NOT EXISTS dziennik_zdarzen_czas ON dziennik_zdarzen (created_at);
+CREATE INDEX IF NOT EXISTS dziennik_zdarzen_zdarzenie ON dziennik_zdarzen (zdarzenie, created_at);
+CREATE INDEX IF NOT EXISTS dziennik_zdarzen_sprawa ON dziennik_zdarzen (sprawa);

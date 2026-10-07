@@ -190,6 +190,40 @@ class TestKontroliLimitowKont(unittest.TestCase):
         self.assertEqual([A.czas_pl(s) for s in (5, 59 * 60, 3600, 7380)], ["1 min", "59 min", "1 h 0 min", "2 h 3 min"])
 
 
+class TestKontroliDziennikaWorkera(unittest.TestCase):
+    def uruchom(self, kod=200, podsumowanie=None, tresc=None):
+        sprawy = []
+        odpowiedz = json.dumps({"ok": True, "podsumowanie": podsumowanie or []}) if tresc is None else tresc
+        with mock.patch.object(A, "pobierz", return_value=(kod, odpowiedz)) as zapytanie, \
+             mock.patch.object(A, "sekret_workera", return_value="x"):
+            A.kontrola_dziennika_workera(sprawy, TERAZ_MS)
+        adres = zapytanie.call_args[0][0]
+        self.assertIn("/internal/dziennik?podsumowanie=1&poziom=error&od=" + str(TERAZ_MS - 3600_000), adres)
+        return dict(sprawy)
+
+    def test_kilka_bledow_bez_alarmu(self):
+        self.assertEqual(self.uruchom(podsumowanie=[{"zdarzenie": "blad.http", "poziom": "error", "kod": "500", "n": 4}]), {})
+
+    def test_pieciu_bledow_serwera_to_alarm_z_podzialem(self):
+        wynik = self.uruchom(podsumowanie=[
+            {"zdarzenie": "blad.http", "poziom": "error", "kod": "500", "n": 3},
+            {"zdarzenie": "blad.wyjatek", "poziom": "error", "kod": "TypeError", "n": 2},
+            {"zdarzenie": "poczta.nieudana", "poziom": "error", "kod": "login", "n": 9},
+        ])
+        self.assertIn("5 błąd(ów) serwera", wynik["worker-bledy"])
+        self.assertIn("blad.http 500 ×3", wynik["worker-bledy"])
+        self.assertNotIn("poczta.nieudana", wynik["worker-bledy"])
+
+    def test_worker_bez_dziennika_to_nie_alarm(self):
+        self.assertEqual(self.uruchom(kod=404, tresc="{}"), {})
+
+    def test_inny_blad_odpowiedzi_to_blad_kontroli(self):
+        with self.assertRaisesRegex(RuntimeError, "HTTP 500"):
+            self.uruchom(kod=500, tresc="")
+        with self.assertRaisesRegex(RuntimeError, "brak odpowiedzi"):
+            self.uruchom(kod=0, tresc="timeout")
+
+
 class TestProby(unittest.TestCase):
     def test_proba_nie_wysyla_poczty_ani_nie_zapisuje_stanu(self):
         with tempfile.TemporaryDirectory() as stan, \
@@ -198,7 +232,8 @@ class TestProby(unittest.TestCase):
              mock.patch("builtins.print"):
             for nazwa in ("kontrola_http", "kontrola_wyszukiwarki", "kontrola_uslug", "kontrola_wtyczki",
                           "kontrola_generatora", "kontrola_limitow_kont", "kontrola_dziennika", "kontrola_kont_cli",
-                          "kontrola_zasobow", "kontrola_systemu", "kontrola_spraw", "kontrola_poczty"):
+                          "kontrola_zasobow", "kontrola_systemu", "kontrola_spraw", "kontrola_dziennika_workera",
+                          "kontrola_poczty"):
                 mock.patch.object(A, nazwa, side_effect=lambda s: s.append(("x", "uwaga"))).start()
             try:
                 self.assertEqual(A.main(["--proba"]), 0)

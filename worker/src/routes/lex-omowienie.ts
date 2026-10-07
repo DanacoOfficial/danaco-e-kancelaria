@@ -2,6 +2,7 @@ import { Env } from "../index";
 import { sekretZgodny } from "../lib/auth";
 import { callClaude, type ClaudeResponse } from "../lib/claude";
 import { trybSilnika, zapytajAsystentaCli, type ZadanieAsystenta } from "../lib/silnik-cli";
+import { zapiszZdarzenie, blad as bladDziennika } from "../lib/dziennik";
 
 /**
  * Krotkie omowienie trafien z bazy Danaco LEX.
@@ -95,7 +96,7 @@ function przezCli(env: Env): boolean {
 async function asystentCli(zadanie: ZadanieAsystenta, env: Env, pole: "odpowiedz" | "omowienie"): Promise<Response> {
   const wynik = await zapytajAsystentaCli(zadanie, env);
   if (!wynik.ok || !wynik.odpowiedz) {
-    console.error(`Asystent CLI (${zadanie.tryb}): ${wynik.kod ?? "brak_odpowiedzi"}`);
+    await zapiszZdarzenie(env, "blad.asystent_cli", { kod: wynik.kod ?? "brak_odpowiedzi", tryb: zadanie.tryb }, "error");
     const status = wynik.kod === "brak_konfiguracji" ? 503 : 502;
     return json({ ok: false, kod: wynik.kod ?? "blad_silnika", tryb: "cli" }, status);
   }
@@ -167,7 +168,7 @@ export async function handleCzat(request: Request, env: Env): Promise<Response> 
     if (!tresc) return json({ ok: false, kod: "pusta_odpowiedz" }, 502);
     return json({ ok: true, odpowiedz: tresc, pomiar: pomiar(odp, MAKS_TOKENOW_CZAT) });
   } catch (blad) {
-    console.error("Czat asystenta:", blad);
+    await bladDziennika(env, "czat_asystenta", blad);
     return json({ ok: false, kod: "blad_modelu" }, 502);
   }
 }
@@ -217,7 +218,7 @@ export async function handleOmowienieLex(request: Request, env: Env): Promise<Re
     if (!omowienie) return json({ ok: false, kod: "pusta_odpowiedz" }, 502);
     return json({ ok: true, omowienie, pomiar: pomiar(odp, MAKS_TOKENOW_OMOWIENIE) });
   } catch (blad) {
-    console.error("Omowienie LEX:", blad);
+    await bladDziennika(env, "omowienie_lex", blad);
     return json({ ok: false, kod: "blad_modelu" }, 502);
   }
 }

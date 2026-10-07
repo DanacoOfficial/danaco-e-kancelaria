@@ -17,6 +17,7 @@ import { templateAbandonmentRecovery } from "../lib/email-templates";
 import { wyslijPoczte } from "../lib/resend";
 import { sha256Hex } from "../lib/auth";
 import type { Env } from "../index";
+import { zapiszZdarzenie, blad as bladDziennika } from "../lib/dziennik";
 
 const RETENCJA_MS = 30 * 24 * 60 * 60 * 1000;
 
@@ -95,7 +96,7 @@ export async function handleAbandonmentRegister(request: Request, env: Env): Pro
 
     return jsonResponse({ ok: true });
   } catch (err) {
-    console.error("abandonment/register error:", err);
+    await bladDziennika(env, "porzucone_rejestracja", err);
     return jsonResponse({ ok: false, error: "Błąd zapisu" }, 500);
   }
 }
@@ -114,7 +115,7 @@ export async function markRecovered(env: Env, email: string): Promise<void> {
       .bind(Date.now(), lower)
       .run();
   } catch (err) {
-    console.error("markRecovered error:", err);
+    await bladDziennika(env, "porzucone_odzyskanie", err);
   }
 }
 
@@ -171,7 +172,7 @@ export async function runAbandonmentFollowup(env: Env): Promise<{ reminded: numb
       });
 
       if (!result.ok) {
-        console.error("Resend failed for", row.email, result.error);
+        await zapiszZdarzenie(env, "blad.porzucone_przypomnienie", { opis: result.error }, "error");
         errors++;
         continue;
       }
@@ -184,7 +185,7 @@ export async function runAbandonmentFollowup(env: Env): Promise<{ reminded: numb
 
       reminded++;
     } catch (err) {
-      console.error("abandonment followup error for", row.email, err);
+      await bladDziennika(env, "porzucone_przypomnienie", err);
       errors++;
     }
   }

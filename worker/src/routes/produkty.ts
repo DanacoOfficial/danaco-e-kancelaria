@@ -239,7 +239,10 @@ export async function handleStanZamowienia(id: string, request: Request, env: En
         .bind(z.id).first<{ sesji_limit: number; rund_limit: number; dostep_do: number }>();
       odp.lexarena = d ?? null;
     } else if (p.grupa === "vip") {
-      odp.vip = { caseId: z.case_id, terminDo: z.obsluga_termin_do };
+      const sprawa = z.case_id
+        ? await env.DB.prepare("SELECT access_token FROM cases WHERE id = ?").bind(z.case_id).first<{ access_token: string | null }>()
+        : null;
+      odp.vip = { caseId: z.case_id, caseToken: sprawa?.access_token ?? null, terminDo: z.obsluga_termin_do };
     }
   }
   return json(odp);
@@ -728,4 +731,55 @@ export async function usunWygasleSesjeLexArena(env: Env): Promise<number> {
     "DELETE FROM lexarena_sesje WHERE dostep_id IN (SELECT id FROM lexarena_dostepy WHERE dostep_do < ?)",
   ).bind(Date.now()).run();
   return wynik.meta?.changes ?? 0;
+}
+
+// ─── RODO: eksport i usunięcie danych produktów ─────────────────────────
+
+/** Aktywny abonament blokuje usunięcie konta: subskrypcja w Stripe musi najpierw zostać zakończona. */
+export async function maAktywnyAbonament(env: Env, userId: string, adres: string): Promise<boolean> {
+  const w = await env.DB.prepare(
+    "SELECT 1 AS jest FROM abonamenty WHERE (user_id = ? OR lower(email) = ?) AND status IN ('aktywny', 'zalegly', 'rezygnacja') LIMIT 1",
+  ).bind(userId, adres).first();
+  return !!w;
+}
+
+/**
+ * Anonimizacja zamówień i dostępów konta: zostają dane rozliczeniowe i dowód zgód (identyfikatory, kwoty,
+ * stan płatności, Stripe, zgody), znikają adres, dane firmy, klucze API, transkrypty i raporty LexArena.
+ */
+export function instrukcjeUsunieciaProduktow(env: Env, userId: string, adres: string, pseudonim: string, teraz: number): D1PreparedStatement[] {
+  return [
+    env.DB.prepare(
+      `UPDATE abonamenty_klucze SET uniewazniono_at = COALESCE(uniewazniono_at, ?)
+       WHERE abonament_id IN (SELECT id FROM abonamenty WHERE user_id = ? OR lower(email) = ?)`,
+    ).bind(teraz, userId, adres),
+    env.DB.prepare(
+      `DELETE FROM lexarena_sesje WHERE dostep_id IN (SELECT id FROM lexarena_dostepy WHERE user_id = ? OR lower(email) = ?)`,
+    ).bind(userId, adres),
+    env.DB.prepare("UPDATE lexarena_dostepy SET email = ?, user_id = NULL WHERE user_id = ? OR lower(email) = ?").bind(pseudonim, userId, adres),
+    env.DB.prepare("DELETE FROM lexarena_lista WHERE email = ?").bind(adres),
+    env.DB.prepare("UPDATE abonamenty SET email = ?, user_id = NULL, updated_at = ? WHERE user_id = ? OR lower(email) = ?").bind(pseudonim, teraz, userId, adres),
+    env.DB.prepare(
+      `UPDATE zamowienia_produktow SET email = ?, dane = NULL, user_id = NULL, access_token = lower(hex(randomblob(32))), updated_at = ?
+       WHERE user_id = ? OR lower(email) = ?`,
+    ).bind(pseudonim, teraz, userId, adres),
+  ];
+}
+
+/** Dane produktów konta do eksportu (art. 15 i 20 RODO): zamówienia, abonamenty, dostępy i sesje LexArena. */
+export async function eksportProduktow(env: Env, userId: string, adres: string): Promise<Record<string, unknown>> {
+  const adresLc = adres.trim().toLowerCase();
+  const wszystko = async (sql: string) => (await env.DB.prepare(sql).bind(userId, adresLc).all()).results ?? [];
+  return {
+    zamowienia: await wszystko(
+      `SELECT id, produkt_id, kwota_gr, waluta, rabat, status, platnosc, dane, zgody_wersja, zgody_at, created_at
+       FROM zamowienia_produktow WHERE user_id = ? OR lower(email) = ? ORDER BY created_at DESC`),
+    abonamenty: await wszystko(
+      `SELECT id, produkt_id, status, limit_miesieczny, okres_od, oplacony_do, rezygnacja_at, zakonczono_at, created_at
+       FROM abonamenty WHERE user_id = ? OR lower(email) = ? ORDER BY created_at DESC`),
+    lexarena: await wszystko(
+      `SELECT s.id, s.kategoria, s.brief, s.status, s.rundy, s.transkrypt, s.raport, s.created_at
+       FROM lexarena_sesje s JOIN lexarena_dostepy d ON d.id = s.dostep_id
+       WHERE d.user_id = ? OR lower(d.email) = ? ORDER BY s.created_at DESC`),
+  };
 }

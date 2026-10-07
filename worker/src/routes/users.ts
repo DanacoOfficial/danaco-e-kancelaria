@@ -12,6 +12,7 @@
 
 import { Env } from "../index";
 import { authenticate, clearSessionCookie } from "../lib/auth";
+import { eksportProduktow, instrukcjeUsunieciaProduktow, maAktywnyAbonament } from "./produkty";
 
 function jsonResponse(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
@@ -270,6 +271,7 @@ export async function handleEksport(request: Request, env: Env): Promise<Respons
     zrodlo: "e-kancelaria.app",
     konto: user,
     sprawy: sprawy.results ?? [],
+    produkty: await eksportProduktow(env, auth.sub, String(user.email ?? "")),
   };
   return new Response(JSON.stringify(dane, null, 2), {
     status: 200,
@@ -294,6 +296,12 @@ export async function handleUsunKonto(request: Request, env: Env): Promise<Respo
     .first<{ email: string }>();
   if (!konto) return jsonResponse({ error: "User not found" }, 404);
   const adres = konto.email.trim().toLowerCase();
+  if (await maAktywnyAbonament(env, auth.sub, adres)) {
+    return jsonResponse({
+      error: "Najpierw zrezygnuj z abonamentu w panelu konta i poczekaj do końca opłaconego okresu — dopiero wtedy konto można usunąć.",
+      kod: "aktywny_abonament",
+    }, 409);
+  }
 
   const teraz = Date.now();
   const pseudonim = `usuniete-${auth.sub.slice(0, 8)}${DOMENA_USUNIETYCH}`;
@@ -319,6 +327,7 @@ export async function handleUsunKonto(request: Request, env: Env): Promise<Respo
     env.DB.prepare("DELETE FROM magic_links WHERE email = ? OR user_id = ?").bind(adres, auth.sub),
     env.DB.prepare("DELETE FROM abandonment WHERE email = ?").bind(adres),
     env.DB.prepare("DELETE FROM poczta_dziennik WHERE adres = ?").bind(adres),
+    ...instrukcjeUsunieciaProduktow(env, auth.sub, adres, pseudonim, teraz),
     env.DB.prepare(
       `UPDATE users SET email = ?, imie_nazwisko = NULL, telefon = NULL, firma = NULL,
        nip = NULL, adres = NULL, kod_pocztowy = NULL, miejscowosc = NULL, stripe_customer_id = NULL,

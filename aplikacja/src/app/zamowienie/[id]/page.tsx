@@ -17,7 +17,7 @@ interface StanZamowienia {
   rabat: string | null;
   abonament?: { status: string; limit: number | null } | null;
   lexarena?: { sesji_limit: number; rund_limit: number; dostep_do: number } | null;
-  vip?: { caseId: string | null; terminDo: number | null };
+  vip?: { caseId: string | null; caseToken: string | null; terminDo: number | null };
 }
 
 const ODPYTYWANIE_MS = 3000;
@@ -129,7 +129,7 @@ function Zamowienie() {
                 <>
                   <p className="text-sm text-[var(--color-text-secondary)]">Analiza indywidualna VIP ruszyła. Czas realizacji: do 72 godzin od zapłaty. Wynik przyślemy e-mailem.</p>
                   {stan.vip?.caseId && (
-                    <Link href={`/wynik/${stan.vip.caseId}`} className="inline-flex px-5 py-3 rounded-[var(--radius-button)] border border-[var(--color-border-default)] font-semibold text-sm">Status analizy</Link>
+                    <Link href={`/wynik/${stan.vip.caseId}${stan.vip.caseToken ? `?token=${encodeURIComponent(stan.vip.caseToken)}` : ""}`} className="inline-flex px-5 py-3 rounded-[var(--radius-button)] border border-[var(--color-border-default)] font-semibold text-sm">Status analizy</Link>
                   )}
                 </>
               )}

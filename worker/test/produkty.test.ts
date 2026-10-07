@@ -196,6 +196,17 @@ describe("Dane sesji płatności i stan zamówienia", () => {
     expect((await wywolaj(sciezka, { headers: { "X-Worker-Secret": SEKRET_WORKERA } }, db)).status).toBe(409);
   });
 
+  it("zamówienie VIP po płatności zwraca sprawę i jej token oraz termin (do odsyłacza „Status analizy”)", async () => {
+    const db = bazaD1();
+    const { tresc } = await zamow(db, "analiza-vip", "a@example.com", { kategoria: "windykacja", opis: "x".repeat(60) });
+    atrapaFetch();
+    await webhook(sesja(tresc.zamowienieId as string, "analiza-vip", { subscription: null, amount_total: 100_000, currency: "pln" }), db);
+    const stan = await (await wywolaj(`/produkty/zamowienie/${tresc.zamowienieId}?token=${tresc.token}`, {}, db)).json() as { status: string; vip: { caseId: string; caseToken: string; terminDo: number } };
+    expect(stan.status).toBe("oplacone");
+    expect(stan.vip).toMatchObject({ caseId: tresc.caseId, caseToken: tresc.caseToken });
+    expect(stan.vip.terminDo).toBeGreaterThan(Date.now() + 60 * 3600_000);
+  });
+
   it("GET /produkty/zamowienie/:id wymaga tokenu; GET /oferta/produkty pokazuje dostępność", async () => {
     const db = bazaD1();
     ustawCene(db, "b2b-starter", 4_900);

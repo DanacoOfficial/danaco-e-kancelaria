@@ -25,7 +25,7 @@ Obowiązuje od: 07.10.2026 r.
    - h) „Polityka prywatności” — dokument określający zasady przetwarzania danych osobowych oraz wykorzystywania plików cookies;
    - i) „Zamówienie” — oświadczenie woli Użytkownika składane za pośrednictwem Platformy, zmierzające bezpośrednio do zawarcia Umowy;
    - j) „Umowa” — umowa zawierana na odległość pomiędzy Użytkownikiem a Operatorem, której przedmiotem jest odpłatne dostarczenie Usługi lub Treści cyfrowej;
-   - k) „Treść cyfrowa” — dane wytwarzane i dostarczane w postaci cyfrowej, w szczególności plik PDF, DOCX lub inny plik elektroniczny;
+   - k) „Treść cyfrowa” — dane wytwarzane i dostarczane w postaci cyfrowej, w szczególności plik PDF;
    - l) „Dokument” — plik przesłany przez Użytkownika w ramach zgłoszenia sprawy, w formacie akceptowanym przez Platformę;
    - m) „Materiały” — wszelkie dokumenty, pliki, opisy, informacje, dane i oświadczenia przekazane przez Użytkownika w związku z Zamówieniem;
    - n) „Wynik” — końcowy rezultat Usługi udostępniany Użytkownikowi jako Treść cyfrowa.
@@ -63,7 +63,7 @@ Obowiązuje od: 07.10.2026 r.
    - d) włączoną obsługę plików cookies, jeżeli są one niezbędne do prawidłowego działania Platformy;
    - e) aktywny adres poczty elektronicznej umożliwiający odbiór wiadomości od Operatora.
 3. Operator nie gwarantuje prawidłowego działania Platformy na urządzeniach, systemach operacyjnych, przeglądarkach lub konfiguracjach niespełniających wymagań technicznych.
-4. Platforma nie wymaga założenia konta użytkownika, chyba że Operator wprowadzi taką funkcjonalność w przyszłości.
+4. Złożenie Zamówienia nie wymaga rejestracji ani ustawiania hasła. Z chwilą zawarcia Umowy Operator zakłada dla adresu e-mail podanego w Zamówieniu konto Użytkownika bez hasła; logowanie następuje jednorazowym odsyłaczem przesyłanym na ten adres. Konto umożliwia dostęp do Wyniku i danych zamówienia, a Użytkownik może je w każdej chwili usunąć w panelu konta; zasady przetwarzania danych określa Polityka prywatności. Konto można założyć także bez składania Zamówienia, aby korzystać z funkcji Platformy dostępnych po zalogowaniu.
 5. Użytkownik jest zobowiązany korzystać z Platformy w sposób zgodny z jej przeznaczeniem, przepisami prawa, dobrymi obyczajami oraz z poszanowaniem praw Operatora i osób trzecich.
 6. Zabronione jest:
    - a) dostarczanie treści bezprawnych;
@@ -104,27 +104,26 @@ Obowiązuje od: 07.10.2026 r.
 3. Przekazanie Materiałów nieczytelnych, niekompletnych, nieuporządkowanych, sprzecznych, wybiórczych lub nieaktualnych może ograniczyć zakres, trafność lub użyteczność Wyniku.
 4. Operator nie ma obowiązku samodzielnego uzupełniania stanu faktycznego, poszukiwania dokumentów, odczytywania materiałów uszkodzonych, dokonywania ich rekonstrukcji ani weryfikowania autentyczności dokumentów, chyba że z oferty wynika co innego.
 5. Dokumentem jest plik w formacie akceptowanym przez Platformę, w szczególności PDF, DOCX, JPG albo PNG, o ile Platforma dopuszcza taki format w chwili składania Zamówienia.
-6. Dokument liczący do 8 stron traktowany jest jako jeden dokument, a dokument przekraczający 8 stron może zostać rozliczony jako odpowiednia wielokrotność dokumentu podstawowego.
+6. Limit liczby stron i rozmiaru Dokumentów zależy od wybranego pakietu i jest podany w cenniku oraz w formularzu zgłoszenia przed płatnością. Dokumenty przekraczające limit pakietu mogą zostać uwzględnione tylko w części mieszczącej się w limicie albo wymagać wyboru pakietu o wyższym limicie.
 7. W przypadku gdy plik jest technicznie wadliwy, uszkodzony, zaszyfrowany, nieczytelny albo niemożliwy do prawidłowego otwarcia, Operator może oprzeć Usługę wyłącznie na części materiału faktycznie dostępnej albo odmówić wykonania Usługi w zakresie uniemożliwionym przez wadliwość pliku.
 
 ## § 7. Ceny i płatności
 
 1. Ceny Usług prezentowane na Platformie są cenami brutto, chyba że wyraźnie wskazano inaczej.
-2. Cena podstawowa Usługi wynosi 149 zł brutto za analizę jednego dokumentu do 8 stron.
-3. Dokument przekraczający 8 stron może zostać potraktowany jako dwa lub więcej dokumentów zgodnie z zasadami rozliczania wskazanymi na Platformie.
-4. Każdy kolejny dokument w ramach jednego zgłoszenia może podlegać dodatkowej opłacie w wysokości wskazanej w aktualnej ofercie, w tym +50% ceny bazowej, jeżeli taka zasada została wskazana na Platformie.
-5. Ostateczna cena Zamówienia jest prezentowana Użytkownikowi przed dokonaniem płatności.
-6. Płatności są obsługiwane przez zewnętrznego operatora płatności Stripe lub innego operatora wskazanego na Platformie.
-7. Operator nie przechowuje pełnych danych kart płatniczych Użytkowników, o ile nie wynika to z konieczności technicznej lub prawnej przewidzianej przez dostawcę płatności.
-8. Dostępne metody płatności są wskazywane na Platformie i mogą obejmować w szczególności kartę płatniczą, BLIK, Google Pay, Apple Pay, MobilePay, Klarna lub inne metody udostępnione przez operatora płatności.
-9. Brak skutecznego zaksięgowania płatności może uniemożliwić zawarcie Umowy albo rozpoczęcie realizacji Zamówienia.
-10. Operator nie ponosi odpowiedzialności za opóźnienia, błędy lub brak możliwości dokonania płatności wynikające z działania zewnętrznego operatora płatności, banku Użytkownika albo infrastruktury teleinformatycznej niezależnej od Operatora.
+2. Cenę Usługi określa wybrany pakiet oraz ewentualne dodatki, wskazane w cenniku prezentowanym na Platformie i w koszyku formularza zgłoszenia. Cena pakietu jest ceną ryczałtową i obejmuje opracowanie Materiałów mieszczących się w limicie stron i rozmiaru przewidzianym dla tego pakietu.
+3. Dodatki (w szczególności Lex Boost i Lex Boost+), rozbudowa analizy oraz konsultacja ekspercka są odpłatne według cennika; mogą być zamawiane przy składaniu Zamówienia albo, jeżeli Platforma to przewiduje, po udostępnieniu Wyniku.
+4. Ostateczna cena Zamówienia jest prezentowana Użytkownikowi przed dokonaniem płatności.
+5. Płatności są obsługiwane przez zewnętrznego operatora płatności Stripe lub innego operatora wskazanego na Platformie.
+6. Operator nie przechowuje pełnych danych kart płatniczych Użytkowników, o ile nie wynika to z konieczności technicznej lub prawnej przewidzianej przez dostawcę płatności.
+7. Dostępne metody płatności są wskazywane na Platformie i mogą obejmować w szczególności kartę płatniczą, BLIK, Google Pay, Apple Pay, MobilePay, Klarna lub inne metody udostępnione przez operatora płatności.
+8. Brak skutecznego zaksięgowania płatności może uniemożliwić zawarcie Umowy albo rozpoczęcie realizacji Zamówienia.
+9. Operator nie ponosi odpowiedzialności za opóźnienia, błędy lub brak możliwości dokonania płatności wynikające z działania zewnętrznego operatora płatności, banku Użytkownika albo infrastruktury teleinformatycznej niezależnej od Operatora.
 
 ## § 8. Realizacja Usługi i dostarczenie Wyniku
 
 1. Realizacja Usługi następuje po skutecznym zawarciu Umowy, otrzymaniu płatności i przekazaniu przez Użytkownika Materiałów pozwalających na wykonanie Zamówienia.
 2. Wynik jest udostępniany Użytkownikowi niezwłocznie po przygotowaniu, z uwzględnieniem organizacyjnych i technicznych możliwości Operatora oraz charakteru Zamówienia.
-3. Jeżeli oferta nie stanowi inaczej, Wynik dostarczany jest w formacie PDF i DOCX albo w innej cyfrowej formie wskazanej przez Operatora.
+3. Wynik, w tym projekt pisma objęty wybranym pakietem, dostarczany jest w formacie PDF do pobrania na stronie Wyniku. Pism procesowych Operator nie składa w imieniu Użytkownika; Użytkownik sprawdza projekt pisma, uzupełnia je, podpisuje i składa samodzielnie.
 4. Link do pobrania Wyniku może zostać przesłany również na adres poczty elektronicznej Użytkownika.
 5. Operator nie ponosi odpowiedzialności za brak możliwości pobrania Wyniku wynikający z błędnie podanego adresu e-mail, filtrów antyspamowych, zapełnionej skrzynki odbiorczej, problemów po stronie dostawcy poczty Użytkownika albo innych przyczyn leżących po stronie Użytkownika lub osób trzecich.
 6. Operator może stosować techniczne ograniczenia dostępu do Wyniku, w tym ograniczenia czasowe lub bezpieczeństwa linku, jeżeli jest to uzasadnione ochroną systemu, praw własności intelektualnej lub bezpieczeństwem danych.
@@ -168,8 +167,9 @@ Obowiązuje od: 07.10.2026 r.
    - b) został poinformowany, że po spełnieniu świadczenia utraci prawo odstąpienia od Umowy;
    - c) przyjął to do wiadomości;
    - d) Operator przekazał wymagane prawem potwierdzenie.
-3. Złożenie wymaganych zgód i oświadczeń przez Użytkownika następuje poprzez zaznaczenie odpowiednich pól wyboru albo w inny równoważny sposób przewidziany przez Platformę.
-4. W zakresie nieuregulowanym w Regulaminie do prawa odstąpienia stosuje się przepisy ustawy o prawach konsumenta.
+3. Złożenie wymaganych zgód i oświadczeń przez Użytkownika następuje w formularzu Zamówienia przez zaznaczenie odrębnych pól wyboru: żądania rozpoczęcia świadczenia przed upływem terminu do odstąpienia oraz przyjęcia do wiadomości utraty prawa odstąpienia po pełnym wykonaniu świadczenia.
+4. Po opłaceniu Zamówienia Operator wysyła na adres e-mail Użytkownika potwierdzenie zawarcia Umowy zawierające treść złożonych oświadczeń, na trwałym nośniku.
+5. W zakresie nieuregulowanym w Regulaminie do prawa odstąpienia stosuje się przepisy ustawy o prawach konsumenta.
 
 ## § 12. Reklamacje
 

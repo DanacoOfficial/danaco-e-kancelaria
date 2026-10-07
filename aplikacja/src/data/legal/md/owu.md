@@ -10,7 +10,7 @@ Obowiązuje od: 07.10.2026 r.
    - d) „Przedsiębiorcy na prawach konsumenta” — rozumie się przez to osobę fizyczną zawierającą umowę bezpośrednio związaną z jej działalnością gospodarczą, gdy z treści tej umowy wynika, że nie posiada ona dla tej osoby charakteru zawodowego, wynikającego w szczególności z przedmiotu wykonywanej działalności gospodarczej;
    - e) „Platformie” — rozumie się przez to system teleinformatyczny, za pośrednictwem którego zawierana jest Umowa i realizowana jest Usługa;
    - f) „Usłudze” — rozumie się przez to jednorazowe opracowanie i dostarczenie treści cyfrowej zawierającej analizę prawną, informacyjną lub analityczną sporządzoną na podstawie materiałów przekazanych przez Użytkownika;
-   - g) „Treści cyfrowej” — rozumie się przez to dane wytwarzane i dostarczane w postaci cyfrowej, w szczególności plik PDF, DOCX lub inny plik elektroniczny;
+   - g) „Treści cyfrowej” — rozumie się przez to dane wytwarzane i dostarczane w postaci cyfrowej, w szczególności plik PDF;
    - h) „Materiałach” — rozumie się przez to wszelkie dokumenty, informacje, opisy, dane, załączniki oraz oświadczenia przekazane przez Użytkownika w związku z zamówieniem Usługi;
    - i) „Wyniku analizy” — rozumie się przez to treść cyfrową stanowiącą rezultat Usługi;
    - j) „Regulaminie” — rozumie się przez to regulamin świadczenia usług drogą elektroniczną obowiązujący na Platformie.
@@ -23,7 +23,7 @@ Obowiązuje od: 07.10.2026 r.
 4. Usługa nie obejmuje w szczególności:
    - a) reprezentacji Użytkownika przed sądami, organami administracji, komornikami lub innymi podmiotami;
    - b) świadczenia stałej obsługi prawnej;
-   - c) sporządzania pism procesowych, chyba że co innego wyraźnie wynika z oferty;
+   - c) sporządzania pism procesowych innych niż projekt pisma objęty wybranym pakietem oraz składania jakichkolwiek pism w imieniu Użytkownika;
    - d) kontaktu z organami, sądami, przeciwnikiem procesowym lub pełnomocnikami;
    - e) samodzielnego ustalania stanu faktycznego poza Materiałami dostarczonymi przez Użytkownika;
    - f) aktualizacji Wyniku analizy po jego doręczeniu.
@@ -36,7 +36,8 @@ Obowiązuje od: 07.10.2026 r.
 2. Użytkownik przed zawarciem Umowy zobowiązany jest zapoznać się z Regulaminem oraz niniejszymi OWU i zaakceptować ich treść.
 3. Operator przystępuje do wykonania Usługi po otrzymaniu płatności oraz udostępnieniu przez Użytkownika Materiałów w zakresie umożliwiającym realizację zamówienia.
 4. W przypadku Konsumenta lub Przedsiębiorcy na prawach konsumenta rozpoczęcie świadczenia Treści cyfrowej przed upływem terminu do odstąpienia od Umowy wymaga złożenia przez takiego Użytkownika wyraźnej i uprzedniej zgody oraz przyjęcia do wiadomości utraty prawa odstąpienia po spełnieniu świadczenia, zgodnie z obowiązującymi przepisami.
-5. Operator przekazuje Użytkownikowi potwierdzenie zawarcia Umowy i potwierdzenie wymaganych oświadczeń, jeżeli obowiązek taki wynika z przepisów prawa.
+5. Oświadczenia, o których mowa w ust. 4, Użytkownik składa w formularzu zamówienia przez zaznaczenie odrębnych pól wyboru.
+6. Po opłaceniu zamówienia Operator przekazuje Użytkownikowi na trwałym nośniku (wiadomością e-mail) potwierdzenie zawarcia Umowy i treść złożonych oświadczeń.
 
 ## § 4. Obowiązki i oświadczenia Użytkownika
 

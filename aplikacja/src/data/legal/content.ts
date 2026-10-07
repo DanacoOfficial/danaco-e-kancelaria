@@ -1351,7 +1351,7 @@ Obowiązuje od: 12.04.2026 r.
 `,
 
   "odstapienie": `# INFORMACJA O ODSTĄPIENIU OD UMOWY
-Obowiązuje od: 12.04.2026 r.
+Obowiązuje od: 07.10.2026 r.
 
 1. Konsumentowi oraz Przedsiębiorcy na prawach konsumenta przysługuje co do zasady prawo odstąpienia od umowy zawartej na odległość w terminie 14 dni od dnia zawarcia umowy, bez podawania przyczyny i bez ponoszenia kosztów, z wyjątkiem kosztów przewidzianych przez przepisy prawa. Do zachowania terminu wystarczy wysłanie oświadczenia o odstąpieniu przed jego upływem.
 2. W przypadku umowy o dostarczanie treści cyfrowych niedostarczanych na nośniku materialnym, za które Konsument jest zobowiązany do zapłaty ceny, prawo odstąpienia od umowy nie przysługuje po pełnym wykonaniu umowy, jeżeli:
@@ -1359,7 +1359,7 @@ Obowiązuje od: 12.04.2026 r.
    - b) Konsument został poinformowany przed rozpoczęciem świadczenia, że po spełnieniu świadczenia utraci prawo odstąpienia od umowy;
    - c) Konsument przyjął to do wiadomości;
    - d) przedsiębiorca przekazał Konsumentowi potwierdzenie zawarcia umowy oraz potwierdzenie wymaganych oświadczeń.
-3. Usługi oferowane za pośrednictwem Platformy e-kancelaria.app polegają na odpłatnym dostarczeniu treści cyfrowej niedostarczanej na nośniku materialnym, w szczególności w postaci plików PDF i DOCX. Jeżeli przed upływem 14 dni od zawarcia umowy Użytkownik wyrazi wyraźną zgodę na rozpoczęcie świadczenia i zostanie poinformowany o utracie prawa odstąpienia po pełnym wykonaniu umowy, to po udostępnieniu Wyniku w sposób umożliwiający jego pobranie albo zapoznanie się z nim prawo odstąpienia wygasa.
+3. Usługi oferowane za pośrednictwem Platformy e-kancelaria.app polegają na odpłatnym dostarczeniu treści cyfrowej niedostarczanej na nośniku materialnym, w szczególności w postaci pliku PDF. Użytkownik składa przed płatnością, w formularzu zamówienia, dwa odrębne oświadczenia: żąda rozpoczęcia świadczenia przed upływem 14 dni od zawarcia umowy oraz przyjmuje do wiadomości, że po pełnym wykonaniu umowy utraci prawo odstąpienia; treść tych oświadczeń Operator potwierdza wiadomością e-mail po opłaceniu zamówienia. W takim przypadku po udostępnieniu Wyniku w sposób umożliwiający jego pobranie albo zapoznanie się z nim prawo odstąpienia wygasa.
 4. Jeżeli jednak świadczenie nie zostało jeszcze w pełni wykonane, a Użytkownik nie utracił prawa odstąpienia na zasadach opisanych powyżej, może odstąpić od umowy poprzez złożenie jednoznacznego oświadczenia. Oświadczenie może zostać złożone elektronicznie na adres: support@e-kancelaria.app. Dla celów dowodowych rekomendowane jest skorzystanie z formularza stanowiącego załącznik do niniejszej informacji, choć nie jest to obowiązkowe.
 5. W przypadku skutecznego odstąpienia od umowy Operator zwraca wszystkie otrzymane od Konsumenta płatności niezwłocznie, nie później niż w terminie wynikającym z przepisów prawa, przy użyciu takiego samego sposobu płatności, jakiego użył Konsument, chyba że Konsument wyraźnie zgodzi się na inny sposób zwrotu, niewiążący się dla niego z żadnymi kosztami.
 6. Prawo odstąpienia nie przysługuje wyłącznie dlatego, że Użytkownik zmienił ocenę przydatności otrzymanej treści cyfrowej, jeżeli umowa została już w pełni wykonana po spełnieniu przesłanek utraty prawa odstąpienia.
@@ -1417,7 +1417,7 @@ Obowiązuje od: 07.10.2026 r.
    - d) „Przedsiębiorcy na prawach konsumenta” — rozumie się przez to osobę fizyczną zawierającą umowę bezpośrednio związaną z jej działalnością gospodarczą, gdy z treści tej umowy wynika, że nie posiada ona dla tej osoby charakteru zawodowego, wynikającego w szczególności z przedmiotu wykonywanej działalności gospodarczej;
    - e) „Platformie” — rozumie się przez to system teleinformatyczny, za pośrednictwem którego zawierana jest Umowa i realizowana jest Usługa;
    - f) „Usłudze” — rozumie się przez to jednorazowe opracowanie i dostarczenie treści cyfrowej zawierającej analizę prawną, informacyjną lub analityczną sporządzoną na podstawie materiałów przekazanych przez Użytkownika;
-   - g) „Treści cyfrowej” — rozumie się przez to dane wytwarzane i dostarczane w postaci cyfrowej, w szczególności plik PDF, DOCX lub inny plik elektroniczny;
+   - g) „Treści cyfrowej” — rozumie się przez to dane wytwarzane i dostarczane w postaci cyfrowej, w szczególności plik PDF;
    - h) „Materiałach” — rozumie się przez to wszelkie dokumenty, informacje, opisy, dane, załączniki oraz oświadczenia przekazane przez Użytkownika w związku z zamówieniem Usługi;
    - i) „Wyniku analizy” — rozumie się przez to treść cyfrową stanowiącą rezultat Usługi;
    - j) „Regulaminie” — rozumie się przez to regulamin świadczenia usług drogą elektroniczną obowiązujący na Platformie.
@@ -1430,7 +1430,7 @@ Obowiązuje od: 07.10.2026 r.
 4. Usługa nie obejmuje w szczególności:
    - a) reprezentacji Użytkownika przed sądami, organami administracji, komornikami lub innymi podmiotami;
    - b) świadczenia stałej obsługi prawnej;
-   - c) sporządzania pism procesowych, chyba że co innego wyraźnie wynika z oferty;
+   - c) sporządzania pism procesowych innych niż projekt pisma objęty wybranym pakietem oraz składania jakichkolwiek pism w imieniu Użytkownika;
    - d) kontaktu z organami, sądami, przeciwnikiem procesowym lub pełnomocnikami;
    - e) samodzielnego ustalania stanu faktycznego poza Materiałami dostarczonymi przez Użytkownika;
    - f) aktualizacji Wyniku analizy po jego doręczeniu.
@@ -1443,7 +1443,8 @@ Obowiązuje od: 07.10.2026 r.
 2. Użytkownik przed zawarciem Umowy zobowiązany jest zapoznać się z Regulaminem oraz niniejszymi OWU i zaakceptować ich treść.
 3. Operator przystępuje do wykonania Usługi po otrzymaniu płatności oraz udostępnieniu przez Użytkownika Materiałów w zakresie umożliwiającym realizację zamówienia.
 4. W przypadku Konsumenta lub Przedsiębiorcy na prawach konsumenta rozpoczęcie świadczenia Treści cyfrowej przed upływem terminu do odstąpienia od Umowy wymaga złożenia przez takiego Użytkownika wyraźnej i uprzedniej zgody oraz przyjęcia do wiadomości utraty prawa odstąpienia po spełnieniu świadczenia, zgodnie z obowiązującymi przepisami.
-5. Operator przekazuje Użytkownikowi potwierdzenie zawarcia Umowy i potwierdzenie wymaganych oświadczeń, jeżeli obowiązek taki wynika z przepisów prawa.
+5. Oświadczenia, o których mowa w ust. 4, Użytkownik składa w formularzu zamówienia przez zaznaczenie odrębnych pól wyboru.
+6. Po opłaceniu zamówienia Operator przekazuje Użytkownikowi na trwałym nośniku (wiadomością e-mail) potwierdzenie zawarcia Umowy i treść złożonych oświadczeń.
 
 ## § 4. Obowiązki i oświadczenia Użytkownika
 
@@ -2177,7 +2178,7 @@ Obowiązuje od: 07.10.2026 r.
    - h) „Polityka prywatności” — dokument określający zasady przetwarzania danych osobowych oraz wykorzystywania plików cookies;
    - i) „Zamówienie” — oświadczenie woli Użytkownika składane za pośrednictwem Platformy, zmierzające bezpośrednio do zawarcia Umowy;
    - j) „Umowa” — umowa zawierana na odległość pomiędzy Użytkownikiem a Operatorem, której przedmiotem jest odpłatne dostarczenie Usługi lub Treści cyfrowej;
-   - k) „Treść cyfrowa” — dane wytwarzane i dostarczane w postaci cyfrowej, w szczególności plik PDF, DOCX lub inny plik elektroniczny;
+   - k) „Treść cyfrowa” — dane wytwarzane i dostarczane w postaci cyfrowej, w szczególności plik PDF;
    - l) „Dokument” — plik przesłany przez Użytkownika w ramach zgłoszenia sprawy, w formacie akceptowanym przez Platformę;
    - m) „Materiały” — wszelkie dokumenty, pliki, opisy, informacje, dane i oświadczenia przekazane przez Użytkownika w związku z Zamówieniem;
    - n) „Wynik” — końcowy rezultat Usługi udostępniany Użytkownikowi jako Treść cyfrowa.
@@ -2215,7 +2216,7 @@ Obowiązuje od: 07.10.2026 r.
    - d) włączoną obsługę plików cookies, jeżeli są one niezbędne do prawidłowego działania Platformy;
    - e) aktywny adres poczty elektronicznej umożliwiający odbiór wiadomości od Operatora.
 3. Operator nie gwarantuje prawidłowego działania Platformy na urządzeniach, systemach operacyjnych, przeglądarkach lub konfiguracjach niespełniających wymagań technicznych.
-4. Platforma nie wymaga założenia konta użytkownika, chyba że Operator wprowadzi taką funkcjonalność w przyszłości.
+4. Złożenie Zamówienia nie wymaga rejestracji ani ustawiania hasła. Z chwilą zawarcia Umowy Operator zakłada dla adresu e-mail podanego w Zamówieniu konto Użytkownika bez hasła; logowanie następuje jednorazowym odsyłaczem przesyłanym na ten adres. Konto umożliwia dostęp do Wyniku i danych zamówienia, a Użytkownik może je w każdej chwili usunąć w panelu konta; zasady przetwarzania danych określa Polityka prywatności. Konto można założyć także bez składania Zamówienia, aby korzystać z funkcji Platformy dostępnych po zalogowaniu.
 5. Użytkownik jest zobowiązany korzystać z Platformy w sposób zgodny z jej przeznaczeniem, przepisami prawa, dobrymi obyczajami oraz z poszanowaniem praw Operatora i osób trzecich.
 6. Zabronione jest:
    - a) dostarczanie treści bezprawnych;
@@ -2256,27 +2257,26 @@ Obowiązuje od: 07.10.2026 r.
 3. Przekazanie Materiałów nieczytelnych, niekompletnych, nieuporządkowanych, sprzecznych, wybiórczych lub nieaktualnych może ograniczyć zakres, trafność lub użyteczność Wyniku.
 4. Operator nie ma obowiązku samodzielnego uzupełniania stanu faktycznego, poszukiwania dokumentów, odczytywania materiałów uszkodzonych, dokonywania ich rekonstrukcji ani weryfikowania autentyczności dokumentów, chyba że z oferty wynika co innego.
 5. Dokumentem jest plik w formacie akceptowanym przez Platformę, w szczególności PDF, DOCX, JPG albo PNG, o ile Platforma dopuszcza taki format w chwili składania Zamówienia.
-6. Dokument liczący do 8 stron traktowany jest jako jeden dokument, a dokument przekraczający 8 stron może zostać rozliczony jako odpowiednia wielokrotność dokumentu podstawowego.
+6. Limit liczby stron i rozmiaru Dokumentów zależy od wybranego pakietu i jest podany w cenniku oraz w formularzu zgłoszenia przed płatnością. Dokumenty przekraczające limit pakietu mogą zostać uwzględnione tylko w części mieszczącej się w limicie albo wymagać wyboru pakietu o wyższym limicie.
 7. W przypadku gdy plik jest technicznie wadliwy, uszkodzony, zaszyfrowany, nieczytelny albo niemożliwy do prawidłowego otwarcia, Operator może oprzeć Usługę wyłącznie na części materiału faktycznie dostępnej albo odmówić wykonania Usługi w zakresie uniemożliwionym przez wadliwość pliku.
 
 ## § 7. Ceny i płatności
 
 1. Ceny Usług prezentowane na Platformie są cenami brutto, chyba że wyraźnie wskazano inaczej.
-2. Cena podstawowa Usługi wynosi 149 zł brutto za analizę jednego dokumentu do 8 stron.
-3. Dokument przekraczający 8 stron może zostać potraktowany jako dwa lub więcej dokumentów zgodnie z zasadami rozliczania wskazanymi na Platformie.
-4. Każdy kolejny dokument w ramach jednego zgłoszenia może podlegać dodatkowej opłacie w wysokości wskazanej w aktualnej ofercie, w tym +50% ceny bazowej, jeżeli taka zasada została wskazana na Platformie.
-5. Ostateczna cena Zamówienia jest prezentowana Użytkownikowi przed dokonaniem płatności.
-6. Płatności są obsługiwane przez zewnętrznego operatora płatności Stripe lub innego operatora wskazanego na Platformie.
-7. Operator nie przechowuje pełnych danych kart płatniczych Użytkowników, o ile nie wynika to z konieczności technicznej lub prawnej przewidzianej przez dostawcę płatności.
-8. Dostępne metody płatności są wskazywane na Platformie i mogą obejmować w szczególności kartę płatniczą, BLIK, Google Pay, Apple Pay, MobilePay, Klarna lub inne metody udostępnione przez operatora płatności.
-9. Brak skutecznego zaksięgowania płatności może uniemożliwić zawarcie Umowy albo rozpoczęcie realizacji Zamówienia.
-10. Operator nie ponosi odpowiedzialności za opóźnienia, błędy lub brak możliwości dokonania płatności wynikające z działania zewnętrznego operatora płatności, banku Użytkownika albo infrastruktury teleinformatycznej niezależnej od Operatora.
+2. Cenę Usługi określa wybrany pakiet oraz ewentualne dodatki, wskazane w cenniku prezentowanym na Platformie i w koszyku formularza zgłoszenia. Cena pakietu jest ceną ryczałtową i obejmuje opracowanie Materiałów mieszczących się w limicie stron i rozmiaru przewidzianym dla tego pakietu.
+3. Dodatki (w szczególności Lex Boost i Lex Boost+), rozbudowa analizy oraz konsultacja ekspercka są odpłatne według cennika; mogą być zamawiane przy składaniu Zamówienia albo, jeżeli Platforma to przewiduje, po udostępnieniu Wyniku.
+4. Ostateczna cena Zamówienia jest prezentowana Użytkownikowi przed dokonaniem płatności.
+5. Płatności są obsługiwane przez zewnętrznego operatora płatności Stripe lub innego operatora wskazanego na Platformie.
+6. Operator nie przechowuje pełnych danych kart płatniczych Użytkowników, o ile nie wynika to z konieczności technicznej lub prawnej przewidzianej przez dostawcę płatności.
+7. Dostępne metody płatności są wskazywane na Platformie i mogą obejmować w szczególności kartę płatniczą, BLIK, Google Pay, Apple Pay, MobilePay, Klarna lub inne metody udostępnione przez operatora płatności.
+8. Brak skutecznego zaksięgowania płatności może uniemożliwić zawarcie Umowy albo rozpoczęcie realizacji Zamówienia.
+9. Operator nie ponosi odpowiedzialności za opóźnienia, błędy lub brak możliwości dokonania płatności wynikające z działania zewnętrznego operatora płatności, banku Użytkownika albo infrastruktury teleinformatycznej niezależnej od Operatora.
 
 ## § 8. Realizacja Usługi i dostarczenie Wyniku
 
 1. Realizacja Usługi następuje po skutecznym zawarciu Umowy, otrzymaniu płatności i przekazaniu przez Użytkownika Materiałów pozwalających na wykonanie Zamówienia.
 2. Wynik jest udostępniany Użytkownikowi niezwłocznie po przygotowaniu, z uwzględnieniem organizacyjnych i technicznych możliwości Operatora oraz charakteru Zamówienia.
-3. Jeżeli oferta nie stanowi inaczej, Wynik dostarczany jest w formacie PDF i DOCX albo w innej cyfrowej formie wskazanej przez Operatora.
+3. Wynik, w tym projekt pisma objęty wybranym pakietem, dostarczany jest w formacie PDF do pobrania na stronie Wyniku. Pism procesowych Operator nie składa w imieniu Użytkownika; Użytkownik sprawdza projekt pisma, uzupełnia je, podpisuje i składa samodzielnie.
 4. Link do pobrania Wyniku może zostać przesłany również na adres poczty elektronicznej Użytkownika.
 5. Operator nie ponosi odpowiedzialności za brak możliwości pobrania Wyniku wynikający z błędnie podanego adresu e-mail, filtrów antyspamowych, zapełnionej skrzynki odbiorczej, problemów po stronie dostawcy poczty Użytkownika albo innych przyczyn leżących po stronie Użytkownika lub osób trzecich.
 6. Operator może stosować techniczne ograniczenia dostępu do Wyniku, w tym ograniczenia czasowe lub bezpieczeństwa linku, jeżeli jest to uzasadnione ochroną systemu, praw własności intelektualnej lub bezpieczeństwem danych.
@@ -2320,8 +2320,9 @@ Obowiązuje od: 07.10.2026 r.
    - b) został poinformowany, że po spełnieniu świadczenia utraci prawo odstąpienia od Umowy;
    - c) przyjął to do wiadomości;
    - d) Operator przekazał wymagane prawem potwierdzenie.
-3. Złożenie wymaganych zgód i oświadczeń przez Użytkownika następuje poprzez zaznaczenie odpowiednich pól wyboru albo w inny równoważny sposób przewidziany przez Platformę.
-4. W zakresie nieuregulowanym w Regulaminie do prawa odstąpienia stosuje się przepisy ustawy o prawach konsumenta.
+3. Złożenie wymaganych zgód i oświadczeń przez Użytkownika następuje w formularzu Zamówienia przez zaznaczenie odrębnych pól wyboru: żądania rozpoczęcia świadczenia przed upływem terminu do odstąpienia oraz przyjęcia do wiadomości utraty prawa odstąpienia po pełnym wykonaniu świadczenia.
+4. Po opłaceniu Zamówienia Operator wysyła na adres e-mail Użytkownika potwierdzenie zawarcia Umowy zawierające treść złożonych oświadczeń, na trwałym nośniku.
+5. W zakresie nieuregulowanym w Regulaminie do prawa odstąpienia stosuje się przepisy ustawy o prawach konsumenta.
 
 ## § 12. Reklamacje
 

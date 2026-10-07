@@ -101,7 +101,7 @@ describe("POST /webhook (zdarzenie Stripe przekazane przez Next z podpisem HMAC)
     expect(JSON.parse(z.cialo)).toMatchObject({ sprawa_id: sprawa, kategoria: "windykacja", plan: "pro" });
 
     const poczta = db.surowa.prepare("SELECT rodzaj, ok FROM poczta_dziennik").all();
-    expect(poczta).toEqual([{ rodzaj: "signup-verify", ok: 1 }]);
+    expect(poczta).toEqual([{ rodzaj: "potwierdzenie-zamowienia", ok: 1 }, { rodzaj: "signup-verify", ok: 1 }]);
   });
 
   it("powtórka tej samej sesji Stripe nie liczy analizy ani zakupu drugi raz", async () => {

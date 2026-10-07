@@ -359,8 +359,11 @@ SCHEMAT = {
 }
 
 _bramka = threading.Semaphore(LIMIT_ROWNOLEGLYCH)
-_licznik = {"w_toku": 0, "wykonane": 0, "bledy": 0, "limit_konta": 0}
+_licznik = {"w_toku": 0, "w_kolejce": 0, "wykonane": 0, "bledy": 0, "limit_konta": 0}
 _zamek = threading.Lock()
+# Sprawy przyjete i jeszcze nieskonczone. Ponowne zlecenie tej samej sprawy (straznik
+# Workera, ponowienie po zerwanym polaczeniu) czeka na trwajacy bieg zamiast liczyc drugi.
+_sprawy_w_toku: dict = {}
 
 
 def wczytaj_prompt(z_pismem: bool) -> str:
@@ -888,24 +891,46 @@ class Obsluga(BaseHTTPRequestHandler):
 
         sprawa_id = str(dane.get("sprawa_id") or uuid.uuid4())
         with _zamek:
-            _licznik["w_toku"] += 1
-        with _bramka:
-            try:
-                wynik = uruchom_z_rotacja(dane)
-            except subprocess.TimeoutExpired:
-                wynik = {"ok": False, "kod": "przekroczony_czas", "czas_ms": LIMIT_CZASU_S * 1000}
-            except Exception as blad:  # noqa: BLE001 — kazdy blad ma wrocic kontraktem
-                wynik = {"ok": False, "kod": "blad_silnika", "opis": str(blad)[:300]}
-        with _zamek:
-            _licznik["w_toku"] -= 1
-            if wynik.get("ok"):
-                _licznik["wykonane"] += 1
-            elif wynik.get("kod") == "limit_konta":
-                _licznik["limit_konta"] += 1
+            trwajacy = _sprawy_w_toku.get(sprawa_id)
+            if trwajacy is None:
+                trwajacy = _sprawy_w_toku[sprawa_id] = {"gotowe": threading.Event(), "wynik": None}
+                wlasny = True
+                _licznik["w_kolejce"] += 1
             else:
-                _licznik["bledy"] += 1
+                wlasny = False
+        if not wlasny:
+            trwajacy["gotowe"].wait()
+            wynik = dict(trwajacy["wynik"], dolaczone=True)
+            kod = 200 if wynik.get("ok") else (429 if wynik.get("kod") == "limit_konta" else 502)
+            self._odpowiedz(kod, wynik)
+            return
+        wynik = {"ok": False, "kod": "blad_silnika", "sprawa_id": sprawa_id}
+        try:
+            with _bramka:
+                with _zamek:
+                    _licznik["w_kolejce"] -= 1
+                    _licznik["w_toku"] += 1
+                try:
+                    wynik = uruchom_z_rotacja(dane)
+                except subprocess.TimeoutExpired:
+                    wynik = {"ok": False, "kod": "przekroczony_czas", "czas_ms": LIMIT_CZASU_S * 1000}
+                except Exception as blad:  # noqa: BLE001 — kazdy blad ma wrocic kontraktem
+                    wynik = {"ok": False, "kod": "blad_silnika", "opis": str(blad)[:300]}
+            with _zamek:
+                _licznik["w_toku"] -= 1
+                if wynik.get("ok"):
+                    _licznik["wykonane"] += 1
+                elif wynik.get("kod") == "limit_konta":
+                    _licznik["limit_konta"] += 1
+                else:
+                    _licznik["bledy"] += 1
+            wynik["sprawa_id"] = sprawa_id
+        finally:
+            with _zamek:
+                trwajacy["wynik"] = wynik
+                _sprawy_w_toku.pop(sprawa_id, None)
+            trwajacy["gotowe"].set()
 
-        wynik["sprawa_id"] = sprawa_id
         zapisz_wynik(sprawa_id, {"zadanie": dane, "odpowiedz": wynik})
         kod = 200 if wynik.get("ok") else (429 if wynik.get("kod") == "limit_konta" else 502)
         self._odpowiedz(kod, wynik)

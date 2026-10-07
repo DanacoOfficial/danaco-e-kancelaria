@@ -11,6 +11,7 @@ import { markRecovered } from "./abandonment";
 import { alertOperatora } from "../lib/alert-operatora";
 import { planDozwolony, produktDokupienia, dodatkiZMetadanych, dozwoloneDodatki } from "../lib/oferta";
 import { przyjmijKonsultacje, PAKIET_KONSULTACJI } from "./zamowienia";
+import { sqlLicznikOplaconych } from "../lib/platnosc";
 
 const FRONTEND = "https://e-kancelaria.app";
 const SIGNUP_TTL_MS = 24 * 60 * 60 * 1000; // 24h
@@ -223,11 +224,13 @@ async function obsluzSesje(
       ).bind(now, now, userId).run();
     }
     if (userId) {
+      // Licznik jest przeliczany z cases (a nie zwiekszany), wiec powtorka, zwrot i sprawy
+      // sprzed webhooka nie rozjezdzaja go z lista spraw. Przypiecie sprawy musi byc pierwsze.
       await env.DB.batch([
-        env.DB.prepare(
-          "UPDATE users SET paid_cases_count = paid_cases_count + 1, last_active_at = ? WHERE id = ?"
-        ).bind(now, userId),
         env.DB.prepare("UPDATE cases SET user_id = COALESCE(user_id, ?) WHERE id = ?").bind(userId, caseId),
+        env.DB.prepare(
+          `UPDATE users SET paid_cases_count = ${sqlLicznikOplaconych("users.id")}, last_active_at = ? WHERE id = ?`
+        ).bind(now, userId),
       ]);
     }
   }
@@ -342,6 +345,10 @@ async function obsluzZwrot(charge: Obiekt, env: Env): Promise<string | null> {
             status = CASE WHEN ? = 1 AND status IN ('pending', 'paid') THEN 'refunded' ELSE status END
      WHERE id = ?`
   ).bind(pelny ? "zwrocona" : "zwrocona_czesciowo", now, now, pelny ? 1 : 0, sprawa.id).run();
+  await env.DB.prepare(
+    `UPDATE users SET paid_cases_count = ${sqlLicznikOplaconych("users.id")}
+     WHERE id = (SELECT user_id FROM cases WHERE id = ?)`
+  ).bind(sprawa.id).run();
   await alertOperatora(env, pelny ? "Zwrot płatności (pełny)" : "Zwrot płatności (częściowy)", {
     sprawa: sprawa.id,
     stan_analizy: sprawa.status,

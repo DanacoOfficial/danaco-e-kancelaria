@@ -1,7 +1,7 @@
 /**
  * User-facing endpointy — wymagają ważnego JWT cookie.
  *
- *   GET /users/me          → { id, email, email_verified_at, newsletter_opt_in, paid_cases_count }
+ *   GET /users/me          → { id, email, rola, emailVerified, newsletter, paidCasesCount (liczone z cases), profil }
  *   GET /users/me/cases    → lista spraw usera (dla panelu)
  *   POST /users/me/unsubscribe-newsletter → wypisanie z newslettera
  *   PATCH /users/me/profil → dane profilowe (do formularza i faktury)
@@ -12,6 +12,7 @@
 
 import { Env } from "../index";
 import { authenticate, clearSessionCookie } from "../lib/auth";
+import { SQL_OPLACONA, sqlLicznikOplaconych } from "../lib/platnosc";
 
 function jsonResponse(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
@@ -43,7 +44,7 @@ export async function handleMe(request: Request, env: Env): Promise<Response> {
   const user = await env.DB
     .prepare(
       `SELECT id, email, email_verified_at, newsletter_opt_in_at, newsletter_unsubscribed_at,
-              paid_cases_count, last_active_at, created_at, rola,
+              ${sqlLicznikOplaconych("users.id")} AS paid_cases_count, last_active_at, created_at, rola,
               imie_nazwisko, telefon, firma, nip, adres, kod_pocztowy, miejscowosc
        FROM users WHERE id = ?`,
     )
@@ -104,7 +105,7 @@ export async function handleUserCases(request: Request, env: Env): Promise<Respo
   const { results } = await env.DB
     .prepare(
       `SELECT id, category, subtype, plan, status, created_at, updated_at,
-              (stripe_session_id IS NOT NULL AND stripe_session_id != '') AS oplacona
+              ${SQL_OPLACONA} AS oplacona
        FROM cases WHERE user_id = ? ORDER BY created_at DESC LIMIT 100`,
     )
     .bind(auth.sub)

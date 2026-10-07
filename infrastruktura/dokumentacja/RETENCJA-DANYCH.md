@@ -51,18 +51,23 @@ zwraca `status: error`), a trasy dokupień (`/dokupienie`) odpowiadają 410 `wyg
 
 ## 3. Serwer (pliki)
 
-`infrastruktura/retencja/retencja_ekancelaria.py`, jednostka `ekancelaria-retencja.service` i timer
-`ekancelaria-retencja.timer` (03:10 UTC). Instalacja: `skrypty/instaluj-infrastrukture.sh --wykonaj`.
+Jedna implementacja: `infrastruktura/retencja/retencja_ekancelaria.py`, instalowana przez
+`skrypty/instaluj-infrastrukture.sh --wykonaj` jako `/usr/local/sbin/ekancelaria-retencja.py` (root:root 0755),
+jednostka `ekancelaria-retencja.service` (root z ograniczonymi uprawnieniami, zapis tylko w trzech katalogach celu)
+i timer `ekancelaria-retencja.timer` (03:40 UTC, losowe opóźnienie do 10 min). Od 07.10.2026 do wdrożenia tej wersji
+na serwerze działała wersja z gałęzi dodatek-infra pod tą samą nazwą (tylko wyniki, przebiegi i sprawy CRS, 30 dni).
 
 ```bash
-sudo python3 infrastruktura/retencja/retencja_ekancelaria.py --szczegoly      # próba: co zostałoby usunięte
-sudo python3 infrastruktura/retencja/retencja_ekancelaria.py --wykonaj        # usunięcie
-sudo python3 infrastruktura/retencja/retencja_ekancelaria.py --dni 7          # próba z innym okresem treści
+sudo python3 /usr/local/sbin/ekancelaria-retencja.py --szczegoly      # próba: co zostałoby usunięte
+sudo python3 /usr/local/sbin/ekancelaria-retencja.py --wykonaj        # usunięcie
+sudo python3 /usr/local/sbin/ekancelaria-retencja.py --dni 7          # próba z innym okresem treści (minimum 7 dni)
 systemctl list-timers ekancelaria-retencja.timer; journalctl -u ekancelaria-retencja -n 30
 ```
 
-Skrypt nie podąża za dowiązaniami symbolicznymi, nie rusza wpisów młodszych niż okres ani plików spoza celów,
-a bez `--wykonaj` niczego nie kasuje. Usuwa naprawdę (`os.remove`, `shutil.rmtree`), nie do kosza `/danaco-trash`.
+Bezpieczniki: okres treści i dzienników co najmniej 7 dni; skrypt nie podąża za dowiązaniami symbolicznymi, pomija
+katalog celu leżący za dowiązaniem i każdy wpis, który po rozwinięciu ścieżki wychodzi poza katalog celu; nie rusza
+wpisów młodszych niż okres ani plików spoza celów, a bez `--wykonaj` niczego nie kasuje. Usuwa naprawdę
+(`os.remove`, `shutil.rmtree`), nie do kosza `/danaco-trash`.
 
 ## 4. Kolejność wdrożenia
 

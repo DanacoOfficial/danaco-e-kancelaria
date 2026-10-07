@@ -163,6 +163,16 @@ class Bezpieczenstwo(BazaTestow):
         self.uruchom(True)
         self.assertTrue(os.path.exists(poza))
 
+    def test_wpis_wskazujacy_poza_katalog_celu_nie_jest_usuwany(self):
+        # Dowiązanie w ścieżce katalogu nadrzędnego: wpis po rozwinięciu leży poza celem.
+        poza = self.plik("poza/dokumenty-pdf/stary.pdf", 500)
+        os.makedirs(self.sc("var/lib"), exist_ok=True)
+        os.symlink(self.sc("poza"), self.sc("var/lib/ekancelaria"))
+        self.uruchom(True)
+        self.assertTrue(os.path.exists(poza))
+        self.assertTrue(r.w_katalogu(self.sc("var/lib/ekancelaria-silnik/x"), os.path.realpath(self.sc("var/lib/ekancelaria-silnik"))))
+        self.assertFalse(r.w_katalogu(self.sc("var/lib/ekancelaria-silnik-inny/x"), os.path.realpath(self.sc("var/lib/ekancelaria-silnik"))))
+
     def test_brak_katalogow_celu_nie_jest_bledem(self):
         w = self.uruchom(True)
         self.assertTrue(all(x["kandydaci"] == 0 and not x["bledy"] for x in w))
@@ -217,6 +227,13 @@ class WierszPolecen(BazaTestow):
 
     def test_nieprawidlowy_okres(self):
         self.assertEqual(r.main(["--dni", "0"]), 2)
+
+    def test_okres_krotszy_niz_7_dni_jest_odrzucony(self):
+        with redirect_stderr(StringIO()):
+            self.assertEqual(r.main(["--dni", "6", "--wykonaj", "--fs", self.fs]), 2)
+            self.assertEqual(r.main(["--dni-dzienniki", "6", "--wykonaj", "--fs", self.fs]), 2)
+        with redirect_stdout(StringIO()):
+            self.assertEqual(r.main(["--dni", "7", "--fs", self.fs]), 0)
 
     def test_okresy_domyslne_zgodne_z_polityka_prywatnosci(self):
         self.assertEqual((r.DNI_TRESC, r.DNI_DZIENNIKI), (30, 90))

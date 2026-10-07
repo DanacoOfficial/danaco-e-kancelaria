@@ -4,6 +4,8 @@
 Usuwa po upływie okresu: wyniki, przebiegi i katalogi spraw silnika, transkrypty CLI, pliki PDF
 oraz rotowane dzienniki dostępu Caddy. Bez argumentów działa w trybie próbnym i niczego nie kasuje;
 usuwanie wymaga --wykonaj. Kod wyjścia 0 = bez błędów, 1 = błąd co najmniej jednego wpisu.
+Bezpieczniki: okres co najmniej 7 dni, dowiązania pomijane, wpis spoza katalogu celu (po rozwinięciu
+ścieżki) nigdy nie jest usuwany. Instalacja: /usr/local/sbin/ekancelaria-retencja.py (instaluj-infrastrukture.sh).
 """
 import argparse
 import fnmatch
@@ -17,6 +19,7 @@ from dataclasses import dataclass
 DZIEN = 86400
 DNI_TRESC = 30
 DNI_DZIENNIKI = 90
+DNI_MINIMUM = 7
 
 
 @dataclass
@@ -30,6 +33,8 @@ class Cel:
 
 def cele_domyslne(dni_tresc: int = DNI_TRESC, dni_dzienniki: int = DNI_DZIENNIKI, fs: str = "/") -> list:
     """Cele retencji; fs pozwala wskazać inny korzeń systemu plików (testy)."""
+    fs = os.path.realpath(fs)
+
     def sc(p):
         return os.path.join(fs, p.lstrip("/"))
 
@@ -80,22 +85,33 @@ def rozmiar(sciezka: str) -> int:
     return suma
 
 
+def w_katalogu(sciezka: str, korzen_rzeczywisty: str) -> bool:
+    """Ścieżka po rozwinięciu leży wewnątrz katalogu celu (ochrona przed ucieczką poza katalog danych)."""
+    return os.path.realpath(sciezka).startswith(korzen_rzeczywisty + os.sep)
+
+
 def wygasle_wpisy(cel: Cel, teraz: float) -> list:
     """Wpisy celu starsze niż okres; dowiązania symboliczne są pomijane, nigdy nie podążamy za nimi."""
     prog = teraz - cel.dni * DZIEN
     wynik = []
     if not os.path.isdir(cel.korzen) or os.path.islink(cel.korzen):
         return wynik
+    korzen = os.path.realpath(cel.korzen)
+    # Katalog celu za dowiązaniem na dowolnym poziomie ścieżki nie jest przetwarzany.
+    if korzen != os.path.abspath(cel.korzen):
+        return wynik
     if cel.rodzaj == "drzewo":
         for katalog, podkatalogi, pliki in os.walk(cel.korzen):
             podkatalogi[:] = [d for d in podkatalogi if not os.path.islink(os.path.join(katalog, d))]
             for nazwa in pliki:
                 sciezka = os.path.join(katalog, nazwa)
-                if not os.path.islink(sciezka) and wiek_wpisu(sciezka) < prog:
+                if not os.path.islink(sciezka) and w_katalogu(sciezka, korzen) and wiek_wpisu(sciezka) < prog:
                     wynik.append(sciezka)
         return wynik
     for wpis in sorted(os.scandir(cel.korzen), key=lambda w: w.name):
         if wpis.is_symlink() or not fnmatch.fnmatch(wpis.name, cel.wzorzec):
+            continue
+        if os.path.dirname(os.path.realpath(wpis.path)) != korzen:
             continue
         if cel.rodzaj == "katalogi" and not wpis.is_dir(follow_symlinks=False):
             continue
@@ -152,8 +168,8 @@ def main(argv=None) -> int:
     p.add_argument("--json", action="store_true", help="wynik jako JSON")
     p.add_argument("--fs", default="/", help=argparse.SUPPRESS)
     a = p.parse_args(argv)
-    if a.dni < 1 or a.dni_dzienniki < 1:
-        print("okres musi wynosić co najmniej 1 dzień", file=sys.stderr)
+    if a.dni < DNI_MINIMUM or a.dni_dzienniki < DNI_MINIMUM:
+        print(f"okres musi wynosić co najmniej {DNI_MINIMUM} dni", file=sys.stderr)
         return 2
     wyniki = uruchom(cele_domyslne(a.dni, a.dni_dzienniki, a.fs), a.wykonaj)
     if a.json:

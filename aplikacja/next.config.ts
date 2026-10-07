@@ -97,6 +97,8 @@ const nextConfig: NextConfig = {
               "frame-ancestors 'none'",
               "base-uri 'self'",
               "form-action 'self'",
+              // Wtyczki przeglądarki (object, embed, applet) nie są potrzebne nigdzie w witrynie (BEZ-10).
+              "object-src 'none'",
             ].join("; "),
           },
         ],

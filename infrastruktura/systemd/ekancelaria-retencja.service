@@ -4,9 +4,11 @@ Documentation=file:/danaco-projects/e-kancelaria-app/repozytorium-aplikacja/infr
 
 [Service]
 Type=oneshot
+# Skrypt z repozytorium (infrastruktura/retencja/retencja_ekancelaria.py) instaluje instaluj-infrastrukture.sh
+# jako root:root 0755 w /usr/local/sbin, więc nie wykonuje się tu kod z katalogu repozytorium.
 # Katalogi danych mają właścicieli ekancelaria-silnik, ekancelaria i caddy (tryby 0700-0750), więc potrzebny jest root;
 # zakres zawężają ProtectSystem i ReadWritePaths oraz ograniczenie uprawnień do omijania praw dostępu.
-ExecStart=/usr/bin/python3 /danaco-projects/e-kancelaria-app/repozytorium-aplikacja/infrastruktura/retencja/retencja_ekancelaria.py --wykonaj
+ExecStart=/usr/bin/python3 /usr/local/sbin/ekancelaria-retencja.py --wykonaj
 Nice=10
 IOSchedulingClass=idle
 TimeoutStartSec=1800

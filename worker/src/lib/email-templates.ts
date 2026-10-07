@@ -51,10 +51,6 @@ ${preheader ? `<div style="display:none;max-height:0;overflow:hidden;">${prehead
 
 // ─── WYNIK ANALIZY ─────────────────────────────────────────────────────
 
-function esc(tekst: string): string {
-  return tekst.replace(/[&<>"']/g, (z) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[z] as string));
-}
-
 export function templateWynikGotowy(email: string, link: string, linkDokupienia?: string): { subject: string; html: string } {
   const dokupienie = linkDokupienia ? `
 <p style="margin-top:20px;"><strong>Rozbudowa analizy · 149 zł</strong> — nowy dokument lub zmiana okoliczności: platforma aktualizuje wnioski bez zamawiania pełnej analizy od nowa. Tym samym odsyłaczem dodasz też rozszerzenie Lex Boost lub Lex Boost+ dostępne dla Twojego pakietu.</p>

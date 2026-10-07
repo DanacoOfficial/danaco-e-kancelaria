@@ -31,7 +31,9 @@ export function kontekstArtykulu(akt: string, numer: string, limitPowiazanych = 
     ...Object.values(WLASNE).map((lista) => ({ lista })),
   ].filter(({ lista }) => lista.some((p) => ten(p, akt, numer)));
 
-  const opisy = [...new Set(listy.flatMap(({ lista }) => lista.filter((p) => ten(p, akt, numer)).map((p) => p.opis)))];
+  const wszystkie = [...new Set(listy.flatMap(({ lista }) => lista.filter((p) => ten(p, akt, numer)).map((p) => p.opis)))];
+  // Opis zawarty w dłuższym („sprzeciw od nakazu zapłaty” w „… w postępowaniu upominawczym”) jest pomijany.
+  const opisy = wszystkie.filter((o) => !wszystkie.some((inny) => inny !== o && inny.includes(o)));
 
   const tematy = listy
     .map(({ temat }) => topics.find((t) => t.slug === temat))

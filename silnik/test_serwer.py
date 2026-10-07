@@ -234,6 +234,110 @@ class TestPomocnikow(CzystyStan):
         self.assertFalse(S.bez_polskich_znakow("Krótko"))
 
 
+class TestLexArena(CzystyStan):
+    """Tryby „lexarena-*” asystenta: rundy symulatora rozprawy i dwa kroki raportu (bieg CLI podmieniony)."""
+
+    BRIEF = "Pozwany nie zapłacił należności z faktury, sąd wydał nakaz zapłaty w e-sądzie, uczestnik chce wnieść sprzeciw."
+
+    def bieg(self, *odpowiedzi):
+        kolejka = list(odpowiedzi)
+        wywolania = []
+
+        def uruchom(polecenie, **opcje):
+            wywolania.append({"polecenie": polecenie, "limit": opcje.get("timeout"), "profil": opcje["env"]["CLAUDE_CONFIG_DIR"]})
+            odpowiedz = kolejka.pop(0)
+            if isinstance(odpowiedz, Exception):
+                raise odpowiedz
+            return odpowiedz
+        return wywolania, [
+            mock.patch.object(S.subprocess, "run", side_effect=uruchom),
+            mock.patch.object(S, "polecenie_w_piaskownicy", side_effect=lambda p, profil, katalog="", odczyt=(): p),
+        ]
+
+    def uruchom(self, dane, *odpowiedzi):
+        wywolania, latki = self.bieg(*odpowiedzi)
+        for l in latki:
+            l.start()
+            self.addCleanup(l.stop)
+        return S.uruchom_asystenta(dane), wywolania
+
+    @staticmethod
+    def koperta(tekst):
+        return proces(0, json.dumps({"result": tekst, "is_error": False}))
+
+    def test_runda_zwraca_dwie_role_i_nie_wywoluje_czatu(self):
+        tekst = "SĘDZIA: Na jakiej podstawie wnosi Pan sprzeciw?\n\n**PEŁNOMOCNIK PRZECIWNIKA:** Termin już upłynął."
+        wynik, wywolania = self.uruchom({"tryb": "lexarena-runda", "kategoria": "windykacja", "brief": self.BRIEF,
+                                          "pytanie": "Rozpocznij sesję", "historia": []}, self.koperta(tekst))
+        self.assertTrue(wynik["ok"], wynik)
+        self.assertEqual(wynik["odpowiedz"], "SĘDZIA: Na jakiej podstawie wnosi Pan sprzeciw?\nPEŁNOMOCNIK PRZECIWNIKA: Termin już upłynął.")
+        polecenie = wywolania[0]["polecenie"]
+        self.assertEqual(wywolania[0]["limit"], 50)
+        self.assertTrue(polecenie[polecenie.index("--system-prompt-file") + 1].endswith("prompt-lexarena-runda.md"))
+        self.assertEqual(polecenie[polecenie.index("--tools") + 1], "")
+        self.assertIn("RODZAJ SPRAWY: windykacja", polecenie[2])
+        self.assertIn(self.BRIEF, polecenie[2])
+
+    def test_wejscie_zawiera_przebieg_sesji_i_przycina_dlugie_wpisy(self):
+        historia = [{"rola": "sedzia", "tresc": "Pytanie sędziego"}, {"rola": "przeciwnik", "tresc": "Zarzut"},
+                    {"rola": "uzytkownik", "tresc": "x" * 5000}]
+        tekst = S.wejscie_lexarena({"kategoria": "praca", "brief": "b" * 9000, "historia": historia, "pytanie": "Moja odpowiedź"}, "lexarena-runda")
+        self.assertIn("Sędzia: Pytanie sędziego", tekst)
+        self.assertIn("Pełnomocnik przeciwnika: Zarzut", tekst)
+        self.assertIn("Uczestnik: " + "x" * S.LEXARENA_WPIS + "\n", tekst)
+        self.assertNotIn("x" * (S.LEXARENA_WPIS + 1), tekst)
+        self.assertEqual(tekst.count("b"), S.LEXARENA_MAX_BRIEF)
+        self.assertIn("Moja odpowiedź", tekst)
+        self.assertIn("(brak — rozpocznij sesję)", S.wejscie_lexarena({"brief": self.BRIEF}, "lexarena-runda"))
+
+    def test_przytnij_runde_ucina_na_koncu_zdania_i_zostawia_linie_rol(self):
+        tekst = "SĘDZIA: Pierwsze pytanie.\nPEŁNOMOCNIK PRZECIWNIKA: Zarzut jeden jest długi. Zarzut drugi jest jeszcze dłuższy i zostanie ucięty w połowie zdania"
+        wynik = S.przytnij_runde(tekst, 80)
+        self.assertEqual(wynik.splitlines()[0], "SĘDZIA: Pierwsze pytanie.")
+        self.assertTrue(wynik.endswith("jest długi."))
+        self.assertEqual(S.przytnij_runde("Krótko.", 80), "Krótko.")
+
+    def test_raport_zwraca_sam_obiekt_json_takze_z_bloku_kodu(self):
+        for surowa in ('```json\n{"scoring": 61}\n```', 'Oto ocena: {"scoring": 61} Koniec.', '{"scoring": 61}'):
+            wynik, wywolania = self.uruchom({"tryb": "lexarena-ocena", "kategoria": "windykacja", "brief": self.BRIEF,
+                                              "historia": [], "pytanie": "Przygotuj ocenę."}, self.koperta(surowa))
+            self.assertEqual(wynik["odpowiedz"], '{"scoring": 61}', surowa)
+        polecenie = wywolania[0]["polecenie"]
+        self.assertEqual(wywolania[0]["limit"], 54)
+        self.assertTrue(polecenie[polecenie.index("--system-prompt-file") + 1].endswith("prompt-lexarena-ocena.md"))
+
+    def test_krok_skryptu_ma_wlasny_prompt(self):
+        wynik, wywolania = self.uruchom({"tryb": "lexarena-skrypt", "brief": self.BRIEF, "pytanie": "Skrypt."}, self.koperta('{"pytania": []}'))
+        polecenie = wywolania[0]["polecenie"]
+        self.assertTrue(polecenie[polecenie.index("--system-prompt-file") + 1].endswith("prompt-lexarena-skrypt.md"))
+
+    def test_limit_konta_przechodzi_na_kolejny_profil(self):
+        odmowa = proces(1, "", "Claude AI usage limit reached|1759")
+        wynik, wywolania = self.uruchom({"tryb": "lexarena-runda", "brief": self.BRIEF}, odmowa, self.koperta("SĘDZIA: Pytanie?\nPEŁNOMOCNIK PRZECIWNIKA: Zarzut."))
+        self.assertTrue(wynik["ok"])
+        self.assertEqual(len({w["profil"] for w in wywolania}), 2)
+
+    def test_wszystkie_konta_odmawiaja_daje_kod_limitu(self):
+        odmowa = proces(1, "", "Claude AI usage limit reached|1759")
+        wynik, _ = self.uruchom({"tryb": "lexarena-runda", "brief": self.BRIEF}, *[odmowa] * 4)
+        self.assertEqual((wynik["ok"], wynik["kod"]), (False, "limit_konta"))
+
+    def test_przekroczenie_czasu_pusty_opis_i_pusta_odpowiedz(self):
+        wynik, _ = self.uruchom({"tryb": "lexarena-runda", "brief": self.BRIEF}, S.subprocess.TimeoutExpired("claude", 50))
+        self.assertEqual((wynik["ok"], wynik["kod"]), (False, "przekroczony_czas"))
+        wynik, wywolania = self.uruchom({"tryb": "lexarena-runda", "brief": "krótki"})
+        self.assertEqual((wynik["kod"], wywolania), ("brak_opisu", []))
+        wynik, _ = self.uruchom({"tryb": "lexarena-ocena", "brief": self.BRIEF}, self.koperta("Bez obiektu JSON."))
+        self.assertEqual(wynik["kod"], "pusta_odpowiedz")
+
+    def test_zwykle_tryby_asystenta_nie_ida_do_lexareny(self):
+        with mock.patch.object(S, "uruchom_lexarena") as lexarena:
+            with mock.patch.object(S.subprocess, "run", return_value=self.koperta("Odpowiedź czatu.")), \
+                 mock.patch.object(S, "polecenie_w_piaskownicy", side_effect=lambda p, profil, katalog="", odczyt=(): p):
+                S.uruchom_asystenta({"tryb": "czat", "pytanie": "Ile kosztuje analiza?"})
+            lexarena.assert_not_called()
+
+
 class TestSerweraHttp(CzystyStan):
     @classmethod
     def setUpClass(cls):

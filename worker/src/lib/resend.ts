@@ -5,6 +5,9 @@
 
 const RESEND_API = "https://api.resend.com/emails";
 const FROM_DEFAULT = "e-kancelaria.app <no-reply@e-kancelaria.app>";
+// Wiadomosci wychodza z adresu no-reply, a FAQ i szablony kaza „odpowiedziec na maila”
+// (faktura, trzy pytania w cenie) — odpowiedz musi trafic do obslugi, nie w prozno.
+export const REPLY_TO_DEFAULT = "support@e-kancelaria.app";
 
 export interface SendEmailInput {
   to: string;
@@ -61,7 +64,7 @@ export async function sendEmail(
         to: [input.to],
         subject: input.subject,
         html: input.html,
-        reply_to: input.replyTo,
+        reply_to: input.replyTo || REPLY_TO_DEFAULT,
         headers: input.headers,
       }),
     });

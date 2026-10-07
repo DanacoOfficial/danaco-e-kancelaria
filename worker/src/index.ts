@@ -17,6 +17,12 @@ import { handleAbandonmentRegister, handleAbandonmentWypisz, runAbandonmentFollo
 import { handlePlikWewnetrzny } from "./lib/pliki";
 import { handleOfertaDokupienia, handleDokupienie, handleStanKonsultacji, handleTerminKonsultacji,
   handleWykazKonsultacji, handleDecyzjaKonsultacji, przypomnijKonsultacje } from "./routes/zamowienia";
+import { handleOfertaProduktow, handleZamowProdukt, handleStanZamowienia, handleDaneSesjiPlatnosci,
+  handleWykazProduktow, handleObslugaProduktu, przypomnijObsluge } from "./routes/produkty";
+import { handleStanAbonamentu, handleNowaAnaliza, handleListaAnaliz, handleWynikAnalizy, handleLimityApi,
+  handleNowyKlucz, handleUniewaznijKlucz, handleSubskrypcjaStripe, handleRezygnacja } from "./routes/abonamenty";
+import { handleDostepLexArena, handleNowaSesja, handleStanSesjiLexArena, handleTura, handleRaport,
+  handleListaOczekujacych, handleRaportDlaWitryny } from "./routes/lexarena";
 
 export interface Env {
   DB: D1Database;
@@ -83,14 +89,30 @@ const RATE_LIMITS: Record<string, number> = {
   "/dokupienie": 10,
   "/konsultacje/": 20,
   "/internal/konsultacje": 60,
+  // Produkty spoza kreatora (abonamenty, LexArena, VIP) i dostęp w ramach abonamentu.
+  "/produkty/zamow": 10,
+  "/oferta/": 60,
+  "/abonament/analiza": 10,
+  "/v1/analizy": 10,
+  "/abonament/klucz": 10,
+  "/abonament/rezygnacja": 5,
+  "/abonament": 30,
+  "/lexarena/sesje": 20,
+  "/internal/produkty": 60,
+  "/internal/abonament": 30,
+  "/internal/lexarena": 60,
+  // Odczyty stanu i wyników odpytywane w pętli: osobny koszyk, bez licznika trwałego.
+  "GET /abonament": 60,
 };
 
 // Trasy, ktorych naduzycie kosztuje pieniadze albo reputacje nadawcy poczty.
 // Tylko one placa za licznik trwaly.
-const TRASY_KOSZTOWNE = ["/analyze/", "/cases", "/files", "/auth/request-link", "/dokupienie", "/konsultacje/"];
+const TRASY_KOSZTOWNE = ["/analyze/", "/cases", "/files", "/auth/request-link", "/dokupienie", "/konsultacje/",
+  "/produkty/zamow", "/abonament/analiza", "/v1/analizy", "/abonament/klucz", "/lexarena/sesje"];
 
 function wzorzecTrasy(path: string, metoda = "POST"): string {
   if (metoda === "GET" && path.startsWith("/cases/")) return "GET /cases/";
+  if (metoda === "GET" && (path.startsWith("/v1/") || path.startsWith("/abonament") || path.startsWith("/lexarena/"))) return "GET /abonament";
   return Object.keys(RATE_LIMITS).find((p) => path.startsWith(p)) ?? "domyslna";
 }
 
@@ -361,6 +383,75 @@ export default {
     else if (path.startsWith("/internal/konsultacje/") && request.method === "POST") {
       response = await handleDecyzjaKonsultacji(path.slice("/internal/konsultacje/".length), request, env);
     }
+    // Produkty spoza kreatora: oferta, zamówienie, stan; wykaz i obsługa dla operatora
+    else if (path === "/oferta/produkty" && request.method === "GET") {
+      response = await handleOfertaProduktow(env);
+    }
+    else if (path === "/produkty/zamow" && request.method === "POST") {
+      response = await handleZamowProdukt(request, env);
+    }
+    else if (path.startsWith("/produkty/zamowienie/") && request.method === "GET") {
+      response = await handleStanZamowienia(path.slice("/produkty/zamowienie/".length), request, env);
+    }
+    else if (path.startsWith("/internal/produkty/zamowienie/") && request.method === "GET") {
+      response = await handleDaneSesjiPlatnosci(path.slice("/internal/produkty/zamowienie/".length), request, env);
+    }
+    else if (path === "/internal/produkty" && request.method === "GET") {
+      response = await handleWykazProduktow(request, env);
+    }
+    else if (path.startsWith("/internal/produkty/") && path.endsWith("/obsluga") && request.method === "POST") {
+      response = await handleObslugaProduktu(path.slice("/internal/produkty/".length, -"/obsluga".length), request, env);
+    }
+    // Abonament: stan, analizy w ramach limitu (sesja albo klucz API), klucze, rezygnacja
+    else if (path === "/abonament" && request.method === "GET") {
+      response = await handleStanAbonamentu(request, env);
+    }
+    else if ((path === "/abonament/analiza" || path === "/v1/analizy") && request.method === "POST") {
+      response = await handleNowaAnaliza(request, env);
+    }
+    else if ((path === "/abonament/analizy" || path === "/v1/analizy") && request.method === "GET") {
+      response = await handleListaAnaliz(request, env);
+    }
+    else if ((path.startsWith("/abonament/analizy/") || path.startsWith("/v1/analizy/")) && request.method === "GET") {
+      response = await handleWynikAnalizy(path.slice(path.lastIndexOf("/") + 1), request, env);
+    }
+    else if (path === "/v1/limity" && request.method === "GET") {
+      response = await handleLimityApi(request, env);
+    }
+    else if (path === "/abonament/klucz" && request.method === "POST") {
+      response = await handleNowyKlucz(request, env);
+    }
+    else if (path === "/abonament/klucz/uniewaznij" && request.method === "POST") {
+      response = await handleUniewaznijKlucz(request, env);
+    }
+    else if (path === "/abonament/rezygnacja" && request.method === "POST") {
+      response = await handleRezygnacja(request, env);
+    }
+    else if (path === "/internal/abonament/stripe" && request.method === "GET") {
+      response = await handleSubskrypcjaStripe(request, env);
+    }
+    // LexArena: dostęp po zakupie, sesje symulacji, raport; lista oczekujących i dane PDF dla witryny
+    else if (path.startsWith("/lexarena/dostep/") && request.method === "GET") {
+      response = await handleDostepLexArena(path.slice("/lexarena/dostep/".length), request, env);
+    }
+    else if (path === "/lexarena/sesje" && request.method === "POST") {
+      response = await handleNowaSesja(request, env);
+    }
+    else if (path.startsWith("/lexarena/sesje/") && path.endsWith("/tura") && request.method === "POST") {
+      response = await handleTura(path.slice("/lexarena/sesje/".length, -"/tura".length), request, env);
+    }
+    else if (path.startsWith("/lexarena/sesje/") && path.endsWith("/raport") && request.method === "POST") {
+      response = await handleRaport(path.slice("/lexarena/sesje/".length, -"/raport".length), request, env);
+    }
+    else if (path.startsWith("/lexarena/sesje/") && request.method === "GET") {
+      response = await handleStanSesjiLexArena(path.slice("/lexarena/sesje/".length), request, env);
+    }
+    else if (path === "/internal/lexarena/lista" && request.method === "POST") {
+      response = await handleListaOczekujacych(request, env);
+    }
+    else if (path.startsWith("/internal/lexarena/raport/") && request.method === "GET") {
+      response = await handleRaportDlaWitryny(path.slice("/internal/lexarena/raport/".length), request, env);
+    }
     // POST /abandonment/register — niedokończone zgłoszenia, follow-up po 24h
     else if (path === "/abandonment/register" && request.method === "POST") {
       response = await handleAbandonmentRegister(request, env);
@@ -422,6 +513,7 @@ export default {
     // z silnika bylby odrzucony jako spozniony. 35 minut = limit silnika + oddzwonienie.
     if (controller.cron !== "0 3 * * 1") {
       try { await przypomnijKonsultacje(env); } catch (err) { console.error("Przypomnienie konsultacji:", err); }
+      try { await przypomnijObsluge(env); } catch (err) { console.error("Przypomnienie obsługi zamówień:", err); }
       // Sprawa opłacona, której analiza nie ruszyła (przerwany waitUntil po webhooku).
       const nieruszone = await env.DB.prepare(
         "SELECT id FROM cases WHERE status = 'paid' AND updated_at < ? LIMIT 5"

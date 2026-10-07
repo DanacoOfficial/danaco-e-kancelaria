@@ -1,0 +1,334 @@
+import type { Env } from "../index";
+import { wyslijPoczte } from "../lib/resend";
+import { templateLexArenaRaport } from "../lib/email-produkty";
+import { zapytajAsystentaCli } from "../lib/silnik-cli";
+import { EMAIL_RE, VALID_CATEGORIES } from "./cases";
+import { rownyStaly } from "./produkty";
+
+/**
+ * LexArena — symulator rozprawy w trybie tekstowym dla klientów, którzy kupili pakiet.
+ * Sesja: opis sprawy, rundy pytań AI-sędziego i AI-przeciwnika, raport (scoring, ryzyka, skrypt odpowiedzi).
+ * Rozmowę prowadzi analiza CLI przez most; każde wywołanie mieści się w minucie.
+ */
+
+const FRONTEND = "https://e-kancelaria.app";
+const MIN_BRIEF = 200;
+const MAKS_BRIEF = 6000;
+const BRIEF_DO_SILNIKA = 3000;
+const MAKS_ODPOWIEDZI = 1500;
+const HISTORIA_RUND = 8;
+const ZNAKOW_W_HISTORII = 400;
+const MAKS_TRANSKRYPT_RAPORTU = 7000;
+
+function json(dane: unknown, status = 200): Response {
+  return new Response(JSON.stringify(dane), { status, headers: { "Content-Type": "application/json" } });
+}
+
+export interface WpisTranskryptu {
+  rola: "uzytkownik" | "sedzia" | "przeciwnik";
+  tresc: string;
+  czas: number;
+}
+
+interface DostepSesji {
+  dostep_id: string;
+  sesji_limit: number;
+  rund_limit: number;
+  dostep_do: number;
+  email: string;
+  pakiet: string;
+  zamowienie_id: string;
+  token: string;
+}
+
+async function dostepPoZamowieniu(env: Env, zamowienieId: string, token: string): Promise<DostepSesji | null> {
+  const w = await env.DB.prepare(
+    `SELECT d.id AS dostep_id, d.sesji_limit, d.rund_limit, d.dostep_do, d.email, d.pakiet, d.zamowienie_id,
+            z.access_token AS token
+     FROM lexarena_dostepy d JOIN zamowienia_produktow z ON z.id = d.zamowienie_id
+     WHERE d.zamowienie_id = ?`,
+  ).bind(zamowienieId).first<DostepSesji>();
+  return w && rownyStaly(token, w.token) ? w : null;
+}
+
+interface WierszSesji {
+  id: string;
+  dostep_id: string;
+  kategoria: string;
+  brief: string;
+  status: string;
+  rundy: number;
+  transkrypt: string;
+  raport: string | null;
+  created_at: number;
+}
+
+async function sesjaZDostepem(env: Env, id: string, token: string): Promise<{ sesja: WierszSesji; dostep: DostepSesji } | null> {
+  const s = await env.DB.prepare(
+    "SELECT id, dostep_id, kategoria, brief, status, rundy, transkrypt, raport, created_at FROM lexarena_sesje WHERE id = ?",
+  ).bind(id).first<WierszSesji>();
+  if (!s) return null;
+  const d = await env.DB.prepare(
+    `SELECT d.id AS dostep_id, d.sesji_limit, d.rund_limit, d.dostep_do, d.email, d.pakiet, d.zamowienie_id,
+            z.access_token AS token
+     FROM lexarena_dostepy d JOIN zamowienia_produktow z ON z.id = d.zamowienie_id WHERE d.id = ?`,
+  ).bind(s.dostep_id).first<DostepSesji>();
+  return d && rownyStaly(token, d.token) ? { sesja: s, dostep: d } : null;
+}
+
+export function wpisy(transkrypt: string): WpisTranskryptu[] {
+  try {
+    const w = JSON.parse(transkrypt);
+    return Array.isArray(w) ? w as WpisTranskryptu[] : [];
+  } catch {
+    return [];
+  }
+}
+
+function dostepAktywny(d: Pick<DostepSesji, "dostep_do">, teraz: number): boolean {
+  return d.dostep_do > teraz;
+}
+
+// ─── Dostęp i sesje ─────────────────────────────────────────────────────
+
+/** GET /lexarena/dostep/:zamowienie?token= — limity pakietu i lista sesji. */
+export async function handleDostepLexArena(zamowienieId: string, request: Request, env: Env): Promise<Response> {
+  const token = new URL(request.url).searchParams.get("token") || "";
+  const d = await dostepPoZamowieniu(env, zamowienieId, token);
+  if (!d) return json({ error: "Nie znaleziono dostępu" }, 404);
+  const sesje = await env.DB.prepare(
+    "SELECT id, kategoria, status, rundy, created_at, zakonczona_at FROM lexarena_sesje WHERE dostep_id = ? ORDER BY created_at DESC",
+  ).bind(d.dostep_id).all();
+  return json({
+    pakiet: d.pakiet, sesjiLimit: d.sesji_limit, rundLimit: d.rund_limit, dostepDo: d.dostep_do,
+    aktywny: dostepAktywny(d, Date.now()), sesje: sesje.results ?? [],
+  });
+}
+
+/** POST /lexarena/sesje — nowa sesja w ramach limitu pakietu. */
+export async function handleNowaSesja(request: Request, env: Env): Promise<Response> {
+  let b: { zamowienie?: string; token?: string; kategoria?: string; brief?: string };
+  try { b = await request.json() as typeof b; } catch { return json({ error: "Nieprawidłowy JSON" }, 400); }
+  const d = await dostepPoZamowieniu(env, String(b.zamowienie ?? ""), String(b.token ?? ""));
+  if (!d) return json({ error: "Nie znaleziono dostępu" }, 404);
+  const teraz = Date.now();
+  if (!dostepAktywny(d, teraz)) return json({ error: "Dostęp do LexArena wygasł.", kod: "dostep_wygasl" }, 403);
+  const kategoria = String(b.kategoria ?? "");
+  if (!VALID_CATEGORIES.includes(kategoria as typeof VALID_CATEGORIES[number])) return json({ error: "Wybierz rodzaj sprawy.", kod: "zla_kategoria" }, 400);
+  const brief = String(b.brief ?? "").trim();
+  if (brief.length < MIN_BRIEF) return json({ error: `Opisz sprawę (co najmniej ${MIN_BRIEF} znaków): strony, żądania, dowody, etap postępowania.`, kod: "krotki_opis" }, 400);
+  const id = crypto.randomUUID();
+  // Limit sesji sprawdza to samo zapytanie, które zakłada sesję.
+  const wstawiona = await env.DB.prepare(
+    `INSERT INTO lexarena_sesje (id, dostep_id, kategoria, brief, status, rundy, transkrypt, created_at, updated_at)
+     SELECT ?, ?, ?, ?, 'w_toku', 0, '[]', ?, ? WHERE (SELECT COUNT(*) FROM lexarena_sesje WHERE dostep_id = ?) < ?`,
+  ).bind(id, d.dostep_id, kategoria, brief.slice(0, MAKS_BRIEF), teraz, teraz, d.dostep_id, d.sesji_limit).run();
+  if ((wstawiona.meta?.changes ?? 0) === 0) return json({ error: "Wykorzystano wszystkie sesje pakietu.", kod: "limit_sesji" }, 409);
+  return json({ sesjaId: id });
+}
+
+/** GET /lexarena/sesje/:id?token= — przebieg sesji i raport. */
+export async function handleStanSesjiLexArena(id: string, request: Request, env: Env): Promise<Response> {
+  const token = new URL(request.url).searchParams.get("token") || "";
+  const w = await sesjaZDostepem(env, id, token);
+  if (!w) return json({ error: "Nie znaleziono sesji" }, 404);
+  const { sesja, dostep } = w;
+  return json({
+    id: sesja.id, kategoria: sesja.kategoria, status: sesja.status, rundy: sesja.rundy, rundLimit: dostep.rund_limit,
+    transkrypt: wpisy(sesja.transkrypt), raport: sesja.raport ? JSON.parse(sesja.raport) : null,
+    aktywny: dostepAktywny(dostep, Date.now()),
+  });
+}
+
+// ─── Runda ──────────────────────────────────────────────────────────────
+
+const WZORZEC_RUNDY = /^\s*S[ĘE]DZIA\s*:\s*([\s\S]*?)\n+\s*PE[ŁL]NOMOCNIK PRZECIWNIKA\s*:\s*([\s\S]+)$/i;
+
+/** Dzieli odpowiedź rundy na pytanie sędziego i zarzut przeciwnika; bez znaczników całość to pytanie sędziego. */
+export function podzielRunde(odpowiedz: string): { sedzia: string; przeciwnik: string } {
+  const m = WZORZEC_RUNDY.exec(odpowiedz);
+  if (m && m[1].trim() && m[2].trim()) return { sedzia: m[1].trim(), przeciwnik: m[2].trim() };
+  return { sedzia: odpowiedz.trim(), przeciwnik: "" };
+}
+
+function historiaDoSilnika(transkrypt: WpisTranskryptu[]): Array<{ rola: string; tresc: string }> {
+  return transkrypt.slice(-HISTORIA_RUND).map((w) => ({
+    rola: w.rola === "uzytkownik" ? "uzytkownik" : w.rola === "sedzia" ? "sedzia" : "przeciwnik",
+    tresc: w.tresc.slice(0, ZNAKOW_W_HISTORII),
+  }));
+}
+
+/** POST /lexarena/sesje/:id/tura — odpowiedź uczestnika (poza pierwszą rundą) i kolejna runda pytań. */
+export async function handleTura(id: string, request: Request, env: Env): Promise<Response> {
+  let b: { token?: string; odpowiedz?: string };
+  try { b = await request.json() as typeof b; } catch { return json({ error: "Nieprawidłowy JSON" }, 400); }
+  const w = await sesjaZDostepem(env, id, String(b.token ?? ""));
+  if (!w) return json({ error: "Nie znaleziono sesji" }, 404);
+  const { sesja, dostep } = w;
+  const teraz = Date.now();
+  if (!dostepAktywny(dostep, teraz)) return json({ error: "Dostęp do LexArena wygasł.", kod: "dostep_wygasl" }, 403);
+  if (sesja.status !== "w_toku") return json({ error: "Sesja jest już zakończona.", kod: "sesja_zakonczona" }, 409);
+  if (sesja.rundy >= dostep.rund_limit) return json({ error: "Wykorzystano wszystkie rundy sesji — zakończ sesję i pobierz raport.", kod: "limit_rund" }, 409);
+
+  const transkrypt = wpisy(sesja.transkrypt);
+  const odpowiedz = String(b.odpowiedz ?? "").trim().slice(0, MAKS_ODPOWIEDZI);
+  if (sesja.rundy > 0 && odpowiedz.length < 3) return json({ error: "Wpisz odpowiedź na pytanie sędziego.", kod: "brak_odpowiedzi" }, 400);
+
+  const wynik = await zapytajAsystentaCli({
+    tryb: "lexarena-runda", kategoria: sesja.kategoria, brief: sesja.brief.slice(0, BRIEF_DO_SILNIKA),
+    historia: historiaDoSilnika(transkrypt),
+    pytanie: sesja.rundy === 0 ? "Rozpocznij sesję: pierwsze pytanie sędziego i zarzut przeciwnika." : odpowiedz,
+  }, env);
+  if (!wynik.ok || !wynik.odpowiedz) {
+    return json({ error: "Symulator chwilowo niedostępny. Spróbuj ponownie za chwilę.", kod: wynik.kod || "silnik_niedostepny" }, 503);
+  }
+  const { sedzia, przeciwnik } = podzielRunde(wynik.odpowiedz);
+  const nowe: WpisTranskryptu[] = [
+    ...(sesja.rundy > 0 ? [{ rola: "uzytkownik" as const, tresc: odpowiedz, czas: teraz }] : []),
+    { rola: "sedzia", tresc: sedzia, czas: teraz },
+    ...(przeciwnik ? [{ rola: "przeciwnik" as const, tresc: przeciwnik, czas: teraz }] : []),
+  ];
+  // Warunek na liczbie rund chroni przed równoległymi żądaniami tej samej sesji.
+  const zapis = await env.DB.prepare(
+    "UPDATE lexarena_sesje SET transkrypt = ?, rundy = rundy + 1, updated_at = ? WHERE id = ? AND rundy = ? AND status = 'w_toku'",
+  ).bind(JSON.stringify([...transkrypt, ...nowe]), teraz, sesja.id, sesja.rundy).run();
+  if ((zapis.meta?.changes ?? 0) === 0) return json({ error: "Ta runda została już zapisana. Odśwież sesję.", kod: "rownolegle" }, 409);
+  return json({
+    rundy: sesja.rundy + 1, rundLimit: dostep.rund_limit, sedzia, przeciwnik, koniec: sesja.rundy + 1 >= dostep.rund_limit,
+  });
+}
+
+// ─── Raport ─────────────────────────────────────────────────────────────
+
+function transkryptDoRaportu(transkrypt: WpisTranskryptu[]): Array<{ rola: string; tresc: string }> {
+  const wyjscie: Array<{ rola: string; tresc: string }> = [];
+  let suma = 0;
+  for (const w of transkrypt) {
+    const limit = w.rola === "uzytkownik" ? 500 : 350;
+    const tresc = w.tresc.slice(0, limit);
+    if (suma + tresc.length > MAKS_TRANSKRYPT_RAPORTU) break;
+    suma += tresc.length;
+    wyjscie.push({ rola: w.rola, tresc });
+  }
+  return wyjscie;
+}
+
+/** Pierwszy obiekt JSON z odpowiedzi modelu (model bywa otacza go tekstem albo blokiem kodu). */
+export function wytnijObiektJson(tekst: string): Record<string, unknown> | null {
+  const start = tekst.indexOf("{");
+  const koniec = tekst.lastIndexOf("}");
+  if (start < 0 || koniec <= start) return null;
+  try {
+    const w = JSON.parse(tekst.slice(start, koniec + 1));
+    return w && typeof w === "object" && !Array.isArray(w) ? w as Record<string, unknown> : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Zawęża ocenę z modelu do pól raportu: scoring 0–100, ryzyka i rekomendacje jako teksty. */
+export function normalizujOcene(w: Record<string, unknown>): Record<string, unknown> | null {
+  const scoring = Number(w.scoring);
+  if (!Number.isFinite(scoring)) return null;
+  const tekst = (v: unknown, max: number) => String(v ?? "").trim().slice(0, max);
+  const ryzyka = (Array.isArray(w.ryzyka) ? w.ryzyka : []).slice(0, 5).map((r) => {
+    const o = (r && typeof r === "object" ? r : {}) as Record<string, unknown>;
+    return { tytul: tekst(o.tytul, 160), opis: tekst(o.opis, 700), podstawa: tekst(o.podstawa, 300) };
+  }).filter((r) => r.tytul || r.opis);
+  const lista = (v: unknown, n: number) => (Array.isArray(v) ? v : []).slice(0, n).map((x) => tekst(x, 400)).filter(Boolean);
+  return {
+    scoring: Math.max(0, Math.min(100, Math.round(scoring))),
+    uzasadnienieScoringu: tekst(w.uzasadnienie_scoringu, 900),
+    ryzyka, spojnosc: tekst(w.spojnosc, 600), ton: tekst(w.ton, 600),
+    przepisyPowolane: lista(w.przepisy_powolane, 12), rekomendacje: lista(w.rekomendacje, 8),
+  };
+}
+
+/** Zawęża skrypt odpowiedzi: dziesięć pytań z sugerowaną odpowiedzią oraz kierunki orzecznicze do weryfikacji. */
+export function normalizujSkrypt(w: Record<string, unknown>): Record<string, unknown> | null {
+  const tekst = (v: unknown, max: number) => String(v ?? "").trim().slice(0, max);
+  const pytania = (Array.isArray(w.pytania) ? w.pytania : []).slice(0, 10).map((p) => {
+    const o = (p && typeof p === "object" ? p : {}) as Record<string, unknown>;
+    return { pytanie: tekst(o.pytanie, 400), sugerowanaOdpowiedz: tekst(o.sugerowana_odpowiedz, 800), uwaga: tekst(o.uwaga, 300) };
+  }).filter((p) => p.pytanie && p.sugerowanaOdpowiedz);
+  if (!pytania.length) return null;
+  const kierunki = (Array.isArray(w.kierunki_orzecznicze) ? w.kierunki_orzecznicze : []).slice(0, 8).map((k) => {
+    const o = (k && typeof k === "object" ? k : {}) as Record<string, unknown>;
+    return { przepis: tekst(o.przepis, 200), znaczenie: tekst(o.znaczenie, 500) };
+  }).filter((k) => k.przepis);
+  return { pytania, kierunkiOrzecznicze: kierunki };
+}
+
+/** POST /lexarena/sesje/:id/raport — krok 1 (ocena i ryzyka) albo krok 2 (skrypt odpowiedzi); każdy to jedno wywołanie. */
+export async function handleRaport(id: string, request: Request, env: Env): Promise<Response> {
+  let b: { token?: string; krok?: number };
+  try { b = await request.json() as typeof b; } catch { return json({ error: "Nieprawidłowy JSON" }, 400); }
+  const w = await sesjaZDostepem(env, id, String(b.token ?? ""));
+  if (!w) return json({ error: "Nie znaleziono sesji" }, 404);
+  const { sesja, dostep } = w;
+  const krok = Number(b.krok);
+  if (krok !== 1 && krok !== 2) return json({ error: "Nieznany krok raportu", kod: "zly_krok" }, 400);
+  const transkrypt = wpisy(sesja.transkrypt);
+  if (!transkrypt.some((x) => x.rola === "uzytkownik")) {
+    return json({ error: "Odpowiedz na co najmniej jedno pytanie sędziego, zanim zakończysz sesję.", kod: "za_krotka_sesja" }, 409);
+  }
+  const raport = (sesja.raport ? JSON.parse(sesja.raport) : {}) as Record<string, unknown>;
+  const teraz = Date.now();
+  if (sesja.status === "w_toku") {
+    await env.DB.prepare("UPDATE lexarena_sesje SET status = 'zakonczona', zakonczona_at = ?, updated_at = ? WHERE id = ? AND status = 'w_toku'")
+      .bind(teraz, teraz, sesja.id).run();
+  }
+  const klucz = krok === 1 ? "ocena" : "skrypt";
+  if (raport[klucz]) return json({ gotowy: !!raport.ocena && !!raport.skrypt, krok, raport });
+  if (krok === 2 && !raport.ocena) return json({ error: "Najpierw krok 1 raportu.", kod: "kolejnosc_krokow" }, 409);
+
+  const wynik = await zapytajAsystentaCli({
+    tryb: krok === 1 ? "lexarena-ocena" : "lexarena-skrypt", kategoria: sesja.kategoria,
+    brief: sesja.brief.slice(0, 2000), historia: transkryptDoRaportu(transkrypt),
+    pytanie: krok === 1 ? "Przygotuj ocenę sesji." : "Przygotuj skrypt odpowiedzi.",
+  }, env);
+  if (!wynik.ok || !wynik.odpowiedz) {
+    return json({ error: "Generowanie raportu chwilowo niedostępne. Ponów krok za chwilę.", kod: wynik.kod || "silnik_niedostepny" }, 503);
+  }
+  const obiekt = wytnijObiektJson(wynik.odpowiedz);
+  const czesc = obiekt ? (krok === 1 ? normalizujOcene(obiekt) : normalizujSkrypt(obiekt)) : null;
+  if (!czesc) return json({ error: "Model zwrócił niepełny raport. Ponów krok.", kod: "zla_odpowiedz_modelu" }, 502);
+  raport[klucz] = czesc;
+  const gotowy = !!raport.ocena && !!raport.skrypt;
+  await env.DB.prepare("UPDATE lexarena_sesje SET raport = ?, status = ?, updated_at = ? WHERE id = ?")
+    .bind(JSON.stringify(raport), gotowy ? "raport_gotowy" : "zakonczona", Date.now(), sesja.id).run();
+  if (gotowy) {
+    const link = `${FRONTEND}/lexarena/dostep/${dostep.zamowienie_id}?token=${encodeURIComponent(String(b.token))}&sesja=${sesja.id}`;
+    const tpl = templateLexArenaRaport(dostep.email, link);
+    await wyslijPoczte(env, "lexarena-raport", { to: dostep.email, subject: tpl.subject, html: tpl.html });
+  }
+  return json({ gotowy, krok, raport });
+}
+
+// ─── Lista oczekujących (rabat early-access) ────────────────────────────
+
+/** POST /internal/lexarena/lista — dopisanie adresu do listy oczekujących (X-Worker-Secret). */
+export async function handleListaOczekujacych(request: Request, env: Env): Promise<Response> {
+  const podany = request.headers.get("X-Worker-Secret") || "";
+  if (!env.WORKER_SECRET || !rownyStaly(podany, env.WORKER_SECRET)) return json({ ok: false, kod: "brak_upowaznienia" }, 401);
+  let b: { email?: string; zrodlo?: string };
+  try { b = await request.json() as typeof b; } catch { return json({ error: "Nieprawidłowy JSON" }, 400); }
+  const email = String(b.email ?? "").trim().toLowerCase();
+  if (!EMAIL_RE.test(email) || email.length > 254) return json({ ok: false, kod: "zly_email" }, 400);
+  await env.DB.prepare(
+    "INSERT INTO lexarena_lista (email, zrodlo, created_at) VALUES (?, ?, ?) ON CONFLICT(email) DO NOTHING",
+  ).bind(email, String(b.zrodlo ?? "formularz").slice(0, 40), Date.now()).run();
+  return json({ ok: true });
+}
+
+/** Dane raportu do PDF: wynik w układzie raportu analizy (generator PDF) — tylko dla witryny (X-Worker-Secret + token). */
+export async function handleRaportDlaWitryny(id: string, request: Request, env: Env): Promise<Response> {
+  const podany = request.headers.get("X-Worker-Secret") || "";
+  if (!env.WORKER_SECRET || !rownyStaly(podany, env.WORKER_SECRET)) return json({ ok: false, kod: "brak_upowaznienia" }, 401);
+  const token = new URL(request.url).searchParams.get("token") || "";
+  const w = await sesjaZDostepem(env, id, token);
+  if (!w || !w.sesja.raport) return json({ ok: false, kod: "brak_raportu" }, 404);
+  const raport = JSON.parse(w.sesja.raport) as { ocena?: unknown; skrypt?: unknown };
+  if (!raport.ocena || !raport.skrypt) return json({ ok: false, kod: "raport_niekompletny" }, 409);
+  return json({ ok: true, sesjaId: w.sesja.id, kategoria: w.sesja.kategoria, utworzono: w.sesja.created_at, raport });
+}

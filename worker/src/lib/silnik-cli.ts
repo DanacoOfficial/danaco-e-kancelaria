@@ -162,10 +162,13 @@ export async function zlecSilnikCli(zadanie: ZadanieCli, env: Env): Promise<Odpo
 
 export interface ZadanieAsystenta {
   pytanie: string;
-  tryb: "czat" | "wyszukiwanie";
+  tryb: "czat" | "wyszukiwanie" | "lexarena-runda" | "lexarena-ocena" | "lexarena-skrypt";
   historia?: Array<{ rola?: string; tresc?: string }>;
   strona?: string;
   trafienia?: Array<{ typ?: string; etykieta?: string; migawka?: string }>;
+  /** Symulator rozprawy LexArena: rodzaj sprawy i opis (brief) podany przez klienta. */
+  kategoria?: string;
+  brief?: string;
 }
 
 /**

@@ -3,11 +3,11 @@
  * Style inline — klienci pocztowi (Gmail/Outlook) często ignorują <style>.
  */
 
-const BRAND_PRIMARY = "#2d6b48";
+export const BRAND_PRIMARY = "#2d6b48";
 const BRAND_GOLD = "#ae8a38";
 const BG = "#f3f1eb";
 const TEXT = "#1a1a1a";
-const TEXT_MUTED = "#6b6b6b";
+export const TEXT_MUTED = "#6b6b6b";
 
 interface LayoutInput {
   preheader?: string;
@@ -18,7 +18,7 @@ interface LayoutInput {
   footerNote?: string;
 }
 
-function layout({ preheader, title, body, ctaLabel, ctaHref, footerNote }: LayoutInput): string {
+export function layout({ preheader, title, body, ctaLabel, ctaHref, footerNote }: LayoutInput): string {
   return `<!DOCTYPE html>
 <html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title></head>
 <body style="margin:0;padding:0;background:${BG};font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:${TEXT};line-height:1.55;">
@@ -264,7 +264,7 @@ export function templateNewsletterWelcome(email: string, unsubscribeUrl: string)
 
 // ─── ZAMÓWIENIE I OBSŁUGA ──────────────────────────────────────────────
 
-function esc(v: unknown): string {
+export function esc(v: unknown): string {
   return String(v ?? "").replace(/[&<>"']/g, (z) => (
     { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[z] as string
   ));

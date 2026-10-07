@@ -1,0 +1,179 @@
+/**
+ * Wiadomości do zamówień produktów spoza kreatora: abonamenty B2B, Pakiet rodzinny, LexArena, analiza VIP.
+ * Układ i kolory te same co w pozostałej poczcie serwisu (email-templates.ts).
+ */
+import { BRAND_PRIMARY, TEXT_MUTED, esc, layout } from "./email-templates";
+import { opisKwoty, type Produkt, type Waluta } from "./produkty";
+
+const FRONTEND = "https://e-kancelaria.app";
+
+export interface DanePotwierdzeniaProduktu {
+  zamowienieId: string;
+  produkt: Produkt;
+  kwotaGr: number;
+  waluta: Waluta;
+  rabat: string | null;
+  zgodyAt: number | null;
+  wersjaDokumentow: string | null;
+  /** Odsyłacz do strony zamówienia (stan, dostęp). */
+  link: string;
+  /** Do kiedy trwa dostęp (LexArena); znacznik czasu w ms. */
+  dostepDo?: number | null;
+  /** Odsyłacz do sprawy VIP (wynik analizy). */
+  linkSprawy?: string | null;
+}
+
+function dataPl(ts: number): string {
+  return new Date(ts).toLocaleDateString("pl-PL", { timeZone: "Europe/Warsaw", day: "numeric", month: "long", year: "numeric" });
+}
+
+function lista(pozycje: readonly string[]): string {
+  return `<ul style="margin:8px 0 16px;padding-left:20px;">${pozycje.map((p) => `<li>${esc(p)}</li>`).join("")}</ul>`;
+}
+
+/** Co klient dostaje po zakupie — dokładnie w zakresie opisu produktu na stronie. */
+function coDalej(d: DanePotwierdzeniaProduktu): string {
+  const p = d.produkt;
+  const reczne = p.obsluga?.zadania.length
+    ? `<p>Czynności po naszej stronie, które zgłosiliśmy do realizacji:</p>${lista(p.obsluga.zadania)}<p>Obsługa skontaktuje się z Tobą na adres z zamówienia.</p>`
+    : "";
+  if (p.rodzaj === "abonament" && p.abonament) {
+    const limit = p.abonament.limitMiesieczny === null
+      ? "bez limitu liczby analiz"
+      : `do ${p.abonament.limitMiesieczny} analiz w okresie rozliczeniowym`;
+    const api = p.abonament.api
+      ? " Tam wygenerujesz też klucz API (dostęp przez REST API)."
+      : "";
+    return `<p><strong>Co dalej</strong></p>
+<p>Abonament jest aktywny (${esc(limit)}). Zaloguj się na ten adres e-mail — odsyłacz logowania wyślemy ze strony <a href="${FRONTEND}/zaloguj" style="color:${BRAND_PRIMARY};">${FRONTEND}/zaloguj</a> — i otwórz zakładkę „Abonament” w panelu konta: tam zakładasz analizy w ramach abonamentu i nimi zarządzasz.${api}</p>
+<p>Abonament odnawia się co miesiąc. Zrezygnujesz z niego w panelu konta w dowolnym momencie; abonament działa wtedy do końca opłaconego okresu.</p>${reczne}`;
+  }
+  if (p.grupa === "lexarena") {
+    const l = p.lexarena;
+    return `<p><strong>Co dalej</strong></p>
+<p>Dostęp do symulatora rozprawy masz do ${esc(d.dostepDo ? dataPl(d.dostepDo) : "—")}${l ? ` (sesji w pakiecie: ${l.sesji}, do ${l.rund} rund pytań w sesji)` : ""}. Sesję rozpoczynasz na stronie zamówienia: opisujesz sprawę, odpowiadasz na pytania AI-sędziego i AI-przeciwnika, a po zakończeniu pobierasz raport w PDF.</p>${reczne}`;
+  }
+  if (p.grupa === "vip") {
+    return `<p><strong>Co dalej</strong></p>
+<p>Analiza indywidualna VIP ruszyła od razu po płatności. Czas realizacji: do 72 godzin od zapłaty. Wynik przyślemy osobną wiadomością${d.linkSprawy ? ` i będzie dostępny pod odsyłaczem: <a href="${esc(d.linkSprawy)}" style="color:${BRAND_PRIMARY};">status i wynik sprawy</a>` : ""}.</p>${reczne}`;
+  }
+  return reczne;
+}
+
+export function templatePotwierdzenieProduktu(email: string, d: DanePotwierdzeniaProduktu): { subject: string; html: string } {
+  const kwota = opisKwoty(d.kwotaGr, d.waluta) + (d.produkt.rodzaj === "abonament" ? " / miesiąc" : "");
+  const czas = d.zgodyAt
+    ? new Date(d.zgodyAt).toLocaleString("pl-PL", { timeZone: "Europe/Warsaw" })
+    : "—";
+  return {
+    subject: `Potwierdzenie zamówienia ${d.zamowienieId.slice(0, 8)} — e-kancelaria.app`,
+    html: layout({
+      preheader: "Potwierdzenie zawarcia umowy i złożonych oświadczeń.",
+      title: "Potwierdzenie zamówienia",
+      body: `<p>Dziękujemy za zamówienie. Płatność została przyjęta.</p>
+<table role="presentation" cellpadding="0" cellspacing="0" style="font-size:14px;margin:8px 0 16px;">
+<tr><td style="padding:2px 12px 2px 0;color:${TEXT_MUTED};">Numer zamówienia</td><td>${esc(d.zamowienieId)}</td></tr>
+<tr><td style="padding:2px 12px 2px 0;color:${TEXT_MUTED};">Produkt</td><td>${esc(d.produkt.nazwa)}</td></tr>
+<tr><td style="padding:2px 12px 2px 0;color:${TEXT_MUTED};">Kwota</td><td>${esc(kwota)}${d.rabat === "early-access" ? " (early-access: −40% na pierwszą sesję)" : ""}</td></tr>
+<tr><td style="padding:2px 12px 2px 0;color:${TEXT_MUTED};">Adres</td><td>${esc(email)}</td></tr>
+</table>
+<p><strong>Zakres zamówienia</strong></p>${lista(d.produkt.zakres)}
+${coDalej(d)}
+<p><strong>Oświadczenia złożone w formularzu zamówienia</strong> (${esc(czas)}, wersja dokumentów: ${esc(d.wersjaDokumentow ?? "—")}):</p>
+<ul style="margin:8px 0 16px;padding-left:20px;">
+<li>akceptacja Regulaminu i Ogólnych Warunków Umowy oraz zapoznanie się z Klauzulą RODO;</li>
+<li>żądanie rozpoczęcia świadczenia (przygotowania i dostarczenia analizy) przed upływem 14-dniowego terminu do odstąpienia od umowy;</li>
+<li>przyjęcie do wiadomości, że po pełnym wykonaniu świadczenia, czyli udostępnieniu wyniku analizy, prawo odstąpienia od umowy wygasa.</li>
+</ul>
+<p>Regulamin, OWU i wzór formularza odstąpienia: <a href="${FRONTEND}/regulamin" style="color:${BRAND_PRIMARY};">regulamin</a>, <a href="${FRONTEND}/owu" style="color:${BRAND_PRIMARY};">OWU</a>, <a href="${FRONTEND}/odstapienie-od-umowy" style="color:${BRAND_PRIMARY};">odstąpienie od umowy</a>.</p>`,
+      ctaLabel: "Status zamówienia",
+      ctaHref: d.link,
+      footerNote: "Wiadomość stanowi potwierdzenie zawarcia umowy na trwałym nośniku. Zachowaj ją.",
+    }),
+  };
+}
+
+export interface DaneOperatoraProduktu {
+  zamowienieId: string;
+  produkt: Produkt;
+  kwotaGr: number;
+  waluta: Waluta;
+  email: string;
+  dane: Record<string, unknown>;
+  terminDo?: number | null;
+}
+
+export function templateOperatorProdukt(d: DaneOperatoraProduktu): { subject: string; html: string } {
+  const wiersze: Array<[string, string]> = [
+    ["Zamówienie", d.zamowienieId],
+    ["Produkt", d.produkt.nazwa],
+    ["Kwota", opisKwoty(d.kwotaGr, d.waluta) + (d.produkt.rodzaj === "abonament" ? " / miesiąc" : "")],
+    ["Klient", d.email],
+    ...Object.entries(d.dane).filter(([, v]) => typeof v === "string" && v).map(([k, v]) => [k, String(v).slice(0, 300)] as [string, string]),
+  ];
+  if (d.terminDo) wiersze.push(["Termin realizacji do", new Date(d.terminDo).toLocaleString("pl-PL", { timeZone: "Europe/Warsaw" })]);
+  const zadania = d.produkt.obsluga?.zadania.length
+    ? `<p><strong>Do zrealizowania ręcznie:</strong></p>${lista(d.produkt.obsluga.zadania)}`
+    : "<p>Zamówienie nie wymaga czynności ręcznych — dostęp uruchomiono automatycznie.</p>";
+  return {
+    subject: `[Zamówienie] ${d.produkt.nazwa} — ${opisKwoty(d.kwotaGr, d.waluta)}`,
+    html: layout({
+      title: "Nowe zamówienie produktu",
+      body: `<table role="presentation" cellpadding="0" cellspacing="0" style="font-size:14px;margin-bottom:12px;">${wiersze
+        .map(([k, v]) => `<tr><td style="padding:2px 12px 2px 0;color:${TEXT_MUTED};">${esc(k)}</td><td>${esc(v)}</td></tr>`).join("")}</table>
+${zadania}
+<p style="font-size:13px;color:${TEXT_MUTED};">Wykaz: GET /internal/produkty (X-Worker-Secret). Zmiana stanu obsługi: POST /internal/produkty/${esc(d.zamowienieId)}/obsluga z akcją w_realizacji albo zrealizowane.</p>`,
+    }),
+  };
+}
+
+export function templateAbonamentRezygnacja(email: string, nazwa: string, doKiedy: number | null): { subject: string; html: string } {
+  return {
+    subject: "Rezygnacja z abonamentu przyjęta — e-kancelaria.app",
+    html: layout({
+      preheader: "Abonament działa do końca opłaconego okresu.",
+      title: "Rezygnacja z abonamentu",
+      body: `<p>Przyjęliśmy rezygnację z abonamentu <strong>${esc(nazwa)}</strong> (konto ${esc(email)}).</p>
+<p>Abonament działa do końca opłaconego okresu${doKiedy ? ` (do ${esc(dataPl(doKiedy))})` : ""}. Kolejna opłata nie zostanie pobrana. Jeśli zmienisz zdanie przed końcem okresu, napisz na <a href="mailto:support@e-kancelaria.app" style="color:${BRAND_PRIMARY};">support@e-kancelaria.app</a>.</p>`,
+    }),
+  };
+}
+
+export function templateAbonamentZalegly(email: string, nazwa: string): { subject: string; html: string } {
+  return {
+    subject: "Nie udało się pobrać opłaty za abonament — e-kancelaria.app",
+    html: layout({
+      preheader: "Płatność za abonament nie powiodła się.",
+      title: "Płatność za abonament nie powiodła się",
+      body: `<p>Nie udało się pobrać opłaty za abonament <strong>${esc(nazwa)}</strong> (konto ${esc(email)}). Operator płatności ponowi próbę automatycznie.</p>
+<p>Jeśli karta wygasła albo została zmieniona, napisz na <a href="mailto:support@e-kancelaria.app" style="color:${BRAND_PRIMARY};">support@e-kancelaria.app</a> — pomożemy zaktualizować metodę płatności. Dostęp do abonamentu trwa do czasu ostatecznego rozstrzygnięcia płatności.</p>`,
+    }),
+  };
+}
+
+export function templateAbonamentZakonczony(email: string, nazwa: string): { subject: string; html: string } {
+  return {
+    subject: "Abonament zakończony — e-kancelaria.app",
+    html: layout({
+      preheader: "Abonament został zakończony.",
+      title: "Abonament zakończony",
+      body: `<p>Abonament <strong>${esc(nazwa)}</strong> (konto ${esc(email)}) został zakończony. Dane i wyniki dotychczasowych analiz pozostają dostępne na koncie; nowe analizy w ramach abonamentu nie są już zakładane, a klucze API przestały działać.</p>
+<p>Wrócisz do abonamentu w każdej chwili, składając nowe zamówienie na stronie.</p>`,
+    }),
+  };
+}
+
+export function templateLexArenaRaport(email: string, link: string): { subject: string; html: string } {
+  return {
+    subject: "Raport z sesji LexArena jest gotowy — e-kancelaria.app",
+    html: layout({
+      preheader: "Raport ze scoringiem szans i skryptem odpowiedzi.",
+      title: "Raport LexArena gotowy",
+      body: `<p>Raport z Twojej sesji symulacji rozprawy (scoring szans, główne ryzyka procesowe, skrypt odpowiedzi na dziesięć pytań) jest gotowy. Pobierzesz go w PDF na stronie sesji.</p>
+<p style="font-size:13px;color:${TEXT_MUTED};">Odsyłacz otwiera Twój dostęp do LexArena — nie przekazuj go dalej. Wiadomość wysłana na adres ${esc(email)}.</p>`,
+      ctaLabel: "Otwórz raport",
+      ctaHref: link,
+      footerNote: "LexArena jest narzędziem przygotowawczym i nie zastępuje pełnomocnika. Raport nie jest poradą prawną.",
+    }),
+  };
+}

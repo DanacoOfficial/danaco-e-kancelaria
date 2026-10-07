@@ -1,0 +1,696 @@
+import type { Env } from "../index";
+import { createMagicToken, sha256Hex } from "../lib/auth";
+import { alertOperatora } from "../lib/alert-operatora";
+import { wyslijPoczte } from "../lib/resend";
+import { templateSignupVerify } from "../lib/email-templates";
+import {
+  templateAbonamentRezygnacja, templateAbonamentZakonczony, templateAbonamentZalegly,
+  templateOperatorProdukt, templatePotwierdzenieProduktu,
+} from "../lib/email-produkty";
+import { cenaProduktu, okresAbonamentu, platnoscZgodna, produkt, PRODUKTY, type Produkt } from "../lib/produkty";
+import { analyzeCase } from "./analyze";
+import { EMAIL_RE, odczytajZgody, VALID_CATEGORIES } from "./cases";
+
+/**
+ * Zamówienia produktów spoza kreatora (abonamenty B2B, Pakiet rodzinny, LexArena, analiza VIP):
+ * zamówienie ze zgodami, stan dla strony po płatności, dane sesji dla witryny, webhook Stripe,
+ * wykaz i obsługa dla operatora.
+ */
+
+const FRONTEND = "https://e-kancelaria.app";
+const SIGNUP_TTL_MS = 24 * 60 * 60 * 1000;
+const GODZIN_MS = 60 * 60 * 1000;
+const PRZYPOMNIENIE_PRZED_TERMINEM_MS = 12 * GODZIN_MS;
+const MIN_OPIS_VIP = 40;
+const MAKS_OPIS = 8000;
+
+type Obiekt = Record<string, unknown>;
+
+function json(dane: unknown, status = 200): Response {
+  return new Response(JSON.stringify(dane), { status, headers: { "Content-Type": "application/json" } });
+}
+
+function tekst(v: unknown): string | null {
+  return typeof v === "string" && v ? v : null;
+}
+
+function losowyToken(): string {
+  const bajty = new Uint8Array(32);
+  crypto.getRandomValues(bajty);
+  return Array.from(bajty).map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+export function rownyStaly(a: string, b: string): boolean {
+  if (a.length !== b.length) return false;
+  let r = 0;
+  for (let i = 0; i < a.length; i++) r |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return r === 0;
+}
+
+function zSekretem(request: Request, env: Env): boolean {
+  const podany = request.headers.get("X-Worker-Secret") || "";
+  return !!env.WORKER_SECRET && rownyStaly(podany, env.WORKER_SECRET);
+}
+
+function adresOperatora(env: Env): string {
+  return (env.ALERT_EMAIL || "support@e-kancelaria.app").trim();
+}
+
+interface Zamowienie {
+  id: string;
+  produkt_id: string;
+  rodzaj: string;
+  email: string;
+  user_id: string | null;
+  kwota_gr: number;
+  cena_bazowa_gr: number;
+  waluta: string;
+  rabat: string | null;
+  status: string;
+  access_token: string;
+  case_id: string | null;
+  dane: string | null;
+  zgody_at: number | null;
+  zgody_wersja: string | null;
+  stripe_session_id: string | null;
+  stripe_payment_intent: string | null;
+  stripe_subscription_id: string | null;
+  platnosc: string | null;
+  obsluga_status: string | null;
+  obsluga_termin_do: number | null;
+  created_at: number;
+}
+
+const KOLUMNY_ZAMOWIENIA = `id, produkt_id, rodzaj, email, user_id, kwota_gr, cena_bazowa_gr, waluta, rabat, status, access_token, case_id,
+  dane, zgody_at, zgody_wersja, stripe_session_id, stripe_payment_intent, stripe_subscription_id, platnosc, obsluga_status,
+  obsluga_termin_do, created_at`;
+
+export async function wczytajZamowienie(env: Env, id: string): Promise<Zamowienie | null> {
+  return env.DB.prepare(`SELECT ${KOLUMNY_ZAMOWIENIA} FROM zamowienia_produktow WHERE id = ?`).bind(id).first<Zamowienie>();
+}
+
+function daneZamowienia(z: Zamowienie): Record<string, unknown> {
+  try {
+    const w = JSON.parse(z.dane || "{}");
+    return w && typeof w === "object" && !Array.isArray(w) ? w as Record<string, unknown> : {};
+  } catch {
+    return {};
+  }
+}
+
+// ─── GET /oferta/produkty ───────────────────────────────────────────────
+
+export async function handleOfertaProduktow(env: Env): Promise<Response> {
+  const wynik = [];
+  for (const p of Object.values(PRODUKTY)) {
+    const cena = await cenaProduktu(env.DB, p);
+    wynik.push({
+      id: p.id, nazwa: p.nazwa, rodzaj: p.rodzaj, dostepny: cena !== null,
+      kwotaGr: cena?.kwotaGr ?? null, waluta: cena?.waluta ?? p.waluta,
+      cenaWczesnaGr: p.cenaWczesnaGr ?? null,
+    });
+  }
+  return json({ produkty: wynik });
+}
+
+// ─── POST /produkty/zamow ───────────────────────────────────────────────
+
+interface DaneZamowienia {
+  produkt?: unknown;
+  email?: unknown;
+  zgody?: Record<string, unknown>;
+  dane?: Record<string, unknown>;
+}
+
+function oczyscDane(p: Produkt, wejscie: Record<string, unknown> | undefined): { dane: Record<string, string>; blad?: string } {
+  const w = wejscie && typeof wejscie === "object" ? wejscie : {};
+  const dane: Record<string, string> = {};
+  const pole = (k: string, max: number): string => String(w[k] ?? "").replace(/[\u0000-\u001f]/g, " ").trim().slice(0, max);
+  if (p.grupa === "b2b") {
+    const firma = pole("firma", 200);
+    if (firma.length < 2) return { dane, blad: "Podaj nazwę kancelarii albo firmy." };
+    dane.firma = firma;
+    const nip = pole("nip", 20).replace(/[\s-]/g, "");
+    if (nip) {
+      if (!/^\d{10}$/.test(nip)) return { dane, blad: "NIP powinien mieć 10 cyfr." };
+      dane.nip = nip;
+    }
+  }
+  if (p.wymagaSprawy) {
+    const kategoria = pole("kategoria", 40);
+    if (!VALID_CATEGORIES.includes(kategoria as typeof VALID_CATEGORIES[number])) return { dane, blad: "Wybierz rodzaj sprawy." };
+    const opis = String(w.opis ?? "").trim().slice(0, MAKS_OPIS);
+    if (opis.length < MIN_OPIS_VIP) return { dane, blad: `Opisz sprawę (co najmniej ${MIN_OPIS_VIP} znaków).` };
+    dane.kategoria = kategoria;
+    dane.opis = opis;
+  }
+  return { dane };
+}
+
+export async function handleZamowProdukt(request: Request, env: Env): Promise<Response> {
+  const dlugosc = parseInt(request.headers.get("content-length") || "0", 10);
+  if (dlugosc > 65_536) return json({ error: "Zbyt duże żądanie" }, 413);
+  let body: DaneZamowienia;
+  try { body = await request.json() as DaneZamowienia; } catch { return json({ error: "Nieprawidłowy JSON" }, 400); }
+
+  const p = produkt(body.produkt);
+  if (!p) return json({ error: "Nieznany produkt", kod: "nieznany_produkt" }, 400);
+  const email = String(body.email ?? "").trim().toLowerCase();
+  if (!EMAIL_RE.test(email) || email.length > 254) return json({ error: "Nieprawidłowy adres e-mail" }, 400);
+  const zgody = odczytajZgody(body.zgody);
+  if (!zgody) {
+    return json({ error: "Zaznacz wymagane zgody i oświadczenia przed przejściem do płatności.", kod: "brak_zgod" }, 400);
+  }
+  const cena = await cenaProduktu(env.DB, p, email);
+  if (!cena) {
+    return json({
+      error: "Zakup tego produktu przez stronę nie jest jeszcze włączony. Napisz na b2b@e-kancelaria.app, a przygotujemy ofertę.",
+      kod: "niedostepny",
+    }, 409);
+  }
+  const { dane, blad } = oczyscDane(p, body.dane);
+  if (blad) return json({ error: blad, kod: "bledne_dane" }, 400);
+
+  if (p.rodzaj === "abonament") {
+    const aktywny = await env.DB.prepare(
+      "SELECT 1 AS jest FROM abonamenty WHERE email = ? AND status IN ('aktywny', 'zalegly', 'rezygnacja') LIMIT 1",
+    ).bind(email).first();
+    if (aktywny) {
+      return json({ error: "To konto ma już aktywny abonament. Zarządzasz nim w panelu konta.", kod: "ma_abonament" }, 409);
+    }
+  }
+
+  const id = crypto.randomUUID();
+  const token = losowyToken();
+  const now = Date.now();
+  const { opis: opisSprawy, ...daneZapisu } = dane;
+  const ip = request.headers.get("cf-connecting-ip") || "";
+  const ipSkrot = ip ? (await sha256Hex(`zgody|${ip}`)).slice(0, 16) : null;
+  const zapisZgod = JSON.stringify({ ...zgody, ip_skrot: ipSkrot, czas: now });
+
+  let caseId: string | null = null;
+  let caseToken: string | null = null;
+  const instrukcje: D1PreparedStatement[] = [];
+  if (p.wymagaSprawy) {
+    // Analiza VIP idzie zwykłą ścieżką sprawy (najszerszy zakres automatyczny: pakiet-sprawy);
+    // płatność za zamówienie uruchamia analizę, a wynik trafia do klienta jak z kreatora.
+    caseId = crypto.randomUUID();
+    caseToken = losowyToken();
+    instrukcje.push(env.DB.prepare(
+      `INSERT INTO cases (id, access_token, email, category, subtype, answers, file_keys, plan, addons, status,
+                          zgody, zgody_wersja, zgody_at, created_at, updated_at)
+       VALUES (?, ?, ?, ?, NULL, ?, '[]', 'pakiet-sprawy', '[]', 'pending', ?, ?, ?, ?, ?)`,
+    ).bind(caseId, caseToken, email, dane.kategoria, JSON.stringify({ opis: opisSprawy }), zapisZgod, zgody.wersja, now, now, now));
+  }
+  instrukcje.push(env.DB.prepare(
+    `INSERT INTO zamowienia_produktow (id, produkt_id, rodzaj, email, kwota_gr, cena_bazowa_gr, waluta, rabat, status, access_token,
+                                       case_id, dane, zgody, zgody_wersja, zgody_at, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'oczekuje', ?, ?, ?, ?, ?, ?, ?, ?)`,
+  ).bind(id, p.id, p.rodzaj, email, cena.kwotaGr, cena.bazaGr, cena.waluta, cena.rabat, token, caseId,
+    JSON.stringify(daneZapisu), zapisZgod, zgody.wersja, now, now, now));
+  await env.DB.batch(instrukcje);
+
+  return json({
+    zamowienieId: id, token, kwotaGr: cena.kwotaGr, waluta: cena.waluta, rabat: cena.rabat,
+    ...(caseId ? { caseId, caseToken } : {}),
+  });
+}
+
+// ─── Stan zamówienia ────────────────────────────────────────────────────
+
+export async function handleStanZamowienia(id: string, request: Request, env: Env): Promise<Response> {
+  const token = new URL(request.url).searchParams.get("token") || "";
+  const z = await wczytajZamowienie(env, id);
+  if (!z || !rownyStaly(token, z.access_token)) return json({ error: "Nie znaleziono zamówienia" }, 404);
+  const p = produkt(z.produkt_id);
+  const odp: Record<string, unknown> = {
+    id: z.id, produkt: p ? { id: p.id, nazwa: p.nazwa, rodzaj: p.rodzaj, grupa: p.grupa } : { id: z.produkt_id },
+    status: z.status, kwotaGr: z.kwota_gr, waluta: z.waluta, rabat: z.rabat,
+  };
+  if (z.status === "oplacone" && p) {
+    if (p.rodzaj === "abonament") {
+      const a = await env.DB.prepare("SELECT status, limit_miesieczny FROM abonamenty WHERE zamowienie_id = ?")
+        .bind(z.id).first<{ status: string; limit_miesieczny: number | null }>();
+      odp.abonament = a ? { status: a.status, limit: a.limit_miesieczny } : null;
+    } else if (p.grupa === "lexarena") {
+      const d = await env.DB.prepare("SELECT sesji_limit, rund_limit, dostep_do FROM lexarena_dostepy WHERE zamowienie_id = ?")
+        .bind(z.id).first<{ sesji_limit: number; rund_limit: number; dostep_do: number }>();
+      odp.lexarena = d ?? null;
+    } else if (p.grupa === "vip") {
+      odp.vip = { caseId: z.case_id, terminDo: z.obsluga_termin_do };
+    }
+  }
+  return json(odp);
+}
+
+/** Dane sesji płatności dla witryny: wyłącznie dla zamówienia czekającego na płatność. */
+export async function handleDaneSesjiPlatnosci(id: string, request: Request, env: Env): Promise<Response> {
+  if (!zSekretem(request, env)) return json({ ok: false, kod: "brak_upowaznienia" }, 401);
+  const z = await wczytajZamowienie(env, id);
+  const p = z ? produkt(z.produkt_id) : null;
+  if (!z || !p) return json({ ok: false, kod: "brak_zamowienia" }, 404);
+  const token = new URL(request.url).searchParams.get("token") || "";
+  if (!rownyStaly(token, z.access_token)) return json({ ok: false, kod: "brak_zamowienia" }, 404);
+  if (z.status !== "oczekuje" && z.status !== "nieudane") return json({ ok: false, kod: "juz_oplacone", status: z.status }, 409);
+  return json({
+    ok: true, zamowienieId: z.id, produktId: p.id, nazwa: p.nazwa, rodzaj: p.rodzaj, email: z.email,
+    kwotaGr: z.kwota_gr, waluta: z.waluta, okres: p.rodzaj === "abonament" ? "month" : null,
+    opis: p.zakres.slice(0, 3).join(" · "),
+  });
+}
+
+// ─── Webhook: sesja opłacona ────────────────────────────────────────────
+
+interface SesjaProduktu {
+  id: string;
+  mode?: string;
+  payment_status?: string;
+  payment_intent?: string | null;
+  customer?: string | null;
+  subscription?: string | null;
+  amount_total?: number | null;
+  currency?: string | null;
+  customer_email?: string | null;
+  customer_details?: { email?: string | null } | null;
+  metadata?: Record<string, string> | null;
+}
+
+async function zapewnijKonto(env: Env, email: string, now: number): Promise<{ userId: string | null; nowy: boolean }> {
+  const wstawiony = await env.DB.prepare(
+    `INSERT INTO users (id, email, email_verified_at, terms_accepted_at, newsletter_opt_in_at,
+                        paid_cases_count, last_active_at, created_at)
+     VALUES (?, ?, NULL, ?, NULL, 0, ?, ?)
+     ON CONFLICT(email) DO NOTHING`,
+  ).bind(crypto.randomUUID(), email, now, now, now).run();
+  const konto = await env.DB.prepare("SELECT id FROM users WHERE email = ?").bind(email).first<{ id: string }>();
+  return { userId: konto?.id ?? null, nowy: (wstawiony.meta?.changes ?? 0) > 0 };
+}
+
+async function wyslijWeryfikacjeKonta(env: Env, email: string, userId: string, now: number): Promise<void> {
+  try {
+    const { plaintext, hash } = await createMagicToken();
+    await env.DB.prepare(
+      "INSERT INTO magic_links (token_hash, email, user_id, purpose, metadata, expires_at, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
+    ).bind(hash, email, userId, "signup-verify", JSON.stringify({ terms_accepted: true, newsletter_opt_in: false }),
+      now + SIGNUP_TTL_MS, now).run();
+    const tpl = templateSignupVerify(email, `${FRONTEND}/potwierdz-email?token=${plaintext}&purpose=signup-verify`);
+    await wyslijPoczte(env, "signup-verify", { to: email, subject: tpl.subject, html: tpl.html });
+  } catch (err) {
+    console.error("Weryfikacja konta po zakupie produktu nieudana:", err);
+  }
+}
+
+export async function obsluzSesjeProduktu(
+  sesja: SesjaProduktu,
+  env: Env,
+): Promise<{ odpowiedz: Response; sprawaId: string | null }> {
+  const id = tekst(sesja.metadata?.zamowienieId);
+  if (!id) return { odpowiedz: new Response("Brak zamowienieId w metadata", { status: 400 }), sprawaId: null };
+  const z = await wczytajZamowienie(env, id);
+  const p = z ? produkt(z.produkt_id) : null;
+  if (!z || !p) {
+    await alertOperatora(env, "Płatność za produkt bez zamówienia — zamówienie nieznane", {
+      zamowienie: id, sesja: sesja.id, payment_intent: sesja.payment_intent ?? "", kwota_gr: sesja.amount_total ?? "",
+    });
+    return { odpowiedz: json({ ok: true, pominiete: true }), sprawaId: null };
+  }
+  if (sesja.metadata?.produktId && sesja.metadata.produktId !== z.produkt_id) {
+    await alertOperatora(env, "Płatność za produkt: produkt w sesji inny niż w zamówieniu", {
+      zamowienie: id, sesja: sesja.id, produkt_zamowienia: z.produkt_id, produkt_sesji: sesja.metadata.produktId,
+    });
+    return { odpowiedz: json({ ok: true, pominiete: true }), sprawaId: id };
+  }
+  const now = Date.now();
+
+  // Płatność z opóźnionym rozliczeniem (np. polecenie zapłaty SEPA): sesja zostaje przypięta do zamówienia,
+  // dostęp rusza dopiero po checkout.session.async_payment_succeeded.
+  if (sesja.payment_status !== "paid") {
+    await env.DB.prepare(
+      `UPDATE zamowienia_produktow SET stripe_session_id = ?, stripe_payment_intent = ?, stripe_customer_id = ?,
+              stripe_subscription_id = ?, platnosc = 'oczekuje', platnosc_at = ?, updated_at = ?
+       WHERE id = ? AND status IN ('oczekuje', 'nieudane')
+         AND (stripe_session_id IS NULL OR stripe_session_id = '' OR stripe_session_id = ?)`,
+    ).bind(sesja.id, tekst(sesja.payment_intent), tekst(sesja.customer), tekst(sesja.subscription), now, now, id, sesja.id).run();
+    return { odpowiedz: json({ ok: true, oczekuje: true }), sprawaId: id };
+  }
+
+  if (!platnoscZgodna(z, sesja)) {
+    await alertOperatora(env, "Kwota płatności za produkt niezgodna z zamówieniem — dostęp nie został uruchomiony", {
+      zamowienie: id, produkt: z.produkt_id, sesja: sesja.id, payment_intent: sesja.payment_intent ?? "",
+      zaplacono_gr: sesja.amount_total ?? "", waluta_sesji: sesja.currency ?? "",
+      oczekiwano_gr: z.kwota_gr, waluta_zamowienia: z.waluta,
+    });
+    return { odpowiedz: json({ ok: true, pominiete: true, powod: "kwota_niezgodna" }), sprawaId: id };
+  }
+
+  // Jedno atomowe przejście do „opłacone”: wygrywa pierwsza opłacona sesja zamówienia, każda kolejna
+  // daje changes = 0 i nie uruchamia dostępu drugi raz.
+  const zmiana = await env.DB.prepare(
+    `UPDATE zamowienia_produktow SET status = 'oplacone', stripe_session_id = ?,
+            stripe_payment_intent = COALESCE(?, stripe_payment_intent), stripe_customer_id = COALESCE(?, stripe_customer_id),
+            stripe_subscription_id = COALESCE(?, stripe_subscription_id), platnosc = 'oplacona', platnosc_at = ?, updated_at = ?
+     WHERE id = ? AND status IN ('oczekuje', 'nieudane')`,
+  ).bind(sesja.id, tekst(sesja.payment_intent), tekst(sesja.customer), tekst(sesja.subscription), now, now, id).run();
+
+  if ((zmiana.meta?.changes ?? 0) === 0) {
+    const zapisana = await wczytajZamowienie(env, id);
+    if (zapisana?.stripe_session_id !== sesja.id) {
+      await alertOperatora(env, "Płatność za produkt bez realizacji — zamówienie już opłacone inną sesją (zwrot?)", {
+        zamowienie: id, produkt: z.produkt_id, sesja: sesja.id, payment_intent: sesja.payment_intent ?? "",
+        kwota_gr: sesja.amount_total ?? "", stan_zamówienia: zapisana?.status ?? "brak",
+        sesja_zapisana: zapisana?.stripe_session_id ?? "",
+      });
+    }
+    return { odpowiedz: json({ ok: true, pominiete: true }), sprawaId: id };
+  }
+
+  const { userId, nowy } = await zapewnijKonto(env, z.email, now);
+  if (userId) {
+    await env.DB.prepare("UPDATE zamowienia_produktow SET user_id = ? WHERE id = ?").bind(userId, id).run();
+    await env.DB.prepare("UPDATE cases SET user_id = COALESCE(user_id, ?) WHERE id = ?").bind(userId, z.case_id ?? "").run();
+  }
+
+  let dostepDo: number | null = null;
+  if (p.rodzaj === "abonament" && p.abonament) {
+    await aktywujAbonament(env, z, p, userId, sesja, now);
+  } else if (p.lexarena) {
+    dostepDo = now + p.lexarena.dniDostepu * 24 * GODZIN_MS;
+    await env.DB.prepare(
+      `INSERT INTO lexarena_dostepy (id, zamowienie_id, user_id, email, pakiet, sesji_limit, rund_limit, dostep_do, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(zamowienie_id) DO NOTHING`,
+    ).bind(crypto.randomUUID(), id, userId, z.email, p.id, p.lexarena.sesji, p.lexarena.rund, dostepDo, now).run();
+    if (z.rabat === "early-access") {
+      await env.DB.prepare("UPDATE lexarena_lista SET wykorzystano_at = ? WHERE email = ? AND wykorzystano_at IS NULL")
+        .bind(now, z.email).run();
+    }
+  }
+  if (p.wymagaSprawy && z.case_id) {
+    const sprawa = await env.DB.prepare(
+      `UPDATE cases SET stripe_session_id = ?, stripe_payment_intent = COALESCE(?, stripe_payment_intent),
+              status = 'paid', platnosc = 'oplacona', platnosc_at = ?, updated_at = ?
+       WHERE id = ? AND status = 'pending' AND (stripe_session_id IS NULL OR stripe_session_id = '' OR stripe_session_id = ?)`,
+    ).bind(sesja.id, tekst(sesja.payment_intent), now, now, z.case_id, sesja.id).run();
+    if ((sprawa.meta?.changes ?? 0) > 0) env.ctx.waitUntil(analyzeCase(z.case_id, env));
+  }
+  const terminDo = p.obsluga?.terminH ? now + p.obsluga.terminH * GODZIN_MS : null;
+  if (p.obsluga) {
+    await env.DB.prepare(
+      "UPDATE zamowienia_produktow SET obsluga_status = 'nowe', obsluga_termin_do = ?, updated_at = ? WHERE id = ?",
+    ).bind(terminDo, now, id).run();
+  }
+
+  env.ctx.waitUntil(wyslijPoZakupie(env, z, p, { userId, nowy, dostepDo, terminDo, now }));
+  return { odpowiedz: json({ ok: true }), sprawaId: id };
+}
+
+async function aktywujAbonament(
+  env: Env, z: Zamowienie, p: Produkt, userId: string | null, sesja: SesjaProduktu, now: number,
+): Promise<void> {
+  const ab = p.abonament!;
+  const koniec = okresAbonamentu(now, now).do;
+  await env.DB.prepare(
+    `INSERT INTO abonamenty (id, zamowienie_id, user_id, email, produkt_id, status, limit_miesieczny, plan_analizy, okres_od,
+                             oplacony_do, stripe_customer_id, stripe_subscription_id, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, 'aktywny', ?, ?, ?, ?, ?, ?, ?, ?)
+     ON CONFLICT(zamowienie_id) DO NOTHING`,
+  ).bind(crypto.randomUUID(), z.id, userId, z.email, p.id, ab.limitMiesieczny, ab.planAnalizy, now, koniec,
+    tekst(sesja.customer), tekst(sesja.subscription), now, now).run();
+}
+
+async function wyslijPoZakupie(
+  env: Env, z: Zamowienie, p: Produkt,
+  d: { userId: string | null; nowy: boolean; dostepDo: number | null; terminDo: number | null; now: number },
+): Promise<void> {
+  const dane = daneZamowienia(z);
+  const tokenSprawy = z.case_id
+    ? (await env.DB.prepare("SELECT access_token FROM cases WHERE id = ?").bind(z.case_id).first<{ access_token: string | null }>())?.access_token
+    : null;
+  try {
+    const tpl = templatePotwierdzenieProduktu(z.email, {
+      zamowienieId: z.id, produkt: p, kwotaGr: z.kwota_gr, waluta: z.waluta === "eur" ? "eur" : "pln", rabat: z.rabat,
+      zgodyAt: z.zgody_at, wersjaDokumentow: z.zgody_wersja,
+      link: `${FRONTEND}/zamowienie/${z.id}?token=${encodeURIComponent(z.access_token)}`,
+      dostepDo: d.dostepDo,
+      linkSprawy: z.case_id ? `${FRONTEND}/wynik/${z.case_id}${tokenSprawy ? `?token=${encodeURIComponent(tokenSprawy)}` : ""}` : null,
+    });
+    await wyslijPoczte(env, "zamowienie-produktu", { to: z.email, subject: tpl.subject, html: tpl.html, replyTo: adresOperatora(env) });
+  } catch (err) {
+    console.error("Potwierdzenie zamówienia produktu nieudane:", err);
+  }
+  try {
+    const op = templateOperatorProdukt({
+      zamowienieId: z.id, produkt: p, kwotaGr: z.kwota_gr, waluta: z.waluta === "eur" ? "eur" : "pln", email: z.email,
+      dane: { ...dane, ...(z.case_id ? { sprawa: z.case_id } : {}) }, terminDo: d.terminDo,
+    });
+    await wyslijPoczte(env, "zamowienie-produktu-operator", {
+      to: adresOperatora(env), subject: op.subject, html: op.html, replyTo: z.email,
+    });
+  } catch (err) {
+    console.error("Powiadomienie obsługi o zamówieniu produktu nieudane:", err);
+  }
+  if (d.nowy && d.userId) await wyslijWeryfikacjeKonta(env, z.email, d.userId, d.now);
+}
+
+export async function platnoscNieudanaProduktu(sesja: SesjaProduktu, env: Env): Promise<string | null> {
+  const id = tekst(sesja.metadata?.zamowienieId);
+  if (!id) return null;
+  const now = Date.now();
+  await env.DB.prepare(
+    `UPDATE zamowienia_produktow SET status = 'nieudane', platnosc = 'nieudana', platnosc_at = ?, updated_at = ?
+     WHERE id = ? AND stripe_session_id = ? AND status = 'oczekuje'`,
+  ).bind(now, now, id, sesja.id).run();
+  return id;
+}
+
+// ─── Webhook: cykl życia abonamentu ─────────────────────────────────────
+
+interface Abonament {
+  id: string;
+  zamowienie_id: string;
+  email: string;
+  produkt_id: string;
+  status: string;
+  oplacony_do: number | null;
+}
+
+async function abonamentPoSubskrypcji(env: Env, idSubskrypcji: string | null): Promise<Abonament | null> {
+  if (!idSubskrypcji) return null;
+  return env.DB.prepare(
+    "SELECT id, zamowienie_id, email, produkt_id, status, oplacony_do FROM abonamenty WHERE stripe_subscription_id = ?",
+  ).bind(idSubskrypcji).first<Abonament>();
+}
+
+function idSubskrypcjiFaktury(faktura: Obiekt): string | null {
+  const bezposrednio = tekst(faktura.subscription);
+  if (bezposrednio) return bezposrednio;
+  const rodzic = faktura.parent as Obiekt | undefined;
+  const szczegoly = rodzic?.subscription_details as Obiekt | undefined;
+  return tekst(szczegoly?.subscription);
+}
+
+function sekundyNaMs(v: unknown): number | null {
+  return typeof v === "number" && Number.isFinite(v) && v > 0 ? v * 1000 : null;
+}
+
+function nazwaProduktu(id: string): string {
+  return produkt(id)?.nazwa ?? id;
+}
+
+/** Zdarzenia faktur i subskrypcji Stripe. Subskrypcja nieznana w D1 (inny serwis na wspólnym koncie) jest pomijana. */
+export async function obsluzZdarzenieAbonamentu(typ: string, obiekt: Obiekt, env: Env): Promise<string | null> {
+  const now = Date.now();
+  if (typ === "invoice.paid" || typ === "invoice.payment_failed") {
+    const ab = await abonamentPoSubskrypcji(env, idSubskrypcjiFaktury(obiekt));
+    if (!ab) return null;
+    if (typ === "invoice.payment_failed") {
+      if (ab.status === "aktywny") {
+        await env.DB.prepare("UPDATE abonamenty SET status = 'zalegly', updated_at = ? WHERE id = ?").bind(now, ab.id).run();
+        const tpl = templateAbonamentZalegly(ab.email, nazwaProduktu(ab.produkt_id));
+        await wyslijPoczte(env, "abonament-zalegly", { to: ab.email, subject: tpl.subject, html: tpl.html, replyTo: adresOperatora(env) });
+        await alertOperatora(env, "Płatność za abonament nieudana", {
+          abonament: ab.id, produkt: ab.produkt_id, klient: ab.email, faktura: obiekt.id ?? "",
+          proba: obiekt.attempt_count ?? "",
+        });
+      }
+      return ab.id;
+    }
+    const linie = ((obiekt.lines as Obiekt | undefined)?.data as Obiekt[] | undefined) ?? [];
+    const okres = linie[0]?.period as Obiekt | undefined;
+    const koniec = sekundyNaMs(okres?.end) ?? sekundyNaMs(obiekt.period_end);
+    const fakturaId = tekst(obiekt.id);
+    if (fakturaId) {
+      await env.DB.prepare(
+        `INSERT OR IGNORE INTO abonamenty_platnosci (faktura_id, abonament_id, payment_intent, kwota_gr, okres_od, okres_do, created_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?)`,
+      ).bind(fakturaId, ab.id, tekst(obiekt.payment_intent), typeof obiekt.amount_paid === "number" ? obiekt.amount_paid : null,
+        sekundyNaMs(okres?.start) ?? sekundyNaMs(obiekt.period_start), koniec, now).run();
+    }
+    await env.DB.prepare(
+      `UPDATE abonamenty SET oplacony_do = COALESCE(?, oplacony_do), updated_at = ?,
+              status = CASE WHEN status = 'zalegly' THEN 'aktywny' ELSE status END
+       WHERE id = ?`,
+    ).bind(koniec, now, ab.id).run();
+    return ab.id;
+  }
+
+  if (typ === "customer.subscription.updated" || typ === "customer.subscription.deleted") {
+    const ab = await abonamentPoSubskrypcji(env, tekst(obiekt.id));
+    if (!ab) return null;
+    if (typ === "customer.subscription.deleted") {
+      const zmiana = await env.DB.prepare(
+        "UPDATE abonamenty SET status = 'zakonczony', zakonczono_at = ?, updated_at = ? WHERE id = ? AND status != 'zakonczony'",
+      ).bind(now, now, ab.id).run();
+      if ((zmiana.meta?.changes ?? 0) > 0) {
+        await env.DB.prepare("UPDATE abonamenty_klucze SET uniewazniono_at = ? WHERE abonament_id = ? AND uniewazniono_at IS NULL")
+          .bind(now, ab.id).run();
+        const tpl = templateAbonamentZakonczony(ab.email, nazwaProduktu(ab.produkt_id));
+        await wyslijPoczte(env, "abonament-zakonczony", { to: ab.email, subject: tpl.subject, html: tpl.html, replyTo: adresOperatora(env) });
+      }
+      return ab.id;
+    }
+    const koniecOkresu = sekundyNaMs(obiekt.current_period_end)
+      ?? sekundyNaMs((((obiekt.items as Obiekt | undefined)?.data as Obiekt[] | undefined) ?? [])[0]?.current_period_end);
+    if (obiekt.cancel_at_period_end === true) {
+      await zapiszRezygnacje(env, ab, koniecOkresu ?? ab.oplacony_do);
+    } else if (ab.status === "rezygnacja") {
+      await env.DB.prepare("UPDATE abonamenty SET status = 'aktywny', rezygnacja_at = NULL, updated_at = ? WHERE id = ?").bind(now, ab.id).run();
+    }
+    return ab.id;
+  }
+  return null;
+}
+
+/** Rezygnacja do końca okresu: zapis stanu i wiadomości wychodzą raz, niezależnie od kolejności wywołań. */
+export async function zapiszRezygnacje(env: Env, ab: Abonament, doKiedy: number | null): Promise<boolean> {
+  const now = Date.now();
+  const zmiana = await env.DB.prepare(
+    `UPDATE abonamenty SET status = 'rezygnacja', rezygnacja_at = ?, oplacony_do = COALESCE(?, oplacony_do), updated_at = ?
+     WHERE id = ? AND status IN ('aktywny', 'zalegly')`,
+  ).bind(now, doKiedy, now, ab.id).run();
+  if ((zmiana.meta?.changes ?? 0) === 0) return false;
+  const tpl = templateAbonamentRezygnacja(ab.email, nazwaProduktu(ab.produkt_id), doKiedy ?? ab.oplacony_do);
+  await wyslijPoczte(env, "abonament-rezygnacja", { to: ab.email, subject: tpl.subject, html: tpl.html, replyTo: adresOperatora(env) });
+  await alertOperatora(env, "Rezygnacja z abonamentu", {
+    abonament: ab.id, produkt: ab.produkt_id, klient: ab.email,
+    dziala_do: (doKiedy ?? ab.oplacony_do) ? new Date((doKiedy ?? ab.oplacony_do) as number).toISOString() : "",
+  });
+  return true;
+}
+
+// ─── Webhook: zwroty i spory dotyczące produktów ────────────────────────
+
+/**
+ * Zwrot albo spór płatności za produkt (sprawy z kreatora obsługuje webhook.ts). Zwraca identyfikator
+ * zamówienia albo null, gdy płatność nie należy do żadnego produktu.
+ */
+export async function obsluzPlatnoscProduktu(typ: string, obiekt: Obiekt, env: Env): Promise<string | null> {
+  const metadane = obiekt.metadata as Obiekt | undefined;
+  const pi = tekst(obiekt.payment_intent);
+  const fakturaId = tekst(obiekt.invoice);
+  let zamowienie: Zamowienie | null = null;
+  let abonamentId: string | null = null;
+
+  const idZam = tekst(metadane?.zamowienieId);
+  if (idZam) zamowienie = await wczytajZamowienie(env, idZam);
+  if (!zamowienie && pi) {
+    zamowienie = await env.DB.prepare(`SELECT ${KOLUMNY_ZAMOWIENIA} FROM zamowienia_produktow WHERE stripe_payment_intent = ?`)
+      .bind(pi).first<Zamowienie>();
+  }
+  if (!zamowienie && (pi || fakturaId)) {
+    const pl = await env.DB.prepare(
+      "SELECT abonament_id FROM abonamenty_platnosci WHERE (payment_intent = ? AND ? IS NOT NULL) OR faktura_id = ?",
+    ).bind(pi, pi, fakturaId ?? "").first<{ abonament_id: string }>();
+    if (pl) {
+      abonamentId = pl.abonament_id;
+      const ab = await env.DB.prepare("SELECT zamowienie_id FROM abonamenty WHERE id = ?").bind(abonamentId).first<{ zamowienie_id: string }>();
+      if (ab) zamowienie = await wczytajZamowienie(env, ab.zamowienie_id);
+    }
+  }
+  if (!zamowienie) return null;
+
+  const now = Date.now();
+  const p = produkt(zamowienie.produkt_id);
+  if (typ === "charge.refunded") {
+    const kwota = Number(obiekt.amount ?? 0);
+    const zwrocono = Number(obiekt.amount_refunded ?? 0);
+    const pelny = obiekt.refunded === true || (kwota > 0 && zwrocono >= kwota);
+    await env.DB.prepare("UPDATE zamowienia_produktow SET platnosc = ?, platnosc_at = ?, updated_at = ?, status = CASE WHEN ? = 1 AND status = 'oplacone' AND rodzaj = 'jednorazowy' THEN 'zwrocone' ELSE status END WHERE id = ?")
+      .bind(pelny ? "zwrocona" : "zwrocona_czesciowo", now, now, pelny ? 1 : 0, zamowienie.id).run();
+    // Pełny zwrot za LexArenę wygasza dostęp; abonament i VIP zostawiamy decyzji obsługi (alert poniżej).
+    if (pelny && p?.grupa === "lexarena") {
+      await env.DB.prepare("UPDATE lexarena_dostepy SET dostep_do = ? WHERE zamowienie_id = ? AND dostep_do > ?")
+        .bind(now, zamowienie.id, now).run();
+    }
+    await alertOperatora(env, pelny ? "Zwrot płatności za produkt (pełny)" : "Zwrot płatności za produkt (częściowy)", {
+      zamowienie: zamowienie.id, produkt: zamowienie.produkt_id, klient: zamowienie.email,
+      abonament: abonamentId ?? "", charge: obiekt.id ?? "", kwota_gr: kwota, zwrocono_gr: zwrocono,
+      uwaga: p?.rodzaj === "abonament" ? "Abonament nie został anulowany automatycznie — zdecyduj o dalszym dostępie." : "",
+    });
+    return zamowienie.id;
+  }
+  if (typ === "charge.dispute.created" || typ === "charge.dispute.closed") {
+    const stan = typ === "charge.dispute.created" ? "spor"
+      : obiekt.status === "won" ? "spor_wygrany" : obiekt.status === "lost" ? "spor_przegrany" : "spor";
+    await env.DB.prepare("UPDATE zamowienia_produktow SET platnosc = ?, platnosc_at = ?, updated_at = ? WHERE id = ?")
+      .bind(stan, now, now, zamowienie.id).run();
+    await alertOperatora(env, typ === "charge.dispute.created" ? "Spór płatności za produkt (chargeback) otwarty" : "Spór płatności za produkt zamknięty", {
+      zamowienie: zamowienie.id, produkt: zamowienie.produkt_id, klient: zamowienie.email, spor: obiekt.id ?? "",
+      status_sporu: obiekt.status ?? "", powod: obiekt.reason ?? "", kwota_gr: obiekt.amount ?? "",
+      termin_odpowiedzi: (obiekt.evidence_details as Obiekt | undefined)?.due_by ?? "",
+    });
+    return zamowienie.id;
+  }
+  return null;
+}
+
+// ─── Obsługa: wykaz, zmiana stanu, przypomnienia ────────────────────────
+
+/** GET /internal/produkty?status=&obsluga= — wykaz zamówień produktów dla operatora (X-Worker-Secret). */
+export async function handleWykazProduktow(request: Request, env: Env): Promise<Response> {
+  if (!zSekretem(request, env)) return json({ ok: false, kod: "brak_upowaznienia" }, 401);
+  const url = new URL(request.url);
+  const warunki: string[] = [];
+  const wartosci: string[] = [];
+  const status = url.searchParams.get("status");
+  if (status) { warunki.push("z.status = ?"); wartosci.push(status); }
+  const obsluga = url.searchParams.get("obsluga");
+  if (obsluga) { warunki.push("z.obsluga_status = ?"); wartosci.push(obsluga); }
+  const wynik = await env.DB.prepare(
+    `SELECT z.id, z.produkt_id, z.email, z.kwota_gr, z.waluta, z.status, z.platnosc, z.rabat, z.obsluga_status,
+            z.obsluga_termin_do, z.case_id, z.created_at, a.status AS abonament_status, a.limit_miesieczny
+     FROM zamowienia_produktow z LEFT JOIN abonamenty a ON a.zamowienie_id = z.id
+     ${warunki.length ? "WHERE " + warunki.join(" AND ") : ""}
+     ORDER BY z.created_at DESC LIMIT 100`,
+  ).bind(...wartosci).all();
+  return json({ ok: true, zamowienia: wynik.results ?? [] });
+}
+
+/** POST /internal/produkty/:id/obsluga — akcja w_realizacji albo zrealizowane. */
+export async function handleObslugaProduktu(id: string, request: Request, env: Env): Promise<Response> {
+  if (!zSekretem(request, env)) return json({ ok: false, kod: "brak_upowaznienia" }, 401);
+  let body: { akcja?: string };
+  try { body = await request.json() as typeof body; } catch { return json({ error: "Nieprawidłowy JSON" }, 400); }
+  if (body.akcja !== "w_realizacji" && body.akcja !== "zrealizowane") return json({ ok: false, kod: "nieznana_akcja" }, 400);
+  const zmiana = await env.DB.prepare(
+    "UPDATE zamowienia_produktow SET obsluga_status = ?, updated_at = ? WHERE id = ? AND obsluga_status IS NOT NULL",
+  ).bind(body.akcja, Date.now(), id).run();
+  if ((zmiana.meta?.changes ?? 0) === 0) return json({ ok: false, kod: "brak_zamowienia_do_obslugi" }, 404);
+  return json({ ok: true });
+}
+
+/** Cron co 15 min: zamówienie z terminem realizacji, które zbliża się do końca, dostaje jedno przypomnienie. */
+export async function przypomnijObsluge(env: Env): Promise<void> {
+  const now = Date.now();
+  const zalegle = await env.DB.prepare(
+    `SELECT id, produkt_id, email, obsluga_termin_do FROM zamowienia_produktow
+     WHERE obsluga_status IN ('nowe', 'w_realizacji') AND obsluga_termin_do IS NOT NULL
+       AND obsluga_przypomniano IS NULL AND obsluga_termin_do < ? LIMIT 10`,
+  ).bind(now + PRZYPOMNIENIE_PRZED_TERMINEM_MS).all<{ id: string; produkt_id: string; email: string; obsluga_termin_do: number }>();
+  for (const z of zalegle.results ?? []) {
+    await alertOperatora(env, z.obsluga_termin_do < now ? "Termin realizacji zamówienia MINĄŁ" : "Termin realizacji zamówienia zbliża się", {
+      zamowienie: z.id, produkt: nazwaProduktu(z.produkt_id), klient: z.email,
+      termin: new Date(z.obsluga_termin_do).toISOString(), uwaga: "Zamówienie nie ma stanu „zrealizowane”.",
+    });
+    await env.DB.prepare("UPDATE zamowienia_produktow SET obsluga_przypomniano = ? WHERE id = ?").bind(now, z.id).run();
+  }
+}

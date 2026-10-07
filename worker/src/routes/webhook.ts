@@ -11,6 +11,9 @@ import { markRecovered } from "./abandonment";
 import { alertOperatora } from "../lib/alert-operatora";
 import { planDozwolony, produktDokupienia, dodatkiZMetadanych, dozwoloneDodatki } from "../lib/oferta";
 import { przyjmijKonsultacje, PAKIET_KONSULTACJI } from "./zamowienia";
+import {
+  obsluzPlatnoscProduktu, obsluzSesjeProduktu, obsluzZdarzenieAbonamentu, platnoscNieudanaProduktu,
+} from "./produkty";
 
 const FRONTEND = "https://e-kancelaria.app";
 const SIGNUP_TTL_MS = 24 * 60 * 60 * 1000; // 24h
@@ -73,6 +76,10 @@ interface SesjaCheckout {
   customer_email?: string | null;
   customer_details?: { email?: string | null } | null;
   metadata?: Record<string, string> | null;
+  mode?: string;
+  customer?: string | null;
+  subscription?: string | null;
+  currency?: string | null;
 }
 
 function json(o: unknown, status = 200): Response {
@@ -110,22 +117,37 @@ export async function handleWebhook(request: Request, env: Env): Promise<Respons
   switch (typ) {
     case "checkout.session.completed":
     case "checkout.session.async_payment_succeeded": {
-      const wynik = await obsluzSesje(obiekt as unknown as SesjaCheckout, env);
+      const sesja = obiekt as unknown as SesjaCheckout;
+      // Zamówienie produktu spoza kreatora (abonament, LexArena, VIP) niesie zamowienieId zamiast caseId.
+      const wynik = sesja.metadata?.zamowienieId
+        ? await obsluzSesjeProduktu(sesja, env)
+        : await obsluzSesje(sesja, env);
       odpowiedz = wynik.odpowiedz;
       sprawaId = wynik.sprawaId;
       break;
     }
-    case "checkout.session.async_payment_failed":
-      sprawaId = await platnoscNieudana(obiekt as unknown as SesjaCheckout, env);
+    case "checkout.session.async_payment_failed": {
+      const sesja = obiekt as unknown as SesjaCheckout;
+      sprawaId = sesja.metadata?.zamowienieId
+        ? await platnoscNieudanaProduktu(sesja, env)
+        : await platnoscNieudana(sesja, env);
       odpowiedz = json({ ok: true });
       break;
+    }
     case "charge.refunded":
-      sprawaId = await obsluzZwrot(obiekt, env);
+      sprawaId = (await obsluzZwrot(obiekt, env)) ?? (await obsluzPlatnoscProduktu(typ, obiekt, env));
       odpowiedz = json({ ok: true });
       break;
     case "charge.dispute.created":
     case "charge.dispute.closed":
-      sprawaId = await obsluzSpor(typ, obiekt, env);
+      sprawaId = (await obsluzSpor(typ, obiekt, env)) ?? (await obsluzPlatnoscProduktu(typ, obiekt, env));
+      odpowiedz = json({ ok: true });
+      break;
+    case "invoice.paid":
+    case "invoice.payment_failed":
+    case "customer.subscription.updated":
+    case "customer.subscription.deleted":
+      sprawaId = await obsluzZdarzenieAbonamentu(typ, obiekt, env);
       odpowiedz = json({ ok: true });
       break;
     case "ekancelaria.kwota_niezgodna":

@@ -1,0 +1,153 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import worker from "../src/index";
+import { zlecSilnikCli, wywolajSilnikCli, trybSilnika } from "../src/lib/silnik-cli";
+import {
+  atrapaFetch, bazaD1, dodajSprawe, kontekst, podpisHmac, SEKRET_MOSTU, SEKRET_WORKERA, srodowisko,
+} from "./atrapy";
+
+afterEach(() => vi.unstubAllGlobals());
+
+/**
+ * Wektor wspólny z testem mostu (infrastruktura/most/test_most.py): ta sama
+ * wartość musi wyjść w TypeScript i w Pythonie, inaczej most odrzuci zlecenia.
+ */
+const WEKTOR = {
+  sekret: "sekret-testowy",
+  znacznik: "1700000000",
+  cialo: '{"sprawa_id":"abc","kategoria":"windykacja"}',
+  podpis: "baa4fb5b65811a918f19ac648dd8ffc8a33b67a1ad9cb5d4f27500dabe1a36d8",
+};
+
+async function webhook(cialo: string, naglowki: Record<string, string>, env = srodowisko(bazaD1())) {
+  const ctx = kontekst();
+  const odp = await worker.fetch(new Request("https://api.e-kancelaria.app/webhook", {
+    method: "POST", body: cialo, headers: { "cf-connecting-ip": "192.0.2.10", ...naglowki },
+  }), env, ctx as unknown as ExecutionContext);
+  await ctx.dokoncz();
+  return odp;
+}
+
+function podpisane(cialo: string, sekret = SEKRET_WORKERA, znacznik = String(Math.floor(Date.now() / 1000))) {
+  return { "X-Worker-Timestamp": znacznik, "X-Worker-Signature": podpisHmac(sekret, znacznik, cialo) };
+}
+
+describe("Podpis HMAC: wektor wspólny Worker ↔ most", () => {
+  it("node:crypto daje podpis z wektora (ten sam schemat co most.py)", () => {
+    expect(podpisHmac(WEKTOR.sekret, WEKTOR.znacznik, WEKTOR.cialo)).toBe(WEKTOR.podpis);
+  });
+});
+
+describe("POST /webhook (zdarzenie Stripe przekazane przez Next z podpisem HMAC)", () => {
+  const zdarzenie = (sesja: string, sprawa: string) => JSON.stringify({
+    type: "checkout.session.completed",
+    data: { object: { id: sesja, customer_email: "Klient@Example.com", metadata: { caseId: sprawa, planId: "pro" } } },
+  });
+
+  it("bez nagłówków podpisu zwraca 401", async () => {
+    expect((await webhook("{}", {})).status).toBe(401);
+  });
+
+  it("zły podpis zwraca 401", async () => {
+    const cialo = JSON.stringify({ type: "ping" });
+    expect((await webhook(cialo, podpisane(cialo, "inny-sekret"))).status).toBe(401);
+  });
+
+  it("podpis sprzed ponad 5 minut zwraca 401 (ochrona przed powtórką)", async () => {
+    const cialo = JSON.stringify({ type: "ping" });
+    const stary = String(Math.floor(Date.now() / 1000) - 301);
+    expect((await webhook(cialo, podpisane(cialo, SEKRET_WORKERA, stary))).status).toBe(401);
+  });
+
+  it("zmienione ciało przy starym podpisie zwraca 401", async () => {
+    const naglowki = podpisane(JSON.stringify({ type: "ping" }));
+    expect((await webhook(JSON.stringify({ type: "pong" }), naglowki)).status).toBe(401);
+  });
+
+  it("brak WORKER_SECRET w środowisku odrzuca każde zdarzenie", async () => {
+    const cialo = JSON.stringify({ type: "ping" });
+    const env = srodowisko(bazaD1(), { WORKER_SECRET: "" });
+    expect((await webhook(cialo, podpisane(cialo, ""), env)).status).toBe(401);
+  });
+
+  it("poprawny podpis i zdarzenie innego typu: 200 bez zmian w bazie", async () => {
+    const cialo = JSON.stringify({ type: "payment_intent.created", data: { object: {} } });
+    expect((await webhook(cialo, podpisane(cialo))).status).toBe(200);
+  });
+
+  it("poprawny podpis i niepoprawny JSON: 400", async () => {
+    expect((await webhook("{nie-json", podpisane("{nie-json"))).status).toBe(400);
+  });
+
+  it("opłacenie: sprawa paid → zlecenie do mostu, konto klienta i poczta w dzienniku", async () => {
+    const db = bazaD1();
+    const sprawa = dodajSprawe(db);
+    const wywolania = atrapaFetch();
+    const cialo = zdarzenie("cs_test_1", sprawa);
+    const odp = await webhook(cialo, podpisane(cialo), srodowisko(db));
+    expect(odp.status).toBe(200);
+
+    const wiersz = db.surowa.prepare("SELECT status, plan, stripe_session_id, user_id FROM cases WHERE id = ?").get(sprawa) as Record<string, unknown>;
+    // Zlecenie przyjęte przez most (202) zostawia sprawę w analyzing do oddzwonienia.
+    expect(wiersz).toMatchObject({ status: "analyzing", plan: "pro", stripe_session_id: "cs_test_1" });
+    const uzytkownik = db.surowa.prepare("SELECT id, paid_cases_count FROM users WHERE email = ?").get("klient@example.com") as Record<string, unknown>;
+    expect(uzytkownik.paid_cases_count).toBe(1);
+    expect(wiersz.user_id).toBe(uzytkownik.id);
+
+    const zlecenia = wywolania.filter((w) => w.adres === "https://most.test/silnik/zlec");
+    expect(zlecenia).toHaveLength(1);
+    const z = zlecenia[0];
+    expect(z.naglowki.get("X-Worker-Signature"))
+      .toBe(podpisHmac(SEKRET_MOSTU, z.naglowki.get("X-Worker-Timestamp")!, z.cialo));
+    expect(JSON.parse(z.cialo)).toMatchObject({ sprawa_id: sprawa, kategoria: "windykacja", plan: "pro" });
+
+    const poczta = db.surowa.prepare("SELECT rodzaj, ok FROM poczta_dziennik").all();
+    expect(poczta).toEqual([{ rodzaj: "signup-verify", ok: 1 }]);
+  });
+
+  it("powtórka tej samej sesji Stripe nie liczy analizy ani zakupu drugi raz", async () => {
+    const db = bazaD1();
+    const sprawa = dodajSprawe(db);
+    const wywolania = atrapaFetch();
+    const cialo = zdarzenie("cs_test_2", sprawa);
+    await webhook(cialo, podpisane(cialo), srodowisko(db));
+    const przed = wywolania.length;
+    const odp = await webhook(cialo, podpisane(cialo), srodowisko(db));
+    expect(odp.status).toBe(200);
+    expect(wywolania.length).toBe(przed);
+    const licznik = db.surowa.prepare("SELECT paid_cases_count AS n FROM users").get() as { n: number };
+    expect(licznik.n).toBe(1);
+  });
+});
+
+describe("Zlecenie do mostu (silnik-cli.ts)", () => {
+  const zadanie = { sprawa_id: "abc", kategoria: "windykacja" };
+
+  it("podpisuje dokładnie wysłane ciało sekretem mostu", async () => {
+    const wywolania = atrapaFetch();
+    const env = srodowisko(bazaD1());
+    expect(await zlecSilnikCli(zadanie, env)).toEqual({ ok: true, kod: "przyjete" });
+    const [w] = wywolania;
+    expect(w.adres).toBe("https://most.test/silnik/zlec");
+    const znacznik = w.naglowki.get("X-Worker-Timestamp")!;
+    expect(Math.abs(Number(znacznik) - Date.now() / 1000)).toBeLessThan(5);
+    expect(w.naglowki.get("X-Worker-Signature")).toBe(podpisHmac(SEKRET_MOSTU, znacznik, w.cialo));
+  });
+
+  it("kod inny niż 202 oznacza nieprzyjęte zlecenie", async () => {
+    atrapaFetch(() => new Response("{}", { status: 401 }));
+    expect(await zlecSilnikCli(zadanie, srodowisko(bazaD1()))).toEqual({ ok: false, kod: "most_kod_401" });
+  });
+
+  it("błąd sieci daje most_nieosiagalny, brak konfiguracji brak_konfiguracji", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => { throw new Error("ECONNREFUSED"); }));
+    expect((await zlecSilnikCli(zadanie, srodowisko(bazaD1()))).kod).toBe("most_nieosiagalny");
+    expect((await zlecSilnikCli(zadanie, srodowisko(bazaD1(), { SILNIK_SEKRET: "" }))).kod).toBe("brak_konfiguracji");
+    expect((await wywolajSilnikCli(zadanie, srodowisko(bazaD1(), { SILNIK_URL: "" }))).kod).toBe("brak_konfiguracji");
+  });
+
+  it("nieznany tryb zachowuje się jak wyłączony", () => {
+    expect(trybSilnika(srodowisko(bazaD1(), { SILNIK_TRYB: " wylacznie " }))).toBe("wylacznie");
+    expect(trybSilnika(srodowisko(bazaD1(), { SILNIK_TRYB: "cokolwiek" }))).toBe("wylaczony");
+    expect(trybSilnika(srodowisko(bazaD1(), { SILNIK_TRYB: undefined }))).toBe("wylaczony");
+  });
+});

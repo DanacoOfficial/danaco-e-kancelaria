@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Instalacja konfiguracji z infrastruktura/ na danaco-server (jednostki systemd, nakładki .d, witryna Caddy).
+# Instalacja konfiguracji z infrastruktura/ na danaco-server (jednostki systemd, nakładki .d, witryna Caddy,
+# strażnik stanu /usr/local/sbin/ekancelaria-alarm.py).
 # Bez flagi: pokazuje różnice repozytorium -> /etc i niczego nie zmienia.
 # --wykonaj: kopia *.przed-RRRRMMDD, instalacja, daemon-reload, walidacja i przeładowanie Caddy.
 # Usług nie restartuje — wypisuje, które wymagają restartu.
@@ -9,8 +10,10 @@ TRYB=${1:-}
 DZIS=$(date +%Y%m%d)
 SD=/etc/systemd/system
 
+ALARM=/usr/local/sbin/ekancelaria-alarm.py
 pary=("$I/caddy/e-kancelaria.caddy:/etc/caddy/witryny/e-kancelaria.caddy"
-      "$I/logrotate/ekancelaria-dzienniki:/etc/logrotate.d/ekancelaria-dzienniki")
+      "$I/logrotate/ekancelaria-dzienniki:/etc/logrotate.d/ekancelaria-dzienniki"
+      "$I/monitoring/alarm_ekancelaria.py:$ALARM")
 for f in "$I"/systemd/*.service "$I"/systemd/*.timer; do
   pary+=("$f:$SD/$(basename "$f")")
 done
@@ -30,6 +33,7 @@ for p in "${pary[@]}"; do
   case "$cel" in /etc/logrotate.d/*) ;; *) sudo test -f "$cel" && sudo cp -a "$cel" "$cel.przed-$DZIS" ;; esac
   case "$cel" in
     /etc/caddy/*) sudo install -m 0664 -o admin -g admin "$zr" "$cel" ;;
+    "$ALARM") sudo install -D -m 0755 -o root -g root "$zr" "$cel" ;;
     *) sudo install -D -m 0644 -o root -g root "$zr" "$cel" ;;
   esac
 done
@@ -43,6 +47,12 @@ if printf '%s\n' "${zmienione[@]}" | grep -q '^/etc/caddy/'; then
   sudo systemctl reload danaco-caddy
 fi
 sudo systemctl enable --now ekancelaria-licznik-googlebota.timer >/dev/null
+sudo systemctl enable --now ekancelaria-alarm.timer >/dev/null
+if printf '%s\n' "${zmienione[@]}" | grep -qx "$ALARM"; then
+  echo
+  echo "== strażnik po instalacji: --proba (odczyt, bez poczty i bez znaczników)"
+  sudo /usr/bin/python3 "$ALARM" --proba || echo "UWAGA: strażnik --proba zakończył się błędem; wycofanie: kopia $ALARM.przed-$DZIS"
+fi
 echo
 echo "zainstalowane. Do restartu (ręcznie, po sprawdzeniu ruchu):"
 printf '%s\n' "${zmienione[@]}" | grep "^$SD/" | sed -E "s#^$SD/##; s#\.service(\.d/.*)?\$##; /\.timer\$/d" | sort -u | sed 's/^/  sudo systemctl restart /'

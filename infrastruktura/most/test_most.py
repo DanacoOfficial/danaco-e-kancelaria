@@ -224,6 +224,61 @@ class TestMostu(unittest.TestCase):
             kod, dane = self.zapytaj("POST", "/silnik/zlec", cialo, podpisz(cialo))
         self.assertEqual((kod, dane["kod"]), (500, "brak_sekretu_oddzwonienia"))
 
+    # --- stan zlecenia (pytanie strażnika Workera) ---------------------------
+    def test_stan_sprawy_w_toku_do_oddzwonienia(self):
+        bramka = queue.Queue()
+        koniec = queue.Queue()
+        oryginal = self.most.zakoncz_zlecenie
+
+        def zakoncz_i_powiadom(sprawa):
+            oryginal(sprawa)
+            koniec.put(sprawa)
+
+        def silnik_czeka(cialo):
+            return bramka.get(timeout=10)
+
+        cialo = b'{"sprawa_id":"s9","kategoria":"x"}'
+        # Każde pytanie ma inne ciało: ten sam podpis w oknie dryfu uchodzi za powtórkę.
+        pytanie = b'{"sprawa_id":"s9","pytanie":1}'
+        pytanie_po = b'{"sprawa_id":"s9","pytanie":2}'
+        with mock.patch.object(self.most, "wywolaj_silnik", silnik_czeka), \
+                mock.patch.object(self.most, "zakoncz_zlecenie", zakoncz_i_powiadom):
+            self.assertEqual(self.zapytaj("POST", "/silnik/zlec", cialo, podpisz(cialo))[0], 202)
+            kod, dane = self.zapytaj("POST", "/silnik/sprawa", pytanie, podpisz(pytanie))
+            self.assertEqual((kod, dane["ok"], dane["w_toku"], dane["zlecen"]), (200, True, True, 1))
+            self.assertIsInstance(dane["od_s"], int)
+
+            bramka.put((200, {"ok": True, "wynik": {"findings": []}}, 7))
+            self.worker.zadania.get(timeout=10)
+            self.assertEqual(koniec.get(timeout=10), "s9")
+        kod, dane = self.zapytaj("POST", "/silnik/sprawa", pytanie_po, podpisz(pytanie_po))
+        self.assertEqual((kod, dane["w_toku"], dane["zlecen"]), (200, False, 0))
+
+    def test_stan_sprawy_nieznanej_i_ponowne_zlecenia(self):
+        pytanie = b'{"sprawa_id":"nieznana"}'
+        kod, dane = self.zapytaj("POST", "/silnik/sprawa", pytanie, podpisz(pytanie))
+        self.assertEqual((kod, dane["w_toku"], dane["od_s"]), (200, False, None))
+
+        self.most.zacznij_zlecenie("podwojna")
+        self.most.zacznij_zlecenie("podwojna")
+        self.assertEqual(self.most.stan_zlecenia("podwojna")["zlecen"], 2)
+        self.most.zakoncz_zlecenie("podwojna")
+        self.assertTrue(self.most.stan_zlecenia("podwojna")["w_toku"])
+        self.most.zakoncz_zlecenie("podwojna")
+        self.assertFalse(self.most.stan_zlecenia("podwojna")["w_toku"])
+        self.most.zakoncz_zlecenie("podwojna")  # nadmiarowe zakończenie niczego nie psuje
+        self.assertFalse(self.most.stan_zlecenia("podwojna")["w_toku"])
+
+    def test_stan_sprawy_wymaga_podpisu_i_poprawnego_ciala(self):
+        pytanie = b'{"sprawa_id":"s10"}'
+        kod, dane = self.zapytaj("POST", "/silnik/sprawa", pytanie, {"Content-Type": "application/json"})
+        self.assertEqual((kod, dane["kod"]), (401, "brak_upowaznienia"))
+        for cialo, oczekiwany in ((b"{}", "brak_sprawy"), (b'{"sprawa_id":5}', "brak_sprawy"), (b"{zly-json-pytania", "zle_zadanie")):
+            kod, dane = self.zapytaj("POST", "/silnik/sprawa", cialo, podpisz(cialo))
+            self.assertEqual((kod, dane["kod"]), (400, oczekiwany), cialo)
+        self.assertEqual(self.zapytaj("POST", "/silnik/sprawa", b"", {"Content-Length": "0"})[0], 413)
+        self.assertTrue(self.silnik.zadania.empty())
+
 
 if __name__ == "__main__":
     unittest.main()

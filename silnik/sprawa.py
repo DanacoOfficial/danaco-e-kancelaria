@@ -34,6 +34,11 @@ _LUKA = re.compile(
     re.IGNORECASE)
 _PUSTA = re.compile(r"^(?:brak|nieznan\w*|nieustalon\w*|nie dotyczy|n/?d|null|none|tak|nie|-+|—+|–+|\?+|\.+)$", re.IGNORECASE)
 _SYGNATURA = re.compile(r"^(?=.*\d)(?=.*/)[\w .,/()\-]{3,%d}$" % LIMIT_SYGNATURY, re.UNICODE)
+# Opis terminu bez daty: tylko wypowiedź o terminie („niezwłocznie”, „dwa tygodnie od …”, „do …”), nie opis czynności.
+_OPIS_TERMINU = re.compile(
+    r"^(?:niezw[łl]ocznie|natychmiast|bezzw[łl]ocznie|(?:w terminie|przed up[łl]ywem|do up[łl]ywu|do)\s+\S.*|"
+    r"(?:\d+|jeden|dwa|trzy|cztery|pi[ęe][ćc]|sze[śs][ćc]|siedem|osiem|dziewi[ęe][ćc]|dziesi[ęe][ćc])\s+"
+    r"(?:dni|dzie[ńn]|tygodnie|tygodni|tydzie[ńn]|miesi[ąa]ce|miesi[ęe]cy|miesi[ąa]c|lata|lat|rok)\b.*)$", re.IGNORECASE)
 _KOD = re.compile(r"\b\d{2}-\d{3}\b")
 _WYDZIAL = re.compile(r"\b((?:[IVX]{1,5}\s+)?Wydzia[łl]\b[^,;()]*)", re.IGNORECASE)
 _ADRES_W_NAZWIE = re.compile(r",?\s*\b((?:ul|al|pl|os)\.\s*\S.*)$", re.IGNORECASE)
@@ -65,7 +70,8 @@ def _tekst(wartosc, limit: int) -> str | None:
 
 
 def _bez_ogonkow(t: str) -> str:
-    return unicodedata.normalize("NFKD", t).encode("ascii", "ignore").decode().lower()
+    """Małe litery bez znaków diakrytycznych (także ł, której NFKD nie rozkłada)."""
+    return unicodedata.normalize("NFKD", t.replace("ł", "l").replace("Ł", "L")).encode("ascii", "ignore").decode().lower()
 
 
 def _cyfry(t: str) -> str:
@@ -115,7 +121,8 @@ def _termin(wartosc) -> str | None:
         return data
     t = re.split(r"\s[—–-]\s|;|\(", _jedna_linia(wartosc, 400))[0].strip(" ,;.")
     # Opis terminu bez daty („14 dni od doręczenia nakazu”, „Niezwłocznie”): pierwsza klauzula, krótka, bez treści zastępczej.
-    if not t or len(t) > LIMIT_KROTKI or _PUSTA.match(t) or _LUKA.search(t) or re.match(r"^\d{1,4}[-./]\d{1,2}[-./]\d{1,4}\b", t):
+    if not t or len(t) > LIMIT_KROTKI or _PUSTA.match(t) or _LUKA.search(t) or re.match(r"^\d{1,4}[-./]\d{1,2}[-./]\d{1,4}\b", t) \
+            or not _OPIS_TERMINU.match(t):
         return None
     return t
 

@@ -105,6 +105,8 @@ class Normalizacja(unittest.TestCase):
         self.assertIsNone(n["adres_sadu"], "miasto z adresu niezgodne z nazwą sądu")
         n, _ = sprawa.normalizuj({"sad": "Sąd Rejonowy dla Łodzi-Śródmieścia", "adres_sadu": "ul. Kopernika 1, 90-001 Łódź"}, DANE)
         self.assertEqual(n["adres_sadu"], "ul. Kopernika 1, 90-001 Łódź")
+        n, _ = sprawa.normalizuj({"sad": "Sąd Rejonowy w Opolu", "adres_sadu": "ul. Kopernika 1, 90-001 Łódź"}, DANE)
+        self.assertIsNone(n["adres_sadu"], "Łódź nie pasuje do sądu w Opolu (litera ł nie może wypaść z porównania)")
         # Adres obecny w materiale klienta jest pewny niezależnie od nazwy sądu.
         n, _ = sprawa.normalizuj({"sad": "Sąd Rejonowy", "adres_sadu": "ul. Boczna 13, 20-070 Lublin"},
                                  dict(DANE, odpowiedzi={"opis": "Adres sądu: ul. Boczna 13, 20-070 Lublin"}))
@@ -123,6 +125,9 @@ class Normalizacja(unittest.TestCase):
         for podany, oczekiwany in (("2026-10-19", "2026-10-19"), ("19 października 2026 r. — dwa tygodnie od doręczenia", "2026-10-19"),
                                    ("19.10.2026", "2026-10-19"), ("2026-10-19 (dwa tygodnie)", "2026-10-19"),
                                    ("Niezwłocznie; roszczenie przedawnia się po pięciu latach", "Niezwłocznie"),
+                                   ("Wezwanie do zapłaty — niezwłocznie, nie później niż w terminie 30 dni", None),
+                                   ("Dwa tygodnie od dnia doręczenia nakazu zapłaty (art. 480[2] KPC)", "Dwa tygodnie od dnia doręczenia nakazu zapłaty"),
+                                   ("14 dni od doręczenia wezwania sprzedawcy; zwrot ceny — 14 dni", "14 dni od doręczenia wezwania sprzedawcy"),
                                    ("2026-13-45", None), ("", None), ("[termin]", None), (None, None)):
             self.assertEqual(sprawa.normalizuj({"termin": podany}, DANE)[0]["termin"], oczekiwany, str(podany))
 

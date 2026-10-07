@@ -22,6 +22,7 @@ import {
   sessionCookie,
   clearSessionCookie,
   authenticate,
+  uniewaznijSesje,
 } from "../lib/auth";
 import { wyslijPoczte } from "../lib/resend";
 import {
@@ -261,6 +262,9 @@ export async function handleVerify(request: Request, env: Env): Promise<Response
       .prepare("UPDATE users SET email = ?, email_verified_at = ?, last_active_at = ? WHERE id = ?")
       .bind(row.email, now, now, userId)
       .run();
+    // Zmiana adresu = zmiana tożsamości konta: sesje wystawione wcześniej (także skradzione) przestają działać.
+    // Sesja wystawiona poniżej, w tej samej sekundzie, ma być ważna, stąd odjęcie sekundy.
+    await uniewaznijSesje(env.DB, userId, Math.floor(now / 1000) - 1);
   } else if (userId) {
     // Login — oznacz verified jeśli jeszcze nie, bump last_active
     await env.DB
@@ -299,7 +303,11 @@ export async function handleVerify(request: Request, env: Env): Promise<Response
 }
 
 // ─── POST /auth/logout ─────────────────────────────────────────────────
-export async function handleLogout(_request: Request, _env: Env): Promise<Response> {
+export async function handleLogout(request: Request, env: Env): Promise<Response> {
+  // Wylogowanie unieważnia także skradzione kopie ciasteczka: wszystkie sesje konta wystawione do tej
+  // chwili przestają działać (BEZ-9), na każdym urządzeniu. Nowe logowanie odsyłaczem działa jak zwykle.
+  const sesja = await authenticate(request, env.JWT_SECRET);
+  if (sesja) await uniewaznijSesje(env.DB, sesja.sub, Math.floor(Date.now() / 1000));
   return new Response(JSON.stringify({ ok: true }), {
     status: 200,
     headers: {
@@ -315,7 +323,7 @@ export async function handleLogout(_request: Request, _env: Env): Promise<Respon
 // zeby brak sesji u gościa nie zapalal bledu w konsoli przegladarki przy
 // kazdym otwarciu strony. Nie zwraca zadnych danych konta.
 export async function handleStanSesji(request: Request, env: Env): Promise<Response> {
-  const payload = await authenticate(request, env.JWT_SECRET);
+  const payload = await authenticate(request, env.JWT_SECRET, env.DB);
   return new Response(JSON.stringify({ zalogowany: !!payload }), {
     status: 200,
     headers: {
@@ -329,7 +337,7 @@ export async function handleStanSesji(request: Request, env: Env): Promise<Respo
 // Adres jest tozsamoscia konta, wiec zmiana wymaga sesji ORAZ potwierdzenia
 // odsylaczem wyslanym na nowy adres. Do 04.09.2026 zmiana byla niemozliwa.
 export async function handleZmienEmail(request: Request, env: Env): Promise<Response> {
-  const auth = await authenticate(request, env.JWT_SECRET);
+  const auth = await authenticate(request, env.JWT_SECRET, env.DB);
   if (!auth) return jsonResponse({ error: "Unauthorized" }, 401);
 
   let input: { email?: string };

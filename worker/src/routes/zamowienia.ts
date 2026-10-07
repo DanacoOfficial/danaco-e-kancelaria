@@ -67,7 +67,7 @@ async function wczytaj(env: Env, id: string): Promise<Sprawa | null> {
 async function maDostep(request: Request, env: Env, sprawa: Sprawa, token: unknown): Promise<boolean> {
   if (typeof token === "string" && sprawa.access_token && rownyStaly(token, sprawa.access_token)) return true;
   if (!sprawa.user_id) return false;
-  const sesja = await authenticate(request, env.JWT_SECRET);
+  const sesja = await authenticate(request, env.JWT_SECRET, env.DB);
   return !!sesja && sesja.sub === sprawa.user_id;
 }
 

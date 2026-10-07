@@ -140,9 +140,44 @@ export function readSessionFromRequest(request: Request): string | null {
   return match ? decodeURIComponent(match[1]) : null;
 }
 
-/** Helper: verify request cookie and return user payload, or null. */
-export async function authenticate(request: Request, secret: string): Promise<JwtPayload | null> {
+/**
+ * Unieważnianie sesji po stronie serwera (BEZ-9): wylogowanie i zmiana adresu e-mail ustawiają
+ * users.sesje_od (sekundy). JWT wystawiony nie później niż w tej sekundzie przestaje działać,
+ * mimo że podpis i termin są jeszcze ważne. Brak kolumny (migracja niewykonana) albo błąd bazy
+ * nie wylogowuje nikogo: kontrola jest wtedy pomijana, a błąd trafia do dziennika.
+ */
+export async function sesjaWazna(db: D1Database, payload: JwtPayload): Promise<boolean> {
+  try {
+    const wiersz = await db
+      .prepare("SELECT sesje_od FROM users WHERE id = ?")
+      .bind(payload.sub)
+      .first<{ sesje_od: number | null }>();
+    if (!wiersz || wiersz.sesje_od == null) return true;
+    return payload.iat > wiersz.sesje_od;
+  } catch (blad) {
+    console.error("sesjaWazna: odczyt sesje_od nieudany", blad);
+    return true;
+  }
+}
+
+/** Unieważnia wszystkie sesje konta wystawione nie później niż o podanej sekundzie. */
+export async function uniewaznijSesje(db: D1Database, userId: string, odSekundy: number): Promise<void> {
+  try {
+    await db.prepare("UPDATE users SET sesje_od = ? WHERE id = ?").bind(odSekundy, userId).run();
+  } catch (blad) {
+    console.error("uniewaznijSesje: zapis sesje_od nieudany", blad);
+  }
+}
+
+/**
+ * Helper: verify request cookie and return user payload, or null.
+ * Z bazą (`db`) sprawdza dodatkowo unieważnienie sesji; trasy dotyczące konta i wyniku podają ją zawsze.
+ */
+export async function authenticate(request: Request, secret: string, db?: D1Database): Promise<JwtPayload | null> {
   const token = readSessionFromRequest(request);
   if (!token) return null;
-  return verifyJwt(token, secret);
+  const payload = await verifyJwt(token, secret);
+  if (!payload) return null;
+  if (db && !(await sesjaWazna(db, payload))) return null;
+  return payload;
 }

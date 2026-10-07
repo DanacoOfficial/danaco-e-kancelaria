@@ -23,7 +23,7 @@ function jsonResponse(body: unknown, status = 200): Response {
 const DOMENA_USUNIETYCH = "@e-kancelaria.invalid";
 
 async function requireAuth(request: Request, env: Env) {
-  const payload = await authenticate(request, env.JWT_SECRET);
+  const payload = await authenticate(request, env.JWT_SECRET, env.DB);
   if (!payload) return null;
   // Zapis aktywności jest zarazem kontrolą konta: usunięte (zanonimizowane) konto
   // nie przechodzi, choć jego JWT jest jeszcze ważny.

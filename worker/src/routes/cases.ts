@@ -178,12 +178,16 @@ export async function handleGetCase(sessionId: string, env: Env, request?: Reque
       let sesjaWlasciciela = false;
       const wlasciciel = row.user_id as string | null;
       if (wlasciciel && request) {
-        const sesja = await authenticate(request, env.JWT_SECRET);
+        const sesja = await authenticate(request, env.JWT_SECRET, env.DB);
         sesjaWlasciciela = !!sesja && sesja.sub === wlasciciel;
       }
 
-      // Backward compat: jeśli sprawa nie ma tokenu (stare wpisy) — pozwól
-      if (storedToken && !sesjaWlasciciela) {
+      // Wynik oddaje tylko sesja właściciela albo token dostępu. Sprawy bez tokenu (stare wpisy z kwietnia 2026)
+      // nie są już dostępne po samym identyfikatorze (BEZ-8); właściciel konta widzi je po zalogowaniu.
+      if (!sesjaWlasciciela) {
+        if (!storedToken) {
+          return json({ error: "Wymagane logowanie albo access token" }, 401);
+        }
         if (!providedToken) {
           return json({ error: "Wymagany access token" }, 401);
         }

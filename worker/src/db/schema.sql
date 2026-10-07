@@ -56,6 +56,7 @@ CREATE TABLE IF NOT EXISTS users (
   paid_cases_count INTEGER DEFAULT 0,           -- licznik loyalty (kumulatywny, modulo 10 w logice)
   last_active_at INTEGER,                       -- login lub wejście w /panel — aktywność profilu
   stripe_customer_id TEXT,                      -- powiązanie z Stripe
+  sesje_od INTEGER,                             -- sesje (JWT iat) wystawione nie później niż ta sekunda są unieważnione (BEZ-9)
   created_at INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_users_email ON users(email);

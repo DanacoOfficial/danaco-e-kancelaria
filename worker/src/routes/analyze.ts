@@ -6,6 +6,7 @@ import { wyslijPoczte } from "../lib/resend";
 import { templateWynikGotowy, templateAnalizaNieudana, templateAlertNieudanejAnalizy } from "../lib/email-templates";
 import { plikiSprawy } from "../lib/pliki";
 import { kontekstRodzica } from "./zamowienia";
+import { danePismaSprawy, dlaSilnika } from "../lib/dane-pisma";
 
 /**
  * Klient dostaje wiadomosc, gdy wynik jest gotowy. Do 04.09.2026 jedyna droga do
@@ -175,6 +176,9 @@ async function _analyzeCase(caseId: string, env: Env, pomijajCli = false): Promi
     // Bez kontekstu z Vectorize: zamrożony seed opisany jako „źródła LEX” zawężał
     // analizę; prawo pochodzi z pełnej bazy Danaco LEX przez wtyczkę silnika.
     const pliki = await plikiSprawy(caseId, caseRow.file_keys, env);
+    // Dane stron od klienta do komparycji pisma i nagłówka sprawy. PESEL zostaje w D1
+    // i trafia tylko do generatora PDF — model go nie dostaje.
+    const daneStron = dlaSilnika(await danePismaSprawy(env, caseRow));
     const zadanie = {
       sprawa_id: caseId,
       kategoria: category,
@@ -183,6 +187,7 @@ async function _analyzeCase(caseId: string, env: Env, pomijajCli = false): Promi
       plan,
       dodatki: addons,
       ...(pliki.length ? { pliki } : {}),
+      ...(daneStron ? { dane_stron: daneStron } : {}),
       rodzic: rodzic ?? undefined,
     };
     const proby = tryb === "wylacznie" ? 3 : 1;

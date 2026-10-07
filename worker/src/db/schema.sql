@@ -165,3 +165,7 @@ CREATE INDEX IF NOT EXISTS poczta_dziennik_czas ON poczta_dziennik (created_at);
 -- Etap 3 (07.10.2026): zgody konsumenta w cases, stan płatności Stripe,
 -- tabela stripe_zdarzenia (idempotencja webhooka), zgoda w abandonment.
 -- Pełna treść i procedura: src/db/migracje/2026-10-07-etap3-zgody-platnosci.sql
+
+-- Dane do pisma (07.10.2026): dane stron podane przez klienta do komparycji pisma
+-- (cases.dane_pisma JSON, cases.dane_pisma_at). Pełna treść i procedura:
+-- src/db/migracje/2026-10-07-dane-pisma.sql (kolumny dodaje migracja, nie ten plik)

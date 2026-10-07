@@ -261,7 +261,7 @@ export async function handleEksport(request: Request, env: Env): Promise<Respons
   if (!user) return jsonResponse({ error: "User not found" }, 404);
 
   const sprawy = await env.DB
-    .prepare(`SELECT id, category, subtype, plan, status, answers, result, created_at, updated_at
+    .prepare(`SELECT id, category, subtype, plan, status, answers, result, dane_pisma, created_at, updated_at
               FROM cases WHERE user_id = ? ORDER BY created_at DESC`)
     .bind(auth.sub).all<Record<string, unknown>>();
 
@@ -283,7 +283,7 @@ export async function handleEksport(request: Request, env: Env): Promise<Respons
 // ─── POST /users/me/usun ───────────────────────────────────────────────
 // RODO art. 17. Sprawy zostają jako dokumentacja rozliczeniowa (identyfikator,
 // pakiet, stan płatności, sesja Stripe, daty, zgody), ale bez adresu, odpowiedzi,
-// wyniku i plików R2. Usuwane są też wpisy przypomnień, dziennika poczty i odsyłaczy.
+// wyniku, danych do pisma (strony, PESEL, sygnatura) i plików R2. Usuwane są też wpisy przypomnień, dziennika poczty i odsyłaczy.
 export async function handleUsunKonto(request: Request, env: Env): Promise<Response> {
   const auth = await requireAuth(request, env);
   if (!auth) return jsonResponse({ error: "Unauthorized" }, 401);
@@ -313,6 +313,7 @@ export async function handleUsunKonto(request: Request, env: Env): Promise<Respo
   await env.DB.batch([
     env.DB.prepare(
       `UPDATE cases SET email = ?, answers = '{}', result = NULL, file_keys = '[]',
+              dane_pisma = NULL, dane_pisma_at = NULL,
               access_token = NULL, user_id = NULL, updated_at = ?
        WHERE user_id = ? OR lower(email) = ?`,
     ).bind(pseudonim, teraz, auth.sub, adres),

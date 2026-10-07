@@ -2,6 +2,7 @@ import { Env } from "../index";
 import { authenticate, sha256Hex } from "../lib/auth";
 import { kluczePlikow, MAX_PLIKOW, MAX_ROZMIAR_LACZNIE, MAX_ROZMIAR_PLIKU } from "../lib/pliki";
 import { planDozwolony } from "../lib/oferta";
+import { danePismaSprawy, walidujDanePisma } from "../lib/dane-pisma";
 
 const VALID_CATEGORIES = [
   "pismo-sad", "umowa-podpis", "sprawa-umowa", "rozwod", "windykacja",
@@ -28,6 +29,7 @@ export async function handleCreateCase(request: Request, env: Env): Promise<Resp
       addons?: string[];
       fingerprint?: string;
       zgody?: Record<string, unknown>;
+      danePisma?: unknown;
     };
 
     // Walidacja wymaganych pól
@@ -63,6 +65,12 @@ export async function handleCreateCase(request: Request, env: Env): Promise<Resp
         error: "Zaznacz wymagane zgody i oświadczenia przed przejściem do płatności.",
         kod: "brak_zgod",
       }, 400);
+    }
+
+    // Dane stron do komparycji pisma: opcjonalne, ale gdy są, muszą być poprawne (np. suma kontrolna PESEL).
+    const dane = walidujDanePisma(body.danePisma);
+    if (!dane.ok) {
+      return json({ error: dane.blad, kod: "nieprawidlowe_dane_pisma", pole: dane.pole }, 400);
     }
 
     // Demo przysluguje raz na uzytkownika: blokuje trafienie w adres e-mail albo
@@ -110,8 +118,8 @@ export async function handleCreateCase(request: Request, env: Env): Promise<Resp
     const zapisZgod = JSON.stringify({ ...zgody, ip_skrot: ipSkrot, czas: now });
     await env.DB.prepare(`
       INSERT INTO cases (id, access_token, email, category, subtype, answers, file_keys, plan, addons, status,
-                         zgody, zgody_wersja, zgody_at, created_at, updated_at)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?, ?, ?, ?, ?)
+                         zgody, zgody_wersja, zgody_at, dane_pisma, dane_pisma_at, created_at, updated_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?, ?, ?, ?, ?, ?, ?)
     `).bind(
       id,
       accessToken,
@@ -126,6 +134,8 @@ export async function handleCreateCase(request: Request, env: Env): Promise<Resp
       zapisZgod,
       zgody.wersja,
       now,
+      dane.dane ? JSON.stringify(dane.dane) : null,
+      dane.dane ? now : null,
       now,
       now
     ).run();
@@ -202,7 +212,10 @@ export async function handleGetCase(sessionId: string, env: Env, request?: Reque
 
       return json({
         status: "completed",
-        result: zaslonMeta(JSON.parse(row.result as string))
+        result: zaslonMeta(JSON.parse(row.result as string)),
+        // Dane stron podane przez klienta (z PESEL, tylko dla właściciela po tokenie): do formularza
+        // „Dane do pisma” i do generatora PDF, który składa z nich komparycję.
+        danePisma: await danePismaSprawy(env, row),
       });
     }
 
@@ -213,6 +226,63 @@ export async function handleGetCase(sessionId: string, env: Env, request?: Reque
     return json({ status: row.status });
   } catch (err) {
     console.error("handleGetCase error:", err);
+    return json({ error: "Błąd serwera" }, 500);
+  }
+}
+
+function rownyStaly(a: string, b: string): boolean {
+  if (a.length !== b.length) return false;
+  let roznica = 0;
+  for (let i = 0; i < a.length; i++) roznica |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return roznica === 0;
+}
+
+/**
+ * POST /cases/:id/dane-pisma — klient uzupełnia albo poprawia dane stron po zamówieniu
+ * (strona wyniku). Dostęp jak do wyniku: token sprawy albo sesja właściciela; sama
+ * znajomość identyfikatora nie wystarcza. Puste dane kasują zapis.
+ */
+export async function handleZapiszDanePisma(sessionId: string, request: Request, env: Env): Promise<Response> {
+  try {
+    if (!/^[a-zA-Z0-9_-]{8,128}$/.test(sessionId)) return json({ error: "Nieprawidłowy identyfikator" }, 400);
+    const dlugosc = parseInt(request.headers.get("content-length") || "0", 10);
+    if (dlugosc > 8_192) return json({ error: "Zbyt duże żądanie" }, 413);
+
+    let body: { danePisma?: unknown };
+    try {
+      body = (await request.json()) as { danePisma?: unknown };
+    } catch {
+      return json({ error: "Nieprawidłowy JSON" }, 400);
+    }
+    const dane = walidujDanePisma(body?.danePisma);
+    if (!dane.ok) return json({ error: dane.blad, kod: "nieprawidlowe_dane_pisma", pole: dane.pole }, 400);
+
+    let row = await env.DB.prepare("SELECT id, access_token, user_id FROM cases WHERE stripe_session_id = ?")
+      .bind(sessionId).first<{ id: string; access_token: string | null; user_id: string | null }>();
+    if (!row) {
+      row = await env.DB.prepare("SELECT id, access_token, user_id FROM cases WHERE id = ?")
+        .bind(sessionId).first<{ id: string; access_token: string | null; user_id: string | null }>();
+    }
+    if (!row) return json({ error: "Nie znaleziono sprawy" }, 404);
+
+    const url = new URL(request.url);
+    const podany = url.searchParams.get("token") || request.headers.get("X-Access-Token") || "";
+    let wlasciciel = false;
+    if (row.user_id) {
+      const sesja = await authenticate(request, env.JWT_SECRET);
+      wlasciciel = !!sesja && sesja.sub === row.user_id;
+    }
+    const tokenZgodny = !!row.access_token && rownyStaly(podany, row.access_token);
+    if (!wlasciciel && !tokenZgodny) {
+      return json({ error: podany ? "Nieprawidłowy token" : "Wymagany access token" }, podany ? 403 : 401);
+    }
+
+    const teraz = Date.now();
+    await env.DB.prepare("UPDATE cases SET dane_pisma = ?, dane_pisma_at = ?, updated_at = ? WHERE id = ?")
+      .bind(dane.dane ? JSON.stringify(dane.dane) : null, dane.dane ? teraz : null, teraz, row.id).run();
+    return json({ ok: true, danePisma: dane.dane });
+  } catch (err) {
+    console.error("handleZapiszDanePisma error:", err);
     return json({ error: "Błąd serwera" }, 500);
   }
 }

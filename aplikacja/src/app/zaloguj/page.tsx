@@ -75,11 +75,14 @@ export default function ZalogujPage() {
                 </div>
                 <h1 className="text-2xl font-bold mb-2 font-display">Sprawdź skrzynkę</h1>
                 <p className="text-sm text-[var(--color-text-secondary)] mb-2">
-                  Wysłaliśmy link do logowania na{" "}
-                  <span className="font-semibold text-[var(--color-text-primary)]">{email}</span>.
+                  Jeśli adres{" "}
+                  <span className="font-semibold text-[var(--color-text-primary)]">{email}</span>{" "}
+                  jest powiązany z kontem, wysłaliśmy na niego link do logowania.
                 </p>
                 <p className="text-xs text-[var(--color-text-muted)] mb-6">
-                  Link jest ważny 30 minut i można go użyć tylko raz.
+                  Link jest ważny 30 minut i można go użyć tylko raz. Nie ma wiadomości? Konto
+                  powstaje przy pierwszym zamówieniu albo przez{" "}
+                  <Link href={adresRejestracji} className="underline">rejestrację</Link>.
                 </p>
                 <button
                   type="button"

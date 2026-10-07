@@ -13,7 +13,7 @@ import { sekretZgodny } from "./lib/auth";
 import { handleStatystyki } from "./routes/internal";
 import { handleOmowienieLex, handleCzat } from "./routes/lex-omowienie";
 import { handleSprawy, handlePonow } from "./routes/sprawy";
-import { handleAbandonmentRegister, runAbandonmentFollowup } from "./routes/abandonment";
+import { handleAbandonmentRegister, handleAbandonmentWypisz, runAbandonmentFollowup } from "./routes/abandonment";
 import { handlePlikWewnetrzny } from "./lib/pliki";
 
 export interface Env {
@@ -33,6 +33,7 @@ export interface Env {
   RESEND_API_KEY: string;      // Resend — wysyłka magic linków i newslettera
   JWT_SECRET: string;          // HS256 secret do session JWT (32+ bajtów hex)
   OPERATOR_EMAIL?: string;     // adres alertów o nieudanych analizach (jak w monitoringu)
+  ALERT_EMAIL?: string;        // adres powiadomień obsługi o zwrotach i sporach (domyślnie support@)
 }
 
 const ALLOWED_ORIGINS = [
@@ -60,6 +61,8 @@ const ALLOWED_ORIGINS = [
 const rateBuckets = new Map<string, { count: number; resetAt: number }>();
 const RATE_WINDOW_MS = 60_000;
 const RATE_LIMITS: Record<string, number> = {
+  // Odpytywanie wyniku co 4–10 s przez do 35 min: osobny koszyk, bez licznika trwałego.
+  "GET /cases/": 60,
   "/cases": 10,
   "/files": 20,
   "/analyze/": 5,
@@ -81,7 +84,8 @@ const RATE_LIMITS: Record<string, number> = {
 // Tylko one placa za licznik trwaly.
 const TRASY_KOSZTOWNE = ["/analyze/", "/cases", "/files", "/auth/request-link"];
 
-function wzorzecTrasy(path: string): string {
+function wzorzecTrasy(path: string, metoda = "POST"): string {
+  if (metoda === "GET" && path.startsWith("/cases/")) return "GET /cases/";
   return Object.keys(RATE_LIMITS).find((p) => path.startsWith(p)) ?? "domyslna";
 }
 
@@ -89,8 +93,8 @@ function limitTrasy(wzorzec: string): number {
   return RATE_LIMITS[wzorzec] ?? 30;
 }
 
-function checkRateLimit(ip: string, path: string): boolean {
-  const wzorzec = wzorzecTrasy(path);
+function checkRateLimit(ip: string, path: string, metoda: string): boolean {
+  const wzorzec = wzorzecTrasy(path, metoda);
   const limit = limitTrasy(wzorzec);
   const key = `${ip}:${wzorzec}`;
   const now = Date.now();
@@ -108,8 +112,8 @@ function checkRateLimit(ip: string, path: string): boolean {
  * wygasa i nie trzeba osobnego sprzatania poza cotygodniowym czyszczeniem.
  * Blad bazy nie moze zablokowac klienta — przy niepowodzeniu przepuszczamy.
  */
-async function limitTrwaly(env: Env, ip: string, path: string): Promise<boolean> {
-  const wzorzec = wzorzecTrasy(path);
+async function limitTrwaly(env: Env, ip: string, path: string, metoda: string): Promise<boolean> {
+  const wzorzec = wzorzecTrasy(path, metoda);
   if (!TRASY_KOSZTOWNE.includes(wzorzec)) return false;
   const limit = limitTrasy(wzorzec);
   const okno = Math.floor(Date.now() / RATE_WINDOW_MS);
@@ -210,7 +214,7 @@ export default {
     // Serwer witryny (z sekretem) podaje adres odwiedzającego: limit per osoba, nie per serwer.
     const zSerwera = await sekretZgodny(request, env.WORKER_SECRET);
     const clientIp = (zSerwera && request.headers.get("X-Klient-IP")) || getClientIp(request);
-    if (checkRateLimit(clientIp, path) || await limitTrwaly(env, clientIp, path)) {
+    if (checkRateLimit(clientIp, path, request.method) || await limitTrwaly(env, clientIp, path, request.method)) {
       return new Response(JSON.stringify({ error: "Zbyt wiele zapytań. Spróbuj za chwilę." }), {
         status: 429,
         headers: { ...cors, "Content-Type": "application/json", "Retry-After": "60" },
@@ -336,6 +340,9 @@ export default {
     else if (path === "/abandonment/register" && request.method === "POST") {
       response = await handleAbandonmentRegister(request, env);
     }
+    else if (path === "/abandonment/wypisz" && (request.method === "GET" || request.method === "POST")) {
+      response = await handleAbandonmentWypisz(request, env);
+    }
     // GET/HEAD / — root healthcheck (zapobiega 404 w GSC; X-Robots-Tag i tak ucina indeksację)
     else if (path === "/" && (request.method === "GET" || request.method === "HEAD")) {
       response = new Response(
@@ -414,21 +421,22 @@ export default {
         console.log(`Straznik: sprawa ${wiersz.id} wisi w analyzing — uruchamiam sciezke API`);
         ctx.waitUntil(analyzeCase(wiersz.id, env, true));
       }
+
+      // Przypomnienia o porzuconym zgłoszeniu: raz na dobę, pierwszy przebieg po 09:00 UTC.
+      const czas = new Date(controller.scheduledTime);
+      if (czas.getUTCHours() === 9 && czas.getUTCMinutes() < 15) {
+        try {
+          const recovery = await runAbandonmentFollowup(env);
+          console.log("Abandonment follow-up:", JSON.stringify(recovery));
+        } catch (err) {
+          console.error("Abandonment follow-up failed:", err);
+        }
+      }
       return;
     }
 
     const result = await runScheduledUpdate(env);
     console.log("Scheduled update:", JSON.stringify(result));
-
-    // Abandonment recovery follow-up — odpalane przy tym samym cron triggerze
-    // (raz w tygodniu). Worker nie ma osobnych daily cronów na Free planie,
-    // więc piggybackujemy. ~200 recordów per uruchomienie wystarcza dla MVP.
-    try {
-      const recovery = await runAbandonmentFollowup(env);
-      console.log("Abandonment follow-up:", JSON.stringify(recovery));
-    } catch (err) {
-      console.error("Abandonment follow-up failed:", err);
-    }
 
     // Retencja magic_links (RODO): odsylacze zawieraja adres e-mail. Usuwamy te
     // starsze niz 30 dni — po tym czasie sa juz nieaktualne (TTL najdluzej 24 h).

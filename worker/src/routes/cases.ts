@@ -1,6 +1,7 @@
 import { Env } from "../index";
-import { authenticate } from "../lib/auth";
+import { authenticate, sha256Hex } from "../lib/auth";
 import { kluczePlikow, MAX_PLIKOW, MAX_ROZMIAR_LACZNIE, MAX_ROZMIAR_PLIKU } from "../lib/pliki";
+import { planDozwolony } from "../lib/oferta";
 
 const VALID_CATEGORIES = [
   "pismo-sad", "umowa-podpis", "sprawa-umowa", "rozwod", "windykacja",
@@ -26,6 +27,7 @@ export async function handleCreateCase(request: Request, env: Env): Promise<Resp
       plan?: string;
       addons?: string[];
       fingerprint?: string;
+      zgody?: Record<string, unknown>;
     };
 
     // Walidacja wymaganych pól
@@ -51,6 +53,16 @@ export async function handleCreateCase(request: Request, env: Env): Promise<Resp
     }
     if (body.fileKeys && (!Array.isArray(body.fileKeys) || body.fileKeys.length > 10)) {
       return json({ error: "Za dużo plików" }, 400);
+    }
+    if (body.plan !== undefined && body.plan !== "demo" && !planDozwolony(body.plan)) {
+      return json({ error: "Nieznany pakiet", kod: "nieznany_pakiet" }, 400);
+    }
+    const zgody = odczytajZgody(body.zgody);
+    if (!zgody) {
+      return json({
+        error: "Zaznacz wymagane zgody i oświadczenia przed przejściem do płatności.",
+        kod: "brak_zgod",
+      }, 400);
     }
 
     // Demo przysluguje raz na uzytkownika: blokuje trafienie w adres e-mail albo
@@ -92,9 +104,14 @@ export async function handleCreateCase(request: Request, env: Env): Promise<Resp
     const accessToken = Array.from(tokenBytes).map(b => b.toString(16).padStart(2, "0")).join("");
     const now = Date.now();
 
+    // Dodatki zapisuje dopiero webhook z opłaconej sesji Stripe — wartość od klienta
+    // pozwalała włączyć zakres „z pismem” bez dopłaty.
+    const ipSkrot = ip ? (await sha256Hex(`zgody|${ip}`)).slice(0, 16) : null;
+    const zapisZgod = JSON.stringify({ ...zgody, ip_skrot: ipSkrot, czas: now });
     await env.DB.prepare(`
-      INSERT INTO cases (id, access_token, email, category, subtype, answers, file_keys, plan, addons, status, created_at, updated_at)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?, ?)
+      INSERT INTO cases (id, access_token, email, category, subtype, answers, file_keys, plan, addons, status,
+                         zgody, zgody_wersja, zgody_at, created_at, updated_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?, ?, ?, ?, ?)
     `).bind(
       id,
       accessToken,
@@ -105,7 +122,10 @@ export async function handleCreateCase(request: Request, env: Env): Promise<Resp
       // Klucze plików dopisuje wyłącznie /files — klient nie wskazuje obiektów R2.
       "[]",
       body.plan || "basic",
-      JSON.stringify(body.addons || []),
+      "[]",
+      zapisZgod,
+      zgody.wersja,
+      now,
       now,
       now
     ).run();
@@ -308,6 +328,36 @@ function komunikatBledu(wynik: unknown): string {
   } catch {
     return KOMUNIKAT_BLEDU;
   }
+}
+
+const WYMAGANE_ZGODY = ["regulamin", "owu", "rodo", "zadanieSwiadczenia", "utrataOdstapienia"] as const;
+
+interface Zgody {
+  regulamin: true;
+  owu: true;
+  rodo: true;
+  zadanieSwiadczenia: true;
+  utrataOdstapienia: true;
+  newsletter: boolean;
+  wersja: string;
+}
+
+// Zgody z formularza zamówienia (art. 38 pkt 13 u.p.k., Regulamin § 11): każda
+// wymagana musi być jawnie true, wersja dokumentów w formacie nazwa:RRRR-MM-DD;…
+function odczytajZgody(z: Record<string, unknown> | undefined): Zgody | null {
+  if (!z || typeof z !== "object") return null;
+  for (const k of WYMAGANE_ZGODY) if (z[k] !== true) return null;
+  const wersja = typeof z.wersja === "string" ? z.wersja : "";
+  if (!/^[a-z-]+:\d{4}-\d{2}-\d{2}(;[a-z-]+:\d{4}-\d{2}-\d{2}){0,9}$/.test(wersja)) return null;
+  return {
+    regulamin: true,
+    owu: true,
+    rodo: true,
+    zadanieSwiadczenia: true,
+    utrataOdstapienia: true,
+    newsletter: z.newsletter === true,
+    wersja,
+  };
 }
 
 function json(data: unknown, status = 200): Response {

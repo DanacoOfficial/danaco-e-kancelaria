@@ -57,7 +57,7 @@ Ceny podawane na Platformie są cenami brutto, chyba że wyraźnie wskazano inac
 `,
 
   "cookies": `# POLITYKA COOKIES PLATFORMY e-kancelaria.app
-Obowiązuje od: 12.04.2026 r.
+Obowiązuje od: 07.10.2026 r.
 
 ## § 1. Postanowienia ogólne
 
@@ -117,14 +117,15 @@ Obowiązuje od: 12.04.2026 r.
 1. Cookies funkcjonalne, analityczne, statystyczne lub marketingowe mogą być stosowane wyłącznie w zakresie zgodnym z obowiązującymi przepisami prawa.
 2. Jeżeli przepisy prawa wymagają uzyskania zgody na stosowanie danej kategorii cookies, Operator korzysta z takich plików dopiero po uzyskaniu zgody użytkownika.
 3. Brak wyrażenia zgody na cookies inne niż niezbędne nie powinien uniemożliwiać korzystania z podstawowych funkcji Platformy, z zastrzeżeniem że niektóre funkcje dodatkowe mogą działać w sposób ograniczony.
-4. Użytkownik może w każdej chwili zmienić swoje preferencje dotyczące cookies, w szczególności za pomocą ustawień banera zgód, jeżeli został wdrożony, albo za pomocą ustawień przeglądarki internetowej.
+4. Użytkownik może w każdej chwili zmienić swoje preferencje dotyczące cookies, w szczególności za pomocą paska zgody wyświetlanego na Platformie (wybór zapisywany jest w pliku \`cookie_consent\` na 12 miesięcy) albo za pomocą ustawień przeglądarki internetowej.
+5. Po wyrażeniu zgody na cookies analityczne Platforma zapisuje własne zdarzenia statystyczne formularza zgłoszenia w bazie Operatora w Cloudflare, bez adresu e-mail i treści zgłoszenia, z losowym identyfikatorem w pamięci sesji przeglądarki (sessionStorage), usuwanym po zamknięciu karty.
 
 ## § 7. Narzędzia podmiotów trzecich
 
 1. Platforma może wykorzystywać narzędzia dostarczane przez podmioty trzecie, które zapisują lub odczytują cookies albo korzystają z podobnych technologii.
 2. W zależności od rzeczywistego stosu technologicznego Platforma może korzystać w szczególności z narzędzi takich jak:
    - a) Stripe — obsługa płatności;
-   - b) Google Analytics, Matomo, Plausible lub inne narzędzia analityczne;
+   - b) narzędzia analityczne podmiotów trzecich (np. Google Analytics) — obecnie nie są włączone; ich włączenie zostanie poprzedzone aktualizacją niniejszej Polityki i będzie wymagało zgody w pasku zgody;
    - c) Cloudflare, reCAPTCHA lub inne narzędzia bezpieczeństwa i ochrony antyspamowej;
    - d) narzędzia marketingowe lub reklamowe, jeżeli zostały wdrożone.
 3. Zakres danych zbieranych przez te narzędzia oraz cele ich przetwarzania zależą od rzeczywistej konfiguracji Platformy oraz polityk prywatności dostawców tych narzędzi.
@@ -1942,7 +1943,7 @@ Obowiązuje od: 12.04.2026 r.
 `,
 
   "prywatnosc": `# POLITYKA PRYWATNOŚCI PLATFORMY e-kancelaria.app
-Obowiązuje od: 12.04.2026 r.
+Obowiązuje od: 07.10.2026 r.
 
 ## § 1. Postanowienia ogólne
 
@@ -2046,7 +2047,9 @@ Obowiązuje od: 12.04.2026 r.
    - b) dane księgowe i podatkowe — przez okres wymagany przez przepisy prawa;
    - c) dane przetwarzane dla celów marketingowych na podstawie prawnie uzasadnionego interesu — do czasu wniesienia skutecznego sprzeciwu;
    - d) dane przetwarzane na podstawie zgody — do czasu jej wycofania, chyba że wcześniej odpadnie cel przetwarzania;
-   - e) dane techniczne, logi i dane bezpieczeństwa — przez okres uzasadniony potrzebami bezpieczeństwa, diagnostyki i rozliczalności.
+   - e) dane techniczne, logi i dane bezpieczeństwa — przez okres uzasadniony potrzebami bezpieczeństwa, diagnostyki i rozliczalności;
+   - f) adres e-mail zapisany na potrzeby przypomnienia o niedokończonym zgłoszeniu — do wysłania jednego przypomnienia, rezygnacji z niego albo zakupu, najdłużej 30 dni;
+   - g) odsyłacze logowania i potwierdzenia adresu — 30 dni; dziennik wysyłki wiadomości e-mail — 90 dni.
 3. Administrator może przechowywać dane dłużej, jeżeli jest to konieczne do ustalenia, dochodzenia lub obrony roszczeń albo wykonania obowiązków wynikających z prawa.
 4. Po upływie właściwego okresu dane są usuwane albo poddawane anonimizacji, chyba że dalsze przechowywanie jest dopuszczalne przez prawo.
 
@@ -2088,9 +2091,10 @@ Obowiązuje od: 12.04.2026 r.
 3. Zakres wykorzystywanych cookies, czas ich działania oraz podmioty trzecie, które mogą uzyskiwać do nich dostęp, zależą od aktualnej konfiguracji Platformy i narzędzi zewnętrznych wdrożonych przez Administratora.
 4. Cookies niezbędne mogą być stosowane bez odrębnej zgody, jeżeli są konieczne do świadczenia usługi społeczeństwa informacyjnego żądanej przez użytkownika.
 5. Cookies analityczne, statystyczne, preferencyjne lub marketingowe, które nie są niezbędne, powinny być wykorzystywane po uzyskaniu odpowiedniej zgody użytkownika, jeżeli przepisy tego wymagają.
-6. Użytkownik może zarządzać cookies za pomocą ustawień przeglądarki oraz za pomocą mechanizmu zarządzania zgodami dostępnego na Platformie, o ile został wdrożony.
+6. Użytkownik może zarządzać cookies za pomocą ustawień przeglądarki oraz za pomocą paska zgody wyświetlanego na Platformie; wybór zapisywany jest w pliku cookie \`cookie_consent\` na 12 miesięcy.
 7. Ograniczenie stosowania cookies może wpływać na niektóre funkcjonalności Platformy.
-8. Administrator rekomenduje wdrożenie banera zgód cookies z możliwością granularnego wyboru kategorii plików, jeżeli Platforma używa cookies innych niż niezbędne.
+8. Po wyrażeniu zgody na cookies analityczne Platforma zapisuje własne zdarzenia statystyczne formularza zgłoszenia (np. przejście do kolejnego kroku, rozpoczęcie płatności) w bazie Administratora w Cloudflare. Zdarzenia nie zawierają adresu e-mail ani treści zgłoszenia; łączy je losowy identyfikator przechowywany w pamięci sesji przeglądarki (sessionStorage), usuwany po zamknięciu karty. Bez zgody zdarzenia nie są wysyłane.
+9. Formularz zgłoszenia przechowuje wpisane odpowiedzi i adres e-mail w pamięci sesji przeglądarki (sessionStorage) do 24 godzin, aby nie zginęły przy odświeżeniu strony; dane te nie opuszczają urządzenia do chwili złożenia zgłoszenia.
 
 ## § 14. Narzędzia zewnętrzne i integracje
 
@@ -2106,10 +2110,10 @@ Obowiązuje od: 12.04.2026 r.
    - a) Stripe Payments Europe, Ltd. — obsługa płatności;
    - b) Cloudflare, Inc. — ochrona ruchu, sieć dostarczania treści, warstwa API oraz przechowywanie zgłoszeń i załączników;
    - c) OVH SAS — hosting serwerów Platformy na terenie Unii Europejskiej;
-   - d) Anthropic PBC (Stany Zjednoczone) — wykonanie analizy prawnej na podstawie treści zgłoszenia i załączonych dokumentów; przekazanie danych poza Europejski Obszar Gospodarczy odbywa się na podstawie standardowych klauzul umownych;
-   - e) Resend (Plus Five Five, Inc.) — wysyłka wiadomości transakcyjnych;
-   - f) Google Ireland Ltd. / Google LLC (Google Analytics 4) — pomiar ruchu i skuteczności; narzędzie działa wyłącznie po wyrażeniu zgody na pliki cookies, a dane mogą być przekazywane do Stanów Zjednoczonych na podstawie decyzji o adekwatności (Data Privacy Framework) oraz standardowych klauzul umownych.
-   Treść zgłoszenia oraz załączone dokumenty są przekazywane podmiotowi wskazanemu w lit. d) wyłącznie w celu wykonania zamówionej analizy. Dane nie służą uczeniu modeli.
+   - d) Anthropic PBC (Stany Zjednoczone) — model językowy Claude, z którego korzysta program Claude Code uruchamiany na serwerze Administratora w ramach subskrypcji Claude wykupionej przez Administratora (bez korzystania z interfejsu programistycznego API); do Anthropic trafia treść zgłoszenia sprawy oraz pytania kierowane do asystenta na Platformie, a dane są przekazywane do Stanów Zjednoczonych na zasadach określonych w warunkach tej usługi;
+   - e) Resend (Plus Five Five, Inc.) — wysyłka wiadomości transakcyjnych.
+   Treść zgłoszenia jest przekazywana podmiotowi wskazanemu w lit. d) wyłącznie w celu przygotowania zamówionej analizy albo odpowiedzi asystenta.
+   Platforma nie korzysta z Google Analytics ani z innych zewnętrznych narzędzi analitycznych lub reklamowych; pomiar statystyczny opisuje § 13 ust. 8. Włączenie takiego narzędzia zostanie poprzedzone aktualizacją niniejszej Polityki.
 4. Jeżeli na Platformie osadzane są treści lub skrypty podmiotów trzecich, użytkownik powinien liczyć się z tym, że podmioty te mogą otrzymywać określone dane techniczne, w tym adres IP, informacje o przeglądarce lub aktywności w serwisie.
 
 ## § 15. Dane zawarte w dokumentach i opisach spraw

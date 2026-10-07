@@ -171,25 +171,22 @@ export function templateSignupVerify(email: string, link: string): { subject: st
 export function templateAbandonmentRecovery(
   email: string,
   resumeUrl: string,
-  caseLabel?: string,
+  caseLabel: string | undefined,
+  wypiszUrl: string,
 ): { subject: string; html: string } {
   const subjectSuffix = caseLabel ? ` (${caseLabel})` : "";
   return {
-    subject: `Wróć do swojego zgłoszenia${subjectSuffix} — masz je w 2 klikach`,
+    subject: `Wróć do swojego zgłoszenia${subjectSuffix}`,
     html: layout({
-      preheader: "Zapisaliśmy Twoje odpowiedzi — możesz dokończyć w kilka minut.",
+      preheader: "Zgłoszenie na e-kancelaria.app nie zostało dokończone.",
       title: "Twoje zgłoszenie wciąż czeka",
       body: `<p>Cześć,</p>
-<p>Zgłoszenie sprawy ${caseLabel ? `o ${caseLabel}` : "prawnej"} rozpoczęte na e-kancelaria.app nie zostało dokończone.</p>
-<p><strong>Dobra wiadomość:</strong> odpowiedzi są zapisane — wystarczy kilka minut, żeby dokończyć zgłoszenie i otrzymać analizę.</p>
-<p>Jeśli coś było niejasne lub masz pytania:</p>
-<ul style="margin:8px 0 16px;padding-left:20px;">
-  <li>Napisz: <a href="mailto:support@e-kancelaria.app" style="color:${BRAND_PRIMARY};">support@e-kancelaria.app</a></li>
-  <li>Odpowiemy na pytania o pakiety i przebieg analizy</li>
-</ul>`,
+<p>Zgłoszenie sprawy ${caseLabel ? `o ${caseLabel}` : "prawnej"} rozpoczęte na e-kancelaria.app nie zostało dokończone. Przypominamy, bo w formularzu zaznaczono zgodę na jedno przypomnienie na adres ${esc(email)}.</p>
+<p>Odpowiedzi z formularza nie są przechowywane na serwerze, dlatego po otwarciu odsyłacza trzeba je podać ponownie.</p>
+<p>Pytania o pakiety i przebieg analizy: <a href="mailto:support@e-kancelaria.app" style="color:${BRAND_PRIMARY};">support@e-kancelaria.app</a>.</p>`,
       ctaLabel: "Dokończ zgłoszenie",
       ctaHref: resumeUrl,
-      footerNote: "Otrzymujesz tę wiadomość, bo ten adres został podany w formularzu zgłoszenia. To jednorazowe przypomnienie — nie wyślemy kolejnych bez Twojej aktywności.",
+      footerNote: `To jednorazowe przypomnienie — kolejnych nie wyślemy. <a href="${wypiszUrl}" style="color:${BRAND_PRIMARY};">Usuń mój adres z przypomnień</a>.`,
     }),
   };
 }
@@ -206,6 +203,74 @@ export function templateNewsletterWelcome(email: string, unsubscribeUrl: string)
 <p>Będziemy pisać rzadko i tylko wtedy, gdy mamy coś konkretnego: nowy poradnik na e-kancelaria.app albo zmianę w prawie, która dotyczy spraw obsługiwanych na platformie.</p>
 <p>Bez spamu i bez reklam cudzych produktów. Wypisać się można jednym kliknięciem z każdej wiadomości.</p>`,
       footerNote: `Nie chcesz newslettera? <a href="${unsubscribeUrl}" style="color:${BRAND_PRIMARY};">Wypisz się tutaj</a>.`,
+    }),
+  };
+}
+
+// ─── ZAMÓWIENIE I OBSŁUGA ──────────────────────────────────────────────
+
+function esc(v: unknown): string {
+  return String(v ?? "").replace(/[&<>"']/g, (z) => (
+    { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[z] as string
+  ));
+}
+
+export interface DanePotwierdzenia {
+  sprawaId: string;
+  plan: string;
+  kwotaGr: number | null;
+  zgodyAt: number | null;
+  wersjaDokumentow: string | null;
+  linkWyniku: string;
+}
+
+export function templatePotwierdzenieZamowienia(
+  email: string,
+  d: DanePotwierdzenia,
+): { subject: string; html: string } {
+  const kwota = d.kwotaGr != null ? `${(d.kwotaGr / 100).toFixed(2).replace(".", ",")} zł` : "—";
+  const czas = d.zgodyAt
+    ? new Date(d.zgodyAt).toLocaleString("pl-PL", { timeZone: "Europe/Warsaw" })
+    : "—";
+  return {
+    subject: `Potwierdzenie zamówienia ${d.sprawaId.slice(0, 8)} — e-kancelaria.app`,
+    html: layout({
+      preheader: "Potwierdzenie zawarcia umowy i złożonych oświadczeń.",
+      title: "Potwierdzenie zamówienia",
+      body: `<p>Dziękujemy za zamówienie. Płatność została przyjęta, analiza sprawy rozpoczęła się.</p>
+<table role="presentation" cellpadding="0" cellspacing="0" style="font-size:14px;margin:8px 0 16px;">
+<tr><td style="padding:2px 12px 2px 0;color:${TEXT_MUTED};">Numer sprawy</td><td>${esc(d.sprawaId)}</td></tr>
+<tr><td style="padding:2px 12px 2px 0;color:${TEXT_MUTED};">Pakiet</td><td>${esc(d.plan)}</td></tr>
+<tr><td style="padding:2px 12px 2px 0;color:${TEXT_MUTED};">Kwota</td><td>${esc(kwota)}</td></tr>
+<tr><td style="padding:2px 12px 2px 0;color:${TEXT_MUTED};">Adres</td><td>${esc(email)}</td></tr>
+</table>
+<p><strong>Oświadczenia złożone w formularzu zamówienia</strong> (${esc(czas)}, wersja dokumentów: ${esc(d.wersjaDokumentow ?? "—")}):</p>
+<ul style="margin:8px 0 16px;padding-left:20px;">
+<li>akceptacja Regulaminu i Ogólnych Warunków Umowy oraz zapoznanie się z Klauzulą RODO;</li>
+<li>żądanie rozpoczęcia świadczenia (przygotowania i dostarczenia analizy) przed upływem 14-dniowego terminu do odstąpienia od umowy;</li>
+<li>przyjęcie do wiadomości, że po pełnym wykonaniu świadczenia, czyli udostępnieniu wyniku analizy, prawo odstąpienia od umowy wygasa.</li>
+</ul>
+<p>Regulamin, OWU i wzór formularza odstąpienia: <a href="https://e-kancelaria.app/regulamin" style="color:${BRAND_PRIMARY};">regulamin</a>, <a href="https://e-kancelaria.app/owu" style="color:${BRAND_PRIMARY};">OWU</a>, <a href="https://e-kancelaria.app/odstapienie-od-umowy" style="color:${BRAND_PRIMARY};">odstąpienie od umowy</a>.</p>`,
+      ctaLabel: "Status i wynik sprawy",
+      ctaHref: d.linkWyniku,
+      footerNote: "Wiadomość stanowi potwierdzenie zawarcia umowy na trwałym nośniku. Zachowaj ją.",
+    }),
+  };
+}
+
+export function templateAlertOperatora(
+  temat: string,
+  szczegoly: Record<string, unknown>,
+): { subject: string; html: string } {
+  const wiersze = Object.entries(szczegoly)
+    .map(([k, v]) => `<tr><td style="padding:2px 12px 2px 0;color:${TEXT_MUTED};">${esc(k)}</td><td>${esc(v)}</td></tr>`)
+    .join("");
+  return {
+    subject: `[e-kancelaria] ${temat}`,
+    html: layout({
+      title: esc(temat),
+      body: `<table role="presentation" cellpadding="0" cellspacing="0" style="font-size:14px;">${wiersze}</table>`,
+      footerNote: "Wiadomość automatyczna Workera lexai-worker (obsługa płatności).",
     }),
   };
 }

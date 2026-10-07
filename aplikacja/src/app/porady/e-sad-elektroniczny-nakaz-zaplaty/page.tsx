@@ -126,7 +126,7 @@ const faqSchema = {
       name: "Ile mam czasu na sprzeciw od nakazu z e-Sądu?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "14 dni od doręczenia nakazu zapłaty (art. 505(36) § 1 KPC). Termin biegnie od dnia skutecznego doręczenia — również wtedy, gdy listonosz zostawił drugie awizo, a przesyłka nie została odebrana (tzw. fikcja doręczenia z art. 139 KPC). Sprzeciw wnosi się na piśmie do Sądu Rejonowego Lublin-Zachód w Lublinie, VI Wydziału Cywilnego.",
+        text: "Dwa tygodnie od doręczenia nakazu zapłaty (art. 480(2) § 2 pkt 1 w zw. z art. 505(28) § 1 KPC). Termin biegnie od dnia skutecznego doręczenia — również wtedy, gdy listonosz zostawił drugie awizo, a przesyłka nie została odebrana (tzw. fikcja doręczenia z art. 139 KPC, w EPU z zastrzeżeniem art. 505(34) KPC). Sprzeciw wnosi się do Sądu Rejonowego Lublin-Zachód w Lublinie, VI Wydziału Cywilnego — na piśmie albo przez system e-Sądu.",
       },
     },
     {
@@ -134,7 +134,7 @@ const faqSchema = {
       name: "Czy sprzeciw od e-nakazu jest płatny?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Nie. Zgodnie z art. 19 ust. 2 pkt 1 ustawy o kosztach sądowych w sprawach cywilnych sprzeciw od nakazu zapłaty wydanego w EPU jest dla pozwanego wolny od opłaty sądowej. Nie musisz też uzasadniać go merytorycznie — wystarczy samo oświadczenie, że zaskarżasz nakaz. Po wniesieniu sprzeciwu nakaz traci moc w całości.",
+        text: "Nie. Zgodnie z art. 19 ust. 2 pkt 1 ustawy o kosztach sądowych w sprawach cywilnych sprzeciw od nakazu zapłaty wydanego w EPU jest dla pozwanego wolny od opłaty sądowej. Nie musisz też uzasadniać go merytorycznie — wystarczy samo oświadczenie, że zaskarżasz nakaz. Po wniesieniu sprzeciwu nakaz traci moc w zaskarżonej części (art. 505 § 2 KPC).",
       },
     },
     {
@@ -142,7 +142,7 @@ const faqSchema = {
       name: "Co się dzieje po wniesieniu sprzeciwu?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "W myśl art. 505(36) § 1 KPC nakaz zapłaty traci moc w całości, a sprawa zostaje przekazana do sądu właściwego ogólnie — zwykle sądu rejonowego miejsca zamieszkania pozwanego. Powód musi tam uiścić 5% opłaty od wartości przedmiotu sporu (w EPU była to 1,25%), uzupełnić pozew o dowody i wnioski. Jeśli tego nie zrobi w terminie — sąd umorzy postępowanie.",
+        text: "Nakaz zapłaty traci moc w zaskarżonej części (art. 505 § 2 KPC), a e-Sąd umarza postępowanie w tym zakresie (art. 505(36) KPC). Sprawa nie jest przekazywana innemu sądowi. Jeśli powód chce dalej dochodzić roszczenia, musi wnieść nowy pozew w zwykłym trybie — zwykle do sądu miejsca zamieszkania pozwanego — z dowodami i pełną opłatą. Gdy zrobi to w ciągu trzech miesięcy od umorzenia, skutki wniesienia pozwu (m.in. przerwa biegu przedawnienia) liczą się od dnia pozwu w EPU (art. 505(37) § 2 KPC).",
       },
     },
     {
@@ -150,7 +150,7 @@ const faqSchema = {
       name: "Co jeśli minął już termin 14 dni?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Możesz złożyć wniosek o przywrócenie terminu (art. 168 KPC) — masz na to 7 dni od ustania przeszkody, która uniemożliwiła dochowanie terminu. Musisz uprawdopodobnić, że uchybienie terminowi nastąpiło bez Twojej winy (np. choroba, pobyt za granicą, pomylenie adresów). W razie egzekucji komorniczej można również wnieść powództwo przeciwegzekucyjne z art. 840 KPC.",
+        text: "Termin można przywrócić: złóż wniosek o przywrócenie terminu (art. 168 i 169 KPC) razem ze sprzeciwem — masz na to tydzień od ustania przeszkody, która uniemożliwiła dochowanie terminu. Musisz uprawdopodobnić, że uchybienie terminowi nastąpiło bez Twojej winy (np. choroba, pobyt za granicą, pomylenie adresów). W razie egzekucji komorniczej można również wnieść powództwo przeciwegzekucyjne z art. 840 KPC.",
       },
     },
   ],
@@ -390,8 +390,8 @@ export default function ESadElektronicznyNakazZaplatyPage() {
                         desc: "EPU nie obejmuje żądań niepieniężnych, o ustalenie, o ukształtowanie ani alimentacyjnych.",
                       },
                       {
-                        label: "Wartość przedmiotu sporu do 100 000 zł",
-                        desc: "Od 7 lutego 2020 r. (po nowelizacji KPC) próg ten jest twardą granicą właściwości EPU.",
+                        label: "Doręczenie w kraju",
+                        desc: "Nakazu nie wydaje się, jeżeli doręczenie pozwanemu miałoby nastąpić za granicą (art. 505(28) § 2 KPC). Wartość przedmiotu sporu nie ma w EPU górnej granicy.",
                       },
                       {
                         label: "Roszczenia nie starsze niż 3 lata",
@@ -817,11 +817,12 @@ export default function ESadElektronicznyNakazZaplatyPage() {
                     style={{ color: "var(--color-text-secondary)" }}
                   >
                     Sprzeciw to najważniejszy instrument obronny pozwanego w EPU.
-                    Zgodnie z art. 505(36) § 1 KPC <strong>termin na wniesienie
-                    sprzeciwu to dwa tygodnie od doręczenia nakazu</strong>. Jest
-                    to termin ustawowy, nieprzywracalny w trybie zwykłym — upływ
-                    14 dni oznacza prawomocność nakazu i otwiera drogę do
-                    egzekucji.
+                    Zgodnie z art. 480(2) § 2 pkt 1 KPC (stosowanym w EPU na
+                    podstawie art. 505(28) § 1) <strong>termin na wniesienie
+                    sprzeciwu to dwa tygodnie od doręczenia nakazu</strong>. To
+                    termin ustawowy — jego upływ oznacza prawomocność nakazu
+                    i otwiera drogę do egzekucji. Termin uchybiony bez winy
+                    pozwanego można przywrócić na wniosek (art. 168 KPC).
                   </p>
                   <p
                     className="text-base leading-relaxed mb-4"
@@ -840,12 +841,12 @@ export default function ESadElektronicznyNakazZaplatyPage() {
                         desc: "Wystarczy oświadczenie, że zaskarżasz nakaz w całości (lub w części) — bez przytaczania argumentów. Nie musisz powoływać dowodów ani zarzutów.",
                       },
                       {
-                        label: "Nie wnosi się elektronicznie, tylko papierowo",
-                        desc: "Pozwany — odmiennie niż powód — składa sprzeciw w zwykłej formie pisemnej. Listem poleconym na adres: Sąd Rejonowy Lublin-Zachód w Lublinie, VI Wydział Cywilny, ul. Boczna Lubomelskiej 13, 20-070 Lublin.",
+                        label: "Na papierze albo przez e-Sąd",
+                        desc: "Pozwany — odmiennie niż powód — może złożyć sprzeciw w zwykłej formie pisemnej, np. listem poleconym na adres: Sąd Rejonowy Lublin-Zachód w Lublinie, VI Wydział Cywilny, ul. Boczna Lubomelskiej 13, 20-070 Lublin, albo przez system e-Sądu. Kto raz wybierze drogę elektroniczną, dalsze pisma wnosi już tylko nią (art. 505(31) § 2 KPC).",
                       },
                       {
                         label: "Odpis dla strony przeciwnej",
-                        desc: "Dołącz jeden odpis sprzeciwu dla powoda. Sąd sam mu go prześle po uchyleniu nakazu.",
+                        desc: "Przy sprzeciwie papierowym dołącz jeden odpis dla powoda.",
                       },
                     ].map((item, i) => (
                       <li
@@ -895,10 +896,9 @@ export default function ESadElektronicznyNakazZaplatyPage() {
                     <strong>Przykład.</strong> Pani Dorota z Wrocławia, po
                     otrzymaniu nakazu, napisała na kartce formatu A4: „Ja,
                     [dane], pozwana w sprawie o sygn. Nc-e 12345/26, wnoszę
-                    sprzeciw od nakazu zapłaty z dnia [data] w całości. Wnoszę
-                    o przekazanie sprawy do sądu właściwego ogólnie.” Data,
-                    podpis, list polecony do Lublina. To wszystko. Cztery dni
-                    później nakaz stracił moc.
+                    sprzeciw od nakazu zapłaty z dnia [data] w całości.” Data,
+                    podpis, list polecony do Lublina. To wszystko — nakaz
+                    stracił moc, a e-Sąd umorzył postępowanie.
                   </p>
                 </section>
 
@@ -917,38 +917,41 @@ export default function ESadElektronicznyNakazZaplatyPage() {
                     className="text-base leading-relaxed mb-4"
                     style={{ color: "var(--color-text-secondary)" }}
                   >
-                    W myśl art. 505(36) § 1 KPC prawidłowo wniesiony sprzeciw
-                    powoduje, że <strong>nakaz zapłaty traci moc w całości</strong>
-                    {" "}— i to z automatu, bez osobnej decyzji sądu. Sąd
-                    Lublin-Zachód przekazuje następnie akta sądowi właściwemu
-                    ogólnie dla pozwanego, którym co do zasady jest sąd
-                    rejonowy miejsca zamieszkania pozwanego (art. 27 KPC).
+                    Wniesienie sprzeciwu powoduje, że <strong>nakaz zapłaty traci
+                    moc w zaskarżonej części</strong> (art. 505 § 2 KPC), a Sąd
+                    Lublin-Zachód <strong>umarza postępowanie</strong> w tym
+                    zakresie (art. 505(36) KPC). Akta nie są przekazywane innemu
+                    sądowi — każda ze stron ponosi własne koszty tego etapu
+                    (art. 505(37) § 1 KPC).
                   </p>
                   <p
                     className="text-base leading-relaxed mb-4"
                     style={{ color: "var(--color-text-secondary)" }}
                   >
-                    Dalsze postępowanie toczy się już w zwykłym trybie —
-                    z rozprawą, pełnym postępowaniem dowodowym, załącznikami.
-                    Dla powoda to z kolei seria istotnych obowiązków:
+                    Jeśli powód chce dalej dochodzić roszczenia, musi wnieść nowy
+                    pozew w zwykłym trybie, co do zasady do sądu właściwego dla
+                    miejsca zamieszkania pozwanego (art. 27 KPC). Gdy zrobi to
+                    w ciągu trzech miesięcy od umorzenia, skutki wniesienia
+                    pozwu liczą się od dnia pozwu w EPU (art. 505(37) § 2 KPC).
+                    Dla powoda to seria istotnych obowiązków:
                   </p>
                   <ul className="space-y-2.5 mb-5">
                     {[
                       {
-                        label: "Dopłata opłaty sądowej",
-                        desc: "Z 1,25% w EPU do 5% WPS w trybie zwykłym — różnica obciąża powoda i często go odstręcza.",
+                        label: "Pełna opłata sądowa",
+                        desc: "Nowy pozew w zwykłym trybie podlega pełnej opłacie, a nie jej czwartej części jak w EPU — to często odstręcza powoda.",
                       },
                       {
-                        label: "Uzupełnienie pozwu",
-                        desc: "W terminie zakreślonym przez sąd (zwykle 14 dni) powód musi dostarczyć umowę, faktury, dowody nadania wezwań, wyciągi z ksiąg rachunkowych — pełne postępowanie dowodowe.",
+                        label: "Dowody od początku",
+                        desc: "Do nowego pozwu powód musi dołączyć umowę, faktury, dowody nadania wezwań, wyciągi z ksiąg rachunkowych — pełne postępowanie dowodowe.",
                       },
                       {
-                        label: "Skutek braku uzupełnienia",
-                        desc: "Jeśli powód nie dopłaci opłaty lub nie uzupełni pozwu — sąd umorzy postępowanie. To częsty finał spraw windykacyjnych, gdy pozwany wniesie sprzeciw.",
+                        label: "Brak nowego pozwu",
+                        desc: "Jeśli powód nie wniesie nowego pozwu, sprawa kończy się na umorzeniu w e-Sądzie. To częsty finał spraw windykacyjnych, gdy pozwany wniesie sprzeciw.",
                       },
                       {
-                        label: "Możliwość cofnięcia pozwu",
-                        desc: "Wielu windykatorów cofa pozew jeszcze przed rozprawą, gdy zobaczą, że pozwany się broni. Opłaca im się skupić na dłużnikach, którzy sprzeciwu nie wnoszą.",
+                        label: "Rachunek opłacalności",
+                        desc: "Wielu windykatorów rezygnuje z nowego pozwu, gdy widzą, że pozwany się broni. Opłaca im się skupić na dłużnikach, którzy sprzeciwu nie wnoszą.",
                       },
                     ].map((item, i) => (
                       <li
@@ -1037,8 +1040,8 @@ export default function ESadElektronicznyNakazZaplatyPage() {
                     Od 9 lipca 2018 r. sąd z urzędu bada przedawnienie w
                     sprawach przeciwko konsumentom (art. 117 § 2(1) KC) — ale w
                     EPU sąd nie ma dostępu do dokumentów, z których wynikałaby
-                    data wymagalności. Dopiero po sprzeciwie i przekazaniu
-                    sprawy do sądu właściwego zarzut przedawnienia zaczyna
+                    data wymagalności. Dopiero w postępowaniu z nowego pozwu,
+                    po sprzeciwie i umorzeniu EPU, zarzut przedawnienia zaczyna
                     działać w pełnej sile. Potwierdziła to m.in.{" "}
                     <strong>uchwała SN z 25 września 2019 r., III CZP 45/19</strong>,
                     w której Sąd Najwyższy przesądził, że w EPU powód nie może
@@ -1114,7 +1117,7 @@ export default function ESadElektronicznyNakazZaplatyPage() {
                       {
                         num: "04",
                         title: "Wyślij listem poleconym za potwierdzeniem",
-                        desc: "Adres: Sąd Rejonowy Lublin-Zachód w Lublinie, VI Wydział Cywilny, ul. Boczna Lubomelskiej 13, 20-070 Lublin. Liczy się data nadania w placówce Poczty Polskiej lub innego operatora publicznego (art. 165 § 2 KPC). Możesz też złożyć osobiście w biurze podawczym każdego sądu rejonowego.",
+                        desc: "Adres: Sąd Rejonowy Lublin-Zachód w Lublinie, VI Wydział Cywilny, ul. Boczna Lubomelskiej 13, 20-070 Lublin. Datą wniesienia jest data nadania tylko w placówce operatora wyznaczonego, czyli Poczty Polskiej (art. 165 § 2 KPC) — list nadany u innego przewoźnika liczy się dopiero z dniem dotarcia do sądu. Możesz też złożyć sprzeciw osobiście w biurze podawczym tego sądu albo przez system e-Sądu.",
                       },
                       {
                         num: "05",
@@ -1124,12 +1127,12 @@ export default function ESadElektronicznyNakazZaplatyPage() {
                       {
                         num: "06",
                         title: "Zbieraj dowody i dokumentację",
-                        desc: "Teraz masz czas, żeby poszukać: umów z pierwotnym wierzycielem, dowodów wpłat, korespondencji reklamacyjnej, zaświadczeń o spłacie, ewentualnych ugod. Po przekazaniu sprawy do sądu rejonowego będziesz potrzebował tego do pełnej obrony merytorycznej.",
+                        desc: "Teraz masz czas, żeby poszukać: umów z pierwotnym wierzycielem, dowodów wpłat, korespondencji reklamacyjnej, zaświadczeń o spłacie, ewentualnych ugód. Jeśli powód wniesie nowy pozew w zwykłym trybie, będziesz potrzebował tego do pełnej obrony merytorycznej.",
                       },
                       {
                         num: "07",
                         title: "Przygotuj się na postępowanie w sądzie",
-                        desc: "Po przekazaniu sprawy sąd wezwie Cię do złożenia odpowiedzi na pozew, w której sformułujesz zarzuty: przedawnienie, brak legitymacji, wady cesji, brak dowodów. Rozważ pomoc prawnika — na tym etapie stawka jest wysoka.",
+                        desc: "Jeśli powód wniesie nowy pozew, sąd doręczy Ci go i wezwie do złożenia odpowiedzi na pozew, w której sformułujesz zarzuty: przedawnienie, brak legitymacji, wady cesji, brak dowodów. Rozważ pomoc prawnika — na tym etapie stawka jest wysoka.",
                       },
                     ].map((step) => (
                       <div
@@ -1186,9 +1189,9 @@ export default function ESadElektronicznyNakazZaplatyPage() {
                     className="text-base leading-relaxed mb-4"
                     style={{ color: "var(--color-text-secondary)" }}
                   >
-                    Sam sprzeciw uchyla nakaz, ale nie kończy sprawy. Po
-                    przekazaniu akt do sądu właściwego musisz sformułować
-                    konkretne zarzuty. Oto cztery najczęściej skuteczne:
+                    Sprzeciw pozbawia nakaz mocy, ale nie przesądza sporu. Jeśli
+                    powód wniesie nowy pozew w zwykłym trybie, musisz w nim
+                    sformułować konkretne zarzuty. Oto cztery najczęściej skuteczne:
                   </p>
                   <ul className="space-y-2.5 mb-5">
                     {[
@@ -1283,10 +1286,10 @@ export default function ESadElektronicznyNakazZaplatyPage() {
                     className="text-base leading-relaxed mb-4"
                     style={{ color: "var(--color-text-secondary)" }}
                   >
-                    Termin na sprzeciw jest nieprzywracalny co do zasady — ale
-                    jest kilka instytucji, które pozwalają jeszcze odwrócić
-                    sytuację, zwłaszcza gdy nakaz był doręczony w warunkach
-                    fikcji doręczenia.
+                    Termin na sprzeciw można przywrócić, jeśli uchybienie nastąpiło
+                    bez Twojej winy (art. 168 KPC). Są też inne instytucje, które
+                    pozwalają jeszcze odwrócić sytuację, zwłaszcza gdy nakaz był
+                    doręczony w warunkach fikcji doręczenia.
                   </p>
                   <p
                     className="text-base leading-relaxed mb-4"
@@ -1328,9 +1331,9 @@ export default function ESadElektronicznyNakazZaplatyPage() {
                     Wniosek o przywrócenie terminu składasz <strong>razem ze
                     sprzeciwem</strong>. Jeśli sąd przywróci termin, sprzeciw jest
                     rozpoznawany jak wniesiony w terminie i nakaz traci moc.
-                    Maksymalny termin bezwzględny to rok od uchybienia (art. 169
-                    § 4 KPC) — po upływie roku przywrócenie nie jest już
-                    możliwe, nawet gdyby przeszkoda istniała obiektywnie.
+                    Po upływie roku od uchybienia terminu jego przywrócenie jest
+                    dopuszczalne już tylko w wypadkach wyjątkowych (art. 169
+                    § 4 KPC).
                   </p>
                   <div
                     className="flex gap-4 p-5 rounded-xl mb-5 border"

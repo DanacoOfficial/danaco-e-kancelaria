@@ -14,7 +14,9 @@ import type { AnalysisResult, Pismo } from "@/types";
 import Przycisk from "@/components/ui/Przycisk";
 
 const WORKER_URL = process.env.NEXT_PUBLIC_WORKER_URL || "https://api.e-kancelaria.app";
-const POLL_INTERVAL = 4000; // 4 sekundy
+const POLL_INTERVAL = 4000; // 4 sekundy przez pierwsze 2 minuty
+const POLL_INTERVAL_DLUGI = 10_000; // potem co 10 sekund
+const PROG_DLUGIEGO_ODPYTYWANIA_MS = 2 * 60 * 1000;
 // Analiza w Claude Code CLI trwa 2–10 min, z ponowieniem dłużej; obiecujemy 15 min.
 const MAX_WAIT_MS = 35 * 60 * 1000; // pełny pipeline wtyczki Danaco Core CRS; równe progowi strażnika Workera
 
@@ -258,6 +260,8 @@ export default function WynikPage() {
   const [status, setStatus] = useState<"loading" | "analyzing" | "completed" | "error">("loading");
   const [result, setResult] = useState<AnalysisResult | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  // „logowanie”: wynik gotowy, ale ta przeglądarka nie ma tokenu ani sesji właściciela.
+  const [rodzajBledu, setRodzajBledu] = useState<"ogolny" | "logowanie">("ogolny");
   const [animDone, setAnimDone] = useState(false);
 
   // Zmiana licznika (przycisk „Spróbuj ponownie”) restartuje odpytywanie.
@@ -268,6 +272,9 @@ export default function WynikPage() {
     let anulowano = false;
     let timer: ReturnType<typeof setTimeout> | null = null;
     const startedAt = Date.now();
+
+    const odstep = (elapsed: number) =>
+      elapsed > PROG_DLUGIEGO_ODPYTYWANIA_MS ? POLL_INTERVAL_DLUGI : POLL_INTERVAL;
 
     async function odpytaj() {
       const elapsed = Date.now() - startedAt;
@@ -298,12 +305,33 @@ export default function WynikPage() {
         // 404 = webhook jeszcze nie dotarł
         if (res.status === 404) {
           if (elapsed > MAX_WAIT_MS) {
-            setErrorMsg("Płatność nie została potwierdzona. Skontaktuj się z nami: kontakt@e-kancelaria.app");
+            setRodzajBledu("ogolny");
+            setErrorMsg("Płatność nie została potwierdzona. Skontaktuj się z nami: support@e-kancelaria.app");
             setStatus("error");
             return;
           }
           setStatus("analyzing");
-          timer = setTimeout(() => void odpytaj(), POLL_INTERVAL);
+          timer = setTimeout(() => void odpytaj(), odstep(elapsed));
+          return;
+        }
+
+        // 401/403: wynik jest gotowy, ale ta przeglądarka nie ma do niego dostępu.
+        // Ponawianie nic nie zmieni — klient musi otworzyć odsyłacz z maila albo się zalogować.
+        if (res.status === 401 || res.status === 403) {
+          setRodzajBledu("logowanie");
+          setErrorMsg(res.status === 403
+            ? "Odsyłacz do wyniku jest nieprawidłowy albo nieaktualny."
+            : "Wynik jest gotowy, ale ta przeglądarka nie ma do niego dostępu.");
+          setStatus("error");
+          return;
+        }
+
+        // 429: limit odpytywania — czekamy tyle, ile wskazał serwer.
+        if (res.status === 429) {
+          const czekaj = Number(res.headers.get("Retry-After"));
+          const ms = Number.isFinite(czekaj) && czekaj > 0 ? Math.min(czekaj, 120) * 1000 : POLL_INTERVAL_DLUGI;
+          setStatus("analyzing");
+          timer = setTimeout(() => void odpytaj(), ms);
           return;
         }
 
@@ -323,6 +351,7 @@ export default function WynikPage() {
 
         // Błąd z Workera
         if (data.status === "error") {
+          setRodzajBledu("ogolny");
           setErrorMsg(data.error ?? "Analiza zakończona błędem.");
           setStatus("error");
           return;
@@ -330,20 +359,22 @@ export default function WynikPage() {
 
         // Wciąż analizuje (status: analyzing / paid / pending)
         if (elapsed > MAX_WAIT_MS) {
-          setErrorMsg("Analiza trwa zbyt długo. Odśwież stronę za chwilę.");
+          setRodzajBledu("ogolny");
+          setErrorMsg("Analiza trwa dłużej niż zwykle. Gdy wynik będzie gotowy, wyślemy go e-mailem — możesz zamknąć tę stronę.");
           setStatus("error");
           return;
         }
 
         setStatus("analyzing");
-        timer = setTimeout(() => void odpytaj(), POLL_INTERVAL);
+        timer = setTimeout(() => void odpytaj(), odstep(elapsed));
       } catch {
         if (anulowano) return;
         if (elapsed > MAX_WAIT_MS) {
+          setRodzajBledu("ogolny");
           setErrorMsg("Nie udało się pobrać wyników. Spróbuj odświeżyć stronę.");
           setStatus("error");
         } else {
-          timer = setTimeout(() => void odpytaj(), POLL_INTERVAL);
+          timer = setTimeout(() => void odpytaj(), odstep(elapsed));
         }
       }
     }
@@ -374,11 +405,26 @@ export default function WynikPage() {
               <p className="text-[var(--color-error)] font-medium mb-4">
                 {errorMsg ?? "Wystąpił błąd podczas analizy."}
               </p>
-              <p className="text-sm text-[var(--color-text-secondary)] mb-6">
-                Jeśli analiza została opłacona, Twoje zgłoszenie jest bezpieczne. Spróbuj odświeżyć stronę
-                lub napisz do nas — pomożemy.
-              </p>
+              {rodzajBledu === "logowanie" ? (
+                <p className="text-sm text-[var(--color-text-secondary)] mb-6">
+                  Otwórz odsyłacz z wiadomości „Twoja analiza jest gotowa” albo zaloguj się adresem
+                  e-mail podanym przy zamówieniu — wynik jest też w sekcji „Moje sprawy”.
+                </p>
+              ) : (
+                <p className="text-sm text-[var(--color-text-secondary)] mb-6">
+                  Jeśli analiza została opłacona, Twoje zgłoszenie jest bezpieczne. Spróbuj odświeżyć stronę
+                  lub napisz do nas — pomożemy.
+                </p>
+              )}
               <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
+                {rodzajBledu === "logowanie" && (
+                  <Link
+                    href={`/zaloguj?powrot=${encodeURIComponent(`/wynik/${sessionId}`)}`}
+                    className="px-6 py-2.5 rounded-[var(--radius-button)] bg-[var(--color-brand-primary)] text-white text-sm font-medium"
+                  >
+                    Zaloguj się
+                  </Link>
+                )}
                 <button
                   onClick={() => { setStatus("loading"); setProba((n) => n + 1); }}
                   className="px-6 py-2.5 rounded-[var(--radius-button)] bg-[var(--color-brand-primary)] text-white text-sm font-medium"

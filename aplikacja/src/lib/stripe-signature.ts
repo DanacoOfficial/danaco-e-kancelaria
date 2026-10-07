@@ -9,15 +9,16 @@ import { createHmac, timingSafeEqual } from "crypto";
  * @param payload — surowe body request (string)
  * @param sigHeader — wartość z headera `stripe-signature`
  * @param secret — klucz webhook z dashboard.stripe.com
- * @param toleranceS — dopuszczalna różnica między `t` a zegarem serwera (BEZ-3, jak w bibliotece Stripe: 300 s)
- * @returns true jeśli podpis się zgadza (constant-time compare) i jest świeży
+ * @returns true jeśli podpis się zgadza (constant-time compare)
  */
+/** Dopuszczalna różnica między znacznikiem `t` a zegarem serwera (jak w bibliotece Stripe). */
+export const TOLERANCJA_PODPISU_S = 300;
+
 export function verifyStripeSignature(
   payload: string,
   sigHeader: string,
   secret: string,
-  toleranceS = 300,
-  nowS: number = Math.floor(Date.now() / 1000),
+  teraz: number = Math.floor(Date.now() / 1000),
 ): boolean {
   const parts = sigHeader.split(",").reduce<Record<string, string[]>>(
     (acc, part) => {
@@ -35,7 +36,9 @@ export function verifyStripeSignature(
   const signatures = parts["v1"] ?? [];
 
   if (!timestamp || signatures.length === 0) return false;
-  if (!/^\d+$/.test(timestamp) || Math.abs(nowS - Number(timestamp)) > toleranceS) return false;
+  // Bez kontroli czasu przechwycone zdarzenie dało się odtworzyć dowolnie później.
+  const t = Number(timestamp);
+  if (!Number.isInteger(t) || Math.abs(teraz - t) > TOLERANCJA_PODPISU_S) return false;
 
   const signedPayload = `${timestamp}.${payload}`;
   const expected = createHmac("sha256", secret)

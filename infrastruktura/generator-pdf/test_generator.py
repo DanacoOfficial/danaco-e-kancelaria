@@ -129,6 +129,9 @@ class Sklad(unittest.TestCase):
             self.assertIn(oczekiwane, h, oczekiwane)
         for zakazane in ("UWAGA ORGANIZACYJNA", "pełnomocnika", "do zachowania", "nie jest kancelari"):
             self.assertNotIn(zakazane, h)
+        naglowek = h[h.index('<div class="naglowek">'):h.index('<div class="firma">')]
+        self.assertNotIn("SPRZECIW", naglowek.upper().replace("SYGN", ""), "tytuł w nagłówku stron 2+")
+        self.assertIn("sygn.\u00a0akt", naglowek)
 
     def test_raport_html_pelny(self):
         h = skladanie.raport_html(WYNIK, SPRAWA)

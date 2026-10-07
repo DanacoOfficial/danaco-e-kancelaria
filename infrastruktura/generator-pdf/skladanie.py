@@ -38,9 +38,10 @@ def naglowek_serwisu(opis, numer):
             f'<p class="fo">{opis} · sprawa {numer}</p></div></div><p class="fk">{EMAIL}<br>{WWW}</p></div>')
 
 
-def naglowek_dalszy(tytul, prawa):
-    return (f'<div class="naglowek"><span><span class="nz">{sygnet(22, "jasne")} e-kancelaria<i>.app</i></span>'
-            f' · {T(tytul)}</span><span class="mono">{T(prawa)}</span></div>')
+def naglowek_dalszy(prawa):
+    """Nagłówek stron 2+: sygnet i nazwa serwisu po lewej, oznaczenie (sygnatura, numer) po prawej."""
+    return (f'<div class="naglowek"><span class="nz">{sygnet(22, "jasne")} e-kancelaria<i>.app</i></span>'
+            f'<span class="mono">{T(prawa)}</span></div>')
 
 
 def dokument(tytul, css, cialo):
@@ -77,7 +78,7 @@ def pismo_html(pismo, sprawa, wynik=None):
     wnioski = rozbior.wnioski(tekst(pismo.get("wnioski_dowodowe")))
     cialo = (
         f'<div class="stopka"><span class="sg">sygn. akt {T(k["sygnatura"])}</span><span class="mk">{stopka_tekst(numer)}</span></div>'
-        + naglowek_dalszy(k["tytul"], "sygn. akt " + k["sygnatura"])
+        + naglowek_dalszy("sygn. akt " + k["sygnatura"])
         + naglowek_serwisu("Propozycja pisma", numer)
         + '<header class="glowa"><div class="sad">'
         + f'<p class="sad-n">{T(sad[0])}</p>' + "".join(f"<p>{T(x)}</p>" for x in sad[1:])
@@ -148,7 +149,7 @@ def raport_html(wynik, sprawa):
     if tekst(wynik.get("raw")) and len(czesci) == 1:
         czesci.append(f'<h2>Analiza</h2><div class="tresc">{html_blokow(tekst(wynik.get("raw")))}</div>')
     cialo = (f'<div class="stopka-r"><span>{stopka_tekst(numer)}</span></div>'
-             + naglowek_dalszy("Raport analizy prawnej", numer)
+             + naglowek_dalszy(numer)
              + naglowek_serwisu("Raport analizy prawnej", numer)
              + '<div class="belka"><h1>Raport analizy prawnej</h1></div>'
              + f'<p class="podtytul">{T(przedmiot)}</p>' + "".join(czesci))

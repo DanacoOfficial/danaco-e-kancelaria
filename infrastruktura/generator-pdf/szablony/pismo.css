@@ -4,7 +4,7 @@
   @top-left{content:element(naglowek);vertical-align:bottom;padding-bottom:4mm;width:165mm}
   @bottom-left{content:element(stopka);vertical-align:top;padding-top:3mm;width:135mm;border-top:1.4pt solid var(--atrament)}
   @bottom-right{content:"strona " counter(page) " z " counter(pages);vertical-align:top;padding-top:4.5mm;text-align:right;width:30mm;
-    font:700 8.5pt "Plus Jakarta Sans";color:var(--atrament);border-top:1.4pt solid var(--atrament);letter-spacing:.04em}}
+    font:700 8pt "Plus Jakarta Sans";color:var(--atrament);border-top:1.4pt solid var(--atrament);letter-spacing:.04em}}
 @page{@bottom-center{content:"";border-top:1.4pt solid var(--atrament)}}
 @page :first{margin-top:20mm;@top-left{content:none}}
 html{font-family:"Cormorant Garamond","Indeks Serif",serif;font-weight:500;font-size:12.5pt;line-height:1.4;color:var(--atrament);
@@ -25,14 +25,13 @@ body{margin:0} p{margin:0} b{font-weight:700}
 .fo{font:500 7.5pt "Plus Jakarta Sans";color:var(--tekst2)}
 .fk{font:500 7.5pt "Plus Jakarta Sans";color:var(--tekst2);text-align:right;line-height:1.5}
 .naglowek .mono{font-weight:500;letter-spacing:0;text-transform:none;font-size:9pt}
-.stopka{position:running(stopka);display:block;font:500 8.5pt "Plus Jakarta Sans";color:var(--atrament);line-height:1.4}
+.stopka{position:running(stopka);display:block;font:500 8pt "Plus Jakarta Sans";color:var(--atrament);line-height:1.4}
 .stopka .sg,.stopka .mk{display:block}
 .stopka .mk{line-height:1.45}
 .stopka .sg{white-space:nowrap;flex:none;font-family:"JetBrains Mono";font-weight:500;color:var(--atrament);margin-right:6mm}
 .stopka svg{vertical-align:-1.3mm;margin-right:1mm}
 /* mocny nagłówek */
-.glowa{display:flex;justify-content:space-between;align-items:stretch;
-  border-bottom:.6pt solid var(--atrament);padding:4mm 0}
+.glowa{display:flex;justify-content:space-between;align-items:stretch;padding:0 0 1mm}
 .sad{font-family:"Plus Jakarta Sans";font-size:9pt;line-height:1.5}
 .sad-n{font-weight:800;font-size:11pt;text-transform:uppercase;letter-spacing:.03em}
 .sad .adr{color:var(--tekst2)}
@@ -45,7 +44,8 @@ table.strony{width:100%;border-collapse:collapse;margin-top:4mm;font-family:"Plu
 .strony th span{display:block;font-weight:500;letter-spacing:.02em;text-transform:none;font-size:7.5pt;color:var(--tekst2);margin-top:.5mm}
 .strony b{font-weight:700}
 
-.belka{margin-top:7mm;border-top:2.4pt solid var(--zielen700);border-bottom:2.4pt solid var(--zielen700);padding:3mm 5mm}
+/* zasada: nigdy dwie poziome linie jedna pod drugą bez treści pomiędzy (ramka tabeli stron i linia tytułu) */
+.belka{margin-top:8mm;border-bottom:2.4pt solid var(--zielen700);padding:0 5mm 3mm}
 h1{font:800 15pt "Plus Jakarta Sans";letter-spacing:.16em;text-transform:uppercase;color:var(--zielen700);text-align:center;line-height:1.2}
 .podtytul{text-align:center;font-style:italic;margin-top:2.5mm;color:var(--tekst2)}
 .wstep{margin:7mm 0 2.5mm;text-align:justify}

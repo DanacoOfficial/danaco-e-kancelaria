@@ -3,13 +3,13 @@
 @page{size:A4;margin:20mm 21mm 25mm 24mm;
   @bottom-left{content:element(stopka-r);vertical-align:top;padding-top:4mm;width:130mm;border-top:1.4pt solid var(--atrament)}
   @bottom-right{content:"strona " counter(page) " z " counter(pages);vertical-align:top;padding-top:4mm;text-align:right;width:35mm;
-    font:700 8.5pt "Plus Jakarta Sans";border-top:1.4pt solid var(--atrament)}}
+    font:700 8pt "Plus Jakarta Sans";border-top:1.4pt solid var(--atrament)}}
 @page{@bottom-center{content:"";border-top:1.4pt solid var(--atrament)}}
 html{font-family:"Plus Jakarta Sans","Indeks Sans",sans-serif;font-size:8.1pt;line-height:1.36;color:var(--atrament)}
 body{margin:0} p{margin:0} b{font-weight:700}
 .mono{font-family:"JetBrains Mono",monospace;white-space:nowrap}
 .ind{font-family:"Indeks Sans";font-size:.85em}
-.stopka-r{position:running(stopka-r);font-size:8.5pt;color:var(--atrament)}
+.stopka-r{position:running(stopka-r);font-size:8pt;color:var(--atrament)}
 /* nagłówek serwisu — identyczny jak w piśmie */
 .firma{display:flex;justify-content:space-between;align-items:center;padding-bottom:3mm;border-bottom:.6pt solid var(--linia);margin-bottom:6mm}
 .fz{display:flex;align-items:center}
@@ -21,7 +21,8 @@ body{margin:0} p{margin:0} b{font-weight:700}
 .syg{border:1.4pt solid var(--atrament);padding:1.6mm 4mm;text-align:right}
 .e{font:700 6.3pt "Plus Jakarta Sans";letter-spacing:.16em;text-transform:uppercase;color:var(--tekst2)}
 .syg .v{font:700 12pt "JetBrains Mono"}
-.belka{border-top:2.4pt solid var(--zielen700);border-bottom:2.4pt solid var(--zielen700);padding:2mm 5mm}
+/* zasada: nigdy dwie poziome linie jedna pod drugą bez treści pomiędzy */
+.belka{border-bottom:2.4pt solid var(--zielen700);padding:3mm 5mm 2mm}
 h1{font:800 14pt "Plus Jakarta Sans";letter-spacing:.16em;text-transform:uppercase;color:var(--zielen700);text-align:center}
 .podtytul{text-align:center;font:italic 500 12pt "Cormorant Garamond";margin:1.6mm 0 3mm}
 table{width:100%;border-collapse:collapse}
@@ -32,8 +33,7 @@ table{width:100%;border-collapse:collapse}
 .rekom .tab{position:absolute;top:-2.4mm;left:4mm;background:#fff;padding:0 2mm;font:800 7pt "Plus Jakarta Sans";letter-spacing:.16em;text-transform:uppercase}
 .rt{font-size:11pt;font-weight:800;line-height:1.3;margin-bottom:1.5mm;color:var(--zielen700)}
 .oc{margin-top:1.5mm;font-weight:600}
-h2{margin:5mm 0 2mm;font:800 8.5pt "Plus Jakarta Sans";letter-spacing:.2em;text-transform:uppercase;
-  border-top:2.4pt solid var(--atrament);border-bottom:.6pt solid var(--atrament);padding:1.4mm 0}
+h2{margin:6mm 0 2mm;font:800 8.5pt "Plus Jakarta Sans";letter-spacing:.2em;text-transform:uppercase;color:var(--zielen700)}
 .ust td.nr{width:7mm;font-weight:800;text-align:center}
 .ust td.po{width:48mm;font-size:7.6pt;color:var(--tekst2)}
 .ust .wg{font-size:7.4pt;font-weight:500;color:var(--tekst2)}

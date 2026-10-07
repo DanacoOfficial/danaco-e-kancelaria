@@ -373,3 +373,24 @@ class SerwerZDanymiPisma(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class AdresSaduZKomparycji(unittest.TestCase):
+    """Adres sądu z tekstu pisma zostaje, gdy pasuje do sądu; obcy albo luka — nie."""
+
+    def test_adres_zgodny_z_sadem_zostaje(self):
+        h = naglowek.Naglowek(sad="Sąd Rejonowy Lublin-Zachód w Lublinie", wydzial="VI Wydział Cywilny")
+        k = naglowek.zastosuj_do_komparycji(
+            {"sad": ["Sąd Rejonowy Lublin-Zachód w Lublinie", "ul. Boczna Lubomelskiej 13, 20-070 Lublin"], "strony": []}, h)
+        self.assertEqual(k["sad"][-1], "ul. Boczna Lubomelskiej 13, 20-070 Lublin")
+
+    def test_adres_innego_miasta_i_luka_nie_przechodza(self):
+        h = naglowek.Naglowek(sad="Sąd Rejonowy w Lublinie")
+        for linia in ("ul. Długa 5, 00-001 Warszawa", "[adres sądu]"):
+            k = naglowek.zastosuj_do_komparycji({"sad": ["Sąd Rejonowy w Lublinie", linia], "strony": []}, h)
+            self.assertEqual(k["sad"][-1], "[adres sądu]")
+
+    def test_adres_z_naglowka_ma_pierwszenstwo(self):
+        h = naglowek.Naglowek(sad="Sąd Rejonowy w Lublinie", adres_sadu="ul. Krakowskie Przedmieście 43, 20-076 Lublin")
+        k = naglowek.zastosuj_do_komparycji({"sad": ["Sąd Rejonowy w Lublinie", "ul. Inna 1, 20-001 Lublin"], "strony": []}, h)
+        self.assertEqual(k["sad"][-1], "ul. Krakowskie Przedmieście 43, 20-076 Lublin")

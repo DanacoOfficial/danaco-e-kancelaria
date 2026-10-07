@@ -111,7 +111,7 @@ describe("public/_o.js — pomiar czasu na stronie", () => {
     expect(s.wyslane).toHaveLength(0);
   });
 
-  it.each(["/wynik/8ded2e0d-11f7-426a-a32e-209aed018cd6", "/panel", "/panel/sprawy", "/administracja", "/zaloguj", "/rejestracja", "/potwierdz-email", "/wypisz", "/konsultacja/termin/x"])(
+  it.each(["/wynik/8ded2e0d-11f7-426a-a32e-209aed018cd6", "/panel", "/panel/sprawy", "/administracja", "/zaloguj", "/rejestracja", "/potwierdz-email", "/wypisz", "/konsultacja/termin/x", "/zamowienie/8ded2e0d-11f7-426a-a32e-209aed018cd6", "/rozbudowa/x", "/lexarena/dostep/x"])(
     "nie mierzy podstrony prywatnej %s", (sciezka) => {
       const s = uruchom({ sciezka });
       s.uplyw(20_000);

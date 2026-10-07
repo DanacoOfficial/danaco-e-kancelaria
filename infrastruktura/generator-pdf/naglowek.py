@@ -298,11 +298,27 @@ def miejsce_i_data(h, dzien=None):
     return f"{h.miejscowosc or '[miejscowość]'}, dnia {data_slownie((dzien or dzisiaj()).isoformat())}"
 
 
+def adres_sadu_z_komparycji(linie, sad):
+    """Adres sądu z komparycji tekstu pisma, gdy nagłówek go nie ma: linia z kodem pocztowym, której miejscowość
+    zgadza się z nazwą sądu (ta sama kontrola co w silniku, sprawa.py). Inaczej pusty tekst — luka zostaje."""
+    for linia in linie or []:
+        m = re.search(r"\b\d{2}-\d{3}\s+([^\W\d_][\w .-]*)", linia or "", re.UNICODE)
+        if not m or czy_luka(linia):
+            continue
+        slowo = re.sub(r"[^a-z]", "", (_bez_ogonkow(m[1]).split() or [""])[0])
+        # Odmiana miejscowości („Łódź” → „w Łodzi”): rdzeń bez dwóch ostatnich liter.
+        rdzen = slowo[:max(3, len(slowo) - 2)]
+        if rdzen and rdzen in _bez_ogonkow(sad):
+            return linia.strip()
+    return ""
+
+
 def zastosuj_do_komparycji(k, h, dzien=None):
     """Komparycja z tekstu pisma uzupełniona danymi nagłówka; luki zostają w nawiasach kwadratowych."""
     k = dict(k)
     if h.sad:
-        k["sad"] = h.linie_sadu()
+        adres = h.adres_sadu or adres_sadu_z_komparycji(k.get("sad"), h.sad)
+        k["sad"] = [h.sad] + ([h.wydzial] if h.wydzial else []) + [adres or "[adres sądu]"]
     if h.sygnatura:
         k["sygnatura"] = h.sygnatura
     elif czy_luka(k.get("sygnatura", "")):

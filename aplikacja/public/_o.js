@@ -9,7 +9,7 @@
 
   var ADRES = "https://api.e-kancelaria.app/track";
   var MAKS_SEKUND = 14400;
-  var PRYWATNE = /^\/(wynik|panel|administracja|zaloguj|rejestracja|potwierdz-email|wypisz|konsultacja)(\/|$)/;
+  var PRYWATNE = /^\/(wynik|panel|administracja|zaloguj|rejestracja|potwierdz-email|wypisz|konsultacja|zamowienie|rozbudowa|lexarena\/dostep)(\/|$)/;
   var ZGODA = /(?:^|;\s*)cookie_consent=(all|analytics)(?:;|$)/;
   var NAZWA_UTM = /^[A-Za-z0-9_.+ -]{1,40}$/;
 

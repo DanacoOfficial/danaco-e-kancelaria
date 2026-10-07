@@ -1,0 +1,74 @@
+# Bramki jakości e-kancelaria.app: te same co w skrypty/wdroz-witryne.sh (N-7).
+# Aplikacja biegnie w obrazie node:26-slim bez czcionek DejaVu, tak jak danaco-server
+# (testy na danaco-nexus z DejaVu przepuściły KOD-WYDANIA-1).
+name: bramki
+
+on:
+  push:
+    branches: [glowna, "naprawa-*", "etap*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bramki-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  aplikacja:
+    runs-on: ubuntu-latest
+    container: node:26-slim
+    defaults:
+      run:
+        working-directory: aplikacja
+    env:
+      CI: "1"
+      NEXT_TELEMETRY_DISABLED: "1"
+      VITE_CONFIG_NATIVE_IGNORE_WARNING: "true"
+    steps:
+      - uses: actions/checkout@v4
+      - name: Środowisko jak produkcja (bez czcionek systemowych DejaVu)
+        run: test ! -e /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: eslint (limit ostrzeżeń jak w skrypcie wydania)
+        run: npx eslint . --max-warnings 33
+      - run: npx tsc --noEmit --incremental false
+      - run: npx vitest run
+      - name: Podatności zależności produkcyjnych
+        run: npm audit --omit=dev --audit-level=high
+
+  worker:
+    runs-on: ubuntu-latest
+    container: node:26-slim
+    defaults:
+      run:
+        working-directory: worker
+    env:
+      VITE_CONFIG_NATIVE_IGNORE_WARNING: "true"
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npx tsc --noEmit
+      - name: vitest (D1 na node:sqlite, bez sieci)
+        run: npx vitest run
+      - run: npm audit --audit-level=high
+
+  most:
+    runs-on: ubuntu-latest
+    container: python:3.14-slim
+    steps:
+      - uses: actions/checkout@v4
+      - run: python -W ignore::ResourceWarning -m unittest discover -s infrastruktura/most -p 'test_*.py' -v
+
+  skrypty:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Składnia skryptów powłoki
+        run: for f in skrypty/*.sh; do bash -n "$f"; done
+      - name: shellcheck (błędy)
+        run: shellcheck -S error skrypty/*.sh
+      - name: Składnia skryptów Pythona
+        run: python3 -m py_compile infrastruktura/most/*.py infrastruktura/monitoring/*.py skrypty/*.py

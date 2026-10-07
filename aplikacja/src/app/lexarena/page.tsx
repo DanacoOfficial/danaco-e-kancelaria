@@ -34,7 +34,7 @@ import { JusticeIcon, StampIcon, ParagraphIcon } from "@/components/icons/LegalI
 export const metadata: Metadata = {
   title: "Przygotowanie do rozprawy z AI — LexArena",
   description:
-    "LexArena przeprowadza Cię przez próbną rozprawę z AI: pytania sądu, słabe punkty, skrypt odpowiedzi. Start Q3 2026 — zapisz się na listę (−40%).",
+    "LexArena przeprowadza Cię przez próbną rozprawę z AI: pytania sądu, słabe punkty, skrypt odpowiedzi. Termin startu ogłosimy — zapisz się na listę (−40%).",
   keywords: [
     "jak przygotować się do rozprawy sądowej",
     "przygotowanie do rozprawy sądowej",
@@ -49,7 +49,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Przygotowanie do rozprawy z AI — LexArena",
     description:
-      "Przećwicz własną rozprawę, zanim się odbędzie. AI zadaje pytania sądu, wskazuje słabe punkty, daje skrypt odpowiedzi. Start Q3 2026, −40% dla zapisanych.",
+      "Przećwicz własną rozprawę, zanim się odbędzie. AI zadaje pytania sądu, wskazuje słabe punkty, daje skrypt odpowiedzi. Termin startu ogłosimy, −40% dla zapisanych.",
     url: "https://e-kancelaria.app/lexarena",
     siteName: "e-kancelaria.app",
     locale: "pl_PL",
@@ -67,7 +67,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Przygotowanie do rozprawy z AI — LexArena",
     description:
-      "Przećwicz rozprawę z AI, poznaj pytania sądu i słabe punkty swojej sprawy. Start Q3 2026.",
+      "Przećwicz rozprawę z AI, poznaj pytania sądu i słabe punkty swojej sprawy. Termin startu zostanie ogłoszony.",
     images: ["https://e-kancelaria.app/og-image.png"],
   },
 };
@@ -272,7 +272,7 @@ const faq = [
   },
   {
     q: "Kiedy dokładnie startuje LexArena?",
-    a: "Closed beta: Q2 2026 (dla wybranych z waitlist, najpierw użytkownicy z aktywnymi sprawami). Komercyjny start: Q3 2026. Early-access z listy oczekujących: automatyczny rabat 40% na pierwszą sesję — bez kodu, bez kruczków.",
+    a: "Termin startu zostanie ogłoszony; osoby z listy oczekujących dostaną wiadomość jako pierwsze (closed beta dla wybranych, najpierw użytkownicy z aktywnymi sprawami). Early-access z listy oczekujących: automatyczny rabat 40% na pierwszą sesję — bez kodu, bez kruczków.",
   },
   {
     q: "Czy kancelarie mogą to kupić dla klientów (white-label)?",
@@ -368,7 +368,7 @@ export default function LexArenaPage() {
                 </span>
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[var(--color-brand-gold)]/20 border border-[var(--color-brand-gold)]/40 text-[11px] font-bold uppercase tracking-widest text-[var(--color-brand-gold)]">
                   <Clock size={11} />
-                  Start Q3 2026 — już wkrótce
+                  Termin startu wkrótce
                 </span>
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/20 text-[11px] font-bold uppercase tracking-widest text-white">
                   <Star size={11} />
@@ -439,9 +439,9 @@ export default function LexArenaPage() {
               </div>
 
               {/* Most do analizy — dla osob z rozprawa na widoku, zanim
-                  LexArena ruszy (Q3 2026). */}
+                  LexArena ruszy. */}
               <div className="mt-6 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-white/80">
-                <span>Rozprawa już niedługo, a LexArena startuje dopiero w Q3 2026?</span>
+                <span>Rozprawa już niedługo, a LexArena jeszcze nie wystartowała?</span>
                 <Link
                   href="/zgloszenie"
                   className="inline-flex items-center gap-1 font-semibold text-[var(--color-brand-gold)] hover:underline"
@@ -1090,8 +1090,8 @@ export default function LexArenaPage() {
                 className="text-base max-w-2xl mx-auto"
                 style={{ color: "var(--color-text-light-secondary)" }}
               >
-                Closed beta Q2 2026 (dostęp na zaproszenie). Komercyjny start Q3 2026 z
-                automatycznym <strong className="text-[var(--color-brand-gold)]">−40% rabatem</strong>{" "}
+                Dostęp na zaproszenie dla osób z listy, a po starcie komercyjnym
+                automatyczny <strong className="text-[var(--color-brand-gold)]">−40% rabatem</strong>{" "}
                 na pierwszą sesję.
               </p>
             </div>
@@ -1123,7 +1123,7 @@ export default function LexArenaPage() {
                 className="text-sm mt-1"
                 style={{ color: "var(--color-text-secondary)" }}
               >
-                Zobacz też: Legal Atlas (dostępny), Pro Bono Layer (Q2 2026),
+                Zobacz też: Legal Atlas (dostępny), Pro Bono Layer (wkrótce),
                 Biblioteka Precedensów (dostępna).
               </p>
             </div>

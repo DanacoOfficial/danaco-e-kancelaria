@@ -620,7 +620,7 @@ export default function ProBonoPage() {
                     className="inline-flex items-center gap-2 px-7 py-3.5 rounded-[var(--radius-button)] bg-[var(--color-brand-gold-dark)] text-white font-bold hover:opacity-90 transition-opacity"
                   >
                     <Mail size={16} />
-                    Zostaw email — start Q2 2026
+                    Zostaw email — damy znać o starcie
                   </a>
                   <Link
                     href="/wkrotce"

@@ -126,7 +126,11 @@ case "$TRYB" in
       || blad "$SKLADNIK w $REPO ma niezatwierdzone zmiany — wydanie tylko z zatwierdzonego commita"
     WERSJA=$(git -C "$REPO" show "$SHA:$SKLADNIK/WERSJA" | tr -d '[:space:]')
     W=$REL/$(date -u +%Y-%m-%d)-v$WERSJA-${SHA:0:8}
-    [ -e "$W" ] && blad "$W już istnieje (ten commit jest wydany; przedsionek na nim: --przelacz nie jest potrzebny)"
+    if [ -e "$W" ]; then
+      # Wydanie tego commita już jest (np. przerwane przełączenie przy zajętym przedsionku): tylko przełączenie i kontrola.
+      grep -q "^commit=$SHA$" "$W/WYDANIE" 2>/dev/null || blad "$W istnieje, ale nie jest wydaniem commita $SHA"
+      echo "== $(basename "$W") już wydane — przełączenie przedsionka i kontrola"
+    else
     mkdir -p "$BUD" "$REL"
     T=$(mktemp -d "$BUD/$SKLADNIK-XXXXXX")
     git -C "$REPO" archive "$SHA" "$SKLADNIK" | tar -x -C "$T" --strip-components=1
@@ -140,6 +144,7 @@ case "$TRYB" in
     chgrp -R "$GRUPA" "$T"
     chmod -R u+rwX,g=rX,o=rX "$T"   # kod wydania bez zapisu dla grupy (BEZ-5)
     mv -T "$T" "$W"
+    fi
     sudo install -d -o "$UZYTKOWNIK" -g "$UZYTKOWNIK" -m 0700 \
       "$DANE/przedsionek" "$DANE/przedsionek/wyniki" "$DANE/przedsionek/przebiegi" "$DANE/przedsionek/crs" \
       "$DANE/przedsionek/crs/sprawy" "$DANE/przedsionek/crs/akta"

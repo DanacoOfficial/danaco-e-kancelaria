@@ -12,8 +12,12 @@ import {
   adresArtykulu,
   numerCzytelny,
 } from "@/data/przepisy";
-import { kontekstArtykulu } from "@/data/przepisy-kontekst";
+import { kontekstArtykulu, MIASTA_LINKOW_TEMATU } from "@/data/przepisy-kontekst";
+import { PytaniaArtykulu } from "@/components/przepisy/SekcjeArtykulu";
+import { citiesBySlug } from "@/data/cities";
 import { pobierzMetryke } from "@/lib/przepisy";
+import { podsumowanieAktu } from "@/lib/przepisy-akt";
+import { liczbaPl, schematFaq } from "@/lib/przepisy-tresc";
 import { breadcrumbSchema, jsonLdString } from "@/lib/schema";
 import { spisJednostek, kluczDoSegmentu } from "@/app/repozytorium/most";
 
@@ -33,7 +37,7 @@ export async function generateMetadata({ params }: { params: Promise<{ akt: stri
   if (!w) return { title: "Akt nie znaleziony" };
   const a = znajdzAkt(akt);
   const opis = a
-    ? a.wprowadzenie.slice(0, 155)
+    ? podsumowanieAktu(a, w.nazwaDopelniacz).opis
     : `${w.nazwa} — jednostki redakcyjne czytane z bazy Danaco LEX.`;
   const adres = `https://e-kancelaria.app/przepisy/${w.slug}`;
   return {
@@ -55,6 +59,7 @@ export default async function StronaAktu({ params }: { params: Promise<{ akt: st
   const w = wpisPoSlugu(akt);
   if (!w) notFound();
   const a = znajdzAkt(akt);
+  const podsumowanie = a ? podsumowanieAktu(a, w.nazwaDopelniacz) : null;
 
   const [metryka, jednostki] = await Promise.all([
     pobierzMetryke(w.kluczBazy),
@@ -74,6 +79,7 @@ export default async function StronaAktu({ params }: { params: Promise<{ akt: st
       { name: "Przepisy", url: "/przepisy" },
       { name: w.nazwa, url: `/przepisy/${w.slug}` },
     ]),
+    ...(podsumowanie && podsumowanie.pytania.length ? [schematFaq(podsumowanie.pytania)] : []),
   ];
 
   return (
@@ -103,13 +109,20 @@ export default async function StronaAktu({ params }: { params: Promise<{ akt: st
               <ul className="divide-y divide-[var(--color-border)]">
                 {a.artykuly.map((n) => {
                   const opis = kontekstArtykulu(a.slug, n).opisy[0];
+                  const poz = podsumowanie?.pozycje.find((p) => p.numer === n);
                   return (
                     <li key={n}>
                       <Link href={adresArtykulu(a.slug, n)}
                         className="flex items-center justify-between gap-4 py-3 hover:text-[var(--color-brand-gold-ink)] transition-colors">
                         <span>
-                          Art. {numerCzytelny(n)} {a.skrot}
-                          {opis && <span className="text-[var(--color-text-secondary)]"> — {opis}</span>}
+                          Art. {numerCzytelny(n, a.slug)} {a.skrot}
+                          {(opis || poz?.temat) && <span className="text-[var(--color-text-secondary)]"> — {opis ?? poz?.temat}</span>}
+                          {poz && (
+                            <span className="block text-xs text-[var(--color-text-muted)] mt-0.5">
+                              W bazie: {liczbaPl(poz.orzeczen)} orzeczeń, {poz.komentarzy} komentarzy
+                              {poz.przyklad ? `; przykład: ${poz.przyklad}` : ""}
+                            </span>
+                          )}
                         </span>
                         <span aria-hidden>→</span>
                       </Link>
@@ -117,6 +130,42 @@ export default async function StronaAktu({ params }: { params: Promise<{ akt: st
                   );
                 })}
               </ul>
+              {podsumowanie && podsumowanie.jakCzytac.length > 0 && (
+                <section className="mt-10">
+                  <h2 className="text-lg font-semibold mb-3">Jak korzystać z przepisów {w.nazwaDopelniacz}</h2>
+                  <div className="space-y-3">
+                    {podsumowanie.jakCzytac.map((p) => (
+                      <p key={p.slice(0, 40)} className="text-[var(--color-text-secondary)] leading-relaxed">{p}</p>
+                    ))}
+                  </div>
+                </section>
+              )}
+              {podsumowanie && podsumowanie.sprawy.length > 0 && (
+                <section className="mt-10">
+                  <h2 className="text-lg font-semibold mb-3">Sprawy, w których najczęściej powołuje się te przepisy</h2>
+                  <ul className="space-y-3">
+                    {podsumowanie.sprawy.map((s) => (
+                      <li key={s.slug} className="rounded-xl border border-[var(--color-border)] p-3.5">
+                        <span className="block text-sm font-semibold mb-1.5">{s.nazwa}</span>
+                        <span className="block text-sm text-[var(--color-text-secondary)] mb-1.5">
+                          Przepisy: {s.artykuly.map((n, i) => (
+                            <span key={n}>
+                              {i > 0 && ", "}
+                              <Link href={adresArtykulu(a.slug, n)} className="text-[var(--color-brand-primary)] underline underline-offset-2">
+                                art. {numerCzytelny(n, a.slug)} {a.skrot}
+                              </Link>
+                            </span>
+                          ))}
+                        </span>
+                        <Link href={`/${s.slug}/${MIASTA_LINKOW_TEMATU[0]}`} className="text-sm text-[var(--color-brand-primary)] underline underline-offset-2">
+                          {s.nazwa} — {citiesBySlug[MIASTA_LINKOW_TEMATU[0]]?.name ?? MIASTA_LINKOW_TEMATU[0]}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              )}
+              {podsumowanie && <PytaniaArtykulu pytania={podsumowanie.pytania} />}
             </>
           ) : (
             <>

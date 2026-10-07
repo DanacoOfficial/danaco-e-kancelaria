@@ -1,0 +1,220 @@
+{
+  "opis": "Ręcznie zatwierdzony wybór orzeczeń (07.10.2026). „wybierz” kończy wybór na wskazanych sygnaturach (kolejność = kolejność na stronie); artykuły bez wpisu wybiera skrypt według reguł z src/lib/przepisy-lex-wybor.ts. „wylacz” usuwa sygnatury z puli. Pominięte celowo: tezy z uszkodzeniami składu źródła, tezy powołujące stan prawny sprzed zmian, tezy wyprowadzone, które budzą wątpliwości co do zgodności z treścią przepisu. „uwagi” dopisują do orzeczenia zdanie wyjaśniające, gdy baza przypisuje je do przepisu, ale dotyczy ono przepisu powiązanego (np. art. 385¹ przy art. 385).",
+  "wylacz": {},
+  "wybierz": {
+    "kodeks-cywilny/118": [
+      "III CZP 98/22",
+      "IV CSK 356/06",
+      "III CZP 43/03"
+    ],
+    "kodeks-cywilny/123": [
+      "II CK 276/04",
+      "III CZP 58/07"
+    ],
+    "kodeks-cywilny/124": [
+      "II CSK 196/14",
+      "IV CSK 156/11",
+      "V CSK 106/18",
+      "II CSK 356/17"
+    ],
+    "kodeks-cywilny/353": [
+      "II NSNc 305/23"
+    ],
+    "kodeks-cywilny/354": [
+      "III CK 161/05"
+    ],
+    "kodeks-cywilny/384": [],
+    "kodeks-cywilny/385": [
+      "II CSKP 978/22",
+      "II CSKP 1059/22"
+    ],
+    "kodeks-cywilny/405": [
+      "I CSK 661/09",
+      "V CSK 152/07",
+      "II CSK 130/18",
+      "IV CSK 97/17"
+    ],
+    "kodeks-cywilny/415": [
+      "V CSK 266/06",
+      "II CSKP 351/23",
+      "III CK 271/02",
+      "I PK 135/08"
+    ],
+    "kodeks-cywilny/471": [
+      "II CSKP 608/25",
+      "II CK 291/05",
+      "I CSK 695/17"
+    ],
+    "kodeks-cywilny/5": [
+      "I CKN 440/98",
+      "II CKN 604/00",
+      "III PSKP 22/24",
+      "I ACa 897/12"
+    ],
+    "kodeks-cywilny/509": [
+      "IV CSK 224/06",
+      "I CSK 130/06"
+    ],
+    "kodeks-cywilny/535": [
+      "II CSKP 987/23",
+      "IV CSK 546/17"
+    ],
+    "kodeks-cywilny/6": [
+      "IV CSK 402/09",
+      "II CSKP 91/23",
+      "III AUa 334/24",
+      "I ACa 1643/23"
+    ],
+    "kodeks-cywilny/60": [
+      "I ACa 1245/12"
+    ],
+    "kodeks-cywilny/647": [
+      "I CSK 51/07",
+      "V CSK 283/17",
+      "I ACa 484/17",
+      "I CSK 542/09"
+    ],
+    "kodeks-cywilny/65": [
+      "I CSK 63/05",
+      "I CSK 403/12",
+      "II CSKP 1768/22",
+      "I ACa 1412/23"
+    ],
+    "kodeks-cywilny/659": [
+      "V CSK 121/17",
+      "VI ACa 1196/16"
+    ],
+    "kodeks-cywilny/710": [],
+    "kodeks-cywilny/888": [
+      "IV CSK 172/06"
+    ],
+    "kodeks-cywilny/922": [
+      "II CK 551/04",
+      "II CK 499/04",
+      "II CSKP 672/23"
+    ],
+    "kodeks-cywilny/991": [
+      "II CSK 403/12"
+    ],
+    "kodeks-karny/1": [
+      "II KK 349/17"
+    ],
+    "kodeks-karny/115": [
+      "I KK 424/23",
+      "II KK 178/25",
+      "V KK 271/21"
+    ],
+    "kodeks-karny/148": [
+      "I KK 166/23",
+      "III KK 13/26"
+    ],
+    "kodeks-karny/156": [
+      "I KK 325/25",
+      "II AKa 5/25",
+      "III KK 141/19"
+    ],
+    "kodeks-karny/157": [],
+    "kodeks-karny/190": [],
+    "kodeks-karny/207": [
+      "V KK 322/24"
+    ],
+    "kodeks-karny/278": [
+      "II AKa 278/22"
+    ],
+    "kodeks-karny/286": [
+      "II AKa 143/25",
+      "II AKa 288/22",
+      "II AKa 472/22",
+      "II AKa 463/21"
+    ],
+    "kodeks-karny/9": [],
+    "kodeks-postepowania-administracyjnego/10": [],
+    "kodeks-postepowania-administracyjnego/104": [
+      "VII AGa 1577/18",
+      "III SK 8/17"
+    ],
+    "kodeks-postepowania-administracyjnego/127": [],
+    "kodeks-postepowania-administracyjnego/129": [],
+    "kodeks-postepowania-administracyjnego/35": [],
+    "kodeks-postepowania-administracyjnego/7": [],
+    "kodeks-postepowania-cywilnego/126": [
+      "III CZ 58/25",
+      "III CZP 43/14",
+      "III CZP 14/06"
+    ],
+    "kodeks-postepowania-cywilnego/187": [
+      "I PK 10/11",
+      "III CZP 28/05"
+    ],
+    "kodeks-postepowania-cywilnego/232": [
+      "III CK 435/03",
+      "I ACa 1118/23",
+      "III CK 121/05"
+    ],
+    "kodeks-postepowania-cywilnego/339": [],
+    "kodeks-postepowania-cywilnego/455": [],
+    "kodeks-postepowania-cywilnego/480(2)": [],
+    "kodeks-postepowania-cywilnego/499": [],
+    "kodeks-postepowania-cywilnego/505": [
+      "III CZP 57/04"
+    ],
+    "kodeks-postepowania-cywilnego/758": [],
+    "kodeks-postepowania-cywilnego/777": [
+      "III CZP 85/13"
+    ],
+    "kodeks-postepowania-cywilnego/840": [
+      "II CK 206/05",
+      "III CSK 416/06"
+    ],
+    "kodeks-pracy/151": [
+      "II PK 354/16"
+    ],
+    "kodeks-pracy/183a": [],
+    "kodeks-pracy/264": [
+      "I PSKP 12/24",
+      "I PSKP 46/24",
+      "II PSKP 43/22"
+    ],
+    "kodeks-pracy/30": [
+      "I PKN 370/00",
+      "I PK 164/05"
+    ],
+    "kodeks-pracy/36": [],
+    "kodeks-pracy/45": [
+      "I PKN 419/97",
+      "I PKN 271/98",
+      "I PKN 715/00",
+      "I PKN 385/97"
+    ],
+    "kodeks-pracy/52": [
+      "I PKN 193/97",
+      "I PKN 188/99"
+    ],
+    "kodeks-pracy/55": [
+      "I PSK 119/24",
+      "I PK 54/06"
+    ],
+    "kodeks-pracy/94": [
+      "I PK 386/03"
+    ],
+    "kodeks-rodzinny-i-opiekunczy/133": [],
+    "kodeks-rodzinny-i-opiekunczy/135": [],
+    "kodeks-rodzinny-i-opiekunczy/138": [],
+    "kodeks-rodzinny-i-opiekunczy/23": [],
+    "kodeks-rodzinny-i-opiekunczy/27": [],
+    "kodeks-rodzinny-i-opiekunczy/56": [],
+    "kodeks-rodzinny-i-opiekunczy/58": [
+      "I ACa 906/09",
+      "I CSK 190/06"
+    ]
+  },
+  "uwagi": {
+    "kodeks-cywilny/385": {
+      "II CSKP 978/22": "Orzeczenie dotyczy art. 385¹ k.c. (niedozwolone postanowienia umowne), przepisu powiązanego z art. 385 k.c.",
+      "II CSKP 1059/22": "Orzeczenie dotyczy art. 385¹ k.c. (niedozwolone postanowienia umowne), przepisu powiązanego z art. 385 k.c."
+    },
+    "kodeks-cywilny/353": {
+      "II NSNc 305/23": "Orzeczenie dotyczy art. 353¹ k.c. (swoboda umów), przepisu powiązanego z art. 353 k.c."
+    }
+  }
+}

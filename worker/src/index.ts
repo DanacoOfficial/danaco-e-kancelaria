@@ -14,6 +14,7 @@ import { handleStatystyki } from "./routes/internal";
 import { handleOmowienieLex, handleCzat } from "./routes/lex-omowienie";
 import { handleSprawy, handlePonow } from "./routes/sprawy";
 import { handleAbandonmentRegister, handleAbandonmentWypisz, runAbandonmentFollowup } from "./routes/abandonment";
+import { kontrolaOriginu } from "./lib/obserwator-origin";
 import { handlePlikWewnetrzny } from "./lib/pliki";
 import { handleOfertaDokupienia, handleDokupienie, handleStanKonsultacji, handleTerminKonsultacji,
   handleWykazKonsultacji, handleDecyzjaKonsultacji, przypomnijKonsultacje } from "./routes/zamowienia";
@@ -430,6 +431,8 @@ export default {
     // dlugi bieg Pro z pismem dostawalby rownolegle slabszy wynik z API, a wynik
     // z silnika bylby odrzucony jako spozniony. 35 minut = limit silnika + oddzwonienie.
     if (controller.cron !== "0 3 * * 1") {
+      // Niezależny obserwator serwera (INFRA-4): alarm przez Resend, także gdy danaco-server milczy.
+      try { await kontrolaOriginu(env); } catch (err) { console.error("Obserwator origin:", err); }
       try { await przypomnijKonsultacje(env); } catch (err) { console.error("Przypomnienie konsultacji:", err); }
       // Sprawa opłacona, której analiza nie ruszyła (przerwany waitUntil po webhooku).
       const nieruszone = await env.DB.prepare(

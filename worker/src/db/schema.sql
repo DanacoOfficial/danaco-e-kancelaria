@@ -166,3 +166,12 @@ CREATE INDEX IF NOT EXISTS poczta_dziennik_czas ON poczta_dziennik (created_at);
 -- Etap 3 (07.10.2026): zgody konsumenta w cases, stan płatności Stripe,
 -- tabela stripe_zdarzenia (idempotencja webhooka), zgoda w abandonment.
 -- Pełna treść i procedura: src/db/migracje/2026-10-07-etap3-zgody-platnosci.sql
+
+-- Dodatek infrastruktury (07.10.2026, INFRA-4): stan niezależnego obserwatora serwera.
+-- Pełna treść i procedura: src/db/migracje/2026-10-07-infra-obserwator.sql
+CREATE TABLE IF NOT EXISTS kontrola_origin (
+  nazwa         TEXT PRIMARY KEY,
+  bledy         INTEGER NOT NULL DEFAULT 0,
+  od            INTEGER,
+  ostatni_alarm INTEGER
+);

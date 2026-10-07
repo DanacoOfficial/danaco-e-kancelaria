@@ -257,7 +257,11 @@ if [ "$TRYB" = --proba ]; then
   sudo rm -rf "$ZB"
   echo
   echo "Wydanie gotowe, produkcja bez zmian. Bramki: $BRAMKI, próba: $PROBA."
-  echo "Przełączenie: $0 --przelacz $W"
+  if [ "$BRAMKI" = zaliczone ] && [ "$PROBA" = zaliczona ]; then
+    echo "Przełączenie: $0 --przelacz $W"
+  else
+    echo "Przełączenie zablokowane (bramki/próba). Dzienniki: $DZIENNIK, $ZB.proba.log"
+  fi
   exit 0
 fi
 [ "$PROBA" = zaliczona ] || blad "instancja próbna nie przeszła kontroli — produkcja bez zmian ($ZB)" 4

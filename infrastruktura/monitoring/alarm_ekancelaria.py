@@ -130,9 +130,13 @@ def kontrola_uslug(sprawy):
 def kontrola_wtyczki(sprawy):
     kod, tresc = pobierz("http://127.0.0.1:8792/stan")
     try:
-        wtyczka = json.loads(tresc).get("wtyczka")
+        stan = json.loads(tresc)
     except ValueError:
-        wtyczka = None
+        stan = {}
+    wtyczka = stan.get("wtyczka")
+    kolejka = (stan.get("licznik") or {}).get("w_kolejce", 0)
+    if kolejka >= 4:
+        sprawy.append(("kolejka", f"W kolejce silnika czeka {kolejka} analiz — klienci czekają ponad obiecany czas."))
     if not wtyczka:
         sprawy.append(("wtyczka", f"Silnik analiz nie widzi wtyczki Danaco Core CRS (HTTP {kod}) — analizy są odrzucane."))
     try:

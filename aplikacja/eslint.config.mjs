@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Księga marki: skrypty i pliki vendor, nie kod aplikacji.
+    "design/**",
   ]),
 ]);
 

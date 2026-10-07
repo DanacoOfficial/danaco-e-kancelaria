@@ -8,23 +8,29 @@ const WORKER_URL = process.env.NEXT_PUBLIC_WORKER_URL || "https://api.e-kancelar
 
 type AuthState = "loading" | "anon" | "authed";
 
+// Wspólne zapytanie w toku dla wariantu desktop i mobile paska (jedno zamiast dwóch).
+let stanSesji: Promise<boolean> | null = null;
+function pobierzStan(): Promise<boolean> {
+  stanSesji ??= fetch(`${WORKER_URL}/auth/stan`, { credentials: "include" })
+    .then((r) => r.json().catch(() => ({})))
+    .then((d: { zalogowany?: boolean }) => !!d.zalogowany)
+    .catch(() => false)
+    .finally(() => {
+      stanSesji = null;
+    });
+  return stanSesji;
+}
+
 export function useAuthState(): AuthState {
   const [state, setState] = useState<AuthState>("loading");
 
   useEffect(() => {
     let cancelled = false;
     (async () => {
-      try {
-        // Lekki punkt „czy jestem zalogowany” zamiast /users/me: ten drugi
-        // odpowiada gościowi 401 i zapalal blad w konsoli przy kazdym
-        // otwarciu dowolnej strony (zgloszone przez kontrole diagnostyczna).
-        const res = await fetch(`${WORKER_URL}/auth/stan`, { credentials: "include" });
-        if (cancelled) return;
-        const d = (await res.json().catch(() => ({}))) as { zalogowany?: boolean };
-        setState(d.zalogowany ? "authed" : "anon");
-      } catch {
-        if (!cancelled) setState("anon");
-      }
+      // Lekki punkt „czy jestem zalogowany” zamiast /users/me: ten drugi
+      // odpowiada gościowi 401 i zapalał błąd w konsoli przy każdej stronie.
+      const zalogowany = await pobierzStan();
+      if (!cancelled) setState(zalogowany ? "authed" : "anon");
     })();
     return () => {
       cancelled = true;

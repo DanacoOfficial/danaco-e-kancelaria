@@ -11,6 +11,11 @@ date: 02.09.2026
 mark: Danaco Core CRS
 ---
 
+> **Stan 07.10.2026:** dokument historyczny z okresu danaco-web/danaco-system; ścieżki `/srv/danaco/...`,
+> obserwator indeksacji i kopie zapasowe nie istnieją. Aktualny układ: `/danaco-projects/e-kancelaria-app/README.md`,
+> wdrożenie: `PROCEDURA-WDROZENIA.md`, ruch Googlebota: `/danaco-services/logs/e-kancelaria-app/production/googlebot/`.
+
+
 # Prowadzenie laczne — e-kancelaria.app
 
 Od 02.09.2026 obie linie prac nad witryna prowadzi jedna sesja. Wczesniej byly dwie i kazda zostawila wlasne przekazanie; oba **zostaja w mocy jako pakiety szczegolowe**, ten dokument jest nad nimi.

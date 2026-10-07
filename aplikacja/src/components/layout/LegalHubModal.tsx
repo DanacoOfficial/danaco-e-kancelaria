@@ -106,16 +106,27 @@ export default function LegalHubModal({
   }), []);
 
   /* Handlers */
-  const handleSetPanel = useCallback((id: string) => {
-    const panel = legalPanels.find((p) => p.id === id);
-    if (panel) {
-      setOpenSections({ legal: false, info: false, faq: false, "faq-b2b": false, [panel.group]: true });
-      setMobileNavGroup(panel.group);
-    }
+  // Stan panelu ustawiany w zdarzeniu albo w renderze — bez efektów.
+  const ustawPanel = (id: string) => {
+    const group = legalPanels.find((p) => p.id === id)?.group;
+    if (group) setOpenSections({ legal: false, info: false, faq: false, "faq-b2b": false, [group]: true });
+    setMobileNavGroup(group ?? "legal");
+    if (id !== activePanel) { setProgress(0); setTocOpen(false); }
     setActivePanel(id);
     setSearchQuery("");
+  };
+
+  const handleSetPanel = (id: string) => {
+    ustawPanel(id);
     try { sessionStorage.setItem(SESSION_KEY, id); } catch {}
-  }, []);
+  };
+
+  // Otwarcie modalu zaczyna od panelu wskazanego przez wywołującego.
+  const [wasOpen, setWasOpen] = useState(false);
+  if (isOpen !== wasOpen) {
+    setWasOpen(isOpen);
+    if (isOpen) ustawPanel(initialPanel);
+  }
 
   const toggleSection = useCallback((key: string) => {
     setOpenSections((prev) => ({
@@ -155,26 +166,16 @@ export default function LegalHubModal({
 
   // Open / close modal
   useEffect(() => {
-    if (isOpen) {
-      handleSetPanel(initialPanel);
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "";
-    }
+    if (!isOpen) return;
+    document.body.style.overflow = "hidden";
+    try { sessionStorage.setItem(SESSION_KEY, initialPanel); } catch {}
     return () => { document.body.style.overflow = ""; };
-  }, [isOpen]); // eslint-disable-line
+  }, [isOpen, initialPanel]);
 
-  // Scroll to top + reset state on panel change
+  // Scroll to top on panel change
   useEffect(() => {
     contentRef.current?.scrollTo(0, 0);
-    setProgress(0);
-    setTocOpen(false);
   }, [activePanel]);
-
-  // Sync mobile nav group when active panel changes externally
-  useEffect(() => {
-    setMobileNavGroup(activeGroup);
-  }, [activeGroup]);
 
   // Keyboard shortcuts
   useEffect(() => {

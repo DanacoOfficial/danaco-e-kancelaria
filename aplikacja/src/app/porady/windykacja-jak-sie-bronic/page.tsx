@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { DATA_STANU } from "@/data/data-stanu";
+import { dataStrony } from "@/lib/daty-zmian";
 import Link from "next/link";
 import {
   Clock,
@@ -73,7 +73,7 @@ const articleSchema = {
   description:
     "Firma windykacyjna dzwoni i straszy? Poznaj swoje prawa, sprawdź przedawnienie i dowiedz się, jak skutecznie odpowiedzieć na wezwanie do zapłaty.",
   datePublished: "2026-04-16T00:00:00+02:00",
-  dateModified: DATA_STANU,
+  dateModified: dataStrony("/porady/windykacja-jak-sie-bronic"),
   author: {
     "@type": "Organization",
     name: "Zespół e-kancelaria.app",

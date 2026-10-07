@@ -100,16 +100,17 @@ export async function POST(request: NextRequest) {
   }
 
   if (event.type === "checkout.session.completed") {
-    // ─── Kwota faktycznie zaplacona musi zgadzac sie z cennikiem ───────────
-    // Podpis Stripe dowodzi, ze zdarzenie pochodzi od Stripe — nie dowodzi,
-    // ze zaplacono wlasciwa kwote. Sesja powstaje w naszej trasie platnosci,
-    // ale gdyby kiedykolwiek dalo sie utworzyc ja z zanizona kwota, to jest
-    // ostatnie miejsce, w ktorym mozna to zatrzymac przed uruchomieniem analizy.
+    // Podpis dowodzi nadawcy, nie kwoty — ostatnia kontrola ceny przed analizą.
     const sesja = event.data.object as {
       id?: string;
       amount_total?: number;
       metadata?: { planId?: string; caseId?: string };
     };
+    // Konto Stripe jest wspólne z danaco-lex.pl i danaco-nexus.pl, więc ten adres
+    // dostaje też ich zakupy. Sesja bez sprawy nie jest nasza — 200, bez ponowień.
+    if (!sesja.metadata?.caseId) {
+      return NextResponse.json({ received: true, handled: false, powod: "obca_sesja" });
+    }
     const planId = sesja.metadata?.planId;
     const pakiet = [...BASE_PLANS, PREMIUM_PLAN].find((p) => p.id === planId);
 

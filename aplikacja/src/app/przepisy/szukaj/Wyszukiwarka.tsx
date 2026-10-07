@@ -211,7 +211,7 @@ function NawigacjaTrafien(
 ) {
   const [biezace, setBiezace] = useState(0);
 
-  const skocz = useCallback((krok: number) => {
+  function skocz(krok: number) {
     const marki = kontener.current?.querySelectorAll<HTMLElement>("mark[data-trafienie]");
     if (!marki || marki.length === 0) return;
     const nowe = ((biezace + krok) % marki.length + marki.length) % marki.length;
@@ -220,7 +220,7 @@ function NawigacjaTrafien(
     const cel = marki[nowe];
     cel.style.outline = "2px solid var(--color-brand-primary)";
     cel.scrollIntoView({ block: "center", behavior: "smooth" });
-  }, [biezace, kontener]);
+  }
 
   return (
     <p className="text-xs text-[var(--color-text-muted)] mb-2 inline-flex items-center gap-2 flex-wrap">
@@ -524,7 +524,7 @@ export default function Wyszukiwarka({ zapytaniePoczatkowe }: { zapytaniePoczatk
   const [fraza, setFraza] = useState(zapytaniePoczatkowe);
   const [wysylane, setWysylane] = useState(zapytaniePoczatkowe);
   const [wynik, setWynik] = useState<WynikSzukania | null>(null);
-  const [ladowanie, setLadowanie] = useState(false);
+  const [ladowanie, setLadowanie] = useState(() => zapytaniePoczatkowe.trim().length >= 3);
   const [blad, setBlad] = useState("");
   const [zakladka, setZakladka] = useState<Zakladka>("wszystko");
   // Ziarno rozmowy: zmiana wartości przemontowuje okno i otwiera nową sesję.
@@ -537,6 +537,15 @@ export default function Wyszukiwarka({ zapytaniePoczatkowe }: { zapytaniePoczatk
   const [asystent, setAsystent] = useState<string>("");
   const [asystentLad, setAsystentLad] = useState(false);
   const [asystentBlad, setAsystentBlad] = useState("");
+
+  // Nowa fraza z adresu (nawigacja serwerowa) — stan ustawiany w renderze, nie w efekcie.
+  const [poczatkowe, setPoczatkowe] = useState(zapytaniePoczatkowe);
+  if (poczatkowe !== zapytaniePoczatkowe) {
+    setPoczatkowe(zapytaniePoczatkowe);
+    if (zapytaniePoczatkowe.trim().length >= 3) {
+      setLadowanie(true); setBlad(""); setAsystent(""); setAsystentBlad("");
+    }
+  }
 
   const zapytajAsystenta = useCallback(async (zrodlo: WynikSzukania | null) => {
     const wynik = zrodlo;
@@ -567,17 +576,8 @@ export default function Wyszukiwarka({ zapytaniePoczatkowe }: { zapytaniePoczatk
     }
   }, []);
 
-  const szukaj = useCallback(async (q: string, zakladkaPo: Zakladka = "wszystko") => {
-    const czyste = q.trim();
-    if (czyste.length < 3) {
-      setBlad("Wpisz co najmniej trzy znaki.");
-      setWynik(null);
-      return;
-    }
-    const bieg = ++biegRef.current;
-    setLadowanie(true);
-    setBlad("");
-    setAsystent(""); setAsystentBlad("");
+  // Część asynchroniczna wyszukiwania — stan zmienia dopiero po odpowiedzi.
+  const pobierzWyniki = useCallback(async (czyste: string, bieg: number, zakladkaPo: Zakladka) => {
     try {
       const res = await fetch("/api/przepisy/szukaj", {
         method: "POST",
@@ -609,12 +609,28 @@ export default function Wyszukiwarka({ zapytaniePoczatkowe }: { zapytaniePoczatk
     }
   }, [zapytajAsystenta]);
 
+  const szukaj = useCallback(async (q: string, zakladkaPo: Zakladka = "wszystko") => {
+    const czyste = q.trim();
+    if (czyste.length < 3) {
+      setBlad("Wpisz co najmniej trzy znaki.");
+      setWynik(null);
+      return;
+    }
+    const bieg = ++biegRef.current;
+    setLadowanie(true);
+    setBlad("");
+    setAsystent(""); setAsystentBlad("");
+    await pobierzWyniki(czyste, bieg, zakladkaPo);
+  }, [pobierzWyniki]);
+
   // Zapytanie żyje w adresie — wynik da się wysłać komuś odsyłaczem,
   // a przyciski wstecz i dalej działają jak wszędzie indziej.
+  // Stan „ładuję” dla frazy z adresu ustawia render, efekt tylko pobiera.
   useEffect(() => {
-    if (zapytaniePoczatkowe.trim().length >= 3) void szukaj(zapytaniePoczatkowe);
+    const q = zapytaniePoczatkowe.trim();
+    if (q.length >= 3) void pobierzWyniki(q, ++biegRef.current, "wszystko");
     else poleRef.current?.focus();
-  }, [zapytaniePoczatkowe, szukaj]);
+  }, [zapytaniePoczatkowe, pobierzWyniki]);
 
   // Kazde nowe zapytanie zaklada wpis w historii (`pushState`), wiec „wstecz"
   // wraca do poprzedniego zapytania zamiast wyrzucac z wyszukiwarki. Tu odbieramy
@@ -776,7 +792,7 @@ export default function Wyszukiwarka({ zapytaniePoczatkowe }: { zapytaniePoczatk
 
           {razem === 0 && (
             <div className="text-center py-16">
-              <p className="text-lg font-semibold mb-2">Brak trafień dla „{wynik.fraza}"</p>
+              <p className="text-lg font-semibold mb-2">Brak trafień dla „{wynik.fraza}”</p>
               <p className="text-sm text-[var(--color-text-secondary)] max-w-md mx-auto">
                 Spróbuj krótszego opisu albo innych słów. Baza szuka też po znaczeniu,
                 więc pomaga opisanie sytuacji zamiast pojedynczego terminu.

@@ -217,7 +217,7 @@ export function zbudujStrumien(s: Sesja, opcje: OpcjeStrumienia = {}): ReadableS
 
         // ── Omowienie ────────────────────────────────────────────────────
         s.stan = "selekcja";
-        let wariantowe = s.wariantowe || !!opcje.pominieto;
+        const wariantowe = s.wariantowe || !!opcje.pominieto;
         let budzetNiepelny = false;
         let braki: string[] = [];
 

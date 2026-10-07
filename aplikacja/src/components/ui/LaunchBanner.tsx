@@ -11,6 +11,10 @@ export default function LaunchBanner() {
 
   useEffect(() => {
     if (sessionStorage.getItem(STORAGE_KEY)) return;
+    // Pełnoekranowe okno zasłaniało treść każdej podstrony zaraz po wejściu z wyszukiwarki
+    // (Google obniża takie strony; było też elementem LCP). Tylko strona główna, bez wejść z zewnątrz.
+    if (window.location.pathname !== "/") return;
+    if (document.referrer && !document.referrer.startsWith(window.location.origin)) return;
     const timer = setTimeout(() => setVisible(true), 1000);
     return () => clearTimeout(timer);
   }, []);

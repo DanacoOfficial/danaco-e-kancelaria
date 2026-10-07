@@ -1,24 +1,22 @@
 [Unit]
-Description=e-kancelaria.app — most strefy przepisow do bazy prawa LEX · Danaco Core CRS
-After=network-online.target wg-quick@wg0.service
-Wants=network-online.target
+Description=e-kancelaria.app — most strefy przepisów do API LEX v2 (127.0.0.1:3200) · Danaco Core CRS
+After=network.target danaco-lex-api.service
 
 [Service]
-ReadWritePaths=/srv/danaco/e-kancelaria/serwis/dzienniki
 Type=simple
 User=ekancelaria
-Group=ekancelaria
-WorkingDirectory=/srv/danaco/e-kancelaria/serwis/most-przepisy
-EnvironmentFile=/srv/danaco/e-kancelaria/serwis/most-przepisy/konfiguracja.env
-Environment=MOST_ADRES=127.0.0.1
-Environment=MOST_PORT=3200
-Environment=MOST_API=http://10.66.0.2:8761
-ExecStart=/usr/bin/python3 /srv/danaco/e-kancelaria/serwis/most-przepisy/most_przepisy.py
+Group=danaco-projekty
+WorkingDirectory=/danaco-projects/e-kancelaria-app/repozytorium-aplikacja/infrastruktura/most-przepisy
+EnvironmentFile=/etc/danaco/ekancelaria-most-przepisy.env
+ExecStart=/usr/bin/python3 -u /danaco-projects/e-kancelaria-app/repozytorium-aplikacja/infrastruktura/most-przepisy/most_przepisy.py
 Restart=always
-RestartSec=5
+RestartSec=3
 NoNewPrivileges=true
 PrivateTmp=true
-ProtectSystem=full
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/danaco-services/logs/e-kancelaria-app/production/mosty
+ReadOnlyPaths=/danaco-projects/e-kancelaria-app
 
 [Install]
 WantedBy=multi-user.target

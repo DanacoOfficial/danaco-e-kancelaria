@@ -106,6 +106,16 @@ export async function handleWebhook(request: Request, env: Env): Promise<Respons
     return new Response("Brak caseId w metadata", { status: 400 });
   }
 
+  // Stripe i trasa Next ponawiaja zdarzenie. Powtorka tej samej sesji nie moze
+  // drugi raz liczyc analizy, licznika zakupow ani wysylac maili.
+  const zapisana = await env.DB
+    .prepare("SELECT stripe_session_id FROM cases WHERE id = ?")
+    .bind(caseId)
+    .first<{ stripe_session_id: string | null }>();
+  if (zapisana?.stripe_session_id && zapisana.stripe_session_id === session.id) {
+    return new Response("ok");
+  }
+
   const now = Date.now();
 
   // ─── Upsert user po emailu ────────────────────────────────────────────

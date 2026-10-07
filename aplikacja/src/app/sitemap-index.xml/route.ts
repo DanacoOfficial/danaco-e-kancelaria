@@ -1,4 +1,5 @@
-import { DATA_STANU } from "@/data/data-stanu";
+import { SEGMENTY_MAPY, segmentMapy } from "@/lib/mapa-witryny";
+import { najpozniej } from "@/lib/daty-zmian";
 
 /**
  * Sitemap INDEX (alternatywny endpoint /sitemap-index.xml).
@@ -27,15 +28,20 @@ export const dynamic = "force-static";
 export const revalidate = 3600; // 1h cache
 
 export async function GET() {
-  const now = DATA_STANU;
-  const segments = [0, 1, 2, 3, 4];
+  const segments = SEGMENTY_MAPY;
+  // lastmod segmentu = najnowsza zmiana adresu w nim (nie jedna stała dla wszystkich).
+  const daty = await Promise.all(
+    segments.map(async (id) =>
+      najpozniej(...(await segmentMapy(id)).map((u) => (u.lastModified ? new Date(u.lastModified).toISOString() : null))),
+    ),
+  );
 
   const body = [
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
     ...segments.map(
-      (id) =>
-        `  <sitemap><loc>${BASE}/sitemap/${id}.xml</loc><lastmod>${now}</lastmod></sitemap>`,
+      (id, i) =>
+        `  <sitemap><loc>${BASE}/sitemap/${id}.xml</loc><lastmod>${daty[i]}</lastmod></sitemap>`,
     ),
     "</sitemapindex>",
     "",

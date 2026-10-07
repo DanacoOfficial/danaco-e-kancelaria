@@ -16,7 +16,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 ADRES = os.environ.get("MOST_ADRES", "127.0.0.1")
 PORT = int(os.environ.get("MOST_PORT", "3200"))
-API = os.environ.get("MOST_API", "http://10.66.0.2:8761")
+API = os.environ.get("MOST_API", "http://127.0.0.1:8761")
 KLUCZ = os.environ.get("MOST_KLUCZ", "")
 LIMIT_ROWNOLEGLE = int(os.environ.get("MOST_ROWNOLEGLE", "4"))
 # Limity czasu 8/25 s (bylo 3/6 s): mediana wyszukiwania w API LEX to ~5,5 s, a odczyt

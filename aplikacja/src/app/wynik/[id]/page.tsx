@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useCallback, useEffect, useRef } from "react";
+import { useState, useCallback, useEffect } from "react";
+import Link from "next/link";
 import { useParams } from "next/navigation";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
@@ -14,7 +15,8 @@ import Przycisk from "@/components/ui/Przycisk";
 
 const WORKER_URL = process.env.NEXT_PUBLIC_WORKER_URL || "https://api.e-kancelaria.app";
 const POLL_INTERVAL = 4000; // 4 sekundy
-const MAX_WAIT_MS = 5 * 60 * 1000; // 5 minut
+// Analiza w Claude Code CLI trwa 2–10 min, z ponowieniem dłużej; obiecujemy 15 min.
+const MAX_WAIT_MS = 35 * 60 * 1000; // pełny pipeline wtyczki Danaco Core CRS; równe progowi strażnika Workera
 
 interface WorkerMeta {
   legalDataDate?: string;       // "2026-04-17"
@@ -211,94 +213,100 @@ export default function WynikPage() {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [animDone, setAnimDone] = useState(false);
 
-  const startedAt = useRef<number | null>(null);
-  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Zmiana licznika (przycisk „Spróbuj ponownie”) restartuje odpytywanie.
+  const [proba, setProba] = useState(0);
 
-  const poll = useCallback(async () => {
+  useEffect(() => {
     if (!sessionId) return;
+    let anulowano = false;
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    const startedAt = Date.now();
 
-    if (startedAt.current === null) startedAt.current = Date.now();
-    const elapsed = Date.now() - startedAt.current;
+    async function odpytaj() {
+      const elapsed = Date.now() - startedAt;
 
-    try {
-      // Pobierz access token z sessionStorage (zapisany przy tworzeniu sprawy)
-      let token: string | null = null;
       try {
-        token = sessionStorage.getItem(`lexai_token_${sessionId}`);
-        // Odsylacz z wiadomosci o gotowym wyniku niesie token w adresie —
-        // klient otwiera wynik z poczty, nie z tej samej karty przegladarki.
-        if (!token) {
-          const zAdresu = new URLSearchParams(window.location.search).get("token");
-          if (zAdresu && /^[A-Za-z0-9_-]{16,128}$/.test(zAdresu)) {
-            token = zAdresu;
-            sessionStorage.setItem(`lexai_token_${sessionId}`, zAdresu);
-            window.history.replaceState(null, "", window.location.pathname);
+        // Pobierz access token z sessionStorage (zapisany przy tworzeniu sprawy)
+        let token: string | null = null;
+        try {
+          token = sessionStorage.getItem(`lexai_token_${sessionId}`);
+          // Odsylacz z wiadomosci o gotowym wyniku niesie token w adresie —
+          // klient otwiera wynik z poczty, nie z tej samej karty przegladarki.
+          if (!token) {
+            const zAdresu = new URLSearchParams(window.location.search).get("token");
+            if (zAdresu && /^[A-Za-z0-9_-]{16,128}$/.test(zAdresu)) {
+              token = zAdresu;
+              sessionStorage.setItem(`lexai_token_${sessionId}`, zAdresu);
+              window.history.replaceState(null, "", window.location.pathname);
+            }
           }
+        } catch { /* ignore */ }
+
+        const url = `${WORKER_URL}/cases/${sessionId}${token ? `?token=${encodeURIComponent(token)}` : ""}`;
+        // Bez tokenu w tej przegladarce liczy sie sesja wlasciciela — Worker
+        // uznaje ja od 02.09.2026, wiec wynik otwiera sie takze na innym urzadzeniu.
+        const res = await fetch(url, { credentials: "include" });
+        if (anulowano) return;
+
+        // 404 = webhook jeszcze nie dotarł
+        if (res.status === 404) {
+          if (elapsed > MAX_WAIT_MS) {
+            setErrorMsg("Płatność nie została potwierdzona. Skontaktuj się z nami: kontakt@e-kancelaria.app");
+            setStatus("error");
+            return;
+          }
+          setStatus("analyzing");
+          timer = setTimeout(() => void odpytaj(), POLL_INTERVAL);
+          return;
         }
-      } catch { /* ignore */ }
 
-      const url = `${WORKER_URL}/cases/${sessionId}${token ? `?token=${encodeURIComponent(token)}` : ""}`;
-      // Bez tokenu w tej przegladarce liczy sie sesja wlasciciela — Worker
-      // uznaje ja od 02.09.2026, wiec wynik otwiera sie takze na innym urzadzeniu.
-      const res = await fetch(url, { credentials: "include" });
+        if (!res.ok) {
+          throw new Error(`Błąd serwera: ${res.status}`);
+        }
 
-      // 404 = webhook jeszcze nie dotarł
-      if (res.status === 404) {
-        if (elapsed > MAX_WAIT_MS) {
-          setErrorMsg("Płatność nie została potwierdzona. Skontaktuj się z nami: kontakt@e-kancelaria.app");
+        const data: WorkerResponse = await res.json();
+        if (anulowano) return;
+
+        // Sukces — mamy wynik
+        if (data.status === "completed" && data.result) {
+          setResult(buildAnalysisResult(sessionId, data.result));
+          setStatus("completed");
+          return;
+        }
+
+        // Błąd z Workera
+        if (data.status === "error") {
+          setErrorMsg(data.error ?? "Analiza zakończona błędem.");
           setStatus("error");
           return;
         }
+
+        // Wciąż analizuje (status: analyzing / paid / pending)
+        if (elapsed > MAX_WAIT_MS) {
+          setErrorMsg("Analiza trwa zbyt długo. Odśwież stronę za chwilę.");
+          setStatus("error");
+          return;
+        }
+
         setStatus("analyzing");
-        timerRef.current = setTimeout(() => void poll(), POLL_INTERVAL);
-        return;
-      }
-
-      if (!res.ok) {
-        throw new Error(`Błąd serwera: ${res.status}`);
-      }
-
-      const data: WorkerResponse = await res.json();
-
-      // Sukces — mamy wynik
-      if (data.status === "completed" && data.result) {
-        setResult(buildAnalysisResult(sessionId, data.result));
-        setStatus("completed");
-        return;
-      }
-
-      // Błąd z Workera
-      if (data.status === "error") {
-        setErrorMsg(data.error ?? "Analiza zakończona błędem.");
-        setStatus("error");
-        return;
-      }
-
-      // Wciąż analizuje (status: analyzing / paid / pending)
-      if (elapsed > MAX_WAIT_MS) {
-        setErrorMsg("Analiza trwa zbyt długo. Odśwież stronę za chwilę.");
-        setStatus("error");
-        return;
-      }
-
-      setStatus("analyzing");
-      timerRef.current = setTimeout(() => void poll(), POLL_INTERVAL);
-    } catch {
-      if (elapsed > MAX_WAIT_MS) {
-        setErrorMsg("Nie udało się pobrać wyników. Spróbuj odświeżyć stronę.");
-        setStatus("error");
-      } else {
-        timerRef.current = setTimeout(() => void poll(), POLL_INTERVAL);
+        timer = setTimeout(() => void odpytaj(), POLL_INTERVAL);
+      } catch {
+        if (anulowano) return;
+        if (elapsed > MAX_WAIT_MS) {
+          setErrorMsg("Nie udało się pobrać wyników. Spróbuj odświeżyć stronę.");
+          setStatus("error");
+        } else {
+          timer = setTimeout(() => void odpytaj(), POLL_INTERVAL);
+        }
       }
     }
-  }, [sessionId]);
 
-  useEffect(() => {
-    void poll();
+    void odpytaj();
     return () => {
-      if (timerRef.current) clearTimeout(timerRef.current);
+      anulowano = true;
+      if (timer) clearTimeout(timer);
     };
-  }, [poll]);
+  }, [sessionId, proba]);
 
   const handleProgressComplete = useCallback(() => {
     setAnimDone(true);
@@ -325,7 +333,7 @@ export default function WynikPage() {
               </p>
               <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
                 <button
-                  onClick={() => { startedAt.current = Date.now(); setStatus("loading"); void poll(); }}
+                  onClick={() => { setStatus("loading"); setProba((n) => n + 1); }}
                   className="px-6 py-2.5 rounded-[var(--radius-button)] bg-[var(--color-brand-primary)] text-white text-sm font-medium"
                 >
                   Spróbuj ponownie
@@ -469,12 +477,12 @@ export default function WynikPage() {
 
                   {/* Nowa sprawa */}
                   <div className="mt-12 pt-8 border-t border-[var(--color-border-subtle)] text-center">
-                    <a
+                    <Link
                       href="/zgloszenie"
                       className="inline-flex items-center gap-2 px-6 py-3 rounded-[var(--radius-button)] border border-[var(--color-border-default)] text-sm font-medium hover:bg-[var(--color-bg-surface-2)] transition-colors"
                     >
                       Zgłoś nową sprawę
-                    </a>
+                    </Link>
                   </div>
                 </>
               )}

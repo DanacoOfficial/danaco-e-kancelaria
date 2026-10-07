@@ -1,7 +1,7 @@
 "use client";
 
 import Script from "next/script";
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 
 /**
  * AnalyticsGate — ładuje GA4 i PostHog tylko po zgodzie na cookies.
@@ -28,6 +28,11 @@ function hasAnalyticsConsent(): boolean {
   return val === "all" || val === "analytics";
 }
 
+function subskrybujZgode(powiadom: () => void): () => void {
+  window.addEventListener("cookie-consent:change", powiadom);
+  return () => window.removeEventListener("cookie-consent:change", powiadom);
+}
+
 interface AnalyticsGateProps {
   gaId?: string;
   posthogKey?: string;
@@ -39,17 +44,8 @@ export default function AnalyticsGate({
   posthogKey,
   posthogHost = "https://eu.i.posthog.com",
 }: AnalyticsGateProps) {
-  const [consented, setConsented] = useState(false);
-
-  useEffect(() => {
-    setConsented(hasAnalyticsConsent());
-    const onChange = (e: Event) => {
-      const detail = (e as CustomEvent<{ value: string }>).detail;
-      setConsented(detail?.value === "all" || detail?.value === "analytics");
-    };
-    window.addEventListener("cookie-consent:change", onChange);
-    return () => window.removeEventListener("cookie-consent:change", onChange);
-  }, []);
+  // Zgoda czytana z ciasteczka; CookieConsent zapisuje je przed zdarzeniem zmiany.
+  const consented = useSyncExternalStore(subskrybujZgode, hasAnalyticsConsent, () => false);
 
   if (!consented) return null;
 

@@ -27,8 +27,8 @@
   "/odstapienie-od-umowy": "2026-09-02",
   "/owu": "2026-09-02",
   "/panel": "2026-09-04",
-  "/polityka-cookies": "2026-09-02",
-  "/polityka-prywatnosci": "2026-09-02",
+  "/polityka-cookies": "2026-09-03",
+  "/polityka-prywatnosci": "2026-09-03",
   "/porady": "2026-09-04",
   "/porady/alimenty-jak-uzyskac": "2026-09-10",
   "/porady/analiza-umowy-online": "2026-09-04",
@@ -52,7 +52,7 @@
   "/przepisy": "2026-09-08",
   "/przepisy/szukaj": "2026-09-07",
   "/przyklad-analizy": "2026-09-04",
-  "/regulamin": "2026-09-02",
+  "/regulamin": "2026-09-04",
   "/rejestracja": "2026-09-07",
   "/reklamacje": "2026-09-02",
   "/repozytorium": "2026-09-08",
@@ -69,7 +69,8 @@
   "/zagadnienia": "2026-09-08",
   "/zaloguj": "2026-09-07",
   "/zgloszenie": "2026-09-04",
-  "/": "2026-09-10"
+  "/": "2026-09-10",
+  "/miasta/[miasto]": "2026-09-04"
  },
  "przepisy": {
   "kodeks-cywilny": "2026-09-10",
@@ -88,5 +89,5 @@
   "spadki": "2026-09-10",
   "windykacja": "2026-09-10"
  },
- "wygenerowano": "2026-09-11"
+ "wygenerowano": "2026-10-07"
 }

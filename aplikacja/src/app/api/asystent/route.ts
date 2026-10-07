@@ -1,31 +1,21 @@
 import { NextRequest, NextResponse } from "next/server";
 import { ANALIZA, policzWywolanie, zapiszZuzycie, znacznikUslugi, type PomiarWywolania } from "@/lib/uslugi-ai";
+import { asystentCliWlaczony, zapytajAsystentaCli, LIMIT_ASYSTENTA_CLI_MS } from "@/lib/asystent-cli";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 /**
- * Trasa pływającego czatu w oknie witryny („Pan Paragraf"), nie płatnej
- * analizy sprawy — ta idzie mostem na 3100 do silnika CLI.
- *
- * Czat wychodzi do Workera na `/internal/czat`, a Worker woła model wprost
- * przez Anthropic API. Silnik CLI startuje Claude Code na każde pytanie i
- * odpowiadał w około 16 sekund, co w rozmowie jest wiecznością.
- *
- * ROZJAZD DEKLARACJI I PRZEBIEGU (ustalone pomiarem 11.09.2026): trasa liczy
- * zużycie na usłudze `ANALIZA`, która deklaruje Opus 5 w trybie low i brak
- * limitu odpowiedzi, a Worker obsługuje to wywołanie modelem Haiku 4.5 z
- * limitem 400 tokenów — pól `model`, `tryb` i `max_tokens` z ładunku nie
- * czyta. Do rozstrzygnięcia przez Operatora: albo Worker ma honorować
- * deklarację, albo deklaracja ma opisywać Haiku. Dziennik zużycia zapisuje
- * od 11.09.2026 obie wartości osobno, więc nie wprowadza już w błąd.
+ * Pływający czat witryny („Pan Paragraf"), nie płatna analiza sprawy.
+ * Od 07.10.2026 idzie przez Claude Code CLI (`@/lib/asystent-cli`); Worker
+ * (`/internal/czat`, API Anthropic) zostaje tylko, gdy CLI nie jest ustawione.
  */
 const MAX_PYTANIE = 1500;
 const MAX_HISTORIA = 6;
 
 function adres(req: NextRequest): string {
-  // nginx wpisuje X-Real-IP z adresu polaczenia; pierwszy element X-Forwarded-For
-  // podaje sam klient, wiec limit dalo sie obejsc dowolna wartoscia naglowka.
+  // Caddy wpisuje X-Real-IP z adresu klienta (za Cloudflare: trusted_proxies);
+  // pierwszy element X-Forwarded-For podaje sam klient, więc nie jest wiarygodny.
   const rzeczywisty = req.headers.get("x-real-ip");
   if (rzeczywisty) return rzeczywisty.trim();
   const f = req.headers.get("x-forwarded-for") || "";
@@ -37,7 +27,9 @@ export async function POST(req: NextRequest) {
   const start = Date.now();
   const origin = req.headers.get("origin") || "";
   const wlasny = process.env.NEXT_PUBLIC_SITE_URL || "https://e-kancelaria.app";
-  if (origin && !origin.startsWith(wlasny)) {
+  // Dokładne porównanie: prefiks przepuszczał np. https://e-kancelaria.app.obca.pl.
+  const dozwolone = [wlasny.replace(/\/$/, ""), "https://www.e-kancelaria.app"];
+  if (origin && !dozwolone.includes(origin)) {
     return NextResponse.json({ ok: false, error: "Niedozwolone żądanie" }, { status: 403 });
   }
 
@@ -78,6 +70,35 @@ export async function POST(req: NextRequest) {
           tresc: String(w?.tresc || "").slice(0, 500),
         }))
     : [];
+
+  if (asystentCliWlaczony()) {
+    const przerwijCli = new AbortController();
+    const zegarCli = setTimeout(() => przerwijCli.abort(), LIMIT_ASYSTENTA_CLI_MS);
+    try {
+      const wynik = await zapytajAsystentaCli(
+        { pytanie, historia, strona: String(body.strona || "").slice(0, 120), tryb: "czat" },
+        przerwijCli.signal,
+      );
+      await zapiszZuzycie(ANALIZA, {
+        trasa: "/api/asystent",
+        kod: wynik.ok ? "ok" : `cli_${wynik.kod || wynik.status}`,
+        czasMs: Date.now() - start,
+        znakowWejscia: pytanie.length,
+        znakowOdpowiedzi: wynik.odpowiedz?.length,
+        stan,
+      });
+      if (!wynik.ok || !wynik.odpowiedz) {
+        const status = wynik.kod === "przekroczony_czas" ? 504 : 503;
+        return NextResponse.json({ ok: false, error: "Asystent chwilowo niedostępny", kod: wynik.kod }, { status });
+      }
+      return NextResponse.json({ ok: true, odpowiedz: wynik.odpowiedz });
+    } catch {
+      await zapiszZuzycie(ANALIZA, { trasa: "/api/asystent", kod: "przekroczony_czas", czasMs: Date.now() - start, stan });
+      return NextResponse.json({ ok: false, error: "Asystent nie odpowiedział na czas" }, { status: 504 });
+    } finally {
+      clearTimeout(zegarCli);
+    }
+  }
 
   if (!ANALIZA.sekret) {
     await zapiszZuzycie(ANALIZA, { trasa: "/api/asystent", kod: "brak_klucza", stan });

@@ -5,7 +5,7 @@
 
 import type { Env } from "../index";
 
-export type TrybSilnika = "wylaczony" | "cien" | "pierwszy";
+export type TrybSilnika = "wylaczony" | "cien" | "pierwszy" | "wylacznie";
 
 export interface ZadanieCli {
   sprawa_id: string;
@@ -30,7 +30,7 @@ export interface OdpowiedzCli {
 
 export function trybSilnika(env: Env): TrybSilnika {
   const tryb = (env.SILNIK_TRYB || "wylaczony").trim();
-  return tryb === "cien" || tryb === "pierwszy" ? tryb : "wylaczony";
+  return tryb === "cien" || tryb === "pierwszy" || tryb === "wylacznie" ? tryb : "wylaczony";
 }
 
 async function podpisz(sekret: string, znacznik: string, cialo: string): Promise<string> {
@@ -105,6 +105,23 @@ export async function zapiszPorownanie(
 }
 
 /**
+ * Ile razy silnik CLI odpadl na tej sprawie od ostatniego udanego biegu,
+ * w ostatniej dobie. Starsze awarie nie blokuja ponownej analizy sprawy.
+ */
+export async function nieudaneBiegiCli(caseId: string, env: Env): Promise<number> {
+  try {
+    const r = await env.DB.prepare(
+      `SELECT COUNT(*) AS n FROM analizy_cli
+       WHERE case_id = ? AND ok = 0 AND created_at > ?
+         AND created_at > COALESCE((SELECT MAX(created_at) FROM analizy_cli WHERE case_id = ? AND ok = 1), 0)`,
+    ).bind(caseId, Date.now() - 24 * 60 * 60 * 1000, caseId).first<{ n: number }>();
+    return Number(r?.n || 0);
+  } catch {
+    return 0;
+  }
+}
+
+/**
  * Zlecenie analizy bez czekania na wynik. Most odpowiada od razu kodem 202
  * i sam odsyla gotowy wynik na /wynik-cli/<sprawa>. Konieczne, bo Cloudflare
  * zrywa subzadanie Workera po okolo 100 s, a analiza trwa dluzej.
@@ -137,5 +154,52 @@ export async function zlecSilnikCli(zadanie: ZadanieCli, env: Env): Promise<Odpo
   } catch (blad) {
     clearTimeout(zegar);
     return { ok: false, kod: "most_nieosiagalny", wynik: { blad: String(blad).slice(0, 200) } };
+  }
+}
+
+export interface ZadanieAsystenta {
+  pytanie: string;
+  tryb: "czat" | "wyszukiwanie";
+  historia?: Array<{ rola?: string; tresc?: string }>;
+  strona?: string;
+  trafienia?: Array<{ typ?: string; etykieta?: string; migawka?: string }>;
+}
+
+/**
+ * Czat i omowienie trafien przez most (/silnik/asystent) zamiast API Anthropic.
+ * Bieg asystenta w CLI trwa najwyzej 45 s, most czeka 60 s.
+ */
+export async function zapytajAsystentaCli(zadanie: ZadanieAsystenta, env: Env): Promise<OdpowiedzCli & { odpowiedz?: string }> {
+  const adres = env.SILNIK_URL;
+  const sekret = env.SILNIK_SEKRET;
+  if (!adres || !sekret) return { ok: false, kod: "brak_konfiguracji" };
+
+  const cialo = JSON.stringify(zadanie);
+  const znacznik = Math.floor(Date.now() / 1000).toString();
+  const podpis = await podpisz(sekret, znacznik, cialo);
+
+  const przerwanie = new AbortController();
+  const zegar = setTimeout(() => przerwanie.abort(), 58_000);
+  try {
+    const odp = await fetch(`${adres}/silnik/asystent`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-Worker-Timestamp": znacznik,
+        "X-Worker-Signature": podpis,
+      },
+      body: cialo,
+      signal: przerwanie.signal,
+    });
+    const dane = (await odp.json().catch(() => ({}))) as { ok?: boolean; kod?: string; odpowiedz?: string; czas_ms?: number; model?: string; konto?: string };
+    const odpowiedz = String(dane.odpowiedz ?? "").trim();
+    if (!odp.ok || !dane.ok || !odpowiedz) {
+      return { ok: false, kod: dane.kod || `most_kod_${odp.status}`, czas_ms: dane.czas_ms };
+    }
+    return { ok: true, odpowiedz, czas_ms: dane.czas_ms, model: dane.model, konto: dane.konto };
+  } catch {
+    return { ok: false, kod: "most_nieosiagalny" };
+  } finally {
+    clearTimeout(zegar);
   }
 }

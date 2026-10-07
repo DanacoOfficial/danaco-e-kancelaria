@@ -96,6 +96,7 @@ export async function POST(request: NextRequest) {
       "metadata[category]": category,
       "metadata[caseId]": caseId || "",
       "metadata[planId]": pakiet.id,
+      "metadata[serwis]": "e-kancelaria",
       "metadata[newsletterOptIn]": newsletterOptIn ? "true" : "false",
     });
     // Faktura do kazdej platnosci wystawiana przez Stripe (numeracja i dane

@@ -233,7 +233,7 @@ export default function ProBonoPage() {
         {/* ── CO OTRZYMUJESZ — PAKIET ────────────────────────────────── */}
         <section className="py-16 bg-[var(--color-bg-surface-2)]">
           <div className="mx-auto max-w-[var(--container-wide)] px-6">
-            <div className="grid grid-cols-1 lg:grid-cols-[380px_1fr] gap-10 lg:gap-14">
+            <div className="grid grid-cols-1 lg:grid-cols-[380px_minmax(0,1fr)] gap-10 lg:gap-14">
               <div>
                 <div className="flex items-center gap-3 mb-3">
                   <ScrollIcon size={20} className="text-[var(--color-brand-gold)]" />

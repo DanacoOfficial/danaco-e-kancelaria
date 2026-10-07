@@ -72,11 +72,15 @@
   flex-direction: column;
   overflow: hidden;
   transform: translateX(100%);
-  transition: transform var(--drawer-anim-duration) var(--drawer-anim-easing);
+  /* Zamknięta szuflada znika z fokusu klawiatury i czytników ekranu (po animacji). */
+  visibility: hidden;
+  transition: transform var(--drawer-anim-duration) var(--drawer-anim-easing), visibility 0s linear var(--drawer-anim-duration);
   will-change: transform;
 }
 .panel[data-open="true"] {
   transform: translateX(0);
+  visibility: visible;
+  transition: transform var(--drawer-anim-duration) var(--drawer-anim-easing);
 }
 
 /* ─── Header ──────────────────────────────────────────────────────── */

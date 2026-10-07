@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { DATA_STANU } from "@/data/data-stanu";
+import { dataStrony } from "@/lib/daty-zmian";
 import Link from "next/link";
 import {
   Clock,
@@ -69,7 +69,7 @@ const articleSchema = {
   description:
     "APCOA, City Parking Group wysyła wezwanie na 500 zł za parking pod Lidlem czy Biedronką? W większości przypadków nie musisz płacić. Poznaj swoje prawa.",
   datePublished: "2026-04-22T00:00:00+02:00",
-  dateModified: DATA_STANU,
+  dateModified: dataStrony("/porady/wezwanie-do-zaplaty-parking-market"),
   author: {
     "@type": "Organization",
     name: "Zespół e-kancelaria.app",

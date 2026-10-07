@@ -223,7 +223,7 @@ export default function PrzykladAnalizyPage() {
                   <strong>Wyrok SA w Warszawie z 14.09.2023, V ACa 1043/21</strong>
                   {" "}— „Sam wniosek o nadanie klauzuli wykonalności bankowemu tytułowi
                   egzekucyjnemu nie przerywa biegu przedawnienia wobec cesjonariusza
-                  niebędącego bankiem."
+                  niebędącego bankiem.”
                 </li>
                 <li>
                   <strong>Uchwała SN z 29.10.2019, III CZP 45/19</strong>
@@ -337,7 +337,7 @@ export default function PrzykladAnalizyPage() {
                 <p className="italic text-[var(--color-text-muted)] pl-4 border-l-2 border-[var(--color-brand-gold)]/40">
                   Por. wyrok SA w Warszawie z 14.09.2023, V ACa 1043/21 — „Sam wniosek o nadanie
                   klauzuli wykonalności bankowemu tytułowi egzekucyjnemu nie przerywa biegu
-                  przedawnienia wobec cesjonariusza niebędącego bankiem."
+                  przedawnienia wobec cesjonariusza niebędącego bankiem.”
                 </p>
 
                 <p>

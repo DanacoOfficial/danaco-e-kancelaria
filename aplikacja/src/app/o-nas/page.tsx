@@ -164,7 +164,7 @@ export default function ONasPage() {
         {/* MISJA */}
         <section className="py-20" style={{ background: "var(--color-bg-page)" }}>
           <div className="mx-auto max-w-[var(--container-wide)] px-6">
-            <div className="grid grid-cols-1 lg:grid-cols-[380px_1fr] gap-12 lg:gap-20">
+            <div className="grid grid-cols-1 lg:grid-cols-[380px_minmax(0,1fr)] gap-12 lg:gap-20">
               <div>
                 <div className="flex items-center gap-3 mb-5">
                   <div className="w-8 h-px" style={{ background: "var(--color-brand-gold)" }} />
@@ -301,7 +301,7 @@ export default function ONasPage() {
         {/* TECHNOLOGIA */}
         <section className="py-20" style={{ background: "var(--color-bg-page)" }}>
           <div className="mx-auto max-w-[var(--container-wide)] px-6">
-            <div className="grid grid-cols-1 lg:grid-cols-[380px_1fr] gap-12 lg:gap-20">
+            <div className="grid grid-cols-1 lg:grid-cols-[380px_minmax(0,1fr)] gap-12 lg:gap-20">
               <div>
                 <div className="flex items-center gap-3 mb-5">
                   <div className="w-8 h-px" style={{ background: "var(--color-brand-gold)" }} />

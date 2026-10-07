@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { DATA_STANU } from "@/data/data-stanu";
+import { dataMiastaTematu } from "@/lib/daty-zmian";
 import { przepisyDlaTematu } from "@/data/przepisy-tematu";
 import { notFound } from "next/navigation";
 import Link from "next/link";
@@ -213,7 +213,7 @@ export default async function CityTopicPage({ params }: PageProps) {
     description,
     url,
     datePublished: "2026-04-12T00:00:00+02:00",
-    dateModified: DATA_STANU,
+    dateModified: dataMiastaTematu(topic.slug),
   });
   const offer = serviceOfferSchema({
     serviceName: `${topic.name} ${city.nameLocative} — gotowe pismo procesowe`,

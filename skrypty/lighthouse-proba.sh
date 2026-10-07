@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 # Pomiar Lighthouse (mobile, lab) trzech typów stron na wskazanej instancji — przed i po wydaniu.
 # Użycie: lighthouse-proba.sh [BAZA=http://127.0.0.1:4001] [KATALOG_WYNIKOW]
+# Uruchamiać na danaco-nexus (npx i Chrome); BAZA wtedy https://e-kancelaria.app.
 set -u
 BAZA=${1:-http://127.0.0.1:4001}
-KAT=${2:-/srv/danaco/e-kancelaria/logi/lighthouse-$(date -u +%Y%m%d-%H%M)}
+KAT=${2:-${TMPDIR:-/tmp}/lighthouse-$(date -u +%Y%m%d-%H%M)}
 mkdir -p "$KAT"
 export CHROME_PATH=${CHROME_PATH:-/usr/local/bin/chrome}
 for s in / /przepisy/kodeks-cywilny/art-118 /rozwod/katowice /rozwod; do

@@ -90,10 +90,12 @@
   flex-direction: column;
   overflow: hidden;
   transform: translateX(100%);
-  transition: transform var(--widget-anim);
+  /* Zamknięty panel znika z fokusu klawiatury i czytników ekranu (po animacji). */
+  visibility: hidden;
+  transition: transform var(--widget-anim), visibility 0s linear 300ms;
   will-change: transform;
 }
-.panel[data-open="true"] { transform: translateX(0); }
+.panel[data-open="true"] { transform: translateX(0); visibility: visible; transition: transform var(--widget-anim); }
 
 /* ─── Header ─────────────────────────────────────────────────────── */
 .header {
@@ -371,6 +373,7 @@
   border-radius: 1.125rem;
   font-size: 0.875rem;
   line-height: 1.55;
+  white-space: pre-line;
 }
 
 .bubbleUser {

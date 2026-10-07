@@ -1,10 +1,10 @@
 import { describe, it, expect } from "vitest";
-import { useCaseStrength } from "./useCaseStrength";
+import { computeCaseStrength } from "./useCaseStrength";
 
-// Nazwa "use*" — ale to czysta funkcja, nie wymaga React renderera
+// Czysta funkcja oceny (hook useCaseStrength tylko ją woła) — bez React renderera
 describe("useCaseStrength (pure scoring logic)", () => {
   it("zwraca score 0 i level weak dla pustych odpowiedzi", () => {
-    const r = useCaseStrength({}, 0, null);
+    const r = computeCaseStrength({}, 0, null);
     expect(r.score).toBe(0);
     expect(r.level).toBe("weak");
     expect(r.label).toContain("Wymaga");
@@ -12,7 +12,7 @@ describe("useCaseStrength (pure scoring logic)", () => {
 
   it("zawsze zwraca score w zakresie 0-100", () => {
     // Max wszystko
-    const r = useCaseStrength(
+    const r = computeCaseStrength(
       {
         q1: "a", q2: "a", q3: "a", q4: "a",
         opis: "x".repeat(300),
@@ -27,9 +27,9 @@ describe("useCaseStrength (pure scoring logic)", () => {
   });
 
   it("daje 10 pkt za każdą niepustą odpowiedź (max 40)", () => {
-    const r1 = useCaseStrength({ q1: "x" }, 0, null);
-    const r4 = useCaseStrength({ q1: "x", q2: "y", q3: "z", q4: "w" }, 0, null);
-    const r6 = useCaseStrength(
+    const r1 = computeCaseStrength({ q1: "x" }, 0, null);
+    const r4 = computeCaseStrength({ q1: "x", q2: "y", q3: "z", q4: "w" }, 0, null);
+    const r6 = computeCaseStrength(
       { q1: "x", q2: "y", q3: "z", q4: "w", q5: "v", q6: "u" },
       0,
       null,
@@ -40,69 +40,69 @@ describe("useCaseStrength (pure scoring logic)", () => {
   });
 
   it("ignoruje puste stringi", () => {
-    const r = useCaseStrength({ q1: "", q2: "   ", q3: "x" }, 0, null);
+    const r = computeCaseStrength({ q1: "", q2: "   ", q3: "x" }, 0, null);
     // Tylko q3 się liczy = 10 pkt
     expect(r.score).toBe(10);
   });
 
   it("daje bonus 15 pkt za opis > 200 znaków", () => {
     const opis = "x".repeat(250);
-    const r = useCaseStrength({ opis }, 0, null);
+    const r = computeCaseStrength({ opis }, 0, null);
     // 10 za odpowiedź + 15 za opis > 200
     expect(r.score).toBe(25);
   });
 
   it("daje bonus 10 pkt za opis 100-200 znaków", () => {
     const opis = "x".repeat(150);
-    const r = useCaseStrength({ opis }, 0, null);
+    const r = computeCaseStrength({ opis }, 0, null);
     expect(r.score).toBe(20); // 10 + 10
   });
 
   it("daje bonus 5 pkt za opis 30-100 znaków", () => {
     const opis = "x".repeat(50);
-    const r = useCaseStrength({ opis }, 0, null);
+    const r = computeCaseStrength({ opis }, 0, null);
     expect(r.score).toBe(15); // 10 + 5
   });
 
   it("dodaje tip gdy opis jest krótki", () => {
-    const r = useCaseStrength({ opis: "x" }, 0, null);
+    const r = computeCaseStrength({ opis: "x" }, 0, null);
     expect(r.tips.some((t) => t.includes("opis"))).toBe(true);
   });
 
   it("daje 20 pkt za 3+ plików, 10 pkt za 1-2", () => {
-    const r0 = useCaseStrength({}, 0, null);
-    const r1 = useCaseStrength({}, 1, null);
-    const r3 = useCaseStrength({}, 3, null);
+    const r0 = computeCaseStrength({}, 0, null);
+    const r1 = computeCaseStrength({}, 1, null);
+    const r3 = computeCaseStrength({}, 3, null);
     expect(r0.score).toBe(0);
     expect(r1.score).toBe(10);
     expect(r3.score).toBe(20);
   });
 
   it("dodaje tip gdy brak plików", () => {
-    const r = useCaseStrength({}, 0, null);
+    const r = computeCaseStrength({}, 0, null);
     expect(r.tips.some((t) => t.toLowerCase().includes("dokument"))).toBe(true);
   });
 
   it("rozpoznaje kwote w różnych polach", () => {
     const keys = ["kwota", "kwota-egz", "wartosc", "wps"];
     for (const key of keys) {
-      const r = useCaseStrength({ [key]: "1000" }, 0, null);
+      const r = computeCaseStrength({ [key]: "1000" }, 0, null);
       expect(r.score).toBe(20); // 10 (answer) + 10 (kwota bonus)
     }
   });
 
   it("dodaje tip gdy brak kwoty", () => {
-    const r = useCaseStrength({}, 0, null);
+    const r = computeCaseStrength({}, 0, null);
     expect(r.tips.some((t) => t.toLowerCase().includes("kwot"))).toBe(true);
   });
 
   it("daje 5 pkt za sygnature", () => {
-    const r = useCaseStrength({ sygnatura: "I C 123/24" }, 0, null);
+    const r = computeCaseStrength({ sygnatura: "I C 123/24" }, 0, null);
     expect(r.score).toBe(15); // 10 + 5
   });
 
   it("level strong dla score >= 70", () => {
-    const r = useCaseStrength(
+    const r = computeCaseStrength(
       {
         q1: "a", q2: "a", q3: "a", q4: "a",  // 40
         opis: "x".repeat(250),  // +15
@@ -119,7 +119,7 @@ describe("useCaseStrength (pure scoring logic)", () => {
   });
 
   it("level medium dla score 40-69", () => {
-    const r = useCaseStrength(
+    const r = computeCaseStrength(
       { q1: "a", q2: "a", q3: "a", q4: "a" },  // 40
       1,  // +10
       null,
@@ -131,7 +131,7 @@ describe("useCaseStrength (pure scoring logic)", () => {
   });
 
   it("level weak dla score < 40", () => {
-    const r = useCaseStrength({ q1: "x" }, 0, null);
+    const r = computeCaseStrength({ q1: "x" }, 0, null);
     expect(r.score).toBeLessThan(40);
     expect(r.level).toBe("weak");
   });

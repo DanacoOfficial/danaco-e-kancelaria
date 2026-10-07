@@ -1,10 +1,11 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, Loader2, Mail, CheckCircle2 } from "lucide-react";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
+import { useSciezkaPowrotu } from "@/hooks/useSciezkaPowrotu";
 
 const WORKER_URL = process.env.NEXT_PUBLIC_WORKER_URL || "https://api.e-kancelaria.app";
 
@@ -18,13 +19,7 @@ export default function ZalogujPage() {
 
   // Sciezka powrotu przychodzi w adresie i idzie z odsylaczem logowania, zeby
   // klient wrocil tam, gdzie zaczynal — np. do wyszukiwarki bazy.
-  // Czytana z adresu okna, a nie hakiem useSearchParams: ten drugi wymaga
-  // granicy zawieszenia przy budowie strony, a tu chodzi o jeden parametr.
-  const [powrot, setPowrot] = useState<string | null>(null);
-  useEffect(() => {
-    const p = new URLSearchParams(window.location.search).get("powrot");
-    if (p && p.startsWith("/") && !p.startsWith("//")) setPowrot(p);
-  }, []);
+  const powrot = useSciezkaPowrotu();
 
   // Sciezka powrotu idzie dalej na rejestracje, zeby fraza wpisana przed
   // bramka przetrwala takze wybor „nie mam jeszcze konta".

@@ -12,6 +12,7 @@ import {
   oznaczenieCzytelne,
 } from "@/data/przepisy";
 import { pobierzArtykul, pobierzMetryke } from "@/lib/przepisy";
+import { breadcrumbSchema, jsonLdString } from "@/lib/schema";
 
 export const dynamic = "force-dynamic";
 
@@ -25,18 +26,18 @@ export async function generateMetadata({ params }: { params: Promise<{ akt: stri
   const czytelny = jednostkaCzytelnie(n, n.includes("(") ? n.replace(/\((\w+)\)/g, "^$1") : null);
   // Do indeksu wchodzi wyłącznie artykuł z jawnej listy w akcie z jawnej listy.
   const indeks = w.indeksowany && czyArtykulIndeksowany(akt, n);
+  // Szablon Next dokleja " | e-kancelaria.app" (19 znakow). Pelna nazwa aktu
+  // jest wazniejsza od dopisku, wiec dopisek odpada, gdy tytul nie miescilby sie w 60.
+  const podstawa = `Art. ${czytelny} ${w.nazwaDopelniacz}`;
+  const zDopiskiem = `${podstawa} — treść przepisu`;
+  const tytul = zDopiskiem.length + 19 <= 60 ? zDopiskiem : podstawa;
+  const opis = `Pełne brzmienie art. ${czytelny} ${w.nazwaDopelniacz} (${w.skrot}). Stan prawny z bazy Danaco LEX.`;
+  const adres = `https://e-kancelaria.app/przepisy/${w.slug}/${segmentJednostki(n)}`;
   return {
-    // Szablon Next dokleja " | e-kancelaria.app" (19 znakow). Pelna nazwa aktu
-    // jest wazniejsza od dopisku, wiec dopisek odpada, gdy tytul nie miescilby sie w 60.
-    title: (() => {
-      const podstawa = `Art. ${czytelny} ${w.nazwaDopelniacz}`;
-      const zDopiskiem = `${podstawa} — treść przepisu`;
-      return zDopiskiem.length + 19 <= 60 ? zDopiskiem : podstawa;
-    })(),
-    description: `Pełne brzmienie art. ${czytelny} ${w.nazwaDopelniacz} (${w.skrot}). Stan prawny z bazy Danaco LEX.`,
-    alternates: {
-      canonical: `https://e-kancelaria.app/przepisy/${w.slug}/${segmentJednostki(n)}`,
-    },
+    title: tytul,
+    description: opis,
+    alternates: { canonical: adres },
+    openGraph: { title: podstawa, description: opis, url: adres, siteName: "e-kancelaria.app", locale: "pl_PL", type: "article" },
     robots: indeks ? { index: true, follow: true } : { index: false, follow: true },
   };
 }
@@ -64,14 +65,23 @@ export default async function StronaArtykulu({ params }: { params: Promise<{ akt
     name: art.tytul || `Art. ${czytelny} ${w.nazwaDopelniacz}`,
     legislationJurisdiction: "PL",
     ...(metryka?.wejscie_w_zycie ? { legislationDate: metryka.wejscie_w_zycie } : {}),
-    isPartOf: { "@type": "Legislation", name: w.nazwa, legislationIdentifier: w.skrot },
+    isPartOf: { "@type": "Legislation", name: w.nazwa, legislationIdentifier: w.skrot, url: `https://e-kancelaria.app/przepisy/${w.slug}` },
+    url: `https://e-kancelaria.app/przepisy/${w.slug}/${segmentJednostki(n)}`,
+    inLanguage: "pl",
   };
+  const okruchy = breadcrumbSchema([
+    { name: "Start", url: "/" },
+    { name: "Przepisy", url: "/przepisy" },
+    { name: w.nazwa, url: `/przepisy/${w.slug}` },
+    { name: `Art. ${czytelny}`, url: `/przepisy/${w.slug}/${segmentJednostki(n)}` },
+  ]);
 
   return (
     <>
       <Navbar />
       <main className="min-h-dvh bg-[var(--color-bg)] px-4 pt-28 pb-20">
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ldjson) }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(ldjson) }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(okruchy) }} />
         <div className="max-w-3xl mx-auto">
           <nav aria-label="Ścieżka" className="text-sm text-[var(--color-text-muted)] mb-6">
             <Link href="/" className="hover:underline">Start</Link> ·{" "}

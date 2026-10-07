@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { DATA_STANU } from "@/data/data-stanu";
+import { dataStrony } from "@/lib/daty-zmian";
 import Link from "next/link";
 import {
   Clock,
@@ -80,7 +80,7 @@ const articleSchema = {
   description:
     "Elektroniczne postępowanie upominawcze prowadzone przez Sąd Rejonowy Lublin-Zachód VI Wydział Cywilny — jak wnieść sprzeciw w 14 dni, fikcja doręczenia, przedawnienie roszczeń.",
   datePublished: "2026-04-21T00:00:00+02:00",
-  dateModified: DATA_STANU,
+  dateModified: dataStrony("/porady/e-sad-elektroniczny-nakaz-zaplaty"),
   author: {
     "@type": "Organization",
     name: "Zespół e-kancelaria.app",
@@ -895,7 +895,7 @@ export default function ESadElektronicznyNakazZaplatyPage() {
                     otrzymaniu nakazu, napisała na kartce formatu A4: „Ja,
                     [dane], pozwana w sprawie o sygn. Nc-e 12345/26, wnoszę
                     sprzeciw od nakazu zapłaty z dnia [data] w całości. Wnoszę
-                    o przekazanie sprawy do sądu właściwego ogólnie." Data,
+                    o przekazanie sprawy do sądu właściwego ogólnie.” Data,
                     podpis, list polecony do Lublina. To wszystko. Cztery dni
                     później nakaz stracił moc.
                   </p>

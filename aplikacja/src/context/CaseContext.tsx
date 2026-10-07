@@ -1,5 +1,5 @@
 "use client";
-import React, { createContext, useContext, useState, useEffect, useCallback } from "react";
+import React, { createContext, useContext, useState, useCallback, useSyncExternalStore } from "react";
 import { BASE_PLANS, ADDONS, OVERAGE, type Plan, type Addon } from "@/data/plans";
 
 export interface CaseFile {
@@ -36,36 +36,70 @@ export function useCaseContext() {
   return ctx;
 }
 
-export function CaseProvider({ children }: { children: React.ReactNode }) {
-  const [planId, setPlanIdState] = useState("standard");
-  const [addonIds, setAddonIds] = useState<string[]>([]);
-  const [files, setFiles] = useState<CaseFile[]>([]);
-  const [email, setEmailState] = useState("");
-  const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+/* Plan, dodatki i e-mail żyją w localStorage (pliki nie dają się zapisać, TTL 24 h).
+   Magazyn czytany przez useSyncExternalStore: serwer i hydratacja widzą wartości domyślne. */
+const STORAGE_KEY = "lexai_case_v2";
+const TTL_MS = 24 * 60 * 60 * 1000;
 
-  // Load plan+addons from localStorage (files can't be serialized, 24h TTL)
-  useEffect(() => {
-    try {
-      const saved = localStorage.getItem("lexai_case_v2");
-      if (saved) {
-        const p = JSON.parse(saved) as { planId?: string; addonIds?: string[]; email?: string; savedAt?: number };
-        const age = Date.now() - (p.savedAt || 0);
-        if (age > 24 * 60 * 60 * 1000) {
-          localStorage.removeItem("lexai_case_v2");
-          return;
-        }
-        if (p.planId) setPlanIdState(p.planId);
-        if (p.addonIds) setAddonIds(p.addonIds);
-        if (p.email) setEmailState(p.email);
-      }
-    } catch {
-      // ignore parse errors
+interface SavedCase { planId: string; addonIds: string[]; email: string }
+const DEFAULT_CASE: SavedCase = { planId: "standard", addonIds: [], email: "" };
+
+const listeners = new Set<() => void>();
+let cachedRaw: string | null | undefined;
+let cached: SavedCase = DEFAULT_CASE;
+let memoryOnly = false; // localStorage niedostępny — stan tylko w pamięci karty
+
+function parseSaved(raw: string | null): SavedCase {
+  if (!raw) return DEFAULT_CASE;
+  try {
+    const p = JSON.parse(raw) as Partial<SavedCase> & { savedAt?: number };
+    if (Date.now() - (p.savedAt || 0) > TTL_MS) return DEFAULT_CASE;
+    return {
+      planId: p.planId || DEFAULT_CASE.planId,
+      addonIds: p.addonIds || DEFAULT_CASE.addonIds,
+      email: p.email || DEFAULT_CASE.email,
+    };
+  } catch {
+    return DEFAULT_CASE;
+  }
+}
+
+function readCase(): SavedCase {
+  if (memoryOnly) return cached;
+  let raw: string | null;
+  try { raw = localStorage.getItem(STORAGE_KEY); } catch { return cached; }
+  if (raw !== cachedRaw) {
+    cachedRaw = raw;
+    cached = parseSaved(raw);
+  }
+  return cached;
+}
+
+function writeCase(next: SavedCase | null) {
+  cached = next ?? DEFAULT_CASE;
+  try {
+    if (next) {
+      cachedRaw = JSON.stringify({ ...next, savedAt: Date.now() });
+      localStorage.setItem(STORAGE_KEY, cachedRaw);
+    } else {
+      cachedRaw = null;
+      localStorage.removeItem(STORAGE_KEY);
     }
-  }, []);
+  } catch {
+    memoryOnly = true;
+  }
+  listeners.forEach((l) => l());
+}
 
-  useEffect(() => {
-    localStorage.setItem("lexai_case_v2", JSON.stringify({ planId, addonIds, email, savedAt: Date.now() }));
-  }, [planId, addonIds, email]);
+function subscribeCase(listener: () => void) {
+  listeners.add(listener);
+  return () => { listeners.delete(listener); };
+}
+
+export function CaseProvider({ children }: { children: React.ReactNode }) {
+  const { planId, addonIds, email } = useSyncExternalStore(subscribeCase, readCase, () => DEFAULT_CASE);
+  const [files, setFiles] = useState<CaseFile[]>([]);
+  const [isDrawerOpen, setIsDrawerOpen] = useState(false);
 
   const plan = BASE_PLANS.find(p => p.id === planId) ?? BASE_PLANS[1];
   const selectedAddons = addonIds.map(id => ADDONS.find(a => a.id === id)).filter((a): a is Addon => Boolean(a));
@@ -81,15 +115,16 @@ export function CaseProvider({ children }: { children: React.ReactNode }) {
   const itemCount = 1 + addonIds.length + files.length;
 
   const setPlan = useCallback((id: string) => {
-    setPlanIdState(id);
+    const current = readCase();
     const newPlan = BASE_PLANS.find(p => p.id === id);
-    if (newPlan) {
-      setAddonIds(prev => prev.filter(a => newPlan.addonsAllowed.includes(a)));
-    }
+    const nextAddons = newPlan ? current.addonIds.filter(a => newPlan.addonsAllowed.includes(a)) : current.addonIds;
+    writeCase({ ...current, planId: id, addonIds: nextAddons });
   }, []);
 
   const toggleAddon = useCallback((id: string) => {
-    setAddonIds(prev => prev.includes(id) ? prev.filter(a => a !== id) : [...prev, id]);
+    const current = readCase();
+    const prev = current.addonIds;
+    writeCase({ ...current, addonIds: prev.includes(id) ? prev.filter(a => a !== id) : [...prev, id] });
   }, []);
 
   const addFiles = useCallback((newFiles: File[]) => {
@@ -100,16 +135,13 @@ export function CaseProvider({ children }: { children: React.ReactNode }) {
     setFiles(prev => prev.filter((_, i) => i !== idx));
   }, []);
 
-  const setEmail = useCallback((v: string) => setEmailState(v), []);
+  const setEmail = useCallback((v: string) => writeCase({ ...readCase(), email: v }), []);
   const openDrawer = useCallback(() => setIsDrawerOpen(true), []);
   const closeDrawer = useCallback(() => setIsDrawerOpen(false), []);
 
   const clearCase = useCallback(() => {
-    setPlanIdState("standard");
-    setAddonIds([]);
     setFiles([]);
-    setEmailState("");
-    localStorage.removeItem("lexai_case_v2");
+    writeCase(null);
   }, []);
 
   return (

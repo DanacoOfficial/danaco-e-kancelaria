@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { DATA_STANU } from "@/data/data-stanu";
+import { dataStrony } from "@/lib/daty-zmian";
 import Link from "next/link";
 import {
   Clock,
@@ -71,7 +71,7 @@ const articleSchema = {
   description:
     "Dowiedz się, jak skutecznie złożyć reklamację towaru. Rękojmia, gwarancja, prawa konsumenta, terminy i gotowe pismo reklamacyjne w kilka minut.",
   datePublished: "2026-04-16T00:00:00+02:00",
-  dateModified: DATA_STANU,
+  dateModified: dataStrony("/porady/reklamacja-konsumenta"),
   author: {
     "@type": "Organization",
     name: "Zespół e-kancelaria.app",

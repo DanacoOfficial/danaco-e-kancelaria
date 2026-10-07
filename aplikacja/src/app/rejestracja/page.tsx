@@ -1,10 +1,11 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, Loader2, UserPlus, CheckCircle2, Search } from "lucide-react";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
+import { useSciezkaPowrotu } from "@/hooks/useSciezkaPowrotu";
 
 const WORKER_URL = process.env.NEXT_PUBLIC_WORKER_URL || "https://api.e-kancelaria.app";
 
@@ -28,13 +29,8 @@ export default function RejestracjaPage() {
 
   // Sciezka powrotu przychodzi w adresie i idzie do Workera, zeby po
   // potwierdzeniu adresu klient wrocil tam, gdzie zaczynal — razem z fraza,
-  // ktora wpisal przed bramka. Czytana z adresu okna, bez haka useSearchParams:
-  // ten drugi wymaga granicy zawieszenia przy budowie strony.
-  const [powrot, setPowrot] = useState<string | null>(null);
-  useEffect(() => {
-    const p = new URLSearchParams(window.location.search).get("powrot");
-    if (p && p.startsWith("/") && !p.startsWith("//")) setPowrot(p);
-  }, []);
+  // ktora wpisal przed bramka.
+  const powrot = useSciezkaPowrotu();
 
   // Fraza wyciagnieta ze sciezki powrotu sluzy wylacznie do pokazania klientowi,
   // ze jego zapytanie nie przepadlo na bramce.

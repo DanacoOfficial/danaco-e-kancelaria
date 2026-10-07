@@ -18,11 +18,11 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 ADRES = os.environ.get("MOST_ADRES", "127.0.0.1")
 PORT = int(os.environ.get("MOST_PORT", "3100"))
 SEKRET_WEJSCIA = os.environ.get("MOST_SEKRET", "")
-SILNIK_URL = os.environ.get("MOST_SILNIK_URL", "http://10.66.0.1:8792")
+SILNIK_URL = os.environ.get("MOST_SILNIK_URL", "http://127.0.0.1:8792")
 SILNIK_SEKRET = os.environ.get("MOST_SILNIK_SEKRET", "")
 LIMIT_CZASU_S = int(os.environ.get("MOST_LIMIT_CZASU", "620"))
 DRYF_S = int(os.environ.get("MOST_DRYF", "300"))
-DZIENNIK = os.environ.get("MOST_DZIENNIK", "/srv/danaco/ekancelaria-cli/most.log")
+DZIENNIK = os.environ.get("MOST_DZIENNIK", "/danaco-services/logs/e-kancelaria-app/production/mosty/ekancelaria-most.log")
 # Rozdzial dwoch uslug AI (P-9, § 5.2): ten most obsluguje ANALIZE PRAWNA.
 # Wyszukiwarka idzie osobnym mostem (3200) i pisze do osobnego dziennika.
 USLUGA = os.environ.get("MOST_USLUGA", "analiza")
@@ -211,6 +211,12 @@ def wykonaj_i_oddzwon(cialo: bytes, sprawa: str) -> None:
             with urllib.request.urlopen(zadanie, timeout=ODDZWON_LIMIT_S) as odp:
                 zapisz(f"oddzwonienie dostarczone sprawa={sprawa} kod={odp.status}")
                 return
+        except urllib.error.HTTPError as blad:
+            # 401 = rozjazd MOST_WORKER_SEKRET z WORKER_SECRET; 4xx nie ponawiamy.
+            zapisz(f"oddzwonienie odrzucone ({proba}/3) sprawa={sprawa} kod={blad.code}")
+            if 400 <= blad.code < 500 and blad.code not in (408, 429):
+                return
+            time.sleep(2 * proba)
         except Exception as blad:  # noqa: BLE001
             zapisz(f"oddzwonienie nieudane ({proba}/3) sprawa={sprawa}: {blad}")
             time.sleep(2 * proba)

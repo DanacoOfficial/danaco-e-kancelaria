@@ -1,15 +1,19 @@
 [Unit]
-Description=e-kancelaria.app — dobowy licznik zweryfikowanego Googlebota na grupach stron · Danaco Core CRS
+Description=e-kancelaria.app — dobowy licznik zweryfikowanego Googlebota (dziennik Caddy) · Danaco Core CRS
 After=network-online.target
+Wants=network-online.target
 
 [Service]
 Type=oneshot
-User=root
-ExecStart=/usr/bin/python3 /srv/danaco/e-kancelaria/skrypty/licznik-googlebota.py
+# Dziennik Caddy ma właściciela admin i prawa 0600.
+User=admin
+Group=admin
+ExecStart=/usr/bin/python3 /danaco-projects/e-kancelaria-app/repozytorium-aplikacja/skrypty/licznik-googlebota.py
 Nice=10
 IOSchedulingClass=idle
+NoNewPrivileges=true
 PrivateTmp=true
 ProtectSystem=strict
-ReadWritePaths=/srv/danaco/e-kancelaria/logi
 ProtectHome=true
-NoNewPrivileges=true
+ReadOnlyPaths=/danaco-services/logs/e-kancelaria-app/production/caddy
+ReadWritePaths=/danaco-services/logs/e-kancelaria-app/production/googlebot

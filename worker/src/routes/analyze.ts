@@ -1,7 +1,7 @@
 import { Env } from "../index";
 import { SYSTEM_PROMPT, SYSTEM_PROMPT_WITH_PISMO, buildUserPrompt } from "../prompts/legal";
 import { callClaude, parseClaudeOutput, estimateCost, LIMIT_ODPOWIEDZI, type ClaudeModel } from "../lib/claude";
-import { trybSilnika, zlecSilnikCli, zapiszPorownanie } from "../lib/silnik-cli";
+import { trybSilnika, zlecSilnikCli, zapiszPorownanie, nieudaneBiegiCli } from "../lib/silnik-cli";
 import { wyslijPoczte } from "../lib/resend";
 import { templateWynikGotowy } from "../lib/email-templates";
 
@@ -53,8 +53,11 @@ async function _analyzeCase(caseId: string, env: Env, pomijajCli = false): Promi
 
   if (!caseRow) throw new Error("Sprawa nie znaleziona");
 
-  if (!env.ANTHROPIC_API_KEY) {
-    throw new Error("ANTHROPIC_API_KEY nie jest skonfigurowany");
+  // Klucz API sprawdzany dopiero przed sciezka API: w trybie "wylacznie" API
+  // jest nieaktywne, a wczesniejsza kontrola odrzucala sprawe przed silnikiem CLI.
+  const tryb = trybSilnika(env);
+  if (tryb === "wylacznie" && pomijajCli) {
+    throw new Error("Silnik CLI nie dostarczyl wyniku po trzech biegach");
   }
 
   // Zaktualizuj status
@@ -103,8 +106,10 @@ async function _analyzeCase(caseId: string, env: Env, pomijajCli = false): Promi
   // Silnik Code CLI jako droga podstawowa (decyzja Operatora 02.09.2026).
   // Zlecenie konczy sie od razu — gotowy wynik most odsyla na /wynik-cli/<sprawa>.
   // Kazde niepowodzenie zlecenia oznacza natychmiastowe przejscie na sciezke API.
-  if (!pomijajCli && trybSilnika(env) === "pierwszy") {
-    const zlecone = await zlecSilnikCli({
+  // Tryb "wylacznie" (07.10.2026): API Anthropic nieaktywne, analiza liczy sie
+  // tylko w silniku CLI. Nieudane zlecenie ponawiamy zamiast przechodzic na API.
+  if (!pomijajCli && (tryb === "wylacznie" || tryb === "pierwszy")) {
+    const zadanie = {
       sprawa_id: caseId,
       kategoria: category,
       podtyp: subtype,
@@ -112,14 +117,35 @@ async function _analyzeCase(caseId: string, env: Env, pomijajCli = false): Promi
       plan,
       dodatki: addons,
       kontekst_prawny: ragContext || undefined,
-    }, env);
+    };
+    const proby = tryb === "wylacznie" ? 3 : 1;
+    let zlecone = await zlecSilnikCli(zadanie, env);
+    for (let proba = 2; !zlecone.ok && proba <= proby; proba++) {
+      console.log(`Case ${caseId}: zlecenie do silnika CLI nieudane (${zlecone.kod}) — ponowienie ${proba}/${proby}`);
+      // Krotko: waitUntil po odpowiedzi HTTP zyje okolo 30 s.
+      await new Promise((r) => setTimeout(r, proba * 2000));
+      zlecone = await zlecSilnikCli(zadanie, env);
+    }
 
     if (zlecone.ok) {
       console.log(`Case ${caseId}: zlecone silnikowi CLI — czekam na oddzwonienie`);
       return;
     }
-    console.log(`Case ${caseId}: zlecenie do silnika CLI nieudane (${zlecone.kod}) — przejscie na API`);
     try { await zapiszPorownanie(caseId, zlecone, env); } catch { /* diagnostyka nie przerywa sprawy */ }
+    if (tryb === "wylacznie") {
+      // Sprawa zostaje w 'analyzing': straznik ponowi bieg po 35 min,
+      // a po trzech nieudanych biegach zakonczy ja bledem.
+      if (await nieudaneBiegiCli(caseId, env) < 3) {
+        console.log(`Case ${caseId}: most nieosiagalny (${zlecone.kod}) — ponowi straznik`);
+        return;
+      }
+      throw new Error(`Silnik CLI nieosiagalny (${zlecone.kod})`);
+    }
+    console.log(`Case ${caseId}: zlecenie do silnika CLI nieudane (${zlecone.kod}) — przejscie na API`);
+  }
+
+  if (!env.ANTHROPIC_API_KEY) {
+    throw new Error("ANTHROPIC_API_KEY nie jest skonfigurowany");
   }
 
   const response = await callClaude(env.ANTHROPIC_API_KEY, {
@@ -273,7 +299,8 @@ async function getLegalDataDate(env: Env): Promise<string> {
 
 /**
  * Przyjecie wyniku odeslanego przez most po zakonczeniu pracy silnika CLI.
- * Wynik bez tresci albo blad silnika uruchamia sciezke API jako zapasowa.
+ * Wynik bez tresci albo blad silnika uruchamia sciezke API jako zapasowa,
+ * a w trybie "wylacznie" ponowny bieg CLI (najwyzej trzy biegi).
  */
 export async function przyjmijWynikCli(
   caseId: string,
@@ -322,10 +349,22 @@ export async function przyjmijWynikCli(
     return new Response(JSON.stringify({ ok: true }), { headers: naglowki });
   }
 
-  console.log(`Case ${caseId}: silnik CLI odpadl (${dane.kod ?? "brak tresci"}) — przejscie na API`);
   try {
     await zapiszPorownanie(caseId, { ok: false, kod: dane.kod, czas_ms: dane.czas_ms }, env);
   } catch { /* diagnostyka nie przerywa sprawy */ }
+  if (trybSilnika(env) === "wylacznie") {
+    // Bez API zostaje ponowny bieg silnika (inne konto z rotacji). Po trzecim
+    // nieudanym biegu sprawa konczy sie bledem zamiast krazyc bez konca.
+    if (await nieudaneBiegiCli(caseId, env) < 3) {
+      console.log(`Case ${caseId}: silnik CLI odpadl (${dane.kod ?? "brak tresci"}) — ponowny bieg CLI`);
+      ctx.waitUntil(analyzeCase(caseId, env));
+      return new Response(JSON.stringify({ ok: true, ponowienie: true }), { headers: naglowki });
+    }
+    console.log(`Case ${caseId}: silnik CLI odpadl po raz trzeci (${dane.kod ?? "brak tresci"}) — blad sprawy`);
+    ctx.waitUntil(analyzeCase(caseId, env, true));
+    return new Response(JSON.stringify({ ok: true, blad: true }), { headers: naglowki });
+  }
+  console.log(`Case ${caseId}: silnik CLI odpadl (${dane.kod ?? "brak tresci"}) — przejscie na API`);
   ctx.waitUntil(analyzeCase(caseId, env, true));
   return new Response(JSON.stringify({ ok: true, zapasowa: true }), { headers: naglowki });
 }

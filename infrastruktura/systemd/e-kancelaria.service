@@ -1,24 +1,23 @@
-# /etc/systemd/system/e-kancelaria.service
-# systemctl daemon-reload && systemctl enable --now e-kancelaria
 [Unit]
-Description=e-kancelaria.app (Next.js standalone)
-After=network.target
+Description=e-kancelaria.app — aplikacja (Next.js standalone, 127.0.0.1:3000) · Danaco Core CRS
+After=network-online.target
+Wants=network-online.target
 
 [Service]
 Type=simple
 User=ekancelaria
-WorkingDirectory=/srv/danaco/e-kancelaria/serwis/current
-EnvironmentFile=/srv/danaco/e-kancelaria/serwis/.env.production
-Environment=NODE_ENV=production
-Environment=PORT=3000
-Environment=HOSTNAME=127.0.0.1
-ExecStart=/usr/bin/node server.js
+Group=danaco-projekty
+WorkingDirectory=/danaco-projects/e-kancelaria-app/releases/current
+EnvironmentFile=/etc/danaco/ekancelaria.env
+ExecStart=/danaco-services/runtimes/node/app/bin/node server.js
 Restart=always
 RestartSec=5
-# hardening
 NoNewPrivileges=true
 PrivateTmp=true
-ProtectSystem=full
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/ekancelaria
+ReadOnlyPaths=/danaco-projects/e-kancelaria-app
 
 [Install]
 WantedBy=multi-user.target

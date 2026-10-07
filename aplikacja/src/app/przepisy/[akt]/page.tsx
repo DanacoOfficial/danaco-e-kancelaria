@@ -11,6 +11,7 @@ import {
   jednostkaCzytelnie,
 } from "@/data/przepisy";
 import { pobierzMetryke } from "@/lib/przepisy";
+import { breadcrumbSchema, jsonLdString } from "@/lib/schema";
 import { spisJednostek, kluczDoSegmentu } from "@/app/repozytorium/most";
 
 export const revalidate = 86400;
@@ -28,14 +29,17 @@ export async function generateMetadata({ params }: { params: Promise<{ akt: stri
   const w = wpisPoSlugu(akt);
   if (!w) return { title: "Akt nie znaleziony" };
   const a = znajdzAkt(akt);
+  const opis = a
+    ? a.wprowadzenie.slice(0, 155)
+    : `${w.nazwa} — jednostki redakcyjne czytane z bazy Danaco LEX.`;
+  const adres = `https://e-kancelaria.app/przepisy/${w.slug}`;
   return {
     // Przy dlugich nazwach kodeksow dopisek "— przepisy" wypycha tytul
     // ponad limit wyswietlania w wynikach wyszukiwania.
     title: w.nazwa.length > 30 ? w.nazwa : `${w.nazwa} — przepisy`,
-    description: a
-      ? a.wprowadzenie.slice(0, 155)
-      : `${w.nazwa} — jednostki redakcyjne czytane z bazy Danaco LEX.`,
-    alternates: { canonical: `https://e-kancelaria.app/przepisy/${w.slug}` },
+    description: opis,
+    alternates: { canonical: adres },
+    openGraph: { title: w.nazwa, description: opis, url: adres, siteName: "e-kancelaria.app", locale: "pl_PL", type: "website" },
     // Bramka indeksacji: do wyszukiwarek wchodzą wyłącznie akty z jawnej listy.
     // Pozostałe mają stronę, bo karta wyniku prowadzi do nich odsyłaczem —
     // ale nie wchodzą do indeksu i nie ma ich w sitemapie.
@@ -55,11 +59,25 @@ export default async function StronaAktu({ params }: { params: Promise<{ akt: st
   ]);
 
   const sciezkaRepozytorium = `/repozytorium/akt/${encodeURIComponent(kluczDoSegmentu(w.kluczBazy))}`;
+  const ldjson = [
+    {
+      "@context": "https://schema.org", "@type": "Legislation",
+      name: w.nazwa, legislationIdentifier: w.skrot, legislationJurisdiction: "PL", inLanguage: "pl",
+      url: `https://e-kancelaria.app/przepisy/${w.slug}`,
+      ...(metryka?.wejscie_w_zycie ? { legislationDate: metryka.wejscie_w_zycie } : {}),
+    },
+    breadcrumbSchema([
+      { name: "Start", url: "/" },
+      { name: "Przepisy", url: "/przepisy" },
+      { name: w.nazwa, url: `/przepisy/${w.slug}` },
+    ]),
+  ];
 
   return (
     <>
       <Navbar />
       <main className="min-h-dvh bg-[var(--color-bg)] px-4 pt-28 pb-20">
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(ldjson) }} />
         <div className="max-w-3xl mx-auto">
           <nav aria-label="Ścieżka" className="text-sm text-[var(--color-text-muted)] mb-6">
             <Link href="/" className="hover:underline">Start</Link> ·{" "}

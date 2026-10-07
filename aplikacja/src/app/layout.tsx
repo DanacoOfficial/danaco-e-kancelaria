@@ -66,20 +66,15 @@ export const metadata: Metadata = {
   },
   // Bez canonical na poziomie layoutu: dziedziczyly go strony 404 i trasy bez wlasnego
   // canonical, wskazujac strone glowna (P-23). Kazda strona indeksowana ma wlasny.
+  // Bez tytułu, opisu i adresu OG: podstrony dziedziczyły je ze strony głównej
+  // (07.10.2026). Obraz OG pochodzi z src/app/opengraph-image.png.
   openGraph: {
-    title: "Analiza prawna online w 15 minut — od 149 zł | e-kancelaria.app",
-    description: "Analiza prawna online bez wizyty u prawnika. Sprzeciw od nakazu zapłaty, sprawa spadkowa, rozwód, windykacja. Od 149 zł, pomoc 24/7.",
-    url: "https://e-kancelaria.app",
     siteName: "e-kancelaria.app",
     locale: "pl_PL",
     type: "website",
-    // Images przychodzą automatycznie z `src/app/opengraph-image.tsx` (Next.js konwencja).
   },
   twitter: {
     card: "summary_large_image",
-    title: "Analiza prawna online w 15 minut — od 149 zł",
-    description: "Sprzeciw od nakazu zapłaty, sprawa spadkowa, rozwód, windykacja. Pomoc 24/7.",
-    // Twitter image równiez z konwencji `src/app/twitter-image.tsx` / fallback do opengraph-image.
   },
   ...(process.env.NEXT_PUBLIC_GSC_VERIFICATION && {
     verification: {

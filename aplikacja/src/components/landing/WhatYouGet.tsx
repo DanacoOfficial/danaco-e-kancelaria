@@ -33,7 +33,7 @@ export default function WhatYouGet() {
   return (
     <section className="py-24 bg-[var(--color-bg-page)]">
       <div className="mx-auto max-w-[var(--container-wide)] px-6">
-        <div className="grid grid-cols-1 lg:grid-cols-[380px_1fr] gap-12 lg:gap-20">
+        <div className="grid grid-cols-1 lg:grid-cols-[380px_minmax(0,1fr)] gap-12 lg:gap-20">
           {/* Left — heading + features */}
           <div>
             <div className="flex items-center gap-3 mb-5">

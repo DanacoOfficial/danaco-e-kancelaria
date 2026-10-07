@@ -3,7 +3,7 @@
 // Uruchamiany przed budową (npm run prebuild). Data = ostatni commit pliku, który niesie treść
 // danej grupy stron; poza gitem (np. wydanie bez historii) zostaje plik z poprzedniej budowy.
 import { execFileSync } from "node:child_process";
-import { existsSync, readdirSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
 const APP = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
@@ -65,6 +65,14 @@ for (const kat of readdirSync(path.join(APP, "src/app"), { withFileTypes: true }
   }
 }
 daty.strony["/"] = dataCommitu("src/app/page.tsx");
+
+// Strony prawne: treść jest w pliku markdown, nie w page.tsx.
+const mapaPrawna = readFileSync(path.join(APP, "src/data/legal/url-mapping.ts"), "utf8");
+for (const [, url, klucz] of mapaPrawna.matchAll(/url:\s*"([^"]+)",\s*panelKey:\s*"([^"]+)"/g)) {
+  daty.strony[`/${url}`] = dataCommitu(`src/app/${url}/page.tsx`, `src/data/legal/md/${klucz}.md`, "src/components/legal/LegalDocPage.tsx");
+}
+// Strony miast: szablon + dane miast.
+daty.strony["/miasta/[miasto]"] = dataCommitu("src/app/miasta/[miasto]/page.tsx", "src/data/cities.ts", "src/data/cityProfiles.ts");
 
 const brak = Object.values(daty.strony).every((d) => d === null);
 if (brak && existsSync(WYJSCIE)) {

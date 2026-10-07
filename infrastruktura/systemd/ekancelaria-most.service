@@ -1,23 +1,22 @@
 [Unit]
-Description=e-kancelaria.app — most do silnika Claude Code CLI · Danaco Core CRS
-After=network-online.target wg-quick@wg0.service
-Wants=network-online.target
+Description=e-kancelaria.app — most do silnika analizy (127.0.0.1:3100) · Danaco Core CRS
+After=network.target 
 
 [Service]
 Type=simple
 User=ekancelaria
-Group=ekancelaria
-WorkingDirectory=/srv/danaco/e-kancelaria/serwis/most
-EnvironmentFile=/srv/danaco/e-kancelaria/serwis/most/konfiguracja.env
-ExecStart=/usr/bin/python3 /srv/danaco/e-kancelaria/serwis/most/most.py
+Group=danaco-projekty
+WorkingDirectory=/danaco-projects/e-kancelaria-app/repozytorium-aplikacja/infrastruktura/most
+EnvironmentFile=/etc/danaco/ekancelaria-most.env
+ExecStart=/usr/bin/python3 -u /danaco-projects/e-kancelaria-app/repozytorium-aplikacja/infrastruktura/most/most.py
 Restart=always
-RestartSec=5
-StandardOutput=journal
-StandardError=journal
+RestartSec=3
 NoNewPrivileges=true
 PrivateTmp=true
-ProtectSystem=full
-ReadWritePaths=/srv/danaco/e-kancelaria/serwis/dzienniki
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/danaco-services/logs/e-kancelaria-app/production/mosty
+ReadOnlyPaths=/danaco-projects/e-kancelaria-app
 
 [Install]
 WantedBy=multi-user.target

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { DATA_STANU } from "@/data/data-stanu";
+import { dataStrony } from "@/lib/daty-zmian";
 import Link from "next/link";
 import {
   Clock,
@@ -75,7 +75,7 @@ const articleSchema = {
   description:
     "Praktyczny przewodnik po upadłości konsumenckiej: przesłanki niewypłacalności, wniosek, postępowanie, plan spłaty, długi niepodlegające umorzeniu.",
   datePublished: "2026-04-21T00:00:00+02:00",
-  dateModified: DATA_STANU,
+  dateModified: dataStrony("/porady/upadlosc-konsumencka"),
   author: {
     "@type": "Organization",
     name: "Zespół e-kancelaria.app",

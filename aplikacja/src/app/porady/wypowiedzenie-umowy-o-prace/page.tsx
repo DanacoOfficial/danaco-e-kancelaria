@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { DATA_STANU } from "@/data/data-stanu";
+import { dataStrony } from "@/lib/daty-zmian";
 import Link from "next/link";
 import {
   Clock,
@@ -72,7 +72,7 @@ const articleSchema = {
   description:
     "Wypowiedzenie umowy o pracę? Masz 21 dni na odwołanie do sądu pracy. Sprawdź swoje prawa i dowiedz się kiedy wypowiedzenie jest niezgodne z prawem.",
   datePublished: "2026-04-16T00:00:00+02:00",
-  dateModified: DATA_STANU,
+  dateModified: dataStrony("/porady/wypowiedzenie-umowy-o-prace"),
   author: {
     "@type": "Organization",
     name: "Zespół e-kancelaria.app",

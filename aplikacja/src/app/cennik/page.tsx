@@ -1041,7 +1041,7 @@ export default function CennikPage() {
           style={{ scrollMarginTop: "136px" }}
         >
           <div className="mx-auto max-w-[var(--container-wide)] px-6">
-            <div className="grid grid-cols-1 lg:grid-cols-[320px_1fr] gap-12 lg:gap-20">
+            <div className="grid grid-cols-1 lg:grid-cols-[320px_minmax(0,1fr)] gap-12 lg:gap-20">
 
               <div className="lg:sticky lg:top-[136px] lg:self-start">
                 <div className="flex items-center gap-3 mb-5">
@@ -1522,7 +1522,7 @@ export default function CennikPage() {
           style={{ scrollMarginTop: "136px" }}
         >
           <div className="mx-auto max-w-[var(--container-wide)] px-6">
-            <div className="grid grid-cols-1 lg:grid-cols-[320px_1fr] gap-12 lg:gap-20">
+            <div className="grid grid-cols-1 lg:grid-cols-[320px_minmax(0,1fr)] gap-12 lg:gap-20">
               <div className="lg:sticky lg:top-[136px] lg:self-start">
                 <div className="flex items-center gap-3 mb-5">
                   <div className="w-10 h-px bg-[var(--color-brand-gold)]" />

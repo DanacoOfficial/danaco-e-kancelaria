@@ -254,7 +254,7 @@ export default function LegalAtlasPage() {
                   const trendColor = v.trend === "up" ? "text-red-600" : v.trend === "down" ? "text-green-600" : "text-[var(--color-text-muted)]";
                   const isAboveAvg = v.nakazyZaplaty > avgNakazy;
                   return (
-                    <div key={v.code} className="grid grid-cols-[160px_1fr_90px_70px] gap-3 items-center">
+                    <div key={v.code} className="grid grid-cols-[96px_minmax(0,1fr)_64px_52px] sm:grid-cols-[160px_minmax(0,1fr)_90px_70px] gap-2 sm:gap-3 items-center">
                       <div>
                         <p className="text-sm font-semibold text-[var(--color-text-primary)] truncate">
                           {v.name}
@@ -313,7 +313,7 @@ export default function LegalAtlasPage() {
         {/* ── TOP COURTS — CONSUMER LOSS RATE ─────────────────────────── */}
         <section className="py-16">
           <div className="mx-auto max-w-[var(--container-wide)] px-6">
-            <div className="grid grid-cols-1 lg:grid-cols-[380px_1fr] gap-10 lg:gap-16">
+            <div className="grid grid-cols-1 lg:grid-cols-[380px_minmax(0,1fr)] gap-10 lg:gap-16">
               <div>
                 <div className="flex items-center gap-3 mb-3">
                   <StampIcon size={20} className="text-[var(--color-brand-gold)]" />

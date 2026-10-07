@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { DATA_STANU } from "@/data/data-stanu";
+import { dataStrony } from "@/lib/daty-zmian";
 import Link from "next/link";
 import {
   Clock,
@@ -68,7 +68,7 @@ const articleSchema = {
   description:
     "Kontrola drogowa 2026 — co policjant musi, a co może? Jakie masz prawa, czy musisz dmuchać, kiedy możesz odmówić zeznań.",
   datePublished: "2026-04-22T00:00:00+02:00",
-  dateModified: DATA_STANU,
+  dateModified: dataStrony("/porady/kontrola-drogowa-prawa-kierowcy"),
   author: {
     "@type": "Organization",
     name: "Zespół e-kancelaria.app",

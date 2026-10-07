@@ -4,15 +4,13 @@
  * ChatWidget — logika + struktura
  * Cały wygląd (kolory, animacje, spacing) → ChatWidget.module.css
  *
- * Panel boczny (full-height side panel) z dwoma zakładkami:
- *   • Asystent — ŻYWY model (Haiku) przez /api/asystent → most → silnik.
- *     Odpowiedzi z wbudowanej listy (getResponse) zostają wyłącznie jako
- *     ścieżka zapasowa, gdy model nie odpowie: lepiej podać rzeczową
- *     odpowiedź z listy niż pokazać rozmówcy komunikat o awarii.
+ * Panel boczny z dwoma zakładkami:
+ *   • Asystent — model przez /api/asystent → Claude Code CLI (8792).
+ *     Lista getResponse to tylko zapas, gdy model nie odpowie.
  *   • Twój Case — konfiguracja pakietu, add-onów i dokumentów
  */
 
-import { useState, useRef, useEffect, useCallback, memo } from "react";
+import { useState, useRef, useEffect, useEffectEvent, useCallback, memo } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import {
   MessageCircle, X, Send, Scale,
@@ -127,7 +125,7 @@ function getResponse(input: string): { text: string; suggestions: string[] } {
   if (has("umow") || has("kontrakt") || has("najem"))
     return { text: "Do analizy umowy przed podpisaniem wystarczy **Analiza (149 zł)**. Jeśli chcesz strategię negocjacyjną i projekt zmian — **Analiza + Strategia (299 zł)**.", suggestions: ["Wybierz Sprawdź sytuację w Twoim Case", "Wybierz Analiza + Strategia w Twoim Case"] };
   if ((has("cen") || has("kosztu") || has("ile")) && has("kosztuje"))
-    return { text: "Ceny pakietów:\n\n• Analiza: 149 zł\n• Analiza + Strategia: 299 zł\n• Analiza + Pismo: 399 zł\n• Analiza + Orzecznictwo: 449 zł\n• Pakiet Sprawy: 549 zł\n• Konsultacja ekspercka: 1000 zł\n\nDodatkowo: Lex Boost (+99 zł), Lex Boost+ (+199 zł). Cenę zobaczysz przed płatnością — bez ukrytych kosztów.", suggestions: ["Który pakiet wybrać?", "Otwórz Twój Case"] };
+    return { text: "Ceny pakietów:\n\n• Analiza: 149 zł\n• Analiza + Strategia: 299 zł\n• Analiza + Pismo: 399 zł\n• Analiza + Orzecznictwo: 449 zł\n• Pakiet Sprawy: 549 zł\n• Konsultacja ekspercka: 1000 zł\n\nJedna opłata, bez dopłat i abonamentu. Cenę zobaczysz przed płatnością — bez ukrytych kosztów.", suggestions: ["Który pakiet wybrać?", "Otwórz Twój Case"] };
   if (has("ile") && !has("kosztuje"))
     return { text: "Pakiety od 149 zł (Analiza) do 549 zł (Pakiet Sprawy). Dokładną kwotę zobaczysz w kroku Zamówienie. Kliknij \"Porównaj pakiety\" żeby zobaczyć co zawiera każdy.", suggestions: ["Który pakiet wybrać?", "Otwórz Twój Case"] };
 
@@ -219,6 +217,13 @@ function formatBytes(b: number): string {
   return `${(b / 1048576).toFixed(2)} MB`;
 }
 
+// Odpowiedzi używają **pogrubień** — zamiana na <strong> bez wstrzykiwania HTML.
+function sformatuj(tekst: string) {
+  return tekst.split(/(\*\*[^*\n]+\*\*)/g).map((cz, i) =>
+    cz.startsWith("**") && cz.endsWith("**") && cz.length > 4 ? <strong key={i}>{cz.slice(2, -2)}</strong> : cz,
+  );
+}
+
 // ── Memoized message bubble (prevents re-render of all messages) ──
 const MessageBubble = memo(function MessageBubble({ msg }: { msg: Message }) {
   return (
@@ -231,7 +236,7 @@ const MessageBubble = memo(function MessageBubble({ msg }: { msg: Message }) {
         role="article"
         aria-label={msg.role === "user" ? "Twoja wiadomość" : "Odpowiedź Pana Paragrafa"}
       >
-        {msg.content}
+        {msg.role === "assistant" ? sformatuj(msg.content) : msg.content}
       </div>
     </div>
   );
@@ -262,7 +267,13 @@ export default function ChatWidget() {
   // ── Efekty ───────────────────────────────────────────────────────
   useEffect(() => { messagesEndRef.current?.scrollIntoView({ behavior: "smooth" }); }, [messages, isTyping]);
   useEffect(() => { if (isOpen && activeTab === "chat") setTimeout(() => inputRef.current?.focus(), 100); }, [isOpen, activeTab]);
-  useEffect(() => { setMessages([getPageGreeting(pathname)]); setActiveTab("chat"); }, [pathname]);
+  // Nowa strona = nowe powitanie; stan korygowany w renderze, bez efektu.
+  const [greetedPath, setGreetedPath] = useState(pathname);
+  if (pathname !== greetedPath) {
+    setGreetedPath(pathname);
+    setMessages([getPageGreeting(pathname)]);
+    setActiveTab("chat");
+  }
 
   // Auto-zaczepka — pokazuje dymek „Masz pytania? Chętnie pomogę” na KAŻDEJ stronie
   // po 4s. Dymek chowa się automatycznie po 10s (nie blokuje ponownego pokazania).
@@ -284,43 +295,6 @@ export default function ChatWidget() {
     const t = setTimeout(() => setShowPeek(false), 10000);
     return () => clearTimeout(t);
   }, [showPeek]);
-
-  // Zewnętrzne eventy
-  useEffect(() => {
-    const chatHandler = (e: Event) => {
-      const msg = (e as CustomEvent).detail?.message as string | undefined;
-      setIsOpen(true); setHasNotification(false); setActiveTab("chat");
-      if (msg) setTimeout(() => sendMessage(msg), 300);
-    };
-    const caseHandler = () => { setIsOpen(true); setActiveTab("case"); setHasNotification(false); };
-    const wizardStepHints: Record<number, { text: string; suggestions: string[] }> = {
-      0: { text: "💡 Wybierz kategorię, która najlepiej opisuje Twoją sytuację. Brak pewności? Wybierz \"Inne\" — dopasujemy analizę.", suggestions: ["Nie wiem którą wybrać", "Co jeśli moja sprawa pasuje do dwóch?"] },
-      1: { text: "💡 Doprecyzuj rodzaj sprawy. Opis pod każdą opcją pomoże Ci wybrać. Jeśli żadna nie pasuje idealnie — wybierz najbliższą.", suggestions: ["Co jeśli żadna nie pasuje?", "Czy to wpływa na cenę?"] },
-      2: { text: "📋 To najważniejszy krok — Twoje odpowiedzi bezpośrednio wpływają na jakość analizy. Im więcej szczegółów podasz, tym precyzyjniejszy wynik.\n\n💡 Wskazówka: Nie pomijaj pól z * — są wymagane. W polach tekstowych podaj daty, kwoty i fakty.", suggestions: ["Co mam napisać w opisie?", "Które pola są najważniejsze?", "A jeśli nie pamiętam dat?"] },
-      3: { text: "📎 Wgraj dokumenty — pismo z sądu, umowę, wezwanie, korespondencję. Akceptujemy PDF, zdjęcia i DOC. Nie masz dokumentów? Możesz przejść dalej bez nich.", suggestions: ["Jakie dokumenty wgrać?", "Czy mogę dosłać później?", "Jaki format pliku?"] },
-      4: { text: "✉️ Sprawdź podsumowanie i podaj email. Na ten adres wyślemy wynik analizy. Przeczytaj warunki — kliknij w link żeby zobaczyć pełny tekst.", suggestions: ["Gdzie zobaczę wynik?", "Czy mogę zmienić odpowiedzi?"] },
-      5: { text: `🛒 Wybierz pakiet dopasowany do Twojej sprawy. Aktualnie wybrany: ${plan.name} (${plan.price} zł).\n\nKliknij "Porównaj pakiety" żeby zobaczyć co zawiera każdy.\n\n💰 Oszczędzasz nawet 90% vs wizyta u adwokata!`, suggestions: ["Ile oszczędzę vs adwokat?", "Co zawiera Pakiet Sprawy?", "Czy mogę zmienić pakiet później?"] },
-      6: { text: "💳 Wszystko gotowe — kliknij \"Zapłać\" i za kilka minut otrzymasz analizę. Płatność jest bezpieczna (Stripe).", suggestions: ["Czy płatność jest bezpieczna?", "Jak szybko dostanę wynik?"] },
-    };
-    const wizardHandler = (e: Event) => {
-      const stepNum = (e as CustomEvent).detail?.step as number;
-      const hint = wizardStepHints[stepNum];
-      if (hint) {
-        addMsg({ role: "assistant", content: hint.text, suggestions: hint.suggestions });
-        if (window.innerWidth >= 768) {
-          setIsOpen(true);
-          setActiveTab("chat");
-        } else {
-          setHasNotification(true);
-        }
-      }
-    };
-    window.addEventListener("chat:open", chatHandler);
-    window.addEventListener("case:open", caseHandler);
-    window.addEventListener("wizard:step-change", wizardHandler);
-    return () => { window.removeEventListener("chat:open", chatHandler); window.removeEventListener("case:open", caseHandler); window.removeEventListener("wizard:step-change", wizardHandler); };
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
 
   // ── Logika chatu ─────────────────────────────────────────────────
   const typingTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -389,6 +363,8 @@ export default function ChatWidget() {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ pytanie: text, historia, strona: pathnameRef.current }),
+          // Serwer kończy bieg CLI po 55 s; tu zapas na sieć.
+          signal: AbortSignal.timeout(60_000),
         });
         const dane = (await res.json().catch(() => ({}))) as { ok?: boolean; odpowiedz?: string; error?: string };
         if (res.status === 429 && dane.error) tresc = dane.error;
@@ -405,8 +381,46 @@ export default function ChatWidget() {
       setIsTyping(false);
       if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current);
     })();
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [setPlan, addMsg]);
+
+  // Zewnętrzne eventy — obsługa przez useEffectEvent widzi bieżący plan i stan.
+  const onChatOpen = useEffectEvent((e: Event) => {
+    const msg = (e as CustomEvent).detail?.message as string | undefined;
+    setIsOpen(true); setHasNotification(false); setActiveTab("chat");
+    if (msg) setTimeout(() => sendMessage(msg), 300);
+  });
+  const onCaseOpen = useEffectEvent(() => { setIsOpen(true); setActiveTab("case"); setHasNotification(false); });
+  const onWizardStep = useEffectEvent((e: Event) => {
+    const wizardStepHints: Record<number, { text: string; suggestions: string[] }> = {
+      0: { text: "💡 Wybierz kategorię, która najlepiej opisuje Twoją sytuację. Brak pewności? Wybierz \"Inne\" — dopasujemy analizę.", suggestions: ["Nie wiem którą wybrać", "Co jeśli moja sprawa pasuje do dwóch?"] },
+      1: { text: "💡 Doprecyzuj rodzaj sprawy. Opis pod każdą opcją pomoże Ci wybrać. Jeśli żadna nie pasuje idealnie — wybierz najbliższą.", suggestions: ["Co jeśli żadna nie pasuje?", "Czy to wpływa na cenę?"] },
+      2: { text: "📋 To najważniejszy krok — Twoje odpowiedzi bezpośrednio wpływają na jakość analizy. Im więcej szczegółów podasz, tym precyzyjniejszy wynik.\n\n💡 Wskazówka: Nie pomijaj pól z * — są wymagane. W polach tekstowych podaj daty, kwoty i fakty.", suggestions: ["Co mam napisać w opisie?", "Które pola są najważniejsze?", "A jeśli nie pamiętam dat?"] },
+      3: { text: "📎 Wgraj dokumenty — pismo z sądu, umowę, wezwanie, korespondencję. Akceptujemy PDF, zdjęcia i DOC. Nie masz dokumentów? Możesz przejść dalej bez nich.", suggestions: ["Jakie dokumenty wgrać?", "Czy mogę dosłać później?", "Jaki format pliku?"] },
+      4: { text: "✉️ Sprawdź podsumowanie i podaj email. Na ten adres wyślemy wynik analizy. Przeczytaj warunki — kliknij w link żeby zobaczyć pełny tekst.", suggestions: ["Gdzie zobaczę wynik?", "Czy mogę zmienić odpowiedzi?"] },
+      5: { text: `🛒 Wybierz pakiet dopasowany do Twojej sprawy. Aktualnie wybrany: ${plan.name} (${plan.price} zł).\n\nKliknij "Porównaj pakiety" żeby zobaczyć co zawiera każdy.\n\n💰 Oszczędzasz nawet 90% vs wizyta u adwokata!`, suggestions: ["Ile oszczędzę vs adwokat?", "Co zawiera Pakiet Sprawy?", "Czy mogę zmienić pakiet później?"] },
+      6: { text: "💳 Wszystko gotowe — kliknij \"Zapłać\" i za kilka minut otrzymasz analizę. Płatność jest bezpieczna (Stripe).", suggestions: ["Czy płatność jest bezpieczna?", "Jak szybko dostanę wynik?"] },
+    };
+    const stepNum = (e as CustomEvent).detail?.step as number;
+    const hint = wizardStepHints[stepNum];
+    if (hint) {
+      addMsg({ role: "assistant", content: hint.text, suggestions: hint.suggestions });
+      if (window.innerWidth >= 768) {
+        setIsOpen(true);
+        setActiveTab("chat");
+      } else {
+        setHasNotification(true);
+      }
+    }
+  });
+  useEffect(() => {
+    const chatHandler = (e: Event) => onChatOpen(e);
+    const caseHandler = () => onCaseOpen();
+    const wizardHandler = (e: Event) => onWizardStep(e);
+    window.addEventListener("chat:open", chatHandler);
+    window.addEventListener("case:open", caseHandler);
+    window.addEventListener("wizard:step-change", wizardHandler);
+    return () => { window.removeEventListener("chat:open", chatHandler); window.removeEventListener("case:open", caseHandler); window.removeEventListener("wizard:step-change", wizardHandler); };
+  }, []);
 
   const send = () => { const t = input.trim(); if (t) sendMessage(t); };
 

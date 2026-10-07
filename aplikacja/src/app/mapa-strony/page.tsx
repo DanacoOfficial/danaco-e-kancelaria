@@ -9,12 +9,14 @@ import { cities } from "@/data/cities";
 import { topics } from "@/data/topics";
 import { precedensy } from "@/data/precedensy";
 import { LEGAL_URLS } from "@/data/legal/url-mapping";
+import { AKTY_PRZEPISOW } from "@/data/przepisy";
 
 export const metadata: Metadata = {
   title: "Mapa strony",
   description: "Pełna mapa strony e-kancelaria.app — wszystkie podstrony, miasta i tematy prawne.",
   alternates: { canonical: "https://e-kancelaria.app/mapa-strony" },
-  robots: { index: false },
+  // noindex, ale follow: robot ma przechodzić po linkach do podstron.
+  robots: { index: false, follow: true },
 };
 
 const LINK_CLS =
@@ -113,6 +115,26 @@ export default function MapaStronyPage() {
                 </li>
               ))}
             </ul>
+          </SitemapSection>
+
+          {/* Przepisy: jedyna, poza mapą XML, ścieżka robota do artykułów (07.10.2026) */}
+          <SitemapSection title="Przepisy z komentarzem praktycznym">
+            <div className="space-y-5">
+              {AKTY_PRZEPISOW.map((akt) => (
+                <div key={akt.slug}>
+                  <h3 className={HEADING_CLS}>
+                    <Link href={`/przepisy/${akt.slug}`} className="hover:text-[var(--color-brand-primary)]">{akt.nazwa}</Link>
+                  </h3>
+                  <ul className="flex flex-wrap gap-x-4 gap-y-1">
+                    {akt.artykuly.map((n) => (
+                      <li key={n}>
+                        <Link href={`/przepisy/${akt.slug}/art-${n}`} className={LINK_CLS}>art. {n} {akt.skrot}</Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
           </SitemapSection>
 
           {/* Biblioteka Precedensów */}

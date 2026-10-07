@@ -1,0 +1,11 @@
+[Unit]
+Description=e-kancelaria.app — kontrola stanu co 15 minut · Danaco Core CRS
+
+[Timer]
+OnBootSec=10min
+OnUnitActiveSec=15min
+RandomizedDelaySec=1min
+Persistent=true
+
+[Install]
+WantedBy=timers.target

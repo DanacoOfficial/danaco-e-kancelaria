@@ -1,0 +1,69 @@
+# e-kancelaria.app — aplikacja Next.js (3000), most silnika (3100). Przeniesione z nginx (danaco-web) 15.09.2026.
+www.e-kancelaria.app {
+	redir https://e-kancelaria.app{uri} permanent
+}
+e-kancelaria.app {
+	encode zstd gzip
+	header {
+		Strict-Transport-Security "max-age=63072000; includeSubDomains; preload"
+		X-Frame-Options "DENY"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "geolocation=(), microphone=(), camera=(), payment=()"
+		-Server
+	}
+	log {
+		output file /danaco-services/logs/e-kancelaria-app/production/caddy/e-kancelaria.access.log {
+			roll_size 50MiB
+			roll_keep 10
+		}
+	}
+	@dpl expression `{query.dpl}.startsWith("dpl_")`
+	handle @dpl {
+		respond 410
+	}
+	# Crawler Meta pobiera względny adres "null" jako obraz (/instytucje/jednostka/null itp.).
+	@null path_regexp ^/(.+/)?null$
+	# handle (nie samo respond): w kolejności Caddy handle wyprzedza respond, więc ogólny handle przechwytywał te ścieżki.
+	handle @null {
+		respond 404
+	}
+	# Skanery podatności (.env, .git, WordPress, PHP) — 404 bez angażowania Next (NoFallbackError w dzienniku).
+	@skanery path_regexp skanery (?i)((^|/)\.(env|git|aws|npmrc|svn|ht)|^/(wp-|wordpress)|\.php$|^/(cgi-bin|@fs|actuator|proc)/)
+	handle @skanery {
+		respond 404
+	}
+	handle /apple-icon {
+		root * /danaco-projects/e-kancelaria-app/repozytorium-aplikacja/infrastruktura/statyczne
+		rewrite * /apple-icon.png
+		file_server
+	}
+	handle /hero-bg.jpg {
+		root * /danaco-projects/e-kancelaria-app/repozytorium-aplikacja/infrastruktura/statyczne
+		file_server
+	}
+	handle /subpage-bg.jpg {
+		root * /danaco-projects/e-kancelaria-app/repozytorium-aplikacja/infrastruktura/statyczne
+		file_server
+	}
+	redir /sitemap.xml https://e-kancelaria.app/sitemap-index.xml permanent
+	# Stare adresy grafik, o które nadal pyta Googlebot (404 w dzienniku 01-02.10.2026).
+	redir /logo.png /logo-512.png permanent
+	redir /opengraph-image /opengraph-image.png permanent
+	handle /silnik/* {
+		reverse_proxy 127.0.0.1:3100 {
+			transport http {
+				read_timeout 660s
+			}
+		}
+	}
+	handle {
+		reverse_proxy 127.0.0.1:3000 {
+			# Limity zapytań w aplikacji liczą adres z X-Real-IP (dawniej ustawiał go nginx).
+			header_up X-Real-IP {client_ip}
+			transport http {
+				read_timeout 300s
+			}
+		}
+	}
+}

@@ -1,8 +1,0 @@
-{
-  "mcpServers": {
-    "lex-baza-prawa": {
-      "type": "http",
-      "url": "http://10.66.0.2:8013/mcp"
-    }
-  }
-}

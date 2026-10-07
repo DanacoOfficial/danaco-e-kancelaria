@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { czyZalogowany } from "@/lib/sesja";
+import { asystentCliWlaczony, zapytajAsystentaCli, LIMIT_ASYSTENTA_CLI_MS } from "@/lib/asystent-cli";
 import {
   WYSZUKIWARKA,
   type PomiarWywolania,
@@ -72,6 +73,31 @@ export async function POST(req: NextRequest) {
         migawka: String(w?.migawka ?? "").slice(0, 280),
       }))
     : [];
+
+  if (asystentCliWlaczony()) {
+    const przerwijCli = new AbortController();
+    const zegarCli = setTimeout(() => przerwijCli.abort(), LIMIT_ASYSTENTA_CLI_MS);
+    try {
+      const wynik = await zapytajAsystentaCli({ pytanie: zapytanie, tryb: "wyszukiwanie", trafienia }, przerwijCli.signal);
+      await zapiszZuzycie(WYSZUKIWARKA, {
+        trasa: "/api/przepisy/asystent",
+        kod: wynik.ok ? "ok" : `cli_${wynik.kod || wynik.status}`,
+        czasMs: Date.now() - start,
+        znakowWejscia: zapytanie.length,
+        znakowOdpowiedzi: wynik.odpowiedz?.length,
+        stan,
+      });
+      if (!wynik.ok || !wynik.odpowiedz) {
+        return blad("asystent_niedostepny", "Asystent chwilowo niedostępny", 503);
+      }
+      return NextResponse.json({ ok: true, odpowiedz: wynik.odpowiedz });
+    } catch {
+      await zapiszZuzycie(WYSZUKIWARKA, { trasa: "/api/przepisy/asystent", kod: "przekroczony_czas", czasMs: Date.now() - start, stan });
+      return blad("przekroczony_czas", "Asystent nie odpowiedział na czas", 504);
+    } finally {
+      clearTimeout(zegarCli);
+    }
+  }
 
   if (!WYSZUKIWARKA.sekret) {
     await zapiszZuzycie(WYSZUKIWARKA, { trasa: "/api/przepisy/asystent", kod: "brak_klucza", stan });

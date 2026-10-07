@@ -20,14 +20,32 @@ function idZ(params: { id: string }): number | null {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const id = idZ(await params);
-  if (!id) return { title: "Jednostka nie znaleziona" };
+  if (!id) return { title: "Jednostka nie znaleziona", robots: { index: false, follow: true } };
   const { dane } = await pobierzJednostke(id);
-  if (!dane) return { title: "Jednostka nie znaleziona" };
+  // Awaria repozytorium daje stronę 200 bez treści — bez noindex Google brał ją za soft 404.
+  if (!dane) return { title: "Jednostka nie znaleziona", robots: { index: false, follow: true } };
+  const opis = `${dane.nazwa} — dane teleadresowe, wydziały, obszar właściwości. Repozytorium instytucji e-kancelaria.app.`;
+  const adres = `https://e-kancelaria.app/instytucje/jednostka/${id}`;
   return {
-    title: dane.nazwa,
-    description: `${dane.nazwa} — dane teleadresowe, wydziały, obszar właściwości. Repozytorium instytucji e-kancelaria.app.`,
-    alternates: { canonical: `https://e-kancelaria.app/instytucje/jednostka/${id}` },
+    // Długie nazwy sądów i urzędów: bez dopisku witryny, by nazwa nie była ucinana w wynikach.
+    title: dane.nazwa.length > 41 ? { absolute: dane.nazwa } : dane.nazwa,
+    description: opis,
+    alternates: { canonical: adres },
+    openGraph: { title: dane.nazwa, description: opis, url: adres, siteName: "e-kancelaria.app", locale: "pl_PL", type: "website" },
   };
+}
+
+// Rejestry podają adresy bez schematu ("www.x.pl") lub opis zamiast URL — bez tego link staje się względny.
+function adresZewnetrzny(url: string | null | undefined): string | null {
+  const t = (url || "").trim();
+  if (/^https?:\/\//i.test(t)) return t;
+  if (/^(www\.)?[a-z0-9-]+(\.[a-z0-9-]+)+(\/\S*)?$/i.test(t)) return `https://${t}`;
+  return null;
+}
+
+// Rejestr KRK zwraca flagi jako tekst ("0"/"1"), więc "0" nie może znaczyć "tak".
+function tak(v: unknown): boolean {
+  return v === true || v === 1 || v === "1" || v === "t" || v === "true" || v === "tak";
 }
 
 function Wiersz({ dt, dd }: { dt: string; dd: ReactNode }) {
@@ -65,6 +83,8 @@ export default async function StronaJednostki({ params }: Props) {
   const zakres = czytelnyZakres(j.zakres_spraw?.zakres_spraw);
   const obsz = j.rewir ?? j.wlasciwosc_miejscowa;
   const komornik = j.komornik as Record<string, string | number | null> | null | undefined;
+  const wwwUrl = adresZewnetrzny(j.www);
+  const zrodloUrl = adresZewnetrzny(j.zrodlo_url);
 
   return (
     <>
@@ -89,7 +109,7 @@ export default async function StronaJednostki({ params }: Props) {
                   <Wiersz dt="Telefon" dd={j.telefon} />
                   <Wiersz dt="Faks" dd={j.faks} />
                   <Wiersz dt="E-mail" dd={j.email ? <a href={`mailto:${j.email}`} className="hover:underline">{j.email}</a> : null} />
-                  <Wiersz dt="Strona" dd={j.www ? <a href={j.www} rel="nofollow noopener" target="_blank" className="hover:underline">{j.www}</a> : null} />
+                  <Wiersz dt="Strona" dd={j.www ? (wwwUrl ? <a href={wwwUrl} rel="nofollow noopener" target="_blank" className="hover:underline">{j.www}</a> : j.www) : null} />
                   <Wiersz dt="ePUAP" dd={j.epuap} />
                   <Wiersz dt="NIP" dd={j.nip} />
                   <Wiersz dt="REGON" dd={j.regon} />
@@ -100,7 +120,7 @@ export default async function StronaJednostki({ params }: Props) {
               <section className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-surface)] p-5 text-sm">
                 <h2 className="font-semibold mb-3">Źródło danych</h2>
                 <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5">
-                  <Wiersz dt="Źródło" dd={j.zrodlo_url ? <a href={j.zrodlo_url} rel="nofollow noopener" target="_blank" className="hover:underline break-all">{j.zrodlo_url.replace("https://", "").slice(0, 70)}</a> : "—"} />
+                  <Wiersz dt="Źródło" dd={zrodloUrl ? <a href={zrodloUrl} rel="nofollow noopener" target="_blank" className="hover:underline break-all">{zrodloUrl.replace("https://", "").slice(0, 70)}</a> : j.zrodlo_url || "—"} />
                   <Wiersz dt="Pobrano" dd={(j.pobrano || "—").replace("T", " ").replace("Z", " UTC")} />
                 </dl>
               </section>
@@ -109,13 +129,13 @@ export default async function StronaJednostki({ params }: Props) {
                   <h2 className="font-semibold mb-3">Kancelaria komornicza</h2>
                   <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5">
                     <Wiersz dt="Komornik" dd={komornik.imie_nazwisko || "—"} />
-                    <Wiersz dt="Zastępca komornika" dd={komornik.czy_zastepca ? `tak${komornik.zastepowany_komornik ? ` (za: ${komornik.zastepowany_komornik})` : ""}` : null} />
+                    <Wiersz dt="Zastępca komornika" dd={tak(komornik.czy_zastepca) ? `tak${komornik.zastepowany_komornik ? ` (za: ${komornik.zastepowany_komornik})` : ""}` : null} />
                     <Wiersz dt="Numer kancelarii" dd={komornik.numer_kancelarii || "—"} />
                     <Wiersz dt="Sąd okręgowy" dd={komornik.sad_okregowy} />
                     <Wiersz dt="Izba komornicza" dd={komornik.izba_komornicza} />
                     <Wiersz dt="Rachunek bankowy" dd={komornik.rachunek_bankowy} />
                     <Wiersz dt="Status" dd={komornik.status_kancelarii} />
-                    <Wiersz dt="Sprawy z wyboru wierzyciela" dd={komornik.wybor_wierzyciela === null || komornik.wybor_wierzyciela === undefined ? "brak danych w rejestrze (wzmiankę publikuje prezes sądu rejonowego — art. 8 ust. 9 ustawy o komornikach sądowych)" : komornik.wybor_wierzyciela ? "przyjmuje" : "nie przyjmuje"} />
+                    <Wiersz dt="Sprawy z wyboru wierzyciela" dd={komornik.wybor_wierzyciela === null || komornik.wybor_wierzyciela === undefined || komornik.wybor_wierzyciela === "" ? "brak danych w rejestrze (wzmiankę publikuje prezes sądu rejonowego — art. 8 ust. 9 ustawy o komornikach sądowych)" : tak(komornik.wybor_wierzyciela) ? "przyjmuje" : "nie przyjmuje"} />
                   </dl>
                 </section>
               )}
@@ -167,7 +187,7 @@ export default async function StronaJednostki({ params }: Props) {
                   <h2 className="font-semibold text-lg mb-2">Osoby funkcyjne</h2>
                   <ul className="text-sm space-y-1">
                     {j.osoby_funkcyjne.map((o, i) => (
-                      <li key={i}><strong>{czytelnaFunkcja(o.funkcja)}</strong>: {[o.imie, o.nazwisko].filter(Boolean).join(" ")}{o.zrodlo_url ? <> — <a href={o.zrodlo_url} rel="nofollow noopener" target="_blank" className="underline text-xs">źródło</a></> : null}</li>
+                      <li key={i}><strong>{czytelnaFunkcja(o.funkcja)}</strong>: {[o.imie, o.nazwisko].filter(Boolean).join(" ")}{adresZewnetrzny(o.zrodlo_url) ? <> — <a href={adresZewnetrzny(o.zrodlo_url)!} rel="nofollow noopener" target="_blank" className="underline text-xs">źródło</a></> : null}</li>
                     ))}
                   </ul>
                 </section>

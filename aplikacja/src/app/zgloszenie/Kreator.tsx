@@ -72,6 +72,29 @@ const PLAN_DEFAULTS: Record<string, { totalZl: number; totalAmount: number }> = 
   "konsultacja-ekspercka": { totalZl: 1000, totalAmount: 100000 },
 };
 
+// Load persisted state z sessionStorage (24h TTL)
+function loadPersisted(): PersistedFormState | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = sessionStorage.getItem(FORM_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as PersistedFormState;
+    if (!parsed.savedAt || Date.now() - parsed.savedAt > FORM_TTL_MS) {
+      sessionStorage.removeItem(FORM_STORAGE_KEY);
+      return null;
+    }
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+/** Jedyny podtyp kategorii — wtedy kreator wybiera go sam, bez pytania. */
+function soleSubtype(categoryId: string | null): string | null {
+  const subs = categoryId ? subtypes[categoryId] || [] : [];
+  return subs.length === 1 ? subs[0].id : null;
+}
+
 export default function Kreator() {
   return (
     <Suspense fallback={<div className="min-h-dvh" />}>
@@ -99,24 +122,9 @@ function ZgloszeniePage() {
     return categories.some((c) => c.id === t) ? t : null;
   })();
 
-  // Load persisted state z sessionStorage (24h TTL)
-  const loadPersisted = (): PersistedFormState | null => {
-    if (typeof window === "undefined") return null;
-    try {
-      const raw = sessionStorage.getItem(FORM_STORAGE_KEY);
-      if (!raw) return null;
-      const parsed = JSON.parse(raw) as PersistedFormState;
-      if (!parsed.savedAt || Date.now() - parsed.savedAt > FORM_TTL_MS) {
-        sessionStorage.removeItem(FORM_STORAGE_KEY);
-        return null;
-      }
-      return parsed;
-    } catch {
-      return null;
-    }
-  };
-
-  const persisted = typeof window !== "undefined" ? loadPersisted() : null;
+  // Kreator renderuje się tylko w przeglądarce (useSearchParams na stronie statycznej),
+  // więc odczyt sessionStorage w inicjalizatorze nie grozi rozjazdem hydratacji.
+  const [persisted] = useState(loadPersisted);
   const initialPlanDefaults = PLAN_DEFAULTS[initialPlanId] || PLAN_DEFAULTS.pro;
 
   // Persisted może mieć stary step (4 z 7-step funnel) — clampuj do 0-2
@@ -129,7 +137,9 @@ function ZgloszeniePage() {
 
   const [step, setStep] = useState(initialStep);
   const [categoryId, setCategoryId] = useState<string | null>(persisted?.categoryId ?? initialCategoryId);
-  const [subtypeId, setSubtypeId] = useState<string | null>(persisted?.subtypeId ?? null);
+  const [subtypeId, setSubtypeId] = useState<string | null>(
+    () => persisted?.subtypeId ?? (initialStep === 0 ? soleSubtype(persisted?.categoryId ?? initialCategoryId) : null),
+  );
   const [answers, setAnswers] = useState<Record<string, string>>(persisted?.answers ?? {});
   const [files, setFiles] = useState<UploadedFile[]>([]);
   const [email, setEmail] = useState(persisted?.email ?? "");
@@ -438,15 +448,6 @@ function ZgloszeniePage() {
   // Krok 2 (ostatni) = wybór pakietu + płatność
   const isPaymentStep = step === TOTAL_STEPS - 1;
 
-  // Auto-skip podtypu jeśli kategoria ma tylko 1 opcję
-  useEffect(() => {
-    if (step !== 0 || !categoryId) return;
-    if (subtypeId) return;
-    const subs = subtypes[categoryId] || [];
-    if (subs.length === 1) {
-      setSubtypeId(subs[0].id);
-    }
-  }, [categoryId, subtypeId, step]);
 
   return (
     <>
@@ -475,7 +476,8 @@ function ZgloszeniePage() {
                   selected={categoryId}
                   onSelect={(id) => {
                     setCategoryId(id);
-                    setSubtypeId(null);
+                    // Kategoria z jednym podtypem pomija jego wybór
+                    setSubtypeId(soleSubtype(id));
                     setAnswers({});
                     trackFunnel("category_selected", { categoryId: id });
                   }}

@@ -16,7 +16,7 @@ export default function Pricing() {
   return (
     <section id="cennik" className="py-28 bg-[var(--color-bg-page)]">
       <div className="mx-auto max-w-[var(--container-wide)] px-6">
-        <div className="grid grid-cols-1 lg:grid-cols-[380px_1fr] gap-12 lg:gap-20">
+        <div className="grid grid-cols-1 lg:grid-cols-[380px_minmax(0,1fr)] gap-12 lg:gap-20">
 
           {/* Left — heading */}
           <div className="lg:sticky lg:top-32 lg:self-start">

@@ -472,7 +472,7 @@ export default function HowItWorksPage() {
         {/* ── TRÓJPRZEBIEGOWA ANALIZA ───────────────────────────────── */}
         <section className="py-24 bg-[var(--color-bg-surface-2)]">
           <div className="mx-auto max-w-[var(--container-wide)] px-6">
-            <div className="grid grid-cols-1 lg:grid-cols-[380px_1fr] gap-12 lg:gap-20">
+            <div className="grid grid-cols-1 lg:grid-cols-[380px_minmax(0,1fr)] gap-12 lg:gap-20">
               {/* Lewy */}
               <div className="lg:sticky lg:top-32 lg:self-start">
                 <div className="flex items-center gap-3 mb-5">
@@ -530,7 +530,7 @@ export default function HowItWorksPage() {
               <div className="w-10 h-px bg-[var(--color-brand-gold)]" />
               <span className="text-base font-semibold uppercase tracking-[0.1em] text-[var(--color-brand-gold)]">Diagnostyka prawna</span>
             </div>
-            <div className="grid grid-cols-1 lg:grid-cols-[380px_1fr] gap-12 lg:gap-20 mb-12">
+            <div className="grid grid-cols-1 lg:grid-cols-[380px_minmax(0,1fr)] gap-12 lg:gap-20 mb-12">
               <div>
                 <h2 className="text-5xl md:text-6xl font-bold font-display leading-[1.05] mb-5">
                   7 warstw diagnostycznych
@@ -596,7 +596,7 @@ export default function HowItWorksPage() {
         {/* ── CO OTRZYMUJESZ ───────────────────────────────────────── */}
         <section className="py-24 bg-[var(--color-bg-surface-2)]">
           <div className="mx-auto max-w-[var(--container-wide)] px-6">
-            <div className="grid grid-cols-1 lg:grid-cols-[380px_1fr] gap-12 lg:gap-20">
+            <div className="grid grid-cols-1 lg:grid-cols-[380px_minmax(0,1fr)] gap-12 lg:gap-20">
               {/* Lewy */}
               <div className="lg:sticky lg:top-32 lg:self-start">
                 <div className="flex items-center gap-3 mb-5">
@@ -656,7 +656,7 @@ export default function HowItWorksPage() {
         {/* ── FAQ ──────────────────────────────────────────────────── */}
         <section className="py-24 bg-[var(--color-bg-page)]">
           <div className="mx-auto max-w-[var(--container-wide)] px-6">
-            <div className="grid grid-cols-1 lg:grid-cols-[380px_1fr] gap-12 lg:gap-20">
+            <div className="grid grid-cols-1 lg:grid-cols-[380px_minmax(0,1fr)] gap-12 lg:gap-20">
               <div className="lg:sticky lg:top-32 lg:self-start">
                 <div className="flex items-center gap-3 mb-5">
                   <div className="w-10 h-px bg-[var(--color-brand-gold)]" />

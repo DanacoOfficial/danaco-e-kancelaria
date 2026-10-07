@@ -188,15 +188,14 @@ export default function LiniaOrzeczniczaSekcja(
   { fraza, kolejnosc, onOtworz }:
   { fraza: string; kolejnosc?: number; onOtworz?: (sygnatura: string) => void },
 ) {
-  const [dane, setDane] = useState<Linia | null>(null);
-  const [ladowanie, setLadowanie] = useState(false);
-  const [blad, setBlad] = useState("");
+  const q = (fraza || "").trim();
+  const aktywne = q.length >= 3;
+  // Wynik zapamiętany z frazą, dla której przyszedł — stan ładowania wynika z porównania.
+  const [wynik, setWynik] = useState<{ q: string; dane: Linia | null; blad: string } | null>(null);
 
   useEffect(() => {
-    const q = (fraza || "").trim();
-    if (q.length < 3) { setDane(null); return; }
+    if (!aktywne) return;
     let porzucone = false;
-    setLadowanie(true); setBlad(""); setDane(null);
     fetch("/api/przepisy/linia", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -205,13 +204,17 @@ export default function LiniaOrzeczniczaSekcja(
       .then((r) => r.json())
       .then((d: { ok?: boolean; wynik?: Linia; error?: string }) => {
         if (porzucone) return;
-        if (!d.ok || !d.wynik) setBlad(d.error || "Linii orzeczniczej nie udało się policzyć.");
-        else setDane(d.wynik);
+        if (!d.ok || !d.wynik) setWynik({ q, dane: null, blad: d.error || "Linii orzeczniczej nie udało się policzyć." });
+        else setWynik({ q, dane: d.wynik, blad: "" });
       })
-      .catch(() => { if (!porzucone) setBlad("Brak połączenia z bazą."); })
-      .finally(() => { if (!porzucone) setLadowanie(false); });
+      .catch(() => { if (!porzucone) setWynik({ q, dane: null, blad: "Brak połączenia z bazą." }); });
     return () => { porzucone = true; };
-  }, [fraza]);
+  }, [q, aktywne]);
+
+  const biezacy = aktywne && wynik?.q === q ? wynik : null;
+  const ladowanie = aktywne && !biezacy;
+  const dane = biezacy?.dane ?? null;
+  const blad = biezacy?.blad ?? "";
 
   const nurty = dane?.nurty || [];
 
@@ -300,14 +303,13 @@ export function Powolania(
   { id, sygnatura, fraza, onOtworz }:
   { id?: number; sygnatura?: string; fraza?: string; onOtworz?: (sygnatura: string) => void },
 ) {
-  const [dane, setDane] = useState<Powolania | null>(null);
-  const [ladowanie, setLadowanie] = useState(false);
-  const [blad, setBlad] = useState("");
+  const aktywne = Boolean(id || sygnatura);
+  const klucz = JSON.stringify([id ?? null, sygnatura ?? "", fraza || ""]);
+  const [wynik, setWynik] = useState<{ klucz: string; dane: Powolania | null; blad: string } | null>(null);
 
   useEffect(() => {
-    if (!id && !sygnatura) return;
+    if (!aktywne) return;
     let porzucone = false;
-    setLadowanie(true); setBlad("");
     fetch("/api/przepisy/linia", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -316,13 +318,17 @@ export function Powolania(
       .then((r) => r.json())
       .then((d: { ok?: boolean; wynik?: Powolania; error?: string }) => {
         if (porzucone) return;
-        if (!d.ok || !d.wynik) setBlad(d.error || "Wykazu powołań nie udało się pobrać.");
-        else setDane(d.wynik);
+        if (!d.ok || !d.wynik) setWynik({ klucz, dane: null, blad: d.error || "Wykazu powołań nie udało się pobrać." });
+        else setWynik({ klucz, dane: d.wynik, blad: "" });
       })
-      .catch(() => { if (!porzucone) setBlad("Brak połączenia z bazą."); })
-      .finally(() => { if (!porzucone) setLadowanie(false); });
+      .catch(() => { if (!porzucone) setWynik({ klucz, dane: null, blad: "Brak połączenia z bazą." }); });
     return () => { porzucone = true; };
-  }, [id, sygnatura, fraza]);
+  }, [aktywne, klucz, id, sygnatura, fraza]);
+
+  const biezacy = aktywne && wynik?.klucz === klucz ? wynik : null;
+  const ladowanie = aktywne && !biezacy;
+  const dane = biezacy?.dane ?? null;
+  const blad = biezacy?.blad ?? "";
 
   // Wyrok sadu rejonowego czy okregowego zwykle nie jest przez nikogo powolywany
   // i zero jest tu prawda o rekordzie, nie awaria grafu (5,69 mln krawedzi w bazie).

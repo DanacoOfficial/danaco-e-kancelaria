@@ -2,6 +2,7 @@ import { handleCreateCase, handleGetCase, handleUploadFile } from "./routes/case
 import { handleTrack } from "./routes/track";
 import { handleWebhook } from "./routes/webhook";
 import { analyzeCase, przyjmijWynikCli } from "./routes/analyze";
+import { trybSilnika, zapiszPorownanie, nieudaneBiegiCli } from "./lib/silnik-cli";
 import { handleIngest } from "./routes/ingest";
 import { runScheduledUpdate } from "./routes/cron-update";
 import { handleRequestLink, handleVerify, handleLogout, handleStanSesji } from "./routes/auth";
@@ -21,7 +22,7 @@ export interface Env {
   ctx: ExecutionContext;
   FRONTEND_URL: string;
   WORKER_SECRET: string;
-  SILNIK_TRYB?: string;    // wylaczony | cien | pierwszy
+  SILNIK_TRYB?: string;    // wylaczony | cien | pierwszy | wylacznie
   SILNIK_URL?: string;     // adres mostu, np. https://e-kancelaria.app
   PLIKI_WYMAGAJA_TOKENU?: string; // "1" = wgranie pliku wymaga tokenu dostepu sprawy
   SILNIK_SEKRET?: string;  // sekret mostu — wylacznie przez wrangler secret put       // shared secret: Next.js → Worker (wrangler secret put WORKER_SECRET)
@@ -386,6 +387,15 @@ export default {
         "SELECT id FROM cases WHERE status = 'analyzing' AND updated_at < ? LIMIT 5"
       ).bind(Date.now() - 35 * 60 * 1000).all();
       for (const wiersz of (zawieszone.results ?? []) as Array<{ id: string }>) {
+        if (trybSilnika(env) === "wylacznie") {
+          // Bez API: brak oddzwonienia liczy sie jako nieudany bieg; do trzech
+          // biegow ponawiamy silnik, potem sprawa konczy sie bledem.
+          try { await zapiszPorownanie(wiersz.id, { ok: false, kod: "brak_oddzwonienia" }, env); } catch { /* diagnostyka */ }
+          const ponowic = await nieudaneBiegiCli(wiersz.id, env) < 3;
+          console.log(`Straznik: sprawa ${wiersz.id} wisi w analyzing — ${ponowic ? "ponowny bieg CLI" : "blad sprawy"}`);
+          ctx.waitUntil(analyzeCase(wiersz.id, env, !ponowic));
+          continue;
+        }
         console.log(`Straznik: sprawa ${wiersz.id} wisi w analyzing — uruchamiam sciezke API`);
         ctx.waitUntil(analyzeCase(wiersz.id, env, true));
       }

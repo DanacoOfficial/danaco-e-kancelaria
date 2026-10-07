@@ -1,13 +1,5 @@
 import type { MetadataRoute } from "next";
-import { cities } from "@/data/cities";
-import { AKTY_PRZEPISOW } from "@/data/przepisy";
-import { topics } from "@/data/topics";
-import { precedensy } from "@/data/precedensy";
-import { LEGAL_URLS } from "@/data/legal/url-mapping";
-import { PORADY } from "@/data/porady";
-import { DATA_STANU } from "@/data/data-stanu";
-
-const BASE = process.env.NEXT_PUBLIC_SITE_URL || "https://e-kancelaria.app";
+import { SEGMENTY_MAPY, segmentMapy } from "@/lib/mapa-witryny";
 
 /**
  * Segmented sitemap (Next.js 16 generateSitemaps).
@@ -40,117 +32,10 @@ const BASE = process.env.NEXT_PUBLIC_SITE_URL || "https://e-kancelaria.app";
  */
 
 export async function generateSitemaps() {
-  return [
-    { id: 0 }, // static
-    { id: 1 }, // porady
-    { id: 2 }, // miasta + precedensy
-    { id: 3 }, // uslugi (city × topic)
-    { id: 4 }, // przepisy (akty + artykuly z jawnej listy)
-  ];
+  // 0 statyczne, 1 porady, 2 miasta + precedensy, 3 usługi (miasto × temat), 4 przepisy
+  return SEGMENTY_MAPY.map((id) => ({ id }));
 }
 
 export default async function sitemap({ id }: { id: Promise<number> | number }): Promise<MetadataRoute.Sitemap> {
-  const now = DATA_STANU;
-  // Next.js 16: id is a Promise — must await
-  const resolvedId = await Promise.resolve(id);
-  const segmentId = Number(resolvedId);
-
-  // ── 0: Static pages (home, cennik, legal, business, miasta hub, etc.) ──
-  if (segmentId === 0) {
-    const staticPages: MetadataRoute.Sitemap = [
-      { url: `${BASE}/`,                  lastModified: now, changeFrequency: "weekly",  priority: 1.0 },
-      { url: `${BASE}/jak-to-dziala`,     lastModified: now, changeFrequency: "monthly", priority: 0.9 },
-      { url: `${BASE}/cennik`,            lastModified: now, changeFrequency: "weekly",  priority: 0.9 },
-      { url: `${BASE}/konsultacja`,       lastModified: now, changeFrequency: "monthly", priority: 0.7 },
-      { url: `${BASE}/jakie-sprawy`,      lastModified: now, changeFrequency: "monthly", priority: 0.8 },
-      { url: `${BASE}/uslugi`,            lastModified: now, changeFrequency: "weekly",  priority: 0.9 },
-      { url: `${BASE}/przyklad-analizy`,  lastModified: now, changeFrequency: "monthly", priority: 0.9 },
-      { url: `${BASE}/zgloszenie`,        lastModified: now, changeFrequency: "monthly", priority: 0.9 },
-      { url: `${BASE}/wkrotce`,           lastModified: now, changeFrequency: "monthly", priority: 0.7 },
-      { url: `${BASE}/legal-atlas`,       lastModified: now, changeFrequency: "weekly",  priority: 0.95 },
-      { url: `${BASE}/instytucje`,        lastModified: now, changeFrequency: "monthly", priority: 0.8 },
-      { url: `${BASE}/pro-bono`,          lastModified: now, changeFrequency: "monthly", priority: 0.85 },
-      { url: `${BASE}/lexarena`,          lastModified: now, changeFrequency: "weekly",  priority: 0.95 },
-      { url: `${BASE}/dla-firm`,          lastModified: now, changeFrequency: "monthly", priority: 0.7 },
-      { url: `${BASE}/dla-kancelarii`,    lastModified: now, changeFrequency: "monthly", priority: 0.7 },
-      { url: `${BASE}/dla-mediow`,        lastModified: now, changeFrequency: "monthly", priority: 0.65 },
-      { url: `${BASE}/o-nas`,             lastModified: now, changeFrequency: "monthly", priority: 0.6 },
-      { url: `${BASE}/miasta`,            lastModified: now, changeFrequency: "monthly", priority: 0.85 },
-    ];
-
-    // Strony prawne — compliance + E-E-A-T
-    const legalPages: MetadataRoute.Sitemap = LEGAL_URLS.map((entry) => ({
-      url: `${BASE}/${entry.url}`,
-      lastModified: now,
-      changeFrequency: "yearly" as const,
-      priority: entry.priority,
-    }));
-
-    return [...staticPages, ...legalPages];
-  }
-
-  // ── 1: Porady (advice articles — high SEO value, evergreen) ─────────────
-  if (segmentId === 1) {
-    const poradaUrls = PORADY;
-
-    return [
-      { url: `${BASE}/porady`, lastModified: now, changeFrequency: "weekly" as const, priority: 0.8 },
-      ...poradaUrls.map((p) => ({
-        url: `${BASE}/porady/${p.slug}`,
-        lastModified: now,
-        changeFrequency: "monthly" as const,
-        priority: p.priority,
-      })),
-    ];
-  }
-
-  // ── 2: Miasta hub + Precedensy ──────────────────────────────────────────
-  if (segmentId === 2) {
-    const cityHubs: MetadataRoute.Sitemap = cities.map((c) => ({
-      url: `${BASE}/miasta/${c.slug}`,
-      lastModified: now,
-      changeFrequency: "monthly",
-      priority: 0.75,
-    }));
-
-    const precedensyHub: MetadataRoute.Sitemap = [
-      { url: `${BASE}/precedensy`, lastModified: now, changeFrequency: "weekly", priority: 0.9 },
-    ];
-
-    const precedensyPages: MetadataRoute.Sitemap = precedensy.map((p) => ({
-      url: `${BASE}/precedensy/${p.slug}`,
-      lastModified: p.dateISO + "T00:00:00+02:00",
-      changeFrequency: "monthly" as const,
-      priority: 0.85,
-    }));
-
-    return [...cityHubs, ...precedensyHub, ...precedensyPages];
-  }
-
-  // ── 3: Uslugi (city × topic matrix — main SEO surface, 96 URLs) ─────────
-  if (segmentId === 3) {
-    return cities.flatMap((c) =>
-      topics.map((t) => ({
-        url: `${BASE}/${t.slug}/${c.slug}`,
-        lastModified: now,
-        changeFrequency: "monthly" as const,
-        priority: 0.7,
-      })),
-    );
-  }
-
-  if (segmentId === 4) {
-    const hub = [{ url: `${BASE}/przepisy`, lastModified: now, changeFrequency: "weekly" as const, priority: 0.9 }];
-    const akty = AKTY_PRZEPISOW.map((a) => ({
-      url: `${BASE}/przepisy/${a.slug}`, lastModified: now, changeFrequency: "monthly" as const, priority: 0.7,
-    }));
-    const artykuly = AKTY_PRZEPISOW.flatMap((a) =>
-      a.artykuly.map((n) => ({
-        url: `${BASE}/przepisy/${a.slug}/art-${n}`, lastModified: now, changeFrequency: "monthly" as const, priority: 0.6,
-      }))
-    );
-    return [...hub, ...akty, ...artykuly];
-  }
-
-  return [];
+  return segmentMapy(id);
 }

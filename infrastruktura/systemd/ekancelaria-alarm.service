@@ -1,0 +1,11 @@
+[Unit]
+Description=e-kancelaria.app — strażnik stanu (alarm pocztą przy problemie) · Danaco Core CRS
+Documentation=file:/danaco-projects/e-kancelaria-app/repozytorium-aplikacja/infrastruktura/monitoring/alarm_ekancelaria.py
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /usr/local/sbin/ekancelaria-alarm.py
+Nice=10
+TimeoutStartSec=600

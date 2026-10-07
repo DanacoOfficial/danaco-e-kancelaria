@@ -463,13 +463,13 @@ export default function LexArenaPage() {
                   LexArena ruszy (Q3 2026). */}
               <div className="mt-6 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-white/80">
                 <span>Rozprawa już niedługo, a LexArena startuje dopiero w Q3 2026?</span>
-                <a
+                <Link
                   href="/zgloszenie"
                   className="inline-flex items-center gap-1 font-semibold text-[var(--color-brand-gold)] hover:underline"
                 >
                   Zamów analizę sprawy dostępną od razu — od 149 zł
                   <ArrowRight size={14} />
-                </a>
+                </Link>
               </div>
 
               {/* Trust row */}
@@ -566,7 +566,7 @@ export default function LexArenaPage() {
                 >
                   „Nie przegraną sprawę wygrywa argument. Przegrywa ją
                   nieprzygotowany świadek, który się zaplątał w zeznaniu i stracił
-                  wiarygodność sędziego w ciągu 30 sekund."
+                  wiarygodność sędziego w ciągu 30 sekund.”
                 </p>
                 <p
                   className="text-sm font-semibold"

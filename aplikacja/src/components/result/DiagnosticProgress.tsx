@@ -15,6 +15,8 @@ const ANALYSIS_STEPS = [
   { label: "Finalizuję analizę końcową...", minDuration: 2000, maxDuration: 5000 },
 ];
 
+const ALL_STEPS = ANALYSIS_STEPS.map((_, i) => i);
+
 interface DiagnosticProgressProps {
   onComplete: () => void;
   isCompleted?: boolean;
@@ -24,10 +26,12 @@ export default function DiagnosticProgress({
   onComplete,
   isCompleted = false,
 }: DiagnosticProgressProps) {
-  const [completedSteps, setCompletedSteps] = useState<number[]>([]);
+  const [stepsDone, setCompletedSteps] = useState<number[]>([]);
   const [currentStep, setCurrentStep] = useState(0);
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
-  const [phase, setPhase] = useState<"analyzing" | "finishing">("analyzing");
+  // Faza i komplet kroków wynikają z isCompleted — liczone w renderze.
+  const phase: "analyzing" | "finishing" = isCompleted ? "finishing" : "analyzing";
+  const completedSteps = isCompleted ? ALL_STEPS : stepsDone;
   const startedAt = useRef<number | null>(null);
 
   // Timer — start licznika dopiero po mount (unika hydration mismatch)
@@ -59,16 +63,12 @@ export default function DiagnosticProgress({
     return () => clearTimeout(t);
   }, [currentStep, phase]);
 
-  // AI skończyło → dokończ wszystkie kroki i zakończ
+  // AI skończyło → po chwili oddaj wynik
   useEffect(() => {
-    if (!isCompleted || phase === "finishing") return;
-
-    // Oznacz wszystkie jako zakończone
-    setCompletedSteps(Array.from({ length: ANALYSIS_STEPS.length }, (_, i) => i));
-    setPhase("finishing");
+    if (!isCompleted) return;
     const t = setTimeout(onComplete, 1500);
     return () => clearTimeout(t);
-  }, [isCompleted, phase, onComplete]);
+  }, [isCompleted, onComplete]);
 
   const formatTime = (s: number) => {
     if (s < 60) return `${s}s`;

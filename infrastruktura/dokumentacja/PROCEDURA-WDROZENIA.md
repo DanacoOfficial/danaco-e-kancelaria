@@ -1,107 +1,79 @@
 ---
 name: ekancelaria-procedura-wdrozenia
 description: >-
-  Procedura wydania nowej wersji witryny e-kancelaria.app oraz Workera, spisana
-  po czterech wdrozeniach wykonanych 02.09.2026. Zawiera kolejnosc krokow,
-  kontrole powdrozeniowe i pulapki, ktore realnie wystapily. Dokument obiegu wewnetrznego.
+  Procedura wydania witryny e-kancelaria.app, konfiguracji serwera i Workera na danaco-server
+  (układ /danaco-* po przeprowadzce z danaco-web, 15.09.2026). Kolejność kroków, kontrole
+  powdrożeniowe i pułapki. Dokument obiegu wewnętrznego.
 product: Danaco Core CRS
-version: v0.1.0
-date: 02.09.2026
+version: v0.2.0
+date: 07.10.2026
 mark: Danaco Core CRS
 ---
 
-# Procedura wdrozenia
+# Procedura wdrożenia
 
-## Witryna
+## 1. Witryna (Next.js standalone)
 
-> **Aktualizacja 10.09.2026 (scalenie repozytoriów):** ścieżki `/srv/danaco/e-kancelaria/aplikacja/…`
-> i `/srv/danaco/e-kancelaria/serwis/…` nie istnieją. Źródła witryny: `/srv/danaco/e-kancelaria/aplikacja/`
-> (repozytorium główne), wydania: `/srv/danaco/e-kancelaria/serwis/releases/`, dowiązania
-> `serwis/current` i `serwis/prev`. Wydanie wykonuje skrypt `skrypty/wdroz-witryne.sh`.
+Źródła: `/danaco-projects/e-kancelaria-app/repozytorium-aplikacja/aplikacja`. Wydania:
+`/danaco-projects/e-kancelaria-app/releases/<data>-<nazwa>`, działające wskazuje dowiązanie `releases/current`
+(usługa `e-kancelaria`, 127.0.0.1:3000). Nigdy nie edytować plików w katalogach wydań.
 
-Zrodla: `danaco-web:/srv/danaco/e-kancelaria/aplikacja` (repozytorium główne). Nigdy nie edytowac w `serwis/current` ani w `serwis/releases/*` — to katalogi wydan i zmiana przepadnie.
-
-```bash
-cd /srv/danaco/e-kancelaria
-skrypty/wdroz-witryne.sh                          # podgląd kroków, niczego nie zmienia
-skrypty/wdroz-witryne.sh --proba                  # budowa + instancja próbna 127.0.0.1:4001
-skrypty/wdroz-witryne.sh --wykonaj <nazwa>        # wydanie serwis/releases/<data>-<nazwa>, plik WYDANIE z SHA
-skrypty/wdroz-witryne.sh --wycofaj                # current -> prev, restart usługi
-```
-
-Zapis w gicie robic **przed** budowa, osobnym zapisem na kazda grupe zmian — skrypt odmawia wydania,
-gdy `aplikacja/` ma niezapisane zmiany. Każde wydanie ma plik `WYDANIE` (commit, gałąź, czas UTC):
-na produkcji zawsze wiadomo, który kod działa.
-
-**Dwa pliki srodowiska, dwie role.** Zmienne `NEXT_PUBLIC_*` sa wtapiane w budowe ze `.env.production` w drzewie zrodel
-(`/srv/danaco/e-kancelaria/aplikacja/.env.production` — m.in. `NEXT_PUBLIC_GOOGLE_ADS_ID`); zmienne serwerowe usluga
-czyta w czasie dzialania z `/srv/danaco/e-kancelaria/serwis/.env.production` (`EnvironmentFile` jednostki). Nowa zmienna publiczna bez wpisu
-w pliku zrodel nie trafi do wydania mimo poprawnego wpisu w pliku uslugi. Oba pliki poza gitem.
-
-## Kontrola powdrozeniowa — lista zamknieta
+Na danaco-server nie ma `node_modules` — budowa (npm ci, tsc, vitest, next build) idzie na **danaco-nexus**.
+Skrypt robi to sam przez SSH:
 
 ```bash
-sudo grep -ro "payment_method_types" /srv/danaco/e-kancelaria/serwis/current/.next/server/ | wc -l   # 0
-/srv/danaco/pakiet-ekancelaria-cli/sprawdz.sh                                          # 12/12
-curl -sS -o /dev/null -w "%{http_code}\n" https://e-kancelaria.app/silnik/stan          # 200
-curl -sS -o /dev/null -w "%{http_code}\n" https://e-kancelaria.app/apple-icon           # 200
+R=/danaco-projects/e-kancelaria-app/repozytorium-aplikacja
+$R/skrypty/wdroz-witryne.sh                         # podgląd kroków, niczego nie zmienia
+$R/skrypty/wdroz-witryne.sh --proba <nazwa>         # wydanie w releases/ + instancja próbna 127.0.0.1:4001
+$R/skrypty/wdroz-witryne.sh --przelacz <katalog>    # przełączenie current na gotowe wydanie (także wycofanie)
+$R/skrypty/wdroz-witryne.sh --wykonaj <nazwa>       # budowa, przełączenie, restart, kontrola
 ```
 
-Do tego: tla i ikona w `public/` musza byc zgodne z plikami w `/srv/danaco/e-kancelaria/infrastruktura/statyczne` — nginx serwuje je **z pominieciem aplikacji**, wiec rozjazd jest niewidoczny w przegladarce. Blok `location /silnik/` i nadpisania obrazow w vhoscie sa czescia dzialajacej witryny; wdrozenie, ktore nadpisze vhost, przywroci bledy usuniete 01.09.
+- `--wykonaj` odmawia, gdy `aplikacja/` ma niezapisane zmiany; plik `WYDANIE` w wydaniu podaje commit.
+- **Zmienne środowiska.** Usługa czyta `/etc/danaco/ekancelaria.env` w czasie działania. Zmienne `NEXT_PUBLIC_*`
+  są wkompilowane w budowę — skrypt przekazuje do budowy wyłącznie je, z tego samego pliku.
+- **Pamięć podręczna ISR.** Wydanie jest tylko do odczytu (`ReadOnlyPaths`), a `experimental.isrFlushToDisk=false`.
+  `.next/cache` w wydaniu jest dowiązaniem do `/var/lib/ekancelaria/next-cache` (zapisywalne dla usługi).
+- Po restarcie kontrola obejmuje m.in. `/`, `/przepisy/...`, `/sitemap-index.xml`, `/robots.txt`, `/apple-icon`, `/silnik/stan`.
 
-## Worker
+## 2. Konfiguracja serwera (systemd, Caddy)
 
-Zrodla: `danaco-web:/srv/danaco/e-kancelaria/worker` (repozytorium główne; do 10.09.2026 osobne repozytorium w `~/naprawa-worker/lexai-worker`).
-Zależności (`node_modules`) instaluje się w `worker/` przed pierwszym wdrożeniem: `npm ci`.
+Repozytorium jest źródłem prawdy dla jednostek i nakładek `.d` (`infrastruktura/systemd/`) oraz witryny Caddy
+(`infrastruktura/caddy/e-kancelaria.caddy` → `/etc/caddy/witryny/`).
 
 ```bash
-cd /srv/danaco/e-kancelaria/worker
-npx tsc --noEmit
-CLOUDFLARE_API_TOKEN=<token roboczy> \
-CLOUDFLARE_ACCOUNT_ID=c3deb1c3e1edbbc79a9dc39dc470e5e3 \
-  npx wrangler deploy
+$R/skrypty/instaluj-infrastrukture.sh               # różnice repozytorium -> /etc
+$R/skrypty/instaluj-infrastrukture.sh --wykonaj     # kopia *.przed-RRRRMMDD, instalacja, daemon-reload, reload Caddy
 ```
 
-Wdrozenie Workera **nie koliduje** z wydaniem witryny — mozna je robic niezaleznie.
+Skrypt nie restartuje usług — wypisuje, które wymagają restartu. Po ręcznej zmianie w `/etc` przenieś ją do
+repozytorium (`cp` do `infrastruktura/...`), inaczej następna instalacja ją cofnie.
 
-## Pulapki, ktore wystapily
+Zasoby `infrastruktura/statyczne` (ikona, tła) Caddy serwuje wprost z repozytorium, z pominięciem aplikacji.
 
-1. **Proba na porcie 3999 potrafi pokazac stary proces.** Jesli poprzedni proces probny nie zostal ubity, `curl` trafia w niego i wynik jest mylacy. Ubijac **po PID** odczytanym z `ss -ltnp`; `pkill -f "PORT=3999"` trafia we wlasna sesje SSH i zrywa polaczenie w polowie wdrozenia. Rozstrzygajaca jest kontrola na produkcji, nie na porcie probnym.
-2. **`wrangler deploy` nadpisuje zmienne jawne**, sekrety przezywaja. `SILNIK_TRYB` i `SILNIK_URL` zmieniac w `wrangler.toml`.
-3. **Blok `routes` w kopii `wrangler.toml` jest wylaczony celowo** — produkcja stoi na domenie wlasnej. Nie odkomentowywac.
-4. **Zmiana kontraktu miedzy Workerem a witryna idzie w dwoch krokach.** Najpierw luzniejsza strona, potem scislejsza. Przyklad z 02.09: wgrywanie plikow wymaga dzis istniejacej sprawy; wymog tokenu dostepu mozna dolozyc dopiero po wydaniu witryny, ktora ten token wysyla — odwrotna kolejnosc zerwalaby wgrywanie u wszystkich.
-5. **Zgodnosc wyrenderowanych stron nie dowodzi zgodnosci zrodel.** Trasy API nie generuja HTML.
+## 3. Worker (api.e-kancelaria.app)
 
-## Sprzatanie wydan
-
-Kazde wdrozenie tworzy katalog w `serwis/releases/` po ~110-150 MB (z `node_modules`).
-**Usuwanie wydań wymaga zgody Operatora** (decyzja z 10.09.2026: pozostałości usuwane wyłącznie
-po osobnej zgodzie). Po jej uzyskaniu, gdy bieżące wydanie działa, usun posrednie — zachowujac cztery:
+Źródła: `repozytorium-aplikacja/worker`. Tryb analiz: `SILNIK_TRYB = "wylacznie"` (tylko Claude Code CLI; API Anthropic
+nieaktywne). Wdrożenie wymaga tokenu Cloudflare z uprawnieniem Workers (na danaco-server go nie ma; dostępny token
+`DANACO_CF_API_TOKEN` obejmuje DNS strefy). Budowa i wdrożenie na danaco-nexus:
 
 ```bash
-S=/srv/danaco/e-kancelaria/serwis
-BIEZACE=$(readlink -f $S/current | xargs basename)
-POPRZEDNIE=$(readlink -f $S/prev | xargs basename)
-ZACHOWAJ="live $POPRZEDNIE $BIEZACE"
-for d in $(ls -1 $S/releases/); do
-  case " $ZACHOWAJ " in *" $d "*) ;; *) sudo rm -rf "$S/releases/$d";; esac
-done
+cd worker && npm ci && npx tsc --noEmit
+CLOUDFLARE_API_TOKEN=<token Workers> CLOUDFLARE_ACCOUNT_ID=<konto> npx wrangler deploy
 ```
 
-**`live` (29.07) nie usuwac nigdy** — to kanoniczny punkt powrotu sprzed wszystkich
-zmian. Zostaw tez `prev`, biezace i jedno poprzednie wydanie.
+`wrangler deploy` nadpisuje zmienne jawne (`[vars]`), sekrety zostają. Blok `routes` jest wyłączony celowo.
 
-## Wycofanie
+## 4. Pułapki
 
-```bash
-cd /srv/danaco/e-kancelaria
-skrypty/wdroz-witryne.sh --wycofaj                                   # current -> prev (poprzednie wydanie)
-# stan sprzed wszystkich zmian (29.07):
-sudo ln -sfn /srv/danaco/e-kancelaria/serwis/releases/live /srv/danaco/e-kancelaria/serwis/current
-sudo systemctl restart e-kancelaria
-```
+1. Instancję próbną na 4001 zatrzymuj po porcie (`sudo fuser -k 4001/tcp`), nie `pkill -f`.
+2. Zmiana kontraktu Worker ↔ witryna idzie w dwóch krokach: najpierw strona luźniejsza, potem ściślejsza.
+3. Zgodność wyrenderowanych stron nie dowodzi zgodności źródeł — trasy API nie generują HTML.
+4. Kopii zapasowych e-kancelarii nie ma (decyzja właściciela); wycofanie = poprzednie wydanie w `releases/`.
 
-Worker: `POST /accounts/<konto>/workers/scripts/lexai-worker/deployments` z identyfikatorem wersji. Wersje zapisane w `PRZEKAZANIE.md` § 8.
+## 5. Sprzątanie wydań
 
-*Danaco Core CRS v0.1.0*
+Zostaje działające wydanie i jedno poprzednie; starsze usuwa się (do kosza) po wdrożeniu nowego.
+
+*Danaco Core CRS v0.2.0*
 *© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — Dariusz Naharnowicz*

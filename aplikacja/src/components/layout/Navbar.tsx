@@ -257,10 +257,13 @@ export default function Navbar() {
     return () => document.removeEventListener("keydown", handleEscape);
   }, [isMobileOpen]);
 
-  useEffect(() => {
+  // Zmiana trasy zamyka menu — stan korygowany w renderze, bez efektu.
+  const [lastPathname, setLastPathname] = useState(pathname);
+  if (pathname !== lastPathname) {
+    setLastPathname(pathname);
     setIsMobileOpen(false);
     setOpenDropdown(null);
-  }, [pathname]);
+  }
 
   const toggleDropdown = useCallback((name: string) => {
     setOpenDropdown(prev => prev === name ? null : name);
@@ -325,8 +328,8 @@ export default function Navbar() {
               />
             </Link>
 
-            {/* ── Desktop nav ───────────────────────────────────── */}
-            <div className="hidden lg:flex items-center gap-6">
+            {/* ── Desktop nav — progi dobrane tak, by pasek mieścił się bez przewijania w poziomie ── */}
+            <div className="hidden xl:flex items-center gap-4 2xl:gap-6">
 
               <NavLink href="/jak-to-dziala" label="Jak to działa" isActive={isActivePath("/jak-to-dziala")} />
 
@@ -400,9 +403,13 @@ export default function Navbar() {
 
               <NavLink href="/cennik" label="Cennik" isActive={isActivePath("/cennik")} />
               <NavLink href="/dla-firm" label="Dla firm" isActive={isActivePath("/dla-firm")} />
-              <NavLink href="/legal-atlas" label="Legal Atlas" isActive={isActivePath("/legal-atlas")} />
-              <NavLink href="/przepisy" label="Danaco LEX" isActive={isActivePath("/przepisy")} />
-              <NavLink href="/instytucje" label="Instytucje" isActive={isActivePath("/instytucje")} />
+              <span className="hidden min-[1800px]:contents">
+                <NavLink href="/legal-atlas" label="Legal Atlas" isActive={isActivePath("/legal-atlas")} />
+              </span>
+              <span className="hidden 2xl:contents">
+                <NavLink href="/przepisy" label="Danaco LEX" isActive={isActivePath("/przepisy")} />
+                <NavLink href="/instytucje" label="Instytucje" isActive={isActivePath("/instytucje")} />
+              </span>
               {/* LegalHub ▾ */}
               <NavDropdown
                 label="Legal Hub"
@@ -462,7 +469,7 @@ export default function Navbar() {
 
               <Link
                 href="/dla-kancelarii"
-                className="hidden lg:inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-[var(--color-brand-gold)]/40 text-sm font-medium text-[var(--color-brand-gold)] hover:bg-[var(--color-brand-gold)]/10 hover:border-[var(--color-brand-gold)]/70 hover:shadow-[0_0_15px_rgba(174,138,56,0.15)] transition-all duration-300 whitespace-nowrap"
+                className="hidden min-[1800px]:inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-[var(--color-brand-gold)]/40 text-sm font-medium text-[var(--color-brand-gold)] hover:bg-[var(--color-brand-gold)]/10 hover:border-[var(--color-brand-gold)]/70 hover:shadow-[0_0_15px_rgba(174,138,56,0.15)] transition-all duration-300 whitespace-nowrap"
               >
                 <Scale size={14} />
                 Strefa Kancelarii
@@ -493,7 +500,7 @@ export default function Navbar() {
 
               {/* Hamburger — mobile */}
               <button
-                className="lg:hidden p-2 text-[var(--color-text-light)]"
+                className="min-[1800px]:hidden p-2 text-[var(--color-text-light)]"
                 onClick={() => setIsMobileOpen(!isMobileOpen)}
                 aria-expanded={isMobileOpen}
                 aria-label={isMobileOpen ? "Zamknij menu" : "Otwórz menu"}
@@ -507,7 +514,7 @@ export default function Navbar() {
 
         {/* ── Mobile menu ───────────────────────────────────────── */}
         {isMobileOpen && (
-          <div className="lg:hidden fixed inset-0 top-16 bg-[#0c1f14]/98 backdrop-blur-lg z-40 overflow-y-auto animate-fade-in" role="dialog" aria-modal="true" aria-label="Menu mobilne">
+          <div className="min-[1800px]:hidden fixed inset-0 top-16 lg:top-[72px] bg-[#0c1f14]/98 backdrop-blur-lg z-40 overflow-y-auto animate-fade-in" role="dialog" aria-modal="true" aria-label="Menu mobilne">
             <div className="px-6 py-6 space-y-1 menu-stagger">
 
               <Link href="/jak-to-dziala" className={`block py-3 px-4 rounded-xl text-base font-medium transition-colors ${isActivePath("/jak-to-dziala") ? "text-[var(--color-brand-gold)] bg-white/[0.04]" : "text-[var(--color-text-light-secondary)]"}`}>

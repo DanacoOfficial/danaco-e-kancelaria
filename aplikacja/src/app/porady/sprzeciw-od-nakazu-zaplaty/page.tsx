@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { DATA_STANU } from "@/data/data-stanu";
+import { dataStrony } from "@/lib/daty-zmian";
 import Link from "next/link";
 import {
   Clock,
@@ -72,7 +72,7 @@ const articleSchema = {
   description:
     "Masz 14 dni na sprzeciw od nakazu zapłaty. Dowiedz się jak go napisać krok po kroku. Gotowe pismo procesowe w 15 minut.",
   datePublished: "2026-04-12T00:00:00+02:00",
-  dateModified: DATA_STANU,
+  dateModified: dataStrony("/porady/sprzeciw-od-nakazu-zaplaty"),
   author: {
     "@type": "Organization",
     name: "Zespół e-kancelaria.app",

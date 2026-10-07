@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""Most repozytorium instytucji e-kancelaria.app: Next.js (SSR) -> API instytucji na danaco-data.
+"""Most repozytorium instytucji e-kancelaria.app: Next.js (SSR) -> API instytucji (127.0.0.1:8772).
 
 Wzorzec: most_przepisy.py (strefa przepisow). Nasluch wylacznie 127.0.0.1:3400 —
 wola go tylko serwer aplikacji. Biala lista czynnosci (wylacznie odczyt), semafor
 ograniczajacy rownoleglosc, limity czasu, token w naglowku X-Danaco-Instytucje-Token.
 Odpowiedz zawsze w kopercie {"ok": bool, "dane": ..., "kod": ...}.
 
-Instalacja (danaco-web): /srv/danaco/e-kancelaria/serwis/most-instytucje/most_instytucje.py,
-konfiguracja.env (MOST_TOKEN), jednostka ekancelaria-most-instytucje.service.
+Instalacja: jednostka ekancelaria-most-instytucje.service uruchamia ten plik z repozytorium,
+konfiguracja /etc/danaco/ekancelaria-most-instytucje.env (MOST_TOKEN, MOST_SEKRET).
 """
 
 import json
@@ -20,7 +20,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 ADRES = os.environ.get("MOST_ADRES", "127.0.0.1")
 PORT = int(os.environ.get("MOST_PORT", "3400"))
-API = os.environ.get("MOST_API", "http://10.66.0.2:8772")
+API = os.environ.get("MOST_API", "http://127.0.0.1:8772")
 TOKEN = os.environ.get("MOST_TOKEN", "")
 LIMIT_ROWNOLEGLE = int(os.environ.get("MOST_ROWNOLEGLE", "6"))
 LIMIT_S = float(os.environ.get("MOST_LIMIT_S", "8"))

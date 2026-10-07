@@ -1,10 +1,7 @@
-Zasoby serwowane przez nginx z pominieciem aplikacji Next.js (vhost e-kancelaria).
+Zasoby serwowane przez Caddy z pominięciem aplikacji Next.js (/etc/caddy/witryny/e-kancelaria.caddy,
+kopia w infrastruktura/caddy/). Caddy czyta ten katalog wprost — zmiana pliku działa od razu, bez wdrożenia.
 
-Zrodlo: ten katalog. Nginx czyta go wprost — w vhoscie stoi
-root /srv/danaco/e-kancelaria/infrastruktura/statyczne.
-Zmiana pliku tutaj dziala od razu, bez wdrozenia.
+  apple-icon.png    trasa /apple-icon (dawniej zwracała 502)
+  hero-bg.jpg, subpage-bg.jpg  wersje odchudzone (.webp zostają do ponownego użycia)
 
-  apple-icon.png    zastepuje trase /apple-icon, ktora zwracala 502
-  hero-bg.jpg/.webp oraz subpage-bg.jpg/.webp  wersje odchudzone, wybor po naglowku Accept
-
-Po kazdym wdrozeniu sprawdzic, czy oryginaly w serwis/current/public sie nie zmienily.
+Po każdym wdrożeniu sprawdzić, czy oryginały w releases/current/public się nie zmieniły.

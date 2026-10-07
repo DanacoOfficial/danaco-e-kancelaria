@@ -1,5 +1,6 @@
 import { Env } from "../index";
 import { callClaude, type ClaudeResponse } from "../lib/claude";
+import { trybSilnika, zapytajAsystentaCli, type ZadanieAsystenta } from "../lib/silnik-cli";
 
 /**
  * Krotkie omowienie trafien z bazy Danaco LEX.
@@ -11,6 +12,9 @@ import { callClaude, type ClaudeResponse } from "../lib/claude";
  * Wywolanie modelu wprost odpowiada w kilka sekund.
  *
  * Model: Haiku. Zadanie jest proste — uporzadkowac to, co baza juz zwrocila.
+ *
+ * Od 07.10.2026 API Anthropic jest nieaktywne: w trybie "wylacznie" (albo bez
+ * klucza) obie trasy ida przez most do silnika CLI (/silnik/asystent).
  */
 
 const MAKS_TOKENOW_CZAT = 400;
@@ -82,6 +86,26 @@ function pomiar(odp: ClaudeResponse, maksTokenow: number) {
   };
 }
 
+function przezCli(env: Env): boolean {
+  return trybSilnika(env) === "wylacznie" || !env.ANTHROPIC_API_KEY;
+}
+
+/** Pomiar biegu CLI w ksztalcie pomiaru API — tokenow CLI nie zwraca. */
+async function asystentCli(zadanie: ZadanieAsystenta, env: Env, pole: "odpowiedz" | "omowienie"): Promise<Response> {
+  const wynik = await zapytajAsystentaCli(zadanie, env);
+  if (!wynik.ok || !wynik.odpowiedz) {
+    console.error(`Asystent CLI (${zadanie.tryb}): ${wynik.kod ?? "brak_odpowiedzi"}`);
+    const status = wynik.kod === "brak_konfiguracji" ? 503 : 502;
+    return json({ ok: false, kod: wynik.kod ?? "blad_silnika", tryb: "cli" }, status);
+  }
+  return json({
+    ok: true,
+    [pole]: wynik.odpowiedz,
+    pomiar: { model: wynik.model ?? "claude-code-cli", powod_konca: "cli" },
+    czas_ms: wynik.czas_ms,
+  });
+}
+
 interface Trafienie {
   typ?: string;
   etykieta?: string;
@@ -98,8 +122,6 @@ export async function handleCzat(request: Request, env: Env): Promise<Response> 
   if (!podany || podany !== env.WORKER_SECRET) {
     return json({ ok: false, kod: "brak_upowaznienia" }, 401);
   }
-  if (!env.ANTHROPIC_API_KEY) return json({ ok: false, kod: "brak_klucza" }, 503);
-
   let dane: { pytanie?: string; strona?: string; historia?: Array<{ rola?: string; tresc?: string }> };
   try {
     dane = await request.json();
@@ -109,6 +131,15 @@ export async function handleCzat(request: Request, env: Env): Promise<Response> 
 
   const pytanie = String(dane.pytanie ?? "").trim().slice(0, 1500);
   if (pytanie.length < 2) return json({ ok: false, kod: "za_krotkie" }, 400);
+
+  if (przezCli(env)) {
+    return asystentCli({
+      pytanie,
+      tryb: "czat",
+      historia: Array.isArray(dane.historia) ? dane.historia.slice(-6) : [],
+      strona: String(dane.strona ?? "").trim().slice(0, 120),
+    }, env, "odpowiedz");
+  }
 
   const czesci: string[] = [];
   const historia = Array.isArray(dane.historia) ? dane.historia.slice(-6) : [];
@@ -146,10 +177,6 @@ export async function handleOmowienieLex(request: Request, env: Env): Promise<Re
   if (!podany || podany !== env.WORKER_SECRET) {
     return json({ ok: false, kod: "brak_upowaznienia" }, 401);
   }
-  if (!env.ANTHROPIC_API_KEY) {
-    return json({ ok: false, kod: "brak_klucza" }, 503);
-  }
-
   let dane: { zapytanie?: string; trafienia?: Trafienie[] };
   try {
     dane = await request.json();
@@ -161,6 +188,9 @@ export async function handleOmowienieLex(request: Request, env: Env): Promise<Re
   if (zapytanie.length < 3) return json({ ok: false, kod: "za_krotkie" }, 400);
 
   const trafienia = Array.isArray(dane.trafienia) ? dane.trafienia.slice(0, 12) : [];
+  if (przezCli(env)) {
+    return asystentCli({ pytanie: zapytanie, tryb: "wyszukiwanie", trafienia }, env, "omowienie");
+  }
   const wypis = trafienia.length
     ? trafienia
         .map((w) =>

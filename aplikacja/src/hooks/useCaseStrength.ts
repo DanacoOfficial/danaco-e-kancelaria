@@ -10,7 +10,8 @@ interface StrengthResult {
   tips: string[];
 }
 
-export function useCaseStrength(
+/** Czysta funkcja oceny — testowana bezpośrednio, bez reguł hooków. */
+export function computeCaseStrength(
   answers: Record<string, string>,
   fileCount: number,
   subtypeId: string | null,
@@ -53,4 +54,12 @@ export function useCaseStrength(
   const label = level === "strong" ? "Mocna pozycja" : level === "medium" ? "Dobra podstawa" : "Wymaga uzupełnienia";
 
   return { score, level, label, tips };
+}
+
+export function useCaseStrength(
+  answers: Record<string, string>,
+  fileCount: number,
+  subtypeId: string | null,
+): StrengthResult {
+  return computeCaseStrength(answers, fileCount, subtypeId);
 }

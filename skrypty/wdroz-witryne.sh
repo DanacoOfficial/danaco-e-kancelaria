@@ -1,73 +1,96 @@
 #!/usr/bin/env bash
-# Wydanie witryny e-kancelaria.app z repozytorium głównego (ścieżki po scaleniu 10.09.2026).
-# Tryby:  (bez flag)  — wypisuje kroki, niczego nie zmienia
-#         --proba     — buduje i uruchamia instancję próbną na 127.0.0.1:4001 (produkcja bez zmian)
-#         --wykonaj   — buduje, tworzy wydanie z plikiem WYDANIE (SHA), przełącza current, restartuje usługę
-# Nazwa wydania: drugi argument (np. --wykonaj dokonczenie-prac). Wycofanie: --wycofaj.
+# Wydanie witryny e-kancelaria.app na danaco-server. Budowa na danaco-nexus (tu nie ma node_modules).
+# Tryby:  (bez flag)          — wypisuje kroki, niczego nie zmienia
+#         --proba [nazwa]     — buduje wydanie w releases/ i uruchamia je na 127.0.0.1:4001 (produkcja bez zmian)
+#         --wykonaj [nazwa]   — buduje wydanie, przełącza releases/current, restartuje usługę e-kancelaria
+#         --przelacz KATALOG  — przełącza current na zbudowane wcześniej wydanie (także wycofanie)
 set -euo pipefail
 
-KORZEN=/srv/danaco/e-kancelaria
-APP=$KORZEN/aplikacja
-SERWIS=$KORZEN/serwis
+KORZEN=/danaco-projects/e-kancelaria-app
+REPO=$KORZEN/repozytorium-aplikacja
+APP=$REPO/aplikacja
+REL=$KORZEN/releases
+ENVF=/etc/danaco/ekancelaria.env
+NODE=/danaco-services/runtimes/node/app/bin/node
+NEXUS=danaco-nexus
+CACHE=/var/lib/ekancelaria/next-cache
 TRYB=${1:-}
 NAZWA=${2:-wydanie}
-W=$SERWIS/releases/$(date -u +%Y-%m-%d)-$NAZWA
-SHA=$(git -C "$KORZEN" rev-parse HEAD)
-GALAZ=$(git -C "$KORZEN" branch --show-current)
+SHA=$(git -C "$REPO" rev-parse HEAD)
+W=$REL/$(date -u +%Y-%m-%d)-$NAZWA
 
 krok() { printf '\n== %s\n' "$1"; }
 zrob() { if [ "$TRYB" = "--wykonaj" ] || [ "$TRYB" = "--proba" ]; then eval "$@"; else printf '   [podgląd] %s\n' "$*"; fi; }
 
-if [ "$TRYB" = "--wycofaj" ]; then
-  if [ ! -e "$SERWIS/prev" ]; then
-    echo "Brak wydania poprzedniego — wycofanie niemożliwe. Zbuduj wydanie z wcześniejszego commitu."; exit 2
-  fi
-  POP=$(readlink -f "$SERWIS/prev")
-  echo "Przełączam current na $POP"
-  sudo ln -sfn "$POP" "$SERWIS/current" && sudo systemctl restart e-kancelaria
-  exit 0
+kontrola() {
+  for u in / /przepisy /przepisy/kodeks-cywilny/art-118 /rozwod /rozwod/katowice /porady/alimenty-jak-uzyskac \
+           /sitemap-index.xml /robots.txt /apple-icon /silnik/stan; do
+    printf '   %-45s %s\n' "$u" "$(curl -s -o /dev/null -w '%{http_code}' "$1$u")"
+  done
+}
+
+przelacz() {
+  local cel; cel=$(readlink -f "$1")
+  [ -f "$cel/server.js" ] || { echo "$cel nie jest wydaniem (brak server.js)"; exit 2; }
+  echo "current: $(readlink -f "$REL/current") -> $cel"
+  sudo ln -sfn "$(basename "$cel")" "$REL/current"
+  sudo systemctl restart e-kancelaria
+  sleep 5
+  kontrola https://e-kancelaria.app
+}
+
+if [ "$TRYB" = "--przelacz" ]; then
+  [ -n "${2:-}" ] || { echo "podaj katalog wydania; dostępne:"; ls -1d "$REL"/20*; exit 2; }
+  przelacz "$2"; exit 0
 fi
 
 krok "0. Stan repozytorium"
-if [ "$TRYB" = "--wykonaj" ] && [ -n "$(git -C "$KORZEN" status --porcelain -- aplikacja)" ]; then
-  echo "aplikacja/ ma niezapisane zmiany — wydanie tylko z zapisanego stanu"; exit 2
+if [ "$TRYB" = "--wykonaj" ] && [ -n "$(git -C "$REPO" status --porcelain -- aplikacja)" ]; then
+  echo "aplikacja/ ma niezapisane zmiany — wydanie produkcyjne tylko z zapisanego stanu"; exit 2
 fi
-echo "   gałąź $GALAZ, commit $SHA"
+[ -e "$W" ] && [ "$TRYB" != "" ] && { echo "$W już istnieje — podaj inną nazwę"; exit 2; }
+echo "   commit $SHA -> $W"
 
-krok "1. Bramki kodu"
-zrob "cd '$APP' && npx tsc --noEmit --incremental false"
-zrob "cd '$APP' && npx vitest run --reporter=dot"
-zrob "cd '$APP' && npm run build"
+krok "1. Daty zmian treści (git jest tylko tutaj)"
+zrob "(cd '$APP' && '$NODE' scripts/daty-zmian.mjs)"
+
+krok "2. Budowa na $NEXUS (bramki: tsc, vitest, next build)"
+ZD=/tmp/ekancelaria-budowa.XXXXXX
+if [ "$TRYB" = "--wykonaj" ] || [ "$TRYB" = "--proba" ]; then
+  ZD=$(ssh "$NEXUS" 'mktemp -d /tmp/ekancelaria-budowa.XXXXXX')
+  [[ "$ZD" == /tmp/ekancelaria-budowa.* ]] || { echo "nie powstał katalog budowy na $NEXUS"; exit 3; }
+fi
+zrob "rsync -a --delete --exclude node_modules --exclude .next --exclude '.env*' '$APP/' '$NEXUS:$ZD/'"
+# Do budowy idą wyłącznie zmienne NEXT_PUBLIC_* (wkompilowane w klienta, jawne).
+zrob "sudo grep '^NEXT_PUBLIC_' '$ENVF' | ssh '$NEXUS' 'cat > $ZD/.env.production.local'"
+zrob "ssh '$NEXUS' 'cd $ZD && npm ci --no-audit --no-fund >/dev/null && npx tsc --noEmit --incremental false && npx vitest run --reporter=dot && npx next build'"
+
+krok "3. Katalog wydania $W"
+zrob "mkdir -p '$W/.next'"
+zrob "rsync -a '$NEXUS:$ZD/.next/standalone/' '$W/'"
+zrob "rsync -a '$NEXUS:$ZD/.next/static' '$W/.next/'"
+zrob "rsync -a '$NEXUS:$ZD/public' '$W/'"
+zrob "rm -f '$W'/.env*"
+# Wydanie jest tylko do odczytu; pamięć podręczna ISR żyje w /var/lib/ekancelaria.
+zrob "rm -rf '$W/.next/cache' && ln -s '$CACHE' '$W/.next/cache'"
+zrob "printf 'commit=%s\ndata=%s\n' '$SHA' \"\$(date -u +%FT%TZ)\" > '$W/WYDANIE'"
+zrob "ssh '$NEXUS' 'rm -rf $ZD'"
 
 if [ "$TRYB" = "--proba" ]; then
-  krok "2. Instancja próbna 127.0.0.1:4001 (dziennik: $KORZEN/logi/proba-4001.log)"
-  P=$APP/.next/standalone
-  mkdir -p "$KORZEN/logi"
-  cp -r "$APP/.next/static" "$P/.next/static" 2>/dev/null || true
-  cp -r "$APP/public" "$P/public" 2>/dev/null || true
-  sudo -u ekancelaria bash -c "set -a; . '$SERWIS/.env.production'; set +a; cd '$P' && PORT=4001 HOSTNAME=127.0.0.1 NODE_ENV=production nohup node server.js > '$KORZEN/logi/proba-4001.log' 2>&1 &"
-  echo "   uruchomiona; kontrola: curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:4001/"
+  krok "4. Instancja próbna 127.0.0.1:4001"
+  sudo -u ekancelaria bash -c "set -a; . '$ENVF'; set +a; cd '$W' && PORT=4001 HOSTNAME=127.0.0.1 NODE_ENV=production nohup '$NODE' server.js >/dev/null 2>&1 &"
+  sleep 5
+  kontrola http://127.0.0.1:4001
+  echo "   zatrzymanie: sudo fuser -k 4001/tcp"
+  echo "   przełączenie produkcji na to wydanie: $0 --przelacz $W"
   exit 0
 fi
 
-krok "2. Katalog wydania $W"
-zrob "sudo mkdir -p '$W/.next'"
-zrob "sudo cp -r '$APP/.next/standalone/.' '$W/'"
-zrob "sudo cp -r '$APP/.next/static' '$W/.next/static'"
-zrob "sudo cp -r '$APP/public' '$W/public'"
-zrob "sudo rm -f '$W/.env.production'"
-zrob "printf 'commit=%s\ngalaz=%s\ndata=%s\n' '$SHA' '$GALAZ' \"\$(date -u +%FT%TZ)\" | sudo tee '$W/WYDANIE' >/dev/null"
-zrob "sudo chown -R ekancelaria:ekancelaria '$W'"
-
-krok "3. Przełączenie"
-zrob "sudo ln -sfn \"\$(readlink -f '$SERWIS/current')\" '$SERWIS/prev'"
-zrob "sudo ln -sfn '$W' '$SERWIS/current'"
-zrob "sudo systemctl restart e-kancelaria"
-
-krok "4. Kontrola powdrożeniowa"
-zrob "sleep 4"
-for u in / /przepisy /przepisy/kodeks-cywilny/art-118 /rozwod /rozwod/katowice /porady/alimenty-jak-uzyskac /sitemap-index.xml /robots.txt /apple-icon /silnik/stan; do
-  zrob "printf '   %-45s %s\n' '$u' \"\$(curl -s -o /dev/null -w '%{http_code}' https://e-kancelaria.app$u)\""
-done
-echo
-echo "Wycofanie: $0 --wycofaj"
+krok "4. Przełączenie i kontrola"
+if [ "$TRYB" = "--wykonaj" ]; then
+  POP=$(readlink -f "$REL/current")
+  przelacz "$W"
+  echo; echo "Wycofanie: $0 --przelacz $POP"
+else
+  echo "   [podgląd] ln -sfn $(basename "$W") $REL/current && systemctl restart e-kancelaria"
+fi

@@ -234,5 +234,6 @@ export function serviceOfferSchema(input: ServiceOfferInput) {
 // ---------- Helper: render <script> JSON-LD payload as string ----------
 
 export function jsonLdString(schema: object): string {
-  return JSON.stringify(schema);
+  // „<” jako \u003c: tekst z bazy (np. tytuł przepisu) nie zamknie znacznika <script>.
+  return JSON.stringify(schema).replace(/</g, "\\u003c");
 }

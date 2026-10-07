@@ -811,7 +811,7 @@ export default function LexArenaPage() {
                       {p.cta}
                     </a>
                     <div className="mt-3">
-                      <ZamowProdukt produktId={`lexarena-${p.id}`} etykieta="Kup teraz" akcent={accent} kontur={!p.highlight} />
+                      <ZamowProdukt produktId={`lexarena-${p.id}`} etykieta="Kup teraz" akcent={accent} kontur={p.highlight} />
                     </div>
                   </div>
                 );

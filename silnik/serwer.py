@@ -402,7 +402,9 @@ KATALOG_SPRAW_CRS = os.environ.get("SILNIK_SPRAWY_CRS", "/var/lib/ekancelaria-si
 def polecenie_wtyczki(dane: dict) -> list[str]:
     plan = dane.get("plan") or "basic"
     z_pismem = plan in ("pro", "pakiet-sprawy") or "lex-boost-plus" in (dane.get("dodatki") or [])
-    etapy = "case, akta, ratio, strategia" + (", sad, redakcja" if z_pismem else "")
+    # Etap akta tylko przy dokumentach; zgłoszenie z kreatora niesie same odpowiedzi klienta.
+    z_aktami = bool(dane.get("pliki") or dane.get("dokumenty"))
+    etapy = "case, " + ("akta, " if z_aktami else "") + "ratio, strategia" + (", sad, redakcja" if z_pismem else "")
     if TRYB_WTYCZKI != "pelny":
         return [f"Prowadz analize metodyka Danaco Core CRS (skill wtyczka-danaco-core-crs:danaco; etapy {etapy})."]
     sprawa = re.sub(r"[^A-Za-z0-9-]", "", str(dane.get("sprawa_id") or "bez-id"))[:64]

@@ -5,6 +5,7 @@
 
 import type { Env } from "../index";
 import type { PlikSprawy } from "./pliki";
+import type { DaneDlaSilnika } from "./dane-pisma";
 
 export type TrybSilnika = "wylaczony" | "cien" | "pierwszy" | "wylacznie";
 
@@ -18,6 +19,8 @@ export interface ZadanieCli {
   rodzic?: { plan: string; dodatki: string[]; wynik: unknown; odpowiedzi: Record<string, string> };
   /** Dokumenty klienta (metadane); treść most pobiera z /internal/plik/<klucz>. */
   pliki?: PlikSprawy[];
+  /** Dane stron podane przez klienta (bez PESEL) — do nagłówka sprawy i komparycji pisma. */
+  dane_stron?: DaneDlaSilnika;
 }
 
 export interface OdpowiedzCli {

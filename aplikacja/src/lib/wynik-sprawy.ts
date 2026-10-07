@@ -1,4 +1,5 @@
 import type { NextRequest } from "next/server";
+import type { DanePisma } from "./dane-pisma";
 
 // Wynik sprawy czytamy z Workera tym samym dostępem co strona wyniku (token sprawy
 // albo sesja właściciela), więc dokument nie złoży treści podanej z zewnątrz.
@@ -13,7 +14,7 @@ export type WynikSprawy = Record<string, unknown> & {
 };
 
 export type OdczytWyniku =
-  | { ok: true; wynik: WynikSprawy }
+  | { ok: true; wynik: WynikSprawy; danePisma: DanePisma | null }
   | { ok: false; status: number; error: string };
 
 export async function pobierzWynikSprawy(req: NextRequest, id: string, token?: string | null): Promise<OdczytWyniku> {
@@ -32,11 +33,11 @@ export async function pobierzWynikSprawy(req: NextRequest, id: string, token?: s
       return { ok: false, status: res.status, error: "Brak dostępu do wyniku tej sprawy" };
     }
     if (!res.ok) throw new Error(`Worker ${res.status}`);
-    const sprawa = (await res.json()) as { status?: string; result?: WynikSprawy };
+    const sprawa = (await res.json()) as { status?: string; result?: WynikSprawy; danePisma?: DanePisma | null };
     if (sprawa.status !== "completed" || !sprawa.result) {
       return { ok: false, status: 409, error: "Wynik analizy nie jest jeszcze gotowy" };
     }
-    return { ok: true, wynik: sprawa.result };
+    return { ok: true, wynik: sprawa.result, danePisma: sprawa.danePisma ?? null };
   } catch (err) {
     console.error("Odczyt wyniku sprawy nieudany:", err);
     return { ok: false, status: 502, error: "Nie udało się pobrać wyniku" };

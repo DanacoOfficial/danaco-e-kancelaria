@@ -577,7 +577,7 @@ Tak. Wszystkie dane przetwarzane w UE. Prawo do usunięcia danych. Prawo do info
 
 ### Czy muszę podawać PESEL lub numer dowodu?
 
-Nie. Do złożenia zlecenia potrzebujemy tylko imienia, emaila i opisu sprawy. Nie pytamy o PESEL, numer dowodu, adres zamieszkania ani żadne inne dane osobowe wykraczające poza to co jest niezbędne.
+Nie. Do złożenia zlecenia potrzebujemy tylko adresu e-mail i opisu sprawy. Dane do pisma — imię i nazwisko, adres, PESEL, dane strony przeciwnej i sygnaturę akt — możesz podać dobrowolnie, żeby komparycja pisma była wypełniona zamiast nawiasów do uzupełnienia. PESEL trafia wyłącznie do pliku PDF z pismem, nie do modelu AI, a wszystkie te dane usuwamy razem ze sprawą po usunięciu konta. Numeru dowodu nie pytamy w ogóle.
 `,
 
   "faq-cennik": `# FAQ — Cennik i płatności
@@ -1943,7 +1943,7 @@ Obowiązuje od: 12.04.2026 r.
 `,
 
   "prywatnosc": `# POLITYKA PRYWATNOŚCI PLATFORMY e-kancelaria.app
-Obowiązuje od: 07.10.2026 r.
+Obowiązuje od: 08.10.2026 r.
 
 ## § 1. Postanowienia ogólne
 
@@ -1980,7 +1980,8 @@ Obowiązuje od: 07.10.2026 r.
    - e) dane zawarte w formularzu opisu sprawy;
    - f) dane zawarte w dokumentach wgrywanych przez użytkownika;
    - g) dane techniczne i eksploatacyjne, w tym adres IP, identyfikatory internetowe, dane o urządzeniu, systemie operacyjnym, przeglądarce, logach systemowych i aktywności na Platformie;
-   - h) dane komunikacyjne związane z korespondencją prowadzoną z Administratorem.
+   - h) dane komunikacyjne związane z korespondencją prowadzoną z Administratorem;
+   - i) dane do komparycji pisma procesowego, podawane dobrowolnie: imię i nazwisko, adres, numer PESEL, dane strony przeciwnej oraz sygnatura akt sprawy.
 2. Zakres przetwarzanych danych zależy od celu ich przekazania oraz funkcjonalności, z których korzysta użytkownik.
 3. Administrator nie wymaga podawania większej ilości danych, niż jest to niezbędne do danego celu, jednak w praktyce zakres danych przekazanych przez użytkownika może być szerszy, jeżeli sam użytkownik zawrze je w opisie sprawy, dokumentach lub wiadomościach.
 
@@ -1996,7 +1997,8 @@ Obowiązuje od: 07.10.2026 r.
    - g) kontaktu z użytkownikiem, odpowiedzi na wiadomości i obsługi reklamacji — na podstawie art. 6 ust. 1 lit. b, c lub f RODO, zależnie od charakteru kontaktu;
    - h) prowadzenia marketingu bezpośredniego własnych usług Administratora — na podstawie art. 6 ust. 1 lit. f RODO albo na podstawie zgody, jeżeli jest ona wymagana;
    - i) przesyłania informacji handlowych drogą elektroniczną lub wykorzystywania telekomunikacyjnych urządzeń końcowych dla celów marketingu — na podstawie zgody, jeżeli przepisy jej wymagają;
-   - j) analityki, statystyki i optymalizacji działania Platformy — na podstawie art. 6 ust. 1 lit. f RODO albo zgody, jeżeli jest ona wymagana w związku z cookies lub podobnymi technologiami.
+   - j) analityki, statystyki i optymalizacji działania Platformy — na podstawie art. 6 ust. 1 lit. f RODO albo zgody, jeżeli jest ona wymagana w związku z cookies lub podobnymi technologiami;
+   - k) wypełnienia komparycji pisma procesowego i nagłówka raportu danymi podanymi dobrowolnie przez użytkownika — na podstawie art. 6 ust. 1 lit. b RODO, a w zakresie numeru PESEL — art. 6 ust. 1 lit. a RODO (zgoda wyrażona przez jego podanie). Numer PESEL nie jest przekazywany do modelu sztucznej inteligencji i trafia wyłącznie do pliku PDF z pismem.
 2. Jeżeli w materiałach przekazywanych przez użytkownika pojawiają się dane szczególnych kategorii w rozumieniu art. 9 RODO, Administrator przetwarza je wyłącznie w zakresie, w jakim jest to niezbędne do realizacji celu wynikającego z działań użytkownika i przy istnieniu odpowiedniej podstawy prawnej.
 3. Administrator nie zakłada, że użytkownik będzie przekazywał szczególne kategorie danych, dane o wyrokach skazujących lub inne dane szczególnie wrażliwe, chyba że jest to obiektywnie konieczne dla opisania sprawy. Użytkownik przekazuje takie dane na własną odpowiedzialność i powinien ograniczać ich zakres do minimum niezbędnego.
 4. Jeżeli przetwarzanie opiera się na zgodzie, zgoda może zostać wycofana w dowolnym czasie, bez wpływu na zgodność z prawem przetwarzania dokonanego przed jej wycofaniem.
@@ -2049,7 +2051,8 @@ Obowiązuje od: 07.10.2026 r.
    - d) dane przetwarzane na podstawie zgody — do czasu jej wycofania, chyba że wcześniej odpadnie cel przetwarzania;
    - e) dane techniczne, logi i dane bezpieczeństwa — przez okres uzasadniony potrzebami bezpieczeństwa, diagnostyki i rozliczalności;
    - f) adres e-mail zapisany na potrzeby przypomnienia o niedokończonym zgłoszeniu — do wysłania jednego przypomnienia, rezygnacji z niego albo zakupu, najdłużej 30 dni;
-   - g) odsyłacze logowania i potwierdzenia adresu — 30 dni; dziennik wysyłki wiadomości e-mail — 90 dni.
+   - g) odsyłacze logowania i potwierdzenia adresu — 30 dni; dziennik wysyłki wiadomości e-mail — 90 dni;
+   - h) dane do komparycji pisma (w tym numer PESEL) — do usunięcia sprawy albo konta; pliki PDF z pismem i raportem w pamięci Platformy wygasają po 30 dniach i są usuwane przy usunięciu konta.
 3. Administrator może przechowywać dane dłużej, jeżeli jest to konieczne do ustalenia, dochodzenia lub obrony roszczeń albo wykonania obowiązków wynikających z prawa.
 4. Po upływie właściwego okresu dane są usuwane albo poddawane anonimizacji, chyba że dalsze przechowywanie jest dopuszczalne przez prawo.
 

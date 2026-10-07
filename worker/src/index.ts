@@ -1,4 +1,4 @@
-import { handleCreateCase, handleGetCase, handleUploadFile } from "./routes/cases";
+import { handleCreateCase, handleGetCase, handleUploadFile, handleZapiszDanePisma } from "./routes/cases";
 import { handleTrack } from "./routes/track";
 import { handleWebhook } from "./routes/webhook";
 import { analyzeCase, przyjmijWynikCli } from "./routes/analyze";
@@ -234,6 +234,10 @@ export default {
     }
     else if (path === "/cases" && request.method === "POST") {
       response = await handleCreateCase(request, env);
+    }
+    // POST /cases/:id/dane-pisma — klient uzupełnia dane stron do komparycji pisma (token sprawy albo sesja)
+    else if (path.startsWith("/cases/") && path.endsWith("/dane-pisma") && request.method === "POST") {
+      response = await handleZapiszDanePisma(path.slice("/cases/".length, -"/dane-pisma".length), request, env);
     }
     // GET /cases/:id — pobierz status/wynik sprawy (polling ze strony wynik)
     else if (path.startsWith("/cases/") && request.method === "GET") {

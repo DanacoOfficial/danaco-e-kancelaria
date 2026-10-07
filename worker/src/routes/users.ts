@@ -261,7 +261,7 @@ export async function handleEksport(request: Request, env: Env): Promise<Respons
   if (!user) return jsonResponse({ error: "User not found" }, 404);
 
   const sprawy = await env.DB
-    .prepare(`SELECT id, category, subtype, plan, status, answers, result, created_at, updated_at
+    .prepare(`SELECT id, category, subtype, plan, status, answers, result, dane_pisma, created_at, updated_at
               FROM cases WHERE user_id = ? ORDER BY created_at DESC`)
     .bind(auth.sub).all<Record<string, unknown>>();
 
@@ -283,7 +283,7 @@ export async function handleEksport(request: Request, env: Env): Promise<Respons
 // ─── POST /users/me/usun ───────────────────────────────────────────────
 // RODO art. 17. Sprawy zostają jako dokumentacja rozliczeniowa (identyfikator,
 // pakiet, stan płatności, sesja Stripe, daty, zgody), ale bez adresu, odpowiedzi,
-// wyniku i plików R2. Usuwane są też wpisy przypomnień, dziennika poczty i odsyłaczy.
+// wyniku, danych do pisma (strony, PESEL, sygnatura) i plików R2. Usuwane są też wpisy przypomnień, dziennika poczty i odsyłaczy.
 export async function handleUsunKonto(request: Request, env: Env): Promise<Response> {
   const auth = await requireAuth(request, env);
   if (!auth) return jsonResponse({ error: "Unauthorized" }, 401);
@@ -313,6 +313,7 @@ export async function handleUsunKonto(request: Request, env: Env): Promise<Respo
   await env.DB.batch([
     env.DB.prepare(
       `UPDATE cases SET email = ?, answers = '{}', result = NULL, file_keys = '[]',
+              dane_pisma = NULL, dane_pisma_at = NULL,
               access_token = NULL, user_id = NULL, updated_at = ?
        WHERE user_id = ? OR lower(email) = ?`,
     ).bind(pseudonim, teraz, auth.sub, adres),
@@ -326,13 +327,45 @@ export async function handleUsunKonto(request: Request, env: Env): Promise<Respo
     ).bind(pseudonim, teraz, teraz, auth.sub),
   ]);
 
-  return new Response(JSON.stringify({ ok: true, sprawy: identyfikatory.length, pliki: plikiUsuniete }), {
+  const dokumentyPdf = await usunDokumentyPdfWWitrynie(env, identyfikatory);
+
+  return new Response(JSON.stringify({ ok: true, sprawy: identyfikatory.length, pliki: plikiUsuniete, dokumenty_pdf: dokumentyPdf }), {
     status: 200,
     headers: {
       "Content-Type": "application/json",
       "Set-Cookie": clearSessionCookie(),
     },
   });
+}
+
+/**
+ * PDF-y pisma i raportu (z adresem i PESEL klienta) leżą w pamięci witryny, do której D1 i R2 nie sięgają:
+ * prosimy witrynę o ich usunięcie. Błąd nie cofa anonimizacji; pamięć witryny i tak wygasza pliki po 30 dniach.
+ */
+async function usunDokumentyPdfWWitrynie(env: Env, identyfikatory: string[]): Promise<boolean> {
+  if (!identyfikatory.length) return true;
+  if (!env.WORKER_SECRET) return false;
+  const baza = env.FRONTEND_URL || "https://e-kancelaria.app";
+  let wszystkie = true;
+  for (let i = 0; i < identyfikatory.length; i += 200) {
+    try {
+      const odp = await fetch(`${baza}/api/dokumenty/usun`, {
+        method: "POST",
+        // Origin wymaga kontrola CSRF witryny dla każdego żądania POST do /api; właściwe uwierzytelnienie to sekret.
+        headers: { "Content-Type": "application/json", "X-Worker-Secret": env.WORKER_SECRET, Origin: "https://e-kancelaria.app" },
+        body: JSON.stringify({ ids: identyfikatory.slice(i, i + 200) }),
+        signal: AbortSignal.timeout(10_000),
+      });
+      if (!odp.ok) {
+        console.error(`Usunięcie PDF-ów w witrynie: odpowiedź ${odp.status}`);
+        wszystkie = false;
+      }
+    } catch (e) {
+      console.error("Usunięcie PDF-ów w witrynie:", e);
+      wszystkie = false;
+    }
+  }
+  return wszystkie;
 }
 
 async function usunPlikiSprawy(env: Env, caseId: string): Promise<number> {

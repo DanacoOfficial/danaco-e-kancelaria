@@ -1,8 +1,10 @@
 # -*- coding: utf-8 -*-
 """Generator dokumentów PDF e-kancelaria.app (127.0.0.1). Przyjmuje wynik analizy, zwraca PDF.
 
-POST /pismo   {"pismo": {...}, "sprawa": {"id", "utworzono"?}, "wynik"?: {...}}  → application/pdf
-POST /raport  {"wynik": {...}, "sprawa": {"id", "utworzono"?}}                    → application/pdf
+POST /pismo   {"pismo": {...}, "sprawa": {"id", "utworzono"?}, "wynik"?: {...}, "dane_pisma"?: {...}}  → application/pdf
+POST /raport  {"wynik": {...}, "sprawa": {"id", "utworzono"?}, "dane_pisma"?: {...}}                    → application/pdf
+`dane_pisma` = dane stron od klienta: {"klient": {"imie_nazwisko", "adres", "kod_pocztowy", "miejscowosc", "pesel"},
+"strona_przeciwna": {"nazwa", "adres"}, "sygnatura"} — wszystko opcjonalne; sąd, sygnaturę i termin bierze też z `wynik.sprawa`.
 GET  /stan    stan usługi (bez sekretu)
 Każde żądanie POST wymaga nagłówka X-Generator-Sekret zgodnego z GENERATOR_PDF_SEKRET."""
 import hmac
@@ -42,15 +44,16 @@ def zloz(rodzaj, dane):
     if not isinstance(sprawa.get("id"), str) or not sprawa["id"].strip():
         raise BladWejscia("brak sprawa.id")
     wynik = dane.get("wynik") if isinstance(dane.get("wynik"), dict) else None
+    dane_pisma = dane.get("dane_pisma") if isinstance(dane.get("dane_pisma"), dict) else None
     if rodzaj == "pismo":
         pismo = dane.get("pismo") if isinstance(dane.get("pismo"), dict) else (wynik or {}).get("pismo")
         if not isinstance(pismo, dict) or not (pismo.get("petitum") or pismo.get("uzasadnienie")):
             raise BladWejscia("brak treści pisma")
-        html = skladanie.pismo_html(pismo, sprawa, wynik)
+        html = skladanie.pismo_html(pismo, sprawa, wynik, dane_pisma)
     else:
         if wynik is None:
             raise BladWejscia("brak wyniku analizy")
-        html = skladanie.raport_html(wynik, sprawa)
+        html = skladanie.raport_html(wynik, sprawa, dane_pisma)
     numer = skladanie.numer_dokumentu(sprawa, wynik).replace("/", "-")
     return skladanie.pdf(html), f"{rodzaj}-{numer}.pdf"
 

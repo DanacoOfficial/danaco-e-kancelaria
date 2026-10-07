@@ -46,4 +46,4 @@ Tak. Wszystkie dane przetwarzane w UE. Prawo do usunięcia danych. Prawo do info
 
 ### Czy muszę podawać PESEL lub numer dowodu?
 
-Nie. Do złożenia zlecenia potrzebujemy tylko imienia, emaila i opisu sprawy. Nie pytamy o PESEL, numer dowodu, adres zamieszkania ani żadne inne dane osobowe wykraczające poza to co jest niezbędne.
+Nie. Do złożenia zlecenia potrzebujemy tylko adresu e-mail i opisu sprawy. Dane do pisma — imię i nazwisko, adres, PESEL, dane strony przeciwnej i sygnaturę akt — możesz podać dobrowolnie, żeby komparycja pisma była wypełniona zamiast nawiasów do uzupełnienia. PESEL trafia wyłącznie do pliku PDF z pismem, nie do modelu AI, a wszystkie te dane usuwamy razem ze sprawą po usunięciu konta. Numeru dowodu nie pytamy w ogóle.

@@ -119,3 +119,38 @@ describe("/api/dokumenty", () => {
     expect((await dokumentyGet(zadanie(`/api/dokumenty?id=${ID}&token=${TOKEN}`))).status).toBe(409);
   });
 });
+
+describe("dane stron od klienta w trasach PDF", () => {
+  const PESEL = "44051401359";
+  const DANE = { klient: { imie_nazwisko: "Jan Kowalski", pesel: PESEL }, sygnatura: "VI Nc-e 1234567/26" };
+
+  function swiatZDanymi() {
+    const generator: Array<{ adres: string; tresc: Record<string, unknown> }> = [];
+    vi.stubGlobal("fetch", vi.fn(async (adres: string, init?: RequestInit) => {
+      if (adres.startsWith("https://api.e-kancelaria.app/cases/")) {
+        return Response.json({ status: "completed", result: WYNIK, danePisma: DANE });
+      }
+      generator.push({ adres, tresc: JSON.parse(String(init?.body ?? "{}")) });
+      return new Response(PDF, { status: 200 });
+    }));
+    return generator;
+  }
+
+  it("pismo dostaje dane_pisma z PESEL, raport bez PESEL", async () => {
+    const generator = swiatZDanymi();
+    expect((await pismoGet(zadanie(`/api/pismo?id=${ID}&token=${TOKEN}`))).status).toBe(200);
+    expect((await raportGet(zadanie(`/api/raport?id=${ID}&token=${TOKEN}`))).status).toBe(200);
+    const [pismo, raport] = generator;
+    expect(pismo.adres).toBe("http://generator.test/pismo");
+    expect(pismo.tresc.dane_pisma).toEqual(DANE);
+    expect(raport.tresc.dane_pisma).toEqual({ klient: { imie_nazwisko: "Jan Kowalski" }, sygnatura: "VI Nc-e 1234567/26" });
+    expect(JSON.stringify(raport.tresc)).not.toContain(PESEL);
+  });
+
+  it("przygotowanie dokumentów po zapisie danych składa oba pliki z nowymi danymi", async () => {
+    const generator = swiatZDanymi();
+    const res = await dokumentyGet(zadanie(`/api/dokumenty?id=${ID}&token=${TOKEN}`));
+    expect(await res.json()).toEqual({ raport: "gotowy", pismo: "gotowy" });
+    expect(generator.map((g) => g.adres).sort()).toEqual(["http://generator.test/pismo", "http://generator.test/raport"]);
+  });
+});

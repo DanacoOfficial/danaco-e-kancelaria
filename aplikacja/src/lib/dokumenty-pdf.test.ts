@@ -1,9 +1,9 @@
-import { mkdtemp, readdir, rm } from "node:fs/promises";
+import { mkdtemp, readdir, rm, utimes, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
-  BrakPisma, dokumentPdf, kluczDokumentu, maPismo, nazwaPlikuDokumentu, przygotujDokumenty,
+  BrakPisma, danePismaDla, dokumentPdf, kluczDokumentu, maPismo, nazwaPlikuDokumentu, przygotujDokumenty, usunDokumentySprawy,
 } from "./dokumenty-pdf";
 
 const PDF = new TextEncoder().encode("%PDF-1.7 próba");
@@ -27,6 +27,75 @@ afterEach(async () => {
   vi.unstubAllEnvs();
   vi.unstubAllGlobals();
   await rm(katalog, { recursive: true, force: true });
+});
+
+const PESEL = "44051401359";
+const DANE = {
+  klient: { imie_nazwisko: "Jan Kowalski", adres: "ul. Długa 5/7", miejscowosc: "Warszawa", pesel: PESEL },
+  strona_przeciwna: { nazwa: "Kredyt-Pol Sp. z o.o." },
+  sygnatura: "VI Nc-e 1234567/26",
+};
+
+describe("dane stron w dokumentach PDF", () => {
+  it("klucz zależy od danych stron; bez danych jest taki jak dotąd", () => {
+    expect(kluczDokumentu("pismo", WYNIK, DANE)).not.toBe(kluczDokumentu("pismo", WYNIK));
+    expect(kluczDokumentu("pismo", WYNIK, null)).toBe(kluczDokumentu("pismo", WYNIK));
+    expect(kluczDokumentu("pismo", WYNIK, DANE)).toBe(kluczDokumentu("pismo", WYNIK, { ...DANE }));
+    expect(kluczDokumentu("pismo", WYNIK, DANE)).not.toBe(kluczDokumentu("pismo", WYNIK, { ...DANE, sygnatura: "I C 1/26" }));
+    expect(kluczDokumentu("pismo", { ...WYNIK, sprawa: { sad: "Sąd Rejonowy w Lublinie" } })).not.toBe(kluczDokumentu("pismo", WYNIK));
+  });
+
+  it("raport nie dostaje PESEL, pismo tak", () => {
+    expect(danePismaDla("pismo", DANE)?.klient?.pesel).toBe(PESEL);
+    expect(danePismaDla("raport", DANE)?.klient).toEqual({ imie_nazwisko: "Jan Kowalski", adres: "ul. Długa 5/7", miejscowosc: "Warszawa" });
+    expect(danePismaDla("raport", null)).toBeNull();
+    // Zmiana samego PESEL nie składa raportu od nowa (raport go nie używa).
+    expect(kluczDokumentu("raport", WYNIK, DANE)).toBe(kluczDokumentu("raport", WYNIK, { ...DANE, klient: { ...DANE.klient, pesel: "02070803628" } }));
+  });
+
+  it("generator dostaje dane_pisma; zmiana danych składa plik od nowa i usuwa poprzednią wersję", async () => {
+    const fetchMock = vi.fn(async () => new Response(PDF, { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+    await dokumentPdf("pismo", ID, WYNIK, DANE);
+    const wyslane = JSON.parse((fetchMock.mock.calls[0] as unknown as [string, RequestInit])[1].body as string);
+    expect(wyslane.dane_pisma).toEqual(DANE);
+    await dokumentPdf("pismo", ID, WYNIK, DANE);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    await dokumentPdf("pismo", ID, WYNIK, { ...DANE, klient: { ...DANE.klient, pesel: "02070803628" } });
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    const pliki = await readdir(katalog);
+    expect(pliki).toHaveLength(1);
+    await dokumentPdf("raport", ID, WYNIK, DANE);
+    const raport = JSON.parse((fetchMock.mock.calls[2] as unknown as [string, RequestInit])[1].body as string);
+    expect(JSON.stringify(raport)).not.toContain(PESEL);
+    expect(raport.dane_pisma.klient.pesel).toBeUndefined();
+    expect(await readdir(katalog)).toHaveLength(2);
+  });
+
+  it("pamięć wygasza pliki starsze niż 30 dni przy kolejnym zapisie", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(PDF, { status: 200 })));
+    const stary = path.join(katalog, "11111111-2222-4333-8444-555555555555-pismo-stary.pdf");
+    const swiezy = path.join(katalog, "22222222-2222-4333-8444-555555555555-pismo-swiezy.pdf");
+    await writeFile(stary, "%PDF");
+    await writeFile(swiezy, "%PDF");
+    const trzydziesciJedenDniTemu = new Date(Date.now() - 31 * 24 * 60 * 60 * 1000);
+    await utimes(stary, trzydziesciJedenDniTemu, trzydziesciJedenDniTemu);
+    await dokumentPdf("raport", ID, WYNIK);
+    const pliki = await readdir(katalog);
+    expect(pliki).not.toContain(path.basename(stary));
+    expect(pliki).toContain(path.basename(swiezy));
+  });
+
+  it("usuwa wszystkie pliki sprawy (usunięcie konta) i tylko jej", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(PDF, { status: 200 })));
+    const inny = "11111111-2222-4333-8444-555555555555";
+    await dokumentPdf("pismo", ID, WYNIK, DANE);
+    await dokumentPdf("raport", ID, WYNIK, DANE);
+    await dokumentPdf("raport", inny, WYNIK);
+    expect(await usunDokumentySprawy(ID)).toBe(2);
+    expect(await readdir(katalog)).toEqual([expect.stringContaining(inny)]);
+    expect(await usunDokumentySprawy("../x")).toBe(0);
+  });
 });
 
 describe("dokumenty PDF z generatora", () => {

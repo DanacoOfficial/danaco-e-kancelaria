@@ -11,6 +11,8 @@ import FindingCard from "@/components/result/FindingCard";
 import ActionCard from "@/components/result/ActionCard";
 import RulingsTable from "@/components/result/RulingsTable";
 import MapaSprawy from "@/components/result/MapaSprawy";
+import DanePismaPanel from "@/components/result/DanePismaPanel";
+import type { DanePisma as DanePismaKlienta } from "@/lib/dane-pisma";
 import type { AnalysisResult, Pismo } from "@/types";
 import Przycisk from "@/components/ui/Przycisk";
 
@@ -45,6 +47,8 @@ interface WorkerResult {
 interface WorkerResponse {
   status: string;
   result?: WorkerResult;
+  /** Dane stron podane przez klienta (z PESEL) — tylko właściciel wyniku je dostaje. */
+  danePisma?: DanePismaKlienta | null;
   error?: string;
 }
 
@@ -255,6 +259,7 @@ export default function WynikPage() {
 
   const [status, setStatus] = useState<"loading" | "analyzing" | "completed" | "error">("loading");
   const [result, setResult] = useState<AnalysisResult | null>(null);
+  const [danePisma, setDanePisma] = useState<DanePismaKlienta | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   // „logowanie”: wynik gotowy, ale ta przeglądarka nie ma tokenu ani sesji właściciela.
   const [rodzajBledu, setRodzajBledu] = useState<"ogolny" | "logowanie">("ogolny");
@@ -280,6 +285,16 @@ export default function WynikPage() {
   const stanWidoczny: StanDokumentow | null = status === "completed"
     ? stanDokumentow ?? { raport: "przygotowuje", pismo: "przygotowuje" }
     : null;
+
+  // Po zapisie danych stron PDF-y składają się od nowa (klucz pamięci obejmuje te dane).
+  const przygotujPonownie = useCallback((dane: DanePismaKlienta | null) => {
+    setDanePisma(dane);
+    setStanDokumentow({ raport: "przygotowuje", pismo: "przygotowuje" });
+    fetch(adresDokumentu("dokumenty", sessionId), { credentials: "include" })
+      .then((r) => (r.ok ? (r.json() as Promise<StanDokumentow>) : { raport: "blad", pismo: "blad" } as StanDokumentow))
+      .then(setStanDokumentow)
+      .catch(() => setStanDokumentow({ raport: "blad", pismo: "blad" }));
+  }, [sessionId]);
 
   useEffect(() => {
     if (!sessionId) return;
@@ -359,6 +374,7 @@ export default function WynikPage() {
         // Sukces — mamy wynik
         if (data.status === "completed" && data.result) {
           setResult(buildAnalysisResult(sessionId, data.result));
+          setDanePisma(data.danePisma ?? null);
           setStatus("completed");
           return;
         }
@@ -540,6 +556,15 @@ export default function WynikPage() {
                   <MapaSprawy mapa={result.mapaSprawy} karta={result.kartaKontrolna} />
 
                   {/* Pismo procesowe */}
+                  {result.pismo && (
+                    <DanePismaPanel
+                      key={JSON.stringify(danePisma)}
+                      sessionId={sessionId}
+                      token={tokenSprawy(sessionId)}
+                      zapisane={danePisma}
+                      onZapisano={przygotujPonownie}
+                    />
+                  )}
                   {result.pismo && <PismoSection pismo={result.pismo} sessionId={sessionId} stan={stanWidoczny?.pismo} />}
 
                   {/* Co dalej — następne kroki */}

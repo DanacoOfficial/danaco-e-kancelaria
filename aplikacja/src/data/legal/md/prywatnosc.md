@@ -1,5 +1,5 @@
 # POLITYKA PRYWATNOŚCI PLATFORMY e-kancelaria.app
-Obowiązuje od: 12.04.2026 r.
+Obowiązuje od: 07.10.2026 r.
 
 ## § 1. Postanowienia ogólne
 
@@ -103,7 +103,9 @@ Obowiązuje od: 12.04.2026 r.
    - b) dane księgowe i podatkowe — przez okres wymagany przez przepisy prawa;
    - c) dane przetwarzane dla celów marketingowych na podstawie prawnie uzasadnionego interesu — do czasu wniesienia skutecznego sprzeciwu;
    - d) dane przetwarzane na podstawie zgody — do czasu jej wycofania, chyba że wcześniej odpadnie cel przetwarzania;
-   - e) dane techniczne, logi i dane bezpieczeństwa — przez okres uzasadniony potrzebami bezpieczeństwa, diagnostyki i rozliczalności.
+   - e) dane techniczne, logi i dane bezpieczeństwa — przez okres uzasadniony potrzebami bezpieczeństwa, diagnostyki i rozliczalności;
+   - f) adres e-mail zapisany na potrzeby przypomnienia o niedokończonym zgłoszeniu — do wysłania jednego przypomnienia, rezygnacji z niego albo zakupu, najdłużej 30 dni;
+   - g) odsyłacze logowania i potwierdzenia adresu — 30 dni; dziennik wysyłki wiadomości e-mail — 90 dni.
 3. Administrator może przechowywać dane dłużej, jeżeli jest to konieczne do ustalenia, dochodzenia lub obrony roszczeń albo wykonania obowiązków wynikających z prawa.
 4. Po upływie właściwego okresu dane są usuwane albo poddawane anonimizacji, chyba że dalsze przechowywanie jest dopuszczalne przez prawo.
 
@@ -145,9 +147,10 @@ Obowiązuje od: 12.04.2026 r.
 3. Zakres wykorzystywanych cookies, czas ich działania oraz podmioty trzecie, które mogą uzyskiwać do nich dostęp, zależą od aktualnej konfiguracji Platformy i narzędzi zewnętrznych wdrożonych przez Administratora.
 4. Cookies niezbędne mogą być stosowane bez odrębnej zgody, jeżeli są konieczne do świadczenia usługi społeczeństwa informacyjnego żądanej przez użytkownika.
 5. Cookies analityczne, statystyczne, preferencyjne lub marketingowe, które nie są niezbędne, powinny być wykorzystywane po uzyskaniu odpowiedniej zgody użytkownika, jeżeli przepisy tego wymagają.
-6. Użytkownik może zarządzać cookies za pomocą ustawień przeglądarki oraz za pomocą mechanizmu zarządzania zgodami dostępnego na Platformie, o ile został wdrożony.
+6. Użytkownik może zarządzać cookies za pomocą ustawień przeglądarki oraz za pomocą paska zgody wyświetlanego na Platformie; wybór zapisywany jest w pliku cookie `cookie_consent` na 12 miesięcy.
 7. Ograniczenie stosowania cookies może wpływać na niektóre funkcjonalności Platformy.
-8. Administrator rekomenduje wdrożenie banera zgód cookies z możliwością granularnego wyboru kategorii plików, jeżeli Platforma używa cookies innych niż niezbędne.
+8. Po wyrażeniu zgody na cookies analityczne Platforma zapisuje własne zdarzenia statystyczne formularza zgłoszenia (np. przejście do kolejnego kroku, rozpoczęcie płatności) w bazie Administratora w Cloudflare. Zdarzenia nie zawierają adresu e-mail ani treści zgłoszenia; łączy je losowy identyfikator przechowywany w pamięci sesji przeglądarki (sessionStorage), usuwany po zamknięciu karty. Bez zgody zdarzenia nie są wysyłane.
+9. Formularz zgłoszenia przechowuje wpisane odpowiedzi i adres e-mail w pamięci sesji przeglądarki (sessionStorage) do 24 godzin, aby nie zginęły przy odświeżeniu strony; dane te nie opuszczają urządzenia do chwili złożenia zgłoszenia.
 
 ## § 14. Narzędzia zewnętrzne i integracje
 
@@ -163,10 +166,10 @@ Obowiązuje od: 12.04.2026 r.
    - a) Stripe Payments Europe, Ltd. — obsługa płatności;
    - b) Cloudflare, Inc. — ochrona ruchu, sieć dostarczania treści, warstwa API oraz przechowywanie zgłoszeń i załączników;
    - c) OVH SAS — hosting serwerów Platformy na terenie Unii Europejskiej;
-   - d) Anthropic PBC (Stany Zjednoczone) — wykonanie analizy prawnej na podstawie treści zgłoszenia i załączonych dokumentów; przekazanie danych poza Europejski Obszar Gospodarczy odbywa się na podstawie standardowych klauzul umownych;
-   - e) Resend (Plus Five Five, Inc.) — wysyłka wiadomości transakcyjnych;
-   - f) Google Ireland Ltd. / Google LLC (Google Analytics 4) — pomiar ruchu i skuteczności; narzędzie działa wyłącznie po wyrażeniu zgody na pliki cookies, a dane mogą być przekazywane do Stanów Zjednoczonych na podstawie decyzji o adekwatności (Data Privacy Framework) oraz standardowych klauzul umownych.
-   Treść zgłoszenia oraz załączone dokumenty są przekazywane podmiotowi wskazanemu w lit. d) wyłącznie w celu wykonania zamówionej analizy. Dane nie służą uczeniu modeli.
+   - d) Anthropic PBC (Stany Zjednoczone) — model językowy Claude, z którego korzysta program Claude Code uruchamiany na serwerze Administratora w ramach subskrypcji Claude wykupionej przez Administratora (bez korzystania z interfejsu programistycznego API); do Anthropic trafia treść zgłoszenia sprawy oraz pytania kierowane do asystenta na Platformie, a dane są przekazywane do Stanów Zjednoczonych na zasadach określonych w warunkach tej usługi;
+   - e) Resend (Plus Five Five, Inc.) — wysyłka wiadomości transakcyjnych.
+   Treść zgłoszenia jest przekazywana podmiotowi wskazanemu w lit. d) wyłącznie w celu przygotowania zamówionej analizy albo odpowiedzi asystenta.
+   Platforma nie korzysta z Google Analytics ani z innych zewnętrznych narzędzi analitycznych lub reklamowych; pomiar statystyczny opisuje § 13 ust. 8. Włączenie takiego narzędzia zostanie poprzedzone aktualizacją niniejszej Polityki.
 4. Jeżeli na Platformie osadzane są treści lub skrypty podmiotów trzecich, użytkownik powinien liczyć się z tym, że podmioty te mogą otrzymywać określone dane techniczne, w tym adres IP, informacje o przeglądarce lub aktywności w serwisie.
 
 ## § 15. Dane zawarte w dokumentach i opisach spraw

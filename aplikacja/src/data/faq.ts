@@ -1,4 +1,5 @@
 import type { FAQItem } from "@/types";
+import { opisMetodPlatnosci } from "@/data/metody-platnosci";
 
 export const faqItems: FAQItem[] = [
   {
@@ -31,7 +32,7 @@ export const faqItems: FAQItem[] = [
   },
   {
     q: "Jakie formy płatności akceptujecie?",
-    a: "Karta płatnicza (Visa, Mastercard), BLIK, Google Pay, Apple Pay, MobilePay oraz Klarna. Płatności obsługiwane przez certyfikowanego operatora Stripe.",
+    a: `${opisMetodPlatnosci(true)}. Płatności obsługiwane przez certyfikowanego operatora Stripe.`,
   },
   {
     q: "Czy mogę wgrać kilka dokumentów naraz?",

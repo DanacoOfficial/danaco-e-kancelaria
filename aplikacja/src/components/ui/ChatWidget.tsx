@@ -21,6 +21,7 @@ import styles from "./ChatWidget.module.css";
 import { useCaseContext } from "@/context/CaseContext";
 import { BASE_PLANS, ADDONS } from "@/data/plans";
 import { trackFunnel } from "@/lib/analytics";
+import { opisMetodPlatnosci } from "@/data/metody-platnosci";
 import { detectCase, DEADLINES, DOCUMENT_CHECKLISTS } from "@/utils/caseDetector";
 
 // ── Typy ─────────────────────────────────────────────────────────────
@@ -139,7 +140,7 @@ export function getResponse(input: string): { text: string; suggestions: string[
   if (has("płatność") && has("bezpieczna"))
     return { text: "Tak — płatności obsługuje Stripe, certyfikowany system PCI DSS Level 1. Nie przechowujemy danych Twojej karty. BLIK jest obsługiwany bezpośrednio przez polskiego operatora.", suggestions: ["Jak szybko dostanę wynik?"] };
   if (has("płat") || has("blik") || has("kart") || has("przelew"))
-    return { text: "Akceptujemy: karty (Visa, Mastercard), BLIK, Google Pay, Apple Pay, MobilePay oraz Klarna. Płatność jednorazowa — bez abonamentu, bez ukrytych kosztów.", suggestions: ["Czy płatność jest bezpieczna?", "Jak szybko dostanę wynik?"] };
+    return { text: `Akceptujemy: ${opisMetodPlatnosci()}. Płatność jednorazowa — bez abonamentu, bez ukrytych kosztów.`, suggestions: ["Czy płatność jest bezpieczna?", "Jak szybko dostanę wynik?"] };
 
   // Czas / szybkość
   if (has("czas") || has("szybk") || has("minut") || has("kiedy") || has("jak szybko"))

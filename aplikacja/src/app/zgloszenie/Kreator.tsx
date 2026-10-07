@@ -15,6 +15,7 @@ import StepSummary from "@/components/form/StepSummary";
 import StepCart, { type CartState } from "@/components/form/StepCart";
 import FreePreview from "@/components/form/FreePreview";
 import { trackFunnel } from "@/lib/analytics";
+import { METODY_PLATNOSCI_PASEK } from "@/data/metody-platnosci";
 import { odciskUrzadzenia } from "@/lib/odcisk";
 import { questions as questionsData, subtypes, categories } from "@/data/categories";
 import { ADDONS } from "@/data/plans";
@@ -586,7 +587,7 @@ function ZgloszeniePage() {
 
                   {!isDemoPlan && (
                     <p className="text-xs text-[var(--color-text-muted)] mb-4 text-center">
-                      Karta &middot; BLIK &middot; Google Pay &middot; Apple Pay &middot; MobilePay &middot; Klarna
+                      {METODY_PLATNOSCI_PASEK}
                     </p>
                   )}
                   {isDemoPlan && (

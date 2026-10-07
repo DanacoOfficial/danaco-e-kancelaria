@@ -55,12 +55,15 @@ jobs:
         run: npx vitest run
       - run: npm audit --audit-level=high
 
-  most:
+  python:
     runs-on: ubuntu-latest
     container: python:3.14-slim
     steps:
       - uses: actions/checkout@v4
-      - run: python -W ignore::ResourceWarning -m unittest discover -s infrastruktura/most -p 'test_*.py' -v
+      - name: most (kontrakt z Workerem i silnikiem)
+        run: python -W ignore::ResourceWarning -m unittest discover -s infrastruktura/most -p 'test_*.py' -v
+      - name: strażnik ekancelaria-alarm (sprawy, poczta, tryb próby)
+        run: python -m unittest discover -s infrastruktura/monitoring -p 'test_*.py' -v
 
   skrypty:
     runs-on: ubuntu-latest

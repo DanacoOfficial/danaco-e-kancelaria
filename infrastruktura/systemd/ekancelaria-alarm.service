@@ -9,3 +9,10 @@ Type=oneshot
 ExecStart=/usr/bin/python3 /usr/local/sbin/ekancelaria-alarm.py
 Nice=10
 TimeoutStartSec=600
+# Utwardzenie (INFRA-4). Zapis tylko do stanu strażnika i profili kont CLI (kontrola kont uruchamia claude
+# jako ekancelaria-silnik przez runuser, a CLI zapisuje konfigurację w katalogu profilu).
+ProtectSystem=strict
+ProtectHome=read-only
+PrivateTmp=true
+NoNewPrivileges=true
+ReadWritePaths=/var/lib/ekancelaria-alarm /var/lib/ekancelaria-silnik

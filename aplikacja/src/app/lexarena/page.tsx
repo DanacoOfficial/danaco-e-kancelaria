@@ -222,25 +222,25 @@ const technologia = [
   {
     Icon: Zap,
     title: "Streaming na Cloudflare",
-    desc: "Odpowiedzi AI w real-time (SSE). Stan sesji w D1. Niska latencja. Pełna prywatność — dane nie opuszczają EU.",
+    desc: "Odpowiedzi AI w real-time (SSE). Stan sesji w D1. Niska latencja.",
   },
 ];
 
 const bezpieczenstwo = [
   {
     Icon: Lock,
-    title: "Szyfrowanie AES-256",
-    desc: "Wszystkie dane w spoczynku i w tranzycie. Klucze w Cloudflare KV.",
+    title: "Szyfrowanie danych",
+    desc: "Połączenie szyfrowane TLS, a dane w usługach Cloudflare szyfrowane w spoczynku przez dostawcę.",
   },
   {
     Icon: Shield,
-    title: "Serwery w UE",
-    desc: "Dane nie opuszczają terytorium UE. Zgodność z RODO (art. 32, 44-49).",
+    title: "Aplikacja na serwerach w UE",
+    desc: "Treść sesji trafia do modelu językowego (Anthropic, USA) — zasady przekazania danych opisuje Polityka prywatności.",
   },
   {
     Icon: FileCheck,
-    title: "Nie trenujemy modeli na Twoich sprawach",
-    desc: "Zerowa retencja poza obowiązkowym okresem księgowym. Możesz zażądać usunięcia w dowolnym momencie.",
+    title: "Nie trenujemy własnych modeli na Twoich sprawach",
+    desc: "Dane przechowujemy tak długo, jak wymaga tego usługa i przepisy. Możesz zażądać usunięcia w dowolnym momencie.",
   },
   {
     Icon: Clock,
@@ -268,7 +268,7 @@ const faq = [
   },
   {
     q: "Co z bezpieczeństwem moich danych?",
-    a: "AES-256, serwery w UE, brak trenowania modeli na Twoich sprawach, pełna zgodność z RODO. Możesz zażądać usunięcia wszystkich danych w każdej chwili — wykonujemy w ciągu 72h.",
+    a: "Połączenie jest szyfrowane, aplikacja działa na serwerach w UE, a treść sesji trafia do modelu językowego (Anthropic, USA) — szczegóły w Polityce prywatności. Nie trenujemy własnych modeli na Twoich sprawach. Możesz zażądać usunięcia danych w każdej chwili.",
   },
   {
     q: "Kiedy dokładnie startuje LexArena?",
@@ -281,27 +281,6 @@ const faq = [
   {
     q: "Jak to jest lepsze niż rozmowa z prawnikiem?",
     a: "Nie jest „lepsze” — jest uzupełnieniem. Prawnik daje Ci strategię. LexArena daje Ci 60 minut praktyki — coś, na co prawnicy rzadko mają czas (a jeśli mają, liczą ok. 400 zł/h). Trenujesz tyle, ile potrzebujesz, o każdej porze.",
-  },
-];
-
-const socialProof = [
-  {
-    name: "Dr hab. Paweł K.",
-    title: "Radca prawny, 15 lat praktyki procesowej",
-    quote:
-      "Klienci pytają mnie „jak się przygotować”. Do tej pory odpowiedź brzmiała „przeczytaj pozew trzy razy”. LexArena zmienia tę odpowiedź.",
-  },
-  {
-    name: "Anna M.",
-    title: "Beta-tester, sprawa spadkowa",
-    quote:
-      "Poszłam na rozprawę i wiedziałam, co się stanie. Sędzia zadał pytanie identyczne do tego, które padło w symulacji. Wygrana.",
-  },
-  {
-    name: "Marek T.",
-    title: "Kancelaria prawna 8 osób",
-    quote:
-      "Testujemy z klientami Premium. Frekwencja na rozprawie bez „aa, nie wiedziałem” wzrosła z 60% do ponad 90%.",
   },
 ];
 
@@ -478,7 +457,7 @@ export default function LexArenaPage() {
                   { Icon: JusticeIcon, text: "AI-sędzia + AI-przeciwnik" },
                   { Icon: ParagraphIcon, text: "Orzecznictwo SN, SA i SO z bazy Danaco LEX" },
                   { Icon: StampIcon, text: "Raport PDF + scoring" },
-                  { Icon: Lock, text: "AES-256, serwery UE" },
+                  { Icon: Lock, text: "Szyfrowane połączenie, aplikacja w UE" },
                 ].map(({ Icon, text }) => (
                   <div
                     key={text}
@@ -1016,77 +995,6 @@ export default function LexArenaPage() {
                 </div>
               ))}
             </div>
-          </div>
-        </section>
-
-        {/* ── SOCIAL PROOF ──────────────────────────────────────── */}
-        <section
-          className="py-20 px-6"
-          style={{ background: "var(--color-bg-surface)" }}
-        >
-          <div className="mx-auto max-w-[var(--container-wide)]">
-            <div className="text-center mb-12">
-              <p
-                className="text-sm font-semibold tracking-widest uppercase mb-3"
-                style={{ color: "var(--color-brand-primary)" }}
-              >
-                Closed beta · opinie z testów Q1 2026
-              </p>
-              <h2
-                className="text-3xl md:text-4xl font-bold font-display"
-                style={{
-                  fontFamily: "var(--font-display)",
-                  color: "var(--color-text-primary)",
-                }}
-              >
-                Co mówią pierwsi testerzy
-              </h2>
-            </div>
-
-            <div className="grid md:grid-cols-3 gap-6 max-w-5xl mx-auto">
-              {socialProof.map(({ name, title, quote }) => (
-                <div
-                  key={name}
-                  className="p-6 rounded-2xl border"
-                  style={{
-                    background: "var(--color-bg-page)",
-                    borderColor: "var(--color-border-subtle)",
-                  }}
-                >
-                  <Quote
-                    size={20}
-                    className="mb-3"
-                    style={{ color: "var(--color-brand-gold)" }}
-                  />
-                  <p
-                    className="text-sm leading-relaxed italic mb-4"
-                    style={{ color: "var(--color-text-primary)" }}
-                  >
-                    „{quote}”
-                  </p>
-                  <p
-                    className="text-sm font-bold"
-                    style={{ color: "var(--color-text-primary)" }}
-                  >
-                    {name}
-                  </p>
-                  <p
-                    className="text-xs"
-                    style={{ color: "var(--color-text-muted)" }}
-                  >
-                    {title}
-                  </p>
-                </div>
-              ))}
-            </div>
-
-            <p
-              className="text-center text-xs mt-6"
-              style={{ color: "var(--color-text-muted)" }}
-            >
-              Imiona i identyfikatory anonimizowane za zgodą testerów. Pełne referencje po
-              komercyjnym starcie Q3 2026.
-            </p>
           </div>
         </section>
 

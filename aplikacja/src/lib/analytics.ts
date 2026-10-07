@@ -12,6 +12,9 @@
  * Wszystko fire-and-forget — żadne tracking failure nie wpływa na UX.
  */
 
+import { przekazZdarzenieKreatora } from "@/lib/google-ads";
+import { zrodloRuchu } from "@/lib/zrodlo-ruchu";
+
 type GtagFn = (command: string, eventName: string, params?: Record<string, unknown>) => void;
 type PostHogClient = { capture: (event: string, props?: Record<string, unknown>) => void };
 
@@ -35,16 +38,19 @@ export function trackFunnel(event: string, props: Record<string, unknown> = {}):
   const safeProps = sanitizeProps(props);
 
   try {
-    if (window.gtag) window.gtag("event", event, safeProps);
+    const zgoda = maZgodeAnalityczna();
+    // Tag Google Ads jest na stronie od pierwszego wejścia (Consent Mode), więc zdarzenia idą do gtag dopiero po zgodzie.
+    if (window.gtag && zgoda) window.gtag("event", event, safeProps);
     if (window.posthog) window.posthog.capture(event, safeProps);
+    przekazZdarzenieKreatora(event, safeProps);
     // Pierwsza strona — wlasny endpoint na infrze produktu, bez zewnetrznej analityki.
     // Tylko po zgodzie na cookies analityczne; sid bezciasteczkowy (sessionStorage).
-    if (maZgodeAnalityczna()) {
+    if (zgoda) {
       const WORKER = process.env.NEXT_PUBLIC_WORKER_URL || "https://api.e-kancelaria.app";
       fetch(`${WORKER}/track`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ event, sid: sesjaPomiaru(), props: safeProps }),
+        body: JSON.stringify({ event, sid: sesjaPomiaru(), props: { ...safeProps, ...zrodloSesji() } }),
         keepalive: true,
       }).catch(() => {});
     }
@@ -69,12 +75,27 @@ function sesjaPomiaru(): string {
   } catch { return ""; }
 }
 
+// Pierwsze źródło wejścia w sesji (kanał, źródło, numer kampanii) dopisywane do zdarzeń własnego pomiaru.
+function zrodloSesji(): Record<string, string> {
+  try {
+    let zapis = sessionStorage.getItem("ek_zrodlo");
+    if (!zapis) {
+      zapis = JSON.stringify(zrodloRuchu(window.location.href, document.referrer));
+      sessionStorage.setItem("ek_zrodlo", zapis);
+    }
+    const z = JSON.parse(zapis) as { kanal?: string; zrodlo?: string; kampania?: string };
+    return { zr: z.kanal ?? "", ...(z.zrodlo ? { zrz: z.zrodlo } : {}), ...(z.kampania ? { kam: z.kampania } : {}) };
+  } catch {
+    return {};
+  }
+}
+
 /**
  * Identyfikacja użytkownika (po uzyskaniu zgody RODO).
  * Wywoływana po podaniu email w formularzu.
  */
 export function identifyUser(email: string, traits: Record<string, unknown> = {}): void {
-  if (typeof window === "undefined") return;
+  if (typeof window === "undefined" || !maZgodeAnalityczna()) return;
 
   const hashedId = hashEmail(email);
 

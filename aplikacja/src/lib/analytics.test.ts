@@ -7,6 +7,21 @@ beforeAll(() => {
   }
 });
 
+const zapytania: unknown[][] = [];
+let zgodaWCiasteczku = "cookie_consent=analytics";
+
+beforeAll(() => {
+  vi.stubGlobal("document", {
+    get cookie() {
+      return zgodaWCiasteczku;
+    },
+  });
+  vi.stubGlobal("fetch", (...a: unknown[]) => {
+    zapytania.push(a);
+    return Promise.resolve(new Response("{}"));
+  });
+});
+
 // Import po polyfill — `typeof window === "undefined"` test w analytics.ts musi przejść
 import { trackFunnel, identifyUser } from "./analytics";
 
@@ -14,6 +29,28 @@ describe("trackFunnel", () => {
   beforeEach(() => {
     (window as unknown as { gtag?: unknown }).gtag = undefined;
     (window as unknown as { posthog?: unknown }).posthog = undefined;
+    zgodaWCiasteczku = "cookie_consent=analytics";
+    zapytania.length = 0;
+  });
+
+  it("bez zgody gtag i własny pomiar nie dostają zdarzenia", () => {
+    const gtagMock = vi.fn();
+    (window as unknown as { gtag: typeof gtagMock }).gtag = gtagMock;
+    zgodaWCiasteczku = "";
+
+    trackFunnel("form_error", { krok: 1 });
+
+    expect(gtagMock).not.toHaveBeenCalled();
+    expect(zapytania).toHaveLength(0);
+  });
+
+  it("po zgodzie analitycznej własny pomiar dostaje zdarzenie ze źródłem ruchu", () => {
+    trackFunnel("plan_selected", { pakiet: "basic" });
+
+    expect(zapytania).toHaveLength(1);
+    const cialo = JSON.parse((zapytania[0][1] as { body: string }).body) as { event: string; props: Record<string, unknown> };
+    expect(cialo.event).toBe("plan_selected");
+    expect(cialo.props.pakiet).toBe("basic");
   });
 
   it("nie rzuca błędu gdy ani gtag ani posthog nie są załadowane", () => {
@@ -73,6 +110,17 @@ describe("identifyUser", () => {
   beforeEach(() => {
     (window as unknown as { gtag?: unknown }).gtag = undefined;
     (window as unknown as { posthog?: unknown }).posthog = undefined;
+    zgodaWCiasteczku = "cookie_consent=analytics";
+  });
+
+  it("bez zgody nie wysyła niczego", () => {
+    const gtagMock = vi.fn();
+    (window as unknown as { gtag: typeof gtagMock }).gtag = gtagMock;
+    zgodaWCiasteczku = "";
+
+    identifyUser("jan@example.com");
+
+    expect(gtagMock).not.toHaveBeenCalled();
   });
 
   it("hashuje email — nie wysyła plaintextu", () => {

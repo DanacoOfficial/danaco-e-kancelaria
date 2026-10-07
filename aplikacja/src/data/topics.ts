@@ -116,7 +116,7 @@ export const topics: Topic[] = [
     shortName: "Nakaz zapłaty",
     nazwaSpraw: "o zapłatę",
     h1Template: "Sprzeciw od nakazu zapłaty {{city}} — gotowe pismo w 15 minut",
-    titleTemplate: "Sprzeciw od nakazu zapłaty {{city}} 2026",
+    titleTemplate: "Sprzeciw od nakazu zapłaty {{city}}",
     descriptionTemplate:
       "Nakaz zapłaty {{city}}? Masz 14 dni na sprzeciw. Analiza zarzutów (przedawnienie, brak umowy), gotowe pismo procesowe online w 15 min od 399 zł.",
     intro:
@@ -210,7 +210,7 @@ export const topics: Topic[] = [
     shortName: "Windykacja",
     nazwaSpraw: "windykacyjne",
     h1Template: "Windykacja {{city}} — jak się bronić, przedawnienie, komornik",
-    titleTemplate: "Windykacja {{city}} — jak się bronić",
+    titleTemplate: "Windykacja {{city}}: jak się bronić",
     descriptionTemplate:
       "Windykator straszy {{city}}? Sprawdź przedawnienie (6 lat / 3 lata) i swoje prawa. Gotowa odpowiedź na wezwanie lub sprzeciw — pomoc online od 149 zł.",
     intro:
@@ -257,7 +257,7 @@ export const topics: Topic[] = [
     shortName: "Prawo pracy",
     nazwaSpraw: "z zakresu prawa pracy",
     h1Template: "Prawo pracy {{city}} — zwolnienie, mobbing, zaległe wynagrodzenie",
-    titleTemplate: "Odwołanie od wypowiedzenia {{city}} 2026",
+    titleTemplate: "Odwołanie od wypowiedzenia {{city}}",
     descriptionTemplate:
       "Zwolniono Cię z pracy {{city}}? Masz 21 dni na odwołanie do sądu pracy. Pozew bez opłaty. Mobbing, zaległe wynagrodzenie. Gotowe pismo od 399 zł.",
     intro:

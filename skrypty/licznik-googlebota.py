@@ -5,6 +5,8 @@ Czyta dziennik dostępu Caddy (JSON, także rotowane .gz), bierze wyłącznie ż
 których adres potwierdza odwrotny i prosty DNS (googlebot.com / google.com), i dopisuje wiersze
 doby do googlebot-dobowo.tsv. Do kontrole-dobowo.tsv trafiają kontrole z dawnego obserwatora
 indeksacji: ?dpl= z kodem poniżej 400 (regresja reguły 410), błędy /apple-icon i żądania z podszytym UA Googlebota.
+Do boty-google-dobowo.tsv trafiają kody odpowiedzi dla każdego zweryfikowanego robota Google (Googlebot, AdsBot, Google-InspectionTool i inne);
+403, 429 i 5xx u prawdziwego robota oznaczają blokadę (np. po włączeniu proxy Cloudflare) i są liczone osobno.
 Użycie: licznik-googlebota.py [--dziennik WZORZEC] [--wyjscie KATALOG] [--dzien RRRR-MM-DD]
 """
 import argparse
@@ -34,6 +36,16 @@ GRUPY = [
     ("roboty-i-mapy", re.compile(r"^/(robots\.txt|sitemap)")),
 ]
 _potwierdzone = {}
+# Kolejność ma znaczenie: bardziej szczegółowe nazwy przed ogólnymi.
+BOTY_GOOGLE = ["Googlebot-Image", "Googlebot-Video", "Google-InspectionTool", "AdsBot-Google-Mobile", "AdsBot-Google",
+               "Mediapartners-Google", "GoogleOther", "Storebot-Google", "Google-Read-Aloud", "FeedFetcher-Google", "Googlebot"]
+
+
+def rodzina_bota(ua):
+    for nazwa in BOTY_GOOGLE:
+        if nazwa in ua:
+            return nazwa
+    return None
 
 
 def potwierdz(ip):
@@ -89,6 +101,7 @@ def main():
     od = datetime.strptime(a.dzien, "%Y-%m-%d").replace(tzinfo=timezone.utc).timestamp()
     pob, uniq, przek, bledy = defaultdict(int), defaultdict(set), defaultdict(int), defaultdict(int)
     dpl_zle = ikona_zle = podszyte = 0
+    boty = defaultdict(lambda: defaultdict(int))
     for w in wpisy(a.dziennik, od, od + 86400):
         z = w.get("request", {})
         uri, kod = z.get("uri", ""), int(w.get("status", 0))
@@ -97,10 +110,23 @@ def main():
         if uri.split("?")[0] in ("/apple-icon", "/apple-icon.png") and kod not in (200, 304):
             ikona_zle += 1
         ua = " ".join(z.get("headers", {}).get("User-Agent", []))
-        if "Googlebot" not in ua:
+        rodzina = rodzina_bota(ua)
+        if rodzina is None:
             continue
-        if not potwierdz(z.get("client_ip") or z.get("remote_ip", "")):
-            podszyte += 1
+        prawdziwy = potwierdz(z.get("client_ip") or z.get("remote_ip", ""))
+        wiersz = boty[rodzina]
+        if not prawdziwy:
+            wiersz["podszyte"] += 1
+            if "Googlebot" in ua:
+                podszyte += 1
+            continue
+        wiersz["2xx"] += 200 <= kod < 300
+        wiersz["3xx"] += 300 <= kod < 400
+        wiersz["4xx"] += 400 <= kod < 500
+        wiersz["403"] += kod == 403
+        wiersz["429"] += kod == 429
+        wiersz["5xx"] += kod >= 500
+        if rodzina != "Googlebot":
             continue
         g = grupa(uri)
         pob[g] += 1
@@ -111,6 +137,8 @@ def main():
     wy.mkdir(parents=True, exist_ok=True)
     dopisz(wy / "googlebot-dobowo.tsv", ["data", "grupa", "pobrania", "unikalne", "przekierowania_3xx", "bledy_4xx_5xx"],
            [(a.dzien, g, pob[g], len(uniq[g]), przek[g], bledy[g]) for g in sorted(pob)])
+    dopisz(wy / "boty-google-dobowo.tsv", ["data", "robot", "2xx", "3xx", "4xx", "403", "429", "5xx", "podszyte"],
+           [(a.dzien, r, w["2xx"], w["3xx"], w["4xx"], w["403"], w["429"], w["5xx"], w["podszyte"]) for r, w in sorted(boty.items())])
     dopisz(wy / "kontrole-dobowo.tsv", ["data", "dpl_ponizej_400", "apple_icon_bledy", "googlebot_podszyty"],
            [(a.dzien, dpl_zle, ikona_zle, podszyte)])
     print(f"{a.dzien}: {sum(pob.values())} żądań potwierdzonego Googlebota w {len(pob)} grupach; "

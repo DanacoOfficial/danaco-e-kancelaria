@@ -4,11 +4,12 @@ import { Landmark, MapPin, Search } from "lucide-react";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import { przegladajJednostki, slownikiRepozytorium, stanRepozytorium, type JednostkaSkrot } from "@/lib/instytucje";
+import BreadcrumbJsonLd from "@/components/seo/BreadcrumbJsonLd";
 
 export const metadata: Metadata = {
-  title: "Repozytorium instytucji — sądy, prokuratury, komornicy",
+  title: "Instytucje: sądy, prokuratury, komornicy",
   description:
-    "Który sąd i która prokuratura są właściwe dla Twojej miejscowości? Repozytorium instytucji: sądy powszechne z wydziałami, prokuratury wszystkich szczebli i kancelarie komornicze — dane teleadresowe i właściwość ze źródeł urzędowych.",
+    "Który sąd, prokuratura i kancelaria komornicza są właściwe dla Twojej miejscowości? Dane teleadresowe i właściwość ze źródeł urzędowych.",
   alternates: { canonical: "https://e-kancelaria.app/instytucje" },
   openGraph: {
     title: "Repozytorium instytucji | e-kancelaria.app",
@@ -87,6 +88,7 @@ export default async function RepozytoriumInstytucji({ searchParams }: Props) {
 
   return (
     <>
+      <BreadcrumbJsonLd elementy={[{ name: "Repozytorium instytucji", url: "/instytucje" }]} />
       <Navbar />
       <main id="main-content" className="min-h-dvh bg-[var(--color-bg-page)] px-4 pt-28 pb-20">
         <div className="max-w-4xl mx-auto">

@@ -1,86 +1,41 @@
 "use client";
 
 import Script from "next/script";
+import { useSyncExternalStore } from "react";
+import { SKRYPT_CONSENT_MODE, wartoscZgody, zgodaReklamowa } from "@/lib/consent-mode";
+import { ZDARZENIE_ZGODY } from "@/lib/zgoda-cookies";
+import { TAG_TYLKO_PO_ZGODZIE } from "@/lib/google-ads";
 
-/**
- * Tag Google Ads z trybem uzyskiwania zgody (Consent Mode).
- *
- * Skrypt laduje sie na kazdej stronie, zeby Google mogl wykryc tag i liczyc
- * konwersje. Zgoda jest domyslnie odmowna — do czasu jej udzielenia tag nie
- * zapisuje niczego w przegladarce i nie przekazuje danych reklamowych.
- * Zgode podnosi CookieConsent zdarzeniem `cookie-consent:change`.
- *
- * Wariant z ladowaniem dopiero po zgodzie (AnalyticsGate) nie nadaje sie dla
- * Google Ads: robot sprawdzajacy witryne zgody nie udziela, wiec zglaszal
- * brak tagu i konwersje nie ruszaly.
- */
+// Tag Google Ads z Consent Mode v2. Skrypt zgód (domyślna odmowa czterech zgód) jest zawsze; gtag.js ładuje się albo
+// dopiero po zgodzie reklamowej (tryb podstawowy, domyślny), albo od razu (tryb zaawansowany).
 
 interface TagGoogleProps {
   id: string;
 }
 
+function subskrybuj(powiadom: () => void): () => void {
+  window.addEventListener(ZDARZENIE_ZGODY, powiadom);
+  return () => window.removeEventListener(ZDARZENIE_ZGODY, powiadom);
+}
+
+const maZgode = () => zgodaReklamowa(wartoscZgody(document.cookie));
+
 export default function TagGoogle({ id }: TagGoogleProps) {
+  const zgoda = useSyncExternalStore(subskrybuj, maZgode, () => false);
+  const ladujTag = zgoda || !TAG_TYLKO_PO_ZGODZIE;
   return (
     <>
-      <Script
-        id="tag-google-zgoda"
-        strategy="beforeInteractive"
-        dangerouslySetInnerHTML={{
-          __html: `
-window.dataLayer = window.dataLayer || [];
-function gtag(){dataLayer.push(arguments);}
-window.gtag = window.gtag || gtag;
-gtag('consent', 'default', {
-  ad_storage: 'denied',
-  ad_user_data: 'denied',
-  ad_personalization: 'denied',
-  analytics_storage: 'denied',
-  wait_for_update: 500
-});
-(function () {
-  function zgodaZCiasteczka() {
-    var w = document.cookie.split('; ').find(function (c) { return c.indexOf('cookie_consent=') === 0; });
-    if (!w) return false;
-    var v = w.split('=')[1];
-    return v === 'all' || v === 'analytics';
-  }
-  function podnies() {
-    gtag('consent', 'update', {
-      ad_storage: 'granted',
-      ad_user_data: 'granted',
-      ad_personalization: 'granted',
-      analytics_storage: 'granted'
-    });
-  }
-  if (zgodaZCiasteczka()) podnies();
-  function cofnij() {
-    gtag('consent', 'update', {
-      ad_storage: 'denied',
-      ad_user_data: 'denied',
-      ad_personalization: 'denied',
-      analytics_storage: 'denied'
-    });
-  }
-  window.addEventListener('cookie-consent:change', function (e) {
-    var v = e && e.detail && e.detail.value;
-    if (v === 'all' || v === 'analytics') podnies(); else cofnij();
-  });
-})();
-`,
-        }}
-      />
-      <Script
-        id="tag-google"
-        strategy="afterInteractive"
-        src={`https://www.googletagmanager.com/gtag/js?id=${id}`}
-      />
-      <Script
-        id="tag-google-config"
-        strategy="afterInteractive"
-        dangerouslySetInnerHTML={{
-          __html: `gtag('js', new Date());\ngtag('config', '${id}');`,
-        }}
-      />
+      <Script id="tag-google-zgoda" strategy="beforeInteractive" dangerouslySetInnerHTML={{ __html: SKRYPT_CONSENT_MODE }} />
+      {ladujTag && (
+        <>
+          <Script id="tag-google" strategy="afterInteractive" src={`https://www.googletagmanager.com/gtag/js?id=${id}`} />
+          <Script
+            id="tag-google-config"
+            strategy="afterInteractive"
+            dangerouslySetInnerHTML={{ __html: `gtag('js', new Date());\ngtag('config', '${id}');` }}
+          />
+        </>
+      )}
     </>
   );
 }

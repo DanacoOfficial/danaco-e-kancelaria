@@ -1,4 +1,5 @@
 import Kreator from "./Kreator";
+import BreadcrumbJsonLd from "@/components/seo/BreadcrumbJsonLd";
 
 /**
  * Strona zamówienia analizy.
@@ -78,6 +79,7 @@ export default function StronaZgloszenia() {
 
   return (
     <>
+      <BreadcrumbJsonLd elementy={[{ name: "Zgłoszenie sprawy", url: "/zgloszenie" }]} />
       <Kreator />
 
       <section className="bg-[var(--color-bg-page)] border-t border-[var(--color-border-subtle)] py-16">

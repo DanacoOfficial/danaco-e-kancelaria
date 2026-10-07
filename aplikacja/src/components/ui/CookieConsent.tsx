@@ -71,8 +71,8 @@ export default function CookieConsent() {
         <div className="px-5 pb-3">
           <p className="text-sm text-[var(--color-text-secondary)] leading-relaxed">
             Używamy plików cookies niezbędnych do działania serwisu oraz
-            opcjonalnych cookies analitycznych, które pomagają nam ulepszać
-            platformę. Szczegóły znajdziesz w{" "}
+            opcjonalnych cookies analitycznych i reklamowych (pomiar skuteczności
+            reklam Google), które pomagają nam ulepszać platformę. Szczegóły znajdziesz w{" "}
             <button
               onClick={openPrivacyPolicy}
               className="text-[var(--color-brand-primary)] font-medium underline underline-offset-2"
@@ -136,6 +136,19 @@ export default function CookieConsent() {
                     }`}
                   />
                 </button>
+              </div>
+
+              {/* Reklamowe: bez osobnego przełącznika, włącza je wyłącznie „Akceptuję wszystkie” */}
+              <div className="flex items-center justify-between p-3 rounded-xl bg-[var(--color-bg-surface-2)] border border-[var(--color-border-subtle)]">
+                <div className="flex items-center gap-3">
+                  <Cookie size={16} className="text-[var(--color-text-muted)]" />
+                  <div>
+                    <p className="text-sm font-medium">Reklamowe (Google Ads)</p>
+                    <p className="text-xs text-[var(--color-text-muted)]">
+                      Pomiar skuteczności reklam; włączane tylko przyciskiem „Akceptuję wszystkie”
+                    </p>
+                  </div>
+                </div>
               </div>
             </div>
           )}

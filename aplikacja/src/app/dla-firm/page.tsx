@@ -16,6 +16,7 @@ import {
   CheckCircle2,
   ArrowRight,
 } from "lucide-react";
+import BreadcrumbJsonLd from "@/components/seo/BreadcrumbJsonLd";
 
 export const metadata: Metadata = {
   title: "Dla firm",
@@ -169,6 +170,7 @@ const stats = [
 export default function DlaFirmPage() {
   return (
     <>
+      <BreadcrumbJsonLd elementy={[{ name: "Dla firm", url: "/dla-firm" }]} />
       <Navbar />
 
       <main id="main-content">

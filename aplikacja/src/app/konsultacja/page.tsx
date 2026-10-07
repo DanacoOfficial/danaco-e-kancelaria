@@ -3,6 +3,7 @@ import Link from "next/link";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import { PREMIUM_PLAN } from "@/data/plans";
+import BreadcrumbJsonLd from "@/components/seo/BreadcrumbJsonLd";
 
 export const metadata: Metadata = {
   title: "Konsultacja ekspercka — analiza osobista",
@@ -20,9 +21,40 @@ export const metadata: Metadata = {
   },
 };
 
+
+const KROKI_KONSULTACJI = [
+  "Zamawiasz konsultację i opłacasz ją na stronie zgłoszenia; sprawę opisujesz tak samo jak w analizie online i dołączasz dokumenty.",
+  "W wiadomości e-mail dostajesz odsyłacz do wyboru terminu: proponujesz do trzech terminów i formę konsultacji (pisemna, telefoniczna albo wideo).",
+  "Ekspert potwierdza dostępność, a ustalony termin przychodzi do Ciebie e-mailem. Odpowiedź na konsultację dostajesz w ciągu 24 godzin od kompletu materiałów.",
+  "Po konsultacji możesz zadać dodatkowe pytania do tej samej sprawy; wynik i pismo otrzymujesz w formacie PDF.",
+];
+
+const PYTANIA_KONSULTACJI = [
+  {
+    pytanie: "Czym konsultacja różni się od analizy online?",
+    odpowiedz:
+      "Analizę online przygotowuje system na podstawie bazy prawa Danaco LEX, od 149 zł. Konsultacja ekspercka obejmuje pełną Kompleksową pomoc oraz indywidualną analizę i weryfikację wyników przez eksperta.",
+  },
+  {
+    pytanie: "Dla jakich spraw jest przeznaczona?",
+    odpowiedz:
+      "Dla spraw o najwyższej stawce, w których oprócz analizy platformy potrzebujesz indywidualnej oceny eksperta. Obejmuje te same rodzaje spraw, które obsługuje platforma.",
+  },
+  {
+    pytanie: "Ile dokumentów mogę dołączyć?",
+    odpowiedz: `Do ${PREMIUM_PLAN.docLimit.pages} stron i ${PREMIUM_PLAN.docLimit.mb} MB materiałów do jednej sprawy.`,
+  },
+  {
+    pytanie: "Czy konsultacja zastępuje adwokata albo radcę prawnego?",
+    odpowiedz:
+      "Nie. Konsultacja pomaga zrozumieć sytuację i przygotować dokumenty; reprezentowanie w sądzie pozostaje po stronie adwokata lub radcy prawnego.",
+  },
+];
+
 export default function KonsultacjaPage() {
   return (
     <>
+      <BreadcrumbJsonLd elementy={[{ name: "Konsultacja ekspercka", url: "/konsultacja" }]} />
       <Navbar />
       <main id="main-content" tabIndex={-1} className="min-h-dvh bg-[var(--color-bg)] px-4 pt-28 pb-20">
         <div className="max-w-3xl mx-auto">
@@ -67,6 +99,28 @@ export default function KonsultacjaPage() {
                 Napisz: support@e-kancelaria.app
               </a>
             </div>
+          </div>
+
+
+          <div className="rounded-2xl border border-[var(--color-border)] p-6 mb-8">
+            <h2 className="text-lg font-semibold mb-4">Jak przebiega konsultacja</h2>
+            <ol className="space-y-3 text-[var(--color-text-secondary)] list-decimal pl-5">
+              {KROKI_KONSULTACJI.map((k) => (
+                <li key={k}>{k}</li>
+              ))}
+            </ol>
+          </div>
+
+          <div className="rounded-2xl border border-[var(--color-border)] p-6 mb-8">
+            <h2 className="text-lg font-semibold mb-4">Najczęstsze pytania o konsultację</h2>
+            <dl className="space-y-4">
+              {PYTANIA_KONSULTACJI.map((p) => (
+                <div key={p.pytanie}>
+                  <dt className="font-medium">{p.pytanie}</dt>
+                  <dd className="text-[var(--color-text-secondary)] mt-1">{p.odpowiedz}</dd>
+                </div>
+              ))}
+            </dl>
           </div>
 
           <p className="text-sm text-[var(--color-text-muted)]">

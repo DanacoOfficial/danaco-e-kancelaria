@@ -16,6 +16,7 @@ import {
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import { breadcrumbSchema } from "@/lib/schema";
+import { stronaONas } from "@/lib/marka";
 
 export const metadata: Metadata = {
   title: "O nas — kto stoi za e-kancelaria.app",
@@ -50,6 +51,12 @@ const breadcrumbs = breadcrumbSchema([
   { name: "Start", url: "/" },
   { name: "O nas", url: "/o-nas" },
 ]);
+
+const aboutPage = stronaONas(
+  "https://e-kancelaria.app/o-nas",
+  "O nas — kto stoi za e-kancelaria.app",
+  "Danaco Holding Group — operator platformy e-kancelaria.app. Technologia Danaco Core LexAI i baza prawa Danaco LEX. Dane firmy, misja, wartości.",
+);
 
 const values = [
   {
@@ -87,6 +94,10 @@ export default function ONasPage() {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbs) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(aboutPage) }}
       />
       <Navbar />
       <main id="main-content">

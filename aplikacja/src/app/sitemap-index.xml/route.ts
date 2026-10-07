@@ -21,6 +21,7 @@ import { najpozniej } from "@/lib/daty-zmian";
  *   /sitemap/3.xml — usługi (miasto × temat)
  *   /sitemap/4.xml — przepisy (hub i kodeksy)
  *   /sitemap/5.xml — przepisy (artykuły)
+ *   /sitemap/6.xml — adresy priorytetowe (do szybszego zindeksowania)
  */
 
 const BASE = process.env.NEXT_PUBLIC_SITE_URL || "https://e-kancelaria.app";

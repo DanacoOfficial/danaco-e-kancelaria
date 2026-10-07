@@ -62,6 +62,9 @@ if printf '%s\n' "${zmienione[@]}" | grep -qx "$RETENCJA"; then
   echo "== retencja po instalacji: próba (bez usuwania)"
   sudo /usr/bin/python3 "$RETENCJA" || echo "UWAGA: retencja (próba) zakończyła się błędem; wycofanie: kopia $RETENCJA.przed-$DZIS"
 fi
+# Katalog wyników kontroli Search Console (jednostka ma ReadWritePaths, więc katalog musi istnieć przed startem).
+sudo install -d -m 0750 -o admin -g admin /danaco-services/logs/e-kancelaria-app/production/gsc
+sudo systemctl enable --now ekancelaria-gsc-kontrola.timer >/dev/null
 echo
 echo "zainstalowane. Do restartu (ręcznie, po sprawdzeniu ruchu):"
 printf '%s\n' "${zmienione[@]}" | grep "^$SD/" | sed -E "s#^$SD/##; s#\.service(\.d/.*)?\$##; /\.timer\$/d" | sort -u | sed 's/^/  sudo systemctl restart /' || true

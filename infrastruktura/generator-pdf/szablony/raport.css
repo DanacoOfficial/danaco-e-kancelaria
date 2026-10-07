@@ -1,0 +1,70 @@
+/* Raport analizy prawnej — układ zatwierdzony (propozycja 4) w ramkach formularza, tytuł między grubymi liniami, tabele z pełną siatką. */
+:root{--atrament:#0C1F14;--zielen700:#1A4D2E;--zloto500:#AE8A38;--zlotoT:#6E5724;--tekst2:#4A5C52;--linia:#B5B0A5;--krem:#F3F1EB}
+@page{size:A4;margin:20mm 21mm 25mm 24mm;
+  @bottom-left{content:element(stopka-r);vertical-align:top;padding-top:4mm;width:130mm;border-top:1.4pt solid var(--atrament)}
+  @bottom-right{content:"strona " counter(page) " z " counter(pages);vertical-align:top;padding-top:4mm;text-align:right;width:35mm;
+    font:700 8.5pt "Plus Jakarta Sans";border-top:1.4pt solid var(--atrament)}}
+@page{@bottom-center{content:"";border-top:1.4pt solid var(--atrament)}}
+html{font-family:"Plus Jakarta Sans","Indeks Sans",sans-serif;font-size:8.1pt;line-height:1.36;color:var(--atrament)}
+body{margin:0} p{margin:0} b{font-weight:700}
+.mono{font-family:"JetBrains Mono",monospace;white-space:nowrap}
+.ind{font-family:"Indeks Sans";font-size:.85em}
+.stopka-r{position:running(stopka-r);font-size:8.5pt;color:var(--atrament)}
+/* nagłówek serwisu — identyczny jak w piśmie */
+.firma{display:flex;justify-content:space-between;align-items:center;padding-bottom:3mm;border-bottom:.6pt solid var(--linia);margin-bottom:6mm}
+.fz{display:flex;align-items:center}
+.fz svg{margin-right:3mm}
+.firma .wm{font:600 16pt "Cormorant Garamond";line-height:1.1}
+.fo{font:500 7.5pt "Plus Jakarta Sans";color:var(--tekst2)}
+.fk{font:500 7.5pt "Plus Jakarta Sans";color:var(--tekst2);text-align:right;line-height:1.5}
+.wm i{font-style:normal;color:var(--zlotoT)}
+.syg{border:1.4pt solid var(--atrament);padding:1.6mm 4mm;text-align:right}
+.e{font:700 6.3pt "Plus Jakarta Sans";letter-spacing:.16em;text-transform:uppercase;color:var(--tekst2)}
+.syg .v{font:700 12pt "JetBrains Mono"}
+.belka{border-top:2.4pt solid var(--zielen700);border-bottom:2.4pt solid var(--zielen700);padding:2mm 5mm}
+h1{font:800 14pt "Plus Jakarta Sans";letter-spacing:.16em;text-transform:uppercase;color:var(--zielen700);text-align:center}
+.podtytul{text-align:center;font:italic 500 12pt "Cormorant Garamond";margin:1.6mm 0 3mm}
+table{width:100%;border-collapse:collapse}
+.metryka th,.metryka td,.ust td,.ust th,.warstwy th,.warstwy td{border:.6pt solid var(--linia);padding:1.2mm 2.2mm;text-align:left;vertical-align:top}
+.metryka td b{white-space:nowrap}
+.metryka th,.warstwy th,.ust tr.gl th{background:var(--krem);font-weight:700;font-size:6.6pt;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap}
+.rekom{margin-top:5mm;border:1.4pt solid var(--atrament);padding:3.4mm 4mm 2.6mm;position:relative}
+.rekom .tab{position:absolute;top:-2.4mm;left:4mm;background:#fff;padding:0 2mm;font:800 7pt "Plus Jakarta Sans";letter-spacing:.16em;text-transform:uppercase}
+.rt{font-size:11pt;font-weight:800;line-height:1.3;margin-bottom:1.5mm;color:var(--zielen700)}
+.oc{margin-top:1.5mm;font-weight:600}
+h2{margin:5mm 0 2mm;font:800 8.5pt "Plus Jakarta Sans";letter-spacing:.2em;text-transform:uppercase;
+  border-top:2.4pt solid var(--atrament);border-bottom:.6pt solid var(--atrament);padding:1.4mm 0}
+.ust td.nr{width:7mm;font-weight:800;text-align:center}
+.ust td.po{width:48mm;font-size:7.6pt;color:var(--tekst2)}
+.ust .wg{font-size:7.4pt;font-weight:500;color:var(--tekst2)}
+.warstwy th{width:33.3%;white-space:normal}
+/* pełny raport: nagłówek stron dalszych, sekcje wielostronicowe */
+@page{@top-left{content:element(naglowek);vertical-align:bottom;padding-bottom:4mm;width:165mm}}
+@page :first{@top-left{content:none}}
+.naglowek{position:running(naglowek);display:flex;justify-content:space-between;align-items:center;font:700 9pt "Plus Jakarta Sans";
+  letter-spacing:.12em;text-transform:uppercase;border-bottom:1.4pt solid var(--atrament);padding-bottom:1.8mm}
+.naglowek .nz{text-transform:none;letter-spacing:0;font:600 12.5pt "Cormorant Garamond"}
+.naglowek .nz svg{vertical-align:-1.6mm;margin-right:1mm}
+.naglowek i{font-style:normal;color:var(--zlotoT)}
+.naglowek .mono{font-weight:500;letter-spacing:0;text-transform:none;font-size:9pt}
+
+.rekom p+p{margin-top:1.2mm}
+h2{break-after:avoid}
+h3{font:700 8.6pt "Plus Jakarta Sans";margin:3.5mm 0 1.4mm;padding-left:2.5mm;border-left:2.4pt solid var(--zielen700);break-after:avoid}
+.ust tr,.orz tr,.karta tr{break-inside:avoid}
+.orz td,.orz th,.karta td,.karta th{border:.6pt solid var(--linia);padding:1.2mm 2.2mm;text-align:left;vertical-align:top}
+.orz tr.gl th,.karta tr.gl th{background:var(--krem);font-weight:700;font-size:6.6pt;letter-spacing:.12em;text-transform:uppercase}
+.orz td.sy{width:30mm;font-weight:700}
+.karta td.tm{width:24mm;white-space:nowrap}
+.karta td.st{width:30mm;font-size:7.4pt;color:var(--tekst2)}
+.tresc p{margin-bottom:1.6mm;text-align:justify;hyphens:auto}
+ol.pkt{margin:0 0 1.6mm;padding-left:6mm;list-style:none}
+ol.pkt li{position:relative;margin-bottom:1.2mm;text-align:justify;hyphens:auto}
+ol.pkt .zn{position:absolute;left:-6mm;width:5mm;text-align:right;font-weight:700}
+.lista{margin:0 0 1.6mm;padding-left:4mm}
+.lista li{margin-bottom:1mm;text-align:justify;hyphens:auto}
+.metryka{table-layout:fixed}
+.metryka th:nth-child(1){width:24mm}
+.metryka td:nth-child(2){width:62mm}
+.metryka th:nth-child(3){width:26mm}
+.metryka .mono{white-space:normal;word-break:break-word}

@@ -1,0 +1,3 @@
+/* Znak wodny: element stały powtarza się na każdej stronie, z-index −1 kładzie go pod tekstem. */
+.wodny{position:fixed;left:0;right:0;top:0;bottom:0;z-index:-1}
+.wodny svg{display:block;margin:66mm auto 0}

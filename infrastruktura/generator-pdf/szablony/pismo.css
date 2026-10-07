@@ -1,0 +1,70 @@
+/* Pismo procesowe — układ zatwierdzony (propozycja 4: formalna sądowa) z mocnym nagłówkiem. Ramki 0,6 pt, gruba linia 2 pt, tytuł między grubymi liniami w zieleni 700 (oszczędnie dla tuszu). */
+:root{--atrament:#0C1F14;--zielen700:#1A4D2E;--zloto500:#AE8A38;--zlotoT:#6E5724;--tekst2:#4A5C52;--tekst3:#5F7168;--linia:#B5B0A5;--krem:#F3F1EB}
+@page{size:A4;margin:22mm 21mm 25mm 24mm;
+  @top-left{content:element(naglowek);vertical-align:bottom;padding-bottom:4mm;width:165mm}
+  @bottom-left{content:element(stopka);vertical-align:top;padding-top:3mm;width:135mm;border-top:1.4pt solid var(--atrament)}
+  @bottom-right{content:"strona " counter(page) " z " counter(pages);vertical-align:top;padding-top:4.5mm;text-align:right;width:30mm;
+    font:700 8.5pt "Plus Jakarta Sans";color:var(--atrament);border-top:1.4pt solid var(--atrament);letter-spacing:.04em}}
+@page{@bottom-center{content:"";border-top:1.4pt solid var(--atrament)}}
+@page :first{margin-top:20mm;@top-left{content:none}}
+html{font-family:"Cormorant Garamond","Indeks Serif",serif;font-weight:500;font-size:12.5pt;line-height:1.4;color:var(--atrament);
+  font-variant-numeric:lining-nums}
+body{margin:0} p{margin:0} b{font-weight:700}
+.mono{font-family:"JetBrains Mono",monospace}
+.ind{font-family:"Indeks Serif";font-size:.8em}
+.naglowek{position:running(naglowek);display:flex;justify-content:space-between;align-items:center;font:700 9pt "Plus Jakarta Sans";
+  letter-spacing:.12em;text-transform:uppercase;border-bottom:1.4pt solid var(--atrament);padding-bottom:1.8mm}
+.naglowek .nz{text-transform:none;letter-spacing:0;font:600 12.5pt "Cormorant Garamond"}
+.naglowek .nz svg{vertical-align:-1.6mm;margin-right:1mm}
+.naglowek i,.wm i{font-style:normal;color:var(--zlotoT)}
+/* nagłówek serwisu — 1. strona */
+.firma{display:flex;justify-content:space-between;align-items:center;padding-bottom:3mm;border-bottom:.6pt solid var(--linia);margin-bottom:6mm}
+.fz{display:flex;align-items:center}
+.fz svg{margin-right:3mm}
+.firma .wm{font:600 16pt "Cormorant Garamond";line-height:1.1}
+.fo{font:500 7.5pt "Plus Jakarta Sans";color:var(--tekst2)}
+.fk{font:500 7.5pt "Plus Jakarta Sans";color:var(--tekst2);text-align:right;line-height:1.5}
+.naglowek .mono{font-weight:500;letter-spacing:0;text-transform:none;font-size:9pt}
+.stopka{position:running(stopka);display:block;font:500 8.5pt "Plus Jakarta Sans";color:var(--atrament);line-height:1.4}
+.stopka .sg,.stopka .mk{display:block}
+.stopka .mk{line-height:1.45}
+.stopka .sg{white-space:nowrap;flex:none;font-family:"JetBrains Mono";font-weight:500;color:var(--atrament);margin-right:6mm}
+.stopka svg{vertical-align:-1.3mm;margin-right:1mm}
+/* mocny nagłówek */
+.glowa{display:flex;justify-content:space-between;align-items:stretch;
+  border-bottom:.6pt solid var(--atrament);padding:4mm 0}
+.sad{font-family:"Plus Jakarta Sans";font-size:9pt;line-height:1.5}
+.sad-n{font-weight:800;font-size:11pt;text-transform:uppercase;letter-spacing:.03em}
+.sad .adr{color:var(--tekst2)}
+.syg{border:1.4pt solid var(--atrament);padding:2mm 4mm;min-width:52mm;text-align:right;align-self:center}
+.e{font:700 6.5pt "Plus Jakarta Sans";letter-spacing:.16em;text-transform:uppercase;color:var(--tekst2)}
+.syg .v{font:700 13pt "JetBrains Mono";margin-top:.5mm}
+table.strony{width:100%;border-collapse:collapse;margin-top:4mm;font-family:"Plus Jakarta Sans";font-size:9pt;line-height:1.5;font-weight:400}
+.strony th,.strony td{border:.6pt solid var(--linia);padding:2mm 3mm;text-align:left;vertical-align:top}
+.strony th{width:40mm;background:var(--krem);font-weight:700;font-size:7pt;letter-spacing:.12em;text-transform:uppercase}
+.strony th span{display:block;font-weight:500;letter-spacing:.02em;text-transform:none;font-size:7.5pt;color:var(--tekst2);margin-top:.5mm}
+.strony b{font-weight:700}
+
+.belka{margin-top:7mm;border-top:2.4pt solid var(--zielen700);border-bottom:2.4pt solid var(--zielen700);padding:3mm 5mm}
+h1{font:800 15pt "Plus Jakarta Sans";letter-spacing:.16em;text-transform:uppercase;color:var(--zielen700);text-align:center;line-height:1.2}
+.podtytul{text-align:center;font-style:italic;margin-top:2.5mm;color:var(--tekst2)}
+.wstep{margin:7mm 0 2.5mm;text-align:justify}
+ol.pkt{margin:0 0 2mm;padding-left:8mm;list-style:none}
+ol.pkt li{position:relative;text-align:justify;hyphens:auto;margin-bottom:2mm}
+ol.pkt .zn{position:absolute;left:-8mm;width:7mm;text-align:right;font-weight:700}
+.tresc p{text-align:justify;hyphens:auto;margin-bottom:2mm}
+h2{margin:10mm 0 4mm;font:800 10pt "Plus Jakarta Sans";letter-spacing:.2em;text-transform:uppercase;
+  border-top:2.4pt solid var(--atrament);border-bottom:.6pt solid var(--atrament);padding:1.8mm 0;break-after:avoid}
+h3.sekcja-tytul{font:700 9.2pt "Plus Jakarta Sans";line-height:1.4;margin:6mm 0 2mm;break-after:avoid;
+  padding-left:3mm;border-left:2.4pt solid var(--zielen700)}
+h3 .nr{margin-right:1.5mm}
+.sekcja p{text-align:justify;hyphens:auto;text-indent:7mm;margin-bottom:1.6mm;orphans:3;widows:3}
+.podpis{margin:10mm 0 0 auto;width:68mm;text-align:center;break-inside:avoid;break-before:avoid}
+.podpis .linia{margin:16mm 0 1.5mm;border-top:.8pt solid var(--atrament)}
+.podpis .pn{font-weight:700}
+.podpis .opis{font:500 7.5pt "Plus Jakarta Sans";color:var(--tekst2);letter-spacing:.04em}
+.zalaczniki{margin-top:10mm;border:.6pt solid var(--linia);padding:2.5mm 4mm;break-inside:avoid;font-size:11.5pt}
+.zt{font:700 7pt "Plus Jakarta Sans";letter-spacing:.16em;text-transform:uppercase;margin-bottom:1mm}
+ol.zal{margin:0;padding-left:6mm}
+.strony td{white-space:pre-line}
+.komparycja-tekst{margin-top:4mm;font-family:"Plus Jakarta Sans";font-size:9pt;white-space:pre-line;border:.6pt solid var(--linia);padding:2mm 3mm}

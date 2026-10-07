@@ -1,0 +1,19 @@
+/* Kroje osadzane w PDF — SIL OFL 1.1 (DejaVu: licencja Bitstream Vera). Statyczne instancje krojów zmiennych (fontTools),
+   bo WeasyPrint nie obsługuje zakresu font-weight w @font-face. Ścieżki względem szablony/. */
+@font-face{font-family:"Cormorant Garamond";src:url("../kroje/CormorantGaramond-400.ttf");font-weight:400;font-style:normal}
+@font-face{font-family:"Cormorant Garamond";src:url("../kroje/CormorantGaramond-500.ttf");font-weight:500;font-style:normal}
+@font-face{font-family:"Cormorant Garamond";src:url("../kroje/CormorantGaramond-600.ttf");font-weight:600;font-style:normal}
+@font-face{font-family:"Cormorant Garamond";src:url("../kroje/CormorantGaramond-700.ttf");font-weight:700;font-style:normal}
+@font-face{font-family:"Cormorant Garamond";src:url("../kroje/CormorantGaramond-Italic-400.ttf");font-weight:400;font-style:italic}
+@font-face{font-family:"Cormorant Garamond";src:url("../kroje/CormorantGaramond-Italic-500.ttf");font-weight:500;font-style:italic}
+@font-face{font-family:"Plus Jakarta Sans";src:url("../kroje/PlusJakartaSans-400.ttf");font-weight:400;font-style:normal}
+@font-face{font-family:"Plus Jakarta Sans";src:url("../kroje/PlusJakartaSans-500.ttf");font-weight:500;font-style:normal}
+@font-face{font-family:"Plus Jakarta Sans";src:url("../kroje/PlusJakartaSans-600.ttf");font-weight:600;font-style:normal}
+@font-face{font-family:"Plus Jakarta Sans";src:url("../kroje/PlusJakartaSans-700.ttf");font-weight:700;font-style:normal}
+@font-face{font-family:"Plus Jakarta Sans";src:url("../kroje/PlusJakartaSans-800.ttf");font-weight:800;font-style:normal}
+@font-face{font-family:"JetBrains Mono";src:url("../kroje/JetBrainsMono-400.ttf");font-weight:400;font-style:normal}
+@font-face{font-family:"JetBrains Mono";src:url("../kroje/JetBrainsMono-500.ttf");font-weight:500;font-style:normal}
+@font-face{font-family:"JetBrains Mono";src:url("../kroje/JetBrainsMono-700.ttf");font-weight:700;font-style:normal}
+/* uzupełnienie glifu ᵃ (U+1D43), którego nie mają kroje marki — tylko w indeksach górnych */
+@font-face{font-family:"Indeks Serif";src:url("../kroje/SourceSerif4-Indeks-350-opsz60.ttf")}
+@font-face{font-family:"Indeks Sans";src:url("../kroje/DejaVuSans.ttf")}

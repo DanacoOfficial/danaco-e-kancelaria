@@ -25,7 +25,7 @@ import PomocPrawnaWMiescie from "@/components/seo/PomocPrawnaWMiescie";
 export const metadata: Metadata = {
   title: "Polsko-niemiecka sprawa spadkowa 2026",
   description:
-    "Zmarł krewny w Niemczech albo zostawił majątek po obu stronach Odry? Rozporządzenie UE 650/2012, Erbschein, podwójne opodatkowanie PL–DE. Przewodnik 2026.",
+    "Zmarł krewny w Niemczech albo zostawił majątek po obu stronach Odry? Rozporządzenie UE 650/2012, Erbschein, podatek od spadku w Polsce i Niemczech. Przewodnik 2026.",
   keywords: [
     "sprawa spadkowa polsko-niemiecka",
     "spadek po zmarłym w Niemczech",
@@ -75,7 +75,7 @@ const articleSchema = {
   headline:
     "Polsko-niemiecka sprawa spadkowa 2026 — Erbschein, rozporządzenie 650/2012, podatek",
   description:
-    "Zmarł krewny w Niemczech albo zostawił majątek po obu stronach Odry? Rozporządzenie UE 650/2012, Erbschein, konwencja PL–DE o unikaniu podwójnego opodatkowania.",
+    "Zmarł krewny w Niemczech albo zostawił majątek po obu stronach Odry? Rozporządzenie UE 650/2012, Erbschein, podatek od spadku w Polsce i Niemczech.",
   datePublished: "2026-05-30T00:00:00+02:00",
   dateModified: dataStrony("/porady/sprawa-spadkowa-polsko-niemiecka-2026"),
   author: {
@@ -125,46 +125,40 @@ const howToSchema = {
   name: "Jak przeprowadzić polsko-niemiecką sprawę spadkową w 2026",
   description:
     "Krok po kroku — od ustalenia jurysdykcji wg rozporządzenia UE 650/2012, przez Erbschein lub europejskie poświadczenie spadkowe, po rozliczenie podatku w obu krajach.",
-  totalTime: "P90D",
-  estimatedCost: {
-    "@type": "MonetaryAmount",
-    currency: "PLN",
-    value: "100-2500",
-  },
   step: [
     {
       "@type": "HowToStep",
       position: 1,
       name: "Ustal jurysdykcję wg rozporządzenia 650/2012",
-      text: "Sąd właściwy do spraw spadkowych to sąd państwa, w którym zmarły miał ostatnie miejsce zwykłego pobytu (art. 4 rozporządzenia UE 650/2012). Decydujący jest faktyczny pobyt, nie obywatelstwo ani adres meldunkowy.",
+      text: "Sąd właściwy do spraw spadkowych to co do zasady sąd państwa, w którym zmarły miał ostatnie miejsce zwykłego pobytu (rozporządzenie UE 650/2012). Decydujący jest faktyczny pobyt, nie obywatelstwo ani adres meldunkowy.",
       url: "https://e-kancelaria.app/porady/sprawa-spadkowa-polsko-niemiecka-2026#jurysdykcja",
     },
     {
       "@type": "HowToStep",
       position: 2,
       name: "Wybór prawa właściwego",
-      text: "Domyślnie stosuje się prawo państwa ostatniego zwykłego pobytu. Spadkodawca mógł jednak wybrać prawo swojej narodowości (art. 22) — taki wybór musi być zawarty w testamencie.",
+      text: "Domyślnie stosuje się prawo państwa ostatniego zwykłego pobytu. Spadkodawca mógł jednak wybrać prawo swojej narodowości — taki wybór wymaga wyraźnego oświadczenia spadkodawcy, zwykle zawartego w testamencie.",
       url: "https://e-kancelaria.app/porady/sprawa-spadkowa-polsko-niemiecka-2026#wybor-prawa",
     },
     {
       "@type": "HowToStep",
       position: 3,
       name: "Wnieś o Erbschein lub Europejskie Poświadczenie Spadkowe",
-      text: "Erbschein wydaje niemiecki Amtsgericht — koszt zależy od wartości spadku. EPS (Europejskie Poświadczenie Spadkowe) wydaje sąd lub notariusz państwa, w którym prowadzona jest sprawa — i jest uznawane we wszystkich państwach UE bez dodatkowej procedury.",
+      text: "Erbschein wydaje niemiecki Amtsgericht — koszt zależy od wartości spadku. EPS (Europejskie Poświadczenie Spadkowe) wydaje organ wskazany w prawie krajowym państwa, w którym prowadzona jest sprawa (w Polsce sąd albo notariusz) — jest przeznaczone do używania w innych państwach członkowskich UE.",
       url: "https://e-kancelaria.app/porady/sprawa-spadkowa-polsko-niemiecka-2026#erbschein",
     },
     {
       "@type": "HowToStep",
       position: 4,
       name: "Zgłoś podatek od spadku do urzędu skarbowego w Polsce",
-      text: "Termin 6 miesięcy od uprawomocnienia się postanowienia o stwierdzeniu nabycia spadku. Wnioskodawca składa SD-Z2 (zwolnienie dla najbliższej rodziny) albo SD-3. Niemiecki Erbschaftsteuer można zaliczyć na poczet polskiego podatku (konwencja PL-DE z 14.05.2003).",
+      text: "Najbliższa rodzina korzysta ze zwolnienia z podatku, jeżeli zgłosi nabycie naczelnikowi urzędu skarbowego (SD-Z2) w terminie 6 miesięcy od uprawomocnienia się orzeczenia sądu stwierdzającego nabycie spadku, a w razie aktu poświadczenia dziedziczenia lub europejskiego poświadczenia spadkowego — od zarejestrowania aktu albo wydania poświadczenia (art. 4a ust. 1 i 1a ustawy o podatku od spadków i darowizn). Zeznanie podatkowe (SD-3) składa się w terminie miesiąca od dnia powstania obowiązku podatkowego (art. 17a ust. 1). Możliwość uwzględnienia podatku zapłaconego w Niemczech zależy od przepisów obu państw i obowiązujących umów międzynarodowych — należy ją sprawdzić w konkretnej sprawie.",
       url: "https://e-kancelaria.app/porady/sprawa-spadkowa-polsko-niemiecka-2026#podatek",
     },
     {
       "@type": "HowToStep",
       position: 5,
       name: "Przepisz nieruchomości w księgach wieczystych",
-      text: "Nieruchomość w Polsce — wpis na podstawie EPS lub aktu poświadczenia dziedziczenia. Nieruchomość w Niemczech — wpis w Grundbuch na podstawie Erbschein lub EPS. Tu liczy się jurysdykcja położenia nieruchomości.",
+      text: "Nieruchomość w Polsce — wpis na podstawie postanowienia o stwierdzeniu nabycia spadku, aktu poświadczenia dziedziczenia lub EPS. Nieruchomość w Niemczech — wpis w Grundbuch na podstawie Erbschein lub EPS. O właściwym organie prowadzącym księgę decyduje miejsce położenia nieruchomości.",
       url: "https://e-kancelaria.app/porady/sprawa-spadkowa-polsko-niemiecka-2026#nieruchomosci",
     },
   ],
@@ -274,8 +268,9 @@ export default function SprawaSpadkowaPolskoNiemieckaPage() {
                 style={{ color: "var(--color-text-light-secondary)" }}
               >
                 Zmarł bliski w Niemczech albo zostawił majątek po obu stronach
-                Odry? Rozporządzenie Parlamentu Europejskiego nr 650/2012 z 4
-                lipca 2012 r. zmieniło wszystko. Wyjaśniamy jurysdykcję, wybór
+                Odry? Rozporządzenie Parlamentu Europejskiego i Rady (UE) nr
+                650/2012 z 4 lipca 2012 r. wprowadziło wspólne zasady.
+                Wyjaśniamy jurysdykcję, wybór
                 prawa, Erbschein, Europejskie Poświadczenie Spadkowe i podatek
                 w obu krajach — z podstawą prawną i konkretnymi terminami.
               </p>
@@ -293,7 +288,7 @@ export default function SprawaSpadkowaPolskoNiemieckaPage() {
             >
               <p className="lead text-lg leading-relaxed">
                 Sprawy spadkowe z elementem transgranicznym dotyczą w Polsce
-                kilkudziesięciu tysięcy rodzin rocznie — głównie w
+                wielu rodzin — głównie w
                 województwach przygranicznych:{" "}
                 <Link
                   href="/spadki/szczecin"
@@ -308,18 +303,20 @@ export default function SprawaSpadkowaPolskoNiemieckaPage() {
               </p>
 
               <p>
-                Do <strong>17 sierpnia 2015</strong> takie sprawy były koszmarem
+                Przed <strong>17 sierpnia 2015</strong> takie sprawy były koszmarem
                 proceduralnym — każdy kraj prowadził własne postępowanie,
                 stosował własne prawo, wydawał własne dokumenty. Od tej daty
-                obowiązuje{" "}
+                w sprawach spadkowych z elementem zagranicznym stosuje się{" "}
                 <strong>
                   rozporządzenie Parlamentu Europejskiego i Rady (UE) nr
                   650/2012 z dnia 4 lipca 2012 r.
                 </strong>{" "}
                 w sprawie jurysdykcji, prawa właściwego, uznawania i
                 wykonywania orzeczeń w sprawach spadkowych — w skrócie{" "}
-                <strong>rozporządzenie spadkowe</strong>. Zmieniło ono cały
-                system i wprowadziło{" "}
+                <strong>rozporządzenie spadkowe</strong> (prawo właściwe dla
+                spraw spadkowych wskazuje także art. 66a Prawa prywatnego
+                międzynarodowego). Zmieniło ono zasady postępowania w takich
+                sprawach i wprowadziło{" "}
                 <strong>Europejskie Poświadczenie Spadkowe (EPS)</strong>.
               </p>
 
@@ -328,8 +325,8 @@ export default function SprawaSpadkowaPolskoNiemieckaPage() {
               </h2>
 
               <p>
-                Zgodnie z <strong>art. 4 rozporządzenia 650/2012</strong>,
-                jurysdykcję ma sąd państwa, w którym zmarły miał{" "}
+                Zgodnie z <strong>rozporządzeniem 650/2012</strong> co do
+                zasady jurysdykcję ma sąd państwa, w którym zmarły miał{" "}
                 <em>ostatnie miejsce zwykłego pobytu</em> (gewöhnlicher
                 Aufenthalt). Co istotne — nie obywatelstwo, nie adres
                 meldunkowy, nie miejsce urodzenia. Liczy się{" "}
@@ -355,31 +352,32 @@ export default function SprawaSpadkowaPolskoNiemieckaPage() {
                     <p className="m-0 text-sm">
                       Osoba pracująca w Niemczech od 15 lat, ale formalnie
                       zameldowana u rodziców w Polsce — zwykle ma zwykły pobyt w
-                      Niemczech. Sąd niemiecki będzie miał jurysdykcję, nawet
-                      jeśli rodzina chce sprawę prowadzić w Polsce.
+                      Niemczech. Jurysdykcję będzie wtedy co do zasady miał sąd
+                      niemiecki, nawet jeśli rodzina chce sprawę prowadzić w
+                      Polsce.
                     </p>
                   </div>
                 </div>
               </div>
 
               <h2 id="wybor-prawa" className="mt-12 font-display">
-                2. Wybór prawa właściwego (art. 22)
+                2. Wybór prawa właściwego
               </h2>
 
               <p>
                 Domyślnie stosuje się <strong>prawo państwa zwykłego pobytu</strong>{" "}
-                zmarłego (art. 21). Polak mieszkający w Berlinie — sprawa toczy
-                się według prawa niemieckiego (BGB §§ 1922 i nast.).
+                zmarłego. Polak mieszkający w Berlinie — sprawa toczy
+                się według prawa niemieckiego (przepisy BGB o dziedziczeniu).
               </p>
 
               <p>
                 Ale spadkodawca mógł świadomie wybrać inaczej. Zgodnie z{" "}
-                <strong>art. 22 rozporządzenia 650/2012</strong>, każdy może w
+                <strong>rozporządzeniem 650/2012</strong>, każdy może w
                 testamencie wybrać <strong>prawo swojej narodowości</strong>.
                 Polak w Berlinie może w testamencie napisać: „Wybieram prawo
                 polskie”. Wówczas obowiązują zachowki z art. 991 KC, kolejność
                 dziedziczenia z art. 931-940 KC, zasady działu spadku z art.
-                1037 i nast. KC — choć sprawa będzie prowadzona w Niemczech.
+                1037 i nast. KC — choć sprawa może być prowadzona w Niemczech.
               </p>
 
               <h2 id="erbschein" className="mt-12 font-display">
@@ -390,19 +388,21 @@ export default function SprawaSpadkowaPolskoNiemieckaPage() {
                 <strong>Erbschein</strong> to niemiecki krajowy dokument
                 dziedziczenia, wydawany przez{" "}
                 <em>Nachlassgericht</em> (sąd spadkowy, działający przy
-                Amtsgericht). Funkcjonuje wyłącznie w Niemczech. Koszty zależą
-                od wartości spadku — przy spadku 200 tys. EUR opłata sądowa to
-                kilkaset euro plus koszty notariusza za poświadczenie wniosku.
+                Amtsgericht). Jest dokumentem krajowym prawa niemieckiego.
+                Koszty zależą od wartości spadku.
               </p>
 
               <p>
                 <strong>Europejskie Poświadczenie Spadkowe (EPS)</strong> —
-                wprowadzone art. 62-73 rozporządzenia 650/2012 — działa we
-                wszystkich państwach członkowskich UE (z wyjątkiem Danii i
-                Irlandii). Wydaje je sąd albo notariusz w państwie, które ma
-                jurysdykcję spadkową. W Polsce — sąd rejonowy lub notariusz
-                (akt poświadczenia dziedziczenia, art. 95a Prawa o notariacie,
-                jest zrównany z EPS pod warunkiem oznaczenia).
+                przewidziane w rozporządzeniu 650/2012 — jest przeznaczone do
+                używania w państwach członkowskich UE związanych tym
+                rozporządzeniem. Wydaje je organ wskazany w prawie krajowym
+                państwa postępowania. W Polsce — sąd (art. 1142¹ i nast. KPC)
+                lub notariusz (art. 95q i nast. Prawa o notariacie). Akt
+                poświadczenia dziedziczenia (art. 95a Prawa o notariacie) jest
+                odrębnym dokumentem krajowym — zrównanym z postanowieniem
+                sądu o stwierdzeniu nabycia spadku (art. 95p tej ustawy), a nie
+                z EPS.
               </p>
 
               <div className="overflow-x-auto my-6">
@@ -424,27 +424,27 @@ export default function SprawaSpadkowaPolskoNiemieckaPage() {
                     <tr>
                       <td className="px-4 py-3 font-medium">Zasięg</td>
                       <td className="px-4 py-3">Niemcy</td>
-                      <td className="px-4 py-3">Cała UE (z wyj. DK, IE)</td>
+                      <td className="px-4 py-3">Państwa UE związane rozporządzeniem</td>
                     </tr>
                     <tr>
                       <td className="px-4 py-3 font-medium">Wydaje</td>
                       <td className="px-4 py-3">Nachlassgericht (DE)</td>
-                      <td className="px-4 py-3">Sąd lub notariusz państwa właściwego</td>
+                      <td className="px-4 py-3">Organ wskazany w prawie krajowym (w Polsce sąd lub notariusz)</td>
                     </tr>
                     <tr>
                       <td className="px-4 py-3 font-medium">Czas ważności</td>
-                      <td className="px-4 py-3">Bezterminowo</td>
-                      <td className="px-4 py-3">6 miesięcy (z możliwością przedłużenia)</td>
+                      <td className="px-4 py-3">Według prawa niemieckiego</td>
+                      <td className="px-4 py-3">Odpisy mają ograniczony okres ważności wskazany w poświadczeniu</td>
                     </tr>
                     <tr>
                       <td className="px-4 py-3 font-medium">Koszt typowy</td>
-                      <td className="px-4 py-3">~1% wartości spadku</td>
-                      <td className="px-4 py-3">100 zł w PL + opłaty wnioskowe</td>
+                      <td className="px-4 py-3">Zależy od wartości spadku</td>
+                      <td className="px-4 py-3">Opłaty zależne od państwa i trybu (sąd lub notariusz)</td>
                     </tr>
                     <tr>
                       <td className="px-4 py-3 font-medium">Procedura tłumaczenia</td>
-                      <td className="px-4 py-3">Wymaga przysięgłego</td>
-                      <td className="px-4 py-3">Brak — wielojęzyczny formularz</td>
+                      <td className="px-4 py-3">Sąd może zażądać tłumaczenia przysięgłego (art. 256 KPC)</td>
+                      <td className="px-4 py-3">Ujednolicony wzór; tłumaczenie według wymagań organu</td>
                     </tr>
                   </tbody>
                 </table>
@@ -455,34 +455,46 @@ export default function SprawaSpadkowaPolskoNiemieckaPage() {
               </h2>
 
               <p>
-                Polska i Niemcy zawarły{" "}
-                <strong>
-                  umowę o unikaniu podwójnego opodatkowania w zakresie podatków
-                  od spadku z 14 maja 2003 r.
-                </strong>{" "}
-                (Dz.U. 2005 nr 12 poz. 90). Co to znaczy w praktyce?
+                O tym, w którym państwie i na jakich zasadach opodatkowany
+                jest spadek, decydują przepisy podatkowe obu państw oraz —
+                jeśli mają zastosowanie — umowy międzynarodowe. Po stronie
+                polskiej podatek od spadków i darowizn obejmuje nabycie rzeczy
+                znajdujących się na terytorium RP lub praw majątkowych
+                wykonywanych na terytorium RP (art. 1 ustawy o podatku od
+                spadków i darowizn), a nabycie rzeczy znajdujących się za
+                granicą lub praw majątkowych wykonywanych za granicą — gdy w
+                chwili otwarcia spadku nabywca był obywatelem polskim lub miał
+                miejsce stałego pobytu w Polsce (art. 2 tej ustawy). Co to
+                znaczy w praktyce?
               </p>
 
               <ul>
                 <li>
-                  <strong>Nieruchomość w Niemczech</strong> — opodatkowana w
-                  Niemczech (Erbschaftsteuer), niezależnie od miejsca
-                  zamieszkania spadkobiercy.
+                  <strong>Nieruchomość w Niemczech</strong> — podlega
+                  niemieckiemu podatkowi od spadków (Erbschaftsteuer) według
+                  prawa niemieckiego; po stronie polskiej nabycie rzeczy
+                  znajdujących się za granicą podlega podatkowi, jeżeli w
+                  chwili otwarcia spadku nabywca był obywatelem polskim lub
+                  miał miejsce stałego pobytu w Polsce (art. 2 ustawy o
+                  podatku od spadków i darowizn).
                 </li>
                 <li>
                   <strong>Nieruchomość w Polsce</strong> — opodatkowana w
-                  Polsce, z możliwością zwolnienia z art. 4a ustawy o
+                  Polsce (art. 1 ustawy), z możliwością zwolnienia z art. 4a ustawy o
                   podatku od spadków i darowizn (najbliższa rodzina —
                   zgłoszenie SD-Z2 w 6 miesięcy).
                 </li>
                 <li>
                   <strong>Środki finansowe, papiery wartościowe</strong> —
-                  zasadniczo w państwie rezydencji spadkodawcy.
+                  zależnie od miejsca ich położenia lub wykonywania praw oraz
+                  od obywatelstwa i miejsca stałego pobytu nabywcy (art. 1 i 2
+                  ustawy o podatku od spadków i darowizn).
                 </li>
                 <li>
-                  <strong>Zaliczenie</strong> — podatek zapłacony w jednym
-                  państwie można odliczyć od podatku w drugim, do wysokości
-                  proporcjonalnej.
+                  <strong>Zaliczenie</strong> — możliwość uwzględnienia
+                  podatku zapłaconego w drugim państwie zależy od przepisów
+                  obu państw i obowiązujących umów międzynarodowych —
+                  wymaga weryfikacji w konkretnej sprawie.
                 </li>
               </ul>
 
@@ -498,16 +510,21 @@ export default function SprawaSpadkowaPolskoNiemieckaPage() {
                   />
                   <div>
                     <p className="font-semibold mb-1">
-                      Najbliższa rodzina = 0 zł podatku w Polsce
+                      Najbliższa rodzina — zwolnienie z podatku w Polsce (po zgłoszeniu)
                     </p>
                     <p className="m-0 text-sm">
                       Małżonek, zstępni, wstępni, pasierb, rodzeństwo, ojczym i
-                      macocha — pełne zwolnienie z polskiego podatku po
-                      złożeniu SD-Z2 w terminie 6 miesięcy od uprawomocnienia
-                      stwierdzenia nabycia spadku (art. 4a ustawy o podatku
-                      od spadków i darowizn). Termin{" "}
-                      <strong>nieprzekraczalny</strong> — jego przekroczenie
-                      oznacza utratę zwolnienia.
+                      macocha — zwolnienie z polskiego podatku po zgłoszeniu
+                      nabycia (SD-Z2) w terminie 6 miesięcy od uprawomocnienia
+                      się orzeczenia sądu stwierdzającego nabycie spadku, a w
+                      razie aktu poświadczenia dziedziczenia lub EPS — od
+                      zarejestrowania aktu albo wydania EPS (art. 4a ust. 1 i 1a
+                      ustawy o podatku od spadków i darowizn). Niespełnienie
+                      warunków oznacza opodatkowanie na zasadach I grupy
+                      podatkowej (art. 4a ust. 3); wyjątkowo, gdy nabywca
+                      dowiedział się o nabyciu po upływie tego terminu, może
+                      zgłosić je w ciągu 6 miesięcy od dnia, w którym się o nim
+                      dowiedział (art. 4a ust. 2).
                     </p>
                   </div>
                 </div>
@@ -523,19 +540,25 @@ export default function SprawaSpadkowaPolskoNiemieckaPage() {
                 nabycia spadku, aktu poświadczenia dziedziczenia (notarialnego)
                 lub Europejskiego Poświadczenia Spadkowego. Wniosek składa się
                 w sądzie rejonowym wydziale ksiąg wieczystych właściwym dla
-                miejsca położenia nieruchomości — np. dla mieszkańców{" "}
+                miejsca położenia nieruchomości — np. dla nieruchomości
+                położonych w{" "}
                 <Link href="/miasta/szczecin" className="font-semibold underline">
-                  Szczecina
+                  Szczecinie
                 </Link>{" "}
-                jest to Sąd Rejonowy Szczecin-Prawobrzeże i Zachód.
+                jest to Sąd Rejonowy Szczecin-Prawobrzeże i Zachód w
+                Szczecinie (rozporządzenie w sprawie określenia sądów
+                rejonowych prowadzących księgi wieczyste oraz obszarów ich
+                właściwości miejscowej).
               </p>
 
               <p>
                 <strong>Nieruchomość w Niemczech:</strong> wpis w{" "}
                 <em>Grundbuch</em> w lokalnym Amtsgericht (sądzie rejonowym).
-                Wymagany Erbschein albo EPS. EPS ma tę zaletę, że jest
-                uznawany bez dodatkowej procedury — po prostu składasz go z
-                wnioskiem.
+                Zwykle wymagany jest Erbschein albo EPS. EPS jest dokumentem
+                przeznaczonym do używania w innych państwach członkowskich;
+                wymogi formalne wniosku (w tym tłumaczenia i dodatkowe
+                dokumenty) należy sprawdzić w konkretnym urzędzie prowadzącym
+                Grundbuch.
               </p>
 
               <h2 className="mt-12 font-display">
@@ -544,29 +567,44 @@ export default function SprawaSpadkowaPolskoNiemieckaPage() {
 
               <ul>
                 <li>
-                  <strong>Zwlekanie z odrzuceniem spadku.</strong> Termin 6
-                  miesięcy z art. 1015 KC dotyczy obu jurysdykcji. W Niemczech
-                  termin to 6 tygodni (Ausschlagungsfrist § 1944 BGB) — jeśli
-                  spadkobierca przebywa za granicą,{" "}
-                  <strong>6 miesięcy</strong>. Po terminie — przyjęcie z
-                  dobrodziejstwem inwentarza, czyli odpowiedzialność za długi
-                  zmarłego.
+                  <strong>Zwlekanie z odrzuceniem spadku.</strong> Termin
+                  zależy od prawa właściwego dla spadku. Według prawa
+                  polskiego oświadczenie o przyjęciu lub odrzuceniu spadku
+                  można złożyć w ciągu <strong>sześciu miesięcy</strong> od
+                  dnia, w którym spadkobierca dowiedział się o tytule swego
+                  powołania (art. 1015 § 1 KC); brak oświadczenia oznacza
+                  przyjęcie spadku z dobrodziejstwem inwentarza (art. 1015
+                  § 2 KC), czyli z ograniczeniem odpowiedzialności za długi
+                  spadkowe do wartości stanu czynnego spadku (art. 1012 i
+                  art. 1031 § 2 KC). Jeżeli spadek podlega prawu niemieckiemu,
+                  termin i skutki jego upływu określa to prawo — należy je
+                  sprawdzić niezwłocznie, bo może być krótszy niż polski.
                 </li>
                 <li>
-                  <strong>Pominięcie zachowku.</strong> Jeśli wybrane jest prawo
-                  polskie (art. 22), zachowek przysługuje zstępnym, małżonkowi
-                  i rodzicom — w wysokości 1/2 (lub 2/3 dla małoletnich i
-                  niezdolnych do pracy) tego, co dziedziczyliby z ustawy.
+                  <strong>Pominięcie zachowku.</strong> Jeśli spadek podlega
+                  prawu polskiemu (np. wskutek wyboru prawa polskiego w
+                  testamencie), zachowek przysługuje zstępnym, małżonkowi i
+                  rodzicom, którzy byliby powołani do spadku z ustawy — w
+                  wysokości połowy wartości udziału spadkowego, który by im
+                  przypadał przy dziedziczeniu ustawowym, a dwóch trzecich, gdy
+                  uprawniony jest trwale niezdolny do pracy albo gdy zstępny
+                  jest małoletni (art. 991 § 1 KC).
                 </li>
                 <li>
                   <strong>Brak zgłoszenia SD-Z2.</strong> Najbliższa rodzina ma
-                  zwolnienie z podatku, ale TYLKO po zgłoszeniu w US w 6
-                  miesięcy. Brak zgłoszenia = standardowy podatek (3-20%).
+                  zwolnienie z podatku, ale tylko po zgłoszeniu nabycia w
+                  urzędzie skarbowym w terminie 6 miesięcy (art. 4a ust. 1).
+                  Gdy warunki zwolnienia nie zostaną spełnione, nabycie jest
+                  opodatkowane na zasadach I grupy podatkowej (art. 4a ust. 3),
+                  według skali z art. 15 ust. 1 pkt 1 ustawy o podatku od
+                  spadków i darowizn.
                 </li>
                 <li>
                   <strong>Tłumaczenie Erbscheinu na własną rękę.</strong>{" "}
-                  Erbschein musi być przetłumaczony przez tłumacza przysięgłego
-                  — własne tłumaczenie polskie sądy odrzucają.
+                  Sąd może zażądać, aby dokument w języku obcym został
+                  przełożony przez tłumacza przysięgłego (art. 256 KPC) —
+                  tłumaczenie sporządzone samodzielnie może więc nie zostać
+                  przyjęte.
                 </li>
               </ul>
 
@@ -594,7 +632,7 @@ export default function SprawaSpadkowaPolskoNiemieckaPage() {
                   Wniosek o stwierdzenie nabycia spadku do polskiego sądu
                   rejonowego (przy jurysdykcji polskiej)
                 </li>
-                <li>Wniosek o EPS dla części niemieckiej (z tłumaczeniem)</li>
+                <li>Wniosek o EPS do wykorzystania w Niemczech (przy jurysdykcji polskiej)</li>
                 <li>Formularz SD-Z2 / SD-3 do urzędu skarbowego w Polsce</li>
                 <li>
                   Wniosek o wpis prawa własności w księdze wieczystej dla
@@ -692,24 +730,36 @@ export default function SprawaSpadkowaPolskoNiemieckaPage() {
               <ul className="text-sm">
                 <li>
                   Rozporządzenie Parlamentu Europejskiego i Rady (UE) nr
-                  650/2012 z dnia 4 lipca 2012 r. — Dz.U. UE L 201/107
+                  650/2012 z dnia 4 lipca 2012 r. — Dz. Urz. UE L 201 z
+                  27.07.2012, str. 107, z późn. zm.
                 </li>
                 <li>
                   Ustawa z 28 lipca 1983 r. o podatku od spadków i darowizn
-                  (Dz.U. 2023 poz. 1774, ze zm.) — art. 4a, art. 6
+                  (tekst jednolity ze zmianami) — art. 1, 2, 4a, 15, 17a
                 </li>
                 <li>
-                  Umowa między RP a RFN o unikaniu podwójnego opodatkowania w
-                  zakresie podatków od spadków z 14 maja 2003 r. (Dz.U. 2005
-                  nr 12 poz. 90)
+                  Ustawa z 23 kwietnia 1964 r. — Kodeks cywilny (tekst
+                  jednolity ze zmianami) — art. 931-940, 991, 1012, 1015,
+                  1031, 1037
                 </li>
                 <li>
-                  Ustawa z 23 kwietnia 1964 r. — Kodeks cywilny (Dz.U. 2024
-                  poz. 1061) — art. 931-940, 991, 1015, 1037
+                  Ustawa z 17 listopada 1964 r. — Kodeks postępowania
+                  cywilnego (tekst jednolity ze zmianami) — art. 256, 1142¹ i
+                  nast.
                 </li>
                 <li>
-                  Bürgerliches Gesetzbuch (BGB) — §§ 1922 i nast., §§ 1944,
-                  2353
+                  Ustawa — Prawo o notariacie — art. 95a, 95p, 95q i nast.
+                </li>
+                <li>Ustawa — Prawo prywatne międzynarodowe — art. 66a</li>
+                <li>
+                  Rozporządzenie w sprawie określenia sądów rejonowych
+                  prowadzących księgi wieczyste oraz obszarów ich właściwości
+                  miejscowej
+                </li>
+                <li>
+                  Bürgerliches Gesetzbuch (BGB) — przepisy prawa spadkowego
+                  (konkretne paragrafy należy zweryfikować w aktualnym
+                  brzmieniu BGB)
                 </li>
               </ul>
 

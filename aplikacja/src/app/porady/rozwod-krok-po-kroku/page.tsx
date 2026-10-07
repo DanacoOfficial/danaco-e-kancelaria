@@ -117,7 +117,7 @@ const faqSchema = {
       name: "Ile kosztuje rozwód?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Opłata sądowa od pozwu rozwodowego wynosi 600 zł (art. 26 ustawy o kosztach sądowych w sprawach cywilnych). Sąd może na wniosek zwolnić stronę od kosztów, jeśli nie jest w stanie ich ponieść bez uszczerbku dla utrzymania rodziny. Mediacja rodzinna kosztuje 150–450 zł, a wynagrodzenie adwokata lub radcy prawnego to zwykle 2 000–8 000 zł w zależności od stopnia skomplikowania sprawy i liczby rozpraw.",
+        text: "Opłata sądowa od pozwu rozwodowego wynosi 600 zł (art. 26 ust. 1 pkt 1 ustawy o kosztach sądowych w sprawach cywilnych). Sąd może na wniosek zwolnić stronę od kosztów sądowych, jeśli nie jest ona w stanie ich ponieść bez uszczerbku utrzymania koniecznego dla siebie i rodziny (art. 102 tej ustawy). W mediacji prowadzonej na skierowanie sądu w sprawie o prawa niemajątkowe wynagrodzenie mediatora wynosi 300 zł za pierwsze posiedzenie i 200 zł za każde kolejne, łącznie nie więcej niż 900 zł za całość postępowania mediacyjnego. Wynagrodzenie adwokata lub radcy prawnego ustala się indywidualnie i zależy od stopnia skomplikowania sprawy oraz liczby rozpraw.",
       },
     },
     {
@@ -125,7 +125,7 @@ const faqSchema = {
       name: "Ile trwa sprawa rozwodowa?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Rozwód bez orzekania o winie trwa zwykle 3–12 miesięcy i często kończy się na jednej rozprawie. Rozwód z orzekaniem o winie to zazwyczaj 1–3 lata — ze względu na postępowanie dowodowe (świadkowie, dokumenty, czasem opinia biegłego). W przypadku apelacji należy doliczyć kolejne 6–12 miesięcy.",
+        text: "Czas trwania zależy od przebiegu sprawy. Rozwód bez orzekania o winie, o który małżonkowie wnoszą zgodnie (art. 57 § 2 KRO), jest zwykle krótszy i często kończy się na jednej rozprawie. Rozwód z orzekaniem o winie trwa zazwyczaj dłużej ze względu na postępowanie dowodowe (świadkowie, dokumenty, czasem opinia biegłego). W razie apelacji czas postępowania dodatkowo się wydłuża.",
       },
     },
     {
@@ -133,7 +133,7 @@ const faqSchema = {
       name: "Czy muszę iść do sądu z adwokatem?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Nie. W sprawach rozwodowych adwokat ani radca prawny nie są obowiązkowi — reprezentacja zawodowa jest wymagana dopiero przed Sądem Najwyższym (skarga kasacyjna). Jednak profesjonalna pomoc jest zdecydowanie zalecana, gdy w grę wchodzą małoletnie dzieci, podział majątku lub spór o orzeczenie winy.",
+        text: "Nie. W sprawach rozwodowych zastępstwo przez adwokata lub radcę prawnego nie jest obowiązkowe — obowiązuje ono dopiero w postępowaniu przed Sądem Najwyższym (art. 87¹ § 1 KPC), np. przy skardze kasacyjnej. Jednak profesjonalna pomoc jest zdecydowanie zalecana, gdy w grę wchodzą małoletnie dzieci, podział majątku lub spór o orzeczenie winy.",
       },
     },
   ],
@@ -391,10 +391,10 @@ export default function RozwodKrokPoKrokuPage() {
                   >
                     Rozkład musi być również <strong>trwały</strong> —
                     tzn. musi istnieć uzasadnione przekonanie, że małżonkowie
-                    nie powrócą do wspólnego pożycia. Krzysztof, sześć
-                    miesięcy osobnego życia to często minimum, jakie sądy uznają
-                    za wystarczający sygnał trwałości — choć ustawa
-                    nie wprowadza sztywnego terminu.
+                    nie powrócą do wspólnego pożycia. Ustawa nie
+                    wprowadza sztywnego terminu osobnego życia, po upływie
+                    którego rozkład uznaje się za trwały — sąd ocenia to na
+                    podstawie okoliczności konkretnej sprawy.
                   </p>
                   <p
                     className="text-base leading-relaxed mb-4"
@@ -443,8 +443,8 @@ export default function RozwodKrokPoKrokuPage() {
                   >
                     To jedna z najważniejszych decyzji, jaką musisz podjąć przed
                     złożeniem pozwu. Sąd może orzec rozwód z winy jednego
-                    małżonka, z winy obojga, albo — na zgodny wniosek stron —
-                    <strong> bez orzekania o winie</strong>. Wybór wpływa na czas
+                    małżonka, z winy obojga, albo — na zgodne żądanie małżonków —
+                    <strong> bez orzekania o winie</strong> (art. 57 KRO). Wybór wpływa na czas
                     trwania sprawy, koszty, stres emocjonalny i skutki finansowe.
                   </p>
 
@@ -464,10 +464,10 @@ export default function RozwodKrokPoKrokuPage() {
                       </p>
                       <ul className="space-y-1.5">
                         {[
-                          "Czas: zwykle 1–3 miesiące, często jedna rozprawa.",
+                          "Czas: zwykle krótszy, często wystarcza jedna rozprawa.",
                           "Koszt: niższe wynagrodzenie pełnomocnika.",
                           "Mniej stresu emocjonalnego.",
-                          "Brak alimentacji między małżonkami poza wyjątkami.",
+                          "Alimenty między małżonkami tylko przy niedostatku, co do zasady przez 5 lat (art. 60 § 1 i 3 KRO).",
                         ].map((it, i) => (
                           <li
                             key={i}
@@ -499,9 +499,9 @@ export default function RozwodKrokPoKrokuPage() {
                       </p>
                       <ul className="space-y-1.5">
                         {[
-                          "Czas: 1–3 lata, czasem dłużej.",
+                          "Czas: zwykle dłuższy ze względu na postępowanie dowodowe.",
                           "Postępowanie dowodowe: świadkowie, dokumenty, SMS-y, bilingi.",
-                          "Możliwość szerszej alimentacji od małżonka wyłącznie winnego.",
+                          "Możliwość żądania świadczeń od małżonka wyłącznie winnego także bez niedostatku (art. 60 § 2 KRO).",
                           "Większe obciążenie psychiczne, wyższe koszty pełnomocnika.",
                         ].map((it, i) => (
                           <li
@@ -526,33 +526,48 @@ export default function RozwodKrokPoKrokuPage() {
                     style={{ color: "var(--color-text-secondary)" }}
                   >
                     <strong>Skutki dla alimentacji między małżonkami (art. 60 KRO).</strong>{" "}
-                    Jeśli rozwód orzeczony jest bez winy lub z winy obojga, małżonek
-                    znajdujący się w niedostatku może żądać alimentacji
-                    tylko w ograniczonym zakresie i przez okres zwykle do 5 lat od orzeczenia
-                    rozwodu. Natomiast jeśli sąd orzeka wyłączną winę jednego
-                    małżonka, drugi — nawet niebedący w niedostatku — może
-                    żądać świadczenia, jeżeli rozwód powoduje
-                    <em> istotne pogorszenie jego sytuacji materialnej</em>.
-                    Tu obowiązek jest bezterminowy.
+                    Jeśli żaden z małżonków nie został uznany za wyłącznie winnego
+                    rozkładu pożycia (w tym przy rozwodzie bez orzekania o winie),
+                    małżonek rozwiedziony znajdujący się w niedostatku może żądać od
+                    drugiego środków utrzymania w zakresie odpowiadającym
+                    usprawiedliwionym potrzebom uprawnionego oraz możliwościom
+                    zarobkowym i majątkowym zobowiązanego (art. 60 § 1 KRO). Gdy
+                    zobowiązany nie został uznany za winnego rozkładu pożycia,
+                    obowiązek ten wygasa z upływem pięciu lat od orzeczenia rozwodu,
+                    chyba że ze względu na wyjątkowe okoliczności sąd, na żądanie
+                    uprawnionego, przedłuży ten termin (art. 60 § 3 KRO).
+                    Natomiast jeśli sąd uzna jednego z małżonków za wyłącznie
+                    winnego, drugi — nawet niebędący w niedostatku — może żądać,
+                    aby winny przyczyniał się w odpowiednim zakresie do
+                    zaspokajania jego usprawiedliwionych potrzeb, jeżeli rozwód
+                    pociąga za sobą
+                    <em> istotne pogorszenie jego sytuacji materialnej</em>
+                    (art. 60 § 2 KRO). Pięcioletni termin nie dotyczy tego
+                    przypadku, ale obowiązek wygasa m.in. w razie zawarcia przez
+                    uprawnionego nowego małżeństwa (art. 60 § 3 KRO).
                   </p>
                   <p
                     className="text-base leading-relaxed mb-4"
                     style={{ color: "var(--color-text-secondary)" }}
                   >
                     <strong>Wpływ na podział majątku.</strong> Wyrok rozwodowy co do
-                    zasady nie wpływa na zasady podziału wspólnego majątku —
-                    podział odbywa się w osobnym postępowaniu (nieprocesowym). Wina
-                    sama w sobie nie daje większego udziału, ale może mieć znaczenie
-                    przy żądaniu ustalenia nierównych udziałów (art. 43 § 2 KRO)
-                    — wymaga jednak „ważnych powodów”, które sąd ocenia
-                    indywidualnie.
+                    zasady nie rozstrzyga o podziale wspólnego majątku —
+                    podział odbywa się zwykle w osobnym postępowaniu
+                    (nieprocesowym); na wniosek jednego z małżonków sąd może go
+                    jednak dokonać w wyroku rozwodowym, jeżeli nie spowoduje to
+                    nadmiernej zwłoki w postępowaniu (art. 58 § 3 KRO). Zasadą są
+                    równe udziały w majątku wspólnym (art. 43 § 1 KRO); z ważnych
+                    powodów każdy z małżonków może jednak żądać ustalenia udziałów
+                    z uwzględnieniem stopnia, w którym przyczynił się do powstania
+                    majątku wspólnego (art. 43 § 2 KRO) — czy „ważne powody”
+                    zachodzą, sąd ocenia indywidualnie.
                   </p>
                   <p
                     className="text-base leading-relaxed"
                     style={{ color: "var(--color-text-secondary)" }}
                   >
                     <strong>Emocjonalny koszt winy.</strong> Sprawa z winą często oznacza
-                    kilkanaście rozpraw, przesłuchania świadków (rodzin, znajomych),
+                    wiele rozpraw, przesłuchania świadków (rodzin, znajomych),
                     analizę korespondencji i bilingu. Dla osób z dziećmi bywa to
                     szczególnie destrukcyjne. Przed decyzją warto rozważyć, czy
                     korzyści alimentacyjne wyrównują straty osobiste.
@@ -576,27 +591,27 @@ export default function RozwodKrokPoKrokuPage() {
                       {
                         num: "01",
                         title: "Zbierz dokumenty",
-                        desc: "Potrzebujesz: odpisu skróconego aktu małżeństwa (ważny nie wcześniej niż 3 miesiące), odpisów aktów urodzenia wszystkich wspólnych małoletnich dzieci, a także dowodów dokumentujących rozkład pożycia (korespondencja, świadectwo pracy, zaświadczenia o zarobkach, jeśli dotyczą alimentacji). Przy winie — SMS-y, e-maile, zdjęcia, wydruki z komunikatorów.",
+                        desc: "Potrzebujesz: odpisu skróconego aktu małżeństwa, odpisów aktów urodzenia wszystkich wspólnych małoletnich dzieci, a także dowodów dokumentujących rozkład pożycia (korespondencja, świadectwo pracy, zaświadczenia o zarobkach, jeśli dotyczą alimentacji). Przy winie — SMS-y, e-maile, zdjęcia, wydruki z komunikatorów.",
                       },
                       {
                         num: "02",
                         title: "Ustal, czego żądasz od sądu",
-                        desc: "W pozwie musisz wskazać: czy chcesz orzeczenia winy (i czyjej), komu ma być powierzona piecza nad dziećmi, jak ma być uregulowana władza rodzicielska, wysokość alimentacji na dzieci, harmonogram kontaktów i ewentualnie sposób korzystania ze wspólnego mieszkania.",
+                        desc: "W pozwie musisz wskazać: czy chcesz orzeczenia winy (i czyjej), jak ma być wykonywana władza rodzicielska nad wspólnymi dziećmi (art. 58 § 1 i 1a KRO), wysokość alimentacji na dzieci, harmonogram kontaktów i ewentualnie sposób korzystania ze wspólnego mieszkania (art. 58 § 2 KRO).",
                       },
                       {
                         num: "03",
                         title: "Wybierz właściwy sąd",
-                        desc: "Sprawy rozwodowe rozpoznaje zawsze Sąd Okręgowy (nie Rejonowy). Właściwy miejscowo jest sąd, w którego okręgu małżonkowie mieli ostatnie wspólne miejsce zamieszkania — o ile którekolwiek z nich tam jeszcze mieszka. Jeśli nie — sąd miejsca zamieszkania pozwanego, a w ostateczności powoda.",
+                        desc: "Sprawy rozwodowe rozpoznaje zawsze Sąd Okręgowy, nie Rejonowy (art. 17 pkt 1 KPC). Wyłącznie właściwy jest sąd, w którego okręgu małżonkowie mieli ostatnie miejsce zamieszkania — o ile choć jedno z nich w tym okręgu jeszcze ma miejsce zamieszkania lub zwykłego pobytu. Z braku takiej podstawy właściwy jest sąd miejsca zamieszkania pozwanego, a jeżeli i tej podstawy nie ma — sąd miejsca zamieszkania powoda (art. 41 KPC).",
                       },
                       {
                         num: "04",
-                        title: "Wypełnij pozew i uiszcza opłatę",
-                        desc: "Pozew musi zawierać: oznaczenie sądu, strony (imiona, nazwiska, adresy, PESEL-e), żądania (petitum), szczegółowe uzasadnienie, wyliczenie dowodów, załączniki i podpis. Do pozwu dołączasz dowód uiszczenia opłaty sądowej 600 zł (przelew na konto sądu albo znaki opłaty sądowej).",
+                        title: "Wypełnij pozew i uiść opłatę",
+                        desc: "Pozew powinien zawierać: oznaczenie sądu, strony (imiona, nazwiska, adresy; numer PESEL powoda będącego osobą fizyczną — art. 126 § 2 KPC), dokładnie określone żądania (petitum), szczegółowe uzasadnienie (wskazanie faktów), wyliczenie dowodów, informację, czy strony podjęły próbę mediacji lub innego pozasądowego sposobu rozwiązania sporu (art. 187 § 1 pkt 3 KPC), załączniki i podpis. Do pozwu dołączasz dowód uiszczenia opłaty sądowej 600 zł (przelew na rachunek sądu albo znaki opłaty sądowej).",
                       },
                       {
                         num: "05",
                         title: "Złóż pozew w sądzie",
-                        desc: "Pozew wraz z odpisem dla strony przeciwnej i wszystkimi załącznikami składasz w biurze podawczym sądu, wysyłasz poleconym (licząc datę nadania) albo — jeśli sąd prowadzi elektroniczne biuro podawcze — przez PZP/Portal Informacyjny. Spór rozwodowy nie jest dostępny w EPU (e-sąd rozpoznaje tylko roszczenia pieniężne).",
+                        desc: "Pozew wraz z odpisem dla strony przeciwnej i wszystkimi załącznikami składasz w biurze podawczym sądu, wysyłasz poleconym (liczy się data oddania pisma w placówce operatora świadczącego pocztowe usługi powszechne — art. 165 § 2 KPC) albo — w zakresie, w jakim przepisy dopuszczają wnoszenie pism przez system teleinformatyczny lub portal informacyjny — w formie elektronicznej (art. 125 § 2¹ i art. 165 § 4 KPC). Spór rozwodowy nie jest dostępny w EPU — w elektronicznym postępowaniu upominawczym nie można dochodzić roszczeń innych niż pieniężne (art. 505²⁸ § 2 pkt 1 KPC).",
                       },
                     ].map((step) => (
                       <div
@@ -673,7 +688,10 @@ export default function RozwodKrokPoKrokuPage() {
                         Zgodnie z art. 26 ust. 1 pkt 1 ustawy o kosztach sądowych w
                         sprawach cywilnych (UKSC) opłata od pozwu rozwodowego wynosi
                         600 zł. Nie zależy od wartości majątku ani długości
-                        trwania małżeństwa.
+                        trwania małżeństwa; dodatkowe opłaty mogą dojść, gdy w
+                        orzeczeniu kończącym postępowanie zasądzono alimenty na
+                        rzecz małżonka, nakazano eksmisję albo podzielono wspólny
+                        majątek (art. 26 ust. 2 UKSC).
                       </p>
                     </div>
                   </div>
@@ -685,7 +703,7 @@ export default function RozwodKrokPoKrokuPage() {
                     Jeśli nie stać Cię na opłatę — możesz złożyć
                     wniosek o <strong>zwolnienie od kosztów sądowych</strong> (art. 102 UKSC).
                     Do wniosku dołączasz oświadczenie o stanie rodzinnym, majątku,
-                    dochodach i źródłach utrzymania (formularz urzędowy). Sąd
+                    dochodach i źródłach utrzymania (według ustalonego wzoru). Sąd
                     ocenia, czy uiszczenie opłaty uszczupliłoby środki niezbędne do
                     utrzymania.
                   </p>
@@ -694,8 +712,9 @@ export default function RozwodKrokPoKrokuPage() {
                     style={{ color: "var(--color-text-secondary)" }}
                   >
                     Po uprawomocnieniu wyroku sąd z urzędu zwraca powodowi połowę
-                    opłaty (300 zł), jeżeli strony zgodnie wniosły o rozwód bez
-                    orzekania o winie — to realne oszczędności.
+                    opłaty (300 zł), jeżeli rozwód orzeczono na zgodny wniosek
+                    stron bez orzekania o winie (art. 79 ust. 1 pkt 3 lit. b
+                    UKSC) — to realne oszczędności.
                   </p>
 
                   <p
@@ -708,27 +727,27 @@ export default function RozwodKrokPoKrokuPage() {
                     {[
                       {
                         label: "Wynagrodzenie adwokata lub radcy prawnego",
-                        desc: "2 000–8 000 zł w zależności od stopnia skomplikowania, liczby rozpraw i kwestii dodatkowych (wina, dzieci, podział majątku).",
+                        desc: "Wynagrodzenie ustala się indywidualnie — zależy od stopnia skomplikowania sprawy, liczby rozpraw i kwestii dodatkowych (wina, dzieci, podział majątku).",
                       },
                       {
                         label: "Mediacja rodzinna",
-                        desc: "Od 150 do 450 zł za posiedzenie (rozporządzenie MS). W niektórych przypadkach opłaca ją państwo.",
+                        desc: "Wynagrodzenie mediatora i zwrot jego wydatków obciążają strony (art. 183⁵ § 1 KPC). W mediacji prowadzonej na skierowanie sądu w sprawie o prawa niemajątkowe wynagrodzenie wynosi 300 zł za pierwsze posiedzenie i 200 zł za każde kolejne, łącznie nie więcej niż 900 zł za całość postępowania (§ 2 ust. 2 rozporządzenia w sprawie wysokości wynagrodzenia i podlegających zwrotowi wydatków mediatora w postępowaniu cywilnym).",
                       },
                       {
                         label: "Opłata od wniosku o zabezpieczenie",
-                        desc: "100 zł — wniosek o zabezpieczenie alimentacji lub kontaktów na czas procesu.",
+                        desc: "100 zł od wniosku o udzielenie zabezpieczenia roszczenia na czas procesu (art. 68 pkt 1 UKSC); strona dochodząca roszczeń alimentacyjnych nie ma obowiązku uiszczenia kosztów sądowych (art. 96 ust. 1 pkt 2 UKSC).",
                       },
                       {
                         label: "Opłata od apelacji",
-                        desc: "Równa opłacie od pozwu, czyli 600 zł (lub połowa, gdy apelacja dotyczy tylko części).",
+                        desc: "Równa opłacie od pozwu, czyli 600 zł (art. 18 ust. 2 w zw. z art. 26 ust. 1 pkt 1 UKSC).",
                       },
                       {
-                        label: "Opłata od pozwu wzajemnego",
-                        desc: "Również 600 zł, jeżeli pozwany wnosi o rozwód z odmiennym żądaniem co do winy.",
+                        label: "Powództwo wzajemne o rozwód",
+                        desc: "Powództwo wzajemne o rozwód jest niedopuszczalne (art. 439 § 1 KPC); strona pozwana może jednak w tej samej sprawie również żądać rozwodu albo separacji (art. 439 § 3 KPC).",
                       },
                       {
-                        label: "Opinia biegłego (OZSS)",
-                        desc: "500–1 500 zł — zaliczka na opinię Opiniodawczego Zespołu Specjalistów Sądowych, jeśli sąd ją zarządzi przy sporze o pieczę lub kontakty.",
+                        label: "Opinia biegłego lub OZSS",
+                        desc: "W sprawach rodzinnych i opiekuńczych sąd może zażądać opinii opiniodawczego zespołu sądowych specjalistów — OZSS (art. 290¹ KPC), np. przy sporze o władzę rodzicielską lub kontakty; koszty zależą od zakresu opinii.",
                       },
                     ].map((item, i) => (
                       <li
@@ -765,10 +784,10 @@ export default function RozwodKrokPoKrokuPage() {
                     className="text-base leading-relaxed"
                     style={{ color: "var(--color-text-secondary)" }}
                   >
-                    Łącznie rozwód bez winy z dziećmi może kosztować ok.
-                    2 500–4 500 zł, a rozwód z winą i sporem o pieczę —
-                    6 000–15 000 zł i więcej. Warto świadomie planować budżet
-                    od samego początku.
+                    Łączny koszt zależy od liczby rozpraw, zakresu sporu
+                    (wina, dzieci, podział majątku) i wynagrodzenia
+                    pełnomocnika. Warto świadomie planować budżet od samego
+                    początku.
                   </p>
                 </section>
 
@@ -787,11 +806,14 @@ export default function RozwodKrokPoKrokuPage() {
                     className="text-base leading-relaxed mb-4"
                     style={{ color: "var(--color-text-secondary)" }}
                   >
-                    Gdy w małżeństwie są małoletnie dzieci, wyrok rozwodowy
-                    musi z urzędu zawierać rozstrzygnięcie o <strong>władzy
-                    rodzicielskiej</strong>, miejscu zamieszkania dzieci, <strong>kontaktach</strong>
-                    {" "}oraz <strong>alimentacji</strong>. To nie jest opcjonalne — sąd
-                    nie wyda wyroku rozwodowego, dopóki nie ustali tych kwestii.
+                    Gdy w małżeństwie są małoletnie dzieci, w wyroku rozwodowym
+                    sąd rozstrzyga o <strong>władzy rodzicielskiej</strong> nad
+                    wspólnym małoletnim dzieckiem i o <strong>kontaktach</strong>
+                    {" "}rodziców z dzieckiem oraz orzeka, w jakiej wysokości każdy
+                    z małżonków ponosi koszty utrzymania i wychowania dziecka
+                    (<strong>alimentacja</strong>) — art. 58 § 1 KRO. To nie jest
+                    opcjonalne; jedynie na zgodny wniosek stron sąd nie orzeka o
+                    utrzymywaniu kontaktów z dzieckiem (art. 58 § 1b KRO).
                   </p>
                   <p
                     className="text-base leading-relaxed mb-3"
@@ -803,15 +825,15 @@ export default function RozwodKrokPoKrokuPage() {
                     {[
                       {
                         label: "Wspólna władza rodzicielska",
-                        desc: "Oboje rodzice podejmują decyzje w istotnych sprawach dziecka (szkoła, zdrowie, wyjazdy zagraniczne). Wymaga gotowości do współpracy.",
+                        desc: "Oboje rodzice wykonują władzę rodzicielską; o istotnych sprawach dziecka (np. szkoła, zdrowie) rozstrzygają wspólnie, a w braku porozumienia rozstrzyga sąd opiekuńczy (art. 97 § 2 KRO). W braku porozumienia małżonków sąd rozstrzyga o sposobie wspólnego wykonywania władzy po rozwodzie (art. 58 § 1a KRO). Wymaga gotowości do współpracy.",
                       },
                       {
-                        label: "Władza ograniczona jednemu rodzicowi",
-                        desc: "Drugi rodzic zachowuje prawo do współdecydowania w wybranych kwestiach (np. leczenie, wybór szkoły) — zakres określa sąd.",
+                        label: "Wykonywanie władzy powierzone jednemu rodzicowi",
+                        desc: "Sąd może powierzyć wykonywanie władzy jednemu z rodziców, ograniczając władzę rodzicielską drugiego do określonych obowiązków i uprawnień w stosunku do osoby dziecka, jeżeli dobro dziecka za tym przemawia (art. 58 § 1a KRO) — zakres określa sąd.",
                       },
                       {
                         label: "Pozbawienie lub zawieszenie władzy",
-                        desc: "Stosowane w razie trwałej przeszkody lub rażącego zaniedbywania obowiązków rodzicielskich.",
+                        desc: "Pozbawienie władzy rodzicielskiej — w razie trwałej przeszkody w jej wykonywaniu, nadużywania władzy lub rażącego zaniedbywania obowiązków względem dziecka (art. 111 § 1 KRO); zawieszenie — w razie przemijającej przeszkody (art. 110 § 1 KRO).",
                       },
                     ].map((item, i) => (
                       <li
@@ -849,13 +871,20 @@ export default function RozwodKrokPoKrokuPage() {
                     className="text-base leading-relaxed mb-4"
                     style={{ color: "var(--color-text-secondary)" }}
                   >
-                    <strong>Miejsce zamieszkania i kontakty.</strong> Sąd wskazuje, przy
-                    którym rodzicu dziecko będzie miało stałe miejsce zamieszkania.
-                    Z drugim rodzicem ustala się harmonogram kontaktów — typowe:
-                    co drugi weekend, połowa wakacji i ferii, naprzemienne święta.
-                    Coraz popularniejsza jest <strong>piecza naprzemienna</strong>, czyli
-                    równorzędny podział czasu — wymaga jednak zgodnej woli
-                    rodziców i bliskiej odległości mieszkań.
+                    <strong>Miejsce zamieszkania i kontakty.</strong> Gdy władza
+                    rodzicielska przysługuje na równi obojgu rodzicom mającym osobne
+                    miejsca zamieszkania, miejsce zamieszkania dziecka jest u tego z
+                    rodziców, u którego dziecko stale przebywa; sąd opiekuńczy określa
+                    je dopiero wtedy, gdy dziecko nie przebywa stale u żadnego z nich
+                    (art. 26 § 2 KC). Sposób utrzymywania kontaktów przez drugiego
+                    rodzica rodzice określają wspólnie, a w braku porozumienia
+                    rozstrzyga sąd opiekuńczy (art. 113¹ § 1 KRO) — przykładowy
+                    harmonogram to co drugi weekend, część wakacji i ferii,
+                    naprzemienne święta. Możliwe jest także rozwiązanie, w którym
+                    dziecko mieszka z każdym z rodziców w powtarzających się
+                    okresach (tzw. <strong>piecza naprzemienna</strong>, por.
+                    art. 598²² KPC); czy takie rozwiązanie jest właściwe, sąd
+                    ocenia indywidualnie, kierując się dobrem dziecka.
                   </p>
 
                   <p
@@ -865,34 +894,34 @@ export default function RozwodKrokPoKrokuPage() {
                     <strong>Alimenty na dzieci — art. 135 KRO.</strong> Zakres obowiązku
                     alimentacyjnego zależy od <em>usprawiedliwionych potrzeb uprawnionego</em>
                     {" "}oraz <em>zarobkowych i majątkowych możliwości zobowiązanego</em>.
-                    W praktyce sądy zasądzają alimenty zwykle od 500 zł wzwyż —
-                    w większych miastach i przy wyższych dochodach rodzica typowe
-                    kwoty to 800–2 500 zł na dziecko. Kwota nie jest stała — w
-                    odrębnym postępowaniu można żądać jej podwyższenia, gdy
-                    wzrosną potrzeby dziecka albo możliwości zobowiązanego.
+                    Wysokość alimentów sąd ustala indywidualnie w każdej sprawie.
+                    Kwota nie jest stała — w razie zmiany stosunków można w
+                    odrębnym postępowaniu żądać zmiany orzeczenia (art. 138 KRO),
+                    np. podwyższenia alimentów, gdy wzrosną potrzeby dziecka
+                    albo możliwości zobowiązanego.
                   </p>
 
                   <p
                     className="text-base leading-relaxed mb-4"
                     style={{ color: "var(--color-text-secondary)" }}
                   >
-                    <strong>Plan wychowawczy (od 2022 r.).</strong> Nowelizacja Kodeksu
-                    rodzinnego i opiekuńczego umocniła rolę pisemnego porozumienia
-                    rodziców o sposobie wykonywania władzy rodzicielskiej i utrzymywania
-                    kontaktów. Sąd żąda przedstawienia planu na początku sprawy
-                    — zgodne porozumienie znacznie skraca proces i ogranicza udział
-                    biegłych.
+                    <strong>Plan wychowawczy (porozumienie rodziców).</strong> Sąd
+                    uwzględnia pisemne porozumienie małżonków o sposobie
+                    wykonywania władzy rodzicielskiej i utrzymywaniu kontaktów z
+                    dzieckiem po rozwodzie, jeżeli jest ono zgodne z dobrem dziecka
+                    (art. 58 § 1 KRO). Zgodne porozumienie rodziców może ułatwić i
+                    skrócić postępowanie.
                   </p>
 
                   <p
                     className="text-base leading-relaxed"
                     style={{ color: "var(--color-text-secondary)" }}
                   >
-                    Warto wiedzieć: alimenty zasądzone w wyroku rozwodowym mają
-                    klauzulę wykonalności z urzędu. Jeśli rodzic ich nie płaci,
-                    możesz skierować sprawę bezpośrednio do komornika, a dodatkowo
-                    skorzystać z Funduszu Alimentacyjnego (przy spełnieniu kryterium
-                    dochodowego).
+                    Warto wiedzieć: klauzulę wykonalności sąd nadaje na wniosek
+                    wierzyciela (art. 782 § 1 KPC). Jeśli rodzic nie płaci
+                    zasądzonych alimentów, możesz po jej uzyskaniu skierować
+                    sprawę do komornika, a dodatkowo skorzystać z Funduszu
+                    Alimentacyjnego (przy spełnieniu kryterium dochodowego).
                   </p>
                 </section>
 

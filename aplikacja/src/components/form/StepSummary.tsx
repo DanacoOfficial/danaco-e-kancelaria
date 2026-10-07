@@ -5,6 +5,7 @@ import { categories, subtypes, questions as questionsData } from "@/data/categor
 import DeadlineCard from "@/components/case/DeadlineCard";
 import DocumentChecklist from "@/components/case/DocumentChecklist";
 import CaseStrengthMeter from "@/components/case/CaseStrengthMeter";
+import { zgodyKompletne, type KluczZgody, type ZgodyFormularza } from "@/lib/zgody";
 
 interface StepSummaryProps {
   categoryId: string;
@@ -13,8 +14,8 @@ interface StepSummaryProps {
   fileCount: number;
   email: string;
   onEmailChange: (email: string) => void;
-  consents: { owu: boolean; regulamin: boolean; rodo: boolean; newsletter: boolean };
-  onConsentChange: (key: "owu" | "regulamin" | "rodo" | "newsletter", val: boolean) => void;
+  consents: ZgodyFormularza;
+  onConsentChange: (key: KluczZgody, val: boolean) => void;
   isDemo?: boolean;
 }
 
@@ -190,7 +191,51 @@ export default function StepSummary({
           </label>
         ))}
 
-        {/* Newsletter — obowiązkowy dla demo, opcjonalny dla płatnych */}
+        <fieldset className="mt-2 p-4 rounded-[var(--radius-card)] border border-[var(--color-border-subtle)] bg-[var(--color-bg-surface-2)] space-y-3">
+          <legend className="px-1 text-xs font-semibold uppercase tracking-wide text-[var(--color-text-muted)]">
+            Rozpoczęcie analizy przed upływem 14 dni
+          </legend>
+          <p className="text-xs text-[var(--color-text-secondary)] leading-relaxed">
+            Konsument może odstąpić od umowy zawartej na odległość w ciągu 14 dni. Analizę zaczynamy
+            od razu po płatności, dlatego potrzebujemy Twojego żądania i potwierdzenia, że prawo
+            odstąpienia wygasa po dostarczeniu wyniku (art. 38 pkt 13 ustawy o prawach konsumenta,{" "}
+            <button
+              type="button"
+              onClick={(e) => {
+                e.preventDefault();
+                window.dispatchEvent(new CustomEvent("legal-hub:open", { detail: "regulamin" }));
+              }}
+              className="underline text-[var(--color-text-link)] hover:text-[var(--color-text-link-hover)]"
+            >
+              § 11 Regulaminu
+            </button>
+            ). Potwierdzenie oświadczeń wyślemy e-mailem po zakupie.
+          </p>
+          {[
+            {
+              key: "zadanieSwiadczenia" as const,
+              tekst: "Żądam rozpoczęcia świadczenia, czyli przygotowania i dostarczenia analizy, przed upływem 14-dniowego terminu do odstąpienia od umowy.",
+            },
+            {
+              key: "utrataOdstapienia" as const,
+              tekst: "Przyjmuję do wiadomości, że po pełnym wykonaniu świadczenia, czyli udostępnieniu mi wyniku analizy, utracę prawo odstąpienia od umowy.",
+            },
+          ].map((z) => (
+            <label key={z.key} className="flex items-start gap-3 text-sm cursor-pointer py-2 -my-2">
+              <input
+                type="checkbox"
+                checked={consents[z.key]}
+                onChange={(e) => onConsentChange(z.key, e.target.checked)}
+                className="mt-0.5 w-6 h-6 shrink-0 rounded accent-[var(--color-brand-primary)] cursor-pointer focus-visible:ring-2 focus-visible:ring-[var(--color-brand-primary)] focus-visible:ring-offset-2"
+              />
+              <span className="text-[var(--color-text-secondary)]">
+                {z.tekst} <span className="text-[var(--color-error)]" aria-hidden="true">*</span>
+              </span>
+            </label>
+          ))}
+        </fieldset>
+
+        {/* Newsletter — opcjonalny */}
         <label className="flex items-start gap-3 text-sm cursor-pointer py-2 -my-2">
           <input
             type="checkbox"
@@ -208,15 +253,27 @@ export default function StepSummary({
             )}
           </span>
         </label>
+
+        <label className="flex items-start gap-3 text-sm cursor-pointer py-2 -my-2">
+          <input
+            type="checkbox"
+            checked={consents.przypomnienie}
+            onChange={(e) => onConsentChange("przypomnienie", e.target.checked)}
+            className="mt-0.5 w-6 h-6 rounded accent-[var(--color-brand-primary)] cursor-pointer focus-visible:ring-2 focus-visible:ring-[var(--color-brand-primary)] focus-visible:ring-offset-2"
+          />
+          <span className="text-[var(--color-text-secondary)]">
+            Jeśli nie dokończę zgłoszenia, przypomnijcie mi o nim jednym e-mailem (adres usuwamy po 30 dniach).
+          </span>
+        </label>
       </div>
 
       {(() => {
-        const missing = !consents.owu || !consents.regulamin || !consents.rodo || (isDemo && !consents.newsletter);
+        const missing = !zgodyKompletne(consents) || (isDemo && !consents.newsletter);
         return missing ? (
           <p className="text-xs text-[var(--color-text-muted)] mt-3">
             {isDemo
               ? "Zaznacz wszystkie zgody (w tym newsletter — warunek darmowego demo), aby przejść dalej."
-              : "Zaznacz wszystkie zgody, aby przejść dalej."}
+              : "Zaznacz wymagane zgody i oba oświadczenia o rozpoczęciu analizy, aby przejść dalej."}
           </p>
         ) : null;
       })()}

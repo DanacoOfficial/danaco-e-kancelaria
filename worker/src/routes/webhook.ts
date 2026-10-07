@@ -4,10 +4,12 @@ import { createMagicToken } from "../lib/auth";
 import { wyslijPoczte } from "../lib/resend";
 import {
   templateSignupVerify,
-  templateLoginLink,
   templateNewsletterWelcome,
+  templatePotwierdzenieZamowienia,
 } from "../lib/email-templates";
 import { markRecovered } from "./abandonment";
+import { alertOperatora } from "../lib/alert-operatora";
+import { planDozwolony, dodatkiZMetadanych } from "../lib/oferta";
 
 const FRONTEND = "https://e-kancelaria.app";
 const SIGNUP_TTL_MS = 24 * 60 * 60 * 1000; // 24h
@@ -60,201 +62,305 @@ async function verifyWorkerSignature(request: Request, body: string, env: Env): 
   return mismatch === 0;
 }
 
-export async function handleWebhook(request: Request, env: Env): Promise<Response> {
-  // Pobierz body jako tekst do weryfikacji podpisu
-  const rawBody = await request.text();
+type Obiekt = Record<string, unknown>;
 
-  // Weryfikacja HMAC podpisu
+interface SesjaCheckout {
+  id: string;
+  payment_status?: string;
+  payment_intent?: string | null;
+  amount_total?: number | null;
+  customer_email?: string | null;
+  customer_details?: { email?: string | null } | null;
+  metadata?: Record<string, string> | null;
+}
+
+function json(o: unknown, status = 200): Response {
+  return new Response(JSON.stringify(o), { status, headers: { "Content-Type": "application/json" } });
+}
+
+function tekst(v: unknown): string | null {
+  return typeof v === "string" && v ? v : null;
+}
+
+export async function handleWebhook(request: Request, env: Env): Promise<Response> {
+  const rawBody = await request.text();
   if (!await verifyWorkerSignature(request, rawBody, env)) {
     return new Response("Nieautoryzowany dostęp", { status: 401 });
   }
 
-  let body: {
-    type: string;
-    data: {
-      object: {
-        id: string;
-        customer_email?: string;
-        customer_details?: { email?: string };
-        metadata?: {
-          caseId?: string;
-          planId?: string;
-          newsletterOptIn?: string; // "true" / "false"
-        };
-      };
-    };
-  };
-
+  let zdarzenie: { id?: string; type?: string; data?: { object?: Obiekt } };
   try {
-    body = JSON.parse(rawBody) as typeof body;
+    zdarzenie = JSON.parse(rawBody) as typeof zdarzenie;
   } catch {
     return new Response("Nieprawidłowy JSON", { status: 400 });
   }
+  const typ = zdarzenie.type ?? "";
+  const obiekt = zdarzenie.data?.object ?? {};
 
-  // Obsługujemy tylko checkout.session.completed
-  if (body.type !== "checkout.session.completed") {
-    return new Response("ok");
+  // Ponowna dostawa tego samego zdarzenia Stripe nie powtarza skutków.
+  const idZdarzenia = tekst(zdarzenie.id);
+  if (idZdarzenia) {
+    const byl = await env.DB.prepare("SELECT 1 FROM stripe_zdarzenia WHERE id = ?").bind(idZdarzenia).first();
+    if (byl) return json({ ok: true, powtorka: true });
   }
 
-  const session = body.data.object;
-  const caseId = session.metadata?.caseId;
-  const planId = session.metadata?.planId || "basic";
-  const newsletterOptIn = session.metadata?.newsletterOptIn === "true";
-  const email = (session.customer_email || session.customer_details?.email || "").trim().toLowerCase();
-
-  if (!caseId) {
-    return new Response("Brak caseId w metadata", { status: 400 });
+  let odpowiedz: Response;
+  let sprawaId: string | null = null;
+  switch (typ) {
+    case "checkout.session.completed":
+    case "checkout.session.async_payment_succeeded": {
+      const wynik = await obsluzSesje(obiekt as unknown as SesjaCheckout, env);
+      odpowiedz = wynik.odpowiedz;
+      sprawaId = wynik.sprawaId;
+      break;
+    }
+    case "checkout.session.async_payment_failed":
+      sprawaId = await platnoscNieudana(obiekt as unknown as SesjaCheckout, env);
+      odpowiedz = json({ ok: true });
+      break;
+    case "charge.refunded":
+      sprawaId = await obsluzZwrot(obiekt, env);
+      odpowiedz = json({ ok: true });
+      break;
+    case "charge.dispute.created":
+    case "charge.dispute.closed":
+      sprawaId = await obsluzSpor(typ, obiekt, env);
+      odpowiedz = json({ ok: true });
+      break;
+    case "ekancelaria.kwota_niezgodna":
+      await alertOperatora(env, "Kwota płatności niezgodna z cennikiem — analiza nie ruszyła", obiekt);
+      odpowiedz = json({ ok: true });
+      break;
+    default:
+      return json({ ok: true, obsluzone: false });
   }
 
-  // Stripe i trasa Next ponawiaja zdarzenie. Powtorka tej samej sesji nie moze
-  // drugi raz liczyc analizy, licznika zakupow ani wysylac maili.
-  const zapisana = await env.DB
-    .prepare("SELECT stripe_session_id FROM cases WHERE id = ?")
-    .bind(caseId)
-    .first<{ stripe_session_id: string | null }>();
-  if (zapisana?.stripe_session_id && zapisana.stripe_session_id === session.id) {
-    return new Response("ok");
+  if (idZdarzenia && odpowiedz.ok && sprawaId) {
+    await env.DB.prepare(
+      "INSERT OR IGNORE INTO stripe_zdarzenia (id, typ, sprawa_id, created_at) VALUES (?, ?, ?, ?)"
+    ).bind(idZdarzenia, typ, sprawaId, Date.now()).run();
   }
+  return odpowiedz;
+}
 
+async function obsluzSesje(
+  sesja: SesjaCheckout,
+  env: Env,
+): Promise<{ odpowiedz: Response; sprawaId: string | null }> {
+  const caseId = sesja.metadata?.caseId;
+  if (!caseId) return { odpowiedz: new Response("Brak caseId w metadata", { status: 400 }), sprawaId: null };
+  const planId = sesja.metadata?.planId;
+  if (!planDozwolony(planId)) {
+    return { odpowiedz: new Response("Nieznany pakiet", { status: 400 }), sprawaId: caseId };
+  }
+  const dodatki = dodatkiZMetadanych(sesja.metadata?.addons);
   const now = Date.now();
 
-  // ─── Upsert user po emailu ────────────────────────────────────────────
+  // Płatność z opóźnionym rozliczeniem: sesja zostaje przypięta do sprawy, analiza
+  // rusza dopiero po checkout.session.async_payment_succeeded.
+  if (sesja.payment_status !== "paid") {
+    await env.DB.prepare(
+      `UPDATE cases SET stripe_session_id = ?, stripe_payment_intent = ?, platnosc = 'oczekuje',
+              platnosc_at = ?, updated_at = ?
+       WHERE id = ? AND status = 'pending'
+         AND (stripe_session_id IS NULL OR stripe_session_id = '' OR stripe_session_id = ?)`
+    ).bind(sesja.id, tekst(sesja.payment_intent), now, now, caseId, sesja.id).run();
+    return { odpowiedz: json({ ok: true, oczekuje: true }), sprawaId: caseId };
+  }
+
+  // Jedno atomowe przejście pending → paid. Druga dostawa, druga sesja tej samej
+  // sprawy i sprawa już opłacona dają changes = 0 i nie uruchamiają analizy.
+  const zmiana = await env.DB.prepare(
+    `UPDATE cases SET stripe_session_id = ?, stripe_payment_intent = COALESCE(?, stripe_payment_intent),
+            plan = ?, addons = ?, status = 'paid', platnosc = 'oplacona', platnosc_at = ?, updated_at = ?
+     WHERE id = ? AND status = 'pending'
+       AND (stripe_session_id IS NULL OR stripe_session_id = '' OR stripe_session_id = ?)`
+  ).bind(sesja.id, tekst(sesja.payment_intent), planId, JSON.stringify(dodatki), now, now, caseId, sesja.id).run();
+
+  if ((zmiana.meta?.changes ?? 0) === 0) {
+    const zapisana = await env.DB
+      .prepare("SELECT stripe_session_id, status FROM cases WHERE id = ?")
+      .bind(caseId)
+      .first<{ stripe_session_id: string | null; status: string }>();
+    if (zapisana?.stripe_session_id !== sesja.id) {
+      await alertOperatora(env, "Płatność bez analizy — sprawa nieznana albo już opłacona (zwrot?)", {
+        sprawa: caseId,
+        sesja: sesja.id,
+        payment_intent: sesja.payment_intent ?? "",
+        kwota_gr: sesja.amount_total ?? "",
+        stan_sprawy: zapisana?.status ?? "brak sprawy",
+        sesja_zapisana: zapisana?.stripe_session_id ?? "",
+      });
+    }
+    return { odpowiedz: json({ ok: true, pominiete: true }), sprawaId: caseId };
+  }
+
+  const email = (sesja.customer_email || sesja.customer_details?.email || "").trim().toLowerCase();
+  const newsletterOptIn = sesja.metadata?.newsletterOptIn === "true";
   let userId: string | null = null;
   let isNewUser = false;
 
   if (email) {
-    // Abandonment recovery — oznacz wpis jako 'recovered' (idempotent, brak-not-error)
     void markRecovered(env, email);
+    const nowyId = crypto.randomUUID();
+    const wstawiony = await env.DB.prepare(
+      `INSERT INTO users (id, email, email_verified_at, terms_accepted_at, newsletter_opt_in_at,
+                          paid_cases_count, last_active_at, created_at)
+       VALUES (?, ?, NULL, ?, ?, 0, ?, ?)
+       ON CONFLICT(email) DO NOTHING`
+    ).bind(nowyId, email, now, newsletterOptIn ? now : null, now, now).run();
+    isNewUser = (wstawiony.meta?.changes ?? 0) > 0;
+    const konto = await env.DB.prepare("SELECT id FROM users WHERE email = ?").bind(email).first<{ id: string }>();
+    userId = konto?.id ?? null;
 
-    const existing = await env.DB
-      .prepare("SELECT id FROM users WHERE email = ?")
-      .bind(email)
-      .first<{ id: string }>();
-
-    if (existing) {
-      userId = existing.id;
-    } else {
-      userId = crypto.randomUUID();
-      isNewUser = true;
-      await env.DB
-        .prepare(
-          `INSERT INTO users (id, email, email_verified_at, terms_accepted_at, newsletter_opt_in_at,
-                              paid_cases_count, last_active_at, created_at)
-           VALUES (?, ?, NULL, ?, ?, 0, ?, ?)`
-        )
-        .bind(
-          userId,
-          email,
-          now, // terms_accepted_at (checkout flow wymaga akceptacji)
-          newsletterOptIn ? now : null,
-          now,
-          now,
-        )
-        .run();
+    if (userId && !isNewUser && newsletterOptIn) {
+      await env.DB.prepare(
+        `UPDATE users SET newsletter_opt_in_at = COALESCE(newsletter_opt_in_at, ?),
+                         newsletter_unsubscribed_at = NULL, last_active_at = ?
+         WHERE id = ?`
+      ).bind(now, now, userId).run();
     }
-
-    // Jeśli istniejący user ale zaznaczył newsletter — i nie ma active opt-in — zapisz
-    if (!isNewUser && newsletterOptIn) {
-      await env.DB
-        .prepare(
-          `UPDATE users SET newsletter_opt_in_at = COALESCE(newsletter_opt_in_at, ?),
-                           newsletter_unsubscribed_at = NULL, last_active_at = ?
-           WHERE id = ?`
-        )
-        .bind(now, now, userId)
-        .run();
-    } else {
-      await env.DB
-        .prepare("UPDATE users SET last_active_at = ? WHERE id = ?")
-        .bind(now, userId)
-        .run();
+    if (userId) {
+      await env.DB.batch([
+        env.DB.prepare(
+          "UPDATE users SET paid_cases_count = paid_cases_count + 1, last_active_at = ? WHERE id = ?"
+        ).bind(now, userId),
+        env.DB.prepare("UPDATE cases SET user_id = COALESCE(user_id, ?) WHERE id = ?").bind(userId, caseId),
+      ]);
     }
   }
 
-  // ─── Powiąż sprawę i zwiększ licznik ──────────────────────────────────
-  await env.DB.prepare(
-    "UPDATE cases SET stripe_session_id = ?, plan = ?, status = 'paid', user_id = COALESCE(user_id, ?), updated_at = ? WHERE id = ?"
-  ).bind(session.id, planId, userId, now, caseId).run();
-
-  let newPaidCount = 0;
-  if (userId) {
-    await env.DB
-      .prepare("UPDATE users SET paid_cases_count = paid_cases_count + 1 WHERE id = ?")
-      .bind(userId)
-      .run();
-    const fresh = await env.DB
-      .prepare("SELECT paid_cases_count FROM users WHERE id = ?")
-      .bind(userId)
-      .first<{ paid_cases_count: number }>();
-    newPaidCount = fresh?.paid_cases_count ?? 0;
-  }
-
-  // ─── Uruchom analizę asynchronicznie ──────────────────────────────────
   env.ctx.waitUntil(analyzeCase(caseId, env));
+  env.ctx.waitUntil(wyslijPoZakupie(env, {
+    caseId, email, userId, isNewUser, newsletterOptIn, planId, kwotaGr: sesja.amount_total ?? null, now,
+  }));
+  return { odpowiedz: json({ ok: true }), sprawaId: caseId };
+}
 
-  // ─── Wyślij emaile (nie blokuj analizy) ───────────────────────────────
-  env.ctx.waitUntil((async () => {
-    if (!email) return;
+async function wyslijPoZakupie(env: Env, d: {
+  caseId: string; email: string; userId: string | null; isNewUser: boolean;
+  newsletterOptIn: boolean; planId: string; kwotaGr: number | null; now: number;
+}): Promise<void> {
+  if (!d.email) return;
+  try {
+    const sprawa = await env.DB
+      .prepare("SELECT access_token, zgody_at, zgody_wersja FROM cases WHERE id = ?")
+      .bind(d.caseId)
+      .first<{ access_token: string | null; zgody_at: number | null; zgody_wersja: string | null }>();
+    const linkWyniku = `${FRONTEND}/wynik/${d.caseId}${sprawa?.access_token ? `?token=${encodeURIComponent(sprawa.access_token)}` : ""}`;
+    const tpl = templatePotwierdzenieZamowienia(d.email, {
+      sprawaId: d.caseId,
+      plan: d.planId,
+      kwotaGr: d.kwotaGr,
+      zgodyAt: sprawa?.zgody_at ?? null,
+      wersjaDokumentow: sprawa?.zgody_wersja ?? null,
+      linkWyniku,
+    });
+    await wyslijPoczte(env, "potwierdzenie-zamowienia", { to: d.email, subject: tpl.subject, html: tpl.html });
+  } catch (err) {
+    console.error("Potwierdzenie zamówienia nieudane:", err);
+  }
 
-    // Signup / login link dla nowego usera
-    if (isNewUser) {
-      try {
-        const { plaintext, hash } = await createMagicToken();
-        await env.DB
-          .prepare(
-            "INSERT INTO magic_links (token_hash, email, user_id, purpose, metadata, expires_at, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)"
-          )
-          .bind(
-            hash,
-            email,
-            userId,
-            "signup-verify",
-            JSON.stringify({ terms_accepted: true, newsletter_opt_in: newsletterOptIn }),
-            now + SIGNUP_TTL_MS,
-            now,
-          )
-          .run();
-        const verifyUrl = `${FRONTEND}/potwierdz-email?token=${plaintext}&purpose=signup-verify`;
-        const tpl = templateSignupVerify(email, verifyUrl);
-        await wyslijPoczte(env, "signup-verify", { to: email, subject: tpl.subject, html: tpl.html });
-      } catch (err) {
-        console.error("Signup email failed:", err);
-      }
-    } else if (userId) {
-      // Istniejący user — wyślij info o nowej sprawie (login link jako zachęta do panelu)
-      try {
-        const { plaintext, hash } = await createMagicToken();
-        await env.DB
-          .prepare(
-            "INSERT INTO magic_links (token_hash, email, user_id, purpose, metadata, expires_at, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)"
-          )
-          .bind(hash, email, userId, "login", "{}", now + 30 * 60 * 1000, now)
-          .run();
-        const loginUrl = `${FRONTEND}/potwierdz-email?token=${plaintext}&purpose=login`;
-        const tpl = templateLoginLink(email, loginUrl);
-        await wyslijPoczte(env, "login", { to: email, subject: tpl.subject, html: tpl.html });
-      } catch (err) {
-        console.error("Login email failed:", err);
-      }
+  if (d.isNewUser && d.userId) {
+    try {
+      const { plaintext, hash } = await createMagicToken();
+      await env.DB.prepare(
+        "INSERT INTO magic_links (token_hash, email, user_id, purpose, metadata, expires_at, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)"
+      ).bind(
+        hash, d.email, d.userId, "signup-verify",
+        JSON.stringify({ terms_accepted: true, newsletter_opt_in: d.newsletterOptIn }),
+        d.now + SIGNUP_TTL_MS, d.now,
+      ).run();
+      const verifyUrl = `${FRONTEND}/potwierdz-email?token=${plaintext}&purpose=signup-verify`;
+      const tpl = templateSignupVerify(d.email, verifyUrl);
+      await wyslijPoczte(env, "signup-verify", { to: d.email, subject: tpl.subject, html: tpl.html });
+    } catch (err) {
+      console.error("Signup email failed:", err);
     }
+  }
 
-    // Welcome newslettera — tylko przy opt-in
-    if (newsletterOptIn && userId) {
-      const unsubUrl = `${FRONTEND}/wypisz?u=${userId}`;
-      const tpl = templateNewsletterWelcome(email, unsubUrl);
-      try {
-        await wyslijPoczte(env, "newsletter-powitanie", {
-          to: email,
-          subject: tpl.subject,
-          html: tpl.html,
-          headers: { "List-Unsubscribe": `<${unsubUrl}>` },
-        });
-      } catch (err) {
-        console.error("Newsletter welcome failed:", err);
-      }
+  if (d.newsletterOptIn && d.userId) {
+    const unsubUrl = `${FRONTEND}/wypisz?u=${d.userId}`;
+    const tpl = templateNewsletterWelcome(d.email, unsubUrl);
+    try {
+      await wyslijPoczte(env, "newsletter-powitanie", {
+        to: d.email,
+        subject: tpl.subject,
+        html: tpl.html,
+        headers: { "List-Unsubscribe": `<${unsubUrl}>` },
+      });
+    } catch (err) {
+      console.error("Newsletter welcome failed:", err);
     }
+  }
+}
 
-  })());
+async function platnoscNieudana(sesja: SesjaCheckout, env: Env): Promise<string | null> {
+  const caseId = sesja.metadata?.caseId ?? null;
+  if (!caseId) return null;
+  await env.DB.prepare(
+    `UPDATE cases SET platnosc = 'nieudana', platnosc_at = ?, updated_at = ?
+     WHERE id = ? AND stripe_session_id = ? AND status = 'pending'`
+  ).bind(Date.now(), Date.now(), caseId, sesja.id).run();
+  return caseId;
+}
 
-  return new Response("ok");
+async function sprawaPlatnosci(
+  env: Env,
+  metadane: unknown,
+  paymentIntent: string | null,
+): Promise<{ id: string; status: string; email: string } | null> {
+  const caseId = tekst((metadane as Record<string, unknown> | null)?.caseId);
+  if (caseId) {
+    const w = await env.DB.prepare("SELECT id, status, email FROM cases WHERE id = ?")
+      .bind(caseId).first<{ id: string; status: string; email: string }>();
+    if (w) return w;
+  }
+  if (paymentIntent) {
+    return await env.DB.prepare("SELECT id, status, email FROM cases WHERE stripe_payment_intent = ?")
+      .bind(paymentIntent).first<{ id: string; status: string; email: string }>();
+  }
+  return null;
+}
+
+async function obsluzZwrot(charge: Obiekt, env: Env): Promise<string | null> {
+  const sprawa = await sprawaPlatnosci(env, charge.metadata, tekst(charge.payment_intent));
+  if (!sprawa) return null;
+  const kwota = Number(charge.amount ?? 0);
+  const zwrocono = Number(charge.amount_refunded ?? 0);
+  const pelny = charge.refunded === true || (kwota > 0 && zwrocono >= kwota);
+  const now = Date.now();
+  await env.DB.prepare(
+    `UPDATE cases SET platnosc = ?, platnosc_at = ?, updated_at = ?,
+            status = CASE WHEN ? = 1 AND status IN ('pending', 'paid') THEN 'refunded' ELSE status END
+     WHERE id = ?`
+  ).bind(pelny ? "zwrocona" : "zwrocona_czesciowo", now, now, pelny ? 1 : 0, sprawa.id).run();
+  await alertOperatora(env, pelny ? "Zwrot płatności (pełny)" : "Zwrot płatności (częściowy)", {
+    sprawa: sprawa.id,
+    stan_analizy: sprawa.status,
+    charge: charge.id ?? "",
+    kwota_gr: kwota,
+    zwrocono_gr: zwrocono,
+  });
+  return sprawa.id;
+}
+
+async function obsluzSpor(typ: string, spor: Obiekt, env: Env): Promise<string | null> {
+  const sprawa = await sprawaPlatnosci(env, spor.metadata, tekst(spor.payment_intent));
+  if (!sprawa) return null;
+  const stan = typ === "charge.dispute.created"
+    ? "spor"
+    : spor.status === "won" ? "spor_wygrany" : spor.status === "lost" ? "spor_przegrany" : "spor";
+  const now = Date.now();
+  await env.DB.prepare("UPDATE cases SET platnosc = ?, platnosc_at = ?, updated_at = ? WHERE id = ?")
+    .bind(stan, now, now, sprawa.id).run();
+  await alertOperatora(env, typ === "charge.dispute.created" ? "Spór płatności (chargeback) otwarty" : "Spór płatności zamknięty", {
+    sprawa: sprawa.id,
+    spor: spor.id ?? "",
+    status_sporu: spor.status ?? "",
+    powod: spor.reason ?? "",
+    kwota_gr: spor.amount ?? "",
+    termin_odpowiedzi: (spor.evidence_details as Obiekt | undefined)?.due_by ?? "",
+  });
+  return sprawa.id;
 }

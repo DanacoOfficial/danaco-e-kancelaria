@@ -17,6 +17,7 @@ import FreePreview from "@/components/form/FreePreview";
 import { trackFunnel } from "@/lib/analytics";
 import { odciskUrzadzenia } from "@/lib/odcisk";
 import { questions as questionsData, subtypes, categories } from "@/data/categories";
+import { ZGODY_POCZATKOWE, zgodyKompletne, zgodyDoZapisu, type ZgodyFormularza } from "@/lib/zgody";
 
 const WORKER_URL = process.env.NEXT_PUBLIC_WORKER_URL || "https://api.e-kancelaria.app";
 const FORM_STORAGE_KEY = "lexai_form_state_v1";
@@ -34,7 +35,7 @@ interface PersistedFormState {
   subtypeId?: string | null;
   answers?: Record<string, string>;
   email?: string;
-  consents?: { owu: boolean; regulamin: boolean; rodo: boolean; newsletter: boolean };
+  consents?: Partial<ZgodyFormularza>;
   cartPlanId?: string;
   savedAt?: number;
 }
@@ -143,7 +144,7 @@ function ZgloszeniePage() {
   const [answers, setAnswers] = useState<Record<string, string>>(persisted?.answers ?? {});
   const [files, setFiles] = useState<UploadedFile[]>([]);
   const [email, setEmail] = useState(persisted?.email ?? "");
-  const [consents, setConsents] = useState(persisted?.consents ?? { owu: false, regulamin: false, rodo: false, newsletter: false });
+  const [consents, setConsents] = useState<ZgodyFormularza>({ ...ZGODY_POCZATKOWE, ...persisted?.consents });
   const [cart, setCart] = useState<CartState>({
     planId: persisted?.cartPlanId ?? initialPlanId,
     addons: [],
@@ -205,12 +206,11 @@ function ZgloszeniePage() {
     return () => window.removeEventListener("beforeunload", handleBeforeUnload);
   }, [step, categoryId, answers, email, files.length]);
 
-  // ─── Abandonment recovery ─────────────────────────────────────────────
-  // Jeśli klient podał email ale nie ukończył checkout w 60s, wyślij webhook
-  // do Worker — pozwala wysłać follow-up po 24h (cron w Worker).
+  // ─── Przypomnienie o porzuconym zgłoszeniu ────────────────────────────
+  // Tylko po zaznaczeniu zgody na przypomnienie; Worker wysyła je raz, po dobie.
   useEffect(() => {
     const emailValid = /^[^\s@]+@[^\s@]+\.[a-zA-Z]{2,63}$/.test(email);
-    if (!emailValid || step >= TOTAL_STEPS - 1) return;
+    if (!emailValid || !consents.przypomnienie || step >= TOTAL_STEPS - 1) return;
 
     const timer = setTimeout(() => {
       void fetch(`${WORKER_URL}/abandonment/register`, {
@@ -222,14 +222,13 @@ function ZgloszeniePage() {
           categoryId,
           subtypeId,
           planId: cart.planId,
-          caseId,
-          firstSeenAt: Date.now(),
+          zgoda: true,
         }),
       }).catch(() => { /* swallow — best-effort */ });
     }, ABANDONMENT_TIMEOUT_MS);
 
     return () => clearTimeout(timer);
-  }, [email, step, categoryId, subtypeId, cart.planId, caseId]);
+  }, [email, step, categoryId, subtypeId, cart.planId, consents.przypomnienie]);
 
   const currentQuestions = useMemo(() => {
     if (!subtypeId) return questionsData._default || [];
@@ -265,8 +264,7 @@ function ZgloszeniePage() {
       }
       case 1: {
         const emailOk = /^[^\s@]+@[^\s@]+\.[a-zA-Z]{2,63}$/.test(email) && email.length <= 254;
-        const consentsOk = consents.owu && consents.regulamin && consents.rodo;
-        return emailOk && consentsOk;
+        return emailOk && zgodyKompletne(consents);
       }
       case 2:
         return true;
@@ -316,6 +314,7 @@ function ZgloszeniePage() {
           plan: cart.planId,
           addons: cart.addons,
           fingerprint,
+          zgody: zgodyDoZapisu(consents),
         }),
       });
       const data = await res.json().catch(() => ({})) as { caseId?: string; accessToken?: string; error?: string; kod?: string };
@@ -396,7 +395,7 @@ function ZgloszeniePage() {
           category: categoryId,
           amount: cart.totalAmount,
           planId: cart.planId,
-          planName: `${cart.planId}${cart.addons.length ? " + " + cart.addons.join(", ") : ""}`,
+          addons: cart.addons,
           caseId: id,
           newsletterOptIn: consents.newsletter,
         }),

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createHmac } from "crypto";
 import { verifyStripeSignature } from "@/lib/stripe-signature";
-import { BASE_PLANS, PREMIUM_PLAN } from "@/data/plans";
+import { BASE_PLANS, PREMIUM_PLAN, ADDONS } from "@/data/plans";
 
 export const runtime = "nodejs";
 
@@ -46,6 +46,28 @@ async function przekazDoWorkera(ladunek: string, typ: string): Promise<boolean> 
   return false;
 }
 
+// Zdarzenia, które zmieniają stan sprawy. Endpoint w panelu Stripe musi je subskrybować.
+const ZAKUP = ["checkout.session.completed", "checkout.session.async_payment_succeeded"];
+const PLATNOSC = [
+  "checkout.session.async_payment_failed",
+  "charge.refunded",
+  "charge.dispute.created",
+  "charge.dispute.closed",
+];
+
+function kwotaCennika(planId: string | undefined, addons: string | undefined): number | null {
+  const pakiet = [...BASE_PLANS, PREMIUM_PLAN].find((p) => p.id === planId);
+  if (!pakiet) return null;
+  const dodatki = (addons ?? "").split(",").map((d) => d.trim()).filter(Boolean);
+  let suma = pakiet.price;
+  for (const id of dodatki) {
+    const dodatek = ADDONS.find((a) => a.id === id);
+    if (!dodatek || !pakiet.addonsAllowed.includes(id)) return null;
+    suma += dodatek.price;
+  }
+  return suma * 100;
+}
+
 export async function POST(request: NextRequest) {
   const body = await request.text();
   const sig = request.headers.get("stripe-signature");
@@ -54,135 +76,77 @@ export async function POST(request: NextRequest) {
   if (!sig) {
     return NextResponse.json({ error: "Brak nagłówka stripe-signature" }, { status: 400 });
   }
-
   if (!secret) {
     return NextResponse.json({ error: "Brak konfiguracji STRIPE_WEBHOOK_SECRET" }, { status: 500 });
   }
-
   if (!verifyStripeSignature(body, sig, secret)) {
     return NextResponse.json({ error: "Nieprawidłowy podpis" }, { status: 400 });
   }
 
-  let event: { type: string; data: { object: Record<string, unknown> } };
+  let event: { id?: string; type: string; data: { object: Record<string, unknown> } };
   try {
     event = JSON.parse(body);
   } catch {
     return NextResponse.json({ error: "Nieprawidłowy JSON" }, { status: 400 });
   }
 
-  // Zdarzenie zakupu pakietu — po nim rusza analiza sprawy, więc nieudane
-  // przekazanie musi skończyć się kodem 5xx (Stripe ponawia przez trzy doby).
-  const ZAKUP = "checkout.session.completed";
-  // Cykl życia subskrypcji (§ 8): utworzenie, odnowienie, wygaśnięcie,
-  // nieudana płatność, rezygnacja i koniec okresu bezpłatnego. Do 07.09.2026
-  // te zdarzenia odpadały na białej liście i ginęły bez śladu — Stripe dostawał
-  // `handled: false`, a stan konta nigdy się nie zmieniał.
-  const SUBSKRYPCJA = [
-    "customer.subscription.created",
-    "customer.subscription.updated",
-    "customer.subscription.deleted",
-    "customer.subscription.trial_will_end",
-    "invoice.payment_succeeded",
-    "invoice.payment_failed",
-    "invoice.paid",
-  ];
+  if (PLATNOSC.includes(event.type)) {
+    // Konto Stripe jest wspólne z innymi serwisami; Worker sam rozpozna, czy zwrot
+    // albo spór dotyczy sprawy e-kancelarii. Nieudane przekazanie → 502 i ponowienie.
+    const przekazane = await przekazDoWorkera(body, event.type);
+    if (!przekazane) {
+      return NextResponse.json({ error: "Nie przekazano do systemu analiz" }, { status: 502 });
+    }
+    return NextResponse.json({ received: true });
+  }
 
-  if (event.type !== ZAKUP && !SUBSKRYPCJA.includes(event.type)) {
+  if (!ZAKUP.includes(event.type)) {
     return NextResponse.json({ received: true, handled: false });
   }
 
-  if (SUBSKRYPCJA.includes(event.type)) {
-    // Zdarzenia subskrypcji przekazujemy tym samym podpisanym kanałem, ale
-    // nieudane przekazanie kończymy kodem 200: subskrypcja nie blokuje żadnej
-    // pracy w toku, a lawina ponowień Stripe zajęłaby kanał zakupu pakietu.
-    const przekazane = await przekazDoWorkera(body, event.type);
-    return NextResponse.json({ received: true, handled: przekazane, typ: event.type });
+  const sesja = event.data.object as {
+    id?: string;
+    amount_total?: number;
+    payment_status?: string;
+    payment_intent?: string | null;
+    metadata?: { planId?: string; caseId?: string; addons?: string };
+  };
+  // Sesja bez sprawy pochodzi z innego serwisu na wspólnym koncie — 200, bez ponowień.
+  if (!sesja.metadata?.caseId) {
+    return NextResponse.json({ received: true, handled: false, powod: "obca_sesja" });
   }
 
-  if (event.type === "checkout.session.completed") {
-    // Podpis dowodzi nadawcy, nie kwoty — ostatnia kontrola ceny przed analizą.
-    const sesja = event.data.object as {
-      id?: string;
-      amount_total?: number;
-      metadata?: { planId?: string; caseId?: string };
-    };
-    // Konto Stripe jest wspólne z danaco-lex.pl i danaco-nexus.pl, więc ten adres
-    // dostaje też ich zakupy. Sesja bez sprawy nie jest nasza — 200, bez ponowień.
-    if (!sesja.metadata?.caseId) {
-      return NextResponse.json({ received: true, handled: false, powod: "obca_sesja" });
-    }
-    const planId = sesja.metadata?.planId;
-    const pakiet = [...BASE_PLANS, PREMIUM_PLAN].find((p) => p.id === planId);
-
-    if (!pakiet) {
-      console.error(
-        `Webhook: nieznany pakiet w metadanych — planId=${planId}, sesja=${sesja.id}, sprawa=${sesja.metadata?.caseId}`
-      );
-      return NextResponse.json({ error: "Nieznany pakiet" }, { status: 400 });
-    }
-
-    const oczekiwanaKwota = pakiet.price * 100;
-    if (sesja.amount_total !== oczekiwanaKwota) {
-      console.error(
-        `Webhook: kwota niezgodna z cennikiem — pakiet ${pakiet.id}, zaplacono ${sesja.amount_total}, oczekiwano ${oczekiwanaKwota}, sesja=${sesja.id}, sprawa=${sesja.metadata?.caseId}`
-      );
-      return NextResponse.json({ error: "Kwota niezgodna z cennikiem" }, { status: 409 });
-    }
-
-    // Przekaż do LexAI Worker z shared secret (z timeout i retry)
-    const workerSecret = process.env.WORKER_SECRET;
-    if (!workerSecret) {
-      console.error("WORKER_SECRET is not configured");
-      return NextResponse.json({ error: "Brak konfiguracji WORKER_SECRET" }, { status: 500 });
-    }
-    const workerUrl = process.env.WORKER_URL || "https://api.e-kancelaria.app";
-
-    const MAX_RETRIES = 3;
-    const TIMEOUT_MS = 10_000;
-    let przekazano = false;
-
-    for (let attempt = 1; attempt <= MAX_RETRIES; attempt++) {
-      try {
-        const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), TIMEOUT_MS);
-
-        const payload = JSON.stringify(event);
-        const timestamp = Math.floor(Date.now() / 1000).toString();
-        const signature = createHmac("sha256", workerSecret)
-          .update(`${timestamp}.${payload}`, "utf8")
-          .digest("hex");
-
-        const res = await fetch(`${workerUrl}/webhook`, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "X-Worker-Timestamp": timestamp,
-            "X-Worker-Signature": signature,
-          },
-          body: payload,
-          signal: controller.signal,
-        });
-        clearTimeout(timeoutId);
-
-        if (res.ok) { przekazano = true; break; }
-        console.error(`Worker webhook error (attempt ${attempt}/${MAX_RETRIES}):`, res.status);
-      } catch (err) {
-        console.error(`Worker webhook fetch error (attempt ${attempt}/${MAX_RETRIES}):`, err);
-      }
-
-      if (attempt < MAX_RETRIES) {
-        await new Promise((r) => setTimeout(r, attempt * 1000));
-      }
-    }
-
-    // Odpowiedz 200 po nieudanym przekazaniu konczyla sprawe: Stripe nie ponawial,
-    // a sprawa zostawala w 'pending' bez analizy — tak powstalo piec zawieszonych
-    // zgloszen. Przy 5xx Stripe ponawia zdarzenie przez trzy doby.
-    if (!przekazano) {
-      console.error(`Webhook: nie przekazano do Workera — sesja=${sesja.id}, sprawa=${sesja.metadata?.caseId}`);
-      return NextResponse.json({ error: "Nie przekazano do systemu analiz" }, { status: 502 });
-    }
+  // Podpis dowodzi nadawcy, nie kwoty — ostatnia kontrola ceny przed analizą.
+  const oczekiwanaKwota = kwotaCennika(sesja.metadata.planId, sesja.metadata.addons);
+  if (oczekiwanaKwota === null || sesja.amount_total !== oczekiwanaKwota) {
+    console.error(
+      `Webhook: kwota albo pakiet niezgodne z cennikiem — planId=${sesja.metadata.planId}, zaplacono ${sesja.amount_total}, oczekiwano ${oczekiwanaKwota}, sesja=${sesja.id}, sprawa=${sesja.metadata.caseId}`
+    );
+    // Ponowienia Stripe niczego tu nie naprawią; obsługa dostaje alert i decyduje o zwrocie.
+    const alert = JSON.stringify({
+      type: "ekancelaria.kwota_niezgodna",
+      data: {
+        object: {
+          sprawa: sesja.metadata.caseId,
+          sesja: sesja.id ?? "",
+          payment_intent: sesja.payment_intent ?? "",
+          pakiet: sesja.metadata.planId ?? "",
+          dodatki: sesja.metadata.addons ?? "",
+          zaplacono_gr: sesja.amount_total ?? "",
+          oczekiwano_gr: oczekiwanaKwota ?? "nieznany pakiet",
+        },
+      },
+    });
+    await przekazDoWorkera(alert, "ekancelaria.kwota_niezgodna");
+    return NextResponse.json({ received: true, handled: false, powod: "kwota_niezgodna" });
   }
 
+  // Odpowiedź 200 po nieudanym przekazaniu kończyła sprawę: Stripe nie ponawiał,
+  // a sprawa zostawała w 'pending' bez analizy. Przy 5xx Stripe ponawia przez trzy doby.
+  const przekazano = await przekazDoWorkera(body, event.type);
+  if (!przekazano) {
+    console.error(`Webhook: nie przekazano do Workera — sesja=${sesja.id}, sprawa=${sesja.metadata.caseId}`);
+    return NextResponse.json({ error: "Nie przekazano do systemu analiz" }, { status: 502 });
+  }
   return NextResponse.json({ received: true });
 }

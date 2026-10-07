@@ -1,0 +1,111 @@
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { NextRequest } from "next/server";
+import { POST } from "./route";
+import { generateStripeSignatureForTest } from "@/lib/stripe-signature";
+
+const SEKRET = "whsec_test_etap3";
+const SPRAWA = "6f1c2a8e-3b4d-4c5e-9f60-718293a4b5c6";
+
+function zadanie(zdarzenie: unknown): NextRequest {
+  const cialo = JSON.stringify(zdarzenie);
+  return new NextRequest("https://e-kancelaria.app/api/stripe/webhook", {
+    method: "POST",
+    body: cialo,
+    headers: { "stripe-signature": generateStripeSignatureForTest(cialo, SEKRET) },
+  });
+}
+
+function sesja(nadpisz: Record<string, unknown> = {}) {
+  return {
+    id: "evt_1",
+    type: "checkout.session.completed",
+    data: {
+      object: {
+        id: "cs_test_1",
+        amount_total: 14900,
+        payment_status: "paid",
+        metadata: { caseId: SPRAWA, planId: "basic" },
+        ...nadpisz,
+      },
+    },
+  };
+}
+
+describe("webhook Stripe → Worker", () => {
+  const fetchMock = vi.fn();
+
+  beforeEach(() => {
+    process.env.STRIPE_WEBHOOK_SECRET = SEKRET;
+    process.env.WORKER_SECRET = "sekret-workera-test";
+    fetchMock.mockReset();
+    fetchMock.mockResolvedValue(new Response("ok", { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("opłacona sesja z poprawną kwotą trafia do Workera", async () => {
+    const res = await POST(zadanie(sesja()));
+    expect(res.status).toBe(200);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const [adres, opcje] = fetchMock.mock.calls[0];
+    expect(String(adres)).toMatch(/\/webhook$/);
+    expect(JSON.parse(opcje.body).type).toBe("checkout.session.completed");
+  });
+
+  it("płatność z opóźnionym rozliczeniem przechodzi do Workera (decyduje payment_status)", async () => {
+    const zdarzenie = { ...sesja(), type: "checkout.session.async_payment_succeeded" };
+    const res = await POST(zadanie(zdarzenie));
+    expect(res.status).toBe(200);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("kwota niezgodna z cennikiem: 200 bez ponowień i alert zamiast analizy", async () => {
+    const res = await POST(zadanie(sesja({ amount_total: 100 })));
+    expect(res.status).toBe(200);
+    const d = await res.json();
+    expect(d.powod).toBe("kwota_niezgodna");
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body).type).toBe("ekancelaria.kwota_niezgodna");
+  });
+
+  it("dodatek spoza cennika jest traktowany jak niezgodna kwota", async () => {
+    const res = await POST(zadanie(sesja({ metadata: { caseId: SPRAWA, planId: "basic", addons: "lex-boost-plus" } })));
+    expect((await res.json()).powod).toBe("kwota_niezgodna");
+  });
+
+  it("sesja innego serwisu (bez caseId) nie trafia do Workera", async () => {
+    const res = await POST(zadanie(sesja({ metadata: {} })));
+    expect((await res.json()).powod).toBe("obca_sesja");
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("zwrot i spór są przekazywane do Workera", async () => {
+    for (const typ of ["charge.refunded", "charge.dispute.created", "charge.dispute.closed", "checkout.session.async_payment_failed"]) {
+      fetchMock.mockClear();
+      const res = await POST(zadanie({ id: "evt_x", type: typ, data: { object: { id: "ch_1" } } }));
+      expect(res.status).toBe(200);
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+    }
+  });
+
+  it("zdarzenie nieobsługiwane nie trafia do Workera", async () => {
+    const res = await POST(zadanie({ id: "evt_y", type: "customer.subscription.updated", data: { object: {} } }));
+    expect((await res.json()).handled).toBe(false);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("stary podpis (odtworzone zdarzenie) jest odrzucany", async () => {
+    const cialo = JSON.stringify(sesja());
+    const stary = generateStripeSignatureForTest(cialo, SEKRET, Math.floor(Date.now() / 1000) - 3600);
+    const res = await POST(new NextRequest("https://e-kancelaria.app/api/stripe/webhook", {
+      method: "POST",
+      body: cialo,
+      headers: { "stripe-signature": stary },
+    }));
+    expect(res.status).toBe(400);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+});

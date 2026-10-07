@@ -14,6 +14,7 @@ import {
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import PrzepisyPoradnika from "@/components/seo/PrzepisyPoradnika";
+import ZastrzezeniePrawne from "@/components/ZastrzezeniePrawne";
 import { breadcrumbSchema } from "@/lib/schema";
 import SekcjaFaq from "@/components/seo/SekcjaFaq";
 
@@ -22,13 +23,13 @@ import SekcjaFaq from "@/components/seo/SekcjaFaq";
 export const metadata: Metadata = {
   title: "Mandat za prędkość — przyjąć czy odmówić?",
   description:
-    "Mandat za prędkość 2026 — kiedy odmówić, kiedy przyjąć. Taryfikator, punkty karne, sprawa w sądzie. Poznaj obowiązujące prawo i podejmij świadomą decyzję.",
+    "Mandat za prędkość 2026 — kiedy odmówić, kiedy przyjąć. Zasady nakładania mandatu, punkty karne, sprawa w sądzie. Poznaj obowiązujące prawo i podejmij świadomą decyzję.",
   keywords: [
     "mandat za przekroczenie prędkości",
     "przyjąć mandat czy nie",
     "odmowa przyjęcia mandatu",
     "mandat punkty karne",
-    "taryfikator mandatów 2026",
+    "taryfikator mandatów",
     "sprzeciw od mandatu",
     "kiedy odmówić mandatu",
   ],
@@ -38,7 +39,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Mandat za prędkość — przyjąć czy odmówić?",
     description:
-      "Kiedy odmówić mandatu, kiedy przyjąć. Taryfikator, punkty karne, sprawa w sądzie. Poznaj obowiązujące prawo.",
+      "Kiedy odmówić mandatu, kiedy przyjąć. Zasady mandatu, punkty karne, sprawa w sądzie. Poznaj obowiązujące prawo.",
     url: "https://e-kancelaria.app/porady/mandat-za-przekroczenie-predkosci",
     siteName: "e-kancelaria.app",
     locale: "pl_PL",
@@ -67,7 +68,7 @@ const articleSchema = {
   "@type": "Article",
   headline: "Mandat za prędkość — przyjąć czy odmówić? Kiedy tak, kiedy nie",
   description:
-    "Mandat za prędkość 2026 — kiedy odmówić, kiedy przyjąć. Taryfikator, punkty karne, sprawa w sądzie.",
+    "Mandat za prędkość 2026 — kiedy odmówić, kiedy przyjąć. Zasady mandatu, punkty karne, sprawa w sądzie.",
   datePublished: "2026-04-22T00:00:00+02:00",
   dateModified: dataStrony("/porady/mandat-za-przekroczenie-predkosci"),
   author: {
@@ -108,7 +109,7 @@ const faqSchema = {
       name: "Czy mogę odmówić przyjęcia mandatu?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Tak. Zgodnie z art. 97 § 2 Kodeksu postępowania w sprawach o wykroczenia możesz odmówić przyjęcia mandatu — wtedy policjant kieruje wniosek o ukaranie do sądu. Odmowa nie jest wykroczeniem i nie pogarsza Twojej sytuacji — wręcz odwrotnie, daje możliwość obrony przed sądem.",
+        text: "Tak. Zgodnie z art. 97 § 2 Kodeksu postępowania w sprawach o wykroczenia sprawca wykroczenia może odmówić przyjęcia mandatu karnego, a funkcjonariusz jest obowiązany poinformować go o tym prawie i o skutkach odmowy (art. 97 § 3). W razie odmowy organ, którego funkcjonariusz nałożył grzywnę, występuje do sądu z wnioskiem o ukaranie (art. 99). Odmowa nie jest wykroczeniem, ale oznacza rozpoznanie sprawy przez sąd, który wymierza karę w granicach ustawowego zagrożenia i w razie skazania obciąża opłatą oraz wydatkami postępowania — daje to możliwość obrony przed sądem, lecz wiąże się z ryzykiem.",
       },
     },
     {
@@ -116,7 +117,7 @@ const faqSchema = {
       name: "Ile wynosi mandat za przekroczenie prędkości w 2026 r.?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Zgodnie z taryfikatorem: przekroczenie do 10 km/h — 50 zł, 11-15 km/h — 100 zł, 16-20 km/h — 200 zł, 21-25 km/h — 300 zł, 26-30 km/h — 400 zł, 31-40 km/h — 800 zł (1600 zł przy recydywie), 41-50 km/h — 1000 zł (2000 zł recydywa), 51-60 km/h — 1500 zł (3000 zł recydywa), 61-70 km/h — 2000 zł (4000 zł recydywa), powyżej 71 km/h — 2500 zł (5000 zł recydywa).",
+        text: "Konkretne stawki mandatu karnego za poszczególne przekroczenia prędkości określa załącznik do rozporządzenia w sprawie wysokości grzywien nakładanych w drodze mandatów karnych za wybrane rodzaje wykroczeń — sprawdź jego aktualne brzmienie. Z ustaw wynika natomiast, że: za niestosowanie się do ograniczenia prędkości grozi grzywna (art. 92a § 1 Kodeksu wykroczeń), a gdy kierujący pojazdem mechanicznym przekroczył ograniczenie o ponad 30 km/h — grzywna nie niższa niż 800 zł (art. 92a § 2 KW); grzywnę wymierza się co do zasady w wysokości od 20 do 5000 zł, a za wykroczenie z art. 92a § 2 KW — do 30 000 zł (art. 24 § 1 i 1a KW); w postępowaniu mandatowym za wykroczenia z rozdziału XI KW można nałożyć grzywnę do 5000 zł, a w razie zbiegu wykroczeń (art. 9 § 1 KW) — do 6000 zł (art. 96 § 1ad Kodeksu postępowania w sprawach o wykroczenia); mandatem karnym nie nakłada się grzywny za wykroczenia, za które należałoby orzec środek karny (art. 96 § 2 tej ustawy). Przy ponownym popełnieniu tego samego wykroczenia z art. 92a § 2 KW w ciągu 2 lat od ostatniego prawomocnego ukarania grzywna nie może być niższa niż dwukrotność dolnej granicy ustawowego zagrożenia (art. 38 § 2 KW).",
       },
     },
     {
@@ -124,7 +125,7 @@ const faqSchema = {
       name: "Ile punktów karnych za przekroczenie prędkości?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Do 10 km/h — 1 punkt, 11-15 km/h — 2 pkt, 16-20 km/h — 3 pkt, 21-25 km/h — 5 pkt, 26-30 km/h — 7 pkt, 31-40 km/h — 9 pkt, 41-50 km/h — 11 pkt, 51 km/h i więcej — 13-15 pkt. Skumulowanie 24 punktów (dla kierowców z prawem jazdy ponad 1 rok) skutkuje zatrzymaniem prawa jazdy.",
+        text: "Liczbę punktów przypisaną do konkretnego naruszenia sprawdź w aktualnym wykazie naruszeń (załącznik nr 1 do rozporządzenia w sprawie ewidencji kierujących pojazdami naruszających przepisy ruchu drogowego). Z ustawy o kierujących pojazdach wynika, że: naruszeniu odpowiada liczba punktów w skali od 1 do 15 (art. 98 ust. 2); punkty otrzymuje się z dniem uprawomocnienia się mandatu karnego albo wyroku (art. 98 ust. 1); przy jednoczesnym popełnieniu kilku naruszeń punkty sumuje się, jednak nie więcej niż 15 (art. 98 ust. 3); po przekroczeniu liczby 24 punktów kierowca ma obowiązek poddać się badaniu psychologicznemu i ukończyć kurs reedukacyjny (art. 98a ust. 2 pkt 1 i ust. 3 pkt 1), a ponowne przekroczenie tego limitu w ciągu 5 lat od doręczenia informacji o obowiązku kursu skutkuje cofnięciem uprawnień do kierowania (art. 103 ust. 1 pkt 2). W okresie 1 roku od pierwszego wydania prawa jazdy policjant zatrzymuje prawo jazdy po przekroczeniu liczby 20 punktów (art. 135 ust. 1 pkt 1 lit. d Prawa o ruchu drogowym).",
       },
     },
     {
@@ -132,7 +133,7 @@ const faqSchema = {
       name: "Kiedy warto odmówić przyjęcia mandatu?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Gdy: (1) nie masz pewności, czy prędkość naprawdę została przekroczona, (2) pomiar był wątpliwy (brak kalibracji, duża odległość, pojazd o podobnym wyglądzie), (3) zagrożenie utraty prawa jazdy (zbliżanie się do 24 punktów), (4) zarzut mógłby być niesłuszny (np. wykroczenie nie zostało popełnione przez Ciebie, tylko przez inną osobę prowadzącą). Sąd ma możliwość uznać czyn za mniejszej wagi (art. 39 KW) i odstąpić od ukarania.",
+        text: "Decyzja zależy od okoliczności. Odmowa ma sens zwłaszcza, gdy: (1) nie masz pewności, czy prędkość naprawdę została przekroczona, (2) pomiar budzi wątpliwości (np. wątpliwości co do sprawności urządzenia, duża odległość, pojazd o podobnym wyglądzie), (3) zbliżasz się do limitu punktów karnych, (4) wykroczenie mogła popełnić inna osoba prowadząca pojazd. Pamiętaj, że przed sądem możliwa jest zarówno obrona, jak i wyższa grzywna oraz koszty. W wypadkach zasługujących na szczególne uwzględnienie sąd może zastosować nadzwyczajne złagodzenie kary albo odstąpić od jej wymierzenia (art. 39 § 1 KW), a kto działa w celu uchylenia bezpośredniego niebezpieczeństwa grożącego dobru chronionemu prawem, w granicach art. 16 § 1 KW nie popełnia wykroczenia.",
       },
     },
     {
@@ -140,7 +141,7 @@ const faqSchema = {
       name: "Co jeśli mandat wystawił fotoradar?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Mandat z fotoradaru wysyłany jest pocztą. Masz 7 dni od odbioru na oświadczenie — przyjmujesz mandat albo wskazujesz osobę, która prowadziła pojazd w momencie wykroczenia (art. 96 § 3 KW). Brak oświadczenia = wykroczenie zagrożone grzywną do 8000 zł. Zawsze odpowiedz, nawet jeśli odmawiasz przyjęcia mandatu.",
+        text: "Jeżeli wykroczenie utrwalono urządzeniem rejestrującym, a sprawcy nie zastano na miejscu, można nałożyć grzywnę mandatem zaocznym, o ile nie zachodzi wątpliwość co do osoby sprawcy (art. 97 § 1 pkt 3 oraz art. 98 § 1 pkt 3 i § 4 Kodeksu postępowania w sprawach o wykroczenia). Mandat zaoczny powinien wskazywać organ, na rzecz którego w terminie 14 dni można uiścić grzywnę, i staje się prawomocny z chwilą uiszczenia grzywny w tym terminie (art. 98 § 5). W razie odmowy przyjęcia mandatu albo nieuiszczenia grzywny w terminie organ występuje do sądu z wnioskiem o ukaranie (art. 99). Właściciel lub posiadacz pojazdu jest obowiązany wskazać na żądanie uprawnionego organu, komu powierzył pojazd do kierowania lub używania w oznaczonym czasie, chyba że pojazd został użyty wbrew jego woli i wiedzy przez nieznaną osobę, czemu nie mógł zapobiec (art. 78 ust. 4 Prawa o ruchu drogowym). Kto wbrew obowiązkowi nie wskaże, komu powierzył pojazd, popełnia wykroczenie z art. 96 § 3 Kodeksu wykroczeń — w postępowaniu mandatowym można za nie nałożyć grzywnę do 8000 zł (art. 96 § 1d Kodeksu postępowania w sprawach o wykroczenia), a w sprawie rozpoznawanej przez sąd grzywna może wynieść do 30 000 zł (art. 24 § 1a Kodeksu wykroczeń). Odpowiedz na wezwanie w wyznaczonym terminie, nawet jeśli odmawiasz przyjęcia mandatu.",
       },
     },
   ],
@@ -236,8 +237,8 @@ export default function MandatPrzekroczeniePredkosciPage() {
                 className="text-lg md:text-xl leading-relaxed max-w-2xl"
                 style={{ color: "var(--color-text-light-secondary)" }}
               >
-                Masz 2 minuty na decyzję. Po akceptacji mandatu — brak odwołania. Po odmowie —
-                sprawa trafia do sądu, gdzie masz szanse na obronę. Poznaj obowiązujące
+                Decyzję podejmujesz na miejscu. Po przyjęciu mandatu — co do zasady brak odwołania.
+                Po odmowie — sprawa trafia do sądu, gdzie możesz się bronić. Poznaj obowiązujące
                 prawo i podejmij świadomą decyzję.
               </p>
             </div>
@@ -268,9 +269,9 @@ export default function MandatPrzekroczeniePredkosciPage() {
                 <ul className="space-y-2 text-sm text-[var(--color-text-secondary)]">
                   <li>✓ Sprawa kończy się od razu</li>
                   <li>✓ Brak kosztów sądowych</li>
-                  <li>✗ Brak możliwości odwołania</li>
-                  <li>✗ Punkty karne nakładane natychmiast</li>
-                  <li>✗ Grzywna płatna w 7 dni</li>
+                  <li>✗ Brak zwykłego odwołania (uchylenie tylko w wyjątkowych przypadkach)</li>
+                  <li>✗ Punkty karne z dniem uprawomocnienia się mandatu</li>
+                  <li>✗ Grzywna płatna w terminie wskazanym w mandacie (przy mandacie kredytowanym — 7 dni)</li>
                 </ul>
               </div>
               <div className="rounded-[var(--radius-card)] border border-[var(--color-brand-primary)] p-6">
@@ -280,46 +281,104 @@ export default function MandatPrzekroczeniePredkosciPage() {
                 <h3 className="text-xl font-bold mb-3">Odmawiasz przyjęcia</h3>
                 <ul className="space-y-2 text-sm text-[var(--color-text-secondary)]">
                   <li>✓ Możliwość obrony przed sądem</li>
-                  <li>✓ Sąd może odstąpić od ukarania</li>
+                  <li>✓ W wypadkach zasługujących na szczególne uwzględnienie sąd może złagodzić karę lub odstąpić od jej wymierzenia</li>
                   <li>✓ Punkty karne tylko po prawomocnym wyroku</li>
                   <li>✓ Możliwość zakwestionowania pomiaru</li>
-                  <li>✗ Ryzyko wyższej kary + koszty sądowe przy przegranej</li>
+                  <li>✗ Ryzyko wyższej kary oraz opłaty i wydatków postępowania przy skazaniu</li>
                 </ul>
               </div>
             </div>
 
             <h2 id="taryfikator" className="text-2xl md:text-3xl font-bold mt-14 mb-5 font-display">
-              Taryfikator 2026 — mandat i punkty
+              Mandat i punkty karne — co wynika z przepisów
             </h2>
-            <div className="overflow-hidden rounded-[var(--radius-card)] border border-[var(--color-border-subtle)]">
-              <table className="w-full text-sm">
-                <thead className="bg-[var(--color-bg-card)]">
-                  <tr>
-                    <th className="text-left px-5 py-3 font-semibold">Przekroczenie</th>
-                    <th className="text-right px-5 py-3 font-semibold">Mandat</th>
-                    <th className="text-right px-5 py-3 font-semibold">Recydywa</th>
-                    <th className="text-right px-5 py-3 font-semibold">Punkty</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[var(--color-border-subtle)]">
-                  <tr><td className="px-5 py-3">do 10 km/h</td><td className="px-5 py-3 text-right">50 zł</td><td className="px-5 py-3 text-right">—</td><td className="px-5 py-3 text-right">1</td></tr>
-                  <tr><td className="px-5 py-3">11-15 km/h</td><td className="px-5 py-3 text-right">100 zł</td><td className="px-5 py-3 text-right">—</td><td className="px-5 py-3 text-right">2</td></tr>
-                  <tr><td className="px-5 py-3">16-20 km/h</td><td className="px-5 py-3 text-right">200 zł</td><td className="px-5 py-3 text-right">—</td><td className="px-5 py-3 text-right">3</td></tr>
-                  <tr><td className="px-5 py-3">21-25 km/h</td><td className="px-5 py-3 text-right">300 zł</td><td className="px-5 py-3 text-right">—</td><td className="px-5 py-3 text-right">5</td></tr>
-                  <tr><td className="px-5 py-3">26-30 km/h</td><td className="px-5 py-3 text-right">400 zł</td><td className="px-5 py-3 text-right">—</td><td className="px-5 py-3 text-right">7</td></tr>
-                  <tr><td className="px-5 py-3">31-40 km/h</td><td className="px-5 py-3 text-right">800 zł</td><td className="px-5 py-3 text-right">1 600 zł</td><td className="px-5 py-3 text-right">9</td></tr>
-                  <tr><td className="px-5 py-3">41-50 km/h</td><td className="px-5 py-3 text-right">1 000 zł</td><td className="px-5 py-3 text-right">2 000 zł</td><td className="px-5 py-3 text-right">11</td></tr>
-                  <tr><td className="px-5 py-3">51-60 km/h</td><td className="px-5 py-3 text-right">1 500 zł</td><td className="px-5 py-3 text-right">3 000 zł</td><td className="px-5 py-3 text-right">13</td></tr>
-                  <tr><td className="px-5 py-3">61-70 km/h</td><td className="px-5 py-3 text-right">2 000 zł</td><td className="px-5 py-3 text-right">4 000 zł</td><td className="px-5 py-3 text-right">14</td></tr>
-                  <tr className="bg-[var(--color-bg-card)]"><td className="px-5 py-3 font-semibold">71+ km/h</td><td className="px-5 py-3 text-right font-semibold">2 500 zł</td><td className="px-5 py-3 text-right font-semibold">5 000 zł</td><td className="px-5 py-3 text-right font-semibold">15</td></tr>
-                </tbody>
-              </table>
-            </div>
-            <p className="mt-4 text-sm text-[var(--color-text-secondary)]">
-              Recydywa dotyczy powtórnego popełnienia wykroczenia w ciągu 2 lat. Suma 24 punktów
-              (dla kierowcy z prawem jazdy ponad 1 rok) lub 20 punktów (młody kierowca)
-              skutkuje zatrzymaniem prawa jazdy.
+            <p className="mb-4">
+              Konkretne stawki grzywien w mandacie karnym za poszczególne wykroczenia określa
+              załącznik do rozporządzenia w sprawie wysokości grzywien nakładanych w drodze
+              mandatów karnych za wybrane rodzaje wykroczeń — sprawdź jego aktualne brzmienie
+              przed podjęciem decyzji. Z ustaw wynikają natomiast następujące zasady.
             </p>
+            <ul className="space-y-3 mb-6">
+              <li className="flex gap-3">
+                <CheckCircle2 size={20} className="text-[var(--color-brand-primary)] shrink-0 mt-1" />
+                <div>
+                  <strong>Przekroczenie prędkości.</strong> Za niestosowanie się do ograniczenia
+                  prędkości grozi grzywna (art. 92a § 1 Kodeksu wykroczeń, dalej KW). Gdy
+                  kierujący pojazdem mechanicznym przekroczył ograniczenie o ponad 30 km/h,
+                  grzywna nie może być niższa niż 800 zł (art. 92a § 2 KW).
+                </div>
+              </li>
+              <li className="flex gap-3">
+                <CheckCircle2 size={20} className="text-[var(--color-brand-primary)] shrink-0 mt-1" />
+                <div>
+                  <strong>Widełki grzywny.</strong> Grzywnę wymierza się co do zasady w wysokości
+                  od 20 do 5000 zł (art. 24 § 1 KW), a za wykroczenie z art. 92a § 2 KW — do
+                  30 000 zł (art. 24 § 1a KW). Przy wymierzaniu grzywny bierze się pod uwagę m.in.
+                  dochody sprawcy, jego warunki osobiste i rodzinne, stosunki majątkowe
+                  i możliwości zarobkowe (art. 24 § 3 KW).
+                </div>
+              </li>
+              <li className="flex gap-3">
+                <CheckCircle2 size={20} className="text-[var(--color-brand-primary)] shrink-0 mt-1" />
+                <div>
+                  <strong>Limit w mandacie.</strong> W postępowaniu mandatowym za wykroczenia
+                  z rozdziału XI KW można nałożyć grzywnę do 5000 zł, a w razie zbiegu wykroczeń
+                  (art. 9 § 1 KW) — do 6000 zł (art. 96 § 1ad Kodeksu postępowania w sprawach
+                  o wykroczenia, dalej KPW). Mandatem karnym nie nakłada się grzywny za
+                  wykroczenia, za które należałoby orzec środek karny (art. 96 § 2 KPW).
+                </div>
+              </li>
+              <li className="flex gap-3">
+                <CheckCircle2 size={20} className="text-[var(--color-brand-primary)] shrink-0 mt-1" />
+                <div>
+                  <strong>Powtórne wykroczenie.</strong> Kierującemu pojazdem mechanicznym
+                  ukaranemu za wykroczenie z art. 92a § 2 KW, który w ciągu 2 lat od ostatniego
+                  prawomocnego ukarania popełnia to samo wykroczenie, wymierza się grzywnę nie
+                  niższą niż dwukrotność dolnej granicy ustawowego zagrożenia, czyli co najmniej
+                  1600 zł (art. 38 § 2 KW).
+                </div>
+              </li>
+              <li className="flex gap-3">
+                <CheckCircle2 size={20} className="text-[var(--color-brand-primary)] shrink-0 mt-1" />
+                <div>
+                  <strong>Zatrzymanie prawa jazdy.</strong> Kierującemu, który przekroczył
+                  dozwoloną prędkość o więcej niż 50 km/h na obszarze zabudowanym, policjant
+                  zatrzymuje prawo jazdy za pokwitowaniem (art. 135 ust. 1 pkt 2 lit. a Prawa
+                  o ruchu drogowym), a starosta wydaje decyzję o zatrzymaniu prawa jazdy na
+                  3 miesiące (art. 102 ust. 1 pkt 4 i ust. 1c ustawy o kierujących pojazdami).
+                  Przepisów tych nie stosuje się, jeżeli kierujący działał w celu uchylenia
+                  bezpośredniego niebezpieczeństwa grożącego dobru chronionemu prawem, którego nie
+                  można było uniknąć inaczej, a poświęcone dobro przedstawiało wartość niższą od
+                  dobra ratowanego (art. 135 ust. 3 Prawa o ruchu drogowym; art. 102 ust. 1aa
+                  ustawy o kierujących pojazdach).
+                </div>
+              </li>
+              <li className="flex gap-3">
+                <CheckCircle2 size={20} className="text-[var(--color-brand-primary)] shrink-0 mt-1" />
+                <div>
+                  <strong>Punkty karne.</strong> Naruszeniu odpowiada liczba punktów w skali od
+                  1 do 15 (art. 98 ust. 2 ustawy o kierujących pojazdach); punkty otrzymuje się
+                  z dniem uprawomocnienia się mandatu karnego albo wyroku (ust. 1), a przy
+                  jednoczesnym popełnieniu kilku naruszeń sumuje się je, jednak nie więcej niż 15
+                  (ust. 3). Liczbę punktów przypisaną do konkretnego naruszenia sprawdź
+                  w aktualnym wykazie naruszeń (załącznik nr 1 do rozporządzenia w sprawie
+                  ewidencji kierujących pojazdami naruszających przepisy ruchu drogowego).
+                </div>
+              </li>
+              <li className="flex gap-3">
+                <CheckCircle2 size={20} className="text-[var(--color-brand-primary)] shrink-0 mt-1" />
+                <div>
+                  <strong>Limity punktów.</strong> Po przekroczeniu liczby 24 punktów kierowca ma
+                  obowiązek poddać się badaniu psychologicznemu i ukończyć kurs reedukacyjny
+                  (art. 98a ust. 2 pkt 1 i ust. 3 pkt 1 ustawy o kierujących pojazdami); ponowne
+                  przekroczenie tego limitu w ciągu 5 lat od doręczenia informacji o obowiązku
+                  kursu skutkuje cofnięciem uprawnień do kierowania (art. 103 ust. 1 pkt 2).
+                  W okresie 1 roku od pierwszego wydania prawa jazdy policjant zatrzymuje prawo
+                  jazdy po przekroczeniu liczby 20 punktów (art. 135 ust. 1 pkt 1 lit. d Prawa
+                  o ruchu drogowym).
+                </div>
+              </li>
+            </ul>
 
             <h2 id="kiedy-odmowic" className="text-2xl md:text-3xl font-bold mt-14 mb-5 font-display">
               Kiedy warto odmówić mandatu
@@ -328,38 +387,49 @@ export default function MandatPrzekroczeniePredkosciPage() {
               <li className="flex gap-3">
                 <CheckCircle2 size={20} className="text-[var(--color-brand-primary)] shrink-0 mt-1" />
                 <div>
-                  <strong>Gdy masz już dużo punktów karnych</strong> — lepiej walczyć w sądzie
-                  niż stracić prawo jazdy.
+                  <strong>Gdy zbliżasz się do limitu punktów karnych</strong> — punkty otrzymuje
+                  się z dniem uprawomocnienia się mandatu albo wyroku (art. 98 ust. 1 ustawy
+                  o kierujących pojazdach), więc odmowa przyjęcia mandatu odsuwa wpis punktów do
+                  czasu prawomocnego rozstrzygnięcia sprawy; po przekroczeniu 24 punktów kierowca
+                  ma obowiązek poddać się badaniu psychologicznemu i ukończyć kurs reedukacyjny
+                  (art. 98a ustawy o kierujących pojazdach).
                 </div>
               </li>
               <li className="flex gap-3">
                 <CheckCircle2 size={20} className="text-[var(--color-brand-primary)] shrink-0 mt-1" />
                 <div>
-                  <strong>Gdy kwota mandatu jest wysoka (800 zł +)</strong> — koszt obrony
-                  prawnej zwraca się, a sąd może znacząco obniżyć karę.
+                  <strong>Gdy grozi wysoka grzywna</strong> — np. przy przekroczeniu ograniczenia
+                  prędkości o ponad 30 km/h grzywna nie może być niższa niż 800 zł (art. 92a § 2
+                  KW). Wysokość grzywny ustala sąd w granicach ustawowego zagrożenia, biorąc pod
+                  uwagę m.in. dochody sprawcy, jego warunki osobiste i rodzinne oraz możliwości
+                  zarobkowe (art. 24 § 3 KW); w wypadkach zasługujących na szczególne uwzględnienie
+                  możliwe jest nadzwyczajne złagodzenie kary (art. 39 § 1 KW).
                 </div>
               </li>
               <li className="flex gap-3">
                 <CheckCircle2 size={20} className="text-[var(--color-brand-primary)] shrink-0 mt-1" />
                 <div>
-                  <strong>Gdy pomiar jest wątpliwy</strong> — brak aktualnej legalizacji
-                  radaru, duża odległość, pojazdy obok siebie, światło słoneczne zakłócające
-                  pomiar.
+                  <strong>Gdy pomiar jest wątpliwy</strong> — np. wątpliwości co do sprawności
+                  urządzenia, duża odległość, pojazdy obok siebie, warunki zakłócające pomiar.
                 </div>
               </li>
               <li className="flex gap-3">
                 <CheckCircle2 size={20} className="text-[var(--color-brand-primary)] shrink-0 mt-1" />
                 <div>
-                  <strong>Gdy wykroczenie popełnił ktoś inny</strong> — z fotoradaru można
-                  wskazać inną osobę prowadzącą pojazd.
+                  <strong>Gdy wykroczenie popełnił ktoś inny</strong> — właściciel lub posiadacz
+                  pojazdu jest obowiązany wskazać, komu powierzył pojazd (art. 78 ust. 4 Prawa
+                  o ruchu drogowym).
                 </div>
               </li>
               <li className="flex gap-3">
                 <CheckCircle2 size={20} className="text-[var(--color-brand-primary)] shrink-0 mt-1" />
                 <div>
                   <strong>Gdy była sytuacja wyższej konieczności</strong> — np. transport
-                  osoby do szpitala, stan zagrożenia życia. Sąd może uznać czyn za mniejszej
-                  wagi i odstąpić od ukarania (art. 39 KW).
+                  osoby do szpitala, stan zagrożenia życia. Nie popełnia wykroczenia, kto działa
+                  w celu uchylenia bezpośredniego niebezpieczeństwa grożącego dobru chronionemu
+                  prawem, jeżeli niebezpieczeństwa nie można inaczej uniknąć, a dobro poświęcone
+                  nie przedstawia wartości oczywiście większej niż dobro ratowane (art. 16 § 1 KW);
+                  przesłanki te trzeba jednak wykazać.
                 </div>
               </li>
             </ul>
@@ -376,37 +446,49 @@ export default function MandatPrzekroczeniePredkosciPage() {
                 <p className="font-semibold mb-2">Kiedy mandatu lepiej nie odmawiać</p>
                 <p className="text-base leading-relaxed">
                   Odmowa mandatu ma sens, gdy masz argumenty obrony. Jeśli pomiar był
-                  jednoznaczny, recydywy nie masz, kwota jest mała (do 300 zł) i nie grozisz
-                  utratą prawa jazdy — sąd prawdopodobnie utrzyma zarzut i dodatkowo obciąży
-                  Cię kosztami postępowania (ok. 100-200 zł). W takiej sytuacji przyjęcie
-                  mandatu to rozsądniejsza decyzja.
+                  jednoznaczny, nie masz recydywy, grzywna jest niewielka i nie grozi Ci utrata
+                  prawa jazdy — sąd może utrzymać zarzut i dodatkowo obciążyć Cię opłatą
+                  (w razie wymierzenia grzywny co do zasady 10% jej kwoty, nie mniej niż 30 zł —
+                  art. 3 ust. 1 w zw. z art. 21 pkt 2 ustawy o opłatach w sprawach karnych) oraz
+                  zryczałtowanymi wydatkami postępowania (art. 118 Kodeksu postępowania
+                  w sprawach o wykroczenia). W takiej sytuacji przyjęcie mandatu może być
+                  rozsądniejszą decyzją.
                 </p>
               </div>
             </div>
 
             <h2 id="mandat-z-poczty" className="text-2xl md:text-3xl font-bold mt-14 mb-5 font-display">
-              Mandat z fotoradaru — odpowiedź w 7 dni
+              Mandat z fotoradaru — pilnuj terminów
             </h2>
             <p className="mb-4">
-              Mandat wysłany pocztą wymaga <strong>odpowiedzi w 7 dni</strong> od odbioru.
-              Masz 3 opcje:
+              Jeżeli wykroczenie utrwalono urządzeniem rejestrującym, a sprawcy nie zastano
+              na miejscu, można nałożyć grzywnę <strong>mandatem zaocznym</strong> (art. 98 § 1
+              pkt 3 i § 4 Kodeksu postępowania w sprawach o wykroczenia). Masz 3 opcje:
             </p>
             <ol className="list-decimal ml-6 space-y-3 mb-6">
               <li>
-                <strong>Przyjąć mandat</strong> — wypełnić zwrotkę, wpłacić grzywnę w 7 dni.
+                <strong>Przyjąć mandat</strong> — uiścić grzywnę w terminie 14 dni wskazanym
+                w mandacie; mandat staje się prawomocny z chwilą uiszczenia grzywny w tym
+                terminie (art. 98 § 5 tej ustawy).
               </li>
               <li>
-                <strong>Odmówić przyjęcia</strong> — wtedy sprawa trafia do sądu.
+                <strong>Odmówić przyjęcia</strong> — w razie odmowy albo nieuiszczenia grzywny
+                w terminie organ występuje do sądu z wnioskiem o ukaranie (art. 99 tej ustawy).
               </li>
               <li>
-                <strong>Wskazać inną osobę prowadzącą</strong> — jeśli wykroczenie popełnił
-                ktoś inny (art. 96 § 3 KW). Wtedy mandat trafia do niej.
+                <strong>Wskazać, komu powierzono pojazd</strong> — jeśli wykroczenie popełnił
+                ktoś inny; obowiązek ten wynika z art. 78 ust. 4 Prawa o ruchu drogowym.
+                Wobec wskazanej osoby organ może wówczas podjąć dalsze czynności.
               </li>
             </ol>
             <p className="mb-6">
-              <strong>Brak reakcji = wykroczenie samo w sobie</strong> (art. 96 § 3 KW,
-              grzywna do 8000 zł). Nawet jeśli nie wiesz, kto prowadził, musisz na to
-              odpowiedzieć (z uzasadnieniem).
+              <strong>Brak wskazania, komu powierzono pojazd, to wykroczenie samo w sobie</strong>{" "}
+              (art. 96 § 3 KW) — w postępowaniu mandatowym można nałożyć grzywnę do 8000 zł
+              (art. 96 § 1d KPW), a w sprawie rozpoznawanej przez sąd grzywna może wynieść do
+              30 000 zł (art. 24 § 1a KW). Obowiązek nie dotyczy sytuacji, gdy pojazd został
+              użyty wbrew woli i wiedzy właściciela lub posiadacza przez nieznaną osobę, czemu
+              nie mógł on zapobiec (art. 78 ust. 4 Prawa o ruchu drogowym) — warto wtedy
+              odpowiedzieć na wezwanie w wyznaczonym terminie i wyjaśnić tę okoliczność.
             </p>
 
             {/* CTA */}
@@ -455,15 +537,14 @@ export default function MandatPrzekroczeniePredkosciPage() {
             </div>
 
             <p className="mt-12 text-xs text-[var(--color-text-muted)]">
-              Ostatnia aktualizacja: kwiecień 2026. Stawki taryfikatora zgodne z rozporządzeniem
-              Prezesa Rady Ministrów w sprawie wysokości grzywien nakładanych w drodze mandatów
-              karnych. Artykuł ma charakter informacyjny — nie stanowi porady prawnej.
-              e-kancelaria.app nie jest kancelarią adwokacką.
+              Ostatnia aktualizacja: kwiecień 2026. Artykuł ma charakter informacyjny — nie
+              stanowi porady prawnej. e-kancelaria.app nie jest kancelarią adwokacką.
             </p>
           </div>
         </article>
         <SekcjaFaq pytania={faqSchema.mainEntity} />
       </main>
+      <ZastrzezeniePrawne />
       <PrzepisyPoradnika slug="mandat-za-przekroczenie-predkosci" />
       <Footer />
     </>

@@ -112,10 +112,10 @@ const faqSchema = {
   mainEntity: [
     {
       "@type": "Question",
-      name: "Ile czasu mam na zgłoszenie szkody?",
+      name: "Po jakim czasie przedawnia się roszczenie o odszkodowanie?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Roszczenie o odszkodowanie przedawnia się po 3 latach od dnia, w którym poszkodowany dowiedział się o szkodzie i osobie odpowiedzialnej za jej naprawienie. Maksymalny termin to 10 lat od zdarzenia — lub 20 lat, jeśli szkoda wynikła z przestępstwa (np. wypadek spowodowany przez nietrzeźwego kierowcę).",
+        text: "Roszczenie o naprawienie szkody wyrządzonej czynem niedozwolonym przedawnia się z upływem 3 lat od dnia, w którym poszkodowany dowiedział się albo przy zachowaniu należytej staranności mógł się dowiedzieć o szkodzie i o osobie obowiązanej do jej naprawienia; termin ten nie może być dłuższy niż 10 lat od dnia zdarzenia (art. 442¹ § 1 KC). W razie szkody na osobie przedawnienie nie może skończyć się wcześniej niż z upływem 3 lat od dnia, w którym poszkodowany dowiedział się o szkodzie i o osobie obowiązanej do jej naprawienia (art. 442¹ § 3 KC). Jeżeli szkoda wynikła ze zbrodni lub występku, roszczenie przedawnia się z upływem 20 lat od dnia popełnienia przestępstwa, bez względu na to, kiedy poszkodowany dowiedział się o szkodzie (art. 442¹ § 2 KC). Roszczenie poszkodowanego wobec ubezpieczyciela OC przedawnia się w tym samym terminie (art. 819 § 3 KC), a zgłoszenie ubezpieczycielowi roszczenia lub zdarzenia przerywa bieg przedawnienia (art. 819 § 4 KC).",
       },
     },
     {
@@ -123,7 +123,7 @@ const faqSchema = {
       name: "Czy ubezpieczyciel może odmówić wypłaty?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Tak, ubezpieczyciel może odmówić wypłaty odszkodowania, ale musi dostarczyć pisemne uzasadnienie decyzji. Masz prawo do odwołania — najpierw do samego ubezpieczyciela (reklamacja), następnie do Rzecznika Finansowego, a ostatecznie do sądu powszechnego.",
+        text: "Tak, ale w razie niewypłacenia odszkodowania albo wypłaty w innej wysokości niż zgłoszona zakład ubezpieczeń informuje o tym na piśmie w terminie z art. 14 ust. 1 lub 2 ustawy o ubezpieczeniach obowiązkowych, wskazując okoliczności i podstawę prawną odmowy; pismo powinno zawierać pouczenie o możliwości dochodzenia roszczeń na drodze sądowej (art. 14 ust. 3). Możesz złożyć reklamację do ubezpieczyciela, wystąpić do Rzecznika Finansowego (po wyczerpaniu drogi reklamacyjnej) albo dochodzić roszczeń przed sądem, także bezpośrednio od zakładu ubezpieczeń (art. 19 ust. 1 tej ustawy).",
       },
     },
     {
@@ -131,7 +131,7 @@ const faqSchema = {
       name: "Czy warto odwoływać się od decyzji ubezpieczyciela?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Zdecydowanie tak. Statystyki pokazują, że odwołania od decyzji ubezpieczycieli przynoszą średnio 30–200% wyższe kwoty niż pierwsza propozycja. Ubezpieczyciele celowo zaniżają początkowe oferty, licząc na to, że poszkodowany nie będzie się odwoływał.",
+        text: "Warto sprawdzić, czy decyzja uwzględnia wszystkie składniki szkody. Naprawienie szkody obejmuje straty poniesione przez poszkodowanego oraz korzyści, które mógłby osiągnąć (art. 361 § 2 KC), a przy uszkodzeniu ciała lub wywołaniu rozstroju zdrowia — wszelkie wynikłe z tego powodu koszty (art. 444 § 1 KC); poszkodowany może też żądać zadośćuczynienia za doznaną krzywdę (art. 445 § 1 KC). Pierwsza propozycja ubezpieczyciela nie musi być ostateczna — jeżeli pomija część szkody, możesz złożyć reklamację z uzasadnieniem i dokumentami. Reklamację możesz złożyć samodzielnie; o dalszych krokach, np. pozwie, warto porozmawiać z prawnikiem.",
       },
     },
   ],
@@ -289,7 +289,7 @@ export default function OdszkodowanieZaWypadekPage() {
                 Ubezpieczyciel zaproponował Ci kwotę, która nie pokrywa nawet
                 kosztów leczenia?{" "}
                 <strong style={{ color: "var(--color-brand-gold)" }}>
-                  Pierwsza oferta to niemal zawsze minimum
+                  Pierwsza oferta nie musi być ostateczna
                 </strong>
                 . Dowiedz się, jakie świadczenia Ci przysługują i jak
                 skutecznie odwołać się od decyzji ubezpieczyciela.
@@ -329,8 +329,8 @@ export default function OdszkodowanieZaWypadekPage() {
                     Choć potocznie używa się tych pojęć zamiennie, mają one
                     zupełnie różne podstawy prawne i dotyczą innych kategorii
                     szkód. Zrozumienie tej różnicy jest kluczowe, ponieważ
-                    ubezpieczyciele często wypłacają tylko jedno świadczenie,
-                    pomijając drugie.
+                    bywa, że wypłacane jest tylko jedno świadczenie,
+                    a drugie jest pomijane.
                   </p>
                   <p
                     className="text-base leading-relaxed mb-4"
@@ -358,9 +358,11 @@ export default function OdszkodowanieZaWypadekPage() {
                     to rekompensata za krzywdę niemajątkową — ból, cierpienie
                     fizyczne i psychiczne, utratę zdolności do prowadzenia
                     normalnego życia, pogorszenie jakości życia, stres
-                    pourazowy, depresję. Zadośćuczynienie ma charakter
-                    jednorazowy i jest ustalane przez sąd lub ubezpieczyciela
-                    na podstawie indywidualnej oceny okoliczności sprawy —
+                    pourazowy, depresję. Sąd może przyznać poszkodowanemu
+                    odpowiednią sumę tytułem zadośćuczynienia pieniężnego za
+                    doznaną krzywdę (art. 445 § 1 KC); jej wysokość ustala sąd
+                    lub ubezpieczyciel na podstawie indywidualnej oceny
+                    okoliczności sprawy —
                     rodzaju obrażeń, czasu leczenia, trwałości uszczerbku na
                     zdrowiu oraz wpływu wypadku na codzienne funkcjonowanie.
                   </p>
@@ -374,8 +376,8 @@ export default function OdszkodowanieZaWypadekPage() {
                     </strong>
                     . Poszkodowany ma prawo domagać się zarówno odszkodowania
                     za poniesione koszty, jak i zadośćuczynienia za doznaną
-                    krzywdę. Ubezpieczyciele niejednokrotnie wypłacają jedynie
-                    odszkodowanie, pomijając zadośćuczynienie — lub odwrotnie.
+                    krzywdę. Zdarza się, że wypłacane jest jedynie
+                    odszkodowanie, bez zadośćuczynienia — lub odwrotnie.
                     Warto o tym wiedzieć i żądać obu świadczeń jednocześnie.
                   </p>
                 </section>
@@ -397,9 +399,9 @@ export default function OdszkodowanieZaWypadekPage() {
                   >
                     Zakres świadczeń, które możesz uzyskać po wypadku z
                     polisy OC sprawcy, jest znacznie szerszy, niż sugeruje
-                    pierwsza decyzja ubezpieczyciela. Poniżej pełna lista
-                    roszczeń wynikających z przepisów Kodeksu cywilnego
-                    (art. 444–449 KC) oraz ustawy o ubezpieczeniach
+                    pierwsza decyzja ubezpieczyciela. Poniżej przykładowe
+                    roszczenia wynikające z przepisów Kodeksu cywilnego
+                    (art. 444–446 KC) oraz ustawy o ubezpieczeniach
                     obowiązkowych.
                   </p>
 
@@ -407,35 +409,35 @@ export default function OdszkodowanieZaWypadekPage() {
                     {[
                       {
                         label: "Zwrot kosztów leczenia i rehabilitacji",
-                        desc: "Wizyty lekarskie, zabiegi, operacje, fizjoterapia, leki, sprzęt medyczny (kule, orteza, wózek inwalidzki). Dotyczy zarówno leczenia w ramach NFZ, jak i prywatnego — jeśli kolejki NFZ zagrażały zdrowiu.",
+                        desc: "Wizyty lekarskie, zabiegi, operacje, fizjoterapia, leki, sprzęt medyczny (kule, orteza, wózek inwalidzki). Przy uszkodzeniu ciała lub wywołaniu rozstroju zdrowia naprawienie szkody obejmuje wszelkie wynikłe z tego powodu koszty (art. 444 § 1 KC), a na żądanie poszkodowanego zobowiązany do naprawienia szkody powinien wyłożyć z góry sumę potrzebną na koszty leczenia. Zakres kosztów, także leczenia prywatnego, ocenia się według okoliczności sprawy.",
                       },
                       {
                         label: "Utracone dochody",
-                        desc: "Różnica między wynagrodzeniem, które poszkodowany otrzymywałby, gdyby nie doszło do wypadku, a faktycznie otrzymanym (zasiłek chorobowy, świadczenie rehabilitacyjne). Dotyczy także utraconych premii, nadgodzin i przychodów z działalności gospodarczej.",
+                        desc: "Różnica między wynagrodzeniem, które poszkodowany otrzymywałby, gdyby nie doszło do wypadku, a faktycznie otrzymanym (zasiłek chorobowy, świadczenie rehabilitacyjne). Dotyczy także utraconych premii, nadgodzin i przychodów z działalności gospodarczej — naprawienie szkody obejmuje korzyści, które poszkodowany mógłby osiągnąć, gdyby szkody mu nie wyrządzono (art. 361 § 2 KC).",
                       },
                       {
                         label: "Renta z tytułu niezdolności do pracy",
-                        desc: "Jeśli wypadek spowodował trwałą lub długotrwałą niezdolność do pracy — poszkodowany ma prawo do comiesięcznej renty wyrównawczej pokrywającej utracone zarobki. Renta może być przyznana do czasu odzyskania zdolności do pracy lub dożywotnio.",
+                        desc: "Jeżeli poszkodowany utracił całkowicie lub częściowo zdolność do pracy zarobkowej albo zwiększyły się jego potrzeby lub zmniejszyły widoki powodzenia na przyszłość, może żądać od zobowiązanego do naprawienia szkody odpowiedniej renty (art. 444 § 2 KC). Gdy w chwili wydania wyroku szkody nie da się dokładnie ustalić, sąd może przyznać rentę tymczasową (art. 444 § 3 KC).",
                       },
                       {
                         label: "Zniszczone mienie",
-                        desc: "Naprawa lub wymiana pojazdu, odzieży, elektroniki, bagażu i innych przedmiotów uszkodzonych w wypadku. Ubezpieczyciel powinien pokryć pełny koszt przywrócenia mienia do stanu sprzed zdarzenia.",
+                        desc: "Naprawa lub wymiana pojazdu, odzieży, elektroniki, bagażu i innych przedmiotów uszkodzonych w wypadku. Naprawienie szkody obejmuje straty, które poszkodowany poniósł (art. 361 § 2 KC), i następuje według wyboru poszkodowanego przez przywrócenie stanu poprzedniego albo zapłatę odpowiedniej sumy pieniężnej (art. 363 § 1 KC).",
                       },
                       {
                         label: "Koszty dojazdu do placówek medycznych",
-                        desc: "Przejazdy taksówką, własnym samochodem (stawka za kilometr) lub komunikacją publiczną na wizyty lekarskie, rehabilitację, badania kontrolne. Dotyczy zarówno poszkodowanego, jak i osób go odwiedzających w szpitalu.",
+                        desc: "Przejazdy taksówką, własnym samochodem (stawka za kilometr) lub komunikacją publiczną na wizyty lekarskie, rehabilitację, badania kontrolne. Jako koszty wynikłe z uszkodzenia ciała mogą być objęte odszkodowaniem (art. 444 § 1 KC), jeżeli są uzasadnione i udokumentowane.",
                       },
                       {
                         label: "Opieka osób trzecich",
-                        desc: "Jeśli poszkodowany wymagał pomocy w codziennych czynnościach (mycie, ubieranie, przygotowywanie posiłków, transport) — przysługuje ryczałtowe odszkodowanie za opiekę, nawet jeśli sprawowała ją rodzina nieodpłatnie.",
+                        desc: "Jeśli poszkodowany wymagał pomocy w codziennych czynnościach (mycie, ubieranie, przygotowywanie posiłków, transport) — koszty opieki mogą stanowić element odszkodowania (art. 444 § 1 KC); sposób ustalenia ich wysokości zależy od okoliczności sprawy.",
                       },
                       {
                         label: "Koszty pogrzebu i utracone utrzymanie",
-                        desc: "W przypadku śmierci bliskiego w wypadku — osoby uprawnione mogą żądać zwrotu kosztów pogrzebu, renty alimentacyjnej (art. 446 § 2 KC) oraz zadośćuczynienia za naruszenie dóbr osobistych (art. 446 § 4 KC).",
+                        desc: "W przypadku śmierci poszkodowanego wskutek uszkodzenia ciała lub wywołania rozstroju zdrowia — ten, kto poniósł koszty leczenia i pogrzebu, może żądać ich zwrotu (art. 446 § 1 KC); osoba, względem której na zmarłym ciążył ustawowy obowiązek alimentacyjny, może żądać renty (art. 446 § 2 KC); sąd może przyznać najbliższym członkom rodziny odszkodowanie za znaczne pogorszenie sytuacji życiowej (art. 446 § 3 KC) oraz odpowiednią sumę tytułem zadośćuczynienia za doznaną krzywdę (art. 446 § 4 KC).",
                       },
                       {
                         label: "Koszty adaptacji mieszkania lub pojazdu",
-                        desc: "Przy trwałym kalectwie — koszty dostosowania domu (podjazdy, uchwyty, poszerzenie drzwi) lub pojazdu do potrzeb osoby niepełnosprawnej stanowią element odszkodowania.",
+                        desc: "Przy trwałym kalectwie — koszty dostosowania domu (podjazdy, uchwyty, poszerzenie drzwi) lub pojazdu do potrzeb osoby niepełnosprawnej mogą stanowić element odszkodowania (art. 444 § 1 KC), jeżeli są uzasadnione.",
                       },
                     ].map((item, i) => (
                       <div
@@ -485,55 +487,69 @@ export default function OdszkodowanieZaWypadekPage() {
                     className="text-base leading-relaxed mb-4"
                     style={{ color: "var(--color-text-secondary)" }}
                   >
-                    Ubezpieczyciele to firmy komercyjne — ich zysk zależy
-                    od różnicy między zebranymi składkami a wypłaconymi
-                    świadczeniami. Im mniej wypłacą, tym więcej zarobią.
-                    To nie jest teoria spiskowa — to model biznesowy,
-                    potwierdzony wielokrotnie w raportach Rzecznika
-                    Finansowego i orzecznictwie sądów powszechnych.
+                    Ubezpieczyciele to podmioty komercyjne, których wynik
+                    zależy m.in. od różnicy między zebranymi składkami
+                    a wypłaconymi świadczeniami. Dlatego warto samodzielnie
+                    sprawdzić, czy proponowana kwota obejmuje wszystkie
+                    składniki szkody.
                   </p>
                   <p
                     className="text-base leading-relaxed mb-4"
                     style={{ color: "var(--color-text-secondary)" }}
                   >
                     <strong style={{ color: "var(--color-text-primary)" }}>
-                      Pierwsza propozycja to niemal zawsze minimum.
+                      Pierwsza propozycja nie musi być ostateczna.
                     </strong>{" "}
-                    Ubezpieczyciel celowo oferuje najniższą kwotę, jaką
-                    może uzasadnić, licząc na to, że poszkodowany —
-                    zmęczony wypadkiem, leczeniem i biurokracją — przyjmie
-                    ofertę bez negocjacji. Statystycznie, osoby które się
-                    odwołują, uzyskują od 30% do nawet 200% więcej niż
-                    wynosi pierwsza propozycja.
+                    Zdarza się, że proponowana kwota nie obejmuje wszystkich
+                    składników szkody, a poszkodowany — zmęczony wypadkiem,
+                    leczeniem i biurokracją — przyjmuje ofertę bez
+                    sprawdzenia, czy jest pełna. Dlatego warto zweryfikować
+                    wyliczenie i, jeśli pomija część szkody, zakwestionować
+                    je w reklamacji.
                   </p>
                   <p
                     className="text-base leading-relaxed mb-4"
                     style={{ color: "var(--color-text-secondary)" }}
                   >
                     <strong style={{ color: "var(--color-text-primary)" }}>
-                      Taktyka szybkiej ugody
+                      Szybka ugoda
                     </strong>{" "}
-                    polega na zaproponowaniu stosunkowo niewielkiej kwoty
-                    w zamian za podpisanie ugody i zrzeczenie się dalszych
-                    roszczeń. Ugoda jest prawnie wiążąca — po jej podpisaniu
-                    nie można już dochodzić wyższego odszkodowania, nawet
-                    jeśli okaże się, że leczenie potrwa dłużej lub pojawią
-                    się nowe komplikacje zdrowotne.
+                    polega na zaproponowaniu określonej kwoty w zamian za
+                    podpisanie ugody i zrzeczenie się dalszych roszczeń.
+                    W ugodzie strony czynią sobie wzajemne ustępstwa, aby
+                    uchylić niepewność co do roszczeń lub spór (art. 917 KC),
+                    a uchylenie się od jej skutków jest możliwe tylko
+                    w ograniczonych przypadkach (art. 918 KC). Po jej
+                    podpisaniu dochodzenie wyższego odszkodowania w zakresie
+                    objętym ugodą może więc być niemożliwe, nawet jeśli okaże
+                    się, że leczenie potrwa dłużej lub pojawią się nowe
+                    komplikacje zdrowotne.
                   </p>
                   <p
                     className="text-base leading-relaxed mb-6"
                     style={{ color: "var(--color-text-secondary)" }}
                   >
-                    Kolejnym mechanizmem jest{" "}
+                    Kolejnym problemem bywa{" "}
                     <strong style={{ color: "var(--color-text-primary)" }}>
                       opóźnianie wypłat
                     </strong>
-                    . Mimo że ustawa nakazuje wypłatę w ciągu 30 dni od
-                    zgłoszenia szkody (art. 14 ustawy o ubezpieczeniach
-                    obowiązkowych), ubezpieczyciele często przesuwają ten
-                    termin, powołując się na konieczność dodatkowych ustaleń.
-                    Opóźnienia zwiększają presję na poszkodowanego, który
-                    potrzebuje pieniędzy na leczenie i codzienne wydatki.
+                    . Zakład ubezpieczeń wypłaca odszkodowanie co do zasady
+                    w terminie 30 dni od złożenia zawiadomienia o szkodzie
+                    (art. 14 ust. 1 ustawy o ubezpieczeniach obowiązkowych).
+                    Jeżeli wyjaśnienie w tym terminie okoliczności niezbędnych
+                    do ustalenia odpowiedzialności albo wysokości
+                    odszkodowania okazało się niemożliwe, odszkodowanie
+                    wypłaca się w ciągu 14 dni od dnia, w którym przy
+                    zachowaniu należytej staranności wyjaśnienie było możliwe,
+                    nie później jednak niż w terminie 90 dni od zawiadomienia
+                    o szkodzie — chyba że ustalenie odpowiedzialności lub
+                    wysokości zależy od toczącego się postępowania karnego
+                    lub cywilnego (art. 14 ust. 2). W terminie 30 dni
+                    ubezpieczyciel powinien też zawiadomić na piśmie
+                    o przyczynach niemożności zaspokojenia roszczeń i wypłacić
+                    bezsporną część odszkodowania. Opóźnienia zwiększają
+                    presję na poszkodowanego, który potrzebuje pieniędzy
+                    na leczenie i codzienne wydatki.
                   </p>
 
                   {/* Warning box */}
@@ -560,13 +576,14 @@ export default function OdszkodowanieZaWypadekPage() {
                         className="text-sm leading-relaxed"
                         style={{ color: "var(--color-text-secondary)" }}
                       >
-                        Ugoda z ubezpieczycielem jest prawnie wiążąca i
-                        zamyka drogę do dochodzenia wyższych kwot. Nie
-                        podpisuj żadnych dokumentów, zanim nie zakończysz
-                        leczenia i nie poznasz pełnego zakresu szkód.
-                        Konsekwencje zdrowotne wypadku mogą ujawnić się
-                        dopiero po miesiącach — a ugoda podpisana zbyt
-                        wcześnie pozbawi Cię prawa do dodatkowych roszczeń.
+                        Ugoda z ubezpieczycielem jest wiążąca i może
+                        zamknąć drogę do dochodzenia wyższych kwot w zakresie,
+                        którego dotyczy. Nie podpisuj żadnych dokumentów,
+                        zanim nie zakończysz leczenia i nie poznasz pełnego
+                        zakresu szkód. Konsekwencje zdrowotne wypadku mogą
+                        ujawnić się dopiero po miesiącach — a ugoda podpisana
+                        zbyt wcześnie może pozbawić Cię możliwości
+                        dochodzenia dodatkowych roszczeń.
                       </p>
                     </div>
                   </div>
@@ -580,11 +597,11 @@ export default function OdszkodowanieZaWypadekPage() {
                       brak znajomości orzecznictwa
                     </strong>{" "}
                     przez poszkodowanych sprawia, że nie wiedzą, jakich kwot
-                    mogą realnie żądać. Sądy w analogicznych sprawach
-                    zasądzają kwoty wielokrotnie wyższe niż propozycje
-                    ubezpieczycieli. Znajomość aktualnych orzeczeń Sądu
-                    Najwyższego i sądów apelacyjnych daje realną przewagę
-                    negocjacyjną.
+                    mogą realnie żądać. Wysokość odszkodowania i
+                    zadośćuczynienia zależy od okoliczności sprawy, a sąd
+                    może zasądzić kwotę wyższą niż zaproponował ubezpieczyciel.
+                    Znajomość aktualnych orzeczeń Sądu Najwyższego i sądów
+                    apelacyjnych może dać przewagę negocjacyjną.
                   </p>
                 </section>
 
@@ -631,12 +648,12 @@ export default function OdszkodowanieZaWypadekPage() {
                       {
                         num: "04",
                         title: "Wyślij odwołanie i pilnuj terminów",
-                        desc: "Odwołanie wyślij listem poleconym za potwierdzeniem nadania lub przez platformę elektroniczną ubezpieczyciela (jeśli dostępna). Ubezpieczyciel ma 30 dni na odpowiedź na reklamację (art. 6 ustawy o rozpatrywaniu reklamacji). Jeśli nie odpowie w terminie — uznaje się, że reklamacja została rozpatrzona zgodnie z żądaniem klienta.",
+                        desc: "Odwołanie wyślij listem poleconym za potwierdzeniem nadania lub przez platformę elektroniczną ubezpieczyciela (jeśli dostępna). Ubezpieczyciel powinien odpowiedzieć na reklamację bez zbędnej zwłoki, nie później niż w terminie 30 dni od jej otrzymania (art. 6 ustawy o rozpatrywaniu reklamacji przez podmioty rynku finansowego, o Rzeczniku Finansowym i o Funduszu Edukacji Finansowej); w szczególnie skomplikowanych przypadkach przewidywany termin odpowiedzi nie może przekroczyć 60 dni od otrzymania reklamacji (art. 7). W razie niedotrzymania terminu reklamację uważa się za rozpatrzoną zgodnie z wolą klienta (art. 8) — o ile jesteś klientem w rozumieniu art. 2 pkt 1 tej ustawy.",
                       },
                       {
                         num: "05",
-                        title: "Rozważ skargę do Rzecznika Finansowego lub",
-                        desc: "Jeśli ubezpieczyciel podtrzyma swoją decyzję — masz dwie dalsze ścieżki. Pierwsza: wniosek do Rzecznika Finansowego o interwencję (bezpłatna, Rzecznik wydaje opinię prawną i występuje do ubezpieczyciela). Druga: pozew do sądu cywilnego — droższy, ale najskuteczniejszy sposób na uzyskanie pełnego odszkodowania. Sądy zasądzają kwoty wielokrotnie wyższe od propozycji ubezpieczycieli.",
+                        title: "Rozważ wniosek do Rzecznika Finansowego lub pozew do sądu",
+                        desc: "Jeśli ubezpieczyciel podtrzyma swoją decyzję — masz dwie dalsze ścieżki. Pierwsza: wniosek do Rzecznika Finansowego o wszczęcie postępowania w sprawie pozasądowego rozwiązania sporu — możesz wnosić o umożliwienie zbliżenia stanowisk stron albo o przedstawienie stronom propozycji rozwiązania sporu (art. 36 ust. 2 ustawy o rozpatrywaniu reklamacji przez podmioty rynku finansowego, o Rzeczniku Finansowym i o Funduszu Edukacji Finansowej). Za wniosek klient uiszcza opłatę w wysokości 50 zł, od której Rzecznik w szczególnie uzasadnionych przypadkach może zwolnić (art. 38), a Rzecznik odmawia rozpatrzenia sporu m.in. wtedy, gdy klient nie wyczerpał drogi reklamacyjnej (art. 36 ust. 4 pkt 2). Druga: pozew do sądu cywilnego — poszkodowany może dochodzić roszczeń bezpośrednio od zakładu ubezpieczeń (art. 19 ust. 1 ustawy o ubezpieczeniach obowiązkowych), a o wysokości świadczenia rozstrzyga sąd.",
                       },
                     ].map((step) => (
                       <div
@@ -691,9 +708,8 @@ export default function OdszkodowanieZaWypadekPage() {
                     className="text-base leading-relaxed mb-6"
                     style={{ color: "var(--color-text-secondary)" }}
                   >
-                    Poniższe błędy kosztują poszkodowanych tysiące — a
-                    czasem dziesiątki tysięcy złotych. Unikając ich,
-                    znacząco zwiększysz szanse na sprawiedliwe
+                    Poniższe błędy mogą wiązać się ze znacznymi stratami
+                    finansowymi. Unikając ich, zwiększysz szanse na należne
                     odszkodowanie.
                   </p>
 
@@ -701,7 +717,7 @@ export default function OdszkodowanieZaWypadekPage() {
                     {[
                       {
                         title: "Zbyt szybkie podpisanie ugody",
-                        desc: "To najkosztowniejszy błąd. Ugoda zamyka drogę do dalszych roszczeń — nawet jeśli po miesiącach okaże się, że potrzebujesz kolejnej operacji lub rehabilitacji. Nigdy nie podpisuj ugody, zanim nie zakończysz leczenia i nie poznasz pełnego zakresu konsekwencji zdrowotnych wypadku.",
+                        desc: "To jeden z najkosztowniejszych błędów. Ugoda może zamknąć drogę do dalszych roszczeń w zakresie, którego dotyczy — nawet jeśli po miesiącach okaże się, że potrzebujesz kolejnej operacji lub rehabilitacji (art. 917 i 918 KC). Nie podpisuj ugody, zanim nie poznasz pełnego zakresu konsekwencji zdrowotnych wypadku.",
                       },
                       {
                         title: "Brak dokumentacji medycznej i finansowej",
@@ -709,11 +725,11 @@ export default function OdszkodowanieZaWypadekPage() {
                       },
                       {
                         title: "Zgoda na pierwszą propozycję bez negocjacji",
-                        desc: "Pierwsza oferta ubezpieczyciela jest kalkulowana tak, aby poszkodowany ją przyjął z ulgi. Statystyki pokazują, że odwołania przynoszą średnio 30–200% wyższe kwoty. Nie przyjmuj pierwszej propozycji — to punkt wyjścia do negocjacji, nie ostateczna oferta.",
+                        desc: "Pierwsza oferta ubezpieczyciela nie musi obejmować wszystkich składników szkody. Nie przyjmuj jej bez sprawdzenia — to punkt wyjścia do negocjacji, a nie ostateczna oferta.",
                       },
                       {
                         title: "Nieodwołanie się od niekorzystnej decyzji",
-                        desc: "Wielu poszkodowanych rezygnuje z odwołania, bo uważa, że „nic to nie da” lub „ubezpieczyciel ma prawników”. Tymczasem procedura odwoławcza jest prosta, bezpłatna i — w przypadku odmowy — otwiera drogę do Rzecznika Finansowego lub sądu, gdzie szanse poszkodowanego są znacznie wyższe.",
+                        desc: "Wielu poszkodowanych rezygnuje z odwołania, bo uważa, że „nic to nie da” lub „ubezpieczyciel ma prawników”. Tymczasem reklamację możesz złożyć samodzielnie, a w razie odmowy masz otwartą drogę do Rzecznika Finansowego (po wyczerpaniu drogi reklamacyjnej) lub do sądu.",
                       },
                     ].map((item, i) => (
                       <div
@@ -844,20 +860,20 @@ export default function OdszkodowanieZaWypadekPage() {
                   <div className="space-y-4">
                     {[
                       {
-                        question: "Ile czasu mam na zgłoszenie szkody?",
+                        question: "Po jakim czasie przedawnia się roszczenie o odszkodowanie?",
                         answer:
-                          "Roszczenie o odszkodowanie przedawnia się po 3 latach od dnia, w którym poszkodowany dowiedział się o szkodzie i osobie odpowiedzialnej za jej naprawienie. Maksymalny termin to 10 lat od zdarzenia. Wyjątek stanowią szkody wynikłe z przestępstwa (np. wypadek spowodowany przez nietrzeźwego kierowcę) — w takim przypadku termin przedawnienia wynosi aż 20 lat od zdarzenia.",
+                          "Roszczenie o naprawienie szkody wyrządzonej czynem niedozwolonym przedawnia się z upływem 3 lat od dnia, w którym poszkodowany dowiedział się albo przy zachowaniu należytej staranności mógł się dowiedzieć o szkodzie i o osobie obowiązanej do jej naprawienia; termin ten nie może być dłuższy niż 10 lat od dnia zdarzenia (art. 442¹ § 1 KC). W razie szkody na osobie przedawnienie nie może skończyć się wcześniej niż z upływem 3 lat od dnia, w którym poszkodowany dowiedział się o szkodzie i o osobie obowiązanej do jej naprawienia (art. 442¹ § 3 KC). Jeżeli szkoda wynikła ze zbrodni lub występku, roszczenie przedawnia się z upływem 20 lat od dnia popełnienia przestępstwa, bez względu na to, kiedy poszkodowany dowiedział się o szkodzie (art. 442¹ § 2 KC). Roszczenie poszkodowanego wobec ubezpieczyciela OC przedawnia się w tym samym terminie (art. 819 § 3 KC), a zgłoszenie ubezpieczycielowi roszczenia lub zdarzenia przerywa bieg przedawnienia (art. 819 § 4 KC).",
                       },
                       {
                         question: "Czy ubezpieczyciel może odmówić wypłaty?",
                         answer:
-                          "Tak, ubezpieczyciel może odmówić wypłaty odszkodowania, ale musi dostarczyć pisemne uzasadnienie swojej decyzji. Masz prawo do odwołania — najpierw w formie reklamacji do samego ubezpieczyciela, następnie skargi do Rzecznika Finansowego, a ostatecznie pozwu do sądu powszechnego. Każdy z tych kroków zwiększa Twoje szanse na uzyskanie należnych świadczeń.",
+                          "Tak, ale w razie niewypłacenia odszkodowania albo wypłaty w innej wysokości niż zgłoszona zakład ubezpieczeń informuje o tym na piśmie w terminie z art. 14 ust. 1 lub 2 ustawy o ubezpieczeniach obowiązkowych, wskazując okoliczności i podstawę prawną odmowy; pismo powinno zawierać pouczenie o możliwości dochodzenia roszczeń na drodze sądowej (art. 14 ust. 3). Możesz złożyć reklamację do ubezpieczyciela, wystąpić do Rzecznika Finansowego (po wyczerpaniu drogi reklamacyjnej) albo dochodzić roszczeń przed sądem, także bezpośrednio od zakładu ubezpieczeń (art. 19 ust. 1 tej ustawy).",
                       },
                       {
                         question:
                           "Czy warto odwoływać się od decyzji ubezpieczyciela?",
                         answer:
-                          "Zdecydowanie tak. Statystyki jednoznacznie pokazują, że odwołania od decyzji ubezpieczycieli przynoszą średnio 30–200% wyższe kwoty niż pierwsza propozycja. Ubezpieczyciele celowo zaniżają początkowe oferty, licząc na to, że poszkodowany — zmęczony całą sytuacją — nie będzie się odwoływał. Procedura odwoławcza jest bezpłatna i nie wymaga angażowania prawnika.",
+                          "Warto sprawdzić, czy decyzja uwzględnia wszystkie składniki szkody. Naprawienie szkody obejmuje straty poniesione przez poszkodowanego oraz korzyści, które mógłby osiągnąć (art. 361 § 2 KC), a przy uszkodzeniu ciała lub wywołaniu rozstroju zdrowia — wszelkie wynikłe z tego powodu koszty (art. 444 § 1 KC); poszkodowany może też żądać zadośćuczynienia za doznaną krzywdę (art. 445 § 1 KC). Pierwsza propozycja ubezpieczyciela nie musi być ostateczna — jeżeli pomija część szkody, możesz złożyć reklamację z uzasadnieniem i dokumentami. Reklamację możesz złożyć samodzielnie; o dalszych krokach, np. pozwie, warto porozmawiać z prawnikiem.",
                       },
                     ].map((faq, i) => (
                       <div

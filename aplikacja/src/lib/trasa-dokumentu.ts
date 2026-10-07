@@ -10,7 +10,7 @@ export async function wydajDokument(req: NextRequest, rodzaj: RodzajDokumentu, i
   const odczyt = await pobierzWynikSprawy(req, dostep.id, dostep.token);
   if (!odczyt.ok) return NextResponse.json({ error: odczyt.error }, { status: odczyt.status });
   try {
-    return odpowiedzPdf(await dokumentPdf(rodzaj, dostep.id, odczyt.wynik));
+    return odpowiedzPdf(await dokumentPdf(rodzaj, dostep.id, odczyt.wynik, odczyt.danePisma));
   } catch (err) {
     if (err instanceof BrakPisma) {
       return NextResponse.json({ error: "Wynik tej analizy nie zawiera pisma procesowego" }, { status: 404 });
@@ -25,6 +25,6 @@ export async function przygotujPoDostepie(req: NextRequest, id: unknown, token: 
   if (!dostep) return NextResponse.json({ error: "Nieprawidłowy identyfikator sprawy" }, { status: 400 });
   const odczyt = await pobierzWynikSprawy(req, dostep.id, dostep.token);
   if (!odczyt.ok) return NextResponse.json({ error: odczyt.error }, { status: odczyt.status });
-  const stan = await przygotujDokumenty(dostep.id, odczyt.wynik);
+  const stan = await przygotujDokumenty(dostep.id, odczyt.wynik, odczyt.danePisma);
   return NextResponse.json(stan, { headers: { "Cache-Control": "no-store" } });
 }

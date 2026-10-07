@@ -14,11 +14,16 @@ import StepUpload from "@/components/form/StepUpload";
 import StepSummary from "@/components/form/StepSummary";
 import StepCart, { type CartState } from "@/components/form/StepCart";
 import FreePreview from "@/components/form/FreePreview";
+import DanePisma from "@/components/form/DanePisma";
 import { trackFunnel } from "@/lib/analytics";
 import { odciskUrzadzenia } from "@/lib/odcisk";
 import { questions as questionsData, subtypes, categories } from "@/data/categories";
 import { ADDONS } from "@/data/plans";
 import { ZGODY_POCZATKOWE, zgodyKompletne, zgodyDoZapisu, type ZgodyFormularza } from "@/lib/zgody";
+import {
+  danePismaDoWyslania, formularzBezPesel, formularzPusty, PUSTY_FORMULARZ_DANYCH_PISMA, walidujFormularzDanychPisma,
+  type FormularzDanePisma, type PoleDanychPisma,
+} from "@/lib/dane-pisma";
 
 const WORKER_URL = process.env.NEXT_PUBLIC_WORKER_URL || "https://api.e-kancelaria.app";
 const FORM_STORAGE_KEY = "lexai_form_state_v1";
@@ -38,6 +43,8 @@ interface PersistedFormState {
   email?: string;
   consents?: Partial<ZgodyFormularza>;
   cartPlanId?: string;
+  // Dane do pisma bez PESEL: numer nie trafia do pamięci przeglądarki.
+  danePisma?: Partial<Omit<FormularzDanePisma, "pesel">>;
   savedAt?: number;
 }
 
@@ -149,6 +156,10 @@ function ZgloszeniePage() {
   const [files, setFiles] = useState<UploadedFile[]>([]);
   const [email, setEmail] = useState(persisted?.email ?? "");
   const [consents, setConsents] = useState<ZgodyFormularza>({ ...ZGODY_POCZATKOWE, ...persisted?.consents });
+  const [danePisma, setDanePisma] = useState<FormularzDanePisma>({ ...PUSTY_FORMULARZ_DANYCH_PISMA, ...persisted?.danePisma, pesel: "" });
+  const bledyDanychPisma = useMemo(() => walidujFormularzDanychPisma(danePisma), [danePisma]);
+  const [danePismaOtwarte, setDanePismaOtwarte] = useState(() => !formularzPusty({ ...PUSTY_FORMULARZ_DANYCH_PISMA, ...persisted?.danePisma, pesel: "" }));
+  const ostatnioWyslaneDanePisma = useRef<string | null>(null);
   const [cart, setCart] = useState<CartState>({
     planId: persisted?.cartPlanId ?? initialPlanId,
     addons: [],
@@ -186,6 +197,7 @@ function ZgloszeniePage() {
           email,
           consents,
           cartPlanId: cart.planId,
+          danePisma: formularzBezPesel(danePisma),
           savedAt: Date.now(),
         };
         sessionStorage.setItem(FORM_STORAGE_KEY, JSON.stringify(state));
@@ -194,11 +206,11 @@ function ZgloszeniePage() {
       }
     }, 500);
     return () => clearTimeout(timer);
-  }, [step, categoryId, subtypeId, answers, email, consents, cart.planId]);
+  }, [step, categoryId, subtypeId, answers, email, consents, cart.planId, danePisma]);
 
   // Ostrzeżenie przed zamknięciem przeglądarki z wypełnionym formularzem
   useEffect(() => {
-    const hasData = categoryId !== null || Object.keys(answers).length > 0 || email !== "" || files.length > 0;
+    const hasData = categoryId !== null || Object.keys(answers).length > 0 || email !== "" || files.length > 0 || !formularzPusty(danePisma);
     const isOnPaymentStep = step === TOTAL_STEPS - 1;
     if (!hasData || isOnPaymentStep) return;
 
@@ -208,7 +220,7 @@ function ZgloszeniePage() {
     };
     window.addEventListener("beforeunload", handleBeforeUnload);
     return () => window.removeEventListener("beforeunload", handleBeforeUnload);
-  }, [step, categoryId, answers, email, files.length]);
+  }, [step, categoryId, answers, email, files.length, danePisma]);
 
   // ─── Przypomnienie o porzuconym zgłoszeniu ────────────────────────────
   // Tylko po zaznaczeniu zgody na przypomnienie; Worker wysyła je raz, po dobie.
@@ -268,7 +280,7 @@ function ZgloszeniePage() {
       }
       case 1: {
         const emailOk = /^[^\s@]+@[^\s@]+\.[a-zA-Z]{2,63}$/.test(email) && email.length <= 254;
-        return emailOk && zgodyKompletne(consents);
+        return emailOk && zgodyKompletne(consents) && Object.keys(bledyDanychPisma).length === 0;
       }
       case 2:
         return true;
@@ -307,8 +319,29 @@ function ZgloszeniePage() {
     return failed;
   };
 
+  // Sprawa już istnieje (klient wrócił do kroku „Szczegóły”): zmienione dane do pisma uzupełniamy tokenem sprawy.
+  const uzupelnijDanePisma = async (id: string): Promise<void> => {
+    const dane = danePismaDoWyslania(danePisma);
+    const zapis = JSON.stringify(dane);
+    if (ostatnioWyslaneDanePisma.current === zapis) return;
+    let token: string | null = null;
+    try { token = sessionStorage.getItem(`lexai_token_${id}`); } catch { /* ignore */ }
+    if (!token) return;
+    try {
+      const res = await fetch(`${WORKER_URL}/cases/${id}/dane-pisma?token=${encodeURIComponent(token)}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ danePisma: dane }),
+      });
+      if (res.ok) ostatnioWyslaneDanePisma.current = zapis;
+    } catch { /* dane do pisma są opcjonalne — można je uzupełnić na stronie wyniku */ }
+  };
+
   const saveCaseToWorker = async (): Promise<string | null> => {
-    if (caseId) return caseId;
+    if (caseId) {
+      await uzupelnijDanePisma(caseId);
+      return caseId;
+    }
     setSaving(true);
     setSaveError(null);
     try {
@@ -326,6 +359,7 @@ function ZgloszeniePage() {
           addons: cart.addons,
           fingerprint,
           zgody: zgodyDoZapisu(consents),
+          danePisma: danePismaDoWyslania(danePisma) ?? undefined,
         }),
       });
       const data = await res.json().catch(() => ({})) as { caseId?: string; accessToken?: string; error?: string; kod?: string };
@@ -335,6 +369,7 @@ function ZgloszeniePage() {
       if (!res.ok) throw new Error(data.error || `Błąd serwera: ${res.status}`);
       if (!data.caseId) throw new Error(data.error || "Błąd zapisu sprawy");
       setCaseId(data.caseId);
+      ostatnioWyslaneDanePisma.current = JSON.stringify(danePismaDoWyslania(danePisma));
       if (data.accessToken) {
         try {
           sessionStorage.setItem(`lexai_token_${data.caseId}`, data.accessToken);
@@ -526,6 +561,29 @@ function ZgloszeniePage() {
               <div className="space-y-10">
                 <StepUpload files={files} onFilesChange={setFiles} />
 
+                <details
+                  className="pt-2 border-t border-[var(--color-border-subtle)]"
+                  open={danePismaOtwarte || Object.keys(bledyDanychPisma).length > 0}
+                  onToggle={(e) => setDanePismaOtwarte(e.currentTarget.open)}
+                >
+                  <summary className="cursor-pointer list-none">
+                    <h2 className="text-xl md:text-2xl font-bold mb-1 font-display">
+                      Dane do pisma <span className="text-sm font-normal text-[var(--color-text-muted)]">(opcjonalnie)</span>
+                    </h2>
+                    <p className="text-sm text-[var(--color-text-secondary)]">
+                      Podaj dane stron, a komparycja pisma będzie wypełniona, zamiast nawiasów do uzupełnienia. Rozwiń, aby wpisać.
+                    </p>
+                  </summary>
+                  <div className="mt-5">
+                    <DanePisma
+                      idPrefiks="kreator-dane-pisma"
+                      wartosci={danePisma}
+                      bledy={bledyDanychPisma}
+                      onZmiana={(pole: PoleDanychPisma, wartosc: string) => setDanePisma((prev) => ({ ...prev, [pole]: wartosc }))}
+                    />
+                  </div>
+                </details>
+
                 <div className="pt-2 border-t border-[var(--color-border-subtle)]">
                   <FreePreview
                     categoryId={categoryId}
@@ -671,7 +729,9 @@ function ZgloszeniePage() {
                     )}
                     {step === 1 && (
                       <>
-                        Podaj prawidłowy email i zaznacz wszystkie wymagane zgody, aby kontynuować.
+                        {Object.keys(bledyDanychPisma).length > 0
+                          ? "Popraw dane do pisma (zaznaczone pola) albo je wyczyść — są opcjonalne. Potrzebny też prawidłowy email i wymagane zgody."
+                          : "Podaj prawidłowy email i zaznacz wszystkie wymagane zgody, aby kontynuować."}
                       </>
                     )}
                   </div>

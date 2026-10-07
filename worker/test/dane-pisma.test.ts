@@ -250,16 +250,38 @@ describe("RODO: dane do pisma przy usunięciu konta i w eksporcie", () => {
     return { id, naglowki: { Cookie: `ek_session=${sesja}` } };
   }
 
-  it("usunięcie konta zeruje dane do pisma razem z wynikiem", async () => {
+  it("usunięcie konta zeruje dane do pisma razem z wynikiem i prosi witrynę o usunięcie PDF-ów", async () => {
     const db = bazaD1();
     const { id, naglowki } = await konto(db);
+    const wywolania: Array<{ adres: string; naglowki: Headers; cialo: string }> = [];
+    vi.stubGlobal("fetch", vi.fn(async (wejscie: RequestInfo | URL, opcje?: RequestInit) => {
+      const z = new Request(wejscie, opcje);
+      wywolania.push({ adres: z.url, naglowki: z.headers, cialo: await z.text() });
+      return new Response(JSON.stringify({ ok: true, usuniete: 2 }), { status: 200 });
+    }));
     const pusteR2 = { list: async () => ({ objects: [], truncated: false }), delete: async () => undefined } as unknown as R2Bucket;
     const odp = await zapytaj("/users/me/usun", { method: "POST", headers: naglowki }, srodowisko(db, { FILES: pusteR2 }));
     expect(odp.status).toBe(200);
+    expect(await odp.json()).toMatchObject({ ok: true, sprawy: 1, dokumenty_pdf: true });
+    expect(wywolania).toHaveLength(1);
+    expect(wywolania[0].adres).toBe("https://e-kancelaria.app/api/dokumenty/usun");
+    expect(wywolania[0].naglowki.get("X-Worker-Secret")).toBe("sekret-workera-testowy");
+    expect(JSON.parse(wywolania[0].cialo)).toEqual({ ids: [id] });
     expect(kolumna(db, id)).toEqual({ dane_pisma: null, dane_pisma_at: null });
     const wiersz = db.surowa.prepare("SELECT email, answers, result FROM cases WHERE id = ?").get(id) as Record<string, unknown>;
     expect(wiersz.result).toBeNull();
     expect(String(wiersz.email)).toMatch(/@e-kancelaria\.invalid$/);
+  });
+
+  it("nieudane usunięcie PDF-ów w witrynie nie cofa anonimizacji i jest zgłoszone w odpowiedzi", async () => {
+    const db = bazaD1();
+    const { id, naglowki } = await konto(db);
+    vi.stubGlobal("fetch", vi.fn(async () => { throw new Error("witryna niedostępna"); }));
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const pusteR2 = { list: async () => ({ objects: [], truncated: false }), delete: async () => undefined } as unknown as R2Bucket;
+    const odp = await zapytaj("/users/me/usun", { method: "POST", headers: naglowki }, srodowisko(db, { FILES: pusteR2 }));
+    expect(await odp.json()).toMatchObject({ ok: true, dokumenty_pdf: false });
+    expect(kolumna(db, id).dane_pisma).toBeNull();
   });
 
   it("eksport (art. 15 RODO) zawiera dane do pisma", async () => {

@@ -42,8 +42,9 @@ describe("POST /wynik-cli/<sprawa> (oddzwonienie mostu)", () => {
     await oddzwon(db, id, { ok: true, wynik: { ...WYNIK, pismo: { rodzaj: "Sprzeciw", petitum: "Wnoszę.", uzasadnienie: "Bo." } } });
     const mail = wywolania.find((w) => w.adres.startsWith("https://api.resend.com/"));
     const html = (JSON.parse(mail?.cialo ?? "{}") as { html?: string }).html ?? "";
-    expect(html).toContain(`https://e-kancelaria.app/api/raport?id=${id}&token=token-dostepu`);
-    expect(html).toContain(`https://e-kancelaria.app/api/pismo?id=${id}&token=token-dostepu`);
+    // W atrybucie href znak & zapisany jest jako encja; klient pocztowy odczytuje go jako &.
+    expect(html).toContain(`https://e-kancelaria.app/api/raport?id=${id}&amp;token=token-dostepu`);
+    expect(html).toContain(`https://e-kancelaria.app/api/pismo?id=${id}&amp;token=token-dostepu`);
     expect(wywolania.filter((w) => w.adres === `https://e-kancelaria.app/api/dokumenty?id=${id}&token=token-dostepu`)).toHaveLength(1);
   });
 

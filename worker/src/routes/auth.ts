@@ -29,10 +29,9 @@ import {
   templateSignupVerify,
   templateNewsletterWelcome, templateZmianaEmail } from "../lib/email-templates";
 
-type Purpose = "signup-verify" | "login" | "demo-verify" | "email-change";
+type Purpose = "signup-verify" | "login" | "email-change";
 
 const TTL: Record<Purpose, number> = {
-  "demo-verify": 15 * 60 * 1000,      // 15 min
   "login": 30 * 60 * 1000,            // 30 min
   "signup-verify": 24 * 60 * 60 * 1000, // 24h
   "email-change": 30 * 60 * 1000,     // 30 min
@@ -282,12 +281,7 @@ export async function handleVerify(request: Request, env: Env): Promise<Response
     ? meta.powrot
     : null;
 
-  const redirect =
-    row.purpose === "demo-verify" && meta.case_id
-      ? `${FRONTEND}/wynik/${meta.case_id}`
-      : zadanyPowrot
-        ? `${FRONTEND}${zadanyPowrot}`
-        : `${FRONTEND}/panel`;
+  const redirect = zadanyPowrot ? `${FRONTEND}${zadanyPowrot}` : `${FRONTEND}/panel`;
 
   return new Response(null, {
     status: 303,

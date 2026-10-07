@@ -22,6 +22,38 @@ export default async function LejekAdministracji() {
       </Karta>
 
       <Karta
+        tytul="Czas na stronie"
+        opis="Pomiar po zgodzie na ciasteczka analityczne: najczęściej mierzone podstrony ze średnim czasem widoczności i średnim zasięgiem przewinięcia (ostatnie 30 dni)."
+      >
+        {sprzedaz?.czasNaStronie?.length ? (
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="text-left text-[var(--color-text-muted)] border-b border-[var(--color-border-subtle)]">
+                  <th className="py-2 pr-4 font-semibold">Podstrona</th>
+                  <th className="py-2 pr-4 font-semibold text-right">Pomiarów</th>
+                  <th className="py-2 pr-4 font-semibold text-right">Średni czas</th>
+                  <th className="py-2 font-semibold text-right">Przewinięcie</th>
+                </tr>
+              </thead>
+              <tbody>
+                {sprzedaz.czasNaStronie.map((c) => (
+                  <tr key={c.strona} className="border-b border-[var(--color-border-subtle)] last:border-0">
+                    <td className="py-2 pr-4 break-all">{c.strona}</td>
+                    <td className="py-2 pr-4 text-right tabular-nums">{c.pomiarow}</td>
+                    <td className="py-2 pr-4 text-right tabular-nums">{c.sredniCzasS} s</td>
+                    <td className="py-2 text-right tabular-nums">{c.sredniZasiegPrzewiniecia}%</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <BrakDanych tresc="Brak pomiarów czasu na stronie w ostatnich 30 dniach. Pomiar ruszy po wdrożeniu i wymaga zgody na ciasteczka analityczne." />
+        )}
+      </Karta>
+
+      <Karta
         tytul="Błędy formularza"
         opis="Co odrzuciło klienta przy wypełnianiu zgłoszenia — pole, komunikat i krok."
       >

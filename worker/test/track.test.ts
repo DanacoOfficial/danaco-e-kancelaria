@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import worker from "../src/index";
 import { propsPomiaruCzasu } from "../src/routes/track";
-import { bazaD1, kontekst, srodowisko } from "./atrapy";
+import { bazaD1, kontekst, SEKRET_WORKERA, srodowisko } from "./atrapy";
 
 let licznikIp = 0;
 
@@ -73,5 +73,28 @@ describe("/track: pomiar czasu na stronie (strona_czas)", () => {
     const w = db.surowa.prepare("SELECT session_id, props FROM funnel_events").get() as { session_id: string; props: string };
     expect(w.session_id).toBe("s_1");
     expect(JSON.parse(w.props)).toEqual({ planId: "pro" });
+  });
+});
+
+describe("/internal/statystyki: czas na stronie", () => {
+  it("zwraca średni czas i zasięg przewinięcia dla najczęściej mierzonych podstron", async () => {
+    const db = bazaD1();
+    const wstaw = db.surowa.prepare("INSERT INTO funnel_events (event, props, created_at) VALUES ('strona_czas', ?, ?)");
+    const t = Date.now() - 1000;
+    wstaw.run(JSON.stringify({ p: "/cennik", t: 10, s: 40 }), t);
+    wstaw.run(JSON.stringify({ p: "/cennik", t: 30, s: 80 }), t);
+    wstaw.run(JSON.stringify({ p: "/", t: 6, s: 100 }), t);
+    wstaw.run(JSON.stringify({ p: "/stare", t: 99, s: 99 }), Date.now() - 40 * 24 * 60 * 60 * 1000);
+    const ctx = kontekst();
+    const odp = await worker.fetch(
+      new Request("https://api.e-kancelaria.app/internal/statystyki", { headers: { "X-Worker-Secret": SEKRET_WORKERA, "cf-connecting-ip": "203.0.113.200" } }),
+      srodowisko(db), ctx as unknown as ExecutionContext,
+    );
+    expect(odp.status).toBe(200);
+    const dane = await odp.json() as { czasNaStronie: Array<Record<string, unknown>> };
+    expect(dane.czasNaStronie).toEqual([
+      { strona: "/cennik", pomiarow: 2, sredniCzasS: 20, sredniZasiegPrzewiniecia: 60 },
+      { strona: "/", pomiarow: 1, sredniCzasS: 6, sredniZasiegPrzewiniecia: 100 },
+    ]);
   });
 });

@@ -112,6 +112,14 @@ export async function handleStatystyki(request: Request, env: Env): Promise<Resp
     ).bind(progOkna).first<{ n: number }>(),
   ]);
 
+  // Pomiar czasu na stronie (public/_o.js): najczęściej mierzone podstrony ze średnim czasem i zasięgiem przewinięcia.
+  const czasNaStronie = await env.DB.prepare(
+    `SELECT json_extract(props, '$.p') AS strona, COUNT(*) AS n,
+            AVG(json_extract(props, '$.t')) AS czas, AVG(json_extract(props, '$.s')) AS przewiniecie
+     FROM funnel_events WHERE event = 'strona_czas' AND created_at > ? AND json_valid(props)
+     GROUP BY strona ORDER BY n DESC LIMIT 15`,
+  ).bind(progOkna).all<{ strona: string | null; n: number; czas: number | null; przewiniecie: number | null }>();
+
   const naMape = (r: { results?: Array<Record<string, unknown>> }, klucz: string) => {
     const out: Record<string, number> = {};
     for (const w of r.results ?? []) out[String(w[klucz] ?? "?")] = Number(w.n ?? 0);
@@ -143,6 +151,12 @@ export async function handleStatystyki(request: Request, env: Env): Promise<Resp
       kasaNieudane:
         Number(kasaNieudana?.rozpoczete ?? 0) - Number(kasaNieudana?.przekierowane ?? 0),
     },
+    czasNaStronie: (czasNaStronie.results ?? []).map((r) => ({
+      strona: String(r.strona ?? "?"),
+      pomiarow: Number(r.n ?? 0),
+      sredniCzasS: Math.round(Number(r.czas ?? 0)),
+      sredniZasiegPrzewiniecia: Math.round(Number(r.przewiniecie ?? 0)),
+    })),
     silnik: {
       biegow: Number(biegiSilnika?.ile ?? 0),
       udanych: Number(biegiSilnika?.udanych ?? 0),

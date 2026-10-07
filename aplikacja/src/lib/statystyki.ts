@@ -59,6 +59,7 @@ export interface StanSprzedazy {
     kasaNieudane: number;
   };
   bledyFormularza?: Array<{ szczegoly: string; ile: number }>;
+  czasNaStronie?: Array<{ strona: string; pomiarow: number; sredniCzasS: number; sredniZasiegPrzewiniecia: number }>;
   poczta?: {
     wyslanych: number;
     nieudanych: number;

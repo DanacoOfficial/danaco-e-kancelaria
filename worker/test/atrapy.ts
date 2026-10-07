@@ -3,7 +3,7 @@
  * produkcji, kontekst wykonania zbierający waitUntil i podmieniany fetch.
  */
 import { createRequire } from "node:module";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { createHmac } from "node:crypto";
 import path from "node:path";
 import { vi } from "vitest";
@@ -13,6 +13,10 @@ const wymagaj = createRequire(import.meta.url);
 const { DatabaseSync } = wymagaj("node:sqlite") as typeof import("node:sqlite");
 
 const SCHEMAT = readFileSync(path.join(__dirname, "schemat-d1-produkcja.sql"), "utf8");
+// Migracje przygotowane do wdrożenia stosujemy po schemacie produkcji, w kolejności nazw.
+const KATALOG_MIGRACJI = path.join(__dirname, "..", "src", "db", "migracje");
+const MIGRACJE = readdirSync(KATALOG_MIGRACJI).filter((f) => f.endsWith(".sql")).sort()
+  .map((f) => readFileSync(path.join(KATALOG_MIGRACJI, f), "utf8"));
 
 type Wartosc = string | number | bigint | null | Uint8Array;
 
@@ -51,6 +55,7 @@ class Zapytanie {
 export function bazaD1() {
   const baza = new DatabaseSync(":memory:");
   baza.exec(SCHEMAT);
+  for (const m of MIGRACJE) baza.exec(m);
   return {
     surowa: baza,
     prepare: (sql: string) => new Zapytanie(baza, sql),

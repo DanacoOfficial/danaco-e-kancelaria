@@ -4,12 +4,12 @@ import { kluczePlikow, MAX_PLIKOW, MAX_ROZMIAR_LACZNIE, MAX_ROZMIAR_PLIKU } from
 import { planDozwolony } from "../lib/oferta";
 import { danePismaSprawy, walidujDanePisma } from "../lib/dane-pisma";
 
-const VALID_CATEGORIES = [
+export const VALID_CATEGORIES = [
   "pismo-sad", "umowa-podpis", "sprawa-umowa", "rozwod", "windykacja",
   "wyrok-odwolanie", "podejrzany", "praca", "firma", "inne",
 ] as const;
 
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[a-zA-Z]{2,63}$/;
+export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[a-zA-Z]{2,63}$/;
 
 export async function handleCreateCase(request: Request, env: Env): Promise<Response> {
   try {
@@ -440,7 +440,7 @@ function json(data: unknown, status = 200): Response {
 
 // Zdejmuje z wyniku wewnetrzne dane audytowe (_meta) przed wydaniem klientowi.
 // Nazwa modelu, konto, silnik i sesja to informacje serwerowe, nie dla klienta.
-function zaslonMeta(wynik: unknown): unknown {
+export function zaslonMeta(wynik: unknown): unknown {
   if (!wynik || typeof wynik !== "object") return wynik;
   const w = wynik as Record<string, unknown>;
   const meta = w._meta as Record<string, unknown> | undefined;

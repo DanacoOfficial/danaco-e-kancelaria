@@ -107,14 +107,13 @@ export interface Wywolanie { adres: string; metoda: string; naglowki: Headers; c
  * Podmienia globalny fetch. Zlecenia do mostu dostają 202, poczta Resend 200, przygotowanie PDF w witrynie 200;
  * wszystko inne kończy test błędem, żeby żaden test nie wyszedł do sieci.
  */
-export function atrapaFetch(odpowiedzMostu: () => Response = () => new Response("{}", { status: 202 })) {
+export function atrapaFetch(odpowiedzMostu: (wywolanie: Wywolanie) => Response = () => new Response("{}", { status: 202 })) {
   const wywolania: Wywolanie[] = [];
   const fn = vi.fn(async (wejscie: RequestInfo | URL, opcje?: RequestInit) => {
     const zadanie = new Request(wejscie, opcje);
-    wywolania.push({
-      adres: zadanie.url, metoda: zadanie.method, naglowki: zadanie.headers, cialo: await zadanie.text(),
-    });
-    if (zadanie.url.startsWith("https://most.test/")) return odpowiedzMostu();
+    const wywolanie = { adres: zadanie.url, metoda: zadanie.method, naglowki: zadanie.headers, cialo: await zadanie.text() };
+    wywolania.push(wywolanie);
+    if (zadanie.url.startsWith("https://most.test/")) return odpowiedzMostu(wywolanie);
     if (zadanie.url.startsWith("https://e-kancelaria.app/api/dokumenty?")) {
       return new Response(JSON.stringify({ raport: "gotowy", pismo: "gotowy" }), { status: 200 });
     }

@@ -1,0 +1,245 @@
+"use client";
+
+import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { Loader2, X } from "lucide-react";
+import ZgodyZamowienia from "@/components/form/ZgodyZamowienia";
+import { ZGODY_POCZATKOWE, zgodyDoZapisu, zgodyKompletne, type ZgodyFormularza } from "@/lib/zgody";
+import {
+  GRUPY_PRODUKTOW, KATEGORIE_ZAMOWIEN, WORKER_URL, formatKwoty, pobierzOferte, type OfertaProduktu,
+} from "@/lib/produkty";
+
+interface Zamowienie {
+  zamowienieId: string;
+  token: string;
+  kwotaGr: number;
+  waluta: "pln" | "eur";
+  rabat: "early-access" | null;
+  caseId?: string;
+  caseToken?: string;
+}
+
+interface Props {
+  produktId: string;
+  /** Napis na przycisku otwierającym formularz zamówienia. */
+  etykieta: string;
+  /** Kolor akcentu przycisku (domyślnie kolor marki). */
+  akcent?: string;
+  className?: string;
+  /** Dla tła ciemnego: przycisk w odmianie konturowej. */
+  kontur?: boolean;
+  /** Dopisuje cenę z oferty do napisu na przycisku (np. abonament B2B, którego cena nie jest wpisana na stronie). */
+  pokazCene?: boolean;
+  /** Co pokazać, gdy zakup tego produktu nie jest włączony (po wczytaniu oferty). */
+  zamiast?: ReactNode;
+}
+
+const MAKS_PLIKOW = 10;
+const POLE = "mt-1 w-full rounded-xl border border-[var(--color-border-default)] bg-[var(--color-bg-surface)] p-3 text-sm text-[var(--color-text-primary)]";
+
+/**
+ * Zakup produktu z automatyczną ścieżką: formularz (adres, dane produktu, zgody z art. 38 pkt 13 upk),
+ * podsumowanie z kwotą z Workera i przejście do płatności Stripe. Gdy zakup nie jest włączony
+ * (strona nie podaje ceny i nikt jej nie ustawił), komponent nic nie wyświetla.
+ */
+export default function ZamowProdukt({ produktId, etykieta, akcent = "var(--color-brand-primary)", className = "", kontur = false, pokazCene = false, zamiast = null }: Props) {
+  const grupa = GRUPY_PRODUKTOW[produktId];
+  const idOkna = useId();
+  const [oferta, setOferta] = useState<OfertaProduktu | null | undefined>(undefined);
+  const [otwarte, setOtwarte] = useState(false);
+  const [email, setEmail] = useState("");
+  const [firma, setFirma] = useState("");
+  const [nip, setNip] = useState("");
+  const [kategoria, setKategoria] = useState("");
+  const [opis, setOpis] = useState("");
+  const [pliki, setPliki] = useState<File[]>([]);
+  const [zgody, setZgody] = useState<ZgodyFormularza>(ZGODY_POCZATKOWE);
+  const [zamowienie, setZamowienie] = useState<Zamowienie | null>(null);
+  const [ostrzezenie, setOstrzezenie] = useState<string | null>(null);
+  const [blad, setBlad] = useState<string | null>(null);
+  const [trwa, setTrwa] = useState(false);
+  const pierwszePole = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    let aktywny = true;
+    pobierzOferte()
+      .then((o) => { if (aktywny) setOferta(o[produktId] ?? null); })
+      .catch(() => { if (aktywny) setOferta(null); });
+    return () => { aktywny = false; };
+  }, [produktId]);
+
+  const zamknij = useCallback(() => setOtwarte(false), []);
+  useEffect(() => {
+    if (!otwarte) return;
+    const naKlawisz = (e: KeyboardEvent) => { if (e.key === "Escape") zamknij(); };
+    document.addEventListener("keydown", naKlawisz);
+    pierwszePole.current?.focus();
+    return () => document.removeEventListener("keydown", naKlawisz);
+  }, [otwarte, zamknij]);
+
+  if (!grupa || !oferta?.dostepny) return oferta === undefined ? null : <>{zamiast}</>;
+
+  const wymagaSprawy = grupa === "vip";
+  const poprawny = email.includes("@") && zgodyKompletne(zgody)
+    && (grupa !== "b2b" || firma.trim().length >= 2)
+    && (!wymagaSprawy || (kategoria !== "" && opis.trim().length >= 40));
+
+  const zloz = async () => {
+    setTrwa(true);
+    setBlad(null);
+    setOstrzezenie(null);
+    try {
+      const res = await fetch(`${WORKER_URL}/produkty/zamow`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          produkt: produktId, email: email.trim(), zgody: zgodyDoZapisu(zgody),
+          dane: { ...(grupa === "b2b" ? { firma, nip } : {}), ...(wymagaSprawy ? { kategoria, opis } : {}) },
+        }),
+      });
+      const d = (await res.json().catch(() => ({}))) as Partial<Zamowienie> & { error?: string };
+      if (!res.ok || !d.zamowienieId || !d.token) throw new Error(d.error || "Nie udało się przyjąć zamówienia.");
+      if (d.caseId && d.caseToken && pliki.length) {
+        let nieudane = 0;
+        for (const plik of pliki.slice(0, MAKS_PLIKOW)) {
+          const fd = new FormData();
+          fd.append("file", plik);
+          fd.append("caseId", d.caseId);
+          fd.append("accessToken", d.caseToken);
+          const w = await fetch(`${WORKER_URL}/files`, { method: "POST", body: fd }).catch(() => null);
+          if (!w?.ok) nieudane++;
+        }
+        if (nieudane) setOstrzezenie(`Nie udało się przesłać ${nieudane} z ${pliki.length} plików. Możesz je wysłać na support@e-kancelaria.app.`);
+      }
+      setZamowienie(d as Zamowienie);
+    } catch (e) {
+      setBlad(e instanceof Error ? e.message : "Błąd połączenia. Spróbuj ponownie.");
+    } finally {
+      setTrwa(false);
+    }
+  };
+
+  const zaplac = async () => {
+    if (!zamowienie) return;
+    setTrwa(true);
+    setBlad(null);
+    try {
+      const res = await fetch("/api/stripe/produkt", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ zamowienieId: zamowienie.zamowienieId, token: zamowienie.token }),
+      });
+      const d = (await res.json().catch(() => ({}))) as { url?: string; error?: string };
+      if (!d.url) throw new Error(d.error || "Nie udało się utworzyć sesji płatności.");
+      window.location.href = d.url;
+    } catch (e) {
+      setBlad(e instanceof Error ? e.message : "Błąd połączenia. Spróbuj ponownie.");
+      setTrwa(false);
+    }
+  };
+
+  const przyciskOtwierajacy = kontur
+    ? { background: "transparent", color: akcent, border: `1px solid ${akcent}` }
+    : { background: akcent, color: "var(--color-text-on-brand)", border: "none" };
+
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => setOtwarte(true)}
+        aria-haspopup="dialog"
+        aria-expanded={otwarte}
+        className={`block w-full text-center px-5 py-3 rounded-[var(--radius-button)] font-semibold text-sm transition-opacity hover:opacity-90 ${className}`}
+        style={przyciskOtwierajacy}
+      >
+        {etykieta}
+        {pokazCene && oferta.kwotaGr !== null && ` — ${formatKwoty(oferta.kwotaGr, oferta.waluta)}${oferta.rodzaj === "abonament" ? " / mies." : ""}`}
+      </button>
+
+      {otwarte && (
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 p-4" onMouseDown={(e) => { if (e.target === e.currentTarget) zamknij(); }}>
+          <div
+            role="dialog" aria-modal="true" aria-labelledby={`${idOkna}-t`}
+            className="relative w-full max-w-lg max-h-[92vh] overflow-y-auto rounded-2xl bg-[var(--color-bg-surface)] p-6 text-left text-[var(--color-text-primary)] shadow-2xl"
+          >
+            <button type="button" onClick={zamknij} aria-label="Zamknij" className="absolute top-3 right-3 p-2 rounded-lg hover:bg-[var(--color-bg-surface-2)]">
+              <X size={18} />
+            </button>
+            <h2 id={`${idOkna}-t`} className="text-xl font-bold font-display pr-8">{oferta.nazwa}</h2>
+            <p className="text-sm text-[var(--color-text-secondary)] mb-4">
+              {oferta.kwotaGr !== null && <>{formatKwoty(oferta.kwotaGr, oferta.waluta)}{oferta.rodzaj === "abonament" ? " / miesiąc" : ""}</>}
+            </p>
+
+            {!zamowienie ? (
+              <div className="space-y-4">
+                <label className="block text-sm font-medium">
+                  Adres e-mail
+                  <input ref={pierwszePole} type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" className={POLE} />
+                </label>
+                {grupa === "b2b" && (
+                  <>
+                    <label className="block text-sm font-medium">
+                      Nazwa kancelarii lub firmy
+                      <input type="text" value={firma} onChange={(e) => setFirma(e.target.value)} maxLength={200} autoComplete="organization" className={POLE} />
+                    </label>
+                    <label className="block text-sm font-medium">
+                      NIP (opcjonalnie, do faktury)
+                      <input type="text" inputMode="numeric" value={nip} onChange={(e) => setNip(e.target.value)} maxLength={20} className={POLE} />
+                    </label>
+                  </>
+                )}
+                {wymagaSprawy && (
+                  <>
+                    <label className="block text-sm font-medium">
+                      Rodzaj sprawy
+                      <select value={kategoria} onChange={(e) => setKategoria(e.target.value)} className={POLE}>
+                        <option value="">Wybierz…</option>
+                        {KATEGORIE_ZAMOWIEN.map((k) => <option key={k.id} value={k.id}>{k.etykieta}</option>)}
+                      </select>
+                    </label>
+                    <label className="block text-sm font-medium">
+                      Opis sprawy
+                      <textarea value={opis} onChange={(e) => setOpis(e.target.value)} rows={6} maxLength={8000} className={POLE}
+                        placeholder="Strony, żądania, dowody, etap postępowania, terminy (co najmniej 40 znaków)." />
+                    </label>
+                    <label className="block text-sm font-medium">
+                      Dokumenty (opcjonalnie)
+                      <input type="file" multiple accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" className="mt-1 block text-sm"
+                        onChange={(e) => setPliki(Array.from(e.target.files ?? []).slice(0, MAKS_PLIKOW))} />
+                    </label>
+                  </>
+                )}
+                <ZgodyZamowienia zgody={zgody} onZmiana={(k, v) => setZgody((p) => ({ ...p, [k]: v }))} />
+                <button type="button" onClick={zloz} disabled={trwa || !poprawny}
+                  className="w-full px-6 py-3 rounded-[var(--radius-button)] bg-[var(--color-brand-primary)] text-white font-semibold disabled:opacity-60">
+                  {trwa ? <Loader2 size={16} className="inline animate-spin" /> : "Dalej do podsumowania"}
+                </button>
+              </div>
+            ) : (
+              <div className="space-y-4">
+                <div className="rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-bg-surface-2)] p-4 text-sm space-y-1">
+                  <p><span className="text-[var(--color-text-muted)]">Produkt:</span> <strong>{oferta.nazwa}</strong></p>
+                  <p><span className="text-[var(--color-text-muted)]">Adres:</span> {email.trim()}</p>
+                  <p>
+                    <span className="text-[var(--color-text-muted)]">Do zapłaty:</span>{" "}
+                    <strong>{formatKwoty(zamowienie.kwotaGr, zamowienie.waluta)}{oferta.rodzaj === "abonament" ? " miesięcznie" : ""}</strong>
+                    {zamowienie.rabat === "early-access" && " (early-access: −40% na pierwszą sesję)"}
+                  </p>
+                  {oferta.rodzaj === "abonament" && (
+                    <p className="text-xs text-[var(--color-text-muted)]">Abonament odnawia się co miesiąc. Zrezygnujesz z niego w panelu konta; działa wtedy do końca opłaconego okresu.</p>
+                  )}
+                </div>
+                {ostrzezenie && <p className="text-sm text-amber-800">{ostrzezenie}</p>}
+                <button type="button" onClick={zaplac} disabled={trwa}
+                  className="w-full px-6 py-3 rounded-[var(--radius-button)] bg-[var(--color-brand-primary)] text-white font-semibold disabled:opacity-60">
+                  {trwa ? <Loader2 size={16} className="inline animate-spin" /> : `Zapłać ${formatKwoty(zamowienie.kwotaGr, zamowienie.waluta)}`}
+                </button>
+                <p className="text-xs text-[var(--color-text-muted)] text-center">Płatność obsługuje Stripe. Potwierdzenie z oświadczeniami wyślemy e-mailem.</p>
+              </div>
+            )}
+            {blad && <p role="alert" className="mt-4 text-sm text-red-700">{blad}</p>}
+          </div>
+        </div>
+      )}
+    </>
+  );
+}

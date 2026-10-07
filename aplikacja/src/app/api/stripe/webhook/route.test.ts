@@ -37,6 +37,7 @@ describe("webhook Stripe → Worker", () => {
   beforeEach(() => {
     process.env.STRIPE_WEBHOOK_SECRET = SEKRET;
     process.env.WORKER_SECRET = "sekret-workera-test";
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
     fetchMock.mockReset();
     fetchMock.mockResolvedValue(new Response("ok", { status: 200 }));
     vi.stubGlobal("fetch", fetchMock);
@@ -44,6 +45,7 @@ describe("webhook Stripe → Worker", () => {
 
   afterEach(() => {
     vi.unstubAllGlobals();
+    vi.restoreAllMocks();
   });
 
   it("opłacona sesja z poprawną kwotą trafia do Workera", async () => {
@@ -92,9 +94,41 @@ describe("webhook Stripe → Worker", () => {
   });
 
   it("zdarzenie nieobsługiwane nie trafia do Workera", async () => {
-    const res = await POST(zadanie({ id: "evt_y", type: "customer.subscription.updated", data: { object: {} } }));
+    const res = await POST(zadanie({ id: "evt_y", type: "customer.created", data: { object: {} } }));
     expect((await res.json()).handled).toBe(false);
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("sesja zamówienia produktu (abonament, LexArena, VIP) idzie do Workera bez kontroli cennika pakietów", async () => {
+    const res = await POST(zadanie(sesja({ amount_total: 4900, currency: "eur", metadata: { zamowienieId: "z-1", produktId: "b2b-starter" } })));
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ received: true });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body).type).toBe("checkout.session.completed");
+  });
+
+  it("nieudane przekazanie zamówienia produktu: 502, żeby Stripe ponowił dostawę", async () => {
+    fetchMock.mockResolvedValue(new Response("błąd", { status: 500 }));
+    vi.useFakeTimers();
+    const wynik = POST(zadanie(sesja({ metadata: { zamowienieId: "z-2" } })));
+    await vi.runAllTimersAsync();
+    const res = await wynik;
+    vi.useRealTimers();
+    expect(res.status).toBe(502);
+  });
+
+  it.each(["invoice.paid", "invoice.payment_failed", "customer.subscription.updated", "customer.subscription.deleted"])(
+    "zdarzenie abonamentu %s jest przekazywane do Workera", async (typ) => {
+      const res = await POST(zadanie({ id: "evt_a", type: typ, data: { object: { id: "obj_1", subscription: "sub_1" } } }));
+      expect(res.status).toBe(200);
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+      expect(JSON.parse(fetchMock.mock.calls[0][1].body).type).toBe(typ);
+    },
+  );
+
+  it("sesja pakietu z kreatora nadal podlega kontroli ceny po dodaniu zamówień produktów", async () => {
+    const res = await POST(zadanie(sesja({ metadata: { caseId: SPRAWA, planId: "pro", addons: "" }, amount_total: 100 })));
+    expect((await res.json()).powod).toBe("kwota_niezgodna");
   });
 
   it("stary podpis (odtworzone zdarzenie) jest odrzucany", async () => {

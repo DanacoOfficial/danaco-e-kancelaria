@@ -42,6 +42,25 @@ const CASE_LABEL: Record<string, string> = {
   nieustalone: "Jeszcze nie wie",
 };
 
+const WORKER_URL = process.env.WORKER_URL || "https://api.e-kancelaria.app";
+
+/** Zapis adresu na liście oczekujących w Workerze: z niej bierze się rabat early-access przy zakupie. */
+async function zapiszNaLiscie(email: string): Promise<void> {
+  const sekret = process.env.WORKER_SECRET;
+  if (!sekret) return;
+  try {
+    const res = await fetch(`${WORKER_URL}/internal/lexarena/lista`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-Worker-Secret": sekret },
+      body: JSON.stringify({ email, zrodlo: "formularz" }),
+      signal: AbortSignal.timeout(5000),
+    });
+    if (!res.ok) console.error("[lexarena-waitlist] zapis listy w Workerze:", res.status);
+  } catch (e) {
+    console.error("[lexarena-waitlist] Worker nieosiągalny:", e instanceof Error ? e.message : String(e));
+  }
+}
+
 const RESEND_API = "https://api.resend.com/emails";
 const WAITLIST_INBOX =
   process.env.LEXARENA_INBOX || process.env.MEDIA_INBOX || "support@e-kancelaria.app";
@@ -199,6 +218,7 @@ export async function POST(request: NextRequest) {
     }
 
     const data = parsed.data;
+    await zapiszNaLiscie(data.email);
     const apiKey = process.env.RESEND_API_KEY;
 
     if (!apiKey) {

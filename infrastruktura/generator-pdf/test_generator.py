@@ -145,6 +145,36 @@ class Sklad(unittest.TestCase):
         h = skladanie.raport_html({"raw": "Analiza w postaci tekstu."}, SPRAWA)
         self.assertIn(T("Analiza w postaci tekstu."), h, "brak tekstu analizy")
 
+    def test_raport_domyslny_bez_zmian_po_dodaniu_tytulu_opcjonalnego(self):
+        h = skladanie.raport_html(WYNIK, SPRAWA)
+        self.assertIn("<h1>Raport analizy prawnej</h1>", h)
+        self.assertIn("Raport analizy prawnej · sprawa", h)
+        self.assertIn("Sygnatura", h)
+        self.assertEqual(h, skladanie.raport_html(WYNIK, SPRAWA, None, None))
+
+    def test_raport_lexarena_wlasny_tytul_i_metryka(self):
+        wynik = {
+            "action": {"title": "Scoring szans: 62/100", "description": "Odpowiedzi spójne co do faktów."},
+            "findings": [{"number": "1", "description": "Brak dowodu doręczenia.", "legalBasis": "art. 6 KC"}],
+            "layers": [{"name": "Skrypt odpowiedzi", "items": ["1. Pytanie: Kiedy? Sugerowana odpowiedź: W 2019 r."]}],
+            "metryka_wlasna": [["Data sesji", "8 października 2026 r."], ["Rodzaj sprawy", "Windykacja"]],
+            "podtytul": "Symulacja rozprawy sądowej",
+            "_meta": {"generatedAt": "2026-10-08T10:00:00Z"},
+        }
+        h = skladanie.raport_html(wynik, SPRAWA, tytul="Raport LexArena", opis_serwisu="Raport z symulacji rozprawy")
+        tresc = h[h.index("<body>"):]
+        for oczekiwane in ("<h1>Raport LexArena</h1>", "Raport z symulacji rozprawy · sprawa", "Data sesji", "Rodzaj sprawy",
+                           T("8 października 2026 r."), "Scoring szans: 62/100", "Skrypt odpowiedzi", "Symulacja rozprawy sądowej"):
+            self.assertIn(oczekiwane, tresc, oczekiwane)
+        for zakazane in ("[oznaczenie sądu]", "[sygnatura akt]", "[termin]", "Raport analizy prawnej"):
+            self.assertNotIn(zakazane, tresc, zakazane)
+
+    def test_zloz_przekazuje_tytul_do_raportu(self):
+        wynik = {"action": {"title": "Wynik", "description": "Opis."}, "_meta": {"generatedAt": "2026-10-08T10:00:00Z"}}
+        plik, nazwa = generator.zloz("raport", {"wynik": wynik, "sprawa": SPRAWA, "tytul": "Raport LexArena", "opis_serwisu": "Symulacja"})
+        self.assertTrue(plik.startswith(b"%PDF"))
+        self.assertTrue(nazwa.startswith("raport-EK-2026-10"))
+
     def test_zloz_odrzuca_brak_danych(self):
         with self.assertRaises(generator.BladWejscia):
             generator.zloz("pismo", {"sprawa": SPRAWA, "wynik": {"findings": []}})

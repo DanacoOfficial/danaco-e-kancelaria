@@ -9,6 +9,9 @@ const rateLimitMap = new Map<string, { count: number; resetAt: number }>();
 const RATE_LIMIT_WINDOW_MS = 60_000; // 1 minuta
 const RATE_LIMITS: Record<string, number> = {
   "/api/stripe/checkout": 10,  // 10 req/min
+  "/api/stripe/produkt": 10,
+  "/api/stripe/rezygnacja": 5,
+  "/api/lexarena/raport": 20,
   "/api/stripe/webhook": 50,   // 50 req/min (Stripe retries)
 };
 const DEFAULT_RATE_LIMIT = 30; // 30 req/min dla pozostałych /api/*

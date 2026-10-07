@@ -310,8 +310,8 @@ ASYSTENT_HISTORIA = int(os.environ.get("SILNIK_ASYSTENT_HISTORIA", "6"))
 # danaco-web ma zostac warstwa publiczna — wiec zgloszenie idzie tym samym
 # mostem co analiza, a nadaje je zaplecze.
 POCZTA_MSMTPRC = os.environ.get("SILNIK_MSMTPRC", "/var/lib/ekancelaria-silnik/.msmtprc")
-POCZTA_ODBIORCA = os.environ.get("SILNIK_POCZTA_ODBIORCA", "dnaharnowicz@danaco-group.pl")
-POCZTA_NADAWCA = os.environ.get("SILNIK_POCZTA_NADAWCA", "dnaharnowicz@danaco-group.pl")
+POCZTA_ODBIORCA = os.environ.get("SILNIK_POCZTA_ODBIORCA", "support@e-kancelaria.app")
+POCZTA_NADAWCA = os.environ.get("SILNIK_POCZTA_NADAWCA", "noreply@danaco-group.pl")
 POCZTA_SMTP_HOST = os.environ.get("SILNIK_SMTP_HOST", "127.0.0.1")
 POCZTA_SMTP_PORT = int(os.environ.get("SILNIK_SMTP_PORT", "587"))
 POCZTA_SMTP_HASLO = os.environ.get("SILNIK_SMTP_HASLO", "")

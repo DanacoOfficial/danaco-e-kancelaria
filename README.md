@@ -25,6 +25,10 @@ Most `ekancelaria-most` (3100, `/silnik/analiza`, `/silnik/zlec`, `/poczta`), ap
 3. `SILNIK_TRYB_WTYCZKI=pelny`: polecenie każe wywołać skill wtyczki, założyć sprawę (`sprawa_init`,
    katalog `SILNIK_SPRAWY_CRS`) i delegować agentów etapowych z walidacją bram (`etap_waliduj`).
    Bieg trwa >10 min, stąd `SILNIK_LIMIT_CZASU=1800` (sam bieg) i `MOST_LIMIT_CZASU=7200` (kolejka + bieg).
+   Nadzór biegu (od 07.10.2026): CLI w `--output-format stream-json`; bieg pełny dostaje `SILNIK_LIMIT_PELNY`
+   (domyślnie limit − 600 s), cisza w strumieniu dłuższa niż `SILNIK_CISZA` (420 s) kończy go jako `zawieszenie`.
+   Pełny bieg zawieszony, przekroczony albo bez JSON-u kończy bieg zastępczy metodyką w reszcie budżetu
+   (`_meta.bieg_zastepczy`). Przebieg zdarzeń (typy i nazwy narzędzi, bez treści) w `/var/lib/ekancelaria-silnik/przebiegi`.
    Ponowne zlecenie tej samej sprawy dołącza do trwającego biegu (`dolaczone`); `/stan` pokazuje `w_kolejce`.
 
 ## Konta

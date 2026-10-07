@@ -181,11 +181,10 @@ export interface StanZlecenia {
 }
 
 /**
- * Pytanie strazniczego zegara do mostu: czy zlecenie sprawy jeszcze trwa. Brak
- * oddzwonienia po 35 minutach bywa zdrowym biegiem — przy dwoch biegach rownoleglych
- * trzecia sprawa czeka w kolejce silnika, a bieg pelny trwa do 1200 s plus zastepczy
- * do 1800 s. Zwraca null, gdy odpowiedz jest niejasna (stary most, siec) — straznik
- * traktuje to jak dotychczas, czyli jak brak oddzwonienia.
+ * Pytanie strazniczego zegara do mostu: czy zlecenie sprawy jeszcze trwa (kolejka
+ * silnika przy dwoch biegach rownoleglych potrafi przekroczyc 35 minut przy zdrowym
+ * biegu). Zwraca null przy niejasnej odpowiedzi (stary most, siec): wtedy brak
+ * oddzwonienia liczy sie jak dotad.
  */
 export async function stanZleceniaWMoscie(caseId: string, env: Env): Promise<StanZlecenia | null> {
   const adres = env.SILNIK_URL;

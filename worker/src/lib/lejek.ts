@@ -1,20 +1,11 @@
 import type { Env } from "../index";
 
-/**
- * Zdarzenia lejka zapisywane przez sam Worker i serwer witryny. Są anonimowe
- * (identyfikatorem jest numer sprawy, bez adresu e-mail), a przeglądarka nie może
- * ich wysłać: POST /track przyjmuje je wyłącznie z sekretem serwera. Dzięki temu lejek
- * pokazuje prawdziwy ruch niezależnie od zgody na cookies analityczne — do 07.10.2026
- * case_created i result_viewed nie wysyłał nikt, a checkout_* tylko po zgodzie.
- */
+/** Zdarzenia lejka z Workera i serwera witryny: anonimowe, tylko z sekretem w POST /track. */
 export const ZDARZENIA_SERWERA: ReadonlySet<string> = new Set([
-  "case_created",              // Worker: POST /cases
-  "checkout_session_created",  // witryna: sesja Stripe powstała
-  "case_paid",                 // Worker: webhook potwierdził płatność
-  "result_viewed",             // Worker: pierwsze wydanie wyniku (raz na sprawę)
+  "case_created", "checkout_session_created", "case_paid", "result_viewed",
 ]);
 
-/** Zapis zdarzenia; pomiar nigdy nie blokuje klienta, więc błąd bazy jest połykany. */
+/** Pomiar nie blokuje klienta: błąd bazy jest połykany. */
 export async function zapiszZdarzenieLejka(
   env: Env,
   event: string,
@@ -30,7 +21,7 @@ export async function zapiszZdarzenieLejka(
   }
 }
 
-/** Jak wyżej, ale tylko jeśli dla tej sprawy takiego zdarzenia jeszcze nie ma (np. result_viewed przy odpytywaniu). */
+/** Jak wyżej, ale tylko gdy sprawa nie ma jeszcze takiego zdarzenia (result_viewed). */
 export async function zapiszZdarzenieRazNaSprawe(
   env: Env,
   event: string,

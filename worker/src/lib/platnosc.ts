@@ -1,13 +1,8 @@
-/**
- * Co uznajemy za opłaconą sprawę: sesja Stripe przypięta do sprawy, a płatność nie jest
- * oczekująca (metody z opóźnionym rozliczeniem), nieudana ani zwrócona w całości.
- * Sprawy z migracji wstecznej mają platnosc = NULL i liczą się jako opłacone, jeśli mają
- * sesję. Jedna definicja dla listy spraw, licznika konta, wykazu administracji i ponowień.
- */
+/** Sprawa opłacona: sesja Stripe przypięta, płatność nie jest oczekująca, nieudana ani zwrócona. */
 export const SQL_OPLACONA =
   "(stripe_session_id IS NOT NULL AND stripe_session_id != '' AND COALESCE(platnosc, 'oplacona') NOT IN ('oczekuje', 'nieudana', 'zwrocona'))";
 
-/** Licznik opłaconych spraw konta; `idKonta` to wyrażenie SQL z identyfikatorem konta (np. "users.id" albo "?"). */
+/** Licznik opłaconych spraw konta; `idKonta` to wyrażenie SQL (np. "users.id"). */
 export function sqlLicznikOplaconych(idKonta: string): string {
   return `(SELECT COUNT(*) FROM cases WHERE user_id = ${idKonta} AND ${SQL_OPLACONA})`;
 }

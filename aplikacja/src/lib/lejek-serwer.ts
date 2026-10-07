@@ -1,7 +1,4 @@
-// Zdarzenia lejka zapisywane przez serwer witryny, niezależnie od zgody na cookies
-// analityczne (przeglądarkowe checkout_* wychodzą tylko po zgodzie, więc ruch w kasie
-// był zaniżony). Zdarzenie jest anonimowe: identyfikatorem jest numer sprawy. Worker
-// przyjmuje je tylko z sekretem serwera (POST /track, ZDARZENIA_SERWERA).
+// Zdarzenia lejka z serwera witryny (anonimowe, z sekretem serwera do POST /track).
 const WORKER_URL = process.env.WORKER_URL || process.env.NEXT_PUBLIC_WORKER_URL || "https://api.e-kancelaria.app";
 
 export async function wyslijZdarzenieLejka(
@@ -22,6 +19,6 @@ export async function wyslijZdarzenieLejka(
       signal: AbortSignal.timeout(3000),
     });
   } catch {
-    // Pomiar nigdy nie blokuje sprzedaży.
+    // Pomiar nie blokuje sprzedaży.
   }
 }

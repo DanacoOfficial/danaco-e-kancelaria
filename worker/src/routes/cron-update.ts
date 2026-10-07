@@ -4,10 +4,8 @@
  * Wywoływany przez Cloudflare Cron Trigger (wrangler.toml):
  *   crons = ["0 3 * * 1"]  # w Cloudflare dzień tygodnia 1 to NIEDZIELA: niedziela 03:00 UTC
  *
- * Baza RAG to zamrożony seed (src/data), używany wyłącznie przez ścieżkę API Anthropic.
- * W trybie "wylacznie" analiza bierze prawo z pełnej bazy LEX przez wtyczkę silnika,
- * a ścieżka API jest nieaktywna — re-seed nie ma wtedy odbiorcy, więc jest pomijany,
- * a meta.legal_data_updated_at nie udaje świeżości, której seed nie ma.
+ * Baza RAG to zamrożony seed (src/data), używany tylko przez ścieżkę API. W trybie
+ * "wylacznie" prawo idzie z bazy LEX przez wtyczkę silnika, więc re-seed jest pomijany.
  *
  * Zadania (tryby inne niż "wylacznie"):
  * 1. Re-seed ustaw (idempotentne — jeśli checksum bez zmian, pomija)

@@ -9,6 +9,7 @@ import { adresAdministratora } from "@/lib/admin";
 import UnsubscribeButton from "./UnsubscribeButton";
 import FormularzProfilu, { type DaneProfilu } from "./FormularzProfilu";
 import DaneKonta from "./DaneKonta";
+import AbonamentPanel, { type StanAbonamentu } from "./AbonamentPanel";
 
 export const dynamic = "force-dynamic";
 
@@ -99,6 +100,16 @@ async function fetchCases(cookieHeader: string): Promise<CasesResponse["cases"]>
   return data.cases || [];
 }
 
+async function fetchAbonament(cookieHeader: string): Promise<StanAbonamentu | null> {
+  try {
+    const res = await fetch(`${WORKER_URL}/abonament`, { headers: { Cookie: cookieHeader }, cache: "no-store" });
+    if (!res.ok) return null;
+    return ((await res.json()) as { abonament: StanAbonamentu | null }).abonament;
+  } catch {
+    return null;
+  }
+}
+
 export default async function PanelPage({ searchParams }: { searchParams?: Promise<{ sprawy?: string }> }) {
   const parametry = (await searchParams) ?? {};
   const filtr = FILTRY.find((f) => f.klucz === parametry.sprawy) ?? FILTRY[0];
@@ -108,10 +119,11 @@ export default async function PanelPage({ searchParams }: { searchParams?: Promi
 
   const cookieHeader = `ek_session=${session.value}`;
 
-  const [user, cases, admin] = await Promise.all([
+  const [user, cases, admin, abonament] = await Promise.all([
     fetchUser(cookieHeader),
     fetchCases(cookieHeader),
     adresAdministratora(),
+    fetchAbonament(cookieHeader),
   ]);
 
   if (!user) redirect("/zaloguj");
@@ -148,6 +160,8 @@ export default async function PanelPage({ searchParams }: { searchParams?: Promi
               <LogoutButton />
             </div>
           </div>
+
+          {abonament && <AbonamentPanel poczatkowy={abonament} />}
 
           {/* Grid */}
           <div className="grid lg:grid-cols-2 gap-4 mb-8">

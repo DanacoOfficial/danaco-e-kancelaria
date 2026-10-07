@@ -1,5 +1,6 @@
 "use client";
 
+import OfertaDodatkowa from "@/components/produkty/OfertaDodatkowa";
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
@@ -1334,6 +1335,8 @@ export default function CennikPage() {
             </div>
           </div>
         </section>
+
+        <OfertaDodatkowa />
 
         {/* ── TABELA PORÓWNAWCZA ────────────────────────────────────────── */}
         <section

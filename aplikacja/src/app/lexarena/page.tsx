@@ -28,6 +28,7 @@ import {
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import LexArenaWaitlistForm from "@/components/form/LexArenaWaitlistForm";
+import ZamowProdukt from "@/components/produkty/ZamowProdukt";
 import { breadcrumbSchema } from "@/lib/schema";
 import { JusticeIcon, StampIcon, ParagraphIcon } from "@/components/icons/LegalIcons";
 
@@ -809,6 +810,9 @@ export default function LexArenaPage() {
                     >
                       {p.cta}
                     </a>
+                    <div className="mt-3">
+                      <ZamowProdukt produktId={`lexarena-${p.id}`} etykieta="Kup teraz" akcent={accent} kontur={!p.highlight} />
+                    </div>
                   </div>
                 );
               })}

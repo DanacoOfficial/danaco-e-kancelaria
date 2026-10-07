@@ -135,7 +135,7 @@ export default function Pricing() {
 
             {/* Teaser — more packages */}
             <Link
-              href="/cennik"
+              href="/cennik#oferta-dodatkowa"
               className="group relative flex flex-col sm:flex-row sm:items-center gap-0 rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-bg-surface)] overflow-hidden hover:border-[var(--color-brand-primary)]/40 hover:shadow-lg transition-all duration-300"
             >
               {/* Blurred locked packages */}

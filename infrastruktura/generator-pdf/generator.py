@@ -2,7 +2,7 @@
 """Generator dokumentów PDF e-kancelaria.app (127.0.0.1). Przyjmuje wynik analizy, zwraca PDF.
 
 POST /pismo   {"pismo": {...}, "sprawa": {"id", "utworzono"?}, "wynik"?: {...}}  → application/pdf
-POST /raport  {"wynik": {...}, "sprawa": {"id", "utworzono"?}}                    → application/pdf
+POST /raport  {"wynik": {...}, "sprawa": {"id", "utworzono"?}, "tytul"?, "opis_serwisu"?}  → application/pdf
 GET  /stan    stan usługi (bez sekretu)
 Każde żądanie POST wymaga nagłówka X-Generator-Sekret zgodnego z GENERATOR_PDF_SEKRET."""
 import hmac
@@ -50,7 +50,7 @@ def zloz(rodzaj, dane):
     else:
         if wynik is None:
             raise BladWejscia("brak wyniku analizy")
-        html = skladanie.raport_html(wynik, sprawa)
+        html = skladanie.raport_html(wynik, sprawa, dane.get("tytul"), dane.get("opis_serwisu"))
     numer = skladanie.numer_dokumentu(sprawa, wynik).replace("/", "-")
     return skladanie.pdf(html), f"{rodzaj}-{numer}.pdf"
 

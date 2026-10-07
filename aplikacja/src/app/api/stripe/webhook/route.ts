@@ -53,6 +53,11 @@ const PLATNOSC = [
   "charge.refunded",
   "charge.dispute.created",
   "charge.dispute.closed",
+  // Cykl życia abonamentów (konto Stripe jest wspólne: Worker pomija subskrypcje innych serwisów).
+  "invoice.paid",
+  "invoice.payment_failed",
+  "customer.subscription.updated",
+  "customer.subscription.deleted",
 ];
 
 function kwotaCennika(planId: string | undefined, addons: string | undefined): number | null {
@@ -101,8 +106,17 @@ export async function POST(request: NextRequest) {
     amount_total?: number;
     payment_status?: string;
     payment_intent?: string | null;
-    metadata?: { planId?: string; caseId?: string; addons?: string };
+    metadata?: { planId?: string; caseId?: string; addons?: string; zamowienieId?: string };
   };
+  // Zamówienie produktu spoza kreatora (abonament, LexArena, VIP): kwotę i walutę sprawdza Worker
+  // względem zamówienia zapisanego przed płatnością, więc cennik pakietów tu nie obowiązuje.
+  if (sesja.metadata?.zamowienieId) {
+    if (!(await przekazDoWorkera(body, event.type))) {
+      console.error(`Webhook: nie przekazano zamówienia produktu do Workera — sesja=${sesja.id}`);
+      return NextResponse.json({ error: "Nie przekazano do systemu zamówień" }, { status: 502 });
+    }
+    return NextResponse.json({ received: true });
+  }
   // Sesja bez sprawy pochodzi z innego serwisu na wspólnym koncie — 200, bez ponowień.
   if (!sesja.metadata?.caseId) {
     return NextResponse.json({ received: true, handled: false, powod: "obca_sesja" });

@@ -3,6 +3,7 @@ import Link from "next/link";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import ContactB2BForm from "@/components/form/ContactB2BForm";
+import ZamowProdukt from "@/components/produkty/ZamowProdukt";
 import {
   Zap,
   Code2,
@@ -69,6 +70,7 @@ const features = [
 const plans = [
   {
     name: "Starter",
+    produktId: "b2b-starter",
     desc: "Do 50 analiz miesięcznie",
     items: ["API access", "7-warstwowa diagnostyka", "Generowanie pism", "Wsparcie email"],
     cta: "Zapytaj o wycenę",
@@ -76,6 +78,7 @@ const plans = [
   },
   {
     name: "Professional",
+    produktId: "b2b-professional",
     desc: "Do 500 analiz miesięcznie",
     items: ["Wszystko ze Starter", "White-label", "Priorytetowe wsparcie", "Dedykowany opiekun", "SLA 99.9%"],
     cta: "Umów demo",
@@ -83,6 +86,7 @@ const plans = [
   },
   {
     name: "Enterprise",
+    produktId: "b2b-enterprise",
     desc: "Nielimitowane analizy",
     items: ["Wszystko z Professional", "Własny model (fine-tuning)", "On-premise opcja", "Integracja z systemem kancelarii", "Umowa NDA"],
     cta: "Kontakt bezpośredni",
@@ -220,7 +224,7 @@ export default function DlaKancelariiPage() {
         </section>
 
         {/* ── PLANS ────────────────────────────────────────────────────────── */}
-        <section className="py-24 bg-[var(--color-bg-hero)] relative overflow-hidden">
+        <section id="plany" className="py-24 bg-[var(--color-bg-hero)] relative overflow-hidden">
           <div
             className="absolute inset-0 opacity-[0.025] pointer-events-none"
             style={{ backgroundImage: "radial-gradient(ellipse at 70% 50%, var(--color-brand-gold) 0%, transparent 60%)" }}
@@ -287,6 +291,9 @@ export default function DlaKancelariiPage() {
                     >
                       {plan.cta}
                     </a>
+                    <div className="mt-3">
+                      <ZamowProdukt produktId={plan.produktId} etykieta="Wykup abonament" kontur pokazCene akcent="var(--color-brand-gold)" />
+                    </div>
                   </div>
                 </div>
               ))}

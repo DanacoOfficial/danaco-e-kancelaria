@@ -1,0 +1,52 @@
+// Sesja Checkout dla produktów spoza kreatora; cena z zamówienia w Workerze, price_data bez obiektów w Stripe.
+
+export interface DaneSesjiProduktu {
+  zamowienieId: string;
+  produktId: string;
+  nazwa: string;
+  rodzaj: "abonament" | "jednorazowy";
+  email: string;
+  kwotaGr: number;
+  waluta: "pln" | "eur";
+  opis: string;
+}
+
+export interface OpcjeSesji {
+  origin: string;
+  token: string;
+  /** STRIPE_FAKTURY=1: faktura do płatności jednorazowych i zbieranie NIP. */
+  faktury: boolean;
+}
+
+export function parametrySesjiProduktu(d: DaneSesjiProduktu, o: OpcjeSesji): URLSearchParams {
+  const abonament = d.rodzaj === "abonament";
+  const adresZamowienia = `${o.origin}/zamowienie/${d.zamowienieId}?token=${encodeURIComponent(o.token)}`;
+  const metadane: Record<string, string> = {
+    zamowienieId: d.zamowienieId,
+    produktId: d.produktId,
+    serwis: "e-kancelaria",
+  };
+  const p = new URLSearchParams({
+    mode: abonament ? "subscription" : "payment",
+    locale: "pl",
+    "line_items[0][price_data][currency]": d.waluta,
+    "line_items[0][price_data][unit_amount]": String(d.kwotaGr),
+    "line_items[0][price_data][product_data][name]": `${d.nazwa}${abonament ? " (abonament miesięczny)" : ""} — e-kancelaria.app`,
+    "line_items[0][quantity]": "1",
+    success_url: adresZamowienia,
+    cancel_url: `${adresZamowienia}&anulowano=1`,
+    customer_email: d.email,
+  });
+  if (d.opis) p.set("line_items[0][price_data][product_data][description]", d.opis.slice(0, 500));
+  if (abonament) p.set("line_items[0][price_data][recurring][interval]", "month");
+  for (const [k, v] of Object.entries(metadane)) {
+    p.set(`metadata[${k}]`, v);
+    // Zwroty, spory i odnowienia dotyczą płatności i subskrypcji, nie sesji.
+    p.set(abonament ? `subscription_data[metadata][${k}]` : `payment_intent_data[metadata][${k}]`, v);
+  }
+  if (o.faktury) {
+    p.set("tax_id_collection[enabled]", "true");
+    if (!abonament) p.set("invoice_creation[enabled]", "true");
+  }
+  return p;
+}

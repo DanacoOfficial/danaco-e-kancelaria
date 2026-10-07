@@ -100,20 +100,38 @@ def _wiersz_metryki(e1, w1, e2, w2):
     return f"<tr><th>{e1}</th><td>{w1}</td><th>{e2}</th><td>{w2}</td></tr>"
 
 
-def raport_html(wynik, sprawa):
-    """HTML pełnego raportu analizy: rekomendacja, ustalenia, karta kontrolna, orzecznictwo, mapa, warstwy."""
+def _metryka_wlasna(pary):
+    """Wiersze metryki z par [etykieta, wartość] (dokumenty inne niż analiza sprawy sądowej, np. LexArena)."""
+    pary = [(tekst(p[0]), tekst(p[1])) for p in pary if isinstance(p, (list, tuple)) and len(p) == 2]
+    pary = [p for p in pary if p[0] and p[1]]
+    wiersze = ""
+    for i in range(0, len(pary), 2):
+        a, b = pary[i], (pary[i + 1] if i + 1 < len(pary) else ("", ""))
+        wiersze += _wiersz_metryki(T(a[0]), T(a[1]), T(b[0]), T(b[1]))
+    return wiersze
+
+
+def raport_html(wynik, sprawa, tytul=None, opis_serwisu=None):
+    """HTML pełnego raportu analizy: rekomendacja, ustalenia, karta kontrolna, orzecznictwo, mapa, warstwy.
+    `tytul` i `opis_serwisu` zmieniają nagłówek dokumentu; wynik z polem `metryka_wlasna` ([[etykieta, wartość], ...])
+    zastępuje metrykę sądową (układ i style bez zmian)."""
     numer = numer_dokumentu(sprawa, wynik)
+    tytul = tekst(tytul) or "Raport analizy prawnej"
+    opis_serwisu = tekst(opis_serwisu) or "Raport analizy prawnej"
     pismo = wynik.get("pismo") if isinstance(wynik.get("pismo"), dict) else {}
     k = rozbior.komparycja(rozbior.podziel_petitum(pismo)[0], pismo) if pismo else None
     akcja = wynik.get("action") if isinstance(wynik.get("action"), dict) else {}
-    przedmiot = tekst(pismo.get("rodzaj")) or "Analiza prawna sprawy"
+    przedmiot = tekst(pismo.get("rodzaj")) or tekst(wynik.get("podtytul")) or "Analiza prawna sprawy"
     sad = ", ".join(k["sad"][:2]) if k else "[oznaczenie sądu]"
     termin = data_slownie(akcja.get("deadline")) or "[termin]"
-    metryka = (_wiersz_metryki("Sąd", T(sad), "Sygnatura", f'<span class="mono">{T(k["sygnatura"] if k else "[sygnatura akt]")}</span>')
-               + _wiersz_metryki("Data analizy", T(data_slownie(((wynik.get("_meta") or {}).get("generatedAt"))) or "[data]"),
-                                 "Termin", f"<b>{T(termin)}</b>"))
-    if k and k["wps"]:
-        metryka += _wiersz_metryki("Wartość sporu", T(k["wps"]), "Numer sprawy", numer)
+    if isinstance(wynik.get("metryka_wlasna"), list):
+        metryka = _metryka_wlasna(wynik["metryka_wlasna"])
+    else:
+        metryka = (_wiersz_metryki("Sąd", T(sad), "Sygnatura", f'<span class="mono">{T(k["sygnatura"] if k else "[sygnatura akt]")}</span>')
+                   + _wiersz_metryki("Data analizy", T(data_slownie(((wynik.get("_meta") or {}).get("generatedAt"))) or "[data]"),
+                                     "Termin", f"<b>{T(termin)}</b>"))
+        if k and k["wps"]:
+            metryka += _wiersz_metryki("Wartość sporu", T(k["wps"]), "Numer sprawy", numer)
     czesci = [f'<table class="metryka">{metryka}</table>']
     if akcja.get("title") or akcja.get("description"):
         czesci.append(f'<div class="rekom"><p class="tab">Rekomendacja</p><p class="rt">{T(tekst(akcja.get("title")))}</p>'
@@ -150,10 +168,10 @@ def raport_html(wynik, sprawa):
         czesci.append(f'<h2>Analiza</h2><div class="tresc">{html_blokow(tekst(wynik.get("raw")))}</div>')
     cialo = (f'<div class="stopka-r"><span>{stopka_tekst(numer)}</span></div>'
              + naglowek_dalszy(numer)
-             + naglowek_serwisu("Raport analizy prawnej", numer)
-             + '<div class="belka"><h1>Raport analizy prawnej</h1></div>'
+             + naglowek_serwisu(opis_serwisu, numer)
+             + f'<div class="belka"><h1>{T(tytul)}</h1></div>'
              + f'<p class="podtytul">{T(przedmiot)}</p>' + "".join(czesci))
-    return dokument(f"Raport analizy prawnej — {numer}", _css("raport.css"), cialo)
+    return dokument(f"{tytul} — {numer}", _css("raport.css"), cialo)
 
 
 def pdf(dokument_html):

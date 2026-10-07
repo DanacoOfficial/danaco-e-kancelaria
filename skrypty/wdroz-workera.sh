@@ -20,9 +20,9 @@ CF='set -a; . ~/.sekrety/cloudflare.env; set +a; export CLOUDFLARE_API_TOKEN=$DA
 blad() { printf 'BŁĄD: %s\n' "$1" >&2; exit "${2:-2}"; }
 
 case "$TRYB" in
-  --lista) ssh "$NEXUS" "$CF; cd /tmp && wrangler deployments list --name lexai-worker"; exit ;;
+  --lista) ssh "$NEXUS" "$CF; cd /tmp && WRANGLER_SEND_METRICS=false wrangler deployments list --name lexai-worker"; exit ;;
   --wycofaj)
-    ssh "$NEXUS" "$CF; cd /tmp && wrangler rollback ${2:-} --name lexai-worker --message 'wycofanie wdroz-workera.sh' -y"; exit ;;
+    ssh "$NEXUS" "$CF; cd /tmp && WRANGLER_SEND_METRICS=false wrangler rollback ${2:-} --name lexai-worker --message 'wycofanie wdroz-workera.sh' -y"; exit ;;
   ""|--proba|--wykonaj) ;;
   *) sed -n '2,12p' "$0"; exit 2 ;;
 esac
@@ -45,17 +45,17 @@ ZD=$(ssh "$NEXUS" 'mktemp -d /tmp/ekancelaria-worker.XXXXXX')
 trap 'ssh "$NEXUS" "rm -rf $ZD"' EXIT
 git -C "$REPO" archive "$SHA" worker | ssh "$NEXUS" "tar -x -C $ZD"
 echo "== Bramki (tsc, vitest)"
-ssh "$NEXUS" "cd $ZD/worker && npm ci --ignore-scripts --no-audit --no-fund >/dev/null && npx tsc --noEmit && npx vitest run"
+ssh "$NEXUS" "cd $ZD/worker && npm ci --ignore-scripts --no-audit --no-fund >/dev/null && npx tsc --noEmit && VITE_CONFIG_NATIVE_IGNORE_WARNING=true npx vitest run"
 
 if [ "$TRYB" = --proba ]; then
   echo "== wrangler deploy --dry-run"
-  ssh "$NEXUS" "cd $ZD/worker && npx wrangler deploy --dry-run --outdir dist 2>&1 | tail -15"
+  ssh "$NEXUS" "cd $ZD/worker && WRANGLER_SEND_METRICS=false npx wrangler deploy --dry-run --outdir dist 2>&1 | tail -15"
   echo "Proba zaliczona; wdrożenie: $0 --wykonaj"
   exit 0
 fi
 
 echo "== wrangler deploy (tag ${SHA:0:8})"
-ssh "$NEXUS" "$CF; cd $ZD/worker && npx wrangler deploy --tag '${SHA:0:8}' --message $(printf '%q' "$OPIS")"
+ssh "$NEXUS" "$CF; cd $ZD/worker && WRANGLER_SEND_METRICS=false npx wrangler deploy --tag '${SHA:0:8}' --message $(printf '%q' "$OPIS")"
 for u in /health /; do
   printf '   %-10s %s\n' "$u" "$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 "https://api.e-kancelaria.app$u")"
 done

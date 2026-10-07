@@ -3,7 +3,7 @@ import { SYSTEM_PROMPT, SYSTEM_PROMPT_WITH_PISMO, buildUserPrompt } from "../pro
 import { callClaude, parseClaudeOutput, estimateCost, LIMIT_ODPOWIEDZI, type ClaudeModel } from "../lib/claude";
 import { trybSilnika, zlecSilnikCli, zapiszPorownanie, nieudaneBiegiCli } from "../lib/silnik-cli";
 import { wyslijPoczte } from "../lib/resend";
-import { templateWynikGotowy, templateAnalizaNieudana, templateAlertOperatora } from "../lib/email-templates";
+import { templateWynikGotowy, templateAnalizaNieudana, templateAlertNieudanejAnalizy } from "../lib/email-templates";
 import { plikiSprawy } from "../lib/pliki";
 
 /**
@@ -59,7 +59,7 @@ export async function zakonczNiepowodzeniem(caseId: string, env: Env, powod: str
   const biegi = await env.DB.prepare(
     "SELECT kod FROM analizy_cli WHERE case_id = ? ORDER BY created_at DESC LIMIT 5"
   ).bind(caseId).all<{ kod: string | null }>().catch(() => ({ results: [] as Array<{ kod: string | null }> }));
-  const alert = templateAlertOperatora(caseId, powod, {
+  const alert = templateAlertNieudanejAnalizy(caseId, powod, {
     pakiet: sprawa?.plan ?? null,
     kategoria: sprawa?.category ?? null,
     zalozona: sprawa?.created_at ? new Date(sprawa.created_at).toISOString() : null,

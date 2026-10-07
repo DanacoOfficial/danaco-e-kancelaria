@@ -89,7 +89,7 @@ export function templateAnalizaNieudana(email: string, numerSprawy: string): { s
   };
 }
 
-export function templateAlertOperatora(caseId: string, powod: string, szczegoly: Record<string, string | number | null>): { subject: string; html: string } {
+export function templateAlertNieudanejAnalizy(caseId: string, powod: string, szczegoly: Record<string, string | number | null>): { subject: string; html: string } {
   const wiersze = Object.entries(szczegoly)
     .map(([k, v]) => `<tr><td style="padding:2px 12px 2px 0;color:${TEXT_MUTED};">${bezHtml(k)}</td><td>${bezHtml(String(v ?? "—"))}</td></tr>`)
     .join("");

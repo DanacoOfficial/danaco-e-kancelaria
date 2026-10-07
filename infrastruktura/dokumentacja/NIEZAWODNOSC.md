@@ -14,7 +14,7 @@ mark: Danaco Core CRS
 
 ## 1. Limity kont Claude i bieg priorytetowy (silnik)
 
-Kod: `repozytorium-silnik/silnik/konta.py` (pomiar, sloty), `serwer.py` (`uruchom_cli`, `uruchom_priorytet`).
+Kod: `silnik/konta.py` (pomiar, sloty), `serwer.py` (`uruchom_cli`, `uruchom_priorytet`).
 
 **Pomiar na konto.** Każdy bieg CLI (analiza, część priorytetu, drugi przebieg, uzupełnienie, asystent) zostawia zdarzenie:
 konto, wynik (`ok`, `limit`, `konto`, `przerwany`, `blad`), czas. Odstawienie konta na karencję to osobne zdarzenie.

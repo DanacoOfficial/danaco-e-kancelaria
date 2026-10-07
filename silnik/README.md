@@ -1,4 +1,4 @@
-# repozytorium-silnik — silnik analiz e-kancelaria.app
+# silnik/ — silnik analiz e-kancelaria.app
 
 ## Cel
 Silnik analiz prawnych e-kancelaria.app: usługa `ekancelaria-silnik` (127.0.0.1:8792) uruchamia

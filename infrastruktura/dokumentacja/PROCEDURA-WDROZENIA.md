@@ -64,7 +64,7 @@ tylko połączenia z zakresów Cloudflare, sieci prywatnych i własnych adresów
 wyłączeniu proxy Cloudflare dla apex blok trzeba usunąć, przy zmianie zakresów
 (`https://api.cloudflare.com/client/v4/ips`) zaktualizować go razem z `trusted_proxies` w `/etc/caddy/Caddyfile`.
 
-**Prawa do kodu (BEZ-5).** Wydania w `releases/`, `repozytorium-silnik` i `repozytorium-aplikacja` nie mają zapisu dla
+**Prawa do kodu (BEZ-5).** Wydania w `releases/` i `repozytorium-aplikacja` nie mają zapisu dla
 grupy `danaco-projekty` ani wpisów ACL innych kont; domyślny ACL katalogów (`g::r-x`) sprawia, że nowe pliki też nie
 dostają zapisu grupy, nawet po `chmod g+w`. Skrypty wydań ustawiają `g=rX`. Przywrócenie dawnych praw:
 `setfacl --restore=audyt-2026-10-07/infra-dodatek-20261007/acl-bez5-przed.txt` (plus `chmod -R g+w`).

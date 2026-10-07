@@ -19,7 +19,7 @@ PY=/usr/bin/python3
 STAN=http://127.0.0.1:8792/stan
 
 case "$USLUGA" in
-  silnik) REPO=${REPO:-$KORZEN/repozytorium-silnik}; SCIEZKI="silnik wtyczka"; TESTY=silnik
+  silnik) REPO=${REPO:-$KORZEN/repozytorium-aplikacja}; SCIEZKI="silnik wtyczka"; TESTY=silnik
           JEDNOSTKA=ekancelaria-silnik; PLIK=silnik/serwer.py ;;
   most)   REPO=${REPO:-$KORZEN/repozytorium-aplikacja}; SCIEZKI="infrastruktura/most"; TESTY=infrastruktura/most
           JEDNOSTKA=ekancelaria-most; PLIK=infrastruktura/most/most.py ;;

@@ -1,5 +1,5 @@
 # ANALIZA
-Obowiązuje od: 12.04.2026 r.
+Obowiązuje od: 07.10.2026 r.
 
 ## Czym jest analiza
 
@@ -21,7 +21,7 @@ Analiza nie stanowi zastępstwa procesowego, reprezentacji ani gwarancji określ
 
 ## Forma dostarczenia
 
-Analiza jest dostarczana jako treść cyfrowa, co do zasady w formacie PDF i DOCX.
+Analiza jest dostarczana jako treść cyfrowa, w formacie PDF.
 
 ## Charakter usługi
 

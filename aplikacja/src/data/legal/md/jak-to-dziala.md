@@ -1,5 +1,5 @@
 # JAK TO DZIAŁA
-Obowiązuje od: 12.04.2026 r.
+Obowiązuje od: 07.10.2026 r.
 
 ## 1. Zgłaszasz sprawę
 
@@ -15,7 +15,7 @@ Przed dokonaniem płatności zapoznajesz się z dokumentacją kontraktową, w sz
 
 ## 4. Otrzymujesz wynik
 
-Po zaksięgowaniu płatności i przetworzeniu zgłoszenia udostępniany jest wynik w formie treści cyfrowej, co do zasady w formacie PDF i DOCX. Link do pobrania może zostać przesłany także na Twój adres e-mail.
+Po zaksięgowaniu płatności i przetworzeniu zgłoszenia udostępniany jest wynik w formie treści cyfrowej w formacie PDF. Link do pobrania może zostać przesłany także na Twój adres e-mail.
 
 ## 5. Korzystasz z wyniku we własnej sprawie
 

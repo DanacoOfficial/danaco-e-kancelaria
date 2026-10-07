@@ -1,7 +1,7 @@
 // Auto-generated from markdown sources
 export const legalContent: Record<string, string> = {
   "analiza": `# ANALIZA
-Obowiązuje od: 12.04.2026 r.
+Obowiązuje od: 07.10.2026 r.
 
 ## Czym jest analiza
 
@@ -23,7 +23,7 @@ Analiza nie stanowi zastępstwa procesowego, reprezentacji ani gwarancji określ
 
 ## Forma dostarczenia
 
-Analiza jest dostarczana jako treść cyfrowa, co do zasady w formacie PDF i DOCX.
+Analiza jest dostarczana jako treść cyfrowa, w formacie PDF.
 
 ## Charakter usługi
 
@@ -31,21 +31,20 @@ Usługa ma charakter informacyjny, analityczny i pomocniczy. Przy podejmowaniu i
 `,
 
   "cennik": `# CENNIK
-Obowiązuje od: 12.04.2026 r.
+Obowiązuje od: 07.10.2026 r.
 
-## Cena podstawowa
+## Ceny pakietów
 
-Cena podstawowa Usługi wynosi **149 zł brutto** za analizę jednego dokumentu do **8 stron**.
+Ceny Usług są cenami brutto i mają charakter ryczałtowy: cena wybranego pakietu obejmuje opracowanie Materiałów mieszczących się w limicie stron i rozmiaru przewidzianym dla tego pakietu. Najtańszy pakiet kosztuje **149 zł brutto**. Aktualny wykaz pakietów, dodatków (w szczególności Lex Boost i Lex Boost+) oraz konsultacji eksperckiej znajduje się na stronie Cennik.
 
-## Zasady liczenia dokumentów
+## Limity dokumentów
 
-1. Dokument do 8 stron traktowany jest jako jeden dokument.
-2. Dokument przekraczający 8 stron może zostać rozliczony jako odpowiednia wielokrotność dokumentu podstawowego.
-3. Każdy kolejny dokument w ramach jednego zgłoszenia może podlegać dodatkowej opłacie zgodnie z zasadami wskazanymi na Platformie, w tym **+50% ceny bazowej**, jeżeli taka zasada została zastosowana.
+1. Limit liczby stron i rozmiaru Dokumentów zależy od wybranego pakietu i jest podany w cenniku oraz w formularzu zgłoszenia przed płatnością.
+2. Dokumenty przekraczające limit pakietu mogą zostać uwzględnione tylko w części mieszczącej się w limicie albo wymagać wyboru pakietu o wyższym limicie.
 
 ## Cena końcowa
 
-Ostateczna cena zamówienia jest prezentowana przed dokonaniem płatności. Cena zależy w szczególności od liczby dokumentów, ich objętości oraz zakresu wybranej usługi, jeżeli Platforma przewiduje kilka wariantów.
+Ostateczna cena zamówienia jest prezentowana w koszyku przed dokonaniem płatności. Cena zależy od wybranego pakietu oraz dodatków.
 
 ## Płatności
 
@@ -196,7 +195,7 @@ Zakres współpracy z kancelariami powinien być każdorazowo określony indywid
 
 ### Co dokładnie dostaję w wyniku analizy?
 
-Cztery elementy. Po pierwsze: analiza prawna Twojej sprawy — co się dzieje, jakie przepisy mają zastosowanie, jakie masz prawa. Po drugie: strategia działania — co zrobić, w jakiej kolejności, do kiedy. Po trzecie: gotowe pismo procesowe w formacie PDF — z nagłówkiem, petitum (czyli tym, o co wnosisz) i uzasadnieniem, gotowe do złożenia w sądzie lub wysłania. Po czwarte: powołanie na konkretne przepisy i orzecznictwo — każde twierdzenie poparte artykułem ustawy lub wyrokiem sądu.
+Cztery elementy. Po pierwsze: analiza prawna Twojej sprawy — co się dzieje, jakie przepisy mają zastosowanie, jakie masz prawa. Po drugie: strategia działania — co zrobić, w jakiej kolejności, do kiedy. Po trzecie (w pakietach obejmujących pismo): projekt pisma procesowego w formacie PDF — z nagłówkiem, petitum (czyli tym, o co wnosisz) i uzasadnieniem, do sprawdzenia, uzupełnienia i złożenia w sądzie lub wysłania. Po czwarte: powołanie na konkretne przepisy i orzecznictwo — każde twierdzenie poparte artykułem ustawy lub wyrokiem sądu.
 
 ### Jak szybko dostanę wynik?
 
@@ -204,11 +203,11 @@ W ciągu godziny od płatności. Przy prostszych sprawach — zazwyczaj w kilkan
 
 ### W jakim formacie dostanę wynik?
 
-Na Twój email trafia podsumowanie analizy z kluczowymi wnioskami. Pod linkiem w mailu — pełny raport. Gotowe pismo procesowe dostępne do pobrania w formacie PDF (gotowe do wydruku i złożenia). Link aktywny przez 30 dni.
+Na Twój email trafia wiadomość z linkiem do wyniku. Pod linkiem znajdziesz pełny raport do pobrania w formacie PDF, a w pakietach z pismem — także projekt pisma procesowego w formacie PDF (do wydruku). Wynik jest dostępny również po zalogowaniu na konto powiązane z adresem zamówienia.
 
 ### Czy pismo jest gotowe do złożenia w sądzie?
 
-Tak. Pismo zawiera prawidłowy nagłówek (oznaczenie sądu, sygnaturę, strony), petitum (to, o co wnosisz), uzasadnienie z powołaniem na przepisy i orzecznictwo, oraz listę załączników. Musisz je wydrukować, podpisać i złożyć — osobiście w biurze podawczym sądu lub wysłać pocztą (listem poleconym, koniecznie za potwierdzeniem nadania).
+Projekt pisma zawiera nagłówek (oznaczenie sądu, sygnaturę, strony), petitum (to, o co wnosisz), uzasadnienie z powołaniem na przepisy i orzecznictwo, oraz listę załączników. Przed złożeniem sprawdź je i uzupełnij; musisz je wydrukować, podpisać i złożyć — osobiście w biurze podawczym sądu lub wysłać pocztą (listem poleconym, koniecznie za potwierdzeniem nadania).
 
 ### Czy mogę edytować pismo które dostaję?
 
@@ -220,7 +219,7 @@ Analiza powołuje się na aktualne orzecznictwo Sądu Najwyższego, sądów apel
 
 ### Czy mogę dopytać o wynik?
 
-Tak. Masz 3 pytania w cenie. Odpowiedz na email z wynikiem analizy — odpowiemy na wszystko co jest niejasne. Możesz pytać o znaczenie terminów, o kolejne kroki, o to czego się spodziewać w sądzie.
+Tak. Asystent na stronie pomoże zrozumieć znaczenie terminów i kolejne kroki, a wątpliwości co do treści wyniku możesz zgłosić na support@e-kancelaria.app. Do indywidualnej oceny Twojej sprawy służy Konsultacja ekspercka.
 
 ### Co jeśli analiza wykaże, że nie mam szans?
 
@@ -232,15 +231,15 @@ Jeśli masz termin procesowy (np. 14 dni na sprzeciw od nakazu zapłaty), analiz
 
 ### Czy analiza uwzględnia najnowsze zmiany w prawie?
 
-Tak. Silnik analizujący Twoją sprawę korzysta z aktualnych przepisów i orzecznictwa, włącznie z nowelizacjami. Jeśli przepis zmienił się w sposób istotny dla Twojej sprawy — zwrócimy na to uwagę.
+Analiza opiera się na przepisach i orzecznictwie z bazy Danaco LEX i odzwierciedla stan prawny na dzień jej sporządzenia. Jeśli przepis zmienił się w sposób istotny dla Twojej sprawy, a system o tym wie — zwraca na to uwagę.
 
 ### Jak długo mam dostęp do wyników?
 
-Link do pełnego raportu i pism jest aktywny przez 30 dni od daty dostarczenia. Pobierz pliki i zapisz je u siebie — po 30 dniach link wygasa.
+Dostęp do wyniku masz przez odsyłacz z e-maila oraz po zalogowaniu na konto powiązane z adresem zamówienia. Pobierz pliki PDF i zapisz je u siebie — to Twoja kopia robocza do sprawy.
 
 ### Czy mogę użyć analizy jako dowodu w sądzie?
 
-Analiza e-Kancelarii to opracowanie pomocnicze — pomaga Ci zrozumieć sytuację i przygotować argumenty. Nie jest opinią biegłego sądowego i nie powinna być składana jako dowód. Natomiast gotowe pismo procesowe które dostajesz — to jest dokument do złożenia w sądzie.
+Analiza e-Kancelarii to opracowanie pomocnicze — pomaga Ci zrozumieć sytuację i przygotować argumenty. Nie jest opinią biegłego sądowego i nie powinna być składana jako dowód. Natomiast projekt pisma procesowego, który dostajesz w pakietach z pismem, możesz po sprawdzeniu, uzupełnieniu i podpisaniu złożyć w sądzie.
 
 ### Co jeśli nie dostanę emaila z wynikiem?
 
@@ -588,26 +587,15 @@ Nie. Do złożenia zlecenia potrzebujemy tylko imienia, emaila i opisu sprawy. N
 
 ### Ile kosztuje analiza?
 
-Cena zależy od objętości dokumentu:
-
-| Objętość | Cena |
-|---|---|
-| Do 1000 słów | 149 zł |
-| Do 1500 słów | 200 zł |
-| Do 2000 słów | 300 zł |
-| Do 2500 słów | 400 zł |
-| Do 3000 słów | 500 zł |
-| Powyżej 4000 słów | 750 zł |
-
-Cenę zobaczysz przed płatnością — żadnych niespodzianek.
+Cena jest ryczałtowa i zależy od wybranego pakietu, a nie od liczby słów w dokumencie. Pakiety kosztują od 149 zł (analiza prawna sprawy) do 549 zł (analiza, strategia, pismo i mapa sprawy); najtańszy pakiet z projektem pisma procesowego kosztuje 399 zł. Limit stron i rozmiaru dokumentów zależy od pakietu. Dodatki i konsultacja ekspercka są płatne osobno, a aktualne zestawienie znajdziesz w cenniku. Cenę zobaczysz przed płatnością — żadnych niespodzianek.
 
 ### Co jest wliczone w cenę?
 
-W cenie każdej analizy otrzymujesz: profesjonalną analizę prawną Twojej sprawy, strategię działania krok po kroku, gotowe pismo procesowe (w formacie PDF), powołanie na konkretne przepisy i orzecznictwo sądowe, oraz 3 pytania do wyników — możesz dopytać o wszystko co jest niejasne.
+Zakres zależy od pakietu. W pakietach znajdziesz analizę prawną Twojej sprawy z powołaniem na przepisy, rekomendację działań, a w wyższych pakietach także strategię z wariantami, orzecznictwo z sygnaturami, projekt pisma procesowego (w formacie PDF) i mapę sprawy. Szczegóły każdego pakietu opisuje cennik.
 
-### Czemu cena zależy od objętości dokumentu?
+### Czemu pakiety mają różne ceny?
 
-Dłuższe dokumenty wymagają więcej czasu na analizę, identyfikację argumentów i przygotowanie pisma. Krótkie wezwanie do zapłaty to inna skala pracy niż 30-stronicowa umowa. Cena odzwierciedla rzeczywisty nakład analizy.
+Różnią się zakresem: im wyższy pakiet, tym szerszy zakres analizy (np. strategia z wariantami, orzecznictwo z sygnaturami, projekt pisma, mapa sprawy) i większy limit stron dokumentów.
 
 ### Czy cena jest jednorazowa czy to abonament?
 
@@ -619,7 +607,7 @@ BLIK, karta płatnicza (Visa, Mastercard), Google Pay, Apple Pay, MobilePay oraz
 
 ### Czy dostaję fakturę?
 
-Tak. Po dokonaniu płatności możesz poprosić o fakturę — wystarczy odpowiedzieć na maila z wynikiem analizy podając dane do faktury.
+Tak. Po dokonaniu płatności napisz na support@e-kancelaria.app, podając numer zamówienia i dane do faktury VAT — wystawimy ją na ich podstawie.
 
 ### Czy mogę zapłacić przelewem tradycyjnym?
 
@@ -627,23 +615,19 @@ Standardowo płatność odbywa się online — BLIKiem, kartą, Google Pay lub A
 
 ### Co jeśli nie jestem zadowolony z analizy?
 
-Jeśli analiza zawiera błąd merytoryczny — poprawiamy bezpłatnie. Jeśli masz wątpliwości co do wyników — masz 3 pytania w cenie, w których możesz dopytać o szczegóły. Każdy przypadek rozpatrujemy indywidualnie.
+Jeśli analiza zawiera błąd merytoryczny — napisz na support@e-kancelaria.app; zgłoszenie rozpatrujemy zgodnie z Polityką reklamacji (w ciągu 14 dni). Samo niezadowolenie z oceny prawnej nie jest błędem, ale każdy przypadek rozpatrujemy indywidualnie.
 
 ### Czy jest opcja droższej, bardziej szczegółowej analizy?
 
-Tak. Dla spraw złożonych lub o wysokiej stawce oferujemy analizę indywidualną VIP — od 1000 zł, z czasem realizacji do 72 godzin. To osobne zapytanie, nie standardowy formularz. Napisz do nas opisując sprawę — wycenimy indywidualnie.
+Tak. Dla spraw złożonych lub o wysokiej stawce oferujemy Konsultację ekspercką (1000 zł) — szczegóły i czas realizacji opisuje strona Konsultacja ekspercka.
 
 ### Skąd wiem ile zapłacę zanim zapłacę?
 
-Cenę widzisz po opisaniu sprawy i dodaniu dokumentów, przed płatnością. System oblicza objętość i pokazuje dokładną kwotę. Nie zapłacisz ani złotówki nie wiedząc ile to będzie kosztować.
+Cenę widzisz po wyborze pakietu i dodatków, przed płatnością — w koszyku formularza pokazujemy dokładną kwotę do zapłaty. Nie zapłacisz ani złotówki nie wiedząc ile to będzie kosztować.
 
-### Co oznacza „3 pytania w cenie”?
+### Czy mogę zadać pytania do wyniku?
 
-Po otrzymaniu analizy na email możesz odpowiedzieć na tego maila i zadać do 3 pytań dotyczących wyników. Mogą dotyczyć czegokolwiek co jest niejasne — wyjaśnimy, doprecyzujemy, uzupełnimy. To element każdej analizy, nie opcja premium.
-
-### Czy mogę dopłacić za dodatkowe pytania?
-
-W bieżącej wersji usługi oferujemy 3 pytania w cenie. Jeśli potrzebujesz bardziej rozbudowanej interakcji — rozważ analizę VIP lub skontaktuj się z nami.
+Asystent na stronie pomoże zrozumieć pojęcia i kolejne kroki, a wątpliwości co do treści wyniku możesz zgłosić na support@e-kancelaria.app. Jeśli potrzebujesz indywidualnej konsultacji prawnika, wybierz Konsultację ekspercką.
 `,
 
   "faq-prawne": `# FAQ — Kwestie prawne i ograniczenia
@@ -662,11 +646,11 @@ Analiza służy Tobie — pomaga przygotować się do sprawy. W sądzie należy 
 
 ### Czy gwarantujecie wygraną?
 
-Nie. Żaden prawnik, żadna kancelaria i żaden system nie może zagwarantować wyniku sprawy sądowej. To co gwarantujemy: rzetelną analizę, konkretne wskazanie opcji i ryzyk, gotowe pismo oparte na przepisach i orzecznictwie. Decyzja należy do sądu — ale będziesz do niej przygotowany.
+Nie. Żaden prawnik, żadna kancelaria i żaden system nie może zagwarantować wyniku sprawy sądowej. Dokładamy staranności, żeby analiza była rzetelna, wskazywała opcje i ryzyka, a projekt pisma opierał się na przepisach i orzecznictwie. Decyzja należy do sądu — ale będziesz do niej przygotowany.
 
 ### Co jeśli analiza okaże się błędna?
 
-Jeśli analiza zawiera błąd merytoryczny — np. powołuje się na nieistniejący przepis, źle liczy termin lub pomija istotną okoliczność — poprawiamy bezpłatnie i niezwłocznie. Napisz do nas wskazując co jest nieprawidłowe.
+Jeśli analiza zawiera błąd merytoryczny — np. powołuje się na nieistniejący przepis, źle liczy termin lub pomija istotną okoliczność — napisz do nas wskazując co jest nieprawidłowe; zgłoszenie rozpatrzymy zgodnie z Polityką reklamacji.
 
 ### Czy mogę użyć analizy w mediacji?
 
@@ -682,7 +666,7 @@ Tak, i to jest jeden z najczęstszych scenariuszy. Analiza e-Kancelarii daje Ci 
 
 ### Co jeśli termin mija jutro?
 
-Złóż zlecenie natychmiast. Analizy realizowane są zazwyczaj w kilkanaście minut — jest spora szansa, że zdążysz. W analizie wyraźnie oznaczymy termin i priorytet działania. Pamiętaj: niektóre terminy procesowe są nieprzekraczalne — po ich upływie tracisz prawo do działania.
+Złóż zlecenie natychmiast. Analizy realizowane są zazwyczaj w kilkanaście minut — jest spora szansa, że zdążysz. W analizie wyraźnie oznaczymy termin i priorytet działania. Gdy termin upływa w ciągu kilku dni, skontaktuj się równolegle z adwokatem lub radcą prawnym. Pamiętaj: niektóre terminy procesowe są nieprzekraczalne — po ich upływie tracisz prawo do działania.
 
 ### Czy analizujecie sprawy zagraniczne?
 
@@ -690,7 +674,7 @@ e-Kancelaria analizuje sprawy na podstawie prawa polskiego. Jeśli Twoja sprawa 
 
 ### Czy analiza jest poufna?
 
-Tak. Treść Twojej analizy, dokumenty i dane osobowe traktujemy jako poufne. Nie udostępniamy ich nikomu — ani innym klientom, ani partnerom, ani organom publicznym (chyba że zobowiązuje nas do tego prawomocne postanowienie sądu).
+Tak. Treść Twojej analizy, dokumenty i dane osobowe traktujemy jako poufne. Nie udostępniamy ich innym klientom ani partnerom; trafiają wyłącznie do dostawców niezbędnych do wykonania usługi, wymienionych w Polityce prywatności (§ 14), a organom publicznym — tylko gdy obowiązek wynika z przepisów prawa.
 
 ### Co jeśli zmieni się prawo po otrzymaniu analizy?
 
@@ -705,15 +689,15 @@ Analizujemy sprawy z zakresu prawa cywilnego, karnego, administracyjnego, gospod
 
 ### Mam nakaz zapłaty — możecie pomóc?
 
-Tak. Nakaz zapłaty (to pismo z sądu, w którym sąd nakazuje Ci zapłacić określoną kwotę) to jeden z najczęstszych problemów z jakimi trafiają do nas klienci. Przeanalizujemy czy nakaz jest zasadny, sprawdzimy czy nie przedawnił się dług, zbadamy czy wierzyciel ma prawo żądać tej kwoty i przygotujemy sprzeciw do złożenia w sądzie. Pamiętaj: na sprzeciw masz 14 dni od odebrania nakazu.
+Tak. Nakaz zapłaty (to pismo z sądu, w którym sąd nakazuje Ci zapłacić określoną kwotę) to jeden z najczęstszych problemów z jakimi trafiają do nas klienci. Przeanalizujemy czy nakaz jest zasadny, sprawdzimy czy nie przedawnił się dług, zbadamy czy wierzyciel ma prawo żądać tej kwoty i przygotujemy sprzeciw do złożenia w sądzie. Pamiętaj: termin na sprzeciw (w postępowaniu upominawczym — dwa tygodnie od doręczenia nakazu, art. 480² § 2 pkt 1 KPC) albo na zarzuty (w postępowaniu nakazowym) wskazuje sam nakaz zapłaty — nie przegap go.
 
 ### Mam pozew — co robić?
 
-Złóż zlecenie jak najszybciej. Przeanalizujemy pozew, ocenimy Twoją pozycję i przygotujemy odpowiedź na pozew. Termin na odpowiedź jest wskazany w piśmie z sądu — zazwyczaj 14 dni. Im szybciej złożysz zlecenie, tym więcej czasu zostanie na działanie.
+Złóż zlecenie jak najszybciej. Przeanalizujemy pozew, ocenimy Twoją pozycję i przygotujemy odpowiedź na pozew. Termin na odpowiedź na pozew jest wskazany w piśmie z sądu i nie może być krótszy niż dwa tygodnie (art. 205¹ § 1 KPC). Im szybciej złożysz zlecenie, tym więcej czasu zostanie na działanie.
 
 ### Chcę złożyć apelację od wyroku — możecie pomóc?
 
-Tak. Przeanalizujemy wyrok, sprawdzimy czy są podstawy do zaskarżenia (czyli powody, dla których sąd wyższej instancji mógłby zmienić wyrok) i przygotujemy apelację. Na apelację od wyroku sądu rejonowego masz zazwyczaj 14 dni od daty doręczenia wyroku z uzasadnieniem. Jeśli wniosek o uzasadnienie nie został jeszcze złożony — masz na to 7 dni od ogłoszenia wyroku.
+Tak. Przeanalizujemy wyrok, sprawdzimy czy są podstawy do zaskarżenia (czyli powody, dla których sąd wyższej instancji mógłby zmienić wyrok) i przygotujemy apelację. Na apelację od wyroku masz dwa tygodnie od doręczenia wyroku z uzasadnieniem (art. 369 § 1 KPC). Jeśli wniosek o uzasadnienie nie został jeszcze złożony — masz na to tydzień od ogłoszenia wyroku (art. 328 § 1 KPC).
 
 ### Mam problem z umową — możecie sprawdzić?
 
@@ -721,7 +705,7 @@ Tak. Przeanalizujemy umowę i wskażemy: co oznaczają poszczególne zapisy, jak
 
 ### Pracodawca mnie zwolnił — mam jakieś opcje?
 
-Prawdopodobnie tak. Przeanalizujemy okoliczności zwolnienia: czy zachowano wymaganą formę, czy podano przyczynę (i czy jest prawdziwa), czy nie naruszono okresu wypowiedzenia, czy nie zachodzą okoliczności ochronne (np. ciąża, okres przedemerytalny). Jeśli zwolnienie było bezprawne — przygotujemy odwołanie do sądu pracy. Na odwołanie masz 21 dni.
+Prawdopodobnie tak. Przeanalizujemy okoliczności zwolnienia: czy zachowano wymaganą formę, czy podano przyczynę (i czy jest prawdziwa), czy nie naruszono okresu wypowiedzenia, czy nie zachodzą okoliczności ochronne (np. ciąża, okres przedemerytalny). Jeśli zwolnienie było bezprawne — przygotujemy odwołanie do sądu pracy. Na odwołanie masz 21 dni od doręczenia pisma wypowiadającego umowę (art. 264 § 1 KP).
 
 ### Pracodawca nie płaci mi pensji — co mogę zrobić?
 
@@ -737,7 +721,7 @@ Tak, w zakresie spraw o wykroczenia. Przeanalizujemy czy mandat jest zasadny i j
 
 ### Sprawa spadkowa — przyjąć czy odrzucić spadek?
 
-Przeanalizujemy co wchodzi w skład spadku i jakie są konsekwencje przyjęcia (wprost lub z dobrodziejstwem inwentarza — czyli z ograniczeniem odpowiedzialności za długi) oraz odrzucenia. Na odrzucenie spadku masz 6 miesięcy od dnia, w którym dotarła informacja o powołaniu do spadku. To termin nieprzekraczalny.
+Przeanalizujemy co wchodzi w skład spadku i jakie są konsekwencje przyjęcia (wprost lub z dobrodziejstwem inwentarza — czyli z ograniczeniem odpowiedzialności za długi) oraz odrzucenia. Oświadczenie o przyjęciu lub odrzuceniu spadku możesz złożyć w ciągu 6 miesięcy od dnia, w którym dowiedziałeś się o tytule swego powołania; brak oświadczenia w tym terminie oznacza przyjęcie spadku z dobrodziejstwem inwentarza (art. 1015 KC).
 
 ### Kupuję nieruchomość — możecie sprawdzić umowę?
 
@@ -753,22 +737,22 @@ Tak. Przeanalizujemy Twoją sytuację pod kątem: czy masz podstawę prawną do 
 
 ### Czy analizujecie sprawy karne?
 
-Tak, ale w ograniczonym zakresie. Przeanalizujemy akt oskarżenia, wyrok, postanowienie o umorzeniu, nakaz karny (to uproszczone orzeczenie sądu karnego — masz 7 dni na sprzeciw). Przygotujemy sprzeciw od nakazu karnego lub apelację. W poważnych sprawach karnych — gdzie grozi kara pozbawienia wolności — zawsze zalecamy dodatkowo skonsultowanie się z adwokatem specjalizującym się w prawie karnym.
+Tak, ale w ograniczonym zakresie. Przeanalizujemy akt oskarżenia, wyrok, postanowienie o umorzeniu, nakaz karny (to uproszczone orzeczenie sądu karnego — masz 7 dni od doręczenia na sprzeciw (art. 506 § 1 KPK)). Przygotujemy sprzeciw od nakazu karnego lub apelację. W poważnych sprawach karnych — gdzie grozi kara pozbawienia wolności — zawsze zalecamy dodatkowo skonsultowanie się z adwokatem specjalizującym się w prawie karnym.
 
 ### Mam sprawę administracyjną — decyzja urzędu, odwołanie?
 
-Tak. Przeanalizujemy decyzję administracyjną i przygotujemy odwołanie do organu wyższej instancji. Dotyczy to decyzji podatkowych, budowlanych, z ZUS, z urzędu gminy i innych. Od większości decyzji odwołujesz się w terminie 14 dni od daty doręczenia.
+Tak. Przeanalizujemy decyzję administracyjną i przygotujemy odwołanie do organu wyższej instancji. Dotyczy to decyzji podatkowych, budowlanych, z ZUS, z urzędu gminy i innych. Od większości decyzji odwołujesz się w terminie 14 dni od doręczenia decyzji (art. 129 § 2 KPA), chyba że przepis szczególny stanowi inaczej.
 `,
 
   "faq-usluga": `# FAQ — O usłudze
 
 ### Co to jest e-Kancelaria?
 
-e-Kancelaria to usługa jednorazowej analizy prawnej online. Opisujesz swój problem, płacisz jednorazowo i otrzymujesz na email konkretną analizę — jakie masz opcje, na co uważać, co zrobić i do kiedy. Do tego gotowe pismo procesowe, jeśli Twoja sprawa tego wymaga.
+e-Kancelaria to usługa jednorazowej analizy prawnej online. Opisujesz swój problem, płacisz jednorazowo i otrzymujesz na email konkretną analizę — jakie masz opcje, na co uważać, co zrobić i do kiedy. W pakietach obejmujących pismo — także projekt pisma procesowego, jeśli Twoja sprawa tego wymaga.
 
 ### Czym e-Kancelaria różni się od wizyty u prawnika?
 
-Tradycyjna porada prawna w kancelarii kosztuje od 200 do 500 zł za samą rozmowę. Zanim dowiesz się czy masz szansę — płacisz. e-Kancelaria daje Ci pełną analizę sytuacji od 149 zł, z gotowym pismem w zestawie. Wynik dostajesz na email w ciągu godziny, nie za dwa tygodnie.
+Tradycyjna porada prawna w kancelarii zwykle kosztuje kilkaset złotych za samą rozmowę. e-Kancelaria daje Ci pełną analizę sytuacji od 149 zł, a pakiety z projektem pisma procesowego są dostępne od 399 zł. Wynik dostajesz na email w ciągu godziny, nie za dwa tygodnie.
 
 ### Czym e-Kancelaria różni się od darmowych porad w internecie?
 
@@ -784,15 +768,15 @@ Nie. Chatbot odpowiada na pytania — zazwyczaj z bazy gotowych odpowiedzi. e-Ka
 
 ### Czy muszę zakładać konto?
 
-Nie. Podajesz imię i email — na ten adres wyślemy wynik analizy. Żadnego hasła, żadnego logowania, żadnego panelu użytkownika. Nie tworzymy konta.
+Nie musisz. Podajesz imię i email — na ten adres wyślemy odsyłacz do wyniku analizy. Przy zawarciu umowy zakładamy dla tego adresu konto bez hasła: logujesz się jednorazowym odsyłaczem wysyłanym na e-mail i możesz w panelu pobrać kopię swoich danych albo usunąć konto. Z konta nie musisz korzystać.
 
 ### Czy muszę się gdzieś rejestrować?
 
-Nie. Nie ma rejestracji. Nie ma formularza z 15 polami. Opisujesz sprawę, podajesz email, płacisz — i to wszystko. Wynik trafia na Twój email.
+Nie. Przed zakupem nie ma rejestracji ani ustawiania hasła. Opisujesz sprawę, podajesz email, płacisz — i to wszystko. Odsyłacz do wyniku trafia na Twój email.
 
 ### Jak wygląda cały proces krok po kroku?
 
-Trzy kroki. Krok 1: opisujesz swoją sprawę własnymi słowami i opcjonalnie dodajesz dokumenty (pismo z sądu, umowę, wezwanie). Krok 2: podajesz email, widzisz cenę i płacisz jednorazowo. Krok 3: na Twój email trafia analiza prawna, strategia działania i gotowe pismo — w ciągu godziny, zazwyczaj dużo szybciej.
+Trzy kroki. Krok 1: opisujesz swoją sprawę własnymi słowami i opcjonalnie dodajesz dokumenty (pismo z sądu, umowę, wezwanie). Krok 2: podajesz email, widzisz cenę i płacisz jednorazowo. Krok 3: na Twój email trafia odsyłacz do analizy prawnej, strategii działania i — w pakietach z pismem — projektu pisma — w ciągu godziny, zazwyczaj dużo szybciej.
 
 ### Czy muszę znać terminy prawne żeby opisać sprawę?
 
@@ -800,7 +784,7 @@ Nie. Pisz własnymi słowami. „Dostałem pismo z sądu o zapłatę” jest wys
 
 ### Czy mogę wgrać dokumenty?
 
-Tak. Możesz dodać pismo z sądu, umowę, wezwanie, korespondencję lub cokolwiek innego co dotyczy Twojej sprawy. Akceptowane formaty: PDF, DOCX, JPG, PNG. Maksymalny rozmiar pojedynczego pliku: 25 MB; łączny limit zależny od wybranego pakietu. Wgrywanie dokumentów jest opcjonalne — analiza jest możliwa też na podstawie samego opisu.
+Tak. Możesz dodać pismo z sądu, umowę, wezwanie, korespondencję lub cokolwiek innego co dotyczy Twojej sprawy. Akceptowane formaty: PDF, DOC, DOCX, JPG, PNG. Maksymalny rozmiar pojedynczego pliku: 20 MB, do 10 plików; limit stron zależy od wybranego pakietu. Wgrywanie dokumentów jest opcjonalne — analiza jest możliwa też na podstawie samego opisu.
 
 ### Czy mogę skorzystać z e-Kancelarii z telefonu?
 
@@ -820,7 +804,7 @@ Tak. Zlecenie możesz złożyć o każdej porze. Analizy realizowane są w trybi
 `,
 
   "jak-to-dziala": `# JAK TO DZIAŁA
-Obowiązuje od: 12.04.2026 r.
+Obowiązuje od: 07.10.2026 r.
 
 ## 1. Zgłaszasz sprawę
 
@@ -836,7 +820,7 @@ Przed dokonaniem płatności zapoznajesz się z dokumentacją kontraktową, w sz
 
 ## 4. Otrzymujesz wynik
 
-Po zaksięgowaniu płatności i przetworzeniu zgłoszenia udostępniany jest wynik w formie treści cyfrowej, co do zasady w formacie PDF i DOCX. Link do pobrania może zostać przesłany także na Twój adres e-mail.
+Po zaksięgowaniu płatności i przetworzeniu zgłoszenia udostępniany jest wynik w formie treści cyfrowej w formacie PDF. Link do pobrania może zostać przesłany także na Twój adres e-mail.
 
 ## 5. Korzystasz z wyniku we własnej sprawie
 
@@ -999,7 +983,7 @@ Obowiązuje od: 12.04.2026 r.
 ## § 1. Postanowienia ogólne
 
 1. Niniejsza Licencja określa zasady korzystania przez Użytkownika z treści cyfrowej udostępnianej przez Operatora za pośrednictwem Platformy e-kancelaria.app.
-2. Licencja ma zastosowanie do wszelkich wyników analiz, opracowań, projektów, dokumentów, plików PDF, DOCX i innych rezultatów dostarczanych Użytkownikowi w ramach wykonania umowy.
+2. Licencja ma zastosowanie do wszelkich wyników analiz, opracowań, projektów, dokumentów, plików PDF i innych rezultatów dostarczanych Użytkownikowi w ramach wykonania umowy.
 3. Właścicielem praw do treści objętych Licencją jest **Danaco Holding Group sp. z o.o.**, dalej jako „Operator”, chyba że wyraźnie wskazano inaczej.
 
 ## § 2. Charakter licencji

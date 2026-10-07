@@ -2,11 +2,11 @@
 
 ### Co to jest e-Kancelaria?
 
-e-Kancelaria to usługa jednorazowej analizy prawnej online. Opisujesz swój problem, płacisz jednorazowo i otrzymujesz na email konkretną analizę — jakie masz opcje, na co uważać, co zrobić i do kiedy. Do tego gotowe pismo procesowe, jeśli Twoja sprawa tego wymaga.
+e-Kancelaria to usługa jednorazowej analizy prawnej online. Opisujesz swój problem, płacisz jednorazowo i otrzymujesz na email konkretną analizę — jakie masz opcje, na co uważać, co zrobić i do kiedy. W pakietach obejmujących pismo — także projekt pisma procesowego, jeśli Twoja sprawa tego wymaga.
 
 ### Czym e-Kancelaria różni się od wizyty u prawnika?
 
-Tradycyjna porada prawna w kancelarii kosztuje od 200 do 500 zł za samą rozmowę. Zanim dowiesz się czy masz szansę — płacisz. e-Kancelaria daje Ci pełną analizę sytuacji od 149 zł, z gotowym pismem w zestawie. Wynik dostajesz na email w ciągu godziny, nie za dwa tygodnie.
+Tradycyjna porada prawna w kancelarii zwykle kosztuje kilkaset złotych za samą rozmowę. e-Kancelaria daje Ci pełną analizę sytuacji od 149 zł, a pakiety z projektem pisma procesowego są dostępne od 399 zł. Wynik dostajesz na email w ciągu godziny, nie za dwa tygodnie.
 
 ### Czym e-Kancelaria różni się od darmowych porad w internecie?
 
@@ -22,15 +22,15 @@ Nie. Chatbot odpowiada na pytania — zazwyczaj z bazy gotowych odpowiedzi. e-Ka
 
 ### Czy muszę zakładać konto?
 
-Nie. Podajesz imię i email — na ten adres wyślemy wynik analizy. Żadnego hasła, żadnego logowania, żadnego panelu użytkownika. Nie tworzymy konta.
+Nie musisz. Podajesz imię i email — na ten adres wyślemy odsyłacz do wyniku analizy. Przy zawarciu umowy zakładamy dla tego adresu konto bez hasła: logujesz się jednorazowym odsyłaczem wysyłanym na e-mail i możesz w panelu pobrać kopię swoich danych albo usunąć konto. Z konta nie musisz korzystać.
 
 ### Czy muszę się gdzieś rejestrować?
 
-Nie. Nie ma rejestracji. Nie ma formularza z 15 polami. Opisujesz sprawę, podajesz email, płacisz — i to wszystko. Wynik trafia na Twój email.
+Nie. Przed zakupem nie ma rejestracji ani ustawiania hasła. Opisujesz sprawę, podajesz email, płacisz — i to wszystko. Odsyłacz do wyniku trafia na Twój email.
 
 ### Jak wygląda cały proces krok po kroku?
 
-Trzy kroki. Krok 1: opisujesz swoją sprawę własnymi słowami i opcjonalnie dodajesz dokumenty (pismo z sądu, umowę, wezwanie). Krok 2: podajesz email, widzisz cenę i płacisz jednorazowo. Krok 3: na Twój email trafia analiza prawna, strategia działania i gotowe pismo — w ciągu godziny, zazwyczaj dużo szybciej.
+Trzy kroki. Krok 1: opisujesz swoją sprawę własnymi słowami i opcjonalnie dodajesz dokumenty (pismo z sądu, umowę, wezwanie). Krok 2: podajesz email, widzisz cenę i płacisz jednorazowo. Krok 3: na Twój email trafia odsyłacz do analizy prawnej, strategii działania i — w pakietach z pismem — projektu pisma — w ciągu godziny, zazwyczaj dużo szybciej.
 
 ### Czy muszę znać terminy prawne żeby opisać sprawę?
 
@@ -38,7 +38,7 @@ Nie. Pisz własnymi słowami. „Dostałem pismo z sądu o zapłatę” jest wys
 
 ### Czy mogę wgrać dokumenty?
 
-Tak. Możesz dodać pismo z sądu, umowę, wezwanie, korespondencję lub cokolwiek innego co dotyczy Twojej sprawy. Akceptowane formaty: PDF, DOCX, JPG, PNG. Maksymalny rozmiar pojedynczego pliku: 25 MB; łączny limit zależny od wybranego pakietu. Wgrywanie dokumentów jest opcjonalne — analiza jest możliwa też na podstawie samego opisu.
+Tak. Możesz dodać pismo z sądu, umowę, wezwanie, korespondencję lub cokolwiek innego co dotyczy Twojej sprawy. Akceptowane formaty: PDF, DOC, DOCX, JPG, PNG. Maksymalny rozmiar pojedynczego pliku: 20 MB, do 10 plików; limit stron zależy od wybranego pakietu. Wgrywanie dokumentów jest opcjonalne — analiza jest możliwa też na podstawie samego opisu.
 
 ### Czy mogę skorzystać z e-Kancelarii z telefonu?
 

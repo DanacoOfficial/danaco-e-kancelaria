@@ -14,11 +14,11 @@ Analiza służy Tobie — pomaga przygotować się do sprawy. W sądzie należy 
 
 ### Czy gwarantujecie wygraną?
 
-Nie. Żaden prawnik, żadna kancelaria i żaden system nie może zagwarantować wyniku sprawy sądowej. To co gwarantujemy: rzetelną analizę, konkretne wskazanie opcji i ryzyk, gotowe pismo oparte na przepisach i orzecznictwie. Decyzja należy do sądu — ale będziesz do niej przygotowany.
+Nie. Żaden prawnik, żadna kancelaria i żaden system nie może zagwarantować wyniku sprawy sądowej. Dokładamy staranności, żeby analiza była rzetelna, wskazywała opcje i ryzyka, a projekt pisma opierał się na przepisach i orzecznictwie. Decyzja należy do sądu — ale będziesz do niej przygotowany.
 
 ### Co jeśli analiza okaże się błędna?
 
-Jeśli analiza zawiera błąd merytoryczny — np. powołuje się na nieistniejący przepis, źle liczy termin lub pomija istotną okoliczność — poprawiamy bezpłatnie i niezwłocznie. Napisz do nas wskazując co jest nieprawidłowe.
+Jeśli analiza zawiera błąd merytoryczny — np. powołuje się na nieistniejący przepis, źle liczy termin lub pomija istotną okoliczność — napisz do nas wskazując co jest nieprawidłowe; zgłoszenie rozpatrzymy zgodnie z Polityką reklamacji.
 
 ### Czy mogę użyć analizy w mediacji?
 
@@ -34,7 +34,7 @@ Tak, i to jest jeden z najczęstszych scenariuszy. Analiza e-Kancelarii daje Ci 
 
 ### Co jeśli termin mija jutro?
 
-Złóż zlecenie natychmiast. Analizy realizowane są zazwyczaj w kilkanaście minut — jest spora szansa, że zdążysz. W analizie wyraźnie oznaczymy termin i priorytet działania. Pamiętaj: niektóre terminy procesowe są nieprzekraczalne — po ich upływie tracisz prawo do działania.
+Złóż zlecenie natychmiast. Analizy realizowane są zazwyczaj w kilkanaście minut — jest spora szansa, że zdążysz. W analizie wyraźnie oznaczymy termin i priorytet działania. Gdy termin upływa w ciągu kilku dni, skontaktuj się równolegle z adwokatem lub radcą prawnym. Pamiętaj: niektóre terminy procesowe są nieprzekraczalne — po ich upływie tracisz prawo do działania.
 
 ### Czy analizujecie sprawy zagraniczne?
 
@@ -42,7 +42,7 @@ e-Kancelaria analizuje sprawy na podstawie prawa polskiego. Jeśli Twoja sprawa 
 
 ### Czy analiza jest poufna?
 
-Tak. Treść Twojej analizy, dokumenty i dane osobowe traktujemy jako poufne. Nie udostępniamy ich nikomu — ani innym klientom, ani partnerom, ani organom publicznym (chyba że zobowiązuje nas do tego prawomocne postanowienie sądu).
+Tak. Treść Twojej analizy, dokumenty i dane osobowe traktujemy jako poufne. Nie udostępniamy ich innym klientom ani partnerom; trafiają wyłącznie do dostawców niezbędnych do wykonania usługi, wymienionych w Polityce prywatności (§ 14), a organom publicznym — tylko gdy obowiązek wynika z przepisów prawa.
 
 ### Co jeśli zmieni się prawo po otrzymaniu analizy?
 

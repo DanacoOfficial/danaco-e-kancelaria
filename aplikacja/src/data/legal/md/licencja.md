@@ -4,7 +4,7 @@ Obowiązuje od: 12.04.2026 r.
 ## § 1. Postanowienia ogólne
 
 1. Niniejsza Licencja określa zasady korzystania przez Użytkownika z treści cyfrowej udostępnianej przez Operatora za pośrednictwem Platformy e-kancelaria.app.
-2. Licencja ma zastosowanie do wszelkich wyników analiz, opracowań, projektów, dokumentów, plików PDF, DOCX i innych rezultatów dostarczanych Użytkownikowi w ramach wykonania umowy.
+2. Licencja ma zastosowanie do wszelkich wyników analiz, opracowań, projektów, dokumentów, plików PDF i innych rezultatów dostarczanych Użytkownikowi w ramach wykonania umowy.
 3. Właścicielem praw do treści objętych Licencją jest **Danaco Holding Group sp. z o.o.**, dalej jako „Operator”, chyba że wyraźnie wskazano inaczej.
 
 ## § 2. Charakter licencji

@@ -2,26 +2,15 @@
 
 ### Ile kosztuje analiza?
 
-Cena zależy od objętości dokumentu:
-
-| Objętość | Cena |
-|---|---|
-| Do 1000 słów | 149 zł |
-| Do 1500 słów | 200 zł |
-| Do 2000 słów | 300 zł |
-| Do 2500 słów | 400 zł |
-| Do 3000 słów | 500 zł |
-| Powyżej 4000 słów | 750 zł |
-
-Cenę zobaczysz przed płatnością — żadnych niespodzianek.
+Cena jest ryczałtowa i zależy od wybranego pakietu, a nie od liczby słów w dokumencie. Pakiety kosztują od 149 zł (analiza prawna sprawy) do 549 zł (analiza, strategia, pismo i mapa sprawy); najtańszy pakiet z projektem pisma procesowego kosztuje 399 zł. Limit stron i rozmiaru dokumentów zależy od pakietu. Dodatki i konsultacja ekspercka są płatne osobno, a aktualne zestawienie znajdziesz w cenniku. Cenę zobaczysz przed płatnością — żadnych niespodzianek.
 
 ### Co jest wliczone w cenę?
 
-W cenie każdej analizy otrzymujesz: profesjonalną analizę prawną Twojej sprawy, strategię działania krok po kroku, gotowe pismo procesowe (w formacie PDF), powołanie na konkretne przepisy i orzecznictwo sądowe, oraz 3 pytania do wyników — możesz dopytać o wszystko co jest niejasne.
+Zakres zależy od pakietu. W pakietach znajdziesz analizę prawną Twojej sprawy z powołaniem na przepisy, rekomendację działań, a w wyższych pakietach także strategię z wariantami, orzecznictwo z sygnaturami, projekt pisma procesowego (w formacie PDF) i mapę sprawy. Szczegóły każdego pakietu opisuje cennik.
 
-### Czemu cena zależy od objętości dokumentu?
+### Czemu pakiety mają różne ceny?
 
-Dłuższe dokumenty wymagają więcej czasu na analizę, identyfikację argumentów i przygotowanie pisma. Krótkie wezwanie do zapłaty to inna skala pracy niż 30-stronicowa umowa. Cena odzwierciedla rzeczywisty nakład analizy.
+Różnią się zakresem: im wyższy pakiet, tym szerszy zakres analizy (np. strategia z wariantami, orzecznictwo z sygnaturami, projekt pisma, mapa sprawy) i większy limit stron dokumentów.
 
 ### Czy cena jest jednorazowa czy to abonament?
 
@@ -33,7 +22,7 @@ BLIK, karta płatnicza (Visa, Mastercard), Google Pay, Apple Pay, MobilePay oraz
 
 ### Czy dostaję fakturę?
 
-Tak. Po dokonaniu płatności możesz poprosić o fakturę — wystarczy odpowiedzieć na maila z wynikiem analizy podając dane do faktury.
+Tak. Po dokonaniu płatności napisz na support@e-kancelaria.app, podając numer zamówienia i dane do faktury VAT — wystawimy ją na ich podstawie.
 
 ### Czy mogę zapłacić przelewem tradycyjnym?
 
@@ -41,20 +30,16 @@ Standardowo płatność odbywa się online — BLIKiem, kartą, Google Pay lub A
 
 ### Co jeśli nie jestem zadowolony z analizy?
 
-Jeśli analiza zawiera błąd merytoryczny — poprawiamy bezpłatnie. Jeśli masz wątpliwości co do wyników — masz 3 pytania w cenie, w których możesz dopytać o szczegóły. Każdy przypadek rozpatrujemy indywidualnie.
+Jeśli analiza zawiera błąd merytoryczny — napisz na support@e-kancelaria.app; zgłoszenie rozpatrujemy zgodnie z Polityką reklamacji (w ciągu 14 dni). Samo niezadowolenie z oceny prawnej nie jest błędem, ale każdy przypadek rozpatrujemy indywidualnie.
 
 ### Czy jest opcja droższej, bardziej szczegółowej analizy?
 
-Tak. Dla spraw złożonych lub o wysokiej stawce oferujemy analizę indywidualną VIP — od 1000 zł, z czasem realizacji do 72 godzin. To osobne zapytanie, nie standardowy formularz. Napisz do nas opisując sprawę — wycenimy indywidualnie.
+Tak. Dla spraw złożonych lub o wysokiej stawce oferujemy Konsultację ekspercką (1000 zł) — szczegóły i czas realizacji opisuje strona Konsultacja ekspercka.
 
 ### Skąd wiem ile zapłacę zanim zapłacę?
 
-Cenę widzisz po opisaniu sprawy i dodaniu dokumentów, przed płatnością. System oblicza objętość i pokazuje dokładną kwotę. Nie zapłacisz ani złotówki nie wiedząc ile to będzie kosztować.
+Cenę widzisz po wyborze pakietu i dodatków, przed płatnością — w koszyku formularza pokazujemy dokładną kwotę do zapłaty. Nie zapłacisz ani złotówki nie wiedząc ile to będzie kosztować.
 
-### Co oznacza „3 pytania w cenie”?
+### Czy mogę zadać pytania do wyniku?
 
-Po otrzymaniu analizy na email możesz odpowiedzieć na tego maila i zadać do 3 pytań dotyczących wyników. Mogą dotyczyć czegokolwiek co jest niejasne — wyjaśnimy, doprecyzujemy, uzupełnimy. To element każdej analizy, nie opcja premium.
-
-### Czy mogę dopłacić za dodatkowe pytania?
-
-W bieżącej wersji usługi oferujemy 3 pytania w cenie. Jeśli potrzebujesz bardziej rozbudowanej interakcji — rozważ analizę VIP lub skontaktuj się z nami.
+Asystent na stronie pomoże zrozumieć pojęcia i kolejne kroki, a wątpliwości co do treści wyniku możesz zgłosić na support@e-kancelaria.app. Jeśli potrzebujesz indywidualnej konsultacji prawnika, wybierz Konsultację ekspercką.

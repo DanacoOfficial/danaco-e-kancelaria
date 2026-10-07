@@ -2,7 +2,7 @@
 
 ### Co dokładnie dostaję w wyniku analizy?
 
-Cztery elementy. Po pierwsze: analiza prawna Twojej sprawy — co się dzieje, jakie przepisy mają zastosowanie, jakie masz prawa. Po drugie: strategia działania — co zrobić, w jakiej kolejności, do kiedy. Po trzecie: gotowe pismo procesowe w formacie PDF — z nagłówkiem, petitum (czyli tym, o co wnosisz) i uzasadnieniem, gotowe do złożenia w sądzie lub wysłania. Po czwarte: powołanie na konkretne przepisy i orzecznictwo — każde twierdzenie poparte artykułem ustawy lub wyrokiem sądu.
+Cztery elementy. Po pierwsze: analiza prawna Twojej sprawy — co się dzieje, jakie przepisy mają zastosowanie, jakie masz prawa. Po drugie: strategia działania — co zrobić, w jakiej kolejności, do kiedy. Po trzecie (w pakietach obejmujących pismo): projekt pisma procesowego w formacie PDF — z nagłówkiem, petitum (czyli tym, o co wnosisz) i uzasadnieniem, do sprawdzenia, uzupełnienia i złożenia w sądzie lub wysłania. Po czwarte: powołanie na konkretne przepisy i orzecznictwo — każde twierdzenie poparte artykułem ustawy lub wyrokiem sądu.
 
 ### Jak szybko dostanę wynik?
 
@@ -10,11 +10,11 @@ W ciągu godziny od płatności. Przy prostszych sprawach — zazwyczaj w kilkan
 
 ### W jakim formacie dostanę wynik?
 
-Na Twój email trafia podsumowanie analizy z kluczowymi wnioskami. Pod linkiem w mailu — pełny raport. Gotowe pismo procesowe dostępne do pobrania w formacie PDF (gotowe do wydruku i złożenia). Link aktywny przez 30 dni.
+Na Twój email trafia wiadomość z linkiem do wyniku. Pod linkiem znajdziesz pełny raport do pobrania w formacie PDF, a w pakietach z pismem — także projekt pisma procesowego w formacie PDF (do wydruku). Wynik jest dostępny również po zalogowaniu na konto powiązane z adresem zamówienia.
 
 ### Czy pismo jest gotowe do złożenia w sądzie?
 
-Tak. Pismo zawiera prawidłowy nagłówek (oznaczenie sądu, sygnaturę, strony), petitum (to, o co wnosisz), uzasadnienie z powołaniem na przepisy i orzecznictwo, oraz listę załączników. Musisz je wydrukować, podpisać i złożyć — osobiście w biurze podawczym sądu lub wysłać pocztą (listem poleconym, koniecznie za potwierdzeniem nadania).
+Projekt pisma zawiera nagłówek (oznaczenie sądu, sygnaturę, strony), petitum (to, o co wnosisz), uzasadnienie z powołaniem na przepisy i orzecznictwo, oraz listę załączników. Przed złożeniem sprawdź je i uzupełnij; musisz je wydrukować, podpisać i złożyć — osobiście w biurze podawczym sądu lub wysłać pocztą (listem poleconym, koniecznie za potwierdzeniem nadania).
 
 ### Czy mogę edytować pismo które dostaję?
 
@@ -26,7 +26,7 @@ Analiza powołuje się na aktualne orzecznictwo Sądu Najwyższego, sądów apel
 
 ### Czy mogę dopytać o wynik?
 
-Tak. Masz 3 pytania w cenie. Odpowiedz na email z wynikiem analizy — odpowiemy na wszystko co jest niejasne. Możesz pytać o znaczenie terminów, o kolejne kroki, o to czego się spodziewać w sądzie.
+Tak. Asystent na stronie pomoże zrozumieć znaczenie terminów i kolejne kroki, a wątpliwości co do treści wyniku możesz zgłosić na support@e-kancelaria.app. Do indywidualnej oceny Twojej sprawy służy Konsultacja ekspercka.
 
 ### Co jeśli analiza wykaże, że nie mam szans?
 
@@ -38,15 +38,15 @@ Jeśli masz termin procesowy (np. 14 dni na sprzeciw od nakazu zapłaty), analiz
 
 ### Czy analiza uwzględnia najnowsze zmiany w prawie?
 
-Tak. Silnik analizujący Twoją sprawę korzysta z aktualnych przepisów i orzecznictwa, włącznie z nowelizacjami. Jeśli przepis zmienił się w sposób istotny dla Twojej sprawy — zwrócimy na to uwagę.
+Analiza opiera się na przepisach i orzecznictwie z bazy Danaco LEX i odzwierciedla stan prawny na dzień jej sporządzenia. Jeśli przepis zmienił się w sposób istotny dla Twojej sprawy, a system o tym wie — zwraca na to uwagę.
 
 ### Jak długo mam dostęp do wyników?
 
-Link do pełnego raportu i pism jest aktywny przez 30 dni od daty dostarczenia. Pobierz pliki i zapisz je u siebie — po 30 dniach link wygasa.
+Dostęp do wyniku masz przez odsyłacz z e-maila oraz po zalogowaniu na konto powiązane z adresem zamówienia. Pobierz pliki PDF i zapisz je u siebie — to Twoja kopia robocza do sprawy.
 
 ### Czy mogę użyć analizy jako dowodu w sądzie?
 
-Analiza e-Kancelarii to opracowanie pomocnicze — pomaga Ci zrozumieć sytuację i przygotować argumenty. Nie jest opinią biegłego sądowego i nie powinna być składana jako dowód. Natomiast gotowe pismo procesowe które dostajesz — to jest dokument do złożenia w sądzie.
+Analiza e-Kancelarii to opracowanie pomocnicze — pomaga Ci zrozumieć sytuację i przygotować argumenty. Nie jest opinią biegłego sądowego i nie powinna być składana jako dowód. Natomiast projekt pisma procesowego, który dostajesz w pakietach z pismem, możesz po sprawdzeniu, uzupełnieniu i podpisaniu złożyć w sądzie.
 
 ### Co jeśli nie dostanę emaila z wynikiem?
 

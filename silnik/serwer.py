@@ -753,7 +753,7 @@ KATALOG_DANYCH = os.environ.get("SILNIK_KATALOG_DANYCH", "/var/lib/ekancelaria-s
 UKRYTE_W_PIASKOWNICY = (
     "/var/lib", "/etc/danaco", "/run", "/tmp", "/home", "/root", "/srv", "/mnt", "/opt",
     "/danaco-projects", "/danaco-services", "/danaco-user", "/danaco-cloud", "/danaco-trash",
-    "/danaco-cache", "/danaco-config", "/danaco-mail",
+    "/danaco-cache", "/danaco-config", "/danaco-mail", "/danaco-server",
 )
 ODCZYT_W_PIASKOWNICY = ("/danaco-services/claude-code", "/run/systemd/resolve")
 # Zmienne przekazywane procesowi CLI. Reszta srodowiska uslugi (SILNIK_SEKRET,
@@ -811,7 +811,8 @@ def polecenie_w_piaskownicy(polecenie: list, profil: str, katalog: str = "",
     w = [BWRAP, "--die-with-parent", "--unshare-pid", "--unshare-ipc", "--unshare-uts",
          "--unshare-cgroup-try", "--ro-bind", "/", "/", "--dev", "/dev", "--proc", "/proc"]
     for sciezka in UKRYTE_W_PIASKOWNICY:
-        if os.path.isdir(sciezka):
+        # Dowiązanie (np. /danaco-cache -> /danaco-server/...) nie przyjmie tmpfs; jego cel jest ukryty osobno.
+        if os.path.isdir(sciezka) and not os.path.islink(sciezka):
             w += ["--tmpfs", sciezka]
     for sciezka in ODCZYT_W_PIASKOWNICY:
         w += ["--ro-bind-try", sciezka, sciezka]

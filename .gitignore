@@ -46,6 +46,8 @@ oauth-token
 # dane, kopie, rusztowanie, sesje modeli
 _*/
 .claude*/
+# manifest wtyczki musi być w repozytorium (zginął przy przeprowadzce 15.09.2026)
+!**/.claude-plugin/
 lustra-repozytoriow/
 *.git/
 *.db

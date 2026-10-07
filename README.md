@@ -1,0 +1,35 @@
+# repozytorium-silnik — silnik analiz e-kancelaria.app
+
+## Cel
+Silnik analiz prawnych e-kancelaria.app: usługa `ekancelaria-silnik` (127.0.0.1:8792) uruchamia
+Claude Code CLI na kontach abonamentowych z wtyczką **Danaco Core CRS** jako silnikiem analitycznym.
+API Anthropic jest nieaktywne — wszystko idzie przez CLI.
+
+## Kto korzysta
+Most `ekancelaria-most` (3100, `/silnik/analiza`, `/silnik/zlec`, `/poczta`), aplikacja Next
+(`/asystent` przez `ASYSTENT_CLI_*`), Worker `lexai-worker` (oddzwonienie `/wynik-cli`).
+
+## Wykaz
+| Plik/katalog | Rola |
+|---|---|
+| `silnik/serwer.py` | serwer HTTP: `/analiza`, `/asystent`, `/poczta`, `/stan`; rotacja kont, karencje, przycinanie odpowiedzi |
+| `silnik/prompt-*.md` | prompty: LexAI Pro (system), analiza, pismo, asystent, asystent wyszukiwania |
+| `wtyczka/wtyczka-danaco-core-crs/` | wtyczka Danaco Core CRS v2.0.0: orchestrator (skill `danaco`), 6 agentów etapowych, bramki DanacoGate, silnik MCP `engine/` (96 narzędzi) |
+| `wtyczka/.../.claude-plugin/plugin.json` | manifest wtyczki (musi być w repozytorium; wyjątek w `.gitignore`) |
+
+## Jak analiza używa wtyczki
+1. `--plugin-dir` z `SILNIK_WTYCZKA`; brak katalogu = analiza odrzucona kodem `brak_wtyczki` (pole `wtyczka` w `/stan`).
+2. MCP z `SILNIK_MCP` (`/etc/danaco/mcp-lex-ekancelaria.json`): `lex-baza-prawa` (8013, PostgreSQL LEX)
+   oraz `danaco-core` (stdio, `engine/bootstrap.py`, venv `/var/lib/ekancelaria-silnik/crs/venv`,
+   pełna baza SQLite `lex.db` LexAI Pro).
+3. `SILNIK_TRYB_WTYCZKI=pelny`: polecenie każe wywołać skill wtyczki, założyć sprawę (`sprawa_init`,
+   katalog `SILNIK_SPRAWY_CRS`) i delegować agentów etapowych z walidacją bram (`etap_waliduj`).
+   Bieg trwa >10 min, stąd `SILNIK_LIMIT_CZASU=1800` i `MOST_LIMIT_CZASU=1850`.
+
+## Konta
+Profile `/var/lib/ekancelaria-silnik/profil-*/oauth-token` (długoterminowe tokeny `claude setup-token`),
+lista w `SILNIK_PROFILE`, rezerwa w `SILNIK_PROFILE_REZERWA`. Strażnik `ekancelaria-alarm` co 6 h
+sprawdza każde konto wywołaniem modelu.
+
+## Sprzątanie
+Katalogi `praca/`, `wyniki/` i sprawy CRS są poza repozytorium (`/var/lib/ekancelaria-silnik`).

@@ -5,10 +5,14 @@ Nasluch wylacznie na adresie tunelu WireGuard. Kontrakt wyniku zgodny z
 analiza API (findings/action/layers/rulings/pismo/_meta).
 """
 
+import calendar
 import itertools
 import json
 import hmac
 import os
+import re
+import smtplib
+import ssl
 import subprocess
 import threading
 import time
@@ -29,16 +33,30 @@ PROFILE = [s.strip() for s in os.environ.get(
     "SILNIK_PROFILE",
     "/var/lib/ekancelaria-silnik/profil-core,/var/lib/ekancelaria-silnik/profil-group"
 ).split(",") if s.strip()]
+# Rezerwa: konta wspoldzielone z innymi aplikacjami (np. Danaco Console).
+# Bierzemy je dopiero, gdy wszystkie konta z SILNIK_PROFILE sa na karencji.
+PROFILE_REZERWA = [s.strip() for s in os.environ.get(
+    "SILNIK_PROFILE_REZERWA", "").split(",") if s.strip() and s.strip() not in PROFILE]
+WSZYSTKIE_PROFILE = PROFILE + PROFILE_REZERWA
 PROFIL = os.environ.get("SILNIK_PROFIL", PROFILE[0])
 _licznik_profilu = itertools.count()
 _zamek_profilu = threading.Lock()
 
 
 # Konta wyczerpane: profil -> czas (epoch), do ktorego go nie ruszamy.
-# Limit tygodniowy potrafi trwac dobe i dluzej, wiec karencja jest dluga;
-# bez tego rotacja kierowalaby co drugi bieg na konto, ktore i tak odmowi.
+# Karencje ponizej sa zapasowe — podstawa jest czas resetu, ktory CLI podaje
+# w komunikacie odmowy. Stala godzina byla krotsza niz czas do resetu, wiec
+# rotacja wracala na konto wciaz zablokowane (W-27).
 KARENCJA_LIMITU_S = int(os.environ.get("SILNIK_KARENCJA_LIMITU", "3600"))
+KARENCJA_TYGODNIA_S = int(os.environ.get("SILNIK_KARENCJA_TYGODNIA", "86400"))
+KARENCJA_MARGINES_S = int(os.environ.get("SILNIK_KARENCJA_MARGINES", "120"))
+# Najdluzsze okno to tydzien; dluzszy odczyt znaczy komunikat nietypowy.
+KARENCJA_MAKS_S = int(os.environ.get("SILNIK_KARENCJA_MAKS", "691200"))
+# Konto wylaczone albo token uniewazniony: odstawiamy profil na dluzej,
+# potem jedna proba sprawdza, czy wlasciciel nie przywrocil dostepu.
+KARENCJA_KONTA_S = int(os.environ.get("SILNIK_KARENCJA_KONTA", "21600"))
 _limity: dict[str, float] = {}
+_powody: dict[str, str] = {}
 
 # Komunikaty limitu w CLI. "weekly limit" doszedl 03.09.2026 — poprzedni
 # zestaw wzorcow go nie lapal i bieg konczyl sie jako zwykly blad_cli,
@@ -52,9 +70,96 @@ def _to_limit(tekst: str) -> bool:
     return any(w in t for w in WZORCE_LIMITU)
 
 
-def oznacz_limit(profil: str) -> None:
+# Odmowy konta (07.10.2026): "organization has disabled Claude subscription
+# access", "OAuth access token has been revoked". Wczesniej konczyly bieg
+# bledem zamiast przejsc na kolejne konto.
+WZORCE_KONTA = ("failed to authenticate", "could not be refreshed",
+                "has been revoked", "disabled claude subscription",
+                "invalid api key", "oauth token has expired",
+                "please run /login", "not logged in")
+
+
+def _to_odmowa_konta(tekst: str) -> bool:
+    t = (tekst or "").lower()
+    return any(w in t for w in WZORCE_KONTA)
+
+
+def oznacz_konto(profil: str, surowe: str = "") -> None:
     with _zamek_profilu:
-        _limity[profil] = time.time() + KARENCJA_LIMITU_S
+        _limity[profil] = time.time() + KARENCJA_KONTA_S
+        _powody[profil] = "konto"
+    print("ekancelaria-silnik karencja konto=%s zrodlo=odmowa_konta sekund=%d opis=%s" % (
+        os.path.basename(profil), KARENCJA_KONTA_S,
+        " ".join((surowe or "").split())[:160]), flush=True)
+
+
+def _limit_tygodniowy(tekst: str) -> bool:
+    return "weekly limit" in (tekst or "").lower()
+
+
+# CLI podaje czas resetu w samym komunikacie, np. "resets Sep 5, 6am (UTC)"
+# albo "resets 11pm (UTC)". Karencja ma sie opierac na tym czasie.
+_MIESIACE = {"jan": 1, "feb": 2, "mar": 3, "apr": 4, "may": 5, "jun": 6,
+             "jul": 7, "aug": 8, "sep": 9, "oct": 10, "nov": 11, "dec": 12}
+_WZORZEC_RESETU = re.compile(
+    r"resets?\s+(?:at\s+)?(?:(?P<mies>[A-Za-z]{3})[a-z]*\s+(?P<dzien>\d{1,2})\s*,?\s*)?"
+    r"(?P<godz>\d{1,2})(?::(?P<min>\d{2}))?\s*(?P<pol>am|pm)?",
+    re.IGNORECASE)
+
+
+def czas_resetu(tekst: str, teraz: float = 0.0) -> float:
+    """Znacznik czasu UTC resetu limitu odczytany z komunikatu CLI.
+    0.0, gdy komunikat nie niesie czasu albo ma nieznana postac."""
+    dopasowanie = _WZORZEC_RESETU.search(tekst or "")
+    if not dopasowanie:
+        return 0.0
+    teraz = teraz or time.time()
+    baza = time.gmtime(teraz)
+    godzina = int(dopasowanie.group("godz"))
+    minuta = int(dopasowanie.group("min") or 0)
+    polowa = (dopasowanie.group("pol") or "").lower()
+    if polowa == "pm" and godzina < 12:
+        godzina += 12
+    if polowa == "am" and godzina == 12:
+        godzina = 0
+    if godzina > 23 or minuta > 59:
+        return 0.0
+    mies = _MIESIACE.get((dopasowanie.group("mies") or "").lower()[:3], 0)
+    dzien = int(dopasowanie.group("dzien") or 0)
+    if mies and dzien:
+        najlepszy = 0.0
+        for rok in (baza.tm_year - 1, baza.tm_year, baza.tm_year + 1):
+            try:
+                kandydat = calendar.timegm(
+                    (rok, mies, dzien, godzina, minuta, 0, 0, 0, 0))
+            except (ValueError, OverflowError):
+                continue
+            if kandydat > teraz and (not najlepszy or kandydat < najlepszy):
+                najlepszy = kandydat
+        return najlepszy
+    dzisiaj = calendar.timegm((baza.tm_year, baza.tm_mon, baza.tm_mday,
+                              godzina, minuta, 0, 0, 0, 0))
+    return dzisiaj if dzisiaj > teraz else dzisiaj + 86400
+
+
+def oznacz_limit(profil: str, surowe: str = "") -> float:
+    """Karencja nigdy krotsza niz czas do resetu limitu."""
+    teraz = time.time()
+    reset = czas_resetu(surowe, teraz)
+    if teraz < reset <= teraz + KARENCJA_MAKS_S:
+        okres = reset - teraz + KARENCJA_MARGINES_S
+        zrodlo = "reset"
+    else:
+        okres = KARENCJA_TYGODNIA_S if _limit_tygodniowy(surowe) else KARENCJA_LIMITU_S
+        zrodlo = "stala"
+    with _zamek_profilu:
+        _limity[profil] = teraz + okres
+        _powody[profil] = "limit"
+    print("ekancelaria-silnik karencja konto=%s zrodlo=%s sekund=%d do=%s" % (
+        os.path.basename(profil), zrodlo, int(okres),
+        time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(teraz + okres))),
+        flush=True)
+    return okres
 
 
 def nastepny_profil() -> str:
@@ -67,16 +172,55 @@ def nastepny_profil() -> str:
             kandydat = PROFILE[next(_licznik_profilu) % len(PROFILE)]
             if _limity.get(kandydat, 0) <= teraz:
                 return kandydat
+        for kandydat in PROFILE_REZERWA:
+            if _limity.get(kandydat, 0) <= teraz:
+                return kandydat
         return PROFILE[next(_licznik_profilu) % len(PROFILE)]
+
+
+def profil_zastepczy(pominiete: set) -> str:
+    """Pierwsze konto spoza juz probowanych i bez karencji ("" gdy brak)."""
+    teraz = time.time()
+    with _zamek_profilu:
+        return next((p for p in WSZYSTKIE_PROFILE if p not in pominiete
+                     and _limity.get(p, 0) <= teraz), "")
+
+
+def stan_profili() -> list:
+    teraz = time.time()
+    with _zamek_profilu:
+        return [{"konto": os.path.basename(p),
+                 "rezerwa": p in PROFILE_REZERWA,
+                 "karencja_s": max(0, int(_limity.get(p, 0) - teraz)),
+                 "powod": _powody.get(p, "") if _limity.get(p, 0) > teraz else ""}
+                for p in WSZYSTKIE_PROFILE]
+
+
+def _odmowa(proces, surowe: str) -> str:
+    """Klasyfikacja nieudanego biegu: "limit", "konto" albo "".
+    Wzorce sprawdzamy tylko przy bledzie — tresc analizy moze je zawierac."""
+    blad = proces.returncode != 0
+    if not blad:
+        try:
+            blad = bool(json.loads(proces.stdout or "{}").get("is_error"))
+        except (json.JSONDecodeError, AttributeError):
+            blad = False
+    if not blad:
+        return ""
+    if _to_limit(surowe):
+        return "limit"
+    if _to_odmowa_konta(surowe):
+        return "konto"
+    return ""
 KATALOG_PRACY = os.environ.get("SILNIK_KATALOG_PRACY", "/srv/danaco/e-kancelaria/silnik/praca")
 KATALOG_WYNIKOW = os.environ.get("SILNIK_KATALOG_WYNIKOW", "/srv/danaco/e-kancelaria/cli/wyniki")
 LIMIT_ROWNOLEGLYCH = int(os.environ.get("SILNIK_ROWNOLEGLE", "2"))
 LIMIT_CZASU_S = int(os.environ.get("SILNIK_LIMIT_CZASU", "600"))
 MCP_KONFIGURACJA = os.environ.get("SILNIK_MCP", "")
 
-# Decyzja Operatora 02.09.2026: cala e-kancelaria liczy na claude-opus-5
-# z wysilkiem "medium". Model zapasowy sluzy wylacznie na wypadek
-# niedostepnosci opusa — nie jest wyborem jakosciowym.
+# § 5.1/5.2 zlecenia: analiza prawna liczy na claude-opus-5 w trybie low.
+# Model zapasowy sluzy wylacznie na wypadek niedostepnosci opusa — nie jest
+# wyborem jakosciowym. Wysilek osobno, w SILNIK_WYSILEK.
 MODEL_PLANU = {
     "demo": "claude-opus-5",
     "basic": "claude-opus-5",
@@ -85,13 +229,11 @@ MODEL_PLANU = {
     "pro": "claude-opus-5",
     "pakiet-sprawy": "claude-opus-5",
 }
+# Całe serwery MCP z SILNIK_MCP: baza prawa LEX i silnik wtyczki Danaco Core CRS
+# (bramki gate_, etapy etap_, kontrakty, narzędzia spraw; od 07.10.2026).
 NARZEDZIA_LEX = [
-    "mcp__lex-baza-prawa__lex_szukaj",
-    "mcp__lex-baza-prawa__lex_pakiet",
-    "mcp__lex-baza-prawa__lex_artykul",
-    "mcp__lex-baza-prawa__lex_orzecznictwo",
-    "mcp__lex-baza-prawa__lex_komentarz",
-    "mcp__lex-baza-prawa__lex_wiernosc_cytatu",
+    "mcp__lex-baza-prawa",
+    "mcp__danaco-core",
 ]
 
 # Decyzja Operatora 03.09.2026: model ma miec zaladowane praktycznie wszystkie
@@ -109,16 +251,21 @@ NARZEDZIA_ZAKAZANE = ["WebSearch", "WebFetch"]
 # jedno jawne zrodlo, widoczne w poleceniu, takie samo dla wszystkich kont.
 WTYCZKA = os.environ.get(
     "SILNIK_WTYCZKA",
-    "/srv/danaco/e-kancelaria/wtyczka/wtyczka-danaco-core-crs")
+    os.path.join(os.path.dirname(KATALOG), "wtyczka", "wtyczka-danaco-core-crs"))
+if not os.path.isdir(WTYCZKA):
+    # Po przeprowadzce 15.09.2026 stara ścieżka nie istniała i analizy szły bez wtyczki.
+    print(f"UWAGA: brak wtyczki Danaco Core CRS pod {WTYCZKA} — analizy odrzucane", flush=True)
 
 PROMPT_SYSTEMOWY = os.environ.get(
     "SILNIK_PROMPT_SYSTEMOWY",
     os.path.join(KATALOG, "prompt-lexai-pro.md"))
 
-# Asystent czatu na witrynie: maly model, krotka odpowiedz, bez narzedzi.
-# Limit dlugosci trzymany dwustronnie — instrukcja w promptcie ORAZ twarde
-# przyciecie po stronie serwera, bo CLI 2.1.207 nie ma przelacznika max-tokens.
-MODEL_ASYSTENTA = os.environ.get("SILNIK_MODEL_ASYSTENTA", "claude-haiku-4-5-20251001")
+# Asystent czatu i asystent wyszukiwania na witrynie: krotka odpowiedz,
+# bez narzedzi. Model Sonnet 5 — § 5.1 zlecenia zada tego samego modelu
+# wyszukiwarki w obu witrynach. Limit dlugosci trzymany dwustronnie:
+# instrukcja w promptcie ORAZ przyciecie po stronie serwera, bo CLI 2.1.207
+# nie ma przelacznika max-tokens.
+MODEL_ASYSTENTA = os.environ.get("SILNIK_MODEL_ASYSTENTA", "claude-sonnet-5")
 PROMPT_ASYSTENTA = os.environ.get(
     "SILNIK_PROMPT_ASYSTENTA", os.path.join(KATALOG, "prompt-asystent.md"))
 PROMPT_ASYSTENTA_SZUKAJ = os.environ.get(
@@ -135,9 +282,12 @@ ASYSTENT_HISTORIA = int(os.environ.get("SILNIK_ASYSTENT_HISTORIA", "6"))
 POCZTA_MSMTPRC = os.environ.get("SILNIK_MSMTPRC", "/var/lib/ekancelaria-silnik/.msmtprc")
 POCZTA_ODBIORCA = os.environ.get("SILNIK_POCZTA_ODBIORCA", "dnaharnowicz@danaco-group.pl")
 POCZTA_NADAWCA = os.environ.get("SILNIK_POCZTA_NADAWCA", "dnaharnowicz@danaco-group.pl")
+POCZTA_SMTP_HOST = os.environ.get("SILNIK_SMTP_HOST", "127.0.0.1")
+POCZTA_SMTP_PORT = int(os.environ.get("SILNIK_SMTP_PORT", "587"))
+POCZTA_SMTP_HASLO = os.environ.get("SILNIK_SMTP_HASLO", "")
 
 MODEL_ZAPASOWY = "claude-sonnet-5"
-WYSILEK = os.environ.get("SILNIK_WYSILEK", "medium")
+WYSILEK = os.environ.get("SILNIK_WYSILEK", "low")
 
 KATEGORIE = {
     "pismo-sad": "pismo z sadu",
@@ -238,8 +388,32 @@ def zbuduj_polecenie(dane: dict) -> str:
     ]
     if kontekst:
         czesci += ["", "KONTEKST PRAWNY (zrodla LEX — cytuj wylacznie stad):", kontekst]
-    czesci += ["", "Przeanalizuj sprawe i zwroc JSON zgodny ze schematem. Minimum 3 ustalenia w findings."]
+    czesci += [""] + polecenie_wtyczki(dane) + [
+        "Przeanalizuj sprawe i zwroc JSON zgodny ze schematem. Minimum 3 ustalenia w findings."]
     return "\n".join(czesci)
+
+
+# Tryb wtyczki Danaco Core CRS: "pelny" = orchestrator i agenci etapowi z bramkami,
+# "metodyka" = sama metodyka bez delegowania (szybciej). Od 07.10.2026.
+TRYB_WTYCZKI = os.environ.get("SILNIK_TRYB_WTYCZKI", "pelny")
+KATALOG_SPRAW_CRS = os.environ.get("SILNIK_SPRAWY_CRS", "/var/lib/ekancelaria-silnik/crs/sprawy")
+
+
+def polecenie_wtyczki(dane: dict) -> list[str]:
+    plan = dane.get("plan") or "basic"
+    z_pismem = plan in ("pro", "pakiet-sprawy") or "lex-boost-plus" in (dane.get("dodatki") or [])
+    etapy = "case, akta, ratio, strategia" + (", sad, redakcja" if z_pismem else "")
+    if TRYB_WTYCZKI != "pelny":
+        return [f"Prowadz analize metodyka Danaco Core CRS (skill wtyczka-danaco-core-crs:danaco; etapy {etapy})."]
+    sprawa = re.sub(r"[^A-Za-z0-9-]", "", str(dane.get("sprawa_id") or "bez-id"))[:64]
+    return [
+        "PLUGIN: danaco-core-crs. TRYB: pelny (bieg bazowy, nowa sprawa).",
+        f"KATALOG SPRAWY: {KATALOG_SPRAW_CRS}/ekancelaria-{sprawa}",
+        f"Najpierw wywolaj skill wtyczka-danaco-core-crs:danaco i prowadz pipeline etapow: {etapy}.",
+        "Deleguj agentow etapowych wtyczki, zakladaj sprawe narzedziami sprawa_*,",
+        "oceniaj przejscia bramkami (gate_audyt, etap_waliduj), zrodla prawa bierz z bazy LEX.",
+        "Eksport PDF i kanal 2 pomin: jedynym wyjsciem jest JSON e-kancelarii zbudowany z ustalen etapow.",
+    ]
 
 
 def uruchom_cli(dane: dict, wymuszony_profil: str = "") -> dict:
@@ -259,8 +433,9 @@ def uruchom_cli(dane: dict, wymuszony_profil: str = "") -> dict:
         "--json-schema", json.dumps(SCHEMAT, ensure_ascii=False),
         "--no-session-persistence",
     ]
-    if WTYCZKA and os.path.isdir(WTYCZKA):
-        polecenie += ["--plugin-dir", WTYCZKA]
+    if not os.path.isdir(WTYCZKA):
+        return {"ok": False, "kod": "brak_wtyczki", "opis": WTYCZKA}
+    polecenie += ["--plugin-dir", WTYCZKA]
     # Biala lista narzedzi. Sprawdzone 02.09.2026: "--tools \"\"" NIE blokuje
     # narzedzi wbudowanych, blokuje je dopiero jawna lista dozwolonych.
     narzedzia = list(NARZEDZIA_WBUDOWANE)
@@ -287,14 +462,18 @@ def uruchom_cli(dane: dict, wymuszony_profil: str = "") -> dict:
     czas_ms = int((time.time() - start) * 1000)
     surowe = (proces.stdout or "") + (proces.stderr or "")
 
-    if _to_limit(surowe):
-        oznacz_limit(profil)
+    odmowa = _odmowa(proces, surowe)
+    if odmowa == "limit":
+        oznacz_limit(profil, surowe)
         return {"ok": False, "kod": "limit_konta", "opis": surowe.strip()[:300],
                 "czas_ms": czas_ms, "profil": profil}
-    if "could not be refreshed" in surowe.lower() or "Failed to authenticate" in surowe:
-        return {"ok": False, "kod": "brak_autoryzacji", "opis": surowe.strip()[:300], "czas_ms": czas_ms}
+    if odmowa == "konto":
+        oznacz_konto(profil, surowe)
+        return {"ok": False, "kod": "brak_autoryzacji", "opis": surowe.strip()[:300],
+                "czas_ms": czas_ms, "profil": profil}
     if proces.returncode != 0:
-        return {"ok": False, "kod": "blad_cli", "opis": surowe.strip()[:500], "czas_ms": czas_ms}
+        return {"ok": False, "kod": "blad_cli", "opis": surowe.strip()[:500],
+                "czas_ms": czas_ms, "profil": profil}
 
     try:
         koperta = json.loads(proces.stdout)
@@ -321,16 +500,29 @@ def uruchom_cli(dane: dict, wymuszony_profil: str = "") -> dict:
             "konto": os.path.basename(profil)}
 
 
+# Kody, po ktorych bieg przechodzi na kolejne konto. Zwykly blad_cli
+# dostaje jedna powtorke na innym koncie (np. chwilowe przeciazenie).
+KODY_ROTACJI = ("limit_konta", "brak_autoryzacji")
+
+
 def uruchom_z_rotacja(dane: dict) -> dict:
-    """Bieg z jedna powtorka: konto na limicie oddaje prace drugiemu."""
+    """Bieg z rotacja: konto na limicie albo z odmowa oddaje prace kolejnemu."""
     wynik = uruchom_cli(dane)
-    if wynik.get("kod") != "limit_konta" or len(PROFILE) < 2:
-        return wynik
-    zapasowy = next((p for p in PROFILE if p != wynik.get("profil")
-                     and _limity.get(p, 0) <= time.time()), "")
-    if not zapasowy:
-        return wynik
-    return uruchom_cli(dane, wymuszony_profil=zapasowy)
+    probowane = {wynik.get("profil", "")}
+    powtorka_bledu = True
+    while not wynik.get("ok"):
+        kod = wynik.get("kod")
+        if kod == "blad_cli" and powtorka_bledu and (wynik.get("czas_ms") or 0) < 90_000:
+            # Dlugi bieg zakonczony bledem nie dostaje powtorki: most czeka 620 s.
+            powtorka_bledu = False
+        elif kod not in KODY_ROTACJI:
+            break
+        zapasowy = profil_zastepczy(probowane)
+        if not zapasowy:
+            break
+        probowane.add(zapasowy)
+        wynik = uruchom_cli(dane, wymuszony_profil=zapasowy)
+    return wynik
 
 
 _SKROTY = ("art", "ust", "par", "nr", "tj", "np", "pkt", "zd", "poz", "sygn", "lit")
@@ -378,7 +570,8 @@ def przytnij(tekst: str) -> tuple[str, bool]:
         else:
             tekst = tekst.rstrip(" ,;:-„\u201e") + "…"
     # Wiszacy otwarty cudzyslow bez zamkniecia — obetnij do niego.
-    if tekst.count("„") > tekst.count("”"):
+    # Model zamyka „ takze znakiem " albo “ — liczymy wszystkie zamkniecia.
+    if tekst.count("„") > tekst.count("”") + tekst.count("\"") + tekst.count("“"):
         p = tekst.rfind("„")
         tekst = tekst[:p].rstrip(" ,;:-") 
         if tekst and tekst[-1] not in ".!?…":
@@ -425,14 +618,29 @@ def uruchom_asystenta(dane: dict) -> dict:
     czesci.append(pytanie)
 
     prompt_systemowy = PROMPT_ASYSTENTA_SZUKAJ if tryb == "wyszukiwanie" else PROMPT_ASYSTENTA
-    profil = str(dane.get("_profil") or "") or nastepny_profil()
+    profil = str(dane.get("_profil") or "")
+    if profil not in WSZYSTKIE_PROFILE:
+        profil = nastepny_profil()
+    probowane = set(dane.get("_probowane") or ()) | {profil}
+    # ZMIANA 07.09.2026 (§ 5.2): jedna sciezka obslugiwala DWIE role tym samym
+    # modelem. § 5.2 rozdziela je wprost: wyszukiwarka to Sonnet 5, analiza
+    # prawna to Opus 5 w trybie low, i nie wolno ich laczyc ani mylic. Tryb
+    # "wyszukiwanie" zostaje na modelu asystenta, kazdy inny idzie na model
+    # analizy z wysilkiem z SILNIK_WYSILEK.
+    if tryb == "wyszukiwanie":
+        model_toru, wysilek_toru = MODEL_ASYSTENTA, None
+    else:
+        model_toru, wysilek_toru = MODEL_PLANU.get("standard", MODEL_ZAPASOWY), WYSILEK
     polecenie = [
         "claude", "-p", "\n".join(czesci),
-        "--model", MODEL_ASYSTENTA,
+        "--model", model_toru,
         "--system-prompt-file", prompt_systemowy,
         "--allowed-tools", "",
+        "--output-format", "json",
         "--no-session-persistence",
     ]
+    if wysilek_toru:
+        polecenie += ["--effort", wysilek_toru]
     srodowisko = dict(os.environ)
     srodowisko["CLAUDE_CONFIG_DIR"] = profil
     srodowisko["HOME"] = os.path.dirname(profil)
@@ -452,23 +660,31 @@ def uruchom_asystenta(dane: dict) -> dict:
     czas_ms = int((time.time() - start) * 1000)
     surowe = (proces.stdout or "") + (proces.stderr or "")
 
-    if _to_limit(surowe):
-        oznacz_limit(profil)
-        zapasowy = next((p for p in PROFILE if p != profil
-                         and _limity.get(p, 0) <= time.time()), "")
+    odmowa = _odmowa(proces, surowe)
+    if odmowa == "limit":
+        oznacz_limit(profil, surowe)
+    elif odmowa == "konto":
+        oznacz_konto(profil, surowe)
+    if odmowa:
+        zapasowy = profil_zastepczy(probowane)
         if zapasowy:
-            return uruchom_asystenta(dict(dane, _profil=zapasowy))
-        return {"ok": False, "kod": "limit_konta", "czas_ms": czas_ms}
+            return uruchom_asystenta(dict(dane, _profil=zapasowy,
+                                          _probowane=sorted(probowane)))
+        kod = "limit_konta" if odmowa == "limit" else "brak_autoryzacji"
+        return {"ok": False, "kod": kod, "czas_ms": czas_ms}
     if proces.returncode != 0:
         return {"ok": False, "kod": "blad_cli",
                 "opis": surowe.strip()[:300], "czas_ms": czas_ms}
 
-    odpowiedz = (proces.stdout or "").strip()
+    try:
+        odpowiedz = str(json.loads(proces.stdout).get("result") or "").strip()
+    except (json.JSONDecodeError, AttributeError):
+        odpowiedz = (proces.stdout or "").strip()
     odpowiedz, przyciety = przytnij(odpowiedz)
     if not odpowiedz:
         return {"ok": False, "kod": "pusta_odpowiedz", "czas_ms": czas_ms}
     return {"ok": True, "odpowiedz": odpowiedz, "przyciety": przyciety,
-            "czas_ms": czas_ms, "model": MODEL_ASYSTENTA,
+            "czas_ms": czas_ms, "model": model_toru,
             "konto": os.path.basename(profil)}
 
 
@@ -480,7 +696,7 @@ def wyslij_poczte(dane: dict) -> dict:
     pola = dane.get("pola") or {}
     if not isinstance(pola, dict) or not pola:
         return {"ok": False, "kod": "brak_tresci"}
-    if not os.path.isfile(POCZTA_MSMTPRC):
+    if not os.path.isfile(POCZTA_MSMTPRC) and not POCZTA_SMTP_HASLO:
         return {"ok": False, "kod": "brak_konfiguracji_poczty"}
 
     wiersze = []
@@ -501,6 +717,8 @@ def wyslij_poczte(dane: dict) -> dict:
         "\n".join(wiersze),
         "",
     ])
+    if not os.path.isfile(POCZTA_MSMTPRC):
+        return _wyslij_smtp(cialo)
     try:
         proces = subprocess.run(
             ["msmtp", "--file=%s" % POCZTA_MSMTPRC, POCZTA_ODBIORCA],
@@ -510,6 +728,18 @@ def wyslij_poczte(dane: dict) -> dict:
     if proces.returncode != 0:
         return {"ok": False, "kod": "blad_wysylki",
                 "opis": (proces.stderr or "").strip()[:300]}
+    return {"ok": True}
+
+
+def _wyslij_smtp(cialo: str) -> dict:
+    """Wysyłka przez lokalny serwer poczty (Stalwart), gdy brak msmtp (od 07.10.2026)."""
+    try:
+        with smtplib.SMTP(POCZTA_SMTP_HOST, POCZTA_SMTP_PORT, timeout=45) as polaczenie:
+            polaczenie.starttls(context=ssl._create_unverified_context())
+            polaczenie.login(POCZTA_NADAWCA, POCZTA_SMTP_HASLO)
+            polaczenie.sendmail(POCZTA_NADAWCA, [POCZTA_ODBIORCA], cialo.encode("utf-8"))
+    except (OSError, smtplib.SMTPException) as blad:
+        return {"ok": False, "kod": "blad_wysylki", "opis": str(blad)[:300]}
     return {"ok": True}
 
 
@@ -586,6 +816,8 @@ class Obsluga(BaseHTTPRequestHandler):
         self._odpowiedz(200, {
             "ok": True, "usluga": "ekancelaria-silnik-cli", "profil": PROFIL,
             "limit_rownoleglych": LIMIT_ROWNOLEGLYCH, "licznik": stan,
+            "wtyczka": WTYCZKA if os.path.isdir(WTYCZKA) else None,
+            "profile": stan_profili(),
         })
 
     def _asystent(self):

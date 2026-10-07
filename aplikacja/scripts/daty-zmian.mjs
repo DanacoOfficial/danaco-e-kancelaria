@@ -53,11 +53,16 @@ const trescArtykulu = [
   "src/data/przepisy-porad.ts",
   "src/data/przepisy-kontekst.ts",
   "src/lib/tekst-przepisu.ts",
+  "src/lib/przepisy-tresc.ts",
+  "src/lib/przepisy-akt.ts",
+  "src/components/przepisy/SekcjeArtykulu.tsx",
+  "src/data/przepisy-praktyka/akty.ts",
 ];
 for (const f of plikiKatalogu("src/data/przepisy-zrodla")) {
   const slug = path.basename(f, ".ts");
   if (slug === "typ" || slug === "index") continue;
-  daty.przepisy[slug] = dataCommitu(f, ...trescArtykulu);
+  // Orzecznictwo z bazy (przepisy-zrodla) i komentarz praktyczny (przepisy-praktyka) tego kodeksu.
+  daty.przepisy[slug] = dataCommitu(f, `src/data/przepisy-praktyka/${slug}.ts`, ...trescArtykulu);
 }
 
 const szablonMiasta = "src/app/[topic]/[miasto]/page.tsx";

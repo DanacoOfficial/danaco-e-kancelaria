@@ -59,8 +59,12 @@ export function czyArtykulIndeksowany(slug: string, numer: string): boolean {
   return !!akt && akt.artykuly.includes(numer);
 }
 
+const NUMERY_Z_INDEKSEM: Record<string, string> = { "kodeks-pracy/183a": "18³ᵃ" };
+
 /** Numer z listy jawnej („480(2)”) w postaci do wyświetlenia („480²”). */
-export function numerCzytelny(numer: string): string {
+export function numerCzytelny(numer: string, slugAktu?: string): string {
+  const zIndeksem = slugAktu ? NUMERY_Z_INDEKSEM[`${slugAktu}/${numer}`] : undefined;
+  if (zIndeksem) return zIndeksem;
   return jednostkaCzytelnie(numer, numer.includes("(") ? numer.replace(/\((\w+)\)/g, "^$1") : null);
 }
 

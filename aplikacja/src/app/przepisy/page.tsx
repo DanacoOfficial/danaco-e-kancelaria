@@ -100,7 +100,7 @@ export default function PrzepisyHub() {
                           title={opis}
                           className="inline-block rounded-full border border-[var(--color-border)] px-3 py-1.5 text-sm hover:border-[var(--color-brand-gold)] transition-colors"
                         >
-                          Art. {numerCzytelny(n)}
+                          Art. {numerCzytelny(n, a.slug)}
                         </Link>
                       </li>
                     );

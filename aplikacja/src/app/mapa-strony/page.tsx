@@ -128,7 +128,7 @@ export default function MapaStronyPage() {
                   <ul className="flex flex-wrap gap-x-4 gap-y-1">
                     {akt.artykuly.map((n) => (
                       <li key={n}>
-                        <Link href={adresArtykulu(akt.slug, n)} className={LINK_CLS}>art. {numerCzytelny(n)} {akt.skrot}</Link>
+                        <Link href={adresArtykulu(akt.slug, n)} className={LINK_CLS}>art. {numerCzytelny(n, akt.slug)} {akt.skrot}</Link>
                       </li>
                     ))}
                   </ul>

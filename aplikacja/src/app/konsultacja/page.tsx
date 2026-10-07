@@ -57,10 +57,16 @@ export default function KonsultacjaPage() {
               Konsultacja ekspercka jest prowadzona indywidualnie. Napisz na adres poniżej z krótkim opisem sprawy —
               odezwiemy się z potwierdzeniem i dalszymi krokami. Odpowiedź na konsultację w ciągu 24 godzin od kompletu materiałów.
             </p>
-            <a href="mailto:support@e-kancelaria.app?subject=Konsultacja%20ekspercka"
-              className="inline-block rounded-xl bg-[var(--color-brand-primary)] text-white px-6 py-3 font-medium">
-              Napisz: support@e-kancelaria.app
-            </a>
+            <div className="flex flex-wrap gap-3">
+              <Link href="/zgloszenie?pakiet=konsultacja-ekspercka"
+                className="inline-block rounded-xl bg-[var(--color-brand-gold-dark)] text-white px-6 py-3 font-medium">
+                Zamów konsultację — 1 000 zł
+              </Link>
+              <a href="mailto:support@e-kancelaria.app?subject=Konsultacja%20ekspercka"
+                className="inline-block rounded-xl bg-[var(--color-brand-primary)] text-white px-6 py-3 font-medium">
+                Napisz: support@e-kancelaria.app
+              </a>
+            </div>
           </div>
 
           <p className="text-sm text-[var(--color-text-muted)]">

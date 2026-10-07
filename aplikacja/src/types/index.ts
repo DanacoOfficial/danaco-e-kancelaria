@@ -81,7 +81,21 @@ export interface AnalysisResult {
   action: ActionRecommendation;
   rulings: Ruling[];
   pismo?: Pismo | null;
+  /** Pakiet Sprawy: mapa sprawy (21 sekcji) i karta kontrolna teczki. */
+  mapaSprawy?: MapaSprawy | null;
+  kartaKontrolna?: PozycjaKarty[] | null;
   meta?: AnalysisMeta;
+}
+
+export interface MapaSprawy {
+  sekcje: { numer?: number; tytul: string; pozycje: string[] }[];
+}
+
+export interface PozycjaKarty {
+  czynnosc: string;
+  termin?: string | null;
+  podstawa?: string | null;
+  status?: string;
 }
 
 export interface AnalysisMeta {

@@ -10,6 +10,7 @@ import AnalysisLayers from "@/components/result/AnalysisLayers";
 import FindingCard from "@/components/result/FindingCard";
 import ActionCard from "@/components/result/ActionCard";
 import RulingsTable from "@/components/result/RulingsTable";
+import MapaSprawy from "@/components/result/MapaSprawy";
 import type { AnalysisResult, Pismo } from "@/types";
 import Przycisk from "@/components/ui/Przycisk";
 
@@ -32,6 +33,8 @@ interface WorkerResult {
   layers?: AnalysisResult["layers"];
   rulings?: AnalysisResult["rulings"];
   pismo?: AnalysisResult["pismo"];
+  mapa_sprawy?: AnalysisResult["mapaSprawy"];
+  karta_kontrolna?: AnalysisResult["kartaKontrolna"];
   error?: string;
   raw?: string;
   _meta?: WorkerMeta;
@@ -92,6 +95,8 @@ function buildAnalysisResult(sessionId: string, r: WorkerResult): AnalysisResult
     layers: data.layers ?? [],
     rulings: data.rulings ?? [],
     pismo: data.pismo ?? null,
+    mapaSprawy: data.mapa_sprawy ?? null,
+    kartaKontrolna: data.karta_kontrolna ?? null,
   };
 }
 
@@ -418,6 +423,8 @@ export default function WynikPage() {
                       <RulingsTable rulings={result.rulings} />
                     </div>
                   )}
+
+                  <MapaSprawy mapa={result.mapaSprawy} karta={result.kartaKontrolna} />
 
                   {/* Pismo procesowe */}
                   {result.pismo && <PismoSection pismo={result.pismo} />}

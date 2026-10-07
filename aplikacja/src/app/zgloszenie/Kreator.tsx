@@ -16,6 +16,7 @@ import StepCart, { type CartState } from "@/components/form/StepCart";
 import FreePreview from "@/components/form/FreePreview";
 import DanePisma from "@/components/form/DanePisma";
 import { trackFunnel } from "@/lib/analytics";
+import { zapamietajKoszyk } from "@/lib/google-ads";
 import { METODY_PLATNOSCI_PASEK } from "@/data/metody-platnosci";
 import { odciskUrzadzenia } from "@/lib/odcisk";
 import { questions as questionsData, subtypes, categories } from "@/data/categories";
@@ -450,6 +451,7 @@ function ZgloszeniePage() {
       });
       const data = await res.json() as { url?: string; error?: string };
       if (data.url) {
+        zapamietajKoszyk(id, cart.planId, cart.totalZl);
         trackFunnel("checkout_redirect", { planId: cart.planId, totalZl: cart.totalZl });
         window.location.href = data.url;
       } else {

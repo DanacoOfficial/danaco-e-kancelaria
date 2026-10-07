@@ -148,6 +148,23 @@ describe("POST /files: zawartość pliku zgodna z typem", () => {
     expect(db.surowa.prepare("SELECT file_keys FROM cases WHERE id = ?").get(id)).toEqual({ file_keys: "[]" });
   });
 
+  it("przy PLIKI_WYMAGAJA_TOKENU=1 plik przyjmuje tylko z tokenem sprawy (porównanie stałoczasowe)", async () => {
+    const db = bazaD1();
+    const id = dodajSprawe(db, { status: "pending", file_keys: "[]", access_token: "token-dostepu" });
+    const { FILES, zapisane } = magazyn();
+    const wyslijZ = async (token?: string) => {
+      const formularz = new FormData();
+      formularz.append("file", new File([PDF], "a.pdf", { type: "application/pdf" }));
+      formularz.append("caseId", id);
+      if (token !== undefined) formularz.append("accessToken", token);
+      return (await zapytaj(db, "/files", { method: "POST", body: formularz }, { FILES, PLIKI_WYMAGAJA_TOKENU: "1" })).status;
+    };
+    expect(await wyslijZ()).toBe(403);
+    expect(await wyslijZ("zly-token")).toBe(403);
+    expect(await wyslijZ("token-dostepu")).toBe(200);
+    expect(zapisane).toHaveLength(1);
+  });
+
   it("niedozwolony typ MIME nadal jest odrzucany", async () => {
     const db = bazaD1();
     const id = dodajSprawe(db, { status: "pending", file_keys: "[]" });

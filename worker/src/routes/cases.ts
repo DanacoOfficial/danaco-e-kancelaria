@@ -1,5 +1,5 @@
 import { Env } from "../index";
-import { authenticate, sha256Hex } from "../lib/auth";
+import { authenticate, rowneStalyCzas, sha256Hex } from "../lib/auth";
 import { kluczePlikow, MAX_PLIKOW, MAX_ROZMIAR_LACZNIE, MAX_ROZMIAR_PLIKU } from "../lib/pliki";
 import { planDozwolony } from "../lib/oferta";
 import { zapiszZdarzenieLejka, zapiszZdarzenieRazNaSprawe } from "../lib/lejek";
@@ -354,7 +354,7 @@ export async function handleUploadFile(request: Request, env: Env): Promise<Resp
     // inaczej wgrywanie padloby u wszystkich (procedura wdrozenia, pulapka 4).
     if (env.PLIKI_WYMAGAJA_TOKENU === "1" && sprawa.access_token) {
       const token = formData.get("accessToken");
-      if (typeof token !== "string" || token !== sprawa.access_token) {
+      if (typeof token !== "string" || !(await rowneStalyCzas(token, sprawa.access_token))) {
         return json({ error: "Brak uprawnień do tej sprawy" }, 403);
       }
     }

@@ -13,6 +13,8 @@ import sys
 import tempfile
 import threading
 import unittest
+from datetime import date
+from unittest import mock
 
 unittest.TestCase.longMessage = False
 from http.server import ThreadingHTTPServer
@@ -51,6 +53,17 @@ PISMO = {
     "zalaczniki": "Załączniki:\n1. Odpis sprzeciwu dla [pełna firma powoda].",
     "podpis_section": "Z poważaniem\n\n.......................\n[własnoręczny podpis pozwanego]\n[imię i nazwisko pozwanego]",
 }
+
+
+_DATA = mock.patch.object(naglowek, "dzisiaj", return_value=date(2026, 10, 7))
+
+
+def setUpModule():
+    _DATA.start()
+
+
+def tearDownModule():
+    _DATA.stop()
 
 
 def wynik(**zmiany):
@@ -106,6 +119,48 @@ class Zbieranie(unittest.TestCase):
         self.assertEqual(naglowek.zbierz({"layers": [{"name": "Formalności", "items": ["Sąd Rejonowy, Wydział Pracy — według siedziby."]}]}).sad, "")
 
 
+class MiejsceIData(unittest.TestCase):
+    def miejsce(self, dane=None, kompar=KOMPARYCJA, sprawa=SPRAWA, dzien=None):
+        h = naglowek.zbierz({"sprawa": sprawa}, dane)
+        return naglowek.zastosuj_do_komparycji(rozbior.komparycja(kompar, {"rodzaj": "Sprzeciw"}), h, dzien)["miejsce_data"]
+
+    def test_data_zawsze_miejscowosc_z_danych_klienta(self):
+        self.assertEqual(self.miejsce(DANE), "Warszawa, dnia 7 października 2026 r.")
+        self.assertEqual(self.miejsce(DANE, dzien=date(2026, 12, 24)), "Warszawa, dnia 24 grudnia 2026 r.")
+
+    def test_bez_miejscowosci_zostaje_luka_a_data_jest(self):
+        self.assertEqual(self.miejsce(None), "[miejscowość], dnia 7 października 2026 r.")
+        self.assertEqual(self.miejsce({"klient": {"imie_nazwisko": "Jan Kowalski"}}), "[miejscowość], dnia 7 października 2026 r.")
+
+    def test_miejscowosc_z_pol_formularza_albo_z_adresu(self):
+        pola = {"klient": {"adres": "ul. Długa 5/7", "kod_pocztowy": "00-001", "miejscowosc": "Kraków"}}
+        self.assertEqual(self.miejsce(pola), "Kraków, dnia 7 października 2026 r.")
+        # Klient wpisał cały adres w jedno pole: miejscowość wynika z kodu pocztowego.
+        self.assertEqual(self.miejsce({"klient": {"adres": "ul. Długa 5/7, 31-001 Kraków"}}), "Kraków, dnia 7 października 2026 r.")
+        # Adres klienta z nagłówka sprawy (silnik) też wystarcza.
+        s = dict(SPRAWA, strona_klienta={"rola": "pozwany", "nazwa": "Jan Kowalski", "adres": "ul. Długa 5/7, 20-001 Lublin"})
+        self.assertEqual(self.miejsce(None, sprawa=s), "Lublin, dnia 7 października 2026 r.")
+
+    def test_data_i_miejscowosc_zastepuja_to_co_wpisal_model(self):
+        for tekst in ("Lublin, dnia 5 października 2026 r.", "[miejscowość], [data]", "Warszawa, dnia [data sporządzenia]"):
+            kompar = KOMPARYCJA.replace("[miejscowość], dnia [data] r.", tekst)
+            self.assertEqual(self.miejsce(None, kompar=kompar), "[miejscowość], dnia 7 października 2026 r.", tekst)
+
+    def test_adres_klienta_w_komparycji_skladany_z_pol_formularza(self):
+        dane = {"klient": {"imie_nazwisko": "Jan Kowalski", "adres": "ul. Długa 5/7", "kod_pocztowy": "00-001", "miejscowosc": "Warszawa"}}
+        h = naglowek.zbierz({"sprawa": SPRAWA}, dane)
+        self.assertEqual(h.klient.adres, "ul. Długa 5/7, 00-001 Warszawa")
+        k = naglowek.zastosuj_do_komparycji(rozbior.komparycja(KOMPARYCJA, {}), h)
+        self.assertIn("ul. Długa 5/7, 00-001 Warszawa", k["strony"][0][1])
+        # Kod i miejscowość nie dublują się, gdy klient wpisał je już w polu adresu.
+        dane["klient"]["adres"] = "ul. Długa 5/7, 00-001 Warszawa"
+        self.assertEqual(naglowek.zbierz({}, dane).klient.adres, "ul. Długa 5/7, 00-001 Warszawa")
+
+    def test_data_dnia_dzisiejszego_domyslnie(self):
+        with mock.patch.object(naglowek, "dzisiaj", return_value=date(2027, 1, 2)):
+            self.assertEqual(self.miejsce(DANE), "Warszawa, dnia 2 stycznia 2027 r.")
+
+
 class Termin(unittest.TestCase):
     def test_zrodla_w_kolejnosci(self):
         h = naglowek.Naglowek(termin="2026-10-19")
@@ -134,7 +189,7 @@ class Komparycja(unittest.TestCase):
         k = self.k()
         self.assertEqual(k["sad"], ["Sąd Rejonowy Lublin-Zachód w Lublinie", "VI Wydział Cywilny", "ul. Boczna Lubomelskiej 13, 20-070 Lublin"])
         self.assertEqual(k["sygnatura"], "VI Nc-e 1234567/26")
-        self.assertEqual(k["miejsce_data"], "Warszawa, dnia [data] r.")
+        self.assertEqual(k["miejsce_data"], "Warszawa, dnia 7 października 2026 r.")
         self.assertEqual(k["strony"], [
             ("Pozwany", f"Jan Kowalski\nul. Długa 5/7, 00-001 Warszawa\nPESEL: {PESEL}"),
             ("Powód", "Kredyt-Pol Sp. z o.o.\nul. Prosta 1, 00-002 Warszawa")])
@@ -144,7 +199,7 @@ class Komparycja(unittest.TestCase):
         k = self.k(dane=None, sprawa=dict(SPRAWA, adres_sadu=None))
         self.assertEqual(k["sygnatura"], "[sygnatura akt]")
         self.assertEqual(k["sad"][-1], "[adres sądu]")
-        self.assertEqual(k["miejsce_data"], "[miejscowość], dnia [data] r.")
+        self.assertEqual(k["miejsce_data"], "[miejscowość], dnia 7 października 2026 r.")
         self.assertIn("[imię i nazwisko]", k["strony"][0][1])
         self.assertIn("[numer PESEL]", k["strony"][0][1])
         self.assertIn("[pełna firma powoda]", k["strony"][1][1])
@@ -219,7 +274,7 @@ class Dokumenty(unittest.TestCase):
         t = tekst_html(h)
         for oczekiwane in ("Jan Kowalski", "ul. Długa 5/7, 00-001 Warszawa", f"PESEL: {PESEL}", "Kredyt-Pol Sp. z o.o.", "ul. Prosta 1, 00-002 Warszawa",
                            "VI Nc-e 1234567/26", "Sąd Rejonowy Lublin-Zachód w Lublinie", "VI Wydział Cywilny", "ul. Boczna Lubomelskiej 13, 20-070 Lublin",
-                           "Warszawa, dnia [data] r.", "4 800,00 zł", "w sprawie o sygn. akt VI Nc-e 1234567/26", "doręczonego w dniu [data doręczenia]"):
+                           "Warszawa, dnia 7 października 2026 r.", "4 800,00 zł", "w sprawie o sygn. akt VI Nc-e 1234567/26", "doręczonego w dniu [data doręczenia]"):
             self.assertIn(oczekiwane, t, oczekiwane)
         for zakazane in ("[imię i nazwisko]", "[imię i nazwisko pozwanego]", "[adres zamieszkania]", "[numer PESEL]", "[sygnatura",
                          "[pełna firma powoda]", "[adres sądu]", "[oznaczenie powoda"):
@@ -229,6 +284,13 @@ class Dokumenty(unittest.TestCase):
         # Układ nietknięty: te same klasy i elementy co w zatwierdzonym wzorze.
         for klasa in ('class="strony"', 'class="glowa"', 'class="syg"', 'class="belka"', 'class="podpis"', 'class="zalaczniki"', 'class="stopka"'):
             self.assertIn(klasa, h, klasa)
+
+    def test_pismo_html_ma_date_wygenerowania_i_miejscowosc(self):
+        t = tekst_html(skladanie.pismo_html(PISMO, {"id": "aced3172-bab1-4761-8a73-c6e8c6c44026"}, wynik(), DANE))
+        self.assertIn("Miejscowość i data Warszawa, dnia 7 października 2026 r.", t)
+        t = tekst_html(skladanie.pismo_html(PISMO, {"id": "aced3172-bab1-4761-8a73-c6e8c6c44026"}, wynik(sprawa=None)))
+        self.assertIn("Miejscowość i data [miejscowość], dnia 7 października 2026 r.", t)
+        self.assertNotIn("[data]", t)
 
     def test_pismo_bez_danych_zostawia_luki_w_nawiasach(self):
         t = tekst_html(skladanie.pismo_html(PISMO, {"id": "aced3172-bab1-4761-8a73-c6e8c6c44026"}, wynik(sprawa=None)))

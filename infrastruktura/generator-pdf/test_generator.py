@@ -123,7 +123,7 @@ class Rozbior(unittest.TestCase):
 class Sklad(unittest.TestCase):
     def test_pismo_html(self):
         h = skladanie.pismo_html(PISMO, SPRAWA, WYNIK)
-        for oczekiwane in ("Miejscowość i data", "[miejscowość], dnia [data]", "Propozycja pisma",
+        for oczekiwane in ("Miejscowość i data", "[miejscowość], dnia ", "Propozycja pisma",
                            "Wygenerowano w e-kancelaria.app", "https://e-kancelaria.app", "²⁹ᵃ", "Uzasadnienie",
                            "Wnioski dowodowe", "Odpis sprzeciwu", numer_sprawy(SPRAWA["id"], "2026-10-07")):
             self.assertIn(oczekiwane, h, oczekiwane)

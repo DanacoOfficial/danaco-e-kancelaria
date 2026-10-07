@@ -75,6 +75,10 @@ nagłówek sprawy z silnika (`wynik.sprawa`) i komparycja napisana przez model w
 ```
 
 - Witryna dostaje `danePisma` z Workera razem z wynikiem (`GET /cases/:id`, tylko po tokenie sprawy albo sesji właściciela) i przekazuje je generatorowi.
+- Wiersz „Miejscowość i data” składa generator: miejscowość z danych klienta (`klient.miejscowosc`, a gdy jej brak — z kodu
+  pocztowego w adresie), data to ZAWSZE dzień wygenerowania dokumentu („Warszawa, dnia 7 października 2026 r.”). Bez miejscowości
+  zostaje „[miejscowość], dnia 7 października 2026 r.”. Adres klienta w komparycji generator składa z pól `adres`, `kod_pocztowy`
+  i `miejscowosc` (bez dublowania kodu).
 - PESEL trafia wyłącznie do pisma (wiersz strony klienta); do raportu, do silnika i do modelu nie idzie.
 - Uzupełnienia w treści pisma („[sygnatura …]”, „[imię i nazwisko pozwanego]”, „[adres zamieszkania]”, „[numer PESEL]”, oznaczenie powoda)
   są podmieniane, gdy dane są znane; daty, miejscowość bez adresu klienta i podpis zostają w nawiasach.

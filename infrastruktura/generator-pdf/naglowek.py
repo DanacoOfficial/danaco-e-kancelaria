@@ -8,6 +8,7 @@ w nawiasach kwadratowych — generator niczego nie zgaduje i nie zmienia wygląd
 import re
 import unicodedata
 from dataclasses import dataclass, field
+from datetime import date, datetime, timedelta, timezone
 
 from tresc import data_slownie, data_z, tekst
 
@@ -35,6 +36,27 @@ ROLE = (
 )
 PRZECIWNE = {"pozwan": "Powód", "powod": "Pozwany", "wnioskodaw": "Uczestnik", "uczestnik": "Wnioskodawca",
              "apelujac": "Apelowany", "apelow": "Apelujący", "wierzyciel": "Dłużnik", "dluznik": "Wierzyciel"}
+
+
+def dzisiaj():
+    """Dzień składania dokumentu w Polsce (data pisma). Funkcja osobno, żeby testy mogły ją podmienić."""
+    try:
+        from zoneinfo import ZoneInfo
+        return datetime.now(ZoneInfo("Europe/Warsaw")).date()
+    except Exception:  # noqa: BLE001 — brak bazy stref czasowych: czas środkowoeuropejski letni/zimowy nie jest ważniejszy niż data
+        return (datetime.now(timezone.utc) + timedelta(hours=2)).date()
+
+
+def miejscowosc_z_adresu(adres):
+    """Miejscowość z adresu zapisanego w jednej linii („ul. Długa 5, 00-001 Warszawa” → „Warszawa”)."""
+    m = re.search(r"\b\d{2}-\d{3}\s+([^\W\d_][^,;\n]*)", adres or "", re.UNICODE)
+    return m[1].strip() if m else ""
+
+
+def adres_pelny(adres, kod, miejscowosc):
+    """Adres w jednej linii z pól formularza: ulica i numer, potem „kod miejscowość” (bez dublowania kodu)."""
+    miasto = " ".join(x for x in (kod, miejscowosc) if x and x not in (adres or ""))
+    return ", ".join(x for x in (adres, miasto) if x)
 
 
 def _bez_ogonkow(t):
@@ -117,10 +139,13 @@ def zbierz(wynik, dane_pisma=None):
     kk = d.get("klient") if isinstance(d.get("klient"), dict) else {}
     pp = d.get("strona_przeciwna") if isinstance(d.get("strona_przeciwna"), dict) else {}
     pesel = kk.get("pesel") if isinstance(kk.get("pesel"), str) else ""
+    miejscowosc = _pole(kk.get("miejscowosc"), 80)
+    adres_klienta = adres_pelny(_pole(kk.get("adres")), _pole(kk.get("kod_pocztowy"), 10), miejscowosc)
     h.klient = Strona(rola=sk["rola"], nazwa=_pole(kk.get("imie_nazwisko")) or sk["nazwa"],
-                      adres=_pole(kk.get("adres")) or sk["adres"], pesel=pesel if RE_PESEL.match(pesel) else "")
+                      adres=adres_klienta or sk["adres"], pesel=pesel if RE_PESEL.match(pesel) else "")
     h.przeciwna = Strona(rola=sp["rola"], nazwa=_pole(pp.get("nazwa")) or sp["nazwa"], adres=_pole(pp.get("adres")) or sp["adres"])
-    h.miejscowosc = _pole(kk.get("miejscowosc"), 80)
+    # Miejscowość pisma: z danych klienta, a gdy jej nie podał osobno — z jego adresu („00-001 Warszawa”).
+    h.miejscowosc = miejscowosc or miejscowosc_z_adresu(h.klient.adres)
     if not isinstance((wynik or {}).get("sprawa"), dict) and isinstance(wynik, dict):
         # Wynik sprzed nagłówka sprawy: braki uzupełniamy z treści analizy.
         stary = z_tresci(wynik)
@@ -267,7 +292,13 @@ def zloz_strony(wiersze, h):
     return wynik
 
 
-def zastosuj_do_komparycji(k, h):
+def miejsce_i_data(h, dzien=None):
+    """„Warszawa, dnia 7 października 2026 r.”: miejscowość z danych klienta (inaczej luka „[miejscowość]”),
+    data zawsze — dzień wygenerowania dokumentu."""
+    return f"{h.miejscowosc or '[miejscowość]'}, dnia {data_slownie((dzien or dzisiaj()).isoformat())}"
+
+
+def zastosuj_do_komparycji(k, h, dzien=None):
     """Komparycja z tekstu pisma uzupełniona danymi nagłówka; luki zostają w nawiasach kwadratowych."""
     k = dict(k)
     if h.sad:
@@ -278,8 +309,7 @@ def zastosuj_do_komparycji(k, h):
         k["sygnatura"] = "[sygnatura akt]"
     if h.wps:
         k["wps"] = h.wps
-    if h.miejscowosc and "[miejscowość]" in k.get("miejsce_data", ""):
-        k["miejsce_data"] = k["miejsce_data"].replace("[miejscowość]", h.miejscowosc)
+    k["miejsce_data"] = miejsce_i_data(h, dzien)
     k["strony"] = zloz_strony(k.get("strony", []), h)
     return k
 

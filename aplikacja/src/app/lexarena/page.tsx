@@ -100,14 +100,14 @@ const howItWorks = [
     Icon: MessageSquare,
     title: "Live sesja — przesłuchanie",
     time: "30-60 minut",
-    desc: "15-30 rund pytań. AI-sędzia pyta neutralnie. AI-adwokat-przeciwnika atakuje Twoje argumenty. System w tle ocenia spójność, ton, powołane przepisy, oznaki stresu.",
+    desc: "15-30 rund pytań. AI-sędzia pyta neutralnie. AI-adwokat-przeciwnika atakuje Twoje argumenty. System w tle ocenia spójność, ton i powołane przepisy.",
   },
   {
     step: "04",
     Icon: FileCheck,
     title: "Raport końcowy PDF",
     time: "15 minut po sesji",
-    desc: "Scoring szans (0-100, oparty o Legal Atlas), top 5 ryzyk procesowych, skrypt sugerowanych odpowiedzi na 10 najbardziej prawdopodobnych pytań, lista cytowanych precedensów, taktyka.",
+    desc: "Scoring szans (0-100, orientacyjny, oparty na przebiegu sesji), top 5 ryzyk procesowych, rekomendacje przed rozprawą, skrypt sugerowanych odpowiedzi na 10 najbardziej prawdopodobnych pytań oraz kierunki orzecznicze do weryfikacji w Danaco LEX.",
   },
 ];
 
@@ -126,7 +126,6 @@ const pakiety = [
       "Do 20 rund pytań AI-sędzia + AI-przeciwnik",
       "Raport PDF ze scoringiem szans",
       "Skrypt odpowiedzi na 10 pytań",
-      "Cytaty z Biblioteki Precedensów",
       "Nagranie sesji (tekst) — do ponownego przeglądu",
       "Dostęp 90 dni",
     ],
@@ -145,9 +144,9 @@ const pakiety = [
     highlight: true,
     features: [
       "1 sesja live głosowa (60 min)",
-      "AI-sędzia + AI-przeciwnik w czasie rzeczywistym",
-      "Nagranie audio + pełna transkrypcja",
-      "Raport PDF (jak Solo) + analiza tonu głosu",
+      "Do 30 rund pytań AI-sędzia + AI-przeciwnik",
+      "Nagranie sesji (tekst) — do ponownego przeglądu",
+      "Raport PDF (jak Solo) + ocena tonu wypowiedzi",
       "Debrief z prawnikiem-supervisorem (30 min, wideo)",
       "Poprawiony skrypt odpowiedzi po debriefie",
       "Dostęp 180 dni",
@@ -172,7 +171,6 @@ const pakiety = [
       "Indywidualna konsultacja z doradcą (90 min)",
       "Priorytetowy raport w 4h od sesji",
       "Dedykowana analiza sędziego z Legal Atlas",
-      "Wersje dokumentów w formacie gotowym do sądu",
       "Dostęp 365 dni",
     ],
     bestFor:
@@ -417,7 +415,7 @@ export default function LexArenaPage() {
                 Zadaje pytania, weryfikuje Twoje argumenty, atakuje słabe punkty.
                 Po 30-60 minutach dostajesz raport ze <strong>scoringiem szans</strong>,{" "}
                 <strong>skryptem odpowiedzi</strong> i{" "}
-                <strong>cytatami orzeczeń</strong>.
+                <strong>kierunkami orzeczniczymi do weryfikacji w Danaco LEX</strong>.
               </p>
 
               {/* Badge + cena */}
@@ -477,7 +475,7 @@ export default function LexArenaPage() {
               <div className="flex flex-wrap gap-6 mt-10">
                 {[
                   { Icon: JusticeIcon, text: "AI-sędzia + AI-przeciwnik" },
-                  { Icon: ParagraphIcon, text: "Orzecznictwo SN, SA i SO z bazy Danaco LEX" },
+                  { Icon: ParagraphIcon, text: "Kierunki orzecznicze do weryfikacji w Danaco LEX" },
                   { Icon: StampIcon, text: "Raport PDF + scoring" },
                   { Icon: Lock, text: "AES-256, serwery UE" },
                 ].map(({ Icon, text }) => (

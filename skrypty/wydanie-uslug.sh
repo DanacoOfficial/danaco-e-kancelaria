@@ -100,7 +100,7 @@ printf 'commit=%s\nopis=%s\ndata=%s\nbramki=zaliczone\n' "$SHA" \
   "$(git -C "$REPO" log -1 --format=%s | cut -c1-200)" "$(date -u +%FT%TZ)" > "$T/WYDANIE"
 mkdir -p "$REL"
 chgrp -R danaco-projekty "$T"
-chmod -R u+rwX,g+rwX,o+rX "$T"
-chmod 2775 "$T"
+chmod -R u+rwX,g=rX,o=rX "$T"   # BEZ-5: kod wydania bez zapisu dla grupy
+chmod 2755 "$T"
 mv -T "$T" "$W"
 przelacz "$W"

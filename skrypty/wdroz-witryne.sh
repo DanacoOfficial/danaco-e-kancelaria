@@ -238,8 +238,8 @@ bramki_szczegoly=${WYNIKI[*]}
 dziennik=$DZIENNIK
 EOF
 chgrp -R "$GRUPA" "$T"
-chmod -R u+rwX,g+rwX,o+rX "$T"
-chmod 3775 "$T"
+chmod -R u+rwX,g=rX,o=rX "$T"   # BEZ-5: kod wydania bez zapisu dla grupy
+chmod 3755 "$T"
 mv -T "$T" "$W"
 echo "   $(du -sh "$W" | cut -f1)  $W"
 

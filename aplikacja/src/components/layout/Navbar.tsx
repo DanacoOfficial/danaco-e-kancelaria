@@ -86,7 +86,7 @@ const LEGALHUB_TABS = [
       { label: "Jak zgłosić sprawę", panel: "jak-zglosic" },
       { label: "Ochrona danych", panel: "ochrona" },
       { label: "Szyfrowanie", panel: "szyfrowanie" },
-      { label: "Serwery w UE", panel: "serwery" },
+      { label: "Lokalizacja danych", panel: "serwery" },
       { label: "Kontakt", panel: "kontakt" },
       { label: "Kariera", panel: "kariera" },
     ],

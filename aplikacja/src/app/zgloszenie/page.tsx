@@ -61,7 +61,7 @@ const PYTANIA = [
   {
     pytanie: "Czy moje dane są bezpieczne?",
     odpowiedz:
-      "Dane są szyfrowane, a serwery stoją w Unii Europejskiej. Dokumentów nie udostępniamy nikomu poza obsługą Twojej sprawy. Kopię swoich danych i usunięcie konta obsługujesz sam w panelu.",
+      "Połączenie jest szyfrowane (TLS 1.3), a dane w usługach Cloudflare — w spoczynku (AES-256). Aplikacja działa na serwerach w UE, a treść zgłoszenia trafia do modelu językowego Claude (Anthropic, USA) wyłącznie na potrzeby analizy. Danych nie sprzedajemy. Kopię danych i usunięcie konta obsługujesz sam w panelu.",
   },
 ];
 

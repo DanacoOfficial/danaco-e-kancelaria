@@ -16,3 +16,16 @@ export function czyJestZgoda(ciastka: string = typeof document === "undefined" ?
 export function czyZgodaAnalityczna(ciastka: string = typeof document === "undefined" ? "" : document.cookie): boolean {
   return /(?:^|;\s*)cookie_consent=(all|analytics)(?:;|$)/.test(ciastka);
 }
+
+/**
+ * Zmiana albo wycofanie zgody (art. 7 ust. 3 RODO): usuwa ciasteczko wyboru, informuje analitykę
+ * o braku zgody (value: "none") i prosi pasek zgody o ponowne wyświetlenie. Wywoływane ze stopki.
+ */
+export function otworzUstawieniaCookies(): void {
+  try {
+    document.cookie = `${CIASTKO_ZGODY}=; path=/; max-age=0; SameSite=Lax`;
+    document.documentElement.removeAttribute("data-zgoda");
+    window.dispatchEvent(new CustomEvent(ZDARZENIE_ZGODY, { detail: { value: "none" } }));
+    window.dispatchEvent(new CustomEvent(ZDARZENIE_USTAWIEN_ZGODY));
+  } catch { /* przeglądarka bez dostępu do ciasteczek: nic do wycofania */ }
+}

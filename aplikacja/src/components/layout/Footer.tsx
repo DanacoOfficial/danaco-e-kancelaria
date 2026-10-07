@@ -7,7 +7,7 @@ import { Mail, Shield, ArrowRight, ArrowUp, Lock, CheckCircle, Globe, Send, Chev
 // a zdejmuje z kazdej strony lancuch react-markdown i pelne teksty prawne.
 const LegalHubModal = dynamic(() => import("./LegalHubModal"));
 import { cities } from "@/data/cities";
-import { ZDARZENIE_USTAWIEN_ZGODY } from "@/lib/zgoda-cookies";
+import { otworzUstawieniaCookies } from "@/lib/zgoda-cookies";
 import dynamic from "next/dynamic";
 
 const LINK_CLASS = "text-sm text-[var(--color-text-light-muted)] hover:text-[var(--color-text-light)] transition-colors py-0.5 inline-block text-left";
@@ -109,7 +109,7 @@ export default function Footer() {
 
   const openLegal = (panel: string) => {
     if (panel === "ustawienia-cookies") {
-      window.dispatchEvent(new CustomEvent(ZDARZENIE_USTAWIEN_ZGODY));
+      otworzUstawieniaCookies();
       return;
     }
     setLegalModal({ open: true, panel });
@@ -196,8 +196,8 @@ export default function Footer() {
               <div className="flex flex-wrap items-center gap-3 text-[11px] text-[var(--color-text-light-muted)] mb-5">
                 <span className="flex items-center gap-1"><Lock size={11} /> SSL/TLS</span>
                 <span className="flex items-center gap-1"><Shield size={11} /> RODO</span>
-                <span className="flex items-center gap-1"><CheckCircle size={11} /> AES-256</span>
-                <span className="flex items-center gap-1">🇪🇺 Serwery UE</span>
+                <span className="flex items-center gap-1"><CheckCircle size={11} /> AES-256 w Cloudflare</span>
+                <span className="flex items-center gap-1">🇪🇺 Aplikacja w UE</span>
               </div>
 
               {/* CTA */}
@@ -210,7 +210,7 @@ export default function Footer() {
 
               {/* Social proof */}
               <p className="text-sm text-[var(--color-text-light-muted)] mb-5">
-                <span className="text-[var(--color-brand-gold)] font-bold">3,1 mln</span> orzeczeń w bazie prawa
+                <span className="text-[var(--color-brand-gold)] font-bold">2,8 mln</span> orzeczeń w bazie prawa
               </p>
 
               {/* Newsletter UI-shell */}

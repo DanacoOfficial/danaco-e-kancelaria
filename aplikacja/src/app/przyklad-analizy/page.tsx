@@ -168,7 +168,7 @@ export default function PrzykladAnalizyPage() {
                     title: "1. Przedawnienie roszczenia (częściowe)",
                     basis: "art. 118 KC w zw. z art. 120 § 1 KC",
                     desc:
-                      "Termin 3-letni dla roszczeń związanych z prowadzeniem działalności gospodarczej. Pierwotne roszczenie stało się wymagalne 12.06.2021 r., zatem uległo przedawnieniu w zakresie kwoty 2 841 zł z dniem 12.03.2025 r. Powód nie wykazał żadnej czynności z art. 123 §1 KC podjętej przed upływem terminu.",
+                      "Termin 3-letni dla roszczeń związanych z prowadzeniem działalności gospodarczej. Pierwotne roszczenie stało się wymagalne 12.06.2021 r., zatem uległo przedawnieniu w zakresie kwoty 2 841 zł z końcem 2024 r. (koniec terminu przypada na ostatni dzień roku kalendarzowego — art. 118 zdanie drugie KC) Powód nie wykazał żadnej czynności z art. 123 §1 KC podjętej przed upływem terminu.",
                   },
                   {
                     tag: "Średni",
@@ -183,10 +183,10 @@ export default function PrzykladAnalizyPage() {
                     tag: "Formalny",
                     tagBg: "bg-red-100",
                     tagText: "text-red-600",
-                    title: "3. Braki formalne pozwu po przekazaniu z EPU",
-                    basis: "art. 505³⁷ § 1 KPC",
+                    title: "3. Brak wykazania wysokości roszczenia i odsetek",
+                    basis: "art. 6 KC · art. 481 § 1 KC",
                     desc:
-                      "Po przekazaniu sprawy z e-sądu powód nie uzupełnił pozwu o oryginały dokumentów. Podstawa do wniosku o zawieszenie postępowania lub odrzucenie pozwu. Brak odpisu pozwu dla strony pozwanej (art. 128 § 1 KPC).",
+                      "Powód nie przedstawił wyliczenia należności głównej i odsetek za opóźnienie ani harmonogramu spłat pożyczki. Ciężar wykazania wysokości roszczenia spoczywa na powodzie.",
                   },
                 ].map((f) => (
                   <div
@@ -219,18 +219,11 @@ export default function PrzykladAnalizyPage() {
               </p>
               <ul className="space-y-2 text-sm text-[var(--color-text-secondary)]">
                 <li>
-                  <strong>Wyrok SA w Warszawie z 14.09.2023, V ACa 1043/21</strong>
-                  {" "}— „Sam wniosek o nadanie klauzuli wykonalności bankowemu tytułowi
-                  egzekucyjnemu nie przerywa biegu przedawnienia wobec cesjonariusza
-                  niebędącego bankiem.”
+                  W analizie rzeczywistej: sąd, data i sygnatura każdego orzeczenia z bazy Danaco LEX
+                  wraz z tezą i wskazaniem, jak orzeczenie wiąże się z Twoją sprawą.
                 </li>
                 <li>
-                  <strong>Uchwała SN z 29.10.2019, III CZP 45/19</strong>
-                  {" "}— zasady przerwania biegu przedawnienia wobec cesjonariusza wierzytelności.
-                </li>
-                <li>
-                  <strong>Wyrok SO w Krakowie z 12.03.2025, II Ca 456/24</strong>
-                  {" "}— wymogi formalne cesji wierzytelności w postępowaniu upominawczym.
+                  Przykład nie powołuje konkretnych orzeczeń, ponieważ dane sprawy są fikcyjne.
                 </li>
               </ul>
             </section>
@@ -308,7 +301,7 @@ export default function PrzykladAnalizyPage() {
 
               <div className="text-sm leading-relaxed space-y-4 text-[var(--color-text-secondary)]">
                 <p>
-                  Działając w imieniu własnym, na podstawie art. 503 § 1 KPC, wnoszę sprzeciw od
+                  Działając w imieniu własnym, na podstawie art. 505 § 1 KPC, wnoszę sprzeciw od
                   nakazu zapłaty wydanego w dniu 9 kwietnia 2026 r. przez Sąd Rejonowy w Krakowie
                   w sprawie o sygnaturze akt I Nc 387/26 i wnoszę o:
                 </p>
@@ -329,14 +322,12 @@ export default function PrzykladAnalizyPage() {
                   pozwanego z pierwotnym wierzycielem. Termin przedawnienia dla roszczeń związanych
                   z prowadzeniem działalności gospodarczej wynosi 3 lata (art. 118 KC). Roszczenie
                   stało się wymagalne w dniu 12 czerwca 2021 r., a zatem uległo przedawnieniu w
-                  zakresie kwoty 2 841 zł z dniem 12 marca 2025 r. Nie doszło do skutecznego
+                  zakresie kwoty 2 841 zł z końcem 2024 r. (art. 118 zdanie drugie KC). Nie doszło do skutecznego
                   przerwania biegu przedawnienia — powód nie wykazał żadnej czynności z art. 123
                   § 1 KC podjętej przed upływem terminu.
                 </p>
                 <p className="italic text-[var(--color-text-muted)] pl-4 border-l-2 border-[var(--color-brand-gold)]/40">
-                  Por. wyrok SA w Warszawie z 14.09.2023, V ACa 1043/21 — „Sam wniosek o nadanie
-                  klauzuli wykonalności bankowemu tytułowi egzekucyjnemu nie przerywa biegu
-                  przedawnienia wobec cesjonariusza niebędącego bankiem.”
+                  [W analizie rzeczywistej w tym miejscu: powołanie orzecznictwa z sygnaturą i tezą z bazy Danaco LEX.]
                 </p>
 
                 <p>
@@ -352,14 +343,12 @@ export default function PrzykladAnalizyPage() {
                 </p>
 
                 <p>
-                  <strong className="text-[var(--color-text-primary)]">III. Braki formalne pozwu po przekazaniu z EPU (art. 505³⁷ § 1 KPC)</strong>
+                  <strong className="text-[var(--color-text-primary)]">III. Brak wykazania wysokości roszczenia i odsetek (art. 6 KC, art. 481 § 1 KC)</strong>
                 </p>
                 <p>
-                  Sprawa została pierwotnie wszczęta w elektronicznym postępowaniu upominawczym.
-                  Po przekazaniu z e-sądu powód nie uzupełnił pozwu o oryginały dokumentów w
-                  terminie wynikającym z art. 505³⁷ § 1 KPC. Stanowi to podstawę do wniosku o
-                  zawieszenie postępowania lub odrzucenie pozwu. Ponadto powód nie złożył odpisu
-                  pozwu dla strony pozwanej w formie wymaganej przez art. 128 § 1 KPC.
+                  Powód nie przedstawił wyliczenia należności głównej i odsetek za opóźnienie ani
+                  harmonogramu spłat pożyczki. Pozwany kwestionuje wysokość dochodzonego roszczenia.
+                  Ciężar wykazania wysokości roszczenia spoczywa na powodzie zgodnie z art. 6 KC.
                 </p>
 
                 <p>
@@ -413,7 +402,7 @@ export default function PrzykladAnalizyPage() {
               </Link>
             </div>
             <p className="mt-6 text-xs" style={{ color: "var(--color-text-light-muted)" }}>
-              Bez rejestracji · Bez abonamentu · Dane szyfrowane AES-256
+              Bez rejestracji · Bez abonamentu · Połączenie szyfrowane TLS 1.3
             </p>
           </div>
         </div>

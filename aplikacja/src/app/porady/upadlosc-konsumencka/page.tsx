@@ -26,7 +26,7 @@ import SekcjaFaq from "@/components/seo/SekcjaFaq";
 export const metadata: Metadata = {
   title: "Upadłość konsumencka",
   description:
-    "Upadłość konsumencka krok po kroku: przesłanki, wniosek za 30 zł, rola syndyka, plan spłaty 3 lata, długi niepodlegające umorzeniu. Przewodnik.",
+    "Upadłość konsumencka krok po kroku: przesłanki, wniosek (opłata sądowa 30 zł), rola syndyka, plan spłaty do 3 lat, długi niepodlegające umorzeniu. Przewodnik.",
   keywords: [
     "upadłość konsumencka",
     "bankructwo osoby fizycznej",
@@ -34,7 +34,7 @@ export const metadata: Metadata = {
     "wniosek o upadłość",
     "plan spłaty wierzycieli",
     "syndyk masy upadłości",
-    "art. 491 Prawa upadłościowego",
+    "art. 491¹ Prawa upadłościowego",
     "Krajowy Rejestr Zadłużonych",
   ],
   alternates: {
@@ -61,7 +61,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Upadłość konsumencka — przewodnik praktyka",
     description:
-      "Wniosek za 30 zł, syndyk, plan spłaty, oddłużenie. Cała procedura krok po kroku.",
+      "Opłata sądowa 30 zł, syndyk, plan spłaty, oddłużenie. Cała procedura krok po kroku.",
     images: ["https://e-kancelaria.app/og-image.png"],
   },
 };
@@ -97,7 +97,7 @@ const articleSchema = {
   },
   image: "https://e-kancelaria.app/og-image.png",
   keywords:
-    "upadłość konsumencka, bankructwo, oddłużenie, syndyk, plan spłaty, Prawo upadłościowe, art. 491 PrUp",
+    "upadłość konsumencka, bankructwo, oddłużenie, syndyk, plan spłaty, Prawo upadłościowe, art. 491¹ PrUp",
   articleSection: "Prawo cywilne",
   inLanguage: "pl",
 };
@@ -117,15 +117,15 @@ const faqSchema = {
       name: "Ile kosztuje wniosek o upadłość konsumencką?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Opłata sądowa od wniosku konsumenta o ogłoszenie upadłości wynosi 30 zł (art. 76a ustawy o kosztach sądowych w sprawach cywilnych). Koszty syndyka i samego postępowania (zwykle 2 000-7 000 zł) są co do zasady pokrywane z masy upadłości albo - gdy tej brak - tymczasowo przez Skarb Państwa. Wynagrodzenie profesjonalnego pełnomocnika to zwykle 2 000-5 000 zł.",
+        text: "Opłata sądowa od wniosku o ogłoszenie upadłości osoby fizycznej nieprowadzącej działalności gospodarczej to opłata podstawowa w wysokości 30 zł (art. 76a pkt 1 w zw. z art. 14 ust. 3 ustawy o kosztach sądowych w sprawach cywilnych). Koszty postępowania, w tym wynagrodzenie syndyka, są co do zasady pokrywane z masy upadłości albo - gdy tej brak - tymczasowo przez Skarb Państwa (art. 491(7) ust. 1 Prawa upadłościowego). Wynagrodzenie syndyka ustala sąd w granicach określonych w art. 491(9) Prawa upadłościowego. Wynagrodzenie profesjonalnego pełnomocnika jest ustalane indywidualnie.",
       },
     },
     {
       "@type": "Question",
-      name: "Czy po reformie z 2020 r. każdy dłużnik może ogłosić upadłość?",
+      name: "Czy każdy dłużnik może uzyskać oddłużenie w upadłości konsumenckiej?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Nowelizacja z 24 marca 2020 r. znacznie zliberalizowała przesłanki - obecnie sąd ogłasza upadłość także wobec dłużników, którzy doprowadzili do niewypłacalności umyślnie lub wskutek rażącego niedbalstwa. Ich sytuacja jest oceniana dopiero na etapie ustalania planu spłaty, który może trwać do 7 lat zamiast standardowych 3. Sąd nadal oddali wniosek, jeżeli wobec dłużnika w ostatnich 10 latach toczyło się już postępowanie upadłościowe zakończone umorzeniem zobowiązań.",
+        text: "Doprowadzenie do własnej niewypłacalności umyślnie lub wskutek rażącego niedbalstwa nie wyklucza oddłużenia, ale ma wpływ na plan spłaty: w takim przypadku nie może on być ustalony na okres krótszy niż 36 miesięcy ani dłuższy niż 84 miesiące (art. 491(15) ust. 1a Prawa upadłościowego), zamiast standardowego okresu nieprzekraczającego 36 miesięcy. Sąd odmawia ustalenia planu spłaty albo umorzenia zobowiązań m.in. wtedy, gdy dłużnik doprowadził do niewypłacalności w sposób celowy albo gdy w ciągu 10 lat przed wnioskiem prowadzono wobec niego postępowanie upadłościowe, w którym umorzono całość lub część zobowiązań - chyba że przemawiają za tym względy słuszności lub względy humanitarne (art. 491(14a) ust. 1).",
       },
     },
     {
@@ -133,7 +133,7 @@ const faqSchema = {
       name: "Jakie długi nie zostaną umorzone w upadłości konsumenckiej?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Zgodnie z art. 491(21) Prawa upadłościowego umorzeniu nie podlegają: alimenty, renty odszkodowawcze z tytułu uszkodzenia ciała lub rozstroju zdrowia, orzeczone przez sąd kary grzywny, obowiązek naprawienia szkody i zadośćuczynienia z przestępstwa lub wykroczenia, a także zobowiązania z umyślnego czynu niedozwolonego oraz z tytułu nawiązki lub świadczenia pieniężnego orzeczonego przez sąd karny.",
+        text: "Zgodnie z art. 491(21) ust. 2 Prawa upadłościowego umorzeniu nie podlegają: zobowiązania o charakterze alimentacyjnym, zobowiązania wynikające z rent z tytułu odszkodowania za wywołanie choroby, niezdolności do pracy, kalectwa lub śmierci, zobowiązania do zapłaty orzeczonych przez sąd kar grzywny, obowiązek naprawienia szkody oraz zadośćuczynienia za doznaną krzywdę, zobowiązania do zapłaty nawiązki lub świadczenia pieniężnego orzeczonych przez sąd jako środek karny lub środek związany z poddaniem sprawcy próbie, zobowiązania do naprawienia szkody wynikającej z przestępstwa lub wykroczenia stwierdzonego prawomocnym orzeczeniem, a także zobowiązania, których upadły umyślnie nie ujawnił, jeżeli wierzyciel nie brał udziału w postępowaniu.",
       },
     },
   ],
@@ -176,7 +176,7 @@ const TOC_ITEMS = [
   { id: "bez-planu", label: "Oddłużenie bez planu spłaty" },
   { id: "dlugi-nieumarzane", label: "Długi, które nie podlegają umorzeniu" },
   { id: "skutki", label: "Skutki ogłoszenia upadłości" },
-  { id: "oddalenie", label: "Kiedy sąd oddali wniosek?" },
+  { id: "oddalenie", label: "Kiedy sąd odmówi oddłużenia?" },
   { id: "koszty", label: "Koszty postępowania" },
 ];
 
@@ -296,8 +296,8 @@ export default function UpadloscKonsumenckaPage() {
                   realna droga wyjścia ze spirali zadłużenia
                 </strong>
                 {" "}dla osób fizycznych, które utraciły zdolność regulowania zobowiązań.
-                Po reformie z 24 marca 2020 r. procedura jest dostępna
-                dla znacznie szerszego kręgu dłużników — tłumaczymy krok po kroku,
+                Procedura jest dostępna dla osób fizycznych nieprowadzących
+                działalności gospodarczej — tłumaczymy krok po kroku,
                 na jakich warunkach, za ile i w jakim terminie można odzyskać finansowy spokój.
               </p>
             </div>
@@ -332,11 +332,14 @@ export default function UpadloscKonsumenckaPage() {
                   >
                     Upadłość konsumencka to sądowe postępowanie oddłużeniowe
                     prowadzone wobec osoby fizycznej nieprowadzącej działalności gospodarczej.
-                    Jego podstawę prawną stanowią art. 491¹–491²² ustawy z 28 lutego 2003 r.
-                    — Prawo upadłościowe (dalej: PrUp). Zgodnie z art. 491¹ PrUp
-                    przepisy te stosuje się do osób fizycznych, których niewypłacalność
-                    nie wynika z prowadzenia działalności gospodarczej, a od 2020 r. — również
-                    do byłych przedsiębiorców na zasadach zbliżonych do konsumentów.
+                    Jego podstawę prawną stanowią przepisy art. 491¹ i następnych ustawy
+                    z 28 lutego 2003 r. — Prawo upadłościowe (dalej: PrUp). Zgodnie
+                    z art. 491¹ ust. 1 PrUp przepisy te stosuje się do osób fizycznych,
+                    których upadłości nie można ogłosić na zasadach ogólnych, czyli do osób
+                    fizycznych nieprowadzących działalności gospodarczej. Wierzyciel może
+                    też złożyć wniosek wobec osoby, która była przedsiębiorcą, jeżeli od
+                    wykreślenia z rejestru nie upłynął rok — postępowanie toczy się wtedy
+                    według tych samych przepisów (art. 8 PrUp).
                   </p>
                   <p
                     className="text-base leading-relaxed mb-4"
@@ -354,13 +357,15 @@ export default function UpadloscKonsumenckaPage() {
                     className="text-base leading-relaxed mb-4"
                     style={{ color: "var(--color-text-secondary)" }}
                   >
-                    Reforma z 24 marca 2020 r. (nowelizacja Prawa upadłościowego,
-                    Dz.U. 2019 poz. 1802) w sposób istotny zliberalizowała dostęp do procedury.
-                    Usunięto z przesłanek negatywnych sformułowanie, że sąd oddala wniosek,
-                    jeżeli dłużnik doprowadził do swojej niewypłacalności umyślnie lub
-                    wskutek rażącego niedbalstwa. Obecnie takie zachowanie nie blokuje
-                    już ogłoszenia upadłości — jest natomiast brane pod uwagę przy ustalaniu
-                    planu spłaty (może go wydłużyć do maksymalnie 7 lat).
+                    Doprowadzenie do własnej niewypłacalności umyślnie lub wskutek
+                    rażącego niedbalstwa nie wyklucza oddłużenia — jest natomiast brane
+                    pod uwagę przy ustalaniu planu spłaty, który może wtedy trwać od 36
+                    do 84 miesięcy, czyli maksymalnie 7 lat (art. 491¹⁵ ust. 1a PrUp).
+                    Inaczej jest przy działaniu celowym, w szczególności przy trwonieniu
+                    majątku i celowym nieregulowaniu wymagalnych zobowiązań: sąd odmawia
+                    wówczas ustalenia planu spłaty albo umorzenia zobowiązań, chyba że
+                    przemawiają za tym względy słuszności lub względy humanitarne
+                    (art. 491¹⁴ᵃ ust. 1 PrUp).
                   </p>
 
                   <ul className="space-y-2.5">
@@ -371,11 +376,11 @@ export default function UpadloscKonsumenckaPage() {
                       },
                       {
                         label: "Dwa możliwe warianty wyjścia",
-                        desc: "Plan spłaty wierzycieli (3 lata, wyjątkowo do 7) albo umorzenie natychmiastowe, bez planu spłaty.",
+                        desc: "Plan spłaty wierzycieli (do 3 lat, wyjątkowo do 7) albo umorzenie zobowiązań bez ustalania planu spłaty (gdy dłużnik jest trwale niezdolny do spłat).",
                       },
                       {
                         label: "Sąd gospodarczy (rejonowy)",
-                        desc: "Zgodnie z art. 18 PrUp właściwość rzeczowa przypada sądowi rejonowemu — wydział gospodarczy dla spraw upadłościowych.",
+                        desc: "Zgodnie z art. 18 PrUp sądem upadłościowym jest sąd rejonowy — sąd gospodarczy.",
                       },
                     ].map((item, i) => (
                       <li
@@ -430,14 +435,17 @@ export default function UpadloscKonsumenckaPage() {
                     stosuje się wyłącznie kryterium płynnościowe: dłużnika uznaje się
                     za niewypłacalnego, jeżeli utracił zdolność do wykonywania swoich
                     wymagalnych zobowiązań pieniężnych. Ustawodawca wprowadził
-                    domniemanie — brak zdolności trwający powyżej 3 miesięcy.
+                    domniemanie — opóźnienie w wykonaniu zobowiązań pieniężnych
+                    przekraczające trzy miesiące.
                   </p>
                   <p
                     className="text-base leading-relaxed mb-4"
                     style={{ color: "var(--color-text-secondary)" }}
                   >
-                    Drugie kryterium — zadłużenie przekraczające wartość majątku utrzymujące
-                    się przez 24 miesiące — odnosi się co do zasady do osób prawnych
+                    Drugie kryterium — zobowiązania przekraczające wartość majątku, gdy stan
+                    ten utrzymuje się przez okres przekraczający 24 miesiące — dotyczy osób
+                    prawnych i jednostek organizacyjnych niebędących osobami prawnymi,
+                    którym ustawa przyznaje zdolność prawną (art. 11 ust. 2 PrUp),
                     i nie ma zastosowania wobec konsumentów. W praktyce wystarczy
                     więc wykazać, że od kilku miesięcy nie jesteś w stanie obsługiwać
                     bieżących rat kredytów, mandatów, czynszu czy alimentów.
@@ -468,9 +476,9 @@ export default function UpadloscKonsumenckaPage() {
                       >
                         „Domniemywa się, że dłużnik utracił zdolność do wykonywania
                         swoich wymagalnych zobowiązań pieniężnych, jeżeli opóźnienie
-                        w ich wykonaniu przekracza trzy miesiące”. Przekroczenie
-                        tego progu istotnie ułatwia wykazanie niewypłacalności
-                        przed sądem.
+                        w wykonaniu zobowiązań pieniężnych przekracza trzy miesiące”.
+                        Przekroczenie tego progu istotnie ułatwia wykazanie
+                        niewypłacalności przed sądem.
                       </p>
                     </div>
                   </div>
@@ -479,11 +487,12 @@ export default function UpadloscKonsumenckaPage() {
                     className="text-base leading-relaxed mb-4"
                     style={{ color: "var(--color-text-secondary)" }}
                   >
-                    Warto też pamiętać, że w orzecznictwie podkreśla się, iż ocena niewypłacalności
-                    musi uwzględniać całokształt sytuacji dłużnika — w tym zobowiązania
-                    warunkowe oraz przewidywane wpływy. Samo czasowe obniżenie dochodów
-                    nie przesądza jeszcze o niewypłacalności, jeżeli realnie można oczekiwać
-                    powrotu do płynności w rozsądnej perspektywie.
+                    Warto też pamiętać, że domniemanie z art. 11 ust. 1a PrUp można
+                    obalić (art. 234 KPC), a ocena niewypłacalności należy do sądu
+                    i uwzględnia całokształt sytuacji dłużnika. Sąd może ponadto oddalić
+                    wniosek o ogłoszenie upadłości, jeżeli nie ma zagrożenia utraty przez
+                    dłużnika zdolności do wykonywania wymagalnych zobowiązań pieniężnych
+                    w niedługim czasie (art. 11 ust. 6 PrUp).
                   </p>
 
                   <p
@@ -500,11 +509,11 @@ export default function UpadloscKonsumenckaPage() {
                       },
                       {
                         label: "Wierzyciel — tylko wobec byłych przedsiębiorców",
-                        desc: "Art. 491² ust. 2 PrUp: wierzyciel może złożyć wniosek wyłącznie wobec osoby fizycznej, która prowadziła działalność gospodarczą i od jej zakończenia nie minął rok.",
+                        desc: "Art. 491² ust. 3 w zw. z art. 8 i 9 PrUp: wierzyciel może złożyć wniosek wobec osoby fizycznej, która była przedsiębiorcą (lub faktycznie prowadziła działalność gospodarczą), jeżeli od wykreślenia z rejestru albo zaprzestania działalności nie upłynął rok.",
                       },
                       {
                         label: "Przedstawiciel ustawowy",
-                        desc: "Rodzic, opiekun lub kurator — w imieniu osoby małoletniej albo ubezwłasnowolnionej.",
+                        desc: "Osoba bez pełnej zdolności do czynności prawnych (np. małoletnia lub ubezwłasnowolniona) co do zasady nie ma zdolności procesowej (art. 65 § 1 KPC), dlatego sprawy takiej osoby wymagają indywidualnej oceny co do sposobu jej reprezentacji.",
                       },
                     ].map((item, i) => (
                       <li
@@ -542,14 +551,14 @@ export default function UpadloscKonsumenckaPage() {
                     className="text-base leading-relaxed"
                     style={{ color: "var(--color-text-secondary)" }}
                   >
-                    <strong>Przykład z praktyki.</strong> Pani Anna z Gdańska prowadziła
+                    <strong>Przykład poglądowy (postać fikcyjna).</strong> Pani Anna z Gdańska prowadziła
                     niewielką pracownię krawiecką, która zakończyła działalność
                     w 2023 r. Pozostało jej 380 tys. zł długu — kredyty obrotowe,
                     ZUS, dwie karty kredytowe i leasing maszyny hafciarskiej.
                     Po roku od wykreślenia z CEIDG złożyła wniosek o upadłość konsumencką.
                     Sąd, analizując stan niewypłacalności, ustalił, że od 18 miesięcy
                     nie obsługiwała zobowiązań — domniemanie z art. 11 ust. 1a PrUp
-                    zostało wielokrotnie przekroczone. Upadłość ogłoszono w ciągu 6 tygodni.
+                    zostało wielokrotnie przekroczone.
                   </p>
                 </section>
 
@@ -568,34 +577,39 @@ export default function UpadloscKonsumenckaPage() {
                     className="text-base leading-relaxed mb-4"
                     style={{ color: "var(--color-text-secondary)" }}
                   >
-                    Wymagania formalne wniosku reguluje art. 491² PrUp. Od grudnia 2021 r.
-                    wniosek konsumenta składany jest <strong>wyłącznie za pośrednictwem
-                    Krajowego Rejestru Zadłużonych (KRZ)</strong> — na urzędowym formularzu
-                    w systemie teleinformatycznym Ministerstwa Sprawiedliwości.
-                    Papierowe pisma wniesione poza KRZ nie wywołują skutków procesowych.
+                    Wymagania formalne wniosku reguluje art. 491² ust. 3–4 PrUp. Pisma
+                    procesowe w postępowaniu upadłościowym wnosi się <strong>wyłącznie za
+                    pośrednictwem systemu teleinformatycznego obsługującego postępowanie
+                    sądowe (Krajowy Rejestr Zadłużonych, KRZ)</strong>, z wykorzystaniem
+                    udostępnianych w nim formularzy. Pisma niewniesione tą drogą nie wywołują
+                    skutków prawnych, jakie ustawa wiąże z wniesieniem pisma do sądu
+                    (art. 216a ust. 1 PrUp).
                   </p>
 
                   <p
                     className="text-base leading-relaxed mb-4"
                     style={{ color: "var(--color-text-secondary)" }}
                   >
-                    <strong>Właściwość sądu.</strong> Zgodnie z art. 18 i art. 19 ust. 1b PrUp
-                    sprawy o upadłość konsumencką rozpoznaje sąd rejonowy — wydział
-                    gospodarczy dla spraw upadłościowych i restrukturyzacyjnych,
-                    właściwy dla miejsca zwykłego pobytu dłużnika.
+                    <strong>Właściwość sądu.</strong> Zgodnie z art. 18 PrUp sądem
+                    upadłościowym jest sąd rejonowy — sąd gospodarczy. Właściwy jest sąd
+                    dla głównego ośrodka podstawowej działalności dłużnika (art. 19 ust. 1
+                    PrUp), którym w przypadku osoby fizycznej nieprowadzącej działalności
+                    gospodarczej domniemywa się miejsce zwykłego pobytu tej osoby
+                    (art. 19 ust. 1c PrUp). Sprawę rozpoznaje sąd w składzie jednego
+                    sędziego zawodowego (art. 491³ PrUp).
                   </p>
 
                   <p
                     className="text-base leading-relaxed mb-3"
                     style={{ color: "var(--color-text-secondary)" }}
                   >
-                    <strong>Obligatoryjna treść wniosku (art. 491² PrUp):</strong>
+                    <strong>Treść wniosku (art. 491² ust. 4 PrUp) obejmuje m.in.:</strong>
                   </p>
                   <ul className="space-y-2.5 mb-5">
                     {[
                       {
                         label: "Dane dłużnika",
-                        desc: "Imię, nazwisko, PESEL, NIP (jeżeli dłużnik go posiadał), adres zamieszkania.",
+                        desc: "Imię, nazwisko, PESEL, NIP (jeżeli dłużnik miał taki numer w ciągu ostatnich 10 lat przed złożeniem wniosku), miejsce zamieszkania i adres.",
                       },
                       {
                         label: "Wskazanie miejsc majątku",
@@ -619,11 +633,11 @@ export default function UpadloscKonsumenckaPage() {
                       },
                       {
                         label: "Lista zabezpieczeń na majątku",
-                        desc: "Hipoteki, zastawy, przewłaszczenia — z datami ustanowienia.",
+                        desc: "W szczególności hipoteki, zastawy i zastawy rejestrowe — z datami ich ustanowienia.",
                       },
                       {
                         label: "Oświadczenie o prawdziwości danych",
-                        desc: "Pod rygorem odpowiedzialności karnej za złożenie fałszywego oświadczenia (art. 233 § 6 KK).",
+                        desc: "Jeżeli oświadczenie nie jest zgodne z prawdą, dłużnik ponosi odpowiedzialność za szkodę wyrządzoną podaniem nieprawdziwych danych (art. 491² ust. 5b PrUp).",
                       },
                     ].map((item, i) => (
                       <li
@@ -661,12 +675,12 @@ export default function UpadloscKonsumenckaPage() {
                     className="text-base leading-relaxed mb-4"
                     style={{ color: "var(--color-text-secondary)" }}
                   >
-                    <strong>Opłata sądowa — 30 zł.</strong> Zgodnie z art. 76a ustawy
-                    z 28 lipca 2005 r. o kosztach sądowych w sprawach cywilnych,
-                    opłata od wniosku konsumenta o ogłoszenie upadłości jest stała
-                    i wynosi 30 zł — niezależnie od wysokości długu. To jedna
-                    z najtańszych opłat w całym systemie sądownictwa cywilnego
-                    i ma służyć zwiększeniu dostępności procedury.
+                    <strong>Opłata sądowa — 30 zł.</strong> Zgodnie z art. 76a pkt 1
+                    ustawy z 28 lipca 2005 r. o kosztach sądowych w sprawach cywilnych,
+                    od wniosku o ogłoszenie upadłości osoby fizycznej nieprowadzącej
+                    działalności gospodarczej pobiera się opłatę podstawową, która
+                    wynosi 30 zł (art. 14 ust. 3 tej ustawy) — niezależnie od wysokości
+                    długu.
                   </p>
 
                   <p
@@ -702,8 +716,9 @@ export default function UpadloscKonsumenckaPage() {
                     style={{ color: "var(--color-text-secondary)" }}
                   >
                     Z chwilą ogłoszenia upadłości (postanowienie sądu publikowane w KRZ)
-                    dłużnik traci prawo zarządu, korzystania i rozporządzania swoim
-                    majątkiem, który staje się <strong>masą upadłości</strong> (art. 61 PrUp).
+                    dłużnik traci prawo zarządu oraz możliwość korzystania z mienia
+                    wchodzącego do masy upadłości i rozporządzania nim (art. 75 ust. 1 PrUp),
+                    a jego majątek staje się <strong>masą upadłości</strong> (art. 61 PrUp).
                     Nad masą obejmuje kontrolę <strong>syndyk</strong> — niezależna osoba
                     z licencją doradcy restrukturyzacyjnego, wyznaczona przez sąd
                     w postanowieniu o ogłoszeniu upadłości.
@@ -714,32 +729,32 @@ export default function UpadloscKonsumenckaPage() {
                       {
                         num: "01",
                         title: "Wyznaczenie syndyka i obwieszczenie",
-                        desc: "Sąd w postanowieniu o ogłoszeniu upadłości wskazuje syndyka i określa sposób prowadzenia postępowania (uproszczony lub pełny). Obwieszczenie publikowane jest w Krajowym Rejestrze Zadłużonych.",
+                        desc: "Sąd w postanowieniu o ogłoszeniu upadłości wyznacza syndyka i określa, czy postępowanie będzie prowadzone w trybie art. 491¹ ust. 1, czy zgodnie z przepisami części pierwszej (art. 491¹ ust. 2, art. 491⁵ ust. 1 PrUp). Postanowienie obwieszcza się w Krajowym Rejestrze Zadłużonych.",
                       },
                       {
                         num: "02",
                         title: "Zgłoszenie wierzytelności — 30 dni",
-                        desc: "Wierzyciele mają 30 dni od dnia obwieszczenia na zgłoszenie wierzytelności bezpośrednio syndykowi (przez KRZ). Po tym terminie można zgłaszać, ale dodatkowo ponosząc koszty ich uznania.",
+                        desc: "Wierzyciele mają 30 dni od dnia obwieszczenia postanowienia o ogłoszeniu upadłości w KRZ na zgłoszenie wierzytelności syndykowi za pośrednictwem systemu teleinformatycznego (art. 491⁵ ust. 1 pkt 3 PrUp). Wierzyciel, który zgłosi wierzytelność po terminie, ponosi zryczałtowane koszty postępowania (art. 235 ust. 1 PrUp), a zgłoszenie dokonane po złożeniu przez syndyka projektu planu spłaty pozostawia się bez rozpoznania (art. 491¹⁴ ust. 6 PrUp).",
                       },
                       {
                         num: "03",
-                        title: "Sporządzenie listy wierzytelności",
-                        desc: "Syndyk weryfikuje zgłoszenia i sporządza listę. Dłużnik oraz wierzyciele mogą wnieść sprzeciw w terminie 2 tygodni od ogłoszenia listy w KRZ.",
+                        title: "Informacje o majątku dłużnika",
+                        desc: "Po ogłoszeniu upadłości syndyk zwraca się do naczelnika urzędu skarbowego o informacje o sytuacji majątkowej upadłego oraz zasięga informacji w Krajowym Rejestrze Sądowym (art. 491⁸ PrUp). W postępowaniu wobec osób fizycznych nieprowadzących działalności nie stosuje się przepisów o sporządzaniu listy wierzytelności i o sprzeciwach od niej (art. 491² ust. 1 PrUp w zw. z art. 244, art. 245 i art. 253–264).",
                       },
                       {
                         num: "04",
                         title: "Likwidacja majątku",
-                        desc: "Syndyk sprzedaje składniki masy upadłości (nieruchomości — zwykle w drodze przetargu, ruchomości — w sposób najkorzystniejszy). Z masy wyłączone są: przedmioty codziennego użytku niezbędne dłużnikowi i jego rodzinie (art. 691 KPC oraz art. 63 PrUp), narzędzia pracy zarobkowej, środki na zaspokojenie jednomiesięcznych potrzeb.",
+                        desc: "Syndyk samodzielnie wybiera sposób likwidacji masy upadłości tak, aby zaspokoić wierzycieli w jak największym stopniu, z uwzględnieniem kosztów likwidacji (art. 491¹¹ᵃ ust. 1 PrUp). Do masy nie wchodzi m.in. mienie wyłączone od egzekucji według Kodeksu postępowania cywilnego (art. 63 ust. 1 pkt 1 PrUp) — np. przedmioty urządzenia domowego niezbędne dłużnikowi i jego domownikom, narzędzia niezbędne do osobistej pracy zarobkowej oraz zapasy żywności i opału na miesiąc (art. 829 KPC).",
                       },
                       {
                         num: "05",
                         title: "Podział funduszów masy",
-                        desc: "Zgodnie z kolejnością zaspokojenia z art. 342 PrUp: koszty postępowania, alimenty, należności pracownicze, wierzytelności zabezpieczone rzeczowo, wierzytelności publicznoprawne, wierzytelności zwykłe, wierzytelności z tytułu odsetek za opóźnienie.",
+                        desc: "W pierwszej kolejności z funduszów masy zaspokaja się koszty postępowania (art. 343 ust. 1 PrUp), a następnie należności w czterech kategoriach z art. 342 ust. 1 PrUp: pierwsza obejmuje m.in. należności ze stosunku pracy i należności alimentacyjne, druga — w szczególności podatki i inne daniny publiczne oraz pozostałe składki, trzecia — odsetki oraz kary grzywny, czwarta — należności wspólników albo akcjonariuszy z tytułu pożyczek na rzecz spółki kapitałowej (zwykle nie dotyczy konsumentów). Wierzytelności zabezpieczone hipoteką lub zastawem zaspokaja się z sumy uzyskanej z likwidacji obciążonego przedmiotu (art. 345 PrUp).",
                       },
                       {
                         num: "06",
                         title: "Ustalenie planu spłaty lub umorzenie",
-                        desc: "Po wykonaniu planu likwidacyjnego sąd ustala plan spłaty wierzycieli albo — przy braku zdolności do spłat — umarza zobowiązania bez planu spłaty (szerzej: sekcja 6).",
+                        desc: "Po likwidacji majątku syndyk składa sądowi projekt planu spłaty wierzycieli (art. 491¹⁴ ust. 1 PrUp); upadły i wierzyciele mogą złożyć stanowisko w terminie czternastu dni (art. 491¹⁴ ust. 3 pkt 1). Sąd ustala plan spłaty albo — gdy upadły jest trwale niezdolny do jakichkolwiek spłat — umarza zobowiązania bez ustalania planu (szerzej: sekcja 6); w określonych przypadkach odmawia jednego i drugiego (art. 491¹⁴ᵃ PrUp, szerzej: sekcja 9).",
                       },
                     ].map((step) => (
                       <div
@@ -782,11 +797,14 @@ export default function UpadloscKonsumenckaPage() {
                     style={{ color: "var(--color-text-secondary)" }}
                   >
                     <strong>Mieszkanie dłużnika a masa upadłości.</strong> Jeżeli w skład
-                    masy wchodzi nieruchomość służąca zaspokojeniu potrzeb mieszkaniowych
-                    dłużnika i jego rodziny, art. 491¹³ PrUp nakazuje syndykowi
-                    wydzielić z ceny uzyskanej ze sprzedaży kwotę odpowiadającą czynszowi
-                    najmu lokalu o zbliżonym metrażu na okres od 12 do 24 miesięcy.
-                    Dzięki temu upadłość nie zostawia dłużnika od razu bez dachu nad głową.
+                    masy wchodzi lokal mieszkalny albo dom jednorodzinny, w którym zamieszkuje
+                    dłużnik, a konieczne jest zaspokojenie potrzeb mieszkaniowych jego
+                    i osób pozostających na jego utrzymaniu, art. 342a PrUp przewiduje,
+                    że z sumy uzyskanej ze sprzedaży wydziela się upadłemu kwotę
+                    odpowiadającą przeciętnemu czynszowi najmu lokalu mieszkalnego w tej
+                    samej lub sąsiedniej miejscowości za okres od 12 do 24 miesięcy; kwotę
+                    tę na wniosek upadłego określa sędzia-komisarz. Dzięki temu upadłość
+                    nie zostawia dłużnika od razu bez dachu nad głową.
                   </p>
                 </section>
 
@@ -807,25 +825,27 @@ export default function UpadloscKonsumenckaPage() {
                     style={{ color: "var(--color-text-secondary)" }}
                   >
                     Plan spłaty wierzycieli to serce procedury oddłużeniowej. Reguluje go
-                    art. 491¹⁴–491¹⁶ PrUp. Sąd po ukończeniu likwidacji majątku
-                    wydaje postanowienie, w którym ustala okres spłaty, wysokość
-                    comiesięcznych rat przypadających każdemu z wierzycieli oraz
-                    zasady modyfikacji planu w razie zmiany sytuacji dłużnika.
+                    m.in. art. 491¹⁴, 491¹⁵ i 491¹⁸–491²¹ PrUp. Po likwidacji majątku
+                    sąd wydaje postanowienie o ustaleniu planu spłaty, w którym
+                    wymienia wierzycieli uczestniczących w planie, określa, w jakim
+                    zakresie i okresie upadły jest obowiązany spłacać zobowiązania,
+                    oraz jaka część zobowiązań zostanie umorzona po wykonaniu planu
+                    (art. 491¹⁵ ust. 1 PrUp).
                   </p>
 
                   <p
                     className="text-base leading-relaxed mb-3"
                     style={{ color: "var(--color-text-secondary)" }}
                   >
-                    <strong>Standardowy okres planu: do 3 lat (art. 491¹⁵ PrUp).</strong>{" "}
-                    Sąd ustala wysokość rat stosownie do:
+                    <strong>Standardowy okres planu: do 3 lat (art. 491¹⁵ ust. 1 pkt 4 PrUp).</strong>{" "}
+                    Ustalając plan spłaty, sąd bierze pod uwagę (art. 491¹⁵ ust. 4 PrUp):
                   </p>
                   <ul className="space-y-2.5 mb-5">
                     {[
-                      "Możliwości zarobkowych dłużnika (wiek, wykształcenie, zawód, rynek pracy).",
-                      "Konieczności utrzymania dłużnika i osób pozostających na jego utrzymaniu, w tym ich potrzeb mieszkaniowych.",
-                      "Wysokości niezaspokojonych wierzytelności.",
-                      "Realności wykonania planu spłaty (ustalone raty nie mogą być wyższe niż realne możliwości dłużnika).",
+                      "Możliwości zarobkowe dłużnika.",
+                      "Konieczność utrzymania dłużnika i osób pozostających na jego utrzymaniu, w tym ich potrzeby mieszkaniowe.",
+                      "Wysokość niezaspokojonych wierzytelności.",
+                      "Stopień zaspokojenia wierzytelności w postępowaniu upadłościowym.",
                     ].map((item, i) => (
                       <li key={i} className="flex items-start gap-2.5">
                         <CheckCircle2
@@ -871,8 +891,8 @@ export default function UpadloscKonsumenckaPage() {
                         albo wskutek rażącego niedbalstwa</strong>, plan spłaty
                         ustalany jest na okres nie krótszy niż 36 miesięcy i
                         nie dłuższy niż 84 miesiące (art. 491¹⁵ ust. 1a PrUp).
-                        To bezpośrednia konsekwencja liberalizacji z 2020 r. —
-                        niedbalstwo już nie blokuje upadłości, ale przedłuża oddłużenie.
+                        Umyślność lub rażące niedbalstwo nie wykluczają oddłużenia,
+                        ale wydłużają okres spłaty.
                       </p>
                     </div>
                   </div>
@@ -884,20 +904,30 @@ export default function UpadloscKonsumenckaPage() {
                     <strong>Monitoring sądowy w trakcie planu.</strong> Dłużnik corocznie
                     składa sprawozdanie z wykonania planu spłaty (art. 491¹⁸ PrUp) — podaje
                     wysokość osiągniętych przychodów, spłaconych rat i nabyte składniki
-                    majątkowe powyżej przeciętnego miesięcznego wynagrodzenia.
-                    Uchybienia obowiązkom mogą skutkować umorzeniem postępowania
-                    i przywróceniem wszystkich długów.
+                    majątkowe o wartości przekraczającej przeciętne miesięczne
+                    wynagrodzenie w sektorze przedsiębiorstw. Niewykonywanie obowiązków
+                    wynikających z planu, niezłożenie sprawozdania w terminie albo zatajenie
+                    przychodów lub składników majątku może skutkować uchyleniem planu
+                    spłaty — wtedy zobowiązania upadłego nie podlegają umorzeniu
+                    (art. 491²⁰ PrUp), chyba że uchybienie jest nieznaczne lub dalsze
+                    wykonywanie planu jest uzasadnione względami słuszności lub względami
+                    humanitarnymi.
                   </p>
 
                   <p
                     className="text-base leading-relaxed"
                     style={{ color: "var(--color-text-secondary)" }}
                   >
-                    <strong>Zmiana planu spłaty.</strong> Jeżeli sytuacja finansowa
-                    dłużnika zmieni się — istotnie pogorszy lub polepszy — każda
-                    ze stron (dłużnik lub wierzyciel) może wystąpić z wnioskiem
-                    o zmianę planu (art. 491¹⁹ PrUp). Sąd może wówczas zmniejszyć
-                    lub zwiększyć raty, a w skrajnych wypadkach — uchylić plan.
+                    <strong>Zmiana planu spłaty (art. 491¹⁹ PrUp).</strong> Jeżeli upadły
+                    nie może wywiązać się z obowiązków określonych w planie, sąd na jego
+                    wniosek, po wysłuchaniu wierzycieli, może zmienić plan i przedłużyć
+                    termin spłaty na dalszy okres nieprzekraczający osiemnastu miesięcy;
+                    jeżeli brak takiej możliwości ma charakter trwały i wynika z okoliczności
+                    niezależnych od upadłego, sąd może uchylić plan i umorzyć niewykonane
+                    zobowiązania. W razie istotnej poprawy sytuacji majątkowej upadłego
+                    z innych przyczyn niż wzrost wynagrodzenia lub dochodów z osobiście
+                    wykonywanej działalności zarobkowej wniosek o zmianę planu może złożyć
+                    każdy z wierzycieli oraz upadły.
                   </p>
                 </section>
 
@@ -917,20 +947,20 @@ export default function UpadloscKonsumenckaPage() {
                     className="text-base leading-relaxed mb-4"
                     style={{ color: "var(--color-text-secondary)" }}
                   >
-                    Art. 491¹⁴ᵃ PrUp przewiduje najkorzystniejszy wariant dla dłużnika —
+                    Art. 491¹⁶ ust. 1 PrUp przewiduje najkorzystniejszy wariant dla dłużnika —
                     <strong> umorzenie zobowiązań bez ustalania planu spłaty</strong>.
                     Stosuje się go, jeżeli osobista sytuacja dłużnika w oczywisty sposób
-                    wskazuje, że <em>nie ma on zdolności do dokonywania jakichkolwiek
-                    spłat w ramach planu spłaty wierzycieli</em>. Postanowienie ma charakter
-                    natychmiastowy — długi (z zastrzeżeniem sekcji 7) znikają od razu,
-                    bez wieloletniego harmonogramu.
+                    wskazuje, że <em>jest on trwale niezdolny do dokonywania jakichkolwiek
+                    spłat w ramach planu spłaty wierzycieli</em>. Sąd umarza wówczas
+                    zobowiązania (z zastrzeżeniem sekcji 7) bez wieloletniego
+                    harmonogramu spłat.
                   </p>
 
                   <p
                     className="text-base leading-relaxed mb-3"
                     style={{ color: "var(--color-text-secondary)" }}
                   >
-                    <strong>W praktyce wariant ten stosują sądy wobec:</strong>
+                    <strong>Przykładowe sytuacje, w których wariant ten może wchodzić w grę (decyduje sąd):</strong>
                   </p>
                   <ul className="space-y-2.5 mb-5">
                     {[
@@ -944,7 +974,7 @@ export default function UpadloscKonsumenckaPage() {
                       },
                       {
                         label: "Osób w ciężkiej chorobie",
-                        desc: "Jeżeli koszty leczenia i opieki pochłaniają cały dochód; tu często sąd zasięga opinii lekarza lub MOPS.",
+                        desc: "Jeżeli koszty leczenia i opieki pochłaniają cały dochód, a stan zdrowia nie rokuje poprawy.",
                       },
                       {
                         label: "Opiekunów osób z niepełnosprawnością",
@@ -986,22 +1016,25 @@ export default function UpadloscKonsumenckaPage() {
                     className="text-base leading-relaxed mb-4"
                     style={{ color: "var(--color-text-secondary)" }}
                   >
-                    Warto zauważyć, że w orzecznictwie podkreśla się, iż brak zdolności do jakichkolwiek spłat musi
+                    Warto zauważyć, że zgodnie z art. 491¹⁶ ust. 1 PrUp niezdolność do jakichkolwiek spłat musi
                     mieć charakter <strong>trwały</strong> — czasowe trudności finansowe
                     (np. krótkotrwałe bezrobocie) nie uzasadniają umorzenia bezpośredniego.
-                    Sąd ma obowiązek ocenić perspektywy dłużnika w dłuższym horyzoncie.
+                    Jeżeli niezdolność nie ma charakteru trwałego, możliwe jest warunkowe
+                    umorzenie zobowiązań (opisane niżej).
                   </p>
 
                   <p
                     className="text-base leading-relaxed"
                     style={{ color: "var(--color-text-secondary)" }}
                   >
-                    <strong>Warunkowe umorzenie zobowiązań (art. 491¹⁶ PrUp).</strong>{" "}
-                    Jeżeli brak zdolności do spłat wynika wyłącznie z przyczyn
-                    przemijających, sąd może umorzyć zobowiązania warunkowo — na 5 lat.
-                    W tym okresie dłużnik lub wierzyciel mogą żądać ustalenia
-                    planu spłaty, jeżeli sytuacja się poprawi. Jeżeli po 5 latach
-                    nic się nie zmieni — umorzenie staje się ostateczne.
+                    <strong>Warunkowe umorzenie zobowiązań (art. 491¹⁶ ust. 2a PrUp).</strong>{" "}
+                    Jeżeli niezdolność do spłat wynikająca z osobistej sytuacji dłużnika
+                    nie ma charakteru trwałego, sąd umarza zobowiązania warunkowo — pod
+                    warunkiem, że w ciągu 5 lat od uprawomocnienia się postanowienia
+                    ani dłużnik, ani żaden z wierzycieli nie złoży wniosku o ustalenie
+                    planu spłaty, na skutek którego sąd uzna, że niezdolność ustała.
+                    Jeżeli po 5 latach taki wniosek nie zostanie złożony — zobowiązania
+                    ulegają umorzeniu (art. 491¹⁶ ust. 2i PrUp).
                   </p>
                 </section>
 
@@ -1031,27 +1064,27 @@ export default function UpadloscKonsumenckaPage() {
                     {[
                       {
                         label: "Alimenty",
-                        desc: "Zarówno bieżące, jak i zaległe — obowiązek alimentacyjny wobec dziecka, małżonka czy rodzica pozostaje w pełnym zakresie.",
+                        desc: "Zobowiązania o charakterze alimentacyjnym nie podlegają umorzeniu.",
                       },
                       {
                         label: "Renty odszkodowawcze",
-                        desc: "Z tytułu uszkodzenia ciała lub wywołania rozstroju zdrowia, a także z tytułu śmierci żywiciela.",
+                        desc: "Zobowiązania wynikające z rent z tytułu odszkodowania za wywołanie choroby, niezdolności do pracy, kalectwa lub śmierci.",
                       },
                       {
                         label: "Grzywny orzeczone przez sąd",
-                        desc: "Kary grzywny i inne kary majątkowe zasądzone w sprawach karnych oraz w sprawach o wykroczenia.",
+                        desc: "Zobowiązania do zapłaty orzeczonych przez sąd kar grzywny.",
                       },
                       {
-                        label: "Naprawienie szkody z przestępstwa i zadośćuczynienie",
-                        desc: "Obowiązek naprawienia szkody oraz zadośćuczynienia za doznaną krzywdę, a także nawiązka i świadczenie pieniężne orzeczone przez sąd karny.",
+                        label: "Naprawienie szkody i zadośćuczynienie",
+                        desc: "Obowiązek naprawienia szkody oraz zadośćuczynienia za doznaną krzywdę, a także zobowiązania do zapłaty nawiązki lub świadczenia pieniężnego orzeczonych przez sąd jako środek karny lub środek związany z poddaniem sprawcy próbie.",
                       },
                       {
-                        label: "Zobowiązania z umyślnego czynu niedozwolonego",
-                        desc: "Roszczenia pokrzywdzonego wobec sprawcy umyślnego deliktu (art. 415 KC) — np. pobicia, kradzieży, oszustwa.",
+                        label: "Szkoda wynikająca z przestępstwa lub wykroczenia",
+                        desc: "Zobowiązania do naprawienia szkody wynikającej z przestępstwa lub wykroczenia stwierdzonego prawomocnym orzeczeniem.",
                       },
                       {
-                        label: "Wierzytelności wierzyciela, którego dłużnik celowo nie ujawnił",
-                        desc: "Art. 491²¹ ust. 1 PrUp — jeżeli dłużnik wiedząc o istnieniu wierzyciela, nie wymienił go w spisie, roszczenie tego wierzyciela nie zostaje umorzone.",
+                        label: "Zobowiązania, których dłużnik umyślnie nie ujawnił",
+                        desc: "Zobowiązania, których upadły umyślnie nie ujawnił, jeżeli wierzyciel nie brał udziału w postępowaniu.",
                       },
                     ].map((item, i) => (
                       <li
@@ -1089,7 +1122,7 @@ export default function UpadloscKonsumenckaPage() {
                     className="text-base leading-relaxed mb-4"
                     style={{ color: "var(--color-text-secondary)" }}
                   >
-                    <strong>Przykład z praktyki.</strong> Pan Marek z Wrocławia zgromadził
+                    <strong>Przykład poglądowy (postać fikcyjna).</strong> Pan Marek z Wrocławia zgromadził
                     210 tys. zł zadłużenia — kredyt gotówkowy, dwie pożyczki pozabankowe,
                     zaległości alimentacyjne wobec dwójki dzieci w łącznej wysokości 42 tys. zł
                     oraz grzywna orzeczona za prowadzenie pojazdu pod wpływem alkoholu (6 tys. zł).
@@ -1144,27 +1177,27 @@ export default function UpadloscKonsumenckaPage() {
                     {[
                       {
                         label: "Utrata zarządu majątkiem",
-                        desc: "Cały majątek dłużnika z chwilą ogłoszenia upadłości staje się masą upadłości (art. 61 PrUp). Rozporządzanie nim należy wyłącznie do syndyka.",
+                        desc: "Majątek dłużnika z chwilą ogłoszenia upadłości staje się masą upadłości, z wyjątkami określonymi w art. 63–67a PrUp (art. 61 i art. 62 PrUp). Upadły traci prawo zarządu oraz możliwość korzystania z mienia wchodzącego do masy i rozporządzania nim (art. 75 ust. 1 PrUp).",
                       },
                       {
                         label: "Zajęcie wynagrodzenia",
-                        desc: "Do masy wpada część pensji przekraczająca kwotę wolną od zajęcia (zgodnie z art. 63 ust. 1 PrUp w zw. z art. 87 Kodeksu pracy — zwykle pozostaje równowartość minimalnego wynagrodzenia).",
+                        desc: "Do masy nie wchodzi wynagrodzenie za pracę w części niepodlegającej zajęciu (art. 63 ust. 1 pkt 2 PrUp) ani dodatkowa część dochodu wyliczana według 150 % kwoty z art. 8 ustawy o pomocy społecznej (art. 63 ust. 1a–1b PrUp); resztę dochodu przejmuje masa.",
                       },
                       {
-                        label: "Zakaz zaciągania zobowiązań bez zgody syndyka",
-                        desc: "Nowe kredyty, leasingi, pożyczki, a nawet rozłożenie rachunku na raty — wymagają akceptacji syndyka; czynności dokonane bez zgody są bezskuteczne wobec masy.",
+                        label: "Nieważność czynności dotyczących masy",
+                        desc: "Czynności prawne upadłego dotyczące mienia wchodzącego do masy upadłości są nieważne (art. 77 ust. 1 PrUp). W okresie wykonywania planu spłaty upadły nie może dokonywać czynności, które mogłyby pogorszyć jego zdolność do wykonania planu, a w szczególnie uzasadnionych przypadkach potrzebna jest zgoda sądu (art. 491¹⁸ ust. 1–2 PrUp).",
                       },
                       {
                         label: "Wpis do Krajowego Rejestru Zadłużonych (KRZ)",
-                        desc: "KRZ jest jawnym, publicznym rejestrem — informacja o upadłości jest dostępna bez opłat dla każdego, również potencjalnych pracodawców i kontrahentów.",
+                        desc: "KRZ jest rejestrem jawnym — każdy ma prawo zapoznać się z jego danymi za pośrednictwem Internetu (art. 4 ustawy o KRZ), również potencjalni pracodawcy i kontrahenci.",
                       },
                       {
-                        label: "Ograniczenia w prowadzeniu działalności",
-                        desc: "Przez okres postępowania dłużnik nie może pełnić funkcji członka zarządu spółki kapitałowej, rady nadzorczej, likwidatora ani prokurenta (art. 373 PrUp).",
+                        label: "Możliwy zakaz prowadzenia działalności",
+                        desc: "W określonych przypadkach sąd może pozbawić upadłego na okres od jednego do dziesięciu lat prawa prowadzenia działalności gospodarczej oraz pełnienia niektórych funkcji — m.in. gdy po ogłoszeniu upadłości ukrywał, niszczył lub obciążał majątek masy albo gdy wobec niego upadłość ogłoszono już wcześniej z umorzeniem długów (art. 373 ust. 1 pkt 3 i ust. 3 pkt 1 PrUp).",
                       },
                       {
                         label: "Zawieszenie egzekucji komorniczych",
-                        desc: "Z mocy art. 146 PrUp postępowania egzekucyjne prowadzone wobec dłużnika ulegają zawieszeniu, a po uprawomocnieniu postanowienia o upadłości — umorzeniu. Środki zajęte po dniu upadłości trafiają do masy.",
+                        desc: "Z mocy art. 146 ust. 1 PrUp postępowanie egzekucyjne skierowane do majątku wchodzącego w skład masy, wszczęte przed dniem ogłoszenia upadłości, ulega zawieszeniu, a po uprawomocnieniu postanowienia o ogłoszeniu upadłości — umorzeniu. Po dniu ogłoszenia upadłości niedopuszczalne jest kierowanie egzekucji do majątku masy, z wyjątkiem m.in. zabezpieczenia roszczeń alimentacyjnych (art. 146 ust. 3 PrUp).",
                       },
                     ].map((item, i) => (
                       <li
@@ -1202,11 +1235,17 @@ export default function UpadloscKonsumenckaPage() {
                     className="text-base leading-relaxed"
                     style={{ color: "var(--color-text-secondary)" }}
                   >
-                    <strong>Życie po upadłości.</strong> Po wykonaniu planu spłaty
-                    (lub wydaniu postanowienia o umorzeniu bez planu) dłużnik odzyskuje
-                    pełną zdolność do czynności prawnych. Wpis w KRZ pozostaje
-                    widoczny jeszcze przez 10 lat, co może utrudniać dostęp do kredytów,
-                    ale nie blokuje zatrudnienia ani prowadzenia działalności gospodarczej.
+                    <strong>Życie po upadłości.</strong> Po wykonaniu planu spłaty sąd
+                    stwierdza jego wykonanie i umarza zobowiązania upadłego niewykonane
+                    w wyniku wykonania planu (art. 491²¹ ust. 1 PrUp); po tym
+                    postanowieniu niedopuszczalne jest wszczęcie egzekucji wierzytelności
+                    powstałych przed ustaleniem planu, z wyjątkiem zobowiązań z art. 491²¹
+                    ust. 2 (art. 491²¹ ust. 3). Dane o postępowaniu w KRZ co do zasady
+                    przestają być ujawniane po 3 latach od uprawomocnienia się postanowienia
+                    o stwierdzeniu wykonania planu i umorzeniu zobowiązań albo o umorzeniu
+                    zobowiązań bez ustalenia planu (art. 11 ust. 4 pkt 1 ustawy o KRZ),
+                    a po uchyleniu planu — po 10 latach (pkt 2); do tego czasu wpis może
+                    utrudniać dostęp do kredytów.
                   </p>
                 </section>
 
@@ -1219,36 +1258,36 @@ export default function UpadloscKonsumenckaPage() {
                       color: "var(--color-text-primary)",
                     }}
                   >
-                    Kiedy sąd oddali wniosek?
+                    Kiedy sąd odmówi oddłużenia?
                   </h2>
 
                   <p
                     className="text-base leading-relaxed mb-4"
                     style={{ color: "var(--color-text-secondary)" }}
                   >
-                    Po reformie z 2020 r. lista negatywnych przesłanek upadłości została
-                    istotnie skrócona. Art. 491⁴ PrUp w aktualnym brzmieniu przewiduje
-                    oddalenie wniosku tylko w ściśle określonych sytuacjach — znacznie
-                    węższych niż przed nowelizacją.
+                    Przesłanki negatywne reguluje obecnie przede wszystkim art. 491¹⁴ᵃ
+                    PrUp (odmowa ustalenia planu spłaty albo umorzenia zobowiązań) oraz
+                    art. 491¹⁰ PrUp (umorzenie postępowania). Art. 491⁴ PrUp jest
+                    w aktualnym brzmieniu uchylony.
                   </p>
 
                   <ul className="space-y-2.5 mb-5">
                     {[
                       {
+                        label: "Celowe doprowadzenie do niewypłacalności",
+                        desc: "Dłużnik doprowadził do swojej niewypłacalności lub istotnie zwiększył jej stopień w sposób celowy, w szczególności przez trwonienie części składowych majątku oraz celowe nieregulowanie wymagalnych zobowiązań (art. 491¹⁴ᵃ ust. 1 pkt 1 PrUp).",
+                      },
+                      {
                         label: "Postępowanie w ciągu ostatnich 10 lat",
-                        desc: "Wobec dłużnika w okresie 10 lat przed dniem złożenia wniosku toczyło się już postępowanie upadłościowe konsumenckie, jeżeli zostało umorzone z innych przyczyn niż na wniosek dłużnika (art. 491⁴ ust. 2 pkt 1 PrUp).",
+                        desc: "W okresie 10 lat przed dniem zgłoszenia wniosku o ogłoszenie upadłości prowadzono wobec dłużnika postępowanie upadłościowe, w którym umorzono całość lub część jego zobowiązań (art. 491¹⁴ᵃ ust. 1 pkt 2 PrUp).",
                       },
                       {
-                        label: "Wcześniejsze umorzenie zobowiązań",
-                        desc: "W 10 lat poprzedzających wniosek ustalono dla dłużnika plan spłaty, który został uchylony, albo umorzono jego zobowiązania bez ustalenia planu — z wyjątkiem, gdy do niewypłacalności lub zwiększenia jej stopnia doszło pomimo dochowania należytej staranności.",
+                        label: "Podanie nieprawdziwych lub niezupełnych danych",
+                        desc: "Jeżeli zostanie ujawnione, że dane podane we wniosku są niezgodne z prawdą lub niezupełne, sąd umarza postępowanie — chyba że niezgodność lub niezupełność nie są istotne albo przeprowadzenie postępowania jest uzasadnione względami słuszności lub względami humanitarnymi (art. 491¹⁰ ust. 2a PrUp).",
                       },
                       {
-                        label: "Czynności z pokrzywdzeniem wierzycieli",
-                        desc: "W 10 lat poprzedzających wniosek czynność dłużnika została prawomocnie uznana za dokonaną z pokrzywdzeniem wierzycieli (skarga pauliańska, art. 527 KC).",
-                      },
-                      {
-                        label: "Podanie nieprawdziwych danych",
-                        desc: "Dane podane przez dłużnika we wniosku są niezgodne z prawdą lub niezupełne — chyba że niezgodność ma charakter nieistotny.",
+                        label: "Niewykonywanie obowiązków przez upadłego",
+                        desc: "Jeżeli upadły nie wskaże lub nie wyda syndykowi całego majątku, niezbędnych dokumentów lub w inny sposób nie wykonuje ciążących na nim obowiązków, sąd umarza postępowanie, chyba że uchybienie nie jest istotne lub przeprowadzenie postępowania jest uzasadnione względami słuszności lub względami humanitarnymi (art. 491¹⁰ ust. 2 PrUp). Ukrywanie majątku albo czynność uznana prawomocnie za dokonaną z pokrzywdzeniem wierzycieli (art. 527 KC) w trakcie wykonywania planu skutkuje uchyleniem planu i brakiem umorzenia zobowiązań (art. 491²⁰ ust. 2 pkt 4 i ust. 3 PrUp).",
                       },
                     ].map((item, i) => (
                       <li
@@ -1286,23 +1325,23 @@ export default function UpadloscKonsumenckaPage() {
                     className="text-base leading-relaxed mb-4"
                     style={{ color: "var(--color-text-secondary)" }}
                   >
-                    <strong>Co zniknęło po reformie 2020 r.?</strong> Wcześniej sąd oddalał wniosek, jeżeli
-                    dłużnik doprowadził do niewypłacalności umyślnie lub wskutek rażącego niedbalstwa.
-                    Ten zapis <em>wykreślono</em>. Zachowanie takie nie blokuje już upadłości — wpływa
-                    jedynie na długość planu spłaty (do 84 miesięcy, szerzej: sekcja 5).
-                    To fundamentalna zmiana: osoby, które „zbytnio się wyszalały” z kredytami,
-                    mogą obecnie skutecznie ubiegać się o oddłużenie.
+                    <strong>Umyślność i rażące niedbalstwo.</strong> Doprowadzenie do niewypłacalności
+                    umyślnie lub wskutek rażącego niedbalstwa nie jest samo w sobie podstawą odmowy
+                    oddłużenia — wpływa na długość planu spłaty (od 36 do 84 miesięcy, art. 491¹⁵ ust. 1a PrUp,
+                    szerzej: sekcja 5). Inaczej jest przy działaniu celowym (art. 491¹⁴ᵃ ust. 1 pkt 1 PrUp),
+                    które co do zasady skutkuje odmową ustalenia planu spłaty albo umorzenia zobowiązań.
                   </p>
 
                   <p
                     className="text-base leading-relaxed"
                     style={{ color: "var(--color-text-secondary)" }}
                   >
-                    <strong>Klauzula względów słuszności.</strong> Art. 491⁴ ust. 2 PrUp
-                    dopuszcza ogłoszenie upadłości mimo wystąpienia przesłanki negatywnej,
-                    jeżeli przeprowadzenie postępowania jest uzasadnione <em>względami
-                    słuszności lub względami humanitarnymi</em>. Tę klauzulę stosuje się
-                    w sprawach losowych — ciężka choroba, przemoc domowa, katastrofa naturalna.
+                    <strong>Klauzula względów słuszności.</strong> Art. 491¹⁴ᵃ ust. 1 PrUp
+                    dopuszcza ustalenie planu spłaty albo umorzenie zobowiązań mimo wystąpienia
+                    przesłanki negatywnej, jeżeli jest to uzasadnione <em>względami
+                    słuszności lub względami humanitarnymi</em>; podobne zastrzeżenie
+                    zawiera art. 491¹⁰ ust. 2 i 2a PrUp. Ustawa nie wylicza takich przypadków —
+                    ocena należy do sądu.
                   </p>
                 </section>
 
@@ -1323,36 +1362,37 @@ export default function UpadloscKonsumenckaPage() {
                     style={{ color: "var(--color-text-secondary)" }}
                   >
                     Upadłość konsumencka została skonstruowana tak, by była dostępna
-                    finansowo. W stosunku do rozwodu (600 zł) czy sprawy spadkowej
-                    wymagającej wyceny, opłaty sądowe są symboliczne. Dłużnik powinien
-                    jednak realistycznie zaplanować koszty okołoproceduralne.
+                    finansowo. W porównaniu z pozwem o rozwód (600 zł — art. 26 ust. 1
+                    pkt 1 ustawy o kosztach sądowych w sprawach cywilnych) opłata sądowa
+                    od wniosku o upadłość jest niewielka. Dłużnik powinien jednak
+                    realistycznie zaplanować koszty okołoproceduralne.
                   </p>
 
                   <ul className="space-y-2.5 mb-5">
                     {[
                       {
                         label: "Opłata sądowa od wniosku — 30 zł",
-                        desc: "Art. 76a ustawy o kosztach sądowych w sprawach cywilnych — kwota stała niezależna od wysokości zadłużenia.",
+                        desc: "Art. 76a pkt 1 w zw. z art. 14 ust. 3 ustawy o kosztach sądowych w sprawach cywilnych — opłata podstawowa w stałej kwocie, niezależna od wysokości zadłużenia.",
                       },
                       {
-                        label: "Opłaty w KRZ",
-                        desc: "Korzystanie z systemu Krajowego Rejestru Zadłużonych jest bezpłatne; podstawowe przeglądanie i zgłoszenia wierzytelności nie generują kosztów.",
+                        label: "Jawność KRZ i opłaty",
+                        desc: "Rejestr jest jawny — każdy ma prawo zapoznać się z jego danymi za pośrednictwem Internetu (art. 4 ustawy o KRZ). Opłaty sądowe w postępowaniu upadłościowym określa ustawa o kosztach sądowych w sprawach cywilnych.",
                       },
                       {
                         label: "Wynagrodzenie syndyka",
-                        desc: "Zwykle 2 000–7 000 zł — pokrywane w pierwszej kolejności z masy upadłości. Gdy masy brak, koszty tymczasowo pokrywa Skarb Państwa (art. 491⁷ PrUp), a dłużnik spłaca je w ramach planu spłaty.",
+                        desc: "Ustala je sąd w granicach od jednej czwartej do dwukrotności przeciętnego miesięcznego wynagrodzenia w sektorze przedsiębiorstw (a w szczególnie uzasadnionych przypadkach do czterokrotności) — art. 491⁹ ust. 2–3 PrUp. Gdy majątek nie wystarcza na pokrycie kosztów postępowania albo w masie brak płynnych funduszów, koszty tymczasowo pokrywa Skarb Państwa (art. 491⁷ ust. 1 PrUp), a w planie spłaty uwzględnia się je w pełnej wysokości, chyba że możliwości dłużnika na to nie pozwalają (art. 491¹⁵ ust. 2–3 PrUp).",
                       },
                       {
                         label: "Wynagrodzenie pełnomocnika",
-                        desc: "Adwokat lub radca prawny: 2 000–5 000 zł za sporządzenie wniosku i reprezentację. Opcjonalne, ale przy większej liczbie wierzycieli (20+), skomplikowanym majątku lub byłej działalności gospodarczej — praktycznie nieodzowne.",
+                        desc: "Adwokat lub radca prawny: wynagrodzenie ustalane indywidualnie. Pomoc pełnomocnika jest opcjonalna, ale przy dużej liczbie wierzycieli, skomplikowanym majątku lub byłej działalności gospodarczej bywa bardzo przydatna.",
                       },
                       {
                         label: "Koszty zawiadomień i doręczeń",
-                        desc: "Kilkaset złotych — pokrywane z masy upadłości.",
+                        desc: "Wchodzą w koszty postępowania, które pokrywa się z masy upadłości, a gdy jej brak — tymczasowo ze środków Skarbu Państwa (art. 491⁷ ust. 1 PrUp).",
                       },
                       {
-                        label: "Ewentualne opłaty od zażaleń i apelacji",
-                        desc: "200 zł od zażalenia na postanowienie w przedmiocie ogłoszenia upadłości (art. 75 ust. 1 UKSC).",
+                        label: "Ewentualna opłata od zażalenia",
+                        desc: "200 zł od zażalenia na postanowienia wydane w postępowaniu upadłościowym (art. 75 pkt 3 ustawy o kosztach sądowych w sprawach cywilnych).",
                       },
                     ].map((item, i) => (
                       <li
@@ -1391,10 +1431,11 @@ export default function UpadloscKonsumenckaPage() {
                     style={{ color: "var(--color-text-secondary)" }}
                   >
                     <strong>Bilans.</strong> W prostej sprawie konsumenckiej bez majątku
-                    łączne koszty to zwykle 2 500–6 000 zł — z czego 30 zł pokrywa
-                    dłużnik od razu, a reszta (syndyk) rozłożona jest w czasie w planie spłaty.
-                    W zestawieniu z umarzanymi kwotami długu sięgającymi nierzadko
-                    kilkuset tysięcy złotych — koszt jest marginalny.
+                    dłużnik wnosi od razu opłatę sądową 30 zł, a koszty postępowania
+                    (w tym wynagrodzenie syndyka) pokrywa tymczasowo Skarb Państwa
+                    — część z nich uwzględnia się w planie spłaty stosownie do możliwości
+                    dłużnika (art. 491⁷, art. 491¹⁵ ust. 2–3 PrUp). W zestawieniu z umarzanymi
+                    kwotami długu koszt wniosku jest niewielki.
                   </p>
                 </section>
 
@@ -1433,10 +1474,11 @@ export default function UpadloscKonsumenckaPage() {
                   >
                     Upadłość konsumencka to szansa na życiowy reset — ale tylko wtedy,
                     gdy wniosek jest kompletny, spis majątku rzetelny, a spis wierzycieli
-                    pełny. Braki formalne lub zatajone informacje mogą zakończyć się
-                    oddaleniem wniosku albo — co gorsza — wyrokiem odmawiającym umorzenia
-                    po 3 latach pracy. Pomagamy przygotować wniosek, który przejdzie
-                    weryfikację sądu.
+                    pełny. Nieprawdziwe lub niezupełne dane mogą skutkować umorzeniem
+                    postępowania (art. 491¹⁰ ust. 2a PrUp), a zatajenie majątku lub
+                    przychodów w trakcie planu — uchyleniem planu spłaty i brakiem
+                    umorzenia długów (art. 491²⁰ PrUp). Pomagamy przygotować kompletny
+                    i rzetelnie opracowany wniosek.
                   </p>
 
                   <ul className="space-y-2.5 mb-7">

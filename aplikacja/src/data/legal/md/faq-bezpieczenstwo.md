@@ -2,27 +2,27 @@
 
 ### Czy moje dokumenty są bezpieczne?
 
-Tak. Dokumenty są szyfrowane i przechowywane wyłącznie na serwerach w Unii Europejskiej. Nikt poza systemem analizującym Twoją sprawę nie ma do nich dostępu. Nie udostępniamy dokumentów osobom trzecim.
+Dbamy o ich bezpieczeństwo: połączenie z serwisem jest szyfrowane (TLS 1.3), a zgłoszenia i pliki w usługach Cloudflare są szyfrowane w spoczynku (AES-256). Aplikacja i serwer analizy działają na serwerach w Unii Europejskiej. Dokumentów nie sprzedajemy i nie udostępniamy osobom trzecim, poza dostawcami niezbędnymi do wykonania usługi, wymienionymi w Polityce prywatności (§ 14).
 
 ### Czy moje dane są używane do trenowania AI?
 
-Nie. Twoje dokumenty i opis sprawy służą wyłącznie do przeprowadzenia zamówionej analizy. Nie są wykorzystywane do trenowania, uczenia ani ulepszania modeli AI. To nieprzekraczalna zasada.
+Nie wykorzystujemy Twoich dokumentów ani opisu sprawy do trenowania własnych modeli ani baz wiedzy. Do przygotowania analizy treść zgłoszenia jest przekazywana do modelu językowego Claude (Anthropic PBC, USA) przez program Claude Code uruchamiany na naszym serwerze, w ramach subskrypcji Claude, bez korzystania z interfejsu API. Zasady przetwarzania danych przez dostawcę wynikają z warunków jego usługi — opisuje je Polityka prywatności (§ 14).
 
 ### Gdzie przechowywane są moje dane?
 
-Na serwerach w Unii Europejskiej (Frankfurt, Niemcy). Spełniamy wymogi RODO (Rozporządzenie o Ochronie Danych Osobowych — europejski standard ochrony danych). Żadne dane nie są przetwarzane ani przechowywane poza UE.
+Aplikacja, serwer analizy i baza przepisów działają na serwerach OVH SAS we Francji (UE). Zgłoszenia i załączniki przechowujemy w usługach Cloudflare (baza w regionie europejskim, lokalizację plików wyznacza dostawca). Poza UE trafia treść przekazywana modelowi Claude (Anthropic, USA) oraz dane przetwarzane przy wysyłce wiadomości e-mail (Resend, USA); płatności obsługuje Stripe. Szczegóły w Polityce prywatności i Klauzuli RODO.
 
 ### Jak długo przechowujecie moje dokumenty?
 
-Dokumenty przechowujemy przez 30 dni od dostarczenia analizy — tyle ile trwa dostęp do linku z wynikami. Po tym czasie są automatycznie usuwane. Możesz poprosić o wcześniejsze usunięcie w każdej chwili.
+Dokumenty i opis sprawy przechowujemy przez okres niezbędny do wykonania umowy, obsługi reklamacji i obrony przed roszczeniami; okresy dla poszczególnych rodzajów danych opisuje Polityka prywatności (§ 9). Możesz usunąć konto wraz z danymi w panelu albo poprosić o usunięcie e-mailem w każdej chwili.
 
 ### Czy mogę poprosić o usunięcie moich danych?
 
-Tak. W każdej chwili możesz napisać do nas z prośbą o usunięcie wszystkich Twoich danych — dokumentów, opisu sprawy, adresu email. Zrealizujemy to niezwłocznie. To Twoje prawo wynikające z RODO.
+Tak. W panelu konta pobierzesz kopię swoich danych i usuniesz konto — razem z opisem sprawy, wynikami i dokumentami; zostaną tylko dane rozliczeniowe zamówień, które wymagają zachowania przepisy o rachunkowości. Możesz też napisać na politykaprywatnosci@e-kancelaria.app. To Twoje prawo wynikające z RODO.
 
 ### Kto ma dostęp do moich dokumentów?
 
-Nikt w sensie personalnym. Dokumenty przetwarza wyłącznie system AI. Nie czyta ich żaden pracownik, żaden moderator, żaden podwykonawca. W sytuacji gdy analiza wymaga interwencji ludzkiej (np. przy bardzo nietypowej sprawie) — poinformujemy Cię zanim ktokolwiek zobaczy Twoje dokumenty.
+Zgłoszenie przetwarza zautomatyzowany system analizy; nie czytamy dokumentów w ramach zwykłej realizacji zamówienia. Dostęp administracyjny do danych ma wyłącznie upoważniony personel Operatora, w zakresie niezbędnym do działania usługi, obsługi zgłoszeń i bezpieczeństwa. Dostawcy niezbędni do wykonania usługi (hosting, płatności, poczta, model językowy) są wymienieni w Polityce prywatności.
 
 ### Czy korespondencja email jest szyfrowana?
 
@@ -30,7 +30,7 @@ Korespondencja email (wynik analizy, odpowiedzi na pytania) wysyłana jest przez
 
 ### Co się stanie z moim emailem po analizie?
 
-Twój email przechowujemy wyłącznie w celu dostarczenia analizy i obsługi pytań. Jeśli przy składaniu zlecenia był zapis na newsletter — będziemy go używać do wysyłki porad prawnych (możesz zrezygnować jednym kliknięciem w dowolnej chwili). Bez zapisu — email jest usuwany razem z resztą danych po 30 dniach.
+Twój adres e-mail jest powiązany z zamówieniem i kontem bez hasła — dzięki temu masz dostęp do wyniku. Przechowujemy go w celu realizacji umowy, rozliczeń i obsługi zgłoszeń. Jeśli przy składaniu zlecenia był zapis na newsletter — będziemy go używać do wysyłki porad prawnych (możesz zrezygnować w dowolnej chwili). Adres usuniesz razem z kontem w panelu.
 
 ### Czy płatność jest bezpieczna?
 
@@ -38,11 +38,11 @@ Tak. Płatności obsługuje Stripe — licencjonowany operator płatności z cer
 
 ### Czy ktoś inny może zobaczyć moją sprawę?
 
-Nie. Każde zlecenie jest całkowicie izolowane. Nikt poza Tobą nie ma dostępu do Twojej analizy. Inni klienci nie widzą Twoich danych, Ty nie widzisz ich danych. Dane jednego zlecenia nie są w żaden sposób powiązane z innymi.
+Dostęp do wyniku masz Ty — przez odsyłacz z e-maila albo po zalogowaniu na konto powiązane z adresem zamówienia. Inni klienci nie widzą Twoich danych. Dane zamówień tego samego adresu e-mail są powiązane z jednym kontem.
 
 ### Czy e-Kancelaria spełnia wymogi RODO?
 
-Tak. Wszystkie dane przetwarzane w UE. Prawo do usunięcia danych. Prawo do informacji o przetwarzaniu. Minimalizacja danych — zbieramy tylko tyle ile potrzebujemy do wykonania analizy. Szczegóły w polityce prywatności.
+Przetwarzamy dane zgodnie z RODO: informujemy o przetwarzaniu (Polityka prywatności i Klauzula RODO), umożliwiamy dostęp do danych, ich kopię i usunięcie, a zbieramy tylko dane potrzebne do wykonania analizy. Część dostawców przetwarza dane poza UE — szczegóły w Polityce prywatności (§ 8 i § 14).
 
 ### Czy muszę podawać PESEL lub numer dowodu?
 

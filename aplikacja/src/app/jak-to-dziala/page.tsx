@@ -15,19 +15,10 @@ import {
   ChevronDown,
   Scale,
   BookOpen,
-  Clock,
   Shield,
-  Layers,
-  Search,
-  FlaskConical,
-  Crosshair,
   TrendingUp,
   Gavel,
-  Lightbulb,
-  BarChart3,
-  Star,
   Zap,
-  Lock,
   FileCheck,
   AlertCircle,
 } from "lucide-react";
@@ -85,7 +76,7 @@ const steps = [
     iconColor: "text-[var(--color-brand-primary)]",
     title: "Odbierz wynik",
     subtitle: "Pełna analiza, strategia i gotowe pismo",
-    desc: "W ciągu 15 minut od zaksięgowania płatności otrzymujesz kompletny dokument prawny. Wynik trafia zarówno na email, jak i jest dostępny do pobrania ze strony w formatach PDF i DOCX.",
+    desc: "W ciągu 15 minut od zaksięgowania płatności otrzymujesz kompletny dokument prawny. Wynik trafia zarówno na email, jak i jest dostępny do pobrania ze strony w formacie PDF.",
     details: [
       "Analiza prawna z oceną szans i ryzyk",
       "Podstawy prawne — przepisy z przypisami do ustaw",
@@ -95,104 +86,6 @@ const steps = [
       "Wynik w PDF + link na email",
     ],
     note: "Przy sprawach o niskiej złożoności czas realizacji jest zazwyczaj krótszy niż 15 minut. Przy bardzo obszernych dokumentach — do 30 minut.",
-  },
-];
-
-const passes = [
-  {
-    num: "1",
-    title: "Inwentaryzacja i klasyfikacja",
-    icon: Search,
-    color: "border-[var(--color-brand-primary)]/15",
-    iconColor: "text-[var(--color-brand-primary)]",
-    desc: "Identyfikacja typu dokumentu, stron postępowania, dat, numerów spraw i sygnatur oraz struktury formalnej pisma. Powstaje szczegółowa mapa każdego dokumentu.",
-    bullets: [
-      "Typ pisma (pozew, nakaz, decyzja, umowa…)",
-      "Identyfikacja stron i ich ról",
-      "Wydobycie kluczowych dat i terminów",
-      "Struktura formalna i kompletność dokumentu",
-    ],
-  },
-  {
-    num: "2",
-    title: "Ekstrakcja twardych danych",
-    icon: FlaskConical,
-    color: "border-[var(--color-brand-gold)]/15",
-    iconColor: "text-[var(--color-brand-gold)]",
-    desc: "Wydobywane są konkretne twierdzenia faktyczne, kwoty, zobowiązania, warunki umowy i zastrzeżenia. Każdy fakt jest przypisywany do strony, która go podniosła.",
-    bullets: [
-      "Kwoty, odsetki, terminy płatności",
-      "Zobowiązania umowne i ich naruszenia",
-      "Twierdzenia każdej ze stron",
-      "Klauzule szczególne i warunki zawieszające",
-    ],
-  },
-  {
-    num: "3",
-    title: "Weryfikacja krzyżowa",
-    icon: Crosshair,
-    color: "border-[#1A4D2E]/15",
-    iconColor: "text-[var(--color-brand-dark)]",
-    desc: "Dane ze wszystkich dokumentów są zestawiane wzajemnie. System wykrywa sprzeczności, luki dowodowe, pominięte terminy i niespójności istotne procesowo.",
-    bullets: [
-      "Sprzeczności między dokumentami",
-      "Luki w materiale dowodowym",
-      "Pominięte terminy procesowe",
-      "Niespójności możliwe do wykorzystania procesowo",
-    ],
-  },
-];
-
-const layers = [
-  {
-    id: "W1",
-    title: "Formalności i dopuszczalność",
-    icon: FileCheck,
-    desc: "Ocena właściwości sądu lub organu, terminów procesowych, wymogów formalnych pism, opłat sądowych i zdolności procesowej stron. To fundament — błąd formalny może zakończyć sprawę zanim się zacznie.",
-    tags: ["Właściwość sądu", "Terminy", "Opłaty sądowe", "Wymogi formalne"],
-  },
-  {
-    id: "W2",
-    title: "Czynności procesowe",
-    icon: Layers,
-    desc: "Analiza dotychczas podjętych i możliwych do podjęcia czynności procesowych — kolejność ich wykonania, skutki prawne zaniechania oraz terminy, których przekroczenie zamyka drogę do obrony.",
-    tags: ["Sprzeciw", "Apelacja", "Zarzuty", "Kolejność działań"],
-  },
-  {
-    id: "W3",
-    title: "Materiał dowodowy",
-    icon: BookOpen,
-    desc: "Ocena istniejących dowodów — ich mocy, dopuszczalności i wystarczalności. Identyfikacja dowodów kluczowych oraz brakujących. Wskazanie jak uzupełnić materiał dowodowy.",
-    tags: ["Moc dowodów", "Dopuszczalność", "Luki dowodowe", "Uzupełnienie"],
-  },
-  {
-    id: "W4",
-    title: "Ustalenia faktyczne",
-    icon: Scale,
-    desc: "Rekonstrukcja stanu faktycznego na podstawie zebranych dokumentów. Wydzielenie faktów bezspornych, spornych i nieudowodnionych. To mapa sprawy — bez niej nie da się budować strategii.",
-    tags: ["Stan faktyczny", "Fakty sporne", "Chronologia", "Weryfikacja"],
-  },
-  {
-    id: "W5",
-    title: "Wykładnia prawa",
-    icon: Gavel,
-    desc: "Identyfikacja właściwych przepisów prawa materialnego i procesowego. Analiza aktualnego orzecznictwa Sądu Najwyższego, NSA i sądów apelacyjnych. Zastosowanie przepisów do konkretnych ustaleń faktycznych.",
-    tags: ["Przepisy", "Orzecznictwo SN", "Kodeks cywilny", "KPC / KPA"],
-  },
-  {
-    id: "W6",
-    title: "Nieoczywiste kierunki ataku",
-    icon: Lightbulb,
-    desc: "Poszukiwanie argumentów i podstaw prawnych niewynikających wprost z opisanej sytuacji — uchybień proceduralnych przeciwnej strony, alternatywnych podstaw roszczenia, możliwości zaskarżenia wcześniejszych decyzji lub przepisów szczególnych. To warstwa, która odróżnia dobrą analizę od szablonowej odpowiedzi.",
-    tags: ["Uchybienia proceduralne", "Alternatywne podstawy", "Zaskarżenie", "Przepisy szczególne"],
-    featured: true,
-  },
-  {
-    id: "W7",
-    title: "Proporcjonalność i spójność",
-    icon: BarChart3,
-    desc: "Weryfikacja czy zaproponowana strategia jest adekwatna do skali sprawy i potencjalnych korzyści. Ocena ryzyk, szacowanych kosztów postępowania i realnych szans na powodzenie każdego ze scenariuszy.",
-    tags: ["Szanse powodzenia", "Koszty postępowania", "Ryzyka", "Rekomendacja"],
   },
 ];
 
@@ -232,19 +125,19 @@ const outputItems = [
 const faqItems = [
   {
     q: "Co jeśli moja sprawa jest bardzo złożona?",
-    a: "Nasza metodologia była projektowana z myślą o złożonych przypadkach. Trójprzebiegowa analiza i 7 warstw diagnostycznych są szczególnie skuteczne w sprawach wielowątkowych, z wieloma dokumentami lub z niestandardowymi aspektami prawnymi. Przy sprawach wymagających analizy powyżej 50 stron dokumentów rekomendujemy Pakiet Sprawy (549 zł) lub kontakt z zespołem pod support@e-kancelaria.app.",
+    a: "System analizuje sprawę etapami i nadaje się do spraw wielowątkowych, ale zakres i limit stron zależą od pakietu. Przy sprawach wymagających analizy większej liczby dokumentów rekomendujemy Kompleksową pomoc (549 zł, do 30 stron) albo Konsultację ekspercką (do 50 stron); w razie wątpliwości napisz na support@e-kancelaria.app.",
   },
   {
     q: "Czy mogę wgrać wiele dokumentów do jednej sprawy?",
-    a: "Tak. W ramach jednego zgłoszenia możesz przesłać do 10 plików; łączny limit stron i megabajtów zależy od wybranego pakietu (od 15 stron / 10 MB w pakiecie „Sprawdź sytuację” do 30 stron / 25 MB w „Kompleksowej pomocy”). Każdy dokument jest analizowany osobno, a następnie dane ze wszystkich plików są wzajemnie weryfikowane w ramach trzeciego przebiegu analizy.",
+    a: "Tak. W ramach jednego zgłoszenia możesz przesłać do 10 plików; łączny limit stron i megabajtów zależy od wybranego pakietu (od 15 stron / 10 MB w pakiecie „Sprawdź sytuację” do 30 stron / 25 MB w „Kompleksowej pomocy”). System uwzględnia wszystkie przesłane pliki przy opracowywaniu analizy.",
   },
   {
     q: "W jakich formatach mogę przesyłać dokumenty?",
-    a: "Akceptowane formaty to PDF, JPG, PNG, DOCX i DOC. Pliki JPG i PNG są automatycznie przetwarzane przez moduł OCR, który wydobywa tekst z zeskanowanych lub sfotografowanych dokumentów.",
+    a: "Akceptowane formaty to PDF, JPG, PNG, DOCX i DOC; jeden plik może mieć do 20 MB.",
   },
   {
     q: "Co jeśli nie mam wszystkich dokumentów?",
-    a: "Nie musisz mieć kompletnego materiału dowodowego. Opisz sytuację słowami, wgraj to co masz — analiza uwzględni luki i wskaże jakich dokumentów brakuje oraz jak je zdobyć. Warstwa W3 jest zaprojektowana właśnie po to, żeby identyfikować braki i sugerować uzupełnienie.",
+    a: "Nie musisz mieć kompletnego materiału dowodowego. Opisz sytuację słowami, wgraj to co masz — analiza uwzględni luki i wskaże jakich dokumentów brakuje oraz jak je zdobyć.",
   },
   {
     q: "Czy wynik analizy nadaje się bezpośrednio do złożenia w sądzie?",
@@ -252,7 +145,7 @@ const faqItems = [
   },
   {
     q: "Co się dzieje z moimi dokumentami po analizie?",
-    a: "Twoje dokumenty są szyfrowane w transmisji (TLS 1.3) i w spoczynku (AES-256). Przechowywane na serwerach w UE. Nie są udostępniane osobom trzecim ani wykorzystywane w żadnym innym celu poza realizacją Twojego zlecenia.",
+    a: "Połączenie jest szyfrowane (TLS 1.3), a dane w usługach Cloudflare — w spoczynku (AES-256). Aplikacja działa na serwerach w UE; do analizy treść zgłoszenia trafia do modelu Claude (Anthropic, USA). Dokumentów nie sprzedajemy i nie wykorzystujemy do trenowania własnych modeli. Okresy przechowywania opisuje Polityka prywatności, a dane możesz usunąć w panelu konta.",
   },
   {
     q: "Czy mogę złożyć nowe zgłoszenie jeśli sprawa się rozwinie?",
@@ -465,132 +358,8 @@ export default function HowItWorksPage() {
             </div>
 
             <p className="text-center text-sm text-[var(--color-text-muted)] max-w-xl mx-auto">
-              Każde zlecenie przechodzi przez cały potok analizy — żaden etap nie jest pomijany niezależnie od objętości materiału.
+              Zakres etapów zależy od wybranego pakietu — projekt pisma procesowego powstaje w pakietach, które go obejmują.
             </p>
-          </div>
-        </section>
-
-        {/* ── TRÓJPRZEBIEGOWA ANALIZA ───────────────────────────────── */}
-        <section className="py-24 bg-[var(--color-bg-surface-2)]">
-          <div className="mx-auto max-w-[var(--container-wide)] px-6">
-            <div className="grid grid-cols-1 lg:grid-cols-[380px_minmax(0,1fr)] gap-12 lg:gap-20">
-              {/* Lewy */}
-              <div className="lg:sticky lg:top-32 lg:self-start">
-                <div className="flex items-center gap-3 mb-5">
-                  <div className="w-10 h-px bg-[var(--color-brand-gold)]" />
-                  <span className="text-base font-semibold uppercase tracking-[0.1em] text-[var(--color-brand-gold)]">Analiza dokumentów</span>
-                </div>
-                <h2 className="text-5xl md:text-6xl font-bold font-display leading-[1.05] mb-5">
-                  Trzy przebiegi. Jeden cel.
-                </h2>
-                <p className="text-xl text-[var(--color-text-secondary)] leading-relaxed mb-6">
-                  Każdy wgrany dokument jest przetwarzany trzykrotnie — za każdym razem z innym celem i inną głębokością analizy.
-                </p>
-                <div className="p-4 rounded-xl bg-[var(--color-bg-surface)] border border-[var(--color-border-subtle)] text-sm text-[var(--color-text-secondary)]">
-                  <p className="font-bold text-[var(--color-text-primary)] mb-1">Dlaczego trzy przebiegi?</p>
-                  <p className="leading-relaxed">Jeden przebieg generuje odpowiedź na pytanie. Trzy przebiegi pozwalają zbudować pełny obraz sprawy, wykryć wzajemne zależności i zidentyfikować to, co nie jest explicite powiedziane w żadnym dokumencie.</p>
-                </div>
-              </div>
-
-              {/* Prawy */}
-              <div className="space-y-5">
-                {passes.map((pass) => (
-                  <div key={pass.num} className={`p-8 rounded-2xl border ${pass.color} bg-[var(--color-bg-surface)]`}>
-                    <div className="flex items-start gap-5">
-                      <div className="w-12 h-12 rounded-xl bg-[var(--color-brand-primary)]/8 flex items-center justify-center shrink-0">
-                        <pass.icon size={22} className={pass.iconColor} />
-                      </div>
-                      <div className="flex-1">
-                        <div className="flex items-center gap-3 mb-2">
-                          <span className="text-2xl font-bold text-[var(--color-brand-gold)]">
-                            Przebieg {pass.num}
-                          </span>
-                          <span className="text-sm font-semibold text-[var(--color-text-primary)]">— {pass.title}</span>
-                        </div>
-                        <p className="text-sm text-[var(--color-text-secondary)] leading-relaxed mb-4">{pass.desc}</p>
-                        <div className="flex flex-wrap gap-2">
-                          {pass.bullets.map((b) => (
-                            <span key={b} className="text-[11px] font-medium px-2.5 py-1 rounded-full bg-[var(--color-bg-surface-2)] border border-[var(--color-border-subtle)] text-[var(--color-text-secondary)]">
-                              {b}
-                            </span>
-                          ))}
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* ── 7 WARSTW ─────────────────────────────────────────────── */}
-        <section className="py-24 bg-[var(--color-bg-page)]">
-          <div className="mx-auto max-w-[var(--container-wide)] px-6">
-            <div className="flex items-center gap-3 mb-4">
-              <div className="w-10 h-px bg-[var(--color-brand-gold)]" />
-              <span className="text-base font-semibold uppercase tracking-[0.1em] text-[var(--color-brand-gold)]">Diagnostyka prawna</span>
-            </div>
-            <div className="grid grid-cols-1 lg:grid-cols-[380px_minmax(0,1fr)] gap-12 lg:gap-20 mb-12">
-              <div>
-                <h2 className="text-5xl md:text-6xl font-bold font-display leading-[1.05] mb-5">
-                  7 warstw diagnostycznych
-                </h2>
-                <p className="text-xl text-[var(--color-text-secondary)] leading-relaxed">
-                  Po analizie dokumentów sprawa przechodzi przez siedem niezależnych warstw. Każda bada inny aspekt — żadna nie jest pomijana.
-                </p>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
-              {layers.map((layer) => (
-                <div
-                  key={layer.id}
-                  className={`group relative p-7 rounded-2xl border transition-all duration-500 hover:shadow-xl hover:-translate-y-1 cursor-default overflow-hidden ${
-                    layer.featured
-                      ? "bg-gradient-to-br from-[var(--color-brand-gold)]/10 to-[var(--color-brand-gold)]/5 border-[var(--color-brand-gold)]/30 hover:border-[var(--color-brand-gold)]/50"
-                      : "bg-[var(--color-bg-surface)] border-[var(--color-border-subtle)] hover:border-[var(--color-brand-primary)]/30"
-                  }`}
-                >
-                  {layer.featured && (
-                    <div className="absolute top-3 right-3 flex items-center gap-1 px-2 py-0.5 rounded-full bg-[var(--color-brand-gold)] text-[10px] font-bold uppercase tracking-wider text-white">
-                      <Star size={9} />
-                      Kluczowa
-                    </div>
-                  )}
-                  <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none bg-gradient-to-br from-white/10 via-transparent to-transparent" />
-                  {/* Znak wodny */}
-                  <div
-                    className="absolute right-3 top-2 pointer-events-none select-none font-bold leading-none opacity-[0.07]"
-                    style={{ fontFamily: "var(--font-display)", fontSize: "7rem" }}
-                  >
-                    {layer.id}
-                  </div>
-                  <div className="relative z-10">
-                    <div className="flex items-center gap-3 mb-4">
-                      <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${
-                        layer.featured ? "bg-[var(--color-brand-gold)]/20" : "bg-[var(--color-brand-primary)]/8"
-                      }`}>
-                        <layer.icon size={18} className={layer.featured ? "text-[var(--color-brand-gold)]" : "text-[var(--color-brand-primary)]"} />
-                      </div>
-                    </div>
-                    <h3 className="text-base font-bold mb-2 transition-colors duration-300 group-hover:text-[var(--color-brand-primary)]">
-                      {layer.title}
-                    </h3>
-                    <p className="text-sm text-[var(--color-text-secondary)] leading-relaxed mb-4">
-                      {layer.desc}
-                    </p>
-                    <div className="flex flex-wrap gap-1.5">
-                      {layer.tags.map((tag) => (
-                        <span key={tag} className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-[var(--color-bg-surface-2)] border border-[var(--color-border-subtle)] text-[var(--color-text-muted)]">
-                          {tag}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
           </div>
         </section>
 

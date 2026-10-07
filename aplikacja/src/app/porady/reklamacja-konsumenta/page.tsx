@@ -113,7 +113,7 @@ const faqSchema = {
       name: "Ile czasu ma sprzedawca na rozpatrzenie reklamacji?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Sprzedawca ma 14 dni kalendarzowych na ustosunkowanie się do reklamacji. Brak odpowiedzi w tym terminie oznacza uznanie reklamacji za zasadną.",
+        text: "Przedsiębiorca jest obowiązany udzielić odpowiedzi na reklamację konsumenta w terminie 14 dni od dnia jej otrzymania. Jeżeli nie udzieli odpowiedzi w tym terminie, uważa się, że uznał reklamację (art. 7a ustawy o prawach konsumenta).",
       },
     },
     {
@@ -121,7 +121,7 @@ const faqSchema = {
       name: "Czy mogę reklamować bez paragonu?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Tak. Paragon nie jest jedynym dowodem zakupu. Wystarczy dowolny dowód potwierdzający transakcję: wyciąg z konta bankowego, e-mail z potwierdzeniem zamówienia, zeznanie świadka, a nawet zdjęcie paragonu.",
+        text: "Tak. Przepisy o niezgodności towaru z umową (art. 43a-43g ustawy o prawach konsumenta) nie uzależniają uprawnień konsumenta od okazania paragonu. Paragon nie jest jedynym dowodem zakupu - transakcję można wykazać także m.in. wyciągiem z konta bankowego, e-mailem z potwierdzeniem zamówienia, zeznaniem świadka, a nawet zdjęciem paragonu.",
       },
     },
     {
@@ -129,7 +129,7 @@ const faqSchema = {
       name: "Jak długo obowiązuje rękojmia?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Rękojmia obowiązuje przez 2 lata od dnia wydania towaru konsumentowi. W przypadku nieruchomości okres ten wynosi 5 lat.",
+        text: "Przedsiębiorca odpowiada za niezgodność towaru z umową istniejącą w chwili dostarczenia i ujawnioną w ciągu dwóch lat od dostarczenia towaru konsumentowi (art. 43c ust. 1 ustawy o prawach konsumenta). W przypadku wad nieruchomości sprzedawca odpowiada z tytułu rękojmi, jeżeli wada zostanie stwierdzona przed upływem pięciu lat od dnia wydania nieruchomości kupującemu (art. 568 § 1 Kodeksu cywilnego).",
       },
     },
   ],
@@ -343,15 +343,19 @@ export default function ReklamacjaKonsumentaPage() {
                     <strong style={{ color: "var(--color-text-primary)" }}>
                       Rękojmia
                     </strong>{" "}
-                    to instytucja ustawowa, uregulowana w art. 556-576 Kodeksu
-                    cywilnego oraz w ustawie o prawach konsumenta z 2014 roku
-                    (znowelizowanej w 2023 r.). Przysługuje automatycznie —
-                    sprzedawca odpowiada za wady fizyczne i prawne towaru przez{" "}
+                    (odpowiedzialność za niezgodność towaru z umową) to instytucja
+                    ustawowa. W umowach z konsumentem dotyczących towarów (rzeczy
+                    ruchomych) uprawnienia konsumenta reguluje ustawa o prawach
+                    konsumenta (art. 43a i następne), a przepisów Kodeksu cywilnego
+                    o rękojmi do takich umów nie stosuje się (art. 43a ust. 1 tej
+                    ustawy). Przysługuje automatycznie — przedsiębiorca odpowiada za
+                    niezgodność towaru z umową istniejącą w chwili dostarczenia
+                    i ujawnioną w ciągu{" "}
                     <strong style={{ color: "var(--color-brand-gold)" }}>
-                      2 lata od dnia wydania rzeczy
+                      2 lat od dostarczenia towaru
                     </strong>
-                    . Nie wymaga żadnej dodatkowej umowy ani dokumentu
-                    gwarancyjnego. Rękojmia obciąża zawsze sprzedawcę — to do
+                    {" "}(art. 43c ust. 1). Nie wymaga żadnej dodatkowej umowy ani
+                    dokumentu gwarancyjnego. Rękojmia obciąża zawsze sprzedawcę — to do
                     niego kierujesz reklamację, nawet jeśli wada wynika z błędu
                     producenta.
                   </p>
@@ -362,12 +366,14 @@ export default function ReklamacjaKonsumentaPage() {
                     <strong style={{ color: "var(--color-text-primary)" }}>
                       Gwarancja
                     </strong>{" "}
-                    jest natomiast dobrowolnym zobowiązaniem producenta (lub
-                    dystrybutora), określonym w dokumencie gwarancyjnym. Jej
-                    zakres, warunki i okres obowiązywania zależą wyłącznie od
-                    treści karty gwarancyjnej — prawo nie narzuca tu minimum.
-                    Gwarancja może być krótsza lub dłuższa niż rękojmia i
-                    obejmować węższy lub szerszy katalog wad.
+                    jest natomiast dobrowolnym zobowiązaniem gwaranta (najczęściej
+                    producenta lub dystrybutora), określonym w oświadczeniu
+                    gwarancyjnym. Jej zakres i warunki zależą od treści tego
+                    oświadczenia (art. 577 § 1 Kodeksu cywilnego); jeżeli nie
+                    zastrzeżono innego terminu, gwarancja trwa dwa lata od dnia
+                    wydania rzeczy kupującemu (art. 577 § 4 KC). Gwarancja może być
+                    krótsza lub dłuższa niż rękojmia i obejmować węższy lub szerszy
+                    katalog wad.
                   </p>
                   <p
                     className="text-base leading-relaxed mb-6"
@@ -377,8 +383,8 @@ export default function ReklamacjaKonsumentaPage() {
                     <strong style={{ color: "var(--color-text-primary)" }}>
                       możesz korzystać z obu trybów niezależnie
                     </strong>
-                    . Skorzystanie z gwarancji nie wyklucza rękojmi i odwrotnie.
-                    Jeśli producent odrzuci gwarancję, możesz skierować
+                    . Skorzystanie z gwarancji nie wyklucza rękojmi i odwrotnie
+                    (art. 579 § 1 KC). Jeśli producent odrzuci gwarancję, możesz skierować
                     reklamację do sprzedawcy na podstawie rękojmi. To częsty
                     błąd konsumentów — rezygnacja z jednego trybu po odmowie w
                     drugim.
@@ -426,11 +432,11 @@ export default function ReklamacjaKonsumentaPage() {
                       </div>
                       {/* Rows */}
                       {[
-                        ["Podstawa", "Ustawa (K.C.)", "Dokument gwarancyjny"],
+                        ["Podstawa", "Ustawa (prawa konsumenta, K.C.)", "Oświadczenie gwarancyjne"],
                         ["Odpowiedzialny", "Sprzedawca", "Producent / gwarant"],
-                        ["Okres", "2 lata (5 lat nieruchomości)", "Zależy od gwaranta"],
+                        ["Okres", "2 lata (5 lat — wady nieruchomości)", "Wg gwaranta (domyślnie 2 lata)"],
                         ["Obowiązkowość", "Automatyczna", "Dobrowolna"],
-                        ["Zakres", "Wady fizyczne i prawne", "Wg karty gwarancyjnej"],
+                        ["Zakres", "Niezgodność towaru z umową", "Wg oświadczenia gwarancyjnego"],
                       ].map(([cecha, rekojmia, gwarancja], i) => (
                         <div key={i} className="contents">
                           <div
@@ -482,29 +488,29 @@ export default function ReklamacjaKonsumentaPage() {
                     className="text-base leading-relaxed mb-4"
                     style={{ color: "var(--color-text-secondary)" }}
                   >
-                    Na mocy ustawy o prawach konsumenta (znowelizowanej w
-                    styczniu 2023 roku, implementującej dyrektywę towarową
-                    2019/771) konsument dysponuje czterema głównymi
-                    uprawnieniami w przypadku niezgodności towaru z umową:
+                    Na mocy ustawy o prawach konsumenta (implementującej dyrektywę
+                    towarową 2019/771) konsument dysponuje czterema głównymi
+                    uprawnieniami w przypadku niezgodności towaru z umową
+                    (art. 43d i art. 43e):
                   </p>
 
                   <div className="space-y-3 mb-6">
                     {[
                       {
                         label: "Naprawa towaru",
-                        desc: "Sprzedawca ma obowiązek naprawić rzecz w rozsądnym czasie, bez nadmiernych niedogodności dla konsumenta. Koszty naprawy ponosi sprzedawca — w tym transport, materiały i robociznę.",
+                        desc: "Przedsiębiorca dokonuje naprawy w rozsądnym czasie od chwili poinformowania go o niezgodności i bez nadmiernych niedogodności dla konsumenta. Koszty naprawy ponosi przedsiębiorca — w tym koszty opłat pocztowych, przewozu, robocizny i materiałów (art. 43d ust. 4).",
                       },
                       {
                         label: "Wymiana towaru na nowy",
-                        desc: "Konsument może żądać wymiany wadliwego egzemplarza na nowy, wolny od wad. Sprzedawca może odmówić jedynie wtedy, gdy wymiana jest niemożliwa lub wiązałaby się z nadmiernymi kosztami w porównaniu z naprawą.",
+                        desc: "Konsument może żądać wymiany towaru niezgodnego z umową. Przedsiębiorca może zamiast wymiany dokonać naprawy, jeżeli wymiana jest niemożliwa albo wymagałaby nadmiernych kosztów; gdy niemożliwe lub nadmiernie kosztowne są i naprawa, i wymiana, może odmówić doprowadzenia towaru do zgodności z umową (art. 43d ust. 2).",
                       },
                       {
                         label: "Obniżenie ceny",
-                        desc: "Jeśli naprawa lub wymiana jest niemożliwa, nadmiernie uciążliwa lub sprzedawca nie wykonał jej w terminie — konsument może żądać proporcjonalnego obniżenia ceny, odpowiadającego stopniowi niezgodności towaru z umową.",
+                        desc: "Konsument może złożyć oświadczenie o obniżeniu ceny m.in. gdy przedsiębiorca odmówił doprowadzenia towaru do zgodności z umową, nie zrobił tego w rozsądnym czasie lub bez nadmiernych niedogodności albo niezgodność występuje nadal mimo prób naprawy. Obniżona cena musi pozostawać w takiej proporcji do ceny z umowy, w jakiej wartość towaru niezgodnego z umową pozostaje do wartości towaru zgodnego (art. 43e ust. 1–2).",
                       },
                       {
                         label: "Odstąpienie od umowy",
-                        desc: "W przypadku istotnej niezgodności towaru z umową konsument może złożyć oświadczenie o odstąpieniu od umowy i żądać zwrotu pełnej ceny. To najdalej idące uprawnienie — przysługuje, gdy wada jest poważna lub sprzedawca nie usunął jej w rozsądnym czasie.",
+                        desc: "W takich samych sytuacjach konsument może złożyć oświadczenie o odstąpieniu od umowy, a przedsiębiorca zwraca cenę niezwłocznie, nie później niż w terminie 14 dni od dnia otrzymania towaru lub dowodu jego odesłania. Konsument nie może odstąpić od umowy, jeżeli niezgodność towaru z umową jest nieistotna; domniemywa się, że jest istotna (art. 43e ust. 1, 4 i 6).",
                       },
                     ].map((item, i) => (
                       <div
@@ -544,30 +550,35 @@ export default function ReklamacjaKonsumentaPage() {
                   >
                     Ważną zasadą jest{" "}
                     <strong style={{ color: "var(--color-text-primary)" }}>
-                      domniemanie wady w ciągu pierwszego roku
+                      domniemanie istnienia niezgodności w chwili dostarczenia
                     </strong>{" "}
-                    od wydania towaru. Oznacza to, że jeśli wada ujawni się w
-                    ciągu 12 miesięcy od zakupu, przyjmuje się, że istniała już
-                    w chwili wydania rzeczy. To sprzedawca musi udowodnić, że
-                    wada powstała z winy konsumenta — a nie odwrotnie. Po
-                    upływie roku ciężar dowodu przechodzi na konsumenta.
+                    towaru. Oznacza to, że jeśli niezgodność ujawni się przed
+                    upływem dwóch lat od dostarczenia towaru, domniemywa się, że
+                    istniała już w chwili dostarczenia, o ile nie zostanie
+                    udowodnione inaczej lub domniemania tego nie można pogodzić
+                    ze specyfiką towaru albo charakterem niezgodności (art. 43c
+                    ust. 1 ustawy o prawach konsumenta).
                   </p>
 
                   <p
                     className="text-base leading-relaxed mb-6"
                     style={{ color: "var(--color-text-secondary)" }}
                   >
-                    Nowelizacja z 2023 roku wprowadziła również pojęcie{" "}
+                    Ustawa o prawach konsumenta posługuje się pojęciem{" "}
                     <strong style={{ color: "var(--color-text-primary)" }}>
                       niezgodności towaru z umową
                     </strong>{" "}
-                    (zamiast dotychczasowej „wady fizycznej”), co
-                    rozszerza ochronę konsumenta. Towar jest niezgodny z umową,
-                    gdy nie odpowiada opisowi, próbce lub wzorowi, nie nadaje się
-                    do celu wskazanego przez konsumenta, nie posiada cech
-                    typowych dla rzeczy tego rodzaju lub nie spełnia oczekiwań
-                    wynikających z publicznych zapewnień sprzedawcy lub
-                    producenta (np. reklamy).
+                    (art. 43b). Towar jest zgodny z umową, gdy zgodne z nią są
+                    m.in. jego opis, rodzaj, ilość, jakość i funkcjonalność oraz
+                    przydatność do szczególnego celu, o którym konsument
+                    powiadomił przedsiębiorcę najpóźniej w chwili zawarcia umowy,
+                    a który przedsiębiorca zaakceptował. Towar musi też nadawać się
+                    do celów, do których zazwyczaj używa się towaru tego rodzaju,
+                    mieć cechy typowe dla towaru tego rodzaju, których konsument
+                    może rozsądnie oczekiwać (z uwzględnieniem publicznych zapewnień
+                    przedsiębiorcy lub jego poprzedników prawnych, np. w reklamie),
+                    oraz odpowiadać próbce lub wzorowi udostępnionym przed zawarciem
+                    umowy.
                   </p>
 
                   {/* Warning box — 14-day deadline */}
@@ -594,13 +605,13 @@ export default function ReklamacjaKonsumentaPage() {
                         className="text-sm leading-relaxed"
                         style={{ color: "var(--color-text-secondary)" }}
                       >
-                        Sprzedawca ma ustawowy obowiązek ustosunkować się do
-                        reklamacji w ciągu{" "}
-                        <strong>14 dni kalendarzowych</strong> od jej
-                        otrzymania. Jeśli w tym terminie nie udzieli odpowiedzi
-                        — reklamację uznaje się za zasadną. To jedna z
-                        najsilniejszych gwarancji procesowych dla konsumenta w
-                        polskim prawie.
+                        Przedsiębiorca jest obowiązany udzielić odpowiedzi na
+                        reklamację konsumenta w terminie{" "}
+                        <strong>14 dni</strong> od dnia jej otrzymania,
+                        przekazując odpowiedź na papierze lub innym trwałym
+                        nośniku. Jeśli w tym terminie nie udzieli odpowiedzi
+                        — uważa się, że uznał reklamację (art. 7a ustawy
+                        o prawach konsumenta).
                       </p>
                     </div>
                   </div>
@@ -638,12 +649,12 @@ export default function ReklamacjaKonsumentaPage() {
                       {
                         num: "04",
                         title: "Złóż reklamację u sprzedawcy",
-                        desc: "Reklamację z tytułu rękojmi składasz u sprzedawcy — nie u producenta. Możesz to zrobić osobiście w sklepie (poproś o potwierdzenie na kopii pisma), listem poleconym za potwierdzeniem odbioru, e-mailem (zachowaj potwierdzenie wysłania) lub przez formularz reklamacyjny na stronie sklepu. Datą złożenia reklamacji jest data dostarczenia pisma do sprzedawcy.",
+                        desc: "Reklamację z tytułu rękojmi składasz u sprzedawcy — nie u producenta. Możesz to zrobić osobiście w sklepie (poproś o potwierdzenie na kopii pisma), listem poleconym za potwierdzeniem odbioru, e-mailem (zachowaj potwierdzenie wysłania) lub przez formularz reklamacyjny na stronie sklepu. Termin 14 dni na odpowiedź liczy się od dnia otrzymania reklamacji przez sprzedawcę (art. 7a ust. 1 ustawy o prawach konsumenta), dlatego zachowaj dowód jej dostarczenia.",
                       },
                       {
                         num: "05",
                         title: "Czekaj na odpowiedź i kontroluj termin",
-                        desc: "Od momentu złożenia reklamacji sprzedawca ma 14 dni kalendarzowych na ustosunkowanie się. Zaznacz ten termin w kalendarzu. Jeśli sprzedawca nie odpowie w terminie — reklamacja zostaje uznana z mocy prawa. Jeśli odpowie odmownie — przysługuje Ci prawo do dalszego dochodzenia roszczeń: u rzecznika konsumentów, w sądzie polubownym lub w postępowaniu cywilnym.",
+                        desc: "Od dnia otrzymania reklamacji sprzedawca ma 14 dni na udzielenie odpowiedzi (art. 7a ust. 1 ustawy o prawach konsumenta). Zaznacz ten termin w kalendarzu. Jeśli sprzedawca nie odpowie w terminie — uważa się, że uznał reklamację (art. 7a ust. 2). Jeśli odpowie odmownie — przysługuje Ci prawo do dalszego dochodzenia roszczeń: u rzecznika konsumentów, w sądzie polubownym lub w postępowaniu cywilnym.",
                       },
                     ].map((step) => (
                       <div
@@ -709,23 +720,23 @@ export default function ReklamacjaKonsumentaPage() {
                     {[
                       {
                         label: "Miejski lub powiatowy rzecznik konsumentów",
-                        desc: "Bezpłatna pomoc prawna. Rzecznik może interweniować u sprzedawcy w Twoim imieniu, sporządzić pismo, a nawet wytoczyć powództwo na Twoją rzecz. Działa przy każdym starostwie powiatowym i urzędzie miasta.",
+                        desc: "Zapewnia bezpłatne poradnictwo konsumenckie i informację prawną, może występować do przedsiębiorców w sprawach ochrony praw konsumentów, a także wytaczać powództwa na rzecz konsumentów (art. 42 ustawy o ochronie konkurencji i konsumentów). Zadania te wykonuje powiatowy (miejski) rzecznik konsumentów; powiaty mogą utworzyć wspólne stanowisko rzecznika (art. 39).",
                       },
                       {
                         label: "UOKiK — Urząd Ochrony Konkurencji i Konsumentów",
-                        desc: "Jeśli sprzedawca stosuje praktyki naruszające zbiorowe interesy konsumentów (np. systemowo odrzuca reklamacje), możesz zgłosić sprawę do UOKiK. Urząd może nałożyć kary finansowe i nakazać zmianę praktyk.",
+                        desc: "Jeśli sprzedawca stosuje praktyki naruszające zbiorowe interesy konsumentów (a nie tylko Twój jednostkowy spór), możesz zgłosić sprawę do UOKiK. Prezes Urzędu może wydać decyzję o uznaniu praktyki za naruszającą zbiorowe interesy konsumentów i nakazującą zaniechanie jej stosowania (art. 26) oraz nałożyć karę pieniężną (art. 106).",
                       },
                       {
                         label: "Sąd polubowny przy Inspekcji Handlowej",
-                        desc: "Szybka i bezpłatna alternatywa dla sądu powszechnego. Mediacja lub arbitraż prowadzony przez Wojewódzki Inspektorat Inspekcji Handlowej. Wymaga zgody obu stron, ale wielu sprzedawców godzi się na tę ścieżkę.",
+                        desc: "Alternatywa dla sądu powszechnego: stałe sądy polubowne przy wojewódzkich inspektorach Inspekcji Handlowej rozpatrują spory o prawa majątkowe z umów między konsumentami a przedsiębiorcami (art. 37 ustawy o Inspekcji Handlowej). Zapis na sąd polubowny w umowie z konsumentem może być sporządzony tylko po powstaniu sporu i wymaga formy pisemnej (art. 1164¹ § 1 KPC), więc ta ścieżka wymaga zgody obu stron. Sąd może odmówić rozpatrzenia sporu m.in. wtedy, gdy nie podjęto wcześniej próby kontaktu z drugą stroną.",
                       },
                       {
                         label: "Pozew cywilny do sądu",
-                        desc: "Ostateczne rozwiązanie — pozew o odszkodowanie lub wykonanie uprawnień z rękojmi. W sprawach do 20 000 zł nie musisz mieć adwokata. Opłata sądowa wynosi 5% wartości przedmiotu sporu (minimum 30 zł). Platforma e-kancelaria.app może przygotować pozew gotowy do złożenia.",
+                        desc: "Ostateczne rozwiązanie — pozew o odszkodowanie lub wykonanie uprawnień z tytułu niezgodności towaru z umową. Opłata sądowa zależy od wartości przedmiotu sporu: przy wartości do 500 zł wynosi 30 zł, a przy wartości ponad 20 000 zł — 5% tej wartości; w przedziałach pośrednich obowiązują opłaty stałe z tabeli ustawy (art. 13 ustawy o kosztach sądowych w sprawach cywilnych). Platforma e-kancelaria.app może przygotować pozew gotowy do złożenia.",
                       },
                       {
                         label: "Inspekcja Handlowa — kontrola",
-                        desc: "Wojewódzki Inspektorat Inspekcji Handlowej może przeprowadzić kontrolę u sprzedawcy. Choć inspekcja nie rozstrzyga indywidualnych sporów, jej interwencja często motywuje sprzedawcę do ugodowego rozwiązania sprawy.",
+                        desc: "Wojewódzki Inspektorat Inspekcji Handlowej może przeprowadzić kontrolę u sprzedawcy; jej zakres i zasady określa ustawa o Inspekcji Handlowej.",
                       },
                     ].map((item, i) => (
                       <div
@@ -776,15 +787,15 @@ export default function ReklamacjaKonsumentaPage() {
                     {[
                       {
                         title: "Reklamacja u producenta zamiast u sprzedawcy",
-                        desc: "To najczęstszy błąd konsumentów. Rękojmia obciąża sprzedawcę — to on jest Twoim partnerem umowy sprzedaży. Producent odpowiada jedynie w ramach gwarancji (jeśli ją udzielił). Składając reklamację u producenta, tracisz czas i pozwalasz sprzedawcy unikać odpowiedzialności.",
+                        desc: "To częsty błąd konsumentów. Rękojmia obciąża sprzedawcę — to on jest Twoim partnerem umowy sprzedaży. Producent odpowiada w ramach gwarancji (jeśli ją udzielił). Składając reklamację wyłącznie u producenta, tracisz czas i pozwalasz sprzedawcy unikać odpowiedzialności.",
                       },
                       {
-                        title: "Przekonanie",
-                        desc: "Paragon to tylko jeden z wielu dowodów zakupu. Równie skuteczne są: wyciąg z konta bankowego, potwierdzenie przelewu, e-mail z potwierdzeniem zamówienia, zapis w historii zakupów na koncie klienta, a nawet zeznanie świadka. Sprzedawca nie ma prawa odmówić przyjęcia reklamacji z powodu braku paragonu.",
+                        title: "Przekonanie, że bez paragonu nie można reklamować",
+                        desc: "Paragon to tylko jeden z wielu dowodów zakupu. Równie przydatne są: wyciąg z konta bankowego, potwierdzenie przelewu, e-mail z potwierdzeniem zamówienia, zapis w historii zakupów na koncie klienta, a nawet zeznanie świadka. Przepisy o niezgodności towaru z umową (art. 43a–43g ustawy o prawach konsumenta) nie uzależniają uprawnień konsumenta od okazania paragonu.",
                       },
                       {
                         title: "Przekroczenie terminów na złożenie reklamacji",
-                        desc: "Rękojmia obowiązuje 2 lata od wydania towaru, ale konsument powinien zgłosić wadę niezwłocznie po jej odkryciu. Zwlekanie z reklamacją może utrudnić udowodnienie, że wada istniała w momencie zakupu — zwłaszcza po upływie pierwszego roku, gdy domniemanie wady przestaje działać.",
+                        desc: "Przedsiębiorca odpowiada za niezgodność towaru z umową ujawnioną w ciągu 2 lat od dostarczenia towaru (art. 43c ust. 1 ustawy o prawach konsumenta); wyjątkiem jest m.in. dłuższy termin przydatności towaru do użycia albo podstępne zatajenie niezgodności (art. 43c ust. 1–2). Zwlekanie z reklamacją w ramach tego okresu może utrudnić udowodnienie przyczyny niezgodności, dlatego warto zgłosić ją niezwłocznie po wykryciu.",
                       },
                       {
                         title: "Zbyt ogólne pismo reklamacyjne",
@@ -921,15 +932,15 @@ export default function ReklamacjaKonsumentaPage() {
                     {[
                       {
                         q: "Ile czasu ma sprzedawca na rozpatrzenie reklamacji?",
-                        a: "Sprzedawca ma 14 dni kalendarzowych od dnia otrzymania reklamacji na ustosunkowanie się do żądania konsumenta. Brak odpowiedzi w tym terminie oznacza uznanie reklamacji za zasadną — jest to domniemanie ustawowe, którego sprzedawca nie może obejść regulaminem sklepu.",
+                        a: "Przedsiębiorca jest obowiązany udzielić odpowiedzi na reklamację konsumenta w terminie 14 dni od dnia jej otrzymania, przekazując ją na papierze lub innym trwałym nośniku. Jeżeli nie udzieli odpowiedzi w tym terminie, uważa się, że uznał reklamację (art. 7a ustawy o prawach konsumenta).",
                       },
                       {
                         q: "Czy mogę reklamować bez paragonu?",
-                        a: "Tak. Paragon nie jest jedynym dowodem zakupu. Wystarczy dowolny dowód potwierdzający, że transakcja u danego sprzedawcy miała miejsce: wyciąg z konta bankowego, potwierdzenie przelewu, e-mail z potwierdzeniem zamówienia, zapis w historii zakupów, a nawet zeznanie świadka. Sprzedawca nie ma podstawy prawnej, by odmówić przyjęcia reklamacji wyłącznie z powodu braku paragonu.",
+                        a: "Tak. Paragon nie jest jedynym dowodem zakupu. Przydatny jest każdy dowód potwierdzający, że transakcja u danego sprzedawcy miała miejsce: wyciąg z konta bankowego, potwierdzenie przelewu, e-mail z potwierdzeniem zamówienia, zapis w historii zakupów, a nawet zeznanie świadka. Przepisy o niezgodności towaru z umową (art. 43a–43g ustawy o prawach konsumenta) nie uzależniają uprawnień konsumenta od okazania paragonu.",
                       },
                       {
                         q: "Jak długo obowiązuje rękojmia?",
-                        a: "Rękojmia obowiązuje przez 2 lata od dnia wydania towaru konsumentowi. W przypadku nieruchomości okres rękojmi wynosi 5 lat. W pierwszym roku od wydania towaru obowiązuje domniemanie, że wada istniała w chwili zakupu — to sprzedawca musi udowodnić, że wada powstała z winy konsumenta.",
+                        a: "Przedsiębiorca odpowiada za niezgodność towaru z umową istniejącą w chwili dostarczenia i ujawnioną w ciągu dwóch lat od dostarczenia towaru konsumentowi (art. 43c ust. 1 ustawy o prawach konsumenta). W przypadku wad nieruchomości sprzedawca odpowiada z tytułu rękojmi, jeżeli wada zostanie stwierdzona przed upływem pięciu lat od dnia wydania nieruchomości kupującemu (art. 568 § 1 KC). Domniemywa się, że niezgodność towaru z umową, która ujawniła się przed upływem dwóch lat od dostarczenia towaru, istniała w chwili jego dostarczenia, o ile nie zostanie udowodnione inaczej.",
                       },
                     ].map((item, i) => (
                       <div

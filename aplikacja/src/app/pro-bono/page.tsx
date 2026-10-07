@@ -246,7 +246,7 @@ export default function ProBonoPage() {
                 </h2>
                 <p className="text-base text-[var(--color-text-secondary)] leading-relaxed mb-4">
                   W ramach programu Pro Bono osoby zakwalifikowane otrzymują <strong>bezpłatnie</strong>{" "}
-                  pełnowartościowy pakiet „Analiza + Pismo” — standardowo wyceniany na 399 zł.
+                  pełnowartościowy pakiet „Gotowe pismo” — standardowo wyceniany na 399 zł.
                 </p>
                 <p className="text-sm text-[var(--color-text-muted)] leading-relaxed">
                   To nie jest uproszczona wersja — to dokładnie ten sam produkt, który otrzymują
@@ -271,7 +271,7 @@ export default function ProBonoPage() {
                     Pierwsza pomoc prawna
                   </h3>
                   <p className="text-sm text-[var(--color-text-muted)] mb-5">
-                    Standardowy pakiet Analiza + Pismo, w pełnej wersji, bezpłatnie dla
+                    Standardowy pakiet „Gotowe pismo”, w pełnej wersji, bezpłatnie dla
                     kwalifikujących się.
                   </p>
                   <div className="py-5 border-t border-b border-[var(--color-border-subtle)] space-y-3 mb-5">
@@ -542,7 +542,7 @@ export default function ProBonoPage() {
                 },
                 {
                   q: "Czy pakiet Pro Bono jest słabszej jakości niż płatny?",
-                  a: "Nie. To dokładnie ten sam produkt „Analiza + Pismo” (wartość 399 zł). Ten sam silnik analityczny, te same źródła orzecznictwa, to samo pismo procesowe. Jedyna różnica to sposób finansowania.",
+                  a: "Nie. To dokładnie ten sam produkt „Gotowe pismo” (wartość 399 zł). Ten sam silnik analityczny, te same źródła orzecznictwa, to samo pismo procesowe. Jedyna różnica to sposób finansowania.",
                 },
                 {
                   q: "Co się stanie, jeśli zostanę zakwalifikowany, a moja sytuacja się zmieni?",
@@ -620,7 +620,7 @@ export default function ProBonoPage() {
                     className="inline-flex items-center gap-2 px-7 py-3.5 rounded-[var(--radius-button)] bg-[var(--color-brand-gold-dark)] text-white font-bold hover:opacity-90 transition-opacity"
                   >
                     <Mail size={16} />
-                    Zostaw email — start Q2 2026
+                    Zostaw email — damy znać o starcie
                   </a>
                   <Link
                     href="/wkrotce"

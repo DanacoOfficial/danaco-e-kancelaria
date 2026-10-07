@@ -60,7 +60,7 @@ const values = [
   {
     Icon: Shield,
     title: "Bezpieczeństwo danych",
-    desc: "Szyfrowanie AES-256, serwery w UE, zgodność z RODO. Twoje dokumenty nie trenują modeli AI i nie są udostępniane osobom trzecim.",
+    desc: "Połączenie szyfrowane TLS 1.3, dane w Cloudflare szyfrowane w spoczynku (AES-256), aplikacja na serwerach w UE. Nie trenujemy własnych modeli na Twoich dokumentach i nie sprzedajemy danych.",
   },
   {
     Icon: Users,
@@ -75,8 +75,8 @@ const values = [
 ];
 
 const stats = [
-  { value: "3,1 mln", label: "orzeczeń w bazie prawa" },
-  { value: "870 tys.", label: "artykułów aktów prawnych" },
+  { value: "2,8 mln", label: "orzeczeń w bazie prawa" },
+  { value: "1,9 mln", label: "artykułów aktów prawnych" },
   { value: "<15 min", label: "średni czas analizy" },
   { value: "24/7", label: "dostępność" },
 ];
@@ -200,13 +200,13 @@ export default function ONasPage() {
                   className="text-base leading-relaxed"
                   style={{ color: "var(--color-text-secondary)" }}
                 >
-                  Wykorzystujemy autorską technologię Danaco Core LexAI — silnik analityczny opracowany specjalnie pod polskie prawo, oparty na aktualnych przepisach Kodeksu cywilnego, Kodeksu postępowania cywilnego, Kodeksu pracy i orzecznictwie Sądu Najwyższego. System nie jest prostym czatem — to strukturyzowane narzędzie diagnostyczne, które przeprowadza trójprzebiegową analizę i generuje kompletny raport z rekomendacjami oraz gotowym pismem procesowym.
+                  Wykorzystujemy autorską technologię Danaco Core LexAI — silnik analityczny opracowany specjalnie pod polskie prawo, oparty na aktualnych przepisach Kodeksu cywilnego, Kodeksu postępowania cywilnego, Kodeksu pracy i orzecznictwie Sądu Najwyższego. System nie jest prostym czatem — to strukturyzowany potok analizy, który prowadzi sprawę etapami i generuje raport z rekomendacjami oraz, w pakietach obejmujących pismo, projekt pisma procesowego.
                 </p>
                 <p
                   className="text-base leading-relaxed"
                   style={{ color: "var(--color-text-secondary)" }}
                 >
-                  Nie zastępujemy adwokata w trudnych sporach sądowych. Dajemy Ci coś innego: pierwszy krok — analizę sytuacji, identyfikację terminów procesowych, konkretne rekomendacje i gotowe pismo do złożenia lub przedłożenia adwokatowi do weryfikacji. W 15 minut. Za 149–549 zł.
+                  Nie zastępujemy adwokata w trudnych sporach sądowych. Dajemy Ci coś innego: pierwszy krok — analizę sytuacji, identyfikację terminów procesowych, konkretne rekomendacje i — w pakietach z pismem — projekt pisma do sprawdzenia, złożenia lub przedłożenia adwokatowi do weryfikacji. W 15 minut. Za 149–549 zł.
                 </p>
               </div>
             </div>
@@ -330,23 +330,23 @@ export default function ONasPage() {
                 {[
                   {
                     Icon: Zap,
-                    title: "7 warstw diagnostycznych",
-                    desc: "Każda sprawa analizowana w 7 warstwach: fakty, terminy, podstawy prawne, orzecznictwo, strategia, ryzyka, rekomendacje.",
+                    title: "Analiza etapami",
+                    desc: "Każda sprawa przechodzi etapy: ustalenie stanu faktycznego, dobór podstaw prawnych i orzecznictwa, strategia oraz — w pakietach z pismem — projekt pisma.",
                   },
                   {
                     Icon: Scale,
-                    title: "Trójprzebiegowa analiza",
-                    desc: "System przeprowadza 3 niezależne przebiegi analizy każdej sprawy — żaden istotny element nie zostaje pominięty.",
+                    title: "Kontrola jakości wyniku",
+                    desc: "Wynik przechodzi automatyczną kontrolę, m.in. sprawdzenie, czy powołane przepisy i orzeczenia znajdują się w bazie Danaco LEX.",
                   },
                   {
                     Icon: Shield,
                     title: "Baza orzecznictwa",
-                    desc: "Kompletna baza orzecznictwa Sądu Najwyższego i sądów apelacyjnych z cytatami. Aktualizacja na bieżąco.",
+                    desc: "Baza Danaco LEX z orzecznictwem Sądu Najwyższego, sądów apelacyjnych i innych sądów, z cytatami i wskazaniem sygnatur.",
                   },
                   {
                     Icon: Lock,
                     title: "Prywatność by design",
-                    desc: "Twoje dokumenty nigdy nie trenują modeli AI. Dane szyfrowane end-to-end (AES-256, TLS 1.3). Serwery w UE.",
+                    desc: "Nie trenujemy własnych modeli na Twoich dokumentach. Połączenie szyfrowane (TLS 1.3), dane w Cloudflare szyfrowane w spoczynku (AES-256), aplikacja na serwerach w UE.",
                   },
                 ].map((item) => (
                   <div

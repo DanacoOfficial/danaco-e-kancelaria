@@ -114,7 +114,7 @@ const faqSchema = {
       name: "Ile mam czasu na odwołanie od wypowiedzenia?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "21 dni kalendarzowych od dnia doręczenia wypowiedzenia (art. 264 KP).",
+        text: "21 dni od dnia doręczenia pisma wypowiadającego umowę (art. 264 § 1 KP). Jeżeli pracownik bez swojej winy uchybił terminowi, może w ciągu 7 dni od ustania przyczyny uchybienia złożyć wniosek o przywrócenie terminu (art. 265 KP).",
       },
     },
     {
@@ -122,7 +122,7 @@ const faqSchema = {
       name: "Czy mogę dostać odszkodowanie za bezprawne zwolnienie?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Tak. Sąd może orzec przywrócenie do pracy albo odszkodowanie w wysokości do 3-miesięcznego wynagrodzenia.",
+        text: "Tak, jeżeli wypowiedzenie jest nieuzasadnione lub narusza przepisy o wypowiadaniu umów o pracę. Sąd pracy, stosownie do żądania pracownika, orzeka o bezskuteczności wypowiedzenia, a jeżeli umowa uległa już rozwiązaniu — o przywróceniu do pracy na poprzednich warunkach albo o odszkodowaniu (art. 45 § 1 KP). Odszkodowanie przysługuje w wysokości wynagrodzenia za okres od 2 tygodni do 3 miesięcy, nie niższej jednak od wynagrodzenia za okres wypowiedzenia (art. 47¹ KP).",
       },
     },
     {
@@ -130,7 +130,7 @@ const faqSchema = {
       name: "Czy pracodawca musi uzasadnić wypowiedzenie?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Tak, przy umowie na czas nieokreślony. Od 2023 r. obowiązek dotyczy również umów na czas określony.",
+        text: "Tak. Pracodawca musi wskazać przyczynę uzasadniającą wypowiedzenie umowy o pracę zarówno na czas nieokreślony, jak i na czas określony (art. 30 § 4 KP).",
       },
     },
   ],
@@ -334,23 +334,23 @@ export default function WypowiedzenieUmowyOPracePage() {
                     {[
                       {
                         title: "Wypowiedzenie z zachowaniem okresu",
-                        desc: "Najczęstszy tryb. Pracodawca składa pisemne oświadczenie o rozwiązaniu umowy, a stosunek pracy trwa jeszcze przez okres wypowiedzenia: 2 tygodnie (staż pracy do 6 miesięcy), 1 miesiąc (staż od 6 miesięcy do 3 lat) lub 3 miesiące (staż powyżej 3 lat). W tym czasie pracownikowi przysługuje prawo do dni wolnych na poszukiwanie pracy (art. 37 KP).",
+                        desc: "Najczęstszy tryb. Pracodawca składa pisemne oświadczenie o rozwiązaniu umowy, a stosunek pracy trwa jeszcze przez okres wypowiedzenia, zależny od okresu zatrudnienia u danego pracodawcy: 2 tygodnie (zatrudnienie krócej niż 6 miesięcy), 1 miesiąc (co najmniej 6 miesięcy) lub 3 miesiące (co najmniej 3 lata) — art. 36 § 1 KP. W okresie co najmniej dwutygodniowego wypowiedzenia dokonanego przez pracodawcę pracownikowi przysługuje zwolnienie na poszukiwanie pracy z zachowaniem prawa do wynagrodzenia (art. 37 KP).",
                       },
                       {
-                        title: "Rozwiązanie bez wypowiedzenia",
-                        desc: "Pracodawca może rozwiązać umowę ze skutkiem natychmiastowym z winy pracownika w trzech przypadkach: ciężkie naruszenie podstawowych obowiązków pracowniczych, popełnienie przestępstwa uniemożliwiającego dalsze zatrudnienie lub zawiniona utrata uprawnień koniecznych do wykonywania pracy. Termin: 1 miesiąc od uzyskania wiadomości o przyczynie.",
+                        title: "Rozwiązanie bez wypowiedzenia z winy pracownika",
+                        desc: "Pracodawca może rozwiązać umowę bez wypowiedzenia z winy pracownika w trzech przypadkach (art. 52 § 1 KP): ciężkie naruszenie podstawowych obowiązków pracowniczych; popełnienie w czasie trwania umowy przestępstwa, które uniemożliwia dalsze zatrudnianie na zajmowanym stanowisku, jeżeli przestępstwo jest oczywiste lub zostało stwierdzone prawomocnym wyrokiem; zawiniona utrata uprawnień koniecznych do wykonywania pracy. Rozwiązanie nie może nastąpić po upływie 1 miesiąca od uzyskania przez pracodawcę wiadomości o okoliczności uzasadniającej rozwiązanie umowy (art. 52 § 2 KP).",
                       },
                       {
-                        title: "Rozwiązanie bez wypowiedzenia",
-                        desc: "Dotyczy długotrwałej niezdolności do pracy. Pracodawca może rozwiązać umowę, gdy pracownik przebywa na zwolnieniu lekarskim dłużej niż okres ochronny (zależny od stażu pracy — 3 miesiące lub łączny okres zasiłkowy plus 3 miesiące). Po ustaniu przyczyny pracownik ma prawo do ponownego zatrudnienia.",
+                        title: "Rozwiązanie bez wypowiedzenia bez winy pracownika",
+                        desc: "Dotyczy m.in. długotrwałej niezdolności do pracy wskutek choroby (art. 53 § 1 pkt 1 KP). Pracodawca może rozwiązać umowę, gdy niezdolność trwa dłużej niż 3 miesiące (zatrudnienie krócej niż 6 miesięcy) albo dłużej niż łączny okres pobierania wynagrodzenia i zasiłku oraz świadczenia rehabilitacyjnego przez pierwsze 3 miesiące (zatrudnienie co najmniej 6 miesięcy lub niezdolność spowodowana wypadkiem przy pracy albo chorobą zawodową). Pracodawca powinien w miarę możliwości ponownie zatrudnić pracownika, który w ciągu 6 miesięcy od rozwiązania umowy zgłosi swój powrót do pracy niezwłocznie po ustaniu przyczyny (art. 53 § 5 KP).",
                       },
                       {
                         title: "Rozwiązanie za porozumieniem stron",
-                        desc: "Obie strony uzgadniają warunki zakończenia stosunku pracy — datę, ewentualne odprawy, zwolnienie z obowiązku świadczenia pracy. Uwaga: podpisanie porozumienia oznacza rezygnację z prawa do odwołania do sądu pracy, chyba że oświadczenie woli było dotknięte wadą (groźba, błąd, podstęp).",
+                        desc: "Obie strony uzgadniają warunki zakończenia stosunku pracy — datę, ewentualne odprawy, zwolnienie z obowiązku świadczenia pracy (art. 30 § 1 pkt 1 KP). Uwaga: porozumienie stron nie jest wypowiedzeniem, więc nie przysługuje od niego odwołanie z art. 264 KP. Można je kwestionować jako dotknięte wadą oświadczenia woli — pracownik może uchylić się od skutków oświadczenia złożonego pod wpływem błędu, podstępu lub bezprawnej groźby (art. 300 KP w zw. z art. 84, 86 i 87 KC).",
                       },
                       {
                         title: "Wygaśnięcie umowy o pracę",
-                        desc: "Stosunek pracy kończy się z mocy prawa w określonych sytuacjach: upływ czasu, na który umowa została zawarta; śmierć pracownika lub pracodawcy; tymczasowe aresztowanie trwające dłużej niż 3 miesiące. Wygaśnięcie nie jest wypowiedzeniem — nie stosuje się do niego procedury odwoławczej, chyba że pracownik kwestionuje sam fakt wygaśnięcia.",
+                        desc: "Stosunek pracy kończy się bez oświadczenia stron w określonych sytuacjach: z upływem czasu, na który umowa została zawarta (art. 30 § 1 pkt 4 KP), albo wskutek wygaśnięcia — m.in. ze śmiercią pracownika (art. 63¹ KP), ze śmiercią pracodawcy (art. 63² KP, z zastrzeżeniami) lub z upływem 3 miesięcy nieobecności pracownika z powodu tymczasowego aresztowania, chyba że pracodawca rozwiązał wcześniej umowę bez wypowiedzenia z winy pracownika (art. 66 § 1 KP). Wygaśnięcie nie jest wypowiedzeniem, ale pracownik, który kwestionuje wygaśnięcie umowy, może żądać przywrócenia do pracy lub odszkodowania w ciągu 21 dni od dnia wygaśnięcia umowy (art. 264 § 2 KP).",
                       },
                     ].map((item, i) => (
                       <div
@@ -415,17 +415,21 @@ export default function WypowiedzenieUmowyOPracePage() {
                         className="font-semibold text-sm mb-1"
                         style={{ color: "var(--color-text-primary)" }}
                       >
-                        Termin nieprzekraczalny — art. 264 Kodeksu pracy
+                        Krótki termin — art. 264 Kodeksu pracy
                       </p>
                       <p
                         className="text-sm leading-relaxed"
                         style={{ color: "var(--color-text-secondary)" }}
                       >
-                        Masz dokładnie <strong>21 dni kalendarzowych</strong> od
-                        dnia doręczenia wypowiedzenia na wniesienie odwołania do
-                        sądu pracy. Termin ten jest nieprzywracalny — po jego
-                        upływie sąd odrzuci pozew, chyba że udowodnisz, że
-                        przekroczenie nastąpiło bez Twojej winy (np. hospitalizacja).
+                        Masz <strong>21 dni</strong> od dnia doręczenia pisma
+                        wypowiadającego umowę na wniesienie odwołania do sądu
+                        pracy (art. 264 § 1 KP). Jeżeli uchybisz terminowi bez
+                        swojej winy (np. z powodu hospitalizacji), możesz w ciągu
+                        7 dni od dnia ustania przyczyny uchybienia złożyć wniosek
+                        o przywrócenie terminu, w którym trzeba uprawdopodobnić
+                        okoliczności uzasadniające jego przywrócenie (art. 265 KP).
+                        W przeciwnym razie spóźnione odwołanie może zostać
+                        nieuwzględnione.
                       </p>
                     </div>
                   </div>
@@ -434,22 +438,37 @@ export default function WypowiedzenieUmowyOPracePage() {
                     className="text-base leading-relaxed mb-4"
                     style={{ color: "var(--color-text-secondary)" }}
                   >
-                    Termin 21 dni liczy się od dnia, w którym pracownik
-                    otrzymał oświadczenie pracodawcy o wypowiedzeniu umowy
-                    o pracę. Jeśli wypowiedzenie zostało wręczone osobiście
-                    — dniem doręczenia jest dzień rozmowy. Jeśli zostało
-                    wysłane pocztą — dzień odbioru listu poleconego lub
-                    upływ terminu dwukrotnego awizowania (fikcja doręczenia).
+                    Termin 21 dni liczy się od dnia doręczenia pisma
+                    wypowiadającego umowę o pracę, przy czym samego dnia
+                    doręczenia nie wlicza się do terminu (art. 165 § 1 KPC
+                    w zw. z art. 111 § 2 KC). Jeśli ostatni dzień terminu
+                    przypada na dzień ustawowo wolny od pracy lub na sobotę,
+                    termin upływa następnego dnia, który nie jest dniem
+                    wolnym od pracy ani sobotą (art. 115 KC). Oświadczenie
+                    jest złożone z chwilą, gdy doszło do pracownika w taki
+                    sposób, że mógł zapoznać się z jego treścią (art. 61 § 1
+                    KC w zw. z art. 300 KP) — przy wręczeniu osobistym jest to
+                    dzień wręczenia pisma. Przy wysyłce pocztą decyduje moment,
+                    w którym pismo doszło do pracownika w taki sposób, że mógł
+                    zapoznać się z jego treścią; zachowaj kopertę i
+                    potwierdzenie doręczenia.
                   </p>
                   <p
                     className="text-base leading-relaxed mb-4"
                     style={{ color: "var(--color-text-secondary)" }}
                   >
                     Odwołanie składasz do sądu rejonowego — wydziału pracy
-                    właściwego dla siedziby pracodawcy lub dla miejsca
-                    wykonywania pracy. Postępowanie jest wolne od opłat
-                    sądowych, jeśli wartość przedmiotu sporu nie przekracza
-                    50 000 zł (art. 35 ust. 1 ustawy o kosztach sądowych).
+                    — bez względu na wartość przedmiotu sporu (art. 461 § 1¹
+                    KPC). Pozew możesz wnieść do sądu ogólnie właściwego dla
+                    pozwanego pracodawcy albo do sądu, w którego obszarze
+                    właściwości praca jest, była lub miała być wykonywana
+                    (art. 461 § 1 KPC). Pracownik wnoszący powództwo w sprawie
+                    z zakresu prawa pracy nie ma obowiązku uiszczenia kosztów
+                    sądowych, z zastrzeżeniem opłaty od apelacji w sprawach,
+                    w których wartość przedmiotu sporu przewyższa 50 000 zł —
+                    pobiera się ją od wartości ponad tę kwotę (art. 96 ust. 1
+                    pkt 4 i art. 35 ust. 1 ustawy o kosztach sądowych
+                    w sprawach cywilnych).
                   </p>
                   <p
                     className="text-base leading-relaxed mb-4"
@@ -466,10 +485,12 @@ export default function WypowiedzenieUmowyOPracePage() {
                     style={{ color: "var(--color-text-secondary)" }}
                   >
                     Warto pamiętać, że złożenie odwołania nie wstrzymuje
-                    biegu okresu wypowiedzenia — umowa rozwiąże się w
-                    terminie wskazanym w wypowiedzeniu. Dopiero prawomocny
-                    wyrok sądu może przywrócić pracownika do pracy lub
-                    zasądzić odszkodowanie.
+                    biegu okresu wypowiedzenia — umowa może się rozwiązać w
+                    terminie wskazanym w wypowiedzeniu. Sąd pracy orzeka
+                    stosownie do żądania pracownika o bezskuteczności
+                    wypowiedzenia, a jeżeli umowa uległa już rozwiązaniu —
+                    o przywróceniu do pracy na poprzednich warunkach albo
+                    o odszkodowaniu (art. 45 § 1 KP).
                   </p>
                 </section>
 
@@ -499,19 +520,19 @@ export default function WypowiedzenieUmowyOPracePage() {
                     {[
                       {
                         label: "Brak formy pisemnej",
-                        desc: "Wypowiedzenie musi być złożone na piśmie (art. 30 § 3 KP). Ustne oświadczenie o zwolnieniu jest naruszeniem przepisów i stanowi podstawę do odwołania — choć formalnie jest skuteczne do czasu orzeczenia sądu.",
+                        desc: "Oświadczenie o wypowiedzeniu powinno nastąpić na piśmie (art. 30 § 3 KP). Ustne oświadczenie o zwolnieniu narusza przepisy o wypowiadaniu umów o pracę i może stanowić podstawę do odwołania (art. 45 § 1 KP). W oświadczeniu pracodawcy powinno być też zawarte pouczenie o prawie odwołania do sądu pracy (art. 30 § 5 KP).",
                       },
                       {
                         label: "Brak uzasadnienia wypowiedzenia",
-                        desc: "Przy umowie na czas nieokreślony pracodawca musi wskazać konkretną, rzeczywistą i prawdziwą przyczynę wypowiedzenia (art. 30 § 4 KP). Ogólnikowe sformułowania typu \"utrata zaufania\" bez szczegółów nie spełniają tego wymogu.",
+                        desc: "W oświadczeniu o wypowiedzeniu umowy o pracę zawartej na czas określony lub nieokreślony pracodawca powinien wskazać przyczynę uzasadniającą wypowiedzenie (art. 30 § 4 KP). Jeżeli wypowiedzenie jest nieuzasadnione lub narusza przepisy o wypowiadaniu umów, sąd pracy — stosownie do żądania pracownika — orzeka o jego bezskuteczności, przywróceniu do pracy albo odszkodowaniu (art. 45 § 1 KP). Przyczyna powinna być wskazana na tyle jasno, aby pracownik mógł się do niej odnieść — ogólnikowe sformułowania typu „utrata zaufania” bez opisu okoliczności mogą nie spełniać tego wymogu.",
                       },
                       {
                         label: "Ochrona w okresie ciąży i urlopu macierzyńskiego",
-                        desc: "Pracodawca nie może wypowiedzieć umowy pracownicy w ciąży ani w okresie urlopu macierzyńskiego, chyba że zachodzą przyczyny uzasadniające rozwiązanie bez wypowiedzenia z jej winy i reprezentująca ją organizacja związkowa wyraziła zgodę (art. 177 KP).",
+                        desc: "W okresie ciąży oraz urlopu macierzyńskiego, a także od dnia złożenia wniosku o urlop macierzyński, ojcowski lub rodzicielski do dnia zakończenia tego urlopu pracodawca nie może prowadzić przygotowań do wypowiedzenia ani wypowiedzieć lub rozwiązać stosunku pracy, chyba że zachodzą przyczyny uzasadniające rozwiązanie umowy bez wypowiedzenia z winy pracownicy lub pracownika i reprezentująca ich zakładowa organizacja związkowa wyraziła zgodę (art. 177 § 1 KP). Wypowiedzenie umowy w tym okresie może nastąpić tylko w razie ogłoszenia upadłości lub likwidacji pracodawcy (art. 177 § 4 KP).",
                       },
                       {
                         label: "Ochrona w trakcie zwolnienia lekarskiego (L4)",
-                        desc: "Pracodawca nie może wypowiedzieć umowy o pracę w czasie usprawiedliwionej nieobecności pracownika, w tym w okresie niezdolności do pracy z powodu choroby — do czasu upływu okresów ochronnych z art. 53 KP.",
+                        desc: "Pracodawca nie może wypowiedzieć umowy o pracę w czasie urlopu pracownika, a także w czasie innej usprawiedliwionej nieobecności w pracy (w tym niezdolności do pracy z powodu choroby), jeżeli nie upłynął jeszcze okres uprawniający do rozwiązania umowy bez wypowiedzenia (art. 41 KP); okresy te dla choroby określa art. 53 § 1 pkt 1 KP.",
                       },
                       {
                         label: "Ochrona w czasie urlopu wypoczynkowego",
@@ -523,11 +544,11 @@ export default function WypowiedzenieUmowyOPracePage() {
                       },
                       {
                         label: "Ochrona działaczy związkowych",
-                        desc: "Wypowiedzenie umowy członkowi zarządu organizacji związkowej wymaga zgody tej organizacji. Ochrona obejmuje również osoby pełniące inne funkcje związkowe wskazane uchwałą zarządu (art. 32 ustawy o związkach zawodowych).",
+                        desc: "Pracodawca nie może bez zgody zarządu zakładowej organizacji związkowej wypowiedzieć ani rozwiązać stosunku prawnego ze wskazanym uchwałą zarządu jego członkiem lub z inną osobą wykonującą pracę zarobkową, będącą członkiem tej organizacji i upoważnioną do reprezentowania jej wobec pracodawcy (art. 32 ust. 1 pkt 1 ustawy o związkach zawodowych), z wyjątkiem ogłoszenia upadłości lub likwidacji pracodawcy oraz przypadków dopuszczonych przepisami odrębnymi.",
                       },
                       {
-                        label: "Od 2023 r.: umowa na czas określony wymaga uzasadnienia",
-                        desc: "Nowelizacja Kodeksu pracy z kwietnia 2023 r. (implementacja dyrektywy UE 2019/1152) wprowadziła obowiązek uzasadniania wypowiedzenia również umów na czas określony. Pracodawca musi wskazać przyczynę — tak samo jak przy umowie na czas nieokreślony.",
+                        label: "Umowa na czas określony również wymaga uzasadnienia",
+                        desc: "Obowiązek wskazania przyczyny uzasadniającej wypowiedzenie dotyczy zarówno umowy o pracę zawartej na czas nieokreślony, jak i na czas określony (art. 30 § 4 KP). Wypowiedzenie nieuzasadnione lub naruszające przepisy o wypowiadaniu umów może być podstawą roszczeń z art. 45 § 1 KP.",
                       },
                     ].map((item, i) => (
                       <div
@@ -589,17 +610,17 @@ export default function WypowiedzenieUmowyOPracePage() {
                       {
                         num: "03",
                         title: "Przeanalizuj przyczyny wypowiedzenia",
-                        desc: "Oceń, czy wskazana przez pracodawcę przyczyna jest: konkretna (nie ogólnikowa), rzeczywista (nie pozorna), prawdziwa (zgodna z faktami) i aktualna (nie sprzed wielu miesięcy). Jeśli choćby jeden z tych warunków nie jest spełniony — masz silną podstawę odwołania.",
+                        desc: "Oceń, czy wskazana przez pracodawcę przyczyna jest: konkretna (nie ogólnikowa), rzeczywista (nie pozorna), prawdziwa (zgodna z faktami) i aktualna (nie sprzed wielu miesięcy). Jeśli choćby jeden z tych warunków nie jest spełniony — może to stanowić podstawę odwołania.",
                       },
                       {
                         num: "04",
                         title: "Sporządź pozew — odwołanie od wypowiedzenia",
-                        desc: "Pozew powinien zawierać: oznaczenie sądu (sąd rejonowy — wydział pracy), dane pracownika i pracodawcy, żądanie (przywrócenie do pracy lub odszkodowanie), uzasadnienie z opisem naruszeń, listę dowodów i załączników. Możesz żądać zarówno przywrócenia, jak i odszkodowania — sąd wybierze właściwe rozstrzygnięcie.",
+                        desc: "Pozew powinien zawierać: oznaczenie sądu (sąd rejonowy — wydział pracy), dane pracownika i pracodawcy, żądanie (przywrócenie do pracy lub odszkodowanie), uzasadnienie z opisem naruszeń, listę dowodów i załączników. Sąd pracy orzeka stosownie do żądania pracownika: o bezskuteczności wypowiedzenia, a jeżeli umowa uległa już rozwiązaniu — o przywróceniu do pracy na poprzednich warunkach albo o odszkodowaniu (art. 45 § 1 KP); może nie uwzględnić żądania przywrócenia do pracy, jeżeli jest ono niemożliwe lub niecelowe — wtedy orzeka o odszkodowaniu (art. 45 § 2 KP).",
                       },
                       {
                         num: "05",
                         title: "Złóż pozew w sądzie pracy",
-                        desc: "Pozew składasz w biurze podawczym sądu rejonowego lub wysyłasz listem poleconym za potwierdzeniem nadania — data stempla pocztowego to data złożenia. Sprawę prowadzi wydział pracy właściwy dla siedziby pracodawcy lub miejsca wykonywania pracy. Postępowanie jest zwolnione od opłat sądowych przy wartości sporu do 50 000 zł.",
+                        desc: "Pozew składasz w biurze podawczym sądu rejonowego albo oddajesz w placówce operatora świadczącego pocztowe usługi powszechne — oddanie pisma procesowego w takiej placówce jest równoznaczne z wniesieniem go do sądu (art. 165 § 2 KPC); zachowaj potwierdzenie nadania. Sprawę prowadzi wydział pracy sądu ogólnie właściwego dla pracodawcy albo sądu miejsca wykonywania pracy (art. 461 § 1 KPC). Pracownik wnoszący powództwo nie ma obowiązku uiszczenia kosztów sądowych, z zastrzeżeniem opłaty od apelacji od wartości sporu ponad 50 000 zł (art. 96 ust. 1 pkt 4 i art. 35 ust. 1 ustawy o kosztach sądowych w sprawach cywilnych).",
                       },
                     ].map((step) => (
                       <div
@@ -654,11 +675,11 @@ export default function WypowiedzenieUmowyOPracePage() {
                     {[
                       {
                         title: "Przekroczenie 21-dniowego terminu na odwołanie",
-                        desc: "To najpoważniejszy i niestety najczęstszy błąd. Wielu pracowników odkłada decyzję o odwołaniu, konsultuje się z rodziną, szuka prawnika — i termin mija. Sąd pracy nie przyjmie spóźnionego pozwu bez wniosku o przywrócenie terminu, który wymaga wykazania braku winy w opóźnieniu.",
+                        desc: "To najpoważniejszy i niestety najczęstszy błąd. Wielu pracowników odkłada decyzję o odwołaniu, konsultuje się z rodziną, szuka prawnika — i termin mija. Spóźnione odwołanie może zostać nieuwzględnione, chyba że sąd pracy przywróci termin na wniosek pracownika złożony w ciągu 7 dni od ustania przyczyny uchybienia — we wniosku trzeba uprawdopodobnić brak winy w opóźnieniu (art. 265 KP).",
                       },
                       {
                         title: "Podpisanie porozumienia stron pod presją",
-                        desc: "Pracodawcy często proponują \"polubowne\" rozstanie — porozumienie stron zamiast wypowiedzenia. Jeśli podpiszesz porozumienie pod presją, groźbą dyscyplinarki lub bez czasu na zastanowienie — tracisz prawo do odwołania. Podważenie porozumienia w sądzie jest możliwe, ale znacznie trudniejsze niż odwołanie od wypowiedzenia.",
+                        desc: "Pracodawcy często proponują \"polubowne\" rozstanie — porozumienie stron zamiast wypowiedzenia. Jeśli podpiszesz porozumienie pod presją lub bez czasu na zastanowienie, nie przysługuje Ci odwołanie od wypowiedzenia, bo porozumienie nie jest wypowiedzeniem. Zakwestionowanie porozumienia w sądzie wymaga wykazania wady oświadczenia woli (np. błędu, podstępu lub bezprawnej groźby — art. 300 KP w zw. z art. 84, 86 i 87 KC) i jest znacznie trudniejsze niż odwołanie od wypowiedzenia.",
                       },
                       {
                         title: "Brak dokumentacji i dowodów",
@@ -666,7 +687,7 @@ export default function WypowiedzenieUmowyOPracePage() {
                       },
                       {
                         title: "Nieznajomość przysługujących praw",
-                        desc: "Wielu pracowników nie wie, że przysługuje im ochrona przedemerytalna, że wypowiedzenie w czasie L4 jest nieskuteczne, że umowa na czas określony od 2023 r. również wymaga uzasadnienia. Nieznajomość praw prowadzi do bierności — a bierność do utraty roszczeń.",
+                        desc: "Wielu pracowników nie wie, że przysługuje im ochrona przedemerytalna (art. 39 KP), że pracodawca nie może wypowiedzieć umowy w czasie usprawiedliwionej nieobecności, np. choroby, dopóki nie upłynie okres ochronny (art. 41 KP), ani że wypowiedzenie umowy na czas określony również wymaga wskazania przyczyny (art. 30 § 4 KP). Nieznajomość praw prowadzi do bierności — a bierność do utraty roszczeń.",
                       },
                     ].map((item, i) => (
                       <div
@@ -800,15 +821,15 @@ export default function WypowiedzenieUmowyOPracePage() {
                     {[
                       {
                         q: "Ile mam czasu na odwołanie od wypowiedzenia?",
-                        a: "21 dni kalendarzowych od dnia doręczenia wypowiedzenia (art. 264 KP). Termin jest nieprzywracalny bez wykazania braku winy w opóźnieniu.",
+                        a: "21 dni od dnia doręczenia pisma wypowiadającego umowę (art. 264 § 1 KP). Jeżeli pracownik bez swojej winy uchybił terminowi, może w ciągu 7 dni od ustania przyczyny uchybienia złożyć wniosek o przywrócenie terminu (art. 265 KP).",
                       },
                       {
                         q: "Czy mogę dostać odszkodowanie za bezprawne zwolnienie?",
-                        a: "Tak. Sąd może orzec przywrócenie do pracy albo odszkodowanie w wysokości wynagrodzenia za okres od 2 tygodni do 3 miesięcy — nie mniej jednak niż za okres wypowiedzenia (art. 47¹ KP).",
+                        a: "Tak, jeżeli wypowiedzenie jest nieuzasadnione lub narusza przepisy o wypowiadaniu umów o pracę. Sąd pracy, stosownie do żądania pracownika, orzeka o bezskuteczności wypowiedzenia, a jeżeli umowa uległa już rozwiązaniu — o przywróceniu do pracy na poprzednich warunkach albo o odszkodowaniu (art. 45 § 1 KP). Odszkodowanie przysługuje w wysokości wynagrodzenia za okres od 2 tygodni do 3 miesięcy, nie niższej jednak od wynagrodzenia za okres wypowiedzenia (art. 47¹ KP).",
                       },
                       {
                         q: "Czy pracodawca musi uzasadnić wypowiedzenie?",
-                        a: "Tak, przy umowie na czas nieokreślony. Od 2023 r. obowiązek dotyczy również umów na czas określony (implementacja dyrektywy UE 2019/1152). Brak uzasadnienia jest naruszeniem przepisów i podstawą do odwołania.",
+                        a: "Tak. Pracodawca musi wskazać przyczynę uzasadniającą wypowiedzenie umowy o pracę zarówno na czas nieokreślony, jak i na czas określony (art. 30 § 4 KP). Wypowiedzenie nieuzasadnione lub naruszające przepisy o wypowiadaniu umów może być podstawą roszczeń z art. 45 § 1 KP.",
                       },
                     ].map((item, i) => (
                       <div

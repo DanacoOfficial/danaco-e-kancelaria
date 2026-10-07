@@ -1,5 +1,5 @@
 # OGÓLNE WARUNKI UMOWY (OWU)
-Obowiązuje od: 12.04.2026 r.
+Obowiązuje od: 08.10.2026 r.
 
 ## § 1. Definicje
 
@@ -10,7 +10,7 @@ Obowiązuje od: 12.04.2026 r.
    - d) „Przedsiębiorcy na prawach konsumenta” — rozumie się przez to osobę fizyczną zawierającą umowę bezpośrednio związaną z jej działalnością gospodarczą, gdy z treści tej umowy wynika, że nie posiada ona dla tej osoby charakteru zawodowego, wynikającego w szczególności z przedmiotu wykonywanej działalności gospodarczej;
    - e) „Platformie” — rozumie się przez to system teleinformatyczny, za pośrednictwem którego zawierana jest Umowa i realizowana jest Usługa;
    - f) „Usłudze” — rozumie się przez to jednorazowe opracowanie i dostarczenie treści cyfrowej zawierającej analizę prawną, informacyjną lub analityczną sporządzoną na podstawie materiałów przekazanych przez Użytkownika;
-   - g) „Treści cyfrowej” — rozumie się przez to dane wytwarzane i dostarczane w postaci cyfrowej, w szczególności plik PDF, DOCX lub inny plik elektroniczny;
+   - g) „Treści cyfrowej” — rozumie się przez to dane wytwarzane i dostarczane w postaci cyfrowej, w szczególności plik PDF;
    - h) „Materiałach” — rozumie się przez to wszelkie dokumenty, informacje, opisy, dane, załączniki oraz oświadczenia przekazane przez Użytkownika w związku z zamówieniem Usługi;
    - i) „Wyniku analizy” — rozumie się przez to treść cyfrową stanowiącą rezultat Usługi;
    - j) „Regulaminie” — rozumie się przez to regulamin świadczenia usług drogą elektroniczną obowiązujący na Platformie.
@@ -23,7 +23,7 @@ Obowiązuje od: 12.04.2026 r.
 4. Usługa nie obejmuje w szczególności:
    - a) reprezentacji Użytkownika przed sądami, organami administracji, komornikami lub innymi podmiotami;
    - b) świadczenia stałej obsługi prawnej;
-   - c) sporządzania pism procesowych, chyba że co innego wyraźnie wynika z oferty;
+   - c) sporządzania pism procesowych innych niż projekt pisma objęty wybranym pakietem oraz składania jakichkolwiek pism w imieniu Użytkownika;
    - d) kontaktu z organami, sądami, przeciwnikiem procesowym lub pełnomocnikami;
    - e) samodzielnego ustalania stanu faktycznego poza Materiałami dostarczonymi przez Użytkownika;
    - f) aktualizacji Wyniku analizy po jego doręczeniu.
@@ -36,7 +36,8 @@ Obowiązuje od: 12.04.2026 r.
 2. Użytkownik przed zawarciem Umowy zobowiązany jest zapoznać się z Regulaminem oraz niniejszymi OWU i zaakceptować ich treść.
 3. Operator przystępuje do wykonania Usługi po otrzymaniu płatności oraz udostępnieniu przez Użytkownika Materiałów w zakresie umożliwiającym realizację zamówienia.
 4. W przypadku Konsumenta lub Przedsiębiorcy na prawach konsumenta rozpoczęcie świadczenia Treści cyfrowej przed upływem terminu do odstąpienia od Umowy wymaga złożenia przez takiego Użytkownika wyraźnej i uprzedniej zgody oraz przyjęcia do wiadomości utraty prawa odstąpienia po spełnieniu świadczenia, zgodnie z obowiązującymi przepisami.
-5. Operator przekazuje Użytkownikowi potwierdzenie zawarcia Umowy i potwierdzenie wymaganych oświadczeń, jeżeli obowiązek taki wynika z przepisów prawa.
+5. Oświadczenia, o których mowa w ust. 4, Użytkownik składa w formularzu zamówienia przez zaznaczenie odrębnych pól wyboru.
+6. Po opłaceniu zamówienia Operator przekazuje Użytkownikowi na trwałym nośniku (wiadomością e-mail) potwierdzenie zawarcia Umowy i treść złożonych oświadczeń.
 
 ## § 4. Obowiązki i oświadczenia Użytkownika
 
@@ -114,9 +115,9 @@ Obowiązuje od: 12.04.2026 r.
 ## § 9. Odpowiedzialność Operatora
 
 1. Operator ponosi odpowiedzialność wyłącznie za niewykonanie lub nienależyte wykonanie Umowy z przyczyn, za które ponosi odpowiedzialność zgodnie z bezwzględnie obowiązującymi przepisami prawa.
-2. Odpowiedzialność Operatora jest ograniczona do szkody rzeczywistej i do wysokości ceny faktycznie zapłaconej przez Użytkownika za daną Usługę.
-3. Operator nie odpowiada za utracone korzyści, utratę szansy, szkody pośrednie, szkody następcze, szkody uboczne ani szkody wynikające z decyzji podjętych przez Użytkownika na podstawie Wyniku analizy.
-4. Operator nie odpowiada za skutki:
+2. Odpowiedzialność Operatora wobec Użytkownika niebędącego Konsumentem ani Przedsiębiorcą na prawach konsumenta jest ograniczona do szkody rzeczywistej i do wysokości ceny faktycznie zapłaconej przez Użytkownika za daną Usługę.
+3. Operator nie odpowiada wobec Użytkownika niebędącego Konsumentem ani Przedsiębiorcą na prawach konsumenta za utracone korzyści, utratę szansy, szkody pośrednie, szkody następcze, szkody uboczne ani szkody wynikające z decyzji podjętych przez Użytkownika na podstawie Wyniku analizy.
+4. Operator nie odpowiada za skutki następujących okoliczności, o ile nie są one następstwem niewykonania lub nienależytego wykonania Umowy przez Operatora:
    - a) przekazania niepełnych, błędnych lub nieaktualnych Materiałów;
    - b) nieujawnienia istotnych okoliczności przez Użytkownika;
    - c) niedochowania terminów przez Użytkownika;
@@ -124,7 +125,8 @@ Obowiązuje od: 12.04.2026 r.
    - e) braku konsultacji z profesjonalnym pełnomocnikiem;
    - f) działań lub zaniechań osób trzecich.
 5. Jakiekolwiek sugestie, scenariusze, warianty lub rekomendacje zawarte w Wyniku analizy nie stanowią zobowiązania rezultatu po stronie Operatora.
-6. Ograniczenia odpowiedzialności określone w niniejszym paragrafie nie dotyczą szkód wyrządzonych umyślnie ani przypadków, w których ograniczenie odpowiedzialności byłoby niedopuszczalne wobec Konsumenta na mocy bezwzględnie obowiązujących przepisów prawa.
+6. Ograniczenia odpowiedzialności określone w ust. 2 i 3 nie dotyczą szkód wyrządzonych umyślnie.
+7. Odpowiedzialność Operatora wobec Konsumenta oraz Przedsiębiorcy na prawach konsumenta ustalana jest według przepisów Kodeksu cywilnego i ustawy o prawach konsumenta, w tym przepisów o niezgodności treści cyfrowej lub usługi cyfrowej z umową (art. 43k i następne ustawy o prawach konsumenta), o ile mają zastosowanie.
 
 ## § 10. Odpowiedzialność Użytkownika
 
@@ -135,8 +137,8 @@ Obowiązuje od: 12.04.2026 r.
    - c) dochowanie terminów;
    - d) decyzję o wniesieniu, cofnięciu lub niewniesieniu środka zaskarżenia;
    - e) decyzję o zawarciu ugody lub podjęciu innych czynności materialnoprawnych.
-3. W przypadku skierowania wobec Operatora roszczeń przez osoby trzecie z powodu Materiałów przekazanych przez Użytkownika albo sposobu korzystania przez Użytkownika z Wyniku analizy, Użytkownik zobowiązuje się podjąć działania zmierzające do zwolnienia Operatora z odpowiedzialności, a jeżeli okaże się to prawnie niemożliwe — do naprawienia szkody poniesionej przez Operatora w zakresie dopuszczalnym przez prawo.
-4. Postanowienie ust. 3 stosuje się z zastrzeżeniem ograniczeń wynikających z przepisów o ochronie konsumenta.
+3. W przypadku skierowania wobec Operatora roszczeń przez osoby trzecie z powodu Materiałów przekazanych przez Użytkownika albo sposobu korzystania przez Użytkownika z Wyniku analizy, Użytkownik niebędący Konsumentem ani Przedsiębiorcą na prawach konsumenta zobowiązuje się podjąć działania zmierzające do zwolnienia Operatora z odpowiedzialności, a jeżeli okaże się to prawnie niemożliwe — do naprawienia szkody poniesionej przez Operatora w zakresie dopuszczalnym przez prawo.
+4. Postanowienie ust. 3 nie dotyczy Konsumenta ani Przedsiębiorcy na prawach konsumenta.
 
 ## § 11. Prawo odstąpienia od Umowy
 
@@ -153,7 +155,7 @@ Obowiązuje od: 12.04.2026 r.
 1. Użytkownik może zgłosić reklamację dotyczącą funkcjonowania Platformy albo zgodności Usługi z Umową drogą elektroniczną na adres wskazany przez Operatora.
 2. Reklamacja powinna zawierać dane pozwalające na identyfikację Użytkownika, oznaczenie zamówienia oraz opis zastrzeżeń.
 3. Operator rozpatruje reklamację w rozsądnym terminie, nie dłuższym niż termin wymagany przez przepisy prawa.
-4. Zgłoszenie reklamacyjne nie może służyć do żądania osiągnięcia określonego wyniku sprawy, jeżeli Wynik analizy został sporządzony zgodnie z zakresem Usługi i charakterem informacyjnym określonym w Umowie.
+4. Samo to, że wynik sprawy różni się od oczekiwanego przez Użytkownika, nie jest niezgodnością Usługi z Umową, jeżeli Wynik analizy został sporządzony zgodnie z zakresem Usługi i charakterem informacyjnym określonym w Umowie. Nie wyłącza to uprawnień Konsumenta z tytułu niezgodności z umową.
 
 ## § 13. Siła wyższa
 

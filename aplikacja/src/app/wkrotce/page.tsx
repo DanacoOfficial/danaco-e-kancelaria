@@ -46,7 +46,7 @@ const initiatives: Initiative[] = [
   {
     id: "lexarena",
     icon: Gavel,
-    kicker: "Q3 2026 · closed beta Q2 2026",
+    kicker: "Wkrótce · closed beta dla listy oczekujących",
     name: "LexArena — Symulator Rozprawy AI",
     tagline: "Przećwicz rozprawę z AI-sędzią i AI-przeciwnikiem, zanim się odbędzie",
     description:
@@ -87,7 +87,7 @@ const initiatives: Initiative[] = [
   {
     id: "pro-bono",
     icon: Heart,
-    kicker: "Q2 2026",
+    kicker: "Wkrótce",
     name: "Pro Bono Layer",
     tagline: "Pierwsza pomoc prawna — bezpłatna dla osób w trudnej sytuacji",
     description:
@@ -107,7 +107,7 @@ const initiatives: Initiative[] = [
   {
     id: "biblioteka-precedensow",
     icon: Library,
-    kicker: "Q2 2026",
+    kicker: "Dostępne teraz",
     name: "Biblioteka Precedensów",
     tagline: "Strukturyzowana baza wiedzy prawnej — każdy wpis z sygnaturą",
     description:

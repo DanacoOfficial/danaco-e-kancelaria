@@ -117,7 +117,7 @@ const faqSchema = {
       name: "Ile wynoszą alimenty na dziecko?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Brak sztywnych widełek. Sąd ocenia uzasadnione potrzeby dziecka i możliwości zarobkowe rodzica (art. 135 KRO). Typowe kwoty: 500–2000 zł miesięcznie.",
+        text: "Brak sztywnych widełek. Sąd ocenia usprawiedliwione potrzeby uprawnionego oraz zarobkowe i majątkowe możliwości zobowiązanego (art. 135 § 1 KRO). Wysokość alimentów zależy od okoliczności konkretnej sprawy.",
       },
     },
     {
@@ -125,7 +125,7 @@ const faqSchema = {
       name: "Czy pozew o alimenty kosztuje?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Nie. Pozew dziecka o alimenty jest zwolniony z opłaty sądowej (art. 96 ust. 1 pkt 2 UKSC). Dorosły pozywający o alimenty od rodzica — opłata 5% wartości rocznego świadczenia.",
+        text: "Nie. Strona dochodząca roszczeń alimentacyjnych nie ma obowiązku uiszczenia kosztów sądowych (art. 96 ust. 1 pkt 2 UKSC) — dotyczy to zarówno pozwu składanego w imieniu dziecka, jak i pozwu osoby dorosłej.",
       },
     },
     {
@@ -133,7 +133,7 @@ const faqSchema = {
       name: "Co zrobić, gdy rodzic nie płaci alimentów?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Złóż wniosek do komornika. Jeśli egzekucja bezskuteczna — wystąp o świadczenie z Funduszu Alimentacyjnego (do 500 zł/mies). Niepłacenie alimentów to przestępstwo z art. 209 KK (do 2 lat więzienia).",
+        text: "Złóż wniosek do komornika. Jeśli egzekucja jest bezskuteczna — wystąp o świadczenie z Funduszu Alimentacyjnego (w wysokości bieżąco ustalonych alimentów, nie wyższej niż 1000 zł miesięcznie — art. 10 ust. 1 ustawy o pomocy osobom uprawnionym do alimentów). Uchylanie się od płacenia alimentów może być przestępstwem z art. 209 KK (do roku pozbawienia wolności, a gdy sprawca naraża uprawnionego na niemożność zaspokojenia podstawowych potrzeb życiowych — do 2 lat).",
       },
     },
   ],
@@ -330,8 +330,8 @@ export default function AlimentyJakUzyskacPage() {
                     Obowiązek alimentacyjny wynika z Kodeksu rodzinnego i
                     opiekuńczego (art. 128 i nast. KRO). Dotyczy krewnych w
                     linii prostej (rodzice – dzieci, dziadkowie –
-                    wnuki), małżonków oraz w wyjątkowych
-                    wypadkach rodzeństwa. Alimenty to nie „darowizna”
+                    wnuki), małżonków oraz — w dalszej kolejności —
+                    rodzeństwa. Alimenty to nie „darowizna”
                     — to ustawowo wymagalne świadczenie pieniężne.
                   </p>
 
@@ -339,23 +339,23 @@ export default function AlimentyJakUzyskacPage() {
                     {[
                       {
                         label: "Dziecko niepełnoletnie",
-                        desc: "Rodzice są zobowiązani do utrzymania dziecka do 18. roku życia — i dłużej, jeśli dziecko nie jest w stanie samodzielnie się utrzymać (np. kontynuuje edukację w liceum, studiach, szkole zawodowej)",
+                        desc: "Rodzice są zobowiązani do świadczeń alimentacyjnych względem dziecka, które nie jest jeszcze w stanie utrzymać się samodzielnie, chyba że dochody z majątku dziecka wystarczają na pokrycie kosztów jego utrzymania i wychowania (art. 133 § 1 KRO)",
                       },
                       {
                         label: "Dziecko pełnoletnie uczące się",
-                        desc: "Obowiązek trwa tak długo, jak długo dziecko czyni postępy w nauce i nie może samodzielnie się utrzymać — ale nie bez ograniczeń, jeśli dziecko zaniedbuje naukę",
+                        desc: "Obowiązek trwa, dopóki dziecko nie jest w stanie utrzymać się samodzielnie (np. w trakcie nauki) — rodzice mogą jednak uchylić się od świadczeń względem dziecka pełnoletniego, jeżeli są one połączone z nadmiernym dla nich uszczerbkiem lub jeżeli dziecko nie dokłada starań w celu uzyskania możności samodzielnego utrzymania się (art. 133 § 3 KRO)",
                       },
                       {
                         label: "Rodzic od dorosłego dziecka",
-                        desc: "Rodzic w niedostatku może żądać alimentów od dorosłego dziecka (art. 128 i art. 133 KRO) — gdy sam nie jest w stanie się utrzymać",
+                        desc: "Rodzic może żądać alimentów od dorosłego dziecka (art. 128 KRO), jeżeli znajduje się w niedostatku (art. 133 § 2 KRO)",
                       },
                       {
                         label: "Między małżonkami po rozwodzie",
-                        desc: "Po rozwodzie małżonek w niedostatku może żądać alimentów od byłego małżonka (art. 60 KRO); jeśli małżonek został uznany za wyłącznie winnego rozkładu pożycia — obowiązek jest rozszerzony",
+                        desc: "Po rozwodzie małżonek w niedostatku, który nie został uznany za wyłącznie winnego rozkładu pożycia, może żądać alimentów od byłego małżonka (art. 60 § 1 KRO); jeśli drugi małżonek został uznany za wyłącznie winnego, małżonek niewinny może żądać świadczeń także bez niedostatku, gdy rozwód istotnie pogarsza jego sytuację materialną (art. 60 § 2 KRO)",
                       },
                       {
                         label: "Rodzeństwo w wyjątkowych sytuacjach",
-                        desc: "Obowiązek alimentacyjny między rodzeństwem istnieje tylko wtedy, gdy osoba uprawniona jest w niedostatku, a zobowiązany możliwości zarobkowe i majątkowe pozwalają na wsparcie bez uszczerbku dla własnej rodziny",
+                        desc: "Obowiązek alimentacyjny między rodzeństwem powstaje w dalszej kolejności (art. 129 § 1 i art. 132 KRO) i tylko wtedy, gdy osoba uprawniona jest w niedostatku (art. 133 § 2 KRO); zobowiązany może uchylić się od świadczeń, jeżeli są one połączone z nadmiernym uszczerbkiem dla niego lub dla jego najbliższej rodziny (art. 134 KRO)",
                       },
                     ].map((item, i) => (
                       <div
@@ -394,12 +394,13 @@ export default function AlimentyJakUzyskacPage() {
                     style={{ color: "var(--color-text-secondary)" }}
                   >
                     Kluczowa zasada: obowiązek alimentacyjny rodziców
-                    wobec dzieci (art. 133 § 1 KRO) istnieje niezależnie
-                    od tego, czy rodzice pozostają w związku małżeńskim.
-                    Nie wygasa wskutek rozwodu, separacji ani pozbawienia
-                    władzy rodzicielskiej. Obydwoje rodziców odpowiada
-                    solidarnie za utrzymanie dziecka — proporcjonalnie do
-                    możliwości zarobkowych.
+                    wobec dzieci (art. 133 § 1 KRO) wynika z samego
+                    rodzicielstwa i nie jest uzależniony od tego, czy
+                    rodzice pozostają w związku małżeńskim — ustaje co do
+                    zasady dopiero wtedy, gdy dziecko jest w stanie
+                    utrzymać się samodzielnie. Oboje rodzice ponoszą go w
+                    częściach odpowiadających ich możliwościom zarobkowym
+                    i majątkowym (art. 129 § 2 KRO).
                   </p>
                 </section>
 
@@ -440,9 +441,9 @@ export default function AlimentyJakUzyskacPage() {
                       >
                         Ustawa nie określa „tabel” wysokości alimentów.
                         Sąd w każdej sprawie samodzielnie ocenia
-                        okoliczności na podstawie art. 135 KRO. Typowe kwoty
-                        w Polsce to 500–2000 zł miesięcznie na jedno
-                        dziecko.
+                        okoliczności na podstawie art. 135 § 1 KRO, a
+                        wysokość świadczenia zależy od konkretnej sytuacji
+                        uprawnionego i zobowiązanego.
                       </p>
                     </div>
                   </div>
@@ -467,7 +468,7 @@ export default function AlimentyJakUzyskacPage() {
                         className="font-semibold text-base mb-2"
                         style={{ color: "var(--color-text-primary)" }}
                       >
-                        1. Uzasadnione potrzeby uprawnionego
+                        1. Usprawiedliwione potrzeby uprawnionego
                       </p>
                       <p
                         className="text-sm leading-relaxed mb-2"
@@ -484,10 +485,11 @@ export default function AlimentyJakUzyskacPage() {
                         className="text-sm leading-relaxed"
                         style={{ color: "var(--color-text-secondary)" }}
                       >
-                        Dziecko ma prawo do życia na zbliżonej stopie co
-                        rodzic — jeśli rodzic jest dobrze sytuowany,
-                        potrzeby dziecka ocenia się szerzej, nie tylko
-                        minimalnie.
+                        Zakres świadczeń zależy zarówno od potrzeb
+                        uprawnionego, jak i od możliwości zobowiązanego
+                        (art. 135 § 1 KRO) — jeśli rodzic jest dobrze
+                        sytuowany, potrzeby dziecka mogą być oceniane
+                        szerzej, nie tylko minimalnie.
                       </p>
                     </div>
 
@@ -512,7 +514,12 @@ export default function AlimentyJakUzyskacPage() {
                         rodzic mógłby zarobić przy pełnym wykorzystaniu
                         swoich kwalifikacji i sił. Celowe rzucanie pracy lub
                         „optymalizacja podatkowa” zaniżająca dochody
-                        nie chroni przed obowiązkiem.
+                        nie chroni przed obowiązkiem. Zgodnie z art. 136 KRO
+                        sąd nie uwzględnia zmiany, jeśli w ciągu ostatnich
+                        trzech lat przed sądowym dochodzeniem alimentów
+                        zobowiązany bez ważnego powodu zrzekł się prawa
+                        majątkowego lub zatrudnienia albo zmienił je na
+                        mniej zyskowne.
                       </p>
                       <p
                         className="text-sm leading-relaxed"
@@ -541,11 +548,10 @@ export default function AlimentyJakUzyskacPage() {
                     className="text-base leading-relaxed"
                     style={{ color: "var(--color-text-secondary)" }}
                   >
-                    W praktyce orzeczniczej sądy najczęściej zasądzają
-                    kwoty w przedziale 500–2000 zł miesięcznie, przy
-                    czym w przypadku rodziców o wysokich dochodach lub
+                    W przypadku rodziców o wysokich dochodach lub
                     dzieci o szczególnych potrzebach (leczenie, rehabilitacja)
-                    kwoty mogą być znacznie wyższe.
+                    zasądzone kwoty mogą być znacznie wyższe — sąd ocenia
+                    każdą sprawę indywidualnie.
                   </p>
                 </section>
 
@@ -578,7 +584,7 @@ export default function AlimentyJakUzyskacPage() {
                         className="font-semibold text-sm mb-1"
                         style={{ color: "var(--color-text-primary)" }}
                       >
-                        Brak opłaty dla dziecka
+                        Brak opłaty od pozwu o alimenty
                       </p>
                       <p
                         className="text-sm leading-relaxed"
@@ -586,9 +592,10 @@ export default function AlimentyJakUzyskacPage() {
                       >
                         Zgodnie z art. 96 ust. 1 pkt 2 ustawy o kosztach
                         sądowych w sprawach cywilnych (UKSC), strona
-                        dochodząca roszczeń alimentacyjnych na rzecz
-                        dziecka jest zwolniona od kosztu sądowego. Pozew o
-                        alimenty dla dziecka nie wymaga żadnej opłaty.
+                        dochodząca roszczeń alimentacyjnych nie ma obowiązku
+                        uiszczenia kosztów sądowych (tak samo strona pozwana
+                        w sprawie o obniżenie alimentów). Pozew o alimenty
+                        nie wymaga wniesienia opłaty.
                       </p>
                     </div>
                   </div>
@@ -608,12 +615,12 @@ export default function AlimentyJakUzyskacPage() {
                       {
                         num: "03",
                         title: "Wybierz właściwy sąd",
-                        desc: "Właściwy jest Sąd Rejonowy miejsca zamieszkania osoby uprawnionej do alimentów (dziecka) — art. 32 KPC daje uprawnionemu wybór między sądem właściwości ogólnej pozwanego a sądem miejsca zamieszkania uprawnionego. W praktyce składa się pozew w sądzie najbliższym dziecku.",
+                        desc: "Sprawy o alimenty rozpoznaje sąd rejonowy (art. 16 KPC). Zgodnie z art. 32 KPC powództwo o roszczenie alimentacyjne można wytoczyć według miejsca zamieszkania osoby uprawnionej (dziecka) — uprawniony ma więc wybór między sądem właściwości ogólnej pozwanego (art. 27 § 1 KPC) a sądem swojego miejsca zamieszkania. W praktyce składa się pozew w sądzie najbliższym dziecku.",
                       },
                       {
                         num: "04",
                         title: "Wypełnij pozew",
-                        desc: "Pozew powinien zawierać: oznaczenie sądu, stron (małoletnie dziecko reprezentowane przez rodzica — przedstawiciela ustawowego), żądanie (petitum) z konkretną kwotą miesięcznych alimentów płatnych do rąk rodzica do 10. dnia każdego miesiąca z odsetkami ustawowymi za opóźnienie, wniosek o udzielenie zabezpieczenia (alimenty tymczasowe), uzasadnienie, listę załączników, podpis.",
+                        desc: "Pozew powinien zawierać: oznaczenie sądu, stron (małoletnie dziecko reprezentowane przez rodzica — przedstawiciela ustawowego; w pierwszym piśmie w sprawie także adresy stron oraz numer PESEL powoda będącego osobą fizyczną — art. 126 § 2 KPC), dokładnie określone żądanie (petitum) z konkretną kwotą miesięcznych alimentów płatnych do rąk rodzica w określonym terminie każdego miesiąca (np. do 10. dnia) z odsetkami ustawowymi za opóźnienie, wskazanie faktów, na których opierasz żądanie (uzasadnienie), informację, czy strony podjęły próbę mediacji lub innego pozasądowego sposobu rozwiązania sporu (art. 187 § 1 pkt 3 KPC), wniosek o udzielenie zabezpieczenia (alimenty tymczasowe), listę załączników, podpis.",
                       },
                       {
                         num: "05",
@@ -660,12 +667,15 @@ export default function AlimentyJakUzyskacPage() {
                     className="text-base leading-relaxed mt-6"
                     style={{ color: "var(--color-text-secondary)" }}
                   >
-                    Od momentu złożenia pozwu do pierwszej rozprawy
-                    zazwyczaj mija 2–4 miesiące. Sąd może udzielić
+                    Czas do pierwszej rozprawy zależy od obłożenia
+                    konkretnego sądu. Sąd może udzielić
                     zabezpieczenia (alimenty tymczasowe) już na wstępie
-                    sprawy — to ważne, jeśli dziecko potrzebuje
-                    środków natychmiast. Zabezpieczenie obowiązuje do
-                    prawomocnego zakończenia sprawy.
+                    sprawy — wystarczy uprawdopodobnienie roszczenia
+                    (art. 753 § 1 KPC), co jest ważne, jeśli dziecko
+                    potrzebuje środków natychmiast. Zabezpieczenie
+                    upada co do zasady po upływie dwóch miesięcy od
+                    uprawomocnienia się orzeczenia uwzględniającego
+                    roszczenie (art. 757 KPC).
                   </p>
                 </section>
 
@@ -814,12 +824,16 @@ export default function AlimentyJakUzyskacPage() {
                     className="text-base leading-relaxed"
                     style={{ color: "var(--color-text-secondary)" }}
                   >
-                    Pozew o podwyższenie lub obniżenie składa się w
-                    Sądzie Rejonowym miejsca zamieszkania uprawnionego.
-                    Warto okresowo (co 2–3 lata) wracać do wysokości
+                    Pozew o podwyższenie składa się w sądzie rejonowym
+                    według miejsca zamieszkania uprawnionego (art. 32 KPC);
+                    pozew o obniżenie — zgodnie z zasadą ogólną — w sądzie
+                    miejsca zamieszkania pozwanego, czyli uprawnionego
+                    (art. 27 § 1 KPC). Warto okresowo wracać do wysokości
                     alimentów — szczególnie przy inflacji i
-                    zmieniających się potrzebach dziecka. Sąd bada
-                    zmiany od ostatniego orzeczenia, a nie od początku.
+                    zmieniających się potrzebach dziecka. Podstawą żądania
+                    jest zmiana stosunków (art. 138 KRO), dlatego sąd ocenia
+                    zmiany, które nastąpiły od czasu poprzedniego orzeczenia
+                    lub umowy, a nie od początku.
                   </p>
                 </section>
 
@@ -858,23 +872,37 @@ export default function AlimentyJakUzyskacPage() {
                     className="text-base leading-relaxed mb-4"
                     style={{ color: "var(--color-text-secondary)" }}
                   >
-                    Wyrok alimentacyjny po uprawomocnieniu staje się tytułem
-                    egzekucyjnym. Aby rozpocząć egzekucję, złóż w
-                    sądzie wniosek o nadanie klauzuli wykonalności (w
-                    sprawach alimentacyjnych sąd często nadaje ją z
-                    urzędu). Z tytułem wykonawczym udajesz się do
-                    komornika sądowego właściwego dla miejsca
-                    zamieszkania dłużnika lub według wyboru wierzyciela.
+                    Wyrok alimentacyjny jest tytułem egzekucyjnym, gdy jest
+                    prawomocny albo podlega natychmiastowemu wykonaniu
+                    (art. 777 § 1 pkt 1 KPC). W sprawie o alimenty sąd z
+                    urzędu nadaje wyrokowi rygor natychmiastowej
+                    wykonalności co do rat płatnych po dniu wniesienia
+                    powództwa, a co do rat płatnych przed wniesieniem
+                    powództwa — za okres nie dłuższy niż trzy miesiące
+                    (art. 333 § 1 pkt 1 KPC). Aby rozpocząć egzekucję, złóż
+                    w sądzie wniosek o nadanie klauzuli wykonalności
+                    (art. 782 § 1 KPC). Z tytułem wykonawczym udajesz się do
+                    komornika sądowego właściwego według przepisów o
+                    egzekucji albo — w granicach określonych w ustawie o
+                    komornikach sądowych i egzekucji — wybranego przez
+                    wierzyciela (art. 759¹ KPC).
                   </p>
                   <p
                     className="text-base leading-relaxed mb-4"
                     style={{ color: "var(--color-text-secondary)" }}
                   >
-                    Komornik może zająć: wynagrodzenie za pracę (do 3/5
-                    wysokości w przypadku alimentów), rachunki bankowe,
-                    świadczenia ZUS, zwrot podatku, ruchomości, a w
-                    ostateczności nieruchomości. Alimenty mają wyższą
-                    kategorię uprzywilejowania niż zwykłe długi.
+                    Komornik może zająć m.in.: wynagrodzenie za pracę (w
+                    egzekucji alimentów do trzech piątych wynagrodzenia, po
+                    odliczeniu składek na ubezpieczenia społeczne, zaliczki
+                    na podatek dochodowy i wpłat do pracowniczego planu
+                    kapitałowego — art. 87 § 1 i § 3 pkt 1 Kodeksu pracy),
+                    rachunki bankowe, świadczenia ZUS (w granicach
+                    określonych w przepisach o egzekucji), zwrot podatku,
+                    ruchomości, a na wniosek wierzyciela także nieruchomości
+                    (art. 799 § 1 KPC). Należności alimentacyjne wymagalne
+                    zaspokaja się z kwoty uzyskanej z egzekucji w kolejności
+                    drugiej, zaraz po kosztach egzekucyjnych
+                    (art. 1025 § 1 KPC).
                   </p>
 
                   <h3
@@ -903,18 +931,18 @@ export default function AlimentyJakUzyskacPage() {
                         className="font-semibold text-sm mb-1"
                         style={{ color: "var(--color-text-primary)" }}
                       >
-                        Świadczenie z FA — do 500 zł/mies
+                        Świadczenie z FA — do 1000 zł/mies
                       </p>
                       <p
                         className="text-sm leading-relaxed"
                         style={{ color: "var(--color-text-secondary)" }}
                       >
-                        Podstawa prawna: art. 2 ust. 2 ustawy z 7 września
+                        Podstawa prawna: art. 9 i art. 10 ustawy z 7 września
                         2007 r. o pomocy osobom uprawnionym do alimentów
                         (UoPoUA). Jeśli egzekucja komornicza jest bezskuteczna,
-                        Fundusz Alimentacyjny wypłaca świadczenie w kwocie
-                        zasądzonych alimentów, nie większej niż 500
-                        zł miesięcznie.
+                        Fundusz Alimentacyjny wypłaca świadczenie w wysokości
+                        bieżąco ustalonych alimentów, nie wyższej niż 1000
+                        zł miesięcznie (art. 10 ust. 1).
                       </p>
                     </div>
                   </div>
@@ -923,34 +951,49 @@ export default function AlimentyJakUzyskacPage() {
                     style={{ color: "var(--color-text-secondary)" }}
                   >
                     Warunki otrzymania świadczenia z Funduszu Alimentacyjnego:
-                    bezskuteczna egzekucja w ciągu ostatnich 2 miesięcy
-                    (zaświadczenie od komornika), kryterium dochodowe
-                    (do 30 września 2026 r. — 1209 zł netto na osobę
-                    w rodzinie; od 1 października 2026 r. — 1665 zł; jeśli
-                    przekroczysz próg — stosuje się zasadę „złotówka za
-                    złotówkę”), wiek dziecka do 18 lat lub do 25 lat
-                    w przypadku nauki, bez ograniczeń wieku w przypadku
-                    orzeczenia niepełnosprawności.
+                    bezskuteczność egzekucji, czyli egzekucja, w wyniku której
+                    w okresie ostatnich dwóch miesięcy nie wyegzekwowano pełnej
+                    należności z tytułu zaległych i bieżących zobowiązań
+                    alimentacyjnych (art. 2 pkt 2 ustawy; zaświadczenie
+                    organu prowadzącego egzekucję), kryterium dochodowe
+                    (dochód rodziny w przeliczeniu na osobę nie może
+                    przekraczać kwoty określonej w art. 9 ust. 2 ustawy; jeśli
+                    próg zostanie przekroczony o kwotę nie wyższą niż kwota
+                    świadczenia — stosuje się zasadę „złotówka za
+                    złotówkę”, art. 9 ust. 2a), wiek osoby uprawnionej do
+                    18 lat albo do 25 lat, jeżeli uczy się w szkole lub
+                    szkole wyższej, a w przypadku orzeczenia o znacznym
+                    stopniu niepełnosprawności — bez ograniczenia wieku
+                    (art. 9 ust. 1).
                   </p>
                   <p
                     className="text-sm leading-relaxed mb-4"
                     style={{ color: "var(--color-text-muted)" }}
                   >
-                    Progi kwotowe świadczenia i kryterium dochodowego są waloryzowane
-                    i mogą się zmienić w trakcie roku — przed złożeniem wniosku sprawdź
-                    aktualną wysokość na stronie organu wypłacającego lub w ośrodku pomocy
-                    społecznej właściwym dla miejsca zamieszkania.
+                    Kwota kryterium dochodowego podlega waloryzacji co 3 lata
+                    od 1 października, a jej aktualną wysokość ogłasza w
+                    obwieszczeniu minister właściwy do spraw rodziny (art. 9
+                    ust. 2c–2f ustawy) — przed złożeniem wniosku sprawdź
+                    aktualne obwieszczenie oraz aktualną wysokość świadczenia
+                    w urzędzie gminy lub miasta właściwym dla miejsca
+                    zamieszkania osoby uprawnionej.
                   </p>
                   <p
                     className="text-base leading-relaxed mb-4"
                     style={{ color: "var(--color-text-secondary)" }}
                   >
-                    Wniosek o świadczenie składasz w gminie miejsca
-                    zamieszkania (Ośrodek Pomocy Społecznej, wydział
-                    świadczeń rodzinnych) lub elektronicznie przez portal
-                    Emp@tia. Do wniosku dołączasz tytuł wykonawczy,
-                    zaświadczenie o bezskuteczności egzekucji i oświadczenie
-                    o dochodach.
+                    Wniosek o świadczenie składasz w urzędzie gminy lub
+                    miasta właściwym ze względu na miejsce zamieszkania osoby
+                    uprawnionej (art. 15 ust. 2 ustawy) albo drogą
+                    elektroniczną przez system teleinformatyczny udostępniony
+                    przez ministra właściwego do spraw rodziny (art. 15
+                    ust. 3a i 11). Do wniosku dołączasz m.in. odpis
+                    podlegającego wykonaniu orzeczenia sądu zasądzającego
+                    alimenty, zaświadczenie organu prowadzącego egzekucję o
+                    jej bezskuteczności (jeśli go nie złożysz, organ właściwy
+                    wierzyciela sam wystąpi o nie do komornika) oraz
+                    zaświadczenia lub oświadczenia o dochodach członków
+                    rodziny (art. 15 ust. 4 i 5).
                   </p>
 
                   <h3
@@ -966,13 +1009,15 @@ export default function AlimentyJakUzyskacPage() {
                     className="text-base leading-relaxed mb-4"
                     style={{ color: "var(--color-text-secondary)" }}
                   >
-                    Uporczywe uchylanie się od wykonania obowiązku
-                    alimentacyjnego jest przestępstwem z art. 209 Kodeksu
-                    karnego. Łączna wysokość powstałych zaległości
-                    musi stanowić równowartość co najmniej 3 świadczeń
-                    okresowych (czyli trzy miesiące niepłacenia) lub
-                    opóźnienie musi wynosić co najmniej 3 miesiące w
-                    przypadku świadczenia innego niż okresowe.
+                    Uchylanie się od wykonania obowiązku alimentacyjnego
+                    określonego co do wysokości orzeczeniem sądowym, ugodą
+                    zawartą przed sądem albo innym organem albo inną umową
+                    jest przestępstwem z art. 209 Kodeksu karnego. Łączna
+                    wysokość powstałych zaległości musi stanowić
+                    równowartość co najmniej 3 świadczeń okresowych (przy
+                    alimentach płatnych co miesiąc — trzech rat) albo
+                    opóźnienie zaległego świadczenia innego niż okresowe
+                    musi wynosić co najmniej 3 miesiące.
                   </p>
                   <div className="space-y-3 mb-4">
                     <div
@@ -1015,7 +1060,8 @@ export default function AlimentyJakUzyskacPage() {
                       >
                         Jeśli sprawca naraża uprawnionego na niemożność
                         zaspokojenia podstawowych potrzeb życiowych —
-                        pozbawienie wolności do 2 lat.
+                        grzywna, ograniczenie wolności albo pozbawienie
+                        wolności do 2 lat.
                       </p>
                     </div>
                   </div>
@@ -1024,10 +1070,11 @@ export default function AlimentyJakUzyskacPage() {
                     style={{ color: "var(--color-text-secondary)" }}
                   >
                     Ściganie przestępstwa odbywa się na wniosek
-                    pokrzywdzonego, organu pomocy społecznej lub podmiotu
-                    podejmującego działania wobec dłużnika alimentacyjnego.
-                    Jeżeli pokrzywdzonemu przyznano świadczenie z FA —
-                    ściganie następuje z urzędu.
+                    pokrzywdzonego, organu pomocy społecznej lub organu
+                    podejmującego działania wobec dłużnika alimentacyjnego
+                    (art. 209 § 2 KK). Jeżeli pokrzywdzonemu przyznano
+                    świadczenie z FA lub odpowiednie świadczenia rodzinne —
+                    ściganie następuje z urzędu (art. 209 § 3 KK).
                   </p>
                 </section>
 

@@ -35,7 +35,7 @@ export const legalPanels: LegalPanel[] = [
   { id: "faq-b2b-bezpieczenstwo", label: "Bezpieczeństwo", group: "faq-b2b" },
   { id: "faq-b2b-cennik", label: "Cennik i wdrożenie", group: "faq-b2b" },
   { id: "szyfrowanie", label: "Szyfrowanie", group: "info" },
-  { id: "serwery", label: "Serwery w UE", group: "info" },
+  { id: "serwery", label: "Lokalizacja danych", group: "info" },
   { id: "kontakt", label: "Kontakt", group: "info" },
   { id: "dla-kancelarii", label: "Dla kancelarii", group: "info" },
   { id: "kariera", label: "Kariera", group: "info" },

@@ -1,5 +1,5 @@
 # POLITYKA REKLAMACJI I ZASADY ROZPATRYWANIA ZGŁOSZEŃ
-Obowiązuje od: 12.04.2026 r.
+Obowiązuje od: 08.10.2026 r.
 
 ## § 1. Postanowienia ogólne
 
@@ -66,13 +66,14 @@ Obowiązuje od: 12.04.2026 r.
 
 ## § 7. Ograniczenia przedmiotowe reklamacji
 
-1. Reklamacja nie może skutecznie opierać się wyłącznie na niezadowoleniu Użytkownika z treści oceny, wniosków albo rekomendacji zawartych w Wyniku, jeżeli usługa została wykonana zgodnie z jej charakterem, zakresem zamówienia oraz dokumentacją kontraktową.
-2. Z uwagi na informacyjny i analityczny charakter usługi, reklamacja nie może opierać się wyłącznie na tym, że:
+1. Samo niezadowolenie Użytkownika z treści oceny, wniosków albo rekomendacji zawartych w Wyniku nie jest niezgodnością usługi z umową, jeżeli usługa została wykonana zgodnie z jej charakterem, zakresem zamówienia oraz dokumentacją kontraktową.
+2. Z uwagi na informacyjny i analityczny charakter usługi niezgodności z umową nie stanowi samo to, że:
    - a) Użytkownik oczekiwał innego wyniku sprawy;  
    - b) sąd, organ albo inny podmiot przyjął odmienną ocenę;  
    - c) po sporządzeniu treści cyfrowej zmianie uległ stan prawny, orzeczniczy albo faktyczny;  
    - d) Użytkownik nie skonsultował otrzymanego wyniku z profesjonalnym pełnomocnikiem mimo takiej rekomendacji.
-3. Reklamacja może być natomiast zasadna w szczególności w razie:
+3. Postanowienia ust. 1 i 2 nie wyłączają ani nie ograniczają uprawnień Konsumenta z tytułu niezgodności z umową ani innych uprawnień wynikających z przepisów bezwzględnie obowiązujących.
+4. Reklamacja może być natomiast zasadna w szczególności w razie:
    - a) niedostarczenia zamówionej treści cyfrowej;  
    - b) oczywistego błędu technicznego uniemożliwiającego korzystanie z pliku;  
    - c) wadliwości pliku polegającej na jego uszkodzeniu albo nieotwieraniu się;  

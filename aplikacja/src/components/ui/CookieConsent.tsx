@@ -12,17 +12,12 @@ export default function CookieConsent() {
   const [showSettings, setShowSettings] = useState(false);
   const [analytics, setAnalytics] = useState(false);
 
-  // Przycisk „Ustawienia cookies” w stopce: usuwa zapisany wybór i pokazuje pasek od nowa.
+  // Przycisk „Ustawienia cookies” w stopce (otworzUstawieniaCookies usuwa zapisany wybór): pasek od nowa.
   useEffect(() => {
     const otworz = () => {
-      document.cookie = `${CIASTKO_ZGODY}=; path=/; max-age=0; SameSite=Lax`;
-      document.documentElement.removeAttribute("data-zgoda");
       setAnalytics(false);
       setShowSettings(true);
       setVisible(true);
-      try {
-        window.dispatchEvent(new CustomEvent(ZDARZENIE_ZGODY, { detail: { value: "none" } }));
-      } catch { /* ignore */ }
     };
     window.addEventListener(ZDARZENIE_USTAWIEN_ZGODY, otworz);
     return () => window.removeEventListener(ZDARZENIE_USTAWIEN_ZGODY, otworz);

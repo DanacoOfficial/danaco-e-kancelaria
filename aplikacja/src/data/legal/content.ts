@@ -1,7 +1,7 @@
 // Auto-generated from markdown sources
 export const legalContent: Record<string, string> = {
   "analiza": `# ANALIZA
-Obowiązuje od: 12.04.2026 r.
+Obowiązuje od: 08.10.2026 r.
 
 ## Czym jest analiza
 
@@ -23,7 +23,7 @@ Analiza nie stanowi zastępstwa procesowego, reprezentacji ani gwarancji określ
 
 ## Forma dostarczenia
 
-Analiza jest dostarczana jako treść cyfrowa, co do zasady w formacie PDF i DOCX.
+Analiza jest dostarczana jako treść cyfrowa, w formacie PDF.
 
 ## Charakter usługi
 
@@ -31,21 +31,20 @@ Usługa ma charakter informacyjny, analityczny i pomocniczy. Przy podejmowaniu i
 `,
 
   "cennik": `# CENNIK
-Obowiązuje od: 12.04.2026 r.
+Obowiązuje od: 08.10.2026 r.
 
-## Cena podstawowa
+## Ceny pakietów
 
-Cena podstawowa Usługi wynosi **149 zł brutto** za analizę jednego dokumentu do **8 stron**.
+Ceny Usług są cenami brutto i mają charakter ryczałtowy: cena wybranego pakietu obejmuje opracowanie Materiałów mieszczących się w limicie stron i rozmiaru przewidzianym dla tego pakietu. Najtańszy pakiet kosztuje **149 zł brutto**. Aktualny wykaz pakietów, dodatków (w szczególności Lex Boost i Lex Boost+) oraz konsultacji eksperckiej znajduje się na stronie Cennik.
 
-## Zasady liczenia dokumentów
+## Limity dokumentów
 
-1. Dokument do 8 stron traktowany jest jako jeden dokument.
-2. Dokument przekraczający 8 stron może zostać rozliczony jako odpowiednia wielokrotność dokumentu podstawowego.
-3. Każdy kolejny dokument w ramach jednego zgłoszenia może podlegać dodatkowej opłacie zgodnie z zasadami wskazanymi na Platformie, w tym **+50% ceny bazowej**, jeżeli taka zasada została zastosowana.
+1. Limit liczby stron i rozmiaru Dokumentów zależy od wybranego pakietu i jest podany w cenniku oraz w formularzu zgłoszenia przed płatnością.
+2. Dokumenty przekraczające limit pakietu mogą zostać uwzględnione tylko w części mieszczącej się w limicie albo wymagać wyboru pakietu o wyższym limicie.
 
 ## Cena końcowa
 
-Ostateczna cena zamówienia jest prezentowana przed dokonaniem płatności. Cena zależy w szczególności od liczby dokumentów, ich objętości oraz zakresu wybranej usługi, jeżeli Platforma przewiduje kilka wariantów.
+Ostateczna cena zamówienia jest prezentowana w koszyku przed dokonaniem płatności. Cena zależy od wybranego pakietu oraz dodatków.
 
 ## Płatności
 
@@ -117,7 +116,7 @@ Obowiązuje od: 08.10.2026 r.
 1. Cookies funkcjonalne, analityczne, statystyczne lub marketingowe mogą być stosowane wyłącznie w zakresie zgodnym z obowiązującymi przepisami prawa.
 2. Jeżeli przepisy prawa wymagają uzyskania zgody na stosowanie danej kategorii cookies, Operator korzysta z takich plików dopiero po uzyskaniu zgody użytkownika.
 3. Brak wyrażenia zgody na cookies inne niż niezbędne nie powinien uniemożliwiać korzystania z podstawowych funkcji Platformy, z zastrzeżeniem że niektóre funkcje dodatkowe mogą działać w sposób ograniczony.
-4. Użytkownik może w każdej chwili zmienić swoje preferencje dotyczące cookies, w szczególności za pomocą paska zgody wyświetlanego na Platformie (wybór zapisywany jest w pliku \`cookie_consent\` na 12 miesięcy; pasek wyświetla się ponownie po wybraniu przycisku „Ustawienia cookies” w stopce Platformy) albo za pomocą ustawień przeglądarki internetowej.
+4. Użytkownik może w każdej chwili zmienić lub wycofać zgodę na cookies, wybierając link „Ustawienia cookies” w stopce każdej strony: usuwa on zapisany wybór i ponownie wyświetla pasek zgody (wybór zapisywany jest w pliku \`cookie_consent\` na 12 miesięcy). Zgodę można także wycofać za pomocą ustawień przeglądarki internetowej.
 5. Po wyrażeniu zgody na cookies analityczne Platforma zapisuje własne zdarzenia statystyczne formularza zgłoszenia w bazie Operatora w Cloudflare, bez adresu e-mail i treści zgłoszenia, z losowym identyfikatorem w pamięci sesji przeglądarki (sessionStorage), usuwanym po zamknięciu karty.
 6. Po wyrażeniu zgody na cookies analityczne Platforma mierzy ponadto czas, przez który podstrona była widoczna w oknie przeglądarki, stopień jej przewinięcia i przedział szerokości okna. Pomiar nie używa plików cookies, localStorage ani sessionStorage, nie nadaje identyfikatorów łączących kolejne odsłony, pomija podstrony prywatne oraz przeglądarki wysyłające sygnał Global Privacy Control albo Do Not Track, a jego dane są przechowywane 12 miesięcy. Szczegóły opisuje Polityka prywatności (§ 13 ust. 10).
 
@@ -135,7 +134,7 @@ Obowiązuje od: 08.10.2026 r.
 ## § 8. Zarządzanie cookies
 
 1. Użytkownik może zarządzać plikami cookies na kilka sposobów:
-   - a) poprzez ustawienia banera lub panelu zarządzania zgodami dostępnego na Platformie, jeżeli taki mechanizm został wdrożony;
+   - a) poprzez pasek zgody oraz link „Ustawienia cookies” w stopce Platformy;
    - b) poprzez ustawienia swojej przeglądarki internetowej;
    - c) poprzez usunięcie zapisanych cookies z urządzenia końcowego.
 2. Większość przeglądarek internetowych domyślnie dopuszcza zapisywanie cookies na urządzeniu końcowym użytkownika, jednak użytkownik może zmienić te ustawienia w dowolnym momencie.
@@ -148,6 +147,10 @@ Obowiązuje od: 08.10.2026 r.
 2. Cookies sesyjne są co do zasady usuwane po zakończeniu sesji przeglądarki.
 3. Cookies trwałe pozostają na urządzeniu użytkownika przez okres wskazany w parametrach danego pliku albo do momentu ich usunięcia przez użytkownika. Plik \`cookie_consent\` zapamiętujący wybór w pasku zgody jest przechowywany 12 miesięcy.
 4. Szczegółowy okres przechowywania poszczególnych cookies może wynikać z konfiguracji technicznej Platformy albo z polityk dostawców zewnętrznych narzędzi.
+5. Platforma stosuje następujące pliki cookies:
+   - a) \`cookie_consent\` — własny, trwały (12 miesięcy); zapamiętuje wybór użytkownika w pasku zgody;
+   - b) \`ek_session\` — własny, niezbędny, HttpOnly i Secure (7 dni); utrzymuje sesję zalogowanego użytkownika.
+6. Poza plikami cookies Platforma korzysta z pamięci przeglądarki: sessionStorage (stan formularza zgłoszenia, odsyłacz dostępu do wyniku, a po zgodzie analitycznej losowy identyfikator pomiaru — do zamknięcia karty lub, dla stanu formularza, do 24 godzin) oraz localStorage (podręczna kopia danych sprawy na urządzeniu użytkownika).
 
 ## § 10. Dane osobowe a cookies
 
@@ -193,7 +196,7 @@ Zakres współpracy z kancelariami powinien być każdorazowo określony indywid
 
 ### Co dokładnie dostaję w wyniku analizy?
 
-Cztery elementy. Po pierwsze: analiza prawna Twojej sprawy — co się dzieje, jakie przepisy mają zastosowanie, jakie masz prawa. Po drugie: strategia działania — co zrobić, w jakiej kolejności, do kiedy. Po trzecie: gotowe pismo procesowe w formacie PDF — z nagłówkiem, petitum (czyli tym, o co wnosisz) i uzasadnieniem, gotowe do złożenia w sądzie lub wysłania. Po czwarte: powołanie na konkretne przepisy i orzecznictwo — każde twierdzenie poparte artykułem ustawy lub wyrokiem sądu.
+Cztery elementy. Po pierwsze: analiza prawna Twojej sprawy — co się dzieje, jakie przepisy mają zastosowanie, jakie masz prawa. Po drugie: strategia działania — co zrobić, w jakiej kolejności, do kiedy. Po trzecie (w pakietach obejmujących pismo): projekt pisma procesowego w formacie PDF — z nagłówkiem, petitum (czyli tym, o co wnosisz) i uzasadnieniem, do sprawdzenia, uzupełnienia i złożenia w sądzie lub wysłania. Po czwarte: powołanie na konkretne przepisy i orzecznictwo — każde twierdzenie poparte artykułem ustawy lub wyrokiem sądu.
 
 ### Jak szybko dostanę wynik?
 
@@ -201,11 +204,11 @@ W ciągu godziny od płatności. Przy prostszych sprawach — zazwyczaj w kilkan
 
 ### W jakim formacie dostanę wynik?
 
-Na Twój email trafia podsumowanie analizy z kluczowymi wnioskami. Pod linkiem w mailu — pełny raport. Gotowe pismo procesowe dostępne do pobrania w formacie PDF (gotowe do wydruku i złożenia). Link aktywny przez 30 dni.
+Na Twój email trafia wiadomość z linkiem do wyniku. Pod linkiem znajdziesz pełny raport do pobrania w formacie PDF, a w pakietach z pismem — także projekt pisma procesowego w formacie PDF (do wydruku). Wynik jest dostępny również po zalogowaniu na konto powiązane z adresem zamówienia.
 
 ### Czy pismo jest gotowe do złożenia w sądzie?
 
-Tak. Pismo zawiera prawidłowy nagłówek (oznaczenie sądu, sygnaturę, strony), petitum (to, o co wnosisz), uzasadnienie z powołaniem na przepisy i orzecznictwo, oraz listę załączników. Musisz je wydrukować, podpisać i złożyć — osobiście w biurze podawczym sądu lub wysłać pocztą (listem poleconym, koniecznie za potwierdzeniem nadania).
+Projekt pisma zawiera nagłówek (oznaczenie sądu, sygnaturę, strony), petitum (to, o co wnosisz), uzasadnienie z powołaniem na przepisy i orzecznictwo, oraz listę załączników. Przed złożeniem sprawdź je i uzupełnij; musisz je wydrukować, podpisać i złożyć — osobiście w biurze podawczym sądu lub wysłać pocztą (listem poleconym, koniecznie za potwierdzeniem nadania).
 
 ### Czy mogę edytować pismo które dostaję?
 
@@ -217,7 +220,7 @@ Analiza powołuje się na aktualne orzecznictwo Sądu Najwyższego, sądów apel
 
 ### Czy mogę dopytać o wynik?
 
-Tak. Masz 3 pytania w cenie. Odpowiedz na email z wynikiem analizy — odpowiemy na wszystko co jest niejasne. Możesz pytać o znaczenie terminów, o kolejne kroki, o to czego się spodziewać w sądzie.
+Tak. Asystent na stronie pomoże zrozumieć znaczenie terminów i kolejne kroki, a wątpliwości co do treści wyniku możesz zgłosić na support@e-kancelaria.app. Do indywidualnej oceny Twojej sprawy służy Konsultacja ekspercka.
 
 ### Co jeśli analiza wykaże, że nie mam szans?
 
@@ -229,15 +232,15 @@ Jeśli masz termin procesowy (np. 14 dni na sprzeciw od nakazu zapłaty), analiz
 
 ### Czy analiza uwzględnia najnowsze zmiany w prawie?
 
-Tak. Silnik analizujący Twoją sprawę korzysta z aktualnych przepisów i orzecznictwa, włącznie z nowelizacjami. Jeśli przepis zmienił się w sposób istotny dla Twojej sprawy — zwrócimy na to uwagę.
+Analiza opiera się na przepisach i orzecznictwie z bazy Danaco LEX i odzwierciedla stan prawny na dzień jej sporządzenia. Jeśli przepis zmienił się w sposób istotny dla Twojej sprawy, a system o tym wie — zwraca na to uwagę.
 
 ### Jak długo mam dostęp do wyników?
 
-Link do pełnego raportu i pism jest aktywny przez 30 dni od daty dostarczenia. Pobierz pliki i zapisz je u siebie — po 30 dniach link wygasa.
+Dostęp do wyniku masz przez odsyłacz z e-maila oraz po zalogowaniu na konto powiązane z adresem zamówienia. Pobierz pliki PDF i zapisz je u siebie — to Twoja kopia robocza do sprawy.
 
 ### Czy mogę użyć analizy jako dowodu w sądzie?
 
-Analiza e-Kancelarii to opracowanie pomocnicze — pomaga Ci zrozumieć sytuację i przygotować argumenty. Nie jest opinią biegłego sądowego i nie powinna być składana jako dowód. Natomiast gotowe pismo procesowe które dostajesz — to jest dokument do złożenia w sądzie.
+Analiza e-Kancelarii to opracowanie pomocnicze — pomaga Ci zrozumieć sytuację i przygotować argumenty. Nie jest opinią biegłego sądowego i nie powinna być składana jako dowód. Natomiast projekt pisma procesowego, który dostajesz w pakietach z pismem, możesz po sprawdzeniu, uzupełnieniu i podpisaniu złożyć w sądzie.
 
 ### Co jeśli nie dostanę emaila z wynikiem?
 
@@ -256,15 +259,15 @@ Absolutnie nie. Izolacja danych między kancelariami jest fundamentalną zasadą
 
 ### Czy moje dane są używane do trenowania AI?
 
-Nie. Dane Twojej kancelarii — akta, dokumenty, pisma, korespondencja — nie są w żadnym wypadku wykorzystywane do trenowania, uczenia ani ulepszania modelu AI. Model jest trenowany na osobnym, dedykowanym zbiorze danych. To zasada nieprzekraczalna.
+Danaco nie wykorzystuje danych Twojej kancelarii — akt, dokumentów, pism, korespondencji — do trenowania własnych modeli ani baz wiedzy. Treść sprawy jest przekazywana do modelu Claude (Anthropic) wyłącznie w celu wykonania analizy; zasady przetwarzania przez dostawcę określają warunki jego usługi i umowa powierzenia przetwarzania danych.
 
-### Kto ma dostęp do klucza API modelu AI?
+### Kto ma dostęp do modelu AI?
 
-Klucz dostępu do modelu AI znajduje się wyłącznie na serwerze backendowym. Nigdy w kodzie frontendu. Nigdy w odpowiedziach API. Nigdy w logach. Żaden użytkownik platformy — nawet administrator kancelarii — nie ma bezpośredniego dostępu do modelu.
+Dane uwierzytelniające do modelu AI znajdują się wyłącznie na serwerze backendowym. Nigdy w kodzie frontendu. Nigdy w odpowiedziach API. Nigdy w logach. Żaden użytkownik platformy — nawet administrator kancelarii — nie ma bezpośredniego dostępu do modelu.
 
 ### Czy platforma spełnia wymogi RODO?
 
-Tak. Wszystkie dane przetwarzane wyłącznie w UE. Izolacja danych między organizacjami. Szyfrowanie w transmisji i at rest. Prawo do usunięcia danych. Minimalizacja przetwarzania — zbieramy tylko to co niezbędne do działania platformy. Szczegóły w umowie powierzenia przetwarzania danych.
+Tak. Zaplecze platformy działa w UE; treść sprawy trafia do dostawcy modelu AI (Anthropic, USA) zgodnie z umową powierzenia. Izolacja danych między organizacjami. Szyfrowanie w transmisji i at rest. Prawo do usunięcia danych. Minimalizacja przetwarzania — zbieramy tylko to co niezbędne do działania platformy. Szczegóły w umowie powierzenia przetwarzania danych.
 
 ### Czy mogę poprosić o usunięcie wszystkich danych?
 
@@ -280,7 +283,7 @@ Infrastruktura opiera się na własnych serwerach Danaco oraz na Cloudflare (baz
 
 ### Co się stanie jeśli serwer padnie?
 
-Usługi wznawiane są automatycznie przez nadzór systemowy, a dokumenty w Cloudflare R2 mają wbudowaną replikację. Baza objęta jest codzienną kopią zapasową poza Cloudflare.
+Usługi wznawiane są automatycznie przez nadzór systemowy, a dokumenty w Cloudflare R2 mają wbudowaną replikację.
 
 ### Czy mogę eksportować swoje dane z platformy?
 
@@ -346,7 +349,7 @@ To automatyczna analiza sprawy w siedmiu warstwach — od kwestii formalnych (do
 
 ### Na jakim modelu AI opiera się platforma?
 
-Danaco Core korzysta z własnego modelu Qwen 2.5 72B z dedykowanym fine-tuningiem na prawie polskim. To nie jest „nakładka na GPT” — to model trenowany specjalnie pod rozumowanie prawnicze, hostowany na własnych serwerach GPU w Europie. Jeden model obsługuje wszystkie funkcje platformy.
+Analizy wykonuje model językowy Claude (Anthropic), uruchamiany na serwerze Danaco i korzystający z własnej bazy przepisów i orzecznictwa Danaco LEX. Danaco nie trenuje własnego modelu językowego. Zasady przetwarzania danych przez dostawcę modelu opisuje Polityka prywatności oraz umowa powierzenia przetwarzania danych.
 
 ### Czy mogę zaufać wynikom AI?
 
@@ -534,27 +537,27 @@ Danaco Core to aplikacja webowa — działa w przeglądarce na komputerze, lapto
 
 ### Czy moje dokumenty są bezpieczne?
 
-Tak. Dokumenty są szyfrowane i przechowywane wyłącznie na serwerach w Unii Europejskiej. Nikt poza systemem analizującym Twoją sprawę nie ma do nich dostępu. Nie udostępniamy dokumentów osobom trzecim.
+Dbamy o ich bezpieczeństwo: połączenie z serwisem jest szyfrowane (TLS 1.3), a zgłoszenia i pliki w usługach Cloudflare są szyfrowane w spoczynku (AES-256). Aplikacja i serwer analizy działają na serwerach w Unii Europejskiej. Dokumentów nie sprzedajemy i nie udostępniamy osobom trzecim, poza dostawcami niezbędnymi do wykonania usługi, wymienionymi w Polityce prywatności (§ 14).
 
 ### Czy moje dane są używane do trenowania AI?
 
-Nie. Twoje dokumenty i opis sprawy służą wyłącznie do przeprowadzenia zamówionej analizy. Nie są wykorzystywane do trenowania, uczenia ani ulepszania modeli AI. To nieprzekraczalna zasada.
+Nie wykorzystujemy Twoich dokumentów ani opisu sprawy do trenowania własnych modeli ani baz wiedzy. Do przygotowania analizy treść zgłoszenia jest przekazywana do modelu językowego Claude (Anthropic PBC, USA) przez program Claude Code uruchamiany na naszym serwerze, w ramach subskrypcji Claude, bez korzystania z interfejsu API. Zasady przetwarzania danych przez dostawcę wynikają z warunków jego usługi — opisuje je Polityka prywatności (§ 14).
 
 ### Gdzie przechowywane są moje dane?
 
-Na serwerach w Unii Europejskiej (Frankfurt, Niemcy). Spełniamy wymogi RODO (Rozporządzenie o Ochronie Danych Osobowych — europejski standard ochrony danych). Żadne dane nie są przetwarzane ani przechowywane poza UE.
+Aplikacja, serwer analizy i baza przepisów działają na serwerach OVH SAS we Francji (UE). Zgłoszenia i załączniki przechowujemy w usługach Cloudflare (baza w regionie europejskim, lokalizację plików wyznacza dostawca). Poza UE trafia treść przekazywana modelowi Claude (Anthropic, USA) oraz dane przetwarzane przy wysyłce wiadomości e-mail (Resend, USA); płatności obsługuje Stripe. Szczegóły w Polityce prywatności i Klauzuli RODO.
 
 ### Jak długo przechowujecie moje dokumenty?
 
-Dokumenty przechowujemy przez 30 dni od dostarczenia analizy — tyle ile trwa dostęp do linku z wynikami. Po tym czasie są automatycznie usuwane. Możesz poprosić o wcześniejsze usunięcie w każdej chwili.
+Dokumenty i opis sprawy przechowujemy przez okres niezbędny do wykonania umowy, obsługi reklamacji i obrony przed roszczeniami; okresy dla poszczególnych rodzajów danych opisuje Polityka prywatności (§ 9). Możesz usunąć konto wraz z danymi w panelu albo poprosić o usunięcie e-mailem w każdej chwili.
 
 ### Czy mogę poprosić o usunięcie moich danych?
 
-Tak. W każdej chwili możesz napisać do nas z prośbą o usunięcie wszystkich Twoich danych — dokumentów, opisu sprawy, adresu email. Zrealizujemy to niezwłocznie. To Twoje prawo wynikające z RODO.
+Tak. W panelu konta pobierzesz kopię swoich danych i usuniesz konto — razem z opisem sprawy, wynikami i dokumentami; zostaną tylko dane rozliczeniowe zamówień, które wymagają zachowania przepisy o rachunkowości. Możesz też napisać na politykaprywatnosci@e-kancelaria.app. To Twoje prawo wynikające z RODO.
 
 ### Kto ma dostęp do moich dokumentów?
 
-Nikt w sensie personalnym. Dokumenty przetwarza wyłącznie system AI. Nie czyta ich żaden pracownik, żaden moderator, żaden podwykonawca. W sytuacji gdy analiza wymaga interwencji ludzkiej (np. przy bardzo nietypowej sprawie) — poinformujemy Cię zanim ktokolwiek zobaczy Twoje dokumenty.
+Zgłoszenie przetwarza zautomatyzowany system analizy; nie czytamy dokumentów w ramach zwykłej realizacji zamówienia. Dostęp administracyjny do danych ma wyłącznie upoważniony personel Operatora, w zakresie niezbędnym do działania usługi, obsługi zgłoszeń i bezpieczeństwa. Dostawcy niezbędni do wykonania usługi (hosting, płatności, poczta, model językowy) są wymienieni w Polityce prywatności.
 
 ### Czy korespondencja email jest szyfrowana?
 
@@ -562,7 +565,7 @@ Korespondencja email (wynik analizy, odpowiedzi na pytania) wysyłana jest przez
 
 ### Co się stanie z moim emailem po analizie?
 
-Twój email przechowujemy wyłącznie w celu dostarczenia analizy i obsługi pytań. Jeśli przy składaniu zlecenia był zapis na newsletter — będziemy go używać do wysyłki porad prawnych (możesz zrezygnować jednym kliknięciem w dowolnej chwili). Bez zapisu — email jest usuwany razem z resztą danych po 30 dniach.
+Twój adres e-mail jest powiązany z zamówieniem i kontem bez hasła — dzięki temu masz dostęp do wyniku. Przechowujemy go w celu realizacji umowy, rozliczeń i obsługi zgłoszeń. Jeśli przy składaniu zlecenia był zapis na newsletter — będziemy go używać do wysyłki porad prawnych (możesz zrezygnować w dowolnej chwili). Adres usuniesz razem z kontem w panelu.
 
 ### Czy płatność jest bezpieczna?
 
@@ -570,11 +573,11 @@ Tak. Płatności obsługuje Stripe — licencjonowany operator płatności z cer
 
 ### Czy ktoś inny może zobaczyć moją sprawę?
 
-Nie. Każde zlecenie jest całkowicie izolowane. Nikt poza Tobą nie ma dostępu do Twojej analizy. Inni klienci nie widzą Twoich danych, Ty nie widzisz ich danych. Dane jednego zlecenia nie są w żaden sposób powiązane z innymi.
+Dostęp do wyniku masz Ty — przez odsyłacz z e-maila albo po zalogowaniu na konto powiązane z adresem zamówienia. Inni klienci nie widzą Twoich danych. Dane zamówień tego samego adresu e-mail są powiązane z jednym kontem.
 
 ### Czy e-Kancelaria spełnia wymogi RODO?
 
-Tak. Wszystkie dane przetwarzane w UE. Prawo do usunięcia danych. Prawo do informacji o przetwarzaniu. Minimalizacja danych — zbieramy tylko tyle ile potrzebujemy do wykonania analizy. Szczegóły w polityce prywatności.
+Przetwarzamy dane zgodnie z RODO: informujemy o przetwarzaniu (Polityka prywatności i Klauzula RODO), umożliwiamy dostęp do danych, ich kopię i usunięcie, a zbieramy tylko dane potrzebne do wykonania analizy. Część dostawców przetwarza dane poza UE — szczegóły w Polityce prywatności (§ 8 i § 14).
 
 ### Czy muszę podawać PESEL lub numer dowodu?
 
@@ -585,26 +588,15 @@ Nie. Do złożenia zlecenia potrzebujemy tylko adresu e-mail i opisu sprawy. Dan
 
 ### Ile kosztuje analiza?
 
-Cena zależy od objętości dokumentu:
-
-| Objętość | Cena |
-|---|---|
-| Do 1000 słów | 149 zł |
-| Do 1500 słów | 200 zł |
-| Do 2000 słów | 300 zł |
-| Do 2500 słów | 400 zł |
-| Do 3000 słów | 500 zł |
-| Powyżej 4000 słów | 750 zł |
-
-Cenę zobaczysz przed płatnością — żadnych niespodzianek.
+Cena jest ryczałtowa i zależy od wybranego pakietu, a nie od liczby słów w dokumencie. Pakiety kosztują od 149 zł (analiza prawna sprawy) do 549 zł (analiza, strategia, pismo i mapa sprawy); najtańszy pakiet z projektem pisma procesowego kosztuje 399 zł. Limit stron i rozmiaru dokumentów zależy od pakietu. Dodatki i konsultacja ekspercka są płatne osobno, a aktualne zestawienie znajdziesz w cenniku. Cenę zobaczysz przed płatnością — żadnych niespodzianek.
 
 ### Co jest wliczone w cenę?
 
-W cenie każdej analizy otrzymujesz: profesjonalną analizę prawną Twojej sprawy, strategię działania krok po kroku, gotowe pismo procesowe (w formacie PDF), powołanie na konkretne przepisy i orzecznictwo sądowe, oraz 3 pytania do wyników — możesz dopytać o wszystko co jest niejasne.
+Zakres zależy od pakietu. W pakietach znajdziesz analizę prawną Twojej sprawy z powołaniem na przepisy, rekomendację działań, a w wyższych pakietach także strategię z wariantami, orzecznictwo z sygnaturami, projekt pisma procesowego (w formacie PDF) i mapę sprawy. Szczegóły każdego pakietu opisuje cennik.
 
-### Czemu cena zależy od objętości dokumentu?
+### Czemu pakiety mają różne ceny?
 
-Dłuższe dokumenty wymagają więcej czasu na analizę, identyfikację argumentów i przygotowanie pisma. Krótkie wezwanie do zapłaty to inna skala pracy niż 30-stronicowa umowa. Cena odzwierciedla rzeczywisty nakład analizy.
+Różnią się zakresem: im wyższy pakiet, tym szerszy zakres analizy (np. strategia z wariantami, orzecznictwo z sygnaturami, projekt pisma, mapa sprawy) i większy limit stron dokumentów.
 
 ### Czy cena jest jednorazowa czy to abonament?
 
@@ -616,7 +608,7 @@ BLIK, karta płatnicza (Visa, Mastercard), Google Pay, Apple Pay, MobilePay oraz
 
 ### Czy dostaję fakturę?
 
-Tak. Po dokonaniu płatności możesz poprosić o fakturę — wystarczy odpowiedzieć na maila z wynikiem analizy podając dane do faktury.
+Tak. Po dokonaniu płatności napisz na support@e-kancelaria.app, podając numer zamówienia i dane do faktury VAT — wystawimy ją na ich podstawie.
 
 ### Czy mogę zapłacić przelewem tradycyjnym?
 
@@ -624,7 +616,7 @@ Standardowo płatność odbywa się online — BLIKiem, kartą, Google Pay lub A
 
 ### Co jeśli nie jestem zadowolony z analizy?
 
-Jeśli analiza zawiera błąd merytoryczny — poprawiamy bezpłatnie. Jeśli masz wątpliwości co do wyników — masz 3 pytania w cenie, w których możesz dopytać o szczegóły. Każdy przypadek rozpatrujemy indywidualnie.
+Jeśli analiza zawiera błąd merytoryczny — napisz na support@e-kancelaria.app; zgłoszenie rozpatrujemy zgodnie z Polityką reklamacji (w ciągu 14 dni). Samo niezadowolenie z oceny prawnej nie jest błędem, ale każdy przypadek rozpatrujemy indywidualnie.
 
 ### Czy jest opcja droższej, bardziej szczegółowej analizy?
 
@@ -632,15 +624,11 @@ Tak. Dla spraw złożonych lub o wysokiej stawce oferujemy analizę indywidualn�
 
 ### Skąd wiem ile zapłacę zanim zapłacę?
 
-Cenę widzisz po opisaniu sprawy i dodaniu dokumentów, przed płatnością. System oblicza objętość i pokazuje dokładną kwotę. Nie zapłacisz ani złotówki nie wiedząc ile to będzie kosztować.
+Cenę widzisz po wyborze pakietu i dodatków, przed płatnością — w koszyku formularza pokazujemy dokładną kwotę do zapłaty. Nie zapłacisz ani złotówki nie wiedząc ile to będzie kosztować.
 
-### Co oznacza „3 pytania w cenie”?
+### Czy mogę zadać pytania do wyniku?
 
-Po otrzymaniu analizy na email możesz odpowiedzieć na tego maila i zadać do 3 pytań dotyczących wyników. Mogą dotyczyć czegokolwiek co jest niejasne — wyjaśnimy, doprecyzujemy, uzupełnimy. To element każdej analizy, nie opcja premium.
-
-### Czy mogę dopłacić za dodatkowe pytania?
-
-W bieżącej wersji usługi oferujemy 3 pytania w cenie. Jeśli potrzebujesz bardziej rozbudowanej interakcji — rozważ analizę VIP lub skontaktuj się z nami.
+Asystent na stronie pomoże zrozumieć pojęcia i kolejne kroki, a wątpliwości co do treści wyniku możesz zgłosić na support@e-kancelaria.app. Jeśli potrzebujesz indywidualnej konsultacji prawnika, wybierz Konsultację ekspercką.
 `,
 
   "faq-prawne": `# FAQ — Kwestie prawne i ograniczenia
@@ -659,11 +647,11 @@ Analiza służy Tobie — pomaga przygotować się do sprawy. W sądzie należy 
 
 ### Czy gwarantujecie wygraną?
 
-Nie. Żaden prawnik, żadna kancelaria i żaden system nie może zagwarantować wyniku sprawy sądowej. To co gwarantujemy: rzetelną analizę, konkretne wskazanie opcji i ryzyk, gotowe pismo oparte na przepisach i orzecznictwie. Decyzja należy do sądu — ale będziesz do niej przygotowany.
+Nie. Żaden prawnik, żadna kancelaria i żaden system nie może zagwarantować wyniku sprawy sądowej. Dokładamy staranności, żeby analiza była rzetelna, wskazywała opcje i ryzyka, a projekt pisma opierał się na przepisach i orzecznictwie. Decyzja należy do sądu — ale będziesz do niej przygotowany.
 
 ### Co jeśli analiza okaże się błędna?
 
-Jeśli analiza zawiera błąd merytoryczny — np. powołuje się na nieistniejący przepis, źle liczy termin lub pomija istotną okoliczność — poprawiamy bezpłatnie i niezwłocznie. Napisz do nas wskazując co jest nieprawidłowe.
+Jeśli analiza zawiera błąd merytoryczny — np. powołuje się na nieistniejący przepis, źle liczy termin lub pomija istotną okoliczność — napisz do nas wskazując co jest nieprawidłowe; zgłoszenie rozpatrzymy zgodnie z Polityką reklamacji.
 
 ### Czy mogę użyć analizy w mediacji?
 
@@ -679,7 +667,7 @@ Tak, i to jest jeden z najczęstszych scenariuszy. Analiza e-Kancelarii daje Ci 
 
 ### Co jeśli termin mija jutro?
 
-Złóż zlecenie natychmiast. Analizy realizowane są zazwyczaj w kilkanaście minut — jest spora szansa, że zdążysz. W analizie wyraźnie oznaczymy termin i priorytet działania. Pamiętaj: niektóre terminy procesowe są nieprzekraczalne — po ich upływie tracisz prawo do działania.
+Złóż zlecenie natychmiast. Analizy realizowane są zazwyczaj w kilkanaście minut — jest spora szansa, że zdążysz. W analizie wyraźnie oznaczymy termin i priorytet działania. Gdy termin upływa w ciągu kilku dni, skontaktuj się równolegle z adwokatem lub radcą prawnym. Pamiętaj: niektóre terminy procesowe są nieprzekraczalne — po ich upływie tracisz prawo do działania.
 
 ### Czy analizujecie sprawy zagraniczne?
 
@@ -687,7 +675,7 @@ e-Kancelaria analizuje sprawy na podstawie prawa polskiego. Jeśli Twoja sprawa 
 
 ### Czy analiza jest poufna?
 
-Tak. Treść Twojej analizy, dokumenty i dane osobowe traktujemy jako poufne. Nie udostępniamy ich nikomu — ani innym klientom, ani partnerom, ani organom publicznym (chyba że zobowiązuje nas do tego prawomocne postanowienie sądu).
+Tak. Treść Twojej analizy, dokumenty i dane osobowe traktujemy jako poufne. Nie udostępniamy ich innym klientom ani partnerom; trafiają wyłącznie do dostawców niezbędnych do wykonania usługi, wymienionych w Polityce prywatności (§ 14), a organom publicznym — tylko gdy obowiązek wynika z przepisów prawa.
 
 ### Co jeśli zmieni się prawo po otrzymaniu analizy?
 
@@ -702,15 +690,15 @@ Analizujemy sprawy z zakresu prawa cywilnego, karnego, administracyjnego, gospod
 
 ### Mam nakaz zapłaty — możecie pomóc?
 
-Tak. Nakaz zapłaty (to pismo z sądu, w którym sąd nakazuje Ci zapłacić określoną kwotę) to jeden z najczęstszych problemów z jakimi trafiają do nas klienci. Przeanalizujemy czy nakaz jest zasadny, sprawdzimy czy nie przedawnił się dług, zbadamy czy wierzyciel ma prawo żądać tej kwoty i przygotujemy sprzeciw do złożenia w sądzie. Pamiętaj: na sprzeciw masz 14 dni od odebrania nakazu.
+Tak. Nakaz zapłaty (to pismo z sądu, w którym sąd nakazuje Ci zapłacić określoną kwotę) to jeden z najczęstszych problemów z jakimi trafiają do nas klienci. Przeanalizujemy czy nakaz jest zasadny, sprawdzimy czy nie przedawnił się dług, zbadamy czy wierzyciel ma prawo żądać tej kwoty i przygotujemy sprzeciw do złożenia w sądzie. Pamiętaj: termin na sprzeciw (w postępowaniu upominawczym — dwa tygodnie od doręczenia nakazu, art. 480² § 2 pkt 1 KPC) albo na zarzuty (w postępowaniu nakazowym) wskazuje sam nakaz zapłaty — nie przegap go.
 
 ### Mam pozew — co robić?
 
-Złóż zlecenie jak najszybciej. Przeanalizujemy pozew, ocenimy Twoją pozycję i przygotujemy odpowiedź na pozew. Termin na odpowiedź jest wskazany w piśmie z sądu — zazwyczaj 14 dni. Im szybciej złożysz zlecenie, tym więcej czasu zostanie na działanie.
+Złóż zlecenie jak najszybciej. Przeanalizujemy pozew, ocenimy Twoją pozycję i przygotujemy odpowiedź na pozew. Termin na odpowiedź na pozew jest wskazany w piśmie z sądu i nie może być krótszy niż dwa tygodnie (art. 205¹ § 1 KPC). Im szybciej złożysz zlecenie, tym więcej czasu zostanie na działanie.
 
 ### Chcę złożyć apelację od wyroku — możecie pomóc?
 
-Tak. Przeanalizujemy wyrok, sprawdzimy czy są podstawy do zaskarżenia (czyli powody, dla których sąd wyższej instancji mógłby zmienić wyrok) i przygotujemy apelację. Na apelację od wyroku sądu rejonowego masz zazwyczaj 14 dni od daty doręczenia wyroku z uzasadnieniem. Jeśli wniosek o uzasadnienie nie został jeszcze złożony — masz na to 7 dni od ogłoszenia wyroku.
+Tak. Przeanalizujemy wyrok, sprawdzimy czy są podstawy do zaskarżenia (czyli powody, dla których sąd wyższej instancji mógłby zmienić wyrok) i przygotujemy apelację. Na apelację od wyroku masz dwa tygodnie od doręczenia wyroku z uzasadnieniem (art. 369 § 1 KPC). Jeśli wniosek o uzasadnienie nie został jeszcze złożony — masz na to tydzień od ogłoszenia wyroku (art. 328 § 1 KPC).
 
 ### Mam problem z umową — możecie sprawdzić?
 
@@ -718,7 +706,7 @@ Tak. Przeanalizujemy umowę i wskażemy: co oznaczają poszczególne zapisy, jak
 
 ### Pracodawca mnie zwolnił — mam jakieś opcje?
 
-Prawdopodobnie tak. Przeanalizujemy okoliczności zwolnienia: czy zachowano wymaganą formę, czy podano przyczynę (i czy jest prawdziwa), czy nie naruszono okresu wypowiedzenia, czy nie zachodzą okoliczności ochronne (np. ciąża, okres przedemerytalny). Jeśli zwolnienie było bezprawne — przygotujemy odwołanie do sądu pracy. Na odwołanie masz 21 dni.
+Prawdopodobnie tak. Przeanalizujemy okoliczności zwolnienia: czy zachowano wymaganą formę, czy podano przyczynę (i czy jest prawdziwa), czy nie naruszono okresu wypowiedzenia, czy nie zachodzą okoliczności ochronne (np. ciąża, okres przedemerytalny). Jeśli zwolnienie było bezprawne — przygotujemy odwołanie do sądu pracy. Na odwołanie masz 21 dni od doręczenia pisma wypowiadającego umowę (art. 264 § 1 KP).
 
 ### Pracodawca nie płaci mi pensji — co mogę zrobić?
 
@@ -734,7 +722,7 @@ Tak, w zakresie spraw o wykroczenia. Przeanalizujemy czy mandat jest zasadny i j
 
 ### Sprawa spadkowa — przyjąć czy odrzucić spadek?
 
-Przeanalizujemy co wchodzi w skład spadku i jakie są konsekwencje przyjęcia (wprost lub z dobrodziejstwem inwentarza — czyli z ograniczeniem odpowiedzialności za długi) oraz odrzucenia. Na odrzucenie spadku masz 6 miesięcy od dnia, w którym dotarła informacja o powołaniu do spadku. To termin nieprzekraczalny.
+Przeanalizujemy co wchodzi w skład spadku i jakie są konsekwencje przyjęcia (wprost lub z dobrodziejstwem inwentarza — czyli z ograniczeniem odpowiedzialności za długi) oraz odrzucenia. Oświadczenie o przyjęciu lub odrzuceniu spadku możesz złożyć w ciągu 6 miesięcy od dnia, w którym dowiedziałeś się o tytule swego powołania; brak oświadczenia w tym terminie oznacza przyjęcie spadku z dobrodziejstwem inwentarza (art. 1015 KC).
 
 ### Kupuję nieruchomość — możecie sprawdzić umowę?
 
@@ -750,22 +738,22 @@ Tak. Przeanalizujemy Twoją sytuację pod kątem: czy masz podstawę prawną do 
 
 ### Czy analizujecie sprawy karne?
 
-Tak, ale w ograniczonym zakresie. Przeanalizujemy akt oskarżenia, wyrok, postanowienie o umorzeniu, nakaz karny (to uproszczone orzeczenie sądu karnego — masz 7 dni na sprzeciw). Przygotujemy sprzeciw od nakazu karnego lub apelację. W poważnych sprawach karnych — gdzie grozi kara pozbawienia wolności — zawsze zalecamy dodatkowo skonsultowanie się z adwokatem specjalizującym się w prawie karnym.
+Tak, ale w ograniczonym zakresie. Przeanalizujemy akt oskarżenia, wyrok, postanowienie o umorzeniu, nakaz karny (to uproszczone orzeczenie sądu karnego — masz 7 dni od doręczenia na sprzeciw (art. 506 § 1 KPK)). Przygotujemy sprzeciw od nakazu karnego lub apelację. W poważnych sprawach karnych — gdzie grozi kara pozbawienia wolności — zawsze zalecamy dodatkowo skonsultowanie się z adwokatem specjalizującym się w prawie karnym.
 
 ### Mam sprawę administracyjną — decyzja urzędu, odwołanie?
 
-Tak. Przeanalizujemy decyzję administracyjną i przygotujemy odwołanie do organu wyższej instancji. Dotyczy to decyzji podatkowych, budowlanych, z ZUS, z urzędu gminy i innych. Od większości decyzji odwołujesz się w terminie 14 dni od daty doręczenia.
+Tak. Przeanalizujemy decyzję administracyjną i przygotujemy odwołanie do organu wyższej instancji. Dotyczy to decyzji podatkowych, budowlanych, z ZUS, z urzędu gminy i innych. Od większości decyzji odwołujesz się w terminie 14 dni od doręczenia decyzji (art. 129 § 2 KPA), chyba że przepis szczególny stanowi inaczej.
 `,
 
   "faq-usluga": `# FAQ — O usłudze
 
 ### Co to jest e-Kancelaria?
 
-e-Kancelaria to usługa jednorazowej analizy prawnej online. Opisujesz swój problem, płacisz jednorazowo i otrzymujesz na email konkretną analizę — jakie masz opcje, na co uważać, co zrobić i do kiedy. Do tego gotowe pismo procesowe, jeśli Twoja sprawa tego wymaga.
+e-Kancelaria to usługa jednorazowej analizy prawnej online. Opisujesz swój problem, płacisz jednorazowo i otrzymujesz na email konkretną analizę — jakie masz opcje, na co uważać, co zrobić i do kiedy. W pakietach obejmujących pismo — także projekt pisma procesowego, jeśli Twoja sprawa tego wymaga.
 
 ### Czym e-Kancelaria różni się od wizyty u prawnika?
 
-Tradycyjna porada prawna w kancelarii kosztuje od 200 do 500 zł za samą rozmowę. Zanim dowiesz się czy masz szansę — płacisz. e-Kancelaria daje Ci pełną analizę sytuacji od 149 zł, z gotowym pismem w zestawie. Wynik dostajesz na email w ciągu godziny, nie za dwa tygodnie.
+Tradycyjna porada prawna w kancelarii zwykle kosztuje kilkaset złotych za samą rozmowę. e-Kancelaria daje Ci pełną analizę sytuacji od 149 zł, a pakiety z projektem pisma procesowego są dostępne od 399 zł. Wynik dostajesz na email w ciągu godziny, nie za dwa tygodnie.
 
 ### Czym e-Kancelaria różni się od darmowych porad w internecie?
 
@@ -781,15 +769,15 @@ Nie. Chatbot odpowiada na pytania — zazwyczaj z bazy gotowych odpowiedzi. e-Ka
 
 ### Czy muszę zakładać konto?
 
-Nie. Podajesz imię i email — na ten adres wyślemy wynik analizy. Żadnego hasła, żadnego logowania, żadnego panelu użytkownika. Nie tworzymy konta.
+Nie musisz. Podajesz imię i email — na ten adres wyślemy odsyłacz do wyniku analizy. Przy zawarciu umowy zakładamy dla tego adresu konto bez hasła: logujesz się jednorazowym odsyłaczem wysyłanym na e-mail i możesz w panelu pobrać kopię swoich danych albo usunąć konto. Z konta nie musisz korzystać.
 
 ### Czy muszę się gdzieś rejestrować?
 
-Nie. Nie ma rejestracji. Nie ma formularza z 15 polami. Opisujesz sprawę, podajesz email, płacisz — i to wszystko. Wynik trafia na Twój email.
+Nie. Przed zakupem nie ma rejestracji ani ustawiania hasła. Opisujesz sprawę, podajesz email, płacisz — i to wszystko. Odsyłacz do wyniku trafia na Twój email.
 
 ### Jak wygląda cały proces krok po kroku?
 
-Trzy kroki. Krok 1: opisujesz swoją sprawę własnymi słowami i opcjonalnie dodajesz dokumenty (pismo z sądu, umowę, wezwanie). Krok 2: podajesz email, widzisz cenę i płacisz jednorazowo. Krok 3: na Twój email trafia analiza prawna, strategia działania i gotowe pismo — w ciągu godziny, zazwyczaj dużo szybciej.
+Trzy kroki. Krok 1: opisujesz swoją sprawę własnymi słowami i opcjonalnie dodajesz dokumenty (pismo z sądu, umowę, wezwanie). Krok 2: podajesz email, widzisz cenę i płacisz jednorazowo. Krok 3: na Twój email trafia odsyłacz do analizy prawnej, strategii działania i — w pakietach z pismem — projektu pisma — w ciągu godziny, zazwyczaj dużo szybciej.
 
 ### Czy muszę znać terminy prawne żeby opisać sprawę?
 
@@ -797,7 +785,7 @@ Nie. Pisz własnymi słowami. „Dostałem pismo z sądu o zapłatę” jest wys
 
 ### Czy mogę wgrać dokumenty?
 
-Tak. Możesz dodać pismo z sądu, umowę, wezwanie, korespondencję lub cokolwiek innego co dotyczy Twojej sprawy. Akceptowane formaty: PDF, DOCX, JPG, PNG. Maksymalny rozmiar pojedynczego pliku: 25 MB; łączny limit zależny od wybranego pakietu. Wgrywanie dokumentów jest opcjonalne — analiza jest możliwa też na podstawie samego opisu.
+Tak. Możesz dodać pismo z sądu, umowę, wezwanie, korespondencję lub cokolwiek innego co dotyczy Twojej sprawy. Akceptowane formaty: PDF, DOC, DOCX, JPG, PNG. Maksymalny rozmiar pojedynczego pliku: 20 MB, do 10 plików; limit stron zależy od wybranego pakietu. Wgrywanie dokumentów jest opcjonalne — analiza jest możliwa też na podstawie samego opisu.
 
 ### Czy mogę skorzystać z e-Kancelarii z telefonu?
 
@@ -817,7 +805,7 @@ Tak. Zlecenie możesz złożyć o każdej porze. Analizy realizowane są w trybi
 `,
 
   "jak-to-dziala": `# JAK TO DZIAŁA
-Obowiązuje od: 12.04.2026 r.
+Obowiązuje od: 08.10.2026 r.
 
 ## 1. Zgłaszasz sprawę
 
@@ -833,7 +821,7 @@ Przed dokonaniem płatności zapoznajesz się z dokumentacją kontraktową, w sz
 
 ## 4. Otrzymujesz wynik
 
-Po zaksięgowaniu płatności i przetworzeniu zgłoszenia udostępniany jest wynik w formie treści cyfrowej, co do zasady w formacie PDF i DOCX. Link do pobrania może zostać przesłany także na Twój adres e-mail.
+Po zaksięgowaniu płatności i przetworzeniu zgłoszenia udostępniany jest wynik w formie treści cyfrowej w formacie PDF. Link do pobrania może zostać przesłany także na Twój adres e-mail.
 
 ## 5. Korzystasz z wyniku we własnej sprawie
 
@@ -996,7 +984,7 @@ Obowiązuje od: 12.04.2026 r.
 ## § 1. Postanowienia ogólne
 
 1. Niniejsza Licencja określa zasady korzystania przez Użytkownika z treści cyfrowej udostępnianej przez Operatora za pośrednictwem Platformy e-kancelaria.app.
-2. Licencja ma zastosowanie do wszelkich wyników analiz, opracowań, projektów, dokumentów, plików PDF, DOCX i innych rezultatów dostarczanych Użytkownikowi w ramach wykonania umowy.
+2. Licencja ma zastosowanie do wszelkich wyników analiz, opracowań, projektów, dokumentów, plików PDF i innych rezultatów dostarczanych Użytkownikowi w ramach wykonania umowy.
 3. Właścicielem praw do treści objętych Licencją jest **Danaco Holding Group sp. z o.o.**, dalej jako „Operator”, chyba że wyraźnie wskazano inaczej.
 
 ## § 2. Charakter licencji
@@ -1155,63 +1143,25 @@ Obowiązuje od: 12.04.2026 r.
 `,
 
   "o-nas": `# O NAS
-Obowiązuje od: 12.04.2026 r.
+Obowiązuje od: 08.10.2026 r.
 
 ## e-kancelaria.app
 
-e-kancelaria.app to platforma pomocy prawnej online zasilana autorskim silnikiem analitycznym **Danaco LexAI Pro**. Łączymy metodologię stosowaną przez doświadczone kancelarie z technologią AI nowej generacji — efektem jest analiza prawna o jakości dotąd zarezerwowanej dla klientów premium dużych kancelarii, dostępna dla każdego, online, o każdej porze dnia i nocy.
+e-kancelaria.app to platforma pomocy prawnej online zasilana silnikiem analitycznym **Danaco Core CRS**. Opieramy się na metodyce pracy prawniczej (fakty, prawo, strategia, pismo) i technologii AI — efektem jest analiza prawna dostępna online, o każdej porze dnia i nocy.
 
-Platforma ma charakter technologiczny i organizacyjny. Nie świadczy zastępstwa procesowego ani reprezentacji przed sądami i organami administracji.
+Platforma ma charakter technologiczny i organizacyjny. Nie jest kancelarią adwokacką ani radcowską i nie świadczy zastępstwa procesowego ani reprezentacji przed sądami i organami administracji.
 
 ---
 
-## Silnik analityczny Danaco LexAI Pro
+## Jak powstaje analiza
 
-### Architektura analizy
-
-Każde zgłoszenie przechodzi przez cztery etapy przetwarzania:
+Analizę wykonuje system analityczny Danaco Core CRS, wspierany modelem językowym Claude (Anthropic) i bazą prawa Danaco LEX. Praca przebiega etapami:
 
 **FAKTY → PRAWO → STRATEGIA → PISMO**
 
-LexAI Pro nie generuje odpowiedzi na podstawie ogólnych wzorców — rekonstruuje stan faktyczny sprawy, identyfikuje właściwe przepisy i orzecznictwo, buduje strategię działania, a następnie redaguje pismo procesowe spersonalizowane do konkretnej sytuacji użytkownika.
+System ustala stan faktyczny na podstawie zgłoszenia, dobiera przepisy i orzecznictwo z bazy Danaco LEX, opracowuje strategię działania, a w pakietach obejmujących pismo — redaguje projekt pisma procesowego dla konkretnej sytuacji użytkownika. Wynik przechodzi automatyczną kontrolę jakości, w tym sprawdzenie, czy powołane przepisy i orzeczenia znajdują się w bazie.
 
-### Trójprzebiegowa analiza dokumentów
-
-Każdy wgrany dokument jest przetwarzany trzykrotnie, za każdym razem z innym celem:
-
-**Przebieg 1 — Inwentaryzacja i klasyfikacja**
-Silnik identyfikuje typ dokumentu, strony postępowania, daty, numery spraw i sygnatur oraz strukturę formalną pisma. Na tym etapie powstaje mapa dokumentu.
-
-**Przebieg 2 — Ekstrakcja twardych danych**
-Wydobywane są konkretne twierdzenia faktyczne, kwoty, terminy, zobowiązania, zastrzeżenia i warunki. Każdy fakt jest przypisywany do strony, która go podniosła.
-
-**Przebieg 3 — Weryfikacja krzyżowa**
-Dane z wszystkich przesłanych dokumentów są zestawiane wzajemnie — system wykrywa sprzeczności, luki dowodowe, pominięte terminy i niespójności, które mogą mieć znaczenie procesowe.
-
-### 7 warstw diagnostycznych
-
-Po analizie dokumentów sprawa przechodzi przez siedem warstw diagnostycznych oznaczonych W1–W7:
-
-**W1 — Formalności i dopuszczalność**
-Ocena właściwości sądu lub organu, terminów procesowych, wymogów formalnych pism, opłat sądowych i zdolności procesowej stron.
-
-**W2 — Czynności procesowe**
-Analiza dotychczas podjętych i możliwych do podjęcia czynności procesowych, kolejność ich wykonania oraz skutki prawne zaniechania.
-
-**W3 — Materiał dowodowy**
-Ocena istniejących dowodów — ich mocy, dopuszczalności i wystarczalności. Identyfikacja dowodów kluczowych i brakujących.
-
-**W4 — Ustalenia faktyczne**
-Rekonstrukcja stanu faktycznego sprawy na podstawie zebranych dokumentów. Wydzielenie faktów bezspornych, spornych i nieudowodnionych.
-
-**W5 — Wykładnia prawa**
-Identyfikacja właściwych przepisów prawa materialnego i procesowego. Analiza aktualnego orzecznictwa Sądu Najwyższego, Naczelnego Sądu Administracyjnego i sądów apelacyjnych.
-
-**W6 — Nieoczywiste kierunki ataku** *(warstwa kluczowa)*
-Poszukiwanie argumentów i podstaw prawnych, które nie wynikają wprost z opisanej sytuacji — uchybień proceduralnych drugiej strony, alternatywnych podstaw roszczenia, możliwości zaskarżenia wcześniejszych decyzji czy zastosowania przepisów szczególnych. Ta warstwa jest tym, co odróżnia dobrą analizę od szablonowej odpowiedzi.
-
-**W7 — Proporcjonalność i spójność**
-Weryfikacja czy zaproponowana strategia jest adekwatna do skali sprawy i potencjalnych korzyści. Ocena ryzyk, kosztów i realnych szans na powodzenie.
+Analiza jest wykonywana automatycznie i nie jest weryfikowana przez prawnika, chyba że zamówiono Konsultację ekspercką. Nie zastępuje porady adwokata ani radcy prawnego.
 
 ---
 
@@ -1221,9 +1171,9 @@ Wynikiem analizy jest kompletny dokument zawierający:
 
 - **Ocenę sytuacji prawnej** — jasne stanowisko co do szans i ryzyk
 - **Podstawy prawne** — przepisy z przypisami do aktualnych aktów prawnych
-- **Orzecznictwo** — wyroki Sądu Najwyższego i sądów apelacyjnych z sygnaturami
+- **Orzecznictwo** — wyroki sądów z sygnaturami (w zakresie wynikającym z wybranego pakietu)
 - **Strategię działania** — plan krok po kroku, z kolejnością czynności i terminami
-- **Gotowe pismo procesowe** — spersonalizowane do sprawy, gotowe do podpisu i złożenia
+- **Projekt pisma procesowego** (w pakietach obejmujących pismo) — spersonalizowany do sprawy; po sprawdzeniu, uzupełnieniu i podpisaniu można go złożyć we własnym imieniu
 
 Wynik jest dostępny w formacie PDF do pobrania oraz wysyłany na podany adres email — do 15 minut od zaksięgowania płatności.
 
@@ -1231,9 +1181,9 @@ Wynik jest dostępny w formacie PDF do pobrania oraz wysyłany na podany adres e
 
 ## Bezpieczeństwo i poufność
 
-Wszystkie dokumenty i dane są szyfrowane w transmisji (TLS 1.3) i w spoczynku (AES-256). Serwery zlokalizowane są w Unii Europejskiej. Przetwarzanie danych odbywa się zgodnie z RODO. Dokumenty użytkowników nie są wykorzystywane do trenowania modeli AI.
+Połączenie z Platformą jest szyfrowane (TLS 1.3). Zgłoszenia i pliki przechowywane w usługach Cloudflare są szyfrowane w spoczynku przez dostawcę (AES-256). Aplikacja i serwer analizy działają w centrum danych OVH we Francji (UE). Do przygotowania analizy treść zgłoszenia jest przekazywana do modelu językowego Claude (Anthropic PBC, USA); szczegóły opisuje Polityka prywatności. Nie wykorzystujemy dokumentów użytkowników do trenowania własnych modeli ani baz wiedzy i nie sprzedajemy danych.
 
-Operatorem platformy jest **Danaco Core Case Reasoning System**.
+Operatorem platformy jest **Danaco Holding Group sp. z o.o.** (KRS 0000882447). Silnik analityczny: Danaco Core CRS (Case Reasoning System).
 `,
 
   "ochrona": `# OCHRONA DANYCH
@@ -1352,7 +1302,7 @@ Obowiązuje od: 12.04.2026 r.
 `,
 
   "odstapienie": `# INFORMACJA O ODSTĄPIENIU OD UMOWY
-Obowiązuje od: 12.04.2026 r.
+Obowiązuje od: 08.10.2026 r.
 
 1. Konsumentowi oraz Przedsiębiorcy na prawach konsumenta przysługuje co do zasady prawo odstąpienia od umowy zawartej na odległość w terminie 14 dni od dnia zawarcia umowy, bez podawania przyczyny i bez ponoszenia kosztów, z wyjątkiem kosztów przewidzianych przez przepisy prawa. Do zachowania terminu wystarczy wysłanie oświadczenia o odstąpieniu przed jego upływem.
 2. W przypadku umowy o dostarczanie treści cyfrowych niedostarczanych na nośniku materialnym, za które Konsument jest zobowiązany do zapłaty ceny, prawo odstąpienia od umowy nie przysługuje po pełnym wykonaniu umowy, jeżeli:
@@ -1360,7 +1310,7 @@ Obowiązuje od: 12.04.2026 r.
    - b) Konsument został poinformowany przed rozpoczęciem świadczenia, że po spełnieniu świadczenia utraci prawo odstąpienia od umowy;
    - c) Konsument przyjął to do wiadomości;
    - d) przedsiębiorca przekazał Konsumentowi potwierdzenie zawarcia umowy oraz potwierdzenie wymaganych oświadczeń.
-3. Usługi oferowane za pośrednictwem Platformy e-kancelaria.app polegają na odpłatnym dostarczeniu treści cyfrowej niedostarczanej na nośniku materialnym, w szczególności w postaci plików PDF i DOCX. Jeżeli przed upływem 14 dni od zawarcia umowy Użytkownik wyrazi wyraźną zgodę na rozpoczęcie świadczenia i zostanie poinformowany o utracie prawa odstąpienia po pełnym wykonaniu umowy, to po udostępnieniu Wyniku w sposób umożliwiający jego pobranie albo zapoznanie się z nim prawo odstąpienia wygasa.
+3. Usługi oferowane za pośrednictwem Platformy e-kancelaria.app polegają na odpłatnym dostarczeniu treści cyfrowej niedostarczanej na nośniku materialnym, w szczególności w postaci pliku PDF. Użytkownik składa przed płatnością, w formularzu zamówienia, dwa odrębne oświadczenia: żąda rozpoczęcia świadczenia przed upływem 14 dni od zawarcia umowy oraz przyjmuje do wiadomości, że po pełnym wykonaniu umowy utraci prawo odstąpienia; treść tych oświadczeń Operator potwierdza wiadomością e-mail po opłaceniu zamówienia. W takim przypadku po udostępnieniu Wyniku w sposób umożliwiający jego pobranie albo zapoznanie się z nim prawo odstąpienia wygasa.
 4. Jeżeli jednak świadczenie nie zostało jeszcze w pełni wykonane, a Użytkownik nie utracił prawa odstąpienia na zasadach opisanych powyżej, może odstąpić od umowy poprzez złożenie jednoznacznego oświadczenia. Oświadczenie może zostać złożone elektronicznie na adres: support@e-kancelaria.app. Dla celów dowodowych rekomendowane jest skorzystanie z formularza stanowiącego załącznik do niniejszej informacji, choć nie jest to obowiązkowe.
 5. W przypadku skutecznego odstąpienia od umowy Operator zwraca wszystkie otrzymane od Konsumenta płatności niezwłocznie, nie później niż w terminie wynikającym z przepisów prawa, przy użyciu takiego samego sposobu płatności, jakiego użył Konsument, chyba że Konsument wyraźnie zgodzi się na inny sposób zwrotu, niewiążący się dla niego z żadnymi kosztami.
 6. Prawo odstąpienia nie przysługuje wyłącznie dlatego, że Użytkownik zmienił ocenę przydatności otrzymanej treści cyfrowej, jeżeli umowa została już w pełni wykonana po spełnieniu przesłanek utraty prawa odstąpienia.
@@ -1407,7 +1357,7 @@ Ja/My (*) niniejszym informuję/informujemy (*) o odstąpieniu od umowy o dostar
 `,
 
   "owu": `# OGÓLNE WARUNKI UMOWY (OWU)
-Obowiązuje od: 12.04.2026 r.
+Obowiązuje od: 08.10.2026 r.
 
 ## § 1. Definicje
 
@@ -1418,7 +1368,7 @@ Obowiązuje od: 12.04.2026 r.
    - d) „Przedsiębiorcy na prawach konsumenta” — rozumie się przez to osobę fizyczną zawierającą umowę bezpośrednio związaną z jej działalnością gospodarczą, gdy z treści tej umowy wynika, że nie posiada ona dla tej osoby charakteru zawodowego, wynikającego w szczególności z przedmiotu wykonywanej działalności gospodarczej;
    - e) „Platformie” — rozumie się przez to system teleinformatyczny, za pośrednictwem którego zawierana jest Umowa i realizowana jest Usługa;
    - f) „Usłudze” — rozumie się przez to jednorazowe opracowanie i dostarczenie treści cyfrowej zawierającej analizę prawną, informacyjną lub analityczną sporządzoną na podstawie materiałów przekazanych przez Użytkownika;
-   - g) „Treści cyfrowej” — rozumie się przez to dane wytwarzane i dostarczane w postaci cyfrowej, w szczególności plik PDF, DOCX lub inny plik elektroniczny;
+   - g) „Treści cyfrowej” — rozumie się przez to dane wytwarzane i dostarczane w postaci cyfrowej, w szczególności plik PDF;
    - h) „Materiałach” — rozumie się przez to wszelkie dokumenty, informacje, opisy, dane, załączniki oraz oświadczenia przekazane przez Użytkownika w związku z zamówieniem Usługi;
    - i) „Wyniku analizy” — rozumie się przez to treść cyfrową stanowiącą rezultat Usługi;
    - j) „Regulaminie” — rozumie się przez to regulamin świadczenia usług drogą elektroniczną obowiązujący na Platformie.
@@ -1431,7 +1381,7 @@ Obowiązuje od: 12.04.2026 r.
 4. Usługa nie obejmuje w szczególności:
    - a) reprezentacji Użytkownika przed sądami, organami administracji, komornikami lub innymi podmiotami;
    - b) świadczenia stałej obsługi prawnej;
-   - c) sporządzania pism procesowych, chyba że co innego wyraźnie wynika z oferty;
+   - c) sporządzania pism procesowych innych niż projekt pisma objęty wybranym pakietem oraz składania jakichkolwiek pism w imieniu Użytkownika;
    - d) kontaktu z organami, sądami, przeciwnikiem procesowym lub pełnomocnikami;
    - e) samodzielnego ustalania stanu faktycznego poza Materiałami dostarczonymi przez Użytkownika;
    - f) aktualizacji Wyniku analizy po jego doręczeniu.
@@ -1444,7 +1394,8 @@ Obowiązuje od: 12.04.2026 r.
 2. Użytkownik przed zawarciem Umowy zobowiązany jest zapoznać się z Regulaminem oraz niniejszymi OWU i zaakceptować ich treść.
 3. Operator przystępuje do wykonania Usługi po otrzymaniu płatności oraz udostępnieniu przez Użytkownika Materiałów w zakresie umożliwiającym realizację zamówienia.
 4. W przypadku Konsumenta lub Przedsiębiorcy na prawach konsumenta rozpoczęcie świadczenia Treści cyfrowej przed upływem terminu do odstąpienia od Umowy wymaga złożenia przez takiego Użytkownika wyraźnej i uprzedniej zgody oraz przyjęcia do wiadomości utraty prawa odstąpienia po spełnieniu świadczenia, zgodnie z obowiązującymi przepisami.
-5. Operator przekazuje Użytkownikowi potwierdzenie zawarcia Umowy i potwierdzenie wymaganych oświadczeń, jeżeli obowiązek taki wynika z przepisów prawa.
+5. Oświadczenia, o których mowa w ust. 4, Użytkownik składa w formularzu zamówienia przez zaznaczenie odrębnych pól wyboru.
+6. Po opłaceniu zamówienia Operator przekazuje Użytkownikowi na trwałym nośniku (wiadomością e-mail) potwierdzenie zawarcia Umowy i treść złożonych oświadczeń.
 
 ## § 4. Obowiązki i oświadczenia Użytkownika
 
@@ -1522,9 +1473,9 @@ Obowiązuje od: 12.04.2026 r.
 ## § 9. Odpowiedzialność Operatora
 
 1. Operator ponosi odpowiedzialność wyłącznie za niewykonanie lub nienależyte wykonanie Umowy z przyczyn, za które ponosi odpowiedzialność zgodnie z bezwzględnie obowiązującymi przepisami prawa.
-2. Odpowiedzialność Operatora jest ograniczona do szkody rzeczywistej i do wysokości ceny faktycznie zapłaconej przez Użytkownika za daną Usługę.
-3. Operator nie odpowiada za utracone korzyści, utratę szansy, szkody pośrednie, szkody następcze, szkody uboczne ani szkody wynikające z decyzji podjętych przez Użytkownika na podstawie Wyniku analizy.
-4. Operator nie odpowiada za skutki:
+2. Odpowiedzialność Operatora wobec Użytkownika niebędącego Konsumentem ani Przedsiębiorcą na prawach konsumenta jest ograniczona do szkody rzeczywistej i do wysokości ceny faktycznie zapłaconej przez Użytkownika za daną Usługę.
+3. Operator nie odpowiada wobec Użytkownika niebędącego Konsumentem ani Przedsiębiorcą na prawach konsumenta za utracone korzyści, utratę szansy, szkody pośrednie, szkody następcze, szkody uboczne ani szkody wynikające z decyzji podjętych przez Użytkownika na podstawie Wyniku analizy.
+4. Operator nie odpowiada za skutki następujących okoliczności, o ile nie są one następstwem niewykonania lub nienależytego wykonania Umowy przez Operatora:
    - a) przekazania niepełnych, błędnych lub nieaktualnych Materiałów;
    - b) nieujawnienia istotnych okoliczności przez Użytkownika;
    - c) niedochowania terminów przez Użytkownika;
@@ -1532,7 +1483,8 @@ Obowiązuje od: 12.04.2026 r.
    - e) braku konsultacji z profesjonalnym pełnomocnikiem;
    - f) działań lub zaniechań osób trzecich.
 5. Jakiekolwiek sugestie, scenariusze, warianty lub rekomendacje zawarte w Wyniku analizy nie stanowią zobowiązania rezultatu po stronie Operatora.
-6. Ograniczenia odpowiedzialności określone w niniejszym paragrafie nie dotyczą szkód wyrządzonych umyślnie ani przypadków, w których ograniczenie odpowiedzialności byłoby niedopuszczalne wobec Konsumenta na mocy bezwzględnie obowiązujących przepisów prawa.
+6. Ograniczenia odpowiedzialności określone w ust. 2 i 3 nie dotyczą szkód wyrządzonych umyślnie.
+7. Odpowiedzialność Operatora wobec Konsumenta oraz Przedsiębiorcy na prawach konsumenta ustalana jest według przepisów Kodeksu cywilnego i ustawy o prawach konsumenta, w tym przepisów o niezgodności treści cyfrowej lub usługi cyfrowej z umową (art. 43k i następne ustawy o prawach konsumenta), o ile mają zastosowanie.
 
 ## § 10. Odpowiedzialność Użytkownika
 
@@ -1543,8 +1495,8 @@ Obowiązuje od: 12.04.2026 r.
    - c) dochowanie terminów;
    - d) decyzję o wniesieniu, cofnięciu lub niewniesieniu środka zaskarżenia;
    - e) decyzję o zawarciu ugody lub podjęciu innych czynności materialnoprawnych.
-3. W przypadku skierowania wobec Operatora roszczeń przez osoby trzecie z powodu Materiałów przekazanych przez Użytkownika albo sposobu korzystania przez Użytkownika z Wyniku analizy, Użytkownik zobowiązuje się podjąć działania zmierzające do zwolnienia Operatora z odpowiedzialności, a jeżeli okaże się to prawnie niemożliwe — do naprawienia szkody poniesionej przez Operatora w zakresie dopuszczalnym przez prawo.
-4. Postanowienie ust. 3 stosuje się z zastrzeżeniem ograniczeń wynikających z przepisów o ochronie konsumenta.
+3. W przypadku skierowania wobec Operatora roszczeń przez osoby trzecie z powodu Materiałów przekazanych przez Użytkownika albo sposobu korzystania przez Użytkownika z Wyniku analizy, Użytkownik niebędący Konsumentem ani Przedsiębiorcą na prawach konsumenta zobowiązuje się podjąć działania zmierzające do zwolnienia Operatora z odpowiedzialności, a jeżeli okaże się to prawnie niemożliwe — do naprawienia szkody poniesionej przez Operatora w zakresie dopuszczalnym przez prawo.
+4. Postanowienie ust. 3 nie dotyczy Konsumenta ani Przedsiębiorcy na prawach konsumenta.
 
 ## § 11. Prawo odstąpienia od Umowy
 
@@ -1561,7 +1513,7 @@ Obowiązuje od: 12.04.2026 r.
 1. Użytkownik może zgłosić reklamację dotyczącą funkcjonowania Platformy albo zgodności Usługi z Umową drogą elektroniczną na adres wskazany przez Operatora.
 2. Reklamacja powinna zawierać dane pozwalające na identyfikację Użytkownika, oznaczenie zamówienia oraz opis zastrzeżeń.
 3. Operator rozpatruje reklamację w rozsądnym terminie, nie dłuższym niż termin wymagany przez przepisy prawa.
-4. Zgłoszenie reklamacyjne nie może służyć do żądania osiągnięcia określonego wyniku sprawy, jeżeli Wynik analizy został sporządzony zgodnie z zakresem Usługi i charakterem informacyjnym określonym w Umowie.
+4. Samo to, że wynik sprawy różni się od oczekiwanego przez Użytkownika, nie jest niezgodnością Usługi z Umową, jeżeli Wynik analizy został sporządzony zgodnie z zakresem Usługi i charakterem informacyjnym określonym w Umowie. Nie wyłącza to uprawnień Konsumenta z tytułu niezgodności z umową.
 
 ## § 13. Siła wyższa
 
@@ -1587,7 +1539,7 @@ Obowiązuje od: 12.04.2026 r.
 `,
 
   "polityka-reklamacji": `# POLITYKA REKLAMACJI I ZASADY ROZPATRYWANIA ZGŁOSZEŃ
-Obowiązuje od: 12.04.2026 r.
+Obowiązuje od: 08.10.2026 r.
 
 ## § 1. Postanowienia ogólne
 
@@ -1654,13 +1606,14 @@ Obowiązuje od: 12.04.2026 r.
 
 ## § 7. Ograniczenia przedmiotowe reklamacji
 
-1. Reklamacja nie może skutecznie opierać się wyłącznie na niezadowoleniu Użytkownika z treści oceny, wniosków albo rekomendacji zawartych w Wyniku, jeżeli usługa została wykonana zgodnie z jej charakterem, zakresem zamówienia oraz dokumentacją kontraktową.
-2. Z uwagi na informacyjny i analityczny charakter usługi, reklamacja nie może opierać się wyłącznie na tym, że:
+1. Samo niezadowolenie Użytkownika z treści oceny, wniosków albo rekomendacji zawartych w Wyniku nie jest niezgodnością usługi z umową, jeżeli usługa została wykonana zgodnie z jej charakterem, zakresem zamówienia oraz dokumentacją kontraktową.
+2. Z uwagi na informacyjny i analityczny charakter usługi niezgodności z umową nie stanowi samo to, że:
    - a) Użytkownik oczekiwał innego wyniku sprawy;  
    - b) sąd, organ albo inny podmiot przyjął odmienną ocenę;  
    - c) po sporządzeniu treści cyfrowej zmianie uległ stan prawny, orzeczniczy albo faktyczny;  
    - d) Użytkownik nie skonsultował otrzymanego wyniku z profesjonalnym pełnomocnikiem mimo takiej rekomendacji.
-3. Reklamacja może być natomiast zasadna w szczególności w razie:
+3. Postanowienia ust. 1 i 2 nie wyłączają ani nie ograniczają uprawnień Konsumenta z tytułu niezgodności z umową ani innych uprawnień wynikających z przepisów bezwzględnie obowiązujących.
+4. Reklamacja może być natomiast zasadna w szczególności w razie:
    - a) niedostarczenia zamówionej treści cyfrowej;  
    - b) oczywistego błędu technicznego uniemożliwiającego korzystanie z pliku;  
    - c) wadliwości pliku polegającej na jego uszkodzeniu albo nieotwieraniu się;  
@@ -2100,7 +2053,7 @@ Obowiązuje od: 08.10.2026 r.
 3. Zakres wykorzystywanych cookies, czas ich działania oraz podmioty trzecie, które mogą uzyskiwać do nich dostęp, zależą od aktualnej konfiguracji Platformy i narzędzi zewnętrznych wdrożonych przez Administratora.
 4. Cookies niezbędne mogą być stosowane bez odrębnej zgody, jeżeli są konieczne do świadczenia usługi społeczeństwa informacyjnego żądanej przez użytkownika.
 5. Cookies analityczne, statystyczne, preferencyjne lub marketingowe, które nie są niezbędne, powinny być wykorzystywane po uzyskaniu odpowiedniej zgody użytkownika, jeżeli przepisy tego wymagają.
-6. Użytkownik może zarządzać cookies za pomocą ustawień przeglądarki oraz za pomocą paska zgody wyświetlanego na Platformie; wybór zapisywany jest w pliku cookie \`cookie_consent\` na 12 miesięcy.
+6. Użytkownik może zarządzać cookies za pomocą ustawień przeglądarki oraz za pomocą paska zgody wyświetlanego na Platformie; wybór zapisywany jest w pliku cookie \`cookie_consent\` na 12 miesięcy. Zgodę można zmienić lub wycofać w każdej chwili linkiem „Ustawienia cookies” w stopce Platformy. Wykaz plików cookies zawiera Polityka cookies.
 7. Ograniczenie stosowania cookies może wpływać na niektóre funkcjonalności Platformy.
 8. Po wyrażeniu zgody na cookies analityczne Platforma zapisuje własne zdarzenia statystyczne formularza zgłoszenia (np. przejście do kolejnego kroku, rozpoczęcie płatności) w bazie Administratora w Cloudflare. Zdarzenia nie zawierają adresu e-mail ani treści zgłoszenia; łączy je losowy identyfikator przechowywany w pamięci sesji przeglądarki (sessionStorage), usuwany po zamknięciu karty. Bez zgody zdarzenia nie są wysyłane.
 9. Formularz zgłoszenia przechowuje wpisane odpowiedzi i adres e-mail w pamięci sesji przeglądarki (sessionStorage) do 24 godzin, aby nie zginęły przy odświeżeniu strony; dane te nie opuszczają urządzenia do chwili złożenia zgłoszenia.
@@ -2159,7 +2112,7 @@ Obowiązuje od: 08.10.2026 r.
 `,
 
   "regulamin": `# REGULAMIN PLATFORMY e-kancelaria.app
-Obowiązuje od: 12.04.2026 r.
+Obowiązuje od: 08.10.2026 r.
 
 ## § 1. Postanowienia ogólne
 
@@ -2185,7 +2138,7 @@ Obowiązuje od: 12.04.2026 r.
    - h) „Polityka prywatności” — dokument określający zasady przetwarzania danych osobowych oraz wykorzystywania plików cookies;
    - i) „Zamówienie” — oświadczenie woli Użytkownika składane za pośrednictwem Platformy, zmierzające bezpośrednio do zawarcia Umowy;
    - j) „Umowa” — umowa zawierana na odległość pomiędzy Użytkownikiem a Operatorem, której przedmiotem jest odpłatne dostarczenie Usługi lub Treści cyfrowej;
-   - k) „Treść cyfrowa” — dane wytwarzane i dostarczane w postaci cyfrowej, w szczególności plik PDF, DOCX lub inny plik elektroniczny;
+   - k) „Treść cyfrowa” — dane wytwarzane i dostarczane w postaci cyfrowej, w szczególności plik PDF;
    - l) „Dokument” — plik przesłany przez Użytkownika w ramach zgłoszenia sprawy, w formacie akceptowanym przez Platformę;
    - m) „Materiały” — wszelkie dokumenty, pliki, opisy, informacje, dane i oświadczenia przekazane przez Użytkownika w związku z Zamówieniem;
    - n) „Wynik” — końcowy rezultat Usługi udostępniany Użytkownikowi jako Treść cyfrowa.
@@ -2223,7 +2176,7 @@ Obowiązuje od: 12.04.2026 r.
    - d) włączoną obsługę plików cookies, jeżeli są one niezbędne do prawidłowego działania Platformy;
    - e) aktywny adres poczty elektronicznej umożliwiający odbiór wiadomości od Operatora.
 3. Operator nie gwarantuje prawidłowego działania Platformy na urządzeniach, systemach operacyjnych, przeglądarkach lub konfiguracjach niespełniających wymagań technicznych.
-4. Platforma nie wymaga założenia konta użytkownika, chyba że Operator wprowadzi taką funkcjonalność w przyszłości.
+4. Złożenie Zamówienia nie wymaga rejestracji ani ustawiania hasła. Z chwilą zawarcia Umowy Operator zakłada dla adresu e-mail podanego w Zamówieniu konto Użytkownika bez hasła; logowanie następuje jednorazowym odsyłaczem przesyłanym na ten adres. Konto umożliwia dostęp do Wyniku i danych zamówienia, a Użytkownik może je w każdej chwili usunąć w panelu konta; zasady przetwarzania danych określa Polityka prywatności. Konto można założyć także bez składania Zamówienia, aby korzystać z funkcji Platformy dostępnych po zalogowaniu.
 5. Użytkownik jest zobowiązany korzystać z Platformy w sposób zgodny z jej przeznaczeniem, przepisami prawa, dobrymi obyczajami oraz z poszanowaniem praw Operatora i osób trzecich.
 6. Zabronione jest:
    - a) dostarczanie treści bezprawnych;
@@ -2264,27 +2217,26 @@ Obowiązuje od: 12.04.2026 r.
 3. Przekazanie Materiałów nieczytelnych, niekompletnych, nieuporządkowanych, sprzecznych, wybiórczych lub nieaktualnych może ograniczyć zakres, trafność lub użyteczność Wyniku.
 4. Operator nie ma obowiązku samodzielnego uzupełniania stanu faktycznego, poszukiwania dokumentów, odczytywania materiałów uszkodzonych, dokonywania ich rekonstrukcji ani weryfikowania autentyczności dokumentów, chyba że z oferty wynika co innego.
 5. Dokumentem jest plik w formacie akceptowanym przez Platformę, w szczególności PDF, DOCX, JPG albo PNG, o ile Platforma dopuszcza taki format w chwili składania Zamówienia.
-6. Dokument liczący do 8 stron traktowany jest jako jeden dokument, a dokument przekraczający 8 stron może zostać rozliczony jako odpowiednia wielokrotność dokumentu podstawowego.
+6. Limit liczby stron i rozmiaru Dokumentów zależy od wybranego pakietu i jest podany w cenniku oraz w formularzu zgłoszenia przed płatnością. Dokumenty przekraczające limit pakietu mogą zostać uwzględnione tylko w części mieszczącej się w limicie albo wymagać wyboru pakietu o wyższym limicie.
 7. W przypadku gdy plik jest technicznie wadliwy, uszkodzony, zaszyfrowany, nieczytelny albo niemożliwy do prawidłowego otwarcia, Operator może oprzeć Usługę wyłącznie na części materiału faktycznie dostępnej albo odmówić wykonania Usługi w zakresie uniemożliwionym przez wadliwość pliku.
 
 ## § 7. Ceny i płatności
 
 1. Ceny Usług prezentowane na Platformie są cenami brutto, chyba że wyraźnie wskazano inaczej.
-2. Cena podstawowa Usługi wynosi 149 zł brutto za analizę jednego dokumentu do 8 stron.
-3. Dokument przekraczający 8 stron może zostać potraktowany jako dwa lub więcej dokumentów zgodnie z zasadami rozliczania wskazanymi na Platformie.
-4. Każdy kolejny dokument w ramach jednego zgłoszenia może podlegać dodatkowej opłacie w wysokości wskazanej w aktualnej ofercie, w tym +50% ceny bazowej, jeżeli taka zasada została wskazana na Platformie.
-5. Ostateczna cena Zamówienia jest prezentowana Użytkownikowi przed dokonaniem płatności.
-6. Płatności są obsługiwane przez zewnętrznego operatora płatności Stripe lub innego operatora wskazanego na Platformie.
-7. Operator nie przechowuje pełnych danych kart płatniczych Użytkowników, o ile nie wynika to z konieczności technicznej lub prawnej przewidzianej przez dostawcę płatności.
-8. Dostępne metody płatności są wskazywane na Platformie i mogą obejmować w szczególności kartę płatniczą, BLIK, Google Pay, Apple Pay, MobilePay, Klarna lub inne metody udostępnione przez operatora płatności.
-9. Brak skutecznego zaksięgowania płatności może uniemożliwić zawarcie Umowy albo rozpoczęcie realizacji Zamówienia.
-10. Operator nie ponosi odpowiedzialności za opóźnienia, błędy lub brak możliwości dokonania płatności wynikające z działania zewnętrznego operatora płatności, banku Użytkownika albo infrastruktury teleinformatycznej niezależnej od Operatora.
+2. Cenę Usługi określa wybrany pakiet oraz ewentualne dodatki, wskazane w cenniku prezentowanym na Platformie i w koszyku formularza zgłoszenia. Cena pakietu jest ceną ryczałtową i obejmuje opracowanie Materiałów mieszczących się w limicie stron i rozmiaru przewidzianym dla tego pakietu.
+3. Dodatki (w szczególności Lex Boost i Lex Boost+), rozbudowa analizy oraz konsultacja ekspercka są odpłatne według cennika; mogą być zamawiane przy składaniu Zamówienia albo, jeżeli Platforma to przewiduje, po udostępnieniu Wyniku.
+4. Ostateczna cena Zamówienia jest prezentowana Użytkownikowi przed dokonaniem płatności.
+5. Płatności są obsługiwane przez zewnętrznego operatora płatności Stripe lub innego operatora wskazanego na Platformie.
+6. Operator nie przechowuje pełnych danych kart płatniczych Użytkowników, o ile nie wynika to z konieczności technicznej lub prawnej przewidzianej przez dostawcę płatności.
+7. Dostępne metody płatności są wskazywane na Platformie i mogą obejmować w szczególności kartę płatniczą, BLIK, Google Pay, Apple Pay, MobilePay, Klarna lub inne metody udostępnione przez operatora płatności.
+8. Brak skutecznego zaksięgowania płatności może uniemożliwić zawarcie Umowy albo rozpoczęcie realizacji Zamówienia.
+9. Operator nie ponosi odpowiedzialności za opóźnienia, błędy lub brak możliwości dokonania płatności wynikające z działania zewnętrznego operatora płatności, banku Użytkownika albo infrastruktury teleinformatycznej niezależnej od Operatora.
 
 ## § 8. Realizacja Usługi i dostarczenie Wyniku
 
 1. Realizacja Usługi następuje po skutecznym zawarciu Umowy, otrzymaniu płatności i przekazaniu przez Użytkownika Materiałów pozwalających na wykonanie Zamówienia.
 2. Wynik jest udostępniany Użytkownikowi niezwłocznie po przygotowaniu, z uwzględnieniem organizacyjnych i technicznych możliwości Operatora oraz charakteru Zamówienia.
-3. Jeżeli oferta nie stanowi inaczej, Wynik dostarczany jest w formacie PDF i DOCX albo w innej cyfrowej formie wskazanej przez Operatora.
+3. Wynik, w tym projekt pisma objęty wybranym pakietem, dostarczany jest w formacie PDF do pobrania na stronie Wyniku. Pism procesowych Operator nie składa w imieniu Użytkownika; Użytkownik sprawdza projekt pisma, uzupełnia je, podpisuje i składa samodzielnie.
 4. Link do pobrania Wyniku może zostać przesłany również na adres poczty elektronicznej Użytkownika.
 5. Operator nie ponosi odpowiedzialności za brak możliwości pobrania Wyniku wynikający z błędnie podanego adresu e-mail, filtrów antyspamowych, zapełnionej skrzynki odbiorczej, problemów po stronie dostawcy poczty Użytkownika albo innych przyczyn leżących po stronie Użytkownika lub osób trzecich.
 6. Operator może stosować techniczne ograniczenia dostępu do Wyniku, w tym ograniczenia czasowe lub bezpieczeństwa linku, jeżeli jest to uzasadnione ochroną systemu, praw własności intelektualnej lub bezpieczeństwem danych.
@@ -2304,7 +2256,7 @@ Obowiązuje od: 12.04.2026 r.
 ## § 10. Odpowiedzialność i ograniczenia odpowiedzialności
 
 1. Operator dokłada należytej staranności przy świadczeniu usług drogą elektroniczną oraz przy wykonywaniu Usług oferowanych za pośrednictwem Platformy.
-2. Operator nie ponosi odpowiedzialności za:
+2. Wobec Użytkowników niebędących Konsumentami ani Przedsiębiorcami na prawach konsumenta Operator nie ponosi odpowiedzialności za:
    - a) decyzje podjęte przez Użytkownika na podstawie Wyniku;
    - b) rezultat postępowania sądowego, administracyjnego, egzekucyjnego lub innego;
    - c) niekompletność, nieprawdziwość, nieaktualność albo nieczytelność Materiałów przekazanych przez Użytkownika;
@@ -2314,11 +2266,11 @@ Obowiązuje od: 12.04.2026 r.
    - g) działanie siły wyższej;
    - h) przerwy w działaniu Platformy spowodowane przyczynami technicznymi, bezpieczeństwa, konserwacyjnymi albo zależnymi od podmiotów trzecich;
    - i) utracone korzyści, szkody pośrednie, szkody następcze, utratę szansy lub szkody wynikające z opóźnień po stronie Użytkownika.
-3. Łączna odpowiedzialność odszkodowawcza Operatora wobec Użytkownika, niezależnie od podstawy prawnej roszczenia, ograniczona jest do kwoty faktycznie zapłaconej przez Użytkownika za daną Usługę.
-4. Ograniczenie odpowiedzialności, o którym mowa powyżej, nie dotyczy szkód wyrządzonych umyślnie ani przypadków, w których ograniczenie odpowiedzialności wobec Konsumenta jest niedopuszczalne na podstawie bezwzględnie obowiązujących przepisów prawa.
+3. Łączna odpowiedzialność odszkodowawcza Operatora wobec Użytkownika niebędącego Konsumentem ani Przedsiębiorcą na prawach konsumenta, niezależnie od podstawy prawnej roszczenia, ograniczona jest do kwoty faktycznie zapłaconej przez Użytkownika za daną Usługę.
+4. Wyłączenia i ograniczenia odpowiedzialności, o których mowa w ust. 2 i 3, nie dotyczą szkód wyrządzonych umyślnie.
 5. Użytkownik zobowiązuje się korzystać z Wyniku wyłącznie zgodnie z jego przeznaczeniem, Regulaminem, OWU i obowiązującym prawem.
-6. W przypadku skierowania wobec Operatora roszczeń przez osoby trzecie wynikających z bezprawności Materiałów, naruszenia praw osób trzecich przez Użytkownika albo wykorzystania Wyniku w sposób sprzeczny z Regulaminem lub OWU, Użytkownik zobowiązuje się podjąć działania zmierzające do zwolnienia Operatora z odpowiedzialności, a w granicach dopuszczalnych przez prawo naprawić wynikłą z tego szkodę.
-7. Postanowienia niniejszego paragrafu nie naruszają uprawnień Konsumenta wynikających z przepisów bezwzględnie obowiązujących.
+6. W przypadku skierowania wobec Operatora roszczeń przez osoby trzecie wynikających z bezprawności Materiałów, naruszenia praw osób trzecich przez Użytkownika albo wykorzystania Wyniku w sposób sprzeczny z Regulaminem lub OWU, Użytkownik niebędący Konsumentem ani Przedsiębiorcą na prawach konsumenta zobowiązuje się podjąć działania zmierzające do zwolnienia Operatora z odpowiedzialności, a w granicach dopuszczalnych przez prawo naprawić wynikłą z tego szkodę.
+7. Odpowiedzialność Operatora wobec Konsumenta oraz Przedsiębiorcy na prawach konsumenta ustalana jest według przepisów Kodeksu cywilnego i ustawy o prawach konsumenta, w tym przepisów o niezgodności treści cyfrowej lub usługi cyfrowej z umową (art. 43k i następne ustawy o prawach konsumenta), o ile mają zastosowanie. Postanowienia niniejszego paragrafu nie naruszają uprawnień Konsumenta wynikających z przepisów bezwzględnie obowiązujących.
 
 ## § 11. Prawo odstąpienia od Umowy
 
@@ -2328,8 +2280,9 @@ Obowiązuje od: 12.04.2026 r.
    - b) został poinformowany, że po spełnieniu świadczenia utraci prawo odstąpienia od Umowy;
    - c) przyjął to do wiadomości;
    - d) Operator przekazał wymagane prawem potwierdzenie.
-3. Złożenie wymaganych zgód i oświadczeń przez Użytkownika następuje poprzez zaznaczenie odpowiednich pól wyboru albo w inny równoważny sposób przewidziany przez Platformę.
-4. W zakresie nieuregulowanym w Regulaminie do prawa odstąpienia stosuje się przepisy ustawy o prawach konsumenta.
+3. Złożenie wymaganych zgód i oświadczeń przez Użytkownika następuje w formularzu Zamówienia przez zaznaczenie odrębnych pól wyboru: żądania rozpoczęcia świadczenia przed upływem terminu do odstąpienia oraz przyjęcia do wiadomości utraty prawa odstąpienia po pełnym wykonaniu świadczenia.
+4. Po opłaceniu Zamówienia Operator wysyła na adres e-mail Użytkownika potwierdzenie zawarcia Umowy zawierające treść złożonych oświadczeń, na trwałym nośniku.
+5. W zakresie nieuregulowanym w Regulaminie do prawa odstąpienia stosuje się przepisy ustawy o prawach konsumenta.
 
 ## § 12. Reklamacje
 
@@ -2344,7 +2297,7 @@ Obowiązuje od: 12.04.2026 r.
 4. Jeżeli reklamacja nie zawiera danych niezbędnych do jej rozpatrzenia, Operator może zwrócić się do Użytkownika o ich uzupełnienie.
 5. Operator rozpatrzy reklamację w terminie 14 dni od dnia jej otrzymania, a jeżeli dla jej rozpoznania niezbędne jest uzupełnienie informacji przez Użytkownika, termin biegnie od dnia otrzymania uzupełnienia w zakresie niezbędnym do rozpoznania reklamacji.
 6. O wyniku rozpatrzenia reklamacji Operator informuje Użytkownika drogą elektroniczną.
-7. Reklamacja nie może skutecznie opierać się wyłącznie na niezadowoleniu Użytkownika z treści oceny prawnej, jeżeli Usługa została wykonana zgodnie z jej charakterem, zakresem Zamówienia oraz informacyjnym profilem określonym w Regulaminie i OWU.
+7. Samo niezadowolenie Użytkownika z treści oceny prawnej albo z tego, że wynik sprawy różni się od oczekiwanego, nie jest niezgodnością Usługi z Umową, jeżeli Usługa została wykonana zgodnie z jej charakterem, zakresem Zamówienia oraz informacyjnym profilem określonym w Regulaminie i OWU. Nie wyłącza to uprawnień Konsumenta z tytułu niezgodności z umową ani innych uprawnień wynikających z przepisów bezwzględnie obowiązujących.
 
 ## § 13. Pozasądowe sposoby rozpatrywania sporów
 
@@ -2352,8 +2305,7 @@ Obowiązuje od: 12.04.2026 r.
 2. W szczególności Konsument może:
    - a) zwrócić się do stałego polubownego sądu konsumenckiego przy wojewódzkim inspektorze Inspekcji Handlowej;
    - b) zwrócić się do wojewódzkiego inspektora Inspekcji Handlowej z wnioskiem o wszczęcie postępowania mediacyjnego;
-   - c) skorzystać z pomocy właściwego miejscowo rzecznika konsumentów albo organizacji społecznej, do której zadań statutowych należy ochrona konsumentów;
-   - d) skorzystać z unijnej platformy ODR, o ile jest ona dostępna i funkcjonuje dla danego rodzaju sporów.
+   - c) skorzystać z pomocy właściwego miejscowo rzecznika konsumentów albo organizacji społecznej, do której zadań statutowych należy ochrona konsumentów.
 3. Skorzystanie z pozasądowych sposobów rozwiązywania sporów ma charakter dobrowolny, chyba że przepis bezwzględnie obowiązujący stanowi inaczej.
 
 ## § 14. Prawa własności intelektualnej
@@ -2395,7 +2347,7 @@ Obowiązuje od: 12.04.2026 r.
 `,
 
   "rodo": `# KLAUZULA INFORMACYJNA RODO
-Obowiązuje od: 12.04.2026 r.
+Obowiązuje od: 08.10.2026 r.
 
 ## § 1. Administrator danych
 
@@ -2435,11 +2387,12 @@ Obowiązuje od: 12.04.2026 r.
 ## § 4. Odbiorcy danych
 
 1. Dane osobowe mogą być przekazywane podmiotom współpracującym z Administratorem wyłącznie w zakresie niezbędnym do realizacji celów przetwarzania, w szczególności:
-   - a) dostawcom hostingu, poczty elektronicznej i infrastruktury IT;  
-   - b) operatorom płatności;  
-   - c) dostawcom narzędzi analitycznych, bezpieczeństwa i wsparcia technicznego;  
-   - d) biuru rachunkowemu, doradcom i kancelariom współpracującym;  
-   - e) organom publicznym, jeżeli obowiązek ujawnienia wynika z przepisów prawa.
+   - a) dostawcom hostingu, poczty elektronicznej i infrastruktury IT (w szczególności OVH SAS, Cloudflare, Inc. i Resend);  
+   - b) operatorom płatności (Stripe Payments Europe, Ltd.);  
+   - c) dostawcy modelu językowego Claude (Anthropic PBC, Stany Zjednoczone), któremu przekazywana jest treść zgłoszenia sprawy oraz pytania kierowane do asystenta na Platformie, wyłącznie w celu przygotowania zamówionej analizy albo odpowiedzi asystenta;  
+   - d) dostawcom narzędzi bezpieczeństwa i wsparcia technicznego;  
+   - e) biuru rachunkowemu, doradcom i kancelariom współpracującym;  
+   - f) organom publicznym, jeżeli obowiązek ujawnienia wynika z przepisów prawa.
 2. Odbiorcy danych mogą działać jako podmioty przetwarzające albo jako odrębni administratorzy, zależnie od charakteru usługi.
 
 ## § 5. Okres przechowywania danych
@@ -2478,6 +2431,7 @@ Obowiązuje od: 12.04.2026 r.
 
 1. Dane osobowe mogą być przekazywane poza Europejski Obszar Gospodarczy, jeżeli Administrator korzysta z usług dostawców technologicznych lub płatniczych działających poza EOG.
 2. W takim przypadku Administrator stosuje mechanizmy wymagane przez obowiązujące przepisy prawa, w szczególności standardowe klauzule umowne albo inne odpowiednie zabezpieczenia.
+3. Dane przekazywane dostawcy modelu językowego, o którym mowa w § 4 ust. 1 lit. c), trafiają do Stanów Zjednoczonych na zasadach określonych w warunkach tej usługi; szczegóły opisuje Polityka prywatności (§ 14).
 
 ## § 9. Zautomatyzowane podejmowanie decyzji
 
@@ -2490,42 +2444,35 @@ Obowiązuje od: 12.04.2026 r.
 2. W sprawach nieuregulowanych niniejszą klauzulą zastosowanie mają postanowienia Polityki prywatności oraz obowiązujące przepisy prawa.
 `,
 
-  "serwery": `# SERWERY W UE
-Obowiązuje od: 12.04.2026 r.
+  "serwery": `# LOKALIZACJA DANYCH
+Obowiązuje od: 08.10.2026 r.
 
-## Informacja ogólna
+## Gdzie działa Platforma
 
-Platforma deklaruje dążenie do korzystania z infrastruktury technicznej zlokalizowanej na terenie Europejskiego Obszaru Gospodarczego lub z rozwiązań zapewniających odpowiedni poziom ochrony danych zgodnie z obowiązującymi przepisami prawa.
+1. Aplikacja, serwer analizy oraz baza prawa Danaco LEX działają na serwerach OVH SAS w centrum danych we Francji (Unia Europejska).
+2. Zgłoszenia i załączniki są przechowywane w usługach Cloudflare, Inc. (baza danych w regionie europejskim — Europa Wschodnia; lokalizację plików wyznacza dostawca). Ruch do Platformy przechodzi przez sieć dostarczania treści Cloudflare.
+3. Do przygotowania analizy treść zgłoszenia i pytania kierowane do asystenta są przekazywane do modelu językowego Claude (Anthropic PBC, Stany Zjednoczone).
+4. Płatności obsługuje Stripe Payments Europe, Ltd., a wiadomości transakcyjne wysyła Resend (Plus Five Five, Inc., Stany Zjednoczone).
 
-## Cel korzystania z infrastruktury w UE
+## Dlaczego nie „wszystko w UE”
 
-Wykorzystywanie serwerów zlokalizowanych w UE lub EOG ma na celu w szczególności:
-1. zwiększenie przewidywalności przetwarzania danych,
-2. ułatwienie zgodności z europejskimi standardami ochrony danych,
-3. ograniczenie ryzyk związanych z transferami międzynarodowymi,
-4. zapewnienie stabilności i bezpieczeństwa działania Platformy.
-
-## Zastrzeżenie techniczne
-
-W praktyce niektóre usługi wspierające działanie Platformy, takie jak narzędzia płatnicze, mailingowe, analityczne, bezpieczeństwa albo wsparcia technicznego, mogą wiązać się z przekazywaniem danych poza EOG. W takim przypadku stosowane powinny być odpowiednie podstawy prawne i zabezpieczenia opisane w Polityce prywatności.
+Nie wszystkie dane są przetwarzane wyłącznie w UE: dostawcy wskazani w ust. 3 i 4 mogą przetwarzać dane poza Europejskim Obszarem Gospodarczym. W takim przypadku stosowane są podstawy prawne i zabezpieczenia opisane w Polityce prywatności (§ 8 i § 14).
 `,
 
   "szyfrowanie": `# SZYFROWANIE
-Obowiązuje od: 12.04.2026 r.
+Obowiązuje od: 08.10.2026 r.
 
-## Podejście do bezpieczeństwa transmisji
+## Stosowane środki
 
-Platforma dąży do stosowania środków technicznych służących ochronie danych przesyłanych pomiędzy użytkownikiem a serwisem, w szczególności zabezpieczenia połączenia z wykorzystaniem aktualnych standardów kryptograficznych dla transmisji internetowej.
+1. Połączenia z Platformą są szyfrowane (HTTPS, TLS 1.3, HSTS).
+2. Zgłoszenia i pliki przechowywane w usługach Cloudflare są szyfrowane w spoczynku przez dostawcę (AES-256).
+3. Logowanie odbywa się jednorazowym odsyłaczem wysyłanym na adres e-mail (bez hasła); sesja jest utrzymywana w ciasteczku HttpOnly i Secure.
+4. Dostęp administracyjny do serwerów jest ograniczony kontrolą uprawnień.
+5. Stosowane są rozwiązania antyspamowe i antynadużyciowe.
 
-## Ochrona danych w obiegu
+## Czego nie obiecujemy
 
-W zależności od rzeczywistej architektury systemu mogą być stosowane rozwiązania obejmujące w szczególności:
-1. szyfrowanie połączeń sieciowych,
-2. zabezpieczanie dostępu do paneli administracyjnych,
-3. ograniczanie dostępu do repozytoriów plików,
-4. kontrolę uprawnień,
-5. kopie bezpieczeństwa i mechanizmy odtwarzania,
-6. rozwiązania antyspamowe i antynadużyciowe.
+Nie stosujemy szyfrowania „end-to-end” w rozumieniu uniemożliwiającym przetwarzanie treści po stronie Operatora: treść zgłoszenia musi być odczytana przez system analizy i przekazana dostawcy modelu językowego, aby przygotować analizę.
 
 ## Ważne zastrzeżenie
 

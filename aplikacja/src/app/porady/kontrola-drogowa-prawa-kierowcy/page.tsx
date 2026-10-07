@@ -14,6 +14,7 @@ import {
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import PrzepisyPoradnika from "@/components/seo/PrzepisyPoradnika";
+import ZastrzezeniePrawne from "@/components/ZastrzezeniePrawne";
 import { breadcrumbSchema } from "@/lib/schema";
 import SekcjaFaq from "@/components/seo/SekcjaFaq";
 
@@ -22,7 +23,7 @@ import SekcjaFaq from "@/components/seo/SekcjaFaq";
 export const metadata: Metadata = {
   title: "Kontrola drogowa",
   description:
-    "Kontrola drogowa 2026 — co policjant musi, a co może? Jakie masz prawa, czy musisz dmuchać, kiedy możesz odmówić zeznań. Kompletny przewodnik kierowcy.",
+    "Kontrola drogowa 2026 — co policjant musi, a co może? Jakie masz prawa, czy musisz dmuchać, kiedy możesz odmówić wyjaśnień. Kompletny przewodnik kierowcy.",
   keywords: [
     "kontrola drogowa prawa",
     "prawa kierowcy kontrola",
@@ -38,7 +39,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Kontrola drogowa — Twoje prawa jako kierowcy",
     description:
-      "Co policjant może, a czego nie? Jakie masz prawa, czy musisz dmuchać, kiedy odmówić zeznań. Kompletny przewodnik.",
+      "Co policjant może, a czego nie? Jakie masz prawa, czy musisz dmuchać, kiedy odmówić wyjaśnień. Kompletny przewodnik.",
     url: "https://e-kancelaria.app/porady/kontrola-drogowa-prawa-kierowcy",
     siteName: "e-kancelaria.app",
     locale: "pl_PL",
@@ -67,7 +68,7 @@ const articleSchema = {
   "@type": "Article",
   headline: "Kontrola drogowa — Twoje prawa jako kierowcy",
   description:
-    "Kontrola drogowa 2026 — co policjant musi, a co może? Jakie masz prawa, czy musisz dmuchać, kiedy możesz odmówić zeznań.",
+    "Kontrola drogowa 2026 — co policjant musi, a co może? Jakie masz prawa, czy musisz dmuchać, kiedy możesz odmówić wyjaśnień.",
   datePublished: "2026-04-22T00:00:00+02:00",
   dateModified: dataStrony("/porady/kontrola-drogowa-prawa-kierowcy"),
   author: {
@@ -108,7 +109,7 @@ const faqSchema = {
       name: "Czy muszę podać swoje dane policjantowi?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Tak. Na żądanie funkcjonariusza Policji masz obowiązek okazać dokument tożsamości i podać dane osobowe (art. 65 Kodeksu wykroczeń). Odmowa to wykroczenie zagrożone karą grzywny. Kierowca dodatkowo ma obowiązek okazać prawo jazdy i dowód rejestracyjny (art. 38 ustawy Prawo o ruchu drogowym).",
+        text: "Tak. Policjant jest uprawniony do legitymowania uczestnika ruchu, sprawdzania dokumentów wymaganych na podstawie art. 38 Prawa o ruchu drogowym oraz ustalenia tożsamości kierującego na podstawie danych z Rejestru Dowodów Osobistych (art. 129 ust. 2 pkt 1, 1a i 2 tej ustawy). Kto umyślnie wprowadza w błąd organ uprawniony do legitymowania co do swojej tożsamości albo wbrew obowiązkowi nie udziela mu wiadomości lub dokumentów w tym zakresie, popełnia wykroczenie z art. 65 Kodeksu wykroczeń zagrożone karą ograniczenia wolności albo grzywny. Zakres dokumentów, które kierujący musi mieć przy sobie i okazywać na żądanie uprawnionego organu, zależy od rodzaju pojazdu i kierującego (art. 38 ust. 1 Prawa o ruchu drogowym).",
       },
     },
     {
@@ -116,7 +117,7 @@ const faqSchema = {
       name: "Czy muszę dmuchać w alkomat?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Tak, badanie trzeźwości jest obowiązkowe (art. 129i Prawa o ruchu drogowym). Odmowa może skutkować zatrzymaniem i badaniem krwi przez lekarza — a samo uchylenie się od badania jest przestępstwem z art. 178a § 1 KK. Masz jednak prawo zażądać badania drugim urządzeniem lub krwi, jeśli wynik alkomatu jest pozytywny.",
+        text: "Tak. Policjant jest uprawniony żądać poddania się badaniu w celu ustalenia zawartości alkoholu w organizmie (art. 129 ust. 2 pkt 3 Prawa o ruchu drogowym). Badanie przeprowadza się przy użyciu urządzenia elektronicznego mierzącego stężenie alkoholu w wydychanym powietrzu; jeżeli osoba odmawia takiego badania albo jej stan je uniemożliwia, zawartość alkoholu ustala się na podstawie badania krwi, a badanie może być przeprowadzone także bez jej zgody, o czym należy ją uprzedzić (art. 129i ust. 1–3). Warunki i sposób przeprowadzania badań oraz ich dokumentowania i weryfikacji określają przepisy wykonawcze (art. 129i ust. 4 oraz art. 47 ust. 2 ustawy o wychowaniu w trzeźwości i przeciwdziałaniu alkoholizmowi). Samo prowadzenie pojazdu mechanicznego w stanie nietrzeźwości lub pod wpływem środka odurzającego jest przestępstwem z art. 178a § 1 Kodeksu karnego.",
       },
     },
     {
@@ -124,7 +125,7 @@ const faqSchema = {
       name: "Czy mogę nagrywać kontrolę drogową?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Tak. Policjanci pełnią funkcję publiczną, a ich działania w przestrzeni publicznej mogą być rejestrowane bez ich zgody. Wyrok NSA z 2019 r. potwierdził prawo obywatela do dokumentowania czynności funkcjonariuszy. Policjant nie może nakazać zatrzymania nagrywania ani usunięcia nagrania.",
+        text: "Możesz dokumentować przebieg kontroli, np. nagraniem. Inaczej wygląda rozpowszechnianie nagrania: rozpowszechnianie wizerunku wymaga zezwolenia osoby na nim przedstawionej, z wyjątkami, m.in. dla osoby powszechnie znanej, jeżeli wizerunek wykonano w związku z pełnieniem przez nią funkcji publicznych, oraz dla osoby stanowiącej jedynie szczegół całości (art. 81 ustawy o prawie autorskim i prawach pokrewnych); wizerunek jest też dobrem osobistym chronionym przepisami Kodeksu cywilnego (art. 23 KC). Jeżeli funkcjonariusz żąda zaprzestania nagrywania lub usunięcia nagrania, możesz zapytać o podstawę prawną takiego żądania.",
       },
     },
     {
@@ -132,7 +133,7 @@ const faqSchema = {
       name: "Czy muszę odpowiadać na pytania policjanta?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Nie — zgodnie z art. 183 § 1 Kodeksu postępowania karnego masz prawo odmówić odpowiedzi na pytania, jeżeli odpowiedź mogłaby narazić Ciebie lub osobę najbliższą na odpowiedzialność karną. Obowiązkowe jest tylko podanie danych osobowych. Nie musisz tłumaczyć dokąd jedziesz, skąd wracasz ani w jakim celu.",
+        text: "Obowiązek, o którym mowa w art. 65 Kodeksu wykroczeń, dotyczy informacji o tożsamości, obywatelstwie, zawodzie, miejscu zatrudnienia lub zamieszkania; pytania o cel i trasę przejazdu nie są w nim wymienione. Jeżeli wobec Ciebie prowadzone są czynności wyjaśniające w sprawie o wykroczenie, masz prawo odmówić złożenia wyjaśnień i zgłosić wnioski dowodowe, o czym należy Cię pouczyć (art. 54 § 6 Kodeksu postępowania w sprawach o wykroczenia). W postępowaniu karnym świadek może uchylić się od odpowiedzi na pytanie, jeżeli udzielenie odpowiedzi mogłoby narazić jego lub osobę dla niego najbliższą na odpowiedzialność za przestępstwo lub przestępstwo skarbowe (art. 183 § 1 Kodeksu postępowania karnego).",
       },
     },
     {
@@ -140,7 +141,7 @@ const faqSchema = {
       name: "Czy policjant musi mi okazać legitymację?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Tak, na Twoje żądanie. Funkcjonariusz jest obowiązany okazać legitymację służbową, podać swój stopień, imię i nazwisko oraz przyczynę podjęcia czynności (art. 61 ustawy o Policji). Jeżeli odmawia — zapisz numer radiowozu i złóż skargę na zasadach przewidzianych w ustawie o Policji.",
+        text: "Obowiązek okazania legitymacji służbowej dotyczy policjanta, który w czasie czynności nie nosi munduru (art. 60 ust. 2 i art. 61 ustawy o Policji). Taki policjant, wykonując czynności dochodzeniowo-śledcze albo zatrzymując osoby lub przeszukując, jest obowiązany okazać legitymację w taki sposób, aby można było odczytać numer, organ, który ją wydał, oraz nazwisko policjanta (art. 61 ust. 1), a przy innych czynnościach administracyjno-porządkowych — okazać legitymację lub znak identyfikacyjny na żądanie obywatela (art. 61 ust. 2). Szczegółowy sposób postępowania policjanta przy wykonywaniu uprawnień określają przepisy wykonawcze (art. 15 ust. 8 ustawy o Policji). Na sposób prowadzenia czynności legitymowania, zatrzymywania i przeszukiwania przysługuje zażalenie do właściwego miejscowo prokuratora (art. 15 ust. 7 ustawy o Policji).",
       },
     },
   ],
@@ -251,8 +252,8 @@ export default function KontrolaDrogowaPage() {
             <p className="text-lg leading-relaxed mb-10">
               Kontrola drogowa to sytuacja, w której nawet doświadczony kierowca bywa
               zdezorientowany. Policjant pełni funkcję publiczną, ale nie ma nieograniczonej
-              władzy — Kodeks postępowania karnego, Prawo o ruchu drogowym i ustawa o Policji
-              jasno określają, co wolno jednemu i drugiemu. Warto znać te granice — zwłaszcza
+              władzy — Kodeks postępowania karnego, Kodeks postępowania w sprawach o wykroczenia,
+              Prawo o ruchu drogowym i ustawa o Policji określają, co wolno jednemu i drugiemu. Warto znać te granice — zwłaszcza
               jeśli kontrola przeradza się w postępowanie mandatowe.
             </p>
 
@@ -263,30 +264,41 @@ export default function KontrolaDrogowaPage() {
               <li className="flex gap-3">
                 <CheckCircle2 size={20} className="text-[var(--color-brand-primary)] shrink-0 mt-1" />
                 <div>
-                  <strong>Okazać legitymację służbową</strong> na Twoje żądanie (art. 61 ustawy
-                  o Policji). Musi też podać stopień, imię i nazwisko.
+                  <strong>Okazać legitymację służbową</strong> w przypadkach przewidzianych
+                  w art. 61 ustawy o Policji — obowiązek ten dotyczy policjanta, który w czasie
+                  czynności nie nosi munduru (art. 60 ust. 2); przy czynnościach
+                  administracyjno-porządkowych okazuje ją na Twoje żądanie. Sposób postępowania
+                  policjanta określają przepisy wykonawcze (art. 15 ust. 8 ustawy o Policji).
                 </div>
               </li>
               <li className="flex gap-3">
                 <CheckCircle2 size={20} className="text-[var(--color-brand-primary)] shrink-0 mt-1" />
                 <div>
-                  <strong>Podać powód zatrzymania</strong> — np. kontrola dokumentów, kontrola
-                  trzeźwości, podejrzenie wykroczenia.
+                  <strong>Działać w granicach uprawnień</strong> — art. 129 ust. 2 Prawa o ruchu
+                  drogowym wylicza, co policjant może robić podczas kontroli ruchu (m.in.
+                  legitymowanie, sprawdzanie dokumentów, żądanie badania na zawartość alkoholu,
+                  sprawdzanie stanu technicznego pojazdu). Czynności wykraczające poza ten
+                  katalog wymagają innej podstawy prawnej.
                 </div>
               </li>
               <li className="flex gap-3">
                 <CheckCircle2 size={20} className="text-[var(--color-brand-primary)] shrink-0 mt-1" />
                 <div>
-                  <strong>Traktować Cię z szacunkiem</strong> — z poszanowaniem godności.
-                  Przekroczenie uprawnień jest przestępstwem (art. 231 KK).
+                  <strong>Wykonywać czynności w sposób możliwie najmniej naruszający Twoje
+                  dobra osobiste</strong> (art. 15 ust. 6 ustawy o Policji). Funkcjonariusz
+                  publiczny, który przekraczając uprawnienia lub nie dopełniając obowiązków
+                  działa na szkodę interesu publicznego lub prywatnego, popełnia przestępstwo
+                  (art. 231 § 1 KK).
                 </div>
               </li>
               <li className="flex gap-3">
                 <CheckCircle2 size={20} className="text-[var(--color-brand-primary)] shrink-0 mt-1" />
                 <div>
-                  <strong>Pouczyć Cię o prawach</strong> jeśli przejdziecie do czynności
-                  procesowych (przesłuchanie, wykroczenie, przestępstwo) — prawo do odmowy
-                  zeznań, prawo do obrońcy.
+                  <strong>Pouczyć Cię o prawach</strong>, gdy wobec Ciebie podejmowane są
+                  czynności procesowe — m.in. o prawie odmowy przyjęcia mandatu i skutkach
+                  odmowy (art. 97 § 3 Kodeksu postępowania w sprawach o wykroczenia, dalej
+                  KPW) oraz o prawie odmowy złożenia wyjaśnień i zgłaszania wniosków dowodowych
+                  w czynnościach wyjaśniających (art. 54 § 6 KPW).
                 </div>
               </li>
             </ul>
@@ -298,29 +310,44 @@ export default function KontrolaDrogowaPage() {
               <li className="flex gap-3">
                 <CheckCircle2 size={20} className="text-[var(--color-brand-primary)] shrink-0 mt-1" />
                 <div>
-                  <strong>Zatrzymać pojazd</strong> po daniu znaku (lizak, światła, komenda
-                  głosowa). Niezatrzymanie to wykroczenie z art. 92 § 2 KW lub przestępstwo.
+                  <strong>Zastosować się do polecenia zatrzymania pojazdu</strong> wydanego przez
+                  osobę uprawnioną do kontroli ruchu drogowego. Niezastosowanie się do jej sygnału
+                  lub polecenia to wykroczenie (art. 92 § 1 KW); jeśli następuje w celu uniknięcia
+                  kontroli — wykroczenie zagrożone karą aresztu albo grzywny (art. 92 § 2 KW).
+                  Kontynuowanie jazdy mimo polecenia zatrzymania pojazdu wydanego sygnałami
+                  dźwiękowymi i świetlnymi przez osobę poruszającą się pojazdem jest przestępstwem
+                  (art. 178b KK).
                 </div>
               </li>
               <li className="flex gap-3">
                 <CheckCircle2 size={20} className="text-[var(--color-brand-primary)] shrink-0 mt-1" />
                 <div>
-                  <strong>Okazać dokumenty</strong> — prawo jazdy, dowód rejestracyjny, dowód
-                  osobisty (art. 38 Prawa o ruchu drogowym).
+                  <strong>Dać się wylegitymować i okazać wymagane dokumenty</strong> — policjant
+                  jest uprawniony do legitymowania, sprawdzania dokumentów, o których mowa
+                  w art. 38 Prawa o ruchu drogowym, oraz do weryfikacji danych o kierującym
+                  i pojeździe w centralnych ewidencjach (art. 129 ust. 2 pkt 1, 2, 2¹ i 2² tej
+                  ustawy). Zakres dokumentów, które musisz mieć przy sobie, zależy od rodzaju
+                  pojazdu i kierującego (art. 38 ust. 1).
                 </div>
               </li>
               <li className="flex gap-3">
                 <CheckCircle2 size={20} className="text-[var(--color-brand-primary)] shrink-0 mt-1" />
                 <div>
-                  <strong>Poddać się badaniu trzeźwości</strong> (art. 129i Prawa o ruchu
-                  drogowym). Odmowa to przestępstwo z art. 178a § 1 KK.
+                  <strong>Poddać się badaniu na zawartość alkoholu</strong> na żądanie policjanta
+                  (art. 129 ust. 2 pkt 3 Prawa o ruchu drogowym). Badanie można przeprowadzić także
+                  bez Twojej zgody, o czym należy Cię uprzedzić, a w razie odmowy badania
+                  urządzeniem elektronicznym zawartość alkoholu ustala się na podstawie badania
+                  krwi (art. 129i ust. 2 i 3).
                 </div>
               </li>
               <li className="flex gap-3">
                 <CheckCircle2 size={20} className="text-[var(--color-brand-primary)] shrink-0 mt-1" />
                 <div>
-                  <strong>Podać dane osobowe</strong> jeśli nie masz przy sobie dokumentu
-                  (art. 65 Kodeksu wykroczeń).
+                  <strong>Nie wprowadzać w błąd co do tożsamości</strong> i udzielać organowi
+                  uprawnionemu do legitymowania wiadomości lub dokumentów co do tożsamości,
+                  obywatelstwa, zawodu, miejsca zatrudnienia lub zamieszkania — za wprowadzenie
+                  w błąd lub nieudzielenie ich wbrew obowiązkowi grozi kara ograniczenia wolności
+                  albo grzywny (art. 65 Kodeksu wykroczeń).
                 </div>
               </li>
             </ul>
@@ -333,39 +360,58 @@ export default function KontrolaDrogowaPage() {
                 <AlertTriangle size={20} className="text-[var(--color-warning)] shrink-0 mt-1" />
                 <div>
                   <strong>Odpowiadać na pytania „dokąd jedziesz, skąd wracasz”</strong>
-                  {" "}— to pytania orientacyjne, nie obowiązkowe. Art. 183 KPK: masz prawo
-                  odmówić odpowiedzi jeśli mogłaby Ci zaszkodzić.
+                  {" "}— obowiązek z art. 65 KW dotyczy tożsamości, obywatelstwa, zawodu, miejsca
+                  zatrudnienia lub zamieszkania. Gdy prowadzone są czynności wyjaśniające
+                  w sprawie o wykroczenie, masz prawo odmówić złożenia wyjaśnień (art. 54 § 6
+                  KPW); świadek w postępowaniu karnym może uchylić się od odpowiedzi na pytanie,
+                  jeżeli odpowiedź mogłaby narazić jego lub osobę dla niego najbliższą na
+                  odpowiedzialność za przestępstwo (art. 183 § 1 KPK).
                 </div>
               </li>
               <li className="flex gap-3">
                 <AlertTriangle size={20} className="text-[var(--color-warning)] shrink-0 mt-1" />
                 <div>
                   <strong>Wyrażać zgody na przeszukanie pojazdu</strong> bez podstawy prawnej.
-                  Przeszukanie wymaga postanowienia prokuratora lub sądu (art. 220 KPK),
-                  chyba że zachodzi pilna konieczność (np. pościg, zatrzymanie).
+                  W postępowaniu karnym przeszukania dokonuje prokurator albo na polecenie sądu
+                  lub prokuratora Policja, a postanowienie należy okazać osobie, u której
+                  przeszukanie ma być przeprowadzone; w wypadkach niecierpiących zwłoki wystarcza
+                  nakaz kierownika jednostki lub legitymacja służbowa, po czym zwraca się
+                  niezwłocznie o zatwierdzenie przeszukania (art. 220 § 1–3 KPK). Czynności
+                  kontrolne z art. 129 ust. 2 Prawa o ruchu drogowym, np. sprawdzenie stanu
+                  technicznego, wyposażenia czy ładunku pojazdu, to co innego niż przeszukanie.
                 </div>
               </li>
               <li className="flex gap-3">
                 <AlertTriangle size={20} className="text-[var(--color-warning)] shrink-0 mt-1" />
                 <div>
-                  <strong>Udostępniać telefonu ani PIN-u</strong>. Policjant nie ma prawa
-                  przeglądać Twojego telefonu bez Twojej zgody lub postanowienia sądu.
+                  <strong>Udostępniać telefonu ani PIN-u</strong> w ramach zwykłej kontroli
+                  drogowej — art. 129 ust. 2 Prawa o ruchu drogowym nie przewiduje uprawnienia do
+                  przeglądania zawartości telefonu. Dostęp do telefonu jako dowodu w postępowaniu
+                  karnym może nastąpić na podstawie przepisów KPK (m.in. art. 217 i 220); jeśli
+                  Policja żąda wydania rzeczy we własnym zakresie, masz prawo niezwłocznie złożyć
+                  wniosek o sporządzenie i doręczenie postanowienia o zatwierdzeniu zatrzymania
+                  (art. 217 § 4 KPK).
                 </div>
               </li>
               <li className="flex gap-3">
                 <AlertTriangle size={20} className="text-[var(--color-warning)] shrink-0 mt-1" />
                 <div>
-                  <strong>Przyjmować mandatu</strong>. Masz prawo odmówić — sprawa wtedy
-                  trafia do sądu, gdzie możesz kwestionować zarzut. Odmowa nie pogarsza
-                  Twojej sytuacji prawnej.
+                  <strong>Przyjmować mandatu</strong>. Sprawca wykroczenia może odmówić
+                  przyjęcia mandatu karnego (art. 97 § 2 KPW) — wtedy organ występuje do sądu
+                  z wnioskiem o ukaranie (art. 99 KPW), a Ty możesz kwestionować zarzut. Odmowa
+                  wiąże się jednak z ryzykiem: sąd wymierza grzywnę w granicach ustawowego
+                  zagrożenia, a w razie skazania obciąża opłatą i wydatkami postępowania.
                 </div>
               </li>
               <li className="flex gap-3">
                 <AlertTriangle size={20} className="text-[var(--color-warning)] shrink-0 mt-1" />
                 <div>
                   <strong>Tłumaczyć, dlaczego doszło do przekroczenia prędkości</strong> — jakiekolwiek
-                  Twoje wyjaśnienie może być użyte jako przyznanie się do winy. Możesz powiedzieć
-                  „odmawiam składania wyjaśnień”.
+                  Twoje wyjaśnienie może zostać wykorzystane w postępowaniu: wyjaśnienia złożone
+                  w czynnościach wyjaśniających mogą być odczytane przed sądem, jeśli obwiniony
+                  odmówi ich złożenia albo wyjaśni odmiennie (art. 74 § 1 KPW). Masz prawo odmówić
+                  złożenia wyjaśnień (art. 54 § 6 KPW) — możesz powiedzieć „odmawiam składania
+                  wyjaśnień”.
                 </div>
               </li>
             </ul>
@@ -381,11 +427,15 @@ export default function KontrolaDrogowaPage() {
               <div>
                 <p className="font-semibold mb-2">Twoje prawo: nagrywanie kontroli</p>
                 <p className="text-base leading-relaxed">
-                  Możesz nagrywać kontrolę drogową — video, audio. Policjanci w trakcie
-                  czynności służbowych w przestrzeni publicznej nie mają prawa do prywatności
-                  chronionego nagrywaniem. Wyrok NSA z 2019 r. (sygn. II OSK 3111/17) potwierdził
-                  prawo obywatela do dokumentowania działań funkcjonariuszy. Policjant nie
-                  może nakazać zatrzymania nagrywania ani usunięcia materiału.
+                  Możesz dokumentować przebieg kontroli drogowej, np. nagraniem. Inaczej
+                  wygląda rozpowszechnianie nagrania: rozpowszechnianie wizerunku wymaga
+                  zezwolenia osoby na nim przedstawionej, z wyjątkami, m.in. dla osoby powszechnie
+                  znanej, jeżeli wizerunek wykonano w związku z pełnieniem przez nią funkcji
+                  publicznych, oraz dla osoby stanowiącej jedynie szczegół całości (art. 81 ustawy
+                  o prawie autorskim i prawach pokrewnych); wizerunek jest też dobrem osobistym
+                  chronionym przepisami Kodeksu cywilnego (art. 23 KC). Jeżeli funkcjonariusz
+                  żąda zaprzestania nagrywania lub usunięcia nagrania, możesz zapytać o podstawę
+                  prawną takiego żądania.
                 </p>
               </div>
             </div>
@@ -398,14 +448,18 @@ export default function KontrolaDrogowaPage() {
             </p>
             <ol className="list-decimal ml-6 space-y-3 mb-6">
               <li>
-                <strong>Przyjąć mandat</strong> — sprawa kończy się od razu. Kwota i punkty
-                karne nakłada się natychmiast. Nie można się potem odwołać (poza wyjątkowymi
-                sytuacjami: wada formalna, niewłaściwa kwalifikacja).
+                <strong>Przyjąć mandat</strong> — mandat karny staje się prawomocny (np. mandat
+                kredytowany z chwilą pokwitowania jego odbioru — art. 98 § 3 KPW), a punkty
+                karne wpisuje się z dniem uprawomocnienia się mandatu (art. 98 ust. 1 ustawy
+                o kierujących pojazdach). Prawomocny mandat nie podlega zwykłemu odwołaniu; może
+                zostać uchylony tylko w wyjątkowych przypadkach, m.in. gdy grzywnę nałożono za
+                czyn niebędący wykroczeniem — wniosek składa się nie później niż w terminie 7 dni
+                od uprawomocnienia się mandatu (art. 101 § 1 KPW).
               </li>
               <li>
-                <strong>Odmówić przyjęcia</strong> — policjant kieruje wniosek o ukaranie do
-                sądu. Sprawa trafia do sądu rejonowego. Tam możesz przedstawić dowody,
-                zakwestionować wysokość kary albo samą zasadność zarzutu.{" "}
+                <strong>Odmówić przyjęcia</strong> — organ, którego funkcjonariusz nałożył
+                grzywnę, występuje do sądu z wnioskiem o ukaranie (art. 99 KPW). Tam możesz
+                przedstawić dowody, zakwestionować wysokość kary albo samą zasadność zarzutu.{" "}
                 <Link
                   href="/porady/mandat-za-przekroczenie-predkosci"
                   className="text-[var(--color-brand-primary)] underline hover:no-underline"
@@ -469,6 +523,7 @@ export default function KontrolaDrogowaPage() {
         </article>
         <SekcjaFaq pytania={faqSchema.mainEntity} />
       </main>
+      <ZastrzezeniePrawne />
       <PrzepisyPoradnika slug="kontrola-drogowa-prawa-kierowcy" />
       <Footer />
     </>

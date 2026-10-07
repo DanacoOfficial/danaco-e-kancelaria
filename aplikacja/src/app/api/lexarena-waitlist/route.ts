@@ -25,8 +25,8 @@ const ROLE_LABEL: Record<string, string> = {
 };
 
 const INTEREST_LABEL: Record<string, string> = {
-  "beta-invite": "Zaproszenie do closed bety (Q2 2026)",
-  "launch-notify": "Powiadomienie o starcie komercyjnym (Q3 2026)",
+  "beta-invite": "Zaproszenie do closed bety",
+  "launch-notify": "Powiadomienie o starcie komercyjnym",
   "early-access-discount": "Early-access — 40% rabatu",
   "b2b-demo": "Demo B2B",
   "media-press": "Materiały prasowe",
@@ -145,8 +145,8 @@ function buildUserConfirmation(name: string): string {
 
       <p style="margin:0 0 14px 0;"><strong>Co dalej:</strong></p>
       <ul style="margin:0 0 20px 0;padding-left:20px;">
-        <li style="margin-bottom:6px;">Q2 2026 — uruchomimy <strong>closed betę</strong> dla wybranych osób z listy (w pierwszej kolejności użytkownicy z aktywnymi sprawami).</li>
-        <li style="margin-bottom:6px;">Q3 2026 — komercyjny start + <strong>automatyczne 40% rabatu</strong> na pierwszą sesję dla osób z waitlist.</li>
+        <li style="margin-bottom:6px;">Uruchomimy <strong>closed betę</strong> dla wybranych osób z listy (w pierwszej kolejności użytkownicy z aktywnymi sprawami).</li>
+        <li style="margin-bottom:6px;">Po starcie komercyjnym — <strong>automatyczne 40% rabatu</strong> na pierwszą sesję dla osób z waitlist.</li>
         <li>Nie wysyłamy nic więcej — odzywamy się tylko gdy ruszamy.</li>
       </ul>
 

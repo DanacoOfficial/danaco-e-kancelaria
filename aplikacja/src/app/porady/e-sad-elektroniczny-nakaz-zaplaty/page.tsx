@@ -134,7 +134,7 @@ const faqSchema = {
       name: "Czy sprzeciw od e-nakazu jest płatny?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Nie. Zgodnie z art. 19 ust. 2 pkt 1 ustawy o kosztach sądowych w sprawach cywilnych sprzeciw od nakazu zapłaty wydanego w EPU jest dla pozwanego wolny od opłaty sądowej. Nie musisz też uzasadniać go merytorycznie — wystarczy samo oświadczenie, że zaskarżasz nakaz. Po wniesieniu sprzeciwu nakaz traci moc w zaskarżonej części (art. 505 § 2 KPC).",
+        text: "Nie. Ustawa o kosztach sądowych w sprawach cywilnych nie przewiduje opłaty od sprzeciwu od nakazu zapłaty wydanego w postępowaniu upominawczym, w tym w EPU (opłatę przewiduje tylko od zarzutów od nakazu wydanego w postępowaniu nakazowym — art. 19 ust. 4). Sprzeciwu nie musisz uzasadniać merytorycznie — wystarczy wskazać, czy zaskarżasz nakaz w całości, czy w części — ale zarzuty, które trzeba zgłosić przed wdaniem się w spór co do istoty sprawy, przedstaw w sprzeciwie pod rygorem ich utraty (art. 480(3) § 2 KPC). Po wniesieniu sprzeciwu nakaz traci moc w zaskarżonej części (art. 505 § 2 KPC).",
       },
     },
     {
@@ -720,13 +720,15 @@ export default function ESadElektronicznyNakazZaplatyPage() {
                     className="text-base leading-relaxed mb-4"
                     style={{ color: "var(--color-text-secondary)" }}
                   >
-                    Ustawodawca dostrzegł skalę problemu i wprowadził art. 41(3)
-                    KPC — jeśli pozwany w EPU nie odebrał osobiście nakazu, a
-                    powód w kolejnym postępowaniu nie potrafi wykazać, że
-                    pozwany w dacie doręczenia zamieszkiwał pod wskazanym
-                    adresem, sąd z urzędu uchyla nakaz. To jedna z niewielu
-                    instytucji ochronnych pomyślanych specjalnie z myślą o
-                    ofiarach fikcji doręczenia.
+                    W EPU fikcja doręczenia jest ograniczona (art. 505(34)
+                    KPC): jeśli pozwany mimo powtórzonego zawiadomienia nie
+                    odebrał nakazu, nakaz uznaje się za doręczony tylko wtedy,
+                    gdy wcześniej nie doręczono mu w sprawie żadnego pisma w
+                    zwykły sposób, a adres, pod którym pozostawiono
+                    zawiadomienia, jest zgodny z adresem w rejestrze PESEL.
+                    Gdy nakazu nie da się doręczyć w kraju, sąd z urzędu uchyla
+                    nakaz i umarza postępowanie, chyba że powód usunie
+                    przeszkodę w wyznaczonym terminie.
                   </p>
                   <p
                     className="text-base leading-relaxed mb-4"
@@ -834,7 +836,7 @@ export default function ESadElektronicznyNakazZaplatyPage() {
                     {[
                       {
                         label: "Jest darmowy",
-                        desc: "Art. 19 ust. 2 pkt 1 ustawy o kosztach sądowych w sprawach cywilnych zwalnia pozwanego z opłaty. Żadnych 100 zł, żadnych 30 zł — zero.",
+                        desc: "Ustawa o kosztach sądowych w sprawach cywilnych nie przewiduje opłaty od sprzeciwu od nakazu zapłaty wydanego w postępowaniu upominawczym. Żadnych 100 zł, żadnych 30 zł — zero.",
                       },
                       {
                         label: "Nie wymaga uzasadnienia merytorycznego",
@@ -1209,7 +1211,7 @@ export default function ESadElektronicznyNakazZaplatyPage() {
                       },
                       {
                         label: "Brak dowodów wysokości roszczenia",
-                        desc: "Powód musi udowodnić istnienie i wysokość długu — nie wystarczy wyciąg z własnych ksiąg (art. 95 Prawa bankowego zniesiono w 2016 r.). Potrzebna jest umowa, harmonogram spłat, dowody nadania wypowiedzenia, wyliczenie odsetek.",
+                        desc: "Powód musi udowodnić istnienie i wysokość długu — wyciąg z ksiąg banku nie ma w postępowaniu cywilnym mocy dokumentu urzędowego (art. 95 ust. 1a Prawa bankowego). Potrzebna jest umowa, harmonogram spłat, dowody nadania wypowiedzenia, wyliczenie odsetek.",
                       },
                       {
                         label: "Wady formalne umowy źródłowej",
@@ -1363,8 +1365,11 @@ export default function ESadElektronicznyNakazZaplatyPage() {
                         wykonawczego wykonalności. Podnosi się w nim zdarzenia
                         powodujące wygaśnięcie zobowiązania (zapłata, potrącenie,
                         umorzenie) lub brak powstania obowiązku. Podstawą może
-                        być także art. 41(3) KPC — skarga na uchybienie
-                        proceduralne w EPU, w tym nieprawidłowe doręczenie.
+                        być także skarga o wznowienie postępowania, jeżeli
+                        wskutek naruszenia przepisów (np. o doręczeniach) byłeś
+                        pozbawiony możności działania (art. 401 pkt 2 i art.
+                        505(39) KPC; termin trzech miesięcy od dnia, w którym
+                        dowiedziałeś się o wyroku — art. 407 § 1 KPC).
                       </p>
                     </div>
                   </div>

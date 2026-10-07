@@ -122,7 +122,7 @@ const faqSchema = {
       name: "Ile czasu mam na skargę na czynności komornika?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Zgodnie z art. 767 § 4 KPC skargę na czynności komornika wnosi się do sądu rejonowego w terminie tygodniowym (7 dni) od dnia dokonania czynności, a gdy strona nie była przy czynności obecna i nie została o niej zawiadomiona — od dnia zawiadomienia o dokonaniu czynności. Opłata sądowa od skargi wynosi 100 zł (art. 25 ust. 1 pkt 1 UKSC). Termin jest materialnoprawny i nie podlega przywróceniu na zwykłych zasadach — spóźnienie oznacza utratę prawa.",
+        text: "Zgodnie z art. 767 § 4 KPC skargę na czynności komornika wnosi się w terminie tygodniowym (7 dni) od dnia dokonania czynności, gdy strona była przy niej obecna lub była zawiadomiona o jej terminie; w innych przypadkach — od dnia zawiadomienia o dokonaniu czynności, a w braku zawiadomienia — od dnia powzięcia wiadomości o niej. Skargę wnosi się do komornika, który dokonał czynności, a rozpoznaje ją sąd rejonowy właściwy ze względu na siedzibę kancelarii komornika (art. 767 § 1 i 5 KPC). Opłata sądowa od skargi wynosi 50 zł (art. 25 ust. 1 ustawy o kosztach sądowych w sprawach cywilnych). Uchybienie terminu zwykle oznacza utratę prawa do skargi; w uzasadnionych przypadkach można wnioskować o przywrócenie terminu (art. 168 KPC).",
       },
     },
     {
@@ -130,7 +130,7 @@ const faqSchema = {
       name: "Czego komornik nie może zająć?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Artykuł 829 KPC wyłącza spod egzekucji między innymi: przedmioty urządzenia domowego niezbędne dla dłużnika i jego domowników (w szczególności lodówkę, pralkę, odkurzacz, piekarnik, kuchenkę mikrofalową, łóżka, stół z krzesłami), pościel, ubranie codzienne, zapasy żywności i opału na miesiąc, jedną krowę lub dwie kozy, narzędzia i przedmioty niezbędne do osobistej pracy zarobkowej, a także książki i przedmioty osobiste (ordery, pamiątki). Wyłączone są również świadczenia z pomocy społecznej, alimenty, świadczenia 500+/800+, zasiłki rodzinne i pielęgnacyjne (art. 833 § 6 KPC).",
+        text: "Artykuł 829 KPC wyłącza spod egzekucji między innymi: przedmioty urządzenia domowego niezbędne dla dłużnika i jego domowników (w szczególności lodówkę, pralkę, odkurzacz, piekarnik lub kuchenkę mikrofalową, płytę grzewczą, łóżka, stół i krzesła w liczbie niezbędnej), pościel, bieliznę i ubranie codzienne, zapasy żywności i opału na okres jednego miesiąca, jedną krowę lub dwie kozy albo trzy owce, narzędzia i inne przedmioty niezbędne do osobistej pracy zarobkowej (z wyłączeniem pojazdów mechanicznych), a także przedmioty niezbędne do nauki, papiery osobiste i odznaczenia. Nie podlegają egzekucji również między innymi świadczenia alimentacyjne, świadczenia rodzinne, dodatki rodzinne i pielęgnacyjne, świadczenia z pomocy społecznej oraz świadczenie wychowawcze (art. 833 § 6 KPC).",
       },
     },
     {
@@ -138,7 +138,7 @@ const faqSchema = {
       name: "Czy po uzyskaniu tytułu wykonawczego roszczenie się przedawnia?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Tak. Zgodnie z art. 125 § 1 KC roszczenie stwierdzone prawomocnym orzeczeniem sądu lub ugodą sądową przedawnia się z upływem sześciu lat. Jeżeli dłużnik ma zarzut przedawnienia, powinien złożyć do komornika wniosek o umorzenie egzekucji na podstawie art. 824 § 1 pkt 2 KPC albo wytoczyć powództwo opozycyjne z art. 840 § 1 pkt 2 KPC. Uchwała SN III CZP 45/19 z 29 października 2019 r. potwierdziła, że bieg przedawnienia po wszczęciu egzekucji liczy się od nowa po jej umorzeniu (z wyjątkami dotyczącymi umorzenia na wniosek wierzyciela).",
+        text: "Tak. Zgodnie z art. 125 § 1 KC roszczenie stwierdzone prawomocnym orzeczeniem sądu lub ugodą zawartą przed sądem przedawnia się z upływem sześciu lat; roszczenie o świadczenie okresowe należne w przyszłości przedawnia się z upływem trzech lat. Jeżeli przedawnienie nastąpiło przed dniem złożenia wniosku o wszczęcie egzekucji, a wierzyciel nie wykaże dokumentem, że przed tym dniem nastąpiło zdarzenie przerywające bieg przedawnienia, dłużnik może żądać umorzenia postępowania (art. 825 pkt 1¹ KPC). W innych sytuacjach może wytoczyć powództwo opozycyjne z art. 840 § 1 pkt 2 KPC. Wszczęcie egzekucji przerywa bieg przedawnienia (art. 123 § 1 pkt 1 KC), a po przerwaniu przez czynność w postępowaniu przed organem egzekucyjnym przedawnienie nie biegnie na nowo, dopóki postępowanie nie zostanie zakończone (art. 124 § 2 KC).",
       },
     },
   ],
@@ -310,7 +310,7 @@ export default function EgzekucjaKomorniczaPage() {
                 <strong style={{ color: "var(--color-brand-gold)" }}>
                   prawa, terminy i środki obrony
                 </strong>{" "}
-                — od kwot wolnych od egzekucji, przez skargę na czynności komornika w 7 dni, po powództwo przeciwegzekucyjne. W tym przewodniku tłumaczę, co komornik może zająć, czego mu nie wolno i jak działać, gdy dostaniesz zawiadomienie.
+                — od kwot wolnych od egzekucji, przez skargę na czynności komornika w 7 dni, po powództwo przeciwegzekucyjne. W tym przewodniku wyjaśniamy, co komornik może zająć, czego mu nie wolno i jak działać, gdy dostaniesz zawiadomienie.
               </p>
             </div>
           </div>
@@ -342,26 +342,26 @@ export default function EgzekucjaKomorniczaPage() {
                     className="text-base leading-relaxed mb-4"
                     style={{ color: "var(--color-text-secondary)" }}
                   >
-                    Egzekucja komornicza nie spada z nieba. Zgodnie z art. 758 KPC organem egzekucyjnym w sprawach cywilnych jest komornik sądowy, który działa na wniosek wierzyciela — nigdy z własnej inicjatywy. Komornik to funkcjonariusz publiczny przy sądzie rejonowym, jego czynności podlegają kontroli sądu.
+                    Egzekucja komornicza nie spada z nieba. Zgodnie z art. 758 KPC sprawy egzekucyjne należą do właściwości sądów rejonowych i działających przy tych sądach komorników; egzekucję prowadzi się na wniosek wierzyciela (albo na żądanie sądu lub uprawnionego organu — art. 797 § 1 KPC), a nie z własnej inicjatywy komornika. Komornik jest funkcjonariuszem publicznym działającym przy sądzie rejonowym i podlega nadzorowi sądu (art. 2 ustawy o komornikach sądowych).
                   </p>
                   <p
                     className="text-base leading-relaxed mb-4"
                     style={{ color: "var(--color-text-secondary)" }}
                   >
                     Aby wierzyciel mógł ruszyć do komornika, potrzebuje{" "}
-                    <strong>tytułu wykonawczego</strong> — czyli tytułu egzekucyjnego zaopatrzonego w klauzulę wykonalności (art. 776 KPC). Tytułem egzekucyjnym może być prawomocny wyrok sądu, nakaz zapłaty, ugoda sądowa, akt notarialny z poddaniem się egzekucji (art. 777 KPC) albo np. bankowy tytuł egzekucyjny — choć ten ostatni jest już historyczny dla umów zawartych po 2016 r.
+                    <strong>tytułu wykonawczego</strong> — czyli tytułu egzekucyjnego zaopatrzonego w klauzulę wykonalności (art. 776 KPC). Tytułem egzekucyjnym może być orzeczenie sądu prawomocne lub podlegające natychmiastowemu wykonaniu (np. wyrok, nakaz zapłaty), ugoda zawarta przed sądem, akt notarialny z poddaniem się egzekucji albo inne orzeczenia, ugody i akty, które z mocy ustawy podlegają wykonaniu w drodze egzekucji sądowej (art. 777 KPC).
                   </p>
                   <p
                     className="text-base leading-relaxed mb-4"
                     style={{ color: "var(--color-text-secondary)" }}
                   >
-                    <strong>Co to znaczy dla Ciebie jako dłużnika?</strong> Jeśli otrzymujesz zawiadomienie od komornika, to znaczy, że gdzieś wcześniej zapadł wyrok lub nakaz zapłaty, który się uprawomocnił. W praktyce wielu moich klientów dowiaduje się o długu dopiero z zajęcia konta — bo nakaz zapłaty został doręczony na stary adres i wrócił jako „podwójnie awizowany”. To nie przekreśla Twoich praw, ale wymaga szybkiego działania (patrz: sekcja o powództwie przeciwegzekucyjnym).
+                    <strong>Co to znaczy dla Ciebie jako dłużnika?</strong> Jeśli otrzymujesz zawiadomienie od komornika, to znaczy, że wierzyciel dysponuje tytułem wykonawczym (np. wyrokiem lub nakazem zapłaty zaopatrzonym w klauzulę wykonalności). Zdarza się, że dłużnik dowiaduje się o długu dopiero z zajęcia konta — bo nakaz zapłaty został doręczony na stary adres i wrócił jako „podwójnie awizowany”. To nie przekreśla Twoich praw, ale wymaga szybkiego działania (patrz: sekcja o powództwie przeciwegzekucyjnym).
                   </p>
                   <ul className="space-y-2.5 mb-4">
                     {[
                       {
                         label: "Tytuł egzekucyjny",
-                        desc: "Wyrok, nakaz zapłaty, ugoda, akt notarialny 777 KPC — dokument stwierdzający Twój dług.",
+                        desc: "Wyrok, nakaz zapłaty, ugoda, akt notarialny (art. 777 KPC) — dokument stwierdzający Twój dług.",
                       },
                       {
                         label: "Klauzula wykonalności",
@@ -406,7 +406,7 @@ export default function EgzekucjaKomorniczaPage() {
                     className="text-base leading-relaxed"
                     style={{ color: "var(--color-text-secondary)" }}
                   >
-                    <strong>Przykład z praktyki.</strong> Pan Krzysztof z Wrocławia dostał pismo o zajęciu wynagrodzenia za pożyczkę z 2014 r. O nakazie zapłaty nie wiedział — wysłano go na adres, pod którym mieszkał jego brat. Po sprawdzeniu akt w sądzie okazało się, że doręczenie było fikcyjne. Złożyliśmy wniosek o przywrócenie terminu do wniesienia zarzutów i jednocześnie wniosek o zawieszenie egzekucji — sąd zawiesił postępowanie, a po skutecznym sprzeciwie nakaz upadł.
+                    <strong>Przykład poglądowy (postać fikcyjna).</strong> Pan Krzysztof z Wrocławia dostał pismo o zajęciu wynagrodzenia za pożyczkę z 2014 r. O nakazie zapłaty nie wiedział — wysłano go na adres, pod którym mieszkał jego brat. Po sprawdzeniu akt w sądzie okazało się, że nakaz uznano za doręczony na ten adres. Dłużnik może wtedy złożyć wniosek o przywrócenie terminu do wniesienia sprzeciwu (art. 168 KPC) oraz wniosek o zawieszenie egzekucji (art. 820³ KPC, jeżeli przedstawi zaświadczenie z art. 139 § 5 KPC), a w razie skutecznego sprzeciwu nakaz zapłaty traci moc w zaskarżonej części (art. 505 § 2 KPC).
                   </p>
                 </section>
 
@@ -432,27 +432,27 @@ export default function EgzekucjaKomorniczaPage() {
                     {[
                       {
                         label: "Wynagrodzenie za pracę (art. 881 KPC w zw. z art. 87 KP)",
-                        desc: "Zajęcie u pracodawcy. Pracodawca przekazuje komornikowi część pensji ponad kwotę wolną. Zajęcie dotyczy także ekwiwalentów, premii, nagród.",
+                        desc: "Zajęcie u pracodawcy. Pracodawca nie wypłaca dłużnikowi zajętej części wynagrodzenia (ponad część wolną od zajęcia), lecz przekazuje ją wierzycielowi albo komornikowi (art. 881 § 3 KPC). Zajęcie dotyczy także wynagrodzenia za prace zlecone oraz nagród i premii przysługujących za okres zatrudnienia (art. 881 § 2 KPC).",
                       },
                       {
                         label: "Rachunek bankowy (art. 889 KPC)",
-                        desc: "Najszybszy sposób. Bank blokuje środki ponad kwotę wolną (75% minimalnego wynagrodzenia miesięcznie) w ciągu jednego dnia roboczego od doręczenia zajęcia.",
+                        desc: "Komornik przesyła do banku zawiadomienie o zajęciu; bank nie dokonuje wypłat z rachunku bez zgody komornika do wysokości zajętej wierzytelności (art. 889 § 1 KPC). Środki wolne od zajęcia określa art. 54 Prawa bankowego (patrz niżej).",
                       },
                       {
                         label: "Ruchomości (art. 845 KPC)",
-                        desc: "Samochód, sprzęt AGD/RTV, wyposażenie firmy, zapasy handlowe. Komornik sporządza protokół zajęcia, zostawia rzeczy pod dozorem dłużnika albo odbiera.",
+                        desc: "Samochód, sprzęt AGD/RTV, wyposażenie firmy, zapasy handlowe. Komornik sporządza protokół zajęcia; zajęte rzeczy co do zasady pozostają pod dozorem osoby, u której je zajęto, a z ważnych przyczyn komornik może oddać je pod dozór innej osoby (art. 855 § 1 KPC).",
                       },
                       {
                         label: "Nieruchomość (art. 921 i nast. KPC)",
-                        desc: "Mieszkanie, dom, działka. Egzekucja wieloetapowa: opis i oszacowanie, licytacja, przysądzenie własności. Cena wywoławcza na pierwszej licytacji to 3/4 wartości.",
+                        desc: "Mieszkanie, dom, działka. Egzekucja wieloetapowa: opis i oszacowanie, licytacja, przysądzenie własności. Cena wywołania na pierwszej licytacji wynosi trzy czwarte sumy oszacowania (art. 965 KPC).",
                       },
                       {
-                        label: "Inne prawa majątkowe (art. 896 KPC)",
-                        desc: "Udziały w spółce z o.o., wierzytelności przysługujące dłużnikowi od osób trzecich, akcje, prawa z umów.",
+                        label: "Inne prawa majątkowe (art. 896 i 910 KPC)",
+                        desc: "Wierzytelności przysługujące dłużnikowi od osób trzecich (art. 896 KPC), udziały w spółce z o.o. i akcje (art. 911³ KPC), inne prawa majątkowe (art. 910 KPC).",
                       },
                       {
                         label: "Emerytura i renta (art. 139-141 ustawy o emeryturach i rentach z FUS)",
-                        desc: "Zajęcie u ZUS. Odrębne reguły kwoty wolnej i maksymalnego potrącenia (25% przy długach pozaalimentacyjnych, 60% przy alimentach).",
+                        desc: "Zajęcie u organu rentowego (ZUS). Odrębne reguły kwoty wolnej i maksymalnego potrącenia: do 25% świadczenia przy innych egzekwowanych należnościach niż alimentacyjne i do 60% przy alimentach (art. 140 ust. 1 pkt 1 i 3 ustawy).",
                       },
                     ].map((item, i) => (
                       <li
@@ -490,14 +490,14 @@ export default function EgzekucjaKomorniczaPage() {
                     className="text-base leading-relaxed mb-4"
                     style={{ color: "var(--color-text-secondary)" }}
                   >
-                    Wierzyciel sam wybiera sposób egzekucji i wskazuje go we wniosku, ale komornik — w ramach poszukiwania majątku (art. 801 KPC) — może zwrócić się do US, ZUS, Ośrodka Informacji Gospodarczej (OGNIVO), banków i organów rejestrowych. System OGNIVO pozwala w kilka dni ustalić, w którym banku dłużnik ma rachunek.
+                    Wierzyciel może wskazać wybrane przez siebie sposoby egzekucji (art. 799 § 1 KPC), a komornik — w ramach poszukiwania majątku (art. 801 KPC) — może żądać informacji o stanie majątkowym dłużnika m.in. od organów podatkowych, organów rentowych, banków i biur informacji gospodarczej (art. 761 § 1¹ KPC).
                   </p>
 
                   <p
                     className="text-base leading-relaxed"
                     style={{ color: "var(--color-text-secondary)" }}
                   >
-                    <strong>Przykład z praktyki.</strong> Pani Anna, prowadząca jednoosobową działalność, dostała jednocześnie zajęcie rachunku firmowego, prywatnego i wynagrodzenia za zlecenia. Taka kumulacja bywa częsta, ale nie jest dowolna — kwoty wolne liczą się osobno dla każdego źródła, a przy rachunku bankowym 75% minimalnego wynagrodzenia stanowi miesięczną ochronę (art. 54 ust. 1 Prawa bankowego). Po złożeniu wniosku o ograniczenie egzekucji komornik ustalił prawidłową kwotę wolną i zwolnił nadwyżkę.
+                    <strong>Przykład poglądowy (postać fikcyjna).</strong> Pani Anna, prowadząca jednoosobową działalność, dostała jednocześnie zajęcie rachunku firmowego, prywatnego i wynagrodzenia za zlecenia. Taka kumulacja bywa możliwa, ale nie jest dowolna — dla wynagrodzenia i dla rachunku bankowego obowiązują odrębne przepisy o części wolnej od zajęcia (art. 87¹ KP i art. 54 ust. 1 Prawa bankowego), a organ egzekucyjny stosuje sposób egzekucji najmniej uciążliwy dla dłużnika (art. 799 § 1 KPC). Dłużnik może zwrócić się do komornika o ustalenie prawidłowej części wolnej od zajęcia, a w razie odmowy złożyć skargę na czynności komornika.
                   </p>
                 </section>
 
@@ -545,19 +545,19 @@ export default function EgzekucjaKomorniczaPage() {
                     className="text-base leading-relaxed mb-4"
                     style={{ color: "var(--color-text-secondary)" }}
                   >
-                    <strong>Wynagrodzenie za pracę — art. 87¹ KP.</strong> Przy zobowiązaniach niealimentacyjnych wolne od potrąceń jest <em>minimalne wynagrodzenie</em> za pracę (po odliczeniach). W 2026 r. minimalne wynagrodzenie wynosi 4 666 zł brutto (około 3 510 zł netto) — i dokładnie ta kwota stanowi ochronę pracownika zatrudnionego na pełny etat. Maksymalne potrącenie to połowa wynagrodzenia (art. 87 § 3 pkt 2 KP).
+                    <strong>Wynagrodzenie za pracę — art. 87¹ KP.</strong> Przy zobowiązaniach niealimentacyjnych wolna od potrąceń jest kwota <em>minimalnego wynagrodzenia</em> za pracę, przysługującego pracownikom zatrudnionym w pełnym wymiarze czasu pracy, po odliczeniu składek na ubezpieczenia społeczne, zaliczki na podatek dochodowy i wpłat do pracowniczego planu kapitałowego (przy niepełnym wymiarze czasu pracy kwota ta zmniejsza się proporcjonalnie — art. 87¹ § 2 KP). Wysokość minimalnego wynagrodzenia jest ustalana na podstawie odrębnych przepisów — sprawdź aktualną kwotę w obowiązującym rozporządzeniu. Maksymalne potrącenie przy innych należnościach niż alimentacyjne to połowa wynagrodzenia (art. 87 § 3 pkt 2 KP).
                   </p>
                   <p
                     className="text-base leading-relaxed mb-4"
                     style={{ color: "var(--color-text-secondary)" }}
                   >
-                    Przy <strong>alimentach</strong> (art. 87 § 3 pkt 1 KP) reżim jest surowszy: można potrącić do 60% wynagrodzenia, a kwota wolna wynosi 75% minimalnego wynagrodzenia — nieco niżej niż przy długach zwykłych. W przypadku umów cywilnoprawnych (zlecenie, dzieło) zastosowanie znajduje art. 833 § 2¹ KPC — ochrona równa pensji minimalnej, jeśli wynagrodzenie ma charakter regularny i stanowi jedyne źródło utrzymania.
+                    Przy <strong>alimentach</strong> (art. 87 § 3 pkt 1 KP) reżim jest surowszy: można potrącić do trzech piątych (60%) wynagrodzenia, a kwota wolna z art. 87¹ § 1 pkt 1 KP dotyczy należności innych niż świadczenia alimentacyjne. Przepisy art. 87 i 87¹ KP stosuje się odpowiednio do wszystkich świadczeń powtarzających się, których celem jest zapewnienie utrzymania albo stanowiących jedyne źródło dochodu dłużnika będącego osobą fizyczną (art. 833 § 2¹ KPC).
                   </p>
                   <p
                     className="text-base leading-relaxed mb-4"
                     style={{ color: "var(--color-text-secondary)" }}
                   >
-                    <strong>Rachunek bankowy.</strong> Niezależnie od źródła wpływów, kwota wolna na rachunku wynosi 75% minimalnego wynagrodzenia w skali miesiąca (art. 54 Prawa bankowego) — w 2026 r. około 3 500 zł. Jest to „koszyk miesięczny” — co miesiąc się odnawia, nadwyżki z poprzednich miesięcy nie kumulują się.
+                    <strong>Rachunek bankowy.</strong> Środki na rachunkach oszczędnościowych, oszczędnościowo-rozliczeniowych i terminowych lokatach oszczędnościowych jednej osoby, niezależnie od liczby zawartych umów, są wolne od zajęcia w każdym miesiącu kalendarzowym, w którym obowiązuje zajęcie, do wysokości 75% minimalnego wynagrodzenia za pracę (art. 54 ust. 1 Prawa bankowego). Aktualną wysokość minimalnego wynagrodzenia ustala się na podstawie odrębnych przepisów. Jest to „koszyk miesięczny” — dotyczy każdego miesiąca, w którym obowiązuje zajęcie.
                   </p>
 
                   <p
@@ -570,23 +570,19 @@ export default function EgzekucjaKomorniczaPage() {
                     {[
                       {
                         label: "Świadczenie wychowawcze 500+/800+",
-                        desc: "Nie podlega egzekucji — ani z rachunku, ani u wypłacającego. Jedyny wyjątek: egzekucja alimentów nie korzysta z tego wyłączenia w ograniczonym zakresie.",
+                        desc: "Świadczenie wychowawcze nie podlega egzekucji (art. 833 § 6 KPC); środki z tego świadczenia na rachunkach oszczędnościowych i oszczędnościowo-rozliczeniowych są wolne od zajęcia (art. 54a Prawa bankowego).",
                       },
                       {
                         label: "Zasiłki rodzinne, pielęgnacyjny, dodatek mieszkaniowy",
-                        desc: "Wyłączone z egzekucji. Jeżeli wpływają na rachunek bankowy, bank ma obowiązek je zwolnić na wniosek dłużnika.",
+                        desc: "Świadczenia rodzinne, dodatki rodzinne i pielęgnacyjne nie podlegają egzekucji (art. 833 § 6 KPC), podobnie jak dodatki mieszkaniowe (art. 833 § 8 KPC). Środki ze świadczeń z art. 833 § 6 KPC na rachunkach oszczędnościowych i oszczędnościowo-rozliczeniowych są wolne od zajęcia (art. 54a Prawa bankowego).",
                       },
                       {
                         label: "Świadczenia z pomocy społecznej",
-                        desc: "Zasiłki stałe, okresowe, celowe — zawsze poza egzekucją.",
+                        desc: "Świadczenia z pomocy społecznej (np. zasiłki stałe, okresowe, celowe) nie podlegają egzekucji (art. 833 § 6 KPC).",
                       },
                       {
                         label: "Alimenty otrzymywane (nie: płacone)",
-                        desc: "Alimenty, które dłużnik otrzymuje na dziecko, nie mogą być zajęte na poczet jego własnych długów.",
-                      },
-                      {
-                        label: "Diety, zwroty kosztów podróży służbowych",
-                        desc: "Nie są wynagrodzeniem — nie podlegają potrąceniom z art. 87 KP.",
+                        desc: "Świadczenia alimentacyjne nie podlegają egzekucji (art. 833 § 6 KPC) — dotyczy to także alimentów, które dłużnik otrzymuje na dziecko.",
                       },
                     ].map((item, i) => (
                       <li
@@ -624,7 +620,7 @@ export default function EgzekucjaKomorniczaPage() {
                     className="text-base leading-relaxed"
                     style={{ color: "var(--color-text-secondary)" }}
                   >
-                    <strong>Emerytura i renta.</strong> Zgodnie z art. 141 ustawy o emeryturach i rentach z FUS kwota wolna wynosi 50% najniższej emerytury przy egzekucji świadczeń alimentacyjnych, 60% przy innych długach, a 75% przy pokryciu kosztów odpłatnego pobytu w DPS. W 2026 r. najniższa emerytura to 1 878,91 zł — kwota wolna przy zwykłych długach wynosi więc około 1 127 zł.
+                    <strong>Emerytura i renta.</strong> Zgodnie z art. 140 ust. 1 ustawy o emeryturach i rentach z FUS potrącenia mogą być dokonywane do wysokości 60% świadczenia przy należnościach alimentacyjnych i do 25% przy innych egzekwowanych należnościach (z zastrzeżeniem odrębnych granic dla pozostałych kategorii należności). Kwotę emerytury i renty wolną od egzekucji i potrąceń określa art. 141 ust. 1 tej ustawy — kwoty te podlegają corocznej waloryzacji od 1 marca, a aktualną wysokość ogłasza Prezes ZUS komunikatem w Monitorze Polskim.
                   </p>
                 </section>
 
@@ -695,14 +691,14 @@ export default function EgzekucjaKomorniczaPage() {
 
                   <ul className="space-y-2.5 mb-5">
                     {[
-                      "Przedmioty urządzenia domowego niezbędne dla dłużnika i jego domowników, w tym lodówka, pralka, odkurzacz, piekarnik, kuchenka mikrofalowa, łóżka, stół, krzesła — w liczbie niezbędnej dla domowników (art. 829 pkt 1 KPC).",
-                      "Pościel, bielizna, ubranie codzienne — w liczbie niezbędnej dla dłużnika i jego rodziny.",
-                      "Zapasy żywności i opału niezbędne na miesiąc.",
-                      "Jedna krowa lub dwie kozy albo trzy owce potrzebne do wyżywienia dłużnika i jego rodziny, wraz z zapasem paszy i ściółki do najbliższych zbiorów.",
-                      "Narzędzia i inne przedmioty niezbędne do osobistej pracy zarobkowej dłużnika, a także surowce w ilości potrzebnej do produkcji na tydzień — z wyłączeniem pojazdów mechanicznych.",
-                      "Przedmioty niezbędne do nauki, papiery osobiste, odznaczenia i przedmioty kultu religijnego oraz przedmioty codziennego użytku, które mogą być sprzedane tylko znacznie poniżej ich wartości, a dla dłużnika mają znaczną wartość użytkową.",
-                      "Leki i przyrządy konieczne ze względu na stan zdrowia dłużnika i jego rodziny (w tym wózki inwalidzkie, protezy).",
-                      "Środki pieniężne, w tym wypłacone dłużnikowi tytułem pomocy finansowej — w granicach określonych odrębnymi przepisami.",
+                      "Przedmioty urządzenia domowego niezbędne dla dłużnika i jego domowników, w szczególności lodówka, pralka, odkurzacz, piekarnik lub kuchenka mikrofalowa, płyta grzewcza, łóżka, stół i krzesła — w liczbie niezbędnej dla dłużnika i jego domowników, chyba że ich wartość znacznie przekracza przeciętną wartość nowych przedmiotów danego rodzaju (art. 829 pkt 1 KPC).",
+                      "Pościel, bielizna i ubranie codzienne — w liczbie niezbędnej dla dłużnika i jego domowników, a także ubranie niezbędne do pełnienia służby lub wykonywania zawodu (art. 829 pkt 1¹ KPC).",
+                      "Zapasy żywności i opału niezbędne na okres jednego miesiąca (art. 829 pkt 2 KPC).",
+                      "Jedna krowa lub dwie kozy albo trzy owce potrzebne do wyżywienia dłużnika i będących na jego utrzymaniu członków jego rodziny, wraz z zapasem paszy i ściółki do najbliższych zbiorów (art. 829 pkt 3 KPC).",
+                      "Narzędzia i inne przedmioty niezbędne do osobistej pracy zarobkowej dłużnika, a także surowce niezbędne do produkcji na okres jednego tygodnia — z wyłączeniem pojazdów mechanicznych (art. 829 pkt 4 KPC).",
+                      "Przedmioty niezbędne do nauki, papiery osobiste, odznaczenia i przedmioty służące do wykonywania praktyk religijnych oraz przedmioty codziennego użytku, które mogą być sprzedane tylko znacznie poniżej ich wartości, a dla dłużnika mają znaczną wartość użytkową (art. 829 pkt 6 KPC).",
+                      "Przedmioty niezbędne ze względu na niepełnosprawność dłużnika lub członków jego rodziny (art. 829 pkt 9 KPC).",
+                      "U dłużnika pobierającego periodyczną stałą płacę — pieniądze w kwocie odpowiadającej niepodlegającej egzekucji części płacy za czas do najbliższego terminu wypłaty, a u dłużnika nieotrzymującego stałej płacy lub będącego osobą fizyczną wykonującą działalność gospodarczą — pieniądze niezbędne dla niego i jego rodziny na utrzymanie przez dwa tygodnie (art. 829 pkt 5 KPC).",
                     ].map((item, i) => (
                       <li key={i} className="flex items-start gap-2.5">
                         <Shield
@@ -724,21 +720,21 @@ export default function EgzekucjaKomorniczaPage() {
                     className="text-base leading-relaxed mb-4"
                     style={{ color: "var(--color-text-secondary)" }}
                   >
-                    <strong>Narzędzia pracy — granica interpretacyjna.</strong> Sądy coraz szerzej interpretują pojęcie „narzędzi niezbędnych do osobistej pracy zarobkowej”. Laptop grafika, aparat fotografa, profesjonalna maszyna do szycia krawcowej — wszystko to podlega ochronie. W orzecznictwie przyjmuje się, że samochód kuriera może być narzędziem pracy zarobkowej, ale tylko wtedy, gdy jest rzeczywiście wykorzystywany do uzyskiwania jedynego lub głównego dochodu — nie wystarczy sam charakter pojazdu.
+                    <strong>Narzędzia pracy — granica interpretacyjna.</strong> Ochronie podlegają „narzędzia i inne przedmioty niezbędne do osobistej pracy zarobkowej dłużnika” (art. 829 pkt 4 KPC). Laptop grafika, aparat fotografa czy profesjonalna maszyna do szycia krawcowej mogą być objęte ochroną, jeżeli są rzeczywiście niezbędne do osobistej pracy zarobkowej dłużnika — decyduje konkretna sytuacja. Przepis wyłącza jednak z tej ochrony pojazdy mechaniczne.
                   </p>
 
                   <p
                     className="text-base leading-relaxed mb-4"
                     style={{ color: "var(--color-text-secondary)" }}
                   >
-                    <strong>Art. 833 § 6 KPC — świadczenia niepodlegające egzekucji.</strong> Niezależnie od tego, czy są na rachunku bankowym, czy w kasie — świadczenia alimentacyjne, świadczenia wychowawcze (500+/800+), zasiłki rodzinne i pielęgnacyjne, pomoc społeczna, świadczenia z funduszu alimentacyjnego są w całości wyłączone spod egzekucji z długów innych niż te, na które zostały przyznane.
+                    <strong>Art. 833 § 6 KPC — świadczenia niepodlegające egzekucji.</strong> Nie podlegają egzekucji m.in. świadczenia alimentacyjne, świadczenia pieniężne wypłacane w przypadku bezskuteczności egzekucji alimentów, świadczenia rodzinne, dodatki rodzinne, pielęgnacyjne, świadczenia z pomocy społecznej i świadczenie wychowawcze (500+/800+). Środki z tych świadczeń zgromadzone na rachunkach oszczędnościowych i oszczędnościowo-rozliczeniowych są wolne od zajęcia (art. 54a Prawa bankowego).
                   </p>
 
                   <p
                     className="text-base leading-relaxed"
                     style={{ color: "var(--color-text-secondary)" }}
                   >
-                    <strong>Przykład z praktyki.</strong> Pan Tomasz prowadzący warsztat samochodowy dostał zajęcie komornicze na wszystkie narzędzia — od podnośników po klucze dynamometryczne. Złożyliśmy skargę na czynności komornika z art. 767 KPC, wskazując art. 829 pkt 5 KPC i dokumentując, że narzędzia są wyłącznym źródłem utrzymania rodziny. Sąd uchylił zajęcie narzędzi, zostawiając egzekucję z rachunku bankowego i zapasu części.
+                    <strong>Przykład poglądowy (postać fikcyjna).</strong> Pan Tomasz prowadzący warsztat samochodowy dostał zajęcie komornicze na wszystkie narzędzia — od podnośników po klucze dynamometryczne. Dłużnik może wnieść skargę na czynności komornika z art. 767 KPC, wskazując art. 829 pkt 4 KPC i dokumentując, że narzędzia są niezbędne do jego osobistej pracy zarobkowej. Jeżeli sąd uwzględni skargę, zajęcie narzędzi może zostać uchylone, a egzekucja skierowana do innych składników majątku.
                   </p>
                 </section>
 
@@ -757,7 +753,7 @@ export default function EgzekucjaKomorniczaPage() {
                     className="text-base leading-relaxed mb-4"
                     style={{ color: "var(--color-text-secondary)" }}
                   >
-                    Przedawnienie to jeden z najpotężniejszych zarzutów w rękach dłużnika. Po nowelizacji z 2018 r. sądy badają przedawnienie z urzędu w sprawach konsumenckich (art. 117 § 2¹ KC) — to rewolucja. Ale w postępowaniu egzekucyjnym zarzut trzeba podnieść: komornik przedawnienia nie bada samodzielnie.
+                    Przedawnienie to jeden z najważniejszych zarzutów w rękach dłużnika. Po upływie terminu przedawnienia dłużnik może uchylić się od zaspokojenia roszczenia (art. 117 § 2 KC), a roszczenia przysługującego przeciwko konsumentowi nie można już dochodzić (art. 117 § 2¹ KC). W postępowaniu egzekucyjnym przedawnienie ma jednak znaczenie w ograniczonym zakresie (art. 797 § 1¹ i art. 825 pkt 1¹ KPC), a co do zasady zarzut podnosi się w powództwie przeciwegzekucyjnym (art. 840 § 1 pkt 2 KPC).
                   </p>
 
                   <p
@@ -774,15 +770,15 @@ export default function EgzekucjaKomorniczaPage() {
                       },
                       {
                         label: "3 lata — świadczenia okresowe i związane z działalnością gospodarczą",
-                        desc: "Czynsze, odsetki, raty, długi z umów B2B — przedawnienie trzyletnie.",
+                        desc: "Np. czynsze oraz roszczenia przedsiębiorców związane z prowadzoną działalnością (art. 118 KC) — przedawnienie trzyletnie.",
                       },
                       {
                         label: "6 lat — roszczenia stwierdzone wyrokiem (art. 125 § 1 KC)",
-                        desc: "Po prawomocnym wyroku / nakazie zapłaty od nowa biegnie sześcioletnie przedawnienie. Wcześniejsze krótsze terminy „przekształcają się” w ten sześcioletni.",
+                        desc: "Roszczenie stwierdzone prawomocnym orzeczeniem sądu (np. wyrokiem lub nakazem zapłaty, który się uprawomocnił) albo ugodą zawartą przed sądem przedawnia się z upływem sześciu lat.",
                       },
                       {
                         label: "3 lata — świadczenia okresowe po wyroku",
-                        desc: "Raty alimentacyjne, odsetki narastające po dacie wyroku — dla nich dalej obowiązuje trzyletni termin.",
+                        desc: "Jeżeli roszczenie stwierdzone w ten sposób obejmuje świadczenia okresowe, roszczenie o świadczenie okresowe należne w przyszłości przedawnia się z upływem trzech lat (art. 125 § 1 KC).",
                       },
                     ].map((item, i) => (
                       <li
@@ -820,7 +816,7 @@ export default function EgzekucjaKomorniczaPage() {
                     className="text-base leading-relaxed mb-4"
                     style={{ color: "var(--color-text-secondary)" }}
                   >
-                    <strong>Bieg przedawnienia po egzekucji.</strong> Wszczęcie egzekucji przerywa bieg przedawnienia (art. 123 § 1 pkt 1 KC). Po umorzeniu egzekucji termin zaczyna biec od nowa. Kluczowa jest <strong>uchwała SN III CZP 45/19 z 29 października 2019 r.</strong> — Sąd Najwyższy rozstrzygnął, że umorzenie egzekucji na wniosek wierzyciela (art. 825 pkt 1 KPC) skutkuje tym, iż przerwa biegu przedawnienia uznawana jest za niebyłą. Innymi słowy: jeśli wierzyciel sam wycofał egzekucję, przedawnienie biegnie tak, jakby egzekucji nigdy nie było.
+                    <strong>Bieg przedawnienia po egzekucji.</strong> Wszczęcie egzekucji przerywa bieg przedawnienia (art. 123 § 1 pkt 1 KC). Po przerwaniu przez czynność w postępowaniu przed organem egzekucyjnym przedawnienie nie biegnie na nowo, dopóki postępowanie nie zostanie zakończone (art. 124 § 2 KC), a po jego zakończeniu biegnie na nowo (art. 124 § 1 KC). Skutki umorzenia egzekucji (w szczególności na wniosek wierzyciela albo z powodu jego bezczynności) dla biegu przedawnienia bywają różnie oceniane w orzecznictwie — przed podniesieniem zarzutu sprawdź aktualną linię orzeczniczą.
                   </p>
 
                   <p
@@ -832,12 +828,12 @@ export default function EgzekucjaKomorniczaPage() {
                   <ul className="space-y-2.5 mb-4">
                     {[
                       {
-                        label: "Wniosek o umorzenie egzekucji — art. 824 § 1 pkt 2 KPC",
-                        desc: "Składany do komornika, jeśli przedawnienie wynika wprost z dokumentów w sprawie. Komornik umarza postępowanie z urzędu, gdy oczywiste jest, że egzekucja jest bezskuteczna lub niedopuszczalna.",
+                        label: "Wniosek o umorzenie egzekucji — art. 825 pkt 1¹ KPC",
+                        desc: "Składany do komornika przez dłużnika, jeżeli przed dniem złożenia wniosku o wszczęcie egzekucji roszczenie objęte tytułem wykonawczym uległo przedawnieniu, a wierzyciel nie wykaże dokumentem urzędowym lub prywatnym, że przed tym dniem nastąpiło zdarzenie, wskutek którego bieg terminu przedawnienia został przerwany.",
                       },
                       {
                         label: "Powództwo opozycyjne — art. 840 § 1 pkt 2 KPC",
-                        desc: "Wnosi się do sądu rejonowego lub okręgowego (zależnie od wartości). Żądanie: pozbawienie tytułu wykonawczego wykonalności z powodu przedawnienia. Opłata 5% wartości, min. 30 zł.",
+                        desc: "Wnosi się do sądu rzeczowo właściwego, w którego okręgu prowadzi się egzekucję (art. 843 § 1 KPC). Żądanie: pozbawienie tytułu wykonawczego wykonalności z powodu przedawnienia. Opłata od pozwu zależy od wartości przedmiotu sporu (art. 13 i 13c ustawy o kosztach sądowych w sprawach cywilnych).",
                       },
                     ].map((item, i) => (
                       <li
@@ -875,7 +871,7 @@ export default function EgzekucjaKomorniczaPage() {
                     className="text-base leading-relaxed"
                     style={{ color: "var(--color-text-secondary)" }}
                   >
-                    <strong>Przykład z praktyki.</strong> Pani Joanna z Poznania dostała w 2026 r. zawiadomienie o egzekucji z nakazu zapłaty z 2012 r. Egzekucja była już dwukrotnie wszczynana i umarzana na wniosek wierzyciela w 2015 i 2019 r. Złożyliśmy powództwo przeciwegzekucyjne z art. 840 KPC — powołując się na uchwałę SN III CZP 45/19. Sąd pozbawił tytuł wykonawczy wykonalności, a pani Joanna odzyskała zajęte środki.
+                    <strong>Przykład poglądowy (postać fikcyjna).</strong> Pani Joanna z Poznania dostała w 2026 r. zawiadomienie o egzekucji z nakazu zapłaty z 2012 r. Egzekucja była już dwukrotnie wszczynana i umarzana na wniosek wierzyciela w 2015 i 2019 r. Dłużniczka może rozważyć powództwo przeciwegzekucyjne z art. 840 § 1 pkt 2 KPC, powołując się na przedawnienie; o jego powodzeniu zdecyduje ustalenie, czy i kiedy bieg przedawnienia został przerwany oraz od kiedy biegnie na nowo (art. 123–124 KC).
                   </p>
                 </section>
 
@@ -914,13 +910,13 @@ export default function EgzekucjaKomorniczaPage() {
                         className="font-semibold text-sm mb-1"
                         style={{ color: "var(--color-text-primary)" }}
                       >
-                        Termin: 7 dni — bezwzględny
+                        Termin: 7 dni — liczy się każdy dzień
                       </p>
                       <p
                         className="text-sm leading-relaxed"
                         style={{ color: "var(--color-text-secondary)" }}
                       >
-                        Liczysz od dnia dokonania czynności (przy Twojej obecności) albo od dnia zawiadomienia. Spóźnienie = utrata prawa. Wyjątkowo można wnioskować o przywrócenie terminu (art. 168 KPC) — ale tylko w uzasadnionych przypadkach.
+                        Liczysz od dnia dokonania czynności, gdy byłeś przy niej obecny lub zawiadomiony o jej terminie; w innych przypadkach — od dnia zawiadomienia o dokonaniu czynności, a w braku zawiadomienia — od dnia powzięcia wiadomości o niej (art. 767 § 4 KPC). Spóźnienie zwykle oznacza utratę prawa do skargi. Wyjątkowo można wnioskować o przywrócenie terminu (art. 168 KPC) — ale tylko w uzasadnionych przypadkach.
                       </p>
                     </div>
                   </div>
@@ -929,23 +925,23 @@ export default function EgzekucjaKomorniczaPage() {
                     {[
                       {
                         label: "Właściwy sąd",
-                        desc: "Sąd rejonowy, przy którym działa komornik (art. 767 § 1 KPC). Skargę składasz w tym sądzie — NIE u komornika.",
+                        desc: "Skargę rozpoznaje sąd rejonowy właściwy ze względu na siedzibę kancelarii komornika (art. 767 § 1 KPC), ale wnosi się ją do komornika, który dokonał zaskarżonej czynności (art. 767 § 5 KPC). Komornik w terminie trzech dni od otrzymania skargi sporządza uzasadnienie i przekazuje ją sądowi wraz z aktami, chyba że skargę w całości uwzględnia.",
                       },
                       {
                         label: "Opłata sądowa",
-                        desc: "100 zł (art. 25 ust. 1 pkt 1 ustawy o kosztach sądowych w sprawach cywilnych). Dowód uiszczenia dołącza się do skargi.",
+                        desc: "50 zł (art. 25 ust. 1 ustawy o kosztach sądowych w sprawach cywilnych). Dowód uiszczenia dołącza się do skargi.",
                       },
                       {
                         label: "Termin rozpoznania",
-                        desc: "Sąd ma 7 dni od wpływu skargi (art. 767⁴ KPC). W praktyce bywa dłużej — 2–6 tygodni. Do czasu rozstrzygnięcia czynność pozostaje w mocy, chyba że sąd ją wstrzyma.",
+                        desc: "Sąd rozpoznaje skargę w terminie tygodniowym od dnia jej wpływu do sądu (art. 767² § 1 KPC). Wniesienie skargi nie wstrzymuje postępowania egzekucyjnego ani wykonania zaskarżonej czynności, chyba że sąd zawiesi postępowanie lub wstrzyma dokonanie czynności (art. 767² § 2 KPC).",
                       },
                       {
                         label: "Co można skarżyć",
-                        desc: "Każdą czynność komornika: zajęcie przedmiotu wyłączonego, nieprawidłowe wyliczenie kwoty wolnej, błędne doręczenie, wadliwą licytację, zawyżone koszty, bezzasadność egzekucji.",
+                        desc: "Czynności komornika, a także zaniechanie przez komornika dokonania czynności (art. 767 § 1 KPC): np. zajęcie przedmiotu wyłączonego z egzekucji, nieprawidłowe wyliczenie części wolnej od zajęcia, błędne doręczenie, wadliwą licytację.",
                       },
                       {
                         label: "Treść skargi",
-                        desc: "Oznaczenie sądu, sygnatura komornicza (Km), strony, opis zaskarżonej czynności, zarzuty, żądanie (uchylenia/zmiany czynności), uzasadnienie, podpis.",
+                        desc: "Skarga powinna czynić zadość wymaganiom pisma procesowego oraz określać zaskarżoną czynność (lub czynność, której zaniechano), jak również wniosek o zmianę, uchylenie lub dokonanie czynności wraz z uzasadnieniem (art. 767 § 3 KPC). Może być wniesiona na urzędowym formularzu (art. 767 § 3¹ KPC).",
                       },
                     ].map((item, i) => (
                       <li
@@ -983,14 +979,14 @@ export default function EgzekucjaKomorniczaPage() {
                     className="text-base leading-relaxed mb-4"
                     style={{ color: "var(--color-text-secondary)" }}
                   >
-                    <strong>Co NIE podlega skardze.</strong> Skargi nie można złożyć na zarządzenie komornika o wezwaniu do usunięcia braków, na zawiadomienie i na uiszczenie opłat (tu właściwa jest inna droga — sprzeciw od postanowienia o kosztach, art. 767⁴ KPC).
+                    <strong>Co NIE podlega skardze.</strong> Skarga nie przysługuje na zarządzenie komornika o wezwaniu do usunięcia braków pisma, na zawiadomienie o terminie czynności oraz na uiszczenie przez komornika podatku od towarów i usług (art. 767 § 1¹ KPC). Nie przysługuje też tam, gdzie ustawa przewiduje inny środek zaskarżenia (art. 767 § 1 KPC).
                   </p>
 
                   <p
                     className="text-base leading-relaxed"
                     style={{ color: "var(--color-text-secondary)" }}
                   >
-                    <strong>Przykład z praktyki.</strong> Pan Maciej otrzymał zajęcie samochodu potrzebnego mu jako dojazdu do pracy — pojazdu wartego 8 tys. zł przy długu 3 tys. zł. Skarga na czynności komornika z powołaniem się na zasadę proporcjonalności (art. 799 KPC — najmniej uciążliwy sposób egzekucji) doprowadziła do uchylenia zajęcia i skierowania egzekucji do rachunku bankowego.
+                    <strong>Przykład poglądowy (postać fikcyjna).</strong> Pan Maciej otrzymał zajęcie samochodu potrzebnego mu jako dojazdu do pracy — pojazdu wartego 8 tys. zł przy długu 3 tys. zł. W skardze na czynności komornika można powołać się na zasadę, że organ egzekucyjny stosuje sposób egzekucji najmniej uciążliwy dla dłużnika (art. 799 § 1 KPC), a nie zajmuje więcej ruchomości, niż potrzeba do zaspokojenia należności i kosztów egzekucyjnych (art. 845 § 3 KPC).
                   </p>
                 </section>
 
@@ -1009,7 +1005,7 @@ export default function EgzekucjaKomorniczaPage() {
                     className="text-base leading-relaxed mb-4"
                     style={{ color: "var(--color-text-secondary)" }}
                   >
-                    Gdy skarga na czynności to za mało, a sam tytuł wykonawczy jest problematyczny, sięgamy po poważniejsze narzędzia — powództwa przeciwegzekucyjne. KPC przewiduje trzy rodzaje, każde z inną funkcją.
+                    Gdy skarga na czynności to za mało, a sam tytuł wykonawczy jest problematyczny, sięgamy po poważniejsze narzędzia — powództwa przeciwegzekucyjne. KPC przewiduje powództwo o pozbawienie tytułu wykonawczego wykonalności (art. 840), powództwo osoby trzeciej o zwolnienie zajętego przedmiotu od egzekucji (art. 841) oraz szczególny wariant powództwa opozycyjnego dla małżonka (art. 840 § 1 pkt 3), każde z inną funkcją.
                   </p>
 
                   <div className="space-y-5 mb-5">
@@ -1017,17 +1013,17 @@ export default function EgzekucjaKomorniczaPage() {
                       {
                         num: "01",
                         title: "Powództwo opozycyjne (przeciwegzekucyjne)",
-                        desc: "Dłużnik może w drodze powództwa żądać pozbawienia tytułu wykonawczego wykonalności w całości lub części albo jego ograniczenia, jeżeli: (1) przeczy zdarzeniom, na których oparto klauzulę wykonalności (np. doręczenie nakazu było fikcyjne), (2) po powstaniu tytułu egzekucyjnego nastąpiło zdarzenie, wskutek którego zobowiązanie wygasło albo nie może być egzekwowane (np. spłata, potrącenie, przedawnienie), (3) tytułem jest akt notarialny, a dłużnik zaprzecza zdarzeniom, które stanowiły podstawę.",
+                        desc: "Dłużnik może w drodze powództwa żądać pozbawienia tytułu wykonawczego wykonalności w całości lub części albo jego ograniczenia, jeżeli: (1) przeczy zdarzeniom, na których oparto wydanie klauzuli wykonalności, (2) po powstaniu tytułu egzekucyjnego nastąpiło zdarzenie, wskutek którego zobowiązanie wygasło albo nie może być egzekwowane; gdy tytułem jest orzeczenie sądowe, powództwo można oprzeć także na zdarzeniach, które nastąpiły po zamknięciu rozprawy, oraz na zarzucie potrącenia, (3) małżonek, przeciwko któremu sąd nadał klauzulę wykonalności na podstawie art. 787 KPC, wykaże, że egzekwowane świadczenie wierzycielowi nie należy się (art. 840 § 1 KPC).",
                       },
                       {
                         num: "02",
                         title: "Powództwo ekscydencyjne (ekskludencyjne)",
-                        desc: "Środek osoby trzeciej. Jeżeli osoba trzecia twierdzi, że zajęta rzecz należy do niej, a nie do dłużnika, może żądać zwolnienia rzeczy spod egzekucji. Termin: miesiąc od dnia dowiedzenia się o zajęciu. Przykład: żona dłużnika, której samochód stanowi jej majątek osobisty (sprzed małżeństwa), a został zajęty u męża.",
+                        desc: "Środek osoby trzeciej. Osoba trzecia może w drodze powództwa żądać zwolnienia zajętego przedmiotu od egzekucji, jeżeli skierowanie do niego egzekucji narusza jej prawa (art. 841 § 1 KPC). Powództwo można wnieść w terminie miesiąca od dnia dowiedzenia się o naruszeniu prawa, chyba że inny termin jest przewidziany w przepisach odrębnych (art. 841 § 3 KPC). Przykład: żona dłużnika, której samochód stanowi jej majątek osobisty (nabyty przed powstaniem wspólności ustawowej — art. 33 pkt 1 KRO), a został zajęty u męża.",
                       },
                       {
                         num: "03",
-                        title: "Powództwo o ustalenie nieistnienia obowiązku",
-                        desc: "Małżonek dłużnika może żądać ograniczenia egzekucji do określonych składników majątkowych albo pozbawienia jej dopuszczalności, powołując się np. na rozdzielność majątkową albo na fakt, że dług powstał bez jego zgody.",
+                        title: "Powództwo małżonka dłużnika (art. 840 § 1 pkt 3 KPC)",
+                        desc: "Małżonek, przeciwko któremu sąd nadał klauzulę wykonalności na podstawie art. 787 KPC, może wykazać, że egzekwowane świadczenie wierzycielowi nie należy się. Przysługują mu zarzuty nie tylko z własnego prawa, lecz także zarzuty, których jego małżonek wcześniej nie mógł podnieść.",
                       },
                     ].map((step) => (
                       <div
@@ -1069,14 +1065,14 @@ export default function EgzekucjaKomorniczaPage() {
                     className="text-base leading-relaxed mb-4"
                     style={{ color: "var(--color-text-secondary)" }}
                   >
-                    <strong>Opłata sądowa:</strong> 5% wartości przedmiotu sporu (min. 30 zł, maks. 200 tys. zł). Sąd na wniosek strony może wstrzymać egzekucję albo jej ograniczenie zabezpieczyć (art. 843 § 4 KPC) — warto o to wnioskować od razu w pozwie.
+                    <strong>Opłata sądowa:</strong> zależy od wartości przedmiotu sporu (art. 13 ustawy o kosztach sądowych w sprawach cywilnych); w sprawach o pozbawienie tytułu wykonawczego wykonalności i o zwolnienie zajętego przedmiotu od egzekucji przy wartości przekraczającej 40 000 zł pobiera się opłatę stałą w kwocie 2000 zł (art. 13c tej ustawy). W pozwie należy przytoczyć wszystkie zarzuty, jakie można było wówczas zgłosić, pod rygorem utraty prawa korzystania z nich w dalszym postępowaniu (art. 843 § 3 KPC). Zawieszenia egzekucji na wniosek dłużnika można żądać m.in., gdy sąd wstrzymał wykonanie tytułu wykonawczego albo dłużnik złożył zabezpieczenie (art. 820 § 2 KPC) — warto rozważyć taki wniosek od razu w pozwie.
                   </p>
 
                   <p
                     className="text-base leading-relaxed"
                     style={{ color: "var(--color-text-secondary)" }}
                   >
-                    <strong>Różnica między skargą a powództwem.</strong> Skargę wnosi się na konkretną czynność komornika (zajął za dużo, zajął rzecz wyłączoną, źle wyliczył kwotę). Powództwo opozycyjne godzi w sam tytuł wykonawczy — twierdzi, że obowiązku już nie ma albo nigdy nie było. Skarga: tanio (100 zł) i szybko. Powództwo: drożej, dłużej, ale rozstrzyga merytorycznie.
+                    <strong>Różnica między skargą a powództwem.</strong> Skargę wnosi się na konkretną czynność komornika (zajął za dużo, zajął rzecz wyłączoną, źle wyliczył kwotę). Powództwo opozycyjne godzi w sam tytuł wykonawczy — twierdzi, że obowiązku już nie ma albo nigdy nie było. Skarga: tanio (50 zł) i szybko. Powództwo: drożej, dłużej, ale rozstrzyga merytorycznie.
                   </p>
                 </section>
 
@@ -1095,7 +1091,7 @@ export default function EgzekucjaKomorniczaPage() {
                     className="text-base leading-relaxed mb-4"
                     style={{ color: "var(--color-text-secondary)" }}
                   >
-                    Zawieszenie (art. 820 KPC) to „pauza” — egzekucja trwa, ale komornik nie podejmuje nowych czynności. Umorzenie (art. 823–825 KPC) to definitywne zakończenie postępowania. Skutki są różne.
+                    Zawieszenie (art. 818–821 KPC) to „pauza” w postępowaniu egzekucyjnym. Umorzenie (art. 824–825 KPC) kończy postępowanie i powoduje uchylenie dokonanych czynności egzekucyjnych, lecz nie pozbawia wierzyciela możności wszczęcia ponownej egzekucji, chyba że z innych przyczyn egzekucja jest niedopuszczalna (art. 826 § 1 KPC). Skutki są różne.
                   </p>
 
                   <p
@@ -1106,10 +1102,10 @@ export default function EgzekucjaKomorniczaPage() {
                   </p>
                   <ul className="space-y-2.5 mb-4">
                     {[
-                      "Na wniosek wierzyciela (art. 820 KPC) — wierzyciel wstrzymuje egzekucję, często podczas negocjacji ugody.",
-                      "Na wniosek dłużnika przy zabezpieczeniu roszczenia — np. gdy wniesiono powództwo opozycyjne z art. 840 KPC, a sąd udzielił zabezpieczenia.",
-                      "Z urzędu — m.in. gdy komornik stwierdzi brak zdolności procesowej dłużnika albo śmierć strony (do czasu ustalenia następców prawnych).",
-                      "Zawieszenie przez sąd orzekający o skardze — jeśli sąd rozpoznający skargę z art. 767 KPC stwierdzi potrzebę wstrzymania czynności.",
+                      "Na wniosek wierzyciela (art. 820 § 1 KPC), chyba że wniosek zmierza jedynie do przedłużenia postępowania — wierzyciel wstrzymuje egzekucję, często podczas negocjacji ugody.",
+                      "Na wniosek dłużnika — gdy sąd zawiesił natychmiastową wykonalność tytułu lub wstrzymał jego wykonanie albo dłużnik złożył zabezpieczenie konieczne według orzeczenia sądowego do zwolnienia go od egzekucji (art. 820 § 2 KPC).",
+                      "Z urzędu — m.in. gdy okaże się, że wierzyciel lub dłużnik nie ma zdolności procesowej ani przedstawiciela ustawowego (art. 818 § 1 KPC) albo w razie śmierci wierzyciela lub dłużnika (art. 819 § 1 KPC).",
+                      "Na wniosek, przez sąd — jeżeli złożono skargę na czynności komornika lub zażalenie na postanowienie sądu; sąd może uzależnić zawieszenie od złożenia przez dłużnika zabezpieczenia (art. 821 § 1 KPC).",
                     ].map((item, i) => (
                       <li key={i} className="flex items-start gap-2.5">
                         <AlertTriangle
@@ -1131,25 +1127,33 @@ export default function EgzekucjaKomorniczaPage() {
                     className="text-base leading-relaxed mb-3"
                     style={{ color: "var(--color-text-secondary)" }}
                   >
-                    <strong>Umorzenie — kluczowe podstawy (art. 824 KPC):</strong>
+                    <strong>Umorzenie — kluczowe podstawy (art. 824–825 KPC):</strong>
                   </p>
                   <ul className="space-y-2.5 mb-4">
                     {[
                       {
                         label: "Art. 824 § 1 pkt 1 KPC",
-                        desc: "Egzekucja okazała się niedopuszczalna z mocy ustawy (np. dłużnik ma immunitet, tytuł utracił moc).",
+                        desc: "Z urzędu, jeżeli okaże się, że egzekucja nie należy do organów sądowych.",
                       },
                       {
                         label: "Art. 824 § 1 pkt 2 KPC",
-                        desc: "Wierzyciel lub dłużnik nie ma zdolności sądowej, a pełnomocnicy nie mogą ustanowić następców prawnych w określonym czasie.",
+                        desc: "Z urzędu, jeżeli wierzyciel lub dłużnik nie ma zdolności sądowej albo gdy egzekucja ze względu na jej przedmiot lub na osobę dłużnika jest niedopuszczalna.",
                       },
                       {
                         label: "Art. 824 § 1 pkt 3 KPC",
-                        desc: "Jest oczywiste, że z egzekucji nie uzyska się kwoty przewyższającej koszty — bezskuteczność egzekucji.",
+                        desc: "Z urzędu, jeżeli jest oczywiste, że z egzekucji nie uzyska się sumy wyższej od kosztów egzekucyjnych.",
+                      },
+                      {
+                        label: "Art. 824 § 1 pkt 4 KPC",
+                        desc: "Z urzędu, jeżeli wierzyciel w ciągu sześciu miesięcy nie dokonał czynności potrzebnej do dalszego prowadzenia postępowania lub nie zażądał podjęcia zawieszonego postępowania.",
                       },
                       {
                         label: "Art. 825 pkt 1 KPC",
-                        desc: "Na wniosek wierzyciela (np. po zawarciu ugody). Pamiętaj: takie umorzenie może skutkować uznaniem przerwy przedawnienia za niebyłą — uchwała SN III CZP 45/19.",
+                        desc: "Na żądanie wierzyciela (np. po zawarciu ugody). Skutki takiego umorzenia dla biegu przedawnienia bywają różnie oceniane w orzecznictwie — sprawdź aktualną linię orzeczniczą.",
+                      },
+                      {
+                        label: "Art. 825 pkt 1¹ KPC",
+                        desc: "Na żądanie dłużnika, jeżeli przed dniem złożenia wniosku o wszczęcie egzekucji roszczenie objęte tytułem wykonawczym uległo przedawnieniu, a wierzyciel nie wykaże dokumentem, że przed tym dniem nastąpiło zdarzenie przerywające bieg przedawnienia.",
                       },
                     ].map((item, i) => (
                       <li
@@ -1187,7 +1191,7 @@ export default function EgzekucjaKomorniczaPage() {
                     className="text-base leading-relaxed"
                     style={{ color: "var(--color-text-secondary)" }}
                   >
-                    <strong>Umorzenie automatyczne — art. 823 KPC.</strong> Jeżeli wierzyciel w ciągu sześciu miesięcy nie dokona czynności potrzebnej do dalszego prowadzenia postępowania, egzekucja umarza się z mocy prawa. To częsta sytuacja, gdy wierzyciel „zapomni” o sprawie. Warto monitorować — umorzenie z art. 823 KPC ma ten sam skutek co umorzenie na wniosek wierzyciela (przerwa przedawnienia uznana za niebyłą).
+                    <strong>Umorzenie z powodu bezczynności wierzyciela — art. 824 § 1 pkt 4 KPC.</strong> Jeżeli wierzyciel w ciągu sześciu miesięcy nie dokona czynności potrzebnej do dalszego prowadzenia postępowania lub nie zażąda podjęcia zawieszonego postępowania, organ egzekucyjny umarza postępowanie z urzędu. Termin biegnie od dnia dokonania ostatniej czynności egzekucyjnej, a w razie zawieszenia postępowania — od dnia ustania przyczyny zawieszenia (art. 824 § 1¹ KPC). Warto monitorować, czy wierzyciel nie pozostaje bezczynny — skutki takiego umorzenia dla przedawnienia sprawdź w aktualnym orzecznictwie.
                   </p>
                 </section>
 
@@ -1208,17 +1212,17 @@ export default function EgzekucjaKomorniczaPage() {
                       {
                         num: "01",
                         title: "Odbierz korespondencję",
-                        desc: "Nieodbieranie listów nie chroni. Awizo uznane za doręczone (podwójne awizo) skutkuje tym, że terminy biegną. Czytaj dokładnie, sprawdź sygnaturę Km, datę czynności, wierzyciela i podstawę egzekucji (numer tytułu wykonawczego).",
+                        desc: "Nieodbieranie listów nie chroni. Pismo awizowane i nieodebrane może zostać uznane za doręczone (art. 139 KPC), a wtedy terminy biegną. Czytaj dokładnie, sprawdź sygnaturę Km, datę czynności, wierzyciela i podstawę egzekucji (numer tytułu wykonawczego).",
                       },
                       {
                         num: "02",
                         title: "Ustal, co jest tytułem wykonawczym",
-                        desc: "W zawiadomieniu od komornika powinien być wskazany tytuł. Jeśli nie pamiętasz sprawy — złóż wniosek do komornika o udostępnienie akt (masz prawo — art. 763 KPC) albo pójdź do sądu i poproś o wgląd do akt sprawy, w której nadano klauzulę wykonalności.",
+                        desc: "W zawiadomieniu od komornika powinien być wskazany tytuł. Jeśli nie pamiętasz sprawy — możesz zażądać od komornika wyjaśnień o stanie sprawy (art. 763 § 1 KPC) albo przejrzeć akta sprawy w sądzie, w której nadano klauzulę wykonalności (art. 9 § 1 KPC).",
                       },
                       {
                         num: "03",
                         title: "Sprawdź terminy — najważniejszy to 7 dni",
-                        desc: "Od dnia dokonania czynności (zajęcia konta, rzeczy, wynagrodzenia) biegnie 7-dniowy termin na skargę z art. 767 KPC. Zapisz datę na kalendarzu z dwudniowym buforem — jeśli masz wątpliwości, wnieś skargę prewencyjnie, można ją później uzupełnić.",
+                        desc: "Od dnia dokonania czynności lub zawiadomienia o niej (zajęcia konta, rzeczy, wynagrodzenia — art. 767 § 4 KPC) biegnie 7-dniowy termin na skargę z art. 767 KPC. Zapisz datę na kalendarzu z dwudniowym buforem — jeśli masz wątpliwości, wnieś skargę prewencyjnie; braki formalne można uzupełnić (art. 767² § 1 KPC).",
                       },
                       {
                         num: "04",
@@ -1228,11 +1232,11 @@ export default function EgzekucjaKomorniczaPage() {
                       {
                         num: "05",
                         title: "Rozważ zarzut przedawnienia",
-                        desc: "Sprawdź datę uprawomocnienia tytułu. Jeśli minęło 6 lat od prawomocności (a egzekucja była wcześniej umarzana na wniosek wierzyciela albo z art. 823 KPC) — masz mocny zarzut przedawnienia. Przygotuj wniosek o umorzenie egzekucji z art. 824 § 1 pkt 2 KPC lub powództwo z art. 840 KPC.",
+                        desc: "Sprawdź datę uprawomocnienia tytułu. Jeśli minęło 6 lat (art. 125 § 1 KC), a bieg przedawnienia nie został w tym czasie przerwany (np. czynnością w postępowaniu egzekucyjnym) — możesz mieć zarzut przedawnienia. Rozważ wniosek o umorzenie egzekucji z art. 825 pkt 1¹ KPC lub powództwo z art. 840 KPC.",
                       },
                       {
                         num: "06",
-                        title: "Skontaktuj się z prawnikiem",
+                        title: "Rozważ pomoc prawną",
                         desc: "W sprawach egzekucyjnych nawet kilka dni zwłoki kosztuje. Platforma e-kancelaria.app w 24–48 h przygotuje pismo dopasowane do Twojej sytuacji — od skargi na czynności po pełne powództwo przeciwegzekucyjne. Koszt zaczyna się od 149 zł.",
                       },
                     ].map((step) => (
@@ -1287,18 +1291,18 @@ export default function EgzekucjaKomorniczaPage() {
                     className="text-base leading-relaxed mb-4"
                     style={{ color: "var(--color-text-secondary)" }}
                   >
-                    Przez 15 lat pracy obserwowałem te same błędy powtarzające się u dziesiątek klientów. Większość z nich można naprawić — ale łatwiej jest nie popełnić ich od razu.
+                    Poniżej typowe błędy popełniane przez dłużników. Większość z nich można naprawić — ale łatwiej jest nie popełnić ich od razu.
                   </p>
 
                   <ul className="space-y-2.5 mb-5">
                     {[
                       {
                         label: "Ignorowanie korespondencji",
-                        desc: "„Nie odbiorę — to nie będzie doręczone” to mit. Podwójne awizo (art. 139 KPC) oznacza skuteczne doręczenie. Każdy list z sądu i od komornika odbieraj, skanuj i zapisuj datę.",
+                        desc: "„Nie odbiorę — to nie będzie doręczone” to mit. Pismo awizowane i nieodebrane może zostać uznane za doręczone (art. 139 KPC). Każdy list z sądu i od komornika odbieraj, skanuj i zapisuj datę.",
                       },
                       {
                         label: "Przekroczenie 7-dniowego terminu na skargę",
-                        desc: "Najczęstszy błąd. „Zajmę się tym w przyszłym tygodniu” — i termin wygasa. Po upływie 7 dni czynność staje się prawomocna i pozostaje w mocy.",
+                        desc: "Częsty błąd. „Zajmę się tym w przyszłym tygodniu” — i termin upływa. Po jego upływie skarga na daną czynność jest co do zasady spóźniona, a czynność pozostaje w mocy.",
                       },
                       {
                         label: "Rezygnacja z zarzutu przedawnienia",
@@ -1306,11 +1310,11 @@ export default function EgzekucjaKomorniczaPage() {
                       },
                       {
                         label: "Spłata długu bez potwierdzenia i rozliczenia",
-                        desc: "Płacenie wierzycielowi z pominięciem komornika nie zatrzymuje egzekucji — kosztów komorniczych i tak zapłacisz. Wpłaty kieruj bezpośrednio do komornika albo informuj go o wpłatach do wierzyciela.",
+                        desc: "Płacenie wierzycielowi z pominięciem komornika samo przez się nie kończy egzekucji. Wpłaty kieruj bezpośrednio do komornika albo informuj go o wpłatach do wierzyciela i żądaj potwierdzenia rozliczenia.",
                       },
                       {
                         label: "Brak reakcji na zajęcie świadczeń chronionych",
-                        desc: "Wielu dłużników nie wie, że 500+, zasiłek rodzinny czy alimenty są wyłączone. Przy zajęciu rachunku składaj wniosek do komornika o zwolnienie tych świadczeń — z załączeniem decyzji.",
+                        desc: "Dłużnik może nie wiedzieć, że świadczenie wychowawcze (500+/800+), świadczenia rodzinne czy alimenty są wyłączone z egzekucji (art. 833 § 6 KPC). Przy zajęciu rachunku składaj wniosek do komornika o zwolnienie tych świadczeń — z załączeniem decyzji.",
                       },
                       {
                         label: "Zawieranie ugód bez analizy skutków",
@@ -1389,7 +1393,7 @@ export default function EgzekucjaKomorniczaPage() {
                     className="text-base leading-relaxed mb-6"
                     style={{ color: "var(--color-text-secondary)" }}
                   >
-                    W sprawach egzekucyjnych liczą się dni. Nasza platforma analizuje dokumenty otrzymane od komornika, weryfikuje terminy, bada przedawnienie i dobiera środek obrony — skargę z art. 767 KPC, wniosek o umorzenie z art. 824 KPC albo powództwo przeciwegzekucyjne z art. 840 KPC. Gotowe pismo dostaniesz w 24–48 h.
+                    W sprawach egzekucyjnych liczą się dni. Nasza platforma analizuje dokumenty otrzymane od komornika, weryfikuje terminy, bada przedawnienie i dobiera środek obrony — skargę z art. 767 KPC, wniosek o umorzenie z art. 824–825 KPC albo powództwo przeciwegzekucyjne z art. 840 KPC. Gotowe pismo dostaniesz w 24–48 h.
                   </p>
 
                   <ul className="space-y-2.5 mb-7">
@@ -1399,7 +1403,7 @@ export default function EgzekucjaKomorniczaPage() {
                       "Obliczenie terminów (7 dni, miesiąc, 6 lat przedawnienia)",
                       "Przygotowanie skargi na czynności komornika (art. 767 KPC)",
                       "Powództwo opozycyjne z art. 840 KPC lub ekscydencyjne z art. 841 KPC",
-                      "Wniosek o umorzenie egzekucji (art. 824 KPC)",
+                      "Wniosek o umorzenie egzekucji (art. 824–825 KPC)",
                       "Wniosek o zwolnienie świadczeń chronionych (art. 833 § 6 KPC)",
                     ].map((item, i) => (
                       <li key={i} className="flex items-start gap-2.5">

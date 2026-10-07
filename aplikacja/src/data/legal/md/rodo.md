@@ -1,5 +1,5 @@
 # KLAUZULA INFORMACYJNA RODO
-Obowiązuje od: 12.04.2026 r.
+Obowiązuje od: 08.10.2026 r.
 
 ## § 1. Administrator danych
 
@@ -39,11 +39,12 @@ Obowiązuje od: 12.04.2026 r.
 ## § 4. Odbiorcy danych
 
 1. Dane osobowe mogą być przekazywane podmiotom współpracującym z Administratorem wyłącznie w zakresie niezbędnym do realizacji celów przetwarzania, w szczególności:
-   - a) dostawcom hostingu, poczty elektronicznej i infrastruktury IT;  
-   - b) operatorom płatności;  
-   - c) dostawcom narzędzi analitycznych, bezpieczeństwa i wsparcia technicznego;  
-   - d) biuru rachunkowemu, doradcom i kancelariom współpracującym;  
-   - e) organom publicznym, jeżeli obowiązek ujawnienia wynika z przepisów prawa.
+   - a) dostawcom hostingu, poczty elektronicznej i infrastruktury IT (w szczególności OVH SAS, Cloudflare, Inc. i Resend);  
+   - b) operatorom płatności (Stripe Payments Europe, Ltd.);  
+   - c) dostawcy modelu językowego Claude (Anthropic PBC, Stany Zjednoczone), któremu przekazywana jest treść zgłoszenia sprawy oraz pytania kierowane do asystenta na Platformie, wyłącznie w celu przygotowania zamówionej analizy albo odpowiedzi asystenta;  
+   - d) dostawcom narzędzi bezpieczeństwa i wsparcia technicznego;  
+   - e) biuru rachunkowemu, doradcom i kancelariom współpracującym;  
+   - f) organom publicznym, jeżeli obowiązek ujawnienia wynika z przepisów prawa.
 2. Odbiorcy danych mogą działać jako podmioty przetwarzające albo jako odrębni administratorzy, zależnie od charakteru usługi.
 
 ## § 5. Okres przechowywania danych
@@ -82,6 +83,7 @@ Obowiązuje od: 12.04.2026 r.
 
 1. Dane osobowe mogą być przekazywane poza Europejski Obszar Gospodarczy, jeżeli Administrator korzysta z usług dostawców technologicznych lub płatniczych działających poza EOG.
 2. W takim przypadku Administrator stosuje mechanizmy wymagane przez obowiązujące przepisy prawa, w szczególności standardowe klauzule umowne albo inne odpowiednie zabezpieczenia.
+3. Dane przekazywane dostawcy modelu językowego, o którym mowa w § 4 ust. 1 lit. c), trafiają do Stanów Zjednoczonych na zasadach określonych w warunkach tej usługi; szczegóły opisuje Polityka prywatności (§ 14).
 
 ## § 9. Zautomatyzowane podejmowanie decyzji
 

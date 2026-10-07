@@ -35,7 +35,7 @@ import { JusticeIcon, StampIcon, ParagraphIcon } from "@/components/icons/LegalI
 export const metadata: Metadata = {
   title: "Przygotowanie do rozprawy z AI — LexArena",
   description:
-    "LexArena przeprowadza Cię przez próbną rozprawę z AI: pytania sądu, słabe punkty, skrypt odpowiedzi. Start Q3 2026 — zapisz się na listę (−40%).",
+    "LexArena przeprowadza Cię przez próbną rozprawę z AI: pytania sądu, słabe punkty, skrypt odpowiedzi. Termin startu ogłosimy — zapisz się na listę (−40%).",
   keywords: [
     "jak przygotować się do rozprawy sądowej",
     "przygotowanie do rozprawy sądowej",
@@ -50,7 +50,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Przygotowanie do rozprawy z AI — LexArena",
     description:
-      "Przećwicz własną rozprawę, zanim się odbędzie. AI zadaje pytania sądu, wskazuje słabe punkty, daje skrypt odpowiedzi. Start Q3 2026, −40% dla zapisanych.",
+      "Przećwicz własną rozprawę, zanim się odbędzie. AI zadaje pytania sądu, wskazuje słabe punkty, daje skrypt odpowiedzi. Termin startu ogłosimy, −40% dla zapisanych.",
     url: "https://e-kancelaria.app/lexarena",
     siteName: "e-kancelaria.app",
     locale: "pl_PL",
@@ -68,7 +68,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Przygotowanie do rozprawy z AI — LexArena",
     description:
-      "Przećwicz rozprawę z AI, poznaj pytania sądu i słabe punkty swojej sprawy. Start Q3 2026.",
+      "Przećwicz rozprawę z AI, poznaj pytania sądu i słabe punkty swojej sprawy. Termin startu zostanie ogłoszony.",
     images: ["https://e-kancelaria.app/og-image.png"],
   },
 };
@@ -223,25 +223,25 @@ const technologia = [
   {
     Icon: Zap,
     title: "Streaming na Cloudflare",
-    desc: "Odpowiedzi AI w real-time (SSE). Stan sesji w D1. Niska latencja. Pełna prywatność — dane nie opuszczają EU.",
+    desc: "Odpowiedzi AI w real-time (SSE). Stan sesji w D1. Niska latencja.",
   },
 ];
 
 const bezpieczenstwo = [
   {
     Icon: Lock,
-    title: "Szyfrowanie AES-256",
-    desc: "Wszystkie dane w spoczynku i w tranzycie. Klucze w Cloudflare KV.",
+    title: "Szyfrowanie danych",
+    desc: "Połączenie szyfrowane TLS, a dane w usługach Cloudflare szyfrowane w spoczynku przez dostawcę.",
   },
   {
     Icon: Shield,
-    title: "Serwery w UE",
-    desc: "Dane nie opuszczają terytorium UE. Zgodność z RODO (art. 32, 44-49).",
+    title: "Aplikacja na serwerach w UE",
+    desc: "Treść sesji trafia do modelu językowego (Anthropic, USA) — zasady przekazania danych opisuje Polityka prywatności.",
   },
   {
     Icon: FileCheck,
-    title: "Nie trenujemy modeli na Twoich sprawach",
-    desc: "Zerowa retencja poza obowiązkowym okresem księgowym. Możesz zażądać usunięcia w dowolnym momencie.",
+    title: "Nie trenujemy własnych modeli na Twoich sprawach",
+    desc: "Dane przechowujemy tak długo, jak wymaga tego usługa i przepisy. Możesz zażądać usunięcia w dowolnym momencie.",
   },
   {
     Icon: Clock,
@@ -269,11 +269,11 @@ const faq = [
   },
   {
     q: "Co z bezpieczeństwem moich danych?",
-    a: "AES-256, serwery w UE, brak trenowania modeli na Twoich sprawach, pełna zgodność z RODO. Możesz zażądać usunięcia wszystkich danych w każdej chwili — wykonujemy w ciągu 72h.",
+    a: "Połączenie jest szyfrowane, aplikacja działa na serwerach w UE, a treść sesji trafia do modelu językowego (Anthropic, USA) — szczegóły w Polityce prywatności. Nie trenujemy własnych modeli na Twoich sprawach. Możesz zażądać usunięcia danych w każdej chwili.",
   },
   {
     q: "Kiedy dokładnie startuje LexArena?",
-    a: "Closed beta: Q2 2026 (dla wybranych z waitlist, najpierw użytkownicy z aktywnymi sprawami). Komercyjny start: Q3 2026. Early-access z listy oczekujących: automatyczny rabat 40% na pierwszą sesję — bez kodu, bez kruczków.",
+    a: "Termin startu zostanie ogłoszony; osoby z listy oczekujących dostaną wiadomość jako pierwsze (closed beta dla wybranych, najpierw użytkownicy z aktywnymi sprawami). Early-access z listy oczekujących: automatyczny rabat 40% na pierwszą sesję — bez kodu, bez kruczków.",
   },
   {
     q: "Czy kancelarie mogą to kupić dla klientów (white-label)?",
@@ -282,27 +282,6 @@ const faq = [
   {
     q: "Jak to jest lepsze niż rozmowa z prawnikiem?",
     a: "Nie jest „lepsze” — jest uzupełnieniem. Prawnik daje Ci strategię. LexArena daje Ci 60 minut praktyki — coś, na co prawnicy rzadko mają czas (a jeśli mają, liczą ok. 400 zł/h). Trenujesz tyle, ile potrzebujesz, o każdej porze.",
-  },
-];
-
-const socialProof = [
-  {
-    name: "Dr hab. Paweł K.",
-    title: "Radca prawny, 15 lat praktyki procesowej",
-    quote:
-      "Klienci pytają mnie „jak się przygotować”. Do tej pory odpowiedź brzmiała „przeczytaj pozew trzy razy”. LexArena zmienia tę odpowiedź.",
-  },
-  {
-    name: "Anna M.",
-    title: "Beta-tester, sprawa spadkowa",
-    quote:
-      "Poszłam na rozprawę i wiedziałam, co się stanie. Sędzia zadał pytanie identyczne do tego, które padło w symulacji. Wygrana.",
-  },
-  {
-    name: "Marek T.",
-    title: "Kancelaria prawna 8 osób",
-    quote:
-      "Testujemy z klientami Premium. Frekwencja na rozprawie bez „aa, nie wiedziałem” wzrosła z 60% do ponad 90%.",
   },
 ];
 
@@ -390,7 +369,7 @@ export default function LexArenaPage() {
                 </span>
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[var(--color-brand-gold)]/20 border border-[var(--color-brand-gold)]/40 text-[11px] font-bold uppercase tracking-widest text-[var(--color-brand-gold)]">
                   <Clock size={11} />
-                  Start Q3 2026 — już wkrótce
+                  Termin startu wkrótce
                 </span>
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/20 text-[11px] font-bold uppercase tracking-widest text-white">
                   <Star size={11} />
@@ -461,9 +440,9 @@ export default function LexArenaPage() {
               </div>
 
               {/* Most do analizy — dla osob z rozprawa na widoku, zanim
-                  LexArena ruszy (Q3 2026). */}
+                  LexArena ruszy. */}
               <div className="mt-6 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-white/80">
-                <span>Rozprawa już niedługo, a LexArena startuje dopiero w Q3 2026?</span>
+                <span>Rozprawa już niedługo, a LexArena jeszcze nie wystartowała?</span>
                 <Link
                   href="/zgloszenie"
                   className="inline-flex items-center gap-1 font-semibold text-[var(--color-brand-gold)] hover:underline"
@@ -479,7 +458,7 @@ export default function LexArenaPage() {
                   { Icon: JusticeIcon, text: "AI-sędzia + AI-przeciwnik" },
                   { Icon: ParagraphIcon, text: "Orzecznictwo SN, SA i SO z bazy Danaco LEX" },
                   { Icon: StampIcon, text: "Raport PDF + scoring" },
-                  { Icon: Lock, text: "AES-256, serwery UE" },
+                  { Icon: Lock, text: "Szyfrowane połączenie, aplikacja w UE" },
                 ].map(({ Icon, text }) => (
                   <div
                     key={text}
@@ -1023,77 +1002,6 @@ export default function LexArenaPage() {
           </div>
         </section>
 
-        {/* ── SOCIAL PROOF ──────────────────────────────────────── */}
-        <section
-          className="py-20 px-6"
-          style={{ background: "var(--color-bg-surface)" }}
-        >
-          <div className="mx-auto max-w-[var(--container-wide)]">
-            <div className="text-center mb-12">
-              <p
-                className="text-sm font-semibold tracking-widest uppercase mb-3"
-                style={{ color: "var(--color-brand-primary)" }}
-              >
-                Closed beta · opinie z testów Q1 2026
-              </p>
-              <h2
-                className="text-3xl md:text-4xl font-bold font-display"
-                style={{
-                  fontFamily: "var(--font-display)",
-                  color: "var(--color-text-primary)",
-                }}
-              >
-                Co mówią pierwsi testerzy
-              </h2>
-            </div>
-
-            <div className="grid md:grid-cols-3 gap-6 max-w-5xl mx-auto">
-              {socialProof.map(({ name, title, quote }) => (
-                <div
-                  key={name}
-                  className="p-6 rounded-2xl border"
-                  style={{
-                    background: "var(--color-bg-page)",
-                    borderColor: "var(--color-border-subtle)",
-                  }}
-                >
-                  <Quote
-                    size={20}
-                    className="mb-3"
-                    style={{ color: "var(--color-brand-gold)" }}
-                  />
-                  <p
-                    className="text-sm leading-relaxed italic mb-4"
-                    style={{ color: "var(--color-text-primary)" }}
-                  >
-                    „{quote}”
-                  </p>
-                  <p
-                    className="text-sm font-bold"
-                    style={{ color: "var(--color-text-primary)" }}
-                  >
-                    {name}
-                  </p>
-                  <p
-                    className="text-xs"
-                    style={{ color: "var(--color-text-muted)" }}
-                  >
-                    {title}
-                  </p>
-                </div>
-              ))}
-            </div>
-
-            <p
-              className="text-center text-xs mt-6"
-              style={{ color: "var(--color-text-muted)" }}
-            >
-              Imiona i identyfikatory anonimizowane za zgodą testerów. Pełne referencje po
-              komercyjnym starcie Q3 2026.
-            </p>
-          </div>
-        </section>
-
         {/* ── FAQ ─────────────────────────────────────────────── */}
         <section className="py-20 px-6">
           <div className="mx-auto max-w-3xl">
@@ -1186,8 +1094,8 @@ export default function LexArenaPage() {
                 className="text-base max-w-2xl mx-auto"
                 style={{ color: "var(--color-text-light-secondary)" }}
               >
-                Closed beta Q2 2026 (dostęp na zaproszenie). Komercyjny start Q3 2026 z
-                automatycznym <strong className="text-[var(--color-brand-gold)]">−40% rabatem</strong>{" "}
+                Dostęp na zaproszenie dla osób z listy, a po starcie komercyjnym
+                automatyczny <strong className="text-[var(--color-brand-gold)]">−40% rabatem</strong>{" "}
                 na pierwszą sesję.
               </p>
             </div>
@@ -1219,7 +1127,7 @@ export default function LexArenaPage() {
                 className="text-sm mt-1"
                 style={{ color: "var(--color-text-secondary)" }}
               >
-                Zobacz też: Legal Atlas (dostępny), Pro Bono Layer (Q2 2026),
+                Zobacz też: Legal Atlas (dostępny), Pro Bono Layer (wkrótce),
                 Biblioteka Precedensów (dostępna).
               </p>
             </div>

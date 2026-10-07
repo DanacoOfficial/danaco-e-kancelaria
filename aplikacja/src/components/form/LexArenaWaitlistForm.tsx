@@ -13,8 +13,8 @@ const ROLE_OPTIONS = [
 ] as const;
 
 const INTEREST_OPTIONS: { id: string; label: string }[] = [
-  { id: "beta-invite", label: "Zaproszenie do closed bety (Q2 2026)" },
-  { id: "launch-notify", label: "Powiadomienie o starcie komercyjnym (Q3 2026)" },
+  { id: "beta-invite", label: "Zaproszenie do closed bety" },
+  { id: "launch-notify", label: "Powiadomienie o starcie komercyjnym" },
   { id: "early-access-discount", label: "Early-access — 40% rabatu na pierwszą sesję" },
   { id: "b2b-demo", label: "Demo B2B dla kancelarii / firmy" },
   { id: "media-press", label: "Materiały prasowe o LexArena" },
@@ -122,7 +122,7 @@ export default function LexArenaWaitlistForm() {
           Jesteś na liście ✨
         </h3>
         <p className="text-base mb-2" style={{ color: "var(--color-text-secondary)" }}>
-          Dostaniesz od nas wiadomość, gdy LexArena ruszy. Beta — Q2 2026. Komercyjny start — Q3 2026.
+          Dostaniesz od nas wiadomość, gdy LexArena ruszy.
         </p>
         <p className="text-sm" style={{ color: "var(--color-text-muted)" }}>
           Early-access subscribers dostają <strong>40% rabatu</strong> na pierwszą sesję — automatycznie, bez kodu.

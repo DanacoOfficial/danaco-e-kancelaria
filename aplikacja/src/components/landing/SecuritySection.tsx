@@ -5,27 +5,27 @@ import { StampIcon } from "@/components/icons/LegalIcons";
 const securityCards = [
   {
     icon: Lock,
-    title: "Szyfrowanie end-to-end",
-    desc: "Cała komunikacja i dokumenty szyfrowane protokołem TLS 1.3. Dane w spoczynku szyfrowane AES-256.",
+    title: "Szyfrowanie połączeń i danych",
+    desc: "Połączenie z serwisem jest szyfrowane protokołem TLS 1.3. Zgłoszenia i pliki w usługach Cloudflare są szyfrowane w spoczynku (AES-256).",
   },
   {
     icon: Globe,
-    title: "Serwery w Unii Europejskiej",
-    desc: "Infrastruktura hostowana w UE, zgodna z wymogami RODO i europejskimi standardami ochrony danych.",
+    title: "Aplikacja na serwerach w UE",
+    desc: "Aplikacja i serwer analizy działają w centrum danych OVH we Francji. Treść zgłoszenia przekazujemy do modelu językowego Claude (Anthropic, USA) wyłącznie na potrzeby analizy — szczegóły w Polityce prywatności.",
   },
   {
     icon: ShieldOff,
-    title: "Brak dostępu osób trzecich",
-    desc: "Twoje dokumenty i wyniki analizy nie są udostępniane nikomu. Żadnych reklam, żadnego profilowania.",
+    title: "Bez reklam i sprzedaży danych",
+    desc: "Twoich dokumentów i wyników nie sprzedajemy ani nie wykorzystujemy do reklam. Dostęp mają wyłącznie dostawcy niezbędni do wykonania usługi, wymienieni w Polityce prywatności.",
   },
   {
     icon: Trash2,
     title: "Usunięcie na żądanie",
-    desc: "W każdej chwili możesz zażądać pełnego usunięcia swoich danych i dokumentów z naszych serwerów.",
+    desc: "W każdej chwili możesz pobrać kopię swoich danych i usunąć konto w panelu albo zażądać usunięcia danych e-mailem.",
   },
 ];
 
-const trustBadges = ["TLS 1.3", "AES-256", "RODO / GDPR", "Serwery UE 🇪🇺", "Polska — ustawa o ochronie danych"];
+const trustBadges = ["TLS 1.3", "AES-256 w Cloudflare", "RODO / GDPR", "Aplikacja w UE 🇪🇺", "Polska — ustawa o ochronie danych"];
 
 export function TrustBar() {
   return (
@@ -69,10 +69,10 @@ export default function SecuritySection() {
               </div>
               <div>
                 <p className="text-sm font-bold text-[var(--color-brand-primary)] mb-0.5">
-                  Twoje dokumenty nie trenują AI
+                  Nie trenujemy własnych modeli na Twoich dokumentach
                 </p>
                 <p className="text-xs text-[var(--color-text-secondary)] leading-relaxed">
-                  Dane służą wyłącznie do realizacji Twojego zlecenia. Nigdy nie są wykorzystywane do trenowania modeli, budowania baz wiedzy ani żadnych innych celów.
+                  Dane służą do realizacji Twojego zlecenia. Nie wykorzystujemy ich do trenowania własnych modeli ani do budowania baz wiedzy.
                 </p>
               </div>
             </div>
@@ -93,10 +93,10 @@ export default function SecuritySection() {
               </div>
               <div>
                 <p className="text-sm font-bold text-[var(--color-text-primary)] mb-0.5">
-                  Zgodność z RODO potwierdzona
+                  Prawa wynikające z RODO
                 </p>
                 <p className="text-xs text-[var(--color-text-secondary)] leading-relaxed">
-                  Rejestr czynności przetwarzania, umowy powierzenia z podprocesorami, audyt wewnętrzny co kwartał.
+                  Kopię swoich danych pobierzesz i konto usuniesz samodzielnie w panelu. Zasady przetwarzania opisuje Polityka prywatności.
                 </p>
               </div>
             </div>

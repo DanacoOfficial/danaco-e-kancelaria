@@ -18,7 +18,7 @@ function blad(kod: string, komunikat: string, status: number) {
   return NextResponse.json({ ok: false, kod, error: komunikat }, { status });
 }
 
-// Wyszukiwanie idzie po bazie 3,1 mln orzeczeń — jedno zapytanie to realna
+// Wyszukiwanie idzie po bazie 2,8 mln orzeczeń — jedno zapytanie to realna
 // praca po stronie danaco-data. Limit chroni bazę, nie użytkownika.
 const OKNO_MS = 60_000;
 const LIMIT_NA_OKNO = 20;

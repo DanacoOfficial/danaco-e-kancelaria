@@ -1,10 +1,10 @@
 // Daty „Obowiązuje od” dokumentów akceptowanych przy zamówieniu (md/*.md).
 // Zgodność pilnuje test wersje.test.ts; zmiana dokumentu wymaga zmiany daty tutaj.
 export const WERSJE_DOKUMENTOW = {
-  regulamin: "2026-04-12",
-  owu: "2026-04-12",
-  rodo: "2026-04-12",
-  odstapienie: "2026-04-12",
+  regulamin: "2026-10-08",
+  owu: "2026-10-08",
+  rodo: "2026-10-08",
+  odstapienie: "2026-10-08",
   prywatnosc: "2026-10-08",
 } as const;
 

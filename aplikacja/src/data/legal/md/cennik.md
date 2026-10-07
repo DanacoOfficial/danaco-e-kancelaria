@@ -1,19 +1,18 @@
 # CENNIK
-Obowiązuje od: 12.04.2026 r.
+Obowiązuje od: 08.10.2026 r.
 
-## Cena podstawowa
+## Ceny pakietów
 
-Cena podstawowa Usługi wynosi **149 zł brutto** za analizę jednego dokumentu do **8 stron**.
+Ceny Usług są cenami brutto i mają charakter ryczałtowy: cena wybranego pakietu obejmuje opracowanie Materiałów mieszczących się w limicie stron i rozmiaru przewidzianym dla tego pakietu. Najtańszy pakiet kosztuje **149 zł brutto**. Aktualny wykaz pakietów, dodatków (w szczególności Lex Boost i Lex Boost+) oraz konsultacji eksperckiej znajduje się na stronie Cennik.
 
-## Zasady liczenia dokumentów
+## Limity dokumentów
 
-1. Dokument do 8 stron traktowany jest jako jeden dokument.
-2. Dokument przekraczający 8 stron może zostać rozliczony jako odpowiednia wielokrotność dokumentu podstawowego.
-3. Każdy kolejny dokument w ramach jednego zgłoszenia może podlegać dodatkowej opłacie zgodnie z zasadami wskazanymi na Platformie, w tym **+50% ceny bazowej**, jeżeli taka zasada została zastosowana.
+1. Limit liczby stron i rozmiaru Dokumentów zależy od wybranego pakietu i jest podany w cenniku oraz w formularzu zgłoszenia przed płatnością.
+2. Dokumenty przekraczające limit pakietu mogą zostać uwzględnione tylko w części mieszczącej się w limicie albo wymagać wyboru pakietu o wyższym limicie.
 
 ## Cena końcowa
 
-Ostateczna cena zamówienia jest prezentowana przed dokonaniem płatności. Cena zależy w szczególności od liczby dokumentów, ich objętości oraz zakresu wybranej usługi, jeżeli Platforma przewiduje kilka wariantów.
+Ostateczna cena zamówienia jest prezentowana w koszyku przed dokonaniem płatności. Cena zależy od wybranego pakietu oraz dodatków.
 
 ## Płatności
 

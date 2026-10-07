@@ -40,6 +40,9 @@ const TTL: Record<Purpose, number> = {
 };
 
 const FRONTEND = "https://e-kancelaria.app";
+// Najwyżej 5 odsyłaczy na jeden adres w ciągu godziny (niezależnie od adresu IP).
+const LINKI_NA_ADRES_LIMIT = 5;
+const LINKI_NA_ADRES_OKNO_MS = 60 * 60 * 1000;
 
 function jsonResponse(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
@@ -93,6 +96,15 @@ export async function handleRequestLink(request: Request, env: Env): Promise<Res
   const { plaintext, hash } = await createMagicToken();
   const now = Date.now();
   const expiresAt = now + TTL[purpose];
+
+  // Limit odsyłaczy na adres (BEZ-9): limit per IP nie chronił skrzynki przed wysyłką z wielu adresów IP.
+  const wyslaneNaAdres = await env.DB
+    .prepare("SELECT COUNT(*) AS liczba FROM magic_links WHERE email = ? AND created_at > ?")
+    .bind(email, now - LINKI_NA_ADRES_OKNO_MS)
+    .first<{ liczba: number }>();
+  if ((wyslaneNaAdres?.liczba ?? 0) >= LINKI_NA_ADRES_LIMIT) {
+    return jsonResponse({ error: "Zbyt wiele odsyłaczy na ten adres. Spróbuj ponownie za godzinę." }, 429);
+  }
 
   // Istniejący user (jeśli jest)
   const existingUser = await env.DB

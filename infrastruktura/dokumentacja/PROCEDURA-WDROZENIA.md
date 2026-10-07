@@ -77,3 +77,23 @@ Zostaje działające wydanie i jedno poprzednie; starsze usuwa się (do kosza) p
 
 *Danaco Core CRS v0.2.0*
 *© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — Dariusz Naharnowicz*
+
+## Dane do pisma i nagłówek sprawy (gałąź dane-sprawy, 07.10.2026) — kolejność wdrożenia
+
+Zmiana obejmuje silnik (`wynik.sprawa` w każdym pakiecie), Worker (kolumny `cases.dane_pisma`, `cases.dane_pisma_at`),
+generator PDF (komparycja i metryka z nagłówka sprawy i danych klienta) oraz witrynę (formularz w kreatorze i na stronie
+wyniku, trasa `POST /api/dokumenty/usun`). Każdy krok jest wstecznie zgodny z poprzednim stanem pozostałych, więc kolejność
+chroni przed 404/500, nie przed utratą danych:
+
+1. **Migracja D1** (danaco-nexus): `wrangler d1 execute lexai-db --remote --file=src/db/migracje/2026-10-07-dane-pisma.sql`.
+   Addytywna; wycofanie: D1 Time Travel.
+2. **Generator PDF**: `skrypty/wydanie-uslug.sh` (restart `ekancelaria-generator-pdf`). Stary generator ignoruje `dane_pisma`.
+3. **Silnik**: restart `ekancelaria-silnik` wyłącznie przy `w_toku: 0` (`curl 127.0.0.1:8792/stan`). Stary silnik ignoruje `dane_stron`
+   i nie zwraca `sprawa` — generator czyta wtedy sąd, sygnaturę i wartość sporu z treści analizy.
+4. **Worker**: `skrypty/wdroz-workera.sh` (po migracji; bez niej `POST /cases` kończy się błędem kolumny).
+5. **Witryna**: `skrypty/wdroz-witryne.sh --wykonaj <nazwa>` (po Workerze; formularz woła `POST /cases/:id/dane-pisma`).
+   Środowisko witryny musi mieć `WORKER_SECRET` (trasa `/api/dokumenty/usun` odrzuca żądania bez niego).
+
+Kontrola po wdrożeniu: nowa sprawa z danymi w kreatorze → w D1 `dane_pisma` wypełnione (bez wypisywania wartości),
+PDF pisma ma imię, adres i sygnaturę w komparycji, `_meta.sprawa_odrzucone` w wyniku silnika pokazuje, co kontrola materiału klienta
+usunęła z nagłówka. Polityka prywatności obowiązuje od 08.10.2026 (`WERSJE_DOKUMENTOW.prywatnosc`).

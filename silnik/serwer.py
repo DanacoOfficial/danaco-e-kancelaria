@@ -242,11 +242,14 @@ NARZEDZIA_LEX = [
 # narzedzia dostepne w swoim srodowisku. Wylaczone celowo WebSearch i WebFetch
 # — silnik nie wychodzi w internet, zrodlem prawa zostaje wylacznie baza LEX,
 # a dane klienta nie moga wyciec zapytaniem do sieci.
+# Zmiana 07.10.2026 (BEZ-1): Bash, Write i Edit zostaja tylko w postaci regul
+# zawezonych do skryptow wtyczki i katalogu sprawy (reguly_uprawnien), a bieg
+# idzie w piaskownicy bwrap (polecenie_w_piaskownicy). Task i NotebookEdit wypadaja.
 NARZEDZIA_WBUDOWANE = [
     "Bash", "Read", "Write", "Edit", "Glob", "Grep",
-    "TodoWrite", "NotebookEdit", "Skill", "Task",
+    "TodoWrite", "Skill", "ToolSearch",
 ]
-NARZEDZIA_ZAKAZANE = ["WebSearch", "WebFetch"]
+NARZEDZIA_ZAKAZANE = ["WebSearch", "WebFetch", "Task", "Agent", "NotebookEdit"]
 
 # Wtyczka silnikowa LexAI Pro przypisana do e-kancelaria.app. Ladowana
 # przelacznikiem --plugin-dir (na sesje), nie przez rejestr profilu:
@@ -416,8 +419,8 @@ def polecenie_wtyczki(dane: dict, tryb: str = "") -> list[str]:
     if tryb != "pelny":
         return [f"Prowadz analize metodyka Danaco Core CRS 0.6.6 (skill {SKILL_WTYCZKI}; moduly {etapy}), "
                 "bez uruchamiania skryptow; prawo wylacznie z narzedzi lex_*."]
-    sprawa = re.sub(r"[^A-Za-z0-9-]", "", str(dane.get("sprawa_id") or "bez-id"))[:64]
-    katalog = f"{KATALOG_SPRAW_CRS}/ekancelaria-{sprawa}"
+    katalog = katalog_sprawy(dane.get("sprawa_id"))
+    sprawa = os.path.basename(katalog)[len("ekancelaria-"):]
     syg = f"EK {sprawa[:8].upper()}/26"
     crs = f"{PY_WTYCZKI} {WTYCZKA}/danaco-lexai-pro"
     kroki = [
@@ -440,6 +443,8 @@ def polecenie_wtyczki(dane: dict, tryb: str = "") -> list[str]:
         f"Pipeline modulow ({etapy}) jest OBOWIAZKOWY — kazdy krok to polecenie Bash, pomijanie krokow jest bledem biegu:",
         *kroki,
         "Blad walidacji modulu poprawiasz w pliku JSON i ponawiasz krok (najwyzej 2 razy); --force tylko przy ostrzezeniach srednich.",
+        f"Uprawnienia biegu: Bash wylacznie w postaci '{PY_WTYCZKI} {WTYCZKA}/danaco-lexai-pro/<skrypt> <argumenty>' (jedno polecenie, bez cd, bez &&, ;, | i przekierowan); "
+        f"pliki JSON zapisujesz i poprawiasz narzedziami Write/Edit wylacznie w {katalog} (nie przez python -c); inne polecenia i sciezki sa odrzucane.",
         "Prawo wylacznie z pelnej bazy Danaco LEX (narzedzia lex_* i nawigator wtyczki). Wynik JSON e-kancelarii budujesz z ustalen modulow (subsumpcje, wzmocnienia, rekomendacja, audyt).",
     ]
 
@@ -447,11 +452,94 @@ def polecenie_wtyczki(dane: dict, tryb: str = "") -> list[str]:
 # Interpreter skryptów wtyczki (venv z python-docx i zależnościami silnika LexAI Pro).
 PY_WTYCZKI = os.environ.get("SILNIK_PY_WTYCZKI", "/var/lib/ekancelaria-silnik/crs/venv/bin/python")
 
+# Piaskownica procesu CLI (BEZ-1, 07.10.2026). Model widzi system plikow tylko do
+# odczytu, bez danych silnika, sekretow /etc/danaco, katalogow projektow i innych
+# profili; zapis tylko w katalogu swojej sprawy, wlasnym profilu i ulotnym /tmp.
+# Wlasna przestrzen PID odcina /proc procesu silnika (SILNIK_SEKRET w environ).
+PIASKOWNICA = os.environ.get("SILNIK_PIASKOWNICA", "bwrap")
+BWRAP = os.environ.get("SILNIK_BWRAP", "/usr/bin/bwrap")
+KATALOG_DANYCH = os.environ.get("SILNIK_KATALOG_DANYCH", "/var/lib/ekancelaria-silnik")
+UKRYTE_W_PIASKOWNICY = (
+    "/var/lib", "/etc/danaco", "/run", "/tmp", "/home", "/root", "/srv", "/mnt", "/opt",
+    "/danaco-projects", "/danaco-services", "/danaco-user", "/danaco-cloud", "/danaco-trash",
+    "/danaco-cache", "/danaco-config", "/danaco-mail",
+)
+ODCZYT_W_PIASKOWNICY = ("/danaco-services/claude-code", "/run/systemd/resolve")
+# Zmienne przekazywane procesowi CLI. Reszta srodowiska uslugi (SILNIK_SEKRET,
+# SILNIK_SMTP_HASLO) nie trafia do modelu ani do skryptow wtyczki.
+ZMIENNE_CLI = ("PATH", "LANG", "LC_ALL", "LC_CTYPE", "TZ", "PYTHONUNBUFFERED")
+PREFIKSY_ZMIENNYCH_CLI = ("DANACO_LEX_",)
+
+
+def srodowisko_cli(profil: str, katalog_domowy: str) -> dict:
+    """Srodowisko procesu CLI z bialej listy plus token jednego profilu."""
+    srodowisko = {k: v for k, v in os.environ.items()
+                  if k in ZMIENNE_CLI or k.startswith(PREFIKSY_ZMIENNYCH_CLI)}
+    srodowisko.setdefault("PATH", "/usr/local/bin:/usr/bin:/bin")
+    srodowisko["CLAUDE_CONFIG_DIR"] = profil
+    srodowisko["HOME"] = katalog_domowy
+    plik_tokenu = os.path.join(profil, "oauth-token")
+    if os.path.isfile(plik_tokenu):
+        with open(plik_tokenu, encoding="utf-8") as f:
+            srodowisko["CLAUDE_CODE_OAUTH_TOKEN"] = f.read().strip()
+    return srodowisko
+
+
+def katalog_sprawy(sprawa_id) -> str:
+    sprawa = re.sub(r"[^A-Za-z0-9-]", "", str(sprawa_id or "bez-id"))[:64] or "bez-id"
+    return f"{KATALOG_SPRAW_CRS}/ekancelaria-{sprawa}"
+
+
+def reguly_uprawnien(katalog: str) -> tuple[list, list]:
+    """(dozwolone, zakazane) dla CLI: Bash tylko dla skryptow wtyczki interpreterem
+    wtyczki, Write/Edit tylko w katalogu sprawy, bez odczytu profili i /proc."""
+    skrypty = os.path.join(WTYCZKA, "danaco-lexai-pro")
+    dozwolone = [
+        f"Bash({PY_WTYCZKI} {skrypty}/*)",
+        f"Write(/{katalog}/**)", f"Edit(/{katalog}/**)",
+        "Read", "Glob", "Grep", "TodoWrite", "Skill", "ToolSearch",
+    ]
+    zakazane = list(NARZEDZIA_ZAKAZANE) + [
+        "Bash(*/..*)",
+        "Read(//proc/**)", "Read(//etc/danaco/**)",
+        f"Read(/{KATALOG_DANYCH}/*@*/**)", f"Read(/{KATALOG_DANYCH}/wyniki/**)",
+        f"Read(/{KATALOG_DANYCH}/przebiegi/**)",
+    ]
+    return dozwolone, zakazane
+
+
+def polecenie_w_piaskownicy(polecenie: list, profil: str, katalog: str = "") -> list:
+    """Polecenie CLI owiniete w bwrap. katalog = jedyny zapisywalny katalog roboczy
+    (sprawa CRS); pusty = ulotny /tmp (asystent)."""
+    if PIASKOWNICA != "bwrap":
+        return polecenie
+    if not os.path.isfile(BWRAP):
+        raise RuntimeError("brak_piaskownicy: " + BWRAP)
+    w = [BWRAP, "--die-with-parent", "--unshare-pid", "--unshare-ipc", "--unshare-uts",
+         "--unshare-cgroup-try", "--ro-bind", "/", "/", "--dev", "/dev", "--proc", "/proc"]
+    for sciezka in UKRYTE_W_PIASKOWNICY:
+        if os.path.isdir(sciezka):
+            w += ["--tmpfs", sciezka]
+    for sciezka in ODCZYT_W_PIASKOWNICY:
+        w += ["--ro-bind-try", sciezka, sciezka]
+    for sciezka in (KATALOG, WTYCZKA, os.path.dirname(os.path.dirname(PY_WTYCZKI)), MCP_KONFIGURACJA):
+        if sciezka and os.path.exists(sciezka):
+            w += ["--ro-bind", sciezka, sciezka]
+    w += ["--bind", profil, profil]
+    if os.path.isfile(os.path.join(profil, "oauth-token")):
+        w += ["--ro-bind", "/dev/null", os.path.join(profil, "oauth-token")]
+    if katalog:
+        w += ["--bind", katalog, katalog]
+        instrukcja = os.path.join(KATALOG_PRACY, "CLAUDE.md")
+        if os.path.isfile(instrukcja):
+            w += ["--ro-bind", instrukcja, os.path.join(os.path.dirname(katalog), "CLAUDE.md")]
+    w += ["--chdir", katalog or "/tmp", "--"]
+    return w + polecenie
+
 
 def etapy_wtyczki(sprawa_id: str) -> dict:
     """Etapy pipeline'u wykonane w katalogu sprawy (ekancelaria_etapy.py stan)."""
-    sprawa = re.sub(r"[^A-Za-z0-9-]", "", str(sprawa_id or "bez-id"))[:64]
-    katalog = f"{KATALOG_SPRAW_CRS}/ekancelaria-{sprawa}"
+    katalog = katalog_sprawy(sprawa_id)
     if not os.path.isdir(katalog):
         return {"vault": katalog, "sprawy": [], "uwaga": "brak katalogu sprawy — pipeline nie ruszyl"}
     try:
@@ -468,18 +556,21 @@ def _zdarzenie_do_dziennika(zdarzenie: dict) -> str:
     typ = zdarzenie.get("type") or "?"
     if zdarzenie.get("subtype"):
         typ += "/" + str(zdarzenie["subtype"])
-    tresc = (zdarzenie.get("message") or {}).get("content")
+    # Zdarzenie system/permission_denied niesie "message" jako tekst (od reguł uprawnień, 07.10.2026).
+    wiadomosc = zdarzenie.get("message")
+    tresc = wiadomosc.get("content") if isinstance(wiadomosc, dict) else None
     narzedzia = [str(c.get("name")) for c in tresc if isinstance(c, dict) and c.get("name")] if isinstance(tresc, list) else []
     podagent = " podagent" if zdarzenie.get("parent_tool_use_id") else ""
     return typ + podagent + (" " + ",".join(narzedzia) if narzedzia else "")
 
 
-def przebieg_cli(polecenie: list, srodowisko: dict, limit_s: float, cisza_s: float, dziennik: str = ""):
+def przebieg_cli(polecenie: list, srodowisko: dict, limit_s: float, cisza_s: float, dziennik: str = "",
+                 katalog: str = ""):
     """Bieg CLI ze strumieniem zdarzeń. Kończy go limit całkowity albo cisza dłuższa
     niż cisza_s (zawieszony podagent trzymał konto do 30 min, 07.10.2026).
     Zwraca (proces-podobny obiekt, kod przerwania albo "")."""
     proces = subprocess.Popen(
-        polecenie, cwd=KATALOG_PRACY, env=srodowisko, stdin=subprocess.DEVNULL,
+        polecenie, cwd=katalog or KATALOG_PRACY, env=srodowisko, stdin=subprocess.DEVNULL,
         stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, start_new_session=True)
     stan = {"ostatnie": time.time(), "wynik": "", "linie": 0}
     bledy: list = []
@@ -499,13 +590,16 @@ def przebieg_cli(polecenie: list, srodowisko: dict, limit_s: float, cisza_s: flo
                 zdarzenie = json.loads(linia)
             except json.JSONDecodeError:
                 continue
+            if not isinstance(zdarzenie, dict):
+                continue
             if zdarzenie.get("type") == "result":
                 stan["wynik"] = linia
             if plik and zdarzenie.get("subtype") != "thinking_tokens":
+                # Wyjątek w wątku czytającym zatrzymywał odbiór strumienia i bieg kończył się jako zawieszenie.
                 try:
                     plik.write(time.strftime("%H:%M:%S ") + _zdarzenie_do_dziennika(zdarzenie) + "\n")
                     plik.flush()
-                except OSError:
+                except (OSError, AttributeError, TypeError, ValueError):
                     pass
 
     def czytaj_bledy():
@@ -578,28 +672,30 @@ def uruchom_cli(dane: dict, wymuszony_profil: str = "", tryb: str = "", limit_s:
     if not os.path.isdir(WTYCZKA):
         return {"ok": False, "kod": "brak_wtyczki", "opis": WTYCZKA}
     polecenie += ["--plugin-dir", WTYCZKA]
-    # Biala lista narzedzi. Sprawdzone 02.09.2026: "--tools \"\"" NIE blokuje
-    # narzedzi wbudowanych, blokuje je dopiero jawna lista dozwolonych.
-    narzedzia = list(NARZEDZIA_WBUDOWANE)
+    # Zestaw narzedzi (--tools), reguly dozwolone i zakazane, tryb dontAsk: narzedzie
+    # spoza regul jest odrzucane bez pytania. Ustawienia profilu i projektu pomijane.
+    katalog = katalog_sprawy(dane.get("sprawa_id"))
+    os.makedirs(katalog, mode=0o700, exist_ok=True)
+    dozwolone, zakazane = reguly_uprawnien(katalog)
     if MCP_KONFIGURACJA:
         polecenie += ["--mcp-config", MCP_KONFIGURACJA, "--strict-mcp-config"]
-        narzedzia += NARZEDZIA_LEX
-    polecenie += ["--allowed-tools"] + narzedzia
-    polecenie += ["--disallowed-tools"] + NARZEDZIA_ZAKAZANE
+        dozwolone += NARZEDZIA_LEX
+    polecenie += ["--tools", ",".join(NARZEDZIA_WBUDOWANE),
+                  "--setting-sources", "", "--permission-mode", "dontAsk"]
+    polecenie += ["--allowed-tools"] + dozwolone
+    polecenie += ["--disallowed-tools"] + zakazane
 
     profil = wymuszony_profil or nastepny_profil()
-    srodowisko = dict(os.environ)
-    srodowisko["CLAUDE_CONFIG_DIR"] = profil
-    srodowisko["HOME"] = os.path.dirname(profil)
-    plik_tokenu = os.path.join(profil, "oauth-token")
-    if os.path.isfile(plik_tokenu):
-        with open(plik_tokenu, encoding="utf-8") as f:
-            srodowisko["CLAUDE_CODE_OAUTH_TOKEN"] = f.read().strip()
+    srodowisko = srodowisko_cli(profil, KATALOG_DANYCH)
+    try:
+        polecenie = polecenie_w_piaskownicy(polecenie, profil, katalog)
+    except RuntimeError as blad:
+        return {"ok": False, "kod": "brak_piaskownicy", "opis": str(blad)[:200], "profil": profil}
 
-    sprawa = re.sub(r"[^A-Za-z0-9-]", "", str(dane.get("sprawa_id") or "bez-id"))[:64]
+    sprawa = os.path.basename(katalog)[len("ekancelaria-"):]
     dziennik = os.path.join(KATALOG_PRZEBIEGOW, time.strftime("%Y%m%d-%H%M%S-") + f"{sprawa}-{tryb}.log")
     start = time.time()
-    proces, przerwanie = przebieg_cli(polecenie, srodowisko, limit_s, CISZA_S, dziennik)
+    proces, przerwanie = przebieg_cli(polecenie, srodowisko, limit_s, CISZA_S, dziennik, katalog)
     czas_ms = int((time.time() - start) * 1000)
     if przerwanie:
         return {"ok": False, "kod": przerwanie, "czas_ms": czas_ms, "profil": profil, "tryb": tryb}
@@ -809,19 +905,18 @@ def uruchom_asystenta(dane: dict) -> dict:
         "claude", "-p", "\n".join(czesci),
         "--model", model_toru,
         "--system-prompt-file", prompt_systemowy,
-        "--allowed-tools", "",
+        "--tools", "", "--allowed-tools", "", "--setting-sources", "",
+        "--permission-mode", "dontAsk",
         "--output-format", "json",
         "--no-session-persistence",
     ]
     if wysilek_toru:
         polecenie += ["--effort", wysilek_toru]
-    srodowisko = dict(os.environ)
-    srodowisko["CLAUDE_CONFIG_DIR"] = profil
-    srodowisko["HOME"] = os.path.dirname(profil)
-    plik_tokenu = os.path.join(profil, "oauth-token")
-    if os.path.isfile(plik_tokenu):
-        with open(plik_tokenu, encoding="utf-8") as f:
-            srodowisko["CLAUDE_CODE_OAUTH_TOKEN"] = f.read().strip()
+    srodowisko = srodowisko_cli(profil, KATALOG_DANYCH)
+    try:
+        polecenie = polecenie_w_piaskownicy(polecenie, profil)
+    except RuntimeError as blad:
+        return {"ok": False, "kod": "brak_piaskownicy", "opis": str(blad)[:200]}
 
     start = time.time()
     try:
@@ -959,13 +1054,24 @@ def _pierwszy_obiekt(tresc: str):
 
 
 def zapisz_wynik(sprawa_id: str, ladunek: dict) -> None:
+    """Wynik z danymi klienta: plik 0600, katalog 0700 (BEZ-2)."""
     try:
-        os.makedirs(KATALOG_WYNIKOW, exist_ok=True)
-        nazwa = f"{time.strftime('%Y%m%d-%H%M%S')}-{sprawa_id or uuid.uuid4().hex[:8]}.json"
-        with open(os.path.join(KATALOG_WYNIKOW, nazwa), "w", encoding="utf-8") as f:
+        os.makedirs(KATALOG_WYNIKOW, mode=0o700, exist_ok=True)
+        sprawa = re.sub(r"[^A-Za-z0-9-]", "", str(sprawa_id or ""))[:64] or uuid.uuid4().hex[:8]
+        nazwa = f"{time.strftime('%Y%m%d-%H%M%S')}-{sprawa}.json"
+        uchwyt = os.open(os.path.join(KATALOG_WYNIKOW, nazwa), os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+        with os.fdopen(uchwyt, "w", encoding="utf-8") as f:
             json.dump(ladunek, f, ensure_ascii=False, indent=2)
     except OSError:
         pass
+
+
+def dlugosc_tresci(naglowki) -> int:
+    """Content-Length jako liczba; -1 dla wartosci nienumerycznej (odpowiedz 400/413)."""
+    try:
+        return int(naglowki.get("Content-Length") or 0)
+    except ValueError:
+        return -1
 
 
 class Obsluga(BaseHTTPRequestHandler):
@@ -1003,7 +1109,7 @@ class Obsluga(BaseHTTPRequestHandler):
         if not self._upowazniony():
             self._odpowiedz(401, {"ok": False, "kod": "brak_upowaznienia"})
             return
-        dlugosc = int(self.headers.get("Content-Length") or 0)
+        dlugosc = dlugosc_tresci(self.headers)
         if dlugosc <= 0 or dlugosc > 20_000:
             self._odpowiedz(413, {"ok": False, "kod": "zly_rozmiar"})
             return
@@ -1022,7 +1128,7 @@ class Obsluga(BaseHTTPRequestHandler):
         if not self._upowazniony():
             self._odpowiedz(401, {"ok": False, "kod": "brak_upowaznienia"})
             return
-        dlugosc = int(self.headers.get("Content-Length") or 0)
+        dlugosc = dlugosc_tresci(self.headers)
         if dlugosc <= 0 or dlugosc > 100_000:
             self._odpowiedz(413, {"ok": False, "kod": "zly_rozmiar"})
             return
@@ -1050,7 +1156,7 @@ class Obsluga(BaseHTTPRequestHandler):
         if not self._upowazniony():
             self._odpowiedz(401, {"ok": False, "kod": "brak_upowaznienia"})
             return
-        dlugosc = int(self.headers.get("Content-Length") or 0)
+        dlugosc = dlugosc_tresci(self.headers)
         if dlugosc <= 0 or dlugosc > 2_000_000:
             self._odpowiedz(413, {"ok": False, "kod": "zly_rozmiar"})
             return
@@ -1113,6 +1219,8 @@ class Obsluga(BaseHTTPRequestHandler):
 def main():
     if not SEKRET:
         raise SystemExit("Brak SILNIK_SEKRET — usluga nie startuje.")
+    # Wyniki, przebiegi i sprawy CRS zawieraja dane klientow: tylko konto uslugi (BEZ-2).
+    os.umask(0o077)
     os.makedirs(KATALOG_PRACY, exist_ok=True)
     serwer = ThreadingHTTPServer((ADRES, PORT), Obsluga)
     print(f"silnik e-kancelaria: nasluch {ADRES}:{PORT}, profil {PROFIL}", flush=True)

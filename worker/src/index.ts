@@ -2,7 +2,7 @@ import { handleCreateCase, handleGetCase, handleUploadFile } from "./routes/case
 import { handleTrack } from "./routes/track";
 import { handleWebhook } from "./routes/webhook";
 import { analyzeCase, przyjmijWynikCli } from "./routes/analyze";
-import { trybSilnika, zapiszPorownanie, nieudaneBiegiCli } from "./lib/silnik-cli";
+import { trybSilnika, zapiszPorownanie, nieudaneBiegiCli, stanZleceniaWMoscie } from "./lib/silnik-cli";
 import { handleIngest } from "./routes/ingest";
 import { runScheduledUpdate } from "./routes/cron-update";
 import { handleRequestLink, handleVerify, handleLogout, handleStanSesji } from "./routes/auth";
@@ -37,6 +37,10 @@ export interface Env {
   OPERATOR_EMAIL?: string;     // adres alertów o nieudanych analizach (jak w monitoringu)
   ALERT_EMAIL?: string;        // adres powiadomień obsługi o zwrotach i sporach (domyślnie support@)
 }
+
+// Zlecenie, ktore most trzyma dluzej niz limit mostu z zapasem (MOST_LIMIT_CZASU = 2 h),
+// uchodzi za zawieszone mimo potwierdzenia, zeby sprawa nie wisiala bez konca.
+const PROG_UFNOSCI_MOSTU_S = 3 * 60 * 60;
 
 const ALLOWED_ORIGINS = [
   "https://e-kancelaria.app",
@@ -434,9 +438,20 @@ export default {
       }
 
       const zawieszone = await env.DB.prepare(
-        "SELECT id FROM cases WHERE status = 'analyzing' AND updated_at < ? LIMIT 5"
+        "SELECT id FROM cases WHERE status = 'analyzing' AND updated_at < ? ORDER BY updated_at LIMIT 5"
       ).bind(Date.now() - 35 * 60 * 1000).all();
       for (const wiersz of (zawieszone.results ?? []) as Array<{ id: string }>) {
+        // Zlecenie, ktore most jeszcze trzyma (kolejka silnika albo bieg), nie jest nieudanym
+        // biegiem. Potwierdzenie przesuwa updated_at, wiec prog 35 minut liczy sie od ostatniej
+        // wiadomosci o trwaniu, a sprawy z konca listy nie glodza.
+        const stan = await stanZleceniaWMoscie(wiersz.id, env);
+        if (stan?.w_toku && (stan.od_s ?? 0) <= PROG_UFNOSCI_MOSTU_S) {
+          console.log(`Straznik: sprawa ${wiersz.id} trwa w moscie od ${stan.od_s ?? "?"} s — czekam na oddzwonienie`);
+          await env.DB.prepare(
+            "UPDATE cases SET updated_at = ? WHERE id = ? AND status = 'analyzing'"
+          ).bind(Date.now(), wiersz.id).run();
+          continue;
+        }
         if (trybSilnika(env) === "wylacznie") {
           // Bez API: brak oddzwonienia liczy sie jako nieudany bieg; do trzech
           // biegow ponawiamy silnik, potem sprawa konczy sie bledem.

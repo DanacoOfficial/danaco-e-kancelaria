@@ -378,7 +378,7 @@ export async function przyjmijWynikCli(
   const naglowki = { "Content-Type": "application/json" };
   let dane: {
     ok?: boolean; kod?: string; wynik?: Record<string, unknown>;
-    czas_ms?: number; model?: string; konto?: string;
+    czas_ms?: number; czas_mostu_ms?: number; model?: string; konto?: string;
   };
   try {
     dane = await request.json();
@@ -409,6 +409,7 @@ export async function przyjmijWynikCli(
       await zapiszPorownanie(caseId, {
         ok: true,
         czas_ms: dane.czas_ms,
+        czas_mostu_ms: dane.czas_mostu_ms,
         model: dane.model,
         konto: dane.konto,
       }, env);
@@ -417,7 +418,7 @@ export async function przyjmijWynikCli(
   }
 
   try {
-    await zapiszPorownanie(caseId, { ok: false, kod: dane.kod, czas_ms: dane.czas_ms }, env);
+    await zapiszPorownanie(caseId, { ok: false, kod: dane.kod, czas_ms: dane.czas_ms, czas_mostu_ms: dane.czas_mostu_ms }, env);
   } catch { /* diagnostyka nie przerywa sprawy */ }
   if (trybSilnika(env) === "wylacznie") {
     // Bez API zostaje ponowny bieg silnika (inne konto z rotacji). Po trzecim

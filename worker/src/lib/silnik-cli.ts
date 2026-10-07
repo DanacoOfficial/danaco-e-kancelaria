@@ -29,6 +29,8 @@ export interface OdpowiedzCli {
   /** Profil konta abonamentowego, na ktorym liczyl silnik. Sluzy rozlozeniu
       zuzycia na cztery konta w rotacji — bez tego nie wiadomo, ktore sie konczy. */
   konto?: string;
+  /** Czas po stronie mostu: oczekiwanie w kolejce silnika razem z biegiem (czas_ms to sam bieg). */
+  czas_mostu_ms?: number;
 }
 
 export function trybSilnika(env: Env): TrybSilnika {
@@ -92,10 +94,7 @@ export async function zapiszPorownanie(
   odpowiedz: OdpowiedzCli,
   env: Env,
 ): Promise<void> {
-  await env.DB.prepare(
-    `INSERT INTO analizy_cli (case_id, ok, kod, wynik, czas_ms, model, konto, created_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-  ).bind(
+  const wspolne = [
     caseId,
     odpowiedz.ok ? 1 : 0,
     odpowiedz.kod || null,
@@ -104,7 +103,21 @@ export async function zapiszPorownanie(
     odpowiedz.model || null,
     odpowiedz.konto || null,
     Date.now(),
-  ).run();
+  ];
+  try {
+    await env.DB.prepare(
+      `INSERT INTO analizy_cli (case_id, ok, kod, wynik, czas_ms, model, konto, created_at, czas_calkowity_ms)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    ).bind(...wspolne, odpowiedz.czas_mostu_ms || null).run();
+  } catch (blad) {
+    // Worker wdrozony przed migracja etapu 6: bez kolumny zapis nie moze zniknac,
+    // bo licznik nieudanych biegow (nieudaneBiegiCli) liczy sie z tej tabeli.
+    if (!String(blad).includes("czas_calkowity_ms")) throw blad;
+    await env.DB.prepare(
+      `INSERT INTO analizy_cli (case_id, ok, kod, wynik, czas_ms, model, konto, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+    ).bind(...wspolne).run();
+  }
 }
 
 /**
@@ -157,6 +170,57 @@ export async function zlecSilnikCli(zadanie: ZadanieCli, env: Env): Promise<Odpo
   } catch (blad) {
     clearTimeout(zegar);
     return { ok: false, kod: "most_nieosiagalny", wynik: { blad: String(blad).slice(0, 200) } };
+  }
+}
+
+export interface StanZlecenia {
+  /** Most trzyma zlecenie tej sprawy: czeka w kolejce silnika albo sie liczy. */
+  w_toku: boolean;
+  od_s: number | null;
+  zlecen: number;
+}
+
+/**
+ * Pytanie strazniczego zegara do mostu: czy zlecenie sprawy jeszcze trwa. Brak
+ * oddzwonienia po 35 minutach bywa zdrowym biegiem — przy dwoch biegach rownoleglych
+ * trzecia sprawa czeka w kolejce silnika, a bieg pelny trwa do 1200 s plus zastepczy
+ * do 1800 s. Zwraca null, gdy odpowiedz jest niejasna (stary most, siec) — straznik
+ * traktuje to jak dotychczas, czyli jak brak oddzwonienia.
+ */
+export async function stanZleceniaWMoscie(caseId: string, env: Env): Promise<StanZlecenia | null> {
+  const adres = env.SILNIK_URL;
+  const sekret = env.SILNIK_SEKRET;
+  if (!adres || !sekret) return null;
+
+  const cialo = JSON.stringify({ sprawa_id: caseId });
+  const znacznik = Math.floor(Date.now() / 1000).toString();
+  const podpis = await podpisz(sekret, znacznik, cialo);
+
+  const przerwanie = new AbortController();
+  const zegar = setTimeout(() => przerwanie.abort(), 10_000);
+  try {
+    const odp = await fetch(`${adres}/silnik/sprawa`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-Worker-Timestamp": znacznik,
+        "X-Worker-Signature": podpis,
+      },
+      body: cialo,
+      signal: przerwanie.signal,
+    });
+    if (odp.status !== 200) return null;
+    const dane = (await odp.json().catch(() => null)) as Partial<StanZlecenia> & { ok?: boolean } | null;
+    if (!dane || dane.ok !== true || typeof dane.w_toku !== "boolean") return null;
+    return {
+      w_toku: dane.w_toku,
+      od_s: typeof dane.od_s === "number" ? dane.od_s : null,
+      zlecen: typeof dane.zlecen === "number" ? dane.zlecen : 0,
+    };
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(zegar);
   }
 }
 

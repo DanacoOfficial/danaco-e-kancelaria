@@ -147,7 +147,8 @@ describe("Strażnik (cron */15): sprawy wiszące w analyzing", () => {
     const wywolania = atrapaFetch();
     await zegar(db);
     expect(stan(db, id)).toBe("error");
-    expect(wywolania.filter((w) => w.adres.startsWith("https://most.test/"))).toHaveLength(0);
+    // Strażnik pyta most o stan zlecenia, ale po trzecim nieudanym biegu niczego nie zleca.
+    expect(wywolania.filter((w) => w.adres === "https://most.test/silnik/zlec")).toHaveLength(0);
   });
 
   it("zlecenie przez POST /analyze z sekretem trafia do mostu", async () => {

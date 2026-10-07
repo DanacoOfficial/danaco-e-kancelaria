@@ -339,9 +339,8 @@ LEXARENA_MAX_ODPOWIEDZ = 1600
 LEXARENA_HISTORIA = 14
 LEXARENA_WPIS = 600
 
-# Wysylka formularzy z witryny. Witryna sama nie ma czym wyslac poczty, a
-# danaco-web ma zostac warstwa publiczna — wiec zgloszenie idzie tym samym
-# mostem co analiza, a nadaje je zaplecze.
+# Wysylka formularzy z witryny. Witryna sama nie ma czym wyslac poczty, wiec
+# zgloszenie idzie tym samym mostem co analiza, a nadaje je zaplecze (silnik).
 POCZTA_MSMTPRC = os.environ.get("SILNIK_MSMTPRC", "/var/lib/ekancelaria-silnik/.msmtprc")
 POCZTA_ODBIORCA = os.environ.get("SILNIK_POCZTA_ODBIORCA", "dnaharnowicz@danaco-group.pl")
 POCZTA_NADAWCA = os.environ.get("SILNIK_POCZTA_NADAWCA", "dnaharnowicz@danaco-group.pl")

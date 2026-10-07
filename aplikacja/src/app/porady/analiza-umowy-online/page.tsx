@@ -1003,7 +1003,7 @@ export default function AnalizaUmowyOnlinePage() {
                   <ul className="space-y-2.5 mb-7">
                     {[
                       "Analiza umowy gotowa w ~15 minut od przesłania dokumentu",
-                      "Automatyczne porównanie z rejestrem klauzul niedozwolonych UOKiK",
+                      "Wskazanie klauzul, które mogą być niedozwolone (z odesłaniem do rejestru UOKiK)",
                       "Identyfikacja czerwonych flag i ukrytych kosztów",
                       "Konkretne rekomendacje: co negocjować, co usunąć, co dodać",
                       "Obsługa umów najmu, o pracę, deweloperskich, kredytowych i B2B",

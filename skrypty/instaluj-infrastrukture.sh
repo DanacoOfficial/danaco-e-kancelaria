@@ -55,4 +55,4 @@ if printf '%s\n' "${zmienione[@]}" | grep -qx "$ALARM"; then
 fi
 echo
 echo "zainstalowane. Do restartu (ręcznie, po sprawdzeniu ruchu):"
-printf '%s\n' "${zmienione[@]}" | grep "^$SD/" | sed -E "s#^$SD/##; s#\.service(\.d/.*)?\$##; /\.timer\$/d" | sort -u | sed 's/^/  sudo systemctl restart /'
+printf '%s\n' "${zmienione[@]}" | grep "^$SD/" | sed -E "s#^$SD/##; s#\.service(\.d/.*)?\$##; /\.timer\$/d" | sort -u | sed 's/^/  sudo systemctl restart /' || true

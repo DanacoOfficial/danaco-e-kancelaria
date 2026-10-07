@@ -203,7 +203,9 @@ export default {
     }
 
     // Rate limiting — warstwa w pamieci, potem trwala dla tras kosztownych
-    const clientIp = getClientIp(request);
+    // Serwer witryny (z sekretem) podaje adres odwiedzającego: limit per osoba, nie per serwer.
+    const zSerwera = !!env.WORKER_SECRET && request.headers.get("X-Worker-Secret") === env.WORKER_SECRET;
+    const clientIp = (zSerwera && request.headers.get("X-Klient-IP")) || getClientIp(request);
     if (checkRateLimit(clientIp, path) || await limitTrwaly(env, clientIp, path)) {
       return new Response(JSON.stringify({ error: "Zbyt wiele zapytań. Spróbuj za chwilę." }), {
         status: 429,

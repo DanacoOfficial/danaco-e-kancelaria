@@ -1,23 +1,23 @@
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 
 const WORKER_URL = process.env.NEXT_PUBLIC_WORKER_URL || "https://api.e-kancelaria.app";
 
-/**
- * Czy odwiedzajacy ma wazna sesje.
- *
- * Rozstrzyga Worker — ciasteczko jest podpisane po jego stronie, wiec witryna
- * nie ufa niczemu, co przyszlo od przegladarki. Uzywane tam, gdzie dostep
- * wymaga konta: wyszukiwarka bazy Danaco LEX jest bezplatna, ale po rejestracji.
- */
+/** Czy odwiedzajacy ma wazna sesje — rozstrzyga Worker (podpisane ciasteczko). */
 export async function czyZalogowany(): Promise<boolean> {
-  // Tylko ciasteczko sesji: inne (zgody, analityka) nie mogą zużywać limitu Workera,
-  // bo wszystkie zapytania z serwera idą z jednego adresu IP.
   const sesja = (await cookies()).get("ek_session")?.value;
   if (!sesja) return false;
   const naglowek = `ek_session=${sesja}`;
+  // X-Real-IP (Caddy) + sekret: Worker liczy limit per odwiedzający, nie per serwer.
+  const h = await headers();
+  const naglowki: Record<string, string> = { Cookie: naglowek };
+  const ip = h.get("x-real-ip");
+  if (ip && process.env.WORKER_SECRET) {
+    naglowki["X-Klient-IP"] = ip;
+    naglowki["X-Worker-Secret"] = process.env.WORKER_SECRET;
+  }
   try {
     const res = await fetch(`${WORKER_URL}/auth/stan`, {
-      headers: { Cookie: naglowek },
+      headers: naglowki,
       cache: "no-store",
       signal: AbortSignal.timeout(8000),
     });

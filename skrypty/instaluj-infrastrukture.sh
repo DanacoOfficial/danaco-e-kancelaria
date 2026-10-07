@@ -9,7 +9,8 @@ TRYB=${1:-}
 DZIS=$(date +%Y%m%d)
 SD=/etc/systemd/system
 
-pary=("$I/caddy/e-kancelaria.caddy:/etc/caddy/witryny/e-kancelaria.caddy")
+pary=("$I/caddy/e-kancelaria.caddy:/etc/caddy/witryny/e-kancelaria.caddy"
+      "$I/logrotate/ekancelaria-dzienniki:/etc/logrotate.d/ekancelaria-dzienniki")
 for f in "$I"/systemd/*.service "$I"/systemd/*.timer; do
   pary+=("$f:$SD/$(basename "$f")")
 done
@@ -25,7 +26,8 @@ for p in "${pary[@]}"; do
   if sudo test -f "$cel"; then sudo diff -u "$cel" "$zr" | head -40 || true; else echo "   (nowy plik)"; fi
   zmienione+=("$cel")
   [ "$TRYB" = "--wykonaj" ] || continue
-  sudo test -f "$cel" && sudo cp -a "$cel" "$cel.przed-$DZIS"
+  # Kopia w /etc/logrotate.d byłaby wczytana jako druga konfiguracja — tam bez kopii (historia w git).
+  case "$cel" in /etc/logrotate.d/*) ;; *) sudo test -f "$cel" && sudo cp -a "$cel" "$cel.przed-$DZIS" ;; esac
   case "$cel" in
     /etc/caddy/*) sudo install -m 0664 -o admin -g admin "$zr" "$cel" ;;
     *) sudo install -D -m 0644 -o root -g root "$zr" "$cel" ;;

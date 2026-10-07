@@ -316,7 +316,8 @@ def braki(wynik: dict, z: Zakres) -> list:
 # Czas biegu wyznacza długość odpowiedzi modelu, więc obszerne elementy (warstwy,
 # pismo, mapa 21 sekcji) idą osobno. Pierwsza część daje ustalenia — podstawę wyniku.
 CZESCI_PRIORYTETU = (
-    ("ustalenia", ("cytaty", "podstawy", "rekomendacja", "orzecznictwo", "linia", "doktryna", "rozbudowa")),
+    ("ustalenia", ("cytaty", "podstawy", "rekomendacja", "orzecznictwo", "rozbudowa")),
+    ("linia", ("linia", "doktryna")),
     ("warstwy-a", ("przebiegi", "diagnostyka", "chronologia", "twarde_dane", "krzyzowa")),
     ("warstwy-b", ("przemilczenia", "niespojnosci", "warianty", "ofensywne_zarys", "ofensywne_pelne",
                    "dekonstrukcja", "dekonstrukcja_poglebiona")),

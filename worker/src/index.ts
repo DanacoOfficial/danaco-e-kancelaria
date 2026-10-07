@@ -1,7 +1,7 @@
 import { handleCreateCase, handleGetCase, handleUploadFile, handleZapiszDanePisma } from "./routes/cases";
 import { handleTrack } from "./routes/track";
 import { handleWebhook } from "./routes/webhook";
-import { analyzeCase, przyjmijWynikCli } from "./routes/analyze";
+import { analyzeCase, przyjmijWynikCli, ponowPowiadomieniaONiepowodzeniu } from "./routes/analyze";
 import { trybSilnika, zapiszPorownanie, nieudaneBiegiCli, stanZleceniaWMoscie } from "./lib/silnik-cli";
 import { handleIngest } from "./routes/ingest";
 import { runScheduledUpdate } from "./routes/cron-update";
@@ -621,6 +621,9 @@ const obsluga = {
         await zapiszZdarzenie(env, "zlecenie.ponowione", { sprawa: wiersz.id, kod: "straznik_analyzing_api" }, "warn");
         ctx.waitUntil(analyzeCase(wiersz.id, env, true));
       }
+
+      // Wiadomość do klienta o nieudanej analizie, której wysyłka się nie udała albo została przerwana.
+      try { await ponowPowiadomieniaONiepowodzeniu(env); } catch (err) { await bladDziennika(env, "cron_powiadomienia_niepowodzenia", err); }
 
       // Liczniki zadan sprzed dwoch godzin nie sluza juz niczemu — okno trwa minute.
       // Czyszczone przy kazdym przebiegu, bo jeden klient moze zalozyc ich tysiace w tydzien.

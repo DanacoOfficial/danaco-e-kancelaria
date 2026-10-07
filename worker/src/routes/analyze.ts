@@ -3,7 +3,7 @@ import { SYSTEM_PROMPT, SYSTEM_PROMPT_WITH_PISMO, buildUserPrompt } from "../pro
 import { callClaude, parseClaudeOutput, estimateCost, LIMIT_ODPOWIEDZI, type ClaudeModel } from "../lib/claude";
 import { trybSilnika, zlecSilnikCli, zapiszPorownanie, nieudaneBiegiCli } from "../lib/silnik-cli";
 import { wyslijPoczte } from "../lib/resend";
-import { templateWynikGotowy, templateAnalizaNieudana, templateAlertNieudanejAnalizy } from "../lib/email-templates";
+import { templateWynikGotowy, templateAnalizaNieudana, templateAlertNieudanejAnalizy, templateAlertOperatora } from "../lib/email-templates";
 import { plikiSprawy } from "../lib/pliki";
 import { kontekstRodzica } from "./zamowienia";
 import { danePismaSprawy, dlaSilnika } from "../lib/dane-pisma";
@@ -60,34 +60,47 @@ const KOMUNIKAT_NIEPOWODZENIA =
   "Analiza nie zakończyła się powodzeniem. Wysłaliśmy Ci e-mail z dalszymi krokami; " +
   "możesz też napisać na support@e-kancelaria.app — przysługuje Ci pełny zwrot.";
 const OPERATOR_DOMYSLNY = "dnaharnowicz@danaco-group.pl";
+/** Tyle prób wysyłki wiadomości o niepowodzeniu (pierwsza od razu, kolejne w cronie co 15 min). */
+export const PROBY_POWIADOMIENIA = 5;
+/** Próba, która nie zapisała wyniku (przerwany Worker), wraca do kolejki po tym czasie. */
+const PORZUCONA_PROBA_MS = 30 * 60 * 1000;
+
+export type StanPowiadomienia = "wyslane" | "oczekuje" | "nieudane" | "brak_adresu" | "pominiete";
+
+const adresOperatora = (env: Env) => env.OPERATOR_EMAIL || OPERATOR_DOMYSLNY;
 
 /**
  * Ostateczne niepowodzenie sprawy: status 'error', mail do klienta z dalszym
  * krokiem i alert do operatora. Warunek w UPDATE sprawia, że powiadomienia
  * wychodzą raz, nawet gdy straznik i oddzwonienie zbiegną się w czasie.
+ * Stan wiadomości do klienta (pole `powiadomienie` w `result`) pozwala cronowi
+ * ponowić wysyłkę, która się nie udała, bez wysyłania jej drugi raz.
  */
 export async function zakonczNiepowodzeniem(caseId: string, env: Env, powod: string, raw?: string): Promise<void> {
   const zmiana = await env.DB.prepare(
     "UPDATE cases SET status = 'error', result = ?, updated_at = ? WHERE id = ? AND status NOT IN ('error', 'completed')"
   ).bind(
-    JSON.stringify({ error: powod.slice(0, 500), komunikat: KOMUNIKAT_NIEPOWODZENIA, ...(raw ? { raw } : {}) }),
+    JSON.stringify({
+      error: powod.slice(0, 500), komunikat: KOMUNIKAT_NIEPOWODZENIA, ...(raw ? { raw } : {}),
+      powiadomienie: "oczekuje", powiadomienie_proby: 0,
+    }),
     Date.now(),
     caseId,
   ).run();
   if (!zmiana.meta?.changes) return;
 
   const sprawa = await env.DB.prepare(
-    "SELECT email, plan, category, created_at FROM cases WHERE id = ?"
-  ).bind(caseId).first<{ email: string | null; plan: string | null; category: string | null; created_at: number | null }>();
+    "SELECT plan, category, created_at FROM cases WHERE id = ?"
+  ).bind(caseId).first<{ plan: string | null; category: string | null; created_at: number | null }>();
   await zapiszZdarzenie(env, "wynik.niepowodzenie", { sprawa: caseId, plan: sprawa?.plan ?? null, kod: powod }, "error");
-  let mailKlienta = "brak adresu";
-  if (sprawa?.email) {
-    const tpl = templateAnalizaNieudana(sprawa.email, caseId.slice(0, 8).toUpperCase());
-    const wynik = await wyslijPoczte(env, "analiza-nieudana", {
-      to: sprawa.email, subject: tpl.subject, html: tpl.html, replyTo: "support@e-kancelaria.app",
-    });
-    mailKlienta = wynik.ok ? "wysłany" : `nieudany: ${wynik.error.slice(0, 120)}`;
-  }
+  const mail = await powiadomONiepowodzeniu(caseId, env);
+  const mailKlienta = {
+    wyslane: "wysłany",
+    oczekuje: `nieudany (${mail.blad ?? "?"}); cron ponowi wysyłkę, najwyżej ${PROBY_POWIADOMIENIA} prób`,
+    nieudane: `nieudany (${mail.blad ?? "?"})`,
+    brak_adresu: "brak adresu",
+    pominiete: "w toku w innym przebiegu",
+  }[mail.stan];
   const biegi = await env.DB.prepare(
     "SELECT kod FROM analizy_cli WHERE case_id = ? ORDER BY created_at DESC LIMIT 5"
   ).bind(caseId).all<{ kod: string | null }>().catch(() => ({ results: [] as Array<{ kod: string | null }> }));
@@ -97,10 +110,84 @@ export async function zakonczNiepowodzeniem(caseId: string, env: Env, powod: str
     zalozona: sprawa?.created_at ? new Date(sprawa.created_at).toISOString() : null,
     "ostatnie biegi CLI": (biegi.results ?? []).map((b) => b.kod || "?").join(", ") || "brak",
     "mail do klienta": mailKlienta,
-  });
+  }, mail.stan === "wyslane");
   await wyslijPoczte(env, "alert-operatora", {
-    to: env.OPERATOR_EMAIL || OPERATOR_DOMYSLNY, subject: alert.subject, html: alert.html,
+    to: adresOperatora(env), subject: alert.subject, html: alert.html,
   });
+}
+
+/**
+ * Jedna próba wysłania klientowi wiadomości o niepowodzeniu analizy. Próbę zajmuje
+ * warunkowy UPDATE na polu `powiadomienie`, więc równoległy przebieg crona albo
+ * ponowne wywołanie nie wyśle drugiej wiadomości.
+ */
+export async function powiadomONiepowodzeniu(
+  caseId: string,
+  env: Env,
+): Promise<{ stan: StanPowiadomienia; proby: number; blad?: string }> {
+  const teraz = Date.now();
+  const zajecie = await env.DB.prepare(
+    `UPDATE cases SET result = json_set(result, '$.powiadomienie', 'w_toku', '$.powiadomienie_od', ?)
+     WHERE id = ? AND status = 'error' AND json_valid(result)
+       AND (json_extract(result, '$.powiadomienie') = 'oczekuje'
+         OR (json_extract(result, '$.powiadomienie') = 'w_toku' AND json_extract(result, '$.powiadomienie_od') < ?))`
+  ).bind(teraz, caseId, teraz - PORZUCONA_PROBA_MS).run();
+  if (!zajecie.meta?.changes) return { stan: "pominiete", proby: 0 };
+
+  const wiersz = await env.DB.prepare(
+    "SELECT email, json_extract(result, '$.powiadomienie_proby') AS proby FROM cases WHERE id = ?"
+  ).bind(caseId).first<{ email: string | null; proby: number | null }>();
+  const proby = Number(wiersz?.proby || 0) + 1;
+  const zapisz = (stan: string) => env.DB.prepare(
+    `UPDATE cases SET result = json_set(result, '$.powiadomienie', ?, '$.powiadomienie_proby', ?, '$.powiadomienie_at', ?)
+     WHERE id = ? AND status = 'error'`
+  ).bind(stan, proby, Date.now(), caseId).run();
+
+  if (!wiersz?.email) {
+    await zapisz("brak_adresu");
+    await zapiszZdarzenie(env, "powiadomienie.niepowodzenie", { sprawa: caseId, kod: "brak_adresu" }, "error");
+    return { stan: "brak_adresu", proby };
+  }
+  const tpl = templateAnalizaNieudana(wiersz.email, caseId.slice(0, 8).toUpperCase());
+  const wynik = await wyslijPoczte(env, "analiza-nieudana", {
+    to: wiersz.email, subject: tpl.subject, html: tpl.html, replyTo: "support@e-kancelaria.app",
+  });
+  if (wynik.ok) {
+    await zapisz("wyslane");
+    return { stan: "wyslane", proby };
+  }
+  const stan = proby >= PROBY_POWIADOMIENIA ? "nieudane" : "oczekuje";
+  await zapisz(stan);
+  await zapiszZdarzenie(env, "powiadomienie.niepowodzenie", { sprawa: caseId, kod: stan, proba: proby }, stan === "nieudane" ? "error" : "warn");
+  return { stan, proby, blad: wynik.error.slice(0, 120) };
+}
+
+/**
+ * Cron co 15 minut: ponawia wiadomości o niepowodzeniu, których wysyłka się nie udała albo
+ * została przerwana. Po ostatniej nieudanej próbie operator dostaje alert, bo klient
+ * nie wie o niepowodzeniu opłaconej analizy.
+ */
+export async function ponowPowiadomieniaONiepowodzeniu(env: Env): Promise<number> {
+  const czekajace = await env.DB.prepare(
+    `SELECT id FROM cases WHERE status = 'error' AND json_valid(result)
+       AND json_extract(result, '$.powiadomienie') IN ('oczekuje', 'w_toku')
+     ORDER BY updated_at LIMIT 10`
+  ).all<{ id: string }>();
+  let wyslane = 0;
+  for (const { id } of czekajace.results ?? []) {
+    const wynik = await powiadomONiepowodzeniu(id, env);
+    if (wynik.stan === "wyslane") wyslane++;
+    if (wynik.stan === "nieudane") {
+      const alert = templateAlertOperatora("Klient nie został powiadomiony o nieudanej analizie", {
+        sprawa: id,
+        prob: wynik.proby,
+        "ostatni błąd": wynik.blad ?? "—",
+        "co zrobić": "skontaktuj się z klientem (adres w sprawie); ponowienie: POST /internal/ponow, zwrot w panelu Stripe",
+      });
+      await wyslijPoczte(env, "alert-operatora", { to: adresOperatora(env), subject: alert.subject, html: alert.html });
+    }
+  }
+  return wyslane;
 }
 
 export async function analyzeCase(caseId: string, env: Env, pomijajCli = false): Promise<void> {

@@ -85,31 +85,40 @@ export function templateWynikGotowy(email: string, link: string, linkDokupienia?
 export function templateAnalizaNieudana(email: string, numerSprawy: string): { subject: string; html: string } {
   const numer = esc(numerSprawy);
   return {
-    subject: "Analiza Twojej sprawy nie została ukończona — e-kancelaria.app",
+    subject: `Analiza sprawy ${numer} nie została ukończona — e-kancelaria.app`,
     html: layout({
-      preheader: "Przepraszamy — analiza nie zakończyła się powodzeniem. Zobacz, co dalej.",
+      preheader: "Analiza nie zakończyła się powodzeniem z przyczyn technicznych. Zobacz, co dalej.",
       title: "Analiza nie została ukończona",
-      body: `<p>Mimo kilku prób nie udało nam się ukończyć analizy Twojej sprawy (numer <strong>${numer}</strong>). Bardzo przepraszamy.</p>
-<p><strong>Co dalej:</strong></p>
+      body: `<p>Analiza Twojej sprawy (numer <strong>${numer}</strong>) nie zakończyła się powodzeniem z przyczyn technicznych po naszej stronie. Wyniku nie udostępniliśmy, bo nie powstał. Bardzo przepraszamy.</p>
+<p><strong>Co dalej — wybierz jedną z dwóch możliwości:</strong></p>
 <ul>
-<li>Odpisz na tę wiadomość albo napisz na <a href="mailto:support@e-kancelaria.app" style="color:${BRAND_PRIMARY};">support@e-kancelaria.app</a>, podając numer sprawy — ponownie uruchomimy analizę bez dodatkowych opłat.</li>
-<li>Jeśli wolisz zrezygnować, zwrócimy pełną kwotę na rachunek, z którego przyszła płatność.</li>
+<li><strong>Ponowna analiza.</strong> Odpisz na tę wiadomość albo napisz na <a href="mailto:support@e-kancelaria.app" style="color:${BRAND_PRIMARY};">support@e-kancelaria.app</a>, podając numer sprawy — ponownie uruchomimy analizę bez dodatkowych opłat. Nie musisz składać zamówienia od nowa: Twoje odpowiedzi i dokumenty przechowujemy przez 30 dni od dnia niepowodzenia analizy.</li>
+<li><strong>Zwrot płatności.</strong> Jeśli wolisz zrezygnować, napisz o tym w odpowiedzi — zwrócimy pełną kwotę na rachunek lub kartę, z których przyszła płatność.</li>
 </ul>
+<p>Masz też prawo złożyć reklamację na adres support@e-kancelaria.app; rozpatrujemy ją w ciągu 14 dni (§ 12 Regulaminu).</p>
 <p>Jeśli w Twojej sprawie biegnie termin, nie czekaj na nas — skontaktuj się z adwokatem lub radcą prawnym.</p>`,
       footerNote: `Otrzymujesz tę wiadomość, ponieważ złożono zamówienie analizy na adres ${esc(email)}.`,
     }),
   };
 }
 
-export function templateAlertNieudanejAnalizy(caseId: string, powod: string, szczegoly: Record<string, string | number | null>): { subject: string; html: string } {
+export function templateAlertNieudanejAnalizy(
+  caseId: string,
+  powod: string,
+  szczegoly: Record<string, string | number | null>,
+  klientPowiadomiony = true,
+): { subject: string; html: string } {
   const wiersze = Object.entries(szczegoly)
     .map(([k, v]) => `<tr><td style="padding:2px 12px 2px 0;color:${TEXT_MUTED};">${esc(k)}</td><td>${esc(String(v ?? "—"))}</td></tr>`)
     .join("");
+  const klient = klientPowiadomiony
+    ? "Klient dostał wiadomość z dalszymi krokami (ponowna analiza albo zwrot)."
+    : "<strong>Klient NIE dostał jeszcze wiadomości</strong> — stan wysyłki poniżej; Worker ponawia ją co 15 minut.";
   return {
     subject: `[e-kancelaria] Analiza nieudana: ${caseId.slice(0, 8)}`,
     html: layout({
       title: "Analiza zakończona błędem",
-      body: `<p>Sprawa <strong>${esc(caseId)}</strong> otrzymała status <code>error</code>. Klient dostał wiadomość z dalszymi krokami.</p>
+      body: `<p>Sprawa <strong>${esc(caseId)}</strong> otrzymała status <code>error</code>. ${klient}</p>
 <p><strong>Powód:</strong> ${esc(powod)}</p>
 <table role="presentation" style="font-size:14px;">${wiersze}</table>
 <p>Ponowienie: <code>POST /internal/ponow</code> z treścią <code>{"sprawa": "${esc(caseId)}"}</code> (X-Worker-Secret); zwrot w panelu Stripe.</p>`,

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { ChevronRight, X, FileText, CreditCard, Download, ArrowRight } from "lucide-react";
+import { opisMetodPlatnosci } from "@/data/metody-platnosci";
 
 const steps = [
   {
@@ -22,7 +23,7 @@ const steps = [
     title: "Opłać analizę",
     desc: "Kartą, BLIKiem, Google Pay lub Apple Pay. Jedna opłata — bez ukrytych kosztów, bez abonamentu.",
     accent: false,
-    details: "Płatność jednorazowa — od 149 zł. Obsługujemy karty Visa/Mastercard, BLIK, Google Pay, Apple Pay, MobilePay i Klarna. Żadnych abonamentów, żadnych ukrytych opłat.",
+    details: `Płatność jednorazowa — od 149 zł. Obsługujemy: ${opisMetodPlatnosci()}. Żadnych abonamentów, żadnych ukrytych opłat.`,
     bullets: ["Karta, BLIK, Google Pay, Apple Pay", "Jedna opłata: od 149 zł", "Bezpieczne płatności Stripe", "Bez abonamentu i ukrytych kosztów"],
   },
   {

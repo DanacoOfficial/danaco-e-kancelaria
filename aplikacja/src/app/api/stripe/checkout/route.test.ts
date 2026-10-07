@@ -52,6 +52,30 @@ describe("checkout — kontrola po stronie serwera", () => {
     expect(parametry.get("line_items[0][price_data][product_data][name]")).toContain("Sprawdź sytuację");
   });
 
+  it("zapisuje w lejku powstanie sesji kasy (z sekretem serwera, bez zgody na cookies)", async () => {
+    process.env.WORKER_SECRET = "sekret-testowy";
+    const res = await POST(zadanie(POPRAWNE));
+    expect(res.status).toBe(200);
+    const pomiar = fetchMock.mock.calls.find(([a]) => String(a).endsWith("/track"));
+    expect(pomiar).toBeDefined();
+    expect(pomiar![1].headers["X-Worker-Secret"]).toBe("sekret-testowy");
+    expect(JSON.parse(pomiar![1].body)).toEqual({
+      event: "checkout_session_created", sid: SPRAWA, props: { planId: "basic", kwotaZl: 149 },
+    });
+  });
+
+  it("nieudany zapis pomiaru nie blokuje przejścia do kasy", async () => {
+    process.env.WORKER_SECRET = "sekret-testowy";
+    fetchMock.mockImplementation(async (adres: string) => {
+      if (String(adres).endsWith("/track")) throw new Error("Worker niedostępny");
+      if (String(adres).includes("/cases/")) return new Response(JSON.stringify({ status: "pending" }), { status: 200 });
+      return new Response(JSON.stringify({ url: "https://checkout.stripe.com/c/pay/test" }), { status: 200 });
+    });
+    const res = await POST(zadanie(POPRAWNE));
+    expect(res.status).toBe(200);
+    expect((await res.json()).url).toContain("checkout.stripe.com");
+  });
+
   it("odrzuca sprawę już opłaconą", async () => {
     stanSprawy = "paid";
     const res = await POST(zadanie(POPRAWNE));

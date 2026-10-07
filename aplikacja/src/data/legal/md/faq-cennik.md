@@ -18,7 +18,7 @@ Jednorazowa. Płacisz raz za jedną analizę. Nie ma subskrypcji, nie ma automat
 
 ### Jakie metody płatności akceptujecie?
 
-BLIK, karta płatnicza (Visa, Mastercard), Google Pay, Apple Pay, MobilePay oraz Klarna. Płatność obsługiwana przez bezpiecznego operatora Stripe.
+BLIK, karta płatnicza (Visa, Mastercard), Google Pay, Apple Pay, Klarna, Revolut Pay oraz Link. Płatność obsługiwana przez bezpiecznego operatora Stripe.
 
 ### Czy dostaję fakturę?
 

@@ -2,7 +2,7 @@ import { handleCreateCase, handleGetCase, handleUploadFile, handleZapiszDanePism
 import { handleTrack } from "./routes/track";
 import { handleWebhook } from "./routes/webhook";
 import { analyzeCase, przyjmijWynikCli } from "./routes/analyze";
-import { trybSilnika, zapiszPorownanie, nieudaneBiegiCli } from "./lib/silnik-cli";
+import { trybSilnika, zapiszPorownanie, nieudaneBiegiCli, stanZleceniaWMoscie } from "./lib/silnik-cli";
 import { handleIngest } from "./routes/ingest";
 import { runScheduledUpdate } from "./routes/cron-update";
 import { handleRequestLink, handleVerify, handleLogout, handleStanSesji } from "./routes/auth";
@@ -10,6 +10,7 @@ import { handleMe, handleUserCases, handleUnsubscribeNewsletter, handlePublicUns
   handleProfilZapis, handleNewsletter, handleEksport, handleUsunKonto } from "./routes/users";
 import { handleZmienEmail } from "./routes/auth";
 import { sekretZgodny } from "./lib/auth";
+import { DOZWOLONE_POCHODZENIA } from "./lib/pochodzenie";
 import { handleStatystyki } from "./routes/internal";
 import { handleDziennik } from "./routes/dziennik";
 import { zapiszZdarzenie, blad as bladDziennika, wzorzecSciezki, usunStareZdarzenia } from "./lib/dziennik";
@@ -48,12 +49,19 @@ export interface Env {
   RETENCJA_TRYB?: string;      // "proba" = zegar dobowy tylko liczy, co usunąłby; inna wartość = usuwa
 }
 
-const CRON_RETENCJI = "30 2 * * *";
+// Wyzwalacze z wrangler.toml. W skladni Cloudflare dzien tygodnia 1 to NIEDZIELA (nie
+// poniedzialek jak w cron Unix): "0 3 * * 1" = niedziela 03:00 UTC — potwierdzone
+// przebiegami 19.04, 05.07 i 04.10.2026. Test pilnuje zgodnosci z wrangler.toml.
+export const CRON_TYGODNIOWY = "0 3 * * 1";
+export const CRON_CO_15_MIN = "*/15 * * * *";
+// Retencja danych (RODO, Polityka prywatnosci § 9 ust. 4: co najmniej raz na dobe), 02:30 UTC.
+export const CRON_RETENCJI = "30 2 * * *";
 
-const ALLOWED_ORIGINS = [
-  "https://e-kancelaria.app",
-  "https://www.e-kancelaria.app",
-];
+// Zlecenie, ktore most trzyma dluzej niz limit mostu z zapasem (MOST_LIMIT_CZASU = 2 h),
+// uchodzi za zawieszone mimo potwierdzenia, zeby sprawa nie wisiala bez konca.
+const PROG_UFNOSCI_MOSTU_S = 3 * 60 * 60;
+
+const ALLOWED_ORIGINS = DOZWOLONE_POCHODZENIA;
 
 /**
  * Ograniczenie liczby zadan na adres.
@@ -72,7 +80,7 @@ const ALLOWED_ORIGINS = [
  * zadaniu i limit nie dzialal wcale — sprawdzone 03.09.2026: osiem zadan przy
  * limicie pieciu, zero odmow.
  */
-const rateBuckets = new Map<string, { count: number; resetAt: number }>();
+export const rateBuckets = new Map<string, { count: number; resetAt: number }>();
 const RATE_WINDOW_MS = 60_000;
 const RATE_LIMITS: Record<string, number> = {
   // Odpytywanie wyniku co 4–10 s przez do 35 min: osobny koszyk, bez licznika trwałego.
@@ -110,12 +118,23 @@ const RATE_LIMITS: Record<string, number> = {
   "/internal/lexarena": 60,
   // Odczyty stanu i wyników odpytywane w pętli: osobny koszyk, bez licznika trwałego.
   "GET /abonament": 60,
+  // Trasy, ktore do 07.10.2026 dzielily jeden koszyk "domyslna" (30/min na adres):
+  // odpytywanie jednej nie moglo zablokowac pozostalych, ale tez nie mialy wlasnych limitow.
+  "/wynik-cli/": 60,
+  "/abandonment/": 10,
+  "/newsletter/": 10,
+  "/auth/stan": 60,
+  "/auth/verify": 20,
+  "/auth/logout": 20,
+  "/ingest": 5,
+  "/health": 60,
+  "/users/me": 60,   // po trasach /users/me/..., ktore maja wlasne limity wyzej
 };
 
 // Trasy, ktorych naduzycie kosztuje pieniadze albo reputacje nadawcy poczty.
 // Tylko one placa za licznik trwaly.
 const TRASY_KOSZTOWNE = ["/analyze/", "/cases", "/files", "/auth/request-link", "/dokupienie", "/konsultacje/",
-  "/produkty/zamow", "/abonament/analiza", "/v1/analizy", "/abonament/klucz", "/lexarena/sesje"];
+  "/produkty/zamow", "/abonament/analiza", "/v1/analizy", "/abonament/klucz", "/lexarena/sesje", "/abandonment/"];
 
 function wzorzecTrasy(path: string, metoda = "POST"): string {
   if (metoda === "GET" && path.startsWith("/cases/")) return "GET /cases/";
@@ -127,11 +146,17 @@ function limitTrasy(wzorzec: string): number {
   return RATE_LIMITS[wzorzec] ?? 30;
 }
 
+// Wpisy po uplywie okna nie sluza niczemu; bez sprzatania mapa rosla z kazdym nowym adresem.
+const MAKS_WPISOW_PAMIECI = 500;
+
 function checkRateLimit(ip: string, path: string, metoda: string): boolean {
   const wzorzec = wzorzecTrasy(path, metoda);
   const limit = limitTrasy(wzorzec);
   const key = `${ip}:${wzorzec}`;
   const now = Date.now();
+  if (rateBuckets.size > MAKS_WPISOW_PAMIECI) {
+    for (const [k, v] of rateBuckets) if (v.resetAt < now) rateBuckets.delete(k);
+  }
   const entry = rateBuckets.get(key);
   if (!entry || entry.resetAt < now) {
     rateBuckets.set(key, { count: 1, resetAt: now + RATE_WINDOW_MS });
@@ -175,7 +200,9 @@ function getCorsHeaders(origin: string | null): Record<string, string> {
   const allowed = origin && ALLOWED_ORIGINS.includes(origin) ? origin : ALLOWED_ORIGINS[0];
   return {
     "Access-Control-Allow-Origin": allowed,
-    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+    // Każda metoda użyta w trasach poniżej musi tu być, inaczej preflight przeglądarki
+    // blokuje żądanie (PATCH /users/me/profil nie działał do 07.10.2026).
+    "Access-Control-Allow-Methods": "GET, POST, PATCH, OPTIONS",
     "Access-Control-Allow-Headers": "Content-Type, Authorization, X-Worker-Secret",
     "Access-Control-Allow-Credentials": "true",
     "Vary": "Origin",
@@ -531,10 +558,10 @@ const obsluga = {
   },
 
   /**
-   * Cron trigger — cotygodniowy update bazy prawnej (ustawy + orzecznictwo).
-   * Configured in wrangler.toml:
-   *   [triggers]
-   *   crons = ["0 3 * * 1"]  # Każdy poniedziałek 03:00 UTC
+   * Cron triggers (wrangler.toml, stale CRON_* wyzej):
+   *  - co 15 minut: straznik spraw, przypomnienia, czyszczenie limitow zadan;
+   *  - dobowy 02:30 UTC: retencja tresci spraw (lib/retencja.ts, RETENCJA_TRYB);
+   *  - tygodniowy (niedziela 03:00 UTC): baza RAG oraz odsylacze, dziennik poczty, dziennik zdarzen i LexArena.
    */
   async scheduled(controller: ScheduledController, env: Env, ctx: ExecutionContext) {
     env.ctx = ctx;
@@ -554,7 +581,7 @@ const obsluga = {
     // Prog musi byc WYZSZY niz limit silnika CLI (SILNIK_LIMIT_CZASU=1800 s), inaczej
     // dlugi bieg Pro z pismem dostawalby rownolegle slabszy wynik z API, a wynik
     // z silnika bylby odrzucony jako spozniony. 35 minut = limit silnika + oddzwonienie.
-    if (controller.cron !== "0 3 * * 1") {
+    if (controller.cron !== CRON_TYGODNIOWY) {
       try { await przypomnijKonsultacje(env); } catch (err) { await bladDziennika(env, "cron_konsultacje", err); }
       try { await przypomnijObsluge(env); } catch (err) { await bladDziennika(env, "cron_obsluga_zamowien", err); }
       // Sprawa opłacona, której analiza nie ruszyła (przerwany waitUntil po webhooku).
@@ -567,9 +594,20 @@ const obsluga = {
       }
 
       const zawieszone = await env.DB.prepare(
-        "SELECT id FROM cases WHERE status = 'analyzing' AND updated_at < ? LIMIT 5"
+        "SELECT id FROM cases WHERE status = 'analyzing' AND updated_at < ? ORDER BY updated_at LIMIT 5"
       ).bind(Date.now() - 35 * 60 * 1000).all();
       for (const wiersz of (zawieszone.results ?? []) as Array<{ id: string }>) {
+        // Zlecenie, ktore most jeszcze trzyma (kolejka silnika albo bieg), nie jest nieudanym
+        // biegiem. Potwierdzenie przesuwa updated_at, wiec prog 35 minut liczy sie od ostatniej
+        // wiadomosci o trwaniu, a sprawy z konca listy nie glodza.
+        const stan = await stanZleceniaWMoscie(wiersz.id, env);
+        if (stan?.w_toku && (stan.od_s ?? 0) <= PROG_UFNOSCI_MOSTU_S) {
+          console.log(`Straznik: sprawa ${wiersz.id} trwa w moscie od ${stan.od_s ?? "?"} s — czekam na oddzwonienie`);
+          await env.DB.prepare(
+            "UPDATE cases SET updated_at = ? WHERE id = ? AND status = 'analyzing'"
+          ).bind(Date.now(), wiersz.id).run();
+          continue;
+        }
         if (trybSilnika(env) === "wylacznie") {
           // Bez API: brak oddzwonienia liczy sie jako nieudany bieg; do trzech
           // biegow ponawiamy silnik, potem sprawa konczy sie bledem.
@@ -582,6 +620,18 @@ const obsluga = {
         }
         await zapiszZdarzenie(env, "zlecenie.ponowione", { sprawa: wiersz.id, kod: "straznik_analyzing_api" }, "warn");
         ctx.waitUntil(analyzeCase(wiersz.id, env, true));
+      }
+
+      // Liczniki zadan sprzed dwoch godzin nie sluza juz niczemu — okno trwa minute.
+      // Czyszczone przy kazdym przebiegu, bo jeden klient moze zalozyc ich tysiace w tydzien.
+      try {
+        const progOkna = Math.floor(Date.now() / 60_000) - 120;
+        const usuniete = await env.DB.prepare(
+          "DELETE FROM limity_zadan WHERE okno < ?"
+        ).bind(progOkna).run();
+        console.log("Czyszczenie limitow: usunieto", usuniete.meta?.changes ?? 0);
+      } catch (err) {
+        await bladDziennika(env, "cron_limity_zadan", err);
       }
 
       // Przypomnienia o porzuconym zgłoszeniu: raz na dobę, pierwszy przebieg po 09:00 UTC.
@@ -636,17 +686,6 @@ const obsluga = {
       await zapiszZdarzenie(env, "cron.retencja", { kod: "lexarena", usuniete: await usunWygasleSesjeLexArena(env) });
     } catch (err) {
       await bladDziennika(env, "cron_retencja", err, { kod: "lexarena" });
-    }
-
-    // Liczniki zadan sprzed dwoch godzin nie sluza juz niczemu — okno trwa minute.
-    try {
-      const progOkna = Math.floor(Date.now() / 60_000) - 120;
-      const usuniete = await env.DB.prepare(
-        "DELETE FROM limity_zadan WHERE okno < ?"
-      ).bind(progOkna).run();
-      await zapiszZdarzenie(env, "cron.retencja", { kod: "limity_zadan", usuniete: usuniete.meta?.changes ?? 0 });
-    } catch (err) {
-      await bladDziennika(env, "cron_retencja", err, { kod: "limity_zadan" });
     }
   },
 };

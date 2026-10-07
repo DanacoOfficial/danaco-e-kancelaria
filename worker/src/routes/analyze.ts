@@ -222,6 +222,13 @@ async function _analyzeCase(caseId: string, env: Env, pomijajCli = false): Promi
     await zapiszZdarzenie(env, "zlecenie.nieudane", { sprawa: caseId, kod: zlecone.kod, plan, ponowi: "api" }, "warn");
   }
 
+  // Sciezka API jest nieaktywna w trybie "wylacznie" (decyzja wlasciciela 07.10.2026).
+  // Do tego miejsca tryb wylacznie nie dochodzi (zlecenie konczy sie return albo throw),
+  // ale ten warunek czyni to niezmiennikiem: kontekst RAG z zamrozonego seeda nie wroci
+  // do analizy ani przy przyszlej zmianie przeplywu powyzej.
+  if (tryb === "wylacznie") {
+    throw new Error("Sciezka API jest nieaktywna w trybie wylacznie");
+  }
   if (!env.ANTHROPIC_API_KEY) {
     throw new Error("ANTHROPIC_API_KEY nie jest skonfigurowany");
   }
@@ -389,7 +396,7 @@ export async function przyjmijWynikCli(
   const naglowki = { "Content-Type": "application/json" };
   let dane: {
     ok?: boolean; kod?: string; wynik?: Record<string, unknown>;
-    czas_ms?: number; model?: string; konto?: string;
+    czas_ms?: number; czas_mostu_ms?: number; model?: string; konto?: string;
   };
   try {
     dane = await request.json();
@@ -420,6 +427,7 @@ export async function przyjmijWynikCli(
       await zapiszPorownanie(caseId, {
         ok: true,
         czas_ms: dane.czas_ms,
+        czas_mostu_ms: dane.czas_mostu_ms,
         model: dane.model,
         konto: dane.konto,
       }, env);
@@ -428,7 +436,7 @@ export async function przyjmijWynikCli(
   }
 
   try {
-    await zapiszPorownanie(caseId, { ok: false, kod: dane.kod, czas_ms: dane.czas_ms }, env);
+    await zapiszPorownanie(caseId, { ok: false, kod: dane.kod, czas_ms: dane.czas_ms, czas_mostu_ms: dane.czas_mostu_ms }, env);
   } catch { /* diagnostyka nie przerywa sprawy */ }
   if (trybSilnika(env) === "wylacznie") {
     // Bez API zostaje ponowny bieg silnika (inne konto z rotacji). Po trzecim

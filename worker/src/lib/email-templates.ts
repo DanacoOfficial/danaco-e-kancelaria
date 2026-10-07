@@ -1,5 +1,5 @@
 /**
- * Email templates — HTML dla magic linków, powitań, notyfikacji loyalty.
+ * Email templates — HTML dla odsyłaczy logowania, powitań, wyników, zamówień i alertów.
  * Style inline — klienci pocztowi (Gmail/Outlook) często ignorują <style>.
  */
 
@@ -8,6 +8,13 @@ const BRAND_GOLD = "#ae8a38";
 const BG = "#f3f1eb";
 const TEXT = "#1a1a1a";
 export const TEXT_MUTED = "#6b6b6b";
+
+/** Adres e-mail i inne dane od klienta trafiają do HTML-a wyłącznie przez esc(). */
+export function esc(v: unknown): string {
+  return String(v ?? "").replace(/[&<>"']/g, (z) => (
+    { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[z] as string
+  ));
+}
 
 interface LayoutInput {
   preheader?: string;
@@ -34,9 +41,9 @@ ${preheader ? `<div style="display:none;max-height:0;overflow:hidden;">${prehead
         <div style="font-size:15px;color:${TEXT};">${body}</div>
         ${ctaLabel && ctaHref ? `
         <div style="margin:28px 0 12px;">
-          <a href="${ctaHref}" style="display:inline-block;padding:14px 28px;background:${BRAND_PRIMARY};color:#fff;text-decoration:none;font-weight:600;border-radius:10px;">${ctaLabel}</a>
+          <a href="${esc(ctaHref)}" style="display:inline-block;padding:14px 28px;background:${BRAND_PRIMARY};color:#fff;text-decoration:none;font-weight:600;border-radius:10px;">${ctaLabel}</a>
         </div>
-        <p style="font-size:13px;color:${TEXT_MUTED};margin:8px 0 0;">Albo skopiuj i wklej w przeglądarce:<br><a href="${ctaHref}" style="color:${BRAND_PRIMARY};word-break:break-all;">${ctaHref}</a></p>
+        <p style="font-size:13px;color:${TEXT_MUTED};margin:8px 0 0;">Albo skopiuj i wklej w przeglądarce:<br><a href="${esc(ctaHref)}" style="color:${BRAND_PRIMARY};word-break:break-all;">${esc(ctaHref)}</a></p>
         ` : ""}
       </td></tr>
       <tr><td style="padding:20px 32px;background:#faf9f5;border-top:1px solid #e8e5dc;font-size:12px;color:${TEXT_MUTED};">
@@ -56,18 +63,18 @@ export interface OdsylaczePdf { raport: string; pismo?: string | null }
 export function templateWynikGotowy(email: string, link: string, linkDokupienia?: string, pdf?: OdsylaczePdf): { subject: string; html: string } {
   const dokumenty = pdf ? `
 <p style="margin-top:20px;"><strong>Dokumenty PDF</strong></p>
-<p><a href="${pdf.raport}" style="color:${BRAND_PRIMARY};font-weight:600;">Pobierz raport analizy (PDF)</a></p>${pdf.pismo ? `
-<p><a href="${pdf.pismo}" style="color:${BRAND_PRIMARY};font-weight:600;">Pobierz propozycję pisma procesowego (PDF)</a></p>` : ""}` : "";
+<p><a href="${esc(pdf.raport)}" style="color:${BRAND_PRIMARY};font-weight:600;">Pobierz raport analizy (PDF)</a></p>${pdf.pismo ? `
+<p><a href="${esc(pdf.pismo)}" style="color:${BRAND_PRIMARY};font-weight:600;">Pobierz propozycję pisma procesowego (PDF)</a></p>` : ""}` : "";
   const dokupienie = linkDokupienia ? `
 <p style="margin-top:20px;"><strong>Rozbudowa analizy · 149 zł</strong> — nowy dokument lub zmiana okoliczności: platforma aktualizuje wnioski bez zamawiania pełnej analizy od nowa. Tym samym odsyłaczem dodasz też rozszerzenie Lex Boost lub Lex Boost+ dostępne dla Twojego pakietu.</p>
-<p><a href="${linkDokupienia}" style="color:${BRAND_PRIMARY};font-weight:600;">Rozbuduj analizę lub dodaj rozszerzenie</a></p>` : "";
+<p><a href="${esc(linkDokupienia)}" style="color:${BRAND_PRIMARY};font-weight:600;">Rozbuduj analizę lub dodaj rozszerzenie</a></p>` : "";
   return {
     subject: "Twoja analiza jest gotowa — e-kancelaria.app",
     html: layout({
       preheader: "Wynik analizy czeka na Ciebie.",
       title: "Analiza gotowa",
       body: `<p>Zakończyliśmy analizę Twojej sprawy. Wynik znajdziesz pod poniższym odsyłaczem — jest dostępny także po zalogowaniu w sekcji „Moje sprawy”.</p>
-<p style="font-size:13px;color:${TEXT_MUTED};">Odsyłacz otwiera wynik bez logowania, dlatego nie przekazuj go dalej. Wiadomość wysłana na adres ${email}.</p>${dokumenty}${dokupienie}`,
+<p style="font-size:13px;color:${TEXT_MUTED};">Odsyłacz otwiera wynik bez logowania, dlatego nie przekazuj go dalej. Wiadomość wysłana na adres ${esc(email)}.</p>${dokumenty}${dokupienie}`,
       ctaLabel: "Otwórz wynik analizy",
       ctaHref: link,
       footerNote: "Analizę przygotował system oparty na sztucznej inteligencji. Nie zastępuje ona porady adwokata ani radcy prawnego.",
@@ -75,12 +82,8 @@ export function templateWynikGotowy(email: string, link: string, linkDokupienia?
   };
 }
 
-function bezHtml(t: string): string {
-  return t.replace(/[&<>"']/g, (z) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[z] as string);
-}
-
 export function templateAnalizaNieudana(email: string, numerSprawy: string): { subject: string; html: string } {
-  const numer = bezHtml(numerSprawy);
+  const numer = esc(numerSprawy);
   return {
     subject: "Analiza Twojej sprawy nie została ukończona — e-kancelaria.app",
     html: layout({
@@ -93,23 +96,23 @@ export function templateAnalizaNieudana(email: string, numerSprawy: string): { s
 <li>Jeśli wolisz zrezygnować, zwrócimy pełną kwotę na rachunek, z którego przyszła płatność.</li>
 </ul>
 <p>Jeśli w Twojej sprawie biegnie termin, nie czekaj na nas — skontaktuj się z adwokatem lub radcą prawnym.</p>`,
-      footerNote: `Otrzymujesz tę wiadomość, ponieważ złożono zamówienie analizy na adres ${bezHtml(email)}.`,
+      footerNote: `Otrzymujesz tę wiadomość, ponieważ złożono zamówienie analizy na adres ${esc(email)}.`,
     }),
   };
 }
 
 export function templateAlertNieudanejAnalizy(caseId: string, powod: string, szczegoly: Record<string, string | number | null>): { subject: string; html: string } {
   const wiersze = Object.entries(szczegoly)
-    .map(([k, v]) => `<tr><td style="padding:2px 12px 2px 0;color:${TEXT_MUTED};">${bezHtml(k)}</td><td>${bezHtml(String(v ?? "—"))}</td></tr>`)
+    .map(([k, v]) => `<tr><td style="padding:2px 12px 2px 0;color:${TEXT_MUTED};">${esc(k)}</td><td>${esc(String(v ?? "—"))}</td></tr>`)
     .join("");
   return {
     subject: `[e-kancelaria] Analiza nieudana: ${caseId.slice(0, 8)}`,
     html: layout({
       title: "Analiza zakończona błędem",
-      body: `<p>Sprawa <strong>${bezHtml(caseId)}</strong> otrzymała status <code>error</code>. Klient dostał wiadomość z dalszymi krokami.</p>
-<p><strong>Powód:</strong> ${bezHtml(powod)}</p>
+      body: `<p>Sprawa <strong>${esc(caseId)}</strong> otrzymała status <code>error</code>. Klient dostał wiadomość z dalszymi krokami.</p>
+<p><strong>Powód:</strong> ${esc(powod)}</p>
 <table role="presentation" style="font-size:14px;">${wiersze}</table>
-<p>Ponowienie: <code>POST /internal/ponow</code> z treścią <code>{"sprawa": "${bezHtml(caseId)}"}</code> (X-Worker-Secret); zwrot w panelu Stripe.</p>`,
+<p>Ponowienie: <code>POST /internal/ponow</code> z treścią <code>{"sprawa": "${esc(caseId)}"}</code> (X-Worker-Secret); zwrot w panelu Stripe.</p>`,
     }),
   };
 }
@@ -120,7 +123,7 @@ export function templateZmianaEmail(email: string, link: string): { subject: str
     html: layout({
       preheader: "Potwierdź zmianę adresu konta.",
       title: "Nowy adres e-mail konta",
-      body: `<p>Ktoś poprosił o zmianę adresu konta w e-kancelaria.app na <strong>${email}</strong>. Jeśli to Ty, potwierdź zmianę przyciskiem poniżej — odsyłacz jest ważny 30 minut.</p>
+      body: `<p>Ktoś poprosił o zmianę adresu konta w e-kancelaria.app na <strong>${esc(email)}</strong>. Jeśli to Ty, potwierdź zmianę przyciskiem poniżej — odsyłacz jest ważny 30 minut.</p>
 <p style="font-size:13px;color:${TEXT_MUTED};">Jeśli ta zmiana nie była zamawiana, zignoruj tę wiadomość — adres konta pozostanie bez zmian.</p>`,
       ctaLabel: "Potwierdzam nowy adres",
       ctaHref: link,
@@ -176,29 +179,13 @@ ${uwagi ? `<p>${esc(uwagi)}</p>` : ""}
 
 // ─── MAGIC LINKS ───────────────────────────────────────────────────────
 
-export function templateDemoVerify(email: string, link: string): { subject: string; html: string } {
-  return {
-    subject: "Potwierdź email i rozpocznij darmową analizę prawną",
-    html: layout({
-      preheader: "Kliknij aby potwierdzić email i uruchomić analizę demo.",
-      title: "Jeden klik dzieli Cię od darmowej analizy",
-      body: `<p>Cześć!</p>
-<p>Dziękujemy za zainteresowanie darmowym demo e-kancelaria.app. Kliknij poniższy przycisk, aby potwierdzić adres email <strong>${email}</strong> i rozpocząć analizę swojej sprawy.</p>
-<p>Link jest ważny przez <strong>15 minut</strong> i działa tylko raz.</p>`,
-      ctaLabel: "Potwierdź email i rozpocznij analizę",
-      ctaHref: link,
-      footerNote: "Ten email został wysłany, ponieważ ktoś (prawdopodobnie Ty) podał ten adres na e-kancelaria.app. Jeśli to nie Ty — zignoruj wiadomość.",
-    }),
-  };
-}
-
 export function templateLoginLink(email: string, link: string): { subject: string; html: string } {
   return {
     subject: "Twój link logowania do e-kancelaria.app",
     html: layout({
       preheader: "Zaloguj się jednym klikiem.",
       title: "Zaloguj się jednym klikiem",
-      body: `<p>Ktoś (prawdopodobnie Ty) poprosił o link logowania dla adresu <strong>${email}</strong>.</p>
+      body: `<p>Ktoś (prawdopodobnie Ty) poprosił o link logowania dla adresu <strong>${esc(email)}</strong>.</p>
 <p>Kliknij poniżej, aby zalogować się do panelu e-kancelaria.app. Link jest ważny przez <strong>30 minut</strong>.</p>`,
       ctaLabel: "Zaloguj się",
       ctaHref: link,
@@ -214,7 +201,7 @@ export function templateSignupVerify(email: string, link: string): { subject: st
       preheader: "Kliknij aby aktywować konto i zobaczyć panel ze sprawami.",
       title: "Witaj w e-kancelaria.app",
       body: `<p>Dziękujemy za zakup analizy prawnej!</p>
-<p>Potwierdź swój adres <strong>${email}</strong>, aby uzyskać dostęp do panelu klienta — zobaczysz tam historię analiz, pobierzesz pisma, sprawdzisz postęp programu lojalnościowego.</p>
+<p>Potwierdź swój adres <strong>${esc(email)}</strong>, aby uzyskać dostęp do panelu klienta — zobaczysz tam historię analiz i pobierzesz wyniki w formacie PDF.</p>
 <p>Link ważny przez <strong>24 godziny</strong>.</p>`,
       ctaLabel: "Aktywuj konto",
       ctaHref: link,
@@ -241,7 +228,7 @@ export function templateAbandonmentRecovery(
 <p>Pytania o pakiety i przebieg analizy: <a href="mailto:support@e-kancelaria.app" style="color:${BRAND_PRIMARY};">support@e-kancelaria.app</a>.</p>`,
       ctaLabel: "Dokończ zgłoszenie",
       ctaHref: resumeUrl,
-      footerNote: `To jednorazowe przypomnienie — kolejnych nie wyślemy. <a href="${wypiszUrl}" style="color:${BRAND_PRIMARY};">Usuń mój adres z przypomnień</a>.`,
+      footerNote: `To jednorazowe przypomnienie — kolejnych nie wyślemy. <a href="${esc(wypiszUrl)}" style="color:${BRAND_PRIMARY};">Usuń mój adres z przypomnień</a>.`,
     }),
   };
 }
@@ -254,21 +241,15 @@ export function templateNewsletterWelcome(email: string, unsubscribeUrl: string)
     html: layout({
       preheader: "Czego się spodziewać i jak się wypisać.",
       title: "Dzięki, że jesteś z nami",
-      body: `<p>Adres ${email} został zapisany do newslettera e-kancelaria.app.</p>
+      body: `<p>Adres ${esc(email)} został zapisany do newslettera e-kancelaria.app.</p>
 <p>Będziemy pisać rzadko i tylko wtedy, gdy mamy coś konkretnego: nowy poradnik na e-kancelaria.app albo zmianę w prawie, która dotyczy spraw obsługiwanych na platformie.</p>
 <p>Bez spamu i bez reklam cudzych produktów. Wypisać się można jednym kliknięciem z każdej wiadomości.</p>`,
-      footerNote: `Nie chcesz newslettera? <a href="${unsubscribeUrl}" style="color:${BRAND_PRIMARY};">Wypisz się tutaj</a>.`,
+      footerNote: `Nie chcesz newslettera? <a href="${esc(unsubscribeUrl)}" style="color:${BRAND_PRIMARY};">Wypisz się tutaj</a>.`,
     }),
   };
 }
 
 // ─── ZAMÓWIENIE I OBSŁUGA ──────────────────────────────────────────────
-
-export function esc(v: unknown): string {
-  return String(v ?? "").replace(/[&<>"']/g, (z) => (
-    { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[z] as string
-  ));
-}
 
 export interface DanePotwierdzenia {
   sprawaId: string;

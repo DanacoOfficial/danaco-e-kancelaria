@@ -1,16 +1,11 @@
 /**
  * Internal endpointy — wymagają X-Worker-Secret (call z Next.js API routes).
  *
- *   GET  /internal/statystyki — zestawienie dla zaplecza witryny
- *     { email, baseAmount }  // baseAmount w groszach
- *     → { finalAmount, discountGrosze, discountPercent, tier, applied, reason }
+ *   GET  /internal/statystyki — zestawienie dla zaplecza witryny (liczby i statusy, bez danych osobowych)
  *
- * Reguły:
- *   - position = paidCasesCount + 1 (licznik nowej sprawy po płatności)
- *   - position % 10 === 5 → -50% (tier "half")
- *   - position % 10 === 0 → sprawa za 1 zł (tier "symbolic", wymaga Stripe min. amount)
- *   - wymaga isActive (last_active_at w ostatnich 12 mc)
- *   - jeśli user nie istnieje → no discount (pierwsza sprawa na tym emailu)
+ * Rabat lojalnościowy (co piąta i dziesiąta sprawa) został wycofany; cenę pakietu
+ * ustala wyłącznie cennik (lib/oferta.ts), a licznik paid_cases_count służy tylko do
+ * wyświetlenia w panelu.
  */
 
 import { Env } from "../index";

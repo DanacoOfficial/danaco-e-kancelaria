@@ -1,9 +1,11 @@
 import { Env } from "../index";
-import { authenticate, sha256Hex } from "../lib/auth";
+import { authenticate, rowneStalyCzas, sha256Hex } from "../lib/auth";
 import { kluczePlikow, MAX_PLIKOW, MAX_ROZMIAR_LACZNIE, MAX_ROZMIAR_PLIKU } from "../lib/pliki";
 import { planDozwolony } from "../lib/oferta";
 import { danePismaSprawy, walidujDanePisma } from "../lib/dane-pisma";
 import { zapiszZdarzenie, blad as bladDziennika } from "../lib/dziennik";
+import { zapiszZdarzenieLejka, zapiszZdarzenieRazNaSprawe } from "../lib/lejek";
+import { zPrzegladarkiKlienta } from "../lib/pochodzenie";
 
 export const VALID_CATEGORIES = [
   "pismo-sad", "umowa-podpis", "sprawa-umowa", "rozwod", "windykacja",
@@ -12,15 +14,51 @@ export const VALID_CATEGORIES = [
 
 export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[a-zA-Z]{2,63}$/;
 
+const MAKS_BODY_B = 1_048_576;
+const MAKS_ODPOWIEDZI = 200;
+const MAKS_DLUGOSC_ODPOWIEDZI = 50_000;
+const KLUCZ_ODPOWIEDZI = /^[A-Za-z0-9_.:-]{1,80}$/;
+
+/**
+ * Odpowiedzi z kreatora: obiekt tekstow. Liczby i wartosci logiczne zamieniamy na tekst,
+ * tablice i obiekty odrzucamy — silnik i raport zakladaja tekst, a dowolna struktura
+ * pozwalala wpisac do sprawy cokolwiek (tez bardzo gleboko zagniezdzonego).
+ */
+export type WynikOdpowiedzi = { ok: true; odpowiedzi: Record<string, string> } | { ok: false; blad: string; status: number };
+
+export function oczyscOdpowiedzi(surowe: unknown): WynikOdpowiedzi {
+  if (surowe === undefined || surowe === null) return { ok: true, odpowiedzi: {} };
+  if (typeof surowe !== "object" || Array.isArray(surowe)) return { ok: false, blad: "Nieprawidłowe odpowiedzi formularza", status: 400 };
+  const wpisy = Object.entries(surowe as Record<string, unknown>);
+  if (wpisy.length > MAKS_ODPOWIEDZI) return { ok: false, blad: "Za dużo odpowiedzi w formularzu", status: 400 };
+  const wynik: Record<string, string> = {};
+  for (const [klucz, wartosc] of wpisy) {
+    if (!KLUCZ_ODPOWIEDZI.test(klucz)) return { ok: false, blad: "Nieprawidłowy identyfikator pytania", status: 400 };
+    let tekst: string;
+    if (typeof wartosc === "string") tekst = wartosc;
+    else if (typeof wartosc === "number" && Number.isFinite(wartosc)) tekst = String(wartosc);
+    else if (typeof wartosc === "boolean") tekst = String(wartosc);
+    else if (wartosc === null || wartosc === undefined) continue;
+    else return { ok: false, blad: "Nieprawidłowa odpowiedź formularza", status: 400 };
+    if (tekst.length > MAKS_DLUGOSC_ODPOWIEDZI) return { ok: false, blad: "Odpowiedź w formularzu jest zbyt długa", status: 413 };
+    wynik[klucz] = tekst;
+  }
+  return { ok: true, odpowiedzi: wynik };
+}
+
 export async function handleCreateCase(request: Request, env: Env): Promise<Response> {
   try {
-    // Limit rozmiaru body — 1MB max dla JSON
-    const contentLength = parseInt(request.headers.get("content-length") || "0", 10);
-    if (contentLength > 1_048_576) {
+    // Limit rozmiaru liczony na faktycznie odczytanym ciele (naglowek Content-Length
+    // bywa pominiety albo zanizony, wiec sam nie wystarcza).
+    const deklarowany = parseInt(request.headers.get("content-length") || "0", 10);
+    if (deklarowany > MAKS_BODY_B) {
       return json({ error: "Zbyt duże żądanie" }, 413);
     }
-
-    const body = await request.json() as {
+    const surowe = await request.text();
+    if (new TextEncoder().encode(surowe).length > MAKS_BODY_B) {
+      return json({ error: "Zbyt duże żądanie" }, 413);
+    }
+    let body: {
       email: string;
       category: string;
       subtype?: string;
@@ -32,11 +70,20 @@ export async function handleCreateCase(request: Request, env: Env): Promise<Resp
       zgody?: Record<string, unknown>;
       danePisma?: unknown;
     };
-
-    // Walidacja wymaganych pól
-    if (!body.email || !body.category) {
+    try {
+      body = JSON.parse(surowe);
+    } catch {
+      return json({ error: "Nieprawidłowy JSON" }, 400);
+    }
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
       return json({ error: "Brakuje wymaganych danych" }, 400);
     }
+
+    // Walidacja wymaganych pól
+    if (typeof body.email !== "string" || !body.email.trim() || typeof body.category !== "string" || !body.category) {
+      return json({ error: "Brakuje wymaganych danych" }, 400);
+    }
+    body.email = body.email.trim();
 
     // Walidacja emaila
     if (!EMAIL_RE.test(body.email) || body.email.length > 254) {
@@ -60,6 +107,9 @@ export async function handleCreateCase(request: Request, env: Env): Promise<Resp
     if (body.plan !== undefined && body.plan !== "demo" && !planDozwolony(body.plan)) {
       return json({ error: "Nieznany pakiet", kod: "nieznany_pakiet" }, 400);
     }
+    const czyste = oczyscOdpowiedzi(body.answers);
+    if (!czyste.ok) return json({ error: czyste.blad }, czyste.status);
+    const odpowiedzi = czyste.odpowiedzi;
     const zgody = odczytajZgody(body.zgody);
     if (!zgody) {
       return json({
@@ -124,10 +174,10 @@ export async function handleCreateCase(request: Request, env: Env): Promise<Resp
     `).bind(
       id,
       accessToken,
-      body.email,
+      emailLc,
       body.category,
       body.subtype || null,
-      JSON.stringify(body.answers || {}),
+      JSON.stringify(odpowiedzi),
       // Klucze plików dopisuje wyłącznie /files — klient nie wskazuje obiektów R2.
       "[]",
       body.plan || "basic",
@@ -150,6 +200,7 @@ export async function handleCreateCase(request: Request, env: Env): Promise<Resp
     await zapiszZdarzenie(env, "sprawa.zalozona", {
       sprawa: id, plan: body.plan || "basic", kategoria: body.category, podtyp: body.subtype ?? null,
     });
+    await zapiszZdarzenieLejka(env, "case_created", id, { plan: body.plan || "basic", kategoria: body.category });
     return json({ caseId: id, accessToken });
   } catch (err) {
     await bladDziennika(env, "sprawa_zaloz", err);
@@ -218,6 +269,11 @@ export async function handleGetCase(sessionId: string, env: Env, request?: Reque
         }
       }
 
+      // Tylko odczyt ze strony klienta (Origin): serwer witryny sklada z tego wyniku PDF zaraz
+      // po analizie, zanim ktokolwiek otworzy strone, i nie jest to wyswietlenie wyniku.
+      if (zPrzegladarkiKlienta(request)) {
+        await zapiszZdarzenieRazNaSprawe(env, "result_viewed", row.id as string, { plan: row.plan });
+      }
       return json({
         status: "completed",
         result: zaslonMeta(JSON.parse(row.result as string)),
@@ -282,7 +338,7 @@ export async function handleZapiszDanePisma(sessionId: string, request: Request,
     const podany = url.searchParams.get("token") || request.headers.get("X-Access-Token") || "";
     let wlasciciel = false;
     if (row.user_id) {
-      const sesja = await authenticate(request, env.JWT_SECRET);
+      const sesja = await authenticate(request, env.JWT_SECRET, env.DB);
       wlasciciel = !!sesja && sesja.sub === row.user_id;
     }
     const tokenZgodny = !!row.access_token && rownyStaly(podany, row.access_token);
@@ -301,6 +357,31 @@ export async function handleZapiszDanePisma(sessionId: string, request: Request,
 }
 
 const MAX_FILE_SIZE = MAX_ROZMIAR_PLIKU; // 20 MB — zgodne z limitem kreatora
+
+/** Poczatek pliku danego typu; typ deklaruje klient, wiec zawartosc musi go potwierdzic. */
+const SYGNATURY_PLIKOW: Record<string, readonly (readonly number[])[]> = {
+  "application/pdf": [[0x25, 0x50, 0x44, 0x46, 0x2d]],                       // %PDF-
+  "image/png": [[0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]],
+  "image/jpeg": [[0xff, 0xd8, 0xff]],
+  "application/msword": [[0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1]],  // OLE2 (.doc)
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document": [[0x50, 0x4b, 0x03, 0x04]], // ZIP (.docx)
+};
+
+function zaczynaSie(poczatek: Uint8Array, wzorzec: readonly number[], od = 0): boolean {
+  return wzorzec.length + od <= poczatek.length && wzorzec.every((b, i) => poczatek[od + i] === b);
+}
+
+export function zawartoscZgodnaZTypem(typ: string, poczatek: Uint8Array): boolean {
+  const wzorce = SYGNATURY_PLIKOW[typ];
+  if (!wzorce) return false;
+  // PDF moze miec przed naglowkiem %PDF- smiecie (BOM, znaki nowej linii z drukarki):
+  // czytniki szukaja go w pierwszym kilobajcie, wiec robimy tak samo.
+  if (typ === "application/pdf") {
+    for (let od = 0; od < poczatek.length; od++) if (wzorce.some((w) => zaczynaSie(poczatek, w, od))) return true;
+    return false;
+  }
+  return wzorce.some((w) => zaczynaSie(poczatek, w));
+}
 const ALLOWED_MIME_TYPES = [
   "application/pdf",
   "image/jpeg",
@@ -335,12 +416,16 @@ export async function handleUploadFile(request: Request, env: Env): Promise<Resp
       return json({ error: "Niedozwolony typ pliku. Akceptowane: PDF, JPEG, PNG, DOC, DOCX" }, 400);
     }
 
+    const poczatek = new Uint8Array(await (file as unknown as Blob).slice(0, 1024).arrayBuffer());
+    if (!zawartoscZgodnaZTypem(file.type, poczatek)) {
+      return json({ error: "Zawartość pliku nie odpowiada jego typowi (PDF, JPEG, PNG, DOC lub DOCX)" }, 400);
+    }
+
     // Walidacja caseId — format UUID
     if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(caseId)) {
       return json({ error: "Nieprawidłowy identyfikator sprawy" }, 400);
     }
 
-    // Sanityzacja nazwy pliku — usunięcie path traversal
     // Sprawa musi istnieć. Bez tego dowolny poprawny UUID pozwalał zapisywać do R2.
     const sprawa = await env.DB.prepare("SELECT id, access_token, status, file_keys FROM cases WHERE id = ?")
       .bind(caseId).first<{ id: string; access_token: string | null; status: string; file_keys: string | null }>();
@@ -352,7 +437,7 @@ export async function handleUploadFile(request: Request, env: Env): Promise<Resp
     // inaczej wgrywanie padloby u wszystkich (procedura wdrozenia, pulapka 4).
     if (env.PLIKI_WYMAGAJA_TOKENU === "1" && sprawa.access_token) {
       const token = formData.get("accessToken");
-      if (typeof token !== "string" || token !== sprawa.access_token) {
+      if (typeof token !== "string" || !(await rowneStalyCzas(token, sprawa.access_token))) {
         return json({ error: "Brak uprawnień do tej sprawy" }, 403);
       }
     }

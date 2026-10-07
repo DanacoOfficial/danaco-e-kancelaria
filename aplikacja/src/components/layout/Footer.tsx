@@ -8,6 +8,7 @@ import { Mail, Shield, ArrowRight, ArrowUp, Lock, CheckCircle, Globe, Send, Chev
 const LegalHubModal = dynamic(() => import("./LegalHubModal"));
 import { cities } from "@/data/cities";
 import { otworzUstawieniaCookies } from "@/lib/zgoda-cookies";
+import { METODY_PLATNOSCI_PASEK } from "@/data/metody-platnosci";
 import dynamic from "next/dynamic";
 
 const LINK_CLASS = "text-sm text-[var(--color-text-light-muted)] hover:text-[var(--color-text-light)] transition-colors py-0.5 inline-block text-left";
@@ -407,7 +408,7 @@ export default function Footer() {
           <div className="border-t border-white/[0.08] pt-6 pb-2 space-y-3">
             <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-2">
               <p className="text-xs text-[var(--color-text-light-muted)] text-left">
-                Płatności: Karta · BLIK · Google Pay · Apple Pay · MobilePay · Klarna · Operator: Stripe (PCI DSS Level 1)
+                Płatności: {METODY_PLATNOSCI_PASEK} · Operator: Stripe (PCI DSS Level 1)
               </p>
               <Link href="/mapa-strony" className="text-xs text-[var(--color-text-light-muted)] hover:text-[var(--color-text-light)] transition-colors">
                 Mapa strony

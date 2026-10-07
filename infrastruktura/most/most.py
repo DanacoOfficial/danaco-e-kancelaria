@@ -58,6 +58,37 @@ def _pierwsze_uzycie(podpis: str) -> bool:
         return True
 
 
+# Zlecenia przyjęte i jeszcze nieoddzwonione (czekają w kolejce silnika albo się liczą),
+# po jednym wpisie na sprawę. Worker pyta o nie przed uznaniem braku oddzwonienia za
+# nieudany bieg: kolejka przy dwóch równoległych biegach potrafi przekroczyć próg strażnika.
+_w_toku: dict = {}
+_zamek_w_toku = threading.Lock()
+
+
+def zacznij_zlecenie(sprawa: str) -> None:
+    with _zamek_w_toku:
+        wpis = _w_toku.setdefault(sprawa, {"od": time.time(), "zlecen": 0})
+        wpis["zlecen"] += 1
+
+
+def zakoncz_zlecenie(sprawa: str) -> None:
+    with _zamek_w_toku:
+        wpis = _w_toku.get(sprawa)
+        if not wpis:
+            return
+        wpis["zlecen"] -= 1
+        if wpis["zlecen"] <= 0:
+            del _w_toku[sprawa]
+
+
+def stan_zlecenia(sprawa: str) -> dict:
+    with _zamek_w_toku:
+        wpis = _w_toku.get(sprawa)
+        if not wpis:
+            return {"w_toku": False, "od_s": None, "zlecen": 0}
+        return {"w_toku": True, "od_s": int(time.time() - wpis["od"]), "zlecen": wpis["zlecen"]}
+
+
 def dlugosc_tresci(naglowki) -> int:
     """Content-Length jako liczba; -1 dla wartosci nienumerycznej (odpowiedz 413)."""
     try:
@@ -156,8 +187,32 @@ class Obsluga(BaseHTTPRequestHandler):
         zapisz(f"{cel} kod={kod} czas_ms={czas_ms}")
         self._odpowiedz(kod, ladunek)
 
+    def _stan_sprawy(self):
+        """POST /silnik/sprawa {"sprawa_id": ...}: czy most trzyma zlecenie tej sprawy (podpisane jak zlecenie)."""
+        dlugosc = dlugosc_tresci(self.headers)
+        if dlugosc <= 0 or dlugosc > 2_000:
+            self._odpowiedz(413, {"ok": False, "kod": "zly_rozmiar"})
+            return
+        cialo = self.rfile.read(dlugosc)
+        if not podpis_zgodny(self.headers, cialo):
+            zapisz("/sprawa odrzucone: zly podpis")
+            self._odpowiedz(401, {"ok": False, "kod": "brak_upowaznienia"})
+            return
+        try:
+            sprawa = (json.loads(cialo) or {}).get("sprawa_id") or ""
+        except (json.JSONDecodeError, AttributeError):
+            self._odpowiedz(400, {"ok": False, "kod": "zle_zadanie"})
+            return
+        if not isinstance(sprawa, str) or not sprawa:
+            self._odpowiedz(400, {"ok": False, "kod": "brak_sprawy"})
+            return
+        self._odpowiedz(200, {"ok": True, "sprawa_id": sprawa, **stan_zlecenia(sprawa)})
+
     def do_POST(self):
         sciezka = self.path.rstrip("/")
+        if sciezka in ("/silnik/sprawa", "/sprawa"):
+            self._stan_sprawy()
+            return
         if sciezka in ("/silnik/asystent", "/asystent"):
             self._przekaz("/asystent", 60)
             return
@@ -189,7 +244,9 @@ class Obsluga(BaseHTTPRequestHandler):
             if not WORKER_SEKRET:
                 self._odpowiedz(500, {"ok": False, "kod": "brak_sekretu_oddzwonienia"})
                 return
-            threading.Thread(target=wykonaj_i_oddzwon, args=(cialo, sprawa), daemon=True).start()
+            # Wpis powstaje przed odpowiedzią 202, żeby Worker nie zastał luki między zleceniem a pierwszym pytaniem.
+            zacznij_zlecenie(sprawa)
+            threading.Thread(target=watek_zlecenia, args=(cialo, sprawa), daemon=True).start()
             zapisz(f"zlecenie przyjete sprawa={sprawa}")
             self._odpowiedz(202, {"ok": True, "kod": "przyjete", "sprawa_id": sprawa})
             return
@@ -321,6 +378,13 @@ def wykonaj_i_oddzwon(cialo: bytes, sprawa: str) -> None:
         except Exception as blad:  # noqa: BLE001
             zapisz(f"oddzwonienie nieudane ({proba}/3) sprawa={sprawa}: {blad}")
             time.sleep(2 * proba)
+
+
+def watek_zlecenia(cialo: bytes, sprawa: str) -> None:
+    try:
+        wykonaj_i_oddzwon(cialo, sprawa)
+    finally:
+        zakoncz_zlecenie(sprawa)
 
 
 def main():

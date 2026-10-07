@@ -16,7 +16,7 @@ Ostateczna cena zamówienia jest prezentowana w koszyku przed dokonaniem płatno
 
 ## Płatności
 
-Płatności obsługiwane są przez zewnętrznego operatora płatności wskazanego na Platformie. Dostępne metody płatności mogą obejmować w szczególności kartę płatniczą, BLIK, Google Pay, Apple Pay, MobilePay, Klarna lub inne metody udostępnione w procesie zakupowym.
+Płatności obsługiwane są przez zewnętrznego operatora płatności wskazanego na Platformie. Dostępne metody płatności mogą obejmować w szczególności kartę płatniczą, BLIK, Google Pay, Apple Pay, Klarna, Revolut Pay, Link lub inne metody udostępnione w procesie zakupowym.
 
 ## Informacja dodatkowa
 

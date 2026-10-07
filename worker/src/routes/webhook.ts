@@ -15,6 +15,8 @@ import {
   obsluzPlatnoscProduktu, obsluzSesjeProduktu, obsluzZdarzenieAbonamentu, platnoscNieudanaProduktu,
 } from "./produkty";
 import { zapiszZdarzenie, blad as bladDziennika } from "../lib/dziennik";
+import { sqlLicznikOplaconych } from "../lib/platnosc";
+import { zapiszZdarzenieLejka } from "../lib/lejek";
 
 const FRONTEND = "https://e-kancelaria.app";
 const SIGNUP_TTL_MS = 24 * 60 * 60 * 1000; // 24h
@@ -223,6 +225,10 @@ async function obsluzSesje(
     return { odpowiedz: json({ ok: true, pominiete: true }), sprawaId: caseId };
   }
 
+  await zapiszZdarzenieLejka(env, "case_paid", caseId, {
+    plan: planId, kwotaZl: sesja.amount_total != null ? sesja.amount_total / 100 : null,
+  });
+
   const email = (sesja.customer_email || sesja.customer_details?.email || "").trim().toLowerCase();
   const newsletterOptIn = sesja.metadata?.newsletterOptIn === "true";
   let userId: string | null = null;
@@ -249,11 +255,13 @@ async function obsluzSesje(
       ).bind(now, now, userId).run();
     }
     if (userId) {
+      // Licznik jest przeliczany z cases (a nie zwiekszany), wiec powtorka, zwrot i sprawy
+      // sprzed webhooka nie rozjezdzaja go z lista spraw. Przypiecie sprawy musi byc pierwsze.
       await env.DB.batch([
-        env.DB.prepare(
-          "UPDATE users SET paid_cases_count = paid_cases_count + 1, last_active_at = ? WHERE id = ?"
-        ).bind(now, userId),
         env.DB.prepare("UPDATE cases SET user_id = COALESCE(user_id, ?) WHERE id = ?").bind(userId, caseId),
+        env.DB.prepare(
+          `UPDATE users SET paid_cases_count = ${sqlLicznikOplaconych("users.id")}, last_active_at = ? WHERE id = ?`
+        ).bind(now, userId),
       ]);
     }
   }
@@ -375,6 +383,10 @@ async function obsluzZwrot(charge: Obiekt, env: Env): Promise<string | null> {
   await zapiszZdarzenie(env, "platnosc.zwrot", {
     sprawa: sprawa.id, kod: pelny ? "pelny" : "czesciowy", kwota_gr: kwota, zwrocono_gr: zwrocono, stan_analizy: sprawa.status,
   }, "warn");
+  await env.DB.prepare(
+    `UPDATE users SET paid_cases_count = ${sqlLicznikOplaconych("users.id")}
+     WHERE id = (SELECT user_id FROM cases WHERE id = ?)`
+  ).bind(sprawa.id).run();
   await alertOperatora(env, pelny ? "Zwrot płatności (pełny)" : "Zwrot płatności (częściowy)", {
     sprawa: sprawa.id,
     stan_analizy: sprawa.status,

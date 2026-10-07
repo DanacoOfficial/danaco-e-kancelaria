@@ -1,14 +1,16 @@
 /**
- * Cron handler — cotygodniowy update orzecznictwa i sanity check ustaw.
+ * Cron handler — cotygodniowy re-seed bazy RAG (ustawy i orzecznictwo w Vectorize).
  *
- * Wywoływany przez Cloudflare Cron Trigger:
- *   [triggers]
- *   crons = ["0 3 * * 1"]  # Każdy poniedziałek 03:00 UTC
+ * Wywoływany przez Cloudflare Cron Trigger (wrangler.toml):
+ *   crons = ["0 3 * * 1"]  # w Cloudflare dzień tygodnia 1 to NIEDZIELA: niedziela 03:00 UTC
  *
- * Zadania:
+ * Baza RAG to zamrożony seed (src/data), używany tylko przez ścieżkę API. W trybie
+ * "wylacznie" prawo idzie z bazy LEX przez wtyczkę silnika, więc re-seed jest pomijany.
+ *
+ * Zadania (tryby inne niż "wylacznie"):
  * 1. Re-seed ustaw (idempotentne — jeśli checksum bez zmian, pomija)
- * 2. Fetch nowego orzecznictwa z Portalu Orzeczeń (orzeczenia.ms.gov.pl)
- * 3. Update meta.legal_data_updated_at
+ * 2. Re-seed orzecznictwa
+ * 3. Update meta.legal_data_updated_at (updated_at tylko przy zmianie daty stanu)
  *
  * Source orzecznictwa:
  * - https://orzeczenia.ms.gov.pl — publiczny portal, brak oficjalnego API
@@ -20,10 +22,30 @@ import { Env } from "../index";
 import { SEED_USTAWY, SEED_METADATA, type UstawaArticle } from "../data/seed-ustawy";
 import { SEED_ORZECZENIA, type Orzeczenie } from "../data/seed-orzeczenia";
 import { zapiszZdarzenie, blad as bladDziennika } from "../lib/dziennik";
+import { trybSilnika } from "../lib/silnik-cli";
+
+/**
+ * Data stanu bazy prawnej w meta. updated_at to chwila ZMIANY daty stanu, nie chwila
+ * ostatniego przebiegu: dotąd każdy tygodniowy przebieg odświeżał go mimo braku zmian
+ * i wyglądało to jak świeżość bazy (04.10.2026 przy stanie z 17.04.2026).
+ */
+export async function zapiszDateBazyPrawnej(env: Env, stateDate: string, now = Date.now()): Promise<void> {
+  await env.DB.prepare(
+    `INSERT INTO meta (key, value, updated_at) VALUES ('legal_data_updated_at', ?, ?)
+     ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at
+     WHERE meta.value != excluded.value`
+  ).bind(stateDate, now).run();
+}
 
 export async function runScheduledUpdate(env: Env): Promise<{ ok: boolean; summary: string }> {
   const logs: string[] = [];
   const now = Date.now();
+
+  if (trybSilnika(env) === "wylacznie") {
+    const summary = "Re-seed bazy RAG pominięty: tryb wylacznie czerpie prawo z bazy LEX przez wtyczkę silnika";
+    console.log("Cron update:", summary);
+    return { ok: true, summary };
+  }
 
   try {
     // 1. Re-seed ustaw
@@ -55,10 +77,7 @@ export async function runScheduledUpdate(env: Env): Promise<{ ok: boolean; summa
 
     // 4. Update meta.legal_data_updated_at
     const stateDate = SEED_METADATA.stateDate;
-    await env.DB.prepare(
-      `INSERT INTO meta (key, value, updated_at) VALUES ('legal_data_updated_at', ?, ?)
-       ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at`
-    ).bind(stateDate, now).run();
+    await zapiszDateBazyPrawnej(env, stateDate, now);
     logs.push(`Meta legal_data_updated_at = ${stateDate}`);
 
     const summary = logs.join("; ");

@@ -67,7 +67,7 @@ async function wierszPoUzytkowniku(env: Env, userId: string): Promise<WierszAbon
 }
 
 async function uzytkownikZSesji(request: Request, env: Env): Promise<{ id: string; email: string } | null> {
-  const sesja = await authenticate(request, env.JWT_SECRET);
+  const sesja = await authenticate(request, env.JWT_SECRET, env.DB);
   if (!sesja) return null;
   const konto = await env.DB.prepare("SELECT id, email FROM users WHERE id = ? AND email NOT LIKE '%@e-kancelaria.invalid'")
     .bind(sesja.sub).first<{ id: string; email: string }>();

@@ -35,7 +35,7 @@ most    → POST {Worker}/wynik-cli/<sprawa> z nagłówkiem X-Worker-Secret
 Worker  → zapis wyniku do D1 albo, przy błędzie silnika, ścieżka API
 ```
 
-Zabezpieczenie na wypadek zgubionego oddzwonienia: wyzwalacz `*/15 * * * *` w Workerze dopycha ścieżką API każdą sprawę wiszącą w stanie `analyzing` dłużej niż 20 minut.
+Zabezpieczenie na wypadek zgubionego oddzwonienia: wyzwalacz `*/15 * * * *` w Workerze podejmuje sprawę wiszącą w stanie `analyzing` dłużej niż 35 minut (w trybie `wylacznie` ponownym biegiem CLI, po trzech nieudanych biegach błędem sprawy). Przed uznaniem braku oddzwonienia za nieudany bieg Worker pyta most `POST /silnik/sprawa` (podpis HMAC jak przy zleceniu): most trzyma wpis każdego zlecenia od odpowiedzi 202 do oddzwonienia, więc sprawa czekająca w kolejce silnika albo licząca się długo nie dostaje drugiego zlecenia. Potwierdzenie przesuwa `cases.updated_at`; most nieznający trasy (starsza wersja) albo niedostępny daje dotychczasowe zachowanie. Czas biegu razem z kolejką zapisuje kolumna `analizy_cli.czas_calkowity_ms` (czas mostu), a `czas_ms` to sam bieg silnika.
 
 Uwaga praktyczna: most wysyła oddzwonienie z własnym nagłówkiem `User-Agent`, bo Cloudflare blokuje domyślną sygnaturę `Python-urllib` błędem 1010.
 

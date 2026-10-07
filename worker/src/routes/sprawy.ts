@@ -1,5 +1,6 @@
 import { Env } from "../index";
 import { sekretZgodny } from "../lib/auth";
+import { SQL_OPLACONA, sprawaOplacona } from "../lib/platnosc";
 import { analyzeCase } from "./analyze";
 import { blad as bladDziennika } from "../lib/dziennik";
 
@@ -30,7 +31,7 @@ export async function handleSprawy(request: Request, env: Env): Promise<Response
   try {
     const wynik = await env.DB.prepare(
       `SELECT id, status, plan, category, subtype, created_at, updated_at,
-              (stripe_session_id IS NOT NULL AND stripe_session_id != '') AS oplacona
+              ${SQL_OPLACONA} AS oplacona
        FROM cases ${gdzie} ORDER BY created_at DESC LIMIT ?`,
     ).bind(...wartosci, limit).all<{
       id: string; status: string; plan: string; category: string;
@@ -61,13 +62,17 @@ export async function handleSprawy(request: Request, env: Env): Promise<Response
  * Ponowne uruchomienie analizy dla sprawy, ktora utknela albo skonczyla sie
  * bledem. Nie tworzy nowej platnosci i nie zmienia pakietu — powtarza to samo
  * zlecenie na tych samych danych.
+ *
+ * Sprawa bez zapisanej platnosci (nieoplacona, oczekujaca, zwrocona) wymaga jawnego
+ * {"wymus": true}: sekret mostu pozwalal policzyc cudza, nieoplacona sprawe tak samo
+ * jak opłacona, bez sladu swiadomej decyzji.
  */
 export async function handlePonow(request: Request, env: Env): Promise<Response> {
   if (!(await sekretZgodny(request, env.WORKER_SECRET))) {
     return json({ ok: false, kod: "brak_upowaznienia" }, 401);
   }
 
-  let dane: { sprawa?: string };
+  let dane: { sprawa?: string; wymus?: unknown };
   try {
     dane = await request.json();
   } catch {
@@ -79,15 +84,27 @@ export async function handlePonow(request: Request, env: Env): Promise<Response>
   }
 
   const wiersz = await env.DB
-    .prepare("SELECT id, status FROM cases WHERE id = ?")
+    .prepare("SELECT id, status, stripe_session_id, platnosc FROM cases WHERE id = ?")
     .bind(sprawa)
-    .first<{ id: string; status: string }>();
+    .first<{ id: string; status: string; stripe_session_id: string | null; platnosc: string | null }>();
   if (!wiersz) return json({ ok: false, kod: "nie_znaleziono" }, 404);
 
   // Ponowienie ma sens dla spraw zatrzymanych. Zakonczonej nie ruszamy —
   // klient ma juz wynik i nadpisanie go byloby strata.
   if (wiersz.status === "completed") {
     return json({ ok: false, kod: "juz_zakonczona" }, 409);
+  }
+
+  const wymus = dane.wymus === true;
+  if (!sprawaOplacona(wiersz) && !wymus) {
+    return json({
+      ok: false,
+      kod: "nieoplacona",
+      komunikat: "Sprawa nie ma zapisanej oplaconej platnosci; powtorz zadanie z polem wymus: true, jesli analiza ma ruszyc mimo to.",
+    }, 409);
+  }
+  if (wymus && !sprawaOplacona(wiersz)) {
+    console.log(`Ponowienie wymuszone dla sprawy ${sprawa} bez zapisanej platnosci (status ${wiersz.status})`);
   }
 
   // Analiza rusza od razu, w tle. Ustawienie samego statusu nic by nie dalo:

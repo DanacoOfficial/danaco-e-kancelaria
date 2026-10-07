@@ -4,6 +4,7 @@ oraz zamiana na PDF przez WeasyPrint."""
 import html
 import pathlib
 
+import naglowek
 import rozbior
 from tresc import T, bez_sladow, data_slownie, html_blokow, numer_sprawy, tekst
 from znak import LITERA_E, LITERA_K, RAMA, sygnet
@@ -55,13 +56,22 @@ def numer_dokumentu(sprawa, wynik=None):
     return numer_sprawy(sprawa.get("id") or "brak-id", chwila)
 
 
-def pismo_html(pismo, sprawa, wynik=None):
-    """HTML pisma procesowego. `pismo` to pole wyniku silnika; uwagi organizacyjne są pomijane."""
+def pismo_html(pismo, sprawa, wynik=None, dane_pisma=None):
+    """HTML pisma procesowego. `pismo` to pole wyniku silnika; uwagi organizacyjne są pomijane.
+    Komparycję uzupełniają `wynik.sprawa` i dane stron od klienta (`dane_pisma`); luki zostają w nawiasach."""
     numer = numer_dokumentu(sprawa, wynik)
+    h = naglowek.zbierz(wynik, dane_pisma)
     kompar_txt, petitum = rozbior.podziel_petitum(pismo)
-    k = rozbior.komparycja(kompar_txt, pismo)
+    k = naglowek.zastosuj_do_komparycji(rozbior.komparycja(kompar_txt, pismo), h)
+    rola_klienta = h.klient.rola or (k["strony"][0][0] if k["strony"] else "")
+
+    def wyp(t):
+        return naglowek.wypelnij_luki(t, h, rola_klienta)
+
+    petitum = wyp(petitum)
     formula, pod, zal_z_podpisu = rozbior.podpis(tekst(pismo.get("podpis_section")))
-    zal = rozbior.zalaczniki(tekst(pismo.get("zalaczniki"))) or zal_z_podpisu
+    pod = [wyp(x) for x in pod]
+    zal = [wyp(x) for x in (rozbior.zalaczniki(tekst(pismo.get("zalaczniki"))) or zal_z_podpisu)]
     sad = k["sad"]
     wiersze = [("Miejscowość i data", T(k["miejsce_data"]))]
     for rola, dane in k["strony"]:
@@ -72,10 +82,10 @@ def pismo_html(pismo, sprawa, wynik=None):
     tabela = "".join(f"<tr><th>{e}</th><td>{w}</td></tr>" for e, w in wiersze)
     sekcje = "".join(
         f'<section class="sekcja">'
-        + (f'<h3 class="sekcja-tytul"><span class="nr">{T(s["nr"])}</span> {T(s["naglowek"])}</h3>' if s["naglowek"] else "")
-        + html_blokow(s["tresc"]) + "</section>"
+        + (f'<h3 class="sekcja-tytul"><span class="nr">{T(s["nr"])}</span> {T(wyp(s["naglowek"]))}</h3>' if s["naglowek"] else "")
+        + html_blokow(wyp(s["tresc"])) + "</section>"
         for s in rozbior.uzasadnienie(tekst(pismo.get("uzasadnienie"))))
-    wnioski = rozbior.wnioski(tekst(pismo.get("wnioski_dowodowe")))
+    wnioski = wyp(rozbior.wnioski(tekst(pismo.get("wnioski_dowodowe"))))
     cialo = (
         f'<div class="stopka"><span class="sg">sygn. akt {T(k["sygnatura"])}</span><span class="mk">{stopka_tekst(numer)}</span></div>'
         + naglowek_dalszy("sygn. akt " + k["sygnatura"])
@@ -85,7 +95,7 @@ def pismo_html(pismo, sprawa, wynik=None):
         + f'</div><div class="syg"><p class="e">Sygnatura akt</p><p class="v">{T(k["sygnatura"])}</p></div></header>'
         + f'<table class="strony">{tabela}</table>'
         + f'<div class="belka"><h1>{T(k["tytul"])}</h1></div>'
-        + (f'<p class="podtytul">{T(" ".join(k["podtytul"]))}</p>' if k["podtytul"] else "")
+        + (f'<p class="podtytul">{T(wyp(" ".join(k["podtytul"])))}</p>' if k["podtytul"] else "")
         + f'<div class="tresc petitum">{html_blokow(petitum)}</div>'
         + (f"<h2>Uzasadnienie</h2>{sekcje}" if sekcje else "")
         + (f'<h2>Wnioski dowodowe</h2><div class="tresc">{html_blokow(wnioski)}</div>' if wnioski else "")
@@ -100,20 +110,26 @@ def _wiersz_metryki(e1, w1, e2, w2):
     return f"<tr><th>{e1}</th><td>{w1}</td><th>{e2}</th><td>{w2}</td></tr>"
 
 
-def raport_html(wynik, sprawa):
-    """HTML pełnego raportu analizy: rekomendacja, ustalenia, karta kontrolna, orzecznictwo, mapa, warstwy."""
+def raport_html(wynik, sprawa, dane_pisma=None):
+    """HTML pełnego raportu analizy: rekomendacja, ustalenia, karta kontrolna, orzecznictwo, mapa, warstwy.
+    Sąd, sygnatura, termin i wartość sporu pochodzą z nagłówka sprawy i danych klienta; luki zostają w nawiasach."""
     numer = numer_dokumentu(sprawa, wynik)
+    h = naglowek.zbierz(wynik, dane_pisma)
     pismo = wynik.get("pismo") if isinstance(wynik.get("pismo"), dict) else {}
-    k = rozbior.komparycja(rozbior.podziel_petitum(pismo)[0], pismo) if pismo else None
+    k = naglowek.zastosuj_do_komparycji(rozbior.komparycja(rozbior.podziel_petitum(pismo)[0], pismo), h) if pismo else None
     akcja = wynik.get("action") if isinstance(wynik.get("action"), dict) else {}
-    przedmiot = tekst(pismo.get("rodzaj")) or "Analiza prawna sprawy"
-    sad = ", ".join(k["sad"][:2]) if k else "[oznaczenie sądu]"
-    termin = data_slownie(akcja.get("deadline")) or "[termin]"
-    metryka = (_wiersz_metryki("Sąd", T(sad), "Sygnatura", f'<span class="mono">{T(k["sygnatura"] if k else "[sygnatura akt]")}</span>')
+    przedmiot = tekst(pismo.get("rodzaj")) or ("Analiza prawna sprawy" + (f" — {h.rodzaj}" if h.rodzaj else ""))
+    if h.sad:
+        sad = ", ".join(x for x in (h.sad, h.wydzial) if x)
+    else:
+        sad = ", ".join(k["sad"][:2]) if k else "[oznaczenie sądu]"
+    sygnatura = h.sygnatura or (k["sygnatura"] if k else "[sygnatura akt]")
+    wps = h.wps or (k["wps"] if k else "")
+    metryka = (_wiersz_metryki("Sąd", T(sad), "Sygnatura", f'<span class="mono">{T(sygnatura)}</span>')
                + _wiersz_metryki("Data analizy", T(data_slownie(((wynik.get("_meta") or {}).get("generatedAt"))) or "[data]"),
-                                 "Termin", f"<b>{T(termin)}</b>"))
-    if k and k["wps"]:
-        metryka += _wiersz_metryki("Wartość sporu", T(k["wps"]), "Numer sprawy", numer)
+                                 "Termin", f"<b>{T(naglowek.termin(wynik, h) or '[termin]')}</b>"))
+    if wps:
+        metryka += _wiersz_metryki("Wartość sporu", T(wps), "Numer sprawy", numer)
     czesci = [f'<table class="metryka">{metryka}</table>']
     if akcja.get("title") or akcja.get("description"):
         czesci.append(f'<div class="rekom"><p class="tab">Rekomendacja</p><p class="rt">{T(tekst(akcja.get("title")))}</p>'

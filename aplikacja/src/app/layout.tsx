@@ -18,6 +18,7 @@ const POSTHOG_HOST = process.env.NEXT_PUBLIC_POSTHOG_HOST;
 // Lazy-load — nie blokują initial render, ładują się po hydration
 const CookieConsent = dynamic(() => import("@/components/ui/CookieConsent"));
 const AnalyticsGate = dynamic(() => import("@/components/layout/AnalyticsGate"));
+const PomiarCzasu = dynamic(() => import("@/components/layout/PomiarCzasu"));
 
 const jakartaSans = Plus_Jakarta_Sans({
   subsets: ["latin", "latin-ext"],
@@ -173,6 +174,7 @@ export default function RootLayout({
             posthogHost={POSTHOG_HOST}
           />
         )}
+        <PomiarCzasu />
         {CF_ANALYTICS_TOKEN && (
           <Script
             id="cf-web-analytics"

@@ -5,7 +5,7 @@ export const WERSJE_DOKUMENTOW = {
   owu: "2026-04-12",
   rodo: "2026-04-12",
   odstapienie: "2026-04-12",
-  prywatnosc: "2026-10-07",
+  prywatnosc: "2026-10-08",
 } as const;
 
 export const PLIKI_DOKUMENTOW: Record<keyof typeof WERSJE_DOKUMENTOW, string> = {

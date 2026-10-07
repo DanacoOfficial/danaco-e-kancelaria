@@ -7,6 +7,7 @@ import { Mail, Shield, ArrowRight, ArrowUp, Lock, CheckCircle, Globe, Send, Chev
 // a zdejmuje z kazdej strony lancuch react-markdown i pelne teksty prawne.
 const LegalHubModal = dynamic(() => import("./LegalHubModal"));
 import { cities } from "@/data/cities";
+import { ZDARZENIE_USTAWIEN_ZGODY } from "@/lib/zgoda-cookies";
 import dynamic from "next/dynamic";
 
 const LINK_CLASS = "text-sm text-[var(--color-text-light-muted)] hover:text-[var(--color-text-light)] transition-colors py-0.5 inline-block text-left";
@@ -85,6 +86,7 @@ const POLITYKA_LINKS: Array<{ label: string; href?: string; panel?: string }> = 
   { label: "Polityka prywatności", href: "/polityka-prywatnosci" },
   { label: "Polityka cookies", href: "/polityka-cookies" },
   { label: "Klauzula RODO", href: "/rodo" },
+  { label: "Ustawienia cookies", panel: "ustawienia-cookies" },
   { label: "Szyfrowanie danych", panel: "szyfrowanie" },
 ];
 
@@ -105,7 +107,13 @@ export default function Footer() {
   const VISIBLE_CITIES = 6;
   const [newsletterToast, setNewsletterToast] = useState(false);
 
-  const openLegal = (panel: string) => setLegalModal({ open: true, panel });
+  const openLegal = (panel: string) => {
+    if (panel === "ustawienia-cookies") {
+      window.dispatchEvent(new CustomEvent(ZDARZENIE_USTAWIEN_ZGODY));
+      return;
+    }
+    setLegalModal({ open: true, panel });
+  };
   const closeLegal = () => setLegalModal({ open: false, panel: "regulamin" });
   const [newsletterError, setNewsletterError] = useState<string | null>(null);
   const handleNewsletter = (e: React.FormEvent) => {

@@ -1,5 +1,5 @@
 # POLITYKA PRYWATNOŚCI PLATFORMY e-kancelaria.app
-Obowiązuje od: 07.10.2026 r.
+Obowiązuje od: 08.10.2026 r.
 
 ## § 1. Postanowienia ogólne
 
@@ -36,7 +36,8 @@ Obowiązuje od: 07.10.2026 r.
    - e) dane zawarte w formularzu opisu sprawy;
    - f) dane zawarte w dokumentach wgrywanych przez użytkownika;
    - g) dane techniczne i eksploatacyjne, w tym adres IP, identyfikatory internetowe, dane o urządzeniu, systemie operacyjnym, przeglądarce, logach systemowych i aktywności na Platformie;
-   - h) dane komunikacyjne związane z korespondencją prowadzoną z Administratorem.
+   - h) dane komunikacyjne związane z korespondencją prowadzoną z Administratorem;
+   - i) dane z pomiaru korzystania z Platformy, wykonywanego wyłącznie po zgodzie na cookies analityczne: czas widoczności podstrony, stopień jej przewinięcia, przedział szerokości okna przeglądarki, adres podstrony bez parametrów, domena strony odsyłającej i oznaczenia kampanii (§ 13 ust. 10).
 2. Zakres przetwarzanych danych zależy od celu ich przekazania oraz funkcjonalności, z których korzysta użytkownik.
 3. Administrator nie wymaga podawania większej ilości danych, niż jest to niezbędne do danego celu, jednak w praktyce zakres danych przekazanych przez użytkownika może być szerszy, jeżeli sam użytkownik zawrze je w opisie sprawy, dokumentach lub wiadomościach.
 
@@ -103,11 +104,16 @@ Obowiązuje od: 07.10.2026 r.
    - b) dane księgowe i podatkowe — przez okres wymagany przez przepisy prawa;
    - c) dane przetwarzane dla celów marketingowych na podstawie prawnie uzasadnionego interesu — do czasu wniesienia skutecznego sprzeciwu;
    - d) dane przetwarzane na podstawie zgody — do czasu jej wycofania, chyba że wcześniej odpadnie cel przetwarzania;
-   - e) dane techniczne, logi i dane bezpieczeństwa — przez okres uzasadniony potrzebami bezpieczeństwa, diagnostyki i rozliczalności;
+   - e) dzienniki serwera zawierające adres IP, dane przeglądarki i adres odwiedzanej podstrony — do 90 dni; wpisy służące ograniczaniu nadużyć (adres IP, odcisk urządzenia) — do 30 dni; pozostałe dane techniczne, logi i dane bezpieczeństwa — przez okres uzasadniony potrzebami bezpieczeństwa, diagnostyki i rozliczalności;
    - f) adres e-mail zapisany na potrzeby przypomnienia o niedokończonym zgłoszeniu — do wysłania jednego przypomnienia, rezygnacji z niego albo zakupu, najdłużej 30 dni;
-   - g) odsyłacze logowania i potwierdzenia adresu — 30 dni; dziennik wysyłki wiadomości e-mail — 90 dni.
+   - g) odsyłacze logowania i potwierdzenia adresu — 30 dni; dziennik wysyłki wiadomości e-mail — 90 dni;
+   - h) treść sprawy, czyli odpowiedzi z formularza, wgrane dokumenty, wynik analizy, gotowe pismo i raport w formacie PDF oraz ich kopie robocze w systemach wykonujących analizę — 30 dni od dostarczenia wyniku, a w przypadku sprawy nieopłaconej, niedokończonej albo zakończonej błędem — 30 dni od ostatniej zmiany sprawy; po tym okresie treść jest trwale usuwana, a adres e-mail przy sprawie zastępowany pseudonimem;
+   - i) dokumentacja rozliczeniowa zamówienia, czyli numer sprawy, pakiet, stan i identyfikatory płatności, daty oraz dowód wyrażonych zgód — przez okres wymagany przepisami podatkowymi i rachunkowymi oraz do przedawnienia roszczeń, nie dłużej niż 6 lat od złożenia zamówienia;
+   - j) dane umówienia konsultacji eksperckiej (adres e-mail, terminy, dane kontaktowe i uwagi) — 30 dni od zakończenia konsultacji;
+   - k) konto użytkownika — do czasu jego usunięcia, a konto, którego adres e-mail nie został potwierdzony — 30 dni od założenia;
+   - l) zdarzenia statystyczne formularza zgłoszenia oraz dane z pomiaru czasu na stronie — 12 miesięcy.
 3. Administrator może przechowywać dane dłużej, jeżeli jest to konieczne do ustalenia, dochodzenia lub obrony roszczeń albo wykonania obowiązków wynikających z prawa.
-4. Po upływie właściwego okresu dane są usuwane albo poddawane anonimizacji, chyba że dalsze przechowywanie jest dopuszczalne przez prawo.
+4. Po upływie właściwego okresu dane są usuwane albo poddawane anonimizacji, chyba że dalsze przechowywanie jest dopuszczalne przez prawo. Usuwanie danych po upływie okresów z ust. 2 lit. e)–l) odbywa się automatycznie, co najmniej raz na dobę.
 
 ## § 10. Prawa osób, których dane dotyczą
 
@@ -151,6 +157,7 @@ Obowiązuje od: 07.10.2026 r.
 7. Ograniczenie stosowania cookies może wpływać na niektóre funkcjonalności Platformy.
 8. Po wyrażeniu zgody na cookies analityczne Platforma zapisuje własne zdarzenia statystyczne formularza zgłoszenia (np. przejście do kolejnego kroku, rozpoczęcie płatności) w bazie Administratora w Cloudflare. Zdarzenia nie zawierają adresu e-mail ani treści zgłoszenia; łączy je losowy identyfikator przechowywany w pamięci sesji przeglądarki (sessionStorage), usuwany po zamknięciu karty. Bez zgody zdarzenia nie są wysyłane.
 9. Formularz zgłoszenia przechowuje wpisane odpowiedzi i adres e-mail w pamięci sesji przeglądarki (sessionStorage) do 24 godzin, aby nie zginęły przy odświeżeniu strony; dane te nie opuszczają urządzenia do chwili złożenia zgłoszenia.
+10. Po wyrażeniu zgody na cookies analityczne Platforma uruchamia dodatkowo krótki skrypt pomiaru czasu na stronie. Dla każdej odwiedzanej podstrony zapisuje on w bazie Administratora w Cloudflare: czas, przez który podstrona była widoczna w oknie przeglądarki, największy stopień jej przewinięcia, przedział szerokości okna (poniżej 480, 480–767, 768–1023, 1024–1439 albo od 1440 pikseli), adres podstrony bez parametrów i fragmentu (identyfikator w adresie jest pomijany), domenę strony odsyłającej oraz oznaczenia kampanii utm_source, utm_medium i utm_campaign, jeżeli występują w adresie wejścia. Pomiar nie obejmuje podstron prywatnych (wynik analizy, panel, logowanie, rejestracja, potwierdzenie adresu, wypisanie, konsultacja i administracja) i nie jest wykonywany, gdy przeglądarka przesyła sygnał Global Privacy Control albo Do Not Track. Pomiar nie zapisuje niczego na urządzeniu użytkownika (w tym w plikach cookies, localStorage i sessionStorage), nie nadaje identyfikatorów łączących kolejne odsłony lub wizyty i nie jest wykonywany bez zgody. Podstawą przetwarzania jest zgoda (art. 6 ust. 1 lit. a RODO) wyrażona w pasku zgody. Zgodę można wycofać w każdej chwili przyciskiem „Ustawienia cookies” w stopce Platformy albo przez usunięcie pliku cookie `cookie_consent` w ustawieniach przeglądarki; wycofanie zgody wstrzymuje wysyłanie pomiaru. Dane z pomiaru są przechowywane 12 miesięcy.
 
 ## § 14. Narzędzia zewnętrzne i integracje
 

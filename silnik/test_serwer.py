@@ -1,0 +1,347 @@
+"""Testy jednostkowe i kontraktowe serwer.py bez sieci i bez Claude Code CLI.
+
+Bieg CLI jest podmieniany; serwer HTTP słucha na 127.0.0.1 z losowym portem.
+Uruchomienie: python3 -m unittest discover -s silnik -p 'test_*.py' -v
+"""
+
+import http.client
+import importlib.util
+import json
+import os
+import queue
+import tempfile
+import threading
+import time
+import types
+import unittest
+from http.server import ThreadingHTTPServer
+from unittest import mock
+
+KATALOG = os.path.dirname(os.path.abspath(__file__))
+SEKRET = "sekret-testowy"
+_TMP = tempfile.TemporaryDirectory()
+PROFILE = [os.path.join(_TMP.name, f"profil-{n}") for n in ("a", "b", "c")]
+REZERWA = os.path.join(_TMP.name, "profil-rezerwa")
+
+
+def _zaladuj():
+    for p in PROFILE + [REZERWA]:
+        os.makedirs(p, exist_ok=True)
+    wtyczka = os.path.join(_TMP.name, "wtyczka")
+    os.makedirs(wtyczka, exist_ok=True)
+    srodowisko = {
+        "SILNIK_SEKRET": SEKRET, "SILNIK_PROFILE": ",".join(PROFILE), "SILNIK_PROFILE_REZERWA": REZERWA,
+        "SILNIK_WTYCZKA": wtyczka, "SILNIK_KATALOG_PRACY": os.path.join(_TMP.name, "praca"),
+        "SILNIK_KATALOG_WYNIKOW": os.path.join(_TMP.name, "wyniki"),
+        "SILNIK_PRZEBIEGI": os.path.join(_TMP.name, "przebiegi"), "SILNIK_SPRAWY_CRS": os.path.join(_TMP.name, "crs"),
+        "SILNIK_ROWNOLEGLE": "2", "SILNIK_LIMIT_CZASU": "1800", "SILNIK_LIMIT_PELNY": "1200",
+        "SILNIK_MIN_ZASTEPCZY": "300", "SILNIK_TRYB_WTYCZKI": "pelny",
+    }
+    with mock.patch.dict(os.environ, srodowisko):
+        spec = importlib.util.spec_from_file_location("serwer_testowany", os.path.join(KATALOG, "serwer.py"))
+        modul = importlib.util.module_from_spec(spec)
+        with mock.patch("builtins.print"):
+            spec.loader.exec_module(modul)
+    return modul
+
+
+S = _zaladuj()
+
+
+def proces(kod=0, stdout="", stderr=""):
+    return types.SimpleNamespace(returncode=kod, stdout=stdout, stderr=stderr)
+
+
+def czekaj_az(warunek, limit_s=5.0):
+    koniec = time.monotonic() + limit_s
+    zegar = threading.Event()
+    while not warunek():
+        if time.monotonic() > koniec:
+            raise AssertionError("warunek nie spełniony w czasie")
+        zegar.wait(0.01)
+
+
+class CzystyStan(unittest.TestCase):
+    def setUp(self):
+        S._limity.clear()
+        S._powody.clear()
+        S._licznik_profilu = __import__("itertools").count()
+        self._druk = mock.patch("builtins.print")
+        self._druk.start()
+
+    def tearDown(self):
+        self._druk.stop()
+
+
+class TestKlasyfikacjiOdmow(CzystyStan):
+    def test_limit_z_kodu_bledu(self):
+        self.assertEqual(S._odmowa(proces(1), "Claude AI usage limit reached|1759"), "limit")
+        self.assertEqual(S._odmowa(proces(1), "You've hit your weekly limit · resets Oct 9, 6am (UTC)"), "limit")
+
+    def test_limit_z_koperty_is_error_przy_kodzie_0(self):
+        koperta = json.dumps({"is_error": True, "result": "Session limit reached ∙ resets 11pm"})
+        self.assertEqual(S._odmowa(proces(0, koperta), koperta), "limit")
+
+    def test_odmowa_konta(self):
+        for tekst in ("OAuth access token has been revoked", "Your organization has disabled Claude subscription access",
+                      "Invalid API key · Please run /login", "Failed to authenticate. API Error: 401"):
+            self.assertEqual(S._odmowa(proces(1), tekst), "konto", tekst)
+
+    def test_tresc_analizy_ze_slowem_limit_nie_jest_odmowa(self):
+        koperta = json.dumps({"is_error": False, "result": "Limit kosztów (usage limit) w umowie wynosi 5 000 zł."})
+        self.assertEqual(S._odmowa(proces(0, koperta), koperta), "")
+
+    def test_zwykly_blad_bez_klasyfikacji(self):
+        self.assertEqual(S._odmowa(proces(1), "Traceback: KeyError"), "")
+        self.assertEqual(S._odmowa(proces(0, "nie-json"), "nie-json"), "")
+
+
+class TestCzasuResetu(CzystyStan):
+    TERAZ = 1_791_374_400.0  # 2026-10-07T12:00:00Z
+
+    def test_godzina_dzisiaj_i_jutro(self):
+        self.assertEqual(S.czas_resetu("resets 11pm (UTC)", self.TERAZ), self.TERAZ + 11 * 3600)
+        self.assertEqual(S.czas_resetu("resets 6am (UTC)", self.TERAZ), self.TERAZ + 18 * 3600)
+        self.assertEqual(S.czas_resetu("resets at 12:30pm", self.TERAZ), self.TERAZ + 1800)
+
+    def test_data_z_miesiacem(self):
+        self.assertEqual(S.czas_resetu("resets Oct 9, 6am (UTC)", self.TERAZ), self.TERAZ + 42 * 3600)
+        # Data minionego dnia roku wskazuje na rok następny.
+        self.assertGreater(S.czas_resetu("resets Jan 2, 1am", self.TERAZ), self.TERAZ + 80 * 86400)
+
+    def test_brak_albo_zly_czas(self):
+        self.assertEqual(S.czas_resetu("usage limit reached", self.TERAZ), 0.0)
+        self.assertEqual(S.czas_resetu("resets 25:00", self.TERAZ), 0.0)
+        self.assertEqual(S.czas_resetu("", self.TERAZ), 0.0)
+
+    def test_karencja_z_resetu_i_stala(self):
+        with mock.patch.object(S.time, "time", return_value=self.TERAZ):
+            okres = S.oznacz_limit(PROFILE[0], "usage limit · resets 11pm (UTC)")
+            self.assertEqual(okres, 11 * 3600 + S.KARENCJA_MARGINES_S)
+            self.assertEqual(S.oznacz_limit(PROFILE[1], "rate limit"), S.KARENCJA_LIMITU_S)
+            self.assertEqual(S.oznacz_limit(PROFILE[2], "weekly limit reached"), S.KARENCJA_TYGODNIA_S)
+        self.assertEqual(S._powody[PROFILE[0]], "limit")
+
+
+class TestRotacjiKont(CzystyStan):
+    def test_karuzela_po_wszystkich_kontach(self):
+        self.assertEqual([S.nastepny_profil() for _ in range(6)], PROFILE + PROFILE)
+
+    def test_pomija_konto_na_karencji(self):
+        S._limity[PROFILE[1]] = time.time() + 600
+        self.assertNotIn(PROFILE[1], {S.nastepny_profil() for _ in range(6)})
+
+    def test_rezerwa_dopiero_gdy_wszystkie_glowne_na_karencji(self):
+        for p in PROFILE:
+            S._limity[p] = time.time() + 600
+        self.assertEqual(S.nastepny_profil(), REZERWA)
+
+    def test_wszystkie_na_karencji_zwraca_konto_glowne(self):
+        for p in PROFILE + [REZERWA]:
+            S._limity[p] = time.time() + 600
+        self.assertIn(S.nastepny_profil(), PROFILE)
+
+    def test_profil_zastepczy(self):
+        self.assertEqual(S.profil_zastepczy({PROFILE[0]}), PROFILE[1])
+        S._limity[PROFILE[1]] = time.time() + 600
+        self.assertEqual(S.profil_zastepczy({PROFILE[0]}), PROFILE[2])
+        self.assertEqual(S.profil_zastepczy(set(PROFILE)), REZERWA)
+        self.assertEqual(S.profil_zastepczy(set(PROFILE) | {REZERWA}), "")
+
+    def test_odmowa_konta_daje_dluzsza_karencje(self):
+        S.oznacz_konto(PROFILE[0], "token revoked")
+        stan = {p["konto"]: p for p in S.stan_profili()}
+        self.assertEqual(stan["profil-a"]["powod"], "konto")
+        self.assertGreater(stan["profil-a"]["karencja_s"], S.KARENCJA_KONTA_S - 5)
+
+
+class TestUruchomieniaZRotacja(CzystyStan):
+    def biegi(self, *wyniki):
+        wywolania = []
+        kolejka = list(wyniki)
+
+        def uruchom_cli(dane, wymuszony_profil="", tryb="", limit_s=0, **_opcje):
+            wywolania.append({"profil": wymuszony_profil, "tryb": tryb, "limit_s": limit_s})
+            wynik = dict(kolejka.pop(0))
+            wynik.setdefault("profil", wymuszony_profil or PROFILE[0])
+            if wynik.get("ok"):
+                wynik.setdefault("wynik", {"findings": [], "_meta": {}})
+            return wynik
+        return wywolania, mock.patch.object(S, "uruchom_cli", side_effect=uruchom_cli)
+
+    def test_limit_konta_przechodzi_na_kolejne_konto(self):
+        wywolania, latka = self.biegi({"ok": False, "kod": "limit_konta"}, {"ok": True})
+        with latka:
+            wynik = S.uruchom_z_rotacja({"sprawa_id": "x"})
+        self.assertTrue(wynik["ok"])
+        self.assertEqual([w["profil"] for w in wywolania], ["", PROFILE[1]])
+        self.assertEqual(wywolania[0]["limit_s"], S.LIMIT_PELNY_S)
+
+    def test_odmowa_konta_rotuje_az_do_rezerwy(self):
+        wywolania, latka = self.biegi(*[{"ok": False, "kod": "brak_autoryzacji"}] * 3, {"ok": True})
+        with latka:
+            self.assertTrue(S.uruchom_z_rotacja({"sprawa_id": "x"})["ok"])
+        self.assertEqual([w["profil"] for w in wywolania], ["", PROFILE[1], PROFILE[2], REZERWA])
+
+    def test_krotki_blad_cli_dostaje_jedna_powtorke(self):
+        wywolania, latka = self.biegi({"ok": False, "kod": "blad_cli", "czas_ms": 5_000},
+                                      {"ok": False, "kod": "blad_cli", "czas_ms": 5_000})
+        with latka, mock.patch.object(S, "TRYB_WTYCZKI", "metodyka"):
+            wynik = S.uruchom_z_rotacja({"sprawa_id": "x"})
+        self.assertEqual((wynik["ok"], wynik["kod"], len(wywolania)), (False, "blad_cli", 2))
+
+    def test_dlugi_blad_cli_bez_powtorki(self):
+        wywolania, latka = self.biegi({"ok": False, "kod": "blad_cli", "czas_ms": 120_000})
+        with latka, mock.patch.object(S, "TRYB_WTYCZKI", "metodyka"):
+            S.uruchom_z_rotacja({"sprawa_id": "x"})
+        self.assertEqual(len(wywolania), 1)
+
+    def test_zawieszony_bieg_pelny_konczy_bieg_zastepczy_metodyka(self):
+        wywolania, latka = self.biegi({"ok": False, "kod": "zawieszenie"}, {"ok": True})
+        with latka:
+            wynik = S.uruchom_z_rotacja({"sprawa_id": "x"})
+        self.assertTrue(wynik["ok"])
+        self.assertEqual(wywolania[1]["tryb"], "metodyka")
+        self.assertGreaterEqual(wywolania[1]["limit_s"], S.LIMIT_CZASU_S - 5)
+        self.assertEqual(wynik["wynik"]["_meta"]["bieg_zastepczy"], "zawieszenie")
+
+    def test_brak_wtyczki_bez_rotacji_i_bez_biegu_zastepczego(self):
+        wywolania, latka = self.biegi({"ok": False, "kod": "brak_wtyczki"})
+        with latka:
+            wynik = S.uruchom_z_rotacja({"sprawa_id": "x"})
+        self.assertEqual((wynik["kod"], len(wywolania)), ("brak_wtyczki", 1))
+
+
+class TestPomocnikow(CzystyStan):
+    def test_wytnij_json(self):
+        self.assertEqual(S.wytnij_json('{"findings": [1]}'), {"findings": [1]})
+        self.assertEqual(S.wytnij_json('Wynik:\n```json\n{"action": "x"}\n```'), {"action": "x"})
+        self.assertEqual(S.wytnij_json('wstęp {"pismo": "p"} koniec'), {"pismo": "p"})
+        self.assertIsNone(S.wytnij_json('{"inne": 1}'))
+        self.assertIsNone(S.wytnij_json(""))
+
+    def test_przytnij_nie_urywa_zdania_i_usuwa_markdown(self):
+        with mock.patch.object(S, "ASYSTENT_LIMIT_SLOW", 12):
+            tekst, przyciety = S.przytnij("**Termin** wynosi 14 dni zgodnie z art. 505 KPC. Drugie zdanie jest dłuższe i zostanie ucięte w połowie")
+        self.assertTrue(przyciety)
+        self.assertEqual(tekst, "Termin wynosi 14 dni zgodnie z art. 505 KPC.")
+
+    def test_przytnij_krotki_tekst_bez_zmian(self):
+        self.assertEqual(S.przytnij("Krótka odpowiedź."), ("Krótka odpowiedź.", False))
+
+    def test_bez_polskich_znakow(self):
+        self.assertTrue(S.bez_polskich_znakow("To jest dluga odpowiedz bez zadnych polskich znakow w calym tekscie tutaj"))
+        self.assertFalse(S.bez_polskich_znakow("Krótko"))
+
+
+class TestSerweraHttp(CzystyStan):
+    @classmethod
+    def setUpClass(cls):
+        S.Obsluga.log_message = lambda *a: None
+        cls.serwer = ThreadingHTTPServer(("127.0.0.1", 0), S.Obsluga)
+        cls.port = cls.serwer.server_address[1]
+        threading.Thread(target=cls.serwer.serve_forever, daemon=True).start()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.serwer.shutdown()
+        cls.serwer.server_close()
+
+    def zapytaj(self, metoda, sciezka, ladunek=None, sekret=SEKRET, surowe=None):
+        cialo = surowe if surowe is not None else (json.dumps(ladunek).encode() if ladunek is not None else b"")
+        naglowki = {"Content-Type": "application/json", "Content-Length": str(len(cialo))}
+        if sekret:
+            naglowki["X-Silnik-Sekret"] = sekret
+        polaczenie = http.client.HTTPConnection("127.0.0.1", self.port, timeout=15)
+        polaczenie.request(metoda, sciezka, body=cialo or None, headers=naglowki)
+        odp = polaczenie.getresponse()
+        dane = json.loads(odp.read() or b"{}")
+        polaczenie.close()
+        return odp.status, dane
+
+    def test_stan(self):
+        kod, dane = self.zapytaj("GET", "/stan", sekret="")
+        self.assertEqual(kod, 200)
+        self.assertEqual(set(dane["licznik"]), {"w_toku", "w_kolejce", "wykonane", "bledy", "limit_konta"})
+        self.assertEqual([p["konto"] for p in dane["profile"]], ["profil-a", "profil-b", "profil-c", "profil-rezerwa"])
+        self.assertTrue(dane["wtyczka"])
+
+    def test_upowaznienie_i_walidacja(self):
+        for sciezka in ("/analiza", "/asystent", "/poczta"):
+            self.assertEqual(self.zapytaj("POST", sciezka, {"kategoria": "x"}, sekret="zly")[0], 401, sciezka)
+            self.assertEqual(self.zapytaj("POST", sciezka, {"kategoria": "x"}, sekret="")[0], 401, sciezka)
+        self.assertEqual(self.zapytaj("POST", "/analiza", surowe=b"{zly")[1]["kod"], "zly_json")
+        self.assertEqual(self.zapytaj("POST", "/analiza", {"sprawa_id": "x"})[1]["kod"], "brak_kategorii")
+        self.assertEqual(self.zapytaj("POST", "/analiza", surowe=b"")[0], 413)
+        self.assertEqual(self.zapytaj("GET", "/inne", sekret="")[0], 404)
+
+    def test_kody_http_wyniku(self):
+        for wynik, oczekiwany in (({"ok": True, "wynik": {}}, 200), ({"ok": False, "kod": "limit_konta"}, 429),
+                                  ({"ok": False, "kod": "przekroczony_czas"}, 502)):
+            with mock.patch.object(S, "uruchom_z_rotacja", return_value=dict(wynik)):
+                kod, dane = self.zapytaj("POST", "/analiza", {"sprawa_id": f"k-{oczekiwany}", "kategoria": "x"})
+            self.assertEqual(kod, oczekiwany)
+            self.assertEqual(dane["sprawa_id"], f"k-{oczekiwany}")
+
+    def test_scalanie_zlecen_tej_samej_sprawy_i_kolejka(self):
+        """Zlecenia A, A, B, C przy dwóch slotach: trzy biegi, drugie A dostaje wynik pierwszego."""
+        start = queue.Queue()
+        zwolnij = {s: queue.Queue() for s in "ABC"}
+        biegi = []
+
+        def bieg(dane):
+            sprawa = dane["sprawa_id"]
+            biegi.append(sprawa)
+            start.put(sprawa)
+            zwolnij[sprawa].get(timeout=15)
+            return {"ok": True, "wynik": {"findings": [sprawa]}}
+
+        odpowiedzi = queue.Queue()
+
+        def zlec(sprawa):
+            odpowiedzi.put((sprawa,) + self.zapytaj("POST", "/analiza", {"sprawa_id": sprawa, "kategoria": "x"}))
+
+        dolaczajacy = queue.Queue()
+
+        class ZglaszajacyEvent(threading.Event):
+            def wait(self, timeout=None):
+                dolaczajacy.put(True)
+                return super().wait(timeout)
+
+        with mock.patch.object(S, "uruchom_pakiet", side_effect=bieg), mock.patch.object(S, "zapisz_wynik"):
+            watki = [threading.Thread(target=zlec, args=("A",))]
+            watki[0].start()
+            self.assertEqual(start.get(timeout=5), "A")
+            S._sprawy_w_toku["A"]["gotowe"] = ZglaszajacyEvent()
+            watki.append(threading.Thread(target=zlec, args=("A",)))
+            watki[-1].start()
+            dolaczajacy.get(timeout=5)
+            watki.append(threading.Thread(target=zlec, args=("B",)))
+            watki[-1].start()
+            self.assertEqual(start.get(timeout=5), "B")
+            watki.append(threading.Thread(target=zlec, args=("C",)))
+            watki[-1].start()
+            czekaj_az(lambda: S._licznik["w_kolejce"] == 1)
+            self.assertEqual(S._licznik["w_toku"], 2)
+            self.assertEqual(self.zapytaj("GET", "/stan", sekret="")[1]["licznik"]["w_kolejce"], 1)
+            zwolnij["A"].put(True)
+            self.assertEqual(start.get(timeout=5), "C")
+            zwolnij["B"].put(True)
+            zwolnij["C"].put(True)
+            for w in watki:
+                w.join(timeout=15)
+        wyniki = []
+        while not odpowiedzi.empty():
+            wyniki.append(odpowiedzi.get_nowait())
+        self.assertEqual(sorted(biegi), ["A", "B", "C"])
+        a = [d for s, k, d in wyniki if s == "A"]
+        self.assertEqual(len(a), 2)
+        self.assertEqual(sorted(bool(d.get("dolaczone")) for d in a), [False, True])
+        self.assertTrue(all(d["wynik"] == {"findings": ["A"]} for d in a))
+        self.assertTrue(all(k == 200 for _, k, _ in wyniki))
+        self.assertEqual((S._licznik["w_toku"], S._licznik["w_kolejce"]), (0, 0))
+        self.assertEqual(S._sprawy_w_toku, {})
+
+
+if __name__ == "__main__":
+    unittest.main()

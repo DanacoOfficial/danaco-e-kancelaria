@@ -10,6 +10,10 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
+os.environ.setdefault("SILNIK_PROFILE", "/tmp/k1,/tmp/k2,/tmp/k3,/tmp/k4")
+os.environ["SILNIK_WTYCZKA"] = os.path.dirname(os.path.abspath(__file__))
+os.environ["SILNIK_LIMIT_CZASU"] = "1800"
+
 from kolejka import KolejkaPriorytetowa  # noqa: E402
 
 
@@ -147,6 +151,7 @@ class PrzebiegPakietu(unittest.TestCase):
         self.assertTrue(all(t == "metodyka" for _, _, t in self.wywolania))
         wynik = w["wynik"]
         self.assertEqual(wynik["_meta"]["pakiet"]["braki"], [])
+        self.assertIn("audyt_wtyczki", wynik["_meta"])
         self.assertEqual(len(wynik["mapa_sprawy"]["sekcje"]), 21)
         self.assertTrue(wynik["pismo"])
 
@@ -158,6 +163,25 @@ class PrzebiegPakietu(unittest.TestCase):
         self.assertIn("drugi", etykiety)
         self.assertIn("uzupelnienie", etykiety)
         self.assertTrue(w["ok"])
+
+
+class AudytScalonego(unittest.TestCase):
+    def test_sygnatury_spoza_bazy_usuwane(self):
+        import json
+        import types
+        from unittest import mock
+        import serwer
+        raport = {"ok": False, "gate3": {"ok": False, "opis": "x"}, "pismo": {"ok": True},
+                  "sygnatury_spoza_bazy": ["XIV ZZZ 1/99"]}
+        wynik = {"rulings": [{"signature": "III CZP 57/04"}, {"signature": "XIV ZZZ 1/99"}]}
+        with mock.patch.object(serwer, "KATALOG_SPRAW_CRS", os.path.join(os.path.dirname(__file__), "_tmp_crs")), \
+                mock.patch.object(serwer.subprocess, "run", return_value=types.SimpleNamespace(stdout=json.dumps(raport))):
+            meta = serwer.audyt_scalonego("t-audyt", wynik)
+        self.assertEqual([r["signature"] for r in wynik["rulings"]], ["III CZP 57/04"])
+        self.assertEqual(meta["usuniete_sygnatury"], ["XIV ZZZ 1/99"])
+        self.assertFalse(meta["gate3"])
+        import shutil
+        shutil.rmtree(os.path.join(os.path.dirname(__file__), "_tmp_crs"), ignore_errors=True)
 
 
 if __name__ == "__main__":

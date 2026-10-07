@@ -48,6 +48,18 @@ drugi przebieg (Gotowe pismo, Pakiet Sprawy, Lex Boost, Lex Boost+), najwyższa 
    każda część najwyżej `SILNIK_LIMIT_PRIORYTET` (420 s); czasy części w `_meta.priorytet`.
 Testy: `cd silnik && python3 -m unittest discover -s testy`.
 
+## Izolacja biegu CLI (od 07.10.2026, BEZ-1)
+- Każdy bieg (analiza i asystent) idzie w piaskownicy `bwrap` (`SILNIK_PIASKOWNICA=bwrap`, `SILNIK_BWRAP`; brak programu = kod `brak_piaskownicy`).
+  System plików tylko do odczytu; ukryte: `/var/lib` (dane silnika, inne profile, wyniki, przebiegi), `/etc/danaco`, katalogi `/danaco-*`,
+  `/srv`, `/home`, `/root`, `/run`. Widoczne: kod silnika, wtyczka, venv wtyczki, konfiguracja MCP, Claude Code.
+  Zapis: katalog sprawy CRS (`crs/sprawy/ekancelaria-<id>`, katalog roboczy biegu), własny profil (plik `oauth-token` zasłonięty), ulotny `/tmp`.
+  Własna przestrzeń PID: z biegu nie da się odczytać `/proc` procesu silnika.
+- Środowisko procesu CLI z białej listy (`PATH`, `LANG`, `LC_*`, `TZ`, `PYTHONUNBUFFERED`, `DANACO_LEX_*`) plus token jednego profilu; `SILNIK_SEKRET` i `SILNIK_SMTP_*` nie trafiają do modelu.
+- Reguły Claude Code (`--tools`, `--allowed-tools`, `--disallowed-tools`, `--permission-mode dontAsk`, `--setting-sources ""`):
+  Bash wyłącznie `<venv>/bin/python <wtyczka>/danaco-lexai-pro/<skrypt>`, bez `..`; Write/Edit tylko w katalogu sprawy; bez Task, NotebookEdit, WebFetch, WebSearch;
+  odczyt `/proc`, `/etc/danaco`, profili, wyników i przebiegów zakazany. Asystent: `--tools ""`.
+- Prawa: proces ustawia `umask 077` (oraz `UMask=0077` w jednostce); wyniki, przebiegi i sprawy CRS tylko dla konta usługi.
+
 ## Konta
 Profile `/var/lib/ekancelaria-silnik/profil-*/oauth-token` (długoterminowe tokeny `claude setup-token`),
 lista w `SILNIK_PROFILE`, rezerwa w `SILNIK_PROFILE_REZERWA`. Strażnik `ekancelaria-alarm` co 6 h

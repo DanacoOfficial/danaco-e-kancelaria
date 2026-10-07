@@ -1,0 +1,42 @@
+# Testy silnika analiz e-kancelaria.app i wtyczki Danaco Core CRS 0.6.6 (KOD-WYDANIA-5, N-7).
+# Python 3.14 jak na danaco-server (usługa i venv wtyczki).
+name: testy
+
+on:
+  push:
+    branches: [glowna, "naprawa-*", "etap*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: testy-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  silnik:
+    runs-on: ubuntu-latest
+    container: python:3.14-slim
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rotacja kont, klasyfikacja odmów, scalanie zleceń, HTTP (bez CLI i sieci)
+        run: python -W ignore::ResourceWarning -m unittest discover -s silnik -p 'test_*.py' -v
+
+  wtyczka:
+    runs-on: ubuntu-latest
+    container: python:3.14-slim
+    defaults:
+      run:
+        working-directory: wtyczka/danaco-core-crs-066/danaco-lexai-pro
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install --no-cache-dir -r requirements.txt
+      # Pominięte: testy wymagające mostu bazy Danaco LEX (127.0.0.1:8013), niedostępnego w CI.
+      - name: pytest (bez testów zależnych od bazy LEX)
+        run: >-
+          python -m pytest -q -p no:cacheprovider -W ignore testy
+          -k "not TestNavigatorTrace and not TestWalidatorLexTrace and not TestLexNavigator
+          and not TestE2EPipeline and not test_audit_kompletny_pipeline_5z5_pass
+          and not test_karta_kontrolna_aktualizuje_etap_po_audit"

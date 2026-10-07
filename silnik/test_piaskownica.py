@@ -1,0 +1,108 @@
+"""Testy izolacji biegu CLI (etap 2, BEZ-1): środowisko, reguły uprawnień, bwrap, odporność dziennika."""
+
+import importlib.util
+import os
+import tempfile
+import unittest
+from unittest import mock
+
+KATALOG = os.path.dirname(os.path.abspath(__file__))
+_TMP = tempfile.TemporaryDirectory()
+PROFIL = os.path.join(_TMP.name, "konto@example.pl")
+WTYCZKA = os.path.join(_TMP.name, "wtyczka")
+
+
+def _zaladuj():
+    os.makedirs(PROFIL, exist_ok=True)
+    os.makedirs(WTYCZKA, exist_ok=True)
+    with open(os.path.join(PROFIL, "oauth-token"), "w", encoding="utf-8") as f:
+        f.write("token-testowy\n")
+    srodowisko = {
+        "SILNIK_SEKRET": "sekret-silnika", "SILNIK_SMTP_HASLO": "haslo-smtp",
+        "SILNIK_PROFILE": PROFIL, "SILNIK_WTYCZKA": WTYCZKA,
+        "SILNIK_SPRAWY_CRS": os.path.join(_TMP.name, "crs"),
+        "SILNIK_KATALOG_PRACY": os.path.join(_TMP.name, "praca"),
+        "DANACO_LEX_MCP_URL": "http://127.0.0.1:8013/mcp", "LANG": "C.UTF-8",
+    }
+    with mock.patch.dict(os.environ, srodowisko):
+        spec = importlib.util.spec_from_file_location("serwer_piaskownica", os.path.join(KATALOG, "serwer.py"))
+        modul = importlib.util.module_from_spec(spec)
+        with mock.patch("builtins.print"):
+            spec.loader.exec_module(modul)
+    return modul
+
+
+S = _zaladuj()
+
+
+class SrodowiskoCli(unittest.TestCase):
+    def test_bez_sekretow_uslugi(self):
+        with mock.patch.dict(os.environ, {"SILNIK_SEKRET": "x", "SILNIK_SMTP_HASLO": "y", "INNY": "z"}):
+            env = S.srodowisko_cli(PROFIL, "/var/lib/ekancelaria-silnik")
+        self.assertNotIn("SILNIK_SEKRET", env)
+        self.assertNotIn("SILNIK_SMTP_HASLO", env)
+        self.assertNotIn("INNY", env)
+        self.assertEqual(env["CLAUDE_CODE_OAUTH_TOKEN"], "token-testowy")
+        self.assertEqual(env["CLAUDE_CONFIG_DIR"], PROFIL)
+        self.assertIn("PATH", env)
+
+    def test_przepuszcza_konfiguracje_nawigatora(self):
+        with mock.patch.dict(os.environ, {"DANACO_LEX_MCP_URL": "http://127.0.0.1:8013/mcp"}):
+            env = S.srodowisko_cli(PROFIL, "/tmp")
+        self.assertEqual(env["DANACO_LEX_MCP_URL"], "http://127.0.0.1:8013/mcp")
+
+
+class RegulyUprawnien(unittest.TestCase):
+    def test_bash_tylko_skrypty_wtyczki_zapis_tylko_w_sprawie(self):
+        katalog = S.katalog_sprawy("abc-123")
+        dozwolone, zakazane = S.reguly_uprawnien(katalog)
+        bash = [r for r in dozwolone if r.startswith("Bash(")]
+        self.assertEqual(bash, [f"Bash({S.PY_WTYCZKI} {WTYCZKA}/danaco-lexai-pro/*)"])
+        self.assertIn(f"Write(/{katalog}/**)", dozwolone)
+        self.assertNotIn("Write", dozwolone)
+        self.assertNotIn("Bash", dozwolone)
+        for narzedzie in ("Task", "NotebookEdit", "WebFetch", "WebSearch", "Bash(*/..*)", "Read(//proc/**)"):
+            self.assertIn(narzedzie, zakazane)
+
+    def test_katalog_sprawy_bez_wyjscia_poza_crs(self):
+        self.assertTrue(S.katalog_sprawy("../../etc").endswith("/ekancelaria-etc"))
+        self.assertTrue(S.katalog_sprawy("").endswith("/ekancelaria-bez-id"))
+
+
+class Piaskownica(unittest.TestCase):
+    def test_owiniecie_bwrap(self):
+        katalog = S.katalog_sprawy("abc")
+        os.makedirs(katalog, exist_ok=True)
+        with mock.patch.object(S, "PIASKOWNICA", "bwrap"), mock.patch("os.path.isfile", return_value=True):
+            p = S.polecenie_w_piaskownicy(["claude", "-p", "x"], PROFIL, katalog)
+        self.assertEqual(p[-3:], ["claude", "-p", "x"])
+        self.assertIn("--unshare-pid", p)
+        self.assertIn("--die-with-parent", p)
+        i = p.index("--chdir")
+        self.assertEqual(p[i + 1], katalog)
+        self.assertIn(["--bind", katalog, katalog], [p[j:j + 3] for j in range(len(p))])
+        self.assertIn(["--tmpfs", "/var/lib"], [p[j:j + 2] for j in range(len(p))])
+
+    def test_brak_bwrap_odmawia(self):
+        with mock.patch.object(S, "PIASKOWNICA", "bwrap"), mock.patch.object(S, "BWRAP", "/nie/ma/bwrap"):
+            with self.assertRaises(RuntimeError):
+                S.polecenie_w_piaskownicy(["claude"], PROFIL)
+
+    def test_wylaczona(self):
+        with mock.patch.object(S, "PIASKOWNICA", "wylaczona"):
+            self.assertEqual(S.polecenie_w_piaskownicy(["claude"], PROFIL), ["claude"])
+
+
+class Odpornosc(unittest.TestCase):
+    def test_dziennik_odmowy_uprawnien(self):
+        self.assertEqual(S._zdarzenie_do_dziennika(
+            {"type": "system", "subtype": "permission_denied", "message": "odmowa"}), "system/permission_denied")
+
+    def test_content_length(self):
+        self.assertEqual(S.dlugosc_tresci({"Content-Length": "abc"}), -1)
+        self.assertEqual(S.dlugosc_tresci({"Content-Length": "15"}), 15)
+        self.assertEqual(S.dlugosc_tresci({}), 0)
+
+
+if __name__ == "__main__":
+    unittest.main()

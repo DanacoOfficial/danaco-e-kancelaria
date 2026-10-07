@@ -2,7 +2,7 @@
 # Wydanie witryny e-kancelaria.app na danaco-server — wyłącznie z zatwierdzonego commita.
 #
 #   wdroz-witryne.sh                          podgląd kroków, niczego nie zmienia
-#   wdroz-witryne.sh --bramki                 tylko bramki dla HEAD (eslint, tsc, vitest, Worker, most, alarm, generator PDF)
+#   wdroz-witryne.sh --bramki                 tylko bramki dla HEAD (eslint, tsc, vitest, Worker, most, alarm, generator PDF, retencja)
 #   wdroz-witryne.sh --proba NAZWA            bramki + budowa + wydanie releases/<data>-NAZWA + instancja próbna :4001
 #   wdroz-witryne.sh --wykonaj NAZWA          jak --proba, potem atomowe przełączenie current, restart i kontrola;
 #                                             nieudana kontrola produkcji = samoczynne wycofanie
@@ -131,7 +131,7 @@ if [ -z "$TRYB" ]; then
   cat <<EOF
    [podgląd] git archive $KROTKI aplikacja worker infrastruktura -> $ZB
    [podgląd] daty-zmian.mjs na historii commita; npm ci na $NEXUS (pamięć: $ZAL/<część>-<skrót locka>)
-   [podgląd] bramki tu, node $($NODE -v): eslint (maks. $ESLINT_MAKS_OSTRZEZEN ostrz.), tsc, vitest; Worker: tsc, vitest; most, alarm i generator PDF: unittest
+   [podgląd] bramki tu, node $($NODE -v): eslint (maks. $ESLINT_MAKS_OSTRZEZEN ostrz.), tsc, vitest; Worker: tsc, vitest; most, alarm, generator PDF i retencja: unittest
    [podgląd] next build (NEXT_PUBLIC_* z $ENVF) -> $W (standalone + .next/static + public, grupa $GRUPA)
    [podgląd] instancja próbna 127.0.0.1:$PORT_PROBY + kontrola (trasa pisma PDF, generator PDF /stan)
    [podgląd] --wykonaj: mv -T current, systemctl restart $USLUGA, kontrola $PRODUKCJA, samoczynne wycofanie
@@ -198,6 +198,7 @@ bramka vitest-worker "$ZB/worker" "$NODE" node_modules/vitest/vitest.mjs run
 bramka most "$ZB" "$PY" -W ignore::ResourceWarning -m unittest discover -s infrastruktura/most -p 'test_*.py'
 bramka alarm "$ZB" "$PY" -m unittest discover -s infrastruktura/monitoring -p 'test_*.py'
 bramka generator-pdf "$ZB" "$PY" -W ignore::ResourceWarning -m unittest discover -s infrastruktura/generator-pdf -p 'test_*.py'
+bramka retencja "$ZB" "$PY" -m unittest discover -s infrastruktura/retencja -p 'test_*.py'
 BRAMKI=zaliczone
 for w in "${WYNIKI[@]}"; do [[ "$w" == *:ok ]] || BRAMKI=niezaliczone; done
 echo "   wynik: ${WYNIKI[*]} => $BRAMKI"

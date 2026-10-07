@@ -11,6 +11,7 @@ import { handleMe, handleUserCases, handleUnsubscribeNewsletter, handlePublicUns
 import { handleZmienEmail } from "./routes/auth";
 import { sekretZgodny } from "./lib/auth";
 import { handleStatystyki } from "./routes/internal";
+import { uruchomRetencje, trybZegara, type TrybRetencji } from "./lib/retencja";
 import { handleOmowienieLex, handleCzat } from "./routes/lex-omowienie";
 import { handleSprawy, handlePonow } from "./routes/sprawy";
 import { handleAbandonmentRegister, handleAbandonmentWypisz, runAbandonmentFollowup } from "./routes/abandonment";
@@ -36,7 +37,10 @@ export interface Env {
   JWT_SECRET: string;          // HS256 secret do session JWT (32+ bajtów hex)
   OPERATOR_EMAIL?: string;     // adres alertów o nieudanych analizach (jak w monitoringu)
   ALERT_EMAIL?: string;        // adres powiadomień obsługi o zwrotach i sporach (domyślnie support@)
+  RETENCJA_TRYB?: string;      // "proba" = zegar dobowy tylko liczy, co usunąłby; inna wartość = usuwa
 }
+
+const CRON_RETENCJI = "30 2 * * *";
 
 const ALLOWED_ORIGINS = [
   "https://e-kancelaria.app",
@@ -341,6 +345,15 @@ export default {
     else if (path === "/internal/statystyki" && request.method === "GET") {
       response = await handleStatystyki(request, env);
     }
+    // Retencja danych: GET = próba (co zostałoby usunięte), POST ?tryb=wykonaj = usunięcie
+    else if (path === "/internal/retencja" && (request.method === "GET" || request.method === "POST")) {
+      if (!(await sekretZgodny(request, env.WORKER_SECRET))) {
+        response = new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401, headers: { "Content-Type": "application/json" } });
+      } else {
+        const tryb: TrybRetencji = request.method === "POST" && url.searchParams.get("tryb") === "wykonaj" ? "wykonaj" : "proba";
+        response = new Response(JSON.stringify(await uruchomRetencje(env, { tryb })), { status: 200, headers: { "Content-Type": "application/json" } });
+      }
+    }
     // Rozbudowa analizy i dodatek dokupiony z linku w mailu z wynikiem
     else if (path.startsWith("/dokupienie/") && request.method === "GET") {
       response = await handleOfertaDokupienia(path.slice("/dokupienie/".length), request, env);
@@ -415,6 +428,17 @@ export default {
    */
   async scheduled(controller: ScheduledController, env: Env, ctx: ExecutionContext) {
     env.ctx = ctx;
+
+    // Retencja danych (RODO): zegar dobowy 02:30 UTC, osobno od strażnika i aktualizacji bazy prawa.
+    if (controller.cron === CRON_RETENCJI) {
+      try {
+        const raport = await uruchomRetencje(env, { tryb: trybZegara(env) });
+        console.log("Retencja:", JSON.stringify(raport));
+      } catch (err) {
+        console.error("Retencja failed:", err);
+      }
+      return;
+    }
 
     // Straznik: sprawy, ktore utknely w 'analyzing' — oddzwonienie nie doszlo.
     // Prog musi byc WYZSZY niz limit silnika CLI (SILNIK_LIMIT_CZASU=1800 s), inaczej

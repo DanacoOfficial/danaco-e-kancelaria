@@ -43,6 +43,7 @@ if printf '%s\n' "${zmienione[@]}" | grep -q '^/etc/caddy/'; then
   sudo systemctl reload danaco-caddy
 fi
 sudo systemctl enable --now ekancelaria-licznik-googlebota.timer >/dev/null
+sudo systemctl enable --now ekancelaria-retencja.timer >/dev/null
 echo
 echo "zainstalowane. Do restartu (ręcznie, po sprawdzeniu ruchu):"
 printf '%s\n' "${zmienione[@]}" | grep "^$SD/" | sed -E "s#^$SD/##; s#\.service(\.d/.*)?\$##; /\.timer\$/d" | sort -u | sed 's/^/  sudo systemctl restart /'

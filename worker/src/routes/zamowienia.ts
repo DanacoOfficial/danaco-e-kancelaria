@@ -116,6 +116,7 @@ export async function handleOfertaDokupienia(id: string, request: Request, env: 
   const token = new URL(request.url).searchParams.get("token");
   if (!sprawa || !(await maDostep(request, env, sprawa, token))) return json({ error: "Nie znaleziono sprawy" }, 404);
   if (sprawa.status !== "completed") return json({ error: "Analiza tej sprawy nie jest jeszcze gotowa", kod: "niegotowa" }, 409);
+  if (!sprawa.result) return json({ error: "Dane tej sprawy zostały usunięte po upływie okresu przechowywania", kod: "wygasla" }, 410);
   const { plan, dodatki } = await pakietBazowy(env, sprawa);
   const produkty = ["rozbudowa-analizy", ...dodatkiDoDokupienia(plan, dodatki)]
     .map((p) => ({ id: p, kwota: kwotaDokupienia(p) }));
@@ -136,6 +137,7 @@ export async function handleDokupienie(request: Request, env: Env): Promise<Resp
   const rodzic = await wczytaj(env, body.rodzic);
   if (!rodzic || !(await maDostep(request, env, rodzic, body.token))) return json({ error: "Nie znaleziono sprawy" }, 404);
   if (rodzic.status !== "completed") return json({ error: "Analiza tej sprawy nie jest jeszcze gotowa", kod: "niegotowa" }, 409);
+  if (!rodzic.result) return json({ error: "Dane tej sprawy zostały usunięte po upływie okresu przechowywania", kod: "wygasla" }, 410);
 
   const opis = String(body.opis || "").trim().slice(0, 8000);
   if (rodzaj === "rozbudowa-analizy" && opis.length < 20) {

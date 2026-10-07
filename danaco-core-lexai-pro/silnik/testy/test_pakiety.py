@@ -136,6 +136,19 @@ class ScalaniePrzebiegow(unittest.TestCase):
         self.assertEqual(pakiety.scal_przebiegi(p1, None), p1)
 
 
+
+class TestNumeracjiSekcjiPisma(unittest.TestCase):
+    def test_tytul_numerowany_w_drafcie_nie_dubluje_numeru(self):
+        draft = {"petitum": ["oddalenie powództwa"],
+                 "uzasadnienie": [{"tytul": "I. Sprzeciw wniesiony w terminie", "tresc": "Treść."},
+                                  {"tytul": "2) Przedawnienie", "tresc": "Treść."},
+                                  {"tytul": "Koszty", "tresc": "Treść."}]}
+        tekst = pakiety.pismo_z_draftu(draft)["uzasadnienie"]
+        self.assertIn("I. Sprzeciw wniesiony w terminie", tekst)
+        self.assertNotIn("I. I.", tekst)
+        self.assertIn("II. Przedawnienie", tekst)
+        self.assertIn("III. Koszty", tekst)
+
 if __name__ == "__main__":
     unittest.main()
 

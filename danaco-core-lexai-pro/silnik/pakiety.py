@@ -493,6 +493,7 @@ def uzupelnij(wynik: dict, dodatek: dict, brakujace: list) -> dict:
 # (infrastruktura/generator-pdf/rozbior.py). Przepisywanie pisma do wyniku końcowego kosztowało minuty biegu.
 _RZYMSKIE = ("I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII", "XIII", "XIV", "XV",
              "XVI", "XVII", "XVIII", "XIX", "XX")
+_NUMER_SEKCJI = re.compile(r"^\s*(?:[IVXLC]+|\d+)[.)]\s+")
 _SYGNATURA_ROBOCZA = re.compile(r"^\s*EK\s+[0-9A-Z-]{4,}/\d{2}\s*$", re.I)
 
 
@@ -540,7 +541,9 @@ def pismo_z_draftu(draft, sprawa=None) -> dict | None:
     uzasadnienie = ["UZASADNIENIE", ""]
     for i, s in enumerate(sekcje):
         numer = _RZYMSKIE[i] if i < len(_RZYMSKIE) else str(i + 1)
-        uzasadnienie += [f"{numer}. {_tekst(s.get('tytul')) or 'Uzasadnienie'}", "", _tekst(s.get("tresc")), ""]
+        # Tytuł z DanacoDraft bywa już numerowany („I. Sprzeciw…”); bez tego generator PDF pokazywał „I. I. …”.
+        tytul_sekcji = _NUMER_SEKCJI.sub("", _tekst(s.get("tytul"))) or "Uzasadnienie"
+        uzasadnienie += [f"{numer}. {tytul_sekcji}", "", _tekst(s.get("tresc")), ""]
     zalaczniki = _lista(draft.get("zalaczniki"))
     pismo = {
         "rodzaj": _tekst(draft.get("rodzaj")) or tytul[:1].upper() + tytul[1:].lower(),

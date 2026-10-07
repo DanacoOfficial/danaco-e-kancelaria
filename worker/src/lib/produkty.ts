@@ -80,7 +80,7 @@ export const PRODUKTY: Readonly<Record<string, Produkt>> = {
     cenaGr: 79_900, cenaWczesnaGr: 47_900, waluta: "pln",
     zakres: [
       "1 sesja symulacji (30-45 min)", "Do 20 rund pytań AI-sędzia + AI-przeciwnik", "Raport PDF ze scoringiem szans",
-      "Skrypt odpowiedzi na 10 pytań", "Cytaty z Biblioteki Precedensów", "Nagranie sesji (tekst) — do ponownego przeglądu",
+      "Skrypt odpowiedzi na 10 pytań", "Nagranie sesji (tekst) — do ponownego przeglądu",
       "Dostęp 90 dni",
     ],
     lexarena: { sesji: 1, rund: 20, dniDostepu: 90 },
@@ -89,8 +89,8 @@ export const PRODUKTY: Readonly<Record<string, Produkt>> = {
     id: "lexarena-live", grupa: "lexarena", nazwa: "LexArena Live", rodzaj: "jednorazowy",
     cenaGr: 149_900, cenaWczesnaGr: 89_900, waluta: "pln",
     zakres: [
-      "1 sesja live głosowa (60 min)", "AI-sędzia + AI-przeciwnik w czasie rzeczywistym", "Nagranie audio + pełna transkrypcja",
-      "Raport PDF (jak Solo) + analiza tonu głosu", "Debrief z prawnikiem-supervisorem (30 min, wideo)",
+      "1 sesja live głosowa (60 min)", "Do 30 rund pytań AI-sędzia + AI-przeciwnik", "Nagranie sesji (tekst) — do ponownego przeglądu",
+      "Raport PDF (jak Solo) + ocena tonu wypowiedzi", "Debrief z prawnikiem-supervisorem (30 min, wideo)",
       "Poprawiony skrypt odpowiedzi po debriefie", "Dostęp 180 dni", "Gwarantowana dostępność w 48h od rezerwacji",
     ],
     lexarena: { sesji: 1, rund: 30, dniDostepu: 180 },
@@ -108,7 +108,7 @@ export const PRODUKTY: Readonly<Record<string, Produkt>> = {
     zakres: [
       "3 sesje symulacji (mix Solo / Live)", "Rewizja Twojego pisma procesowego (pozew / odpowiedź / apelacja)",
       "Indywidualna konsultacja z doradcą (90 min)", "Priorytetowy raport w 4h od sesji",
-      "Dedykowana analiza sędziego z Legal Atlas", "Wersje dokumentów w formacie gotowym do sądu", "Dostęp 365 dni",
+      "Dedykowana analiza sędziego z Legal Atlas", "Dostęp 365 dni",
     ],
     lexarena: { sesji: 3, rund: 30, dniDostepu: 365 },
     obsluga: {

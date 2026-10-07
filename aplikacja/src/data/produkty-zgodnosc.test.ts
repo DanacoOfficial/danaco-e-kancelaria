@@ -12,6 +12,8 @@ const KANCELARIE = zrodlo("app", "dla-kancelarii", "page.tsx");
 const TEASER = zrodlo("components", "landing", "Pricing.tsx");
 const FAQ_CENNIK = zrodlo("data", "legal", "md", "faq-cennik.md");
 const FAQ_B2B = zrodlo("data", "legal", "md", "faq-b2b-cennik.md");
+const WKROTCE = zrodlo("app", "wkrotce", "page.tsx");
+const RAPORT_PDF = zrodlo("lib", "lexarena-pdf.ts");
 
 /** Katalog Workera (lib/produkty.ts) musi odpowiadać temu, co widać na stronie: nazwy, zakresy, ceny, limity. */
 describe("zgodność produktów witryny i Workera", () => {
@@ -36,6 +38,18 @@ describe("zgodność produktów witryny i Workera", () => {
     expect(LEXARENA).toContain("Do 20 rund pytań AI-sędzia");
     expect(LEXARENA).toContain("Dostęp 90 dni");
     expect(LEXARENA).toContain("3 sesje symulacji");
+  });
+
+  it("LexArena: zakres nie obiecuje cytatów z orzecznictwa ani nagrania audio, których raport i sesja nie dostarczają", () => {
+    expect(RAPORT_PDF).not.toMatch(/precedens|cytat/i);
+    for (const wariant of ["solo", "live", "premium"]) {
+      for (const pozycja of PRODUKTY[`lexarena-${wariant}`].zakres) {
+        expect(pozycja, pozycja).not.toMatch(/cytat|precedens|nagranie audio|tonu głosu|gotowym do sądu/i);
+      }
+    }
+    for (const tekst of [LEXARENA, WKROTCE]) {
+      expect(tekst).not.toMatch(/Cytaty z Biblioteki Precedensów|cytatami z Biblioteki Precedensów|cytowanych precedensów|cytatami orzeczeń|oznaki stresu/);
+    }
   });
 
   it.each(["starter", "professional", "enterprise"])("abonament B2B %s: opis, zakres i limit jak na stronie dla kancelarii", (wariant) => {

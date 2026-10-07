@@ -1,7 +1,7 @@
-import { readFile } from "fs/promises";
 import { AlignmentType, Document, Packer, Paragraph, TextRun } from "docx";
 import { PDFDocument, rgb as kolorPdf, type PDFFont, type PDFPage } from "pdf-lib";
 import fontkit from "@pdf-lib/fontkit";
+import { czcionkiPdf } from "./czcionki-pdf";
 
 /**
  * Pismo do pobrania w DOCX i PDF. Regulamin obiecuje oba formaty; do 04.09.2026
@@ -20,8 +20,6 @@ const PODPIS_DOMYSLNY = "Miejscowość, dnia .......................       Podpi
 const ZASTRZEZENIE =
   "Pismo stanowi wzór przygotowany przez system e-kancelaria.app na podstawie przekazanych informacji. " +
   "Przed złożeniem w sądzie lub urzędzie zalecamy weryfikację przez adwokata lub radcę prawnego.";
-const CZCIONKA = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf";
-const CZCIONKA_POGRUBIONA = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf";
 
 function akapity(tekst: string): string[] {
   return tekst.replace(/\r\n/g, "\n").split(/\n{2,}/).map((a) => a.trim()).filter(Boolean);
@@ -85,8 +83,9 @@ export async function pismoPdf(pismo: PismoDoDokumentu): Promise<Uint8Array> {
   pdf.registerFontkit(fontkit);
   pdf.setTitle(pismo.rodzaj);
   pdf.setProducer("e-kancelaria.app");
-  const zwykla = await pdf.embedFont(await readFile(CZCIONKA), { subset: true });
-  const pogrubiona = await pdf.embedFont(await readFile(CZCIONKA_POGRUBIONA), { subset: true });
+  const czcionki = await czcionkiPdf();
+  const zwykla = await pdf.embedFont(czcionki.zwykla, { subset: true });
+  const pogrubiona = await pdf.embedFont(czcionki.pogrubiona, { subset: true });
 
   const A4 = { szerokosc: 595.28, wysokosc: 841.89 };
   const margines = 70.87;

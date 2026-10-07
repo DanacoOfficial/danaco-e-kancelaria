@@ -5,6 +5,11 @@ const nextConfig: NextConfig = {
   output: "standalone",
   // Bez naglowka X-Powered-By: Next.js — zbedna informacja o stosie.
   poweredByHeader: false,
+  outputFileTracingIncludes: {
+    "/api/pismo": ["./assets/fonts/*.ttf"],
+    "/api/raport": ["./assets/fonts/*.ttf"],
+    "/orzeczenia/\\[id\\]/pdf": ["./assets/fonts/*.ttf"],
+  },
   // Tree-shake duże paczki — mniejszy bundle
   experimental: {
     optimizePackageImports: ["lucide-react", "framer-motion"],

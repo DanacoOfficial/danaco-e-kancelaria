@@ -204,6 +204,53 @@ function PismoSection({ pismo }: { pismo: Pismo }) {
   );
 }
 
+function RaportPdf({ sessionId }: { sessionId: string }) {
+  const [pobieranie, setPobieranie] = useState(false);
+  const [blad, setBlad] = useState<string | null>(null);
+
+  // Raport składa serwer z wyniku pobranego z Workera tym samym tokenem co ta strona.
+  const pobierz = async () => {
+    setPobieranie(true);
+    setBlad(null);
+    try {
+      let token: string | null = null;
+      try { token = sessionStorage.getItem(`lexai_token_${sessionId}`); } catch { /* ignore */ }
+      const res = await fetch("/api/raport", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: sessionId, token }),
+      });
+      if (!res.ok) throw new Error(`Serwer odpowiedział ${res.status}`);
+      const blob = await res.blob();
+      const nazwa = res.headers.get("Content-Disposition")?.match(/filename="([^"]+)"/)?.[1] || "raport_analizy.pdf";
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = nazwa;
+      a.click();
+      URL.revokeObjectURL(url);
+    } catch {
+      setBlad("Nie udało się przygotować raportu. Spróbuj ponownie za chwilę.");
+    } finally {
+      setPobieranie(false);
+    }
+  };
+
+  return (
+    <div className="flex flex-col items-start sm:items-end gap-2">
+      <Przycisk
+        odmiana="kontur"
+        onClick={() => void pobierz()}
+        disabled={pobieranie}
+        aria-label="Pobierz raport analizy w formacie PDF"
+      >
+        {pobieranie ? "Przygotowuję…" : "↓ Pobierz raport PDF"}
+      </Przycisk>
+      {blad && <p role="alert" className="text-xs text-[var(--color-error)]">{blad}</p>}
+    </div>
+  );
+}
+
 export default function WynikPage() {
   const params = useParams<{ id: string }>();
   const sessionId = params?.id ?? "";
@@ -360,11 +407,12 @@ export default function WynikPage() {
             </div>
           ) : (
             <div className="animate-fade-in">
-              <h1
-                className="text-2xl md:text-3xl font-bold mb-8 font-display"
-              >
-                Wynik analizy
-              </h1>
+              <div className="mb-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                <h1 className="text-2xl md:text-3xl font-bold font-display">
+                  Wynik analizy
+                </h1>
+                <RaportPdf sessionId={sessionId} />
+              </div>
 
               {result && (
                 <>

@@ -46,3 +46,7 @@ przedsionek ma osobny port, katalogi wyników, przebiegów i spraw CRS oraz wła
 4. Po zatwierdzeniu przez właściciela: `--produkcja` — produkcja przechodzi na wydanie z przedsionka (restart tylko przy
    braku analiz w toku), kontrola produkcji, przy niepowodzeniu samoczynne wycofanie. Ręczne wycofanie: `--wycofaj`.
 5. Stan obu środowisk: skrypt bez argumentów; wydania: `--lista`.
+6. Awaria produkcji (np. 07.10.2026 22:29–22:53 UTC: zmiana ścieżki `/usr/local/bin/claude` zasłonięta w piaskownicy):
+   poprawkę wydaje się jako osobną wersję łatkową (np. 1.0.1) wyłącznie z naprawą, przez przedsionek (`WYMUS=1` przerywa
+   trwający tam bieg próbny) i `--produkcja`; właściciel dostaje raport po fakcie. Większe zmiany czekają na zatwierdzenie.
+   Strażnik `ekancelaria-alarm` sprawdza co godzinę pełny bieg czatu (`kontrola_biegu_silnika`), nie tylko `/stan`.

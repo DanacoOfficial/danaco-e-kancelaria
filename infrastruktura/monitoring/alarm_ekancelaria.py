@@ -27,6 +27,10 @@ PROG_DYSK_PROC = 90
 PROG_DESKRYPTORY = 900
 # Kontrola kont CLI kosztuje wywołanie modelu, więc najwyżej raz na 6 h.
 ODSTEP_KONT_S = 6 * 3600
+# Pełny bieg czatu przez usługę silnika (piaskownica bwrap, konto, model) co godzinę: 07.10.2026 bieg padał
+# przez 31 min („bwrap: execvp claude”), a /stan i kontrola kont poza piaskownicą tego nie widziały.
+ODSTEP_BIEGU_S = 3600
+ASYSTENT_SILNIKA = "http://127.0.0.1:8792/asystent"
 ENV_ANALIZ_CLI = "/etc/danaco/ekancelaria-silnik.env"
 STAN_SILNIKA = "http://127.0.0.1:8792/stan"
 STAN_GENERATORA = "http://127.0.0.1:3500/stan"
@@ -280,6 +284,35 @@ def kontrola_kont_cli(sprawy):
         sprawy.append(("konta-cli", tresc))
 
 
+def sekret_silnika():
+    for wiersz in open(ENV_ANALIZ_CLI, encoding="utf-8"):
+        if wiersz.startswith("SILNIK_SEKRET="):
+            return wiersz.split("=", 1)[1].strip().strip('"')
+    return ""
+
+
+def kontrola_biegu_silnika(sprawy):
+    znacznik = os.path.join(STAN, "bieg-silnika")
+    if os.path.exists(znacznik) and time.time() - os.path.getmtime(znacznik) < ODSTEP_BIEGU_S:
+        tresc = open(znacznik, encoding="utf-8").read().strip()
+        if tresc:
+            sprawy.append(("bieg-silnika", tresc))
+        return
+    kod, odp = pobierz(ASYSTENT_SILNIKA, {"pytanie": "Czym zajmuje się e-kancelaria.app? Jedno zdanie."}, limit=120,
+                       naglowki={"X-Silnik-Sekret": sekret_silnika()})
+    try:
+        dane = json.loads(odp) if odp else {}
+    except json.JSONDecodeError:
+        dane = {}
+    tresc = "" if kod == 200 and dane.get("ok") else (
+        f"Silnik analiz nie wykonuje biegu Claude Code (czat /asystent: HTTP {kod}, "
+        f"{dane.get('kod') or 'brak odpowiedzi'} {str(dane.get('opis') or odp or '')[:160]}) — analizy i czat klientów nie działają.")
+    with open(znacznik, "w", encoding="utf-8") as f:
+        f.write(tresc + "\n" if tresc else "")
+    if tresc:
+        sprawy.append(("bieg-silnika", tresc))
+
+
 def kontrola_zasobow(sprawy):
     for domena in DOMENY_CERT:
         wynik = subprocess.run(["bash", "-c", f"echo | openssl s_client -connect {domena}:443 "
@@ -426,10 +459,11 @@ def main(argv=None):
     os.makedirs(STAN, exist_ok=True)
     sprawy = []
     kontrole = [kontrola_http, kontrola_wyszukiwarki, kontrola_uslug, kontrola_wtyczki, kontrola_generatora,
-                kontrola_limitow_kont, kontrola_dziennika, kontrola_kont_cli, kontrola_zasobow, kontrola_systemu,
+                kontrola_limitow_kont, kontrola_dziennika, kontrola_kont_cli, kontrola_biegu_silnika, kontrola_zasobow, kontrola_systemu,
                 kontrola_spraw, kontrola_dziennika_workera, kontrola_poczty]
     if proba:
         kontrole.remove(kontrola_kont_cli)
+        kontrole.remove(kontrola_biegu_silnika)
     for kontrola in kontrole:
         try:
             kontrola(sprawy)

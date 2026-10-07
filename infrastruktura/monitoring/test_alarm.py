@@ -232,6 +232,7 @@ class TestProby(unittest.TestCase):
              mock.patch("builtins.print"):
             for nazwa in ("kontrola_http", "kontrola_wyszukiwarki", "kontrola_uslug", "kontrola_wtyczki",
                           "kontrola_generatora", "kontrola_limitow_kont", "kontrola_dziennika", "kontrola_kont_cli",
+                          "kontrola_biegu_silnika",
                           "kontrola_zasobow", "kontrola_systemu", "kontrola_spraw", "kontrola_dziennika_workera",
                           "kontrola_poczty"):
                 mock.patch.object(A, nazwa, side_effect=lambda s: s.append(("x", "uwaga"))).start()
@@ -243,6 +244,26 @@ class TestProby(unittest.TestCase):
             wyslij.assert_not_called()
             self.assertEqual(os.listdir(stan), [])
 
+
+
+class TestBieguSilnika(unittest.TestCase):
+    def uruchom(self, kod, odp):
+        sprawy = []
+        with tempfile.TemporaryDirectory() as stan, mock.patch.object(A, "STAN", stan), \
+             mock.patch.object(A, "sekret_silnika", return_value="s"), \
+             mock.patch.object(A, "pobierz", return_value=(kod, odp)) as pobierz:
+            A.kontrola_biegu_silnika(sprawy)
+            A.kontrola_biegu_silnika(sprawy)   # drugi bieg w ciągu godziny: wynik ze znacznika, bez wywołania
+            self.assertEqual(pobierz.call_count, 1)
+        return sprawy
+
+    def test_bieg_dziala(self):
+        self.assertEqual(self.uruchom(200, '{"ok": true, "odpowiedz": "x"}'), [])
+
+    def test_blad_piaskownicy_zglaszany_i_pamietany(self):
+        sprawy = self.uruchom(503, "")
+        self.assertEqual(len(sprawy), 2)
+        self.assertIn("nie wykonuje biegu", sprawy[0][1])
 
 if __name__ == "__main__":
     unittest.main()

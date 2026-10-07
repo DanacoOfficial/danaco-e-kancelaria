@@ -2,7 +2,7 @@
 # Wydanie witryny e-kancelaria.app na danaco-server — wyłącznie z zatwierdzonego commita.
 #
 #   wdroz-witryne.sh                          podgląd kroków, niczego nie zmienia
-#   wdroz-witryne.sh --bramki                 tylko bramki dla HEAD (eslint, tsc, vitest, Worker, most, alarm)
+#   wdroz-witryne.sh --bramki                 tylko bramki dla HEAD (eslint, tsc, vitest, Worker, most, alarm, generator PDF)
 #   wdroz-witryne.sh --proba NAZWA            bramki + budowa + wydanie releases/<data>-NAZWA + instancja próbna :4001
 #   wdroz-witryne.sh --wykonaj NAZWA          jak --proba, potem atomowe przełączenie current, restart i kontrola;
 #                                             nieudana kontrola produkcji = samoczynne wycofanie
@@ -41,7 +41,8 @@ blad() { printf 'BŁĄD: %s\n' "$1" >&2; exit "${2:-2}"; }
 # /apple-icon.png zamiast /apple-icon: przepisanie robi Caddy, instancja próbna go nie ma.
 ADRESY=(/ /przepisy /przepisy/kodeks-cywilny/art-118 /cennik /regulamin /rozwod/katowice /porady/alimenty-jak-uzyskac
         /sitemap-index.xml /robots.txt /apple-icon.png /api/health)
-PISMO='{"format":"pdf","pismo":{"rodzaj":"Kontrola wydania","petitum":"Zażółć gęślą jaźń","uzasadnienie":"Kontrola PDF."}}'
+PISMO='{"format":"docx","pismo":{"rodzaj":"Kontrola wydania","petitum":"Zażółć gęślą jaźń","uzasadnienie":"Kontrola DOCX."}}'
+GENERATOR_PDF=${GENERATOR_PDF:-http://127.0.0.1:3500}
 
 kontrola() {  # $1 = adres bazowy; zwraca 1 przy pierwszym kodzie innym niż 200
   local baza=$1 zle=0 kod
@@ -50,11 +51,15 @@ kontrola() {  # $1 = adres bazowy; zwraca 1 przy pierwszym kodzie innym niż 200
     printf '   %-45s %s\n' "$u" "$kod"
     [ "$kod" = 200 ] || zle=1
   done
-  # Pismo PDF: jedyna trasa zależna od czcionek systemu (KOD-WYDANIA-1).
+  # Pismo DOCX składa witryna; PDF pisma i raportu składa generator (infrastruktura/generator-pdf),
+  # którego gotowość sprawdza GET /stan — bez niego strona wyniku nie wyda PDF.
   kod=$(curl -s -o /dev/null -w '%{http_code} %{content_type}' --max-time 60 -X POST "$baza/api/pismo" \
         -H "Origin: $PRODUKCJA" -H 'Content-Type: application/json' --data "$PISMO" || true)
-  printf '   %-45s %s\n' "POST /api/pismo (pdf)" "$kod"
-  [[ "$kod" == "200 application/pdf"* ]] || zle=1
+  printf '   %-45s %s\n' "POST /api/pismo (docx)" "$kod"
+  [[ "$kod" == "200 application/vnd.openxmlformats"* ]] || zle=1
+  kod=$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 "$GENERATOR_PDF/stan" || true)
+  printf '   %-45s %s\n' "GET generator PDF /stan" "$kod"
+  [ "$kod" = 200 ] || zle=1
   return $zle
 }
 
@@ -127,9 +132,9 @@ if [ -z "$TRYB" ]; then
   cat <<EOF
    [podgląd] git archive $KROTKI aplikacja worker infrastruktura -> $ZB
    [podgląd] daty-zmian.mjs na historii commita; npm ci na $NEXUS (pamięć: $ZAL/<część>-<skrót locka>)
-   [podgląd] bramki tu, node $($NODE -v): eslint (maks. $ESLINT_MAKS_OSTRZEZEN ostrz.), tsc, vitest; Worker: tsc, vitest; most i alarm: unittest
+   [podgląd] bramki tu, node $($NODE -v): eslint (maks. $ESLINT_MAKS_OSTRZEZEN ostrz.), tsc, vitest; Worker: tsc, vitest; most, alarm i generator PDF: unittest
    [podgląd] next build (NEXT_PUBLIC_* z $ENVF) -> $W (standalone + .next/static + public, grupa $GRUPA)
-   [podgląd] instancja próbna 127.0.0.1:$PORT_PROBY + kontrola (w tym PDF pisma)
+   [podgląd] instancja próbna 127.0.0.1:$PORT_PROBY + kontrola (DOCX pisma, generator PDF /stan)
    [podgląd] --wykonaj: mv -T current, systemctl restart $USLUGA, kontrola $PRODUKCJA, samoczynne wycofanie
 EOF
   exit 0
@@ -193,6 +198,7 @@ bramka tsc-worker "$ZB/worker" "$NODE" node_modules/typescript/bin/tsc --noEmit
 bramka vitest-worker "$ZB/worker" "$NODE" node_modules/vitest/vitest.mjs run
 bramka most "$ZB" "$PY" -W ignore::ResourceWarning -m unittest discover -s infrastruktura/most -p 'test_*.py'
 bramka alarm "$ZB" "$PY" -m unittest discover -s infrastruktura/monitoring -p 'test_*.py'
+bramka generator-pdf "$ZB" "$PY" -W ignore::ResourceWarning -m unittest discover -s infrastruktura/generator-pdf -p 'test_*.py'
 BRAMKI=zaliczone
 for w in "${WYNIKI[@]}"; do [[ "$w" == *:ok ]] || BRAMKI=niezaliczone; done
 echo "   wynik: ${WYNIKI[*]} => $BRAMKI"

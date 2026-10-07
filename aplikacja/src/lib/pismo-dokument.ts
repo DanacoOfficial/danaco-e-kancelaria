@@ -1,13 +1,8 @@
 import { AlignmentType, Document, Packer, Paragraph, TextRun } from "docx";
-import { PDFDocument, rgb as kolorPdf, type PDFFont, type PDFPage } from "pdf-lib";
-import fontkit from "@pdf-lib/fontkit";
-import { czcionkiPdf } from "./czcionki-pdf";
 
 /**
- * Pismo do pobrania w DOCX i PDF. Regulamin obiecuje oba formaty; do 04.09.2026
- * klient dostawal plik tekstowy. Uklad jest neutralny (naglowek, zadanie,
- * uzasadnienie, podpis) — struktura wg art. 126–128 KPC i marka na dokumencie
- * czekaja na decyzje Operatora i wejda jako szablon, nie jako zmiana tej trasy.
+ * Pismo do edycji w DOCX (opcja dodatkowa). PDF pisma i raportu składa generator
+ * infrastruktura/generator-pdf w zatwierdzonym układzie (src/lib/dokumenty-pdf.ts).
  */
 export interface PismoDoDokumentu {
   rodzaj: string;
@@ -76,71 +71,4 @@ export async function pismoDocx(pismo: PismoDoDokumentu): Promise<Buffer> {
     ],
   });
   return Packer.toBuffer(dokument);
-}
-
-export async function pismoPdf(pismo: PismoDoDokumentu): Promise<Uint8Array> {
-  const pdf = await PDFDocument.create();
-  pdf.registerFontkit(fontkit);
-  pdf.setTitle(pismo.rodzaj);
-  pdf.setProducer("e-kancelaria.app");
-  const czcionki = await czcionkiPdf();
-  const zwykla = await pdf.embedFont(czcionki.zwykla, { subset: true });
-  const pogrubiona = await pdf.embedFont(czcionki.pogrubiona, { subset: true });
-
-  const A4 = { szerokosc: 595.28, wysokosc: 841.89 };
-  const margines = 70.87;
-  const szerokoscTekstu = A4.szerokosc - 2 * margines;
-  let strona: PDFPage = pdf.addPage([A4.szerokosc, A4.wysokosc]);
-  let y = A4.wysokosc - margines;
-
-  const nowaStrona = () => {
-    strona = pdf.addPage([A4.szerokosc, A4.wysokosc]);
-    y = A4.wysokosc - margines;
-  };
-
-  const lamanie = (tekst: string, czcionka: PDFFont, rozmiar: number): string[] => {
-    const wiersze: string[] = [];
-    for (const linia of tekst.split("\n")) {
-      const slowa = linia.split(/\s+/).filter(Boolean);
-      let biezacy = "";
-      for (const slowo of slowa) {
-        const proba = biezacy ? `${biezacy} ${slowo}` : slowo;
-        if (czcionka.widthOfTextAtSize(proba, rozmiar) <= szerokoscTekstu) {
-          biezacy = proba;
-        } else {
-          if (biezacy) wiersze.push(biezacy);
-          biezacy = slowo;
-        }
-      }
-      wiersze.push(biezacy);
-    }
-    return wiersze;
-  };
-
-  const pisz = (tekst: string, opcje: { czcionka?: PDFFont; rozmiar?: number; odstepPo?: number; srodek?: boolean; kolor?: [number, number, number] } = {}) => {
-    const czcionka = opcje.czcionka ?? zwykla;
-    const rozmiar = opcje.rozmiar ?? 11;
-    const interlinia = rozmiar * 1.45;
-    for (const wiersz of lamanie(tekst, czcionka, rozmiar)) {
-      if (y - interlinia < margines) nowaStrona();
-      const szer = czcionka.widthOfTextAtSize(wiersz, rozmiar);
-      const x = opcje.srodek ? (A4.szerokosc - szer) / 2 : margines;
-      const [r, g, b] = opcje.kolor ?? [0, 0, 0];
-      strona.drawText(wiersz, { x, y: y - rozmiar, size: rozmiar, font: czcionka, color: kolorPdf(r, g, b) });
-      y -= interlinia;
-    }
-    y -= opcje.odstepPo ?? 0;
-  };
-
-  pisz(pismo.rodzaj.toUpperCase(), { czcionka: pogrubiona, rozmiar: 14, srodek: true, odstepPo: 18 });
-  pisz("Żądanie", { czcionka: pogrubiona, rozmiar: 12, odstepPo: 6 });
-  for (const a of akapity(pismo.petitum)) pisz(a, { odstepPo: 8 });
-  y -= 8;
-  pisz("Uzasadnienie", { czcionka: pogrubiona, rozmiar: 12, odstepPo: 6 });
-  for (const a of akapity(pismo.uzasadnienie)) pisz(a, { odstepPo: 8 });
-  y -= 28;
-  pisz(pismo.podpis_section || PODPIS_DOMYSLNY, { odstepPo: 28 });
-  pisz(ZASTRZEZENIE, { rozmiar: 8.5, kolor: [0.33, 0.33, 0.33] });
-
-  return pdf.save();
 }

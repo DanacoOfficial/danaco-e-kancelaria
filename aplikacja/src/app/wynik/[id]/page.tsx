@@ -61,6 +61,38 @@ function tryParseRaw(raw: string): WorkerResult | null {
   return null;
 }
 
+type StanDokumentu = "gotowy" | "brak" | "blad" | "przygotowuje";
+interface StanDokumentow { raport: StanDokumentu; pismo: StanDokumentu }
+
+function tokenSprawy(sessionId: string): string | null {
+  try { return sessionStorage.getItem(`lexai_token_${sessionId}`); } catch { return null; }
+}
+
+// PDF raportu i pisma wydaje serwer (generator dokumentów) po tokenie sprawy albo sesji właściciela.
+function adresDokumentu(trasa: "pismo" | "raport" | "dokumenty", sessionId: string): string {
+  const q = new URLSearchParams({ id: sessionId });
+  const token = tokenSprawy(sessionId);
+  if (token) q.set("token", token);
+  return `/api/${trasa}?${q.toString()}`;
+}
+
+async function zapiszPlik(res: Response, domyslnaNazwa: string): Promise<void> {
+  const blob = await res.blob();
+  const nazwa = res.headers.get("Content-Disposition")?.match(/filename="([^"]+)"/)?.[1] || domyslnaNazwa;
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = nazwa;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function opisStanu(stan: StanDokumentu | undefined): string | null {
+  if (stan === "przygotowuje") return "Przygotowuję plik PDF…";
+  if (stan === "gotowy") return "PDF gotowy do pobrania";
+  return null;
+}
+
 function buildAnalysisResult(sessionId: string, r: WorkerResult): AnalysisResult {
   // Jeśli wynik to {raw: "..."} — spróbuj sparsować
   let data = r;
@@ -102,39 +134,33 @@ function buildAnalysisResult(sessionId: string, r: WorkerResult): AnalysisResult
   };
 }
 
-function PismoSection({ pismo }: { pismo: Pismo }) {
+function PismoSection({ pismo, sessionId, stan }: { pismo: Pismo; sessionId: string; stan?: StanDokumentu }) {
   const [pobieranie, setPobieranie] = useState<"docx" | "pdf" | null>(null);
   const [bladPobierania, setBladPobierania] = useState<string | null>(null);
 
-  // Regulamin obiecuje PDF i DOCX. Plik sklada serwer (trasa /api/pismo) z tresci,
-  // ktora klient ma juz na ekranie — przegladarka dostaje gotowy dokument.
+  // PDF pisma (zawsze) składa generator z wyniku sprawy; DOCX do edycji powstaje
+  // z treści widocznej na ekranie. Nieudane pobranie PDF ponawia skład po stronie serwera.
   const pobierz = async (format: "docx" | "pdf") => {
     setPobieranie(format);
     setBladPobierania(null);
     try {
-      const res = await fetch("/api/pismo", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          format,
-          pismo: {
-            rodzaj: pismo.rodzaj,
-            petitum: pismo.petitum,
-            uzasadnienie: pismo.uzasadnienie,
-            podpis_section: pismo.podpis_section ?? null,
-          },
-        }),
-      });
+      const res = format === "pdf"
+        ? await fetch(adresDokumentu("pismo", sessionId), { credentials: "include" })
+        : await fetch("/api/pismo", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            format,
+            pismo: {
+              rodzaj: pismo.rodzaj,
+              petitum: pismo.petitum,
+              uzasadnienie: pismo.uzasadnienie,
+              podpis_section: pismo.podpis_section ?? null,
+            },
+          }),
+        });
       if (!res.ok) throw new Error(`Serwer odpowiedział ${res.status}`);
-      const blob = await res.blob();
-      const nazwa = res.headers.get("Content-Disposition")?.match(/filename="([^"]+)"/)?.[1]
-        || `pismo.${format}`;
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = nazwa;
-      a.click();
-      URL.revokeObjectURL(url);
+      await zapiszPlik(res, `pismo.${format}`);
     } catch {
       setBladPobierania("Nie udało się przygotować pliku. Spróbuj ponownie za chwilę.");
     } finally {
@@ -157,22 +183,23 @@ function PismoSection({ pismo }: { pismo: Pismo }) {
           <div className="flex gap-2">
             <Przycisk
               rozmiar="duzy"
-              onClick={() => pobierz("docx")}
-              disabled={pobieranie !== null}
-              aria-label="Pobierz pismo procesowe w formacie DOCX"
-            >
-              {pobieranie === "docx" ? "Przygotowuję…" : "↓ Pobierz DOCX"}
-            </Przycisk>
-            <Przycisk
-              odmiana="kontur"
-              rozmiar="duzy"
               onClick={() => pobierz("pdf")}
               disabled={pobieranie !== null}
               aria-label="Pobierz pismo procesowe w formacie PDF"
             >
               {pobieranie === "pdf" ? "Przygotowuję…" : "↓ Pobierz PDF"}
             </Przycisk>
+            <Przycisk
+              odmiana="kontur"
+              rozmiar="duzy"
+              onClick={() => pobierz("docx")}
+              disabled={pobieranie !== null}
+              aria-label="Pobierz pismo procesowe w formacie DOCX do edycji"
+            >
+              {pobieranie === "docx" ? "Przygotowuję…" : "↓ DOCX do edycji"}
+            </Przycisk>
           </div>
+          {opisStanu(stan) && <p className="text-xs text-[var(--color-text-muted)]">{opisStanu(stan)}</p>}
           {bladPobierania && (
             <p role="alert" className="text-xs text-[var(--color-error)]">{bladPobierania}</p>
           )}
@@ -211,7 +238,7 @@ function PismoSection({ pismo }: { pismo: Pismo }) {
   );
 }
 
-function RaportPdf({ sessionId }: { sessionId: string }) {
+function RaportPdf({ sessionId, stan }: { sessionId: string; stan?: StanDokumentu }) {
   const [pobieranie, setPobieranie] = useState(false);
   const [blad, setBlad] = useState<string | null>(null);
 
@@ -220,22 +247,9 @@ function RaportPdf({ sessionId }: { sessionId: string }) {
     setPobieranie(true);
     setBlad(null);
     try {
-      let token: string | null = null;
-      try { token = sessionStorage.getItem(`lexai_token_${sessionId}`); } catch { /* ignore */ }
-      const res = await fetch("/api/raport", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id: sessionId, token }),
-      });
+      const res = await fetch(adresDokumentu("raport", sessionId), { credentials: "include" });
       if (!res.ok) throw new Error(`Serwer odpowiedział ${res.status}`);
-      const blob = await res.blob();
-      const nazwa = res.headers.get("Content-Disposition")?.match(/filename="([^"]+)"/)?.[1] || "raport_analizy.pdf";
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = nazwa;
-      a.click();
-      URL.revokeObjectURL(url);
+      await zapiszPlik(res, "raport_analizy.pdf");
     } catch {
       setBlad("Nie udało się przygotować raportu. Spróbuj ponownie za chwilę.");
     } finally {
@@ -253,6 +267,7 @@ function RaportPdf({ sessionId }: { sessionId: string }) {
       >
         {pobieranie ? "Przygotowuję…" : "↓ Pobierz raport PDF"}
       </Przycisk>
+      {opisStanu(stan) && <p className="text-xs text-[var(--color-text-muted)]">{opisStanu(stan)}</p>}
       {blad && <p role="alert" className="text-xs text-[var(--color-error)]">{blad}</p>}
     </div>
   );
@@ -272,6 +287,23 @@ export default function WynikPage() {
 
   // Zmiana licznika (przycisk „Spróbuj ponownie”) restartuje odpytywanie.
   const [proba, setProba] = useState(0);
+
+  // Po zakończeniu analizy serwer od razu składa PDF raportu i pisma; przyciski działają
+  // także bez tego kroku (skład przy pobraniu), więc błąd przygotowania niczego nie blokuje.
+  const [stanDokumentow, setStanDokumentow] = useState<StanDokumentow | null>(null);
+  useEffect(() => {
+    if (status !== "completed" || !sessionId) return;
+    let anulowano = false;
+    const nieudane: StanDokumentow = { raport: "blad", pismo: "blad" };
+    fetch(adresDokumentu("dokumenty", sessionId), { credentials: "include" })
+      .then((r) => (r.ok ? (r.json() as Promise<StanDokumentow>) : nieudane))
+      .then((stan) => { if (!anulowano) setStanDokumentow(stan); })
+      .catch(() => { if (!anulowano) setStanDokumentow(nieudane); });
+    return () => { anulowano = true; };
+  }, [status, sessionId]);
+  const stanWidoczny: StanDokumentow | null = status === "completed"
+    ? stanDokumentow ?? { raport: "przygotowuje", pismo: "przygotowuje" }
+    : null;
 
   useEffect(() => {
     if (!sessionId) return;
@@ -473,7 +505,7 @@ export default function WynikPage() {
                 <h1 className="text-2xl md:text-3xl font-bold font-display">
                   Wynik analizy
                 </h1>
-                <RaportPdf sessionId={sessionId} />
+                <RaportPdf sessionId={sessionId} stan={stanWidoczny?.raport} />
               </div>
 
               {result && (
@@ -532,7 +564,7 @@ export default function WynikPage() {
                   <MapaSprawy mapa={result.mapaSprawy} karta={result.kartaKontrolna} />
 
                   {/* Pismo procesowe */}
-                  {result.pismo && <PismoSection pismo={result.pismo} />}
+                  {result.pismo && <PismoSection pismo={result.pismo} sessionId={sessionId} stan={stanWidoczny?.pismo} />}
 
                   {/* Co dalej — następne kroki */}
                   <div className="mt-8 mb-8 p-6 rounded-[var(--radius-card)] bg-[var(--color-bg-surface)] border border-[var(--color-border-subtle)]">

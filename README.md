@@ -31,6 +31,23 @@ Most `ekancelaria-most` (3100, `/silnik/analiza`, `/silnik/zlec`, `/poczta`), ap
    (`_meta.bieg_zastepczy`). Przebieg zdarzeń (typy i nazwy narzędzi, bez treści) w `/var/lib/ekancelaria-silnik/przebiegi`.
    Ponowne zlecenie tej samej sprawy dołącza do trwającego biegu (`dolaczone`); `/stan` pokazuje `w_kolejce`.
 
+## Pakiety i dodatki (od 07.10.2026, etap 3b)
+`silnik/pakiety.py` — zakres wyniku każdego pakietu i dodatku z oferty (cennik, kreator, „Jak to działa”):
+elementy obowiązkowe (warstwy, pismo, mapa sprawy 21 sekcji, karta kontrolna), moduły wtyczki
+(DanacoContra od pakietu „standard”, DanacoStrategia poza „basic”, DanacoDraft przy piśmie),
+drugi przebieg (Gotowe pismo, Pakiet Sprawy, Lex Boost, Lex Boost+), najwyższa głębokość (Lex Boost+:
+`SILNIK_WYSILEK_MAKS`, domyślnie high), rozbudowa analizy i dodatki dokupione po wyniku (pole `rodzic`).
+`uruchom_pakiet` w `serwer.py`:
+1. drugi, niezależny przebieg liczy się równolegle na innym koncie (`SILNIK_LIMIT_DRUGIEGO`, 900 s)
+   i jest scalany z wynikiem (warstwa „Drugi przebieg — weryfikacja i uzupełnienie”);
+2. brakujące elementy zakresu dokłada bieg uzupełniający (`SILNIK_LIMIT_UZUPELNIENIA`, 600 s);
+   `_meta.pakiet.braki` pokazuje, czego mimo to brakuje;
+3. Pakiet Sprawy i Konsultacja („Priorytet — wynik do 5 minut”): kolejka z pierwszeństwem i miejscem
+   ponad limit (`silnik/kolejka.py`, `SILNIK_REZERWA_PRIORYTETU`, 1) oraz `SILNIK_TRYB_PRIORYTETU=rownolegly`:
+   części wyniku (`pakiety.CZESCI_PRIORYTETU`) i drugi przebieg liczone naraz na najmniej zajętych kontach,
+   każda część najwyżej `SILNIK_LIMIT_PRIORYTET` (420 s); czasy części w `_meta.priorytet`.
+Testy: `cd silnik && python3 -m unittest discover -s testy`.
+
 ## Konta
 Profile `/var/lib/ekancelaria-silnik/profil-*/oauth-token` (długoterminowe tokeny `claude setup-token`),
 lista w `SILNIK_PROFILE`, rezerwa w `SILNIK_PROFILE_REZERWA`. Strażnik `ekancelaria-alarm` co 6 h

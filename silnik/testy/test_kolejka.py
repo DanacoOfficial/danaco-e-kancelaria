@@ -1,0 +1,164 @@
+"""Testy kolejki z pierwszeństwem pakietów priorytetowych i przebiegu pakietu
+w silniku (bieg CLI zastąpiony atrapą — bez kont i bez modelu)."""
+
+import os
+import queue
+import sys
+import threading
+import time
+import unittest
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+from kolejka import KolejkaPriorytetowa  # noqa: E402
+
+
+def _czekaj_na(warunek, limit_s=5.0):
+    koniec = time.monotonic() + limit_s
+    while not warunek():
+        if time.monotonic() > koniec:
+            raise AssertionError("warunek niespełniony w czasie")
+
+
+class Kolejka(unittest.TestCase):
+    def test_priorytet_wyprzedza_zwykle(self):
+        k = KolejkaPriorytetowa(1, 0)
+        k.zajmij(False)
+        kolejnosc = queue.Queue()
+
+        def bieg(nazwa, priorytet):
+            with k.miejsce(priorytet):
+                kolejnosc.put(nazwa)
+
+        zwykly = threading.Thread(target=bieg, args=("zwykly", False))
+        zwykly.start()
+        _czekaj_na(lambda: k.stan()["czeka"] == 1)
+        prio = threading.Thread(target=bieg, args=("priorytet", True))
+        prio.start()
+        _czekaj_na(lambda: k.stan()["czeka_priorytet"] == 1)
+        k.zwolnij(False)
+        zwykly.join(5)
+        prio.join(5)
+        self.assertEqual([kolejnosc.get_nowait(), kolejnosc.get_nowait()], ["priorytet", "zwykly"])
+
+    def test_rezerwa_dla_priorytetu(self):
+        k = KolejkaPriorytetowa(1, 1)
+        k.zajmij(False)
+        weszlo = threading.Event()
+
+        def prio():
+            with k.miejsce(True):
+                weszlo.set()
+                _czekaj_na(lambda: k.stan()["czeka"] == 1)
+
+        t = threading.Thread(target=prio)
+        t.start()
+        _czekaj_na(weszlo.is_set)
+        self.assertEqual(k.stan()["w_toku"], 2)
+        zwykly_wszedl = threading.Event()
+        z = threading.Thread(target=lambda: (k.zajmij(False), zwykly_wszedl.set(), k.zwolnij(False)))
+        z.start()
+        t.join(5)
+        self.assertFalse(zwykly_wszedl.is_set())
+        k.zwolnij(False)
+        z.join(5)
+        self.assertTrue(zwykly_wszedl.is_set())
+        self.assertEqual(k.stan()["w_toku"], 0)
+
+    def test_fifo_w_klasie(self):
+        k = KolejkaPriorytetowa(1, 0)
+        k.zajmij(False)
+        kolejnosc = queue.Queue()
+        watki = []
+        for i in range(3):
+            t = threading.Thread(target=lambda n=i: (k.zajmij(True), kolejnosc.put(n), k.zwolnij(True)))
+            t.start()
+            watki.append(t)
+            _czekaj_na(lambda n=i: k.stan()["czeka"] == n + 1)
+        k.zwolnij(False)
+        for t in watki:
+            t.join(5)
+        self.assertEqual([kolejnosc.get_nowait() for _ in range(3)], [0, 1, 2])
+
+
+class PrzebiegPakietu(unittest.TestCase):
+    """uruchom_pakiet z atrapą uruchom_cli: kolejność biegów, konta, scalanie."""
+
+    @classmethod
+    def setUpClass(cls):
+        os.environ.setdefault("SILNIK_PROFILE", "/tmp/k1,/tmp/k2,/tmp/k3,/tmp/k4")
+        os.environ["SILNIK_WTYCZKA"] = os.path.dirname(os.path.abspath(__file__))
+        os.environ["SILNIK_LIMIT_CZASU"] = "1800"
+        import serwer
+        cls.serwer = serwer
+
+    def setUp(self):
+        self.wywolania = []
+        self.zamek = threading.Lock()
+        self.oryginal = self.serwer.uruchom_cli
+        self.serwer.uruchom_cli = self._atrapa
+
+    def tearDown(self):
+        self.serwer.uruchom_cli = self.oryginal
+
+    def _atrapa(self, dane, wymuszony_profil="", tryb="", limit_s=0, z=None, tekst="", z_pismem=None, etykieta="glowny"):
+        profil = wymuszony_profil or self.serwer.nastepny_profil()
+        if z_pismem is None:
+            z_pismem = z.z_pismem
+        with self.zamek:
+            self.wywolania.append((etykieta, profil, tryb))
+        import pakiety
+        wynik = {"findings": [{"number": "I", "legalBasis": "art. 505 KPC", "description": "d"}],
+                 "action": {"title": "Sprzeciw", "description": "d"},
+                 "rulings": [{"signature": f"III CZP {len(self.wywolania)}/20", "relevance": "r"}],
+                 "layers": [{"name": pakiety.E[k].warstwa, "items": ["x"] * pakiety.E[k].min_pozycji}
+                            for k in (z.elementy if z else ()) if pakiety.E[k].warstwa], "_meta": {}}
+        if etykieta == "drugi":
+            wynik["findings"].append({"number": "II", "legalBasis": "art. 6 KC", "description": "d"})
+        if z_pismem:
+            wynik["pismo"] = {"rodzaj": "Sprzeciw", "petitum": "p", "uzasadnienie": "u"}
+        if etykieta.startswith("priorytet-mapa-"):
+            numery = pakiety.SEKCJE_CZESCI_MAPY[etykieta[len("priorytet-"):]]
+            wynik["mapa_sprawy"] = {"sekcje": [{"numer": i, "tytul": pakiety.SEKCJE_MAPY[i - 1], "pozycje": ["x"]} for i in numery]}
+        if "sala" in etykieta or etykieta == "uzupelnienie":
+            wynik["karta_kontrolna"] = [{"czynnosc": "Sprzeciw", "termin": "14 dni", "status": "do wykonania"}]
+        return {"ok": True, "wynik": wynik, "czas_ms": 1, "model": "m", "konto": os.path.basename(profil), "profil": profil}
+
+    def test_basic_jeden_bieg(self):
+        w = self.serwer.uruchom_pakiet({"plan": "basic", "kategoria": "windykacja", "sprawa_id": "t1"})
+        self.assertTrue(w["ok"])
+        self.assertEqual([e for e, _, _ in self.wywolania], ["glowny"])
+        self.assertEqual(w["wynik"]["_meta"]["pakiet"]["braki"], [])
+
+    def test_pro_drugi_przebieg_na_innym_koncie(self):
+        w = self.serwer.uruchom_pakiet({"plan": "pro", "kategoria": "windykacja", "sprawa_id": "t2"})
+        etykiety = {e: p for e, p, _ in self.wywolania}
+        self.assertIn("drugi", etykiety)
+        self.assertNotEqual(etykiety["drugi"], etykiety["glowny"])
+        self.assertEqual(w["wynik"]["_meta"]["drugi_przebieg"], "ok")
+        self.assertEqual(len(w["wynik"]["findings"]), 2)
+        self.assertTrue(w["wynik"]["pismo"])
+
+    def test_priorytet_rownolegle_na_wszystkich_kontach(self):
+        w = self.serwer.uruchom_pakiet({"plan": "pakiet-sprawy", "kategoria": "windykacja", "sprawa_id": "t3"})
+        etykiety = [e for e, _, _ in self.wywolania]
+        self.assertEqual(sorted(etykiety), sorted(["drugi"] + [f"priorytet-{n}" for n, _ in __import__("pakiety").CZESCI_PRIORYTETU]))
+        self.assertEqual(len({p for _, p, _ in self.wywolania}), 4)
+        self.assertTrue(all(t == "metodyka" for _, _, t in self.wywolania))
+        wynik = w["wynik"]
+        self.assertEqual(wynik["_meta"]["pakiet"]["braki"], [])
+        self.assertEqual(len(wynik["mapa_sprawy"]["sekcje"]), 21)
+        self.assertTrue(wynik["pismo"])
+
+    def test_dokupiony_lex_boost_plus(self):
+        rodzic = {"plan": "pro", "dodatki": [], "wynik": {"findings": [], "action": {"title": "a"}, "layers": [], "rulings": []}}
+        w = self.serwer.uruchom_pakiet({"plan": "lex-boost-plus", "kategoria": "windykacja", "sprawa_id": "t4", "rodzic": rodzic})
+        etykiety = [e for e, _, _ in self.wywolania]
+        self.assertNotIn("glowny", etykiety)
+        self.assertIn("drugi", etykiety)
+        self.assertIn("uzupelnienie", etykiety)
+        self.assertTrue(w["ok"])
+
+
+if __name__ == "__main__":
+    unittest.main()

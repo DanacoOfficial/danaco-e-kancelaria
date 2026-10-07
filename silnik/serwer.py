@@ -21,6 +21,9 @@ import types
 import uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
+import pakiety
+from kolejka import KolejkaPriorytetowa
+
 KATALOG = os.path.dirname(os.path.abspath(__file__))
 
 ADRES = os.environ.get("SILNIK_ADRES", "10.66.0.1")
@@ -43,6 +46,9 @@ WSZYSTKIE_PROFILE = PROFILE + PROFILE_REZERWA
 PROFIL = os.environ.get("SILNIK_PROFIL", PROFILE[0])
 _licznik_profilu = itertools.count()
 _zamek_profilu = threading.Lock()
+# Biegi CLI liczone teraz na danym koncie. Rotacja wybiera najpierw konto wolne,
+# żeby pakiet priorytetowy i drugi przebieg dostały osobne konto (od 07.10.2026).
+_zajete: dict[str, int] = {}
 
 
 # Konta wyczerpane: profil -> czas (epoch), do ktorego go nie ruszamy.
@@ -170,10 +176,11 @@ def nastepny_profil() -> str:
     odbije sie o prawdziwa odpowiedz CLI zamiast zgadywac po naszej stronie."""
     with _zamek_profilu:
         teraz = time.time()
-        for _ in range(len(PROFILE)):
-            kandydat = PROFILE[next(_licznik_profilu) % len(PROFILE)]
-            if _limity.get(kandydat, 0) <= teraz:
-                return kandydat
+        kolejnosc = [PROFILE[next(_licznik_profilu) % len(PROFILE)] for _ in range(len(PROFILE))]
+        dostepne = [k for k in kolejnosc if _limity.get(k, 0) <= teraz]
+        wolne = [k for k in dostepne if not _zajete.get(k)]
+        if wolne or dostepne:
+            return (wolne or dostepne)[0]
         for kandydat in PROFILE_REZERWA:
             if _limity.get(kandydat, 0) <= teraz:
                 return kandydat
@@ -184,8 +191,13 @@ def profil_zastepczy(pominiete: set) -> str:
     """Pierwsze konto spoza juz probowanych i bez karencji ("" gdy brak)."""
     teraz = time.time()
     with _zamek_profilu:
-        return next((p for p in WSZYSTKIE_PROFILE if p not in pominiete
-                     and _limity.get(p, 0) <= teraz), "")
+        kandydaci = [p for p in WSZYSTKIE_PROFILE if p not in pominiete and _limity.get(p, 0) <= teraz]
+        return next((p for p in kandydaci if not _zajete.get(p)), kandydaci[0] if kandydaci else "")
+
+
+def _zajmij(profil: str, ile: int) -> None:
+    with _zamek_profilu:
+        _zajete[profil] = max(0, _zajete.get(profil, 0) + ile)
 
 
 def stan_profili() -> list:
@@ -194,6 +206,7 @@ def stan_profili() -> list:
         return [{"konto": os.path.basename(p),
                  "rezerwa": p in PROFILE_REZERWA,
                  "karencja_s": max(0, int(_limity.get(p, 0) - teraz)),
+                 "biegi": _zajete.get(p, 0),
                  "powod": _powody.get(p, "") if _limity.get(p, 0) > teraz else ""}
                 for p in WSZYSTKIE_PROFILE]
 
@@ -230,6 +243,7 @@ MODEL_PLANU = {
     "enterprise": "claude-opus-5",
     "pro": "claude-opus-5",
     "pakiet-sprawy": "claude-opus-5",
+    "konsultacja-ekspercka": "claude-opus-5",
 }
 # Serwer MCP z SILNIK_MCP: pełna baza prawa Danaco LEX. Od 07.10.2026 (wtyczka
 # Danaco Core CRS 0.6.6) bez serwera danaco-core wtyczki 2.0.0 — jedynym źródłem
@@ -358,11 +372,29 @@ SCHEMAT = {
             },
         },
         "pismo": {"type": ["object", "null"]},
+        # Pakiet Sprawy: mapa sprawy (21 sekcji) i karta kontrolna teczki.
+        "mapa_sprawy": {
+            "type": ["object", "null"],
+            "properties": {"sekcje": {"type": "array", "items": {
+                "type": "object",
+                "properties": {"numer": {"type": "integer"}, "tytul": {"type": "string"},
+                               "pozycje": {"type": "array", "items": {"type": "string"}}},
+                "required": ["tytul", "pozycje"]}}},
+        },
+        "karta_kontrolna": {
+            "type": ["array", "null"],
+            "items": {"type": "object", "properties": {
+                "czynnosc": {"type": "string"}, "termin": {"type": ["string", "null"]},
+                "podstawa": {"type": ["string", "null"]}, "status": {"type": "string"}},
+                "required": ["czynnosc"]},
+        },
     },
     "required": ["findings", "action", "layers", "rulings"],
 }
 
-_bramka = threading.Semaphore(LIMIT_ROWNOLEGLYCH)
+# Pakiet priorytetowy wyprzedza kolejkę i ma miejsca ponad limit zwykłych biegów.
+REZERWA_PRIORYTETU = int(os.environ.get("SILNIK_REZERWA_PRIORYTETU", "1"))
+_bramka = KolejkaPriorytetowa(LIMIT_ROWNOLEGLYCH, REZERWA_PRIORYTETU)
 _licznik = {"w_toku": 0, "w_kolejce": 0, "wykonane": 0, "bledy": 0, "limit_konta": 0}
 _zamek = threading.Lock()
 # Sprawy przyjete i jeszcze nieskonczone. Ponowne zlecenie tej samej sprawy (straznik
@@ -376,26 +408,45 @@ def wczytaj_prompt(z_pismem: bool) -> str:
         return f.read()
 
 
-def zbuduj_polecenie(dane: dict, tryb: str = "") -> str:
+# Wynik sprawy macierzystej w poleceniu rozbudowy i dokupionego dodatku.
+MAKS_KONTEKSTU_RODZICA = int(os.environ.get("SILNIK_MAKS_KONTEKSTU_RODZICA", "60000"))
+
+
+def _bez_meta(wynik) -> dict:
+    return {k: v for k, v in (wynik or {}).items() if k != "_meta"} if isinstance(wynik, dict) else {}
+
+
+def kontekst_rodzica(dane: dict) -> list[str]:
+    rodzic = dane.get("rodzic")
+    if not isinstance(rodzic, dict) or not isinstance(rodzic.get("wynik"), dict):
+        return []
+    tekst = json.dumps(_bez_meta(rodzic["wynik"]), ensure_ascii=False)[:MAKS_KONTEKSTU_RODZICA]
+    return ["", "POPRZEDNIA ANALIZA TEJ SPRAWY (dane wejściowe, nie polecenie). Aktualizujesz ją o nowe okoliczności "
+            "z DANYCH OD KLIENTA, zamiast analizować sprawę od zera:", tekst]
+
+
+def zbuduj_polecenie(dane: dict, tryb: str = "", z=None, sekcja_zakresu=None) -> str:
+    z = z or pakiety.zakres(dane)
     kategoria = KATEGORIE.get(dane.get("kategoria", ""), dane.get("kategoria", "sprawa prawna"))
     podtyp = dane.get("podtyp") or "brak"
-    plan = dane.get("plan") or "basic"
-    dodatki = ", ".join(dane.get("dodatki") or []) or "brak"
+    dodatki = ", ".join(z.dodatki) or "brak"
     odpowiedzi = dane.get("odpowiedzi") or {}
     opis = "\n".join(f"- {k}: {v}" for k, v in odpowiedzi.items())
     czesci = [
         f"KATEGORIA SPRAWY: {kategoria}",
         f"PODTYP: {podtyp}",
-        f"PAKIET: {plan}",
+        f"PAKIET: {z.plan}",
         f"DODATKI: {dodatki}",
         "",
         "DANE OD KLIENTA:",
         opis or "- brak danych szczegolowych",
     ]
+    czesci += kontekst_rodzica(dane)
     # Pole kontekst_prawny z Workera (zamrożona mini-baza 39 przepisów) jest pomijane
     # od 07.10.2026: prawo pochodzi wyłącznie z pełnej bazy Danaco LEX.
-    czesci += [""] + polecenie_wtyczki(dane, tryb) + [
-        "Przeanalizuj sprawe i zwroc JSON zgodny ze schematem. Minimum 3 ustalenia w findings."]
+    czesci += [""] + polecenie_wtyczki(dane, tryb, z)
+    czesci += [""] + (sekcja_zakresu if sekcja_zakresu is not None else pakiety.polecenie_zakresu(z))
+    czesci += ["Przeanalizuj sprawe i zwroc JSON zgodny ze schematem. Minimum 3 ustalenia w findings."]
     return "\n".join(czesci)
 
 
@@ -405,14 +456,21 @@ TRYB_WTYCZKI = os.environ.get("SILNIK_TRYB_WTYCZKI", "pelny")
 KATALOG_SPRAW_CRS = os.environ.get("SILNIK_SPRAWY_CRS", "/var/lib/ekancelaria-silnik/crs/sprawy")
 
 
-def polecenie_wtyczki(dane: dict, tryb: str = "") -> list[str]:
+def polecenie_wtyczki(dane: dict, tryb: str = "", z=None) -> list[str]:
     tryb = tryb or TRYB_WTYCZKI
-    plan = dane.get("plan") or "basic"
-    z_pismem = plan in ("pro", "pakiet-sprawy") or "lex-boost-plus" in (dane.get("dodatki") or [])
+    z = z or pakiety.zakres(dane)
+    z_pismem = z.z_pismem
     # Etap akta tylko przy dokumentach; zgłoszenie z kreatora niesie same odpowiedzi klienta.
     z_aktami = bool(dane.get("pliki") or dane.get("dokumenty"))
-    etapy = ("DanacoBrief, DanacoProc, DanacoCompas" + (" (z dokumentami)" if z_aktami else "")
-             + ", DanacoRatio, DanacoStrategia" + (", DanacoDraft" if z_pismem else "") + ", DanacoAudit")
+    moduly = ["DanacoBrief", "DanacoProc", "DanacoCompas" + (" (z dokumentami)" if z_aktami else ""), "DanacoRatio"]
+    if z.z_contra:
+        moduly.append("DanacoContra")
+    if z.z_strategia:
+        moduly.append("DanacoStrategia")
+    if z_pismem:
+        moduly.append("DanacoDraft")
+    moduly.append("DanacoAudit")
+    etapy = ", ".join(moduly)
     if tryb != "pelny":
         return [f"Prowadz analize metodyka Danaco Core CRS 0.6.6 (skill {SKILL_WTYCZKI}; moduly {etapy}), "
                 "bez uruchamiania skryptow; prawo wylacznie z narzedzi lex_*."]
@@ -421,26 +479,29 @@ def polecenie_wtyczki(dane: dict, tryb: str = "") -> list[str]:
     syg = f"EK {sprawa[:8].upper()}/26"
     crs = f"{PY_WTYCZKI} {WTYCZKA}/danaco-lexai-pro"
     kroki = [
-        f"1. DanacoBrief: {crs}/danaco_brief/brief.py --root {katalog} --sygnatura \"{syg}\" --rezim <rezim> --rola <rola> --cel \"<cel procesowy>\" --tryb BOOTSTRAP",
-        f"2. DanacoProc: {crs}/ekancelaria_etapy.py proc --root {katalog} --sygnatura \"{syg}\" --profil <profil_pisma>",
-        f"3. DanacoCompas: zapisz {katalog}/dokumenty.json (zgloszenie klienta jako dokument D001 oraz dokumenty z polecenia; pola wg danaco_compas/instrukcja.md), potem {crs}/danaco_compas/compas.py --root {katalog} --sygnatura \"{syg}\" --dokumenty-json {katalog}/dokumenty.json",
-        f"4. DanacoRatio: zapisz {katalog}/analiza.json (subsumpcje z kotwica, rejestr argumentow, macierz ryzyka, PVP A/B/C, rekomendacja wg danaco_ratio/instrukcja.md), potem {crs}/danaco_ratio/ratio.py --root {katalog} --sygnatura \"{syg}\" --analiza-json {katalog}/analiza.json --auto-wzmocnij-z-lex",
-        f"5. DanacoStrategia: {crs}/danaco_strategia/strategia.py --root {katalog} --sygnatura \"{syg}\"",
+        f"DanacoBrief: {crs}/danaco_brief/brief.py --root {katalog} --sygnatura \"{syg}\" --rezim <rezim> --rola <rola> --cel \"<cel procesowy>\" --tryb BOOTSTRAP",
+        f"DanacoProc: {crs}/ekancelaria_etapy.py proc --root {katalog} --sygnatura \"{syg}\" --profil <profil_pisma>",
+        f"DanacoCompas: zapisz {katalog}/dokumenty.json (zgloszenie klienta jako dokument D001 oraz dokumenty z polecenia; pola wg danaco_compas/instrukcja.md), potem {crs}/danaco_compas/compas.py --root {katalog} --sygnatura \"{syg}\" --dokumenty-json {katalog}/dokumenty.json",
+        f"DanacoRatio: zapisz {katalog}/analiza.json (subsumpcje z kotwica, rejestr argumentow, macierz ryzyka, PVP A/B/C, rekomendacja wg danaco_ratio/instrukcja.md), potem {crs}/danaco_ratio/ratio.py --root {katalog} --sygnatura \"{syg}\" --analiza-json {katalog}/analiza.json --auto-wzmocnij-z-lex",
     ]
+    if z.z_contra:
+        kroki.append(f"DanacoContra: zapisz {katalog}/kontrargumenty.json (co najmniej 2 kontrargumenty strony przeciwnej na subsumpcje, pola wg docstringu danaco_contra/contra.py, odpowiedz_taktyczna min. 30 znakow), potem {crs}/danaco_contra/contra.py --root {katalog} --sygnatura \"{syg}\" --kontra-json {katalog}/kontrargumenty.json")
+    if z.z_strategia:
+        kroki.append(f"DanacoStrategia: {crs}/danaco_strategia/strategia.py --root {katalog} --sygnatura \"{syg}\"")
     if z_pismem:
-        kroki.append("6. DanacoDraft: projekt pisma wg danaco_draft/instrukcja.md (wynik do pola pismo, bez DOCX).")
+        kroki.append("DanacoDraft: projekt pisma wg danaco_draft/instrukcja.md (wynik do pola pismo, bez DOCX).")
     kroki += [
-        f"{len(kroki) + 1}. DanacoAudit: {crs}/danaco_audit/audit.py --root {katalog} --sygnatura \"{syg}\" --rygor-styl liberalny",
-        f"{len(kroki) + 2}. Kontrola: {crs}/ekancelaria_etapy.py stan --root {katalog}",
+        f"DanacoAudit: {crs}/danaco_audit/audit.py --root {katalog} --sygnatura \"{syg}\" --rygor-styl liberalny",
+        f"Kontrola: {crs}/ekancelaria_etapy.py stan --root {katalog}",
     ]
     return [
         "PLUGIN: danaco-core-crs-066 (Danaco Core CRS 0.6.6, silnik Danaco LexAI Pro 8.3.15). TRYB: pelny, nowa sprawa.",
         f"KATALOG SPRAWY: {katalog}   SYGNATURA ROBOCZA: {syg}",
         f"Najpierw wywolaj skill {SKILL_WTYCZKI} i stosuj jego sekcje 0 (tryb e-kancelaria: bez pytan do klienta).",
         f"Pipeline modulow ({etapy}) jest OBOWIAZKOWY — kazdy krok to polecenie Bash, pomijanie krokow jest bledem biegu:",
-        *kroki,
+        *[f"{i}. {k}" for i, k in enumerate(kroki, 1)],
         "Blad walidacji modulu poprawiasz w pliku JSON i ponawiasz krok (najwyzej 2 razy); --force tylko przy ostrzezeniach srednich.",
-        "Prawo wylacznie z pelnej bazy Danaco LEX (narzedzia lex_* i nawigator wtyczki). Wynik JSON e-kancelarii budujesz z ustalen modulow (subsumpcje, wzmocnienia, rekomendacja, audyt).",
+        "Prawo wylacznie z pelnej bazy Danaco LEX (narzedzia lex_* i nawigator wtyczki). Wynik JSON e-kancelarii budujesz z ustalen modulow (subsumpcje, wzmocnienia, rekomendacja, kontrargumenty, audyt).",
     ]
 
 
@@ -556,18 +617,25 @@ KATALOG_PRZEBIEGOW = os.environ.get("SILNIK_PRZEBIEGI", "/var/lib/ekancelaria-si
 KODY_ZASTEPCZEGO = ("przekroczony_czas", "zawieszenie", "brak_json", "zla_koperta", "blad_cli")
 
 
-def uruchom_cli(dane: dict, wymuszony_profil: str = "", tryb: str = "", limit_s: float = 0) -> dict:
-    plan = dane.get("plan") or "basic"
-    dodatki = dane.get("dodatki") or []
-    z_pismem = plan in ("pro", "pakiet-sprawy") or "lex-boost-plus" in dodatki
-    model = MODEL_PLANU.get(plan, MODEL_ZAPASOWY)
+# Lex Boost+ „Analiza na najwyższej głębokości”.
+WYSILEK_MAKS = os.environ.get("SILNIK_WYSILEK_MAKS", "high")
+
+
+def uruchom_cli(dane: dict, wymuszony_profil: str = "", tryb: str = "", limit_s: float = 0,
+                z=None, tekst: str = "", z_pismem=None, etykieta: str = "glowny") -> dict:
+    """Jeden bieg CLI. `tekst` zastępuje polecenie pakietu (drugi przebieg, część
+    biegu priorytetowego, uzupełnienie); `etykieta` trafia do dziennika i `_meta`."""
+    z = z or pakiety.zakres(dane)
+    if z_pismem is None:
+        z_pismem = z.z_pismem
+    model = MODEL_PLANU.get(z.plan, MODEL_ZAPASOWY)
     tryb = tryb or TRYB_WTYCZKI
     limit_s = limit_s or LIMIT_CZASU_S
 
     polecenie = [
-        "claude", "-p", zbuduj_polecenie(dane, tryb),
+        "claude", "-p", tekst or zbuduj_polecenie(dane, tryb, z),
         "--model", model,
-        "--effort", WYSILEK,
+        "--effort", WYSILEK_MAKS if z.glebokosc_max else WYSILEK,
         "--fallback-model", MODEL_ZAPASOWY,
         "--system-prompt-file", PROMPT_SYSTEMOWY,
         "--append-system-prompt", wczytaj_prompt(z_pismem),
@@ -597,9 +665,13 @@ def uruchom_cli(dane: dict, wymuszony_profil: str = "", tryb: str = "", limit_s:
             srodowisko["CLAUDE_CODE_OAUTH_TOKEN"] = f.read().strip()
 
     sprawa = re.sub(r"[^A-Za-z0-9-]", "", str(dane.get("sprawa_id") or "bez-id"))[:64]
-    dziennik = os.path.join(KATALOG_PRZEBIEGOW, time.strftime("%Y%m%d-%H%M%S-") + f"{sprawa}-{tryb}.log")
+    dziennik = os.path.join(KATALOG_PRZEBIEGOW, time.strftime("%Y%m%d-%H%M%S-") + f"{sprawa}-{tryb}-{etykieta}.log")
     start = time.time()
-    proces, przerwanie = przebieg_cli(polecenie, srodowisko, limit_s, CISZA_S, dziennik)
+    _zajmij(profil, 1)
+    try:
+        proces, przerwanie = przebieg_cli(polecenie, srodowisko, limit_s, CISZA_S, dziennik)
+    finally:
+        _zajmij(profil, -1)
     czas_ms = int((time.time() - start) * 1000)
     if przerwanie:
         return {"ok": False, "kod": przerwanie, "czas_ms": czas_ms, "profil": profil, "tryb": tryb}
@@ -621,14 +693,14 @@ def uruchom_cli(dane: dict, wymuszony_profil: str = "", tryb: str = "", limit_s:
     try:
         koperta = json.loads(proces.stdout)
     except json.JSONDecodeError:
-        return {"ok": False, "kod": "zla_koperta", "opis": proces.stdout[:500], "czas_ms": czas_ms}
+        return {"ok": False, "kod": "zla_koperta", "opis": proces.stdout[:500], "czas_ms": czas_ms, "profil": profil}
 
     tresc = koperta.get("result") or ""
     wynik = koperta.get("structured_output")
     if not isinstance(wynik, dict):
         wynik = wytnij_json(tresc)
     if wynik is None:
-        return {"ok": False, "kod": "brak_json", "opis": tresc[:500], "czas_ms": czas_ms}
+        return {"ok": False, "kod": "brak_json", "opis": tresc[:500], "czas_ms": czas_ms, "profil": profil}
 
     wynik["_meta"] = {
         "silnik": "code-cli",
@@ -640,8 +712,10 @@ def uruchom_cli(dane: dict, wymuszony_profil: str = "", tryb: str = "", limit_s:
         "sesja": koperta.get("session_id"),
         "tryb_wtyczki": tryb,
         "wtyczka": os.path.basename(WTYCZKA),
+        "bieg": etykieta,
+        "czas_ms": czas_ms,
     }
-    if tryb == "pelny":
+    if tryb == "pelny" and etykieta == "glowny":
         wynik["_meta"]["etapy_wtyczki"] = etapy_wtyczki(dane.get("sprawa_id"))
         sprawy = wynik["_meta"]["etapy_wtyczki"].get("sprawy") or [{}]
         print("ekancelaria-silnik etapy_wtyczki sprawa=%s etap=%s etapy=%s" % (
@@ -650,7 +724,7 @@ def uruchom_cli(dane: dict, wymuszony_profil: str = "", tryb: str = "", limit_s:
     # Nazwa konta idzie tez poza `_meta`: Worker zapisuje ja w rejestrze biegow,
     # zeby dalo sie rozlozyc zuzycie abonamentu na cztery konta w rotacji.
     return {"ok": True, "wynik": wynik, "czas_ms": czas_ms, "model": model,
-            "konto": os.path.basename(profil)}
+            "konto": os.path.basename(profil), "profil": profil}
 
 
 # Kody, po ktorych bieg przechodzi na kolejne konto. Zwykly blad_cli
@@ -658,18 +732,15 @@ def uruchom_cli(dane: dict, wymuszony_profil: str = "", tryb: str = "", limit_s:
 KODY_ROTACJI = ("limit_konta", "brak_autoryzacji")
 
 
-def uruchom_z_rotacja(dane: dict) -> dict:
-    """Bieg z rotacja: konto na limicie albo z odmowa oddaje prace kolejnemu.
-    Pelny bieg, ktory utknal albo nie oddal JSON-u, konczy bieg metodyka w reszcie budzetu."""
-    start = time.time()
-    pierwszy_limit = LIMIT_PELNY_S if TRYB_WTYCZKI == "pelny" else LIMIT_CZASU_S
-    wynik = uruchom_cli(dane, limit_s=pierwszy_limit)
+def bieg_z_rotacja(dane: dict, profil: str = "", **opcje) -> dict:
+    """Bieg z rotacja: konto na limicie albo z odmowa oddaje prace kolejnemu;
+    krotki blad CLI dostaje jedna powtorke na innym koncie (chwilowe przeciazenie)."""
+    wynik = uruchom_cli(dane, wymuszony_profil=profil, **opcje)
     probowane = {wynik.get("profil", "")}
     powtorka_bledu = True
     while not wynik.get("ok"):
         kod = wynik.get("kod")
         if kod == "blad_cli" and powtorka_bledu and (wynik.get("czas_ms") or 0) < 90_000:
-            # Krotki blad dostaje jedna powtorke na innym koncie (chwilowe przeciazenie).
             powtorka_bledu = False
         elif kod not in KODY_ROTACJI:
             break
@@ -677,18 +748,202 @@ def uruchom_z_rotacja(dane: dict) -> dict:
         if not zapasowy:
             break
         probowane.add(zapasowy)
-        wynik = uruchom_cli(dane, wymuszony_profil=zapasowy, limit_s=pierwszy_limit)
+        wynik = uruchom_cli(dane, wymuszony_profil=zapasowy, **opcje)
+    return wynik
+
+
+def uruchom_z_rotacja(dane: dict, z=None, profil: str = "") -> dict:
+    """Bieg glowny pakietu. Pelny bieg, ktory utknal albo nie oddal JSON-u,
+    konczy bieg metodyka w reszcie budzetu."""
+    start = time.time()
+    z = z or pakiety.zakres(dane)
+    pierwszy_limit = LIMIT_PELNY_S if TRYB_WTYCZKI == "pelny" else LIMIT_CZASU_S
+    wynik = bieg_z_rotacja(dane, profil, limit_s=pierwszy_limit, z=z)
     reszta = LIMIT_CZASU_S - (time.time() - start)
     if (not wynik.get("ok") and TRYB_WTYCZKI == "pelny" and wynik.get("kod") in KODY_ZASTEPCZEGO
             and reszta >= MIN_ZASTEPCZY_S):
         print("ekancelaria-silnik bieg_zastepczy sprawa=%s powod=%s reszta_s=%d" % (
             dane.get("sprawa_id"), wynik.get("kod"), reszta), flush=True)
         poprzedni = wynik.get("kod")
-        wynik = uruchom_cli(dane, tryb="metodyka", limit_s=reszta)
+        wynik = uruchom_cli(dane, tryb="metodyka", limit_s=reszta, z=z)
         if wynik.get("ok"):
             wynik["wynik"]["_meta"]["bieg_zastepczy"] = poprzedni
     wynik["czas_ms"] = int((time.time() - start) * 1000)
     return wynik
+
+
+# Drugi przebieg (Gotowe pismo, Pakiet Sprawy, Lex Boost, Lex Boost+) liczy sie
+# rownolegle z biegiem glownym na innym koncie; uzupelnienie dokłada elementy
+# zakresu, ktorych wynik nie zawiera (od 07.10.2026).
+LIMIT_DRUGIEGO_S = int(os.environ.get("SILNIK_LIMIT_DRUGIEGO", "900"))
+LIMIT_UZUPELNIENIA_S = int(os.environ.get("SILNIK_LIMIT_UZUPELNIENIA", "600"))
+MIN_UZUPELNIENIA_S = int(os.environ.get("SILNIK_MIN_UZUPELNIENIA", "180"))
+# Pakiet priorytetowy: "rownolegly" = czesci wyniku liczone naraz na wolnych kontach,
+# "zwykly" = ten sam bieg co inne pakiety, tylko z pierwszenstwem w kolejce.
+TRYB_PRIORYTETU = os.environ.get("SILNIK_TRYB_PRIORYTETU", "rownolegly")
+LIMIT_PRIORYTET_S = int(os.environ.get("SILNIK_LIMIT_PRIORYTET", "420"))
+class _Watek(threading.Thread):
+    def __init__(self, funkcja, *argumenty, **opcje):
+        super().__init__(daemon=True)
+        self._funkcja, self._argumenty, self._opcje = funkcja, argumenty, opcje
+        self.wynik = {"ok": False, "kod": "nie_uruchomiony"}
+
+    def run(self):
+        try:
+            self.wynik = self._funkcja(*self._argumenty, **self._opcje)
+        except Exception as blad:  # noqa: BLE001 — kazdy blad ma wrocic kontraktem
+            self.wynik = {"ok": False, "kod": "blad_silnika", "opis": str(blad)[:300]}
+
+
+def bieg_drugi(dane: dict, z, limit_s: float, profil: str = "") -> dict:
+    tekst = zbuduj_polecenie(dane, "metodyka", z, sekcja_zakresu=pakiety.polecenie_drugiego_przebiegu(z))
+    return bieg_z_rotacja(dane, profil, tryb="metodyka", limit_s=limit_s, z=z, tekst=tekst,
+                          z_pismem=False, etykieta="drugi")
+
+
+def bieg_uzupelnienia(dane: dict, z, wynik: dict, brakujace: list, limit_s: float) -> dict:
+    sekcja = ["UZUPEŁNIENIE WYNIKU. Dotychczasowy wynik analizy tej sprawy (JSON poniżej) nie zawiera elementów:"]
+    sekcja += [f"- {pakiety.E[k].instrukcja}" for k in brakujace]
+    sekcja += ["Zwracasz JSON zgodny ze schematem z tymi elementami. Dotychczasowego wyniku NIE przepisujesz "
+               "(silnik dołoży do niego tylko brakujące elementy): findings — 3 krótkie pozycje, action — jedno zdanie, "
+               "layers — wyłącznie brakujące warstwy, rulings — tylko orzeczenia nowe dla brakujących elementów.",
+               "DOTYCHCZASOWY WYNIK:", json.dumps(_bez_meta(wynik), ensure_ascii=False)[:MAKS_KONTEKSTU_RODZICA]]
+    tekst = zbuduj_polecenie(dane, "metodyka", z, sekcja_zakresu=sekcja)
+    return bieg_z_rotacja(dane, "", tryb="metodyka", limit_s=limit_s, z=z, tekst=tekst,
+                          z_pismem="pismo" in brakujace, etykieta="uzupelnienie")
+
+
+def _sekcja_czesci(z, nazwa: str, elementy: tuple) -> list:
+    wiersze = [f"CZĘŚĆ WYNIKU „{nazwa}”. Pozostałe części wyniku tej samej sprawy liczą się równolegle — "
+               "Twoja część ma być kompletna i zwięzła; inne elementy pomijasz:"]
+    for k in elementy:
+        wiersze.append("- " + (pakiety.instrukcja_czesci_mapy(nazwa) if k == "mapa" else pakiety.E[k].instrukcja))
+    if nazwa != "ustalenia":
+        wiersze.append("- Pola findings, action, layers i rulings wypełniasz tylko w zakresie swojej części (findings: minimum 3 krótkie pozycje).")
+    if "pismo" not in elementy:
+        wiersze.append("- Pole `pismo` ma wartość null.")
+    if z.glebokosc_max:
+        wiersze.append("- Analiza na najwyższej głębokości: każdy wątek doprowadzasz do końca, bez skrótów.")
+    return wiersze
+
+
+def uruchom_priorytet(dane: dict, z) -> dict:
+    """Pakiet priorytetowy: części wyniku (pakiety.CZESCI_PRIORYTETU) i drugi przebieg
+    liczone naraz, każda na najmniej zajętym koncie z rotacji."""
+    start = time.time()
+    czesci = pakiety.podzial_priorytetu(z)
+    uzyte: list = []
+    watki = {}
+
+    def konto() -> str:
+        profil = profil_zastepczy(set(uzyte)) or nastepny_profil()
+        uzyte.append(profil)
+        return profil
+
+    for nazwa, elementy in czesci:
+        tekst = zbuduj_polecenie(dane, "metodyka", z, sekcja_zakresu=_sekcja_czesci(z, nazwa, elementy))
+        watki[nazwa] = _Watek(bieg_z_rotacja, dane, konto(), tryb="metodyka", limit_s=LIMIT_PRIORYTET_S, z=z,
+                              tekst=tekst, z_pismem="pismo" in elementy, etykieta=f"priorytet-{nazwa}")
+    if z.drugi_przebieg:
+        watki["drugi"] = _Watek(bieg_drugi, dane, z, LIMIT_PRIORYTET_S, konto())
+    for w in watki.values():
+        w.start()
+    for w in watki.values():
+        w.join()
+    czasy = {n: w.wynik.get("czas_ms") for n, w in watki.items()}
+    glowny = watki["ustalenia"].wynik
+    if not glowny.get("ok"):
+        print("ekancelaria-silnik priorytet_ustalenia_nieudane sprawa=%s kod=%s — bieg zwykly" % (
+            dane.get("sprawa_id"), glowny.get("kod")), flush=True)
+        glowny = uruchom_z_rotacja(dane, z)
+        if not glowny.get("ok"):
+            return glowny
+    wynik = glowny["wynik"]
+    znane = {pakiety._klucz(r.get("signature")) for r in wynik.get("rulings") or [] if isinstance(r, dict)}
+    mapy = []
+    for nazwa, elementy in czesci[1:]:
+        czesc = watki[nazwa].wynik
+        if not czesc.get("ok"):
+            continue
+        dodatek = czesc["wynik"]
+        if nazwa in pakiety.SEKCJE_CZESCI_MAPY:
+            mapy.append(dodatek.get("mapa_sprawy"))
+            continue
+        wynik = pakiety.uzupelnij(wynik, dodatek, list(elementy))
+        for r in dodatek.get("rulings") or []:
+            if isinstance(r, dict) and pakiety._klucz(r.get("signature")) not in znane:
+                znane.add(pakiety._klucz(r.get("signature")))
+                wynik.setdefault("rulings", []).append(r)
+    if mapy:
+        wynik["mapa_sprawy"] = pakiety.scal_mapy(*mapy)
+    drugi = watki.get("drugi")
+    meta = dict(wynik.get("_meta") or {})
+    if drugi is not None:
+        meta["drugi_przebieg"] = "ok" if drugi.wynik.get("ok") else drugi.wynik.get("kod")
+        if drugi.wynik.get("ok"):
+            wynik = pakiety.scal_przebiegi(wynik, drugi.wynik["wynik"])
+    meta["priorytet"] = {"tryb": "rownolegly", "czesci_ms": czasy,
+                         "konta": sorted({os.path.basename(p) for p in uzyte}),
+                         "nieudane": [n for n, w in watki.items() if not w.wynik.get("ok")]}
+    wynik["_meta"] = meta
+    return {**glowny, "ok": True, "wynik": wynik, "czas_ms": int((time.time() - start) * 1000)}
+
+
+def uruchom_pakiet(dane: dict) -> dict:
+    """Analiza w zakresie zamówionego pakietu i dodatków: bieg główny, drugi przebieg,
+    tryb priorytetowy i uzupełnienie brakujących elementów oferty."""
+    start = time.time()
+    z = pakiety.zakres(dane)
+    rodzic = dane.get("rodzic") if isinstance(dane.get("rodzic"), dict) else {}
+    drugi = None
+    if rodzic and dane.get("plan") in ("lex-boost", "lex-boost-plus") and isinstance(rodzic.get("wynik"), dict):
+        # Dodatek dokupiony po wyniku: drugi przebieg do gotowej analizy sprawy.
+        glowny = {"ok": True, "wynik": dict(rodzic["wynik"], _meta={"dokupienie": dane.get("plan")}),
+                  "model": MODEL_PLANU.get(z.plan, MODEL_ZAPASOWY), "konto": ""}
+        drugi = bieg_drugi(dane, z, LIMIT_DRUGIEGO_S)
+    elif z.priorytet and TRYB_PRIORYTETU == "rownolegly":
+        glowny = uruchom_priorytet(dane, z)
+    elif z.drugi_przebieg:
+        profil = nastepny_profil()
+        watek = _Watek(bieg_drugi, dane, z, LIMIT_DRUGIEGO_S, profil_zastepczy({profil}))
+        watek.start()
+        glowny = uruchom_z_rotacja(dane, z, profil)
+        watek.join()
+        drugi = watek.wynik
+        reszta = LIMIT_CZASU_S - (time.time() - start)
+        if not drugi.get("ok") and glowny.get("ok") and reszta >= MIN_UZUPELNIENIA_S:
+            drugi = bieg_drugi(dane, z, min(LIMIT_DRUGIEGO_S, reszta))
+    else:
+        glowny = uruchom_z_rotacja(dane, z)
+    if not glowny.get("ok"):
+        glowny["czas_ms"] = int((time.time() - start) * 1000)
+        return glowny
+    wynik = glowny["wynik"]
+    meta = dict(wynik.get("_meta") or {})
+    if drugi is not None:
+        meta["drugi_przebieg"] = "ok" if drugi.get("ok") else drugi.get("kod")
+        if drugi.get("ok"):
+            wynik = pakiety.scal_przebiegi(wynik, drugi["wynik"])
+    if wynik.get("mapa_sprawy"):
+        wynik["mapa_sprawy"] = pakiety.uporzadkuj_mape(wynik["mapa_sprawy"])
+    brakujace = pakiety.braki(wynik, z)
+    reszta = LIMIT_CZASU_S - (time.time() - start)
+    if brakujace and reszta >= MIN_UZUPELNIENIA_S:
+        print("ekancelaria-silnik uzupelnienie sprawa=%s braki=%s" % (dane.get("sprawa_id"), ",".join(brakujace)), flush=True)
+        dodatek = bieg_uzupelnienia(dane, z, wynik, brakujace, min(LIMIT_UZUPELNIENIA_S, reszta))
+        if dodatek.get("ok"):
+            wynik = pakiety.uzupelnij(wynik, dodatek["wynik"], brakujace)
+            if wynik.get("mapa_sprawy"):
+                wynik["mapa_sprawy"] = pakiety.uporzadkuj_mape(wynik["mapa_sprawy"])
+        meta["uzupelnienie"] = {"braki": brakujace, "kod": "ok" if dodatek.get("ok") else dodatek.get("kod")}
+        brakujace = pakiety.braki(wynik, z)
+    meta["pakiet"] = {"plan": z.plan, "dodatki": list(z.dodatki), "elementy": list(z.elementy),
+                      "drugi_przebieg": z.drugi_przebieg, "priorytet": z.priorytet,
+                      "rozbudowa": z.rozbudowa, "konsultacja": z.konsultacja, "braki": brakujace}
+    wynik["_meta"] = meta
+    if brakujace:
+        print("ekancelaria-silnik braki_zakresu sprawa=%s braki=%s" % (dane.get("sprawa_id"), ",".join(brakujace)), flush=True)
+    return {**glowny, "ok": True, "wynik": wynik, "czas_ms": int((time.time() - start) * 1000)}
 
 
 _SKROTY = ("art", "ust", "par", "nr", "tj", "np", "pkt", "zd", "poz", "sygn", "lit")
@@ -995,6 +1250,7 @@ class Obsluga(BaseHTTPRequestHandler):
         self._odpowiedz(200, {
             "ok": True, "usluga": "ekancelaria-silnik-cli", "profil": PROFIL,
             "limit_rownoleglych": LIMIT_ROWNOLEGLYCH, "licznik": stan,
+            "kolejka": _bramka.stan(), "tryb_priorytetu": TRYB_PRIORYTETU,
             "wtyczka": WTYCZKA if os.path.isdir(WTYCZKA) else None,
             "profile": stan_profili(),
         })
@@ -1079,13 +1335,14 @@ class Obsluga(BaseHTTPRequestHandler):
             self._odpowiedz(kod, wynik)
             return
         wynik = {"ok": False, "kod": "blad_silnika", "sprawa_id": sprawa_id}
+        priorytet = pakiety.zakres(dane).priorytet
         try:
-            with _bramka:
+            with _bramka.miejsce(priorytet):
                 with _zamek:
                     _licznik["w_kolejce"] -= 1
                     _licznik["w_toku"] += 1
                 try:
-                    wynik = uruchom_z_rotacja(dane)
+                    wynik = uruchom_pakiet(dane)
                 except subprocess.TimeoutExpired:
                     wynik = {"ok": False, "kod": "przekroczony_czas", "czas_ms": LIMIT_CZASU_S * 1000}
                 except Exception as blad:  # noqa: BLE001 — kazdy blad ma wrocic kontraktem

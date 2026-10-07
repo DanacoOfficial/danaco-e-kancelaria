@@ -24,12 +24,13 @@ function cleanup() {
   }
 }
 
+// X-Real-IP ustawia Caddy z {client_ip} (za Cloudflare z CF-Connecting-IP od zaufanego proxy).
+// Pierwszy element X-Forwarded-For podaje sam klient, więc służy tylko jako ostatni zapas (BEZ-12).
 function getClientIp(request: NextRequest): string {
-  return (
-    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-    request.headers.get("x-real-ip") ||
-    "unknown"
-  );
+  const rzeczywisty = request.headers.get("x-real-ip")?.trim();
+  if (rzeczywisty) return rzeczywisty;
+  const czlony = (request.headers.get("x-forwarded-for") || "").split(",").map((x) => x.trim()).filter(Boolean);
+  return czlony.length ? czlony[czlony.length - 1] : "unknown";
 }
 
 function isRateLimited(ip: string, path: string): { limited: boolean; remaining: number; resetAt: number } {

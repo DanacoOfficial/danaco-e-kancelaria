@@ -10,6 +10,7 @@
  */
 
 import { Env } from "../index";
+import { sekretZgodny } from "../lib/auth";
 import { SEED_USTAWY, SEED_METADATA, type UstawaArticle } from "../data/seed-ustawy";
 
 interface IngestResult {
@@ -22,8 +23,7 @@ interface IngestResult {
 
 export async function handleIngest(request: Request, env: Env): Promise<Response> {
   // Autoryzacja
-  const provided = request.headers.get("X-Worker-Secret");
-  if (!env.WORKER_SECRET || provided !== env.WORKER_SECRET) {
+  if (!(await sekretZgodny(request, env.WORKER_SECRET))) {
     return new Response(JSON.stringify({ error: "Nieautoryzowany" }), {
       status: 401,
       headers: { "Content-Type": "application/json" },

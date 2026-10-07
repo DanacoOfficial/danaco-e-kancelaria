@@ -9,6 +9,7 @@ import { handleRequestLink, handleVerify, handleLogout, handleStanSesji } from "
 import { handleMe, handleUserCases, handleUnsubscribeNewsletter, handlePublicUnsubscribe,
   handleProfilZapis, handleNewsletter, handleEksport, handleUsunKonto } from "./routes/users";
 import { handleZmienEmail } from "./routes/auth";
+import { sekretZgodny } from "./lib/auth";
 import { handleStatystyki } from "./routes/internal";
 import { handleOmowienieLex, handleCzat } from "./routes/lex-omowienie";
 import { handleSprawy, handlePonow } from "./routes/sprawy";
@@ -207,7 +208,7 @@ export default {
 
     // Rate limiting — warstwa w pamieci, potem trwala dla tras kosztownych
     // Serwer witryny (z sekretem) podaje adres odwiedzającego: limit per osoba, nie per serwer.
-    const zSerwera = !!env.WORKER_SECRET && request.headers.get("X-Worker-Secret") === env.WORKER_SECRET;
+    const zSerwera = await sekretZgodny(request, env.WORKER_SECRET);
     const clientIp = (zSerwera && request.headers.get("X-Klient-IP")) || getClientIp(request);
     if (checkRateLimit(clientIp, path) || await limitTrwaly(env, clientIp, path)) {
       return new Response(JSON.stringify({ error: "Zbyt wiele zapytań. Spróbuj za chwilę." }), {
@@ -240,9 +241,7 @@ export default {
     }
     // POST /analyze/:caseId — ręczny trigger (wymaga WORKER_SECRET)
     else if (path.startsWith("/analyze/") && request.method === "POST") {
-      const secret = env.WORKER_SECRET;
-      const provided = request.headers.get("X-Worker-Secret");
-      if (!secret || !provided || provided !== secret) {
+      if (!zSerwera) {
         response = new Response(JSON.stringify({ error: "Nieautoryzowany" }), {
           status: 401, headers: { "Content-Type": "application/json" },
         });
@@ -256,9 +255,7 @@ export default {
     }
     // POST /wynik-cli/:caseId — wynik odeslany przez most po pracy silnika CLI
     else if (path.startsWith("/wynik-cli/") && request.method === "POST") {
-      const secret = env.WORKER_SECRET;
-      const provided = request.headers.get("X-Worker-Secret");
-      if (!secret || !provided || provided !== secret) {
+      if (!zSerwera) {
         response = new Response(JSON.stringify({ error: "Nieautoryzowany" }), {
           status: 401, headers: { "Content-Type": "application/json" },
         });

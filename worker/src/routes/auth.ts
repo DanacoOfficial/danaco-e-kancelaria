@@ -40,6 +40,9 @@ const TTL: Record<Purpose, number> = {
 };
 
 const FRONTEND = "https://e-kancelaria.app";
+// Najwyżej 5 odsyłaczy na jeden adres w ciągu godziny (niezależnie od adresu IP).
+const LINKI_NA_ADRES_LIMIT = 5;
+const LINKI_NA_ADRES_OKNO_MS = 60 * 60 * 1000;
 
 function jsonResponse(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
@@ -93,6 +96,15 @@ export async function handleRequestLink(request: Request, env: Env): Promise<Res
   const { plaintext, hash } = await createMagicToken();
   const now = Date.now();
   const expiresAt = now + TTL[purpose];
+
+  // Limit odsyłaczy na adres (BEZ-9): limit per IP nie chronił skrzynki przed wysyłką z wielu adresów IP.
+  const wyslaneNaAdres = await env.DB
+    .prepare("SELECT COUNT(*) AS liczba FROM magic_links WHERE email = ? AND created_at > ?")
+    .bind(email, now - LINKI_NA_ADRES_OKNO_MS)
+    .first<{ liczba: number }>();
+  if ((wyslaneNaAdres?.liczba ?? 0) >= LINKI_NA_ADRES_LIMIT) {
+    return jsonResponse({ error: "Zbyt wiele odsyłaczy na ten adres. Spróbuj ponownie za godzinę." }, 429);
+  }
 
   // Istniejący user (jeśli jest)
   const existingUser = await env.DB
@@ -197,6 +209,14 @@ export async function handleVerify(request: Request, env: Env): Promise<Response
   };
 
   const now = Date.now();
+  // Przejęcie linku jednym warunkowym UPDATE przed skutkami ubocznymi (BEZ-4):
+  // z dwóch równoległych użyć tylko jedno dostaje changes = 1 i sesję.
+  const przejecie = await env.DB
+    .prepare("UPDATE magic_links SET used_at = ? WHERE token_hash = ? AND used_at IS NULL AND expires_at >= ?")
+    .bind(now, hash, now)
+    .run();
+  if ((przejecie.meta?.changes ?? 0) !== 1) return powrotZBledem("uzyty");
+
   let userId = row.user_id;
 
   // Signup / demo-verify — utwórz user jeśli nie istnieje, lub oznacz verified
@@ -250,12 +270,6 @@ export async function handleVerify(request: Request, env: Env): Promise<Response
       .bind(now, now, userId)
       .run();
   }
-
-  // Oznaczamy token jako użyty
-  await env.DB
-    .prepare("UPDATE magic_links SET used_at = ? WHERE token_hash = ?")
-    .bind(now, hash)
-    .run();
 
   // Generujemy JWT
   if (!userId) return powrotZBledem("blad-sesji");

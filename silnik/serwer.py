@@ -12,6 +12,7 @@ import itertools
 import json
 import hmac
 import os
+import queue
 import re
 import shutil
 import signal
@@ -25,6 +26,7 @@ import uuid
 import zipfile
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
+import konta
 import pakiety
 import sprawa as naglowek
 from kolejka import KolejkaPriorytetowa
@@ -51,8 +53,8 @@ WSZYSTKIE_PROFILE = PROFILE + PROFILE_REZERWA
 PROFIL = os.environ.get("SILNIK_PROFIL", PROFILE[0])
 _licznik_profilu = itertools.count()
 _zamek_profilu = threading.Lock()
-# Biegi CLI liczone teraz na danym koncie. Rotacja wybiera najpierw konto wolne,
-# żeby pakiet priorytetowy i drugi przebieg dostały osobne konto (od 07.10.2026).
+# Biegi CLI liczone teraz na danym koncie; prowadzi je pula slotów (konta.PulaSlotow).
+# Rotacja wybiera najpierw konto wolne, żeby drugi przebieg dostał osobne konto.
 _zajete: dict[str, int] = {}
 
 
@@ -104,6 +106,8 @@ def oznacz_konto(profil: str, surowe: str = "") -> None:
     print("ekancelaria-silnik karencja konto=%s zrodlo=odmowa_konta sekund=%d opis=%s" % (
         os.path.basename(profil), KARENCJA_KONTA_S,
         " ".join((surowe or "").split())[:160]), flush=True)
+    zuzycie.karencja(os.path.basename(profil), "konto", KARENCJA_KONTA_S)
+    _zglos_wyczerpanie()
 
 
 def _limit_tygodniowy(tekst: str) -> bool:
@@ -172,6 +176,8 @@ def oznacz_limit(profil: str, surowe: str = "") -> float:
         os.path.basename(profil), zrodlo, int(okres),
         time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(teraz + okres))),
         flush=True)
+    zuzycie.karencja(os.path.basename(profil), "limit", okres)
+    _zglos_wyczerpanie()
     return okres
 
 
@@ -205,20 +211,33 @@ def profil_zastepczy(pominiete: set) -> str:
         return next((p for p in kandydaci if not _zajete.get(p)), kandydaci[0] if kandydaci else "")
 
 
-def _zajmij(profil: str, ile: int) -> None:
-    with _zamek_profilu:
-        _zajete[profil] = max(0, _zajete.get(profil, 0) + ile)
-
-
 def stan_profili() -> list:
     teraz = time.time()
     with _zamek_profilu:
-        return [{"konto": os.path.basename(p),
-                 "rezerwa": p in PROFILE_REZERWA,
-                 "karencja_s": max(0, int(_limity.get(p, 0) - teraz)),
-                 "biegi": _zajete.get(p, 0),
-                 "powod": _powody.get(p, "") if _limity.get(p, 0) > teraz else ""}
-                for p in WSZYSTKIE_PROFILE]
+        profile = [{"konto": os.path.basename(p),
+                    "rezerwa": p in PROFILE_REZERWA,
+                    "karencja_s": max(0, int(_limity.get(p, 0) - teraz)),
+                    "biegi": _zajete.get(p, 0),
+                    "sloty_wolne": max(0, SLOTY_KONTA - _zajete.get(p, 0)),
+                    "powod": _powody.get(p, "") if _limity.get(p, 0) > teraz else ""}
+                   for p in WSZYSTKIE_PROFILE]
+    for wpis in profile:
+        wpis["zuzycie"] = zuzycie.podsumowanie(wpis["konto"])
+    return profile
+
+
+def wyczerpane_konta() -> tuple[int, int]:
+    """(konta główne na karencji, wszystkie konta główne). Rezerwa nie wlicza się do większości."""
+    teraz = time.time()
+    with _zamek_profilu:
+        return sum(1 for p in PROFILE if _limity.get(p, 0) > teraz), len(PROFILE)
+
+
+def _zglos_wyczerpanie() -> None:
+    """Wiersz dziennika, gdy większość kont głównych jest na karencji; czyta go strażnik i człowiek."""
+    wyczerpane, wszystkie = wyczerpane_konta()
+    if wyczerpane * 2 > wszystkie:
+        print("ekancelaria-silnik ALARM limity_kont wyczerpane=%d/%d" % (wyczerpane, wszystkie), flush=True)
 
 
 def _odmowa(proces, surowe: str) -> str:
@@ -440,6 +459,19 @@ SCHEMAT = {
 # Pakiet priorytetowy wyprzedza kolejkę i ma miejsca ponad limit zwykłych biegów.
 REZERWA_PRIORYTETU = int(os.environ.get("SILNIK_REZERWA_PRIORYTETU", "1"))
 _bramka = KolejkaPriorytetowa(LIMIT_ROWNOLEGLYCH, REZERWA_PRIORYTETU)
+# Sloty na kontach: ile biegów liczy się naraz na jednym koncie. Części biegu priorytetowego
+# zajmują najwyżej wszystkie sloty kont dostępnych minus rezerwa dla zwykłych analiz (co najmniej 1).
+SLOTY_KONTA = int(os.environ.get("SILNIK_SLOTY_KONTA", "3"))
+REZERWA_ZWYKLYCH = max(1, int(os.environ.get("SILNIK_REZERWA_ZWYKLYCH", str(LIMIT_ROWNOLEGLYCH))))
+CZEKANIE_SLOTU_S = int(os.environ.get("SILNIK_CZEKANIE_SLOTU", "900"))
+ZUZYCIE_PLIK = os.environ.get("SILNIK_ZUZYCIE", os.path.join(
+    os.environ.get("SILNIK_KATALOG_DANYCH", "/var/lib/ekancelaria-silnik"), "zuzycie-kont.jsonl"))
+zuzycie = konta.ZuzycieKont(ZUZYCIE_PLIK)
+pula = konta.PulaSlotow(PROFILE, PROFILE_REZERWA, SLOTY_KONTA, REZERWA_ZWYKLYCH,
+                        lambda profil: _limity.get(profil, 0) > time.time(),
+                        zamek=_zamek_profilu, zajete=_zajete)
+# Klasa biegu w bieżącym wątku: części pakietu priorytetowego ustawiają ją na True.
+_klasa_biegu = threading.local()
 _licznik = {"w_toku": 0, "w_kolejce": 0, "wykonane": 0, "bledy": 0, "limit_konta": 0}
 _zamek = threading.Lock()
 # Sprawy przyjete i jeszcze nieskonczone. Ponowne zlecenie tej samej sprawy (straznik
@@ -955,8 +987,31 @@ KODY_ZASTEPCZEGO = ("przekroczony_czas", "zawieszenie", "brak_json", "zla_kopert
 WYSILEK_MAKS = os.environ.get("SILNIK_WYSILEK_MAKS", "high")
 
 
+# Wynik biegu do pomiaru zużycia konta; kody bez konta (brak wtyczki, piaskownicy) nie są liczone.
+WYNIK_ZUZYCIA = {"limit_konta": "limit", "brak_autoryzacji": "konto", "przekroczony_czas": "przerwany",
+                 "zawieszenie": "przerwany", "blad_cli": "blad", "zla_koperta": "blad", "brak_json": "blad"}
+
+
+def _zapisz_zuzycie(wynik: dict, etykieta: str, tryb: str, sprawa) -> None:
+    if not wynik.get("profil") or wynik.get("kod") in ("brak_wtyczki", "brak_piaskownicy"):
+        return
+    ocena = "ok" if wynik.get("ok") else WYNIK_ZUZYCIA.get(wynik.get("kod"), "blad")
+    konto, czas_s = os.path.basename(wynik["profil"]), (wynik.get("czas_ms") or 0) / 1000
+    zuzycie.bieg(konto, ocena, czas_s, etykieta, tryb)
+    print("ekancelaria-silnik zuzycie konto=%s bieg=%s tryb=%s wynik=%s czas_s=%.0f sprawa=%s" % (
+        konto, etykieta, tryb or TRYB_WTYCZKI, ocena, czas_s, str(sprawa or "-")[:8]), flush=True)
+
+
 def uruchom_cli(dane: dict, wymuszony_profil: str = "", tryb: str = "", limit_s: float = 0,
                 z=None, tekst: str = "", z_pismem=None, etykieta: str = "glowny") -> dict:
+    """Jeden bieg CLI z pomiarem zużycia konta (liczniki w /stan i wiersz „zuzycie” w dzienniku)."""
+    wynik = _bieg_cli(dane, wymuszony_profil, tryb, limit_s, z, tekst, z_pismem, etykieta)
+    _zapisz_zuzycie(wynik, etykieta, tryb, dane.get("sprawa_id"))
+    return wynik
+
+
+def _bieg_cli(dane: dict, wymuszony_profil: str, tryb: str, limit_s: float,
+              z, tekst: str, z_pismem, etykieta: str) -> dict:
     """Jeden bieg CLI. `tekst` zastępuje polecenie pakietu (drugi przebieg, część
     biegu priorytetowego, uzupełnienie); `etykieta` trafia do dziennika i `_meta`."""
     z = z or pakiety.zakres(dane)
@@ -996,21 +1051,22 @@ def uruchom_cli(dane: dict, wymuszony_profil: str = "", tryb: str = "", limit_s:
     polecenie += ["--allowed-tools"] + dozwolone
     polecenie += ["--disallowed-tools"] + zakazane
 
-    profil = wymuszony_profil or nastepny_profil()
-    srodowisko = srodowisko_cli(profil, KATALOG_DANYCH)
+    # Slot konta: zwykły bieg nie czeka, część pakietu priorytetowego czeka na slot ponad rezerwę zwykłych analiz.
+    miejsce = pula.zajmij(bool(getattr(_klasa_biegu, "priorytet", False)), wymuszony_profil, CZEKANIE_SLOTU_S)
+    profil = miejsce.profil
     try:
-        polecenie = polecenie_w_piaskownicy(polecenie, profil, katalog, (akta,) if akta else ())
-    except RuntimeError as blad:
-        return {"ok": False, "kod": "brak_piaskownicy", "opis": str(blad)[:200], "profil": profil}
+        srodowisko = srodowisko_cli(profil, KATALOG_DANYCH)
+        try:
+            polecenie = polecenie_w_piaskownicy(polecenie, profil, katalog, (akta,) if akta else ())
+        except RuntimeError as blad:
+            return {"ok": False, "kod": "brak_piaskownicy", "opis": str(blad)[:200], "profil": profil}
 
-    sprawa = os.path.basename(katalog)[len("ekancelaria-"):]
-    dziennik = os.path.join(KATALOG_PRZEBIEGOW, time.strftime("%Y%m%d-%H%M%S-") + f"{sprawa}-{tryb}-{etykieta}.log")
-    start = time.time()
-    _zajmij(profil, 1)
-    try:
+        sprawa = os.path.basename(katalog)[len("ekancelaria-"):]
+        dziennik = os.path.join(KATALOG_PRZEBIEGOW, time.strftime("%Y%m%d-%H%M%S-") + f"{sprawa}-{tryb}-{etykieta}.log")
+        start = time.time()
         proces, przerwanie = przebieg_cli(polecenie, srodowisko, limit_s, CISZA_S, dziennik, katalog)
     finally:
-        _zajmij(profil, -1)
+        miejsce.zwolnij()
     czas_ms = int((time.time() - start) * 1000)
     if przerwanie:
         return {"ok": False, "kod": przerwanie, "czas_ms": czas_ms, "profil": profil, "tryb": tryb}
@@ -1136,6 +1192,34 @@ class _Watek(threading.Thread):
             self.wynik = {"ok": False, "kod": "blad_silnika", "opis": str(blad)[:300]}
 
 
+def _wykonaj_czesci(zadania: list, ile: int) -> dict:
+    """Zadania [(nazwa, funkcja)] w kolejności na `ile` wątkach; wynik {nazwa: wynik funkcji}.
+    Wątek oznacza swoje biegi jako priorytetowe: o slot konta walczą z limitem priorytetu."""
+    oczekujace: queue.Queue = queue.Queue()
+    for zadanie in zadania:
+        oczekujace.put(zadanie)
+    wyniki: dict = {}
+
+    def praca():
+        _klasa_biegu.priorytet = True
+        while True:
+            try:
+                nazwa, funkcja = oczekujace.get_nowait()
+            except queue.Empty:
+                return
+            try:
+                wyniki[nazwa] = funkcja()
+            except Exception as blad:  # noqa: BLE001 — kazdy blad ma wrocic kontraktem
+                wyniki[nazwa] = {"ok": False, "kod": "blad_silnika", "opis": str(blad)[:300]}
+
+    watki = [threading.Thread(target=praca, daemon=True) for _ in range(max(1, min(ile, len(zadania))))]
+    for w in watki:
+        w.start()
+    for w in watki:
+        w.join()
+    return wyniki
+
+
 def bieg_drugi(dane: dict, z, limit_s: float, profil: str = "") -> dict:
     tekst = zbuduj_polecenie(dane, "metodyka", z, sekcja_zakresu=pakiety.polecenie_drugiego_przebiegu(z))
     return bieg_z_rotacja(dane, profil, tryb="metodyka", limit_s=limit_s, z=z, tekst=tekst,
@@ -1169,30 +1253,22 @@ def _sekcja_czesci(z, nazwa: str, elementy: tuple) -> list:
 
 
 def uruchom_priorytet(dane: dict, z) -> dict:
-    """Pakiet priorytetowy: części wyniku (pakiety.CZESCI_PRIORYTETU) i drugi przebieg
-    liczone naraz, każda na najmniej zajętym koncie z rotacji."""
+    """Pakiet priorytetowy: części wyniku (pakiety.CZESCI_PRIORYTETU) i drugi przebieg liczone
+    naraz, tyle równolegle, ile wolnych slotów kont dopuszcza pula (zwykłe analizy zachowują rezerwę)."""
     start = time.time()
     czesci = pakiety.podzial_priorytetu(z)
-    uzyte: list = []
-    watki = {}
-
-    def konto() -> str:
-        profil = profil_zastepczy(set(uzyte)) or nastepny_profil()
-        uzyte.append(profil)
-        return profil
-
+    zadania = []
     for nazwa, elementy in czesci:
         tekst = zbuduj_polecenie(dane, "metodyka", z, sekcja_zakresu=_sekcja_czesci(z, nazwa, elementy))
-        watki[nazwa] = _Watek(bieg_z_rotacja, dane, konto(), tryb="metodyka", limit_s=LIMIT_PRIORYTET_S, z=z,
-                              tekst=tekst, z_pismem="pismo" in elementy, etykieta=f"priorytet-{nazwa}")
+        zadania.append((nazwa, lambda t=tekst, e=elementy, n=nazwa: bieg_z_rotacja(
+            dane, "", tryb="metodyka", limit_s=LIMIT_PRIORYTET_S, z=z, tekst=t,
+            z_pismem="pismo" in e, etykieta=f"priorytet-{n}")))
     if z.drugi_przebieg:
-        watki["drugi"] = _Watek(bieg_drugi, dane, z, LIMIT_PRIORYTET_S, konto())
-    for w in watki.values():
-        w.start()
-    for w in watki.values():
-        w.join()
-    czasy = {n: w.wynik.get("czas_ms") for n, w in watki.items()}
-    glowny = watki["ustalenia"].wynik
+        zadania.append(("drugi", lambda: bieg_drugi(dane, z, LIMIT_PRIORYTET_S)))
+    rownolegle = min(len(zadania), pula.limit_priorytetu())
+    wyniki = _wykonaj_czesci(zadania, rownolegle)
+    czasy = {n: w.get("czas_ms") for n, w in wyniki.items()}
+    glowny = wyniki["ustalenia"]
     if not glowny.get("ok"):
         print("ekancelaria-silnik priorytet_ustalenia_nieudane sprawa=%s kod=%s — bieg zwykly" % (
             dane.get("sprawa_id"), glowny.get("kod")), flush=True)
@@ -1203,7 +1279,7 @@ def uruchom_priorytet(dane: dict, z) -> dict:
     znane = {pakiety._klucz(r.get("signature")) for r in wynik.get("rulings") or [] if isinstance(r, dict)}
     mapy = []
     for nazwa, elementy in czesci[1:]:
-        czesc = watki[nazwa].wynik
+        czesc = wyniki[nazwa]
         if not czesc.get("ok"):
             continue
         dodatek = czesc["wynik"]
@@ -1217,15 +1293,15 @@ def uruchom_priorytet(dane: dict, z) -> dict:
                 wynik.setdefault("rulings", []).append(r)
     if mapy:
         wynik["mapa_sprawy"] = pakiety.scal_mapy(*mapy)
-    drugi = watki.get("drugi")
+    drugi = wyniki.get("drugi")
     meta = dict(wynik.get("_meta") or {})
     if drugi is not None:
-        meta["drugi_przebieg"] = "ok" if drugi.wynik.get("ok") else drugi.wynik.get("kod")
-        if drugi.wynik.get("ok"):
-            wynik = pakiety.scal_przebiegi(wynik, drugi.wynik["wynik"])
-    meta["priorytet"] = {"tryb": "rownolegly", "czesci_ms": czasy,
-                         "konta": sorted({os.path.basename(p) for p in uzyte}),
-                         "nieudane": [n for n, w in watki.items() if not w.wynik.get("ok")]}
+        meta["drugi_przebieg"] = "ok" if drugi.get("ok") else drugi.get("kod")
+        if drugi.get("ok"):
+            wynik = pakiety.scal_przebiegi(wynik, drugi["wynik"])
+    meta["priorytet"] = {"tryb": "rownolegly", "czesci_ms": czasy, "rownolegle": rownolegle,
+                         "konta": sorted({os.path.basename(w["profil"]) for w in wyniki.values() if w.get("profil")}),
+                         "nieudane": [n for n, w in wyniki.items() if not w.get("ok")]}
     wynik["_meta"] = meta
     return {**glowny, "ok": True, "wynik": wynik, "czas_ms": int((time.time() - start) * 1000)}
 
@@ -1435,12 +1511,15 @@ def uruchom_asystenta(dane: dict) -> dict:
             polecenie, cwd=KATALOG_PRACY, env=srodowisko,
             capture_output=True, text=True, timeout=ASYSTENT_LIMIT_CZASU_S)
     except subprocess.TimeoutExpired:
+        zuzycie.bieg(os.path.basename(profil), "przerwany", ASYSTENT_LIMIT_CZASU_S, "asystent", tryb)
         return {"ok": False, "kod": "przekroczony_czas",
                 "czas_ms": ASYSTENT_LIMIT_CZASU_S * 1000}
     czas_ms = int((time.time() - start) * 1000)
     surowe = (proces.stdout or "") + (proces.stderr or "")
 
     odmowa = _odmowa(proces, surowe)
+    zuzycie.bieg(os.path.basename(profil), odmowa or ("blad" if proces.returncode != 0 else "ok"),
+                 czas_ms / 1000, "asystent", tryb)
     if odmowa == "limit":
         oznacz_limit(profil, surowe)
     elif odmowa == "konto":
@@ -1548,18 +1627,22 @@ def uruchom_lexarena(dane: dict) -> dict:
         except RuntimeError as blad:
             return {"ok": False, "kod": "brak_piaskownicy", "opis": str(blad)[:200]}
         start = time.time()
-        _zajmij(profil, 1)
+        # Slot konta jak w biegu analizy (zwykły bieg nie czeka) i pomiar zużycia konta.
+        miejsce = pula.zajmij(False, profil, CZEKANIE_SLOTU_S)
         try:
             proces = subprocess.run(
                 polecenie, cwd=KATALOG_PRACY, env=srodowisko_cli(profil, KATALOG_DANYCH),
                 capture_output=True, text=True, timeout=limit_s)
         except subprocess.TimeoutExpired:
+            zuzycie.bieg(os.path.basename(profil), "przerwany", limit_s, "lexarena", tryb)
             return {"ok": False, "kod": "przekroczony_czas", "czas_ms": limit_s * 1000}
         finally:
-            _zajmij(profil, -1)
+            miejsce.zwolnij()
         czas_ms = int((time.time() - start) * 1000)
         surowe = (proces.stdout or "") + (proces.stderr or "")
         odmowa = _odmowa(proces, surowe)
+        zuzycie.bieg(os.path.basename(profil), odmowa or ("blad" if proces.returncode != 0 else "ok"),
+                     czas_ms / 1000, "lexarena", tryb)
         if odmowa == "limit":
             oznacz_limit(profil, surowe)
         elif odmowa == "konto":
@@ -1722,6 +1805,7 @@ class Obsluga(BaseHTTPRequestHandler):
             "ok": True, "usluga": "ekancelaria-silnik-cli", "profil": PROFIL,
             "limit_rownoleglych": LIMIT_ROWNOLEGLYCH, "licznik": stan,
             "kolejka": _bramka.stan(), "tryb_priorytetu": TRYB_PRIORYTETU,
+            "sloty": pula.stan(),
             "wtyczka": WTYCZKA if os.path.isdir(WTYCZKA) else None,
             "profile": stan_profili(),
         })
@@ -1855,6 +1939,7 @@ def main():
     # Wyniki, przebiegi i sprawy CRS zawieraja dane klientow: tylko konto uslugi (BEZ-2).
     os.umask(0o077)
     os.makedirs(KATALOG_PRACY, exist_ok=True)
+    print("ekancelaria-silnik zuzycie_wczytane zdarzen=%d" % zuzycie.wczytaj(), flush=True)
     serwer = ThreadingHTTPServer((ADRES, PORT), Obsluga)
     print(f"silnik e-kancelaria: nasluch {ADRES}:{PORT}, profil {PROFIL}", flush=True)
     serwer.serve_forever()

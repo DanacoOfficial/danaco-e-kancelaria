@@ -5,7 +5,7 @@ import { useParams, useSearchParams } from "next/navigation";
 import { Loader2, Download } from "lucide-react";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
-import { KATEGORIE_ZAMOWIEN, WORKER_URL } from "@/lib/produkty";
+import { KATEGORIE_LEXARENY, WORKER_URL } from "@/lib/produkty";
 
 interface Dostep {
   pakiet: string;
@@ -171,7 +171,7 @@ function Dostep() {
                     Rodzaj sprawy
                     <select value={kategoria} onChange={(e) => setKategoria(e.target.value)} className="mt-1 w-full rounded-xl border border-[var(--color-border-default)] p-3 text-sm">
                       <option value="">Wybierz…</option>
-                      {KATEGORIE_ZAMOWIEN.map((k) => <option key={k.id} value={k.id}>{k.etykieta}</option>)}
+                      {KATEGORIE_LEXARENY.map((k) => <option key={k.id} value={k.id}>{k.etykieta}</option>)}
                     </select>
                   </label>
                   <label className="block text-sm font-medium">

@@ -27,6 +27,9 @@ export const KATEGORIE_ZAMOWIEN = categories
   .filter((k) => KATEGORIE_WORKERA.includes(k.id))
   .map((k) => ({ id: k.id, etykieta: k.label }));
 
+/** LexArena nie obsługuje spraw karnych (FAQ strony), więc lista rodzajów sprawy ich nie zawiera. */
+export const KATEGORIE_LEXARENY = KATEGORIE_ZAMOWIEN.filter((k) => k.id !== "podejrzany");
+
 export interface OfertaProduktu {
   id: string;
   nazwa: string;

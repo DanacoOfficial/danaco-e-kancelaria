@@ -1,5 +1,5 @@
 # POLITYKA COOKIES PLATFORMY e-kancelaria.app
-Obowiązuje od: 07.10.2026 r.
+Obowiązuje od: 08.10.2026 r.
 
 ## § 1. Postanowienia ogólne
 
@@ -59,8 +59,9 @@ Obowiązuje od: 07.10.2026 r.
 1. Cookies funkcjonalne, analityczne, statystyczne lub marketingowe mogą być stosowane wyłącznie w zakresie zgodnym z obowiązującymi przepisami prawa.
 2. Jeżeli przepisy prawa wymagają uzyskania zgody na stosowanie danej kategorii cookies, Operator korzysta z takich plików dopiero po uzyskaniu zgody użytkownika.
 3. Brak wyrażenia zgody na cookies inne niż niezbędne nie powinien uniemożliwiać korzystania z podstawowych funkcji Platformy, z zastrzeżeniem że niektóre funkcje dodatkowe mogą działać w sposób ograniczony.
-4. Użytkownik może w każdej chwili zmienić swoje preferencje dotyczące cookies, w szczególności za pomocą paska zgody wyświetlanego na Platformie (wybór zapisywany jest w pliku `cookie_consent` na 12 miesięcy) albo za pomocą ustawień przeglądarki internetowej.
+4. Użytkownik może w każdej chwili zmienić swoje preferencje dotyczące cookies, w szczególności za pomocą paska zgody wyświetlanego na Platformie (wybór zapisywany jest w pliku `cookie_consent` na 12 miesięcy; pasek wyświetla się ponownie po wybraniu przycisku „Ustawienia cookies” w stopce Platformy) albo za pomocą ustawień przeglądarki internetowej.
 5. Po wyrażeniu zgody na cookies analityczne Platforma zapisuje własne zdarzenia statystyczne formularza zgłoszenia w bazie Operatora w Cloudflare, bez adresu e-mail i treści zgłoszenia, z losowym identyfikatorem w pamięci sesji przeglądarki (sessionStorage), usuwanym po zamknięciu karty.
+6. Po wyrażeniu zgody na cookies analityczne Platforma mierzy ponadto czas, przez który podstrona była widoczna w oknie przeglądarki, stopień jej przewinięcia i przedział szerokości okna. Pomiar nie używa plików cookies, localStorage ani sessionStorage, nie nadaje identyfikatorów łączących kolejne odsłony, pomija podstrony prywatne oraz przeglądarki wysyłające sygnał Global Privacy Control albo Do Not Track, a jego dane są przechowywane 12 miesięcy. Szczegóły opisuje Polityka prywatności (§ 13 ust. 10).
 
 ## § 7. Narzędzia podmiotów trzecich
 
@@ -87,7 +88,7 @@ Obowiązuje od: 07.10.2026 r.
 
 1. Okres przechowywania cookies zależy od ich rodzaju oraz celu, dla którego są wykorzystywane.
 2. Cookies sesyjne są co do zasady usuwane po zakończeniu sesji przeglądarki.
-3. Cookies trwałe pozostają na urządzeniu użytkownika przez okres wskazany w parametrach danego pliku albo do momentu ich usunięcia przez użytkownika.
+3. Cookies trwałe pozostają na urządzeniu użytkownika przez okres wskazany w parametrach danego pliku albo do momentu ich usunięcia przez użytkownika. Plik `cookie_consent` zapamiętujący wybór w pasku zgody jest przechowywany 12 miesięcy.
 4. Szczegółowy okres przechowywania poszczególnych cookies może wynikać z konfiguracji technicznej Platformy albo z polityk dostawców zewnętrznych narzędzi.
 
 ## § 10. Dane osobowe a cookies

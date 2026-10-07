@@ -16,7 +16,40 @@ const DOZWOLONE = new Set([
   // miejsca decyzyjne poza kreatorem
   "hero_cta_primary_clicked", "hero_cta_demo_clicked", "cennik_cta",
   "szukaj_otwarte", "asystent_zapytany",
+  // pomiar czasu na stronie (public/_o.js, tylko po zgodzie na cookies analityczne)
+  "strona_czas",
 ]);
+
+const SZEROKOSCI_OKNA = new Set(["<480", "480-767", "768-1023", "1024-1439", "1440+"]);
+const NAZWA_UTM = /^[A-Za-z0-9_.+ -]{1,40}$/;
+const DOMENA = /^[a-z0-9.-]{1,80}$/i;
+const SCIEZKA = /^\/[A-Za-z0-9_\-./:%~]{0,119}$/;
+
+function liczba(wartosc: unknown, maks: number): number | null {
+  return typeof wartosc === "number" && Number.isFinite(wartosc) ? Math.max(0, Math.min(maks, Math.round(wartosc))) : null;
+}
+
+/** Pola pomiaru czasu na stronie z białej listy; ścieżka bez parametrów i fragmentu. Brak obowiązkowych pól = null. */
+export function propsPomiaruCzasu(surowe: unknown): Record<string, unknown> | null {
+  if (!surowe || typeof surowe !== "object") return null;
+  const p = surowe as Record<string, unknown>;
+  const sciezka = typeof p.p === "string" ? p.p : "";
+  const czas = liczba(p.t, 14400);
+  const przewiniecie = liczba(p.s, 100);
+  if (!SCIEZKA.test(sciezka) || czas === null || czas < 1 || przewiniecie === null) return null;
+  const wynik: Record<string, unknown> = { p: sciezka, t: czas, s: przewiniecie };
+  if (typeof p.o === "string" && SZEROKOSCI_OKNA.has(p.o)) wynik.o = p.o;
+  if (typeof p.r === "string" && DOMENA.test(p.r)) wynik.r = p.r;
+  if (p.u && typeof p.u === "object") {
+    const utm: Record<string, string> = {};
+    for (const nazwa of ["utm_source", "utm_medium", "utm_campaign"]) {
+      const wartosc = (p.u as Record<string, unknown>)[nazwa];
+      if (typeof wartosc === "string" && NAZWA_UTM.test(wartosc)) utm[nazwa] = wartosc;
+    }
+    if (Object.keys(utm).length) wynik.u = utm;
+  }
+  return wynik;
+}
 
 export async function handleTrack(request: Request, env: Env): Promise<Response> {
   try {
@@ -25,10 +58,16 @@ export async function handleTrack(request: Request, env: Env): Promise<Response>
     const body = await request.json() as { event?: string; sid?: string; props?: Record<string, unknown> };
     const event = (body.event || "").slice(0, 40);
     if (!DOZWOLONE.has(event)) return json({ ok: false, kod: "nieznane_zdarzenie" }, 400);
-    const sid = typeof body.sid === "string" ? body.sid.slice(0, 64) : null;
+    let sid = typeof body.sid === "string" ? body.sid.slice(0, 64) : null;
     // Props bez PII — sanityzacja po stronie klienta, tu twardy limit rozmiaru.
     let props: string | null = null;
-    if (body.props && typeof body.props === "object") {
+    if (event === "strona_czas") {
+      // Pomiar czasu nie łączy odsłon: bez identyfikatora sesji, pola tylko z białej listy.
+      const pomiar = propsPomiaruCzasu(body.props);
+      if (!pomiar) return json({ ok: false, kod: "nieprawidlowe_dane" }, 400);
+      sid = null;
+      props = JSON.stringify(pomiar);
+    } else if (body.props && typeof body.props === "object") {
       props = JSON.stringify(body.props).slice(0, 1000);
     }
     await env.DB.prepare(

@@ -47,6 +47,7 @@ if printf '%s\n' "${zmienione[@]}" | grep -q '^/etc/caddy/'; then
   sudo systemctl reload danaco-caddy
 fi
 sudo systemctl enable --now ekancelaria-licznik-googlebota.timer >/dev/null
+sudo systemctl enable --now ekancelaria-retencja.timer >/dev/null
 sudo systemctl enable --now ekancelaria-alarm.timer >/dev/null
 if printf '%s\n' "${zmienione[@]}" | grep -qx "$ALARM"; then
   echo

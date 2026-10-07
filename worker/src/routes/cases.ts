@@ -227,6 +227,11 @@ export async function handleGetCase(sessionId: string, env: Env, request?: Reque
       return json({ status: "error", error: komunikatBledu(row.result) });
     }
 
+    // Treść sprawy usuwa retencja po 30 dniach od dostarczenia; strona wyniku pokazuje ten komunikat zamiast czekać.
+    if (row.status === "completed" && !row.result) {
+      return json({ status: "error", error: "Wynik tej sprawy został usunięty po upływie okresu przechowywania (30 dni od dostarczenia). Zamów analizę ponownie albo napisz na support@e-kancelaria.app." });
+    }
+
     return json({ status: row.status });
   } catch (err) {
     await bladDziennika(env, "sprawa_odczyt", err, { sprawa: sessionId });

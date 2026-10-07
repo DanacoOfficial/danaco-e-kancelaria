@@ -1,0 +1,11 @@
+[Unit]
+Description=e-kancelaria.app — retencja danych raz na dobę (03:10 UTC) · Danaco Core CRS
+
+[Timer]
+OnCalendar=*-*-* 03:10:00 UTC
+Persistent=true
+RandomizedDelaySec=5min
+AccuracySec=1min
+
+[Install]
+WantedBy=timers.target

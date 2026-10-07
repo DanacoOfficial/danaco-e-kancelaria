@@ -1,0 +1,174 @@
+#!/usr/bin/env python3
+"""Retencja danych e-kancelaria.app na serwerze (RODO), zgodnie z Polityką prywatności § 9 ust. 2.
+
+Usuwa po upływie okresu: wyniki, przebiegi i katalogi spraw silnika, transkrypty CLI, pliki PDF
+oraz rotowane dzienniki dostępu Caddy. Bez argumentów działa w trybie próbnym i niczego nie kasuje;
+usuwanie wymaga --wykonaj. Kod wyjścia 0 = bez błędów, 1 = błąd co najmniej jednego wpisu.
+"""
+import argparse
+import fnmatch
+import json
+import os
+import shutil
+import sys
+import time
+from dataclasses import dataclass
+
+DZIEN = 86400
+DNI_TRESC = 30
+DNI_DZIENNIKI = 90
+
+
+@dataclass
+class Cel:
+    nazwa: str
+    korzen: str
+    rodzaj: str  # pliki | katalogi | drzewo | dzienniki
+    dni: int
+    wzorzec: str = "*"
+
+
+def cele_domyslne(dni_tresc: int = DNI_TRESC, dni_dzienniki: int = DNI_DZIENNIKI, fs: str = "/") -> list:
+    """Cele retencji; fs pozwala wskazać inny korzeń systemu plików (testy)."""
+    def sc(p):
+        return os.path.join(fs, p.lstrip("/"))
+
+    silnik = sc("/var/lib/ekancelaria-silnik")
+    cele = [
+        Cel("wyniki_silnika", f"{silnik}/wyniki", "pliki", dni_tresc),
+        Cel("przebiegi_silnika", f"{silnik}/przebiegi", "pliki", dni_tresc),
+        Cel("sprawy_crs", f"{silnik}/crs/sprawy", "katalogi", dni_tresc),
+        Cel("dokumenty_pdf", sc("/var/lib/ekancelaria/dokumenty-pdf"), "pliki", dni_tresc),
+        Cel("dziennik_caddy", sc("/danaco-services/logs/e-kancelaria-app/production/caddy"), "dzienniki",
+            dni_dzienniki, "e-kancelaria.access-*.log*"),
+    ]
+    # Transkrypty sesji CLI leżą w profilach kont (katalog z plikiem oauth-token); sam token i ustawienia zostają.
+    try:
+        profile = sorted(os.listdir(silnik))
+    except OSError:
+        profile = []
+    for profil in profile:
+        katalog = os.path.join(silnik, profil)
+        if os.path.isfile(os.path.join(katalog, "oauth-token")) and os.path.isdir(os.path.join(katalog, "projects")):
+            cele.append(Cel(f"transkrypty_cli:{profil}", os.path.join(katalog, "projects"), "drzewo", dni_tresc))
+    return cele
+
+
+def wiek_wpisu(sciezka: str) -> float:
+    """Czas ostatniej zmiany: pliku albo najnowszego pliku w katalogu (katalog roboczy sprawy zmienia się w trakcie biegu)."""
+    najnowszy = os.lstat(sciezka).st_mtime
+    if os.path.isdir(sciezka) and not os.path.islink(sciezka):
+        for katalog, podkatalogi, pliki in os.walk(sciezka):
+            for nazwa in podkatalogi + pliki:
+                try:
+                    najnowszy = max(najnowszy, os.lstat(os.path.join(katalog, nazwa)).st_mtime)
+                except FileNotFoundError:
+                    continue
+    return najnowszy
+
+
+def rozmiar(sciezka: str) -> int:
+    if os.path.isfile(sciezka) or os.path.islink(sciezka):
+        return os.lstat(sciezka).st_size
+    suma = 0
+    for katalog, _, pliki in os.walk(sciezka):
+        for nazwa in pliki:
+            try:
+                suma += os.lstat(os.path.join(katalog, nazwa)).st_size
+            except FileNotFoundError:
+                continue
+    return suma
+
+
+def wygasle_wpisy(cel: Cel, teraz: float) -> list:
+    """Wpisy celu starsze niż okres; dowiązania symboliczne są pomijane, nigdy nie podążamy za nimi."""
+    prog = teraz - cel.dni * DZIEN
+    wynik = []
+    if not os.path.isdir(cel.korzen) or os.path.islink(cel.korzen):
+        return wynik
+    if cel.rodzaj == "drzewo":
+        for katalog, podkatalogi, pliki in os.walk(cel.korzen):
+            podkatalogi[:] = [d for d in podkatalogi if not os.path.islink(os.path.join(katalog, d))]
+            for nazwa in pliki:
+                sciezka = os.path.join(katalog, nazwa)
+                if not os.path.islink(sciezka) and wiek_wpisu(sciezka) < prog:
+                    wynik.append(sciezka)
+        return wynik
+    for wpis in sorted(os.scandir(cel.korzen), key=lambda w: w.name):
+        if wpis.is_symlink() or not fnmatch.fnmatch(wpis.name, cel.wzorzec):
+            continue
+        if cel.rodzaj == "katalogi" and not wpis.is_dir(follow_symlinks=False):
+            continue
+        if cel.rodzaj in ("pliki", "dzienniki") and not wpis.is_file(follow_symlinks=False):
+            continue
+        if wiek_wpisu(wpis.path) < prog:
+            wynik.append(wpis.path)
+    return wynik
+
+
+def usun_puste_katalogi(korzen: str) -> int:
+    usuniete = 0
+    for katalog, _, _ in os.walk(korzen, topdown=False):
+        if katalog != korzen and not os.path.islink(katalog) and not os.listdir(katalog):
+            os.rmdir(katalog)
+            usuniete += 1
+    return usuniete
+
+
+def przetworz(cel: Cel, teraz: float, wykonaj: bool) -> dict:
+    try:
+        wpisy = wygasle_wpisy(cel, teraz)
+    except OSError as blad:
+        return {"cel": cel.nazwa, "kandydaci": 0, "usuniete": 0, "bajty": 0, "wpisy": [],
+                "bledy": [f"{cel.korzen}: {blad.strerror or blad}"]}
+    wynik = {"cel": cel.nazwa, "kandydaci": len(wpisy), "usuniete": 0, "bajty": 0, "bledy": [], "wpisy": [os.path.basename(w) for w in wpisy]}
+    for sciezka in wpisy:
+        try:
+            bajty = rozmiar(sciezka)
+            if wykonaj:
+                shutil.rmtree(sciezka) if os.path.isdir(sciezka) else os.remove(sciezka)
+                wynik["usuniete"] += 1
+            wynik["bajty"] += bajty
+        except FileNotFoundError:
+            continue
+        except OSError as blad:
+            wynik["bledy"].append(f"{os.path.basename(sciezka)}: {blad.strerror or blad}")
+    if wykonaj and cel.rodzaj == "drzewo" and os.path.isdir(cel.korzen):
+        usun_puste_katalogi(cel.korzen)
+    return wynik
+
+
+def uruchom(cele: list, wykonaj: bool, teraz: float = None) -> list:
+    teraz = time.time() if teraz is None else teraz
+    return [przetworz(cel, teraz, wykonaj) for cel in cele]
+
+
+def main(argv=None) -> int:
+    p = argparse.ArgumentParser(description="Retencja danych e-kancelaria.app (RODO)")
+    p.add_argument("--wykonaj", action="store_true", help="usuń wygasłe wpisy (bez tego: tryb próbny)")
+    p.add_argument("--dni", type=int, default=int(os.environ.get("RETENCJA_DNI", DNI_TRESC)), help="okres dla treści spraw")
+    p.add_argument("--dni-dzienniki", type=int, default=int(os.environ.get("RETENCJA_DNI_DZIENNIKI", DNI_DZIENNIKI)))
+    p.add_argument("--szczegoly", action="store_true", help="w trybie próbnym wypisz nazwy wpisów")
+    p.add_argument("--json", action="store_true", help="wynik jako JSON")
+    p.add_argument("--fs", default="/", help=argparse.SUPPRESS)
+    a = p.parse_args(argv)
+    if a.dni < 1 or a.dni_dzienniki < 1:
+        print("okres musi wynosić co najmniej 1 dzień", file=sys.stderr)
+        return 2
+    wyniki = uruchom(cele_domyslne(a.dni, a.dni_dzienniki, a.fs), a.wykonaj)
+    if a.json:
+        print(json.dumps({"tryb": "wykonaj" if a.wykonaj else "proba", "wyniki": wyniki}, ensure_ascii=False))
+    else:
+        print("tryb:", "WYKONAJ (usuwanie)" if a.wykonaj else "PRÓBA (nic nie jest usuwane)")
+        for w in wyniki:
+            print(f"[{w['cel']}] kandydaci={w['kandydaci']} usuniete={w['usuniete']} bajty={w['bajty']}")
+            if a.szczegoly and not a.wykonaj:
+                for nazwa in w["wpisy"]:
+                    print("   ", nazwa)
+            for blad in w["bledy"]:
+                print("   BŁĄD", blad, file=sys.stderr)
+    return 1 if any(w["bledy"] for w in wyniki) else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

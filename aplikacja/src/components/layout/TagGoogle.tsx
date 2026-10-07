@@ -53,9 +53,17 @@ gtag('consent', 'default', {
     });
   }
   if (zgodaZCiasteczka()) podnies();
+  function cofnij() {
+    gtag('consent', 'update', {
+      ad_storage: 'denied',
+      ad_user_data: 'denied',
+      ad_personalization: 'denied',
+      analytics_storage: 'denied'
+    });
+  }
   window.addEventListener('cookie-consent:change', function (e) {
     var v = e && e.detail && e.detail.value;
-    if (v === 'all' || v === 'analytics') podnies();
+    if (v === 'all' || v === 'analytics') podnies(); else cofnij();
   });
 })();
 `,

@@ -200,13 +200,13 @@ export default function ONasPage() {
                   className="text-base leading-relaxed"
                   style={{ color: "var(--color-text-secondary)" }}
                 >
-                  Wykorzystujemy autorską technologię Danaco Core LexAI — silnik analityczny opracowany specjalnie pod polskie prawo, oparty na aktualnych przepisach Kodeksu cywilnego, Kodeksu postępowania cywilnego, Kodeksu pracy i orzecznictwie Sądu Najwyższego. System nie jest prostym czatem — to strukturyzowane narzędzie diagnostyczne, które przeprowadza trójprzebiegową analizę i generuje kompletny raport z rekomendacjami oraz gotowym pismem procesowym.
+                  Wykorzystujemy autorską technologię Danaco Core LexAI — silnik analityczny opracowany specjalnie pod polskie prawo, oparty na aktualnych przepisach Kodeksu cywilnego, Kodeksu postępowania cywilnego, Kodeksu pracy i orzecznictwie Sądu Najwyższego. System nie jest prostym czatem — to strukturyzowany potok analizy, który prowadzi sprawę etapami i generuje raport z rekomendacjami oraz, w pakietach obejmujących pismo, projekt pisma procesowego.
                 </p>
                 <p
                   className="text-base leading-relaxed"
                   style={{ color: "var(--color-text-secondary)" }}
                 >
-                  Nie zastępujemy adwokata w trudnych sporach sądowych. Dajemy Ci coś innego: pierwszy krok — analizę sytuacji, identyfikację terminów procesowych, konkretne rekomendacje i gotowe pismo do złożenia lub przedłożenia adwokatowi do weryfikacji. W 15 minut. Za 149–549 zł.
+                  Nie zastępujemy adwokata w trudnych sporach sądowych. Dajemy Ci coś innego: pierwszy krok — analizę sytuacji, identyfikację terminów procesowych, konkretne rekomendacje i — w pakietach z pismem — projekt pisma do sprawdzenia, złożenia lub przedłożenia adwokatowi do weryfikacji. W 15 minut. Za 149–549 zł.
                 </p>
               </div>
             </div>
@@ -330,13 +330,13 @@ export default function ONasPage() {
                 {[
                   {
                     Icon: Zap,
-                    title: "7 warstw diagnostycznych",
-                    desc: "Każda sprawa analizowana w 7 warstwach: fakty, terminy, podstawy prawne, orzecznictwo, strategia, ryzyka, rekomendacje.",
+                    title: "Analiza etapami",
+                    desc: "Każda sprawa przechodzi etapy: ustalenie stanu faktycznego, dobór podstaw prawnych i orzecznictwa, strategia oraz — w pakietach z pismem — projekt pisma.",
                   },
                   {
                     Icon: Scale,
-                    title: "Trójprzebiegowa analiza",
-                    desc: "System przeprowadza 3 niezależne przebiegi analizy każdej sprawy — żaden istotny element nie zostaje pominięty.",
+                    title: "Kontrola jakości wyniku",
+                    desc: "Wynik przechodzi automatyczną kontrolę, m.in. sprawdzenie, czy powołane przepisy i orzeczenia znajdują się w bazie Danaco LEX.",
                   },
                   {
                     Icon: Shield,

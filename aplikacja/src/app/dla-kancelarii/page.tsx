@@ -13,6 +13,7 @@ import {
   ArrowRight,
   Check,
 } from "lucide-react";
+import BreadcrumbJsonLd from "@/components/seo/BreadcrumbJsonLd";
 
 export const metadata: Metadata = {
   title: "Dla kancelarii prawnych — Danaco Core",
@@ -93,6 +94,7 @@ const plans = [
 export default function DlaKancelariiPage() {
   return (
     <>
+      <BreadcrumbJsonLd elementy={[{ name: "Dla kancelarii", url: "/dla-kancelarii" }]} />
       <Navbar />
       <main id="main-content">
 

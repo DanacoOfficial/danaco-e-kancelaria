@@ -31,6 +31,7 @@ import {
   FileCheck,
   AlertCircle,
 } from "lucide-react";
+import BreadcrumbJsonLd from "@/components/seo/BreadcrumbJsonLd";
 
 /* ─── DATA ─────────────────────────────────────────────────────────────── */
 
@@ -271,6 +272,7 @@ export default function HowItWorksPage() {
 
   return (
     <>
+      <BreadcrumbJsonLd elementy={[{ name: "Jak to działa", url: "/jak-to-dziala" }]} />
       <Navbar />
       <main id="main-content">
 

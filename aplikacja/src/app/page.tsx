@@ -12,6 +12,7 @@ import HeroSection from "@/components/landing/HeroSection";
 import HowItWorks from "@/components/landing/HowItWorks";
 import HomeSzukaj from "@/components/landing/HomeSzukaj";
 import PrzepisyWSprawach from "@/components/seo/PrzepisyWSprawach";
+import WazneStrony from "@/components/landing/WazneStrony";
 
 // Below the fold — lazy loaded
 const WhatYouGet    = dynamic(() => import("@/components/landing/WhatYouGet"));
@@ -81,6 +82,7 @@ export default function HomePage() {
         <SecuritySection />
         <LocalSeoLinks />
         <PrzepisyWSprawach className="py-16 lg:py-20" />
+        <WazneStrony />
         <FAQSection />
         <FinalCTA />
       </main>

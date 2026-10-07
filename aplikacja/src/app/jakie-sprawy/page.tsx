@@ -10,6 +10,7 @@ import {
   ArrowRight,
   CheckCircle2,
 } from "lucide-react";
+import BreadcrumbJsonLd from "@/components/seo/BreadcrumbJsonLd";
 
 /* ─── METADATA ──────────────────────────────────────────────────────────── */
 
@@ -156,6 +157,7 @@ const packages = [
 export default function JakieSpragyPage() {
   return (
     <>
+      <BreadcrumbJsonLd elementy={[{ name: "Jakie sprawy", url: "/jakie-sprawy" }]} />
       <Navbar />
       <main id="main-content" tabIndex={-1}>
         {/* ─── SECTION 1: HERO ──────────────────────────────────────────── */}

@@ -26,6 +26,7 @@ import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import FaqAccordion from "@/components/ui/FaqAccordion";
 import PrzepisyWSprawach from "@/components/seo/PrzepisyWSprawach";
+import BreadcrumbJsonLd from "@/components/seo/BreadcrumbJsonLd";
 
 /* ─── METADATA ──────────────────────────────────────────────────────────── */
 
@@ -302,6 +303,7 @@ export default function PoradyPage() {
 
   return (
     <>
+      <BreadcrumbJsonLd elementy={[{ name: "Porady prawne", url: "/porady" }]} />
       <Navbar />
       <main id="main-content">
 

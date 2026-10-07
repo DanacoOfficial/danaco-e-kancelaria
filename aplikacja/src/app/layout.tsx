@@ -8,9 +8,10 @@ import ErrorBoundary from "@/components/ui/ErrorBoundary";
 import OdroczoneWidzety from "@/components/layout/OdroczoneWidzety";
 import TagGoogle from "@/components/layout/TagGoogle";
 import { SKRYPT_ZNACZNIKA_ZGODY } from "@/lib/zgoda-cookies";
+import { ID_GOOGLE_ADS } from "@/lib/google-ads";
+import { danePowiazanMarki } from "@/lib/marka";
 
 const GA_ID = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID;
-const GOOGLE_ADS_ID = process.env.NEXT_PUBLIC_GOOGLE_ADS_ID;
 const CF_ANALYTICS_TOKEN = process.env.NEXT_PUBLIC_CF_ANALYTICS_TOKEN;
 const POSTHOG_KEY = process.env.NEXT_PUBLIC_POSTHOG_KEY;
 const POSTHOG_HOST = process.env.NEXT_PUBLIC_POSTHOG_HOST;
@@ -122,6 +123,7 @@ const organizationSchema = {
     opens: "00:00",
     closes: "23:59",
   },
+  ...danePowiazanMarki(),
 };
 
 const websiteSchema = {
@@ -165,7 +167,7 @@ export default function RootLayout({
         <a href="#main-content" className="skip-to-content">
           Przejdź do treści
         </a>
-        {GOOGLE_ADS_ID && <TagGoogle id={GOOGLE_ADS_ID} />}
+        <TagGoogle id={ID_GOOGLE_ADS} />
         {(GA_ID || POSTHOG_KEY) && (
           <AnalyticsGate
             gaId={GA_ID}

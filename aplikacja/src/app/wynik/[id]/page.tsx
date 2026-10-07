@@ -13,6 +13,8 @@ import RulingsTable from "@/components/result/RulingsTable";
 import MapaSprawy from "@/components/result/MapaSprawy";
 import type { AnalysisResult, Pismo } from "@/types";
 import Przycisk from "@/components/ui/Przycisk";
+import { przekazStanSprawy } from "@/lib/google-ads";
+import { trackFunnel } from "@/lib/analytics";
 
 const WORKER_URL = process.env.NEXT_PUBLIC_WORKER_URL || "https://api.e-kancelaria.app";
 const POLL_INTERVAL = 4000; // 4 sekundy przez pierwsze 2 minuty
@@ -355,6 +357,8 @@ export default function WynikPage() {
 
         const data: WorkerResponse = await res.json();
         if (anulowano) return;
+        przekazStanSprawy(sessionId, data.status);
+        if (data.status === "completed") trackFunnel("result_viewed", {});
 
         // Sukces — mamy wynik
         if (data.status === "completed" && data.result) {

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod/v4";
 import { kwotaZamowienia, nazwaZamowienia } from "@/lib/pricing";
+import { wyslijZdarzenieLejka } from "@/lib/lejek-serwer";
 
 export const runtime = "nodejs";
 
@@ -169,6 +170,10 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    // Bez await: pomiar nie opóźnia przejścia do kasy.
+    void wyslijZdarzenieLejka(
+      "checkout_session_created", caseId, { planId, kwotaZl: finalAmount / 100 }, request.headers.get("x-real-ip"),
+    );
     return NextResponse.json({ url: data.url });
   } catch (err) {
     console.error("Checkout error:", err instanceof Error ? err.message : String(err));

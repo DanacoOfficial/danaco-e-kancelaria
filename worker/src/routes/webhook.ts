@@ -12,6 +12,7 @@ import { alertOperatora } from "../lib/alert-operatora";
 import { planDozwolony, produktDokupienia, dodatkiZMetadanych, dozwoloneDodatki } from "../lib/oferta";
 import { przyjmijKonsultacje, PAKIET_KONSULTACJI } from "./zamowienia";
 import { sqlLicznikOplaconych } from "../lib/platnosc";
+import { zapiszZdarzenieLejka } from "../lib/lejek";
 
 const FRONTEND = "https://e-kancelaria.app";
 const SIGNUP_TTL_MS = 24 * 60 * 60 * 1000; // 24h
@@ -197,6 +198,10 @@ async function obsluzSesje(
     }
     return { odpowiedz: json({ ok: true, pominiete: true }), sprawaId: caseId };
   }
+
+  await zapiszZdarzenieLejka(env, "case_paid", caseId, {
+    plan: planId, kwotaZl: sesja.amount_total != null ? sesja.amount_total / 100 : null,
+  });
 
   const email = (sesja.customer_email || sesja.customer_details?.email || "").trim().toLowerCase();
   const newsletterOptIn = sesja.metadata?.newsletterOptIn === "true";

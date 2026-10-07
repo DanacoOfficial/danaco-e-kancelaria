@@ -2,6 +2,8 @@ import { Env } from "../index";
 import { authenticate, sha256Hex } from "../lib/auth";
 import { kluczePlikow, MAX_PLIKOW, MAX_ROZMIAR_LACZNIE, MAX_ROZMIAR_PLIKU } from "../lib/pliki";
 import { planDozwolony } from "../lib/oferta";
+import { zapiszZdarzenieLejka, zapiszZdarzenieRazNaSprawe } from "../lib/lejek";
+import { zPrzegladarkiKlienta } from "../lib/pochodzenie";
 
 const VALID_CATEGORIES = [
   "pismo-sad", "umowa-podpis", "sprawa-umowa", "rozwod", "windykacja",
@@ -136,6 +138,7 @@ export async function handleCreateCase(request: Request, env: Env): Promise<Resp
       ).bind(emailLc, ip || null, fp || null, id, now).run();
     }
 
+    await zapiszZdarzenieLejka(env, "case_created", id, { plan: body.plan || "basic", kategoria: body.category });
     return json({ caseId: id, accessToken });
   } catch (err) {
     console.error("handleCreateCase error:", err);
@@ -200,6 +203,11 @@ export async function handleGetCase(sessionId: string, env: Env, request?: Reque
         }
       }
 
+      // Tylko odczyt ze strony klienta (Origin): serwer witryny sklada z tego wyniku PDF zaraz
+      // po analizie, zanim ktokolwiek otworzy strone, i nie jest to wyswietlenie wyniku.
+      if (zPrzegladarkiKlienta(request)) {
+        await zapiszZdarzenieRazNaSprawe(env, "result_viewed", row.id as string, { plan: row.plan });
+      }
       return json({
         status: "completed",
         result: zaslonMeta(JSON.parse(row.result as string))

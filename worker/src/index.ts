@@ -10,6 +10,7 @@ import { handleMe, handleUserCases, handleUnsubscribeNewsletter, handlePublicUns
   handleProfilZapis, handleNewsletter, handleEksport, handleUsunKonto } from "./routes/users";
 import { handleZmienEmail } from "./routes/auth";
 import { sekretZgodny } from "./lib/auth";
+import { DOZWOLONE_POCHODZENIA } from "./lib/pochodzenie";
 import { handleStatystyki } from "./routes/internal";
 import { handleOmowienieLex, handleCzat } from "./routes/lex-omowienie";
 import { handleSprawy, handlePonow } from "./routes/sprawy";
@@ -48,10 +49,7 @@ export const CRON_CO_15_MIN = "*/15 * * * *";
 // uchodzi za zawieszone mimo potwierdzenia, zeby sprawa nie wisiala bez konca.
 const PROG_UFNOSCI_MOSTU_S = 3 * 60 * 60;
 
-const ALLOWED_ORIGINS = [
-  "https://e-kancelaria.app",
-  "https://www.e-kancelaria.app",
-];
+const ALLOWED_ORIGINS = DOZWOLONE_POCHODZENIA;
 
 /**
  * Ograniczenie liczby zadan na adres.

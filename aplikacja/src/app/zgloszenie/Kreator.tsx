@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, useEffect, Suspense } from "react";
+import { useState, useMemo, useEffect, useRef, Suspense } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { ArrowLeft, ArrowRight, Loader2, Shield, RotateCcw, Clock as ClockIcon } from "lucide-react";
@@ -276,26 +276,33 @@ function ZgloszeniePage() {
   };
 
   const [uploadWarning, setUploadWarning] = useState<string | null>(null);
+  const wyslanePliki = useRef(new Set<File>());
 
-  // Token dostepu sprawy idzie razem z plikiem: Worker w kolejnym wydaniu odrzuci
-  // wgranie bez tokenu, zeby sam identyfikator sprawy nie wystarczal do dolozenia pliku.
-  const uploadFilesInBackground = async (id: string, token?: string) => {
+  // Pliki idą przed przejściem do płatności: analiza startuje z webhooka płatności
+  // i bierze dokumenty zapisane przy sprawie. Wysłane wcześniej nie idą drugi raz.
+  const wyslijPliki = async (id: string): Promise<number> => {
+    let token: string | null = null;
+    try { token = sessionStorage.getItem(`lexai_token_${id}`); } catch { /* ignore */ }
     let failed = 0;
     for (const uf of files) {
+      if (wyslanePliki.current.has(uf.file)) continue;
       try {
         const fd = new FormData();
         fd.append("file", uf.file);
         fd.append("caseId", id);
+        if (uf.description) fd.append("opis", uf.description.slice(0, 300));
         if (token) fd.append("accessToken", token);
         const res = await fetch(`${WORKER_URL}/files`, { method: "POST", body: fd });
-        if (!res.ok) failed++;
+        if (res.ok) wyslanePliki.current.add(uf.file);
+        else failed++;
       } catch {
         failed++;
       }
     }
-    if (failed > 0) {
-      setUploadWarning(`Nie udało się przesłać ${failed} z ${files.length} plików. Pliki możesz dosłać kontaktując się z support@e-kancelaria.app.`);
-    }
+    setUploadWarning(failed > 0
+      ? `Nie udało się przesłać ${failed} z ${files.length} plików. Spróbuj ponownie albo usuń je z listy, aby kontynuować bez nich.`
+      : null);
+    return failed;
   };
 
   const saveCaseToWorker = async (): Promise<string | null> => {
@@ -330,7 +337,6 @@ function ZgloszeniePage() {
           sessionStorage.setItem(`lexai_token_${data.caseId}`, data.accessToken);
         } catch { /* ignore */ }
       }
-      if (files.length > 0) void uploadFilesInBackground(data.caseId, data.accessToken);
       return data.caseId;
     } catch (err) {
       const komunikat = err instanceof Error ? err.message : "Błąd zapisu. Spróbuj ponownie.";
@@ -357,6 +363,7 @@ function ZgloszeniePage() {
       if (isDemoPlan) {
         const id = await saveCaseToWorker();
         if (!id) return;
+        if (await wyslijPliki(id) > 0) return;
 
         const res = await fetch(`${WORKER_URL}/auth/request-link`, {
           method: "POST",
@@ -387,6 +394,7 @@ function ZgloszeniePage() {
       }
       const id = await saveCaseToWorker();
       if (!id) return;
+      if (await wyslijPliki(id) > 0) return;
 
       const res = await fetch("/api/stripe/checkout", {
         method: "POST",

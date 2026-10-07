@@ -66,6 +66,45 @@ export function templateWynikGotowy(email: string, link: string): { subject: str
   };
 }
 
+function bezHtml(t: string): string {
+  return t.replace(/[&<>"']/g, (z) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[z] as string);
+}
+
+export function templateAnalizaNieudana(email: string, numerSprawy: string): { subject: string; html: string } {
+  const numer = bezHtml(numerSprawy);
+  return {
+    subject: "Analiza Twojej sprawy nie została ukończona — e-kancelaria.app",
+    html: layout({
+      preheader: "Przepraszamy — analiza nie zakończyła się powodzeniem. Zobacz, co dalej.",
+      title: "Analiza nie została ukończona",
+      body: `<p>Mimo kilku prób nie udało nam się ukończyć analizy Twojej sprawy (numer <strong>${numer}</strong>). Bardzo przepraszamy.</p>
+<p><strong>Co dalej:</strong></p>
+<ul>
+<li>Odpisz na tę wiadomość albo napisz na <a href="mailto:support@e-kancelaria.app" style="color:${BRAND_PRIMARY};">support@e-kancelaria.app</a>, podając numer sprawy — ponownie uruchomimy analizę bez dodatkowych opłat.</li>
+<li>Jeśli wolisz zrezygnować, zwrócimy pełną kwotę na rachunek, z którego przyszła płatność.</li>
+</ul>
+<p>Jeśli w Twojej sprawie biegnie termin, nie czekaj na nas — skontaktuj się z adwokatem lub radcą prawnym.</p>`,
+      footerNote: `Otrzymujesz tę wiadomość, ponieważ złożono zamówienie analizy na adres ${bezHtml(email)}.`,
+    }),
+  };
+}
+
+export function templateAlertOperatora(caseId: string, powod: string, szczegoly: Record<string, string | number | null>): { subject: string; html: string } {
+  const wiersze = Object.entries(szczegoly)
+    .map(([k, v]) => `<tr><td style="padding:2px 12px 2px 0;color:${TEXT_MUTED};">${bezHtml(k)}</td><td>${bezHtml(String(v ?? "—"))}</td></tr>`)
+    .join("");
+  return {
+    subject: `[e-kancelaria] Analiza nieudana: ${caseId.slice(0, 8)}`,
+    html: layout({
+      title: "Analiza zakończona błędem",
+      body: `<p>Sprawa <strong>${bezHtml(caseId)}</strong> otrzymała status <code>error</code>. Klient dostał wiadomość z dalszymi krokami.</p>
+<p><strong>Powód:</strong> ${bezHtml(powod)}</p>
+<table role="presentation" style="font-size:14px;">${wiersze}</table>
+<p>Ponowienie: <code>POST /internal/ponow</code> z treścią <code>{"sprawa": "${bezHtml(caseId)}"}</code> (X-Worker-Secret); zwrot w panelu Stripe.</p>`,
+    }),
+  };
+}
+
 export function templateZmianaEmail(email: string, link: string): { subject: string; html: string } {
   return {
     subject: "Potwierdź nowy adres e-mail — e-kancelaria.app",

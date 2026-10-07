@@ -3,7 +3,8 @@ import { SYSTEM_PROMPT, SYSTEM_PROMPT_WITH_PISMO, buildUserPrompt } from "../pro
 import { callClaude, parseClaudeOutput, estimateCost, LIMIT_ODPOWIEDZI, type ClaudeModel } from "../lib/claude";
 import { trybSilnika, zlecSilnikCli, zapiszPorownanie, nieudaneBiegiCli } from "../lib/silnik-cli";
 import { wyslijPoczte } from "../lib/resend";
-import { templateWynikGotowy } from "../lib/email-templates";
+import { templateWynikGotowy, templateAnalizaNieudana, templateAlertOperatora } from "../lib/email-templates";
+import { plikiSprawy } from "../lib/pliki";
 
 /**
  * Klient dostaje wiadomosc, gdy wynik jest gotowy. Do 04.09.2026 jedyna droga do
@@ -24,6 +25,52 @@ export async function powiadomOWyniku(caseId: string, env: Env): Promise<void> {
   }
 }
 
+const KOMUNIKAT_NIEPOWODZENIA =
+  "Analiza nie zakończyła się powodzeniem. Wysłaliśmy Ci e-mail z dalszymi krokami; " +
+  "możesz też napisać na support@e-kancelaria.app — przysługuje Ci pełny zwrot.";
+const OPERATOR_DOMYSLNY = "dnaharnowicz@danaco-group.pl";
+
+/**
+ * Ostateczne niepowodzenie sprawy: status 'error', mail do klienta z dalszym
+ * krokiem i alert do operatora. Warunek w UPDATE sprawia, że powiadomienia
+ * wychodzą raz, nawet gdy straznik i oddzwonienie zbiegną się w czasie.
+ */
+export async function zakonczNiepowodzeniem(caseId: string, env: Env, powod: string, raw?: string): Promise<void> {
+  const zmiana = await env.DB.prepare(
+    "UPDATE cases SET status = 'error', result = ?, updated_at = ? WHERE id = ? AND status NOT IN ('error', 'completed')"
+  ).bind(
+    JSON.stringify({ error: powod.slice(0, 500), komunikat: KOMUNIKAT_NIEPOWODZENIA, ...(raw ? { raw } : {}) }),
+    Date.now(),
+    caseId,
+  ).run();
+  if (!zmiana.meta?.changes) return;
+
+  const sprawa = await env.DB.prepare(
+    "SELECT email, plan, category, created_at FROM cases WHERE id = ?"
+  ).bind(caseId).first<{ email: string | null; plan: string | null; category: string | null; created_at: number | null }>();
+  let mailKlienta = "brak adresu";
+  if (sprawa?.email) {
+    const tpl = templateAnalizaNieudana(sprawa.email, caseId.slice(0, 8).toUpperCase());
+    const wynik = await wyslijPoczte(env, "analiza-nieudana", {
+      to: sprawa.email, subject: tpl.subject, html: tpl.html, replyTo: "support@e-kancelaria.app",
+    });
+    mailKlienta = wynik.ok ? "wysłany" : `nieudany: ${wynik.error.slice(0, 120)}`;
+  }
+  const biegi = await env.DB.prepare(
+    "SELECT kod FROM analizy_cli WHERE case_id = ? ORDER BY created_at DESC LIMIT 5"
+  ).bind(caseId).all<{ kod: string | null }>().catch(() => ({ results: [] as Array<{ kod: string | null }> }));
+  const alert = templateAlertOperatora(caseId, powod, {
+    pakiet: sprawa?.plan ?? null,
+    kategoria: sprawa?.category ?? null,
+    zalozona: sprawa?.created_at ? new Date(sprawa.created_at).toISOString() : null,
+    "ostatnie biegi CLI": (biegi.results ?? []).map((b) => b.kod || "?").join(", ") || "brak",
+    "mail do klienta": mailKlienta,
+  });
+  await wyslijPoczte(env, "alert-operatora", {
+    to: env.OPERATOR_EMAIL || OPERATOR_DOMYSLNY, subject: alert.subject, html: alert.html,
+  });
+}
+
 export async function analyzeCase(caseId: string, env: Env, pomijajCli = false): Promise<void> {
   try {
     await _analyzeCase(caseId, env, pomijajCli);
@@ -31,17 +78,10 @@ export async function analyzeCase(caseId: string, env: Env, pomijajCli = false):
     // Zawsze zapisz błąd — nigdy nie zostawiaj statusu "analyzing" na zawsze
     console.error("analyzeCase error:", err);
     try {
-      await env.DB.prepare(
-        "UPDATE cases SET status = 'error', result = ?, updated_at = ? WHERE id = ?"
-      ).bind(
-        JSON.stringify({
-          error: err instanceof Error ? err.message : String(err),
-          raw: "Wystąpił błąd podczas analizy. Skontaktuj się z support@e-kancelaria.app — pełny zwrot.",
-        }),
-        Date.now(),
-        caseId
-      ).run();
-    } catch { /* ignore */ }
+      await zakonczNiepowodzeniem(caseId, env, err instanceof Error ? err.message : String(err));
+    } catch (e) {
+      console.error(`zakonczNiepowodzeniem ${caseId}:`, e);
+    }
   }
 }
 
@@ -71,16 +111,6 @@ async function _analyzeCase(caseId: string, env: Env, pomijajCli = false): Promi
   const plan = (caseRow.plan as string) || "basic";
   const addons: string[] = JSON.parse((caseRow.addons as string) || "[]");
 
-  // RAG — zawsze próbujemy (jeśli nic nie znajdziemy, RAG context jest pusty)
-  // Płatne plany dostają większy topK
-  const useFullRag = ["pro", "enterprise", "pakiet-sprawy"].includes(plan) ||
-    addons.includes("lex-boost-plus") || addons.includes("lex-boost");
-  const ragContext = await buildRagContext(
-    `${category} ${subtype || ""} ${Object.values(answers).join(" ")}`,
-    env,
-    useFullRag ? 12 : 6,
-  );
-
   // Ten sam model dla wszystkich pakietow, co w silniku CLI: opus 5.
   // Sonnet zostaje wylacznie jako model zapasowy w MODEL_MAP.
   const model: ClaudeModel = "opus";
@@ -109,6 +139,9 @@ async function _analyzeCase(caseId: string, env: Env, pomijajCli = false): Promi
   // Tryb "wylacznie" (07.10.2026): API Anthropic nieaktywne, analiza liczy sie
   // tylko w silniku CLI. Nieudane zlecenie ponawiamy zamiast przechodzic na API.
   if (!pomijajCli && (tryb === "wylacznie" || tryb === "pierwszy")) {
+    // Bez kontekstu z Vectorize: zamrożony seed opisany jako „źródła LEX” zawężał
+    // analizę; prawo pochodzi z pełnej bazy Danaco LEX przez wtyczkę silnika.
+    const pliki = await plikiSprawy(caseId, caseRow.file_keys, env);
     const zadanie = {
       sprawa_id: caseId,
       kategoria: category,
@@ -116,7 +149,7 @@ async function _analyzeCase(caseId: string, env: Env, pomijajCli = false): Promi
       odpowiedzi: answers,
       plan,
       dodatki: addons,
-      kontekst_prawny: ragContext || undefined,
+      ...(pliki.length ? { pliki } : {}),
     };
     const proby = tryb === "wylacznie" ? 3 : 1;
     let zlecone = await zlecSilnikCli(zadanie, env);
@@ -147,6 +180,15 @@ async function _analyzeCase(caseId: string, env: Env, pomijajCli = false): Promi
   if (!env.ANTHROPIC_API_KEY) {
     throw new Error("ANTHROPIC_API_KEY nie jest skonfigurowany");
   }
+
+  // Kontekst RAG tylko dla ścieżki API (tryby inne niż "wylacznie").
+  const useFullRag = ["pro", "enterprise", "pakiet-sprawy"].includes(plan) ||
+    addons.includes("lex-boost-plus") || addons.includes("lex-boost");
+  const ragContext = await buildRagContext(
+    `${category} ${subtype || ""} ${Object.values(answers).join(" ")}`,
+    env,
+    useFullRag ? 12 : 6,
+  );
 
   const response = await callClaude(env.ANTHROPIC_API_KEY, {
     model,
@@ -188,16 +230,7 @@ async function _analyzeCase(caseId: string, env: Env, pomijajCli = false): Promi
   const bezTresci = !Array.isArray(result.findings) && !result.action && !result.pismo;
   if (bezTresci) {
     console.error(`Case ${caseId}: wynik nie do sparsowania (stop_reason=${response.stop_reason}, dlugosc=${content.length})`);
-    await env.DB.prepare(
-      "UPDATE cases SET status = 'error', result = ?, updated_at = ? WHERE id = ?"
-    ).bind(
-      JSON.stringify({
-        error: "Analiza nie zakonczyla sie poprawnie. Skontaktuj sie z support@e-kancelaria.app — pelny zwrot.",
-        raw: content,
-      }),
-      Date.now(),
-      caseId
-    ).run();
+    await zakonczNiepowodzeniem(caseId, env, `Wynik API nie do sparsowania (stop_reason=${response.stop_reason})`, content);
     return;
   }
 

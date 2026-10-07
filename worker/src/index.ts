@@ -13,6 +13,7 @@ import { handleStatystyki } from "./routes/internal";
 import { handleOmowienieLex, handleCzat } from "./routes/lex-omowienie";
 import { handleSprawy, handlePonow } from "./routes/sprawy";
 import { handleAbandonmentRegister, runAbandonmentFollowup } from "./routes/abandonment";
+import { handlePlikWewnetrzny } from "./lib/pliki";
 
 export interface Env {
   DB: D1Database;
@@ -30,6 +31,7 @@ export interface Env {
   TAVILY_API_KEY?: string;     // Opcjonalne — live web search dla premium pakietów
   RESEND_API_KEY: string;      // Resend — wysyłka magic linków i newslettera
   JWT_SECRET: string;          // HS256 secret do session JWT (32+ bajtów hex)
+  OPERATOR_EMAIL?: string;     // adres alertów o nieudanych analizach (jak w monitoringu)
 }
 
 const ALLOWED_ORIGINS = [
@@ -70,6 +72,7 @@ const RATE_LIMITS: Record<string, number> = {
   "/internal/czat": 30,
   "/internal/sprawy": 60,
   "/internal/ponow": 10,
+  "/internal/plik/": 120,
   "/users/me/zmien-email": 5,
 };
 
@@ -313,6 +316,10 @@ export default {
     else if (path === "/internal/sprawy" && request.method === "GET") {
       response = await handleSprawy(request, env);
     }
+    // GET /internal/plik/<klucz> — dokument klienta dla mostu silnika (X-Worker-Secret)
+    else if (path.startsWith("/internal/plik/") && request.method === "GET") {
+      response = await handlePlikWewnetrzny(request, path.slice("/internal/plik/".length), env);
+    }
     // POST /internal/ponow — ponowne uruchomienie analizy
     else if (path === "/internal/ponow" && request.method === "POST") {
       response = await handlePonow(request, env);
@@ -385,6 +392,15 @@ export default {
     // dlugi bieg Pro z pismem dostawalby rownolegle slabszy wynik z API, a wynik
     // z silnika bylby odrzucony jako spozniony. 35 minut = limit silnika + oddzwonienie.
     if (controller.cron !== "0 3 * * 1") {
+      // Sprawa opłacona, której analiza nie ruszyła (przerwany waitUntil po webhooku).
+      const nieruszone = await env.DB.prepare(
+        "SELECT id FROM cases WHERE status = 'paid' AND updated_at < ? LIMIT 5"
+      ).bind(Date.now() - 15 * 60 * 1000).all();
+      for (const wiersz of (nieruszone.results ?? []) as Array<{ id: string }>) {
+        console.log(`Straznik: sprawa ${wiersz.id} oplacona, analiza nie ruszyla — uruchamiam`);
+        ctx.waitUntil(analyzeCase(wiersz.id, env));
+      }
+
       const zawieszone = await env.DB.prepare(
         "SELECT id FROM cases WHERE status = 'analyzing' AND updated_at < ? LIMIT 5"
       ).bind(Date.now() - 35 * 60 * 1000).all();

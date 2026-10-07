@@ -1,5 +1,6 @@
 import { Env } from "../index";
 import { authenticate } from "../lib/auth";
+import { kluczePlikow, MAX_PLIKOW, MAX_ROZMIAR_LACZNIE, MAX_ROZMIAR_PLIKU } from "../lib/pliki";
 
 const VALID_CATEGORIES = [
   "pismo-sad", "umowa-podpis", "sprawa-umowa", "rozwod", "windykacja",
@@ -101,7 +102,8 @@ export async function handleCreateCase(request: Request, env: Env): Promise<Resp
       body.category,
       body.subtype || null,
       JSON.stringify(body.answers || {}),
-      JSON.stringify(body.fileKeys || []),
+      // Klucze plików dopisuje wyłącznie /files — klient nie wskazuje obiektów R2.
+      "[]",
       body.plan || "basic",
       JSON.stringify(body.addons || []),
       now,
@@ -184,6 +186,10 @@ export async function handleGetCase(sessionId: string, env: Env, request?: Reque
       });
     }
 
+    if (row.status === "error") {
+      return json({ status: "error", error: komunikatBledu(row.result) });
+    }
+
     return json({ status: row.status });
   } catch (err) {
     console.error("handleGetCase error:", err);
@@ -191,7 +197,7 @@ export async function handleGetCase(sessionId: string, env: Env, request?: Reque
   }
 }
 
-const MAX_FILE_SIZE = 20 * 1024 * 1024; // 20MB — zgodne z limitem frontendu
+const MAX_FILE_SIZE = MAX_ROZMIAR_PLIKU; // 20 MB — zgodne z limitem kreatora
 const ALLOWED_MIME_TYPES = [
   "application/pdf",
   "image/jpeg",
@@ -233,8 +239,8 @@ export async function handleUploadFile(request: Request, env: Env): Promise<Resp
 
     // Sanityzacja nazwy pliku — usunięcie path traversal
     // Sprawa musi istnieć. Bez tego dowolny poprawny UUID pozwalał zapisywać do R2.
-    const sprawa = await env.DB.prepare("SELECT id, access_token FROM cases WHERE id = ?")
-      .bind(caseId).first<{ id: string; access_token: string | null }>();
+    const sprawa = await env.DB.prepare("SELECT id, access_token, status, file_keys FROM cases WHERE id = ?")
+      .bind(caseId).first<{ id: string; access_token: string | null; status: string; file_keys: string | null }>();
     if (!sprawa) {
       return json({ error: "Nie znaleziono sprawy" }, 404);
     }
@@ -248,16 +254,59 @@ export async function handleUploadFile(request: Request, env: Env): Promise<Resp
       }
     }
 
+    // Dokumenty przyjmujemy do startu analizy; później nie trafiłyby już do silnika.
+    if (sprawa.status !== "pending" && sprawa.status !== "paid") {
+      return json({ error: "Analiza tej sprawy już ruszyła. Dokument prześlij na support@e-kancelaria.app." }, 409);
+    }
+    const obecne = kluczePlikow(sprawa.file_keys);
+    if (obecne.length >= MAX_PLIKOW) {
+      return json({ error: `Do sprawy można dołączyć najwyżej ${MAX_PLIKOW} plików` }, 409);
+    }
+    let lacznie = file.size;
+    for (const k of obecne) lacznie += (await env.FILES.head(k))?.size ?? 0;
+    if (lacznie > MAX_ROZMIAR_LACZNIE) {
+      return json({ error: `Łączny rozmiar dokumentów sprawy przekracza ${MAX_ROZMIAR_LACZNIE / 1024 / 1024} MB` }, 413);
+    }
+
     const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_").slice(0, 100);
     const key = `${caseId}/${crypto.randomUUID()}-${safeName}`;
+    const opis = formData.get("opis");
     await env.FILES.put(key, file.stream(), {
-      httpMetadata: { contentType: file.type }
+      httpMetadata: { contentType: file.type },
+      customMetadata: {
+        nazwa: encodeURIComponent(file.name.slice(0, 200)),
+        ...(typeof opis === "string" && opis.trim() ? { opis: encodeURIComponent(opis.trim().slice(0, 300)) } : {}),
+      },
     });
+
+    // Warunek w UPDATE pilnuje limitu także przy równoległych wysyłkach.
+    const dopisane = await env.DB.prepare(
+      `UPDATE cases SET file_keys = json_insert(COALESCE(NULLIF(file_keys, ''), '[]'), '$[#]', ?), updated_at = ?
+       WHERE id = ? AND status IN ('pending', 'paid') AND json_array_length(COALESCE(NULLIF(file_keys, ''), '[]')) < ?`
+    ).bind(key, Date.now(), caseId, MAX_PLIKOW).run();
+    if (!dopisane.meta?.changes) {
+      await env.FILES.delete(key);
+      return json({ error: "Nie udało się dołączyć pliku do sprawy" }, 409);
+    }
 
     return json({ key });
   } catch (err) {
     console.error("handleUploadFile error:", err);
     return json({ error: "Błąd przesyłania pliku" }, 500);
+  }
+}
+
+const KOMUNIKAT_BLEDU =
+  "Analiza nie zakończyła się powodzeniem. Wysłaliśmy Ci e-mail z dalszymi krokami; " +
+  "możesz też napisać na support@e-kancelaria.app — przysługuje Ci pełny zwrot.";
+
+// Klient widzi komunikat przygotowany dla niego, nigdy techniczny opis błędu.
+function komunikatBledu(wynik: unknown): string {
+  try {
+    const w = JSON.parse(String(wynik || "{}")) as { komunikat?: unknown };
+    return typeof w.komunikat === "string" && w.komunikat ? w.komunikat : KOMUNIKAT_BLEDU;
+  } catch {
+    return KOMUNIKAT_BLEDU;
   }
 }
 

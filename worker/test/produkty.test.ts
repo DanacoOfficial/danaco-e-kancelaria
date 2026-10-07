@@ -593,6 +593,22 @@ describe("Abonament: stan, analizy w ramach limitu, klucze API, rezygnacja", () 
     expect(await (await wywolaj("/abonament", zCookie(cookie), db)).json()).toMatchObject({ abonament: { limit: null, pozostalo: null, uzyte: 4 } });
   });
 
+  it("plan bez limitu: jednorazowy alert obsługi przy setnej analizie w okresie, bez blokady", async () => {
+    const { db, cookie } = await abonent("pakiet-rodzinny", 2_900);
+    atrapaFetch();
+    const aid = wiersz<{ id: string }>(db, "SELECT id FROM abonamenty").id;
+    const teraz = Date.now();
+    const wstaw = db.surowa.prepare("INSERT INTO cases (id, email, category, status, plan, abonament_id, created_at, updated_at) VALUES (?, 'x@example.com', 'inne', 'completed', 'basic', ?, ?, ?)");
+    for (let i = 0; i < 98; i++) wstaw.run(`stara-${i}`, aid, teraz, teraz);
+    db.surowa.prepare("DELETE FROM poczta_dziennik").run();
+    expect((await wywolaj("/abonament/analiza", zCookie(cookie, dane), db)).status).toBe(200);
+    expect(rodzajePoczty(db)).toEqual([]);
+    expect((await wywolaj("/abonament/analiza", zCookie(cookie, dane), db)).status).toBe(200);
+    expect(rodzajePoczty(db)).toEqual(["alert-operatora"]);
+    expect((await wywolaj("/abonament/analiza", zCookie(cookie, dane), db)).status).toBe(200);
+    expect(rodzajePoczty(db)).toEqual(["alert-operatora"]);
+  });
+
   it("zła kategoria, za krótki opis i nieaktywny abonament są odrzucane", async () => {
     const { db, cookie } = await abonent();
     atrapaFetch();

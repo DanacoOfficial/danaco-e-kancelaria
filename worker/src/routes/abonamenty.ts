@@ -3,6 +3,7 @@ import { authenticate, sha256Hex } from "../lib/auth";
 import {
   abonamentMaDostep, nowyKluczApi, okresAbonamentu, produkt, WZORZEC_KLUCZA_API, type Produkt,
 } from "../lib/produkty";
+import { alertOperatora } from "../lib/alert-operatora";
 import { analyzeCase } from "./analyze";
 import { VALID_CATEGORIES, zaslonMeta } from "./cases";
 import { rownyStaly, zapiszRezygnacje } from "./produkty";
@@ -21,6 +22,8 @@ const MAKS_POL_ODPOWIEDZI = 40;
 const MAKS_ZNAKOW_POLA = 8000;
 const MAKS_ZNAKOW_LACZNIE = 60_000;
 const MIN_ZNAKOW_SPRAWY = 20;
+// Plany bez limitu (Enterprise, Pakiet rodzinny) nie są blokowane; obsługa dostaje jednorazowy alert przy tym progu.
+const PROG_ALERTU_BEZ_LIMITU = 100;
 
 function json(dane: unknown, status = 200): Response {
   return new Response(JSON.stringify(dane), { status, headers: { "Content-Type": "application/json" } });
@@ -198,6 +201,11 @@ export async function handleNowaAnaliza(request: Request, env: Env): Promise<Res
   }
   env.ctx.waitUntil(analyzeCase(id, env));
   const z = await zuzycie(env, a, teraz);
+  if (a.limit_miesieczny === null && z.uzyte === PROG_ALERTU_BEZ_LIMITU) {
+    env.ctx.waitUntil(alertOperatora(env, "Abonament bez limitu: duże zużycie w okresie rozliczeniowym", {
+      abonament: a.id, produkt: a.produkt_id, klient: a.email, analiz_w_okresie: z.uzyte, okres_do: new Date(z.okres.do).toISOString(),
+    }));
+  }
   return json({ caseId: id, accessToken: token, status: "paid", pozostalo: z.pozostalo, limit: z.limit });
 }
 

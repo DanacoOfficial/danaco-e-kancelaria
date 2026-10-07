@@ -40,6 +40,7 @@ function Zamowienie() {
   const [stan, setStan] = useState<StanZamowienia | null>(null);
   const [blad, setBlad] = useState<string | null>(null);
   const [przeterminowane, setPrzeterminowane] = useState(false);
+  const [przekierowanie, setPrzekierowanie] = useState(false);
 
   useEffect(() => {
     if (!id || !token) return;
@@ -64,6 +65,20 @@ function Zamowienie() {
     odczytaj();
     return () => { aktywny = false; clearTimeout(zegar); };
   }, [id, token, anulowano]);
+
+  const wrocDoPlatnosci = async () => {
+    setPrzekierowanie(true);
+    setBlad(null);
+    try {
+      const res = await fetch("/api/stripe/produkt", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ zamowienieId: id, token }) });
+      const d = (await res.json().catch(() => ({}))) as { url?: string; error?: string };
+      if (!d.url) throw new Error(d.error || "Nie udało się utworzyć sesji płatności.");
+      window.location.href = d.url;
+    } catch (e) {
+      setBlad(e instanceof Error ? e.message : "Błąd połączenia.");
+      setPrzekierowanie(false);
+    }
+  };
 
   const oplacone = stan?.status === "oplacone";
   const grupa = stan?.produkt.grupa;
@@ -91,6 +106,10 @@ function Zamowienie() {
               <p className="flex items-start gap-2"><AlertTriangle size={16} className="mt-0.5 shrink-0" />
                 {anulowano ? "Płatność nie została dokończona." : "Nie widzimy jeszcze potwierdzenia płatności."} Jeśli płatność przeszła, ta strona odświeży się po jej zaksięgowaniu, a potwierdzenie przyjdzie e-mailem. W razie wątpliwości napisz na support@e-kancelaria.app.
               </p>
+              <button type="button" onClick={wrocDoPlatnosci} disabled={przekierowanie}
+                className="mt-4 px-5 py-2.5 rounded-[var(--radius-button)] bg-[var(--color-brand-primary)] text-white text-sm font-semibold disabled:opacity-60">
+                {przekierowanie ? <Loader2 size={14} className="inline animate-spin" /> : "Wróć do płatności"}
+              </button>
             </div>
           )}
           {stan && stan.status === "nieudane" && (

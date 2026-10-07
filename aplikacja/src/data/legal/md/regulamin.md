@@ -1,5 +1,5 @@
 # REGULAMIN PLATFORMY e-kancelaria.app
-Obowiązuje od: 12.04.2026 r.
+Obowiązuje od: 07.10.2026 r.
 
 ## § 1. Postanowienia ogólne
 
@@ -144,7 +144,7 @@ Obowiązuje od: 12.04.2026 r.
 ## § 10. Odpowiedzialność i ograniczenia odpowiedzialności
 
 1. Operator dokłada należytej staranności przy świadczeniu usług drogą elektroniczną oraz przy wykonywaniu Usług oferowanych za pośrednictwem Platformy.
-2. Operator nie ponosi odpowiedzialności za:
+2. Wobec Użytkowników niebędących Konsumentami ani Przedsiębiorcami na prawach konsumenta Operator nie ponosi odpowiedzialności za:
    - a) decyzje podjęte przez Użytkownika na podstawie Wyniku;
    - b) rezultat postępowania sądowego, administracyjnego, egzekucyjnego lub innego;
    - c) niekompletność, nieprawdziwość, nieaktualność albo nieczytelność Materiałów przekazanych przez Użytkownika;
@@ -154,11 +154,11 @@ Obowiązuje od: 12.04.2026 r.
    - g) działanie siły wyższej;
    - h) przerwy w działaniu Platformy spowodowane przyczynami technicznymi, bezpieczeństwa, konserwacyjnymi albo zależnymi od podmiotów trzecich;
    - i) utracone korzyści, szkody pośrednie, szkody następcze, utratę szansy lub szkody wynikające z opóźnień po stronie Użytkownika.
-3. Łączna odpowiedzialność odszkodowawcza Operatora wobec Użytkownika, niezależnie od podstawy prawnej roszczenia, ograniczona jest do kwoty faktycznie zapłaconej przez Użytkownika za daną Usługę.
-4. Ograniczenie odpowiedzialności, o którym mowa powyżej, nie dotyczy szkód wyrządzonych umyślnie ani przypadków, w których ograniczenie odpowiedzialności wobec Konsumenta jest niedopuszczalne na podstawie bezwzględnie obowiązujących przepisów prawa.
+3. Łączna odpowiedzialność odszkodowawcza Operatora wobec Użytkownika niebędącego Konsumentem ani Przedsiębiorcą na prawach konsumenta, niezależnie od podstawy prawnej roszczenia, ograniczona jest do kwoty faktycznie zapłaconej przez Użytkownika za daną Usługę.
+4. Wyłączenia i ograniczenia odpowiedzialności, o których mowa w ust. 2 i 3, nie dotyczą szkód wyrządzonych umyślnie.
 5. Użytkownik zobowiązuje się korzystać z Wyniku wyłącznie zgodnie z jego przeznaczeniem, Regulaminem, OWU i obowiązującym prawem.
-6. W przypadku skierowania wobec Operatora roszczeń przez osoby trzecie wynikających z bezprawności Materiałów, naruszenia praw osób trzecich przez Użytkownika albo wykorzystania Wyniku w sposób sprzeczny z Regulaminem lub OWU, Użytkownik zobowiązuje się podjąć działania zmierzające do zwolnienia Operatora z odpowiedzialności, a w granicach dopuszczalnych przez prawo naprawić wynikłą z tego szkodę.
-7. Postanowienia niniejszego paragrafu nie naruszają uprawnień Konsumenta wynikających z przepisów bezwzględnie obowiązujących.
+6. W przypadku skierowania wobec Operatora roszczeń przez osoby trzecie wynikających z bezprawności Materiałów, naruszenia praw osób trzecich przez Użytkownika albo wykorzystania Wyniku w sposób sprzeczny z Regulaminem lub OWU, Użytkownik niebędący Konsumentem ani Przedsiębiorcą na prawach konsumenta zobowiązuje się podjąć działania zmierzające do zwolnienia Operatora z odpowiedzialności, a w granicach dopuszczalnych przez prawo naprawić wynikłą z tego szkodę.
+7. Odpowiedzialność Operatora wobec Konsumenta oraz Przedsiębiorcy na prawach konsumenta ustalana jest według przepisów Kodeksu cywilnego i ustawy o prawach konsumenta, w tym przepisów o niezgodności treści cyfrowej lub usługi cyfrowej z umową (art. 43k i następne ustawy o prawach konsumenta), o ile mają zastosowanie. Postanowienia niniejszego paragrafu nie naruszają uprawnień Konsumenta wynikających z przepisów bezwzględnie obowiązujących.
 
 ## § 11. Prawo odstąpienia od Umowy
 
@@ -184,7 +184,7 @@ Obowiązuje od: 12.04.2026 r.
 4. Jeżeli reklamacja nie zawiera danych niezbędnych do jej rozpatrzenia, Operator może zwrócić się do Użytkownika o ich uzupełnienie.
 5. Operator rozpatrzy reklamację w terminie 14 dni od dnia jej otrzymania, a jeżeli dla jej rozpoznania niezbędne jest uzupełnienie informacji przez Użytkownika, termin biegnie od dnia otrzymania uzupełnienia w zakresie niezbędnym do rozpoznania reklamacji.
 6. O wyniku rozpatrzenia reklamacji Operator informuje Użytkownika drogą elektroniczną.
-7. Reklamacja nie może skutecznie opierać się wyłącznie na niezadowoleniu Użytkownika z treści oceny prawnej, jeżeli Usługa została wykonana zgodnie z jej charakterem, zakresem Zamówienia oraz informacyjnym profilem określonym w Regulaminie i OWU.
+7. Samo niezadowolenie Użytkownika z treści oceny prawnej albo z tego, że wynik sprawy różni się od oczekiwanego, nie jest niezgodnością Usługi z Umową, jeżeli Usługa została wykonana zgodnie z jej charakterem, zakresem Zamówienia oraz informacyjnym profilem określonym w Regulaminie i OWU. Nie wyłącza to uprawnień Konsumenta z tytułu niezgodności z umową ani innych uprawnień wynikających z przepisów bezwzględnie obowiązujących.
 
 ## § 13. Pozasądowe sposoby rozpatrywania sporów
 
@@ -192,8 +192,7 @@ Obowiązuje od: 12.04.2026 r.
 2. W szczególności Konsument może:
    - a) zwrócić się do stałego polubownego sądu konsumenckiego przy wojewódzkim inspektorze Inspekcji Handlowej;
    - b) zwrócić się do wojewódzkiego inspektora Inspekcji Handlowej z wnioskiem o wszczęcie postępowania mediacyjnego;
-   - c) skorzystać z pomocy właściwego miejscowo rzecznika konsumentów albo organizacji społecznej, do której zadań statutowych należy ochrona konsumentów;
-   - d) skorzystać z unijnej platformy ODR, o ile jest ona dostępna i funkcjonuje dla danego rodzaju sporów.
+   - c) skorzystać z pomocy właściwego miejscowo rzecznika konsumentów albo organizacji społecznej, do której zadań statutowych należy ochrona konsumentów.
 3. Skorzystanie z pozasądowych sposobów rozwiązywania sporów ma charakter dobrowolny, chyba że przepis bezwzględnie obowiązujący stanowi inaczej.
 
 ## § 14. Prawa własności intelektualnej

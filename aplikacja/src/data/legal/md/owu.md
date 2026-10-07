@@ -1,5 +1,5 @@
 # OGÓLNE WARUNKI UMOWY (OWU)
-Obowiązuje od: 12.04.2026 r.
+Obowiązuje od: 07.10.2026 r.
 
 ## § 1. Definicje
 
@@ -114,9 +114,9 @@ Obowiązuje od: 12.04.2026 r.
 ## § 9. Odpowiedzialność Operatora
 
 1. Operator ponosi odpowiedzialność wyłącznie za niewykonanie lub nienależyte wykonanie Umowy z przyczyn, za które ponosi odpowiedzialność zgodnie z bezwzględnie obowiązującymi przepisami prawa.
-2. Odpowiedzialność Operatora jest ograniczona do szkody rzeczywistej i do wysokości ceny faktycznie zapłaconej przez Użytkownika za daną Usługę.
-3. Operator nie odpowiada za utracone korzyści, utratę szansy, szkody pośrednie, szkody następcze, szkody uboczne ani szkody wynikające z decyzji podjętych przez Użytkownika na podstawie Wyniku analizy.
-4. Operator nie odpowiada za skutki:
+2. Odpowiedzialność Operatora wobec Użytkownika niebędącego Konsumentem ani Przedsiębiorcą na prawach konsumenta jest ograniczona do szkody rzeczywistej i do wysokości ceny faktycznie zapłaconej przez Użytkownika za daną Usługę.
+3. Operator nie odpowiada wobec Użytkownika niebędącego Konsumentem ani Przedsiębiorcą na prawach konsumenta za utracone korzyści, utratę szansy, szkody pośrednie, szkody następcze, szkody uboczne ani szkody wynikające z decyzji podjętych przez Użytkownika na podstawie Wyniku analizy.
+4. Operator nie odpowiada za skutki następujących okoliczności, o ile nie są one następstwem niewykonania lub nienależytego wykonania Umowy przez Operatora:
    - a) przekazania niepełnych, błędnych lub nieaktualnych Materiałów;
    - b) nieujawnienia istotnych okoliczności przez Użytkownika;
    - c) niedochowania terminów przez Użytkownika;
@@ -124,7 +124,8 @@ Obowiązuje od: 12.04.2026 r.
    - e) braku konsultacji z profesjonalnym pełnomocnikiem;
    - f) działań lub zaniechań osób trzecich.
 5. Jakiekolwiek sugestie, scenariusze, warianty lub rekomendacje zawarte w Wyniku analizy nie stanowią zobowiązania rezultatu po stronie Operatora.
-6. Ograniczenia odpowiedzialności określone w niniejszym paragrafie nie dotyczą szkód wyrządzonych umyślnie ani przypadków, w których ograniczenie odpowiedzialności byłoby niedopuszczalne wobec Konsumenta na mocy bezwzględnie obowiązujących przepisów prawa.
+6. Ograniczenia odpowiedzialności określone w ust. 2 i 3 nie dotyczą szkód wyrządzonych umyślnie.
+7. Odpowiedzialność Operatora wobec Konsumenta oraz Przedsiębiorcy na prawach konsumenta ustalana jest według przepisów Kodeksu cywilnego i ustawy o prawach konsumenta, w tym przepisów o niezgodności treści cyfrowej lub usługi cyfrowej z umową (art. 43k i następne ustawy o prawach konsumenta), o ile mają zastosowanie.
 
 ## § 10. Odpowiedzialność Użytkownika
 
@@ -135,8 +136,8 @@ Obowiązuje od: 12.04.2026 r.
    - c) dochowanie terminów;
    - d) decyzję o wniesieniu, cofnięciu lub niewniesieniu środka zaskarżenia;
    - e) decyzję o zawarciu ugody lub podjęciu innych czynności materialnoprawnych.
-3. W przypadku skierowania wobec Operatora roszczeń przez osoby trzecie z powodu Materiałów przekazanych przez Użytkownika albo sposobu korzystania przez Użytkownika z Wyniku analizy, Użytkownik zobowiązuje się podjąć działania zmierzające do zwolnienia Operatora z odpowiedzialności, a jeżeli okaże się to prawnie niemożliwe — do naprawienia szkody poniesionej przez Operatora w zakresie dopuszczalnym przez prawo.
-4. Postanowienie ust. 3 stosuje się z zastrzeżeniem ograniczeń wynikających z przepisów o ochronie konsumenta.
+3. W przypadku skierowania wobec Operatora roszczeń przez osoby trzecie z powodu Materiałów przekazanych przez Użytkownika albo sposobu korzystania przez Użytkownika z Wyniku analizy, Użytkownik niebędący Konsumentem ani Przedsiębiorcą na prawach konsumenta zobowiązuje się podjąć działania zmierzające do zwolnienia Operatora z odpowiedzialności, a jeżeli okaże się to prawnie niemożliwe — do naprawienia szkody poniesionej przez Operatora w zakresie dopuszczalnym przez prawo.
+4. Postanowienie ust. 3 nie dotyczy Konsumenta ani Przedsiębiorcy na prawach konsumenta.
 
 ## § 11. Prawo odstąpienia od Umowy
 
@@ -153,7 +154,7 @@ Obowiązuje od: 12.04.2026 r.
 1. Użytkownik może zgłosić reklamację dotyczącą funkcjonowania Platformy albo zgodności Usługi z Umową drogą elektroniczną na adres wskazany przez Operatora.
 2. Reklamacja powinna zawierać dane pozwalające na identyfikację Użytkownika, oznaczenie zamówienia oraz opis zastrzeżeń.
 3. Operator rozpatruje reklamację w rozsądnym terminie, nie dłuższym niż termin wymagany przez przepisy prawa.
-4. Zgłoszenie reklamacyjne nie może służyć do żądania osiągnięcia określonego wyniku sprawy, jeżeli Wynik analizy został sporządzony zgodnie z zakresem Usługi i charakterem informacyjnym określonym w Umowie.
+4. Samo to, że wynik sprawy różni się od oczekiwanego przez Użytkownika, nie jest niezgodnością Usługi z Umową, jeżeli Wynik analizy został sporządzony zgodnie z zakresem Usługi i charakterem informacyjnym określonym w Umowie. Nie wyłącza to uprawnień Konsumenta z tytułu niezgodności z umową.
 
 ## § 13. Siła wyższa
 

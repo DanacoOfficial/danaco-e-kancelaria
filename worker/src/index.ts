@@ -38,6 +38,12 @@ export interface Env {
   ALERT_EMAIL?: string;        // adres powiadomień obsługi o zwrotach i sporach (domyślnie support@)
 }
 
+// Wyzwalacze z wrangler.toml. W skladni Cloudflare dzien tygodnia 1 to NIEDZIELA (nie
+// poniedzialek jak w cron Unix): "0 3 * * 1" = niedziela 03:00 UTC — potwierdzone
+// przebiegami 19.04, 05.07 i 04.10.2026. Test pilnuje zgodnosci z wrangler.toml.
+export const CRON_TYGODNIOWY = "0 3 * * 1";
+export const CRON_CO_15_MIN = "*/15 * * * *";
+
 // Zlecenie, ktore most trzyma dluzej niz limit mostu z zapasem (MOST_LIMIT_CZASU = 2 h),
 // uchodzi za zawieszone mimo potwierdzenia, zeby sprawa nie wisiala bez konca.
 const PROG_UFNOSCI_MOSTU_S = 3 * 60 * 60;
@@ -64,7 +70,7 @@ const ALLOWED_ORIGINS = [
  * zadaniu i limit nie dzialal wcale — sprawdzone 03.09.2026: osiem zadan przy
  * limicie pieciu, zero odmow.
  */
-const rateBuckets = new Map<string, { count: number; resetAt: number }>();
+export const rateBuckets = new Map<string, { count: number; resetAt: number }>();
 const RATE_WINDOW_MS = 60_000;
 const RATE_LIMITS: Record<string, number> = {
   // Odpytywanie wyniku co 4–10 s przez do 35 min: osobny koszyk, bez licznika trwałego.
@@ -87,11 +93,22 @@ const RATE_LIMITS: Record<string, number> = {
   "/dokupienie": 10,
   "/konsultacje/": 20,
   "/internal/konsultacje": 60,
+  // Trasy, ktore do 07.10.2026 dzielily jeden koszyk "domyslna" (30/min na adres):
+  // odpytywanie jednej nie moglo zablokowac pozostalych, ale tez nie mialy wlasnych limitow.
+  "/wynik-cli/": 60,
+  "/abandonment/": 10,
+  "/newsletter/": 10,
+  "/auth/stan": 60,
+  "/auth/verify": 20,
+  "/auth/logout": 20,
+  "/ingest": 5,
+  "/health": 60,
+  "/users/me": 60,   // po trasach /users/me/..., ktore maja wlasne limity wyzej
 };
 
 // Trasy, ktorych naduzycie kosztuje pieniadze albo reputacje nadawcy poczty.
 // Tylko one placa za licznik trwaly.
-const TRASY_KOSZTOWNE = ["/analyze/", "/cases", "/files", "/auth/request-link", "/dokupienie", "/konsultacje/"];
+const TRASY_KOSZTOWNE = ["/analyze/", "/cases", "/files", "/auth/request-link", "/dokupienie", "/konsultacje/", "/abandonment/"];
 
 function wzorzecTrasy(path: string, metoda = "POST"): string {
   if (metoda === "GET" && path.startsWith("/cases/")) return "GET /cases/";
@@ -102,11 +119,17 @@ function limitTrasy(wzorzec: string): number {
   return RATE_LIMITS[wzorzec] ?? 30;
 }
 
+// Wpisy po uplywie okna nie sluza niczemu; bez sprzatania mapa rosla z kazdym nowym adresem.
+const MAKS_WPISOW_PAMIECI = 500;
+
 function checkRateLimit(ip: string, path: string, metoda: string): boolean {
   const wzorzec = wzorzecTrasy(path, metoda);
   const limit = limitTrasy(wzorzec);
   const key = `${ip}:${wzorzec}`;
   const now = Date.now();
+  if (rateBuckets.size > MAKS_WPISOW_PAMIECI) {
+    for (const [k, v] of rateBuckets) if (v.resetAt < now) rateBuckets.delete(k);
+  }
   const entry = rateBuckets.get(key);
   if (!entry || entry.resetAt < now) {
     rateBuckets.set(key, { count: 1, resetAt: now + RATE_WINDOW_MS });
@@ -414,10 +437,9 @@ export default {
   },
 
   /**
-   * Cron trigger — cotygodniowy update bazy prawnej (ustawy + orzecznictwo).
-   * Configured in wrangler.toml:
-   *   [triggers]
-   *   crons = ["0 3 * * 1"]  # Każdy poniedziałek 03:00 UTC
+   * Cron triggers (wrangler.toml, stale CRON_* wyzej):
+   *  - co 15 minut: straznik spraw, przypomnienia, czyszczenie limitow zadan;
+   *  - tygodniowy (niedziela 03:00 UTC): baza RAG i retencja danych osobowych.
    */
   async scheduled(controller: ScheduledController, env: Env, ctx: ExecutionContext) {
     env.ctx = ctx;
@@ -426,7 +448,7 @@ export default {
     // Prog musi byc WYZSZY niz limit silnika CLI (SILNIK_LIMIT_CZASU=1800 s), inaczej
     // dlugi bieg Pro z pismem dostawalby rownolegle slabszy wynik z API, a wynik
     // z silnika bylby odrzucony jako spozniony. 35 minut = limit silnika + oddzwonienie.
-    if (controller.cron !== "0 3 * * 1") {
+    if (controller.cron !== CRON_TYGODNIOWY) {
       try { await przypomnijKonsultacje(env); } catch (err) { console.error("Przypomnienie konsultacji:", err); }
       // Sprawa opłacona, której analiza nie ruszyła (przerwany waitUntil po webhooku).
       const nieruszone = await env.DB.prepare(
@@ -463,6 +485,18 @@ export default {
         }
         console.log(`Straznik: sprawa ${wiersz.id} wisi w analyzing — uruchamiam sciezke API`);
         ctx.waitUntil(analyzeCase(wiersz.id, env, true));
+      }
+
+      // Liczniki zadan sprzed dwoch godzin nie sluza juz niczemu — okno trwa minute.
+      // Czyszczone przy kazdym przebiegu, bo jeden klient moze zalozyc ich tysiace w tydzien.
+      try {
+        const progOkna = Math.floor(Date.now() / 60_000) - 120;
+        const usuniete = await env.DB.prepare(
+          "DELETE FROM limity_zadan WHERE okno < ?"
+        ).bind(progOkna).run();
+        console.log("Czyszczenie limitow: usunieto", usuniete.meta?.changes ?? 0);
+      } catch (err) {
+        console.error("Czyszczenie limitow failed:", err);
       }
 
       // Przypomnienia o porzuconym zgłoszeniu: raz na dobę, pierwszy przebieg po 09:00 UTC.
@@ -504,15 +538,5 @@ export default {
       console.error("Retencja poczta_dziennik failed:", err);
     }
 
-    // Liczniki zadan sprzed dwoch godzin nie sluza juz niczemu — okno trwa minute.
-    try {
-      const progOkna = Math.floor(Date.now() / 60_000) - 120;
-      const usuniete = await env.DB.prepare(
-        "DELETE FROM limity_zadan WHERE okno < ?"
-      ).bind(progOkna).run();
-      console.log("Czyszczenie limitow: usunieto", usuniete.meta?.changes ?? 0);
-    } catch (err) {
-      console.error("Czyszczenie limitow failed:", err);
-    }
   },
 };

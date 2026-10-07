@@ -40,16 +40,20 @@ PLIKI_WYMAGAJA_TOKENU = "1"
 # Alert o ostatecznie nieudanej analizie — ten sam adres co monitoring (alarm_ekancelaria.py).
 OPERATOR_EMAIL = "dnaharnowicz@danaco-group.pl"
 
-# Cron triggers — cotygodniowy update bazy prawnej (ustawy + orzecznictwo)
+# Cron triggers. Skladnia Cloudflare liczy dni tygodnia od niedzieli (1 = niedziela):
+#  "0 3 * * 1"    — tygodniowy, NIEDZIELA 03:00 UTC (baza RAG, retencja danych osobowych)
+#  "*/15 * * * *" — co 15 minut (straznik spraw, przypomnienia, limity zadan)
+# Zmiana lancucha wymaga zmiany CRON_TYGODNIOWY / CRON_CO_15_MIN w src/index.ts
+# (test/cron.test.ts sprawdza zgodnosc obu).
 [triggers]
-crons = ["0 3 * * 1", "*/15 * * * *"]  # Każdy poniedziałek 03:00 UTC
+crons = ["0 3 * * 1", "*/15 * * * *"]
 
 # SEKRETY — ustaw przez CLI, nie commituj wartości:
-# wrangler secret put STRIPE_WEBHOOK_SECRET
-# wrangler secret put WORKER_SECRET
-# wrangler secret put ANTHROPIC_API_KEY
+# wrangler secret put WORKER_SECRET   — wspólny sekret witryny (Next.js) i Workera
+# wrangler secret put SILNIK_SEKRET   — podpis HMAC zleceń dla mostu
+# wrangler secret put JWT_SECRET      — podpis sesji
+# wrangler secret put RESEND_API_KEY  — wysyłka poczty
 #
-# WORKER_SECRET to shared secret między Next.js a tym Workerem.
-# Ustaw tę samą wartość w Vercel jako zmienną środowiskową WORKER_SECRET.
-#
-# ANTHROPIC_API_KEY — klucz Claude API z https://console.anthropic.com
+# Stripe: podpis webhooka sprawdza witryna (STRIPE_WEBHOOK_SECRET w jej środowisku),
+# a do Workera zdarzenie dociera z podpisem HMAC na WORKER_SECRET — Worker nie czyta
+# STRIPE_WEBHOOK_SECRET. ANTHROPIC_API_KEY usunięty 07.10.2026 (tryb "wylacznie").

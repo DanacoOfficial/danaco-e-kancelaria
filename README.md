@@ -24,7 +24,8 @@ Most `ekancelaria-most` (3100, `/silnik/analiza`, `/silnik/zlec`, `/poczta`), ap
    pełna baza SQLite `lex.db` LexAI Pro).
 3. `SILNIK_TRYB_WTYCZKI=pelny`: polecenie każe wywołać skill wtyczki, założyć sprawę (`sprawa_init`,
    katalog `SILNIK_SPRAWY_CRS`) i delegować agentów etapowych z walidacją bram (`etap_waliduj`).
-   Bieg trwa >10 min, stąd `SILNIK_LIMIT_CZASU=1800` i `MOST_LIMIT_CZASU=1850`.
+   Bieg trwa >10 min, stąd `SILNIK_LIMIT_CZASU=1800` (sam bieg) i `MOST_LIMIT_CZASU=7200` (kolejka + bieg).
+   Ponowne zlecenie tej samej sprawy dołącza do trwającego biegu (`dolaczone`); `/stan` pokazuje `w_kolejce`.
 
 ## Konta
 Profile `/var/lib/ekancelaria-silnik/profil-*/oauth-token` (długoterminowe tokeny `claude setup-token`),

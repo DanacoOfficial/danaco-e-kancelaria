@@ -69,10 +69,7 @@ export default function HowItWorks() {
                     : "bg-[var(--color-bg-surface)] border-[var(--color-border-subtle)] rounded-[var(--radius-card)] hover:border-[var(--color-brand-gold)]/30"
                 }`}
               >
-                <div className="absolute top-3 right-4 z-10 text-[9px] font-bold opacity-40 group-hover:opacity-60 transition-opacity">
-                  <span className="text-[var(--color-brand-primary)]">e-kancelaria</span>
-                  <span className="text-[var(--color-brand-gold-ink)]">.app</span>
-                </div>
+                <div className="absolute top-3 right-4 z-10 text-[9px] font-bold opacity-40 group-hover:opacity-60 transition-opacity znak-marki" aria-hidden="true" />
                 <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[var(--color-brand-gold)]/0 via-[var(--color-brand-gold)]/40 to-[var(--color-brand-gold)]/0 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
                 <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none bg-gradient-to-br from-white/10 via-transparent to-transparent" />
                 <div
@@ -136,7 +133,7 @@ export default function HowItWorks() {
           </Link>
           <Link
             href="/przyklad-analizy"
-            className="inline-flex items-center gap-2 px-6 py-3.5 rounded-[var(--radius-button)] border-2 border-[var(--color-brand-gold)]/50 text-[var(--color-brand-gold)] font-semibold hover:bg-[var(--color-brand-gold)]/10 transition-colors"
+            className="inline-flex items-center gap-2 px-6 py-3.5 rounded-[var(--radius-button)] border-2 border-[var(--color-brand-gold-ink)]/60 text-[var(--color-brand-gold-ink)] font-semibold hover:bg-[var(--color-brand-gold)]/10 transition-colors"
           >
             Zobacz przykład analizy
           </Link>

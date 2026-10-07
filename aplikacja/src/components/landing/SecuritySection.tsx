@@ -110,10 +110,7 @@ export default function SecuritySection() {
                 className="group p-7 rounded-2xl bg-[var(--color-bg-surface)] border border-[var(--color-border-subtle)] transition-all duration-500 hover:shadow-xl hover:-translate-y-1 hover:border-[var(--color-brand-gold)]/40 cursor-default relative overflow-hidden"
               >
                 <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none bg-gradient-to-br from-[var(--color-brand-gold)]/5 via-transparent to-transparent" />
-                <div className="absolute top-4 right-5 text-[10px] font-bold opacity-30 select-none pointer-events-none">
-                  <span className="text-[var(--color-brand-primary)]">e-kancelaria</span>
-                  <span className="text-[var(--color-brand-gold-ink)]">.app</span>
-                </div>
+                <div className="absolute top-4 right-5 text-[10px] font-bold opacity-30 select-none pointer-events-none znak-marki" aria-hidden="true" />
                 <div className="relative z-10 w-12 h-12 rounded-xl bg-[var(--color-brand-primary)]/8 flex items-center justify-center mb-5 transition-all duration-500 group-hover:bg-[var(--color-brand-primary)]/15 group-hover:scale-110">
                   <card.icon size={22} className="text-[var(--color-brand-primary)]" />
                 </div>

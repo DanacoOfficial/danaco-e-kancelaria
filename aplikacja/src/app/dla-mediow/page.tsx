@@ -121,7 +121,7 @@ export default function DlaMediowPage() {
 
       <Navbar />
 
-      <main className="min-h-screen" style={{ background: "var(--color-bg-page)" }}>
+      <main id="main-content" tabIndex={-1} className="min-h-screen" style={{ background: "var(--color-bg-page)" }}>
         {/* ── HERO ─────────────────────────────────────────────────── */}
         <section
           className="relative overflow-hidden py-20 md:py-28 px-6"

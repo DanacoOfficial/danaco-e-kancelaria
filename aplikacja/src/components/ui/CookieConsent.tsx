@@ -1,30 +1,24 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Cookie, Shield, X } from "lucide-react";
+import { CIASTKO_ZGODY, ZDARZENIE_ZGODY } from "@/lib/zgoda-cookies";
 
 export default function CookieConsent() {
-  const [visible, setVisible] = useState(false);
+  // Pasek jest w HTML od pierwszego renderu; przy zapisanej zgodzie chowa go CSS
+  // (html[data-zgoda], skrypt w <head> layoutu) jeszcze przed pierwszym malowaniem.
+  // Pokazywany dopiero po hydracji opóźniał LCP podstron o ok. 1,2 s (Lighthouse 07.10.2026).
+  const [visible, setVisible] = useState(true);
   const [showSettings, setShowSettings] = useState(false);
   const [analytics, setAnalytics] = useState(false);
 
-  useEffect(() => {
-    const consent = document.cookie
-      .split("; ")
-      .find((c) => c.startsWith("cookie_consent="));
-    if (!consent) {
-      // Small delay so it doesn't flash on load
-      const t = setTimeout(() => setVisible(true), 800);
-      return () => clearTimeout(t);
-    }
-  }, []);
-
   const accept = (all: boolean) => {
     const val = all ? "all" : analytics ? "analytics" : "essential";
-    document.cookie = `cookie_consent=${val}; path=/; max-age=31536000; SameSite=Lax`;
-    // Powiadamiamy resztę strony (np. gating GA4) o zmianie zgody
+    document.cookie = `${CIASTKO_ZGODY}=${val}; path=/; max-age=31536000; SameSite=Lax`;
+    document.documentElement.setAttribute("data-zgoda", "1");
+    // Powiadamiamy resztę strony (gating GA4, pasek CTA, powitanie) o zmianie zgody
     try {
-      window.dispatchEvent(new CustomEvent("cookie-consent:change", { detail: { value: val } }));
+      window.dispatchEvent(new CustomEvent(ZDARZENIE_ZGODY, { detail: { value: val } }));
     } catch { /* ignore */ }
     setVisible(false);
   };
@@ -38,26 +32,25 @@ export default function CookieConsent() {
   if (!visible) return null;
 
   return (
-    // Pasek u dołu bez zaciemnienia strony: pełnoekranowe okno zasłaniało treść
-    // przy pierwszym wejściu z Google i pogarszało LCP na telefonie (07.10.2026).
-    <div className="fixed inset-x-0 bottom-0 z-[var(--z-modal)] flex justify-center p-3 sm:p-4 pointer-events-none">
+    // Pasek u dołu bez zaciemnienia strony, niemodalny: region bez przejmowania fokusu.
+    <div className="baner-zgody fixed inset-x-0 bottom-0 z-[var(--z-modal)] flex justify-center p-3 sm:p-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pointer-events-none">
       <div
-        role="dialog"
+        role="region"
         aria-label="Zgoda na pliki cookies"
-        className="pointer-events-auto w-full max-w-2xl max-h-[80dvh] overflow-y-auto bg-[var(--color-bg-surface)] rounded-2xl border border-[var(--color-border-subtle)] shadow-2xl animate-fade-in"
+        className="pointer-events-auto w-full max-w-2xl max-h-[80dvh] overflow-y-auto bg-[var(--color-bg-surface)] rounded-2xl border border-[var(--color-border-subtle)] shadow-2xl"
       >
         {/* Header */}
         <div className="flex items-center gap-3 px-5 pt-4 pb-2">
           <div className="w-9 h-9 rounded-xl bg-[var(--color-brand-gold-muted)] flex items-center justify-center">
-            <Cookie size={20} className="text-[var(--color-brand-gold)]" />
+            <Cookie size={20} className="text-[var(--color-brand-gold-ink)]" aria-hidden="true" />
           </div>
           <div className="flex-1">
-            <h3 className="text-base font-semibold">Szanujemy Twoją prywatność</h3>
+            <p className="text-base font-semibold">Szanujemy Twoją prywatność</p>
           </div>
           <button
             onClick={() => accept(false)}
-            className="p-1.5 rounded-lg hover:bg-[var(--color-bg-surface-2)] text-[var(--color-text-muted)] transition-colors"
-            aria-label="Zamknij"
+            className="p-2.5 rounded-lg hover:bg-[var(--color-bg-surface-2)] text-[var(--color-text-muted)] transition-colors"
+            aria-label="Zamknij — tylko niezbędne cookies"
           >
             <X size={18} />
           </button>
@@ -71,14 +64,15 @@ export default function CookieConsent() {
             platformę. Szczegóły znajdziesz w{" "}
             <button
               onClick={openPrivacyPolicy}
-              className="text-[var(--color-brand-primary)] font-medium hover:underline"
+              className="text-[var(--color-brand-primary)] font-medium underline underline-offset-2"
             >
               Polityce prywatności
             </button>
             .{" "}
             <button
               onClick={() => setShowSettings(!showSettings)}
-              className="text-[var(--color-brand-primary)] font-medium hover:underline"
+              aria-expanded={showSettings}
+              className="text-[var(--color-brand-primary)] font-medium underline underline-offset-2"
             >
               {showSettings ? "Ukryj ustawienia" : "Ustawienia"}
             </button>
@@ -115,6 +109,8 @@ export default function CookieConsent() {
                   </div>
                 </div>
                 <button
+                  role="switch"
+                  aria-checked={analytics}
                   aria-label="Zgoda na statystyki odwiedzin"
                   onClick={() => setAnalytics(!analytics)}
                   className={`relative w-10 h-5.5 rounded-full transition-colors ${

@@ -57,10 +57,7 @@ export default function WhatYouGet() {
             <div className="grid grid-cols-2 gap-4 mb-8">
               <div className="group relative p-5 rounded-2xl border border-[var(--color-brand-primary)]/20 bg-[var(--color-bg-brand-subtle)] transition-all duration-500 hover:shadow-xl hover:-translate-y-1 hover:border-[var(--color-brand-gold)]/40 overflow-hidden">
                 <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none bg-gradient-to-br from-[var(--color-brand-gold)]/5 via-transparent to-transparent" />
-                <div className="absolute top-3 right-4 text-[9px] font-bold opacity-30 select-none pointer-events-none">
-                  <span className="text-[var(--color-brand-primary)]">e-kancelaria</span>
-                  <span className="text-[var(--color-brand-gold-ink)]">.app</span>
-                </div>
+                <div className="absolute top-3 right-4 text-[9px] font-bold opacity-30 select-none pointer-events-none znak-marki" aria-hidden="true" />
                 <FileText
                   size={20}
                   className="relative text-[var(--color-brand-primary)] mb-3"
@@ -75,10 +72,7 @@ export default function WhatYouGet() {
               </div>
               <div className="group relative p-5 rounded-2xl border border-[var(--color-brand-primary)]/20 bg-[var(--color-bg-brand-subtle)] transition-all duration-500 hover:shadow-xl hover:-translate-y-1 hover:border-[var(--color-brand-gold)]/40 overflow-hidden">
                 <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none bg-gradient-to-br from-[var(--color-brand-gold)]/5 via-transparent to-transparent" />
-                <div className="absolute top-3 right-4 text-[9px] font-bold opacity-30 select-none pointer-events-none">
-                  <span className="text-[var(--color-brand-primary)]">e-kancelaria</span>
-                  <span className="text-[var(--color-brand-gold-ink)]">.app</span>
-                </div>
+                <div className="absolute top-3 right-4 text-[9px] font-bold opacity-30 select-none pointer-events-none znak-marki" aria-hidden="true" />
                 <ScrollIcon
                   size={20}
                   className="relative text-[var(--color-brand-primary)] mb-3"
@@ -245,7 +239,7 @@ export default function WhatYouGet() {
                     </motion.div>
                     <motion.div variants={findingItem} className="p-2.5 rounded-lg border border-[var(--color-border-subtle)] text-xs">
                       <div className="flex items-center gap-2 mb-1">
-                        <span className="px-1.5 py-0.5 rounded bg-[var(--color-brand-gold)]/15 text-[var(--color-brand-gold)] text-[10px] font-bold">
+                        <span className="px-1.5 py-0.5 rounded bg-[var(--color-brand-gold)]/15 text-[var(--color-brand-gold-ink)] text-xs font-bold">
                           Średni
                         </span>
                         <span className="font-semibold">
@@ -292,7 +286,7 @@ export default function WhatYouGet() {
 
                 {/* Action */}
                 <div className="mx-8 mb-4 p-3 rounded-lg bg-[var(--color-brand-gold)]/10 border border-[var(--color-brand-gold)]/20">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-[var(--color-brand-gold)] mb-1">
+                  <p className="text-xs font-bold uppercase tracking-wider text-[var(--color-brand-gold-ink)] mb-1">
                     III. Zalecane działanie
                   </p>
                   <p className="text-xs font-semibold mb-1">
@@ -496,7 +490,7 @@ export default function WhatYouGet() {
                 </div>
 
                 <div className="mx-8 mb-4 p-3 rounded-lg bg-[var(--color-brand-gold)]/10 border border-[var(--color-brand-gold)]/20">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-[var(--color-brand-gold)] mb-1">III. Zalecane działanie</p>
+                  <p className="text-xs font-bold uppercase tracking-wider text-[var(--color-brand-gold-ink)] mb-1">III. Zalecane działanie</p>
                   <p className="text-xs font-semibold mb-1">
                     Złóż apelację w terminie <strong>14 dni od doręczenia wyroku z uzasadnieniem</strong>.
                   </p>
@@ -534,14 +528,14 @@ export default function WhatYouGet() {
                     >
                       <ChevronLeft size={16} aria-hidden="true" />
                     </button>
-                    <div className="flex items-center gap-1.5">
+                    <div className="flex items-center gap-0.5">
                       {Array.from({ length: totalPages }).map((_, i) => (
                         <button
                           key={i}
                           onClick={() => setPage(i)}
                           aria-label={`Strona ${i + 1} z ${totalPages}`}
                           aria-current={page === i ? "true" : undefined}
-                          className="grid place-items-center min-w-[24px] min-h-[24px] -mx-1"
+                          className="grid place-items-center min-w-[24px] min-h-[24px]"
                         >
                           <span
                             className={`h-2 rounded-full transition-all ${
@@ -581,7 +575,7 @@ export default function WhatYouGet() {
           </Link>
           <Link
             href="/przyklad-analizy"
-            className="inline-flex items-center gap-2 px-6 py-3.5 rounded-[var(--radius-button)] border-2 border-[var(--color-brand-gold)]/50 text-[var(--color-brand-gold)] font-semibold hover:bg-[var(--color-brand-gold)]/10 transition-colors"
+            className="inline-flex items-center gap-2 px-6 py-3.5 rounded-[var(--radius-button)] border-2 border-[var(--color-brand-gold-ink)]/60 text-[var(--color-brand-gold-ink)] font-semibold hover:bg-[var(--color-brand-gold)]/10 transition-colors"
           >
             Zobacz pełny przykład PDF
           </Link>

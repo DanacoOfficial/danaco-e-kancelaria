@@ -91,6 +91,32 @@ class TestZuzyciaKont(unittest.TestCase):
         self.assertEqual(z.podsumowanie("a")["okna"]["1h"]["biegi"], 1)
 
 
+class TestObciazeniaIKarencji(unittest.TestCase):
+    def test_czas_w_oknie_i_karencje_trwajace(self):
+        zegar = Zegar()
+        z = konta.ZuzycieKont("", zegar=zegar)
+        z.bieg("a", "ok", 600)
+        zegar.teraz += 7200
+        z.bieg("a", "ok", 40)
+        z.karencja("b", "limit", 3600)
+        z.karencja("c", "limit", 10)
+        zegar.teraz += 60
+        self.assertEqual(z.czas("a", 3600), 40)
+        self.assertEqual(z.czas("a", 18000), 640)
+        self.assertEqual(set(z.karencje()), {"b"})
+        self.assertEqual(z.karencje()["b"], (zegar.teraz - 60 + 3600, "limit"))
+
+    def test_karencje_z_pliku_innej_instancji(self):
+        with tempfile.TemporaryDirectory() as katalog:
+            plik = os.path.join(katalog, "z.jsonl")
+            with open(plik, "w", encoding="utf-8") as f:
+                f.write(json.dumps({"t": 100.0, "k": "a", "z": "karencja", "w": "konto", "s": 500}) + "\n")
+                f.write("uszkodzony wiersz\n")
+            self.assertEqual(konta.karencje_z_pliku(plik, 200.0), {"a": (600.0, "konto")})
+            self.assertEqual(konta.karencje_z_pliku(plik, 700.0), {})
+            self.assertEqual(konta.karencje_z_pliku(os.path.join(katalog, "brak"), 0.0), {})
+
+
 def pula(sloty=2, rezerwa=1, glowne=None, zarezerwowane=(), karencja=None):
     wyczerpane = set() if karencja is None else karencja
     return konta.PulaSlotow(glowne or KONTA, list(zarezerwowane), sloty, rezerwa, lambda p: p in wyczerpane)
@@ -105,6 +131,12 @@ class TestPuliSlotow(unittest.TestCase):
         miejsca[0].zwolnij()
         miejsca[0].zwolnij()
         self.assertEqual(p.stan()["sloty_wolne"], 4)
+
+    def test_przy_rownych_slotach_wybiera_konto_najmniej_obciazone(self):
+        obciazenie = {KONTA[0]: 900.0, KONTA[1]: 5.0, KONTA[2]: 300.0}
+        p = konta.PulaSlotow(KONTA, [], 2, 1, lambda _: False, obciazenie=lambda k: obciazenie[k])
+        self.assertEqual(p.zajmij().profil, KONTA[1])
+        self.assertEqual(p.zajmij().profil, KONTA[2])
 
     def test_preferowane_konto_gdy_ma_wolny_slot(self):
         p = pula()

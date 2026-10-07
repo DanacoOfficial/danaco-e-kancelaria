@@ -90,6 +90,19 @@ class ZuzycieKont:
         """Odstawienie konta: powód "limit" albo "konto", okres w sekundach."""
         self._dopisz({"t": round(self._zegar(), 1), "k": konto, "z": "karencja", "w": powod, "s": round(okres_s, 1)})
 
+    def czas(self, konto: str, okno_s: float) -> float:
+        """Łączny czas biegów konta (s) w ostatnim oknie — miara obciążenia limitu sesji konta."""
+        prog = self._zegar() - okno_s
+        with self._zamek:
+            return sum(float(z.get("s") or 0) for z in self._zdarzenia
+                       if z.get("k") == konto and z.get("z") == "bieg" and float(z.get("t") or 0) >= prog)
+
+    def karencje(self) -> dict:
+        """Karencje trwające teraz: {konto: (koniec epoch, powód)}; odtwarza je start usługi."""
+        with self._zamek:
+            zdarzenia = list(self._zdarzenia)
+        return karencje_ze_zdarzen(zdarzenia, self._zegar())
+
     def podsumowanie(self, konto: str) -> dict:
         """Liczniki konta w oknach 1 h, 24 h i 7 d oraz czas ostatniego biegu i ostatniej odmowy limitu."""
         teraz = self._zegar()
@@ -116,6 +129,33 @@ class ZuzycieKont:
         limity = [float(z["t"]) for z in zdarzenia if z.get("z") == "bieg" and z.get("w") == "limit"]
         return {"okna": okna, "ostatni_bieg": _iso(max(biegi)) if biegi else None,
                 "ostatni_limit": _iso(max(limity)) if limity else None}
+
+
+def karencje_ze_zdarzen(zdarzenia, teraz: float) -> dict:
+    """{konto: (koniec, powód)} z najpóźniej kończącej się karencji każdego konta, o ile jeszcze trwa."""
+    wynik: dict = {}
+    for z in zdarzenia:
+        if not isinstance(z, dict) or z.get("z") != "karencja" or not z.get("k"):
+            continue
+        koniec = float(z.get("t") or 0) + float(z.get("s") or 0)
+        if koniec > teraz and koniec > wynik.get(z["k"], (0, ""))[0]:
+            wynik[z["k"]] = (koniec, str(z.get("w") or "limit"))
+    return wynik
+
+
+def karencje_z_pliku(sciezka: str, teraz: float) -> dict:
+    """Karencje z dziennika zużycia innej instancji silnika (te same konta, np. produkcja dla przedsionka)."""
+    zdarzenia = []
+    try:
+        with open(sciezka, encoding="utf-8") as plik:
+            for wiersz in plik:
+                try:
+                    zdarzenia.append(json.loads(wiersz))
+                except json.JSONDecodeError:
+                    continue
+    except OSError:
+        return {}
+    return karencje_ze_zdarzen(zdarzenia, teraz)
 
 
 class Miejsce:
@@ -146,7 +186,7 @@ class PulaSlotow:
     zwykłych). Po czekanie_s bieg priorytetowy idzie mimo limitu, żeby błąd rozliczenia nie zatrzymał analizy."""
 
     def __init__(self, glowne: list, rezerwa: list, sloty_na_konto: int, rezerwa_zwyklych: int,
-                 na_karencji, zamek=None, zajete: dict = None, zegar=time.monotonic):
+                 na_karencji, zamek=None, zajete: dict = None, zegar=time.monotonic, obciazenie=None):
         self._glowne, self._rezerwa_kont = list(glowne), list(rezerwa)
         self._sloty = max(1, int(sloty_na_konto))
         self._rezerwa = max(1, int(rezerwa_zwyklych))
@@ -156,6 +196,10 @@ class PulaSlotow:
         self._ostatnio: dict = {}
         self._numer = itertools.count(1)
         self._zegar = zegar
+        # Obciążenie konta (np. czas biegów w ostatnich 5 h): przy równej liczbie zajętych slotów
+        # bierzemy konto najmniej zużyte. Sama kolejność ostatniego użycia ginęła przy restarcie
+        # i wszystko szło na pierwsze konto z listy (07.10.2026).
+        self._obciazenie = obciazenie or (lambda profil: 0.0)
         self._priorytet = self._zwykle = self._czeka_priorytet = 0
 
     def _dostepne(self) -> list:
@@ -169,7 +213,7 @@ class PulaSlotow:
     def _wybierz(self, kandydaci: list, preferowane: str) -> str:
         if preferowane in kandydaci:
             return preferowane
-        return min(kandydaci, key=lambda p: (self._zajete.get(p, 0), self._ostatnio.get(p, 0)))
+        return min(kandydaci, key=lambda p: (self._zajete.get(p, 0), self._obciazenie(p), self._ostatnio.get(p, 0)))
 
     def limit_priorytetu(self) -> int:
         """Limit biegów priorytetowych przy samej rezerwie dla zwykłych (bez trwających biegów zwykłych)."""

@@ -250,6 +250,11 @@ def polecenie_zakresu(z: Zakres) -> list:
     wiersze += [f"- {E[k].instrukcja}" for k in z.elementy]
     if not z.z_pismem:
         wiersze.append("- Pole `pismo` ma wartość null (pismo nie wchodzi w zakres pakietu).")
+    # Elementy spoza zakresu też kosztują czas odpowiedzi (przedsionek 07.10.2026: mapa i karta w pakiecie basic).
+    if "mapa" not in z.elementy:
+        wiersze.append("- Pole `mapa_sprawy` ma wartość null (mapa sprawy nie wchodzi w zakres pakietu).")
+    if "karta" not in z.elementy:
+        wiersze.append("- Pole `karta_kontrolna` ma wartość null (karta kontrolna nie wchodzi w zakres pakietu).")
     if z.glebokosc_max:
         wiersze.append("- Analiza na najwyższej głębokości: każdy wątek doprowadzasz do końca, bez skrótów.")
     return wiersze
@@ -481,3 +486,73 @@ def uzupelnij(wynik: dict, dodatek: dict, brakujace: list) -> dict:
         wynik["rulings"] = list(wynik.get("rulings") or []) + [
             r for r in dodatek["rulings"] if isinstance(r, dict) and _klucz(r.get("signature")) not in znane]
     return wynik
+
+
+# Pismo w biegu pełnym (od 08.10.2026): model zapisuje projekt w draft.json, który przechodzi DanacoDraft
+# i DanacoAudit, a silnik składa z niego pole `pismo` w postaci czytanej przez generator PDF
+# (infrastruktura/generator-pdf/rozbior.py). Przepisywanie pisma do wyniku końcowego kosztowało minuty biegu.
+_RZYMSKIE = ("I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII", "XIII", "XIV", "XV",
+             "XVI", "XVII", "XVIII", "XIX", "XX")
+_SYGNATURA_ROBOCZA = re.compile(r"^\s*EK\s+[0-9A-Z-]{4,}/\d{2}\s*$", re.I)
+
+
+def _tekst(wartosc) -> str:
+    if isinstance(wartosc, str):
+        return wartosc.strip()
+    if isinstance(wartosc, dict):
+        return _tekst(wartosc.get("tresc") or wartosc.get("tekst") or "")
+    if isinstance(wartosc, list):
+        return "\n".join(t for t in (_tekst(x) for x in wartosc) if t)
+    return "" if wartosc is None else str(wartosc).strip()
+
+
+def _lista(wartosc) -> list:
+    if isinstance(wartosc, list):
+        return [t for t in (_tekst(x) for x in wartosc) if t]
+    t = _tekst(wartosc)
+    return [w.strip() for w in t.split("\n") if w.strip()] if t else []
+
+
+def pismo_z_draftu(draft, sprawa=None) -> dict | None:
+    """Pole `pismo` wyniku z projektu DanacoDraft; None, gdy projekt nie ma petitum albo uzasadnienia."""
+    if not isinstance(draft, dict):
+        return None
+    k = draft.get("komparycja") if isinstance(draft.get("komparycja"), dict) else {}
+    sprawa = sprawa if isinstance(sprawa, dict) else {}
+    wnioski = _lista(draft.get("petitum"))
+    sekcje = [s for s in draft.get("uzasadnienie") or [] if isinstance(s, dict) and _tekst(s.get("tresc"))]
+    if not wnioski or not sekcje:
+        return None
+    sygnatura = _tekst(k.get("sygnatura"))
+    if not sygnatura or _SYGNATURA_ROBOCZA.match(sygnatura):
+        sygnatura = _tekst(sprawa.get("sygnatura")) or "[sygnatura akt]"
+    tytul = _tekst(k.get("oznaczenie_pisma")) or _tekst(draft.get("rodzaj")) or "PISMO PROCESOWE"
+    sad = _tekst(k.get("oznaczenie_sadu"))
+    wps = _tekst(k.get("wartosc_przedmiotu_sporu") or k.get("wartosc_przedmiotu_zaskarzenia"))
+    komparycja = [_tekst(k.get("miejscowosc_data") or k.get("miejsce_i_data")) or "[miejscowość], dnia [data] r.", ""]
+    komparycja += [w.strip() for w in re.split(r"\n", sad) if w.strip()] + ["", f"Sygn. akt: {sygnatura}", ""]
+    komparycja += [w.strip() for w in _tekst(k.get("strony")).split("\n") if w.strip()]
+    if wps:
+        komparycja += ["", wps if re.match(r"(?i)warto", wps) else f"Wartość przedmiotu sporu: {wps}"]
+    komparycja += ["", tytul.upper()]
+    wstep = [] if re.match(r"(?i)\s*wnosz", wnioski[0]) else ["Wnoszę o:", ""]
+    petitum = wstep + [f"{i}) {w}\n" for i, w in enumerate(wnioski, 1)]
+    uzasadnienie = ["UZASADNIENIE", ""]
+    for i, s in enumerate(sekcje):
+        numer = _RZYMSKIE[i] if i < len(_RZYMSKIE) else str(i + 1)
+        uzasadnienie += [f"{numer}. {_tekst(s.get('tytul')) or 'Uzasadnienie'}", "", _tekst(s.get("tresc")), ""]
+    zalaczniki = _lista(draft.get("zalaczniki"))
+    pismo = {
+        "rodzaj": _tekst(draft.get("rodzaj")) or tytul[:1].upper() + tytul[1:].lower(),
+        "sad": sad.split("\n")[0].strip() if sad else None,
+        "sygnatura": sygnatura,
+        "komparycja": "\n".join(komparycja).strip(),
+        "petitum": "\n".join(petitum).strip(),
+        "uzasadnienie": "\n".join(uzasadnienie).strip(),
+        "zalaczniki": "\n".join(["Załączniki:"] + [f"{i}. {z}" for i, z in enumerate(zalaczniki, 1)]) if zalaczniki else "",
+        "podpis_section": _tekst(draft.get("podpis_section") or draft.get("podpis")),
+    }
+    dowody = _lista(draft.get("wnioski_dowodowe"))
+    if dowody:
+        pismo["wnioski_dowodowe"] = "\n".join(f"{i}. {d}" for i, d in enumerate(dowody, 1))
+    return pismo

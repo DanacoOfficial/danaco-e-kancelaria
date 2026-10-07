@@ -578,7 +578,7 @@ export default function WhatYouGet() {
             href="/przyklad-analizy"
             className="inline-flex items-center gap-2 px-6 py-3.5 rounded-[var(--radius-button)] border-2 border-[var(--color-brand-gold-ink)]/60 text-[var(--color-brand-gold-ink)] font-semibold hover:bg-[var(--color-brand-gold)]/10 transition-colors"
           >
-            Zobacz pełny przykład PDF
+            Zobacz pełny przykład analizy
           </Link>
         </div>
       </div>

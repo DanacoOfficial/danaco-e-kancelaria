@@ -1,17 +1,17 @@
-// Adapter do silnika analitycznego danaco-lex.pl (danaco-system, 10.66.0.1:8793).
+// Adapter do silnika analitycznego danaco-lex.pl (danaco-server, 127.0.0.1:8793).
 //
 // DLACZEGO TEN SILNIK, A NIE MOST e-kancelarii — rozstrzygniecie z pomiaru 05.09.2026:
 //
-//  * `ekancelaria-most.service` (danaco-web:3100) przekazuje do `ekancelaria-silnik`
-//    (danaco-system:8792) z limitem MOST_LIMIT_CZASU=1900 s i oddzwonieniem na Workera.
+//  * `ekancelaria-most.service` (danaco-server, 127.0.0.1:3100) przekazuje do `ekancelaria-silnik`
+//    (danaco-server, 127.0.0.1:8792) z limitem MOST_LIMIT_CZASU=1900 s i oddzwonieniem na Workera.
 //    To potok PLATNEJ analizy sprawy — asynchroniczny, liczony w minutach. Wyszukiwarka
 //    ma pierwszy wynik pokazac w 20 s, wiec ten most jest narzedziem do innego zadania.
 //  * Worker `/internal/lex-omowienie` odpowiada w okolo 3 s, ale jego zrodla NIE MA na
 //    zadnym z trzech serwerow (sprawdzone w etapie E3). Petli wielorundowej, walidatora
 //    U2 ani maszyny stanow nie da sie wlozyc do czarnej skrzynki, ktorej nie edytujemy.
-//  * `danaco-lex-silnik.service` (10.66.0.1:8793) juz przeszukuje baze Danaco LEX przez
-//    MCP i oddaje zdania z kotwicami. Lacze prywatne WireGuard: RTT 25,9 ms, `GET /stan`
-//    200 w 0,111 s. To jedyny silnik, ktory robi to, czego wymaga specyfikacja.
+//  * `danaco-lex-silnik.service` (127.0.0.1:8793) juz przeszukuje baze Danaco LEX przez
+//    MCP i oddaje zdania z kotwicami (pomiar z 05.09.2026 przez lacze WireGuard: RTT 25,9 ms,
+//    `GET /stan` 200 w 0,111 s; od przeprowadzki 15.09.2026 silnik jest na tym samym serwerze). To jedyny silnik, ktory robi to, czego wymaga specyfikacja.
 //
 // LIMIT, KTORY TRZEBA ZNAC: LEX_SILNIK_ROWNOLEGLE=2 i cztery konta modelu, a bieg trwa
 // 61,3–97,4 s (pomiar 14:53–14:55 UTC, dwa wywolania). Silnik jest wspolny z danaco-lex.pl,
@@ -19,7 +19,7 @@
 // rozmowy NIE czeka na silnik z wynikami: repozytoria ida z `szukajWBazie` (2,1 s), a
 // omowienie doplywa strumieniem pozniej.
 
-const ADRES = process.env.LEX_SILNIK_URL || "http://10.66.0.1:8793";
+const ADRES = process.env.LEX_SILNIK_URL || "http://127.0.0.1:8793";
 const SEKRET = process.env.LEX_SILNIK_SEKRET || "";
 
 // Ponad budzet calkowity sesji, bo silnik potrafi oddac wynik w 97 s (pomiar 14:53),

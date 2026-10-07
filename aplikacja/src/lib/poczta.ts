@@ -3,9 +3,9 @@ import { createHmac } from "crypto";
 /**
  * Wysyłka formularzy z witryny przez most do zaplecza.
  *
- * Witryna sama nie ma czym nadać poczty — danaco-web jest warstwą publiczną.
+ * Witryna sama nie ma czym nadać poczty.
  * Wiadomość podpisujemy tym samym sekretem co zlecenia analizy i wysyłamy
- * tą samą drogą; nadaje ją silnik na danaco-system.
+ * tą samą drogą (most na danaco-server); nadaje ją silnik.
  */
 export async function wyslijFormularz(
   formularz: string,

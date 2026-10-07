@@ -2,13 +2,13 @@
  * Auth routes — magic link signup/login + verify + logout.
  *
  * Flow:
- *  POST /auth/request-link  { email, purpose: 'signup-verify' | 'login' | 'demo-verify', ...metadata }
+ *  POST /auth/request-link  { email, purpose: 'signup-verify' | 'login', ...metadata }
  *    → tworzy magic_link (single-use, ważny 15m/30m/24h w zależności od purpose),
  *      wysyła Resend email z linkiem do /auth/verify?token=<plaintext>.
  *
  *  GET /auth/verify?token=<plaintext>[&purpose=<>]
- *    → weryfikuje token, upsertuje user (jeśli signup / demo-verify), ustawia JWT cookie,
- *      redirect na /panel (signup/login) lub na /wynik/<case_id> (demo-verify).
+ *    → zużywa token, zakłada konto (signup-verify), ustawia JWT cookie,
+ *      redirect na ścieżkę powrotu albo /panel.
  *
  *  POST /auth/logout
  *    → czyści cookie.
@@ -25,7 +25,6 @@ import {
 } from "../lib/auth";
 import { wyslijPoczte } from "../lib/resend";
 import {
-  templateDemoVerify,
   templateLoginLink,
   templateSignupVerify,
   templateNewsletterWelcome, templateZmianaEmail } from "../lib/email-templates";
@@ -40,6 +39,8 @@ const TTL: Record<Purpose, number> = {
 };
 
 const FRONTEND = "https://e-kancelaria.app";
+const LIMIT_ODSYLACZY_NA_GODZINE = 3;
+const KOMUNIKAT_WYSLANO = "Jeśli adres jest powiązany z kontem, wysłaliśmy na niego odsyłacz.";
 
 function jsonResponse(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
@@ -74,31 +75,39 @@ export async function handleRequestLink(request: Request, env: Env): Promise<Res
   if (!email || !isValidEmail(email)) {
     return jsonResponse({ error: "Nieprawidłowy adres email" }, 400);
   }
-  if (!purpose || !["signup-verify", "login", "demo-verify"].includes(purpose)) {
-    // "email-change" ma wlasna trase (/users/me/zmien-email) — wymaga sesji.
+  // "email-change" ma własną trasę (wymaga sesji); "demo-verify" wycofane razem z pakietem Demo.
+  if (!purpose || !["signup-verify", "login"].includes(purpose)) {
     return jsonResponse({ error: "Nieprawidłowy purpose" }, 400);
   }
 
-  // Dla demo + signup — RODO: regulamin musi być zaakceptowany
-  if ((purpose === "demo-verify" || purpose === "signup-verify") && !input.terms_accepted) {
+  if (purpose === "signup-verify" && !input.terms_accepted) {
     return jsonResponse({ error: "Akceptacja regulaminu wymagana" }, 400);
   }
 
-  // Dla demo — newsletter obowiązkowy (warunek darmowego demo)
-  if (purpose === "demo-verify" && !input.newsletter_opt_in) {
-    return jsonResponse({ error: "Zapis na newsletter wymagany dla demo" }, 400);
+  const now = Date.now();
+
+  // Limit na adres: najwyżej 3 odsyłacze na godzinę, niezależnie od adresu IP.
+  const ostatnie = await env.DB
+    .prepare("SELECT COUNT(*) AS n FROM magic_links WHERE email = ? AND created_at > ?")
+    .bind(email, now - 60 * 60 * 1000)
+    .first<{ n: number }>();
+  if ((ostatnie?.n ?? 0) >= LIMIT_ODSYLACZY_NA_GODZINE) {
+    return jsonResponse({ error: "Wysłaliśmy już kilka odsyłaczy na ten adres. Spróbuj ponownie za godzinę." }, 429);
   }
 
-  // Tworzymy token + hashujemy — plaintext poleci mailem, hash do DB
-  const { plaintext, hash } = await createMagicToken();
-  const now = Date.now();
-  const expiresAt = now + TTL[purpose];
-
-  // Istniejący user (jeśli jest)
   const existingUser = await env.DB
-    .prepare("SELECT id FROM users WHERE email = ?")
+    .prepare("SELECT id FROM users WHERE email = ? AND email NOT LIKE '%@e-kancelaria.invalid'")
     .bind(email)
     .first<{ id: string }>();
+
+  // Logowanie bez konta nie wysyła odsyłacza, a odpowiedź jest taka sama jak przy
+  // wysyłce — trasa nie zdradza, kto ma konto.
+  if (purpose === "login" && !existingUser) {
+    return jsonResponse({ ok: true, message: KOMUNIKAT_WYSLANO });
+  }
+
+  const { plaintext, hash } = await createMagicToken();
+  const expiresAt = now + TTL[purpose];
 
   // Sciezka powrotu przechodzi przez odsylacz, bo wiadomosc otwiera sie czesto
   // w innej przegladarce niz ta, w ktorej klient zaczynal. Przyjmujemy wylacznie
@@ -127,10 +136,8 @@ export async function handleRequestLink(request: Request, env: Env): Promise<Res
   // Budujemy link — callback do Next.js który potem wywoła worker /auth/verify
   const verifyUrl = `${FRONTEND}/potwierdz-email?token=${plaintext}&purpose=${purpose}`;
 
-  // Template i wysyłka
-  const tpl =
-    purpose === "demo-verify" ? templateDemoVerify(email, verifyUrl)
-    : purpose === "signup-verify" ? templateSignupVerify(email, verifyUrl)
+  const tpl = purpose === "signup-verify"
+    ? templateSignupVerify(email, verifyUrl)
     : templateLoginLink(email, verifyUrl);
 
   const sendResult = await wyslijPoczte(env, purpose, {
@@ -145,7 +152,7 @@ export async function handleRequestLink(request: Request, env: Env): Promise<Res
     return jsonResponse({ error: "Nie udało się wysłać emaila. Spróbuj ponownie." }, 502);
   }
 
-  return jsonResponse({ ok: true, message: "Link został wysłany na podany adres email." });
+  return jsonResponse({ ok: true, message: KOMUNIKAT_WYSLANO });
 }
 
 // ─── GET /auth/verify?token=... ────────────────────────────────────────
@@ -170,11 +177,14 @@ export async function handleVerify(request: Request, env: Env): Promise<Response
   }
 
   const hash = await sha256Hex(plaintext);
-  const row = await env.DB
+  const now = Date.now();
+  // Zużycie odsyłacza jednym zapytaniem: dwa równoległe kliknięcia nie dadzą dwóch sesji.
+  const zuzyty = await env.DB
     .prepare(
-      "SELECT token_hash, email, user_id, purpose, metadata, expires_at, used_at FROM magic_links WHERE token_hash = ?",
+      `UPDATE magic_links SET used_at = ? WHERE token_hash = ? AND used_at IS NULL AND expires_at >= ?
+       RETURNING token_hash, email, user_id, purpose, metadata, expires_at, used_at`,
     )
-    .bind(hash)
+    .bind(now, hash, now)
     .first<{
       token_hash: string;
       email: string;
@@ -185,9 +195,15 @@ export async function handleVerify(request: Request, env: Env): Promise<Response
       used_at: number | null;
     }>();
 
-  if (!row) return powrotZBledem("nieprawidlowy");
-  if (row.used_at) return powrotZBledem("uzyty");
-  if (row.expires_at < Date.now()) return powrotZBledem("wygasl");
+  const row = zuzyty;
+  if (!row) {
+    const stan = await env.DB
+      .prepare("SELECT used_at, expires_at FROM magic_links WHERE token_hash = ?")
+      .bind(hash)
+      .first<{ used_at: number | null; expires_at: number }>();
+    if (!stan) return powrotZBledem("nieprawidlowy");
+    return powrotZBledem(stan.used_at ? "uzyty" : "wygasl");
+  }
 
   const meta = JSON.parse(row.metadata || "{}") as {
     terms_accepted?: boolean;
@@ -196,32 +212,34 @@ export async function handleVerify(request: Request, env: Env): Promise<Response
     powrot?: string | null;
   };
 
-  const now = Date.now();
   let userId = row.user_id;
 
-  // Signup / demo-verify — utwórz user jeśli nie istnieje, lub oznacz verified
-  if (!userId && (row.purpose === "signup-verify" || row.purpose === "demo-verify")) {
-    userId = crypto.randomUUID();
-    await env.DB
+  // Rejestracja: konto mogło powstać między wysłaniem a kliknięciem odsyłacza
+  // (zakup, drugi odsyłacz) — INSERT nie może wtedy kończyć się wyjątkiem UNIQUE.
+  if (!userId && row.purpose === "signup-verify") {
+    const nowe = await env.DB
       .prepare(
         `INSERT INTO users (
           id, email, email_verified_at, terms_accepted_at, newsletter_opt_in_at,
           paid_cases_count, last_active_at, created_at
-        ) VALUES (?, ?, ?, ?, ?, 0, ?, ?)`,
+        ) VALUES (?, ?, ?, ?, ?, 0, ?, ?)
+        ON CONFLICT(email) DO NOTHING`,
       )
-      .bind(
-        userId,
-        row.email,
-        now,
-        meta.terms_accepted ? now : now,
-        meta.newsletter_opt_in ? now : null,
-        now,
-        now,
-      )
+      .bind(crypto.randomUUID(), row.email, now, now, meta.newsletter_opt_in ? now : null, now, now)
       .run();
+    const konto = await env.DB
+      .prepare("SELECT id FROM users WHERE email = ?")
+      .bind(row.email)
+      .first<{ id: string }>();
+    userId = konto?.id ?? null;
+    if (userId && (nowe.meta?.changes ?? 0) === 0) {
+      await env.DB
+        .prepare("UPDATE users SET email_verified_at = COALESCE(email_verified_at, ?), last_active_at = ? WHERE id = ?")
+        .bind(now, now, userId)
+        .run();
+    }
 
-    // Jeśli newsletter opt-in — wyślij welcome newslettera
-    if (meta.newsletter_opt_in) {
+    if (userId && (nowe.meta?.changes ?? 0) > 0 && meta.newsletter_opt_in) {
       const unsubUrl = `${FRONTEND}/wypisz?u=${userId}`;
       const nlTpl = templateNewsletterWelcome(row.email, unsubUrl);
       await wyslijPoczte(env, "newsletter-powitanie", {
@@ -250,12 +268,6 @@ export async function handleVerify(request: Request, env: Env): Promise<Response
       .bind(now, now, userId)
       .run();
   }
-
-  // Oznaczamy token jako użyty
-  await env.DB
-    .prepare("UPDATE magic_links SET used_at = ? WHERE token_hash = ?")
-    .bind(now, hash)
-    .run();
 
   // Generujemy JWT
   if (!userId) return powrotZBledem("blad-sesji");

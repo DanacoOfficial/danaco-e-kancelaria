@@ -11,7 +11,7 @@
  */
 
 import { Env } from "../index";
-import { authenticate } from "../lib/auth";
+import { authenticate, clearSessionCookie } from "../lib/auth";
 
 function jsonResponse(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
@@ -20,14 +20,18 @@ function jsonResponse(body: unknown, status = 200): Response {
   });
 }
 
+const DOMENA_USUNIETYCH = "@e-kancelaria.invalid";
+
 async function requireAuth(request: Request, env: Env) {
   const payload = await authenticate(request, env.JWT_SECRET);
   if (!payload) return null;
-  // bump last_active_at — slad ostatniej aktywnosci konta
-  await env.DB
-    .prepare("UPDATE users SET last_active_at = ? WHERE id = ?")
-    .bind(Date.now(), payload.sub)
+  // Zapis aktywności jest zarazem kontrolą konta: usunięte (zanonimizowane) konto
+  // nie przechodzi, choć jego JWT jest jeszcze ważny.
+  const wynik = await env.DB
+    .prepare("UPDATE users SET last_active_at = ? WHERE id = ? AND email NOT LIKE ?")
+    .bind(Date.now(), payload.sub, `%${DOMENA_USUNIETYCH}`)
     .run();
+  if ((wynik.meta?.changes ?? 0) === 0) return null;
   return payload;
 }
 
@@ -277,31 +281,71 @@ export async function handleEksport(request: Request, env: Env): Promise<Respons
 }
 
 // ─── POST /users/me/usun ───────────────────────────────────────────────
-// RODO art. 17. Sprawy nie znikają — dokumentacja rozliczeniowa i dowodowa
-// ma własny okres przechowywania — ale tracą powiązanie z osobą, a konto
-// zostaje zanonimizowane i wylogowane.
+// RODO art. 17. Sprawy zostają jako dokumentacja rozliczeniowa (identyfikator,
+// pakiet, stan płatności, sesja Stripe, daty, zgody), ale bez adresu, odpowiedzi,
+// wyniku i plików R2. Usuwane są też wpisy przypomnień, dziennika poczty i odsyłaczy.
 export async function handleUsunKonto(request: Request, env: Env): Promise<Response> {
   const auth = await requireAuth(request, env);
   if (!auth) return jsonResponse({ error: "Unauthorized" }, 401);
 
+  const konto = await env.DB
+    .prepare("SELECT email FROM users WHERE id = ?")
+    .bind(auth.sub)
+    .first<{ email: string }>();
+  if (!konto) return jsonResponse({ error: "User not found" }, 404);
+  const adres = konto.email.trim().toLowerCase();
+
   const teraz = Date.now();
-  const pseudonim = `usuniete-${auth.sub.slice(0, 8)}@e-kancelaria.invalid`;
+  const pseudonim = `usuniete-${auth.sub.slice(0, 8)}${DOMENA_USUNIETYCH}`;
+
+  const sprawy = await env.DB
+    .prepare("SELECT id FROM cases WHERE user_id = ? OR lower(email) = ?")
+    .bind(auth.sub, adres)
+    .all<{ id: string }>();
+  const identyfikatory = (sprawy.results ?? []).map((w) => w.id);
+
+  // Pliki najpierw: po anonimizacji wiersza nie byłoby już wiadomo, czyje są.
+  let plikiUsuniete = 0;
+  for (const id of identyfikatory) {
+    plikiUsuniete += await usunPlikiSprawy(env, id);
+  }
 
   await env.DB.batch([
-    env.DB.prepare("UPDATE cases SET user_id = NULL WHERE user_id = ?").bind(auth.sub),
-    env.DB.prepare("DELETE FROM magic_links WHERE email = (SELECT email FROM users WHERE id = ?)").bind(auth.sub),
+    env.DB.prepare(
+      `UPDATE cases SET email = ?, answers = '{}', result = NULL, file_keys = '[]',
+              access_token = NULL, user_id = NULL, updated_at = ?
+       WHERE user_id = ? OR lower(email) = ?`,
+    ).bind(pseudonim, teraz, auth.sub, adres),
+    env.DB.prepare("DELETE FROM magic_links WHERE email = ? OR user_id = ?").bind(adres, auth.sub),
+    env.DB.prepare("DELETE FROM abandonment WHERE email = ?").bind(adres),
+    env.DB.prepare("DELETE FROM poczta_dziennik WHERE adres = ?").bind(adres),
     env.DB.prepare(
       `UPDATE users SET email = ?, imie_nazwisko = NULL, telefon = NULL, firma = NULL,
-       nip = NULL, adres = NULL, kod_pocztowy = NULL, miejscowosc = NULL,
+       nip = NULL, adres = NULL, kod_pocztowy = NULL, miejscowosc = NULL, stripe_customer_id = NULL,
        newsletter_unsubscribed_at = ?, profil_zaktualizowany_at = ? WHERE id = ?`,
     ).bind(pseudonim, teraz, teraz, auth.sub),
   ]);
 
-  return new Response(JSON.stringify({ ok: true }), {
+  return new Response(JSON.stringify({ ok: true, sprawy: identyfikatory.length, pliki: plikiUsuniete }), {
     status: 200,
     headers: {
       "Content-Type": "application/json",
-      "Set-Cookie": "lexai_session=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0",
+      "Set-Cookie": clearSessionCookie(),
     },
   });
+}
+
+async function usunPlikiSprawy(env: Env, caseId: string): Promise<number> {
+  let usuniete = 0;
+  let kursor: string | undefined;
+  do {
+    const lista = await env.FILES.list({ prefix: `${caseId}/`, cursor: kursor });
+    const klucze = lista.objects.map((o) => o.key);
+    if (klucze.length) {
+      await env.FILES.delete(klucze);
+      usuniete += klucze.length;
+    }
+    kursor = lista.truncated ? lista.cursor : undefined;
+  } while (kursor);
+  return usuniete;
 }

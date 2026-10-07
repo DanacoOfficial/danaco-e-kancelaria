@@ -38,7 +38,7 @@ SILNIK_URL = "https://e-kancelaria.app"
 # "1" dopiero po wydaniu witryny, ktora wysyla accessToken przy wgrywaniu plikow.
 PLIKI_WYMAGAJA_TOKENU = "1"
 # Alert o ostatecznie nieudanej analizie — ten sam adres co monitoring (alarm_ekancelaria.py).
-# OPERATOR_EMAIL: sekret Workera (adres alertów o nieudanych analizach), nie w repozytorium
+OPERATOR_EMAIL = "dnaharnowicz@danaco-group.pl"
 
 # Cron triggers — cotygodniowy update bazy prawnej (ustawy + orzecznictwo)
 [triggers]

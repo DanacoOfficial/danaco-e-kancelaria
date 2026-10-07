@@ -182,7 +182,7 @@ WYNIKI=()
 bramka() {  # $1 = nazwa, $2 = katalog, reszta = polecenie
   local nazwa=$1 kat=$2; shift 2
   printf -- '-- %s\n' "$nazwa"
-  if (cd "$kat" && CI=1 NEXT_TELEMETRY_DISABLED=1 "$@"); then WYNIKI+=("$nazwa:ok"); else WYNIKI+=("$nazwa:BLAD"); fi
+  if (cd "$kat" && CI=1 NEXT_TELEMETRY_DISABLED=1 VITE_CONFIG_NATIVE_IGNORE_WARNING=true "$@"); then WYNIKI+=("$nazwa:ok"); else WYNIKI+=("$nazwa:BLAD"); fi
 }
 export PATH=$(dirname "$NODE"):$PATH
 bramka eslint "$ZB/aplikacja" "$NODE" node_modules/eslint/bin/eslint.js . --max-warnings "$ESLINT_MAKS_OSTRZEZEN"

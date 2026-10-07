@@ -95,14 +95,13 @@ describe("/api/pismo", () => {
     expect((await pismoGet(zadanie(`/api/pismo?id=${ID}&token=${TOKEN}`))).status).toBe(404);
   });
 
-  it("DOCX do edycji nadal powstaje z treści pisma", async () => {
+  it("pisma nie wydajemy w DOCX — prośba o DOCX dostaje 400", async () => {
     swiat();
     const res = await pismoPost(zadanie("/api/pismo", {
       method: "POST",
       body: JSON.stringify({ format: "docx", pismo: { rodzaj: "Sprzeciw", petitum: "Wnoszę.", uzasadnienie: "Bo." } }),
     }));
-    expect(res.status).toBe(200);
-    expect(res.headers.get("Content-Type")).toContain("wordprocessingml");
+    expect(res.status).toBe(400);
     expect(wywolania).toHaveLength(0);
   });
 });

@@ -28,7 +28,7 @@ PROG_DESKRYPTORY = 900
 # Kontrola kont CLI kosztuje wywołanie modelu, więc najwyżej raz na 6 h.
 ODSTEP_KONT_S = 6 * 3600
 # Pełny bieg czatu przez usługę silnika (piaskownica bwrap, konto, model) co godzinę: 07.10.2026 bieg padał
-# przez 31 min („bwrap: execvp claude”), a /stan i kontrola kont poza piaskownicą tego nie widziały.
+# przez 24 min (22:29–22:53 UTC, „bwrap: execvp claude”), a /stan i kontrola kont poza piaskownicą tego nie widziały.
 ODSTEP_BIEGU_S = 3600
 ASYSTENT_SILNIKA = "http://127.0.0.1:8792/asystent"
 ENV_ANALIZ_CLI = "/etc/danaco/ekancelaria-silnik.env"

@@ -220,11 +220,17 @@ export default async function CityHubPage({ params }: PageProps) {
               {/* CTA banner */}
               <div className="mt-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-6 rounded-2xl bg-gradient-to-r from-[var(--color-brand-primary)]/10 to-transparent border border-[var(--color-brand-primary)]/20">
                 <div>
+                  {/* Fraza „pisma procesowe” prowadzi do strony usługi: hub miasta i strona
+                      /pisma-procesowe/<miasto> konkurowały o to samo zapytanie (SEO-GOOGLE-6). */}
                   <p className="font-bold text-[var(--color-text-primary)] mb-1">
-                    Potrzebujesz pisma procesowego {city.nameLocative}?
+                    Potrzebujesz pomocy prawnej {city.nameLocative}?
                   </p>
                   <p className="text-sm text-[var(--color-text-secondary)]">
-                    Gotowe pismo w ~15 minut — bez wizyty u prawnika.
+                    Gotowe pismo w ~15 minut — bez wizyty u prawnika. Szczegóły:{" "}
+                    <Link href={`/pisma-procesowe/${city.slug}`} className="text-[var(--color-brand-primary)] underline underline-offset-2">
+                      pisma procesowe {city.nameLocative}
+                    </Link>
+                    .
                   </p>
                 </div>
                 <Link

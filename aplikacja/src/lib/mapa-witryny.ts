@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import { cities } from "@/data/cities";
-import { AKTY_PRZEPISOW } from "@/data/przepisy";
+import { AKTY_PRZEPISOW, adresArtykulu } from "@/data/przepisy";
 import { topics } from "@/data/topics";
 import { precedensy } from "@/data/precedensy";
 import { LEGAL_URLS } from "@/data/legal/url-mapping";
@@ -10,7 +10,8 @@ import { dataStrony, dataPrzepisow, dataMiastaTematu, dataMiasta } from "@/lib/d
 const BASE = process.env.NEXT_PUBLIC_SITE_URL || "https://e-kancelaria.app";
 
 // Segmenty map witryny — wspólne dla /sitemap/[id].xml i /sitemap-index.xml.
-export const SEGMENTY_MAPY = [0, 1, 2, 3, 4];
+// 4: hub przepisów i kodeksy, 5: artykuły (osobna mapa od 07.10.2026 — Google nie pobierał artykułów z 4.xml).
+export const SEGMENTY_MAPY = [0, 1, 2, 3, 4, 5];
 
 export async function segmentMapy(id: Promise<number> | number): Promise<MetadataRoute.Sitemap> {
   // Next.js 16: id is a Promise — must await
@@ -80,7 +81,7 @@ export async function segmentMapy(id: Promise<number> | number): Promise<Metadat
 
     const precedensyPages: MetadataRoute.Sitemap = precedensy.map((p) => ({
       url: `${BASE}/precedensy/${p.slug}`,
-      lastModified: p.dateISO + "T00:00:00+02:00",
+      lastModified: dataStrony("/precedensy/[slug]"),
       changeFrequency: "monthly" as const,
       priority: 0.85,
     }));
@@ -105,12 +106,15 @@ export async function segmentMapy(id: Promise<number> | number): Promise<Metadat
     const akty = AKTY_PRZEPISOW.map((a) => ({
       url: `${BASE}/przepisy/${a.slug}`, lastModified: dataPrzepisow(a.slug), changeFrequency: "monthly" as const, priority: 0.7,
     }));
-    const artykuly = AKTY_PRZEPISOW.flatMap((a) =>
+    return [...hub, ...akty];
+  }
+
+  if (segmentId === 5) {
+    return AKTY_PRZEPISOW.flatMap((a) =>
       a.artykuly.map((n) => ({
-        url: `${BASE}/przepisy/${a.slug}/art-${n}`, lastModified: dataPrzepisow(a.slug), changeFrequency: "monthly" as const, priority: 0.6,
+        url: `${BASE}${adresArtykulu(a.slug, n)}`, lastModified: dataPrzepisow(a.slug), changeFrequency: "monthly" as const, priority: 0.6,
       }))
     );
-    return [...hub, ...akty, ...artykuly];
   }
 
   return [];

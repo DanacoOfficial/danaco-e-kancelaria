@@ -25,7 +25,8 @@ export const AKTY_PRZEPISOW: AktPrzepisow[] = [
   {
     skrot: "KPC", slug: "kodeks-postepowania-cywilnego", nazwa: "Kodeks postępowania cywilnego", nazwaDopelniacz: "Kodeksu postępowania cywilnego",
     wprowadzenie: "Kodeks postępowania cywilnego określa tryb dochodzenia roszczeń przed sądem w sprawach cywilnych, rodzinnych i gospodarczych — od pozwu, przez postępowanie dowodowe, po środki zaskarżenia i egzekucję.",
-    artykuly: ["126", "187", "232", "339", "455", "480", "491", "499", "505", "758", "777", "840"],
+    // Art. 480 i 491 są uchylone (sama adnotacja „uchylony”); termin na sprzeciw jest w art. 480² (07.10.2026).
+    artykuly: ["126", "187", "232", "339", "455", "480(2)", "499", "505", "758", "777", "840"],
   },
   {
     skrot: "KK", slug: "kodeks-karny", nazwa: "Kodeks karny", nazwaDopelniacz: "Kodeksu karnego",
@@ -56,6 +57,16 @@ export function znajdzAkt(slug: string): AktPrzepisow | undefined {
 export function czyArtykulIndeksowany(slug: string, numer: string): boolean {
   const akt = znajdzAkt(slug);
   return !!akt && akt.artykuly.includes(numer);
+}
+
+/** Numer z listy jawnej („480(2)”) w postaci do wyświetlenia („480²”). */
+export function numerCzytelny(numer: string): string {
+  return jednostkaCzytelnie(numer, numer.includes("(") ? numer.replace(/\((\w+)\)/g, "^$1") : null);
+}
+
+/** Adres strony artykułu z listy jawnej. */
+export function adresArtykulu(slugAktu: string, numer: string): string {
+  return `/przepisy/${slugAktu}/${segmentJednostki(numer)}`;
 }
 
 // ── Katalog aktów rozpoznawanych przez interfejs ────────────────────────────

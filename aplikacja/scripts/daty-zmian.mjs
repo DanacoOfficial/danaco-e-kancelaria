@@ -19,12 +19,14 @@ const git = (...a) => {
 // Commit scalenia repozytoriów (git subtree add) dotyka każdego pliku — pomijamy commity scalające,
 // a dla plików niezmienionych od scalenia bierzemy historię sprzed niego (tag źródła, ścieżki od korzenia).
 const TAG_ZRODLA = git("tag", "-l", "zrodlo/aplikacja-*").split("\n")[0];
+const niezatwierdzone = new Set();
 
 function dataCommitu(...pliki) {
   const istniejace = pliki.filter((p) => existsSync(path.join(APP, p)));
   if (!istniejace.length) return null;
-  // Zmiana jeszcze niezatwierdzona (budowa z drzewa roboczego) ma datę budowy, nie ostatniego commitu.
-  if (git("status", "--porcelain", "--", ...istniejace)) return new Date().toISOString().slice(0, 10);
+  // Budowa z drzewa roboczego nie podbija dat: niezatwierdzona zmiana nie jest jeszcze treścią wydania
+  // (SEO-GOOGLE-7 — tak lastmod całej mapy dostał datę budowy). Liczy się ostatni commit.
+  if (git("status", "--porcelain", "--", ...istniejace)) niezatwierdzone.add(istniejace.join(", "));
   const po = git("log", "-1", "--no-merges", "--format=%cs", "--", ...istniejace);
   const przed = TAG_ZRODLA ? git("log", "-1", "--format=%cs", TAG_ZRODLA, "--", ...istniejace.map((p) => `:(top)${p}`)) : "";
   return [po, przed].filter(Boolean).sort().pop() || null;
@@ -43,11 +45,19 @@ const daty = {
   wygenerowano: new Date().toISOString().slice(0, 10),
 };
 
-const szablonArtykulu = "src/app/przepisy/[akt]/[artykul]/page.tsx";
+// Treść strony artykułu: szablon, lista jawna, opisy z doboru ręcznego i oczyszczanie brzmienia.
+const trescArtykulu = [
+  "src/app/przepisy/[akt]/[artykul]/page.tsx",
+  "src/data/przepisy.ts",
+  "src/data/przepisy-tematu.ts",
+  "src/data/przepisy-porad.ts",
+  "src/data/przepisy-kontekst.ts",
+  "src/lib/tekst-przepisu.ts",
+];
 for (const f of plikiKatalogu("src/data/przepisy-zrodla")) {
   const slug = path.basename(f, ".ts");
   if (slug === "typ" || slug === "index") continue;
-  daty.przepisy[slug] = dataCommitu(f, szablonArtykulu, "src/data/przepisy.ts");
+  daty.przepisy[slug] = dataCommitu(f, ...trescArtykulu);
 }
 
 const szablonMiasta = "src/app/[topic]/[miasto]/page.tsx";
@@ -75,6 +85,9 @@ for (const [, url, klucz] of mapaPrawna.matchAll(/url:\s*"([^"]+)",\s*panelKey:\
 }
 // Strony miast: szablon + dane miast.
 daty.strony["/miasta/[miasto]"] = dataCommitu("src/app/miasta/[miasto]/page.tsx", "src/data/cities.ts", "src/data/cityProfiles.ts");
+// Strony precedensów: data zmiany strony, a nie data orzeczenia (orzeczenia z 2024 r. wyglądały na porzucone).
+daty.strony["/precedensy/[slug]"] = dataCommitu("src/app/precedensy/[slug]/page.tsx", "src/data/precedensy.ts");
+if (niezatwierdzone.size) console.warn(`daty-zmian: niezatwierdzone zmiany (liczy się ostatni commit): ${[...niezatwierdzone].join("; ")}`);
 
 const brak = Object.values(daty.strony).every((d) => d === null);
 if (brak && existsSync(WYJSCIE)) {

@@ -14,7 +14,7 @@ import NearbyCitiesNav from "@/components/city/NearbyCitiesNav";
 import { cities, citiesBySlug } from "@/data/cities";
 import { topics, topicsBySlug, fillTemplate, type Topic } from "@/data/topics";
 import { cityProfiles } from "@/data/cityProfiles";
-import { AKTY_PRZEPISOW } from "@/data/przepisy";
+import { AKTY_PRZEPISOW, adresArtykulu, numerCzytelny } from "@/data/przepisy";
 import type { City } from "@/data/cities";
 import {
   breadcrumbSchema,
@@ -439,11 +439,11 @@ export default async function CityTopicPage({ params }: PageProps) {
                         {przepisyDlaTematu(topic.slug).map((p) => (
                           <li key={`${p.akt}-${p.numer}`}>
                             <Link
-                              href={`/przepisy/${p.akt}/art-${p.numer}`}
+                              href={adresArtykulu(p.akt, p.numer)}
                               className="block rounded-xl border border-[var(--color-border)] p-3.5 hover:border-[var(--color-brand-gold)] transition-colors h-full"
                             >
                               <span className="block text-sm font-semibold text-[var(--color-brand-primary)]">
-                                Art. {p.numer} — {AKTY_PRZEPISOW.find((a) => a.slug === p.akt)?.nazwa ?? p.skrot}
+                                Art. {numerCzytelny(p.numer)} — {AKTY_PRZEPISOW.find((a) => a.slug === p.akt)?.nazwa ?? p.skrot}
                               </span>
                               <span className="block text-sm text-[var(--color-text-secondary)] mt-0.5">
                                 {p.opis}

@@ -9,7 +9,10 @@ import {
   wpisPoSlugu,
   segmentJednostki,
   jednostkaCzytelnie,
+  adresArtykulu,
+  numerCzytelny,
 } from "@/data/przepisy";
+import { kontekstArtykulu } from "@/data/przepisy-kontekst";
 import { pobierzMetryke } from "@/lib/przepisy";
 import { breadcrumbSchema, jsonLdString } from "@/lib/schema";
 import { spisJednostek, kluczDoSegmentu } from "@/app/repozytorium/most";
@@ -76,7 +79,7 @@ export default async function StronaAktu({ params }: { params: Promise<{ akt: st
   return (
     <>
       <Navbar />
-      <main className="min-h-dvh bg-[var(--color-bg)] px-4 pt-28 pb-20">
+      <main id="main-content" tabIndex={-1} className="min-h-dvh bg-[var(--color-bg)] px-4 pt-28 pb-20">
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(ldjson) }} />
         <div className="max-w-3xl mx-auto">
           <nav aria-label="Ścieżka" className="text-sm text-[var(--color-text-muted)] mb-6">
@@ -98,15 +101,21 @@ export default async function StronaAktu({ params }: { params: Promise<{ akt: st
             <>
               <h2 className="text-lg font-semibold mb-3">Wybrane artykuły</h2>
               <ul className="divide-y divide-[var(--color-border)]">
-                {a.artykuly.map((n) => (
-                  <li key={n}>
-                    <Link href={`/przepisy/${a.slug}/${segmentJednostki(n)}`}
-                      className="flex items-center justify-between py-3 hover:text-[var(--color-brand-gold)] transition-colors">
-                      <span>Art. {n} — {a.nazwa}</span>
-                      <span aria-hidden>→</span>
-                    </Link>
-                  </li>
-                ))}
+                {a.artykuly.map((n) => {
+                  const opis = kontekstArtykulu(a.slug, n).opisy[0];
+                  return (
+                    <li key={n}>
+                      <Link href={adresArtykulu(a.slug, n)}
+                        className="flex items-center justify-between gap-4 py-3 hover:text-[var(--color-brand-gold-ink)] transition-colors">
+                        <span>
+                          Art. {numerCzytelny(n)} {a.skrot}
+                          {opis && <span className="text-[var(--color-text-secondary)]"> — {opis}</span>}
+                        </span>
+                        <span aria-hidden>→</span>
+                      </Link>
+                    </li>
+                  );
+                })}
               </ul>
             </>
           ) : (

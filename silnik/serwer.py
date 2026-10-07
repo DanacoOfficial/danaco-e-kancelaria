@@ -1017,7 +1017,7 @@ def _bieg_cli(dane: dict, wymuszony_profil: str, tryb: str, limit_s: float,
     polecenie += ["--allowed-tools"] + dozwolone
     polecenie += ["--disallowed-tools"] + zakazane
 
-    # Slot konta: bieg czeka na wolne miejsce, a część pakietu priorytetowego nie zabiera miejsc zwykłym analizom.
+    # Slot konta: zwykły bieg nie czeka, część pakietu priorytetowego czeka na slot ponad rezerwę zwykłych analiz.
     miejsce = pula.zajmij(bool(getattr(_klasa_biegu, "priorytet", False)), wymuszony_profil, CZEKANIE_SLOTU_S)
     profil = miejsce.profil
     try:

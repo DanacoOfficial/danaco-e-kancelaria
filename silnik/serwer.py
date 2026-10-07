@@ -417,14 +417,50 @@ def polecenie_wtyczki(dane: dict, tryb: str = "") -> list[str]:
         return [f"Prowadz analize metodyka Danaco Core CRS 0.6.6 (skill {SKILL_WTYCZKI}; moduly {etapy}), "
                 "bez uruchamiania skryptow; prawo wylacznie z narzedzi lex_*."]
     sprawa = re.sub(r"[^A-Za-z0-9-]", "", str(dane.get("sprawa_id") or "bez-id"))[:64]
+    katalog = f"{KATALOG_SPRAW_CRS}/ekancelaria-{sprawa}"
+    syg = f"EK {sprawa[:8].upper()}/26"
+    crs = f"{PY_WTYCZKI} {WTYCZKA}/danaco-lexai-pro"
+    kroki = [
+        f"1. DanacoBrief: {crs}/danaco_brief/brief.py --root {katalog} --sygnatura \"{syg}\" --rezim <rezim> --rola <rola> --cel \"<cel procesowy>\" --tryb BOOTSTRAP",
+        f"2. DanacoProc: {crs}/ekancelaria_etapy.py proc --root {katalog} --sygnatura \"{syg}\" --profil <profil_pisma>",
+        f"3. DanacoCompas: zapisz {katalog}/dokumenty.json (zgloszenie klienta jako dokument D001 oraz dokumenty z polecenia; pola wg danaco_compas/instrukcja.md), potem {crs}/danaco_compas/compas.py --root {katalog} --sygnatura \"{syg}\" --dokumenty-json {katalog}/dokumenty.json",
+        f"4. DanacoRatio: zapisz {katalog}/analiza.json (subsumpcje z kotwica, rejestr argumentow, macierz ryzyka, PVP A/B/C, rekomendacja wg danaco_ratio/instrukcja.md), potem {crs}/danaco_ratio/ratio.py --root {katalog} --sygnatura \"{syg}\" --analiza-json {katalog}/analiza.json --auto-wzmocnij-z-lex",
+        f"5. DanacoStrategia: {crs}/danaco_strategia/strategia.py --root {katalog} --sygnatura \"{syg}\"",
+    ]
+    if z_pismem:
+        kroki.append("6. DanacoDraft: projekt pisma wg danaco_draft/instrukcja.md (wynik do pola pismo, bez DOCX).")
+    kroki += [
+        f"{len(kroki) + 1}. DanacoAudit: {crs}/danaco_audit/audit.py --root {katalog} --sygnatura \"{syg}\" --rygor-styl liberalny",
+        f"{len(kroki) + 2}. Kontrola: {crs}/ekancelaria_etapy.py stan --root {katalog}",
+    ]
     return [
         "PLUGIN: danaco-core-crs-066 (Danaco Core CRS 0.6.6, silnik Danaco LexAI Pro 8.3.15). TRYB: pelny, nowa sprawa.",
-        f"ID SPRAWY: {sprawa}",
-        f"KATALOG SPRAWY: {KATALOG_SPRAW_CRS}/ekancelaria-{sprawa}",
+        f"KATALOG SPRAWY: {katalog}   SYGNATURA ROBOCZA: {syg}",
         f"Najpierw wywolaj skill {SKILL_WTYCZKI} i stosuj jego sekcje 0 (tryb e-kancelaria: bez pytan do klienta).",
-        f"Prowadz pipeline modulow: {etapy}. Prawo wylacznie z pelnej bazy Danaco LEX (narzedzia lex_* i nawigator wtyczki).",
-        "Jedynym wyjsciem jest JSON e-kancelarii zbudowany z ustalen modulow.",
+        f"Pipeline modulow ({etapy}) jest OBOWIAZKOWY — kazdy krok to polecenie Bash, pomijanie krokow jest bledem biegu:",
+        *kroki,
+        "Blad walidacji modulu poprawiasz w pliku JSON i ponawiasz krok (najwyzej 2 razy); --force tylko przy ostrzezeniach srednich.",
+        "Prawo wylacznie z pelnej bazy Danaco LEX (narzedzia lex_* i nawigator wtyczki). Wynik JSON e-kancelarii budujesz z ustalen modulow (subsumpcje, wzmocnienia, rekomendacja, audyt).",
     ]
+
+
+# Interpreter skryptów wtyczki (venv z python-docx i zależnościami silnika LexAI Pro).
+PY_WTYCZKI = os.environ.get("SILNIK_PY_WTYCZKI", "/var/lib/ekancelaria-silnik/crs/venv/bin/python")
+
+
+def etapy_wtyczki(sprawa_id: str) -> dict:
+    """Etapy pipeline'u wykonane w katalogu sprawy (ekancelaria_etapy.py stan)."""
+    sprawa = re.sub(r"[^A-Za-z0-9-]", "", str(sprawa_id or "bez-id"))[:64]
+    katalog = f"{KATALOG_SPRAW_CRS}/ekancelaria-{sprawa}"
+    if not os.path.isdir(katalog):
+        return {"vault": katalog, "sprawy": [], "uwaga": "brak katalogu sprawy — pipeline nie ruszyl"}
+    try:
+        wynik = subprocess.run(
+            [PY_WTYCZKI, os.path.join(WTYCZKA, "danaco-lexai-pro", "ekancelaria_etapy.py"), "stan", "--root", katalog],
+            capture_output=True, text=True, timeout=60)
+        return json.loads(wynik.stdout)
+    except (subprocess.SubprocessError, json.JSONDecodeError, OSError) as e:
+        return {"vault": katalog, "blad": str(e)[:200]}
 
 
 def _zdarzenie_do_dziennika(zdarzenie: dict) -> str:
@@ -603,7 +639,14 @@ def uruchom_cli(dane: dict, wymuszony_profil: str = "", tryb: str = "", limit_s:
         "hasRag": False,
         "sesja": koperta.get("session_id"),
         "tryb_wtyczki": tryb,
+        "wtyczka": os.path.basename(WTYCZKA),
     }
+    if tryb == "pelny":
+        wynik["_meta"]["etapy_wtyczki"] = etapy_wtyczki(dane.get("sprawa_id"))
+        sprawy = wynik["_meta"]["etapy_wtyczki"].get("sprawy") or [{}]
+        print("ekancelaria-silnik etapy_wtyczki sprawa=%s etap=%s etapy=%s" % (
+            dane.get("sprawa_id"), sprawy[0].get("etap", "-"),
+            ",".join(k for k, v in (sprawy[0].get("etapy") or {}).items() if v) or "-"), flush=True)
     # Nazwa konta idzie tez poza `_meta`: Worker zapisuje ja w rejestrze biegow,
     # zeby dalo sie rozlozyc zuzycie abonamentu na cztery konta w rotacji.
     return {"ok": True, "wynik": wynik, "czas_ms": czas_ms, "model": model,

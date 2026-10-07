@@ -106,10 +106,11 @@ Czytaj `instrukcja.md` modułu dopiero, gdy router na niego wskaże. Zasady z se
 
 Po DanacoBrief, przed analizą merytoryczną:
 
-```python
-from danaco_proc.proc import waliduj_proc_wstepny
-problemy = waliduj_proc_wstepny(naglowek_sprawy)
+```bash
+$PY $CRS/danaco-lexai-pro/ekancelaria_etapy.py proc --root "<KATALOG SPRAWY>" --sygnatura "<sygnatura>" --profil <profil_pisma>
 ```
+
+Polecenie wywołuje `waliduj_proc_wstepny(naglowek)` i zapisuje `proc_wynik` (stan PROC_OK). Po całym pipeline'ie `ekancelaria_etapy.py stan --root "<KATALOG SPRAWY>"` pokazuje wykonane etapy — silnik e-kancelarii sprawdza je po biegu.
 
 Niedopuszczalny środek (`PROFIL_NIEDOPUSZCZALNY`) zmienia rekomendację na właściwy środek. Ostrzeżenia o brakach (`BRAK_WPS`, `BRAK_KRYTERIOW_WLASCIWOSCI`, `BRAK_SIEDZIBY_ORGANU`) rozwiązujesz według sekcji 0 pkt 1 — jako założenia w wyniku.
 

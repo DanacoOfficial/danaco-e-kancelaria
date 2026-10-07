@@ -73,7 +73,7 @@ export const topics: Topic[] = [
     descriptionTemplate:
       "Pozew o rozwód {{city}}: opłata sądowa 600 zł, sąd okręgowy dla {{cityGenitive}}. Z orzekaniem o winie lub bez. Gotowe pismo online w 15 min, od 399 zł.",
     intro:
-      "Rozwód {{city}} — sprawy rozwodowe z orzekaniem lub bez orzekania o winie trafiają do sądu okręgowego. Przygotowanie profesjonalnego pozwu o rozwód wymaga znajomości procedury, wskazania podstawy prawnej oraz prawidłowego sformułowania żądania. Platforma e-kancelaria.app analizuje sytuację faktyczną i generuje gotowe pismo procesowe zawierające petitum, komparycję, uzasadnienie oraz wykaz dowodów — w ~15 minut, bez konieczności wizyty u prawnika. Koszt: od 399 zł za gotowy pozew. Sąd właściwy miejscowo dla mieszkańców {{City}} ustala się według ostatniego wspólnego miejsca zamieszkania małżonków — co dla osób z {{cityGenitive}} w praktyce oznacza wskazanie właściwego sądu okręgowego w województwie.",
+      "Rozwód {{city}} — sprawy rozwodowe z orzekaniem lub bez orzekania o winie trafiają do sądu okręgowego. Przygotowanie profesjonalnego pozwu o rozwód wymaga znajomości procedury, wskazania podstawy prawnej oraz prawidłowego sformułowania żądania. Platforma e-kancelaria.app analizuje sytuację faktyczną i generuje gotowe pismo procesowe zawierające petitum, komparycję, uzasadnienie oraz wykaz dowodów — w ~15 minut, bez konieczności wizyty u prawnika. Koszt: od 399 zł za gotowy pozew. Sąd właściwy miejscowo dla mieszkańców {{City}} ustala się według ostatniego wspólnego miejsca zamieszkania małżonków, jeżeli choć jedno z nich nadal mieszka w okręgu tego sądu (art. 41 KPC) — co dla osób z {{cityGenitive}} w praktyce oznacza wskazanie właściwego sądu okręgowego.",
     courtType: "okregowy",
     filingFeePln: 600,
     steps: [
@@ -93,7 +93,7 @@ export const topics: Topic[] = [
       {
         question: "Rozwód z orzekaniem o winie czy bez?",
         answer:
-          "Bez orzekania o winie — postępowanie szybsze i tańsze, zakończenie często na jednej rozprawie. Z orzekaniem o winie — postępowanie dłuższe, ale możliwość żądania alimentów od małżonka winnego niezależnie od niedostatku.",
+          "Bez orzekania o winie — postępowanie szybsze i tańsze, zakończenie często na jednej rozprawie. Z orzekaniem o winie — postępowanie dłuższe, ale przy uznaniu drugiego małżonka za wyłącznie winnego i istotnym pogorszeniu sytuacji materialnej możliwość żądania alimentów niezależnie od niedostatku (art. 60 § 2 KRO).",
       },
       {
         question: "Jak długo trwa sprawa rozwodowa?",
@@ -120,22 +120,22 @@ export const topics: Topic[] = [
     descriptionTemplate:
       "Nakaz zapłaty {{city}}? Masz 14 dni na sprzeciw. Analiza zarzutów (przedawnienie, brak umowy), gotowe pismo procesowe online w 15 min od 399 zł.",
     intro:
-      "Sprzeciw od nakazu zapłaty {{city}} — nakaz zapłaty w postępowaniu upominawczym (lub elektronicznym z EPU w Lublinie) to orzeczenie sądowe, które po 14 dniach staje się prawomocne i podlega egzekucji komorniczej. Jeśli mieszkasz {{city}} i masz doręczony nakaz, masz dokładnie 14 dni kalendarzowych od doręczenia na złożenie sprzeciwu. Termin jest nieprzekraczalny. Platforma e-kancelaria.app przeanalizuje nakaz, zweryfikuje roszczenie pod kątem zarzutów (przedawnienie, brak umowy, nienależne świadczenie) i wygeneruje kompletny sprzeciw z petitum, uzasadnieniem i wnioskami dowodowymi — gotowy do złożenia w sądzie rejonowym właściwym dla {{cityGenitive}} albo do wysłania listem poleconym.",
+      "Sprzeciw od nakazu zapłaty {{city}} — nakaz zapłaty w postępowaniu upominawczym (lub elektronicznym z EPU w Lublinie) to orzeczenie sądowe, które — jeśli nie zostanie zaskarżone w terminie — ma skutki prawomocnego wyroku (art. 480² § 4 KPC) i podlega egzekucji komorniczej. Jeśli mieszkasz {{city}} i masz doręczony nakaz wydany w postępowaniu upominawczym, masz 14 dni (dwa tygodnie) od doręczenia na złożenie sprzeciwu (art. 480² § 2 pkt 1 KPC). Uchybiony termin można przywrócić tylko na wniosek, jeżeli uchybienie nastąpiło bez Twojej winy (art. 168–169 KPC) — nie warto więc z nim zwlekać. Platforma e-kancelaria.app przeanalizuje nakaz, zweryfikuje roszczenie pod kątem zarzutów (przedawnienie, brak umowy, nienależne świadczenie) i wygeneruje kompletny sprzeciw z petitum, uzasadnieniem i wnioskami dowodowymi — gotowy do złożenia w sądzie, który wydał nakaz (art. 480³ § 1 KPC), albo do wysłania listem poleconym.",
     courtType: "rejonowy",
     filingFeePln: 0,
     steps: [
       "Wgraj nakaz zapłaty (PDF lub zdjęcie telefonem) — system odczyta strony i wysokość roszczenia.",
       "Odpowiedz na 4 pytania: z jakiego tytułu jest roszczenie, czy znasz wierzyciela, czy była podpisana umowa, czy przychodziły wezwania.",
       "System przeanalizuje zasadność zarzutów (przedawnienie, brak umowy, nienależne świadczenie) i wygeneruje sprzeciw.",
-      "Otrzymasz komplet: sprzeciw z petitum i uzasadnieniem, wnioski dowodowe, instrukcję złożenia w sądzie rejonowym.",
-      "Sprzeciw NIE wymaga opłaty sądowej — wystarczy go złożyć lub wysłać listem poleconym na adres podany poniżej.",
-      "Masz 14 dni od doręczenia nakazu na podjęcie działania — w razie uchybienia terminowi nakaz staje się prawomocny i podlega egzekucji.",
+      "Otrzymasz komplet: sprzeciw z petitum i uzasadnieniem, wnioski dowodowe, instrukcję złożenia w sądzie, który wydał nakaz.",
+      "Sprzeciw od nakazu zapłaty w postępowaniu upominawczym NIE wymaga opłaty sądowej — wystarczy go złożyć lub wysłać listem poleconym do sądu, który wydał nakaz.",
+      "Masz 14 dni od doręczenia nakazu na podjęcie działania — po bezskutecznym upływie terminu nakaz ma skutki prawomocnego wyroku i podlega egzekucji (uchybiony termin można przywrócić tylko na wniosek, jeżeli stało się to bez Twojej winy).",
     ],
     faqs: [
       {
         question: "Ile mam dni na sprzeciw od nakazu zapłaty?",
         answer:
-          "14 dni kalendarzowych od dnia doręczenia nakazu. Termin jest nieprzekraczalny — uchybienie oznacza prawomocność nakazu i możliwość wszczęcia egzekucji komorniczej.",
+          "14 dni (dwa tygodnie) od dnia doręczenia nakazu wydanego w postępowaniu upominawczym (art. 480² § 2 pkt 1 KPC); w postępowaniu nakazowym termin na zarzuty wynosi miesiąc (art. 480² § 2 pkt 3 KPC). Po bezskutecznym upływie terminu nakaz ma skutki prawomocnego wyroku i można wszcząć egzekucję komorniczą; uchybiony termin można przywrócić tylko na wniosek, jeżeli uchybienie nastąpiło bez winy strony (art. 168–169 KPC).",
       },
       {
         question: "Czy sprzeciw od nakazu zapłaty jest płatny?",
@@ -145,7 +145,7 @@ export const topics: Topic[] = [
       {
         question: "Co się stanie, jeśli nie złożę sprzeciwu?",
         answer:
-          "Po 14 dniach nakaz staje się prawomocny. Wierzyciel może wystąpić do komornika o wszczęcie egzekucji — zajęcie rachunku bankowego, wynagrodzenia i majątku.",
+          "Po upływie 14 dni nakaz ma skutki prawomocnego wyroku (art. 480² § 4 KPC). Wierzyciel może wystąpić do komornika o wszczęcie egzekucji — zajęcie rachunku bankowego, wynagrodzenia i majątku.",
       },
     ],
     keywords: [
@@ -222,19 +222,19 @@ export const topics: Topic[] = [
       "Odpowiedz na pytania o okoliczności zadłużenia: tytuł prawny, data powstania, ostatnie płatności.",
       "System sprawdzi przedawnienie (6 lat ogólny, 3 lata dla czynszów, rat) i wykryje wadliwości roszczenia.",
       "Otrzymasz gotowe pismo — sprzeciw od nakazu, odpowiedź na wezwanie lub wniosek o umorzenie egzekucji.",
-      "Sprzeciw od nakazu zapłaty jest BEZPŁATNY — wystarczy go złożyć w 14 dni od doręczenia.",
+      "Sprzeciw od nakazu zapłaty w postępowaniu upominawczym jest BEZPŁATNY — wystarczy go złożyć w 14 dni od doręczenia.",
       "Sąd rejonowy dla {{cityGenitive}} rozpatruje sprawę — adres sądu znajdziesz poniżej.",
     ],
     faqs: [
       {
         question: "Czy firma windykacyjna może zająć moje konto bankowe?",
         answer:
-          "Nie. Zajęcie konta bankowego może wykonać wyłącznie komornik na podstawie prawomocnego tytułu wykonawczego. Firma windykacyjna nie ma takich uprawnień — jeśli grozi zajęciem, to nadużycie.",
+          "Nie. Zajęcie konta bankowego może wykonać wyłącznie komornik na podstawie tytułu wykonawczego. Firma windykacyjna nie ma takich uprawnień — jeśli grozi zajęciem, to nadużycie.",
       },
       {
         question: "Ile wynosi termin przedawnienia długu?",
         answer:
-          "Ogólny termin przedawnienia wynosi 6 lat (art. 118 KC). Dla świadczeń okresowych (czynsz, raty kredytu, abonament) — 3 lata. Termin kończy się 31 grudnia danego roku.",
+          "Ogólny termin przedawnienia wynosi 6 lat (art. 118 KC). Dla świadczeń okresowych (czynsz, raty kredytu, abonament) oraz roszczeń związanych z prowadzeniem działalności gospodarczej — 3 lata. Koniec terminu przypada na ostatni dzień roku kalendarzowego (art. 118 KC).",
       },
       {
         question: "Czy muszę wpuścić windykatora do mieszkania?",
@@ -259,9 +259,9 @@ export const topics: Topic[] = [
     h1Template: "Prawo pracy {{city}} — zwolnienie, mobbing, zaległe wynagrodzenie",
     titleTemplate: "Odwołanie od wypowiedzenia {{city}} 2026",
     descriptionTemplate:
-      "Zwolniono Cię z pracy {{city}}? Masz 21 dni na odwołanie do sądu pracy. Bez opłaty (do 50 000 zł). Mobbing, zaległe wynagrodzenie. Gotowe pismo od 399 zł.",
+      "Zwolniono Cię z pracy {{city}}? Masz 21 dni na odwołanie do sądu pracy. Pozew bez opłaty. Mobbing, zaległe wynagrodzenie. Gotowe pismo od 399 zł.",
     intro:
-      "Prawo pracy {{city}} — sprawy pracownicze (odwołanie od wypowiedzenia, mobbing, zaległe wynagrodzenie, wypadek przy pracy) trafiają do sądu rejonowego, wydziału pracy, właściwego dla miejsca siedziby pracodawcy LUB wykonywania pracy. Termin na odwołanie od wypowiedzenia wynosi 21 dni (art. 264 KP) — jest nieprzekraczalny. W sprawach do 50 000 zł pracownik jest ZWOLNIONY z opłaty sądowej (art. 96 ust. 1 pkt 4 UKSC). Platforma e-kancelaria.app analizuje dokumentację: umowę o pracę, wypowiedzenie, korespondencję z pracodawcą, zaświadczenia lekarskie. Generuje kompletny pozew z powołaniem się na przepisy Kodeksu pracy i aktualnego orzecznictwa SN. Dla mieszkańców {{cityGenitive}} właściwy sąd pracy wskazany jest poniżej.",
+      "Prawo pracy {{city}} — sprawy pracownicze (odwołanie od wypowiedzenia, mobbing, zaległe wynagrodzenie, wypadek przy pracy) trafiają do sądu rejonowego, wydziału pracy, właściwego dla miejsca siedziby pracodawcy LUB wykonywania pracy. Termin na odwołanie od wypowiedzenia wynosi 21 dni od doręczenia pisma wypowiadającego (art. 264 § 1 KP); uchybiony bez winy pracownika można przywrócić tylko na jego wniosek złożony w ciągu 7 dni od ustania przyczyny (art. 265 KP). Pracownik wnoszący powództwo jest ZWOLNIONY z kosztów sądowych (art. 96 ust. 1 pkt 4 UKSC). Platforma e-kancelaria.app analizuje dokumentację: umowę o pracę, wypowiedzenie, korespondencję z pracodawcą, zaświadczenia lekarskie. Generuje kompletny pozew z powołaniem się na przepisy Kodeksu pracy i aktualnego orzecznictwa SN. Dla mieszkańców {{cityGenitive}} właściwy sąd pracy wskazany jest poniżej.",
     courtType: "rejonowy",
     filingFeePln: 0,
     steps: [
@@ -269,19 +269,19 @@ export const topics: Topic[] = [
       "Odpowiedz na pytania: typ umowy, staż, powód wypowiedzenia, okoliczności zwolnienia.",
       "System sprawdzi zgodność wypowiedzenia z KP — forma pisemna, uzasadnienie, ochrona (urlop, L4, ciąża, wiek przedemerytalny).",
       "Otrzymasz pozew do sądu pracy: odwołanie od wypowiedzenia, żądanie przywrócenia do pracy albo odszkodowanie.",
-      "W sprawach pracowniczych do 50 000 zł jesteś ZWOLNIONY z opłaty sądowej — po prostu złóż pozew.",
+      "Jako pracownik jesteś ZWOLNIONY z kosztów sądowych (art. 96 ust. 1 pkt 4 UKSC) — po prostu złóż pozew; przy wartości sporu ponad 50 000 zł opłata od apelacji liczona jest od nadwyżki ponad tę kwotę (art. 35 ust. 1 UKSC).",
       "Złóż pozew w sądzie rejonowym (wydziale pracy) wskazanym poniżej — termin 21 dni od doręczenia wypowiedzenia.",
     ],
     faqs: [
       {
         question: "Ile mam czasu na odwołanie od wypowiedzenia?",
         answer:
-          "21 dni kalendarzowych od dnia doręczenia wypowiedzenia (art. 264 § 1 KP). Termin nieprzekraczalny — uchybienie oznacza utratę prawa do odwołania.",
+          "21 dni od dnia doręczenia pisma wypowiadającego umowę o pracę (art. 264 § 1 KP). Uchybienie terminu oznacza utratę prawa do odwołania, chyba że sąd pracy przywróci termin na wniosek pracownika złożony w ciągu 7 dni od ustania przyczyny uchybienia, jeżeli pracownik uchybił mu bez swojej winy (art. 265 KP).",
       },
       {
         question: "Czy muszę płacić za pozew pracowniczy?",
         answer:
-          "Nie. W sprawach pracowniczych o wartości do 50 000 zł pracownik jest zwolniony z opłaty sądowej (art. 96 ust. 1 pkt 4 UKSC).",
+          "Nie. Pracownik wnoszący powództwo jest zwolniony z kosztów sądowych (art. 96 ust. 1 pkt 4 UKSC); przy wartości sporu powyżej 50 000 zł opłata od apelacji liczona jest od nadwyżki ponad tę kwotę (art. 35 ust. 1 UKSC).",
       },
       {
         question: "Jakie odszkodowanie za bezprawne zwolnienie?",
@@ -308,7 +308,7 @@ export const topics: Topic[] = [
     descriptionTemplate:
       "Ile kosztuje sprawa spadkowa {{city}}? Stwierdzenie nabycia spadku 100 zł + analiza online 399 zł. Zachowek, dział spadku. Sąd dla {{cityGenitive}}.",
     intro:
-      "Sprawa spadkowa {{city}} — sprawy spadkowe (stwierdzenie nabycia spadku, dział spadku, zachowek, odrzucenie spadku) trafiają do sądu rejonowego właściwego dla ostatniego miejsca zamieszkania spadkodawcy. Termin na odrzucenie spadku wynosi 6 miesięcy od dnia, w którym spadkobierca dowiedział się o powołaniu (art. 1015 KC) — przekroczenie oznacza przyjęcie z dobrodziejstwem inwentarza. Platforma e-kancelaria.app analizuje sytuację spadkową: dziedziczenie ustawowe lub testamentowe, zachowek dla pominiętych bliskich (art. 991 KC), podział majątku między spadkobiercami. Generuje wniosek o stwierdzenie nabycia spadku, pozew o zachowek lub wniosek o dział spadku — z kompletną argumentacją prawną. Dla {{city}} właściwy sąd rejonowy wskazany jest poniżej.",
+      "Sprawa spadkowa {{city}} — sprawy spadkowe (stwierdzenie nabycia spadku, dział spadku, zachowek, odrzucenie spadku) co do zasady trafiają do sądu rejonowego; w postępowaniu spadkowym wyłącznie właściwy jest sąd ostatniego miejsca zwykłego pobytu spadkodawcy (art. 628 KPC). Termin na odrzucenie spadku wynosi 6 miesięcy od dnia, w którym spadkobierca dowiedział się o powołaniu (art. 1015 KC) — przekroczenie oznacza przyjęcie z dobrodziejstwem inwentarza. Platforma e-kancelaria.app analizuje sytuację spadkową: dziedziczenie ustawowe lub testamentowe, zachowek dla pominiętych bliskich (art. 991 KC), podział majątku między spadkobiercami. Generuje wniosek o stwierdzenie nabycia spadku, pozew o zachowek lub wniosek o dział spadku — z kompletną argumentacją prawną. Dla {{city}} właściwy sąd rejonowy wskazany jest poniżej.",
     courtType: "rejonowy",
     filingFeePln: 100,
     steps: [
@@ -316,8 +316,8 @@ export const topics: Topic[] = [
       "Opisz sytuację: dziedziczenie ustawowe czy testamentowe, liczba spadkobierców, co wchodzi w skład spadku.",
       "System sprawdzi właściwy sąd, kolejność dziedziczenia (art. 931-940 KC), terminy (6 mies. na odrzucenie).",
       "Otrzymasz komplet: wniosek o stwierdzenie nabycia spadku, pozew o zachowek lub wniosek o dział spadku.",
-      "Opłata sądowa: 100 zł za stwierdzenie nabycia spadku, 5% wartości dla działu spadku i zachowku.",
-      "Złóż wniosek w sądzie rejonowym właściwym dla ostatniego miejsca zamieszkania zmarłego — dla {{cityGenitive}} patrz adres poniżej.",
+      "Opłata sądowa: 100 zł za stwierdzenie nabycia spadku (art. 49 ust. 1 pkt 1 UKSC), 500 zł za dział spadku — 300 zł przy zgodnym projekcie (art. 51 ust. 1 UKSC); od pozwu o zachowek opłata zależy od wartości żądania (art. 13 UKSC).",
+      "Złóż wniosek w sądzie rejonowym właściwym dla ostatniego miejsca zwykłego pobytu zmarłego — dla {{cityGenitive}} patrz adres poniżej.",
     ],
     faqs: [
       {
@@ -355,7 +355,7 @@ export const topics: Topic[] = [
     descriptionTemplate:
       "Pisma procesowe {{city}}: pozew, sprzeciw od nakazu, apelacja, zażalenie, wniosek. Gotowy dokument online w 15 min, od 399 zł. Sąd dla {{cityGenitive}}.",
     intro:
-      "Pisma procesowe {{city}} — każda sprawa sądowa zaczyna się od pisma. Pozew, sprzeciw od nakazu zapłaty, apelacja, zażalenie, wniosek o stwierdzenie nabycia spadku, wniosek o zwolnienie od kosztów — wszystkie podlegają rygorom formalnym z art. 126 KPC. Pismo wadliwe formalnie zostanie zwrócone, a Ty stracisz czas (a często i termin). Platforma e-kancelaria.app generuje kompletne, zgodne z procedurą pisma procesowe dla mieszkańców {{cityGenitive}} w ~15 minut. Petitum, komparycja, uzasadnienie, wykaz dowodów, wnioski formalne — wszystko gotowe do złożenia w sądzie wskazanym poniżej. Bez wizyty u prawnika, bez kosztu kancelarii liczonego za godzinę, bez czekania tygodniami na termin. Cena stała: 399 zł za standardowy dokument.",
+      "Pisma procesowe {{city}} — każda sprawa sądowa zaczyna się od pisma. Pozew, sprzeciw od nakazu zapłaty, apelacja, zażalenie, wniosek o stwierdzenie nabycia spadku, wniosek o zwolnienie od kosztów — wszystkie podlegają rygorom formalnym z art. 126 KPC. Pismo wadliwe formalnie — jeżeli braków nie usuniesz w terminie tygodniowym wyznaczonym przez sąd — zostanie zwrócone i nie wywoła skutków prawnych (art. 130 KPC), a Ty stracisz czas (a często i termin). Platforma e-kancelaria.app generuje kompletne, zgodne z procedurą pisma procesowe dla mieszkańców {{cityGenitive}} w ~15 minut. Petitum, komparycja, uzasadnienie, wykaz dowodów, wnioski formalne — wszystko gotowe do złożenia w sądzie wskazanym poniżej. Bez wizyty u prawnika, bez kosztu kancelarii liczonego za godzinę, bez czekania tygodniami na termin. Cena stała: 399 zł za standardowy dokument.",
     courtType: "rejonowy",
     filingFeePln: 0,
     steps: [

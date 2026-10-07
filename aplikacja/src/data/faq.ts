@@ -27,7 +27,7 @@ export const faqItems: FAQItem[] = [
   },
   {
     q: "Czy moje dane są bezpieczne?",
-    a: "Tak. Stosujemy szyfrowanie AES-256 w trakcie przesyłania (TLS 1.3) i przechowywania danych. Serwery zlokalizowane w UE. Usunięcie danych na żądanie zgodnie z Art. 17 RODO. Brak dostępu osób trzecich.",
+    a: "Dane są chronione technicznie: szyfrowanie w transmisji (TLS) oraz w spoczynku w usługach Cloudflare (AES-256). Aplikacja i serwer analizy działają na serwerach OVH we Francji (UE). Treść zgłoszenia jest przekazywana do modelu językowego Claude (Anthropic, USA) — szczegóły znajdziesz w Polityce prywatności. Usunięcie danych możliwe jest na Twoje żądanie.",
   },
   {
     q: "Jakie formy płatności akceptujecie?",

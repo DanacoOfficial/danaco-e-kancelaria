@@ -106,3 +106,21 @@ class Odpornosc(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class LancuchDowiazanCli(unittest.TestCase):
+    def test_katalogi_calego_lancucha_dowiazan(self):
+        with tempfile.TemporaryDirectory() as k:
+            for d in ("bin", "ukryty/bin", "ukryty/wersje/1"):
+                os.makedirs(os.path.join(k, d))
+            plik = os.path.join(k, "ukryty/wersje/1/claude")
+            open(plik, "w").close()
+            os.chmod(plik, 0o755)
+            os.symlink("../wersje/1/claude", os.path.join(k, "ukryty/bin/claude-uslugi"))
+            os.symlink(os.path.join(k, "ukryty/bin/claude-uslugi"), os.path.join(k, "bin/claude"))
+            with mock.patch.dict(os.environ, {"PATH": os.path.join(k, "bin")}):
+                self.assertEqual(S.katalogi_cli(), [os.path.join(k, "bin"), os.path.join(k, "ukryty/bin"),
+                                                    os.path.join(k, "ukryty/wersje/1")])
+                pol = S.polecenie_w_piaskownicy(["claude"], PROFIL) if os.path.isfile(S.BWRAP) else []
+            if pol:
+                self.assertIn(os.path.join(k, "ukryty/wersje/1"), pol)

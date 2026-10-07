@@ -131,7 +131,7 @@ if [ -z "$TRYB" ]; then
   cat <<EOF
    [podgląd] git archive $KROTKI aplikacja worker infrastruktura -> $ZB
    [podgląd] daty-zmian.mjs na historii commita; npm ci na $NEXUS (pamięć: $ZAL/<część>-<skrót locka>)
-   [podgląd] bramki tu, node $($NODE -v): eslint (maks. $ESLINT_MAKS_OSTRZEZEN ostrz.), tsc, vitest; Worker: tsc, vitest; most, alarm, monitoring zewnętrzny, generator PDF i retencja: unittest
+   [podgląd] bramki tu, node $($NODE -v): eslint (maks. $ESLINT_MAKS_OSTRZEZEN ostrz.), tsc, vitest; Worker: tsc, vitest; most, mosty przepisów i instytucji, alarm, monitoring zewnętrzny, generator PDF i retencja: unittest
    [podgląd] next build (NEXT_PUBLIC_* z $ENVF) -> $W (standalone + .next/static + public, grupa $GRUPA)
    [podgląd] instancja próbna 127.0.0.1:$PORT_PROBY + kontrola (trasa pisma PDF, generator PDF /stan)
    [podgląd] --wykonaj: mv -T current, systemctl restart $USLUGA, kontrola $PRODUKCJA, samoczynne wycofanie
@@ -200,6 +200,8 @@ bramka alarm "$ZB" "$PY" -m unittest discover -s infrastruktura/monitoring -p 't
 bramka monitoring-zewnetrzny "$ZB" "$PY" -W ignore::ResourceWarning -m unittest discover -s infrastruktura/monitoring-zewnetrzny -p 'test_*.py'
 bramka generator-pdf "$ZB" "$PY" -W ignore::ResourceWarning -m unittest discover -s infrastruktura/generator-pdf -p 'test_*.py'
 bramka retencja "$ZB" "$PY" -m unittest discover -s infrastruktura/retencja -p 'test_*.py'
+bramka most-przepisy "$ZB" "$PY" -W ignore::ResourceWarning -m unittest discover -s infrastruktura/most-przepisy -p 'test_*.py'
+bramka most-instytucje "$ZB" "$PY" -W ignore::ResourceWarning -m unittest discover -s infrastruktura/most-instytucje -p 'test_*.py'
 BRAMKI=zaliczone
 for w in "${WYNIKI[@]}"; do [[ "$w" == *:ok ]] || BRAMKI=niezaliczone; done
 echo "   wynik: ${WYNIKI[*]} => $BRAMKI"

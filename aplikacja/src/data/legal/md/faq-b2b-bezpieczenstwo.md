@@ -10,15 +10,15 @@ Absolutnie nie. Izolacja danych między kancelariami jest fundamentalną zasadą
 
 ### Czy moje dane są używane do trenowania AI?
 
-Nie. Dane Twojej kancelarii — akta, dokumenty, pisma, korespondencja — nie są w żadnym wypadku wykorzystywane do trenowania, uczenia ani ulepszania modelu AI. Model jest trenowany na osobnym, dedykowanym zbiorze danych. To zasada nieprzekraczalna.
+Danaco nie wykorzystuje danych Twojej kancelarii — akt, dokumentów, pism, korespondencji — do trenowania własnych modeli ani baz wiedzy. Treść sprawy jest przekazywana do modelu Claude (Anthropic) wyłącznie w celu wykonania analizy; zasady przetwarzania przez dostawcę określają warunki jego usługi i umowa powierzenia przetwarzania danych.
 
-### Kto ma dostęp do klucza API modelu AI?
+### Kto ma dostęp do modelu AI?
 
-Klucz dostępu do modelu AI znajduje się wyłącznie na serwerze backendowym. Nigdy w kodzie frontendu. Nigdy w odpowiedziach API. Nigdy w logach. Żaden użytkownik platformy — nawet administrator kancelarii — nie ma bezpośredniego dostępu do modelu.
+Dane uwierzytelniające do modelu AI znajdują się wyłącznie na serwerze backendowym. Nigdy w kodzie frontendu. Nigdy w odpowiedziach API. Nigdy w logach. Żaden użytkownik platformy — nawet administrator kancelarii — nie ma bezpośredniego dostępu do modelu.
 
 ### Czy platforma spełnia wymogi RODO?
 
-Tak. Wszystkie dane przetwarzane wyłącznie w UE. Izolacja danych między organizacjami. Szyfrowanie w transmisji i at rest. Prawo do usunięcia danych. Minimalizacja przetwarzania — zbieramy tylko to co niezbędne do działania platformy. Szczegóły w umowie powierzenia przetwarzania danych.
+Tak. Zaplecze platformy działa w UE; treść sprawy trafia do dostawcy modelu AI (Anthropic, USA) zgodnie z umową powierzenia. Izolacja danych między organizacjami. Szyfrowanie w transmisji i at rest. Prawo do usunięcia danych. Minimalizacja przetwarzania — zbieramy tylko to co niezbędne do działania platformy. Szczegóły w umowie powierzenia przetwarzania danych.
 
 ### Czy mogę poprosić o usunięcie wszystkich danych?
 
@@ -34,7 +34,7 @@ Infrastruktura opiera się na własnych serwerach Danaco oraz na Cloudflare (baz
 
 ### Co się stanie jeśli serwer padnie?
 
-Usługi wznawiane są automatycznie przez nadzór systemowy, a dokumenty w Cloudflare R2 mają wbudowaną replikację. Baza objęta jest codzienną kopią zapasową poza Cloudflare.
+Usługi wznawiane są automatycznie przez nadzór systemowy, a dokumenty w Cloudflare R2 mają wbudowaną replikację.
 
 ### Czy mogę eksportować swoje dane z platformy?
 

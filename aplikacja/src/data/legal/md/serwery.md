@@ -1,18 +1,13 @@
-# SERWERY W UE
-Obowiązuje od: 12.04.2026 r.
+# LOKALIZACJA DANYCH
+Obowiązuje od: 07.10.2026 r.
 
-## Informacja ogólna
+## Gdzie działa Platforma
 
-Platforma deklaruje dążenie do korzystania z infrastruktury technicznej zlokalizowanej na terenie Europejskiego Obszaru Gospodarczego lub z rozwiązań zapewniających odpowiedni poziom ochrony danych zgodnie z obowiązującymi przepisami prawa.
+1. Aplikacja, serwer analizy oraz baza prawa Danaco LEX działają na serwerach OVH SAS w centrum danych we Francji (Unia Europejska).
+2. Zgłoszenia i załączniki są przechowywane w usługach Cloudflare, Inc. (baza danych w regionie europejskim — Europa Wschodnia; lokalizację plików wyznacza dostawca). Ruch do Platformy przechodzi przez sieć dostarczania treści Cloudflare.
+3. Do przygotowania analizy treść zgłoszenia i pytania kierowane do asystenta są przekazywane do modelu językowego Claude (Anthropic PBC, Stany Zjednoczone).
+4. Płatności obsługuje Stripe Payments Europe, Ltd., a wiadomości transakcyjne wysyła Resend (Plus Five Five, Inc., Stany Zjednoczone).
 
-## Cel korzystania z infrastruktury w UE
+## Dlaczego nie „wszystko w UE”
 
-Wykorzystywanie serwerów zlokalizowanych w UE lub EOG ma na celu w szczególności:
-1. zwiększenie przewidywalności przetwarzania danych,
-2. ułatwienie zgodności z europejskimi standardami ochrony danych,
-3. ograniczenie ryzyk związanych z transferami międzynarodowymi,
-4. zapewnienie stabilności i bezpieczeństwa działania Platformy.
-
-## Zastrzeżenie techniczne
-
-W praktyce niektóre usługi wspierające działanie Platformy, takie jak narzędzia płatnicze, mailingowe, analityczne, bezpieczeństwa albo wsparcia technicznego, mogą wiązać się z przekazywaniem danych poza EOG. W takim przypadku stosowane powinny być odpowiednie podstawy prawne i zabezpieczenia opisane w Polityce prywatności.
+Nie wszystkie dane są przetwarzane wyłącznie w UE: dostawcy wskazani w ust. 3 i 4 mogą przetwarzać dane poza Europejskim Obszarem Gospodarczym. W takim przypadku stosowane są podstawy prawne i zabezpieczenia opisane w Polityce prywatności (§ 8 i § 14).

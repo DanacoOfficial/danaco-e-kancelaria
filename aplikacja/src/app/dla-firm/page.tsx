@@ -94,7 +94,7 @@ const features = [
   {
     Icon: Lock,
     title: "RODO + bezpieczeństwo",
-    desc: "Szyfrowanie AES-256, serwery w UE, umowa powierzenia danych (DPA). Dokumenty nie trafiają do trenowania AI.",
+    desc: "Połączenie szyfrowane TLS 1.3, aplikacja na serwerach w UE, umowa powierzenia przetwarzania danych (DPA) zawierana przed przekazaniem akt. Nie trenujemy własnych modeli na dokumentach klientów.",
   },
   {
     Icon: HeadphonesIcon,

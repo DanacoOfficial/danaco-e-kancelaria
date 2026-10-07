@@ -90,7 +90,7 @@ const factSheet = [
   { label: "Główne produkty", value: "Analiza sprawy, pismo procesowe, Legal Atlas, Biblioteka Precedensów" },
   { label: "Zasięg", value: "Cała Polska, 15 miast z dedykowanymi stronami" },
   { label: "Ceny", value: "Od 149 zł (konsument), indywidualnie dla B2B" },
-  { label: "Zgodność", value: "RODO, AES-256, serwery w UE" },
+  { label: "Zgodność", value: "RODO; TLS 1.3; aplikacja na serwerach w UE" },
   { label: "Kontakt prasowy", value: "support@e-kancelaria.app" },
 ];
 
@@ -216,7 +216,7 @@ export default function DlaMediowPage() {
               {[
                 { Icon: Clock, value: "24h", label: "Czas odpowiedzi" },
                 { Icon: Clock, value: "4h", label: "Deadline < 24h" },
-                { Icon: Users, value: "3,1 mln", label: "orzeczeń w bazie prawa" },
+                { Icon: Users, value: "2,8 mln", label: "orzeczeń w bazie prawa" },
                 { Icon: Scale, value: "16/16", label: "województw w Legal Atlas" },
               ].map(({ Icon, value, label }) => (
                 <div key={label}>

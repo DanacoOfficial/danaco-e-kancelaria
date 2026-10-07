@@ -413,7 +413,7 @@ export default function PrzykladAnalizyPage() {
               </Link>
             </div>
             <p className="mt-6 text-xs" style={{ color: "var(--color-text-light-muted)" }}>
-              Bez rejestracji · Bez abonamentu · Dane szyfrowane AES-256
+              Bez rejestracji · Bez abonamentu · Połączenie szyfrowane TLS 1.3
             </p>
           </div>
         </div>

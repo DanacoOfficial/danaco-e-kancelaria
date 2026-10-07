@@ -1,38 +1,38 @@
 import type { SecurityFeature } from "@/types";
 
 export const trustBarItems: string[] = [
-  "Szyfrowanie AES-256",
-  "Serwery w UE",
-  "Połączenie TLS 1.3",
+  "Połączenie szyfrowane TLS 1.3",
+  "Dane w Cloudflare szyfrowane AES-256",
+  "Aplikacja na serwerach w UE",
   "Usunięcie danych na żądanie",
-  "Brak dostępu osób trzecich",
+  "Bez sprzedaży danych",
 ];
 
 export const securityFeatures: SecurityFeature[] = [
   {
     emoji: "\ud83d\udd10",
-    title: "Szyfrowanie end-to-end",
-    desc: "AES-256 w trakcie przesyłania (TLS 1.3) i przechowywania (at rest)",
+    title: "Szyfrowanie połączeń i danych",
+    desc: "Połączenie szyfrowane TLS 1.3; zgłoszenia i pliki w usługach Cloudflare szyfrowane w spoczynku (AES-256)",
   },
   {
     emoji: "\ud83c\uddea\ud83c\uddfa",
-    title: "Infrastruktura w UE",
-    desc: "Serwery w centrach danych UE. Pełna zgodność RODO/GDPR",
+    title: "Aplikacja na serwerach w UE",
+    desc: "Aplikacja i serwer analizy w centrum danych OVH we Francji; treść zgłoszenia trafia do modelu Claude (Anthropic, USA)",
   },
   {
     emoji: "\ud83d\uddd1\ufe0f",
     title: "Prawo do usunięcia",
-    desc: "Na żądanie usuwamy wszystkie dane. Art. 17 RODO",
+    desc: "Kopię danych pobierzesz, a konto usuniesz w panelu albo na żądanie. Art. 17 RODO",
   },
   {
     emoji: "\ud83d\udeab",
-    title: "Zero dostępu osób trzecich",
-    desc: "Brak reklam, brak profilowania, brak sprzedaży danych",
+    title: "Bez reklam i sprzedaży danych",
+    desc: "Danych nie sprzedajemy; dostęp mają tylko dostawcy niezbędni do usługi, opisani w Polityce prywatności",
   },
   {
     emoji: "\ud83d\udd27",
-    title: "Automatyczne czyszczenie",
-    desc: "Dokumenty przechowywane tylko na czas realizacji usługi",
+    title: "Ograniczone przechowywanie",
+    desc: "Dane przechowujemy tak długo, jak wymaga tego umowa, rozliczenia i obrona roszczeń; okresy opisuje Polityka prywatności",
   },
   {
     emoji: "\ud83d\udcdc",

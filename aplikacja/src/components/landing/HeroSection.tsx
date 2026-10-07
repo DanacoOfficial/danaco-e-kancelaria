@@ -9,7 +9,7 @@ import ObrazTla from "@/components/ui/ObrazTla";
 
 const heroTrust = [
   { icon: JusticeIcon, text: "Analiza oparta na przepisach i orzecznictwie" },
-  { icon: Shield, text: "Dane szyfrowane, serwery w UE" },
+  { icon: Shield, text: "Połączenie szyfrowane, aplikacja na serwerach w UE" },
   { icon: Clock, text: "Dostępni 24h / 7 dni w tygodniu" },
   { icon: FileCheck, text: "Wynik do 15 min po zapłacie" },
 ];

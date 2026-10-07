@@ -1,19 +1,17 @@
 # SZYFROWANIE
-Obowiązuje od: 12.04.2026 r.
+Obowiązuje od: 07.10.2026 r.
 
-## Podejście do bezpieczeństwa transmisji
+## Stosowane środki
 
-Platforma dąży do stosowania środków technicznych służących ochronie danych przesyłanych pomiędzy użytkownikiem a serwisem, w szczególności zabezpieczenia połączenia z wykorzystaniem aktualnych standardów kryptograficznych dla transmisji internetowej.
+1. Połączenia z Platformą są szyfrowane (HTTPS, TLS 1.3, HSTS).
+2. Zgłoszenia i pliki przechowywane w usługach Cloudflare są szyfrowane w spoczynku przez dostawcę (AES-256).
+3. Logowanie odbywa się jednorazowym odsyłaczem wysyłanym na adres e-mail (bez hasła); sesja jest utrzymywana w ciasteczku HttpOnly i Secure.
+4. Dostęp administracyjny do serwerów jest ograniczony kontrolą uprawnień.
+5. Stosowane są rozwiązania antyspamowe i antynadużyciowe.
 
-## Ochrona danych w obiegu
+## Czego nie obiecujemy
 
-W zależności od rzeczywistej architektury systemu mogą być stosowane rozwiązania obejmujące w szczególności:
-1. szyfrowanie połączeń sieciowych,
-2. zabezpieczanie dostępu do paneli administracyjnych,
-3. ograniczanie dostępu do repozytoriów plików,
-4. kontrolę uprawnień,
-5. kopie bezpieczeństwa i mechanizmy odtwarzania,
-6. rozwiązania antyspamowe i antynadużyciowe.
+Nie stosujemy szyfrowania „end-to-end” w rozumieniu uniemożliwiającym przetwarzanie treści po stronie Operatora: treść zgłoszenia musi być odczytana przez system analizy i przekazana dostawcy modelu językowego, aby przygotować analizę.
 
 ## Ważne zastrzeżenie
 

@@ -75,7 +75,7 @@ export const LEGAL_URLS: LegalUrlEntry[] = [
     panelKey: "kontakt",
     title: "Kontakt",
     description:
-      "Kontakt z e-kancelaria.app: email, adres pocztowy, godziny obsługi. Pomoc techniczna, reklamacje, współpraca biznesowa.",
+      "Kontakt z e-kancelaria.app: email, adres pocztowy, dane rejestrowe spółki. Pomoc techniczna, reklamacje, odstąpienie od umowy.",
     breadcrumbLabel: "Kontakt",
     priority: 0.7,
   },
@@ -93,7 +93,7 @@ export const LEGAL_URLS: LegalUrlEntry[] = [
     panelKey: "polityka-reklamacji",
     title: "Polityka reklamacji",
     description:
-      "Jak złożyć reklamację dotyczącą usługi e-kancelaria.app. Formularz, terminy rozpatrzenia, odpowiedzialność z tytułu rękojmi.",
+      "Jak złożyć reklamację dotyczącą usługi e-kancelaria.app. Formularz, terminy rozpatrzenia, niezgodność z umową.",
     breadcrumbLabel: "Reklamacje",
     priority: 0.6,
   },
@@ -102,7 +102,7 @@ export const LEGAL_URLS: LegalUrlEntry[] = [
     panelKey: "ochrona",
     title: "Ochrona danych",
     description:
-      "Środki techniczne i organizacyjne ochrony danych w e-kancelaria.app: szyfrowanie AES-256, serwery w UE, kontrola dostępu, audyty.",
+      "Środki techniczne i organizacyjne ochrony danych w e-kancelaria.app: szyfrowanie transmisji i danych w spoczynku, lokalizacja przetwarzania, kontrola dostępu.",
     breadcrumbLabel: "Ochrona danych",
     priority: 0.5,
   },

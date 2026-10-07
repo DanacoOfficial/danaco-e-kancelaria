@@ -39,16 +39,16 @@ const ADRES_POMOCY = "support@e-kancelaria.app";
 
 // ── Powitanie zależne od strony ───────────────────────────────────────
 function getPageGreeting(path: string): Message {
-  const trust = "\n\n⚡ Analiza oparta na bazie 3,1 mln orzeczeń · wynik w ~15 min";
+  const trust = "\n\n⚡ Analiza oparta na bazie 2,8 mln orzeczeń · wynik w ~15 min";
   if (path.startsWith("/cennik"))
-    return { role: "assistant", content: "Cześć! 👋 Przeglądasz cennik? Pomogę dobrać pakiet do Twojej sprawy — oszczędzisz nawet 90% kosztów tradycyjnego adwokata." + trust, suggestions: ["Ile oszczędzę vs adwokat?", "Który pakiet do nakazu zapłaty?", "Mam sprawę pracowniczą"] };
+    return { role: "assistant", content: "Cześć! 👋 Przeglądasz cennik? Pomogę dobrać pakiet do Twojej sprawy." + trust, suggestions: ["Ile kosztuje adwokat?", "Który pakiet do nakazu zapłaty?", "Mam sprawę pracowniczą"] };
   if (path.startsWith("/jak-to-dziala"))
     return { role: "assistant", content: "Cześć! 👋 3 kroki: opisujesz sprawę, płacisz, dostajesz analizę z pismem. Bez wizyty, bez czekania." + trust, suggestions: ["Który pakiet wybrać?", "Ile trwa analiza?", "Co dokładnie dostanę?"] };
   if (path.startsWith("/zgloszenie"))
     return { role: "assistant", content: "Cześć! 👋 Widzę, że wypełniasz zgłoszenie. Jeśli masz pytania — jestem tu. Mogę pomóc ocenić sprawę, dobrać pakiet i przeprowadzić Cię przez formularz." + trust, suggestions: ["Jakie dokumenty wgrać?", "Jak opisać sprawę?", "Ile to będzie kosztować?"] };
   if (path.startsWith("/dla-kancelarii"))
     return { role: "assistant", content: "Cześć! 👋 Interesujesz się ofertą dla kancelarii? Chętnie opowiem o integracji API, modelu white-label lub warunkach licencji.", suggestions: ["Jak działa integracja API?", "Ile kosztuje licencja B2B?", "Porozmawiaj z nami"] };
-  return { role: "assistant", content: "Cześć! 👋 Masz sprawę prawną? Opisz mi w kilku słowach co się dzieje — powiem który pakiet będzie odpowiedni. Analiza od 149 zł, wynik w ~15 minut." + trust, suggestions: ["Który pakiet wybrać?", "Ile kosztuje analiza?", "Ile oszczędzę vs adwokat?"] };
+  return { role: "assistant", content: "Cześć! 👋 Masz sprawę prawną? Opisz mi w kilku słowach co się dzieje — powiem który pakiet będzie odpowiedni. Analiza od 149 zł, wynik w ~15 minut." + trust, suggestions: ["Który pakiet wybrać?", "Ile kosztuje analiza?", "Ile kosztuje adwokat?"] };
 }
 
 // ── Helpers ──────────────────────────────────────────────────────────
@@ -88,7 +88,7 @@ export function getResponse(input: string): { text: string; suggestions: string[
   if (has("zmienić odpowiedzi") || has("poprawić") || has("wrócić"))
     return { text: "Tak! Użyj przycisku \"Wstecz\" aby wrócić do poprzednich kroków i zmienić odpowiedzi. W podsumowaniu (krok 5) zobaczysz wszystkie odpowiedzi przed przejściem do płatności.", suggestions: ["Dalej do następnego kroku"] };
   if (has("dane są bezpieczne") || has("bezpiecz"))
-    return { text: "Absolutnie tak. Twoje odpowiedzi i dokumenty są szyfrowane AES-256, serwery w UE. Nie udostępniamy danych osobom trzecim. Możesz zażądać usunięcia wszystkich danych w dowolnym momencie (RODO art. 17).", suggestions: ["Kto ma dostęp do moich danych?", "Dalej do następnego kroku"] };
+    return { text: "Dbamy o bezpieczeństwo: połączenie jest szyfrowane (TLS 1.3), a dane w usługach Cloudflare — w spoczynku (AES-256). Aplikacja działa na serwerach w UE, a do analizy treść zgłoszenia trafia do modelu Claude (Anthropic, USA) — szczegóły w Polityce prywatności. Danych nie sprzedajemy. Możesz zażądać usunięcia danych w dowolnym momencie (RODO art. 17) albo usunąć konto w panelu.", suggestions: ["Kto ma dostęp do moich danych?", "Dalej do następnego kroku"] };
 
   // Dokumenty
   // Akcje nawigacyjne
@@ -96,14 +96,14 @@ export function getResponse(input: string): { text: string; suggestions: string[
     return { text: "Świetna decyzja! 🎯 Kliknij poniżej aby przejść do formularza — cały proces zajmie ~5 minut:\n\n1️⃣ Wybierz kategorię sprawy\n2️⃣ Odpowiedz na pytania\n3️⃣ Wgraj dokumenty\n4️⃣ Wybierz pakiet i zapłać\n\nWynik analizy otrzymasz w ~15 minut.", suggestions: ["Jak złożyć sprawę?", "Ile to kosztuje?"] };
 
   // Savings calculator
-  if (has("oszczędzę") || has("oszczędze") || has("vs adwokat") || has("ile zaoszczędze") || has("porównanie"))
-    return { text: "💰 Porównanie kosztów:\n\n🏛️ Tradycyjny adwokat:\n• Konsultacja: ~200-400 zł\n• Pismo procesowe: ~800-1500 zł\n• Prowadzenie sprawy: ~2000-5000 zł\n• Czas oczekiwania: 7-14 dni\n\n⚡ e-kancelaria.app:\n• Analiza + pismo: 399 zł\n• Czas: ~15 minut\n• Oszczędność: do 90%\n\n🎯 Oszczędzasz ~2000 zł i 2 tygodnie czekania.", suggestions: ["Który pakiet wybrać?", "Wypełnij formularz"] };
+  if (has("oszczędzę") || has("oszczędze") || has("vs adwokat") || has("ile zaoszczędze") || has("porównanie") || has("kosztuje adwokat"))
+    return { text: "💰 Orientacyjne porównanie kosztów (stawki kancelarii różnią się zależnie od sprawy i miasta):\n\n🏛️ Tradycyjna obsługa prawna:\n• Konsultacja: ~200-400 zł\n• Pismo procesowe: ~800-1500 zł\n• Prowadzenie sprawy: ~2000-5000 zł\n\n⚡ e-kancelaria.app:\n• Analiza + pismo: 399 zł\n• Czas: ~15 minut\n\nNie zastępujemy adwokata — przygotowujemy analizę i projekt pisma.", suggestions: ["Który pakiet wybrać?", "Wypełnij formularz"] };
 
   // Dokumenty — SPECYFICZNE pytania PRZED ogólnym matcherem "dokument"
   if (has("nie mam dokumentów") || has("bez dokumentów") || has("nie mam dokument"))
     return { text: "Możesz przejść dalej bez dokumentów — krok uploadu jest opcjonalny. Analiza będzie oparta na Twoich odpowiedziach. Jeśli później znajdziesz dokumenty, napisz do nas na support@e-kancelaria.app — dołączymy je do sprawy.", suggestions: ["Dalej bez dokumentów", "Jak szybko dostanę wynik?"] };
   if (has("dosłać później") || has("dosłać póżniej") || has("dosylac") || has("mogę dosłać"))
-    return { text: "Tak — po opłaceniu analizy możesz dosłać dokumenty mailem na support@e-kancelaria.app z numerem sprawy. Dołączymy je do analizy.", suggestions: ["Dalej do następnego kroku"] };
+    return { text: "Dokumenty wgraj w formularzu przed płatnością — analiza rusza automatycznie po opłaceniu zamówienia. Nowe dokumenty możesz dosłać po otrzymaniu wyniku, zamawiając rozbudowę analizy (link w mailu z wynikiem).", suggestions: ["Dalej do następnego kroku"] };
   if (has("format") || has("jaki plik"))
     return { text: "Akceptujemy: PDF, JPG, JPEG, PNG, DOC, DOCX. Maksymalny rozmiar jednego pliku to 20 MB. Możesz wgrać do 10 plików na raz.", suggestions: ["Jak szybko dostanę wynik?"] };
   if (has("jakie dokumenty") || has("dokument") || has("plik") || has("wgra"))
@@ -169,7 +169,7 @@ export function getResponse(input: string): { text: string; suggestions: string[
   if (has("muszę podać kwotę") || has("czy kwota"))
     return { text: "Podanie kwoty nie jest obowiązkowe, ale bardzo pomaga w analizie — pozwala nam ocenić proporcjonalność roszczeń i dobrać odpowiednią strategię. Wpisz orientacyjną kwotę jeśli ją znasz.", suggestions: ["Co jeśli nie znam kwoty?", "Dalej do następnego kroku"] };
   if (has("kto ma dostęp") || has("dostęp do danych") || has("dostęp do moich"))
-    return { text: "Dostęp do Twoich danych ma wyłącznie system analizy. Żaden człowiek nie czyta Twoich dokumentów — analizę przeprowadza AI. Dane są szyfrowane, serwery w UE, zgodność z RODO.", suggestions: ["Czy mogę usunąć dane?", "Dalej do następnego kroku"] };
+    return { text: "Zgłoszenie przetwarza zautomatyzowany system analizy. Dostęp administracyjny ma wyłącznie upoważniony personel Operatora, w zakresie niezbędnym do działania usługi i bezpieczeństwa; danych nie sprzedajemy. Szczegóły opisuje Polityka prywatności.", suggestions: ["Czy mogę usunąć dane?", "Dalej do następnego kroku"] };
   if (has("co to zmienia") || has("zmienia w analizie"))
     return { text: "Wybór kategorii wpływa na to, jakie pytania zobaczysz w wywiadzie i jak będzie przeprowadzona analiza. System dostosowuje głębokość i kierunek analizy do rodzaju sprawy. Cena zależy od pakietu, nie od kategorii.", suggestions: ["Który pakiet wybrać?"] };
   if (has("dalej") && (has("krok") || has("dokumentów") || has("bez")))
@@ -416,7 +416,7 @@ export default function ChatWidget() {
       2: { text: "📋 To najważniejszy krok — Twoje odpowiedzi bezpośrednio wpływają na jakość analizy. Im więcej szczegółów podasz, tym precyzyjniejszy wynik.\n\n💡 Wskazówka: Nie pomijaj pól z * — są wymagane. W polach tekstowych podaj daty, kwoty i fakty.", suggestions: ["Co mam napisać w opisie?", "Które pola są najważniejsze?", "A jeśli nie pamiętam dat?"] },
       3: { text: "📎 Wgraj dokumenty — pismo z sądu, umowę, wezwanie, korespondencję. Akceptujemy PDF, zdjęcia i DOC. Nie masz dokumentów? Możesz przejść dalej bez nich.", suggestions: ["Jakie dokumenty wgrać?", "Czy mogę dosłać później?", "Jaki format pliku?"] },
       4: { text: "✉️ Sprawdź podsumowanie i podaj email. Na ten adres wyślemy wynik analizy. Przeczytaj warunki — kliknij w link żeby zobaczyć pełny tekst.", suggestions: ["Gdzie zobaczę wynik?", "Czy mogę zmienić odpowiedzi?"] },
-      5: { text: `🛒 Wybierz pakiet dopasowany do Twojej sprawy. Aktualnie wybrany: ${plan.name} (${plan.price} zł).\n\nKliknij "Porównaj pakiety" żeby zobaczyć co zawiera każdy.\n\n💰 Oszczędzasz nawet 90% vs wizyta u adwokata!`, suggestions: ["Ile oszczędzę vs adwokat?", "Co zawiera Kompleksowa pomoc?", "Czy mogę zmienić pakiet później?"] },
+      5: { text: `🛒 Wybierz pakiet dopasowany do Twojej sprawy. Aktualnie wybrany: ${plan.name} (${plan.price} zł).\n\nKliknij "Porównaj pakiety" żeby zobaczyć co zawiera każdy.`, suggestions: ["Ile kosztuje adwokat?", "Co zawiera Kompleksowa pomoc?", "Czy mogę zmienić pakiet później?"] },
       6: { text: "💳 Wszystko gotowe — kliknij \"Zapłać\" i za kilka minut otrzymasz analizę. Płatność jest bezpieczna (Stripe).", suggestions: ["Czy płatność jest bezpieczna?", "Jak szybko dostanę wynik?"] },
     };
     const stepNum = (e as CustomEvent).detail?.step as number;
@@ -579,8 +579,8 @@ export default function ChatWidget() {
               </button>
             </div>
             <div className={styles.trustFooter}>
-              <span className={styles.trustItem}>🔒 Szyfrowanie AES-256</span>
-              <span className={styles.trustItem}>🇪🇺 Serwery w UE</span>
+              <span className={styles.trustItem}>🔒 Połączenie TLS 1.3</span>
+              <span className={styles.trustItem}>🇪🇺 Aplikacja w UE</span>
               <span className={styles.trustItem}>✓ RODO</span>
             </div>
           </>

@@ -6,7 +6,7 @@ To automatyczna analiza sprawy w siedmiu warstwach — od kwestii formalnych (do
 
 ### Na jakim modelu AI opiera się platforma?
 
-Danaco Core korzysta z własnego modelu Qwen 2.5 72B z dedykowanym fine-tuningiem na prawie polskim. To nie jest „nakładka na GPT” — to model trenowany specjalnie pod rozumowanie prawnicze, hostowany na własnych serwerach GPU w Europie. Jeden model obsługuje wszystkie funkcje platformy.
+Analizy wykonuje model językowy Claude (Anthropic), uruchamiany na serwerze Danaco i korzystający z własnej bazy przepisów i orzecznictwa Danaco LEX. Danaco nie trenuje własnego modelu językowego. Zasady przetwarzania danych przez dostawcę modelu opisuje Polityka prywatności oraz umowa powierzenia przetwarzania danych.
 
 ### Czy mogę zaufać wynikom AI?
 

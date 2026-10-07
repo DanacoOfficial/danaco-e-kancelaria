@@ -252,7 +252,7 @@ const faqItems = [
   },
   {
     q: "Co się dzieje z moimi dokumentami po analizie?",
-    a: "Twoje dokumenty są szyfrowane w transmisji (TLS 1.3) i w spoczynku (AES-256). Przechowywane na serwerach w UE. Nie są udostępniane osobom trzecim ani wykorzystywane w żadnym innym celu poza realizacją Twojego zlecenia.",
+    a: "Połączenie jest szyfrowane (TLS 1.3), a dane w usługach Cloudflare — w spoczynku (AES-256). Aplikacja działa na serwerach w UE; do analizy treść zgłoszenia trafia do modelu Claude (Anthropic, USA). Dokumentów nie sprzedajemy i nie wykorzystujemy do trenowania własnych modeli. Okresy przechowywania opisuje Polityka prywatności, a dane możesz usunąć w panelu konta.",
   },
   {
     q: "Czy mogę złożyć nowe zgłoszenie jeśli sprawa się rozwinie?",

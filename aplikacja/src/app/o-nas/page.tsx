@@ -60,7 +60,7 @@ const values = [
   {
     Icon: Shield,
     title: "Bezpieczeństwo danych",
-    desc: "Szyfrowanie AES-256, serwery w UE, zgodność z RODO. Twoje dokumenty nie trenują modeli AI i nie są udostępniane osobom trzecim.",
+    desc: "Połączenie szyfrowane TLS 1.3, dane w Cloudflare szyfrowane w spoczynku (AES-256), aplikacja na serwerach w UE. Nie trenujemy własnych modeli na Twoich dokumentach i nie sprzedajemy danych.",
   },
   {
     Icon: Users,
@@ -75,8 +75,8 @@ const values = [
 ];
 
 const stats = [
-  { value: "3,1 mln", label: "orzeczeń w bazie prawa" },
-  { value: "870 tys.", label: "artykułów aktów prawnych" },
+  { value: "2,8 mln", label: "orzeczeń w bazie prawa" },
+  { value: "1,9 mln", label: "artykułów aktów prawnych" },
   { value: "<15 min", label: "średni czas analizy" },
   { value: "24/7", label: "dostępność" },
 ];
@@ -341,12 +341,12 @@ export default function ONasPage() {
                   {
                     Icon: Shield,
                     title: "Baza orzecznictwa",
-                    desc: "Kompletna baza orzecznictwa Sądu Najwyższego i sądów apelacyjnych z cytatami. Aktualizacja na bieżąco.",
+                    desc: "Baza Danaco LEX z orzecznictwem Sądu Najwyższego, sądów apelacyjnych i innych sądów, z cytatami i wskazaniem sygnatur.",
                   },
                   {
                     Icon: Lock,
                     title: "Prywatność by design",
-                    desc: "Twoje dokumenty nigdy nie trenują modeli AI. Dane szyfrowane end-to-end (AES-256, TLS 1.3). Serwery w UE.",
+                    desc: "Nie trenujemy własnych modeli na Twoich dokumentach. Połączenie szyfrowane (TLS 1.3), dane w Cloudflare szyfrowane w spoczynku (AES-256), aplikacja na serwerach w UE.",
                   },
                 ].map((item) => (
                   <div

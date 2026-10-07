@@ -259,15 +259,15 @@ Absolutnie nie. Izolacja danych między kancelariami jest fundamentalną zasadą
 
 ### Czy moje dane są używane do trenowania AI?
 
-Nie. Dane Twojej kancelarii — akta, dokumenty, pisma, korespondencja — nie są w żadnym wypadku wykorzystywane do trenowania, uczenia ani ulepszania modelu AI. Model jest trenowany na osobnym, dedykowanym zbiorze danych. To zasada nieprzekraczalna.
+Danaco nie wykorzystuje danych Twojej kancelarii — akt, dokumentów, pism, korespondencji — do trenowania własnych modeli ani baz wiedzy. Treść sprawy jest przekazywana do modelu Claude (Anthropic) wyłącznie w celu wykonania analizy; zasady przetwarzania przez dostawcę określają warunki jego usługi i umowa powierzenia przetwarzania danych.
 
-### Kto ma dostęp do klucza API modelu AI?
+### Kto ma dostęp do modelu AI?
 
-Klucz dostępu do modelu AI znajduje się wyłącznie na serwerze backendowym. Nigdy w kodzie frontendu. Nigdy w odpowiedziach API. Nigdy w logach. Żaden użytkownik platformy — nawet administrator kancelarii — nie ma bezpośredniego dostępu do modelu.
+Dane uwierzytelniające do modelu AI znajdują się wyłącznie na serwerze backendowym. Nigdy w kodzie frontendu. Nigdy w odpowiedziach API. Nigdy w logach. Żaden użytkownik platformy — nawet administrator kancelarii — nie ma bezpośredniego dostępu do modelu.
 
 ### Czy platforma spełnia wymogi RODO?
 
-Tak. Wszystkie dane przetwarzane wyłącznie w UE. Izolacja danych między organizacjami. Szyfrowanie w transmisji i at rest. Prawo do usunięcia danych. Minimalizacja przetwarzania — zbieramy tylko to co niezbędne do działania platformy. Szczegóły w umowie powierzenia przetwarzania danych.
+Tak. Zaplecze platformy działa w UE; treść sprawy trafia do dostawcy modelu AI (Anthropic, USA) zgodnie z umową powierzenia. Izolacja danych między organizacjami. Szyfrowanie w transmisji i at rest. Prawo do usunięcia danych. Minimalizacja przetwarzania — zbieramy tylko to co niezbędne do działania platformy. Szczegóły w umowie powierzenia przetwarzania danych.
 
 ### Czy mogę poprosić o usunięcie wszystkich danych?
 
@@ -283,7 +283,7 @@ Infrastruktura opiera się na własnych serwerach Danaco oraz na Cloudflare (baz
 
 ### Co się stanie jeśli serwer padnie?
 
-Usługi wznawiane są automatycznie przez nadzór systemowy, a dokumenty w Cloudflare R2 mają wbudowaną replikację. Baza objęta jest codzienną kopią zapasową poza Cloudflare.
+Usługi wznawiane są automatycznie przez nadzór systemowy, a dokumenty w Cloudflare R2 mają wbudowaną replikację.
 
 ### Czy mogę eksportować swoje dane z platformy?
 
@@ -349,7 +349,7 @@ To automatyczna analiza sprawy w siedmiu warstwach — od kwestii formalnych (do
 
 ### Na jakim modelu AI opiera się platforma?
 
-Danaco Core korzysta z własnego modelu Qwen 2.5 72B z dedykowanym fine-tuningiem na prawie polskim. To nie jest „nakładka na GPT” — to model trenowany specjalnie pod rozumowanie prawnicze, hostowany na własnych serwerach GPU w Europie. Jeden model obsługuje wszystkie funkcje platformy.
+Analizy wykonuje model językowy Claude (Anthropic), uruchamiany na serwerze Danaco i korzystający z własnej bazy przepisów i orzecznictwa Danaco LEX. Danaco nie trenuje własnego modelu językowego. Zasady przetwarzania danych przez dostawcę modelu opisuje Polityka prywatności oraz umowa powierzenia przetwarzania danych.
 
 ### Czy mogę zaufać wynikom AI?
 
@@ -537,27 +537,27 @@ Danaco Core to aplikacja webowa — działa w przeglądarce na komputerze, lapto
 
 ### Czy moje dokumenty są bezpieczne?
 
-Tak. Dokumenty są szyfrowane i przechowywane wyłącznie na serwerach w Unii Europejskiej. Nikt poza systemem analizującym Twoją sprawę nie ma do nich dostępu. Nie udostępniamy dokumentów osobom trzecim.
+Dbamy o ich bezpieczeństwo: połączenie z serwisem jest szyfrowane (TLS 1.3), a zgłoszenia i pliki w usługach Cloudflare są szyfrowane w spoczynku (AES-256). Aplikacja i serwer analizy działają na serwerach w Unii Europejskiej. Dokumentów nie sprzedajemy i nie udostępniamy osobom trzecim, poza dostawcami niezbędnymi do wykonania usługi, wymienionymi w Polityce prywatności (§ 14).
 
 ### Czy moje dane są używane do trenowania AI?
 
-Nie. Twoje dokumenty i opis sprawy służą wyłącznie do przeprowadzenia zamówionej analizy. Nie są wykorzystywane do trenowania, uczenia ani ulepszania modeli AI. To nieprzekraczalna zasada.
+Nie wykorzystujemy Twoich dokumentów ani opisu sprawy do trenowania własnych modeli ani baz wiedzy. Do przygotowania analizy treść zgłoszenia jest przekazywana do modelu językowego Claude (Anthropic PBC, USA) przez program Claude Code uruchamiany na naszym serwerze, w ramach subskrypcji Claude, bez korzystania z interfejsu API. Zasady przetwarzania danych przez dostawcę wynikają z warunków jego usługi — opisuje je Polityka prywatności (§ 14).
 
 ### Gdzie przechowywane są moje dane?
 
-Na serwerach w Unii Europejskiej (Frankfurt, Niemcy). Spełniamy wymogi RODO (Rozporządzenie o Ochronie Danych Osobowych — europejski standard ochrony danych). Żadne dane nie są przetwarzane ani przechowywane poza UE.
+Aplikacja, serwer analizy i baza przepisów działają na serwerach OVH SAS we Francji (UE). Zgłoszenia i załączniki przechowujemy w usługach Cloudflare (baza w regionie europejskim, lokalizację plików wyznacza dostawca). Poza UE trafia treść przekazywana modelowi Claude (Anthropic, USA) oraz dane przetwarzane przy wysyłce wiadomości e-mail (Resend, USA); płatności obsługuje Stripe. Szczegóły w Polityce prywatności i Klauzuli RODO.
 
 ### Jak długo przechowujecie moje dokumenty?
 
-Dokumenty przechowujemy przez 30 dni od dostarczenia analizy — tyle ile trwa dostęp do linku z wynikami. Po tym czasie są automatycznie usuwane. Możesz poprosić o wcześniejsze usunięcie w każdej chwili.
+Dokumenty i opis sprawy przechowujemy przez okres niezbędny do wykonania umowy, obsługi reklamacji i obrony przed roszczeniami; okresy dla poszczególnych rodzajów danych opisuje Polityka prywatności (§ 9). Możesz usunąć konto wraz z danymi w panelu albo poprosić o usunięcie e-mailem w każdej chwili.
 
 ### Czy mogę poprosić o usunięcie moich danych?
 
-Tak. W każdej chwili możesz napisać do nas z prośbą o usunięcie wszystkich Twoich danych — dokumentów, opisu sprawy, adresu email. Zrealizujemy to niezwłocznie. To Twoje prawo wynikające z RODO.
+Tak. W panelu konta pobierzesz kopię swoich danych i usuniesz konto — razem z opisem sprawy, wynikami i dokumentami; zostaną tylko dane rozliczeniowe zamówień, które wymagają zachowania przepisy o rachunkowości. Możesz też napisać na politykaprywatnosci@e-kancelaria.app. To Twoje prawo wynikające z RODO.
 
 ### Kto ma dostęp do moich dokumentów?
 
-Nikt w sensie personalnym. Dokumenty przetwarza wyłącznie system AI. Nie czyta ich żaden pracownik, żaden moderator, żaden podwykonawca. W sytuacji gdy analiza wymaga interwencji ludzkiej (np. przy bardzo nietypowej sprawie) — poinformujemy Cię zanim ktokolwiek zobaczy Twoje dokumenty.
+Zgłoszenie przetwarza zautomatyzowany system analizy; nie czytamy dokumentów w ramach zwykłej realizacji zamówienia. Dostęp administracyjny do danych ma wyłącznie upoważniony personel Operatora, w zakresie niezbędnym do działania usługi, obsługi zgłoszeń i bezpieczeństwa. Dostawcy niezbędni do wykonania usługi (hosting, płatności, poczta, model językowy) są wymienieni w Polityce prywatności.
 
 ### Czy korespondencja email jest szyfrowana?
 
@@ -565,7 +565,7 @@ Korespondencja email (wynik analizy, odpowiedzi na pytania) wysyłana jest przez
 
 ### Co się stanie z moim emailem po analizie?
 
-Twój email przechowujemy wyłącznie w celu dostarczenia analizy i obsługi pytań. Jeśli przy składaniu zlecenia był zapis na newsletter — będziemy go używać do wysyłki porad prawnych (możesz zrezygnować jednym kliknięciem w dowolnej chwili). Bez zapisu — email jest usuwany razem z resztą danych po 30 dniach.
+Twój adres e-mail jest powiązany z zamówieniem i kontem bez hasła — dzięki temu masz dostęp do wyniku. Przechowujemy go w celu realizacji umowy, rozliczeń i obsługi zgłoszeń. Jeśli przy składaniu zlecenia był zapis na newsletter — będziemy go używać do wysyłki porad prawnych (możesz zrezygnować w dowolnej chwili). Adres usuniesz razem z kontem w panelu.
 
 ### Czy płatność jest bezpieczna?
 
@@ -573,11 +573,11 @@ Tak. Płatności obsługuje Stripe — licencjonowany operator płatności z cer
 
 ### Czy ktoś inny może zobaczyć moją sprawę?
 
-Nie. Każde zlecenie jest całkowicie izolowane. Nikt poza Tobą nie ma dostępu do Twojej analizy. Inni klienci nie widzą Twoich danych, Ty nie widzisz ich danych. Dane jednego zlecenia nie są w żaden sposób powiązane z innymi.
+Dostęp do wyniku masz Ty — przez odsyłacz z e-maila albo po zalogowaniu na konto powiązane z adresem zamówienia. Inni klienci nie widzą Twoich danych. Dane zamówień tego samego adresu e-mail są powiązane z jednym kontem.
 
 ### Czy e-Kancelaria spełnia wymogi RODO?
 
-Tak. Wszystkie dane przetwarzane w UE. Prawo do usunięcia danych. Prawo do informacji o przetwarzaniu. Minimalizacja danych — zbieramy tylko tyle ile potrzebujemy do wykonania analizy. Szczegóły w polityce prywatności.
+Przetwarzamy dane zgodnie z RODO: informujemy o przetwarzaniu (Polityka prywatności i Klauzula RODO), umożliwiamy dostęp do danych, ich kopię i usunięcie, a zbieramy tylko dane potrzebne do wykonania analizy. Część dostawców przetwarza dane poza UE — szczegóły w Polityce prywatności (§ 8 i § 14).
 
 ### Czy muszę podawać PESEL lub numer dowodu?
 
@@ -1158,63 +1158,25 @@ Obowiązuje od: 12.04.2026 r.
 `,
 
   "o-nas": `# O NAS
-Obowiązuje od: 12.04.2026 r.
+Obowiązuje od: 07.10.2026 r.
 
 ## e-kancelaria.app
 
-e-kancelaria.app to platforma pomocy prawnej online zasilana autorskim silnikiem analitycznym **Danaco LexAI Pro**. Łączymy metodologię stosowaną przez doświadczone kancelarie z technologią AI nowej generacji — efektem jest analiza prawna o jakości dotąd zarezerwowanej dla klientów premium dużych kancelarii, dostępna dla każdego, online, o każdej porze dnia i nocy.
+e-kancelaria.app to platforma pomocy prawnej online zasilana silnikiem analitycznym **Danaco Core CRS**. Opieramy się na metodyce pracy prawniczej (fakty, prawo, strategia, pismo) i technologii AI — efektem jest analiza prawna dostępna online, o każdej porze dnia i nocy.
 
-Platforma ma charakter technologiczny i organizacyjny. Nie świadczy zastępstwa procesowego ani reprezentacji przed sądami i organami administracji.
+Platforma ma charakter technologiczny i organizacyjny. Nie jest kancelarią adwokacką ani radcowską i nie świadczy zastępstwa procesowego ani reprezentacji przed sądami i organami administracji.
 
 ---
 
-## Silnik analityczny Danaco LexAI Pro
+## Jak powstaje analiza
 
-### Architektura analizy
-
-Każde zgłoszenie przechodzi przez cztery etapy przetwarzania:
+Analizę wykonuje system analityczny Danaco Core CRS, wspierany modelem językowym Claude (Anthropic) i bazą prawa Danaco LEX. Praca przebiega etapami:
 
 **FAKTY → PRAWO → STRATEGIA → PISMO**
 
-LexAI Pro nie generuje odpowiedzi na podstawie ogólnych wzorców — rekonstruuje stan faktyczny sprawy, identyfikuje właściwe przepisy i orzecznictwo, buduje strategię działania, a następnie redaguje pismo procesowe spersonalizowane do konkretnej sytuacji użytkownika.
+System ustala stan faktyczny na podstawie zgłoszenia, dobiera przepisy i orzecznictwo z bazy Danaco LEX, opracowuje strategię działania, a w pakietach obejmujących pismo — redaguje projekt pisma procesowego dla konkretnej sytuacji użytkownika. Wynik przechodzi automatyczną kontrolę jakości, w tym sprawdzenie, czy powołane przepisy i orzeczenia znajdują się w bazie.
 
-### Trójprzebiegowa analiza dokumentów
-
-Każdy wgrany dokument jest przetwarzany trzykrotnie, za każdym razem z innym celem:
-
-**Przebieg 1 — Inwentaryzacja i klasyfikacja**
-Silnik identyfikuje typ dokumentu, strony postępowania, daty, numery spraw i sygnatur oraz strukturę formalną pisma. Na tym etapie powstaje mapa dokumentu.
-
-**Przebieg 2 — Ekstrakcja twardych danych**
-Wydobywane są konkretne twierdzenia faktyczne, kwoty, terminy, zobowiązania, zastrzeżenia i warunki. Każdy fakt jest przypisywany do strony, która go podniosła.
-
-**Przebieg 3 — Weryfikacja krzyżowa**
-Dane z wszystkich przesłanych dokumentów są zestawiane wzajemnie — system wykrywa sprzeczności, luki dowodowe, pominięte terminy i niespójności, które mogą mieć znaczenie procesowe.
-
-### 7 warstw diagnostycznych
-
-Po analizie dokumentów sprawa przechodzi przez siedem warstw diagnostycznych oznaczonych W1–W7:
-
-**W1 — Formalności i dopuszczalność**
-Ocena właściwości sądu lub organu, terminów procesowych, wymogów formalnych pism, opłat sądowych i zdolności procesowej stron.
-
-**W2 — Czynności procesowe**
-Analiza dotychczas podjętych i możliwych do podjęcia czynności procesowych, kolejność ich wykonania oraz skutki prawne zaniechania.
-
-**W3 — Materiał dowodowy**
-Ocena istniejących dowodów — ich mocy, dopuszczalności i wystarczalności. Identyfikacja dowodów kluczowych i brakujących.
-
-**W4 — Ustalenia faktyczne**
-Rekonstrukcja stanu faktycznego sprawy na podstawie zebranych dokumentów. Wydzielenie faktów bezspornych, spornych i nieudowodnionych.
-
-**W5 — Wykładnia prawa**
-Identyfikacja właściwych przepisów prawa materialnego i procesowego. Analiza aktualnego orzecznictwa Sądu Najwyższego, Naczelnego Sądu Administracyjnego i sądów apelacyjnych.
-
-**W6 — Nieoczywiste kierunki ataku** *(warstwa kluczowa)*
-Poszukiwanie argumentów i podstaw prawnych, które nie wynikają wprost z opisanej sytuacji — uchybień proceduralnych drugiej strony, alternatywnych podstaw roszczenia, możliwości zaskarżenia wcześniejszych decyzji czy zastosowania przepisów szczególnych. Ta warstwa jest tym, co odróżnia dobrą analizę od szablonowej odpowiedzi.
-
-**W7 — Proporcjonalność i spójność**
-Weryfikacja czy zaproponowana strategia jest adekwatna do skali sprawy i potencjalnych korzyści. Ocena ryzyk, kosztów i realnych szans na powodzenie.
+Analiza jest wykonywana automatycznie i nie jest weryfikowana przez prawnika, chyba że zamówiono Konsultację ekspercką. Nie zastępuje porady adwokata ani radcy prawnego.
 
 ---
 
@@ -1224,9 +1186,9 @@ Wynikiem analizy jest kompletny dokument zawierający:
 
 - **Ocenę sytuacji prawnej** — jasne stanowisko co do szans i ryzyk
 - **Podstawy prawne** — przepisy z przypisami do aktualnych aktów prawnych
-- **Orzecznictwo** — wyroki Sądu Najwyższego i sądów apelacyjnych z sygnaturami
+- **Orzecznictwo** — wyroki sądów z sygnaturami (w zakresie wynikającym z wybranego pakietu)
 - **Strategię działania** — plan krok po kroku, z kolejnością czynności i terminami
-- **Gotowe pismo procesowe** — spersonalizowane do sprawy, gotowe do podpisu i złożenia
+- **Projekt pisma procesowego** (w pakietach obejmujących pismo) — spersonalizowany do sprawy; po sprawdzeniu, uzupełnieniu i podpisaniu można go złożyć we własnym imieniu
 
 Wynik jest dostępny w formacie PDF do pobrania oraz wysyłany na podany adres email — do 15 minut od zaksięgowania płatności.
 
@@ -1234,9 +1196,9 @@ Wynik jest dostępny w formacie PDF do pobrania oraz wysyłany na podany adres e
 
 ## Bezpieczeństwo i poufność
 
-Wszystkie dokumenty i dane są szyfrowane w transmisji (TLS 1.3) i w spoczynku (AES-256). Serwery zlokalizowane są w Unii Europejskiej. Przetwarzanie danych odbywa się zgodnie z RODO. Dokumenty użytkowników nie są wykorzystywane do trenowania modeli AI.
+Połączenie z Platformą jest szyfrowane (TLS 1.3). Zgłoszenia i pliki przechowywane w usługach Cloudflare są szyfrowane w spoczynku przez dostawcę (AES-256). Aplikacja i serwer analizy działają w centrum danych OVH we Francji (UE). Do przygotowania analizy treść zgłoszenia jest przekazywana do modelu językowego Claude (Anthropic PBC, USA); szczegóły opisuje Polityka prywatności. Nie wykorzystujemy dokumentów użytkowników do trenowania własnych modeli ani baz wiedzy i nie sprzedajemy danych.
 
-Operatorem platformy jest **Danaco Core Case Reasoning System**.
+Operatorem platformy jest **Danaco Holding Group sp. z o.o.** (KRS 0000882447). Silnik analityczny: Danaco Core CRS (Case Reasoning System).
 `,
 
   "ochrona": `# OCHRONA DANYCH
@@ -2488,42 +2450,35 @@ Obowiązuje od: 07.10.2026 r.
 2. W sprawach nieuregulowanych niniejszą klauzulą zastosowanie mają postanowienia Polityki prywatności oraz obowiązujące przepisy prawa.
 `,
 
-  "serwery": `# SERWERY W UE
-Obowiązuje od: 12.04.2026 r.
+  "serwery": `# LOKALIZACJA DANYCH
+Obowiązuje od: 07.10.2026 r.
 
-## Informacja ogólna
+## Gdzie działa Platforma
 
-Platforma deklaruje dążenie do korzystania z infrastruktury technicznej zlokalizowanej na terenie Europejskiego Obszaru Gospodarczego lub z rozwiązań zapewniających odpowiedni poziom ochrony danych zgodnie z obowiązującymi przepisami prawa.
+1. Aplikacja, serwer analizy oraz baza prawa Danaco LEX działają na serwerach OVH SAS w centrum danych we Francji (Unia Europejska).
+2. Zgłoszenia i załączniki są przechowywane w usługach Cloudflare, Inc. (baza danych w regionie europejskim — Europa Wschodnia; lokalizację plików wyznacza dostawca). Ruch do Platformy przechodzi przez sieć dostarczania treści Cloudflare.
+3. Do przygotowania analizy treść zgłoszenia i pytania kierowane do asystenta są przekazywane do modelu językowego Claude (Anthropic PBC, Stany Zjednoczone).
+4. Płatności obsługuje Stripe Payments Europe, Ltd., a wiadomości transakcyjne wysyła Resend (Plus Five Five, Inc., Stany Zjednoczone).
 
-## Cel korzystania z infrastruktury w UE
+## Dlaczego nie „wszystko w UE”
 
-Wykorzystywanie serwerów zlokalizowanych w UE lub EOG ma na celu w szczególności:
-1. zwiększenie przewidywalności przetwarzania danych,
-2. ułatwienie zgodności z europejskimi standardami ochrony danych,
-3. ograniczenie ryzyk związanych z transferami międzynarodowymi,
-4. zapewnienie stabilności i bezpieczeństwa działania Platformy.
-
-## Zastrzeżenie techniczne
-
-W praktyce niektóre usługi wspierające działanie Platformy, takie jak narzędzia płatnicze, mailingowe, analityczne, bezpieczeństwa albo wsparcia technicznego, mogą wiązać się z przekazywaniem danych poza EOG. W takim przypadku stosowane powinny być odpowiednie podstawy prawne i zabezpieczenia opisane w Polityce prywatności.
+Nie wszystkie dane są przetwarzane wyłącznie w UE: dostawcy wskazani w ust. 3 i 4 mogą przetwarzać dane poza Europejskim Obszarem Gospodarczym. W takim przypadku stosowane są podstawy prawne i zabezpieczenia opisane w Polityce prywatności (§ 8 i § 14).
 `,
 
   "szyfrowanie": `# SZYFROWANIE
-Obowiązuje od: 12.04.2026 r.
+Obowiązuje od: 07.10.2026 r.
 
-## Podejście do bezpieczeństwa transmisji
+## Stosowane środki
 
-Platforma dąży do stosowania środków technicznych służących ochronie danych przesyłanych pomiędzy użytkownikiem a serwisem, w szczególności zabezpieczenia połączenia z wykorzystaniem aktualnych standardów kryptograficznych dla transmisji internetowej.
+1. Połączenia z Platformą są szyfrowane (HTTPS, TLS 1.3, HSTS).
+2. Zgłoszenia i pliki przechowywane w usługach Cloudflare są szyfrowane w spoczynku przez dostawcę (AES-256).
+3. Logowanie odbywa się jednorazowym odsyłaczem wysyłanym na adres e-mail (bez hasła); sesja jest utrzymywana w ciasteczku HttpOnly i Secure.
+4. Dostęp administracyjny do serwerów jest ograniczony kontrolą uprawnień.
+5. Stosowane są rozwiązania antyspamowe i antynadużyciowe.
 
-## Ochrona danych w obiegu
+## Czego nie obiecujemy
 
-W zależności od rzeczywistej architektury systemu mogą być stosowane rozwiązania obejmujące w szczególności:
-1. szyfrowanie połączeń sieciowych,
-2. zabezpieczanie dostępu do paneli administracyjnych,
-3. ograniczanie dostępu do repozytoriów plików,
-4. kontrolę uprawnień,
-5. kopie bezpieczeństwa i mechanizmy odtwarzania,
-6. rozwiązania antyspamowe i antynadużyciowe.
+Nie stosujemy szyfrowania „end-to-end” w rozumieniu uniemożliwiającym przetwarzanie treści po stronie Operatora: treść zgłoszenia musi być odczytana przez system analizy i przekazana dostawcy modelu językowego, aby przygotować analizę.
 
 ## Ważne zastrzeżenie
 

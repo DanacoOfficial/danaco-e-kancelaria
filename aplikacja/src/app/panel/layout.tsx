@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "Twoje konto",
-  description: "Panel użytkownika e-kancelaria.app — historia spraw, program lojalnościowy, ustawienia.",
+  description: "Panel użytkownika e-kancelaria.app — historia spraw, pobieranie wyników, ustawienia.",
   robots: { index: false, follow: false },
 };
 

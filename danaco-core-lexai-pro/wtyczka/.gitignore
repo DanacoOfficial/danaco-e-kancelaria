@@ -74,3 +74,9 @@ __pycache__/
 praca/
 wyniki/
 
+
+# Szablony pism wtyczki (bez danych klientów) są częścią wydania Danaco Core LexAI Pro.
+!danaco-core-crs-066/danaco-lexai-pro/danaco_draft/assets/
+!danaco-core-crs-066/danaco-lexai-pro/danaco_draft/assets/*.docx
+!danaco-core-crs-066/danaco-tools/danaco-docx/szablony/
+!danaco-core-crs-066/danaco-tools/danaco-docx/szablony/*.docx

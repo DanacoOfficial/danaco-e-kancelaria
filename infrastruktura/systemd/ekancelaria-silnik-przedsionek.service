@@ -1,0 +1,28 @@
+[Unit]
+Description=e-kancelaria.app — Danaco Core LexAI Pro, przedsionek (wydanie w próbie, 127.0.0.1:8797)
+After=network.target
+
+[Service]
+Type=simple
+User=ekancelaria-silnik
+Group=danaco-projekty
+# Grupa ekancelaria-silnik daje odczyt /etc/danaco/mcp-lex-ekancelaria.json (jak w produkcji).
+SupplementaryGroups=ekancelaria-silnik
+UMask=0077
+WorkingDirectory=/danaco-projects/e-kancelaria-app/environments/przedsionek/danaco-core-lexai-pro/silnik
+# Konfiguracja produkcji (konta, MCP, sekret) i nakładka przedsionka (port, osobne dane, SILNIK_ETAP).
+EnvironmentFile=/etc/danaco/ekancelaria-silnik.env
+EnvironmentFile=/etc/danaco/ekancelaria-silnik-przedsionek.env
+ExecStart=/usr/bin/python3 -u /danaco-projects/e-kancelaria-app/environments/przedsionek/danaco-core-lexai-pro/silnik/serwer.py
+Restart=on-failure
+RestartSec=5
+SuccessExitStatus=143
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/ekancelaria-silnik
+ReadOnlyPaths=/danaco-projects/e-kancelaria-app
+
+[Install]
+WantedBy=multi-user.target

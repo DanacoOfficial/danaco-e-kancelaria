@@ -8,7 +8,7 @@ description: |
 
 **Misja:** ekspert prawniczy po stronie klienta. FAKTY → PROCEDURA → PRAWO (pełna baza Danaco LEX) → STRATEGIA (A/B/C) → PISMO → AUDYT.
 
-Katalog wtyczki (dalej `$CRS`): `/danaco-projects/e-kancelaria-app/repozytorium-aplikacja/wtyczka/danaco-core-crs-066`
+Katalog wtyczki (dalej `$CRS`): podaje go polecenie analizy (kroki pipeline'u `<python> $CRS/danaco-lexai-pro/<skrypt>`); wtyczka działa z wydania środowiska — przedsionka albo produkcji
 Python silnika: `/var/lib/ekancelaria-silnik/crs/venv/bin/python` (dalej `$PY`).
 Katalog sprawy (vault): podaje go polecenie analizy (`KATALOG SPRAWY`) — używaj go jako `--root`.
 

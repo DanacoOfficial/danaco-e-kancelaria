@@ -12,7 +12,7 @@ mark: Danaco Core CRS
 
 > **Stan 07.10.2026 — ma pierwszeństwo przed opisem poniżej (historycznym).** Wszystko działa na danaco-server
 > (bez WireGuard, danaco-web, danaco-system, nginx): Caddy → aplikacja 3000 i most `/silnik/*` 3100 → silnik
-> `ekancelaria-silnik` 127.0.0.1:8792 (kod w `silnik/` tego repozytorium). API Anthropic jest nieaktywne:
+> `ekancelaria-silnik` 127.0.0.1:8792 (kod: składnik `danaco-core-lexai-pro/` tego repozytorium, wydawany przez przedsionek 8797 na produkcję; opis w `danaco-core-lexai-pro/README.md`). API Anthropic jest nieaktywne:
 > Worker ma `SILNIK_TRYB="wylacznie"` (ponowienia CLI, bez przejścia na API), a czat avatara i omówienia idą do
 > silnika `/asystent`. Konta CLI: profile `/var/lib/ekancelaria-silnik/profil-*`. Aktualny układ usług, portów
 > i dzienników: `/danaco-projects/e-kancelaria-app/README.md`.

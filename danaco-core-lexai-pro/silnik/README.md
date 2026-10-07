@@ -1,4 +1,4 @@
-# silnik/ — silnik analiz e-kancelaria.app
+# danaco-core-lexai-pro/silnik — silnik analiz e-kancelaria.app (składnik Danaco Core LexAI Pro)
 
 ## Cel
 Silnik analiz prawnych e-kancelaria.app: usługa `ekancelaria-silnik` (127.0.0.1:8792) uruchamia

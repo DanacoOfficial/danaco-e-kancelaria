@@ -14,7 +14,7 @@ mark: Danaco Core CRS
 
 ## 1. Limity kont Claude i bieg priorytetowy (silnik)
 
-Kod: `silnik/konta.py` (pomiar, sloty), `serwer.py` (`uruchom_cli`, `uruchom_priorytet`).
+Kod: `danaco-core-lexai-pro/silnik/konta.py` (pomiar, sloty), `serwer.py` (`uruchom_cli`, `uruchom_priorytet`).
 
 **Pomiar na konto.** Każdy bieg CLI (analiza, część priorytetu, drugi przebieg, uzupełnienie, asystent) zostawia zdarzenie:
 konto, wynik (`ok`, `limit`, `konto`, `przerwany`, `blad`), czas. Odstawienie konta na karencję to osobne zdarzenie.
@@ -109,7 +109,7 @@ przypomnienie co 6 godzin, jedna wiadomość o odnowieniu. Pliki nie leżą w `i
    Migracja jest addytywna; Worker sprzed zmiany działa po niej bez zmian.
 3. **Worker**: `skrypty/wdroz-workera.sh --proba`, potem `--wykonaj` (z zatwierdzonego commita; `[observability]` włącza
    Workers Logs). Po wdrożeniu: `GET /internal/dziennik?limit=5` zwraca wpisy, a `blad.http` pojawia się przy każdym 5xx.
-4. **Silnik** (danaco-server): `skrypty/wydanie-uslug.sh silnik --wykonaj` (restart wyłącznie przy `w_toku 0` i
+4. **Silnik** (danaco-server): `skrypty/wydanie-danaco-core-lexai-pro.sh --przedsionek`, po zatwierdzeniu `--produkcja` (restart wyłącznie przy `w_toku 0` i
    `w_kolejce 0`). Po restarcie `GET /stan` ma pola `sloty` i `profile[].zuzycie`; plik `zuzycie-kont.jsonl` powstaje przy
    pierwszym biegu.
 5. **Monitoring zewnętrzny** (danaco-nexus i jeden wiersz w `authorized_keys` na danaco-server): `monitoring-zewnetrzny/INSTALACJA.md`.

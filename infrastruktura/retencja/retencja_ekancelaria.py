@@ -43,6 +43,10 @@ def cele_domyslne(dni_tresc: int = DNI_TRESC, dni_dzienniki: int = DNI_DZIENNIKI
         Cel("wyniki_silnika", f"{silnik}/wyniki", "pliki", dni_tresc),
         Cel("przebiegi_silnika", f"{silnik}/przebiegi", "pliki", dni_tresc),
         Cel("sprawy_crs", f"{silnik}/crs/sprawy", "katalogi", dni_tresc),
+        # Przedsionek Danaco Core LexAI Pro: te same rodzaje danych biegów w osobnym katalogu.
+        Cel("wyniki_przedsionka", f"{silnik}/przedsionek/wyniki", "pliki", dni_tresc),
+        Cel("przebiegi_przedsionka", f"{silnik}/przedsionek/przebiegi", "pliki", dni_tresc),
+        Cel("sprawy_crs_przedsionka", f"{silnik}/przedsionek/crs/sprawy", "katalogi", dni_tresc),
         Cel("dokumenty_pdf", sc("/var/lib/ekancelaria/dokumenty-pdf"), "pliki", dni_tresc),
         Cel("dziennik_caddy", sc("/danaco-services/logs/e-kancelaria-app/production/caddy"), "dzienniki",
             dni_dzienniki, "e-kancelaria.access-*.log*"),

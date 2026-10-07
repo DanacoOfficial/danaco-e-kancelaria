@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
-# Wydania silnika analiz i mostu z zatwierdzonego commita do releases-uslugi/<usługa>/ (KOD-WYDANIA-4).
+# Wydania mostu z zatwierdzonego commita do releases-uslugi/<usługa>/ (KOD-WYDANIA-4).
+# Silnik analiz i wtyczka (Danaco Core LexAI Pro) mają własny cykl: skrypty/wydanie-danaco-core-lexai-pro.sh.
 #
-#   wydanie-uslug.sh silnik|most                 podgląd
-#   wydanie-uslug.sh silnik|most --proba         eksport commita i testy (unittest), nic nie zmienia
-#   wydanie-uslug.sh silnik|most --wykonaj       testy, wydanie <data>-<sha>, przełączenie current, restart przy w_toku 0
-#   wydanie-uslug.sh silnik|most --przelacz KAT  przełączenie na gotowe wydanie (także wycofanie), restart przy w_toku 0
-#   wydanie-uslug.sh silnik|most --lista
+#   wydanie-uslug.sh most                 podgląd
+#   wydanie-uslug.sh most --proba         eksport commita i testy (unittest), nic nie zmienia
+#   wydanie-uslug.sh most --wykonaj       testy, wydanie <data>-<sha>, przełączenie current, restart przy w_toku 0
+#   wydanie-uslug.sh most --przelacz KAT  przełączenie na gotowe wydanie (także wycofanie), restart przy w_toku 0
+#   wydanie-uslug.sh most --lista
 #
 # Restart silnika albo mostu przerywa analizy klientów, więc odbywa się wyłącznie przy w_toku 0 i w_kolejce 0
 # (GET 127.0.0.1:8792/stan); WYMUS=1 pomija tę kontrolę. Usługa czyta wydanie dopiero po instalacji nakładki
@@ -19,8 +20,6 @@ PY=/usr/bin/python3
 STAN=http://127.0.0.1:8792/stan
 
 case "$USLUGA" in
-  silnik) REPO=${REPO:-$KORZEN/repozytorium-aplikacja}; SCIEZKI="silnik wtyczka"; TESTY=silnik
-          JEDNOSTKA=ekancelaria-silnik; PLIK=silnik/serwer.py ;;
   most)   REPO=${REPO:-$KORZEN/repozytorium-aplikacja}; SCIEZKI="infrastruktura/most"; TESTY=infrastruktura/most
           JEDNOSTKA=ekancelaria-most; PLIK=infrastruktura/most/most.py ;;
   *) sed -n '2,13p' "$0"; exit 2 ;;

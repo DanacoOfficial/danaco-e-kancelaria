@@ -28,10 +28,12 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import konta
 import pakiety
+import przedsionek
 import sprawa as naglowek
 from kolejka import KolejkaPriorytetowa
 
-KATALOG = os.path.dirname(os.path.abspath(__file__))
+# realpath: przełączenie dowiązania środowiska na inne wydanie nie zmienia kodu działającego procesu.
+KATALOG = os.path.dirname(os.path.realpath(__file__))
 
 ADRES = os.environ.get("SILNIK_ADRES", "10.66.0.1")
 PORT = int(os.environ.get("SILNIK_PORT", "8792"))
@@ -1808,7 +1810,24 @@ class Obsluga(BaseHTTPRequestHandler):
             "sloty": pula.stan(),
             "wtyczka": WTYCZKA if os.path.isdir(WTYCZKA) else None,
             "profile": stan_profili(),
+            "etap": przedsionek.ETAP, "wydanie": przedsionek.wydanie(KATALOG),
+            "podlaczenie_przedsionka": przedsionek.podlaczenie() if przedsionek.ETAP != "przedsionek" else None,
         })
+
+    def _do_przedsionka(self, podlaczenie: dict):
+        """Zlecenie produkcji obsługuje przedsionek (chwilowe podłączenie); odpowiedź oznaczona polem przedsionek."""
+        if not self._upowazniony():
+            self._odpowiedz(401, {"ok": False, "kod": "brak_upowaznienia"})
+            return
+        dlugosc = dlugosc_tresci(self.headers)
+        if dlugosc <= 0 or dlugosc > MAX_ZADANIE_B:
+            self._odpowiedz(413, {"ok": False, "kod": "zly_rozmiar"})
+            return
+        limit = 120 if self.path == "/asystent" else 7200
+        kod, ladunek = przedsionek.przekaz(self.path, self.rfile.read(dlugosc), SEKRET, limit)
+        ladunek["przedsionek"] = {"wydanie": podlaczenie.get("wydanie")}
+        print(f"przedsionek {self.path} kod={kod} wydanie={podlaczenie.get('wydanie')}", flush=True)
+        self._odpowiedz(kod, ladunek)
 
     def _asystent(self):
         if not self._upowazniony():
@@ -1849,6 +1868,10 @@ class Obsluga(BaseHTTPRequestHandler):
         self._odpowiedz(200 if wynik.get("ok") else 503, wynik)
 
     def do_POST(self):
+        podlaczenie = przedsionek.przekazac(self.path)
+        if podlaczenie:
+            self._do_przedsionka(podlaczenie)
+            return
         if self.path == "/poczta":
             self._poczta()
             return

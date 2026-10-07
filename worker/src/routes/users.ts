@@ -13,6 +13,7 @@
 import { Env } from "../index";
 import { authenticate, clearSessionCookie } from "../lib/auth";
 import { SQL_OPLACONA, sqlLicznikOplaconych } from "../lib/platnosc";
+import { DOMENA_USUNIETYCH } from "../lib/konto";
 
 function jsonResponse(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
@@ -20,8 +21,6 @@ function jsonResponse(body: unknown, status = 200): Response {
     headers: { "Content-Type": "application/json" },
   });
 }
-
-const DOMENA_USUNIETYCH = "@e-kancelaria.invalid";
 
 async function requireAuth(request: Request, env: Env) {
   const payload = await authenticate(request, env.JWT_SECRET);

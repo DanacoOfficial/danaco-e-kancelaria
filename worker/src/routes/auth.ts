@@ -24,6 +24,7 @@ import {
   authenticate,
 } from "../lib/auth";
 import { wyslijPoczte } from "../lib/resend";
+import { DOMENA_USUNIETYCH, kontoAktywne } from "../lib/konto";
 import {
   templateLoginLink,
   templateSignupVerify,
@@ -95,8 +96,8 @@ export async function handleRequestLink(request: Request, env: Env): Promise<Res
   }
 
   const existingUser = await env.DB
-    .prepare("SELECT id FROM users WHERE email = ? AND email NOT LIKE '%@e-kancelaria.invalid'")
-    .bind(email)
+    .prepare("SELECT id FROM users WHERE email = ? AND email NOT LIKE ?")
+    .bind(email, `%${DOMENA_USUNIETYCH}`)
     .first<{ id: string }>();
 
   // Logowanie bez konta nie wysyła odsyłacza, a odpowiedź jest taka sama jak przy
@@ -310,7 +311,9 @@ export async function handleLogout(_request: Request, _env: Env): Promise<Respon
 // kazdym otwarciu strony. Nie zwraca zadnych danych konta.
 export async function handleStanSesji(request: Request, env: Env): Promise<Response> {
   const payload = await authenticate(request, env.JWT_SECRET);
-  return new Response(JSON.stringify({ zalogowany: !!payload }), {
+  // Sesja usunietego konta (inne urzadzenie, JWT wazny do 7 dni) nie liczy sie jako zalogowanie.
+  const zalogowany = !!payload && await kontoAktywne(env, payload.sub);
+  return new Response(JSON.stringify({ zalogowany }), {
     status: 200,
     headers: {
       "Content-Type": "application/json",
@@ -324,7 +327,7 @@ export async function handleStanSesji(request: Request, env: Env): Promise<Respo
 // odsylaczem wyslanym na nowy adres. Do 04.09.2026 zmiana byla niemozliwa.
 export async function handleZmienEmail(request: Request, env: Env): Promise<Response> {
   const auth = await authenticate(request, env.JWT_SECRET);
-  if (!auth) return jsonResponse({ error: "Unauthorized" }, 401);
+  if (!auth || !(await kontoAktywne(env, auth.sub))) return jsonResponse({ error: "Unauthorized" }, 401);
 
   let input: { email?: string };
   try {

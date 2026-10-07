@@ -81,7 +81,8 @@ async function zapiszWPamieci(sciezka: string, plik: Uint8Array): Promise<void> 
   try {
     await mkdir(path.dirname(sciezka), { recursive: true });
     const tymczasowy = `${sciezka}.${process.pid}.tmp`;
-    await writeFile(tymczasowy, plik);
+    // Pismo może zawierać PESEL i adres klienta: plik tylko dla konta usługi witryny.
+    await writeFile(tymczasowy, plik, { mode: 0o600 });
     await rename(tymczasowy, sciezka);
     await usunPoprzedniaWersje(sciezka);
     await usunPrzeterminowane(path.dirname(sciezka));

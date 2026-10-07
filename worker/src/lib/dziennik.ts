@@ -28,6 +28,7 @@ const UUID = /\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/g
 /** Tekst bez adresów e-mail, tokenów, numerów i adresów IP, przycięty do `limit`. */
 export function bezDanychOsobowych(tekst: unknown, limit = 200): string {
   return String(tekst ?? "")
+    .slice(0, 2000)
     .replace(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g, "[adres]")
     .replace(/\b(?:Bearer|Basic)\s+[\w.~+/=-]+/gi, "[sekret]")
     .replace(/\b(?:sk|pk|rk|whsec|re|cs|pi|pm)_(?:live|test)?_?[A-Za-z0-9]{8,}/g, "[sekret]")

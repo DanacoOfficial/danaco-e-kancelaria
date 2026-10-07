@@ -2,7 +2,7 @@
 
 ### Co dokładnie dostaję w wyniku analizy?
 
-Cztery elementy. Po pierwsze: analiza prawna Twojej sprawy — co się dzieje, jakie przepisy mają zastosowanie, jakie masz prawa. Po drugie: strategia działania — co zrobić, w jakiej kolejności, do kiedy. Po trzecie: gotowe pismo procesowe w formatach DOCX i PDF — z nagłówkiem, petitum (czyli tym, o co wnosisz) i uzasadnieniem, gotowe do złożenia w sądzie lub wysłania. Po czwarte: powołanie na konkretne przepisy i orzecznictwo — każde twierdzenie poparte artykułem ustawy lub wyrokiem sądu.
+Cztery elementy. Po pierwsze: analiza prawna Twojej sprawy — co się dzieje, jakie przepisy mają zastosowanie, jakie masz prawa. Po drugie: strategia działania — co zrobić, w jakiej kolejności, do kiedy. Po trzecie: gotowe pismo procesowe w formacie PDF — z nagłówkiem, petitum (czyli tym, o co wnosisz) i uzasadnieniem, gotowe do złożenia w sądzie lub wysłania. Po czwarte: powołanie na konkretne przepisy i orzecznictwo — każde twierdzenie poparte artykułem ustawy lub wyrokiem sądu.
 
 ### Jak szybko dostanę wynik?
 
@@ -10,7 +10,7 @@ W ciągu godziny od płatności. Przy prostszych sprawach — zazwyczaj w kilkan
 
 ### W jakim formacie dostanę wynik?
 
-Na Twój email trafia podsumowanie analizy z kluczowymi wnioskami. Pod linkiem w mailu — pełny raport. Gotowe pismo procesowe dostępne do pobrania w formatach DOCX (do edycji w Wordzie) i PDF (gotowe do wydruku i złożenia). Link aktywny przez 30 dni.
+Na Twój email trafia podsumowanie analizy z kluczowymi wnioskami. Pod linkiem w mailu — pełny raport. Gotowe pismo procesowe dostępne do pobrania w formacie PDF (gotowe do wydruku i złożenia). Link aktywny przez 30 dni.
 
 ### Czy pismo jest gotowe do złożenia w sądzie?
 
@@ -18,7 +18,7 @@ Tak. Pismo zawiera prawidłowy nagłówek (oznaczenie sądu, sygnaturę, strony)
 
 ### Czy mogę edytować pismo które dostaję?
 
-Tak. Pismo w formacie DOCX możesz otworzyć w Wordzie, Google Docs lub LibreOffice i dowolnie edytować — zmienić treść, dodać załączniki, dostosować do swoich potrzeb.
+Pismo otrzymujesz w formacie PDF, gotowe do wydruku. Pola oznaczone nawiasami kwadratowymi (np. PESEL czy adres sądu) uzupełniasz odręcznie przed podpisaniem.
 
 ### Na jakim orzecznictwie opiera się analiza?
 

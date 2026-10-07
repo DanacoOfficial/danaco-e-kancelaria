@@ -115,7 +115,7 @@ export function getResponse(input: string): { text: string; suggestions: string[
 
   // Pakiety — SPECYFICZNE przed OGÓLNYMI
   if (has("pakiet sprawy") || has("co zawiera pakiet"))
-    return { text: "Kompleksowa pomoc (549 zł) to kompletna obsługa:\n\n✓ Pełna analiza 7-warstwowa\n✓ Strategia A/B/C\n✓ Gotowe pismo procesowe DOCX\n✓ Orzecznictwo SN i SA z sygnaturami\n✓ Mapa sprawy — 21 sekcji\n✓ Wynik w ~15 minut\n\nNajlepsza opcja jeśli sprawa jest poważna i zależy Ci na kompletności.", suggestions: ["Czy mogę zmienić pakiet później?", "Zapłać i uzyskaj analizę"] };
+    return { text: "Kompleksowa pomoc (549 zł) to kompletna obsługa:\n\n✓ Pełna analiza 7-warstwowa\n✓ Strategia A/B/C\n✓ Gotowe pismo procesowe PDF\n✓ Orzecznictwo SN i SA z sygnaturami\n✓ Mapa sprawy — 21 sekcji\n✓ Wynik w ~15 minut\n\nNajlepsza opcja jeśli sprawa jest poważna i zależy Ci na kompletności.", suggestions: ["Czy mogę zmienić pakiet później?", "Zapłać i uzyskaj analizę"] };
   if (has("zmienić pakiet") || has("zmienic pakiet"))
     return { text: "Tak — przed płatnością możesz zmienić pakiet w dowolnym momencie. Wróć do kroku 5 (Zamówienie) i wybierz inny. Po płatności zmiana nie jest możliwa.", suggestions: ["Który pakiet wybrać?"] };
   if (has("który pakiet") || has("jaki pakiet") || (has("pakiet") && has("wybr")))

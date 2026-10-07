@@ -17,7 +17,7 @@ Cenę zobaczysz przed płatnością — żadnych niespodzianek.
 
 ### Co jest wliczone w cenę?
 
-W cenie każdej analizy otrzymujesz: profesjonalną analizę prawną Twojej sprawy, strategię działania krok po kroku, gotowe pismo procesowe (w formatach DOCX i PDF), powołanie na konkretne przepisy i orzecznictwo sądowe, oraz 3 pytania do wyników — możesz dopytać o wszystko co jest niejasne.
+W cenie każdej analizy otrzymujesz: profesjonalną analizę prawną Twojej sprawy, strategię działania krok po kroku, gotowe pismo procesowe (w formacie PDF), powołanie na konkretne przepisy i orzecznictwo sądowe, oraz 3 pytania do wyników — możesz dopytać o wszystko co jest niejasne.
 
 ### Czemu cena zależy od objętości dokumentu?
 

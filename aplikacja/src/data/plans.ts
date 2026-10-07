@@ -6,7 +6,7 @@
  *
  * Nowa struktura — 3 pakiety nazwane przez REZULTAT, nie przez technologię:
  *   1. "Sprawdź sytuację"     149 zł — analiza prawna (czy mam szanse, co robić)
- *   2. "Gotowe pismo"        399 zł — analiza + pismo procesowe DOCX  ← DEFAULT
+ *   2. "Gotowe pismo"        399 zł — analiza + pismo procesowe PDF  ← DEFAULT
  *   3. "Kompleksowa pomoc"   549 zł — wszystko + orzecznictwo + mapa sprawy
  *
  * Konsultacja ekspercka (1000 zł) — przeniesiona na osobną stronę /konsultacja.
@@ -88,7 +88,7 @@ export const BASE_PLANS: Plan[] = [
     docLimit: { pages: 20, mb: 15 },
     features: [
       "Wszystko ze „Sprawdź sytuację”",
-      "Gotowe pismo procesowe (DOCX + PDF)",
+      "Gotowe pismo procesowe (PDF)",
       "Petitum, uzasadnienie, wnioski dowodowe",
       "Wskazanie właściwego sądu",
       "Drugi przebieg analizy (głębsza pewność)",

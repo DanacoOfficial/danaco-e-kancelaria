@@ -279,7 +279,7 @@ export default function ProBonoPage() {
                       "Analiza prawna Twojej sprawy (3-5 stron PDF)",
                       "Identyfikacja wszystkich możliwych podstaw działania",
                       "Orzecznictwo SN/SA powiązane ze stanem faktycznym",
-                      "Gotowe pismo procesowe (DOCX + PDF)",
+                      "Gotowe pismo procesowe (PDF)",
                       "Rekomendacja kroków — co zrobić, kiedy, gdzie złożyć",
                       "Analiza terminów procesowych i przedawnienia",
                     ].map((f) => (

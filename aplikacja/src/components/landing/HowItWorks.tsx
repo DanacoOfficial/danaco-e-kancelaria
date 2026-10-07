@@ -33,7 +33,7 @@ const steps = [
     desc: "Do 15 min po zapłacie: pełna analiza, strategia działania i gotowe pismo. Wszystko spersonalizowane do Twojej sprawy.",
     accent: true,
     details: "W ciągu 15 minut od płatności otrzymujesz kompletną analizę prawną: ocenę sytuacji, podstawy prawne z orzecznictwem, strategię działania krok po kroku oraz gotowe pismo procesowe do pobrania w PDF i DOCX. Wynik wysyłamy też na email.",
-    bullets: ["Analiza z podstawami prawnymi", "Orzecznictwo z sygnaturami", "Gotowe pismo procesowe", "PDF + DOCX do pobrania + email"],
+    bullets: ["Analiza z podstawami prawnymi", "Orzecznictwo z sygnaturami", "Gotowe pismo procesowe", "PDF do pobrania + email"],
   },
 ];
 

@@ -81,7 +81,7 @@ export default function WhatYouGet() {
                   Gotowe pismo procesowe
                 </h3>
                 <p className="relative text-xs text-[var(--color-text-secondary)] leading-relaxed">
-                  Sprzeciw, odwołanie, pozew, wniosek. PDF i DOCX, gotowe do
+                  Sprzeciw, odwołanie, pozew, wniosek. PDF, gotowe do
                   złożenia w sądzie.
                 </p>
               </div>
@@ -311,7 +311,7 @@ export default function WhatYouGet() {
                   </div>
                   <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--color-border-subtle)] text-xs text-[var(--color-text-secondary)]">
                     <FileText size={12} />
-                    Sprzeciw_I-Nc-387-26.docx
+                    Sprzeciw_I-Nc-387-26.pdf
                     <span className="text-[10px] text-[var(--color-text-muted)]">
                       edyt.
                     </span>
@@ -508,7 +508,7 @@ export default function WhatYouGet() {
                   </div>
                   <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--color-border-subtle)] text-xs text-[var(--color-text-secondary)]">
                     <FileText size={12} />
-                    Apelacja_II-K-847-25.docx
+                    Apelacja_II-K-847-25.pdf
                     <span className="text-[10px] text-[var(--color-text-muted)]">edyt.</span>
                   </div>
                 </div>

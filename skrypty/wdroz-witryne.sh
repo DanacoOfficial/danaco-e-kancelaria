@@ -41,7 +41,6 @@ blad() { printf 'BŁĄD: %s\n' "$1" >&2; exit "${2:-2}"; }
 # /apple-icon.png zamiast /apple-icon: przepisanie robi Caddy, instancja próbna go nie ma.
 ADRESY=(/ /przepisy /przepisy/kodeks-cywilny/art-118 /cennik /regulamin /rozwod/katowice /porady/alimenty-jak-uzyskac
         /sitemap-index.xml /robots.txt /apple-icon.png /api/health)
-PISMO='{"format":"docx","pismo":{"rodzaj":"Kontrola wydania","petitum":"Zażółć gęślą jaźń","uzasadnienie":"Kontrola DOCX."}}'
 GENERATOR_PDF=${GENERATOR_PDF:-http://127.0.0.1:3500}
 
 kontrola() {  # $1 = adres bazowy; zwraca 1 przy pierwszym kodzie innym niż 200
@@ -51,12 +50,12 @@ kontrola() {  # $1 = adres bazowy; zwraca 1 przy pierwszym kodzie innym niż 200
     printf '   %-45s %s\n' "$u" "$kod"
     [ "$kod" = 200 ] || zle=1
   done
-  # Pismo DOCX składa witryna; PDF pisma i raportu składa generator (infrastruktura/generator-pdf),
-  # którego gotowość sprawdza GET /stan — bez niego strona wyniku nie wyda PDF.
-  kod=$(curl -s -o /dev/null -w '%{http_code} %{content_type}' --max-time 60 -X POST "$baza/api/pismo" \
-        -H "Origin: $PRODUKCJA" -H 'Content-Type: application/json' --data "$PISMO" || true)
-  printf '   %-45s %s\n' "POST /api/pismo (docx)" "$kod"
-  [[ "$kod" == "200 application/vnd.openxmlformats"* ]] || zle=1
+  # Pismo i raport wydajemy tylko jako PDF ze składu generatora (infrastruktura/generator-pdf);
+  # trasa pisma bez danych sprawy odpowiada 400, a gotowość generatora sprawdza GET /stan.
+  kod=$(curl -s -o /dev/null -w '%{http_code}' --max-time 30 -X POST "$baza/api/pismo" \
+        -H "Origin: $PRODUKCJA" -H 'Content-Type: application/json' --data '{}' || true)
+  printf '   %-45s %s\n' "POST /api/pismo (bez danych)" "$kod"
+  [ "$kod" = 400 ] || zle=1
   kod=$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 "$GENERATOR_PDF/stan" || true)
   printf '   %-45s %s\n' "GET generator PDF /stan" "$kod"
   [ "$kod" = 200 ] || zle=1
@@ -134,7 +133,7 @@ if [ -z "$TRYB" ]; then
    [podgląd] daty-zmian.mjs na historii commita; npm ci na $NEXUS (pamięć: $ZAL/<część>-<skrót locka>)
    [podgląd] bramki tu, node $($NODE -v): eslint (maks. $ESLINT_MAKS_OSTRZEZEN ostrz.), tsc, vitest; Worker: tsc, vitest; most, alarm i generator PDF: unittest
    [podgląd] next build (NEXT_PUBLIC_* z $ENVF) -> $W (standalone + .next/static + public, grupa $GRUPA)
-   [podgląd] instancja próbna 127.0.0.1:$PORT_PROBY + kontrola (DOCX pisma, generator PDF /stan)
+   [podgląd] instancja próbna 127.0.0.1:$PORT_PROBY + kontrola (trasa pisma PDF, generator PDF /stan)
    [podgląd] --wykonaj: mv -T current, systemctl restart $USLUGA, kontrola $PRODUKCJA, samoczynne wycofanie
 EOF
   exit 0

@@ -28,7 +28,7 @@ const KROKI = [
     numer: "03",
     tytul: "Odbierz wynik",
     tresc:
-      "Do 15 minut od zapłaty dostajesz analizę z podstawami prawnymi i orzecznictwem, strategię działania krok po kroku, a w wyższych pakietach gotowe pismo w PDF i DOCX.",
+      "Do 15 minut od zapłaty dostajesz analizę z podstawami prawnymi i orzecznictwem, strategię działania krok po kroku, a w wyższych pakietach gotowe pismo w PDF.",
   },
 ];
 
@@ -56,7 +56,7 @@ const PYTANIA = [
   {
     pytanie: "Co dostaję w wyniku?",
     odpowiedz:
-      "Pełną analizę sytuacji z podstawami prawnymi i orzecznictwem, ocenę ryzyk, terminy procesowe i strategię działania. W pakietach wyższych dodatkowo gotowe pismo procesowe w formatach PDF i DOCX.",
+      "Pełną analizę sytuacji z podstawami prawnymi i orzecznictwem, ocenę ryzyk, terminy procesowe i strategię działania. W pakietach wyższych dodatkowo gotowe pismo procesowe w formacie PDF.",
   },
   {
     pytanie: "Czy moje dane są bezpieczne?",

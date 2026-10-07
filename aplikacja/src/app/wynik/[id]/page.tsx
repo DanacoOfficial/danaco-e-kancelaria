@@ -135,36 +135,21 @@ function buildAnalysisResult(sessionId: string, r: WorkerResult): AnalysisResult
 }
 
 function PismoSection({ pismo, sessionId, stan }: { pismo: Pismo; sessionId: string; stan?: StanDokumentu }) {
-  const [pobieranie, setPobieranie] = useState<"docx" | "pdf" | null>(null);
+  const [pobieranie, setPobieranie] = useState(false);
   const [bladPobierania, setBladPobierania] = useState<string | null>(null);
 
-  // PDF pisma (zawsze) składa generator z wyniku sprawy; DOCX do edycji powstaje
-  // z treści widocznej na ekranie. Nieudane pobranie PDF ponawia skład po stronie serwera.
-  const pobierz = async (format: "docx" | "pdf") => {
-    setPobieranie(format);
+  // Pismo wydajemy wyłącznie jako PDF ze składu generatora; nieudane pobranie ponawia skład po stronie serwera.
+  const pobierz = async () => {
+    setPobieranie(true);
     setBladPobierania(null);
     try {
-      const res = format === "pdf"
-        ? await fetch(adresDokumentu("pismo", sessionId), { credentials: "include" })
-        : await fetch("/api/pismo", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            format,
-            pismo: {
-              rodzaj: pismo.rodzaj,
-              petitum: pismo.petitum,
-              uzasadnienie: pismo.uzasadnienie,
-              podpis_section: pismo.podpis_section ?? null,
-            },
-          }),
-        });
+      const res = await fetch(adresDokumentu("pismo", sessionId), { credentials: "include" });
       if (!res.ok) throw new Error(`Serwer odpowiedział ${res.status}`);
-      await zapiszPlik(res, `pismo.${format}`);
+      await zapiszPlik(res, "pismo.pdf");
     } catch {
       setBladPobierania("Nie udało się przygotować pliku. Spróbuj ponownie za chwilę.");
     } finally {
-      setPobieranie(null);
+      setPobieranie(false);
     }
   };
 
@@ -183,20 +168,11 @@ function PismoSection({ pismo, sessionId, stan }: { pismo: Pismo; sessionId: str
           <div className="flex gap-2">
             <Przycisk
               rozmiar="duzy"
-              onClick={() => pobierz("pdf")}
-              disabled={pobieranie !== null}
+              onClick={pobierz}
+              disabled={pobieranie}
               aria-label="Pobierz pismo procesowe w formacie PDF"
             >
-              {pobieranie === "pdf" ? "Przygotowuję…" : "↓ Pobierz PDF"}
-            </Przycisk>
-            <Przycisk
-              odmiana="kontur"
-              rozmiar="duzy"
-              onClick={() => pobierz("docx")}
-              disabled={pobieranie !== null}
-              aria-label="Pobierz pismo procesowe w formacie DOCX do edycji"
-            >
-              {pobieranie === "docx" ? "Przygotowuję…" : "↓ DOCX do edycji"}
+              {pobieranie ? "Przygotowuję…" : "↓ Pobierz PDF"}
             </Przycisk>
           </div>
           {opisStanu(stan) && <p className="text-xs text-[var(--color-text-muted)]">{opisStanu(stan)}</p>}

@@ -131,7 +131,7 @@ const packages: Package[] = [
       "Kompletny zestaw argumentów procesowych",
       "Gotowe pismo — sprzeciw, apelacja, odpowiedź, zażalenie",
       "Z petitum, komparycją i uzasadnieniem",
-      "Format DOCX — edytowalny przed złożeniem",
+      "Format PDF — gotowy do wydruku i złożenia",
     ],
     ctaLabel: "Wybierz Pro",
     ctaVariant: "secondary",
@@ -168,7 +168,7 @@ const packages: Package[] = [
     features: [
       "Trójprzebiegowa analiza krzyżowa dokumentów",
       "Pełne orzecznictwo SN / SA z analizą linii",
-      "Gotowe pismo procesowe DOCX",
+      "Gotowe pismo procesowe PDF",
       "Mapa sprawy — 21 sekcji na salę sądową",
       "Karta kontrolna teczki z terminami i czynnościami",
       "Wynik do 5 minut",
@@ -306,7 +306,7 @@ const comparisonGroups: ComparisonGroup[] = [
     label: "Dokumenty wyjściowe",
     rows: [
       {
-        feature: "Gotowe pismo procesowe DOCX",
+        feature: "Gotowe pismo procesowe PDF",
         values: { demo: false, basic: false, standard: false, pro: true, enterprise: false, "pakiet-sprawy": true },
       },
       {
@@ -319,7 +319,7 @@ const comparisonGroups: ComparisonGroup[] = [
       },
       {
         feature: "Raport PDF",
-        values: { demo: false, basic: true, standard: "rozszerzony", pro: "PDF + DOCX", enterprise: "pogłębiony", "pakiet-sprawy": "kompletny" },
+        values: { demo: false, basic: true, standard: "rozszerzony", pro: "PDF", enterprise: "pogłębiony", "pakiet-sprawy": "kompletny" },
       },
     ],
   },
@@ -328,7 +328,7 @@ const comparisonGroups: ComparisonGroup[] = [
 const pricingFaq: FAQItem[] = [
   {
     q: "Czym różni się Standard od Pro?",
-    a: "Standard daje kompletną strategię prawną — rejestr niespójności, warianty A/B/C i dekonstrukcję stanowiska przeciwnika. Pro zawiera to wszystko, plus gotowe pismo procesowe DOCX z petitum, komparycją i uzasadnieniem — wydrukuj, podpisz, złóż.",
+    a: "Standard daje kompletną strategię prawną — rejestr niespójności, warianty A/B/C i dekonstrukcję stanowiska przeciwnika. Pro zawiera to wszystko, plus gotowe pismo procesowe PDF z petitum, komparycją i uzasadnieniem — wydrukuj, podpisz, złóż.",
   },
   {
     q: "Czy muszę wybrać pakiet przed wgraniem dokumentów?",
@@ -1464,7 +1464,7 @@ export default function CennikPage() {
                 },
                 {
                   Icon: Download,
-                  label: "Pismo procesowe DOCX",
+                  label: "Pismo procesowe PDF",
                   sub: "Edytowalny przed złożeniem w sądzie",
                   color: "var(--color-brand-gold)",
                   badge: "Pro · Pakiet Sprawy",

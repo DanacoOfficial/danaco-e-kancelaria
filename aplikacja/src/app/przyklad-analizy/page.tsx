@@ -271,7 +271,7 @@ export default function PrzykladAnalizyPage() {
               </div>
               <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-bg-surface)] text-sm">
                 <FileText size={14} className="text-[var(--color-text-muted)]" />
-                Sprzeciw_I-Nc-387-26.docx
+                Sprzeciw_I-Nc-387-26.pdf
                 <span className="text-xs text-[var(--color-text-muted)]">edytowalny</span>
               </div>
             </footer>

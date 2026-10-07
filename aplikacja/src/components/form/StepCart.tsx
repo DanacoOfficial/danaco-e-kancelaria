@@ -191,7 +191,7 @@ export default function StepCart({
               </tr>
             </thead>
             <tbody className="divide-y divide-[var(--color-border-subtle)]">
-              {["Analiza 7-warstwowa", "Podstawy prawne", "Strategia A/B/C", "Pismo procesowe DOCX", "Orzecznictwo SN/SA", "Mapa sprawy"].map(feature => (
+              {["Analiza 7-warstwowa", "Podstawy prawne", "Strategia A/B/C", "Pismo procesowe PDF", "Orzecznictwo SN/SA", "Mapa sprawy"].map(feature => (
                 <tr key={feature}>
                   <td className="px-3 py-1.5">{feature}</td>
                   {BASE_PLANS.map(p => {

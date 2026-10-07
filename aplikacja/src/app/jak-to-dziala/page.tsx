@@ -92,7 +92,7 @@ const steps = [
       "Orzecznictwo Sądu Najwyższego z sygnaturami spraw",
       "Strategia działania — plan krok po kroku z terminami",
       "Gotowe pismo procesowe do podpisu i złożenia",
-      "Wynik w PDF + DOCX + link na email",
+      "Wynik w PDF + link na email",
     ],
     note: "Przy sprawach o niskiej złożoności czas realizacji jest zazwyczaj krótszy niż 15 minut. Przy bardzo obszernych dokumentach — do 30 minut.",
   },
@@ -224,8 +224,8 @@ const outputItems = [
   },
   {
     icon: Download,
-    title: "PDF + DOCX + email",
-    desc: "Wynik w dwóch formatach: PDF do archiwizacji i złożenia, DOCX do własnej edycji. Kopia zawsze na email.",
+    title: "PDF + email",
+    desc: "Wynik w PDF — do archiwizacji, wydruku i złożenia. Kopia zawsze na email.",
   },
 ];
 

@@ -488,6 +488,21 @@ function idSubskrypcjiFaktury(faktura: Obiekt): string | null {
   return tekst(szczegoly?.subscription);
 }
 
+/** Identyfikator zamówienia z metadanych faktury (subskrypcja przenosi je w subscription_data[metadata]). */
+function zamowienieZFaktury(faktura: Obiekt): string | null {
+  const zrodla: unknown[] = [
+    (faktura.subscription_details as Obiekt | undefined)?.metadata,
+    ((faktura.parent as Obiekt | undefined)?.subscription_details as Obiekt | undefined)?.metadata,
+    ((((faktura.lines as Obiekt | undefined)?.data as Obiekt[] | undefined) ?? [])[0])?.metadata,
+    faktura.metadata,
+  ];
+  for (const m of zrodla) {
+    const id = tekst((m as Obiekt | undefined)?.zamowienieId);
+    if (id) return id;
+  }
+  return null;
+}
+
 function sekundyNaMs(v: unknown): number | null {
   return typeof v === "number" && Number.isFinite(v) && v > 0 ? v * 1000 : null;
 }
@@ -501,8 +516,9 @@ export async function obsluzZdarzenieAbonamentu(typ: string, obiekt: Obiekt, env
   const now = Date.now();
   if (typ === "invoice.paid" || typ === "invoice.payment_failed") {
     const ab = await abonamentPoSubskrypcji(env, idSubskrypcjiFaktury(obiekt));
-    if (!ab) return null;
-    if (typ === "invoice.payment_failed") {
+    const zamowienieId = ab?.zamowienie_id ?? zamowienieZFaktury(obiekt);
+    if (!ab && (typ === "invoice.payment_failed" || !zamowienieId)) return null;
+    if (typ === "invoice.payment_failed" && ab) {
       if (ab.status === "aktywny") {
         await env.DB.prepare("UPDATE abonamenty SET status = 'zalegly', updated_at = ? WHERE id = ?").bind(now, ab.id).run();
         const tpl = templateAbonamentZalegly(ab.email, nazwaProduktu(ab.produkt_id));
@@ -518,13 +534,15 @@ export async function obsluzZdarzenieAbonamentu(typ: string, obiekt: Obiekt, env
     const okres = linie[0]?.period as Obiekt | undefined;
     const koniec = sekundyNaMs(okres?.end) ?? sekundyNaMs(obiekt.period_end);
     const fakturaId = tekst(obiekt.id);
-    if (fakturaId) {
+    if (fakturaId && zamowienieId) {
       await env.DB.prepare(
-        `INSERT OR IGNORE INTO abonamenty_platnosci (faktura_id, abonament_id, payment_intent, kwota_gr, okres_od, okres_do, created_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?)`,
-      ).bind(fakturaId, ab.id, tekst(obiekt.payment_intent), typeof obiekt.amount_paid === "number" ? obiekt.amount_paid : null,
+        `INSERT OR IGNORE INTO abonamenty_platnosci (faktura_id, zamowienie_id, abonament_id, payment_intent, kwota_gr, okres_od, okres_do, created_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+      ).bind(fakturaId, zamowienieId, ab?.id ?? null, tekst(obiekt.payment_intent),
+        typeof obiekt.amount_paid === "number" ? obiekt.amount_paid : null,
         sekundyNaMs(okres?.start) ?? sekundyNaMs(obiekt.period_start), koniec, now).run();
     }
+    if (!ab) return zamowienieId;
     await env.DB.prepare(
       `UPDATE abonamenty SET oplacony_do = COALESCE(?, oplacony_do), updated_at = ?,
               status = CASE WHEN status = 'zalegly' THEN 'aktywny' ELSE status END
@@ -598,13 +616,20 @@ export async function obsluzPlatnoscProduktu(typ: string, obiekt: Obiekt, env: E
   }
   if (!zamowienie && (pi || fakturaId)) {
     const pl = await env.DB.prepare(
-      "SELECT abonament_id FROM abonamenty_platnosci WHERE (payment_intent = ? AND ? IS NOT NULL) OR faktura_id = ?",
-    ).bind(pi, pi, fakturaId ?? "").first<{ abonament_id: string }>();
+      "SELECT zamowienie_id, abonament_id FROM abonamenty_platnosci WHERE (payment_intent = ? AND ? IS NOT NULL) OR faktura_id = ?",
+    ).bind(pi, pi, fakturaId ?? "").first<{ zamowienie_id: string; abonament_id: string | null }>();
     if (pl) {
       abonamentId = pl.abonament_id;
-      const ab = await env.DB.prepare("SELECT zamowienie_id FROM abonamenty WHERE id = ?").bind(abonamentId).first<{ zamowienie_id: string }>();
-      if (ab) zamowienie = await wczytajZamowienie(env, ab.zamowienie_id);
+      zamowienie = await wczytajZamowienie(env, pl.zamowienie_id);
     }
+  }
+  // Ostatnia deska ratunku dla płatności subskrypcji: klient Stripe z sesji Checkout abonamentu.
+  const klient = tekst(obiekt.customer);
+  if (!zamowienie && klient && typ === "charge.refunded") {
+    zamowienie = await env.DB.prepare(
+      `SELECT ${KOLUMNY_ZAMOWIENIA} FROM zamowienia_produktow WHERE stripe_customer_id = ? AND rodzaj = 'abonament'
+       ORDER BY created_at DESC LIMIT 1`,
+    ).bind(klient).first<Zamowienie>();
   }
   if (!zamowienie) return null;
 
@@ -693,4 +718,12 @@ export async function przypomnijObsluge(env: Env): Promise<void> {
     });
     await env.DB.prepare("UPDATE zamowienia_produktow SET obsluga_przypomniano = ? WHERE id = ?").bind(now, z.id).run();
   }
+}
+
+/** Retencja LexArena (FAQ strony): transkrypty i raporty sesji znikają po upływie okresu dostępu pakietu. */
+export async function usunWygasleSesjeLexArena(env: Env): Promise<number> {
+  const wynik = await env.DB.prepare(
+    "DELETE FROM lexarena_sesje WHERE dostep_id IN (SELECT id FROM lexarena_dostepy WHERE dostep_do < ?)",
+  ).bind(Date.now()).run();
+  return wynik.meta?.changes ?? 0;
 }

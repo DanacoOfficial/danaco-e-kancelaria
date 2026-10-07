@@ -454,6 +454,39 @@ describe("Webhook Stripe: faktury i subskrypcje abonamentu", () => {
     expect(stan(db).status).toBe("aktywny");
   });
 
+  it("faktura pierwszej płatności dostarczona przed sesją Checkout jest zapisana, a późniejszy zwrot trafia do zamówienia", async () => {
+    const db = bazaD1();
+    ustawCene(db, "b2b-starter", 4_900, "eur");
+    const { tresc } = await zamow(db, "b2b-starter", "kancelaria@example.com", { firma: "Kancelaria Test" });
+    const id = tresc.zamowienieId as string;
+    atrapaFetch();
+    await webhook(zdarzenie("invoice.paid", {
+      id: "in_pierwsza", subscription: "sub_1", payment_intent: "pi_pierwsza", amount_paid: 4_900,
+      subscription_details: { metadata: { zamowienieId: id, serwis: "e-kancelaria" } },
+    }), db);
+    expect(wiersz(db, "SELECT faktura_id, zamowienie_id, abonament_id FROM abonamenty_platnosci")).toEqual({ faktura_id: "in_pierwsza", zamowienie_id: id, abonament_id: null });
+    await webhook(sesja(id, "b2b-starter"), db);
+    db.surowa.prepare("DELETE FROM poczta_dziennik").run();
+    await webhook(zdarzenie("charge.refunded", { id: "ch_p", payment_intent: "pi_pierwsza", invoice: "in_pierwsza", amount: 4_900, amount_refunded: 4_900, refunded: true }), db);
+    expect(rodzajePoczty(db)).toEqual(["alert-operatora"]);
+    expect(wiersz<{ platnosc: string }>(db, "SELECT platnosc FROM zamowienia_produktow WHERE id = ?", id).platnosc).toBe("zwrocona");
+  });
+
+  it("zwrot płatności subskrypcji bez zapisanych faktur: zamówienie wskazuje klient Stripe z sesji Checkout", async () => {
+    const { db, id } = await aktywny();
+    atrapaFetch();
+    await webhook(zdarzenie("charge.refunded", { id: "ch_k", customer: "cus_1", payment_intent: "pi_nieznany", amount: 4_900, amount_refunded: 1_000, refunded: false }), db);
+    expect(rodzajePoczty(db)).toEqual(["alert-operatora"]);
+    expect(wiersz<{ platnosc: string }>(db, "SELECT platnosc FROM zamowienia_produktow WHERE id = ?", id).platnosc).toBe("zwrocona_czesciowo");
+  });
+
+  it("faktura bez śladu naszego zamówienia (cudza subskrypcja) nie zostawia nic w bazie", async () => {
+    const { db } = await aktywny();
+    atrapaFetch();
+    await webhook(zdarzenie("invoice.paid", { id: "in_obca", subscription: "sub_obca", payment_intent: "pi_o", amount_paid: 100 }), db);
+    expect(wiersz<{ n: number }>(db, "SELECT COUNT(*) AS n FROM abonamenty_platnosci").n).toBe(0);
+  });
+
   it("pełny zwrot za LexArena zamyka zamówienie i wygasza dostęp", async () => {
     const db = bazaD1();
     const { tresc } = await zamow(db, "lexarena-solo", "ola@example.com");

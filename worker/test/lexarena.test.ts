@@ -1,7 +1,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import worker from "../src/index";
 import { PRODUKTY } from "../src/lib/produkty";
 import { normalizujOcene, normalizujSkrypt, podzielRunde, wytnijObiektJson } from "../src/routes/lexarena";
-import { atrapaFetch, bazaD1, podpisHmac, SEKRET_MOSTU, SEKRET_WORKERA, type BazaTestowa, type Wywolanie } from "./atrapy";
+import { atrapaFetch, bazaD1, kontekst, podpisHmac, SEKRET_MOSTU, SEKRET_WORKERA, srodowisko, type BazaTestowa, type Wywolanie } from "./atrapy";
 import { post, rodzajePoczty, sesja, webhook, wiersz, wywolaj, zamow } from "./sprzedaz";
 
 afterEach(() => vi.unstubAllGlobals());
@@ -281,5 +282,26 @@ describe("Lista oczekujących LexArena", () => {
     expect(wiersz<{ n: number }>(db, "SELECT COUNT(*) AS n FROM lexarena_lista").n).toBe(1);
     const { tresc } = await zamow(db, "lexarena-solo", "ola@example.com");
     expect(tresc).toMatchObject({ kwotaGr: 47_900, rabat: "early-access" });
+  });
+});
+
+describe("Retencja LexArena", () => {
+  it("cron tygodniowy usuwa transkrypty i raporty sesji po wygaśnięciu dostępu, a samo prawo dostępu zostaje", async () => {
+    const z = await kupione();
+    const { tresc } = await nowaSesja(z.db, z);
+    z.db.surowa.prepare("UPDATE lexarena_sesje SET transkrypt = ?, raport = ? WHERE id = ?").run('[{"rola":"uzytkownik","tresc":"x"}]', "{}", tresc.sesjaId);
+    const cron = async () => {
+      const ctx = kontekst();
+      await worker.scheduled({ cron: "0 3 * * 1", scheduledTime: Date.now(), noRetry() {} } as ScheduledController, srodowisko(z.db), ctx as unknown as ExecutionContext);
+      await ctx.dokoncz();
+    };
+    vi.spyOn(console, "log").mockImplementation(() => undefined);
+    atrapaFetch();
+    await cron();
+    expect(wiersz<{ n: number }>(z.db, "SELECT COUNT(*) AS n FROM lexarena_sesje").n).toBe(1);
+    z.db.surowa.prepare("UPDATE lexarena_dostepy SET dostep_do = ?").run(Date.now() - 1000);
+    await cron();
+    expect(wiersz<{ n: number }>(z.db, "SELECT COUNT(*) AS n FROM lexarena_sesje").n).toBe(0);
+    expect(wiersz<{ n: number }>(z.db, "SELECT COUNT(*) AS n FROM lexarena_dostepy").n).toBe(1);
   });
 });

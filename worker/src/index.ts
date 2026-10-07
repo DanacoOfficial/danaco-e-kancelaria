@@ -18,7 +18,7 @@ import { handlePlikWewnetrzny } from "./lib/pliki";
 import { handleOfertaDokupienia, handleDokupienie, handleStanKonsultacji, handleTerminKonsultacji,
   handleWykazKonsultacji, handleDecyzjaKonsultacji, przypomnijKonsultacje } from "./routes/zamowienia";
 import { handleOfertaProduktow, handleZamowProdukt, handleStanZamowienia, handleDaneSesjiPlatnosci,
-  handleWykazProduktow, handleObslugaProduktu, przypomnijObsluge } from "./routes/produkty";
+  handleWykazProduktow, handleObslugaProduktu, przypomnijObsluge, usunWygasleSesjeLexArena } from "./routes/produkty";
 import { handleStanAbonamentu, handleNowaAnaliza, handleListaAnaliz, handleWynikAnalizy, handleLimityApi,
   handleNowyKlucz, handleUniewaznijKlucz, handleSubskrypcjaStripe, handleRezygnacja } from "./routes/abonamenty";
 import { handleDostepLexArena, handleNowaSesja, handleStanSesjiLexArena, handleTura, handleRaport,
@@ -577,6 +577,13 @@ export default {
       console.log("Retencja poczta_dziennik: usunieto", usuniete.meta?.changes ?? 0);
     } catch (err) {
       console.error("Retencja poczta_dziennik failed:", err);
+    }
+
+    // Transkrypty i raporty LexArena: usuniecie po wygasnieciu dostepu pakietu (FAQ strony).
+    try {
+      console.log("Retencja LexArena: usunieto", await usunWygasleSesjeLexArena(env));
+    } catch (err) {
+      console.error("Retencja LexArena failed:", err);
     }
 
     // Liczniki zadan sprzed dwoch godzin nie sluza juz niczemu — okno trwa minute.

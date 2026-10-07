@@ -90,10 +90,12 @@ CREATE UNIQUE INDEX IF NOT EXISTS idx_abon_sub
 CREATE INDEX IF NOT EXISTS idx_abon_user ON abonamenty(user_id, status);
 CREATE INDEX IF NOT EXISTS idx_abon_email ON abonamenty(email);
 
--- Płatności abonamentu (faktury Stripe): powiązanie zwrotów i sporów z abonamentem oraz okres opłacony.
+-- Płatności abonamentu (faktury Stripe): powiązanie zwrotów i sporów z zamówieniem oraz okres opłacony.
+-- Faktura pierwszej płatności bywa dostarczona przed sesją Checkout, więc abonament_id może być pusty.
 CREATE TABLE IF NOT EXISTS abonamenty_platnosci (
   faktura_id       TEXT PRIMARY KEY,
-  abonament_id     TEXT NOT NULL,
+  zamowienie_id    TEXT NOT NULL,
+  abonament_id     TEXT,
   payment_intent   TEXT,
   kwota_gr         INTEGER,
   okres_od         INTEGER,
@@ -101,7 +103,7 @@ CREATE TABLE IF NOT EXISTS abonamenty_platnosci (
   stan             TEXT NOT NULL DEFAULT 'oplacona',
   created_at       INTEGER NOT NULL
 );
-CREATE INDEX IF NOT EXISTS idx_abonpl_abon ON abonamenty_platnosci(abonament_id);
+CREATE INDEX IF NOT EXISTS idx_abonpl_zam ON abonamenty_platnosci(zamowienie_id);
 CREATE INDEX IF NOT EXISTS idx_abonpl_pi ON abonamenty_platnosci(payment_intent);
 
 -- Klucze API abonamentu (Authorization: Bearer ...): przechowywany jest wyłącznie skrót SHA-256.

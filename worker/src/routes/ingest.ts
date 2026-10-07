@@ -12,6 +12,7 @@
 import { Env } from "../index";
 import { sekretZgodny } from "../lib/auth";
 import { SEED_USTAWY, SEED_METADATA, type UstawaArticle } from "../data/seed-ustawy";
+import { zapiszDateBazyPrawnej } from "./cron-update";
 
 interface IngestResult {
   inserted: number;
@@ -71,12 +72,8 @@ export async function handleIngest(request: Request, env: Env): Promise<Response
       }
     }
 
-    // Update meta.legal_data_updated_at
-    const now = Date.now();
-    await env.DB.prepare(
-      `INSERT INTO meta (key, value, updated_at) VALUES ('legal_data_updated_at', ?, ?)
-       ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at`
-    ).bind(SEED_METADATA.stateDate, now).run();
+    // Update meta.legal_data_updated_at (updated_at zmienia się tylko razem z datą stanu)
+    await zapiszDateBazyPrawnej(env, SEED_METADATA.stateDate);
 
     return json({
       mode: "seed",

@@ -211,6 +211,13 @@ async function _analyzeCase(caseId: string, env: Env, pomijajCli = false): Promi
     console.log(`Case ${caseId}: zlecenie do silnika CLI nieudane (${zlecone.kod}) — przejscie na API`);
   }
 
+  // Sciezka API jest nieaktywna w trybie "wylacznie" (decyzja wlasciciela 07.10.2026).
+  // Do tego miejsca tryb wylacznie nie dochodzi (zlecenie konczy sie return albo throw),
+  // ale ten warunek czyni to niezmiennikiem: kontekst RAG z zamrozonego seeda nie wroci
+  // do analizy ani przy przyszlej zmianie przeplywu powyzej.
+  if (tryb === "wylacznie") {
+    throw new Error("Sciezka API jest nieaktywna w trybie wylacznie");
+  }
   if (!env.ANTHROPIC_API_KEY) {
     throw new Error("ANTHROPIC_API_KEY nie jest skonfigurowany");
   }

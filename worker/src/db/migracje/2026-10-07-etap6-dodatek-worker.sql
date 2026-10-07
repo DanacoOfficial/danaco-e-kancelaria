@@ -1,5 +1,6 @@
 -- Migracja dodatku Workera (07.10.2026): czas biegu z kolejką w rejestrze silnika,
--- przeliczenie licznika opłaconych spraw i tokeny dostępu dla spraw sprzed tokenów.
+-- przeliczenie licznika opłaconych spraw, tokeny dostępu dla spraw sprzed tokenów
+-- i data stanu bazy RAG w meta.
 --
 -- Wykonanie (danaco-nexus, PRZED wdrożeniem Workera z gałęzi dodatek-worker):
 --   wrangler d1 execute lexai-db --remote --file=src/db/migracje/2026-10-07-etap6-dodatek-worker.sql
@@ -28,3 +29,8 @@ UPDATE users SET paid_cases_count = (
 -- spraw (testowe sesje cs_test_ z kwietnia 2026).
 UPDATE cases SET access_token = lower(hex(randomblob(32)))
 WHERE access_token IS NULL OR access_token = '';
+
+-- Data stanu bazy RAG: updated_at wskazywał ostatni przebieg crona (04.10.2026), a nie
+-- chwilę zmiany (seed z 17.04.2026). Od tego wydania cron nie odświeża go bez zmiany daty.
+UPDATE meta SET updated_at = (SELECT MAX(ingested_at) FROM legal_sources)
+WHERE key = 'legal_data_updated_at' AND EXISTS (SELECT 1 FROM legal_sources);

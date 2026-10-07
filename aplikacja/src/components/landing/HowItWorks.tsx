@@ -106,7 +106,7 @@ export default function HowItWorks() {
                 {/* Time badge — bottom right */}
                 <span className={`absolute bottom-4 right-4 text-[11px] font-bold px-2.5 py-1 rounded-full tracking-wide z-10 ${
                   step.accent
-                    ? "bg-[var(--color-brand-gold-dark)]/15 text-[var(--color-brand-gold-darker)]"
+                    ? "bg-white/70 text-[var(--color-brand-gold-darker)]"
                     : "bg-[var(--color-brand-primary)]/10 text-[var(--color-brand-primary)]"
                 }`}>
                   ⚡ {step.time}
@@ -150,7 +150,7 @@ export default function HowItWorks() {
               </div>
               <div className="flex-1">
                 <div className="flex items-center gap-2 mb-0.5">
-                  <span className="text-xs font-bold text-[var(--color-brand-gold)] uppercase tracking-wider">Krok {selected.num}</span>
+                  <span className="text-xs font-bold text-[var(--color-brand-gold-ink)] uppercase tracking-wider">Krok {selected.num}</span>
                   <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[var(--color-brand-primary)]/10 text-[var(--color-brand-primary)]">⚡ {selected.time}</span>
                 </div>
                 <h3 className="text-xl font-bold">{selected.title}</h3>

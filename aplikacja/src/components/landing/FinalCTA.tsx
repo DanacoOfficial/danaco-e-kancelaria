@@ -13,7 +13,7 @@ export default function FinalCTA() {
       <div className="mx-auto max-w-[var(--container-wide)] px-6 text-center">
         <h2 className="text-4xl md:text-5xl lg:text-6xl font-bold font-display mb-4">
           Rozpocznij analizę teraz —{" "}
-          <span className="text-[var(--color-brand-gold)]">wynik w ~15 minut.</span>
+          <span className="text-[var(--color-brand-gold-ink)]">wynik w ~15 minut.</span>
         </h2>
         <p className="text-[var(--color-text-secondary)] mb-10 max-w-xl mx-auto text-lg">
           Opisz sprawę, wgraj dokumenty, zapłać raz. Analiza prawna, strategia i gotowe pismo trafiają na Twój email.

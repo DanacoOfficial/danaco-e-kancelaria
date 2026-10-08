@@ -1,4 +1,4 @@
-// Consent Mode v2 tagu Google Ads. Wartości ciasteczka cookie_consent: all, analytics, essential, none.
+// Consent Mode v2 tagu Google (Ads i GA4). Wartości ciasteczka cookie_consent: all, analytics, essential, none.
 // Zgody reklamowe daje wyłącznie „all”; zgoda analityczna obejmuje tylko analytics_storage.
 
 export type RodzajZgodyGoogle = "granted" | "denied";
@@ -20,9 +20,45 @@ export function zgodaReklamowa(wartosc: string | null | undefined): boolean {
   return wartosc === "all";
 }
 
+export function zgodaAnalityczna(wartosc: string | null | undefined): boolean {
+  return wartosc === "all" || wartosc === "analytics";
+}
+
 export function wartoscZgody(ciastka: string): string {
   const wpis = ciastka.split("; ").find((c) => c.startsWith("cookie_consent="));
   return wpis ? wpis.slice("cookie_consent=".length) : "";
+}
+
+const WZOR_ID_ADS = /^AW-\d+$/;
+const WZOR_ID_GA4 = /^G-[A-Z0-9]+$/;
+
+export interface PlanTaguGoogle {
+  zrodlo: string | null;
+  konfiguracje: string[];
+}
+
+// Jeden gtag.js: Ads po zgodzie „all” (albo od razu w trybie zaawansowanym), GA4 wyłącznie po zgodzie analitycznej.
+export function planTaguGoogle(
+  zgoda: string | null | undefined,
+  idAds: string | undefined,
+  idGa4: string | undefined,
+  tylkoPoZgodzie: boolean,
+): PlanTaguGoogle {
+  const ads = idAds?.trim() ?? "";
+  const ga4 = idGa4?.trim() ?? "";
+  const konfiguracje: string[] = [];
+  if (WZOR_ID_ADS.test(ads) && (zgodaReklamowa(zgoda) || !tylkoPoZgodzie)) konfiguracje.push(ads);
+  if (WZOR_ID_GA4.test(ga4) && zgodaAnalityczna(zgoda)) konfiguracje.push(ga4);
+  if (konfiguracje.length === 0) return { zrodlo: null, konfiguracje };
+  // Stały adres niezależnie od kolejności zgód, inaczej ładuje się druga kopia gtag.js.
+  return { zrodlo: WZOR_ID_GA4.test(ga4) ? ga4 : ads, konfiguracje };
+}
+
+// GA4 bez sygnałów Google i personalizacji reklam.
+export function skryptKonfiguracji(id: string): string {
+  const poczatek = "if(!window.ekGtagJs){window.ekGtagJs=1;gtag('js',new Date());}";
+  const opcje = id.startsWith("G-") ? ",{allow_google_signals:false,allow_ad_personalization_signals:false}" : "";
+  return `${poczatek}gtag('config','${id}'${opcje});`;
 }
 
 // Wstawiany przed gtag.js; musi dawać ten sam wynik co stanZgodyGoogle() (pilnuje tego consent-mode.test.ts).

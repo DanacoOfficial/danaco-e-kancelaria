@@ -7,6 +7,7 @@ import SubpageHero from "@/components/layout/SubpageHero";
 
 import { cities } from "@/data/cities";
 import { topics } from "@/data/topics";
+import { STRONY_POMOCY } from "@/data/landing-pomoc";
 import { precedensy } from "@/data/precedensy";
 import { LEGAL_URLS } from "@/data/legal/url-mapping";
 import { AKTY_PRZEPISOW, adresArtykulu, numerCzytelny } from "@/data/przepisy";
@@ -68,6 +69,7 @@ export default function MapaStronyPage() {
                 { href: "/przepisy/szukaj", label: "Wyszukiwarka prawa Danaco LEX" },
                 { href: "/instytucje", label: "Repozytorium instytucji — sądy, prokuratury, komornicy" },
                 { href: "/jakie-sprawy", label: "Jakie sprawy obsługujemy" },
+                { href: "/pomoc", label: "Pomoc według tematu sprawy" },
                 { href: "/porady", label: "Poradniki prawne" },
                 { href: "/precedensy", label: "Biblioteka Precedensów" },
                 { href: "/legal-atlas", label: "Legal Atlas — mapa ryzyk" },
@@ -85,6 +87,16 @@ export default function MapaStronyPage() {
               ].map((l) => (
                 <li key={l.href}>
                   <Link href={l.href} className={LINK_CLS}>{l.label}</Link>
+                </li>
+              ))}
+            </ul>
+          </SitemapSection>
+
+          <SitemapSection title="Pomoc według tematu sprawy">
+            <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              {STRONY_POMOCY.map((s) => (
+                <li key={s.slug}>
+                  <Link href={`/pomoc/${s.slug}`} className={LINK_CLS}>{s.h1}</Link>
                 </li>
               ))}
             </ul>

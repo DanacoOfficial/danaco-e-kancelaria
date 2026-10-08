@@ -1,6 +1,8 @@
 import { describe, it, expect } from "vitest";
 import vm from "node:vm";
-import { SKRYPT_CONSENT_MODE, stanZgodyGoogle, wartoscZgody, zgodaReklamowa } from "./consent-mode";
+import {
+  SKRYPT_CONSENT_MODE, planTaguGoogle, skryptKonfiguracji, stanZgodyGoogle, wartoscZgody, zgodaAnalityczna, zgodaReklamowa,
+} from "./consent-mode";
 
 type Wywolanie = unknown[];
 
@@ -82,5 +84,64 @@ describe("SKRYPT_CONSENT_MODE", () => {
 
   it("ukrywa identyfikatory kliknięcia, gdy brak zgody reklamowej", () => {
     expect(uruchom("").wywolania().some((x) => x[0] === "set" && x[1] === "ads_data_redaction" && x[2] === true)).toBe(true);
+  });
+});
+
+describe("planTaguGoogle", () => {
+  const ADS = "AW-18428421445";
+  const GA4 = "G-ABC123XYZ9";
+
+  it("bez zgody w trybie podstawowym nie ładuje gtag.js", () => {
+    for (const z of ["", "essential", "none"]) {
+      expect(planTaguGoogle(z, ADS, GA4, true)).toEqual({ zrodlo: null, konfiguracje: [] });
+    }
+  });
+
+  it("zgoda analityczna włącza tylko GA4, bez Google Ads", () => {
+    expect(planTaguGoogle("analytics", ADS, GA4, true)).toEqual({ zrodlo: GA4, konfiguracje: [GA4] });
+    expect(stanZgodyGoogle("analytics").ad_storage).toBe("denied");
+  });
+
+  it("zgoda all włącza Ads i GA4 przy tym samym adresie gtag.js", () => {
+    expect(planTaguGoogle("all", ADS, GA4, true)).toEqual({ zrodlo: GA4, konfiguracje: [ADS, GA4] });
+  });
+
+  it("bez identyfikatora GA4 zachowanie tagu Ads bez zmian", () => {
+    expect(planTaguGoogle("analytics", ADS, undefined, true)).toEqual({ zrodlo: null, konfiguracje: [] });
+    expect(planTaguGoogle("all", ADS, "", true)).toEqual({ zrodlo: ADS, konfiguracje: [ADS] });
+  });
+
+  it("tryb zaawansowany ładuje Ads od razu, GA4 nadal dopiero po zgodzie analitycznej", () => {
+    expect(planTaguGoogle("", ADS, GA4, false)).toEqual({ zrodlo: GA4, konfiguracje: [ADS] });
+    expect(planTaguGoogle("analytics", ADS, GA4, false).konfiguracje).toEqual([ADS, GA4]);
+  });
+
+  it("pomija identyfikator spoza wzorca (nie trafia do skryptu)", () => {
+    expect(planTaguGoogle("all", ADS, "G-1');alert(1)//", true)).toEqual({ zrodlo: ADS, konfiguracje: [ADS] });
+    expect(planTaguGoogle("analytics", ADS, " G-ABC123XYZ9 ", true).konfiguracje).toEqual([GA4]);
+  });
+
+  it("zgoda analityczna dla analytics i all", () => {
+    expect(zgodaAnalityczna("analytics")).toBe(true);
+    expect(zgodaAnalityczna("all")).toBe(true);
+    expect(zgodaAnalityczna("essential")).toBe(false);
+  });
+});
+
+describe("skryptKonfiguracji", () => {
+  function wykonaj(kod: string[]) {
+    const piaskownica: Record<string, unknown> = {};
+    piaskownica.window = piaskownica;
+    vm.createContext(piaskownica);
+    vm.runInContext("window.dataLayer=[];function gtag(){dataLayer.push(arguments);}", piaskownica);
+    for (const k of kod) vm.runInContext(k, piaskownica);
+    return Array.from(piaskownica.dataLayer as ArrayLike<unknown>[]).map((a) => Array.from(a));
+  }
+
+  it("gtag('js') raz, potem config każdego celu; GA4 bez sygnałów Google", () => {
+    const w = wykonaj([skryptKonfiguracji("AW-1"), skryptKonfiguracji("G-ABC")]);
+    expect(w.map((x) => x[0])).toEqual(["js", "config", "config"]);
+    expect(w[1]).toEqual(["config", "AW-1"]);
+    expect(w[2]).toEqual(["config", "G-ABC", { allow_google_signals: false, allow_ad_personalization_signals: false }]);
   });
 });

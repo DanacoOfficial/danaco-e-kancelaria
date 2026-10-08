@@ -70,6 +70,7 @@ const PLATFORMA_LINKS = [
   { label: "Jak to działa", href: "/jak-to-dziala" },
   { label: "Cennik", href: "/cennik" },
   { label: "Jakie sprawy", href: "/jakie-sprawy" },
+  { label: "Pomoc według tematu sprawy", href: "/pomoc" },
   { label: "Wszystkie usługi", href: "/uslugi" },
   { label: "Konsultacja ekspercka", href: "/konsultacja" },
   { label: "Poradniki prawne", href: "/porady" },

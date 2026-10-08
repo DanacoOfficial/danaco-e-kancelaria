@@ -2,7 +2,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { signJwt } from "../src/lib/auth";
 import { uruchomRetencje } from "../src/lib/retencja";
 import { atrapaFetch, bazaD1, dodajSprawe, srodowisko, type BazaTestowa } from "./atrapy";
-import { wiersz, wywolaj } from "./sprzedaz";
+import { produkt } from "../src/lib/produkty";
+import { sesja, webhook, wiersz, wywolaj, ZGODY } from "./sprzedaz";
 import type { Env } from "../src/index";
 
 // Testy regresyjne błędów z pełnego debugowania 08.10.2026 (raport: pelne-debugowanie-postep.md w katalogu sesji).
@@ -60,5 +61,52 @@ describe("Analiza zwolniona z przestrzeni konta a retencja", () => {
     expect((await post(s, `/konto/sprawy/${sprawa}/zachowaj`, cookie)).status).toBe(200);
     await uruchomRetencje(s.env, { tryb: "wykonaj", teraz: Date.now() + 60 * DOBA });
     expect(odczyt(s, sprawa).result).not.toBeNull();
+  });
+});
+
+async function kupPlan(s: Swiat, cookie: string, produktId = "konto-premium"): Promise<string> {
+  const odp = await wywolaj("/produkty/zamow", {
+    method: "POST", body: JSON.stringify({ produkt: produktId, zgody: ZGODY }),
+    headers: { "Content-Type": "application/json", Cookie: cookie },
+  }, s.db, s.env);
+  const z = await odp.json() as { zamowienieId: string; kwotaGr: number };
+  await webhook(sesja(z.zamowienieId, produktId, {
+    amount_total: z.kwotaGr, currency: "pln", subscription: `sub_${z.zamowienieId.slice(0, 6)}`,
+  }), s.db);
+  return z.zamowienieId;
+}
+
+const stanKonta = async (s: Swiat, cookie: string) =>
+  (await (await wywolaj("/konto/stan", { headers: { Cookie: cookie } }, s.db, s.env)).json()) as { plan: { id: string } };
+
+describe("Plan konta z zaległą płatnością", () => {
+  it("dostęp trwa najwyżej 7 dni po końcu opłaconego okresu, jak abonament analiz", async () => {
+    const s = swiat();
+    const { cookie } = await zalozKonto(s);
+    const zamowienie = await kupPlan(s, cookie);
+    expect(produkt("konto-premium")?.konto).toBeTruthy();
+    expect((await stanKonta(s, cookie)).plan.id).toBe("konto-premium");
+    s.db.surowa.prepare("UPDATE abonamenty SET status = 'zalegly', oplacony_do = ? WHERE zamowienie_id = ?")
+      .run(Date.now() - 3 * DOBA, zamowienie);
+    expect((await stanKonta(s, cookie)).plan.id).toBe("konto-premium");
+    s.db.surowa.prepare("UPDATE abonamenty SET oplacony_do = ? WHERE zamowienie_id = ?").run(Date.now() - 8 * DOBA, zamowienie);
+    expect((await stanKonta(s, cookie)).plan.id).toBe("bezplatne");
+  });
+});
+
+describe("Drugi plan konta po zmianie adresu konta", () => {
+  it("aktywny plan przypisany do konta blokuje zakup, choć abonament ma jeszcze poprzedni adres", async () => {
+    const s = swiat();
+    const { id } = await zalozKonto(s, "stary@example.com");
+    const stare = await signJwt({ sub: id, email: "stary@example.com" }, s.env.JWT_SECRET);
+    await kupPlan(s, `ek_session=${stare}`);
+    s.db.surowa.prepare("UPDATE users SET email = 'nowy@example.com' WHERE id = ?").run(id);
+    const nowe = `ek_session=${await signJwt({ sub: id, email: "nowy@example.com" }, s.env.JWT_SECRET)}`;
+    const odp = await wywolaj("/produkty/zamow", {
+      method: "POST", body: JSON.stringify({ produkt: "konto-kancelaria", zgody: ZGODY }),
+      headers: { "Content-Type": "application/json", Cookie: nowe },
+    }, s.db, s.env);
+    expect(odp.status).toBe(409);
+    expect(await odp.json()).toMatchObject({ kod: "ma_abonament" });
   });
 });

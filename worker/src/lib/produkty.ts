@@ -288,6 +288,9 @@ export function okresAbonamentu(okresOd: number, teraz: number): { od: number; d
 
 export const STATUSY_Z_DOSTEPEM: readonly string[] = ["aktywny", "zalegly", "rezygnacja"];
 
+/** Zaległa płatność abonamentu (analiz albo planu konta): dostęp najwyżej tyle po końcu opłaconego okresu (PŁ-04). */
+export const KARENCJA_ZALEGLOSCI_MS = 7 * 24 * 60 * 60 * 1000;
+
 export function abonamentMaDostep(status: string): boolean {
   return STATUSY_Z_DOSTEPEM.includes(status);
 }

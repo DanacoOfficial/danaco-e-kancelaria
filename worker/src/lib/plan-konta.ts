@@ -1,5 +1,5 @@
 import type { Env } from "../index";
-import { abonamentMaDostep, produkt, PRZESTRZEN_BEZPLATNA_B, sqlRodziny } from "./produkty";
+import { abonamentMaDostep, KARENCJA_ZALEGLOSCI_MS, produkt, PRZESTRZEN_BEZPLATNA_B, sqlRodziny } from "./produkty";
 
 /**
  * Plan konta klienta (bezpłatne, Podstawowe, Premium, Kancelaria): przestrzeń na pliki i tygodniowy
@@ -48,9 +48,10 @@ export interface StanPlanu {
   dostep: boolean;
 }
 
-/** Plan rezygnujący działa do końca opłaconego okresu (z dobą zapasu na księgowanie), jak abonament analiz. */
+/** Jak abonament analiz: rezygnacja do końca okresu (z dobą zapasu), zaległość z karencją po jego końcu. */
 function planDostepny(a: AbonamentKonta, teraz: number): boolean {
   if (!abonamentMaDostep(a.status)) return false;
+  if (a.status === "zalegly" && a.oplacony_do !== null && teraz > a.oplacony_do + KARENCJA_ZALEGLOSCI_MS) return false;
   return !(a.status === "rezygnacja" && a.oplacony_do !== null && teraz > a.oplacony_do + DOBA_MS);
 }
 

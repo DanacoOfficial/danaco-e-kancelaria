@@ -8,9 +8,10 @@ import { zapiszZdarzenieLejka, zapiszZdarzenieRazNaSprawe } from "../lib/lejek";
 import { zPrzegladarkiKlienta } from "../lib/pochodzenie";
 import { DOMENA_USUNIETYCH } from "../lib/konto";
 
+// Te same identyfikatory co w kreatorze (aplikacja/src/data/categories.ts) i w silniku (serwer.py KATEGORIE).
 export const VALID_CATEGORIES = [
   "pismo-sad", "umowa-podpis", "sprawa-umowa", "rozwod", "windykacja",
-  "wyrok-odwolanie", "podejrzany", "praca", "firma", "inne",
+  "wyrok-odwolanie", "podejrzany", "praca", "firma", "spadek", "konsument", "inne",
 ] as const;
 
 export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[a-zA-Z]{2,63}$/;

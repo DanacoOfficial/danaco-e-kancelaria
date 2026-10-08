@@ -50,6 +50,15 @@ describe("POST /cases: walidacja (WORKER-DANE-12)", () => {
     expect(db.surowa.prepare("SELECT email FROM cases").get()).toEqual({ email: "klient.imie@example.com" });
   });
 
+  it("kategorie kreatora „spadek” i „konsument” zakładają sprawę (wcześniej 400 „Nieprawidłowa kategoria”)", async () => {
+    for (const category of ["spadek", "konsument"]) {
+      const db = bazaD1();
+      expect((await utworz(db, { category })).status).toBe(200);
+      expect(db.surowa.prepare("SELECT category FROM cases").get()).toEqual({ category });
+    }
+    expect((await utworz(bazaD1(), { category: "nieznana" })).status).toBe(400);
+  });
+
   it("e-mail nie będący tekstem to 400", async () => {
     for (const email of [5, null, ["a@b.pl"], { a: 1 }]) {
       expect((await utworz(bazaD1(), { email })).status).toBe(400);

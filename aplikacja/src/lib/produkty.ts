@@ -23,14 +23,14 @@ export const GRUPY_PRODUKTOW: Readonly<Record<string, GrupaProduktu>> = {
   "kredyty-200": "kredyty",
 };
 
-/** Kategorie przyjmowane przez Workera (zamówienie VIP zakłada sprawę w jednej z nich). */
-const KATEGORIE_WORKERA = [
+/** Kategorie przyjmowane przez Workera (VALID_CATEGORIES). */
+export const KATEGORIE_WORKERA = [
   "pismo-sad", "umowa-podpis", "sprawa-umowa", "rozwod", "windykacja",
-  "wyrok-odwolanie", "podejrzany", "praca", "firma", "inne",
-];
+  "wyrok-odwolanie", "podejrzany", "praca", "firma", "spadek", "konsument", "inne",
+] as const;
 
 export const KATEGORIE_ZAMOWIEN = categories
-  .filter((k) => KATEGORIE_WORKERA.includes(k.id))
+  .filter((k) => (KATEGORIE_WORKERA as readonly string[]).includes(k.id))
   .map((k) => ({ id: k.id, etykieta: k.label }));
 
 /** LexArena nie obsługuje spraw karnych (FAQ strony), więc lista rodzajów sprawy ich nie zawiera. */

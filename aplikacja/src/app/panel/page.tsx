@@ -84,6 +84,8 @@ const CATEGORY_LABELS: Record<string, string> = {
   "podejrzany": "Sprawa karna",
   "praca": "Prawo pracy",
   "firma": "Firma",
+  "spadek": "Sprawa spadkowa",
+  "konsument": "Sprawa konsumencka",
   "inne": "Inne",
 };
 

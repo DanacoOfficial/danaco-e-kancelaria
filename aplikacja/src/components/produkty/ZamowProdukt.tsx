@@ -99,7 +99,9 @@ export default function ZamowProdukt({ produktId, etykieta, akcent = "var(--colo
       });
       const d = (await res.json().catch(() => ({}))) as Partial<Zamowienie> & { error?: string };
       if (!res.ok || !d.zamowienieId || !d.token) throw new Error(d.error || "Nie udało się przyjąć zamówienia.");
-      if (d.caseId && d.caseToken && pliki.length) {
+      if (pliki.length && !(d.caseId && d.caseToken)) {
+        setOstrzezenie(`Nie udało się dołączyć ${pliki.length} plików do zamówienia. Możesz je wysłać na support@e-kancelaria.app.`);
+      } else if (d.caseId && d.caseToken && pliki.length) {
         let nieudane = 0;
         for (const plik of pliki.slice(0, MAKS_PLIKOW)) {
           const fd = new FormData();
@@ -230,7 +232,7 @@ export default function ZamowProdukt({ produktId, etykieta, akcent = "var(--colo
                     <p className="text-xs text-[var(--color-text-muted)]">Abonament odnawia się co miesiąc. Zrezygnujesz z niego w panelu konta; działa wtedy do końca opłaconego okresu.</p>
                   )}
                 </div>
-                {ostrzezenie && <p className="text-sm text-amber-800">{ostrzezenie}</p>}
+                {ostrzezenie && <p role="alert" className="text-sm text-amber-800">{ostrzezenie}</p>}
                 <button type="button" onClick={zaplac} disabled={trwa}
                   className="w-full px-6 py-3 rounded-[var(--radius-button)] bg-[var(--color-brand-primary)] text-white font-semibold disabled:opacity-60">
                   {trwa ? <Loader2 size={16} className="inline animate-spin" /> : `Zapłać ${formatKwoty(zamowienie.kwotaGr, zamowienie.waluta)}`}

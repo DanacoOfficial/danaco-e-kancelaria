@@ -9,6 +9,8 @@ export interface DaneSesjiProduktu {
   kwotaGr: number;
   waluta: "pln" | "eur";
   opis: string;
+  /** Termin wygaśnięcia sesji kasy (sekundy epoki) ustalony przez Workera razem z rezerwacją abonamentu. */
+  sesjaWygasaAt?: number | null;
 }
 
 export interface OpcjeSesji {
@@ -39,6 +41,8 @@ export function parametrySesjiProduktu(d: DaneSesjiProduktu, o: OpcjeSesji): URL
   });
   if (d.opis) p.set("line_items[0][price_data][product_data][description]", d.opis.slice(0, 500));
   if (abonament) p.set("line_items[0][price_data][recurring][interval]", "month");
+  // Krótka sesja kasy abonamentu skraca blokadę zakupu dla adresu po porzuceniu płatności.
+  if (typeof d.sesjaWygasaAt === "number" && Number.isInteger(d.sesjaWygasaAt)) p.set("expires_at", String(d.sesjaWygasaAt));
   for (const [k, v] of Object.entries(metadane)) {
     p.set(`metadata[${k}]`, v);
     // Zwroty, spory i odnowienia dotyczą płatności i subskrypcji, nie sesji.

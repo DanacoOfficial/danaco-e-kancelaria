@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import dynamic from "next/dynamic";
-import { legalPanels } from "@/data/legal-hub-panels";
+import { ZDARZENIE_LEGAL_HUB, panelZeZdarzenia } from "./legal-hub-zdarzenie";
 // Modal startuje zamkniety, wiec dynamic() nic nie usuwa z pierwszego renderu,
 // a zdejmuje z kazdej strony lancuch react-markdown i pelne teksty prawne.
 const LegalHubModal = dynamic(() => import("@/components/layout/LegalHubModal"));
@@ -17,14 +17,13 @@ export default function HomeLegalHubController() {
 
   useEffect(() => {
     const handler = (e: Event) => {
-      const detail = (e as CustomEvent).detail;
-      const panel = typeof detail === "string" ? detail : detail?.panel;
-      if (typeof panel !== "string" || !legalPanels.some((item) => item.id === panel)) return;
+      const panel = panelZeZdarzenia((e as CustomEvent).detail);
+      if (!panel) return;
       setLegalHubPanel(panel);
       setLegalHubOpen(true);
     };
-    window.addEventListener("legal-hub:open", handler);
-    return () => window.removeEventListener("legal-hub:open", handler);
+    window.addEventListener(ZDARZENIE_LEGAL_HUB, handler);
+    return () => window.removeEventListener(ZDARZENIE_LEGAL_HUB, handler);
   }, []);
 
   return (

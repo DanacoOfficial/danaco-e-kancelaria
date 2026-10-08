@@ -85,6 +85,8 @@ async function anulujSubskrypcje(id: string): Promise<boolean> {
 const ZAKUP = ["checkout.session.completed", "checkout.session.async_payment_succeeded"];
 const PLATNOSC = [
   "checkout.session.async_payment_failed",
+  // Porzucona kasa abonamentu: Worker zwalnia rezerwację adresu bez czekania na wygaśnięcie lease.
+  "checkout.session.expired",
   "charge.refunded",
   "charge.dispute.created",
   "charge.dispute.closed",
@@ -172,6 +174,8 @@ export async function POST(request: NextRequest) {
     );
     // Ponowienia Stripe niczego tu nie naprawią; obsługa dostaje alert i decyduje o zwrocie.
     const alert = JSON.stringify({
+      // Identyfikator pochodny od zdarzenia Stripe: ponowiona dostawa nie wysyła drugiego alertu.
+      ...(event.id ? { id: `ekancelaria.kwota_niezgodna:${event.id}` } : {}),
       type: "ekancelaria.kwota_niezgodna",
       data: {
         object: {

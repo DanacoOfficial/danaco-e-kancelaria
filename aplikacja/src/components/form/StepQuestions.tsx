@@ -1,5 +1,6 @@
 "use client";
 
+import type { KeyboardEvent } from "react";
 import type { Question } from "@/types";
 
 const TYPE_HINTS: Record<Question["type"], string> = {
@@ -9,6 +10,25 @@ const TYPE_HINTS: Record<Question["type"], string> = {
   textarea: "Opisz swoimi słowami — im więcej szczegółów, tym lepsza analiza",
   text: "Wpisz odpowiedź",
 };
+
+/** Indeks opcji po klawiszu w grupie radio (strzałki z zawijaniem, Home, End) albo null dla innych klawiszy. */
+export function indeksPoKlawiszu(klawisz: string, biezacy: number, liczba: number): number | null {
+  if (liczba <= 0) return null;
+  switch (klawisz) {
+    case "ArrowDown":
+    case "ArrowRight":
+      return biezacy < 0 ? 0 : (biezacy + 1) % liczba;
+    case "ArrowUp":
+    case "ArrowLeft":
+      return biezacy < 0 ? liczba - 1 : (biezacy - 1 + liczba) % liczba;
+    case "Home":
+      return 0;
+    case "End":
+      return liczba - 1;
+    default:
+      return null;
+  }
+}
 
 interface StepQuestionsProps {
   questions: Question[];
@@ -37,6 +57,21 @@ export default function StepQuestions({
     return answers[qId]?.split("|||").includes(option) ?? false;
   };
 
+  const bladPola = (qId: string) => showErrors && missingIds.includes(qId);
+  const opisPola = (qId: string) =>
+    bladPola(qId) ? `pytanie-podpowiedz-${qId} pytanie-blad-${qId}` : `pytanie-podpowiedz-${qId}`;
+
+  // Wzorzec radiogroup (WAI-ARIA APG): strzałki przenoszą fokus i zaznaczenie, Tab wchodzi na zaznaczoną opcję.
+  const onRadioKeyDown = (e: KeyboardEvent<HTMLButtonElement>, q: Question, indeks: number) => {
+    const opcje = q.options ?? [];
+    const cel = indeksPoKlawiszu(e.key, indeks, opcje.length);
+    if (cel === null) return;
+    e.preventDefault();
+    onAnswer(q.id, opcje[cel]);
+    const grupa = e.currentTarget.closest('[role="radiogroup"]');
+    grupa?.querySelectorAll<HTMLButtonElement>('[role="radio"]')[cel]?.focus();
+  };
+
   return (
     <div>
       <h2 className="text-xl md:text-2xl font-bold mb-1 font-display">
@@ -52,8 +87,8 @@ export default function StepQuestions({
           <div key={q.id} className="relative">
             {/* Numer pytania */}
             <div className="flex items-start gap-3">
-              <span className={`text-xs font-bold w-6 h-6 rounded-full flex items-center justify-center shrink-0 mt-0.5 ${
-                showErrors && missingIds.includes(q.id)
+              <span aria-hidden="true" className={`text-xs font-bold w-6 h-6 rounded-full flex items-center justify-center shrink-0 mt-0.5 ${
+                bladPola(q.id)
                   ? "text-white bg-[var(--color-error)]"
                   : "text-[var(--color-brand-primary)] bg-[var(--color-brand-50)]"
               }`}>
@@ -65,7 +100,7 @@ export default function StepQuestions({
                   {q.required === false ? (
                     <span className="text-[var(--color-text-muted)] font-normal"> (opcjonalne)</span>
                   ) : (
-                    <span className="text-[var(--color-error)]"> *</span>
+                    <span className="text-[var(--color-error)]" aria-hidden="true"> *</span>
                   )}
                 </p>
                 <p id={`pytanie-podpowiedz-${q.id}`} className="text-xs text-[var(--color-text-muted)] mb-2">
@@ -74,43 +109,63 @@ export default function StepQuestions({
 
                 {/* RADIO */}
                 {q.type === "radio" && q.options && (
-                  <div className="space-y-1.5" role="group" aria-labelledby={`pytanie-etykieta-${q.id}`} aria-describedby={`pytanie-podpowiedz-${q.id}`}>
-                    {q.options.map((opt) => (
-                      <button
-                        key={opt}
-                        type="button"
-                        onClick={() => onAnswer(q.id, opt)}
-                        aria-pressed={answers[q.id] === opt}
-                        className={`w-full text-left px-4 py-2.5 rounded-[var(--radius-input)] border text-sm transition-all ${
-                          answers[q.id] === opt
-                            ? "border-[var(--color-brand-primary)] bg-[var(--color-bg-brand-subtle)] font-medium"
-                            : "border-[var(--color-border-subtle)] hover:border-[var(--color-brand-primary)]"
-                        }`}
-                      >
-                        {opt}
-                      </button>
-                    ))}
+                  <div
+                    className="space-y-1.5"
+                    role="radiogroup"
+                    aria-labelledby={`pytanie-etykieta-${q.id}`}
+                    aria-describedby={opisPola(q.id)}
+                    aria-required={q.required !== false}
+                    aria-invalid={bladPola(q.id) || undefined}
+                  >
+                    {q.options.map((opt, i) => {
+                      const wybrana = answers[q.id] === opt;
+                      const brakWyboru = !q.options!.includes(answers[q.id] ?? "");
+                      return (
+                        <button
+                          key={opt}
+                          type="button"
+                          role="radio"
+                          aria-checked={wybrana}
+                          tabIndex={wybrana || (brakWyboru && i === 0) ? 0 : -1}
+                          onClick={() => onAnswer(q.id, opt)}
+                          onKeyDown={(e) => onRadioKeyDown(e, q, i)}
+                          className={`w-full text-left px-4 py-2.5 rounded-[var(--radius-input)] border text-sm transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-brand-primary)] ${
+                            wybrana
+                              ? "border-[var(--color-brand-primary)] bg-[var(--color-bg-brand-subtle)] font-medium"
+                              : "border-[var(--color-border-subtle)] hover:border-[var(--color-brand-primary)]"
+                          }`}
+                        >
+                          {opt}
+                        </button>
+                      );
+                    })}
                   </div>
                 )}
 
                 {/* CHECKBOX (multi-select) */}
                 {q.type === "checkbox" && q.options && (
-                  <div className="space-y-1.5" role="group" aria-labelledby={`pytanie-etykieta-${q.id}`} aria-describedby={`pytanie-podpowiedz-${q.id}`}>
+                  <div
+                    className="space-y-1.5"
+                    role="group"
+                    aria-labelledby={`pytanie-etykieta-${q.id}`}
+                    aria-describedby={opisPola(q.id)}
+                  >
                     {q.options.map((opt) => {
                       const checked = isChecked(q.id, opt);
                       return (
                         <button
                           key={opt}
                           type="button"
+                          role="checkbox"
+                          aria-checked={checked}
                           onClick={() => toggleCheckbox(q.id, opt)}
-                          aria-pressed={checked}
-                          className={`w-full text-left px-4 py-2.5 rounded-[var(--radius-input)] border text-sm transition-all flex items-center gap-3 ${
+                          className={`w-full text-left px-4 py-2.5 rounded-[var(--radius-input)] border text-sm transition-all flex items-center gap-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-brand-primary)] ${
                             checked
                               ? "border-[var(--color-brand-primary)] bg-[var(--color-bg-brand-subtle)]"
                               : "border-[var(--color-border-subtle)] hover:border-[var(--color-brand-primary)]"
                           }`}
                         >
-                          <div className={`w-4 h-4 rounded border-2 flex items-center justify-center shrink-0 transition-colors ${
+                          <div aria-hidden="true" className={`w-4 h-4 rounded border-2 flex items-center justify-center shrink-0 transition-colors ${
                             checked
                               ? "border-[var(--color-brand-primary)] bg-[var(--color-brand-primary)]"
                               : "border-[var(--color-border-default)]"
@@ -133,7 +188,9 @@ export default function StepQuestions({
                   <select
                     id={`pytanie-${q.id}`}
                     aria-labelledby={`pytanie-etykieta-${q.id}`}
-                    aria-describedby={`pytanie-podpowiedz-${q.id}`}
+                    aria-describedby={opisPola(q.id)}
+                    aria-required={q.required !== false}
+                    aria-invalid={bladPola(q.id) || undefined}
                     value={answers[q.id] || ""}
                     onChange={(e) => onAnswer(q.id, e.target.value)}
                     className="w-full px-4 py-3 rounded-[var(--radius-input)] border border-[var(--color-border-default)] text-sm bg-[var(--color-bg-surface)] focus:border-[var(--color-brand-primary)] focus:outline-none"
@@ -150,7 +207,9 @@ export default function StepQuestions({
                   <textarea
                     id={`pytanie-${q.id}`}
                     aria-labelledby={`pytanie-etykieta-${q.id}`}
-                    aria-describedby={`pytanie-podpowiedz-${q.id}`}
+                    aria-describedby={opisPola(q.id)}
+                    aria-required={q.required !== false}
+                    aria-invalid={bladPola(q.id) || undefined}
                     value={answers[q.id] || ""}
                     onChange={(e) => onAnswer(q.id, e.target.value)}
                     placeholder={q.placeholder}
@@ -164,7 +223,9 @@ export default function StepQuestions({
                   <input
                     id={`pytanie-${q.id}`}
                     aria-labelledby={`pytanie-etykieta-${q.id}`}
-                    aria-describedby={`pytanie-podpowiedz-${q.id}`}
+                    aria-describedby={opisPola(q.id)}
+                    aria-required={q.required !== false}
+                    aria-invalid={bladPola(q.id) || undefined}
                     type="text"
                     value={answers[q.id] || ""}
                     onChange={(e) => onAnswer(q.id, e.target.value)}
@@ -174,8 +235,8 @@ export default function StepQuestions({
                 )}
 
                 {/* Validation error */}
-                {showErrors && missingIds.includes(q.id) && (
-                  <p className="text-xs text-[var(--color-error)] mt-1.5 font-medium">
+                {bladPola(q.id) && (
+                  <p id={`pytanie-blad-${q.id}`} className="text-xs text-[var(--color-error)] mt-1.5 font-medium">
                     To pole jest wymagane
                   </p>
                 )}

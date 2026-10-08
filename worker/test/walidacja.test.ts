@@ -101,14 +101,26 @@ describe("POST /files: zawartość pliku zgodna z typem", () => {
   const OLE = new Uint8Array([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1, 0, 0]);
   const TEKST = new TextEncoder().encode("<html><script>alert(1)</script></html>");
 
+  // Atrapa R2 z operacjami używanymi przez upload: put, head, list (stronicowany prefiksem) i delete.
   function magazyn() {
     const zapisane: string[] = [];
+    const obiekty = new Map<string, number>();
     const FILES = {
-      put: async (klucz: string) => { zapisane.push(klucz); },
-      head: async () => null,
-      delete: async () => {},
+      put: async (klucz: string, tresc: ReadableStream) => {
+        const bajty = await new Response(tresc).arrayBuffer();
+        obiekty.set(klucz, bajty.byteLength);
+        zapisane.push(klucz);
+      },
+      head: async (klucz: string) => (obiekty.has(klucz) ? { key: klucz, size: obiekty.get(klucz) } : null),
+      list: async (opcje: { prefix?: string } = {}) => ({
+        objects: [...obiekty].filter(([k]) => k.startsWith(opcje.prefix ?? "")).map(([key, size]) => ({ key, size })),
+        truncated: false,
+      }),
+      delete: async (klucz: string | string[]) => {
+        for (const k of Array.isArray(klucz) ? klucz : [klucz]) obiekty.delete(k);
+      },
     } as unknown as R2Bucket;
-    return { FILES, zapisane };
+    return { FILES, zapisane, obiekty };
   }
 
   async function wyslij(db: BazaTestowa, id: string, bajty: Uint8Array, typ: string, nazwa = "dokument.pdf") {
@@ -163,6 +175,33 @@ describe("POST /files: zawartość pliku zgodna z typem", () => {
     expect(await wyslijZ("zly-token")).toBe(403);
     expect(await wyslijZ("token-dostepu")).toBe(200);
     expect(zapisane).toHaveLength(1);
+  });
+
+  it("przy PLIKI_WYMAGAJA_TOKENU=1 sprawa bez tokenu (zanonimizowana) nie przyjmuje pliku", async () => {
+    const db = bazaD1();
+    const id = dodajSprawe(db, { status: "pending", file_keys: "[]", access_token: null });
+    const { FILES, zapisane } = magazyn();
+    const formularz = new FormData();
+    formularz.append("file", new File([PDF], "a.pdf", { type: "application/pdf" }));
+    formularz.append("caseId", id);
+    formularz.append("accessToken", "dowolny");
+    const odp = await zapytaj(db, "/files", { method: "POST", body: formularz }, { FILES, PLIKI_WYMAGAJA_TOKENU: "1" });
+    expect(odp.status).toBe(403);
+    expect(zapisane).toEqual([]);
+  });
+
+  it("limit łącznego rozmiaru liczy pliki już zapisane w R2, także spoza file_keys", async () => {
+    const db = bazaD1();
+    const id = dodajSprawe(db, { status: "pending", file_keys: "[]" });
+    const { FILES, obiekty } = magazyn();
+    // Osierocony obiekt po przerwanym uploadzie zajmuje miejsce w R2, choć nie ma go w file_keys.
+    obiekty.set(`${id}/stary-plik.pdf`, 60 * 1024 * 1024 - 5);
+    const formularz = new FormData();
+    formularz.append("file", new File([PDF], "a.pdf", { type: "application/pdf" }));
+    formularz.append("caseId", id);
+    const odp = await zapytaj(db, "/files", { method: "POST", body: formularz }, { FILES });
+    expect(odp.status).toBe(413);
+    expect(db.surowa.prepare("SELECT COUNT(*) AS n FROM case_file_upload_reservations").get()).toEqual({ n: 0 });
   });
 
   it("niedozwolony typ MIME nadal jest odrzucany", async () => {

@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Cookie, Shield, X } from "lucide-react";
 import { CIASTKO_ZGODY, ZDARZENIE_USTAWIEN_ZGODY, ZDARZENIE_ZGODY } from "@/lib/zgoda-cookies";
+import { otworzDokumentPrawny } from "@/components/layout/legal-hub-zdarzenie";
 
 export default function CookieConsent() {
   // Pasek jest w HTML od pierwszego renderu; przy zapisanej zgodzie chowa go CSS
@@ -35,9 +36,7 @@ export default function CookieConsent() {
   };
 
   const openPrivacyPolicy = () => {
-    try {
-      window.dispatchEvent(new CustomEvent("legal-hub:open", { detail: { panel: "prywatnosc" } }));
-    } catch { /* ignore */ }
+    otworzDokumentPrawny("prywatnosc");
   };
 
   if (!visible) return null;

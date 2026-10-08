@@ -17,6 +17,14 @@ interface OdpowiedzWorkera extends DaneSesjiProduktu {
   okres: "month" | null;
 }
 
+/** Odpowiedź 409 Workera niesie kod przyczyny; każdy kod ma własny komunikat dla klienta. */
+const KOMUNIKATY_KONFLIKTU: Record<string, string> = {
+  juz_oplacone: "To zamówienie zostało już opłacone. Stan znajdziesz na stronie zamówienia.",
+  ma_abonament: "Dla tego adresu e-mail trwa już inny zakup abonamentu albo abonament jest aktywny. "
+    + "Dokończ płatność w otwartej kasie albo spróbuj ponownie za 45 minut.",
+  platnosc_w_toku: "Płatność za to zamówienie jest w trakcie rozliczenia. Stan znajdziesz na stronie zamówienia.",
+};
+
 /**
  * Przejście do płatności za zamówienie produktu. Kwota, waluta i nazwa pozycji idą z Workera
  * (zamówienie zapisane po złożeniu zgód), więc przeglądarka nie może ich zmienić.
@@ -43,7 +51,7 @@ export async function POST(request: NextRequest) {
     );
     dane = (await res.json().catch(() => ({}))) as OdpowiedzWorkera;
     if (res.status === 409) {
-      return NextResponse.json({ error: "To zamówienie zostało już opłacone. Stan znajdziesz na stronie zamówienia." }, { status: 409 });
+      return NextResponse.json({ error: KOMUNIKATY_KONFLIKTU[dane.kod ?? ""] ?? KOMUNIKATY_KONFLIKTU.juz_oplacone }, { status: 409 });
     }
     if (!res.ok || !dane.ok) return NextResponse.json({ error: "Nie znaleziono zamówienia." }, { status: 404 });
   } catch {

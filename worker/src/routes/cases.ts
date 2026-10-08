@@ -461,9 +461,10 @@ export async function handleUploadFile(request: Request, env: Env): Promise<Resp
     // Sam identyfikator sprawy nie moze wystarczac do dolozenia pliku. Wymog
     // tokenu wlacza PLIKI_WYMAGAJA_TOKENU=1 — dopiero gdy witryna go wysyla,
     // inaczej wgrywanie padloby u wszystkich (procedura wdrozenia, pulapka 4).
-    if (env.PLIKI_WYMAGAJA_TOKENU === "1" && sprawa.access_token) {
+    // Sprawa bez tokenu (zanonimizowana przez retencję albo usunięcie konta) nie przyjmuje plików.
+    if (env.PLIKI_WYMAGAJA_TOKENU === "1") {
       const token = formData.get("accessToken");
-      if (typeof token !== "string" || !(await rowneStalyCzas(token, sprawa.access_token))) {
+      if (!sprawa.access_token || typeof token !== "string" || !(await rowneStalyCzas(token, sprawa.access_token))) {
         return json({ error: "Brak uprawnień do tej sprawy" }, 403);
       }
     }

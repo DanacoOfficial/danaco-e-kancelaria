@@ -3,16 +3,16 @@
 import { Suspense, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
-import { Check, Loader2 } from "lucide-react";
+import { Check, Loader2, X } from "lucide-react";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import { ADDONS, PRODUKTY_DOKUPIENIA } from "@/data/plans";
 import ZgodyZamowienia from "@/components/form/ZgodyZamowienia";
+import { MAKS_PLIKOW, ROZSZERZENIA_PLIKOW_ZGLOSZENIA, wybierzPlikiZgloszenia } from "@/components/form/pliki-zgloszenia";
 import { ZGODY_POCZATKOWE, zgodyKompletne, zgodyDoZapisu, type ZgodyFormularza } from "@/lib/zgody";
 
 const WORKER_URL = process.env.NEXT_PUBLIC_WORKER_URL || "https://api.e-kancelaria.app";
 const ROZBUDOWA = "rozbudowa-analizy";
-const MAKS_PLIKOW = 10;
 
 interface Oferta {
   sprawa: string;
@@ -50,17 +50,21 @@ function Rozbudowa() {
   const [wysylanie, setWysylanie] = useState(false);
   const [zgody, setZgody] = useState<ZgodyFormularza>(ZGODY_POCZATKOWE);
   const [utworzoneRozszerzenie, setUtworzoneRozszerzenie] = useState<UtworzoneRozszerzenie | null>(null);
-  const przeslanePliki = useRef(new Set<string>());
+  const [bladPlikow, setBladPlikow] = useState<string | null>(null);
+  const przeslanePliki = useRef(new Set<File>());
+  const [przeslane, setPrzeslane] = useState<File[]>([]);
 
   useEffect(() => {
     if (!sprawa) return;
     fetch(`${WORKER_URL}/dokupienie/${sprawa}?token=${encodeURIComponent(token)}`, { credentials: "include" })
       .then(async (r) => {
-        const d = await r.json();
-        if (!r.ok) throw new Error(d.error || "Nie udało się otworzyć sprawy.");
+        const d = await r.json().catch(() => ({})) as Partial<Oferta> & { error?: string };
+        if (!r.ok || !Array.isArray(d.produkty)) throw new Error(d.error || "Nie udało się otworzyć sprawy.");
         setOferta(d as Oferta);
       })
-      .catch((e: Error) => setBlad(e.message));
+      .catch((e: unknown) => setBlad(e instanceof Error && e.message !== "Failed to fetch"
+        ? e.message
+        : "Nie udało się otworzyć sprawy. Sprawdź połączenie i odśwież stronę."));
   }, [sprawa, token]);
 
   const produkt = PRODUKTY_DOKUPIENIA.find((p) => p.id === wybor);
@@ -103,9 +107,8 @@ function Rozbudowa() {
       }
 
       // Nie przechodź do płatności, jeśli któregokolwiek pliku nie udało się zapisać.
-      for (const plik of pliki.slice(0, MAKS_PLIKOW)) {
-        const kluczPliku = `${plik.name}:${plik.size}:${plik.lastModified}`;
-        if (przeslanePliki.current.has(kluczPliku)) continue;
+      for (const plik of pliki) {
+        if (przeslanePliki.current.has(plik)) continue;
         const fd = new FormData();
         fd.append("file", plik);
         fd.append("caseId", nowa.caseId);
@@ -120,7 +123,8 @@ function Rozbudowa() {
         if (!upload.ok) {
           throw new Error(`Nie udało się przesłać pliku „${plik.name}”: ${wynikUploadu.error || `serwer zwrócił błąd ${upload.status}`}`);
         }
-        przeslanePliki.current.add(kluczPliku);
+        przeslanePliki.current.add(plik);
+        setPrzeslane((p) => [...p, plik]);
       }
 
       const k = await fetch("/api/stripe/checkout", {
@@ -131,8 +135,8 @@ function Rozbudowa() {
           caseId: nowa.caseId, accessToken: nowa.accessToken,
         }),
       });
-      const kasa = await k.json() as { url?: string; error?: string };
-      if (!kasa.url) throw new Error(kasa.error || "Nie udało się utworzyć sesji płatności.");
+      const kasa = await k.json().catch(() => ({})) as { url?: string; error?: string };
+      if (!k.ok || !kasa.url) throw new Error(kasa.error || "Nie udało się utworzyć sesji płatności.");
       window.location.href = kasa.url;
     } catch (e) {
       setBlad(e instanceof Error ? e.message : "Błąd połączenia. Spróbuj ponownie.");
@@ -192,12 +196,39 @@ function Rozbudowa() {
                   placeholder="Np. nowe pismo strony przeciwnej" />
               </label>
 
-              <label className="block">
-                <span className="text-sm font-medium">Nowe dokumenty (opcjonalnie)</span>
-                <input type="file" multiple accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" disabled={wysylanie}
-                  onChange={(e) => setPliki(Array.from(e.target.files ?? []).slice(0, MAKS_PLIKOW))}
-                  className="mt-1 block text-sm" />
-              </label>
+              <div>
+                <label className="block">
+                  <span className="text-sm font-medium">Nowe dokumenty (opcjonalnie)</span>
+                  <input type="file" multiple accept={ROZSZERZENIA_PLIKOW_ZGLOSZENIA} disabled={wysylanie}
+                    onChange={(e) => {
+                      const { przyjete, bledy } = wybierzPlikiZgloszenia(pliki, Array.from(e.target.files ?? []));
+                      setPliki((p) => [...p, ...przyjete]);
+                      setBladPlikow(bledy.length ? bledy.join(" · ") : null);
+                      e.target.value = "";
+                    }}
+                    className="mt-1 block text-sm" />
+                </label>
+                {bladPlikow && <p role="alert" className="mt-1 text-xs text-red-700">{bladPlikow}</p>}
+                {pliki.length > 0 && (
+                  <ul className="mt-2 space-y-1" aria-label={`Wybrane dokumenty (${pliki.length} z ${MAKS_PLIKOW})`}>
+                    {pliki.map((plik, i) => (
+                      <li key={`${plik.name}-${i}`} className="flex items-center gap-2 text-xs text-[var(--color-text-secondary)]">
+                        <span className="flex-1 truncate">{plik.name}</span>
+                        {przeslane.includes(plik)
+                          ? <span className="text-[var(--color-text-muted)]">przesłany</span>
+                          : (
+                            <button type="button" disabled={wysylanie}
+                              onClick={() => setPliki((p) => p.filter((_, j) => j !== i))}
+                              aria-label={`Usuń ${plik.name}`}
+                              className="p-1 rounded hover:bg-[var(--color-bg-surface-2)] disabled:opacity-50">
+                              <X size={12} />
+                            </button>
+                          )}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
 
               <ZgodyZamowienia zgody={zgody} disabled={wysylanie || !!utworzoneRozszerzenie} onZmiana={(k, v) => setZgody((p) => ({ ...p, [k]: v }))} />
 

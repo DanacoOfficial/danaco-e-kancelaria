@@ -11,6 +11,8 @@ import { X, Check, Zap, Sparkles, User, Upload, FileText, Trash2, ChevronDown, C
 import styles from "./CaseDrawer.module.css";
 import { useCaseContext } from "@/context/CaseContext";
 import { BASE_PLANS, ADDONS } from "@/data/plans";
+import { adresKreatoraZKoszyka } from "./koszyk-do-kreatora";
+import { ROZSZERZENIA_PLIKOW_ZGLOSZENIA } from "@/components/form/pliki-zgloszenia";
 
 // Mapowanie iconId → komponent Lucide
 const ICON_MAP = { zap: Zap, sparkles: Sparkles, user: User } as const;
@@ -45,7 +47,7 @@ export default function CaseDrawer() {
 
   const handleGoToForm = () => {
     closeDrawer();
-    router.push("/zgloszenie?z-koszyka=1");
+    router.push(adresKreatoraZKoszyka());
   };
 
   const addonsCost = selectedAddons.reduce((s, a) => s + a.price, 0);
@@ -230,13 +232,13 @@ export default function CaseDrawer() {
             >
               <Upload size={22} className={styles.dropZoneIcon} />
               <p className={styles.dropZoneText}>Przeciągnij pliki lub kliknij</p>
-              <p className={styles.dropZoneHint}>PDF, DOC, DOCX, TXT, JPG, PNG</p>
+              <p className={styles.dropZoneHint}>PDF, DOC, DOCX, JPG, PNG · max 20 MB</p>
               <input
                 ref={fileInputRef}
                 aria-label="Dołącz plik do sprawy"
                 type="file"
                 multiple
-                accept=".pdf,.doc,.docx,.txt,.jpg,.png"
+                accept={ROZSZERZENIA_PLIKOW_ZGLOSZENIA}
                 style={{ display: "none" }}
                 onChange={e => handleFiles(e.target.files)}
               />

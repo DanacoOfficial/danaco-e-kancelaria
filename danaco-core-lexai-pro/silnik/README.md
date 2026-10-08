@@ -49,6 +49,15 @@ oraz w pakiecie bez pisma projekt pisma tworzony tylko dlatego, że `audit.py` w
 - Czat `/asystent` zajmuje slot konta w puli (liczy się do obciążenia konta jak analiza i LexArena).
 - `/poczta`: temat wiadomości kodowany RFC 2047, nagłówek `MIME-Version`.
 
+## Poprawki po zewnętrznym audycie (08.10.2026, wersja 1.1.2)
+- Przedsionek: dziennik zużycia kont zawsze we własnym `SILNIK_KATALOG_DANYCH`; ścieżka `SILNIK_ZUZYCIE` odziedziczona
+  z pliku bazowego produkcji jest odrzucana (wiersz `zuzycie_poza_katalogiem_przedsionka`), a własny plik nie trafia do `SILNIK_ZUZYCIE_INNE`.
+- `/stan` → `w_przekazaniu`: zlecenia produkcji przekazane do podłączonego przedsionka i jeszcze bez odpowiedzi;
+  `wydanie-danaco-core-lexai-pro.sh` nie restartuje instancji, dopóki ta liczba nie spadnie do zera.
+- Przekazanie do przedsionka: błędne UTF-8, niepełna treść błędu HTTP oraz `NaN`/`Infinity`/wartość logiczna w pliku
+  podłączenia wracają kontraktem (`zla_odpowiedz_przedsionka`) albo wyłączają podłączenie.
+- Bieg CLI: wątki czytające zamykają potoki `stdout` i `stderr` po zakończeniu procesu (bez wycieku deskryptorów).
+
 ## Pakiety i dodatki (od 07.10.2026, etap 3b)
 `silnik/pakiety.py` — zakres wyniku każdego pakietu i dodatku z oferty (cennik, kreator, „Jak to działa”):
 elementy obowiązkowe (warstwy, pismo, mapa sprawy 21 sekcji, karta kontrolna), moduły wtyczki

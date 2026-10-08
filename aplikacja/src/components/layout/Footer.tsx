@@ -3,13 +3,10 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { Mail, Shield, ArrowRight, ArrowUp, Lock, CheckCircle, Globe, ChevronDown } from "lucide-react";
-// Modal startuje zamkniety, wiec dynamic() nic nie usuwa z pierwszego renderu,
-// a zdejmuje z kazdej strony lancuch react-markdown i pelne teksty prawne.
-const LegalHubModal = dynamic(() => import("./LegalHubModal"));
 import { cities } from "@/data/cities";
 import { otworzUstawieniaCookies } from "@/lib/zgoda-cookies";
 import { METODY_PLATNOSCI_PASEK } from "@/data/metody-platnosci";
-import dynamic from "next/dynamic";
+import { otworzDokumentPrawny } from "./legal-hub-zdarzenie";
 
 const LINK_CLASS = "text-sm text-[var(--color-text-light-muted)] hover:text-[var(--color-text-light)] transition-colors py-0.5 inline-block text-left";
 
@@ -101,7 +98,6 @@ const POMOC_LINKS: Array<{ label: string; href?: string; panel?: string }> = [
 ];
 
 export default function Footer() {
-  const [legalModal, setLegalModal] = useState<{ open: boolean; panel: string }>({ open: false, panel: "regulamin" });
   const [showBackTop, setShowBackTop] = useState(false);
   const [citiesExpanded, setCitiesExpanded] = useState(false);
   const VISIBLE_CITIES = 6;
@@ -111,9 +107,8 @@ export default function Footer() {
       otworzUstawieniaCookies();
       return;
     }
-    setLegalModal({ open: true, panel });
+    otworzDokumentPrawny(panel);
   };
-  const closeLegal = () => setLegalModal({ open: false, panel: "regulamin" });
   useEffect(() => {
     const onScroll = () => setShowBackTop(window.scrollY > 600);
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -397,8 +392,6 @@ export default function Footer() {
           <ArrowUp size={18} />
         </button>
       )}
-
-      <LegalHubModal isOpen={legalModal.open} onClose={closeLegal} initialPanel={legalModal.panel} />
     </>
   );
 }

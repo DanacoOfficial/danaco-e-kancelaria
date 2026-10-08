@@ -44,5 +44,24 @@ describe("pobierzPlatnosci", () => {
       ostatnie: expect.arrayContaining([expect.objectContaining({ id: "cs_1" })]),
     });
     expect(wynik?.ostatnie).toHaveLength(12);
+    expect(wynik?.niepelne).toBe(false);
+  });
+
+  it("zatrzymuje stronicowanie po 50 stronach i oznacza wynik jako niepełny", async () => {
+    process.env.STRIPE_SECRET_KEY = "sk_test_statystyki";
+    let numer = 0;
+    const fetchMock = vi.fn(async () => {
+      numer++;
+      const data = Array.from({ length: 100 }, (_, i) => ({
+        id: `cs_${numer}_${i}`, status: "complete", payment_status: "paid", amount_total: 100, created: 1,
+      }));
+      return new Response(JSON.stringify({ data, has_more: true }), { status: 200 });
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    const wynik = await pobierzPlatnosci(30);
+
+    expect(fetchMock).toHaveBeenCalledTimes(50);
+    expect(wynik).toMatchObject({ sesji: 5000, oplaconych: 5000, niepelne: true });
   });
 });

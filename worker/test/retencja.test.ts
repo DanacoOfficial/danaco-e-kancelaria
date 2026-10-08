@@ -89,6 +89,9 @@ describe("Retencja: treść spraw (D1 i R2)", () => {
   it.each([
     ["error", 31, true],
     ["pending", 31, true],
+    // Polityka § 9 ust. 2 lit. h: 30 dni od zarejestrowania pełnego zwrotu (zwrot ustawia updated_at).
+    ["refunded", 29, false],
+    ["refunded", 31, true],
     ["paid", 31, false],
     ["analyzing", 31, false],
     ["analyzing", 91, true],

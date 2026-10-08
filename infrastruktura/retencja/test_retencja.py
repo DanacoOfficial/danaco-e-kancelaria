@@ -86,6 +86,16 @@ class KatalogiSpraw(BazaTestow):
         self.assertFalse(os.path.exists(self.sc("var/lib/ekancelaria-silnik/crs/sprawy/ekancelaria-aaa")))
         self.assertEqual(self.wynik(w, "sprawy_crs")["usuniete"], 1)
 
+    def test_akta_po_przerwanym_biegu_produkcji_i_przedsionka(self):
+        for korzen, cel in (("var/lib/ekancelaria-silnik/crs/akta", "akta_crs"),
+                            ("var/lib/ekancelaria-silnik/przedsionek/crs/akta", "akta_crs_przedsionka")):
+            self.plik(f"{korzen}/ekancelaria-stara/D-01.pdf", 31)
+            swiezy = self.plik(f"{korzen}/ekancelaria-biezaca/D-01.pdf", 0)
+            w = self.uruchom(True)
+            self.assertFalse(os.path.exists(self.sc(korzen, "ekancelaria-stara")), cel)
+            self.assertTrue(os.path.exists(swiezy), cel)
+            self.assertEqual(self.wynik(w, cel)["usuniete"], 1, cel)
+
     def test_katalog_z_swiezym_plikiem_zostaje_w_calosci(self):
         self.plik("var/lib/ekancelaria-silnik/crs/sprawy/ekancelaria-bbb/stary.json", 90)
         nowy = self.plik("var/lib/ekancelaria-silnik/crs/sprawy/ekancelaria-bbb/biezacy.json", 1)

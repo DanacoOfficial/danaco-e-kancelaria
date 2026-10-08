@@ -104,10 +104,11 @@ async function policzPlikiSprawy(env: Env, id: string, fileKeys: unknown): Promi
   return klucze.size;
 }
 
-// Sprawa wygasa po okresie z polityki liczonym od ostatniej zmiany: zakończona, błędna albo nieopłacona po 30 dniach,
+// Sprawa wygasa po okresie z polityki liczonym od ostatniej zmiany: zakończona, błędna, nieopłacona albo po pełnym
+// zwrocie (Polityka § 9 ust. 2 lit. h: 30 dni od zarejestrowania zwrotu, który ustawia updated_at) po 30 dniach,
 // opłacona lecz zawieszona w toku po 90. Wiersz wymaga czyszczenia, dopóki trzyma treść albo adres.
 const WARUNEK_WYGASLEJ_SPRAWY = `(
-    (status IN ('completed', 'error', 'pending') AND updated_at < ?1) OR updated_at < ?2
+    (status IN ('completed', 'error', 'pending', 'refunded') AND updated_at < ?1) OR updated_at < ?2
   ) AND (
     access_token IS NOT NULL OR result IS NOT NULL
     OR (answers IS NOT NULL AND answers NOT IN ('', '{}'))

@@ -21,9 +21,11 @@ import { kategoriaZAdresu, podtypZAdresu } from "@/lib/kategoria-zgloszenia";
 import { METODY_PLATNOSCI_PASEK } from "@/data/metody-platnosci";
 import { odciskUrzadzenia } from "@/lib/odcisk";
 import { questions as questionsData, subtypes } from "@/data/categories";
-import { ADDONS, BASE_PLANS, PREMIUM_PLAN } from "@/data/plans";
 import { useCaseContext } from "@/context/CaseContext";
+import { PARAMETR_KOSZYKA, koszykStartowy, pakietStartowy } from "@/components/case/koszyk-do-kreatora";
+import { wybierzPlikiZgloszenia } from "@/components/form/pliki-zgloszenia";
 import { ZGODY_POCZATKOWE, zgodyKompletne, zgodyDoZapisu, type ZgodyFormularza } from "@/lib/zgody";
+import { decyzjaSprawy, kluczEmailuSprawy, normalizujEmail, type ZapisanaSprawa } from "@/lib/sprawa-kreatora";
 import {
   danePismaDoWyslania, formularzBezPesel, formularzPusty, PUSTY_FORMULARZ_DANYCH_PISMA, walidujFormularzDanychPisma,
   type FormularzDanePisma, type PoleDanychPisma,
@@ -47,6 +49,7 @@ interface PersistedFormState {
   email?: string;
   consents?: Partial<ZgodyFormularza>;
   cartPlanId?: string;
+  cartAddons?: string[];
   // Dane do pisma bez PESEL: numer nie trafia do pamięci przeglądarki.
   danePisma?: Partial<Omit<FormularzDanePisma, "pesel">>;
   savedAt?: number;
@@ -69,22 +72,6 @@ interface PersistedFormState {
 const STEP_LABELS = ["Sprawa", "Szczegóły", "Pakiet"];
 const TOTAL_STEPS = 3;
 
-// Szesc pakietow (Demo, Basic, Standard, Pro, Enterprise, Pakiet Sprawy) + premium
-// (osobna strona /konsultacja). Adres ?pakiet= spoza listy dostaje "pro".
-const VALID_PLAN_IDS = ["basic", "standard", "pro", "enterprise", "pakiet-sprawy", "konsultacja-ekspercka"];
-// Standard i Enterprise sa juz pelnymi pakietami — bez przemapowania.
-// Demo wycofane 04.09.2026: stare odsylacze ?pakiet=demo (indeks Google, pamiec
-// podreczna) trafiaja na najtanszy pakiet, nie na domyslny pro za 399 zl.
-const LEGACY_PLAN_MAP: Record<string, string> = { demo: "basic" };
-const PLAN_DEFAULTS: Record<string, { totalZl: number; totalAmount: number }> = {
-  basic: { totalZl: 149, totalAmount: 14900 },
-  pro: { totalZl: 399, totalAmount: 39900 },
-  standard: { totalZl: 299, totalAmount: 29900 },
-  enterprise: { totalZl: 449, totalAmount: 44900 },
-  "pakiet-sprawy": { totalZl: 549, totalAmount: 54900 },
-  "konsultacja-ekspercka": { totalZl: 1000, totalAmount: 100000 },
-};
-
 // Load persisted state z sessionStorage (24h TTL)
 function loadPersisted(): PersistedFormState | null {
   if (typeof window === "undefined") return null;
@@ -102,16 +89,17 @@ function loadPersisted(): PersistedFormState | null {
   }
 }
 
-function loadStoredCase(): { caseId: string | null; accessToken: string | null } {
-  if (typeof window === "undefined") return { caseId: null, accessToken: null };
+function loadStoredCase(): ZapisanaSprawa {
+  if (typeof window === "undefined") return { caseId: null, accessToken: null, email: null };
   try {
     const caseId = sessionStorage.getItem("lexai_case_id");
     return {
       caseId,
       accessToken: caseId ? sessionStorage.getItem(`lexai_token_${caseId}`) : null,
+      email: caseId ? sessionStorage.getItem(kluczEmailuSprawy(caseId)) : null,
     };
   } catch {
-    return { caseId: null, accessToken: null };
+    return { caseId: null, accessToken: null, email: null };
   }
 }
 
@@ -132,48 +120,33 @@ export default function Kreator() {
 function ZgloszeniePage() {
   const searchParams = useSearchParams();
   const caseDraft = useCaseContext();
-  const fromCaseDraft = searchParams?.get("z-koszyka") === "1";
+  const znacznikKoszyka = searchParams?.get(PARAMETR_KOSZYKA) ?? null;
 
   // Kreator renderuje się tylko w przeglądarce (useSearchParams na stronie statycznej),
   // więc odczyt sessionStorage w inicjalizatorze nie grozi rozjazdem hydratacji.
   const [persisted] = useState(loadPersisted);
   const [storedCase] = useState(loadStoredCase);
 
-  // Preselect pakietu z ?pakiet= query param
-  // Domyślny pakiet to "pro" (Gotowe pismo, 399 zł) — najpopularniejszy outcome
-  const urlPlanId = (() => {
-    const p = searchParams?.get("pakiet");
-    if (!p) return "pro";
-    const mapped = LEGACY_PLAN_MAP[p] || p;
-    return VALID_PLAN_IDS.includes(mapped) ? mapped : "pro";
-  })();
-
-  const initialPlanId = fromCaseDraft && VALID_PLAN_IDS.includes(caseDraft.plan.id)
-    ? caseDraft.plan.id
-    : persisted?.cartPlanId && VALID_PLAN_IDS.includes(persisted.cartPlanId)
-      ? persisted.cartPlanId
-      : urlPlanId;
-
-  // Dodatek z przycisku „Dodaj do sprawy” w cenniku (?addon=lex-boost).
-  const requestedAddons = fromCaseDraft
-    ? caseDraft.selectedAddons.map((addon) => addon.id)
-    : (searchParams?.getAll("addon") ?? []);
-  const initialPlan = initialPlanId === PREMIUM_PLAN.id
-    ? PREMIUM_PLAN
-    : BASE_PLANS.find((plan) => plan.id === initialPlanId) ?? BASE_PLANS[2];
-  const initialAddons = requestedAddons.filter((id) =>
-    initialPlan.addonsAllowed.includes(id) && ADDONS.some((addon) => addon.id === id),
+  // Pakiet: „Twój Case” (przycisk „Złóż sprawę”), jawne ?pakiet= z cennika, zapis sesji, domyślnie "pro".
+  const adresDodatki = searchParams?.getAll("addon") ?? [];
+  const [koszykPoczatkowy] = useState(() => {
+    const planId = pakietStartowy({
+      koszyk: znacznikKoszyka ? caseDraft.plan.id : null,
+      adres: searchParams?.get("pakiet"),
+      zapisany: persisted?.cartPlanId,
+    });
+    const dodatki = znacznikKoszyka
+      ? caseDraft.selectedAddons.map((addon) => addon.id)
+      : adresDodatki.length ? adresDodatki : persisted?.cartAddons ?? [];
+    return koszykStartowy(planId, dodatki);
+  });
+  const [plikiKoszyka] = useState(() =>
+    znacznikKoszyka ? wybierzPlikiZgloszenia([], caseDraft.files.map(({ file }) => file)) : { przyjete: [], bledy: [] },
   );
 
   // Kategoria z ?topic= albo ?category= (np. /zgloszenie?topic=rozwod&podtyp=alimenty ze stron tematów i porad).
   const initialCategoryId = kategoriaZAdresu(searchParams?.get("topic"), searchParams?.get("category"));
   const initialSubtypeId = podtypZAdresu(initialCategoryId, searchParams?.get("podtyp"));
-
-  const initialPlanDefaults = PLAN_DEFAULTS[initialPlanId] || PLAN_DEFAULTS.pro;
-  const initialCartTotalZl = initialPlanDefaults.totalZl + initialAddons.reduce(
-    (total, id) => total + (ADDONS.find((addon) => addon.id === id)?.price ?? 0),
-    0,
-  );
 
   // Persisted może mieć stary step (4 z 7-step funnel) — clampuj do 0-2
   const clampStep = (s: number | undefined): number => {
@@ -191,35 +164,62 @@ function ZgloszeniePage() {
       ?? (initialStep === 0 ? soleSubtype(persisted?.categoryId ?? initialCategoryId) : null),
   );
   const [answers, setAnswers] = useState<Record<string, string>>(persisted?.answers ?? {});
-  const [files, setFiles] = useState<UploadedFile[]>(() =>
-    fromCaseDraft ? caseDraft.files.map(({ file }) => ({ file, description: "" })) : [],
-  );
-  const [email, setEmail] = useState(fromCaseDraft && caseDraft.email ? caseDraft.email : persisted?.email ?? "");
+  const [files, setFiles] = useState<UploadedFile[]>(() => plikiKoszyka.przyjete.map((file) => ({ file, description: "" })));
+  const [email, setEmail] = useState(znacznikKoszyka && caseDraft.email ? caseDraft.email : persisted?.email ?? "");
   const [consents, setConsents] = useState<ZgodyFormularza>({ ...ZGODY_POCZATKOWE, ...persisted?.consents });
   const [danePisma, setDanePisma] = useState<FormularzDanePisma>({ ...PUSTY_FORMULARZ_DANYCH_PISMA, ...persisted?.danePisma, pesel: "" });
   const bledyDanychPisma = useMemo(() => walidujFormularzDanychPisma(danePisma), [danePisma]);
   const [danePismaOtwarte, setDanePismaOtwarte] = useState(() => !formularzPusty({ ...PUSTY_FORMULARZ_DANYCH_PISMA, ...persisted?.danePisma, pesel: "" }));
   const ostatnioWyslaneDanePisma = useRef<string | null>(null);
-  const [cart, setCart] = useState<CartState>({
-    planId: initialPlanId,
-    addons: initialAddons,
-    totalAmount: initialCartTotalZl * 100,
-    totalZl: initialCartTotalZl,
-  });
+  const [cart, setCart] = useState<CartState>(koszykPoczatkowy);
+  const [wersjaKoszyka, setWersjaKoszyka] = useState(0);
+  const [uwagaKoszyka, setUwagaKoszyka] = useState<string | null>(
+    plikiKoszyka.bledy.length ? `Nie dołączono części plików z „Twojego Case”: ${plikiKoszyka.bledy.join(" · ")}` : null,
+  );
+
+  // Kolejne „Złóż sprawę” przy otwartym kreatorze zmienia tylko adres, bez ponownego montowania:
+  // koszyk z „Twojego Case” przejmujemy w renderze, a pliki dopisujemy do już dołączonych.
+  const [przejetyKoszyk, setPrzejetyKoszyk] = useState(znacznikKoszyka);
+  if (znacznikKoszyka !== przejetyKoszyk) {
+    setPrzejetyKoszyk(znacznikKoszyka);
+    if (znacznikKoszyka) {
+      setCart(koszykStartowy(caseDraft.plan.id, caseDraft.selectedAddons.map((addon) => addon.id)));
+      setWersjaKoszyka((v) => v + 1);
+      const nowe = caseDraft.files.map(({ file }) => file).filter((file) => !files.some((u) => u.file === file));
+      const { przyjete, bledy } = wybierzPlikiZgloszenia(files.map((u) => u.file), nowe);
+      if (przyjete.length) setFiles([...files, ...przyjete.map((file) => ({ file, description: "" }))]);
+      setUwagaKoszyka(bledy.length ? `Nie dołączono części plików z „Twojego Case”: ${bledy.join(" · ")}` : null);
+      if (caseDraft.email) setEmail(caseDraft.email);
+    }
+  }
+  // Znacznik usuwany z adresu: odświeżenie strony nie nadpisuje wyborów dokonanych już w kreatorze.
+  useEffect(() => {
+    if (!znacznikKoszyka) return;
+    const adres = new URL(window.location.href);
+    adres.searchParams.delete(PARAMETR_KOSZYKA);
+    window.history.replaceState(null, "", `${adres.pathname}${adres.search}${adres.hash}`);
+  }, [znacznikKoszyka]);
   const [caseId, setCaseIdState] = useState<string | null>(storedCase.caseId);
   const [caseAccessToken, setCaseAccessToken] = useState<string | null>(storedCase.accessToken);
-  const setCaseId = (id: string | null, accessToken: string | null = null) => {
+  const [caseEmail, setCaseEmail] = useState<string | null>(storedCase.email);
+  const setCaseId = (id: string | null, accessToken: string | null = null, emailSprawy: string | null = null) => {
     setCaseIdState(id);
     setCaseAccessToken(accessToken);
+    setCaseEmail(emailSprawy);
     try {
       if (id) {
         sessionStorage.setItem("lexai_case_id", id);
         if (accessToken) sessionStorage.setItem(`lexai_token_${id}`, accessToken);
         else sessionStorage.removeItem(`lexai_token_${id}`);
+        if (emailSprawy) sessionStorage.setItem(kluczEmailuSprawy(id), emailSprawy);
+        else sessionStorage.removeItem(kluczEmailuSprawy(id));
       } else {
         const oldCaseId = sessionStorage.getItem("lexai_case_id");
         sessionStorage.removeItem("lexai_case_id");
-        if (oldCaseId) sessionStorage.removeItem(`lexai_token_${oldCaseId}`);
+        if (oldCaseId) {
+          sessionStorage.removeItem(`lexai_token_${oldCaseId}`);
+          sessionStorage.removeItem(kluczEmailuSprawy(oldCaseId));
+        }
       }
     } catch {
       // Bieżący checkout korzysta z tokenu w stanie React; storage służy tylko do wznowienia.
@@ -242,6 +242,7 @@ function ZgloszeniePage() {
           email,
           consents,
           cartPlanId: cart.planId,
+          cartAddons: cart.addons,
           danePisma: formularzBezPesel(danePisma),
           savedAt: Date.now(),
         };
@@ -251,7 +252,7 @@ function ZgloszeniePage() {
       }
     }, 500);
     return () => clearTimeout(timer);
-  }, [step, categoryId, subtypeId, answers, email, consents, cart.planId, danePisma]);
+  }, [step, categoryId, subtypeId, answers, email, consents, cart.planId, cart.addons, danePisma]);
 
   // Ostrzeżenie przed zamknięciem przeglądarki z wypełnionym formularzem
   useEffect(() => {
@@ -377,15 +378,23 @@ function ZgloszeniePage() {
     } catch { /* dane do pisma są opcjonalne — można je uzupełnić na stronie wyniku */ }
   };
 
-  const saveCaseToWorker = async (): Promise<{ caseId: string; accessToken: string } | null> => {
-    if (caseId) {
-      if (!caseAccessToken) {
-        setCaseId(null);
-        setSaveError("Nie można wznowić poprzedniej sprawy: brakuje tokenu dostępu. Kliknij ponownie, aby zapisać ją jako nową.");
-        return null;
-      }
+  // Kasa sprawdza token i e-mail sprawy: sprawa zapisana z innym adresem niż bieżący nie przeszłaby
+  // weryfikacji, więc kreator zakłada wtedy nową (wymusNowa — po odmowie kasy dla zapisanej sprawy).
+  const saveCaseToWorker = async (wymusNowa = false): Promise<{ caseId: string; accessToken: string } | null> => {
+    const decyzja = wymusNowa ? "nowa" : decyzjaSprawy({ caseId, accessToken: caseAccessToken, email: caseEmail }, email);
+    if (decyzja === "brak_tokenu") {
+      setCaseId(null);
+      setSaveError("Nie można wznowić poprzedniej sprawy: brakuje tokenu dostępu. Kliknij ponownie, aby zapisać ją jako nową.");
+      return null;
+    }
+    if (decyzja === "wznow" && caseId && caseAccessToken) {
       await uzupelnijDanePisma(caseId, caseAccessToken);
       return { caseId, accessToken: caseAccessToken };
+    }
+    if (caseId) {
+      // Pliki wysłane do poprzedniej sprawy trzeba dołączyć do nowej.
+      setCaseId(null);
+      wyslanePliki.current = new Set();
     }
     setSaving(true);
     setSaveError(null);
@@ -414,7 +423,7 @@ function ZgloszeniePage() {
       if (!res.ok) throw new Error(data.error || `Błąd serwera: ${res.status}`);
       if (!data.caseId) throw new Error(data.error || "Błąd zapisu sprawy");
       if (!data.accessToken) throw new Error("Serwer nie zwrócił tokenu sprawy. Nie można bezpiecznie kontynuować checkoutu.");
-      setCaseId(data.caseId, data.accessToken);
+      setCaseId(data.caseId, data.accessToken, normalizujEmail(email));
       ostatnioWyslaneDanePisma.current = JSON.stringify(danePismaDoWyslania(danePisma));
       return { caseId: data.caseId, accessToken: data.accessToken };
     } catch (err) {
@@ -472,32 +481,37 @@ function ZgloszeniePage() {
         setCheckoutError("Kwota do zapłaty musi być większa niż 0 zł.");
         return;
       }
-      const sprawa = await saveCaseToWorker();
-      if (!sprawa) return;
-      const { caseId: id, accessToken } = sprawa;
-      if (await wyslijPliki(id, accessToken) > 0) return;
+      // Odmowa kasy 404 dla sprawy zapisanej wcześniej (inny e-mail, sprawa usunięta): jedna próba z nową sprawą.
+      for (let proba = 0; proba < 2; proba++) {
+        const sprawa = await saveCaseToWorker(proba > 0);
+        if (!sprawa) return;
+        const { caseId: id, accessToken } = sprawa;
+        if (await wyslijPliki(id, accessToken) > 0) return;
 
-      const res = await fetch("/api/stripe/checkout", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          email,
-          category: categoryId,
-          amount: cart.totalAmount,
-          planId: cart.planId,
-          addons: cart.addons,
-          caseId: id,
-          accessToken,
-          newsletterOptIn: consents.newsletter,
-        }),
-      });
-      const data = await res.json() as { url?: string; error?: string };
-      if (data.url) {
-        zapamietajKoszyk(id, cart.planId, cart.totalZl);
-        trackFunnel("checkout_redirect", { planId: cart.planId, totalZl: cart.totalZl });
-        window.location.href = data.url;
-      } else {
-        setCheckoutError("Nie udało się utworzyć sesji płatności. Spróbuj ponownie.");
+        const res = await fetch("/api/stripe/checkout", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            email,
+            category: categoryId,
+            amount: cart.totalAmount,
+            planId: cart.planId,
+            addons: cart.addons,
+            caseId: id,
+            accessToken,
+            newsletterOptIn: consents.newsletter,
+          }),
+        });
+        const data = await res.json().catch(() => ({})) as { url?: string; error?: string };
+        if (data.url) {
+          zapamietajKoszyk(id, cart.planId, cart.totalZl);
+          trackFunnel("checkout_redirect", { planId: cart.planId, totalZl: cart.totalZl });
+          window.location.href = data.url;
+          return;
+        }
+        if (res.status === 404 && proba === 0) continue;
+        setCheckoutError(data.error || "Nie udało się utworzyć sesji płatności. Spróbuj ponownie.");
+        return;
       }
     } catch (err) {
       setCheckoutError(err instanceof Error ? err.message : "Błąd połączenia. Sprawdź internet i spróbuj ponownie.");
@@ -604,6 +618,9 @@ function ZgloszeniePage() {
             {/* ─── STEP 1: SZCZEGÓŁY — upload + email + zgody + free preview ─ */}
             {step === 1 && categoryId && subtypeId && (
               <div className="space-y-10">
+                {uwagaKoszyka && (
+                  <p role="status" className="text-sm text-[var(--color-warning)]">{uwagaKoszyka}</p>
+                )}
                 <StepUpload files={files} onFilesChange={setFiles} />
 
                 <details
@@ -656,7 +673,7 @@ function ZgloszeniePage() {
             {/* ─── STEP 2: PAKIET + PŁATNOŚĆ ───────────────────────────────── */}
             {step === 2 && !demoLinkSent && (
               <div className="space-y-8">
-                <StepCart fileCount={files.length} initialPlanId={cart.planId} initialAddons={cart.addons} onChange={setCart} />
+                <StepCart key={wersjaKoszyka} fileCount={files.length} initialPlanId={cart.planId} initialAddons={cart.addons} onChange={setCart} />
 
                 {/* Trust signals + przycisk płatności */}
                 <div className="pt-6 border-t border-[var(--color-border-subtle)]">

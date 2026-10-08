@@ -47,12 +47,19 @@ punkt_przywracania() {
 
 bezczynny() {
   [ "${WYMUS:-}" = 1 ] && return 0
-  local s; s=$(stan "$1") || return 0   # instancja nie działa: nic nie przerywamy
-  "$PY" -c 'import json,sys; l=json.loads(sys.argv[1])["licznik"]; sys.exit(0 if l["w_toku"]==0 and l["w_kolejce"]==0 else 1)' "$s" \
-    || blad "$1 liczy analizy ($s) — restart przerwałby je; ponów przy w_toku 0 (WYMUS=1 pomija)"
-  # Produkcja może synchronicznie przekazywać /analiza do przedsionka przed
-  # zwiększeniem własnego licznika. Wtedy /stan pokazuje zero, choć wątek HTTP
-  # nadal czeka na odpowiedź. Po zamknięciu połączenia /stan sprawdzamy gniazda
+  local s
+  if ! s=$(stan "$1"); then
+    # Instancja nie działa: nic nie przerywamy. Działa, ale /stan milczy: nie wiadomo, czy liczy.
+    systemctl is-active --quiet "${JEDNOSTKA[$1]}" \
+      && blad "$1 działa, ale /stan nie odpowiada — restart przerwany (WYMUS=1 pomija)"
+    return 0
+  fi
+  # w_przekazaniu (od 1.1.2): zlecenia przekazane do przedsionka; starsze wydania go nie mają (0).
+  "$PY" -c 'import json,sys; d=json.loads(sys.argv[1]); l=d["licznik"]
+sys.exit(0 if l["w_toku"]==0 and l["w_kolejce"]==0 and int(d.get("w_przekazaniu") or 0)==0 else 1)' "$s" \
+    || blad "$1 liczy albo przekazuje analizy ($s) — restart przerwałby je; ponów przy w_toku 0 (WYMUS=1 pomija)"
+  # Wydania sprzed 1.1.2 nie liczą zleceń przekazanych do przedsionka, więc /stan
+  # pokazuje zero, choć wątek HTTP czeka na odpowiedź. Dlatego sprawdzamy też gniazda
   # ESTABLISHED lokalnego portu; taki ruch blokuje restart tak samo jak licznik.
   local aktywne
   aktywne=$("$PY" - "${PORT[$1]}" <<'PYEOF'

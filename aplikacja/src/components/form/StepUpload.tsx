@@ -2,6 +2,7 @@
 
 import { useState, useCallback, useRef } from "react";
 import { Upload, X, FileText, Camera, FileSearch, Info } from "lucide-react";
+import { MAKS_PLIKOW, ROZSZERZENIA_PLIKOW_ZGLOSZENIA, wybierzPlikiZgloszenia } from "./pliki-zgloszenia";
 
 interface UploadedFile {
   file: File;
@@ -12,16 +13,6 @@ interface StepUploadProps {
   files: UploadedFile[];
   onFilesChange: (files: UploadedFile[]) => void;
 }
-
-const ACCEPTED_TYPES = [
-  "application/pdf",
-  "image/jpeg",
-  "image/png",
-  "application/msword",
-  "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-];
-const MAX_SIZE = 20 * 1024 * 1024; // 20 MB — ten sam limit co Worker (/files)
-const MAX_FILES = 10;
 
 /**
  * Step upload — REDESIGN po audycie 2026-05-30.
@@ -44,27 +35,10 @@ export default function StepUpload({ files, onFilesChange }: StepUploadProps) {
 
   const addFiles = useCallback(
     (newFiles: FileList | File[]) => {
-      setError(null);
-      const validFiles: UploadedFile[] = [];
-
-      for (const file of Array.from(newFiles)) {
-        if (!ACCEPTED_TYPES.includes(file.type)) {
-          setError(`Nieobsługiwany format: ${file.name}`);
-          continue;
-        }
-        if (file.size > MAX_SIZE) {
-          setError(`Plik za duży (max 20 MB): ${file.name}`);
-          continue;
-        }
-        if (files.length + validFiles.length >= MAX_FILES) {
-          setError(`Maksymalnie ${MAX_FILES} plików`);
-          break;
-        }
-        validFiles.push({ file, description: "" });
-      }
-
-      if (validFiles.length > 0) {
-        onFilesChange([...files, ...validFiles]);
+      const { przyjete, bledy } = wybierzPlikiZgloszenia(files.map((f) => f.file), Array.from(newFiles));
+      setError(bledy.length ? bledy.join(" · ") : null);
+      if (przyjete.length > 0) {
+        onFilesChange([...files, ...przyjete.map((file) => ({ file, description: "" }))]);
       }
     },
     [files, onFilesChange]
@@ -131,7 +105,7 @@ export default function StepUpload({ files, onFilesChange }: StepUploadProps) {
         aria-label="Wybierz pliki z dysku"
         type="file"
         multiple
-        accept=".pdf,.jpg,.jpeg,.png,.doc,.docx"
+        accept={ROZSZERZENIA_PLIKOW_ZGLOSZENIA}
         className="hidden"
         onChange={(e) => {
           if (e.target.files) addFiles(e.target.files);
@@ -180,13 +154,13 @@ export default function StepUpload({ files, onFilesChange }: StepUploadProps) {
       </div>
 
       {error && (
-        <p className="text-sm text-[var(--color-error)] mt-2">{error}</p>
+        <p role="alert" className="text-sm text-[var(--color-error)] mt-2">{error}</p>
       )}
 
       {/* File counter & total size */}
       {files.length > 0 && (
         <div className="mt-3 flex items-center justify-between text-xs text-[var(--color-text-muted)]">
-          <span>{files.length} / {MAX_FILES} plików</span>
+          <span>{files.length} / {MAKS_PLIKOW} plików</span>
           <span>
             {(files.reduce((s, f) => s + f.file.size, 0) / (1024 * 1024)).toFixed(1)} MB łącznie
           </span>

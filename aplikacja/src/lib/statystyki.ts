@@ -100,7 +100,12 @@ export interface StanPlatnosci {
   wygaslych: number;
   kwota_oplacona_zl: number;
   ostatnie: Array<{ id: string; status: string; payment_status: string; kwota_zl: number; utworzona: number }>;
+  /** true: okno ma więcej sesji niż MAKS_STRON_STRIPE × 100 i liczby obejmują tylko najnowsze. */
+  niepelne: boolean;
 }
+
+// Górna granica stronicowania: panel ładuje się w czasie odpowiedzi strony, a każda strona to osobne żądanie do Stripe.
+const MAKS_STRON_STRIPE = 50;
 
 export async function pobierzPlatnosci(dni = 30): Promise<StanPlatnosci | null> {
   const klucz = process.env.STRIPE_SECRET_KEY;
@@ -115,7 +120,8 @@ export async function pobierzPlatnosci(dni = 30): Promise<StanPlatnosci | null> 
     let wygaslych = 0;
     let kwotaOplacona = 0;
     const ostatnie: Sesja[] = [];
-    while (true) {
+    let niepelne = false;
+    for (let numerStrony = 1; ; numerStrony++) {
       const params = new URLSearchParams({ limit: "100", "created[gte]": String(od) });
       if (startAfter) params.set("starting_after", startAfter);
       const res = await fetch(`https://api.stripe.com/v1/checkout/sessions?${params.toString()}`, {
@@ -125,9 +131,9 @@ export async function pobierzPlatnosci(dni = 30): Promise<StanPlatnosci | null> 
       });
       if (!res.ok) return null;
       const d = (await res.json()) as { data?: Sesja[]; has_more?: boolean };
-      const strona = d.data ?? [];
-      liczbaSesji += strona.length;
-      for (const sesja of strona) {
+      const sesjeStrony = d.data ?? [];
+      liczbaSesji += sesjeStrony.length;
+      for (const sesja of sesjeStrony) {
         if (sesja.status === "open") otwartych++;
         if (sesja.status === "expired") wygaslych++;
         if (sesja.payment_status === "paid") {
@@ -137,7 +143,11 @@ export async function pobierzPlatnosci(dni = 30): Promise<StanPlatnosci | null> 
         if (ostatnie.length < 12) ostatnie.push(sesja);
       }
       if (!d.has_more) break;
-      const ostatnia = strona[strona.length - 1]?.id;
+      if (numerStrony >= MAKS_STRON_STRIPE) {
+        niepelne = true;
+        break;
+      }
+      const ostatnia = sesjeStrony[sesjeStrony.length - 1]?.id;
       if (!ostatnia || ostatnia === startAfter) return null;
       startAfter = ostatnia;
     }
@@ -155,6 +165,7 @@ export async function pobierzPlatnosci(dni = 30): Promise<StanPlatnosci | null> 
         kwota_zl: Math.round((s.amount_total || 0) / 100),
         utworzona: s.created * 1000,
       })),
+      niepelne,
     };
   } catch {
     return null;

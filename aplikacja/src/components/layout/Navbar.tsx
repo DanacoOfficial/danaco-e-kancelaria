@@ -27,6 +27,7 @@ import {
   Search,
 } from "lucide-react";
 import AuthNavLink from "./AuthNavLink";
+import { otworzDokumentPrawny } from "./legal-hub-zdarzenie";
 
 /* ─── ICON MAP ─────────────────────────────────────────────────────── */
 
@@ -231,6 +232,7 @@ export default function Navbar() {
   const mobileMenuButtonRef = useRef<HTMLButtonElement>(null);
   const mobileMenuWasOpen = useRef(false);
   const suppressMobileFocusReturn = useRef(false);
+  const mobileMenuPathname = useRef<string | null>(null);
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
   const [mobileAccordion, setMobileAccordion] = useState<string | null>(null);
   const [legalSubAccordion, setLegalSubAccordion] = useState<string | null>(null);
@@ -250,6 +252,7 @@ export default function Navbar() {
   useEffect(() => {
     if (!isMobileOpen) return;
     mobileMenuWasOpen.current = true;
+    mobileMenuPathname.current = pathname;
     const first = mobileMenuRef.current?.querySelector<HTMLElement>(
       'button:not([disabled]), a[href], input:not([type="hidden"]), select, textarea, [tabindex]:not([tabindex="-1"])',
     );
@@ -277,17 +280,20 @@ export default function Navbar() {
     };
     document.addEventListener("keydown", handleKeyDown);
     return () => document.removeEventListener("keydown", handleKeyDown);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- pathname tylko zapamiętywany przy otwarciu
   }, [isMobileOpen]);
 
+  // Zamknięcie bez nawigacji oddaje fokus przyciskowi menu; po przejściu na inną trasę fokus zostaje na nowej stronie.
   useEffect(() => {
     if (isMobileOpen || !mobileMenuWasOpen.current) return;
     mobileMenuWasOpen.current = false;
-    if (suppressMobileFocusReturn.current) {
+    const nawigacja = mobileMenuPathname.current !== pathname;
+    if (suppressMobileFocusReturn.current || nawigacja) {
       suppressMobileFocusReturn.current = false;
       return;
     }
     mobileMenuButtonRef.current?.focus();
-  }, [isMobileOpen]);
+  }, [isMobileOpen, pathname]);
 
   // Zmiana trasy zamyka menu — stan korygowany w renderze, bez efektu.
   const [lastPathname, setLastPathname] = useState(pathname);
@@ -312,7 +318,7 @@ export default function Navbar() {
     closeDropdown();
     if (isMobileOpen) suppressMobileFocusReturn.current = true;
     setIsMobileOpen(false);
-    window.dispatchEvent(new CustomEvent("legal-hub:open", { detail: { panel } }));
+    otworzDokumentPrawny(panel);
   };
 
   return (

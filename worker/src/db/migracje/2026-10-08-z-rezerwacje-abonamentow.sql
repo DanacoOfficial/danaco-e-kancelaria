@@ -1,6 +1,14 @@
--- Jedna rezerwacja emaila na checkout abonamentu albo istniejący abonament.
--- wygasa_at=NULL oznacza aktywny abonament; oczekująca płatność ma lease 26 h,
--- a prywatny endpoint danych płatności odświeża lease przy ponowieniu checkoutu.
+-- Migracja „rezerwacje abonamentów” (08.10.2026): jedna rezerwacja adresu e-mail obejmuje otwarty
+-- checkout abonamentu albo trwający abonament, więc dwa równoległe zamówienia nie uruchomią dwóch abonamentów.
+-- wygasa_at = NULL: abonament trwający; wartość: lease kasy (45 min od otwarcia kasy, odnawiany przy
+-- ponownym otwarciu i zwalniany przez checkout.session.expired) albo płatności w rozliczeniu (21 dni).
+--
+-- Wykonanie (danaco-nexus, PO 2026-10-08-sprzedaz-produkty i PRZED wdrożeniem Workera z tej gałęzi):
+--   wrangler d1 execute lexai-db --remote --file=src/db/migracje/2026-10-08-z-rezerwacje-abonamentow.sql
+-- Migracja jest addytywna i idempotentna (CREATE TABLE IF NOT EXISTS, INSERT OR IGNORE); można ją powtórzyć.
+-- Dotychczasowy kod Workera tabeli nie używa. Otwarte checkouty sprzed wdrożenia dostają lease
+-- 26 h od utworzenia zamówienia, bo ich sesje Stripe wygasają po domyślnych 24 h.
+-- Wycofanie: D1 Time Travel (wrangler d1 time-travel restore lexai-db --timestamp=<przed>).
 CREATE TABLE IF NOT EXISTS abonament_rezerwacje (
   email         TEXT PRIMARY KEY,
   zamowienie_id TEXT NOT NULL UNIQUE,

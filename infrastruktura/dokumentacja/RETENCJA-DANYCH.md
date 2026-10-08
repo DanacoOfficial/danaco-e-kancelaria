@@ -31,6 +31,8 @@ w obu miejscach oraz nowej daty „Obowiązuje od” (`wersje.ts`, `content.ts` 
 | Odsyłacze logowania, dziennik poczty, porzucone koszyki | D1 | 30, 90 i 30 dni | wiersze usunięte |
 | Wyniki, przebiegi | `/var/lib/ekancelaria-silnik/{wyniki,przebiegi}` | 30 dni | plik usunięty |
 | Katalogi spraw CRS | `/var/lib/ekancelaria-silnik/crs/sprawy/*` | 30 dni od ostatniej zmiany w katalogu | katalog usunięty |
+| Akta przekazane silnikowi (załączniki klienta) | `/var/lib/ekancelaria-silnik/crs/akta/*` | usuwane po biegu; katalog pozostały po przerwanym procesie — 30 dni od ostatniej zmiany | katalog usunięty |
+| Dane biegów przedsionka | `/var/lib/ekancelaria-silnik/przedsionek/{wyniki,przebiegi,crs/sprawy,crs/akta}` | jak odpowiednie dane produkcji | jak wyżej |
 | Transkrypty sesji CLI | `/var/lib/ekancelaria-silnik/<konto>/projects` | 30 dni | pliki usunięte; token i ustawienia konta zostają |
 | PDF pism i raportów | `/var/lib/ekancelaria/dokumenty-pdf` | 30 dni | plik usunięty |
 | Rotowane dzienniki dostępu Caddy | `/danaco-services/logs/e-kancelaria-app/production/caddy` | 90 dni | plik `e-kancelaria.access-*` usunięty (aktywnego dziennika nie ruszamy) |

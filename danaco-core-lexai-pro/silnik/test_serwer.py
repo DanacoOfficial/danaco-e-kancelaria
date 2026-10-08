@@ -425,6 +425,7 @@ class TestSerweraHttp(CzystyStan):
         kod, dane = self.zapytaj("GET", "/stan", sekret="")
         self.assertEqual(kod, 200)
         self.assertEqual(set(dane["licznik"]), {"w_toku", "w_kolejce", "wykonane", "bledy", "limit_konta"})
+        self.assertEqual(dane["w_przekazaniu"], 0)
         self.assertEqual([p["konto"] for p in dane["profile"]], ["profil-a", "profil-b", "profil-c", "profil-rezerwa"])
         self.assertTrue(dane["wtyczka"])
         self.assertEqual(set(dane["sloty"]), {"sloty_na_konto", "rezerwa_zwyklych", "konta_dostepne", "sloty_wolne",
@@ -434,6 +435,28 @@ class TestSerweraHttp(CzystyStan):
         for konto in dane["profile"]:
             self.assertEqual(set(konto["zuzycie"]["okna"]), {"1h", "24h", "7d"})
             self.assertIn("sloty_wolne", konto)
+
+    def test_przekazanie_do_przedsionka_widoczne_w_stanie(self):
+        trwa, zwolnij = threading.Event(), threading.Event()
+
+        def przekaz(*_):
+            trwa.set()
+            zwolnij.wait(5)
+            return 200, {"ok": True}
+
+        wyniki = queue.Queue()
+        with mock.patch.object(S.przedsionek, "przekazac", return_value={"do": time.time() + 60, "wydanie": "w"}), \
+                mock.patch.object(S.przedsionek, "przekaz", side_effect=przekaz):
+            watek = threading.Thread(target=lambda: wyniki.put(self.zapytaj("POST", "/analiza", {"kategoria": "x"})))
+            watek.start()
+            self.assertTrue(trwa.wait(5))
+            stan = self.zapytaj("GET", "/stan", sekret="")[1]
+            self.assertEqual((stan["w_przekazaniu"], stan["licznik"]["w_toku"], stan["licznik"]["w_kolejce"]), (1, 0, 0))
+            zwolnij.set()
+            watek.join(5)
+        kod, dane = wyniki.get(timeout=5)
+        self.assertEqual((kod, dane["przedsionek"]), (200, {"wydanie": "w"}))
+        self.assertEqual(self.zapytaj("GET", "/stan", sekret="")[1]["w_przekazaniu"], 0)
 
     def test_upowaznienie_i_walidacja(self):
         for sciezka in ("/analiza", "/asystent", "/poczta"):
@@ -527,6 +550,23 @@ class TestSerweraHttp(CzystyStan):
         self.assertTrue(all(k == 200 for _, k, _ in wyniki))
         self.assertEqual((S._licznik["w_toku"], S._licznik["w_kolejce"]), (0, 0))
         self.assertEqual(S._sprawy_w_toku, {})
+
+
+class TestSciezkiZuzycia(unittest.TestCase):
+    def test_przedsionek_odrzuca_plik_spoza_wlasnego_katalogu(self):
+        dane = "/var/lib/ekancelaria-silnik/przedsionek"
+        with mock.patch("builtins.print"):
+            self.assertEqual(S.sciezka_zuzycia("przedsionek", {
+                "SILNIK_KATALOG_DANYCH": dane, "SILNIK_ZUZYCIE": "/var/lib/ekancelaria-silnik/zuzycie-kont.jsonl"}),
+                dane + "/zuzycie-kont.jsonl")
+        self.assertEqual(S.sciezka_zuzycia("przedsionek", {"SILNIK_KATALOG_DANYCH": dane + "/"}), dane + "/zuzycie-kont.jsonl")
+        self.assertEqual(S.sciezka_zuzycia("przedsionek", {
+            "SILNIK_KATALOG_DANYCH": dane, "SILNIK_ZUZYCIE": dane + "/inny.jsonl"}), dane + "/inny.jsonl")
+        self.assertEqual(S.sciezka_zuzycia("przedsionek", {"SILNIK_KATALOG_DANYCH": dane, "SILNIK_ZUZYCIE": ""}), "")
+
+    def test_produkcja_zachowuje_ustawiona_sciezke(self):
+        self.assertEqual(S.sciezka_zuzycia("produkcja", {"SILNIK_ZUZYCIE": "/x/zuzycie.jsonl"}), "/x/zuzycie.jsonl")
+        self.assertEqual(S.sciezka_zuzycia("produkcja", {}), "/var/lib/ekancelaria-silnik/zuzycie-kont.jsonl")
 
 
 class TestPomiaruZuzycia(CzystyStan):

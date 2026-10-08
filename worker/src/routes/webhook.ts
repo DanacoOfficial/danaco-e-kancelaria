@@ -16,7 +16,7 @@ import {
 import { przyjmijKonsultacje, PAKIET_KONSULTACJI } from "./zamowienia";
 import {
   obsluzPlatnoscProduktu, obsluzSesjeProduktu, obsluzZdarzenieAbonamentu, platnoscNieudanaProduktu,
-  subskrypcjaDoAnulowania,
+  sesjaProduktuWygasla, subskrypcjaDoAnulowania,
 } from "./produkty";
 import { zapiszZdarzenie, blad as bladDziennika } from "../lib/dziennik";
 import { sqlLicznikOplaconych } from "../lib/platnosc";
@@ -97,13 +97,36 @@ function tekst(v: unknown): string | null {
   return typeof v === "string" && v ? v : null;
 }
 
-/** Atomiczny claim operator alertów, które nie wynikają z udanej zmiany stanu. */
-async function claimAlert(env: Env, rodzaj: string, klucz: string, sprawaId: string | null): Promise<boolean> {
-  if (!klucz) return true;
-  const wynik = await env.DB.prepare(
-    "INSERT OR IGNORE INTO stripe_zdarzenia (id, typ, sprawa_id, created_at) VALUES (?, ?, ?, ?)",
-  ).bind(`notify:${rodzaj}:${klucz}`, `notify:${rodzaj}`, sprawaId, Date.now()).run();
-  return (wynik.meta?.changes ?? 0) > 0;
+const PREFIKS_W_TOKU = "w_toku:";
+// Obsługa zdarzenia trwa sekundy; przejęcie starsze niż ten próg pochodzi z przerwanej
+// instancji i wolno je przejąć ponownie, żeby zdarzenie nie przepadło.
+const PRZEJECIE_WAZNE_MS = 2 * 60 * 1000;
+
+type Przejecie = "przejete" | "obsluzone" | "w_toku";
+
+/**
+ * Atomowe przejęcie zdarzenia Stripe przed wykonaniem skutków. Dwie równoległe dostawy
+ * tego samego evt_ nie mogą obu przejść do obsługi; przejęcie po przerwanej obsłudze wygasa.
+ */
+async function przejmijZdarzenie(env: Env, id: string, typ: string): Promise<Przejecie> {
+  const teraz = Date.now();
+  const wstawione = await env.DB.prepare(
+    "INSERT OR IGNORE INTO stripe_zdarzenia (id, typ, sprawa_id, created_at) VALUES (?, ?, NULL, ?)",
+  ).bind(id, PREFIKS_W_TOKU + typ, teraz).run();
+  if ((wstawione.meta?.changes ?? 0) > 0) return "przejete";
+  const wpis = await env.DB.prepare("SELECT typ, created_at FROM stripe_zdarzenia WHERE id = ?")
+    .bind(id).first<{ typ: string; created_at: number }>();
+  if (!wpis) return "w_toku";
+  if (!wpis.typ.startsWith(PREFIKS_W_TOKU)) return "obsluzone";
+  if (teraz - wpis.created_at < PRZEJECIE_WAZNE_MS) return "w_toku";
+  const ponowne = await env.DB.prepare(
+    "UPDATE stripe_zdarzenia SET created_at = ? WHERE id = ? AND typ = ? AND created_at = ?",
+  ).bind(teraz, id, wpis.typ, wpis.created_at).run();
+  return (ponowne.meta?.changes ?? 0) > 0 ? "przejete" : "w_toku";
+}
+
+async function zwolnijZdarzenie(env: Env, id: string): Promise<void> {
+  await env.DB.prepare("DELETE FROM stripe_zdarzenia WHERE id = ? AND typ LIKE 'w_toku:%'").bind(id).run();
 }
 
 export async function handleWebhook(request: Request, env: Env): Promise<Response> {
@@ -121,17 +144,50 @@ export async function handleWebhook(request: Request, env: Env): Promise<Respons
   const typ = zdarzenie.type ?? "";
   const obiekt = zdarzenie.data?.object ?? {};
 
-  // Ponowna dostawa tego samego zdarzenia Stripe nie powtarza skutków.
+  // Ponowna dostawa tego samego zdarzenia Stripe nie powtarza skutków. Przejęcie jest atomowe,
+  // więc także dwie dostawy obsługiwane równolegle wykonują skutki (alerty, przejścia stanu) raz.
   const idZdarzenia = tekst(zdarzenie.id);
-  if (idZdarzenia) {
-    const byl = await env.DB.prepare("SELECT 1 FROM stripe_zdarzenia WHERE id = ?").bind(idZdarzenia).first();
-    if (byl) {
+  if (idZdarzenia && OBSLUGIWANE.has(typ)) {
+    const przejecie = await przejmijZdarzenie(env, idZdarzenia, typ);
+    if (przejecie === "obsluzone") {
       // Witryna anuluje subskrypcję po odpowiedzi; ponowiona dostawa musi wskazać ją ponownie.
       const anuluj = typ === "charge.refunded" ? await subskrypcjaDoAnulowania(obiekt, env) : null;
       return json({ ok: true, powtorka: true, ...(anuluj ? { anulujSubskrypcje: anuluj } : {}) });
     }
+    // 409: witryna odpowie Stripe błędem i Stripe ponowi dostawę po zakończeniu pierwszej obsługi.
+    if (przejecie === "w_toku") return json({ ok: false, powod: "zdarzenie_w_toku" }, 409);
   }
 
+  let wynik: { odpowiedz: Response; sprawaId: string | null };
+  try {
+    wynik = await obsluzZdarzenie(typ, obiekt, idZdarzenia, env);
+  } catch (err) {
+    if (idZdarzenia) await zwolnijZdarzenie(env, idZdarzenia);
+    throw err;
+  }
+  const { odpowiedz, sprawaId } = wynik;
+  if (idZdarzenia && OBSLUGIWANE.has(typ)) {
+    if (odpowiedz.ok && sprawaId) {
+      await env.DB.prepare("UPDATE stripe_zdarzenia SET typ = ?, sprawa_id = ?, created_at = ? WHERE id = ?")
+        .bind(typ, sprawaId, Date.now(), idZdarzenia).run();
+    } else {
+      // Zdarzenie bez rozpoznanej sprawy albo z błędem: ponowiona dostawa ma przejść obsługę od nowa.
+      await zwolnijZdarzenie(env, idZdarzenia);
+    }
+  }
+  return odpowiedz;
+}
+
+const OBSLUGIWANE = new Set([
+  "checkout.session.completed", "checkout.session.async_payment_succeeded", "checkout.session.async_payment_failed",
+  "checkout.session.expired", "charge.refunded", "charge.dispute.created", "charge.dispute.closed",
+  "invoice.paid", "invoice.payment_failed", "customer.subscription.updated", "customer.subscription.deleted",
+  "ekancelaria.kwota_niezgodna",
+]);
+
+async function obsluzZdarzenie(
+  typ: string, obiekt: Obiekt, idZdarzenia: string | null, env: Env,
+): Promise<{ odpowiedz: Response; sprawaId: string | null }> {
   let odpowiedz: Response;
   let sprawaId: string | null = null;
   switch (typ) {
@@ -139,12 +195,9 @@ export async function handleWebhook(request: Request, env: Env): Promise<Respons
     case "checkout.session.async_payment_succeeded": {
       const sesja = obiekt as unknown as SesjaCheckout;
       // Zamówienie produktu spoza kreatora (abonament, LexArena, VIP) niesie zamowienieId zamiast caseId.
-      const wynik = sesja.metadata?.zamowienieId
+      return sesja.metadata?.zamowienieId
         ? await obsluzSesjeProduktu(sesja, env)
         : await obsluzSesje(sesja, env);
-      odpowiedz = wynik.odpowiedz;
-      sprawaId = wynik.sprawaId;
-      break;
     }
     case "checkout.session.async_payment_failed": {
       const sesja = obiekt as unknown as SesjaCheckout;
@@ -155,9 +208,10 @@ export async function handleWebhook(request: Request, env: Env): Promise<Respons
       break;
     }
     case "checkout.session.expired": {
-      const sesja = obiekt as unknown as SesjaCheckout;
+      // Porzucona kasa: zamówienie abonamentu zwalnia rezerwację adresu, sprawa z kreatora zostaje bez zmian.
+      const sesja = obiekt as unknown as SesjaCheckout & { created?: number };
       sprawaId = sesja.metadata?.zamowienieId
-        ? await platnoscNieudanaProduktu(sesja, env)
+        ? await sesjaProduktuWygasla(sesja, env)
         : tekst(sesja.metadata?.caseId);
       odpowiedz = json({ ok: true });
       break;
@@ -181,22 +235,15 @@ export async function handleWebhook(request: Request, env: Env): Promise<Respons
       odpowiedz = json({ ok: true });
       break;
     case "ekancelaria.kwota_niezgodna":
-      await zapiszZdarzenie(env, "platnosc.kwota_niezgodna", { sprawa: tekst(obiekt.sprawa) ?? tekst(obiekt.caseId) }, "error");
-      if (await claimAlert(env, "kwota-niezgodna", idZdarzenia ?? tekst(obiekt.caseId) ?? "", tekst(obiekt.sprawa) ?? tekst(obiekt.caseId))) {
-        await alertOperatora(env, "Kwota płatności niezgodna z cennikiem — analiza nie ruszyła", obiekt);
-      }
+      sprawaId = tekst(obiekt.sprawa) ?? tekst(obiekt.caseId);
+      await zapiszZdarzenie(env, "platnosc.kwota_niezgodna", { sprawa: sprawaId, zdarzenie: idZdarzenia }, "error");
+      await alertOperatora(env, "Kwota płatności niezgodna z cennikiem — analiza nie ruszyła", obiekt);
       odpowiedz = json({ ok: true });
       break;
     default:
-      return json({ ok: true, obsluzone: false });
+      return { odpowiedz: json({ ok: true, obsluzone: false }), sprawaId: null };
   }
-
-  if (idZdarzenia && odpowiedz.ok && sprawaId) {
-    await env.DB.prepare(
-      "INSERT OR IGNORE INTO stripe_zdarzenia (id, typ, sprawa_id, created_at) VALUES (?, ?, ?, ?)"
-    ).bind(idZdarzenia, typ, sprawaId, Date.now()).run();
-  }
-  return odpowiedz;
+  return { odpowiedz, sprawaId };
 }
 
 async function obsluzSesje(
@@ -218,12 +265,10 @@ async function obsluzSesje(
   if (zapisana && (produktDokupienia(planId) || zapisana.parent_case_id)) {
     if (!zapisana.parent_case_id || zapisana.plan !== planId) {
       await zapiszZdarzenie(env, "platnosc.plan_niezgodny", { sprawa: caseId, plan: planId, kod: zapisana?.plan ?? "brak_sprawy" }, "warn");
-      if (await claimAlert(env, "plan-niezgodny", sesja.id, caseId)) {
-        await alertOperatora(env, "Płatność za dokupienie dla sprawy, która nie jest dokupieniem — analiza nie ruszyła (zwrot?)", {
-          sprawa: caseId, sesja: sesja.id, plan_platnosci: planId, plan_sprawy: zapisana?.plan ?? "brak sprawy",
-          kwota_gr: sesja.amount_total ?? "",
-        });
-      }
+      await alertOperatora(env, "Płatność za dokupienie dla sprawy, która nie jest dokupieniem — analiza nie ruszyła (zwrot?)", {
+        sprawa: caseId, sesja: sesja.id, plan_platnosci: planId, plan_sprawy: zapisana?.plan ?? "brak sprawy",
+        kwota_gr: sesja.amount_total ?? "",
+      });
       return { odpowiedz: json({ ok: true, pominiete: true, powod: "plan_niezgodny" }), sprawaId: caseId };
     }
   }
@@ -238,13 +283,11 @@ async function obsluzSesje(
       kwota_gr: sesja.amount_total ?? null, waluta: sesja.currency ?? null,
       oczekiwano_gr: oczekiwanaKwota, oczekiwana_waluta: "pln",
     }, "error");
-    if (await claimAlert(env, "case-kwota-niezgodna", sesja.id, caseId)) {
-      await alertOperatora(env, "Kwota płatności za sprawę niezgodna z cennikiem — analiza nie ruszyła", {
-        sprawa: caseId, sesja: sesja.id, plan: planId,
-        zaplacono_gr: sesja.amount_total ?? "", waluta_sesji: sesja.currency ?? "",
-        oczekiwano_gr: oczekiwanaKwota ?? "", oczekiwana_waluta: "pln",
-      });
-    }
+    await alertOperatora(env, "Kwota płatności za sprawę niezgodna z cennikiem — analiza nie ruszyła", {
+      sprawa: caseId, sesja: sesja.id, plan: planId,
+      zaplacono_gr: sesja.amount_total ?? "", waluta_sesji: sesja.currency ?? "",
+      oczekiwano_gr: oczekiwanaKwota ?? "", oczekiwana_waluta: "pln",
+    });
     return { odpowiedz: json({ ok: true, pominiete: true, powod: "kwota_niezgodna" }), sprawaId: caseId };
   }
   const now = Date.now();
@@ -278,16 +321,14 @@ async function obsluzSesje(
       .first<{ stripe_session_id: string | null; status: string }>();
     if (zapisana?.stripe_session_id !== sesja.id) {
       await zapiszZdarzenie(env, "platnosc.pominieta", { sprawa: caseId, plan: planId, kod: zapisana?.status ?? "brak_sprawy" }, "warn");
-      if (await claimAlert(env, "case-nierozliczony", sesja.id, caseId)) {
-        await alertOperatora(env, "Płatność bez analizy — sprawa nieznana albo już opłacona (zwrot?)", {
-          sprawa: caseId,
-          sesja: sesja.id,
-          payment_intent: sesja.payment_intent ?? "",
-          kwota_gr: sesja.amount_total ?? "",
-          stan_sprawy: zapisana?.status ?? "brak sprawy",
-          sesja_zapisana: zapisana?.stripe_session_id ?? "",
-        });
-      }
+      await alertOperatora(env, "Płatność bez analizy — sprawa nieznana albo już opłacona (zwrot?)", {
+        sprawa: caseId,
+        sesja: sesja.id,
+        payment_intent: sesja.payment_intent ?? "",
+        kwota_gr: sesja.amount_total ?? "",
+        stan_sprawy: zapisana?.status ?? "brak sprawy",
+        sesja_zapisana: zapisana?.stripe_session_id ?? "",
+      });
     }
     return { odpowiedz: json({ ok: true, pominiete: true }), sprawaId: caseId };
   }
@@ -442,13 +483,13 @@ async function obsluzZwrot(charge: Obiekt, env: Env): Promise<string | null> {
   const zwrocono = Number(charge.amount_refunded ?? 0);
   const pelny = charge.refunded === true || (kwota > 0 && zwrocono >= kwota);
   const now = Date.now();
-  const stanPlatnosci = pelny ? "zwrocona" : "zwrocona_czesciowo";
-  const zmiana = await env.DB.prepare(
+  // Każde zdarzenie zwrotu (także drugi zwrot częściowy z tym samym stanem) daje wpis i alert;
+  // powtórną dostawę tego samego zdarzenia zatrzymuje przejęcie w handleWebhook.
+  await env.DB.prepare(
     `UPDATE cases SET platnosc = ?, platnosc_at = ?, updated_at = ?,
             status = CASE WHEN ? = 1 AND status IN ('pending', 'paid') THEN 'refunded' ELSE status END
-     WHERE id = ? AND (COALESCE(platnosc, '') != ? OR (? = 1 AND status IN ('pending', 'paid')))`
-  ).bind(stanPlatnosci, now, now, pelny ? 1 : 0, sprawa.id, stanPlatnosci, pelny ? 1 : 0).run();
-  if ((zmiana.meta?.changes ?? 0) === 0) return sprawa.id;
+     WHERE id = ?`
+  ).bind(pelny ? "zwrocona" : "zwrocona_czesciowo", now, now, pelny ? 1 : 0, sprawa.id).run();
   await zapiszZdarzenie(env, "platnosc.zwrot", {
     sprawa: sprawa.id, kod: pelny ? "pelny" : "czesciowy", kwota_gr: kwota, zwrocono_gr: zwrocono, stan_analizy: sprawa.status,
   }, "warn");
@@ -473,10 +514,8 @@ async function obsluzSpor(typ: string, spor: Obiekt, env: Env): Promise<string |
     ? "spor"
     : spor.status === "won" ? "spor_wygrany" : spor.status === "lost" ? "spor_przegrany" : "spor";
   const now = Date.now();
-  const zmiana = await env.DB.prepare(
-    "UPDATE cases SET platnosc = ?, platnosc_at = ?, updated_at = ? WHERE id = ? AND COALESCE(platnosc, '') != ?",
-  ).bind(stan, now, now, sprawa.id, stan).run();
-  if ((zmiana.meta?.changes ?? 0) === 0) return sprawa.id;
+  await env.DB.prepare("UPDATE cases SET platnosc = ?, platnosc_at = ?, updated_at = ? WHERE id = ?")
+    .bind(stan, now, now, sprawa.id).run();
   await zapiszZdarzenie(env, "platnosc.spor", { sprawa: sprawa.id, kod: stan, powod: tekst(spor.reason), kwota_gr: Number(spor.amount ?? 0) }, "warn");
   await alertOperatora(env, typ === "charge.dispute.created" ? "Spór płatności (chargeback) otwarty" : "Spór płatności zamknięty", {
     sprawa: sprawa.id,

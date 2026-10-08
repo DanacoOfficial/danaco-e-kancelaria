@@ -468,15 +468,27 @@ _bramka = KolejkaPriorytetowa(LIMIT_ROWNOLEGLYCH, REZERWA_PRIORYTETU)
 SLOTY_KONTA = int(os.environ.get("SILNIK_SLOTY_KONTA", "3"))
 REZERWA_ZWYKLYCH = max(1, int(os.environ.get("SILNIK_REZERWA_ZWYKLYCH", str(LIMIT_ROWNOLEGLYCH))))
 CZEKANIE_SLOTU_S = int(os.environ.get("SILNIK_CZEKANIE_SLOTU", "900"))
-ZUZYCIE_PLIK = os.environ.get("SILNIK_ZUZYCIE", os.path.join(
-    os.environ.get("SILNIK_KATALOG_DANYCH", "/var/lib/ekancelaria-silnik"), "zuzycie-kont.jsonl"))
+def sciezka_zuzycia(etap: str, srodowisko) -> str:
+    """Dziennik zużycia instancji. Przedsionek dziedziczy plik bazowy produkcji (EnvironmentFile), więc ścieżka
+    spoza jego SILNIK_KATALOG_DANYCH wraca do własnego katalogu: wspólny plik mieszał biegi i przepisywał cudze wiersze."""
+    dane = srodowisko.get("SILNIK_KATALOG_DANYCH", "/var/lib/ekancelaria-silnik").rstrip("/") or "/"
+    domyslna = os.path.join(dane, "zuzycie-kont.jsonl")
+    sciezka = srodowisko.get("SILNIK_ZUZYCIE", domyslna)
+    if etap == "przedsionek" and sciezka and os.path.dirname(os.path.abspath(sciezka)) != os.path.abspath(dane):
+        print("ekancelaria-silnik zuzycie_poza_katalogiem_przedsionka %s -> %s" % (sciezka, domyslna), flush=True)
+        return domyslna
+    return sciezka
+
+
+ZUZYCIE_PLIK = sciezka_zuzycia(przedsionek.ETAP, os.environ)
 zuzycie = konta.ZuzycieKont(ZUZYCIE_PLIK)
 # Dzienniki zużycia innych instancji na tych samych kontach (przedsionek czyta produkcję): przy starcie
 # przejmujemy ich trwające karencje, żeby nie odbijać się od konta, które już wiadomo, że jest na limicie.
 _DANE_SILNIKA = os.environ.get("SILNIK_KATALOG_DANYCH", "/var/lib/ekancelaria-silnik").rstrip("/")
 _ZUZYCIE_SASIADA = (os.path.join(os.path.dirname(_DANE_SILNIKA), "zuzycie-kont.jsonl") if przedsionek.ETAP == "przedsionek"
                     else os.path.join(_DANE_SILNIKA, "przedsionek", "zuzycie-kont.jsonl"))
-ZUZYCIE_INNE = [s.strip() for s in os.environ.get("SILNIK_ZUZYCIE_INNE", _ZUZYCIE_SASIADA).split(",") if s.strip()]
+ZUZYCIE_INNE = [s.strip() for s in os.environ.get("SILNIK_ZUZYCIE_INNE", _ZUZYCIE_SASIADA).split(",")
+                if s.strip() and os.path.abspath(s.strip()) != os.path.abspath(ZUZYCIE_PLIK or "/")]
 # Okno obciążenia konta przy wyborze: limit sesji abonamentu liczy się w oknach 5-godzinnych.
 OKNO_OBCIAZENIA_S = int(os.environ.get("SILNIK_OKNO_OBCIAZENIA", "18000"))
 
@@ -511,6 +523,8 @@ def przywroc_karencje() -> int:
 _klasa_biegu = threading.local()
 _licznik = {"w_toku": 0, "w_kolejce": 0, "wykonane": 0, "bledy": 0, "limit_konta": 0}
 _zamek = threading.Lock()
+# Zlecenia przekazane do przedsionka i jeszcze bez odpowiedzi; /stan („w_przekazaniu”) blokuje nimi restart w wydaniu.
+_przekazane = {"w_toku": 0}
 # Sprawy przyjete i jeszcze nieskonczone. Ponowne zlecenie tej samej sprawy (straznik
 # Workera, ponowienie po zerwanym polaczeniu) czeka na trwajacy bieg zamiast liczyc drugi.
 _sprawy_w_toku: dict = {}
@@ -1973,9 +1987,10 @@ class Obsluga(BaseHTTPRequestHandler):
             return
         with _zamek:
             stan = dict(_licznik)
+            w_przekazaniu = _przekazane["w_toku"]
         self._odpowiedz(200, {
             "ok": True, "usluga": "ekancelaria-silnik-cli", "profil": PROFIL,
-            "limit_rownoleglych": LIMIT_ROWNOLEGLYCH, "licznik": stan,
+            "limit_rownoleglych": LIMIT_ROWNOLEGLYCH, "licznik": stan, "w_przekazaniu": w_przekazaniu,
             "kolejka": _bramka.stan(), "tryb_priorytetu": TRYB_PRIORYTETU,
             "sloty": pula.stan(),
             "wtyczka": WTYCZKA if os.path.isdir(WTYCZKA) else None,
@@ -1994,7 +2009,13 @@ class Obsluga(BaseHTTPRequestHandler):
             self._odpowiedz(413, {"ok": False, "kod": "zly_rozmiar"})
             return
         limit = 120 if self.path == "/asystent" else 7200
-        kod, ladunek = przedsionek.przekaz(self.path, self.rfile.read(dlugosc), SEKRET, limit)
+        with _zamek:
+            _przekazane["w_toku"] += 1
+        try:
+            kod, ladunek = przedsionek.przekaz(self.path, self.rfile.read(dlugosc), SEKRET, limit)
+        finally:
+            with _zamek:
+                _przekazane["w_toku"] -= 1
         ladunek["przedsionek"] = {"wydanie": podlaczenie.get("wydanie")}
         print(f"przedsionek {self.path} kod={kod} wydanie={podlaczenie.get('wydanie')}", flush=True)
         self._odpowiedz(kod, ladunek)

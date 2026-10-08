@@ -121,11 +121,12 @@ export default function LegalHubModal({
     try { sessionStorage.setItem(SESSION_KEY, id); } catch {}
   };
 
-  // Otwarcie modalu zaczyna od panelu wskazanego przez wywołującego.
-  const [wasOpen, setWasOpen] = useState(false);
-  if (isOpen !== wasOpen) {
-    setWasOpen(isOpen);
-    if (isOpen) ustawPanel(initialPanel);
+  // Otwarcie modalu (albo nowe wskazanie przy otwartym) zaczyna od panelu wywołującego.
+  const wskazanie = isOpen ? initialPanel : null;
+  const [ostatnieWskazanie, setOstatnieWskazanie] = useState<string | null>(null);
+  if (wskazanie !== ostatnieWskazanie) {
+    setOstatnieWskazanie(wskazanie);
+    if (wskazanie) ustawPanel(wskazanie);
   }
 
   const toggleSection = useCallback((key: string) => {
@@ -191,26 +192,33 @@ export default function LegalHubModal({
     return () => document.removeEventListener("keydown", handler);
   }, [isOpen, onClose]);
 
-  // Focus trap
+  // Focus trap; lista elementów liczona przy każdym Tab (zmienia się z panelem), po zamknięciu fokus wraca do wywołującego.
   useEffect(() => {
     if (!isOpen || !modalRef.current) return;
     const modal = modalRef.current;
-    const focusable = modal.querySelectorAll<HTMLElement>(
-      'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+    const wywolujacy = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const elementy = () => modal.querySelectorAll<HTMLElement>(
+      'button:not([disabled]), [href], input:not([disabled]), select, textarea, [tabindex]:not([tabindex="-1"])'
     );
-    const first = focusable[0];
-    const last  = focusable[focusable.length - 1];
-    first?.focus();
+    elementy()[0]?.focus();
     const trap = (e: KeyboardEvent) => {
       if (e.key !== "Tab") return;
+      const lista = elementy();
+      const first = lista[0];
+      const last  = lista[lista.length - 1];
+      if (!first) return;
+      const poza = !modal.contains(document.activeElement);
       if (e.shiftKey) {
-        if (document.activeElement === first) { e.preventDefault(); last?.focus(); }
+        if (poza || document.activeElement === first) { e.preventDefault(); last?.focus(); }
       } else {
-        if (document.activeElement === last)  { e.preventDefault(); first?.focus(); }
+        if (poza || document.activeElement === last)  { e.preventDefault(); first.focus(); }
       }
     };
     document.addEventListener("keydown", trap);
-    return () => document.removeEventListener("keydown", trap);
+    return () => {
+      document.removeEventListener("keydown", trap);
+      if (wywolujacy?.isConnected) wywolujacy.focus();
+    };
   }, [isOpen]);
 
   // Reading progress bar

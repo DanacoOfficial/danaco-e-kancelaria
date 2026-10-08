@@ -23,6 +23,8 @@ import { BASE_PLANS, ADDONS } from "@/data/plans";
 import { trackFunnel } from "@/lib/analytics";
 import { opisMetodPlatnosci } from "@/data/metody-platnosci";
 import { detectCase, DEADLINES, DOCUMENT_CHECKLISTS } from "@/utils/caseDetector";
+import { adresKreatoraZKoszyka } from "@/components/case/koszyk-do-kreatora";
+import { ROZSZERZENIA_PLIKOW_ZGLOSZENIA } from "@/components/form/pliki-zgloszenia";
 
 // ── Typy ─────────────────────────────────────────────────────────────
 interface Message {
@@ -249,6 +251,16 @@ const MessageBubble = memo(function MessageBubble({ msg }: { msg: Message }) {
   );
 });
 
+/** Wskazówka czatu dla kroku kreatora (`wizard:step-change`, kroki 0–2: Sprawa, Szczegóły, Pakiet). */
+export function wskazowkaKrokuKreatora(krok: unknown): { text: string; suggestions: string[] } | undefined {
+  const wskazowki: Record<number, { text: string; suggestions: string[] }> = {
+    0: { text: "💡 W kroku „Sprawa” wybierz kategorię, podtyp i odpowiedz na pytania. Jeśli nie wiesz, która kategoria pasuje, wybierz najbliższą i opisz szczegóły własnymi słowami.", suggestions: ["Nie wiem którą wybrać", "Co mam napisać w opisie?", "Czy to wpływa na cenę?"] },
+    1: { text: "✉️ W kroku „Szczegóły” możesz dodać dokumenty, podać email i zaakceptować wymagane warunki. Dokumenty są opcjonalne.", suggestions: ["Jakie dokumenty wgrać?", "Czy mogę dosłać później?", "Gdzie zobaczę wynik?"] },
+    2: { text: "🛒 W kroku „Pakiet” wybierz pakiet dopasowany do swojej sprawy. Kwota do zapłaty jest pod listą pakietów; sprawdź ją i przejdź do płatności.", suggestions: ["Ile kosztuje adwokat?", "Co zawiera Kompleksowa pomoc?", "Czy mogę zmienić pakiet później?"] },
+  };
+  return typeof krok === "number" ? wskazowki[krok] : undefined;
+}
+
 // ════════════════════════════════════════════════════════════════════
 export default function ChatWidget() {
   const pathname = usePathname();
@@ -288,7 +300,9 @@ export default function ChatWidget() {
   // po 4s. Dymek chowa się automatycznie po 10s (nie blokuje ponownego pokazania).
   // Tylko RĘCZNE zamknięcie (X) dezaktywuje dymek do końca sesji (chat_peek_dismissed).
   useEffect(() => {
-    if (sessionStorage.getItem("chat_peek_dismissed")) return;
+    try {
+      if (sessionStorage.getItem("chat_peek_dismissed")) return;
+    } catch { /* bez sessionStorage dymek pokazuje się jak przy pierwszej wizycie */ }
     if (isOpen) return; // nie pokazuj jeśli panel już otwarty
     const t = setTimeout(() => {
       setShowPeek(true);
@@ -411,13 +425,7 @@ export default function ChatWidget() {
   });
   const onCaseOpen = useEffectEvent(() => { setIsOpen(true); setActiveTab("case"); setHasNotification(false); });
   const onWizardStep = useEffectEvent((e: Event) => {
-    const wizardStepHints: Record<number, { text: string; suggestions: string[] }> = {
-      0: { text: "💡 W kroku „Sprawa” wybierz kategorię, podtyp i odpowiedz na pytania. Jeśli nie wiesz, która kategoria pasuje, wybierz najbliższą i opisz szczegóły własnymi słowami.", suggestions: ["Nie wiem którą wybrać", "Co mam napisać w opisie?", "Czy to wpływa na cenę?"] },
-      1: { text: "✉️ W kroku „Szczegóły” możesz dodać dokumenty, podać email i zaakceptować wymagane warunki. Dokumenty są opcjonalne.", suggestions: ["Jakie dokumenty wgrać?", "Czy mogę dosłać później?", "Gdzie zobaczę wynik?"] },
-      2: { text: `🛒 Wybierz pakiet dopasowany do swojej sprawy. Aktualnie: ${plan.name} (${plan.price} zł). Następnie sprawdź kwotę i przejdź do płatności.`, suggestions: ["Ile kosztuje adwokat?", "Co zawiera Kompleksowa pomoc?", "Czy mogę zmienić pakiet później?"] },
-    };
-    const stepNum = (e as CustomEvent).detail?.step as number;
-    const hint = wizardStepHints[stepNum];
+    const hint = wskazowkaKrokuKreatora((e as CustomEvent).detail?.step);
     if (hint) {
       addMsg({ role: "assistant", content: hint.text, suggestions: hint.suggestions });
       if (window.innerWidth >= 768) {
@@ -462,7 +470,7 @@ export default function ChatWidget() {
     else if (!e.shiftKey && document.activeElement === ostatni) { e.preventDefault(); pierwszy.focus(); }
   };
 
-  const handleGoToForm = () => { closePanel(); router.push("/zgloszenie?z-koszyka=1"); };
+  const handleGoToForm = () => { closePanel(); router.push(adresKreatoraZKoszyka()); };
 
   // ════════════════════════════════════════════════════════════════
   return (
@@ -683,7 +691,7 @@ export default function ChatWidget() {
                   aria-label="Dołącz plik do rozmowy"
                   type="file"
                   multiple
-                  accept=".pdf,.doc,.docx,.txt,.jpg,.png"
+                  accept={ROZSZERZENIA_PLIKOW_ZGLOSZENIA}
                   style={{ display: "none" }}
                   onChange={e => { if (e.target.files) addFiles(Array.from(e.target.files)); }}
                 />

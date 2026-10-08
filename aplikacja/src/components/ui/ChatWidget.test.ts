@@ -18,3 +18,16 @@ describe("getResponse — reguła cennika", () => {
     expect(getResponse("Ile trzeba zapłacić za pakiet?").text).toContain("149 zł");
   });
 });
+
+describe("wskazowkaKrokuKreatora — zgodność z krokami kreatora (wizard:step-change)", () => {
+  it("ma wskazówkę dla każdego z trzech kroków i żadnej dla kroków starego kreatora", async () => {
+    const { wskazowkaKrokuKreatora } = await import("./ChatWidget");
+    const { readFileSync } = await import("node:fs");
+    const kreator = readFileSync(`${process.cwd()}/src/app/zgloszenie/Kreator.tsx`, "utf8");
+    const etykiety = JSON.parse(/const STEP_LABELS = (\[[^\]]*\]);/.exec(kreator)![1]) as string[];
+    expect(etykiety).toEqual(["Sprawa", "Szczegóły", "Pakiet"]);
+    etykiety.forEach((etykieta, krok) => expect(wskazowkaKrokuKreatora(krok)?.text, etykieta).toContain(`„${etykieta}”`));
+    expect(wskazowkaKrokuKreatora(3)).toBeUndefined();
+    expect(wskazowkaKrokuKreatora("1")).toBeUndefined();
+  });
+});

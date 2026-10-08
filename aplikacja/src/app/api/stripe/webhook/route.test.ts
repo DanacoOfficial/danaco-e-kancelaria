@@ -73,6 +73,21 @@ describe("webhook Stripe → Worker", () => {
     expect(JSON.parse(fetchMock.mock.calls[0][1].body).type).toBe("ekancelaria.kwota_niezgodna");
   });
 
+  it("alert niezgodnej kwoty niesie identyfikator pochodny od zdarzenia Stripe (Worker pomija ponowioną dostawę)", async () => {
+    await POST(zadanie(sesja({ amount_total: 100 })));
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body).id).toBe("ekancelaria.kwota_niezgodna:evt_1");
+  });
+
+  it("N2: wygasła sesja zamówienia abonamentu trafia do Workera (zwolnienie rezerwacji adresu)", async () => {
+    const res = await POST(zadanie({
+      id: "evt_wyg", type: "checkout.session.expired",
+      data: { object: { id: "cs_wyg", status: "expired", metadata: { zamowienieId: "z-1", produktId: "b2b-starter" } } },
+    }));
+    expect(res.status).toBe(200);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body).type).toBe("checkout.session.expired");
+  });
+
   it("dodatek spoza cennika jest traktowany jak niezgodna kwota", async () => {
     const res = await POST(zadanie(sesja({ metadata: { caseId: SPRAWA, planId: "basic", addons: "lex-boost-plus" } })));
     expect((await res.json()).powod).toBe("kwota_niezgodna");
@@ -85,7 +100,10 @@ describe("webhook Stripe → Worker", () => {
   });
 
   it("zwrot i spór są przekazywane do Workera", async () => {
-    for (const typ of ["charge.refunded", "charge.dispute.created", "charge.dispute.closed", "checkout.session.async_payment_failed"]) {
+    for (const typ of [
+      "charge.refunded", "charge.dispute.created", "charge.dispute.closed", "checkout.session.async_payment_failed",
+      "checkout.session.expired",
+    ]) {
       fetchMock.mockClear();
       const res = await POST(zadanie({ id: "evt_x", type: typ, data: { object: { id: "ch_1" } } }));
       expect(res.status).toBe(200);

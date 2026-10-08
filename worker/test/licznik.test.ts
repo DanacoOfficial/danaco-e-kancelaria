@@ -75,7 +75,7 @@ describe("Licznik opłaconych spraw konta (WORKER-DANE-11)", () => {
     atrapaFetch();
     await webhook(db, {
       id: "evt_a", type: "checkout.session.completed",
-      data: { object: { id: "cs_live_n", payment_status: "paid", customer_email: "klient@example.com", metadata: { caseId: nowa, planId: "basic" } } },
+      data: { object: { id: "cs_live_n", payment_status: "paid", amount_total: 14900, currency: "pln", customer_email: "klient@example.com", metadata: { caseId: nowa, planId: "basic" } } },
     });
     expect(licznikKonta(db, "konto-1")).toBe(2);
   });

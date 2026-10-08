@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { ChevronDown, MessageCircle, BookOpen, Scale, Info, HelpCircle, Building, ArrowRight } from "lucide-react";
 import { faqItems } from "@/data/faq";
+import { otworzDokumentPrawny } from "@/components/layout/legal-hub-zdarzenie";
 
 const INFO_CATEGORIES = [
   { label: "Dokumenty prawne",          desc: "Regulamin, OWU, polityki, RODO",            panel: "regulamin",     icon: Scale },
@@ -16,7 +17,7 @@ export default function FAQSection() {
   const [infoExpanded, setInfoExpanded] = useState(false);
 
   const openLegalPanel = (panel: string) => {
-    window.dispatchEvent(new CustomEvent("legal-hub:open", { detail: { panel } }));
+    otworzDokumentPrawny(panel);
   };
 
   const openChat = () => {

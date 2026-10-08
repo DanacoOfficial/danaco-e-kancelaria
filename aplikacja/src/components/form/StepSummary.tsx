@@ -6,6 +6,7 @@ import DeadlineCard from "@/components/case/DeadlineCard";
 import DocumentChecklist from "@/components/case/DocumentChecklist";
 import CaseStrengthMeter from "@/components/case/CaseStrengthMeter";
 import { zgodyKompletne, type KluczZgody, type ZgodyFormularza } from "@/lib/zgody";
+import { otworzDokumentPrawny } from "@/components/layout/legal-hub-zdarzenie";
 
 interface StepSummaryProps {
   categoryId: string;
@@ -181,7 +182,7 @@ export default function StepSummary({
                 type="button"
                 onClick={(e) => {
                   e.preventDefault();
-                  window.dispatchEvent(new CustomEvent("legal-hub:open", { detail: { panel: consent.slug } }));
+                  otworzDokumentPrawny(consent.slug);
                 }}
                 className="underline text-[var(--color-text-link)] hover:text-[var(--color-text-link-hover)]"
               >
@@ -203,7 +204,7 @@ export default function StepSummary({
               type="button"
               onClick={(e) => {
                 e.preventDefault();
-                window.dispatchEvent(new CustomEvent("legal-hub:open", { detail: { panel: "regulamin" } }));
+                otworzDokumentPrawny("regulamin");
               }}
               className="underline text-[var(--color-text-link)] hover:text-[var(--color-text-link-hover)]"
             >

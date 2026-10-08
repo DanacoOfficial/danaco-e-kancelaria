@@ -61,6 +61,29 @@ describe("POST /api/stripe/produkt", () => {
     expect(p.get("line_items[0][price_data][currency]")).toBe("eur");
   });
 
+  it("abonament: sesja kasy wygasa w terminie ustalonym przez Workera (expires_at)", async () => {
+    odpowiedzWorkera = new Response(JSON.stringify({
+      ...daneWorkera, produktId: "b2b-starter", rodzaj: "abonament", kwotaGr: 4_900, waluta: "eur", okres: "month",
+      sesjaWygasaAt: 1_900_000_000,
+    }), { status: 200 });
+    await zadanie({ zamowienieId: ID, token: TOKEN });
+    expect(new URLSearchParams(String(wywolania[1].opcje?.body)).get("expires_at")).toBe("1900000000");
+  });
+
+  it("N3: konflikt rezerwacji abonamentu nie jest przedstawiany jako opłacone zamówienie", async () => {
+    odpowiedzWorkera = new Response(JSON.stringify({ ok: false, kod: "ma_abonament" }), { status: 409 });
+    const odp = await zadanie({ zamowienieId: ID, token: TOKEN });
+    expect(odp.status).toBe(409);
+    const { error } = await odp.json() as { error: string };
+    expect(error).not.toMatch(/opłacone/);
+    expect(error).toMatch(/trwa już inny zakup abonamentu/);
+    odpowiedzWorkera = new Response(JSON.stringify({ ok: false, kod: "platnosc_w_toku" }), { status: 409 });
+    expect((await (await zadanie({ zamowienieId: ID, token: TOKEN })).json()).error).toMatch(/w trakcie rozliczenia/);
+    odpowiedzWorkera = new Response(JSON.stringify({ ok: false, kod: "juz_oplacone" }), { status: 409 });
+    expect((await (await zadanie({ zamowienieId: ID, token: TOKEN })).json()).error).toMatch(/zostało już opłacone/);
+    expect(wywolania.filter((w) => w.adres.startsWith("https://api.stripe.com/"))).toHaveLength(0);
+  });
+
   it("nieprawidłowe dane: 400 i żadnego wywołania zewnętrznego", async () => {
     expect((await zadanie({ zamowienieId: "x", token: TOKEN })).status).toBe(400);
     expect((await zadanie({ zamowienieId: ID, token: "krótki" })).status).toBe(400);

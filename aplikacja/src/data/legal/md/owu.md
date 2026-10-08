@@ -1,5 +1,5 @@
 # OGÓLNE WARUNKI UMOWY (OWU)
-Obowiązuje od: 08.10.2026 r.
+Obowiązuje od: 09.10.2026 r.
 
 ## § 1. Definicje
 
@@ -13,7 +13,8 @@ Obowiązuje od: 08.10.2026 r.
    - g) „Treści cyfrowej” — rozumie się przez to dane wytwarzane i dostarczane w postaci cyfrowej, w szczególności plik PDF;
    - h) „Materiałach” — rozumie się przez to wszelkie dokumenty, informacje, opisy, dane, załączniki oraz oświadczenia przekazane przez Użytkownika w związku z zamówieniem Usługi;
    - i) „Wyniku analizy” — rozumie się przez to treść cyfrową stanowiącą rezultat Usługi;
-   - j) „Regulaminie” — rozumie się przez to regulamin świadczenia usług drogą elektroniczną obowiązujący na Platformie.
+   - j) „Regulaminie” — rozumie się przez to regulamin świadczenia usług drogą elektroniczną obowiązujący na Platformie;
+   - k) „Produkcie”, „Abonamencie”, „Okresie rozliczeniowym”, „LexArenie”, „Analizie VIP” i „API” — rozumie się przez to odpowiednio Produkt, Abonament, Okres rozliczeniowy, LexArenę, Analizę VIP i API w rozumieniu Regulaminu.
 
 ## § 2. Przedmiot i charakter Umowy
 
@@ -30,6 +31,14 @@ Obowiązuje od: 08.10.2026 r.
 5. Operator wykonuje Usługę wyłącznie w granicach informacji ujawnionych przez Użytkownika oraz jakości przekazanych Materiałów.
 6. Wszelkie elementy wykraczające poza zakres wskazany w niniejszym paragrafie pozostają poza zakresem Umowy i nie mogą być domniemywane.
 
+## § 2a. Umowy o Produkty
+
+1. OWU stosuje się do Umów o Abonament, pakiet LexArena i Analizę VIP z odmiennościami wynikającymi z niniejszego paragrafu oraz z § 8a–8c Regulaminu.
+2. Umowa o Abonament jest zawierana na czas nieoznaczony i odnawia się automatycznie na kolejne Okresy rozliczeniowe do chwili rezygnacji złożonej zgodnie z § 8a ust. 6 Regulaminu; § 2 ust. 2 nie stosuje się. Każda analiza założona w ramach Abonamentu stanowi Usługę, a jej rezultat — Wynik analizy, w zakresie i w granicach limitu określonych w § 8a Regulaminu.
+3. Umowa o pakiet LexArena jest zawierana na okres dostępu określony w § 8b ust. 1 Regulaminu. Opis sprawy i odpowiedzi udzielane przez Użytkownika w sesji stanowią Materiały, a raport z sesji — Wynik analizy w rozumieniu § 6–8.
+4. Analiza VIP stanowi Usługę, którą Operator wykonuje w terminie określonym w § 8c ust. 3 Regulaminu.
+5. Świadczenia z udziałem osoby, o których mowa w § 8a ust. 5 i § 8b ust. 6 Regulaminu, Operator wykonuje w terminach uzgodnionych z Użytkownikiem. Świadczenia te nie obejmują czynności wyłączonych w § 2 ust. 4 lit. a, b i d.
+
 ## § 3. Zawarcie Umowy i rozpoczęcie świadczenia
 
 1. Do zawarcia Umowy dochodzi z chwilą skutecznego złożenia zamówienia za pośrednictwem Platformy oraz dokonania płatności, chyba że z funkcjonalności Platformy wynika inny moment zawarcia Umowy.
@@ -38,6 +47,7 @@ Obowiązuje od: 08.10.2026 r.
 4. W przypadku Konsumenta lub Przedsiębiorcy na prawach konsumenta rozpoczęcie świadczenia Treści cyfrowej przed upływem terminu do odstąpienia od Umowy wymaga złożenia przez takiego Użytkownika wyraźnej i uprzedniej zgody oraz przyjęcia do wiadomości utraty prawa odstąpienia po spełnieniu świadczenia, zgodnie z obowiązującymi przepisami.
 5. Oświadczenia, o których mowa w ust. 4, Użytkownik składa w formularzu zamówienia przez zaznaczenie odrębnych pól wyboru.
 6. Po opłaceniu zamówienia Operator przekazuje Użytkownikowi na trwałym nośniku (wiadomością e-mail) potwierdzenie zawarcia Umowy i treść złożonych oświadczeń.
+7. Umowę o Produkt zawiera się w trybie określonym w § 5 ust. 8–10 Regulaminu. Opłata za Abonament jest pobierana z góry za każdy Okres rozliczeniowy, w sposób określony w § 7 ust. 11 Regulaminu, a dostęp do pakietu LexArena i funkcji Abonamentu rozpoczyna się z chwilą zaksięgowania płatności.
 
 ## § 4. Obowiązki i oświadczenia Użytkownika
 
@@ -115,7 +125,7 @@ Obowiązuje od: 08.10.2026 r.
 ## § 9. Odpowiedzialność Operatora
 
 1. Operator ponosi odpowiedzialność wyłącznie za niewykonanie lub nienależyte wykonanie Umowy z przyczyn, za które ponosi odpowiedzialność zgodnie z bezwzględnie obowiązującymi przepisami prawa.
-2. Odpowiedzialność Operatora wobec Użytkownika niebędącego Konsumentem ani Przedsiębiorcą na prawach konsumenta jest ograniczona do szkody rzeczywistej i do wysokości ceny faktycznie zapłaconej przez Użytkownika za daną Usługę.
+2. Odpowiedzialność Operatora wobec Użytkownika niebędącego Konsumentem ani Przedsiębiorcą na prawach konsumenta jest ograniczona do szkody rzeczywistej i do wysokości ceny faktycznie zapłaconej przez Użytkownika za daną Usługę. W odniesieniu do Abonamentu kwotą tą jest suma opłat uiszczonych przez Użytkownika z tytułu Abonamentu.
 3. Operator nie odpowiada wobec Użytkownika niebędącego Konsumentem ani Przedsiębiorcą na prawach konsumenta za utracone korzyści, utratę szansy, szkody pośrednie, szkody następcze, szkody uboczne ani szkody wynikające z decyzji podjętych przez Użytkownika na podstawie Wyniku analizy.
 4. Operator nie odpowiada za skutki następujących okoliczności, o ile nie są one następstwem niewykonania lub nienależytego wykonania Umowy przez Operatora:
    - a) przekazania niepełnych, błędnych lub nieaktualnych Materiałów;
@@ -149,6 +159,8 @@ Obowiązuje od: 08.10.2026 r.
    - c) Użytkownik przyjął to do wiadomości;
    - d) Operator przekazał wymagane potwierdzenie.
 3. W przypadku skutecznego odstąpienia od Umowy przez uprawnionego Użytkownika, strony rozliczają się zgodnie z obowiązującymi przepisami prawa.
+4. Prawo odstąpienia od Umowy o Abonament, pakiet LexArena i Analizę VIP, jego wygaśnięcie oraz obowiązek zapłaty za świadczenia spełnione do chwili odstąpienia określa § 11 ust. 6–9 Regulaminu.
+5. Postanowień niniejszego paragrafu nie stosuje się do Użytkownika zawierającego Umowę o abonament B2B, który nie jest Konsumentem ani Przedsiębiorcą na prawach konsumenta.
 
 ## § 12. Reklamacje
 
@@ -156,6 +168,7 @@ Obowiązuje od: 08.10.2026 r.
 2. Reklamacja powinna zawierać dane pozwalające na identyfikację Użytkownika, oznaczenie zamówienia oraz opis zastrzeżeń.
 3. Operator rozpatruje reklamację w rozsądnym terminie, nie dłuższym niż termin wymagany przez przepisy prawa.
 4. Samo to, że wynik sprawy różni się od oczekiwanego przez Użytkownika, nie jest niezgodnością Usługi z Umową, jeżeli Wynik analizy został sporządzony zgodnie z zakresem Usługi i charakterem informacyjnym określonym w Umowie. Nie wyłącza to uprawnień Konsumenta z tytułu niezgodności z umową.
+5. Reklamacje dotyczące Produktów składa się i rozpatruje na zasadach określonych w § 12 Regulaminu.
 
 ## § 13. Siła wyższa
 

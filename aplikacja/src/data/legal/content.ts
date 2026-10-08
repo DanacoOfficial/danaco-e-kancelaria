@@ -1357,7 +1357,7 @@ Ja/My (*) niniejszym informuję/informujemy (*) o odstąpieniu od umowy o dostar
 `,
 
   "owu": `# OGÓLNE WARUNKI UMOWY (OWU)
-Obowiązuje od: 08.10.2026 r.
+Obowiązuje od: 09.10.2026 r.
 
 ## § 1. Definicje
 
@@ -1371,7 +1371,8 @@ Obowiązuje od: 08.10.2026 r.
    - g) „Treści cyfrowej” — rozumie się przez to dane wytwarzane i dostarczane w postaci cyfrowej, w szczególności plik PDF;
    - h) „Materiałach” — rozumie się przez to wszelkie dokumenty, informacje, opisy, dane, załączniki oraz oświadczenia przekazane przez Użytkownika w związku z zamówieniem Usługi;
    - i) „Wyniku analizy” — rozumie się przez to treść cyfrową stanowiącą rezultat Usługi;
-   - j) „Regulaminie” — rozumie się przez to regulamin świadczenia usług drogą elektroniczną obowiązujący na Platformie.
+   - j) „Regulaminie” — rozumie się przez to regulamin świadczenia usług drogą elektroniczną obowiązujący na Platformie;
+   - k) „Produkcie”, „Abonamencie”, „Okresie rozliczeniowym”, „LexArenie”, „Analizie VIP” i „API” — rozumie się przez to odpowiednio Produkt, Abonament, Okres rozliczeniowy, LexArenę, Analizę VIP i API w rozumieniu Regulaminu.
 
 ## § 2. Przedmiot i charakter Umowy
 
@@ -1388,6 +1389,14 @@ Obowiązuje od: 08.10.2026 r.
 5. Operator wykonuje Usługę wyłącznie w granicach informacji ujawnionych przez Użytkownika oraz jakości przekazanych Materiałów.
 6. Wszelkie elementy wykraczające poza zakres wskazany w niniejszym paragrafie pozostają poza zakresem Umowy i nie mogą być domniemywane.
 
+## § 2a. Umowy o Produkty
+
+1. OWU stosuje się do Umów o Abonament, pakiet LexArena i Analizę VIP z odmiennościami wynikającymi z niniejszego paragrafu oraz z § 8a–8c Regulaminu.
+2. Umowa o Abonament jest zawierana na czas nieoznaczony i odnawia się automatycznie na kolejne Okresy rozliczeniowe do chwili rezygnacji złożonej zgodnie z § 8a ust. 6 Regulaminu; § 2 ust. 2 nie stosuje się. Każda analiza założona w ramach Abonamentu stanowi Usługę, a jej rezultat — Wynik analizy, w zakresie i w granicach limitu określonych w § 8a Regulaminu.
+3. Umowa o pakiet LexArena jest zawierana na okres dostępu określony w § 8b ust. 1 Regulaminu. Opis sprawy i odpowiedzi udzielane przez Użytkownika w sesji stanowią Materiały, a raport z sesji — Wynik analizy w rozumieniu § 6–8.
+4. Analiza VIP stanowi Usługę, którą Operator wykonuje w terminie określonym w § 8c ust. 3 Regulaminu.
+5. Świadczenia z udziałem osoby, o których mowa w § 8a ust. 5 i § 8b ust. 6 Regulaminu, Operator wykonuje w terminach uzgodnionych z Użytkownikiem. Świadczenia te nie obejmują czynności wyłączonych w § 2 ust. 4 lit. a, b i d.
+
 ## § 3. Zawarcie Umowy i rozpoczęcie świadczenia
 
 1. Do zawarcia Umowy dochodzi z chwilą skutecznego złożenia zamówienia za pośrednictwem Platformy oraz dokonania płatności, chyba że z funkcjonalności Platformy wynika inny moment zawarcia Umowy.
@@ -1396,6 +1405,7 @@ Obowiązuje od: 08.10.2026 r.
 4. W przypadku Konsumenta lub Przedsiębiorcy na prawach konsumenta rozpoczęcie świadczenia Treści cyfrowej przed upływem terminu do odstąpienia od Umowy wymaga złożenia przez takiego Użytkownika wyraźnej i uprzedniej zgody oraz przyjęcia do wiadomości utraty prawa odstąpienia po spełnieniu świadczenia, zgodnie z obowiązującymi przepisami.
 5. Oświadczenia, o których mowa w ust. 4, Użytkownik składa w formularzu zamówienia przez zaznaczenie odrębnych pól wyboru.
 6. Po opłaceniu zamówienia Operator przekazuje Użytkownikowi na trwałym nośniku (wiadomością e-mail) potwierdzenie zawarcia Umowy i treść złożonych oświadczeń.
+7. Umowę o Produkt zawiera się w trybie określonym w § 5 ust. 8–10 Regulaminu. Opłata za Abonament jest pobierana z góry za każdy Okres rozliczeniowy, w sposób określony w § 7 ust. 11 Regulaminu, a dostęp do pakietu LexArena i funkcji Abonamentu rozpoczyna się z chwilą zaksięgowania płatności.
 
 ## § 4. Obowiązki i oświadczenia Użytkownika
 
@@ -1473,7 +1483,7 @@ Obowiązuje od: 08.10.2026 r.
 ## § 9. Odpowiedzialność Operatora
 
 1. Operator ponosi odpowiedzialność wyłącznie za niewykonanie lub nienależyte wykonanie Umowy z przyczyn, za które ponosi odpowiedzialność zgodnie z bezwzględnie obowiązującymi przepisami prawa.
-2. Odpowiedzialność Operatora wobec Użytkownika niebędącego Konsumentem ani Przedsiębiorcą na prawach konsumenta jest ograniczona do szkody rzeczywistej i do wysokości ceny faktycznie zapłaconej przez Użytkownika za daną Usługę.
+2. Odpowiedzialność Operatora wobec Użytkownika niebędącego Konsumentem ani Przedsiębiorcą na prawach konsumenta jest ograniczona do szkody rzeczywistej i do wysokości ceny faktycznie zapłaconej przez Użytkownika za daną Usługę. W odniesieniu do Abonamentu kwotą tą jest suma opłat uiszczonych przez Użytkownika z tytułu Abonamentu.
 3. Operator nie odpowiada wobec Użytkownika niebędącego Konsumentem ani Przedsiębiorcą na prawach konsumenta za utracone korzyści, utratę szansy, szkody pośrednie, szkody następcze, szkody uboczne ani szkody wynikające z decyzji podjętych przez Użytkownika na podstawie Wyniku analizy.
 4. Operator nie odpowiada za skutki następujących okoliczności, o ile nie są one następstwem niewykonania lub nienależytego wykonania Umowy przez Operatora:
    - a) przekazania niepełnych, błędnych lub nieaktualnych Materiałów;
@@ -1507,6 +1517,8 @@ Obowiązuje od: 08.10.2026 r.
    - c) Użytkownik przyjął to do wiadomości;
    - d) Operator przekazał wymagane potwierdzenie.
 3. W przypadku skutecznego odstąpienia od Umowy przez uprawnionego Użytkownika, strony rozliczają się zgodnie z obowiązującymi przepisami prawa.
+4. Prawo odstąpienia od Umowy o Abonament, pakiet LexArena i Analizę VIP, jego wygaśnięcie oraz obowiązek zapłaty za świadczenia spełnione do chwili odstąpienia określa § 11 ust. 6–9 Regulaminu.
+5. Postanowień niniejszego paragrafu nie stosuje się do Użytkownika zawierającego Umowę o abonament B2B, który nie jest Konsumentem ani Przedsiębiorcą na prawach konsumenta.
 
 ## § 12. Reklamacje
 
@@ -1514,6 +1526,7 @@ Obowiązuje od: 08.10.2026 r.
 2. Reklamacja powinna zawierać dane pozwalające na identyfikację Użytkownika, oznaczenie zamówienia oraz opis zastrzeżeń.
 3. Operator rozpatruje reklamację w rozsądnym terminie, nie dłuższym niż termin wymagany przez przepisy prawa.
 4. Samo to, że wynik sprawy różni się od oczekiwanego przez Użytkownika, nie jest niezgodnością Usługi z Umową, jeżeli Wynik analizy został sporządzony zgodnie z zakresem Usługi i charakterem informacyjnym określonym w Umowie. Nie wyłącza to uprawnień Konsumenta z tytułu niezgodności z umową.
+5. Reklamacje dotyczące Produktów składa się i rozpatruje na zasadach określonych w § 12 Regulaminu.
 
 ## § 13. Siła wyższa
 
@@ -2112,7 +2125,7 @@ Obowiązuje od: 08.10.2026 r.
 `,
 
   "regulamin": `# REGULAMIN PLATFORMY e-kancelaria.app
-Obowiązuje od: 08.10.2026 r.
+Obowiązuje od: 09.10.2026 r.
 
 ## § 1. Postanowienia ogólne
 
@@ -2141,7 +2154,13 @@ Obowiązuje od: 08.10.2026 r.
    - k) „Treść cyfrowa” — dane wytwarzane i dostarczane w postaci cyfrowej, w szczególności plik PDF;
    - l) „Dokument” — plik przesłany przez Użytkownika w ramach zgłoszenia sprawy, w formacie akceptowanym przez Platformę;
    - m) „Materiały” — wszelkie dokumenty, pliki, opisy, informacje, dane i oświadczenia przekazane przez Użytkownika w związku z Zamówieniem;
-   - n) „Wynik” — końcowy rezultat Usługi udostępniany Użytkownikowi jako Treść cyfrowa.
+   - n) „Wynik” — końcowy rezultat Usługi udostępniany Użytkownikowi jako Treść cyfrowa;
+   - o) „Produkt” — świadczenie oferowane za pośrednictwem Platformy poza formularzem zgłoszenia sprawy i zamawiane w formularzu zamówienia produktu, tj. Abonament, pakiet LexArena albo Analiza VIP;
+   - p) „Abonament” — Umowa zawierana na czas nieoznaczony, której przedmiotem jest korzystanie z funkcji Platformy w ramach jednego z planów: Starter, Professional albo Enterprise (dalej łącznie: „abonamenty B2B”) albo Pakietu rodzinnego, rozliczana w Okresach rozliczeniowych;
+   - q) „Okres rozliczeniowy” — okres jednego miesiąca, liczony od dnia zawarcia Umowy o Abonament, a następnie od odpowiadającego mu dnia każdego kolejnego miesiąca; jeżeli w danym miesiącu takiego dnia nie ma, okres kończy się ostatniego dnia tego miesiąca;
+   - r) „LexArena” — symulator rozprawy udostępniany na Platformie, w którym Użytkownik udziela pisemnych odpowiedzi na pytania i zarzuty generowane przez system sztucznej inteligencji w rolach sędziego i pełnomocnika strony przeciwnej, oferowany w pakietach LexArena Solo, LexArena Live i LexArena Premium;
+   - s) „Analiza VIP” — Usługa polegająca na sporządzeniu indywidualnej analizy sprawy złożonej lub o wysokiej stawce, zamawiana w formularzu zamówienia produktu;
+   - t) „API” — interfejs programistyczny Platformy, umożliwiający zakładanie analiz w ramach abonamentu B2B i pobieranie ich Wyników za pomocą klucza API.
 2. Definicje użyte w liczbie pojedynczej obejmują również odpowiednie formy w liczbie mnogiej, o ile z kontekstu nie wynika inaczej.
 
 ## § 3. Rodzaj i zakres usług świadczonych drogą elektroniczną
@@ -2152,7 +2171,9 @@ Obowiązuje od: 08.10.2026 r.
    - c) umożliwianiu zawarcia Umowy na odległość;
    - d) umożliwianiu dokonania płatności elektronicznej;
    - e) udostępnianiu lub przesyłaniu Wyniku;
-   - f) obsłudze komunikacji związanej z wykonaniem Umowy i reklamacjami.
+   - f) obsłudze komunikacji związanej z wykonaniem Umowy i reklamacjami;
+   - g) udostępnianiu w ramach Abonamentu funkcji zakładania analiz w panelu konta, a w abonamentach B2B — także przez API;
+   - h) udostępnianiu symulatora LexArena w ramach zakupionego pakietu.
 2. Usługi świadczone drogą elektroniczną w zakresie samego korzystania z Platformy są nieodpłatne, z zastrzeżeniem że zawarcie Umowy o Usługę ma charakter odpłatny zgodnie z aktualną ofertą cenową.
 3. Platforma umożliwia Użytkownikowi złożenie Zamówienia dotyczącego Usługi, której zakres jest każdorazowo określany przez opis oferty, Regulamin, OWU oraz treść przekazanych przez Użytkownika Materiałów.
 4. Usługa ma charakter informacyjny, analityczny i pomocniczy.
@@ -2209,6 +2230,14 @@ Obowiązuje od: 08.10.2026 r.
    - c) Użytkownik podał dane nieprawdziwe lub oczywiście wadliwe;
    - d) wykonanie Zamówienia byłoby sprzeczne z prawem, dobrymi obyczajami albo uzasadnionym interesem Operatora.
 7. W przypadku odmowy realizacji Zamówienia po dokonaniu płatności Operator dokonuje odpowiedniego rozliczenia zgodnie z okolicznościami sprawy oraz bezwzględnie obowiązującymi przepisami prawa.
+8. Zamówienie Produktu Użytkownik składa w formularzu zamówienia produktu, otwieranym przyciskiem zakupu na stronie opisującej dany Produkt, poprzez:
+   - a) podanie adresu poczty elektronicznej;
+   - b) podanie danych wymaganych dla danego Produktu — w przypadku abonamentu B2B nazwy kancelarii albo firmy oraz, opcjonalnie, numeru NIP, a w przypadku Analizy VIP rodzaju sprawy i jej opisu oraz, opcjonalnie, Dokumentów;
+   - c) akceptację Regulaminu i OWU, wyrażenie zgody na przetwarzanie danych osobowych zgodnie z Klauzulą RODO oraz złożenie oświadczeń, o których mowa w § 11 ust. 3;
+   - d) zapoznanie się z podsumowaniem zamówienia, obejmującym nazwę Produktu, adres e-mail i kwotę do zapłaty, a w przypadku Abonamentu — informację, że opłata jest pobierana co miesiąc;
+   - e) dokonanie płatności za pośrednictwem operatora płatności Stripe.
+9. Umowę o Produkt zawiera się z chwilą zaksięgowania płatności. Jeżeli wybrana metoda płatności przewiduje odroczone rozliczenie, dostęp do Produktu jest uruchamiany po potwierdzeniu płatności przez operatora płatności.
+10. Produkt, którego ceny Platforma nie podaje, w szczególności abonament B2B i Pakiet rodzinny, objęty jest wyceną indywidualną. Zamówienie takiego Produktu przez formularz zamówienia produktu jest możliwe wyłącznie wtedy, gdy Operator udostępni dla niego płatność na Platformie; w pozostałych przypadkach Operator przedstawia ofertę na zapytanie Użytkownika.
 
 ## § 6. Charakter i zakres Materiałów przekazywanych przez Użytkownika
 
@@ -2231,6 +2260,9 @@ Obowiązuje od: 08.10.2026 r.
 7. Dostępne metody płatności są wskazywane na Platformie i mogą obejmować w szczególności kartę płatniczą, BLIK, Google Pay, Apple Pay, MobilePay, Klarna lub inne metody udostępnione przez operatora płatności.
 8. Brak skutecznego zaksięgowania płatności może uniemożliwić zawarcie Umowy albo rozpoczęcie realizacji Zamówienia.
 9. Operator nie ponosi odpowiedzialności za opóźnienia, błędy lub brak możliwości dokonania płatności wynikające z działania zewnętrznego operatora płatności, banku Użytkownika albo infrastruktury teleinformatycznej niezależnej od Operatora.
+10. Cena Produktu, waluta rozliczenia (złoty polski albo euro) oraz, w przypadku Abonamentu, cykliczny charakter opłaty są prezentowane Użytkownikowi w formularzu zamówienia produktu przed dokonaniem płatności. Cena Produktu ustalona przy zawarciu Umowy nie podlega podwyższeniu w czasie jej trwania.
+11. Opłata za Abonament jest płatna z góry za każdy Okres rozliczeniowy. Pierwszą opłatę Użytkownik uiszcza przy zawarciu Umowy, a opłaty za kolejne Okresy rozliczeniowe są pobierane automatycznie przez operatora płatności, na początku każdego z nich, przy użyciu metody płatności wskazanej przy zawarciu Umowy. Dla Abonamentu dostępne są wyłącznie metody płatności umożliwiające płatności cykliczne, wskazane przez operatora płatności w formularzu płatności.
+12. Użytkownik, którego adres poczty elektronicznej został wpisany na listę oczekujących LexArena, płaci przy pierwszym zakupie pakietu LexArena obniżoną cenę early-access, wskazaną na stronie LexArena. Obniżka jest naliczana automatycznie w formularzu zamówienia produktu i przysługuje jednorazowo.
 
 ## § 8. Realizacja Usługi i dostarczenie Wyniku
 
@@ -2241,6 +2273,45 @@ Obowiązuje od: 08.10.2026 r.
 5. Operator nie ponosi odpowiedzialności za brak możliwości pobrania Wyniku wynikający z błędnie podanego adresu e-mail, filtrów antyspamowych, zapełnionej skrzynki odbiorczej, problemów po stronie dostawcy poczty Użytkownika albo innych przyczyn leżących po stronie Użytkownika lub osób trzecich.
 6. Operator może stosować techniczne ograniczenia dostępu do Wyniku, w tym ograniczenia czasowe lub bezpieczeństwa linku, jeżeli jest to uzasadnione ochroną systemu, praw własności intelektualnej lub bezpieczeństwem danych.
 7. Z chwilą udostępnienia Wyniku w sposób umożliwiający jego pobranie albo zapoznanie się z nim, Usługę uważa się za wykonaną, z zastrzeżeniem praw Użytkownika wynikających z bezwzględnie obowiązujących przepisów prawa.
+
+## § 8a. Abonament
+
+1. W ramach Abonamentu Użytkownik zakłada w panelu konta analizy spraw bez odrębnej płatności za każdą z nich, w granicach limitu analiz w Okresie rozliczeniowym, który wynosi:
+   - a) w planie Starter — do 50 analiz;
+   - b) w planie Professional — do 500 analiz;
+   - c) w planie Enterprise i w Pakiecie rodzinnym — bez limitu liczby analiz.
+2. Analiza zakładana w ramach Abonamentu jest sporządzana na podstawie wskazanego przez Użytkownika rodzaju sprawy i opisu sprawy, w zakresie odpowiadającym pakietowi „Gotowe pismo” — w abonamentach B2B, oraz pakietowi „Sprawdź sytuację” — w Pakiecie rodzinnym. Do analizy i jej Wyniku stosuje się odpowiednio § 6, § 8 i § 9.
+3. Limit analiz odnosi się do jednego Okresu rozliczeniowego. Analizy niewykorzystane w danym Okresie rozliczeniowym nie przechodzą na kolejny. Po wyczerpaniu limitu kolejną analizę można założyć od początku następnego Okresu rozliczeniowego.
+4. Abonamenty B2B obejmują dostęp do API. Klucze API Użytkownik tworzy i unieważnia w panelu konta; jednocześnie mogą być aktywne nie więcej niż pięć kluczy, a wartość klucza jest wyświetlana wyłącznie przy jego utworzeniu. Użytkownik odpowiada za zachowanie kluczy API w poufności. Analizy zakładane przez API zużywają limit, o którym mowa w ust. 1. Pakiet rodzinny nie obejmuje dostępu do API.
+5. Świadczenia abonamentów B2B wskazane w opisie planu, które nie są wykonywane automatycznie przez Platformę — w planie Professional: „White-label”, „Priorytetowe wsparcie”, „Dedykowany opiekun” i „SLA 99.9%”, a w planie Enterprise ponadto: „Własny model (fine-tuning)”, „On-premise opcja”, „Integracja z systemem kancelarii” i „Umowa NDA” — Operator wykonuje po zawarciu Umowy w sposób i w terminach uzgodnionych z Użytkownikiem drogą elektroniczną.
+6. Umowa o Abonament jest zawierana na czas nieoznaczony i odnawia się automatycznie na kolejne Okresy rozliczeniowe do chwili rezygnacji. Użytkownik może zrezygnować z Abonamentu w każdym czasie w panelu konta albo wiadomością przesłaną na adres support@e-kancelaria.app. Rezygnacja jest skuteczna z końcem opłaconego Okresu rozliczeniowego; do tej chwili Użytkownik zachowuje dostęp do funkcji Abonamentu, a opłata za kolejny Okres rozliczeniowy nie jest pobierana. Operator potwierdza przyjęcie rezygnacji wiadomością e-mail. Rezygnacja nie powoduje zwrotu opłaty za bieżący Okres rozliczeniowy, z zastrzeżeniem § 11 oraz bezwzględnie obowiązujących przepisów prawa.
+7. Jeżeli pobranie opłaty za kolejny Okres rozliczeniowy nie powiedzie się, Operator informuje o tym Użytkownika wiadomością e-mail, a operator płatności ponawia próbę obciążenia; w tym czasie dostęp do funkcji Abonamentu jest utrzymany. Jeżeli płatność nie zostanie zaksięgowana mimo ponowień, Abonament wygasa, klucze API zostają unieważnione, a Operator informuje o tym Użytkownika wiadomością e-mail.
+8. Z jednym adresem poczty elektronicznej może być jednocześnie związany tylko jeden Abonament. Zmiana planu wymaga zawarcia nowej Umowy po wygaśnięciu dotychczasowego Abonamentu.
+9. Do chwili wygaśnięcia Abonamentu, w tym w okresie po złożeniu rezygnacji, nie jest możliwe usunięcie konta Użytkownika w panelu konta.
+10. Abonamenty B2B są przeznaczone dla przedsiębiorców, w szczególności kancelarii i podmiotów świadczących pomoc prawną. Do Użytkownika zawierającego Umowę o abonament B2B, który nie jest Konsumentem ani Przedsiębiorcą na prawach konsumenta, nie stosuje się § 11 ani innych postanowień przyznających uprawnienia wyłącznie Konsumentom i Przedsiębiorcom na prawach konsumenta; stosuje się do niego natomiast § 10 ust. 2, 3 i 6 oraz § 17 ust. 7.
+
+## § 8b. LexArena
+
+1. Pakiet LexArena uprawnia do przeprowadzenia na Platformie sesji symulacji rozprawy w okresie dostępu liczonym od dnia zaksięgowania płatności, w następującym zakresie:
+   - a) LexArena Solo — jedna sesja, do 20 rund, okres dostępu 90 dni;
+   - b) LexArena Live — jedna sesja, do 30 rund, okres dostępu 180 dni;
+   - c) LexArena Premium — trzy sesje, do 30 rund każda, okres dostępu 365 dni.
+2. Zakres poszczególnych pakietów określa ich opis na stronie LexArena, powtórzony w potwierdzeniu zamówienia.
+3. Odnośnik do strony dostępu do LexArena Operator przesyła w potwierdzeniu zamówienia. Odnośnik umożliwia korzystanie z pakietu bez logowania; Użytkownik jest zobowiązany chronić go przed dostępem osób trzecich.
+4. Sesję rozpoczyna się przez wskazanie rodzaju sprawy i opis sprawy liczący co najmniej 200 znaków. LexArena nie obsługuje spraw karnych. Sesja przebiega w trybie tekstowym: w każdej rundzie system zadaje pytanie w roli sędziego i formułuje zarzut w roli pełnomocnika strony przeciwnej, a Użytkownik udziela pisemnej odpowiedzi.
+5. Po zakończeniu sesji, co wymaga udzielenia odpowiedzi na co najmniej jedno pytanie, Platforma przygotowuje raport obejmujący orientacyjny scoring szans w skali od 0 do 100 oparty na przebiegu sesji, do pięciu ryzyk procesowych, ocenę spójności i tonu wypowiedzi, powołane przepisy, rekomendacje przed rozprawą, skrypt sugerowanych odpowiedzi na do dziesięciu pytań oraz kierunki orzecznicze do weryfikacji w Danaco LEX. Raport jest udostępniany na stronie dostępu, także do pobrania w formacie PDF, a o jego przygotowaniu Operator informuje Użytkownika wiadomością e-mail. Zapis tekstowy przebiegu sesji pozostaje dostępny do ponownego przeglądu w okresie dostępu.
+6. W pakietach LexArena Live i LexArena Premium Operator wykonuje ponadto, w okresie dostępu, świadczenia z udziałem osoby wskazane w opisie pakietu: w pakiecie Live — sesję głosową (60 minut), debrief z prawnikiem-supervisorem (30 minut, wideo) i poprawiony skrypt odpowiedzi po debriefie; w pakiecie Premium — rewizję pisma procesowego Użytkownika (pozwu, odpowiedzi na pozew albo apelacji), indywidualną konsultację z doradcą (90 minut), analizę sędziego z Legal Atlas oraz prowadzenie sesji symulacji w formule mieszanej Solo albo Live. Terminy tych świadczeń Operator uzgadnia z Użytkownikiem drogą elektroniczną na adres e-mail podany w zamówieniu; w pakiecie Live termin jest dostępny w ciągu 48 godzin od jego rezerwacji. Rewizja pisma polega na ocenie pisma przygotowanego przez Użytkownika i wskazaniu poprawek; nie obejmuje złożenia pisma ani reprezentacji Użytkownika.
+7. LexArena jest narzędziem przygotowawczym. Pytania, zarzuty, scoring, ryzyka i skrypt odpowiedzi są generowane przez system sztucznej inteligencji na podstawie opisu sprawy i przebiegu sesji; nie stanowią porady prawnej, stanowiska sądu ani prognozy rozstrzygnięcia, a kierunki orzecznicze wymagają samodzielnej weryfikacji. Do raportu stosuje się odpowiednio § 9.
+8. Po upływie okresu dostępu rozpoczęcie sesji i udzielanie odpowiedzi nie są możliwe, niewykorzystane sesje wygasają, a zapisy sesji i raporty są usuwane. Użytkownik powinien pobrać raport w formacie PDF przed upływem okresu dostępu.
+9. Treść sesji jest przetwarzana z użyciem modelu językowego zewnętrznego dostawcy na zasadach określonych w Polityce prywatności.
+10. Zwrot całej ceny pakietu LexArena powoduje zakończenie okresu dostępu.
+
+## § 8c. Analiza VIP
+
+1. Zamówienie Analizy VIP wymaga wskazania rodzaju sprawy i opisu sprawy liczącego co najmniej 40 znaków; Użytkownik może dołączyć do zamówienia Dokumenty.
+2. Cena Analizy VIP jest prezentowana na przycisku zamówienia i w podsumowaniu zamówienia przed dokonaniem płatności.
+3. Po zaksięgowaniu płatności Platforma rozpoczyna sporządzanie analizy w zakresie pakietu „Kompleksowa pomoc”, której Wynik jest udostępniany na stronie Wyniku, a Operator przygotowuje indywidualną analizę sprawy i przesyła ją Użytkownikowi wiadomością e-mail w terminie do 72 godzin od zaksięgowania płatności.
+4. Do Analizy VIP stosuje się § 6, § 8 i § 9.
 
 ## § 9. Charakter Usługi i zastrzeżenia merytoryczne
 
@@ -2266,7 +2337,7 @@ Obowiązuje od: 08.10.2026 r.
    - g) działanie siły wyższej;
    - h) przerwy w działaniu Platformy spowodowane przyczynami technicznymi, bezpieczeństwa, konserwacyjnymi albo zależnymi od podmiotów trzecich;
    - i) utracone korzyści, szkody pośrednie, szkody następcze, utratę szansy lub szkody wynikające z opóźnień po stronie Użytkownika.
-3. Łączna odpowiedzialność odszkodowawcza Operatora wobec Użytkownika niebędącego Konsumentem ani Przedsiębiorcą na prawach konsumenta, niezależnie od podstawy prawnej roszczenia, ograniczona jest do kwoty faktycznie zapłaconej przez Użytkownika za daną Usługę.
+3. Łączna odpowiedzialność odszkodowawcza Operatora wobec Użytkownika niebędącego Konsumentem ani Przedsiębiorcą na prawach konsumenta, niezależnie od podstawy prawnej roszczenia, ograniczona jest do kwoty faktycznie zapłaconej przez Użytkownika za daną Usługę. W odniesieniu do Abonamentu kwotą tą jest suma opłat uiszczonych przez Użytkownika z tytułu Abonamentu.
 4. Wyłączenia i ograniczenia odpowiedzialności, o których mowa w ust. 2 i 3, nie dotyczą szkód wyrządzonych umyślnie.
 5. Użytkownik zobowiązuje się korzystać z Wyniku wyłącznie zgodnie z jego przeznaczeniem, Regulaminem, OWU i obowiązującym prawem.
 6. W przypadku skierowania wobec Operatora roszczeń przez osoby trzecie wynikających z bezprawności Materiałów, naruszenia praw osób trzecich przez Użytkownika albo wykorzystania Wyniku w sposób sprzeczny z Regulaminem lub OWU, Użytkownik niebędący Konsumentem ani Przedsiębiorcą na prawach konsumenta zobowiązuje się podjąć działania zmierzające do zwolnienia Operatora z odpowiedzialności, a w granicach dopuszczalnych przez prawo naprawić wynikłą z tego szkodę.
@@ -2283,6 +2354,11 @@ Obowiązuje od: 08.10.2026 r.
 3. Złożenie wymaganych zgód i oświadczeń przez Użytkownika następuje w formularzu Zamówienia przez zaznaczenie odrębnych pól wyboru: żądania rozpoczęcia świadczenia przed upływem terminu do odstąpienia oraz przyjęcia do wiadomości utraty prawa odstąpienia po pełnym wykonaniu świadczenia.
 4. Po opłaceniu Zamówienia Operator wysyła na adres e-mail Użytkownika potwierdzenie zawarcia Umowy zawierające treść złożonych oświadczeń, na trwałym nośniku.
 5. W zakresie nieuregulowanym w Regulaminie do prawa odstąpienia stosuje się przepisy ustawy o prawach konsumenta.
+6. Oświadczenia, o których mowa w ust. 3, Użytkownik składa również w formularzu zamówienia Produktu, a Operator potwierdza je zgodnie z ust. 4. W przypadku Analizy VIP prawo odstąpienia wygasa na zasadach określonych w ust. 2 z chwilą dostarczenia indywidualnej analizy sprawy, o której mowa w § 8c ust. 3.
+7. Umowa o pakiet LexArena obejmuje dostęp do symulatora, raporty stanowiące Treść cyfrową oraz, w pakietach LexArena Live i LexArena Premium, świadczenia z udziałem osoby, o których mowa w § 8b ust. 6. Konsument i Przedsiębiorca na prawach konsumenta mogą odstąpić od tej Umowy w terminie 14 dni od dnia jej zawarcia. Prawo odstąpienia wygasa przed upływem tego terminu wyłącznie wtedy, gdy Operator w pełni wykonał Umowę, tj. Użytkownik wykorzystał wszystkie sesje pakietu i otrzymał raporty, a w pakietach LexArena Live i LexArena Premium wykonano również świadczenia, o których mowa w § 8b ust. 6, przy spełnieniu warunków określonych w ust. 2 (art. 38 ust. 1 pkt 1 i 13 ustawy o prawach konsumenta).
+8. Konsument i Przedsiębiorca na prawach konsumenta mogą odstąpić od Umowy o Abonament w terminie 14 dni od dnia jej zawarcia. Rezygnacja, o której mowa w § 8a ust. 6, nie wyłącza prawa odstąpienia. Po otrzymaniu oświadczenia o odstąpieniu Operator niezwłocznie kończy Abonament.
+9. Jeżeli Konsument albo Przedsiębiorca na prawach konsumenta odstępuje od Umowy o pakiet LexArena albo o Abonament po rozpoczęciu świadczenia na jego żądanie, złożone zgodnie z ust. 3, a przed pełnym wykonaniem Umowy, zobowiązany jest do zapłaty za świadczenia spełnione do chwili odstąpienia. Kwotę tę oblicza się proporcjonalnie do zakresu spełnionego świadczenia, z uwzględnieniem ceny określonej w Umowie (art. 35 ustawy o prawach konsumenta); pozostałą część ceny Operator zwraca na zasadach określonych w informacji o odstąpieniu od umowy.
+10. Postanowień niniejszego paragrafu nie stosuje się do Użytkownika zawierającego Umowę o abonament B2B, który nie jest Konsumentem ani Przedsiębiorcą na prawach konsumenta (§ 8a ust. 10).
 
 ## § 12. Reklamacje
 
@@ -2298,6 +2374,7 @@ Obowiązuje od: 08.10.2026 r.
 5. Operator rozpatrzy reklamację w terminie 14 dni od dnia jej otrzymania, a jeżeli dla jej rozpoznania niezbędne jest uzupełnienie informacji przez Użytkownika, termin biegnie od dnia otrzymania uzupełnienia w zakresie niezbędnym do rozpoznania reklamacji.
 6. O wyniku rozpatrzenia reklamacji Operator informuje Użytkownika drogą elektroniczną.
 7. Samo niezadowolenie Użytkownika z treści oceny prawnej albo z tego, że wynik sprawy różni się od oczekiwanego, nie jest niezgodnością Usługi z Umową, jeżeli Usługa została wykonana zgodnie z jej charakterem, zakresem Zamówienia oraz informacyjnym profilem określonym w Regulaminie i OWU. Nie wyłącza to uprawnień Konsumenta z tytułu niezgodności z umową ani innych uprawnień wynikających z przepisów bezwzględnie obowiązujących.
+8. Postanowienia ust. 1–7 stosuje się do reklamacji dotyczących Produktów, w szczególności dostępności funkcji Abonamentu i API, przebiegu sesji i raportu LexArena, wykonania świadczeń z udziałem osoby oraz dotrzymania terminu dostarczenia Analizy VIP. W reklamacji dotyczącej Produktu należy wskazać numer zamówienia podany w potwierdzeniu zamówienia.
 
 ## § 13. Pozasądowe sposoby rozpatrywania sporów
 

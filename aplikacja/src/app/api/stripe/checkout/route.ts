@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod/v4";
-import { kluczIdempotencji } from "../idempotencja";
+import { kluczIdempotencji, sesjaKasy } from "../idempotencja";
 import { kwotaZamowienia, nazwaZamowienia } from "@/lib/pricing";
 import { PRODUKTY_DOKUPIENIA } from "@/data/plans";
 import { wyslijZdarzenieLejka } from "@/lib/lejek-serwer";
@@ -178,19 +178,9 @@ export async function POST(request: NextRequest) {
 
     // Ten sam zakup (identyczne parametry) ponowiony po utracie odpowiedzi, podwójnym kliknięciu
     // albo z drugiej karty dostaje od Stripe tę samą sesję zamiast drugiej kasy (PŁ-01).
-    const res = await fetch("https://api.stripe.com/v1/checkout/sessions", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${key}`,
-        "Content-Type": "application/x-www-form-urlencoded",
-        "Idempotency-Key": kluczIdempotencji("sprawa", params),
-      },
-      body: params.toString(),
-    });
+    const { ok, sesja: data } = await sesjaKasy(key, params, kluczIdempotencji("sprawa", params));
 
-    const data = await res.json() as { url?: string; error?: { message: string } };
-
-    if (!res.ok || !data.url) {
+    if (!ok || !data.url) {
       return NextResponse.json(
         { error: data.error?.message || "Stripe error" },
         { status: 500 }

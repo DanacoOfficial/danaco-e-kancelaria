@@ -563,7 +563,7 @@ export default function ESadElektronicznyNakazZaplatyPage() {
                     className="text-base leading-relaxed mb-4"
                     style={{ color: "var(--color-text-secondary)" }}
                   >
-                    Zgodnie z art. 505(32) KPC sąd, po weryfikacji pozwu,
+                    Zgodnie z art. 480(2) § 3 w zw. z art. 505(28) § 1 KPC sąd, po weryfikacji pozwu,
                     wydaje nakaz zapłaty i doręcza go pozwanemu wraz z odpisem
                     pozwu. Do pozwanego trafia jedna, niepozorna przesyłka
                     zawierająca:
@@ -1044,12 +1044,7 @@ export default function ESadElektronicznyNakazZaplatyPage() {
                     EPU sąd nie ma dostępu do dokumentów, z których wynikałaby
                     data wymagalności. Dopiero w postępowaniu z nowego pozwu,
                     po sprzeciwie i umorzeniu EPU, zarzut przedawnienia zaczyna
-                    działać w pełnej sile. Potwierdziła to m.in.{" "}
-                    <strong>uchwała SN z 25 września 2019 r., III CZP 45/19</strong>,
-                    w której Sąd Najwyższy przesądził, że w EPU powód nie może
-                    skutecznie przerwać biegu przedawnienia, jeśli pozew
-                    zostanie ostatecznie oddalony — co ma znaczenie dla
-                    obliczania terminu przy ponownym pozwie.
+                    działać w pełnej sile.
                   </p>
                   <p
                     className="text-base leading-relaxed mb-4"
@@ -1377,11 +1372,11 @@ export default function ESadElektronicznyNakazZaplatyPage() {
                     className="text-base leading-relaxed"
                     style={{ color: "var(--color-text-secondary)" }}
                   >
-                    Powództwo przeciwegzekucyjne wnosi się do sądu rejonowego
-                    miejsca prowadzenia egzekucji. Uwaga: samo wniesienie
+                    Powództwo przeciwegzekucyjne wnosi się do sądu rzeczowo
+                    właściwego, w którego okręgu prowadzi się egzekucję. Uwaga: samo wniesienie
                     powództwa nie wstrzymuje egzekucji — trzeba wnieść
                     osobny wniosek o zabezpieczenie (art. 755 KPC w zw. z
-                    art. 7301 KPC). W pilnych przypadkach (zajęcie
+                    art. 730(1) KPC). W pilnych przypadkach (zajęcie
                     wynagrodzenia, blokada rachunku) działaj natychmiast — tu
                     liczy się każda godzina.
                   </p>

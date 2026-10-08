@@ -59,7 +59,7 @@ export default function ZgodyZamowienia({ zgody, onZmiana, disabled = false, prz
             <>
               Konsument może odstąpić od umowy zawartej na odległość w ciągu 14 dni. Analizę zaczynamy
               od razu po płatności, dlatego potrzebujemy Twojego żądania i potwierdzenia, że prawo
-              odstąpienia wygasa po dostarczeniu wyniku (art. 38 pkt 13 ustawy o prawach konsumenta,{" "}
+              odstąpienia wygasa po dostarczeniu wyniku (art. 38 ust. 1 pkt 13 ustawy o prawach konsumenta,{" "}
               <Link href="/regulamin" target="_blank" className="underline text-[var(--color-text-link)]">§ 11 Regulaminu</Link>
               ). Potwierdzenie oświadczeń wyślemy e-mailem po zakupie.
             </>

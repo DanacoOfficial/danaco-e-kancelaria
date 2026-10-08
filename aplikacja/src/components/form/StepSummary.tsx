@@ -205,7 +205,7 @@ export default function StepSummary({
           <p className="text-xs text-[var(--color-text-secondary)] leading-relaxed">
             Konsument może odstąpić od umowy zawartej na odległość w ciągu 14 dni. Analizę zaczynamy
             od razu po płatności, dlatego potrzebujemy Twojego żądania i potwierdzenia, że prawo
-            odstąpienia wygasa po dostarczeniu wyniku (art. 38 pkt 13 ustawy o prawach konsumenta,{" "}
+            odstąpienia wygasa po dostarczeniu wyniku (art. 38 ust. 1 pkt 13 ustawy o prawach konsumenta,{" "}
             <button
               type="button"
               onClick={(e) => {

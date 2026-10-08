@@ -465,7 +465,7 @@ export const PRAKTYKA: PraktykaKodeksu = {
       },
       {
         q: "Czy darowiznę można cofnąć?",
-        a: "Tylko w przypadkach przewidzianych w ustawie. Darczyńca może odwołać wykonaną darowiznę z powodu rażącej niewdzięczności obdarowanego (art. 898 KC), a gdy po jej wykonaniu sam nie mógłby się utrzymać, może żądać zwrotu wartości darowizny w zakresie koniecznym do uzupełnienia własnych środków utrzymania (art. 897 KC). W innych sytuacjach możliwości są ograniczone.",
+        a: "Tylko w przypadkach przewidzianych w ustawie. Darczyńca może odwołać wykonaną darowiznę z powodu rażącej niewdzięczności obdarowanego (art. 898 KC), a gdy po jej wykonaniu popadnie w niedostatek, obdarowany ma obowiązek, w granicach istniejącego jeszcze wzbogacenia, dostarczać mu środków, których mu brak do utrzymania (art. 897 KC). W innych sytuacjach możliwości są ograniczone.",
       },
     ],
     liczby: ["991", "890", "898", "897"],

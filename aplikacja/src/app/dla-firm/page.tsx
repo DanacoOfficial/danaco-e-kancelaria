@@ -515,8 +515,8 @@ export default function DlaFirmPage() {
   "risk_level": "wysokie",
   "recommendation": "Złóż sprzeciw w terminie 14 dni",
   "articles": [
-    "Art. 503 §1 KPC",
-    "Art. 498 KPC"
+    "Art. 505 § 1 KPC",
+    "Art. 480² § 2 pkt 1 KPC"
   ]
 }`}</code>
                 </pre>

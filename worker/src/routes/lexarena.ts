@@ -274,7 +274,8 @@ export async function handleRaport(id: string, request: Request, env: Env): Prom
   if (!transkrypt.some((x) => x.rola === "uzytkownik")) {
     return json({ error: "Odpowiedz na co najmniej jedno pytanie sędziego, zanim zakończysz sesję.", kod: "za_krotka_sesja" }, 409);
   }
-  const raport = (sesja.raport ? JSON.parse(sesja.raport) : {}) as Record<string, unknown>;
+  let raport: Record<string, unknown> = {};
+  try { raport = sesja.raport ? JSON.parse(sesja.raport) as Record<string, unknown> : {}; } catch { /* uszkodzony zapis: raport od nowa */ }
   const teraz = Date.now();
   if (sesja.status === "w_toku") {
     await env.DB.prepare("UPDATE lexarena_sesje SET status = 'zakonczona', zakonczona_at = ?, updated_at = ? WHERE id = ? AND status = 'w_toku'")

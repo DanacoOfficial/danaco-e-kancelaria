@@ -104,6 +104,44 @@ describe("POST /webhook (zdarzenie Stripe przekazane przez Next z podpisem HMAC)
     expect(poczta).toEqual([{ rodzaj: "potwierdzenie-zamowienia", ok: 1 }, { rodzaj: "signup-verify", ok: 1 }]);
   });
 
+  it("sprawa z kreatora opłacona jako dokupienie (lex-boost, 99 zł): bez analizy, alert do obsługi", async () => {
+    const db = bazaD1();
+    const sprawa = dodajSprawe(db);
+    const wywolania = atrapaFetch();
+    const cialo = JSON.stringify({
+      type: "checkout.session.completed",
+      data: { object: { id: "cs_tani", payment_status: "paid", amount_total: 9900, customer_email: "k@example.com", metadata: { caseId: sprawa, planId: "lex-boost" } } },
+    });
+    const odp = await webhook(cialo, podpisane(cialo), srodowisko(db));
+    expect(await odp.json()).toMatchObject({ pominiete: true, powod: "plan_niezgodny" });
+    expect((db.surowa.prepare("SELECT status FROM cases WHERE id = ?").get(sprawa) as { status: string }).status).toBe("pending");
+    expect(wywolania.filter((w) => w.adres === "https://most.test/silnik/zlec")).toHaveLength(0);
+    expect(db.surowa.prepare("SELECT rodzaj FROM poczta_dziennik").all()).toEqual([{ rodzaj: "alert-operatora" }]);
+  });
+
+  it("sprawa dokupienia opłacona swoim produktem rusza normalnie", async () => {
+    const db = bazaD1();
+    const rodzic = dodajSprawe(db, { status: "completed", result: JSON.stringify({ findings: [] }) });
+    const sprawa = dodajSprawe(db, { plan: "lex-boost", parent_case_id: rodzic });
+    const wywolania = atrapaFetch();
+    const cialo = JSON.stringify({
+      type: "checkout.session.completed",
+      data: { object: { id: "cs_dok", payment_status: "paid", customer_email: "k@example.com", metadata: { caseId: sprawa, planId: "lex-boost" } } },
+    });
+    expect((await webhook(cialo, podpisane(cialo), srodowisko(db))).status).toBe(200);
+    expect(wywolania.filter((w) => w.adres === "https://most.test/silnik/zlec")).toHaveLength(1);
+  });
+
+  it("sprawa dokupienia opłacona pakietem z kreatora: bez analizy", async () => {
+    const db = bazaD1();
+    const rodzic = dodajSprawe(db, { status: "completed", result: JSON.stringify({ findings: [] }) });
+    const sprawa = dodajSprawe(db, { plan: "rozbudowa-analizy", parent_case_id: rodzic });
+    atrapaFetch();
+    const cialo = zdarzenie("cs_zly", sprawa);
+    const odp = await webhook(cialo, podpisane(cialo), srodowisko(db));
+    expect(await odp.json()).toMatchObject({ powod: "plan_niezgodny" });
+  });
+
   it("powtórka tej samej sesji Stripe nie liczy analizy ani zakupu drugi raz", async () => {
     const db = bazaD1();
     const sprawa = dodajSprawe(db);

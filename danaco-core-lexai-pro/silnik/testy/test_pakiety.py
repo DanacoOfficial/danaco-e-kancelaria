@@ -131,6 +131,13 @@ class ScalaniePrzebiegow(unittest.TestCase):
         self.assertIn("I CSK 5/19", tekst)
         self.assertIn("bez potwierdzenia w drugim", tekst)
 
+    def test_podstawa_bez_artykulu_nie_potwierdza(self):
+        p1 = {"findings": [{"number": "I", "legalBasis": "zasady ogólne", "description": "x"}], "rulings": [], "layers": []}
+        p2 = {"findings": [{"number": "I", "legalBasis": "orzecznictwo", "description": "y"}], "rulings": [], "layers": []}
+        tekst = "\n".join(pakiety.scal_przebiegi(p1, p2)["layers"][-1]["items"])
+        self.assertNotIn("Potwierdzone w obu przebiegach", tekst)
+        self.assertIn("bez potwierdzenia w drugim", tekst)
+
     def test_bez_drugiego(self):
         p1 = _wynik()
         self.assertEqual(pakiety.scal_przebiegi(p1, None), p1)

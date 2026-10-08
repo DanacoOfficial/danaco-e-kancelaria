@@ -34,6 +34,8 @@ _LUKA = re.compile(
     re.IGNORECASE)
 _PUSTA = re.compile(r"^(?:brak|nieznan\w*|nieustalon\w*|nie dotyczy|n/?d|null|none|tak|nie|-+|—+|–+|\?+|\.+)$", re.IGNORECASE)
 _SYGNATURA = re.compile(r"^(?=.*\d)(?=.*/)[\w .,/()\-]{3,%d}$" % LIMIT_SYGNATURY, re.UNICODE)
+# Sygnatura od klienta: ten sam wzór co walidacja Workera (dane-pisma.ts), bez wymogu „/” („I C 123.24”).
+_SYGNATURA_KLIENTA = re.compile(r"^(?=.*\d)[\w ./()\-]{3,%d}$" % LIMIT_SYGNATURY, re.UNICODE)
 # Opis terminu bez daty: tylko wypowiedź o terminie („niezwłocznie”, „dwa tygodnie od …”, „do …”), nie opis czynności.
 _OPIS_TERMINU = re.compile(
     r"^(?:niezw[łl]ocznie|natychmiast|bezzw[łl]ocznie|(?:w terminie|przed up[łl]ywem|do up[łl]ywu|do)\s+\S.*|"
@@ -312,7 +314,7 @@ def oczysc_dane_stron(surowe) -> dict | None:
         "strona_przeciwna": pola(surowe.get("strona_przeciwna"), ("nazwa", "adres"), {"nazwa": LIMIT_NAZWA, "adres": LIMIT_ADRES}),
     }
     sygnatura = _jedna_linia(surowe.get("sygnatura"), LIMIT_SYGNATURY)
-    if sygnatura and _SYGNATURA.match(sygnatura):
+    if sygnatura and _SYGNATURA_KLIENTA.match(sygnatura):
         wynik["sygnatura"] = sygnatura
     wynik = {k: v for k, v in wynik.items() if v}
     return wynik or None

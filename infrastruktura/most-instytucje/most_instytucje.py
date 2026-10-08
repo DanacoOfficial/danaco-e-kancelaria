@@ -7,7 +7,7 @@ ograniczajacy rownoleglosc, limity czasu, token w naglowku X-Danaco-Instytucje-T
 Odpowiedz zawsze w kopercie {"ok": bool, "dane": ..., "kod": ...}.
 
 Instalacja: jednostka ekancelaria-most-instytucje.service uruchamia ten plik z repozytorium,
-konfiguracja /etc/danaco/ekancelaria-most-instytucje.env (MOST_TOKEN, MOST_SEKRET).
+konfiguracja /etc/danaco/ekancelaria-most-instytucje.env (MOST_TOKEN).
 """
 
 import json
@@ -113,6 +113,8 @@ class Obsluga(BaseHTTPRequestHandler):
                 pass
             kod = "nie_znaleziono" if blad.code == 404 else ("zle_zapytanie" if blad.code == 400 else "api_odrzucilo")
             self._odp(blad.code, {"ok": False, "kod": kod, "przyczyna": przyczyna})
+        except ValueError:
+            self._odp(502, {"ok": False, "kod": "zla_odpowiedz_api"})
         except Exception:
             self._odp(504, {"ok": False, "kod": "przekroczony_czas"})
         finally:

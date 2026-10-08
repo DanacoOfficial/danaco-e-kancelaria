@@ -69,6 +69,16 @@ describe("POST /wynik-cli/<sprawa> (oddzwonienie mostu)", () => {
     expect(JSON.parse(wynik.result)).toEqual({ findings: ["pierwszy"] });
   });
 
+  it("spóźnione nieudane oddzwonienie nie otwiera sprawy zakończonej błędem", async () => {
+    const db = bazaD1();
+    const id = dodajSprawe(db, { status: "error", result: JSON.stringify({ error: "x", powiadomienie: "wyslane" }) });
+    const wywolania = atrapaFetch();
+    const odp = await oddzwon(db, id, { ok: false, kod: "przekroczony_czas" });
+    expect(await odp.json()).toEqual({ ok: true, pominiete: "error" });
+    expect(stan(db, id)).toBe("error");
+    expect(wywolania.filter((w) => w.adres === "https://most.test/silnik/zlec")).toHaveLength(0);
+  });
+
   it("niepoprawny JSON zwraca 400", async () => {
     const db = bazaD1();
     expect((await oddzwon(db, dodajSprawe(db), "{nie-json")).status).toBe(400);

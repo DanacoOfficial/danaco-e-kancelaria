@@ -70,11 +70,8 @@ export type StanPowiadomienia = "wyslane" | "oczekuje" | "nieudane" | "brak_adre
 const adresOperatora = (env: Env) => env.OPERATOR_EMAIL || OPERATOR_DOMYSLNY;
 
 /**
- * Ostateczne niepowodzenie sprawy: status 'error', mail do klienta z dalszym
- * krokiem i alert do operatora. Warunek w UPDATE sprawia, że powiadomienia
- * wychodzą raz, nawet gdy straznik i oddzwonienie zbiegną się w czasie.
- * Stan wiadomości do klienta (pole `powiadomienie` w `result`) pozwala cronowi
- * ponowić wysyłkę, która się nie udała, bez wysyłania jej drugi raz.
+ * Ostateczne niepowodzenie: status 'error', mail do klienta i alert operatora, raz (warunek w UPDATE).
+ * Pole `powiadomienie` w `result` pozwala cronowi ponowić nieudaną wysyłkę.
  */
 export async function zakonczNiepowodzeniem(caseId: string, env: Env, powod: string, raw?: string): Promise<void> {
   const zmiana = await env.DB.prepare(
@@ -211,6 +208,11 @@ async function _analyzeCase(caseId: string, env: Env, pomijajCli = false): Promi
   ).bind(caseId).first();
 
   if (!caseRow) throw new Error("Sprawa nie znaleziona");
+  // Wynik klienta i sprawa zwrócona nie są liczone od nowa (trasa /analyze/ i oddzwonienia).
+  if (caseRow.status === "completed" || caseRow.status === "refunded") {
+    await zapiszZdarzenie(env, "zlecenie.pominiete", { sprawa: caseId, kod: `stan_${caseRow.status}` }, "warn");
+    return;
+  }
 
   // Klucz API sprawdzany dopiero przed sciezka API: w trybie "wylacznie" API
   // jest nieaktywne, a wczesniejsza kontrola odrzucala sprawe przed silnikiem CLI.
@@ -255,12 +257,8 @@ async function _analyzeCase(caseId: string, env: Env, pomijajCli = false): Promi
   // Timestamp aktualności bazy prawa
   const legalDataDate = await getLegalDataDate(env);
 
-  // Wywołanie Claude z prompt cachingiem
-  // Silnik Code CLI jako droga podstawowa (decyzja Operatora 02.09.2026).
-  // Zlecenie konczy sie od razu — gotowy wynik most odsyla na /wynik-cli/<sprawa>.
-  // Kazde niepowodzenie zlecenia oznacza natychmiastowe przejscie na sciezke API.
-  // Tryb "wylacznie" (07.10.2026): API Anthropic nieaktywne, analiza liczy sie
-  // tylko w silniku CLI. Nieudane zlecenie ponawiamy zamiast przechodzic na API.
+  // Silnik CLI jako droga podstawowa; wynik most odsyla na /wynik-cli/<sprawa>.
+  // Tryb "wylacznie": bez API, nieudane zlecenie ponawiamy.
   if (!pomijajCli && (tryb === "wylacznie" || tryb === "pierwszy")) {
     // Bez kontekstu z Vectorize: zamrożony seed opisany jako „źródła LEX” zawężał
     // analizę; prawo pochodzi z pełnej bazy Danaco LEX przez wtyczkę silnika.
@@ -309,10 +307,7 @@ async function _analyzeCase(caseId: string, env: Env, pomijajCli = false): Promi
     await zapiszZdarzenie(env, "zlecenie.nieudane", { sprawa: caseId, kod: zlecone.kod, plan, ponowi: "api" }, "warn");
   }
 
-  // Sciezka API jest nieaktywna w trybie "wylacznie" (decyzja wlasciciela 07.10.2026).
-  // Do tego miejsca tryb wylacznie nie dochodzi (zlecenie konczy sie return albo throw),
-  // ale ten warunek czyni to niezmiennikiem: kontekst RAG z zamrozonego seeda nie wroci
-  // do analizy ani przy przyszlej zmianie przeplywu powyzej.
+  // Sciezka API nieaktywna w trybie "wylacznie" (07.10.2026) — niezmiennik na wypadek zmian przeplywu.
   if (tryb === "wylacznie") {
     throw new Error("Sciezka API jest nieaktywna w trybie wylacznie");
   }
@@ -337,9 +332,6 @@ async function _analyzeCase(caseId: string, env: Env, pomijajCli = false): Promi
     maxTokens,
   });
 
-  // Ponowienie z podwojonym limitem usuniete: przy 50 000 tokenow urwanie
-  // odpowiedzi swiadczy o problemie z trescia, a nie o ciasnym limicie,
-  // wiec druga generacja tylko podwajala koszt bez zmiany wyniku.
   if (response.stop_reason === "max_tokens") {
     console.warn(`Case ${caseId}: odpowiedz ucieta na suficie max_tokens=${maxTokens}`);
   }
@@ -525,6 +517,11 @@ export async function przyjmijWynikCli(
   try {
     await zapiszPorownanie(caseId, { ok: false, kod: dane.kod, czas_ms: dane.czas_ms, czas_mostu_ms: dane.czas_mostu_ms }, env);
   } catch { /* diagnostyka nie przerywa sprawy */ }
+  // Spóźnione nieudane oddzwonienie nie otwiera sprawy zamkniętej (error, zwrot).
+  if (stan?.status !== "analyzing" && stan?.status !== "paid") {
+    await zapiszZdarzenie(env, "wynik.pominiety", { sprawa: caseId, kod: `stan_${stan?.status ?? "brak"}`, czas_ms: dane.czas_ms ?? null }, "warn");
+    return new Response(JSON.stringify({ ok: true, pominiete: stan?.status ?? "brak_sprawy" }), { headers: naglowki });
+  }
   if (trybSilnika(env) === "wylacznie") {
     // Bez API zostaje ponowny bieg silnika (inne konto z rotacji). Po trzecim
     // nieudanym biegu sprawa konczy sie bledem zamiast krazyc bez konca.

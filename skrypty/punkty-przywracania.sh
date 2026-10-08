@@ -7,7 +7,7 @@
 #   punkty-przywracania.sh przywroc ID [--wykonaj] [--tylko aplikacja|silnik|worker] [--z-workerem] [--do KATALOG]
 #                                                  bez --wykonaj tylko podgląd; --do KATALOG = pełna kopia punktu
 #                                                  do KATALOG/ID bez dotykania produkcji
-#   punkty-przywracania.sh przytnij [--zostaw N]   usuwa (do kosza) punkty starsze niż N najnowszych; N >= 50
+#   punkty-przywracania.sh przytnij [--zostaw N]   usuwa punkty starsze niż N najnowszych (bez kosza, patrz usun_drzewo); N >= 50
 #
 # Opcje utworz: --id RRRR-MM-DD[-etykieta]  --opis TEKST  --zrodlo NAZWA  --stan-z CZAS_ISO
 #   --aplikacja KATALOG  --silnik-produkcja KATALOG|brak  --silnik-przedsionek KATALOG|brak
@@ -31,6 +31,17 @@ MINIMUM=50
 MAKS_LINK_DEST=19
 
 blad() { printf 'BŁĄD: %s\n' "$1" >&2; exit "${2:-2}"; }
+
+# Usunięcie drzewa punktu bez kosza: kosz odmawia przyjęcia plików tylko do odczytu współdzielonych twardymi
+# dowiązaniami, a ich treść zostaje w innych punktach albo w releases/.
+usun_drzewo() {  # $1 = katalog
+  local pusty
+  [ -d "$1" ] || return 0
+  pusty=$(mktemp -d "${TMPDIR:-/tmp}/punkt-pusty.XXXXXX")
+  chmod -R u+w "$1"
+  rsync -a --delete "$pusty/" "$1/"
+  rmdir "$1" "$pusty"
+}
 pole() { sed -n "s/^$2=//p" "$1" 2>/dev/null | head -1; }
 
 # Punkty od najnowszego: porządek wg stan_z (czas stanu produkcji), potem id.
@@ -108,7 +119,7 @@ utworz() {
   for w in "$nowy"/wydania/*/*/; do
     [ -d "$w" ] || continue
     printf '%s\n' "${zostaja[@]}" | grep -qx "$(basename "$w")" && continue
-    rm -rf "$w"
+    usun_drzewo "${w%/}"
   done
   kopiuj_wydanie aplikacja "$apl" "$nowy"
   [ "$sp" = brak ] || kopiuj_wydanie silnik "$sp" "$nowy"
@@ -170,7 +181,7 @@ przytnij() {
   local p n=0 usuniete=0
   for p in $(punkty_od_najnowszego); do
     n=$((n + 1)); [ "$n" -gt "$zostaw" ] || continue
-    rm -rf "${PUNKTY:?}/$p"; usuniete=$((usuniete + 1))
+    usun_drzewo "${PUNKTY:?}/$p"; usuniete=$((usuniete + 1))
     echo "   przycięty punkt $p"
   done
   echo "   przycinanie: zostaje $((n - usuniete)) punktów (próg $zostaw)"
@@ -250,6 +261,7 @@ przywroc() {
         git -C "$REPO" worktree add --detach "$t/kod" "$wc" >/dev/null
         REPO=$t/kod "$SKRYPTY/wdroz-workera.sh" --wykonaj || true
         git -C "$REPO" worktree remove --force "$t/kod"
+        rmdir "$t"
       fi
     else
       echo "   worker: punkt nie zna wersji Workera — $SKRYPTY/wdroz-workera.sh --lista"

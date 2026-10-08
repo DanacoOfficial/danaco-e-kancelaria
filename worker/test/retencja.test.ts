@@ -243,6 +243,24 @@ describe("Retencja: pozostałe tabele", () => {
     expect(db.surowa.prepare("SELECT id FROM users ORDER BY id").all()).toEqual([{ id: "u-potw" }, { id: "u-sprawa" }, { id: "u-swiezy" }]);
   });
 
+  it("konto niepotwierdzone z abonamentem albo zamówieniem produktu zostaje (dostęp idzie przez user_id)", async () => {
+    const db = bazaD1();
+    const ins = db.surowa.prepare("INSERT INTO users (id, email, email_verified_at, terms_accepted_at, created_at) VALUES (?, ?, NULL, 1, ?)");
+    ins.run("u-abon", "abon@example.com", przed(40));
+    ins.run("u-zam", "zam@example.com", przed(40));
+    ins.run("u-pusty", "pusty@example.com", przed(40));
+    db.surowa.prepare(
+      `INSERT INTO abonamenty (id, zamowienie_id, user_id, email, produkt_id, status, limit_miesieczny, plan_analizy, okres_od,
+                               oplacony_do, created_at, updated_at) VALUES ('a1', 'z1', 'u-abon', 'abon@example.com', 'b2b-starter', 'aktywny', 50, 'pro', ?, ?, ?, ?)`,
+    ).run(przed(40), przed(-20), przed(40), przed(40));
+    db.surowa.prepare(
+      `INSERT INTO zamowienia_produktow (id, produkt_id, rodzaj, email, user_id, kwota_gr, cena_bazowa_gr, waluta, status, access_token, created_at, updated_at)
+       VALUES ('z2', 'lexarena-solo', 'jednorazowy', 'zam@example.com', 'u-zam', 79900, 79900, 'pln', 'oplacone', 't', ?, ?)`,
+    ).run(przed(40), przed(40));
+    await uruchomRetencje(srodowisko(db), { tryb: "wykonaj", teraz });
+    expect(db.surowa.prepare("SELECT id FROM users ORDER BY id").all()).toEqual([{ id: "u-abon" }, { id: "u-zam" }]);
+  });
+
   it("dokumentacja rozliczeniowa starsza niż 6 lat jest usuwana razem z powiązanymi biegami i konsultacją", async () => {
     const db = bazaD1();
     const stara = sprawa(db, 6 * 365 + 10, { created_at: przed(6 * 365 + 11) });

@@ -188,6 +188,21 @@ async function obsluzSesje(
   if (!planDozwolony(planId) && !produktDokupienia(planId)) {
     return { odpowiedz: new Response("Nieznany pakiet", { status: 400 }), sprawaId: caseId };
   }
+  // Produkt dokupiony (rozbudowa, Lex Boost, Lex Boost+) tylko dla sprawy dokupienia: inaczej sprawa z kreatora
+  // opłacona jako „lex-boost” (99 zł) dostawała pełną analizę pakietu basic (149 zł).
+  // Sprawa dokupienia odwrotnie: opłacona jako pakiet nie może zgubić zakresu dokupienia.
+  const zapisana = await env.DB.prepare("SELECT plan, parent_case_id FROM cases WHERE id = ?")
+    .bind(caseId).first<{ plan: string | null; parent_case_id: string | null }>();
+  if (zapisana && (produktDokupienia(planId) || zapisana.parent_case_id)) {
+    if (!zapisana.parent_case_id || zapisana.plan !== planId) {
+      await zapiszZdarzenie(env, "platnosc.plan_niezgodny", { sprawa: caseId, plan: planId, kod: zapisana?.plan ?? "brak_sprawy" }, "warn");
+      await alertOperatora(env, "Płatność za dokupienie dla sprawy, która nie jest dokupieniem — analiza nie ruszyła (zwrot?)", {
+        sprawa: caseId, sesja: sesja.id, plan_platnosci: planId, plan_sprawy: zapisana?.plan ?? "brak sprawy",
+        kwota_gr: sesja.amount_total ?? "",
+      });
+      return { odpowiedz: json({ ok: true, pominiete: true, powod: "plan_niezgodny" }), sprawaId: caseId };
+    }
+  }
   const dodatki = dozwoloneDodatki(planId, dodatkiZMetadanych(sesja.metadata?.addons));
   const now = Date.now();
 

@@ -131,6 +131,10 @@ class Obsluga(BaseHTTPRequestHandler):
         except urllib.error.HTTPError as blad:
             zapisz(f"czynnosc={czynnosc} kod=api_odrzucilo status={blad.code}")
             self._odp(blad.code, {"ok": False, "kod": "api_odrzucilo"})
+        except ValueError:
+            # Odpowiedź API, która nie jest JSON-em, to nie przekroczony czas.
+            zapisz(f"czynnosc={czynnosc} kod=zla_odpowiedz_api czas_ms={int((time.time() - start) * 1000)}")
+            self._odp(502, {"ok": False, "kod": "zla_odpowiedz_api"})
         except Exception:
             zapisz(f"czynnosc={czynnosc} kod=przekroczony_czas czas_ms={int((time.time() - start) * 1000)}")
             self._odp(504, {"ok": False, "kod": "przekroczony_czas"})

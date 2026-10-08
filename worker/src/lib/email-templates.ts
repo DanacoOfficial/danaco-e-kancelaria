@@ -203,18 +203,23 @@ export function templateLoginLink(email: string, link: string): { subject: strin
   };
 }
 
-export function templateSignupVerify(email: string, link: string): { subject: string; html: string } {
+/** `zakupProduktu`: konto założone przy zakupie abonamentu, LexAreny albo analizy VIP (bez obietnicy wyniku w 15 min). */
+export function templateSignupVerify(email: string, link: string, zakupProduktu = false): { subject: string; html: string } {
   return {
     subject: "Potwierdź email i odbierz dostęp do panelu e-kancelaria.app",
     html: layout({
       preheader: "Kliknij aby aktywować konto i zobaczyć panel ze sprawami.",
       title: "Witaj w e-kancelaria.app",
-      body: `<p>Dziękujemy za zakup analizy prawnej!</p>
-<p>Potwierdź swój adres <strong>${esc(email)}</strong>, aby uzyskać dostęp do panelu klienta — zobaczysz tam historię analiz i pobierzesz wyniki w formacie PDF.</p>
+      body: `<p>${zakupProduktu ? "Dziękujemy za zamówienie!" : "Dziękujemy za zakup analizy prawnej!"}</p>
+<p>Potwierdź swój adres <strong>${esc(email)}</strong>, aby uzyskać dostęp do panelu klienta — ${zakupProduktu
+        ? "zarządzisz tam zamówionym produktem i zobaczysz jego stan."
+        : "zobaczysz tam historię analiz i pobierzesz wyniki w formacie PDF."}</p>
 <p>Link ważny przez <strong>24 godziny</strong>.</p>`,
       ctaLabel: "Aktywuj konto",
       ctaHref: link,
-      footerNote: "Analizę sprawy otrzymasz osobnym emailem w ciągu ~15 minut.",
+      footerNote: zakupProduktu
+        ? "Potwierdzenie zamówienia wysłaliśmy osobną wiadomością."
+        : "Analizę sprawy otrzymasz osobnym emailem w ciągu ~15 minut.",
     }),
   };
 }

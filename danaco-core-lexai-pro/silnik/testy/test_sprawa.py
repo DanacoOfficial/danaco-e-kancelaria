@@ -158,6 +158,10 @@ class DaneStronOdKlienta(unittest.TestCase):
         self.assertIsNone(sprawa.oczysc_dane_stron("tekst"))
         self.assertIsNone(sprawa.oczysc_dane_stron({"sygnatura": "bez cyfr"}))
 
+    def test_sygnatura_klienta_bez_ukosnika(self):
+        # Worker (dane-pisma.ts) przyjmuje sygnaturę bez „/”; silnik nie może jej po cichu gubić.
+        self.assertEqual(sprawa.oczysc_dane_stron({"sygnatura": "I C 123.24"}), {"sygnatura": "I C 123.24"})
+
     def test_dane_klienta_maja_pierwszenstwo_nad_modelem(self):
         dane = dict(DANE, dane_stron=self.DS)
         n, odrzucone = sprawa.normalizuj(_z(sygnatura="VI Nc-e 1234567/26"), dane)

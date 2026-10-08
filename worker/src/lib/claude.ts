@@ -1,22 +1,5 @@
-/**
- * Claude API client for Cloudflare Worker.
- *
- * Używa fetch (nie SDK) bo @anthropic-ai/sdk wymaga Node APIs które nie działają
- * w Workers Edge runtime.
- *
- * Prompt caching:
- * - System prompt (zasady analizy prawnej) — cache_control: ephemeral (5 min)
- * - RAG context (orzecznictwo + ustawy) — cache_control: ephemeral
- * - User input (konkretna sprawa) — bez cache
- *
- * Modele:
- * - claude-opus-5 — wszystkie analizy spraw, wysilek medium
- * - claude-haiku-4-5 — wylacznie omowienie trafien w wyszukiwarce Danaco LEX
- *
- * Opus 5 odrzuca temperature, top_p i top_k bledem 400, dlatego zadanie
- * ich nie wysyla. Glebokosc rozumowania ustawia output_config.effort.
- * Mysli domyslnie — bloki thinking sa pomijane przy skladaniu tekstu.
- */
+// Klient Claude API przez fetch (SDK wymaga API Node). Opus 5 dla analiz, Haiku dla omówień wyszukiwarki;
+// Opus 5 odrzuca temperature/top_p/top_k, głębię ustawia output_config.effort.
 
 const ANTHROPIC_API_URL = "https://api.anthropic.com/v1/messages";
 const ANTHROPIC_VERSION = "2023-06-01";
@@ -26,22 +9,15 @@ export type ClaudeModel = "opus" | "sonnet" | "haiku";
 const MODEL_MAP: Record<ClaudeModel, string> = {
   opus: "claude-opus-5",
   sonnet: "claude-sonnet-5",
-  // Haiku sluzy wylacznie wyszukiwarce Danaco LEX — krotkie omowienie trafien,
-  // ktore ma pojawic sie od razu po wynikach. Analiz nie dotyka.
-  haiku: "claude-haiku-4-5",
+  haiku: "claude-haiku-4-5", // wyłącznie omówienia trafień wyszukiwarki
 };
 
-// Zgodnie z ustawieniem silnika CLI: analizy licza na opusie, sonnet
-// sluzy wylacznie na wypadek jego niedostepnosci.
 const WYSILEK = "medium";
 
-// 30 minut na odpowiedz. Opus 5 mysli przed odpowiedzia, wiec wczesniejsze
-// 90 sekund przerywalo wywolanie po oplaceniu wygenerowanych tokenow.
+// Opus 5 myśli przed odpowiedzią: krótszy limit przerywał opłacone już wywołanie.
 const LIMIT_CZASU_MS = 1_800_000;
 
-// Limit tokenow wyjscia. Dotyczy wylacznie odpowiedzi modelu — wejscie
-// idzie osobno, oknem kontekstu. Sufit Opusa 5 to 128 000, przyjeta
-// wartosc robocza jest nizsza i wystarcza na pismo z uzasadnieniem.
+// Limit tokenów wyjścia (sufit Opusa 5: 128 000); wystarcza na pismo z uzasadnieniem.
 export const LIMIT_ODPOWIEDZI = 50_000;
 
 export interface ContentBlock {
@@ -75,13 +51,7 @@ export interface ClaudeResponse {
   model: string;
 }
 
-/**
- * Wywołanie Claude API z prompt cachingiem.
- *
- * System prompt i RAG context są oznaczone cache_control: ephemeral — cache
- * trwa 5 minut, ale przy kolejnych wywołaniach w tym oknie płacimy tylko
- * $0.50/M input tokenów zamiast $5/M (90% rabat).
- */
+/** Wywołanie Claude API; prompt systemowy i kontekst RAG z cache_control: ephemeral. */
 export async function callClaude(
   apiKey: string,
   input: ClaudeRequestInput,
@@ -176,16 +146,13 @@ export async function callClaude(
   } catch (err) {
     clearTimeout(timeout);
     if (err instanceof Error && err.name === "AbortError") {
-      throw new Error("Claude API timeout — brak odpowiedzi w 90s");
+      throw new Error(`Claude API timeout — brak odpowiedzi w ${LIMIT_CZASU_MS / 60_000} min`);
     }
     throw err;
   }
 }
 
-/**
- * Parsuje structured output z Claude — oczekuje JSON w bloku ```json ... ```
- * lub plain JSON, lub XML-tagged sections.
- */
+/** JSON z odpowiedzi: blok ```json```, cała odpowiedź albo pierwszy obiekt w tekście. */
 export function parseClaudeOutput<T = unknown>(content: string): T | null {
   if (!content) return null;
 
@@ -216,13 +183,7 @@ export function parseClaudeOutput<T = unknown>(content: string): T | null {
   return null;
 }
 
-/**
- * Oblicza koszt wywołania (w USD) na podstawie usage.
- * Stawki:
- * - Opus 5: $5/M input, $25/M output, cache write $6.25/M, cache read $0.50/M
- * - Sonnet 5: $2/M input, $10/M output, cache write $2.50/M, cache read $0.20/M
- * - Haiku 4.5: $1/M input, $5/M output, cache write $1.25/M, cache read $0.10/M
- */
+/** Koszt wywołania w USD (stawki za milion tokenów). */
 export function estimateCost(model: ClaudeModel, usage: ClaudeResponse["usage"]): number {
   const rates = model === "opus"
     ? { input: 5, output: 25, cacheWrite: 6.25, cacheRead: 0.50 }

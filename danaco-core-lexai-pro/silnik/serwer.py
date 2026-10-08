@@ -25,6 +25,7 @@ import time
 import types
 import uuid
 import zipfile
+from email.header import Header
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import konta
@@ -1665,6 +1666,8 @@ def uruchom_asystenta(dane: dict) -> dict:
         return {"ok": False, "kod": "brak_piaskownicy", "opis": str(blad)[:200]}
 
     start = time.time()
+    # Slot konta jak w analizie i LexArenie: bieg czatu liczy się do obciążenia konta.
+    miejsce = pula.zajmij(False, profil, CZEKANIE_SLOTU_S)
     try:
         proces = subprocess.run(
             polecenie, cwd=KATALOG_PRACY, env=srodowisko,
@@ -1673,6 +1676,8 @@ def uruchom_asystenta(dane: dict) -> dict:
         zuzycie.bieg(os.path.basename(profil), "przerwany", ASYSTENT_LIMIT_CZASU_S, "asystent", tryb)
         return {"ok": False, "kod": "przekroczony_czas",
                 "czas_ms": ASYSTENT_LIMIT_CZASU_S * 1000}
+    finally:
+        miejsce.zwolnij()
     czas_ms = int((time.time() - start) * 1000)
     surowe = (proces.stdout or "") + (proces.stderr or "")
 
@@ -1843,7 +1848,9 @@ def wyslij_poczte(dane: dict) -> dict:
     cialo = "\n".join([
         "To: %s" % POCZTA_ODBIORCA,
         "From: e-kancelaria.app <%s>" % POCZTA_NADAWCA,
-        "Subject: [%s] %s" % (formularz, temat),
+        # Polskie znaki w nagłówku: kodowanie RFC 2047 (surowy UTF-8 w Subject psuje temat u części klientów).
+        "Subject: %s" % Header("[%s] %s" % (formularz, temat), "utf-8").encode(),
+        "MIME-Version: 1.0",
         "Content-Type: text/plain; charset=UTF-8",
         "X-Danaco-Formularz: %s" % formularz,
         "",

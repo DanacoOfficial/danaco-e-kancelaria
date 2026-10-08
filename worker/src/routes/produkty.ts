@@ -299,7 +299,7 @@ async function wyslijWeryfikacjeKonta(env: Env, email: string, userId: string, n
       "INSERT INTO magic_links (token_hash, email, user_id, purpose, metadata, expires_at, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
     ).bind(hash, email, userId, "signup-verify", JSON.stringify({ terms_accepted: true, newsletter_opt_in: false }),
       now + SIGNUP_TTL_MS, now).run();
-    const tpl = templateSignupVerify(email, `${FRONTEND}/potwierdz-email?token=${plaintext}&purpose=signup-verify`);
+    const tpl = templateSignupVerify(email, `${FRONTEND}/potwierdz-email?token=${plaintext}&purpose=signup-verify`, true);
     await wyslijPoczte(env, "signup-verify", { to: email, subject: tpl.subject, html: tpl.html });
   } catch (err) {
     console.error("Weryfikacja konta po zakupie produktu nieudana:", err);

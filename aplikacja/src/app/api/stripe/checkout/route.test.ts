@@ -83,6 +83,21 @@ describe("checkout — kontrola po stronie serwera", () => {
     expect(fetchMock.mock.calls.some(([a]) => String(a).includes("api.stripe.com"))).toBe(false);
   });
 
+  it("odrzuca dokupienie (Lex Boost 99 zł) dla sprawy z kreatora — taniej niż pakiet basic", async () => {
+    const res = await POST(zadanie({ ...POPRAWNE, planId: "lex-boost", amount: 9900 }));
+    expect(res.status).toBe(409);
+    expect(fetchMock.mock.calls.some(([a]) => String(a).includes("api.stripe.com"))).toBe(false);
+  });
+
+  it("sprawa dokupienia: tylko jej produkt", async () => {
+    fetchMock.mockImplementation(async (adres: string) => {
+      if (String(adres).includes("/cases/")) return new Response(JSON.stringify({ status: "pending", dokupienie: "lex-boost" }), { status: 200 });
+      return new Response(JSON.stringify({ url: "https://checkout.stripe.com/c/pay/test" }), { status: 200 });
+    });
+    expect((await POST(zadanie({ ...POPRAWNE, planId: "lex-boost", amount: 9900 }))).status).toBe(200);
+    expect((await POST(zadanie(POPRAWNE))).status).toBe(409);
+  });
+
   it("odrzuca dodatek spoza cennika (obejście ceny przez dodatki)", async () => {
     const res = await POST(zadanie({ ...POPRAWNE, addons: ["lex-boost-plus"] }));
     expect(res.status).toBe(400);

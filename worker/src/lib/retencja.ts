@@ -199,7 +199,10 @@ export async function uruchomRetencje(env: Env, opcje: Opcje): Promise<RaportRet
     ["konsultacje", () => konsultacje(env, o)],
     ["konta_niepotwierdzone", () => usunStare(
       env, o, "users", "created_at", OKRESY_DNI.kontoNiepotwierdzone,
-      "email_verified_at IS NULL AND NOT EXISTS (SELECT 1 FROM cases WHERE cases.user_id = users.id)",
+      // Konto zakładane przy zakupie produktu (abonament, LexArena, VIP) nie ma spraw, a trzyma dostęp przez user_id.
+      `email_verified_at IS NULL AND NOT EXISTS (SELECT 1 FROM cases WHERE cases.user_id = users.id)
+       AND NOT EXISTS (SELECT 1 FROM zamowienia_produktow z WHERE z.user_id = users.id OR lower(z.email) = lower(users.email))
+       AND NOT EXISTS (SELECT 1 FROM abonamenty a WHERE a.user_id = users.id OR lower(a.email) = lower(users.email))`,
     )],
     ["odsylacze_logowania", () => usunStare(env, o, "magic_links", "created_at", OKRESY_DNI.odsylaczeLogowania)],
     ["dziennik_poczty", () => usunStare(env, o, "poczta_dziennik", "created_at", OKRESY_DNI.dziennikPoczty)],

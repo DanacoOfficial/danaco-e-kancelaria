@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod/v4";
 import { kwotaZamowienia, nazwaZamowienia } from "@/lib/pricing";
+import { PRODUKTY_DOKUPIENIA } from "@/data/plans";
 import { wyslijZdarzenieLejka } from "@/lib/lejek-serwer";
 
 export const runtime = "nodejs";
@@ -28,7 +29,7 @@ const WORKER_URL = process.env.WORKER_URL || "https://api.e-kancelaria.app";
  * albo już opłaconą kończyła się pieniędzmi bez analizy. Brak łączności z Workerem
  * nie blokuje sprzedaży — drugą płatność za tę samą sprawę wychwyci webhook.
  */
-async function stanSprawy(caseId: string, ip: string | null): Promise<string | null | "nieosiagalny"> {
+async function stanSprawy(caseId: string, ip: string | null): Promise<{ status: string; dokupienie: string | null } | null | "nieosiagalny"> {
   const naglowki: Record<string, string> = {};
   if (ip && process.env.WORKER_SECRET) {
     naglowki["X-Klient-IP"] = ip;
@@ -42,8 +43,8 @@ async function stanSprawy(caseId: string, ip: string | null): Promise<string | n
     });
     if (res.status === 404) return null;
     if (!res.ok) return "nieosiagalny";
-    const d = (await res.json()) as { status?: string };
-    return d.status ?? "nieosiagalny";
+    const d = (await res.json()) as { status?: string; dokupienie?: string | null };
+    return d.status ? { status: d.status, dokupienie: d.dokupienie ?? null } : "nieosiagalny";
   } catch {
     return "nieosiagalny";
   }
@@ -107,9 +108,18 @@ export async function POST(request: NextRequest) {
         { status: 404 }
       );
     }
-    if (stan !== "pending" && stan !== "nieosiagalny") {
+    if (stan !== "nieosiagalny" && stan.status !== "pending") {
       return NextResponse.json(
         { error: "To zgłoszenie zostało już opłacone. Wynik znajdziesz na stronie sprawy." },
+        { status: 409 }
+      );
+    }
+    // Dokupienie (rozbudowa, Lex Boost) płaci się tylko za sprawę dokupienia, a sprawa dokupienia tylko swoim produktem.
+    const produktDokupienia = PRODUKTY_DOKUPIENIA.some((p) => p.id === planId);
+    if (stan !== "nieosiagalny" && (stan.dokupienie ? stan.dokupienie !== planId : produktDokupienia)) {
+      console.error(`Checkout: pakiet ${planId} niezgodny ze sprawą ${caseId.slice(0, 8)} (dokupienie: ${stan.dokupienie ?? "nie"})`);
+      return NextResponse.json(
+        { error: "Wybrany pakiet nie pasuje do tego zgłoszenia. Odśwież stronę i spróbuj ponownie." },
         { status: 409 }
       );
     }

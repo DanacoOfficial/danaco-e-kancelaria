@@ -1,21 +1,11 @@
 /**
- * Abandonment recovery — rejestracja niedokończonych zgłoszeń i follow-up.
- *
- * Audyt 2026-05-30: brak recovery zmniejszał konwersję 15-25%.
- * Typowy scenariusz: klient zaczyna wypełniać formularz, telefonuje teściowa,
- * zamyka kartę → nigdy nie wraca. Z follow-up wraca ~20% z nich.
- *
- * Przebieg:
- *  1. Kreator wysyła POST /abandonment/register wyłącznie po zaznaczeniu zgody
- *     na przypomnienie (pole `zgoda: true`); czas pierwszego wpisu ustala serwer.
- *  2. Zegar co 15 minut raz na dobę (09:00 UTC) wysyła jedno przypomnienie po 23 h,
- *     z odsyłaczem rezygnacji (List-Unsubscribe, GET /abandonment/wypisz).
- *  3. Po zakupie wpis dostaje status 'recovered'; wpisy starsze niż 30 dni są usuwane.
+ * Porzucone zgłoszenia: wpis tylko ze zgodą na przypomnienie, jedno przypomnienie po 23 h (cron 09:00 UTC)
+ * z odsyłaczem rezygnacji; po zakupie status 'recovered', wpisy starsze niż 30 dni usuwane.
  */
 
 import { templateAbandonmentRecovery } from "../lib/email-templates";
 import { wyslijPoczte } from "../lib/resend";
-import { sha256Hex } from "../lib/auth";
+import { rowneStalyCzas, sha256Hex } from "../lib/auth";
 import type { Env } from "../index";
 import { zapiszZdarzenie, blad as bladDziennika } from "../lib/dziennik";
 
@@ -214,7 +204,7 @@ export async function handleAbandonmentWypisz(request: Request, env: Env): Promi
   const url = new URL(request.url);
   const email = (url.searchParams.get("e") || "").trim().toLowerCase();
   const podpis = url.searchParams.get("p") || "";
-  const poprawny = !!email && podpis.length === 32 && podpis === await podpisWypisu(env, email);
+  const poprawny = !!email && podpis.length === 32 && await rowneStalyCzas(podpis, await podpisWypisu(env, email));
   if (poprawny) {
     await env.DB.prepare("DELETE FROM abandonment WHERE email = ?").bind(email).run();
   }

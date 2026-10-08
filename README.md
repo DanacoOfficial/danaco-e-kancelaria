@@ -1,0 +1,22 @@
+# repozytorium-aplikacja (e-kancelaria.app)
+
+## Cel
+Jedno repozytorium projektu e-kancelaria.app (GitHub `DanacoGroup/e-kancelaria-app`, gałąź `glowna`): witryna, Worker
+Cloudflare, silnik analiz Danaco Core LexAI Pro, infrastruktura usług na danaco-server i skrypty wydań.
+
+## Kto korzysta
+Właściciel, konta admin i agent (praca nad kodem), skrypty wydań w `skrypty/` (budują wyłącznie z zatwierdzonego commita).
+
+## Wykaz
+| Plik/katalog | Rola | Kto tworzy | Trwały |
+|---|---|---|---|
+| `README.md` | ten opis | admin | tak |
+| `CLAUDE.md` | instrukcja systemowa Danaco Core LexAI Pro dla sesji Claude w repozytorium | właściciel | tak |
+| `aplikacja/` | witryna Next.js (strony, trasy `/api`, kreator, płatności Stripe, dokumenty PDF) | admin, agenci | tak |
+| `worker/` | Worker Cloudflare `lexai-worker` (D1, R2): sprawy, płatności, konta, produkty, retencja | admin, agenci | tak |
+| `danaco-core-lexai-pro/` | silnik analiz (`silnik/`) i wtyczka Danaco Core CRS; własny cykl wydań (`skrypty/wydanie-danaco-core-lexai-pro.sh`) | admin, agenci | tak |
+| `infrastruktura/` | mosty (3100, 3200, 3400), generator PDF (3500), monitoring, retencja, systemd, Caddy | admin, agenci | tak |
+| `skrypty/` | wydania witryny, Workera i silnika, punkty przywracania, instalacja infrastruktury, kontrole SEO | admin | tak |
+
+## Sprzątanie
+Bez plików roboczych w repozytorium; budowy i kopie robocze żyją w `../budowa/`. Zbędne pliki usuwa się commitem.

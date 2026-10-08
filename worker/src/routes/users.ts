@@ -1,13 +1,6 @@
 /**
- * User-facing endpointy — wymagają ważnego JWT cookie.
- *
- *   GET /users/me          → { id, email, rola, emailVerified, newsletter, paidCasesCount (liczone z cases), profil }
- *   GET /users/me/cases    → lista spraw usera (dla panelu)
- *   POST /users/me/unsubscribe-newsletter → wypisanie z newslettera
- *   PATCH /users/me/profil → dane profilowe (do formularza i faktury)
- *   POST /users/me/newsletter → włączenie/wyłączenie newslettera
- *   GET /users/me/eksport → kopia danych użytkownika (RODO art. 15 i 20)
- *   POST /users/me/usun → usunięcie konta (RODO art. 17)
+ * Trasy konta (JWT w ciasteczku): /users/me, /cases, /profil, /newsletter, /unsubscribe-newsletter,
+ * /eksport (RODO art. 15 i 20), /usun (RODO art. 17).
  */
 
 import { Env } from "../index";
@@ -210,8 +203,10 @@ export async function handleProfilZapis(request: Request, env: Env): Promise<Res
 
   if (!kolumny.length) return jsonResponse({ error: "Brak pól do zapisania" }, 400);
 
+  // Pole bez cyfr („abc”) też jest błędne, a nie puste.
+  const nipPodany = typeof input.nip === "string" && input.nip.trim() !== "";
   const nip = typeof input.nip === "string" ? input.nip.replace(/[^0-9]/g, "") : "";
-  if (nip && nip.length !== 10) {
+  if (nipPodany && nip.length !== 10) {
     return jsonResponse({ error: "NIP musi mieć 10 cyfr" }, 400);
   }
 

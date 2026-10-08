@@ -405,8 +405,10 @@ def scal_przebiegi(pierwszy: dict, drugi: dict | None) -> dict:
         return wynik
     f1 = [f for f in pierwszy.get("findings") or [] if isinstance(f, dict)]
     f2 = [f for f in drugi.get("findings") or [] if isinstance(f, dict)]
-    klucze1 = {_podstawa_klucz(f.get("legalBasis")) for f in f1}
-    potwierdzone = [f for f in f1 if _podstawa_klucz(f.get("legalBasis")) in {_podstawa_klucz(g.get("legalBasis")) for g in f2}]
+    # Podstawa bez numeru artykułu ani skrótu aktu daje pusty klucz „/” — taki nie potwierdza żadnego ustalenia.
+    klucze1 = {_podstawa_klucz(f.get("legalBasis")) for f in f1} - {"/"}
+    klucze2 = {_podstawa_klucz(g.get("legalBasis")) for g in f2} - {"/"}
+    potwierdzone = [f for f in f1 if _podstawa_klucz(f.get("legalBasis")) in klucze2]
     nowe = [f for f in f2 if _podstawa_klucz(f.get("legalBasis")) not in klucze1]
     numer = len(f1)
     dodane = []

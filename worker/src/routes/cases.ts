@@ -124,38 +124,13 @@ export async function handleCreateCase(request: Request, env: Env): Promise<Resp
       return json({ error: dane.blad, kod: "nieprawidlowe_dane_pisma", pole: dane.pole }, 400);
     }
 
-    // Demo przysluguje raz na uzytkownika: blokuje trafienie w adres e-mail albo
-    // odcisk urzadzenia. Sam adres IP nie blokuje — za CGNAT operatora komorkowego
-    // jeden adres dzieli tysiace osob — liczy sie dopiero jako naduzycie od 3 Demo
-    // z jednego adresu w dobie.
     const emailLc = body.email.trim().toLowerCase();
     const ip = request.headers.get("cf-connecting-ip") || "";
-    const fp = typeof body.fingerprint === "string" ? body.fingerprint.slice(0, 128) : "";
     // Pakiet Demo wycofany 04.09.2026 (plan prac, e24): witryna go nie oferuje,
     // a bezposrednie zadanie do API nie moze uruchamiac bezplatnej analizy.
     if (body.plan === "demo") {
       return json({ error: "Pakiet Demo został wycofany. Wybierz pakiet płatny.", kod: "demo_wycofany" }, 400);
     }
-    if ((body.plan || "basic") === "demo") {
-      const warunki: string[] = ["email = ?"];
-      const wartosci: string[] = [emailLc];
-      if (fp) { warunki.push("fingerprint = ?"); wartosci.push(fp); }
-      const juz = await env.DB.prepare(
-        `SELECT 1 FROM demo_uzycia WHERE ${warunki.join(" OR ")} LIMIT 1`
-      ).bind(...wartosci).first();
-      if (juz) {
-        return json({ error: "Bezpłatne Demo zostało już wykorzystane. Wybierz pakiet płatny.", kod: "demo_wykorzystane" }, 409);
-      }
-      if (ip) {
-        const zAdresu = await env.DB.prepare(
-          "SELECT COUNT(*) AS n FROM demo_uzycia WHERE ip = ? AND created_at > ?"
-        ).bind(ip, Date.now() - 24 * 60 * 60 * 1000).first<{ n: number }>();
-        if ((zAdresu?.n ?? 0) >= 3) {
-          return json({ error: "Z tego adresu skorzystano już z Demo kilka razy. Wybierz pakiet płatny.", kod: "demo_wykorzystane" }, 409);
-        }
-      }
-    }
-
     const id = crypto.randomUUID();
     // 32-bytowy access token dla zabezpieczenia GET /cases/:id
     const tokenBytes = new Uint8Array(32);
@@ -190,12 +165,6 @@ export async function handleCreateCase(request: Request, env: Env): Promise<Resp
       now,
       now
     ).run();
-
-    if ((body.plan || "basic") === "demo") {
-      await env.DB.prepare(
-        "INSERT INTO demo_uzycia (email, ip, fingerprint, case_id, created_at) VALUES (?, ?, ?, ?, ?)"
-      ).bind(emailLc, ip || null, fp || null, id, now).run();
-    }
 
     await zapiszZdarzenie(env, "sprawa.zalozona", {
       sprawa: id, plan: body.plan || "basic", kategoria: body.category, podtyp: body.subtype ?? null,
@@ -292,7 +261,8 @@ export async function handleGetCase(sessionId: string, env: Env, request?: Reque
       return json({ status: "error", error: "Wynik tej sprawy został usunięty po upływie okresu przechowywania (30 dni od dostarczenia). Zamów analizę ponownie albo napisz na support@e-kancelaria.app." });
     }
 
-    return json({ status: row.status });
+    // Kasa witryny sprawdza po tym polu, czy płatność dokupienia dotyczy sprawy dokupienia (i odwrotnie).
+    return json({ status: row.status, dokupienie: row.parent_case_id ? row.plan : null });
   } catch (err) {
     await bladDziennika(env, "sprawa_odczyt", err, { sprawa: sessionId });
     return json({ error: "Błąd serwera" }, 500);

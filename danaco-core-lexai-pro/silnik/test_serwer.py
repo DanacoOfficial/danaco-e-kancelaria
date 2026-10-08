@@ -492,6 +492,18 @@ class TestSerweraHttp(CzystyStan):
         self.assertNotIn("obce", widziane[0])
         self.assertNotIn("44051401359", json.dumps(zapis.call_args[0][1], ensure_ascii=False))
 
+    def test_zlecenie_spoza_kontraktu_nie_zostawia_sprawy_w_toku(self):
+        """Dodatki z obiektami (zakres() rzuca TypeError) dawały wyjątek poza try: sprawa zostawała w
+        _sprawy_w_toku, licznik w_kolejce rósł, a ponowienie tej samej sprawy czekało bez końca."""
+        ladunek = {"sprawa_id": "zle-zlecenie", "kategoria": "x", "dodatki": [{"a": 1}]}
+        with mock.patch.object(S, "uruchom_pakiet") as bieg:
+            for _ in range(2):
+                kod, dane = self.zapytaj("POST", "/analiza", ladunek)
+                self.assertEqual((kod, dane["kod"]), (400, "zle_zlecenie"))
+        bieg.assert_not_called()
+        self.assertEqual(S._sprawy_w_toku, {})
+        self.assertEqual(S._licznik["w_kolejce"], 0)
+
     def test_scalanie_zlecen_tej_samej_sprawy_i_kolejka(self):
         """Zlecenia A, A, B, C przy dwóch slotach: trzy biegi, drugie A dostaje wynik pierwszego."""
         start = queue.Queue()

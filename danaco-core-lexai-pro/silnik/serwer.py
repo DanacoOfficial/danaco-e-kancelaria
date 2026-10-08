@@ -2303,7 +2303,18 @@ class Obsluga(BaseHTTPRequestHandler):
             self._odpowiedz(kod, wynik)
             return
         wynik = {"ok": False, "kod": "blad_silnika", "sprawa_id": sprawa_id}
-        priorytet = pakiety.zakres(dane).priorytet
+        try:
+            priorytet = pakiety.zakres(dane).priorytet
+        except Exception as blad:  # noqa: BLE001 — zlecenie spoza kontraktu nie może zostawić sprawy „w toku”
+            wynik = {"ok": False, "kod": "zle_zlecenie", "opis": str(blad)[:200], "sprawa_id": sprawa_id}
+            with _zamek:
+                _licznik["w_kolejce"] -= 1
+                _licznik["bledy"] += 1
+                trwajacy["wynik"] = wynik
+                _sprawy_w_toku.pop(sprawa_id, None)
+            trwajacy["gotowe"].set()
+            self._odpowiedz(400, wynik)
+            return
         try:
             try:
                 dane["_akta"] = przygotuj_akta(dane)

@@ -121,14 +121,14 @@ export async function zajetaPrzestrzen(env: Env, userId: string): Promise<number
 export const SQL_BAJTY_SPRAWY = `(COALESCE(length(CAST(result AS BLOB)), 0) + COALESCE(length(CAST(answers AS BLOB)), 0)
   + COALESCE(length(CAST(dane_pisma AS BLOB)), 0) + COALESCE(file_bytes, 0))`;
 
-/**
- * Zachowanie zakończonej analizy w przestrzeni konta: treść przestaje podlegać 30-dniowej retencji
- * i jest przechowywana w ramach konta, o ile mieści się w limicie planu. Jedno zapytanie sprawdza limit i zapisuje.
- */
-export async function zachowajSprawe(env: Env, caseId: string, userId: string, limitB: number, teraz = Date.now()): Promise<boolean> {
+/** Zachowanie analizy w przestrzeni w limicie planu; zapis automatyczny pomija analizę zwolnioną przez użytkownika. */
+export async function zachowajSprawe(
+  env: Env, caseId: string, userId: string, limitB: number, teraz = Date.now(), automatycznie = false,
+): Promise<boolean> {
   const w = await env.DB.prepare(
-    `UPDATE cases SET konto_zachowane_at = ?, konto_bajty = ${SQL_BAJTY_SPRAWY}
+    `UPDATE cases SET konto_zachowane_at = ?, konto_bajty = ${SQL_BAJTY_SPRAWY}, konto_zwolniona_at = NULL
      WHERE id = ? AND user_id = ? AND status = 'completed' AND result IS NOT NULL AND konto_zachowane_at IS NULL
+       ${automatycznie ? "AND konto_zwolniona_at IS NULL" : ""}
        AND ${SQL_ZAJETA_PRZESTRZEN} + ${SQL_BAJTY_SPRAWY} <= ?`,
   ).bind(teraz, caseId, userId, userId, userId, limitB).run();
   return (w.meta?.changes ?? 0) > 0;

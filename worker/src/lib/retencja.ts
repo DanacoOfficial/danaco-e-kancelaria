@@ -1,15 +1,8 @@
 /**
- * Retencja danych (RODO) w D1 i R2 zgodnie z Polityką prywatności § 9 ust. 2.
- *
- * Treści w przestrzeni konta (pliki, notatki, eksporty z bazy LEX i analizy zachowane w przestrzeni) są
- * przechowywane w ramach konta i jego limitu: do ich usunięcia przez użytkownika albo usunięcia konta.
- * Zakończona analiza konta, której 30-dniowy okres mija, trafia do przestrzeni automatycznie, jeśli
- * mieści się w limicie planu; w przeciwnym razie jej treść jest usuwana jak dotąd.
- *
- * Uruchamia ją zegar dobowy (wrangler.toml, 02:30 UTC) i trasa /internal/retencja.
- * Tryb „proba” tylko liczy, co zostałoby usunięte; tryb „wykonaj” usuwa.
- * Każdy krok jest niezależny: błąd jednego nie zatrzymuje pozostałych.
+ * Retencja danych (RODO) w D1 i R2 zgodnie z Polityką prywatności § 9 ust. 2. Treści przestrzeni konta
+ * trwają do usunięcia przez użytkownika albo konta; wygasająca analiza konta trafia do przestrzeni, jeśli się mieści.
  */
+// Zegar dobowy (02:30 UTC) i trasa /internal/retencja; „proba” liczy, „wykonaj” usuwa; kroki są niezależne.
 
 import type { Env } from "../index";
 import { kluczePlikow } from "./pliki";
@@ -150,18 +143,21 @@ async function trescSpraw(env: Env, o: Required<Opcje>, raport: RaportRetencji):
     pliki: 0,
   };
   const porcja = await env.DB.prepare(
-    `SELECT id, status, file_keys, updated_at, user_id, result IS NOT NULL AS tresc FROM cases
+    `SELECT id, status, file_keys, updated_at, user_id, result IS NOT NULL AS tresc, konto_zwolniona_at FROM cases
      WHERE ${WARUNEK_WYGASLEJ_SPRAWY} ORDER BY updated_at LIMIT ?4`,
   ).bind(prog, progWToku, progRezerwacji, o.maksSpraw).all<{
     id: string; status: string; file_keys: string | null; updated_at: number; user_id: string | null; tresc: number;
+    konto_zwolniona_at: number | null;
   }>();
 
   for (const s of porcja.results ?? []) {
-    // Zakończona analiza aktywnego konta zostaje w przestrzeni konta, jeśli mieści się w limicie planu.
-    if (s.status === "completed" && s.tresc && s.user_id && await kontoAktywneRetencji(env, s.user_id)) {
+    // Zakończona analiza aktywnego konta zostaje w przestrzeni konta, jeśli mieści się w limicie planu,
+    // chyba że użytkownik sam ją z przestrzeni zwolnił: wtedy treść znika po 30 dniach, jak obiecuje panel.
+    if (s.status === "completed" && s.tresc && s.user_id && s.konto_zwolniona_at == null
+      && await kontoAktywneRetencji(env, s.user_id)) {
       const { plan } = await planUzytkownika(env, s.user_id, o.teraz);
       const zachowana = o.tryb === "wykonaj"
-        ? await zachowajSprawe(env, s.id, s.user_id, plan.przestrzenB, o.teraz)
+        ? await zachowajSprawe(env, s.id, s.user_id, plan.przestrzenB, o.teraz, true)
         : await miesciSieWPrzestrzeni(env, s.id, s.user_id, plan.przestrzenB);
       if (zachowana) {
         wynik.zachowane = (wynik.zachowane ?? 0) + 1;
@@ -269,11 +265,8 @@ async function dokumentacjaRozliczeniowa(env: Env, o: Required<Opcje>): Promise<
 }
 
 /**
- * Zamówienie produktu po sześciu latach pozostaje dowodem rozliczenia (kwota,
- * waluta, produkt, płatność, daty i zgody), ale nie powinno dalej zawierać danych
- * kontaktowych ani danych podanych do realizacji. Dostępy do LexArena są wygaszane
- * razem z ich treścią. Aktywny abonament zachowuje dane potrzebne do trwającej umowy;
- * zakończone abonamenty są pseudonimizowane.
+ * Zamówienie po sześciu latach zostaje dowodem rozliczenia bez danych kontaktowych i danych realizacji.
+ * Dostępy LexArena wygasają z treścią; zakończone abonamenty są pseudonimizowane, aktywne nie.
  */
 async function retencjaProduktow(env: Env, o: Required<Opcje>): Promise<WynikKroku> {
   const prog = o.teraz - OKRESY_DNI.dokumentacjaRozliczeniowa * DZIEN_MS;

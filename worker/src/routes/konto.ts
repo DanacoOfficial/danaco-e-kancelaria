@@ -335,15 +335,19 @@ async function zachowaj(caseId: string, request: Request, env: Env): Promise<Res
   return brakMiejsca(env, u.id, plan.przestrzenB, Number(s.bajty));
 }
 
-/** Zwolnienie analizy z przestrzeni: od tej chwili biegnie standardowy 30-dniowy okres przechowywania. */
+/**
+ * Zwolnienie analizy z przestrzeni: od tej chwili biegnie standardowy 30-dniowy okres przechowywania.
+ * Znacznik konto_zwolniona_at nie pozwala retencji przenieść analizy z powrotem do przestrzeni.
+ */
 async function zwolnij(caseId: string, request: Request, env: Env): Promise<Response> {
   const u = await kontoZSesji(request, env);
   if (!u) return BRAK_SESJI();
   if (!WZOR_ID.test(caseId)) return json({ error: "Nieprawidłowy identyfikator" }, 400);
   const teraz = Date.now();
   const w = await env.DB.prepare(
-    "UPDATE cases SET konto_zachowane_at = NULL, konto_bajty = 0, updated_at = ? WHERE id = ? AND user_id = ? AND konto_zachowane_at IS NOT NULL",
-  ).bind(teraz, caseId, u.id).run();
+    `UPDATE cases SET konto_zachowane_at = NULL, konto_bajty = 0, konto_zwolniona_at = ?, updated_at = ?
+     WHERE id = ? AND user_id = ? AND konto_zachowane_at IS NOT NULL`,
+  ).bind(teraz, teraz, caseId, u.id).run();
   return (w.meta?.changes ?? 0) > 0 ? json({ ok: true, usunieciePo: teraz + 30 * 24 * 60 * 60 * 1000 }) : json({ error: "Nie znaleziono analizy w przestrzeni" }, 404);
 }
 

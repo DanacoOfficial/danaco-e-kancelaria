@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Instalacja konfiguracji z infrastruktura/ na danaco-server (jednostki systemd, nakładki .d, witryna Caddy,
-# strażnik stanu /usr/local/sbin/ekancelaria-alarm.py, retencja plików /usr/local/sbin/ekancelaria-retencja.py).
+# strażnik stanu /usr/local/sbin/ekancelaria-alarm.py (tryb pełny i szybki), retencja plików /usr/local/sbin/ekancelaria-retencja.py).
 # Bez flagi: pokazuje różnice repozytorium -> /etc i niczego nie zmienia.
 # --wykonaj: kopia *.przed-RRRRMMDD, instalacja, daemon-reload, walidacja i przeładowanie Caddy.
 # Usług nie restartuje — wypisuje, które wymagają restartu.
@@ -52,10 +52,13 @@ fi
 sudo systemctl enable --now ekancelaria-licznik-googlebota.timer >/dev/null
 sudo systemctl enable --now ekancelaria-retencja.timer >/dev/null
 sudo systemctl enable --now ekancelaria-alarm.timer >/dev/null
+# Szybka kontrola co minutę: wynik dla danaco-diagnostic (alarm krytyczny i push); katalog zakłada instalator diagnostyki.
+sudo systemctl enable --now ekancelaria-alarm-szybki.timer >/dev/null
 if printf '%s\n' "${zmienione[@]}" | grep -qx "$ALARM"; then
   echo
   echo "== strażnik po instalacji: --proba (odczyt, bez poczty i bez znaczników)"
   sudo /usr/bin/python3 "$ALARM" --proba || echo "UWAGA: strażnik --proba zakończył się błędem; wycofanie: kopia $ALARM.przed-$DZIS"
+  sudo /usr/bin/python3 "$ALARM" --szybka --proba || echo "UWAGA: strażnik --szybka --proba zakończył się błędem; wycofanie: kopia $ALARM.przed-$DZIS"
 fi
 if printf '%s\n' "${zmienione[@]}" | grep -qx "$RETENCJA"; then
   echo

@@ -265,5 +265,162 @@ class TestBieguSilnika(unittest.TestCase):
         self.assertEqual(len(sprawy), 2)
         self.assertIn("nie wykonuje biegu", sprawy[0][1])
 
+
+def stan_silnika(czeka=0, w_toku=0, okno_1h=None, udane_7d=1, karencje=(0, 0), wtyczka="/wtyczka"):
+    return {"ok": True, "wtyczka": wtyczka, "kolejka": {"czeka": czeka, "czeka_priorytet": 0, "w_toku": w_toku, "w_toku_priorytet": 0},
+            "profile": [{"konto": f"k{i}", "rezerwa": i == 1, "karencja_s": k,
+                         "zuzycie": {"okna": {"1h": (okno_1h if i == 0 else None) or {"biegi": 0, "ok": 0}, "7d": {"ok": udane_7d if i == 0 else 0}}}}
+                        for i, k in enumerate(karencje)]}
+
+
+class TestTrybuSzybkiego(unittest.TestCase):
+    """Tryb --szybka: kontrole co minutę z potwierdzeniem i wynik dla danaco-diagnostic."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.stan = os.path.join(self.tmp.name, "stan")
+        self.kontrole = os.path.join(self.tmp.name, "kontrole")
+        os.makedirs(self.stan)
+        os.makedirs(self.kontrole)
+        for cel, wartosc in (("STAN", self.stan), ("PLIK_DIAGNOSTYKI", os.path.join(self.kontrole, "e-kancelaria.json")),
+                             ("ODSTEP_POWTORKI_S", 0)):
+            mock.patch.object(A, cel, wartosc).start()
+        mock.patch.object(A, "sekret_silnika", return_value="s").start()
+        mock.patch.object(A, "pobierz_worker", return_value={"sprawy": []}).start()
+        self.addCleanup(mock.patch.stopall)
+        self.silnik = stan_silnika()
+        self.martwe = set()
+        self.bieg = (200, '{"ok": true}')
+        self.biegi = 0
+        mock.patch.object(A, "pobierz", side_effect=self.pobierz).start()
+
+    def pobierz(self, adres, cialo=None, limit=25, naglowki=None):
+        if adres == A.ASYSTENT_SILNIKA:
+            self.biegi += 1
+            return self.bieg
+        if any(f":{port}/" in adres for port in self.martwe):
+            return 0, "Connection refused"
+        if adres == A.STAN_SILNIKA:
+            return 200, json.dumps(self.silnik)
+        return 200, json.dumps({"ok": True, "sekret_ustawiony": True})
+
+    def przebieg(self, teraz, proba=False):
+        with mock.patch("builtins.print"), mock.patch.object(A.time, "time", return_value=teraz):
+            A.main(["--szybka"] + (["--proba"] if proba else []))
+        A.PROBA = False
+        with open(A.PLIK_DIAGNOSTYKI, encoding="utf-8") as f:
+            return json.load(f)
+
+    @staticmethod
+    def bledy(wynik):
+        return {k["klucz"]: k for k in wynik["kontrole"] if k["stan"] == "blad"}
+
+    def test_zdrowa_aplikacja_daje_same_ok_i_plik_dla_diagnostyki(self):
+        wynik = self.przebieg(1_000_000)
+        self.assertEqual((wynik["wersja"], wynik["zrodlo"], wynik["waznosc_s"]), (1, "e-kancelaria", 300))
+        self.assertEqual(self.bledy(wynik), {})
+        self.assertEqual({k["klucz"] for k in wynik["kontrole"]},
+                         {"most", "most-przepisy", "most-instytucje", "generator-pdf", "silnik", "wtyczka", "kolejka", "bledy-biegow",
+                          "konta", "bieg", "sprawy"})
+        self.assertEqual(os.stat(A.PLIK_DIAGNOSTYKI).st_mode & 0o777, 0o644)
+        self.assertEqual(os.listdir(self.kontrole), ["e-kancelaria.json"])
+
+    def test_most_lezy_alarm_dopiero_po_dwoch_przebiegach_i_wraca(self):
+        self.martwe = {3100}
+        self.assertEqual(self.bledy(self.przebieg(1_000_000)), {})
+        blad = self.bledy(self.przebieg(1_000_060))["most"]
+        self.assertIn("Most analiz nie odpowiada poprawnie na /stan", blad["tekst"])
+        self.assertEqual(blad["od"], "1970-01-12T13:46:40Z")
+        self.assertIn("ekancelaria-most", blad["rada"])
+        self.martwe = set()
+        self.assertEqual(self.bledy(self.przebieg(1_000_120)), {})
+
+    def test_generator_pdf_bez_sekretu_to_awaria(self):
+        stan_pdf = mock.patch.object(A, "pobierz", side_effect=lambda a, *x, **k: (200, json.dumps(
+            {"ok": True, "sekret_ustawiony": False})) if ":3500/" in a else self.pobierz(a, *x, **k)).start()
+        self.przebieg(1_000_000)
+        self.assertIn("bez sekretu", self.bledy(self.przebieg(1_000_060))["generator-pdf"]["tekst"])
+        stan_pdf.stop()
+
+    def test_kolejka_stoi_po_pieciu_minutach(self):
+        self.silnik = stan_silnika(czeka=2, w_toku=0)
+        for minuta in range(4):
+            self.assertNotIn("kolejka", self.bledy(self.przebieg(1_000_000 + 60 * minuta)))
+        self.assertIn("czeka 2 analiz", self.bledy(self.przebieg(1_000_240))["kolejka"]["tekst"])
+        self.silnik = stan_silnika(czeka=2, w_toku=1)
+        self.assertNotIn("kolejka", self.bledy(self.przebieg(1_000_300)))
+
+    def test_same_bledy_biegow_przez_godzine(self):
+        self.silnik = stan_silnika(okno_1h={"biegi": 4, "ok": 0, "bledy": 3, "limity": 1})
+        self.przebieg(1_000_000)
+        self.assertIn("4 biegów i żaden się nie udał", self.bledy(self.przebieg(1_000_060))["bledy-biegow"]["tekst"])
+        self.silnik = stan_silnika(okno_1h={"biegi": 4, "ok": 1})
+        self.assertNotIn("bledy-biegow", self.bledy(self.przebieg(1_000_120)))
+
+    def test_wszystkie_konta_na_karencji(self):
+        self.silnik = stan_silnika(karencje=(600, 1200))
+        self.przebieg(1_000_000)
+        self.assertIn("Wszystkie 2 konta", self.bledy(self.przebieg(1_000_060))["konta"]["tekst"])
+        self.silnik = stan_silnika(karencje=(600, 0))
+        self.assertNotIn("konta", self.bledy(self.przebieg(1_000_120)))
+
+    def test_bieg_co_15_minut_a_po_bledzie_potwierdzenie_po_minucie(self):
+        self.przebieg(1_000_000)
+        self.przebieg(1_000_060)
+        self.assertEqual(self.biegi, 1)
+        self.bieg = (503, '{"ok": false, "kod": "piaskownica", "opis": "bwrap: execvp claude"}')
+        self.assertNotIn("bieg", self.bledy(self.przebieg(1_000_900)))
+        self.assertEqual(self.biegi, 2)
+        blad = self.bledy(self.przebieg(1_000_960))["bieg"]
+        self.assertEqual(self.biegi, 3)
+        self.assertIn("bwrap: execvp claude", blad["tekst"])
+        self.assertIn("bieg", self.bledy(self.przebieg(1_001_020)))  # przerwa 5 min: werdykt bez nowego biegu
+        self.assertEqual(self.biegi, 3)
+        self.bieg = (200, '{"ok": true}')
+        self.assertNotIn("bieg", self.bledy(self.przebieg(1_001_260)))
+        self.assertEqual(self.biegi, 4)
+
+    def test_udany_bieg_klienta_zastepuje_probny(self):
+        self.przebieg(1_000_000)
+        self.silnik = stan_silnika(udane_7d=2)
+        self.przebieg(1_000_840)
+        self.przebieg(1_001_000)
+        self.assertEqual(self.biegi, 1)
+
+    def test_silnik_lezy_bez_biegu_i_bez_kontroli_kolejki(self):
+        self.martwe = {8792}
+        self.przebieg(1_000_000)
+        bledy = self.bledy(self.przebieg(1_000_060))
+        self.assertEqual(set(bledy), {"silnik"})
+        self.assertEqual(self.biegi, 0)
+
+    def test_zawieszone_sprawy(self):
+        teraz_ms = 1_000_060 * 1000
+        mock.patch.object(A, "pobierz_worker", side_effect=lambda s: {"sprawy": [
+            {"id": "aaaaaaaa-1", "zmieniona": teraz_ms - 20 * MIN}] if "status=paid" in s else []}).start()
+        with mock.patch("builtins.print"):
+            self.przebieg(1_000_000)
+            self.assertIn("1 opłacon(e) bez startu", self.bledy(self.przebieg(1_000_060))["sprawy"]["tekst"])
+
+    def test_worker_nieosiagalny_to_nierozstrzygniete(self):
+        mock.patch.object(A, "pobierz_worker", side_effect=RuntimeError("Worker → HTTP 0")).start()
+        wynik = self.przebieg(1_000_000)
+        self.assertNotIn("sprawy", {k["klucz"] for k in wynik["kontrole"]})
+
+    def test_proba_nic_nie_zapisuje_i_nie_biegnie(self):
+        with mock.patch("builtins.print"), mock.patch.object(A.time, "time", return_value=1_000_000):
+            self.assertEqual(A.main(["--szybka", "--proba"]), 0)
+        A.PROBA = False
+        self.assertEqual(os.listdir(self.kontrole), [])
+        self.assertEqual(os.listdir(self.stan), [])
+        self.assertEqual(self.biegi, 0)
+
+    def test_bez_katalogu_diagnostyki_nie_zapisuje(self):
+        os.rmdir(self.kontrole)
+        with mock.patch("builtins.print"):
+            self.assertFalse(A.zapisz_wynik_diagnostyki([], 1_000_000))
+
+
 if __name__ == "__main__":
     unittest.main()

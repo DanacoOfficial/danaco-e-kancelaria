@@ -1,0 +1,11 @@
+[Unit]
+Description=e-kancelaria.app — szybka kontrola co minutę (alarm krytyczny i push przez danaco-diagnostic) · Danaco Core CRS
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=1min
+AccuracySec=5s
+Persistent=false
+
+[Install]
+WantedBy=timers.target

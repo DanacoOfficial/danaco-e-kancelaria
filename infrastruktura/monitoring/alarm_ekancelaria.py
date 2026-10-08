@@ -1,12 +1,16 @@
 #!/usr/bin/env python3
 """Strażnik stanu e-kancelaria.app na danaco-server (od 07.10.2026, po przeprowadzce).
 
-Cichy, dopóki nie wykryje problemu. Alarm idzie pocztą przez lokalny serwer
-Stalwart, tym samym kanałem co strażnik poczty. Ten sam alarm najwyżej raz na 6 h.
-Uruchamia timer ekancelaria-alarm.timer co 15 minut, jako root.
+Dwa tryby, oba jako root:
+- pełny (ekancelaria-alarm.timer, co 15 min): wszystkie kontrole; alarm pocztą przez lokalny serwer Stalwart,
+  ten sam alarm najwyżej raz na 6 h;
+- szybki (--szybka, ekancelaria-alarm-szybki.timer, co minutę): awarie, które mają dać alarm krytyczny z powiadomieniem
+  push (mosty, generator PDF, silnik, kolejka, błędy biegów, próbny bieg /asystent, zawieszone sprawy). Awaria liczy się
+  po PROG_POTWIERDZEN kolejnych nieudanych przebiegach; wynik trafia do danaco-diagnostic przez PLIK_DIAGNOSTYKI.
 """
 
 import datetime
+import fcntl
 import json
 import os
 import shutil
@@ -27,9 +31,12 @@ PROG_DYSK_PROC = 90
 PROG_DESKRYPTORY = 900
 # Kontrola kont CLI kosztuje wywołanie modelu, więc najwyżej raz na 6 h.
 ODSTEP_KONT_S = 6 * 3600
-# Pełny bieg czatu przez usługę silnika (piaskownica bwrap, konto, model) co godzinę: 07.10.2026 bieg padał
-# przez 24 min (22:29–22:53 UTC, „bwrap: execvp claude”), a /stan i kontrola kont poza piaskownicą tego nie widziały.
-ODSTEP_BIEGU_S = 3600
+# Próbny bieg czatu przez usługę silnika (piaskownica bwrap, konto, model): 07.10.2026 bieg padał przez 24 min
+# (22:29–22:53 UTC, „bwrap: execvp claude”), a /stan i kontrola kont poza piaskownicą tego nie widziały. Co 15 min, bo każdy
+# bieg zużywa limit konta Claude: najwyżej 96 krótkich biegów na dobę rozłożonych na konta silnika, a udany bieg klienta
+# zastępuje próbny (wtedy próbnego nie ma). Po nieudanym biegu kolejny już za minutę (potwierdzenie), potem co 5 min.
+ODSTEP_BIEGU_S = 900
+ODSTEP_BIEGU_PO_BLEDZIE_S = 300
 ASYSTENT_SILNIKA = "http://127.0.0.1:8792/asystent"
 ENV_ANALIZ_CLI = "/etc/danaco/ekancelaria-silnik.env"
 STAN_SILNIKA = "http://127.0.0.1:8792/stan"
@@ -291,24 +298,37 @@ def sekret_silnika():
     return ""
 
 
+def bieg_silnika():
+    """Próbny bieg /asystent pod blokadą (tryb pełny i szybki nie biegną naraz); wynik w znaczniku `bieg-silnika`.
+
+    Zwraca opis awarii albo pusty tekst, gdy bieg się udał."""
+    with open(os.path.join(STAN, "bieg.blokada"), "w", encoding="utf-8") as blokada:
+        fcntl.flock(blokada, fcntl.LOCK_EX)
+        kod, odp = pobierz(ASYSTENT_SILNIKA, {"pytanie": "Czym zajmuje się e-kancelaria.app? Jedno zdanie."}, limit=120,
+                           naglowki={"X-Silnik-Sekret": sekret_silnika()})
+        try:
+            dane = json.loads(odp) if odp else {}
+        except json.JSONDecodeError:
+            dane = {}
+        tresc = "" if kod == 200 and dane.get("ok") else (
+            f"Silnik analiz nie wykonuje biegu Claude Code (czat /asystent: HTTP {kod}, "
+            f"{dane.get('kod') or 'brak odpowiedzi'} {str(dane.get('opis') or odp or '')[:160]}) — analizy i czat klientów nie działają.")
+        zapisz_znacznik_biegu(tresc)
+    return tresc
+
+
+def zapisz_znacznik_biegu(tresc):
+    with open(os.path.join(STAN, "bieg-silnika"), "w", encoding="utf-8") as f:
+        f.write(tresc + "\n" if tresc else "")
+
+
 def kontrola_biegu_silnika(sprawy):
     znacznik = os.path.join(STAN, "bieg-silnika")
     if os.path.exists(znacznik) and time.time() - os.path.getmtime(znacznik) < ODSTEP_BIEGU_S:
-        tresc = open(znacznik, encoding="utf-8").read().strip()
-        if tresc:
-            sprawy.append(("bieg-silnika", tresc))
-        return
-    kod, odp = pobierz(ASYSTENT_SILNIKA, {"pytanie": "Czym zajmuje się e-kancelaria.app? Jedno zdanie."}, limit=120,
-                       naglowki={"X-Silnik-Sekret": sekret_silnika()})
-    try:
-        dane = json.loads(odp) if odp else {}
-    except json.JSONDecodeError:
-        dane = {}
-    tresc = "" if kod == 200 and dane.get("ok") else (
-        f"Silnik analiz nie wykonuje biegu Claude Code (czat /asystent: HTTP {kod}, "
-        f"{dane.get('kod') or 'brak odpowiedzi'} {str(dane.get('opis') or odp or '')[:160]}) — analizy i czat klientów nie działają.")
-    with open(znacznik, "w", encoding="utf-8") as f:
-        f.write(tresc + "\n" if tresc else "")
+        with open(znacznik, encoding="utf-8") as f:
+            tresc = f.read().strip()
+    else:
+        tresc = bieg_silnika()
     if tresc:
         sprawy.append(("bieg-silnika", tresc))
 
@@ -437,6 +457,224 @@ def kontrola_poczty(sprawy, teraz_ms=None):
                                             f"raz(y) w ostatniej dobie."))
 
 
+# --- tryb szybki: alarmy krytyczne przez danaco-diagnostic -------------------------------------------------------
+
+PLIK_DIAGNOSTYKI = "/danaco-server/danaco-services/danaco-diagnostic/dane/kontrole/e-kancelaria.json"
+# Źródło musi być równe nazwie pliku bez .json (tak sprawdza danaco-diagnostic).
+ZRODLO_DIAGNOSTYKI, NAZWA_APLIKACJI = "e-kancelaria", "e-kancelaria.app"
+STAN_SZYBKI = "szybka.json"
+# Wynik starszy niż 5 min (pięć przebiegów timera) danaco-diagnostic uznaje za brak strażnika: osobny alarm krytyczny.
+WAZNOSC_WYNIKU_S = 300
+# Awaria dopiero po dwóch kolejnych nieudanych przebiegach (każdy z powtórką po 3 s), czyli po 1–2 minutach.
+PROG_POTWIERDZEN = 2
+# Kolejka stoi, gdy analizy czekają, a żadna nie jest w toku, przez 5 kolejnych przebiegów (5 min).
+PROGI_POTWIERDZEN = {"kolejka": 5}
+# Same nieudane biegi: w ostatniej godzinie co najmniej tyle biegów silnika i żaden udany.
+PROG_BIEGOW_BEZ_SUKCESU = 3
+ODSTEP_POWTORKI_S = 3
+USLUGI_LOKALNE = (
+    ("most", "Most analiz", "http://127.0.0.1:3100/stan", "ekancelaria-most"),
+    ("most-przepisy", "Most przepisów (baza LEX)", "http://127.0.0.1:3200/stan", "ekancelaria-most-przepisy"),
+    ("most-instytucje", "Most instytucji", "http://127.0.0.1:3400/stan", "ekancelaria-most-instytucje"),
+    ("generator-pdf", "Generator PDF", STAN_GENERATORA, "ekancelaria-generator-pdf"),
+    ("silnik", "Silnik analiz", STAN_SILNIKA, "ekancelaria-silnik"),
+)
+
+
+def iso(znacznik):
+    return datetime.datetime.fromtimestamp(znacznik, datetime.UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def stan_uslugi(adres):
+    """(stan JSON albo None, opis błędu): /stan musi odpowiedzieć 200 z "ok": true; jedna powtórka (restart usługi trwa chwilę)."""
+    for proba in range(2):
+        kod, tresc = pobierz(adres, limit=10)
+        try:
+            dane = json.loads(tresc) if kod == 200 else None
+        except ValueError:
+            dane = None
+        if isinstance(dane, dict) and dane.get("ok"):
+            return dane, ""
+        if proba == 0:
+            time.sleep(ODSTEP_POWTORKI_S)
+    return None, f"HTTP {kod or 'brak odpowiedzi'}"
+
+
+def _okna(stan_silnika, okno):
+    """Suma liczników okna (`1h`, `24h`, `7d`) wszystkich kont silnika."""
+    suma = {}
+    for profil in stan_silnika.get("profile") or []:
+        for nazwa, wartosc in (((profil.get("zuzycie") or {}).get("okna") or {}).get(okno) or {}).items():
+            if isinstance(wartosc, int):
+                suma[nazwa] = suma.get(nazwa, 0) + wartosc
+    return suma
+
+
+def kontrola_kolejki(stan_silnika):
+    kolejka = stan_silnika.get("kolejka") or {}
+    czeka = int(kolejka.get("czeka", 0)) + int(kolejka.get("czeka_priorytet", 0))
+    w_toku = int(kolejka.get("w_toku", 0)) + int(kolejka.get("w_toku_priorytet", 0))
+    if czeka and not w_toku:
+        return (f"Kolejka silnika stoi: czeka {czeka} analiz, a żadna nie jest w toku.",
+                "Sprawdź silnik (journalctl -u ekancelaria-silnik -n 100) i limity kont w GET 127.0.0.1:8792/stan.")
+    return None
+
+
+def kontrola_bledow_biegow(stan_silnika):
+    okno = _okna(stan_silnika, "1h")
+    biegi = okno.get("biegi", 0)
+    if biegi >= PROG_BIEGOW_BEZ_SUKCESU and not okno.get("ok", 0):
+        return (f"Silnik w ostatniej godzinie wykonał {biegi} biegów i żaden się nie udał (błędy {okno.get('bledy', 0)}, "
+                f"limity {okno.get('limity', 0)}, odmowy kont {okno.get('odmowy_konta', 0)}, przerwane {okno.get('przerwane', 0)}) "
+                "— analizy klientów się nie wykonują.",
+                "Sprawdź dziennik silnika (journalctl -u ekancelaria-silnik -n 200) i konta Claude Code w GET 127.0.0.1:8792/stan.")
+    return None
+
+
+def kontrola_kont_silnika(stan_silnika):
+    konta = stan_silnika.get("profile") or []
+    if konta and all(k.get("karencja_s", 0) > 0 for k in konta):
+        najkrocej = min(k["karencja_s"] for k in konta)
+        return (f"Wszystkie {len(konta)} konta Claude Code silnika (z rezerwą) są na karencji; najbliższe wraca za "
+                f"{czas_pl(najkrocej)} — analizy się nie wykonują.",
+                "Limity kont: GET 127.0.0.1:8792/stan (pole profile); dodatkowe konto dopisuje się w SILNIK_PROFILE.")
+    return None
+
+
+def kontrola_wtyczki_szybka(stan_silnika):
+    if not stan_silnika.get("wtyczka"):
+        return ("Silnik analiz nie widzi wtyczki Danaco Core CRS — analizy są odrzucane.",
+                "Sprawdź ścieżkę wtyczki w /etc/danaco/ekancelaria-silnik.env i wydanie Danaco Core LexAI Pro.")
+    return None
+
+
+def kontrola_biegu_szybka(stan_silnika, pamiec, teraz):
+    """Próbny bieg, gdy przypada (None = w tym przebiegu nierozstrzygnięte). Udany bieg klienta od ostatniego razu
+    (wzrost licznika udanych biegów z 7 dni) zastępuje próbny i nie zużywa limitu."""
+    udane = _okna(stan_silnika, "7d").get("ok", 0)
+    if udane > pamiec.get("udane_biegi", udane):
+        pamiec.update(ostatni_bieg=teraz, bieg_blad="")
+        if not PROBA:
+            zapisz_znacznik_biegu("")
+    pamiec["udane_biegi"] = udane
+    odstep = ODSTEP_BIEGU_S
+    if pamiec.get("bieg_blad"):
+        odstep = 0 if pamiec.get("bieg_bledy", 0) < PROG_POTWIERDZEN else ODSTEP_BIEGU_PO_BLEDZIE_S
+    if PROBA or teraz - pamiec.get("ostatni_bieg", 0) < odstep:
+        return None
+    tresc = bieg_silnika()
+    pamiec.update(ostatni_bieg=teraz, bieg_blad=tresc, bieg_bledy=pamiec.get("bieg_bledy", 0) + 1 if tresc else 0)
+    return (tresc, "Bieg /asystent: journalctl -u ekancelaria-silnik -n 100 (piaskownica bwrap, konta, model).") if tresc else False
+
+
+def kontrola_spraw_szybka():
+    teraz_ms = int(time.time() * 1000)
+    wiszace = [c for c in pobierz_worker("/internal/sprawy?status=analyzing&limit=200")["sprawy"]
+               if teraz_ms - c["zmieniona"] > PROG_ANALYZING_MIN * 60_000]
+    bez_startu = [c for c in pobierz_worker("/internal/sprawy?status=paid&limit=200")["sprawy"]
+                  if teraz_ms - c["zmieniona"] > PROG_PAID_MIN * 60_000]
+    if not wiszace and not bez_startu:
+        return None
+    opis = []
+    if bez_startu:
+        opis.append(f"{len(bez_startu)} opłacon(e) bez startu ponad {PROG_PAID_MIN} min")
+    if wiszace:
+        opis.append(f"{len(wiszace)} w analizie dłużej niż {PROG_ANALYZING_MIN} min")
+    return ("Sprawy klientów nie są analizowane: " + "; ".join(opis) + " (" +
+            ", ".join(c["id"][:8] for c in (bez_startu + wiszace)[:6]) + ").",
+            "Lista: GET api.e-kancelaria.app/internal/sprawy?status=paid|analyzing; strażnik Workera ponawia bieg po 35 min.")
+
+
+def kontrole_szybkie(pamiec, teraz):
+    """Surowe wyniki przebiegu: klucz → (nazwa, None gdy działa, albo (tekst, rada)). Brak klucza = nierozstrzygnięte."""
+    wyniki = {}
+    stan_silnika = None
+    for klucz, nazwa, adres, usluga in USLUGI_LOKALNE:
+        dane, blad = stan_uslugi(adres)
+        if klucz == "silnik":
+            stan_silnika = dane
+        problem = None if dane else (f"{nazwa} nie odpowiada poprawnie na /stan ({blad}).",
+                                     f"Sprawdź usługę {usluga}: systemctl status {usluga}; journalctl -u {usluga} -n 50.")
+        if klucz == "generator-pdf" and dane and not dane.get("sekret_ustawiony"):
+            problem = ("Generator PDF działa bez sekretu — odrzuca każde zlecenie składu raportu i pisma.",
+                       "Sprawdź plik środowiska usługi ekancelaria-generator-pdf.")
+        wyniki[klucz] = (nazwa, problem)
+    if stan_silnika is not None:
+        for klucz, nazwa, kontrola in (("wtyczka", "Wtyczka silnika", kontrola_wtyczki_szybka),
+                                       ("kolejka", "Kolejka silnika", kontrola_kolejki),
+                                       ("bledy-biegow", "Biegi silnika", kontrola_bledow_biegow),
+                                       ("konta", "Konta Claude Code silnika", kontrola_kont_silnika)):
+            wyniki[klucz] = (nazwa, kontrola(stan_silnika))
+        bieg = kontrola_biegu_szybka(stan_silnika, pamiec, teraz)
+        if bieg is not None:
+            wyniki["bieg"] = ("Próbny bieg /asystent", bieg or None)
+    try:
+        wyniki["sprawy"] = ("Sprawy klientów", kontrola_spraw_szybka())
+    except Exception as blad:  # noqa: BLE001 — Worker nieosiągalny: sprawdza go danaco-diagnostic (api.e-kancelaria.app/health)
+        print(f"sprawy: nierozstrzygnięte ({blad})")
+    return wyniki
+
+
+def potwierdz(wyniki, pamiec, teraz):
+    """Kontrole dla danaco-diagnostic: `blad` po wymaganej liczbie kolejnych nieudanych przebiegów, poza tym `ok`.
+    Kontrola nierozstrzygnięta w tym przebiegu zachowuje poprzedni werdykt."""
+    liczniki = pamiec.setdefault("liczniki", {})
+    for klucz, (nazwa, problem) in wyniki.items():
+        if problem is None:
+            liczniki[klucz] = {"nazwa": nazwa, "bledy": 0}
+            continue
+        poprzedni = liczniki.get(klucz) or {}
+        bledy = poprzedni.get("bledy", 0) + 1
+        liczniki[klucz] = {"nazwa": nazwa, "bledy": bledy, "od": poprzedni.get("od") if poprzedni.get("bledy") else iso(teraz),
+                           "tekst": problem[0], "rada": problem[1]}
+    kontrole = []
+    for klucz, l in sorted(liczniki.items()):
+        if l["bledy"] >= PROGI_POTWIERDZEN.get(klucz, PROG_POTWIERDZEN):
+            kontrole.append({"klucz": klucz, "nazwa": l["nazwa"], "stan": "blad", "tekst": l["tekst"], "rada": l["rada"], "od": l["od"]})
+        else:
+            kontrole.append({"klucz": klucz, "nazwa": l["nazwa"], "stan": "ok"})
+    return kontrole
+
+
+def zapisz_wynik_diagnostyki(kontrole, teraz):
+    """Atomowy zapis pliku wyniku dla danaco-diagnostic (root, 0644); bez katalogu diagnostyki nic nie zapisuje."""
+    katalog = os.path.dirname(PLIK_DIAGNOSTYKI)
+    if not os.path.isdir(katalog):
+        print(f"brak katalogu {katalog} (danaco-diagnostic bez punktu kontroli) — wynik nie zapisany")
+        return False
+    dane = {"wersja": 1, "zrodlo": ZRODLO_DIAGNOSTYKI, "nazwa": NAZWA_APLIKACJI, "zmierzono": iso(teraz),
+            "waznosc_s": WAZNOSC_WYNIKU_S, "kontrole": kontrole}
+    tymczasowy = PLIK_DIAGNOSTYKI + ".nowy"
+    deskryptor = os.open(tymczasowy, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o644)
+    os.fchmod(deskryptor, 0o644)
+    with os.fdopen(deskryptor, "w", encoding="utf-8") as f:
+        json.dump(dane, f, ensure_ascii=False)
+    os.replace(tymczasowy, PLIK_DIAGNOSTYKI)
+    return True
+
+
+def main_szybka():
+    teraz = time.time()
+    plik = os.path.join(STAN, STAN_SZYBKI)
+    try:
+        with open(plik, encoding="utf-8") as f:
+            pamiec = json.load(f)
+    except (OSError, ValueError):
+        pamiec = {}
+    kontrole = potwierdz(kontrole_szybkie(pamiec, teraz), pamiec, teraz)
+    for k in kontrole:
+        if k["stan"] == "blad":
+            print(f"BŁĄD {k['klucz']}: {k['tekst']}")
+    if PROBA:
+        print(f"proba szybka: kontroli={len(kontrole)}, błędów={sum(k['stan'] == 'blad' for k in kontrole)} (bez zapisu)")
+        return 0
+    zapisz_wynik_diagnostyki(kontrole, teraz)
+    with open(plik + ".nowy", "w", encoding="utf-8") as f:
+        json.dump(pamiec, f)
+    os.replace(plik + ".nowy", plik)
+    return 0
+
+
 def wyslij(tresci):
     m = EmailMessage()
     m["From"] = NADAWCA
@@ -454,9 +692,13 @@ def wyslij(tresci):
 
 def main(argv=None):
     # --proba: wszystkie kontrole bez wysyłki poczty i bez znaczników ciszy (sprawdzenie po zmianie).
+    # --szybka: tryb szybki dla danaco-diagnostic (razem z --proba: bez zapisu wyniku i stanu).
     global PROBA
-    proba = PROBA = "--proba" in (argv if argv is not None else __import__("sys").argv[1:])
+    argumenty = argv if argv is not None else __import__("sys").argv[1:]
+    proba = PROBA = "--proba" in argumenty
     os.makedirs(STAN, exist_ok=True)
+    if "--szybka" in argumenty:
+        return main_szybka()
     sprawy = []
     kontrole = [kontrola_http, kontrola_wyszukiwarki, kontrola_uslug, kontrola_wtyczki, kontrola_generatora,
                 kontrola_limitow_kont, kontrola_dziennika, kontrola_kont_cli, kontrola_biegu_silnika, kontrola_zasobow, kontrola_systemu,

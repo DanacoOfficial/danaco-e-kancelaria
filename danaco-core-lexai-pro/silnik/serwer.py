@@ -1416,7 +1416,9 @@ def _bieg_cli(dane: dict, wymuszony_profil: str, tryb: str, limit_s: float,
     }
     if tryb == "pelny" and etykieta == "glowny":
         if z_pismem and not _pismo_pelne(wynik.get("pismo")):
-            pismo = pakiety.pismo_z_draftu(projekt_pisma(dane.get("sprawa_id")), wynik.get("sprawa"))
+            # Nagłówek po kontroli w materiale klienta: surowa sygnatura modelu trafiała do „Sygn. akt” w komparycji pisma.
+            sprawa = naglowek.normalizuj(wynik.get("sprawa"), dane)[0]
+            pismo = pakiety.pismo_z_draftu(projekt_pisma(dane.get("sprawa_id")), sprawa)
             if pismo:
                 wynik["pismo"] = pismo
                 wynik["_meta"]["pismo"] = "draft.json"

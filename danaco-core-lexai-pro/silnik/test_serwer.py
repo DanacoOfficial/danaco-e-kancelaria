@@ -793,6 +793,29 @@ class TestAudytu20261008(CzystyStan):
                  "action": {"title": "t", "description": "d"}, "layers": [], "rulings": []}
         self.assertTrue(self.bieg({"is_error": False, "subtype": "success", "structured_output": dobry})["ok"])
 
+    def test_pismo_z_draftu_bez_sygnatury_spoza_materialu_klienta(self):
+        """Sygnatura z pola `sprawa` modelu, której nie ma w materiale klienta, nie trafia do komparycji pisma;
+        sygnatura podana przez klienta ma pierwszeństwo."""
+        katalog = S.katalog_sprawy("syg-pismo")
+        os.makedirs(katalog, exist_ok=True)
+        with open(os.path.join(katalog, "draft.json"), "w", encoding="utf-8") as f:
+            json.dump({"rodzaj": "Sprzeciw od nakazu zapłaty", "komparycja": {"sygnatura": "EK SYGPISMO/26"},
+                       "petitum": [{"tresc": "uchylenie nakazu zapłaty w całości"}],
+                       "uzasadnienie": [{"tytul": "Stan faktyczny", "tresc": "t" * 120}]}, f)
+        wynik = {"findings": [{"number": "1", "legalBasis": "art. 505 KPC", "description": "d"}],
+                 "action": {"title": "t", "description": "d"}, "layers": [], "rulings": [], "pismo": None,
+                 "sprawa": dict(dict.fromkeys(S.naglowek.KLUCZE), sygnatura="IX GC 999/26")}
+        koperta = json.dumps({"is_error": False, "subtype": "success", "structured_output": wynik})
+        dane = {"sprawa_id": "syg-pismo", "kategoria": "pismo-sad", "plan": "pro", "odpowiedzi": {"opis": "nakaz zapłaty"}}
+        with mock.patch.object(S, "przebieg_cli", return_value=(proces(0, koperta), "")), \
+                mock.patch.object(S, "PIASKOWNICA", "wylaczona"), mock.patch.object(S, "etapy_wtyczki", return_value={}):
+            pismo = S._bieg_cli(dict(dane), "", "pelny", 600, None, "", None, "glowny")["wynik"]["pismo"]
+            self.assertNotIn("IX GC 999/26", json.dumps(pismo, ensure_ascii=False))
+            self.assertEqual(pismo["sygnatura"], "[sygnatura akt]")
+            z_klienta = dict(dane, dane_stron={"sygnatura": "VI Nc-e 1234567/26"})
+            pismo = S._bieg_cli(z_klienta, "", "pelny", 600, None, "", None, "glowny")["wynik"]["pismo"]
+            self.assertEqual(pismo["sygnatura"], "VI Nc-e 1234567/26")
+
     def test_brak_slotu_konczy_bieg_bez_procesu(self):
         # AI-05: bez wolnego slotu proces CLI nie startuje; karencja wszystkich kont to limit konta.
         for powod, kod in (("zajete", "brak_slotu"), ("karencja", "limit_konta")):

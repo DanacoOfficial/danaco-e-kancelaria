@@ -7,6 +7,7 @@ import { kartaOrzeczenia, numerZIndeksem } from "@/lib/repozytorium-lex";
 import UkladBazy, { BramkaBazy, BladOdczytu } from "@/components/lex/UkladBazy";
 import { kluczDoSegmentu } from "@/app/repozytorium/most";
 import { segmentJednostki } from "@/data/przepisy";
+import ZapiszWPrzestrzeni from "@/components/konto/ZapiszWPrzestrzeni";
 
 export const metadata: Metadata = {
   title: "Orzeczenie — baza Danaco LEX",
@@ -63,6 +64,7 @@ export default async function StronaOrzeczenia({ params }: Props) {
             >
               <FileDown size={15} aria-hidden="true" /> Pobierz orzeczenie w PDF
             </a>
+            <ZapiszWPrzestrzeni pozycja={{ rodzaj: "orzeczenie", id: numer }} />
             {karta.ranking > 0 ? (
               <span className="text-sm text-[var(--color-text-muted)]">
                 Cytowane {karta.ranking.toLocaleString("pl-PL")} razy

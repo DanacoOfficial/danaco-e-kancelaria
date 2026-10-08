@@ -17,7 +17,7 @@ beforeEach(() => {
   vi.stubGlobal("fetch", vi.fn(async (adres: string, opcje?: RequestInit) => {
     wywolania.push({ adres, opcje });
     if (adres.startsWith("https://api.stripe.com/")) return odpowiedzStripe.clone();
-    if (adres.endsWith("/internal/abonament/stripe")) return subskrypcjaWorkera.clone();
+    if (adres.includes("/internal/abonament/stripe")) return subskrypcjaWorkera.clone();
     return new Response(JSON.stringify({ ok: true, zapisano: true }), { status: 200 });
   }));
   vi.spyOn(console, "error").mockImplementation(() => undefined);
@@ -51,6 +51,16 @@ describe("POST /api/stripe/rezygnacja", () => {
   it("koniec okresu z pozycji subskrypcji (nowy format Stripe)", async () => {
     odpowiedzStripe = new Response(JSON.stringify({ items: { data: [{ current_period_end: 1_794_000_000 }] } }), { status: 200 });
     expect(await (await zadanie("jwt")).json()).toEqual({ ok: true, koniecOkresu: 1_794_000_000 });
+  });
+
+  it("plan konta: Worker wskazuje subskrypcję planu (rodzaj=konto) i zapisuje rezygnację z planu", async () => {
+    const odp = await POST(new NextRequest("https://e-kancelaria.app/api/stripe/rezygnacja", {
+      method: "POST", headers: { cookie: "ek_session=jwt", "Content-Type": "application/json" }, body: JSON.stringify({ rodzaj: "konto" }),
+    }));
+    expect(odp.status).toBe(200);
+    const [wskazanie, , zapis] = wywolania;
+    expect(wskazanie.adres).toBe("https://worker.test/internal/abonament/stripe?rodzaj=konto");
+    expect(zapis.adres).toBe("https://worker.test/abonament/rezygnacja?rodzaj=konto");
   });
 
   it("brak aktywnego abonamentu po stronie Workera: 404, Stripe nie jest wołany", async () => {

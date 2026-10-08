@@ -47,10 +47,18 @@ export interface OpcjeStrumienia {
   pominieto?: boolean;
   /** Tekst dopisany przez uzytkownika w polu wlasnym albo w polu kontynuacji. */
   dopisek?: string;
+  /** Wywolywane raz, gdy omowienie nie powstalo (silnik niedostepny, przerwana rozmowa): zwrot zapytania AI. */
+  poNiepowodzeniu?: () => void | Promise<void>;
 }
 
 export function zbudujStrumien(s: Sesja, opcje: OpcjeStrumienia = {}): ReadableStream<Uint8Array> {
   const start = Date.now();
+  let zwrocono = false;
+  const niepowodzenie = async () => {
+    if (zwrocono || !opcje.poNiepowodzeniu) return;
+    zwrocono = true;
+    try { await opcje.poNiepowodzeniu(); } catch { /* zwrot jest najlepszym wysilkiem */ }
+  };
 
   return new ReadableStream<Uint8Array>({
     async start(sterownik) {
@@ -278,6 +286,7 @@ export function zbudujStrumien(s: Sesja, opcje: OpcjeStrumienia = {}): ReadableS
           .slice(0, 5);
 
         if (!silnik.ok || !silnik.wynik) {
+          await niepowodzenie();
           wyslij({
             typ: "lex.blad", id_sesji: s.id, nr: 0, czas: teraz(),
             kod: silnik.kod === "przekroczony_czas" ? "przeciazenie" : "api_niedostepne",
@@ -344,6 +353,7 @@ export function zbudujStrumien(s: Sesja, opcje: OpcjeStrumienia = {}): ReadableS
         s.stan = "zamknieta";
         s.powod = powod;
       } catch (e) {
+        await niepowodzenie();
         try {
           wyslij({
             typ: "lex.blad", id_sesji: s.id, nr: 0, czas: teraz(),

@@ -18,6 +18,8 @@ interface StepSummaryProps {
   consents: ZgodyFormularza;
   onConsentChange: (key: KluczZgody, val: boolean) => void;
   isDemo?: boolean;
+  /** Zlecenie z panelu konta: adres konta, bez możliwości zmiany (wynik trafia do konta). */
+  emailZablokowany?: boolean;
 }
 
 export default function StepSummary({
@@ -30,6 +32,7 @@ export default function StepSummary({
   consents,
   onConsentChange,
   isDemo = false,
+  emailZablokowany = false,
 }: StepSummaryProps) {
   const [emailTouched, setEmailTouched] = useState(false);
   const category = categories.find((c) => c.id === categoryId);
@@ -120,6 +123,7 @@ export default function StepSummary({
         <input id="pole-0"
           type="email"
           value={email}
+          readOnly={emailZablokowany}
           onChange={(e) => {
             onEmailChange(e.target.value);
             if (!emailTouched) setEmailTouched(true);
@@ -140,7 +144,9 @@ export default function StepSummary({
           </p>
         )}
         <p id="email-hint" className="text-xs text-[var(--color-text-muted)] mt-1">
-          Na ten adres wyślemy wynik analizy.
+          {emailZablokowany
+            ? "Adres Twojego konta: wynik analizy trafi do panelu konta i na ten adres."
+            : "Na ten adres wyślemy wynik analizy."}
         </p>
       </div>
 

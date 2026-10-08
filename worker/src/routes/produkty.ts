@@ -308,7 +308,8 @@ export async function handleStanZamowienia(id: string, request: Request, env: En
   if (!z || !rownyStaly(token, z.access_token)) return json({ error: "Nie znaleziono zamówienia" }, 404);
   const p = produkt(z.produkt_id);
   const odp: Record<string, unknown> = {
-    id: z.id, produkt: p ? { id: p.id, nazwa: p.nazwa, rodzaj: p.rodzaj, grupa: p.grupa } : { id: z.produkt_id },
+    id: z.id,
+    produkt: p ? { id: p.id, nazwa: p.nazwa, rodzaj: p.rodzaj, grupa: p.grupa, okresMiesiecy: p.okresMiesiecy ?? 1 } : { id: z.produkt_id },
     status: z.status, kwotaGr: z.kwota_gr, waluta: z.waluta, rabat: z.rabat,
   };
   if (z.status === "oplacone" && p) {

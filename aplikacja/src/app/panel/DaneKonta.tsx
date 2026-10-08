@@ -118,8 +118,10 @@ export default function DaneKonta({ newsletterWlaczony }: { newsletterWlaczony: 
       <div className="pt-5 border-t border-[var(--color-border-subtle)]">
         <p className="text-sm font-medium">Usunięcie konta</p>
         <p className="text-xs text-[var(--color-text-muted)] mb-3 leading-relaxed">
-          Usuniemy dane profilowe, adres e-mail, treść zgłoszeń, wyniki analiz i przesłane
-          dokumenty, a konto zostanie zanonimizowane i wylogowane. W systemie zostaną tylko dane
+          Usuniemy dane profilowe, adres e-mail, treść zgłoszeń, wyniki analiz, przesłane
+          dokumenty i całą przestrzeń konta (pliki, notatki, eksporty z bazy LEX), a konto zostanie
+          zanonimizowane i wylogowane. Niewykorzystane zapytania jednorazowe i kredyty AI wygasną
+          (saldo widzisz w zakładce „Plan i kredyty”). W systemie zostaną tylko dane
           rozliczeniowe zamówień (numer sprawy, pakiet, data i stan płatności) bez powiązania
           z Tobą — wymagają tego przepisy o dokumentacji rozliczeniowej. Operacji nie da się
           cofnąć. Wpisz <strong>USUWAM</strong>, żeby potwierdzić.

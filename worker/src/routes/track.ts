@@ -15,7 +15,7 @@ export const ZDARZENIA_PRZEGLADARKI: ReadonlySet<string> = new Set([
   // zakup (po zgodzie na cookies analityczne; pelny pomiar zakupu daje ZDARZENIA_SERWERA)
   "checkout_initiated", "checkout_redirect", "demo_link_sent",
   // miejsca decyzyjne poza kreatorem
-  "hero_cta_primary_clicked", "hero_cta_demo_clicked",
+  "hero_cta_primary_clicked", "hero_cta_demo_clicked", "hero_konto_clicked",
   "szukaj_otwarte", "asystent_zapytany",
   // pomiar czasu na stronie (public/_o.js, tylko po zgodzie na cookies analityczne)
   "strona_czas",

@@ -7,6 +7,7 @@ const adresWorkera = () => process.env.WORKER_URL || "https://api.e-kancelaria.a
 /**
  * Rezygnacja z abonamentu do końca opłaconego okresu. Subskrypcję zalogowanego użytkownika wskazuje
  * Worker (sesja + sekret), Stripe ustawia cancel_at_period_end, a Worker zapisuje stan i wysyła wiadomości.
+ * Ciało {"rodzaj":"konto"} dotyczy planu konta (Podstawowe, Premium, Kancelaria), bez niego — abonamentu analiz.
  */
 export async function POST(request: NextRequest) {
   const klucz = process.env.STRIPE_SECRET_KEY;
@@ -15,9 +16,11 @@ export async function POST(request: NextRequest) {
   if (!klucz || !sekret) return NextResponse.json({ error: "Brak konfiguracji płatności" }, { status: 500 });
   if (!ciasteczko) return NextResponse.json({ error: "Zaloguj się, aby zarządzać abonamentem." }, { status: 401 });
   const naglowki = { "X-Worker-Secret": sekret, Cookie: `ek_session=${ciasteczko}` };
+  const cialo = (await request.json().catch(() => ({}))) as { rodzaj?: unknown };
+  const parametr = cialo?.rodzaj === "konto" ? "?rodzaj=konto" : "";
 
   try {
-    const wskazanie = await fetch(`${adresWorkera()}/internal/abonament/stripe`, { headers: naglowki, cache: "no-store", signal: AbortSignal.timeout(8000) });
+    const wskazanie = await fetch(`${adresWorkera()}/internal/abonament/stripe${parametr}`, { headers: naglowki, cache: "no-store", signal: AbortSignal.timeout(8000) });
     const dane = (await wskazanie.json().catch(() => ({}))) as { ok?: boolean; subskrypcja?: string; error?: string };
     if (!wskazanie.ok || !dane.subskrypcja) {
       return NextResponse.json({ error: dane.error || "Nie znaleziono aktywnego abonamentu." }, { status: wskazanie.status === 401 ? 401 : 404 });
@@ -38,7 +41,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Nie udało się zapisać rezygnacji. Spróbuj ponownie lub napisz na support@e-kancelaria.app." }, { status: 502 });
     }
     const koniecOkresu = subskrypcja.current_period_end ?? subskrypcja.items?.data?.[0]?.current_period_end ?? null;
-    await fetch(`${adresWorkera()}/abonament/rezygnacja`, {
+    await fetch(`${adresWorkera()}/abonament/rezygnacja${parametr}`, {
       method: "POST",
       headers: { ...naglowki, "Content-Type": "application/json" },
       body: JSON.stringify({ koniecOkresu }),

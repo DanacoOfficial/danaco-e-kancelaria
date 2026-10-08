@@ -11,6 +11,8 @@ export interface DaneSesjiProduktu {
   opis: string;
   /** Termin wygaśnięcia sesji kasy (sekundy epoki) ustalony przez Workera razem z rezerwacją abonamentu. */
   sesjaWygasaAt?: number | null;
+  /** Okres płatności abonamentu z Workera; brak = miesięczny (abonamenty sprzed planów rocznych). */
+  okres?: "month" | "year" | null;
 }
 
 export interface OpcjeSesji {
@@ -22,6 +24,7 @@ export interface OpcjeSesji {
 
 export function parametrySesjiProduktu(d: DaneSesjiProduktu, o: OpcjeSesji): URLSearchParams {
   const abonament = d.rodzaj === "abonament";
+  const okres = d.okres === "year" ? "year" : "month";
   const adresZamowienia = `${o.origin}/zamowienie/${d.zamowienieId}?token=${encodeURIComponent(o.token)}`;
   const metadane: Record<string, string> = {
     zamowienieId: d.zamowienieId,
@@ -33,14 +36,14 @@ export function parametrySesjiProduktu(d: DaneSesjiProduktu, o: OpcjeSesji): URL
     locale: "pl",
     "line_items[0][price_data][currency]": d.waluta,
     "line_items[0][price_data][unit_amount]": String(d.kwotaGr),
-    "line_items[0][price_data][product_data][name]": `${d.nazwa}${abonament ? " (abonament miesięczny)" : ""} — e-kancelaria.app`,
+    "line_items[0][price_data][product_data][name]": `${d.nazwa}${abonament ? (okres === "year" ? " (abonament roczny)" : " (abonament miesięczny)") : ""} — e-kancelaria.app`,
     "line_items[0][quantity]": "1",
     success_url: adresZamowienia,
     cancel_url: `${adresZamowienia}&anulowano=1`,
     customer_email: d.email,
   });
   if (d.opis) p.set("line_items[0][price_data][product_data][description]", d.opis.slice(0, 500));
-  if (abonament) p.set("line_items[0][price_data][recurring][interval]", "month");
+  if (abonament) p.set("line_items[0][price_data][recurring][interval]", okres);
   // Krótka sesja kasy abonamentu skraca blokadę zakupu dla adresu po porzuceniu płatności.
   if (typeof d.sesjaWygasaAt === "number" && Number.isInteger(d.sesjaWygasaAt)) p.set("expires_at", String(d.sesjaWygasaAt));
   for (const [k, v] of Object.entries(metadane)) {

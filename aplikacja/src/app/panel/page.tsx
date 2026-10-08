@@ -11,6 +11,11 @@ import FormularzProfilu, { type DaneProfilu } from "./FormularzProfilu";
 import DaneKonta from "./DaneKonta";
 import AbonamentPanel, { type StanAbonamentu } from "./AbonamentPanel";
 import { BASE_PLANS, PREMIUM_PLAN } from "@/data/plans";
+import PanelNawigacja from "@/components/konto/PanelNawigacja";
+import PlanKontaKarta from "@/components/konto/PlanKontaKarta";
+import SprawaWPrzestrzeni from "@/components/konto/SprawaWPrzestrzeni";
+import { zWorkera, type StanKonta } from "@/lib/konto";
+import { formatKwoty } from "@/lib/produkty";
 
 export const dynamic = "force-dynamic";
 
@@ -37,8 +42,27 @@ interface CasesResponse {
     created_at: number;
     updated_at: number;
     oplacona?: boolean;
+    ma_pismo?: boolean;
+    tresc?: boolean;
+    w_przestrzeni?: boolean;
+    tresc_usuwana_po?: number | null;
   }>;
 }
+
+interface ZamowienieKonta {
+  id: string;
+  produkt: string;
+  produktId: string;
+  kwotaGr: number;
+  waluta: "pln" | "eur";
+  status: string;
+  token: string;
+  createdAt: number;
+}
+
+const STATUSY_ZAMOWIEN: Record<string, string> = {
+  oplacone: "opłacone", nieudane: "płatność nieudana", zwrocone: "zwrócone",
+};
 
 // Filtr listy spraw z adresu (?sprawy=), bo panel jest komponentem serwerowym.
 const FILTRY: Array<{ klucz: string; etykieta: string; pasuje: (c: { status: string; oplacona?: boolean }) => boolean }> = [
@@ -117,11 +141,13 @@ export default async function PanelPage({ searchParams }: { searchParams?: Promi
 
   const cookieHeader = `ek_session=${session.value}`;
 
-  const [user, cases, admin, abonament] = await Promise.all([
+  const [user, cases, admin, abonament, stanKonta, zamowienia] = await Promise.all([
     fetchUser(cookieHeader),
     fetchCases(cookieHeader),
     adresAdministratora(),
     fetchAbonament(cookieHeader),
+    zWorkera<StanKonta>("/konto/stan", cookieHeader),
+    zWorkera<{ zamowienia: ZamowienieKonta[] }>("/konto/zamowienia", cookieHeader),
   ]);
 
   if (!user) redirect("/zaloguj");
@@ -142,10 +168,10 @@ export default async function PanelPage({ searchParams }: { searchParams?: Promi
             </div>
             <div className="flex gap-2">
               <Link
-                href="/zgloszenie"
+                href="/panel/zlecenie"
                 className="inline-flex items-center gap-1.5 px-4 py-2 rounded-[var(--radius-button)] bg-[var(--color-brand-primary)] text-white text-sm font-semibold hover:bg-[var(--color-brand-primary-hover)] transition-colors"
               >
-                Nowa sprawa <ArrowRight size={14} />
+                Zleć analizę <ArrowRight size={14} />
               </Link>
               {admin && (
                 <Link
@@ -158,6 +184,10 @@ export default async function PanelPage({ searchParams }: { searchParams?: Promi
               <LogoutButton />
             </div>
           </div>
+
+          <PanelNawigacja aktywna="przeglad" />
+
+          {stanKonta && <PlanKontaKarta stan={stanKonta} />}
 
           {abonament && <AbonamentPanel poczatkowy={abonament} />}
 
@@ -200,8 +230,13 @@ export default async function PanelPage({ searchParams }: { searchParams?: Promi
           <div className="bg-[var(--color-bg-surface)] rounded-[var(--radius-card)] border border-[var(--color-border-subtle)] p-6">
             <h2 className="text-lg font-bold font-display mb-4 flex items-center gap-2">
               <FileText size={18} className="text-[var(--color-text-muted)]" />
-              Historia spraw
+              Analizy i pisma
             </h2>
+            <p className="text-sm text-[var(--color-text-secondary)] mb-4">
+              Zakończona analiza zostaje na koncie, gdy zachowasz ją w przestrzeni konta (liczy się do limitu planu).
+              Treść analizy, której nie zachowasz, usuwamy po 30 dniach — po tym czasie trafia do przestrzeni automatycznie,
+              jeśli mieści się w limicie.
+            </p>
 
             {cases.length === 0 ? (
               <div className="text-center py-8">
@@ -243,10 +278,10 @@ export default async function PanelPage({ searchParams }: { searchParams?: Promi
                 {cases.filter(filtr.pasuje).map((c) => {
                   const statusMeta = STATUS_LABELS[c.status] || { label: c.status, color: "text-[var(--color-text-muted)]" };
                   return (
+                    <div key={c.id} className="flex flex-col sm:flex-row sm:items-center gap-2 hover:bg-[var(--color-bg-surface-2)] transition-colors">
                     <Link
-                      key={c.id}
                       href={`/wynik/${c.id}`}
-                      className="flex items-center justify-between gap-4 px-6 py-3 hover:bg-[var(--color-bg-surface-2)] transition-colors"
+                      className="flex flex-1 min-w-0 items-center justify-between gap-4 px-6 py-3"
                     >
                       <div className="min-w-0">
                         <p className="font-medium text-sm truncate">
@@ -264,6 +299,7 @@ export default async function PanelPage({ searchParams }: { searchParams?: Promi
                           <span>{PLAN_LABELS[c.plan] || c.plan}</span>
                           <span>·</span>
                           <span>{c.oplacona ? "opłacona" : c.plan === "demo" ? "bezpłatna" : "nieopłacona"}</span>
+                          {c.ma_pismo && <><span>·</span><span>z pismem</span></>}
                         </p>
                       </div>
                       <div className="flex items-center gap-3 flex-shrink-0">
@@ -273,11 +309,45 @@ export default async function PanelPage({ searchParams }: { searchParams?: Promi
                         <ArrowRight size={14} className="text-[var(--color-text-muted)]" />
                       </div>
                     </Link>
+                    {c.status === "completed" && (
+                      <div className="px-6 pb-3 sm:pb-0 sm:pr-6 sm:pl-0 shrink-0">
+                        <SprawaWPrzestrzeni
+                          caseId={c.id}
+                          wPrzestrzeni={!!c.w_przestrzeni}
+                          tresc={c.tresc !== false}
+                          usuwanaPo={c.tresc_usuwana_po ?? null}
+                        />
+                      </div>
+                    )}
+                    </div>
                   );
                 })}
               </div>
             )}
           </div>
+
+          {/* Zamówienia konta: plany, kredyty i pozostałe produkty */}
+          {(zamowienia?.zamowienia.length ?? 0) > 0 && (
+            <div className="bg-[var(--color-bg-surface)] rounded-[var(--radius-card)] border border-[var(--color-border-subtle)] p-6 mt-4">
+              <h2 className="text-lg font-bold font-display mb-4">Zamówienia</h2>
+              <ul className="divide-y divide-[var(--color-border-subtle)] -mx-6">
+                {zamowienia!.zamowienia.map((z) => (
+                  <li key={z.id}>
+                    <Link
+                      href={`/zamowienie/${z.id}?token=${encodeURIComponent(z.token)}`}
+                      className="flex items-center justify-between gap-4 px-6 py-3 hover:bg-[var(--color-bg-surface-2)] transition-colors text-sm"
+                    >
+                      <span className="min-w-0">
+                        <span className="font-medium">{z.produkt}</span>
+                        <span className="block text-xs text-[var(--color-text-muted)]">{formatDate(z.createdAt)} · {formatKwoty(z.kwotaGr, z.waluta)}</span>
+                      </span>
+                      <span className="text-xs font-semibold text-[var(--color-text-secondary)]">{STATUSY_ZAMOWIEN[z.status] ?? z.status}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
 
           {/* Dane do zgłoszeń i faktury */}
           <div className="bg-[var(--color-bg-surface)] rounded-[var(--radius-card)] border border-[var(--color-border-subtle)] p-6 mt-4">

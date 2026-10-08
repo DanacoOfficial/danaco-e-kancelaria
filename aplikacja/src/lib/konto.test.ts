@@ -1,0 +1,59 @@
+import { describe, expect, it } from "vitest";
+import { czytelnyRozmiar, mozeTrafiacDoAnalizy, procentPrzestrzeni } from "./konto";
+import { opisCenyNetto, okresPlatnosci } from "./produkty";
+import { dokumentLexPdf, nazwaPlikuLex, tekstNotatki, type DokumentLex } from "./zapis-lex";
+
+const MB = 1024 * 1024;
+
+describe("panel konta: rozmiary, przestrzeń i ceny planów", () => {
+  it("rozmiar jak w panelu: KB, MB z przecinkiem, GB", () => {
+    expect(czytelnyRozmiar(0)).toBe("0 KB");
+    expect(czytelnyRozmiar(300)).toBe("1 KB");
+    expect(czytelnyRozmiar(512 * 1024)).toBe("512 KB");
+    expect(czytelnyRozmiar(20 * MB)).toBe("20 MB");
+    expect(czytelnyRozmiar(1.5 * MB)).toBe("1,5 MB");
+    expect(czytelnyRozmiar(1024 * MB)).toBe("1 GB");
+  });
+
+  it("procent zajętej przestrzeni ograniczony do 100", () => {
+    expect(procentPrzestrzeni(5 * MB, 20 * MB)).toBe(25);
+    expect(procentPrzestrzeni(30 * MB, 20 * MB)).toBe(100);
+  });
+
+  it("do analizy trafiają tylko dokumenty akceptowane przez kreator (bez TXT) do 20 MB", () => {
+    expect(mozeTrafiacDoAnalizy({ typ: "application/pdf", rozmiar: MB })).toBe(true);
+    expect(mozeTrafiacDoAnalizy({ typ: "text/plain; charset=utf-8", rozmiar: 100 })).toBe(false);
+    expect(mozeTrafiacDoAnalizy({ typ: "image/png", rozmiar: 21 * MB })).toBe(false);
+  });
+
+  it("cena planu: netto za okres i brutto w nawiasie; okres miesięczny albo roczny", () => {
+    const zwykle = (t: string) => t.replace(/\u00a0/g, " ");
+    expect(zwykle(opisCenyNetto(18_000, 22_140, 12))).toBe("180 zł netto / rok (221,40 zł brutto)");
+    expect(zwykle(opisCenyNetto(4_900, 6_027, 1))).toBe("49 zł netto / miesiąc (60,27 zł brutto)");
+    expect(okresPlatnosci(null)).toBe("miesiąc");
+  });
+});
+
+describe("zapis treści z bazy LEX w przestrzeni konta", () => {
+  const dokument: DokumentLex = {
+    tytul: "Art. 415 KC",
+    metryka: "Kodeks cywilny · Dz.U. 1964 nr 16 poz. 93",
+    sekcje: [{ tekst: "Kto z winy swej wyrządził drugiemu szkodę, obowiązany jest do jej naprawienia." }],
+    zrodlo: { rodzaj: "przepis", akt: "KC", numer: "415" },
+  };
+
+  it("notatka: metryka, treść w całości i źródło", () => {
+    expect(tekstNotatki(dokument)).toBe(
+      "Kodeks cywilny · Dz.U. 1964 nr 16 poz. 93\n\nKto z winy swej wyrządził drugiemu szkodę, obowiązany jest do jej naprawienia.\n\nŹródło: Baza prawa Danaco LEX.",
+    );
+  });
+
+  it("nazwa pliku PDF bez polskich znaków i odstępów", () => {
+    expect(nazwaPlikuLex({ ...dokument, tytul: "Art. 415 § 1 Kodeksu cywilnego — Łódź" })).toBe("art_415_1_kodeksu_cywilnego_lodz.pdf");
+  });
+
+  it("PDF z polskimi znakami powstaje (czcionki z repozytorium)", async () => {
+    const plik = await dokumentLexPdf(dokument);
+    expect(new TextDecoder().decode(plik.slice(0, 5))).toBe("%PDF-");
+  });
+});

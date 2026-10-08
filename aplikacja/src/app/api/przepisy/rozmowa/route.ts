@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { czyZalogowany } from "@/lib/sesja";
+import { zuzyjZapytanieAi } from "@/lib/limit-lex-ai";
 import { BUDZET } from "@/lib/rozmowa-kontrakt";
 import { utworzSesje } from "@/lib/rozmowa-sesja";
 import { zbudujStrumien } from "@/lib/rozmowa-strumien";
@@ -18,14 +18,13 @@ export const dynamic = "force-dynamic";
  * ciasteczka sesji odpowiedź to 401 `wymagane_konto`, zanim cokolwiek zostanie
  * policzone. Do 05.09.2026 trasa `/api/przepisy/asystent` bramki nie miała —
  * ta luka została zamknięta w etapie E3, a nowa trasa nie mogła jej powtórzyć.
+ *
+ * Od 09.10.2026 bramką jest rozliczenie zapytania AI w Workerze (sesja konta + limit planu,
+ * zapytania jednorazowe albo kredyty); rozmowa bez omówienia oddaje zapytanie.
  */
 export async function POST(req: NextRequest) {
   const obce = sprawdzZrodlo(req);
   if (obce) return obce;
-
-  if (!(await czyZalogowany())) {
-    return blad("wymagane_konto", "Rozmowa z bazą wymaga konta", 401);
-  }
 
   const limit = granicaZapytan(req, "rozmowa");
   if (limit) return limit;
@@ -42,11 +41,14 @@ export async function POST(req: NextRequest) {
     return blad("za_krotkie_zapytanie", "Wpisz co najmniej trzy znaki.", 400);
   }
 
+  const zuzycie = await zuzyjZapytanieAi("rozmowa");
+  if (!zuzycie.ok) return blad(zuzycie.kod, zuzycie.komunikat, zuzycie.status);
+
   // `zlozone` rozstrzyga się dopiero po rozbiorze, więc sesja startuje z budżetem
   // podstawowym; pętla podnosi go do `rundy_maks_zlozone`, gdy rozbiór tak orzeknie.
   const sesja = utworzSesje(fraza, false);
 
-  return new Response(zbudujStrumien(sesja), {
+  return new Response(zbudujStrumien(sesja, { poNiepowodzeniu: zuzycie.zwroc }), {
     headers: { ...NAGLOWKI_SSE, "X-Id-Sesji": sesja.id, "X-Sesja-Ttl-S": String(BUDZET.sesja_ttl_s) },
   });
 }

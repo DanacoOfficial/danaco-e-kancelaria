@@ -6,6 +6,7 @@ import { ArrowLeft, Loader2, UserPlus, CheckCircle2, Search } from "lucide-react
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import { useSciezkaPowrotu } from "@/hooks/useSciezkaPowrotu";
+import { useParametrAdresu } from "@/hooks/useParametrAdresu";
 
 const WORKER_URL = process.env.NEXT_PUBLIC_WORKER_URL || "https://api.e-kancelaria.app";
 
@@ -30,7 +31,11 @@ export default function RejestracjaPage() {
   // Sciezka powrotu przychodzi w adresie i idzie do Workera, zeby po
   // potwierdzeniu adresu klient wrocil tam, gdzie zaczynal — razem z fraza,
   // ktora wpisal przed bramka.
-  const powrot = useSciezkaPowrotu();
+  // Rejestracja kancelarii (?typ=kancelaria, przycisk na stronie głównej): po potwierdzeniu adresu
+  // konto otwiera się na planach z wyróżnionym planem Kancelaria.
+  const kancelaria = useParametrAdresu("typ") === "kancelaria";
+  const powrotZAdresu = useSciezkaPowrotu();
+  const powrot = powrotZAdresu ?? (kancelaria ? "/panel/plan?plan=konto-kancelaria" : null);
 
   // Fraza wyciagnieta ze sciezki powrotu sluzy wylacznie do pokazania klientowi,
   // ze jego zapytanie nie przepadlo na bramce.
@@ -40,7 +45,7 @@ export default function RejestracjaPage() {
     if (znak >= 0) fraza = new URLSearchParams(powrot.slice(znak + 1)).get("q");
   }
 
-  const adresLogowania = powrot ? `/zaloguj?powrot=${encodeURIComponent(powrot)}` : "/zaloguj";
+  const adresLogowania = powrotZAdresu ? `/zaloguj?powrot=${encodeURIComponent(powrotZAdresu)}` : "/zaloguj";
 
   async function obsluzWyslanie(e: React.FormEvent) {
     e.preventDefault();
@@ -124,10 +129,12 @@ export default function RejestracjaPage() {
                 <div className="inline-flex w-12 h-12 rounded-full bg-[var(--color-brand-50)] items-center justify-center mb-4">
                   <UserPlus className="text-[var(--color-brand-primary)]" size={22} aria-hidden="true" />
                 </div>
-                <h1 className="text-2xl font-bold mb-2 font-display">Załóż bezpłatne konto</h1>
+                <h1 className="text-2xl font-bold mb-2 font-display">{kancelaria ? "Załóż konto kancelarii" : "Załóż bezpłatne konto"}</h1>
                 <p className="text-sm text-[var(--color-text-secondary)] mb-6">
-                  Konto otwiera wyszukiwarkę bazy Danaco LEX. Jest bezpłatne i nie wymaga
-                  hasła — wystarczy adres e-mail, na który wyślemy odsyłacz.
+                  {kancelaria
+                    ? "Najpierw zakładasz bezpłatne konto — po potwierdzeniu adresu wybierzesz plan Kancelaria (1 GB przestrzeni, 40 zapytań tygodniowo do wyszukiwarki AI bazy LEX). "
+                    : "Konto daje własny panel: zamówienia, analizy i pisma w jednym miejscu, przestrzeń na pliki 20 MB i repozytorium bazy Danaco LEX. "}
+                  Konto jest bezpłatne i nie wymaga hasła — wystarczy adres e-mail, na który wyślemy odsyłacz.
                 </p>
 
                 {fraza && (

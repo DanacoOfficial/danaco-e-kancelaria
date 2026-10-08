@@ -5,6 +5,8 @@ interface ZgodyZamowieniaProps {
   zgody: ZgodyFormularza;
   onZmiana: (klucz: keyof ZgodyFormularza, wartosc: boolean) => void;
   disabled?: boolean;
+  /** Treść oświadczeń: analiza (domyślnie) albo plan konta i kredyty wyszukiwarki AI. */
+  przedmiot?: "analiza" | "konto";
 }
 
 const DOKUMENTY = [
@@ -18,8 +20,15 @@ const OSWIADCZENIA = [
   { key: "utrataOdstapienia" as const, tekst: "Przyjmuję do wiadomości, że po pełnym wykonaniu świadczenia, czyli udostępnieniu mi wyniku analizy, utracę prawo odstąpienia od umowy." },
 ];
 
+// Plan konta i kredyty (Regulamin § 8d i § 11 ust. 8–9): świadczenie rusza od razu po płatności.
+const OSWIADCZENIA_KONTA = [
+  { key: "zadanieSwiadczenia" as const, tekst: "Żądam rozpoczęcia świadczenia, czyli udostępnienia planu konta albo zakupionych zapytań wyszukiwarki AI, przed upływem 14-dniowego terminu do odstąpienia od umowy." },
+  { key: "utrataOdstapienia" as const, tekst: "Przyjmuję do wiadomości, że w razie odstąpienia od umowy zapłacę za świadczenie spełnione do chwili odstąpienia, a po pełnym wykonaniu świadczenia utracę prawo odstąpienia od umowy." },
+];
+
 /** Zgody zamówienia dokupionego po wyniku — te same co w kreatorze (art. 38 pkt 13 upk). */
-export default function ZgodyZamowienia({ zgody, onZmiana, disabled = false }: ZgodyZamowieniaProps) {
+export default function ZgodyZamowienia({ zgody, onZmiana, disabled = false, przedmiot = "analiza" }: ZgodyZamowieniaProps) {
+  const oswiadczenia = przedmiot === "konto" ? OSWIADCZENIA_KONTA : OSWIADCZENIA;
   const pole = "mt-0.5 w-6 h-6 shrink-0 rounded accent-[var(--color-brand-primary)] cursor-pointer";
   return (
     <div className="space-y-3">
@@ -35,16 +44,28 @@ export default function ZgodyZamowienia({ zgody, onZmiana, disabled = false }: Z
       ))}
       <fieldset className="p-4 rounded-[var(--radius-card)] border border-[var(--color-border-subtle)] bg-[var(--color-bg-surface-2)] space-y-3">
         <legend className="px-1 text-xs font-semibold uppercase tracking-wide text-[var(--color-text-muted)]">
-          Rozpoczęcie analizy przed upływem 14 dni
+          {przedmiot === "konto" ? "Rozpoczęcie świadczenia przed upływem 14 dni" : "Rozpoczęcie analizy przed upływem 14 dni"}
         </legend>
         <p className="text-xs text-[var(--color-text-secondary)] leading-relaxed">
-          Konsument może odstąpić od umowy zawartej na odległość w ciągu 14 dni. Analizę zaczynamy
-          od razu po płatności, dlatego potrzebujemy Twojego żądania i potwierdzenia, że prawo
-          odstąpienia wygasa po dostarczeniu wyniku (art. 38 pkt 13 ustawy o prawach konsumenta,{" "}
-          <Link href="/regulamin" target="_blank" className="underline text-[var(--color-text-link)]">§ 11 Regulaminu</Link>
-          ). Potwierdzenie oświadczeń wyślemy e-mailem po zakupie.
+          {przedmiot === "konto" ? (
+            <>
+              Konsument może odstąpić od umowy zawartej na odległość w ciągu 14 dni. Plan konta albo
+              zakupione zapytania udostępniamy od razu po płatności, dlatego potrzebujemy Twojego żądania;
+              przy odstąpieniu płacisz za świadczenie spełnione do tej chwili (art. 35 ustawy o prawach konsumenta,{" "}
+              <Link href="/regulamin" target="_blank" className="underline text-[var(--color-text-link)]">§ 11 Regulaminu</Link>
+              ). Potwierdzenie oświadczeń wyślemy e-mailem po zakupie.
+            </>
+          ) : (
+            <>
+              Konsument może odstąpić od umowy zawartej na odległość w ciągu 14 dni. Analizę zaczynamy
+              od razu po płatności, dlatego potrzebujemy Twojego żądania i potwierdzenia, że prawo
+              odstąpienia wygasa po dostarczeniu wyniku (art. 38 pkt 13 ustawy o prawach konsumenta,{" "}
+              <Link href="/regulamin" target="_blank" className="underline text-[var(--color-text-link)]">§ 11 Regulaminu</Link>
+              ). Potwierdzenie oświadczeń wyślemy e-mailem po zakupie.
+            </>
+          )}
         </p>
-        {OSWIADCZENIA.map((z) => (
+        {oswiadczenia.map((z) => (
           <label key={z.key} className="flex items-start gap-3 text-sm cursor-pointer">
             <input type="checkbox" checked={zgody[z.key]} disabled={disabled} onChange={(e) => onZmiana(z.key, e.target.checked)} className={pole} />
             <span className="text-[var(--color-text-secondary)]">

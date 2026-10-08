@@ -14,13 +14,12 @@ const Zadanie = z.object({
 interface OdpowiedzWorkera extends DaneSesjiProduktu {
   ok: boolean;
   kod?: string;
-  okres: "month" | null;
 }
 
 /** Odpowiedź 409 Workera niesie kod przyczyny; każdy kod ma własny komunikat dla klienta. */
 const KOMUNIKATY_KONFLIKTU: Record<string, string> = {
   juz_oplacone: "To zamówienie zostało już opłacone. Stan znajdziesz na stronie zamówienia.",
-  ma_abonament: "Dla tego adresu e-mail trwa już inny zakup abonamentu albo abonament jest aktywny. "
+  ma_abonament: "Dla tego adresu e-mail trwa już inny zakup abonamentu (albo planu konta) lub jest on aktywny. "
     + "Dokończ płatność w otwartej kasie albo spróbuj ponownie za 45 minut.",
   platnosc_w_toku: "Płatność za to zamówienie jest w trakcie rozliczenia. Stan znajdziesz na stronie zamówienia.",
 };

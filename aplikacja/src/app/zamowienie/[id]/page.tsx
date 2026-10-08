@@ -11,7 +11,7 @@ import { przekazStanZamowienia } from "@/lib/google-ads";
 
 interface StanZamowienia {
   id: string;
-  produkt: { id: string; nazwa: string; rodzaj?: string; grupa?: string };
+  produkt: { id: string; nazwa: string; rodzaj?: string; grupa?: string; okresMiesiecy?: number };
   status: string;
   kwotaGr: number;
   waluta: "pln" | "eur";
@@ -92,7 +92,7 @@ function Zamowienie() {
       <main id="main-content" className="flex-1 bg-[var(--color-bg-page)] pt-24 pb-16">
         <div className="mx-auto max-w-[var(--container-narrow)] px-6">
           <h1 className="text-3xl font-bold mb-2 font-display">Zamówienie</h1>
-          {stan && <p className="text-sm text-[var(--color-text-secondary)] mb-6">{stan.produkt.nazwa} · {formatKwoty(stan.kwotaGr, stan.waluta)}{stan.produkt.rodzaj === "abonament" ? " / miesiąc" : ""}</p>}
+          {stan && <p className="text-sm text-[var(--color-text-secondary)] mb-6">{stan.produkt.nazwa} · {formatKwoty(stan.kwotaGr, stan.waluta)}{stan.produkt.rodzaj === "abonament" ? (stan.produkt.okresMiesiecy === 12 ? " / rok" : " / miesiąc") : ""}</p>}
 
           {blad && <p role="alert" className="text-sm text-red-700">{blad}</p>}
           {!token && <p role="alert" className="text-sm text-red-700">Odsyłacz jest niekompletny. Użyj odsyłacza z wiadomości o zamówieniu.</p>}
@@ -143,6 +143,23 @@ function Zamowienie() {
                   <div className="flex flex-wrap gap-3">
                     <Link href="/panel" className="inline-flex px-5 py-3 rounded-[var(--radius-button)] bg-[var(--color-brand-primary)] text-white font-semibold text-sm">Przejdź do panelu</Link>
                     <Link href="/zaloguj" className="inline-flex px-5 py-3 rounded-[var(--radius-button)] border border-[var(--color-border-default)] font-semibold text-sm">Zaloguj się</Link>
+                  </div>
+                </>
+              )}
+              {grupa === "konto" && (
+                <>
+                  <p className="text-sm text-[var(--color-text-secondary)]">
+                    Plan {stan.produkt.nazwa} jest aktywny na Twoim koncie: większa przestrzeń na pliki i tygodniowy limit zapytań do wyszukiwarki AI bazy LEX.
+                  </p>
+                  <Link href="/panel/plan" className="inline-flex px-5 py-3 rounded-[var(--radius-button)] bg-[var(--color-brand-primary)] text-white font-semibold text-sm">Przejdź do panelu konta</Link>
+                </>
+              )}
+              {grupa === "kredyty" && (
+                <>
+                  <p className="text-sm text-[var(--color-text-secondary)]">Zakup został dopisany do Twojego konta. Wykorzystasz go w wyszukiwarce AI bazy LEX.</p>
+                  <div className="flex flex-wrap gap-3">
+                    <Link href="/panel/baza-lex" className="inline-flex px-5 py-3 rounded-[var(--radius-button)] bg-[var(--color-brand-primary)] text-white font-semibold text-sm">Otwórz bazę LEX</Link>
+                    <Link href="/panel/plan" className="inline-flex px-5 py-3 rounded-[var(--radius-button)] border border-[var(--color-border-default)] font-semibold text-sm">Saldo i plany</Link>
                   </div>
                 </>
               )}

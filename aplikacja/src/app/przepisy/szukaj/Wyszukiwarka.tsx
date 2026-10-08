@@ -5,6 +5,7 @@ import Link from "next/link";
 import Rozmowa from "./Rozmowa";
 import LiniaOrzeczniczaSekcja, { Powolania } from "./LiniaOrzecznicza";
 import Zastrzezenie from "./Zastrzezenie";
+import LimitAi from "@/components/konto/LimitAi";
 import {
   Search, Loader2, X, BookOpen, Scale, MessageSquareQuote,
   GitBranch, ArrowRight, Wand2, ChevronRight, ChevronUp, ChevronDown,
@@ -527,9 +528,13 @@ export default function Wyszukiwarka({ zapytaniePoczatkowe }: { zapytaniePoczatk
   const [ladowanie, setLadowanie] = useState(() => zapytaniePoczatkowe.trim().length >= 3);
   const [blad, setBlad] = useState("");
   const [zakladka, setZakladka] = useState<Zakladka>("wszystko");
-  // Ziarno rozmowy: zmiana wartości przemontowuje okno i otwiera nową sesję.
-  // Tak działają przykłady i przejście „orzeczenia do tego przepisu”.
-  const [zarodek, setZarodek] = useState<string>(zapytaniePoczatkowe);
+  // Tryb „baza” to wyszukiwanie bez modelu (bez limitu); tryb „ai” otwiera rozmowę z asystentem,
+  // która zużywa zapytanie AI z planu konta, zapytań jednorazowych albo kredytów (od 09.10.2026).
+  const [tryb, setTryb] = useState<"baza" | "ai">("baza");
+  // Ziarno rozmowy: zmiana wartości przemontowuje okno i otwiera nową sesję. Rozmowa rusza wyłącznie
+  // z wyraźnej czynności użytkownika w trybie AI — fraza z adresu uruchamia wyszukiwanie bez modelu.
+  const [zarodek, setZarodek] = useState<string>("");
+  const [odswiezLimit, setOdswiezLimit] = useState(0);
   // Kolejność repozytoriów ustala model (§ 4), a nie stała w kodzie.
   const [kolejnoscRepo, setKolejnoscRepo] = useState<string[] | null>(null);
   const poleRef = useRef<HTMLInputElement>(null);
@@ -537,6 +542,7 @@ export default function Wyszukiwarka({ zapytaniePoczatkowe }: { zapytaniePoczatk
   const [asystent, setAsystent] = useState<string>("");
   const [asystentLad, setAsystentLad] = useState(false);
   const [asystentBlad, setAsystentBlad] = useState("");
+  const [asystentLimit, setAsystentLimit] = useState(false);
 
   // Nowa fraza z adresu (nawigacja serwerowa) — stan ustawiany w renderze, nie w efekcie.
   const [poczatkowe, setPoczatkowe] = useState(zapytaniePoczatkowe);
@@ -552,6 +558,7 @@ export default function Wyszukiwarka({ zapytaniePoczatkowe }: { zapytaniePoczatk
     if (!wynik) return;
     setAsystentLad(true);
     setAsystentBlad("");
+    setAsystentLimit(false);
     // Do asystenta idzie tylko to, co baza juz zwrocila — po kilka trafien
     // z kazdej kategorii, z etykieta i migawka. Model orientuje w wynikach,
     // nie siega poza nie.
@@ -567,12 +574,15 @@ export default function Wyszukiwarka({ zapytaniePoczatkowe }: { zapytaniePoczatk
         body: JSON.stringify({ zapytanie: wynik.fraza, trafienia }),
       });
       const d = (await res.json().catch(() => ({}))) as { ok?: boolean; odpowiedz?: string; error?: string };
-      if (!d.ok || !d.odpowiedz) setAsystentBlad(d.error || "Asystent nie odpowiedział.");
-      else setAsystent(d.odpowiedz);
+      if (!d.ok || !d.odpowiedz) {
+        setAsystentBlad(d.error || "Asystent nie odpowiedział.");
+        setAsystentLimit(res.status === 402);
+      } else setAsystent(d.odpowiedz);
     } catch {
       setAsystentBlad("Brak połączenia z asystentem.");
     } finally {
       setAsystentLad(false);
+      setOdswiezLimit((n) => n + 1);
     }
   }, []);
 
@@ -592,12 +602,8 @@ export default function Wyszukiwarka({ zapytaniePoczatkowe }: { zapytaniePoczatk
       } else {
         setWynik(d.wynik);
         setZakladka(zakladkaPo);
-        // Omowienie startuje samo — uzytkownik pisze pytanie i dostaje wyniki
-        // wraz z komentarzem, zamiast klikac drugi przycisk po wynikach.
-        const razemTrafien =
-          d.wynik.przepisy.length + d.wynik.orzecznictwo.length +
-          d.wynik.komentarze.length + d.wynik.linie.length;
-        if (razemTrafien > 0) void zapytajAsystenta(d.wynik);
+        // Omówienie AI nie startuje samo: zużywa zapytanie z limitu konta, więc uruchamia je
+        // przycisk nad wynikami. Samo wyszukiwanie w bazie jest bez limitu.
       }
     } catch {
       if (bieg === biegRef.current) {
@@ -607,7 +613,7 @@ export default function Wyszukiwarka({ zapytaniePoczatkowe }: { zapytaniePoczatk
     } finally {
       if (bieg === biegRef.current) setLadowanie(false);
     }
-  }, [zapytajAsystenta]);
+  }, []);
 
   const szukaj = useCallback(async (q: string, zakladkaPo: Zakladka = "wszystko") => {
     const czyste = q.trim();
@@ -639,15 +645,18 @@ export default function Wyszukiwarka({ zapytaniePoczatkowe }: { zapytaniePoczatk
     function powrot() {
       const q = new URLSearchParams(window.location.search).get("q") || "";
       setWysylane(q);
-      setZarodek(q);
-      if (q.trim().length < 3) { setWynik(null); setBlad(""); }
+      setFraza(q);
+      if (q.trim().length >= 3) void szukaj(q);
+      else { setWynik(null); setBlad(""); }
     }
     window.addEventListener("popstate", powrot);
     return () => window.removeEventListener("popstate", powrot);
   }, [szukaj]);
 
   const zapiszAdres = useCallback((q: string) => {
-    const adres = q ? `/przepisy/szukaj?q=${encodeURIComponent(q)}` : "/przepisy/szukaj";
+    // Ścieżka bieżącej strony: wyszukiwarka działa też w panelu konta (/panel/baza-lex).
+    const sciezka = window.location.pathname;
+    const adres = q ? `${sciezka}?q=${encodeURIComponent(q)}` : sciezka;
     if (window.location.pathname + window.location.search === adres) return;
     window.history.pushState({ q }, "", adres);
   }, []);
@@ -664,10 +673,10 @@ export default function Wyszukiwarka({ zapytaniePoczatkowe }: { zapytaniePoczatk
   const szukajOrzeczenDoPrzepisu = useCallback((p: PrzepisNaKarcie) => {
     const q = (p.cytat || p.oznaczenie || `art. ${p.numer} ${p.akt_skrot}`).trim();
     setWysylane(q);
+    setFraza(q);
     zapiszAdres(q);
-    setZakladka("orzecznictwo");
-    setZarodek(q);
-  }, [zapiszAdres]);
+    void szukaj(q, "orzecznictwo");
+  }, [zapiszAdres, szukaj]);
 
   const liczby = useMemo(() => ({
     przepisy: wynik?.przepisy.length ?? 0,
@@ -692,12 +701,56 @@ export default function Wyszukiwarka({ zapytaniePoczatkowe }: { zapytaniePoczatk
           w razie potrzeby dopytuje, prowadzi rundy i dopiero potem oddaje omówienie.
           Karty wyników poniżej są bez zmian — okno rozmowy podaje im ten sam
           kształt `WynikSzukania`, którego oczekują, więc etap E1 zostaje nietknięty. */}
-      <Rozmowa
-        key={zarodek}
-        zapytaniePoczatkowe={zarodek}
-        onWyniki={(w) => { setWynik(w); setBlad(""); }}
-        kolejnoscRepozytoriow={setKolejnoscRepo}
-      />
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <div role="tablist" aria-label="Tryb wyszukiwarki" className="inline-flex rounded-full border border-[var(--color-border-subtle)] p-1">
+          {([["baza", "Wyszukiwanie w bazie"], ["ai", "Asystent AI"]] as const).map(([id, etykieta]) => (
+            <button
+              key={id}
+              role="tab"
+              aria-selected={tryb === id}
+              onClick={() => setTryb(id)}
+              className={`px-4 py-1.5 rounded-full text-sm font-medium transition-colors ${tryb === id ? "bg-[var(--color-brand-primary)] text-white" : "text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]"}`}
+            >
+              {etykieta}
+            </button>
+          ))}
+        </div>
+        <LimitAi odswiez={odswiezLimit} />
+      </div>
+
+      {tryb === "ai" ? (
+        <>
+          <p className="text-sm text-[var(--color-text-muted)] mb-3">
+            Rozmowa z asystentem zużywa jedno zapytanie AI (z limitu planu, zapytań jednorazowych albo kredytów).
+            Odpowiedź na pytanie doprecyzowujące asystenta jest częścią tego samego zapytania.
+          </p>
+          <Rozmowa
+            key={zarodek}
+            zapytaniePoczatkowe={zarodek}
+            onWyniki={(w) => { setWynik(w); setBlad(""); setOdswiezLimit((n) => n + 1); }}
+            kolejnoscRepozytoriow={setKolejnoscRepo}
+          />
+        </>
+      ) : (
+        <form onSubmit={wyslij} role="search" className="mb-8 flex gap-2">
+          <label htmlFor="fraza-bazy" className="sr-only">Szukaj w bazie Danaco LEX</label>
+          <input
+            id="fraza-bazy"
+            ref={poleRef}
+            value={fraza}
+            onChange={(e) => setFraza(e.target.value)}
+            placeholder="Np. zasiedzenie nieruchomości, art. 415 KC, II CSK 123/20"
+            maxLength={300}
+            className="flex-1 min-w-0 rounded-[var(--radius-button)] border border-[var(--color-border-default)] bg-[var(--color-bg-surface)] px-4 py-3 text-sm"
+          />
+          <button
+            type="submit"
+            className="inline-flex items-center gap-2 rounded-[var(--radius-button)] bg-[var(--color-brand-primary)] px-5 py-3 text-sm font-semibold text-white"
+          >
+            <Search size={16} aria-hidden="true" /> Szukaj
+          </button>
+        </form>
+      )}
 
       {/* Przykłady — tylko przed pierwszym wyszukaniem */}
       {!wynik && !ladowanie && !blad && (
@@ -711,8 +764,10 @@ export default function Wyszukiwarka({ zapytaniePoczatkowe }: { zapytaniePoczatk
                 key={p}
                 onClick={() => {
                   setWysylane(p);
+                  setFraza(p);
                   zapiszAdres(p);
-                  setZarodek(p);
+                  if (tryb === "ai") setZarodek(p);
+                  else void szukaj(p);
                 }}
                 className="px-3 py-1.5 rounded-full border border-[var(--color-border-subtle)] text-sm text-[var(--color-text-secondary)] hover:border-[var(--color-brand-primary)] hover:text-[var(--color-brand-primary)] transition-colors"
               >
@@ -743,12 +798,12 @@ export default function Wyszukiwarka({ zapytaniePoczatkowe }: { zapytaniePoczatk
               <Loader2 size={16} className="animate-spin" /> Czytam wyniki i przygotowuję omówienie…
             </p>
           )}
-          {!asystent && !asystentLad && asystentBlad && (
+          {!asystent && !asystentLad && !asystentLimit && (
             <button
               onClick={() => void zapytajAsystenta(wynik)}
               className="inline-flex items-center gap-2 px-4 py-2 rounded-[var(--radius-button)] border border-[var(--color-brand-primary)]/40 text-sm font-medium text-[var(--color-brand-primary)] hover:bg-[var(--color-brand-primary)]/[0.06] transition-colors"
             >
-              <Wand2 size={15} aria-hidden="true" /> Spróbuj ponownie
+              <Wand2 size={15} aria-hidden="true" /> {asystentBlad ? "Spróbuj ponownie" : "Omów wyniki z asystentem AI (1 zapytanie)"}
             </button>
           )}
           {asystent && (
@@ -760,7 +815,12 @@ export default function Wyszukiwarka({ zapytaniePoczatkowe }: { zapytaniePoczatk
               </div>
             </div>
           )}
-          {asystentBlad && <p role="alert" className="text-sm text-[var(--color-error)]">{asystentBlad}</p>}
+          {asystentBlad && (
+            <p role="alert" className="text-sm text-[var(--color-error)] mt-2">
+              {asystentBlad}
+              {asystentLimit && <> <Link href="/panel/plan" className="underline font-medium">Plany i kredyty</Link></>}
+            </p>
+          )}
         </div>
       )}
 

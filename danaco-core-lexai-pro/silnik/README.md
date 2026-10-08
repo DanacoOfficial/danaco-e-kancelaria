@@ -69,6 +69,13 @@ oraz w pakiecie bez pisma projekt pisma tworzony tylko dlatego, że `audit.py` w
   podłączenia wracają kontraktem (`zla_odpowiedz_przedsionka`) albo wyłączają podłączenie.
 - Bieg CLI: wątki czytające zamykają potoki `stdout` i `stderr` po zakończeniu procesu (bez wycieku deskryptorów).
 
+## Wydanie 1.1.3 (09.10.2026)
+- Sygnatury spoza bazy LEX tylko jako ostrzeżenie; pismo przez generator PDF bez szablonów DOCX.
+- Pełne debugowanie: zlecenie spoza kontraktu nie zostawia sprawy „w toku”; pismo z `draft.json` bez sygnatury
+  i bez nazw stron spoza materiału klienta (luka do uzupełnienia danymi klienta).
+- Izolacja agentów: każdy agent ładuje wyłącznie własny zestaw z `../agenci/<agent>/` (prompt, ustawienia),
+  bez zarządzanej konfiguracji serwera; kontrola `proba_kontekstu.py`.
+
 ## Pakiety i dodatki (od 07.10.2026, etap 3b)
 `silnik/pakiety.py` — zakres wyniku każdego pakietu i dodatku z oferty (cennik, kreator, „Jak to działa”):
 elementy obowiązkowe (warstwy, pismo, mapa sprawy 21 sekcji, karta kontrolna), moduły wtyczki

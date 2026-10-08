@@ -160,7 +160,7 @@ Obowiązuje od: 09.10.2026 r.
    - d) Operator przekazał wymagane potwierdzenie.
 3. W przypadku skutecznego odstąpienia od Umowy przez uprawnionego Użytkownika, strony rozliczają się zgodnie z obowiązującymi przepisami prawa.
 4. Prawo odstąpienia od Umowy o Abonament, pakiet LexArena i Analizę VIP, jego wygaśnięcie oraz obowiązek zapłaty za świadczenia spełnione do chwili odstąpienia określa § 11 ust. 6–9 Regulaminu.
-5. Postanowień niniejszego paragrafu nie stosuje się do Użytkownika zawierającego Umowę o abonament B2B, który nie jest Konsumentem ani Przedsiębiorcą na prawach konsumenta.
+5. Postanowień niniejszego paragrafu nie stosuje się do Użytkownika zawierającego Umowę o pakiet Kredytów B2B, który nie jest Konsumentem ani Przedsiębiorcą na prawach konsumenta.
 
 ## § 12. Reklamacje
 

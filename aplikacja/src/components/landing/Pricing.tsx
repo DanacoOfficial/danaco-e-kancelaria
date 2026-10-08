@@ -10,7 +10,7 @@ const BASE_PRICE = PAKIET_KARTY.price;
 const hiddenPackages = [
   { name: "Konsultacja ekspercka", hint: "Premium · 1 000 zł · pisemna odpowiedź eksperta w 24h" },
   { name: "Pakiet rodzinny", hint: "Nieograniczona liczba spraw w miesiącu" },
-  { name: "Abonament kancelarii", hint: "Dla prawników i kancelarii B2B" },
+  { name: "Kredyty dla kancelarii", hint: "Pakiety kredytów B2B na analizy i pisma" },
 ];
 
 export default function Pricing() {

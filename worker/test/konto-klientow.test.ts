@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { PRODUKTY, bruttoZNetto, produkt } from "../src/lib/produkty";
-import { koniecTygodnia, poczatekTygodnia } from "../src/lib/plan-konta";
+import { koniecTygodnia, kosztZapytania, poczatekTygodnia } from "../src/lib/plan-konta";
+import { kredytyCzynnosci } from "../src/lib/przelicznik";
+import { zakonczNiepowodzeniem } from "../src/routes/analyze";
 import { OKRESY_DNI, uruchomRetencje } from "../src/lib/retencja";
 import { atrapaFetch, bazaD1, dodajSprawe, SEKRET_WORKERA, srodowisko, type BazaTestowa } from "./atrapy";
 import { sesja, webhook, wiersz, wiersze, wywolaj, zdarzenie, ZGODY } from "./sprzedaz";
@@ -69,8 +71,8 @@ async function stan(s: Swiat, cookie: string) {
   };
 }
 
-async function kup(s: Swiat, cookie: string, produktId: string) {
-  const odp = await jsonPost(s, "/produkty/zamow", { produkt: produktId, email: "inny@example.com", zgody: ZGODY }, { Cookie: cookie });
+async function kup(s: Swiat, cookie: string, produktId: string, dane: Record<string, unknown> = {}) {
+  const odp = await jsonPost(s, "/produkty/zamow", { produkt: produktId, email: "inny@example.com", zgody: ZGODY, dane }, { Cookie: cookie });
   const tresc = await odp.json() as { zamowienieId: string; kwotaGr: number; token: string };
   const p = produkt(produktId)!;
   const zd = sesja(tresc.zamowienieId, produktId, {
@@ -173,7 +175,7 @@ describe("Zakup planu konta i kredytów", () => {
     expect(st.plan.abonament?.okresMiesiecy).toBe(1);
     expect(wiersz<{ limit_miesieczny: number; plan_analizy: string }>(s.db, "SELECT limit_miesieczny, plan_analizy FROM abonamenty"))
       .toEqual({ limit_miesieczny: 0, plan_analizy: "brak" });
-    expect(await (await zadanie(s, "/abonament", { headers: { Cookie: cookie } })).json()).toEqual({ abonament: null });
+    expect(await (await zadanie(s, "/abonament", { headers: { Cookie: cookie } })).json()).toEqual({ abonament: null, b2b: null });
     const analiza = await jsonPost(s, "/abonament/analiza", { kategoria: "windykacja", opis: "Opis sprawy dłuższy niż dwadzieścia znaków." }, { Cookie: cookie });
     expect(analiza.status).toBe(401);
   });
@@ -194,9 +196,9 @@ describe("Zakup planu konta i kredytów", () => {
     await kup(s, cookie, "konto-kancelaria");
     const drugi = await jsonPost(s, "/produkty/zamow", { produkt: "konto-premium", zgody: ZGODY }, { Cookie: cookie });
     expect(drugi.status).toBe(409);
-    s.db.surowa.prepare("INSERT INTO produkty_ceny (produkt_id, cena_gr, waluta, ustawiono_at) VALUES ('b2b-starter', 4900, 'eur', ?)").run(Date.now());
-    const b2b = await jsonPost(s, "/produkty/zamow", { produkt: "b2b-starter", email: "kancelaria@example.com", zgody: ZGODY, dane: { firma: "Kancelaria" } });
-    expect(b2b.status).toBe(200);
+    s.db.surowa.prepare("INSERT INTO produkty_ceny (produkt_id, cena_gr, waluta, ustawiono_at) VALUES ('pakiet-rodzinny', 4900, 'eur', ?)").run(Date.now());
+    const analizy = await jsonPost(s, "/produkty/zamow", { produkt: "pakiet-rodzinny", email: "kancelaria@example.com", zgody: ZGODY });
+    expect(analizy.status).toBe(200);
     expect(wiersze(s.db, "SELECT email FROM abonament_rezerwacje ORDER BY email")).toEqual([
       { email: "kancelaria@example.com" }, { email: "konto:kancelaria@example.com" },
     ]);
@@ -271,6 +273,152 @@ describe("Zużycie zapytań wyszukiwarki AI", () => {
     expect(udane).toBeLessThan(8);
     const saldo = wiersz<{ s: number }>(s.db, "SELECT SUM(zmiana) AS s FROM kredyty_ruchy WHERE user_id = ? AND saldo = 'kredyty'", id).s;
     expect(saldo).toBeGreaterThanOrEqual(0);
+  });
+});
+
+// ─── Cennik B2B kredytowy: pakiety, analizy na kredyty, klucze API ──────
+
+describe("Cennik B2B kredytowy", () => {
+  const FIRMA = { firma: "Kancelaria Test" };
+  const SPRAWA = { kategoria: "windykacja", opis: "Pozwany nie zapłacił faktury, sąd wydał nakaz zapłaty, chcemy wnieść sprzeciw." };
+  const zCookie = (cookie: string) => ({ Cookie: cookie });
+  const saldoKonta = (s: Swiat, userId: string) =>
+    wiersz<{ s: number }>(s.db, "SELECT COALESCE(SUM(zmiana), 0) AS s FROM kredyty_ruchy WHERE user_id = ? AND saldo = 'kredyty'", userId).s;
+
+  async function kontoB2B(s: Swiat, pakiet = "b2b-starter") {
+    const konto = await zalozKonto(s, "kancelaria@example.com");
+    const { potwierdzenie } = await kup(s, konto.cookie, pakiet, FIRMA);
+    expect(potwierdzenie.status).toBe(200);
+    return konto;
+  }
+
+  it("pakiety B2B to jednorazowe pakiety kredytów w EUR netto, bez limitu analiz i bez obietnic funkcji, których nie ma", () => {
+    expect(PRODUKTY["b2b-starter"]).toMatchObject({ grupa: "b2b", rodzaj: "jednorazowy", cenaNettoGr: 30_000, cenaGr: 36_900, waluta: "eur", kredyty: { saldo: "kredyty", ilosc: 5_000 }, wymagaKonta: true });
+    expect(PRODUKTY["b2b-professional"]).toMatchObject({ cenaNettoGr: 137_500, kredyty: { saldo: "kredyty", ilosc: 25_000 } });
+    expect(PRODUKTY["b2b-enterprise"]).toMatchObject({ cenaNettoGr: 450_000, kredyty: { saldo: "kredyty", ilosc: 100_000 } });
+    for (const id of ["b2b-starter", "b2b-professional", "b2b-enterprise"]) {
+      const p = PRODUKTY[id];
+      expect(p.abonament).toBeUndefined();
+      expect(p.obsluga).toBeUndefined();
+      expect(p.zakres.join(" ")).not.toMatch(/7-warstw|własny model|fine-tuning|on-premise|white-label|SLA|analiz miesięcznie|nielimitowane/i);
+    }
+    const cenaKredytu = (id: string) => PRODUKTY[id].cenaNettoGr! / PRODUKTY[id].kredyty!.ilosc;
+    expect(cenaKredytu("b2b-starter")).toBeGreaterThan(cenaKredytu("b2b-professional"));
+    expect(cenaKredytu("b2b-professional")).toBeGreaterThan(cenaKredytu("b2b-enterprise"));
+  });
+
+  it("przelicznik: na koncie B2B rozmowa kosztuje więcej niż omówienie wyników, na koncie prywatnym tyle samo (25)", () => {
+    expect(kredytyCzynnosci("zapytanie")).toBe(25);
+    expect(kredytyCzynnosci("rozmowa", "b2b")).toBeGreaterThan(kredytyCzynnosci("zapytanie", "b2b"));
+    expect(kredytyCzynnosci("rozmowa", "prywatne")).toBe(25);
+    expect(kredytyCzynnosci("pismo")).toBeGreaterThan(kredytyCzynnosci("analiza"));
+    expect(kredytyCzynnosci("analiza-kompleksowa")).toBeGreaterThan(kredytyCzynnosci("pismo"));
+    expect(kosztZapytania("kredyty", "rozmowa-doprecyzowanie", "b2b")).toBe(kredytyCzynnosci("rozmowa", "b2b"));
+    expect(kosztZapytania("kredyty", "rozmowa")).toBe(25);
+    expect(kosztZapytania("kredyty", "asystent", "b2b")).toBe(kredytyCzynnosci("zapytanie"));
+    expect(kosztZapytania("zapytania", "rozmowa", "b2b")).toBe(1);
+  });
+
+  it("konto prywatne: rozmowa opłacana kredytami kosztuje 25 kredytów", async () => {
+    const s = swiat();
+    const { id, cookie } = await zalozKonto(s);
+    await kup(s, cookie, "kredyty-100");
+    const odp = await jsonPost(s, "/internal/lex-ai/zuzyj", { trasa: "rozmowa" }, { Cookie: cookie, "X-Worker-Secret": SEKRET_WORKERA });
+    expect((await odp.json() as { zrodlo: string }).zrodlo).toBe("kredyty");
+    expect(saldoKonta(s, id)).toBe(75);
+  });
+
+  it("zakup pakietu wymaga konta i nazwy firmy; opłacony dopisuje kredyty, panel pokazuje saldo bez przelicznika", async () => {
+    const s = swiat();
+    const bezKonta = await jsonPost(s, "/produkty/zamow", { produkt: "b2b-starter", email: "kancelaria@example.com", zgody: ZGODY, dane: FIRMA });
+    expect(bezKonta.status).toBe(401);
+    const { id, cookie } = await zalozKonto(s, "kancelaria@example.com");
+    const bezFirmy = await jsonPost(s, "/produkty/zamow", { produkt: "b2b-starter", zgody: ZGODY, dane: {} }, zCookie(cookie));
+    expect(bezFirmy.status).toBe(400);
+    const { potwierdzenie } = await kup(s, cookie, "b2b-starter", FIRMA);
+    expect(potwierdzenie.status).toBe(200);
+    expect(saldoKonta(s, id)).toBe(5_000);
+    expect(wiersz<{ n: number }>(s.db, "SELECT COUNT(*) AS n FROM abonamenty").n).toBe(0);
+    const tekst = await (await zadanie(s, "/abonament", { headers: zCookie(cookie) })).text();
+    expect(JSON.parse(tekst)).toEqual({ abonament: null, b2b: { kredyty: 5_000, klucze: [], maksKluczy: 5 } });
+    expect(tekst).not.toMatch(/przelicznik|2500|2 500|kredytyCzynnosci/);
+  });
+
+  it("analiza na kredyty: obciążenie według zakresu, sprawa opłacona kredytami w pakiecie silnika, brak kredytów 402", async () => {
+    const s = swiat();
+    const { id, cookie } = await kontoB2B(s);
+    const odp = await jsonPost(s, "/abonament/analiza", { ...SPRAWA, zakres: "pismo" }, zCookie(cookie));
+    expect(odp.status).toBe(200);
+    const { caseId, kredyty } = await odp.json() as { caseId: string; kredyty: number };
+    expect(kredyty).toBe(5_000 - kredytyCzynnosci("pismo"));
+    expect(wiersz(s.db, "SELECT plan, platnosc, user_id, abonament_id FROM cases WHERE id = ?", caseId))
+      .toMatchObject({ plan: "pro", platnosc: "kredyty", user_id: id, abonament_id: null });
+    expect((await jsonPost(s, "/abonament/analiza", { ...SPRAWA, zakres: "zly" }, zCookie(cookie))).status).toBe(400);
+    const drugie = await jsonPost(s, "/abonament/analiza", { ...SPRAWA, zakres: "kompleksowa" }, zCookie(cookie));
+    expect(drugie.status).toBe(402);
+    expect(await drugie.json()).toMatchObject({ kod: "brak_kredytow", kredyty: 5_000 - kredytyCzynnosci("pismo") });
+    expect(saldoKonta(s, id)).toBe(5_000 - kredytyCzynnosci("pismo"));
+  });
+
+  it("konto bez pakietu B2B nie zleca analiz na kredyty, nawet z kredytami wyszukiwarki", async () => {
+    const s = swiat();
+    const { cookie } = await zalozKonto(s);
+    await kup(s, cookie, "kredyty-200");
+    expect((await jsonPost(s, "/abonament/analiza", SPRAWA, zCookie(cookie))).status).toBe(401);
+  });
+
+  it("analiza zakończona niepowodzeniem zwraca kredyty na konto raz", async () => {
+    const s = swiat();
+    const { id, cookie } = await kontoB2B(s);
+    const { caseId } = await (await jsonPost(s, "/abonament/analiza", SPRAWA, zCookie(cookie))).json() as { caseId: string };
+    expect(saldoKonta(s, id)).toBe(5_000 - kredytyCzynnosci("analiza"));
+    s.db.surowa.prepare("UPDATE cases SET status = 'analyzing' WHERE id = ?").run(caseId);
+    await zakonczNiepowodzeniem(caseId, s.env, "test");
+    await zakonczNiepowodzeniem(caseId, s.env, "test");
+    expect(saldoKonta(s, id)).toBe(5_000);
+    expect(wiersze(s.db, "SELECT powod FROM kredyty_ruchy WHERE zapytanie_id = ? ORDER BY powod", caseId)).toEqual([{ powod: "analiza" }, { powod: "zwrot_analizy" }]);
+  });
+
+  it("klucz API konta B2B: Bearer zleca analizę, odczytuje wynik i saldo; po unieważnieniu 401; limit pięciu kluczy", async () => {
+    const s = swiat();
+    const { cookie } = await kontoB2B(s);
+    const nowy = await (await jsonPost(s, "/abonament/klucz", { nazwa: "integracja" }, zCookie(cookie))).json() as { id: string; klucz: string };
+    expect(JSON.stringify(wiersze(s.db, "SELECT * FROM konto_klucze_api"))).not.toContain(nowy.klucz);
+    const bearer = { Authorization: `Bearer ${nowy.klucz}` };
+    expect(await (await zadanie(s, "/v1/limity", { headers: bearer })).json()).toEqual({ kredyty: 5_000 });
+    const utworzona = await jsonPost(s, "/v1/analizy", { ...SPRAWA, zakres: "analiza" }, bearer);
+    expect(utworzona.status).toBe(200);
+    const { caseId } = await utworzona.json() as { caseId: string };
+    expect((await zadanie(s, `/v1/analizy/${caseId}`, { headers: bearer })).status).toBe(200);
+    expect((await (await zadanie(s, "/v1/analizy", { headers: bearer })).json() as { analizy: unknown[] }).analizy).toHaveLength(1);
+    expect(await (await zadanie(s, "/v1/limity", { headers: bearer })).json()).toEqual({ kredyty: 5_000 - kredytyCzynnosci("analiza") });
+    expect((await jsonPost(s, "/abonament/klucz/uniewaznij", { id: nowy.id }, zCookie(cookie))).status).toBe(200);
+    expect((await zadanie(s, "/v1/limity", { headers: bearer })).status).toBe(401);
+    for (let i = 0; i < 5; i++) expect((await jsonPost(s, "/abonament/klucz", {}, zCookie(cookie))).status).toBe(200);
+    expect((await jsonPost(s, "/abonament/klucz", {}, zCookie(cookie))).status).toBe(409);
+  });
+
+  it("klucz API tylko dla konta z pakietem B2B; obcy i spoza wzorca odrzucane", async () => {
+    const s = swiat();
+    const { cookie } = await zalozKonto(s);
+    const odp = await jsonPost(s, "/abonament/klucz", {}, zCookie(cookie));
+    expect(odp.status).toBe(403);
+    expect((await odp.json() as { kod: string }).kod).toBe("bez_api");
+    expect((await zadanie(s, "/v1/limity", { headers: { Authorization: "Bearer cokolwiek" } })).status).toBe(401);
+    expect((await zadanie(s, "/v1/limity", { headers: { Authorization: `Bearer ek_live_${"a".repeat(40)}` } })).status).toBe(401);
+  });
+
+  it("wyszukiwarka AI na kredytach B2B: rozmowa zużywa więcej kredytów niż omówienie, zwrot oddaje faktyczne obciążenie", async () => {
+    const s = swiat();
+    const { id, cookie } = await kontoB2B(s);
+    const sekret = { Cookie: cookie, "X-Worker-Secret": SEKRET_WORKERA };
+    const rozmowa = await (await jsonPost(s, "/internal/lex-ai/zuzyj", { trasa: "rozmowa" }, sekret)).json() as { id: string; zrodlo: string };
+    expect(rozmowa.zrodlo).toBe("kredyty");
+    expect(saldoKonta(s, id)).toBe(5_000 - kredytyCzynnosci("rozmowa"));
+    await jsonPost(s, "/internal/lex-ai/zuzyj", { trasa: "asystent" }, sekret);
+    expect(saldoKonta(s, id)).toBe(5_000 - kredytyCzynnosci("rozmowa") - kredytyCzynnosci("zapytanie"));
+    expect(await (await jsonPost(s, "/internal/lex-ai/zwrot", { id: rozmowa.id }, sekret)).json()).toEqual({ ok: true });
+    expect(saldoKonta(s, id)).toBe(5_000 - kredytyCzynnosci("zapytanie"));
   });
 });
 

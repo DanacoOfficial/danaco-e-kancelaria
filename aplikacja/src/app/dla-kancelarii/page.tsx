@@ -15,11 +15,13 @@ import {
   Check,
 } from "lucide-react";
 import BreadcrumbJsonLd from "@/components/seo/BreadcrumbJsonLd";
+import { PAKIETY_B2B, opisCenyPakietuB2B } from "@/data/pakiety-b2b";
+import { adresStrefy } from "@/lib/strefa-klienta";
 
 export const metadata: Metadata = {
   title: "Dla kancelarii prawnych — Danaco Core",
   description:
-    "Danaco Core — silnik analizy prawnej AI dla kancelarii adwokackich i radcowskich. Integracja API, white-label, własny model. Analiza dokumentów w sekundach.",
+    "Danaco Core — silnik analizy prawnej AI dla kancelarii adwokackich i radcowskich. Analizy i pisma w panelu i przez REST API, rozliczane pakietami kredytów w EUR.",
   alternates: {
     canonical: "https://e-kancelaria.app/dla-kancelarii",
   },
@@ -27,7 +29,7 @@ export const metadata: Metadata = {
     images: [{ url: "https://e-kancelaria.app/og-image.png", width: 1200, height: 630 }],
     title: "Dla kancelarii prawnych",
     description:
-      "Silnik analizy prawnej AI dla profesjonalistów. Integracja API, white-label, przetwarzanie setek dokumentów dziennie.",
+      "Silnik analizy prawnej AI dla profesjonalistów. Panel kancelarii i REST API, pakiety kredytów bez abonamentu.",
     url: "https://e-kancelaria.app/dla-kancelarii",
     siteName: "e-kancelaria.app",
     locale: "pl_PL",
@@ -44,54 +46,27 @@ const features = [
   {
     icon: Code2,
     title: "Integracja API",
-    desc: "REST API z pełną dokumentacją. Wdrożenie w istniejący system kancelarii — bez zmiany workflow, bez szkoleń.",
+    desc: "REST API z kluczem konta: zlecenie analizy, stan i wynik, saldo kredytów. Klucze tworzysz i unieważniasz w panelu.",
   },
   {
     icon: Shield,
-    title: "White-label",
-    desc: "Twoje logo, Twoja domena, Twój system. Klient widzi markę kancelarii — nie platformy.",
+    title: "Rozliczenie kredytami",
+    desc: "Bez abonamentu i bez limitu analiz w miesiącu. Kupujesz pakiet kredytów, a każda analiza i każde pismo zużywa kredyty z salda konta.",
   },
   {
     icon: Layers,
-    title: "7-warstwowa diagnostyka",
-    desc: "Ten sam silnik co w e-kancelaria.app — analiza formalna, merytoryczna, orzecznicza, strategiczna i procesowa.",
+    title: "Baza prawa Danaco LEX",
+    desc: "Ten sam silnik co w e-kancelaria.app — analiza oparta na przepisach i orzecznictwie z bazy Danaco LEX, z odwołaniami do źródeł.",
   },
   {
     icon: BarChart3,
-    title: "Analityka i raporty",
-    desc: "Panel kancelarii z pełną historią analiz, statystykami i zarządzaniem sprawami.",
+    title: "Panel kancelarii",
+    desc: "Historia analiz zleconych na kredyty, saldo kredytów i klucze API w panelu konta.",
   },
   {
     icon: FileText,
     title: "Generowanie pism",
-    desc: "Automatyczne sprzeciwy, apelacje, odpowiedzi na pozew — z petitum, komparycją i uzasadnieniem w DOCX.",
-  },
-];
-
-const plans = [
-  {
-    name: "Starter",
-    produktId: "b2b-starter",
-    desc: "Do 50 analiz miesięcznie",
-    items: ["API access", "7-warstwowa diagnostyka", "Generowanie pism", "Wsparcie email"],
-    cta: "Zapytaj o wycenę",
-    highlight: false,
-  },
-  {
-    name: "Professional",
-    produktId: "b2b-professional",
-    desc: "Do 500 analiz miesięcznie",
-    items: ["Wszystko ze Starter", "White-label", "Priorytetowe wsparcie", "Dedykowany opiekun", "SLA 99.9%"],
-    cta: "Umów demo",
-    highlight: true,
-  },
-  {
-    name: "Enterprise",
-    produktId: "b2b-enterprise",
-    desc: "Nielimitowane analizy",
-    items: ["Wszystko z Professional", "Własny model (fine-tuning)", "On-premise opcja", "Integracja z systemem kancelarii", "Umowa NDA"],
-    cta: "Kontakt bezpośredni",
-    highlight: false,
+    desc: "Sprzeciwy, apelacje, odpowiedzi na pozew — z petitum, komparycją i uzasadnieniem, w PDF.",
   },
 ];
 
@@ -137,7 +112,7 @@ export default function DlaKancelariiPage() {
                 className="text-xl leading-relaxed mb-10 max-w-2xl"
                 style={{ color: "var(--color-text-light-secondary)" }}
               >
-                Ten sam silnik analizy prawnej co w e-kancelaria.app — dostępny przez API lub white-label dla kancelarii adwokackich i radcowskich. Setki dokumentów dziennie, własna marka, pełna kontrola.
+                Ten sam silnik analizy prawnej co w e-kancelaria.app — w panelu konta i przez REST API dla kancelarii adwokackich i radcowskich. Płacisz za wykonane analizy i pisma, z pakietu kredytów.
               </p>
 
               <div className="flex flex-wrap gap-4">
@@ -236,7 +211,7 @@ export default function DlaKancelariiPage() {
               <div className="flex items-center justify-center gap-3 mb-5">
                 <div className="w-8 h-px bg-[var(--color-brand-gold)]" />
                 <span className="text-sm font-semibold uppercase tracking-[0.12em] text-[var(--color-brand-gold)]">
-                  Plany B2B
+                  Pakiety kredytów B2B
                 </span>
                 <div className="w-8 h-px bg-[var(--color-brand-gold)]" />
               </div>
@@ -244,25 +219,25 @@ export default function DlaKancelariiPage() {
                 className="text-4xl md:text-5xl font-bold font-display mb-4"
                 style={{ fontFamily: "var(--font-display)", color: "var(--color-text-light)" }}
               >
-                Wybierz plan dla kancelarii
+                Wybierz pakiet kredytów
               </h2>
               <p style={{ color: "var(--color-text-light-secondary)" }}>
-                Wycena indywidualna — skontaktuj się z nami.
+                Ceny netto w EUR, płatność jednorazowa. Kredyty trafiają na konto kancelarii i nie odnawiają się automatycznie.
               </p>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-4xl mx-auto">
-              {plans.map((plan) => (
+              {PAKIETY_B2B.map((plan) => (
                 <div
-                  key={plan.name}
+                  key={plan.nazwa}
                   className="flex flex-col rounded-2xl border overflow-hidden transition-all duration-200 hover:-translate-y-1"
                   style={{
-                    background: plan.highlight ? "rgba(255,255,255,0.06)" : "rgba(255,255,255,0.03)",
-                    borderColor: plan.highlight ? "var(--color-brand-gold)" : "rgba(255,255,255,0.1)",
-                    boxShadow: plan.highlight ? "0 0 0 1px var(--color-brand-gold)" : undefined,
+                    background: plan.wyrozniony ? "rgba(255,255,255,0.06)" : "rgba(255,255,255,0.03)",
+                    borderColor: plan.wyrozniony ? "var(--color-brand-gold)" : "rgba(255,255,255,0.1)",
+                    boxShadow: plan.wyrozniony ? "0 0 0 1px var(--color-brand-gold)" : undefined,
                   }}
                 >
-                  {plan.highlight && (
+                  {plan.wyrozniony && (
                     <div className="h-1 w-full" style={{ background: "linear-gradient(90deg, var(--color-brand-primary), var(--color-brand-gold))" }} />
                   )}
                   <div className="p-6 flex flex-col flex-1">
@@ -270,32 +245,37 @@ export default function DlaKancelariiPage() {
                       className="text-xl font-bold mb-1"
                       style={{ fontFamily: "var(--font-display)", color: "var(--color-text-light)" }}
                     >
-                      {plan.name}
+                      {plan.nazwa}
                     </h3>
-                    <p className="text-sm mb-5" style={{ color: "var(--color-text-light-muted)" }}>
-                      {plan.desc}
+                    <p className="text-2xl font-bold mb-5" style={{ color: "var(--color-brand-gold)" }}>
+                      {opisCenyPakietuB2B(plan)}
                     </p>
                     <ul className="space-y-2.5 mb-8 flex-1">
-                      {plan.items.map((item) => (
+                      {plan.zakres.map((item) => (
                         <li key={item} className="flex items-center gap-2 text-sm" style={{ color: "var(--color-text-light-secondary)" }}>
                           <Check size={14} className="shrink-0" style={{ color: "var(--color-brand-primary)" }} />
                           {item}
                         </li>
                       ))}
                     </ul>
-                    <a
-                      href="mailto:kancelarie@e-kancelaria.app"
-                      className="inline-flex items-center justify-center gap-2 w-full py-3 rounded-[var(--radius-button)] text-sm font-semibold border transition-colors hover:bg-[var(--color-brand-primary)] hover:text-white hover:border-[var(--color-brand-primary)]"
-                      style={{
-                        borderColor: plan.highlight ? "var(--color-brand-gold)" : "rgba(255,255,255,0.15)",
-                        color: plan.highlight ? "var(--color-brand-gold)" : "var(--color-text-light-secondary)",
-                      }}
-                    >
-                      {plan.cta}
-                    </a>
-                    <div className="mt-3">
-                      <ZamowProdukt produktId={plan.produktId} etykieta="Wykup abonament" kontur pokazCene akcent="var(--color-brand-gold)" />
-                    </div>
+                    <ZamowProdukt
+                      produktId={plan.id}
+                      etykieta="Kup pakiet"
+                      kontur
+                      akcent="var(--color-brand-gold)"
+                      zamiast={
+                        <Link
+                          href={adresStrefy("/panel/plan#pakiety-b2b")}
+                          className="inline-flex items-center justify-center gap-2 w-full py-3 rounded-[var(--radius-button)] text-sm font-semibold border transition-colors hover:bg-[var(--color-brand-primary)] hover:text-white hover:border-[var(--color-brand-primary)]"
+                          style={{
+                            borderColor: plan.wyrozniony ? "var(--color-brand-gold)" : "rgba(255,255,255,0.15)",
+                            color: plan.wyrozniony ? "var(--color-brand-gold)" : "var(--color-text-light-secondary)",
+                          }}
+                        >
+                          Zaloguj się i kup pakiet
+                        </Link>
+                      }
+                    />
                   </div>
                 </div>
               ))}

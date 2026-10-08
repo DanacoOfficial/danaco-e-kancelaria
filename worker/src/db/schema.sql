@@ -457,7 +457,7 @@ CREATE TABLE IF NOT EXISTS kredyty_ruchy (
   user_id       TEXT NOT NULL,
   saldo         TEXT NOT NULL CHECK (saldo IN ('kredyty', 'zapytania')),
   zmiana        INTEGER NOT NULL,
-  powod         TEXT NOT NULL,                  -- zakup | zapytanie | zwrot_zapytania | zwrot_platnosci
+  powod         TEXT NOT NULL,                  -- zakup | zapytanie | zwrot_zapytania | zwrot_platnosci | analiza | zwrot_analizy
   zamowienie_id TEXT,
   zapytanie_id  TEXT,
   created_at    INTEGER NOT NULL
@@ -466,6 +466,23 @@ CREATE INDEX IF NOT EXISTS idx_kredyty_user ON kredyty_ruchy(user_id, saldo);
 CREATE UNIQUE INDEX IF NOT EXISTS idx_kredyty_zamowienie
   ON kredyty_ruchy(zamowienie_id, powod)
   WHERE zamowienie_id IS NOT NULL;
+-- Obciążenie i zwrot zapytania AI albo analizy na kredyty (powod analiza | zwrot_analizy, zapytanie_id = id sprawy).
+CREATE UNIQUE INDEX IF NOT EXISTS idx_kredyty_zapytanie
+  ON kredyty_ruchy(zapytanie_id, powod)
+  WHERE zapytanie_id IS NOT NULL;
+
+-- Klucze REST API konta z pakietem B2B (jawna wartość pokazywana raz, w bazie skrót SHA-256).
+CREATE TABLE IF NOT EXISTS konto_klucze_api (
+  id               TEXT PRIMARY KEY,
+  user_id          TEXT NOT NULL,
+  prefiks          TEXT NOT NULL,
+  skrot            TEXT NOT NULL UNIQUE,
+  nazwa            TEXT,
+  created_at       INTEGER NOT NULL,
+  uzyto_at         INTEGER,
+  uniewazniono_at  INTEGER
+);
+CREATE INDEX IF NOT EXISTS idx_konto_klucze_user ON konto_klucze_api(user_id);
 
 -- Plany konta przyznane przez Operatora: bez płatności i bez terminu; pierwszeństwo przed abonamentem
 -- (opis kolumn: src/db/migracje/2026-10-09-plany-przyznane.sql)

@@ -10,15 +10,15 @@ LEX, Legalis i podobne to bazy przepisów i orzecznictwa — narzędzia referenc
 
 ### Czym Danaco Core różni się od ChatGPT, Copilota i innych chatbotów AI?
 
-Chatbot odpowiada na pytania — generycznie, bez kontekstu sprawy, bez dostępu do akt. Danaco Core rozumuje nad konkretną sprawą: czyta dokumenty, identyfikuje problemy w 7 warstwach (od formalności po meritum), tworzy strategię i pisze pismo z powołaniem na aktualne orzecznictwo. To nie rozmowa z botem — to system który myśli nad aktami.
+Chatbot odpowiada na pytania — generycznie, bez kontekstu sprawy, bez dostępu do akt. Danaco Core rozumuje nad konkretną sprawą: czyta dokumenty, identyfikuje problemy od formalności po meritum, tworzy strategię i pisze pismo z powołaniem na aktualne orzecznictwo. To nie rozmowa z botem — to system który myśli nad aktami.
 
 ### Czym Danaco Core różni się od systemów kancelaryjnych (AMMS, Legalbox, Leon)?
 
-Systemy kancelaryjne zarządzają sprawami — rejestrują, pilnują terminów, generują faktury. Danaco Core robi to samo, ale dodaje warstwę AI: diagnostykę prawną 7 warstw, generowanie pism, wyszukiwanie relacyjne w aktach, wykrywanie sprzeczności. To nie jest CRM z nakładką — to środowisko pracy ze wbudowaną inteligencją.
+Systemy kancelaryjne zarządzają sprawami — rejestrują, pilnują terminów, generują faktury. Danaco Core robi to samo, ale dodaje warstwę AI: analizę prawną, generowanie pism, wyszukiwanie relacyjne w aktach, wykrywanie sprzeczności. To nie jest CRM z nakładką — to środowisko pracy ze wbudowaną inteligencją.
 
 ### Jakie moduły ma platforma?
 
-Sześć modułów tworzących cykl życia sprawy: LexCase (centrum zarządzania sprawą, oś czasu, rejestr dowodów), LexDiagnostics (diagnostyka prawna 7 warstw), LexDraft (studio pism procesowych z wbudowanym AI), LexBase (baza wiedzy prawnej Danaco LEX), LexQuery (wyszukiwarka relacyjna po aktach, wykrywanie sprzeczności) i LexFlow (terminarz, workflow, Hard Controller).
+Platforma obejmuje: analizę prawną sprawy, generowanie pism procesowych w PDF, bazę prawa Danaco LEX z wyszukiwarką AI i rozmową analityczną oraz panel konta kancelarii z saldem kredytów, historią analiz i dostępem przez REST API.
 
 ### Co to jest CRS — Case Reasoning System?
 

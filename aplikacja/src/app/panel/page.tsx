@@ -10,6 +10,7 @@ import UnsubscribeButton from "./UnsubscribeButton";
 import FormularzProfilu, { type DaneProfilu } from "./FormularzProfilu";
 import DaneKonta from "./DaneKonta";
 import AbonamentPanel, { type StanAbonamentu } from "./AbonamentPanel";
+import KontoB2BPanel, { type StanKontaB2B } from "./KontoB2BPanel";
 import { BASE_PLANS, PREMIUM_PLAN } from "@/data/plans";
 import { odczytKonta, odczytListy } from "./odczyt";
 import PanelNawigacja from "@/components/konto/PanelNawigacja";
@@ -128,7 +129,7 @@ export default async function PanelPage({ searchParams }: { searchParams?: Promi
     odczytKonta<MeResponse>(() => pobierz("/users/me", cookieHeader)),
     odczytListy<CasesResponse["cases"][number]>(() => pobierz("/users/me/cases", cookieHeader), "cases"),
     adresAdministratora(),
-    odczytKonta<{ abonament: StanAbonamentu | null }>(() => pobierz("/abonament", cookieHeader)),
+    odczytKonta<{ abonament: StanAbonamentu | null; b2b?: StanKontaB2B | null }>(() => pobierz("/abonament", cookieHeader)),
     zWorkera<StanKonta>("/konto/stan", cookieHeader),
     zWorkera<{ zamowienia: ZamowienieKonta[] }>("/konto/zamowienia", cookieHeader),
   ]);
@@ -138,6 +139,7 @@ export default async function PanelPage({ searchParams }: { searchParams?: Promi
   const user = konto.dane;
   const cases = sprawy.stan === "ok" ? sprawy.dane : [];
   const abonament = odczytAbonamentu.stan === "ok" ? odczytAbonamentu.dane.abonament : null;
+  const kontoB2B = odczytAbonamentu.stan === "ok" ? odczytAbonamentu.dane.b2b ?? null : null;
 
   return (
     <>
@@ -176,6 +178,7 @@ export default async function PanelPage({ searchParams }: { searchParams?: Promi
 
           {stanKonta && <PlanKontaKarta stan={stanKonta} />}
 
+          {kontoB2B && <KontoB2BPanel poczatkowy={kontoB2B} />}
           {abonament && <AbonamentPanel poczatkowy={abonament} />}
           {odczytAbonamentu.stan === "niedostepny" && (
             <Uwaga tresc="Nie udało się teraz odczytać stanu abonamentu. Odśwież stronę za chwilę — jeśli masz abonament, nic się z nim nie stało." />

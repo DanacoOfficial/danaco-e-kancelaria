@@ -130,7 +130,7 @@ export default function Footer() {
             <div className="flex items-center justify-between gap-6 p-8 rounded-2xl bg-gradient-to-r from-[var(--color-brand-gold)]/10 to-transparent border border-[var(--color-brand-gold)]/20">
               <div>
                 <p className="text-lg font-bold text-[var(--color-text-light)] mb-1">Prowadzisz kancelarię?</p>
-                <p className="text-sm text-[var(--color-text-light-muted)]">Poznaj Danaco Core — silnik analizy prawnej dla profesjonalistów. Integracja API, white-label, własny model.</p>
+                <p className="text-sm text-[var(--color-text-light-muted)]">Poznaj Danaco Core — silnik analizy prawnej dla profesjonalistów. Panel kancelarii, REST API i pakiety kredytów.</p>
               </div>
               <Link href="/dla-kancelarii" className="inline-flex items-center gap-2 px-6 py-3 rounded-[var(--radius-button)] bg-[var(--color-brand-gold-dark)] text-white font-semibold text-sm hover:bg-[var(--color-brand-gold-hover)] transition-colors whitespace-nowrap shrink-0">
                 Strefa prawnika <ArrowRight size={16} />

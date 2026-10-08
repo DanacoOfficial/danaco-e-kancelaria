@@ -297,19 +297,19 @@ Tak. W każdej chwili możesz wyeksportować akta spraw, dokumenty, pisma i dane
 
 ### Ile kosztuje Danaco Core?
 
-Subskrypcja miesięczna w EUR. Trzy plany różniące się liczbą użytkowników, aktywnych spraw i kredytów AI. Dokładny cennik — skontaktuj się z nami po aktualną ofertę, dopasujemy plan do wielkości Twojej praktyki.
+Rozliczenie jest kredytowe, bez abonamentu. Kupujesz pakiet kredytów AI: Starter (5 000 kredytów) za 300 € netto, Professional (25 000 kredytów) za 1 375 € netto albo Enterprise (100 000 kredytów) za 4 500 € netto. Większy pakiet to niższa cena kredytu.
 
 ### Co to są kredyty AI?
 
-Każda operacja modelu AI (diagnostyka, generowanie pisma, wyszukiwanie relacyjne) kosztuje określoną liczbę kredytów. Kredyty odejmowane atomowo przed startem operacji — nie można zejść poniżej zera. Plany subskrypcji różnią się pakietem kredytów. Gdy skończą się kredyty — możesz dokupić pakiet lub poczekać na nowy okres rozliczeniowy.
+Każda operacja modelu AI (analiza sprawy, analiza z pismem procesowym, analiza kompleksowa, zapytanie do wyszukiwarki AI bazy LEX) kosztuje określoną liczbę kredytów. Kredyty są odejmowane przed startem operacji — saldo nie może zejść poniżej zera. Gdy analiza się nie powiedzie, kredyty wracają na konto. Gdy skończą się kredyty, dokupujesz kolejny pakiet.
 
-### Czy mogę zmienić plan w trakcie subskrypcji?
+### Czy kredyty się odnawiają albo wygasają?
 
-Tak. Upgrade do wyższego planu jest możliwy w dowolnym momencie — z proporcjonalnym naliczeniem różnicy. Downgrade — od następnego okresu rozliczeniowego.
+Kredyty nie odnawiają się automatycznie i nie ma okresu rozliczeniowego. Pozostają na koncie do wykorzystania; przepadają z usunięciem konta.
 
 ### Czy jest umowa na czas określony?
 
-Nie. Subskrypcja jest miesięczna, bez zobowiązań długoterminowych. Możesz zrezygnować na koniec każdego miesiąca. Dane możesz wyeksportować w dowolnym momencie.
+Nie. Pakiet kredytów to zakup jednorazowy, bez zobowiązań długoterminowych i bez opłat cyklicznych. Dane możesz wyeksportować w dowolnym momencie.
 
 ### Jaka jest waluta rozliczeń?
 
@@ -346,33 +346,25 @@ e-Kancelaria to produkt B2C — jednorazowa analiza prawna dla osób z problemem
 
   "faq-b2b-diagnostyka": `# FAQ — Diagnostyka i AI
 
-### Czym jest diagnostyka 7 warstw?
-
-To automatyczna analiza sprawy w siedmiu warstwach — od kwestii formalnych (doręczenia, skład sądu, właściwość, terminy) po meritum (podstawy zaskarżenia, argumenty, orzecznictwo). System nie zakłada co jest ważne — sprawdza wszystko. Zaczyna od rzeczy, które większość prawników pomija z rutyny. Tam bywają ukryte argumenty, które zmieniają wynik.
-
 ### Na jakim modelu AI opiera się platforma?
 
 Analizy wykonuje model językowy Claude (Anthropic), uruchamiany na serwerze Danaco i korzystający z własnej bazy przepisów i orzecznictwa Danaco LEX. Danaco nie trenuje własnego modelu językowego. Zasady przetwarzania danych przez dostawcę modelu opisuje Polityka prywatności oraz umowa powierzenia przetwarzania danych.
 
 ### Czy mogę zaufać wynikom AI?
 
-Model generuje wyniki z powołaniem na konkretne przepisy i sygnatury orzeczeń — możesz je zweryfikować. System podaje siłę argumentu (wysoka/średnia/niska) i wskazuje na czym się opiera. Hard Controller (7 bramek jakości) nie pozwala na wygenerowanie pisma bez przejścia pełnej diagnostyki. Ostateczna decyzja zawsze należy do prawnika — AI dostarcza materiał do oceny.
+Model generuje wyniki z powołaniem na konkretne przepisy i sygnatury orzeczeń — możesz je zweryfikować. System podaje siłę argumentu (wysoka/średnia/niska) i wskazuje na czym się opiera. Ostateczna decyzja zawsze należy do prawnika — AI dostarcza materiał do oceny.
 
 ### Czy AI może się pomylić?
 
-Tak — jak każde narzędzie i jak każdy prawnik. Dlatego system jest zaprojektowany tak, żeby pomyłka była wykrywalna: podaje źródła, pokazuje rozumowanie, linkuje do orzecznictwa. Hard Controller wymaga zatwierdzenia strategii procesowej przez prawnika zanim powstanie pismo. AI nie działa autonomicznie — współpracuje z prawnikiem.
-
-### Co to jest Hard Controller?
-
-Siedem bramek jakości (CP-0 do CP-6) wbudowanych w platformę. Blokują przejście do kolejnego etapu pracy nad sprawą gdy poprzedni jest niekompletny. CP-0: sprawa zarejestrowana z dokumentem. CP-3: diagnostyka zakończona. CP-5: rygory formalne pisma spełnione. CP-6: pismo gotowe do złożenia. Bramki są niepomijalne — żaden element interfejsu ich nie obchodzi. To odpowiednik checklisty pilota przed startem.
+Tak — jak każde narzędzie i jak każdy prawnik. Dlatego system jest zaprojektowany tak, żeby pomyłka była wykrywalna: podaje źródła, pokazuje rozumowanie, linkuje do orzecznictwa. AI nie działa autonomicznie — współpracuje z prawnikiem.
 
 ### Czy diagnostyka działa na każdym typie sprawy?
 
-Diagnostyka 7 warstw działa na sprawach cywilnych, karnych, administracyjnych, gospodarczych i pracowniczych. Warstwy formalne (doręczenia, terminy, skład) są uniwersalne. Warstwy merytoryczne dostosowują się do kategorii sprawy.
+Analiza działa na sprawach cywilnych, karnych, administracyjnych, gospodarczych i pracowniczych. Kwestie formalne (doręczenia, terminy, skład) są uniwersalne, a ocena merytoryczna dostosowuje się do kategorii sprawy.
 
 ### Jak szybko działa diagnostyka?
 
-Diagnostyka pełnej sprawy (7 warstw) trwa od kilku do kilkunastu minut, zależnie od objętości akt. Wyniki pojawiają się na bieżąco — warstwa po warstwie, w czasie rzeczywistym. Nie musisz czekać na koniec diagnostyki żeby zobaczyć pierwsze ustalenia.
+Analiza pełnej sprawy trwa od kilku do kilkunastu minut, zależnie od objętości akt. Wynik pojawia się w panelu po zakończeniu analizy, a wiadomość e-mail informuje o jego gotowości.
 
 ### Czy mogę uruchomić diagnostykę ponownie?
 
@@ -433,9 +425,6 @@ Migracja danych z istniejących systemów jest wspierana. Zakres i sposób impor
 
 Nie. Danaco Core to aplikacja webowa wymagająca połączenia z internetem. Diagnostyka, orzecznictwo i AI działają po stronie serwera. Edytor ma autosave co 30 sekund — jeśli stracisz połączenie na chwilę, nie stracisz pracy.
 
-### Jak działa wyszukiwarka relacyjna (LexQuery)?
-
-LexQuery przeszukuje akta sprawy nie po słowach kluczowych, ale po relacjach między dokumentami. Wykrywa sprzeczności (dokument A mówi X, dokument B mówi Y), powtórzenia, niespójności dat, osoby pojawiające się w różnych kontekstach. Rzeczy, których nie widać czytając każdy dokument osobno. Dla prawnika to jak mieć asystenta, który przeczytał akta 5 razy i porównał każdy szczegół.
 `,
 
   "faq-b2b-paragraf": `# FAQ — Pan Paragraf
@@ -454,7 +443,7 @@ Cztery. Krytyczny — gdy jest pilnie, zagrożony termin, sprzeczność w aktach
 
 ### Czy mogę wyłączyć Pana Paragrafu?
 
-Możesz wyciszyć poszczególne formy obecności — np. wyłączyć toasty na czas intensywnego pisania. Nie możesz wyłączyć go całkowicie, bo jest integralną częścią systemu kontroli jakości (Hard Controller). Baner kontekstowy jest zawsze widoczny, ale nieprzerywający — jak pasek statusu.
+Możesz wyciszyć poszczególne formy obecności — np. wyłączyć toasty na czas intensywnego pisania. Nie możesz wyłączyć go całkowicie, bo jest integralną częścią interfejsu platformy. Baner kontekstowy jest zawsze widoczny, ale nieprzerywający — jak pasek statusu.
 
 ### Dlaczego mówi w pierwszej osobie?
 
@@ -474,7 +463,7 @@ Milczy. Pan Paragraf nie komentuje oczywistości i nie generuje komunikatów dla
 
 ### Czy Pan Paragraf może pisać za mnie pisma?
 
-Pan Paragraf generuje szkic pisma na podstawie diagnostyki i strategii — w module LexDraft. Ale nie pisze „za prawnika”. Tworzy pierwszą wersję, którą prawnik przegląda, edytuje, uzupełnia. W trakcie edycji sugeruje orzecznictwo, sygnalizuje braki, wykrywa sprzeczności z diagnostyką. Praca jest wspólna — prawnik decyduje, system wspiera.
+Pan Paragraf generuje szkic pisma na podstawie diagnostyki i strategii. Ale nie pisze „za prawnika”. Tworzy pierwszą wersję, którą prawnik przegląda, edytuje, uzupełnia. W trakcie edycji sugeruje orzecznictwo, sygnalizuje braki, wykrywa sprzeczności z diagnostyką. Praca jest wspólna — prawnik decyduje, system wspiera.
 
 ### Czy Pan Paragraf działa też poza platformą (email, telefon)?
 
@@ -497,15 +486,15 @@ LEX, Legalis i podobne to bazy przepisów i orzecznictwa — narzędzia referenc
 
 ### Czym Danaco Core różni się od ChatGPT, Copilota i innych chatbotów AI?
 
-Chatbot odpowiada na pytania — generycznie, bez kontekstu sprawy, bez dostępu do akt. Danaco Core rozumuje nad konkretną sprawą: czyta dokumenty, identyfikuje problemy w 7 warstwach (od formalności po meritum), tworzy strategię i pisze pismo z powołaniem na aktualne orzecznictwo. To nie rozmowa z botem — to system który myśli nad aktami.
+Chatbot odpowiada na pytania — generycznie, bez kontekstu sprawy, bez dostępu do akt. Danaco Core rozumuje nad konkretną sprawą: czyta dokumenty, identyfikuje problemy od formalności po meritum, tworzy strategię i pisze pismo z powołaniem na aktualne orzecznictwo. To nie rozmowa z botem — to system który myśli nad aktami.
 
 ### Czym Danaco Core różni się od systemów kancelaryjnych (AMMS, Legalbox, Leon)?
 
-Systemy kancelaryjne zarządzają sprawami — rejestrują, pilnują terminów, generują faktury. Danaco Core robi to samo, ale dodaje warstwę AI: diagnostykę prawną 7 warstw, generowanie pism, wyszukiwanie relacyjne w aktach, wykrywanie sprzeczności. To nie jest CRM z nakładką — to środowisko pracy ze wbudowaną inteligencją.
+Systemy kancelaryjne zarządzają sprawami — rejestrują, pilnują terminów, generują faktury. Danaco Core robi to samo, ale dodaje warstwę AI: analizę prawną, generowanie pism, wyszukiwanie relacyjne w aktach, wykrywanie sprzeczności. To nie jest CRM z nakładką — to środowisko pracy ze wbudowaną inteligencją.
 
 ### Jakie moduły ma platforma?
 
-Sześć modułów tworzących cykl życia sprawy: LexCase (centrum zarządzania sprawą, oś czasu, rejestr dowodów), LexDiagnostics (diagnostyka prawna 7 warstw), LexDraft (studio pism procesowych z wbudowanym AI), LexBase (baza wiedzy prawnej Danaco LEX), LexQuery (wyszukiwarka relacyjna po aktach, wykrywanie sprzeczności) i LexFlow (terminarz, workflow, Hard Controller).
+Platforma obejmuje: analizę prawną sprawy, generowanie pism procesowych w PDF, bazę prawa Danaco LEX z wyszukiwarką AI i rozmową analityczną oraz panel konta kancelarii z saldem kredytów, historią analiz i dostępem przez REST API.
 
 ### Co to jest CRS — Case Reasoning System?
 
@@ -1521,7 +1510,7 @@ Obowiązuje od: 09.10.2026 r.
    - d) Operator przekazał wymagane potwierdzenie.
 3. W przypadku skutecznego odstąpienia od Umowy przez uprawnionego Użytkownika, strony rozliczają się zgodnie z obowiązującymi przepisami prawa.
 4. Prawo odstąpienia od Umowy o Abonament, pakiet LexArena i Analizę VIP, jego wygaśnięcie oraz obowiązek zapłaty za świadczenia spełnione do chwili odstąpienia określa § 11 ust. 6–9 Regulaminu.
-5. Postanowień niniejszego paragrafu nie stosuje się do Użytkownika zawierającego Umowę o abonament B2B, który nie jest Konsumentem ani Przedsiębiorcą na prawach konsumenta.
+5. Postanowień niniejszego paragrafu nie stosuje się do Użytkownika zawierającego Umowę o pakiet Kredytów B2B, który nie jest Konsumentem ani Przedsiębiorcą na prawach konsumenta.
 
 ## § 12. Reklamacje
 
@@ -2173,18 +2162,18 @@ Obowiązuje od: 23.10.2026 r.
    - l) „Dokument” — plik przesłany przez Użytkownika w ramach zgłoszenia sprawy, w formacie akceptowanym przez Platformę;
    - m) „Materiały” — wszelkie dokumenty, pliki, opisy, informacje, dane i oświadczenia przekazane przez Użytkownika w związku z Zamówieniem;
    - n) „Wynik” — końcowy rezultat Usługi udostępniany Użytkownikowi jako Treść cyfrowa;
-   - o) „Produkt” — świadczenie oferowane za pośrednictwem Platformy poza formularzem zgłoszenia sprawy i zamawiane w formularzu zamówienia produktu, tj. Abonament, pakiet LexArena, Analiza VIP, Plan konta, pakiet Kredytów AI albo Zapytanie jednorazowe;
-   - p) „Abonament” — Umowa zawierana na czas nieoznaczony, której przedmiotem jest korzystanie z funkcji Platformy w ramach jednego z planów: Starter, Professional albo Enterprise (dalej łącznie: „abonamenty B2B”) albo Pakietu rodzinnego, rozliczana w Okresach rozliczeniowych;
+   - o) „Produkt” — świadczenie oferowane za pośrednictwem Platformy poza formularzem zgłoszenia sprawy i zamawiane w formularzu zamówienia produktu, tj. Abonament, pakiet Kredytów B2B, pakiet LexArena, Analiza VIP, Plan konta, pakiet Kredytów AI albo Zapytanie jednorazowe;
+   - p) „Abonament” — Umowa zawierana na czas nieoznaczony, której przedmiotem jest korzystanie z funkcji Platformy w ramach Pakietu rodzinnego, rozliczana w Okresach rozliczeniowych;
    - q) „Okres rozliczeniowy” — okres jednego miesiąca, liczony od dnia zawarcia Umowy o Abonament albo o Plan konta, a następnie od odpowiadającego mu dnia każdego kolejnego miesiąca; jeżeli w danym miesiącu takiego dnia nie ma, okres kończy się ostatniego dnia tego miesiąca; w przypadku Konta Podstawowego Okresem rozliczeniowym jest jeden rok, liczony od dnia zawarcia Umowy;
    - r) „LexArena” — symulator rozprawy udostępniany na Platformie, w którym Użytkownik udziela pisemnych odpowiedzi na pytania i zarzuty generowane przez system sztucznej inteligencji w rolach sędziego i pełnomocnika strony przeciwnej, oferowany w pakietach LexArena Solo, LexArena Live i LexArena Premium;
    - s) „Analiza VIP” — Usługa polegająca na sporządzeniu indywidualnej analizy sprawy złożonej lub o wysokiej stawce, zamawiana w formularzu zamówienia produktu;
-   - t) „API” — interfejs programistyczny Platformy, umożliwiający zakładanie analiz w ramach abonamentu B2B i pobieranie ich Wyników za pomocą klucza API;
+   - t) „API” — interfejs programistyczny Platformy, umożliwiający zakładanie analiz rozliczanych Kredytami AI na Koncie B2B i pobieranie ich Wyników za pomocą klucza API;
    - u) „Konto” — konto Użytkownika na Platformie, zakładane bez hasła i obsługiwane w panelu konta, obejmujące w szczególności wykaz Zamówień, Wyniki, Przestrzeń konta, dostęp do Bazy LEX oraz zlecanie analiz;
    - v) „Plan konta” — Umowa zawierana na czas nieoznaczony, której przedmiotem jest odpłatne rozszerzenie funkcji Konta w jednym z planów: Konto Podstawowe, Konto Premium albo Konto Kancelaria; Plan konta nie jest Abonamentem i nie obejmuje analiz ani pism, które są odpłatne odrębnie;
    - w) „Przestrzeń konta” — miejsce na Platformie przeznaczone na pliki, notatki i dokumenty zapisane przez Użytkownika oraz Wyniki zachowane w Koncie, o pojemności zależnej od Planu konta;
    - x) „Baza LEX” — baza prawa Danaco LEX udostępniana na Platformie w formie repozytorium aktów prawnych i orzecznictwa (przeglądanie i wyszukiwanie bez asystenta sztucznej inteligencji) oraz wyszukiwarki z asystentem sztucznej inteligencji;
    - y) „Zapytanie AI” — jednokrotne uruchomienie asystenta sztucznej inteligencji wyszukiwarki Bazy LEX: omówienie wyników wyszukiwania albo rozmowa z asystentem, w tym każda nowa fraza wprowadzona w toku rozmowy; odpowiedź Użytkownika na pytanie doprecyzowujące asystenta jest częścią tego samego Zapytania AI;
-   - z) „Kredyty AI” — jednostki rozliczeniowe nabywane przez Użytkownika w pakietach i wykorzystywane do wykonywania Zapytań AI ponad limit Planu konta; „Zapytanie jednorazowe” — nabyte uprawnienie do wykonania jednego Zapytania AI.
+   - z) „Kredyty AI” — jednostki rozliczeniowe nabywane przez Użytkownika w pakietach i wykorzystywane do wykonywania Zapytań AI ponad limit Planu konta, a na Koncie B2B także do zlecania analiz spraw (§ 8a ust. 3); „Zapytanie jednorazowe” — nabyte uprawnienie do wykonania jednego Zapytania AI.
 2. Definicje użyte w liczbie pojedynczej obejmują również odpowiednie formy w liczbie mnogiej, o ile z kontekstu nie wynika inaczej.
 
 ## § 3. Rodzaj i zakres usług świadczonych drogą elektroniczną
@@ -2196,7 +2185,7 @@ Obowiązuje od: 23.10.2026 r.
    - d) umożliwianiu dokonania płatności elektronicznej;
    - e) udostępnianiu lub przesyłaniu Wyniku;
    - f) obsłudze komunikacji związanej z wykonaniem Umowy i reklamacjami;
-   - g) udostępnianiu w ramach Abonamentu funkcji zakładania analiz w panelu konta, a w abonamentach B2B — także przez API;
+   - g) udostępnianiu w ramach Abonamentu funkcji zakładania analiz w panelu konta, a na Koncie B2B — funkcji zlecania analiz rozliczanych Kredytami AI w panelu konta i przez API;
    - h) udostępnianiu symulatora LexArena w ramach zakupionego pakietu;
    - i) prowadzeniu Konta i Przestrzeni konta;
    - j) udostępnianiu Bazy LEX w formie repozytorium oraz wyszukiwarki z asystentem sztucznej inteligencji.
@@ -2258,13 +2247,13 @@ Obowiązuje od: 23.10.2026 r.
 7. W przypadku odmowy realizacji Zamówienia po dokonaniu płatności Operator dokonuje odpowiedniego rozliczenia zgodnie z okolicznościami sprawy oraz bezwzględnie obowiązującymi przepisami prawa.
 8. Zamówienie Produktu Użytkownik składa w formularzu zamówienia produktu, otwieranym przyciskiem zakupu na stronie opisującej dany Produkt, poprzez:
    - a) podanie adresu poczty elektronicznej;
-   - b) podanie danych wymaganych dla danego Produktu — w przypadku abonamentu B2B nazwy kancelarii albo firmy oraz, opcjonalnie, numeru NIP, a w przypadku Analizy VIP rodzaju sprawy i jej opisu oraz, opcjonalnie, Dokumentów;
+   - b) podanie danych wymaganych dla danego Produktu — w przypadku pakietu Kredytów B2B nazwy kancelarii albo firmy oraz, opcjonalnie, numeru NIP, a w przypadku Analizy VIP rodzaju sprawy i jej opisu oraz, opcjonalnie, Dokumentów;
    - c) akceptację Regulaminu i OWU, wyrażenie zgody na przetwarzanie danych osobowych zgodnie z Klauzulą RODO oraz złożenie oświadczeń, o których mowa w § 11 ust. 3;
    - d) zapoznanie się z podsumowaniem zamówienia, obejmującym nazwę Produktu, adres e-mail i kwotę do zapłaty, a w przypadku Abonamentu i Planu konta — informację, że opłata jest pobierana co miesiąc albo, w przypadku Konta Podstawowego, co rok;
    - e) dokonanie płatności za pośrednictwem operatora płatności Stripe.
 9. Umowę o Produkt zawiera się z chwilą zaksięgowania płatności. Jeżeli wybrana metoda płatności przewiduje odroczone rozliczenie, dostęp do Produktu jest uruchamiany po potwierdzeniu płatności przez operatora płatności.
-10. Produkt, którego ceny Platforma nie podaje, w szczególności abonament B2B i Pakiet rodzinny, objęty jest wyceną indywidualną. Zamówienie takiego Produktu przez formularz zamówienia produktu jest możliwe wyłącznie wtedy, gdy Operator udostępni dla niego płatność na Platformie; w pozostałych przypadkach Operator przedstawia ofertę na zapytanie Użytkownika.
-11. Plan konta, pakiet Kredytów AI i Zapytanie jednorazowe zamawia zalogowany Użytkownik w panelu Konta. Adresem e-mail zamówienia jest adres Konta, a nabyte świadczenie jest przypisywane do tego Konta.
+10. Produkt, którego ceny Platforma nie podaje, w szczególności Pakiet rodzinny, objęty jest wyceną indywidualną. Zamówienie takiego Produktu przez formularz zamówienia produktu jest możliwe wyłącznie wtedy, gdy Operator udostępni dla niego płatność na Platformie; w pozostałych przypadkach Operator przedstawia ofertę na zapytanie Użytkownika.
+11. Plan konta, pakiet Kredytów AI, pakiet Kredytów B2B i Zapytanie jednorazowe zamawia zalogowany Użytkownik z Konta. Adresem e-mail zamówienia jest adres Konta, a nabyte świadczenie jest przypisywane do tego Konta.
 12. Usługę Użytkownik może zamówić także w panelu Konta, w formularzu zgłoszenia sprawy udostępnionym w panelu. Do zgłoszenia Użytkownik może dołączyć Dokumenty zapisane w Przestrzeni konta; ich kopie stają się Materiałami zgłoszenia, a do ich liczby i rozmiaru stosuje się § 6 ust. 6. Do Zamówienia złożonego w panelu Konta stosuje się ust. 1–7.
 
 ## § 6. Charakter i zakres Materiałów przekazywanych przez Użytkownika
@@ -2292,7 +2281,7 @@ Obowiązuje od: 23.10.2026 r.
 11. Opłata za Abonament jest płatna z góry za każdy Okres rozliczeniowy. Pierwszą opłatę Użytkownik uiszcza przy zawarciu Umowy, a opłaty za kolejne Okresy rozliczeniowe są pobierane automatycznie przez operatora płatności, na początku każdego z nich, przy użyciu metody płatności wskazanej przy zawarciu Umowy. Dla Abonamentu dostępne są wyłącznie metody płatności umożliwiające płatności cykliczne, wskazane przez operatora płatności w formularzu płatności.
 12. Użytkownik, którego adres poczty elektronicznej został wpisany na listę oczekujących LexArena, płaci przy pierwszym zakupie pakietu LexArena obniżoną cenę early-access, wskazaną na stronie LexArena. Obniżka jest naliczana automatycznie w formularzu zamówienia produktu i przysługuje jednorazowo.
 13. Ceny Planów konta są podawane w euro jako ceny netto za miesiąc, a rozliczenie następuje w euro. Do ceny doliczany jest podatek od towarów i usług według stawki 23%; cena netto, kwota podatku i kwota brutto do zapłaty są prezentowane w formularzu płatności operatora płatności przed dokonaniem płatności. Konto Podstawowe kosztuje 4 € netto miesięcznie i jest płatne wyłącznie rocznie, jedną płatnością z góry za 12 miesięcy (48 € netto, tj. 59,04 € brutto). Konto Premium kosztuje 12 € netto miesięcznie (14,76 € brutto), a Konto Kancelaria — 60 € netto miesięcznie (73,80 € brutto); oba plany są płatne miesięcznie. Do opłat za Plan konta stosuje się ust. 11 odpowiednio.
-14. Ceny Kredytów AI i Zapytania jednorazowego są podawane w euro jako ceny netto, a rozliczenie następuje w euro. Do ceny doliczany jest podatek od towarów i usług według stawki 23%, a ust. 13 zdanie drugie stosuje się odpowiednio. Ceny wynoszą: Zapytanie jednorazowe — 2 € netto (2,46 € brutto), pakiet 100 Kredytów AI — 6 € netto (7,38 € brutto), pakiet 200 Kredytów AI — 12 € netto (14,76 € brutto).
+14. Ceny Kredytów AI i Zapytania jednorazowego są podawane w euro jako ceny netto, a rozliczenie następuje w euro. Do ceny doliczany jest podatek od towarów i usług według stawki 23%, a ust. 13 zdanie drugie stosuje się odpowiednio. Ceny wynoszą: Zapytanie jednorazowe — 2 € netto (2,46 € brutto), pakiet 100 Kredytów AI — 6 € netto (7,38 € brutto), pakiet 200 Kredytów AI — 12 € netto (14,76 € brutto). Ceny pakietów Kredytów B2B wynoszą: Starter (5 000 Kredytów AI) — 300 € netto (369 € brutto), Professional (25 000 Kredytów AI) — 1 375 € netto (1 691,25 € brutto), Enterprise (100 000 Kredytów AI) — 4 500 € netto (5 535 € brutto).
 15. Ceny Usług, w szczególności pakietów analizy, pism i dodatków, nie zależą od posiadania Konta ani Planu konta.
 
 ## § 8. Realizacja Usługi i dostarczenie Wyniku
@@ -2305,21 +2294,18 @@ Obowiązuje od: 23.10.2026 r.
 6. Operator może stosować techniczne ograniczenia dostępu do Wyniku, w tym ograniczenia czasowe lub bezpieczeństwa linku, jeżeli jest to uzasadnione ochroną systemu, praw własności intelektualnej lub bezpieczeństwem danych.
 7. Z chwilą udostępnienia Wyniku w sposób umożliwiający jego pobranie albo zapoznanie się z nim, Usługę uważa się za wykonaną, z zastrzeżeniem praw Użytkownika wynikających z bezwzględnie obowiązujących przepisów prawa.
 
-## § 8a. Abonament
+## § 8a. Abonament i pakiety Kredytów B2B
 
-1. W ramach Abonamentu Użytkownik zakłada w panelu konta analizy spraw bez odrębnej płatności za każdą z nich, w granicach limitu analiz w Okresie rozliczeniowym, który wynosi:
-   - a) w planie Starter — do 50 analiz;
-   - b) w planie Professional — do 500 analiz;
-   - c) w planie Enterprise i w Pakiecie rodzinnym — bez limitu liczby analiz.
-2. Analiza zakładana w ramach Abonamentu jest sporządzana na podstawie wskazanego przez Użytkownika rodzaju sprawy i opisu sprawy, w zakresie odpowiadającym pakietowi „Gotowe pismo” — w abonamentach B2B, oraz pakietowi „Sprawdź sytuację” — w Pakiecie rodzinnym. Do analizy i jej Wyniku stosuje się odpowiednio § 6, § 8 i § 9.
-3. Limit analiz odnosi się do jednego Okresu rozliczeniowego. Analizy niewykorzystane w danym Okresie rozliczeniowym nie przechodzą na kolejny. Po wyczerpaniu limitu kolejną analizę można założyć od początku następnego Okresu rozliczeniowego.
-4. Abonamenty B2B obejmują dostęp do API. Klucze API Użytkownik tworzy i unieważnia w panelu konta; jednocześnie mogą być aktywne nie więcej niż pięć kluczy, a wartość klucza jest wyświetlana wyłącznie przy jego utworzeniu. Użytkownik odpowiada za zachowanie kluczy API w poufności. Analizy zakładane przez API zużywają limit, o którym mowa w ust. 1. Pakiet rodzinny nie obejmuje dostępu do API.
-5. Świadczenia abonamentów B2B wskazane w opisie planu, które nie są wykonywane automatycznie przez Platformę — w planie Professional: „White-label”, „Priorytetowe wsparcie”, „Dedykowany opiekun” i „SLA 99.9%”, a w planie Enterprise ponadto: „Własny model (fine-tuning)”, „On-premise opcja”, „Integracja z systemem kancelarii” i „Umowa NDA” — Operator wykonuje po zawarciu Umowy w sposób i w terminach uzgodnionych z Użytkownikiem drogą elektroniczną.
+1. W ramach Abonamentu (Pakiet rodzinny) Użytkownik zakłada w panelu konta analizy spraw bez odrębnej płatności za każdą z nich, bez limitu liczby analiz w Okresie rozliczeniowym.
+2. Analiza zakładana w ramach Abonamentu jest sporządzana na podstawie wskazanego przez Użytkownika rodzaju sprawy i opisu sprawy, w zakresie odpowiadającym pakietowi „Sprawdź sytuację”. Do analizy i jej Wyniku stosuje się odpowiednio § 6, § 8 i § 9.
+3. Pakiet Kredytów B2B (Starter, Professional albo Enterprise) jest jednorazowym zakupem określonej liczby Kredytów AI, które są dopisywane do Konta, z którego złożono Zamówienie (dalej: „Konto B2B”). Na Koncie B2B Użytkownik wykorzystuje Kredyty AI do zlecania analiz spraw w zakresie analizy sprawy, analizy z gotowym pismem procesowym albo analizy kompleksowej — w panelu konta albo przez API — oraz do wykonywania Zapytań AI. Liczbę Kredytów AI rozliczanych za daną czynność określa Operator; stosuje się odpowiednio § 8d ust. 4 zdanie drugie. Kredyty AI są pobierane przed rozpoczęciem czynności; jeżeli analiza nie zakończy się powodzeniem z przyczyn technicznych, pobrane za nią Kredyty AI wracają na Konto. Pakiet Kredytów B2B nie jest Abonamentem, nie odnawia się i nie przewiduje limitu liczby analiz w Okresie rozliczeniowym; Kredyty AI nie wygasają z upływem czasu. Do analizy zleconej na Koncie B2B i jej Wyniku stosuje się odpowiednio § 6, § 8 i § 9.
+4. Konto B2B obejmuje dostęp do API. Klucze API Użytkownik tworzy i unieważnia w panelu konta; jednocześnie mogą być aktywne nie więcej niż pięć kluczy, a wartość klucza jest wyświetlana wyłącznie przy jego utworzeniu. Użytkownik odpowiada za zachowanie kluczy API w poufności. Analizy zlecane przez API są rozliczane Kredytami AI zgodnie z ust. 3. Abonament (Pakiet rodzinny) nie obejmuje dostępu do API.
+5. Pakiet Kredytów B2B obejmuje wsparcie wiadomością e-mail na adres support@e-kancelaria.app. Na wniosek Użytkownika posiadającego Konto B2B Operator zawiera z nim umowę o zachowaniu poufności w treści uzgodnionej drogą elektroniczną.
 6. Umowa o Abonament jest zawierana na czas nieoznaczony i odnawia się automatycznie na kolejne Okresy rozliczeniowe do chwili rezygnacji. Użytkownik może zrezygnować z Abonamentu w każdym czasie w panelu konta albo wiadomością przesłaną na adres support@e-kancelaria.app. Rezygnacja jest skuteczna z końcem opłaconego Okresu rozliczeniowego; do tej chwili Użytkownik zachowuje dostęp do funkcji Abonamentu, a opłata za kolejny Okres rozliczeniowy nie jest pobierana. Operator potwierdza przyjęcie rezygnacji wiadomością e-mail. Rezygnacja nie powoduje zwrotu opłaty za bieżący Okres rozliczeniowy, z zastrzeżeniem § 11 oraz bezwzględnie obowiązujących przepisów prawa.
-7. Jeżeli pobranie opłaty za kolejny Okres rozliczeniowy nie powiedzie się, Operator informuje o tym Użytkownika wiadomością e-mail, a operator płatności ponawia próbę obciążenia; w tym czasie dostęp do funkcji Abonamentu jest utrzymany. Jeżeli płatność nie zostanie zaksięgowana mimo ponowień, Abonament wygasa, klucze API zostają unieważnione, a Operator informuje o tym Użytkownika wiadomością e-mail.
+7. Jeżeli pobranie opłaty za kolejny Okres rozliczeniowy nie powiedzie się, Operator informuje o tym Użytkownika wiadomością e-mail, a operator płatności ponawia próbę obciążenia; w tym czasie dostęp do funkcji Abonamentu jest utrzymany. Jeżeli płatność nie zostanie zaksięgowana mimo ponowień, Abonament wygasa, a Operator informuje o tym Użytkownika wiadomością e-mail.
 8. Z jednym adresem poczty elektronicznej może być jednocześnie związany tylko jeden Abonament. Zmiana planu wymaga zawarcia nowej Umowy po wygaśnięciu dotychczasowego Abonamentu.
 9. Do chwili wygaśnięcia Abonamentu, w tym w okresie po złożeniu rezygnacji, nie jest możliwe usunięcie konta Użytkownika w panelu konta.
-10. Abonamenty B2B są przeznaczone dla przedsiębiorców, w szczególności kancelarii i podmiotów świadczących pomoc prawną. Do Użytkownika zawierającego Umowę o abonament B2B, który nie jest Konsumentem ani Przedsiębiorcą na prawach konsumenta, nie stosuje się § 11 ani innych postanowień przyznających uprawnienia wyłącznie Konsumentom i Przedsiębiorcom na prawach konsumenta; stosuje się do niego natomiast § 10 ust. 2, 3 i 6 oraz § 17 ust. 7.
+10. Pakiety Kredytów B2B są przeznaczone dla przedsiębiorców, w szczególności kancelarii i podmiotów świadczących pomoc prawną. Do Użytkownika zawierającego Umowę o pakiet Kredytów B2B, który nie jest Konsumentem ani Przedsiębiorcą na prawach konsumenta, nie stosuje się § 11 ani innych postanowień przyznających uprawnienia wyłącznie Konsumentom i Przedsiębiorcom na prawach konsumenta; stosuje się do niego natomiast § 10 ust. 2, 3 i 6 oraz § 17 ust. 7.
 
 ## § 8b. LexArena
 
@@ -2408,7 +2394,7 @@ Obowiązuje od: 23.10.2026 r.
 7. Umowa o pakiet LexArena obejmuje dostęp do symulatora, raporty stanowiące Treść cyfrową oraz, w pakietach LexArena Live i LexArena Premium, świadczenia z udziałem osoby, o których mowa w § 8b ust. 6. Konsument i Przedsiębiorca na prawach konsumenta mogą odstąpić od tej Umowy w terminie 14 dni od dnia jej zawarcia. Prawo odstąpienia wygasa przed upływem tego terminu wyłącznie wtedy, gdy Operator w pełni wykonał Umowę, tj. Użytkownik wykorzystał wszystkie sesje pakietu i otrzymał raporty, a w pakietach LexArena Live i LexArena Premium wykonano również świadczenia, o których mowa w § 8b ust. 6, przy spełnieniu warunków określonych w ust. 2 (art. 38 ust. 1 pkt 1 i 13 ustawy o prawach konsumenta).
 8. Konsument i Przedsiębiorca na prawach konsumenta mogą odstąpić od Umowy o Abonament albo o Plan konta w terminie 14 dni od dnia jej zawarcia. Rezygnacja, o której mowa w § 8a ust. 6 i § 8d ust. 9, nie wyłącza prawa odstąpienia. Po otrzymaniu oświadczenia o odstąpieniu Operator niezwłocznie kończy Abonament albo Plan konta.
 9. Jeżeli Konsument albo Przedsiębiorca na prawach konsumenta odstępuje od Umowy o pakiet LexArena, o Abonament, o Plan konta albo o pakiet Kredytów AI lub Zapytanie jednorazowe po rozpoczęciu świadczenia na jego żądanie, złożone zgodnie z ust. 3, a przed pełnym wykonaniem Umowy, zobowiązany jest do zapłaty za świadczenia spełnione do chwili odstąpienia; w przypadku Kredytów AI i Zapytań jednorazowych świadczeniem spełnionym są Zapytania AI wykonane przed odstąpieniem. Kwotę tę oblicza się proporcjonalnie do zakresu spełnionego świadczenia, z uwzględnieniem ceny określonej w Umowie (art. 35 ustawy o prawach konsumenta); pozostałą część ceny Operator zwraca na zasadach określonych w informacji o odstąpieniu od umowy.
-10. Postanowień niniejszego paragrafu nie stosuje się do Użytkownika zawierającego Umowę o abonament B2B, który nie jest Konsumentem ani Przedsiębiorcą na prawach konsumenta (§ 8a ust. 10).
+10. Postanowień niniejszego paragrafu nie stosuje się do Użytkownika zawierającego Umowę o pakiet Kredytów B2B, który nie jest Konsumentem ani Przedsiębiorcą na prawach konsumenta (§ 8a ust. 10).
 11. Prawo odstąpienia od Umowy o pakiet Kredytów AI albo o Zapytanie jednorazowe wygasa z chwilą pełnego wykonania Umowy, tj. wykorzystania wszystkich nabytych Kredytów AI albo Zapytań jednorazowych, jeżeli Użytkownik złożył oświadczenia, o których mowa w ust. 3.
 
 ## § 12. Reklamacje

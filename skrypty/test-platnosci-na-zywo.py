@@ -54,12 +54,14 @@ PAKIETY = {
 }
 DOKUPIENIA = {"rozbudowa-analizy": 14_900, "lex-boost": 9_900, "lex-boost-plus": 19_900}
 NOWE = {
-    "b2b-starter": "abonament", "b2b-professional": "abonament", "b2b-enterprise": "abonament",
+    "b2b-starter": "kredyty-b2b", "b2b-professional": "kredyty-b2b", "b2b-enterprise": "kredyty-b2b",
     "pakiet-rodzinny": "abonament", "lexarena-solo": "lexarena", "lexarena-live": "lexarena",
     "lexarena-premium": "lexarena", "analiza-vip": "vip",
 }
 LIMITY_LEXARENY = {"lexarena-solo": (1, 20), "lexarena-live": (1, 30), "lexarena-premium": (3, 30)}
-LIMITY_ABONAMENTU = {"b2b-starter": 50, "b2b-professional": 500, "b2b-enterprise": None, "pakiet-rodzinny": None}
+LIMITY_ABONAMENTU = {"pakiet-rodzinny": None}
+# Pakiety kredytów B2B: liczba kredytów dopisywanych do konta (zakup wymaga sesji konta, --ciasteczko-konta).
+KREDYTY_B2B = {"b2b-starter": 5_000, "b2b-professional": 25_000, "b2b-enterprise": 100_000}
 WSZYSTKIE = list(PAKIETY) + list(DOKUPIENIA) + list(NOWE)
 OPIS_SPRAWY = ("TEST PŁATNOŚCI OPERATORA (nie klient). Nakaz zapłaty z e-sądu na 2400 zł, umowa z 2019 r., "
                "ostatnia płatność w 2020 r. Czy mogę wnieść sprzeciw i podnieść zarzut przedawnienia?")
@@ -359,9 +361,15 @@ class Test:
             if not self.dostepne.get(p.produkt):
                 p.pominiete = "zakup wyłączony (brak ceny w produkty_ceny)"
                 return
+            naglowki = None
+            if p.rodzaj == "kredyty-b2b":
+                if not a.ciasteczko_konta:
+                    p.pominiete = "pakiet kredytów B2B kupuje się z konta: podaj --ciasteczko-konta"
+                    return
+                naglowki = {"Cookie": "ek_session=" + a.ciasteczko_konta}
             dane = {"kategoria": "windykacja", "opis": OPIS_SPRAWY} if p.rodzaj == "vip" else (
-                {"firma": "Test płatności sp. z o.o."} if p.produkt.startswith("b2b-") else {})
-            k, d = zadanie(WORKER + "/produkty/zamow", "POST", {"produkt": p.produkt, "email": a.email, "zgody": zgody(), "dane": dane})
+                {"firma": "Test płatności sp. z o.o."} if p.rodzaj == "kredyty-b2b" else {})
+            k, d = zadanie(WORKER + "/produkty/zamow", "POST", {"produkt": p.produkt, "email": a.email, "zgody": zgody(), "dane": dane}, naglowki)
             if k != 200:
                 raise Blad(f"/produkty/zamow: {k} {d}")
             p.id, p.token, p.kwota_gr, p.waluta = d["zamowienieId"], d["token"], d["kwotaGr"], d["waluta"]
@@ -402,13 +410,13 @@ class Test:
             return
         if p.rodzaj in ("pakiet", "dokupienie", "vip"):
             self.sprawdz_analize(p)
-        if p.rodzaj in ("abonament", "lexarena", "vip"):
+        if p.rodzaj in ("abonament", "lexarena", "vip", "kredyty-b2b"):
             self.sprawdz_zamowienie(p)
         self.sprawdz_poczte(p)
         self.sprawdz_pdf(p)
         if p.rodzaj == "lexarena" and self.a.sesja_lexarena:
             self.sprawdz_sesje_lexarena(p)
-        if p.rodzaj == "abonament" and p.produkt.startswith("b2b-") and self.a.klucz_api:
+        if p.rodzaj == "kredyty-b2b" and self.a.klucz_api:
             self.sprawdz_api(p)
 
     def sprawdz_zamowienie(self, p: Pozycja) -> None:
@@ -422,6 +430,10 @@ class Test:
             p.zapisz("abonament aktywny z limitem planu", a.get("status") == "aktywny" and a.get("limit_miesieczny") == LIMITY_ABONAMENTU[p.produkt],
                      f"{a.get('status')}, limit={a.get('limit_miesieczny')}")
             p.zapisz("subskrypcja Stripe przypięta", bool(a.get("stripe_subscription_id")), a.get("stripe_subscription_id", "brak")[:14])
+        elif p.rodzaj == "kredyty-b2b":
+            r = wiersze(f"SELECT zmiana FROM kredyty_ruchy WHERE zamowienie_id = '{lista_sql([p.id])[1:-1]}' AND powod = 'zakup'")
+            zmiana = (r[0] if r else {}).get("zmiana")
+            p.zapisz("kredyty pakietu dopisane do konta", zmiana == KREDYTY_B2B[p.produkt], f"zmiana={zmiana}")
         elif p.rodzaj == "lexarena":
             d = wiersze(f"SELECT sesji_limit, rund_limit, dostep_do FROM lexarena_dostepy WHERE zamowienie_id = '{lista_sql([p.id])[1:-1]}'")
             d = d[0] if d else {}
@@ -510,9 +522,10 @@ class Test:
         naglowki = {"Authorization": "Bearer " + self.a.klucz_api}
         try:
             kod, l = zadanie(WORKER + "/v1/limity", naglowki=naglowki)
-            p.zapisz("API: limity abonamentu", kod == 200 and l.get("limit") == LIMITY_ABONAMENTU[p.produkt], f"HTTP {kod}, limit={l.get('limit') if isinstance(l, dict) else '?'}")
-            kod, d = zadanie(WORKER + "/v1/analizy", "POST", {"kategoria": "windykacja", "podtyp": "nakaz-zaplaty", "opis": OPIS_SPRAWY}, naglowki)
-            p.zapisz("API: analiza założona w ramach limitu", kod == 200 and "caseId" in d, f"HTTP {kod}")
+            saldo = l.get("kredyty") if isinstance(l, dict) else None
+            p.zapisz("API: saldo kredytów konta", kod == 200 and isinstance(saldo, int) and saldo >= KREDYTY_B2B[p.produkt], f"HTTP {kod}, kredyty={saldo}")
+            kod, d = zadanie(WORKER + "/v1/analizy", "POST", {"kategoria": "windykacja", "podtyp": "nakaz-zaplaty", "opis": OPIS_SPRAWY, "zakres": "analiza"}, naglowki)
+            p.zapisz("API: analiza zlecona na kredyty", kod == 200 and "caseId" in d and isinstance(d.get("kredyty"), int) and d["kredyty"] < saldo, f"HTTP {kod}")
             if kod != 200:
                 return
             koniec = time.time() + self.a.czekaj_analiza * 60
@@ -527,7 +540,7 @@ class Test:
                 kod, pdf = zadanie(f"{WITRYNA}/api/raport?id={d['caseId']}&token={d['accessToken']}", sekunda=120)
                 p.zapisz("API: raport PDF analizy", kod == 200 and isinstance(pdf, bytes) and pdf.startswith(b"%PDF"), f"HTTP {kod}")
         except Blad as e:
-            p.zapisz("API: abonament", False, str(e)[:120])
+            p.zapisz("API: konto B2B", False, str(e)[:120])
 
     # ── zwroty ───────────────────────────────────────────────────────────
     def zwroty(self) -> None:
@@ -635,7 +648,8 @@ def parser() -> argparse.ArgumentParser:
     a.add_argument("--bez-dokupien", action="store_true", help="bez rozbudowy analizy i dodatków Lex Boost (wymagają ukończonego pakietu pro)")
     a.add_argument("--zwrot", action="store_true", help="na końcu zwróć płatności przez Stripe API i zakończ subskrypcje")
     a.add_argument("--sesja-lexarena", action="store_true", help="dla produktów LexArena przeprowadź sesję (runda, odpowiedź, raport) i pobierz raport PDF")
-    a.add_argument("--klucz-api", help="klucz API abonamentu B2B z panelu konta: sprawdza /v1/limity i zakłada jedną analizę z limitu")
+    a.add_argument("--klucz-api", help="klucz API konta B2B z panelu konta: sprawdza saldo /v1/limity i zleca jedną analizę na kredyty")
+    a.add_argument("--ciasteczko-konta", help="wartość ciasteczka ek_session konta testowego: wymagana do zakupu pakietów kredytów B2B")
     a.add_argument("--czekaj", type=int, default=20, help="minuty oczekiwania na płatność i webhook (domyślnie 20)")
     a.add_argument("--czekaj-analiza", type=int, default=40, help="minuty oczekiwania na ukończenie analizy (domyślnie 40)")
     a.add_argument("--odstep", type=int, default=10, help="sekundy między odczytami D1 (domyślnie 10)")

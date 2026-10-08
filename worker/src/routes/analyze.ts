@@ -10,14 +10,13 @@ import { danePismaSprawy, dlaSilnika } from "../lib/dane-pisma";
 import { zapiszZdarzenie, blad as bladDziennika } from "../lib/dziennik";
 import { DOMENA_USUNIETYCH } from "../lib/konto";
 import { alertOperatora } from "../lib/alert-operatora";
+import { zwrocKredytyAnalizy } from "../lib/kredyty-b2b";
 
 /** Tyle prób wysyłki wiadomości „wynik gotowy” (pierwsza od razu, kolejne w cronie co 15 min). */
 export const PROBY_WYNIKU = 5;
 
 /**
- * Klient dostaje wiadomosc, gdy wynik jest gotowy. Do 04.09.2026 jedyna droga do
- * wyniku bylo trzymanie otwartej karty przegladarki; analiza trwa do kilkunastu minut.
- * Stan wysyłki żyje w cases.wynik_mail: nieudana próba zostaje do ponowienia w cronie (API-06),
+ * Wiadomość „wynik gotowy”. Stan wysyłki w cases.wynik_mail: nieudana próba czeka na cron (API-06),
  * a zajęcie próby warunkiem na liczniku nie pozwala dwóm przebiegom wysłać tej samej wiadomości.
  */
 export async function powiadomOWyniku(caseId: string, env: Env, ctx?: { waitUntil(p: Promise<unknown>): void },
@@ -124,6 +123,7 @@ export async function zakonczNiepowodzeniem(caseId: string, env: Env, powod: str
     caseId,
   ).run();
   if (!zmiana.meta?.changes) return;
+  await zwrocKredytyAnalizy(env, caseId);
 
   const sprawa = await env.DB.prepare(
     "SELECT plan, category, created_at FROM cases WHERE id = ?"
@@ -555,13 +555,8 @@ export function brakWyniku(w: unknown): string | null {
 }
 
 /**
- * Przyjecie wyniku odeslanego przez most po zakonczeniu pracy silnika CLI.
- * Wynik bez tresci albo blad silnika uruchamia sciezke API jako zapasowa,
- * a w trybie "wylacznie" ponowny bieg CLI (najwyzej trzy biegi).
- *
- * Zakończenie jest jednym warunkowym zapisem (API-01, API-03): przyjmuje go wyłącznie sprawa w toku
- * (paid, analyzing), niezanonimizowana (API-02); powiadomienie wysyła tylko zwycięzca zapisu. Dostawa
- * tej samej próby (proba_id) liczy się raz (API-04), a błąd starszej próby nie zleca nowego biegu.
+ * Wynik odesłany przez most po biegu CLI; brak treści albo błąd uruchamia ścieżkę zapasową (najwyżej trzy biegi).
+ * Jeden warunkowy zapis (API-01–03) przyjmuje tylko sprawę w toku; ta sama próba liczy się raz (API-04).
  */
 export async function przyjmijWynikCli(
   caseId: string,

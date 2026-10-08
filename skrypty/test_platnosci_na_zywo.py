@@ -33,7 +33,11 @@ class Zgodnosc(unittest.TestCase):
 
     def test_produkty_sprzedazy_jak_w_workerze(self):
         produkty = zrodlo("worker", "src", "lib", "produkty.ts")
-        self.assertEqual(set(T.NOWE), set(re.findall(r'^  "([a-z0-9-]+)": \{$', produkty, re.M)))
+        obiekty = set(re.findall(r'^  "([a-z0-9-]+)": \{$', produkty, re.M))
+        self.assertEqual(set(T.NOWE) - set(T.KREDYTY_B2B), obiekty)
+        for id_, ilosc in T.KREDYTY_B2B.items():
+            self.assertEqual(T.NOWE[id_], "kredyty-b2b")
+            self.assertRegex(produkty, rf'"{id_}": pakietKredytow\("{id_}", "[^"]+", [\d_]+, \{{ saldo: "kredyty", ilosc: {ilosc:_} \}}')
         for id_, limit in T.LIMITY_ABONAMENTU.items():
             blok = produkty.split(f'"{id_}": {{')[1].split("\n  },")[0]
             oczekiwane = "null" if limit is None else str(limit)

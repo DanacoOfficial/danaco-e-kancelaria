@@ -1,10 +1,5 @@
-// Produkty widoczne na stronie, które mają osobną ścieżkę zakupu (poza pakietami z kreatora):
-// abonamenty B2B, Pakiet rodzinny, LexArena i analiza VIP. Nazwy, zakresy i ceny pochodzą z obecnej
-// strony (aplikacja/src/data/produkty.ts; zgodność pilnuje test aplikacji `produkty-zgodnosc.test.ts`).
-//
-// Cena „null” oznacza, że strona jej nie podaje (abonamenty B2B: „wycena indywidualna”, Pakiet rodzinny:
-// „nieograniczona liczba spraw w miesiącu”). Zakup takiego produktu włącza dopiero wiersz w tabeli
-// `produkty_ceny` (migracja 2026-10-08-sprzedaz-produkty.sql) — kod nie zgaduje kwot.
+// Produkty z osobną ścieżką zakupu (poza kreatorem); zgodność ze stroną pilnuje `produkty-zgodnosc.test.ts`.
+// Cena „null”: strona jej nie podaje, zakup włącza dopiero wiersz w tabeli `produkty_ceny`.
 
 export type Waluta = "pln" | "eur";
 export type RodzajProduktu = "abonament" | "jednorazowy";
@@ -19,7 +14,7 @@ export interface Produkt {
   rodzaj: RodzajProduktu;
   /** Cena ze strony w groszach (centach); null = strona nie podaje ceny. */
   cenaGr: number | null;
-  /** Waluta rozliczeń; abonamenty B2B w EUR (faq-b2b-cennik: „Jaka jest waluta rozliczeń? EUR.”). */
+  /** Waluta rozliczeń; pakiety B2B, plany konta i kredyty w EUR. */
   waluta: Waluta;
   /** LexArena: cena early-access (−40%) z listy oczekujących, na pierwszą sesję. */
   cenaWczesnaGr?: number;
@@ -30,7 +25,7 @@ export interface Produkt {
     limitMiesieczny: number | null;
     /** Pakiet analizy zakładanej w ramach abonamentu. */
     planAnalizy: PlanAnalizy;
-    /** Dostęp do API (Starter: „API access”; wyższe plany zawierają Starter). */
+    /** Dostęp do API w ramach abonamentu (pakiety B2B dają API przez konto, nie przez abonament). */
     api: boolean;
   };
   lexarena?: { sesji: number; rund: number; dniDostepu: number };
@@ -38,7 +33,7 @@ export interface Produkt {
   wymagaSprawy?: boolean;
   /** Czynności po stronie obsługi, których platforma nie wykonuje sama. */
   obsluga?: { terminH?: number; zadania: readonly string[] };
-  /** Cena netto ze strony (plany konta, kredyty) za cały okres płatności; cenaGr jest wtedy ceną brutto z VAT według STAWKA_VAT_PROC. */
+  /** Cena netto za okres płatności; cenaGr jest wtedy ceną brutto z VAT. */
   cenaNettoGr?: number;
   /** Okres płatności abonamentu w miesiącach: 1 (domyślnie) albo 12 (płatność roczna z góry). */
   okresMiesiecy?: 1 | 12;
@@ -50,10 +45,10 @@ export interface Produkt {
   wymagaKonta?: boolean;
 }
 
-/** Stawka VAT doliczana do cen netto planów konta i kredytów (ceny pozostałych produktów są cenami brutto). */
+/** Stawka VAT doliczana do cen netto. */
 export const STAWKA_VAT_PROC = 23;
 
-/** Cena eksportu danych konta z serwera w groszach netto (Regulamin § 8d ust. 11); zamówienie: POST /konto/eksport-danych. */
+/** Cena eksportu danych konta w groszach netto (Regulamin § 8d ust. 11). */
 export const CENA_EKSPORTU_NETTO_GR = 49_900;
 
 export function bruttoZNetto(nettoGr: number): number {
@@ -65,12 +60,7 @@ const MB = 1024 * 1024;
 /** Przestrzeń konta bez planu płatnego (konto bezpłatne). */
 export const PRZESTRZEN_BEZPLATNA_B = 20 * MB;
 
-/**
- * Plan konta: cena netto miesięcznie w centach euro; przy płatności rocznej kwota obejmuje 12 miesięcy
- * (doprecyzowanie właściciela z 08.10.2026: Konto Podstawowe wyłącznie rocznie, Premium i Kancelaria miesięcznie).
- * Plany i kredyty rozlicza się w EUR jak abonamenty B2B; ceny przeliczone z PLN kursem średnim NBP
- * 4,3789 (tabela 196/A/NBP/2026 z 08.10.2026) i zaokrąglone w górę do pełnych euro.
- */
+/** Plan konta: netto miesięcznie w centach euro (z PLN po kursie NBP 196/A/NBP/2026, w górę do pełnych euro). */
 function planKonta(
   id: string, nazwa: string, nettoMiesiecznieGr: number, okresMiesiecy: 1 | 12, przestrzenMb: number, zapytan: number, zakres: string[],
 ): Produkt {
@@ -82,44 +72,25 @@ function planKonta(
 }
 
 /** Pakiet kredytów: cena netto w centach euro, do zapłaty brutto z VAT jak przy planach konta. */
-function pakietKredytow(id: string, nazwa: string, nettoGr: number, kredyty: Produkt["kredyty"], zakres: string[]): Produkt {
+function pakietKredytow(
+  id: string, nazwa: string, nettoGr: number, kredyty: Produkt["kredyty"], zakres: string[], grupa: GrupaProduktu = "kredyty",
+): Produkt {
   return {
-    id, grupa: "kredyty", nazwa, rodzaj: "jednorazowy", cenaGr: bruttoZNetto(nettoGr), cenaNettoGr: nettoGr, waluta: "eur",
+    id, grupa, nazwa, rodzaj: "jednorazowy", cenaGr: bruttoZNetto(nettoGr), cenaNettoGr: nettoGr, waluta: "eur",
     zakres, kredyty, wymagaKonta: true,
   };
 }
 
-const STARTER_ZAKRES = ["Do 50 analiz miesięcznie", "API access", "7-warstwowa diagnostyka", "Generowanie pism", "Wsparcie email"];
+// Pakiety B2B: kredyty konta rozliczane przelicznikiem (lib/przelicznik.ts), ceny z marketing/cennik-b2b-kredytowy-20261008.
+const ZAKRES_B2B = ["Analizy i pisma procesowe w panelu i przez REST API", "Wyszukiwarka AI bazy LEX", "Wsparcie e-mail"];
 
 export const PRODUKTY: Readonly<Record<string, Produkt>> = {
-  "b2b-starter": {
-    id: "b2b-starter", grupa: "b2b", nazwa: "Starter", rodzaj: "abonament",
-    cenaGr: null, waluta: "eur",
-    zakres: STARTER_ZAKRES,
-    abonament: { limitMiesieczny: 50, planAnalizy: "pro", api: true },
-  },
-  "b2b-professional": {
-    id: "b2b-professional", grupa: "b2b", nazwa: "Professional", rodzaj: "abonament",
-    cenaGr: null, waluta: "eur",
-    zakres: ["Do 500 analiz miesięcznie", "Wszystko ze Starter", "White-label", "Priorytetowe wsparcie", "Dedykowany opiekun", "SLA 99.9%"],
-    abonament: { limitMiesieczny: 500, planAnalizy: "pro", api: true },
-    obsluga: { zadania: ["White-label (logo, domena klienta)", "Priorytetowe wsparcie", "Dedykowany opiekun", "SLA 99.9%"] },
-  },
-  "b2b-enterprise": {
-    id: "b2b-enterprise", grupa: "b2b", nazwa: "Enterprise", rodzaj: "abonament",
-    cenaGr: null, waluta: "eur",
-    zakres: [
-      "Nielimitowane analizy", "Wszystko z Professional", "Własny model (fine-tuning)", "On-premise opcja",
-      "Integracja z systemem kancelarii", "Umowa NDA",
-    ],
-    abonament: { limitMiesieczny: null, planAnalizy: "pro", api: true },
-    obsluga: {
-      zadania: [
-        "White-label (logo, domena klienta)", "Priorytetowe wsparcie", "Dedykowany opiekun", "SLA 99.9%",
-        "Własny model (fine-tuning)", "On-premise opcja", "Integracja z systemem kancelarii", "Umowa NDA",
-      ],
-    },
-  },
+  "b2b-starter": pakietKredytow("b2b-starter", "Starter", 30_000, { saldo: "kredyty", ilosc: 5_000 },
+    ["5 000 kredytów AI", ...ZAKRES_B2B], "b2b"),
+  "b2b-professional": pakietKredytow("b2b-professional", "Professional", 137_500, { saldo: "kredyty", ilosc: 25_000 },
+    ["25 000 kredytów AI", ...ZAKRES_B2B, "Niższa cena kredytu niż w pakiecie Starter"], "b2b"),
+  "b2b-enterprise": pakietKredytow("b2b-enterprise", "Enterprise", 450_000, { saldo: "kredyty", ilosc: 100_000 },
+    ["100 000 kredytów AI", ...ZAKRES_B2B, "Najniższa cena kredytu"], "b2b"),
   "pakiet-rodzinny": {
     id: "pakiet-rodzinny", grupa: "rodzinny", nazwa: "Pakiet rodzinny", rodzaj: "abonament",
     cenaGr: null, waluta: "pln",
@@ -233,11 +204,7 @@ interface BazaCen {
   prepare(sql: string): { bind(...a: unknown[]): { first<T>(): Promise<T | null> } };
 }
 
-/**
- * Cena obowiązująca dla produktu i adresu e-mail albo null, gdy produkt nie jest do kupienia
- * (strona nie podaje ceny i nikt jej nie ustawił w `produkty_ceny`).
- * LexArena: adres z listy oczekujących, który nie skorzystał jeszcze z rabatu, płaci cenę early-access.
- */
+/** Cena dla produktu i adresu albo null (produkt bez ceny); LexArena: adres z listy oczekujących płaci early-access. */
 export async function cenaProduktu(db: BazaCen, p: Produkt, email?: string): Promise<Cena | null> {
   let bazaGr = p.cenaGr;
   let waluta = p.waluta;
@@ -265,10 +232,7 @@ export function opisKwoty(kwotaGr: number, waluta: Waluta): string {
   return `${tekst}\u00a0${waluta === "eur" ? "\u20ac" : "z\u0142"}`;
 }
 
-/**
- * Rozbicie ceny w opisie pozycji kasy Stripe: strona pokazuje plany konta i kredyty netto,
- * a netto, VAT i brutto pojawiają się dopiero w rozliczeniu. Pozostałe produkty: brak rozbicia.
- */
+/** Rozbicie netto + VAT = brutto w opisie pozycji kasy Stripe (produkty z ceną netto); pozostałe: null. */
 export function rozbicieCenyDoKasy(p: Produkt, kwotaGr: number, waluta: Waluta): string | null {
   if (!p.cenaNettoGr || kwotaGr <= p.cenaNettoGr) return null;
   return `Cena netto ${opisKwoty(p.cenaNettoGr, waluta)} + VAT ${STAWKA_VAT_PROC}% ${opisKwoty(kwotaGr - p.cenaNettoGr, waluta)}`
@@ -283,7 +247,6 @@ export function platnoscZgodna(
   return sesja.amount_total === zamowienie.kwota_gr && String(sesja.currency ?? "").toLowerCase() === zamowienie.waluta;
 }
 
-// ─── Okres rozliczeniowy abonamentu ─────────────────────────────────────
 
 export function dodajMiesiace(od: number, miesiecy: number): number {
   const d = new Date(od);
@@ -295,7 +258,7 @@ export function dodajMiesiace(od: number, miesiecy: number): number {
   return wynik.getTime();
 }
 
-/** Bieżący okres miesięczny abonamentu: od okres_od co miesiąc (dzień miesiąca jak przy zakupie, skrócony w krótkich miesiącach). */
+/** Bieżący okres miesięczny abonamentu liczony od okres_od. */
 export function okresAbonamentu(okresOd: number, teraz: number): { od: number; do: number } {
   if (teraz < okresOd) return { od: okresOd, do: dodajMiesiace(okresOd, 1) };
   let n = Math.max(0, (new Date(teraz).getUTCFullYear() - new Date(okresOd).getUTCFullYear()) * 12
@@ -314,7 +277,6 @@ export function abonamentMaDostep(status: string): boolean {
   return STATUSY_Z_DOSTEPEM.includes(status);
 }
 
-// ─── Klucze API ─────────────────────────────────────────────────────────
 
 const ALFABET = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
 

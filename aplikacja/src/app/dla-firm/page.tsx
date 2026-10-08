@@ -21,12 +21,12 @@ import BreadcrumbJsonLd from "@/components/seo/BreadcrumbJsonLd";
 export const metadata: Metadata = {
   title: "Dla firm",
   description:
-    "Integracja API, white-label lub licencja B2B dla firm i działów prawnych. Automatyczna analiza umów, wsparcie procesowe, własny branding. Indywidualna wycena.",
+    "Analizy prawne i pisma dla firm i działów prawnych — w panelu i przez REST API, rozliczane pakietami kredytów w EUR netto.",
   alternates: { canonical: "https://e-kancelaria.app/dla-firm" },
   openGraph: {
     title: "Dla firm",
     description:
-      "Integracja API, white-label lub licencja B2B. Zmniejsz czas prawników poświęcany na rutynowe analizy. Indywidualna wycena.",
+      "Panel i REST API, rozliczenie pakietami kredytów. Zmniejsz czas prawników poświęcany na rutynowe analizy.",
     url: "https://e-kancelaria.app/dla-firm",
     siteName: "e-kancelaria.app",
     locale: "pl_PL",
@@ -35,8 +35,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Dla firm — API i white-label analizy prawnej",
-    description: "Integracja API, white-label, licencja B2B. Automatyczna analiza umów dla firm.",
+    title: "Dla firm — analiza prawna w panelu i przez API",
+    description: "Panel i REST API, pakiety kredytów B2B. Automatyczna analiza umów dla firm.",
     images: ["https://e-kancelaria.app/og-image.png"],
   },
 };
@@ -57,11 +57,11 @@ const useCases = [
   {
     Icon: Briefcase,
     title: "Dla kancelarii prawnych",
-    desc: "Zaoferuj klientom white-label platformę pod własnym logo. Integracja z systemem kancelarii, własna domena, spójny branding.",
+    desc: "Analizy i pisma procesowe zlecane w panelu konta albo z systemu kancelarii przez REST API, rozliczane kredytami z pakietu.",
     points: [
-      "White-label: własne logo i domena",
-      "Integracja z istniejącym systemem kancelarii",
-      "Dedykowany panel zarządzania sprawami",
+      "REST API z kluczem konta",
+      "Analiza, analiza z pismem, analiza kompleksowa",
+      "Saldo kredytów i historia analiz w panelu",
     ],
   },
   {
@@ -84,8 +84,8 @@ const features = [
   },
   {
     Icon: Palette,
-    title: "White-label",
-    desc: "Własne logo, kolory i domena. Twoi klienci widzą Twoją markę — nie naszą.",
+    title: "Pakiety kredytów",
+    desc: "Bez abonamentu i bez limitu analiz w miesiącu. Każda analiza i każde pismo zużywa kredyty z salda konta.",
   },
   {
     Icon: BarChart3,
@@ -104,57 +104,8 @@ const features = [
   },
   {
     Icon: Receipt,
-    title: "Elastyczne rozliczenia",
-    desc: "Model per-sprawa lub subskrypcja miesięczna. Faktury VAT, integracja z systemami finansowymi.",
-  },
-];
-
-// tiers removed — cennik B2B ustalany indywidualnie przez kontakt
-const _tiers = [
-  {
-    name: "Małe firmy i kancelarie",
-    tag: "Do 10 użytkowników",
-    desc: "Dostęp do platformy dla działu prawnego lub kancelarii. Faktury VAT, panel wyników, email support.",
-    highlight: false,
-    perks: [
-      "Dostęp do wszystkich pakietów analizy",
-      "Faktury VAT",
-      "Panel wyników dla zespołu",
-      "Email support",
-    ],
-    cta: "Zapytaj o wycenę",
-    href: "mailto:b2b@e-kancelaria.app?subject=Zapytanie%20B2B%20-%20mala%20firma",
-  },
-  {
-    name: "Średnie organizacje",
-    tag: "11–100 użytkowników",
-    desc: "Dashboard z raportami zbiorczymi, integracja księgowa, priorytetowy support i dedykowany opiekun.",
-    highlight: true,
-    perks: [
-      "Dashboard z historią i raportami",
-      "Eksport CSV / PDF",
-      "Faktury VAT + integracja księgowa",
-      "Priorytetowy support",
-      "Dedykowany opiekun",
-    ],
-    cta: "Porozmawiaj z nami",
-    href: "mailto:b2b@e-kancelaria.app?subject=Zapytanie%20Business%20B2B",
-  },
-  {
-    name: "Enterprise",
-    tag: "Duże organizacje",
-    desc: "White-label, pełne API REST, nieograniczona liczba analiz, SLA, onboarding i audyt bezpieczeństwa.",
-    highlight: false,
-    perks: [
-      "White-label + własna domena",
-      "Pełne API REST z dokumentacją",
-      "Nielimitowane analizy",
-      "SLA + dedykowany opiekun",
-      "Onboarding i szkolenia",
-      "DPA + audyt bezpieczeństwa",
-    ],
-    cta: "Skontaktuj się",
-    href: "mailto:b2b@e-kancelaria.app?subject=Zapytanie%20Enterprise%20B2B",
+    title: "Rozliczenie w EUR",
+    desc: "Pakiety Starter, Professional i Enterprise: 300 €, 1 375 € i 4 500 € netto, płatność jednorazowa przez Stripe.",
   },
 ];
 
@@ -587,14 +538,14 @@ export default function DlaFirmPage() {
                 <ArrowRight size={18} />
               </a>
               <Link
-                href="/cennik"
+                href="/dla-kancelarii#plany"
                 className="inline-flex items-center justify-center gap-2 px-8 py-4 rounded-[var(--radius-button)] font-semibold text-base transition-colors"
                 style={{
                   border: "1px solid rgba(243,241,235,0.15)",
                   color: "var(--color-text-light-secondary)",
                 }}
               >
-                Zobacz cennik indywidualny
+                Zobacz pakiety kredytów
               </Link>
             </div>
           </div>

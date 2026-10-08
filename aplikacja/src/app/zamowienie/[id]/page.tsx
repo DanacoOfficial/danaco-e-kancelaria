@@ -140,7 +140,15 @@ function Zamowienie() {
                   </Link>
                 </>
               )}
-              {(grupa === "b2b" || grupa === "rodzinny") && (
+              {grupa === "b2b" && (
+                <>
+                  <p className="text-sm text-[var(--color-text-secondary)]">
+                    Kredyty pakietu {stan.produkt.nazwa} zostały dopisane do Twojego konta. W panelu konta, w sekcji „Konto B2B”, zlecasz analizy i pisma, widzisz saldo kredytów i tworzysz klucze REST API.
+                  </p>
+                  <Link href={adresStrefy("/panel")} className="inline-flex px-5 py-3 rounded-[var(--radius-button)] bg-[var(--color-brand-primary)] text-white font-semibold text-sm">Przejdź do panelu</Link>
+                </>
+              )}
+              {grupa === "rodzinny" && (
                 <>
                   <p className="text-sm text-[var(--color-text-secondary)]">
                     Abonament jest aktywny{stan.abonament?.limit != null ? ` (do ${stan.abonament.limit} analiz miesięcznie)` : " (bez limitu liczby analiz)"}. Zaloguj się na adres z zamówienia: w panelu konta, w zakładce „Abonament”, zakładasz analizy i zarządzasz abonamentem.
@@ -178,7 +186,7 @@ function Zamowienie() {
               )}
             </div>
           )}
-          {stan && oplacone && (grupa === "b2b" || grupa === "rodzinny") && (
+          {stan && oplacone && grupa === "rodzinny" && (
             <p className="mt-4 text-xs text-[var(--color-text-muted)]">
               Nie masz jeszcze hasła — logowanie działa przez odsyłacz wysyłany e-mailem na stronie <Link href={adresStrefy("/zaloguj")} className="underline">Zaloguj się</Link>.
             </p>

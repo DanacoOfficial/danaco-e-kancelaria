@@ -1,29 +1,27 @@
 import type { Env } from "../index";
-import { authenticate, sha256Hex } from "../lib/auth";
-import {
-  abonamentMaDostep, nowyKluczApi, okresAbonamentu, produkt, sqlRodziny, WZORZEC_KLUCZA_API, type Produkt,
-  type RodzinaAbonamentu,
-} from "../lib/produkty";
+import { authenticate } from "../lib/auth";
+import { abonamentMaDostep, okresAbonamentu, produkt, sqlRodziny, type Produkt, type RodzinaAbonamentu } from "../lib/produkty";
 import { alertOperatora } from "../lib/alert-operatora";
+import {
+  kluczeKonta, kontoB2B, kontoZKlucza, MAKS_KLUCZY_KONTA, nowyKluczKonta, obciazAnalize, saldoKredytow,
+  uniewaznijKluczKonta, zwrocKredytyAnalizy,
+} from "../lib/kredyty-b2b";
+import { kredytyCzynnosci, ZAKRESY_ANALIZY, zakresAnalizy } from "../lib/przelicznik";
 import { analyzeCase } from "./analyze";
 import { VALID_CATEGORIES, zaslonMeta } from "./cases";
 import { KARENCJA_ZALEGLOSCI_MS, rownyStaly, zapiszRezygnacje } from "./produkty";
 
 /**
- * Dostęp w ramach abonamentu (Starter, Professional, Enterprise, Pakiet rodzinny): stan i limit,
- * zakładanie analiz bez płatności za sprawę, klucze API, rezygnacja do końca okresu.
- *
- * Analizy z limitu miesięcznego idą tą samą ścieżką co zakup z kreatora (status paid, dalej analiza CLI),
- * w pakiecie przypisanym do planu abonamentu.
+ * Analizy poza kreatorem: w ramach abonamentu (Pakiet rodzinny, limit miesięczny) albo na kredyty konta B2B
+ * (pakiety Starter, Professional, Enterprise; koszt według lib/przelicznik.ts). Panel konta i REST API z kluczem konta.
  */
 
 const DOBA_MS = 24 * 60 * 60 * 1000;
-const MAKS_KLUCZY = 5;
 const MAKS_POL_ODPOWIEDZI = 40;
 const MAKS_ZNAKOW_POLA = 8000;
 const MAKS_ZNAKOW_LACZNIE = 60_000;
 const MIN_ZNAKOW_SPRAWY = 20;
-// Plany bez limitu (Enterprise, Pakiet rodzinny) nie są blokowane; obsługa dostaje jednorazowy alert przy tym progu.
+// Abonament bez limitu (Pakiet rodzinny) nie jest blokowany; obsługa dostaje jednorazowy alert przy tym progu.
 const PROG_ALERTU_BEZ_LIMITU = 100;
 
 function json(dane: unknown, status = 200): Response {
@@ -49,21 +47,16 @@ export interface WierszAbonamentu {
 const KOLUMNY = `id, zamowienie_id, user_id, email, produkt_id, status, limit_miesieczny, plan_analizy, okres_od,
   oplacony_do, stripe_subscription_id, rezygnacja_at, created_at`;
 
-/**
- * Abonament daje dostęp w statusach aktywny, zalegly i rezygnacja: rezygnacja do końca opłaconego okresu,
- * zaległość z karencją KARENCJA_ZALEGLOSCI_MS po jego końcu (PŁ-04). Wstrzymany (subskrypcja `unpaid`) nie daje.
- */
+/** Dostęp w statusach aktywny, zalegly (z karencją) i rezygnacja (do końca okresu); wstrzymany nie daje dostępu. */
 export function czyDostepny(a: Pick<WierszAbonamentu, "status" | "oplacony_do">, teraz: number): boolean {
   if (!abonamentMaDostep(a.status)) return false;
   if (a.status === "zalegly" && a.oplacony_do !== null && teraz > a.oplacony_do + KARENCJA_ZALEGLOSCI_MS) return false;
   return !(a.status === "rezygnacja" && a.oplacony_do !== null && teraz > a.oplacony_do + DOBA_MS);
 }
 
-interface Wywolujacy {
-  abonament: WierszAbonamentu;
-  produkt: Produkt;
-  zKlucza: boolean;
-}
+type Wywolujacy =
+  | { rodzaj: "abonament"; abonament: WierszAbonamentu; produkt: Produkt }
+  | { rodzaj: "kredyty"; userId: string; email: string };
 
 /** Najnowszy abonament konta w danej rodzinie; plan konta nie jest abonamentem analiz i odwrotnie. */
 export async function wierszPoUzytkowniku(
@@ -83,28 +76,24 @@ async function uzytkownikZSesji(request: Request, env: Env): Promise<{ id: strin
   return konto ?? null;
 }
 
-/** Wywołujący z kluczem API (Authorization: Bearer ek_live_...) albo sesją konta; null = brak uwierzytelnienia. */
+/**
+ * Klucz API (Authorization: Bearer ek_live_...) wskazuje konto B2B rozliczane kredytami. Sesja konta: abonament analiz,
+ * jeśli konto go ma, inaczej kredyty konta B2B. null = brak uwierzytelnienia albo konto bez jednego i drugiego.
+ */
 async function wywolujacy(request: Request, env: Env): Promise<Wywolujacy | null> {
   const naglowek = request.headers.get("Authorization") || "";
   const klucz = naglowek.startsWith("Bearer ") ? naglowek.slice(7).trim() : "";
   if (klucz) {
-    if (!WZORZEC_KLUCZA_API.test(klucz)) return null;
-    const skrot = await sha256Hex(klucz);
-    const a = await env.DB.prepare(
-      `SELECT ${KOLUMNY.split(", ").map((k) => `a.${k.trim()}`).join(", ")}, k.id AS klucz_id
-       FROM abonamenty_klucze k JOIN abonamenty a ON a.id = k.abonament_id
-       WHERE k.skrot = ? AND k.uniewazniono_at IS NULL`,
-    ).bind(skrot).first<WierszAbonamentu & { klucz_id: string }>();
-    const p = a ? produkt(a.produkt_id) : null;
-    if (!a || !p?.abonament?.api) return null;
-    await env.DB.prepare("UPDATE abonamenty_klucze SET uzyto_at = ? WHERE id = ?").bind(Date.now(), a.klucz_id).run();
-    return { abonament: a, produkt: p, zKlucza: true };
+    const konto = await kontoZKlucza(env, klucz);
+    return konto ? { rodzaj: "kredyty", userId: konto.id, email: konto.email } : null;
   }
   const u = await uzytkownikZSesji(request, env);
   if (!u) return null;
   const a = await wierszPoUzytkowniku(env, u.id);
   const p = a ? produkt(a.produkt_id) : null;
-  return a && p ? { abonament: a, produkt: p, zKlucza: false } : null;
+  if (a && p && a.status !== "zakonczony") return { rodzaj: "abonament", abonament: a, produkt: p };
+  if (await kontoB2B(env, u.id)) return { rodzaj: "kredyty", userId: u.id, email: u.email };
+  return a && p ? { rodzaj: "abonament", abonament: a, produkt: p } : null;
 }
 
 async function zuzycie(env: Env, a: WierszAbonamentu, teraz: number) {
@@ -121,36 +110,36 @@ async function zuzycie(env: Env, a: WierszAbonamentu, teraz: number) {
 
 // ─── GET /abonament ─────────────────────────────────────────────────────
 
+/** Stan abonamentu analiz i konta B2B (saldo kredytów, klucze API) zalogowanego konta. Bez przelicznika. */
 export async function handleStanAbonamentu(request: Request, env: Env): Promise<Response> {
   const u = await uzytkownikZSesji(request, env);
   if (!u) return json({ error: "Unauthorized" }, 401);
+  const b2b = await kontoB2B(env, u.id)
+    ? { kredyty: await saldoKredytow(env, u.id), klucze: await kluczeKonta(env, u.id), maksKluczy: MAKS_KLUCZY_KONTA }
+    : null;
   const a = await wierszPoUzytkowniku(env, u.id);
   const p = a ? produkt(a.produkt_id) : null;
-  if (!a || !p) return json({ abonament: null });
+  if (!a || !p) return json({ abonament: null, b2b });
   const teraz = Date.now();
   const z = await zuzycie(env, a, teraz);
-  const klucze = p.abonament?.api
-    ? (await env.DB.prepare(
-      `SELECT id, prefiks, nazwa, created_at, uzyto_at FROM abonamenty_klucze
-       WHERE abonament_id = ? AND uniewazniono_at IS NULL ORDER BY created_at DESC`,
-    ).bind(a.id).all()).results ?? []
-    : [];
   return json({
     abonament: {
-      id: a.id, produkt: { id: p.id, nazwa: p.nazwa, zakres: p.zakres, api: !!p.abonament?.api },
+      id: a.id, produkt: { id: p.id, nazwa: p.nazwa, zakres: p.zakres, api: false },
       status: a.status, dostep: czyDostepny(a, teraz), rezygnacjaAt: a.rezygnacja_at, oplaconyDo: a.oplacony_do,
-      okres: z.okres, uzyte: z.uzyte, limit: z.limit, pozostalo: z.pozostalo, klucze,
+      okres: z.okres, uzyte: z.uzyte, limit: z.limit, pozostalo: z.pozostalo, klucze: [],
     },
+    b2b,
   });
 }
 
-// ─── Zakładanie analiz w ramach abonamentu ──────────────────────────────
+// ─── Zakładanie analiz ──────────────────────────────────────────────────
 
 interface DaneAnalizy {
   kategoria?: unknown;
   podtyp?: unknown;
   odpowiedzi?: unknown;
   opis?: unknown;
+  zakres?: unknown;
 }
 
 function odpowiedziZDanych(d: DaneAnalizy): { odpowiedzi: Record<string, string> } | { blad: string } {
@@ -170,12 +159,20 @@ function odpowiedziZDanych(d: DaneAnalizy): { odpowiedzi: Record<string, string>
   return { odpowiedzi };
 }
 
-/** POST /abonament/analiza i POST /v1/analizy — nowa analiza zużywająca limit miesięczny abonamentu. */
+function losowyToken(): string {
+  const bajty = new Uint8Array(32);
+  crypto.getRandomValues(bajty);
+  return Array.from(bajty).map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+/** POST /abonament/analiza i POST /v1/analizy — nowa analiza z limitu abonamentu albo na kredyty konta B2B. */
 export async function handleNowaAnaliza(request: Request, env: Env): Promise<Response> {
   const w = await wywolujacy(request, env);
   if (!w) return json({ error: "Unauthorized", kod: "brak_uwierzytelnienia" }, 401);
   const teraz = Date.now();
-  if (!czyDostepny(w.abonament, teraz)) return json({ error: "Abonament nie jest aktywny.", kod: "abonament_nieaktywny" }, 403);
+  if (w.rodzaj === "abonament" && !czyDostepny(w.abonament, teraz)) {
+    return json({ error: "Abonament nie jest aktywny.", kod: "abonament_nieaktywny" }, 403);
+  }
 
   let d: DaneAnalizy;
   try { d = await request.json() as DaneAnalizy; } catch { return json({ error: "Nieprawidłowy JSON" }, 400); }
@@ -188,19 +185,24 @@ export async function handleNowaAnaliza(request: Request, env: Env): Promise<Res
   const dane = odpowiedziZDanych(d);
   if ("blad" in dane) return json({ error: dane.blad, kod: "zle_dane" }, 400);
 
-  const a = w.abonament;
+  return w.rodzaj === "abonament"
+    ? analizaZAbonamentu(env, w.abonament, kategoria, podtyp, dane.odpowiedzi, teraz)
+    : analizaNaKredyty(env, w.userId, w.email, d.zakres, kategoria, podtyp, dane.odpowiedzi, teraz);
+}
+
+async function analizaZAbonamentu(
+  env: Env, a: WierszAbonamentu, kategoria: string, podtyp: string | null, odpowiedzi: Record<string, string>, teraz: number,
+): Promise<Response> {
   const okres = okresAbonamentu(a.okres_od, teraz);
   const id = crypto.randomUUID();
-  const bajty = new Uint8Array(32);
-  crypto.getRandomValues(bajty);
-  const token = Array.from(bajty).map((b) => b.toString(16).padStart(2, "0")).join("");
+  const token = losowyToken();
   // Jedno zapytanie sprawdza limit i zakłada sprawę, więc równoległe żądania nie przekroczą limitu.
   const wstawiona = await env.DB.prepare(
     `INSERT INTO cases (id, access_token, email, category, subtype, answers, file_keys, plan, addons, status,
                         user_id, abonament_id, platnosc, platnosc_at, created_at, updated_at)
      SELECT ?, ?, ?, ?, ?, ?, '[]', ?, '[]', 'paid', ?, ?, 'abonament', ?, ?, ?
      WHERE ? IS NULL OR (SELECT COUNT(*) FROM cases WHERE abonament_id = ? AND created_at >= ? AND created_at < ?) < ?`,
-  ).bind(id, token, a.email, kategoria, podtyp, JSON.stringify(dane.odpowiedzi), a.plan_analizy, a.user_id, a.id,
+  ).bind(id, token, a.email, kategoria, podtyp, JSON.stringify(odpowiedzi), a.plan_analizy, a.user_id, a.id,
     teraz, teraz, teraz, a.limit_miesieczny, a.id, okres.od, okres.do, a.limit_miesieczny).run();
   if ((wstawiona.meta?.changes ?? 0) === 0) {
     return json({
@@ -218,26 +220,64 @@ export async function handleNowaAnaliza(request: Request, env: Env): Promise<Res
   return json({ caseId: id, accessToken: token, status: "paid", pozostalo: z.pozostalo, limit: z.limit });
 }
 
-// ─── Lista i wynik analiz abonamentu ────────────────────────────────────
+/** Analiza na kredyty: najpierw obciążenie salda (warunkowe), potem sprawa; nieudany zapis sprawy zwraca kredyty. */
+async function analizaNaKredyty(
+  env: Env, userId: string, email: string, zakresWejscia: unknown, kategoria: string, podtyp: string | null,
+  odpowiedzi: Record<string, string>, teraz: number,
+): Promise<Response> {
+  const zakres = zakresAnalizy(zakresWejscia);
+  if (!zakres) return json({ error: "Nieprawidłowy zakres analizy", kod: "zly_zakres", zakresy: Object.keys(ZAKRESY_ANALIZY) }, 400);
+  const { czynnosc, plan } = ZAKRESY_ANALIZY[zakres];
+  const id = crypto.randomUUID();
+  if (!(await obciazAnalize(env, userId, id, kredytyCzynnosci(czynnosc), teraz))) {
+    return json({
+      error: "Za mało kredytów na tę analizę. Dokup pakiet kredytów B2B.", kod: "brak_kredytow",
+      kredyty: await saldoKredytow(env, userId),
+    }, 402);
+  }
+  const token = losowyToken();
+  try {
+    await env.DB.prepare(
+      `INSERT INTO cases (id, access_token, email, category, subtype, answers, file_keys, plan, addons, status,
+                          user_id, platnosc, platnosc_at, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, '[]', ?, '[]', 'paid', ?, 'kredyty', ?, ?, ?)`,
+    ).bind(id, token, email, kategoria, podtyp, JSON.stringify(odpowiedzi), plan, userId, teraz, teraz, teraz).run();
+  } catch (err) {
+    await zwrocKredytyAnalizy(env, id);
+    throw err;
+  }
+  env.ctx.waitUntil(analyzeCase(id, env));
+  return json({ caseId: id, accessToken: token, status: "paid", zakres, kredyty: await saldoKredytow(env, userId) });
+}
 
-/** GET /abonament/analizy i GET /v1/analizy — ostatnie analizy abonamentu. */
+// ─── Lista i wynik analiz ───────────────────────────────────────────────
+
+function warunekAnaliz(w: Wywolujacy): { sql: string; wartosc: string } {
+  return w.rodzaj === "abonament"
+    ? { sql: "abonament_id = ?", wartosc: w.abonament.id }
+    : { sql: "user_id = ? AND platnosc = 'kredyty'", wartosc: w.userId };
+}
+
+/** GET /abonament/analizy i GET /v1/analizy — ostatnie analizy abonamentu albo konta B2B. */
 export async function handleListaAnaliz(request: Request, env: Env): Promise<Response> {
   const w = await wywolujacy(request, env);
   if (!w) return json({ error: "Unauthorized", kod: "brak_uwierzytelnienia" }, 401);
+  const { sql, wartosc } = warunekAnaliz(w);
   const wiersze = await env.DB.prepare(
     `SELECT id, category, subtype, plan, status, created_at, updated_at FROM cases
-     WHERE abonament_id = ? ORDER BY created_at DESC LIMIT 50`,
-  ).bind(w.abonament.id).all();
+     WHERE ${sql} ORDER BY created_at DESC LIMIT 50`,
+  ).bind(wartosc).all();
   return json({ analizy: wiersze.results ?? [] });
 }
 
-/** GET /abonament/analizy/:id i GET /v1/analizy/:id — stan i wynik analizy założonej w ramach abonamentu. */
+/** GET /abonament/analizy/:id i GET /v1/analizy/:id — stan i wynik analizy. */
 export async function handleWynikAnalizy(id: string, request: Request, env: Env): Promise<Response> {
   const w = await wywolujacy(request, env);
   if (!w) return json({ error: "Unauthorized", kod: "brak_uwierzytelnienia" }, 401);
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) return json({ error: "Nieprawidłowy identyfikator" }, 400);
-  const s = await env.DB.prepare("SELECT id, status, result, plan, category FROM cases WHERE id = ? AND abonament_id = ?")
-    .bind(id, w.abonament.id).first<{ id: string; status: string; result: string | null; plan: string; category: string }>();
+  const { sql, wartosc } = warunekAnaliz(w);
+  const s = await env.DB.prepare(`SELECT id, status, result, plan, category FROM cases WHERE id = ? AND ${sql}`)
+    .bind(id, wartosc).first<{ id: string; status: string; result: string | null; plan: string; category: string }>();
   if (!s) return json({ error: "Nie znaleziono analizy" }, 404);
   if (s.status === "completed" && s.result) {
     return json({ caseId: s.id, status: "completed", result: zaslonMeta(JSON.parse(s.result)) });
@@ -245,49 +285,38 @@ export async function handleWynikAnalizy(id: string, request: Request, env: Env)
   return json({ caseId: s.id, status: s.status });
 }
 
-/** GET /v1/limity — limit i zużycie w bieżącym okresie. */
+/** GET /v1/limity — saldo kredytów konta B2B albo limit i zużycie abonamentu w bieżącym okresie. */
 export async function handleLimityApi(request: Request, env: Env): Promise<Response> {
   const w = await wywolujacy(request, env);
   if (!w) return json({ error: "Unauthorized", kod: "brak_uwierzytelnienia" }, 401);
+  if (w.rodzaj === "kredyty") return json({ kredyty: await saldoKredytow(env, w.userId) });
   const z = await zuzycie(env, w.abonament, Date.now());
   return json({ produkt: w.produkt.nazwa, status: w.abonament.status, okres: z.okres, uzyte: z.uzyte, limit: z.limit, pozostalo: z.pozostalo });
 }
 
-// ─── Klucze API ─────────────────────────────────────────────────────────
+// ─── Klucze API konta B2B ───────────────────────────────────────────────
 
-/** POST /abonament/klucz — nowy klucz API (jawna wartość tylko w tej odpowiedzi). */
+/** POST /abonament/klucz — nowy klucz API konta B2B (jawna wartość tylko w tej odpowiedzi). */
 export async function handleNowyKlucz(request: Request, env: Env): Promise<Response> {
   const u = await uzytkownikZSesji(request, env);
   if (!u) return json({ error: "Unauthorized" }, 401);
-  const a = await wierszPoUzytkowniku(env, u.id);
-  const p = a ? produkt(a.produkt_id) : null;
-  if (!a || !p || !czyDostepny(a, Date.now())) return json({ error: "Brak aktywnego abonamentu.", kod: "abonament_nieaktywny" }, 403);
-  if (!p.abonament?.api) return json({ error: "Ten plan nie obejmuje dostępu do API.", kod: "bez_api" }, 403);
+  if (!(await kontoB2B(env, u.id))) {
+    return json({ error: "Dostęp przez API obejmuje konta z pakietem kredytów B2B.", kod: "bez_api" }, 403);
+  }
   let nazwa = "";
   try { nazwa = String(((await request.json()) as { nazwa?: unknown }).nazwa ?? "").trim().slice(0, 60); } catch { /* nazwa opcjonalna */ }
-  const ile = await env.DB.prepare("SELECT COUNT(*) AS n FROM abonamenty_klucze WHERE abonament_id = ? AND uniewazniono_at IS NULL")
-    .bind(a.id).first<{ n: number }>();
-  if ((ile?.n ?? 0) >= MAKS_KLUCZY) return json({ error: `Najwyżej ${MAKS_KLUCZY} aktywnych kluczy.`, kod: "za_duzo_kluczy" }, 409);
-  const { jawny, prefiks } = nowyKluczApi();
-  const id = crypto.randomUUID();
-  await env.DB.prepare(
-    "INSERT INTO abonamenty_klucze (id, abonament_id, prefiks, skrot, nazwa, created_at) VALUES (?, ?, ?, ?, ?, ?)",
-  ).bind(id, a.id, prefiks, await sha256Hex(jawny), nazwa || null, Date.now()).run();
-  return json({ id, klucz: jawny, prefiks, nazwa });
+  const klucz = await nowyKluczKonta(env, u.id, nazwa);
+  if (!klucz) return json({ error: `Najwyżej ${MAKS_KLUCZY_KONTA} aktywnych kluczy.`, kod: "za_duzo_kluczy" }, 409);
+  return json({ ...klucz, nazwa });
 }
 
-/** POST /abonament/klucz/uniewaznij — unieważnia klucz abonamentu zalogowanego użytkownika. */
+/** POST /abonament/klucz/uniewaznij — unieważnia klucz API zalogowanego konta. */
 export async function handleUniewaznijKlucz(request: Request, env: Env): Promise<Response> {
   const u = await uzytkownikZSesji(request, env);
   if (!u) return json({ error: "Unauthorized" }, 401);
   let id = "";
   try { id = String(((await request.json()) as { id?: unknown }).id ?? ""); } catch { return json({ error: "Nieprawidłowy JSON" }, 400); }
-  const a = await wierszPoUzytkowniku(env, u.id);
-  if (!a) return json({ error: "Brak abonamentu" }, 404);
-  const zmiana = await env.DB.prepare(
-    "UPDATE abonamenty_klucze SET uniewazniono_at = ? WHERE id = ? AND abonament_id = ? AND uniewazniono_at IS NULL",
-  ).bind(Date.now(), id, a.id).run();
-  return (zmiana.meta?.changes ?? 0) > 0 ? json({ ok: true }) : json({ error: "Nie znaleziono klucza" }, 404);
+  return (await uniewaznijKluczKonta(env, u.id, id)) ? json({ ok: true }) : json({ error: "Nie znaleziono klucza" }, 404);
 }
 
 // ─── Rezygnacja (witryna wykonuje ją w Stripe, Worker zapisuje stan) ────

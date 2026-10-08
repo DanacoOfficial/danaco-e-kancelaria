@@ -95,10 +95,10 @@ describe("N4: kolejne zdarzenia z tym samym stanem płatności nadal alarmują o
 
   it("produkt: drugi zwrot częściowy abonamentu i zamknięcie sporu bez rozstrzygnięcia dają osobne alerty", async () => {
     const db = bazaD1();
-    ustawCene(db, "b2b-starter", 4_900, "eur");
-    const { tresc } = await zamow(db, "b2b-starter", "kancelaria@example.com", { firma: "Kancelaria Test" });
+    ustawCene(db, "pakiet-rodzinny", 4_900, "eur");
+    const { tresc } = await zamow(db, "pakiet-rodzinny", "kancelaria@example.com", { firma: "Kancelaria Test" });
     atrapaFetch();
-    await webhook(sesja(tresc.zamowienieId as string, "b2b-starter", { payment_intent: "pi_p" }), db);
+    await webhook(sesja(tresc.zamowienieId as string, "pakiet-rodzinny", { payment_intent: "pi_p" }), db);
     db.surowa.prepare("DELETE FROM poczta_dziennik").run();
     await webhook(zdarzenie("charge.refunded", { id: "ch_p", payment_intent: "pi_p", amount: 4_900, amount_refunded: 1_000, refunded: false }), db);
     await webhook(zdarzenie("charge.refunded", { id: "ch_p", payment_intent: "pi_p", amount: 4_900, amount_refunded: 2_000, refunded: false }), db);
@@ -111,14 +111,14 @@ describe("N4: kolejne zdarzenia z tym samym stanem płatności nadal alarmują o
 describe("Rezerwacja abonamentu (jeden zakup na adres)", () => {
   async function dwaZamowienia() {
     const db = bazaD1();
-    ustawCene(db, "b2b-starter", 4_900, "eur");
-    const a = await zamow(db, "b2b-starter", "kancelaria@example.com", { firma: "Kancelaria Test" });
+    ustawCene(db, "pakiet-rodzinny", 4_900, "eur");
+    const a = await zamow(db, "pakiet-rodzinny", "kancelaria@example.com", { firma: "Kancelaria Test" });
     return { db, a: a.tresc as { zamowienieId: string; token: string } };
   }
 
   it("drugie zamówienie tego samego adresu przy otwartej kasie: 409 ma_abonament z informacją, kiedy ponowić", async () => {
     const { db } = await dwaZamowienia();
-    const b = await zamow(db, "b2b-starter", "KANCELARIA@example.com", { firma: "Kancelaria Test" });
+    const b = await zamow(db, "pakiet-rodzinny", "KANCELARIA@example.com", { firma: "Kancelaria Test" });
     expect(b.odp.status).toBe(409);
     expect(b.tresc).toMatchObject({ kod: "ma_abonament" });
     expect(String(b.tresc.error)).toContain("45 minut");
@@ -144,11 +144,11 @@ describe("Rezerwacja abonamentu (jeden zakup na adres)", () => {
     const utworzona = Math.floor(Date.now() / 1000);
     const odp = await webhook(zdarzenie("checkout.session.expired", {
       id: "cs_porzucona", created: utworzona, status: "expired", payment_status: "unpaid",
-      metadata: { zamowienieId: a.zamowienieId, produktId: "b2b-starter", serwis: "e-kancelaria" },
+      metadata: { zamowienieId: a.zamowienieId, produktId: "pakiet-rodzinny", serwis: "e-kancelaria" },
     }), db);
     expect(odp.status).toBe(200);
     expect(rezerwacje(db)).toEqual([]);
-    const b = await zamow(db, "b2b-starter", "kancelaria@example.com", { firma: "Kancelaria Test" });
+    const b = await zamow(db, "pakiet-rodzinny", "kancelaria@example.com", { firma: "Kancelaria Test" });
     expect(b.odp.status).toBe(200);
   });
 
@@ -158,7 +158,7 @@ describe("Rezerwacja abonamentu (jeden zakup na adres)", () => {
     await otworzKase(db, a.zamowienieId, a.token);
     await webhook(zdarzenie("checkout.session.expired", {
       id: "cs_stara", created: staraSesja, status: "expired",
-      metadata: { zamowienieId: a.zamowienieId, produktId: "b2b-starter" },
+      metadata: { zamowienieId: a.zamowienieId, produktId: "pakiet-rodzinny" },
     }), db);
     expect(rezerwacje(db)).toHaveLength(1);
   });
@@ -166,7 +166,7 @@ describe("Rezerwacja abonamentu (jeden zakup na adres)", () => {
   it("N2: bez zdarzenia expired rezerwacja wygasa po 45 min i nowe zamówienie ją przejmuje", async () => {
     const { db, a } = await dwaZamowienia();
     db.surowa.prepare("UPDATE abonament_rezerwacje SET wygasa_at = ?").run(Date.now() - 1);
-    const b = await zamow(db, "b2b-starter", "kancelaria@example.com", { firma: "Kancelaria Test" });
+    const b = await zamow(db, "pakiet-rodzinny", "kancelaria@example.com", { firma: "Kancelaria Test" });
     expect(b.odp.status).toBe(200);
     expect(rezerwacje(db)[0].zamowienie_id).toBe(b.tresc.zamowienieId);
     expect(rezerwacje(db)[0].zamowienie_id).not.toBe(a.zamowienieId);
@@ -175,20 +175,20 @@ describe("Rezerwacja abonamentu (jeden zakup na adres)", () => {
   it("N5: async_payment_failed przed completed z płatnością oczekującą nie zostawia rezerwacji ani stanu oczekiwania", async () => {
     const { db, a } = await dwaZamowienia();
     atrapaFetch();
-    const meta = { zamowienieId: a.zamowienieId, produktId: "b2b-starter", serwis: "e-kancelaria" };
+    const meta = { zamowienieId: a.zamowienieId, produktId: "pakiet-rodzinny", serwis: "e-kancelaria" };
     await webhook(zdarzenie("checkout.session.async_payment_failed", { id: "cs_sepa", payment_status: "unpaid", metadata: meta }), db);
-    const pozno = await webhook(sesja(a.zamowienieId, "b2b-starter", { id: "cs_sepa", payment_status: "unpaid" }), db);
+    const pozno = await webhook(sesja(a.zamowienieId, "pakiet-rodzinny", { id: "cs_sepa", payment_status: "unpaid" }), db);
     expect(await pozno.json()).toMatchObject({ pominiete: true, powod: "platnosc_nieudana" });
     expect(wiersz(db, "SELECT platnosc, stripe_session_id FROM zamowienia_produktow WHERE id = ?", a.zamowienieId))
       .toEqual({ platnosc: null, stripe_session_id: null });
     db.surowa.prepare("UPDATE abonament_rezerwacje SET wygasa_at = ?").run(Date.now() - 1);
-    expect((await zamow(db, "b2b-starter", "kancelaria@example.com", { firma: "Kancelaria Test" })).odp.status).toBe(200);
+    expect((await zamow(db, "pakiet-rodzinny", "kancelaria@example.com", { firma: "Kancelaria Test" })).odp.status).toBe(200);
   });
 
   it("N5: płatność w rozliczeniu trzyma rezerwację z terminem (21 dni), nie bezterminowo; druga kasa zamówienia 409", async () => {
     const { db, a } = await dwaZamowienia();
     atrapaFetch();
-    await webhook(sesja(a.zamowienieId, "b2b-starter", { id: "cs_sepa2", payment_status: "unpaid" }), db);
+    await webhook(sesja(a.zamowienieId, "pakiet-rodzinny", { id: "cs_sepa2", payment_status: "unpaid" }), db);
     const [r] = rezerwacje(db);
     expect(r.wygasa_at).not.toBeNull();
     expect(r.wygasa_at! - Date.now()).toBeGreaterThan(20 * 24 * 60 * 60 * 1000);
@@ -205,7 +205,7 @@ describe("Rezerwacja abonamentu (jeden zakup na adres)", () => {
       .run(Date.now() - 25 * 60 * 60 * 1000);
     db.surowa.prepare(
       `INSERT INTO abonamenty (id, zamowienie_id, email, produkt_id, status, plan_analizy, okres_od, created_at, updated_at)
-       VALUES ('a-akt', 'z-akt', 'y@example.com', 'b2b-starter', 'aktywny', 'pro', ?, ?, ?)`,
+       VALUES ('a-akt', 'z-akt', 'y@example.com', 'pakiet-rodzinny', 'aktywny', 'pro', ?, ?, ?)`,
     ).run(Date.now(), Date.now(), Date.now());
     atrapaFetch();
     await przypomnijObsluge(srodowisko(db));

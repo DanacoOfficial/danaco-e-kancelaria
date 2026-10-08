@@ -257,10 +257,10 @@ describe("Lex Boost i Lex Boost+ razem (ARCH-02)", () => {
 describe("Wstrzymane anulowanie subskrypcji przez witrynę (PŁ-06)", () => {
   it("zdarzenie witryny daje alert obsługi i nie zmienia abonamentu", async () => {
     const db = bazaD1();
-    ustawCene(db, "b2b-starter", 4_900, "eur");
-    const { tresc } = await zamow(db, "b2b-starter", "w@example.com", { firma: "Kancelaria" });
+    ustawCene(db, "pakiet-rodzinny", 4_900, "eur");
+    const { tresc } = await zamow(db, "pakiet-rodzinny", "w@example.com", { firma: "Kancelaria" });
     atrapaFetch();
-    await webhook(sesja(tresc.zamowienieId as string, "b2b-starter", { subscription: "sub_w" }), db);
+    await webhook(sesja(tresc.zamowienieId as string, "pakiet-rodzinny", { subscription: "sub_w" }), db);
     db.surowa.prepare("DELETE FROM poczta_dziennik").run();
     const odp = await webhook({ id: "ekancelaria.anulowanie_wstrzymane:evt_x", type: "ekancelaria.anulowanie_wstrzymane",
       data: { object: { subskrypcja: "sub_w", obciazenie: "ch_x", zdarzenie: "evt_x" } } }, db);
@@ -349,11 +349,11 @@ describe("Bezpieczeństwo tras przeglądarki", () => {
 describe("Płatności: próby, realizacja i zwroty", () => {
   it("druga opłacona sesja abonamentu trafia do rejestru nadmiarowych, a jej subskrypcja do anulowania (PŁ-01)", async () => {
     const db = bazaD1();
-    ustawCene(db, "b2b-starter", 4_900, "eur");
-    const { tresc } = await zamow(db, "b2b-starter", "k@example.com", { firma: "Kancelaria" });
+    ustawCene(db, "pakiet-rodzinny", 4_900, "eur");
+    const { tresc } = await zamow(db, "pakiet-rodzinny", "k@example.com", { firma: "Kancelaria" });
     atrapaFetch();
-    await webhook(sesja(tresc.zamowienieId as string, "b2b-starter", { id: "cs_pierwsza", subscription: "sub_a" }), db);
-    const odp = await webhook(sesja(tresc.zamowienieId as string, "b2b-starter", { id: "cs_druga", subscription: "sub_b", payment_intent: "pi_b" }), db);
+    await webhook(sesja(tresc.zamowienieId as string, "pakiet-rodzinny", { id: "cs_pierwsza", subscription: "sub_a" }), db);
+    const odp = await webhook(sesja(tresc.zamowienieId as string, "pakiet-rodzinny", { id: "cs_druga", subscription: "sub_b", payment_intent: "pi_b" }), db);
     expect(await odp.json()).toMatchObject({ pominiete: true, anulujSubskrypcje: "sub_b" });
     expect(wiersz(db, "SELECT sesja_id, subscription_id, stan FROM platnosci_nadmiarowe")).toEqual({ sesja_id: "cs_druga", subscription_id: "sub_b", stan: "do_zwrotu" });
   });
@@ -393,10 +393,10 @@ describe("Płatności: próby, realizacja i zwroty", () => {
 
   it("subskrypcja unpaid i zaległość po karencji odbierają dostęp do nowych analiz (PŁ-04)", async () => {
     const db = bazaD1();
-    ustawCene(db, "b2b-starter", 4_900, "eur");
-    const { tresc } = await zamow(db, "b2b-starter", "k2@example.com", { firma: "Kancelaria" });
+    ustawCene(db, "pakiet-rodzinny", 4_900, "eur");
+    const { tresc } = await zamow(db, "pakiet-rodzinny", "k2@example.com", { firma: "Kancelaria" });
     atrapaFetch();
-    await webhook(sesja(tresc.zamowienieId as string, "b2b-starter", { subscription: "sub_u" }), db);
+    await webhook(sesja(tresc.zamowienieId as string, "pakiet-rodzinny", { subscription: "sub_u" }), db);
     const { cookie } = await ciasteczko(db, "k2@example.com");
     const analiza = () => wywolaj("/abonament/analiza", { method: "POST", body: JSON.stringify({ kategoria: "windykacja", opis: "Dłużnik nie płaci faktury od trzech miesięcy." }), headers: { Cookie: cookie, "Content-Type": "application/json" } }, db);
     db.surowa.prepare("UPDATE abonamenty SET status = 'zalegly', oplacony_do = ?").run(Date.now() - 100 * 86_400_000);

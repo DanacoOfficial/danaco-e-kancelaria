@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod/v4";
 import { parametrySesjiProduktu, type DaneSesjiProduktu } from "@/lib/stripe-produkty";
-import { kluczIdempotencji } from "../idempotencja";
+import { kluczIdempotencji, sesjaKasy } from "../idempotencja";
 
 export const runtime = "nodejs";
 
@@ -61,18 +61,9 @@ export async function POST(request: NextRequest) {
   const origin = process.env.NEXT_PUBLIC_SITE_URL || "https://e-kancelaria.app";
   const parametry = parametrySesjiProduktu(dane, { origin, token: zadanie.token, faktury: process.env.STRIPE_FAKTURY === "1" });
   try {
-    const res = await fetch("https://api.stripe.com/v1/checkout/sessions", {
-      method: "POST",
-      // Ponowienie tego samego zamówienia w tej samej rezerwacji daje tę samą sesję Stripe (PŁ-01).
-      headers: {
-        Authorization: `Bearer ${klucz}`,
-        "Content-Type": "application/x-www-form-urlencoded",
-        "Idempotency-Key": kluczIdempotencji("produkt", parametry),
-      },
-      body: parametry.toString(),
-    });
-    const sesja = (await res.json()) as { url?: string; error?: { message: string } };
-    if (!res.ok || !sesja.url) {
+    // Ponowienie tego samego zamówienia w tej samej rezerwacji daje tę samą sesję Stripe (PŁ-01).
+    const { ok, sesja } = await sesjaKasy(klucz, parametry, kluczIdempotencji("produkt", parametry));
+    if (!ok || !sesja.url) {
       console.error("Checkout produktu: Stripe odmówił:", sesja.error?.message);
       return NextResponse.json({ error: "Nie udało się utworzyć sesji płatności. Spróbuj ponownie." }, { status: 502 });
     }

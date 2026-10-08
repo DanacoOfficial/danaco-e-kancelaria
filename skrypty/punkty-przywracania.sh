@@ -155,9 +155,9 @@ zrodlo=$zrodlo
 opis=$opis
 aplikacja_wydanie=$(basename "$apl")
 aplikacja_commit=$(pole "$apl/WYDANIE" commit)
-silnik_produkcja_wydanie=$([ "$sp" = brak ] && echo brak || basename "$sp")
+silnik_produkcja_wydanie=$(if [ "$sp" = brak ]; then echo brak; else basename "$sp"; fi)
 silnik_produkcja_commit=$([ "$sp" = brak ] || pole "$sp/WYDANIE" commit)
-silnik_przedsionek_wydanie=$([ "$sprz" = brak ] && echo brak || basename "$sprz")
+silnik_przedsionek_wydanie=$(if [ "$sprz" = brak ]; then echo brak; else basename "$sprz"; fi)
 worker_commit=${wc:-nieznany}
 worker_wersja=${ww:-nieznana}
 repozytorium_glowna=$(git -C "$REPO" rev-parse glowna 2>/dev/null || echo nieznany)
@@ -165,7 +165,7 @@ EOF
   mv -f "$nowy/PUNKT.tmp" "$nowy/PUNKT"
   chgrp -R "$GRUPA" "$nowy" 2>/dev/null || true
   chmod a-w "$nowy/PUNKT"
-  echo "   punkt $id: aplikacja $(basename "$apl"), silnik $([ "$sp" = brak ] && echo brak || basename "$sp"), przyrost $(przyrost "$id")"
+  echo "   punkt $id: aplikacja $(basename "$apl"), silnik $(if [ "$sp" = brak ]; then echo brak; else basename "$sp"; fi), przyrost $(przyrost "$id")"
   flock -u 8
   przytnij
 }

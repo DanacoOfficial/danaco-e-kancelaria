@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Check, Loader2 } from "lucide-react";
 import ZamowProdukt from "@/components/produkty/ZamowProdukt";
 import { PAKIETY_KREDYTOW, PLANY_KONTA, opisCenyKredytow, opisCenyPlanu } from "@/data/plany-konta";
-import type { StanKonta } from "@/lib/konto";
+import { planBlokujacyZakup, type StanKonta } from "@/lib/konto";
 
 const dataPl = (ts: number) => new Date(ts).toLocaleDateString("pl-PL", { day: "2-digit", month: "2-digit", year: "numeric" });
 
@@ -20,6 +20,7 @@ export default function PlanyKonta({ stan, wyroznij }: { stan: StanKonta; wyrozn
   const ab = stan.plan.abonament;
   const mozeRezygnowac = !!ab?.dostep && (ab.status === "aktywny" || ab.status === "zalegly");
   const maPlanPlatny = stan.plan.id !== "bezplatne";
+  const zablokowany = planBlokujacyZakup(stan);
 
   const zrezygnuj = async () => {
     setTrwa(true);
@@ -73,6 +74,8 @@ export default function PlanyKonta({ stan, wyroznij }: { stan: StanKonta; wyrozn
                     <p className="text-xs text-[var(--color-text-muted)]">Każde konto bez planu płatnego.</p>
                   ) : stan.plan.przyznany ? (
                     <p className="text-xs text-[var(--color-text-muted)]">Konto ma plan przyznany przez obsługę serwisu.</p>
+                  ) : zablokowany ? (
+                    <p className="text-xs text-[var(--color-text-muted)]">Zakup nowego planu po uregulowaniu albo zakończeniu planu {zablokowany.nazwa}.</p>
                   ) : maPlanPlatny ? (
                     <p className="text-xs text-[var(--color-text-muted)]">Zmiana planu po zakończeniu bieżącego (rezygnacja poniżej).</p>
                   ) : (
@@ -87,6 +90,12 @@ export default function PlanyKonta({ stan, wyroznij }: { stan: StanKonta; wyrozn
         {stan.plan.przyznany && (
           <p className="mt-6 text-sm text-[var(--color-text-secondary)]">
             Bieżący plan: <strong>{stan.plan.nazwa}</strong> — przyznany przez obsługę serwisu, bez opłat i bez terminu.
+          </p>
+        )}
+        {!stan.plan.przyznany && zablokowany && (
+          <p role="status" className="mt-6 text-sm text-[var(--color-error)]">
+            Plan <strong>{zablokowany.nazwa}</strong> jest {zablokowany.status === "wstrzymany" ? "wstrzymany z powodu nieopłaconej subskrypcji" : "bez dostępu po terminie płatności"}:
+            konto działa jak bezpłatne. Ureguluj płatność odsyłaczem z wiadomości od Stripe albo napisz na support@e-kancelaria.app.
           </p>
         )}
         {!stan.plan.przyznany && ab?.dostep && (

@@ -47,7 +47,8 @@ CREATE TABLE IF NOT EXISTS cases (
   wynik_mail TEXT,                      -- oczekuje | wyslane | nieudane — wiadomość „wynik gotowy”, ponawiana przez cron
   wynik_mail_proby INTEGER NOT NULL DEFAULT 0,
   konto_zachowane_at INTEGER,           -- analiza zachowana w przestrzeni konta: retencja treści jej nie usuwa
-  konto_bajty INTEGER NOT NULL DEFAULT 0 -- rozmiar treści zachowanej analizy liczony do limitu przestrzeni konta
+  konto_bajty INTEGER NOT NULL DEFAULT 0, -- rozmiar treści zachowanej analizy liczony do limitu przestrzeni konta
+  konto_zwolniona_at INTEGER            -- użytkownik zwolnił analizę z przestrzeni: retencja nie zachowuje jej ponownie
 );
 CREATE INDEX IF NOT EXISTS idx_session ON cases(stripe_session_id);
 CREATE INDEX IF NOT EXISTS idx_email ON cases(email);
@@ -374,7 +375,9 @@ CREATE TABLE IF NOT EXISTS lexarena_lista (
   created_at      INTEGER NOT NULL,
   wykorzystano_at INTEGER,
   zarezerwowano_dla TEXT,                       -- zamówienie, któremu przypisano rabat early-access
-  zarezerwowano_at  INTEGER
+  zarezerwowano_at  INTEGER,
+  token_hash        TEXT,                       -- odsyłacz potwierdzający adres (NULL = wpis sprzed potwierdzeń)
+  potwierdzono_at   INTEGER
 );
 CREATE TABLE IF NOT EXISTS lexarena_dostepy (
   id              TEXT PRIMARY KEY,

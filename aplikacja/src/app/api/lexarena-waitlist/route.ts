@@ -137,46 +137,6 @@ function buildInternalEmail(data: z.infer<typeof WaitlistSchema>): string {
 </html>`;
 }
 
-function buildUserConfirmation(name: string): string {
-  const firstName = name.split(" ")[0] || name;
-  return `<!doctype html>
-<html lang="pl">
-<body style="margin:0;padding:24px;background:#f1efea;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#1a1a1a;">
-  <div style="max-width:600px;margin:0 auto;background:#ffffff;border:1px solid #e5e2dc;border-radius:12px;overflow:hidden;">
-    <div style="padding:28px 28px;background:#0c1f14;color:#eadbb0;">
-      <div style="font-size:12px;letter-spacing:0.14em;text-transform:uppercase;opacity:0.75;">LexArena · Symulator Rozprawy AI</div>
-      <div style="font-size:22px;font-weight:700;margin-top:6px;color:#ae8a38;">Dzięki, ${escapeHtml(firstName)} — jesteś na liście ✨</div>
-    </div>
-    <div style="padding:24px 28px;font-size:15px;line-height:1.65;color:#2b2b2b;">
-      <p style="margin:0 0 14px 0;">Zapisaliśmy Cię na listę oczekujących na LexArena — pierwszy w Polsce symulator rozprawy AI.</p>
-
-      <p style="margin:0 0 14px 0;"><strong>Co dalej:</strong></p>
-      <ul style="margin:0 0 20px 0;padding-left:20px;">
-        <li style="margin-bottom:6px;">Uruchomimy <strong>closed betę</strong> dla wybranych osób z listy (w pierwszej kolejności użytkownicy z aktywnymi sprawami).</li>
-        <li style="margin-bottom:6px;">Po starcie komercyjnym — <strong>automatyczne 40% rabatu</strong> na pierwszą sesję dla osób z waitlist.</li>
-        <li>Nie wysyłamy nic więcej — odzywamy się tylko gdy ruszamy.</li>
-      </ul>
-
-      <div style="padding:14px;border-left:3px solid #ae8a38;background:#f7f6f1;border-radius:6px;margin-bottom:20px;">
-        <p style="margin:0;font-size:14px;color:#2b2b2b;">
-          <strong>Tymczasem:</strong> sprawdź <a href="https://e-kancelaria.app/legal-atlas" style="color:#2d6b48;">Legal Atlas</a>
-          (statystyki sądów) i <a href="https://e-kancelaria.app/precedensy" style="color:#2d6b48;">Bibliotekę Precedensów</a> —
-          baza orzecznictwa, która zasili LexArenę.
-        </p>
-      </div>
-
-      <p style="margin:0;font-size:13px;color:#6e6e6e;">
-        Chcesz się wypisać? Napisz na <a href="mailto:support@e-kancelaria.app" style="color:#2d6b48;">support@e-kancelaria.app</a> — usuniemy Cię od razu.
-      </p>
-    </div>
-    <div style="padding:16px 28px;background:#f7f6f1;border-top:1px solid #e5e2dc;font-size:11px;color:#888;">
-      e-kancelaria.app · Danaco Holding Group · Powered by Danaco Core LexAI™
-    </div>
-  </div>
-</body>
-</html>`;
-}
-
 async function sendViaResend(
   apiKey: string,
   input: { to: string; subject: string; html: string; replyTo?: string },
@@ -239,8 +199,8 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Od tej chwili adres jest na liście (uprawnienie do rabatu istnieje); powiadomienia są osobnym
-    // krokiem, którego niepowodzenie nie cofa zapisu.
+    // Worker wysłał odsyłacz potwierdzający; rabat obowiązuje po jego kliknięciu. Powiadomienie obsługi
+    // jest osobnym krokiem, którego niepowodzenie nie cofa zapisu.
     const apiKey = process.env.RESEND_API_KEY;
     if (!apiKey) {
       const wynik = await wyslijFormularz(
@@ -266,13 +226,6 @@ export async function POST(request: NextRequest) {
       replyTo: data.email,
     });
     if (!internal.ok) console.error("[lexarena-waitlist] powiadomienie obsługi nieudane:", internal.error);
-
-    // Potwierdzenie dla zapisanego — bez blokowania odpowiedzi.
-    sendViaResend(apiKey, {
-      to: data.email,
-      subject: "Jesteś na liście LexArena — pierwszy w Polsce symulator rozprawy AI",
-      html: buildUserConfirmation(data.name),
-    }).catch((e) => console.error("[lexarena-waitlist] User confirmation failed:", e));
 
     return NextResponse.json({ received: true, ...(internal.ok ? { id: internal.id } : {}) });
   } catch (err) {

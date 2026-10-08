@@ -18,6 +18,13 @@ describe("szkic sprawy w kreatorze (UI02)", () => {
     expect(trescBezZmian(null, zapis)).toBe(false);
   });
 
+  it("zmiana wyboru plików z przestrzeni konta wymaga nowej sprawy; kolejność wyboru nie ma znaczenia", () => {
+    const zKonta = odciskTresci({ ...baza, plikiKonta: ["k1", "k2"] });
+    expect(trescBezZmian(zKonta, odciskTresci({ ...baza, plikiKonta: ["k2", "k1"] }))).toBe(true);
+    expect(trescBezZmian(zKonta, odciskTresci({ ...baza, plikiKonta: ["k2"] }))).toBe(false);
+    expect(trescBezZmian(odciskTresci(baza), odciskTresci({ ...baza, plikiKonta: [] }))).toBe(true);
+  });
+
   it("zakończenie szkicu czyści sprawę i formularz, ale nie token, i nie rusza innej sprawy", () => {
     const m = new Map<string, string>([
       [KLUCZ_SPRAWY, "s1"], [kluczTresciSprawy("s1"), "x"], [KLUCZ_STANU_FORMULARZA, "{}"], ["lexai_token_s1", "t"],

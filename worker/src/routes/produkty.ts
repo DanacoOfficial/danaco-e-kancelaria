@@ -11,6 +11,7 @@ import {
   cenaProduktu, dodajMiesiace, kluczRezerwacji, platnoscZgodna, produkt, PRODUKTY, rodzinaAbonamentu, rozbicieCenyDoKasy, sqlRodziny,
   type Produkt, type RodzinaAbonamentu,
 } from "../lib/produkty";
+export { KARENCJA_ZALEGLOSCI_MS } from "../lib/produkty";
 import { DOMENA_USUNIETYCH } from "../lib/konto";
 import { analyzeCase } from "./analyze";
 import { zapiszZdarzenie } from "../lib/dziennik";
@@ -38,8 +39,6 @@ const REZERWACJA_ROZLICZENIA_MS = 21 * 24 * GODZIN_MS;
 export const ZNACZNIK_NIEUDANEJ_SESJI = "nieudana-sesja:";
 // Rabat early-access LexArena przypisany do jednego zamówienia (PŁ-05); po tym czasie bez płatności wraca do puli.
 const REZERWACJA_RABATU_MS = 24 * GODZIN_MS;
-// Zaległa płatność abonamentu: dostęp najwyżej tyle po końcu opłaconego okresu (PŁ-04).
-export const KARENCJA_ZALEGLOSCI_MS = 7 * 24 * GODZIN_MS;
 // Statusy abonamentu, które trzymają subskrypcję w Stripe (blokują nowy zakup i usunięcie konta).
 export const STATUSY_TRWAJACE = "('aktywny', 'zalegly', 'rezygnacja', 'wstrzymany')";
 const PRZYPOMNIENIE_PRZED_TERMINEM_MS = 12 * GODZIN_MS;
@@ -253,10 +252,11 @@ export async function handleZamowProdukt(request: Request, env: Env): Promise<Re
 
   if (p.rodzaj === "abonament") {
     const rodzina = rodzinaAbonamentu(p.id);
+    // Plan konta należy do konta: po zmianie adresu konta wiersz abonamentu ma jeszcze stary adres.
     const aktywny = await env.DB.prepare(
-      `SELECT 1 AS jest FROM abonamenty WHERE lower(email) = ? AND status IN ${STATUSY_TRWAJACE}
-         AND ${sqlRodziny(rodzina)} LIMIT 1`,
-    ).bind(email).first();
+      `SELECT 1 AS jest FROM abonamenty WHERE (lower(email) = ? OR (? IS NOT NULL AND user_id = ?))
+         AND status IN ${STATUSY_TRWAJACE} AND ${sqlRodziny(rodzina)} LIMIT 1`,
+    ).bind(email, userId, userId).first();
     if (aktywny) {
       return json({
         error: rodzina === "konto"
@@ -318,7 +318,7 @@ export async function handleZamowProdukt(request: Request, env: Env): Promise<Re
 async function rezerwujRabat(env: Env, email: string, zamowienieId: string, teraz: number): Promise<boolean> {
   const wynik = await env.DB.prepare(
     `UPDATE lexarena_lista SET zarezerwowano_dla = ?, zarezerwowano_at = ?
-     WHERE email = ? AND wykorzystano_at IS NULL
+     WHERE email = ? AND wykorzystano_at IS NULL AND (token_hash IS NULL OR potwierdzono_at IS NOT NULL)
        AND (zarezerwowano_dla IS NULL OR zarezerwowano_dla = ? OR COALESCE(zarezerwowano_at, 0) < ?)`,
   ).bind(zamowienieId, teraz, email.trim().toLowerCase(), zamowienieId, teraz - REZERWACJA_RABATU_MS).run();
   return (wynik.meta?.changes ?? 0) > 0;

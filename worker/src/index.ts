@@ -28,7 +28,7 @@ import { handleStanAbonamentu, handleNowaAnaliza, handleListaAnaliz, handleWynik
   handleNowyKlucz, handleUniewaznijKlucz, handleSubskrypcjaStripe, handleRezygnacja } from "./routes/abonamenty";
 import { obsluzKonto } from "./routes/konto";
 import { handleDostepLexArena, handleNowaSesja, handleStanSesjiLexArena, handleTura, handleRaport,
-  handleListaOczekujacych, handleRaportDlaWitryny } from "./routes/lexarena";
+  handleListaOczekujacych, handlePotwierdzenieListy, handleRaportDlaWitryny } from "./routes/lexarena";
 
 export interface Env {
   DB: D1Database;
@@ -538,6 +538,9 @@ const obsluga = {
     }
     else if (path.startsWith("/lexarena/sesje/") && request.method === "GET") {
       response = await handleStanSesjiLexArena(path.slice("/lexarena/sesje/".length), request, env);
+    }
+    else if (path === "/lexarena/lista/potwierdz" && request.method === "POST") {
+      response = await handlePotwierdzenieListy(request, env);
     }
     else if (path === "/internal/lexarena/lista" && request.method === "POST") {
       response = await handleListaOczekujacych(request, env);

@@ -50,7 +50,8 @@ def cele_domyslne(dni_tresc: int = DNI_TRESC, dni_dzienniki: int = DNI_DZIENNIKI
         Cel("przebiegi_przedsionka", f"{silnik}/przedsionek/przebiegi", "pliki", dni_tresc),
         Cel("sprawy_crs_przedsionka", f"{silnik}/przedsionek/crs/sprawy", "katalogi", dni_tresc),
         Cel("akta_crs_przedsionka", f"{silnik}/przedsionek/crs/akta", "katalogi", dni_tresc),
-        Cel("dokumenty_pdf", sc("/var/lib/ekancelaria/dokumenty-pdf"), "pliki", dni_tresc),
+        # Pamięć PDF witryny: <katalog>/<id sprawy>/<rodzaj>-<klucz>.pdf i znaczniki .usuniete/ (lib/dokumenty-pdf.ts).
+        Cel("dokumenty_pdf", sc("/var/lib/ekancelaria/dokumenty-pdf"), "drzewo", dni_tresc),
         # Trwały stan mostu analiz (MOST_KATALOG_STANU): zlecenia i wyniki z danymi klienta; wpis starszy
         # niż okres treści nie zostanie już doręczony (most ponawia doręczenie najwyżej 48 h).
         Cel("most_przyjete", sc("/var/lib/ekancelaria-most/przyjete"), "pliki", dni_tresc),

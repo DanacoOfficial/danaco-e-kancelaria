@@ -142,14 +142,21 @@ def waliduj_uzasadnienie(uzas: list) -> list[str]:
     return problemy
 
 
-def wykryj_hedging(tekst: str) -> list[str]:
-    """Wyszukuje słowa-bufory w tekście (zakazane w piśmie procesowym)."""
-    znalezione = []
-    tekst_lower = tekst.lower()
-    for slowo in SLOWA_HEDGINGU:
-        if slowo in tekst_lower:
-            znalezione.append(slowo)
-    return znalezione
+def _wzorzec_hedgingu(slowo: str) -> "re.Pattern":
+    # Całe wyrazy: „zapewnienie”, „uprawdopodobnienie” i ustawowe „chyba że” (art. 471 k.c.) nie są hedgingiem.
+    import re
+    wzor = r"\b" + r"\s+".join(re.escape(w) for w in slowo.split()) + r"\b"
+    if slowo == 'chyba':
+        wzor += r"(?!,?\s+że\b)"
+    if slowo.endswith(' że'):
+        wzor = wzor.replace(r"\s+że", r",?\s+że")
+    return re.compile(wzor)
+
+
+def wykryj_hedging(tekst: str, slowa=None) -> list[str]:
+    """Wyszukuje słowa-bufory w tekście (zakazane w piśmie procesowym), wyłącznie jako całe wyrazy."""
+    tekst_lower = (tekst or '').lower()
+    return sorted(s for s in (slowa or SLOWA_HEDGINGU) if _wzorzec_hedgingu(s).search(tekst_lower))
 
 
 import re as _re

@@ -1416,7 +1416,9 @@ def _bieg_cli(dane: dict, wymuszony_profil: str, tryb: str, limit_s: float,
     }
     if tryb == "pelny" and etykieta == "glowny":
         if z_pismem and not _pismo_pelne(wynik.get("pismo")):
-            pismo = pakiety.pismo_z_draftu(projekt_pisma(dane.get("sprawa_id")), wynik.get("sprawa"))
+            # Nagłówek po kontroli w materiale klienta: surowa sygnatura modelu trafiała do „Sygn. akt” w komparycji pisma.
+            sprawa = naglowek.normalizuj(wynik.get("sprawa"), dane)[0]
+            pismo = pakiety.pismo_z_draftu(projekt_pisma(dane.get("sprawa_id")), sprawa, naglowek.tekst_wejscia(dane))
             if pismo:
                 wynik["pismo"] = pismo
                 wynik["_meta"]["pismo"] = "draft.json"
@@ -2303,7 +2305,18 @@ class Obsluga(BaseHTTPRequestHandler):
             self._odpowiedz(kod, wynik)
             return
         wynik = {"ok": False, "kod": "blad_silnika", "sprawa_id": sprawa_id}
-        priorytet = pakiety.zakres(dane).priorytet
+        try:
+            priorytet = pakiety.zakres(dane).priorytet
+        except Exception as blad:  # noqa: BLE001 — zlecenie spoza kontraktu nie może zostawić sprawy „w toku”
+            wynik = {"ok": False, "kod": "zle_zlecenie", "opis": str(blad)[:200], "sprawa_id": sprawa_id}
+            with _zamek:
+                _licznik["w_kolejce"] -= 1
+                _licznik["bledy"] += 1
+                trwajacy["wynik"] = wynik
+                _sprawy_w_toku.pop(sprawa_id, None)
+            trwajacy["gotowe"].set()
+            self._odpowiedz(400, wynik)
+            return
         try:
             try:
                 dane["_akta"] = przygotuj_akta(dane)

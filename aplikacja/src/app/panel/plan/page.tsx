@@ -3,7 +3,8 @@ import UkladPanelu, { sesjaPanelu } from "@/components/konto/UkladPanelu";
 import PlanyKonta from "@/components/konto/PlanyKonta";
 import PlanKontaKarta from "@/components/konto/PlanKontaKarta";
 import ZamowienieEksportu from "@/components/konto/ZamowienieEksportu";
-import { zWorkera, type StanKonta } from "@/lib/konto";
+import type { StanKonta } from "@/lib/konto";
+import { zWorkera } from "@/lib/sesja";
 
 export const metadata: Metadata = {
   title: "Mój profil",

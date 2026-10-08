@@ -223,6 +223,12 @@ function przypisZKotwicy(kotwica: string, rejestr: Map<string, PozycjaRejestru>)
 }
 
 const PUSTA: SekcjaZPrzypisem = { zdanie: "", przypisy: [] };
+export const ZDANIE_BRAK_ORZECZEN = "W materiale zwróconym przez bazę nie ma orzeczeń dotyczących tej kwestii.";
+
+/** Rejestr sesji bez żadnej sygnatury (ani z okna wyszukiwania, ani z narzędzia silnika). */
+function bezOrzeczen(rejestr: Map<string, PozycjaRejestru>): boolean {
+  return ![...rejestr.values()].some((p) => p.sygnatura);
+}
 
 /**
  * Sklada zdania silnika w szesc sekcji schematu. Przydzial nie jest losowy:
@@ -263,6 +269,8 @@ export function zlozAnalize(
 
   const sek = (z: typeof zdaniaZP[number] | undefined): SekcjaZPrzypisem =>
     z ? { zdanie: dopelnijKropke(z.tekst), przypisy: z.przypisy } : PUSTA;
+  const sekcjaOrzecznictwa = doOrzecznictwa ? sek(doOrzecznictwa)
+    : bezOrzeczen(rejestr) ? { zdanie: ZDANIE_BRAK_ORZECZEN, przypisy: [] } : PUSTA;
 
   // Rozbieznosc orzecznictwa: gdy zdanie ja nazywa, stanowisko musi byc `rozbiezne`,
   // a schemat wymusi wtedy co najmniej dwa stanowiska — usrednienie jest strukturalnie
@@ -289,7 +297,7 @@ export function zlozAnalize(
     podstawa: sek(podstawa),
     warunek: sek(doWarunku),
     orzecznictwo: {
-      ...sek(doOrzecznictwa),
+      ...sekcjaOrzecznictwa,
       stanowisko: doOrzecznictwa ? (rozbiezne ? "rozbiezne" : "dominujace") : "brak",
       ...(rozbiezne ? { stanowiska } : {}),
     },
@@ -333,7 +341,8 @@ export function sprawdzAnalize(a: Analiza, rejestr: Map<string, PozycjaRejestru>
       n.push({ kod: "brak_przypisu", szczegol: `sekcja ${nazwa} pusta` });
       continue;
     }
-    n.push(...sprawdzZdanie(s.zdanie, s.przypisy, rejestr, true));
+    const brakOrzeczen = nazwa === "orzecznictwo" && a.orzecznictwo.stanowisko === "brak" && bezOrzeczen(rejestr);
+    n.push(...sprawdzZdanie(s.zdanie, s.przypisy, rejestr, !brakOrzeczen));
   }
 
   // Sekcja `luka` mowi o tym, czego nie ma — przypisow miec nie moze.

@@ -1,20 +1,16 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod/v4";
-import { kluczIdempotencji } from "../idempotencja";
+import { kluczIdempotencji, sesjaKasy } from "../idempotencja";
 import { kwotaZamowienia, nazwaZamowienia } from "@/lib/pricing";
 import { PRODUKTY_DOKUPIENIA } from "@/data/plans";
 import { wyslijZdarzenieLejka } from "@/lib/lejek-serwer";
+import { KATEGORIE_WORKERA } from "@/lib/produkty";
 
 export const runtime = "nodejs";
 
-const VALID_CATEGORIES = [
-  "pismo-sad", "umowa-podpis", "sprawa-umowa", "rozwod", "windykacja",
-  "wyrok-odwolanie", "podejrzany", "praca", "firma", "inne",
-] as const;
-
 const CheckoutSchema = z.object({
   email: z.email(),
-  category: z.enum(VALID_CATEGORIES),
+  category: z.enum(KATEGORIE_WORKERA),
   amount: z.number().int().min(100).max(200000), // 1 zł – 2 000 zł w groszach
   caseId: z.uuid(),
   accessToken: z.string().regex(/^[0-9a-f]{64}$/i),
@@ -83,11 +79,7 @@ export async function POST(request: NextRequest) {
     const { category, amount, caseId, accessToken, planId, newsletterOptIn } = parsed.data;
     const email = parsed.data.email.trim().toLowerCase();
 
-    // ─── Cena pochodzi z cennika, nie z przegladarki ───────────────────────
-    // Wczesniej kwota przychodzila z formularza i sprawdzany byl tylko przedzial
-    // 1–2000 zl. Zadanie z planId najdrozszego pakietu i amount 100 kupowalo go
-    // za zlotowke. Po usunieciu rabatu lojalnosciowego cena pakietu jest jedyna
-    // dopuszczalna kwota — dodatkow i doplat za nadmiar stron nie ma.
+    // Cena pochodzi z cennika, nie z przegladarki: kwota z formularza musi byc rowna cenie pakietu.
     // Pakiet z dodatkami dozwolonymi dla pakietu albo produkt dokupiony po wyniku
     // (Rozbudowa analizy, Lex Boost, Lex Boost+) — jedna funkcja cennika z webhookiem.
     const dodatki = [...new Set(parsed.data.addons ?? [])];
@@ -186,19 +178,9 @@ export async function POST(request: NextRequest) {
 
     // Ten sam zakup (identyczne parametry) ponowiony po utracie odpowiedzi, podwójnym kliknięciu
     // albo z drugiej karty dostaje od Stripe tę samą sesję zamiast drugiej kasy (PŁ-01).
-    const res = await fetch("https://api.stripe.com/v1/checkout/sessions", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${key}`,
-        "Content-Type": "application/x-www-form-urlencoded",
-        "Idempotency-Key": kluczIdempotencji("sprawa", params),
-      },
-      body: params.toString(),
-    });
+    const { ok, sesja: data } = await sesjaKasy(key, params, kluczIdempotencji("sprawa", params));
 
-    const data = await res.json() as { url?: string; error?: { message: string } };
-
-    if (!res.ok || !data.url) {
+    if (!ok || !data.url) {
       return NextResponse.json(
         { error: data.error?.message || "Stripe error" },
         { status: 500 }

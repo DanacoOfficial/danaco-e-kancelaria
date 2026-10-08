@@ -1,6 +1,7 @@
 import type { Env } from "../index";
 import { wyslijPoczte } from "../lib/resend";
-import { templateLexArenaRaport } from "../lib/email-produkty";
+import { templateLexArenaPotwierdzenie, templateLexArenaRaport } from "../lib/email-produkty";
+import { sha256Hex } from "../lib/auth";
 import { zapytajAsystentaCli } from "../lib/silnik-cli";
 import { EMAIL_RE, VALID_CATEGORIES } from "./cases";
 import { rownyStaly } from "./produkty";
@@ -349,10 +350,40 @@ export async function handleListaOczekujacych(request: Request, env: Env): Promi
   try { b = await request.json() as typeof b; } catch { return json({ error: "Nieprawidłowy JSON" }, 400); }
   const email = String(b.email ?? "").trim().toLowerCase();
   if (!EMAIL_RE.test(email) || email.length > 254) return json({ ok: false, kod: "zly_email" }, 400);
+  const jest = await env.DB.prepare("SELECT token_hash, potwierdzono_at FROM lexarena_lista WHERE email = ?")
+    .bind(email).first<{ token_hash: string | null; potwierdzono_at: number | null }>();
+  if (jest && (jest.potwierdzono_at || !jest.token_hash)) return json({ ok: true, potwierdzony: true });
+  // Rabat early-access dopiero po kliknięciu odsyłacza: formularz przyjmował dowolny adres bez udziału jego właściciela.
+  const token = losowyToken();
   await env.DB.prepare(
-    "INSERT INTO lexarena_lista (email, zrodlo, created_at) VALUES (?, ?, ?) ON CONFLICT(email) DO NOTHING",
-  ).bind(email, String(b.zrodlo ?? "formularz").slice(0, 40), Date.now()).run();
-  return json({ ok: true });
+    `INSERT INTO lexarena_lista (email, zrodlo, created_at, token_hash) VALUES (?, ?, ?, ?)
+     ON CONFLICT(email) DO UPDATE SET token_hash = excluded.token_hash WHERE lexarena_lista.potwierdzono_at IS NULL`,
+  ).bind(email, String(b.zrodlo ?? "formularz").slice(0, 40), Date.now(), await sha256Hex(token)).run();
+  const tpl = templateLexArenaPotwierdzenie(email, `${FRONTEND}/lexarena/potwierdz?token=${token}`);
+  const wysylka = await wyslijPoczte(env, "lexarena-lista", { to: email, subject: tpl.subject, html: tpl.html });
+  return json({ ok: true, potwierdzony: false, wyslano: wysylka.ok }, wysylka.ok ? 200 : 502);
+}
+
+/**
+ * POST /lexarena/lista/potwierdz {token} — przycisk na stronie witryny (/lexarena/potwierdz) potwierdza wpis z rabatem.
+ * Odsyłacz z wiadomości prowadzi na tę stronę: skaner poczty otwierający odsyłacz niczego nie potwierdza.
+ */
+export async function handlePotwierdzenieListy(request: Request, env: Env): Promise<Response> {
+  let b: { token?: unknown };
+  try { b = await request.json() as typeof b; } catch { return json({ ok: false, kod: "zly_json" }, 400); }
+  const token = typeof b.token === "string" ? b.token : "";
+  if (!/^[0-9a-f]{64}$/.test(token)) return json({ ok: false, kod: "nieprawidlowy" }, 400);
+  const hash = await sha256Hex(token);
+  await env.DB.prepare("UPDATE lexarena_lista SET potwierdzono_at = ? WHERE token_hash = ? AND potwierdzono_at IS NULL")
+    .bind(Date.now(), hash).run();
+  const potwierdzony = await env.DB.prepare("SELECT 1 AS jest FROM lexarena_lista WHERE token_hash = ? AND potwierdzono_at IS NOT NULL")
+    .bind(hash).first<{ jest: number }>();
+  return potwierdzony ? json({ ok: true }) : json({ ok: false, kod: "nieprawidlowy" }, 404);
+}
+
+function losowyToken(): string {
+  const bajty = crypto.getRandomValues(new Uint8Array(32));
+  return [...bajty].map((x) => x.toString(16).padStart(2, "0")).join("");
 }
 
 /** Dane raportu do PDF: wynik w układzie raportu analizy (generator PDF) — tylko dla witryny (X-Worker-Secret + token). */

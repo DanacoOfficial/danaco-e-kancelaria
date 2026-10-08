@@ -19,6 +19,14 @@ const ruch = new Map<string, number[]>();
 const PAMIEC_MS = 10 * 60_000;
 const pamiec = new Map<string, { czas: number; dane: unknown }>();
 
+// Sprzątanie przy każdym zapisie (obu trybów): wcześniej powołania zapisywały bez niego.
+function zapamietaj(klucz: string, teraz: number, dane: unknown): void {
+  pamiec.set(klucz, { czas: teraz, dane });
+  if (pamiec.size > 300) {
+    for (const [k, v] of pamiec) if (teraz - v.czas > PAMIEC_MS) pamiec.delete(k);
+  }
+}
+
 function adres(req: NextRequest): string {
   const rzeczywisty = req.headers.get("x-real-ip");
   if (rzeczywisty) return rzeczywisty.trim();
@@ -74,7 +82,7 @@ export async function POST(req: NextRequest) {
     if (!wynik) {
       return blad("baza_niedostepna", "Baza prawa chwilowo nie odpowiada. Spróbuj ponownie.", 503);
     }
-    pamiec.set(klucz, { czas: teraz, dane: wynik });
+    zapamietaj(klucz, teraz, wynik);
     return NextResponse.json({ ok: true, wynik });
   }
 
@@ -90,9 +98,6 @@ export async function POST(req: NextRequest) {
   if (!wynik) {
     return blad("baza_niedostepna", "Linii orzeczniczej nie udało się policzyć. Spróbuj ponownie.", 503);
   }
-  pamiec.set(klucz, { czas: teraz, dane: wynik });
-  if (pamiec.size > 300) {
-    for (const [k, v] of pamiec) if (teraz - v.czas > PAMIEC_MS) pamiec.delete(k);
-  }
+  zapamietaj(klucz, teraz, wynik);
   return NextResponse.json({ ok: true, wynik });
 }

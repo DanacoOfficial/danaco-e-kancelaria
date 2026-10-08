@@ -15,7 +15,8 @@ import { odczytKonta, odczytListy } from "./odczyt";
 import PanelNawigacja from "@/components/konto/PanelNawigacja";
 import PlanKontaKarta from "@/components/konto/PlanKontaKarta";
 import SprawaWPrzestrzeni from "@/components/konto/SprawaWPrzestrzeni";
-import { zWorkera, type StanKonta } from "@/lib/konto";
+import type { StanKonta } from "@/lib/konto";
+import { naglowkiWorkera, zWorkera } from "@/lib/sesja";
 import { formatKwoty } from "@/lib/produkty";
 
 export const dynamic = "force-dynamic";
@@ -83,6 +84,8 @@ const CATEGORY_LABELS: Record<string, string> = {
   "podejrzany": "Sprawa karna",
   "praca": "Prawo pracy",
   "firma": "Firma",
+  "spadek": "Sprawa spadkowa",
+  "konsument": "Sprawa konsumencka",
   "inne": "Inne",
 };
 
@@ -100,14 +103,15 @@ const STATUS_LABELS: Record<string, { label: string; color: string }> = {
   analyzing: { label: "W analizie", color: "text-[var(--color-brand-primary)]" },
   completed: { label: "Gotowa", color: "text-[var(--color-success)]" },
   error: { label: "Błąd analizy", color: "text-[var(--color-error)]" },
+  refunded: { label: "Płatność zwrócona", color: "text-[var(--color-text-muted)]" },
 };
 
 function formatDate(ts: number): string {
   return new Date(ts).toLocaleDateString("pl-PL", { day: "2-digit", month: "2-digit", year: "numeric" });
 }
 
-const pobierz = (sciezka: string, cookieHeader: string) =>
-  fetch(`${WORKER_URL}${sciezka}`, { headers: { Cookie: cookieHeader }, cache: "no-store", signal: AbortSignal.timeout(8000) });
+const pobierz = async (sciezka: string, cookieHeader: string) =>
+  fetch(`${WORKER_URL}${sciezka}`, { headers: await naglowkiWorkera(cookieHeader), cache: "no-store", signal: AbortSignal.timeout(8000) });
 
 export default async function PanelPage({ searchParams }: { searchParams?: Promise<{ sprawy?: string }> }) {
   const parametry = (await searchParams) ?? {};

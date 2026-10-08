@@ -8,7 +8,7 @@ KAT=${2:-${TMPDIR:-/tmp}/lighthouse-$(date -u +%Y%m%d-%H%M)}
 mkdir -p "$KAT"
 export CHROME_PATH=${CHROME_PATH:-/usr/local/bin/chrome}
 for s in / /przepisy/kodeks-cywilny/art-118 /rozwod/katowice /rozwod; do
-  n=$(echo "$s" | sed 's#/#_#g'); [ "$n" = "_" ] && n=_glowna
+  n=${s//\//_}; [ "$n" = "_" ] && n=_glowna
   npx -y lighthouse@12 "$BAZA$s" --quiet --only-categories=performance,seo,accessibility,best-practices \
     --form-factor=mobile --output=json --output-path="$KAT/lh$n.json" --chrome-flags="--headless=new --no-sandbox" >> "$KAT/przebieg.log" 2>&1
 done

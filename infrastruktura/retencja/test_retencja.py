@@ -164,6 +164,18 @@ class DziennikiICzcionki(BazaTestow):
         self.assertFalse(os.path.exists(stary))
         self.assertTrue(os.path.exists(nowy))
 
+    def test_pdf_w_katalogach_spraw_i_znaczniki_usuniecia_po_30_dniach(self):
+        katalog = "var/lib/ekancelaria/dokumenty-pdf"
+        stary = self.plik(f"{katalog}/0d3b1c7e-1111-4222-8333-444455556666/raport-abc.pdf", 31)
+        nowy = self.plik(f"{katalog}/9a8b7c6d-1111-4222-8333-444455556666/pismo-def.pdf", 3)
+        znacznik = self.plik(f"{katalog}/.usuniete/0d3b1c7e-1111-4222-8333-444455556666", 40)
+        w = self.uruchom(True)
+        self.assertFalse(os.path.exists(stary))
+        self.assertFalse(os.path.exists(os.path.dirname(stary)))
+        self.assertFalse(os.path.exists(znacznik))
+        self.assertTrue(os.path.exists(nowy))
+        self.assertEqual(self.wynik(w, "dokumenty_pdf")["usuniete"], 2)
+
 
 class Bezpieczenstwo(BazaTestow):
     def test_dowiazania_symboliczne_sa_pomijane_a_cel_dowiazania_nietykany(self):

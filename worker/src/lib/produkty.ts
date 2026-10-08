@@ -249,7 +249,7 @@ export async function cenaProduktu(db: BazaCen, p: Produkt, email?: string): Pro
     waluta = w.waluta === "eur" ? "eur" : "pln";
   }
   if (p.cenaWczesnaGr && email) {
-    const lista = await db.prepare("SELECT 1 AS jest FROM lexarena_lista WHERE email = ? AND wykorzystano_at IS NULL")
+    const lista = await db.prepare("SELECT 1 AS jest FROM lexarena_lista WHERE email = ? AND wykorzystano_at IS NULL AND (token_hash IS NULL OR potwierdzono_at IS NOT NULL)")
       .bind(email.trim().toLowerCase()).first<{ jest: number }>();
     if (lista) return { kwotaGr: p.cenaWczesnaGr, bazaGr, waluta, rabat: "early-access" };
   }
@@ -306,6 +306,9 @@ export function okresAbonamentu(okresOd: number, teraz: number): { od: number; d
 }
 
 export const STATUSY_Z_DOSTEPEM: readonly string[] = ["aktywny", "zalegly", "rezygnacja"];
+
+/** Zaległa płatność abonamentu (analiz albo planu konta): dostęp najwyżej tyle po końcu opłaconego okresu (PŁ-04). */
+export const KARENCJA_ZALEGLOSCI_MS = 7 * 24 * 60 * 60 * 1000;
 
 export function abonamentMaDostep(status: string): boolean {
   return STATUSY_Z_DOSTEPEM.includes(status);

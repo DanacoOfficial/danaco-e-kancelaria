@@ -55,7 +55,10 @@ export function kluczDoSegmentu(klucz: string): string {
 }
 
 export function segmentDoKlucza(segment: string): string {
-  return decodeURIComponent(String(segment || "")).replace(/~/g, "/");
+  const surowy = String(segment || "");
+  let klucz = surowy;
+  try { klucz = decodeURIComponent(surowy); } catch { /* segment bez kodowania procentowego */ }
+  return klucz.replace(/~/g, "/");
 }
 
 // ── Jednostka redakcyjna ────────────────────────────────────────────────────

@@ -124,13 +124,13 @@ export default function LexArenaWaitlistForm() {
           className="text-2xl font-bold font-display mb-3"
           style={{ fontFamily: "var(--font-display)", color: "var(--color-text-primary)" }}
         >
-          Jesteś na liście ✨
+          Sprawdź skrzynkę e-mail
         </h3>
         <p className="text-base mb-2" style={{ color: "var(--color-text-secondary)" }}>
-          Dostaniesz od nas wiadomość, gdy LexArena ruszy.
+          Wysłaliśmy odsyłacz potwierdzający. Zapis na listę zacznie obowiązywać po jego kliknięciu.
         </p>
         <p className="text-sm" style={{ color: "var(--color-text-muted)" }}>
-          Early-access subscribers dostają <strong>40% rabatu</strong> na pierwszą sesję — automatycznie, bez kodu.
+          Po potwierdzeniu adresu dostajesz <strong>40% rabatu</strong> na pierwszą sesję — automatycznie, bez kodu.
         </p>
       </div>
     );

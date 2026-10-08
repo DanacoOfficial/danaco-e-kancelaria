@@ -13,6 +13,7 @@ vi.mock("@/lib/rozmowa-strumien", () => ({
 import { POST as otworz } from "./route";
 import { POST as odpowiedz } from "./odpowiedz/route";
 import { zbudujStrumien } from "@/lib/rozmowa-strumien";
+import { pobierzSesje } from "@/lib/rozmowa-sesja";
 
 let ip = 0;
 const zadanie = (trasa: string, cialo: unknown) =>
@@ -42,6 +43,22 @@ describe("rozmowa LEX należy do konta, które ją otworzyło (SEC-06)", () => {
     const wlasna = await odpowiedz(zadanie("rozmowa/odpowiedz", { id_sesji: id, doprecyzowanie: "kaucja" }));
     expect(wlasna.status).toBe(200);
     expect(zbudujStrumien).toHaveBeenCalledTimes(2);
+  });
+
+  it("odpowiedź na pytanie przejmuje zwrot zapytania rozliczonego przy otwarciu (jeden raz)", async () => {
+    const start = await otworz(zadanie("rozmowa", { fraza: "zachowek po rodzicach" }));
+    const id = start.headers.get("X-Id-Sesji") as string;
+    const sesja = pobierzSesje(id, "konto-a");
+    if (!sesja) throw new Error("brak sesji");
+    const zwrot = vi.fn();
+    sesja.zwrot_oczekujacy = zwrot;
+    sesja.pytanie_otwarte = { id_pytania: "p1", wymiar: "akt", wystawione_ms: Date.now(), numer: 1 };
+
+    const res = await odpowiedz(zadanie("rozmowa/odpowiedz", { id_sesji: id, id_pytania: "p1", wybrana_opcja: "KC" }));
+    expect(res.status).toBe(200);
+    const opcje = vi.mocked(zbudujStrumien).mock.calls.at(-1)?.[1];
+    expect(opcje?.poNiepowodzeniu).toBe(zwrot);
+    expect(sesja.zwrot_oczekujacy).toBeNull();
   });
 
   it("bez zweryfikowanego konta obie trasy odpowiadają 401", async () => {

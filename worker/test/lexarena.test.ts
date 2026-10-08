@@ -290,13 +290,25 @@ describe("Raport sesji LexArena", () => {
 });
 
 describe("Lista oczekujących LexArena", () => {
-  it("wpis przez trasę z sekretem obniża cenę pierwszego zamówienia do early-access", async () => {
+  it("wpis przez trasę z sekretem obniża cenę dopiero po potwierdzeniu adresu odsyłaczem z wiadomości", async () => {
     const db = bazaD1();
+    const poczta = atrapaFetch();
     expect((await post("/internal/lexarena/lista", { email: "ola@example.com" }, db)).status).toBe(401);
     expect((await post("/internal/lexarena/lista", { email: "zly" }, db, { "X-Worker-Secret": SEKRET_WORKERA })).status).toBe(400);
     expect((await post("/internal/lexarena/lista", { email: "Ola@Example.com", zrodlo: "formularz" }, db, { "X-Worker-Secret": SEKRET_WORKERA })).status).toBe(200);
     await post("/internal/lexarena/lista", { email: "ola@example.com" }, db, { "X-Worker-Secret": SEKRET_WORKERA });
     expect(wiersz<{ n: number }>(db, "SELECT COUNT(*) AS n FROM lexarena_lista").n).toBe(1);
+    // Bez potwierdzenia (dowolny adres wpisany w formularz) rabatu nie ma.
+    expect((await zamow(db, "lexarena-solo", "ola@example.com")).tresc).toMatchObject({ rabat: null });
+    const odsylacze = poczta.filter((w) => w.adres.startsWith("https://api.resend.com/"))
+      .map((w) => (JSON.parse(w.cialo) as { html: string }).html.match(/e-kancelaria\.app\/lexarena\/potwierdz\?token=([0-9a-f]{64})/)?.[1]);
+    const token = odsylacze.at(-1) as string;
+    expect(token).toBeTruthy();
+    // Odsyłacz prowadzi na stronę z przyciskiem; samo otwarcie (GET, np. skaner poczty) niczego nie potwierdza.
+    expect((await wywolaj(`/lexarena/lista/potwierdz?token=${token}`, {}, db)).status).toBe(404);
+    expect((await zamow(db, "lexarena-solo", "ola@example.com")).tresc).toMatchObject({ rabat: null });
+    expect((await post("/lexarena/lista/potwierdz", { token: "0".repeat(64) }, db)).status).toBe(404);
+    expect((await post("/lexarena/lista/potwierdz", { token }, db)).status).toBe(200);
     const { tresc } = await zamow(db, "lexarena-solo", "ola@example.com");
     expect(tresc).toMatchObject({ kwotaGr: 47_900, rabat: "early-access" });
   });

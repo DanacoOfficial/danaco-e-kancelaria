@@ -516,8 +516,20 @@ def _lista(wartosc) -> list:
     return [w.strip() for w in t.split("\n") if w.strip()] if t else []
 
 
-def pismo_z_draftu(draft, sprawa=None) -> dict | None:
-    """Pole `pismo` wyniku z projektu DanacoDraft; None, gdy projekt nie ma petitum albo uzasadnienia."""
+def strona_z_materialu(linia: str, materialy: str | None) -> str:
+    """Wiersz strony komparycji („Rola: nazwa, adres”): nazwa spoza materiału klienta staje się luką do uzupełnienia."""
+    rola, dwukropek, dane = linia.partition(":")
+    if materialy is None or not dwukropek or "[" in dane:
+        return linia
+    nazwa = dane.split(",")[0].strip()
+    if not nazwa or naglowek._w_materiale(nazwa, materialy):
+        return linia
+    return f"{rola.strip()}: [imię i nazwisko albo nazwa], [adres]"
+
+
+def pismo_z_draftu(draft, sprawa=None, materialy: str | None = None) -> dict | None:
+    """Pole `pismo` wyniku z projektu DanacoDraft; None, gdy projekt nie ma petitum albo uzasadnienia.
+    `materialy` (tekst materiału klienta) włącza kontrolę stron postępowania jak dla sygnatury."""
     if not isinstance(draft, dict):
         return None
     k = draft.get("komparycja") if isinstance(draft.get("komparycja"), dict) else {}
@@ -534,7 +546,7 @@ def pismo_z_draftu(draft, sprawa=None) -> dict | None:
     wps = _tekst(k.get("wartosc_przedmiotu_sporu") or k.get("wartosc_przedmiotu_zaskarzenia"))
     komparycja = [_tekst(k.get("miejscowosc_data") or k.get("miejsce_i_data")) or "[miejscowość], dnia [data] r.", ""]
     komparycja += [w.strip() for w in re.split(r"\n", sad) if w.strip()] + ["", f"Sygn. akt: {sygnatura}", ""]
-    komparycja += [w.strip() for w in _tekst(k.get("strony")).split("\n") if w.strip()]
+    komparycja += [strona_z_materialu(w.strip(), materialy) for w in _tekst(k.get("strony")).split("\n") if w.strip()]
     if wps:
         komparycja += ["", wps if re.match(r"(?i)warto", wps) else f"Wartość przedmiotu sporu: {wps}"]
     komparycja += ["", tytul.upper()]

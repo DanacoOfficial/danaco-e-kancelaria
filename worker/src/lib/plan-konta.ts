@@ -1,5 +1,5 @@
 import type { Env } from "../index";
-import { abonamentMaDostep, produkt, PRZESTRZEN_BEZPLATNA_B, sqlRodziny } from "./produkty";
+import { abonamentMaDostep, KARENCJA_ZALEGLOSCI_MS, produkt, PRZESTRZEN_BEZPLATNA_B, sqlRodziny } from "./produkty";
 
 /**
  * Plan konta klienta (bezpłatne, Podstawowe, Premium, Kancelaria): przestrzeń na pliki i tygodniowy
@@ -55,9 +55,10 @@ interface PlanPrzyznany {
   zapytan_ai_tydzien: number | null;
 }
 
-/** Plan rezygnujący działa do końca opłaconego okresu (z dobą zapasu na księgowanie), jak abonament analiz. */
+/** Jak abonament analiz: rezygnacja do końca okresu (z dobą zapasu), zaległość z karencją po jego końcu. */
 function planDostepny(a: AbonamentKonta, teraz: number): boolean {
   if (!abonamentMaDostep(a.status)) return false;
+  if (a.status === "zalegly" && a.oplacony_do !== null && teraz > a.oplacony_do + KARENCJA_ZALEGLOSCI_MS) return false;
   return !(a.status === "rezygnacja" && a.oplacony_do !== null && teraz > a.oplacony_do + DOBA_MS);
 }
 
@@ -146,14 +147,14 @@ export async function zajetaPrzestrzen(env: Env, userId: string): Promise<number
 export const SQL_BAJTY_SPRAWY = `(COALESCE(length(CAST(result AS BLOB)), 0) + COALESCE(length(CAST(answers AS BLOB)), 0)
   + COALESCE(length(CAST(dane_pisma AS BLOB)), 0) + COALESCE(file_bytes, 0))`;
 
-/**
- * Zachowanie zakończonej analizy w przestrzeni konta: treść przestaje podlegać 30-dniowej retencji
- * i jest przechowywana w ramach konta, o ile mieści się w limicie planu. Jedno zapytanie sprawdza limit i zapisuje.
- */
-export async function zachowajSprawe(env: Env, caseId: string, userId: string, limitB: number, teraz = Date.now()): Promise<boolean> {
+/** Zachowanie analizy w przestrzeni w limicie planu; zapis automatyczny pomija analizę zwolnioną przez użytkownika. */
+export async function zachowajSprawe(
+  env: Env, caseId: string, userId: string, limitB: number, teraz = Date.now(), automatycznie = false,
+): Promise<boolean> {
   const w = await env.DB.prepare(
-    `UPDATE cases SET konto_zachowane_at = ?, konto_bajty = ${SQL_BAJTY_SPRAWY}
+    `UPDATE cases SET konto_zachowane_at = ?, konto_bajty = ${SQL_BAJTY_SPRAWY}, konto_zwolniona_at = NULL
      WHERE id = ? AND user_id = ? AND status = 'completed' AND result IS NOT NULL AND konto_zachowane_at IS NULL
+       ${automatycznie ? "AND konto_zwolniona_at IS NULL" : ""}
        AND ${SQL_ZAJETA_PRZESTRZEN} + ${SQL_BAJTY_SPRAWY} <= ?`,
   ).bind(teraz, caseId, userId, userId, userId, limitB).run();
   return (w.meta?.changes ?? 0) > 0;

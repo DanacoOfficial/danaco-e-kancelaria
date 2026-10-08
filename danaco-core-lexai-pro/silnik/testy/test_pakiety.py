@@ -193,6 +193,17 @@ class PismoZProjektu(unittest.TestCase):
         self.assertEqual(pakiety.braki({"pismo": p}, pakiety.zakres({"plan": "pro"}))
                          .count("pismo"), 0)
 
+    def test_strony_spoza_materialu_klienta_jako_luka(self):
+        """Nazwa strony, której nie ma w materiale klienta, nie trafia do komparycji (jak sygnatura)."""
+        projekt = dict(self.PROJEKT, komparycja=dict(self.PROJEKT["komparycja"],
+                       strony="Powód: Wymyślona Windykacja S.A., ul. Fikcyjna 1\nPozwany: Jan Kowalski, ul. Prosta 2"))
+        linie = pakiety.pismo_z_draftu(projekt, {}, "Nakaz zapłaty doręczony Janowi Kowalskiemu. Pozwany: Jan  Kowalski")["komparycja"].split("\n")
+        self.assertIn("Powód: [imię i nazwisko albo nazwa], [adres]", linie)
+        self.assertIn("Pozwany: Jan Kowalski, ul. Prosta 2", linie)
+        self.assertNotIn("Wymyślona", "\n".join(linie))
+        # Bez materiału (wywołanie bez kontroli) wiersze zostają jak w projekcie.
+        self.assertIn("Powód: Wymyślona Windykacja S.A., ul. Fikcyjna 1", pakiety.pismo_z_draftu(projekt, {})["komparycja"])
+
     def test_sygnatura_z_naglowka_sprawy_i_brak_projektu(self):
         self.assertEqual(pakiety.pismo_z_draftu(self.PROJEKT, {"sygnatura": "VI Nc-e 123/26"})["sygnatura"], "VI Nc-e 123/26")
         self.assertIsNone(pakiety.pismo_z_draftu({"petitum": []}))

@@ -52,6 +52,14 @@ export interface AnalizaWPrzestrzeni {
   created_at: number;
 }
 
+const STATUSY_BLOKUJACE_ZAKUP = ["aktywny", "zalegly", "rezygnacja", "wstrzymany"]; // Worker: STATUSY_TRWAJACE
+
+/** Plan bez dostępu (np. wstrzymany), przy którym Worker odmawia zakupu nowego planu. */
+export function planBlokujacyZakup(stan: Pick<StanKonta, "plan">): NonNullable<StanKonta["plan"]["abonament"]> | null {
+  const ab = stan.plan.abonament;
+  return ab && !ab.dostep && STATUSY_BLOKUJACE_ZAKUP.includes(ab.status) ? ab : null;
+}
+
 /** Cena eksportu danych konta z serwera w groszach netto (Regulamin § 8d ust. 11; Worker: lib/produkty.ts). */
 export const CENA_EKSPORTU_NETTO_GR = 49_900;
 
@@ -97,15 +105,4 @@ export async function zadanieKonta<T = Record<string, unknown>>(sciezka: string,
   const d = (await res.json().catch(() => ({}))) as T & { error?: string };
   if (!res.ok) throw new Error(d.error || "Operacja nie powiodła się.");
   return d;
-}
-
-/** Odczyt z serwera witryny (komponenty serwerowe panelu): ciasteczko sesji przekazane wprost. */
-export async function zWorkera<T>(sciezka: string, ciasteczko: string): Promise<T | null> {
-  try {
-    const res = await fetch(`${WORKER_URL_KONTA}${sciezka}`, { headers: { Cookie: ciasteczko }, cache: "no-store" });
-    if (!res.ok) return null;
-    return (await res.json()) as T;
-  } catch {
-    return null;
-  }
 }

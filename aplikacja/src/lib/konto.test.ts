@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { czytelnyRozmiar, mozeTrafiacDoAnalizy, procentPrzestrzeni } from "./konto";
+import { czytelnyRozmiar, mozeTrafiacDoAnalizy, planBlokujacyZakup, procentPrzestrzeni, type StanKonta } from "./konto";
 import { opisCenyNetto, okresPlatnosci } from "./produkty";
 import { dokumentLexPdf, nazwaPlikuLex, tekstNotatki, type DokumentLex } from "./zapis-lex";
 
@@ -56,5 +56,22 @@ describe("zapis treści z bazy LEX w przestrzeni konta", () => {
   it("PDF z polskimi znakami powstaje (czcionki z repozytorium)", async () => {
     const plik = await dokumentLexPdf(dokument);
     expect(new TextDecoder().decode(plik.slice(0, 5))).toBe("%PDF-");
+  });
+});
+
+describe("planBlokujacyZakup", () => {
+  const ab = (status: string, dostep: boolean) => ({ plan: { abonament: {
+    produktId: "konto-premium", nazwa: "Premium", status, dostep, oplaconyDo: null, rezygnacjaAt: null, okresMiesiecy: 1,
+  } } }) as unknown as Pick<StanKonta, "plan">;
+
+  it("plan wstrzymany bez dostępu blokuje zakup (Worker odpowiada 409), więc panel nie pokazuje przycisku zakupu", () => {
+    expect(planBlokujacyZakup(ab("wstrzymany", false))?.nazwa).toBe("Premium");
+    expect(planBlokujacyZakup(ab("zalegly", false))).not.toBeNull();
+  });
+
+  it("plan z dostępem, zakończony albo brak planu nie jest blokadą zakupu", () => {
+    expect(planBlokujacyZakup(ab("aktywny", true))).toBeNull();
+    expect(planBlokujacyZakup(ab("zakonczony", false))).toBeNull();
+    expect(planBlokujacyZakup({ plan: { abonament: null } } as unknown as Pick<StanKonta, "plan">)).toBeNull();
   });
 });

@@ -1,4 +1,5 @@
 import { cookies } from "next/headers";
+import { naglowkiWorkera } from "./sesja";
 
 // Dostęp do administracji rozstrzyga rola zapisana w bazie (users.rola), sprawdzana zawsze przez Workera.
 // ADMIN_EMAILE działa wyłącznie dla konta bez roli w odpowiedzi; jawna rola inna niż „admin” odmawia.
@@ -27,7 +28,7 @@ export async function adresAdministratora(): Promise<string | null> {
 
   try {
     const res = await fetch(`${WORKER_URL}/users/me`, {
-      headers: { Cookie: naglowek },
+      headers: await naglowkiWorkera(naglowek),
       cache: "no-store",
       signal: AbortSignal.timeout(10_000),
     });

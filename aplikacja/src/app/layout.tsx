@@ -168,14 +168,8 @@ export default function RootLayout({
         <a href="#main-content" className="skip-to-content">
           Przejdź do treści
         </a>
-        <TagGoogle id={ID_GOOGLE_ADS} />
-        {(GA_ID || POSTHOG_KEY) && (
-          <AnalyticsGate
-            gaId={GA_ID}
-            posthogKey={POSTHOG_KEY}
-            posthogHost={POSTHOG_HOST}
-          />
-        )}
+        <TagGoogle id={ID_GOOGLE_ADS} ga4={GA_ID} />
+        {POSTHOG_KEY && <AnalyticsGate posthogKey={POSTHOG_KEY} posthogHost={POSTHOG_HOST} />}
         <PomiarCzasu />
         {CF_ANALYTICS_TOKEN && (
           <Script

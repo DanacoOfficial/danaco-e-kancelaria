@@ -2,25 +2,26 @@
 
 import Script from "next/script";
 import { useSyncExternalStore } from "react";
-import { SKRYPT_CONSENT_MODE, wartoscZgody, zgodaReklamowa } from "@/lib/consent-mode";
+import { SKRYPT_CONSENT_MODE, planTaguGoogle, skryptKonfiguracji, wartoscZgody, zgodaReklamowa } from "@/lib/consent-mode";
 import { ZDARZENIE_ZGODY } from "@/lib/zgoda-cookies";
 import { TAG_TYLKO_PO_ZGODZIE, adresZParametramiKlikniecia, parametryKlikniecia } from "@/lib/google-ads";
 
-// Tag Google Ads z Consent Mode v2. Skrypt zgód (domyślna odmowa czterech zgód) jest zawsze; gtag.js ładuje się albo
-// dopiero po zgodzie reklamowej (tryb podstawowy, domyślny), albo od razu (tryb zaawansowany).
+// Tag Google (Ads i GA4) z Consent Mode v2. Skrypt zgód (domyślna odmowa czterech zgód) jest zawsze; jeden gtag.js
+// ładuje się po pierwszej zgodzie, która włącza którykolwiek identyfikator (planTaguGoogle).
 
 interface TagGoogleProps {
   id: string;
+  ga4?: string;
 }
 
 // Parametry kliknięcia z adresu wejścia, tylko w pamięci karty.
 const KLIKNIECIE_WEJSCIA = typeof window === "undefined" ? "" : parametryKlikniecia(window.location.href);
 
-const maZgode = () => zgodaReklamowa(wartoscZgody(document.cookie));
+const zgodaZCiasteczka = () => wartoscZgody(document.cookie);
 
 // gtag.js czyta gclid z adresu strony: zgoda dana na innej podstronie niż wejście przywraca parametry przed jego załadowaniem.
 function przywrocKlikniecie(): void {
-  if (!KLIKNIECIE_WEJSCIA || !maZgode()) return;
+  if (!KLIKNIECIE_WEJSCIA || !zgodaReklamowa(zgodaZCiasteczka())) return;
   const adres = adresZParametramiKlikniecia(window.location.href, KLIKNIECIE_WEJSCIA);
   if (adres !== window.location.href) window.history.replaceState(window.history.state, "", adres);
 }
@@ -34,22 +35,23 @@ function subskrybuj(powiadom: () => void): () => void {
   return () => window.removeEventListener(ZDARZENIE_ZGODY, poZmianie);
 }
 
-export default function TagGoogle({ id }: TagGoogleProps) {
-  const zgoda = useSyncExternalStore(subskrybuj, maZgode, () => false);
-  const ladujTag = zgoda || !TAG_TYLKO_PO_ZGODZIE;
+export default function TagGoogle({ id, ga4 }: TagGoogleProps) {
+  const zgoda = useSyncExternalStore(subskrybuj, zgodaZCiasteczka, () => "");
+  const plan = planTaguGoogle(zgoda, id, ga4, TAG_TYLKO_PO_ZGODZIE);
   return (
     <>
       <Script id="tag-google-zgoda" strategy="beforeInteractive" dangerouslySetInnerHTML={{ __html: SKRYPT_CONSENT_MODE }} />
-      {ladujTag && (
-        <>
-          <Script id="tag-google" strategy="afterInteractive" src={`https://www.googletagmanager.com/gtag/js?id=${id}`} />
-          <Script
-            id="tag-google-config"
-            strategy="afterInteractive"
-            dangerouslySetInnerHTML={{ __html: `gtag('js', new Date());\ngtag('config', '${id}');` }}
-          />
-        </>
+      {plan.zrodlo && (
+        <Script id="tag-google" strategy="afterInteractive" src={`https://www.googletagmanager.com/gtag/js?id=${plan.zrodlo}`} />
       )}
+      {plan.konfiguracje.map((cel) => (
+        <Script
+          key={cel}
+          id={`tag-google-config-${cel}`}
+          strategy="afterInteractive"
+          dangerouslySetInnerHTML={{ __html: skryptKonfiguracji(cel) }}
+        />
+      ))}
     </>
   );
 }

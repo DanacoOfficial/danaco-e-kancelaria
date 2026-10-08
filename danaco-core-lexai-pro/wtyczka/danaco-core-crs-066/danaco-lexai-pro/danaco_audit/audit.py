@@ -455,8 +455,8 @@ def gate4_formalia_narracyjnosc(draft: dict, idx: DanacoIndex = None) -> dict:
     # Hedging — sprawdzenie wstępne (powtórzenie z Drafta)
     SLOWA_HEDGINGU = {'wydaje się', 'być może', 'prawdopodobnie', 'chyba',
                       'raczej', 'podobno', 'pewnie', 'możliwe że'}
-    cala_tresc = '\n'.join(sek.get('tresc', '') for sek in uzas).lower()
-    znalezione_hedge = [s for s in SLOWA_HEDGINGU if s in cala_tresc]
+    from danaco_draft.draft import wykryj_hedging
+    znalezione_hedge = wykryj_hedging('\n'.join(sek.get('tresc', '') for sek in uzas), SLOWA_HEDGINGU)
     if znalezione_hedge:
         problemy.append(f"Hedging w narracji: {znalezione_hedge}")
 

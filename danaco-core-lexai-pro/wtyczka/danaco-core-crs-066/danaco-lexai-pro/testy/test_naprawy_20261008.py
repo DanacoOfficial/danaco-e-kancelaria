@@ -417,3 +417,14 @@ def test_stan_czyta_vault_z_katalogu(tmp_path):
     dobra = [s for s in sprawy if 'etapy' in s][0]
     assert dobra['etapy']['compas'] is True and dobra['etap'] == 'COMPAS_OK'
     assert any('blad' in s for s in sprawy)
+
+
+def test_hedging_tylko_calymi_wyrazami_w_draft_i_audycie():
+    """Ustawowe „chyba że” (art. 471 k.c.), „zapewnienie” i „uprawdopodobnienie” blokowały pismo jako hedging
+    (dopasowanie podciągu) w DanacoDraft i w Gate 4 DanacoAudit."""
+    from danaco_draft.draft import wykryj_hedging
+    ustawowe = ("Dłużnik obowiązany jest do naprawienia szkody, chyba że niewykonanie jest następstwem okoliczności, "
+                "za które nie ponosi odpowiedzialności. Wniosek o zapewnienie dowodu i uprawdopodobnienie roszczenia.")
+    assert wykryj_hedging(ustawowe) == []
+    assert wykryj_hedging("Powód chyba nie wykazał szkody; być może, że termin minął.") == ["być może", "chyba"]
+    assert wykryj_hedging("Możliwe, że roszczenie przedawniło się.") == ["możliwe że"]

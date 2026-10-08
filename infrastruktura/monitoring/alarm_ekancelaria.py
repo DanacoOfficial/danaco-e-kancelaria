@@ -272,13 +272,14 @@ def kontrola_kont_cli(sprawy):
             zle.append(f"{os.path.basename(profil)}: brak pliku oauth-token")
             continue
         srodowisko = {"PATH": "/usr/local/bin:/usr/bin:/bin", "HOME": os.path.dirname(profil),
-                      "CLAUDE_CONFIG_DIR": profil,
-                      "CLAUDE_CODE_OAUTH_TOKEN": open(token, encoding="utf-8").read().strip()}
+                      "CLAUDE_CONFIG_DIR": profil}
         try:
+            # Token czyta powłoka konta silnika z pliku: w argumentach runuser był widoczny w /proc/<pid>/cmdline.
             proces = subprocess.run(
                 ["runuser", "-u", "ekancelaria-silnik", "--", "env", "-i",
                  *[f"{k}={v}" for k, v in srodowisko.items()],
-                 "claude", "-p", "Odpowiedz jednym słowem: ok", "--model", "claude-haiku-4-5"],
+                 "sh", "-c", 'CLAUDE_CODE_OAUTH_TOKEN="$(cat "$1")" exec claude -p "Odpowiedz jednym słowem: ok" '
+                 '--model claude-haiku-4-5', "sh", token],
                 capture_output=True, text=True, timeout=120, cwd="/var/lib/ekancelaria-silnik")
             if proces.returncode != 0:
                 zle.append(f"{os.path.basename(profil)}: {(proces.stdout + proces.stderr).strip()[:160]}")

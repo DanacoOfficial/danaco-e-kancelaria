@@ -246,6 +246,28 @@ class TestProby(unittest.TestCase):
 
 
 
+class TestKontKli(unittest.TestCase):
+    def test_token_konta_nie_trafia_do_argumentow_procesu(self):
+        """Argumenty runuser są widoczne w /proc/<pid>/cmdline dla każdego konta serwera: token tylko z pliku."""
+        with tempfile.TemporaryDirectory() as katalog:
+            profil = os.path.join(katalog, "profil-core")
+            os.makedirs(profil)
+            with open(os.path.join(profil, "oauth-token"), "w", encoding="utf-8") as f:
+                f.write("sk-ant-oat-TAJNY\n")
+            env = os.path.join(katalog, "silnik.env")
+            with open(env, "w", encoding="utf-8") as f:
+                f.write(f"SILNIK_PROFILE={profil}\n")
+            sprawy = []
+            with mock.patch.object(A, "STAN", katalog), mock.patch.object(A, "ENV_ANALIZ_CLI", env), \
+                 mock.patch.object(A.subprocess, "run", return_value=mock.Mock(returncode=0, stdout="ok", stderr="")) as run:
+                A.kontrola_kont_cli(sprawy)
+            argv = run.call_args[0][0]
+            self.assertFalse(any("TAJNY" in str(a) for a in argv))
+            self.assertIn(os.path.join(profil, "oauth-token"), argv)
+            self.assertNotIn("env", run.call_args[1])
+            self.assertEqual(sprawy, [])
+
+
 class TestBieguSilnika(unittest.TestCase):
     def uruchom(self, kod, odp):
         sprawy = []

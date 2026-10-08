@@ -80,7 +80,7 @@ const features = [
   {
     Icon: Code2,
     title: "API REST",
-    desc: "Odpowiedzi JSON, dokumentacja OpenAPI 3.1, SDK dla Python i Node.js. Integracja w kilka godzin.",
+    desc: "Odpowiedzi JSON z kluczem API konta B2B: zlecenie analizy, jej stan i wynik oraz saldo kredytów.",
   },
   {
     Icon: Palette,
@@ -89,8 +89,8 @@ const features = [
   },
   {
     Icon: BarChart3,
-    title: "Raporty zbiorcze",
-    desc: "Dashboard dla działu prawnego. Historia analiz, eksport CSV/PDF, statystyki użycia.",
+    title: "Panel konta B2B",
+    desc: "Historia analiz, wyniki w PDF i saldo kredytów w jednym panelu.",
   },
   {
     Icon: Lock,
@@ -99,8 +99,8 @@ const features = [
   },
   {
     Icon: HeadphonesIcon,
-    title: "Dedykowany support",
-    desc: "SLA z gwarantowanym czasem odpowiedzi, onboarding techniczny, szkolenia dla zespołu.",
+    title: "Wsparcie",
+    desc: "Pomoc przy uruchomieniu konta i integracji API przez kontakt mailowy z zespołem.",
   },
   {
     Icon: Receipt,
@@ -110,7 +110,7 @@ const features = [
 ];
 
 const stats = [
-  { label: "uptime", value: "99.9%" },
+  { label: "rozliczenie", value: "kredyty" },
   { label: "API", value: "REST" },
   { label: "zgodność", value: "RODO" },
   { label: "serwery", value: "EU" },
@@ -394,16 +394,15 @@ export default function DlaFirmPage() {
                   className="text-base leading-relaxed mb-6"
                   style={{ color: "var(--color-text-secondary)" }}
                 >
-                  REST API z odpowiedziami JSON. Dokumentacja OpenAPI 3.1,
-                  gotowe przykłady dla Python i Node.js. Integracja zajmuje
-                  kilka godzin, nie tygodni.
+                  REST API z odpowiedziami JSON. Analizę zlecasz jednym
+                  żądaniem, a stan i wynik pobierasz po jej identyfikatorze.
                 </p>
                 <ul className="space-y-2 mb-8">
                   {[
                     "Ustrukturyzowane odpowiedzi JSON",
-                    "Dokumentacja OpenAPI 3.1",
-                    "Webhook dla asynchronicznych analiz",
-                    "Klucze API per środowisko (dev/prod)",
+                    "Zlecenie analizy, pisma albo analizy kompleksowej",
+                    "Stan i wynik analizy po identyfikatorze",
+                    "Saldo kredytów konta B2B",
                   ].map((item) => (
                     <li
                       key={item}

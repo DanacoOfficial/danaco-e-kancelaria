@@ -22,7 +22,7 @@ ENV_PLIK = "/etc/danaco/ekancelaria.env"
 ADRES_PUNKTU = "https://e-kancelaria.app/api/stripe/webhook"
 POTRZEBNE = [
     "checkout.session.completed", "checkout.session.async_payment_succeeded", "checkout.session.async_payment_failed",
-    "charge.refunded", "charge.dispute.created", "charge.dispute.closed",
+    "checkout.session.expired", "charge.refunded", "charge.dispute.created", "charge.dispute.closed",
     "invoice.paid", "invoice.payment_failed", "customer.subscription.updated", "customer.subscription.deleted",
 ]
 

@@ -20,9 +20,18 @@ class Brakujace(unittest.TestCase):
                   "checkout.session.completed", "charge.refunded"):
             self.assertIn(z, Z.POTRZEBNE)
 
+    def test_lista_zgodna_ze_zdarzeniami_stripe_obslugiwanymi_przez_workera(self):
+        """Brak checkout.session.expired: porzucona kasa nie zwalniała od razu rezerwacji adresu (Worker obsługuje zdarzenie)."""
+        import re
+        with open(os.path.join(KATALOG, "..", "worker", "src", "routes", "webhook.ts"), encoding="utf-8") as f:
+            zrodlo = f.read()
+        blok = re.search(r"const OBSLUGIWANE = new Set\(\[(.*?)\]\);", zrodlo, re.S).group(1)
+        stripe = {z for z in re.findall(r'"([a-z_.]+)"', blok) if not z.startswith("ekancelaria.")}
+        self.assertEqual(stripe, set(Z.POTRZEBNE))
+
     def test_brakujace_i_gwiazdka(self):
         self.assertEqual(Z.brakujace(PUNKT["enabled_events"]),
-                         ["invoice.paid", "invoice.payment_failed", "customer.subscription.updated", "customer.subscription.deleted"])
+                         ["checkout.session.expired", "invoice.paid", "invoice.payment_failed", "customer.subscription.updated", "customer.subscription.deleted"])
         self.assertEqual(Z.brakujace(["*"]), [])
         self.assertEqual(Z.brakujace(Z.POTRZEBNE), [])
 

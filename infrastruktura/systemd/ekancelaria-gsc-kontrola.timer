@@ -2,7 +2,9 @@
 Description=e-kancelaria.app — kontrola Search Console raz na dobę (pełna inspekcja w poniedziałki) · Danaco Core CRS
 
 [Timer]
-OnCalendar=*-*-* 05:40:00 UTC
+# Po odnowieniu dziennego limitu inspekcji URL (północ czasu pacyficznego: 07:00 UTC latem, 08:00 UTC zimą),
+# żeby kontrola nie trafiała na limit wyczerpany doraźnymi audytami poprzedniej doby.
+OnCalendar=*-*-* 08:20:00 UTC
 RandomizedDelaySec=10min
 Persistent=true
 AccuracySec=5min

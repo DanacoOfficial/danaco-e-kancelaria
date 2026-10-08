@@ -11,6 +11,7 @@ Użycie: gsc-audyt.py [--katalog KATALOG] [--bez-inspekcji] [--dni 90]
 """
 import argparse
 import json
+import os
 import re
 import subprocess
 import sys
@@ -27,8 +28,8 @@ DODATKOWE = ["/zgloszenie", "/konsultacja", "/wkrotce", "/mapa-strony", "/instyt
 def crux(origin):
     """Dane terenowe CrUX dla źródła (jeśli klucz API Google jest włączony dla CrUX); inaczej kod błędu."""
     try:
-        sciezka = "/danaco/uzytkownik/admin/.sekrety/google-api.key"
-        klucz = (open(sciezka).read() if Path(sciezka).exists() else subprocess.check_output(
+        sciezka = "~/.sekrety/google-api.key"
+        klucz = (open(os.path.expanduser(sciezka)).read() if Path(sciezka).expanduser().exists() else subprocess.check_output(
             ["ssh", "-o", "BatchMode=yes", "danaco-nexus", f"cat {sciezka}"]).decode()).strip()
     except Exception as e:  # noqa: BLE001
         return {"blad": "brak klucza: " + str(e)[:80]}

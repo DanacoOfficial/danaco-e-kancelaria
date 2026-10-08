@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import Kreator from "@/app/zgloszenie/Kreator";
 import { sesjaPanelu } from "@/components/konto/UkladPanelu";
-import { zWorkera, type PozycjaPrzestrzeni, type StanKonta } from "@/lib/konto";
+import type { PozycjaPrzestrzeni, StanKonta } from "@/lib/konto";
+import { zWorkera } from "@/lib/sesja";
 
 export const metadata: Metadata = {
   title: "Zleć analizę",

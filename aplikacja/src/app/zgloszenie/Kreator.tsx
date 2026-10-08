@@ -419,6 +419,7 @@ function ZgloszeniePage({ konto }: { konto?: KontoKreatora }) {
     const tresc = odciskTresci({
       categoryId, subtypeId, answers, email,
       pliki: files.map((u) => ({ name: u.file.name, size: u.file.size, lastModified: u.file.lastModified, description: u.description })),
+      plikiKonta: konto ? plikiKonta : [],
     });
     let zapisanaTresc: string | null = null;
     try { zapisanaTresc = caseId ? sessionStorage.getItem(kluczTresciSprawy(caseId)) : null; } catch { /* magazyn niedostępny */ }

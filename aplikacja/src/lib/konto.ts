@@ -93,14 +93,3 @@ export async function zadanieKonta<T = Record<string, unknown>>(sciezka: string,
   if (!res.ok) throw new Error(d.error || "Operacja nie powiodła się.");
   return d;
 }
-
-/** Odczyt z serwera witryny (komponenty serwerowe panelu): ciasteczko sesji przekazane wprost. */
-export async function zWorkera<T>(sciezka: string, ciasteczko: string): Promise<T | null> {
-  try {
-    const res = await fetch(`${WORKER_URL_KONTA}${sciezka}`, { headers: { Cookie: ciasteczko }, cache: "no-store" });
-    if (!res.ok) return null;
-    return (await res.json()) as T;
-  } catch {
-    return null;
-  }
-}

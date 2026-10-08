@@ -15,6 +15,8 @@ export interface TrescSprawy {
   answers: Record<string, string>;
   email: string;
   pliki: ReadonlyArray<{ name: string; size: number; lastModified: number; description?: string }>;
+  /** Identyfikatory plików z przestrzeni konta kopiowanych do sprawy (zlecenie z panelu). */
+  plikiKonta?: readonly string[];
 }
 
 export function odciskTresci(t: TrescSprawy): string {
@@ -23,7 +25,8 @@ export function odciskTresci(t: TrescSprawy): string {
     .filter((k) => (t.answers[k] ?? "").trim() !== "")
     .map((k) => [k, t.answers[k].trim()]);
   const pliki = t.pliki.map((p) => [p.name, p.size, p.lastModified, (p.description ?? "").slice(0, 300)]);
-  return JSON.stringify([t.categoryId, t.subtypeId, odpowiedzi, t.email.trim().toLowerCase(), pliki]);
+  const konto = [...(t.plikiKonta ?? [])].sort();
+  return JSON.stringify([t.categoryId, t.subtypeId, odpowiedzi, t.email.trim().toLowerCase(), pliki, ...(konto.length ? [konto] : [])]);
 }
 
 /** Wpis bez odcisku (sprzed tej zmiany) nie potwierdza zgodności, więc też wymaga nowej sprawy. */

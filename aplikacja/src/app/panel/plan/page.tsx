@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import UkladPanelu, { sesjaPanelu } from "@/components/konto/UkladPanelu";
 import PlanyKonta from "@/components/konto/PlanyKonta";
 import PlanKontaKarta from "@/components/konto/PlanKontaKarta";
-import { zWorkera, type StanKonta } from "@/lib/konto";
+import type { StanKonta } from "@/lib/konto";
+import { zWorkera } from "@/lib/sesja";
 
 export const metadata: Metadata = {
   title: "Plan i kredyty",

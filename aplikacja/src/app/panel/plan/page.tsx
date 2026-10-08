@@ -2,10 +2,11 @@ import type { Metadata } from "next";
 import UkladPanelu, { sesjaPanelu } from "@/components/konto/UkladPanelu";
 import PlanyKonta from "@/components/konto/PlanyKonta";
 import PlanKontaKarta from "@/components/konto/PlanKontaKarta";
+import ZamowienieEksportu from "@/components/konto/ZamowienieEksportu";
 import { zWorkera, type StanKonta } from "@/lib/konto";
 
 export const metadata: Metadata = {
-  title: "Plan i kredyty",
+  title: "Mój profil",
   robots: { index: false, follow: false },
 };
 
@@ -16,11 +17,12 @@ export default async function StronaPlanu({ searchParams }: { searchParams?: Pro
   const { plan } = (await searchParams) ?? {};
   const stan = await zWorkera<StanKonta>("/konto/stan", ciasteczko);
   return (
-    <UkladPanelu aktywna="plan" tytul="Plan i kredyty">
+    <UkladPanelu aktywna="plan" tytul="Mój profil">
       {stan ? (
         <>
           <PlanKontaKarta stan={stan} />
           <PlanyKonta stan={stan} wyroznij={plan} />
+          <ZamowienieEksportu email={stan.email} />
         </>
       ) : (
         <p role="alert" className="text-sm text-[var(--color-error)]">Nie udało się wczytać stanu konta. Odśwież stronę albo zaloguj się ponownie.</p>

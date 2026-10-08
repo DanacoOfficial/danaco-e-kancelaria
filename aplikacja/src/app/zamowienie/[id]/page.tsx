@@ -97,7 +97,7 @@ function Zamowienie() {
       <main id="main-content" className="flex-1 bg-[var(--color-bg-page)] pt-24 pb-16">
         <div className="mx-auto max-w-[var(--container-narrow)] px-6">
           <h1 className="text-3xl font-bold mb-2 font-display">Zamówienie</h1>
-          {stan && <p className="text-sm text-[var(--color-text-secondary)] mb-6">{stan.produkt.nazwa} · {formatKwoty(stan.kwotaGr, stan.waluta)}{stan.produkt.rodzaj === "abonament" ? (stan.produkt.okresMiesiecy === 12 ? " / rok" : " / miesiąc") : ""}</p>}
+          {stan && <p className="text-sm text-[var(--color-text-secondary)] mb-6">{stan.produkt.nazwa} · {formatKwoty(stan.kwotaGr, stan.waluta)}{stan.produkt.rodzaj === "abonament" ? (stan.produkt.okresMiesiecy === 12 ? " / rok" : " / miesiąc") : ""}{stan.produkt.grupa === "konto" || stan.produkt.grupa === "kredyty" ? " brutto" : ""}</p>}
 
           {blad && <p role="alert" className="text-sm text-red-700">{blad}</p>}
           {!token && <p role="alert" className="text-sm text-red-700">Odsyłacz jest niekompletny. Użyj odsyłacza z wiadomości o zamówieniu.</p>}
@@ -163,7 +163,7 @@ function Zamowienie() {
                 <>
                   <p className="text-sm text-[var(--color-text-secondary)]">Zakup został dopisany do Twojego konta. Wykorzystasz go w wyszukiwarce AI bazy LEX.</p>
                   <div className="flex flex-wrap gap-3">
-                    <Link href={adresStrefy("/panel/baza-lex")} className="inline-flex px-5 py-3 rounded-[var(--radius-button)] bg-[var(--color-brand-primary)] text-white font-semibold text-sm">Otwórz bazę LEX</Link>
+                    <Link href={adresStrefy("/panel/baza-lex")} className="inline-flex px-5 py-3 rounded-[var(--radius-button)] bg-[var(--color-brand-primary)] text-white font-semibold text-sm">Otwórz DanacoLex</Link>
                     <Link href={adresStrefy("/panel/plan")} className="inline-flex px-5 py-3 rounded-[var(--radius-button)] border border-[var(--color-border-default)] font-semibold text-sm">Saldo i plany</Link>
                   </div>
                 </>

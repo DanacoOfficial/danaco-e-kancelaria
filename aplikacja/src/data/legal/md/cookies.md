@@ -62,15 +62,16 @@ Obowiązuje od: 08.10.2026 r.
 4. Użytkownik może w każdej chwili zmienić lub wycofać zgodę na cookies, wybierając link „Ustawienia cookies” w stopce każdej strony: usuwa on zapisany wybór i ponownie wyświetla pasek zgody (wybór zapisywany jest w pliku `cookie_consent` na 12 miesięcy). Zgodę można także wycofać za pomocą ustawień przeglądarki internetowej.
 5. Po wyrażeniu zgody na cookies analityczne Platforma zapisuje własne zdarzenia statystyczne formularza zgłoszenia w bazie Operatora w Cloudflare, bez adresu e-mail i treści zgłoszenia, z losowym identyfikatorem w pamięci sesji przeglądarki (sessionStorage), usuwanym po zamknięciu karty.
 6. Po wyrażeniu zgody na cookies analityczne Platforma mierzy ponadto czas, przez który podstrona była widoczna w oknie przeglądarki, stopień jej przewinięcia i przedział szerokości okna. Pomiar nie używa plików cookies, localStorage ani sessionStorage, nie nadaje identyfikatorów łączących kolejne odsłony, pomija podstrony prywatne oraz przeglądarki wysyłające sygnał Global Privacy Control albo Do Not Track, a jego dane są przechowywane 12 miesięcy. Szczegóły opisuje Polityka prywatności (§ 13 ust. 10).
+7. Platforma korzysta z usług Google Analytics i Google Ads, które ładują się wyłącznie po wyrażeniu zgody w pasku zgody: Google Analytics — po zgodzie na cookies analityczne, a Google Ads — po zgodzie na cookies reklamowe, udzielanej przyciskiem „Akceptuję wszystkie”. Bez zgody skrypty tych usług nie są ładowane, a pliki cookies Google Analytics nie są zapisywane. Informacje analityczne zbierane za pomocą Google Analytics są przechowywane przez okres 14 miesięcy. Szczegóły opisuje Polityka prywatności (§ 13 ust. 11).
 
 ## § 7. Narzędzia podmiotów trzecich
 
 1. Platforma może wykorzystywać narzędzia dostarczane przez podmioty trzecie, które zapisują lub odczytują cookies albo korzystają z podobnych technologii.
 2. W zależności od rzeczywistego stosu technologicznego Platforma może korzystać w szczególności z narzędzi takich jak:
    - a) Stripe — obsługa płatności;
-   - b) narzędzia analityczne podmiotów trzecich (np. Google Analytics) — obecnie nie są włączone; ich włączenie zostanie poprzedzone aktualizacją niniejszej Polityki i będzie wymagało zgody w pasku zgody;
+   - b) Google Analytics — analiza ruchu i statystyka odwiedzin; ładowane wyłącznie po zgodzie na cookies analityczne;
    - c) Cloudflare, reCAPTCHA lub inne narzędzia bezpieczeństwa i ochrony antyspamowej;
-   - d) narzędzia marketingowe lub reklamowe, jeżeli zostały wdrożone.
+   - d) Google Ads — pomiar skuteczności kampanii reklamowych; ładowane wyłącznie po zgodzie na cookies reklamowe, udzielanej przyciskiem „Akceptuję wszystkie”.
 3. Zakres danych zbieranych przez te narzędzia oraz cele ich przetwarzania zależą od rzeczywistej konfiguracji Platformy oraz polityk prywatności dostawców tych narzędzi.
 4. Jeżeli Platforma korzysta z narzędzi podmiotów trzecich, użytkownik powinien uwzględniać, że podmioty te mogą działać jako odrębni administratorzy danych albo jako podmioty przetwarzające, zależnie od modelu usługi.
 
@@ -92,7 +93,9 @@ Obowiązuje od: 08.10.2026 r.
 4. Szczegółowy okres przechowywania poszczególnych cookies może wynikać z konfiguracji technicznej Platformy albo z polityk dostawców zewnętrznych narzędzi.
 5. Platforma stosuje następujące pliki cookies:
    - a) `cookie_consent` — własny, trwały (12 miesięcy); zapamiętuje wybór użytkownika w pasku zgody;
-   - b) `ek_session` — własny, niezbędny, HttpOnly i Secure (7 dni); utrzymuje sesję zalogowanego użytkownika.
+   - b) `ek_session` — własny, niezbędny, HttpOnly i Secure (7 dni); utrzymuje sesję zalogowanego użytkownika;
+   - c) `_ga` — Google Analytics, analityczny, trwały (do 2 lat); odróżnia przeglądarki odwiedzające Platformę; zapisywany wyłącznie po zgodzie na cookies analityczne;
+   - d) `_ga_<identyfikator>` — Google Analytics, analityczny, trwały (do 2 lat); zachowuje stan sesji w usłudze Google Analytics; zapisywany wyłącznie po zgodzie na cookies analityczne.
 6. Poza plikami cookies Platforma korzysta z pamięci przeglądarki: sessionStorage (stan formularza zgłoszenia, odsyłacz dostępu do wyniku, a po zgodzie analitycznej losowy identyfikator pomiaru — do zamknięcia karty lub, dla stanu formularza, do 24 godzin) oraz localStorage (podręczna kopia danych sprawy na urządzeniu użytkownika).
 
 ## § 10. Dane osobowe a cookies

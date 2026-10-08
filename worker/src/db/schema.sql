@@ -464,6 +464,17 @@ CREATE UNIQUE INDEX IF NOT EXISTS idx_kredyty_zamowienie
   ON kredyty_ruchy(zamowienie_id, powod)
   WHERE zamowienie_id IS NOT NULL;
 
+-- Plany konta przyznane przez Operatora: bez płatności i bez terminu; pierwszeństwo przed abonamentem
+-- (opis kolumn: src/db/migracje/2026-10-09-plany-przyznane.sql)
+CREATE TABLE IF NOT EXISTS konto_plany_przyznane (
+  user_id            TEXT PRIMARY KEY,
+  produkt_id         TEXT NOT NULL CHECK (produkt_id LIKE 'konto-%'),
+  zapytan_ai_tydzien INTEGER CHECK (zapytan_ai_tydzien IS NULL OR zapytan_ai_tydzien >= 0), -- NULL = limit planu
+  powod              TEXT,
+  przyznano_at       INTEGER NOT NULL,
+  updated_at         INTEGER NOT NULL
+);
+
 -- ============================================================
 -- Baza prawna (seed używany wyłącznie przez ścieżkę API, nieaktywną w trybie "wylacznie")
 -- ============================================================

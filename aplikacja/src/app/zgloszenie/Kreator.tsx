@@ -605,7 +605,7 @@ function ZgloszeniePage({ konto }: { konto?: KontoKreatora }) {
         <div className="mx-auto max-w-[var(--container-narrow)] px-4 sm:px-6">
           {konto ? (
             <>
-              <h1 className="text-3xl md:text-4xl font-bold font-display mb-4">Zleć analizę</h1>
+              <h1 className="text-3xl md:text-4xl font-bold font-display mb-4">Uruchom analizę</h1>
               <PanelNawigacja aktywna="zlecenie" />
             </>
           ) : (

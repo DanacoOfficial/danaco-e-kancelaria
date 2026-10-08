@@ -88,14 +88,16 @@ describe("parametrySesjiProduktu: płatność jednorazowa (LexArena, VIP)", () =
 describe("parametrySesjiProduktu: plan konta płatny rocznie (Konto Podstawowe)", () => {
   const roczny: DaneSesjiProduktu = {
     zamowienieId: ID, produktId: "konto-podstawowe", nazwa: "Konto Podstawowe", rodzaj: "abonament", email: "jan@example.com",
-    kwotaGr: 22_140, waluta: "pln", opis: "Przestrzeń na pliki 50 MB", okres: "year",
+    kwotaGr: 5_904, waluta: "eur", opis: "Cena netto 48 € + VAT 23% 11,04 € = 59,04 € brutto · Przestrzeń na pliki 50 MB", okres: "year",
   };
 
-  it("subskrypcja z odnawianiem rocznym i kwotą brutto za 12 miesięcy", () => {
+  it("subskrypcja w EUR z odnawianiem rocznym, kwotą brutto za 12 miesięcy i rozbiciem netto/brutto w opisie", () => {
     const p = parametrySesjiProduktu(roczny, OPCJE);
     expect(p.get("mode")).toBe("subscription");
     expect(p.get("line_items[0][price_data][recurring][interval]")).toBe("year");
-    expect(p.get("line_items[0][price_data][unit_amount]")).toBe("22140");
+    expect(p.get("line_items[0][price_data][currency]")).toBe("eur");
+    expect(p.get("line_items[0][price_data][unit_amount]")).toBe("5904");
+    expect(p.get("line_items[0][price_data][product_data][description]")).toContain("Cena netto 48 € + VAT 23%");
     expect(p.get("line_items[0][price_data][product_data][name]")).toBe("Konto Podstawowe (abonament roczny) — e-kancelaria.app");
   });
 

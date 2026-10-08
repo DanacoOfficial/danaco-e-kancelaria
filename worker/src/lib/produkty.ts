@@ -38,7 +38,7 @@ export interface Produkt {
   wymagaSprawy?: boolean;
   /** Czynności po stronie obsługi, których platforma nie wykonuje sama. */
   obsluga?: { terminH?: number; zadania: readonly string[] };
-  /** Cena netto ze strony (plany konta) za cały okres płatności; cenaGr jest wtedy ceną brutto z VAT według STAWKA_VAT_PROC. */
+  /** Cena netto ze strony (plany konta, kredyty) za cały okres płatności; cenaGr jest wtedy ceną brutto z VAT według STAWKA_VAT_PROC. */
   cenaNettoGr?: number;
   /** Okres płatności abonamentu w miesiącach: 1 (domyślnie) albo 12 (płatność roczna z góry). */
   okresMiesiecy?: 1 | 12;
@@ -50,8 +50,11 @@ export interface Produkt {
   wymagaKonta?: boolean;
 }
 
-/** Stawka VAT doliczana do cen netto planów konta (ceny pozostałych produktów są cenami brutto). */
+/** Stawka VAT doliczana do cen netto planów konta i kredytów (ceny pozostałych produktów są cenami brutto). */
 export const STAWKA_VAT_PROC = 23;
+
+/** Cena eksportu danych konta z serwera w groszach netto (Regulamin § 8d ust. 11); zamówienie: POST /konto/eksport-danych. */
+export const CENA_EKSPORTU_NETTO_GR = 49_900;
 
 export function bruttoZNetto(nettoGr: number): number {
   return Math.round(nettoGr * (100 + STAWKA_VAT_PROC) / 100);
@@ -63,8 +66,10 @@ const MB = 1024 * 1024;
 export const PRZESTRZEN_BEZPLATNA_B = 20 * MB;
 
 /**
- * Plan konta: cena netto miesięcznie ze strony; przy płatności rocznej kwota obejmuje 12 miesięcy
+ * Plan konta: cena netto miesięcznie w centach euro; przy płatności rocznej kwota obejmuje 12 miesięcy
  * (doprecyzowanie właściciela z 08.10.2026: Konto Podstawowe wyłącznie rocznie, Premium i Kancelaria miesięcznie).
+ * Plany i kredyty rozlicza się w EUR jak abonamenty B2B; ceny przeliczone z PLN kursem średnim NBP
+ * 4,3789 (tabela 196/A/NBP/2026 z 08.10.2026) i zaokrąglone w górę do pełnych euro.
  */
 function planKonta(
   id: string, nazwa: string, nettoMiesiecznieGr: number, okresMiesiecy: 1 | 12, przestrzenMb: number, zapytan: number, zakres: string[],
@@ -72,12 +77,16 @@ function planKonta(
   const nettoGr = nettoMiesiecznieGr * okresMiesiecy;
   return {
     id, grupa: "konto", nazwa, rodzaj: "abonament", cenaGr: bruttoZNetto(nettoGr), cenaNettoGr: nettoGr, okresMiesiecy,
-    waluta: "pln", zakres, konto: { przestrzenB: przestrzenMb * MB, zapytanAiTydzien: zapytan }, wymagaKonta: true,
+    waluta: "eur", zakres, konto: { przestrzenB: przestrzenMb * MB, zapytanAiTydzien: zapytan }, wymagaKonta: true,
   };
 }
 
-function pakietKredytow(id: string, nazwa: string, cenaGr: number, kredyty: Produkt["kredyty"], zakres: string[]): Produkt {
-  return { id, grupa: "kredyty", nazwa, rodzaj: "jednorazowy", cenaGr, waluta: "pln", zakres, kredyty, wymagaKonta: true };
+/** Pakiet kredytów: cena netto w centach euro, do zapłaty brutto z VAT jak przy planach konta. */
+function pakietKredytow(id: string, nazwa: string, nettoGr: number, kredyty: Produkt["kredyty"], zakres: string[]): Produkt {
+  return {
+    id, grupa: "kredyty", nazwa, rodzaj: "jednorazowy", cenaGr: bruttoZNetto(nettoGr), cenaNettoGr: nettoGr, waluta: "eur",
+    zakres, kredyty, wymagaKonta: true,
+  };
 }
 
 const STARTER_ZAKRES = ["Do 50 analiz miesięcznie", "API access", "7-warstwowa diagnostyka", "Generowanie pism", "Wsparcie email"];
@@ -167,22 +176,22 @@ export const PRODUKTY: Readonly<Record<string, Produkt>> = {
     wymagaSprawy: true,
     obsluga: { terminH: 72, zadania: ["Analiza indywidualna VIP — zrealizować i dostarczyć klientowi w ciągu 72 godzin"] },
   },
-  "konto-podstawowe": planKonta("konto-podstawowe", "Konto Podstawowe", 1_500, 12, 50, 3, [
+  "konto-podstawowe": planKonta("konto-podstawowe", "Konto Podstawowe", 400, 12, 50, 3, [
     "Przestrzeń na pliki 50 MB", "3 zapytania tygodniowo do wyszukiwarki AI bazy LEX", "Repozytorium bazy LEX bez opłat",
   ]),
-  "konto-premium": planKonta("konto-premium", "Konto Premium", 4_900, 1, 250, 10, [
+  "konto-premium": planKonta("konto-premium", "Konto Premium", 1_200, 1, 250, 10, [
     "Przestrzeń na pliki 250 MB", "10 zapytań tygodniowo do wyszukiwarki AI bazy LEX", "Repozytorium bazy LEX bez opłat",
   ]),
-  "konto-kancelaria": planKonta("konto-kancelaria", "Konto Kancelaria", 25_900, 1, 1024, 40, [
+  "konto-kancelaria": planKonta("konto-kancelaria", "Konto Kancelaria", 6_000, 1, 1024, 40, [
     "Przestrzeń na pliki 1 GB", "40 zapytań tygodniowo do wyszukiwarki AI bazy LEX", "Repozytorium bazy LEX i wyszukiwarka AI",
   ]),
-  "kredyty-zapytanie": pakietKredytow("kredyty-zapytanie", "Zapytanie jednorazowe", 500, { saldo: "zapytania", ilosc: 1 }, [
+  "kredyty-zapytanie": pakietKredytow("kredyty-zapytanie", "Zapytanie jednorazowe", 200, { saldo: "zapytania", ilosc: 1 }, [
     "1 zapytanie do wyszukiwarki AI bazy LEX",
   ]),
-  "kredyty-100": pakietKredytow("kredyty-100", "100 kredytów AI", 2_500, { saldo: "kredyty", ilosc: 100 }, [
+  "kredyty-100": pakietKredytow("kredyty-100", "100 kredytów AI", 600, { saldo: "kredyty", ilosc: 100 }, [
     "100 kredytów do wyszukiwarki AI bazy LEX",
   ]),
-  "kredyty-200": pakietKredytow("kredyty-200", "200 kredytów AI", 5_000, { saldo: "kredyty", ilosc: 200 }, [
+  "kredyty-200": pakietKredytow("kredyty-200", "200 kredytów AI", 1_200, { saldo: "kredyty", ilosc: 200 }, [
     "200 kredytów do wyszukiwarki AI bazy LEX",
   ]),
 };
@@ -254,6 +263,16 @@ export function opisKwoty(kwotaGr: number, waluta: Waluta): string {
     ? String(liczba).replace(/\B(?=(\d{3})+(?!\d))/g, "\u00a0")
     : liczba.toFixed(2).replace(".", ",");
   return `${tekst}\u00a0${waluta === "eur" ? "\u20ac" : "z\u0142"}`;
+}
+
+/**
+ * Rozbicie ceny w opisie pozycji kasy Stripe: strona pokazuje plany konta i kredyty netto,
+ * a netto, VAT i brutto pojawiają się dopiero w rozliczeniu. Pozostałe produkty: brak rozbicia.
+ */
+export function rozbicieCenyDoKasy(p: Produkt, kwotaGr: number, waluta: Waluta): string | null {
+  if (!p.cenaNettoGr || kwotaGr <= p.cenaNettoGr) return null;
+  return `Cena netto ${opisKwoty(p.cenaNettoGr, waluta)} + VAT ${STAWKA_VAT_PROC}% ${opisKwoty(kwotaGr - p.cenaNettoGr, waluta)}`
+    + ` = ${opisKwoty(kwotaGr, waluta)} brutto`;
 }
 
 /** Zgodność kwoty i waluty opłaconej sesji Stripe z zamówieniem zapisanym przed płatnością. */

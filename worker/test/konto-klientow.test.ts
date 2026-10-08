@@ -74,7 +74,7 @@ async function kup(s: Swiat, cookie: string, produktId: string) {
   const tresc = await odp.json() as { zamowienieId: string; kwotaGr: number; token: string };
   const p = produkt(produktId)!;
   const zd = sesja(tresc.zamowienieId, produktId, {
-    id: `cs_test_${tresc.zamowienieId.slice(0, 8)}`, amount_total: tresc.kwotaGr, currency: "pln",
+    id: `cs_test_${tresc.zamowienieId.slice(0, 8)}`, amount_total: tresc.kwotaGr, currency: p.waluta,
     subscription: p.rodzaj === "abonament" ? `sub_${tresc.zamowienieId.slice(0, 6)}` : null,
   });
   const potwierdzenie = await webhook(zd, s.db);
@@ -95,11 +95,11 @@ function wgraj(s: Swiat, cookie: string, rozmiar: number, nazwa = "umowa.pdf", t
 // ─── Katalog: plany konta i kredyty ─────────────────────────────────────
 
 describe("Katalog planów konta i kredytów", () => {
-  it("ceny netto ze strony, brutto z VAT 23%; Konto Podstawowe płatne rocznie (12 × 15 zł netto)", () => {
-    expect(bruttoZNetto(1_500)).toBe(1_845);
-    expect(PRODUKTY["konto-podstawowe"]).toMatchObject({ cenaNettoGr: 18_000, cenaGr: 22_140, okresMiesiecy: 12, rodzaj: "abonament" });
-    expect(PRODUKTY["konto-premium"]).toMatchObject({ cenaNettoGr: 4_900, cenaGr: 6_027, okresMiesiecy: 1 });
-    expect(PRODUKTY["konto-kancelaria"]).toMatchObject({ cenaNettoGr: 25_900, cenaGr: 31_857, okresMiesiecy: 1 });
+  it("ceny netto w EUR ze strony, brutto z VAT 23%; Konto Podstawowe płatne rocznie (12 × 4 € netto)", () => {
+    expect(bruttoZNetto(400)).toBe(492);
+    expect(PRODUKTY["konto-podstawowe"]).toMatchObject({ cenaNettoGr: 4_800, cenaGr: 5_904, okresMiesiecy: 12, rodzaj: "abonament", waluta: "eur" });
+    expect(PRODUKTY["konto-premium"]).toMatchObject({ cenaNettoGr: 1_200, cenaGr: 1_476, okresMiesiecy: 1, waluta: "eur" });
+    expect(PRODUKTY["konto-kancelaria"]).toMatchObject({ cenaNettoGr: 6_000, cenaGr: 7_380, okresMiesiecy: 1, waluta: "eur" });
   });
 
   it("przestrzeń i tygodniowy limit zapytań AI planów: 50 MB/3, 250 MB/10, 1 GB/40", () => {
@@ -108,10 +108,10 @@ describe("Katalog planów konta i kredytów", () => {
     expect(PRODUKTY["konto-kancelaria"].konto).toEqual({ przestrzenB: 1024 * MB, zapytanAiTydzien: 40 });
   });
 
-  it("kredyty: 5 zł za zapytanie jednorazowe, 25 zł za 100 i 50 zł za 200 kredytów; zakup tylko z konta", () => {
-    expect(PRODUKTY["kredyty-zapytanie"]).toMatchObject({ cenaGr: 500, kredyty: { saldo: "zapytania", ilosc: 1 } });
-    expect(PRODUKTY["kredyty-100"]).toMatchObject({ cenaGr: 2_500, kredyty: { saldo: "kredyty", ilosc: 100 } });
-    expect(PRODUKTY["kredyty-200"]).toMatchObject({ cenaGr: 5_000, kredyty: { saldo: "kredyty", ilosc: 200 } });
+  it("kredyty netto w EUR: 2 € za zapytanie jednorazowe, 6 € za 100 i 12 € za 200 kredytów, brutto z VAT 23%; zakup tylko z konta", () => {
+    expect(PRODUKTY["kredyty-zapytanie"]).toMatchObject({ cenaNettoGr: 200, cenaGr: 246, waluta: "eur", kredyty: { saldo: "zapytania", ilosc: 1 } });
+    expect(PRODUKTY["kredyty-100"]).toMatchObject({ cenaNettoGr: 600, cenaGr: 738, waluta: "eur", kredyty: { saldo: "kredyty", ilosc: 100 } });
+    expect(PRODUKTY["kredyty-200"]).toMatchObject({ cenaNettoGr: 1_200, cenaGr: 1_476, waluta: "eur", kredyty: { saldo: "kredyty", ilosc: 200 } });
     for (const id of ["konto-podstawowe", "konto-premium", "konto-kancelaria", "kredyty-zapytanie", "kredyty-100", "kredyty-200"]) {
       expect(PRODUKTY[id].wymagaKonta).toBe(true);
     }
@@ -154,10 +154,12 @@ describe("Zakup planu konta i kredytów", () => {
     const odp = await jsonPost(s, "/produkty/zamow", { produkt: "konto-podstawowe", email: "obcy@example.com", zgody: ZGODY }, { Cookie: cookie });
     expect(odp.status).toBe(200);
     const z = await odp.json() as { zamowienieId: string; token: string; kwotaGr: number };
-    expect(z.kwotaGr).toBe(22_140);
+    expect(z.kwotaGr).toBe(5_904);
     expect(wiersz(s.db, "SELECT email, user_id FROM zamowienia_produktow")).toEqual({ email: "jan@example.com", user_id: id });
     const dane = await zadanie(s, `/internal/produkty/zamowienie/${z.zamowienieId}?token=${z.token}`, { headers: { "X-Worker-Secret": SEKRET_WORKERA } });
-    expect(await dane.json()).toMatchObject({ ok: true, okres: "year", kwotaGr: 22_140, waluta: "pln", rodzaj: "abonament" });
+    const kasa = await dane.json() as { opis: string };
+    expect(kasa).toMatchObject({ ok: true, okres: "year", kwotaGr: 5_904, waluta: "eur", rodzaj: "abonament" });
+    expect(kasa.opis.replace(/\u00a0/g, " ")).toMatch(/^Cena netto 48 € \+ VAT 23% 11,04 € = 59,04 € brutto · /);
   });
 
   it("opłacony plan zmienia przestrzeń i limit AI, ale nie jest abonamentem analiz", async () => {
@@ -209,7 +211,7 @@ describe("Zakup planu konta i kredytów", () => {
     expect(wiersze(s.db, "SELECT zmiana FROM kredyty_ruchy WHERE user_id = ?", id)).toEqual([{ zmiana: 100 }]);
     const pi = wiersz<{ stripe_payment_intent: string | null }>(s.db, "SELECT stripe_payment_intent FROM zamowienia_produktow").stripe_payment_intent;
     await webhook(zdarzenie("charge.refunded", {
-      id: "ch_1", amount: 2_500, amount_refunded: 2_500, refunded: true, payment_intent: pi, metadata: { zamowienieId: tresc.zamowienieId },
+      id: "ch_1", amount: 738, amount_refunded: 738, refunded: true, payment_intent: pi, metadata: { zamowienieId: tresc.zamowienieId },
     }), s.db);
     expect((await stan(s, cookie)).lexAi.kredyty).toBe(0);
   });

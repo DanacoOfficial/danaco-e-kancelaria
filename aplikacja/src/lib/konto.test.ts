@@ -26,10 +26,11 @@ describe("panel konta: rozmiary, przestrzeń i ceny planów", () => {
     expect(mozeTrafiacDoAnalizy({ typ: "image/png", rozmiar: 21 * MB })).toBe(false);
   });
 
-  it("cena planu: netto za okres i brutto w nawiasie; okres miesięczny albo roczny", () => {
+  it("cena planu i kredytów na stronie: wyłącznie netto, z okresem przy abonamencie", () => {
     const zwykle = (t: string) => t.replace(/\u00a0/g, " ");
-    expect(zwykle(opisCenyNetto(18_000, 22_140, 12))).toBe("180 zł netto / rok (221,40 zł brutto)");
-    expect(zwykle(opisCenyNetto(4_900, 6_027, 1))).toBe("49 zł netto / miesiąc (60,27 zł brutto)");
+    expect(zwykle(opisCenyNetto(4_800, "eur", 12))).toBe("48 € netto / rok");
+    expect(zwykle(opisCenyNetto(1_200, "eur", 1))).toBe("12 € netto / miesiąc");
+    expect(zwykle(opisCenyNetto(600, "eur", null))).toBe("6 € netto");
     expect(okresPlatnosci(null)).toBe("miesiąc");
   });
 });

@@ -5,7 +5,7 @@ import UkladPanelu, { sesjaPanelu } from "@/components/konto/UkladPanelu";
 import Wyszukiwarka from "@/app/przepisy/szukaj/Wyszukiwarka";
 
 export const metadata: Metadata = {
-  title: "Baza LEX",
+  title: "DanacoLex",
   robots: { index: false, follow: false },
 };
 
@@ -21,7 +21,7 @@ export default async function StronaBazyLex({ searchParams }: { searchParams?: P
   return (
     <UkladPanelu
       aktywna="baza-lex"
-      tytul="Baza prawa Danaco LEX"
+      tytul="DanacoLex"
       opis="Repozytorium aktów prawnych i orzecznictwa jest bezpłatne w ramach każdego konta. Limity dotyczą wyłącznie wyszukiwarki z asystentem AI. Przepis, orzeczenie albo komentarz zapiszesz w swojej przestrzeni jako notatkę albo dokument PDF."
     >
       <div className="grid sm:grid-cols-3 gap-3 mb-8">

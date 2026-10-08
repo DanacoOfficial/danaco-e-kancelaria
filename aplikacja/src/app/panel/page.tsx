@@ -154,7 +154,7 @@ export default async function PanelPage({ searchParams }: { searchParams?: Promi
                 href="/panel/zlecenie"
                 className="inline-flex items-center gap-1.5 px-4 py-2 rounded-[var(--radius-button)] bg-[var(--color-brand-primary)] text-white text-sm font-semibold hover:bg-[var(--color-brand-primary-hover)] transition-colors"
               >
-                Zleć analizę <ArrowRight size={14} />
+                Uruchom analizę <ArrowRight size={14} />
               </Link>
               {admin && (
                 <Link

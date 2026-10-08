@@ -324,3 +324,31 @@ export function templateAlertOperatora(
     }),
   };
 }
+
+// ─── ZAMÓWIENIE EKSPORTU DANYCH KONTA ──────────────────────────────────
+
+/** Zgłoszenie odpłatnego eksportu danych konta z panelu: wiadomość do obsługi serwisu. */
+export function templateZamowienieEksportu(
+  email: string,
+  cena: string,
+  uwagi: string,
+  kiedy: number,
+): { subject: string; html: string } {
+  const data = new Date(kiedy).toLocaleString("pl-PL", { timeZone: "Europe/Warsaw" });
+  const wiersze: Array<[string, string]> = [
+    ["Adres konta", email], ["Usługa", "Eksport danych konta z serwera (kopia danych konta)"],
+    ["Cena", cena], ["Zgoda na płatność", "tak"], ["Uwagi", uwagi || "-"], ["Złożono", data],
+  ];
+  const tabela = wiersze
+    .map(([k, v]) => `<tr><td style="padding:2px 12px 2px 0;color:${TEXT_MUTED};vertical-align:top;">${esc(k)}</td><td style="white-space:pre-wrap;">${esc(v)}</td></tr>`)
+    .join("");
+  return {
+    subject: `[e-kancelaria] Zamówienie eksportu danych konta — ${email}`,
+    html: layout({
+      title: "Zamówienie eksportu danych konta",
+      body: `<table role="presentation" cellpadding="0" cellspacing="0" style="font-size:14px;">${tabela}</table>
+<p style="font-size:13px;color:${TEXT_MUTED};">Odpowiedź na tę wiadomość trafi na adres konta. Żądanie dostępu do danych lub ich kopii na podstawie RODO jest bezpłatne i nie jest tym zamówieniem.</p>`,
+      footerNote: "Wiadomość automatyczna z panelu konta (zakładka „Mój profil”).",
+    }),
+  };
+}

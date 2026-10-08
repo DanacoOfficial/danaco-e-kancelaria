@@ -5,7 +5,7 @@ import { sesjaPanelu } from "@/components/konto/UkladPanelu";
 import { zWorkera, type PozycjaPrzestrzeni, type StanKonta } from "@/lib/konto";
 
 export const metadata: Metadata = {
-  title: "Zleć analizę",
+  title: "Uruchom analizę",
   robots: { index: false, follow: false },
 };
 

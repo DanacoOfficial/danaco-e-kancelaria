@@ -44,7 +44,7 @@ export interface OfertaProduktu {
   kwotaGr: number | null;
   waluta: "pln" | "eur";
   cenaWczesnaGr: number | null;
-  /** Plany konta: cena netto za cały okres płatności (kwotaGr jest wtedy ceną brutto). */
+  /** Plany konta i kredyty: cena netto za cały okres płatności (kwotaGr jest wtedy ceną brutto). */
   cenaNettoGr?: number | null;
   /** Abonament: okres płatności w miesiącach (1 albo 12). */
   okresMiesiecy?: number | null;
@@ -57,9 +57,13 @@ export function okresPlatnosci(okresMiesiecy: number | null | undefined): "miesi
   return okresMiesiecy === 12 ? "rok" : "miesiąc";
 }
 
-/** Cena planu konta jak na stronie: netto za okres, brutto w nawiasie. */
-export function opisCenyNetto(nettoGr: number, bruttoGr: number, okresMiesiecy: number | null | undefined): string {
-  return `${formatKwoty(nettoGr, "pln")} netto / ${okresPlatnosci(okresMiesiecy)} (${formatKwoty(bruttoGr, "pln")} brutto)`;
+/**
+ * Cena planu konta albo kredytów jak na stronie: wyłącznie netto (za okres przy abonamencie).
+ * Kwotę brutto z VAT pokazuje dopiero kasa Stripe.
+ */
+export function opisCenyNetto(nettoGr: number, waluta: "pln" | "eur", okresMiesiecy: number | null | undefined): string {
+  const kwota = `${formatKwoty(nettoGr, waluta)} netto`;
+  return okresMiesiecy ? `${kwota} / ${okresPlatnosci(okresMiesiecy)}` : kwota;
 }
 
 /** Kwota w groszach/centach zapisana jak na stronie: „799 zł”, „1 499 zł”, „49 €”. */

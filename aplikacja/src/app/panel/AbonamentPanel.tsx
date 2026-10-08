@@ -133,7 +133,7 @@ export default function AbonamentPanel({ poczatkowy }: { poczatkowy: StanAboname
             className="w-full rounded-xl border border-[var(--color-border-default)] p-3 text-sm" placeholder="Opisz sprawę: strony, żądania, dowody, etap, terminy (co najmniej 20 znaków)." />
           <button type="button" onClick={nowaAnaliza} disabled={!!trwa || !kategoria || opis.trim().length < 20}
             className="px-5 py-2.5 rounded-[var(--radius-button)] bg-[var(--color-brand-primary)] text-white text-sm font-semibold disabled:opacity-60">
-            Zleć analizę
+            Uruchom analizę
           </button>
         </div>
       ) : (

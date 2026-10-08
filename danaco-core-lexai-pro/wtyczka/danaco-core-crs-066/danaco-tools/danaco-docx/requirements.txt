@@ -1,9 +1,0 @@
-# Danaco Docx MCP — zależności
-
-# MCP server
-mcp[cli]>=1.0.0
-
-# DOCX generation (template manipulation)
-python-docx>=1.0.0
-
-# python-docx niesie z sobą lxml

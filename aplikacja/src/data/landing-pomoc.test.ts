@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { POMOC_PORADNIKA, POMOC_TEMATU_MIEJSKIEGO, STRONY_POMOCY, adresKreatoraPomocy, stronaPomocy } from "./landing-pomoc";
+import { POMOC_PORADNIKA, POMOC_TEMATU_MIEJSKIEGO, POMOC_WSPOLNE, STRONY_POMOCY, adresKreatoraPomocy, stronaPomocy } from "./landing-pomoc";
+import { NAJTANSZY_PAKIET, NAJTANSZY_PAKIET_Z_PISMEM } from "./plans";
 import { PORADY } from "./porady";
 import { topics } from "./topics";
 import { kategoriaZAdresu, podtypZAdresu } from "@/lib/kategoria-zgloszenia";
@@ -31,7 +32,8 @@ describe("strony /pomoc/<temat>", () => {
     expect(s.title.length).toBeLessThanOrEqual(60);
     expect(s.meta.length).toBeGreaterThanOrEqual(110);
     expect(s.meta.length).toBeLessThanOrEqual(155);
-    expect(s.h1 && s.lead && s.termin).toBeTruthy();
+    expect(s.nazwa && s.opis && s.h1 && s.lead).toBeTruthy();
+    expect(s.nazwa.length).toBeLessThanOrEqual(30);
     expect(s.dla.length).toBe(3);
     expect(s.dostajesz.length).toBe(4);
     expect(s.faq.length).toBeGreaterThanOrEqual(3);
@@ -50,6 +52,28 @@ describe("strony /pomoc/<temat>", () => {
       expect(topics.some((t) => t.slug === temat), temat).toBe(true);
       expect(stronaPomocy(slug), slug).toBeDefined();
     }
+  });
+
+  it("tytuły, nagłówki i opisy nie powtarzają poradników ani siebie nawzajem", () => {
+    const tytulyPorad = new Set(PORADY.map((p) => p.tytul.toLowerCase()));
+    for (const s of STRONY_POMOCY) {
+      expect(tytulyPorad.has(s.title.toLowerCase()), s.slug).toBe(false);
+      expect(tytulyPorad.has(s.h1.toLowerCase()), s.slug).toBe(false);
+    }
+    for (const pole of ["title", "meta", "h1", "nazwa"] as const) {
+      const wartosci = STRONY_POMOCY.map((s) => s[pole]);
+      expect(new Set(wartosci).size, pole).toBe(wartosci.length);
+    }
+  });
+
+  it("ramka „Termin” tylko przy rzeczywistym terminie", () => {
+    const bezTerminu = STRONY_POMOCY.filter((s) => !s.termin).map((s) => s.slug).sort();
+    expect(bezTerminu).toEqual(["alimenty", "rozwod", "umowa"]);
+  });
+
+  it("ceny netto z cennika", () => {
+    expect(POMOC_WSPOLNE.cena).toBe(`Analiza od ${NAJTANSZY_PAKIET.price} zł netto`);
+    expect(POMOC_WSPOLNE.zakres).toContain(`od ${NAJTANSZY_PAKIET_Z_PISMEM.price} zł netto`);
   });
 
   it("strony są w mapie witryny", async () => {

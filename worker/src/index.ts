@@ -124,6 +124,7 @@ const RATE_LIMITS: Record<string, number> = {
   // Konto klienta: zapis do przestrzeni (pliki, notatki, kopie do sprawy) i odczyty panelu.
   "/konto/pliki": 30,
   "/konto/notatki": 30,
+  "/konto/eksport-danych": 3,
   "/konto": 60,
   "/internal/lex-ai": 60,
   // Odczyty stanu i wyników odpytywane w pętli: osobny koszyk, bez licznika trwałego.
@@ -145,7 +146,7 @@ const RATE_LIMITS: Record<string, number> = {
 // Tylko one placa za licznik trwaly.
 const TRASY_KOSZTOWNE = ["/analyze/", "/cases", "/files", "/auth/request-link", "/dokupienie", "/konsultacje/",
   "/produkty/zamow", "/abonament/analiza", "/v1/analizy", "/abonament/klucz", "/lexarena/sesje", "/abandonment/",
-  "/konto/pliki", "/konto/notatki"];
+  "/konto/pliki", "/konto/notatki", "/konto/eksport-danych"];
 
 function wzorzecTrasy(path: string, metoda = "POST"): string {
   if (metoda === "GET" && path.startsWith("/cases/")) return "GET /cases/";

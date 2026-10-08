@@ -6,7 +6,7 @@ import type { PozycjaPrzestrzeni, StanKonta } from "@/lib/konto";
 import { zWorkera } from "@/lib/sesja";
 
 export const metadata: Metadata = {
-  title: "Zleć analizę",
+  title: "Uruchom analizę",
   robots: { index: false, follow: false },
 };
 

@@ -97,7 +97,7 @@ export default function MapaStronyPage() {
             <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               {STRONY_POMOCY.map((s) => (
                 <li key={s.slug}>
-                  <Link href={`/pomoc/${s.slug}`} className={LINK_CLS}>{s.h1}</Link>
+                  <Link href={`/pomoc/${s.slug}`} className={LINK_CLS}>{s.nazwa}</Link>
                 </li>
               ))}
             </ul>

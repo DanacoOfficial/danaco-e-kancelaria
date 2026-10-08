@@ -1,7 +1,7 @@
 # zlecenie
 
 ## Cel
-Zlecenie analizy z interfejsu konta (kreator z adresem konta i plikami z przestrzeni).
+Zakładka „Uruchom analizę”: zlecenie analizy z interfejsu konta (kreator z adresem konta i plikami z przestrzeni).
 
 ## Kto korzysta
 Zalogowani użytkownicy.

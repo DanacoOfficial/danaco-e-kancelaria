@@ -1,6 +1,6 @@
 # DanacoDraft — kompilacja pisma procesowego
 
-**Piąty moduł** w łańcuchu — wywoływany po DanacoRatio. Realizuje kompilację pisma procesowego, standard narracyjny SN, generowanie DOCX, kontrolę pisma i obsługę 11 profili pism.
+**Piąty moduł** w łańcuchu — wywoływany po DanacoRatio. Realizuje kompilację pisma procesowego, standard narracyjny SN, kontrolę pisma i obsługę 11 profili pism.
 
 ## Cel modułu
 
@@ -99,14 +99,9 @@ Gdy wstępny audyt nie przejdzie — `DraftError` z konkretnym wskazaniem czego 
 
 **Filozofia narracji procesowej:** pismo nie hedguje. Zamiast „wydaje się, że doszło do naruszenia" — „doszło do naruszenia". Zamiast „prawdopodobnie sąd" — „sąd". Argument procesowy jest zdecydowany, nawet gdy faktycznie istnieje niepewność (tę adresujemy w wariantach PVP, nie w tekście pisma).
 
-## Generowanie DOCX
+## Plik pisma — wyłącznie generator PDF
 
-Flagą `--generuj-docx` skrypt zapisuje plik DOCX w `<vault>/<sygnatura>/pisma/`:
-- Format: Cambria 11pt, interlinia 1.15, nagłówki pogrubione
-- Nazwa: `<PROFIL>_<sygnatura>.docx` (np. `APELACJA_II-K-1329-24.docx`)
-- Fallback: gdy `python-docx` niedostępny → zapis jako Markdown (`.md`) z analogiczną strukturą
-
-Pełniejsza integracja z **danaco-tools/danaco-docx/** (MCP server v1.0.0) — w przyszłej wersji.
+DanacoDraft nie tworzy pliku DOCX i nie korzysta z szablonów DOCX (ani pism krótkich, ani obszernych; decyzja właściciela z 08.10.2026). Wynikiem modułu jest struktura `draft_pisma` w vault. Plik pisma (PDF) tworzy wyłącznie generator PDF e-kancelaria.app (`infrastruktura/generator-pdf`), wywoływany przez witrynę i Workera na podstawie wyniku silnika.
 
 ## Po Drafcie zapisane w vault
 
@@ -114,7 +109,6 @@ Pełniejsza integracja z **danaco-tools/danaco-docx/** (MCP server v1.0.0) — w
 draft_pisma:           { profil_pisma, komparycja, petitum, uzasadnienie, zalaczniki, ... }
 profil_pisma_uzyty:    { profil }
 bramka4_wstepna:       { ok, hedging_znaleziony, sekcje_problemowe }
-sciezka_docx:          { sciezka }    # gdy --generuj-docx
 _meta_etap:            "DRAFT_OK → AUDIT"
 checkpoint:            "po-draft"
 ```
@@ -127,7 +121,6 @@ workflow.py → DanacoDraft
        ├─ _waliduj_kontekst_wstepny(idx)         # Ratio wykonane
        ├─ waliduj_komparycje() + waliduj_petitum() + waliduj_uzasadnienie()
        ├─ bramka4_narracyjnosc(draft)            # wstępny audyt
-       ├─ _generuj_docx(idx, draft)              # gdy --generuj-docx
        ├─ DanacoIndex.save('draft_pisma', ...)
        ├─ DanacoIndex.checkpoint('po-draft')
        └─ zwraca: nastepny_modul → DanacoAudit
@@ -135,7 +128,7 @@ workflow.py → DanacoDraft
 
 ## Materiał historyczny
 
-- `skrypty/kompilator_pisma.py` (305 linii), `generowanie_docx.py` (304 linii), `kontrola_pisma.py` (285 linii), `audytor_pisma.py` (350 linii)
+- `skrypty/kompilator_pisma.py` (305 linii), `generowanie_docx.py` (tylko mapa sprawy i karta kontrolna; bez pisma), `kontrola_pisma.py` (285 linii), `audytor_pisma.py` (350 linii)
 
 ## Następny krok
 
@@ -223,107 +216,13 @@ def waliduj_styl_sn(sekcja: str) -> list[str]:
 7. Czy w każdym akapicie kluczowym i głównym zastosowany jest pełny most argumentacyjny?
 8. Czy teza przewodnia pisma powraca w petitum i konkluzji?
 
-Odpowiedź „NIE" na jakikolwiek punkt → `DraftError` z dokładnym wskazaniem naruszenia; DanacoDraft nie generuje pliku DOCX.
+Odpowiedź „NIE" na jakikolwiek punkt → `DraftError` z dokładnym wskazaniem naruszenia; DanacoDraft nie zapisuje projektu pisma.
 
 ---
 
-## SZABLON OBOWIĄZKOWY — szablon_pism.docx
+## Struktura treści pisma
 
-### Zasada naczelna
-
-**Każde pismo procesowe generowane przez DanacoDraft musi być wypełnieniem szablonu** zapisanego w:
-```
-danaco_draft/assets/szablon_pism.docx
-```
-Tworzenie nowych dokumentów od zera jest bezwzględnie zakazane. Model otwiera szablon przez `DocxBridge`, wypełnia wszystkie pola i zapisuje wynik w `VAULT/pisma/`. Tryb fallback (Cambria 11 pt wbudowany) stosowany wyłącznie gdy MCP DocxBridge jest niedostępny — w takim przypadku model sygnalizuje w czacie: `⚠️ TRYB FALLBACK — szablon MCP niedostępny. Pismo zachowuje strukturę A–J lecz bez formatowania szablonowego.`
-
-### Mapa pól szablonu — obowiązkowe wypełnienie
-
-Szablon zawiera następujące sekcje i pola oznaczone nawiasami kwadratowymi `[...]`. Każde musi zostać wypełnione — żaden placeholder nie może pozostać w gotowym piśmie.
-
-#### Nagłówek (header1 / header2)
-```
-[Tytuł dokumentu]  → TYTUŁ PISMA (np. APELACJA, WNIOSEK O ZWOLNIENIE OD KOSZTÓW)
-[Data]             → data sporządzenia pisma (DD miesiąc RRRR)
-```
-
-#### Stopka (footer1)
-```
-[nr ewidencji wew] → sygnatura wewnętrzna kancelarii lub sygnatura akt sądu
-[autor]            → [imię i nazwisko] (wypełnia składający pismo)
-```
-
-#### A. KOMPARYCJA PROCESOWA
-```
-[DANE ODBIORCY]    → pełna nazwa sądu/organu
-[WYDZIAŁ]          → wydział i jego numer
-[adres]            → ulica i numer
-[kod pocztowy i miasto]
-
-SYGNATURA AKT:     → sygnatura lub „(do nadania)" jeśli pierwsze pismo
-[sąd i wydział]    → pełna nazwa
-[ROLA PROCESOWA]   → Powód / Pozwany / Skarżący / Wnioskodawca / Oskarżony
-                     (po stronie nadawcy I PO stronie przeciwnej)
-
-Dane przeciwnika:
-[IMIĘ I NAZWISKO]  → strona przeciwna
-[adres korespondencyjny]
-[kod pocztowy i miasto]
-[nr pesel lub inne dane identyfikacyjne]
-```
-
-#### B. TYTUŁ DOKUMENTU
-```
-[TYTUŁ - RODZAJ PISMA PROCESOWEGO] → np. APELACJA OD WYROKU SĄDU PIERWSZEJ INSTANCJI
-[PODTYTUŁ I ZAKRES PROCESOWY PISMA] → np. w zakresie rozstrzygnięcia o kosztach postępowania
-```
-
-#### C. PODSTAWA PRAWNA I FAKTYCZNA
-```
-C.1. PODSTAWA PRAWA   → wykaz przepisów z pełnym brzmieniem (z LEX_MD)
-C.2. PODSTAWA FAKTYCZNA → zwięzłe wskazanie faktów stanowiących podstawę pisma (z akt)
-```
-
-#### D. WSTĘP I WPROWADZENIE
-Synteza sprawy, oś sporu, cel pisma — max 3–4 akapity, bez wypunktowań, styl narracyjny.
-
-#### E. WNIOSEK O ZABEZPIECZENIE
-Wypełnić gdy dotyczy. Jeśli nie dotyczy — pozostawić pusty lub usunąć sekcję.
-
-#### F. PETITUM
-Lista wniosków (I. główny; II. ewentualny; III. koszty; IV. wnioski procesowe i dowodowe).
-
-#### G. UZASADNIENIE
-5 rozdziałów tytułowanych (Cambria Bold 11,5 pt). Każdy rozdział to ciągły wywód narracyjny. Formatowanie: Cambria 11 pt | interlinia 1,15 | odstęp między akapitami 6 pt | odstęp między rozdziałami górny 9 dolny 3 pt.
-
-#### H. KONKLUZJA I WNIOSKI KOŃCOWE
-Zamknięcie wywodu, powtórzenie tezy przewodniej, żądanie w formie stanowczej.
-
-#### I. ZAŁĄCZNIKI
-Lista z numeracją:
-```
-[rodzaj dokumentu - załącznik nr 1];
-...
-Łączna liczba załączników: [ilość]
-```
-
-#### BIBLIOGRAFIA (pole BIBLIOGRAPHY)
-Sekcja obowiązkowa w każdym piśmie procesowym. Zawiera:
-- cytowane przepisy z LEX_MD (z pełnym brzmieniem i aktualnym stanem prawnym)
-- orzecznictwo SN/SA z LEX_ORZ (pełna metryka: sąd, data, sygnatura, LEX nr, teza verbatim)
-- doktrynę prawniczą (komentarze, monografie z bazy LEX — autor, tytuł, rok, wyd., strona)
-- linie orzecznicze z bazy Danaco LEX (numer linii, teza, data)
-
-Format każdej pozycji bibliograficznej:
-```
-[PRZEPIS]    Ustawa z dnia [data] r. — [nazwa aktu] (t.j. Dz.U. z [rok] r. poz. [nr] ze zm.)
-[ORZECZENIE] [Sąd], [wyrok/postanowienie] z dnia [data], sygn. akt [sygnatura], LEX nr [nr]: „[teza verbatim]"
-[DOKTRYNA]   [Autor], [Tytuł], [Wydawnictwo] [rok], s. [strony]
-[LINIA]      Linia orzecznicza nr [nr]: [temat] — [teza syntetyczna]
-```
-
-#### J. SPIS TREŚCI
-Generowany automatycznie przez pole TOC — model nie wypełnia ręcznie, aktualizacja przez Word przy otwarciu dokumentu.
+Pismo nie jest wypełnieniem szablonu DOCX. Treść pisma (komparycja, petitum, uzasadnienie, załączniki) DanacoDraft przyjmuje w `draft.json` i zapisuje jako `draft_pisma`; skład graficzny pisma należy do generatora PDF (`infrastruktura/generator-pdf`). Żaden placeholder wielkimi literami w nawiasach kwadratowych (np. `[DANE ODBIORCY]`) nie może pozostać w piśmie (`waliduj_brak_placeholderow`); luki w danych osobowych, sygnaturze i datach zapisuje się małymi literami (np. `[adres pozwanego]`).
 
 ---
 
@@ -341,45 +240,9 @@ Status pisma: ZAWIESZONE — akapit [nr] oznaczony AKAPIT_ZABLOKOWANY_LEX_OMEGA
 
 Model **nie kontynuuje sporządzania akapitu wymagającego brakującego autorytetu** — oznacza go jako `AKAPIT_ZABLOKOWANY_LEX_OMEGA` i kontynuuje pozostałe akapity, które mają pełne pokrycie w bazie. Zakaz używania `[HIPOTEZA_ORZECZNICZA]` jako substytutu materiałów LEX Omega w finalnych pismach procesowych.
 
-### Procedura wypełnienia szablonu przez DocxBridge
-
-```python
-# Wymagany workflow DanacoDraft z szablonem
-szablon_path = "danaco_draft/assets/szablon_pism.docx"
-
-# Krok 1: otwarcie szablonu przez DocxBridge
-doc = DocxBridge.open_template(szablon_path)
-
-# Krok 2: wypełnienie pól komparycji
-doc.fill_section("A", komparycja)  # sąd, strony, sygnatura
-
-# Krok 3: wypełnienie nagłówka i stopki
-doc.fill_header({"[Tytuł dokumentu]": tytul_pisma, "[Data]": data})
-doc.fill_footer({"[nr ewidencji wew]": sygnatura_akt, "[autor]": autor_pisma})
-
-# Krok 4: wypełnienie B–H treścią merytoryczną
-doc.fill_section("B", tytul_i_podtytul)
-doc.fill_section("C1", podstawa_prawna)   # przepisy z LEX_MD
-doc.fill_section("C2", podstawa_faktyczna) # fakty z akt
-doc.fill_sections("D_H", uzasadnienie)    # D, E, F, G, H
-
-# Krok 5: bibliografia
-doc.fill_bibliography(rejestr_zrodel)   # wszystkie cytowane źródła LEX
-
-# Krok 6: załączniki
-doc.fill_section("I", lista_zalacznikow)
-
-# Krok 7: walidacja — brak placeholderów
-assert not doc.has_unfilled_placeholders(), "PLACEHOLDER_ERROR"
-
-# Krok 8: zapis
-doc.save(f"VAULT/pisma/{profil}_{sygnatura}.docx")
-```
-
 ### Nowe wymuszenie w draft.py — do implementacji
 
 ```python
-SZABLON_PATH = "danaco_draft/assets/szablon_pism.docx"
 PLACEHOLDER_PATTERN = re.compile(r'\[[A-ZĄĆĘŁŃÓŚŹŻ][^\]]{2,}\]')
 
 def waliduj_brak_placeholderow(tresc: str) -> None:
@@ -388,7 +251,7 @@ def waliduj_brak_placeholderow(tresc: str) -> None:
     if remaining:
         raise DraftError(
             f"PLACEHOLDER_NIEZAKONCZONY: {remaining}\n"
-            "Wszystkie pola szablonu muszą być wypełnione przed generacją DOCX."
+            "Wszystkie pola pisma muszą być wypełnione przed zapisem projektu pisma."
         )
 
 def waliduj_bibliografie(vault) -> None:

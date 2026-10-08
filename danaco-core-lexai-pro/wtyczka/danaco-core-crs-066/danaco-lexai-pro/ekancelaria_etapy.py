@@ -224,7 +224,10 @@ def audyt_wyniku(root: str, sygnatura: str, wynik: dict, navigator=None) -> dict
         hedging = hedging_w_tekscie(tekst_pisma(pismo.get("uzasadnienie")))
         pismo_wynik = {"ok": not problemy and not hedging and bool(str(pismo.get("petitum") or "").strip()),
                        "problemy": [p.get("opis") for p in problemy], "hedging": hedging}
-    nieistniejace = sorted({line.split("'")[1] for line in str(gate3.get("opis") or "").splitlines()
+    # Sygnatury spoza bazy są wyłącznie ostrzeżeniami Gate 3 (decyzja właściciela 08.10.2026); lista służy
+    # silnikowi do usunięcia ich z rulings, nie do blokady wyniku.
+    linie = str(gate3.get("opis") or "").splitlines() + [str(o) for o in gate3.get("ostrzezenia") or []]
+    nieistniejace = sorted({line.split("'")[1] for line in linie
                             if "[NOT_FOUND]" in line and "'" in line})
     raport = {"ok": bool(gate3.get("ok")) and pismo_wynik["ok"], "gate3": gate3, "pismo": pismo_wynik,
               "sygnatury_spoza_bazy": nieistniejace,

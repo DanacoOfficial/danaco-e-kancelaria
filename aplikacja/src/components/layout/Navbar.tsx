@@ -374,7 +374,7 @@ export default function Navbar() {
               {/* Sprawy ▾ */}
               <NavDropdown
                 label="Sprawy"
-                isActive={isActivePath("/jakie-sprawy")}
+                isActive={isActivePath("/jakie-sprawy") || isActivePath("/pomoc")}
                 isOpen={openDropdown === "sprawy"}
                 onToggle={() => toggleDropdown("sprawy")}
                 onClose={closeDropdown}
@@ -401,7 +401,10 @@ export default function Navbar() {
                       );
                     })}
                   </div>
-                  <div className="mt-3 pt-3 border-t border-white/[0.06]">
+                  <div className="mt-3 pt-3 border-t border-white/[0.06] grid grid-cols-2 gap-1">
+                    <Link href="/pomoc" onClick={closeDropdown} className="flex items-center justify-center gap-2 w-full py-2.5 rounded-xl text-sm font-medium text-[var(--color-brand-gold)] hover:bg-white/[0.04] transition-colors">
+                      Pomoc według tematu <ArrowRight size={14} />
+                    </Link>
                     <Link href="/jakie-sprawy" onClick={closeDropdown} className="flex items-center justify-center gap-2 w-full py-2.5 rounded-xl text-sm font-medium text-[var(--color-brand-gold)] hover:bg-white/[0.04] transition-colors">
                       Wszystkie kategorie spraw <ArrowRight size={14} />
                     </Link>
@@ -563,7 +566,7 @@ export default function Navbar() {
 
               {/* Sprawy — accordion */}
               <div>
-                <button onClick={() => setMobileAccordion(mobileAccordion === "sprawy" ? null : "sprawy")} className={`w-full flex items-center justify-between py-3 px-4 rounded-xl text-base font-medium transition-colors ${isActivePath("/jakie-sprawy") ? "text-[var(--color-brand-gold)] bg-white/[0.04]" : "text-[var(--color-text-light-secondary)]"}`}>
+                <button onClick={() => setMobileAccordion(mobileAccordion === "sprawy" ? null : "sprawy")} className={`w-full flex items-center justify-between py-3 px-4 rounded-xl text-base font-medium transition-colors ${isActivePath("/jakie-sprawy") || isActivePath("/pomoc") ? "text-[var(--color-brand-gold)] bg-white/[0.04]" : "text-[var(--color-text-light-secondary)]"}`}>
                   Sprawy <ChevronDown size={16} className={`transition-transform ${mobileAccordion === "sprawy" ? "rotate-180" : ""}`} />
                 </button>
                 {mobileAccordion === "sprawy" && (
@@ -573,6 +576,9 @@ export default function Navbar() {
                         <Icon size={15} className="text-[var(--color-brand-400)] shrink-0" /> {item.label}
                       </Link>
                     ); })}
+                    <Link href="/pomoc" className="flex items-center gap-2 py-2.5 px-4 text-sm font-medium text-[var(--color-brand-gold)]">
+                      Pomoc według tematu <ArrowRight size={13} />
+                    </Link>
                     <Link href="/jakie-sprawy" className="flex items-center gap-2 py-2.5 px-4 text-sm font-medium text-[var(--color-brand-gold)]">
                       Wszystkie sprawy <ArrowRight size={13} />
                     </Link>

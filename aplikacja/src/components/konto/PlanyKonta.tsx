@@ -3,8 +3,7 @@
 import { useState } from "react";
 import { Check, Loader2 } from "lucide-react";
 import ZamowProdukt from "@/components/produkty/ZamowProdukt";
-import { PAKIETY_KREDYTOW, PLANY_KONTA, opisCenyPlanu } from "@/data/plany-konta";
-import { formatKwoty } from "@/lib/produkty";
+import { PAKIETY_KREDYTOW, PLANY_KONTA, opisCenyKredytow, opisCenyPlanu } from "@/data/plany-konta";
 import type { StanKonta } from "@/lib/konto";
 
 const dataPl = (ts: number) => new Date(ts).toLocaleDateString("pl-PL", { day: "2-digit", month: "2-digit", year: "numeric" });
@@ -46,7 +45,8 @@ export default function PlanyKonta({ stan, wyroznij }: { stan: StanKonta; wyrozn
         <h2 id="plany-naglowek" className="text-xl font-bold font-display mb-1">Plany konta</h2>
         <p className="text-sm text-[var(--color-text-secondary)] mb-5 max-w-3xl">
           Plan konta to subskrypcja stałego użytkownika: przestrzeń na pliki i tygodniowy limit zapytań do wyszukiwarki AI bazy LEX.
-          Jest niezależny od opłat za analizy i pisma — ich ceny pozostają bez zmian. Ceny planów są cenami netto; do zapłaty doliczamy VAT 23%.
+          Jest niezależny od opłat za analizy i pisma — ich ceny pozostają bez zmian. Ceny planów i kredytów są cenami netto w euro;
+          do zapłaty doliczamy VAT 23%, a kwotę netto i brutto pokazuje kasa Stripe.
           Limit zapytań odnawia się w każdy poniedziałek o 00:00.
         </p>
         <div className="grid md:grid-cols-2 xl:grid-cols-4 gap-4">
@@ -71,6 +71,8 @@ export default function PlanyKonta({ stan, wyroznij }: { stan: StanKonta; wyrozn
                     <p className="text-sm font-semibold text-[var(--color-success)]">Twój plan</p>
                   ) : p.id === "bezplatne" ? (
                     <p className="text-xs text-[var(--color-text-muted)]">Każde konto bez planu płatnego.</p>
+                  ) : stan.plan.przyznany ? (
+                    <p className="text-xs text-[var(--color-text-muted)]">Konto ma plan przyznany przez obsługę serwisu.</p>
                   ) : maPlanPlatny ? (
                     <p className="text-xs text-[var(--color-text-muted)]">Zmiana planu po zakończeniu bieżącego (rezygnacja poniżej).</p>
                   ) : (
@@ -82,7 +84,12 @@ export default function PlanyKonta({ stan, wyroznij }: { stan: StanKonta; wyrozn
           })}
         </div>
 
-        {ab?.dostep && (
+        {stan.plan.przyznany && (
+          <p className="mt-6 text-sm text-[var(--color-text-secondary)]">
+            Bieżący plan: <strong>{stan.plan.nazwa}</strong> — przyznany przez obsługę serwisu, bez opłat i bez terminu.
+          </p>
+        )}
+        {!stan.plan.przyznany && ab?.dostep && (
           <div className="mt-6 text-sm">
             <p className="text-[var(--color-text-secondary)]">
               Bieżący plan: <strong>{ab.nazwa}</strong>
@@ -120,7 +127,7 @@ export default function PlanyKonta({ stan, wyroznij }: { stan: StanKonta; wyrozn
           {PAKIETY_KREDYTOW.map((k) => (
             <div key={k.id} className="flex flex-col rounded-[var(--radius-card)] border border-[var(--color-border-subtle)] bg-[var(--color-bg-surface)] p-5">
               <h3 className="font-bold font-display">{k.nazwa}</h3>
-              <p className="text-sm font-semibold text-[var(--color-brand-primary)] mt-1">{formatKwoty(k.cenaGr, "pln")}</p>
+              <p className="text-sm font-semibold text-[var(--color-brand-primary)] mt-1">{opisCenyKredytow(k)}</p>
               <p className="text-sm text-[var(--color-text-secondary)] mt-2 flex-1">{k.opis}</p>
               <div className="mt-4">
                 <ZamowProdukt produktId={k.id} etykieta="Kup" emailKonta={stan.email} />

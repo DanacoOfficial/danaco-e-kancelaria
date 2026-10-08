@@ -147,6 +147,24 @@ def test_ai02_cytowania_tylko_w_pismie_sa_sprawdzane(tmp_path, podmien_nawigator
     assert raport['ok'] is False
     assert 'I CSK 999999/26' in raport['sygnatury_spoza_bazy']
     assert 'NORMA_NOT_FOUND' in raport['gate3']['opis']
+    assert '[NOT_FOUND]' not in raport['gate3']['opis']
+    assert any('[NOT_FOUND]' in o and 'I CSK 999999/26' in o for o in raport['gate3']['ostrzezenia'])
+
+
+@pytest.mark.parametrize('sygnatura', ['I CSK 999999/26', 'II GSK 9999/25', 'I ACa 9999/25', 'II SA/Wa 9999/25'])
+def test_sygnatura_spoza_bazy_sn_nsa_sa_wsa_nie_blokuje(tmp_path, podmien_nawigator, sygnatura):
+    import ekancelaria_etapy as e
+    klient = KlientAtrapa()
+    podmien_nawigator(klient)
+    wynik = _wynik(f'Zgodnie z art. 471 k.c. i orzeczeniem {sygnatura} roszczenie jest zasadne.',
+                   rulings=[{'signature': 'III CZP 9999/25', 'court': 'SN'}])
+    raport = e.audyt_wyniku(str(tmp_path), 'EK ABCDEF12/26', wynik, navigator=LexNavigator(klient=klient))
+    assert raport['ok'] is True, raport
+    assert raport['gate3']['ok'] is True
+    ostrzezenia = ' '.join(raport['gate3'].get('ostrzezenia', []))
+    assert sygnatura in ostrzezenia and 'III CZP 9999/25' in ostrzezenia
+    assert raport['sygnatury_spoza_bazy'] == sorted([sygnatura, 'III CZP 9999/25'])
+    assert e.stan(str(tmp_path))['sprawy'][0]['audit_zgodnosc'] is True
 
 
 def test_ai02_sygnatura_sprawy_i_postepowania_nie_blokuja(tmp_path, podmien_nawigator):
@@ -167,7 +185,7 @@ def test_ai08_audyt_wyniku_zapisuje_blokady_aktywne(tmp_path, podmien_nawigator)
     import ekancelaria_etapy as e
     klient = KlientAtrapa()
     podmien_nawigator(klient)
-    e.audyt_wyniku(str(tmp_path), 'EK ABCDEF12/26', _wynik('Por. I CSK 999999/26.'),
+    e.audyt_wyniku(str(tmp_path), 'EK ABCDEF12/26', _wynik('Por. art. 999999 k.c. oraz I CSK 999999/26.'),
                    navigator=LexNavigator(klient=klient))
     stan = e.stan(str(tmp_path))['sprawy'][0]
     assert stan['audit_zgodnosc'] is False
@@ -260,22 +278,21 @@ def test_ai09_nowy_draft_uniewaznia_audyt(tmp_path):
     assert detect_etap(idx.load_all()) == 'AUDIT_OK'
 
 
-# ─── AI-10: DocxBridge dostaje bieżący draft ───────────────────────────────
+# ─── Bez szablonów DOCX: jedyną drogą pliku pisma jest generator PDF (decyzja właściciela 08.10.2026) ───
 
-def test_ai10_bridge_dostaje_nowy_draft(tmp_path, monkeypatch):
-    import danaco_draft.docx_bridge as most
-    from danaco_draft.draft import _generuj_docx
-    przekazane = {}
-
-    def generator(stan, sciezka):
-        przekazane.update(stan)
-        return str(sciezka)
-
-    monkeypatch.setattr(most, 'generuj_przez_docx_mcp', generator)
-    idx = DanacoIndex(str(tmp_path), 'I C 10/26')
-    idx.save('draft_pisma', {'profil_pisma': 'pozew', 'petitum': ['STARA TRESC']})
-    _generuj_docx(idx, {'profil_pisma': 'pozew', 'petitum': ['NOWA TRESC']})
-    assert przekazane['draft_pisma']['petitum'] == ['NOWA TRESC']
+def test_wtyczka_bez_szablonow_i_sciezki_docx_pisma():
+    import danaco_draft.draft as modul_draft
+    wtyczka = KATALOG_MODULOW.parent
+    assert sorted(str(p.relative_to(wtyczka)) for p in wtyczka.rglob('*.docx')) == []
+    assert sorted(str(p.relative_to(wtyczka)) for p in wtyczka.rglob('*.dotx')) == []
+    assert not (KATALOG_MODULOW / 'danaco_draft' / 'docx_bridge.py').exists()
+    assert not (wtyczka / 'danaco-tools' / 'danaco-docx').exists()
+    assert not hasattr(modul_draft, '_generuj_docx')
+    wynik = subprocess.run([sys.executable, str(KATALOG_MODULOW / 'danaco_draft' / 'draft.py'), '--help'],
+                           capture_output=True, text=True, timeout=60)
+    assert wynik.returncode == 0 and '--generuj-docx' not in wynik.stdout
+    zrodlo = (KATALOG_MODULOW / 'skrypty' / 'generowanie_docx.py').read_text(encoding='utf-8')
+    assert 'def generuj_pismo' not in zrodlo and 'choices=["mapa", "karta"]' in zrodlo
 
 
 # ─── AI-11: komendy CLI Mowy i Egzekucji ───────────────────────────────────

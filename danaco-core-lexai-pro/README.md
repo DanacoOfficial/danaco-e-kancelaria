@@ -15,8 +15,7 @@ prowadzący prace nad silnikiem i wtyczką.
 | `WERSJA` | wersja składnika (np. `1.0.0`); podnoszona przy każdym wydaniu zmieniającym działanie |
 | `silnik/` | serwer `serwer.py` (`/analiza`, `/asystent`, `/poczta`, `/stan`), prompty, testy; opis: `silnik/README.md` |
 | `silnik/przedsionek.py` | etap instancji (`SILNIK_ETAP`) i chwilowe podłączenie przedsionka do aplikacji |
-| `wtyczka/danaco-core-crs-066/` | wtyczka Danaco Core CRS 0.6.6 (skill `danaco-core-crs-066:danaco-core-crs`), szablony pism `.docx` |
-| `wtyczka/wtyczka-danaco-core-crs/` | poprzednia wtyczka CRS 2.0.0, nieużywana |
+| `wtyczka/danaco-core-crs-066/` | wtyczka Danaco Core CRS 0.6.6 (skill `danaco-core-crs-066:danaco-core-crs`); bez szablonów DOCX pism — plik pisma (PDF) tworzy wyłącznie generator PDF (`infrastruktura/generator-pdf`), wywoływany przez witrynę i Workera |
 | `konfiguracja/praca-CLAUDE.md` | zasady katalogu pracy biegu; skrypt wydań instaluje je w katalogu pracy środowiska |
 | `konfiguracja/przedsionek.env` | nakładka konfiguracji przedsionka (port 8797, osobne dane biegów) |
 | `konfiguracja/analiza-kontrolna.json` | zlecenie analizy próbnej przedsionka (sprawa fikcyjna, nakaz zapłaty) |
@@ -29,6 +28,9 @@ prowadzący prace nad silnikiem i wtyczką.
 
 Wydania (tylko do odczytu): `/danaco-projects/e-kancelaria-app/releases-danaco-core-lexai-pro/<RRRR-MM-DD>-v<WERSJA>-<commit>/`
 z plikami `WYDANIE` (wersja, commit, data) i `KONTROLA` (wyniki kontroli przedsionka i data wejścia na produkcję).
+Katalog cofnięcia: `/danaco-projects/e-kancelaria-app/punkty-przywracania-danaco-core-lexai-pro/` — `--produkcja` odkłada tam
+zastępowane wydanie produkcji, `--wycofaj` wydanie wycofane (kopia bazowa i przyrosty na twardych dowiązaniach, co najmniej
+90 punktów; `skrypty/punkty-przywracania.sh --silnik lista`). Tam też jest usunięty z repozytorium wariant wtyczki 2.0.0.
 Obie instancje korzystają z tych samych kont Claude Code, MCP bazy prawa i sekretu (`/etc/danaco/ekancelaria-silnik.env`);
 przedsionek ma osobny port, katalogi wyników, przebiegów i spraw CRS oraz własne liczniki zużycia kont.
 `/stan` każdej instancji podaje `etap`, `wydanie` (wersja, commit) i katalog wtyczki.

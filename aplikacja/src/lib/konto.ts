@@ -10,6 +10,8 @@ export interface StanKonta {
     nazwa: string;
     przestrzenB: number;
     zapytanAiTydzien: number;
+    /** Plan przyznany przez obsługę serwisu: bez opłat i bez terminu. */
+    przyznany?: boolean;
     abonament: {
       produktId: string;
       nazwa: string;
@@ -49,6 +51,9 @@ export interface AnalizaWPrzestrzeni {
   konto_zachowane_at: number;
   created_at: number;
 }
+
+/** Cena eksportu danych konta z serwera w groszach netto (Regulamin § 8d ust. 11; Worker: lib/produkty.ts). */
+export const CENA_EKSPORTU_NETTO_GR = 49_900;
 
 /** Typy plików, które można dołączyć do zlecenia analizy (jak w kreatorze). */
 export const TYPY_DO_ANALIZY = [

@@ -19,7 +19,6 @@
     "danaco_ratio/instrukcja.md",
     "danaco_draft/draft.py",
     "danaco_draft/instrukcja.md",
-    "danaco_draft/docx_bridge.py",
     "danaco_audit/audit.py",
     "danaco_audit/instrukcja.md",
     "danaco_audit/terminy.py",

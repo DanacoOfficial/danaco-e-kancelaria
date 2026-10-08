@@ -46,6 +46,13 @@ export interface StanPlanu {
   plan: PlanKonta;
   abonament: AbonamentKonta | null;
   dostep: boolean;
+  /** Plan przyznany przez Operatora (tabela konto_plany_przyznane): bez płatności i bez terminu. */
+  przyznany: boolean;
+}
+
+interface PlanPrzyznany {
+  produkt_id: string;
+  zapytan_ai_tydzien: number | null;
 }
 
 /** Jak abonament analiz: rezygnacja do końca okresu (z dobą zapasu), zaległość z karencją po jego końcu. */
@@ -55,20 +62,38 @@ function planDostepny(a: AbonamentKonta, teraz: number): boolean {
   return !(a.status === "rezygnacja" && a.oplacony_do !== null && teraz > a.oplacony_do + DOBA_MS);
 }
 
+/**
+ * Plan konta użytkownika. Plan przyznany ma pierwszeństwo przed abonamentem: nie wygasa, nie zależy od płatności
+ * i może mieć własny tygodniowy limit zapytań AI; nieznany produkt w przydziale jest pomijany.
+ */
 export async function planUzytkownika(env: Env, userId: string, teraz = Date.now()): Promise<StanPlanu> {
+  const przydzial = await env.DB.prepare("SELECT produkt_id, zapytan_ai_tydzien FROM konto_plany_przyznane WHERE user_id = ?")
+    .bind(userId).first<PlanPrzyznany>();
+  const pp = przydzial ? produkt(przydzial.produkt_id) : null;
+  if (pp?.konto) {
+    const limit = przydzial!.zapytan_ai_tydzien;
+    return {
+      plan: {
+        id: pp.id, nazwa: pp.nazwa, przestrzenB: pp.konto.przestrzenB,
+        zapytanAiTydzien: Number.isInteger(limit) && (limit as number) >= 0 ? (limit as number) : pp.konto.zapytanAiTydzien,
+      },
+      abonament: null, dostep: true, przyznany: true,
+    };
+  }
   const a = await env.DB.prepare(
     `SELECT id, produkt_id, status, oplacony_do, rezygnacja_at, okres_od FROM abonamenty
      WHERE user_id = ? AND ${sqlRodziny("konto")}
      ORDER BY (status = 'zakonczony'), created_at DESC LIMIT 1`,
   ).bind(userId).first<AbonamentKonta>();
   const p = a ? produkt(a.produkt_id) : null;
-  if (!a || !p?.konto) return { plan: PLAN_BEZPLATNY, abonament: a ?? null, dostep: false };
+  if (!a || !p?.konto) return { plan: PLAN_BEZPLATNY, abonament: a ?? null, dostep: false, przyznany: false };
   const dostep = planDostepny(a, teraz);
-  if (!dostep) return { plan: PLAN_BEZPLATNY, abonament: a, dostep: false };
+  if (!dostep) return { plan: PLAN_BEZPLATNY, abonament: a, dostep: false, przyznany: false };
   return {
     plan: { id: p.id, nazwa: p.nazwa, przestrzenB: p.konto.przestrzenB, zapytanAiTydzien: p.konto.zapytanAiTydzien },
     abonament: a,
     dostep: true,
+    przyznany: false,
   };
 }
 

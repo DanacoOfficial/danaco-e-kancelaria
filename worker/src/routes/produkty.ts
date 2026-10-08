@@ -8,7 +8,7 @@ import {
   templateOperatorProdukt, templatePotwierdzenieProduktu,
 } from "../lib/email-produkty";
 import {
-  cenaProduktu, dodajMiesiace, kluczRezerwacji, platnoscZgodna, produkt, PRODUKTY, rodzinaAbonamentu, sqlRodziny,
+  cenaProduktu, dodajMiesiace, kluczRezerwacji, platnoscZgodna, produkt, PRODUKTY, rodzinaAbonamentu, rozbicieCenyDoKasy, sqlRodziny,
   type Produkt, type RodzinaAbonamentu,
 } from "../lib/produkty";
 export { KARENCJA_ZALEGLOSCI_MS } from "../lib/produkty";
@@ -379,7 +379,7 @@ export async function handleDaneSesjiPlatnosci(id: string, request: Request, env
     sesjaWygasaAt: p.rodzaj === "abonament" ? Math.floor((teraz + SESJA_ABONAMENTU_MS) / 1000) : null,
     ok: true, zamowienieId: z.id, produktId: p.id, nazwa: p.nazwa, rodzaj: p.rodzaj, email: z.email,
     kwotaGr: z.kwota_gr, waluta: z.waluta, okres: p.rodzaj !== "abonament" ? null : p.okresMiesiecy === 12 ? "year" : "month",
-    opis: p.zakres.slice(0, 3).join(" · "),
+    opis: [rozbicieCenyDoKasy(p, z.kwota_gr, z.waluta === "eur" ? "eur" : "pln"), ...p.zakres.slice(0, 3)].filter(Boolean).join(" · "),
   });
 }
 

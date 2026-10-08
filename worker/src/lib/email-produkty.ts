@@ -29,10 +29,11 @@ function dataPl(ts: number): string {
   return new Date(ts).toLocaleDateString("pl-PL", { timeZone: "Europe/Warsaw", day: "numeric", month: "long", year: "numeric" });
 }
 
-/** Kwota z okresem płatności: „/ miesiąc” albo „/ rok” dla abonamentu, sama kwota dla zakupu jednorazowego. */
+/** Kwota z okresem płatności: „/ miesiąc” albo „/ rok” dla abonamentu; „(brutto)” przy produktach z ceną netto na stronie. */
 export function kwotaZOkresem(kwotaGr: number, waluta: Waluta, p: Produkt): string {
-  if (p.rodzaj !== "abonament") return opisKwoty(kwotaGr, waluta);
-  return `${opisKwoty(kwotaGr, waluta)} / ${p.okresMiesiecy === 12 ? "rok" : "miesiąc"}${p.cenaNettoGr ? " (brutto)" : ""}`;
+  const brutto = p.cenaNettoGr ? " (brutto)" : "";
+  if (p.rodzaj !== "abonament") return `${opisKwoty(kwotaGr, waluta)}${brutto}`;
+  return `${opisKwoty(kwotaGr, waluta)} / ${p.okresMiesiecy === 12 ? "rok" : "miesiąc"}${brutto}`;
 }
 
 function lista(pozycje: readonly string[]): string {

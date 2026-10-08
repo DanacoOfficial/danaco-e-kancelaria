@@ -1110,8 +1110,8 @@ def audyt_scalonego(sprawa_id, wynik: dict) -> dict:
                             if not (isinstance(r, dict) and r.get("signature") in spoza)]
     gate3 = raport.get("gate3") or {}
     pismo = raport.get("pismo") or {}
-    # Sygnatury spoza bazy mogą stać także w treści pisma (adapter wtyczki sprawdza cały wynik): z rulings je
-    # usuwamy, a negatywny raport audytu zatrzymuje wydanie wyniku (ARCH-01, uruchom_pakiet).
+    # Sygnatury spoza bazy LEX są w raporcie wtyczki wyłącznie ostrzeżeniami (decyzja właściciela 08.10.2026):
+    # z rulings je usuwamy, ale nie obniżają `ok`. Wydanie zatrzymuje tylko blokada audytu (ARCH-01, uruchom_pakiet).
     return {"ok": bool(raport.get("ok")), "gate3": bool(gate3.get("ok")), "pismo": bool(pismo.get("ok")),
             "usuniete_sygnatury": sorted(spoza), "ostrzezenia": len(gate3.get("ostrzezenia") or []),
             "sprawdzone_cytowania": raport.get("sprawdzone_cytowania"),

@@ -380,6 +380,7 @@ export async function handleUsunKonto(request: Request, env: Env): Promise<Respo
     env.DB.prepare("DELETE FROM konto_pliki WHERE user_id = ?").bind(auth.sub),
     env.DB.prepare("DELETE FROM kredyty_ruchy WHERE user_id = ?").bind(auth.sub),
     env.DB.prepare("DELETE FROM lex_ai_zapytania WHERE user_id = ?").bind(auth.sub),
+    env.DB.prepare("DELETE FROM konto_plany_przyznane WHERE user_id = ?").bind(auth.sub),
     env.DB.prepare("DELETE FROM magic_links WHERE email = ? OR user_id = ?").bind(adres, auth.sub),
     env.DB.prepare("DELETE FROM abandonment WHERE email = ?").bind(adres),
     env.DB.prepare("DELETE FROM poczta_dziennik WHERE adres = ?").bind(adres),

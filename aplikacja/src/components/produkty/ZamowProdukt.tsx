@@ -45,9 +45,9 @@ const POLE = "mt-1 w-full rounded-xl border border-[var(--color-border-default)]
  * podsumowanie z kwotą z Workera i przejście do płatności Stripe. Gdy zakup nie jest włączony
  * (strona nie podaje ceny i nikt jej nie ustawił), komponent nic nie wyświetla.
  */
-/** Cena do napisu: plany konta netto z brutto w nawiasie, pozostałe produkty jak dotąd. */
+/** Cena do napisu: plany konta i kredyty wyłącznie netto (brutto pokazuje kasa Stripe), pozostałe produkty jak dotąd. */
 function opisCeny(o: OfertaProduktu, kwotaGr: number, waluta: "pln" | "eur"): string {
-  if (o.cenaNettoGr) return opisCenyNetto(o.cenaNettoGr, kwotaGr, o.okresMiesiecy);
+  if (o.cenaNettoGr) return opisCenyNetto(o.cenaNettoGr, waluta, o.okresMiesiecy);
   return `${formatKwoty(kwotaGr, waluta)}${o.rodzaj === "abonament" ? ` / ${okresPlatnosci(o.okresMiesiecy)}` : ""}`;
 }
 
@@ -247,18 +247,23 @@ export default function ZamowProdukt({ produktId, etykieta, akcent = "var(--colo
                   <p><span className="text-[var(--color-text-muted)]">Produkt:</span> <strong>{oferta.nazwa}</strong></p>
                   <p><span className="text-[var(--color-text-muted)]">Adres:</span> {email.trim()}</p>
                   <p>
-                    <span className="text-[var(--color-text-muted)]">Do zapłaty:</span>{" "}
-                    <strong>{formatKwoty(zamowienie.kwotaGr, zamowienie.waluta)}{oferta.rodzaj === "abonament" ? (oferta.okresMiesiecy === 12 ? " rocznie" : " miesięcznie") : ""}{oferta.cenaNettoGr ? " brutto" : ""}</strong>
+                    <span className="text-[var(--color-text-muted)]">{oferta.cenaNettoGr ? "Cena:" : "Do zapłaty:"}</span>{" "}
+                    <strong>{oferta.cenaNettoGr
+                      ? opisCenyNetto(oferta.cenaNettoGr, zamowienie.waluta, oferta.okresMiesiecy)
+                      : `${formatKwoty(zamowienie.kwotaGr, zamowienie.waluta)}${oferta.rodzaj === "abonament" ? (oferta.okresMiesiecy === 12 ? " rocznie" : " miesięcznie") : ""}`}</strong>
                     {zamowienie.rabat === "early-access" && " (early-access: −40% na pierwszą sesję)"}
                   </p>
                   {oferta.rodzaj === "abonament" && (
                     <p className="text-xs text-[var(--color-text-muted)]">Abonament odnawia się co {oferta.okresMiesiecy === 12 ? "rok" : "miesiąc"}. Zrezygnujesz z niego w panelu konta; działa wtedy do końca opłaconego okresu.</p>
                   )}
+                  {!!oferta.cenaNettoGr && (
+                    <p className="text-xs text-[var(--color-text-muted)]">Do ceny netto doliczany jest VAT 23%. Kwotę netto i brutto zobaczysz w kasie Stripe przed zapłatą.</p>
+                  )}
                 </div>
                 {ostrzezenie && <p role="alert" className="text-sm text-amber-800">{ostrzezenie}</p>}
                 <button type="button" onClick={zaplac} disabled={trwa}
                   className="w-full px-6 py-3 rounded-[var(--radius-button)] bg-[var(--color-brand-primary)] text-white font-semibold disabled:opacity-60">
-                  {trwa ? <Loader2 size={16} className="inline animate-spin" /> : `Zapłać ${formatKwoty(zamowienie.kwotaGr, zamowienie.waluta)}`}
+                  {trwa ? <Loader2 size={16} className="inline animate-spin" /> : oferta.cenaNettoGr ? "Przejdź do płatności" : `Zapłać ${formatKwoty(zamowienie.kwotaGr, zamowienie.waluta)}`}
                 </button>
                 <p className="text-xs text-[var(--color-text-muted)] text-center">Płatność obsługuje Stripe. Potwierdzenie z oświadczeniami wyślemy e-mailem.</p>
               </div>

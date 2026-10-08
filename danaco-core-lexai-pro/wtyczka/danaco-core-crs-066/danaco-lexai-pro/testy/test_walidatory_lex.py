@@ -120,7 +120,7 @@ class TestWalidacjaOrzecznictwa_L1:
         blokady = [p for p in problemy if p['severity'] == 'BLOK']
         assert len(blokady) == 0
 
-    def test_sygnatura_nieistniejaca_zwraca_blokade(self):
+    def test_sygnatura_nieistniejaca_zwraca_ostrzezenie_bez_blokady(self):
         nav = FakeNavigator(sygnatury_baza={'II AKa 180/22': ['fake.md']})
         idx = FakeIdx({
             'wzmocnienia': {'lista': [
@@ -128,11 +128,13 @@ class TestWalidacjaOrzecznictwa_L1:
             ]}
         })
         problemy = waliduj_orzecznictwo(idx, nav)
-        blokady = [p for p in problemy if p['severity'] == 'BLOK']
-        assert len(blokady) == 1
-        assert blokady[0]['kod'] == 'NOT_FOUND'
-        assert 'I CSK 99999/2050' in blokady[0]['sygnatura']
-        assert 'halucynacji' in blokady[0]['opis'].lower()
+        # Sygnatura spoza bazy nigdy nie blokuje (decyzja właściciela 08.10.2026).
+        assert [p for p in problemy if p['severity'] == 'BLOK'] == []
+        assert len(problemy) == 1
+        assert problemy[0]['severity'] == 'OSTRZ'
+        assert problemy[0]['kod'] == 'NOT_FOUND'
+        assert 'I CSK 99999/2050' in problemy[0]['sygnatura']
+        assert 'weryfikacji' in problemy[0]['opis'].lower()
 
     def test_sygnatura_w_subsumpcji_walidowana(self):
         nav = FakeNavigator(sygnatury_baza={'II AKa 180/22': ['fake.md']})
@@ -176,7 +178,7 @@ class TestWalidacjaOrzecznictwa_L1:
         assert problemy[0]['severity'] == 'BLOK'
         assert problemy[0]['kod'] == 'LEX_NIEDOSTEPNA'
 
-    def test_dwie_sygnatury_zle_dwa_blokady(self):
+    def test_dwie_sygnatury_zle_dwa_ostrzezenia(self):
         nav = FakeNavigator(sygnatury_baza={'OK SYG 1/22': ['ok.md']})
         idx = FakeIdx({
             'wzmocnienia': {'lista': [
@@ -188,6 +190,7 @@ class TestWalidacjaOrzecznictwa_L1:
         problemy = waliduj_orzecznictwo(idx, nav)
         not_found = [p for p in problemy if p['kod'] == 'NOT_FOUND']
         assert len(not_found) == 2
+        assert all(p['severity'] == 'OSTRZ' for p in not_found)
 
 
 # ═════════════════════════════════════════════════════════════════════════════
@@ -394,7 +397,7 @@ class TestWrapperWalidatoryPelne:
         nav = FakeNavigator(sygnatury_baza={'OK 1/22': ['ok.md']}, kodeksy=['KK'])
         idx = FakeIdx({
             'wzmocnienia': {'lista': [
-                {'typ': 'orzeczenie', 'sygnatura': 'BAD 999/99'}  # → 1 blokada
+                {'typ': 'orzeczenie', 'sygnatura': 'BAD 999/99'}  # → ostrzeżenie, nie blokada
             ]},
             'subsumpcje': {'lista': [
                 {'norma_prawna': 'art. 999 k.k.'}  # → 1 blokada (norma nie istnieje)
@@ -405,4 +408,6 @@ class TestWrapperWalidatoryPelne:
             }
         })
         wynik = walidatory_pelne(idx, nav)
-        assert wynik['blokady'] >= 3
+        assert wynik['blokady'] >= 2
+        assert [p['severity'] for p in wynik['orzecznictwo'] if p['kod'] == 'NOT_FOUND'] == ['OSTRZ']
+        assert wynik['ostrzezenia'] >= 1

@@ -7,7 +7,10 @@ import {
 } from "../lib/plan-konta";
 import { ALLOWED_MIME_TYPES, dolaczPlikDoSprawy, zawartoscZgodnaZTypem } from "./cases";
 import { kontoZSesji } from "./produkty";
-import { blad as bladDziennika } from "../lib/dziennik";
+import { blad as bladDziennika, zapiszZdarzenie } from "../lib/dziennik";
+import { REPLY_TO_DEFAULT, wyslijPoczte } from "../lib/resend";
+import { templateZamowienieEksportu } from "../lib/email-templates";
+import { CENA_EKSPORTU_NETTO_GR, opisKwoty } from "../lib/produkty";
 
 /**
  * Zaplecze konta klienta: stan planu, przestrzeń na pliki (pliki, notatki, eksporty z bazy LEX,
@@ -72,7 +75,7 @@ async function stanKonta(request: Request, env: Env): Promise<Response> {
   const u = await kontoZSesji(request, env);
   if (!u) return BRAK_SESJI();
   const teraz = Date.now();
-  const { plan, abonament, dostep } = await planUzytkownika(env, u.id, teraz);
+  const { plan, abonament, dostep, przyznany } = await planUzytkownika(env, u.id, teraz);
   const [zajete, plikow, wykorzystane, zapytania, kredyty] = await Promise.all([
     zajetaPrzestrzen(env, u.id),
     env.DB.prepare("SELECT COUNT(*) AS n FROM konto_pliki WHERE user_id = ? AND status = 'gotowy'").bind(u.id).first<{ n: number }>(),
@@ -84,8 +87,8 @@ async function stanKonta(request: Request, env: Env): Promise<Response> {
   return json({
     email: u.email,
     plan: {
-      id: plan.id, nazwa: plan.nazwa, przestrzenB: plan.przestrzenB, zapytanAiTydzien: plan.zapytanAiTydzien,
-      abonament: abonament && p ? {
+      id: plan.id, nazwa: plan.nazwa, przestrzenB: plan.przestrzenB, zapytanAiTydzien: plan.zapytanAiTydzien, przyznany,
+      abonament: !przyznany && abonament && p ? {
         produktId: p.id, nazwa: p.nazwa, status: abonament.status, dostep, oplaconyDo: abonament.oplacony_do,
         rezygnacjaAt: abonament.rezygnacja_at, okresMiesiecy: p.okresMiesiecy ?? 1,
       } : null,
@@ -368,6 +371,33 @@ async function zamowienia(request: Request, env: Env): Promise<Response> {
   });
 }
 
+// ─── Zamówienie eksportu danych konta ───────────────────────────────────
+
+const MAKS_UWAG = 2000;
+
+/**
+ * POST /konto/eksport-danych — zamówienie odpłatnego eksportu danych konta. Adres pochodzi z sesji,
+ * zgłoszenie trafia mailem do obsługi serwisu; płatność obsługa uzgadnia z klientem przed wykonaniem eksportu.
+ */
+async function zamowEksport(request: Request, env: Env): Promise<Response> {
+  const u = await kontoZSesji(request, env);
+  if (!u) return BRAK_SESJI();
+  let dane: { zgodaNaPlatnosc?: unknown; uwagi?: unknown };
+  try { dane = (await request.json()) as typeof dane; } catch { return json({ error: "Nieprawidłowe żądanie." }, 400); }
+  if (dane?.zgodaNaPlatnosc !== true) {
+    return json({ error: "Zaznacz zgodę na płatność za eksport danych.", kod: "brak_zgody" }, 400);
+  }
+  const uwagi = String(dane.uwagi ?? "").replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, " ").trim().slice(0, MAKS_UWAG);
+  const teraz = Date.now();
+  const tpl = templateZamowienieEksportu(u.email, `${opisKwoty(CENA_EKSPORTU_NETTO_GR, "pln")} netto + VAT 23%`, uwagi, teraz);
+  const wynik = await wyslijPoczte(env, "eksport-danych", { to: REPLY_TO_DEFAULT, subject: tpl.subject, html: tpl.html, replyTo: u.email });
+  if (!wynik.ok) {
+    return json({ error: `Nie udało się wysłać zamówienia. Napisz na ${REPLY_TO_DEFAULT}.`, kod: "wysylka_nieudana" }, 502);
+  }
+  await zapiszZdarzenie(env, "konto.eksport_zamowiony", { kod: "eksport-danych" });
+  return json({ ok: true });
+}
+
 // ─── Wyszukiwarka AI: zużycie i zwrot zapytania (serwer witryny) ────────
 
 async function zuzyj(request: Request, env: Env): Promise<Response> {
@@ -408,6 +438,7 @@ export async function obsluzKonto(path: string, metoda: string, request: Request
   if (metoda === "POST" && path === "/konto/pliki/do-sprawy") return doSprawy(request, env);
   if (metoda === "GET" && path === "/konto/zamowienia") return zamowienia(request, env);
   if (metoda === "POST" && path === "/konto/notatki") return nowaNotatka(request, env);
+  if (metoda === "POST" && path === "/konto/eksport-danych") return zamowEksport(request, env);
   if (metoda === "POST" && path === "/internal/lex-ai/zuzyj") return zuzyj(request, env);
   if (metoda === "POST" && path === "/internal/lex-ai/zwrot") return zwrot(request, env);
   const czlony = path.split("/");

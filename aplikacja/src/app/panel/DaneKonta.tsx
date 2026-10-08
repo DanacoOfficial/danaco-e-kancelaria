@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { Download, Loader2, Trash2, BellRing, BellOff } from "lucide-react";
 import { adresSerwisu } from "@/lib/strefa-klienta";
 
@@ -8,7 +9,7 @@ const WORKER_URL = process.env.NEXT_PUBLIC_WORKER_URL || "https://api.e-kancelar
 
 export default function DaneKonta({ newsletterWlaczony }: { newsletterWlaczony: boolean }) {
   const [newsletter, setNewsletter] = useState(newsletterWlaczony);
-  const [zajety, setZajety] = useState<"" | "newsletter" | "eksport" | "usuwanie">("");
+  const [zajety, setZajety] = useState<"" | "newsletter" | "usuwanie">("");
   const [potwierdzenie, setPotwierdzenie] = useState("");
   const [blad, setBlad] = useState("");
 
@@ -24,31 +25,6 @@ export default function DaneKonta({ newsletterWlaczony }: { newsletterWlaczony: 
       });
       if (res.ok) setNewsletter((v) => !v);
       else setBlad("Nie udało się zmienić ustawienia.");
-    } catch {
-      setBlad("Brak połączenia z serwerem.");
-    } finally {
-      setZajety("");
-    }
-  }
-
-  async function pobierzDane() {
-    setZajety("eksport");
-    setBlad("");
-    try {
-      const res = await fetch(`${WORKER_URL}/users/me/eksport`, { credentials: "include" });
-      if (!res.ok) {
-        setBlad("Nie udało się przygotować kopii danych.");
-        return;
-      }
-      const blob = await res.blob();
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "e-kancelaria-moje-dane.json";
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      URL.revokeObjectURL(url);
     } catch {
       setBlad("Brak połączenia z serwerem.");
     } finally {
@@ -101,19 +77,19 @@ export default function DaneKonta({ newsletterWlaczony }: { newsletterWlaczony: 
 
       <div className="flex flex-wrap items-center justify-between gap-3 pt-5 border-t border-[var(--color-border-subtle)]">
         <div>
-          <p className="text-sm font-medium">Kopia Twoich danych</p>
-          <p className="text-xs text-[var(--color-text-muted)]">
-            Plik JSON z danymi konta i wszystkimi sprawami (art. 15 i 20 RODO).
+          <p className="text-sm font-medium">Eksport danych konta</p>
+          <p className="text-xs text-[var(--color-text-muted)] max-w-md">
+            Techniczną kopię danych konta z serwera (499 zł netto) zamówisz w zakładce „Mój profil”. Dostęp do danych
+            osobowych i ich kopia na podstawie RODO są bezpłatne — napisz na politykaprywatnosci@e-kancelaria.app.
           </p>
         </div>
-        <button
-          onClick={pobierzDane}
-          disabled={zajety === "eksport"}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-[var(--radius-button)] border border-[var(--color-border-subtle)] text-sm font-medium hover:border-[var(--color-brand-primary)] transition-colors disabled:opacity-50"
+        <Link
+          href="/panel/plan#eksport-danych"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-[var(--radius-button)] border border-[var(--color-border-subtle)] text-sm font-medium hover:border-[var(--color-brand-primary)] transition-colors"
         >
-          {zajety === "eksport" ? <Loader2 size={15} className="animate-spin" /> : <Download size={15} />}
-          Pobierz dane
-        </button>
+          <Download size={15} />
+          Zamów eksport
+        </Link>
       </div>
 
       <div className="pt-5 border-t border-[var(--color-border-subtle)]">
@@ -122,7 +98,7 @@ export default function DaneKonta({ newsletterWlaczony }: { newsletterWlaczony: 
           Usuniemy dane profilowe, adres e-mail, treść zgłoszeń, wyniki analiz, przesłane
           dokumenty i całą przestrzeń konta (pliki, notatki, eksporty z bazy LEX), a konto zostanie
           zanonimizowane i wylogowane. Niewykorzystane zapytania jednorazowe i kredyty AI wygasną
-          (saldo widzisz w zakładce „Plan i kredyty”). W systemie zostaną tylko dane
+          (saldo widzisz w zakładce „Mój profil”). W systemie zostaną tylko dane
           rozliczeniowe zamówień (numer sprawy, pakiet, data i stan płatności) bez powiązania
           z Tobą — wymagają tego przepisy o dokumentacji rozliczeniowej. Operacji nie da się
           cofnąć. Wpisz <strong>USUWAM</strong>, żeby potwierdzić.

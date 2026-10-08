@@ -90,10 +90,8 @@ danaco-core-crs/
     │   ├── linie_orzecznicze/              ← 21 linii
     │   └── (4 indeksy JSON: meta, sygnatury, przepisy)
     │
-    └── danaco-docx/                        ← generator DOCX
-        ├── server.py                       ← MCP server
-        ├── szablony/
-        └── manifest.json
+    ├── danaco-ocr/                         ← OCR skanów akt
+    └── danaco-pdf/                         ← parser PDF akt (odczyt)
 ```
 
 
@@ -149,17 +147,16 @@ python3 danaco-lexai-pro/danaco_ratio/ratio.py \
 
 Flag `--auto-wzmocnij-z-lex` sprawia że dla każdej normy w subsumpcjach silnik wyszukuje 2 najnowsze orzeczenia SN + 1 linię orzeczniczą z bazy 2163 tez. Każde wywołanie nawigatora logowane w `LEX_TRACE` — DanacoAudit Gate 3 weryfikuje, że cytowania w piśmie pochodzą faktycznie z bazy, nie z pamięci modelu.
 
-### 6. Draft — kompilacja pisma + DOCX
+### 6. Draft — kompilacja pisma
 
 ```bash
 python3 danaco-lexai-pro/danaco_draft/draft.py \
   --root /mnt/user-data/dane \
   --sygnatura "II K 1329/24" \
-  --draft-json /tmp/draft.json \
-  --generuj-docx
+  --draft-json /tmp/draft.json
 ```
 
-Plik DOCX (Cambria 11 pt, interlinia 1.15, sekcje A–J) zapisany w `<vault>/<sygnatura>/pisma/v{N}/draft.json`. Wersjonowanie automatyczne — każda iteracja to nowy katalog v{N}.
+Draft zapisuje strukturę pisma (`draft_pisma`) w vault. Plik pisma (PDF) tworzy wyłącznie generator PDF e-kancelaria.app (`infrastruktura/generator-pdf`), wywoływany przez witrynę i Workera; wtyczka nie ma szablonów DOCX pism (decyzja właściciela z 08.10.2026).
 
 ### 7. Audit — bramki Gate 0–4
 

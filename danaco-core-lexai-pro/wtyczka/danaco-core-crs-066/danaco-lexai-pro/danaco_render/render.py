@@ -20,9 +20,8 @@ Każda funkcja zwraca dict zgodny ze strukturą `audit_report` z R5, ale po
 filtracji. Renderery MD/HTML z R5 mogą działać na nim bez zmian.
 
 Uwaga (R6 — niska decyzja produktowa):
-- Format DOCX/PDF nie został zdecydowany — moduł zwraca strukturę i dwa
-  rendery (md + html). Operator albo eksportuje przez print-to-PDF, albo
-  używa danaco-docx/danaco-pdf w osobnym kroku.
+- Moduł zwraca strukturę i dwa rendery (md + html). Pliki PDF e-kancelaria.app
+  (raport i pismo) tworzy wyłącznie generator PDF (infrastruktura/generator-pdf).
 """
 
 from __future__ import annotations

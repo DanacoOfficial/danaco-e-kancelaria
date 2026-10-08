@@ -11,6 +11,8 @@ Architektura:
   - Walidatory korzystają z LexNavigator (indeksy JSON + plik MD per orzeczenie)
   - Bezpośrednie wywołania w Gate 3 (gate3_prawo) audit.py
   - Tryb degradowany gdy baza niedostępna (zwraca OSTRZEŻENIA, nie blokady)
+  - Sygnatura spoza bazy LEX nigdy nie blokuje (decyzja właściciela 08.10.2026):
+    NOT_FOUND i SYGNATURA_POZA_BAZA mają zawsze wagę OSTRZ, dla wszystkich sądów
   - Statusy: VERIFIED / NOT_FOUND / TEZA_NIESPOJNA / NORMA_NOT_FOUND / DEGRADED
 
 Zastępuje stary skrypty/walidator_orzecznictwa.py który szuka nieaktualnego
@@ -134,6 +136,7 @@ def _sygnatury_do_sprawdzenia(idx) -> list[tuple[str, str, dict]]:
 
 # Repertoria SN, NSA, sądów apelacyjnych i WSA: orzeczenia z tych repertoriów są w pełnej bazie LEX.
 # Sygnatury sądów rejonowych i okręgowych w treści pisma to zwykle postępowania samej sprawy.
+# Repertorium różnicuje wyłącznie kod i opis ostrzeżenia; brak w bazie nie blokuje żadnego sądu.
 REPERTORIA_ORZECZNICTWA = frozenset({
     'CSK', 'CSKP', 'CNP', 'CNPP', 'CZP', 'CZ', 'CO', 'UK', 'UKN', 'UZ', 'UZP', 'USK', 'UNP',
     'PK', 'PSK', 'PSKP', 'PZ', 'PZP', 'PNP', 'KK', 'KZP', 'KO', 'KS', 'KZ', 'KSP', 'KDP', 'WK', 'WZ',
@@ -150,8 +153,8 @@ def repertorium(sygnatura: str) -> str:
 def waliduj_sygnatury_tekstu(sygnatury: dict, navigator) -> list[dict]:
     """Istnienie w pełnej bazie LEX sygnatur powołanych w treści (pismo, warstwy, opisy).
 
-    sygnatury: {sygnatura: lokalizacja}. Brak w bazie sygnatury z repertorium SN, NSA, SA
-    albo WSA blokuje (NOT_FOUND); innej — ostrzeżenie do weryfikacji (SYGNATURA_POZA_BAZA),
+    sygnatury: {sygnatura: lokalizacja}. Brak w bazie daje wyłącznie ostrzeżenie, dla wszystkich
+    sądów: z repertorium SN, NSA, SA albo WSA — NOT_FOUND, innej — SYGNATURA_POZA_BAZA,
     bo może to być postępowanie, którego dotyczy sprawa.
     """
     if not sygnatury:
@@ -171,9 +174,9 @@ def waliduj_sygnatury_tekstu(sygnatury: dict, navigator) -> list[dict]:
             continue
         if repertorium(sig) in REPERTORIA_ORZECZNICTWA:
             problemy.append({
-                'severity': 'BLOK', 'kod': 'NOT_FOUND', 'sygnatura': sig, 'kontekst': kontekst,
-                'opis': (f"Sygnatura '{sig}' nie istnieje w pełnej bazie Danaco LEX. "
-                         f"Ryzyko halucynacji — usuń albo zastąp orzeczeniem z bazy."),
+                'severity': 'OSTRZ', 'kod': 'NOT_FOUND', 'sygnatura': sig, 'kontekst': kontekst,
+                'opis': (f"Sygnatura '{sig}' nie występuje w pełnej bazie Danaco LEX; "
+                         f"wymaga weryfikacji przed użyciem pisma."),
             })
         else:
             problemy.append({
@@ -200,9 +203,9 @@ def _waliduj_orzecznictwo_pelna_baza(idx, navigator) -> list[dict]:
             continue
         if not istnieje:
             problemy.append({
-                'severity': 'BLOK', 'kod': 'NOT_FOUND', 'sygnatura': sig, 'kontekst': kontekst,
-                'opis': (f"Sygnatura '{sig}' nie istnieje w pełnej bazie Danaco LEX. "
-                         f"Ryzyko halucynacji — usuń albo zastąp orzeczeniem z bazy."),
+                'severity': 'OSTRZ', 'kod': 'NOT_FOUND', 'sygnatura': sig, 'kontekst': kontekst,
+                'opis': (f"Sygnatura '{sig}' nie występuje w pełnej bazie Danaco LEX; "
+                         f"wymaga weryfikacji przed użyciem pisma."),
             })
             continue
         teza = ''
@@ -320,12 +323,12 @@ def waliduj_orzecznictwo(idx, navigator) -> list[dict]:
 
         if sig_norm not in sygnatury_w_bazie:
             problemy.append({
-                'severity': 'BLOK',
+                'severity': 'OSTRZ',
                 'kod': 'NOT_FOUND',
                 'sygnatura': sig,
                 'kontekst': kontekst,
-                'opis': (f"Sygnatura '{sig}' nie istnieje w bazie LEX (orzecznictwo). "
-                         f"Ryzyko halucynacji LLM. Zweryfikuj w LEX/Legalis lub usuń."),
+                'opis': (f"Sygnatura '{sig}' nie występuje w bazie LEX (orzecznictwo); "
+                         f"wymaga weryfikacji przed użyciem pisma."),
             })
             continue
 

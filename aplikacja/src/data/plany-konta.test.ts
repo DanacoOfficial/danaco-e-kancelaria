@@ -1,13 +1,14 @@
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { PAKIETY_KREDYTOW, PLANY_KONTA, opisCenyPlanu } from "./plany-konta";
-import { PRODUKTY, bruttoZNetto } from "../../../worker/src/lib/produkty";
+import { PAKIETY_KREDYTOW, PLANY_KONTA, WALUTA_KONTA, opisCenyKredytow, opisCenyPlanu } from "./plany-konta";
+import { CENA_EKSPORTU_NETTO_GR as CENA_EKSPORTU_WORKERA, PRODUKTY, bruttoZNetto } from "../../../worker/src/lib/produkty";
+import { CENA_EKSPORTU_NETTO_GR } from "@/lib/konto";
 
 const MB = 1024 * 1024;
 
 describe("plany konta i kredyty: strona a katalog Workera", () => {
-  it("przestrzeń, limit AI, cena netto i okres płatności jak w Workerze (Podstawowe: 12 × 15 zł netto)", () => {
+  it("przestrzeń, limit AI, cena netto w EUR i okres płatności jak w Workerze (Podstawowe: 12 × 4 € netto)", () => {
     for (const p of PLANY_KONTA.filter((x) => x.id !== "bezplatne")) {
       const w = PRODUKTY[p.id];
       expect(w.nazwa).toBe(p.nazwa);
@@ -15,24 +16,36 @@ describe("plany konta i kredyty: strona a katalog Workera", () => {
       expect(w.okresMiesiecy).toBe(p.okresMiesiecy);
       expect(w.cenaNettoGr).toBe(p.nettoMiesiecznieGr * (p.okresMiesiecy ?? 1));
       expect(w.cenaGr).toBe(bruttoZNetto(w.cenaNettoGr!));
+      expect(w.waluta).toBe(WALUTA_KONTA);
       for (const c of p.cechy.filter((x) => w.zakres.includes(x))) expect(w.zakres).toContain(c);
     }
     expect(PLANY_KONTA.map((p) => [p.id, p.nettoMiesiecznieGr])).toEqual([
-      ["bezplatne", 0], ["konto-podstawowe", 1_500], ["konto-premium", 4_900], ["konto-kancelaria", 25_900],
+      ["bezplatne", 0], ["konto-podstawowe", 400], ["konto-premium", 1_200], ["konto-kancelaria", 6_000],
     ]);
   });
 
-  it("pakiety kredytów: ceny 5, 25 i 50 zł jak w Workerze", () => {
+  it("pakiety kredytów: ceny netto 2, 6 i 12 € jak w Workerze, do Stripe brutto = netto × 1,23", () => {
     for (const k of PAKIETY_KREDYTOW) {
-      expect(PRODUKTY[k.id].cenaGr).toBe(k.cenaGr);
+      expect(PRODUKTY[k.id].cenaNettoGr).toBe(k.nettoGr);
+      expect(PRODUKTY[k.id].cenaGr).toBe(bruttoZNetto(k.nettoGr));
+      expect(PRODUKTY[k.id].waluta).toBe(WALUTA_KONTA);
       expect(PRODUKTY[k.id].zakres).toContain(k.opis);
     }
+    expect(PAKIETY_KREDYTOW.map((k) => [k.id, k.nettoGr, PRODUKTY[k.id].cenaGr])).toEqual([
+      ["kredyty-zapytanie", 200, 246], ["kredyty-100", 600, 738], ["kredyty-200", 1_200, 1_476],
+    ]);
+    expect(PAKIETY_KREDYTOW.map(opisCenyKredytow)).toEqual(["2 € netto", "6 € netto", "12 € netto"]);
+  });
+
+  it("cena eksportu danych konta jak w Workerze: 499 zł netto", () => {
+    expect(CENA_EKSPORTU_NETTO_GR).toBe(49_900);
+    expect(CENA_EKSPORTU_WORKERA).toBe(CENA_EKSPORTU_NETTO_GR);
   });
 
   it("opis ceny: netto miesięcznie, Podstawowe z kwotą roczną", () => {
-    expect(opisCenyPlanu(PLANY_KONTA[1])).toBe("15 zł netto / miesiąc, płatne rocznie: 180 zł netto / rok");
-    expect(opisCenyPlanu(PLANY_KONTA[2])).toBe("49 zł netto / miesiąc");
-    expect(opisCenyPlanu(PLANY_KONTA[3])).toBe("259 zł netto / miesiąc");
+    expect(opisCenyPlanu(PLANY_KONTA[1])).toBe("4 € netto / miesiąc, płatne rocznie: 48 € netto / rok");
+    expect(opisCenyPlanu(PLANY_KONTA[2])).toBe("12 € netto / miesiąc");
+    expect(opisCenyPlanu(PLANY_KONTA[3])).toBe("60 € netto / miesiąc");
   });
 });
 

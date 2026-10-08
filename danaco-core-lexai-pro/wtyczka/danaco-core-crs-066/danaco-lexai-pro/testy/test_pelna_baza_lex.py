@@ -82,7 +82,7 @@ def test_na_zywo_walidator_sygnatur(nav):
         {"typ": "orzeczenie", "sygnatura": "I CSK 999/99"},
     ]}})
     problemy = waliduj_orzecznictwo(idx, nav)
-    assert [(p["kod"], p["sygnatura"]) for p in problemy] == [("NOT_FOUND", "I CSK 999/99")]
+    assert [(p["kod"], p["sygnatura"], p["severity"]) for p in problemy] == [("NOT_FOUND", "I CSK 999/99", "OSTRZ")]
 
 
 def test_na_zywo_walidator_przepisow(nav):

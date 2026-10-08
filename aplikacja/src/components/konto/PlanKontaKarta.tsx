@@ -55,7 +55,7 @@ export default function PlanKontaKarta({ stan }: { stan: StanKonta }) {
           Kredyty AI: {lexAi.kredyty}{lexAi.zapytaniaJednorazowe > 0 ? ` · zapytania jednorazowe: ${lexAi.zapytaniaJednorazowe}` : ""}
           {lexAi.limitTygodniowy > 0 ? ` · odnowienie ${dataPl(lexAi.odnowienieAt)}` : ""}
         </p>
-        <Link href="/panel/baza-lex" className="inline-block mt-3 text-sm underline text-[var(--color-text-link)]">Otwórz bazę LEX</Link>
+        <Link href="/panel/baza-lex" className="inline-block mt-3 text-sm underline text-[var(--color-text-link)]">Otwórz DanacoLex</Link>
       </div>
     </section>
   );

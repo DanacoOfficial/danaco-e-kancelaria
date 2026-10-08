@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { sprawdzAnalize, sprawdzZdanie, zlozAnalize } from "./rozmowa-walidator";
+import { sprawdzAnalize, sprawdzZdanie, zlozAnalize, ZDANIE_BRAK_ORZECZEN } from "./rozmowa-walidator";
 import { dopiszTrafieniaSilnika, normalizujNumer, normalizujSygnature, type PozycjaRejestru } from "./rozmowa-rejestr";
 import type { Analiza } from "./rozmowa-kontrakt";
 
@@ -198,6 +198,21 @@ describe("schemat wyjscia — objetosc wymuszona struktura", () => {
     const w = sprawdzAnalize(analiza, r, false);
     expect(w.naruszenia).toEqual([]);
     expect(w.przeszla).toBe(true);
+  });
+
+  it("material bez orzeczen: sekcja orzecznictwa mowi o braku bez sygnatury i omowienie przechodzi kontrole", () => {
+    const r = rejestrProbny();
+    r.delete("orzeczenie:2530071");
+    const { analiza } = zlozAnalize(zdania.slice(0, 3), r, { budzetNiepelny: false, brakiRepozytoriow: [], kierunek: null });
+    expect(analiza.orzecznictwo.stanowisko).toBe("brak");
+    expect(analiza.orzecznictwo.zdanie).toBe(ZDANIE_BRAK_ORZECZEN);
+    expect(sprawdzAnalize(analiza, r, false).naruszenia).toEqual([]);
+  });
+
+  it("stanowisko „brak” nie przechodzi, gdy w rejestrze sa orzeczenia", () => {
+    const r = rejestrProbny();
+    const { analiza } = zlozAnalize(zdania.slice(0, 3), r, { budzetNiepelny: false, brakiRepozytoriow: [], kierunek: null });
+    expect(sprawdzAnalize(analiza, r, false).naruszenia.map((x) => x.kod)).toContain("brak_przypisu");
   });
 
   it("odrzuca material niepelny nieoznaczony w sekcji luka", () => {

@@ -55,7 +55,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
         ? `${p.signature} — ${skroc(p.title, 39 - p.signature.length)}`
         : skroc(p.title, 42))
     : pelny;
-  const description = p.thesis.slice(0, 155);
+  const description = skroc(p.thesis, 155);
   const url = `https://e-kancelaria.app/precedensy/${slug}`;
 
   return {
@@ -214,6 +214,21 @@ export default async function PrecedensPage({ params }: PageProps) {
                   </p>
                 </section>
 
+                {p.background && p.background.length > 0 && (
+                  <section className="mb-10">
+                    <h2 className="text-2xl md:text-3xl font-bold font-display mb-4">
+                      Tło prawne
+                    </h2>
+                    <div className="space-y-4">
+                      {p.background.map((akapit, i) => (
+                        <p key={i} className="text-base text-[var(--color-text-primary)] leading-relaxed">
+                          {akapit}
+                        </p>
+                      ))}
+                    </div>
+                  </section>
+                )}
+
                 {/* Uzasadnienie */}
                 <section className="mb-10">
                   <h2 className="text-2xl md:text-3xl font-bold font-display mb-4">
@@ -223,6 +238,21 @@ export default async function PrecedensPage({ params }: PageProps) {
                     {p.reasoning}
                   </p>
                 </section>
+
+                {p.development && p.development.length > 0 && (
+                  <section className="mb-10">
+                    <h2 className="text-2xl md:text-3xl font-bold font-display mb-4">
+                      Dalsze orzecznictwo i zakres zastosowania
+                    </h2>
+                    <div className="space-y-4">
+                      {p.development.map((akapit, i) => (
+                        <p key={i} className="text-base text-[var(--color-text-primary)] leading-relaxed">
+                          {akapit}
+                        </p>
+                      ))}
+                    </div>
+                  </section>
+                )}
 
                 {/* Praktyczne wnioski */}
                 <section className="mb-10">
@@ -246,6 +276,25 @@ export default async function PrecedensPage({ params }: PageProps) {
                     ))}
                   </ul>
                 </section>
+
+                {p.questions && p.questions.length > 0 && (
+                  <section className="mb-10">
+                    <h2 className="text-2xl md:text-3xl font-bold font-display mb-4">
+                      Pytania i odpowiedzi
+                    </h2>
+                    <dl className="space-y-4">
+                      {p.questions.map((q) => (
+                        <div
+                          key={q.question}
+                          className="p-5 rounded-xl bg-[var(--color-bg-surface)] border border-[var(--color-border-subtle)]"
+                        >
+                          <dt className="font-semibold text-[var(--color-text-primary)] mb-2">{q.question}</dt>
+                          <dd className="text-base text-[var(--color-text-secondary)] leading-relaxed">{q.answer}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                  </section>
+                )}
 
                 {/* Powiązane przepisy */}
                 <section className="mb-10 p-6 rounded-2xl bg-[var(--color-bg-surface-2)] border border-[var(--color-border-subtle)]">
@@ -292,7 +341,7 @@ export default async function PrecedensPage({ params }: PageProps) {
                     Twoja sprawa może opierać się na tym precedensie
                   </h3>
                   <p className="text-base mb-6 max-w-xl" style={{ color: "var(--color-text-light-secondary)" }}>
-                    Platforma e-kancelaria.app automatycznie dopasowuje relevantne orzecznictwo
+                    Platforma e-kancelaria.app automatycznie dopasowuje właściwe orzecznictwo
                     do faktów Twojej sprawy. Dostaniesz gotowe pismo z powołanymi wyrokami.
                   </p>
                   <Link

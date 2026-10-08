@@ -12,7 +12,7 @@ export const PRIORYTET_PORADY = [
 export const PRIORYTET_PRECEDENSY = [
   "klauzule-abuzywne-umowy-kredytowe-linia-tsue-sn",
   "rozwod-bez-orzekania-o-winie-linia-orzecznicza",
-  "iii-czp-45-19-sn-bte-cesja-przedawnienie",
+  "iii-czp-45-19-prowizja-wczesniejsza-splata-kredytu",
   "reczkowicz-polska-etpc-neo-krs",
 ];
 

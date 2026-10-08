@@ -66,10 +66,13 @@ for (const f of plikiKatalogu("src/data/przepisy-zrodla")) {
 }
 
 const szablonMiasta = "src/app/[topic]/[miasto]/page.tsx";
+// Sekcja „Gdzie złożyć…”: migawka sądów i reguły tematów są wspólne dla wszystkich tematów.
+const sadyMiast = ["src/data/tresci-miejskie/sady-lokalne.json", "src/lib/sady-tematu.ts"];
 for (const f of plikiKatalogu("src/data/tresci-miejskie")) {
+  if (!f.endsWith(".ts")) continue;
   const temat = path.basename(f, ".ts");
   if (temat === "typ" || temat === "index") continue;
-  daty.miastaTematy[temat] = dataCommitu(f, szablonMiasta);
+  daty.miastaTematy[temat] = dataCommitu(f, szablonMiasta, ...sadyMiast);
 }
 
 for (const kat of readdirSync(path.join(APP, "src/app"), { withFileTypes: true })) {

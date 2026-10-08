@@ -40,7 +40,10 @@ describe("Podpis HMAC: wektor wspólny Worker ↔ most", () => {
 describe("POST /webhook (zdarzenie Stripe przekazane przez Next z podpisem HMAC)", () => {
   const zdarzenie = (sesja: string, sprawa: string) => JSON.stringify({
     type: "checkout.session.completed",
-    data: { object: { id: sesja, payment_status: "paid", customer_email: "Klient@Example.com", metadata: { caseId: sprawa, planId: "pro" } } },
+    data: { object: {
+      id: sesja, payment_status: "paid", amount_total: 39_900, currency: "pln",
+      customer_email: "Klient@Example.com", metadata: { caseId: sprawa, planId: "pro" },
+    } },
   });
 
   it("bez nagłówków podpisu zwraca 401", async () => {
@@ -104,6 +107,22 @@ describe("POST /webhook (zdarzenie Stripe przekazane przez Next z podpisem HMAC)
     expect(poczta).toEqual([{ rodzaj: "potwierdzenie-zamowienia", ok: 1 }, { rodzaj: "signup-verify", ok: 1 }]);
   });
 
+  it("Worker odrzuca płatność za sprawę z kwotą lub walutą spoza cennika", async () => {
+    const db = bazaD1();
+    const sprawa = dodajSprawe(db);
+    const wywolania = atrapaFetch();
+    const zd = JSON.parse(zdarzenie("cs_zla_kwota", sprawa)) as {
+      data: { object: { amount_total: number; currency: string } };
+    };
+    zd.data.object.amount_total = 100;
+    const cialo = JSON.stringify(zd);
+
+    const odp = await webhook(cialo, podpisane(cialo), srodowisko(db));
+    expect(await odp.json()).toMatchObject({ pominiete: true, powod: "kwota_niezgodna" });
+    expect((db.surowa.prepare("SELECT status FROM cases WHERE id = ?").get(sprawa) as { status: string }).status).toBe("pending");
+    expect(wywolania.filter((w) => w.adres === "https://most.test/silnik/zlec")).toHaveLength(0);
+  });
+
   it("sprawa z kreatora opłacona jako dokupienie (lex-boost, 99 zł): bez analizy, alert do obsługi", async () => {
     const db = bazaD1();
     const sprawa = dodajSprawe(db);
@@ -126,7 +145,10 @@ describe("POST /webhook (zdarzenie Stripe przekazane przez Next z podpisem HMAC)
     const wywolania = atrapaFetch();
     const cialo = JSON.stringify({
       type: "checkout.session.completed",
-      data: { object: { id: "cs_dok", payment_status: "paid", customer_email: "k@example.com", metadata: { caseId: sprawa, planId: "lex-boost" } } },
+      data: { object: {
+        id: "cs_dok", payment_status: "paid", amount_total: 9900, currency: "pln",
+        customer_email: "k@example.com", metadata: { caseId: sprawa, planId: "lex-boost" },
+      } },
     });
     expect((await webhook(cialo, podpisane(cialo), srodowisko(db))).status).toBe(200);
     expect(wywolania.filter((w) => w.adres === "https://most.test/silnik/zlec")).toHaveLength(1);

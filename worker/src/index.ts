@@ -11,7 +11,7 @@ import { handleMe, handleUserCases, handleUnsubscribeNewsletter, handlePublicUns
 import { handleZmienEmail } from "./routes/auth";
 import { sekretZgodny } from "./lib/auth";
 import { DOZWOLONE_POCHODZENIA } from "./lib/pochodzenie";
-import { handleStatystyki } from "./routes/internal";
+import { handleStatystyki, handleWeryfikacjaSprawyDoKasy } from "./routes/internal";
 import { handleDziennik } from "./routes/dziennik";
 import { zapiszZdarzenie, blad as bladDziennika, wzorzecSciezki, usunStareZdarzenia } from "./lib/dziennik";
 import { uruchomRetencje, trybZegara, type TrybRetencji } from "./lib/retencja";
@@ -400,6 +400,10 @@ const obsluga = {
     }
     else if (path === "/internal/statystyki" && request.method === "GET") {
       response = await handleStatystyki(request, env);
+    }
+    // POST /internal/checkout/verify-case — sprawdzenie tokenu i emaila sprawy przed kasą.
+    else if (path === "/internal/checkout/verify-case" && request.method === "POST") {
+      response = await handleWeryfikacjaSprawyDoKasy(request, env);
     }
     else if (path === "/internal/dziennik" && request.method === "GET") {
       response = await handleDziennik(request, env);

@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import dynamic from "next/dynamic";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
-import HomeLegalHubController from "@/components/layout/HomeLegalHubController";
 import MobileCtaBar from "@/components/ui/MobileCtaBar";
 import { faqItems } from "@/data/faq";
 import { faqPageSchema } from "@/lib/schema";
@@ -92,7 +91,6 @@ export default function HomePage() {
         <FinalCTA />
       </main>
       <Footer />
-      <HomeLegalHubController />
       <MobileCtaBar />
     </>
   );

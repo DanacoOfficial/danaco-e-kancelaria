@@ -26,6 +26,7 @@ export const OKRESY_DNI = {
   dziennikPoczty: 90,
   porzuconyKoszyk: 30,
   dokumentacjaRozliczeniowa: 6 * 365,
+  rezerwacjaUploadu: 1,
 } as const;
 
 /** Ta sama domena pseudonimów co przy usunięciu konta (routes/users.ts). */
@@ -72,19 +73,35 @@ async function zmien(env: Env, sql: string, ...param: unknown[]): Promise<number
 async function usunPlikiSprawy(env: Env, id: string, fileKeys: unknown): Promise<number> {
   const klucze = kluczePlikow(fileKeys).filter((k) => k.startsWith(`${id}/`));
   let usuniete = 0;
+  // Najpierw próbujemy znanych kluczy (także tych, których listowanie może już nie zwrócić).
   if (klucze.length) {
     await env.FILES.delete(klucze);
     usuniete += klucze.length;
   }
-  if (klucze.length) {
-    const lista = await env.FILES.list({ prefix: `${id}/`, limit: 1000 });
+  // R2 może zawierać obiekty po przerwanym uploadzie albo klucze nieujęte w
+  // cases.file_keys. Listujemy prefiks bezwarunkowo i przechodzimy wszystkie strony.
+  let cursor: string | undefined;
+  do {
+    const lista = await env.FILES.list({ prefix: `${id}/`, limit: 1000, cursor });
     const reszta = lista.objects.map((o) => o.key);
     if (reszta.length) {
       await env.FILES.delete(reszta);
       usuniete += reszta.length;
     }
-  }
+    cursor = lista.truncated ? lista.cursor : undefined;
+  } while (cursor);
   return usuniete;
+}
+
+async function policzPlikiSprawy(env: Env, id: string, fileKeys: unknown): Promise<number> {
+  const klucze = new Set(kluczePlikow(fileKeys).filter((k) => k.startsWith(`${id}/`)));
+  let cursor: string | undefined;
+  do {
+    const lista = await env.FILES.list({ prefix: `${id}/`, limit: 1000, cursor });
+    for (const obiekt of lista.objects) klucze.add(obiekt.key);
+    cursor = lista.truncated ? lista.cursor : undefined;
+  } while (cursor);
+  return klucze.size;
 }
 
 // Sprawa wygasa po okresie z polityki liczonym od ostatniej zmiany: zakończona, błędna albo nieopłacona po 30 dniach,
@@ -97,19 +114,24 @@ const WARUNEK_WYGASLEJ_SPRAWY = `(
     OR (file_keys IS NOT NULL AND file_keys NOT IN ('', '[]'))
     OR dane_pisma IS NOT NULL
     OR email NOT LIKE '%${DOMENA_USUNIETYCH}'
+    OR pliki_retencja_at IS NULL
+  ) AND NOT EXISTS (
+    SELECT 1 FROM case_file_upload_reservations r
+    WHERE r.case_id = cases.id AND r.created_at >= ?3
   )`;
 
 async function trescSpraw(env: Env, o: Required<Opcje>, raport: RaportRetencji): Promise<WynikKroku> {
   const prog = o.teraz - OKRESY_DNI.trescSprawy * DZIEN_MS;
   const progWToku = o.teraz - OKRESY_DNI.sprawaWToku * DZIEN_MS;
+  const progRezerwacji = o.teraz - OKRESY_DNI.rezerwacjaUploadu * DZIEN_MS;
   const wynik: WynikKroku = {
-    kandydaci: await licz(env, `SELECT COUNT(*) AS n FROM cases WHERE ${WARUNEK_WYGASLEJ_SPRAWY}`, prog, progWToku),
+    kandydaci: await licz(env, `SELECT COUNT(*) AS n FROM cases WHERE ${WARUNEK_WYGASLEJ_SPRAWY}`, prog, progWToku, progRezerwacji),
     zmienione: 0,
     pliki: 0,
   };
   const porcja = await env.DB.prepare(
-    `SELECT id, status, file_keys, updated_at FROM cases WHERE ${WARUNEK_WYGASLEJ_SPRAWY} ORDER BY updated_at LIMIT ?3`,
-  ).bind(prog, progWToku, o.maksSpraw).all<{ id: string; status: string; file_keys: string | null; updated_at: number }>();
+    `SELECT id, status, file_keys, updated_at FROM cases WHERE ${WARUNEK_WYGASLEJ_SPRAWY} ORDER BY updated_at LIMIT ?4`,
+  ).bind(prog, progWToku, progRezerwacji, o.maksSpraw).all<{ id: string; status: string; file_keys: string | null; updated_at: number }>();
 
   for (const s of porcja.results ?? []) {
     const plikow = kluczePlikow(s.file_keys).length;
@@ -117,16 +139,17 @@ async function trescSpraw(env: Env, o: Required<Opcje>, raport: RaportRetencji):
       raport.przyklady.push({ id: s.id.slice(0, 8), status: s.status, wiek_dni: Math.floor((o.teraz - s.updated_at) / DZIEN_MS), plikow });
     }
     if (o.tryb === "proba") {
-      wynik.pliki = (wynik.pliki ?? 0) + plikow;
+      wynik.pliki = (wynik.pliki ?? 0) + await policzPlikiSprawy(env, s.id, s.file_keys);
       continue;
     }
     try {
       // Pliki najpierw: po anonimizacji wiersza nie byłoby już wiadomo, czyje są.
       wynik.pliki = (wynik.pliki ?? 0) + await usunPlikiSprawy(env, s.id, s.file_keys);
       await env.DB.prepare(
-        `UPDATE cases SET email = ?, answers = '{}', result = NULL, file_keys = '[]', access_token = NULL,
+        `UPDATE cases SET email = ?, answers = '{}', result = NULL, file_keys = '[]',
+                file_bytes = 0, file_count = 0, pliki_retencja_at = ?, access_token = NULL,
                 dane_pisma = NULL, dane_pisma_at = NULL WHERE id = ?`,
-      ).bind(pseudonimSprawy(s.id), s.id).run();
+      ).bind(pseudonimSprawy(s.id), o.teraz, s.id).run();
       wynik.zmienione++;
     } catch (err) {
       wynik.blad = `sprawa ${s.id.slice(0, 8)}: ${err instanceof Error ? err.message : String(err)}`.slice(0, 200);
@@ -178,6 +201,122 @@ async function dokumentacjaRozliczeniowa(env: Env, o: Required<Opcje>): Promise<
 }
 
 /**
+ * Zamówienie produktu po sześciu latach pozostaje dowodem rozliczenia (kwota,
+ * waluta, produkt, płatność, daty i zgody), ale nie powinno dalej zawierać danych
+ * kontaktowych ani danych podanych do realizacji. Dostępy do LexArena są wygaszane
+ * razem z ich treścią. Aktywny abonament zachowuje dane potrzebne do trwającej umowy;
+ * zakończone abonamenty są pseudonimizowane.
+ */
+async function retencjaProduktow(env: Env, o: Required<Opcje>): Promise<WynikKroku> {
+  const prog = o.teraz - OKRESY_DNI.dokumentacjaRozliczeniowa * DZIEN_MS;
+  const WARUNEK_REZERWACJI_ABONAMENTU = `(
+    (r.wygasa_at IS NOT NULL AND r.wygasa_at <= ?1)
+    OR EXISTS (
+      SELECT 1 FROM abonamenty a WHERE a.zamowienie_id = r.zamowienie_id
+        AND (a.status = 'zakonczony' OR (a.status = 'rezygnacja' AND COALESCE(a.oplacony_do, 0) <= ?2))
+    )
+  )`;
+  const zamowieniaDoScrubowania = await licz(env,
+    "SELECT COUNT(*) AS n FROM zamowienia_produktow WHERE created_at < ? AND retencja_at IS NULL", prog);
+  const sesjeDoUsuniecia = await licz(env,
+    `SELECT COUNT(*) AS n FROM lexarena_sesje s JOIN lexarena_dostepy d ON d.id = s.dostep_id
+     JOIN zamowienia_produktow z ON z.id = d.zamowienie_id WHERE z.created_at < ?`, prog);
+  const wpisyLexArena = await licz(env,
+    "SELECT COUNT(*) AS n FROM lexarena_lista WHERE created_at < ?", prog);
+  const rezerwacjeAbonamentow = await licz(env,
+    `SELECT COUNT(*) AS n FROM abonament_rezerwacje r WHERE ${WARUNEK_REZERWACJI_ABONAMENTU}`,
+    o.teraz, o.teraz);
+  const dostepyDoScrubowania = await licz(env,
+    `SELECT COUNT(*) AS n FROM lexarena_dostepy
+     WHERE zamowienie_id IN (SELECT id FROM zamowienia_produktow WHERE created_at < ?)
+       AND (email NOT LIKE '%${DOMENA_USUNIETYCH}' OR user_id IS NOT NULL OR dostep_do > ?)`, prog, o.teraz);
+  const abonamentyDoScrubowania = await licz(env,
+    `SELECT COUNT(*) AS n FROM abonamenty
+     WHERE zamowienie_id IN (SELECT id FROM zamowienia_produktow WHERE created_at < ?)
+       AND (status = 'zakonczony' OR (status = 'rezygnacja' AND COALESCE(oplacony_do, 0) <= ?))
+       AND (email NOT LIKE '%${DOMENA_USUNIETYCH}' OR user_id IS NOT NULL
+            OR stripe_customer_id IS NOT NULL OR stripe_subscription_id IS NOT NULL)`, prog, o.teraz);
+  const kluczeDoUniewaznienia = await licz(env,
+    `SELECT COUNT(*) AS n FROM abonamenty_klucze k
+     JOIN abonamenty a ON a.id = k.abonament_id
+     JOIN zamowienia_produktow z ON z.id = a.zamowienie_id
+     WHERE z.created_at < ?
+       AND (a.status = 'zakonczony' OR (a.status = 'rezygnacja' AND COALESCE(a.oplacony_do, 0) <= ?))
+       AND (k.uniewazniono_at IS NULL OR k.nazwa IS NOT NULL)`, prog, o.teraz);
+  const kandydaci = zamowieniaDoScrubowania + sesjeDoUsuniecia + dostepyDoScrubowania
+    + wpisyLexArena + abonamentyDoScrubowania + kluczeDoUniewaznienia + rezerwacjeAbonamentow;
+  if (o.tryb === "proba" || kandydaci === 0) return { kandydaci, zmienione: 0 };
+
+  // Zgody i ich wersja zostają jako dowód; skrót IP usuwamy jako zbędną daną
+  // identyfikującą. Stripe payment/session/subscription IDs oraz kwoty pozostają.
+  const zamowienia = await zmien(env,
+    `UPDATE zamowienia_produktow
+     SET email = 'usuniete-' || substr(id, 1, 8) || '${DOMENA_USUNIETYCH}',
+         user_id = NULL, dane = NULL, access_token = lower(hex(randomblob(32))), stripe_customer_id = NULL,
+         zgody = CASE WHEN json_valid(zgody) THEN json_remove(zgody, '$.ip_skrot') ELSE zgody END,
+         retencja_at = ?, updated_at = ?
+     WHERE created_at < ? AND retencja_at IS NULL`, o.teraz, o.teraz, prog);
+
+  // Treść sesji LexArena nie jest dokumentacją rozliczeniową. Po upływie okresu
+  // zamówienia usuwamy brief, transkrypt i raport, a dostęp do starego pakietu wygaszamy.
+  const sesje = await zmien(env,
+    `DELETE FROM lexarena_sesje WHERE dostep_id IN (
+       SELECT d.id FROM lexarena_dostepy d JOIN zamowienia_produktow z ON z.id = d.zamowienie_id
+       WHERE z.created_at < ?
+     )`, prog);
+  const wpisy = await zmien(env, "DELETE FROM lexarena_lista WHERE created_at < ?", prog);
+  // Rezerwacja zawiera adres e-mail. Usuń wygasłe lease oraz wpisy abonamentów,
+  // które zakończyły się lub dobiegły do końca, także gdy webhook nie zwolnił rezerwacji.
+  const usunieteRezerwacjeAbonamentow = await zmien(env,
+    `DELETE FROM abonament_rezerwacje AS r WHERE ${WARUNEK_REZERWACJI_ABONAMENTU}`,
+    o.teraz, o.teraz);
+  const dostepy = await zmien(env,
+    `UPDATE lexarena_dostepy
+     SET email = 'usuniete-' || substr(zamowienie_id, 1, 8) || '${DOMENA_USUNIETYCH}',
+         user_id = NULL, dostep_do = MIN(dostep_do, ?)
+     WHERE zamowienie_id IN (SELECT id FROM zamowienia_produktow WHERE created_at < ?)
+       AND (email NOT LIKE '%${DOMENA_USUNIETYCH}' OR user_id IS NOT NULL OR dostep_do > ?)`,
+    o.teraz, prog, o.teraz);
+
+  // Dane konta abonamentowego są niezbędne do świadczenia nadal aktywnej umowy.
+  // Po jej zakończeniu pozostaje wyłącznie pseudonimizowany rekord rozliczeniowy.
+  const abonamenty = await zmien(env,
+    `UPDATE abonamenty
+     SET email = 'usuniete-' || substr(zamowienie_id, 1, 8) || '${DOMENA_USUNIETYCH}',
+         user_id = NULL, stripe_customer_id = NULL, stripe_subscription_id = NULL, updated_at = ?
+     WHERE zamowienie_id IN (SELECT id FROM zamowienia_produktow WHERE created_at < ?)
+       AND (status = 'zakonczony' OR (status = 'rezygnacja' AND COALESCE(oplacony_do, 0) <= ?))
+       AND (email NOT LIKE '%${DOMENA_USUNIETYCH}' OR user_id IS NOT NULL
+            OR stripe_customer_id IS NOT NULL OR stripe_subscription_id IS NOT NULL)`,
+    o.teraz, prog, o.teraz);
+  const klucze = await zmien(env,
+    `UPDATE abonamenty_klucze SET uniewazniono_at = COALESCE(uniewazniono_at, ?), nazwa = NULL
+     WHERE abonament_id IN (SELECT a.id FROM abonamenty a
+       JOIN zamowienia_produktow z ON z.id = a.zamowienie_id
+       WHERE z.created_at < ? AND (a.status = 'zakonczony' OR (a.status = 'rezygnacja' AND COALESCE(a.oplacony_do, 0) <= ?)))
+       AND (uniewazniono_at IS NULL OR nazwa IS NOT NULL)`,
+    o.teraz, prog, o.teraz);
+
+  return { kandydaci, zmienione: zamowienia + sesje + wpisy + usunieteRezerwacjeAbonamentow + dostepy + abonamenty + klucze };
+}
+
+async function stareRezerwacjeUploadow(env: Env, o: Required<Opcje>): Promise<WynikKroku> {
+  const prog = o.teraz - OKRESY_DNI.rezerwacjaUploadu * DZIEN_MS;
+  const kandydaci = await licz(env, "SELECT COUNT(*) AS n FROM case_file_upload_reservations WHERE created_at < ?", prog);
+  if (o.tryb === "proba" || kandydaci === 0) return { kandydaci, zmienione: 0 };
+  const stare = await env.DB.prepare(
+    "SELECT id, case_id, file_key FROM case_file_upload_reservations WHERE created_at < ? ORDER BY created_at LIMIT 100",
+  ).bind(prog).all<{ id: string; case_id: string; file_key: string }>();
+  let zmienione = 0;
+  for (const r of stare.results ?? []) {
+    if (r.file_key.startsWith(`${r.case_id}/`)) await env.FILES.delete(r.file_key);
+    zmienione += await zmien(env,
+      "DELETE FROM case_file_upload_reservations WHERE id = ? AND created_at < ?", r.id, prog);
+  }
+  return { kandydaci, zmienione, pliki: zmienione };
+}
+
+/**
  * Wykonuje (albo tylko liczy) retencję. Zwraca raport z liczbą rekordów w każdym kroku,
  * a w trybie „wykonaj” zapisuje go w tabeli meta (klucz retencja_ostatni_bieg).
  */
@@ -190,6 +329,7 @@ export async function uruchomRetencje(env: Env, opcje: Opcje): Promise<RaportRet
   const raport: RaportRetencji = { tryb: o.tryb, czas: o.teraz, kroki: {}, przyklady: [] };
 
   const kroki: Array<[string, () => Promise<WynikKroku>]> = [
+    ["rezerwacje_uploadow", () => stareRezerwacjeUploadow(env, o)],
     ["tresc_spraw", () => trescSpraw(env, o, raport)],
     ["wyniki_biegow_silnika", () => wynikiBiegow(env, o)],
     ["metadane_biegow_silnika", () => usunStare(env, o, "analizy_cli", "created_at", OKRESY_DNI.metadaneBieguSilnika)],
@@ -207,6 +347,7 @@ export async function uruchomRetencje(env: Env, opcje: Opcje): Promise<RaportRet
     ["odsylacze_logowania", () => usunStare(env, o, "magic_links", "created_at", OKRESY_DNI.odsylaczeLogowania)],
     ["dziennik_poczty", () => usunStare(env, o, "poczta_dziennik", "created_at", OKRESY_DNI.dziennikPoczty)],
     ["porzucone_koszyki", () => usunStare(env, o, "abandonment", "first_seen_at", OKRESY_DNI.porzuconyKoszyk)],
+    ["produkty_po_okresie", () => retencjaProduktow(env, o)],
     ["dokumentacja_rozliczeniowa", () => dokumentacjaRozliczeniowa(env, o)],
   ];
 

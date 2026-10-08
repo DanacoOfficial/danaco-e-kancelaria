@@ -39,7 +39,10 @@ CREATE TABLE IF NOT EXISTS cases (
   parent_case_id TEXT,                -- sprawa macierzysta zamówienia dokupionego po wyniku
   dane_pisma TEXT,                    -- JSON: dane stron do komparycji pisma (z PESEL); usuwa retencja razem z treścią
   dane_pisma_at INTEGER,
-  abonament_id TEXT                   -- abonament, w ramach którego zlecono analizę (platnosc = 'abonament')
+  abonament_id TEXT,                  -- abonament, w ramach którego zlecono analizę (platnosc = 'abonament')
+  file_bytes INTEGER NOT NULL DEFAULT 0, -- bajty plików potwierdzonych; inicjalizowane z R2 przy pierwszym uploadzie po migracji
+  file_count INTEGER NOT NULL DEFAULT 0, -- liczba plików potwierdzonych; razem z rezerwacjami ogranicza równoległe uploady
+  pliki_retencja_at INTEGER             -- prefiks R2 przeskanowany przez retencję, także gdy file_keys było puste
 );
 CREATE INDEX IF NOT EXISTS idx_session ON cases(stripe_session_id);
 CREATE INDEX IF NOT EXISTS idx_email ON cases(email);
@@ -52,6 +55,18 @@ CREATE UNIQUE INDEX IF NOT EXISTS idx_cases_session_u
 CREATE INDEX IF NOT EXISTS idx_cases_payment_intent ON cases(stripe_payment_intent);
 CREATE INDEX IF NOT EXISTS idx_cases_parent ON cases(parent_case_id);
 CREATE INDEX IF NOT EXISTS idx_cases_abonament ON cases(abonament_id, created_at);
+
+-- Rezerwacja limitu przed zapisem do R2. Wpis jest usuwany po zatwierdzeniu uploadu
+-- albo kompensacji; stare wpisy po przerwanym procesie czyści retencja.
+CREATE TABLE IF NOT EXISTS case_file_upload_reservations (
+  id          TEXT PRIMARY KEY,
+  case_id     TEXT NOT NULL,
+  file_key    TEXT NOT NULL UNIQUE,
+  size_bytes  INTEGER NOT NULL CHECK (size_bytes > 0),
+  created_at  INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_case_file_upload_reservations_case
+  ON case_file_upload_reservations(case_id, created_at);
 
 -- Zdarzenia Stripe już obsłużone (identyfikator evt_…); ponowna dostawa jest pomijana.
 CREATE TABLE IF NOT EXISTS stripe_zdarzenia (
@@ -257,7 +272,8 @@ CREATE TABLE IF NOT EXISTS zamowienia_produktow (
   obsluga_termin_do       INTEGER,
   obsluga_przypomniano    INTEGER,
   created_at              INTEGER NOT NULL,
-  updated_at              INTEGER NOT NULL
+  updated_at              INTEGER NOT NULL,
+  retencja_at             INTEGER            -- czas pseudonimizacji po okresie dokumentacji rozliczeniowej
 );
 CREATE UNIQUE INDEX IF NOT EXISTS idx_zamprod_sesja
   ON zamowienia_produktow(stripe_session_id)
@@ -289,6 +305,32 @@ CREATE UNIQUE INDEX IF NOT EXISTS idx_abon_sub
   WHERE stripe_subscription_id IS NOT NULL AND stripe_subscription_id != '';
 CREATE INDEX IF NOT EXISTS idx_abon_user ON abonamenty(user_id, status);
 CREATE INDEX IF NOT EXISTS idx_abon_email ON abonamenty(email);
+
+-- Jedna rezerwacja emaila obejmuje oczekujące checkouty i aktywny abonament.
+-- Wygasa_at = NULL oznacza aktywną umowę; migracje i schema.sql mają ten sam kontrakt.
+CREATE TABLE IF NOT EXISTS abonament_rezerwacje (
+  email         TEXT PRIMARY KEY,
+  zamowienie_id TEXT NOT NULL UNIQUE,
+  wygasa_at     INTEGER,
+  updated_at    INTEGER NOT NULL
+);
+INSERT OR IGNORE INTO abonament_rezerwacje (email, zamowienie_id, wygasa_at, updated_at)
+SELECT lower(email), zamowienie_id, NULL, CAST(strftime('%s', 'now') AS INTEGER) * 1000
+FROM abonamenty
+WHERE status IN ('aktywny', 'zalegly', 'rezygnacja')
+ORDER BY updated_at DESC;
+INSERT OR IGNORE INTO abonament_rezerwacje (email, zamowienie_id, wygasa_at, updated_at)
+SELECT lower(z.email), z.id, z.created_at + 26 * 60 * 60 * 1000, z.updated_at
+FROM zamowienia_produktow z
+WHERE z.rodzaj = 'abonament'
+  AND z.status IN ('oczekuje', 'nieudane')
+  AND NOT EXISTS (
+    SELECT 1 FROM abonamenty a
+    WHERE lower(a.email) = lower(z.email)
+      AND a.status IN ('aktywny', 'zalegly', 'rezygnacja')
+  )
+ORDER BY z.created_at DESC;
+
 CREATE TABLE IF NOT EXISTS abonamenty_platnosci (
   faktura_id       TEXT PRIMARY KEY,
   zamowienie_id    TEXT NOT NULL,

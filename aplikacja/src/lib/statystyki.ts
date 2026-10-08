@@ -107,28 +107,48 @@ export async function pobierzPlatnosci(dni = 30): Promise<StanPlatnosci | null> 
   if (!klucz) return null;
   const od = Math.floor(Date.now() / 1000) - dni * 86400;
   try {
-    const res = await fetch(
-      `https://api.stripe.com/v1/checkout/sessions?limit=100&created[gte]=${od}`,
-      {
+    type Sesja = { id: string; status: string; payment_status: string; amount_total: number | null; created: number };
+    let startAfter: string | null = null;
+    let liczbaSesji = 0;
+    let oplaconych = 0;
+    let otwartych = 0;
+    let wygaslych = 0;
+    let kwotaOplacona = 0;
+    const ostatnie: Sesja[] = [];
+    while (true) {
+      const params = new URLSearchParams({ limit: "100", "created[gte]": String(od) });
+      if (startAfter) params.set("starting_after", startAfter);
+      const res = await fetch(`https://api.stripe.com/v1/checkout/sessions?${params.toString()}`, {
         headers: { Authorization: `Basic ${Buffer.from(`${klucz}:`).toString("base64")}` },
         cache: "no-store",
         signal: AbortSignal.timeout(15000),
-      },
-    );
-    if (!res.ok) return null;
-    const d = (await res.json()) as {
-      data: Array<{ id: string; status: string; payment_status: string; amount_total: number | null; created: number }>;
-    };
-    const sesje = d.data || [];
-    const oplacone = sesje.filter((s) => s.payment_status === "paid");
+      });
+      if (!res.ok) return null;
+      const d = (await res.json()) as { data?: Sesja[]; has_more?: boolean };
+      const strona = d.data ?? [];
+      liczbaSesji += strona.length;
+      for (const sesja of strona) {
+        if (sesja.status === "open") otwartych++;
+        if (sesja.status === "expired") wygaslych++;
+        if (sesja.payment_status === "paid") {
+          oplaconych++;
+          kwotaOplacona += sesja.amount_total || 0;
+        }
+        if (ostatnie.length < 12) ostatnie.push(sesja);
+      }
+      if (!d.has_more) break;
+      const ostatnia = strona[strona.length - 1]?.id;
+      if (!ostatnia || ostatnia === startAfter) return null;
+      startAfter = ostatnia;
+    }
     return {
       okno_dni: dni,
-      sesji: sesje.length,
-      oplaconych: oplacone.length,
-      otwartych: sesje.filter((s) => s.status === "open").length,
-      wygaslych: sesje.filter((s) => s.status === "expired").length,
-      kwota_oplacona_zl: Math.round(oplacone.reduce((s, x) => s + (x.amount_total || 0), 0) / 100),
-      ostatnie: sesje.slice(0, 12).map((s) => ({
+      sesji: liczbaSesji,
+      oplaconych,
+      otwartych,
+      wygaslych,
+      kwota_oplacona_zl: Math.round(kwotaOplacona / 100),
+      ostatnie: ostatnie.map((s) => ({
         id: s.id,
         status: s.status,
         payment_status: s.payment_status,

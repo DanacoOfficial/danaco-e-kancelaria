@@ -261,6 +261,29 @@ describe("Retencja: pozostałe tabele", () => {
     expect(db.surowa.prepare("SELECT id FROM users ORDER BY id").all()).toEqual([{ id: "u-abon" }, { id: "u-zam" }]);
   });
 
+  it("usuwa wygasłą rezerwację emaila po zakończonym abonamencie", async () => {
+    const db = bazaD1();
+    const staryZam = przed(6 * 365 + 10);
+    db.surowa.prepare(
+      `INSERT INTO zamowienia_produktow
+       (id, produkt_id, rodzaj, email, kwota_gr, cena_bazowa_gr, waluta, status, access_token, created_at, updated_at, retencja_at)
+       VALUES ('z-stary-abon', 'b2b-starter', 'abonament', 'usuniete-z-stary@e-kancelaria.invalid',
+               4900, 4900, 'pln', 'oplacone', 'token', ?, ?, ?)`
+    ).run(staryZam, staryZam, przed(1));
+    db.surowa.prepare(
+      `INSERT INTO abonamenty (id, zamowienie_id, email, produkt_id, status, plan_analizy, okres_od, created_at, updated_at)
+       VALUES ('a-stary', 'z-stary-abon', 'usuniete-a-stary@e-kancelaria.invalid', 'b2b-starter', 'zakonczony', 'basic', ?, ?, ?)`
+    ).run(staryZam, staryZam, staryZam);
+    db.surowa.prepare(
+      "INSERT INTO abonament_rezerwacje (email, zamowienie_id, wygasa_at, updated_at) VALUES ('jan@example.com', 'z-stary-abon', NULL, ?)"
+    ).run(staryZam);
+
+    const raport = await uruchomRetencje(srodowisko(db), { tryb: "wykonaj", teraz });
+
+    expect(licznik(db, "abonament_rezerwacje")).toBe(0);
+    expect(raport.kroki.produkty_po_okresie.zmienione).toBe(1);
+  });
+
   it("dokumentacja rozliczeniowa starsza niż 6 lat jest usuwana razem z powiązanymi biegami i konsultacją", async () => {
     const db = bazaD1();
     const stara = sprawa(db, 6 * 365 + 10, { created_at: przed(6 * 365 + 11) });

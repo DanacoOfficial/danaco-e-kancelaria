@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
 import { Check, Loader2 } from "lucide-react";
@@ -19,6 +19,14 @@ interface Oferta {
   pakiet: string;
   kategoria: string;
   produkty: { id: string; kwota: number | null }[];
+}
+
+interface UtworzoneRozszerzenie {
+  caseId: string;
+  accessToken: string;
+  kategoria?: string;
+  email?: string;
+  kwota?: number;
 }
 
 export default function RozbudowaPage() {
@@ -41,6 +49,8 @@ function Rozbudowa() {
   const [pliki, setPliki] = useState<File[]>([]);
   const [wysylanie, setWysylanie] = useState(false);
   const [zgody, setZgody] = useState<ZgodyFormularza>(ZGODY_POCZATKOWE);
+  const [utworzoneRozszerzenie, setUtworzoneRozszerzenie] = useState<UtworzoneRozszerzenie | null>(null);
+  const przeslanePliki = useRef(new Set<string>());
 
   useEffect(() => {
     if (!sprawa) return;
@@ -70,28 +80,55 @@ function Rozbudowa() {
     setWysylanie(true);
     setBlad(null);
     try {
-      const r = await fetch(`${WORKER_URL}/dokupienie`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify({ rodzic: sprawa, token, rodzaj: wybor, opis, zgody: zgodyDoZapisu(zgody) }),
-      });
-      const nowa = await r.json() as { caseId?: string; accessToken?: string; kategoria?: string; email?: string; kwota?: number; error?: string };
-      if (!r.ok || !nowa.caseId) throw new Error(nowa.error || "Nie udało się przyjąć zamówienia.");
-      // Pliki trafiają do nowej sprawy jej własnym tokenem (/files dopisuje klucze).
+      let nowa = utworzoneRozszerzenie;
+      if (!nowa) {
+        const r = await fetch(`${WORKER_URL}/dokupienie`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "include",
+          body: JSON.stringify({ rodzic: sprawa, token, rodzaj: wybor, opis, zgody: zgodyDoZapisu(zgody) }),
+        });
+        const dane = await r.json().catch(() => ({})) as { caseId?: string; accessToken?: string; kategoria?: string; email?: string; kwota?: number; error?: string };
+        if (!r.ok || !dane.caseId) throw new Error(dane.error || "Nie udało się przyjąć zamówienia.");
+        if (!dane.accessToken) throw new Error("Serwer nie zwrócił tokenu nowej sprawy. Nie można bezpiecznie kontynuować checkoutu.");
+        nowa = {
+          caseId: dane.caseId,
+          accessToken: dane.accessToken,
+          kategoria: dane.kategoria,
+          email: dane.email,
+          kwota: dane.kwota,
+        };
+        setUtworzoneRozszerzenie(nowa);
+        try { sessionStorage.setItem(`lexai_token_${nowa.caseId}`, nowa.accessToken); } catch { /* storage jest opcjonalny */ }
+      }
+
+      // Nie przechodź do płatności, jeśli któregokolwiek pliku nie udało się zapisać.
       for (const plik of pliki.slice(0, MAKS_PLIKOW)) {
+        const kluczPliku = `${plik.name}:${plik.size}:${plik.lastModified}`;
+        if (przeslanePliki.current.has(kluczPliku)) continue;
         const fd = new FormData();
         fd.append("file", plik);
         fd.append("caseId", nowa.caseId);
-        fd.append("accessToken", nowa.accessToken ?? "");
-        await fetch(`${WORKER_URL}/files`, { method: "POST", body: fd }).catch(() => undefined);
+        fd.append("accessToken", nowa.accessToken);
+        let upload: Response;
+        try {
+          upload = await fetch(`${WORKER_URL}/files`, { method: "POST", body: fd });
+        } catch {
+          throw new Error(`Nie udało się przesłać pliku „${plik.name}” z powodu błędu połączenia. Spróbuj ponownie.`);
+        }
+        const wynikUploadu = await upload.json().catch(() => ({})) as { error?: string };
+        if (!upload.ok) {
+          throw new Error(`Nie udało się przesłać pliku „${plik.name}”: ${wynikUploadu.error || `serwer zwrócił błąd ${upload.status}`}`);
+        }
+        przeslanePliki.current.add(kluczPliku);
       }
-      try { sessionStorage.setItem(`lexai_token_${nowa.caseId}`, nowa.accessToken ?? ""); } catch { /* tryb prywatny */ }
+
       const k = await fetch("/api/stripe/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          email: nowa.email, category: nowa.kategoria, amount: nowa.kwota, planId: wybor, caseId: nowa.caseId,
+          email: nowa.email, category: nowa.kategoria, amount: nowa.kwota, planId: wybor,
+          caseId: nowa.caseId, accessToken: nowa.accessToken,
         }),
       });
       const kasa = await k.json() as { url?: string; error?: string };
@@ -125,7 +162,7 @@ function Rozbudowa() {
                   const d = ADDONS.find((a) => a.id === p.id);
                   return (
                     <label key={p.id} className={`flex items-start gap-3 px-4 py-3 rounded-xl border cursor-pointer ${wybor === p.id ? "border-[var(--color-brand-primary)] bg-[var(--color-bg-brand-subtle)]" : "border-[var(--color-border-subtle)]"}`}>
-                      <input type="radio" name="produkt" value={p.id} checked={wybor === p.id} onChange={() => setWybor(p.id)} className="mt-1" />
+                      <input type="radio" name="produkt" value={p.id} checked={wybor === p.id} disabled={wysylanie || !!utworzoneRozszerzenie} onChange={() => setWybor(p.id)} className="mt-1" />
                       <span className="flex-1">
                         <span className="text-sm font-semibold">{opisProduktu?.name}</span>
                         {d && <span className="block text-xs text-[var(--color-text-muted)]">{d.tagline}</span>}
@@ -150,19 +187,19 @@ function Rozbudowa() {
                 <span className="text-sm font-medium">
                   {wymagaOpisu ? "Co się zmieniło w sprawie?" : "Uwagi do analizy (opcjonalnie)"}
                 </span>
-                <textarea value={opis} onChange={(e) => setOpis(e.target.value)} rows={6} maxLength={8000}
+                <textarea value={opis} disabled={wysylanie || !!utworzoneRozszerzenie} onChange={(e) => setOpis(e.target.value)} rows={6} maxLength={8000}
                   className="mt-1 w-full rounded-xl border border-[var(--color-border-default)] p-3 text-sm"
                   placeholder="Np. nowe pismo strony przeciwnej" />
               </label>
 
               <label className="block">
                 <span className="text-sm font-medium">Nowe dokumenty (opcjonalnie)</span>
-                <input type="file" multiple accept=".pdf,.jpg,.jpeg,.png,.doc,.docx"
+                <input type="file" multiple accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" disabled={wysylanie}
                   onChange={(e) => setPliki(Array.from(e.target.files ?? []).slice(0, MAKS_PLIKOW))}
                   className="mt-1 block text-sm" />
               </label>
 
-              <ZgodyZamowienia zgody={zgody} onZmiana={(k, v) => setZgody((p) => ({ ...p, [k]: v }))} />
+              <ZgodyZamowienia zgody={zgody} disabled={wysylanie || !!utworzoneRozszerzenie} onZmiana={(k, v) => setZgody((p) => ({ ...p, [k]: v }))} />
 
               <button type="button" onClick={zamow} disabled={wysylanie || !zgodyKompletne(zgody)}
                 className="w-full px-6 py-3 rounded-[var(--radius-button)] bg-[var(--color-brand-primary)] text-white font-semibold disabled:opacity-60">

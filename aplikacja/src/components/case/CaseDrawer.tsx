@@ -45,7 +45,7 @@ export default function CaseDrawer() {
 
   const handleGoToForm = () => {
     closeDrawer();
-    router.push("/zgloszenie");
+    router.push("/zgloszenie?z-koszyka=1");
   };
 
   const addonsCost = selectedAddons.reduce((s, a) => s + a.price, 0);

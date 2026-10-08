@@ -63,6 +63,7 @@ const POMIJANE_TYPY = /type="(hidden|submit|button|checkbox|radio)"/;
 function policz(t) {
   const etykietyLit = new Set([...t.matchAll(/htmlFor="([^"]+)"/g)].map((m) => m[1]));
   const etykietySzab = new Set([...t.matchAll(/htmlFor=\{`([^`]+)`\}/g)].map((m) => m[1]));
+  const etykietyZmiennych = new Set([...t.matchAll(/htmlFor=\{([A-Za-z_$][\w$]*)\}/g)].map((m) => m[1]));
   const braki = { pola: [], przyciski: [], obrazy: [] };
 
   // `title` tez jest nazwa dostepna wedle specyfikacji nazw dostepnych, choc slabsza
@@ -80,8 +81,10 @@ function policz(t) {
     if (POMIJANE_TYPY.test(g) || maNazwe(g) || ukryty(g) || wLabel(z.poczatek)) continue;
     const idLit = g.match(/\bid="([^"]+)"/);
     const idSzab = g.match(/\bid=\{`([^`]+)`\}/);
+    const idZmienna = g.match(/\bid=\{([A-Za-z_$][\w$]*)\}/);
     if (idLit && etykietyLit.has(idLit[1])) continue;
     if (idSzab && etykietySzab.has(idSzab[1])) continue;
+    if (idZmienna && etykietyZmiennych.has(idZmienna[1])) continue;
     braki.pola.push(g.replace(/\s+/g, " ").slice(0, 60));
   }
 

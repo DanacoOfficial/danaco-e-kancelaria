@@ -107,9 +107,12 @@ function TerminKonsultacji() {
                   <fieldset className="space-y-2">
                     <legend className="text-sm font-medium mb-1">Proponowane terminy (do trzech)</legend>
                     {terminy.map((t, i) => (
-                      <input key={i} type="datetime-local" value={t}
-                        onChange={(e) => setTerminy((p) => p.map((x, j) => (j === i ? e.target.value : x)))}
-                        className="block w-full rounded-xl border border-[var(--color-border-default)] p-2 text-sm" />
+                      <label key={i} className="block">
+                        <span className="sr-only">Propozycja terminu {i + 1}</span>
+                        <input type="datetime-local" value={t}
+                          onChange={(e) => setTerminy((p) => p.map((x, j) => (j === i ? e.target.value : x)))}
+                          className="block w-full rounded-xl border border-[var(--color-border-default)] p-2 text-sm" />
+                      </label>
                     ))}
                   </fieldset>
                   <fieldset className="flex flex-wrap gap-3">

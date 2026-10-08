@@ -2,6 +2,7 @@
  * Internal endpointy — wymagają X-Worker-Secret (call z Next.js API routes).
  *
  *   GET  /internal/statystyki — zestawienie dla zaplecza witryny (liczby i statusy, bez danych osobowych)
+ *   POST /internal/checkout/verify-case — potwierdzenie tokenu/emaila zgłoszenia dla kasy
  *
  * Rabat lojalnościowy (co piąta i dziesiąta sprawa) został wycofany; cenę pakietu
  * ustala wyłącznie cennik (lib/oferta.ts), a licznik paid_cases_count służy tylko do
@@ -9,12 +10,54 @@
  */
 
 import { Env } from "../index";
-import { sekretZgodny } from "../lib/auth";
+import { rowneStalyCzas, sekretZgodny } from "../lib/auth";
 
 function json(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
     status,
     headers: { "Content-Type": "application/json" },
+  });
+}
+
+/**
+ * POST /internal/checkout/verify-case — prywatna weryfikacja sprawy dla kasy.
+ * Nie zwracamy danych sprawy ani tokenu. Token i e-mail muszą pasować do rekordu,
+ * a klient Next dostaje wyłącznie status i informację, czy to sprawa dokupienia.
+ */
+export async function handleWeryfikacjaSprawyDoKasy(request: Request, env: Env): Promise<Response> {
+  if (!(await sekretZgodny(request, env.WORKER_SECRET))) return json({ ok: false }, 401);
+
+  const length = Number(request.headers.get("content-length") || 0);
+  if (length > 4096) return json({ ok: false }, 413);
+  let body: { caseId?: unknown; accessToken?: unknown; email?: unknown };
+  try {
+    const raw = await request.text();
+    if (new TextEncoder().encode(raw).byteLength > 4096) return json({ ok: false }, 413);
+    body = JSON.parse(raw) as typeof body;
+  } catch {
+    return json({ ok: false }, 400);
+  }
+  const caseId = typeof body.caseId === "string" ? body.caseId : "";
+  const accessToken = typeof body.accessToken === "string" ? body.accessToken : "";
+  const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
+  if (!/^[0-9a-f-]{36}$/i.test(caseId) || !/^[0-9a-f]{64}$/i.test(accessToken) || email.length > 254) {
+    return json({ ok: false }, 404);
+  }
+
+  const row = await env.DB.prepare(
+    "SELECT access_token, email, status, parent_case_id, plan FROM cases WHERE id = ?",
+  ).bind(caseId).first<{
+    access_token: string | null; email: string; status: string;
+    parent_case_id: string | null; plan: string | null;
+  }>();
+  if (!row || !row.access_token || row.email.trim().toLowerCase() !== email
+    || !(await rowneStalyCzas(accessToken, row.access_token))) {
+    return json({ ok: false }, 404);
+  }
+  return json({
+    ok: true,
+    status: row.status,
+    dokupienie: row.parent_case_id ? row.plan : null,
   });
 }
 

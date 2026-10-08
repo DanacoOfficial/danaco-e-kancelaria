@@ -1066,31 +1066,37 @@ def przebieg_cli(polecenie: list, srodowisko: dict, limit_s: float, cisza_s: flo
             plik = None
 
     def czytaj_wyjscie():
-        for linia in proces.stdout:
-            stan["ostatnie"] = time.time()
-            stan["linie"] += 1
-            try:
-                zdarzenie = json.loads(linia)
-            except json.JSONDecodeError:
-                continue
-            if not isinstance(zdarzenie, dict):
-                continue
-            if zdarzenie.get("type") == "result":
-                stan["wynik"] = linia
-            stan["odpowiedz"] = etap_odpowiedzi(zdarzenie, stan["odpowiedz"])
-            odrzucenie = powod_odrzucenia_odpowiedzi(zdarzenie) if stan["odpowiedz"] else ""
-            if plik and zdarzenie.get("subtype") != "thinking_tokens":
-                # Wyjątek w wątku czytającym zatrzymywał odbiór strumienia i bieg kończył się jako zawieszenie.
+        try:
+            for linia in proces.stdout:
+                stan["ostatnie"] = time.time()
+                stan["linie"] += 1
                 try:
-                    plik.write(time.strftime("%H:%M:%S ") + _zdarzenie_do_dziennika(zdarzenie) + "\n")
-                    if odrzucenie:
-                        plik.write(time.strftime("%H:%M:%S ") + "odrzucenie_odpowiedzi " + odrzucenie + "\n")
-                    plik.flush()
-                except (OSError, AttributeError, TypeError, ValueError):
-                    pass
+                    zdarzenie = json.loads(linia)
+                except json.JSONDecodeError:
+                    continue
+                if not isinstance(zdarzenie, dict):
+                    continue
+                if zdarzenie.get("type") == "result":
+                    stan["wynik"] = linia
+                stan["odpowiedz"] = etap_odpowiedzi(zdarzenie, stan["odpowiedz"])
+                odrzucenie = powod_odrzucenia_odpowiedzi(zdarzenie) if stan["odpowiedz"] else ""
+                if plik and zdarzenie.get("subtype") != "thinking_tokens":
+                    # Wyjątek w wątku czytającym zatrzymywał odbiór strumienia i bieg kończył się jako zawieszenie.
+                    try:
+                        plik.write(time.strftime("%H:%M:%S ") + _zdarzenie_do_dziennika(zdarzenie) + "\n")
+                        if odrzucenie:
+                            plik.write(time.strftime("%H:%M:%S ") + "odrzucenie_odpowiedzi " + odrzucenie + "\n")
+                        plik.flush()
+                    except (OSError, AttributeError, TypeError, ValueError):
+                        pass
+        finally:
+            proces.stdout.close()
 
     def czytaj_bledy():
-        bledy.append(proces.stderr.read())
+        try:
+            bledy.append(proces.stderr.read())
+        finally:
+            proces.stderr.close()
 
     watki = [threading.Thread(target=czytaj_wyjscie, daemon=True),
              threading.Thread(target=czytaj_bledy, daemon=True)]

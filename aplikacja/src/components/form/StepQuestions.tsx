@@ -60,26 +60,27 @@ export default function StepQuestions({
                 {idx + 1}
               </span>
               <div className="flex-1">
-                <label htmlFor={`pytanie-${q.id}`} className="block text-sm font-medium mb-1">
+                <p id={`pytanie-etykieta-${q.id}`} className="block text-sm font-medium mb-1">
                   {q.label}
                   {q.required === false ? (
                     <span className="text-[var(--color-text-muted)] font-normal"> (opcjonalne)</span>
                   ) : (
                     <span className="text-[var(--color-error)]"> *</span>
                   )}
-                </label>
-                <p className="text-xs text-[var(--color-text-muted)] mb-2">
+                </p>
+                <p id={`pytanie-podpowiedz-${q.id}`} className="text-xs text-[var(--color-text-muted)] mb-2">
                   {TYPE_HINTS[q.type]}
                 </p>
 
                 {/* RADIO */}
                 {q.type === "radio" && q.options && (
-                  <div className="space-y-1.5">
+                  <div className="space-y-1.5" role="group" aria-labelledby={`pytanie-etykieta-${q.id}`} aria-describedby={`pytanie-podpowiedz-${q.id}`}>
                     {q.options.map((opt) => (
                       <button
                         key={opt}
                         type="button"
                         onClick={() => onAnswer(q.id, opt)}
+                        aria-pressed={answers[q.id] === opt}
                         className={`w-full text-left px-4 py-2.5 rounded-[var(--radius-input)] border text-sm transition-all ${
                           answers[q.id] === opt
                             ? "border-[var(--color-brand-primary)] bg-[var(--color-bg-brand-subtle)] font-medium"
@@ -94,7 +95,7 @@ export default function StepQuestions({
 
                 {/* CHECKBOX (multi-select) */}
                 {q.type === "checkbox" && q.options && (
-                  <div className="space-y-1.5">
+                  <div className="space-y-1.5" role="group" aria-labelledby={`pytanie-etykieta-${q.id}`} aria-describedby={`pytanie-podpowiedz-${q.id}`}>
                     {q.options.map((opt) => {
                       const checked = isChecked(q.id, opt);
                       return (
@@ -102,6 +103,7 @@ export default function StepQuestions({
                           key={opt}
                           type="button"
                           onClick={() => toggleCheckbox(q.id, opt)}
+                          aria-pressed={checked}
                           className={`w-full text-left px-4 py-2.5 rounded-[var(--radius-input)] border text-sm transition-all flex items-center gap-3 ${
                             checked
                               ? "border-[var(--color-brand-primary)] bg-[var(--color-bg-brand-subtle)]"
@@ -130,6 +132,8 @@ export default function StepQuestions({
                 {q.type === "select" && q.options && (
                   <select
                     id={`pytanie-${q.id}`}
+                    aria-labelledby={`pytanie-etykieta-${q.id}`}
+                    aria-describedby={`pytanie-podpowiedz-${q.id}`}
                     value={answers[q.id] || ""}
                     onChange={(e) => onAnswer(q.id, e.target.value)}
                     className="w-full px-4 py-3 rounded-[var(--radius-input)] border border-[var(--color-border-default)] text-sm bg-[var(--color-bg-surface)] focus:border-[var(--color-brand-primary)] focus:outline-none"
@@ -145,6 +149,8 @@ export default function StepQuestions({
                 {q.type === "textarea" && (
                   <textarea
                     id={`pytanie-${q.id}`}
+                    aria-labelledby={`pytanie-etykieta-${q.id}`}
+                    aria-describedby={`pytanie-podpowiedz-${q.id}`}
                     value={answers[q.id] || ""}
                     onChange={(e) => onAnswer(q.id, e.target.value)}
                     placeholder={q.placeholder}
@@ -157,6 +163,8 @@ export default function StepQuestions({
                 {q.type === "text" && (
                   <input
                     id={`pytanie-${q.id}`}
+                    aria-labelledby={`pytanie-etykieta-${q.id}`}
+                    aria-describedby={`pytanie-podpowiedz-${q.id}`}
                     type="text"
                     value={answers[q.id] || ""}
                     onChange={(e) => onAnswer(q.id, e.target.value)}

@@ -26,11 +26,7 @@ import {
   Lock,
   Search,
 } from "lucide-react";
-// Modal startuje zamkniety, wiec dynamic() nic nie usuwa z pierwszego renderu,
-// a zdejmuje z kazdej strony lancuch react-markdown i pelne teksty prawne.
-const LegalHubModal = dynamic(() => import("./LegalHubModal"));
 import AuthNavLink from "./AuthNavLink";
-import dynamic from "next/dynamic";
 
 /* ─── ICON MAP ─────────────────────────────────────────────────────── */
 
@@ -231,10 +227,13 @@ export default function Navbar() {
   const pathname = usePathname();
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileOpen, setIsMobileOpen] = useState(false);
+  const mobileMenuRef = useRef<HTMLDivElement>(null);
+  const mobileMenuButtonRef = useRef<HTMLButtonElement>(null);
+  const mobileMenuWasOpen = useRef(false);
+  const suppressMobileFocusReturn = useRef(false);
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
   const [mobileAccordion, setMobileAccordion] = useState<string | null>(null);
   const [legalSubAccordion, setLegalSubAccordion] = useState<string | null>(null);
-  const [legalHub, setLegalHub] = useState<{ open: boolean; panel: string }>({ open: false, panel: "regulamin" });
   const [hubTab, setHubTab] = useState("legal");
 
   useEffect(() => {
@@ -250,11 +249,44 @@ export default function Navbar() {
 
   useEffect(() => {
     if (!isMobileOpen) return;
-    const handleEscape = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setIsMobileOpen(false);
+    mobileMenuWasOpen.current = true;
+    const first = mobileMenuRef.current?.querySelector<HTMLElement>(
+      'button:not([disabled]), a[href], input:not([type="hidden"]), select, textarea, [tabindex]:not([tabindex="-1"])',
+    );
+    first?.focus();
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        setIsMobileOpen(false);
+        return;
+      }
+      if (e.key !== "Tab") return;
+      const focusable = mobileMenuRef.current?.querySelectorAll<HTMLElement>(
+        'button:not([disabled]), a[href], input:not([type="hidden"]), select, textarea, [tabindex]:not([tabindex="-1"])',
+      );
+      if (!focusable?.length) return;
+      const firstItem = focusable[0];
+      const lastItem = focusable[focusable.length - 1];
+      if (e.shiftKey && (document.activeElement === firstItem || !mobileMenuRef.current?.contains(document.activeElement))) {
+        e.preventDefault();
+        lastItem.focus();
+      } else if (!e.shiftKey && (document.activeElement === lastItem || !mobileMenuRef.current?.contains(document.activeElement))) {
+        e.preventDefault();
+        firstItem.focus();
+      }
     };
-    document.addEventListener("keydown", handleEscape);
-    return () => document.removeEventListener("keydown", handleEscape);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [isMobileOpen]);
+
+  useEffect(() => {
+    if (isMobileOpen || !mobileMenuWasOpen.current) return;
+    mobileMenuWasOpen.current = false;
+    if (suppressMobileFocusReturn.current) {
+      suppressMobileFocusReturn.current = false;
+      return;
+    }
+    mobileMenuButtonRef.current?.focus();
   }, [isMobileOpen]);
 
   // Zmiana trasy zamyka menu — stan korygowany w renderze, bez efektu.
@@ -278,8 +310,9 @@ export default function Navbar() {
 
   const openLegalPanel = (panel: string) => {
     closeDropdown();
+    if (isMobileOpen) suppressMobileFocusReturn.current = true;
     setIsMobileOpen(false);
-    setLegalHub({ open: true, panel });
+    window.dispatchEvent(new CustomEvent("legal-hub:open", { detail: { panel } }));
   };
 
   return (
@@ -500,9 +533,11 @@ export default function Navbar() {
 
               {/* Hamburger — mobile */}
               <button
+                ref={mobileMenuButtonRef}
                 className="min-[1800px]:hidden p-2 text-[var(--color-text-light)]"
                 onClick={() => setIsMobileOpen(!isMobileOpen)}
                 aria-expanded={isMobileOpen}
+                aria-controls="mobile-navigation-dialog"
                 aria-label={isMobileOpen ? "Zamknij menu" : "Otwórz menu"}
               >
                 {isMobileOpen ? <X size={24} /> : <Menu size={24} />}
@@ -514,7 +549,7 @@ export default function Navbar() {
 
         {/* ── Mobile menu ───────────────────────────────────────── */}
         {isMobileOpen && (
-          <div className="min-[1800px]:hidden fixed inset-0 top-16 lg:top-[72px] bg-[#0c1f14]/98 backdrop-blur-lg z-40 overflow-y-auto animate-fade-in" role="dialog" aria-modal="true" aria-label="Menu mobilne">
+          <div id="mobile-navigation-dialog" ref={mobileMenuRef} className="min-[1800px]:hidden fixed inset-0 top-16 lg:top-[72px] bg-[#0c1f14]/98 backdrop-blur-lg z-40 overflow-y-auto animate-fade-in" role="dialog" aria-modal="true" aria-label="Menu mobilne">
             <div className="px-6 py-6 space-y-1 menu-stagger">
 
               <Link href="/jak-to-dziala" className={`block py-3 px-4 rounded-xl text-base font-medium transition-colors ${isActivePath("/jak-to-dziala") ? "text-[var(--color-brand-gold)] bg-white/[0.04]" : "text-[var(--color-text-light-secondary)]"}`}>
@@ -661,12 +696,6 @@ export default function Navbar() {
         )}
       </nav>
 
-      {/* LegalHub Modal */}
-      <LegalHubModal
-        isOpen={legalHub.open}
-        onClose={() => setLegalHub({ open: false, panel: "regulamin" })}
-        initialPanel={legalHub.panel}
-      />
     </>
   );
 }

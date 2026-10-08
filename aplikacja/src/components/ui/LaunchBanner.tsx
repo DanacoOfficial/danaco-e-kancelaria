@@ -51,7 +51,7 @@ export default function LaunchBanner() {
       aria-describedby="powitanie-opis"
       onCancel={(e) => { e.preventDefault(); dismiss(); }}
       onClick={(e) => { if (e.target === e.currentTarget) dismiss(); }}
-      className="m-auto w-[calc(100%-2rem)] max-w-md p-0 bg-white rounded-[var(--radius-modal)] shadow-xl animate-scale-in text-center overflow-hidden backdrop:bg-[rgba(12,31,20,0.5)]"
+      className="m-auto w-[calc(100%-2rem)] max-w-md p-0 bg-white rounded-[var(--radius-modal)] shadow-xl animate-scale-in text-center overflow-hidden backdrop:bg-[var(--color-overlay-soft)]"
     >
       {/* Gold top accent line */}
       <div className="h-1 w-full bg-gradient-to-r from-[var(--color-brand-400)] via-[var(--color-brand-gold)] to-[var(--color-brand-400)]" />

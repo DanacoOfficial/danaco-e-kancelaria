@@ -21,6 +21,9 @@ import { EMAIL_RE, odczytajZgody, VALID_CATEGORIES } from "./cases";
 const FRONTEND = "https://e-kancelaria.app";
 const SIGNUP_TTL_MS = 24 * 60 * 60 * 1000;
 const GODZIN_MS = 60 * 60 * 1000;
+// Checkout Sessions Stripe wygasają domyślnie po 24 h; zapas zamyka wyścig
+// między wygaśnięciem sesji i rezerwacji. Ponowne otwarcie kasy odświeża lease.
+const REZERWACJA_ABONAMENTU_MS = 26 * GODZIN_MS;
 const PRZYPOMNIENIE_PRZED_TERMINEM_MS = 12 * GODZIN_MS;
 const MIN_OPIS_VIP = 40;
 const MAKS_OPIS = 8000;
@@ -39,6 +42,41 @@ function losowyToken(): string {
   const bajty = new Uint8Array(32);
   crypto.getRandomValues(bajty);
   return Array.from(bajty).map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+/** Jedna rezerwacja emaila obejmuje oczekujące checkouty i aktywny abonament. */
+async function rezerwujAbonament(
+  env: Env, email: string, zamowienieId: string, wygasaAt: number | null, teraz = Date.now(),
+): Promise<boolean> {
+  const wynik = await env.DB.prepare(
+    `INSERT INTO abonament_rezerwacje (email, zamowienie_id, wygasa_at, updated_at)
+     SELECT lower(?), ?, ?, ?
+     WHERE NOT EXISTS (
+       SELECT 1 FROM abonamenty a WHERE lower(a.email) = lower(?)
+         AND a.status IN ('aktywny', 'zalegly', 'rezygnacja') AND a.zamowienie_id != ?
+     )
+     ON CONFLICT(email) DO UPDATE SET
+       zamowienie_id = excluded.zamowienie_id,
+       wygasa_at = excluded.wygasa_at,
+       updated_at = excluded.updated_at
+     WHERE abonament_rezerwacje.zamowienie_id = excluded.zamowienie_id
+        OR (abonament_rezerwacje.wygasa_at IS NOT NULL AND abonament_rezerwacje.wygasa_at <= ?)`,
+  ).bind(email, zamowienieId, wygasaAt, teraz, email, zamowienieId, teraz).run();
+  return (wynik.meta?.changes ?? 0) > 0;
+}
+
+async function zwolnijRezerwacjeAbonamentu(env: Env, email: string, zamowienieId: string): Promise<void> {
+  await env.DB.prepare("DELETE FROM abonament_rezerwacje WHERE email = lower(?) AND zamowienie_id = ?")
+    .bind(email, zamowienieId).run();
+}
+
+/** Atomiczne zabezpieczenie alertów dla sesji, których nie da się opisać stanem zamówienia. */
+async function claimAlertDlaSesji(env: Env, rodzaj: string, sessionId: string, zamowienieId: string | null): Promise<boolean> {
+  if (!sessionId) return true;
+  const wynik = await env.DB.prepare(
+    "INSERT OR IGNORE INTO stripe_zdarzenia (id, typ, sprawa_id, created_at) VALUES (?, ?, ?, ?)",
+  ).bind(`notify:${rodzaj}:${sessionId}`, `notify:${rodzaj}`, zamowienieId, Date.now()).run();
+  return (wynik.meta?.changes ?? 0) > 0;
 }
 
 export function rownyStaly(a: string, b: string): boolean {
@@ -211,7 +249,15 @@ export async function handleZamowProdukt(request: Request, env: Env): Promise<Re
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'oczekuje', ?, ?, ?, ?, ?, ?, ?, ?)`,
   ).bind(id, p.id, p.rodzaj, email, cena.kwotaGr, cena.bazaGr, cena.waluta, cena.rabat, token, caseId,
     JSON.stringify(daneZapisu), zapisZgod, zgody.wersja, now, now, now));
-  await env.DB.batch(instrukcje);
+  if (p.rodzaj === "abonament" && !(await rezerwujAbonament(env, email, id, now + REZERWACJA_ABONAMENTU_MS, now))) {
+    return json({ error: "Trwa już zakup albo konto ma aktywny abonament.", kod: "ma_abonament" }, 409);
+  }
+  try {
+    await env.DB.batch(instrukcje);
+  } catch (err) {
+    if (p.rodzaj === "abonament") await zwolnijRezerwacjeAbonamentu(env, email, id);
+    throw err;
+  }
 
   return json({
     zamowienieId: id, token, kwotaGr: cena.kwotaGr, waluta: cena.waluta, rabat: cena.rabat,
@@ -258,6 +304,10 @@ export async function handleDaneSesjiPlatnosci(id: string, request: Request, env
   const token = new URL(request.url).searchParams.get("token") || "";
   if (!rownyStaly(token, z.access_token)) return json({ ok: false, kod: "brak_zamowienia" }, 404);
   if (z.status !== "oczekuje" && z.status !== "nieudane") return json({ ok: false, kod: "juz_oplacone", status: z.status }, 409);
+  if (p.rodzaj === "abonament"
+    && !(await rezerwujAbonament(env, z.email, z.id, Date.now() + REZERWACJA_ABONAMENTU_MS))) {
+    return json({ ok: false, kod: "ma_abonament" }, 409);
+  }
   return json({
     ok: true, zamowienieId: z.id, produktId: p.id, nazwa: p.nazwa, rodzaj: p.rodzaj, email: z.email,
     kwotaGr: z.kwota_gr, waluta: z.waluta, okres: p.rodzaj === "abonament" ? "month" : null,
@@ -315,38 +365,67 @@ export async function obsluzSesjeProduktu(
   const z = await wczytajZamowienie(env, id);
   const p = z ? produkt(z.produkt_id) : null;
   if (!z || !p) {
-    await alertOperatora(env, "Płatność za produkt bez zamówienia — zamówienie nieznane", {
-      zamowienie: id, sesja: sesja.id, payment_intent: sesja.payment_intent ?? "", kwota_gr: sesja.amount_total ?? "",
-    });
-    return { odpowiedz: json({ ok: true, pominiete: true }), sprawaId: null };
+    if (await claimAlertDlaSesji(env, "zamowienie-nieznane", sesja.id, id)) {
+      await alertOperatora(env, "Płatność za produkt bez zamówienia — zamówienie nieznane", {
+        zamowienie: id, sesja: sesja.id, payment_intent: sesja.payment_intent ?? "", kwota_gr: sesja.amount_total ?? "",
+      });
+    }
+    return { odpowiedz: json({ ok: true, pominiete: true }), sprawaId: id };
   }
   if (sesja.metadata?.produktId && sesja.metadata.produktId !== z.produkt_id) {
-    await alertOperatora(env, "Płatność za produkt: produkt w sesji inny niż w zamówieniu", {
-      zamowienie: id, sesja: sesja.id, produkt_zamowienia: z.produkt_id, produkt_sesji: sesja.metadata.produktId,
-    });
+    if (await claimAlertDlaSesji(env, "produkt-niezgodny", sesja.id, id)) {
+      await alertOperatora(env, "Płatność za produkt: produkt w sesji inny niż w zamówieniu", {
+        zamowienie: id, sesja: sesja.id, produkt_zamowienia: z.produkt_id, produkt_sesji: sesja.metadata.produktId,
+      });
+    }
     return { odpowiedz: json({ ok: true, pominiete: true }), sprawaId: id };
+  }
+  // Charge refund may reach this webhook before checkout.session.completed.
+  if (z.platnosc === "zwrocona") {
+    return { odpowiedz: json({ ok: true, pominiete: true, powod: "zwrot" }), sprawaId: id };
   }
   const now = Date.now();
 
   // Płatność z opóźnionym rozliczeniem (np. polecenie zapłaty SEPA): sesja zostaje przypięta do zamówienia,
   // dostęp rusza dopiero po checkout.session.async_payment_succeeded.
   if (sesja.payment_status !== "paid") {
-    await env.DB.prepare(
+    const oczekujaca = await env.DB.prepare(
       `UPDATE zamowienia_produktow SET stripe_session_id = ?, stripe_payment_intent = ?, stripe_customer_id = ?,
               stripe_subscription_id = ?, platnosc = 'oczekuje', platnosc_at = ?, updated_at = ?
        WHERE id = ? AND status IN ('oczekuje', 'nieudane')
          AND (stripe_session_id IS NULL OR stripe_session_id = '' OR stripe_session_id = ?)`,
     ).bind(sesja.id, tekst(sesja.payment_intent), tekst(sesja.customer), tekst(sesja.subscription), now, now, id, sesja.id).run();
+    if ((oczekujaca.meta?.changes ?? 0) > 0 && p.rodzaj === "abonament"
+      && !(await rezerwujAbonament(env, z.email, z.id, null, now))) {
+      if (await claimAlertDlaSesji(env, "abonament-lease", sesja.id, id)) {
+        await alertOperatora(env, "Oczekująca płatność abonamentu bez rezerwacji", {
+          zamowienie: id, produkt: z.produkt_id, sesja: sesja.id, klient: z.email,
+        });
+      }
+    }
     return { odpowiedz: json({ ok: true, oczekuje: true }), sprawaId: id };
   }
 
   if (!platnoscZgodna(z, sesja)) {
-    await alertOperatora(env, "Kwota płatności za produkt niezgodna z zamówieniem — dostęp nie został uruchomiony", {
-      zamowienie: id, produkt: z.produkt_id, sesja: sesja.id, payment_intent: sesja.payment_intent ?? "",
-      zaplacono_gr: sesja.amount_total ?? "", waluta_sesji: sesja.currency ?? "",
-      oczekiwano_gr: z.kwota_gr, waluta_zamowienia: z.waluta,
-    });
+    if (await claimAlertDlaSesji(env, "kwota-niezgodna", sesja.id, id)) {
+      await alertOperatora(env, "Kwota płatności za produkt niezgodna z zamówieniem — dostęp nie został uruchomiony", {
+        zamowienie: id, produkt: z.produkt_id, sesja: sesja.id, payment_intent: sesja.payment_intent ?? "",
+        zaplacono_gr: sesja.amount_total ?? "", waluta_sesji: sesja.currency ?? "",
+        oczekiwano_gr: z.kwota_gr, waluta_zamowienia: z.waluta,
+      });
+    }
     return { odpowiedz: json({ ok: true, pominiete: true, powod: "kwota_niezgodna" }), sprawaId: id };
+  }
+
+  // Zmiana lease na bezterminową następuje przed przejściem zamówienia do paid.
+  // Chroni to również sesje utworzone przed wdrożeniem tabeli rezerwacji.
+  if (p.rodzaj === "abonament" && !(await rezerwujAbonament(env, z.email, z.id, null, now))) {
+    if (await claimAlertDlaSesji(env, "abonament-konflikt", sesja.id, id)) {
+      await alertOperatora(env, "Opłacony abonament bez dostępu — rezerwacja należy do innego zamówienia", {
+        zamowienie: id, produkt: z.produkt_id, sesja: sesja.id, klient: z.email,
+      });
+    }
+    return { odpowiedz: json({ ok: true, pominiete: true, powod: "abonament_konflikt" }), sprawaId: id };
   }
 
   // Jedno atomowe przejście do „opłacone”: wygrywa pierwsza opłacona sesja zamówienia, każda kolejna
@@ -355,11 +434,13 @@ export async function obsluzSesjeProduktu(
     `UPDATE zamowienia_produktow SET status = 'oplacone', stripe_session_id = ?,
             stripe_payment_intent = COALESCE(?, stripe_payment_intent), stripe_customer_id = COALESCE(?, stripe_customer_id),
             stripe_subscription_id = COALESCE(?, stripe_subscription_id), platnosc = 'oplacona', platnosc_at = ?, updated_at = ?
-     WHERE id = ? AND status IN ('oczekuje', 'nieudane')`,
+     WHERE id = ? AND status IN ('oczekuje', 'nieudane')
+       AND COALESCE(platnosc, '') != 'zwrocona'`,
   ).bind(sesja.id, tekst(sesja.payment_intent), tekst(sesja.customer), tekst(sesja.subscription), now, now, id).run();
 
   if ((zmiana.meta?.changes ?? 0) === 0) {
     const zapisana = await wczytajZamowienie(env, id);
+    if (zapisana?.platnosc === "zwrocona") await zwolnijRezerwacjeAbonamentu(env, z.email, id);
     if (zapisana?.stripe_session_id !== sesja.id) {
       await alertOperatora(env, "Płatność za produkt bez realizacji — zamówienie już opłacone inną sesją (zwrot?)", {
         zamowienie: id, produkt: z.produkt_id, sesja: sesja.id, payment_intent: sesja.payment_intent ?? "",
@@ -378,13 +459,30 @@ export async function obsluzSesjeProduktu(
 
   let dostepDo: number | null = null;
   if (p.rodzaj === "abonament" && p.abonament) {
-    await aktywujAbonament(env, z, p, userId, sesja, now);
+    const aktywowano = await aktywujAbonament(env, z, p, userId, sesja, now);
+    if (!aktywowano) {
+      const aktualne = await wczytajZamowienie(env, id);
+      if (aktualne?.platnosc !== "zwrocona") {
+        await alertOperatora(env, "Opłacone zamówienie abonamentu nie ma aktywnego dostępu", {
+          zamowienie: id, produkt: z.produkt_id, sesja: sesja.id, klient: z.email,
+        });
+      }
+      return { odpowiedz: json({ ok: true, pominiete: true, powod: "abonament_nieaktywny" }), sprawaId: id };
+    }
   } else if (p.lexarena) {
     dostepDo = now + p.lexarena.dniDostepu * 24 * GODZIN_MS;
-    await env.DB.prepare(
+    const utworzonyDostep = await env.DB.prepare(
       `INSERT INTO lexarena_dostepy (id, zamowienie_id, user_id, email, pakiet, sesji_limit, rund_limit, dostep_do, created_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(zamowienie_id) DO NOTHING`,
-    ).bind(crypto.randomUUID(), id, userId, z.email, p.id, p.lexarena.sesji, p.lexarena.rund, dostepDo, now).run();
+       SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?
+       WHERE EXISTS (SELECT 1 FROM zamowienia_produktow z WHERE z.id = ? AND z.status = 'oplacone'
+         AND COALESCE(z.platnosc, '') != 'zwrocona')
+       ON CONFLICT(zamowienie_id) DO NOTHING`,
+    ).bind(crypto.randomUUID(), id, userId, z.email, p.id, p.lexarena.sesji, p.lexarena.rund, dostepDo, now, id).run();
+    if ((utworzonyDostep.meta?.changes ?? 0) === 0) {
+      const istniejacy = await env.DB.prepare("SELECT 1 AS jest FROM lexarena_dostepy WHERE zamowienie_id = ?")
+        .bind(id).first();
+      if (!istniejacy) return { odpowiedz: json({ ok: true, pominiete: true, powod: "zwrot" }), sprawaId: id };
+    }
     if (z.rabat === "early-access") {
       await env.DB.prepare("UPDATE lexarena_lista SET wykorzystano_at = ? WHERE email = ? AND wykorzystano_at IS NULL")
         .bind(now, z.email).run();
@@ -411,16 +509,20 @@ export async function obsluzSesjeProduktu(
 
 async function aktywujAbonament(
   env: Env, z: Zamowienie, p: Produkt, userId: string | null, sesja: SesjaProduktu, now: number,
-): Promise<void> {
+): Promise<boolean> {
   const ab = p.abonament!;
   const koniec = okresAbonamentu(now, now).do;
-  await env.DB.prepare(
+  const wynik = await env.DB.prepare(
     `INSERT INTO abonamenty (id, zamowienie_id, user_id, email, produkt_id, status, limit_miesieczny, plan_analizy, okres_od,
                              oplacony_do, stripe_customer_id, stripe_subscription_id, created_at, updated_at)
-     VALUES (?, ?, ?, ?, ?, 'aktywny', ?, ?, ?, ?, ?, ?, ?, ?)
+     SELECT ?, ?, ?, ?, ?, 'aktywny', ?, ?, ?, ?, ?, ?, ?, ?
+     WHERE EXISTS (SELECT 1 FROM zamowienia_produktow z WHERE z.id = ? AND z.status = 'oplacone'
+       AND COALESCE(z.platnosc, '') != 'zwrocona')
+       AND EXISTS (SELECT 1 FROM abonament_rezerwacje r WHERE r.email = lower(?) AND r.zamowienie_id = ?)
      ON CONFLICT(zamowienie_id) DO NOTHING`,
   ).bind(crypto.randomUUID(), z.id, userId, z.email, p.id, ab.limitMiesieczny, ab.planAnalizy, now, koniec,
-    tekst(sesja.customer), tekst(sesja.subscription), now, now).run();
+    tekst(sesja.customer), tekst(sesja.subscription), now, now, z.id, z.email, z.id).run();
+  return (wynik.meta?.changes ?? 0) > 0;
 }
 
 async function wyslijPoZakupie(
@@ -461,10 +563,15 @@ export async function platnoscNieudanaProduktu(sesja: SesjaProduktu, env: Env): 
   const id = tekst(sesja.metadata?.zamowienieId);
   if (!id) return null;
   const now = Date.now();
-  await env.DB.prepare(
-    `UPDATE zamowienia_produktow SET status = 'nieudane', platnosc = 'nieudana', platnosc_at = ?, updated_at = ?
-     WHERE id = ? AND stripe_session_id = ? AND status = 'oczekuje'`,
+  const zmiana = await env.DB.prepare(
+    `UPDATE zamowienia_produktow SET status = 'nieudane', platnosc = 'nieudana', stripe_session_id = NULL,
+            platnosc_at = ?, updated_at = ?
+     WHERE id = ? AND stripe_session_id = ? AND status = 'oczekuje' AND platnosc = 'oczekuje'`,
   ).bind(now, now, id, sesja.id).run();
+  if ((zmiana.meta?.changes ?? 0) > 0) {
+    const z = await wczytajZamowienie(env, id);
+    if (z?.rodzaj === "abonament") await zwolnijRezerwacjeAbonamentu(env, z.email, id);
+  }
   return id;
 }
 
@@ -526,7 +633,10 @@ export async function obsluzZdarzenieAbonamentu(typ: string, obiekt: Obiekt, env
     if (!ab && (typ === "invoice.payment_failed" || !zamowienieId)) return null;
     if (typ === "invoice.payment_failed" && ab) {
       if (ab.status === "aktywny") {
-        await env.DB.prepare("UPDATE abonamenty SET status = 'zalegly', updated_at = ? WHERE id = ?").bind(now, ab.id).run();
+        const zmiana = await env.DB.prepare(
+          "UPDATE abonamenty SET status = 'zalegly', updated_at = ? WHERE id = ? AND status = 'aktywny'",
+        ).bind(now, ab.id).run();
+        if ((zmiana.meta?.changes ?? 0) === 0) return ab.id;
         const tpl = templateAbonamentZalegly(ab.email, nazwaProduktu(ab.produkt_id));
         await wyslijPoczte(env, "abonament-zalegly", { to: ab.email, subject: tpl.subject, html: tpl.html, replyTo: adresOperatora(env) });
         await alertOperatora(env, "Płatność za abonament nieudana", {
@@ -564,6 +674,7 @@ export async function obsluzZdarzenieAbonamentu(typ: string, obiekt: Obiekt, env
       const zmiana = await env.DB.prepare(
         "UPDATE abonamenty SET status = 'zakonczony', zakonczono_at = ?, updated_at = ? WHERE id = ? AND status != 'zakonczony'",
       ).bind(now, now, ab.id).run();
+      await zwolnijRezerwacjeAbonamentu(env, ab.email, ab.zamowienie_id);
       if ((zmiana.meta?.changes ?? 0) > 0) {
         await env.DB.prepare("UPDATE abonamenty_klucze SET uniewazniono_at = ? WHERE abonament_id = ? AND uniewazniono_at IS NULL")
           .bind(now, ab.id).run();
@@ -693,8 +804,13 @@ export async function obsluzPlatnoscProduktu(typ: string, obiekt: Obiekt, env: E
   const p = produkt(zamowienie.produkt_id);
   if (typ === "charge.refunded") {
     const { pelny, kwota, zwrocono } = zwrotPelny(obiekt);
-    await env.DB.prepare("UPDATE zamowienia_produktow SET platnosc = ?, platnosc_at = ?, updated_at = ?, status = CASE WHEN ? = 1 AND status = 'oplacone' AND rodzaj = 'jednorazowy' THEN 'zwrocone' ELSE status END WHERE id = ?")
-      .bind(pelny ? "zwrocona" : "zwrocona_czesciowo", now, now, pelny ? 1 : 0, zamowienie.id).run();
+    const stanPlatnosci = pelny ? "zwrocona" : "zwrocona_czesciowo";
+    const zmiana = await env.DB.prepare(
+      `UPDATE zamowienia_produktow SET platnosc = ?, platnosc_at = ?, updated_at = ?,
+              status = CASE WHEN ? = 1 AND status = 'oplacone' AND rodzaj = 'jednorazowy' THEN 'zwrocone' ELSE status END
+       WHERE id = ? AND (COALESCE(platnosc, '') != ? OR (? = 1 AND status = 'oplacone' AND rodzaj = 'jednorazowy'))`,
+    )
+      .bind(stanPlatnosci, now, now, pelny ? 1 : 0, zamowienie.id, stanPlatnosci, pelny ? 1 : 0).run();
     // Pełny zwrot za LexArenę kończy okres dostępu (Regulamin § 8b ust. 10).
     if (pelny && p?.grupa === "lexarena") {
       await env.DB.prepare("UPDATE lexarena_dostepy SET dostep_do = ? WHERE zamowienie_id = ? AND dostep_do > ?")
@@ -705,29 +821,35 @@ export async function obsluzPlatnoscProduktu(typ: string, obiekt: Obiekt, env: E
     if (p?.rodzaj === "abonament") {
       ab = await abonamentZamowienia(env, zamowienie.id, abonamentId);
       if (pelny && ab) await zakonczAbonamentPoZwrocie(env, ab, now);
+      if (pelny) await zwolnijRezerwacjeAbonamentu(env, zamowienie.email, zamowienie.id);
       uwaga = !pelny
         ? "Zwrot częściowy — abonament i dostęp bez zmian."
         : "Abonament zakończony, klucze API unieważnione; subskrypcja w Stripe anulowana ze skutkiem natychmiastowym przez witrynę.";
     }
-    await zapiszZdarzenie(env, "produkt.zwrot", {
-      sprawa: zamowienie.id, produkt: zamowienie.produkt_id, kod: pelny ? "pelny" : "czesciowy", kwota_gr: kwota, zwrocono_gr: zwrocono,
-    }, "warn");
-    await alertOperatora(env, pelny ? "Zwrot płatności za produkt (pełny)" : "Zwrot płatności za produkt (częściowy)", {
-      zamowienie: zamowienie.id, produkt: zamowienie.produkt_id, klient: zamowienie.email,
-      abonament: ab?.id ?? abonamentId ?? "", charge: obiekt.id ?? "", kwota_gr: kwota, zwrocono_gr: zwrocono, uwaga,
-    });
+    if ((zmiana.meta?.changes ?? 0) > 0) {
+      await zapiszZdarzenie(env, "produkt.zwrot", {
+        sprawa: zamowienie.id, produkt: zamowienie.produkt_id, kod: pelny ? "pelny" : "czesciowy", kwota_gr: kwota, zwrocono_gr: zwrocono,
+      }, "warn");
+      await alertOperatora(env, pelny ? "Zwrot płatności za produkt (pełny)" : "Zwrot płatności za produkt (częściowy)", {
+        zamowienie: zamowienie.id, produkt: zamowienie.produkt_id, klient: zamowienie.email,
+        abonament: ab?.id ?? abonamentId ?? "", charge: obiekt.id ?? "", kwota_gr: kwota, zwrocono_gr: zwrocono, uwaga,
+      });
+    }
     return zamowienie.id;
   }
   if (typ === "charge.dispute.created" || typ === "charge.dispute.closed") {
     const stan = typ === "charge.dispute.created" ? "spor"
       : obiekt.status === "won" ? "spor_wygrany" : obiekt.status === "lost" ? "spor_przegrany" : "spor";
-    await env.DB.prepare("UPDATE zamowienia_produktow SET platnosc = ?, platnosc_at = ?, updated_at = ? WHERE id = ?")
-      .bind(stan, now, now, zamowienie.id).run();
-    await alertOperatora(env, typ === "charge.dispute.created" ? "Spór płatności za produkt (chargeback) otwarty" : "Spór płatności za produkt zamknięty", {
-      zamowienie: zamowienie.id, produkt: zamowienie.produkt_id, klient: zamowienie.email, spor: obiekt.id ?? "",
-      status_sporu: obiekt.status ?? "", powod: obiekt.reason ?? "", kwota_gr: obiekt.amount ?? "",
-      termin_odpowiedzi: (obiekt.evidence_details as Obiekt | undefined)?.due_by ?? "",
-    });
+    const zmiana = await env.DB.prepare(
+      "UPDATE zamowienia_produktow SET platnosc = ?, platnosc_at = ?, updated_at = ? WHERE id = ? AND COALESCE(platnosc, '') != ?",
+    ).bind(stan, now, now, zamowienie.id, stan).run();
+    if ((zmiana.meta?.changes ?? 0) > 0) {
+      await alertOperatora(env, typ === "charge.dispute.created" ? "Spór płatności za produkt (chargeback) otwarty" : "Spór płatności za produkt zamknięty", {
+        zamowienie: zamowienie.id, produkt: zamowienie.produkt_id, klient: zamowienie.email, spor: obiekt.id ?? "",
+        status_sporu: obiekt.status ?? "", powod: obiekt.reason ?? "", kwota_gr: obiekt.amount ?? "",
+        termin_odpowiedzi: (obiekt.evidence_details as Obiekt | undefined)?.due_by ?? "",
+      });
+    }
     return zamowienie.id;
   }
   return null;
@@ -771,6 +893,8 @@ export async function handleObslugaProduktu(id: string, request: Request, env: E
 /** Cron co 15 min: zamówienie z terminem realizacji, które zbliża się do końca, dostaje jedno przypomnienie. */
 export async function przypomnijObsluge(env: Env): Promise<void> {
   const now = Date.now();
+  await env.DB.prepare("DELETE FROM abonament_rezerwacje WHERE wygasa_at IS NOT NULL AND wygasa_at <= ?")
+    .bind(now).run();
   const zalegle = await env.DB.prepare(
     `SELECT id, produkt_id, email, obsluga_termin_do FROM zamowienia_produktow
      WHERE obsluga_status IN ('nowe', 'w_realizacji') AND obsluga_termin_do IS NOT NULL
@@ -809,6 +933,7 @@ export async function maAktywnyAbonament(env: Env, userId: string, adres: string
  */
 export function instrukcjeUsunieciaProduktow(env: Env, userId: string, adres: string, pseudonim: string, teraz: number): D1PreparedStatement[] {
   return [
+    env.DB.prepare("DELETE FROM abonament_rezerwacje WHERE lower(email) = ?").bind(adres),
     env.DB.prepare(
       `UPDATE abonamenty_klucze SET uniewazniono_at = COALESCE(uniewazniono_at, ?)
        WHERE abonament_id IN (SELECT id FROM abonamenty WHERE user_id = ? OR lower(email) = ?)`,

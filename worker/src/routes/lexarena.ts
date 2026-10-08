@@ -135,6 +135,9 @@ export async function handleStanSesjiLexArena(id: string, request: Request, env:
   const w = await sesjaZDostepem(env, id, token);
   if (!w) return json({ error: "Nie znaleziono sesji" }, 404);
   const { sesja, dostep } = w;
+  if (!dostepAktywny(dostep, Date.now())) {
+    return json({ error: "Dostęp do LexArena wygasł.", kod: "dostep_wygasl" }, 403);
+  }
   return json({
     id: sesja.id, kategoria: sesja.kategoria, status: sesja.status, rundy: sesja.rundy, rundLimit: dostep.rund_limit,
     transkrypt: wpisy(sesja.transkrypt), raport: sesja.raport ? JSON.parse(sesja.raport) : null,
@@ -192,9 +195,18 @@ export async function handleTura(id: string, request: Request, env: Env): Promis
   ];
   // Warunek na liczbie rund chroni przed równoległymi żądaniami tej samej sesji.
   const zapis = await env.DB.prepare(
-    "UPDATE lexarena_sesje SET transkrypt = ?, rundy = rundy + 1, updated_at = ? WHERE id = ? AND rundy = ? AND status = 'w_toku'",
-  ).bind(JSON.stringify([...transkrypt, ...nowe]), teraz, sesja.id, sesja.rundy).run();
-  if ((zapis.meta?.changes ?? 0) === 0) return json({ error: "Ta runda została już zapisana. Odśwież sesję.", kod: "rownolegle" }, 409);
+    `UPDATE lexarena_sesje SET transkrypt = ?, rundy = rundy + 1, updated_at = ?
+     WHERE id = ? AND rundy = ? AND status = 'w_toku'
+       AND EXISTS (SELECT 1 FROM lexarena_dostepy d WHERE d.id = lexarena_sesje.dostep_id AND d.dostep_do > ?)`,
+  ).bind(JSON.stringify([...transkrypt, ...nowe]), teraz, sesja.id, sesja.rundy, teraz).run();
+  if ((zapis.meta?.changes ?? 0) === 0) {
+    const aktualnyDostep = await env.DB.prepare("SELECT dostep_do FROM lexarena_dostepy WHERE id = ?")
+      .bind(dostep.dostep_id).first<{ dostep_do: number }>();
+    if (!aktualnyDostep || !dostepAktywny(aktualnyDostep, Date.now())) {
+      return json({ error: "Dostęp do LexArena wygasł.", kod: "dostep_wygasl" }, 403);
+    }
+    return json({ error: "Ta runda została już zapisana. Odśwież sesję.", kod: "rownolegle" }, 409);
+  }
   return json({
     rundy: sesja.rundy + 1, rundLimit: dostep.rund_limit, sedzia, przeciwnik, koniec: sesja.rundy + 1 >= dostep.rund_limit,
   });
@@ -270,20 +282,22 @@ export async function handleRaport(id: string, request: Request, env: Env): Prom
   const { sesja, dostep } = w;
   const krok = Number(b.krok);
   if (krok !== 1 && krok !== 2) return json({ error: "Nieznany krok raportu", kod: "zly_krok" }, 400);
+  let raport: Record<string, unknown> = {};
+  try { raport = sesja.raport ? JSON.parse(sesja.raport) as Record<string, unknown> : {}; } catch { /* uszkodzony zapis: raport od nowa */ }
+  const klucz = krok === 1 ? "ocena" : "skrypt";
+  const teraz = Date.now();
+  if (!dostepAktywny(dostep, teraz)) return json({ error: "Dostęp do LexArena wygasł.", kod: "dostep_wygasl" }, 403);
+  if (raport[klucz]) return json({ gotowy: !!raport.ocena && !!raport.skrypt, krok, raport });
+  if (krok === 2 && !raport.ocena) return json({ error: "Najpierw krok 1 raportu.", kod: "kolejnosc_krokow" }, 409);
+
   const transkrypt = wpisy(sesja.transkrypt);
   if (!transkrypt.some((x) => x.rola === "uzytkownik")) {
     return json({ error: "Odpowiedz na co najmniej jedno pytanie sędziego, zanim zakończysz sesję.", kod: "za_krotka_sesja" }, 409);
   }
-  let raport: Record<string, unknown> = {};
-  try { raport = sesja.raport ? JSON.parse(sesja.raport) as Record<string, unknown> : {}; } catch { /* uszkodzony zapis: raport od nowa */ }
-  const teraz = Date.now();
   if (sesja.status === "w_toku") {
     await env.DB.prepare("UPDATE lexarena_sesje SET status = 'zakonczona', zakonczona_at = ?, updated_at = ? WHERE id = ? AND status = 'w_toku'")
       .bind(teraz, teraz, sesja.id).run();
   }
-  const klucz = krok === 1 ? "ocena" : "skrypt";
-  if (raport[klucz]) return json({ gotowy: !!raport.ocena && !!raport.skrypt, krok, raport });
-  if (krok === 2 && !raport.ocena) return json({ error: "Najpierw krok 1 raportu.", kod: "kolejnosc_krokow" }, 409);
 
   const wynik = await zapytajAsystentaCli({
     tryb: krok === 1 ? "lexarena-ocena" : "lexarena-skrypt", kategoria: sesja.kategoria,
@@ -298,8 +312,25 @@ export async function handleRaport(id: string, request: Request, env: Env): Prom
   if (!czesc) return json({ error: "Model zwrócił niepełny raport. Ponów krok.", kod: "zla_odpowiedz_modelu" }, 502);
   raport[klucz] = czesc;
   const gotowy = !!raport.ocena && !!raport.skrypt;
-  await env.DB.prepare("UPDATE lexarena_sesje SET raport = ?, status = ?, updated_at = ? WHERE id = ?")
-    .bind(JSON.stringify(raport), gotowy ? "raport_gotowy" : "zakonczona", Date.now(), sesja.id).run();
+  const zapis = await env.DB.prepare(
+    `UPDATE lexarena_sesje SET raport = ?, status = ?, updated_at = ?
+     WHERE id = ? AND raport IS ?
+       AND EXISTS (SELECT 1 FROM lexarena_dostepy d WHERE d.id = lexarena_sesje.dostep_id AND d.dostep_do > ?)`,
+  ).bind(JSON.stringify(raport), gotowy ? "raport_gotowy" : "zakonczona", Date.now(), sesja.id, sesja.raport, Date.now()).run();
+  if ((zapis.meta?.changes ?? 0) === 0) {
+    const stan = await env.DB.prepare(
+      `SELECT s.raport, d.dostep_do FROM lexarena_sesje s
+       JOIN lexarena_dostepy d ON d.id = s.dostep_id WHERE s.id = ?`,
+    ).bind(sesja.id).first<{ raport: string | null; dostep_do: number }>();
+    if (!stan || !dostepAktywny(stan, Date.now())) {
+      return json({ error: "Dostęp do LexArena wygasł.", kod: "dostep_wygasl" }, 403);
+    }
+    let aktualny: Record<string, unknown> = {};
+    try { aktualny = stan.raport ? JSON.parse(stan.raport) as Record<string, unknown> : {}; } catch { /* pusty */ }
+    return aktualny[klucz]
+      ? json({ gotowy: !!aktualny.ocena && !!aktualny.skrypt, krok, raport: aktualny })
+      : json({ error: "Raport został równolegle zmieniony. Odśwież sesję.", kod: "rownolegle" }, 409);
+  }
   if (gotowy) {
     const link = `${FRONTEND}/lexarena/dostep/${dostep.zamowienie_id}?token=${encodeURIComponent(String(b.token))}&sesja=${sesja.id}`;
     const tpl = templateLexArenaRaport(dostep.email, link);

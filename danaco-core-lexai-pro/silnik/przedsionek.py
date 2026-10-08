@@ -5,6 +5,7 @@ w przyszłości, zlecenia /analiza i /asystent idą do przedsionka (SILNIK_PRZED
 produkcja obsługuje je sama, bez restartu. Przedsionek nie przekazuje dalej.
 """
 import json
+import math
 import os
 import time
 import urllib.error
@@ -23,8 +24,15 @@ def podlaczenie(plik: str = PLIK_PODLACZENIA, teraz: float | None = None) -> dic
     try:
         with open(plik, encoding="utf-8") as f:
             dane = json.load(f)
-        do = float(dane["do"])
-    except (OSError, ValueError, KeyError, TypeError):
+        wartosc_do = dane["do"]
+        if isinstance(wartosc_do, bool):
+            return None
+        do = float(wartosc_do)
+    except (OSError, ValueError, KeyError, TypeError, OverflowError):
+        return None
+    # Pythonowy parser JSON akceptuje NaN i Infinity mimo że nie należą do JSON.
+    # NaN omija porównanie `do <= teraz`, a Infinity trzymałoby przekierowanie bez końca.
+    if not math.isfinite(do):
         return None
     if do <= (time.time() if teraz is None else teraz):
         return None
@@ -47,12 +55,20 @@ def przekaz(sciezka: str, cialo: bytes, sekret: str, limit_s: int, url: str = PR
         with urllib.request.urlopen(zadanie, timeout=limit_s) as odp:
             kod, tresc = odp.status, odp.read()
     except urllib.error.HTTPError as blad:
-        kod, tresc = blad.code, blad.read()
+        try:
+            kod, tresc = blad.code, blad.read()
+        except Exception:  # noqa: BLE001 — niepełne body nie może przerwać obsługi żądania
+            return 502, {"ok": False, "kod": "zla_odpowiedz_przedsionka"}
+        finally:
+            try:
+                blad.close()
+            except Exception:  # noqa: BLE001 — błąd zamknięcia odpowiedzi nie zmienia kontraktu
+                pass
     except Exception as blad:  # noqa: BLE001 — każdy błąd ma wrócić kontraktem
         return 502, {"ok": False, "kod": "przedsionek_nieosiagalny", "opis": str(blad)[:200]}
     try:
         ladunek = json.loads(tresc)
-    except json.JSONDecodeError:
+    except (json.JSONDecodeError, UnicodeDecodeError, TypeError):
         return 502, {"ok": False, "kod": "zla_odpowiedz_przedsionka"}
     return kod, ladunek if isinstance(ladunek, dict) else {"ok": False, "kod": "zla_odpowiedz_przedsionka"}
 

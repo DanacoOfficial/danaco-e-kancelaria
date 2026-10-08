@@ -18,6 +18,7 @@ const POPRAWNE = {
   amount: 14900,
   planId: "basic",
   caseId: SPRAWA,
+  accessToken: "a".repeat(64),
 };
 
 describe("checkout — kontrola po stronie serwera", () => {
@@ -26,11 +27,12 @@ describe("checkout — kontrola po stronie serwera", () => {
 
   beforeEach(() => {
     process.env.STRIPE_SECRET_KEY = "sk_test_etap3";
+    process.env.WORKER_SECRET = "sekret-testowy";
     stanSprawy = "pending";
     fetchMock.mockReset();
     fetchMock.mockImplementation(async (adres: string) => {
-      if (String(adres).includes("/cases/")) {
-        return new Response(JSON.stringify({ status: stanSprawy }), { status: 200 });
+      if (String(adres).includes("/internal/checkout/verify-case")) {
+        return new Response(JSON.stringify({ ok: true, status: stanSprawy, dokupienie: null }), { status: 200 });
       }
       return new Response(JSON.stringify({ url: "https://checkout.stripe.com/c/pay/test" }), { status: 200 });
     });
@@ -44,6 +46,11 @@ describe("checkout — kontrola po stronie serwera", () => {
   it("tworzy sesję z identyfikatorem sprawy także w metadanych płatności", async () => {
     const res = await POST(zadanie(POPRAWNE));
     expect(res.status).toBe(200);
+    const weryfikacja = fetchMock.mock.calls.find(([a]) => String(a).includes("/internal/checkout/verify-case"));
+    expect(JSON.parse(weryfikacja![1].body)).toEqual({
+      caseId: SPRAWA, email: POPRAWNE.email, accessToken: POPRAWNE.accessToken,
+    });
+    expect(weryfikacja![1].headers["X-Worker-Secret"]).toBe("sekret-testowy");
     const wywolanieStripe = fetchMock.mock.calls.find(([a]) => String(a).includes("api.stripe.com"));
     const parametry = new URLSearchParams(wywolanieStripe![1].body);
     expect(parametry.get("metadata[caseId]")).toBe(SPRAWA);
@@ -68,7 +75,9 @@ describe("checkout — kontrola po stronie serwera", () => {
     process.env.WORKER_SECRET = "sekret-testowy";
     fetchMock.mockImplementation(async (adres: string) => {
       if (String(adres).endsWith("/track")) throw new Error("Worker niedostępny");
-      if (String(adres).includes("/cases/")) return new Response(JSON.stringify({ status: "pending" }), { status: 200 });
+      if (String(adres).includes("/internal/checkout/verify-case")) {
+        return new Response(JSON.stringify({ ok: true, status: "pending", dokupienie: null }), { status: 200 });
+      }
       return new Response(JSON.stringify({ url: "https://checkout.stripe.com/c/pay/test" }), { status: 200 });
     });
     const res = await POST(zadanie(POPRAWNE));
@@ -91,7 +100,9 @@ describe("checkout — kontrola po stronie serwera", () => {
 
   it("sprawa dokupienia: tylko jej produkt", async () => {
     fetchMock.mockImplementation(async (adres: string) => {
-      if (String(adres).includes("/cases/")) return new Response(JSON.stringify({ status: "pending", dokupienie: "lex-boost" }), { status: 200 });
+      if (String(adres).includes("/internal/checkout/verify-case")) {
+        return new Response(JSON.stringify({ ok: true, status: "pending", dokupienie: "lex-boost" }), { status: 200 });
+      }
       return new Response(JSON.stringify({ url: "https://checkout.stripe.com/c/pay/test" }), { status: 200 });
     });
     expect((await POST(zadanie({ ...POPRAWNE, planId: "lex-boost", amount: 9900 }))).status).toBe(200);
@@ -113,5 +124,24 @@ describe("checkout — kontrola po stronie serwera", () => {
     void _pominiety;
     const res = await POST(zadanie(bezSprawy));
     expect(res.status).toBe(400);
+  });
+
+  it("nie tworzy sesji, gdy Worker nie potrafi potwierdzić właściciela sprawy", async () => {
+    fetchMock.mockImplementation(async (adres: string) => {
+      if (String(adres).includes("/internal/checkout/verify-case")) {
+        return new Response(JSON.stringify({ error: "niedostępny" }), { status: 503 });
+      }
+      return new Response(JSON.stringify({ url: "https://checkout.stripe.com/c/pay/test" }), { status: 200 });
+    });
+    const res = await POST(zadanie(POPRAWNE));
+    expect(res.status).toBe(503);
+    expect(fetchMock.mock.calls.some(([a]) => String(a).includes("api.stripe.com"))).toBe(false);
+  });
+
+  it("odrzuca checkout, gdy brakuje sekretu do prywatnej weryfikacji Workera", async () => {
+    delete process.env.WORKER_SECRET;
+    const res = await POST(zadanie(POPRAWNE));
+    expect(res.status).toBe(503);
+    expect(fetchMock.mock.calls.some(([a]) => String(a).includes("api.stripe.com"))).toBe(false);
   });
 });

@@ -21,7 +21,8 @@ import { kategoriaZAdresu, podtypZAdresu } from "@/lib/kategoria-zgloszenia";
 import { METODY_PLATNOSCI_PASEK } from "@/data/metody-platnosci";
 import { odciskUrzadzenia } from "@/lib/odcisk";
 import { questions as questionsData, subtypes } from "@/data/categories";
-import { ADDONS } from "@/data/plans";
+import { ADDONS, BASE_PLANS, PREMIUM_PLAN } from "@/data/plans";
+import { useCaseContext } from "@/context/CaseContext";
 import { ZGODY_POCZATKOWE, zgodyKompletne, zgodyDoZapisu, type ZgodyFormularza } from "@/lib/zgody";
 import {
   danePismaDoWyslania, formularzBezPesel, formularzPusty, PUSTY_FORMULARZ_DANYCH_PISMA, walidujFormularzDanychPisma,
@@ -101,6 +102,19 @@ function loadPersisted(): PersistedFormState | null {
   }
 }
 
+function loadStoredCase(): { caseId: string | null; accessToken: string | null } {
+  if (typeof window === "undefined") return { caseId: null, accessToken: null };
+  try {
+    const caseId = sessionStorage.getItem("lexai_case_id");
+    return {
+      caseId,
+      accessToken: caseId ? sessionStorage.getItem(`lexai_token_${caseId}`) : null,
+    };
+  } catch {
+    return { caseId: null, accessToken: null };
+  }
+}
+
 /** Jedyny podtyp kategorii — wtedy kreator wybiera go sam, bez pytania. */
 function soleSubtype(categoryId: string | null): string | null {
   const subs = categoryId ? subtypes[categoryId] || [] : [];
@@ -117,27 +131,49 @@ export default function Kreator() {
 
 function ZgloszeniePage() {
   const searchParams = useSearchParams();
+  const caseDraft = useCaseContext();
+  const fromCaseDraft = searchParams?.get("z-koszyka") === "1";
+
+  // Kreator renderuje się tylko w przeglądarce (useSearchParams na stronie statycznej),
+  // więc odczyt sessionStorage w inicjalizatorze nie grozi rozjazdem hydratacji.
+  const [persisted] = useState(loadPersisted);
+  const [storedCase] = useState(loadStoredCase);
 
   // Preselect pakietu z ?pakiet= query param
   // Domyślny pakiet to "pro" (Gotowe pismo, 399 zł) — najpopularniejszy outcome
-  const initialPlanId = (() => {
+  const urlPlanId = (() => {
     const p = searchParams?.get("pakiet");
     if (!p) return "pro";
     const mapped = LEGACY_PLAN_MAP[p] || p;
     return VALID_PLAN_IDS.includes(mapped) ? mapped : "pro";
   })();
 
+  const initialPlanId = fromCaseDraft && VALID_PLAN_IDS.includes(caseDraft.plan.id)
+    ? caseDraft.plan.id
+    : persisted?.cartPlanId && VALID_PLAN_IDS.includes(persisted.cartPlanId)
+      ? persisted.cartPlanId
+      : urlPlanId;
+
   // Dodatek z przycisku „Dodaj do sprawy” w cenniku (?addon=lex-boost).
-  const initialAddons = (searchParams?.getAll("addon") ?? []).filter((a) => ADDONS.some((d) => d.id === a));
+  const requestedAddons = fromCaseDraft
+    ? caseDraft.selectedAddons.map((addon) => addon.id)
+    : (searchParams?.getAll("addon") ?? []);
+  const initialPlan = initialPlanId === PREMIUM_PLAN.id
+    ? PREMIUM_PLAN
+    : BASE_PLANS.find((plan) => plan.id === initialPlanId) ?? BASE_PLANS[2];
+  const initialAddons = requestedAddons.filter((id) =>
+    initialPlan.addonsAllowed.includes(id) && ADDONS.some((addon) => addon.id === id),
+  );
 
   // Kategoria z ?topic= albo ?category= (np. /zgloszenie?topic=rozwod&podtyp=alimenty ze stron tematów i porad).
   const initialCategoryId = kategoriaZAdresu(searchParams?.get("topic"), searchParams?.get("category"));
   const initialSubtypeId = podtypZAdresu(initialCategoryId, searchParams?.get("podtyp"));
 
-  // Kreator renderuje się tylko w przeglądarce (useSearchParams na stronie statycznej),
-  // więc odczyt sessionStorage w inicjalizatorze nie grozi rozjazdem hydratacji.
-  const [persisted] = useState(loadPersisted);
   const initialPlanDefaults = PLAN_DEFAULTS[initialPlanId] || PLAN_DEFAULTS.pro;
+  const initialCartTotalZl = initialPlanDefaults.totalZl + initialAddons.reduce(
+    (total, id) => total + (ADDONS.find((addon) => addon.id === id)?.price ?? 0),
+    0,
+  );
 
   // Persisted może mieć stary step (4 z 7-step funnel) — clampuj do 0-2
   const clampStep = (s: number | undefined): number => {
@@ -155,31 +191,38 @@ function ZgloszeniePage() {
       ?? (initialStep === 0 ? soleSubtype(persisted?.categoryId ?? initialCategoryId) : null),
   );
   const [answers, setAnswers] = useState<Record<string, string>>(persisted?.answers ?? {});
-  const [files, setFiles] = useState<UploadedFile[]>([]);
-  const [email, setEmail] = useState(persisted?.email ?? "");
+  const [files, setFiles] = useState<UploadedFile[]>(() =>
+    fromCaseDraft ? caseDraft.files.map(({ file }) => ({ file, description: "" })) : [],
+  );
+  const [email, setEmail] = useState(fromCaseDraft && caseDraft.email ? caseDraft.email : persisted?.email ?? "");
   const [consents, setConsents] = useState<ZgodyFormularza>({ ...ZGODY_POCZATKOWE, ...persisted?.consents });
   const [danePisma, setDanePisma] = useState<FormularzDanePisma>({ ...PUSTY_FORMULARZ_DANYCH_PISMA, ...persisted?.danePisma, pesel: "" });
   const bledyDanychPisma = useMemo(() => walidujFormularzDanychPisma(danePisma), [danePisma]);
   const [danePismaOtwarte, setDanePismaOtwarte] = useState(() => !formularzPusty({ ...PUSTY_FORMULARZ_DANYCH_PISMA, ...persisted?.danePisma, pesel: "" }));
   const ostatnioWyslaneDanePisma = useRef<string | null>(null);
   const [cart, setCart] = useState<CartState>({
-    planId: persisted?.cartPlanId ?? initialPlanId,
-    addons: [],
-    totalAmount: initialPlanDefaults.totalAmount,
-    totalZl: initialPlanDefaults.totalZl,
+    planId: initialPlanId,
+    addons: initialAddons,
+    totalAmount: initialCartTotalZl * 100,
+    totalZl: initialCartTotalZl,
   });
-  const [caseId, setCaseIdState] = useState<string | null>(() => {
-    if (typeof window !== "undefined") {
-      return sessionStorage.getItem("lexai_case_id");
-    }
-    return null;
-  });
-  const setCaseId = (id: string | null) => {
+  const [caseId, setCaseIdState] = useState<string | null>(storedCase.caseId);
+  const [caseAccessToken, setCaseAccessToken] = useState<string | null>(storedCase.accessToken);
+  const setCaseId = (id: string | null, accessToken: string | null = null) => {
     setCaseIdState(id);
-    if (id) {
-      sessionStorage.setItem("lexai_case_id", id);
-    } else {
-      sessionStorage.removeItem("lexai_case_id");
+    setCaseAccessToken(accessToken);
+    try {
+      if (id) {
+        sessionStorage.setItem("lexai_case_id", id);
+        if (accessToken) sessionStorage.setItem(`lexai_token_${id}`, accessToken);
+        else sessionStorage.removeItem(`lexai_token_${id}`);
+      } else {
+        const oldCaseId = sessionStorage.getItem("lexai_case_id");
+        sessionStorage.removeItem("lexai_case_id");
+        if (oldCaseId) sessionStorage.removeItem(`lexai_token_${oldCaseId}`);
+      }
+    } catch {
+      // Bieżący checkout korzysta z tokenu w stanie React; storage służy tylko do wznowienia.
     }
   };
   const [saving, setSaving] = useState(false);
@@ -296,9 +339,7 @@ function ZgloszeniePage() {
 
   // Pliki idą przed przejściem do płatności: analiza startuje z webhooka płatności
   // i bierze dokumenty zapisane przy sprawie. Wysłane wcześniej nie idą drugi raz.
-  const wyslijPliki = async (id: string): Promise<number> => {
-    let token: string | null = null;
-    try { token = sessionStorage.getItem(`lexai_token_${id}`); } catch { /* ignore */ }
+  const wyslijPliki = async (id: string, token: string): Promise<number> => {
     let failed = 0;
     for (const uf of files) {
       if (wyslanePliki.current.has(uf.file)) continue;
@@ -307,7 +348,7 @@ function ZgloszeniePage() {
         fd.append("file", uf.file);
         fd.append("caseId", id);
         if (uf.description) fd.append("opis", uf.description.slice(0, 300));
-        if (token) fd.append("accessToken", token);
+        fd.append("accessToken", token);
         const res = await fetch(`${WORKER_URL}/files`, { method: "POST", body: fd });
         if (res.ok) wyslanePliki.current.add(uf.file);
         else failed++;
@@ -322,13 +363,10 @@ function ZgloszeniePage() {
   };
 
   // Sprawa już istnieje (klient wrócił do kroku „Szczegóły”): zmienione dane do pisma uzupełniamy tokenem sprawy.
-  const uzupelnijDanePisma = async (id: string): Promise<void> => {
+  const uzupelnijDanePisma = async (id: string, token: string): Promise<void> => {
     const dane = danePismaDoWyslania(danePisma);
     const zapis = JSON.stringify(dane);
     if (ostatnioWyslaneDanePisma.current === zapis) return;
-    let token: string | null = null;
-    try { token = sessionStorage.getItem(`lexai_token_${id}`); } catch { /* ignore */ }
-    if (!token) return;
     try {
       const res = await fetch(`${WORKER_URL}/cases/${id}/dane-pisma?token=${encodeURIComponent(token)}`, {
         method: "POST",
@@ -339,10 +377,15 @@ function ZgloszeniePage() {
     } catch { /* dane do pisma są opcjonalne — można je uzupełnić na stronie wyniku */ }
   };
 
-  const saveCaseToWorker = async (): Promise<string | null> => {
+  const saveCaseToWorker = async (): Promise<{ caseId: string; accessToken: string } | null> => {
     if (caseId) {
-      await uzupelnijDanePisma(caseId);
-      return caseId;
+      if (!caseAccessToken) {
+        setCaseId(null);
+        setSaveError("Nie można wznowić poprzedniej sprawy: brakuje tokenu dostępu. Kliknij ponownie, aby zapisać ją jako nową.");
+        return null;
+      }
+      await uzupelnijDanePisma(caseId, caseAccessToken);
+      return { caseId, accessToken: caseAccessToken };
     }
     setSaving(true);
     setSaveError(null);
@@ -370,14 +413,10 @@ function ZgloszeniePage() {
       }
       if (!res.ok) throw new Error(data.error || `Błąd serwera: ${res.status}`);
       if (!data.caseId) throw new Error(data.error || "Błąd zapisu sprawy");
-      setCaseId(data.caseId);
+      if (!data.accessToken) throw new Error("Serwer nie zwrócił tokenu sprawy. Nie można bezpiecznie kontynuować checkoutu.");
+      setCaseId(data.caseId, data.accessToken);
       ostatnioWyslaneDanePisma.current = JSON.stringify(danePismaDoWyslania(danePisma));
-      if (data.accessToken) {
-        try {
-          sessionStorage.setItem(`lexai_token_${data.caseId}`, data.accessToken);
-        } catch { /* ignore */ }
-      }
-      return data.caseId;
+      return { caseId: data.caseId, accessToken: data.accessToken };
     } catch (err) {
       const komunikat = err instanceof Error ? err.message : "Błąd zapisu. Spróbuj ponownie.";
       trackFunnel("form_error", { krok: step, powod: "zapis_sprawy", komunikat: komunikat.slice(0, 120) });
@@ -401,9 +440,10 @@ function ZgloszeniePage() {
       // (zgoda nie jest dobrowolna, jeśli wykonanie usługi jest uzależnione
       // od zgody na przetwarzanie nieniezbędnych danych).
       if (isDemoPlan) {
-        const id = await saveCaseToWorker();
-        if (!id) return;
-        if (await wyslijPliki(id) > 0) return;
+        const sprawa = await saveCaseToWorker();
+        if (!sprawa) return;
+        const { caseId: id, accessToken } = sprawa;
+        if (await wyslijPliki(id, accessToken) > 0) return;
 
         const res = await fetch(`${WORKER_URL}/auth/request-link`, {
           method: "POST",
@@ -432,9 +472,10 @@ function ZgloszeniePage() {
         setCheckoutError("Kwota do zapłaty musi być większa niż 0 zł.");
         return;
       }
-      const id = await saveCaseToWorker();
-      if (!id) return;
-      if (await wyslijPliki(id) > 0) return;
+      const sprawa = await saveCaseToWorker();
+      if (!sprawa) return;
+      const { caseId: id, accessToken } = sprawa;
+      if (await wyslijPliki(id, accessToken) > 0) return;
 
       const res = await fetch("/api/stripe/checkout", {
         method: "POST",
@@ -446,6 +487,7 @@ function ZgloszeniePage() {
           planId: cart.planId,
           addons: cart.addons,
           caseId: id,
+          accessToken,
           newsletterOptIn: consents.newsletter,
         }),
       });
@@ -457,8 +499,8 @@ function ZgloszeniePage() {
       } else {
         setCheckoutError("Nie udało się utworzyć sesji płatności. Spróbuj ponownie.");
       }
-    } catch {
-      setCheckoutError("Błąd połączenia. Sprawdź internet i spróbuj ponownie.");
+    } catch (err) {
+      setCheckoutError(err instanceof Error ? err.message : "Błąd połączenia. Sprawdź internet i spróbuj ponownie.");
     } finally {
       setCheckoutLoading(false);
     }
@@ -614,7 +656,7 @@ function ZgloszeniePage() {
             {/* ─── STEP 2: PAKIET + PŁATNOŚĆ ───────────────────────────────── */}
             {step === 2 && !demoLinkSent && (
               <div className="space-y-8">
-                <StepCart fileCount={files.length} initialPlanId={cart.planId} initialAddons={initialAddons} onChange={setCart} />
+                <StepCart fileCount={files.length} initialPlanId={cart.planId} initialAddons={cart.addons} onChange={setCart} />
 
                 {/* Trust signals + przycisk płatności */}
                 <div className="pt-6 border-t border-[var(--color-border-subtle)]">
@@ -663,6 +705,9 @@ function ZgloszeniePage() {
                   </p>
                   {uploadWarning && (
                     <p className="text-sm text-[var(--color-warning)] mb-4">{uploadWarning}</p>
+                  )}
+                  {saveError && (
+                    <p role="alert" className="text-sm text-[var(--color-error)] mb-4">{saveError}</p>
                   )}
                   {checkoutError && (
                     <p role="alert" className="text-sm text-[var(--color-error)] mb-4">{checkoutError}</p>

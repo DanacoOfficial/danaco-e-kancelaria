@@ -36,7 +36,7 @@ export default function CookieConsent() {
 
   const openPrivacyPolicy = () => {
     try {
-      window.dispatchEvent(new CustomEvent("legal-hub:open", { detail: { panel: "polityka-prywatnosci" } }));
+      window.dispatchEvent(new CustomEvent("legal-hub:open", { detail: { panel: "prywatnosc" } }));
     } catch { /* ignore */ }
   };
 

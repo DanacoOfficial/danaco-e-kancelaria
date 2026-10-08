@@ -16,6 +16,7 @@ const CheckoutSchema = z.object({
   category: z.enum(VALID_CATEGORIES),
   amount: z.number().int().min(100).max(200000), // 1 zł – 2 000 zł w groszach
   caseId: z.uuid(),
+  accessToken: z.string().regex(/^[0-9a-f]{64}$/i),
   planId: z.string(),
   planName: z.string().max(100).optional(),
   addons: z.array(z.string().max(40)).max(5).optional(),
@@ -25,25 +26,31 @@ const CheckoutSchema = z.object({
 const WORKER_URL = process.env.WORKER_URL || "https://api.e-kancelaria.app";
 
 /**
- * Stan sprawy w Workerze przed utworzeniem sesji. Płatność za sprawę nieistniejącą
- * albo już opłaconą kończyła się pieniędzmi bez analizy. Brak łączności z Workerem
- * nie blokuje sprzedaży — drugą płatność za tę samą sprawę wychwyci webhook.
+ * Worker weryfikuje access token i e-mail z rekordem sprawy, a następnie zwraca
+ * wyłącznie minimalny stan potrzebny do sprawdzenia właściwego rodzaju zakupu.
  */
-async function stanSprawy(caseId: string, ip: string | null): Promise<{ status: string; dokupienie: string | null } | null | "nieosiagalny"> {
-  const naglowki: Record<string, string> = {};
-  if (ip && process.env.WORKER_SECRET) {
-    naglowki["X-Klient-IP"] = ip;
-    naglowki["X-Worker-Secret"] = process.env.WORKER_SECRET;
-  }
+async function stanSprawy(
+  caseId: string, email: string, accessToken: string, ip: string | null,
+): Promise<{ status: string; dokupienie: string | null } | null | "nieosiagalny"> {
+  const sekret = process.env.WORKER_SECRET;
+  if (!sekret) return "nieosiagalny";
+  const naglowki: Record<string, string> = {
+    "Content-Type": "application/json",
+    "X-Worker-Secret": sekret,
+  };
+  if (ip) naglowki["X-Klient-IP"] = ip;
   try {
-    const res = await fetch(`${WORKER_URL}/cases/${caseId}`, {
+    const res = await fetch(`${WORKER_URL}/internal/checkout/verify-case`, {
+      method: "POST",
       headers: naglowki,
+      body: JSON.stringify({ caseId, email, accessToken }),
       cache: "no-store",
       signal: AbortSignal.timeout(5000),
     });
     if (res.status === 404) return null;
     if (!res.ok) return "nieosiagalny";
-    const d = (await res.json()) as { status?: string; dokupienie?: string | null };
+    const d = (await res.json()) as { ok?: boolean; status?: string; dokupienie?: string | null };
+    if (d.ok !== true) return null;
     return d.status ? { status: d.status, dokupienie: d.dokupienie ?? null } : "nieosiagalny";
   } catch {
     return "nieosiagalny";
@@ -72,7 +79,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const { category, amount, caseId, planId, newsletterOptIn } = parsed.data;
+    const { category, amount, caseId, accessToken, planId, newsletterOptIn } = parsed.data;
     const email = parsed.data.email.trim().toLowerCase();
 
     // ─── Cena pochodzi z cennika, nie z przegladarki ───────────────────────
@@ -101,14 +108,20 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const stan = await stanSprawy(caseId, request.headers.get("x-real-ip"));
+    const stan = await stanSprawy(caseId, email, accessToken, request.headers.get("x-real-ip"));
     if (stan === null) {
       return NextResponse.json(
         { error: "Nie znaleziono zgłoszenia. Wróć do formularza i spróbuj ponownie." },
         { status: 404 }
       );
     }
-    if (stan !== "nieosiagalny" && stan.status !== "pending") {
+    if (stan === "nieosiagalny") {
+      return NextResponse.json(
+        { error: "Nie udało się potwierdzić zgłoszenia. Spróbuj ponownie za chwilę." },
+        { status: 503 }
+      );
+    }
+    if (stan.status !== "pending") {
       return NextResponse.json(
         { error: "To zgłoszenie zostało już opłacone. Wynik znajdziesz na stronie sprawy." },
         { status: 409 }
@@ -116,7 +129,7 @@ export async function POST(request: NextRequest) {
     }
     // Dokupienie (rozbudowa, Lex Boost) płaci się tylko za sprawę dokupienia, a sprawa dokupienia tylko swoim produktem.
     const produktDokupienia = PRODUKTY_DOKUPIENIA.some((p) => p.id === planId);
-    if (stan !== "nieosiagalny" && (stan.dokupienie ? stan.dokupienie !== planId : produktDokupienia)) {
+    if (stan.dokupienie ? stan.dokupienie !== planId : produktDokupienia) {
       console.error(`Checkout: pakiet ${planId} niezgodny ze sprawą ${caseId.slice(0, 8)} (dokupienie: ${stan.dokupienie ?? "nie"})`);
       return NextResponse.json(
         { error: "Wybrany pakiet nie pasuje do tego zgłoszenia. Odśwież stronę i spróbuj ponownie." },

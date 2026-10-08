@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import { Mail, Shield, ArrowRight, ArrowUp, Lock, CheckCircle, Globe, Send, ChevronDown } from "lucide-react";
+import { Mail, Shield, ArrowRight, ArrowUp, Lock, CheckCircle, Globe, ChevronDown } from "lucide-react";
 // Modal startuje zamkniety, wiec dynamic() nic nie usuwa z pierwszego renderu,
 // a zdejmuje z kazdej strony lancuch react-markdown i pelne teksty prawne.
 const LegalHubModal = dynamic(() => import("./LegalHubModal"));
@@ -103,10 +103,8 @@ const POMOC_LINKS: Array<{ label: string; href?: string; panel?: string }> = [
 export default function Footer() {
   const [legalModal, setLegalModal] = useState<{ open: boolean; panel: string }>({ open: false, panel: "regulamin" });
   const [showBackTop, setShowBackTop] = useState(false);
-  const [newsletterEmail, setNewsletterEmail] = useState("");
   const [citiesExpanded, setCitiesExpanded] = useState(false);
   const VISIBLE_CITIES = 6;
-  const [newsletterToast, setNewsletterToast] = useState(false);
 
   const openLegal = (panel: string) => {
     if (panel === "ustawienia-cookies") {
@@ -116,28 +114,6 @@ export default function Footer() {
     setLegalModal({ open: true, panel });
   };
   const closeLegal = () => setLegalModal({ open: false, panel: "regulamin" });
-  const [newsletterError, setNewsletterError] = useState<string | null>(null);
-  const handleNewsletter = (e: React.FormEvent) => {
-    e.preventDefault();
-    setNewsletterError(null);
-    const email = newsletterEmail.trim().toLowerCase();
-    if (!/^[^\s@]+@[^\s@]+\.[a-zA-Z]{2,63}$/.test(email) || email.length > 254) {
-      setNewsletterError("Podaj prawidłowy adres email");
-      return;
-    }
-    // Zapis do localStorage jako waitlist (będzie wysłane gdy backend gotowy)
-    try {
-      const existing = JSON.parse(localStorage.getItem("newsletter_waitlist") || "[]") as string[];
-      if (!existing.includes(email)) {
-        existing.push(email);
-        localStorage.setItem("newsletter_waitlist", JSON.stringify(existing));
-      }
-    } catch { /* ignore */ }
-    setNewsletterToast(true);
-    setNewsletterEmail("");
-    setTimeout(() => setNewsletterToast(false), 4000);
-  };
-
   useEffect(() => {
     const onScroll = () => setShowBackTop(window.scrollY > 600);
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -219,30 +195,15 @@ export default function Footer() {
                 <p className="text-xs font-semibold text-[var(--color-text-light-muted)] uppercase tracking-wider mb-2">
                   Newsletter prawny
                 </p>
-                <form onSubmit={handleNewsletter} className="flex gap-2">
-                  <label htmlFor="newsletter-email" className="sr-only">Adres e-mail do newslettera</label>
-                  <input
-                    id="newsletter-email"
-                    type="email"
-                    value={newsletterEmail}
-                    onChange={(e) => setNewsletterEmail(e.target.value)}
-                    placeholder="Twój e-mail"
-                    className="flex-1 min-w-0 px-3 py-2 text-xs rounded-lg bg-white/[0.07] border border-white/[0.12] text-[var(--color-text-light)] placeholder:text-[var(--color-text-light-muted)] focus:outline-none focus:border-[var(--color-brand-gold)]/60"
-                  />
-                  <button
-                    type="submit"
-                    className="shrink-0 p-2 rounded-lg bg-[var(--color-brand-primary)]/80 hover:bg-[var(--color-brand-primary)] transition-colors text-white"
-                    aria-label="Zapisz się do newslettera"
-                  >
-                    <Send size={13} />
-                  </button>
-                </form>
-                {newsletterError && (
-                  <p className="mt-2 text-xs text-red-400">{newsletterError}</p>
-                )}
-                {newsletterToast && (
-                  <p className="mt-2 text-xs text-[var(--color-brand-gold)]">Dziękujemy! Powiadomimy Cię gdy uruchomimy newsletter prawny.</p>
-                )}
+                <p className="text-xs text-[var(--color-text-light-muted)]">
+                  Zapisy przez stronę są chwilowo niedostępne. Jeśli chcesz zapytać o newsletter, napisz do nas.
+                </p>
+                <a
+                  href="mailto:support@e-kancelaria.app?subject=Newsletter%20prawny"
+                  className="mt-2 inline-flex items-center gap-2 text-xs text-[var(--color-brand-gold)] hover:text-[var(--color-brand-gold-hover)] transition-colors"
+                >
+                  Napisz do zespołu <ArrowRight size={12} />
+                </a>
               </div>
             </div>
 

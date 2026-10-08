@@ -50,6 +50,30 @@ bezczynny() {
   local s; s=$(stan "$1") || return 0   # instancja nie działa: nic nie przerywamy
   "$PY" -c 'import json,sys; l=json.loads(sys.argv[1])["licznik"]; sys.exit(0 if l["w_toku"]==0 and l["w_kolejce"]==0 else 1)' "$s" \
     || blad "$1 liczy analizy ($s) — restart przerwałby je; ponów przy w_toku 0 (WYMUS=1 pomija)"
+  # Produkcja może synchronicznie przekazywać /analiza do przedsionka przed
+  # zwiększeniem własnego licznika. Wtedy /stan pokazuje zero, choć wątek HTTP
+  # nadal czeka na odpowiedź. Po zamknięciu połączenia /stan sprawdzamy gniazda
+  # ESTABLISHED lokalnego portu; taki ruch blokuje restart tak samo jak licznik.
+  local aktywne
+  aktywne=$("$PY" - "${PORT[$1]}" <<'PYEOF'
+import sys
+port = int(sys.argv[1])
+liczba = 0
+for sciezka in ("/proc/net/tcp", "/proc/net/tcp6"):
+    try:
+        with open(sciezka, encoding="ascii") as f:
+            next(f, None)
+            for wiersz in f:
+                pola = wiersz.split()
+                if len(pola) > 3 and pola[3] == "01" and int(pola[1].rsplit(":", 1)[1], 16) == port:
+                    liczba += 1
+    except FileNotFoundError:
+        continue
+print(liczba)
+PYEOF
+  ) || blad "nie można sprawdzić aktywnych połączeń $1 — restart przerwany"
+  [[ "$aktywne" =~ ^[0-9]+$ ]] || blad "nieprawidłowy odczyt połączeń $1 — restart przerwany"
+  [ "$aktywne" -eq 0 ] || blad "$1 ma $aktywne aktywnych połączeń HTTP (może obejmować zlecenie synchronicznie przekazane do przedsionka) — restart przerwany"
 }
 
 # Zlecenie do instancji z sekretem z /etc/danaco (czyta root; sekret nie trafia na ekran ani do argumentów).

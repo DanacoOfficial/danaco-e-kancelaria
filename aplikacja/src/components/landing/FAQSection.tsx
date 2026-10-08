@@ -8,7 +8,7 @@ const INFO_CATEGORIES = [
   { label: "Dokumenty prawne",          desc: "Regulamin, OWU, polityki, RODO",            panel: "regulamin",     icon: Scale },
   { label: "Informacje o firmie",       desc: "O nas, kontakt, kariera, bezpieczeństwo",   panel: "o-nas",         icon: Info },
   { label: "FAQ — najczęstsze pytania", desc: "Usługa, cennik, analiza, bezpieczeństwo",   panel: "faq-usluga",    icon: HelpCircle },
-  { label: "Danaco Core (B2B)",         desc: "Dla kancelarii i firm prawniczych",         panel: "faq-b2b-usluga", icon: Building },
+  { label: "Danaco Core (B2B)",         desc: "Dla kancelarii i firm prawniczych",         panel: "faq-b2b-platforma", icon: Building },
 ];
 
 export default function FAQSection() {

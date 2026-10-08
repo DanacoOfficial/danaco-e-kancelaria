@@ -4,6 +4,7 @@ import type { ZgodyFormularza } from "@/lib/zgody";
 interface ZgodyZamowieniaProps {
   zgody: ZgodyFormularza;
   onZmiana: (klucz: keyof ZgodyFormularza, wartosc: boolean) => void;
+  disabled?: boolean;
 }
 
 const DOKUMENTY = [
@@ -18,13 +19,13 @@ const OSWIADCZENIA = [
 ];
 
 /** Zgody zamówienia dokupionego po wyniku — te same co w kreatorze (art. 38 pkt 13 upk). */
-export default function ZgodyZamowienia({ zgody, onZmiana }: ZgodyZamowieniaProps) {
+export default function ZgodyZamowienia({ zgody, onZmiana, disabled = false }: ZgodyZamowieniaProps) {
   const pole = "mt-0.5 w-6 h-6 shrink-0 rounded accent-[var(--color-brand-primary)] cursor-pointer";
   return (
     <div className="space-y-3">
       {DOKUMENTY.map((d) => (
         <label key={d.key} className="flex items-start gap-3 text-sm cursor-pointer">
-          <input type="checkbox" checked={zgody[d.key]} onChange={(e) => onZmiana(d.key, e.target.checked)} className={pole} />
+          <input type="checkbox" checked={zgody[d.key]} disabled={disabled} onChange={(e) => onZmiana(d.key, e.target.checked)} className={pole} />
           <span className="text-[var(--color-text-secondary)]">
             {d.label}{" "}
             <Link href={d.href} target="_blank" className="underline text-[var(--color-text-link)]">{d.linkText}</Link>
@@ -45,7 +46,7 @@ export default function ZgodyZamowienia({ zgody, onZmiana }: ZgodyZamowieniaProp
         </p>
         {OSWIADCZENIA.map((z) => (
           <label key={z.key} className="flex items-start gap-3 text-sm cursor-pointer">
-            <input type="checkbox" checked={zgody[z.key]} onChange={(e) => onZmiana(z.key, e.target.checked)} className={pole} />
+            <input type="checkbox" checked={zgody[z.key]} disabled={disabled} onChange={(e) => onZmiana(z.key, e.target.checked)} className={pole} />
             <span className="text-[var(--color-text-secondary)]">
               {z.tekst} <span className="text-[var(--color-error)]" aria-hidden="true">*</span>
             </span>

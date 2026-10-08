@@ -9,7 +9,10 @@ import {
 } from "../lib/email-templates";
 import { markRecovered } from "./abandonment";
 import { alertOperatora } from "../lib/alert-operatora";
-import { planDozwolony, produktDokupienia, dodatkiZMetadanych, dozwoloneDodatki } from "../lib/oferta";
+import {
+  planDozwolony, produktDokupienia, dodatkiZMetadanych, dozwoloneDodatki,
+  kwotaDokupienia, kwotaZamowienia,
+} from "../lib/oferta";
 import { przyjmijKonsultacje, PAKIET_KONSULTACJI } from "./zamowienia";
 import {
   obsluzPlatnoscProduktu, obsluzSesjeProduktu, obsluzZdarzenieAbonamentu, platnoscNieudanaProduktu,
@@ -94,6 +97,15 @@ function tekst(v: unknown): string | null {
   return typeof v === "string" && v ? v : null;
 }
 
+/** Atomiczny claim operator alertów, które nie wynikają z udanej zmiany stanu. */
+async function claimAlert(env: Env, rodzaj: string, klucz: string, sprawaId: string | null): Promise<boolean> {
+  if (!klucz) return true;
+  const wynik = await env.DB.prepare(
+    "INSERT OR IGNORE INTO stripe_zdarzenia (id, typ, sprawa_id, created_at) VALUES (?, ?, ?, ?)",
+  ).bind(`notify:${rodzaj}:${klucz}`, `notify:${rodzaj}`, sprawaId, Date.now()).run();
+  return (wynik.meta?.changes ?? 0) > 0;
+}
+
 export async function handleWebhook(request: Request, env: Env): Promise<Response> {
   const rawBody = await request.text();
   if (!await verifyWorkerSignature(request, rawBody, env)) {
@@ -142,6 +154,14 @@ export async function handleWebhook(request: Request, env: Env): Promise<Respons
       odpowiedz = json({ ok: true });
       break;
     }
+    case "checkout.session.expired": {
+      const sesja = obiekt as unknown as SesjaCheckout;
+      sprawaId = sesja.metadata?.zamowienieId
+        ? await platnoscNieudanaProduktu(sesja, env)
+        : tekst(sesja.metadata?.caseId);
+      odpowiedz = json({ ok: true });
+      break;
+    }
     case "charge.refunded": {
       sprawaId = (await obsluzZwrot(obiekt, env)) ?? (await obsluzPlatnoscProduktu(typ, obiekt, env));
       const anuluj = await subskrypcjaDoAnulowania(obiekt, env);
@@ -162,7 +182,9 @@ export async function handleWebhook(request: Request, env: Env): Promise<Respons
       break;
     case "ekancelaria.kwota_niezgodna":
       await zapiszZdarzenie(env, "platnosc.kwota_niezgodna", { sprawa: tekst(obiekt.sprawa) ?? tekst(obiekt.caseId) }, "error");
-      await alertOperatora(env, "Kwota płatności niezgodna z cennikiem — analiza nie ruszyła", obiekt);
+      if (await claimAlert(env, "kwota-niezgodna", idZdarzenia ?? tekst(obiekt.caseId) ?? "", tekst(obiekt.sprawa) ?? tekst(obiekt.caseId))) {
+        await alertOperatora(env, "Kwota płatności niezgodna z cennikiem — analiza nie ruszyła", obiekt);
+      }
       odpowiedz = json({ ok: true });
       break;
     default:
@@ -196,14 +218,35 @@ async function obsluzSesje(
   if (zapisana && (produktDokupienia(planId) || zapisana.parent_case_id)) {
     if (!zapisana.parent_case_id || zapisana.plan !== planId) {
       await zapiszZdarzenie(env, "platnosc.plan_niezgodny", { sprawa: caseId, plan: planId, kod: zapisana?.plan ?? "brak_sprawy" }, "warn");
-      await alertOperatora(env, "Płatność za dokupienie dla sprawy, która nie jest dokupieniem — analiza nie ruszyła (zwrot?)", {
-        sprawa: caseId, sesja: sesja.id, plan_platnosci: planId, plan_sprawy: zapisana?.plan ?? "brak sprawy",
-        kwota_gr: sesja.amount_total ?? "",
-      });
+      if (await claimAlert(env, "plan-niezgodny", sesja.id, caseId)) {
+        await alertOperatora(env, "Płatność za dokupienie dla sprawy, która nie jest dokupieniem — analiza nie ruszyła (zwrot?)", {
+          sprawa: caseId, sesja: sesja.id, plan_platnosci: planId, plan_sprawy: zapisana?.plan ?? "brak sprawy",
+          kwota_gr: sesja.amount_total ?? "",
+        });
+      }
       return { odpowiedz: json({ ok: true, pominiete: true, powod: "plan_niezgodny" }), sprawaId: caseId };
     }
   }
   const dodatki = dozwoloneDodatki(planId, dodatkiZMetadanych(sesja.metadata?.addons));
+  const oczekiwanaKwota = produktDokupienia(planId)
+    ? kwotaDokupienia(planId)
+    : kwotaZamowienia(planId, dodatki);
+  if (oczekiwanaKwota === null || sesja.amount_total !== oczekiwanaKwota
+      || String(sesja.currency ?? "").toLowerCase() !== "pln") {
+    await zapiszZdarzenie(env, "platnosc.kwota_niezgodna", {
+      sprawa: caseId, sesja: sesja.id, plan: planId,
+      kwota_gr: sesja.amount_total ?? null, waluta: sesja.currency ?? null,
+      oczekiwano_gr: oczekiwanaKwota, oczekiwana_waluta: "pln",
+    }, "error");
+    if (await claimAlert(env, "case-kwota-niezgodna", sesja.id, caseId)) {
+      await alertOperatora(env, "Kwota płatności za sprawę niezgodna z cennikiem — analiza nie ruszyła", {
+        sprawa: caseId, sesja: sesja.id, plan: planId,
+        zaplacono_gr: sesja.amount_total ?? "", waluta_sesji: sesja.currency ?? "",
+        oczekiwano_gr: oczekiwanaKwota ?? "", oczekiwana_waluta: "pln",
+      });
+    }
+    return { odpowiedz: json({ ok: true, pominiete: true, powod: "kwota_niezgodna" }), sprawaId: caseId };
+  }
   const now = Date.now();
 
   // Płatność z opóźnionym rozliczeniem: sesja zostaje przypięta do sprawy, analiza
@@ -235,14 +278,16 @@ async function obsluzSesje(
       .first<{ stripe_session_id: string | null; status: string }>();
     if (zapisana?.stripe_session_id !== sesja.id) {
       await zapiszZdarzenie(env, "platnosc.pominieta", { sprawa: caseId, plan: planId, kod: zapisana?.status ?? "brak_sprawy" }, "warn");
-      await alertOperatora(env, "Płatność bez analizy — sprawa nieznana albo już opłacona (zwrot?)", {
-        sprawa: caseId,
-        sesja: sesja.id,
-        payment_intent: sesja.payment_intent ?? "",
-        kwota_gr: sesja.amount_total ?? "",
-        stan_sprawy: zapisana?.status ?? "brak sprawy",
-        sesja_zapisana: zapisana?.stripe_session_id ?? "",
-      });
+      if (await claimAlert(env, "case-nierozliczony", sesja.id, caseId)) {
+        await alertOperatora(env, "Płatność bez analizy — sprawa nieznana albo już opłacona (zwrot?)", {
+          sprawa: caseId,
+          sesja: sesja.id,
+          payment_intent: sesja.payment_intent ?? "",
+          kwota_gr: sesja.amount_total ?? "",
+          stan_sprawy: zapisana?.status ?? "brak sprawy",
+          sesja_zapisana: zapisana?.stripe_session_id ?? "",
+        });
+      }
     }
     return { odpowiedz: json({ ok: true, pominiete: true }), sprawaId: caseId };
   }
@@ -397,11 +442,13 @@ async function obsluzZwrot(charge: Obiekt, env: Env): Promise<string | null> {
   const zwrocono = Number(charge.amount_refunded ?? 0);
   const pelny = charge.refunded === true || (kwota > 0 && zwrocono >= kwota);
   const now = Date.now();
-  await env.DB.prepare(
+  const stanPlatnosci = pelny ? "zwrocona" : "zwrocona_czesciowo";
+  const zmiana = await env.DB.prepare(
     `UPDATE cases SET platnosc = ?, platnosc_at = ?, updated_at = ?,
             status = CASE WHEN ? = 1 AND status IN ('pending', 'paid') THEN 'refunded' ELSE status END
-     WHERE id = ?`
-  ).bind(pelny ? "zwrocona" : "zwrocona_czesciowo", now, now, pelny ? 1 : 0, sprawa.id).run();
+     WHERE id = ? AND (COALESCE(platnosc, '') != ? OR (? = 1 AND status IN ('pending', 'paid')))`
+  ).bind(stanPlatnosci, now, now, pelny ? 1 : 0, sprawa.id, stanPlatnosci, pelny ? 1 : 0).run();
+  if ((zmiana.meta?.changes ?? 0) === 0) return sprawa.id;
   await zapiszZdarzenie(env, "platnosc.zwrot", {
     sprawa: sprawa.id, kod: pelny ? "pelny" : "czesciowy", kwota_gr: kwota, zwrocono_gr: zwrocono, stan_analizy: sprawa.status,
   }, "warn");
@@ -426,8 +473,10 @@ async function obsluzSpor(typ: string, spor: Obiekt, env: Env): Promise<string |
     ? "spor"
     : spor.status === "won" ? "spor_wygrany" : spor.status === "lost" ? "spor_przegrany" : "spor";
   const now = Date.now();
-  await env.DB.prepare("UPDATE cases SET platnosc = ?, platnosc_at = ?, updated_at = ? WHERE id = ?")
-    .bind(stan, now, now, sprawa.id).run();
+  const zmiana = await env.DB.prepare(
+    "UPDATE cases SET platnosc = ?, platnosc_at = ?, updated_at = ? WHERE id = ? AND COALESCE(platnosc, '') != ?",
+  ).bind(stan, now, now, sprawa.id, stan).run();
+  if ((zmiana.meta?.changes ?? 0) === 0) return sprawa.id;
   await zapiszZdarzenie(env, "platnosc.spor", { sprawa: sprawa.id, kod: stan, powod: tekst(spor.reason), kwota_gr: Number(spor.amount ?? 0) }, "warn");
   await alertOperatora(env, typ === "charge.dispute.created" ? "Spór płatności (chargeback) otwarty" : "Spór płatności zamknięty", {
     sprawa: sprawa.id,

@@ -77,7 +77,7 @@ export function getResponse(input: string): { text: string; suggestions: string[
   if (has("żadna nie pasuje") || has("zadna nie pasuje"))
     return { text: "Wybierz \"Inne — opiszę swoją sprawę\" na dole listy. W opisie wyjaśnij dokładnie co się stało — nasz system dopasuje analizę do Twojej sytuacji niezależnie od kategorii.", suggestions: ["Jak szczegółowo opisać?", "Ile to będzie kosztować?"] };
   if (has("wpływa na cenę") || has("wplywa na cene"))
-    return { text: "Wybór kategorii nie wpływa na cenę — o cenie decyduje pakiet wybrany w kroku 5. Kategoria wpływa tylko na to, jakie pytania zobaczysz i jak będzie przeprowadzona analiza.", suggestions: ["Ile kosztuje analiza?", "Który pakiet wybrać?"] };
+    return { text: "Wybór kategorii nie wpływa na cenę — o cenie decyduje pakiet wybrany w kroku „Pakiet”. Kategoria wpływa tylko na to, jakie pytania zobaczysz i jak będzie przeprowadzona analiza.", suggestions: ["Ile kosztuje analiza?", "Który pakiet wybrać?"] };
 
   // Wywiad / pytania
   if (has("co mam napisać") || has("co napisać w opisie") || has("jak opisać") || has("szczegółowo opisać") || has("jak opisac"))
@@ -87,7 +87,7 @@ export function getResponse(input: string): { text: string; suggestions: string[
   if (has("nie znam odpowiedzi") || has("nie wiem co wpisać") || has("nie pamiętam"))
     return { text: "Jeśli nie znasz dokładnej odpowiedzi — wybierz opcję \"Nie wiem\" lub \"Nie pamiętam\" (jeśli jest dostępna). W polu tekstowym napisz tyle ile wiesz — nawet przybliżone informacje są pomocne. Nie zmyślaj — lepiej napisać \"nie jestem pewien\" niż podać błędne dane.", suggestions: ["Czy mogę dosłać informacje później?", "A jeśli nie mam dokumentów?"] };
   if (has("zmienić odpowiedzi") || has("poprawić") || has("wrócić"))
-    return { text: "Tak! Użyj przycisku \"Wstecz\" aby wrócić do poprzednich kroków i zmienić odpowiedzi. W podsumowaniu (krok 5) zobaczysz wszystkie odpowiedzi przed przejściem do płatności.", suggestions: ["Dalej do następnego kroku"] };
+    return { text: "Tak! Użyj przycisku „Wstecz”, aby wrócić do kroku „Sprawa” i zmienić odpowiedzi. W kroku „Szczegóły” zobaczysz ich podsumowanie przed wyborem pakietu.", suggestions: ["Dalej do następnego kroku"] };
   if (has("dane są bezpieczne") || has("bezpiecz"))
     return { text: "Dbamy o bezpieczeństwo: połączenie jest szyfrowane (TLS 1.3), a dane w usługach Cloudflare — w spoczynku (AES-256). Aplikacja działa na serwerach w UE, a do analizy treść zgłoszenia trafia do modelu Claude (Anthropic, USA) — szczegóły w Polityce prywatności. Danych nie sprzedajemy. Możesz zażądać usunięcia danych w dowolnym momencie (RODO art. 17) albo usunąć konto w panelu.", suggestions: ["Kto ma dostęp do moich danych?", "Dalej do następnego kroku"] };
 
@@ -118,7 +118,7 @@ export function getResponse(input: string): { text: string; suggestions: string[
   if (has("pakiet sprawy") || has("co zawiera pakiet"))
     return { text: "Kompleksowa pomoc (549 zł) to kompletna obsługa:\n\n✓ Pełna analiza prawna\n✓ Strategia A/B/C\n✓ Gotowe pismo procesowe PDF\n✓ Orzecznictwo SN i SA z sygnaturami\n✓ Mapa sprawy — 21 sekcji\n✓ Wynik w ~15 minut\n\nNajlepsza opcja jeśli sprawa jest poważna i zależy Ci na kompletności.", suggestions: ["Czy mogę zmienić pakiet później?", "Zapłać i uzyskaj analizę"] };
   if (has("zmienić pakiet") || has("zmienic pakiet"))
-    return { text: "Tak — przed płatnością możesz zmienić pakiet w dowolnym momencie. Wróć do kroku 5 (Zamówienie) i wybierz inny. Po płatności zmiana nie jest możliwa.", suggestions: ["Który pakiet wybrać?"] };
+    return { text: "Tak — przed płatnością możesz zmienić pakiet w dowolnym momencie. Wróć do kroku „Pakiet” i wybierz inny. Po płatności zmiana nie jest możliwa.", suggestions: ["Który pakiet wybrać?"] };
   if (has("który pakiet") || has("jaki pakiet") || (has("pakiet") && has("wybr")))
     return { text: "Zależy od Twojej sprawy:\n\n• **Sprawdź sytuację (149 zł)** — chcesz wiedzieć na czym stoisz\n• **Analiza + Strategia (299 zł)** — chcesz wiedzieć CO robić\n• **Gotowe pismo (399 zł)** — potrzebujesz gotowego pisma do sądu\n• **Kompleksowa pomoc (549 zł)** — pełna obsługa: analiza, strategia, pismo, orzecznictwo\n\nJeśli nie wiesz — opisz sprawę, a podpowiem.", suggestions: ["Mam nakaz zapłaty", "Sprawa pracownicza", "Umowa do sprawdzenia"] };
 
@@ -412,13 +412,9 @@ export default function ChatWidget() {
   const onCaseOpen = useEffectEvent(() => { setIsOpen(true); setActiveTab("case"); setHasNotification(false); });
   const onWizardStep = useEffectEvent((e: Event) => {
     const wizardStepHints: Record<number, { text: string; suggestions: string[] }> = {
-      0: { text: "💡 Wybierz kategorię, która najlepiej opisuje Twoją sytuację. Brak pewności? Wybierz \"Inne\" — dopasujemy analizę.", suggestions: ["Nie wiem którą wybrać", "Co jeśli moja sprawa pasuje do dwóch?"] },
-      1: { text: "💡 Doprecyzuj rodzaj sprawy. Opis pod każdą opcją pomoże Ci wybrać. Jeśli żadna nie pasuje idealnie — wybierz najbliższą.", suggestions: ["Co jeśli żadna nie pasuje?", "Czy to wpływa na cenę?"] },
-      2: { text: "📋 To najważniejszy krok — Twoje odpowiedzi bezpośrednio wpływają na jakość analizy. Im więcej szczegółów podasz, tym precyzyjniejszy wynik.\n\n💡 Wskazówka: Nie pomijaj pól z * — są wymagane. W polach tekstowych podaj daty, kwoty i fakty.", suggestions: ["Co mam napisać w opisie?", "Które pola są najważniejsze?", "A jeśli nie pamiętam dat?"] },
-      3: { text: "📎 Wgraj dokumenty — pismo z sądu, umowę, wezwanie, korespondencję. Akceptujemy PDF, zdjęcia i DOC. Nie masz dokumentów? Możesz przejść dalej bez nich.", suggestions: ["Jakie dokumenty wgrać?", "Czy mogę dosłać później?", "Jaki format pliku?"] },
-      4: { text: "✉️ Sprawdź podsumowanie i podaj email. Na ten adres wyślemy wynik analizy. Przeczytaj warunki — kliknij w link żeby zobaczyć pełny tekst.", suggestions: ["Gdzie zobaczę wynik?", "Czy mogę zmienić odpowiedzi?"] },
-      5: { text: `🛒 Wybierz pakiet dopasowany do Twojej sprawy. Aktualnie wybrany: ${plan.name} (${plan.price} zł).\n\nKliknij "Porównaj pakiety" żeby zobaczyć co zawiera każdy.`, suggestions: ["Ile kosztuje adwokat?", "Co zawiera Kompleksowa pomoc?", "Czy mogę zmienić pakiet później?"] },
-      6: { text: "💳 Wszystko gotowe — kliknij \"Zapłać\" i za kilka minut otrzymasz analizę. Płatność jest bezpieczna (Stripe).", suggestions: ["Czy płatność jest bezpieczna?", "Jak szybko dostanę wynik?"] },
+      0: { text: "💡 W kroku „Sprawa” wybierz kategorię, podtyp i odpowiedz na pytania. Jeśli nie wiesz, która kategoria pasuje, wybierz najbliższą i opisz szczegóły własnymi słowami.", suggestions: ["Nie wiem którą wybrać", "Co mam napisać w opisie?", "Czy to wpływa na cenę?"] },
+      1: { text: "✉️ W kroku „Szczegóły” możesz dodać dokumenty, podać email i zaakceptować wymagane warunki. Dokumenty są opcjonalne.", suggestions: ["Jakie dokumenty wgrać?", "Czy mogę dosłać później?", "Gdzie zobaczę wynik?"] },
+      2: { text: `🛒 Wybierz pakiet dopasowany do swojej sprawy. Aktualnie: ${plan.name} (${plan.price} zł). Następnie sprawdź kwotę i przejdź do płatności.`, suggestions: ["Ile kosztuje adwokat?", "Co zawiera Kompleksowa pomoc?", "Czy mogę zmienić pakiet później?"] },
     };
     const stepNum = (e as CustomEvent).detail?.step as number;
     const hint = wizardStepHints[stepNum];
@@ -466,7 +462,7 @@ export default function ChatWidget() {
     else if (!e.shiftKey && document.activeElement === ostatni) { e.preventDefault(); pierwszy.focus(); }
   };
 
-  const handleGoToForm = () => { closePanel(); router.push("/zgloszenie"); };
+  const handleGoToForm = () => { closePanel(); router.push("/zgloszenie?z-koszyka=1"); };
 
   // ════════════════════════════════════════════════════════════════
   return (

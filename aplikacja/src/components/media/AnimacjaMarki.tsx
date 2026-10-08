@@ -28,7 +28,7 @@ export default function AnimacjaMarki({ animacja, className = "" }: { animacja: 
 
   return (
     <figure className={`my-10 ${className}`}>
-      <div className="relative w-full overflow-hidden rounded-2xl border border-[var(--color-border-subtle,#e5e1d8)] bg-[#0C1F14] aspect-video">
+      <div className="relative w-full overflow-hidden rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-brand-900)] aspect-video">
         <video
           ref={ref}
           className="absolute inset-0 h-full w-full object-cover"
@@ -43,7 +43,7 @@ export default function AnimacjaMarki({ animacja, className = "" }: { animacja: 
           {aktywna && <source src={`${animacja.plik}.mp4`} type="video/mp4" />}
         </video>
       </div>
-      <figcaption className="mt-3 text-sm text-[var(--color-text-secondary,#5b6159)]">{animacja.podpis}</figcaption>
+      <figcaption className="mt-3 text-sm text-[var(--color-text-secondary)]">{animacja.podpis}</figcaption>
     </figure>
   );
 }

@@ -125,6 +125,23 @@ describe("Dostęp i nowa sesja LexArena", () => {
     expect(wygasly.odp.status).toBe(403);
     expect(wygasly.tresc.kod).toBe("dostep_wygasl");
   });
+
+  it("wygasły dostęp blokuje odczyt transkryptu i wcześniej zapisanego raportu", async () => {
+    const z = await kupione();
+    const { tresc } = await nowaSesja(z.db, z);
+    z.db.surowa.prepare("UPDATE lexarena_sesje SET raport = ?, status = 'raport_gotowy' WHERE id = ?")
+      .run(JSON.stringify({ ocena: { scoring: 50 }, skrypt: { pytania: [] } }), tresc.sesjaId);
+    z.db.surowa.prepare("UPDATE lexarena_dostepy SET dostep_do = ? WHERE zamowienie_id = ?")
+      .run(Date.now() - 1000, z.zamowienieId);
+
+    const stan = await wywolaj(`/lexarena/sesje/${tresc.sesjaId}?token=${z.token}`, {}, z.db);
+    expect(stan.status).toBe(403);
+    expect(await stan.json()).toMatchObject({ kod: "dostep_wygasl" });
+
+    const zapisanyRaport = await raport(z.db, z, tresc.sesjaId!, 1);
+    expect(zapisanyRaport.status).toBe(403);
+    expect(await zapisanyRaport.json()).toMatchObject({ kod: "dostep_wygasl" });
+  });
 });
 
 describe("Rundy sesji LexArena", () => {

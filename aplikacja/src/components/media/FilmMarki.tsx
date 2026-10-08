@@ -6,10 +6,10 @@ export default function FilmMarki({ film, naglowek }: { film: Film; naglowek?: s
     <section className="py-16" aria-label={film.opis}>
       <div className="mx-auto max-w-4xl px-6">
         {naglowek && (
-          <h2 className="mb-6 font-serif text-2xl md:text-3xl text-[var(--color-text-primary,#0C1F14)]">{naglowek}</h2>
+          <h2 className="mb-6 font-serif text-2xl md:text-3xl text-[var(--color-text-primary)]">{naglowek}</h2>
         )}
         <figure>
-          <div className="relative w-full overflow-hidden rounded-2xl bg-[#0C1F14] aspect-video">
+          <div className="relative w-full overflow-hidden rounded-2xl bg-[var(--color-brand-900)] aspect-video">
             <video
               className="absolute inset-0 h-full w-full"
               controls
@@ -23,7 +23,7 @@ export default function FilmMarki({ film, naglowek }: { film: Film; naglowek?: s
               <track kind="captions" src={`${film.plik}.vtt`} srcLang="pl" label="Polski" default />
             </video>
           </div>
-          <figcaption className="mt-3 text-sm text-[var(--color-text-secondary,#5b6159)]">
+          <figcaption className="mt-3 text-sm text-[var(--color-text-secondary)]">
             {film.podpis} ({film.sekundy} s, z napisami)
           </figcaption>
         </figure>

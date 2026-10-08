@@ -181,7 +181,7 @@ export default function StepSummary({
                 type="button"
                 onClick={(e) => {
                   e.preventDefault();
-                  window.dispatchEvent(new CustomEvent("legal-hub:open", { detail: consent.slug }));
+                  window.dispatchEvent(new CustomEvent("legal-hub:open", { detail: { panel: consent.slug } }));
                 }}
                 className="underline text-[var(--color-text-link)] hover:text-[var(--color-text-link-hover)]"
               >
@@ -203,7 +203,7 @@ export default function StepSummary({
               type="button"
               onClick={(e) => {
                 e.preventDefault();
-                window.dispatchEvent(new CustomEvent("legal-hub:open", { detail: "regulamin" }));
+                window.dispatchEvent(new CustomEvent("legal-hub:open", { detail: { panel: "regulamin" } }));
               }}
               className="underline text-[var(--color-text-link)] hover:text-[var(--color-text-link-hover)]"
             >

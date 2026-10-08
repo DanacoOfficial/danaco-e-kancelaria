@@ -38,9 +38,11 @@ usun_drzewo() {  # $1 = katalog
   local pusty
   [ -d "$1" ] || return 0
   pusty=$(mktemp -d "${TMPDIR:-/tmp}/punkt-pusty.XXXXXX")
-  chmod -R u+w "$1"
-  rsync -a --delete "$pusty/" "$1/"
-  rmdir "$1" "$pusty"
+  # Katalogi wydań mają bit lepki (3755), a pliki bywają własnością root (twarde dowiązania wydań budowanych przez sudo):
+  # usunąć je może tylko root. Treść zostaje w innych punktach albo w releases/.
+  sudo rsync -a --delete "$pusty/" "$1/"
+  sudo rmdir "$1"
+  rmdir "$pusty"
 }
 pole() { sed -n "s/^$2=//p" "$1" 2>/dev/null | head -1; }
 

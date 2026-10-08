@@ -19,6 +19,8 @@ import PrzepisyPoradnika from "@/components/seo/PrzepisyPoradnika";
 import ZastrzezeniePrawne from "@/components/ZastrzezeniePrawne";
 import { breadcrumbSchema } from "@/lib/schema";
 import PomocPrawnaWMiescie from "@/components/seo/PomocPrawnaWMiescie";
+import AnimacjaMarki from "@/components/media/AnimacjaMarki";
+import { animacje } from "@/data/media";
 
 /* ─── METADATA ──────────────────────────────────────────────────────────── */
 
@@ -772,6 +774,7 @@ export default function SprawaSpadkowaPolskoNiemieckaPage() {
                 analizy w e-kancelaria.app albo skonsultuj się z prawnikiem
                 specjalizującym się w prawie spadkowym transgranicznym.
               </p>
+              <AnimacjaMarki animacja={animacje.spadki} />
             </article>
 
             {/* Sidebar */}

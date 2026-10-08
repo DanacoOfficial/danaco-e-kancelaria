@@ -17,6 +17,9 @@ import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import { breadcrumbSchema } from "@/lib/schema";
 import { stronaONas } from "@/lib/marka";
+import SekcjaAnimacji from "@/components/media/SekcjaAnimacji";
+import FilmMarki from "@/components/media/FilmMarki";
+import { animacje, filmy } from "@/data/media";
 
 export const metadata: Metadata = {
   title: "O nas — kto stoi za e-kancelaria.app",
@@ -283,6 +286,7 @@ export default function ONasPage() {
         </section>
 
         {/* STATYSTYKI */}
+        <SekcjaAnimacji animacja={animacje.bezpieczenstwo} />
         <section className="py-16" style={{ background: "var(--color-bg-surface-2)" }}>
           <div className="mx-auto max-w-[var(--container-wide)] px-6">
             <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
@@ -559,6 +563,7 @@ export default function ONasPage() {
         </section>
 
         {/* CTA */}
+        <FilmMarki film={filmy.film30} naglowek="Kancelaria pomocy prawnej online – film 30 sekund" />
         <section className="py-20" style={{ background: "var(--color-bg-hero)" }}>
           <div className="mx-auto max-w-[var(--container-wide)] px-6 text-center">
             <div className="flex items-center justify-center gap-3 mb-6">

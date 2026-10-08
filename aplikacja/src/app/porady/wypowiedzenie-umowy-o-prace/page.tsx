@@ -19,6 +19,8 @@ import PrzepisyPoradnika from "@/components/seo/PrzepisyPoradnika";
 import ZastrzezeniePrawne from "@/components/ZastrzezeniePrawne";
 import { breadcrumbSchema } from "@/lib/schema";
 import PomocPrawnaWMiescie from "@/components/seo/PomocPrawnaWMiescie";
+import AnimacjaMarki from "@/components/media/AnimacjaMarki";
+import { animacje } from "@/data/media";
 
 /* ─── METADATA ──────────────────────────────────────────────────────────── */
 
@@ -857,6 +859,7 @@ export default function WypowiedzenieUmowyOPracePage() {
                   </div>
                 </section>
 
+                <AnimacjaMarki animacja={animacje.prawoPracy} />
               </article>
 
               {/* ── SIDEBAR ──────────────────────────────────────────── */}

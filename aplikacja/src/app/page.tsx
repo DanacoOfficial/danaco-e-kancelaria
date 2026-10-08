@@ -13,6 +13,9 @@ import HowItWorks from "@/components/landing/HowItWorks";
 import HomeSzukaj from "@/components/landing/HomeSzukaj";
 import PrzepisyWSprawach from "@/components/seo/PrzepisyWSprawach";
 import WazneStrony from "@/components/landing/WazneStrony";
+import SekcjaAnimacji from "@/components/media/SekcjaAnimacji";
+import FilmMarki from "@/components/media/FilmMarki";
+import { animacje, filmy } from "@/data/media";
 
 // Below the fold — lazy loaded
 const WhatYouGet    = dynamic(() => import("@/components/landing/WhatYouGet"));
@@ -75,6 +78,7 @@ export default function HomePage() {
         <HeroSection />
         <HowItWorks />
         <WhatYouGet />
+        <SekcjaAnimacji animacja={animacje.pismoZSadu} />
         <HomeSzukaj />
         <ForYouIf />
         <CaseTypesGrid />
@@ -83,6 +87,7 @@ export default function HomePage() {
         <LocalSeoLinks />
         <PrzepisyWSprawach className="py-16 lg:py-20" />
         <WazneStrony />
+        <FilmMarki film={filmy.film30} naglowek="Zobacz, jak to działa – film 30 sekund" />
         <FAQSection />
         <FinalCTA />
       </main>

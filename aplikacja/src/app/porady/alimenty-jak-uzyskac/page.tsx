@@ -20,6 +20,8 @@ import ZastrzezeniePrawne from "@/components/ZastrzezeniePrawne";
 import { breadcrumbSchema } from "@/lib/schema";
 import PomocPrawnaWMiescie from "@/components/seo/PomocPrawnaWMiescie";
 import SekcjaFaq from "@/components/seo/SekcjaFaq";
+import AnimacjaMarki from "@/components/media/AnimacjaMarki";
+import { animacje } from "@/data/media";
 
 /* ─── METADATA ───────────────────────────────────────────────────────────────────── */
 
@@ -1162,6 +1164,7 @@ export default function AlimentyJakUzyskacPage() {
                   </p>
                 </section>
 
+                <AnimacjaMarki animacja={animacje.alimenty} />
               </article>
 
               {/* ── SIDEBAR ──────────────────────────────────────────────── */}

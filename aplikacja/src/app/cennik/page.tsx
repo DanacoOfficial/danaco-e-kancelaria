@@ -28,6 +28,9 @@ import {
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import type { FAQItem } from "@/types";
+import SekcjaAnimacji from "@/components/media/SekcjaAnimacji";
+import FilmMarki from "@/components/media/FilmMarki";
+import { animacje, filmy } from "@/data/media";
 
 /* ─── TYPES ────────────────────────────────────────────────────────────── */
 
@@ -1598,6 +1601,8 @@ export default function CennikPage() {
           </div>
         </section>
 
+        <SekcjaAnimacji animacja={animacje.bezWychodzenia} />
+        <FilmMarki film={filmy.film15} naglowek="e-kancelaria.app w 15 sekund" />
       </main>
       <Footer />
     </>

@@ -18,6 +18,8 @@ import { breadcrumbSchema } from "@/lib/schema";
 import ZastrzezeniePrawne from "@/components/ZastrzezeniePrawne";
 import PomocPrawnaWMiescie from "@/components/seo/PomocPrawnaWMiescie";
 import SekcjaFaq from "@/components/seo/SekcjaFaq";
+import AnimacjaMarki from "@/components/media/AnimacjaMarki";
+import { animacje } from "@/data/media";
 
 /* ─── METADATA ──────────────────────────────────────────────────────────── */
 
@@ -504,6 +506,7 @@ export default function WezwanieParkingMarketPage() {
               przygotowuje gotowe pisma procesowe.
             </p>
           </div>
+          <AnimacjaMarki animacja={animacje.mandatyParking} />
         </article>
         <PomocPrawnaWMiescie kategoria="windykacja" />
         <SekcjaFaq pytania={faqSchema.mainEntity} />

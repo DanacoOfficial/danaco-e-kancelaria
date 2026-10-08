@@ -24,6 +24,8 @@ import {
   serviceOfferSchema,
 } from "@/lib/schema";
 import PoradnikKategorii from "@/components/seo/PoradnikKategorii";
+import AnimacjaMarki from "@/components/media/AnimacjaMarki";
+import { animacjaTematu } from "@/data/media";
 
 /* ─────────────────────────────────────────────────────────────────────────
    Route segment config
@@ -394,6 +396,7 @@ export default async function CityTopicPage({ params }: PageProps) {
                   miastami, a wyszukiwarka porownuje wlasnie ten sam temat
                   w roznych miastach. Opis miasta idzie wiec zawsze; sprawy
                   i pytania nadal tylko te pasujace do tematu. */}
+              {animacjaTematu[topic.slug] && <AnimacjaMarki animacja={animacjaTematu[topic.slug]} className="mt-14" />}
               {profile && (
                 <section className="mt-14" id="lokalny-kontekst">
                   <h2

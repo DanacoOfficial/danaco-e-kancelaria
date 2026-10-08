@@ -23,6 +23,9 @@ import {
   AlertCircle,
 } from "lucide-react";
 import BreadcrumbJsonLd from "@/components/seo/BreadcrumbJsonLd";
+import SekcjaAnimacji from "@/components/media/SekcjaAnimacji";
+import FilmMarki from "@/components/media/FilmMarki";
+import { animacje, filmy } from "@/data/media";
 
 /* ─── DATA ─────────────────────────────────────────────────────────────── */
 
@@ -320,6 +323,7 @@ export default function HowItWorksPage() {
         </section>
 
         {/* ── METODOLOGIA — FAKTY → PRAWO → STRATEGIA → PISMO ─────── */}
+        <SekcjaAnimacji animacja={animacje.coDostajesz} tlo="var(--color-bg-page)" />
         <section className="py-24 bg-[var(--color-bg-surface-2)]">
           <div className="mx-auto max-w-[var(--container-wide)] px-6">
             <div className="text-center mb-16">
@@ -426,6 +430,7 @@ export default function HowItWorksPage() {
         </section>
 
         {/* ── FAQ ──────────────────────────────────────────────────── */}
+        <SekcjaAnimacji animacja={animacje.przepisy} />
         <section className="py-24 bg-[var(--color-bg-page)]">
           <div className="mx-auto max-w-[var(--container-wide)] px-6">
             <div className="grid grid-cols-1 lg:grid-cols-[380px_minmax(0,1fr)] gap-12 lg:gap-20">
@@ -481,6 +486,7 @@ export default function HowItWorksPage() {
         </section>
 
         {/* ── FINAL CTA ────────────────────────────────────────────── */}
+        <FilmMarki film={filmy.film15} naglowek="e-kancelaria.app w 15 sekund" />
         <section className="relative overflow-hidden">
           {/* Tło sekcji na dole strony — ładowane leniwie, bez wywłaszczania zasobów LCP. */}
           <ObrazTla pozycja="center 60%" />

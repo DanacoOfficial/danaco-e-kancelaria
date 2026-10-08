@@ -93,6 +93,8 @@ for (const [, url, klucz] of mapaPrawna.matchAll(/url:\s*"([^"]+)",\s*panelKey:\
 }
 // Strony miast: szablon + dane miast.
 daty.strony["/miasta/[miasto]"] = dataCommitu("src/app/miasta/[miasto]/page.tsx", "src/data/cities.ts", "src/data/cityProfiles.ts");
+// Strony tematów /pomoc/<temat>: szablon + teksty stron.
+daty.strony["/pomoc/[temat]"] = dataCommitu("src/app/pomoc/[temat]/page.tsx", "src/data/landing-pomoc.ts");
 // Strony precedensów: data zmiany strony, a nie data orzeczenia (orzeczenia z 2024 r. wyglądały na porzucone).
 daty.strony["/precedensy/[slug]"] = dataCommitu("src/app/precedensy/[slug]/page.tsx", "src/data/precedensy.ts");
 if (niezatwierdzone.size) console.warn(`daty-zmian: niezatwierdzone zmiany (liczy się ostatni commit): ${[...niezatwierdzone].join("; ")}`);

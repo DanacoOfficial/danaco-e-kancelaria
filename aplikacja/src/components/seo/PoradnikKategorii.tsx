@@ -2,6 +2,7 @@ import Link from "next/link";
 import { BookOpen, Scale } from "lucide-react";
 import { PORADY_DLA_KATEGORII } from "@/data/porady";
 import { precedensyKategorii } from "@/data/powiazania-tresci";
+import { POMOC_TEMATU_MIEJSKIEGO, stronaPomocy } from "@/data/landing-pomoc";
 
 /**
  * Wiaze strone miasto x kategoria z klastrem poradnikowym.
@@ -20,7 +21,8 @@ export default function PoradnikKategorii({
 }) {
   const porady = (PORADY_DLA_KATEGORII[topicSlug] ?? []).slice(0, limit);
   const orzeczenia = precedensyKategorii(topicSlug);
-  if (porady.length === 0 && orzeczenia.length === 0) return null;
+  const pomoc = POMOC_TEMATU_MIEJSKIEGO[topicSlug] ? stronaPomocy(POMOC_TEMATU_MIEJSKIEGO[topicSlug]) : undefined;
+  if (porady.length === 0 && orzeczenia.length === 0 && !pomoc) return null;
 
   return (
     <div className="mt-10 rounded-[var(--radius-card)] border border-[var(--color-border-subtle)] p-6">
@@ -40,6 +42,14 @@ export default function PoradnikKategorii({
           </li>
         ))}
       </ul>
+      {pomoc && (
+        <p className="mt-5 text-sm">
+          <span className="text-[var(--color-text-muted)]">Sprawa niezależna od miasta: </span>
+          <Link href={`/pomoc/${pomoc.slug}`} className="text-[var(--color-brand-primary)] hover:underline">
+            {pomoc.h1}
+          </Link>
+        </p>
+      )}
       {orzeczenia.length > 0 && (
         <>
           <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[var(--color-brand-primary)] mt-5 mb-3">

@@ -7,6 +7,7 @@ import { LEGAL_URLS } from "@/data/legal/url-mapping";
 import { PORADY } from "@/data/porady";
 import { dataStrony, dataPrzepisow, dataMiastaTematu, dataMiasta } from "@/lib/daty-zmian";
 import { PRIORYTET_INDEKSACJI } from "@/data/priorytet-indeksacji";
+import { STRONY_POMOCY } from "@/data/landing-pomoc";
 
 const BASE = process.env.NEXT_PUBLIC_SITE_URL || "https://e-kancelaria.app";
 
@@ -22,6 +23,7 @@ export function dataAdresuPriorytetowego(sciezka: string): string {
   if (pierwszy === "przepisy" && drugi) return dataPrzepisow(drugi);
   if (pierwszy === "porady" && drugi) return dataStrony(sciezka);
   if (pierwszy === "precedensy" && drugi) return dataStrony("/precedensy/[slug]");
+  if (pierwszy === "pomoc" && drugi) return dataStrony("/pomoc/[temat]");
   if (pierwszy === "miasta" && drugi) return dataMiasta();
   if (poSegmentach.length === 2 && topics.some((t) => t.slug === pierwszy)) return dataMiastaTematu(pierwszy);
   return dataStrony(sciezka);
@@ -62,7 +64,18 @@ export async function segmentMapy(id: Promise<number> | number): Promise<Metadat
       priority: entry.priority,
     }));
 
-    return [...staticPages, ...legalPages];
+    // Strony tematów /pomoc/<temat> (wejścia z kampanii i z poradników).
+    const pomoc: MetadataRoute.Sitemap = [
+      { url: `${BASE}/pomoc`, lastModified: dataStrony("/pomoc"), changeFrequency: "monthly", priority: 0.8 },
+      ...STRONY_POMOCY.map((s) => ({
+        url: `${BASE}/pomoc/${s.slug}`,
+        lastModified: dataStrony("/pomoc/[temat]"),
+        changeFrequency: "monthly" as const,
+        priority: 0.8,
+      })),
+    ];
+
+    return [...staticPages, ...pomoc, ...legalPages];
   }
 
   // ── 1: Porady (advice articles — high SEO value, evergreen) ─────────────

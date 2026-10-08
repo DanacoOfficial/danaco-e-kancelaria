@@ -1,6 +1,6 @@
 import type { Env } from "../index";
 import { abonamentMaDostep, KARENCJA_ZALEGLOSCI_MS, produkt, PRZESTRZEN_BEZPLATNA_B, sqlRodziny } from "./produkty";
-import { czynnoscZapytania, kredytyCzynnosci } from "./przelicznik";
+import { czynnoscZapytania, kredytyCzynnosci, type RodzajKonta } from "./przelicznik";
 
 /**
  * Plan konta klienta (bezpłatne, Podstawowe, Premium, Kancelaria): przestrzeń na pliki i tygodniowy
@@ -12,9 +12,9 @@ const DOBA_MS = 24 * 60 * 60 * 1000;
 
 export type SaldoKredytow = "kredyty" | "zapytania";
 
-/** Koszt jednego zapytania AI w jednostkach salda: kredyty według przelicznika i trasy, zapytanie jednorazowe po 1. */
-export function kosztZapytania(saldo: SaldoKredytow, trasa?: string | null): number {
-  return saldo === "kredyty" ? kredytyCzynnosci(czynnoscZapytania(trasa)) : 1;
+/** Koszt zapytania AI w jednostkach salda: kredyty według przelicznika, trasy i rodzaju konta; zapytanie jednorazowe po 1. */
+export function kosztZapytania(saldo: SaldoKredytow, trasa?: string | null, konto: RodzajKonta = "prywatne"): number {
+  return saldo === "kredyty" ? kredytyCzynnosci(czynnoscZapytania(trasa), konto) : 1;
 }
 
 export interface PlanKonta {
@@ -178,7 +178,7 @@ export type ZrodloZapytania = "limit" | SaldoKredytow;
  * Każdy krok to jedno zapytanie SQL ze sprawdzeniem warunku, więc równoległe żądania nie przekroczą limitu ani salda.
  */
 export async function zuzyjZapytanie(
-  env: Env, userId: string, plan: PlanKonta, trasa: string, teraz = Date.now(),
+  env: Env, userId: string, plan: PlanKonta, trasa: string, teraz = Date.now(), konto: RodzajKonta = "prywatne",
 ): Promise<{ id: string; zrodlo: ZrodloZapytania } | null> {
   const id = crypto.randomUUID();
   if (plan.zapytanAiTydzien > 0) {
@@ -191,7 +191,7 @@ export async function zuzyjZapytanie(
     if ((w.meta?.changes ?? 0) > 0) return { id, zrodlo: "limit" };
   }
   for (const rodzaj of ["zapytania", "kredyty"] as const) {
-    const koszt = kosztZapytania(rodzaj, trasa);
+    const koszt = kosztZapytania(rodzaj, trasa, konto);
     const w = await env.DB.prepare(
       `INSERT INTO kredyty_ruchy (id, user_id, saldo, zmiana, powod, zapytanie_id, created_at)
        SELECT ?, ?, ?, ?, 'zapytanie', ?, ?

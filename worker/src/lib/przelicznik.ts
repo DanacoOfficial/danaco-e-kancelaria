@@ -3,17 +3,30 @@
 
 export type Czynnosc = "analiza" | "pismo" | "analiza-kompleksowa" | "zapytanie" | "rozmowa" | "przestrzen-gb-miesiac";
 
-const KREDYTY_CZYNNOSCI: Readonly<Record<Czynnosc, number>> = {
-  analiza: 2_500,
-  pismo: 5_000,
-  "analiza-kompleksowa": 10_000,
-  zapytanie: 25,
-  rozmowa: 200,
-  "przestrzen-gb-miesiac": 400,
+export type RodzajKonta = "b2b" | "prywatne";
+
+const KREDYTY_CZYNNOSCI: Readonly<Record<RodzajKonta, Readonly<Record<Czynnosc, number>>>> = {
+  b2b: {
+    analiza: 2_500,
+    pismo: 5_000,
+    "analiza-kompleksowa": 10_000,
+    zapytanie: 25,
+    rozmowa: 200,
+    "przestrzen-gb-miesiac": 400,
+  },
+  // Konto prywatne (decyzja właściciela z 08.10.2026): rozmowa LEX za 25 kredytów jak zapytanie.
+  prywatne: {
+    analiza: 2_500,
+    pismo: 5_000,
+    "analiza-kompleksowa": 10_000,
+    zapytanie: 25,
+    rozmowa: 25,
+    "przestrzen-gb-miesiac": 400,
+  },
 };
 
-export function kredytyCzynnosci(czynnosc: Czynnosc): number {
-  return KREDYTY_CZYNNOSCI[czynnosc];
+export function kredytyCzynnosci(czynnosc: Czynnosc, konto: RodzajKonta = "b2b"): number {
+  return KREDYTY_CZYNNOSCI[konto][czynnosc];
 }
 
 export const ZAKRESY_ANALIZY = {

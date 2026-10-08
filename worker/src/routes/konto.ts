@@ -11,6 +11,7 @@ import { blad as bladDziennika, zapiszZdarzenie } from "../lib/dziennik";
 import { REPLY_TO_DEFAULT, wyslijPoczte } from "../lib/resend";
 import { templateZamowienieEksportu } from "../lib/email-templates";
 import { CENA_EKSPORTU_NETTO_GR, opisKwoty } from "../lib/produkty";
+import { kontoB2B } from "../lib/kredyty-b2b";
 
 /**
  * Zaplecze konta klienta: stan planu, przestrzeń na pliki (pliki, notatki, eksporty z bazy LEX,
@@ -408,7 +409,8 @@ async function zuzyj(request: Request, env: Env): Promise<Response> {
   try { trasa = String(((await request.json()) as { trasa?: unknown }).trasa ?? "").slice(0, 40); } catch { /* trasa opcjonalna */ }
   const teraz = Date.now();
   const { plan } = await planUzytkownika(env, u.id, teraz);
-  const wynik = await zuzyjZapytanie(env, u.id, plan, trasa || "nieznana", teraz);
+  const konto = (await kontoB2B(env, u.id)) ? "b2b" : "prywatne";
+  const wynik = await zuzyjZapytanie(env, u.id, plan, trasa || "nieznana", teraz, konto);
   if (!wynik) {
     return json({
       ok: false, kod: "limit_wyczerpany", odnowienieAt: plan.zapytanAiTydzien > 0 ? koniecTygodnia(teraz) : null,

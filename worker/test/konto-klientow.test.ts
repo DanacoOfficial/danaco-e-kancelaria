@@ -307,14 +307,25 @@ describe("Cennik B2B kredytowy", () => {
     expect(cenaKredytu("b2b-professional")).toBeGreaterThan(cenaKredytu("b2b-enterprise"));
   });
 
-  it("przelicznik: rozmowa kosztuje więcej niż omówienie wyników, analiza z pismem więcej niż sama analiza", () => {
+  it("przelicznik: na koncie B2B rozmowa kosztuje więcej niż omówienie wyników, na koncie prywatnym tyle samo (25)", () => {
     expect(kredytyCzynnosci("zapytanie")).toBe(25);
-    expect(kredytyCzynnosci("rozmowa")).toBeGreaterThan(kredytyCzynnosci("zapytanie"));
+    expect(kredytyCzynnosci("rozmowa", "b2b")).toBeGreaterThan(kredytyCzynnosci("zapytanie", "b2b"));
+    expect(kredytyCzynnosci("rozmowa", "prywatne")).toBe(25);
     expect(kredytyCzynnosci("pismo")).toBeGreaterThan(kredytyCzynnosci("analiza"));
     expect(kredytyCzynnosci("analiza-kompleksowa")).toBeGreaterThan(kredytyCzynnosci("pismo"));
-    expect(kosztZapytania("kredyty", "rozmowa-doprecyzowanie")).toBe(kredytyCzynnosci("rozmowa"));
-    expect(kosztZapytania("kredyty", "asystent")).toBe(kredytyCzynnosci("zapytanie"));
-    expect(kosztZapytania("zapytania", "rozmowa")).toBe(1);
+    expect(kosztZapytania("kredyty", "rozmowa-doprecyzowanie", "b2b")).toBe(kredytyCzynnosci("rozmowa", "b2b"));
+    expect(kosztZapytania("kredyty", "rozmowa")).toBe(25);
+    expect(kosztZapytania("kredyty", "asystent", "b2b")).toBe(kredytyCzynnosci("zapytanie"));
+    expect(kosztZapytania("zapytania", "rozmowa", "b2b")).toBe(1);
+  });
+
+  it("konto prywatne: rozmowa opłacana kredytami kosztuje 25 kredytów", async () => {
+    const s = swiat();
+    const { id, cookie } = await zalozKonto(s);
+    await kup(s, cookie, "kredyty-100");
+    const odp = await jsonPost(s, "/internal/lex-ai/zuzyj", { trasa: "rozmowa" }, { Cookie: cookie, "X-Worker-Secret": SEKRET_WORKERA });
+    expect((await odp.json() as { zrodlo: string }).zrodlo).toBe("kredyty");
+    expect(saldoKonta(s, id)).toBe(75);
   });
 
   it("zakup pakietu wymaga konta i nazwy firmy; opłacony dopisuje kredyty, panel pokazuje saldo bez przelicznika", async () => {

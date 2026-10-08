@@ -51,6 +51,10 @@ function coDalej(d: DanePotwierdzeniaProduktu): string {
 <p>Plan ${esc(p.nazwa)} jest aktywny na Twoim koncie. Przestrzeń na pliki i limit zapytań do wyszukiwarki AI bazy LEX widzisz w panelu konta: <a href="${ADRES_STREFY_KLIENTA}/panel" style="color:${BRAND_PRIMARY};">${ADRES_STREFY_KLIENTA}/panel</a>.</p>
 <p>Plan odnawia się ${p.okresMiesiecy === 12 ? "co rok" : "co miesiąc"}. Zrezygnujesz z niego w panelu konta w dowolnym momencie; plan działa wtedy do końca opłaconego okresu.</p>`;
   }
+  if (p.kredyty && p.grupa === "b2b") {
+    return `<p><strong>Co dalej</strong></p>
+<p>Kredyty zostały dopisane do Twojego konta. W sekcji „Konto B2B” panelu konta (<a href="${ADRES_STREFY_KLIENTA}/panel" style="color:${BRAND_PRIMARY};">${ADRES_STREFY_KLIENTA}/panel</a>) zlecasz analizy i pisma, widzisz saldo kredytów i generujesz klucz REST API.</p>`;
+  }
   if (p.kredyty) {
     return `<p><strong>Co dalej</strong></p>
 <p>Zakup został dopisany do Twojego konta. Saldo i zużycie zapytań do wyszukiwarki AI bazy LEX widzisz w panelu konta: <a href="${ADRES_STREFY_KLIENTA}/panel/plan" style="color:${BRAND_PRIMARY};">${ADRES_STREFY_KLIENTA}/panel/plan</a>.</p>`;
@@ -81,7 +85,7 @@ function coDalej(d: DanePotwierdzeniaProduktu): string {
 export function templatePotwierdzenieProduktu(email: string, d: DanePotwierdzeniaProduktu): { subject: string; html: string } {
   const kwota = kwotaZOkresem(d.kwotaGr, d.waluta, d.produkt);
   const swiadczenie = d.produkt.konto || d.produkt.kredyty
-    ? { tresc: "udostępnienia planu konta albo zakupionych zapytań wyszukiwarki AI", wykonanie: "wykorzystaniu zakupionych zapytań albo upływie okresu planu" }
+    ? { tresc: "udostępnienia planu konta albo zakupionych kredytów i zapytań AI", wykonanie: "wykorzystaniu zakupionych kredytów i zapytań albo upływie okresu planu" }
     : { tresc: "przygotowania i dostarczenia analizy", wykonanie: "udostępnieniu wyniku analizy" };
   const czas = d.zgodyAt
     ? new Date(d.zgodyAt).toLocaleString("pl-PL", { timeZone: "Europe/Warsaw" })

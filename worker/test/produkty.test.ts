@@ -13,7 +13,7 @@ afterEach(() => vi.unstubAllGlobals());
 // ─── Ceny i okresy (logika czysta) ──────────────────────────────────────
 
 describe("Katalog produktów: nazwy, zakresy i ceny ze strony", () => {
-  it("LexArena i VIP mają ceny ze strony, abonamenty B2B i Pakiet rodzinny nie mają ceny w kodzie", () => {
+  it("LexArena, VIP i pakiety B2B mają ceny ze strony, Pakiet rodzinny nie ma ceny w kodzie", () => {
     expect(PRODUKTY["lexarena-solo"].cenaGr).toBe(79_900);
     expect(PRODUKTY["lexarena-live"].cenaGr).toBe(149_900);
     expect(PRODUKTY["lexarena-premium"].cenaGr).toBe(249_900);
@@ -21,17 +21,19 @@ describe("Katalog produktów: nazwy, zakresy i ceny ze strony", () => {
     expect(PRODUKTY["lexarena-live"].cenaWczesnaGr).toBe(89_900);
     expect(PRODUKTY["lexarena-premium"].cenaWczesnaGr).toBe(149_900);
     expect(PRODUKTY["analiza-vip"].cenaGr).toBe(100_000);
-    for (const id of ["b2b-starter", "b2b-professional", "b2b-enterprise", "pakiet-rodzinny"]) {
-      expect(PRODUKTY[id].cenaGr).toBeNull();
+    expect(PRODUKTY["pakiet-rodzinny"].cenaGr).toBeNull();
+    for (const id of ["b2b-starter", "b2b-professional", "b2b-enterprise"]) {
+      expect(PRODUKTY[id].cenaNettoGr).toBeGreaterThan(0);
     }
   });
 
-  it("limity miesięczne abonamentów zgodne z opisem: 50, 500, bez limitu, bez limitu", () => {
-    expect(PRODUKTY["b2b-starter"].abonament?.limitMiesieczny).toBe(50);
-    expect(PRODUKTY["b2b-professional"].abonament?.limitMiesieczny).toBe(500);
-    expect(PRODUKTY["b2b-enterprise"].abonament?.limitMiesieczny).toBeNull();
+  it("Pakiet rodzinny jest abonamentem bez limitu i bez API; pakiety B2B nie są abonamentami", () => {
     expect(PRODUKTY["pakiet-rodzinny"].abonament?.limitMiesieczny).toBeNull();
     expect(PRODUKTY["pakiet-rodzinny"].abonament?.api).toBe(false);
+    for (const id of ["b2b-starter", "b2b-professional", "b2b-enterprise"]) {
+      expect(PRODUKTY[id]).toMatchObject({ rodzaj: "jednorazowy", grupa: "b2b" });
+      expect(PRODUKTY[id].abonament).toBeUndefined();
+    }
   });
 
   it("produkt() rozpoznaje tylko znane identyfikatory", () => {
@@ -76,9 +78,9 @@ describe("Katalog produktów: nazwy, zakresy i ceny ze strony", () => {
 describe("cenaProduktu: cena obowiązująca dla produktu i adresu", () => {
   it("abonament bez ceny w produkty_ceny nie jest do kupienia, z ceną dostaje walutę z tabeli", async () => {
     const db = bazaD1();
-    const starter = PRODUKTY["b2b-starter"];
+    const starter = PRODUKTY["pakiet-rodzinny"];
     expect(await cenaProduktu(db as never, starter)).toBeNull();
-    ustawCene(db, "b2b-starter", 4_900, "eur");
+    ustawCene(db, "pakiet-rodzinny", 4_900, "eur");
     expect(await cenaProduktu(db as never, starter)).toEqual({ kwotaGr: 4_900, bazaGr: 4_900, waluta: "eur", rabat: null });
   });
 
@@ -104,15 +106,15 @@ describe("cenaProduktu: cena obowiązująca dla produktu i adresu", () => {
 describe("POST /produkty/zamow", () => {
   it("bez wymaganych zgód: 400 brak_zgod, nic nie zapisano", async () => {
     const db = bazaD1();
-    ustawCene(db, "b2b-starter", 4_900);
-    const odp = await post("/produkty/zamow", { produkt: "b2b-starter", email: "a@example.com", zgody: { ...ZGODY, utrataOdstapienia: false }, dane: { firma: "Kancelaria Test" } }, db);
+    ustawCene(db, "pakiet-rodzinny", 4_900);
+    const odp = await post("/produkty/zamow", { produkt: "pakiet-rodzinny", email: "a@example.com", zgody: { ...ZGODY, utrataOdstapienia: false }, dane: { firma: "Kancelaria Test" } }, db);
     expect(odp.status).toBe(400);
     expect((await odp.json() as { kod: string }).kod).toBe("brak_zgod");
     expect(wiersz<{ n: number }>(db, "SELECT COUNT(*) AS n FROM zamowienia_produktow").n).toBe(0);
   });
 
   it("produkt bez ceny na stronie i w tabeli: 409 niedostepny", async () => {
-    const { odp, tresc } = await zamow(bazaD1(), "b2b-starter", "a@example.com", { firma: "Kancelaria Test" });
+    const { odp, tresc } = await zamow(bazaD1(), "pakiet-rodzinny", "a@example.com", { firma: "Kancelaria Test" });
     expect(odp.status).toBe(409);
     expect(tresc.kod).toBe("niedostepny");
   });
@@ -123,16 +125,22 @@ describe("POST /produkty/zamow", () => {
     expect((await post("/produkty/zamow", { produkt: "lexarena-solo", email: "zly", zgody: ZGODY }, db)).status).toBe(400);
   });
 
-  it("abonament B2B wymaga nazwy firmy i poprawnego NIP, zapisuje zamówienie w walucie z tabeli", async () => {
+  it("pakiet kredytów B2B wymaga konta, nazwy firmy i poprawnego NIP; kwota brutto z ceny netto w EUR", async () => {
     const db = bazaD1();
-    ustawCene(db, "b2b-starter", 4_900, "eur");
-    expect((await zamow(db, "b2b-starter", "a@example.com", {})).odp.status).toBe(400);
-    expect((await zamow(db, "b2b-starter", "a@example.com", { firma: "Kancelaria Test", nip: "123" })).odp.status).toBe(400);
-    const { odp, tresc } = await zamow(db, "b2b-starter", "A@Example.com", { firma: "Kancelaria Test", nip: "123-456-32-18" });
+    expect((await zamow(db, "b2b-starter", "a@example.com", { firma: "Kancelaria Test" })).odp.status).toBe(401);
+    db.surowa.prepare("INSERT INTO users (id, email, email_verified_at, terms_accepted_at, created_at) VALUES ('u-b2b', 'a@example.com', 1, 1, 1)").run();
+    const { cookie } = await ciasteczko(db, "a@example.com");
+    const zamowB2B = async (dane: Record<string, unknown>) => {
+      const odp = await post("/produkty/zamow", { produkt: "b2b-starter", email: "inny@example.com", zgody: ZGODY, dane }, db, { Cookie: cookie });
+      return { odp, tresc: await odp.json() as Record<string, unknown> };
+    };
+    expect((await zamowB2B({})).odp.status).toBe(400);
+    expect((await zamowB2B({ firma: "Kancelaria Test", nip: "123" })).odp.status).toBe(400);
+    const { odp, tresc } = await zamowB2B({ firma: "Kancelaria Test", nip: "123-456-32-18" });
     expect(odp.status).toBe(200);
-    expect(tresc).toMatchObject({ kwotaGr: 4_900, waluta: "eur", rabat: null });
+    expect(tresc).toMatchObject({ kwotaGr: 36_900, waluta: "eur", rabat: null });
     const z = wiersz<Record<string, unknown>>(db, "SELECT * FROM zamowienia_produktow WHERE id = ?", tresc.zamowienieId);
-    expect(z).toMatchObject({ produkt_id: "b2b-starter", rodzaj: "abonament", email: "a@example.com", status: "oczekuje", waluta: "eur", kwota_gr: 4_900 });
+    expect(z).toMatchObject({ produkt_id: "b2b-starter", rodzaj: "jednorazowy", email: "a@example.com", user_id: "u-b2b", status: "oczekuje", waluta: "eur", kwota_gr: 36_900 });
     expect(JSON.parse(z.dane as string)).toEqual({ firma: "Kancelaria Test", nip: "1234563218" });
     expect(JSON.parse(z.zgody as string)).toMatchObject({ regulamin: true, utrataOdstapienia: true, zadanieSwiadczenia: true });
     expect(z.zgody_wersja).toBe(ZGODY.wersja);
@@ -148,12 +156,12 @@ describe("POST /produkty/zamow", () => {
 
   it("konto z aktywnym abonamentem nie kupuje drugiego: 409 ma_abonament", async () => {
     const db = bazaD1();
-    ustawCene(db, "b2b-starter", 4_900);
+    ustawCene(db, "pakiet-rodzinny", 4_900);
     db.surowa.prepare(
       `INSERT INTO abonamenty (id, zamowienie_id, email, produkt_id, status, plan_analizy, okres_od, created_at, updated_at)
        VALUES ('a1', 'z1', 'a@example.com', 'b2b-starter', 'aktywny', 'pro', ?, ?, ?)`,
     ).run(Date.now(), Date.now(), Date.now());
-    const { odp, tresc } = await zamow(db, "b2b-starter", "a@example.com", { firma: "Kancelaria Test" });
+    const { odp, tresc } = await zamow(db, "pakiet-rodzinny", "a@example.com", { firma: "Kancelaria Test" });
     expect(odp.status).toBe(409);
     expect(tresc.kod).toBe("ma_abonament");
   });
@@ -209,20 +217,20 @@ describe("Dane sesji płatności i stan zamówienia", () => {
 
   it("GET /produkty/zamowienie/:id wymaga tokenu; GET /oferta/produkty pokazuje dostępność", async () => {
     const db = bazaD1();
-    ustawCene(db, "b2b-starter", 4_900);
+    ustawCene(db, "pakiet-rodzinny", 4_900);
     const { tresc } = await zamow(db, "lexarena-solo");
     expect((await wywolaj(`/produkty/zamowienie/${tresc.zamowienieId}?token=zly`, {}, db)).status).toBe(404);
     expect(await (await wywolaj(`/produkty/zamowienie/${tresc.zamowienieId}?token=${tresc.token}`, {}, db)).json()).toMatchObject({ status: "oczekuje" });
     const oferta = await (await wywolaj("/oferta/produkty", {}, db)).json() as { produkty: Array<{ id: string; dostepny: boolean; kwotaGr: number | null }> };
     const dostepny = Object.fromEntries(oferta.produkty.map((p) => [p.id, p.dostepny]));
-    expect(dostepny).toMatchObject({ "b2b-starter": true, "b2b-professional": false, "lexarena-solo": true, "analiza-vip": true });
+    expect(dostepny).toMatchObject({ "pakiet-rodzinny": true, "b2b-professional": true, "lexarena-solo": true, "analiza-vip": true });
   });
 });
 
 // ─── Webhook: zakup ─────────────────────────────────────────────────────
 
 describe("Webhook Stripe: opłacone zamówienie abonamentu", () => {
-  async function przygotuj(produktId = "b2b-starter", grosze = 4_900) {
+  async function przygotuj(produktId = "pakiet-rodzinny", grosze = 4_900) {
     const db = bazaD1();
     ustawCene(db, produktId, grosze, "eur");
     const { tresc } = await zamow(db, produktId, "kancelaria@example.com", { firma: "Kancelaria Test" });
@@ -232,39 +240,35 @@ describe("Webhook Stripe: opłacone zamówienie abonamentu", () => {
   it("aktywuje abonament z limitem planu, zakłada konto i wysyła potwierdzenie, powiadomienie obsługi i weryfikację konta", async () => {
     const { db, id } = await przygotuj();
     atrapaFetch();
-    const odp = await webhook(sesja(id, "b2b-starter"), db);
+    const odp = await webhook(sesja(id, "pakiet-rodzinny"), db);
     expect(odp.status).toBe(200);
     expect(wiersz(db, "SELECT status, platnosc, stripe_subscription_id, stripe_customer_id FROM zamowienia_produktow WHERE id = ?", id))
       .toMatchObject({ status: "oplacone", platnosc: "oplacona", stripe_subscription_id: "sub_1", stripe_customer_id: "cus_1" });
     expect(wiersz(db, "SELECT status, limit_miesieczny, plan_analizy, produkt_id, stripe_subscription_id FROM abonamenty WHERE zamowienie_id = ?", id))
-      .toMatchObject({ status: "aktywny", limit_miesieczny: 50, plan_analizy: "pro", produkt_id: "b2b-starter", stripe_subscription_id: "sub_1" });
+      .toMatchObject({ status: "aktywny", limit_miesieczny: null, plan_analizy: "basic", produkt_id: "pakiet-rodzinny", stripe_subscription_id: "sub_1" });
     expect(wiersz<{ n: number }>(db, "SELECT COUNT(*) AS n FROM users WHERE email = 'kancelaria@example.com'").n).toBe(1);
     expect(rodzajePoczty(db).sort()).toEqual(["signup-verify", "zamowienie-produktu", "zamowienie-produktu-operator"]);
     expect(wiersz(db, "SELECT typ, sprawa_id FROM stripe_zdarzenia")).toMatchObject({ typ: "checkout.session.completed", sprawa_id: id });
   });
 
-  it("potwierdzenie dla klienta zawiera zakres ze strony i oświadczenia z art. 38 pkt 13, mail obsługi — czynności ręczne", async () => {
-    const { db, id } = await przygotuj("b2b-enterprise", 19_900);
+  it("potwierdzenie dla klienta zawiera zakres ze strony i oświadczenia z art. 38 pkt 13; obsługa dostaje powiadomienie", async () => {
+    const { db, id } = await przygotuj("pakiet-rodzinny", 19_900);
     const wywolania = atrapaFetch();
-    await webhook(sesja(id, "b2b-enterprise", { amount_total: 19_900 }), db);
+    await webhook(sesja(id, "pakiet-rodzinny", { amount_total: 19_900 }), db);
     const maile = wywolania.filter((w) => w.adres.startsWith("https://api.resend.com/")).map((w) => JSON.parse(w.cialo) as { to: string[]; subject: string; html: string });
     const klient = maile.find((m) => m.to[0] === "kancelaria@example.com" && m.subject.startsWith("Potwierdzenie zamówienia"))!;
-    expect(klient.html).toContain("Nielimitowane analizy");
-    expect(klient.html).toContain("Umowa NDA");
+    expect(klient.html).toContain("Nieograniczona liczba spraw w miesiącu");
     expect(klient.html).toContain("żądanie rozpoczęcia świadczenia");
     expect(klient.html).toContain("prawo odstąpienia od umowy wygasa");
     const obsluga = maile.find((m) => m.to[0] === "support@e-kancelaria.app")!;
-    expect(obsluga.subject).toContain("Enterprise");
-    expect(obsluga.html).toContain("Własny model (fine-tuning)");
-    expect(obsluga.html).toContain("On-premise opcja");
-    expect(wiersz(db, "SELECT obsluga_status, obsluga_termin_do FROM zamowienia_produktow WHERE id = ?", id)).toMatchObject({ obsluga_status: "nowe", obsluga_termin_do: null });
+    expect(obsluga.subject).toContain("Pakiet rodzinny");
     expect(wiersz<{ limit_miesieczny: number | null }>(db, "SELECT limit_miesieczny FROM abonamenty").limit_miesieczny).toBeNull();
   });
 
   it("powtórzona dostawa tego samego zdarzenia nie tworzy drugiego abonamentu ani drugiej poczty", async () => {
     const { db, id } = await przygotuj();
     atrapaFetch();
-    const zd = sesja(id, "b2b-starter");
+    const zd = sesja(id, "pakiet-rodzinny");
     await webhook(zd, db);
     const poczta = rodzajePoczty(db).length;
     expect((await webhook(zd, db)).status).toBe(200);
@@ -275,8 +279,8 @@ describe("Webhook Stripe: opłacone zamówienie abonamentu", () => {
   it("druga sesja tego samego zamówienia: alert obsługi, brak drugiego abonamentu", async () => {
     const { db, id } = await przygotuj();
     atrapaFetch();
-    await webhook(sesja(id, "b2b-starter"), db);
-    await webhook(sesja(id, "b2b-starter", { id: "cs_test_druga", subscription: "sub_2" }), db);
+    await webhook(sesja(id, "pakiet-rodzinny"), db);
+    await webhook(sesja(id, "pakiet-rodzinny", { id: "cs_test_druga", subscription: "sub_2" }), db);
     expect(wiersz<{ n: number }>(db, "SELECT COUNT(*) AS n FROM abonamenty").n).toBe(1);
     expect(wiersz<{ n: number }>(db, "SELECT COUNT(*) AS n FROM poczta_dziennik WHERE rodzaj = 'alert-operatora'").n).toBe(1);
   });
@@ -284,8 +288,8 @@ describe("Webhook Stripe: opłacone zamówienie abonamentu", () => {
   it("kwota albo waluta niezgodna z zamówieniem: alert, abonament nieuruchomiony", async () => {
     const { db, id } = await przygotuj();
     atrapaFetch();
-    await webhook(sesja(id, "b2b-starter", { amount_total: 100 }), db);
-    await webhook(sesja(id, "b2b-starter", { currency: "pln" }), db);
+    await webhook(sesja(id, "pakiet-rodzinny", { amount_total: 100 }), db);
+    await webhook(sesja(id, "pakiet-rodzinny", { currency: "pln" }), db);
     expect(wiersz<{ n: number }>(db, "SELECT COUNT(*) AS n FROM abonamenty").n).toBe(0);
     expect(wiersz<{ status: string }>(db, "SELECT status FROM zamowienia_produktow WHERE id = ?", id).status).toBe("oczekuje");
     expect(rodzajePoczty(db)).toEqual(["alert-operatora", "alert-operatora"]);
@@ -294,12 +298,12 @@ describe("Webhook Stripe: opłacone zamówienie abonamentu", () => {
   it("płatność z opóźnionym rozliczeniem: dostęp dopiero po async_payment_succeeded", async () => {
     const { db, id } = await przygotuj();
     atrapaFetch();
-    await webhook(sesja(id, "b2b-starter", { payment_status: "unpaid" }), db);
+    await webhook(sesja(id, "pakiet-rodzinny", { payment_status: "unpaid" }), db);
     expect(wiersz<{ n: number }>(db, "SELECT COUNT(*) AS n FROM abonamenty").n).toBe(0);
     expect(wiersz(db, "SELECT status, platnosc FROM zamowienia_produktow WHERE id = ?", id)).toMatchObject({ status: "oczekuje", platnosc: "oczekuje" });
     await webhook(zdarzenie("checkout.session.async_payment_succeeded", {
       id: `cs_test_${id.slice(0, 8)}`, payment_status: "paid", customer: "cus_1", subscription: "sub_1", amount_total: 4_900, currency: "eur",
-      metadata: { zamowienieId: id, produktId: "b2b-starter" },
+      metadata: { zamowienieId: id, produktId: "pakiet-rodzinny" },
     }), db);
     expect(wiersz<{ status: string }>(db, "SELECT status FROM abonamenty").status).toBe("aktywny");
   });
@@ -307,10 +311,10 @@ describe("Webhook Stripe: opłacone zamówienie abonamentu", () => {
   it("nieudana płatność odroczona oznacza zamówienie jako nieudane, a ponowna sesja je opłaca", async () => {
     const { db, id } = await przygotuj();
     atrapaFetch();
-    await webhook(sesja(id, "b2b-starter", { payment_status: "unpaid" }), db);
+    await webhook(sesja(id, "pakiet-rodzinny", { payment_status: "unpaid" }), db);
     await webhook(zdarzenie("checkout.session.async_payment_failed", { id: `cs_test_${id.slice(0, 8)}`, metadata: { zamowienieId: id } }), db);
     expect(wiersz(db, "SELECT status, platnosc FROM zamowienia_produktow WHERE id = ?", id)).toMatchObject({ status: "nieudane", platnosc: "nieudana" });
-    await webhook(sesja(id, "b2b-starter", { id: "cs_test_ponowna", subscription: "sub_2" }), db);
+    await webhook(sesja(id, "pakiet-rodzinny", { id: "cs_test_ponowna", subscription: "sub_2" }), db);
     expect(wiersz(db, "SELECT status, stripe_session_id FROM zamowienia_produktow WHERE id = ?", id)).toMatchObject({ status: "oplacone", stripe_session_id: "cs_test_ponowna" });
     expect(wiersz<{ n: number }>(db, "SELECT COUNT(*) AS n FROM abonamenty").n).toBe(1);
   });
@@ -393,10 +397,10 @@ describe("Webhook Stripe: LexArena i analiza VIP", () => {
 describe("Webhook Stripe: faktury i subskrypcje abonamentu", () => {
   async function aktywny() {
     const db = bazaD1();
-    ustawCene(db, "b2b-starter", 4_900, "eur");
-    const { tresc } = await zamow(db, "b2b-starter", "kancelaria@example.com", { firma: "Kancelaria Test" });
+    ustawCene(db, "pakiet-rodzinny", 4_900, "eur");
+    const { tresc } = await zamow(db, "pakiet-rodzinny", "kancelaria@example.com", { firma: "Kancelaria Test" });
     atrapaFetch();
-    await webhook(sesja(tresc.zamowienieId as string, "b2b-starter", { payment_intent: null }), db);
+    await webhook(sesja(tresc.zamowienieId as string, "pakiet-rodzinny", { payment_intent: null }), db);
     db.surowa.prepare("DELETE FROM poczta_dziennik").run();
     return { db, id: tresc.zamowienieId as string };
   }
@@ -517,8 +521,8 @@ describe("Webhook Stripe: faktury i subskrypcje abonamentu", () => {
 
   it("faktura pierwszej płatności dostarczona przed sesją Checkout jest zapisana, a późniejszy zwrot trafia do zamówienia", async () => {
     const db = bazaD1();
-    ustawCene(db, "b2b-starter", 4_900, "eur");
-    const { tresc } = await zamow(db, "b2b-starter", "kancelaria@example.com", { firma: "Kancelaria Test" });
+    ustawCene(db, "pakiet-rodzinny", 4_900, "eur");
+    const { tresc } = await zamow(db, "pakiet-rodzinny", "kancelaria@example.com", { firma: "Kancelaria Test" });
     const id = tresc.zamowienieId as string;
     atrapaFetch();
     await webhook(zdarzenie("invoice.paid", {
@@ -526,7 +530,7 @@ describe("Webhook Stripe: faktury i subskrypcje abonamentu", () => {
       subscription_details: { metadata: { zamowienieId: id, serwis: "e-kancelaria" } },
     }), db);
     expect(wiersz(db, "SELECT faktura_id, zamowienie_id, abonament_id FROM abonamenty_platnosci")).toEqual({ faktura_id: "in_pierwsza", zamowienie_id: id, abonament_id: null });
-    await webhook(sesja(id, "b2b-starter"), db);
+    await webhook(sesja(id, "pakiet-rodzinny"), db);
     db.surowa.prepare("DELETE FROM poczta_dziennik").run();
     await webhook(zdarzenie("charge.refunded", { id: "ch_p", payment_intent: "pi_pierwsza", invoice: "in_pierwsza", amount: 4_900, amount_refunded: 4_900, refunded: true }), db);
     expect(rodzajePoczty(db)).toEqual(["abonament-zakonczony", "alert-operatora"]);
@@ -587,7 +591,7 @@ describe("Webhook Stripe: faktury i subskrypcje abonamentu", () => {
 // ─── Dostęp w ramach abonamentu ─────────────────────────────────────────
 
 describe("Abonament: stan, analizy w ramach limitu, klucze API, rezygnacja", () => {
-  async function abonent(produktId = "b2b-starter", grosze = 4_900, nadpisz: Record<string, unknown> = {}) {
+  async function abonent(produktId = "pakiet-rodzinny", grosze = 4_900, nadpisz: Record<string, unknown> = {}) {
     const db = bazaD1();
     ustawCene(db, produktId, grosze, "eur");
     const { tresc } = await zamow(db, produktId, "kancelaria@example.com", { firma: "Kancelaria Test" });
@@ -606,8 +610,8 @@ describe("Abonament: stan, analizy w ramach limitu, klucze API, rezygnacja", () 
     const { db, cookie } = await abonent();
     expect((await wywolaj("/abonament", {}, db)).status).toBe(401);
     const d = await (await wywolaj("/abonament", zCookie(cookie), db)).json() as { abonament: Record<string, unknown> };
-    expect(d.abonament).toMatchObject({ status: "aktywny", dostep: true, limit: 50, uzyte: 0, pozostalo: 50, klucze: [] });
-    expect(d.abonament.produkt).toMatchObject({ id: "b2b-starter", nazwa: "Starter", api: true });
+    expect(d.abonament).toMatchObject({ status: "aktywny", dostep: true, limit: null, uzyte: 0, pozostalo: null, klucze: [] });
+    expect(d.abonament.produkt).toMatchObject({ id: "pakiet-rodzinny", nazwa: "Pakiet rodzinny", api: false });
   });
 
   it("konto bez abonamentu: abonament null", async () => {
@@ -616,7 +620,7 @@ describe("Abonament: stan, analizy w ramach limitu, klucze API, rezygnacja", () 
     atrapaFetch();
     await webhook(sesja(tresc.zamowienieId as string, "lexarena-solo", { subscription: null, amount_total: 79_900, currency: "pln" }), db);
     const { cookie } = await ciasteczko(db, "ola@example.com");
-    expect(await (await wywolaj("/abonament", zCookie(cookie), db)).json()).toEqual({ abonament: null });
+    expect(await (await wywolaj("/abonament", zCookie(cookie), db)).json()).toEqual({ abonament: null, b2b: null });
   });
 
   it("nowa analiza: sprawa paid w pakiecie planu bez płatności za sprawę, zlecenie do mostu, zużycie rośnie", async () => {
@@ -624,13 +628,13 @@ describe("Abonament: stan, analizy w ramach limitu, klucze API, rezygnacja", () 
     const wywolania = atrapaFetch();
     const odp = await wywolaj("/abonament/analiza", zCookie(cookie, dane), db);
     expect(odp.status).toBe(200);
-    const w = await odp.json() as { caseId: string; pozostalo: number };
-    expect(w.pozostalo).toBe(49);
+    const w = await odp.json() as { caseId: string; pozostalo: number | null };
+    expect(w.pozostalo).toBeNull();
     expect(wiersz(db, "SELECT status, plan, platnosc, abonament_id, category, subtype FROM cases WHERE id = ?", w.caseId))
-      .toMatchObject({ status: "analyzing", plan: "pro", platnosc: "abonament", category: "windykacja", subtype: "nakaz-zaplaty" });
+      .toMatchObject({ status: "analyzing", plan: "basic", platnosc: "abonament", category: "windykacja", subtype: "nakaz-zaplaty" });
     const zlecenie = wywolania.filter((x) => x.adres === "https://most.test/silnik/zlec");
     expect(zlecenie).toHaveLength(1);
-    expect(JSON.parse(zlecenie[0].cialo)).toMatchObject({ sprawa_id: w.caseId, plan: "pro", odpowiedzi: { opis: dane.opis } });
+    expect(JSON.parse(zlecenie[0].cialo)).toMatchObject({ sprawa_id: w.caseId, plan: "basic", odpowiedzi: { opis: dane.opis } });
   });
 
   it("limit miesięczny: po wyczerpaniu 429 limit_wyczerpany, nowy okres zaczyna się od zera", async () => {
@@ -693,30 +697,6 @@ describe("Abonament: stan, analizy w ramach limitu, klucze API, rezygnacja", () 
     expect((await wywolaj("/abonament/analiza", zCookie(cookie, dane), db)).status).toBe(403);
   });
 
-  it("klucz API: tworzony raz (jawna wartość tylko w odpowiedzi), w bazie sam skrót, działa jako Bearer, po unieważnieniu 401", async () => {
-    const { db, cookie } = await abonent();
-    atrapaFetch();
-    const nowy = await (await wywolaj("/abonament/klucz", zCookie(cookie, { nazwa: "integracja" }), db)).json() as { id: string; klucz: string; prefiks: string };
-    expect(nowy.klucz).toMatch(WZORZEC_KLUCZA_API);
-    expect(JSON.stringify(wiersze(db, "SELECT * FROM abonamenty_klucze"))).not.toContain(nowy.klucz);
-    const bearer = { Authorization: `Bearer ${nowy.klucz}`, "Content-Type": "application/json" };
-
-    const limity = await (await wywolaj("/v1/limity", { headers: bearer }, db)).json();
-    expect(limity).toMatchObject({ produkt: "Starter", limit: 50, uzyte: 0 });
-    const utworzona = await wywolaj("/v1/analizy", { method: "POST", headers: bearer, body: JSON.stringify(dane) }, db);
-    expect(utworzona.status).toBe(200);
-    const { caseId } = await utworzona.json() as { caseId: string };
-    expect(await (await wywolaj(`/v1/analizy/${caseId}`, { headers: bearer }, db)).json()).toMatchObject({ caseId, status: "analyzing" });
-    expect((await (await wywolaj("/v1/analizy", { headers: bearer }, db)).json() as { analizy: unknown[] }).analizy).toHaveLength(1);
-
-    const lista = await (await wywolaj("/abonament", zCookie(cookie), db)).json() as { abonament: { klucze: Array<{ prefiks: string; uzyto_at: number | null }> } };
-    expect(lista.abonament.klucze[0].prefiks).toBe(nowy.prefiks);
-    expect(lista.abonament.klucze[0].uzyto_at).not.toBeNull();
-
-    expect((await wywolaj("/abonament/klucz/uniewaznij", zCookie(cookie, { id: nowy.id }), db)).status).toBe(200);
-    expect((await wywolaj("/v1/limity", { headers: bearer }, db)).status).toBe(401);
-  });
-
   it("wynik analizy: widoczny tylko dla abonamentu, który ją założył; klucz spoza wzorca i obcy są odrzucane", async () => {
     const { db, cookie } = await abonent();
     atrapaFetch();
@@ -737,12 +717,6 @@ describe("Abonament: stan, analizy w ramach limitu, klucze API, rezygnacja", () 
     const odp = await wywolaj("/abonament/klucz", zCookie(cookie, {}), db);
     expect(odp.status).toBe(403);
     expect((await odp.json() as { kod: string }).kod).toBe("bez_api");
-  });
-
-  it("limit pięciu aktywnych kluczy", async () => {
-    const { db, cookie } = await abonent();
-    for (let i = 0; i < 5; i++) expect((await wywolaj("/abonament/klucz", zCookie(cookie, {}), db)).status).toBe(200);
-    expect((await wywolaj("/abonament/klucz", zCookie(cookie, {}), db)).status).toBe(409);
   });
 
   it("rezygnacja i dane subskrypcji tylko z sesją i sekretem Workera; zapis raz, z datą końca okresu", async () => {

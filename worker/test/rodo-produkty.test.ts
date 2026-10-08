@@ -6,10 +6,10 @@ afterEach(() => vi.unstubAllGlobals());
 
 async function konto() {
   const db = bazaD1();
-  ustawCene(db, "b2b-starter", 4_900, "eur");
+  ustawCene(db, "pakiet-rodzinny", 4_900, "eur");
   atrapaFetch();
-  const ab = await zamow(db, "b2b-starter", "kancelaria@example.com", { firma: "Kancelaria Test", nip: "1234563218" });
-  await webhook(sesja(ab.tresc.zamowienieId as string, "b2b-starter"), db);
+  const ab = await zamow(db, "pakiet-rodzinny", "kancelaria@example.com", { firma: "Kancelaria Test", nip: "1234563218" });
+  await webhook(sesja(ab.tresc.zamowienieId as string, "pakiet-rodzinny"), db);
   const lex = await zamow(db, "lexarena-solo", "kancelaria@example.com");
   await webhook(sesja(lex.tresc.zamowienieId as string, "lexarena-solo", { id: "cs_test_lex", subscription: null, amount_total: 79_900, currency: "pln" }), db);
   const dostep = wiersz<{ id: string }>(db, "SELECT id FROM lexarena_dostepy");
@@ -28,7 +28,7 @@ describe("RODO: eksport i usunięcie danych produktów", () => {
   it("eksport zawiera zamówienia, abonament i sesje LexArena konta", async () => {
     const { db, cookie } = await konto();
     const dane = JSON.parse(await (await zadaj(db, cookie, "/users/me/eksport")).text()) as { produkty: { zamowienia: Array<{ produkt_id: string; dane: string }>; abonamenty: unknown[]; lexarena: Array<{ brief: string }> } };
-    expect(dane.produkty.zamowienia.map((z) => z.produkt_id).sort()).toEqual(["b2b-starter", "lexarena-solo"]);
+    expect(dane.produkty.zamowienia.map((z) => z.produkt_id).sort()).toEqual(["lexarena-solo", "pakiet-rodzinny"]);
     expect(dane.produkty.abonamenty).toHaveLength(1);
     expect(dane.produkty.lexarena).toEqual([expect.objectContaining({ brief: "opis sprawy klienta" })]);
     expect(JSON.stringify(dane)).not.toContain("access_token");

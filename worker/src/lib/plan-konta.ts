@@ -1,5 +1,6 @@
 import type { Env } from "../index";
 import { abonamentMaDostep, KARENCJA_ZALEGLOSCI_MS, produkt, PRZESTRZEN_BEZPLATNA_B, sqlRodziny } from "./produkty";
+import { czynnoscZapytania, kredytyCzynnosci } from "./przelicznik";
 
 /**
  * Plan konta klienta (bezpłatne, Podstawowe, Premium, Kancelaria): przestrzeń na pliki i tygodniowy
@@ -9,17 +10,11 @@ import { abonamentMaDostep, KARENCJA_ZALEGLOSCI_MS, produkt, PRZESTRZEN_BEZPLATN
 
 const DOBA_MS = 24 * 60 * 60 * 1000;
 
-/**
- * Przelicznik kredytów na zapytanie. Wartość jest wyłącznie po stronie serwera: nie trafia do odpowiedzi
- * API, kodu klienta ani treści strony (decyzja właściciela z 08.10.2026).
- */
-const KREDYTOW_NA_ZAPYTANIE = 25;
-
 export type SaldoKredytow = "kredyty" | "zapytania";
 
-/** Koszt jednego zapytania AI w jednostkach danego salda. */
-export function kosztZapytania(saldo: SaldoKredytow): number {
-  return saldo === "kredyty" ? KREDYTOW_NA_ZAPYTANIE : 1;
+/** Koszt jednego zapytania AI w jednostkach salda: kredyty według przelicznika i trasy, zapytanie jednorazowe po 1. */
+export function kosztZapytania(saldo: SaldoKredytow, trasa?: string | null): number {
+  return saldo === "kredyty" ? kredytyCzynnosci(czynnoscZapytania(trasa)) : 1;
 }
 
 export interface PlanKonta {
@@ -196,7 +191,7 @@ export async function zuzyjZapytanie(
     if ((w.meta?.changes ?? 0) > 0) return { id, zrodlo: "limit" };
   }
   for (const rodzaj of ["zapytania", "kredyty"] as const) {
-    const koszt = kosztZapytania(rodzaj);
+    const koszt = kosztZapytania(rodzaj, trasa);
     const w = await env.DB.prepare(
       `INSERT INTO kredyty_ruchy (id, user_id, saldo, zmiana, powod, zapytanie_id, created_at)
        SELECT ?, ?, ?, ?, 'zapytanie', ?, ?
@@ -220,10 +215,12 @@ export async function zwrocZapytanie(env: Env, userId: string, id: string, teraz
   ).bind(teraz, id, userId, teraz - 60 * 60 * 1000).first<{ zrodlo: ZrodloZapytania }>();
   if (!z) return false;
   if (z.zrodlo !== "limit") {
+    // Zwrot w wysokości faktycznego obciążenia, nawet jeśli przelicznik zmienił się od zapytania.
     await env.DB.prepare(
       `INSERT INTO kredyty_ruchy (id, user_id, saldo, zmiana, powod, zapytanie_id, created_at)
-       VALUES (?, ?, ?, ?, 'zwrot_zapytania', ?, ?)`,
-    ).bind(crypto.randomUUID(), userId, z.zrodlo, kosztZapytania(z.zrodlo), id, teraz).run();
+       SELECT ?, user_id, saldo, -zmiana, 'zwrot_zapytania', zapytanie_id, ?
+       FROM kredyty_ruchy WHERE zapytanie_id = ? AND user_id = ? AND powod = 'zapytanie' LIMIT 1`,
+    ).bind(crypto.randomUUID(), teraz, id, userId).run();
   }
   return true;
 }

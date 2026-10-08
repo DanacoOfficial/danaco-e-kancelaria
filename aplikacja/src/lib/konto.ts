@@ -52,6 +52,14 @@ export interface AnalizaWPrzestrzeni {
   created_at: number;
 }
 
+const STATUSY_BLOKUJACE_ZAKUP = ["aktywny", "zalegly", "rezygnacja", "wstrzymany"]; // Worker: STATUSY_TRWAJACE
+
+/** Plan bez dostępu (np. wstrzymany), przy którym Worker odmawia zakupu nowego planu. */
+export function planBlokujacyZakup(stan: Pick<StanKonta, "plan">): NonNullable<StanKonta["plan"]["abonament"]> | null {
+  const ab = stan.plan.abonament;
+  return ab && !ab.dostep && STATUSY_BLOKUJACE_ZAKUP.includes(ab.status) ? ab : null;
+}
+
 /** Cena eksportu danych konta z serwera w groszach netto (Regulamin § 8d ust. 11; Worker: lib/produkty.ts). */
 export const CENA_EKSPORTU_NETTO_GR = 49_900;
 

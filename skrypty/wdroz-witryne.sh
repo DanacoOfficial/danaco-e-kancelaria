@@ -64,7 +64,7 @@ kontrola() {  # $1 = adres bazowy; zwraca 1 przy pierwszym kodzie innym niż 200
 
 pole() { sed -n "s/^$2=//p" "$1/WYDANIE" 2>/dev/null | head -1; }
 
-# Punkt przywracania dnia (punkty-przywracania.sh: kopia bazowa i przyrosty); jego błąd nie cofa wydania.
+# Punkt przywracania wydania (punkty-przywracania.sh: kopia bazowa i przyrosty); jego błąd nie cofa wydania.
 punkt_przywracania() {
   "$(dirname "$(readlink -f "$0")")/punkty-przywracania.sh" utworz --zrodlo wdroz-witryne --opis "$1" \
     || echo "   uwaga: punkt przywracania nie powstał (produkcja bez zmian); ręcznie: punkty-przywracania.sh utworz"

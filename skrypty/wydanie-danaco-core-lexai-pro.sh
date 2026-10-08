@@ -39,7 +39,7 @@ wydanie_srodowiska() { [ -L "$(link "$1")" ] && basename "$(readlink -f "$(link 
 
 stan() { curl -s --max-time 10 "http://127.0.0.1:${PORT[$1]}/stan"; }
 
-# Punkt przywracania dnia (punkty-przywracania.sh: kopia bazowa i przyrosty); jego błąd nie cofa wydania.
+# Punkt przywracania wydania (punkty-przywracania.sh: kopia bazowa i przyrosty); jego błąd nie cofa wydania.
 punkt_przywracania() {
   "$(dirname "$(readlink -f "$0")")/punkty-przywracania.sh" utworz --zrodlo wydanie-danaco-core-lexai-pro --opis "$1" \
     || echo "   uwaga: punkt przywracania nie powstał (produkcja bez zmian); ręcznie: punkty-przywracania.sh utworz"

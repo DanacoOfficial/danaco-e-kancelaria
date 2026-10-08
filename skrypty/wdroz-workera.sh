@@ -19,7 +19,7 @@ CF='set -a; . ~/.sekrety/cloudflare.env; set +a; export CLOUDFLARE_API_TOKEN=$DA
 
 blad() { printf 'BŁĄD: %s\n' "$1" >&2; exit "${2:-2}"; }
 
-# Punkt przywracania dnia z wersją Workera (punkty-przywracania.sh); jego błąd nie cofa wdrożenia.
+# Punkt przywracania wydania z wersją Workera (punkty-przywracania.sh); jego błąd nie cofa wdrożenia.
 punkt_przywracania() {
   "$(dirname "$(readlink -f "$0")")/punkty-przywracania.sh" utworz --zrodlo wdroz-workera "$@" \
     || echo "   uwaga: punkt przywracania nie powstał (Worker bez zmian); ręcznie: punkty-przywracania.sh utworz"

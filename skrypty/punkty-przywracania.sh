@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
-# Punkty przywracania wydań e-kancelaria.app: jedna kopia bazowa i przyrosty (twarde dowiązania), jeden punkt na dzień wydania.
+# Punkty przywracania wydań e-kancelaria.app: jedna kopia bazowa i przyrosty (twarde dowiązania), jeden punkt na wydanie.
 #
-#   punkty-przywracania.sh utworz [opcje]          punkt z obecnego stanu produkcji (domyślnie id = dzisiejsza data UTC;
-#                                                  istniejący punkt tego dnia jest aktualizowany), potem przytnij
+#   punkty-przywracania.sh utworz [opcje]          punkt z obecnego stanu produkcji (domyślnie id = data i godzina UTC
+#                                                  RRRR-MM-DD-GGMMSS; podane istniejące id jest aktualizowane), potem przytnij
 #   punkty-przywracania.sh lista                   punkty: stan, wydania, Worker, przyrost na dysku
 #   punkty-przywracania.sh przywroc ID [--wykonaj] [--tylko aplikacja|silnik|worker] [--z-workerem] [--do KATALOG]
 #                                                  bez --wykonaj tylko podgląd; --do KATALOG = pełna kopia punktu
 #                                                  do KATALOG/ID bez dotykania produkcji
-#   punkty-przywracania.sh przytnij [--zostaw N]   usuwa punkty starsze niż N najnowszych (bez kosza, patrz usun_drzewo); N >= 50
+#   punkty-przywracania.sh przytnij [--zostaw N]   usuwa punkty starsze niż N najnowszych (bez kosza, patrz usun_drzewo); N >= 90
 #
 # Opcje utworz: --id RRRR-MM-DD[-etykieta]  --opis TEKST  --zrodlo NAZWA  --stan-z CZAS_ISO
 #   --aplikacja KATALOG  --silnik-produkcja KATALOG|brak  --silnik-przedsionek KATALOG|brak
@@ -27,7 +27,7 @@ SRODOWISKA=$KORZEN/environments
 SKRYPTY=$(dirname "$(readlink -f "$0")")
 REPO=${REPO:-$KORZEN/repozytorium-aplikacja}
 GRUPA=danaco-projekty
-MINIMUM=50
+MINIMUM=90
 MAKS_LINK_DEST=19
 
 blad() { printf 'BŁĄD: %s\n' "$1" >&2; exit "${2:-2}"; }
@@ -95,7 +95,7 @@ utworz() {
       *) blad "nieznana opcja utworz: $1" ;;
     esac
   done
-  id=${id:-$(date -u +%F)}
+  id=${id:-$(date -u +%F-%H%M%S)}
   [[ "$id" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}(-[a-z0-9][a-z0-9-]{0,40})?$ ]] || blad "id: RRRR-MM-DD[-etykieta]"
   stan_z=${stan_z:-$(date -u +%FT%TZ)}
   apl=$(readlink -f "${apl:-$REL_APL/current}")
@@ -104,17 +104,17 @@ utworz() {
   [ "$sprz" = brak ] || { sprz=$(readlink -f "${sprz:-$SRODOWISKA/przedsionek/danaco-core-lexai-pro}"); [ -f "$sprz/silnik/serwer.py" ] || blad "$sprz nie jest wydaniem silnika"; }
 
   blokada
-  # Wersja Workera bez podania: z aktualizowanego punktu tego dnia, a gdy go nie ma — z najnowszego punktu.
+  # Wersja Workera bez podania: z aktualizowanego punktu o tym id, a gdy go nie ma — z najnowszego punktu.
   poprzedni=$id
   [ -f "$PUNKTY/$id/PUNKT" ] || poprzedni=$(punkty_od_najnowszego | head -1 || true)
   if [ -z "$wc" ] && [ -z "$ww" ] && [ -n "$poprzedni" ]; then
     wc=$(pole "$PUNKTY/$poprzedni/PUNKT" worker_commit); ww=$(pole "$PUNKTY/$poprzedni/PUNKT" worker_wersja)
   fi
   nowy=$PUNKTY/$id
-  [ -d "$nowy" ] && echo "== aktualizacja punktu $id (jeden punkt na dzień)" || echo "== nowy punkt $id"
+  [ -d "$nowy" ] && echo "== aktualizacja punktu $id" || echo "== nowy punkt $id"
   mkdir -p "$nowy/wydania"
   chmod u+w "$nowy" "$nowy/wydania" "$nowy"/wydania/* 2>/dev/null || true
-  # Wydania spoza obecnego stanu znikają z punktu (aktualizacja w ciągu dnia).
+  # Wydania spoza obecnego stanu znikają z punktu (aktualizacja punktu o podanym id).
   local zostaja=("$(basename "$apl")") w
   [ "$sp" = brak ] || zostaja+=("$(basename "$sp")")
   [ "$sprz" = brak ] || zostaja+=("$(basename "$sprz")")

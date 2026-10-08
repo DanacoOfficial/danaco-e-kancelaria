@@ -428,3 +428,13 @@ def test_hedging_tylko_calymi_wyrazami_w_draft_i_audycie():
     assert wykryj_hedging(ustawowe) == []
     assert wykryj_hedging("Powód chyba nie wykazał szkody; być może, że termin minął.") == ["być może", "chyba"]
     assert wykryj_hedging("Możliwe, że roszczenie przedawniło się.") == ["możliwe że"]
+
+
+def test_danaco_styl_frazy_blok_calymi_wyrazami():
+    """DanacoStyl liczył „uprawdopodobnienie” jako „prawdopodobnie” i „chyba że” jako „chyba” (BLOK);
+    pięć takich wystąpień dawało blokadę KRYTYCZNĄ audytu niezależnie od rygoru."""
+    from danaco_styl.styl import waliduj_styl_sn
+    ustawowe = "Uprawdopodobnienie roszczenia, chyba że dłużnik wykaże inaczej; zapewnienie dowodu. " * 3
+    assert [p['fraza'] for p in waliduj_styl_sn(ustawowe, ['BLOK'])] == []
+    assert sorted({p['fraza'] for p in waliduj_styl_sn("Powód chyba nie wykazał szkody, prawdopodobnie z braku dowodów.", ['BLOK'])}) \
+        == ["chyba", "prawdopodobnie"]

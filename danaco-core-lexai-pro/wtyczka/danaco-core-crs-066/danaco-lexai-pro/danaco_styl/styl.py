@@ -68,20 +68,12 @@ def waliduj_styl_sn(tekst: str, severity_filter: Optional[list] = None) -> list[
         for wpis in kat.get('frazy', []):
             fraza = wpis['fraza']
             fraza_lower = fraza.lower()
-            # Wyszukiwanie z dokładnością na granicach słów dla krótkich fraz
-            if len(fraza_lower) <= 6:
-                wzorzec = r'\b' + re.escape(fraza_lower) + r'\b'
-                znalezione = list(re.finditer(wzorzec, tekst_lower))
-            else:
-                # Dla dłuższych fraz — proste wyszukiwanie substring
-                znalezione = []
-                start = 0
-                while True:
-                    pos = tekst_lower.find(fraza_lower, start)
-                    if pos == -1:
-                        break
-                    znalezione.append(type('Match', (), {'start': lambda p=pos: p})())
-                    start = pos + 1
+            # Całe wyrazy dla każdej frazy: podciąg trafiał w „uprawdopodobnienie” („prawdopodobnie”),
+            # a ustawowe „chyba że” (art. 471 k.c.) nie jest hedgingiem.
+            wzorzec = r'(?<!\w)' + r'\s+'.join(re.escape(w) for w in fraza_lower.split()) + r'(?!\w)'
+            if fraza_lower == 'chyba':
+                wzorzec += r'(?!,?\s+że(?!\w))'
+            znalezione = list(re.finditer(wzorzec, tekst_lower))
 
             for m in znalezione:
                 problemy.append({

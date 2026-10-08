@@ -13,7 +13,6 @@ import { rownyStaly } from "./produkty";
  */
 
 const FRONTEND = "https://e-kancelaria.app";
-const API = "https://api.e-kancelaria.app";
 const KATEGORIA_KARNA = "podejrzany";
 const MIN_BRIEF = 200;
 const MAKS_BRIEF = 6000;
@@ -360,24 +359,26 @@ export async function handleListaOczekujacych(request: Request, env: Env): Promi
     `INSERT INTO lexarena_lista (email, zrodlo, created_at, token_hash) VALUES (?, ?, ?, ?)
      ON CONFLICT(email) DO UPDATE SET token_hash = excluded.token_hash WHERE lexarena_lista.potwierdzono_at IS NULL`,
   ).bind(email, String(b.zrodlo ?? "formularz").slice(0, 40), Date.now(), await sha256Hex(token)).run();
-  const tpl = templateLexArenaPotwierdzenie(email, `${API}/lexarena/lista/potwierdz?token=${token}`);
+  const tpl = templateLexArenaPotwierdzenie(email, `${FRONTEND}/lexarena/potwierdz?token=${token}`);
   const wysylka = await wyslijPoczte(env, "lexarena-lista", { to: email, subject: tpl.subject, html: tpl.html });
   return json({ ok: true, potwierdzony: false, wyslano: wysylka.ok }, wysylka.ok ? 200 : 502);
 }
 
-/** GET /lexarena/lista/potwierdz?token= — odsyłacz z wiadomości: wpis na listę z rabatem staje się ważny. */
+/**
+ * POST /lexarena/lista/potwierdz {token} — przycisk na stronie witryny (/lexarena/potwierdz) potwierdza wpis z rabatem.
+ * Odsyłacz z wiadomości prowadzi na tę stronę: skaner poczty otwierający odsyłacz niczego nie potwierdza.
+ */
 export async function handlePotwierdzenieListy(request: Request, env: Env): Promise<Response> {
-  const token = new URL(request.url).searchParams.get("token") || "";
-  let wynik = "nieprawidlowy";
-  if (/^[0-9a-f]{64}$/.test(token)) {
-    const zmiana = await env.DB.prepare(
-      "UPDATE lexarena_lista SET potwierdzono_at = ? WHERE token_hash = ? AND potwierdzono_at IS NULL",
-    ).bind(Date.now(), await sha256Hex(token)).run();
-    const potwierdzony = await env.DB.prepare("SELECT 1 AS jest FROM lexarena_lista WHERE token_hash = ? AND potwierdzono_at IS NOT NULL")
-      .bind(await sha256Hex(token)).first<{ jest: number }>();
-    wynik = (zmiana.meta?.changes ?? 0) > 0 || potwierdzony ? "potwierdzona" : "nieprawidlowy";
-  }
-  return new Response(null, { status: 303, headers: { Location: `${FRONTEND}/lexarena?lista=${wynik}` } });
+  let b: { token?: unknown };
+  try { b = await request.json() as typeof b; } catch { return json({ ok: false, kod: "zly_json" }, 400); }
+  const token = typeof b.token === "string" ? b.token : "";
+  if (!/^[0-9a-f]{64}$/.test(token)) return json({ ok: false, kod: "nieprawidlowy" }, 400);
+  const hash = await sha256Hex(token);
+  await env.DB.prepare("UPDATE lexarena_lista SET potwierdzono_at = ? WHERE token_hash = ? AND potwierdzono_at IS NULL")
+    .bind(Date.now(), hash).run();
+  const potwierdzony = await env.DB.prepare("SELECT 1 AS jest FROM lexarena_lista WHERE token_hash = ? AND potwierdzono_at IS NOT NULL")
+    .bind(hash).first<{ jest: number }>();
+  return potwierdzony ? json({ ok: true }) : json({ ok: false, kod: "nieprawidlowy" }, 404);
 }
 
 function losowyToken(): string {

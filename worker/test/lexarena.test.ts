@@ -301,13 +301,14 @@ describe("Lista oczekujących LexArena", () => {
     // Bez potwierdzenia (dowolny adres wpisany w formularz) rabatu nie ma.
     expect((await zamow(db, "lexarena-solo", "ola@example.com")).tresc).toMatchObject({ rabat: null });
     const odsylacze = poczta.filter((w) => w.adres.startsWith("https://api.resend.com/"))
-      .map((w) => (JSON.parse(w.cialo) as { html: string }).html.match(/lexarena\/lista\/potwierdz\?token=([0-9a-f]{64})/)?.[1]);
+      .map((w) => (JSON.parse(w.cialo) as { html: string }).html.match(/e-kancelaria\.app\/lexarena\/potwierdz\?token=([0-9a-f]{64})/)?.[1]);
     const token = odsylacze.at(-1) as string;
     expect(token).toBeTruthy();
-    const zly = await wywolaj("/lexarena/lista/potwierdz?token=" + "0".repeat(64), {}, db);
-    expect(zly.headers.get("Location")).toBe("https://e-kancelaria.app/lexarena?lista=nieprawidlowy");
-    const potw = await wywolaj(`/lexarena/lista/potwierdz?token=${token}`, {}, db);
-    expect([potw.status, potw.headers.get("Location")]).toEqual([303, "https://e-kancelaria.app/lexarena?lista=potwierdzona"]);
+    // Odsyłacz prowadzi na stronę z przyciskiem; samo otwarcie (GET, np. skaner poczty) niczego nie potwierdza.
+    expect((await wywolaj(`/lexarena/lista/potwierdz?token=${token}`, {}, db)).status).toBe(404);
+    expect((await zamow(db, "lexarena-solo", "ola@example.com")).tresc).toMatchObject({ rabat: null });
+    expect((await post("/lexarena/lista/potwierdz", { token: "0".repeat(64) }, db)).status).toBe(404);
+    expect((await post("/lexarena/lista/potwierdz", { token }, db)).status).toBe(200);
     const { tresc } = await zamow(db, "lexarena-solo", "ola@example.com");
     expect(tresc).toMatchObject({ kwotaGr: 47_900, rabat: "early-access" });
   });

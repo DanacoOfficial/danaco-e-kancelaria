@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { Loader2, Send, CheckCircle2, AlertCircle, Sparkles } from "lucide-react";
-import { useParametrAdresu } from "@/hooks/useParametrAdresu";
 
 const ROLE_OPTIONS = [
   { value: "osoba-prywatna", label: "Osoba prywatna — idę sam/a do sądu" },
@@ -50,8 +49,6 @@ export default function LexArenaWaitlistForm() {
   const [interests, setInterests] = useState<string[]>(["launch-notify"]);
   const [consent, setConsent] = useState(false);
   const [status, setStatus] = useState<Status>("idle");
-  // Powrót z odsyłacza potwierdzającego (Worker: GET /lexarena/lista/potwierdz).
-  const potwierdzenie = useParametrAdresu("lista");
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const handleChange =
@@ -105,14 +102,6 @@ export default function LexArenaWaitlistForm() {
     }
   };
 
-  if (potwierdzenie === "potwierdzona") {
-    return (
-      <p role="status" className="p-6 rounded-2xl border text-base" style={{ borderColor: "var(--color-border-subtle)" }}>
-        Adres potwierdzony — jesteś na liście oczekujących LexArena z rabatem 40% na pierwszą sesję.
-      </p>
-    );
-  }
-
   if (status === "success") {
     return (
       <div
@@ -156,11 +145,6 @@ export default function LexArenaWaitlistForm() {
         borderColor: "var(--color-border-subtle)",
       }}
     >
-      {potwierdzenie === "nieprawidlowy" && (
-        <p role="alert" className="text-sm" style={{ color: "var(--color-error)" }}>
-          Odsyłacz potwierdzający jest nieprawidłowy albo nieaktualny. Zapisz się ponownie — wyślemy nowy.
-        </p>
-      )}
       <div>
         <div className="flex items-center gap-2 mb-1">
           <Sparkles size={14} style={{ color: "var(--color-brand-gold)" }} />

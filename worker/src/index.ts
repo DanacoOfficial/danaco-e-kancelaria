@@ -539,7 +539,7 @@ const obsluga = {
     else if (path.startsWith("/lexarena/sesje/") && request.method === "GET") {
       response = await handleStanSesjiLexArena(path.slice("/lexarena/sesje/".length), request, env);
     }
-    else if (path === "/lexarena/lista/potwierdz" && request.method === "GET") {
+    else if (path === "/lexarena/lista/potwierdz" && request.method === "POST") {
       response = await handlePotwierdzenieListy(request, env);
     }
     else if (path === "/internal/lexarena/lista" && request.method === "POST") {

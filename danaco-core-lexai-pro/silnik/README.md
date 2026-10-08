@@ -43,6 +43,12 @@ oraz w pakiecie bez pisma projekt pisma tworzony tylko dlatego, że `audit.py` w
 - Pola `mapa_sprawy` i `karta_kontrolna` poza zakresem pakietu mają wartość null.
 - Dziennik przebiegu oznacza odrzucony krok znacznikiem `blad_narzedzia` (bez treści) — liczba ponowień walidacji.
 
+## Poprawki po przeglądzie kodu (08.10.2026, wersja 1.1.1)
+- Sygnatura od klienta bez „/” (np. „I C 123.24”) przechodzi do polecenia i nagłówka — ten sam wzór co walidacja Workera.
+- Scalanie przebiegów: podstawa bez numeru artykułu ani skrótu aktu nie potwierdza ustalenia drugiego przebiegu.
+- Czat `/asystent` zajmuje slot konta w puli (liczy się do obciążenia konta jak analiza i LexArena).
+- `/poczta`: temat wiadomości kodowany RFC 2047, nagłówek `MIME-Version`.
+
 ## Pakiety i dodatki (od 07.10.2026, etap 3b)
 `silnik/pakiety.py` — zakres wyniku każdego pakietu i dodatku z oferty (cennik, kreator, „Jak to działa”):
 elementy obowiązkowe (warstwy, pismo, mapa sprawy 21 sekcji, karta kontrolna), moduły wtyczki

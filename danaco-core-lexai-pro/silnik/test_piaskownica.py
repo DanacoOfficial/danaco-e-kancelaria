@@ -74,7 +74,7 @@ class Piaskownica(unittest.TestCase):
         katalog = S.katalog_sprawy("abc")
         os.makedirs(katalog, exist_ok=True)
         with mock.patch.object(S, "PIASKOWNICA", "bwrap"), mock.patch("os.path.isfile", return_value=True):
-            p = S.polecenie_w_piaskownicy(["claude", "-p", "x"], PROFIL, katalog)
+            p = S.polecenie_w_piaskownicy(["claude", "-p", "x"], S.ZESTAWY_AGENTOW["analiza"], katalog)
         self.assertEqual(p[-3:], ["claude", "-p", "x"])
         self.assertIn("--unshare-pid", p)
         self.assertIn("--die-with-parent", p)
@@ -86,11 +86,11 @@ class Piaskownica(unittest.TestCase):
     def test_brak_bwrap_odmawia(self):
         with mock.patch.object(S, "PIASKOWNICA", "bwrap"), mock.patch.object(S, "BWRAP", "/nie/ma/bwrap"):
             with self.assertRaises(RuntimeError):
-                S.polecenie_w_piaskownicy(["claude"], PROFIL)
+                S.polecenie_w_piaskownicy(["claude"], S.ZESTAWY_AGENTOW["czat"])
 
     def test_wylaczona(self):
         with mock.patch.object(S, "PIASKOWNICA", "wylaczona"):
-            self.assertEqual(S.polecenie_w_piaskownicy(["claude"], PROFIL), ["claude"])
+            self.assertEqual(S.polecenie_w_piaskownicy(["claude"], S.ZESTAWY_AGENTOW["czat"]), ["claude"])
 
 
 class Odpornosc(unittest.TestCase):
@@ -148,6 +148,6 @@ class LancuchDowiazanCli(unittest.TestCase):
             with mock.patch.dict(os.environ, {"PATH": os.path.join(k, "bin")}):
                 self.assertEqual(S.katalogi_cli(), [os.path.join(k, "bin"), os.path.join(k, "ukryty/bin"),
                                                     os.path.join(k, "ukryty/wersje/1")])
-                pol = S.polecenie_w_piaskownicy(["claude"], PROFIL) if os.path.isfile(S.BWRAP) else []
+                pol = S.polecenie_w_piaskownicy(["claude"], S.ZESTAWY_AGENTOW["czat"]) if os.path.isfile(S.BWRAP) else []
             if pol:
                 self.assertIn(os.path.join(k, "ukryty/wersje/1"), pol)

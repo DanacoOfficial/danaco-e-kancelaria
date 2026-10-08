@@ -64,6 +64,12 @@ kontrola() {  # $1 = adres bazowy; zwraca 1 przy pierwszym kodzie innym niż 200
 
 pole() { sed -n "s/^$2=//p" "$1/WYDANIE" 2>/dev/null | head -1; }
 
+# Punkt przywracania dnia (punkty-przywracania.sh: kopia bazowa i przyrosty); jego błąd nie cofa wydania.
+punkt_przywracania() {
+  "$(dirname "$(readlink -f "$0")")/punkty-przywracania.sh" utworz --zrodlo wdroz-witryne --opis "$1" \
+    || echo "   uwaga: punkt przywracania nie powstał (produkcja bez zmian); ręcznie: punkty-przywracania.sh utworz"
+}
+
 przelacz() {  # $1 = katalog wydania; przełączenie atomowe (rename dowiązania), restart i kontrola
   local cel; cel=$(readlink -f "$1")
   [ -f "$cel/server.js" ] || blad "$cel nie jest wydaniem (brak server.js)"
@@ -96,10 +102,10 @@ przelacz() {  # $1 = katalog wydania; przełączenie atomowe (rename dowiązania
 case "$TRYB" in
   --przelacz)
     [ -n "${2:-}" ] || { echo "podaj katalog wydania:"; ls -1d "$REL"/20*; exit 2; }
-    przelacz "$2"; exit $? ;;
+    przelacz "$2"; punkt_przywracania "przełączenie na $(basename "$2")"; exit 0 ;;
   --wycofaj)
     [ -s "$REL/.poprzednie" ] || blad "brak $REL/.poprzednie — użyj --przelacz KATALOG"
-    przelacz "$REL/$(cat "$REL/.poprzednie")"; exit $? ;;
+    przelacz "$REL/$(cat "$REL/.poprzednie")"; punkt_przywracania "wycofanie aplikacji"; exit 0 ;;
   --lista)
     for w in "$REL"/20*; do
       printf '%-32s %-9s %-14s %s\n' "$(basename "$w")" "$(pole "$w" commit | cut -c1-8)" \
@@ -280,4 +286,5 @@ krok "7. Przełączenie produkcji"
 cp "$ZB/proba.log" "$ZB.proba.log"
 przelacz "$W"
 sudo rm -rf "$ZB"
+punkt_przywracania "wydanie $(basename "$W") @ $KROTKI"
 echo "Wycofanie: $0 --wycofaj"

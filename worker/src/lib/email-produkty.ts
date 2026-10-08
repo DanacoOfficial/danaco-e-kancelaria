@@ -195,6 +195,21 @@ export function templateAbonamentZakonczony(email: string, nazwa: string, planKo
   };
 }
 
+export function templateLexArenaPotwierdzenie(email: string, link: string): { subject: string; html: string } {
+  return {
+    subject: "Potwierdź zapis na listę LexArena — e-kancelaria.app",
+    html: layout({
+      preheader: "Jedno kliknięcie i jesteś na liście oczekujących z rabatem early-access.",
+      title: "Potwierdź zapis na listę LexArena",
+      body: `<p>Ktoś (prawdopodobnie Ty) zapisał adres ${esc(email)} na listę oczekujących na LexArena. Zapis z rabatem early-access na pierwszą sesję zacznie obowiązywać po potwierdzeniu.</p>
+<p style="font-size:13px;color:${TEXT_MUTED};">Jeśli to nie Ty, zignoruj tę wiadomość — bez potwierdzenia adres nie trafi na listę.</p>`,
+      ctaLabel: "Potwierdzam zapis",
+      ctaHref: link,
+      footerNote: "Wiadomość wysłana jednorazowo w odpowiedzi na formularz na e-kancelaria.app/lexarena.",
+    }),
+  };
+}
+
 export function templateLexArenaRaport(email: string, link: string): { subject: string; html: string } {
   return {
     subject: "Raport z sesji LexArena jest gotowy — e-kancelaria.app",

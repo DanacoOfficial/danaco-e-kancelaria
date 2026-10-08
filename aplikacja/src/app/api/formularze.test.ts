@@ -99,11 +99,12 @@ describe("lista oczekujących LexArena (UI09)", () => {
     expect((await odp.json()).received).toBe(true);
   });
 
-  it("z kluczem Resend wysyła potwierdzenie dopiero po zapisie", async () => {
+  it("z kluczem Resend powiadamia tylko obsługę; odsyłacz potwierdzający do zapisanego wysyła Worker", async () => {
     vi.stubEnv("RESEND_API_KEY", "re_test");
     const odp = await lista(zadanie("lexarena-waitlist", LISTA));
     expect(odp.status).toBe(200);
     expect(wywolania[0]).toContain("/internal/lexarena/lista");
-    expect(wywolania.filter((a) => a.includes("api.resend.com"))).toHaveLength(2);
+    // Wcześniej witryna wysyłała pod podany adres „jesteś na liście, 40% rabatu” bez potwierdzenia adresu.
+    expect(wywolania.filter((a) => a.includes("api.resend.com"))).toHaveLength(1);
   });
 });

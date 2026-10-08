@@ -318,7 +318,7 @@ export async function handleZamowProdukt(request: Request, env: Env): Promise<Re
 async function rezerwujRabat(env: Env, email: string, zamowienieId: string, teraz: number): Promise<boolean> {
   const wynik = await env.DB.prepare(
     `UPDATE lexarena_lista SET zarezerwowano_dla = ?, zarezerwowano_at = ?
-     WHERE email = ? AND wykorzystano_at IS NULL
+     WHERE email = ? AND wykorzystano_at IS NULL AND (token_hash IS NULL OR potwierdzono_at IS NOT NULL)
        AND (zarezerwowano_dla IS NULL OR zarezerwowano_dla = ? OR COALESCE(zarezerwowano_at, 0) < ?)`,
   ).bind(zamowienieId, teraz, email.trim().toLowerCase(), zamowienieId, teraz - REZERWACJA_RABATU_MS).run();
   return (wynik.meta?.changes ?? 0) > 0;

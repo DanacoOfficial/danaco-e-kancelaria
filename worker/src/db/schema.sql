@@ -375,7 +375,9 @@ CREATE TABLE IF NOT EXISTS lexarena_lista (
   created_at      INTEGER NOT NULL,
   wykorzystano_at INTEGER,
   zarezerwowano_dla TEXT,                       -- zamówienie, któremu przypisano rabat early-access
-  zarezerwowano_at  INTEGER
+  zarezerwowano_at  INTEGER,
+  token_hash        TEXT,                       -- odsyłacz potwierdzający adres (NULL = wpis sprzed potwierdzeń)
+  potwierdzono_at   INTEGER
 );
 CREATE TABLE IF NOT EXISTS lexarena_dostepy (
   id              TEXT PRIMARY KEY,

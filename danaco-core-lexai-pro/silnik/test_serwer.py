@@ -331,7 +331,8 @@ class TestLexArena(CzystyStan):
         self.assertEqual(wynik["odpowiedz"], "SĘDZIA: Na jakiej podstawie wnosi Pan sprzeciw?\nPEŁNOMOCNIK PRZECIWNIKA: Termin już upłynął.")
         polecenie = wywolania[0]["polecenie"]
         self.assertEqual(wywolania[0]["limit"], 50)
-        self.assertTrue(polecenie[polecenie.index("--system-prompt-file") + 1].endswith("prompt-lexarena-runda.md"))
+        self.assertTrue(polecenie[polecenie.index("--system-prompt-file") + 1].endswith("agenci/lexarena-runda/prompt-systemowy.md"))
+        self.assertTrue(polecenie[polecenie.index("--settings") + 1].endswith("agenci/lexarena-runda/ustawienia.json"))
         self.assertEqual(polecenie[polecenie.index("--tools") + 1], "")
         self.assertIn("RODZAJ SPRAWY: windykacja", polecenie[2])
         self.assertIn(self.BRIEF, polecenie[2])
@@ -362,12 +363,12 @@ class TestLexArena(CzystyStan):
             self.assertEqual(wynik["odpowiedz"], '{"scoring": 61}', surowa)
         polecenie = wywolania[0]["polecenie"]
         self.assertEqual(wywolania[0]["limit"], 54)
-        self.assertTrue(polecenie[polecenie.index("--system-prompt-file") + 1].endswith("prompt-lexarena-ocena.md"))
+        self.assertTrue(polecenie[polecenie.index("--system-prompt-file") + 1].endswith("agenci/lexarena-ocena/prompt-systemowy.md"))
 
     def test_krok_skryptu_ma_wlasny_prompt(self):
         wynik, wywolania = self.uruchom({"tryb": "lexarena-skrypt", "brief": self.BRIEF, "pytanie": "Skrypt."}, self.koperta('{"pytania": []}'))
         polecenie = wywolania[0]["polecenie"]
-        self.assertTrue(polecenie[polecenie.index("--system-prompt-file") + 1].endswith("prompt-lexarena-skrypt.md"))
+        self.assertTrue(polecenie[polecenie.index("--system-prompt-file") + 1].endswith("agenci/lexarena-skrypt/prompt-systemowy.md"))
 
     def test_limit_konta_przechodzi_na_kolejny_profil(self):
         odmowa = proces(1, "", "Claude AI usage limit reached|1759")

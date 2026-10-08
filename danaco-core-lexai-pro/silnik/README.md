@@ -13,9 +13,21 @@ Most `ekancelaria-most` (3100, `/silnik/analiza`, `/silnik/zlec`, `/poczta`), ap
 | Plik/katalog | Rola |
 |---|---|
 | `silnik/serwer.py` | serwer HTTP: `/analiza`, `/asystent`, `/poczta`, `/stan`; rotacja kont, karencje, przycinanie odpowiedzi |
-| `silnik/prompt-*.md` | prompty: LexAI Pro (system), analiza, pismo, asystent, asystent wyszukiwania |
+| `agenci/<agent>/` | zestawy agentów (od 08.10.2026 zamiast `silnik/prompt-*.md`): prompt systemowy, dopiski, ustawienia CLI; opis: `agenci/README.md` |
+| `silnik/proba_kontekstu.py` | próba kontekstu każdego agenta na atrapie API: co faktycznie trafia do modelu, wykrywanie obcych treści |
+| `silnik/test_izolacja_agentow.py` | testy izolacji agentów (zestawy, piaskownica, polecenia CLI; próba kontekstu przy `PROBA_KONTEKSTU=1`) |
 | `wtyczka/danaco-core-crs-066/` | wtyczka Danaco Core CRS 0.6.6 (aktywna); wariant 2.0.0 usunięty z repozytorium 08.10.2026, zachowany w katalogu cofnięcia `punkty-przywracania-danaco-core-lexai-pro/` |
 | `wtyczka/.../.claude-plugin/plugin.json` | manifest wtyczki (musi być w repozytorium; wyjątek w `.gitignore`) |
+
+## Izolacja agentów (od 08.10.2026)
+Każdy agent silnika (czat, wyszukiwanie, analiza, trzy kroki LexAreny) ładuje wyłącznie własny zestaw z `agenci/<agent>/`:
+- polecenie CLI: `--system-prompt-file` i `--settings` zestawu, `--setting-sources ""`, `--strict-mcp-config` (`argumenty_zestawu`);
+- środowisko procesu: `ZMIENNE_IZOLACJI_CLI` (bez `CLAUDE.md`, pamięci automatycznej, skilli wbudowanych, instrukcji git, autoaktualizacji);
+- piaskownica `bwrap`: zasłonięte `/etc/claude-code` (zarządzany `CLAUDE.md`, ustawienia i hooki serwera), zamontowany tylko katalog
+  zestawu agenta (bez `silnik/` i zestawów innych agentów), wtyczka, interpreter i MCP tylko w biegu analizy, bez profilu konta —
+  `CLAUDE_CONFIG_DIR` to ulotny `/tmp/konfiguracja-cli` piaskownicy, token konta idzie zmienną;
+- kontrola: `python3 silnik/proba_kontekstu.py` (na serwerze z CLI i bwrap; kod 0 = brak obcych treści) — uruchamia każdego agenta
+  tą samą funkcją co produkcja, z CLI skierowanym na atrapę API, i sprawdza zapisane żądania.
 
 ## Jak analiza używa wtyczki
 1. `--plugin-dir` z `SILNIK_WTYCZKA`; brak katalogu = analiza odrzucona kodem `brak_wtyczki` (pole `wtyczka` w `/stan`).

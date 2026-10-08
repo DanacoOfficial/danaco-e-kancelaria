@@ -13,7 +13,8 @@ prowadzący prace nad silnikiem i wtyczką.
 | Plik/katalog | Rola |
 |---|---|
 | `WERSJA` | wersja składnika (np. `1.0.0`); podnoszona przy każdym wydaniu zmieniającym działanie |
-| `silnik/` | serwer `serwer.py` (`/analiza`, `/asystent`, `/poczta`, `/stan`), prompty, testy; opis: `silnik/README.md` |
+| `silnik/` | serwer `serwer.py` (`/analiza`, `/asystent`, `/poczta`, `/stan`), testy, próba kontekstu agentów; opis: `silnik/README.md` |
+| `agenci/` | zestawy agentów AI (prompt systemowy, dopiski, ustawienia CLI) — każdy agent ładuje wyłącznie swój; opis: `agenci/README.md` |
 | `silnik/przedsionek.py` | etap instancji (`SILNIK_ETAP`) i chwilowe podłączenie przedsionka do aplikacji |
 | `wtyczka/danaco-core-crs-066/` | wtyczka Danaco Core CRS 0.6.6 (skill `danaco-core-crs-066:danaco-core-crs`); bez szablonów DOCX pism — plik pisma (PDF) tworzy wyłącznie generator PDF (`infrastruktura/generator-pdf`), wywoływany przez witrynę i Workera |
 | `konfiguracja/praca-CLAUDE.md` | zasady katalogu pracy biegu; skrypt wydań instaluje je w katalogu pracy środowiska |

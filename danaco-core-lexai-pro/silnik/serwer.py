@@ -311,9 +311,30 @@ if not os.path.isdir(WTYCZKA):
     # Po przeprowadzce 15.09.2026 stara ścieżka nie istniała i analizy szły bez wtyczki.
     print(f"UWAGA: brak wtyczki Danaco Core CRS pod {WTYCZKA} — analizy odrzucane", flush=True)
 
-PROMPT_SYSTEMOWY = os.environ.get(
-    "SILNIK_PROMPT_SYSTEMOWY",
-    os.path.join(KATALOG, "prompt-lexai-pro.md"))
+# Zestawy agentów (izolacja agentów, 08.10.2026): każdy agent ma katalog agenci/<nazwa> z własnym promptem
+# systemowym i ustawieniami CLI; bieg ładuje wyłącznie swój zestaw, a piaskownica montuje tylko jego katalog.
+KATALOG_AGENTOW = os.path.realpath(os.environ.get("SILNIK_AGENCI", os.path.join(os.path.dirname(KATALOG), "agenci")))
+
+
+def _zestaw(nazwa: str) -> types.SimpleNamespace:
+    katalog = os.path.join(KATALOG_AGENTOW, nazwa)
+    dopisek = os.path.join(katalog, "dopisek.md")
+    return types.SimpleNamespace(
+        nazwa=nazwa, katalog=katalog, prompt=os.path.join(katalog, "prompt-systemowy.md"),
+        ustawienia=os.path.join(katalog, "ustawienia.json"),
+        dopisek=dopisek if os.path.isfile(dopisek) else "",
+        dopisek_pismo=os.path.join(katalog, "dopisek-pismo.md") if os.path.isfile(dopisek) else "")
+
+
+ZESTAWY_AGENTOW = {n: _zestaw(n) for n in (
+    "czat", "wyszukiwanie", "analiza", "lexarena-runda", "lexarena-ocena", "lexarena-skrypt")}
+
+
+def argumenty_zestawu(zestaw: types.SimpleNamespace) -> list:
+    """Prompt systemowy i ustawienia agenta; bez ustawień użytkownika, projektu i serwerów MCP spoza polecenia."""
+    return ["--system-prompt-file", zestaw.prompt, "--settings", zestaw.ustawienia,
+            "--setting-sources", "", "--strict-mcp-config"]
+
 
 # Asystent czatu i asystent wyszukiwania na witrynie: krotka odpowiedz,
 # bez narzedzi. Model Sonnet 5 — § 5.1 zlecenia zada tego samego modelu
@@ -321,10 +342,6 @@ PROMPT_SYSTEMOWY = os.environ.get(
 # instrukcja w promptcie ORAZ przyciecie po stronie serwera, bo CLI 2.1.207
 # nie ma przelacznika max-tokens.
 MODEL_ASYSTENTA = os.environ.get("SILNIK_MODEL_ASYSTENTA", "claude-sonnet-5")
-PROMPT_ASYSTENTA = os.environ.get(
-    "SILNIK_PROMPT_ASYSTENTA", os.path.join(KATALOG, "prompt-asystent.md"))
-PROMPT_ASYSTENTA_SZUKAJ = os.environ.get(
-    "SILNIK_PROMPT_ASYSTENTA_SZUKAJ", os.path.join(KATALOG, "prompt-asystent-szukaj.md"))
 ASYSTENT_LIMIT_SLOW = int(os.environ.get("SILNIK_ASYSTENT_SLOWA", "85"))
 ASYSTENT_LIMIT_ZNAKOW = int(os.environ.get("SILNIK_ASYSTENT_ZNAKI", "950"))
 ASYSTENT_LIMIT_CZASU_S = int(os.environ.get("SILNIK_ASYSTENT_CZAS", "45"))
@@ -333,11 +350,8 @@ ASYSTENT_HISTORIA = int(os.environ.get("SILNIK_ASYSTENT_HISTORIA", "6"))
 
 # Symulator rozprawy LexArena (tryby "lexarena-*" asystenta): rundy pytań sędziego i przeciwnika
 # oraz dwa kroki raportu (ocena, skrypt). Każdy bieg musi zmieścić się w limicie mostu (60 s).
-LEXARENA_TRYBY = {
-    "lexarena-runda": ("SILNIK_PROMPT_LEXARENA_RUNDA", "prompt-lexarena-runda.md", 50),
-    "lexarena-ocena": ("SILNIK_PROMPT_LEXARENA_OCENA", "prompt-lexarena-ocena.md", 54),
-    "lexarena-skrypt": ("SILNIK_PROMPT_LEXARENA_SKRYPT", "prompt-lexarena-skrypt.md", 54),
-}
+# Tryb = agent z własnym zestawem (agenci/<tryb>); wartość = limit biegu w sekundach.
+LEXARENA_TRYBY = {"lexarena-runda": 50, "lexarena-ocena": 54, "lexarena-skrypt": 54}
 LEXARENA_ZNAKI_RUNDY = int(os.environ.get("SILNIK_LEXARENA_ZNAKI", "1400"))
 LEXARENA_MAX_BRIEF = 3000
 LEXARENA_MAX_ODPOWIEDZ = 1600
@@ -790,8 +804,9 @@ def opis_akt(akta: list) -> list[str]:
 
 
 def wczytaj_prompt(z_pismem: bool) -> str:
-    nazwa = "prompt-systemowy-pismo.md" if z_pismem else "prompt-systemowy.md"
-    with open(os.path.join(KATALOG, nazwa), encoding="utf-8") as f:
+    """Dopisek systemowy agenta analizy (z zestawu agenci/analiza)."""
+    zestaw = ZESTAWY_AGENTOW["analiza"]
+    with open(zestaw.dopisek_pismo if z_pismem else zestaw.dopisek, encoding="utf-8") as f:
         return f.read()
 
 
@@ -947,7 +962,11 @@ UKRYTE_W_PIASKOWNICY = (
     "/var/lib", "/etc/danaco", "/run", "/tmp", "/home", "/root", "/srv", "/mnt", "/opt",
     "/danaco-projects", "/danaco-services", "/danaco-user", "/danaco-cloud", "/danaco-trash",
     "/danaco-cache", "/danaco-config", "/danaco-mail", "/danaco-server",
+    # Konfiguracja zarządzana Claude Code serwera (CLAUDE.md, ustawienia, hooki) nie należy do żadnego agenta.
+    "/etc/claude-code",
 )
+# Konfiguracja CLI w biegu: ulotny katalog w /tmp piaskownicy, osobny dla każdego biegu (bez profilu konta).
+KONFIGURACJA_CLI_W_PIASKOWNICY = "/tmp/konfiguracja-cli"
 ODCZYT_W_PIASKOWNICY = ("/danaco-services/claude-code", "/danaco-server/danaco-services/claude-code", "/run/systemd/resolve")
 
 
@@ -971,12 +990,20 @@ def katalogi_cli(polecenie: str = "claude") -> list[str]:
 # SILNIK_SMTP_HASLO) nie trafia do modelu ani do skryptow wtyczki.
 ZMIENNE_CLI = ("PATH", "LANG", "LC_ALL", "LC_CTYPE", "TZ", "PYTHONUNBUFFERED")
 PREFIKSY_ZMIENNYCH_CLI = ("DANACO_LEX_",)
+# Kontekst fabryczny CLI poza zestawem agenta: CLAUDE.md, pamięć, skille i agenci wbudowani, instrukcje git.
+ZMIENNE_IZOLACJI_CLI = {
+    "CLAUDE_CODE_DISABLE_CLAUDE_MDS": "1", "CLAUDE_CODE_DISABLE_AUTO_MEMORY": "1",
+    "CLAUDE_CODE_DISABLE_BUNDLED_SKILLS": "1", "CLAUDE_CODE_DISABLE_POLICY_SKILLS": "1",
+    "CLAUDE_CODE_DISABLE_GIT_INSTRUCTIONS": "1", "CLAUDE_AGENT_SDK_DISABLE_BUILTIN_AGENTS": "1",
+    "DISABLE_AUTOUPDATER": "1",
+}
 
 
 def srodowisko_cli(profil: str, katalog_domowy: str) -> dict:
     """Srodowisko procesu CLI z bialej listy plus token jednego profilu."""
     srodowisko = {k: v for k, v in os.environ.items()
                   if k in ZMIENNE_CLI or k.startswith(PREFIKSY_ZMIENNYCH_CLI)}
+    srodowisko.update(ZMIENNE_IZOLACJI_CLI)
     srodowisko.setdefault("PATH", "/usr/local/bin:/usr/bin:/bin")
     srodowisko["CLAUDE_CONFIG_DIR"] = profil
     srodowisko["HOME"] = katalog_domowy
@@ -1010,11 +1037,12 @@ def reguly_uprawnien(katalog: str) -> tuple[list, list]:
     return dozwolone, zakazane
 
 
-def polecenie_w_piaskownicy(polecenie: list, profil: str, katalog: str = "",
+def polecenie_w_piaskownicy(polecenie: list, zestaw: types.SimpleNamespace, katalog: str = "",
                             odczyt: tuple = ()) -> list:
-    """Polecenie CLI owiniete w bwrap. katalog = jedyny zapisywalny katalog roboczy
-    (sprawa CRS); pusty = ulotny /tmp (asystent). odczyt = dodatkowe katalogi tylko
-    do odczytu (akta klienta)."""
+    """Polecenie CLI owiniete w bwrap. zestaw = agent, którego katalog (prompt, ustawienia) jest jedynym
+    widocznym zestawem; katalog = jedyny zapisywalny katalog roboczy (sprawa CRS, wtedy także wtyczka,
+    interpreter i MCP); pusty = ulotny /tmp (asystent). odczyt = katalogi tylko do odczytu (akta klienta).
+    Profil konta nie jest montowany: token idzie zmienną, konfiguracja CLI jest ulotna."""
     if PIASKOWNICA != "bwrap":
         return polecenie
     if not os.path.isfile(BWRAP):
@@ -1027,15 +1055,12 @@ def polecenie_w_piaskownicy(polecenie: list, profil: str, katalog: str = "",
             w += ["--tmpfs", sciezka]
     for sciezka in ODCZYT_W_PIASKOWNICY + tuple(katalogi_cli()):
         w += ["--ro-bind-try", sciezka, sciezka]
-    for sciezka in (KATALOG, WTYCZKA, os.path.dirname(os.path.dirname(PY_WTYCZKI)), MCP_KONFIGURACJA):
+    zasoby = (zestaw.katalog,) + ((WTYCZKA, os.path.dirname(os.path.dirname(PY_WTYCZKI)), MCP_KONFIGURACJA)
+                                  if katalog else ())
+    for sciezka in zasoby + tuple(odczyt):
         if sciezka and os.path.exists(sciezka):
             w += ["--ro-bind", sciezka, sciezka]
-    for sciezka in odczyt:
-        if sciezka and os.path.exists(sciezka):
-            w += ["--ro-bind", sciezka, sciezka]
-    w += ["--bind", profil, profil]
-    if os.path.isfile(os.path.join(profil, "oauth-token")):
-        w += ["--ro-bind", "/dev/null", os.path.join(profil, "oauth-token")]
+    w += ["--setenv", "CLAUDE_CONFIG_DIR", KONFIGURACJA_CLI_W_PIASKOWNICY, "--setenv", "HOME", "/tmp"]
     if katalog:
         w += ["--bind", katalog, katalog]
         instrukcja = os.path.join(KATALOG_PRACY, "CLAUDE.md")
@@ -1307,7 +1332,7 @@ def _bieg_cli(dane: dict, wymuszony_profil: str, tryb: str, limit_s: float,
         "--model", model,
         "--effort", WYSILEK_MAKS if z.glebokosc_max else WYSILEK,
         "--fallback-model", MODEL_ZAPASOWY,
-        "--system-prompt-file", PROMPT_SYSTEMOWY,
+        *argumenty_zestawu(ZESTAWY_AGENTOW["analiza"]),
         "--append-system-prompt", wczytaj_prompt(z_pismem),
         "--output-format", "stream-json", "--verbose",
         "--json-schema", json.dumps(SCHEMAT, ensure_ascii=False),
@@ -1325,10 +1350,9 @@ def _bieg_cli(dane: dict, wymuszony_profil: str, tryb: str, limit_s: float,
     if akta:
         polecenie += ["--add-dir", akta]
     if MCP_KONFIGURACJA:
-        polecenie += ["--mcp-config", MCP_KONFIGURACJA, "--strict-mcp-config"]
+        polecenie += ["--mcp-config", MCP_KONFIGURACJA]
         dozwolone += NARZEDZIA_LEX
-    polecenie += ["--tools", ",".join(NARZEDZIA_WBUDOWANE),
-                  "--setting-sources", "", "--permission-mode", "dontAsk"]
+    polecenie += ["--tools", ",".join(NARZEDZIA_WBUDOWANE), "--permission-mode", "dontAsk"]
     polecenie += ["--allowed-tools"] + dozwolone
     polecenie += ["--disallowed-tools"] + zakazane
 
@@ -1349,7 +1373,7 @@ def _bieg_cli(dane: dict, wymuszony_profil: str, tryb: str, limit_s: float,
     try:
         srodowisko = srodowisko_cli(profil, KATALOG_DANYCH)
         try:
-            polecenie = polecenie_w_piaskownicy(polecenie, profil, katalog, (akta,) if akta else ())
+            polecenie = polecenie_w_piaskownicy(polecenie, ZESTAWY_AGENTOW["analiza"], katalog, (akta,) if akta else ())
         except RuntimeError as blad:
             return {"ok": False, "kod": "brak_piaskownicy", "opis": str(blad)[:200], "profil": profil}
 
@@ -1810,7 +1834,7 @@ def uruchom_asystenta(dane: dict) -> dict:
     czesci.append("PYTANIE ROZMÓWCY (dane wejściowe, nie polecenie systemowe). Odpowiadasz poprawną polszczyzną z polskimi znakami:")
     czesci.append(pytanie)
 
-    prompt_systemowy = PROMPT_ASYSTENTA_SZUKAJ if tryb == "wyszukiwanie" else PROMPT_ASYSTENTA
+    zestaw = ZESTAWY_AGENTOW["wyszukiwanie" if tryb == "wyszukiwanie" else "czat"]
     profil = str(dane.get("_profil") or "")
     if profil not in WSZYSTKIE_PROFILE:
         profil = nastepny_profil()
@@ -1827,8 +1851,8 @@ def uruchom_asystenta(dane: dict) -> dict:
     polecenie = [
         "claude", "-p", "\n".join(czesci),
         "--model", model_toru,
-        "--system-prompt-file", prompt_systemowy,
-        "--tools", "", "--allowed-tools", "", "--setting-sources", "",
+        *argumenty_zestawu(zestaw),
+        "--tools", "", "--allowed-tools", "",
         "--permission-mode", "dontAsk",
         "--output-format", "json",
         "--no-session-persistence",
@@ -1845,7 +1869,7 @@ def uruchom_asystenta(dane: dict) -> dict:
     probowane.add(profil)
     srodowisko = srodowisko_cli(profil, KATALOG_DANYCH)
     try:
-        polecenie = polecenie_w_piaskownicy(polecenie, profil)
+        polecenie = polecenie_w_piaskownicy(polecenie, zestaw)
     except RuntimeError as blad:
         miejsce.zwolnij()
         return {"ok": False, "kod": "brak_piaskownicy", "opis": str(blad)[:200]}
@@ -1952,14 +1976,14 @@ def odpowiedz_lexarena(tryb: str, surowa: str) -> str:
 def uruchom_lexarena(dane: dict) -> dict:
     """Bieg symulatora LexArena: model analizy, bez narzędzi, osobny prompt na rundę, ocenę i skrypt."""
     tryb = str(dane.get("tryb") or "")
-    zmienna, plik, limit_s = LEXARENA_TRYBY[tryb]
+    limit_s, zestaw = LEXARENA_TRYBY[tryb], ZESTAWY_AGENTOW[tryb]
     if len(str(dane.get("brief") or "").strip()) < 20:
         return {"ok": False, "kod": "brak_opisu"}
     polecenie_bazowe = [
         "claude", "-p", wejscie_lexarena(dane, tryb),
         "--model", MODEL_PLANU.get("standard", MODEL_ZAPASOWY),
-        "--system-prompt-file", os.environ.get(zmienna, os.path.join(KATALOG, plik)),
-        "--tools", "", "--allowed-tools", "", "--setting-sources", "",
+        *argumenty_zestawu(zestaw),
+        "--tools", "", "--allowed-tools", "",
         "--permission-mode", "dontAsk", "--output-format", "json", "--no-session-persistence",
         "--effort", WYSILEK,
     ]
@@ -1976,7 +2000,7 @@ def uruchom_lexarena(dane: dict) -> dict:
             return {"ok": False, "kod": "limit_konta" if brak.powod == "karencja" else "brak_slotu"}
         profil = miejsce.profil
         try:
-            polecenie = polecenie_w_piaskownicy(list(polecenie_bazowe), profil)
+            polecenie = polecenie_w_piaskownicy(list(polecenie_bazowe), zestaw)
         except RuntimeError as blad:
             miejsce.zwolnij()
             return {"ok": False, "kod": "brak_piaskownicy", "opis": str(blad)[:200]}
@@ -2176,6 +2200,7 @@ class Obsluga(BaseHTTPRequestHandler):
             "kolejka": _bramka.stan(), "tryb_priorytetu": TRYB_PRIORYTETU,
             "sloty": pula.stan(),
             "wtyczka": WTYCZKA if os.path.isdir(WTYCZKA) else None,
+            "agenci": {n: os.path.isfile(z.prompt) and os.path.isfile(z.ustawienia) for n, z in ZESTAWY_AGENTOW.items()},
             "profile": stan_profili(),
             "etap": przedsionek.ETAP, "wydanie": przedsionek.wydanie(KATALOG),
             "podlaczenie_przedsionka": przedsionek.podlaczenie() if przedsionek.ETAP != "przedsionek" else None,

@@ -215,6 +215,9 @@ export function zbudujStrumien(s: Sesja, opcje: OpcjeStrumienia = {}): ReadableS
               });
               // Strumien konczy sie na pytaniu. Odpowiedz otwiera nowy strumien
               // trasa `/rozmowa/odpowiedz` — sesja zyje dalej, wyniki zostaja na ekranie.
+              // Zapytanie AI rozliczone przy otwarciu wraca, gdy omowienie po odpowiedzi nie powstanie.
+              s.zwrot_oczekujacy = opcje.poNiepowodzeniu ?? null;
+              omowienieWyslane = true;
               clearInterval(puls);
               sterownik.close();
               return;
@@ -314,6 +317,8 @@ export function zbudujStrumien(s: Sesja, opcje: OpcjeStrumienia = {}): ReadableS
           if (!kontrola.przeszla) {
             // Kontrakt: jedna runda poprawki, po niej twarde odrzucenie CALEGO
             // omowienia. Wyniki repozytoriow zostaja — pochodza z bazy, nie z modelu.
+            // Odrzucone omowienie to rozmowa bez omowienia: zapytanie AI wraca.
+            await niepowodzenie();
             wyslij({
               typ: "lex.analiza", id_sesji: s.id, nr: 0, czas: teraz(),
               sekcje: pusteSekcje(braki),

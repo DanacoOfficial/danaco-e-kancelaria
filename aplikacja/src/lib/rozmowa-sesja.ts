@@ -30,6 +30,7 @@ export interface Sesja {
   rund_maks: number;
   pytan_zadanych: number;
   pytanie_otwarte: Pytanie | null;
+  zwrot_oczekujacy?: (() => void | Promise<void>) | null;
   filtry: FiltryOrzecznictwa;
   zbiory: Repozytorium[];
   /** Wyszukiwanie wariantowe — gdy uzytkownik pominal pytanie. */

@@ -20,7 +20,7 @@ export default function OfertaDodatkowa() {
       <div className="mx-auto max-w-[var(--container-wide)] px-6">
         <div className="flex items-center gap-3 mb-6">
           <div className="w-10 h-px bg-[var(--color-brand-gold)]" />
-          <span className="text-sm font-semibold uppercase tracking-[0.1em] text-[var(--color-brand-gold)]">Pozostałe pakiety</span>
+          <span className="text-sm font-semibold uppercase tracking-[0.1em] text-[var(--color-brand-gold-ink)]">Pozostałe pakiety</span>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <article id="pakiet-rodzinny" className="p-6 rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-bg-surface)] flex flex-col" style={{ scrollMarginTop: "136px" }}>

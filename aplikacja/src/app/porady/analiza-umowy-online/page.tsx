@@ -969,7 +969,7 @@ export default function AnalizaUmowyOnlinePage() {
                 >
                   <div
                     className="flex items-center gap-3 mb-2"
-                    style={{ color: "var(--color-brand-gold)" }}
+                    style={{ color: "var(--color-brand-gold-ink)" }}
                   >
                     <div
                       className="w-6 h-px"
@@ -1138,7 +1138,7 @@ export default function AnalizaUmowyOnlinePage() {
                     <Link
                       href="/zgloszenie"
                       className="flex items-center justify-center gap-2 w-full px-5 py-3 rounded-[var(--radius-button)] font-semibold text-white text-sm transition-all hover:scale-[1.02]"
-                      style={{ background: "var(--color-brand-gold)" }}
+                      style={{ background: "var(--color-brand-gold-dark)" }}
                     >
                       Złóż sprawę online
                       <ArrowRight size={15} />
@@ -1180,7 +1180,7 @@ export default function AnalizaUmowyOnlinePage() {
                   >
                     <p
                       className="text-xs font-bold uppercase tracking-[0.12em] mb-4"
-                      style={{ color: "var(--color-brand-gold)" }}
+                      style={{ color: "var(--color-brand-gold-ink)" }}
                     >
                       Spis treści
                     </p>

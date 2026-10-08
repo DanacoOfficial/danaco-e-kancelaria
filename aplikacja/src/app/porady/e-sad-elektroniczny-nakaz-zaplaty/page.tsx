@@ -796,7 +796,7 @@ export default function ESadElektronicznyNakazZaplatyPage() {
                   <Link
                     href="/zgloszenie?category=pismo-sad"
                     className="inline-flex items-center gap-2 px-7 py-3.5 rounded-[var(--radius-button)] font-semibold text-white transition-colors shadow-md text-sm"
-                    style={{ background: "var(--color-brand-gold)" }}
+                    style={{ background: "var(--color-brand-gold-dark)" }}
                   >
                     Przygotuj sprzeciw teraz
                     <ArrowRight size={16} />
@@ -1398,7 +1398,7 @@ export default function ESadElektronicznyNakazZaplatyPage() {
                 >
                   <div
                     className="flex items-center gap-3 mb-2"
-                    style={{ color: "var(--color-brand-gold)" }}
+                    style={{ color: "var(--color-brand-gold-ink)" }}
                   >
                     <Landmark size={18} />
                     <span className="text-xs font-bold uppercase tracking-[0.12em]">
@@ -1511,7 +1511,7 @@ export default function ESadElektronicznyNakazZaplatyPage() {
                     <Link
                       href="/zgloszenie?category=pismo-sad"
                       className="flex items-center justify-center gap-2 w-full px-5 py-3 rounded-[var(--radius-button)] font-semibold text-white text-sm transition-all hover:scale-[1.02]"
-                      style={{ background: "var(--color-brand-gold)" }}
+                      style={{ background: "var(--color-brand-gold-dark)" }}
                     >
                       Przygotuj sprzeciw
                       <ArrowRight size={15} />
@@ -1553,7 +1553,7 @@ export default function ESadElektronicznyNakazZaplatyPage() {
                   >
                     <p
                       className="text-xs font-bold uppercase tracking-[0.12em] mb-4"
-                      style={{ color: "var(--color-brand-gold)" }}
+                      style={{ color: "var(--color-brand-gold-ink)" }}
                     >
                       Spis treści
                     </p>

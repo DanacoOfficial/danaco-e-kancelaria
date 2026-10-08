@@ -9,8 +9,8 @@ Odwiedzający z reklam, poradników i stron miejskich; agenci marketingu i SEO (
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
-| `page.tsx` | strona zbiorcza `/pomoc` z listą tematów | agent (08.10.2026) | tak |
-| `[temat]/page.tsx` | strona tematu, statyczna (`generateStaticParams`), teksty z `src/data/landing-pomoc.ts` | agent (08.10.2026) | tak |
+| `page.tsx` | strona zbiorcza `/pomoc`: karty z nazwą i ikoną tematu oraz karta „Inna sprawa” | agent (08.10.2026) | tak |
+| `[temat]/page.tsx` | strona tematu w układzie poradnika (nagłówek, pasek zaufania, treść z panelem bocznym, FAQ, końcowe wezwanie z ceną netto), statyczna (`generateStaticParams`), teksty z `src/data/landing-pomoc.ts`; ramka „Termin” tylko przy rzeczywistym terminie | agent (08.10.2026) | tak |
 | `README.md` | ten opis | agent | tak |
 
 ## Sprzątanie

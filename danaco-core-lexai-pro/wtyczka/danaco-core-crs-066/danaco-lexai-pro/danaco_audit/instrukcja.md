@@ -55,7 +55,7 @@ Walidacja terminów wykonywana automatycznie przez `terminy.py` dla 21 konfigura
 
 - Każda powołana norma ma formę przepisu (`art.` lub `§`)
 - Orzecznictwo (gdy używane) ma sygnaturę
-- Walidatory anti-halucynacja (L1, L3, L4) — sprawdzenie istnienia sygnatur w bazie LEX
+- Walidatory anti-halucynacja (L1, L3, L4) — sprawdzenie istnienia sygnatur w bazie LEX; sygnatura spoza bazy daje wyłącznie ostrzeżenie (`NOT_FOUND`, `SYGNATURA_POZA_BAZA`), dla wszystkich sądów, i nie blokuje pisma
 - **LEX_TRACE — walidacja obserwowalności cytowań** (ostrzeżenie). Każda
   sygnatura/przepis cytowane w piśmie powinny mieć odpowiadające wywołanie
   nawigatora bazy LEX w `vault/<sygnatura>/_lex_trace.json` (persystowane

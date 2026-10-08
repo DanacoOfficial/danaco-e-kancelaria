@@ -1,5 +1,11 @@
 # Changelog — Danaco Core CRS
 
+## 0.6.6-ekancelaria — zmiany z 8 października 2026 r. (decyzje właściciela)
+
+- Sygnatury spoza bazy LEX nie blokują: `NOT_FOUND` (SN, NSA, sądy apelacyjne, WSA) i `SYGNATURA_POZA_BAZA` (pozostałe sądy) mają zawsze wagę ostrzeżenia, w treści pisma, w `rulings`, wzmocnieniach, subsumpcjach i rejestrze argumentów (`danaco_audit/walidatory_lex.py`). Gate 3 i `ekancelaria_etapy.py audyt-wyniku` nie obniżają przez nie `ok`; lista `sygnatury_spoza_bazy` (do usunięcia z `rulings` przez silnik) powstaje z ostrzeżeń. Blokują nadal: przepis spoza bazy (`NORMA_NOT_FOUND`) oraz niedostępna albo przerwana baza (`LEX_NIEDOSTEPNA`, `NIEZWERYFIKOWANE`).
+- Bez szablonów DOCX: usunięte `danaco_draft/assets/szablon_pism.docx`, `danaco_draft/docx_bridge.py` i całe `danaco-tools/danaco-docx/` (z `szablony/pismo_procesowe.docx`); `draft.py` nie ma `--generuj-docx` ani `_generuj_docx`, a `skrypty/generowanie_docx.py` nie ma typu `pismo`. Plik pisma (PDF) tworzy wyłącznie generator PDF e-kancelaria.app (`infrastruktura/generator-pdf`), wywoływany przez witrynę i Workera.
+- Testy: usunięte testy DocxBridge (`test_a2_architektura.py::TestDocxBridge`, trzy testy w `test_R1_role_stron.py`, `test_ai10_bridge_dostaje_nowy_draft`) — dotyczyły usuniętego kodu; nowe: `test_sygnatura_spoza_bazy_sn_nsa_sa_wsa_nie_blokuje`, `test_wtyczka_bez_szablonow_i_sciezki_docx_pisma`.
+
 ## 0.6.6-ekancelaria — 7 października 2026 r.
 
 Wydanie dla silnika e-kancelaria.app (decyzja właściciela z 07.10.2026: wersja bez próbnego sądu, starszego referenta i Herbi, bez pytań do klienta w trakcie analizy, wyłącznie na pełnej bazie LEX).

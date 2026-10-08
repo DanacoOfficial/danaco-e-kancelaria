@@ -93,7 +93,7 @@ pip install -r requirements.txt
 
 Główne pakiety: `pyyaml`, `python-docx`, `pytest` (do testów). Python 3.10+ (testowane na 3.12).
 
-Moduły mają graceful degradation — gdy `python-docx` brak, DanacoDraft generuje Markdown zamiast DOCX.
+DanacoDraft nie tworzy pliku pisma: plik pisma (PDF) tworzy wyłącznie generator PDF e-kancelaria.app (`infrastruktura/generator-pdf`), wywoływany przez witrynę i Workera (decyzja właściciela z 08.10.2026).
 
 ## Pierwsza komenda po instalacji
 

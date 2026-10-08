@@ -55,11 +55,10 @@ python3 danaco_ratio/ratio.py --root /vault \
     --analiza-json przyklady/ratio_analiza.json \
     --auto-wzmocnij-z-lex
 
-# Draft (z DOCX)
+# Draft (struktura pisma w vault; plik PDF tworzy generator PDF e-kancelaria.app)
 python3 danaco_draft/draft.py --root /vault \
     --sygnatura "II K 1329/24" \
-    --draft-json przyklady/draft_pismo.json \
-    --generuj-docx
+    --draft-json przyklady/draft_pismo.json
 
 # Audit (czyta vault, nie potrzebuje JSON)
 python3 danaco_audit/audit.py --root /vault \

@@ -397,8 +397,10 @@ class TestDanacoDraft(unittest.TestCase):
     def test_draft_poprawny_bez_docx(self):
         from danaco_draft.draft import uruchom_draft
         d = self._baza_drafta()
-        wynik = uruchom_draft(self.tmpdir, 'II K 9999/26', generuj_docx=False, **d)
+        wynik = uruchom_draft(self.tmpdir, 'II K 9999/26', **d)
         self.assertTrue(wynik['ok'])
+        # Pismo nie powstaje w DOCX: plik pisma tworzy wyłącznie generator PDF (decyzja właściciela 08.10.2026).
+        self.assertNotIn('sciezka_docx', wynik)
         self.assertEqual(wynik['profil_pisma'], 'apelacja')
 
 
@@ -798,110 +800,6 @@ class TestDanacoRegenerator(unittest.TestCase):
         self.assertIn('[x] Gate 0', karta)
         self.assertIn('[x] Lista kontrolna 15/15', karta)
         self.assertIn('[x] **Ostateczna zgodność', karta)
-
-
-class TestDocxBridge(unittest.TestCase):
-    """DocxBridge — adapter DanacoDraft ↔ Danaco Docx MCP."""
-
-    def test_parsuj_sad_pelny(self):
-        from danaco_draft.docx_bridge import parsuj_sad
-        wynik = parsuj_sad("Sąd Okręgowy w Bielsku-Białej, VII Wydz. Karny Odwoławczy")
-        self.assertEqual(wynik['nazwa'], "Sąd Okręgowy w Bielsku-Białej")
-        self.assertEqual(wynik['wydzial'], "VII Wydz. Karny Odwoławczy")
-
-    def test_parsuj_sad_bez_wydzialu(self):
-        from danaco_draft.docx_bridge import parsuj_sad
-        wynik = parsuj_sad("Sąd Rejonowy w Cieszynie")
-        self.assertEqual(wynik['nazwa'], "Sąd Rejonowy w Cieszynie")
-        self.assertEqual(wynik['wydzial'], "")
-
-    def test_parsuj_sad_pusty(self):
-        from danaco_draft.docx_bridge import parsuj_sad
-        wynik = parsuj_sad("")
-        self.assertEqual(wynik['nazwa'], "")
-        self.assertEqual(wynik['wydzial'], "")
-
-    def test_parsuj_strony_oskarzony(self):
-        from danaco_draft.docx_bridge import parsuj_strony
-        wynik = parsuj_strony("Oskarżony: Jan Kowalski")
-        # Default branch (':' bez specyficznego prefixu pozwany/oskarżyciel)
-        self.assertIn("Jan Kowalski", wynik['imie_nazwisko'])
-
-    def test_parsuj_strony_pozwany(self):
-        from danaco_draft.docx_bridge import parsuj_strony
-        wynik = parsuj_strony("Powód: NN, Pozwany: XYZ S.A.")
-        self.assertEqual(wynik['imie_nazwisko'], "XYZ S.A.")
-
-    def test_parsuj_strony_pusty(self):
-        from danaco_draft.docx_bridge import parsuj_strony
-        wynik = parsuj_strony("")
-        self.assertEqual(wynik['imie_nazwisko'], "")
-
-    def test_profile_to_typ_mapping(self):
-        from danaco_draft.docx_bridge import PROFILE_TO_TYP
-        # Wszystkie 11 profili DanacoDraft musi mieć mapowanie
-        oczekiwane_profile = {
-            'pozew', 'apelacja', 'zazalenie', 'skarga_kasacyjna',
-            'skarga_wsa', 'odpowiedz_na_pozew', 'sprzeciw', 'wniosek',
-            'odwolanie', 'subsydiarny_akt_oskarzenia', 'oswiadczenie'
-        }
-        for profil in oczekiwane_profile:
-            self.assertIn(profil, PROFILE_TO_TYP,
-                           f"Brak mapowania dla profilu '{profil}'")
-        # Specyficzne mapowania (z polskimi diakrytykami w wartościach)
-        self.assertEqual(PROFILE_TO_TYP['zazalenie'], 'zażalenie')
-        self.assertEqual(PROFILE_TO_TYP['odwolanie'], 'odwołanie')
-        self.assertEqual(PROFILE_TO_TYP['odpowiedz_na_pozew'], 'odpowiedź')
-
-    def test_mapuj_vault_pelny_pipeline(self):
-        from danaco_draft.docx_bridge import mapuj_vault_na_schemat_docx
-        vault = {
-            'naglowek_sprawy': {'sygnatura': 'II K 9999/26'},
-            'draft_pisma': {
-                'profil_pisma': 'apelacja',
-                'komparycja': {
-                    'oznaczenie_sadu': 'Sąd Okręgowy w Cieszynie, II Wydz. Karny',
-                    'sygnatura': 'II K 9999/26',
-                    'strony': 'Oskarżony: NN',
-                    'oznaczenie_pisma': 'APELACJA',
-                },
-                'petitum': [
-                    {'tresc': 'uchylenie zaskarżonego wyroku'},
-                    {'tresc': 'umorzenie postępowania'},
-                ],
-                'uzasadnienie': [
-                    {'tytul': 'I.', 'tresc': 'Stan faktyczny.'},
-                    {'tytul': 'II.', 'tresc': 'Argumentacja.'},
-                ],
-            },
-        }
-        dane = mapuj_vault_na_schemat_docx(vault)
-        # Sprawdzenie struktury wyjścia zgodnej z Danaco Docx
-        self.assertEqual(dane['typ_pisma'], 'apelacja')
-        self.assertEqual(dane['sygnatura'], 'II K 9999/26')
-        self.assertEqual(dane['sad']['nazwa'], 'Sąd Okręgowy w Cieszynie')
-        self.assertEqual(dane['sad']['wydzial'], 'II Wydz. Karny')
-        self.assertIn('1.', dane['petitum'])
-        self.assertIn('2.', dane['petitum'])
-        self.assertEqual(len(dane['uzasadnienie']), 2)
-
-    def test_mapuj_vault_petitum_string_konwersja(self):
-        """Petitum jako lista dictów konwertowane na numerowany string."""
-        from danaco_draft.docx_bridge import mapuj_vault_na_schemat_docx
-        vault = {
-            'naglowek_sprawy': {},
-            'draft_pisma': {
-                'profil_pisma': 'pozew',
-                'komparycja': {'sygnatura': 'I C 1/26', 'oznaczenie_sadu': '', 'strony': ''},
-                'petitum': [{'tresc': 'A'}, {'tresc': 'B'}, {'tresc': 'C'}],
-                'uzasadnienie': [],
-            },
-        }
-        dane = mapuj_vault_na_schemat_docx(vault)
-        # 3 punkty, każdy z numeracją
-        self.assertIn('1. A', dane['petitum'])
-        self.assertIn('2. B', dane['petitum'])
-        self.assertIn('3. C', dane['petitum'])
 
 
 class TestDanacoKoszty(unittest.TestCase):

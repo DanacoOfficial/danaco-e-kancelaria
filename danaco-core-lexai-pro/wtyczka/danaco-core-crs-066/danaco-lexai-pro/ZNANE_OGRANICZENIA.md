@@ -50,10 +50,8 @@ Walidator `waliduj_lex_trace` w DanacoAudit Gate 3 wykrywa cytowania w piśmie, 
 
 ## Generowanie pism
 
-DanacoDraft kompiluje pisma w dwóch trybach:
-
-1. Wbudowany generator (Cambria 11 pt, interlinia 1.15, prosta struktura) — działa zawsze.
-2. DocxBridge wywołujący szablon Danaco Docx (pełna struktura A–J z komparycją, podstawą prawną, wstępem, wnioskami, petitum, uzasadnieniem, konkluzją, załącznikami, bibliografią) — wymaga zainstalowanego `python-docx`.
+DanacoDraft kompiluje strukturę pisma (`draft_pisma`) bez pliku DOCX i bez szablonów DOCX;
+plik pisma (PDF) tworzy wyłącznie generator PDF e-kancelaria.app (`infrastruktura/generator-pdf`), wywoływany przez witrynę i Workera (decyzja właściciela z 08.10.2026).
 
 Nazewnictwo stron dobierane automatycznie do reżimu sprawy (`danaco_wspolne/role_stron.py`):
 - karne: OSKARŻYCIEL/OSKARŻONY

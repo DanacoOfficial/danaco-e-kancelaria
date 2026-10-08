@@ -19,11 +19,6 @@
       "archived_files": 2280,
       "archive_size_mb": 7.7
     },
-    "danaco-docx": {
-      "version": "1.0.1",
-      "role": "MCP server — 9 narzędzi generowania DOCX (szablon A-J wpięty w Draft)",
-      "files": 14
-    },
     "danaco-ocr": {
       "version": "1.0.0",
       "role": "OCR skanów akt - Tesseract + pol, preprocessing, batch",

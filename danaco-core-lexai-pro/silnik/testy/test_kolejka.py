@@ -305,6 +305,28 @@ class AudytScalonego(unittest.TestCase):
         import shutil
         shutil.rmtree(os.path.join(os.path.dirname(__file__), "_tmp_crs"), ignore_errors=True)
 
+    def test_sygnatury_spoza_bazy_nie_blokuja(self):
+        """Sygnatura spoza bazy LEX to ostrzeżenie: audyt pozytywny, brak braku zakresu "audyt"."""
+        import json
+        import shutil
+        import types
+        from unittest import mock
+        import serwer
+        ostrzezenie = "[NOT_FOUND] treść: pismo.uzasadnienie: Sygnatura 'I CSK 999/99' nie występuje w pełnej bazie"
+        raport = {"ok": True, "gate3": {"ok": True, "ostrzezenia": [ostrzezenie]}, "pismo": {"ok": True},
+                  "sygnatury_spoza_bazy": ["I CSK 999/99"]}
+        wynik = {"rulings": [{"signature": "I CSK 999/99"}]}
+        katalog = os.path.join(os.path.dirname(__file__), "_tmp_crs_ostrz")
+        with mock.patch.object(serwer, "KATALOG_SPRAW_CRS", katalog), \
+                mock.patch.object(serwer.subprocess, "run", return_value=types.SimpleNamespace(stdout=json.dumps(raport))):
+            meta = serwer.audyt_scalonego("t-audyt-ostrz", wynik)
+        shutil.rmtree(katalog, ignore_errors=True)
+        self.assertTrue(meta["ok"])
+        self.assertTrue(meta["gate3"])
+        self.assertEqual(meta["ostrzezenia"], 1)
+        self.assertEqual(meta["uwagi"], [])
+        self.assertFalse(serwer.audyt_negatywny({"audyt_wtyczki": meta}))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -8,9 +8,8 @@
 # minimalnym (Brief, Compas, Ratio, Audit, Index) działa bez żadnych
 # zewnętrznych pakietów (czysty Python 3.10+).
 
-# === Danaco Docx (DOCX A–J) ===
-python-docx>=1.0.0       # template-based generowanie DOCX
-mcp[cli]>=1.0.0          # MCP server (opcjonalne — tryb integracji z Cowork Desktop)
+# === DOCX (mapa sprawy i karta kontrolna; pism nie generuje się w DOCX) ===
+python-docx>=1.0.0       # skrypty/generowanie_docx.py mapa|karta
 
 # === Danaco OCR (skanowane akta) ===
 pytesseract>=0.3.10      # binding do tesseract

@@ -8,7 +8,6 @@ dozwolonych ról.
 Używane przez:
 - DanacoBrief — walidacja `rola_strony` per reżim
 - DanacoDraft.komparycja — wybór właściwego nagłówka strony
-- DocxBridge.mapuj_vault_na_schemat_docx — przekazanie ról do generatora DOCX
 - DanacoAudit Gate 0 — weryfikacja zgodności roli z reżimem
 
 Przykład użycia:
@@ -49,8 +48,8 @@ def _norm(s: str) -> str:
 #   aktywna       — krotka nazw ról strony "wnoszącej" (powód, oskarżyciel, ...)
 #   pasywna       — krotka nazw ról strony "biernej" (pozwany, oskarżony, ...)
 #   pomocnicza    — krotka nazw ról uczestników niesamodzielnych (obrońca, kurator)
-#   naglowek_aktywnej  — nagłówek dla strony aktywnej w komparycji DOCX
-#   naglowek_pasywnej  — nagłówek dla strony pasywnej w komparycji DOCX
+#   naglowek_aktywnej  — nagłówek dla strony aktywnej w komparycji
+#   naglowek_pasywnej  — nagłówek dla strony pasywnej w komparycji
 
 ROLE_PER_REZIM: dict[str, dict] = {
     'cywilny': {

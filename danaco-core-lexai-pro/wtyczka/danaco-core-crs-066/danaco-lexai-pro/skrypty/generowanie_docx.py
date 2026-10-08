@@ -1,21 +1,20 @@
 #!/usr/bin/env python3
 """
 Danaco LexAI Pro v8.2.1 — generowanie_docx.py
-Generator dokumentów DOCX (mapa sprawy, karta kontrolna, pismo procesowe).
+Generator dokumentów DOCX (mapa sprawy, karta kontrolna).
+Pismo procesowe nie powstaje w DOCX: plik pisma (PDF) tworzy wyłącznie generator PDF
+e-kancelaria.app (infrastruktura/generator-pdf), wywoływany przez witrynę i Workera.
 Wymaga: pip install python-docx
 
 Użycie:
     python skrypty/generowanie_docx.py mapa   --input dane.json --output mapa.docx
     python skrypty/generowanie_docx.py karta   --input dane.json --output karta.docx
-    python skrypty/generowanie_docx.py pismo   --input pismo.md  --output pismo.docx
 """
 
 import argparse
 import json
-import re
 import sys
 from datetime import datetime
-from pathlib import Path
 
 try:
     from docx import Document
@@ -48,19 +47,6 @@ PROFIL_KARTA = {
     "rozmiar_naglowek2": Pt(11),
     "kolor_naglowek": RGBColor(0x1B, 0x36, 0x5D),
     "margines": Cm(1.5),
-}
-
-PROFIL_PISMO = {
-    "czcionka": "Cambria",
-    "rozmiar": Pt(11),
-    "rozmiar_naglowek1": Pt(14),
-    "rozmiar_naglowek2": Pt(12),
-    "interlinia": Pt(15),  # 1.3 × 11pt
-    "wciecie": Cm(1.25),
-    "margines_gora": Cm(2.5),
-    "margines_dol": Cm(2.0),
-    "margines_lewy": Cm(3.0),
-    "margines_prawy": Cm(2.0),
 }
 
 
@@ -228,76 +214,23 @@ def generuj_karte(dane: dict, sciezka_wyjscia: str):
     print(f"✅ Karta kontrolna: {sciezka_wyjscia}")
 
 
-# ─── GENEROWANIE PISMA ───────────────────────────────────────────────────────
-
-def generuj_pismo(tekst: str, sciezka_wyjscia: str):
-    """Generuje pismo procesowe jako DOCX z formatowaniem."""
-    doc = Document()
-    profil = PROFIL_PISMO
-    ustaw_marginesy(doc, profil)
-    dodaj_stopke(doc, f"Danaco LexAI Pro v8.2.1")
-
-    # Parsuj tekst — dziel na akapity
-    akapity = tekst.strip().split("\n\n")
-    for akapit in akapity:
-        akapit = akapit.strip()
-        if not akapit:
-            continue
-
-        # Nagłówki (linie zaczynające się od #)
-        if akapit.startswith("# "):
-            dodaj_naglowek(doc, akapit.lstrip("# "), profil, 1)
-        elif akapit.startswith("## "):
-            dodaj_naglowek(doc, akapit.lstrip("# "), profil, 2)
-        else:
-            # Zwykły akapit — justify, wcięcie
-            p = doc.add_paragraph()
-            p.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
-
-            # Obsługa kursywy i pogrubienia
-            czesci = re.split(r'(\*\*[^*]+\*\*|\*[^*]+\*)', akapit)
-            for czesc in czesci:
-                if czesc.startswith("**") and czesc.endswith("**"):
-                    run = p.add_run(czesc[2:-2])
-                    run.font.bold = True
-                elif czesc.startswith("*") and czesc.endswith("*"):
-                    run = p.add_run(czesc[1:-1])
-                    run.font.italic = True
-                else:
-                    run = p.add_run(czesc)
-
-                run.font.name = profil["czcionka"]
-                run.font.size = profil["rozmiar"]
-
-            p.paragraph_format.first_line_indent = profil.get("wciecie")
-            if "interlinia" in profil:
-                p.paragraph_format.line_spacing = profil["interlinia"]
-
-    doc.save(sciezka_wyjscia)
-    print(f"✅ Pismo procesowe: {sciezka_wyjscia}")
-
-
 # ─── CLI ──────────────────────────────────────────────────────────────────────
 
 def main():
     parser = argparse.ArgumentParser(description="Danaco LexAI Pro v8.2.1 — generator DOCX")
-    parser.add_argument("typ", choices=["mapa", "karta", "pismo"],
+    parser.add_argument("typ", choices=["mapa", "karta"],
                         help="Typ dokumentu do wygenerowania")
     parser.add_argument("--input", required=True, help="Plik wejściowy (JSON lub MD)")
     parser.add_argument("--output", required=True, help="Ścieżka pliku wyjściowego DOCX")
 
     args = parser.parse_args()
 
-    if args.typ in ("mapa", "karta"):
-        with open(args.input, "r", encoding="utf-8") as f:
-            dane = json.load(f)
-        if args.typ == "mapa":
-            generuj_mape(dane, args.output)
-        else:
-            generuj_karte(dane, args.output)
-    elif args.typ == "pismo":
-        tekst = Path(args.input).read_text(encoding="utf-8")
-        generuj_pismo(tekst, args.output)
+    with open(args.input, "r", encoding="utf-8") as f:
+        dane = json.load(f)
+    if args.typ == "mapa":
+        generuj_mape(dane, args.output)
+    else:
+        generuj_karte(dane, args.output)
 
 
 if __name__ == "__main__":

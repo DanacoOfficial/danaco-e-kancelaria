@@ -19,7 +19,6 @@ Każde narzędzie:
 
 | Narzędzie | Katalog | Rola | Wersja |
 |---|---|---|---|
-| **Danaco Docx** | `danaco-docx/` | Generowanie pism procesowych DOCX (szablon A–J, MCP server) | 1.0.0 |
 | **Danaco LEX** | `danaco-lex/` | Wyszukiwarka przepisów + komentarzy + wzorów + orzecznictwa | 0.1.13 |
 | **Danaco PDF** | `danaco-pdf/` | Analiza PDF natywnych — tekst, metadane, tabele, detekcja OCR | 1.0.0 |
 | **Danaco OCR** | `danaco-ocr/` | OCR skanów polskich akt (Tesseract + model `pol`) | 1.0.0 |
@@ -47,7 +46,8 @@ Oddzielenie LexAI Pro od Tools daje:
 
 DanacoLexAI Pro w typowym pipeline wywołuje Tools przez:
 
-- **DocxBridge** (`danaco-lexai-pro/danaco_draft/docx_bridge.py`) — adapter do Danaco Docx
 - **LexNavigator** (`danaco-lexai-pro/danaco_lex/navigator.py`) — wyszukiwarka po bazach Danaco LEX
+
+Narzędzia Danaco Docx i DocxBridge usunięto 08.10.2026 (decyzja właściciela): Plik pisma (PDF) tworzy wyłącznie generator PDF e-kancelaria.app (`infrastruktura/generator-pdf`), wywoływany przez witrynę i Workera.
 
 DanacoOCR i DanacoPDF dostępne są jako narzędzia samodzielne — operator decyduje samodzielnie kiedy je wywołać i przekazuje wynik do DanacoCompas jako `kluczowe_fakty` dokumentu.

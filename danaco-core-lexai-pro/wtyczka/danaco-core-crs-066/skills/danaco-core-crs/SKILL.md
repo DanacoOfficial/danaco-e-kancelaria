@@ -98,7 +98,7 @@ DanacoBrief → DanacoProc → DanacoCompas → DanacoRatio → [DanacoDraft] �
 
 Czytaj `instrukcja.md` modułu dopiero, gdy router na niego wskaże. Zasady z sekcji 0 mają pierwszeństwo przed instrukcjami modułów.
 
-**Moduły wyłączone w e-kancelarii:** DanacoMowa (przesłuchania, mowa końcowa), DanacoEgzekucja (chyba że sprawa dotyczy egzekucji wprost), DanacoRender i DocxBridge (wyjściem jest JSON).
+**Moduły wyłączone w e-kancelarii:** DanacoMowa (przesłuchania, mowa końcowa), DanacoEgzekucja (chyba że sprawa dotyczy egzekucji wprost), DanacoRender (wyjściem jest JSON). Wtyczka nie ma szablonów ani generatora DOCX pism: plik pisma (PDF) tworzy wyłącznie generator PDF e-kancelaria.app (`infrastruktura/generator-pdf`), wywoływany przez witrynę i Workera.
 
 ---
 
@@ -121,7 +121,7 @@ Niedopuszczalny środek (`PROFIL_NIEDOPUSZCZALNY`) zmienia rekomendację na wła
 - **A. Pełnomocnik z urzędu** (art. 117–119 KPC, art. 78/80a/87a KPK, art. 244 PPSA) — gdy dopuszczalny i celowy, wskaż to w rekomendacji (`action`).
 - **B. Zwolnienie od kosztów** (art. 102 UKSC) — gdy czynność wymaga opłaty, a dane klienta wskazują trudną sytuację, wskaż wniosek i listę dokumentów do niego.
 - **C. DanacoProc przed merytum** — zawsze.
-- **D. LEX_TRACE** — każde cytowanie przepisu lub orzeczenia poprzedza pobranie z pełnej bazy (nawigator albo narzędzie `lex_*`). Audit Gate 3 (`waliduj_lex_trace`, `waliduj_orzecznictwo`, `waliduj_przepisy`) blokuje sygnatury i przepisy nieobecne w bazie.
+- **D. LEX_TRACE** — każde cytowanie przepisu lub orzeczenia poprzedza pobranie z pełnej bazy (nawigator albo narzędzie `lex_*`). Audit Gate 3 (`waliduj_lex_trace`, `waliduj_orzecznictwo`, `waliduj_przepisy`) blokuje przepisy nieobecne w bazie; sygnatura nieobecna w bazie daje wyłącznie ostrzeżenie (wszystkie sądy), a z wyniku usuwa się ją z `rulings`.
 
 ---
 

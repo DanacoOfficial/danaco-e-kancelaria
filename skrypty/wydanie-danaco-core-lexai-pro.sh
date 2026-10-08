@@ -13,6 +13,9 @@
 #   wydanie-danaco-core-lexai-pro.sh --lista               wydania z wersją, commitem i wynikiem kontroli przedsionka
 #
 # Źródło: `git archive HEAD danaco-core-lexai-pro` (czyste drzewo w tym katalogu), nigdy pliki z dysku.
+# Cofnięcie: --produkcja odkłada zastępowane wydanie produkcji, a --wycofaj wydanie wycofane do katalogu cofnięcia
+# silnika z wtyczką (punkty-przywracania.sh --silnik: kopia bazowa i przyrosty, co najmniej 90 punktów); oba tryby
+# tworzą też punkt przywracania całego stanu (aplikacja, silnik, Worker).
 # Restart instancji tylko przy w_toku 0 i w_kolejce 0; WYMUS=1 pomija tę kontrolę. Zmienna REPO wskazuje inną kopię roboczą.
 set -euo pipefail
 
@@ -43,6 +46,13 @@ stan() { curl -s --max-time 10 "http://127.0.0.1:${PORT[$1]}/stan"; }
 punkt_przywracania() {
   "$(dirname "$(readlink -f "$0")")/punkty-przywracania.sh" utworz --zrodlo wydanie-danaco-core-lexai-pro --opis "$1" \
     || echo "   uwaga: punkt przywracania nie powstał (produkcja bez zmian); ręcznie: punkty-przywracania.sh utworz"
+}
+
+# Wersja silnika z wtyczką odłożona do katalogu cofnięcia (punkty-przywracania.sh --silnik); błąd nie cofa wydania.
+odloz_do_cofniecia() {  # $1 = nazwa wydania, $2 = rola, $3 = opis
+  "$(dirname "$(readlink -f "$0")")/punkty-przywracania.sh" --silnik utworz --zrodlo wydanie-danaco-core-lexai-pro \
+    --wydanie "$REL/$1" --rola "$2" --opis "$3" \
+    || echo "   uwaga: $1 nie trafiło do katalogu cofnięcia; ręcznie: punkty-przywracania.sh --silnik utworz --wydanie $REL/$1"
 }
 
 bezczynny() {
@@ -148,7 +158,7 @@ print("etap", d.get("etap"), "licznik", d.get("licznik"), "podłączenie", d.get
 }
 
 case "$TRYB" in
-  ""|--stan) sed -n '2,16p' "$0"; echo; pokaz_stan; exit 0 ;;
+  ""|--stan) sed -n '2,19p' "$0"; echo; pokaz_stan; exit 0 ;;
 
   --lista)
     for w in "$REL"/*/; do
@@ -247,6 +257,7 @@ case "$TRYB" in
       exit 5
     fi
     printf 'produkcja=%s\n' "$(date -u +%FT%TZ)" >> "$REL/$WP/KONTROLA"
+    [ "$POPRZEDNIE" = brak ] || odloz_do_cofniecia "$POPRZEDNIE" poprzednia-produkcja "zastąpione na produkcji przez $WP"
     punkt_przywracania "silnik na produkcji: $WP"
     echo "Produkcja na $WP. Wycofanie: $0 --wycofaj" ;;
 
@@ -256,7 +267,8 @@ case "$TRYB" in
     przelacz production "$REL/$P" || blad "wycofanie produkcji do $P nieudane (restart) — sprawdź ${JEDNOSTKA[production]}" 5
     echo "$OBECNE" > "$REL/.poprzednie-produkcja"
     kontrola production
+    [ "$OBECNE" = brak ] || odloz_do_cofniecia "$OBECNE" wycofana-z-produkcji "wycofane z produkcji; produkcja na $P"
     punkt_przywracania "wycofanie silnika do $P" ;;
 
-  *) sed -n '2,16p' "$0"; exit 2 ;;
+  *) sed -n '2,19p' "$0"; exit 2 ;;
 esac

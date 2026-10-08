@@ -3,14 +3,17 @@
 DanacoDraft — kompilator pisma procesowego.
 
 Czwarty moduł w łańcuchu — wywoływany po DanacoRatio. Pokrywa stare moduły:
-  kompilator-pisma, standard-pisma, generowanie-docx,
+  kompilator-pisma, standard-pisma,
   generowanie-artefaktow, kontrola-pisma, audytor-pisma, profil-pisma.
 
 Sub-fazy:
   1. WYBÓR PROFILU — pozew/apelacja/zażalenie/skarga/odpowiedź/wniosek
   2. KOMPILACJA NARRACJI — komparycja → petitum → uzasadnienie → załączniki
   3. STANDARD PISMA — Cambria 11pt / interlinia 1.15 / brak hedgingu / pełna subsumpcja
-  4. GENEROWANIE DOCX — integracja z danaco-tools/danaco-docx/
+
+Plik pisma: DanacoDraft nie tworzy pliku DOCX ani nie korzysta z szablonów DOCX (decyzja
+właściciela z 08.10.2026). Plik pisma (PDF) tworzy wyłącznie generator PDF e-kancelaria.app
+(`infrastruktura/generator-pdf`), wywoływany przez witrynę i Workera na podstawie wyniku silnika.
 
 TWARDE wymuszenia:
 - Ratio musi być wykonane (sprawdzanie material_do_pisma + strategia_zatwierdzona)
@@ -24,7 +27,6 @@ TWARDE wymuszenia:
 Po Drafcie zapisuje:
 - draft_pisma — pełna struktura pisma
 - profil_pisma_uzyty
-- sciezka_docx — gdzie zapisany plik (gdy wygenerowano)
 - bramka4_wstepna — własny audyt narracyjności (bez hedgingu, subsumpcja)
 - etap: DRAFT_OK → AUDIT
 - checkpoint: 'po-draft'
@@ -348,7 +350,6 @@ def uruchom_draft(
     petitum: list,
     uzasadnienie: list,
     zalaczniki: list = None,
-    generuj_docx: bool = False,
     force: bool = False,
 ) -> dict:
     """
@@ -362,7 +363,6 @@ def uruchom_draft(
         petitum: Lista wniosków
         uzasadnienie: Lista sekcji uzasadnienia
         zalaczniki: Opcjonalna lista załączników
-        generuj_docx: Czy wygenerować plik DOCX (wymaga danaco-tools/danaco-docx/)
         force: Ignoruj średnie wymuszenia
 
     Raises:
@@ -439,17 +439,10 @@ def uruchom_draft(
         )
         raise DraftError(komunikat)
 
-    # Generowanie DOCX (gdy zlecone)
-    sciezka_docx = None
-    if generuj_docx:
-        sciezka_docx = _generuj_docx(idx, draft)
-
     # Zapis w vault
     idx.save('draft_pisma', draft)
     idx.save('profil_pisma_uzyty', {'profil': profil_pisma})
     idx.save('bramka4_wstepna', bramka4)
-    if sciezka_docx:
-        idx.save('sciezka_docx', {'sciezka': sciezka_docx})
 
     # Update meta
     idx.save('_meta_etap', {'etap': 'DRAFT_OK → AUDIT'})
@@ -464,7 +457,6 @@ def uruchom_draft(
         'liczba_sekcji_uzasadnienia': len(uzasadnienie),
         'liczba_zalacznikow': len(zalaczniki or []),
         'bramka4_wstepna_ok': bramka4['ok'],
-        'sciezka_docx': sciezka_docx,
         'checkpoint': 'po-draft',
         'ostrzezenia_walidacji': problemy if force else [],
         'nastepny_modul': {
@@ -481,108 +473,6 @@ def uruchom_draft(
     }
 
 
-def _generuj_docx(idx: DanacoIndex, draft: dict) -> str:
-    """
-    Generuje plik DOCX. Hierarchia:
-
-    1. **DocxBridge → szablon A–J** (`danaco-tools/danaco-docx/generator.py`)
-       — preferowane źródło. Pełen szablon z bibliografią, TOC, sekcjami A–J.
-    2. **Wbudowany python-docx** — fallback gdy DocxBridge niedostępny.
-       Czcionka Cambria 11, struktura podstawowa: komparycja → petitum →
-       uzasadnienie → załączniki.
-    3. **Markdown** — gdy python-docx też nie ma.
-    """
-    sciezka = idx.danaco_path / 'pisma' / f"{draft['profil_pisma'].upper()}_{idx.sygnatura.replace('/', '-').replace(' ', '_')}.docx"
-    sciezka.parent.mkdir(parents=True, exist_ok=True)
-
-    # ── PRIORYTET 1: DocxBridge → szablon A–J ────────────────────────────────
-    try:
-        from danaco_draft.docx_bridge import generuj_przez_docx_mcp
-        # Bridge dostaje stan vault z bieżącym draftem: nowy draft zapisuje się dopiero po generacji.
-        vault_state = dict(idx.load_all() or {}) if hasattr(idx, 'load_all') else {}
-        vault_state['draft_pisma'] = draft
-        if not vault_state.get('naglowek_sprawy'):
-            vault_state['naglowek_sprawy'] = idx.load('naglowek_sprawy') or {}
-
-        wynik_bridge = generuj_przez_docx_mcp(vault_state, sciezka)
-        if wynik_bridge:
-            return str(wynik_bridge)
-        # bridge zwrócił None → fallback poniżej
-    except ImportError:
-        # DocxBridge niedostępny — fallback
-        pass
-    except Exception as exc:
-        # Bridge istnieje, ale wystąpił błąd generowania — log i fallback
-        print(f"[DanacoDraft] DocxBridge błąd: {exc} — fallback do wbudowanego generatora",
-              file=sys.stderr)
-
-    # ── PRIORYTET 2: wbudowany python-docx ───────────────────────────────────
-    try:
-        from docx import Document
-        from docx.shared import Pt
-        doc = Document()
-        # Czcionka domyślna Cambria 11
-        styl = doc.styles['Normal']
-        styl.font.name = 'Cambria'
-        styl.font.size = Pt(11)
-
-        # Komparycja
-        komp = draft['komparycja']
-        doc.add_paragraph(komp.get('oznaczenie_sadu', ''))
-        doc.add_paragraph(f"Sygn. akt: {komp.get('sygnatura', '')}")
-        doc.add_paragraph()
-        doc.add_paragraph(komp.get('strony', ''))
-        doc.add_paragraph()
-        h = doc.add_paragraph()
-        h.add_run(komp.get('oznaczenie_pisma', '')).bold = True
-        doc.add_paragraph()
-
-        # Petitum
-        doc.add_paragraph().add_run('Wnoszę o:').bold = True
-        for i, w in enumerate(draft['petitum'], 1):
-            doc.add_paragraph(f"{i}. {w.get('tresc', '')}")
-        doc.add_paragraph()
-
-        # Uzasadnienie
-        doc.add_paragraph().add_run('UZASADNIENIE').bold = True
-        doc.add_paragraph()
-        for sek in draft['uzasadnienie']:
-            h = doc.add_paragraph()
-            h.add_run(sek.get('tytul', '')).bold = True
-            doc.add_paragraph(sek.get('tresc', ''))
-            doc.add_paragraph()
-
-        # Załączniki
-        if draft.get('zalaczniki'):
-            doc.add_paragraph().add_run('Załączniki:').bold = True
-            for i, z in enumerate(draft['zalaczniki'], 1):
-                doc.add_paragraph(f"{i}. {z}")
-
-        doc.save(str(sciezka))
-        return str(sciezka)
-    except ImportError:
-        # ── PRIORYTET 3: Markdown fallback ───────────────────────────────────
-        md_sciezka = sciezka.with_suffix('.md')
-        with open(md_sciezka, 'w', encoding='utf-8') as f:
-            komp = draft['komparycja']
-            f.write(f"{komp.get('oznaczenie_sadu', '')}\n\n")
-            f.write(f"**Sygn. akt:** {komp.get('sygnatura', '')}\n\n")
-            f.write(f"{komp.get('strony', '')}\n\n")
-            f.write(f"# {komp.get('oznaczenie_pisma', '')}\n\n")
-            f.write("## Wnoszę o:\n\n")
-            for i, w in enumerate(draft['petitum'], 1):
-                f.write(f"{i}. {w.get('tresc', '')}\n")
-            f.write("\n## UZASADNIENIE\n\n")
-            for sek in draft['uzasadnienie']:
-                f.write(f"### {sek.get('tytul', '')}\n\n")
-                f.write(f"{sek.get('tresc', '')}\n\n")
-            if draft.get('zalaczniki'):
-                f.write("**Załączniki:**\n\n")
-                for i, z in enumerate(draft['zalaczniki'], 1):
-                    f.write(f"{i}. {z}\n")
-        return str(md_sciezka)
-
-
 def cli():
     import argparse, json
     ap = argparse.ArgumentParser(description='DanacoDraft — kompilacja pisma')
@@ -590,7 +480,6 @@ def cli():
     ap.add_argument('--sygnatura', required=True)
     ap.add_argument('--draft-json', required=True,
                     help='Plik JSON z {profil_pisma, komparycja, petitum, uzasadnienie, zalaczniki?}')
-    ap.add_argument('--generuj-docx', action='store_true')
     ap.add_argument('--force', action='store_true')
     args = ap.parse_args()
 
@@ -604,7 +493,6 @@ def cli():
             petitum=plik['petitum'],
             uzasadnienie=plik['uzasadnienie'],
             zalaczniki=plik.get('zalaczniki'),
-            generuj_docx=args.generuj_docx,
             force=args.force,
         )
         print(json.dumps(wynik, ensure_ascii=False, indent=2))

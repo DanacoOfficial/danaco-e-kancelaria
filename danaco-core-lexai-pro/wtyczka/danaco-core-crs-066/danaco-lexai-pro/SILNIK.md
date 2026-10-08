@@ -165,7 +165,7 @@ Workflow powie ci, który moduł wczytać dalej. Nie zgaduj. Nie improwizuj. Nie
 Każde wywołanie metody nawigatora (`pokaz_artykul`, `wzmocnij`, `znajdz_orzeczenia_dla_przepisu`, `pokaz_linie_orzecznicza`) jest logowane w `nav.trace[]`. DanacoAudit Gate 3 wywołuje `waliduj_lex_trace`:
 
 - Cytowania w piśmie bez odpowiadającego wywołania nawigatora → ostrzeżenie `BRAK_TRACE_LEX` lub `BRAK_TRACE_PRZEPIS` (prawdopodobna halucynacja)
-- Sygnatura cytowana, która nie istnieje w `bazy/orzecznictwo/index_sygnatury.json` → blokada `NOT_FOUND`
+- Sygnatura cytowana, której nie ma w pełnej bazie Danaco LEX → wyłącznie ostrzeżenie `NOT_FOUND` (SN, NSA, sądy apelacyjne, WSA) albo `SYGNATURA_POZA_BAZA` (pozostałe sądy); sygnatura spoza bazy nigdy nie blokuje pisma (decyzja właściciela z 08.10.2026)
 - Artykuł cytowany, który nie istnieje w `bazy/przepisy/` → blokada `NORMA_NOT_FOUND`
 - Teza niespójna z plikiem orzeczenia → blokada `TEZA_NIESPOJNA`
 

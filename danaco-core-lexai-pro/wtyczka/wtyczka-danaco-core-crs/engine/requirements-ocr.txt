@@ -1,9 +1,0 @@
-# Danaco Core CRS — zależności dokumentowe/OCR obrazu produkcyjnego
-# Instalowane PONAD requirements.txt. Zasilają zdolności toku redakcyjnego, które
-# bez nich degradują (capabilities → docx_pdf / ocr_pdf / raster_pdf / natywny PDF):
-pytesseract>=0.3.10,<0.4   # OCR — wymaga SYSTEMOWEGO tesseract-ocr + tesseract-ocr-pol
-Pillow>=10,<12             # obrazy wejściowe/preprocessing dla OCR
-pdfplumber>=0.11,<1        # natywny PDF: tekst i tabele (tools_pdf_tekst / tools_pdf_tabele)
-pdf2image>=1.17,<2         # alternatywny backend rasteryzacji PDF→obraz (wymaga poppler-utils)
-# docx2pdf NIE jest tu wymagany — to fallback Windows/macOS (MS Word). W obrazie
-# produkcyjnym (Linux) skład DOCX→PDF realizuje LibreOffice headless.

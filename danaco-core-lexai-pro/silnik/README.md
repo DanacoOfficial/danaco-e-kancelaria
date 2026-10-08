@@ -14,14 +14,13 @@ Most `ekancelaria-most` (3100, `/silnik/analiza`, `/silnik/zlec`, `/poczta`), ap
 |---|---|
 | `silnik/serwer.py` | serwer HTTP: `/analiza`, `/asystent`, `/poczta`, `/stan`; rotacja kont, karencje, przycinanie odpowiedzi |
 | `silnik/prompt-*.md` | prompty: LexAI Pro (system), analiza, pismo, asystent, asystent wyszukiwania |
-| `wtyczka/wtyczka-danaco-core-crs/` | wtyczka Danaco Core CRS v2.0.0: orchestrator (skill `danaco`), 6 agentów etapowych, bramki DanacoGate, silnik MCP `engine/` (96 narzędzi) |
+| `wtyczka/danaco-core-crs-066/` | wtyczka Danaco Core CRS 0.6.6 (aktywna); wariant 2.0.0 usunięty z repozytorium 08.10.2026, zachowany w katalogu cofnięcia `punkty-przywracania-danaco-core-lexai-pro/` |
 | `wtyczka/.../.claude-plugin/plugin.json` | manifest wtyczki (musi być w repozytorium; wyjątek w `.gitignore`) |
 
 ## Jak analiza używa wtyczki
 1. `--plugin-dir` z `SILNIK_WTYCZKA`; brak katalogu = analiza odrzucona kodem `brak_wtyczki` (pole `wtyczka` w `/stan`).
-2. MCP z `SILNIK_MCP` (`/etc/danaco/mcp-lex-ekancelaria.json`): `lex-baza-prawa` (8013, PostgreSQL LEX)
-   oraz `danaco-core` (stdio, `engine/bootstrap.py`, venv `/var/lib/ekancelaria-silnik/crs/venv`,
-   pełna baza SQLite `lex.db` LexAI Pro).
+2. MCP z `SILNIK_MCP` (`/etc/danaco/mcp-lex-ekancelaria.json`): `lex-baza-prawa` (8013, PostgreSQL LEX).
+   Serwer `danaco-core` (`engine/bootstrap.py`) należał do wariantu wtyczki 2.0.0, usuniętego z repozytorium 08.10.2026.
 3. `SILNIK_TRYB_WTYCZKI=pelny`: polecenie każe wywołać skill wtyczki, założyć sprawę (`sprawa_init`,
    katalog `SILNIK_SPRAWY_CRS`) i delegować agentów etapowych z walidacją bram (`etap_waliduj`).
    Bieg trwa >10 min, stąd `SILNIK_LIMIT_CZASU=1800` (sam bieg) i `MOST_LIMIT_CZASU=7200` (kolejka + bieg).

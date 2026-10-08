@@ -14,7 +14,7 @@ Cztery. Krytyczny — gdy jest pilnie, zagrożony termin, sprzeczność w aktach
 
 ### Czy mogę wyłączyć Pana Paragrafu?
 
-Możesz wyciszyć poszczególne formy obecności — np. wyłączyć toasty na czas intensywnego pisania. Nie możesz wyłączyć go całkowicie, bo jest integralną częścią systemu kontroli jakości (Hard Controller). Baner kontekstowy jest zawsze widoczny, ale nieprzerywający — jak pasek statusu.
+Możesz wyciszyć poszczególne formy obecności — np. wyłączyć toasty na czas intensywnego pisania. Nie możesz wyłączyć go całkowicie, bo jest integralną częścią interfejsu platformy. Baner kontekstowy jest zawsze widoczny, ale nieprzerywający — jak pasek statusu.
 
 ### Dlaczego mówi w pierwszej osobie?
 
@@ -34,7 +34,7 @@ Milczy. Pan Paragraf nie komentuje oczywistości i nie generuje komunikatów dla
 
 ### Czy Pan Paragraf może pisać za mnie pisma?
 
-Pan Paragraf generuje szkic pisma na podstawie diagnostyki i strategii — w module LexDraft. Ale nie pisze „za prawnika”. Tworzy pierwszą wersję, którą prawnik przegląda, edytuje, uzupełnia. W trakcie edycji sugeruje orzecznictwo, sygnalizuje braki, wykrywa sprzeczności z diagnostyką. Praca jest wspólna — prawnik decyduje, system wspiera.
+Pan Paragraf generuje szkic pisma na podstawie diagnostyki i strategii. Ale nie pisze „za prawnika”. Tworzy pierwszą wersję, którą prawnik przegląda, edytuje, uzupełnia. W trakcie edycji sugeruje orzecznictwo, sygnalizuje braki, wykrywa sprzeczności z diagnostyką. Praca jest wspólna — prawnik decyduje, system wspiera.
 
 ### Czy Pan Paragraf działa też poza platformą (email, telefon)?
 

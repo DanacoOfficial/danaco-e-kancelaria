@@ -40,6 +40,3 @@ Migracja danych z istniejących systemów jest wspierana. Zakres i sposób impor
 
 Nie. Danaco Core to aplikacja webowa wymagająca połączenia z internetem. Diagnostyka, orzecznictwo i AI działają po stronie serwera. Edytor ma autosave co 30 sekund — jeśli stracisz połączenie na chwilę, nie stracisz pracy.
 
-### Jak działa wyszukiwarka relacyjna (LexQuery)?
-
-LexQuery przeszukuje akta sprawy nie po słowach kluczowych, ale po relacjach między dokumentami. Wykrywa sprzeczności (dokument A mówi X, dokument B mówi Y), powtórzenia, niespójności dat, osoby pojawiające się w różnych kontekstach. Rzeczy, których nie widać czytając każdy dokument osobno. Dla prawnika to jak mieć asystenta, który przeczytał akta 5 razy i porównał każdy szczegół.

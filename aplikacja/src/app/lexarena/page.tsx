@@ -192,8 +192,8 @@ const dlaKogo = [
   },
   {
     Icon: Scale,
-    title: "Kancelarie B2B (white-label)",
-    desc: "Integracja z systemem kancelarii. Wysyłasz klientowi link, on ćwiczy, Ty dostajesz raport. Nowa pozycja w ofercie, zero dodatkowej pracy. Licencja hurtowa od 20 sesji/mc.",
+    title: "Kancelarie B2B",
+    desc: "Kancelaria kupuje pakiet LexArena dla klienta, klient ćwiczy odpowiedzi, a raport PDF trafia do przygotowania sprawy. Większy wolumen sesji — oferta na zapytanie.",
   },
   {
     Icon: Gavel,
@@ -274,8 +274,8 @@ const faq = [
     a: "Termin startu zostanie ogłoszony; osoby z listy oczekujących dostaną wiadomość jako pierwsze (closed beta dla wybranych, najpierw użytkownicy z aktywnymi sprawami). Early-access z listy oczekujących: automatyczny rabat 40% na pierwszą sesję — bez kodu, bez kruczków.",
   },
   {
-    q: "Czy kancelarie mogą to kupić dla klientów (white-label)?",
-    a: "Tak — oferta B2B od 20 sesji/mc, rozliczenie wolumenowe, własne logo w raporcie. Kontakt: support@e-kancelaria.app z dopiskiem „LexArena B2B”.",
+    q: "Czy kancelarie mogą to kupić dla klientów?",
+    a: "Tak — kancelaria może kupić pakiet LexArena dla klienta. Przy większej liczbie sesji przygotujemy ofertę na zapytanie: support@e-kancelaria.app z dopiskiem „LexArena B2B”.",
   },
   {
     q: "Jak to jest lepsze niż rozmowa z prawnikiem?",
@@ -799,7 +799,7 @@ export default function LexArenaPage() {
               className="text-center text-sm mt-8"
               style={{ color: "var(--color-text-muted)" }}
             >
-              Oferta B2B dla kancelarii (white-label, 20+ sesji/mc):{" "}
+              Oferta B2B dla kancelarii (większa liczba sesji):{" "}
               <a
                 href="mailto:support@e-kancelaria.app?subject=LexArena%20B2B"
                 style={{ color: "var(--color-brand-primary)" }}

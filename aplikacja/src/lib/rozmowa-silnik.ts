@@ -100,6 +100,7 @@ export async function wywolajSilnik(dane: WywolanieSilnika): Promise<OdpowiedzSi
         pytanie: dane.pytanie,
         zakres: dane.zakres || "wszystko",
         kontekst: [GRANICA_U5, dane.kontekst || ""].filter(Boolean).join("\n\n").slice(0, 2000),
+        agent: "e-kancelaria",
       }),
       signal: sygnal,
       cache: "no-store",

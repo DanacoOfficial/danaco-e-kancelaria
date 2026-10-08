@@ -46,12 +46,14 @@ class Atrapa:
                 except queue.Empty:
                     kod, ladunek = 200, {"ok": True}
                 tresc = json.dumps(ladunek).encode()
+                # Żądanie trafia do kolejki przed odpowiedzią: klient, który ją dostał, widzi już swój wpis
+                # (zapis po odpowiedzi dawał wyścig — qsize w teście i wpisy przeciekające do następnego testu).
+                atrapa.zadania.put((self.path, dict(self.headers), cialo))
                 self.send_response(kod)
                 self.send_header("Content-Type", "application/json")
                 self.send_header("Content-Length", str(len(tresc)))
                 self.end_headers()
                 self.wfile.write(tresc)
-                atrapa.zadania.put((self.path, dict(self.headers), cialo))
 
         self.serwer = ThreadingHTTPServer(("127.0.0.1", 0), Obsluga)
         self.adres = f"http://127.0.0.1:{self.serwer.server_address[1]}"
@@ -88,6 +90,7 @@ class TestMostu(unittest.TestCase):
             "MOST_SILNIK_URL": cls.silnik.adres, "MOST_WORKER_SEKRET": SEKRET_WORKERA,
             "MOST_ODDZWON_URL": cls.worker.adres, "MOST_DZIENNIK": cls.dziennik,
             "MOST_LIMIT_CZASU": "10", "MOST_ODDZWON_LIMIT": "5",
+            "MOST_KATALOG_STANU": os.path.join(cls.tmp.name, "stan"),
         })
         cls.most.Obsluga.log_message = lambda *a: None
         cls.serwer = ThreadingHTTPServer(("127.0.0.1", 0), cls.most.Obsluga)
@@ -107,6 +110,11 @@ class TestMostu(unittest.TestCase):
             for q in (atrapa.zadania, atrapa.odpowiedzi):
                 while not q.empty():
                     q.get_nowait()
+        # Każdy test ma własny katalog stanu (kolejka doręczeń, zlecenia przyjęte, odrzucone).
+        self.stan = tempfile.mkdtemp(dir=self.tmp.name)
+        latka = mock.patch.object(self.most, "KATALOG_STANU", self.stan)
+        latka.start()
+        self.addCleanup(latka.stop)
 
     def zapytaj(self, metoda, sciezka, cialo=b"", naglowki=None):
         polaczenie = http.client.HTTPConnection("127.0.0.1", self.port, timeout=10)
@@ -277,6 +285,76 @@ class TestMostu(unittest.TestCase):
             kod, dane = self.zapytaj("POST", "/silnik/sprawa", cialo, podpisz(cialo))
             self.assertEqual((kod, dane["kod"]), (400, oczekiwany), cialo)
         self.assertEqual(self.zapytaj("POST", "/silnik/sprawa", b"", {"Content-Length": "0"})[0], 413)
+        self.assertTrue(self.silnik.zadania.empty())
+
+    # --- odporność dostawy (audyt 08.10.2026) ----------------------------------
+    def pliki(self, podkatalog):
+        katalog = os.path.join(self.stan, podkatalog)
+        return sorted(os.listdir(katalog)) if os.path.isdir(katalog) else []
+
+    def test_zlecenie_z_lista_zamiast_obiektu_400(self):
+        cialo = b'[{"sprawa_id":"s11"}]'
+        kod, dane = self.zapytaj("POST", "/silnik/zlec", cialo, podpisz(cialo))
+        self.assertEqual((kod, dane["kod"]), (400, "brak_sprawy"))
+
+    def test_json_innego_typu_od_silnika_wraca_jako_blad_kontraktu(self):
+        # INT-07-06: HTTP 200 z [] nie przerywa wątku, Worker dostaje błąd i może od razu ponowić bieg.
+        for tresc in ([], None, 7, "napis"):
+            self.silnik.odpowiedzi.put((200, tresc))
+            with mock.patch.object(self.most.time, "sleep"):
+                self.most.wykonaj_i_oddzwon(b'{"sprawa_id":"s12"}', "s12")
+            self.silnik.zadania.get(timeout=10)
+            _, _, odeslane = self.worker.zadania.get(timeout=10)
+            self.assertEqual(json.loads(odeslane)["kod"], "zla_odpowiedz_silnika", tresc)
+
+    def test_wynik_czeka_w_kolejce_doreczen_i_trafia_do_workera_po_awarii(self):
+        # INT-07-01: trzy błędy Workera nie porzucają wyniku; strażnik widzi sprawę jako trwającą.
+        for _ in range(3):
+            self.worker.odpowiedzi.put((503, {"ok": False}))
+        self.silnik.odpowiedzi.put((200, {"ok": True, "wynik": {"findings": ["a"]}}))
+        with mock.patch.object(self.most.time, "sleep"):
+            self.most.wykonaj_i_oddzwon(b'{"sprawa_id":"s13","proba_id":"p-13"}', "s13")
+        # Atrapa zapisuje żądanie po wysłaniu odpowiedzi: czekamy na każde z trzech, zamiast liczyć kolejkę.
+        for _ in range(3):
+            self.worker.zadania.get(timeout=10)
+        self.assertEqual(len(self.pliki("dostawy")), 1)
+        self.assertTrue(self.most.stan_zlecenia("s13")["w_toku"])
+        self.assertEqual(self.most.ponow_dostawy(time.time() + 3600), 1)
+        _, _, odeslane = self.worker.zadania.get(timeout=10)
+        self.assertEqual(json.loads(odeslane)["proba_id"], "p-13")
+        self.assertEqual(self.pliki("dostawy"), [])
+        self.assertFalse(self.most.stan_zlecenia("s13")["w_toku"])
+
+    def test_wynik_odrzucony_przez_workera_trafia_do_odrzuconych(self):
+        self.worker.odpowiedzi.put((401, {"ok": False}))
+        self.silnik.odpowiedzi.put((200, {"ok": True}))
+        self.most.wykonaj_i_oddzwon(b'{"sprawa_id":"s14"}', "s14")
+        self.worker.zadania.get(timeout=10)
+        self.assertEqual(self.pliki("dostawy"), [])
+        self.assertEqual(len(self.pliki("odrzucone")), 1)
+
+    def test_zlecenie_przyjete_przed_restartem_wraca_do_silnika(self):
+        # INT-07-01: zlecenie zapisane przed 202 jest liczone po restarcie mostu i doręczane Workerowi.
+        cialo = b'{"sprawa_id":"s15","kategoria":"x"}'
+        plik = self.most.przyjmij_zlecenie(cialo, "s15", "p-15")
+        self.assertTrue(plik and os.path.isfile(plik))
+        self.silnik.odpowiedzi.put((200, {"ok": True, "wynik": {"findings": ["b"]}}))
+        self.assertEqual(self.most.odtworz_przyjete(), 1)
+        sciezka, _, przekazane = self.silnik.zadania.get(timeout=10)
+        self.assertEqual((sciezka, przekazane), ("/analiza", cialo))
+        self.worker.zadania.get(timeout=10)
+        for _ in range(50):
+            if not self.pliki("przyjete"):
+                break
+            time.sleep(0.05)
+        self.assertEqual(self.pliki("przyjete"), [])
+
+    def test_przeciazenie_odrzucane_od_razu(self):
+        # PERF-04: ponad limit zleceń w toku most nie przyjmuje kolejnych (Worker ponowi później).
+        cialo = b'{"sprawa_id":"s16","kategoria":"x"}'
+        with mock.patch.object(self.most, "MAKS_OCZEKUJACYCH", 0):
+            kod, dane = self.zapytaj("POST", "/silnik/zlec", cialo, podpisz(cialo))
+        self.assertEqual((kod, dane["kod"]), (503, "przeciazenie"))
         self.assertTrue(self.silnik.zadania.empty())
 
 

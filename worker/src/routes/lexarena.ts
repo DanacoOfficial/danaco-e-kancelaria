@@ -362,7 +362,10 @@ export async function handleRaportDlaWitryny(id: string, request: Request, env: 
   const token = new URL(request.url).searchParams.get("token") || "";
   const w = await sesjaZDostepem(env, id, token);
   if (!w || !w.sesja.raport) return json({ ok: false, kod: "brak_raportu" }, 404);
-  const raport = JSON.parse(w.sesja.raport) as { ocena?: unknown; skrypt?: unknown };
+  // Ta sama kontrola okresu dostępu co przy odczycie sesji: PDF raportu nie jest furtką po wygaśnięciu (SEC-05).
+  if (!dostepAktywny(w.dostep, Date.now())) return json({ ok: false, kod: "dostep_wygasl" }, 403);
+  let raport: { ocena?: unknown; skrypt?: unknown };
+  try { raport = JSON.parse(w.sesja.raport) as typeof raport; } catch { return json({ ok: false, kod: "brak_raportu" }, 404); }
   if (!raport.ocena || !raport.skrypt) return json({ ok: false, kod: "raport_niekompletny" }, 409);
   return json({ ok: true, sesjaId: w.sesja.id, kategoria: w.sesja.kategoria, utworzono: w.sesja.created_at, raport });
 }

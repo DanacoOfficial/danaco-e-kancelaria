@@ -11,6 +11,7 @@ from __future__ import annotations
 import heapq
 import itertools
 import threading
+import time
 
 
 class KolejkaPriorytetowa:
@@ -26,12 +27,21 @@ class KolejkaPriorytetowa:
     def _miesci(self, priorytet: bool) -> bool:
         return self.w_toku < self.limit + (self.rezerwa if priorytet else 0)
 
-    def zajmij(self, priorytet: bool) -> None:
+    def zajmij(self, priorytet: bool, czekanie_s: float | None = None) -> None:
+        """Miejsce w kolejce; z czekanie_s oczekiwanie jest ograniczone (TimeoutError), żeby zlecenie
+        nie czekało dłużej, niż wywołujący (most) na nie poczeka (audyt 08.10.2026, AI-06)."""
         wpis = (0 if priorytet else 1, next(self._numer))
+        koniec = None if czekanie_s is None else time.monotonic() + czekanie_s
         with self._warunek:
             heapq.heappush(self._oczekujace, wpis)
             while not (self._oczekujace[0] == wpis and self._miesci(priorytet)):
-                self._warunek.wait()
+                reszta = None if koniec is None else koniec - time.monotonic()
+                if reszta is not None and reszta <= 0:
+                    self._oczekujace.remove(wpis)
+                    heapq.heapify(self._oczekujace)
+                    self._warunek.notify_all()
+                    raise TimeoutError("kolejka_przekroczona")
+                self._warunek.wait(reszta)
             heapq.heappop(self._oczekujace)
             self.w_toku += 1
             if priorytet:
@@ -56,12 +66,12 @@ class KolejkaPriorytetowa:
                 "rezerwa_priorytetu": self.rezerwa,
             }
 
-    def miejsce(self, priorytet: bool):
+    def miejsce(self, priorytet: bool, czekanie_s: float | None = None):
         kolejka = self
 
         class _Miejsce:
             def __enter__(self):
-                kolejka.zajmij(priorytet)
+                kolejka.zajmij(priorytet, czekanie_s)
                 return self
 
             def __exit__(self, *_):

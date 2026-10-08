@@ -103,7 +103,7 @@ export default function StepSummary({
 
       {/* Case strength + Deadline + Document checklist */}
       <div className="space-y-4 mb-6">
-        <CaseStrengthMeter answers={answers} fileCount={fileCount} subtypeId={subtypeId} />
+        <CaseStrengthMeter answers={answers} fileCount={fileCount} />
         <DeadlineCard subtypeId={subtypeId} />
         <DocumentChecklist subtypeId={subtypeId} />
       </div>

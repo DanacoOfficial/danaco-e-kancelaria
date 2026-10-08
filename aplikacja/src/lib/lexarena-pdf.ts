@@ -1,3 +1,4 @@
+import { wygladaNaPdf } from "./dokumenty-pdf";
 import { KATEGORIE_ZAMOWIEN } from "./produkty";
 
 /** Raport sesji LexArena zapisany w Workerze (ocena i skrypt odpowiedzi). */
@@ -81,5 +82,7 @@ export async function pdfRaportuLexArena(d: DaneRaportuLexArena): Promise<Uint8A
     signal: AbortSignal.timeout(90_000),
   });
   if (!res.ok) throw new Error(`generator ${res.status}`);
-  return new Uint8Array(await res.arrayBuffer());
+  const plik = new Uint8Array(await res.arrayBuffer());
+  if (!wygladaNaPdf(plik)) throw new Error("generator: odpowiedź nie jest kompletnym PDF");
+  return plik;
 }

@@ -17,7 +17,7 @@ Skompilować pismo procesowe we wzorcu A–I (komparycja, petitum, uzasadnienie,
 ## Wyzwalacz i zlecenie
 ```json
 { "id": "2026-06-16T1030_IIKp20426_pismo", "case_folder": "II_Kp_204-26",
-  "sygnatura": "II Kp 204/26", "preset": "pismo",
+  "sygnatura": "II Kp 100/26", "preset": "pismo",
   "parametry": { "profil_pisma": "zazalenie", "punkt_kontrolny": true }, "status": "NOWE" }
 ```
 `profil_pisma` ∈ {pozew, apelacja, **zazalenie**, skarga_kasacyjna, skarga_wsa, odpowiedz_na_pozew, sprzeciw, wniosek, odwolanie, subsydiarny_akt_oskarzenia, oswiadczenie}. `punkt_kontrolny` (domyślnie `true` dla presetu `pismo`): flaga zlecenia — nie parametr żadnego narzędzia — czytana przez agenta/`hub_plan()`, rozstrzyga, czy agent zatrzymuje się po zbudowaniu briefu.

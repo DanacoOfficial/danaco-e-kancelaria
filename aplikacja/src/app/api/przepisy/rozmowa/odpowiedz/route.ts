@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { czyZalogowany } from "@/lib/sesja";
+import { uzytkownikSesji } from "@/lib/sesja";
 import { BUDZET } from "@/lib/rozmowa-kontrakt";
 import { pobierzSesje } from "@/lib/rozmowa-sesja";
 import { zbudujStrumien } from "@/lib/rozmowa-strumien";
@@ -24,7 +24,9 @@ export async function POST(req: NextRequest) {
   const obce = sprawdzZrodlo(req);
   if (obce) return obce;
 
-  if (!(await czyZalogowany())) {
+  // Rozmowa należy do konta, które ją otworzyło (SEC-06): potrzebny identyfikator, nie sam fakt zalogowania.
+  const uzytkownik = await uzytkownikSesji();
+  if (!uzytkownik) {
     return blad("wymagane_konto", "Rozmowa z bazą wymaga konta", 401);
   }
 
@@ -46,10 +48,10 @@ export async function POST(req: NextRequest) {
     return blad("zle_zadanie", "Nieprawidłowe żądanie", 400);
   }
 
-  const sesja = pobierzSesje(String(cialo.id_sesji || ""));
+  const sesja = pobierzSesje(String(cialo.id_sesji || ""), uzytkownik);
   if (!sesja) {
-    // Kontrakt: sesja nieznana albo wygasla -> 410, zeby klient odroznil ja od
-    // bledu skladni i mogl zaczac rozmowe od nowa bez zgadywania.
+    // Kontrakt: sesja nieznana, wygasla albo cudza -> 410, zeby klient odroznil ja od
+    // bledu skladni i mogl zaczac rozmowe od nowa; cudza nie zdradza swojego istnienia.
     return blad("sesja_wygasla", "Ta rozmowa wygasła. Zacznij ją od nowa.", 410);
   }
 

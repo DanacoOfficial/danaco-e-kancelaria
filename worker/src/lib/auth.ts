@@ -137,14 +137,20 @@ export function clearSessionCookie(): string {
 export function readSessionFromRequest(request: Request): string | null {
   const cookie = request.headers.get("Cookie") || "";
   const match = cookie.match(/(?:^|;\s*)ek_session=([^;]+)/);
-  return match ? decodeURIComponent(match[1]) : null;
+  if (!match) return null;
+  // Uszkodzone kodowanie ciasteczka to brak sesji, nie wyjątek (500) w każdej trasie konta.
+  try {
+    return decodeURIComponent(match[1]);
+  } catch {
+    return null;
+  }
 }
 
 /**
  * Unieważnianie sesji po stronie serwera (BEZ-9): wylogowanie i zmiana adresu e-mail ustawiają
  * users.sesje_od (sekundy). JWT wystawiony nie później niż w tej sekundzie przestaje działać,
- * mimo że podpis i termin są jeszcze ważne. Brak kolumny (migracja niewykonana) albo błąd bazy
- * nie wylogowuje nikogo: kontrola jest wtedy pomijana, a błąd trafia do dziennika.
+ * mimo że podpis i termin są jeszcze ważne. Brak konta albo błąd odczytu (także niewykonana
+ * migracja) odmawia sesji: stanu unieważnienia nie da się wtedy potwierdzić (SEC-02).
  */
 export async function sesjaWazna(db: D1Database, payload: JwtPayload): Promise<boolean> {
   try {
@@ -152,20 +158,23 @@ export async function sesjaWazna(db: D1Database, payload: JwtPayload): Promise<b
       .prepare("SELECT sesje_od FROM users WHERE id = ?")
       .bind(payload.sub)
       .first<{ sesje_od: number | null }>();
-    if (!wiersz || wiersz.sesje_od == null) return true;
+    if (!wiersz) return false;
+    if (wiersz.sesje_od == null) return true;
     return payload.iat > wiersz.sesje_od;
   } catch (blad) {
     console.error("sesjaWazna: odczyt sesje_od nieudany", blad);
-    return true;
+    return false;
   }
 }
 
-/** Unieważnia wszystkie sesje konta wystawione nie później niż o podanej sekundzie. */
-export async function uniewaznijSesje(db: D1Database, userId: string, odSekundy: number): Promise<void> {
+/** Unieważnia wszystkie sesje konta wystawione nie później niż o podanej sekundzie; false = zapis nieudany. */
+export async function uniewaznijSesje(db: D1Database, userId: string, odSekundy: number): Promise<boolean> {
   try {
-    await db.prepare("UPDATE users SET sesje_od = ? WHERE id = ?").bind(odSekundy, userId).run();
+    const wynik = await db.prepare("UPDATE users SET sesje_od = ? WHERE id = ?").bind(odSekundy, userId).run();
+    return (wynik.meta?.changes ?? 0) > 0;
   } catch (blad) {
     console.error("uniewaznijSesje: zapis sesje_od nieudany", blad);
+    return false;
   }
 }
 

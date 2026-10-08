@@ -7,11 +7,12 @@
  *      wysyła Resend email z linkiem do /auth/verify?token=<plaintext>.
  *
  *  GET /auth/verify?token=<plaintext>[&purpose=<>]
- *    → zużywa token, zakłada konto (signup-verify), ustawia JWT cookie,
+ *    → ekran potwierdzenia (bez zużycia tokenu); POST /auth/verify z formularza
+ *      zużywa token, zakłada konto (signup-verify), ustawia JWT cookie,
  *      redirect na ścieżkę powrotu albo /panel.
  *
  *  POST /auth/logout
- *    → czyści cookie.
+ *    → czyści cookie i unieważnia sesje konta (503, gdy zapis unieważnienia się nie udał).
  */
 
 import { Env } from "../index";
@@ -170,13 +171,69 @@ function powrotZBledem(kod: string): Response {
   });
 }
 
+/** Adres zamaskowany do ekranu potwierdzenia: pierwsza litera i domena (j***@example.com). */
+export function maskujAdres(email: string): string {
+  const [lokalna, domena] = email.split("@");
+  return `${(lokalna || "").slice(0, 1)}***@${domena || ""}`;
+}
+
+function esc(tekst: string): string {
+  return tekst.replace(/[&<>"']/g, (z) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[z] as string));
+}
+
+/**
+ * GET /auth/verify?token=… — ekran świadomego potwierdzenia (SEC-03). Samo otwarcie odsyłacza nie loguje
+ * i nie zużywa tokenu: cudzy odsyłacz podsunięty w linku nie przełącza po cichu konta przeglądarki.
+ * Zalogowanie wykonuje dopiero formularz POST z tej strony (to samo pochodzenie co Worker).
+ */
 export async function handleVerify(request: Request, env: Env): Promise<Response> {
   const url = new URL(request.url);
   const plaintext = url.searchParams.get("token");
+  if (!plaintext) return powrotZBledem("brak-tokenu");
 
-  if (!plaintext) {
+  const stan = await env.DB
+    .prepare("SELECT email, purpose, used_at, expires_at FROM magic_links WHERE token_hash = ?")
+    .bind(await sha256Hex(plaintext))
+    .first<{ email: string; purpose: Purpose; used_at: number | null; expires_at: number }>();
+  if (!stan) return powrotZBledem("nieprawidlowy");
+  if (stan.used_at) return powrotZBledem("uzyty");
+  if (stan.expires_at < Date.now()) return powrotZBledem("wygasl");
+
+  const sesja = await authenticate(request, env.JWT_SECRET, env.DB);
+  const inneKonto = !!sesja && sesja.email !== stan.email;
+  const akcja = stan.purpose === "email-change" ? "Potwierdź nowy adres konta"
+    : stan.purpose === "signup-verify" ? "Potwierdź adres i zaloguj się" : "Zaloguj się";
+  const html = `<!doctype html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>${esc(akcja)} — e-kancelaria.app</title></head>
+<body style="font-family:system-ui,sans-serif;max-width:32rem;margin:4rem auto;padding:0 1.5rem;color:#1f2933">
+<h1 style="font-size:1.4rem">${esc(akcja)}</h1>
+<p>Konto: <strong>${esc(maskujAdres(stan.email))}</strong></p>
+${inneKonto ? `<p style="color:#9a3412">Ta przeglądarka jest zalogowana na inne konto (${esc(maskujAdres(sesja!.email))}). Potwierdzenie przełączy ją na konto powyżej.</p>` : ""}
+<p>Jeśli nie prosiłeś o ten odsyłacz, zamknij tę stronę — nic się nie zmieni.</p>
+<form method="post" action="/auth/verify">
+<input type="hidden" name="token" value="${esc(plaintext)}">
+<button type="submit" style="padding:.7rem 1.4rem;font-size:1rem;border:0;border-radius:.5rem;background:#1d4ed8;color:#fff;cursor:pointer">${esc(akcja)}</button>
+</form></body></html>`;
+  return new Response(html, {
+    status: 200,
+    headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "Referrer-Policy": "no-referrer" },
+  });
+}
+
+/** POST /auth/verify (formularz z ekranu potwierdzenia albo JSON {token}) — zużywa odsyłacz i ustawia sesję. */
+export async function handleVerifyPost(request: Request, env: Env): Promise<Response> {
+  let plaintext = "";
+  const typ = request.headers.get("Content-Type") || "";
+  try {
+    if (typ.includes("application/json")) {
+      plaintext = String(((await request.json()) as { token?: unknown }).token ?? "");
+    } else {
+      plaintext = String((await request.formData()).get("token") ?? "");
+    }
+  } catch {
     return powrotZBledem("brak-tokenu");
   }
+  if (!plaintext) return powrotZBledem("brak-tokenu");
 
   const hash = await sha256Hex(plaintext);
   const now = Date.now();
@@ -207,7 +264,9 @@ export async function handleVerify(request: Request, env: Env): Promise<Response
     return powrotZBledem(stan.used_at ? "uzyty" : "wygasl");
   }
 
-  const meta = JSON.parse(row.metadata || "{}") as {
+  let surowe: unknown = {};
+  try { surowe = JSON.parse(row.metadata || "{}"); } catch { surowe = {}; }
+  const meta = (surowe && typeof surowe === "object" ? surowe : {}) as {
     terms_accepted?: boolean;
     newsletter_opt_in?: boolean;
     case_id?: string | null;
@@ -265,7 +324,9 @@ export async function handleVerify(request: Request, env: Env): Promise<Response
       .run();
     // Zmiana adresu = zmiana tożsamości konta: sesje wystawione wcześniej (także skradzione) przestają działać.
     // Sesja wystawiona poniżej, w tej samej sekundzie, ma być ważna, stąd odjęcie sekundy.
-    await uniewaznijSesje(env.DB, userId, Math.floor(now / 1000) - 1);
+    if (!(await uniewaznijSesje(env.DB, userId, Math.floor(now / 1000) - 1))) {
+      await zapiszZdarzenie(env, "blad.zmiana_adresu", { kod: "sesje_od" }, "error");
+    }
   } else if (userId) {
     // Login — oznacz verified jeśli jeszcze nie, bump last_active
     await env.DB
@@ -302,10 +363,16 @@ export async function handleVerify(request: Request, env: Env): Promise<Response
 export async function handleLogout(request: Request, env: Env): Promise<Response> {
   // Wylogowanie unieważnia także skradzione kopie ciasteczka: wszystkie sesje konta wystawione do tej
   // chwili przestają działać (BEZ-9), na każdym urządzeniu. Nowe logowanie odsyłaczem działa jak zwykle.
+  // Ciasteczko przeglądarki znika zawsze; skutek globalny potwierdzamy tylko po udanym zapisie (SEC-02).
   const sesja = await authenticate(request, env.JWT_SECRET);
-  if (sesja) await uniewaznijSesje(env.DB, sesja.sub, Math.floor(Date.now() / 1000));
-  return new Response(JSON.stringify({ ok: true }), {
-    status: 200,
+  const uniewaznione = sesja ? await uniewaznijSesje(env.DB, sesja.sub, Math.floor(Date.now() / 1000)) : true;
+  if (!uniewaznione) {
+    await zapiszZdarzenie(env, "blad.wylogowanie", { kod: "sesje_od" }, "error");
+  }
+  return new Response(JSON.stringify(uniewaznione
+    ? { ok: true }
+    : { ok: false, error: "Wylogowano tę przeglądarkę, ale nie udało się unieważnić sesji na innych urządzeniach. Spróbuj ponownie." }), {
+    status: uniewaznione ? 200 : 503,
     headers: {
       "Content-Type": "application/json",
       "Set-Cookie": clearSessionCookie(),

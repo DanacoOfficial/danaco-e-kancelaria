@@ -112,4 +112,14 @@ describe("POST /api/stripe/produkt", () => {
     vi.stubEnv("STRIPE_SECRET_KEY", "");
     expect((await zadanie({ zamowienieId: ID, token: TOKEN })).status).toBe(500);
   });
+  it("ponowienie tego samego zamówienia niesie ten sam klucz idempotencji Stripe (PŁ-01)", async () => {
+    await zadanie({ zamowienieId: ID, token: TOKEN });
+    await zadanie({ zamowienieId: ID, token: TOKEN });
+    const klucze = wywolania
+      .filter((w) => w.adres.startsWith("https://api.stripe.com/"))
+      .map((w) => (w.opcje?.headers as Record<string, string>)["Idempotency-Key"]);
+    expect(klucze).toHaveLength(2);
+    expect(klucze[0]).toMatch(/^ek-produkt-[0-9a-f]{48}$/);
+    expect(klucze[1]).toBe(klucze[0]);
+  });
 });

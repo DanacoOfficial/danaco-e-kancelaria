@@ -55,12 +55,45 @@ describe("Sesje: unieważnianie po stronie serwera (BEZ-9)", () => {
     expect(await authenticate(request(stary), JWT_SECRET, db as unknown as D1Database)).not.toBeNull();
   });
 
-  it("błąd odczytu sesje_od (brak migracji) nikogo nie wylogowuje", async () => {
+  it("błąd odczytu sesje_od odmawia sesji: unieważnienia nie da się potwierdzić (SEC-02)", async () => {
     const baza = { prepare: () => { throw new Error("no such column: sesje_od"); } } as unknown as D1Database;
     const jwt = await signJwt({ sub: "u1", email: "a@b.pl" }, JWT_SECRET);
     vi.spyOn(console, "error").mockImplementation(() => {});
     const sesja = await authenticate(new Request("https://x.test/", { headers: ciasteczko(jwt) }), JWT_SECRET, baza);
-    expect(sesja?.sub).toBe("u1");
+    expect(sesja).toBeNull();
+  });
+
+  it("JWT konta, którego nie ma w bazie, nie daje sesji (SEC-02)", async () => {
+    const db = bazaD1();
+    const jwt = await signJwt({ sub: "nie-ma-takiego", email: "a@b.pl" }, JWT_SECRET);
+    const sesja = await authenticate(new Request("https://x.test/", { headers: ciasteczko(jwt) }), JWT_SECRET, db as unknown as D1Database);
+    expect(sesja).toBeNull();
+  });
+
+  it("nieudany zapis unieważnienia: wylogowanie czyści ciasteczko, ale nie ogłasza sukcesu (SEC-02)", async () => {
+    const db = bazaD1();
+    const u = dodajUzytkownika(db);
+    const jwt = await signJwt({ sub: u.id, email: u.email }, JWT_SECRET);
+    const zepsuta = { ...db, prepare: (sql: string) => {
+      if (sql.startsWith("UPDATE users SET sesje_od")) throw new Error("D1 chwilowo niedostępna");
+      return db.prepare(sql);
+    } };
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const ctx = kontekst();
+    const odp = await worker.fetch(new Request("https://api.e-kancelaria.app/auth/logout", {
+      method: "POST", headers: { ...ciasteczko(jwt), "cf-connecting-ip": noweIp() },
+    }), srodowisko(zepsuta as unknown as BazaTestowa), ctx as unknown as ExecutionContext);
+    await ctx.dokoncz();
+    expect(odp.status).toBe(503);
+    expect((await odp.json() as { ok: boolean }).ok).toBe(false);
+    expect(odp.headers.get("Set-Cookie")).toContain("Max-Age=0");
+  });
+
+  it("uszkodzone kodowanie ciasteczka to brak sesji, nie błąd serwera", async () => {
+    const db = bazaD1();
+    const odp = await zapytaj("/auth/stan", db, { headers: { Cookie: "ek_session=%E0%A4%A" } });
+    expect(odp.status).toBe(200);
+    expect(await odp.json()).toEqual({ zalogowany: false });
   });
 
   it("zwykła sesja bez wylogowania pozostaje ważna", async () => {

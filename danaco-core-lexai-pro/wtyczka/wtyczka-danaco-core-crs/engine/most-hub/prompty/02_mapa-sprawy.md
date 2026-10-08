@@ -23,7 +23,7 @@ Wytworzyć brandowaną mapę sprawy — graf stanu: podmioty, oś czasu, węzły
 ## Wyzwalacz i zlecenie
 ```json
 { "id": "2026-06-16T1015_IIKp20426_mapa", "case_folder": "II_Kp_204-26",
-  "sygnatura": "II Kp 204/26", "preset": "mapa_sprawy", "parametry": {}, "status": "NOWE" }
+  "sygnatura": "II Kp 100/26", "preset": "mapa_sprawy", "parametry": {}, "status": "NOWE" }
 ```
 
 ## Sekwencja narzędzi

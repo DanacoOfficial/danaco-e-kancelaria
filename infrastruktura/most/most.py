@@ -10,6 +10,7 @@ import hashlib
 import hmac
 import json
 import os
+import re
 import threading
 import time
 import urllib.error
@@ -39,6 +40,16 @@ ODDZWON_LIMIT_S = int(os.environ.get("MOST_ODDZWON_LIMIT", "30"))
 PLIK_MAX_B = int(os.environ.get("MOST_PLIK_MAX", str(20 * 1024 * 1024)))
 PLIKI_MAX_B = int(os.environ.get("MOST_PLIKI_MAX", str(60 * 1024 * 1024)))
 PLIK_LIMIT_S = int(os.environ.get("MOST_PLIK_LIMIT", "60"))
+# Trwały stan mostu (INT-07-01): zlecenia przyjęte (przed odpowiedzią 202) i wyniki czekające na doręczenie
+# przeżywają restart i dłuższą niedostępność Workera. Pusta wartość = tryb bez zapisu (tylko pamięć procesu).
+KATALOG_STANU = os.environ.get("MOST_KATALOG_STANU", "/var/lib/ekancelaria-most")
+PONOWIENIE_S = int(os.environ.get("MOST_PONOWIENIE", "60"))
+DOSTAWA_MAKS_S = int(os.environ.get("MOST_DOSTAWA_MAKS", str(48 * 3600)))
+# Pamięć przygotowania dokumentów (PERF-04): najwyżej tyle zleceń z dokumentami naraz trzyma ich treść
+# (do 60 MiB, ok. 80 MiB w base64), a zleceń przyjętych i niezakończonych — najwyżej MAKS_OCZEKUJACYCH.
+ROWNOLEGLE_PLIKI = max(1, int(os.environ.get("MOST_ROWNOLEGLE_PLIKI", "3")))
+MAKS_OCZEKUJACYCH = max(1, int(os.environ.get("MOST_MAKS_OCZEKUJACYCH", "20")))
+_bramka_plikow = threading.BoundedSemaphore(ROWNOLEGLE_PLIKI)
 
 
 # Podpisy przyjete w oknie DRYF_S (BEZ-7): powtorka tego samego zadania jest odrzucana.
@@ -81,12 +92,63 @@ def zakoncz_zlecenie(sprawa: str) -> None:
             del _w_toku[sprawa]
 
 
+def zlecen_w_toku() -> int:
+    with _zamek_w_toku:
+        return sum(w["zlecen"] for w in _w_toku.values())
+
+
+# Wyniki gotowe, które czekają na doręczenie do Workera (sprawa -> czas wyniku). Strażnik Workera widzi je
+# jako zlecenie w toku: wynik jest policzony, a brak oddzwonienia nie jest nieudanym biegiem.
+_dostawy: dict = {}
+
+
 def stan_zlecenia(sprawa: str) -> dict:
     with _zamek_w_toku:
         wpis = _w_toku.get(sprawa)
         if not wpis:
+            od = _dostawy.get(sprawa)
+            if od is not None:
+                return {"w_toku": True, "od_s": int(time.time() - od), "zlecen": 0, "dostawa": True}
             return {"w_toku": False, "od_s": None, "zlecen": 0}
         return {"w_toku": True, "od_s": int(time.time() - wpis["od"]), "zlecen": wpis["zlecen"]}
+
+
+def _katalog(nazwa: str):
+    """Podkatalog stanu (0700) albo None w trybie bez zapisu albo przy braku uprawnień."""
+    if not KATALOG_STANU:
+        return None
+    sciezka = os.path.join(KATALOG_STANU, nazwa)
+    try:
+        os.makedirs(sciezka, mode=0o700, exist_ok=True)
+    except OSError:
+        return None
+    return sciezka
+
+
+def _bezpieczna(tekst) -> str:
+    return re.sub(r"[^A-Za-z0-9-]", "", str(tekst or ""))[:64] or "bez-id"
+
+
+def _zapisz_json(sciezka: str, dane: dict) -> bool:
+    """Zapis atomowy (plik tymczasowy i rename) z prawami 0600: dane klienta."""
+    tymczasowy = sciezka + ".tmp"
+    try:
+        uchwyt = os.open(tymczasowy, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+        with os.fdopen(uchwyt, "w", encoding="utf-8") as f:
+            json.dump(dane, f, ensure_ascii=False)
+        os.replace(tymczasowy, sciezka)
+        return True
+    except OSError as blad:
+        zapisz(f"blad zapisu stanu {os.path.basename(sciezka)}: {blad}")
+        return False
+
+
+def _usun(sciezka) -> None:
+    if sciezka:
+        try:
+            os.remove(sciezka)
+        except OSError:
+            pass
 
 
 def dlugosc_tresci(naglowki) -> int:
@@ -179,10 +241,7 @@ class Obsluga(BaseHTTPRequestHandler):
             self._odpowiedz(504, {"ok": False, "kod": "silnik_nieosiagalny"})
             return
         czas_ms = int((time.time() - start) * 1000)
-        try:
-            ladunek = json.loads(tresc)
-        except json.JSONDecodeError:
-            ladunek = {"ok": False, "kod": "zla_odpowiedz_silnika"}
+        kod, ladunek = koperta_silnika(kod, tresc)
         ladunek["czas_mostu_ms"] = czas_ms
         zapisz(f"{cel} kod={kod} czas_ms={czas_ms}")
         self._odpowiedz(kod, ladunek)
@@ -234,19 +293,30 @@ class Obsluga(BaseHTTPRequestHandler):
 
         if sciezka in ("/silnik/zlec", "/zlec"):
             try:
-                sprawa = (json.loads(cialo) or {}).get("sprawa_id") or ""
+                zlecenie = json.loads(cialo)
             except json.JSONDecodeError:
                 self._odpowiedz(400, {"ok": False, "kod": "zle_zadanie"})
                 return
-            if not sprawa:
+            sprawa = zlecenie.get("sprawa_id") if isinstance(zlecenie, dict) else None
+            if not sprawa or not isinstance(sprawa, str):
                 self._odpowiedz(400, {"ok": False, "kod": "brak_sprawy"})
                 return
             if not WORKER_SEKRET:
                 self._odpowiedz(500, {"ok": False, "kod": "brak_sekretu_oddzwonienia"})
                 return
+            # Przeciążenie odrzucamy od razu (PERF-04): Worker ponowi zlecenie, a strażnik podejmie sprawę później.
+            if zlecen_w_toku() >= MAKS_OCZEKUJACYCH:
+                zapisz(f"zlecenie odrzucone (przeciazenie) sprawa={sprawa}")
+                self._odpowiedz(503, {"ok": False, "kod": "przeciazenie"})
+                return
+            # 202 dopiero po trwałym zapisie zlecenia (INT-07-01): restart mostu nie gubi przyjętej pracy.
+            plik = przyjmij_zlecenie(cialo, sprawa, zlecenie.get("proba_id"))
+            if plik is False:
+                self._odpowiedz(503, {"ok": False, "kod": "brak_zapisu_zlecenia"})
+                return
             # Wpis powstaje przed odpowiedzią 202, żeby Worker nie zastał luki między zleceniem a pierwszym pytaniem.
             zacznij_zlecenie(sprawa)
-            threading.Thread(target=watek_zlecenia, args=(cialo, sprawa), daemon=True).start()
+            threading.Thread(target=watek_zlecenia, args=(cialo, sprawa, plik), daemon=True).start()
             zapisz(f"zlecenie przyjete sprawa={sprawa}")
             self._odpowiedz(202, {"ok": True, "kod": "przyjete", "sprawa_id": sprawa})
             return
@@ -320,40 +390,67 @@ def dolacz_pliki(cialo: bytes) -> bytes:
     return json.dumps(zlecenie, ensure_ascii=False).encode("utf-8")
 
 
-def wywolaj_silnik(cialo: bytes):
-    """Synchroniczne wywolanie silnika. Zwraca (kod HTTP, ladunek, czas w ms)."""
-    cialo = dolacz_pliki(cialo)
-    zadanie = urllib.request.Request(
-        f"{SILNIK_URL}/analiza",
-        data=cialo,
-        headers={"Content-Type": "application/json", "X-Silnik-Sekret": SILNIK_SEKRET},
-        method="POST",
-    )
-    start = time.time()
-    try:
-        with urllib.request.urlopen(zadanie, timeout=LIMIT_CZASU_S) as odp:
-            kod, tresc = odp.status, odp.read()
-    except urllib.error.HTTPError as blad:
-        kod, tresc = blad.code, blad.read()
-    except Exception as blad:  # noqa: BLE001 — kazdy blad ma wrocic kontraktem
-        zapisz(f"blad mostu: {blad}")
-        return 504, {"ok": False, "kod": "silnik_nieosiagalny"}, int((time.time() - start) * 1000)
-    czas_ms = int((time.time() - start) * 1000)
+def koperta_silnika(kod: int, tresc: bytes):
+    """Odpowiedź silnika jako (kod, słownik). Poprawny JSON innego typu niż obiekt ([], null, liczba, napis),
+    błędny UTF-8 albo JSON jest jednoznacznym błędem 502 doręczanym jak każdy inny (INT-07-06)."""
     try:
         ladunek = json.loads(tresc)
-    except json.JSONDecodeError:
-        ladunek = {"ok": False, "kod": "zla_odpowiedz_silnika"}
+    except (json.JSONDecodeError, UnicodeDecodeError, ValueError):
+        ladunek = None
+    if not isinstance(ladunek, dict):
+        return (502 if 200 <= kod < 300 else kod), {"ok": False, "kod": "zla_odpowiedz_silnika"}
+    return kod, ladunek
+
+
+def wywolaj_silnik(cialo: bytes):
+    """Synchroniczne wywolanie silnika. Zwraca (kod HTTP, ladunek, czas w ms).
+    Zlecenie z dokumentami czeka na miejsce w _bramka_plikow (PERF-04), a czas mostu liczy się od przyjęcia."""
+    start = time.time()
+    z_plikami = b'"pliki"' in cialo
+    if z_plikami and not _bramka_plikow.acquire(timeout=LIMIT_CZASU_S):
+        return 503, {"ok": False, "kod": "przeciazenie"}, int((time.time() - start) * 1000)
+    try:
+        zadanie = urllib.request.Request(
+            f"{SILNIK_URL}/analiza",
+            data=dolacz_pliki(cialo) if z_plikami else cialo,
+            headers={"Content-Type": "application/json", "X-Silnik-Sekret": SILNIK_SEKRET},
+            method="POST",
+        )
+        reszta = max(1, LIMIT_CZASU_S - int(time.time() - start))
+        try:
+            with urllib.request.urlopen(zadanie, timeout=reszta) as odp:
+                kod, tresc = odp.status, odp.read()
+        except urllib.error.HTTPError as blad:
+            kod, tresc = blad.code, blad.read()
+        except Exception as blad:  # noqa: BLE001 — kazdy blad ma wrocic kontraktem
+            zapisz(f"blad mostu: {blad}")
+            return 504, {"ok": False, "kod": "silnik_nieosiagalny"}, int((time.time() - start) * 1000)
+    finally:
+        if z_plikami:
+            _bramka_plikow.release()
+    czas_ms = int((time.time() - start) * 1000)
+    kod, ladunek = koperta_silnika(kod, tresc)
     return kod, ladunek, czas_ms
 
 
-def wykonaj_i_oddzwon(cialo: bytes, sprawa: str) -> None:
-    """Liczy analize w tle i odsyla wynik do Workera. Blad tez jest odsylany."""
-    kod, ladunek, czas_ms = wywolaj_silnik(cialo)
-    ladunek["czas_mostu_ms"] = czas_ms
-    zapisz(f"oddzwonienie sprawa={sprawa} kod={kod} czas_ms={czas_ms}")
-    dane = json.dumps(ladunek, ensure_ascii=False).encode("utf-8")
+def przyjmij_zlecenie(cialo: bytes, sprawa: str, proba=None):
+    """Zapis zlecenia przed 202: ścieżka pliku, None (tryb bez zapisu) albo False (zapis nieudany)."""
+    katalog = _katalog("przyjete")
+    if katalog is None:
+        return None
+    sciezka = os.path.join(katalog, f"{_bezpieczna(sprawa)}-{_bezpieczna(proba or uuid_krotki())}.json")
+    return sciezka if _zapisz_json(sciezka, {"sprawa": sprawa, "cialo": cialo.decode("utf-8", "replace"),
+                                             "przyjete": time.time()}) else False
+
+
+def uuid_krotki() -> str:
+    return hashlib.sha256(os.urandom(16)).hexdigest()[:16]
+
+
+def dostarcz(sprawa: str, dane: bytes, proby: int) -> str:
+    """Doręczenie wyniku do Workera: "dostarczone", "odrzucone" (4xx poza 408/429) albo "nieudane"."""
     adres = f"{ODDZWON_URL}/wynik-cli/{sprawa}"
-    for proba in range(1, 4):
+    for proba in range(1, proby + 1):
         try:
             zadanie = urllib.request.Request(
                 adres,
@@ -368,21 +465,152 @@ def wykonaj_i_oddzwon(cialo: bytes, sprawa: str) -> None:
             )
             with urllib.request.urlopen(zadanie, timeout=ODDZWON_LIMIT_S) as odp:
                 zapisz(f"oddzwonienie dostarczone sprawa={sprawa} kod={odp.status}")
-                return
+                return "dostarczone"
         except urllib.error.HTTPError as blad:
             # 401 = rozjazd MOST_WORKER_SEKRET z WORKER_SECRET; 4xx nie ponawiamy.
-            zapisz(f"oddzwonienie odrzucone ({proba}/3) sprawa={sprawa} kod={blad.code}")
+            zapisz(f"oddzwonienie odrzucone ({proba}/{proby}) sprawa={sprawa} kod={blad.code}")
             if 400 <= blad.code < 500 and blad.code not in (408, 429):
-                return
-            time.sleep(2 * proba)
+                return "odrzucone"
         except Exception as blad:  # noqa: BLE001
-            zapisz(f"oddzwonienie nieudane ({proba}/3) sprawa={sprawa}: {blad}")
+            zapisz(f"oddzwonienie nieudane ({proba}/{proby}) sprawa={sprawa}: {blad}")
+        if proba < proby:
             time.sleep(2 * proba)
+    return "nieudane"
 
 
-def watek_zlecenia(cialo: bytes, sprawa: str) -> None:
+def _odrzuc(sciezka, sprawa: str, powod: str) -> None:
+    """Wynik, którego Worker nie przyjmie: plik do odrzucone/ i wiersz ALARM dla strażnika i człowieka."""
+    zapisz(f"ALARM oddzwonienie_porzucone sprawa={sprawa} powod={powod}")
+    with _zamek_w_toku:
+        _dostawy.pop(sprawa, None)
+    katalog = _katalog("odrzucone")
+    if sciezka and katalog:
+        try:
+            os.replace(sciezka, os.path.join(katalog, os.path.basename(sciezka)))
+        except OSError:
+            pass
+
+
+def wykonaj_i_oddzwon(cialo: bytes, sprawa: str, plik_przyjecia=None) -> None:
+    """Liczy analize w tle i odsyla wynik do Workera. Blad tez jest odsylany.
+    Wynik trafia do trwałej kolejki doręczeń przed pierwszą próbą (INT-07-01): trzy nieudane próby nie
+    porzucają go, tylko zostawiają do ponowienia (ponow_dostawy), także po restarcie mostu."""
     try:
-        wykonaj_i_oddzwon(cialo, sprawa)
+        kod, ladunek, czas_ms = wywolaj_silnik(cialo)
+    except Exception as blad:  # noqa: BLE001 — niespodziewany błąd też ma wrócić do Workera
+        kod, ladunek, czas_ms = 502, {"ok": False, "kod": "blad_mostu", "opis": str(blad)[:200]}, 0
+    ladunek["czas_mostu_ms"] = czas_ms
+    try:
+        zlecenie = json.loads(cialo)
+        proba = zlecenie.get("proba_id") if isinstance(zlecenie, dict) else None
+    except (json.JSONDecodeError, UnicodeDecodeError):
+        proba = None
+    if isinstance(proba, str) and proba:
+        # Próba z Workera wraca w oddzwonieniu: Worker liczy jedną dostawę na próbę (API-04).
+        ladunek["proba_id"] = proba
+    zapisz(f"oddzwonienie sprawa={sprawa} kod={kod} czas_ms={czas_ms}")
+    dane = json.dumps(ladunek, ensure_ascii=False).encode("utf-8")
+    katalog = _katalog("dostawy")
+    sciezka = None
+    if katalog:
+        sciezka = os.path.join(katalog, os.path.basename(plik_przyjecia) if plik_przyjecia
+                               else f"{_bezpieczna(sprawa)}-{uuid_krotki()}.json")
+        teraz = time.time()
+        # Pierwsze próby idą od razu; pętla ponowień nie bierze wpisu wcześniej niż za 2 minuty.
+        if not _zapisz_json(sciezka, {"sprawa": sprawa, "ladunek": ladunek, "proby": 0, "od": teraz,
+                                      "nastepna": teraz + 120}):
+            sciezka = None
+    with _zamek_w_toku:
+        _dostawy[sprawa] = time.time()
+    _usun(plik_przyjecia)
+    wynik = dostarcz(sprawa, dane, 3)
+    if wynik == "dostarczone":
+        with _zamek_w_toku:
+            _dostawy.pop(sprawa, None)
+        _usun(sciezka)
+    elif wynik == "odrzucone":
+        _odrzuc(sciezka, sprawa, "odrzucone_przez_workera")
+    elif sciezka:
+        zapisz(f"oddzwonienie odlozone sprawa={sprawa} (ponowienie z kolejki doreczen)")
+    else:
+        _odrzuc(None, sprawa, "brak_kolejki_doreczen")
+
+
+def ponow_dostawy(teraz=None) -> int:
+    """Jedno przejście kolejki doręczeń: wpisy z minionym terminem dostają jedną próbę; odstęp rośnie do godziny,
+    a wpis starszy niż DOSTAWA_MAKS_S trafia do odrzucone/ z alarmem. Zwraca liczbę doręczonych."""
+    katalog = _katalog("dostawy")
+    if not katalog:
+        return 0
+    teraz = teraz or time.time()
+    dostarczone = 0
+    for nazwa in sorted(os.listdir(katalog)):
+        if not nazwa.endswith(".json"):
+            continue
+        sciezka = os.path.join(katalog, nazwa)
+        try:
+            with open(sciezka, encoding="utf-8") as f:
+                wpis = json.load(f)
+            sprawa = str(wpis["sprawa"])
+        except (OSError, ValueError, KeyError, TypeError):
+            continue
+        with _zamek_w_toku:
+            _dostawy.setdefault(sprawa, float(wpis.get("od") or teraz))
+        if float(wpis.get("nastepna") or 0) > teraz:
+            continue
+        wynik = dostarcz(sprawa, json.dumps(wpis.get("ladunek") or {}, ensure_ascii=False).encode("utf-8"), 1)
+        if wynik == "dostarczone":
+            dostarczone += 1
+            with _zamek_w_toku:
+                _dostawy.pop(sprawa, None)
+            _usun(sciezka)
+        elif wynik == "odrzucone":
+            _odrzuc(sciezka, sprawa, "odrzucone_przez_workera")
+        elif teraz - float(wpis.get("od") or teraz) > DOSTAWA_MAKS_S:
+            _odrzuc(sciezka, sprawa, "termin_doreczenia_minal")
+        else:
+            wpis["proby"] = int(wpis.get("proby") or 0) + 1
+            wpis["nastepna"] = teraz + min(3600, PONOWIENIE_S * 2 ** min(wpis["proby"], 6))
+            _zapisz_json(sciezka, wpis)
+    return dostarczone
+
+
+def odtworz_przyjete() -> int:
+    """Po restarcie: zlecenia przyjęte i nieskończone wracają do silnika (trwający bieg tej sprawy silnik
+    łączy z ponownym zleceniem, więc praca nie liczy się drugi raz)."""
+    katalog = _katalog("przyjete")
+    if not katalog:
+        return 0
+    odtworzone = 0
+    for nazwa in sorted(os.listdir(katalog)):
+        if not nazwa.endswith(".json"):
+            continue
+        sciezka = os.path.join(katalog, nazwa)
+        try:
+            with open(sciezka, encoding="utf-8") as f:
+                wpis = json.load(f)
+            sprawa, cialo = str(wpis["sprawa"]), str(wpis["cialo"]).encode("utf-8")
+        except (OSError, ValueError, KeyError, TypeError):
+            continue
+        zacznij_zlecenie(sprawa)
+        threading.Thread(target=watek_zlecenia, args=(cialo, sprawa, sciezka), daemon=True).start()
+        zapisz(f"zlecenie odtworzone po restarcie sprawa={sprawa}")
+        odtworzone += 1
+    return odtworzone
+
+
+def petla_dostaw() -> None:
+    while True:
+        time.sleep(PONOWIENIE_S)
+        try:
+            ponow_dostawy()
+        except Exception as blad:  # noqa: BLE001 — pętla nie może umrzeć
+            zapisz(f"blad petli doreczen: {blad}")
+
+
+def watek_zlecenia(cialo: bytes, sprawa: str, plik_przyjecia=None) -> None:
+    try:
+        wykonaj_i_oddzwon(cialo, sprawa, plik_przyjecia)
     finally:
         zakoncz_zlecenie(sprawa)
 
@@ -392,6 +620,11 @@ def main():
         raise SystemExit("Brak MOST_SEKRET lub MOST_SILNIK_SEKRET — usluga nie startuje.")
     if not WORKER_SEKRET:
         print("UWAGA: brak MOST_WORKER_SEKRET — tryb oddzwonienia nieczynny", flush=True)
+    if KATALOG_STANU and _katalog("dostawy") is None:
+        print(f"UWAGA: katalog stanu {KATALOG_STANU} niedostepny — zlecenia i wyniki tylko w pamieci procesu", flush=True)
+    ponow_dostawy()
+    print(f"most e-kancelaria: odtworzone zlecenia po restarcie: {odtworz_przyjete()}", flush=True)
+    threading.Thread(target=petla_dostaw, daemon=True).start()
     serwer = ThreadingHTTPServer((ADRES, PORT), Obsluga)
     print(f"most e-kancelaria ({USLUGA}): nasluch {ADRES}:{PORT} -> {SILNIK_URL}", flush=True)
     zapisz(f"start port={PORT} silnik={SILNIK_URL}")

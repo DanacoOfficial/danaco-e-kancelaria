@@ -201,7 +201,7 @@ class TestUruchomieniaZRotacja(CzystyStan):
             wynik = S.uruchom_z_rotacja({"sprawa_id": "x"})
         self.assertTrue(wynik["ok"])
         self.assertEqual([w["profil"] for w in wywolania], ["", PROFILE[1]])
-        self.assertEqual(wywolania[0]["limit_s"], S.LIMIT_PELNY_S)
+        self.assertAlmostEqual(wywolania[0]["limit_s"], S.LIMIT_PELNY_S, delta=2)
 
     def test_odmowa_konta_rotuje_az_do_rezerwy(self):
         wywolania, latka = self.biegi(*[{"ok": False, "kod": "brak_autoryzacji"}] * 3, {"ok": True})
@@ -430,7 +430,7 @@ class TestSerweraHttp(CzystyStan):
         self.assertTrue(dane["wtyczka"])
         self.assertEqual(set(dane["sloty"]), {"sloty_na_konto", "rezerwa_zwyklych", "konta_dostepne", "sloty_wolne",
                                               "limit_priorytetu", "limit_priorytetu_teraz",
-                                              "priorytet_w_toku", "zwykle_w_toku", "czeka_priorytet"})
+                                              "priorytet_w_toku", "zwykle_w_toku", "czeka_priorytet", "czeka_zwykly"})
         self.assertGreaterEqual(dane["sloty"]["rezerwa_zwyklych"], 1)
         for konto in dane["profile"]:
             self.assertEqual(set(konto["zuzycie"]["okna"]), {"1h", "24h", "7d"})
@@ -470,7 +470,7 @@ class TestSerweraHttp(CzystyStan):
     def test_kody_http_wyniku(self):
         for wynik, oczekiwany in (({"ok": True, "wynik": {}}, 200), ({"ok": False, "kod": "limit_konta"}, 429),
                                   ({"ok": False, "kod": "przekroczony_czas"}, 502)):
-            with mock.patch.object(S, "uruchom_z_rotacja", return_value=dict(wynik)):
+            with mock.patch.object(S, "uruchom_pakiet", return_value=dict(wynik)):
                 kod, dane = self.zapytaj("POST", "/analiza", {"sprawa_id": f"k-{oczekiwany}", "kategoria": "x"})
             self.assertEqual(kod, oczekiwany)
             self.assertEqual(dane["sprawa_id"], f"k-{oczekiwany}")
@@ -713,6 +713,101 @@ class TestPriorytetuNaSlotach(CzystyStan):
         self.assertEqual((meta["rownolegle"], meta["konta"]), (1, ["profil-c"]))
         self.assertEqual(self.licznik["maks_priorytet"], 1)
         self.assertEqual(set(self.licznik["konta"]), {PROFILE[2]})
+
+
+class TestAudytu20261008(CzystyStan):
+    """Regresje poprawek po audycie zewnętrznym 08.10.2026 (SEC-04, AI-03, AI-05, AI-06)."""
+
+    def test_docx_bomba_kompresji_odrzucona_bez_pelnego_odczytu(self):
+        import zipfile
+        katalog = tempfile.mkdtemp(dir=_TMP.name)
+        sciezka = os.path.join(katalog, "bomba.docx")
+        with zipfile.ZipFile(sciezka, "w", zipfile.ZIP_DEFLATED) as z:
+            z.writestr("word/document.xml", " " * (3 * 1024 * 1024))
+        with mock.patch.object(S, "DOCX_MAX_XML_B", 1024 * 1024):
+            with self.assertRaises(S.DokumentPonadLimit):
+                S._tekst_docx(sciezka)
+        # Współczynnik kompresji: mały plik rozpakowujący się do wielu MB jest odrzucany przed odczytem.
+        with mock.patch.object(S, "DOCX_MAX_WSPOLCZYNNIK", 10):
+            with self.assertRaises(S.DokumentPonadLimit):
+                S._tekst_docx(sciezka)
+
+    def test_przygotowanie_akt_oznacza_dokument_ponad_limit(self):
+        import base64
+        import io
+        import zipfile
+        bufor = io.BytesIO()
+        with zipfile.ZipFile(bufor, "w", zipfile.ZIP_DEFLATED) as z:
+            z.writestr("word/document.xml", " " * (2 * 1024 * 1024))
+        dane = {"sprawa_id": "akta-limit", "pliki": [{
+            "nazwa": "umowa.docx", "typ": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+            "tresc_b64": base64.b64encode(bufor.getvalue()).decode()}]}
+        with mock.patch.object(S, "KATALOG_AKT", os.path.join(_TMP.name, "akta")), \
+                mock.patch.object(S, "DOCX_MAX_XML_B", 1024 * 1024):
+            akta = S.przygotuj_akta(dane)
+        self.assertEqual(akta[0]["uwaga"], "dokument_ponad_limit")
+        self.assertNotIn("plik", akta[0])
+
+    def test_wyjscie_narzedzia_tekstowego_ucinane_w_trakcie_odczytu(self):
+        import sys
+        with mock.patch.object(S, "AKTA_MAKS_WYJSCIA_B", 1000):
+            tekst = S._uruchom_tekst([sys.executable, "-c", "import sys; sys.stdout.write('x' * 5_000_000)"], 30)
+        self.assertEqual(len(tekst), 1000)
+        self.assertEqual(S._uruchom_tekst([sys.executable, "-c", "print('ok')"], 30).strip(), "ok")
+        self.assertEqual(S._uruchom_tekst([sys.executable, "-c", "import sys; sys.exit(3)"], 30), "")
+
+    def test_schemat_wyniku(self):
+        dobry = {"findings": [{"number": "1", "legalBasis": "art. 1 KC", "description": "d"}],
+                 "action": {"title": "t", "description": "d"}, "layers": [], "rulings": []}
+        self.assertEqual(S.blad_schematu(dobry, S.SCHEMAT), "")
+        self.assertIn("findings", S.blad_schematu(dict(dobry, findings="nie-lista"), S.SCHEMAT))
+        self.assertIn("action", S.blad_schematu({k: v for k, v in dobry.items() if k != "action"}, S.SCHEMAT))
+        self.assertIn("findings[0]", S.blad_schematu(dict(dobry, findings=[{"number": 1}]), S.SCHEMAT))
+
+    def bieg(self, koperta):
+        stdout = koperta if isinstance(koperta, str) else json.dumps(koperta)
+        with mock.patch.object(S, "przebieg_cli", return_value=(proces(0, stdout), "")), \
+                mock.patch.object(S, "PIASKOWNICA", "wylaczona"):
+            return S._bieg_cli({"sprawa_id": "ai03", "kategoria": "x"}, "", "metodyka", 600, None, "", None, "glowny")
+
+    def test_koperta_bledu_i_zly_typ_wyniku_nie_sa_udanym_biegiem(self):
+        # AI-03: is_error przy kodzie 0, pusty wynik, napis zamiast listy w fallbacku tekstowym.
+        self.assertEqual(self.bieg({"is_error": True, "subtype": "error_max_turns", "structured_output": {}})["kod"],
+                         "nieprawidlowy_wynik")
+        self.assertEqual(self.bieg({"is_error": False, "subtype": "success",
+                                    "result": '{"findings": "not-an-array"}'})["kod"], "nieprawidlowy_wynik")
+        self.assertEqual(self.bieg("[]")["kod"], "zla_koperta")
+        dobry = {"findings": [{"number": "1", "legalBasis": "art. 1 KC", "description": "d"}],
+                 "action": {"title": "t", "description": "d"}, "layers": [], "rulings": []}
+        self.assertTrue(self.bieg({"is_error": False, "subtype": "success", "structured_output": dobry})["ok"])
+
+    def test_brak_slotu_konczy_bieg_bez_procesu(self):
+        # AI-05: bez wolnego slotu proces CLI nie startuje; karencja wszystkich kont to limit konta.
+        for powod, kod in (("zajete", "brak_slotu"), ("karencja", "limit_konta")):
+            with mock.patch.object(S.pula, "zajmij", side_effect=S.konta.BrakMiejsca(powod)), \
+                    mock.patch.object(S, "przebieg_cli") as przebieg:
+                wynik = S._bieg_cli({"sprawa_id": "ai05", "kategoria": "x"}, "", "metodyka", 600, None, "", None, "glowny")
+            self.assertEqual(wynik["kod"], kod)
+            przebieg.assert_not_called()
+            with mock.patch.object(S.pula, "zajmij", side_effect=S.konta.BrakMiejsca(powod)), \
+                    mock.patch.object(S.subprocess, "run") as uruchomienie:
+                self.assertEqual(S.uruchom_asystenta({"pytanie": "termin?"})["kod"], kod)
+            uruchomienie.assert_not_called()
+
+    def test_rotacja_nie_odnawia_budzetu_czasu(self):
+        # AI-06: kolejne konto dostaje czas pozostały z jednego budżetu, nie pełny limit od nowa.
+        limity = []
+
+        def uruchom_cli(dane, wymuszony_profil="", limit_s=0, **_opcje):
+            limity.append(limit_s)
+            time.sleep(0.3)
+            return {"ok": False, "kod": "limit_konta", "profil": wymuszony_profil or PROFILE[0]}
+
+        with mock.patch.object(S, "uruchom_cli", side_effect=uruchom_cli), mock.patch.object(S, "MIN_BIEGU_S", 0):
+            S.bieg_z_rotacja({"sprawa_id": "ai06"}, "", limit_s=420)
+        self.assertGreaterEqual(len(limity), 2)
+        self.assertTrue(all(b < a for a, b in zip(limity, limity[1:])))
+        self.assertLessEqual(limity[-1], 420 - 0.3 * (len(limity) - 1) + 0.05)
 
 
 if __name__ == "__main__":

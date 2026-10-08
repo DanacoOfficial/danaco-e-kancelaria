@@ -209,6 +209,24 @@ describe("schemat wyjscia — objetosc wymuszona struktura", () => {
     expect(w.naruszenia.map((x) => x.kod)).toContain("budzet_nieoznaczony");
   });
 
+  it("rozbieznosc nazwana w omowieniu z dwoma orzeczeniami sklada dwa stanowiska i przechodzi kontrole", () => {
+    const r = rejestrProbny();
+    r.set("orzeczenie:7001", {
+      identyfikator: "orzeczenie:7001", repozytorium: "orzecznictwo",
+      etykieta: "I ACa 1426/12", sygnatura: "I ACA 1426/12", znakow: 500, zrodlo: "okno",
+    });
+    const rozbiezne = [
+      zdania[0], zdania[1], zdania[2],
+      { zdanie: "Orzecznictwo w tej kwestii jest rozbieżne: Sąd Najwyższy w wyroku III CSK 357/06 stosuje 2-letni termin do wszystkich roszczeń.", kotwica: "III CSK 357/06" },
+      { zdanie: "Sąd Apelacyjny w wyroku I ACa 1426/12 przyjął odmiennie termin 6 lat dla roszczeń odszkodowawczych.", kotwica: "I ACa 1426/12" },
+    ];
+    const { analiza } = zlozAnalize(rozbiezne, r, { budzetNiepelny: false, brakiRepozytoriow: [], kierunek: null });
+    expect(analiza.orzecznictwo.stanowisko).toBe("rozbiezne");
+    expect(analiza.orzecznictwo.stanowiska?.map((x) => x.przypisy[0].trafienie)).toEqual(["orzeczenie:2530071", "orzeczenie:7001"]);
+    const w = sprawdzAnalize(analiza, r, false);
+    expect(w.naruszenia).toEqual([]);
+  });
+
   it("odrzuca rozbieznosc orzecznictwa podana bez dwoch stanowisk", () => {
     const r = rejestrProbny();
     const { analiza } = zlozAnalize(zdania, r, {

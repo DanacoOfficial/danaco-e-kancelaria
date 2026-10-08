@@ -26,6 +26,7 @@ import BreadcrumbJsonLd from "@/components/seo/BreadcrumbJsonLd";
 import SekcjaAnimacji from "@/components/media/SekcjaAnimacji";
 import FilmMarki from "@/components/media/FilmMarki";
 import { animacje, filmy } from "@/data/media";
+import { METODY_PLATNOSCI_PASEK } from "@/data/metody-platnosci";
 
 /* ─── DATA ─────────────────────────────────────────────────────────────── */
 
@@ -60,12 +61,11 @@ const steps = [
     iconColor: "text-[var(--color-brand-gold)]",
     title: "Opłać analizę",
     subtitle: "Jednorazowa opłata, bez niespodzianek",
-    desc: "Przed płatnością widzisz dokładną kwotę wyliczoną na podstawie objętości przesłanych dokumentów. Płacisz raz — bez abonamentu, bez ukrytych kosztów.",
+    desc: "Cena zależy wyłącznie od wybranego pakietu — bez dopłat za liczbę stron czy słów. Płacisz raz — bez abonamentu, bez ukrytych kosztów.",
     details: [
-      "Karta Visa / Mastercard, BLIK, Google Pay, Apple Pay",
+      METODY_PLATNOSCI_PASEK,
       "Bezpieczne płatności Stripe",
-      "Cena: od 149 zł za dokument do 1 000 słów",
-      "Każde dodatkowe 500 słów: +50% ceny bazowej",
+      "Analiza od 149 zł, gotowe pismo procesowe od 399 zł",
       "Dokładna kwota widoczna przed kliknięciem Zapłać",
     ],
     note: "Płatność szyfrowana standardem PCI DSS. Nie przechowujemy danych kart płatniczych — obsługuje je wyłącznie operator Stripe.",
@@ -402,7 +402,7 @@ export default function HowItWorksPage() {
                 >
                   Wyślij zgłoszenie →
                 </Link>
-                <p className="text-center text-xs text-[var(--color-text-muted)] mt-2">Karta, BLIK lub przelew · od 149 zł</p>
+                <p className="text-center text-xs text-[var(--color-text-muted)] mt-2">Karta, BLIK, Google Pay, Apple Pay · od 149 zł</p>
               </div>
 
               {/* Prawy */}

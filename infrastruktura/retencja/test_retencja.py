@@ -50,6 +50,16 @@ class WynikiIPrzebiegi(BazaTestow):
         self.assertEqual(self.wynik(w, "wyniki_silnika")["usuniete"], 1)
         self.assertEqual(self.wynik(w, "przebiegi_silnika")["usuniete"], 1)
 
+    def test_stan_mostu_usuwany_po_okresie_tresci(self):
+        stary = self.plik("var/lib/ekancelaria-most/odrzucone/sprawa-p1.json", 31)
+        dostawa = self.plik("var/lib/ekancelaria-most/dostawy/sprawa-p2.json", 40)
+        swiezy = self.plik("var/lib/ekancelaria-most/przyjete/sprawa-p3.json", 1)
+        w = self.uruchom(True)
+        self.assertFalse(os.path.exists(stary))
+        self.assertFalse(os.path.exists(dostawa))
+        self.assertTrue(os.path.exists(swiezy))
+        self.assertEqual(self.wynik(w, "most_odrzucone")["usuniete"], 1)
+
     def test_granica_okresu_30_dni_wlacznie_zostaje(self):
         zostaje = self.plik("var/lib/ekancelaria-silnik/wyniki/granica.json", 30)
         self.uruchom(True)

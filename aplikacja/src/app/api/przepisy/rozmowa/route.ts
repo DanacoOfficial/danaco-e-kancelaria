@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { czyZalogowany } from "@/lib/sesja";
+import { uzytkownikSesji } from "@/lib/sesja";
 import { BUDZET } from "@/lib/rozmowa-kontrakt";
 import { utworzSesje } from "@/lib/rozmowa-sesja";
 import { zbudujStrumien } from "@/lib/rozmowa-strumien";
@@ -23,7 +23,9 @@ export async function POST(req: NextRequest) {
   const obce = sprawdzZrodlo(req);
   if (obce) return obce;
 
-  if (!(await czyZalogowany())) {
+  // Rozmowa należy do konta, które ją otworzyło (SEC-06): potrzebny identyfikator, nie sam fakt zalogowania.
+  const uzytkownik = await uzytkownikSesji();
+  if (!uzytkownik) {
     return blad("wymagane_konto", "Rozmowa z bazą wymaga konta", 401);
   }
 
@@ -44,7 +46,7 @@ export async function POST(req: NextRequest) {
 
   // `zlozone` rozstrzyga się dopiero po rozbiorze, więc sesja startuje z budżetem
   // podstawowym; pętla podnosi go do `rundy_maks_zlozone`, gdy rozbiór tak orzeknie.
-  const sesja = utworzSesje(fraza, false);
+  const sesja = utworzSesje(fraza, false, uzytkownik);
 
   return new Response(zbudujStrumien(sesja), {
     headers: { ...NAGLOWKI_SSE, "X-Id-Sesji": sesja.id, "X-Sesja-Ttl-S": String(BUDZET.sesja_ttl_s) },

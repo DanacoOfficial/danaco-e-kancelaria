@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback, useEffect } from "react";
+import { useState, useCallback, useEffect, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import Navbar from "@/components/layout/Navbar";
@@ -16,6 +16,8 @@ import type { DanePisma as DanePismaKlienta } from "@/lib/dane-pisma";
 import type { AnalysisResult, Pismo } from "@/types";
 import Przycisk from "@/components/ui/Przycisk";
 import { przekazStanSprawy } from "@/lib/google-ads";
+import { kluczPakietuSprawy, pakietMaPismo, zakonczSzkic } from "@/app/zgloszenie/szkic-sprawy";
+import { brakiZakresu, opisBrakow } from "./braki-zakresu";
 
 const WORKER_URL = process.env.NEXT_PUBLIC_WORKER_URL || "https://api.e-kancelaria.app";
 const POLL_INTERVAL = 4000; // 4 sekundy przez pierwsze 2 minuty
@@ -30,6 +32,8 @@ interface WorkerMeta {
   hasRag?: boolean;
   confidence?: "low" | "medium" | "high";
   confidenceNote?: string;
+  /** Zakres zamówionego pakietu z silnika; `braki` to elementy, których wynik nie zawiera. */
+  pakiet?: { plan?: string; braki?: unknown };
 }
 
 interface WorkerResult {
@@ -48,6 +52,8 @@ interface WorkerResult {
 interface WorkerResponse {
   status: string;
   result?: WorkerResult;
+  /** Pakiet sprawy, jeśli Worker go podaje; inaczej strona bierze go z sessionStorage kreatora. */
+  plan?: string | null;
   /** Dane stron podane przez klienta (z PESEL) — tylko właściciel wyniku je dostaje. */
   danePisma?: DanePismaKlienta | null;
   error?: string;
@@ -88,8 +94,17 @@ async function zapiszPlik(res: Response, domyslnaNazwa: string): Promise<void> {
   const a = document.createElement("a");
   a.href = url;
   a.download = nazwa;
+  // Firefox pobiera tylko z odsyłacza w dokumencie, a adres zwolniony od razu po click() bywa jeszcze nieodczytany.
+  document.body.appendChild(a);
   a.click();
-  URL.revokeObjectURL(url);
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60_000);
+}
+
+const bezSubskrypcji = () => () => undefined;
+
+function pakietZPamieci(sessionId: string): string | null {
+  try { return sessionStorage.getItem(kluczPakietuSprawy(sessionId)); } catch { return null; }
 }
 
 function opisStanu(stan: StanDokumentu | undefined): string | null {
@@ -261,6 +276,11 @@ export default function WynikPage() {
   const [status, setStatus] = useState<"loading" | "analyzing" | "completed" | "error">("loading");
   const [result, setResult] = useState<AnalysisResult | null>(null);
   const [danePisma, setDanePisma] = useState<DanePismaKlienta | null>(null);
+  const [braki, setBraki] = useState<string[]>([]);
+  const [planWorkera, setPlanWorkera] = useState<string | null>(null);
+  // Krok „Generuję pismo procesowe” tylko w pakietach z pismem; pakiet nieznany — pełna lista kroków.
+  const planZPamieci = useSyncExternalStore(bezSubskrypcji, () => pakietZPamieci(sessionId), () => null);
+  const zPismem = pakietMaPismo(planWorkera ?? planZPamieci) ?? true;
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   // „logowanie”: wynik gotowy, ale ta przeglądarka nie ma tokenu ani sesji właściciela.
   const [rodzajBledu, setRodzajBledu] = useState<"ogolny" | "logowanie">("ogolny");
@@ -372,10 +392,16 @@ export default function WynikPage() {
         const data: WorkerResponse = await res.json();
         if (anulowano) return;
         przekazStanSprawy(sessionId, data.status);
+        if (data.plan) setPlanWorkera(data.plan);
+        // Opłacona sprawa kończy szkic kreatora: kolejne wejście do zgłoszenia nie wznowi tej sprawy.
+        if (data.status !== "pending") {
+          try { zakonczSzkic(sessionStorage, sessionId); } catch { /* magazyn niedostępny */ }
+        }
 
         // Sukces — mamy wynik
         if (data.status === "completed" && data.result) {
           setResult(buildAnalysisResult(sessionId, data.result));
+          setBraki(brakiZakresu(data.result._meta?.pakiet?.braki));
           setDanePisma(data.danePisma ?? null);
           setStatus("completed");
           return;
@@ -491,6 +517,7 @@ export default function WynikPage() {
               <DiagnosticProgress
                 onComplete={handleProgressComplete}
                 isCompleted={status === "completed"}
+                zPismem={zPismem}
               />
             </div>
           ) : (
@@ -518,6 +545,19 @@ export default function WynikPage() {
                       </p>
                       <p className="text-sm" style={{ color: "var(--color-text-secondary)" }}>
                         {result.meta.confidenceNote}
+                      </p>
+                    </div>
+                  )}
+
+                  {/* Wynik niepełny względem pakietu (ARCH-01): klient widzi braki zamiast pozoru kompletności. */}
+                  {braki.length > 0 && (
+                    <div role="alert" className="mb-6 p-4 rounded-xl border-2 border-[var(--color-error)]/40 bg-[var(--color-error)]/5">
+                      <p className="text-sm font-semibold mb-1 text-[var(--color-error)]">
+                        Wynik nie obejmuje całego zakresu zamówionego pakietu
+                      </p>
+                      <p className="text-sm text-[var(--color-text-secondary)]">
+                        Brakuje: {opisBrakow(braki)}. Napisz na support@e-kancelaria.app z numerem sprawy
+                        {" "}{sessionId.slice(0, 8)} — uzupełnimy wynik albo zwrócimy różnicę.
                       </p>
                     </div>
                   )}
@@ -626,6 +666,7 @@ export default function WynikPage() {
                   <div className="mt-12 pt-8 border-t border-[var(--color-border-subtle)] text-center">
                     <Link
                       href="/zgloszenie"
+                      onClick={() => { try { zakonczSzkic(sessionStorage); } catch { /* magazyn niedostępny */ } }}
                       className="inline-flex items-center gap-2 px-6 py-3 rounded-[var(--radius-button)] border border-[var(--color-border-default)] text-sm font-medium hover:bg-[var(--color-bg-surface-2)] transition-colors"
                     >
                       Zgłoś nową sprawę

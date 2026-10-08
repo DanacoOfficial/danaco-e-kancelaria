@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { pobierzLinieOrzecznicza, pobierzPowolania } from "@/lib/przepisy";
 import { czyZalogowany } from "@/lib/sesja";
+import { zrodloDozwolone } from "../zrodlo";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -27,9 +28,7 @@ function adres(req: NextRequest): string {
 }
 
 export async function POST(req: NextRequest) {
-  const origin = req.headers.get("origin") || "";
-  const wlasny = process.env.NEXT_PUBLIC_SITE_URL || "https://e-kancelaria.app";
-  if (origin && !origin.startsWith(wlasny)) {
+  if (!zrodloDozwolone(req.headers.get("origin"))) {
     return blad("niedozwolone_zrodlo", "Niedozwolone żądanie", 403);
   }
   if (!(await czyZalogowany())) {
@@ -59,18 +58,19 @@ export async function POST(req: NextRequest) {
   const tryb = String(body.tryb || "linia");
 
   if (tryb === "powolania") {
-    const id = Number(body.id);
+    // Number(null) i Number("") dają 0, a 0 przechodziło Number.isFinite i zasłaniało podaną sygnaturę.
+    const surowe = Number(body.id);
+    const id = Number.isInteger(surowe) && surowe > 0 ? surowe : null;
     const sygnatura = String(body.sygnatura || "").trim().slice(0, 60);
-    if (!Number.isFinite(id) && !sygnatura) {
+    if (id === null && !sygnatura) {
       return blad("zle_zadanie", "Podaj identyfikator albo sygnaturę orzeczenia.", 400);
     }
-    const klucz = `p:${id || sygnatura}:${zapytanie.toLowerCase()}`;
+    const klucz = `p:${id ?? sygnatura}:${zapytanie.toLowerCase()}`;
     const zapamietane = pamiec.get(klucz);
     if (zapamietane && teraz - zapamietane.czas < PAMIEC_MS) {
       return NextResponse.json({ ok: true, wynik: zapamietane.dane, zPamieci: true });
     }
-    const wynik = await pobierzPowolania(
-      Number.isFinite(id) ? { id } : { sygnatura }, zapytanie);
+    const wynik = await pobierzPowolania(id !== null ? { id } : { sygnatura }, zapytanie);
     if (!wynik) {
       return blad("baza_niedostepna", "Baza prawa chwilowo nie odpowiada. Spróbuj ponownie.", 503);
     }

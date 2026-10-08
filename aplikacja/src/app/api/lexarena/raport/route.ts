@@ -22,6 +22,11 @@ export async function GET(req: NextRequest) {
     });
     const dane = (await res.json().catch(() => ({}))) as Partial<DaneRaportuLexArena> & { ok?: boolean };
     if (res.status === 404) return NextResponse.json({ error: "Nie znaleziono raportu" }, { status: 404 });
+    // Odmowa Workera (dostęp wygasł, odwołany albo inny token) nie jest stanem „raport niegotowy”:
+    // 409 zachęcał do ponawiania pobrania, którego Worker i tak nie wyda.
+    if (res.status === 401 || res.status === 403 || res.status === 410) {
+      return NextResponse.json({ error: "Dostęp do tej sesji LexArena wygasł albo odsyłacz jest nieprawidłowy." }, { status: 403 });
+    }
     if (!res.ok || !dane.ok || !dane.raport) return NextResponse.json({ error: "Raport nie jest jeszcze gotowy" }, { status: 409 });
     const plik = await pdfRaportuLexArena(dane as DaneRaportuLexArena);
     return new Response(Buffer.from(plik), {

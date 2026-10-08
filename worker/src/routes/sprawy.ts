@@ -20,7 +20,7 @@ export async function handleSprawy(request: Request, env: Env): Promise<Response
   const url = new URL(request.url);
   const status = (url.searchParams.get("status") || "").trim();
   const pakiet = (url.searchParams.get("pakiet") || "").trim();
-  const limit = Math.min(Math.max(Number(url.searchParams.get("limit") || 50), 1), 200);
+  const limit = Math.min(Math.max(Number(url.searchParams.get("limit")) || 50, 1), 200);
 
   const warunki: string[] = [];
   const wartosci: string[] = [];

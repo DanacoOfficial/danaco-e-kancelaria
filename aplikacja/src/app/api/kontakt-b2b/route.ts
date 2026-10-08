@@ -11,13 +11,18 @@ const ContactSchema = z.object({
   phone: z.string().max(30).optional(),
   type: z.enum(["firma", "kancelaria"]),
   message: z.string().min(10).max(2000),
-  // Honeypot — pole które powinno być puste (boty je wypełnią)
-  website: z.string().max(0).optional(),
+  // Pułapka na boty: wypełnione pole daje udany wynik bez wysyłki (max(0) zwracało botom 400).
+  website: z.string().max(500).optional(),
 });
 
 export async function POST(request: NextRequest) {
+  let body: unknown;
   try {
-    const body = await request.json();
+    body = await request.json();
+  } catch {
+    return NextResponse.json({ error: "Sprawdź poprawność pól formularza." }, { status: 400 });
+  }
+  try {
     const parsed = ContactSchema.safeParse(body);
 
     if (!parsed.success) {

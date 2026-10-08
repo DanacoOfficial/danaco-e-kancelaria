@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Retencja danych e-kancelaria.app na serwerze (RODO), zgodnie z Polityką prywatności § 9 ust. 2.
 
-Usuwa po upływie okresu: wyniki, przebiegi i katalogi spraw silnika, transkrypty CLI, pliki PDF
-oraz rotowane dzienniki dostępu Caddy. Bez argumentów działa w trybie próbnym i niczego nie kasuje;
+Usuwa po upływie okresu: wyniki, przebiegi i katalogi spraw silnika, transkrypty CLI, pliki PDF,
+trwały stan mostu analiz oraz rotowane dzienniki dostępu Caddy. Bez argumentów działa w trybie próbnym i niczego nie kasuje;
 usuwanie wymaga --wykonaj. Kod wyjścia 0 = bez błędów, 1 = błąd co najmniej jednego wpisu.
 Bezpieczniki: okres co najmniej 7 dni, dowiązania pomijane, wpis spoza katalogu celu (po rozwinięciu
 ścieżki) nigdy nie jest usuwany. Instalacja: /usr/local/sbin/ekancelaria-retencja.py (instaluj-infrastrukture.sh).
@@ -51,6 +51,11 @@ def cele_domyslne(dni_tresc: int = DNI_TRESC, dni_dzienniki: int = DNI_DZIENNIKI
         Cel("sprawy_crs_przedsionka", f"{silnik}/przedsionek/crs/sprawy", "katalogi", dni_tresc),
         Cel("akta_crs_przedsionka", f"{silnik}/przedsionek/crs/akta", "katalogi", dni_tresc),
         Cel("dokumenty_pdf", sc("/var/lib/ekancelaria/dokumenty-pdf"), "pliki", dni_tresc),
+        # Trwały stan mostu analiz (MOST_KATALOG_STANU): zlecenia i wyniki z danymi klienta; wpis starszy
+        # niż okres treści nie zostanie już doręczony (most ponawia doręczenie najwyżej 48 h).
+        Cel("most_przyjete", sc("/var/lib/ekancelaria-most/przyjete"), "pliki", dni_tresc),
+        Cel("most_dostawy", sc("/var/lib/ekancelaria-most/dostawy"), "pliki", dni_tresc),
+        Cel("most_odrzucone", sc("/var/lib/ekancelaria-most/odrzucone"), "pliki", dni_tresc),
         Cel("dziennik_caddy", sc("/danaco-services/logs/e-kancelaria-app/production/caddy"), "dzienniki",
             dni_dzienniki, "e-kancelaria.access-*.log*"),
     ]

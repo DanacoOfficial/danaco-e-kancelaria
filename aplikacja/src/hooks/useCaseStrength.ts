@@ -1,7 +1,4 @@
-/**
- * Case Strength Meter — scoring na podstawie odpowiedzi w formularzu.
- * Ocenia "siłę sprawy" od 0-100 na podstawie kompletności danych.
- */
+// Kompletność informacji w formularzu (0–100); nie ocenia szans sprawy, więc etykiety mówią tylko o kompletności.
 
 interface StrengthResult {
   score: number; // 0-100
@@ -14,7 +11,6 @@ interface StrengthResult {
 export function computeCaseStrength(
   answers: Record<string, string>,
   fileCount: number,
-  subtypeId: string | null,
 ): StrengthResult {
   let score = 0;
   const tips: string[] = [];
@@ -36,7 +32,7 @@ export function computeCaseStrength(
   else tips.push("Wgraj dokumenty — znacząco poprawiają jakość analizy");
 
   // Bonus za kwotę (jeśli podano)
-  if (answers["kwota"] || answers["kwota-egz"] || answers["wartosc"] || answers["wps"]) {
+  if (["kwota", "kwota-egz", "kwota-roszczenia", "wartosc", "wps"].some((k) => answers[k]?.trim())) {
     score += 10;
   } else {
     tips.push("Podaj kwotę sporu, jeśli ją znasz");
@@ -51,15 +47,11 @@ export function computeCaseStrength(
   score = Math.min(score, 100);
 
   const level = score >= 70 ? "strong" : score >= 40 ? "medium" : "weak";
-  const label = level === "strong" ? "Mocna pozycja" : level === "medium" ? "Dobra podstawa" : "Wymaga uzupełnienia";
+  const label = level === "strong" ? "Komplet informacji" : level === "medium" ? "Większość informacji" : "Wymaga uzupełnienia";
 
   return { score, level, label, tips };
 }
 
-export function useCaseStrength(
-  answers: Record<string, string>,
-  fileCount: number,
-  subtypeId: string | null,
-): StrengthResult {
-  return computeCaseStrength(answers, fileCount, subtypeId);
+export function useCaseStrength(answers: Record<string, string>, fileCount: number): StrengthResult {
+  return computeCaseStrength(answers, fileCount);
 }

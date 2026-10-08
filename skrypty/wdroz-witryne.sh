@@ -70,14 +70,21 @@ punkt_przywracania() {
     || echo "   uwaga: punkt przywracania nie powstał (produkcja bez zmian); ręcznie: punkty-przywracania.sh utworz"
 }
 
+# Wydanie dopuszczone do produkcji: dodatni wynik bramek i instancji próbnej tego wydania albo zapis, że już
+# działało na produkcji (powrót do wcześniejszej wersji). Brak wpisu, wartość nieznana albo „niezaliczone”
+# blokują przełączenie; świadome obejście to WYMUS=1 (audyt 08.10.2026, OPS-02).
+dopuszczone() {  # $1 = katalog wydania
+  { [ "$(pole "$1" bramki)" = zaliczone ] && [ "$(pole "$1" proba)" = zaliczona ]; } || [ -n "$(pole "$1" produkcja)" ]
+}
+
 przelacz() {  # $1 = katalog wydania; przełączenie atomowe (rename dowiązania), restart i kontrola
   local cel; cel=$(readlink -f "$1")
   [ -f "$cel/server.js" ] || blad "$cel nie jest wydaniem (brak server.js)"
   [[ "$(dirname "$cel")" == "$REL" ]] || blad "$cel leży poza $REL"
   [ "$(readlink "$cel/.next/cache" 2>/dev/null)" = "$CACHE" ] \
     || blad "$cel nie ma .next/cache -> $CACHE (ISR pisałby w katalogu tylko do odczytu)"
-  if [ "$(pole "$cel" bramki)" = niezaliczone ] && [ "${WYMUS:-}" != 1 ]; then
-    blad "$cel ma bramki=niezaliczone; świadome przełączenie: WYMUS=1 $0 --przelacz $cel"
+  if ! dopuszczone "$cel" && [ "${WYMUS:-}" != 1 ]; then
+    blad "$cel bez zaliczonych bramek i instancji próbnej (bramki=$(pole "$cel" bramki), proba=$(pole "$cel" proba)); świadome przełączenie: WYMUS=1 $0 --przelacz $cel"
   fi
   local pop; pop=$(readlink -f "$REL/current")
   [ "$pop" = "$cel" ] && { echo "current już wskazuje $cel"; return 0; }
@@ -85,17 +92,18 @@ przelacz() {  # $1 = katalog wydania; przełączenie atomowe (rename dowiązania
   ln -sfn "$(basename "$cel")" "$REL/.current.nowy"
   mv -Tf "$REL/.current.nowy" "$REL/current"
   basename "$pop" > "$REL/.poprzednie"
-  sudo systemctl restart "$USLUGA"
-  if kontrola "$PRODUKCJA"; then
+  # Restart i kontrola w jednej gałęzi (OPS-01): nieudany restart przy set -e kończył skrypt przed wycofaniem.
+  if sudo systemctl restart "$USLUGA" && kontrola "$PRODUKCJA"; then
+    echo "produkcja=$(date -u +%FT%TZ)" >> "$cel/WYDANIE" 2>/dev/null || true
     echo "   kontrola produkcji: zaliczona; wycofanie: $0 --wycofaj"
     return 0
   fi
-  echo "   kontrola produkcji NIEUDANA — wracam do $pop"
+  echo "   restart albo kontrola produkcji NIEUDANA — wracam do $pop"
   ln -sfn "$(basename "$pop")" "$REL/.current.nowy"
   mv -Tf "$REL/.current.nowy" "$REL/current"
   basename "$cel" > "$REL/.poprzednie"
-  sudo systemctl restart "$USLUGA"
-  kontrola "$PRODUKCJA" || true
+  sudo systemctl restart "$USLUGA" || echo "   UWAGA: restart wydania $(basename "$pop") po wycofaniu także się nie udał"
+  kontrola "$PRODUKCJA" || echo "   UWAGA: kontrola po wycofaniu niezaliczona — sprawdź usługę $USLUGA"
   return 3
 }
 

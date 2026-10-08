@@ -226,6 +226,16 @@ class Komparycja(unittest.TestCase):
         k2 = self.k(sprawa=dict(SPRAWA, strona_klienta=None, strona_przeciwna=None), kompar="Sąd Rejonowy w Lublinie\n\nSPRZECIW")
         self.assertEqual([r for r, _ in k2["strony"]], ["Strona", "Strona przeciwna"])
 
+    def test_bez_roli_klienta_nic_nie_jest_nadpisywane_po_kolejnosci(self):
+        # INT-07-05: klient pozwany, komparycja zaczyna się od powoda, wynik silnika bez roli klienta.
+        kompar = KOMPARYCJA.replace("Pozwany: [imię i nazwisko], [adres zamieszkania], PESEL: [numer PESEL]\n\nPowód: [pełna firma powoda], [adres siedziby powoda]",
+                                    "Powód: [pełna firma powoda]\n\nPozwany: [imię i nazwisko], [adres zamieszkania]")
+        sprawa = dict(SPRAWA, strona_klienta=None, strona_przeciwna=None)
+        k = self.k(sprawa=sprawa, kompar=kompar)
+        self.assertEqual([r for r, _ in k["strony"]], ["Powód", "Pozwany"])
+        self.assertFalse(any("Jan Kowalski" in dane for _, dane in k["strony"]))
+        self.assertIn("[pełna firma powoda]", k["strony"][0][1])
+
     def test_bez_danych_stron_wiersze_z_tekstu_nietkniete(self):
         h = naglowek.zbierz({"sprawa": SPRAWA}, None)
         k0 = rozbior.komparycja(KOMPARYCJA, {})

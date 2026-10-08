@@ -50,12 +50,18 @@ describe("pakietStartowy", () => {
 });
 
 describe("koszykStartowy", () => {
-  it("liczy kwotę pakietu z dozwolonymi dodatkami", () => {
+  it("liczy kwotę pakietu z dozwolonym dodatkiem", () => {
     const pro = BASE_PLANS.find((p) => p.id === "pro")!;
-    const dodatki = pro.addonsAllowed.filter((id) => ADDONS.some((a) => a.id === id));
+    const dodatki = ["lex-boost-plus"];
     const koszyk = koszykStartowy("pro", dodatki);
     const suma = pro.price + dodatki.reduce((s, id) => s + ADDONS.find((a) => a.id === id)!.price, 0);
     expect(koszyk).toEqual({ planId: "pro", addons: dodatki, totalZl: suma, totalAmount: suma * 100 });
+  });
+
+  it("Lex Boost obok Lex Boost+ odpada — zakres jest zawarty w Lex Boost+ (ARCH-02)", () => {
+    const koszyk = koszykStartowy("pro", ["lex-boost", "lex-boost-plus"]);
+    expect(koszyk.addons).toEqual(["lex-boost-plus"]);
+    expect(koszyk.totalZl).toBe(399 + 199);
   });
 
   it("pomija dodatki niedozwolone w pakiecie, nieznane i powtórzone", () => {

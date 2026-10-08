@@ -408,6 +408,15 @@ class TestTrybuSzybkiego(unittest.TestCase):
         wynik = self.przebieg(1_000_000)
         self.assertNotIn("sprawy", {k["klucz"] for k in wynik["kontrole"]})
 
+    def test_utrata_obserwacji_po_czasie_waznosci_zamiast_starego_ok(self):
+        # OPS-07: jeden udany pomiar spraw, potem /internal/sprawy stale zawodzi przy zdrowym /health.
+        self.przebieg(1_000_000)
+        mock.patch.object(A, "pobierz_worker", side_effect=RuntimeError("Worker → HTTP 401")).start()
+        self.assertNotIn("sprawy", self.bledy(self.przebieg(1_000_060)))  # pojedynczy błąd jest tolerowany
+        blad = self.bledy(self.przebieg(1_000_000 + A.WAZNOSC_POMIARU_S + 60))["sprawy"]
+        self.assertIn("nie daje wyniku", blad["tekst"])
+        self.assertEqual(blad["od"], A.iso(1_000_000))
+
     def test_proba_nic_nie_zapisuje_i_nie_biegnie(self):
         with mock.patch("builtins.print"), mock.patch.object(A.time, "time", return_value=1_000_000):
             self.assertEqual(A.main(["--szybka", "--proba"]), 0)

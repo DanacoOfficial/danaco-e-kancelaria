@@ -498,11 +498,9 @@ def _generuj_docx(idx: DanacoIndex, draft: dict) -> str:
     # ── PRIORYTET 1: DocxBridge → szablon A–J ────────────────────────────────
     try:
         from danaco_draft.docx_bridge import generuj_przez_docx_mcp
-        # Złóż pełen vault state — bridge potrzebuje naglowek_sprawy + draft
-        vault_state = idx.load_all() if hasattr(idx, 'load_all') else {}
-        if not vault_state.get('draft_pisma'):
-            # idx.load_all() może nie zawierać świeżego draftu (jeszcze niesave)
-            vault_state['draft_pisma'] = draft
+        # Bridge dostaje stan vault z bieżącym draftem: nowy draft zapisuje się dopiero po generacji.
+        vault_state = dict(idx.load_all() or {}) if hasattr(idx, 'load_all') else {}
+        vault_state['draft_pisma'] = draft
         if not vault_state.get('naglowek_sprawy'):
             vault_state['naglowek_sprawy'] = idx.load('naglowek_sprawy') or {}
 

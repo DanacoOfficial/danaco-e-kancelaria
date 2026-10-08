@@ -6,7 +6,7 @@ import {
 import { alertOperatora } from "../lib/alert-operatora";
 import { analyzeCase } from "./analyze";
 import { VALID_CATEGORIES, zaslonMeta } from "./cases";
-import { rownyStaly, zapiszRezygnacje } from "./produkty";
+import { KARENCJA_ZALEGLOSCI_MS, rownyStaly, zapiszRezygnacje } from "./produkty";
 
 /**
  * Dostęp w ramach abonamentu (Starter, Professional, Enterprise, Pakiet rodzinny): stan i limit,
@@ -48,9 +48,13 @@ export interface WierszAbonamentu {
 const KOLUMNY = `id, zamowienie_id, user_id, email, produkt_id, status, limit_miesieczny, plan_analizy, okres_od,
   oplacony_do, stripe_subscription_id, rezygnacja_at, created_at`;
 
-/** Abonament daje dostęp w statusach aktywny, zalegly i rezygnacja (ta ostatnia do końca opłaconego okresu). */
+/**
+ * Abonament daje dostęp w statusach aktywny, zalegly i rezygnacja: rezygnacja do końca opłaconego okresu,
+ * zaległość z karencją KARENCJA_ZALEGLOSCI_MS po jego końcu (PŁ-04). Wstrzymany (subskrypcja `unpaid`) nie daje.
+ */
 export function czyDostepny(a: Pick<WierszAbonamentu, "status" | "oplacony_do">, teraz: number): boolean {
   if (!abonamentMaDostep(a.status)) return false;
+  if (a.status === "zalegly" && a.oplacony_do !== null && teraz > a.oplacony_do + KARENCJA_ZALEGLOSCI_MS) return false;
   return !(a.status === "rezygnacja" && a.oplacony_do !== null && teraz > a.oplacony_do + DOBA_MS);
 }
 

@@ -1,31 +1,38 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import { CheckCircle, Loader2 } from "lucide-react";
 
-const ANALYSIS_STEPS = [
+const WSZYSTKIE_KROKI = [
   { label: "Weryfikuję dane formalne zgłoszenia...", minDuration: 2000, maxDuration: 4000 },
   { label: "Analizuję dokumenty i stan faktyczny...", minDuration: 5000, maxDuration: 12000 },
   { label: "Przeszukuję bazę przepisów i orzecznictwa...", minDuration: 8000, maxDuration: 20000 },
   { label: "Identyfikuję ryzyka i opcje prawne...", minDuration: 6000, maxDuration: 15000 },
   { label: "Weryfikuję terminy procesowe...", minDuration: 3000, maxDuration: 8000 },
   { label: "Formułuję rekomendacje i strategię...", minDuration: 5000, maxDuration: 12000 },
-  { label: "Generuję pismo procesowe...", minDuration: 4000, maxDuration: 10000 },
+  { label: "Generuję pismo procesowe...", minDuration: 4000, maxDuration: 10000, pismo: true },
   { label: "Finalizuję analizę końcową...", minDuration: 2000, maxDuration: 5000 },
 ];
 
-const ALL_STEPS = ANALYSIS_STEPS.map((_, i) => i);
+const KROKI_BEZ_PISMA = WSZYSTKIE_KROKI.filter((k) => !("pismo" in k));
+const NUMERY_WSZYSTKICH = WSZYSTKIE_KROKI.map((_, i) => i);
+const NUMERY_BEZ_PISMA = KROKI_BEZ_PISMA.map((_, i) => i);
 
 interface DiagnosticProgressProps {
   onComplete: () => void;
   isCompleted?: boolean;
+  /** false: pakiet bez pisma, krok „Generuję pismo procesowe” znika. Domyślnie pełna lista kroków. */
+  zPismem?: boolean;
 }
 
 export default function DiagnosticProgress({
   onComplete,
   isCompleted = false,
+  zPismem = true,
 }: DiagnosticProgressProps) {
+  const ANALYSIS_STEPS = zPismem ? WSZYSTKIE_KROKI : KROKI_BEZ_PISMA;
+  const ALL_STEPS = zPismem ? NUMERY_WSZYSTKICH : NUMERY_BEZ_PISMA;
   const [stepsDone, setCompletedSteps] = useState<number[]>([]);
   const [currentStep, setCurrentStep] = useState(0);
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
@@ -48,20 +55,19 @@ export default function DiagnosticProgress({
   // Kroki analizy — przechodzą dopóki AI nie skończy
   useEffect(() => {
     if (phase !== "analyzing") return;
-    if (currentStep >= ANALYSIS_STEPS.length) return; // czekamy na AI
+    // Ostatni krok zostaje aktywny (kręci się) do końca analizy; wcześniej odhaczał się sam i ekran
+    // wyglądał na zakończony, choć wynik jeszcze nie przyszedł.
+    if (currentStep >= ANALYSIS_STEPS.length - 1) return;
 
     const step = ANALYSIS_STEPS[currentStep];
     const duration = step.minDuration + Math.random() * (step.maxDuration - step.minDuration);
 
     const t = setTimeout(() => {
       setCompletedSteps(prev => [...prev, currentStep]);
-      if (currentStep < ANALYSIS_STEPS.length - 1) {
-        setCurrentStep(s => s + 1);
-      }
-      // Ostatni krok zostaje "aktywny" dopóki AI nie skończy
+      setCurrentStep(s => s + 1);
     }, duration);
     return () => clearTimeout(t);
-  }, [currentStep, phase]);
+  }, [currentStep, phase, ANALYSIS_STEPS]);
 
   // AI skończyło → po chwili oddaj wynik
   useEffect(() => {

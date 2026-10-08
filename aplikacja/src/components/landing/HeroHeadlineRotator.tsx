@@ -4,18 +4,25 @@ import { useState, useEffect } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { headlines } from "@/data/hero-headlines";
 
+/** Rotacja po 3 s, potem co 5 s; zwrócona funkcja zatrzymuje oba zegary, także po starcie interwału. */
+export function zaplanujRotacje(nastepny: () => void, opoznienieMs = 3000, odstepMs = 5000): () => void {
+  let interval: ReturnType<typeof setInterval> | undefined;
+  const timeout = setTimeout(() => {
+    interval = setInterval(nastepny, odstepMs);
+  }, opoznienieMs);
+  return () => {
+    clearTimeout(timeout);
+    if (interval !== undefined) clearInterval(interval);
+  };
+}
+
 export default function HeroHeadlineRotator() {
   const [currentIndex, setCurrentIndex] = useState(0);
 
-  useEffect(() => {
-    const timeout = setTimeout(() => {
-      const interval = setInterval(() => {
-        setCurrentIndex((prev) => (prev + 1) % headlines.length);
-      }, 5000);
-      return () => clearInterval(interval);
-    }, 3000);
-    return () => clearTimeout(timeout);
-  }, []);
+  useEffect(
+    () => zaplanujRotacje(() => setCurrentIndex((prev) => (prev + 1) % headlines.length)),
+    [],
+  );
 
   const headline = headlines[currentIndex];
 

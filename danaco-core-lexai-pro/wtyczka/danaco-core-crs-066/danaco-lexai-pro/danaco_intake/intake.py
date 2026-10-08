@@ -20,6 +20,7 @@ funkcje zwracają rekord ze statusem 'wymaga_recznej_obrobki' bez crash.
 from __future__ import annotations
 from pathlib import Path
 from typing import Optional
+import zlib
 import datetime as _dt
 import re as _re
 
@@ -275,9 +276,10 @@ def przygotuj_dokument(
     
     # Heurystyki na ekstraktowanym tekście
     kluczowe_fakty = []
-    if auto_streszczenie and tekst:
+    if auto_streszczenie and tekst and tekst.strip():
         kluczowe_fakty = _heurystyka_kluczowych_faktow(tekst)
-    
+    fakty_wyekstrahowane = bool(kluczowe_fakty)
+
     if not kluczowe_fakty:
         kluczowe_fakty = [
             f"Dokument {p.name} ({rodzaj}). Operator zobowiązany uzupełnić "
@@ -306,7 +308,7 @@ def przygotuj_dokument(
                 pass
     
     rekord = {
-        'doc_id': doc_id or f'D-{abs(hash(str(p))) % 100:02d}',
+        'doc_id': doc_id or f'D-{zlib.crc32(str(p).encode("utf-8")) % 100:02d}',
         'nazwa': nazwa or p.stem,
         'data': data_dokumentu,
         'strona': 1,
@@ -317,7 +319,9 @@ def przygotuj_dokument(
             'plik': str(p),
             'rodzaj': rodzaj,
             'rozmiar_tekstu': len(tekst) if tekst else 0,
-            'wymaga_recznej_weryfikacji': bool(blad_ekstrakcji or not kluczowe_fakty),
+            'wymaga_recznej_weryfikacji': bool(blad_ekstrakcji or not fakty_wyekstrahowane
+                                               or not (tekst or '').strip()),
+            'fakty_wyekstrahowane': fakty_wyekstrahowane,
             'blad_ekstrakcji': blad_ekstrakcji,
             'data_intake': _dt.datetime.now().isoformat(timespec='seconds'),
         },

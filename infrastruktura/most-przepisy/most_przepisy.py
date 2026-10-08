@@ -22,8 +22,14 @@ LIMIT_ROWNOLEGLE = int(os.environ.get("MOST_ROWNOLEGLE", "4"))
 # Limity czasu 8/25 s (bylo 3/6 s): mediana wyszukiwania w API LEX to ~5,5 s, a odczyt
 # przepisu pod obciazeniem bazy przekraczal 3 s — most odpowiadal 504, choc API konczylo
 # prace (naprawy po audycie LEX 05.09.2026, poz. 4.1). Bramka API czeka do 30 s.
+# Od 08.10.2026 (audyt, INT-07-04) limit jest CAŁKOWITY: obejmuje oczekiwanie na semafor i odpowiedź API,
+# więc klient (aplikacja/src/lib/przepisy.ts: 9/26 s) dostaje odpowiedź mostu przed własnym limitem.
 LIMIT_SZYBKI_S = float(os.environ.get("MOST_LIMIT_SZYBKI", "8"))
 LIMIT_SZUKAJ_S = float(os.environ.get("MOST_LIMIT_SZUKAJ", "25"))
+# Najwięcej żądań czekających na semafor (PERF-01): ponad to most odpowiada 503 od razu, zamiast kolejkować
+# doczyty, których klient i tak nie doczeka.
+MAKS_KOLEJKI = int(os.environ.get("MOST_KOLEJKA", "8"))
+MIN_NA_API_S = 1.0
 # Rozdzial dwoch uslug AI (P-9, § 5.2): ten most obsluguje WYSZUKIWARKE. Nazwa
 # uslugi wchodzi do kazdego wiersza dziennika, zeby zuzycia wyszukiwarki nie
 # dalo sie pomylic z zuzyciem analizy prawnej, ktora idzie mostem na 3100.
@@ -62,6 +68,8 @@ CZYNNOSCI = {
 }
 
 _bramka = threading.BoundedSemaphore(LIMIT_ROWNOLEGLE)
+_zamek_kolejki = threading.Lock()
+_kolejka = {"czeka": 0}
 
 
 class Obsluga(BaseHTTPRequestHandler):
@@ -104,11 +112,28 @@ class Obsluga(BaseHTTPRequestHandler):
             return
         self._przekaz(czynnosc, dane)
 
-    def _przekaz(self, czynnosc, dane):
-        sciezka, limit = CZYNNOSCI[czynnosc]
-        if not _bramka.acquire(blocking=True, timeout=8):
+    def _zajmij(self, czynnosc, koniec: float) -> bool:
+        """Miejsce w semaforze w ramach całkowitego terminu żądania; False = już odpowiedziano 503."""
+        with _zamek_kolejki:
+            if _kolejka["czeka"] >= MAKS_KOLEJKI:
+                zapisz(f"czynnosc={czynnosc} kod=przeciazenie")
+                self._odp(503, {"ok": False, "kod": "baza_obciazona"})
+                return False
+            _kolejka["czeka"] += 1
+        try:
+            zajete = _bramka.acquire(blocking=True, timeout=max(0.0, koniec - time.monotonic() - MIN_NA_API_S))
+        finally:
+            with _zamek_kolejki:
+                _kolejka["czeka"] -= 1
+        if not zajete:
             zapisz(f"czynnosc={czynnosc} kod=baza_obciazona")
             self._odp(503, {"ok": False, "kod": "baza_obciazona"})
+        return zajete
+
+    def _przekaz(self, czynnosc, dane):
+        sciezka, limit = CZYNNOSCI[czynnosc]
+        koniec = time.monotonic() + limit
+        if not self._zajmij(czynnosc, koniec):
             return
         start = time.time()
         try:
@@ -124,7 +149,7 @@ class Obsluga(BaseHTTPRequestHandler):
                 zad = urllib.request.Request(f"{API}/stan",
                                              headers={"X-Danaco-Klucz": KLUCZ,
                                                       "User-Agent": "danaco-most-przepisy"})
-            with urllib.request.urlopen(zad, timeout=limit) as o:
+            with urllib.request.urlopen(zad, timeout=max(MIN_NA_API_S, koniec - time.monotonic())) as o:
                 tresc = json.loads(o.read())
                 zapisz(f"czynnosc={czynnosc} kod={o.status} czas_ms={int((time.time() - start) * 1000)}")
                 self._odp(o.status, {"ok": True, "dane": tresc})

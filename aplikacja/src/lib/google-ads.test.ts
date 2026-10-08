@@ -104,6 +104,13 @@ describe("zdarzenia kreatora", () => {
     expect(wywolanie?.[2]).toMatchObject({ value: 399, currency: "PLN" });
   });
 
+  it("bez zgody reklamowej kreator nie zapisuje identyfikatora sesji w sessionStorage", () => {
+    ciastka = "cookie_consent=analytics";
+    przekazZdarzenieKreatora("category_selected", { categoryId: "rozwod" });
+    const okno = window as unknown as { sessionStorage: Pamiec };
+    expect(okno.sessionStorage.getItem("ek_sesja_ads")).toBeNull();
+  });
+
   it("inne zdarzenia i brak zgody nie dają konwersji", () => {
     przekazZdarzenieKreatora("form_error", { krok: 1 });
     ciastka = "cookie_consent=analytics";

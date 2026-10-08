@@ -272,9 +272,11 @@ def zloz_strony(wiersze, h):
     kl, pr = h.klient, h.przeciwna
     if not (kl.znana() or pr.znana()):
         return wiersze
-    rola_kl = etykieta_roli(kl.rola) or (wiersze[0][0] if wiersze else "")
-    rola_pr = (etykieta_roli(pr.rola) or PRZECIWNE.get(rdzen_roli(rola_kl), "")
-               or (wiersze[1][0] if len(wiersze) > 1 else ""))
+    # Rola strony tylko z danych (wynik silnika, dane pisma), nigdy z kolejności wierszy komparycji: przy
+    # nieznanej roli klienta jego dane nadpisywały pierwszy wiersz (np. powoda, gdy klient jest pozwanym)
+    # — audyt 08.10.2026, INT-07-05. Bez roli wiersze z tekstu zostają z lukami do uzupełnienia.
+    rola_kl = etykieta_roli(kl.rola)
+    rola_pr = etykieta_roli(pr.rola) or PRZECIWNE.get(rdzen_roli(rola_kl), "")
     wynik, uzyto_kl, uzyto_pr = [], False, False
     for rola, dane in wiersze:
         if kl.znana() and not uzyto_kl and rola_kl and rdzen_roli(rola) == rdzen_roli(rola_kl) and (rdzen_roli(rola) or rola == rola_kl):
@@ -285,9 +287,11 @@ def zloz_strony(wiersze, h):
             uzyto_pr = True
         else:
             wynik.append((rola, dane))
-    if kl.znana() and not uzyto_kl:
+    # Dopisanie wiersza strony: z rolą zawsze, bez roli tylko gdy tekst nie ma żadnych wierszy stron
+    # (dodatkowa „Strona” obok powoda i pozwanego z tekstu też byłaby zgadywaniem).
+    if kl.znana() and not uzyto_kl and (rola_kl or not wiersze):
         wynik.insert(0, (rola_kl or "Strona", _dane_klienta(kl, "")))
-    if pr.znana() and not uzyto_pr:
+    if pr.znana() and not uzyto_pr and (rola_pr or not wiersze):
         wynik.append((rola_pr or "Strona przeciwna", _dane_przeciwnej(pr, "")))
     return wynik
 

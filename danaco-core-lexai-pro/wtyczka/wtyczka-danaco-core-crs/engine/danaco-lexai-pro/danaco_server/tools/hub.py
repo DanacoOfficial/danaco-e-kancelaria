@@ -1185,7 +1185,7 @@ def register(mcp, ctx) -> None:
         Tylko wartosci niepuste (pole nieustalone POMIN — nie nadpisuje); inne klucze
         odrzucane.
         WAZNE — ROZBIJAJ NA OSOBNE POLA (nie wrzucaj wszystkiego do klient/sad):
-        - 'reprezentacja' = pelnomocnik NASZEJ strony (np. 'adw. Jakub Nieslanik,
+        - 'reprezentacja' = pelnomocnik NASZEJ strony (np. 'adw. Adam Nowicki,
           z urzedu'); 'reprezentacja_przeciw' = pelnomocnik strony przeciwnej (np.
           'r.pr. Jan Nowak') — wyodrebnij z tresci akt do osobnych pol, nie tylko w 'klient'.
         - 'prowadzacy' / 'sedzia' = sklad orzekajacy / sedzia-referent (np. 'SSR

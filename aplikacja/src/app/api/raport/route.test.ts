@@ -10,7 +10,8 @@ import { GET as dokumentyGet } from "../dokumenty/route";
 // Trasy PDF: dostęp tokenem sprawy (sprawdza Worker), skład w generatorze, pamięć na dysku.
 const ID = "aced3172-bab1-4761-8a73-c6e8c6c44026";
 const TOKEN = "t".repeat(32);
-const PDF = new TextEncoder().encode("%PDF-1.7");
+// Kompletny PDF (nagłówek i %%EOF): generator z niepełną odpowiedzią jest odrzucany przez lib/dokumenty-pdf.
+const PDF = new TextEncoder().encode("%PDF-1.7\n1 0 obj <<>> endobj\n%%EOF\n");
 const WYNIK = { findings: [], pismo: { rodzaj: "Sprzeciw", petitum: "Wnoszę.", uzasadnienie: "Bo." } };
 
 let katalog: string;

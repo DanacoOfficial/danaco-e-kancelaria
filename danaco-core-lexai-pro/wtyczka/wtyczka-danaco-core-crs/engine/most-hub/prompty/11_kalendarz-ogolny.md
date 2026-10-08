@@ -42,7 +42,7 @@ Zlecenie portfelowe — `case_folder`/`sygnatura` mogą być `*` (dotyczy wszyst
 ```json
 { "status": "OK", "etap": "kalendarz",
   "artefakty": [{"typ":"kalendarz_portfel","pozycje": [
-     {"sygnatura":"II Kp 204/26","czynnosc":"posiedzenie","data_uplywu":"2026-06-17","dni_pozostale":1,"poziom_alertu":"PILNE"}]}],
+     {"sygnatura":"II Kp 100/26","czynnosc":"posiedzenie","data_uplywu":"2026-06-17","dni_pozostale":1,"poziom_alertu":"PILNE"}]}],
   "log": ["portfel: N spraw, M terminow", "1 alert PILNY (<=3 dni)"] }
 ```
 

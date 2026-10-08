@@ -102,7 +102,8 @@ const nextConfig: NextConfig = {
               "frame-src https://js.stripe.com https://hooks.stripe.com",
               "frame-ancestors 'none'",
               "base-uri 'self'",
-              "form-action 'self'",
+              // Ekran /potwierdz-email wysyła odsyłacz logowania formularzem POST do Workera (SEC-03).
+              "form-action 'self' https://api.e-kancelaria.app",
               // Wtyczki przeglądarki (object, embed, applet) nie są potrzebne nigdzie w witrynie (BEZ-10).
               "object-src 'none'",
             ].join("; "),

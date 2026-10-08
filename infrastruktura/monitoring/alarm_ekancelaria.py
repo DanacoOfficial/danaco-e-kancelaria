@@ -469,6 +469,13 @@ WAZNOSC_WYNIKU_S = 300
 PROG_POTWIERDZEN = 2
 # Kolejka stoi, gdy analizy czekają, a żadna nie jest w toku, przez 5 kolejnych przebiegów (5 min).
 PROGI_POTWIERDZEN = {"kolejka": 5}
+# Ważność ostatniego pomiaru kontroli (audyt 08.10.2026, OPS-07): kontrola, która tyle czasu nie dała wyniku
+# (np. /internal/sprawy odpowiada 401 albo 500 przy zielonym /health), jest zgłaszana jako utrata obserwacji,
+# zamiast powtarzać stare „ok”. Próbny bieg idzie co ODSTEP_BIEGU_S, więc ma dłuższą ważność.
+WAZNOSC_POMIARU_S = 15 * 60
+WAZNOSC_POMIARU = {"bieg": 3 * ODSTEP_BIEGU_S}
+# Kontrole liczone ze stanu silnika: przy leżącym silniku zgłasza go jego własna kontrola.
+ZALEZNE_OD_SILNIKA = {"wtyczka", "kolejka", "bledy-biegow", "konta", "bieg"}
 # Same nieudane biegi: w ostatniej godzinie co najmniej tyle biegów silnika i żaden udany.
 PROG_BIEGOW_BEZ_SUKCESU = 3
 ODSTEP_POWTORKI_S = 3
@@ -617,18 +624,27 @@ def kontrole_szybkie(pamiec, teraz):
 
 def potwierdz(wyniki, pamiec, teraz):
     """Kontrole dla danaco-diagnostic: `blad` po wymaganej liczbie kolejnych nieudanych przebiegów, poza tym `ok`.
-    Kontrola nierozstrzygnięta w tym przebiegu zachowuje poprzedni werdykt."""
+    Kontrola nierozstrzygnięta w tym przebiegu zachowuje poprzedni werdykt, ale najwyżej przez WAZNOSC_POMIARU_S
+    od ostatniego pomiaru: potem jest zgłaszana jako utrata obserwacji (OPS-07)."""
     liczniki = pamiec.setdefault("liczniki", {})
     for klucz, (nazwa, problem) in wyniki.items():
         if problem is None:
-            liczniki[klucz] = {"nazwa": nazwa, "bledy": 0}
+            liczniki[klucz] = {"nazwa": nazwa, "bledy": 0, "zmierzono": teraz}
             continue
         poprzedni = liczniki.get(klucz) or {}
         bledy = poprzedni.get("bledy", 0) + 1
         liczniki[klucz] = {"nazwa": nazwa, "bledy": bledy, "od": poprzedni.get("od") if poprzedni.get("bledy") else iso(teraz),
-                           "tekst": problem[0], "rada": problem[1]}
+                           "tekst": problem[0], "rada": problem[1], "zmierzono": teraz}
+    silnik_lezy = (wyniki.get("silnik") or (None, None))[1] is not None
     kontrole = []
     for klucz, l in sorted(liczniki.items()):
+        zmierzono = l.get("zmierzono", teraz)
+        if (klucz not in wyniki and not (silnik_lezy and klucz in ZALEZNE_OD_SILNIKA)
+                and teraz - zmierzono > WAZNOSC_POMIARU.get(klucz, WAZNOSC_POMIARU_S)):
+            kontrole.append({"klucz": klucz, "nazwa": l["nazwa"], "stan": "blad", "od": iso(zmierzono),
+                             "tekst": f"Kontrola „{l['nazwa']}” nie daje wyniku od {iso(zmierzono)} — stan nieznany.",
+                             "rada": "Sprawdź dziennik strażnika (journalctl -u ekancelaria-alarm-szybki) i trasę, z której kontrola czyta."})
+            continue
         if l["bledy"] >= PROGI_POTWIERDZEN.get(klucz, PROG_POTWIERDZEN):
             kontrole.append({"klucz": klucz, "nazwa": l["nazwa"], "stan": "blad", "tekst": l["tekst"], "rada": l["rada"], "od": l["od"]})
         else:

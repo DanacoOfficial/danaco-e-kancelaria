@@ -21,7 +21,8 @@ async function konto() {
 }
 
 const zadaj = (db: BazaTestowa, cookie: string, sciezka: string, metoda = "GET") =>
-  wywolaj(sciezka, { method: metoda, headers: { Cookie: cookie } }, db);
+  wywolaj(sciezka, metoda === "GET" ? { headers: { Cookie: cookie } }
+    : { method: metoda, headers: { Cookie: cookie, "Content-Type": "application/json" }, body: "{}" }, db);
 
 describe("RODO: eksport i usunięcie danych produktów", () => {
   it("eksport zawiera zamówienia, abonament i sesje LexArena konta", async () => {

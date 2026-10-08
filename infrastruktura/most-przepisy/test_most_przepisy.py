@@ -111,6 +111,32 @@ class TestMostuPrzepisow(unittest.TestCase):
             M.API = stare
         self.assertEqual((kod, dane["kod"]), (504, "przekroczony_czas"))
 
+    def test_oczekiwanie_na_semafor_liczy_sie_do_limitu(self):
+        # INT-07-04: zajęty semafor nie wydłuża odpowiedzi ponad całkowity limit czynności.
+        from unittest import mock
+        import time
+        for _ in range(M.LIMIT_ROWNOLEGLE):
+            M._bramka.acquire()
+        try:
+            with mock.patch.dict(M.CZYNNOSCI, {"artykul": ("/artykul", 1.5)}):
+                start = time.monotonic()
+                kod, dane = self.zapytaj("POST", "/artykul", b"{}")
+                czas = time.monotonic() - start
+        finally:
+            for _ in range(M.LIMIT_ROWNOLEGLE):
+                M._bramka.release()
+        self.assertEqual((kod, dane["kod"]), (503, "baza_obciazona"))
+        self.assertLess(czas, 1.5)
+        self.assertEqual(AtrapaApi.zadania, [])
+
+    def test_pelna_kolejka_odrzucana_od_razu(self):
+        # PERF-01: ponad limit oczekujących most odpowiada 503 bez czekania i bez wywołania API.
+        from unittest import mock
+        with mock.patch.object(M, "MAKS_KOLEJKI", 0):
+            kod, dane = self.zapytaj("POST", "/artykul", b"{}")
+        self.assertEqual((kod, dane["kod"]), (503, "baza_obciazona"))
+        self.assertEqual(AtrapaApi.zadania, [])
+
 
 if __name__ == "__main__":
     unittest.main()

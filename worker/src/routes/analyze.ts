@@ -8,17 +8,31 @@ import { plikiSprawy } from "../lib/pliki";
 import { kontekstRodzica } from "./zamowienia";
 import { danePismaSprawy, dlaSilnika } from "../lib/dane-pisma";
 import { zapiszZdarzenie, blad as bladDziennika } from "../lib/dziennik";
+import { DOMENA_USUNIETYCH } from "../lib/konto";
+import { alertOperatora } from "../lib/alert-operatora";
+
+/** Tyle prób wysyłki wiadomości „wynik gotowy” (pierwsza od razu, kolejne w cronie co 15 min). */
+export const PROBY_WYNIKU = 5;
 
 /**
  * Klient dostaje wiadomosc, gdy wynik jest gotowy. Do 04.09.2026 jedyna droga do
  * wyniku bylo trzymanie otwartej karty przegladarki; analiza trwa do kilkunastu minut.
+ * Stan wysyłki żyje w cases.wynik_mail: nieudana próba zostaje do ponowienia w cronie (API-06),
+ * a zajęcie próby warunkiem na liczniku nie pozwala dwóm przebiegom wysłać tej samej wiadomości.
  */
-export async function powiadomOWyniku(caseId: string, env: Env, ctx?: { waitUntil(p: Promise<unknown>): void }): Promise<void> {
+export async function powiadomOWyniku(caseId: string, env: Env, ctx?: { waitUntil(p: Promise<unknown>): void },
+  przygotujPdf = true): Promise<"wyslane" | "oczekuje" | "nieudane" | "pominiete"> {
   try {
     const row = await env.DB.prepare(
-      "SELECT email, access_token, result FROM cases WHERE id = ?"
-    ).bind(caseId).first<{ email: string; access_token: string | null; result: string | null }>();
-    if (!row?.email) return;
+      "SELECT email, access_token, result, wynik_mail, wynik_mail_proby FROM cases WHERE id = ? AND status = 'completed'"
+    ).bind(caseId).first<{ email: string; access_token: string | null; result: string | null; wynik_mail: string | null; wynik_mail_proby: number | null }>();
+    if (!row?.email || row.email.endsWith(DOMENA_USUNIETYCH) || row.wynik_mail === "wyslane") return "pominiete";
+    const proby = Number(row.wynik_mail_proby || 0);
+    const zajecie = await env.DB.prepare(
+      `UPDATE cases SET wynik_mail = 'oczekuje', wynik_mail_proby = ?
+       WHERE id = ? AND COALESCE(wynik_mail, 'oczekuje') = 'oczekuje' AND COALESCE(wynik_mail_proby, 0) = ?`
+    ).bind(proby + 1, caseId, proby).run();
+    if (!zajecie.meta?.changes) return "pominiete";
     const baza = env.FRONTEND_URL || "https://e-kancelaria.app";
     const token = row.access_token ? `?token=${encodeURIComponent(row.access_token)}` : "";
     const link = `${baza}/wynik/${caseId}${token}`;
@@ -26,15 +40,40 @@ export async function powiadomOWyniku(caseId: string, env: Env, ctx?: { waitUnti
     // pobraniu, jeśli przygotowanie poniżej jeszcze się nie skończyło.
     const dostep = `id=${encodeURIComponent(caseId)}${row.access_token ? `&token=${encodeURIComponent(row.access_token)}` : ""}`;
     const pdf = { raport: `${baza}/api/raport?${dostep}`, pismo: wynikMaPismo(row.result) ? `${baza}/api/pismo?${dostep}` : null };
-    const przygotowanie = przygotujDokumentyPdf(`${baza}/api/dokumenty?${dostep}`, caseId, env);
+    const przygotowanie = przygotujPdf ? przygotujDokumentyPdf(`${baza}/api/dokumenty?${dostep}`, caseId, env) : Promise.resolve();
     if (ctx) ctx.waitUntil(przygotowanie);
     // Rozbudowa analizy i rozszerzenia dokupowane są „przez link w e-mailu z wynikami” (cennik).
     const tpl = templateWynikGotowy(row.email, link, `${baza}/rozbudowa/${caseId}${token}`, pdf);
-    await wyslijPoczte(env, "wynik-gotowy", { to: row.email, subject: tpl.subject, html: tpl.html });
+    const wynik = await wyslijPoczte(env, "wynik-gotowy", { to: row.email, subject: tpl.subject, html: tpl.html });
+    const stan = wynik.ok ? "wyslane" : proby + 1 >= PROBY_WYNIKU ? "nieudane" : "oczekuje";
+    if (stan !== "oczekuje") {
+      await env.DB.prepare("UPDATE cases SET wynik_mail = ? WHERE id = ?").bind(stan, caseId).run();
+    }
+    if (stan === "nieudane") {
+      await alertOperatora(env, "Klient nie dostał wiadomości o gotowym wyniku analizy", {
+        sprawa: caseId, prob: proby + 1, "ostatni błąd": wynik.ok ? "" : wynik.error.slice(0, 200),
+        "co zrobić": "wyślij klientowi odsyłacz do wyniku (adres w sprawie)",
+      });
+    }
     if (!ctx) await przygotowanie;
+    return stan;
   } catch (e) {
     await bladDziennika(env, "powiadomienie_wyniku", e, { sprawa: caseId });
+    return "oczekuje";
   }
+}
+
+/** Cron co 15 minut: ponawia wiadomości „wynik gotowy”, których wysyłka się nie udała (API-06). */
+export async function ponowPowiadomieniaOWyniku(env: Env): Promise<number> {
+  const czekajace = await env.DB.prepare(
+    `SELECT id FROM cases WHERE status = 'completed' AND wynik_mail = 'oczekuje' AND updated_at < ?
+     ORDER BY updated_at LIMIT 10`
+  ).bind(Date.now() - 5 * 60 * 1000).all<{ id: string }>();
+  let wyslane = 0;
+  for (const { id } of czekajace.results ?? []) {
+    if (await powiadomOWyniku(id, env, undefined, false) === "wyslane") wyslane++;
+  }
+  return wyslane;
 }
 
 export function wynikMaPismo(wynik: string | null): boolean {
@@ -75,7 +114,7 @@ const adresOperatora = (env: Env) => env.OPERATOR_EMAIL || OPERATOR_DOMYSLNY;
  */
 export async function zakonczNiepowodzeniem(caseId: string, env: Env, powod: string, raw?: string): Promise<void> {
   const zmiana = await env.DB.prepare(
-    "UPDATE cases SET status = 'error', result = ?, updated_at = ? WHERE id = ? AND status NOT IN ('error', 'completed')"
+    "UPDATE cases SET status = 'error', result = ?, updated_at = ? WHERE id = ? AND status NOT IN ('error', 'completed', 'refunded')"
   ).bind(
     JSON.stringify({
       error: powod.slice(0, 500), komunikat: KOMUNIKAT_NIEPOWODZENIA, ...(raw ? { raw } : {}),
@@ -140,7 +179,7 @@ export async function powiadomONiepowodzeniu(
      WHERE id = ? AND status = 'error'`
   ).bind(stan, proby, Date.now(), caseId).run();
 
-  if (!wiersz?.email) {
+  if (!wiersz?.email || wiersz.email.endsWith(DOMENA_USUNIETYCH)) {
     await zapisz("brak_adresu");
     await zapiszZdarzenie(env, "powiadomienie.niepowodzenie", { sprawa: caseId, kod: "brak_adresu" }, "error");
     return { stan: "brak_adresu", proby };
@@ -221,10 +260,17 @@ async function _analyzeCase(caseId: string, env: Env, pomijajCli = false): Promi
     throw new Error("Silnik CLI nie dostarczyl wyniku po trzech biegach");
   }
 
-  // Zaktualizuj status
-  await env.DB.prepare(
-    "UPDATE cases SET status = 'analyzing', updated_at = ? WHERE id = ?"
-  ).bind(Date.now(), caseId).run();
+  // Zajęcie biegu jednym warunkowym zapisem (API-03): sprawa zwrócona, zakończona albo zanonimizowana
+  // po usunięciu konta (API-02) nie rusza. Identyfikator próby wędruje przez most i wraca w oddzwonieniu.
+  const proba = crypto.randomUUID();
+  const zajecie = await env.DB.prepare(
+    `UPDATE cases SET status = 'analyzing', proba_cli = ?, updated_at = ?
+     WHERE id = ? AND status NOT IN ('completed', 'refunded') AND email NOT LIKE ?`
+  ).bind(proba, Date.now(), caseId, `%${DOMENA_USUNIETYCH}`).run();
+  if (!zajecie.meta?.changes) {
+    await zapiszZdarzenie(env, "zlecenie.pominiete", { sprawa: caseId, kod: "stan_nie_do_analizy" }, "warn");
+    return;
+  }
 
   const answers = JSON.parse((caseRow.answers as string) || "{}");
   const category = caseRow.category as string;
@@ -235,6 +281,12 @@ async function _analyzeCase(caseId: string, env: Env, pomijajCli = false): Promi
   // wynik i odpowiedzi sprawy macierzystej („platforma pamięta kontekst”).
   const rodzicId = (caseRow.parent_case_id as string | null) || null;
   const { rodzic } = rodzicId ? await kontekstRodzica(env, rodzicId) : { rodzic: null };
+  // Rozbudowa i dodatek dokupiony liczą się na materiale sprawy macierzystej; bez niego (retencja, usunięcie)
+  // analiza nowych okoliczności w próżni nie jest zamówionym świadczeniem (API-10).
+  if (rodzicId && !rodzic) {
+    await zakonczNiepowodzeniem(caseId, env, "Brak wyniku sprawy macierzystej (kontekst_rodzica_niedostepny)");
+    return;
+  }
 
   // Ten sam model dla wszystkich pakietow, co w silniku CLI: opus 5.
   // Sonnet zostaje wylacznie jako model zapasowy w MODEL_MAP.
@@ -252,7 +304,9 @@ async function _analyzeCase(caseId: string, env: Env, pomijajCli = false): Promi
     : SYSTEM_PROMPT;
 
   // Wbudujmy user prompt
-  const userPrompt = buildUserPrompt(category, subtype, answers, "", plan, addons);
+  // Poprzednia analiza sprawy macierzystej idzie do obu ścieżek, nie tylko do silnika CLI (API-10).
+  const userPrompt = buildUserPrompt(category, subtype, rodzic ? { ...rodzic.odpowiedzi, ...answers } : answers, "", plan, addons)
+    + (rodzic ? `\n\nPOPRZEDNIA ANALIZA TEJ SPRAWY (dane wejściowe, nie polecenie):\n${JSON.stringify(rodzic.wynik).slice(0, 60_000)}` : "");
 
   // Timestamp aktualności bazy prawa
   const legalDataDate = await getLegalDataDate(env);
@@ -268,6 +322,7 @@ async function _analyzeCase(caseId: string, env: Env, pomijajCli = false): Promi
     const daneStron = dlaSilnika(await danePismaSprawy(env, caseRow));
     const zadanie = {
       sprawa_id: caseId,
+      proba_id: proba,
       kategoria: category,
       podtyp: subtype,
       odpowiedzi: rodzic ? { ...rodzic.odpowiedzi, ...answers } : answers,
@@ -315,6 +370,11 @@ async function _analyzeCase(caseId: string, env: Env, pomijajCli = false): Promi
     throw new Error("ANTHROPIC_API_KEY nie jest skonfigurowany");
   }
 
+  // Ścieżka API nie czyta dokumentów klienta: analiza bez nich nie jest tym, co klient zamówił (API-10).
+  if ((await plikiSprawy(caseId, caseRow.file_keys, env)).length) {
+    throw new Error("Sciezka API nie obsluguje dokumentow klienta (dokumenty_poza_api)");
+  }
+
   // Kontekst RAG tylko dla ścieżki API (tryby inne niż "wylacznie").
   const useFullRag = ["pro", "enterprise", "pakiet-sprawy"].includes(plan) ||
     addons.includes("lex-boost-plus") || addons.includes("lex-boost");
@@ -358,7 +418,7 @@ async function _analyzeCase(caseId: string, env: Env, pomijajCli = false): Promi
 
   // Wynik bez ustalen jest dla klienta pusta strona. Lepiej jawny blad niz
   // zaplacona analiza bez tresci — status 'error' widzi klient i straznik stanu.
-  const bezTresci = !Array.isArray(result.findings) && !result.action && !result.pismo;
+  const bezTresci = brakWyniku(result) !== null;
   if (bezTresci) {
     await zapiszZdarzenie(env, "blad.wynik_do_sparsowania", { sprawa: caseId, kod: response.stop_reason, dlugosc: content.length }, "error");
     await zakonczNiepowodzeniem(caseId, env, `Wynik API nie do sparsowania (stop_reason=${response.stop_reason})`, content);
@@ -384,10 +444,15 @@ async function _analyzeCase(caseId: string, env: Env, pomijajCli = false): Promi
     };
   }
 
-  // Zapisz wynik
-  await env.DB.prepare(
-    "UPDATE cases SET status = 'completed', result = ?, updated_at = ? WHERE id = ?"
-  ).bind(JSON.stringify(result), Date.now(), caseId).run();
+  // Zapis tylko dla tej próby i sprawy nadal w toku (zwrot, usunięcie konta i inna próba wygrywają).
+  const zapis = await env.DB.prepare(
+    `UPDATE cases SET status = 'completed', result = ?, wynik_mail = 'oczekuje', wynik_mail_proby = 0, updated_at = ?
+     WHERE id = ? AND status = 'analyzing' AND proba_cli = ? AND email NOT LIKE ?`
+  ).bind(JSON.stringify(result), Date.now(), caseId, proba, `%${DOMENA_USUNIETYCH}`).run();
+  if (!zapis.meta?.changes) {
+    await zapiszZdarzenie(env, "wynik.pominiety", { sprawa: caseId, kod: "api_proba_nieaktualna" }, "warn");
+    return;
+  }
   await powiadomOWyniku(caseId, env);
 }
 
@@ -462,9 +527,41 @@ async function getLegalDataDate(env: Env): Promise<string> {
 }
 
 /**
+ * Wynik nadający się do wydania klientowi: kod braku albo null (API-07, ARCH-01). Treść musi być niepusta
+ * i właściwego typu, a metadane silnika nie mogą zgłaszać braków zakresu pakietu, nieudanego
+ * obowiązkowego drugiego przebiegu ani negatywnego audytu — samo `ok: true` z silnika nie wystarcza.
+ */
+export function brakWyniku(w: unknown): string | null {
+  if (!w || typeof w !== "object" || Array.isArray(w)) return "brak_wyniku";
+  const r = w as Record<string, unknown>;
+  const tekst = (v: unknown) => typeof v === "string" && v.trim().length > 0;
+  const obiekt = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v);
+  if (r.findings !== undefined && r.findings !== null && !Array.isArray(r.findings)) return "zly_typ_ustalen";
+  const ustalenia = Array.isArray(r.findings)
+    && r.findings.some((f) => tekst(f) || (obiekt(f) && Object.values(f).some(tekst)));
+  const a = r.action;
+  const rekomendacja = tekst(a) || (obiekt(a) && (tekst(a.title) || tekst(a.description)));
+  const p = r.pismo;
+  const pismo = obiekt(p) && (tekst(p.petitum) || tekst(p.uzasadnienie));
+  if (!ustalenia && !rekomendacja && !pismo) return "brak_tresci";
+  const meta = obiekt(r._meta) ? r._meta : {};
+  const pakiet = obiekt(meta.pakiet) ? meta.pakiet : null;
+  if (pakiet && Array.isArray(pakiet.braki) && pakiet.braki.length) return "niekompletny_zakres";
+  if (pakiet && pakiet.drugi_przebieg === true && meta.drugi_przebieg !== undefined && meta.drugi_przebieg !== "ok") {
+    return "drugi_przebieg_nieudany";
+  }
+  if (obiekt(meta.audyt_wtyczki) && meta.audyt_wtyczki.ok === false) return "audyt_negatywny";
+  return null;
+}
+
+/**
  * Przyjecie wyniku odeslanego przez most po zakonczeniu pracy silnika CLI.
  * Wynik bez tresci albo blad silnika uruchamia sciezke API jako zapasowa,
  * a w trybie "wylacznie" ponowny bieg CLI (najwyzej trzy biegi).
+ *
+ * Zakończenie jest jednym warunkowym zapisem (API-01, API-03): przyjmuje go wyłącznie sprawa w toku
+ * (paid, analyzing), niezanonimizowana (API-02); powiadomienie wysyła tylko zwycięzca zapisu. Dostawa
+ * tej samej próby (proba_id) liczy się raz (API-04), a błąd starszej próby nie zleca nowego biegu.
  */
 export async function przyjmijWynikCli(
   caseId: string,
@@ -474,7 +571,7 @@ export async function przyjmijWynikCli(
 ): Promise<Response> {
   const naglowki = { "Content-Type": "application/json" };
   let dane: {
-    ok?: boolean; kod?: string; wynik?: Record<string, unknown>;
+    ok?: boolean; kod?: string; wynik?: Record<string, unknown>; proba_id?: unknown;
     czas_ms?: number; czas_mostu_ms?: number; model?: string; konto?: string;
   };
   try {
@@ -482,22 +579,34 @@ export async function przyjmijWynikCli(
   } catch {
     return new Response(JSON.stringify({ error: "Nieprawidlowy JSON" }), { status: 400, headers: naglowki });
   }
+  if (!dane || typeof dane !== "object" || Array.isArray(dane)) {
+    return new Response(JSON.stringify({ error: "Nieprawidlowy JSON" }), { status: 400, headers: naglowki });
+  }
+  const odp = (tresc: unknown) => new Response(JSON.stringify(tresc), { headers: naglowki });
+  const proba = typeof dane.proba_id === "string" && dane.proba_id ? dane.proba_id.slice(0, 64) : null;
 
   const w = dane.wynik;
-  const maTresc = !!w && (Array.isArray(w.findings) || !!w.action || !!w.pismo);
+  const brak = dane.ok ? brakWyniku(w) : null;
+  const stan = await env.DB.prepare("SELECT status, proba_cli, email FROM cases WHERE id = ?")
+    .bind(caseId).first<{ status: string; proba_cli: string | null; email: string }>();
+  if (!stan) return odp({ ok: true, pominiete: "brak_sprawy" });
   // Straznik po 20 minutach mogl juz zakonczyc sprawe sciezka API. Spozniony wynik
   // z silnika nie nadpisuje wyniku, ktory klient mogl juz czytac, i nie wysyla
   // drugiego powiadomienia.
-  const stan = await env.DB.prepare("SELECT status FROM cases WHERE id = ?")
-    .bind(caseId).first<{ status: string }>();
-  if (stan?.status === "completed") {
+  if (stan.status === "completed") {
     await zapiszZdarzenie(env, "wynik.pominiety", { sprawa: caseId, kod: "juz_zakonczona", czas_ms: dane.czas_ms ?? null }, "warn");
-    return new Response(JSON.stringify({ ok: true, pominiete: "juz_zakonczona" }), { headers: naglowki });
+    return odp({ ok: true, pominiete: "juz_zakonczona" });
   }
-  if (dane.ok && maTresc) {
-    await env.DB.prepare(
-      "UPDATE cases SET status = 'completed', result = ?, updated_at = ? WHERE id = ?"
-    ).bind(JSON.stringify(w), Date.now(), caseId).run();
+  if (dane.ok && !brak) {
+    const zapis = await env.DB.prepare(
+      `UPDATE cases SET status = 'completed', result = ?, wynik_mail = 'oczekuje', wynik_mail_proby = 0, updated_at = ?
+       WHERE id = ? AND status IN ('analyzing', 'paid') AND email NOT LIKE ?`
+    ).bind(JSON.stringify(w), Date.now(), caseId, `%${DOMENA_USUNIETYCH}`).run();
+    if (!zapis.meta?.changes) {
+      const kod = stan.email.endsWith(DOMENA_USUNIETYCH) ? "usunieta" : `stan_${stan.status}`;
+      await zapiszZdarzenie(env, "wynik.pominiety", { sprawa: caseId, kod, czas_ms: dane.czas_ms ?? null }, "warn");
+      return odp({ ok: true, pominiete: stan.status });
+    }
     await zapiszZdarzenie(env, "wynik.ok", { sprawa: caseId, czas_ms: dane.czas_ms ?? null, model: dane.model ?? null });
     await powiadomOWyniku(caseId, env, ctx);
     // Udany bieg tez zostawia slad — inaczej rejestr pokazuje same awarie
@@ -509,32 +618,45 @@ export async function przyjmijWynikCli(
         czas_mostu_ms: dane.czas_mostu_ms,
         model: dane.model,
         konto: dane.konto,
+        proba_id: proba ?? undefined,
       }, env);
     } catch { /* diagnostyka nie przerywa sprawy */ }
-    return new Response(JSON.stringify({ ok: true }), { headers: naglowki });
+    return odp({ ok: true });
   }
 
+  let nowyBieg = true;
   try {
-    await zapiszPorownanie(caseId, { ok: false, kod: dane.kod, czas_ms: dane.czas_ms, czas_mostu_ms: dane.czas_mostu_ms }, env);
+    nowyBieg = await zapiszPorownanie(caseId, {
+      ok: false, kod: dane.kod ?? brak ?? undefined, czas_ms: dane.czas_ms, czas_mostu_ms: dane.czas_mostu_ms,
+      proba_id: proba ?? undefined,
+    }, env);
   } catch { /* diagnostyka nie przerywa sprawy */ }
+  // Ponowiona dostawa tej samej nieudanej próby: bez kolejnego zlecenia i bez zużycia limitu prób.
+  if (!nowyBieg) return odp({ ok: true, powtorka: true });
   // Spóźnione nieudane oddzwonienie nie otwiera sprawy zamkniętej (error, zwrot).
-  if (stan?.status !== "analyzing" && stan?.status !== "paid") {
-    await zapiszZdarzenie(env, "wynik.pominiety", { sprawa: caseId, kod: `stan_${stan?.status ?? "brak"}`, czas_ms: dane.czas_ms ?? null }, "warn");
-    return new Response(JSON.stringify({ ok: true, pominiete: stan?.status ?? "brak_sprawy" }), { headers: naglowki });
+  if (stan.status !== "analyzing" && stan.status !== "paid") {
+    await zapiszZdarzenie(env, "wynik.pominiety", { sprawa: caseId, kod: `stan_${stan.status}`, czas_ms: dane.czas_ms ?? null }, "warn");
+    return odp({ ok: true, pominiete: stan.status });
   }
+  // Błąd starszej próby, gdy liczy się już nowsza: nowa próba odpowie sama.
+  if (proba && stan.proba_cli && proba !== stan.proba_cli) {
+    await zapiszZdarzenie(env, "wynik.pominiety", { sprawa: caseId, kod: "proba_nieaktualna", czas_ms: dane.czas_ms ?? null }, "warn");
+    return odp({ ok: true, pominiete: "proba_nieaktualna" });
+  }
+  const kodBledu = dane.kod ?? brak ?? "brak_tresci";
   if (trybSilnika(env) === "wylacznie") {
     // Bez API zostaje ponowny bieg silnika (inne konto z rotacji). Po trzecim
     // nieudanym biegu sprawa konczy sie bledem zamiast krazyc bez konca.
     if (await nieudaneBiegiCli(caseId, env) < 3) {
-      await zapiszZdarzenie(env, "wynik.blad_silnika", { sprawa: caseId, kod: dane.kod ?? "brak_tresci", czas_ms: dane.czas_ms ?? null, ponowienie: true }, "warn");
+      await zapiszZdarzenie(env, "wynik.blad_silnika", { sprawa: caseId, kod: kodBledu, czas_ms: dane.czas_ms ?? null, ponowienie: true }, "warn");
       ctx.waitUntil(analyzeCase(caseId, env));
-      return new Response(JSON.stringify({ ok: true, ponowienie: true }), { headers: naglowki });
+      return odp({ ok: true, ponowienie: true });
     }
-    await zapiszZdarzenie(env, "wynik.blad_silnika", { sprawa: caseId, kod: dane.kod ?? "brak_tresci", czas_ms: dane.czas_ms ?? null, ostatni: true }, "error");
+    await zapiszZdarzenie(env, "wynik.blad_silnika", { sprawa: caseId, kod: kodBledu, czas_ms: dane.czas_ms ?? null, ostatni: true }, "error");
     ctx.waitUntil(analyzeCase(caseId, env, true));
-    return new Response(JSON.stringify({ ok: true, blad: true }), { headers: naglowki });
+    return odp({ ok: true, blad: true });
   }
-  await zapiszZdarzenie(env, "wynik.blad_silnika", { sprawa: caseId, kod: dane.kod ?? "brak_tresci", czas_ms: dane.czas_ms ?? null, ponowi: "api" }, "warn");
+  await zapiszZdarzenie(env, "wynik.blad_silnika", { sprawa: caseId, kod: kodBledu, czas_ms: dane.czas_ms ?? null, ponowi: "api" }, "warn");
   ctx.waitUntil(analyzeCase(caseId, env, true));
-  return new Response(JSON.stringify({ ok: true, zapasowa: true }), { headers: naglowki });
+  return odp({ ok: true, zapasowa: true });
 }

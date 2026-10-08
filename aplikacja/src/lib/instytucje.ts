@@ -10,7 +10,12 @@ type Koperta<T> = { ok: boolean; dane?: T; kod?: string; przyczyna?: string };
 
 export type WynikMostu<T> = { dane: T | null; blad: string | null };
 
-async function wolaj<T>(czynnosc: string, parametry: Record<string, string | number | undefined>, limitMs = 6000): Promise<WynikMostu<T>> {
+// Most czeka do 5 s na miejsce w bramce i do MOST_LIMIT_S (8 s) na API; klient czeka dłużej o sekundę na sieć,
+// żeby poprawna, choć wolniejsza odpowiedź mostu nie była pokazywana jako awaria.
+const W = Number(process.env.INSTYTUCJE_LIMIT_MS);
+export const LIMIT_INSTYTUCJI_MS = Number.isFinite(W) && W > 0 ? W : 14_000;
+
+async function wolaj<T>(czynnosc: string, parametry: Record<string, string | number | undefined>, limitMs = LIMIT_INSTYTUCJI_MS): Promise<WynikMostu<T>> {
   const q = new URLSearchParams();
   for (const [k, v] of Object.entries(parametry)) if (v !== undefined && v !== "") q.set(k, String(v));
   try {
@@ -161,7 +166,7 @@ export function przegladajJednostki(p: {
 }
 
 export function slownikiRepozytorium() {
-  return wolaj<SlownikiRepozytorium>("slowniki", {}, 5000);
+  return wolaj<SlownikiRepozytorium>("slowniki", {});
 }
 
 export function pobierzJednostke(id: number) {
@@ -169,11 +174,11 @@ export function pobierzJednostke(id: number) {
 }
 
 export function sprawdzWlasciwosc(miejsce: string) {
-  return wolaj<Wlasciwosc>("wlasciwosc", { miejsce }, 8000);
+  return wolaj<Wlasciwosc>("wlasciwosc", { miejsce });
 }
 
 export function stanRepozytorium() {
-  return wolaj<Stan>("stan", {}, 5000);
+  return wolaj<Stan>("stan", {});
 }
 
 /** Zakres spraw z rozporządzenia zaczyna się od „oraz do rozpoznawania…” — pokazujemy od czasownika. */

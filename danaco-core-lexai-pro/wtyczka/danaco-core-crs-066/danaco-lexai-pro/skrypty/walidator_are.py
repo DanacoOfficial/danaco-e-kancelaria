@@ -92,7 +92,10 @@ def validate_text(text: str) -> list[Violation]:
 
 def validate_register(register_data: list | dict) -> dict:
     """Validate MASTER_ARGUMENT_REGISTER for ARE compliance."""
-    entries = register_data if isinstance(register_data, list) else register_data.get("arguments", [])
+    if str(Path(__file__).resolve().parent) not in sys.path:
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from stan_sprawy import KLUCZE_ARGUMENTOW, wpisy_rejestru
+    entries = wpisy_rejestru(register_data, KLUCZE_ARGUMENTOW)
     
     results = {
         "total": len(entries),

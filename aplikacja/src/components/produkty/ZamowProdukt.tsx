@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Loader2, X } from "lucide-react";
 import ZgodyZamowienia from "@/components/form/ZgodyZamowienia";
+import { ROZSZERZENIA_PLIKOW_ZGLOSZENIA, wybierzPlikiZgloszenia } from "@/components/form/pliki-zgloszenia";
 import { przekazPlatnoscZamowienia } from "@/lib/google-ads";
 import { ZGODY_POCZATKOWE, zgodyDoZapisu, zgodyKompletne, type ZgodyFormularza } from "@/lib/zgody";
 import {
@@ -207,11 +208,17 @@ export default function ZamowProdukt({ produktId, etykieta, akcent = "var(--colo
                     </label>
                     <label className="block text-sm font-medium">
                       Dokumenty (opcjonalnie)
-                      <input type="file" multiple accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" className="mt-1 block text-sm"
-                        onChange={(e) => setPliki(Array.from(e.target.files ?? []).slice(0, MAKS_PLIKOW))} />
+                      <input type="file" multiple accept={ROZSZERZENIA_PLIKOW_ZGLOSZENIA} className="mt-1 block text-sm"
+                        onChange={(e) => {
+                          // Te same limity co w Workerze (format, 20 MB na plik, 60 MB razem, 10 plików).
+                          const { przyjete, bledy } = wybierzPlikiZgloszenia([], Array.from(e.target.files ?? []));
+                          setPliki(przyjete);
+                          setOstrzezenie(bledy.length ? `Pominięto: ${bledy.join(" · ")}` : null);
+                        }} />
                     </label>
                   </>
                 )}
+                {ostrzezenie && <p role="alert" className="text-sm text-amber-800">{ostrzezenie}</p>}
                 <ZgodyZamowienia zgody={zgody} onZmiana={(k, v) => setZgody((p) => ({ ...p, [k]: v }))} />
                 <button type="button" onClick={zloz} disabled={trwa || !poprawny}
                   className="w-full px-6 py-3 rounded-[var(--radius-button)] bg-[var(--color-brand-primary)] text-white font-semibold disabled:opacity-60">

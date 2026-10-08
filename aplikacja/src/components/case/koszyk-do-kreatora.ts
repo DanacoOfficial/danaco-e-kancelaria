@@ -1,5 +1,6 @@
 import { ADDONS, BASE_PLANS, PREMIUM_PLAN, type Plan } from "@/data/plans";
 import type { CartState } from "@/components/form/StepCart";
+import { normalizujDodatki } from "@/lib/pricing";
 
 /** Znacznik przejścia z „Twojego Case”: otwarty kreator przejmuje koszyk po zmianie wartości. */
 export const PARAMETR_KOSZYKA = "z-koszyka";
@@ -34,9 +35,9 @@ export function pakietStartowy({ koszyk, adres, zapisany }: ZrodlaPakietu): stri
 /** Dodatki niedozwolone w pakiecie i nieznane identyfikatory odpadają. */
 export function koszykStartowy(planId: string, dodatki: readonly string[]): CartState {
   const plan = PLANY.find((p) => p.id === planId) ?? PLANY.find((p) => p.id === DOMYSLNY_PAKIET)!;
-  const addons = [...new Set(dodatki)].filter(
+  const addons = normalizujDodatki(dodatki.filter(
     (id) => plan.addonsAllowed.includes(id) && ADDONS.some((a) => a.id === id),
-  );
+  ));
   const totalZl = plan.price + addons.reduce((suma, id) => suma + (ADDONS.find((a) => a.id === id)?.price ?? 0), 0);
   return { planId: plan.id, addons, totalZl, totalAmount: totalZl * 100 };
 }

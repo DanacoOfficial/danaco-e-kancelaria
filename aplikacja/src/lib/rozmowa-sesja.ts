@@ -1,11 +1,5 @@
-// Stan sesji rozmowy po stronie serwera.
-//
-// Rejestr trafien MUSI byc serwerowy — gdyby przyszedl od przegladarki, walidator U2
-// sprawdzalby zmyslona sygnature wobec zbioru, ktory tez moglby byc zmyslony.
-// Sesje zyja w pamieci procesu: e-kancelaria.app chodzi jako pojedyncza usluga
-// (`e-kancelaria.service`, jeden proces Next w trybie standalone), tak samo jak
-// licznik zapytan w `src/middleware.ts`. Przy przejsciu na wiele instancji ten
-// modul trzeba przeniesc do wspolnego magazynu — i to jest jedyne miejsce do zmiany.
+// Stan sesji rozmowy w pamięci procesu (jedna usługa Next). Rejestr trafień musi być serwerowy,
+// a sesja należy do konta, które ją otworzyło: inne konto nie odczyta jej ani nie przedłuży.
 
 import { BUDZET, type PowodZakonczenia, type Ramka, type Repozytorium, type StanSesji } from "@/lib/rozmowa-kontrakt";
 import type { PozycjaRejestru } from "@/lib/rozmowa-rejestr";
@@ -20,6 +14,8 @@ export interface Pytanie {
 
 export interface Sesja {
   id: string;
+  /** Konto (id z Workera), które otworzyło rozmowę; null tylko dla sesji bez przypisanego konta. */
+  wlasciciel: string | null;
   fraza: string;
   stan: StanSesji;
   utworzona_ms: number;
@@ -55,10 +51,11 @@ function sprzatnij() {
   }
 }
 
-export function utworzSesje(fraza: string, zlozone: boolean): Sesja {
+export function utworzSesje(fraza: string, zlozone: boolean, wlasciciel: string | null = null): Sesja {
   sprzatnij();
   const s: Sesja = {
     id: crypto.randomUUID(),
+    wlasciciel,
     fraza,
     stan: "utworzona",
     utworzona_ms: Date.now(),
@@ -84,10 +81,11 @@ export function utworzSesje(fraza: string, zlozone: boolean): Sesja {
   return s;
 }
 
-export function pobierzSesje(id: string): Sesja | null {
+export function pobierzSesje(id: string, wlasciciel: string | null = null): Sesja | null {
   sprzatnij();
   const s = SESJE.get(id);
-  if (!s) return null;
+  // Cudza sesja wygląda jak nieistniejąca i nie dostaje odnowienia czasu życia.
+  if (!s || (s.wlasciciel !== null && s.wlasciciel !== wlasciciel)) return null;
   s.dotknieta_ms = Date.now();
   return s;
 }

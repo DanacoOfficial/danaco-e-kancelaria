@@ -351,6 +351,42 @@ def oblicz_punkty_kluczowe_swiadka(
 
 # ─── CLI ─────────────────────────────────────────────────────────────────────
 
+def _lista_vault(wartosc) -> list:
+    if isinstance(wartosc, dict):
+        wartosc = wartosc.get('lista')
+    return wartosc if isinstance(wartosc, list) else []
+
+
+def _fakt_dokumentu(dok: dict) -> str:
+    fakty = dok.get('kluczowe_fakty') or dok.get('fakt') or dok.get('nazwa') or '?'
+    if isinstance(fakty, list):
+        fakty = fakty[0] if fakty else '?'
+    return str(fakty)
+
+
+def dane_mowy_z_vault(idx, rezim: str, rola: str, cel: str) -> dict:
+    """Argumenty generuj_mowe_koncowa z komponentów vault (Ratio, Compas, Draft, Brief)."""
+    zarzuty = [
+        {'norma_prawna': s.get('norma_prawna', '?'),
+         'argumentacja': s.get('wynik') or s.get('argumentacja') or s.get('przedmiot') or ''}
+        for s in _lista_vault(idx.load('subsumpcje')) if isinstance(s, dict)
+    ]
+    dowody = [
+        {'doc_id': d.get('doc_id', '?'), 'fakt': _fakt_dokumentu(d)}
+        for d in _lista_vault(idx.load('dokumenty')) if isinstance(d, dict)
+    ]
+    draft = idx.load('draft_pisma') or {}
+    petitum = draft.get('petitum') if isinstance(draft, dict) else None
+    if isinstance(petitum, str):
+        petitum = [petitum]
+    rekomendacja = idx.load('rekomendacja_strategiczna') or {}
+    teza = (rekomendacja.get('teza_glowna') if isinstance(rekomendacja, dict) else None) or cel
+    return {
+        'rezim': rezim, 'rola_strony': rola, 'teza_glowna': str(teza or ''),
+        'zarzuty_glowne': zarzuty, 'dowody_kluczowe': dowody, 'petitum': petitum or [],
+    }
+
+
 def cli():
     """CLI: generuj plan przesłuchań / mowę końcową dla bieżącej sprawy."""
     import argparse
@@ -400,13 +436,7 @@ def cli():
             }
 
     if args.tryb in ('mowa_koncowa', 'pelne'):
-        # Subsumpcje + zarzuty z vault dla mowy końcowej
-        subs = idx.load('subsumpcje') or {}
-        subsumpcje_lista = subs.get('lista', []) if isinstance(subs, dict) else []
-        wynik['mowa_koncowa'] = generuj_mowe_koncowa(
-            rezim=rezim, rola_strony=rola, cel_procesowy=cel,
-            subsumpcje=subsumpcje_lista,
-        )
+        wynik['mowa_koncowa'] = generuj_mowe_koncowa(**dane_mowy_z_vault(idx, rezim, rola, cel))
 
     idx.save('mowa_pakiet', wynik)
     print(_json.dumps(wynik, ensure_ascii=False, indent=2, default=str))

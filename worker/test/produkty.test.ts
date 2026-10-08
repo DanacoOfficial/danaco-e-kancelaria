@@ -498,17 +498,21 @@ describe("Webhook Stripe: faktury i subskrypcje abonamentu", () => {
     expect(rodzajePoczty(db)).toEqual(["alert-operatora"]);
   });
 
-  it("pełny zwrot Pakietu rodzinnego wskazany przez klienta Stripe także kończy abonament", async () => {
+  it("pełny zwrot płatności wskazanej tylko przez klienta Stripe nie kończy abonamentu, a alarmuje obsługę (PŁ-06)", async () => {
     const db = bazaD1();
     ustawCene(db, "pakiet-rodzinny", 9_900, "pln");
     const { tresc } = await zamow(db, "pakiet-rodzinny", "rodzina@example.com");
     atrapaFetch();
     await webhook(sesja(tresc.zamowienieId as string, "pakiet-rodzinny", { amount_total: 9_900, currency: "pln", customer: "cus_r", subscription: "sub_r" }), db);
     db.surowa.prepare("DELETE FROM poczta_dziennik").run();
-    const odp = await webhook(zdarzenie("charge.refunded", { id: "ch_r", customer: "cus_r", payment_intent: "pi_r", amount: 9_900, amount_refunded: 9_900, refunded: true }), db);
-    expect(await odp.json()).toMatchObject({ anulujSubskrypcje: "sub_r" });
-    expect(stan(db).status).toBe("zakonczony");
-    expect(rodzajePoczty(db)).toEqual(["abonament-zakonczony", "alert-operatora"]);
+    // Konto Stripe jest wspólne z innymi serwisami: zwrot cudzej płatności tego samego klienta.
+    const odp = await webhook(zdarzenie("charge.refunded", {
+      id: "ch_r", customer: "cus_r", payment_intent: "pi_r", amount: 9_900, amount_refunded: 9_900, refunded: true,
+      metadata: { serwis: "inny-serwis" },
+    }), db);
+    expect((await odp.json() as Record<string, unknown>).anulujSubskrypcje).toBeUndefined();
+    expect(stan(db).status).toBe("aktywny");
+    expect(rodzajePoczty(db)).toEqual(["alert-operatora"]);
   });
 
   it("faktura pierwszej płatności dostarczona przed sesją Checkout jest zapisana, a późniejszy zwrot trafia do zamówienia", async () => {
@@ -529,12 +533,12 @@ describe("Webhook Stripe: faktury i subskrypcje abonamentu", () => {
     expect(wiersz<{ platnosc: string }>(db, "SELECT platnosc FROM zamowienia_produktow WHERE id = ?", id).platnosc).toBe("zwrocona");
   });
 
-  it("zwrot płatności subskrypcji bez zapisanych faktur: zamówienie wskazuje klient Stripe z sesji Checkout", async () => {
+  it("zwrot płatności bez powiązania z zamówieniem, fakturą ani PaymentIntent nie zmienia zamówienia (PŁ-06)", async () => {
     const { db, id } = await aktywny();
     atrapaFetch();
     await webhook(zdarzenie("charge.refunded", { id: "ch_k", customer: "cus_1", payment_intent: "pi_nieznany", amount: 4_900, amount_refunded: 1_000, refunded: false }), db);
     expect(rodzajePoczty(db)).toEqual(["alert-operatora"]);
-    expect(wiersz<{ platnosc: string }>(db, "SELECT platnosc FROM zamowienia_produktow WHERE id = ?", id).platnosc).toBe("zwrocona_czesciowo");
+    expect(wiersz<{ platnosc: string }>(db, "SELECT platnosc FROM zamowienia_produktow WHERE id = ?", id).platnosc).toBe("oplacona");
   });
 
   it("faktura bez śladu naszego zamówienia (cudza subskrypcja) nie zostawia nic w bazie", async () => {

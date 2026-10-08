@@ -23,7 +23,7 @@ Prowadzić **terminarz czynności procesowych jednej sprawy**: wydobyć z akt zd
 ## Wyzwalacz i zlecenie
 ```json
 { "id": "2026-06-16T1000_IIKp20426_term", "case_folder": "II_Kp_204-26",
-  "sygnatura": "II Kp 204/26", "preset": "terminarz",
+  "sygnatura": "II Kp 100/26", "preset": "terminarz",
   "parametry": { "dzis": "" }, "status": "NOWE" }
 ```
 `dzis` (opcjonalnie): nadpisanie daty bieżącej (ISO) do symulacji.

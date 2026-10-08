@@ -26,9 +26,17 @@ Użycie:
 """
 
 import json
+import os
 import sys
+import tempfile
+from contextlib import contextmanager
 from pathlib import Path
 from datetime import datetime
+
+try:
+    import fcntl
+except ImportError:  # pragma: no cover - Windows
+    fcntl = None
 
 # Import legacy persystencji v8.2.1
 SILNIK_ROOT = Path(__file__).parent.parent
@@ -40,6 +48,24 @@ import stan_sprawy as _s
 
 # Plik główny vault per sprawa
 VAULT_FILENAME = 'stan_sprawy.json'
+
+# Komponenty, od których zależy wynik DanacoAudit: ich zmiana unieważnia wcześniejszy audyt.
+KOMPONENTY_WEJSCIA_AUDYTU = (
+    'naglowek_sprawy', 'dokumenty', 'subsumpcje', 'wzmocnienia', 'draft_pisma',
+    'rejestr_argumentow', 'kontrargumenty', 'zarzuty_apelacji', 'macierz_ryzyka',
+    'rekomendacja_strategiczna', 'sciezki_wygrywajace', 'argumenty_nieoczywiste',
+)
+
+
+class VaultUszkodzony(RuntimeError):
+    """Istniejący plik vault jest nieczytelny albo nie jest obiektem JSON; zapis wstrzymany."""
+
+
+def audyt_aktualny(stan: dict) -> bool:
+    """Czy audit_wynik w stanie ma zgodność i nie został unieważniony późniejszą zmianą wejść."""
+    audit = stan.get('audit_wynik') if isinstance(stan, dict) else None
+    return (isinstance(audit, dict) and bool(audit.get('ostateczna_zgodnosc'))
+            and audit.get('aktualny', True) is not False)
 
 
 class DanacoIndex:
@@ -86,34 +112,57 @@ class DanacoIndex:
         """
         result = _p.init_structure(self.root, self.sygnatura)
         # Upewnij się że vault istnieje
-        if not self.vault_path.exists():
-            self._save_vault({
-                'wersja': '8.2.1-a2',
-                'sygnatura': self.sygnatura,
-                'znacznik_czasu': datetime.now().isoformat(),
-                'numer_punktu_kontrolnego': 0,
-            })
+        with self._blokada():
+            if not self.vault_path.exists():
+                self._save_vault({
+                    'wersja': '8.2.1-a2',
+                    'sygnatura': self.sygnatura,
+                    'znacznik_czasu': datetime.now().isoformat(),
+                    'numer_punktu_kontrolnego': 0,
+                })
         return result
 
     def _load_vault(self) -> dict:
-        """Czyta cały vault JSON (lub zwraca pusty dict gdy brak)."""
+        """Czyta cały vault JSON: {} gdy pliku brak, VaultUszkodzony gdy plik jest nieczytelny."""
         if not self.vault_path.exists():
             return {}
         try:
-            return json.loads(self.vault_path.read_text(encoding='utf-8'))
-        except (json.JSONDecodeError, OSError):
-            return {}
+            dane = json.loads(self.vault_path.read_text(encoding='utf-8'))
+        except (json.JSONDecodeError, UnicodeDecodeError, OSError) as e:
+            raise VaultUszkodzony(
+                f"Vault {self.vault_path} nieczytelny ({type(e).__name__}: {e}). Plik pozostaje bez zmian; "
+                f"odtwórz go z punktu kontrolnego (_checkpoint_*.json) przed dalszym zapisem.") from e
+        if not isinstance(dane, dict):
+            raise VaultUszkodzony(f"Vault {self.vault_path} nie zawiera obiektu JSON.")
+        return dane
+
+    @contextmanager
+    def _blokada(self):
+        """Wyłączny zamek pliku na czas odczytu, zmiany i zapisu vault (read–modify–write)."""
+        self.vault_path.parent.mkdir(parents=True, exist_ok=True)
+        if fcntl is None:
+            yield
+            return
+        with open(self.vault_path.with_name(VAULT_FILENAME + '.lock'), 'a') as zamek:
+            fcntl.flock(zamek, fcntl.LOCK_EX)
+            try:
+                yield
+            finally:
+                fcntl.flock(zamek, fcntl.LOCK_UN)
 
     def _save_vault(self, data: dict) -> None:
-        """Zapisuje cały vault JSON."""
+        """Zapisuje cały vault JSON atomowo: unikalny plik tymczasowy, fsync, replace."""
         self.vault_path.parent.mkdir(parents=True, exist_ok=True)
-        # Atomowy zapis przez plik tymczasowy
-        tmp = self.vault_path.with_suffix('.json.tmp')
-        tmp.write_text(
-            json.dumps(data, ensure_ascii=False, indent=2),
-            encoding='utf-8'
-        )
-        tmp.replace(self.vault_path)
+        fd, tmp = tempfile.mkstemp(prefix=VAULT_FILENAME + '.', suffix='.tmp', dir=self.vault_path.parent)
+        try:
+            with os.fdopen(fd, 'w', encoding='utf-8') as f:
+                f.write(json.dumps(data, ensure_ascii=False, indent=2))
+                f.flush()
+                os.fsync(f.fileno())
+            os.replace(tmp, self.vault_path)
+        except BaseException:
+            Path(tmp).unlink(missing_ok=True)
+            raise
 
     def save_pismo_versioned(self, draft: dict) -> str:
         """
@@ -150,10 +199,11 @@ class DanacoIndex:
         )
         
         # Aktualizuj wskazanie 'najnowsza_wersja' w vault
-        vault = self._load_vault()
-        vault['draft_najnowsza_wersja'] = nastepny_numer
-        vault['draft_najnowsza_wersja_sciezka'] = str(draft_path)
-        self._save_vault(vault)
+        with self._blokada():
+            vault = self._load_vault()
+            vault['draft_najnowsza_wersja'] = nastepny_numer
+            vault['draft_najnowsza_wersja_sciezka'] = str(draft_path)
+            self._save_vault(vault)
         
         return str(wersja_dir)
     
@@ -186,16 +236,7 @@ class DanacoIndex:
         Zapisuje komponent stanu (np. 'naglowek_sprawy', 'dokumenty', 'fakty').
         Modyfikuje pole w głównym vault JSON i zwraca ścieżkę.
         """
-        vault = self._load_vault()
-        # Zachowuje meta-pola głównego vault
-        if component.startswith('_meta_'):
-            # _meta_etap, _meta_rezim itp. — zapisz jako pole top-level
-            field = component[len('_meta_'):]
-            if isinstance(data, dict) and field in data:
-                vault[field] = data[field]
-            else:
-                vault[field] = data
-        elif component.startswith('_checkpoint_'):
+        if component.startswith('_checkpoint_'):
             # Checkpointy — osobne pliki, nie nadpisują vault
             checkpoint_path = self.danaco_path / f"{component}.json"
             checkpoint_path.parent.mkdir(parents=True, exist_ok=True)
@@ -204,20 +245,45 @@ class DanacoIndex:
                 encoding='utf-8'
             )
             return str(checkpoint_path)
+
+        with self._blokada():
+            self._zapisz_komponent(component, data)
+
+        # Hook regeneracji — dla operacyjnych komponentów (TRIGGER_COMPONENTS).
+        if self.regeneruj_artefakty:
+            self._regeneruj_jesli_trigger(component)
+
+        return str(self.vault_path)
+
+    def _zapisz_komponent(self, component: str, data) -> None:
+        vault = self._load_vault()
+        if component in KOMPONENTY_WEJSCIA_AUDYTU and vault.get(component) != data:
+            self._uniewaznij_audyt(vault, component)
+        # Zachowuje meta-pola głównego vault
+        if component.startswith('_meta_'):
+            # _meta_etap, _meta_rezim itp. — zapisz jako pole top-level
+            field = component[len('_meta_'):]
+            if isinstance(data, dict) and field in data:
+                vault[field] = data[field]
+            else:
+                vault[field] = data
         else:
             vault[component] = data
-        
+
         # Auto-update znacznika czasu
         vault['znacznik_czasu'] = datetime.now().isoformat()
         self._save_vault(vault)
-        
-        # Hook regeneracji — dla operacyjnych komponentów (TRIGGER_COMPONENTS).
-        # Niektóre _meta_* też wyzwalają (etap, numer_punktu_kontrolnego),
-        # ale _checkpoint_* nigdy (to historyczne snapshoty).
-        if self.regeneruj_artefakty and not component.startswith('_checkpoint_'):
-            self._regeneruj_jesli_trigger(component)
-        
-        return str(self.vault_path)
+
+    @staticmethod
+    def _uniewaznij_audyt(vault: dict, component: str) -> None:
+        """Zmiana wejścia audytu: wcześniejszy audit_wynik przestaje potwierdzać gotowość pisma."""
+        audit = vault.get('audit_wynik')
+        if not isinstance(audit, dict) or audit.get('aktualny') is False:
+            return
+        vault['audit_wynik'] = {**audit, 'aktualny': False, 'uniewazniony_przez': component,
+                                'uniewazniony': datetime.now().isoformat()}
+        if str(vault.get('etap', '')).startswith('AUDIT_OK'):
+            vault['etap'] = 'AUDYT_NIEAKTUALNY — wymaga ponownego DanacoAudit'
     
     def _regeneruj_jesli_trigger(self, component: str) -> None:
         """
@@ -234,9 +300,10 @@ class DanacoIndex:
             from danaco_index.regenerator import is_trigger, regeneruj_wszystko
             if is_trigger(component):
                 regeneruj_wszystko(self.root, self.sygnatura, silent=True)
-        except Exception:
-            # Nigdy nie blokujemy save() z powodu błędu regeneracji
-            pass
+        except Exception as e:
+            # Nigdy nie blokujemy save() z powodu błędu regeneracji; ślad w stderr.
+            print(f"[DanacoIndex] regeneracja po zapisie '{component}' nieudana: "
+                  f"{type(e).__name__}: {e}", file=sys.stderr)
 
     def load(self, component: str):
         """Czyta komponent stanu z vault JSON."""
@@ -363,11 +430,12 @@ class DanacoIndex:
     def auto_save_finding(self, finding: dict) -> str:
         """Zapis odkrycia (finding) z auto-merge do stanu głównego."""
         # Append do listy findings w vault
-        vault = self._load_vault()
-        findings = vault.setdefault('findings', [])
-        finding['znacznik_czasu'] = datetime.now().isoformat()
-        findings.append(finding)
-        self._save_vault(vault)
+        with self._blokada():
+            vault = self._load_vault()
+            findings = vault.setdefault('findings', [])
+            finding['znacznik_czasu'] = datetime.now().isoformat()
+            findings.append(finding)
+            self._save_vault(vault)
         return str(self.vault_path)
 
     def snapshot(self) -> dict:

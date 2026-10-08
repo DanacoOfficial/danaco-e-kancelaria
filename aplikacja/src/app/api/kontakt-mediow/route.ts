@@ -16,7 +16,8 @@ const ContactSchema = z.object({
   message: z.string().min(20).max(3000),
   zakres: z.array(z.string().max(60)).max(20).optional().default([]),
   consent: z.literal(true),
-  website: z.string().max(0).optional(), // honeypot
+  // Pułapka na boty: wypełnione pole daje udany wynik bez wysyłki (max(0) zwracało botom 400).
+  website: z.string().max(500).optional(),
 });
 
 const TEMATYKI_LABEL: Record<string, string> = {
@@ -148,8 +149,13 @@ async function sendViaResend(
 }
 
 export async function POST(request: NextRequest) {
+  let body: unknown;
   try {
-    const body = await request.json();
+    body = await request.json();
+  } catch {
+    return NextResponse.json({ error: "Sprawdź poprawność pól formularza." }, { status: 400 });
+  }
+  try {
     const parsed = ContactSchema.safeParse(body);
 
     if (!parsed.success) {
@@ -174,13 +180,17 @@ export async function POST(request: NextRequest) {
       // Bez klucza Resend zapytanie trafiało wyłącznie do dziennika serwera —
       // dziennikarz widział potwierdzenie, a wiadomość nie docierała. Teraz
       // idzie mostem do zaplecza, które nadaje pocztę.
+      // Te same pola co w wiadomości Resend: wcześniej ginęły stanowisko, telefon i temat.
       const wynik = await wyslijFormularz("kontakt-mediow", subject, {
         "Imię i nazwisko": data.name,
         "Redakcja": data.redakcja,
+        "Stanowisko": data.stanowisko || "-",
         "Email": data.email,
+        "Telefon": data.phone || "-",
         "Termin publikacji": data.deadline || "-",
-        "Tematyka": data.tematyka,
-        "Zakres": Array.isArray(data.zakres) ? data.zakres.join(", ") : String(data.zakres ?? "-"),
+        "Tematyka": TEMATYKI_LABEL[data.tematyka] || data.tematyka,
+        "Temat": data.temat,
+        "Zakres": data.zakres.length ? data.zakres.map((id) => ZAKRES_LABEL[id] || id).join(", ") : "-",
         "Wiadomość": data.message,
       });
       if (!wynik.ok) {

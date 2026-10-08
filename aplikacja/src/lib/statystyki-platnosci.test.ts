@@ -64,4 +64,20 @@ describe("pobierzPlatnosci", () => {
     expect(fetchMock).toHaveBeenCalledTimes(50);
     expect(wynik).toMatchObject({ sesji: 5000, oplaconych: 5000, niepelne: true });
   });
+
+  it("kwota PLN nie miesza się z płatnościami w EUR (LexArena)", async () => {
+    process.env.STRIPE_SECRET_KEY = "sk_test_statystyki";
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({
+      data: [
+        { id: "cs_pln", status: "complete", payment_status: "paid", amount_total: 14900, currency: "pln", created: 1 },
+        { id: "cs_eur", status: "complete", payment_status: "paid", amount_total: 4900, currency: "eur", created: 2 },
+      ],
+      has_more: false,
+    }), { status: 200 })));
+
+    const wynik = await pobierzPlatnosci(30);
+
+    expect(wynik).toMatchObject({ oplaconych: 2, kwota_oplacona_zl: 149, kwota_oplacona_eur: 49 });
+    expect(wynik?.ostatnie.map((s) => s.waluta)).toEqual(["pln", "eur"]);
+  });
 });

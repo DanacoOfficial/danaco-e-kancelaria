@@ -100,7 +100,7 @@ describe("POST /wynik-cli/<sprawa> (oddzwonienie mostu)", () => {
     const id = dodajSprawe(db, { status: "analyzing" });
     atrapaFetch();
     await oddzwon(db, id, { ok: true, wynik: { _meta: {} } });
-    expect(biegi(db, id)).toEqual([{ ok: 0, kod: null }]);
+    expect(biegi(db, id)).toEqual([{ ok: 0, kod: "brak_tresci" }]);
   });
 
   it("trzeci nieudany bieg kończy sprawę błędem bez kolejnego zlecenia", async () => {

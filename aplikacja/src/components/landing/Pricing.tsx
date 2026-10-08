@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { Check, Minus, Sparkles, ArrowRight, Lock } from "lucide-react";
-import { BASE_PLANS } from "@/data/plans";
+import { NAJTANSZY_PAKIET, NAJTANSZY_PAKIET_Z_PISMEM } from "@/data/plans";
 
-// Najtanszy pakiet PLATNY. Pozycja 0 to Demo za 0 zl, przez co strona glowna
-// oglaszala "0 zl za 1 wgrany dokument".
-const BASE_PRICE = Math.min(...BASE_PLANS.filter((p) => p.price > 0).map((p) => p.price));
+// Karta pokazuje jeden pakiet z katalogu (cena, limit, zakres); pismo procesowe ma cenę swojego pakietu.
+const PAKIET_KARTY = NAJTANSZY_PAKIET;
+const PAKIET_Z_PISMEM = NAJTANSZY_PAKIET_Z_PISMEM;
+const BASE_PRICE = PAKIET_KARTY.price;
 
 const hiddenPackages = [
   { name: "Konsultacja ekspercka", hint: "Premium · 1 000 zł · pisemna odpowiedź eksperta w 24h" },
@@ -34,7 +35,7 @@ export default function Pricing() {
             </h2>
             <p className="text-xl text-[var(--color-text-secondary)] leading-relaxed">
               Bez umawiania wizyt. Bez czekania w kolejce. Wyślij zgłoszenie o
-              dowolnej porze — analiza, strategia i gotowe pismo czekają od razu.
+              dowolnej porze — wynik analizy przychodzi zwykle w ciągu kilkunastu minut od płatności.
             </p>
             <p className="text-sm text-[var(--color-text-muted)] mt-8">
               Metodologia stosowana przez kancelarie prawne. Ta sama jakość
@@ -90,30 +91,19 @@ export default function Pricing() {
                     {BASE_PRICE} zł
                   </div>
                   <p className="text-sm text-[var(--color-text-secondary)] mb-8">
-                    za 1 wgrany dokument (do 1000 słów) &middot; jedna opłata
+                    pakiet „{PAKIET_KARTY.name}” &middot; jedna opłata
                   </p>
                   <div className="p-4 rounded-xl bg-[var(--color-bg-surface-2)] border border-[var(--color-border-subtle)] mb-8 text-sm">
                     <div className="flex justify-between mb-2">
-                      <span className="text-[var(--color-text-secondary)]">1 wgrany dokument (do 1000 słów)</span>
-                      <span className="font-bold">{BASE_PRICE} zł</span>
-                    </div>
-                    <div className="flex justify-between text-xs text-[var(--color-text-muted)]">
-                      <span>Każde dodatkowe 500 słów</span>
-                      <span className="font-bold text-[var(--color-brand-gold-ink)]">+50%</span>
+                      <span className="text-[var(--color-text-secondary)]">Dokumenty w pakiecie</span>
+                      <span className="font-bold">do {PAKIET_KARTY.docLimit.pages} str. / {PAKIET_KARTY.docLimit.mb} MB</span>
                     </div>
                     <div className="mt-3 pt-3 border-t border-[var(--color-border-subtle)] text-xs text-[var(--color-text-muted)]">
-                      Do 10 plików &middot; limit zależny od pakietu
+                      Gotowe pismo procesowe: pakiet „{PAKIET_Z_PISMEM.name}” za {PAKIET_Z_PISMEM.price} zł
                     </div>
                   </div>
                   <div className="grid grid-cols-1 gap-3 mb-10">
-                    {[
-                      "Pełna analiza spersonalizowana",
-                      "Gotowe pismo procesowe",
-                      "Podstawy prawne z orzecznictwem",
-                      "Strategia krok po kroku",
-                      "Wynik do 15 minut po zapłacie",
-                      "PDF do pobrania + email",
-                    ].map((item) => (
+                    {PAKIET_KARTY.features.map((item) => (
                       <div key={item} className="flex items-start gap-2 text-sm">
                         <Check size={16} className="text-[var(--color-brand-primary)] mt-0.5 shrink-0" />
                         <span className="font-semibold text-[var(--color-text-primary)]">{item}</span>

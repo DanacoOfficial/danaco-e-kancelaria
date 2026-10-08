@@ -460,6 +460,40 @@ SCHEMAT = {
     "required": ["findings", "action", "layers", "rulings"],
 }
 
+_TYPY_JSON = {
+    "object": lambda v: isinstance(v, dict), "array": lambda v: isinstance(v, list),
+    "string": lambda v: isinstance(v, str), "null": lambda v: v is None,
+    "integer": lambda v: isinstance(v, int) and not isinstance(v, bool),
+    "number": lambda v: isinstance(v, (int, float)) and not isinstance(v, bool),
+    "boolean": lambda v: isinstance(v, bool),
+}
+
+
+def blad_schematu(wartosc, schemat: dict, sciezka: str = "$") -> str:
+    """Pierwsza niezgodność z podzbiorem JSON Schema używanym w SCHEMAT (type, properties, required, items);
+    pusty napis = zgodny. Wynik CLI sprawdzamy sami, także w fallbacku tekstowym (audyt 08.10.2026, AI-03)."""
+    typy = schemat.get("type")
+    if typy:
+        typy = typy if isinstance(typy, list) else [typy]
+        if not any(_TYPY_JSON.get(t, lambda _v: True)(wartosc) for t in typy):
+            return f"{sciezka}: oczekiwano {'|'.join(typy)}"
+    if isinstance(wartosc, dict):
+        for klucz in schemat.get("required") or []:
+            if klucz not in wartosc:
+                return f"{sciezka}.{klucz}: brak pola"
+        for klucz, podschemat in (schemat.get("properties") or {}).items():
+            if klucz in wartosc:
+                blad = blad_schematu(wartosc[klucz], podschemat, f"{sciezka}.{klucz}")
+                if blad:
+                    return blad
+    if isinstance(wartosc, list) and isinstance(schemat.get("items"), dict):
+        for i, element in enumerate(wartosc):
+            blad = blad_schematu(element, schemat["items"], f"{sciezka}[{i}]")
+            if blad:
+                return blad
+    return ""
+
+
 # Pakiet priorytetowy wyprzedza kolejkę i ma miejsca ponad limit zwykłych biegów.
 REZERWA_PRIORYTETU = int(os.environ.get("SILNIK_REZERWA_PRIORYTETU", "1"))
 _bramka = KolejkaPriorytetowa(LIMIT_ROWNOLEGLYCH, REZERWA_PRIORYTETU)
@@ -468,6 +502,13 @@ _bramka = KolejkaPriorytetowa(LIMIT_ROWNOLEGLYCH, REZERWA_PRIORYTETU)
 SLOTY_KONTA = int(os.environ.get("SILNIK_SLOTY_KONTA", "3"))
 REZERWA_ZWYKLYCH = max(1, int(os.environ.get("SILNIK_REZERWA_ZWYKLYCH", str(LIMIT_ROWNOLEGLYCH))))
 CZEKANIE_SLOTU_S = int(os.environ.get("SILNIK_CZEKANIE_SLOTU", "900"))
+# Czat i LexArena mieszczą się w minucie mostu: na slot czekają krótko, potem odpowiadają zajętością.
+CZEKANIE_SLOTU_ASYSTENTA_S = int(os.environ.get("SILNIK_CZEKANIE_SLOTU_ASYSTENTA", "8"))
+# Zlecenie analizy czeka w kolejce najwyżej tyle, żeby razem z biegiem zmieścić się w limicie mostu
+# (MOST_LIMIT_CZASU 7200 s); po tym czasie wraca błędem, a Worker ponawia je później (AI-06).
+CZEKANIE_KOLEJKI_S = int(os.environ.get("SILNIK_CZEKANIE_KOLEJKI", "4800"))
+# Najkrótszy sensowny czas biegu CLI; mniej zostawione z budżetu = przekroczony czas bez uruchamiania.
+MIN_BIEGU_S = int(os.environ.get("SILNIK_MIN_BIEGU", "60"))
 def sciezka_zuzycia(etap: str, srodowisko) -> str:
     """Dziennik zużycia instancji. Przedsionek dziedziczy plik bazowy produkcji (EnvironmentFile), więc ścieżka
     spoza jego SILNIK_KATALOG_DANYCH wraca do własnego katalogu: wspólny plik mieszał biegi i przepisywał cudze wiersze."""
@@ -537,6 +578,16 @@ AKTA_MAX_ZNAKOW = int(os.environ.get("SILNIK_AKTA_ZNAKI", "200000"))
 AKTA_OCR_STRONY = int(os.environ.get("SILNIK_AKTA_OCR_STRONY", "30"))
 AKTA_LIMIT_S = int(os.environ.get("SILNIK_AKTA_CZAS", "180"))
 MAX_ZADANIE_B = int(os.environ.get("SILNIK_MAX_ZADANIE", str(100 * 1024 * 1024)))
+# Parsery dokumentów przed kolejką biegów (audyt 08.10.2026, SEC-04, PERF-04): rozpakowany XML dokumentu DOCX
+# ma twardy limit (bomba kompresji), wyjście narzędzi tekstowych jest ucinane w trakcie odczytu, a duże zlecenia
+# (treść dokumentów w base64) czyta i przygotowuje naraz najwyżej AKTA_ROWNOLEGLE wątków.
+DOCX_MAX_XML_B = int(os.environ.get("SILNIK_DOCX_MAX_XML", str(20 * 1024 * 1024)))
+DOCX_MAX_WSPOLCZYNNIK = int(os.environ.get("SILNIK_DOCX_MAX_WSPOLCZYNNIK", "200"))
+AKTA_MAKS_WYJSCIA_B = int(os.environ.get("SILNIK_AKTA_MAKS_WYJSCIA", str(4 * 200000 + 4096)))
+AKTA_ROWNOLEGLE = max(1, int(os.environ.get("SILNIK_AKTA_ROWNOLEGLE", "2")))
+DUZE_ZADANIE_B = int(os.environ.get("SILNIK_DUZE_ZADANIE", str(1024 * 1024)))
+CZEKANIE_PRZYGOTOWANIA_S = int(os.environ.get("SILNIK_CZEKANIE_PRZYGOTOWANIA", "600"))
+_bramka_przygotowania = threading.BoundedSemaphore(AKTA_ROWNOLEGLE)
 SOFFICE = os.environ.get("SILNIK_SOFFICE", "/danaco-services/libreoffice/app/soffice")
 ROZSZERZENIA_AKT = {
     "application/pdf": ".pdf", "image/jpeg": ".jpg", "image/png": ".png",
@@ -555,24 +606,68 @@ def _jedna_linia(tekst, limit: int) -> str:
 
 
 def _uruchom_tekst(polecenie: list, limit_s: int) -> str:
+    """Wyjście narzędzia tekstowego, ucinane po AKTA_MAKS_WYJSCIA_B bajtach (proces jest wtedy kończony):
+    odczyt całości przed przycięciem do AKTA_MAX_ZNAKOW trzymał w pamięci dowolnie duży tekst (SEC-04)."""
     try:
-        wynik = subprocess.run(polecenie, capture_output=True, timeout=limit_s)
+        proces = subprocess.Popen(polecenie, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, start_new_session=True)
     except (subprocess.SubprocessError, OSError):
         return ""
-    return wynik.stdout.decode("utf-8", "replace") if wynik.returncode == 0 else ""
+    czesci: list = []
+    stan = {"bajty": 0, "uciete": False}
+
+    def czytaj():
+        while stan["bajty"] < AKTA_MAKS_WYJSCIA_B:
+            kawalek = proces.stdout.read(min(65536, AKTA_MAKS_WYJSCIA_B - stan["bajty"]))
+            if not kawalek:
+                return
+            czesci.append(kawalek)
+            stan["bajty"] += len(kawalek)
+        stan["uciete"] = True
+
+    watek = threading.Thread(target=czytaj, daemon=True)
+    watek.start()
+    watek.join(limit_s)
+    if watek.is_alive() or stan["uciete"]:
+        try:
+            os.killpg(proces.pid, signal.SIGKILL)
+        except (ProcessLookupError, PermissionError):
+            pass
+    try:
+        kod = proces.wait(timeout=15)
+    except subprocess.TimeoutExpired:
+        return ""
+    finally:
+        proces.stdout.close()
+    if watek.is_alive() or (kod != 0 and not stan["uciete"]):
+        return ""
+    return b"".join(czesci).decode("utf-8", "replace")
 
 
 def _ocr(obraz: str) -> str:
     return _uruchom_tekst(["tesseract", obraz, "stdout", "-l", "pol+eng"], 120)
 
 
+class DokumentPonadLimit(ValueError):
+    """Rozpakowana treść dokumentu przekracza limit (np. bomba kompresji DOCX)."""
+
+
 def _tekst_docx(sciezka: str) -> str:
+    """Tekst DOCX z twardym limitem rozpakowania (SEC-04): deklarowany rozmiar i współczynnik kompresji
+    sprawdzamy przed odczytem, a sam odczyt jest strumieniowy i przerywany po DOCX_MAX_XML_B bajtach
+    (nagłówek ZIP może kłamać)."""
     try:
         with zipfile.ZipFile(sciezka) as archiwum:
-            xml = archiwum.read("word/document.xml").decode("utf-8", "replace")
-    except (zipfile.BadZipFile, KeyError, OSError):
+            info = archiwum.getinfo("word/document.xml")
+            if info.file_size > DOCX_MAX_XML_B or (
+                    info.file_size > 1024 * 1024 and info.file_size > DOCX_MAX_WSPOLCZYNNIK * max(1, info.compress_size)):
+                raise DokumentPonadLimit("docx_ponad_limit")
+            with archiwum.open(info) as plik:
+                surowe = plik.read(DOCX_MAX_XML_B + 1)
+    except (zipfile.BadZipFile, KeyError, OSError, RuntimeError):
         return ""
-    xml = re.sub(r"</w:p>|<w:br[^>]*/>|<w:tab[^>]*/>", "\n", xml)
+    if len(surowe) > DOCX_MAX_XML_B:
+        raise DokumentPonadLimit("docx_ponad_limit")
+    xml = re.sub(r"</w:p>|<w:br[^>]*/>|<w:tab[^>]*/>", "\n", surowe.decode("utf-8", "replace"))
     return html.unescape(re.sub(r"<[^>]+>", "", xml))
 
 
@@ -638,14 +733,21 @@ def przygotuj_akta(dane: dict) -> list:
         with open(os.open(sciezka, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "wb") as f:
             f.write(surowe)
         wpis["plik"], wpis["rozmiar"] = sciezka, len(surowe)
-        if typ == "application/pdf":
-            tekst, metoda = _tekst_pdf(sciezka, katalog)
-        elif typ.startswith("image/"):
-            tekst, metoda = _ocr(sciezka), "ocr"
-        elif typ == "application/msword":
-            tekst, metoda = _tekst_doc(sciezka, katalog), "libreoffice"
-        else:
-            tekst, metoda = _tekst_docx(sciezka), "docx"
+        try:
+            if typ == "application/pdf":
+                tekst, metoda = _tekst_pdf(sciezka, katalog)
+            elif typ.startswith("image/"):
+                tekst, metoda = _ocr(sciezka), "ocr"
+            elif typ == "application/msword":
+                tekst, metoda = _tekst_doc(sciezka, katalog), "libreoffice"
+            else:
+                tekst, metoda = _tekst_docx(sciezka), "docx"
+        except DokumentPonadLimit:
+            os.remove(sciezka)
+            wpis.pop("plik", None)
+            wpis["uwaga"] = "dokument_ponad_limit"
+            akta.append(wpis)
+            continue
         tekst = re.sub(r"[ \t]+\n", "\n", tekst).strip()
         if tekst:
             sciezka_tekstu = os.path.join(katalog, doc_id + ".tekst.txt")
@@ -1008,8 +1110,11 @@ def audyt_scalonego(sprawa_id, wynik: dict) -> dict:
                             if not (isinstance(r, dict) and r.get("signature") in spoza)]
     gate3 = raport.get("gate3") or {}
     pismo = raport.get("pismo") or {}
+    # Sygnatury spoza bazy mogą stać także w treści pisma (adapter wtyczki sprawdza cały wynik): z rulings je
+    # usuwamy, a negatywny raport audytu zatrzymuje wydanie wyniku (ARCH-01, uruchom_pakiet).
     return {"ok": bool(raport.get("ok")), "gate3": bool(gate3.get("ok")), "pismo": bool(pismo.get("ok")),
             "usuniete_sygnatury": sorted(spoza), "ostrzezenia": len(gate3.get("ostrzezenia") or []),
+            "sprawdzone_cytowania": raport.get("sprawdzone_cytowania"),
             "uwagi": ([gate3.get("opis")] if not gate3.get("ok") else []) + list(pismo.get("problemy") or [])
             + ([f"hedging: {', '.join(pismo['hedging'])}"] if pismo.get("hedging") else []),
             "czas_ms": int((time.time() - start) * 1000)}
@@ -1155,7 +1260,7 @@ CISZA_S = int(os.environ.get("SILNIK_CISZA", "420"))
 CISZA_ODPOWIEDZI_S = int(os.environ.get("SILNIK_CISZA_ODPOWIEDZI", "900"))
 MIN_ZASTEPCZY_S = int(os.environ.get("SILNIK_MIN_ZASTEPCZY", "300"))
 KATALOG_PRZEBIEGOW = os.environ.get("SILNIK_PRZEBIEGI", "/var/lib/ekancelaria-silnik/przebiegi")
-KODY_ZASTEPCZEGO = ("przekroczony_czas", "zawieszenie", "brak_json", "zla_koperta", "blad_cli")
+KODY_ZASTEPCZEGO = ("przekroczony_czas", "zawieszenie", "brak_json", "zla_koperta", "blad_cli", "nieprawidlowy_wynik")
 
 
 # Lex Boost+ „Analiza na najwyższej głębokości”.
@@ -1164,7 +1269,8 @@ WYSILEK_MAKS = os.environ.get("SILNIK_WYSILEK_MAKS", "high")
 
 # Wynik biegu do pomiaru zużycia konta; kody bez konta (brak wtyczki, piaskownicy) nie są liczone.
 WYNIK_ZUZYCIA = {"limit_konta": "limit", "brak_autoryzacji": "konto", "przekroczony_czas": "przerwany",
-                 "zawieszenie": "przerwany", "blad_cli": "blad", "zla_koperta": "blad", "brak_json": "blad"}
+                 "zawieszenie": "przerwany", "blad_cli": "blad", "zla_koperta": "blad", "brak_json": "blad",
+                 "nieprawidlowy_wynik": "blad"}
 
 
 def _zapisz_zuzycie(wynik: dict, etykieta: str, tryb: str, sprawa) -> None:
@@ -1226,9 +1332,20 @@ def _bieg_cli(dane: dict, wymuszony_profil: str, tryb: str, limit_s: float,
     polecenie += ["--allowed-tools"] + dozwolone
     polecenie += ["--disallowed-tools"] + zakazane
 
-    # Slot konta: zwykły bieg nie czeka, część pakietu priorytetowego czeka na slot ponad rezerwę zwykłych analiz.
-    miejsce = pula.zajmij(bool(getattr(_klasa_biegu, "priorytet", False)), wymuszony_profil, CZEKANIE_SLOTU_S)
+    # Slot konta (twardy limit, AI-05): czekanie liczy się do budżetu biegu (AI-06), a proces dostaje
+    # wyłącznie czas, który z niego został.
+    koniec = time.monotonic() + limit_s
+    try:
+        miejsce = pula.zajmij(bool(getattr(_klasa_biegu, "priorytet", False)), wymuszony_profil,
+                              max(0.0, min(CZEKANIE_SLOTU_S, koniec - time.monotonic() - MIN_BIEGU_S)))
+    except konta.BrakMiejsca as brak:
+        return {"ok": False, "kod": "limit_konta" if brak.powod == "karencja" else "brak_slotu",
+                "opis": f"brak wolnego slotu konta ({brak.powod})"}
     profil = miejsce.profil
+    limit_s = koniec - time.monotonic()
+    if limit_s < MIN_BIEGU_S:
+        miejsce.zwolnij()
+        return {"ok": False, "kod": "przekroczony_czas", "czas_ms": 0, "profil": profil, "tryb": tryb}
     try:
         srodowisko = srodowisko_cli(profil, KATALOG_DANYCH)
         try:
@@ -1264,6 +1381,12 @@ def _bieg_cli(dane: dict, wymuszony_profil: str, tryb: str, limit_s: float,
         koperta = json.loads(proces.stdout)
     except json.JSONDecodeError:
         return {"ok": False, "kod": "zla_koperta", "opis": proces.stdout[:500], "czas_ms": czas_ms, "profil": profil}
+    if not isinstance(koperta, dict):
+        return {"ok": False, "kod": "zla_koperta", "opis": proces.stdout[:500], "czas_ms": czas_ms, "profil": profil}
+    # Koperta błędu przy kodzie procesu 0 (np. error_max_turns) nie jest udanym biegiem (AI-03).
+    if koperta.get("is_error") or koperta.get("subtype") not in (None, "success"):
+        return {"ok": False, "kod": "nieprawidlowy_wynik", "opis": f"koperta CLI: {koperta.get('subtype')}"[:200],
+                "czas_ms": czas_ms, "profil": profil}
 
     tresc = koperta.get("result") or ""
     wynik = koperta.get("structured_output")
@@ -1271,6 +1394,10 @@ def _bieg_cli(dane: dict, wymuszony_profil: str, tryb: str, limit_s: float,
         wynik = wytnij_json(tresc)
     if wynik is None:
         return {"ok": False, "kod": "brak_json", "opis": tresc[:500], "czas_ms": czas_ms, "profil": profil}
+    # Wynik zgodny ze schematem także w fallbacku tekstowym: zły typ pola nie przechodzi do scalania (AI-03).
+    niezgodnosc = blad_schematu(wynik, SCHEMAT)
+    if niezgodnosc:
+        return {"ok": False, "kod": "nieprawidlowy_wynik", "opis": niezgodnosc[:200], "czas_ms": czas_ms, "profil": profil}
 
     wynik["_meta"] = {
         "silnik": "code-cli",
@@ -1311,8 +1438,11 @@ KODY_ROTACJI = ("limit_konta", "brak_autoryzacji")
 
 def bieg_z_rotacja(dane: dict, profil: str = "", **opcje) -> dict:
     """Bieg z rotacja: konto na limicie albo z odmowa oddaje prace kolejnemu;
-    krotki blad CLI dostaje jedna powtorke na innym koncie (chwilowe przeciazenie)."""
-    wynik = uruchom_cli(dane, wymuszony_profil=profil, **opcje)
+    krotki blad CLI dostaje jedna powtorke na innym koncie (chwilowe przeciazenie).
+    Wszystkie próby dzielą jeden budżet limit_s (AI-06): każda dostaje czas, który z niego został,
+    a przełączenie konta po późnej odmowie nie odnawia budżetu."""
+    koniec = time.monotonic() + (opcje.pop("limit_s", 0) or LIMIT_CZASU_S)
+    wynik = uruchom_cli(dane, wymuszony_profil=profil, limit_s=max(1.0, koniec - time.monotonic()), **opcje)
     probowane = {wynik.get("profil", "")}
     powtorka_bledu = True
     while not wynik.get("ok"):
@@ -1321,11 +1451,13 @@ def bieg_z_rotacja(dane: dict, profil: str = "", **opcje) -> dict:
             powtorka_bledu = False
         elif kod not in KODY_ROTACJI:
             break
+        if koniec - time.monotonic() < MIN_BIEGU_S:
+            break
         zapasowy = profil_zastepczy(probowane)
         if not zapasowy:
             break
         probowane.add(zapasowy)
-        wynik = uruchom_cli(dane, wymuszony_profil=zapasowy, **opcje)
+        wynik = uruchom_cli(dane, wymuszony_profil=zapasowy, limit_s=koniec - time.monotonic(), **opcje)
     return wynik
 
 
@@ -1543,13 +1675,37 @@ def uruchom_pakiet(dane: dict) -> dict:
         # Wtyczka obowiązkowa w każdej analizie: bieg priorytetowy (bez pipeline'u
         # skryptów) przechodzi bramkę DanacoAudit na wyniku scalonym.
         meta["audyt_wtyczki"] = audyt_scalonego(dane.get("sprawa_id"), wynik)
+    # Kontrakt ukończenia produktu (audyt 08.10.2026, ARCH-01): każdy element zakresu, obowiązkowy drugi
+    # przebieg (zakupiony dodatek, pakiet z drugim przebiegiem) i pozytywny audyt wtyczki. Braki zostają
+    # w `_meta.pakiet.braki` (klucze elementów oraz "drugi_przebieg" i "audyt"), a wynik niekompletny wraca
+    # jako błąd biegu: Worker go nie wydaje i ponawia analizę, archiwum silnika zachowuje wynik częściowy.
+    braki = list(brakujace)
+    if z.drugi_przebieg and meta.get("drugi_przebieg") not in (None, "ok"):
+        braki.append("drugi_przebieg")
+    if audyt_negatywny(meta):
+        braki.append("audyt")
     meta["pakiet"] = {"plan": z.plan, "dodatki": list(z.dodatki), "elementy": list(z.elementy),
                       "drugi_przebieg": z.drugi_przebieg, "priorytet": z.priorytet,
-                      "rozbudowa": z.rozbudowa, "konsultacja": z.konsultacja, "braki": brakujace}
+                      "rozbudowa": z.rozbudowa, "konsultacja": z.konsultacja, "braki": braki}
     wynik["_meta"] = meta
-    if brakujace:
-        print("ekancelaria-silnik braki_zakresu sprawa=%s braki=%s" % (dane.get("sprawa_id"), ",".join(brakujace)), flush=True)
-    return {**glowny, "ok": True, "wynik": wynik, "czas_ms": int((time.time() - start) * 1000)}
+    czas_ms = int((time.time() - start) * 1000)
+    if braki:
+        print("ekancelaria-silnik braki_zakresu sprawa=%s braki=%s" % (dane.get("sprawa_id"), ",".join(braki)), flush=True)
+        return {**glowny, "ok": False, "kod": "niekompletny_zakres", "braki": braki, "wynik": wynik, "czas_ms": czas_ms}
+    return {**glowny, "ok": True, "wynik": wynik, "czas_ms": czas_ms}
+
+
+def audyt_negatywny(meta: dict) -> bool:
+    """Negatywny obowiązkowy audyt: bramka DanacoAudit na wyniku scalonym (bieg priorytetowy) albo aktualny,
+    niezgodny audyt pipeline'u wtyczki w katalogu sprawy (bieg pełny)."""
+    audyt = meta.get("audyt_wtyczki")
+    if isinstance(audyt, dict) and audyt.get("ok") is False:
+        return True
+    etapy = meta.get("etapy_wtyczki")
+    for sprawa in (etapy.get("sprawy") or []) if isinstance(etapy, dict) else []:
+        if isinstance(sprawa, dict) and sprawa.get("audit_zgodnosc") is False and sprawa.get("audit_aktualny") is not False:
+            return True
+    return False
 
 
 _SKROTY = ("art", "ust", "par", "nr", "tj", "np", "pkt", "zd", "poz", "sygn", "lit")
@@ -1679,15 +1835,22 @@ def uruchom_asystenta(dane: dict) -> dict:
     ]
     if wysilek_toru:
         polecenie += ["--effort", wysilek_toru]
+    # Slot konta jak w analizie i LexArenie (twardy limit, AI-05); konto procesu to konto slotu, więc
+    # środowisko i piaskownicę budujemy dopiero po jego zajęciu.
+    try:
+        miejsce = pula.zajmij(False, profil, CZEKANIE_SLOTU_ASYSTENTA_S)
+    except konta.BrakMiejsca as brak:
+        return {"ok": False, "kod": "limit_konta" if brak.powod == "karencja" else "brak_slotu"}
+    profil = miejsce.profil
+    probowane.add(profil)
     srodowisko = srodowisko_cli(profil, KATALOG_DANYCH)
     try:
         polecenie = polecenie_w_piaskownicy(polecenie, profil)
     except RuntimeError as blad:
+        miejsce.zwolnij()
         return {"ok": False, "kod": "brak_piaskownicy", "opis": str(blad)[:200]}
 
     start = time.time()
-    # Slot konta jak w analizie i LexArenie: bieg czatu liczy się do obciążenia konta.
-    miejsce = pula.zajmij(False, profil, CZEKANIE_SLOTU_S)
     try:
         proces = subprocess.run(
             polecenie, cwd=KATALOG_PRACY, env=srodowisko,
@@ -1806,13 +1969,18 @@ def uruchom_lexarena(dane: dict) -> dict:
         profil = profil_zastepczy(probowane) if probowane else nastepny_profil()
         if not profil:
             return {"ok": False, "kod": kod_odmowy}
+        # Slot konta jak w biegu analizy (twardy limit, AI-05); proces liczy na koncie przydzielonego slotu.
+        try:
+            miejsce = pula.zajmij(False, profil, CZEKANIE_SLOTU_ASYSTENTA_S)
+        except konta.BrakMiejsca as brak:
+            return {"ok": False, "kod": "limit_konta" if brak.powod == "karencja" else "brak_slotu"}
+        profil = miejsce.profil
         try:
             polecenie = polecenie_w_piaskownicy(list(polecenie_bazowe), profil)
         except RuntimeError as blad:
+            miejsce.zwolnij()
             return {"ok": False, "kod": "brak_piaskownicy", "opis": str(blad)[:200]}
         start = time.time()
-        # Slot konta jak w biegu analizy (zwykły bieg nie czeka) i pomiar zużycia konta.
-        miejsce = pula.zajmij(False, profil, CZEKANIE_SLOTU_S)
         try:
             proces = subprocess.run(
                 polecenie, cwd=KATALOG_PRACY, env=srodowisko_cli(profil, KATALOG_DANYCH),
@@ -1963,6 +2131,20 @@ def dlugosc_tresci(naglowki) -> int:
         return -1
 
 
+class _Zwolnienie:
+    """Jednokrotne zwolnienie semafora: drugie wywołanie nie oddaje cudzego miejsca."""
+
+    def __init__(self, semafor):
+        self._semafor, self._zamek, self._zwolnione = semafor, threading.Lock(), False
+
+    def __call__(self):
+        with self._zamek:
+            if self._zwolnione:
+                return
+            self._zwolnione = True
+        self._semafor.release()
+
+
 class Obsluga(BaseHTTPRequestHandler):
     server_version = "DanacoEkancelariaSilnik/1.0"
 
@@ -2079,12 +2261,27 @@ class Obsluga(BaseHTTPRequestHandler):
         if dlugosc <= 0 or dlugosc > MAX_ZADANIE_B:
             self._odpowiedz(413, {"ok": False, "kod": "zly_rozmiar"})
             return
+        # Duże zlecenie (dokumenty w base64) czytamy i przygotowujemy pod osobnym semaforem (PERF-04):
+        # kolejka biegów ogranicza modele, nie pamięć zajętą przez równoległe przygotowanie akt.
+        przygotowanie = None
+        if dlugosc > DUZE_ZADANIE_B:
+            if not _bramka_przygotowania.acquire(timeout=CZEKANIE_PRZYGOTOWANIA_S):
+                self._odpowiedz(503, {"ok": False, "kod": "przeciazenie"})
+                return
+            przygotowanie = _Zwolnienie(_bramka_przygotowania)
+        try:
+            self._analiza(dlugosc, przygotowanie)
+        finally:
+            if przygotowanie:
+                przygotowanie()
+
+    def _analiza(self, dlugosc: int, przygotowanie):
         try:
             dane = json.loads(self.rfile.read(dlugosc))
-        except json.JSONDecodeError:
+        except (json.JSONDecodeError, UnicodeDecodeError):
             self._odpowiedz(400, {"ok": False, "kod": "zly_json"})
             return
-        if not dane.get("kategoria"):
+        if not isinstance(dane, dict) or not dane.get("kategoria"):
             self._odpowiedz(400, {"ok": False, "kod": "brak_kategorii"})
             return
 
@@ -2116,16 +2313,27 @@ class Obsluga(BaseHTTPRequestHandler):
                 for plik in dane.get("pliki") or []:
                     if isinstance(plik, dict):
                         plik.pop("tresc_b64", None)
-            with _bramka.miejsce(priorytet):
+            if przygotowanie:
+                # Treść dokumentów jest już na dysku i zdjęta ze zlecenia: miejsce przygotowania wraca do puli
+                # przed czekaniem w kolejce biegów.
+                przygotowanie()
+            try:
+                with _bramka.miejsce(priorytet, CZEKANIE_KOLEJKI_S):
+                    with _zamek:
+                        _licznik["w_kolejce"] -= 1
+                        _licznik["w_toku"] += 1
+                    try:
+                        wynik = uruchom_pakiet(dane)
+                    except subprocess.TimeoutExpired:
+                        wynik = {"ok": False, "kod": "przekroczony_czas", "czas_ms": LIMIT_CZASU_S * 1000}
+                    except Exception as blad:  # noqa: BLE001 — kazdy blad ma wrocic kontraktem
+                        wynik = {"ok": False, "kod": "blad_silnika", "opis": str(blad)[:300]}
+            except TimeoutError:
+                # Kolejka dłuższa niż cierpliwość mostu: zlecenie wraca, zanim most przestanie czekać (AI-06).
                 with _zamek:
                     _licznik["w_kolejce"] -= 1
                     _licznik["w_toku"] += 1
-                try:
-                    wynik = uruchom_pakiet(dane)
-                except subprocess.TimeoutExpired:
-                    wynik = {"ok": False, "kod": "przekroczony_czas", "czas_ms": LIMIT_CZASU_S * 1000}
-                except Exception as blad:  # noqa: BLE001 — kazdy blad ma wrocic kontraktem
-                    wynik = {"ok": False, "kod": "blad_silnika", "opis": str(blad)[:300]}
+                wynik = {"ok": False, "kod": "kolejka_przekroczona", "sprawa_id": sprawa_id}
             with _zamek:
                 _licznik["w_toku"] -= 1
                 if wynik.get("ok"):

@@ -8,6 +8,7 @@ import {
   zapiszZuzycie,
   znacznikUslugi,
 } from "@/lib/uslugi-ai";
+import { zrodloDozwolone } from "../zrodlo";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -36,9 +37,7 @@ interface Trafienie { typ: string; etykieta: string; migawka: string }
 
 export async function POST(req: NextRequest) {
   const start = Date.now();
-  const origin = req.headers.get("origin") || "";
-  const wlasny = process.env.NEXT_PUBLIC_SITE_URL || "https://e-kancelaria.app";
-  if (origin && !origin.startsWith(wlasny)) {
+  if (!zrodloDozwolone(req.headers.get("origin"))) {
     return blad("niedozwolone_zrodlo", "Niedozwolone żądanie", 403);
   }
 

@@ -35,7 +35,7 @@ export async function handleDziennik(request: Request, env: Env): Promise<Respon
       ).bind(...wartosci).all<{ zdarzenie: string; poziom: string; kod: string | null; n: number }>();
       return json({ ok: true, podsumowanie: wynik.results ?? [] });
     }
-    const limit = Math.min(Math.max(Number(q.get("limit") || 50), 1), 200);
+    const limit = Math.min(Math.max(Number(q.get("limit")) || 50, 1), 200);
     const wynik = await env.DB.prepare(
       `SELECT id, created_at, poziom, zdarzenie, sprawa, kod, czas_ms, szczegoly FROM dziennik_zdarzen ${gdzie}
        ORDER BY created_at DESC, id DESC LIMIT ?`,

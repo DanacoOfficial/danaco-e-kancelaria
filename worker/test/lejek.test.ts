@@ -107,6 +107,8 @@ describe("Lejek: zdarzenia serwerowe (WORKER-DANE-11)", () => {
     it("właściciel z sesją, bez tokenu, też liczy się jako wyświetlenie", async () => {
       const db = bazaD1();
       const id = dodajSprawe(db, { status: "completed", result: JSON.stringify({ findings: [] }), user_id: "konto-1", access_token: "inny" });
+      // Sesja liczy się tylko dla istniejącego konta (SEC-02).
+      db.surowa.prepare("INSERT INTO users (id, email, terms_accepted_at, created_at) VALUES ('konto-1', 'klient@example.com', 0, 0)").run();
       const jwt = await signJwt({ sub: "konto-1", email: "klient@example.com" }, "0".repeat(64));
       const odp = await zapytaj(db, `/cases/${id}`, { headers: { Origin: ORIGIN, Cookie: `ek_session=${jwt}` } });
       expect(odp.status).toBe(200);

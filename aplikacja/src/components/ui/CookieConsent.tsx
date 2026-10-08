@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Cookie, Shield, X } from "lucide-react";
-import { CIASTKO_ZGODY, ZDARZENIE_USTAWIEN_ZGODY, ZDARZENIE_ZGODY } from "@/lib/zgoda-cookies";
+import { CIASTKO_ZGODY, ZDARZENIE_USTAWIEN_ZGODY, ZDARZENIE_ZGODY, wartoscWyboruZgody, type WyborZgody } from "@/lib/zgoda-cookies";
 import { otworzDokumentPrawny } from "@/components/layout/legal-hub-zdarzenie";
 
 export default function CookieConsent() {
@@ -24,8 +24,8 @@ export default function CookieConsent() {
     return () => window.removeEventListener(ZDARZENIE_USTAWIEN_ZGODY, otworz);
   }, []);
 
-  const accept = (all: boolean) => {
-    const val = all ? "all" : analytics ? "analytics" : "essential";
+  const accept = (wybor: WyborZgody) => {
+    const val = wartoscWyboruZgody(wybor, analytics);
     document.cookie = `${CIASTKO_ZGODY}=${val}; path=/; max-age=31536000; SameSite=Lax`;
     document.documentElement.setAttribute("data-zgoda", "1");
     // Powiadamiamy resztę strony (gating GA4, pasek CTA, powitanie) o zmianie zgody
@@ -58,7 +58,7 @@ export default function CookieConsent() {
             <p className="text-base font-semibold">Szanujemy Twoją prywatność</p>
           </div>
           <button
-            onClick={() => accept(false)}
+            onClick={() => accept("niezbedne")}
             className="p-2.5 rounded-lg hover:bg-[var(--color-bg-surface-2)] text-[var(--color-text-muted)] transition-colors"
             aria-label="Zamknij — tylko niezbędne cookies"
           >
@@ -149,6 +149,13 @@ export default function CookieConsent() {
                   </div>
                 </div>
               </div>
+
+              <button
+                onClick={() => accept("wybrane")}
+                className="w-full px-5 py-2.5 rounded-[var(--radius-button)] border border-[var(--color-brand-primary)] text-[var(--color-brand-primary)] text-sm font-medium hover:bg-[var(--color-bg-brand-subtle)] transition-colors"
+              >
+                Zapisz wybrane
+              </button>
             </div>
           )}
         </div>
@@ -156,13 +163,13 @@ export default function CookieConsent() {
         {/* Actions */}
         <div className="flex gap-3 px-5 pb-4 pt-1">
           <button
-            onClick={() => accept(false)}
+            onClick={() => accept("niezbedne")}
             className="flex-1 px-5 py-2.5 rounded-[var(--radius-button)] border border-[var(--color-border-default)] text-sm font-medium hover:bg-[var(--color-bg-surface-2)] transition-colors"
           >
             Tylko niezbędne
           </button>
           <button
-            onClick={() => accept(true)}
+            onClick={() => accept("wszystkie")}
             className="flex-1 px-5 py-2.5 rounded-[var(--radius-button)] bg-[var(--color-brand-primary)] text-white text-sm font-semibold hover:bg-[var(--color-brand-primary-hover)] transition-colors"
           >
             Akceptuję wszystkie

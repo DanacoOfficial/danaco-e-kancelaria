@@ -122,18 +122,19 @@ sys.exit(0 if ok else 1)' "$s" "$commit" "$([ "$1" = production ] && echo produk
   zlecenie "$1" /asystent '{"pytanie":"Jaki jest termin na wniesienie sprzeciwu od nakazu zapłaty w postępowaniu upominawczym? Jedno zdanie."}'
 }
 
-# Dowiązanie środowiska na wydanie, katalog pracy z zasadami biegu, restart instancji.
+# Dowiązanie środowiska na wydanie, katalog pracy z zasadami biegu, restart instancji. Zwraca 1 przy nieudanym
+# kroku po zmianie dowiązania (restart, katalog pracy), żeby wywołujący mógł wycofać produkcję (OPS-01);
+# bezczynność instancji i poprawność wydania sprawdza przed zmianą i przerywa skrypt.
 przelacz() {
   local srodowisko=$1 cel=$2
   [ -f "$cel/silnik/serwer.py" ] && [[ "$(dirname "$cel")" == "$REL" ]] || blad "$cel nie jest wydaniem $SKLADNIK"
   bezczynny "$srodowisko"
-  mkdir -p "$SRODOWISKA/$srodowisko"
-  ln -sfn "$cel" "$(link "$srodowisko").nowy"
-  mv -Tf "$(link "$srodowisko").nowy" "$(link "$srodowisko")"
-  sudo install -d -o "$UZYTKOWNIK" -g "$UZYTKOWNIK" -m 0750 "${PRACA[$srodowisko]}"
-  sudo install -o "$UZYTKOWNIK" -g "$UZYTKOWNIK" -m 0640 "$cel/konfiguracja/praca-CLAUDE.md" "${PRACA[$srodowisko]}/CLAUDE.md"
-  sudo systemctl restart "${JEDNOSTKA[$srodowisko]}"
+  mkdir -p "$SRODOWISKA/$srodowisko" || return 1
+  { ln -sfn "$cel" "$(link "$srodowisko").nowy" && mv -Tf "$(link "$srodowisko").nowy" "$(link "$srodowisko")"; } || return 1
+  sudo install -d -o "$UZYTKOWNIK" -g "$UZYTKOWNIK" -m 0750 "${PRACA[$srodowisko]}" || return 1
+  sudo install -o "$UZYTKOWNIK" -g "$UZYTKOWNIK" -m 0640 "$cel/konfiguracja/praca-CLAUDE.md" "${PRACA[$srodowisko]}/CLAUDE.md" || return 1
   echo "$srodowisko -> $(basename "$cel")"
+  sudo systemctl restart "${JEDNOSTKA[$srodowisko]}" || { echo "   restart ${JEDNOSTKA[$srodowisko]} nieudany"; return 1; }
 }
 
 pokaz_stan() {
@@ -185,7 +186,7 @@ case "$TRYB" in
     sudo install -d -o "$UZYTKOWNIK" -g "$UZYTKOWNIK" -m 0700 \
       "$DANE/przedsionek" "$DANE/przedsionek/wyniki" "$DANE/przedsionek/przebiegi" "$DANE/przedsionek/crs" \
       "$DANE/przedsionek/crs/sprawy" "$DANE/przedsionek/crs/akta"
-    przelacz przedsionek "$W"
+    przelacz przedsionek "$W" || blad "przełączenie przedsionka na $(basename "$W") nieudane" 5
     echo "== Kontrola przedsionka"
     if kontrola przedsionek; then
       printf 'przedsionek=zaliczona %s\n' "$(date -u +%FT%TZ)" > "$W/KONTROLA"
@@ -224,16 +225,24 @@ case "$TRYB" in
     WP=$(wydanie_srodowiska przedsionek)
     [ "$WP" != brak ] || blad "przedsionek nie ma wydania"
     grep -q '^przedsionek=zaliczona' "$REL/$WP/KONTROLA" 2>/dev/null || blad "$WP bez zaliczonej kontroli przedsionka"
+    # Ostatnia pełna analiza kontrolna tego wydania musi być zaliczona: sprawny czat nie dowodzi sprawnego toru analiz,
+    # a późniejsza porażka unieważnia wcześniejszy sukces (OPS-04). Świadome pominięcie (poprawka awaryjna):
+    # BEZ_ANALIZY_KONTROLNEJ=1, zapisywane w KONTROLA.
+    ANALIZA=$(grep '^analiza_kontrolna=' "$REL/$WP/KONTROLA" 2>/dev/null | tail -1 | cut -d' ' -f1 || true)
+    if [ "$ANALIZA" != analiza_kontrolna=zaliczona ]; then
+      [ "${BEZ_ANALIZY_KONTROLNEJ:-}" = 1 ] \
+        || blad "$WP bez zaliczonej ostatniej analizy kontrolnej (${ANALIZA:-brak}) — najpierw --analiza-kontrolna (BEZ_ANALIZY_KONTROLNEJ=1 pomija)"
+      printf 'analiza_kontrolna=pominieta %s\n' "$(date -u +%FT%TZ)" >> "$REL/$WP/KONTROLA"
+    fi
     [ "$(wydanie_srodowiska production)" = "$WP" ] && blad "produkcja już działa na $WP"
     POPRZEDNIE=$(wydanie_srodowiska production)
-    przelacz production "$REL/$WP"
+    # Wskaźnik poprzedniego wydania przed zmianą: nieudany restart nie może zostawić go nieustawionego (OPS-01).
     [ "$POPRZEDNIE" != brak ] && echo "$POPRZEDNIE" > "$REL/.poprzednie-produkcja"
     sudo rm -f "$PODLACZENIE"
-    echo "== Kontrola produkcji"
-    if ! kontrola production; then
-      [ "$POPRZEDNIE" = brak ] && blad "kontrola produkcji niezaliczona, brak wydania do wycofania" 5
-      echo "Kontrola produkcji niezaliczona — wycofanie do $POPRZEDNIE"
-      WYMUS=1 przelacz production "$REL/$POPRZEDNIE"
+    if ! { przelacz production "$REL/$WP" && echo "== Kontrola produkcji" && kontrola production; }; then
+      [ "$POPRZEDNIE" = brak ] && blad "przełączenie albo kontrola produkcji niezaliczone, brak wydania do wycofania" 5
+      echo "Przełączenie albo kontrola produkcji niezaliczone — wycofanie do $POPRZEDNIE"
+      WYMUS=1 przelacz production "$REL/$POPRZEDNIE" || echo "UWAGA: wycofanie do $POPRZEDNIE nie powiodło się — sprawdź ${JEDNOSTKA[production]}"
       kontrola production || true
       exit 5
     fi
@@ -244,7 +253,7 @@ case "$TRYB" in
   --wycofaj)
     P=$(cat "$REL/.poprzednie-produkcja" 2>/dev/null) || blad "brak $REL/.poprzednie-produkcja"
     OBECNE=$(wydanie_srodowiska production)
-    przelacz production "$REL/$P"
+    przelacz production "$REL/$P" || blad "wycofanie produkcji do $P nieudane (restart) — sprawdź ${JEDNOSTKA[production]}" 5
     echo "$OBECNE" > "$REL/.poprzednie-produkcja"
     kontrola production
     punkt_przywracania "wycofanie silnika do $P" ;;

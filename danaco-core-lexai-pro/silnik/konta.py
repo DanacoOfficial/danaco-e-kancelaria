@@ -158,6 +158,14 @@ def karencje_z_pliku(sciezka: str, teraz: float) -> dict:
     return karencje_ze_zdarzen(zdarzenia, teraz)
 
 
+class BrakMiejsca(RuntimeError):
+    """Brak slotu w terminie (powod "zajete") albo wszystkie konta na karencji (powod "karencja")."""
+
+    def __init__(self, powod: str):
+        super().__init__(powod)
+        self.powod = powod
+
+
 class Miejsce:
     """Zajęty slot konta; zwolnienie jest idempotentne i działa jako menedżer kontekstu."""
 
@@ -179,11 +187,13 @@ class Miejsce:
 
 
 class PulaSlotow:
-    """Sloty biegów na kontach. Zwykły bieg nigdy nie czeka: bierze najmniej obciążone konto bez karencji.
+    """Sloty biegów na kontach: twardy limit procesów CLI na koncie (audyt 08.10.2026, AI-05).
 
+    Zwykły bieg czeka na wolny slot najwyżej czekanie_s i bierze najmniej obciążone konto bez karencji.
     Bieg priorytetowy czeka na wolny slot i zajmuje naraz najwyżej wszystkie sloty kont dostępnych
     minus rezerwa dla zwykłych analiz (co najmniej jeden slot; rezerwa rośnie razem z liczbą biegów
-    zwykłych). Po czekanie_s bieg priorytetowy idzie mimo limitu, żeby błąd rozliczenia nie zatrzymał analizy."""
+    zwykłych). Brak slotu w terminie albo wszystkie konta na karencji kończą się wyjątkiem BrakMiejsca:
+    proces ponad limit konta ani bieg na koncie z karencją nie startują."""
 
     def __init__(self, glowne: list, rezerwa: list, sloty_na_konto: int, rezerwa_zwyklych: int,
                  na_karencji, zamek=None, zajete: dict = None, zegar=time.monotonic, obciazenie=None):
@@ -200,7 +210,7 @@ class PulaSlotow:
         # bierzemy konto najmniej zużyte. Sama kolejność ostatniego użycia ginęła przy restarcie
         # i wszystko szło na pierwsze konto z listy (07.10.2026).
         self._obciazenie = obciazenie or (lambda profil: 0.0)
-        self._priorytet = self._zwykle = self._czeka_priorytet = 0
+        self._priorytet = self._zwykle = self._czeka_priorytet = self._czeka_zwykly = 0
 
     def _dostepne(self) -> list:
         glowne = [p for p in self._glowne if not self._na_karencji(p)]
@@ -221,33 +231,30 @@ class PulaSlotow:
             return self._limit(self._dostepne())
 
     def zajmij(self, priorytet: bool = False, preferowane: str = "", czekanie_s: float = 900.0) -> Miejsce:
-        koniec = self._zegar() + czekanie_s
+        koniec = self._zegar() + max(0.0, czekanie_s)
         with self._warunek:
             if priorytet:
                 self._czeka_priorytet += 1
+            else:
+                self._czeka_zwykly += 1
             try:
                 while True:
                     dostepne = self._dostepne()
                     if not dostepne:
-                        # Wszystkie konta na karencji: bieg odbija się o odpowiedź CLI, nie czeka na slot.
-                        profil = self._wybierz(self._glowne or self._rezerwa_kont, preferowane)
-                        break
+                        raise BrakMiejsca("karencja")
                     wolne = [p for p in dostepne if self._zajete.get(p, 0) < self._sloty]
-                    if not priorytet:
-                        profil = self._wybierz(wolne or dostepne, preferowane)
-                        break
-                    if wolne and self._priorytet < self._limit(dostepne, self._zwykle):
+                    if wolne and (not priorytet or self._priorytet < self._limit(dostepne, self._zwykle)):
                         profil = self._wybierz(wolne, preferowane)
                         break
                     reszta = koniec - self._zegar()
                     if reszta <= 0:
-                        profil = self._wybierz(dostepne, preferowane)
-                        print("ekancelaria-silnik slot_przekroczone_czekanie konto=%s" % os.path.basename(profil), flush=True)
-                        break
+                        raise BrakMiejsca("zajete")
                     self._warunek.wait(min(reszta, 5.0))
             finally:
                 if priorytet:
                     self._czeka_priorytet -= 1
+                else:
+                    self._czeka_zwykly -= 1
             self._zajete[profil] = self._zajete.get(profil, 0) + 1
             self._ostatnio[profil] = next(self._numer)
             if priorytet:
@@ -278,4 +285,5 @@ class PulaSlotow:
                 "priorytet_w_toku": self._priorytet,
                 "zwykle_w_toku": self._zwykle,
                 "czeka_priorytet": self._czeka_priorytet,
+                "czeka_zwykly": self._czeka_zwykly,
             }

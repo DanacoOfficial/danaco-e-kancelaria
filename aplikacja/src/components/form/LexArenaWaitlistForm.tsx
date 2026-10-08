@@ -33,6 +33,10 @@ const CASE_TYPES = [
 
 type Status = "idle" | "submitting" | "success" | "error";
 
+export function zapisPotwierdzony(ok: boolean, dane: { received?: boolean } | null | undefined): boolean {
+  return ok && dane?.received === true;
+}
+
 export default function LexArenaWaitlistForm() {
   const [formData, setFormData] = useState({
     name: "",
@@ -86,9 +90,10 @@ export default function LexArenaWaitlistForm() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ...formData, interests, consent }),
       });
-      if (!res.ok) {
-        const data = await res.json().catch(() => ({}));
-        throw new Error(data.error || "Błąd wysyłania");
+      const data = (await res.json().catch(() => ({}))) as { received?: boolean; error?: string };
+      // Potwierdzenie i obietnica rabatu tylko po potwierdzonym zapisie na liście, nie po samym HTTP 200.
+      if (!zapisPotwierdzony(res.ok, data)) {
+        throw new Error(data.error || "Nie udało się zapisać na listę. Spróbuj ponownie.");
       }
       setStatus("success");
     } catch (err) {

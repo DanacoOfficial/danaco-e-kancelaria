@@ -28,6 +28,11 @@ import { citiesBySlug } from "@/data/cities";
 import { oczyscTekstPrzepisu } from "@/lib/tekst-przepisu";
 import { opisArtykulu, schematFaq, tytulArtykulu, zbudujTrescArtykulu } from "@/lib/przepisy-tresc";
 import { breadcrumbSchema, jsonLdString } from "@/lib/schema";
+import { BASE_PLANS } from "@/data/plans";
+
+// Cena i pakiet z pismem z katalogu oferty: przy „od 149 zł” nie obiecujemy zakresu droższych pakietów (UI05).
+const CENA_ANALIZY = Math.min(...BASE_PLANS.map((p) => p.price));
+const PAKIET_PISMA = BASE_PLANS.find((p) => p.id === "pro") ?? BASE_PLANS[BASE_PLANS.length - 1];
 
 // ISR jak strona aktu: Googlebot dostaje stronę z pamięci, a nie zależy przy każdej
 // wizycie od mostu. Orzecznictwo, pytania i skutki czytamy z plików w repozytorium
@@ -221,10 +226,11 @@ export default async function StronaArtykulu({ params }: { params: Promise<{ akt
           <div className="mt-10 rounded-2xl bg-[var(--color-surface)] border border-[var(--color-border)] p-6">
             <p className="font-medium mb-1">Masz sprawę na tle art. {czytelny} {w.nazwaDopelniacz}?</p>
             <p className="text-sm text-[var(--color-text-muted)] mb-4">
-              Analiza dokumentu z podstawą prawną i orzecznictwem — gotowe pismo procesowe w 15 minut.
+              Analiza sytuacji z podstawą prawną — od {CENA_ANALIZY} zł. Gotowe pismo procesowe — w pakiecie
+              „{PAKIET_PISMA.name}” od {PAKIET_PISMA.price} zł.
             </p>
             <Link href="/zgloszenie" className="inline-block rounded-xl bg-[var(--color-brand-primary)] text-white px-6 py-3 font-medium">
-              Zamów analizę — od 149 zł
+              Zamów analizę — od {CENA_ANALIZY} zł
             </Link>
           </div>
           {kontekst.tematy.length > 0 && (

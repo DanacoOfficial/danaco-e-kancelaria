@@ -16,7 +16,7 @@ import {
 import { przyjmijKonsultacje, PAKIET_KONSULTACJI } from "./zamowienia";
 import {
   obsluzPlatnoscProduktu, obsluzSesjeProduktu, obsluzZdarzenieAbonamentu, platnoscNieudanaProduktu,
-  sesjaProduktuWygasla, subskrypcjaDoAnulowania,
+  sesjaProduktuWygasla, subskrypcjaDoAnulowania, zapiszNadmiarowa, ZNACZNIK_NIEUDANEJ_SESJI,
 } from "./produkty";
 import { zapiszZdarzenie, blad as bladDziennika } from "../lib/dziennik";
 import { sqlLicznikOplaconych } from "../lib/platnosc";
@@ -182,7 +182,7 @@ const OBSLUGIWANE = new Set([
   "checkout.session.completed", "checkout.session.async_payment_succeeded", "checkout.session.async_payment_failed",
   "checkout.session.expired", "charge.refunded", "charge.dispute.created", "charge.dispute.closed",
   "invoice.paid", "invoice.payment_failed", "customer.subscription.updated", "customer.subscription.deleted",
-  "ekancelaria.kwota_niezgodna",
+  "ekancelaria.kwota_niezgodna", "ekancelaria.anulowanie_wstrzymane",
 ]);
 
 async function obsluzZdarzenie(
@@ -217,16 +217,24 @@ async function obsluzZdarzenie(
       break;
     }
     case "charge.refunded": {
-      sprawaId = (await obsluzZwrot(obiekt, env)) ?? (await obsluzPlatnoscProduktu(typ, obiekt, env));
+      // Analiza VIP ma płatność zapisaną i w sprawie, i w zamówieniu produktu: zwrot rozlicza oba rekordy (PŁ-07).
+      const sprawaZwrotu = await obsluzZwrot(obiekt, env);
+      const zamowienieZwrotu = !sprawaZwrotu || await sprawaZZamowienia(env, sprawaZwrotu)
+        ? await obsluzPlatnoscProduktu(typ, obiekt, env) : null;
+      sprawaId = sprawaZwrotu ?? zamowienieZwrotu;
       const anuluj = await subskrypcjaDoAnulowania(obiekt, env);
       odpowiedz = json({ ok: true, ...(anuluj ? { anulujSubskrypcje: anuluj } : {}) });
       break;
     }
     case "charge.dispute.created":
-    case "charge.dispute.closed":
-      sprawaId = (await obsluzSpor(typ, obiekt, env)) ?? (await obsluzPlatnoscProduktu(typ, obiekt, env));
+    case "charge.dispute.closed": {
+      const sprawaSporu = await obsluzSpor(typ, obiekt, env);
+      const zamowienieSporu = !sprawaSporu || await sprawaZZamowienia(env, sprawaSporu)
+        ? await obsluzPlatnoscProduktu(typ, obiekt, env) : null;
+      sprawaId = sprawaSporu ?? zamowienieSporu;
       odpowiedz = json({ ok: true });
       break;
+    }
     case "invoice.paid":
     case "invoice.payment_failed":
     case "customer.subscription.updated":
@@ -240,6 +248,24 @@ async function obsluzZdarzenie(
       await alertOperatora(env, "Kwota płatności niezgodna z cennikiem — analiza nie ruszyła", obiekt);
       odpowiedz = json({ ok: true });
       break;
+    case "ekancelaria.anulowanie_wstrzymane": {
+      // Witryna nie anulowała subskrypcji po zwrocie bez jednoznacznego powiązania płatności z subskrypcją
+      // (PŁ-06). Stan abonamentu w bazie zostaje bez zmian; obsługa sprawdza zwrot w Stripe ręcznie.
+      const subskrypcja = tekst(obiekt.subskrypcja);
+      const ab = subskrypcja
+        ? await env.DB.prepare("SELECT id, status, email FROM abonamenty WHERE stripe_subscription_id = ?")
+          .bind(subskrypcja).first<{ id: string; status: string; email: string }>()
+        : null;
+      sprawaId = ab?.id ?? subskrypcja;
+      await zapiszZdarzenie(env, "platnosc.anulowanie_wstrzymane", { sprawa: ab?.id ?? null, kod: ab?.status ?? "brak_abonamentu" }, "warn");
+      await alertOperatora(env, "Zwrot bez powiązania z subskrypcją — anulowanie w Stripe wstrzymane", {
+        subskrypcja: subskrypcja ?? "", obciazenie: tekst(obiekt.obciazenie) ?? "", zdarzenie: tekst(obiekt.zdarzenie) ?? "",
+        abonament: ab?.id ?? "", stan_abonamentu_w_bazie: ab?.status ?? "brak", klient: ab?.email ?? "",
+        uwaga: "Subskrypcja w Stripe działa dalej. Jeśli stan w bazie to „zakonczony”, a zwrot nie dotyczył abonamentu, przywróć abonament ręcznie.",
+      });
+      odpowiedz = json({ ok: true });
+      break;
+    }
     default:
       return { odpowiedz: json({ ok: true, obsluzone: false }), sprawaId: null };
   }
@@ -295,6 +321,10 @@ async function obsluzSesje(
   // Płatność z opóźnionym rozliczeniem: sesja zostaje przypięta do sprawy, analiza
   // rusza dopiero po checkout.session.async_payment_succeeded.
   if (sesja.payment_status !== "paid") {
+    // async_payment_failed tej sesji dotarło wcześniej: sprawa nie wraca do stanu oczekiwania (PŁ-03).
+    const nieudana = await env.DB.prepare("SELECT 1 AS jest FROM stripe_zdarzenia WHERE id = ?")
+      .bind(ZNACZNIK_NIEUDANEJ_SESJI + sesja.id).first();
+    if (nieudana) return { odpowiedz: json({ ok: true, pominiete: true, powod: "platnosc_nieudana" }), sprawaId: caseId };
     await env.DB.prepare(
       `UPDATE cases SET stripe_session_id = ?, stripe_payment_intent = ?, platnosc = 'oczekuje',
               platnosc_at = ?, updated_at = ?
@@ -320,6 +350,8 @@ async function obsluzSesje(
       .bind(caseId)
       .first<{ stripe_session_id: string | null; status: string }>();
     if (zapisana?.stripe_session_id !== sesja.id) {
+      // Płatność nadmiarowa trafia do osobnego rejestru: jej zwrot nie może zmienić płatności finansującej (PŁ-09).
+      if (zapisana) await zapiszNadmiarowa(env, "sprawa", caseId, sesja);
       await zapiszZdarzenie(env, "platnosc.pominieta", { sprawa: caseId, plan: planId, kod: zapisana?.status ?? "brak_sprawy" }, "warn");
       await alertOperatora(env, "Płatność bez analizy — sprawa nieznana albo już opłacona (zwrot?)", {
         sprawa: caseId,
@@ -450,10 +482,16 @@ async function wyslijPoZakupie(env: Env, d: {
 async function platnoscNieudana(sesja: SesjaCheckout, env: Env): Promise<string | null> {
   const caseId = sesja.metadata?.caseId ?? null;
   if (!caseId) return null;
-  await env.DB.prepare(
-    `UPDATE cases SET platnosc = 'nieudana', platnosc_at = ?, updated_at = ?
-     WHERE id = ? AND stripe_session_id = ? AND status = 'pending'`
-  ).bind(Date.now(), Date.now(), caseId, sesja.id).run();
+  // Nieudana płatność odroczona zwalnia przypięcie sesji: klient może opłacić sprawę nową sesją (PŁ-03).
+  // Znacznik sesji blokuje spóźnione completed tej samej sesji.
+  await env.DB.batch([
+    env.DB.prepare(
+      `UPDATE cases SET platnosc = 'nieudana', stripe_session_id = NULL, platnosc_at = ?, updated_at = ?
+       WHERE id = ? AND stripe_session_id = ? AND status = 'pending'`
+    ).bind(Date.now(), Date.now(), caseId, sesja.id),
+    env.DB.prepare("INSERT OR IGNORE INTO stripe_zdarzenia (id, typ, sprawa_id, created_at) VALUES (?, ?, ?, ?)")
+      .bind(ZNACZNIK_NIEUDANEJ_SESJI + sesja.id, "znacznik.sesja_nieudana", caseId, Date.now()),
+  ]);
   await zapiszZdarzenie(env, "platnosc.nieudana", { sprawa: caseId, plan: sesja.metadata?.planId ?? null }, "warn");
   return caseId;
 }
@@ -462,18 +500,42 @@ async function sprawaPlatnosci(
   env: Env,
   metadane: unknown,
   paymentIntent: string | null,
-): Promise<{ id: string; status: string; email: string } | null> {
+): Promise<{ id: string; status: string; email: string; stripe_payment_intent: string | null } | null> {
+  type Wiersz = { id: string; status: string; email: string; stripe_payment_intent: string | null };
   const caseId = tekst((metadane as Record<string, unknown> | null)?.caseId);
   if (caseId) {
-    const w = await env.DB.prepare("SELECT id, status, email FROM cases WHERE id = ?")
-      .bind(caseId).first<{ id: string; status: string; email: string }>();
+    const w = await env.DB.prepare("SELECT id, status, email, stripe_payment_intent FROM cases WHERE id = ?")
+      .bind(caseId).first<Wiersz>();
     if (w) return w;
   }
   if (paymentIntent) {
-    return await env.DB.prepare("SELECT id, status, email FROM cases WHERE stripe_payment_intent = ?")
-      .bind(paymentIntent).first<{ id: string; status: string; email: string }>();
+    return await env.DB.prepare("SELECT id, status, email, stripe_payment_intent FROM cases WHERE stripe_payment_intent = ?")
+      .bind(paymentIntent).first<Wiersz>();
   }
   return null;
+}
+
+/** Czy sprawa należy do zamówienia produktu (analiza VIP): wtedy zwrot i spór rozliczają też zamówienie. */
+async function sprawaZZamowienia(env: Env, caseId: string): Promise<boolean> {
+  return !!(await env.DB.prepare("SELECT 1 AS jest FROM zamowienia_produktow WHERE case_id = ?").bind(caseId).first());
+}
+
+/**
+ * Zwrot albo spór płatności, która nie finansuje sprawy (druga opłacona sesja, ręczna płatność ze wskazaniem
+ * sprawy w metadanych): rozliczenie w rejestrze nadmiarowych, sprawa bez zmian (PŁ-09). Zwraca true, gdy tak było.
+ */
+async function platnoscObcaSprawie(
+  env: Env, sprawa: { id: string; stripe_payment_intent: string | null }, pi: string | null, stan: string, obiekt: Obiekt, typ: string,
+): Promise<boolean> {
+  if (!pi || !sprawa.stripe_payment_intent || pi === sprawa.stripe_payment_intent) return false;
+  await env.DB.prepare("UPDATE platnosci_nadmiarowe SET stan = ?, updated_at = ? WHERE payment_intent = ?")
+    .bind(stan, Date.now(), pi).run();
+  await zapiszZdarzenie(env, "platnosc.nadmiarowa", { sprawa: sprawa.id, kod: stan }, "warn");
+  await alertOperatora(env, `${typ === "charge.refunded" ? "Zwrot" : "Spór"} płatności, która nie finansuje sprawy — płatność sprawy bez zmian`, {
+    sprawa: sprawa.id, payment_intent_zdarzenia: pi, payment_intent_sprawy: sprawa.stripe_payment_intent,
+    charge: obiekt.id ?? "", kwota_gr: obiekt.amount ?? "", zwrocono_gr: obiekt.amount_refunded ?? "",
+  });
+  return true;
 }
 
 async function obsluzZwrot(charge: Obiekt, env: Env): Promise<string | null> {
@@ -483,10 +545,14 @@ async function obsluzZwrot(charge: Obiekt, env: Env): Promise<string | null> {
   const zwrocono = Number(charge.amount_refunded ?? 0);
   const pelny = charge.refunded === true || (kwota > 0 && zwrocono >= kwota);
   const now = Date.now();
+  if (await platnoscObcaSprawie(env, sprawa, tekst(charge.payment_intent), pelny ? "zwrocona" : "zwrocona_czesciowo", charge, "charge.refunded")) {
+    return sprawa.id;
+  }
   // Każde zdarzenie zwrotu (także drugi zwrot częściowy z tym samym stanem) daje wpis i alert;
-  // powtórną dostawę tego samego zdarzenia zatrzymuje przejęcie w handleWebhook.
+  // powtórną dostawę tego samego zdarzenia zatrzymuje przejęcie w handleWebhook. Stan zwrotu jest
+  // monotoniczny: spóźnione zdarzenie częściowego zwrotu nie cofa pełnego (PŁ-08).
   await env.DB.prepare(
-    `UPDATE cases SET platnosc = ?, platnosc_at = ?, updated_at = ?,
+    `UPDATE cases SET platnosc = CASE WHEN platnosc = 'zwrocona' THEN 'zwrocona' ELSE ? END, platnosc_at = ?, updated_at = ?,
             status = CASE WHEN ? = 1 AND status IN ('pending', 'paid') THEN 'refunded' ELSE status END
      WHERE id = ?`
   ).bind(pelny ? "zwrocona" : "zwrocona_czesciowo", now, now, pelny ? 1 : 0, sprawa.id).run();
@@ -514,6 +580,7 @@ async function obsluzSpor(typ: string, spor: Obiekt, env: Env): Promise<string |
     ? "spor"
     : spor.status === "won" ? "spor_wygrany" : spor.status === "lost" ? "spor_przegrany" : "spor";
   const now = Date.now();
+  if (await platnoscObcaSprawie(env, sprawa, tekst(spor.payment_intent), stan, spor, typ)) return sprawa.id;
   await env.DB.prepare("UPDATE cases SET platnosc = ?, platnosc_at = ?, updated_at = ? WHERE id = ?")
     .bind(stan, now, now, sprawa.id).run();
   await zapiszZdarzenie(env, "platnosc.spor", { sprawa: sprawa.id, kod: stan, powod: tekst(spor.reason), kwota_gr: Number(spor.amount ?? 0) }, "warn");

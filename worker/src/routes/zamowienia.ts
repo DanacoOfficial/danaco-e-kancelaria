@@ -8,6 +8,9 @@ import {
 import {
   templateKonsultacjaKlient, templateKonsultacjaOperator, templateKonsultacjaTermin,
 } from "../lib/email-templates";
+import { SQL_OPLACONA } from "../lib/platnosc";
+import { zapiszZdarzenie } from "../lib/dziennik";
+import { DOMENA_USUNIETYCH } from "../lib/konto";
 
 /**
  * Zamówienia spoza kreatora (od 07.10.2026): „Rozbudowa analizy” i dodatek dokupiony
@@ -82,9 +85,10 @@ export async function pakietBazowy(env: Env, sprawa: Sprawa): Promise<{ plan: st
     const plan = biezaca.plan || "basic";
     if (czyPakiet(plan)) {
       lista(biezaca.addons).forEach((d) => dodatki.add(d));
+      // Dodatek liczy się jako kupiony dopiero po rozliczonej płatności: sama przypięta sesja Stripe
+      // (oczekująca, nieudana, zwrócona) nie daje uprawnienia (PŁ-10).
       const dokupione = await env.DB.prepare(
-        `SELECT plan FROM cases WHERE parent_case_id = ? AND plan IN ('lex-boost', 'lex-boost-plus')
-           AND stripe_session_id IS NOT NULL AND stripe_session_id != ''`,
+        `SELECT plan FROM cases WHERE parent_case_id = ? AND plan IN ('lex-boost', 'lex-boost-plus') AND ${SQL_OPLACONA}`,
       ).bind(biezaca.id).all<{ plan: string }>();
       (dokupione.results ?? []).forEach((w) => dodatki.add(w.plan));
       return { plan, dodatki: [...dodatki] };
@@ -181,23 +185,56 @@ function adresOperatora(env: Env): string {
   return (env.ALERT_EMAIL || "support@e-kancelaria.app").trim();
 }
 
-/** Po opłaceniu konsultacji: wpis w D1, powiadomienie operatora i klienta (link do umówienia terminu). */
+/**
+ * Po opłaceniu konsultacji: wpis w D1, powiadomienie operatora i klienta (link do umówienia terminu).
+ * Wpis jest idempotentny, a wiadomości wychodzą, dopóki powiadomiono_at jest puste — przerwana realizacja
+ * wraca w cronie (odtworzKonsultacje, API-05).
+ */
 export async function przyjmijKonsultacje(env: Env, caseId: string): Promise<void> {
   const sprawa = await wczytaj(env, caseId);
   if (!sprawa) return;
   const now = Date.now();
-  const nowa = await env.DB.prepare(
+  await env.DB.prepare(
     `INSERT INTO konsultacje (case_id, email, status, dostep_do, odpowiedz_do, created_at, updated_at)
      VALUES (?, ?, 'oczekuje_na_potwierdzenie', ?, ?, ?, ?) ON CONFLICT(case_id) DO NOTHING`,
   ).bind(caseId, sprawa.email, now + DOSTEP_EKSPERTA_MS, now + ODPOWIEDZ_EKSPERTA_MS, now, now).run();
-  if ((nowa.meta?.changes ?? 0) === 0) return;
+  const k = await env.DB.prepare("SELECT powiadomiono_at FROM konsultacje WHERE case_id = ?")
+    .bind(caseId).first<{ powiadomiono_at: number | null }>();
+  if (!k || k.powiadomiono_at) return;
   const link = `${FRONTEND}/konsultacja/termin/${caseId}?token=${encodeURIComponent(sprawa.access_token ?? "")}`;
   const klient = templateKonsultacjaKlient(sprawa.email, link);
-  await wyslijPoczte(env, "konsultacja-klient", { to: sprawa.email, subject: klient.subject, html: klient.html });
+  const doKlienta = await wyslijPoczte(env, "konsultacja-klient", { to: sprawa.email, subject: klient.subject, html: klient.html });
   const operator = templateKonsultacjaOperator({
     sprawa: caseId, email: sprawa.email, kategoria: sprawa.category, zdarzenie: "Opłacona konsultacja ekspercka — potwierdź dostępność eksperta w ciągu 2 godzin",
   });
-  await wyslijPoczte(env, "konsultacja-operator", { to: adresOperatora(env), subject: operator.subject, html: operator.html, replyTo: sprawa.email });
+  const doObslugi = await wyslijPoczte(env, "konsultacja-operator", { to: adresOperatora(env), subject: operator.subject, html: operator.html, replyTo: sprawa.email });
+  if (doKlienta.ok && doObslugi.ok) {
+    await env.DB.prepare("UPDATE konsultacje SET powiadomiono_at = ? WHERE case_id = ? AND powiadomiono_at IS NULL")
+      .bind(Date.now(), caseId).run();
+  }
+}
+
+/**
+ * Cron co 15 min (API-05): opłacona konsultacja, której realizacja przerwała się po zapisie płatności —
+ * bez wpisu w konsultacje albo bez wysłanych powiadomień — dostaje je ponownie.
+ */
+export async function odtworzKonsultacje(env: Env): Promise<number> {
+  const prog = Date.now() - 15 * 60 * 1000;
+  const sprawy = await env.DB.prepare(
+    `SELECT c.id FROM cases c
+     WHERE c.plan = ? AND c.status IN ('paid', 'analyzing', 'completed', 'error') AND COALESCE(c.platnosc_at, c.created_at) < ?
+       AND ${SQL_OPLACONA.replace(/\b(stripe_session_id|platnosc)\b/g, "c.$1")}
+       AND c.email NOT LIKE ?
+       AND NOT EXISTS (SELECT 1 FROM konsultacje k WHERE k.case_id = c.id AND k.powiadomiono_at IS NOT NULL)
+     ORDER BY c.created_at LIMIT 5`,
+  ).bind(PAKIET_KONSULTACJI, prog, `%${DOMENA_USUNIETYCH}`).all<{ id: string }>();
+  let odtworzone = 0;
+  for (const { id } of sprawy.results ?? []) {
+    await zapiszZdarzenie(env, "konsultacja.odtworzona", { sprawa: id }, "warn");
+    await przyjmijKonsultacje(env, id);
+    odtworzone++;
+  }
+  return odtworzone;
 }
 
 /** GET /konsultacje/:id?token= — stan konsultacji dla strony umawiania terminu. */
@@ -272,15 +309,27 @@ export async function handleDecyzjaKonsultacji(id: string, request: Request, env
   const k = await env.DB.prepare("SELECT email, forma FROM konsultacje WHERE case_id = ?").bind(id).first<{ email: string; forma: string | null }>();
   if (!k) return json({ ok: false, kod: "brak_konsultacji" }, 404);
   const now = Date.now();
+  // Potwierdzenie dostępności eksperta jest osobnym znacznikiem: klient może zaproponować termin wcześniej,
+  // a przypomnienie o braku potwierdzenia nadal działa (API-08).
   if (body.akcja === "potwierdz") {
-    await env.DB.prepare("UPDATE konsultacje SET status = CASE WHEN status = 'oczekuje_na_potwierdzenie' THEN 'potwierdzona' ELSE status END, updated_at = ? WHERE case_id = ?").bind(now, id).run();
+    await env.DB.prepare(
+      `UPDATE konsultacje SET status = CASE WHEN status = 'oczekuje_na_potwierdzenie' THEN 'potwierdzona' ELSE status END,
+              potwierdzono_at = COALESCE(potwierdzono_at, ?), updated_at = ? WHERE case_id = ? AND status != 'zakonczona'`,
+    ).bind(now, now, id).run();
     return json({ ok: true });
   }
   if (body.akcja === "ustal_termin") {
-    if (!body.termin || Number.isNaN(Date.parse(body.termin))) return json({ ok: false, kod: "zly_termin" }, 400);
+    // Termin tylko przyszły i tylko dla konsultacji niezakończonej: spóźnione albo powtórzone polecenie operatora
+    // nie otwiera zakończonej konsultacji ani nie wysyła klientowi terminu z przeszłości (API-09).
+    if (!body.termin || Number.isNaN(Date.parse(body.termin)) || Date.parse(body.termin) <= now) {
+      return json({ ok: false, kod: "zly_termin" }, 400);
+    }
     const forma = FORMY.includes(body.forma as typeof FORMY[number]) ? body.forma as string : (k.forma || "pisemna");
-    await env.DB.prepare("UPDATE konsultacje SET status = 'termin_ustalony', termin = ?, forma = ?, updated_at = ? WHERE case_id = ?")
-      .bind(body.termin, forma, now, id).run();
+    const zmiana = await env.DB.prepare(
+      `UPDATE konsultacje SET status = 'termin_ustalony', termin = ?, forma = ?, potwierdzono_at = COALESCE(potwierdzono_at, ?),
+              updated_at = ? WHERE case_id = ? AND status != 'zakonczona'`,
+    ).bind(body.termin, forma, now, now, id).run();
+    if (!zmiana.meta?.changes) return json({ ok: false, kod: "konsultacja_zakonczona" }, 409);
     const tpl = templateKonsultacjaTermin(k.email, body.termin, forma, String(body.uwagi || "").slice(0, 1000));
     await wyslijPoczte(env, "konsultacja-termin", { to: k.email, subject: tpl.subject, html: tpl.html, replyTo: adresOperatora(env) });
     return json({ ok: true });
@@ -296,15 +345,16 @@ export async function handleDecyzjaKonsultacji(id: string, request: Request, env
 export async function przypomnijKonsultacje(env: Env): Promise<void> {
   const zalegle = await env.DB.prepare(
     `SELECT case_id, email FROM konsultacje
-     WHERE status = 'oczekuje_na_potwierdzenie' AND przypomniano IS NULL AND created_at < ? LIMIT 10`,
+     WHERE potwierdzono_at IS NULL AND status != 'zakonczona' AND przypomniano IS NULL AND created_at < ? LIMIT 10`,
   ).bind(Date.now() - POTWIERDZENIE_EKSPERTA_MS).all<{ case_id: string; email: string }>();
   for (const k of zalegle.results ?? []) {
     const tpl = templateKonsultacjaOperator({
       sprawa: k.case_id, email: k.email, kategoria: "",
       zdarzenie: "PRZYPOMNIENIE: minęły 2 godziny od opłacenia konsultacji, a dostępność eksperta nie jest potwierdzona",
     });
-    await wyslijPoczte(env, "konsultacja-przypomnienie", { to: adresOperatora(env), subject: tpl.subject, html: tpl.html });
-    await env.DB.prepare("UPDATE konsultacje SET przypomniano = ? WHERE case_id = ?").bind(Date.now(), k.case_id).run();
+    const wynik = await wyslijPoczte(env, "konsultacja-przypomnienie", { to: adresOperatora(env), subject: tpl.subject, html: tpl.html });
+    // Znacznik tylko po wysłanym przypomnieniu: nieudana wysyłka wraca w kolejnym przebiegu (API-06).
+    if (wynik.ok) await env.DB.prepare("UPDATE konsultacje SET przypomniano = ? WHERE case_id = ?").bind(Date.now(), k.case_id).run();
   }
 }
 

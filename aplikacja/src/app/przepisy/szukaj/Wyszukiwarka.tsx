@@ -6,7 +6,7 @@ import Rozmowa from "./Rozmowa";
 import LiniaOrzeczniczaSekcja, { Powolania } from "./LiniaOrzecznicza";
 import Zastrzezenie from "./Zastrzezenie";
 import {
-  Search, Loader2, X, BookOpen, Scale, MessageSquareQuote,
+  Search, Loader2, BookOpen, Scale, MessageSquareQuote,
   GitBranch, ArrowRight, Wand2, ChevronRight, ChevronUp, ChevronDown,
 } from "lucide-react";
 import type {
@@ -521,7 +521,6 @@ function Odznaka({ tekst, mocna }: { tekst: string; mocna?: boolean }) {
 }
 
 export default function Wyszukiwarka({ zapytaniePoczatkowe }: { zapytaniePoczatkowe: string }) {
-  const [fraza, setFraza] = useState(zapytaniePoczatkowe);
   const [wysylane, setWysylane] = useState(zapytaniePoczatkowe);
   const [wynik, setWynik] = useState<WynikSzukania | null>(null);
   const [ladowanie, setLadowanie] = useState(() => zapytaniePoczatkowe.trim().length >= 3);
@@ -547,7 +546,9 @@ export default function Wyszukiwarka({ zapytaniePoczatkowe }: { zapytaniePoczatk
     }
   }
 
-  const zapytajAsystenta = useCallback(async (zrodlo: WynikSzukania | null) => {
+  // Omówienie należy do biegu, w którym je zamówiono: odpowiedź dla poprzedniej frazy, która przyjdzie
+  // po nowym wyszukiwaniu, nie może zastąpić omówienia bieżących wyników.
+  const zapytajAsystenta = useCallback(async (zrodlo: WynikSzukania | null, bieg: number = biegRef.current) => {
     const wynik = zrodlo;
     if (!wynik) return;
     setAsystentLad(true);
@@ -567,12 +568,13 @@ export default function Wyszukiwarka({ zapytaniePoczatkowe }: { zapytaniePoczatk
         body: JSON.stringify({ zapytanie: wynik.fraza, trafienia }),
       });
       const d = (await res.json().catch(() => ({}))) as { ok?: boolean; odpowiedz?: string; error?: string };
+      if (bieg !== biegRef.current) return;
       if (!d.ok || !d.odpowiedz) setAsystentBlad(d.error || "Asystent nie odpowiedział.");
       else setAsystent(d.odpowiedz);
     } catch {
-      setAsystentBlad("Brak połączenia z asystentem.");
+      if (bieg === biegRef.current) setAsystentBlad("Brak połączenia z asystentem.");
     } finally {
-      setAsystentLad(false);
+      if (bieg === biegRef.current) setAsystentLad(false);
     }
   }, []);
 
@@ -597,7 +599,7 @@ export default function Wyszukiwarka({ zapytaniePoczatkowe }: { zapytaniePoczatk
         const razemTrafien =
           d.wynik.przepisy.length + d.wynik.orzecznictwo.length +
           d.wynik.komentarze.length + d.wynik.linie.length;
-        if (razemTrafien > 0) void zapytajAsystenta(d.wynik);
+        if (razemTrafien > 0) void zapytajAsystenta(d.wynik, bieg);
       }
     } catch {
       if (bieg === biegRef.current) {
@@ -609,20 +611,6 @@ export default function Wyszukiwarka({ zapytaniePoczatkowe }: { zapytaniePoczatk
     }
   }, [zapytajAsystenta]);
 
-  const szukaj = useCallback(async (q: string, zakladkaPo: Zakladka = "wszystko") => {
-    const czyste = q.trim();
-    if (czyste.length < 3) {
-      setBlad("Wpisz co najmniej trzy znaki.");
-      setWynik(null);
-      return;
-    }
-    const bieg = ++biegRef.current;
-    setLadowanie(true);
-    setBlad("");
-    setAsystent(""); setAsystentBlad("");
-    await pobierzWyniki(czyste, bieg, zakladkaPo);
-  }, [pobierzWyniki]);
-
   // Zapytanie żyje w adresie — wynik da się wysłać komuś odsyłaczem,
   // a przyciski wstecz i dalej działają jak wszędzie indziej.
   // Stan „ładuję” dla frazy z adresu ustawia render, efekt tylko pobiera.
@@ -632,42 +620,41 @@ export default function Wyszukiwarka({ zapytaniePoczatkowe }: { zapytaniePoczatk
     else poleRef.current?.focus();
   }, [zapytaniePoczatkowe, pobierzWyniki]);
 
-  // Kazde nowe zapytanie zaklada wpis w historii (`pushState`), wiec „wstecz"
-  // wraca do poprzedniego zapytania zamiast wyrzucac z wyszukiwarki. Tu odbieramy
-  // ten powrot i odtwarzamy wynik dla adresu, na ktory przegladarka wrocila.
-  useEffect(() => {
-    function powrot() {
-      const q = new URLSearchParams(window.location.search).get("q") || "";
-      setWysylane(q);
-      setZarodek(q);
-      if (q.trim().length < 3) { setWynik(null); setBlad(""); }
-    }
-    window.addEventListener("popstate", powrot);
-    return () => window.removeEventListener("popstate", powrot);
-  }, [szukaj]);
-
   const zapiszAdres = useCallback((q: string) => {
     const adres = q ? `/przepisy/szukaj?q=${encodeURIComponent(q)}` : "/przepisy/szukaj";
     if (window.location.pathname + window.location.search === adres) return;
     window.history.pushState({ q }, "", adres);
   }, []);
 
-  function wyslij(e: React.FormEvent) {
-    e.preventDefault();
-    const q = fraza.trim();
+  // Nowa fraza w oknie rozmowy unieważnia bieżący bieg: spóźniona odpowiedź wyszukiwania albo omówienie
+  // poprzedniej frazy nie trafi już na ekran, a stare omówienie znika od razu.
+  const nowaFraza = useCallback((q: string, zapisz = true) => {
+    biegRef.current += 1;
+    setAsystent(""); setAsystentBlad(""); setAsystentLad(false); setLadowanie(false);
     setWysylane(q);
-    zapiszAdres(q);
-    void szukaj(q);
-  }
+    if (zapisz) zapiszAdres(q);
+    setZarodek(q);
+  }, [zapiszAdres]);
+
+  // Kazde nowe zapytanie zaklada wpis w historii (`pushState`), wiec „wstecz"
+  // wraca do poprzedniego zapytania zamiast wyrzucac z wyszukiwarki. Tu odbieramy
+  // ten powrot i odtwarzamy wynik dla adresu, na ktory przegladarka wrocila.
+  useEffect(() => {
+    function powrot() {
+      const q = new URLSearchParams(window.location.search).get("q") || "";
+      nowaFraza(q, false);
+      if (q.trim().length < 3) { setWynik(null); setBlad(""); }
+    }
+    window.addEventListener("popstate", powrot);
+    return () => window.removeEventListener("popstate", powrot);
+  }, [nowaFraza]);
 
   /** Orzeczenia do wskazanego przepisu — nowe zapytanie po wzorze cytowania. */
   const szukajOrzeczenDoPrzepisu = useCallback((p: PrzepisNaKarcie) => {
     const q = (p.cytat || p.oznaczenie || `art. ${p.numer} ${p.akt_skrot}`).trim();
-    setWysylane(q);
-    zapiszAdres(q);
     setZakladka("orzecznictwo");
-    setZarodek(q);
-  }, [zapiszAdres]);
+    nowaFraza(q);
+  }, [nowaFraza]);
 
   const liczby = useMemo(() => ({
     przepisy: wynik?.przepisy.length ?? 0,
@@ -710,9 +697,7 @@ export default function Wyszukiwarka({ zapytaniePoczatkowe }: { zapytaniePoczatk
               <button
                 key={p}
                 onClick={() => {
-                  setWysylane(p);
-                  zapiszAdres(p);
-                  setZarodek(p);
+                  nowaFraza(p);
                 }}
                 className="px-3 py-1.5 rounded-full border border-[var(--color-border-subtle)] text-sm text-[var(--color-text-secondary)] hover:border-[var(--color-brand-primary)] hover:text-[var(--color-brand-primary)] transition-colors"
               >
@@ -809,10 +794,8 @@ export default function Wyszukiwarka({ zapytaniePoczatkowe }: { zapytaniePoczatk
               fraza={wynik.fraza}
               kolejnosc={-1}
               onOtworz={(sygnatura) => {
-                setWysylane(sygnatura);
-                zapiszAdres(sygnatura);
                 setZakladka("orzecznictwo");
-                setZarodek(sygnatura);
+                nowaFraza(sygnatura);
               }}
             />
             {pokaz("przepisy") && (
@@ -975,10 +958,8 @@ export default function Wyszukiwarka({ zapytaniePoczatkowe }: { zapytaniePoczatk
                           sygnatura={o.sygnatura}
                           fraza={wynik.fraza}
                           onOtworz={(sygnatura) => {
-                            setWysylane(sygnatura);
-                            zapiszAdres(sygnatura);
                             setZakladka("orzecznictwo");
-                            setZarodek(sygnatura);
+                            nowaFraza(sygnatura);
                           }}
                         />
                         {nazwaDziedziny(o.dziedzina) && (
@@ -1019,7 +1000,8 @@ export default function Wyszukiwarka({ zapytaniePoczatkowe }: { zapytaniePoczatk
                             {k.autor && <span className="text-[var(--color-text-muted)]"> · {k.autor}</span>}
                           </p>
                         </div>
-                        {k.tresc_pelna ? (
+                        {/* Pełna treść tylko z doczytu dopasowanego do tego trafienia (INT-07-03). */}
+                        {k.tresc_pelna && !k.brak_pelnej ? (
                           <Tresc
                             tekst={k.tresc_pelna}
                             fraza={wynik.fraza}

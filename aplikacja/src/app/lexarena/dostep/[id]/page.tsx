@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useCallback, useEffect, useState } from "react";
+import { Suspense, useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { useParams, useSearchParams } from "next/navigation";
 import { Loader2, Download } from "lucide-react";
 import Navbar from "@/components/layout/Navbar";
@@ -30,6 +30,8 @@ interface Sesja {
   } | null;
 }
 
+const bezSubskrypcji = () => () => undefined;
+
 const ETYKIETY: Record<Wpis["rola"], string> = { uzytkownik: "Ty", sedzia: "AI-sędzia", przeciwnik: "AI-pełnomocnik przeciwnika" };
 const MIN_BRIEF = 200;
 
@@ -45,7 +47,25 @@ export default function LexArenaDostepPage() {
 function Dostep() {
   const { id } = useParams<{ id: string }>();
   const parametry = useSearchParams();
-  const token = parametry?.get("token") ?? "";
+  // Token z odsyłacza przechodzi do sessionStorage i znika z adresu, jak na stronie wyniku: adres strony
+  // trafia do historii, dzienników i tagów analitycznych (uwaga P3 audytu).
+  const tokenZAdresu = parametry?.get("token") ?? "";
+  const kluczTokenu = `lexarena_token_${id}`;
+  const tokenZapisany = useSyncExternalStore(
+    bezSubskrypcji,
+    () => { try { return sessionStorage.getItem(kluczTokenu) ?? ""; } catch { return ""; } },
+    () => "",
+  );
+  const token = tokenZAdresu || tokenZapisany;
+  useEffect(() => {
+    if (!tokenZAdresu) return;
+    try {
+      sessionStorage.setItem(kluczTokenu, tokenZAdresu);
+      const adres = new URL(window.location.href);
+      adres.searchParams.delete("token");
+      window.history.replaceState(null, "", `${adres.pathname}${adres.search}${adres.hash}`);
+    } catch { /* magazyn niedostępny: token zostaje w adresie */ }
+  }, [kluczTokenu, tokenZAdresu]);
   const sesjaZAdresu = parametry?.get("sesja") ?? "";
   const [dostep, setDostep] = useState<Dostep | null>(null);
   const [sesja, setSesja] = useState<Sesja | null>(null);

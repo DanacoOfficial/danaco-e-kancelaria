@@ -57,18 +57,34 @@ ssh "$NEXUS" "cd $ZD/worker && npm ci --ignore-scripts --no-audit --no-fund >/de
 
 if [ "$TRYB" = --proba ]; then
   echo "== wrangler deploy --dry-run"
-  ssh "$NEXUS" "cd $ZD/worker && WRANGLER_SEND_METRICS=false npx wrangler deploy --dry-run --outdir dist 2>&1 | tail -15"
+  # pipefail w zdalnej powłoce: błąd wranglera nie może zniknąć za kodem 0 polecenia tail (OPS-03).
+  ssh "$NEXUS" "bash -o pipefail -c 'cd $ZD/worker && WRANGLER_SEND_METRICS=false npx wrangler deploy --dry-run --outdir dist 2>&1 | tail -15'" \
+    || blad "wrangler deploy --dry-run nieudany" 4
   echo "Proba zaliczona; wdrożenie: $0 --wykonaj"
   exit 0
 fi
+
+# Kontrola po wdrożeniu (OPS-03): /health 200 z bazą D1 i / 200, z kilkoma ponowieniami na propagację wersji.
+kontrola_workera() {
+  local proba tresc kod_glowny
+  for proba in 1 2 3 4 5; do
+    tresc=$(curl -s --max-time 20 -w '\n%{http_code}' "https://api.e-kancelaria.app/health" || true)
+    kod_glowny=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 "https://api.e-kancelaria.app/" || true)
+    printf '   próba %s: /health %s, / %s\n' "$proba" "${tresc##*$'\n'}" "$kod_glowny"
+    if [ "${tresc##*$'\n'}" = 200 ] && grep -q '"db":true' <<<"${tresc%$'\n'*}" && [ "$kod_glowny" = 200 ]; then
+      return 0
+    fi
+    sleep 3
+  done
+  return 1
+}
 
 echo "== wrangler deploy (tag ${SHA:0:8})"
 WYJSCIE=$(mktemp)
 ssh "$NEXUS" "$CF; cd $ZD/worker && WRANGLER_SEND_METRICS=false npx wrangler deploy --tag '${SHA:0:8}' --message $(printf '%q' "$OPIS")" | tee "$WYJSCIE"
 WERSJA=$(grep -oE 'Version ID: *[0-9a-f-]{36}' "$WYJSCIE" | grep -oE '[0-9a-f-]{36}' | tail -1) || WERSJA=""
 rm -f "$WYJSCIE"
-for u in /health /; do
-  printf '   %-10s %s\n' "$u" "$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 "https://api.e-kancelaria.app$u")"
-done
+echo "== Kontrola Workera po wdrożeniu"
+kontrola_workera || blad "Worker po wdrożeniu nie przechodzi kontroli (/health z db:true, /); wycofanie: $0 --wycofaj" 5
 punkt_przywracania --opis "Worker $OPIS" --worker-commit "$SHA" ${WERSJA:+--worker-wersja "$WERSJA"}
 echo "Wycofanie: $0 --wycofaj"

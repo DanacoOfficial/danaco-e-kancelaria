@@ -13,6 +13,7 @@ konfiguracja /etc/danaco/ekancelaria-most-instytucje.env (MOST_TOKEN).
 import json
 import os
 import threading
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -23,7 +24,12 @@ PORT = int(os.environ.get("MOST_PORT", "3400"))
 API = os.environ.get("MOST_API", "http://127.0.0.1:8772")
 TOKEN = os.environ.get("MOST_TOKEN", "")
 LIMIT_ROWNOLEGLE = int(os.environ.get("MOST_ROWNOLEGLE", "6"))
+# Limit CAŁKOWITY żądania (INT-07-04): oczekiwanie na semafor i odpowiedź API. Klient
+# (aplikacja/src/lib/instytucje.ts) musi czekać dłużej niż ten limit, inaczej zdrowa, wolniejsza
+# odpowiedź mostu przychodzi po przerwaniu i wygląda jak awaria.
 LIMIT_S = float(os.environ.get("MOST_LIMIT_S", "8"))
+MAKS_KOLEJKI = int(os.environ.get("MOST_KOLEJKA", "12"))
+MIN_NA_API_S = 1.0
 MAKS_CIALO = 8_000
 
 # Biala lista: czynnosc -> sciezka API. Wszystko jest odczytem po kluczu / indeksie.
@@ -40,6 +46,8 @@ CZYNNOSCI = {
 }
 
 _bramka = threading.BoundedSemaphore(LIMIT_ROWNOLEGLE)
+_zamek_kolejki = threading.Lock()
+_kolejka = {"czeka": 0}
 
 
 class Obsluga(BaseHTTPRequestHandler):
@@ -92,7 +100,18 @@ class Obsluga(BaseHTTPRequestHandler):
 
     def _przekaz(self, czynnosc, dane):
         sciezka = CZYNNOSCI[czynnosc]
-        if not _bramka.acquire(blocking=True, timeout=5):
+        koniec = time.monotonic() + LIMIT_S
+        with _zamek_kolejki:
+            if _kolejka["czeka"] >= MAKS_KOLEJKI:
+                self._odp(503, {"ok": False, "kod": "api_obciazone"})
+                return
+            _kolejka["czeka"] += 1
+        try:
+            zajete = _bramka.acquire(blocking=True, timeout=max(0.0, koniec - time.monotonic() - MIN_NA_API_S))
+        finally:
+            with _zamek_kolejki:
+                _kolejka["czeka"] -= 1
+        if not zajete:
             self._odp(503, {"ok": False, "kod": "api_obciazone"})
             return
         try:
@@ -103,7 +122,7 @@ class Obsluga(BaseHTTPRequestHandler):
                 naglowki["Content-Type"] = "application/json"
                 zad = urllib.request.Request(f"{API}{sciezka}", data=json.dumps(dane).encode("utf-8"),
                                              headers=naglowki, method="POST")
-            with urllib.request.urlopen(zad, timeout=LIMIT_S) as o:
+            with urllib.request.urlopen(zad, timeout=max(MIN_NA_API_S, koniec - time.monotonic())) as o:
                 self._odp(200, {"ok": True, "dane": json.loads(o.read())})
         except urllib.error.HTTPError as blad:
             przyczyna = None

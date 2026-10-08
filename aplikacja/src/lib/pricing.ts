@@ -37,7 +37,7 @@ export function calculatePrice(
   const plan = BASE_PLANS.find((p) => p.id === planId)
     ?? BASE_PLANS.find((p) => p.id === "basic")
     ?? BASE_PLANS[0];
-  const selectedAddons = addonIds
+  const selectedAddons = normalizujDodatki(addonIds)
     .map((id) => ADDONS.find((a) => a.id === id))
     .filter((a): a is Addon => Boolean(a));
 
@@ -79,6 +79,22 @@ export function filterAllowedAddons(planId: string, addonIds: string[]): string[
   return addonIds.filter((a) => plan.addonsAllowed.includes(a));
 }
 
+// Lex Boost+ zawiera cały zakres Lex Boost.
+const ZAWIERANE: Readonly<Record<string, string>> = { "lex-boost-plus": "lex-boost" };
+
+export function normalizujDodatki(addonIds: readonly string[]): string[] {
+  const unikalne = [...new Set(addonIds)];
+  const zawarte = new Set(unikalne.map((id) => ZAWIERANE[id]).filter(Boolean));
+  return unikalne.filter((id) => !zawarte.has(id));
+}
+
+/** Przełączenie dodatku w koszyku: wybór Lex Boost+ zastępuje Lex Boost i odwrotnie. */
+export function przelaczDodatek(addonIds: readonly string[], id: string): string[] {
+  if (addonIds.includes(id)) return addonIds.filter((a) => a !== id);
+  const wykluczone = new Set([ZAWIERANE[id], ...Object.keys(ZAWIERANE).filter((k) => ZAWIERANE[k] === id)]);
+  return [...addonIds.filter((a) => !wykluczone.has(a)), id];
+}
+
 /**
  * Kwota zamówienia w groszach dla kasy i webhooka: pakiet (z konsultacją) z dodatkami
  * dozwolonymi dla pakietu albo produkt dokupiony po wyniku. null = spoza cennika.
@@ -89,8 +105,9 @@ export function kwotaZamowienia(planId: string, addonIds: readonly string[] = []
     const produkt = PRODUKTY_DOKUPIENIA.find((p) => p.id === planId);
     return produkt && addonIds.length === 0 ? produkt.price * 100 : null;
   }
+  // Ta sama reguła co kanonicznieDodatki w Workerze.
   let zl = pakiet.price;
-  for (const id of new Set(addonIds)) {
+  for (const id of normalizujDodatki(addonIds)) {
     const dodatek = ADDONS.find((a) => a.id === id);
     if (!dodatek || !pakiet.addonsAllowed.includes(id)) return null;
     zl += dodatek.price;
@@ -101,6 +118,6 @@ export function kwotaZamowienia(planId: string, addonIds: readonly string[] = []
 /** Nazwa pozycji na rachunku Stripe: pakiet i dodatki po nazwie z cennika. */
 export function nazwaZamowienia(planId: string, addonIds: readonly string[] = []): string {
   const pakiet = [...BASE_PLANS, PREMIUM_PLAN, ...PRODUKTY_DOKUPIENIA].find((p) => p.id === planId);
-  const dodatki = addonIds.map((id) => ADDONS.find((a) => a.id === id)?.name).filter(Boolean);
+  const dodatki = normalizujDodatki(addonIds).map((id) => ADDONS.find((a) => a.id === id)?.name).filter(Boolean);
   return [pakiet?.name ?? "Analiza prawna", ...dodatki].join(" + ");
 }

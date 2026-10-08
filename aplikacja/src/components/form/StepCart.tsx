@@ -1,9 +1,10 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import { Check, Zap, Sparkles, User, ChevronDown, ChevronUp } from "lucide-react";
 import { BASE_PLANS, PREMIUM_PLAN, ADDONS, OVERAGE } from "@/data/plans";
 import { trackFunnel } from "@/lib/analytics";
+import { normalizujDodatki, przelaczDodatek } from "@/lib/pricing";
 
 // ── Mapowanie iconId na komponenty ikon ───────────────────────────────────
 const ADDON_ICON_MAP = {
@@ -48,7 +49,7 @@ export default function StepCart({
   );
   const [selectedAddons, setSelectedAddons] = useState<string[]>(() => {
     const startowy = planyKoszyka.find((p) => p.id === (initialPlanId ?? "pro")) ?? planyKoszyka.find((p) => p.id === "pro");
-    return initialAddons.filter((a) => startowy?.addonsAllowed.includes(a));
+    return normalizujDodatki(initialAddons.filter((a) => startowy?.addonsAllowed.includes(a)));
   });
   const [expandedAddon, setExpandedAddon] = useState<string | null>(null);
 
@@ -91,10 +92,9 @@ export default function StepCart({
     setSelectedAddons(prev => prev.filter(a => newPlan.addonsAllowed.includes(a)));
   };
 
+  // Lex Boost+ zawiera Lex Boost: wybór jednego odznacza drugi.
   const toggleAddon = (id: string) => {
-    setSelectedAddons(prev =>
-      prev.includes(id) ? prev.filter(a => a !== id) : [...prev, id]
-    );
+    setSelectedAddons(prev => przelaczDodatek(prev, id));
   };
 
   return (
@@ -191,7 +191,7 @@ export default function StepCart({
               </tr>
             </thead>
             <tbody className="divide-y divide-[var(--color-border-subtle)]">
-              {["Analiza 7-warstwowa", "Podstawy prawne", "Strategia A/B/C", "Pismo procesowe PDF", "Orzecznictwo SN/SA", "Mapa sprawy"].map(feature => (
+              {["Analiza prawna", "Podstawy prawne", "Strategia A/B/C", "Pismo procesowe PDF", "Orzecznictwo SN/SA", "Mapa sprawy"].map(feature => (
                 <tr key={feature}>
                   <td className="px-3 py-1.5">{feature}</td>
                   {BASE_PLANS.map(p => {

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { calculatePrice, filterAllowedAddons, kwotaZamowienia, nazwaZamowienia } from "./pricing";
+import { calculatePrice, filterAllowedAddons, kwotaZamowienia, nazwaZamowienia, normalizujDodatki, przelaczDodatek } from "./pricing";
 
 /**
  * Testy zaktualizowane po simplification plans.ts (audyt 2026-05-30).
@@ -36,10 +36,16 @@ describe("calculatePrice", () => {
   });
 
   describe("addons — Lex Boost (+99) i Lex Boost+ (+199) z cennika", () => {
-    it("dolicza cenę dodatków do pakietu", () => {
+    it("dolicza cenę dodatku do pakietu", () => {
+      const r = calculatePrice("pro", ["lex-boost-plus"], []);
+      expect(r.addonsCost).toBe(199);
+      expect(r.totalZl).toBe(598);
+    });
+
+    it("Lex Boost obok Lex Boost+ nie jest liczony drugi raz (ARCH-02)", () => {
       const r = calculatePrice("pro", ["lex-boost", "lex-boost-plus"], []);
-      expect(r.addonsCost).toBe(298);
-      expect(r.totalZl).toBe(697);
+      expect(r.addonsCost).toBe(199);
+      expect(r.totalZl).toBe(598);
     });
 
     it("ignoruje nieznany identyfikator dodatku", () => {
@@ -139,7 +145,7 @@ describe("kwotaZamowienia — kwota kasy i webhooka (grosze)", () => {
 
   it("pakiet z dozwolonymi dodatkami", () => {
     expect(kwotaZamowienia("basic", ["lex-boost"])).toBe(24800);
-    expect(kwotaZamowienia("standard", ["lex-boost", "lex-boost-plus"])).toBe(59700);
+    expect(kwotaZamowienia("standard", ["lex-boost-plus"])).toBe(49800);
     expect(kwotaZamowienia("pakiet-sprawy", ["lex-boost-plus"])).toBe(74800);
   });
 
@@ -162,6 +168,12 @@ describe("kwotaZamowienia — kwota kasy i webhooka (grosze)", () => {
     expect(kwotaZamowienia("vip")).toBeNull();
   });
 
+  it("Lex Boost razem z Lex Boost+ (zawierającym go) kosztuje tyle co sam Lex Boost+ (ARCH-02)", () => {
+    expect(kwotaZamowienia("standard", ["lex-boost", "lex-boost-plus"])).toBe(49800);
+    expect(kwotaZamowienia("pro", ["lex-boost-plus", "lex-boost"])).toBe(59800);
+    expect(nazwaZamowienia("pro", ["lex-boost", "lex-boost-plus"])).toBe("Gotowe pismo + Lex Boost+");
+  });
+
   it("powtórzony dodatek liczony raz", () => {
     expect(kwotaZamowienia("pro", ["lex-boost", "lex-boost"])).toBe(49800);
   });
@@ -172,5 +184,19 @@ describe("nazwaZamowienia — pozycja na rachunku", () => {
     expect(nazwaZamowienia("pro", ["lex-boost"])).toBe("Gotowe pismo + Lex Boost");
     expect(nazwaZamowienia("rozbudowa-analizy")).toBe("Rozbudowa analizy");
     expect(nazwaZamowienia("konsultacja-ekspercka")).toBe("Konsultacja ekspercka");
+  });
+});
+
+describe("normalizujDodatki i przelaczDodatek — Lex Boost+ zawiera Lex Boost (ARCH-02)", () => {
+  it("normalizacja usuwa Lex Boost obok Lex Boost+ i powtórzenia", () => {
+    expect(normalizujDodatki(["lex-boost", "lex-boost-plus", "lex-boost-plus"])).toEqual(["lex-boost-plus"]);
+    expect(normalizujDodatki(["lex-boost"])).toEqual(["lex-boost"]);
+  });
+
+  it("wybór jednego dodatku zastępuje drugi, ponowny wybór go odznacza", () => {
+    expect(przelaczDodatek(["lex-boost"], "lex-boost-plus")).toEqual(["lex-boost-plus"]);
+    expect(przelaczDodatek(["lex-boost-plus"], "lex-boost")).toEqual(["lex-boost"]);
+    expect(przelaczDodatek(["lex-boost"], "lex-boost")).toEqual([]);
+    expect(przelaczDodatek([], "lex-boost")).toEqual(["lex-boost"]);
   });
 });

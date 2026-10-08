@@ -4,11 +4,17 @@
 
 const MOST = process.env.PRZEPISY_MOST_URL || "http://127.0.0.1:3200";
 
-// Budżet czasu klienta musi być WIĘKSZY niż budżet mostu, inaczej Next przerywa
-// żądanie, które most jeszcze obsługuje, i wynik przepada mimo gotowej odpowiedzi.
-// Most: 8 s na trasy szybkie, 25 s na wyszukiwanie (most_przepisy.py:23-24).
-const LIMIT_SZYBKI_MS = 9000;
-const LIMIT_SZUKAJ_MS = 26000;
+// Budżet klienta obejmuje cały budżet mostu: do 8 s czekania na miejsce w bramce, potem 8 s (trasy szybkie)
+// albo 25 s (wyszukiwanie) na API, plus sekunda na sieć. Krótszy limit przerywał żądania, które most
+// jeszcze poprawnie kończył (most_przepisy.py: MOST_LIMIT_SZYBKI, MOST_LIMIT_SZUKAJ, bramka 8 s).
+function limitMs(nazwa: string, domyslny: number): number {
+  const w = Number(process.env[nazwa]);
+  return Number.isFinite(w) && w > 0 ? w : domyslny;
+}
+export const LIMIT_SZYBKI_MS = limitMs("PRZEPISY_LIMIT_SZYBKI_MS", 17_000);
+export const LIMIT_SZUKAJ_MS = limitMs("PRZEPISY_LIMIT_SZUKAJ_MS", 34_000);
+/** Most przepuszcza do API cztery żądania naraz (MOST_ROWNOLEGLE); doczyt jednej strony wyników nie przekracza tej liczby. */
+export const DOCZYT_ROWNOLEGLE = 4;
 
 type OdpowiedzMostu<T> = { ok: boolean; dane?: T; kod?: string };
 
@@ -242,7 +248,6 @@ export interface OpcjeSzukania {
 // filtrów nie mają, więc okno pokrywa tam samą głębokość stronicowania.
 const OKNO_ORZECZNICTWO = 96;
 const OKNO_POZOSTALE = 36;
-const OKNO_KANDYDATOW = OKNO_ORZECZNICTWO;
 // Poza to okno ta trasa nie stronicuje — i mówi o tym wprost polem
 // `granica_stronicowania`, zamiast udawać, że dalszych stron nie ma.
 const GRANICA_STRONICOWANIA = OKNO_ORZECZNICTWO;
@@ -447,48 +452,72 @@ export async function szukajWBazie(
   return wynik;
 }
 
-/** Puszcza zadania partiami — most do bazy przepuszcza cztery naraz. */
-async function partiami<T>(elementy: T[], ile: number, praca: (e: T) => Promise<void>) {
-  for (let i = 0; i < elementy.length; i += ile) {
-    await Promise.all(elementy.slice(i, i + ile).map((e) => praca(e).catch(() => undefined)));
-  }
+/** Wykonuje zadania z jednej puli o stałej współbieżności; błąd zadania nie przerywa pozostałych. */
+async function wPuli(zadania: Array<() => Promise<void>>, ile: number): Promise<void> {
+  let nastepne = 0;
+  const pracownik = async () => {
+    while (nastepne < zadania.length) {
+      const zadanie = zadania[nastepne++];
+      await zadanie().catch(() => undefined);
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(ile, zadania.length) }, pracownik));
+}
+
+const normalizujAutora = (a: string | null | undefined) => String(a || "").trim().replace(/\s+/g, " ").toLowerCase();
+const normalizujTekst = (t: string | null | undefined) => String(t || "").replace(/\s+/g, " ").trim().toLowerCase();
+
+/**
+ * Pełna treść komentarza dla trafienia: tylko rekord tego samego autora, a przy kilku opracowaniach jednego
+ * autora — ten, który zawiera migawkę z wyszukiwania. Bez jednoznacznego dopasowania zwraca null.
+ */
+export function dopasujKomentarz(
+  trafienie: Pick<TrafienieKomentarz, "autor" | "migawka">,
+  dostepne: Array<{ autor?: string | null; tresc?: string | null }>,
+): string | null {
+  const autor = normalizujAutora(trafienie.autor);
+  const zTresc = dostepne.filter((c) => c.tresc && normalizujAutora(c.autor) === autor);
+  if (zTresc.length === 1) return zTresc[0].tresc as string;
+  if (zTresc.length === 0) return null;
+  const migawka = normalizujTekst(trafienie.migawka).replace(/\.{3}$|…$/, "").slice(0, 120);
+  if (migawka.length < 20) return null;
+  const zMigawka = zTresc.filter((c) => normalizujTekst(c.tresc).includes(migawka));
+  return zMigawka.length === 1 ? (zMigawka[0].tresc as string) : null;
 }
 
 type OdpKomentarze = { komentarze?: Array<{ autor?: string | null; tresc?: string | null }> };
 type OdpOrzeczenie = { znaleziono?: boolean; teza?: string | null; sad?: string | null; tekst_znakow?: number };
 
 async function uzupelnijPelneTresci(wynik: WynikSzukania): Promise<void> {
-  const zadania: Array<Promise<void>> = [];
+  // Jedna pula na wszystkie doczyty strony: trzy osobne grupy dawały do 11 żądań naraz wobec 4 miejsc w moście.
+  const zadania: Array<() => Promise<void>> = [];
 
-  // Pelne brzmienie jednostki I metryka aktu (stan prawny, publikator, wejscie
-  // w zycie) przychodza JEDNYM zapytaniem: trasa /aktualnosc niesie oba pola.
-  // Osobne wolanie /artykul obok /aktualnosc bylo drugim zapytaniem po te same
-  // dane (pomiar 05.09.2026: 12 zapytan wiecej na karte wynikow).
-  zadania.push(partiami(wynik.przepisy, 4, async (p) => {
-    const d = await wolaj<{ znaleziono?: boolean; artykul?: TrescArtykulu & { tekst?: string }; metryka_aktu?: MetrykaAktu }>(
-      "metryka", { akt: p.akt_skrot, jednostka: p.numer }, LIMIT_SZYBKI_MS);
-    const tekst = d?.artykul?.tekst;
-    if (tekst) p.tresc_pelna = tekst;
-    else p.brak_pelnej = true;
-    if (d?.metryka_aktu) p.metryka = d.metryka_aktu;
-  }));
+  // Pelne brzmienie jednostki i metryka aktu przychodza jednym zapytaniem trasy /metryka.
+  for (const p of wynik.przepisy) {
+    zadania.push(async () => {
+      const d = await wolaj<{ znaleziono?: boolean; artykul?: TrescArtykulu & { tekst?: string }; metryka_aktu?: MetrykaAktu }>(
+        "metryka", { akt: p.akt_skrot, jednostka: p.numer }, LIMIT_SZYBKI_MS);
+      const tekst = d?.artykul?.tekst;
+      if (tekst) p.tresc_pelna = tekst;
+      else p.brak_pelnej = true;
+      if (d?.metryka_aktu) p.metryka = d.metryka_aktu;
+    });
+  }
 
-  zadania.push(partiami(wynik.orzecznictwo, 4, async (o) => {
-    const klucz = o.id ? { id: o.id } : { sygnatura: o.sygnatura };
-    const d = await wolaj<OdpOrzeczenie>("orzeczenie_pelne", { ...klucz, od: 0, dlugosc: 0 }, LIMIT_SZYBKI_MS);
-    if (d?.znaleziono && d.teza) {
-      o.teza_pelna = d.teza;
-      o.sad = d.sad ?? null;
-      o.tekst_znakow = d.tekst_znakow;
-    } else if (d?.znaleziono) {
-      o.teza_pelna = null;
-      o.sad = d.sad ?? null;
-      o.tekst_znakow = d.tekst_znakow;
-      o.brak_pelnej = true;
-    } else {
-      o.brak_pelnej = true;
-    }
-  }));
+  for (const o of wynik.orzecznictwo) {
+    zadania.push(async () => {
+      const klucz = o.id ? { id: o.id } : { sygnatura: o.sygnatura };
+      const d = await wolaj<OdpOrzeczenie>("orzeczenie_pelne", { ...klucz, od: 0, dlugosc: 0 }, LIMIT_SZYBKI_MS);
+      if (d?.znaleziono) {
+        o.teza_pelna = d.teza || null;
+        o.sad = d.sad ?? null;
+        o.tekst_znakow = d.tekst_znakow;
+        if (!d.teza) o.brak_pelnej = true;
+      } else {
+        o.brak_pelnej = true;
+      }
+    });
+  }
 
   // Komentarze do tego samego artykulu odczytujemy raz — baza oddaje je hurtem.
   const grupy = new Map<string, TrafienieKomentarz[]>();
@@ -498,22 +527,22 @@ async function uzupelnijPelneTresci(wynik: WynikSzukania): Promise<void> {
     if (!grupy.has(g)) grupy.set(g, []);
     grupy.get(g)!.push(k);
   }
-  zadania.push(partiami([...grupy.entries()], 3, async ([g, lista]) => {
-    const [akt, jednostka] = g.split("|");
-    const d = await wolaj<OdpKomentarze>("komentarz", { akt, jednostka }, LIMIT_SZYBKI_MS);
-    const dostepne = d?.komentarze ?? [];
-    for (const k of lista) {
-      const trafiony = dostepne.find((c) => (c.autor || "") === (k.autor || "")) ?? dostepne[0];
-      if (trafiony?.tresc) k.tresc_pelna = trafiony.tresc;
-      else k.brak_pelnej = true;
-    }
-  }));
+  for (const [g, lista] of grupy) {
+    zadania.push(async () => {
+      const [akt, jednostka] = g.split("|");
+      const d = await wolaj<OdpKomentarze>("komentarz", { akt, jednostka }, LIMIT_SZYBKI_MS);
+      for (const k of lista) {
+        const tresc = dopasujKomentarz(k, d?.komentarze ?? []);
+        if (tresc) k.tresc_pelna = tresc;
+        else k.brak_pelnej = true;
+      }
+    });
+  }
 
-  // Linie orzecznicze nie maja w API trasy odczytu pelnej tresci. Karta pokazuje
-  // wiec sam tytul — element kompletny — i nie udaje, ze pokazuje tresc.
+  // Linie orzecznicze nie maja w API trasy odczytu pelnej tresci; karta pokazuje sam tytul.
   for (const l of wynik.linie) l.brak_pelnej = true;
 
-  await Promise.all(zadania);
+  await wPuli(zadania, DOCZYT_ROWNOLEGLE);
 }
 
 // ─── Materiał dla omówienia (asystent) ─────────────────────────────────

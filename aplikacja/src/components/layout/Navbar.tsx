@@ -23,7 +23,6 @@ import {
   ArrowRight,
   BookOpen,
   Info,
-  Lock,
   Search,
 } from "lucide-react";
 import AuthNavLink from "./AuthNavLink";
@@ -349,12 +348,12 @@ export default function Navbar() {
             }}
           />
 
-          <div className={`relative mx-auto max-w-[var(--container-wide)] px-6 flex items-center gap-8 transition-[height] duration-300 ${isScrolled ? "h-14 lg:h-[60px]" : "h-16 lg:h-[72px]"}`}>
+          <div className={`relative mx-auto max-w-[var(--container-wide)] px-4 sm:px-6 flex items-center gap-3 sm:gap-8 transition-[height] duration-300 ${isScrolled ? "h-14 lg:h-[60px]" : "h-16 lg:h-[72px]"}`}>
 
             {/* ── Logo — subtle color shift + animated underline ── */}
             <Link
               href="/"
-              className={`group font-bold tracking-tight whitespace-nowrap shrink-0 font-display relative transition-all duration-300 ${isScrolled ? "text-lg" : "text-xl"}`}
+              className={`group font-bold tracking-tight whitespace-nowrap shrink min-w-0 font-display relative transition-all duration-300 ${isScrolled ? "text-lg" : "text-xl"}`}
             >
               {/* Lockup poziomy z pakietu identyfikacji. Wymiary podane jawnie,
                   zeby nie bylo przeskoku ukladu przed wczytaniem pliku. */}
@@ -363,7 +362,7 @@ export default function Navbar() {
                 alt="e-kancelaria.app"
                 width={369}
                 height={64}
-                className={`w-auto transition-all duration-300 group-hover:opacity-85 ${isScrolled ? "h-7" : "h-8 lg:h-9"}`}
+                className={`w-auto max-w-full transition-all duration-300 group-hover:opacity-85 ${isScrolled ? "h-6 min-[400px]:h-7" : "h-6 min-[400px]:h-8 lg:h-9"}`}
               />
             </Link>
 
@@ -494,7 +493,7 @@ export default function Navbar() {
             </div>
 
             {/* ── Right side ────────────────────────────────────── */}
-            <div className="ml-auto flex items-center gap-2 shrink-0">
+            <div className="ml-auto flex items-center gap-1 sm:gap-2 shrink-0">
               {/* Wyszukiwarka prawa — jeden klik z kazdej strony */}
               <Link
                 href="/przepisy/szukaj"

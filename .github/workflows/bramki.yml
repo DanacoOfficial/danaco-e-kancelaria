@@ -68,6 +68,12 @@ jobs:
         run: |
           python -W ignore::ResourceWarning -m unittest discover -s infrastruktura/most-przepisy -p 'test_*.py' -v
           python -W ignore::ResourceWarning -m unittest discover -s infrastruktura/most-instytucje -p 'test_*.py' -v
+      # Te same zestawy co bramki skryptu wydania witryny (retencja, monitoring zewnętrzny) i testy skryptów.
+      - name: retencja plików serwera, monitoring zewnętrzny, skrypty
+        run: |
+          python -m unittest discover -s infrastruktura/retencja -p 'test_*.py' -v
+          python -W ignore::ResourceWarning -m unittest discover -s infrastruktura/monitoring-zewnetrzny -p 'test_*.py' -v
+          python -m unittest discover -s skrypty -p 'test_*.py' -v
 
   skrypty:
     runs-on: ubuntu-latest

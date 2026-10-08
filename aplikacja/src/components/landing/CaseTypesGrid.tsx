@@ -42,7 +42,7 @@ const caseTypes: GridCaseType[] = [
     icon: Scale,
     title: "Prawo cywilne i postępowanie",
     desc: "Nakazy zapłaty, windykacja, sprzeciwy, umowy, zobowiązania, spory cywilne",
-    details: "Obsługujemy pełne spektrum spraw cywilnych — od sprzeciwów od nakazów zapłaty, przez analizę umów, po spory o niewykonanie zobowiązań. Każda analiza zawiera gotowe pismo procesowe.",
+    details: "Obsługujemy pełne spektrum spraw cywilnych — od sprzeciwów od nakazów zapłaty, przez analizę umów, po spory o niewykonanie zobowiązań. Pakiety z pismem zawierają gotowe pismo procesowe.",
     examples: ["Sprzeciw od nakazu zapłaty", "Pozew o zapłatę", "Analiza umowy pod kątem klauzul abuzywnych"],
   },
   {

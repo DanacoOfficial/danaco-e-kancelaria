@@ -11,6 +11,8 @@ export type TrybSilnika = "wylaczony" | "cien" | "pierwszy" | "wylacznie";
 
 export interface ZadanieCli {
   sprawa_id: string;
+  /** Identyfikator próby biegu (cases.proba_cli); most odsyła go w oddzwonieniu. */
+  proba_id?: string;
   kategoria: string;
   podtyp?: string | null;
   odpowiedzi?: Record<string, string>;
@@ -34,6 +36,8 @@ export interface OdpowiedzCli {
   konto?: string;
   /** Czas po stronie mostu: oczekiwanie w kolejce silnika razem z biegiem (czas_ms to sam bieg). */
   czas_mostu_ms?: number;
+  /** Próba biegu z oddzwonienia mostu: druga dostawa tej samej próby nie tworzy drugiego wpisu. */
+  proba_id?: string;
 }
 
 export function trybSilnika(env: Env): TrybSilnika {
@@ -96,7 +100,7 @@ export async function zapiszPorownanie(
   caseId: string,
   odpowiedz: OdpowiedzCli,
   env: Env,
-): Promise<void> {
+): Promise<boolean> {
   const wspolne = [
     caseId,
     odpowiedz.ok ? 1 : 0,
@@ -108,18 +112,21 @@ export async function zapiszPorownanie(
     Date.now(),
   ];
   try {
-    await env.DB.prepare(
-      `INSERT INTO analizy_cli (case_id, ok, kod, wynik, czas_ms, model, konto, created_at, czas_calkowity_ms)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-    ).bind(...wspolne, odpowiedz.czas_mostu_ms || null).run();
+    // OR IGNORE: indeks unikalny (case_id, proba_id) odrzuca ponowioną dostawę tej samej próby (API-04).
+    const wynik = await env.DB.prepare(
+      `INSERT OR IGNORE INTO analizy_cli (case_id, ok, kod, wynik, czas_ms, model, konto, created_at, czas_calkowity_ms, proba_id)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    ).bind(...wspolne, odpowiedz.czas_mostu_ms || null, odpowiedz.proba_id || null).run();
+    return (wynik.meta?.changes ?? 0) > 0;
   } catch (blad) {
-    // Worker wdrozony przed migracja etapu 6: bez kolumny zapis nie moze zniknac,
+    // Worker wdrozony przed migracja: bez kolumny zapis nie moze zniknac,
     // bo licznik nieudanych biegow (nieudaneBiegiCli) liczy sie z tej tabeli.
-    if (!String(blad).includes("czas_calkowity_ms")) throw blad;
+    if (!/czas_calkowity_ms|proba_id/.test(String(blad))) throw blad;
     await env.DB.prepare(
       `INSERT INTO analizy_cli (case_id, ok, kod, wynik, czas_ms, model, konto, created_at)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
     ).bind(...wspolne).run();
+    return true;
   }
 }
 

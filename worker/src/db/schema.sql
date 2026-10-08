@@ -42,7 +42,10 @@ CREATE TABLE IF NOT EXISTS cases (
   abonament_id TEXT,                  -- abonament, w ramach którego zlecono analizę (platnosc = 'abonament')
   file_bytes INTEGER NOT NULL DEFAULT 0, -- bajty plików potwierdzonych; inicjalizowane z R2 przy pierwszym uploadzie po migracji
   file_count INTEGER NOT NULL DEFAULT 0, -- liczba plików potwierdzonych; razem z rezerwacjami ogranicza równoległe uploady
-  pliki_retencja_at INTEGER             -- prefiks R2 przeskanowany przez retencję, także gdy file_keys było puste
+  pliki_retencja_at INTEGER,            -- prefiks R2 przeskanowany przez retencję, także gdy file_keys było puste
+  proba_cli TEXT,                       -- identyfikator aktywnej próby biegu silnika (most odsyła go w oddzwonieniu)
+  wynik_mail TEXT,                      -- oczekuje | wyslane | nieudane — wiadomość „wynik gotowy”, ponawiana przez cron
+  wynik_mail_proby INTEGER NOT NULL DEFAULT 0
 );
 CREATE INDEX IF NOT EXISTS idx_session ON cases(stripe_session_id);
 CREATE INDEX IF NOT EXISTS idx_email ON cases(email);
@@ -55,6 +58,8 @@ CREATE UNIQUE INDEX IF NOT EXISTS idx_cases_session_u
 CREATE INDEX IF NOT EXISTS idx_cases_payment_intent ON cases(stripe_payment_intent);
 CREATE INDEX IF NOT EXISTS idx_cases_parent ON cases(parent_case_id);
 CREATE INDEX IF NOT EXISTS idx_cases_abonament ON cases(abonament_id, created_at);
+CREATE INDEX IF NOT EXISTS idx_cases_status_zmiana ON cases(status, updated_at);
+CREATE INDEX IF NOT EXISTS idx_cases_zmiana ON cases(updated_at);
 
 -- Rezerwacja limitu przed zapisem do R2. Wpis jest usuwany po zatwierdzeniu uploadu
 -- albo kompensacji; stare wpisy po przerwanym procesie czyści retencja.
@@ -92,7 +97,9 @@ CREATE TABLE IF NOT EXISTS konsultacje (
   odpowiedz_do    INTEGER,
   przypomniano    INTEGER,
   created_at      INTEGER NOT NULL,
-  updated_at      INTEGER NOT NULL
+  updated_at      INTEGER NOT NULL,
+  potwierdzono_at INTEGER,                      -- ekspert potwierdził dostępność (niezależnie od ustalania terminu)
+  powiadomiono_at INTEGER                       -- wiadomości do klienta i obsługi po opłaceniu wysłane
 );
 CREATE INDEX IF NOT EXISTS idx_konsultacje_status ON konsultacje(status, created_at);
 
@@ -108,9 +115,11 @@ CREATE TABLE IF NOT EXISTS analizy_cli (
   model             TEXT,
   created_at        INTEGER NOT NULL,
   konto             TEXT,
-  czas_calkowity_ms INTEGER
+  czas_calkowity_ms INTEGER,
+  proba_id          TEXT                -- próba biegu z oddzwonienia mostu; jedna dostawa na próbę
 );
 CREATE INDEX IF NOT EXISTS analizy_cli_case ON analizy_cli (case_id);
+CREATE UNIQUE INDEX IF NOT EXISTS analizy_cli_proba ON analizy_cli(case_id, proba_id) WHERE proba_id IS NOT NULL;
 CREATE INDEX IF NOT EXISTS analizy_cli_czas ON analizy_cli (created_at);
 
 -- ============================================================
@@ -273,7 +282,8 @@ CREATE TABLE IF NOT EXISTS zamowienia_produktow (
   obsluga_przypomniano    INTEGER,
   created_at              INTEGER NOT NULL,
   updated_at              INTEGER NOT NULL,
-  retencja_at             INTEGER            -- czas pseudonimizacji po okresie dokumentacji rozliczeniowej
+  retencja_at             INTEGER,           -- czas pseudonimizacji po okresie dokumentacji rozliczeniowej
+  realizacja_at           INTEGER            -- dostęp, abonament albo sprawa VIP uruchomione po opłaceniu
 );
 CREATE UNIQUE INDEX IF NOT EXISTS idx_zamprod_sesja
   ON zamowienia_produktow(stripe_session_id)
@@ -359,7 +369,9 @@ CREATE TABLE IF NOT EXISTS lexarena_lista (
   email           TEXT PRIMARY KEY,
   zrodlo          TEXT,
   created_at      INTEGER NOT NULL,
-  wykorzystano_at INTEGER
+  wykorzystano_at INTEGER,
+  zarezerwowano_dla TEXT,                       -- zamówienie, któremu przypisano rabat early-access
+  zarezerwowano_at  INTEGER
 );
 CREATE TABLE IF NOT EXISTS lexarena_dostepy (
   id              TEXT PRIMARY KEY,
@@ -387,6 +399,22 @@ CREATE TABLE IF NOT EXISTS lexarena_sesje (
   zakonczona_at   INTEGER
 );
 CREATE INDEX IF NOT EXISTS idx_lexses_dostep ON lexarena_sesje(dostep_id, created_at);
+
+-- Druga opłacona sesja tej samej sprawy albo zamówienia: płatność do zwrotu, osobno od płatności finansującej.
+CREATE TABLE IF NOT EXISTS platnosci_nadmiarowe (
+  sesja_id        TEXT PRIMARY KEY,
+  rodzaj          TEXT NOT NULL,              -- sprawa | zamowienie
+  obiekt_id       TEXT NOT NULL,
+  payment_intent  TEXT,
+  subscription_id TEXT,
+  kwota_gr        INTEGER,
+  waluta          TEXT,
+  stan            TEXT NOT NULL DEFAULT 'do_zwrotu',  -- do_zwrotu | zwrocona
+  created_at      INTEGER NOT NULL,
+  updated_at      INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_platnadm_pi ON platnosci_nadmiarowe(payment_intent);
+CREATE INDEX IF NOT EXISTS idx_platnadm_obiekt ON platnosci_nadmiarowe(obiekt_id);
 
 -- ============================================================
 -- Baza prawna (seed używany wyłącznie przez ścieżkę API, nieaktywną w trybie "wylacznie")

@@ -44,6 +44,16 @@ describe("trackFunnel", () => {
     expect(zapytania).toHaveLength(0);
   });
 
+  it("PostHog załadowany przed wycofaniem zgody nie dostaje zdarzeń bez zgody", () => {
+    const capture = vi.fn();
+    (window as unknown as { posthog: { capture: typeof capture } }).posthog = { capture };
+    zgodaWCiasteczku = "cookie_consent=essential";
+
+    trackFunnel("plan_selected", { pakiet: "basic" });
+
+    expect(capture).not.toHaveBeenCalled();
+  });
+
   it("po zgodzie analitycznej własny pomiar dostaje zdarzenie ze źródłem ruchu", () => {
     trackFunnel("plan_selected", { pakiet: "basic" });
 

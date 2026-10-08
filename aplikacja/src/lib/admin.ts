@@ -1,17 +1,19 @@
 import { cookies } from "next/headers";
 
-/**
- * Dostep do sekcji administracji.
- *
- * Rozstrzyga **rola zapisana w bazie** (`users.rola = "admin"`). Wykaz adresow
- * w ADMIN_EMAILE zostaje wylacznie jako rozruch: konta administracyjne, ktore
- * nie zalozyly jeszcze wpisu w bazie, wchodza po adresie. Gdy kazde bedzie
- * mialo rekord z rola, zmienna mozna usunac.
- *
- * Sprawdzenie idzie zawsze przez Workera — ciasteczko sesji jest podpisane po
- * jego stronie, wiec witryna nie ufa niczemu, co przyszlo od przegladarki.
- */
+// Dostęp do administracji rozstrzyga rola zapisana w bazie (users.rola), sprawdzana zawsze przez Workera.
+// ADMIN_EMAILE działa wyłącznie dla konta bez roli w odpowiedzi; jawna rola inna niż „admin” odmawia.
 const WORKER_URL = process.env.NEXT_PUBLIC_WORKER_URL || "https://api.e-kancelaria.app";
+
+export function decyzjaAdministratora(
+  konto: { email?: string; rola?: string | null },
+  rozruch: readonly string[],
+): string | null {
+  const email = (konto.email || "").toLowerCase();
+  if (!email) return null;
+  if (konto.rola === "admin") return email;
+  if (typeof konto.rola === "string" && konto.rola.trim() !== "") return null;
+  return rozruch.includes(email) ? email : null;
+}
 
 export async function adresAdministratora(): Promise<string | null> {
   const rozruch = (process.env.ADMIN_EMAILE || "")
@@ -27,13 +29,10 @@ export async function adresAdministratora(): Promise<string | null> {
     const res = await fetch(`${WORKER_URL}/users/me`, {
       headers: { Cookie: naglowek },
       cache: "no-store",
+      signal: AbortSignal.timeout(10_000),
     });
     if (!res.ok) return null;
-    const d = (await res.json()) as { email?: string; rola?: string };
-    const email = (d.email || "").toLowerCase();
-    if (!email) return null;
-    if (d.rola === "admin") return email;
-    return rozruch.includes(email) ? email : null;
+    return decyzjaAdministratora((await res.json()) as { email?: string; rola?: string | null }, rozruch);
   } catch {
     return null;
   }

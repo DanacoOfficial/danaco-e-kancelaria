@@ -271,6 +271,19 @@ export function zlozAnalize(
     ? /\b(rozbieżn|rozbież|odmienn|sporne|dwa stanowiska|nie jest jednolit)\w*/i.test(doOrzecznictwa.tekst)
     : false;
 
+  // Stanowiska rozbieżne to zdania z kotwicą do różnych orzeczeń. Bez nich każde omówienie nazywające
+  // rozbieżność (czego wymaga instrukcja silnika) przegrywało kontrolę „usrednienie_rozbieznosci”.
+  const stanowiska: Array<{ opis: string; przypisy: Przypis[] }> = [];
+  if (rozbiezne) {
+    const uzyte = new Set<string>();
+    for (const z of zdaniaZP) {
+      const orz = z.przypisy.filter((p) => rejestr.get(p.trafienie)?.repozytorium === "orzecznictwo");
+      if (!orz.length || orz.some((p) => uzyte.has(p.trafienie))) continue;
+      orz.forEach((p) => uzyte.add(p.trafienie));
+      stanowiska.push({ opis: dopelnijKropke(z.tekst), przypisy: orz });
+    }
+  }
+
   const analiza: Analiza = {
     ustalenie: sek(ustalenie),
     podstawa: sek(podstawa),
@@ -278,6 +291,7 @@ export function zlozAnalize(
     orzecznictwo: {
       ...sek(doOrzecznictwa),
       stanowisko: doOrzecznictwa ? (rozbiezne ? "rozbiezne" : "dominujace") : "brak",
+      ...(rozbiezne ? { stanowiska } : {}),
     },
     luka: {
       obecna: opcje.brakiRepozytoriow.length > 0 || opcje.budzetNiepelny,

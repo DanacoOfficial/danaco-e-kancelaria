@@ -32,7 +32,7 @@ export const metadata: Metadata = {
   // Marka na początku tytułu: strona główna była na pozycjach 65–96 dla własnej nazwy (SEO-N1).
   title: { absolute: "e-kancelaria.app — pomoc prawna online, pismo w 15 minut" },
   description:
-    "Pomoc prawna online w całej Polsce: pozew, rozwód, alimenty, sprzeciw od nakazu zapłaty, analiza umów. Gotowe pismo w 15 minut, od 149 zł, bez rejestracji.",
+    "Pomoc prawna online w całej Polsce: pozew, rozwód, alimenty, sprzeciw od nakazu zapłaty, analiza umów. Analiza od 149 zł, gotowe pismo procesowe od 399 zł, bez rejestracji.",
   alternates: { canonical: "https://e-kancelaria.app" },
   openGraph: {
     title: "e-kancelaria.app — pomoc prawna online, pismo w 15 minut",

@@ -52,6 +52,7 @@ Po Audicie zapisuje:
 """
 
 import sys
+from types import SimpleNamespace
 from datetime import datetime
 from pathlib import Path
 
@@ -372,57 +373,43 @@ def gate3_prawo(idx: DanacoIndex) -> dict:
                     f"Wzmocnienie #{i}: orzeczenie bez sygnatury"
                 )
 
-    # ── L1+L3+L4 — walidacja istnienia w bazie LEX (anti-halucynacja) ─────────
+    # L1+L3+L4: istnienie sygnatur i przepisów w pełnej bazie LEX. Każda kontrola osobno;
+    # przerwana kontrola (baza, transport, zła odpowiedź) daje blokadę NIEZWERYFIKOWANE.
     try:
         from danaco_audit.walidatory_lex import (
             waliduj_orzecznictwo, waliduj_przepisy, waliduj_lex_trace
         )
         from danaco_lex.navigator import LexNavigator
         navigator = LexNavigator()
-
-        # K2: wczytaj historyczny LEX_TRACE persystowany przez Ratio do vault
-        # i podstaw do navigator.trace przed walidacją (jego własny trace
-        # jest pusty — to świeża instancja w Audit).
-        try:
-            historyczny_trace = idx.load_lex_trace()
-            if historyczny_trace:
-                # Wstrzykuj trace do nawigatora — waliduj_lex_trace czyta nav.trace
-                navigator.trace = list(historyczny_trace)
-        except Exception:
-            pass
-
-        # L1+L4: sygnatury orzeczeń (istnienie + zgodność tezy)
-        for p in waliduj_orzecznictwo(idx, navigator):
-            tag = f"[{p['kod']}]"
-            opis = f"{tag} {p.get('kontekst', '')}: {p['opis']}"
-            if p['severity'] == 'BLOK':
-                problemy.append(opis)
-            else:
-                ostrzezenia.append(opis)
-
-        # L3: istnienie przepisów w kodeksach
-        for p in waliduj_przepisy(idx, navigator):
-            tag = f"[{p['kod']}]"
-            opis = f"{tag} {p.get('kontekst', '')}: {p['opis']}"
-            if p['severity'] == 'BLOK':
-                problemy.append(opis)
-            else:
-                ostrzezenia.append(opis)
-
-        # K2: LEX_TRACE — czy każda sygnatura/przepis cytowane w piśmie
-        # ma odpowiadające wywołanie nawigatora w trace. Walidator zawsze
-        # zwraca OSTRZEŻENIA (nie blokady) — może być fałszywie pozytywny
-        # gdy operator celowo wstawił sygnaturę ze swojej dokumentacji.
-        for p in waliduj_lex_trace(idx, navigator):
-            tag = f"[{p['kod']}]"
-            opis = f"{tag} {p.get('kontekst', '')}: {p['opis']}"
-            ostrzezenia.append(opis)  # zawsze ostrzeżenie, nigdy blokada
     except Exception as e:
-        # Tryb degradowany — gdy walidatory niedostępne, audit nie blokuje
-        ostrzezenia.append(
-            f"[DEGRADED] Walidatory anti-halucynacja niedostępne ({e}). "
-            f"Operator musi sam zweryfikować sygnatury i normy w piśmie."
-        )
+        problemy.append(f"[NIEZWERYFIKOWANE] Walidatory bazy LEX niedostępne ({e}) — "
+                        f"sygnatur i przepisów nie sprawdzono.")
+        navigator = None
+
+    if navigator is not None:
+        # Trace z fazy analizy (persystowany przez Ratio), bez wywołań wykonanych przez audyt.
+        try:
+            trace_analizy = list(idx.load_lex_trace() or [])
+        except Exception:
+            trace_analizy = []
+
+        for nazwa, walidator in (('orzecznictwo', waliduj_orzecznictwo), ('przepisy', waliduj_przepisy)):
+            try:
+                wyniki = walidator(idx, navigator)
+            except Exception as e:
+                problemy.append(f"[NIEZWERYFIKOWANE] Kontrola {nazwa} przerwana "
+                                f"({type(e).__name__}: {str(e)[:160]}).")
+                continue
+            for p in wyniki:
+                opis = f"[{p['kod']}] {p.get('kontekst', '')}: {p['opis']}"
+                (problemy if p.get('severity') == 'BLOK' else ostrzezenia).append(opis)
+
+        # LEX_TRACE zawsze jako ostrzeżenie (instrukcja.md, Gate 3).
+        try:
+            for p in waliduj_lex_trace(idx, SimpleNamespace(trace=trace_analizy)):
+                ostrzezenia.append(f"[{p['kod']}] {p.get('kontekst', '')}: {p['opis']}")
+        except Exception as e:
+            ostrzezenia.append(f"[TRACE_NIEZWERYFIKOWANY] Kontrola LEX_TRACE przerwana ({e}).")
 
     if problemy:
         return {

@@ -42,6 +42,29 @@ def save_json(data: dict, path: str) -> None:
     print(f"✅ Snapshot zapisany: {path}")
 
 
+KLUCZE_ARGUMENTOW = ("argumenty", "arguments", "lista")
+KLUCZE_DOKUMENTOW = ("dokumenty", "documents", "lista")
+
+
+def wpisy_rejestru(dane, klucze: tuple) -> list:
+    """Lista wpisów rejestru z listy albo ze słownika (format ArgumentRegister/DocumentLedger.to_dict
+    i starszy angielski). Słownik bez żadnego ze znanych kluczy to błąd, nie pusty rejestr."""
+    if isinstance(dane, list):
+        return dane
+    if not isinstance(dane, dict):
+        raise ValueError(f"Rejestr musi być listą albo obiektem JSON, otrzymano {type(dane).__name__}")
+    for klucz in klucze:
+        if klucz in dane:
+            wpisy = dane[klucz]
+            if not isinstance(wpisy, list):
+                raise ValueError(f"Pole rejestru '{klucz}' nie jest listą")
+            return wpisy
+    if not dane:
+        return []
+    raise ValueError(f"Nieznany format rejestru: brak pola {' / '.join(klucze)} "
+                     f"(klucze: {', '.join(sorted(dane))})")
+
+
 def build_snapshot(
     state: dict,
     register: list | dict,
@@ -51,8 +74,8 @@ def build_snapshot(
     """Build a complete state snapshot from components."""
     
     # Extract register entries
-    ar_entries = register if isinstance(register, list) else register.get("arguments", [])
-    dl_entries = ledger if isinstance(ledger, list) else ledger.get("documents", [])
+    ar_entries = wpisy_rejestru(register, KLUCZE_ARGUMENTOW)
+    dl_entries = wpisy_rejestru(ledger, KLUCZE_DOKUMENTOW)
     
     # Build locks status
     locks = state.get("locks", {})

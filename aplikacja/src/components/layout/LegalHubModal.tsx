@@ -10,6 +10,7 @@ import type { LucideIcon } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import { legalPanels } from "@/data/legal-hub-panels";
 import { legalContent } from "@/data/legal/content";
+import { drukujWezel } from "./druk-dokumentu";
 
 interface LegalHubModalProps {
   isOpen: boolean;
@@ -154,7 +155,10 @@ export default function LegalHubModal({
     } catch {}
   }, [markdown]);
 
-  const handlePrint = useCallback(() => window.print(), []);
+  const handlePrint = useCallback(() => {
+    if (contentRef.current) drukujWezel(contentRef.current);
+    else window.print();
+  }, []);
 
   /* Search results */
   const searchResults = useMemo(() => {

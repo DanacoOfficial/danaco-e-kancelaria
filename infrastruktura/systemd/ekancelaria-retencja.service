@@ -17,4 +17,4 @@ PrivateTmp=true
 ProtectSystem=strict
 ProtectHome=true
 CapabilityBoundingSet=CAP_DAC_OVERRIDE CAP_DAC_READ_SEARCH CAP_FOWNER
-ReadWritePaths=-/var/lib/ekancelaria-silnik -/var/lib/ekancelaria/dokumenty-pdf -/danaco-services/logs/e-kancelaria-app/production/caddy
+ReadWritePaths=-/var/lib/ekancelaria-silnik -/var/lib/ekancelaria/dokumenty-pdf -/var/lib/ekancelaria-most -/danaco-services/logs/e-kancelaria-app/production/caddy

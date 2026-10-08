@@ -145,6 +145,8 @@ function usunKoszyk(): void {
 // Zdarzenia kreatora, które są konwersjami: start zgłoszenia (raz na sesję) i przejście do płatności.
 // Koszyk do konwersji zakupu zapisuje kreator osobno (zapamietajKoszyk), bo numer sprawy nie idzie do pomiaru lejka.
 export function przekazZdarzenieKreatora(zdarzenie: string, props: Record<string, unknown>): void {
+  // Identyfikator sesji konwersji trafia do sessionStorage dopiero po zgodzie reklamowej.
+  if (!maZgodeReklamowa()) return;
   const sesja = sesjaKonwersji();
   if (!sesja) return;
   if (zdarzenie === "category_selected") {

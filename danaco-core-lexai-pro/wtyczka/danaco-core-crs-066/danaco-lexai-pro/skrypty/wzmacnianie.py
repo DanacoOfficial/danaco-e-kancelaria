@@ -282,7 +282,7 @@ def compile_architecture(issues: list[dict], reconstructions: list[dict]) -> dic
             'label':      issue.get('issue_label', ''),
             'strength':   issue.get('processual_strength'),
             'role':       role,
-            'path_used':  rec.get('primary_path', {}).get('name', '—') if rec.get('reconstructed') else '—',
+            'path_used':  (rec.get('primary_path') or {}).get('name', '—') if rec.get('reconstructed') else '—',
             'complete':   rec.get('argumenty_wzmocnione', not rec.get('needs_reconstruction', False)),
         }
 

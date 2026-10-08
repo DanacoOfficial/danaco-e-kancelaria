@@ -81,6 +81,59 @@ async function anulujSubskrypcje(id: string): Promise<boolean> {
   return false;
 }
 
+type Powiazanie = "powiazany" | "niepowiazany" | "blad";
+
+/** Odczyt obiektu z API Stripe; `null` przy błędzie sieci albo odpowiedzi 5xx (do ponowienia). */
+async function odczytStripe(sciezka: string, klucz: string): Promise<{ ok: boolean; dane: Record<string, unknown> } | null> {
+  try {
+    const res = await fetch(`https://api.stripe.com/v1/${sciezka}`, {
+      headers: { Authorization: `Bearer ${klucz}` },
+      signal: AbortSignal.timeout(10_000),
+    });
+    if (res.status >= 500) return null;
+    return { ok: res.ok, dane: ((await res.json().catch(() => ({}))) ?? {}) as Record<string, unknown> };
+  } catch {
+    return null;
+  }
+}
+
+const idObiektu = (v: unknown): string | null =>
+  typeof v === "string" ? v : v && typeof v === "object" && typeof (v as { id?: unknown }).id === "string" ? (v as { id: string }).id : null;
+
+/**
+ * Czy zwrócona płatność należy do subskrypcji wskazanej przez Workera (PŁ-06). Konto Stripe jest wspólne
+ * z innymi serwisami, a Worker wybiera abonament także po samym kliencie Stripe — zwrot niezwiązanej
+ * płatności tego klienta nie może kończyć cudzej ani naszej, opłaconej subskrypcji. Wymagany łańcuch:
+ * subskrypcja e-kancelarii → ten sam klient → faktura zwróconej płatności → ta sama subskrypcja.
+ * Faktura płatności: pole `invoice` obciążenia (API sprzed 2025-03-31) albo wykaz `invoice_payments`.
+ */
+async function zwrotDotyczySubskrypcji(obciazenie: Record<string, unknown>, sub: string, klucz: string): Promise<Powiazanie> {
+  const subskrypcja = await odczytStripe(`subscriptions/${encodeURIComponent(sub)}`, klucz);
+  if (!subskrypcja) return "blad";
+  const s = subskrypcja.dane as { status?: string; customer?: unknown; metadata?: Record<string, string> };
+  if (!subskrypcja.ok || s.metadata?.serwis !== "e-kancelaria") return "niepowiazany";
+  const klientObciazenia = idObiektu(obciazenie.customer);
+  if (klientObciazenia && idObiektu(s.customer) && klientObciazenia !== idObiektu(s.customer)) return "niepowiazany";
+
+  let faktura = idObiektu(obciazenie.invoice);
+  const intencja = idObiektu(obciazenie.payment_intent);
+  if (!faktura && intencja) {
+    const platnosci = await odczytStripe(
+      `invoice_payments?payment[type]=payment_intent&payment[payment_intent]=${encodeURIComponent(intencja)}&limit=1`, klucz,
+    );
+    if (!platnosci) return "blad";
+    const pierwsza = (platnosci.dane.data as Array<{ invoice?: unknown }> | undefined)?.[0];
+    faktura = platnosci.ok ? idObiektu(pierwsza?.invoice) : null;
+  }
+  if (!faktura) return "niepowiazany";
+  const odczyt = await odczytStripe(`invoices/${encodeURIComponent(faktura)}`, klucz);
+  if (!odczyt) return "blad";
+  if (!odczyt.ok) return "niepowiazany";
+  const f = odczyt.dane as { subscription?: unknown; parent?: { subscription_details?: { subscription?: unknown } } };
+  const subFaktury = idObiektu(f.subscription) ?? idObiektu(f.parent?.subscription_details?.subscription);
+  return subFaktury === sub ? "powiazany" : "niepowiazany";
+}
+
 // Zdarzenia, które zmieniają stan sprawy. Endpoint w panelu Stripe musi je subskrybować.
 const ZAKUP = ["checkout.session.completed", "checkout.session.async_payment_succeeded"];
 const PLATNOSC = [
@@ -134,7 +187,25 @@ export async function POST(request: NextRequest) {
     // Pełny zwrot za abonament: Worker wygasił dostęp, subskrypcję w Stripe kończy witryna.
     // Niepowodzenie → 502, Stripe ponowi dostawę, a Worker wskaże tę samą subskrypcję.
     if (event.type === "charge.refunded" && przekazane.anulujSubskrypcje) {
-      if (!(await anulujSubskrypcje(przekazane.anulujSubskrypcje))) {
+      const sub = przekazane.anulujSubskrypcje;
+      const klucz = process.env.STRIPE_SECRET_KEY;
+      const powiazanie = klucz && ID_SUBSKRYPCJI.test(sub)
+        ? await zwrotDotyczySubskrypcji(event.data.object, sub, klucz)
+        : "blad";
+      if (powiazanie === "blad") {
+        return NextResponse.json({ error: "Nie sprawdzono powiązania zwrotu z subskrypcją" }, { status: 502 });
+      }
+      if (powiazanie === "niepowiazany") {
+        // Bez jednoznacznego powiązania nie anulujemy niczego w Stripe; decyzję podejmuje obsługa.
+        console.error(`Webhook: zwrot ${String(event.data.object.id ?? "")} bez powiązania z subskrypcją ${sub} — anulowanie wstrzymane`);
+        await przekazDoWorkera(JSON.stringify({
+          ...(event.id ? { id: `ekancelaria.anulowanie_wstrzymane:${event.id}` } : {}),
+          type: "ekancelaria.anulowanie_wstrzymane",
+          data: { object: { subskrypcja: sub, obciazenie: String(event.data.object.id ?? ""), zdarzenie: event.id ?? "" } },
+        }), "ekancelaria.anulowanie_wstrzymane");
+        return NextResponse.json({ received: true, anulowanie: "wstrzymane" });
+      }
+      if (!(await anulujSubskrypcje(sub))) {
         return NextResponse.json({ error: "Nie anulowano subskrypcji" }, { status: 502 });
       }
     }
@@ -150,16 +221,29 @@ export async function POST(request: NextRequest) {
     amount_total?: number;
     payment_status?: string;
     payment_intent?: string | null;
+    subscription?: string | { id?: string } | null;
     metadata?: { planId?: string; caseId?: string; addons?: string; zamowienieId?: string };
+  };
+  // Druga opłacona sesja tego samego zamówienia (PŁ-01): Worker wskazuje jej subskrypcję do anulowania.
+  // Anulujemy wyłącznie subskrypcję tej sesji — inna wartość z Workera nie ma powiązania ze zdarzeniem.
+  const nadmiarowa = async (odpowiedz: OdpowiedzWorkera): Promise<NextResponse | null> => {
+    const sub = odpowiedz.anulujSubskrypcje;
+    if (!sub) return null;
+    if (sub !== idObiektu(sesja.subscription)) {
+      console.error(`Webhook: Worker wskazał subskrypcję ${sub} spoza sesji ${sesja.id} — anulowanie wstrzymane`);
+      return null;
+    }
+    return (await anulujSubskrypcje(sub)) ? null : NextResponse.json({ error: "Nie anulowano subskrypcji" }, { status: 502 });
   };
   // Zamówienie produktu spoza kreatora (abonament, LexArena, VIP): kwotę i walutę sprawdza Worker
   // względem zamówienia zapisanego przed płatnością, więc cennik pakietów tu nie obowiązuje.
   if (sesja.metadata?.zamowienieId) {
-    if (!(await przekazDoWorkera(body, event.type))) {
+    const przekazane = await przekazDoWorkera(body, event.type);
+    if (!przekazane) {
       console.error(`Webhook: nie przekazano zamówienia produktu do Workera — sesja=${sesja.id}`);
       return NextResponse.json({ error: "Nie przekazano do systemu zamówień" }, { status: 502 });
     }
-    return NextResponse.json({ received: true });
+    return (await nadmiarowa(przekazane)) ?? NextResponse.json({ received: true });
   }
   // Sesja bez sprawy pochodzi z innego serwisu na wspólnym koncie — 200, bez ponowień.
   if (!sesja.metadata?.caseId) {
@@ -200,5 +284,5 @@ export async function POST(request: NextRequest) {
     console.error(`Webhook: nie przekazano do Workera — sesja=${sesja.id}, sprawa=${sesja.metadata.caseId}`);
     return NextResponse.json({ error: "Nie przekazano do systemu analiz" }, { status: 502 });
   }
-  return NextResponse.json({ received: true });
+  return (await nadmiarowa(przekazano)) ?? NextResponse.json({ received: true });
 }

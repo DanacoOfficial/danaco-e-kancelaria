@@ -189,12 +189,12 @@ class LexNavigator:
         klucz = f"lex:{rekord.get('id') or rekord.get('_id') or rekord.get('sygnatura')}"
         teza = rekord.get('teza')
         self._orzeczenia[klucz] = {
-            'sygnatura': rekord.get('sygnatura', ''),
-            'sad': rekord.get('sad') or rekord.get('sad_typ', ''),
+            'sygnatura': rekord.get('sygnatura') or '',
+            'sad': rekord.get('sad') or rekord.get('sad_typ') or '',
             'sad_typ': rekord.get('sad_typ', ''),
             'data_wyroku': rekord.get('data_wyroku') or '',
             'status': _status_orzeczenia(rekord.get('status', '')),
-            'tytul': (teza if teza and teza != 'None' else rekord.get('przypis', ''))[:300],
+            'tytul': str((teza if teza and teza != 'None' else rekord.get('przypis')) or '')[:300],
             'teza': teza if teza and teza != 'None' else '',
             'lex_nr': rekord.get('identyfikator_stabilny', ''),
             'rodzaj': rekord.get('rodzaj', ''),
@@ -218,6 +218,10 @@ class LexNavigator:
         wynik = list(dict.fromkeys(klucze))[:limit]
         self._log_trace('znajdz_orzeczenia_dla_przepisu', przepis,
                         f'OK:{len(wynik)} orzeczeń' if wynik else 'BRAK')
+        for klucz in wynik:
+            sygnatura = self._orzeczenia.get(klucz, {}).get('sygnatura')
+            if sygnatura:
+                self._log_trace('znajdz_orzeczenia.orzeczenie', sygnatura, f'{klucz} ({przepis})')
         return wynik
 
     def meta_orzeczenia(self, sciezka_wzgl: str) -> Optional[dict]:

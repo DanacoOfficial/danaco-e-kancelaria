@@ -2,7 +2,8 @@
 """Kontrola wydania: obchód map witryny na wskazanej instancji i bramki SEO.
 
 Użycie: kontrola-witryny.py [BAZA] [--raport PLIK]   (domyślnie http://127.0.0.1:4001)
-Bramki (kod wyjścia 2 przy którejkolwiek): adres z mapy ≠ 200; noindex w mapie; canonical ≠ adres;
+Bramki (kod wyjścia 2 przy którejkolwiek): indeks map albo segment mapy ≠ 200 lub bez adresów, mniej adresów niż
+--min-adresow; adres z mapy ≠ 200; noindex w mapie; canonical ≠ adres;
 brak lub więcej niż jeden H1; zdublowany title; odsyłacz wewnętrzny do 404/5xx; strona artykułu
 przepisu bez bloku cytatu źródłowego; hub tematu ≠ 200. Informacyjnie: długości title/opisu, słowa.
 """
@@ -35,17 +36,27 @@ def g(p, s):
     return html.unescape(m.group(1)) if m else None
 
 
-def main():
+def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("baza", nargs="?", default="http://127.0.0.1:4001")
     ap.add_argument("--raport", default="")
-    a = ap.parse_args()
-    sciezki = []
-    _, indeks = pobierz(a.baza, "/sitemap-index.xml")
-    for mapa in re.findall(r"<loc>([^<]+)</loc>", indeks):
-        _, xml = pobierz(a.baza, mapa.replace(KANON, ""))
-        sciezki += [l.replace(KANON, "") or "/" for l in re.findall(r"<loc>([^<]+)</loc>", xml)]
-    bledy, info, tytuly = defaultdict(list), {}, Counter()
+    ap.add_argument("--min-adresow", type=int, default=1, help="najmniej adresów w mapach (zanik tras = błąd)")
+    a = ap.parse_args(argv)
+    sciezki, bledy, info, tytuly = [], defaultdict(list), {}, Counter()
+    # Pokrycie jest bramką samo w sobie (audyt 08.10.2026, OPS-06): indeks i każdy segment mapy muszą odpowiedzieć 200
+    # z co najmniej jednym <loc>, inaczej „zero błędów” znaczyłoby tylko „nic nie sprawdzono”.
+    st, indeks = pobierz(a.baza, "/sitemap-index.xml")
+    mapy = re.findall(r"<loc>([^<]+)</loc>", indeks) if st == 200 else []
+    if st != 200 or not mapy:
+        bledy["mapa_indeks"].append(f"/sitemap-index.xml → {st}, map: {len(mapy)}")
+    for mapa in mapy:
+        st, xml = pobierz(a.baza, mapa.replace(KANON, ""))
+        adresy = re.findall(r"<loc>([^<]+)</loc>", xml) if st == 200 else []
+        if st != 200 or not adresy:
+            bledy["mapa_segment"].append(f"{mapa} → {st}, adresów: {len(adresy)}")
+        sciezki += [l.replace(KANON, "") or "/" for l in adresy]
+    if len(sciezki) < a.min_adresow:
+        bledy["pokrycie"].append(f"adresów w mapach: {len(sciezki)} (minimum {a.min_adresow})")
     odsylacze = set()
     for p in sciezki:
         st, s = pobierz(a.baza, p)

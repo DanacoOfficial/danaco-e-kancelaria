@@ -23,7 +23,7 @@ Wytworzyć dossier „na salę" — memorandum robocze prowadzącego: mowa końc
 ## Wyzwalacz i zlecenie
 ```json
 { "id": "2026-06-16T1024_IIKp20426_dossier", "case_folder": "II_Kp_204-26",
-  "sygnatura": "II Kp 204/26", "preset": "dossier",
+  "sygnatura": "II Kp 100/26", "preset": "dossier",
   "parametry": { "linia_przeciwnika": [] }, "status": "NOWE" }
 ```
 

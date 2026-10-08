@@ -82,6 +82,34 @@ def _parsuj_norme(norma: str) -> Optional[tuple[str, str]]:
 # L1 + L4 — Walidacja sygnatur orzeczeń (z opcjonalną walidacją tezy)
 # ═════════════════════════════════════════════════════════════════════════════
 
+def _niezweryfikowane(co: str, kontekst: str, blad: Exception, **pola) -> dict:
+    """Kontrola przerwana błędem bazy albo transportu: wynik nieustalony, który blokuje wydanie."""
+    return {
+        'severity': 'BLOK', 'kod': 'NIEZWERYFIKOWANE', 'kontekst': kontekst, **pola,
+        'opis': (f"{co}: weryfikacja w pełnej bazie Danaco LEX nieukończona "
+                 f"({type(blad).__name__}: {str(blad)[:160]}). Wynik nieustalony."),
+    }
+
+
+def _status_bazy(navigator, kontekst_bledu: str) -> tuple[Optional[dict], str]:
+    """(blokada, tryb): blokada LEX_NIEDOSTEPNA albo NIEZWERYFIKOWANE, gdy baza nie odpowiada."""
+    try:
+        status = navigator.status_baz()
+        tryb = str(status.get('tryb') or '') if isinstance(status, dict) else ''
+    except Exception as e:
+        return _niezweryfikowane('Status bazy', '', e), ''
+    if tryb == 'brak_baz':
+        return {
+            'severity': 'BLOK',
+            'kod': 'LEX_NIEDOSTEPNA',
+            'sygnatura': '',
+            'norma': '',
+            'kontekst': '',
+            'opis': f'Pełna baza Danaco LEX niedostępna — {kontekst_bledu}',
+        }, tryb
+    return None, tryb
+
+
 def _sygnatury_do_sprawdzenia(idx) -> list[tuple[str, str, dict]]:
     """Sygnatury z wzmocnień, subsumpcji i rejestru argumentów: (sygnatura, kontekst, źródło)."""
     do_sprawdzenia: list[tuple[str, str, dict]] = []
@@ -104,6 +132,58 @@ def _sygnatury_do_sprawdzenia(idx) -> list[tuple[str, str, dict]]:
     return do_sprawdzenia
 
 
+# Repertoria SN, NSA, sądów apelacyjnych i WSA: orzeczenia z tych repertoriów są w pełnej bazie LEX.
+# Sygnatury sądów rejonowych i okręgowych w treści pisma to zwykle postępowania samej sprawy.
+REPERTORIA_ORZECZNICTWA = frozenset({
+    'CSK', 'CSKP', 'CNP', 'CNPP', 'CZP', 'CZ', 'CO', 'UK', 'UKN', 'UZ', 'UZP', 'USK', 'UNP',
+    'PK', 'PSK', 'PSKP', 'PZ', 'PZP', 'PNP', 'KK', 'KZP', 'KO', 'KS', 'KZ', 'KSP', 'KDP', 'WK', 'WZ',
+    'NSNC', 'NSNK', 'NSNP', 'NSNZ', 'OSK', 'FSK', 'GSK', 'OPS', 'FPS', 'GPS', 'OZ', 'FZ', 'GZ', 'OW',
+    'ACA', 'ACZ', 'AGA', 'AGZ', 'AKA', 'AKZ', 'APA', 'APZ', 'AUA', 'AUZ', 'SA',
+})
+
+
+def repertorium(sygnatura: str) -> str:
+    czesci = _normalize_sygnatura(sygnatura).split(' ')
+    return czesci[1].split('/')[0] if len(czesci) > 2 else ''
+
+
+def waliduj_sygnatury_tekstu(sygnatury: dict, navigator) -> list[dict]:
+    """Istnienie w pełnej bazie LEX sygnatur powołanych w treści (pismo, warstwy, opisy).
+
+    sygnatury: {sygnatura: lokalizacja}. Brak w bazie sygnatury z repertorium SN, NSA, SA
+    albo WSA blokuje (NOT_FOUND); innej — ostrzeżenie do weryfikacji (SYGNATURA_POZA_BAZA),
+    bo może to być postępowanie, którego dotyczy sprawa.
+    """
+    if not sygnatury:
+        return []
+    blokada, _ = _status_bazy(navigator, 'sygnatur powołanych w treści nie da się zweryfikować.')
+    if blokada:
+        return [blokada]
+    problemy = []
+    for sig, lokalizacja in sorted(sygnatury.items()):
+        kontekst = f'treść: {lokalizacja}'
+        try:
+            istnieje = navigator.orzeczenie_istnieje(sig)
+        except Exception as e:
+            problemy.append(_niezweryfikowane(f"Sygnatura '{sig}'", kontekst, e, sygnatura=sig))
+            continue
+        if istnieje:
+            continue
+        if repertorium(sig) in REPERTORIA_ORZECZNICTWA:
+            problemy.append({
+                'severity': 'BLOK', 'kod': 'NOT_FOUND', 'sygnatura': sig, 'kontekst': kontekst,
+                'opis': (f"Sygnatura '{sig}' nie istnieje w pełnej bazie Danaco LEX. "
+                         f"Ryzyko halucynacji — usuń albo zastąp orzeczeniem z bazy."),
+            })
+        else:
+            problemy.append({
+                'severity': 'OSTRZ', 'kod': 'SYGNATURA_POZA_BAZA', 'sygnatura': sig, 'kontekst': kontekst,
+                'opis': (f"Sygnatura '{sig}' nie występuje w bazie LEX; jeżeli nie oznacza postępowania "
+                         f"w tej sprawie, wymaga weryfikacji."),
+            })
+    return problemy
+
+
 def _waliduj_orzecznictwo_pelna_baza(idx, navigator) -> list[dict]:
     """L1 + L4 na pełnej bazie Danaco LEX: istnienie sygnatury i wierność tezy."""
     problemy = []
@@ -113,7 +193,12 @@ def _waliduj_orzecznictwo_pelna_baza(idx, navigator) -> list[dict]:
         if (sig_norm, kontekst) in sprawdzone:
             continue
         sprawdzone.add((sig_norm, kontekst))
-        if not navigator.orzeczenie_istnieje(sig):
+        try:
+            istnieje = navigator.orzeczenie_istnieje(sig)
+        except Exception as e:
+            problemy.append(_niezweryfikowane(f"Sygnatura '{sig}'", kontekst, e, sygnatura=sig))
+            continue
+        if not istnieje:
             problemy.append({
                 'severity': 'BLOK', 'kod': 'NOT_FOUND', 'sygnatura': sig, 'kontekst': kontekst,
                 'opis': (f"Sygnatura '{sig}' nie istnieje w pełnej bazie Danaco LEX. "
@@ -124,7 +209,14 @@ def _waliduj_orzecznictwo_pelna_baza(idx, navigator) -> list[dict]:
         if isinstance(zrodlo, dict):
             teza = zrodlo.get('teza') or zrodlo.get('cytat') or zrodlo.get('fragment') or ''
         if teza and len(teza) >= 30:
-            ocena = navigator.wiernosc_cytatu(teza, sig)
+            try:
+                ocena = navigator.wiernosc_cytatu(teza, sig)
+            except Exception as e:
+                problemy.append({**_niezweryfikowane(f"Teza do '{sig}'", kontekst, e, sygnatura=sig),
+                                 'severity': 'OSTRZ'})
+                continue
+            if not isinstance(ocena, dict):
+                ocena = {'blad': 'nieprawidłowa odpowiedź bazy'}
             if str(ocena.get('status', '')).upper() not in ('WIERNY', 'DOSLOWNY', 'DOSŁOWNY', 'PARAFRAZA', 'ZGODNY'):
                 problemy.append({
                     'severity': 'OSTRZ', 'kod': 'TEZA_NIESPOJNA', 'sygnatura': sig, 'kontekst': kontekst,
@@ -149,17 +241,11 @@ def waliduj_orzecznictwo(idx, navigator) -> list[dict]:
     """
     problemy = []
 
-    # Tryb degradowany — gdy baza niedostępna
-    status = navigator.status_baz()
-    if status['tryb'] == 'brak_baz':
-        return [{
-            'severity': 'BLOK',
-            'kod': 'LEX_NIEDOSTEPNA',
-            'sygnatura': '',
-            'kontekst': '',
-            'opis': ('Pełna baza Danaco LEX niedostępna — cytowanych orzeczeń nie da się '
-                     'zweryfikować, a zapasowej bazy nie ma (07.10.2026).'),
-        }]
+    blokada, tryb = _status_bazy(navigator, 'cytowanych orzeczeń nie da się zweryfikować, '
+                                            'a zapasowej bazy nie ma (07.10.2026).')
+    if blokada:
+        return [blokada]
+    status = {'tryb': tryb}
 
     # Pełna baza Danaco LEX (e-kancelaria, od 07.10.2026): sygnatury i tezy sprawdza
     # się bezpośrednio w bazie, bez lokalnych indeksów JSON.
@@ -297,15 +383,9 @@ def waliduj_przepisy(idx, navigator) -> list[dict]:
     """
     problemy = []
 
-    status = navigator.status_baz()
-    if status['tryb'] == 'brak_baz':
-        return [{
-            'severity': 'BLOK',
-            'kod': 'LEX_NIEDOSTEPNA',
-            'norma': '',
-            'kontekst': '',
-            'opis': 'Pełna baza Danaco LEX niedostępna — istnienia przepisów nie da się sprawdzić.',
-        }]
+    blokada, _ = _status_bazy(navigator, 'istnienia przepisów nie da się sprawdzić.')
+    if blokada:
+        return [blokada]
 
     kodeksy_dostepne = set(navigator.lista_kodeksow())
 
@@ -349,19 +429,18 @@ def waliduj_przepisy(idx, navigator) -> list[dict]:
             })
             continue
 
-        # Sprawdź czy artykuł istnieje
         try:
             tresc = navigator.pokaz_artykul(skrot, numer_art)
-        except Exception:
-            tresc = None
+        except Exception as e:
+            problemy.append(_niezweryfikowane(f"Norma '{norma}'", f'subsumpcja #{i}', e, norma=norma))
+            continue
 
-        # pokaz_artykul zwraca string '[Nie znaleziono art. X w Y.md]' gdy art. nie istnieje
+        # Brak artykułu: komunikat nawigatora '[Nie znaleziono art. X ...]' na początku odpowiedzi.
         tresc_str = str(tresc or '').strip()
         nie_istnieje = (
             not tresc_str
             or len(tresc_str) < 10
-            or 'nie znaleziono' in tresc_str.lower()
-            or 'nie znaleziono' in tresc_str[:80].lower()
+            or tresc_str.lower().startswith('[nie znaleziono')
         )
 
         if nie_istnieje:
@@ -455,38 +534,46 @@ def waliduj_pismo_deep(idx) -> list[dict]:
 # Wrapper — wywołanie wszystkich walidatorów (do użytku w audit.py)
 # ═════════════════════════════════════════════════════════════════════════════
 
+def tekst_pisma(wartosc) -> str:
+    """Cały tekst pisma niezależnie od formatu sekcji: napis, lista napisów, lista lub słownik sekcji."""
+    if isinstance(wartosc, str):
+        return wartosc
+    if isinstance(wartosc, dict):
+        return '\n'.join(tekst_pisma(v) for v in wartosc.values())
+    if isinstance(wartosc, (list, tuple)):
+        return '\n'.join(tekst_pisma(v) for v in wartosc)
+    return ''
+
+
+def cytowania_w_tekscie(tekst: str) -> tuple[set[str], set[str]]:
+    """(sygnatury, normy) powołane w tekście według SYG_PATTERN i ART_PATTERN."""
+    sygnatury = {re.sub(r'\s+', ' ', s).strip() for s in SYG_PATTERN.findall(tekst or '')}
+    normy = {re.sub(r'\s+', ' ', m.group(0)).strip() for m in ART_PATTERN.finditer(tekst or '')}
+    return sygnatury, normy
+
+
+def _numer_glowny(numer_art: str) -> str:
+    return re.split(r'§|¶|pkt|ust', numer_art)[0].strip().rstrip('.').lower()
+
+
+def _pobranie_udane(wpis: dict) -> bool:
+    podsumowanie = str(wpis.get('wynik_summary', ''))
+    if 'NOT_FOUND' in podsumowanie or podsumowanie.startswith(('BRAK', 'OK:0 ')):
+        return False
+    return podsumowanie != 'OK:0'
+
+
 def waliduj_lex_trace(idx, navigator) -> list[dict]:
     """
-    LEX_TRACE (8.3.4): sprawdza, że każde cytowanie w piśmie ma
-    odpowiadający trace wywołania nawigatora.
-    
-    Cytowanie sygnatury bez wywołania nawigatora == prawdopodobna halucynacja
-    (sygnatura wzięta z pamięci modelu, nie z bazy LEX).
-    
-    Strategia:
-        1. Wyciągnij wszystkie sygnatury orzeczeń + przepisów cytowane w
-           treści draft_pisma (uzasadnienie, petitum)
-        2. Dla każdej sprawdź czy w navigator.trace istnieje wpis
-           o znajdz_orzeczenia_dla_przepisu / pokaz_artykul / wzmocnij
-           który mógł zwrócić tę sygnaturę / przepis
-        3. Cytowania bez trace → ostrzeżenie BRAK_TRACE_LEX (ŚREDNIE)
-    
-    Walidator jest **OSTRZEŻENIEM** (nie blokadą), bo:
-        - vault może być wczytany z poprzedniej sesji (trace się resetuje)
-        - operator mógł celowo wstawić sygnaturę z dokumentu klienta
-    Twardą blokadą pozostaje `waliduj_orzecznictwo` (sprawdza ISTNIENIE w bazie).
-    LEX_TRACE jest sygnałem dodatkowym dla red flag scenariuszy.
-    
-    Args:
-        idx: DanacoIndex sprawy (z draft_pisma)
-        navigator: LexNavigator z wypełnionym trace[]
-    
-    Returns:
-        Lista problemów (severity='OSTRZ', kod='BRAK_TRACE_LEX')
-    """
-    problemy = []
+    LEX_TRACE: każde cytowanie w piśmie ma udane pobranie tego samego źródła w trace nawigatora.
 
-    # Tryb degradowany: brak nawigatora albo trace pusty (nie używany w pipeline)
+    Sygnatura: wpis 'orzeczenie', 'wzmocnij.orzeczenie' albo 'znajdz_orzeczenia.orzeczenie'
+    z tą samą sygnaturą i wynikiem innym niż NOT_FOUND. Przepis: udane 'pokaz_artykul'
+    tego samego kodeksu i artykułu albo udane wyszukanie orzeczeń do tego przepisu.
+    Wynik to wyłącznie ostrzeżenia (BRAK_TRACE_LEX, BRAK_TRACE_PRZEPIS); istnienie źródeł
+    w bazie sprawdzają waliduj_orzecznictwo i waliduj_przepisy. Trace przekazany tu powinien
+    pochodzić z fazy analizy, bez wywołań wykonanych przez sam audyt.
+    """
     trace = getattr(navigator, 'trace', None)
     if trace is None:
         return [{
@@ -498,7 +585,6 @@ def waliduj_lex_trace(idx, navigator) -> list[dict]:
         }]
 
     if not trace:
-        # Trace pusty — pipeline mógł użyć cached vault bez wywołań nawigatora
         return [{
             'severity': 'OSTRZ',
             'kod': 'TRACE_PUSTY',
@@ -508,7 +594,6 @@ def waliduj_lex_trace(idx, navigator) -> list[dict]:
                      'cytowania pochodzą z poprzedniej sesji albo z pamięci modelu.'),
         }]
 
-    # Wyciągnij draft pisma
     try:
         draft = idx.load('draft_pisma')
     except Exception:
@@ -522,79 +607,47 @@ def waliduj_lex_trace(idx, navigator) -> list[dict]:
     if not draft:
         return []
 
-    # Zbierz całą treść pisma
-    teksty = []
-    for sek in (draft.get('uzasadnienie') or []):
-        if isinstance(sek, dict):
-            teksty.append(sek.get('tresc', ''))
-    for w in (draft.get('petitum') or []):
-        if isinstance(w, dict):
-            teksty.append(w.get('tresc', ''))
-    pelny_tekst = '\n'.join(teksty)
+    cytowane_sygnatury, cytowane_normy = cytowania_w_tekscie(tekst_pisma(draft))
+    udane = [w for w in trace if isinstance(w, dict) and _pobranie_udane(w)]
+    pobrane_sygnatury = {
+        _normalize_sygnatura(str(w.get('args', ''))) for w in udane
+        if w.get('metoda') in ('orzeczenie', 'wzmocnij.orzeczenie', 'znajdz_orzeczenia.orzeczenie')
+    }
+    pobrane_artykuly = set()
+    for w in udane:
+        if w.get('metoda') == 'pokaz_artykul' and ':' in str(w.get('args', '')):
+            kodeks, numer = str(w['args']).split(':', 1)
+            pobrane_artykuly.add((kodeks.strip().upper(), _numer_glowny(numer)))
+        elif w.get('metoda') in ('wzmocnij', 'znajdz_orzeczenia_dla_przepisu'):
+            parsed = _parsuj_norme(str(w.get('args', '')))
+            if parsed:
+                pobrane_artykuly.add((parsed[0], _numer_glowny(parsed[1])))
 
-    # Wyciągnij wszystkie sygnatury i przepisy z treści
-    cytowane_sygnatury = set(SYG_PATTERN.findall(pelny_tekst))
-    cytowane_normy = set()
-    for m in ART_PATTERN.finditer(pelny_tekst):
-        norma = m.group(0)
-        cytowane_normy.add(norma)
+    problemy = []
+    for sygn in sorted(cytowane_sygnatury):
+        if _normalize_sygnatura(sygn) not in pobrane_sygnatury:
+            problemy.append({
+                'severity': 'OSTRZ',
+                'kod': 'BRAK_TRACE_LEX',
+                'kontekst': f'sygnatura w piśmie: {sygn}',
+                'opis': (f"Sygnatura '{sygn}' cytowana w piśmie, ale trace nie zawiera udanego "
+                         f"pobrania tego orzeczenia z bazy LEX. Możliwa halucynacja "
+                         f"(model zacytował z pamięci, nie z bazy)."),
+            })
 
-    # Dla każdej sygnatury — sprawdź czy w trace
-    for sygn in cytowane_sygnatury:
-        sygn_norm = _normalize_sygnatura(sygn)
-        # Sygnatura może pojawić się w trace przez:
-        # - znajdz_orzeczenia_dla_przepisu → wynik zawiera ścieżkę z sygnaturą
-        # - wzmocnij.orzeczenie → args == sygnatura
-        ma_trace = any(
-            (w.get('metoda') == 'wzmocnij.orzeczenie' and
-             _normalize_sygnatura(w.get('args', '')) == sygn_norm)
-            for w in trace
-        )
-        if not ma_trace:
-            # Heurystyka miękka: jeśli w trace było jakieś znajdz_orzeczenia/wzmocnij,
-            # to OK (nawigator mógł zwrócić tę sygnaturę)
-            ma_jakies_szukanie = any(
-                w.get('metoda') in ('znajdz_orzeczenia_dla_przepisu', 'wzmocnij')
-                for w in trace
-            )
-            if not ma_jakies_szukanie:
-                problemy.append({
-                    'severity': 'OSTRZ',
-                    'kod': 'BRAK_TRACE_LEX',
-                    'kontekst': f'sygnatura w piśmie: {sygn}',
-                    'opis': (f"Sygnatura '{sygn}' cytowana w piśmie, ale nie wykryto "
-                             f"wywołania nawigatora dla niej. Możliwa halucynacja "
-                             f"(model zacytował z pamięci, nie z bazy)."),
-                })
-
-    # Dla każdej normy — sprawdź czy pokaz_artykul był wywołany
-    for norma in cytowane_normy:
+    for norma in sorted(cytowane_normy):
         parsed = _parsuj_norme(norma)
         if not parsed:
             continue
         kodeks, art_num = parsed
-        # Sprawdź czy w trace jest pokaz_artykul z tym kodeksem i numerem
-        # albo wzmocnij/znajdz_orzeczenia_dla_przepisu z tą normą
-        klucz = f'{kodeks}:{art_num.split("§")[0].strip()}'
-        ma_pokaz = any(
-            w.get('metoda') == 'pokaz_artykul' and
-            w.get('args', '').upper().startswith(kodeks)
-            for w in trace
-        )
-        ma_wzmocnij = any(
-            w.get('metoda') in ('wzmocnij', 'znajdz_orzeczenia_dla_przepisu') and
-            kodeks.lower() in w.get('args', '').lower().replace('.', '').replace(' ', '')
-            for w in trace
-        )
-        if not ma_pokaz and not ma_wzmocnij:
+        if (kodeks, _numer_glowny(art_num)) not in pobrane_artykuly:
             problemy.append({
                 'severity': 'OSTRZ',
                 'kod': 'BRAK_TRACE_PRZEPIS',
                 'kontekst': f'norma w piśmie: {norma}',
-                'opis': (f"Norma '{norma}' cytowana w piśmie, ale nie wykryto "
-                         f"wywołania pokaz_artykul('{kodeks}', ...) ani "
-                         f"znajdz_orzeczenia('{norma}'). Operator nie potwierdził "
-                         f"brzmienia z bazy LEX."),
+                'opis': (f"Norma '{norma}' cytowana w piśmie, ale trace nie zawiera udanego "
+                         f"pobrania art. {_numer_glowny(art_num)} {kodeks} z bazy LEX. "
+                         f"Brzmienie przepisu nie zostało potwierdzone."),
             })
 
     return problemy

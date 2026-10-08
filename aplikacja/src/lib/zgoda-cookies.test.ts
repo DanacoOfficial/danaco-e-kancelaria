@@ -5,7 +5,21 @@ import {
   ZDARZENIE_ZGODY,
   czyJestZgoda,
   otworzUstawieniaCookies,
+  wartoscWyboruZgody,
 } from "./zgoda-cookies";
+
+describe("wartoscWyboruZgody — przyciski paska zgody (UI01)", () => {
+  it("„Tylko niezbędne” i zamknięcie zapisują essential także przy włączonym przełączniku", () => {
+    expect(wartoscWyboruZgody("niezbedne", true)).toBe("essential");
+    expect(wartoscWyboruZgody("niezbedne", false)).toBe("essential");
+  });
+
+  it("„Zapisz wybrane” zapisuje stan przełącznika, „Akceptuję wszystkie” — all", () => {
+    expect(wartoscWyboruZgody("wybrane", true)).toBe("analytics");
+    expect(wartoscWyboruZgody("wybrane", false)).toBe("essential");
+    expect(wartoscWyboruZgody("wszystkie", false)).toBe("all");
+  });
+});
 
 describe("zmiana i wycofanie zgody na cookies", () => {
   afterEach(() => {

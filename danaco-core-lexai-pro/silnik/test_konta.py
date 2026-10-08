@@ -156,11 +156,25 @@ class TestPuliSlotow(unittest.TestCase):
         watek.join(5)
         pierwszy.zwolnij()
 
-    def test_zwykly_bieg_nigdy_nie_czeka_nawet_przy_pelnych_slotach(self):
+    def test_zwykly_bieg_ponad_sloty_nie_startuje_po_terminie(self):
+        # AI-05: limit slotów jest twardy także dla zwykłych biegów (czat, LexArena, analiza).
         p = pula(sloty=1, rezerwa=1, glowne=KONTA[:2])
-        miejsca = [p.zajmij() for _ in range(5)]
+        miejsca = [p.zajmij() for _ in range(2)]
         self.assertEqual({m.profil for m in miejsca}, set(KONTA[:2]))
-        self.assertEqual(p.stan()["zwykle_w_toku"], 5)
+        with self.assertRaises(konta.BrakMiejsca) as blad:
+            p.zajmij(czekanie_s=0.05)
+        self.assertEqual(blad.exception.powod, "zajete")
+        self.assertEqual(p.stan()["zwykle_w_toku"], 2)
+
+    def test_zwolniony_slot_wpuszcza_czekajacy_zwykly_bieg(self):
+        p = pula(sloty=1, glowne=KONTA[:1])
+        pierwszy = p.zajmij()
+        wynik = queue.Queue()
+        watek = threading.Thread(target=lambda: wynik.put(p.zajmij(czekanie_s=5).profil))
+        watek.start()
+        pierwszy.zwolnij()
+        self.assertEqual(wynik.get(timeout=5), KONTA[0])
+        watek.join(5)
 
     @staticmethod
     def _czeka(p, priorytet=0, limit_s=5.0):
@@ -226,18 +240,21 @@ class TestPuliSlotow(unittest.TestCase):
         self.assertEqual(p.zajmij().profil, "/p/rez")
         self.assertIn(pula(glowne=KONTA[:2], zarezerwowane=["/p/rez"]).zajmij().profil, KONTA[:2])
 
-    def test_wszystkie_konta_na_karencji_nie_czekaja_na_slot(self):
+    def test_wszystkie_konta_na_karencji_odmawiaja_od_razu(self):
+        # AI-05: bez konta poza karencją bieg nie startuje (wcześniej szedł na konto z karencją).
         p = pula(sloty=1, karencja=set(KONTA))
-        miejsca = [p.zajmij(priorytet=True) for _ in range(5)]
-        self.assertEqual(len(miejsca), 5)
+        for priorytet in (True, False):
+            with self.assertRaises(konta.BrakMiejsca) as blad:
+                p.zajmij(priorytet=priorytet, czekanie_s=5)
+            self.assertEqual(blad.exception.powod, "karencja")
+        self.assertEqual(p.stan()["zwykle_w_toku"] + p.stan()["priorytet_w_toku"], 0)
 
-    def test_po_limicie_czekania_bieg_idzie_mimo_pelnych_slotow(self):
+    def test_po_limicie_czekania_bieg_priorytetowy_nie_startuje(self):
         p = pula(sloty=1, glowne=KONTA[:1])
         p.zajmij()
-        with mock.patch("builtins.print"):
-            miejsce = p.zajmij(czekanie_s=0.05)
-        self.assertEqual(miejsce.profil, KONTA[0])
-        self.assertEqual(p.stan()["zwykle_w_toku"], 2)
+        with self.assertRaises(konta.BrakMiejsca):
+            p.zajmij(priorytet=True, czekanie_s=0.05)
+        self.assertEqual(p.stan()["priorytet_w_toku"], 0)
 
     def test_menedzer_kontekstu_oddaje_slot_takze_przy_wyjatku(self):
         p = pula(sloty=1, glowne=KONTA[:1])

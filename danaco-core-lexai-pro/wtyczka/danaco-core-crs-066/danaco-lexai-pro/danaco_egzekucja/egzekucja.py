@@ -103,13 +103,13 @@ def generuj_wniosek_egzekucyjny(
         'wierzyciel': wierzyciel,
         'dluznik': dluznik,
         'tytul_wykonawczy': f'tytuł wykonawczy z klauzulą sygn. {sygnatura_klauzuli}',
-        'wnioski': [
+        'wnioski': [w for w in (
             f'Wszczęcie egzekucji w celu wyegzekwowania kwoty głównej {kwota_glowna:.2f} zł',
             (f'Egzekucja odsetek ustawowych za opóźnienie liczonych od {odsetki_od} '
              'do dnia zapłaty') if odsetki_od else None,
             'Egzekucja kosztów postępowania zasądzonych w tytule wykonawczym',
             'Egzekucja kosztów egzekucyjnych zgodnie z ustawą o komornikach',
-        ],
+        ) if w],
         'sposoby_egzekucji': sposoby_opisane,
         'wniosek_dodatkowy': (
             'Wnioskodawca wnosi nadto o przeprowadzenie czynności wyjaśniających w celu '
@@ -224,6 +224,12 @@ def cli():
     ap.add_argument('--dluznik', help='Imię/nazwa dłużnika')
     ap.add_argument('--kwota', type=float,
                     help='Kwota świadczenia (dla wniosku komorniczego / opłaty)')
+    ap.add_argument('--sygnatura-km', help='Sygnatura komornicza (skarga_767)')
+    ap.add_argument('--komornik', help='Komornik (skarga_767, wniosek_komornik)')
+    ap.add_argument('--sad-rejonowy', help='Sąd rozpoznający skargę (skarga_767)')
+    ap.add_argument('--czynnosc', help='Zaskarżona czynność komornika (skarga_767)')
+    ap.add_argument('--naruszenie', action='append', default=[],
+                    help='Naruszony przepis (skarga_767; można powtórzyć)')
     args = ap.parse_args()
 
     from danaco_index.index import DanacoIndex
@@ -234,7 +240,7 @@ def cli():
         sys.exit(2)
 
     sad_oryginalny = naglowek.get('sad_organ', 'Sąd')
-    wierzyciel = args.wierzyciel or naglowek.get('rola_strony', 'Wierzyciel')
+    wierzyciel = args.wierzyciel or naglowek.get('klient') or 'Wierzyciel (do uzupełnienia)'
     dluznik = args.dluznik or 'Dłużnik (do uzupełnienia)'
 
     if args.tryb == 'klauzula':
@@ -249,14 +255,21 @@ def cli():
             print("✗ --kwota wymagana dla wniosku do komornika", file=sys.stderr)
             sys.exit(2)
         wynik = generuj_wniosek_egzekucyjny(
+            sygnatura_klauzuli=args.sygnatura,
             wierzyciel=wierzyciel, dluznik=dluznik,
-            kwota_pln=args.kwota,
-            sygnatura_tytulu=args.sygnatura,
+            kwota_glowna=args.kwota,
+            **({'komornik': args.komornik} if args.komornik else {}),
         )
     elif args.tryb == 'skarga_767':
+        if not args.czynnosc:
+            print("✗ --czynnosc wymagana dla skargi na czynność komornika", file=sys.stderr)
+            sys.exit(2)
         wynik = generuj_zazalenie_komornicze(
-            sygnatura_komornicza='Km (do uzupełnienia)',
-            wierzyciel=wierzyciel, dluznik=dluznik,
+            sygnatura_komornicza=args.sygnatura_km or 'Km (do uzupełnienia)',
+            komornik=args.komornik or 'Komornik Sądowy (do uzupełnienia)',
+            sad_rejonowy=args.sad_rejonowy or 'Sąd Rejonowy (do uzupełnienia)',
+            czynnosc_zaskarzona=args.czynnosc,
+            naruszenia=args.naruszenie,
         )
     elif args.tryb == 'oplata':
         if args.kwota is None:

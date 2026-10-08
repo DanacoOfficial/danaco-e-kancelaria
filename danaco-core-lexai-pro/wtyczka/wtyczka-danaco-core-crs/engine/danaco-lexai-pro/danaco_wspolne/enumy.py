@@ -20,9 +20,21 @@ NIEDOZWOLONA_WARTOSC = object()  # sentinel — wartości nie udało się znorma
 
 
 def _bez_diakrytykow(s: str) -> str:
-    """Usuwa polskie znaki diakrytyczne dla porównania case+akcent-insensitive."""
-    nfkd = _ud.normalize('NFKD', s)
+    """Usuwa polskie znaki diakrytyczne dla porównania case+akcent-insensitive.
+    NFKD nie rozkłada „ł”, więc transliteracja ł/Ł → l jest jawna."""
+    nfkd = _ud.normalize('NFKD', s.replace('ł', 'l').replace('Ł', 'L'))
     return ''.join(c for c in nfkd if not _ud.combining(c)).lower().strip()
+
+
+def _klucze_znormalizowane(aliasy: dict, zamiana_separatorow: bool = False) -> dict:
+    """Aliasy z kluczami po tej samej normalizacji co wartość wejściowa (idempotencja)."""
+    wynik = {}
+    for klucz, wartosc in aliasy.items():
+        k = _bez_diakrytykow(klucz)
+        if zamiana_separatorow:
+            k = k.replace(' ', '_').replace('-', '_')
+        wynik.setdefault(k, wartosc)
+    return wynik
 
 
 # ───────────────────────────────────────────────────────────────────────────
@@ -63,6 +75,9 @@ _ALIASY_REZIMOW = {
 }
 
 
+_ALIASY_REZIMOW_N = _klucze_znormalizowane(_ALIASY_REZIMOW)
+
+
 def normalizuj_rezim(wartosc: str) -> str:
     """
     Zwraca kanoniczną nazwę reżimu lub NIEDOZWOLONA_WARTOSC.
@@ -72,7 +87,7 @@ def normalizuj_rezim(wartosc: str) -> str:
     if not isinstance(wartosc, str):
         return NIEDOZWOLONA_WARTOSC
     klucz = _bez_diakrytykow(wartosc)
-    return _ALIASY_REZIMOW.get(klucz, NIEDOZWOLONA_WARTOSC)
+    return _ALIASY_REZIMOW_N.get(klucz, NIEDOZWOLONA_WARTOSC)
 
 
 # ───────────────────────────────────────────────────────────────────────────
@@ -108,11 +123,14 @@ _ALIASY_ROL_STRONY = {
 }
 
 
+_ALIASY_ROL_STRONY_N = _klucze_znormalizowane(_ALIASY_ROL_STRONY, zamiana_separatorow=True)
+
+
 def normalizuj_role_strony(wartosc: str) -> str:
     if not isinstance(wartosc, str):
         return NIEDOZWOLONA_WARTOSC
     klucz = _bez_diakrytykow(wartosc).replace(' ', '_').replace('-', '_')
-    return _ALIASY_ROL_STRONY.get(klucz, NIEDOZWOLONA_WARTOSC)
+    return _ALIASY_ROL_STRONY_N.get(klucz, NIEDOZWOLONA_WARTOSC)
 
 
 # ───────────────────────────────────────────────────────────────────────────
@@ -137,11 +155,14 @@ _ALIASY_ROL_DOC = {
 }
 
 
+_ALIASY_ROL_DOC_N = _klucze_znormalizowane(_ALIASY_ROL_DOC)
+
+
 def normalizuj_role_dokumentu(wartosc: str) -> str:
     if not isinstance(wartosc, str):
         return NIEDOZWOLONA_WARTOSC
     klucz = _bez_diakrytykow(wartosc)
-    return _ALIASY_ROL_DOC.get(klucz, NIEDOZWOLONA_WARTOSC)
+    return _ALIASY_ROL_DOC_N.get(klucz, NIEDOZWOLONA_WARTOSC)
 
 
 # ───────────────────────────────────────────────────────────────────────────
@@ -165,11 +186,14 @@ _ALIASY_POTENCJAL = {
 }
 
 
+_ALIASY_POTENCJAL_N = _klucze_znormalizowane(_ALIASY_POTENCJAL)
+
+
 def normalizuj_potencjal(wartosc: str) -> str:
     if not isinstance(wartosc, str):
         return NIEDOZWOLONA_WARTOSC
     klucz = _bez_diakrytykow(wartosc)
-    return _ALIASY_POTENCJAL.get(klucz, NIEDOZWOLONA_WARTOSC)
+    return _ALIASY_POTENCJAL_N.get(klucz, NIEDOZWOLONA_WARTOSC)
 
 
 # ───────────────────────────────────────────────────────────────────────────
@@ -200,11 +224,14 @@ _ALIASY_TRYBOW = {
 }
 
 
+_ALIASY_TRYBOW_N = _klucze_znormalizowane(_ALIASY_TRYBOW)
+
+
 def normalizuj_tryb(wartosc: str) -> str:
     if not isinstance(wartosc, str):
         return NIEDOZWOLONA_WARTOSC
     klucz = _bez_diakrytykow(wartosc).upper().lower()
-    return _ALIASY_TRYBOW.get(klucz, NIEDOZWOLONA_WARTOSC)
+    return _ALIASY_TRYBOW_N.get(klucz, NIEDOZWOLONA_WARTOSC)
 
 
 # ───────────────────────────────────────────────────────────────────────────

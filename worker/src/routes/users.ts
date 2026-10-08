@@ -8,6 +8,7 @@ import { authenticate, clearSessionCookie } from "../lib/auth";
 import { eksportProduktow, instrukcjeUsunieciaProduktow, maAktywnyAbonament } from "./produkty";
 import { SQL_OPLACONA, sqlLicznikOplaconych } from "../lib/platnosc";
 import { DOMENA_USUNIETYCH } from "../lib/konto";
+import { kluczePlikow, plikiSprawy } from "../lib/pliki";
 
 function jsonResponse(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
@@ -256,17 +257,32 @@ export async function handleEksport(request: Request, env: Env): Promise<Respons
     .bind(auth.sub).first<Record<string, unknown>>();
   if (!user) return jsonResponse({ error: "User not found" }, 404);
 
+  // Ten sam zakres spraw co przy usunięciu konta: przypisane do konta i złożone z jego adresu (DANE-05-04).
+  const adres = String(user.email ?? "").trim().toLowerCase();
   const sprawy = await env.DB
-    .prepare(`SELECT id, category, subtype, plan, status, answers, result, dane_pisma, created_at, updated_at
-              FROM cases WHERE user_id = ? ORDER BY created_at DESC`)
-    .bind(auth.sub).all<Record<string, unknown>>();
+    .prepare(`SELECT id, category, subtype, plan, status, answers, result, dane_pisma, file_keys, created_at, updated_at
+              FROM cases WHERE user_id = ? OR lower(email) = ? ORDER BY created_at DESC`)
+    .bind(auth.sub, adres).all<Record<string, unknown>>();
+  const wykazSpraw: Array<Record<string, unknown>> = [];
+  for (const sprawa of sprawy.results ?? []) {
+    const { file_keys: klucze, ...reszta } = sprawa;
+    // Dokumenty klienta: wykaz z nazwą, typem i rozmiarem; treść zostaje w magazynie plików.
+    const pliki = kluczePlikow(klucze).length ? await plikiSprawy(String(sprawa.id), klucze, env) : [];
+    wykazSpraw.push({ ...reszta, pliki: pliki.map(({ nazwa, typ, rozmiar, opis }) => ({ nazwa, typ, rozmiar, ...(opis ? { opis } : {}) })) });
+  }
+  const identyfikatory = JSON.stringify(wykazSpraw.map((s) => String(s.id)));
+  const konsultacje = await env.DB
+    .prepare(`SELECT case_id, status, terminy_klienta, termin, forma, kontakt, uwagi, dostep_do, odpowiedz_do, created_at, updated_at
+              FROM konsultacje WHERE case_id IN (SELECT value FROM json_each(?)) ORDER BY created_at DESC`)
+    .bind(identyfikatory).all<Record<string, unknown>>();
 
   const dane = {
     wygenerowano: new Date().toISOString(),
     zrodlo: "e-kancelaria.app",
     konto: user,
-    sprawy: sprawy.results ?? [],
-    produkty: await eksportProduktow(env, auth.sub, String(user.email ?? "")),
+    sprawy: wykazSpraw,
+    konsultacje: konsultacje.results ?? [],
+    produkty: await eksportProduktow(env, auth.sub, adres),
   };
   return new Response(JSON.stringify(dane, null, 2), {
     status: 200,
@@ -284,6 +300,10 @@ export async function handleEksport(request: Request, env: Env): Promise<Respons
 export async function handleUsunKonto(request: Request, env: Env): Promise<Response> {
   const auth = await requireAuth(request, env);
   if (!auth) return jsonResponse({ error: "Unauthorized" }, 401);
+  // Formularz HTML nie wyśle JSON-u bez zapytania wstępnego CORS, które obce pochodzenie odrzuca (SEC-01).
+  if (!(request.headers.get("Content-Type") || "").includes("application/json")) {
+    return jsonResponse({ error: "Wymagane żądanie JSON" }, 415);
+  }
 
   const konto = await env.DB
     .prepare("SELECT email FROM users WHERE id = ?")
@@ -313,7 +333,14 @@ export async function handleUsunKonto(request: Request, env: Env): Promise<Respo
     plikiUsuniete += await usunPlikiSprawy(env, id);
   }
 
+  // Kopie treści spraw poza tabelą cases: konsultacja (adres, kontakt, uwagi) i wyniki biegów silnika (DANE-05-01).
+  const listaSpraw = JSON.stringify(identyfikatory);
   await env.DB.batch([
+    env.DB.prepare(
+      `UPDATE konsultacje SET email = ?, terminy_klienta = NULL, kontakt = NULL, uwagi = NULL, updated_at = ?
+       WHERE case_id IN (SELECT value FROM json_each(?))`,
+    ).bind(pseudonim, teraz, listaSpraw),
+    env.DB.prepare("UPDATE analizy_cli SET wynik = NULL WHERE case_id IN (SELECT value FROM json_each(?))").bind(listaSpraw),
     env.DB.prepare(
       `UPDATE cases SET email = ?, answers = '{}', result = NULL, file_keys = '[]',
               dane_pisma = NULL, dane_pisma_at = NULL,

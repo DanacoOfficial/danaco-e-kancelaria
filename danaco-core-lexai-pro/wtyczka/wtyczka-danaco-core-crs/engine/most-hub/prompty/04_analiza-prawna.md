@@ -23,7 +23,7 @@ Wytworzyć dokument „Danaco Core — Analiza prawna": streszczenie, podstawy z
 ## Wyzwalacz i zlecenie
 ```json
 { "id": "2026-06-16T1020_IIKp20426_analiza", "case_folder": "II_Kp_204-26",
-  "sygnatura": "II Kp 204/26", "preset": "analiza",
+  "sygnatura": "II Kp 100/26", "preset": "analiza",
   "parametry": { "klaster": "" }, "status": "NOWE" }
 ```
 `parametry.klaster` (opcjonalnie): uruchom JEDEN etap zamiast pełnej pętli (np. `DanacoLex`, `DanacoDiagnostic`, `DanacoSubsumpcja`, `DanacoContra`).

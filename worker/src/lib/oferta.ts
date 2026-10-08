@@ -66,10 +66,20 @@ export function czyPakiet(plan: string): boolean {
   return planDozwolony(plan);
 }
 
+/**
+ * Lex Boost+ zawiera Lex Boost: para obu dodatków to sam Lex Boost+ w zakresie i w cenie (ARCH-02). Ta sama
+ * reguła co normalizujDodatki w aplikacja/src/lib/pricing.ts (test oferta-zgodnosc); kasa witryny dodatkowo
+ * odrzuca zamówienie z oboma dodatkami, zanim powstanie sesja płatności.
+ */
+export function kanonicznieDodatki(dodatki: readonly string[]): string[] {
+  const lista = [...new Set(dodatki)];
+  return lista.includes("lex-boost-plus") ? lista.filter((d) => d !== "lex-boost") : lista;
+}
+
 export function dozwoloneDodatki(plan: string, dodatki: unknown): string[] {
   const wolno = DODATKI_PAKIETU[plan] ?? [];
   const lista = Array.isArray(dodatki) ? dodatki.filter((d): d is string => typeof d === "string") : [];
-  return [...new Set(lista)].filter((d) => wolno.includes(d));
+  return kanonicznieDodatki(lista.filter((d) => wolno.includes(d)));
 }
 
 /** Dodatki do dokupienia po wyniku; Lex Boost+ zawiera Lex Boost. */
@@ -80,12 +90,15 @@ export function dodatkiDoDokupienia(plan: string, kupione: readonly string[]): s
   );
 }
 
-/** Kwota zamówienia w groszach albo null, gdy pakiet albo dodatek jest spoza cennika. */
+/**
+ * Kwota zamówienia w groszach albo null, gdy pakiet albo dodatek jest spoza cennika. Para Lex Boost i Lex Boost+
+ * kosztuje tyle co sam Lex Boost+ (ARCH-02): bez dopłaty 99 zł za zakres zawarty w Lex Boost+.
+ */
 export function kwotaZamowienia(plan: string, dodatki: readonly string[] = []): number | null {
   if (!czyPakiet(plan)) return null;
   const wolno = DODATKI_PAKIETU[plan] ?? [];
   let zl = CENY_PAKIETOW[plan];
-  for (const d of new Set(dodatki)) {
+  for (const d of kanonicznieDodatki(dodatki)) {
     if (!wolno.includes(d)) return null;
     zl += CENY_DODATKOW[d];
   }

@@ -23,7 +23,7 @@ Wytworzyć **streszczenie każdego dokumentu akt** — uporządkowaną listę: n
 ## Wyzwalacz i zlecenie
 ```json
 { "id": "2026-06-16T0950_IIKp20426_stresz", "case_folder": "II_Kp_204-26",
-  "sygnatura": "II Kp 204/26", "preset": "streszczenia",
+  "sygnatura": "II Kp 100/26", "preset": "streszczenia",
   "parametry": { "zakres": "wszystkie" }, "status": "NOWE" }
 ```
 `zakres`: `wszystkie` (cała teczka) | `nowe` (tylko dokumenty bez streszczenia).

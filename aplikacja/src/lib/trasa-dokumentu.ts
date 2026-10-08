@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { BrakPisma, dokumentPdf, odpowiedzPdf, przygotujDokumenty, type RodzajDokumentu } from "./dokumenty-pdf";
+import { BrakPisma, SprawaUsunieta, dokumentPdf, odpowiedzPdf, przygotujDokumenty, type RodzajDokumentu } from "./dokumenty-pdf";
 import { dostepZ, pobierzWynikSprawy } from "./wynik-sprawy";
 
 // Wspólna obsługa tras /api/raport, /api/pismo i /api/dokumenty: dostęp tokenem sprawy
@@ -14,6 +14,9 @@ export async function wydajDokument(req: NextRequest, rodzaj: RodzajDokumentu, i
   } catch (err) {
     if (err instanceof BrakPisma) {
       return NextResponse.json({ error: "Wynik tej analizy nie zawiera pisma procesowego" }, { status: 404 });
+    }
+    if (err instanceof SprawaUsunieta) {
+      return NextResponse.json({ error: "Sprawa została usunięta" }, { status: 410 });
     }
     console.error(`Dokument ${rodzaj} PDF nieudany:`, err);
     return NextResponse.json({ error: "Nie udało się przygotować pliku PDF. Spróbuj ponownie za chwilę." }, { status: 503 });

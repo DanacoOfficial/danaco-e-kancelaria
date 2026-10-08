@@ -17,7 +17,7 @@ Na podstawie akt przygotować **kompletny, automatycznie ładowalny zestaw ewide
 ## Wyzwalacz i zlecenie
 ```json
 { "id": "2026-06-16T0930_IIKp20426_ewid", "case_folder": "II_Kp_204-26",
-  "sygnatura": "II Kp 204/26", "preset": "ewidencja", "parametry": {}, "status": "NOWE" }
+  "sygnatura": "II Kp 100/26", "preset": "ewidencja", "parametry": {}, "status": "NOWE" }
 ```
 
 ## Sekwencja narzędzi

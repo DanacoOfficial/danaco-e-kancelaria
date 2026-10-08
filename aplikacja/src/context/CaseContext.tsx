@@ -1,6 +1,7 @@
 "use client";
 import React, { createContext, useContext, useState, useCallback, useSyncExternalStore } from "react";
 import { BASE_PLANS, ADDONS, OVERAGE, type Plan, type Addon } from "@/data/plans";
+import { normalizujDodatki, przelaczDodatek } from "@/lib/pricing";
 
 export interface CaseFile {
   name: string;
@@ -56,7 +57,7 @@ function parseSaved(raw: string | null): SavedCase {
     if (Date.now() - (p.savedAt || 0) > TTL_MS) return DEFAULT_CASE;
     return {
       planId: p.planId || DEFAULT_CASE.planId,
-      addonIds: p.addonIds || DEFAULT_CASE.addonIds,
+      addonIds: Array.isArray(p.addonIds) ? p.addonIds.filter((a): a is string => typeof a === "string") : DEFAULT_CASE.addonIds,
       email: p.email || DEFAULT_CASE.email,
     };
   } catch {
@@ -101,8 +102,10 @@ export function CaseProvider({ children }: { children: React.ReactNode }) {
   const [files, setFiles] = useState<CaseFile[]>([]);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
 
-  const plan = BASE_PLANS.find(p => p.id === planId) ?? BASE_PLANS[1];
-  const selectedAddons = addonIds.map(id => ADDONS.find(a => a.id === id)).filter((a): a is Addon => Boolean(a));
+  const plan = BASE_PLANS.find(p => p.id === planId) ?? BASE_PLANS.find(p => p.id === DEFAULT_CASE.planId)!;
+  // Zapis z localStorage mógł powstać przy innym pakiecie albo z oboma dodatkami Lex Boost.
+  const selectedAddons = normalizujDodatki(addonIds.filter(id => plan.addonsAllowed.includes(id)))
+    .map(id => ADDONS.find(a => a.id === id)).filter((a): a is Addon => Boolean(a));
 
   const estimatedPages = files.reduce((s, f) => s + Math.ceil(f.size / 2500), 0);
   const estimatedMb = files.reduce((s, f) => s + f.size, 0) / (1024 * 1024);
@@ -112,7 +115,7 @@ export function CaseProvider({ children }: { children: React.ReactNode }) {
   const addonsCost = selectedAddons.reduce((s, a) => s + a.price, 0);
   const totalZl = plan.price + addonsCost + overageCost;
   const totalAmount = totalZl * 100;
-  const itemCount = 1 + addonIds.length + files.length;
+  const itemCount = 1 + selectedAddons.length + files.length;
 
   const setPlan = useCallback((id: string) => {
     const current = readCase();
@@ -123,8 +126,7 @@ export function CaseProvider({ children }: { children: React.ReactNode }) {
 
   const toggleAddon = useCallback((id: string) => {
     const current = readCase();
-    const prev = current.addonIds;
-    writeCase({ ...current, addonIds: prev.includes(id) ? prev.filter(a => a !== id) : [...prev, id] });
+    writeCase({ ...current, addonIds: przelaczDodatek(current.addonIds, id) });
   }, []);
 
   const addFiles = useCallback((newFiles: File[]) => {

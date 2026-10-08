@@ -1,0 +1,53 @@
+import { describe, expect, it } from "vitest";
+import { KLUCZ_SPRAWY, KLUCZ_STANU_FORMULARZA, kluczTresciSprawy, odciskTresci, trescBezZmian, zakonczSzkic } from "./szkic-sprawy";
+
+const plik = { name: "nakaz.pdf", size: 1200, lastModified: 1, description: "" };
+const baza = { categoryId: "pismo-sad", subtypeId: "nakaz", answers: { a: "opis", b: "" }, email: "Jan@Example.com ", pliki: [plik] };
+
+describe("szkic sprawy w kreatorze (UI02)", () => {
+  it("ta sama treść daje ten sam odcisk niezależnie od kolejności i wielkości liter e-maila", () => {
+    const inny = { ...baza, answers: { b: "", a: " opis " }, email: "jan@example.com" };
+    expect(trescBezZmian(odciskTresci(baza), odciskTresci(inny))).toBe(true);
+  });
+
+  it("zmiana opisu, kategorii albo usunięcie pliku wymaga nowej sprawy", () => {
+    const zapis = odciskTresci(baza);
+    expect(trescBezZmian(zapis, odciskTresci({ ...baza, answers: { a: "inny opis" } }))).toBe(false);
+    expect(trescBezZmian(zapis, odciskTresci({ ...baza, categoryId: "rozwod" }))).toBe(false);
+    expect(trescBezZmian(zapis, odciskTresci({ ...baza, pliki: [] }))).toBe(false);
+    expect(trescBezZmian(null, zapis)).toBe(false);
+  });
+
+  it("zakończenie szkicu czyści sprawę i formularz, ale nie token, i nie rusza innej sprawy", () => {
+    const m = new Map<string, string>([
+      [KLUCZ_SPRAWY, "s1"], [kluczTresciSprawy("s1"), "x"], [KLUCZ_STANU_FORMULARZA, "{}"], ["lexai_token_s1", "t"],
+    ]);
+    const magazyn = { getItem: (k: string) => m.get(k) ?? null, removeItem: (k: string) => void m.delete(k) };
+    zakonczSzkic(magazyn, "s2");
+    expect(m.get(KLUCZ_SPRAWY)).toBe("s1");
+    zakonczSzkic(magazyn, "s1");
+    expect([...m.keys()]).toEqual(["lexai_token_s1"]);
+  });
+});
+
+describe("pakiet a krok pisma w postępie analizy", () => {
+  it("pismo tylko w pakietach z pismem, nieznany pakiet bez rozstrzygnięcia", async () => {
+    const { pakietMaPismo } = await import("./szkic-sprawy");
+    expect(pakietMaPismo("basic")).toBe(false);
+    expect(pakietMaPismo("standard")).toBe(false);
+    expect(pakietMaPismo("pro")).toBe(true);
+    expect(pakietMaPismo("pakiet-sprawy")).toBe(true);
+    expect(pakietMaPismo("konsultacja-ekspercka")).toBe(true);
+    expect(pakietMaPismo("lex-boost")).toBeNull();
+    expect(pakietMaPismo(null)).toBeNull();
+  });
+});
+
+describe("lista pakietów z pismem a cennik", () => {
+  it("każdy pakiet z cennika jest rozpoznany", async () => {
+    const { pakietMaPismo } = await import("./szkic-sprawy");
+    const { BASE_PLANS } = await import("@/data/plans");
+    for (const p of BASE_PLANS) expect(pakietMaPismo(p.id), p.id).not.toBeNull();
+    expect(pakietMaPismo("enterprise")).toBe(false);
+  });
+});

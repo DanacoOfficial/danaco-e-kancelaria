@@ -204,7 +204,7 @@ describe("GET /cases/:id oddaje dane do pisma tylko właścicielowi wyniku", () 
     const id = dodajSprawe(db, { status: "analyzing", dane_pisma: JSON.stringify(PELNE) });
     const tekst = await (await zapytaj(`/cases/${id}`, {}, srodowisko(db))).text();
     expect(tekst).not.toContain(PESEL);
-    expect(JSON.parse(tekst)).toEqual({ status: "analyzing", dokupienie: null });
+    expect(JSON.parse(tekst)).toEqual({ status: "analyzing", dokupienie: null, plan: "basic" });
   });
 
   it("sprawa dokupiona dziedziczy dane po macierzystej", async () => {
@@ -260,7 +260,7 @@ describe("RODO: dane do pisma przy usunięciu konta i w eksporcie", () => {
       return new Response(JSON.stringify({ ok: true, usuniete: 2 }), { status: 200 });
     }));
     const pusteR2 = { list: async () => ({ objects: [], truncated: false }), delete: async () => undefined } as unknown as R2Bucket;
-    const odp = await zapytaj("/users/me/usun", { method: "POST", headers: naglowki }, srodowisko(db, { FILES: pusteR2 }));
+    const odp = await zapytaj("/users/me/usun", { method: "POST", headers: { ...naglowki, "Content-Type": "application/json" }, body: "{}" }, srodowisko(db, { FILES: pusteR2 }));
     expect(odp.status).toBe(200);
     expect(await odp.json()).toMatchObject({ ok: true, sprawy: 1, dokumenty_pdf: true });
     expect(wywolania).toHaveLength(1);
@@ -279,7 +279,7 @@ describe("RODO: dane do pisma przy usunięciu konta i w eksporcie", () => {
     vi.stubGlobal("fetch", vi.fn(async () => { throw new Error("witryna niedostępna"); }));
     vi.spyOn(console, "error").mockImplementation(() => {});
     const pusteR2 = { list: async () => ({ objects: [], truncated: false }), delete: async () => undefined } as unknown as R2Bucket;
-    const odp = await zapytaj("/users/me/usun", { method: "POST", headers: naglowki }, srodowisko(db, { FILES: pusteR2 }));
+    const odp = await zapytaj("/users/me/usun", { method: "POST", headers: { ...naglowki, "Content-Type": "application/json" }, body: "{}" }, srodowisko(db, { FILES: pusteR2 }));
     expect(await odp.json()).toMatchObject({ ok: true, dokumenty_pdf: false });
     expect(kolumna(db, id).dane_pisma).toBeNull();
   });

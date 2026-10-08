@@ -85,6 +85,18 @@ class Kolejka(unittest.TestCase):
         self.assertEqual([kolejnosc.get_nowait() for _ in range(3)], [0, 1, 2])
 
 
+    def test_czekanie_w_kolejce_ma_limit(self):
+        # AI-06: zlecenie nie czeka w kolejce dłużej, niż wywołujący na nie poczeka.
+        k = KolejkaPriorytetowa(1, 0)
+        k.zajmij(False)
+        with self.assertRaises(TimeoutError):
+            k.zajmij(False, czekanie_s=0.05)
+        self.assertEqual(k.stan()["czeka"], 0)
+        k.zwolnij(False)
+        with k.miejsce(False, czekanie_s=0.05):
+            self.assertEqual(k.stan()["w_toku"], 1)
+
+
 class PrzebiegPakietu(unittest.TestCase):
     """uruchom_pakiet z atrapą uruchom_cli: kolejność biegów, konta, scalanie."""
 
@@ -129,6 +141,47 @@ class PrzebiegPakietu(unittest.TestCase):
             wynik["karta_kontrolna"] = [{"czynnosc": "Sprzeciw", "termin": "14 dni", "status": "do wykonania"}]
         return {"ok": True, "wynik": wynik, "czas_ms": 1, "model": "m", "konto": os.path.basename(profil), "profil": profil}
 
+    def test_brak_pisma_po_uzupelnieniu_nie_jest_sukcesem(self):
+        # ARCH-01: pakiet z pismem bez pisma (także po uzupełnieniu) wraca błędem z braki=["pismo"].
+        oryginal = self.serwer.uruchom_cli
+
+        def bez_pisma(dane, **opcje):
+            wynik = self._atrapa(dane, **opcje)
+            wynik["wynik"]["pismo"] = None
+            return wynik
+        self.serwer.uruchom_cli = bez_pisma
+        try:
+            w = self.serwer.uruchom_pakiet({"plan": "pro", "kategoria": "windykacja", "sprawa_id": "a1"})
+        finally:
+            self.serwer.uruchom_cli = oryginal
+        self.assertFalse(w["ok"])
+        self.assertEqual(w["kod"], "niekompletny_zakres")
+        self.assertIn("pismo", w["wynik"]["_meta"]["pakiet"]["braki"])
+
+    def test_nieudany_drugi_przebieg_zakupionego_dodatku_nie_jest_sukcesem(self):
+        # ARCH-01: Lex Boost dokupiony do gotowego wyniku — wynik rodzica nie dowodzi wykonania nowej pracy.
+        def drugi_nieudany(dane, **opcje):
+            if opcje.get("etykieta") == "drugi":
+                return {"ok": False, "kod": "przekroczony_czas", "czas_ms": 1}
+            return self._atrapa(dane, **opcje)
+        oryginal = self.serwer.uruchom_cli
+        self.serwer.uruchom_cli = drugi_nieudany
+        rodzic = self._atrapa({}, z=self.serwer.pakiety.zakres({"plan": "standard"}))["wynik"]
+        try:
+            w = self.serwer.uruchom_pakiet({"plan": "lex-boost", "kategoria": "windykacja", "sprawa_id": "a2",
+                                            "rodzic": {"plan": "standard", "dodatki": [], "wynik": rodzic, "odpowiedzi": {}}})
+        finally:
+            self.serwer.uruchom_cli = oryginal
+        self.assertFalse(w["ok"])
+        self.assertIn("drugi_przebieg", w["braki"])
+
+    def test_negatywny_audyt_scalonego_wyniku_nie_jest_sukcesem(self):
+        from unittest import mock
+        with mock.patch.object(self.serwer, "audyt_scalonego", return_value={"ok": False, "kod": "audyt_niedostepny"}):
+            w = self.serwer.uruchom_pakiet({"plan": "pakiet-sprawy", "kategoria": "windykacja", "sprawa_id": "a3"})
+        self.assertFalse(w["ok"])
+        self.assertEqual(w["braki"], ["audyt"])
+
     def test_basic_jeden_bieg(self):
         w = self.serwer.uruchom_pakiet({"plan": "basic", "kategoria": "windykacja", "sprawa_id": "t1"})
         self.assertTrue(w["ok"])
@@ -145,7 +198,9 @@ class PrzebiegPakietu(unittest.TestCase):
         self.assertTrue(w["wynik"]["pismo"])
 
     def test_priorytet_rownolegle_na_wszystkich_kontach(self):
-        w = self.serwer.uruchom_pakiet({"plan": "pakiet-sprawy", "kategoria": "windykacja", "sprawa_id": "t3"})
+        from unittest import mock
+        with mock.patch.object(self.serwer, "audyt_scalonego", return_value={"ok": True}):
+            w = self.serwer.uruchom_pakiet({"plan": "pakiet-sprawy", "kategoria": "windykacja", "sprawa_id": "t3"})
         etykiety = [e for e, _, _ in self.wywolania]
         self.assertEqual(sorted(etykiety), sorted(["drugi"] + [f"priorytet-{n}" for n, _ in __import__("pakiety").CZESCI_PRIORYTETU]))
         self.assertEqual(len({p for _, p, _ in self.wywolania}), 4)

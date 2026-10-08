@@ -6,11 +6,13 @@ import { useCaseStrength } from "@/hooks/useCaseStrength";
 interface CaseStrengthMeterProps {
   answers: Record<string, string>;
   fileCount: number;
-  subtypeId: string | null;
 }
 
-export default function CaseStrengthMeter({ answers, fileCount, subtypeId }: CaseStrengthMeterProps) {
-  const { score, level, label, tips } = useCaseStrength(answers, fileCount, subtypeId);
+export const TYTUL_KOMPLETNOSCI = "Kompletność informacji do analizy";
+export const OPIS_KOMPLETNOSCI = "Wskaźnik mierzy tylko, ile informacji podano w formularzu. Nie ocenia szans ani zasadności sprawy.";
+
+export default function CaseStrengthMeter({ answers, fileCount }: CaseStrengthMeterProps) {
+  const { score, level, label, tips } = useCaseStrength(answers, fileCount);
 
   const color = level === "strong" ? "text-green-600" : level === "medium" ? "text-amber-600" : "text-red-500";
   const bgColor = level === "strong" ? "bg-green-500" : level === "medium" ? "bg-amber-500" : "bg-red-400";
@@ -19,8 +21,9 @@ export default function CaseStrengthMeter({ answers, fileCount, subtypeId }: Cas
     <div className="rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-bg-surface)] p-4">
       <div className="flex items-center gap-2 mb-3">
         <Shield size={18} className="text-[var(--color-brand-primary)]" />
-        <h4 className="text-sm font-bold">Siła Twojej sprawy</h4>
+        <h4 className="text-sm font-bold">{TYTUL_KOMPLETNOSCI}</h4>
       </div>
+      <p className="text-xs text-[var(--color-text-muted)] mb-3">{OPIS_KOMPLETNOSCI}</p>
 
       {/* Progress bar */}
       <div className="w-full bg-[var(--color-border-subtle)] rounded-full h-2.5 mb-2">

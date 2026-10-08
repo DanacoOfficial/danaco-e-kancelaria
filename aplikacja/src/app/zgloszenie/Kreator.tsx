@@ -26,13 +26,15 @@ import { PARAMETR_KOSZYKA, koszykStartowy, pakietStartowy } from "@/components/c
 import { wybierzPlikiZgloszenia } from "@/components/form/pliki-zgloszenia";
 import { ZGODY_POCZATKOWE, zgodyKompletne, zgodyDoZapisu, type ZgodyFormularza } from "@/lib/zgody";
 import { decyzjaSprawy, kluczEmailuSprawy, normalizujEmail, type ZapisanaSprawa } from "@/lib/sprawa-kreatora";
+import { nazwaZamowienia } from "@/lib/pricing";
+import { KLUCZ_STANU_FORMULARZA, KLUCZ_SPRAWY, kluczPakietuSprawy, kluczTresciSprawy, odciskTresci, trescBezZmian } from "./szkic-sprawy";
 import {
   danePismaDoWyslania, formularzBezPesel, formularzPusty, PUSTY_FORMULARZ_DANYCH_PISMA, walidujFormularzDanychPisma,
   type FormularzDanePisma, type PoleDanychPisma,
 } from "@/lib/dane-pisma";
 
 const WORKER_URL = process.env.NEXT_PUBLIC_WORKER_URL || "https://api.e-kancelaria.app";
-const FORM_STORAGE_KEY = "lexai_form_state_v1";
+const FORM_STORAGE_KEY = KLUCZ_STANU_FORMULARZA;
 const FORM_TTL_MS = 24 * 60 * 60 * 1000; // 24h
 const ABANDONMENT_TIMEOUT_MS = 60 * 1000; // wyślij webhook po 60s bez aktywności
 
@@ -92,7 +94,7 @@ function loadPersisted(): PersistedFormState | null {
 function loadStoredCase(): ZapisanaSprawa {
   if (typeof window === "undefined") return { caseId: null, accessToken: null, email: null };
   try {
-    const caseId = sessionStorage.getItem("lexai_case_id");
+    const caseId = sessionStorage.getItem(KLUCZ_SPRAWY);
     return {
       caseId,
       accessToken: caseId ? sessionStorage.getItem(`lexai_token_${caseId}`) : null,
@@ -202,23 +204,27 @@ function ZgloszeniePage() {
   const [caseId, setCaseIdState] = useState<string | null>(storedCase.caseId);
   const [caseAccessToken, setCaseAccessToken] = useState<string | null>(storedCase.accessToken);
   const [caseEmail, setCaseEmail] = useState<string | null>(storedCase.email);
-  const setCaseId = (id: string | null, accessToken: string | null = null, emailSprawy: string | null = null) => {
+  const setCaseId = (
+    id: string | null, accessToken: string | null = null, emailSprawy: string | null = null, tresc: string | null = null,
+  ) => {
     setCaseIdState(id);
     setCaseAccessToken(accessToken);
     setCaseEmail(emailSprawy);
     try {
       if (id) {
-        sessionStorage.setItem("lexai_case_id", id);
+        sessionStorage.setItem(KLUCZ_SPRAWY, id);
+        if (tresc) sessionStorage.setItem(kluczTresciSprawy(id), tresc);
         if (accessToken) sessionStorage.setItem(`lexai_token_${id}`, accessToken);
         else sessionStorage.removeItem(`lexai_token_${id}`);
         if (emailSprawy) sessionStorage.setItem(kluczEmailuSprawy(id), emailSprawy);
         else sessionStorage.removeItem(kluczEmailuSprawy(id));
       } else {
-        const oldCaseId = sessionStorage.getItem("lexai_case_id");
-        sessionStorage.removeItem("lexai_case_id");
+        const oldCaseId = sessionStorage.getItem(KLUCZ_SPRAWY);
+        sessionStorage.removeItem(KLUCZ_SPRAWY);
         if (oldCaseId) {
           sessionStorage.removeItem(`lexai_token_${oldCaseId}`);
           sessionStorage.removeItem(kluczEmailuSprawy(oldCaseId));
+          sessionStorage.removeItem(kluczTresciSprawy(oldCaseId));
         }
       }
     } catch {
@@ -381,7 +387,17 @@ function ZgloszeniePage() {
   // Kasa sprawdza token i e-mail sprawy: sprawa zapisana z innym adresem niż bieżący nie przeszłaby
   // weryfikacji, więc kreator zakłada wtedy nową (wymusNowa — po odmowie kasy dla zapisanej sprawy).
   const saveCaseToWorker = async (wymusNowa = false): Promise<{ caseId: string; accessToken: string } | null> => {
-    const decyzja = wymusNowa ? "nowa" : decyzjaSprawy({ caseId, accessToken: caseAccessToken, email: caseEmail }, email);
+    // Zmiana opisu, kategorii albo listy plików po pierwszym zapisie nie trafiała do sprawy w Workerze,
+    // a płatność uruchamiała analizę starej treści (UI02): zmieniona treść zakłada nową sprawę.
+    const tresc = odciskTresci({
+      categoryId, subtypeId, answers, email,
+      pliki: files.map((u) => ({ name: u.file.name, size: u.file.size, lastModified: u.file.lastModified, description: u.description })),
+    });
+    let zapisanaTresc: string | null = null;
+    try { zapisanaTresc = caseId ? sessionStorage.getItem(kluczTresciSprawy(caseId)) : null; } catch { /* magazyn niedostępny */ }
+    const decyzja = wymusNowa || (caseId && !trescBezZmian(zapisanaTresc, tresc))
+      ? "nowa"
+      : decyzjaSprawy({ caseId, accessToken: caseAccessToken, email: caseEmail }, email);
     if (decyzja === "brak_tokenu") {
       setCaseId(null);
       setSaveError("Nie można wznowić poprzedniej sprawy: brakuje tokenu dostępu. Kliknij ponownie, aby zapisać ją jako nową.");
@@ -423,7 +439,7 @@ function ZgloszeniePage() {
       if (!res.ok) throw new Error(data.error || `Błąd serwera: ${res.status}`);
       if (!data.caseId) throw new Error(data.error || "Błąd zapisu sprawy");
       if (!data.accessToken) throw new Error("Serwer nie zwrócił tokenu sprawy. Nie można bezpiecznie kontynuować checkoutu.");
-      setCaseId(data.caseId, data.accessToken, normalizujEmail(email));
+      setCaseId(data.caseId, data.accessToken, normalizujEmail(email), tresc);
       ostatnioWyslaneDanePisma.current = JSON.stringify(danePismaDoWyslania(danePisma));
       return { caseId: data.caseId, accessToken: data.accessToken };
     } catch (err) {
@@ -505,6 +521,7 @@ function ZgloszeniePage() {
         const data = await res.json().catch(() => ({})) as { url?: string; error?: string };
         if (data.url) {
           zapamietajKoszyk(id, cart.planId, cart.totalZl);
+          try { sessionStorage.setItem(kluczPakietuSprawy(id), cart.planId); } catch { /* bez tego postęp pokaże pełną listę kroków */ }
           trackFunnel("checkout_redirect", { planId: cart.planId, totalZl: cart.totalZl });
           window.location.href = data.url;
           return;
@@ -558,7 +575,7 @@ function ZgloszeniePage() {
     <>
       <Navbar />
       <main id="main-content" className="flex-1 bg-[var(--color-bg-page)] pt-24 pb-16">
-        <div className="mx-auto max-w-[var(--container-narrow)] px-6">
+        <div className="mx-auto max-w-[var(--container-narrow)] px-4 sm:px-6">
           <Link
             href="/"
             className="inline-flex items-center gap-1 text-sm text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)] mb-6"
@@ -572,7 +589,7 @@ function ZgloszeniePage() {
             Krok {step + 1} z {TOTAL_STEPS}: {STEP_LABELS[step]}
           </p>
 
-          <div className="bg-[var(--color-bg-surface)] rounded-[var(--radius-card)] border border-[var(--color-border-subtle)] p-6 md:p-8">
+          <div className="bg-[var(--color-bg-surface)] rounded-[var(--radius-card)] border border-[var(--color-border-subtle)] p-4 sm:p-6 md:p-8">
 
             {/* ─── STEP 0: SPRAWA — kategoria + podtyp + pytania ──────────── */}
             {step === 0 && (
@@ -679,10 +696,7 @@ function ZgloszeniePage() {
                 <div className="pt-6 border-t border-[var(--color-border-subtle)]">
                   <div className="mb-6 p-4 rounded-xl bg-[var(--color-bg-surface-2)] border border-[var(--color-border-subtle)]">
                     <p className="text-xs text-[var(--color-text-muted)] mb-2 font-semibold uppercase tracking-wide">Twoje zamówienie</p>
-                    <p className="text-sm font-medium">{cart.planId}</p>
-                    {cart.addons.length > 0 && (
-                      <p className="text-xs text-[var(--color-text-secondary)]">+ {cart.addons.join(", ")}</p>
-                    )}
+                    <p className="text-sm font-medium">{nazwaZamowienia(cart.planId, cart.addons)}</p>
                     <p className="text-2xl font-bold text-[var(--color-brand-primary)] mt-2">
                       {isDemoPlan ? "0 zł — darmowe demo" : `${cart.totalZl} zł`}
                     </p>

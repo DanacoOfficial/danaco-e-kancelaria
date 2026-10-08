@@ -108,6 +108,29 @@ class TestMostuInstytucji(unittest.TestCase):
             M.API = stare
         self.assertEqual((kod, dane["kod"]), (504, "przekroczony_czas"))
 
+    def test_oczekiwanie_na_semafor_miesci_sie_w_limicie(self):
+        # INT-07-04: limit mostu jest całkowity (kolejka i API); klient czeka dłużej niż on.
+        from unittest import mock
+        import time
+        for _ in range(M.LIMIT_ROWNOLEGLE):
+            M._bramka.acquire()
+        try:
+            with mock.patch.object(M, "LIMIT_S", 1.5):
+                start = time.monotonic()
+                kod, dane = self.zapytaj("POST", "/jednostka", b'{"id": "x"}')
+                czas = time.monotonic() - start
+        finally:
+            for _ in range(M.LIMIT_ROWNOLEGLE):
+                M._bramka.release()
+        self.assertEqual((kod, dane["kod"]), (503, "api_obciazone"))
+        self.assertLess(czas, 1.5)
+
+    def test_pelna_kolejka_odrzucana_od_razu(self):
+        from unittest import mock
+        with mock.patch.object(M, "MAKS_KOLEJKI", 0):
+            kod, dane = self.zapytaj("POST", "/jednostka", b'{"id": "x"}')
+        self.assertEqual((kod, dane["kod"]), (503, "api_obciazone"))
+
 
 if __name__ == "__main__":
     unittest.main()

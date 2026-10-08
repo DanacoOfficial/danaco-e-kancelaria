@@ -36,7 +36,7 @@ describe("Sesja usuniętego konta (WORKER-DANE-5)", () => {
     const stanPrzed = await (await zapytaj(db, "/auth/stan", jwt)).json();
     expect(stanPrzed).toEqual({ zalogowany: true });
 
-    const usuniecie = await zapytaj(db, "/users/me/usun", jwt, { method: "POST" });
+    const usuniecie = await zapytaj(db, "/users/me/usun", jwt, { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
     expect(usuniecie.status).toBe(200);
     expect(usuniecie.headers.get("Set-Cookie")).toContain("ek_session=; ");
 
@@ -68,7 +68,7 @@ describe("Sesja usuniętego konta (WORKER-DANE-5)", () => {
     const id = dodajSprawe(db, { user_id: "konto-3", email: "klient3@example.com", answers: '{"opis":"dane osobowe"}' });
     const jwt = await signJwt({ sub: "konto-3", email: "klient3@example.com" }, TAJNY);
     atrapaFetch();
-    await zapytaj(db, "/users/me/usun", jwt, { method: "POST" });
+    await zapytaj(db, "/users/me/usun", jwt, { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
     const sprawa = db.surowa.prepare("SELECT email, answers, user_id FROM cases WHERE id = ?").get(id) as Record<string, unknown>;
     expect(String(sprawa.email)).toMatch(/@e-kancelaria\.invalid$/);
     expect(sprawa.answers).toBe("{}");

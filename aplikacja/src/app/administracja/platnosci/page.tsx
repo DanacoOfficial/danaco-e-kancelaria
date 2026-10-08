@@ -1,14 +1,12 @@
 import { pobierzPlatnosci } from "@/lib/statystyki";
 import { Karta, Liczba, BrakDanych } from "../karta";
+import { kwota, wplywy } from "../kwoty";
 
 export const dynamic = "force-dynamic";
 
-function zl(n: number): string {
-  return n.toLocaleString("pl-PL", { style: "currency", currency: "PLN", maximumFractionDigits: 2 });
-}
-
-function kiedy(sekundy: number): string {
-  return new Date(sekundy * 1000).toLocaleString("pl-PL", { dateStyle: "short", timeStyle: "short" });
+// `utworzona` przychodzi w milisekundach (lib/statystyki.ts); mnożenie przez 1000 dawało daty z dalekiej przyszłości.
+function kiedy(ms: number): string {
+  return new Date(ms).toLocaleString("pl-PL", { dateStyle: "short", timeStyle: "short" });
 }
 
 export default async function PlatnosciAdministracji() {
@@ -29,7 +27,7 @@ export default async function PlatnosciAdministracji() {
           <Liczba wartosc={p.sesji} podpis="sesji utworzonych" />
           <Liczba wartosc={p.oplaconych} podpis="opłaconych" />
           <Liczba wartosc={p.otwartych} podpis="otwartych" uwaga={`${p.wygaslych} wygasłych`} />
-          <Liczba wartosc={zl(p.kwota_oplacona_zl)} podpis="wpłynęło" />
+          <Liczba wartosc={wplywy(p.kwota_oplacona_zl, p.kwota_oplacona_eur)} podpis="wpłynęło" />
         </div>
       </Karta>
 
@@ -56,7 +54,7 @@ export default async function PlatnosciAdministracji() {
                         {s.payment_status}
                       </span>
                     </td>
-                    <td className="py-2 pr-4 text-right">{zl(s.kwota_zl)}</td>
+                    <td className="py-2 pr-4 text-right">{kwota(s.kwota_zl, s.waluta, 2)}</td>
                     <td className="py-2 text-[var(--color-text-muted)]">{kiedy(s.utworzona)}</td>
                   </tr>
                 ))}

@@ -32,7 +32,8 @@ describe("POST /api/dokumenty/usun (usunięcie konta)", () => {
     const res = await POST(zadanie({ ids: [ID] }));
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ ok: true, usuniete: 2 });
-    expect(await readdir(katalog)).toEqual([`${INNY}-pismo-ccc.pdf`]);
+    // Katalog .usuniete trzyma znaczniki usunięcia (blokują zapis PDF ze składania, które już trwało).
+    expect((await readdir(katalog)).filter((n) => !n.startsWith("."))).toEqual([`${INNY}-pismo-ccc.pdf`]);
   });
 
   it("bez sekretu albo ze złym sekretem: 401 i pliki zostają", async () => {

@@ -144,4 +144,22 @@ describe("checkout — kontrola po stronie serwera", () => {
     expect(res.status).toBe(503);
     expect(fetchMock.mock.calls.some(([a]) => String(a).includes("api.stripe.com"))).toBe(false);
   });
+  it("odrzuca jednoczesny zakup Lex Boost i Lex Boost+ (ARCH-02)", async () => {
+    const res = await POST(zadanie({ ...POPRAWNE, planId: "standard", amount: 59700, addons: ["lex-boost", "lex-boost-plus"] }));
+    expect(res.status).toBe(400);
+    expect(fetchMock.mock.calls.some(([a]) => String(a).includes("api.stripe.com"))).toBe(false);
+  });
+
+  it("ponowienie tego samego zakupu niesie ten sam klucz idempotencji, inny pakiet — inny (PŁ-01)", async () => {
+    await POST(zadanie(POPRAWNE));
+    await POST(zadanie(POPRAWNE));
+    await POST(zadanie({ ...POPRAWNE, planId: "standard", amount: 29900 }));
+    const klucze = fetchMock.mock.calls
+      .filter(([a]) => String(a).includes("api.stripe.com"))
+      .map(([, opcje]) => opcje.headers["Idempotency-Key"] as string);
+    expect(klucze).toHaveLength(3);
+    expect(klucze[0]).toMatch(/^ek-sprawa-[0-9a-f]{48}$/);
+    expect(klucze[1]).toBe(klucze[0]);
+    expect(klucze[2]).not.toBe(klucze[0]);
+  });
 });

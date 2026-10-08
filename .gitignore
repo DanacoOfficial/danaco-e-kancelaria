@@ -56,3 +56,6 @@ logi/
 
 # znacznik zadania w toku (plugin danaco-praca) — nie do repozytorium
 .danaco/
+
+# Kopie robocze agentów Claude Code (git worktree), poza repozytorium
+.claude/worktrees/

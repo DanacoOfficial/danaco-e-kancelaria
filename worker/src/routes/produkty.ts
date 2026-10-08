@@ -30,7 +30,13 @@ const REZERWACJA_ABONAMENTU_MS = 45 * MINUT_MS;
 // Płatność z opóźnionym rozliczeniem (SEPA) trzyma rezerwację do rozstrzygnięcia, ale nie
 // bezterminowo: zgubione zdarzenie nie może na stałe zablokować zakupu dla adresu.
 const REZERWACJA_ROZLICZENIA_MS = 21 * 24 * GODZIN_MS;
-const ZNACZNIK_NIEUDANEJ_SESJI = "nieudana-sesja:";
+export const ZNACZNIK_NIEUDANEJ_SESJI = "nieudana-sesja:";
+// Rabat early-access LexArena przypisany do jednego zamówienia (PŁ-05); po tym czasie bez płatności wraca do puli.
+const REZERWACJA_RABATU_MS = 24 * GODZIN_MS;
+// Zaległa płatność abonamentu: dostęp najwyżej tyle po końcu opłaconego okresu (PŁ-04).
+export const KARENCJA_ZALEGLOSCI_MS = 7 * 24 * GODZIN_MS;
+// Statusy abonamentu, które trzymają subskrypcję w Stripe (blokują nowy zakup i usunięcie konta).
+export const STATUSY_TRWAJACE = "('aktywny', 'zalegly', 'rezygnacja', 'wstrzymany')";
 const PRZYPOMNIENIE_PRZED_TERMINEM_MS = 12 * GODZIN_MS;
 const MIN_OPIS_VIP = 40;
 const MAKS_OPIS = 8000;
@@ -60,7 +66,7 @@ async function rezerwujAbonament(
      SELECT lower(?), ?, ?, ?
      WHERE NOT EXISTS (
        SELECT 1 FROM abonamenty a WHERE lower(a.email) = lower(?)
-         AND a.status IN ('aktywny', 'zalegly', 'rezygnacja') AND a.zamowienie_id != ?
+         AND a.status IN ${STATUSY_TRWAJACE} AND a.zamowienie_id != ?
      )
      ON CONFLICT(email) DO UPDATE SET
        zamowienie_id = excluded.zamowienie_id,
@@ -112,15 +118,17 @@ interface Zamowienie {
   stripe_session_id: string | null;
   stripe_payment_intent: string | null;
   stripe_subscription_id: string | null;
+  stripe_customer_id: string | null;
   platnosc: string | null;
   obsluga_status: string | null;
   obsluga_termin_do: number | null;
+  realizacja_at: number | null;
   created_at: number;
 }
 
 const KOLUMNY_ZAMOWIENIA = `id, produkt_id, rodzaj, email, user_id, kwota_gr, cena_bazowa_gr, waluta, rabat, status, access_token, case_id,
-  dane, zgody_at, zgody_wersja, stripe_session_id, stripe_payment_intent, stripe_subscription_id, platnosc, obsluga_status,
-  obsluga_termin_do, created_at`;
+  dane, zgody_at, zgody_wersja, stripe_session_id, stripe_payment_intent, stripe_subscription_id, stripe_customer_id, platnosc,
+  obsluga_status, obsluga_termin_do, realizacja_at, created_at`;
 
 export async function wczytajZamowienie(env: Env, id: string): Promise<Zamowienie | null> {
   return env.DB.prepare(`SELECT ${KOLUMNY_ZAMOWIENIA} FROM zamowienia_produktow WHERE id = ?`).bind(id).first<Zamowienie>();
@@ -200,7 +208,13 @@ export async function handleZamowProdukt(request: Request, env: Env): Promise<Re
   if (!zgody) {
     return json({ error: "Zaznacz wymagane zgody i oświadczenia przed przejściem do płatności.", kod: "brak_zgod" }, 400);
   }
-  const cena = await cenaProduktu(env.DB, p, email);
+  const id = crypto.randomUUID();
+  let cena = await cenaProduktu(env.DB, p, email);
+  // Rabat z listy oczekujących jest jednorazowy: przypisujemy go temu zamówieniu atomowo; gdy trzyma go
+  // inne (jeszcze nieopłacone) zamówienie tego adresu, to zamówienie dostaje cenę regularną (PŁ-05).
+  if (cena?.rabat === "early-access" && !(await rezerwujRabat(env, email, id, Date.now()))) {
+    cena = await cenaProduktu(env.DB, p);
+  }
   if (!cena) {
     return json({
       error: "Zakup tego produktu przez stronę nie jest jeszcze włączony. Napisz na b2b@e-kancelaria.app, a przygotujemy ofertę.",
@@ -212,14 +226,13 @@ export async function handleZamowProdukt(request: Request, env: Env): Promise<Re
 
   if (p.rodzaj === "abonament") {
     const aktywny = await env.DB.prepare(
-      "SELECT 1 AS jest FROM abonamenty WHERE email = ? AND status IN ('aktywny', 'zalegly', 'rezygnacja') LIMIT 1",
+      `SELECT 1 AS jest FROM abonamenty WHERE email = ? AND status IN ${STATUSY_TRWAJACE} LIMIT 1`,
     ).bind(email).first();
     if (aktywny) {
       return json({ error: "To konto ma już aktywny abonament. Zarządzasz nim w panelu konta.", kod: "ma_abonament" }, 409);
     }
   }
 
-  const id = crypto.randomUUID();
   const token = losowyToken();
   const now = Date.now();
   const { opis: opisSprawy, ...daneZapisu } = dane;
@@ -267,6 +280,16 @@ export async function handleZamowProdukt(request: Request, env: Env): Promise<Re
   });
 }
 
+/** Przypisuje rabat early-access zamówieniu; false = rabat wykorzystany albo przypisany innemu, aktualnemu zamówieniu. */
+async function rezerwujRabat(env: Env, email: string, zamowienieId: string, teraz: number): Promise<boolean> {
+  const wynik = await env.DB.prepare(
+    `UPDATE lexarena_lista SET zarezerwowano_dla = ?, zarezerwowano_at = ?
+     WHERE email = ? AND wykorzystano_at IS NULL
+       AND (zarezerwowano_dla IS NULL OR zarezerwowano_dla = ? OR COALESCE(zarezerwowano_at, 0) < ?)`,
+  ).bind(zamowienieId, teraz, email.trim().toLowerCase(), zamowienieId, teraz - REZERWACJA_RABATU_MS).run();
+  return (wynik.meta?.changes ?? 0) > 0;
+}
+
 // ─── Stan zamówienia ────────────────────────────────────────────────────
 
 export async function handleStanZamowienia(id: string, request: Request, env: Env): Promise<Response> {
@@ -309,6 +332,10 @@ export async function handleDaneSesjiPlatnosci(id: string, request: Request, env
   // Płatność w rozliczeniu (SEPA): druga kasa tego samego zamówienia mogłaby pobrać opłatę drugi raz.
   if (z.platnosc === "oczekuje") return json({ ok: false, kod: "platnosc_w_toku" }, 409);
   const teraz = Date.now();
+  // Kasa z ceną early-access tylko dla zamówienia, które nadal trzyma rabat (PŁ-05).
+  if (z.rabat === "early-access" && !(await rezerwujRabat(env, z.email, z.id, teraz))) {
+    return json({ ok: false, kod: "rabat_niedostepny" }, 409);
+  }
   if (p.rodzaj === "abonament"
     && !(await rezerwujAbonament(env, z.email, z.id, teraz + REZERWACJA_ABONAMENTU_MS, teraz))) {
     return json({ ok: false, kod: "ma_abonament" }, 409);
@@ -441,16 +468,50 @@ export async function obsluzSesjeProduktu(
   if ((zmiana.meta?.changes ?? 0) === 0) {
     const zapisana = await wczytajZamowienie(env, id);
     if (zapisana?.platnosc === "zwrocona") await zwolnijRezerwacjeAbonamentu(env, z.email, id);
+    // Ponowiona dostawa po błędzie w trakcie realizacji: płatność jest zapisana, realizacja nie (PŁ-02).
+    if (zapisana?.status === "oplacone" && zapisana.stripe_session_id === sesja.id && !zapisana.realizacja_at) {
+      return zrealizujZamowienie(env, zapisana, p, sesja, now);
+    }
     if (zapisana?.stripe_session_id !== sesja.id) {
+      // Druga opłacona sesja tego samego zamówienia: płatność do zwrotu, a jej subskrypcję witryna anuluje (PŁ-01).
+      await zapiszNadmiarowa(env, "zamowienie", id, sesja);
+      const subskrypcja = tekst(sesja.subscription);
       await alertOperatora(env, "Płatność za produkt bez realizacji — zamówienie już opłacone inną sesją (zwrot?)", {
         zamowienie: id, produkt: z.produkt_id, sesja: sesja.id, payment_intent: sesja.payment_intent ?? "",
         kwota_gr: sesja.amount_total ?? "", stan_zamówienia: zapisana?.status ?? "brak",
         sesja_zapisana: zapisana?.stripe_session_id ?? "",
+        uwaga: subskrypcja ? `druga subskrypcja ${subskrypcja} anulowana przez witrynę; płatność do zwrotu` : "płatność do zwrotu",
       });
+      return { odpowiedz: json({ ok: true, pominiete: true, ...(subskrypcja ? { anulujSubskrypcje: subskrypcja } : {}) }), sprawaId: id };
     }
     return { odpowiedz: json({ ok: true, pominiete: true }), sprawaId: id };
   }
+  const oplacone = await wczytajZamowienie(env, id);
+  return zrealizujZamowienie(env, oplacone ?? z, p, sesja, now);
+}
 
+/** Druga opłacona sesja sprawy albo zamówienia: osobny rejestr płatności do zwrotu (PŁ-01, PŁ-09). */
+export async function zapiszNadmiarowa(
+  env: Env, rodzaj: "sprawa" | "zamowienie", obiektId: string,
+  sesja: { id: string; payment_intent?: string | null; subscription?: string | null; amount_total?: number | null; currency?: string | null },
+): Promise<void> {
+  const teraz = Date.now();
+  await env.DB.prepare(
+    `INSERT OR IGNORE INTO platnosci_nadmiarowe (sesja_id, rodzaj, obiekt_id, payment_intent, subscription_id, kwota_gr, waluta, stan, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, 'do_zwrotu', ?, ?)`,
+  ).bind(sesja.id, rodzaj, obiektId, tekst(sesja.payment_intent), tekst(sesja.subscription ?? null),
+    typeof sesja.amount_total === "number" ? sesja.amount_total : null, tekst(sesja.currency ?? null), teraz, teraz).run();
+}
+
+/**
+ * Realizacja opłaconego zamówienia: konto, abonament, dostęp LexArena, sprawa VIP, zadanie obsługi.
+ * Każdy krok jest idempotentny (ON CONFLICT, warunkowe zapisy), więc ponowiona dostawa webhooka albo
+ * cron dokańcza realizację przerwaną błędem; realizacja_at zamyka ją i blokuje drugie wiadomości (PŁ-02).
+ */
+async function zrealizujZamowienie(
+  env: Env, z: Zamowienie, p: Produkt, sesja: Pick<SesjaProduktu, "id" | "customer" | "subscription" | "payment_intent">, now: number,
+): Promise<{ odpowiedz: Response; sprawaId: string | null }> {
+  const id = z.id;
   const { userId, nowy } = await zapewnijKonto(env, z.email, now);
   if (userId) {
     await env.DB.prepare("UPDATE zamowienia_produktow SET user_id = ? WHERE id = ?").bind(userId, id).run();
@@ -460,7 +521,8 @@ export async function obsluzSesjeProduktu(
   let dostepDo: number | null = null;
   if (p.rodzaj === "abonament" && p.abonament) {
     const aktywowano = await aktywujAbonament(env, z, p, userId, sesja, now);
-    if (!aktywowano) {
+    const istnieje = aktywowano || !!(await env.DB.prepare("SELECT 1 AS jest FROM abonamenty WHERE zamowienie_id = ?").bind(id).first());
+    if (!istnieje) {
       const aktualne = await wczytajZamowienie(env, id);
       if (aktualne?.platnosc !== "zwrocona") {
         await alertOperatora(env, "Opłacone zamówienie abonamentu nie ma aktywnego dostępu", {
@@ -479,13 +541,26 @@ export async function obsluzSesjeProduktu(
        ON CONFLICT(zamowienie_id) DO NOTHING`,
     ).bind(crypto.randomUUID(), id, userId, z.email, p.id, p.lexarena.sesji, p.lexarena.rund, dostepDo, now, id).run();
     if ((utworzonyDostep.meta?.changes ?? 0) === 0) {
-      const istniejacy = await env.DB.prepare("SELECT 1 AS jest FROM lexarena_dostepy WHERE zamowienie_id = ?")
-        .bind(id).first();
+      const istniejacy = await env.DB.prepare("SELECT dostep_do FROM lexarena_dostepy WHERE zamowienie_id = ?")
+        .bind(id).first<{ dostep_do: number }>();
       if (!istniejacy) return { odpowiedz: json({ ok: true, pominiete: true, powod: "zwrot" }), sprawaId: id };
+      dostepDo = istniejacy.dostep_do;
     }
     if (z.rabat === "early-access") {
-      await env.DB.prepare("UPDATE lexarena_lista SET wykorzystano_at = ? WHERE email = ? AND wykorzystano_at IS NULL")
-        .bind(now, z.email).run();
+      // Rabat zużywa wyłącznie zamówienie, któremu był przypisany (PŁ-05).
+      const zuzyty = await env.DB.prepare(
+        `UPDATE lexarena_lista SET wykorzystano_at = ?
+         WHERE email = ? AND wykorzystano_at IS NULL AND (zarezerwowano_dla = ? OR zarezerwowano_dla IS NULL)`,
+      ).bind(now, z.email, id).run();
+      if ((zuzyty.meta?.changes ?? 0) === 0) {
+        const wpis = await env.DB.prepare("SELECT wykorzystano_at, zarezerwowano_dla FROM lexarena_lista WHERE email = ?")
+          .bind(z.email).first<{ wykorzystano_at: number | null; zarezerwowano_dla: string | null }>();
+        if (wpis && wpis.zarezerwowano_dla !== id) {
+          await alertOperatora(env, "Rabat early-access LexArena opłacony drugi raz — do wyjaśnienia (dopłata albo zwrot)", {
+            zamowienie: id, produkt: z.produkt_id, klient: z.email, rabat_przypisany: wpis.zarezerwowano_dla ?? "",
+          });
+        }
+      }
     }
   }
   if (p.wymagaSprawy && z.case_id) {
@@ -493,22 +568,51 @@ export async function obsluzSesjeProduktu(
       `UPDATE cases SET stripe_session_id = ?, stripe_payment_intent = COALESCE(?, stripe_payment_intent),
               status = 'paid', platnosc = 'oplacona', platnosc_at = ?, updated_at = ?
        WHERE id = ? AND status = 'pending' AND (stripe_session_id IS NULL OR stripe_session_id = '' OR stripe_session_id = ?)`,
-    ).bind(sesja.id, tekst(sesja.payment_intent), now, now, z.case_id, sesja.id).run();
+    ).bind(sesja.id, tekst(sesja.payment_intent ?? null), now, now, z.case_id, sesja.id).run();
     if ((sprawa.meta?.changes ?? 0) > 0) env.ctx.waitUntil(analyzeCase(z.case_id, env));
   }
   const terminDo = p.obsluga?.terminH ? now + p.obsluga.terminH * GODZIN_MS : null;
   if (p.obsluga) {
     await env.DB.prepare(
-      "UPDATE zamowienia_produktow SET obsluga_status = 'nowe', obsluga_termin_do = ?, updated_at = ? WHERE id = ?",
+      "UPDATE zamowienia_produktow SET obsluga_status = 'nowe', obsluga_termin_do = ?, updated_at = ? WHERE id = ? AND obsluga_status IS NULL",
     ).bind(terminDo, now, id).run();
   }
 
-  env.ctx.waitUntil(wyslijPoZakupie(env, z, p, { userId, nowy, dostepDo, terminDo, now }));
+  // Zamknięcie realizacji: tylko pierwszy zapis wysyła wiadomości (ponowienie nie dubluje potwierdzeń).
+  const zamkniecie = await env.DB.prepare(
+    "UPDATE zamowienia_produktow SET realizacja_at = ? WHERE id = ? AND realizacja_at IS NULL",
+  ).bind(now, id).run();
+  if ((zamkniecie.meta?.changes ?? 0) > 0) {
+    env.ctx.waitUntil(wyslijPoZakupie(env, z, p, { userId, nowy, dostepDo, terminDo, now }));
+  }
   return { odpowiedz: json({ ok: true }), sprawaId: id };
 }
 
+/** Cron co 15 min: opłacone zamówienia, których realizacja przerwała się błędem i nie wróciła z webhookiem (PŁ-02). */
+export async function wznowRealizacjeProduktow(env: Env): Promise<number> {
+  const now = Date.now();
+  const zalegle = await env.DB.prepare(
+    `SELECT ${KOLUMNY_ZAMOWIENIA} FROM zamowienia_produktow
+     WHERE status = 'oplacone' AND realizacja_at IS NULL AND COALESCE(platnosc, '') = 'oplacona' AND updated_at < ?
+     ORDER BY updated_at LIMIT 5`,
+  ).bind(now - 15 * MINUT_MS).all<Zamowienie>();
+  let wznowione = 0;
+  for (const z of zalegle.results ?? []) {
+    const p = produkt(z.produkt_id);
+    if (!p || !z.stripe_session_id) continue;
+    await zapiszZdarzenie(env, "produkt.realizacja_wznowiona", { sprawa: z.id, produkt: z.produkt_id }, "warn");
+    await zrealizujZamowienie(env, z, p, {
+      id: z.stripe_session_id, customer: z.stripe_customer_id, subscription: z.stripe_subscription_id,
+      payment_intent: z.stripe_payment_intent,
+    }, now);
+    wznowione++;
+  }
+  return wznowione;
+}
+
 async function aktywujAbonament(
-  env: Env, z: Zamowienie, p: Produkt, userId: string | null, sesja: SesjaProduktu, now: number,
+  env: Env, z: Zamowienie, p: Produkt, userId: string | null,
+  sesja: Pick<SesjaProduktu, "customer" | "subscription">, now: number,
 ): Promise<boolean> {
   const ab = p.abonament!;
   const koniec = okresAbonamentu(now, now).do;
@@ -687,7 +791,7 @@ export async function obsluzZdarzenieAbonamentu(typ: string, obiekt: Obiekt, env
     if (!ab) return zamowienieId;
     await env.DB.prepare(
       `UPDATE abonamenty SET oplacony_do = COALESCE(?, oplacony_do), updated_at = ?,
-              status = CASE WHEN status = 'zalegly' THEN 'aktywny' ELSE status END
+              status = CASE WHEN status IN ('zalegly', 'wstrzymany') THEN 'aktywny' ELSE status END
        WHERE id = ?`,
     ).bind(koniec, now, ab.id).run();
     return ab.id;
@@ -711,6 +815,28 @@ export async function obsluzZdarzenieAbonamentu(typ: string, obiekt: Obiekt, env
     }
     const koniecOkresu = sekundyNaMs(obiekt.current_period_end)
       ?? sekundyNaMs((((obiekt.items as Obiekt | undefined)?.data as Obiekt[] | undefined) ?? [])[0]?.current_period_end);
+    // Stan subskrypcji w Stripe (PŁ-04): `unpaid` po wyczerpaniu ponowień płatności odbiera dostęp do czasu
+    // zapłaty zaległości (status wstrzymany), `past_due` to zaległość z karencją, `active` przywraca dostęp.
+    const stanStripe = tekst(obiekt.status);
+    if (stanStripe === "unpaid" || stanStripe === "incomplete_expired") {
+      const zmiana = await env.DB.prepare(
+        "UPDATE abonamenty SET status = 'wstrzymany', updated_at = ? WHERE id = ? AND status IN ('aktywny', 'zalegly', 'rezygnacja')",
+      ).bind(now, ab.id).run();
+      if ((zmiana.meta?.changes ?? 0) > 0) {
+        await alertOperatora(env, "Abonament wstrzymany — subskrypcja nieopłacona po ponowieniach płatności", {
+          abonament: ab.id, produkt: ab.produkt_id, klient: ab.email, status_stripe: stanStripe,
+        });
+      }
+      return ab.id;
+    }
+    if (stanStripe === "past_due" && ab.status === "aktywny") {
+      await env.DB.prepare("UPDATE abonamenty SET status = 'zalegly', updated_at = ? WHERE id = ? AND status = 'aktywny'")
+        .bind(now, ab.id).run();
+    } else if (stanStripe === "active" && (ab.status === "wstrzymany" || ab.status === "zalegly")) {
+      await env.DB.prepare(
+        "UPDATE abonamenty SET status = 'aktywny', oplacony_do = COALESCE(?, oplacony_do), updated_at = ? WHERE id = ? AND status IN ('wstrzymany', 'zalegly')",
+      ).bind(koniecOkresu, now, ab.id).run();
+    }
     if (obiekt.cancel_at_period_end === true) {
       await zapiszRezygnacje(env, ab, koniecOkresu ?? ab.oplacony_do);
     } else if (ab.status === "rezygnacja") {
@@ -742,7 +868,7 @@ export async function zapiszRezygnacje(env: Env, ab: Abonament, doKiedy: number 
 
 /** Zamówienie produktu, do którego należy płatność (zwrot, spór), i abonament wskazany przez zapisaną fakturę. */
 async function zamowieniePlatnosci(
-  env: Env, typ: string, obiekt: Obiekt,
+  env: Env, typ: string, obiekt: Obiekt, alarmuj = false,
 ): Promise<{ zamowienie: Zamowienie; abonamentId: string | null } | null> {
   const metadane = obiekt.metadata as Obiekt | undefined;
   const pi = tekst(obiekt.payment_intent);
@@ -765,13 +891,20 @@ async function zamowieniePlatnosci(
       zamowienie = await wczytajZamowienie(env, pl.zamowienie_id);
     }
   }
-  // Ostatnia deska ratunku dla płatności subskrypcji: klient Stripe z sesji Checkout abonamentu.
+  // Bez powiązania przez zamówienie, PaymentIntent albo fakturę płatność nie jest przypisywana po samym kliencie
+  // Stripe: konto jest wspólne z innymi serwisami, a zwrot ich płatności kończył nasz abonament (PŁ-06).
+  // Gdy klient ma u nas abonament, obsługa dostaje sygnał do ręcznego sprawdzenia; stan zostaje bez zmian.
   const klient = tekst(obiekt.customer);
-  if (!zamowienie && klient && typ === "charge.refunded") {
-    zamowienie = await env.DB.prepare(
-      `SELECT ${KOLUMNY_ZAMOWIENIA} FROM zamowienia_produktow WHERE stripe_customer_id = ? AND rodzaj = 'abonament'
-       ORDER BY created_at DESC LIMIT 1`,
-    ).bind(klient).first<Zamowienie>();
+  if (!zamowienie && klient && typ === "charge.refunded" && alarmuj) {
+    const abonamentKlienta = await env.DB.prepare(
+      "SELECT id FROM zamowienia_produktow WHERE stripe_customer_id = ? AND rodzaj = 'abonament' ORDER BY created_at DESC LIMIT 1",
+    ).bind(klient).first<{ id: string }>();
+    if (abonamentKlienta) {
+      await alertOperatora(env, "Zwrot płatności klienta z abonamentem bez powiązania z zamówieniem — abonament bez zmian", {
+        zamowienie_klienta: abonamentKlienta.id, charge: obiekt.id ?? "", payment_intent: pi ?? "", faktura: fakturaId ?? "",
+        uwaga: "sprawdź w Stripe, czego dotyczy zwrot; abonament nie został zakończony automatycznie",
+      });
+    }
   }
   return zamowienie ? { zamowienie, abonamentId } : null;
 }
@@ -822,7 +955,7 @@ async function zakonczAbonamentPoZwrocie(env: Env, ab: Abonament, now: number): 
  * zamówienia albo null, gdy płatność nie należy do żadnego produktu.
  */
 export async function obsluzPlatnoscProduktu(typ: string, obiekt: Obiekt, env: Env): Promise<string | null> {
-  const wynik = await zamowieniePlatnosci(env, typ, obiekt);
+  const wynik = await zamowieniePlatnosci(env, typ, obiekt, true);
   if (!wynik) return null;
   const { zamowienie, abonamentId } = wynik;
 
@@ -832,11 +965,17 @@ export async function obsluzPlatnoscProduktu(typ: string, obiekt: Obiekt, env: E
     const { pelny, kwota, zwrocono } = zwrotPelny(obiekt);
     // Każde zdarzenie zwrotu daje wpis i alert (drugi zwrot częściowy także); powtórną dostawę
     // tego samego zdarzenia zatrzymuje przejęcie zdarzenia w handleWebhook.
+    // Stan zwrotu jest monotoniczny: spóźnione zdarzenie częściowego zwrotu nie cofa pełnego (PŁ-08).
+    // Pełny zwrot zamówienia jednorazowego anuluje też zadanie obsługi (VIP, LexArena Live), żeby nikt
+    // nie realizował usługi po zwrocie (PŁ-07).
     await env.DB.prepare(
-      `UPDATE zamowienia_produktow SET platnosc = ?, platnosc_at = ?, updated_at = ?,
-              status = CASE WHEN ? = 1 AND status = 'oplacone' AND rodzaj = 'jednorazowy' THEN 'zwrocone' ELSE status END
+      `UPDATE zamowienia_produktow SET platnosc = CASE WHEN platnosc = 'zwrocona' THEN 'zwrocona' ELSE ? END,
+              platnosc_at = ?, updated_at = ?,
+              status = CASE WHEN ? = 1 AND status = 'oplacone' AND rodzaj = 'jednorazowy' THEN 'zwrocone' ELSE status END,
+              obsluga_status = CASE WHEN ? = 1 AND rodzaj = 'jednorazowy' AND obsluga_status IN ('nowe', 'w_realizacji')
+                                    THEN 'anulowane' ELSE obsluga_status END
        WHERE id = ?`,
-    ).bind(pelny ? "zwrocona" : "zwrocona_czesciowo", now, now, pelny ? 1 : 0, zamowienie.id).run();
+    ).bind(pelny ? "zwrocona" : "zwrocona_czesciowo", now, now, pelny ? 1 : 0, pelny ? 1 : 0, zamowienie.id).run();
     // Pełny zwrot za LexArenę kończy okres dostępu (Regulamin § 8b ust. 10).
     if (pelny && p?.grupa === "lexarena") {
       await env.DB.prepare("UPDATE lexarena_dostepy SET dostep_do = ? WHERE zamowienie_id = ? AND dostep_do > ?")
@@ -901,13 +1040,27 @@ export async function handleWykazProduktow(request: Request, env: Env): Promise<
 /** POST /internal/produkty/:id/obsluga — akcja w_realizacji albo zrealizowane. */
 export async function handleObslugaProduktu(id: string, request: Request, env: Env): Promise<Response> {
   if (!zSekretem(request, env)) return json({ ok: false, kod: "brak_upowaznienia" }, 401);
-  let body: { akcja?: string };
+  let body: { akcja?: unknown };
   try { body = await request.json() as typeof body; } catch { return json({ error: "Nieprawidłowy JSON" }, 400); }
-  if (body.akcja !== "w_realizacji" && body.akcja !== "zrealizowane") return json({ ok: false, kod: "nieznana_akcja" }, 400);
+  // Dozwolone przejścia (API-09): zrealizowane nie wraca do pracy bez jawnego „wznow”, anulowane po zwrocie
+  // nie wraca wcale; powtórzona akcja na tym samym stanie jest bezskutecznym potwierdzeniem.
+  const PRZEJSCIA: Record<string, { cel: string; z: readonly string[] }> = {
+    w_realizacji: { cel: "w_realizacji", z: ["nowe", "w_realizacji"] },
+    zrealizowane: { cel: "zrealizowane", z: ["nowe", "w_realizacji", "zrealizowane"] },
+    wznow: { cel: "w_realizacji", z: ["zrealizowane"] },
+  };
+  const przejscie = PRZEJSCIA[String(body.akcja ?? "")];
+  if (!przejscie) return json({ ok: false, kod: "nieznana_akcja" }, 400);
   const zmiana = await env.DB.prepare(
-    "UPDATE zamowienia_produktow SET obsluga_status = ?, updated_at = ? WHERE id = ? AND obsluga_status IS NOT NULL",
-  ).bind(body.akcja, Date.now(), id).run();
-  if ((zmiana.meta?.changes ?? 0) === 0) return json({ ok: false, kod: "brak_zamowienia_do_obslugi" }, 404);
+    `UPDATE zamowienia_produktow SET obsluga_status = ?, updated_at = ?
+     WHERE id = ? AND obsluga_status IN (SELECT value FROM json_each(?))`,
+  ).bind(przejscie.cel, Date.now(), id, JSON.stringify(przejscie.z)).run();
+  if ((zmiana.meta?.changes ?? 0) === 0) {
+    const obecny = await env.DB.prepare("SELECT obsluga_status FROM zamowienia_produktow WHERE id = ?")
+      .bind(id).first<{ obsluga_status: string | null }>();
+    if (!obecny?.obsluga_status) return json({ ok: false, kod: "brak_zamowienia_do_obslugi" }, 404);
+    return json({ ok: false, kod: "niedozwolone_przejscie", stan: obecny.obsluga_status }, 409);
+  }
   return json({ ok: true });
 }
 
@@ -922,7 +1075,7 @@ export async function przypomnijObsluge(env: Env): Promise<void> {
     `DELETE FROM abonament_rezerwacje
      WHERE wygasa_at IS NULL AND updated_at <= ?
        AND NOT EXISTS (SELECT 1 FROM abonamenty a WHERE a.zamowienie_id = abonament_rezerwacje.zamowienie_id
-         AND a.status IN ('aktywny', 'zalegly', 'rezygnacja'))`,
+         AND a.status IN ${STATUSY_TRWAJACE})`,
   ).bind(now - 24 * GODZIN_MS).run();
   const zalegle = await env.DB.prepare(
     `SELECT id, produkt_id, email, obsluga_termin_do FROM zamowienia_produktow
@@ -930,11 +1083,12 @@ export async function przypomnijObsluge(env: Env): Promise<void> {
        AND obsluga_przypomniano IS NULL AND obsluga_termin_do < ? LIMIT 10`,
   ).bind(now + PRZYPOMNIENIE_PRZED_TERMINEM_MS).all<{ id: string; produkt_id: string; email: string; obsluga_termin_do: number }>();
   for (const z of zalegle.results ?? []) {
-    await alertOperatora(env, z.obsluga_termin_do < now ? "Termin realizacji zamówienia MINĄŁ" : "Termin realizacji zamówienia zbliża się", {
+    const wyslane = await alertOperatora(env, z.obsluga_termin_do < now ? "Termin realizacji zamówienia MINĄŁ" : "Termin realizacji zamówienia zbliża się", {
       zamowienie: z.id, produkt: nazwaProduktu(z.produkt_id), klient: z.email,
       termin: new Date(z.obsluga_termin_do).toISOString(), uwaga: "Zamówienie nie ma stanu „zrealizowane”.",
     });
-    await env.DB.prepare("UPDATE zamowienia_produktow SET obsluga_przypomniano = ? WHERE id = ?").bind(now, z.id).run();
+    // Znacznik tylko po wysłanym przypomnieniu: nieudana wysyłka wraca w kolejnym przebiegu (API-06).
+    if (wyslane) await env.DB.prepare("UPDATE zamowienia_produktow SET obsluga_przypomniano = ? WHERE id = ?").bind(now, z.id).run();
   }
 }
 
@@ -951,7 +1105,7 @@ export async function usunWygasleSesjeLexArena(env: Env): Promise<number> {
 /** Aktywny abonament blokuje usunięcie konta: subskrypcja w Stripe musi najpierw zostać zakończona. */
 export async function maAktywnyAbonament(env: Env, userId: string, adres: string): Promise<boolean> {
   const w = await env.DB.prepare(
-    "SELECT 1 AS jest FROM abonamenty WHERE (user_id = ? OR lower(email) = ?) AND status IN ('aktywny', 'zalegly', 'rezygnacja') LIMIT 1",
+    `SELECT 1 AS jest FROM abonamenty WHERE (user_id = ? OR lower(email) = ?) AND status IN ${STATUSY_TRWAJACE} LIMIT 1`,
   ).bind(userId, adres).first();
   return !!w;
 }
@@ -995,5 +1149,12 @@ export async function eksportProduktow(env: Env, userId: string, adres: string):
       `SELECT s.id, s.kategoria, s.brief, s.status, s.rundy, s.transkrypt, s.raport, s.created_at
        FROM lexarena_sesje s JOIN lexarena_dostepy d ON d.id = s.dostep_id
        WHERE d.user_id = ? OR lower(d.email) = ? ORDER BY s.created_at DESC`),
+    // Historia płatności abonamentu i wpis na liście oczekujących LexArena (DANE-05-04).
+    platnosciAbonamentu: await wszystko(
+      `SELECT p.faktura_id, p.zamowienie_id, p.kwota_gr, p.okres_od, p.okres_do, p.stan, p.created_at
+       FROM abonamenty_platnosci p JOIN zamowienia_produktow z ON z.id = p.zamowienie_id
+       WHERE z.user_id = ? OR lower(z.email) = ? ORDER BY p.created_at DESC`),
+    listaLexArena: (await env.DB.prepare("SELECT email, zrodlo, created_at, wykorzystano_at FROM lexarena_lista WHERE email = ?")
+      .bind(adresLc).all()).results ?? [],
   };
 }

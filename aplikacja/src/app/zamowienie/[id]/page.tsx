@@ -23,6 +23,7 @@ interface StanZamowienia {
 
 const ODPYTYWANIE_MS = 3000;
 const LIMIT_OCZEKIWANIA_MS = 5 * 60 * 1000;
+const ODPYTYWANIE_RZADKIE_MS = 15_000;
 
 export default function ZamowieniePage() {
   return (
@@ -56,9 +57,12 @@ function Zamowienie() {
         if (!aktywny) return;
         setStan(d);
         przekazStanZamowienia(d.id || id, d.status, d.produkt?.id ?? "", d.kwotaGr, d.waluta);
-        if (d.status === "oczekuje" && !anulowano) {
-          if (Date.now() - start > LIMIT_OCZEKIWANIA_MS) { setPrzeterminowane(true); return; }
-          zegar = setTimeout(odczytaj, ODPYTYWANIE_MS);
+        // Komunikat obiecuje odświeżenie po zaksięgowaniu, więc po limicie i po anulowaniu
+        // odpytywanie trwa dalej rzadziej, zamiast się kończyć.
+        if (d.status === "oczekuje") {
+          const poLimicie = Date.now() - start > LIMIT_OCZEKIWANIA_MS;
+          if (poLimicie) setPrzeterminowane(true);
+          zegar = setTimeout(odczytaj, poLimicie || anulowano ? ODPYTYWANIE_RZADKIE_MS : ODPYTYWANIE_MS);
         }
       } catch (e) {
         if (aktywny) setBlad(e instanceof Error ? e.message : "Błąd połączenia.");

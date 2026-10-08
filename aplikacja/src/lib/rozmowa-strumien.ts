@@ -51,8 +51,13 @@ export interface OpcjeStrumienia {
 
 export function zbudujStrumien(s: Sesja, opcje: OpcjeStrumienia = {}): ReadableStream<Uint8Array> {
   const start = Date.now();
+  // Rozłączenie klienta przerywa pętlę i bieg silnika; bez tego silnik pracował do 180 s dla nikogo.
+  const przerwanie = new AbortController();
 
   return new ReadableStream<Uint8Array>({
+    cancel() {
+      przerwanie.abort();
+    },
     async start(sterownik) {
       const puls = setInterval(() => {
         try {
@@ -78,6 +83,7 @@ export function zbudujStrumien(s: Sesja, opcje: OpcjeStrumienia = {}): ReadableS
 
         // ── Rundy ────────────────────────────────────────────────────────
         while (s.rund < s.rund_maks) {
+          if (przerwanie.signal.aborted) return;
           const uplyw = Date.now() - start;
           if (uplyw > BUDZET.czas_calkowity_s * 1000) { powod = "limit_czasu"; break; }
 
@@ -228,6 +234,7 @@ export function zbudujStrumien(s: Sesja, opcje: OpcjeStrumienia = {}): ReadableS
         }
 
         s.stan = "odpowiedz";
+        if (przerwanie.signal.aborted) return;
 
         // Kontrakt dopuszcza JEDNA runde poprawki przed twardym odrzuceniem.
         // Runda jest wykonywana naprawde — pole `poprawek` podaje, ile ich bylo,
@@ -236,6 +243,7 @@ export function zbudujStrumien(s: Sesja, opcje: OpcjeStrumienia = {}): ReadableS
           pytanie: fraza,
           zakres: "wszystko",
           kontekst: opcje.dopisek ? `Doprecyzowanie użytkownika: ${opcje.dopisek}` : "",
+          sygnal: przerwanie.signal,
         });
         s.wywolan_modelu += 1;
 
@@ -256,6 +264,7 @@ export function zbudujStrumien(s: Sesja, opcje: OpcjeStrumienia = {}): ReadableS
           kontrola = sprawdzAnalize(analiza, s.rejestr, budzetNiepelny);
           if (kontrola.przeszla || poprawek >= BUDZET.poprawek_walidatora_maks) break;
 
+          if (przerwanie.signal.aborted) return;
           poprawek += 1;
           const sygnatury = [...s.rejestr.values()]
             .filter((x) => x.sygnatura).map((x) => x.sygnatura as string).slice(0, 12);
@@ -266,6 +275,7 @@ export function zbudujStrumien(s: Sesja, opcje: OpcjeStrumienia = {}): ReadableS
             pytanie: fraza,
             zakres: "wszystko",
             kontekst: instrukcjaPoprawki(braki_kontroli, sygnatury, artykuly),
+            sygnal: przerwanie.signal,
           });
           s.wywolan_modelu += 1;
         }
@@ -277,6 +287,7 @@ export function zbudujStrumien(s: Sesja, opcje: OpcjeStrumienia = {}): ReadableS
           .filter(Boolean)
           .slice(0, 5);
 
+        if (przerwanie.signal.aborted) return;
         if (!silnik.ok || !silnik.wynik) {
           wyslij({
             typ: "lex.blad", id_sesji: s.id, nr: 0, czas: teraz(),

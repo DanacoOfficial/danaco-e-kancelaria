@@ -29,6 +29,9 @@ from datetime import datetime
 from pathlib import Path
 from typing import Optional
 
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / 'skrypty'))
+from persystencja import build_folder_name  # noqa: E402
+
 
 # Komponenty vault które wyzwalają regenerację mapy akt + karty kontrolnej.
 # Każda z nich oznacza operacyjną zmianę w stanie sprawy.
@@ -99,8 +102,7 @@ def _znajdz_skrypty() -> Optional[Path]:
 
 def _vault_path(root: str, sygnatura: str) -> Optional[Path]:
     """Lokalizacja pliku stan_sprawy.json dla danej sygnatury."""
-    bezpieczna = sygnatura.replace(' ', '-').replace('/', '-')
-    sciezka = Path(root) / f"Danaco_LexAI_Pro_{bezpieczna}" / 'stan_sprawy.json'
+    sciezka = Path(root) / build_folder_name(sygnatura) / 'stan_sprawy.json'
     return sciezka if sciezka.exists() else None
 
 
@@ -142,6 +144,13 @@ def regeneruj_mape_akt(root: str, sygnatura: str, silent: bool = True) -> bool:
     return dashboard_ok or md_ok
 
 
+def _tekst_faktow(fakty) -> str:
+    """kluczowe_fakty jako tekst: Intake i Compas zapisują listę, starsze wpisy napis."""
+    if isinstance(fakty, (list, tuple)):
+        return '; '.join(str(f) for f in fakty if f)
+    return str(fakty or '')
+
+
 def _generuj_mape_akt_md(root: str, sygnatura: str) -> bool:
     """
     Natywny generator MAPA_AKT.md — esencja stanu akt sprawy w markdownie.
@@ -151,8 +160,7 @@ def _generuj_mape_akt_md(root: str, sygnatura: str) -> bool:
     if vault is None:
         return False
     
-    bezpieczna = sygnatura.replace(' ', '-').replace('/', '-')
-    sciezka = Path(root) / f"Danaco_LexAI_Pro_{bezpieczna}" / 'MAPA_AKT.md'
+    sciezka = Path(root) / build_folder_name(sygnatura) / 'MAPA_AKT.md'
     
     naglowek = vault.get('naglowek_sprawy', {})
     dok = vault.get('dokumenty', {})
@@ -183,7 +191,7 @@ def _generuj_mape_akt_md(root: str, sygnatura: str) -> bool:
         lines.append("| ID | Nazwa | Rola | Kluczowe fakty |")
         lines.append("|---|---|---|---|")
         for d in dok['lista']:
-            fakty = (d.get('kluczowe_fakty', '') or '')[:120].replace('|', '\\|').replace('\n', ' ')
+            fakty = _tekst_faktow(d.get('kluczowe_fakty'))[:120].replace('|', '\\|').replace('\n', ' ')
             lines.append(
                 f"| {d.get('doc_id', '?')} | {d.get('nazwa', '?')} | "
                 f"{d.get('rola', '?')} | {fakty} |"
@@ -244,8 +252,7 @@ def regeneruj_karte_kontrolna(root: str, sygnatura: str, silent: bool = True) ->
     if vault is None:
         return False
     
-    bezpieczna = sygnatura.replace(' ', '-').replace('/', '-')
-    sciezka = Path(root) / f"Danaco_LexAI_Pro_{bezpieczna}" / 'KARTA_KONTROLNA.md'
+    sciezka = Path(root) / build_folder_name(sygnatura) / 'KARTA_KONTROLNA.md'
     
     # Punkty checklisty — co musi być w teczce sprawy gotowej
     naglowek = vault.get('naglowek_sprawy', {})
@@ -320,8 +327,12 @@ def regeneruj_karte_kontrolna(root: str, sygnatura: str, silent: bool = True) ->
         liczba_pass = lk.get('pass', 0) if isinstance(lk, dict) else 0
         liczba_pkt = lk.get('liczba_punktow', 15) if isinstance(lk, dict) else 15
         lines.append(check(liczba_pass >= liczba_pkt, f"Lista kontrolna {liczba_pass}/{liczba_pkt}"))
-        lines.append(check(audit.get('ostateczna_zgodnosc', False),
+        aktualny = audit.get('aktualny', True) is not False
+        lines.append(check(bool(audit.get('ostateczna_zgodnosc', False)) and aktualny,
                             "**Ostateczna zgodność — pismo gotowe do złożenia**"))
+        if not aktualny:
+            lines.append(f"- [ ] Audyt nieaktualny: po audycie zmieniono "
+                         f"`{audit.get('uniewazniony_przez', '?')}` — wymagany ponowny DanacoAudit")
     else:
         lines.append("- [ ] Audit nie został przeprowadzony")
     
@@ -355,10 +366,15 @@ def regeneruj_wszystko(root: str, sygnatura: str, silent: bool = True) -> dict:
     Returns:
         Dict {mapa: bool, karta: bool} — status każdego z generatorów.
     """
-    return {
-        'mapa': regeneruj_mape_akt(root, sygnatura, silent),
-        'karta': regeneruj_karte_kontrolna(root, sygnatura, silent),
-    }
+    wynik = {}
+    for nazwa, generator in (('mapa', regeneruj_mape_akt), ('karta', regeneruj_karte_kontrolna)):
+        try:
+            wynik[nazwa] = generator(root, sygnatura, silent)
+        except Exception as e:
+            # Błąd jednego artefaktu nie zatrzymuje drugiego; ślad w stderr.
+            print(f"[DanacoIndex] regeneracja {nazwa} nieudana: {type(e).__name__}: {e}", file=sys.stderr)
+            wynik[nazwa] = False
+    return wynik
 
 
 if __name__ == '__main__':

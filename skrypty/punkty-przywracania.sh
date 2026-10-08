@@ -259,11 +259,13 @@ przywroc() {
     elif [ "$wc" != nieznany ]; then
       echo "   worker: wdrożenie z commita ${wc:0:8} (tymczasowa kopia robocza git, wdroz-workera.sh --wykonaj)"
       if [ "$wyk" = 1 ]; then
-        local t; t=$(mktemp -d "${TMPDIR:-/tmp}/punkt-worker.XXXXXX")
+        local t kod=0; t=$(mktemp -d "${TMPDIR:-/tmp}/punkt-worker.XXXXXX")
         git -C "$REPO" worktree add --detach "$t/kod" "$wc" >/dev/null
-        REPO=$t/kod "$SKRYPTY/wdroz-workera.sh" --wykonaj || true
-        git -C "$REPO" worktree remove --force "$t/kod"
-        rmdir "$t"
+        # Kod wdrożenia zachowany i zwrócony po sprzątnięciu kopii (OPS-08): nieudane wdrożenie nie jest przywróceniem.
+        REPO=$t/kod "$SKRYPTY/wdroz-workera.sh" --wykonaj || kod=$?
+        git -C "$REPO" worktree remove --force "$t/kod" || echo "   uwaga: kopia robocza $t/kod została (git worktree prune)"
+        rmdir "$t" 2>/dev/null || true
+        [ "$kod" = 0 ] || blad "Worker NIE został przywrócony do commita ${wc:0:8} (wdroz-workera.sh, kod $kod); aplikacja i silnik — jak wyżej" "$kod"
       fi
     else
       echo "   worker: punkt nie zna wersji Workera — $SKRYPTY/wdroz-workera.sh --lista"

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod/v4";
 import { parametrySesjiProduktu, type DaneSesjiProduktu } from "@/lib/stripe-produkty";
+import { kluczIdempotencji } from "../idempotencja";
 
 export const runtime = "nodejs";
 
@@ -63,7 +64,12 @@ export async function POST(request: NextRequest) {
   try {
     const res = await fetch("https://api.stripe.com/v1/checkout/sessions", {
       method: "POST",
-      headers: { Authorization: `Bearer ${klucz}`, "Content-Type": "application/x-www-form-urlencoded" },
+      // Ponowienie tego samego zamówienia w tej samej rezerwacji daje tę samą sesję Stripe (PŁ-01).
+      headers: {
+        Authorization: `Bearer ${klucz}`,
+        "Content-Type": "application/x-www-form-urlencoded",
+        "Idempotency-Key": kluczIdempotencji("produkt", parametry),
+      },
       body: parametry.toString(),
     });
     const sesja = (await res.json()) as { url?: string; error?: { message: string } };

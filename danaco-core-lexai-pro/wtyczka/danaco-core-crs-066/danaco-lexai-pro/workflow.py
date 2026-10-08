@@ -27,7 +27,7 @@ SILNIK_ROOT = Path(__file__).parent
 sys.path.insert(0, str(SILNIK_ROOT))
 sys.path.insert(0, str(SILNIK_ROOT / 'skrypty'))
 
-from danaco_index.index import DanacoIndex
+from danaco_index.index import DanacoIndex, audyt_aktualny
 import persystencja as _p
 
 
@@ -141,8 +141,7 @@ ETAPY_OPCJONALNE = {
 def detect_etap(state: dict) -> str:
     """Wykrywa aktualny etap na podstawie zapisanych komponentów stanu."""
     # Sprawdzaj od najpóźniejszego do najwcześniejszego
-    audit = state.get('audit_wynik')
-    if audit and audit.get('ostateczna_zgodnosc'):
+    if audyt_aktualny(state):
         return 'AUDIT_OK'
     if state.get('draft_pisma'):
         return 'DRAFT_OK'

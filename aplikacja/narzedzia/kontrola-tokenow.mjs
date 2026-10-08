@@ -20,8 +20,10 @@
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { readdir } from "node:fs/promises";
 import { join, extname } from "node:path";
+import { fileURLToPath } from "node:url";
 
-const KORZEN = new URL("..", import.meta.url).pathname;
+// fileURLToPath, nie .pathname: ścieżka ze spacją albo polskim znakiem przychodzi zakodowana (%20, %C5%82).
+const KORZEN = fileURLToPath(new URL("..", import.meta.url));
 const ZRODLA = join(KORZEN, "src");
 const STAN = join(KORZEN, "narzedzia", "stan-tokenow.json");
 

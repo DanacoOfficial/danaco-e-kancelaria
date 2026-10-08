@@ -23,7 +23,7 @@ Wytworzyć kartę kontrolną sprawy — jednostronicowy przegląd: reżim i rola
 ## Wyzwalacz i zlecenie
 ```json
 { "id": "2026-06-16T1016_IIKp20426_karta", "case_folder": "II_Kp_204-26",
-  "sygnatura": "II Kp 204/26", "preset": "karta_sprawy", "parametry": {}, "status": "NOWE" }
+  "sygnatura": "II Kp 100/26", "preset": "karta_sprawy", "parametry": {}, "status": "NOWE" }
 ```
 
 ## Sekwencja narzędzi

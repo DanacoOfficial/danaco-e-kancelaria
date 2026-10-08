@@ -1,16 +1,4 @@
-/**
- * Funnel event tracking — best-effort, never blocks user flow.
- *
- * Audyt 2026-05-30 wykazał brak event tracking → latanie na ślepo.
- * Bez danych nie wiadomo gdzie user porzuca funnel.
- *
- * Strategia:
- *   1. window.gtag (Google Analytics 4) — jeśli skrypt GA jest załadowany
- *   2. window.posthog — jeśli PostHog jest zainicjalizowany
- *   3. fetch '/api/track' — fallback do własnego endpointu (TODO: do dodania)
- *
- * Wszystko fire-and-forget — żadne tracking failure nie wpływa na UX.
- */
+// Zdarzenia lejka (fire-and-forget): gtag, PostHog i własny /track Workera, wszystko wyłącznie po zgodzie.
 
 import { przekazZdarzenieKreatora } from "@/lib/google-ads";
 import { zrodloRuchu } from "@/lib/zrodlo-ruchu";
@@ -25,26 +13,18 @@ declare global {
   }
 }
 
-/**
- * Track funnel event. Used przede wszystkim w wizardzie /zgloszenie.
- *
- * @param event — snake_case event name (np. "wizard_step_enter", "checkout_initiated")
- * @param props — dodatkowe wartości (planId, step, error, etc.)
- */
 export function trackFunnel(event: string, props: Record<string, unknown> = {}): void {
   if (typeof window === "undefined") return;
 
-  // Sanityzacja propsów — nie wysyłaj PII (email, IP, etc.)
   const safeProps = sanitizeProps(props);
 
   try {
     const zgoda = maZgodeAnalityczna();
     // Tag Google Ads jest na stronie od pierwszego wejścia (Consent Mode), więc zdarzenia idą do gtag dopiero po zgodzie.
     if (window.gtag && zgoda) window.gtag("event", event, safeProps);
-    if (window.posthog) window.posthog.capture(event, safeProps);
+    // PostHog zostaje w oknie po wycofaniu zgody, więc i on wymaga jej przy każdym zdarzeniu.
+    if (window.posthog && zgoda) window.posthog.capture(event, safeProps);
     przekazZdarzenieKreatora(event, safeProps);
-    // Pierwsza strona — wlasny endpoint na infrze produktu, bez zewnetrznej analityki.
-    // Tylko po zgodzie na cookies analityczne; sid bezciasteczkowy (sessionStorage).
     if (zgoda) {
       const WORKER = process.env.NEXT_PUBLIC_WORKER_URL || "https://api.e-kancelaria.app";
       fetch(`${WORKER}/track`, {
@@ -90,10 +70,6 @@ function zrodloSesji(): Record<string, string> {
   }
 }
 
-/**
- * Identyfikacja użytkownika (po uzyskaniu zgody RODO).
- * Wywoływana po podaniu email w formularzu.
- */
 export function identifyUser(email: string, traits: Record<string, unknown> = {}): void {
   if (typeof window === "undefined" || !maZgodeAnalityczna()) return;
 
@@ -122,11 +98,7 @@ function sanitizeProps(props: Record<string, unknown>): Record<string, unknown> 
   return out;
 }
 
-/**
- * Prosty deterministic hash email (Browser SubtleCrypto byłby bezpieczniejszy,
- * ale to async i mamy fire-and-forget). Wystarczające jako pseudonim
- * dla cross-session tracking — nie do bezpieczeństwa.
- */
+// Pseudonim adresu (djb2), nie zabezpieczenie.
 function hashEmail(email: string): string {
   const normalized = email.trim().toLowerCase();
   let h = 5381;

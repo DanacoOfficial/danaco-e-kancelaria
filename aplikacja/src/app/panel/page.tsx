@@ -1,7 +1,7 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import Link from "next/link";
-import { ArrowRight, Mail, Sparkles, Trophy, Clock, FileText, User as UserIcon, ShieldCheck as ShieldIcon } from "lucide-react";
+import { ArrowRight, Mail, Clock, FileText, User as UserIcon, ShieldCheck as ShieldIcon } from "lucide-react";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import LogoutButton from "./LogoutButton";
@@ -11,6 +11,7 @@ import FormularzProfilu, { type DaneProfilu } from "./FormularzProfilu";
 import DaneKonta from "./DaneKonta";
 import AbonamentPanel, { type StanAbonamentu } from "./AbonamentPanel";
 import { BASE_PLANS, PREMIUM_PLAN } from "@/data/plans";
+import { odczytKonta, odczytListy } from "./odczyt";
 
 export const dynamic = "force-dynamic";
 
@@ -67,46 +68,22 @@ const PLAN_LABELS: Record<string, string> = {
   ...Object.fromEntries([...BASE_PLANS, PREMIUM_PLAN].map((p) => [p.id, p.name])),
 };
 
+// Stany sprawy w Workerze: pending, paid, analyzing, completed, error. Klucze „created” i „failed”
+// nie występowały, więc oczekująca i błędna sprawa wyświetlały się surowo jako „pending” i „error”.
 const STATUS_LABELS: Record<string, { label: string; color: string }> = {
-  created: { label: "Utworzona", color: "text-[var(--color-text-muted)]" },
+  pending: { label: "Czeka na płatność", color: "text-[var(--color-text-muted)]" },
   paid: { label: "Opłacona", color: "text-[var(--color-brand-primary)]" },
   analyzing: { label: "W analizie", color: "text-[var(--color-brand-primary)]" },
   completed: { label: "Gotowa", color: "text-[var(--color-success)]" },
-  failed: { label: "Błąd", color: "text-[var(--color-error)]" },
+  error: { label: "Błąd analizy", color: "text-[var(--color-error)]" },
 };
 
 function formatDate(ts: number): string {
   return new Date(ts).toLocaleDateString("pl-PL", { day: "2-digit", month: "2-digit", year: "numeric" });
 }
 
-async function fetchUser(cookieHeader: string): Promise<MeResponse | null> {
-  const res = await fetch(`${WORKER_URL}/users/me`, {
-    headers: { Cookie: cookieHeader },
-    cache: "no-store",
-  });
-  if (!res.ok) return null;
-  return (await res.json()) as MeResponse;
-}
-
-async function fetchCases(cookieHeader: string): Promise<CasesResponse["cases"]> {
-  const res = await fetch(`${WORKER_URL}/users/me/cases`, {
-    headers: { Cookie: cookieHeader },
-    cache: "no-store",
-  });
-  if (!res.ok) return [];
-  const data = (await res.json()) as CasesResponse;
-  return data.cases || [];
-}
-
-async function fetchAbonament(cookieHeader: string): Promise<StanAbonamentu | null> {
-  try {
-    const res = await fetch(`${WORKER_URL}/abonament`, { headers: { Cookie: cookieHeader }, cache: "no-store" });
-    if (!res.ok) return null;
-    return ((await res.json()) as { abonament: StanAbonamentu | null }).abonament;
-  } catch {
-    return null;
-  }
-}
+const pobierz = (sciezka: string, cookieHeader: string) =>
+  fetch(`${WORKER_URL}${sciezka}`, { headers: { Cookie: cookieHeader }, cache: "no-store", signal: AbortSignal.timeout(8000) });
 
 export default async function PanelPage({ searchParams }: { searchParams?: Promise<{ sprawy?: string }> }) {
   const parametry = (await searchParams) ?? {};
@@ -117,14 +94,20 @@ export default async function PanelPage({ searchParams }: { searchParams?: Promi
 
   const cookieHeader = `ek_session=${session.value}`;
 
-  const [user, cases, admin, abonament] = await Promise.all([
-    fetchUser(cookieHeader),
-    fetchCases(cookieHeader),
+  // Awaria odczytu to inny stan niż pusta lista (UI06): klient z historią zakupów nie może zobaczyć
+  // „Nie masz jeszcze zleceń” tylko dlatego, że Worker chwilowo nie odpowiedział.
+  const [konto, sprawy, admin, odczytAbonamentu] = await Promise.all([
+    odczytKonta<MeResponse>(() => pobierz("/users/me", cookieHeader)),
+    odczytListy<CasesResponse["cases"][number]>(() => pobierz("/users/me/cases", cookieHeader), "cases"),
     adresAdministratora(),
-    fetchAbonament(cookieHeader),
+    odczytKonta<{ abonament: StanAbonamentu | null }>(() => pobierz("/abonament", cookieHeader)),
   ]);
 
-  if (!user) redirect("/zaloguj");
+  if (konto.stan === "brak_dostepu") redirect("/zaloguj?powrot=%2Fpanel");
+  if (konto.stan !== "ok") return <PanelNiedostepny />;
+  const user = konto.dane;
+  const cases = sprawy.stan === "ok" ? sprawy.dane : [];
+  const abonament = odczytAbonamentu.stan === "ok" ? odczytAbonamentu.dane.abonament : null;
 
   return (
     <>
@@ -160,6 +143,9 @@ export default async function PanelPage({ searchParams }: { searchParams?: Promi
           </div>
 
           {abonament && <AbonamentPanel poczatkowy={abonament} />}
+          {odczytAbonamentu.stan === "niedostepny" && (
+            <Uwaga tresc="Nie udało się teraz odczytać stanu abonamentu. Odśwież stronę za chwilę — jeśli masz abonament, nic się z nim nie stało." />
+          )}
 
           {/* Grid */}
           <div className="grid lg:grid-cols-2 gap-4 mb-8">
@@ -172,7 +158,7 @@ export default async function PanelPage({ searchParams }: { searchParams?: Promi
               <dl className="space-y-3 text-sm">
                 <div className="flex justify-between">
                   <dt className="text-[var(--color-text-muted)]">Spraw razem</dt>
-                  <dd className="font-semibold">{cases.length}</dd>
+                  <dd className="font-semibold">{sprawy.stan === "ok" ? cases.length : "—"}</dd>
                 </div>
                 <div className="flex justify-between">
                   <dt className="text-[var(--color-text-muted)]">Opłaconych</dt>
@@ -203,7 +189,9 @@ export default async function PanelPage({ searchParams }: { searchParams?: Promi
               Historia spraw
             </h2>
 
-            {cases.length === 0 ? (
+            {sprawy.stan !== "ok" ? (
+              <Uwaga tresc="Nie udało się teraz wczytać historii spraw. Twoje sprawy i wyniki są bezpieczne — odśwież stronę za chwilę albo napisz na support@e-kancelaria.app." />
+            ) : cases.length === 0 ? (
               <div className="text-center py-8">
                 <p className="text-sm text-[var(--color-text-secondary)] mb-4">
                   Nie masz jeszcze zleceń. Zacznij od zgłoszenia sprawy albo zobacz przykład analizy.
@@ -312,3 +300,32 @@ export default async function PanelPage({ searchParams }: { searchParams?: Promi
     </>
   );
 }
+
+function Uwaga({ tresc }: { tresc: string }) {
+  return (
+    <p role="status" className="mb-6 rounded-[var(--radius-card)] border border-[var(--color-warning)]/40 bg-[var(--color-bg-surface)] px-4 py-3 text-sm text-[var(--color-text-secondary)]">
+      {tresc}
+    </p>
+  );
+}
+
+function PanelNiedostepny() {
+  return (
+    <>
+      <Navbar />
+      <main id="main-content" className="flex-1 bg-[var(--color-bg-page)] pt-24 pb-16">
+        <div className="mx-auto max-w-xl px-6 text-center">
+          <h1 className="text-2xl font-bold font-display mb-3">Panel chwilowo niedostępny</h1>
+          <p className="text-sm text-[var(--color-text-secondary)] mb-6">
+            Nie udało się połączyć z serwerem kont. Twoje konto i sprawy są bezpieczne — odśwież stronę za chwilę.
+          </p>
+          <Link href="/panel" className="inline-flex px-5 py-2.5 rounded-[var(--radius-button)] bg-[var(--color-brand-primary)] text-white text-sm font-semibold">
+            Spróbuj ponownie
+          </Link>
+        </div>
+      </main>
+      <Footer />
+    </>
+  );
+}
+

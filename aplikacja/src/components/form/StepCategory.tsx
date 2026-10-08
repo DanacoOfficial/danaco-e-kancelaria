@@ -56,7 +56,7 @@ export default function StepCategory({
         className="grid gap-3"
         role="radiogroup"
         aria-label="Kategoria sprawy"
-        style={{ gridTemplateColumns: "repeat(auto-fill, minmax(250px, 1fr))" }}
+        style={{ gridTemplateColumns: "repeat(auto-fill, minmax(min(250px, 100%), 1fr))" }}
       >
         {categories.map((cat) => {
           const Icon = iconMap[cat.icon] || HelpCircle;
@@ -82,7 +82,7 @@ export default function StepCategory({
                     : "text-[var(--color-text-muted)]"
                 }
               />
-              <div>
+              <div className="min-w-0">
                 <span className="text-sm font-medium block">{cat.label}</span>
                 {cat.description && (
                   <span className="text-xs text-[var(--color-text-muted)] block mt-0.5">{cat.description}</span>

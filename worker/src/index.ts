@@ -1,11 +1,11 @@
 import { handleCreateCase, handleGetCase, handleUploadFile, handleZapiszDanePisma } from "./routes/cases";
 import { handleTrack } from "./routes/track";
 import { handleWebhook } from "./routes/webhook";
-import { analyzeCase, przyjmijWynikCli, ponowPowiadomieniaONiepowodzeniu } from "./routes/analyze";
+import { analyzeCase, przyjmijWynikCli, ponowPowiadomieniaONiepowodzeniu, ponowPowiadomieniaOWyniku } from "./routes/analyze";
 import { trybSilnika, zapiszPorownanie, nieudaneBiegiCli, stanZleceniaWMoscie } from "./lib/silnik-cli";
 import { handleIngest } from "./routes/ingest";
 import { runScheduledUpdate } from "./routes/cron-update";
-import { handleRequestLink, handleVerify, handleLogout, handleStanSesji } from "./routes/auth";
+import { handleRequestLink, handleVerify, handleVerifyPost, handleLogout, handleStanSesji } from "./routes/auth";
 import { handleMe, handleUserCases, handleUnsubscribeNewsletter, handlePublicUnsubscribe,
   handleProfilZapis, handleNewsletter, handleEksport, handleUsunKonto } from "./routes/users";
 import { handleZmienEmail } from "./routes/auth";
@@ -20,9 +20,10 @@ import { handleSprawy, handlePonow } from "./routes/sprawy";
 import { handleAbandonmentRegister, handleAbandonmentWypisz, runAbandonmentFollowup } from "./routes/abandonment";
 import { handlePlikWewnetrzny } from "./lib/pliki";
 import { handleOfertaDokupienia, handleDokupienie, handleStanKonsultacji, handleTerminKonsultacji,
-  handleWykazKonsultacji, handleDecyzjaKonsultacji, przypomnijKonsultacje } from "./routes/zamowienia";
+  handleWykazKonsultacji, handleDecyzjaKonsultacji, przypomnijKonsultacje, odtworzKonsultacje } from "./routes/zamowienia";
 import { handleOfertaProduktow, handleZamowProdukt, handleStanZamowienia, handleDaneSesjiPlatnosci,
-  handleWykazProduktow, handleObslugaProduktu, przypomnijObsluge, usunWygasleSesjeLexArena } from "./routes/produkty";
+  handleWykazProduktow, handleObslugaProduktu, przypomnijObsluge, usunWygasleSesjeLexArena,
+  wznowRealizacjeProduktow } from "./routes/produkty";
 import { handleStanAbonamentu, handleNowaAnaliza, handleListaAnaliz, handleWynikAnalizy, handleLimityApi,
   handleNowyKlucz, handleUniewaznijKlucz, handleSubskrypcjaStripe, handleRezygnacja } from "./routes/abonamenty";
 import { handleDostepLexArena, handleNowaSesja, handleStanSesjiLexArena, handleTura, handleRaport,
@@ -85,6 +86,9 @@ const RATE_WINDOW_MS = 60_000;
 const RATE_LIMITS: Record<string, number> = {
   // Odpytywanie wyniku co 4–10 s przez do 35 min: osobny koszyk, bez licznika trwałego.
   "GET /cases/": 60,
+  // Strona zamówienia odpytuje stan co 3 s przez 5 min (20/min): bez osobnego koszyka trafiała
+  // w limit zamówień (10/min, licznik trwały) i po pół minuty pokazywała błąd.
+  "GET /produkty/zamowienie/": 60,
   "/cases": 10,
   "/files": 20,
   "/analyze/": 5,
@@ -138,6 +142,7 @@ const TRASY_KOSZTOWNE = ["/analyze/", "/cases", "/files", "/auth/request-link", 
 
 function wzorzecTrasy(path: string, metoda = "POST"): string {
   if (metoda === "GET" && path.startsWith("/cases/")) return "GET /cases/";
+  if (metoda === "GET" && path.startsWith("/produkty/zamowienie/")) return "GET /produkty/zamowienie/";
   if (metoda === "GET" && (path.startsWith("/v1/") || path.startsWith("/abonament") || path.startsWith("/lexarena/"))) return "GET /abonament";
   return Object.keys(RATE_LIMITS).find((p) => path.startsWith(p)) ?? "domyslna";
 }
@@ -225,6 +230,20 @@ const obsluga = {
     const url = new URL(request.url);
     const path = url.pathname;
 
+    // SEC-01: zmiana stanu z przeglądarki tylko z dozwolonego pochodzenia (albo z samego Workera: formularz
+    // potwierdzenia logowania). Ciasteczko sesji jest same-site dla każdej subdomeny, a odmowa CORS nie cofa
+    // skutku zapisu — obca subdomena mogła usunąć konto prostym POST. Żądania serwerowe nie mają Origin.
+    const zSerweraWitryny = await sekretZgodny(request, env.WORKER_SECRET);
+    if (!["GET", "HEAD"].includes(request.method) && !zSerweraWitryny) {
+      const witryna = request.headers.get("Sec-Fetch-Site");
+      const obcePochodzenie = origin !== null && origin !== url.origin && !ALLOWED_ORIGINS.includes(origin);
+      if (obcePochodzenie || (origin === null && (witryna === "cross-site" || witryna === "same-site"))) {
+        return new Response(JSON.stringify({ error: "Niedozwolone pochodzenie żądania", kod: "zle_pochodzenie" }), {
+          status: 403, headers: { ...cors, "Content-Type": "application/json", "Cache-Control": "no-store" },
+        });
+      }
+    }
+
     // ─── ROBOTS / SITEMAP ────────────────────────────────────────────
     // UWAGA, wbrew pierwszemu odruchowi: NIE blokujemy tu crawlowania.
     //
@@ -273,7 +292,7 @@ const obsluga = {
 
     // Rate limiting — warstwa w pamieci, potem trwala dla tras kosztownych
     // Serwer witryny (z sekretem) podaje adres odwiedzającego: limit per osoba, nie per serwer.
-    const zSerwera = await sekretZgodny(request, env.WORKER_SECRET);
+    const zSerwera = zSerweraWitryny;
     const clientIp = (zSerwera && request.headers.get("X-Klient-IP")) || getClientIp(request);
     if (checkRateLimit(clientIp, path, request.method) || await limitTrwaly(env, clientIp, path, request.method)) {
       return new Response(JSON.stringify({ error: "Zbyt wiele zapytań. Spróbuj za chwilę." }), {
@@ -342,6 +361,9 @@ const obsluga = {
     }
     else if (path === "/auth/verify" && request.method === "GET") {
       response = await handleVerify(request, env);
+    }
+    else if (path === "/auth/verify" && request.method === "POST") {
+      response = await handleVerifyPost(request, env);
     }
     else if (path === "/auth/logout" && request.method === "POST") {
       response = await handleLogout(request, env);
@@ -548,12 +570,16 @@ const obsluga = {
     // Przepisz odpowiedź z CORS headers
     const headers = new Headers(response.headers);
     Object.entries(cors).forEach(([k, v]) => headers.set(k, v));
-    // BEZ-10: odpowiedzi API (JSON) nie wczytują żadnych zasobów, więc CSP jest zamknięta; jedyna strona HTML
-    // (wypis z przypomnień) potrzebuje wyłącznie stylu w atrybucie. HSTS nadaje strefa Cloudflare.
+    // BEZ-10: odpowiedzi API (JSON) nie wczytują żadnych zasobów, więc CSP jest zamknięta; strony HTML
+    // (wypis z przypomnień, potwierdzenie logowania) potrzebują stylu w atrybucie i formularza do samego Workera.
+    // HSTS nadaje strefa Cloudflare.
     const html = (headers.get("Content-Type") || "").startsWith("text/html");
     headers.set("Content-Security-Policy", html
-      ? "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
+      ? "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
       : "default-src 'none'; frame-ancestors 'none'");
+    // Odpowiedzi z danymi konta, spraw i zamówień nie mogą trafić do pamięci pośredników ani przeglądarki;
+    // trasa, która może być składowana (robots.txt, oferta), ustawia Cache-Control sama.
+    if (!headers.has("Cache-Control")) headers.set("Cache-Control", "private, no-store");
     headers.set("Referrer-Policy", "no-referrer");
     headers.set("X-Frame-Options", "DENY");
     headers.set("X-Content-Type-Options", "nosniff");
@@ -628,6 +654,12 @@ const obsluga = {
 
       // Wiadomość do klienta o nieudanej analizie, której wysyłka się nie udała albo została przerwana.
       try { await ponowPowiadomieniaONiepowodzeniu(env); } catch (err) { await bladDziennika(env, "cron_powiadomienia_niepowodzenia", err); }
+      // Wiadomość „wynik gotowy”, której wysyłka się nie udała (API-06).
+      try { await ponowPowiadomieniaOWyniku(env); } catch (err) { await bladDziennika(env, "cron_powiadomienia_wyniku", err); }
+      // Opłacona konsultacja bez rekordu albo bez wysłanych powiadomień (API-05).
+      try { await odtworzKonsultacje(env); } catch (err) { await bladDziennika(env, "cron_konsultacje_odtworzenie", err); }
+      // Opłacone zamówienie produktu bez dokończonej realizacji (PŁ-02).
+      try { await wznowRealizacjeProduktow(env); } catch (err) { await bladDziennika(env, "cron_realizacja_produktow", err); }
 
       // Liczniki zadan sprzed dwoch godzin nie sluza juz niczemu — okno trwa minute.
       // Czyszczone przy kazdym przebiegu, bo jeden klient moze zalozyc ich tysiace w tydzien.

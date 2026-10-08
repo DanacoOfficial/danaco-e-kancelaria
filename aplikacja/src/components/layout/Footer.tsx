@@ -6,7 +6,11 @@ import { Mail, Shield, ArrowRight, ArrowUp, Lock, CheckCircle, Globe, ChevronDow
 import { cities } from "@/data/cities";
 import { otworzUstawieniaCookies } from "@/lib/zgoda-cookies";
 import { METODY_PLATNOSCI_PASEK } from "@/data/metody-platnosci";
+import { NAJTANSZY_PAKIET, NAJTANSZY_PAKIET_Z_PISMEM } from "@/data/plans";
 import { otworzDokumentPrawny } from "./legal-hub-zdarzenie";
+
+const CENA_ANALIZY = NAJTANSZY_PAKIET.price;
+const CENA_PISMA = NAJTANSZY_PAKIET_Z_PISMEM.price;
 
 const LINK_CLASS = "text-sm text-[var(--color-text-light-muted)] hover:text-[var(--color-text-light)] transition-colors py-0.5 inline-block text-left";
 
@@ -150,7 +154,7 @@ export default function Footer() {
                 />
               </div>
               <p className="text-sm text-[var(--color-text-light-muted)] leading-relaxed mb-5 max-w-md">
-                Platforma pomocy prawnej online. Sprzeciw od nakazu zapłaty, analiza umów, pozew — gotowe pismo procesowe w 15 minut. Od 149 zł.
+                Platforma pomocy prawnej online. Sprzeciw od nakazu zapłaty, analiza umów, pozew. Analiza sprawy od {CENA_ANALIZY} zł, gotowe pismo procesowe od {CENA_PISMA} zł.
               </p>
 
               <div className="space-y-2.5 mb-5">

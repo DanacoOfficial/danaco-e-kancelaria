@@ -98,8 +98,11 @@ export interface StanPlatnosci {
   oplaconych: number;
   otwartych: number;
   wygaslych: number;
+  /** Suma opłaconych sesji w PLN; sesje w innej walucie (LexArena w EUR) liczone osobno. */
   kwota_oplacona_zl: number;
-  ostatnie: Array<{ id: string; status: string; payment_status: string; kwota_zl: number; utworzona: number }>;
+  kwota_oplacona_eur: number;
+  /** `kwota_zl` zostaje nazwą pola dla zgodności; kwota jest w walucie z pola `waluta`. */
+  ostatnie: Array<{ id: string; status: string; payment_status: string; kwota_zl: number; waluta: string; utworzona: number }>;
   /** true: okno ma więcej sesji niż MAKS_STRON_STRIPE × 100 i liczby obejmują tylko najnowsze. */
   niepelne: boolean;
 }
@@ -112,13 +115,14 @@ export async function pobierzPlatnosci(dni = 30): Promise<StanPlatnosci | null> 
   if (!klucz) return null;
   const od = Math.floor(Date.now() / 1000) - dni * 86400;
   try {
-    type Sesja = { id: string; status: string; payment_status: string; amount_total: number | null; created: number };
+    type Sesja = { id: string; status: string; payment_status: string; amount_total: number | null; currency?: string | null; created: number };
     let startAfter: string | null = null;
     let liczbaSesji = 0;
     let oplaconych = 0;
     let otwartych = 0;
     let wygaslych = 0;
     let kwotaOplacona = 0;
+    let kwotaOplaconaEur = 0;
     const ostatnie: Sesja[] = [];
     let niepelne = false;
     for (let numerStrony = 1; ; numerStrony++) {
@@ -138,7 +142,9 @@ export async function pobierzPlatnosci(dni = 30): Promise<StanPlatnosci | null> 
         if (sesja.status === "expired") wygaslych++;
         if (sesja.payment_status === "paid") {
           oplaconych++;
-          kwotaOplacona += sesja.amount_total || 0;
+          const waluta = (sesja.currency || "pln").toLowerCase();
+          if (waluta === "pln") kwotaOplacona += sesja.amount_total || 0;
+          else if (waluta === "eur") kwotaOplaconaEur += sesja.amount_total || 0;
         }
         if (ostatnie.length < 12) ostatnie.push(sesja);
       }
@@ -158,11 +164,13 @@ export async function pobierzPlatnosci(dni = 30): Promise<StanPlatnosci | null> 
       otwartych,
       wygaslych,
       kwota_oplacona_zl: Math.round(kwotaOplacona / 100),
+      kwota_oplacona_eur: Math.round(kwotaOplaconaEur / 100),
       ostatnie: ostatnie.map((s) => ({
         id: s.id,
         status: s.status,
         payment_status: s.payment_status,
         kwota_zl: Math.round((s.amount_total || 0) / 100),
+        waluta: (s.currency || "pln").toLowerCase(),
         utworzona: s.created * 1000,
       })),
       niepelne,

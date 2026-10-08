@@ -32,6 +32,8 @@ export const OKRESY_DNI = {
 /** Ta sama domena pseudonimów co przy usunięciu konta (routes/users.ts). */
 const DOMENA_USUNIETYCH = "@e-kancelaria.invalid";
 const MAKS_SPRAW_NA_PRZEBIEG = 50;
+/** Górny pułap liczby kandydatów w raporcie retencji (wartość równa pułapowi znaczy „co najmniej”). */
+export const MAKS_LICZONYCH = 10_000;
 
 export type TrybRetencji = "proba" | "wykonaj";
 
@@ -107,8 +109,13 @@ async function policzPlikiSprawy(env: Env, id: string, fileKeys: unknown): Promi
 // Sprawa wygasa po okresie z polityki liczonym od ostatniej zmiany: zakończona, błędna, nieopłacona albo po pełnym
 // zwrocie (Polityka § 9 ust. 2 lit. h: 30 dni od zarejestrowania zwrotu, który ustawia updated_at) po 30 dniach,
 // opłacona lecz zawieszona w toku po 90. Wiersz wymaga czyszczenia, dopóki trzyma treść albo adres.
-const WARUNEK_WYGASLEJ_SPRAWY = `(
-    (status IN ('completed', 'error', 'pending', 'refunded') AND updated_at < ?1) OR updated_at < ?2
+// Pierwszy warunek jest zakresem po updated_at (indeks idx_cases_zmiana, PERF-02): ?2 (90 dni) jest wcześniejszy niż ?1
+// (30 dni), więc `updated_at < ?2` mieści się w `updated_at < ?1`. Sprawa macierzysta czekającego dokupienia
+// zachowuje treść do jego realizacji: rozbudowa liczy się na jej wyniku (API-10).
+const WARUNEK_WYGASLEJ_SPRAWY = `updated_at < ?1 AND (
+    status IN ('completed', 'error', 'pending', 'refunded') OR updated_at < ?2
+  ) AND NOT EXISTS (
+    SELECT 1 FROM cases d WHERE d.parent_case_id = cases.id AND d.status IN ('paid', 'analyzing')
   ) AND (
     access_token IS NOT NULL OR result IS NOT NULL
     OR (answers IS NOT NULL AND answers NOT IN ('', '{}'))
@@ -126,7 +133,9 @@ async function trescSpraw(env: Env, o: Required<Opcje>, raport: RaportRetencji):
   const progWToku = o.teraz - OKRESY_DNI.sprawaWToku * DZIEN_MS;
   const progRezerwacji = o.teraz - OKRESY_DNI.rezerwacjaUploadu * DZIEN_MS;
   const wynik: WynikKroku = {
-    kandydaci: await licz(env, `SELECT COUNT(*) AS n FROM cases WHERE ${WARUNEK_WYGASLEJ_SPRAWY}`, prog, progWToku, progRezerwacji),
+    // Liczenie do raportu ma górny pułap: pełny COUNT skanował całą rosnącą historię przy każdym przebiegu (PERF-02).
+    kandydaci: await licz(env, `SELECT COUNT(*) AS n FROM (SELECT 1 FROM cases WHERE ${WARUNEK_WYGASLEJ_SPRAWY} LIMIT ${MAKS_LICZONYCH})`,
+      prog, progWToku, progRezerwacji),
     zmienione: 0,
     pliki: 0,
   };
@@ -192,13 +201,18 @@ async function konsultacje(env: Env, o: Required<Opcje>): Promise<WynikKroku> {
   return { kandydaci, zmienione };
 }
 
+// Wiersz sprawy znika dopiero po skutecznym wyczyszczeniu treści i plików R2 (pliki_retencja_at ustawia krok
+// tresc_spraw po udanym usunięciu obiektów): błąd R2 nie osieroca dokumentu klienta bez śladu w D1 (DANE-05-03).
+const WARUNEK_DOKUMENTACJI = `created_at < ? AND pliki_retencja_at IS NOT NULL AND result IS NULL AND access_token IS NULL
+  AND (file_keys IS NULL OR file_keys IN ('', '[]'))`;
+
 async function dokumentacjaRozliczeniowa(env: Env, o: Required<Opcje>): Promise<WynikKroku> {
   const prog = o.teraz - OKRESY_DNI.dokumentacjaRozliczeniowa * DZIEN_MS;
-  const kandydaci = await licz(env, "SELECT COUNT(*) AS n FROM cases WHERE created_at < ?", prog);
+  const kandydaci = await licz(env, `SELECT COUNT(*) AS n FROM cases WHERE ${WARUNEK_DOKUMENTACJI}`, prog);
   if (o.tryb === "proba" || kandydaci === 0) return { kandydaci, zmienione: 0 };
-  await zmien(env, "DELETE FROM analizy_cli WHERE case_id IN (SELECT id FROM cases WHERE created_at < ?)", prog);
-  await zmien(env, "DELETE FROM konsultacje WHERE case_id IN (SELECT id FROM cases WHERE created_at < ?)", prog);
-  return { kandydaci, zmienione: await zmien(env, "DELETE FROM cases WHERE created_at < ?", prog) };
+  await zmien(env, `DELETE FROM analizy_cli WHERE case_id IN (SELECT id FROM cases WHERE ${WARUNEK_DOKUMENTACJI})`, prog);
+  await zmien(env, `DELETE FROM konsultacje WHERE case_id IN (SELECT id FROM cases WHERE ${WARUNEK_DOKUMENTACJI})`, prog);
+  return { kandydaci, zmienione: await zmien(env, `DELETE FROM cases WHERE ${WARUNEK_DOKUMENTACJI}`, prog) };
 }
 
 /**

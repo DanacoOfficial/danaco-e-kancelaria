@@ -6,6 +6,7 @@ import { danePismaSprawy, walidujDanePisma } from "../lib/dane-pisma";
 import { zapiszZdarzenie, blad as bladDziennika } from "../lib/dziennik";
 import { zapiszZdarzenieLejka, zapiszZdarzenieRazNaSprawe } from "../lib/lejek";
 import { zPrzegladarkiKlienta } from "../lib/pochodzenie";
+import { DOMENA_USUNIETYCH } from "../lib/konto";
 
 export const VALID_CATEGORIES = [
   "pismo-sad", "umowa-podpis", "sprawa-umowa", "rozwod", "windykacja",
@@ -262,7 +263,8 @@ export async function handleGetCase(sessionId: string, env: Env, request?: Reque
     }
 
     // Kasa witryny sprawdza po tym polu, czy płatność dokupienia dotyczy sprawy dokupienia (i odwrotnie).
-    return json({ status: row.status, dokupienie: row.parent_case_id ? row.plan : null });
+    // Pakiet (plan) pozwala stronie wyniku pokazać w trakcie analizy tylko kroki z zakresu pakietu.
+    return json({ status: row.status, dokupienie: row.parent_case_id ? row.plan : null, plan: row.plan ?? null });
   } catch (err) {
     await bladDziennika(env, "sprawa_odczyt", err, { sprawa: sessionId });
     return json({ error: "Błąd serwera" }, 500);
@@ -317,8 +319,11 @@ export async function handleZapiszDanePisma(sessionId: string, request: Request,
     }
 
     const teraz = Date.now();
-    await env.DB.prepare("UPDATE cases SET dane_pisma = ?, dane_pisma_at = ?, updated_at = ? WHERE id = ?")
-      .bind(dane.dane ? JSON.stringify(dane.dane) : null, dane.dane ? teraz : null, teraz, row.id).run();
+    // Sprawa wyczyszczona przez retencję albo usunięcie konta nie przyjmuje nowych danych osobowych.
+    const zapis = await env.DB.prepare(
+      "UPDATE cases SET dane_pisma = ?, dane_pisma_at = ?, updated_at = ? WHERE id = ? AND email NOT LIKE ? AND pliki_retencja_at IS NULL",
+    ).bind(dane.dane ? JSON.stringify(dane.dane) : null, dane.dane ? teraz : null, teraz, row.id, `%${DOMENA_USUNIETYCH}`).run();
+    if (!zapis.meta?.changes) return json({ error: "Dane tej sprawy zostały usunięte po upływie okresu przechowywania" }, 410);
     return json({ ok: true, danePisma: dane.dane });
   } catch (err) {
     console.error("handleZapiszDanePisma error:", err);

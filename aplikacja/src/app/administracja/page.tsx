@@ -1,11 +1,8 @@
 import { wczytajRuch, pobierzSprzedaz, pobierzPlatnosci } from "@/lib/statystyki";
 import { Karta, Liczba, Wykaz, BrakDanych } from "./karta";
+import { wplywy } from "./kwoty";
 
 export const dynamic = "force-dynamic";
-
-function zl(n: number): string {
-  return n.toLocaleString("pl-PL", { style: "currency", currency: "PLN", maximumFractionDigits: 0 });
-}
 
 export default async function PrzegladAdministracji() {
   const [ruch, sprzedaz, platnosci] = await Promise.all([
@@ -148,7 +145,7 @@ export default async function PrzegladAdministracji() {
             <Liczba wartosc={platnosci.sesji} podpis="sesji" />
             <Liczba wartosc={platnosci.oplaconych} podpis="opłaconych" />
             <Liczba wartosc={platnosci.otwartych} podpis="otwartych" uwaga={`${platnosci.wygaslych} wygasłych`} />
-            <Liczba wartosc={zl(platnosci.kwota_oplacona_zl)} podpis="wpłynęło" />
+            <Liczba wartosc={wplywy(platnosci.kwota_oplacona_zl, platnosci.kwota_oplacona_eur)} podpis="wpłynęło" />
           </div>
         ) : (
           <BrakDanych tresc="Brak klucza Stripe albo konto nie odpowiedziało." />

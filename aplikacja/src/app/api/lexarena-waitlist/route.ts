@@ -12,7 +12,8 @@ const WaitlistSchema = z.object({
   message: z.string().max(800).optional().default(""),
   interests: z.array(z.string().max(40)).min(1).max(10),
   consent: z.literal(true),
-  website: z.string().max(0).optional(),
+  // Pułapka na boty: wypełnione pole daje udany wynik bez zapisu (max(0) zwracało botom 400).
+  website: z.string().max(500).optional(),
 });
 
 const ROLE_LABEL: Record<string, string> = {
@@ -44,10 +45,14 @@ const CASE_LABEL: Record<string, string> = {
 
 const WORKER_URL = process.env.WORKER_URL || "https://api.e-kancelaria.app";
 
-/** Zapis adresu na liście oczekujących w Workerze: z niej bierze się rabat early-access przy zakupie. */
-async function zapiszNaLiscie(email: string): Promise<void> {
+/**
+ * Zapis adresu na liście oczekujących w Workerze: z niej bierze się rabat early-access przy zakupie.
+ * Wynik zapisu rozstrzyga o odpowiedzi formularza — bez wpisu w Workerze nie ma rabatu, więc nie ma
+ * też potwierdzenia. Brak sekretu to błąd konfiguracji, nie powód do udawania sukcesu.
+ */
+async function zapiszNaLiscie(email: string): Promise<"ok" | "brak_konfiguracji" | "blad"> {
   const sekret = process.env.WORKER_SECRET;
-  if (!sekret) return;
+  if (!sekret) return "brak_konfiguracji";
   try {
     const res = await fetch(`${WORKER_URL}/internal/lexarena/lista`, {
       method: "POST",
@@ -55,10 +60,12 @@ async function zapiszNaLiscie(email: string): Promise<void> {
       body: JSON.stringify({ email, zrodlo: "formularz" }),
       signal: AbortSignal.timeout(5000),
     });
-    if (!res.ok) console.error("[lexarena-waitlist] zapis listy w Workerze:", res.status);
+    if (res.ok) return "ok";
+    console.error("[lexarena-waitlist] zapis listy w Workerze:", res.status);
   } catch (e) {
     console.error("[lexarena-waitlist] Worker nieosiągalny:", e instanceof Error ? e.message : String(e));
   }
+  return "blad";
 }
 
 const RESEND_API = "https://api.resend.com/emails";
@@ -201,8 +208,13 @@ async function sendViaResend(
 }
 
 export async function POST(request: NextRequest) {
+  let body: unknown;
   try {
-    const body = await request.json();
+    body = await request.json();
+  } catch {
+    return NextResponse.json({ error: "Sprawdź poprawność pól formularza." }, { status: 400 });
+  }
+  try {
     const parsed = WaitlistSchema.safeParse(body);
 
     if (!parsed.success) {
@@ -218,12 +230,19 @@ export async function POST(request: NextRequest) {
     }
 
     const data = parsed.data;
-    await zapiszNaLiscie(data.email);
-    const apiKey = process.env.RESEND_API_KEY;
+    const zapis = await zapiszNaLiscie(data.email);
+    if (zapis !== "ok") {
+      if (zapis === "brak_konfiguracji") console.error("[lexarena-waitlist] brak WORKER_SECRET — zapis niemożliwy");
+      return NextResponse.json(
+        { error: "Nie udało się zapisać na listę. Spróbuj ponownie za kilka minut." },
+        { status: zapis === "brak_konfiguracji" ? 500 : 502 },
+      );
+    }
 
+    // Od tej chwili adres jest na liście (uprawnienie do rabatu istnieje); powiadomienia są osobnym
+    // krokiem, którego niepowodzenie nie cofa zapisu.
+    const apiKey = process.env.RESEND_API_KEY;
     if (!apiKey) {
-      // Bez klucza Resend zapis trafiał tylko do dziennika serwera — lista
-      // oczekujących nie powstawała. Teraz idzie mostem do zaplecza.
       const wynik = await wyslijFormularz(
         "lexarena-waitlist",
         `[LexArena] ${data.name} (${ROLE_LABEL[data.role] || data.role})`,
@@ -232,47 +251,30 @@ export async function POST(request: NextRequest) {
           "Email": data.email,
           "Rola": data.role,
           "Rodzaj sprawy": data.caseType,
-          "Zainteresowania": Array.isArray(data.interests) ? data.interests.join(", ") : String(data.interests ?? "-"),
+          "Zainteresowania": data.interests.join(", "),
           "Wiadomość": data.message,
         },
       );
-      if (!wynik.ok) {
-        console.error("[lexarena-waitlist] wysyłka nieudana:", wynik.kod);
-        return NextResponse.json(
-          { error: "Nie udało się zapisać zgłoszenia. Spróbuj ponownie później." },
-          { status: 502 },
-        );
-      }
+      if (!wynik.ok) console.error("[lexarena-waitlist] powiadomienie obsługi nieudane:", wynik.kod);
       return NextResponse.json({ received: true, delivery: "most" });
     }
 
-    // 1) Internal notification
     const internal = await sendViaResend(apiKey, {
       to: WAITLIST_INBOX,
       subject: `[LexArena waitlist] ${data.name} (${ROLE_LABEL[data.role] || data.role})`,
       html: buildInternalEmail(data),
       replyTo: data.email,
     });
+    if (!internal.ok) console.error("[lexarena-waitlist] powiadomienie obsługi nieudane:", internal.error);
 
-    if (!internal.ok) {
-      console.error("[lexarena-waitlist] Internal send failed:", internal.error);
-      return NextResponse.json(
-        {
-          error:
-            "Nie udało się zapisać. Napisz bezpośrednio na support@e-kancelaria.app z dopiskiem „LexArena waitlist”.",
-        },
-        { status: 502 },
-      );
-    }
-
-    // 2) User confirmation — non-blocking (waitlist success even if user mail fails)
+    // Potwierdzenie dla zapisanego — bez blokowania odpowiedzi.
     sendViaResend(apiKey, {
       to: data.email,
       subject: "Jesteś na liście LexArena — pierwszy w Polsce symulator rozprawy AI",
       html: buildUserConfirmation(data.name),
     }).catch((e) => console.error("[lexarena-waitlist] User confirmation failed:", e));
 
-    return NextResponse.json({ received: true, id: internal.id });
+    return NextResponse.json({ received: true, ...(internal.ok ? { id: internal.id } : {}) });
   } catch (err) {
     console.error(
       "[lexarena-waitlist] Unexpected:",

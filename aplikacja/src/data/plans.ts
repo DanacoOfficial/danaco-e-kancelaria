@@ -220,3 +220,14 @@ export const PLANY_CENY: number[] = [
   ...BASE_PLANS.map((p) => p.price),
   PREMIUM_PLAN.price,
 ].sort((a, b) => a - b);
+
+export const NAJTANSZY_PAKIET: Plan = BASE_PLANS.reduce((min, p) => (p.price > 0 && p.price < min.price ? p : min));
+
+export const NAJTANSZY_PAKIET_Z_PISMEM: Plan = BASE_PLANS
+  .filter((p) => p.features.some((f) => /pismo procesowe/i.test(f)))
+  .reduce((min, p) => (p.price < min.price ? p : min));
+
+// Strategię (warianty A / B / C) daje silnik od pakietu standard wzwyż.
+export const NAJTANSZY_PAKIET_ZE_STRATEGIA: Plan = BASE_PLANS
+  .filter((p) => p.id !== "basic")
+  .reduce((min, p) => (p.price < min.price ? p : min));

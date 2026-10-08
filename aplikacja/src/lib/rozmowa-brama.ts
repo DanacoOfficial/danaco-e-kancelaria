@@ -4,16 +4,20 @@
 
 import { NextRequest, NextResponse } from "next/server";
 
-/** Ten sam ksztalt, co na trasach szukania, doczytu orzeczenia i asystenta:
- *  zdanie dla czlowieka w `error`, staly identyfikator w `kod`. */
+/** Kształt błędu tras strefy prawa: zdanie w `error`, stały identyfikator w `kod`. */
 export function blad(kod: string, komunikat: string, status: number) {
   return NextResponse.json({ ok: false, error: komunikat, kod }, { status });
 }
 
+// Porównanie dokładne: prefiks przepuszczał „https://e-kancelaria.app.obca.pl”.
+export function zrodloRozmowyDozwolone(origin: string | null | undefined): boolean {
+  if (!origin) return true;
+  const wlasny = (process.env.NEXT_PUBLIC_SITE_URL || "https://e-kancelaria.app").replace(/\/+$/, "");
+  return origin === wlasny || origin === "https://www.e-kancelaria.app";
+}
+
 export function sprawdzZrodlo(req: NextRequest): NextResponse | null {
-  const origin = req.headers.get("origin") || "";
-  const wlasny = process.env.NEXT_PUBLIC_SITE_URL || "https://e-kancelaria.app";
-  if (origin && !origin.startsWith(wlasny)) {
+  if (!zrodloRozmowyDozwolone(req.headers.get("origin"))) {
     return blad("niedozwolone_zrodlo", "Niedozwolone żądanie", 403);
   }
   return null;

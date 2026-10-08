@@ -112,44 +112,140 @@ describe("webhook Stripe → Worker", () => {
   });
 
   describe("pełny zwrot za abonament: anulowanie subskrypcji wskazanej przez Workera", () => {
-    const zwrot = () => zadanie({ id: "evt_z", type: "charge.refunded", data: { object: { id: "ch_z", refunded: true } } });
-    const zWorkera = () => new Response(JSON.stringify({ ok: true, anulujSubskrypcje: "sub_123" }), { status: 200 });
+    interface Swiat {
+      worker?: Record<string, unknown>;
+      subskrypcja?: Record<string, unknown> | number;
+      platnosciFaktur?: Record<string, unknown> | number;
+      faktura?: Record<string, unknown> | number;
+      usun?: number;
+      stanPoOdmowie?: string;
+    }
+    const NASZA = { id: "sub_123", status: "active", customer: "cus_1", metadata: { serwis: "e-kancelaria" } };
+    const zwrot = (obciazenie: Record<string, unknown> = { invoice: "in_1" }) => zadanie({
+      id: "evt_z", type: "charge.refunded",
+      data: { object: { id: "ch_z", refunded: true, customer: "cus_1", ...obciazenie } },
+    });
+    const odp = (v: Record<string, unknown> | number | undefined, domyslna: Record<string, unknown>) =>
+      typeof v === "number" ? new Response("{}", { status: v }) : Response.json(v ?? domyslna);
+    let usuniecia: number;
+
+    function swiat(w: Swiat = {}) {
+      usuniecia = 0;
+      fetchMock.mockImplementation(async (adres: string, opcje?: RequestInit) => {
+        const a = String(adres);
+        if (a.endsWith("/webhook")) return Response.json(w.worker ?? { ok: true, anulujSubskrypcje: "sub_123" });
+        if (a === "https://api.stripe.com/v1/subscriptions/sub_123" && opcje?.method === "DELETE") {
+          usuniecia += 1;
+          return w.usun ? new Response("{}", { status: w.usun }) : Response.json({ status: "canceled" });
+        }
+        if (a === "https://api.stripe.com/v1/subscriptions/sub_123") {
+          if (usuniecia > 0 && w.stanPoOdmowie) return Response.json({ ...NASZA, status: w.stanPoOdmowie });
+          return odp(w.subskrypcja, NASZA);
+        }
+        if (a.startsWith("https://api.stripe.com/v1/invoice_payments")) return odp(w.platnosciFaktur, { data: [{ invoice: "in_1" }] });
+        if (a === "https://api.stripe.com/v1/invoices/in_1") return odp(w.faktura, { id: "in_1", subscription: "sub_123" });
+        throw new Error(`nieoczekiwany adres ${a}`);
+      });
+    }
 
     beforeEach(() => { process.env.STRIPE_SECRET_KEY = "sk_test_atrapa"; });
     afterEach(() => { delete process.env.STRIPE_SECRET_KEY; });
 
-    it("Worker wskazuje subskrypcję: DELETE w Stripe ze skutkiem natychmiastowym, 200", async () => {
-      fetchMock.mockResolvedValueOnce(zWorkera()).mockResolvedValueOnce(new Response(JSON.stringify({ status: "canceled" }), { status: 200 }));
+    it("zwrot płatności z faktury tej subskrypcji: DELETE w Stripe ze skutkiem natychmiastowym, 200", async () => {
+      swiat();
       const res = await POST(zwrot());
       expect(res.status).toBe(200);
-      expect(fetchMock).toHaveBeenCalledTimes(2);
-      const [adres, opcje] = fetchMock.mock.calls[1];
-      expect(String(adres)).toBe("https://api.stripe.com/v1/subscriptions/sub_123");
-      expect(opcje.method).toBe("DELETE");
+      expect(usuniecia).toBe(1);
+    });
+
+    it("powiązanie przez invoice_payments (API bez pola invoice w obciążeniu) i fakturę w nowym kształcie", async () => {
+      swiat({ faktura: { id: "in_1", parent: { subscription_details: { subscription: "sub_123" } } } });
+      const res = await POST(zwrot({ payment_intent: "pi_1" }));
+      expect(res.status).toBe(200);
+      expect(usuniecia).toBe(1);
+    });
+
+    it("zwrot niezwiązanej płatności tego samego klienta nie anuluje subskrypcji (PŁ-06)", async () => {
+      swiat({ platnosciFaktur: { data: [] } });
+      const res = await POST(zwrot({ payment_intent: "pi_obcy", metadata: { serwis: "inny-serwis" } }));
+      expect(res.status).toBe(200);
+      expect((await res.json()).anulowanie).toBe("wstrzymane");
+      expect(usuniecia).toBe(0);
+      const alert = fetchMock.mock.calls.map(([, o]) => (o as RequestInit | undefined)?.body).find((b) => String(b).includes("anulowanie_wstrzymane"));
+      expect(alert).toBeDefined();
+    });
+
+    it("faktura innej subskrypcji albo subskrypcja innego serwisu: bez anulowania", async () => {
+      swiat({ faktura: { id: "in_1", subscription: "sub_inna" } });
+      await POST(zwrot());
+      swiat({ subskrypcja: { ...NASZA, metadata: { serwis: "inny" } } });
+      await POST(zwrot());
+      swiat({ subskrypcja: { ...NASZA, customer: "cus_2" } });
+      await POST(zwrot());
+      expect(usuniecia).toBe(0);
     });
 
     it("subskrypcja już anulowana (ponowiona dostawa) liczy się jako sukces", async () => {
-      fetchMock.mockResolvedValueOnce(zWorkera())
-        .mockResolvedValueOnce(new Response(JSON.stringify({ error: { message: "already canceled" } }), { status: 400 }))
-        .mockResolvedValueOnce(new Response(JSON.stringify({ id: "sub_123", status: "canceled" }), { status: 200 }));
+      swiat({ usun: 400, stanPoOdmowie: "canceled" });
       const res = await POST(zwrot());
       expect(res.status).toBe(200);
-      expect(fetchMock).toHaveBeenCalledTimes(3);
     });
 
     it("Stripe odmawia, a subskrypcja nadal aktywna: 502, żeby Stripe ponowił dostawę", async () => {
-      fetchMock.mockResolvedValueOnce(zWorkera())
-        .mockResolvedValueOnce(new Response("{}", { status: 500 }))
-        .mockResolvedValueOnce(new Response(JSON.stringify({ status: "active" }), { status: 200 }));
-      const res = await POST(zwrot());
-      expect(res.status).toBe(502);
+      swiat({ usun: 500, stanPoOdmowie: "active" });
+      expect((await POST(zwrot())).status).toBe(502);
+    });
+
+    it("awaria Stripe przy sprawdzaniu powiązania: 502 bez anulowania", async () => {
+      swiat({ subskrypcja: 503 });
+      expect((await POST(zwrot())).status).toBe(502);
+      expect(usuniecia).toBe(0);
     });
 
     it("zwrot bez wskazania subskrypcji (częściowy, LexArena, sprawa) nie woła Stripe", async () => {
-      fetchMock.mockResolvedValueOnce(new Response(JSON.stringify({ ok: true }), { status: 200 }));
+      swiat({ worker: { ok: true } });
       const res = await POST(zwrot());
       expect(res.status).toBe(200);
       expect(fetchMock).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe("druga opłacona sesja zamówienia: anulowanie nadmiarowej subskrypcji (PŁ-01)", () => {
+    const zakup = (subskrypcja: string | null = "sub_drugi") => zadanie(sesja({
+      amount_total: 4900, subscription: subskrypcja, metadata: { zamowienieId: "z-9", produktId: "b2b-starter" },
+    }));
+    let usuniecia: string[];
+    function swiat(worker: Record<string, unknown>, usun = 200, stanPoOdmowie = "active") {
+      usuniecia = [];
+      fetchMock.mockImplementation(async (adres: string, opcje?: RequestInit) => {
+        const a = String(adres);
+        if (a.endsWith("/webhook")) return Response.json(worker);
+        if (opcje?.method === "DELETE") { usuniecia.push(a); return new Response("{}", { status: usun }); }
+        if (a.startsWith("https://api.stripe.com/v1/subscriptions/")) return Response.json({ status: stanPoOdmowie });
+        throw new Error(`nieoczekiwany adres ${a}`);
+      });
+    }
+    beforeEach(() => { process.env.STRIPE_SECRET_KEY = "sk_test_atrapa"; });
+    afterEach(() => { delete process.env.STRIPE_SECRET_KEY; });
+
+    it("Worker wskazuje subskrypcję tej sesji: DELETE w Stripe i 200", async () => {
+      swiat({ ok: true, pominiete: true, anulujSubskrypcje: "sub_drugi" });
+      const res = await POST(zakup());
+      expect(res.status).toBe(200);
+      expect(usuniecia).toEqual(["https://api.stripe.com/v1/subscriptions/sub_drugi"]);
+    });
+
+    it("Stripe nie anulował, subskrypcja aktywna: 502, żeby Stripe ponowił dostawę", async () => {
+      swiat({ ok: true, pominiete: true, anulujSubskrypcje: "sub_drugi" }, 500, "active");
+      expect((await POST(zakup())).status).toBe(502);
+    });
+
+    it("subskrypcja spoza sesji albo brak wskazania: bez anulowania", async () => {
+      swiat({ ok: true, pominiete: true, anulujSubskrypcje: "sub_obcy" });
+      expect((await POST(zakup())).status).toBe(200);
+      swiat({ ok: true });
+      expect((await POST(zakup())).status).toBe(200);
+      expect(usuniecia).toEqual([]);
     });
   });
 

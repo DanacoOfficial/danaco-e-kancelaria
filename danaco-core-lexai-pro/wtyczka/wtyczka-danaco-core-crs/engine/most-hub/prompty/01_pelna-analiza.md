@@ -17,7 +17,7 @@ Pełny tok od akt do kompletu artefaktów: rozpoznanie wejścia, pętla agentowa
 ## Wyzwalacz i zlecenie
 ```json
 { "id": "2026-06-16T1012_IIKp20426_pelna", "case_folder": "II_Kp_204-26",
-  "sygnatura": "II Kp 204/26", "preset": "analiza_pelna",
+  "sygnatura": "II Kp 100/26", "preset": "analiza_pelna",
   "parametry": { "punkt_kontrolny": true, "rygor": "rygor" }, "status": "NOWE" }
 ```
 

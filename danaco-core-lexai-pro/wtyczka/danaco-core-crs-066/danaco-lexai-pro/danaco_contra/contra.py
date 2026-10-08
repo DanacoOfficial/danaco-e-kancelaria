@@ -168,9 +168,20 @@ def szkielet_kontrargumentow(subsumpcja: dict, ile: int = 2) -> list[dict]:
 # Walidacja całej macierzy
 # ───────────────────────────────────────────────────────────────────────────
 
+def identyfikatory_subsumpcji(subsumpcje: list) -> dict:
+    """Zapis identyfikatora (numer od 1 albo pole 'id') → numer subsumpcji w vault."""
+    mapa = {}
+    for i, sub in enumerate(subsumpcje or [], 1):
+        mapa[str(i)] = i
+        if isinstance(sub, dict) and sub.get('id') not in (None, ''):
+            mapa[str(sub['id']).strip()] = i
+    return mapa
+
+
 def waliduj_macierz_kontrargumentow(kontrargumenty: list,
-                                       liczba_subsumpcji: int) -> list[str]:
-    """Waliduje całą listę kontrargumentów."""
+                                       liczba_subsumpcji: int,
+                                       subsumpcje: Optional[list] = None) -> list[str]:
+    """Waliduje całą listę kontrargumentów i jej pokrycie subsumpcji z vault."""
     problemy = []
 
     if not kontrargumenty:
@@ -181,16 +192,24 @@ def waliduj_macierz_kontrargumentow(kontrargumenty: list,
     for i, k in enumerate(kontrargumenty, 1):
         problemy.extend(waliduj_kontrargument(k, i))
 
-    # Min ≥ 2 per subsumpcja
-    z_subsumpcji = {}
-    for k in kontrargumenty:
-        sid = k.get('subsumpcja_id', 0)
-        z_subsumpcji.setdefault(sid, []).append(k)
-
-    for sid, lista in z_subsumpcji.items():
-        if len(lista) < MIN_KONTRARGUMENTOW_PER_SUBSUMPCJA:
+    # Pokrycie: każdy kontrargument wskazuje istniejącą subsumpcję, każda ma ≥ MIN.
+    mapa_id = identyfikatory_subsumpcji(subsumpcje) if subsumpcje is not None else {
+        str(i): i for i in range(1, liczba_subsumpcji + 1)}
+    pokrycie = {numer: 0 for numer in set(mapa_id.values())}
+    for i, k in enumerate(kontrargumenty, 1):
+        sid = str(k.get('subsumpcja_id', '')).strip()
+        if sid not in mapa_id:
             problemy.append(
-                f"Subsumpcja #{sid}: tylko {len(lista)} kontrargumentów "
+                f"Kontrargument #{i}: subsumpcja_id '{sid}' nie wskazuje żadnej subsumpcji "
+                f"z vault (dozwolone: {', '.join(sorted(mapa_id, key=str))})."
+            )
+            continue
+        pokrycie[mapa_id[sid]] += 1
+
+    for numer, liczba in sorted(pokrycie.items()):
+        if liczba < MIN_KONTRARGUMENTOW_PER_SUBSUMPCJA:
+            problemy.append(
+                f"Subsumpcja #{numer}: tylko {liczba} kontrargumentów "
                 f"(wymagane ≥ {MIN_KONTRARGUMENTOW_PER_SUBSUMPCJA})."
             )
 
@@ -262,7 +281,10 @@ def uruchom_contra(root: str, sygnatura: str,
                                                               ile=MIN_KONTRARGUMENTOW_PER_SUBSUMPCJA))
 
     # Walidacja
-    problemy = waliduj_macierz_kontrargumentow(kontrargumenty, len(subsumpcje))
+    problemy = waliduj_macierz_kontrargumentow(kontrargumenty, len(subsumpcje), subsumpcje)
+    mapa_id = identyfikatory_subsumpcji(subsumpcje)
+    pokryte = {mapa_id[str(k.get('subsumpcja_id', '')).strip()] for k in kontrargumenty
+               if str(k.get('subsumpcja_id', '')).strip() in mapa_id}
 
     # Normalizacja siły (śiednia → ŚREDNIA itd.)
     for k in kontrargumenty:
@@ -298,6 +320,7 @@ def uruchom_contra(root: str, sygnatura: str,
         'lista': kontrargumenty,
         'liczba': len(kontrargumenty),
         'liczba_subsumpcji': len(subsumpcje),
+        'pokrycie_subsumpcji': f"{len(pokryte)}/{len(subsumpcje)}",
         'stat_per_wymiar': stat_per_wymiar,
         'stat_per_sila': stat_per_sila,
         'data_walidacji': datetime.now().isoformat(),
@@ -308,6 +331,7 @@ def uruchom_contra(root: str, sygnatura: str,
         'sygnatura': sygnatura,
         'liczba_kontrargumentow': len(kontrargumenty),
         'liczba_subsumpcji': len(subsumpcje),
+        'pokrycie_subsumpcji': f"{len(pokryte)}/{len(subsumpcje)}",
         'liczba_silnych': stat_per_sila.get('WYSOKA', 0) + stat_per_sila.get('KRYTYCZNA', 0),
         'stat_per_wymiar': stat_per_wymiar,
         'problemy': problemy if force else [],

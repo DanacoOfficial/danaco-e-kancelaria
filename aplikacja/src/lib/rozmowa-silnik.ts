@@ -79,12 +79,19 @@ export interface WywolanieSilnika {
   pytanie: string;
   zakres?: string;
   kontekst?: string;
+  /** Przerwanie po rozłączeniu klienta zwalnia jedno z dwóch miejsc silnika. */
+  sygnal?: AbortSignal;
 }
 
 export async function wywolajSilnik(dane: WywolanieSilnika): Promise<OdpowiedzSilnika> {
   if (!SEKRET) return { ok: false, kod: "brak_konfiguracji" };
   const przerwij = new AbortController();
   const zegar = setTimeout(() => przerwij.abort(), LIMIT_MS);
+  const sygnal = dane.sygnal ? AbortSignal.any([przerwij.signal, dane.sygnal]) : przerwij.signal;
+  if (dane.sygnal?.aborted) {
+    clearTimeout(zegar);
+    return { ok: false, kod: "przerwane" };
+  }
   try {
     const res = await fetch(`${ADRES}/szukaj`, {
       method: "POST",
@@ -94,7 +101,7 @@ export async function wywolajSilnik(dane: WywolanieSilnika): Promise<OdpowiedzSi
         zakres: dane.zakres || "wszystko",
         kontekst: [GRANICA_U5, dane.kontekst || ""].filter(Boolean).join("\n\n").slice(0, 2000),
       }),
-      signal: przerwij.signal,
+      signal: sygnal,
       cache: "no-store",
     });
     const koperta = (await res.json().catch(() => ({}))) as OdpowiedzSilnika;
@@ -103,7 +110,7 @@ export async function wywolajSilnik(dane: WywolanieSilnika): Promise<OdpowiedzSi
     }
     return koperta;
   } catch {
-    return { ok: false, kod: "przekroczony_czas" };
+    return { ok: false, kod: dane.sygnal?.aborted ? "przerwane" : "przekroczony_czas" };
   } finally {
     clearTimeout(zegar);
   }

@@ -1,7 +1,11 @@
 {
   "name": "wtyczka-danaco-core-crs",
   "version": "2.0.0",
+  "date": "01.07.2026",
+  "mark": "Danaco Core CRS",
   "description": "Danaco Core CRS — silnik analityczny e-kancelaria.app: 6 agentów etapowych (case, akta, ratio, strategia, sąd, redakcja), orkiestrator-arbiter i bramki DanacoGate 0-9.",
-  "author": { "name": "Danaco Holding Group Sp. z o.o." },
+  "author": {
+    "name": "Danaco Holding Group Sp. z o.o."
+  },
   "license": "LicenseRef-Danaco-Proprietary"
 }

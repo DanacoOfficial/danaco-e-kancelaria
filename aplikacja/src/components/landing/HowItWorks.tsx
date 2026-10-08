@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { ChevronRight, X, FileText, CreditCard, Download, ArrowRight } from "lucide-react";
 import { opisMetodPlatnosci } from "@/data/metody-platnosci";
+import { NAJTANSZY_PAKIET_Z_PISMEM, NAJTANSZY_PAKIET_ZE_STRATEGIA } from "@/data/plans";
 
 const steps = [
   {
@@ -31,10 +32,10 @@ const steps = [
     icon: Download,
     time: "~15 min",
     title: "Pobierz wynik",
-    desc: "Do 15 min po zapłacie: pełna analiza, strategia działania i gotowe pismo. Wszystko spersonalizowane do Twojej sprawy.",
+    desc: "Do 15 min po zapłacie: analiza w zakresie wybranego pakietu, spersonalizowana do Twojej sprawy.",
     accent: true,
-    details: "W ciągu 15 minut od płatności otrzymujesz kompletną analizę prawną: ocenę sytuacji, podstawy prawne z orzecznictwem, strategię działania krok po kroku oraz gotowe pismo procesowe do pobrania w PDF i DOCX. Wynik wysyłamy też na email.",
-    bullets: ["Analiza z podstawami prawnymi", "Orzecznictwo z sygnaturami", "Gotowe pismo procesowe", "PDF do pobrania + email"],
+    details: `W ciągu 15 minut od płatności otrzymujesz analizę prawną w zakresie wybranego pakietu: ocenę sytuacji, podstawy prawne i rekomendację kroków. Strategię daje pakiet od ${NAJTANSZY_PAKIET_ZE_STRATEGIA.price} zł, gotowe pismo procesowe w PDF — pakiet od ${NAJTANSZY_PAKIET_Z_PISMEM.price} zł. Wynik wysyłamy też na email.`,
+    bullets: ["Analiza z podstawami prawnymi", `Gotowe pismo procesowe: od ${NAJTANSZY_PAKIET_Z_PISMEM.price} zł`, "Orzecznictwo w pakietach z orzecznictwem", "PDF do pobrania + email"],
   },
 ];
 

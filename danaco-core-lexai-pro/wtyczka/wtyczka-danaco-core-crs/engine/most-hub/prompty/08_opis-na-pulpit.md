@@ -17,7 +17,7 @@ Wytworzyć zwięzły, czytelny **opis sprawy na pulpit** — narracja kontekstow
 ## Wyzwalacz i zlecenie
 ```json
 { "id": "2026-06-16T0940_IIKp20426_opis", "case_folder": "II_Kp_204-26",
-  "sygnatura": "II Kp 204/26", "preset": "opis_pulpit",
+  "sygnatura": "II Kp 100/26", "preset": "opis_pulpit",
   "parametry": { "dlugosc": "pelny" }, "status": "NOWE" }
 ```
 

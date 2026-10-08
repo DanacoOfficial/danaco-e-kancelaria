@@ -69,9 +69,9 @@ async function kupPlan(s: Swiat, cookie: string, produktId = "konto-premium"): P
     method: "POST", body: JSON.stringify({ produkt: produktId, zgody: ZGODY }),
     headers: { "Content-Type": "application/json", Cookie: cookie },
   }, s.db, s.env);
-  const z = await odp.json() as { zamowienieId: string; kwotaGr: number };
+  const z = await odp.json() as { zamowienieId: string; kwotaGr: number; waluta: string };
   await webhook(sesja(z.zamowienieId, produktId, {
-    amount_total: z.kwotaGr, currency: "pln", subscription: `sub_${z.zamowienieId.slice(0, 6)}`,
+    amount_total: z.kwotaGr, currency: z.waluta, subscription: `sub_${z.zamowienieId.slice(0, 6)}`,
   }), s.db);
   return z.zamowienieId;
 }

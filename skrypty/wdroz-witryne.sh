@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# shellcheck disable=SC2029  # ścieżki katalogów na nexusie rozwija celowo strona lokalna
 # Wydanie witryny e-kancelaria.app na danaco-server — wyłącznie z zatwierdzonego commita.
 #
 #   wdroz-witryne.sh                          podgląd kroków, niczego nie zmienia
@@ -203,7 +204,8 @@ bramka() {  # $1 = nazwa, $2 = katalog, reszta = polecenie
   printf -- '-- %s\n' "$nazwa"
   if (cd "$kat" && CI=1 NEXT_TELEMETRY_DISABLED=1 VITE_CONFIG_NATIVE_IGNORE_WARNING=true "$@"); then WYNIKI+=("$nazwa:ok"); else WYNIKI+=("$nazwa:BLAD"); fi
 }
-export PATH=$(dirname "$NODE"):$PATH
+PATH=$(dirname "$NODE"):$PATH
+export PATH
 bramka eslint "$ZB/aplikacja" "$NODE" node_modules/eslint/bin/eslint.js . --max-warnings "$ESLINT_MAKS_OSTRZEZEN"
 bramka tsc "$ZB/aplikacja" "$NODE" node_modules/typescript/bin/tsc --noEmit --incremental false
 bramka vitest "$ZB/aplikacja" "$NODE" node_modules/vitest/vitest.mjs run
@@ -229,6 +231,7 @@ fi
 
 krok "4. Budowa (next build, NEXT_PUBLIC_* z $ENVF)"
 # Do budowy idą wyłącznie zmienne NEXT_PUBLIC_* (wkompilowane w klienta, jawne).
+# shellcheck disable=SC2024  # sudo tylko do odczytu sekretów; zapis do katalogu budowy konta wdrażającego
 sudo grep '^NEXT_PUBLIC_' "$ENVF" > "$ZB/aplikacja/.env.production.local"
 (cd "$ZB/aplikacja" && NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 "$NODE" node_modules/next/dist/bin/next build)
 
@@ -266,6 +269,7 @@ krok "6. Instancja próbna 127.0.0.1:$PORT_PROBY (osobna pamięć ISR)"
 PC=$ZB/proba-cache
 install -d -m 2777 "$PC"
 ln -sfn "$PC" "$W/.next/cache"
+# shellcheck disable=SC2024  # dziennik próby w katalogu budowy konta wdrażającego
 sudo -u ekancelaria setsid bash -c "set -a; . '$ENVF'; set +a; cd '$W' && \
   PORT=$PORT_PROBY HOSTNAME=127.0.0.1 NODE_ENV=production exec '$NODE' server.js" >"$ZB/proba.log" 2>&1 < /dev/null &
 PROBA=zaliczona

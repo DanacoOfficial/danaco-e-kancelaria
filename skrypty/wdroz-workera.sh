@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# shellcheck disable=SC2016,SC2029  # polecenia ssh i $CF rozwija celowo dopiero danaco-nexus
 # Wdrożenie Workera lexai-worker (api.e-kancelaria.app) wyłącznie z zatwierdzonego commita (KOD-WYDANIA-13).
 #
 #   wdroz-workera.sh              podgląd kroków

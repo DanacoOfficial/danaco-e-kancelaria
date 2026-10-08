@@ -16,6 +16,7 @@ import type { DanePisma as DanePismaKlienta } from "@/lib/dane-pisma";
 import type { AnalysisResult, Pismo } from "@/types";
 import Przycisk from "@/components/ui/Przycisk";
 import { przekazStanSprawy } from "@/lib/google-ads";
+import { komunikatStanuKoncowego } from "./stan-sprawy";
 import { kluczPakietuSprawy, pakietMaPismo, zakonczSzkic } from "@/app/zgloszenie/szkic-sprawy";
 import { brakiZakresu, opisBrakow } from "./braki-zakresu";
 import { adresStrefy } from "@/lib/strefa-klienta";
@@ -405,6 +406,14 @@ export default function WynikPage() {
           setBraki(brakiZakresu(data.result._meta?.pakiet?.braki));
           setDanePisma(data.danePisma ?? null);
           setStatus("completed");
+          return;
+        }
+
+        const koncowy = komunikatStanuKoncowego(data.status);
+        if (koncowy) {
+          setRodzajBledu("ogolny");
+          setErrorMsg(koncowy);
+          setStatus("error");
           return;
         }
 

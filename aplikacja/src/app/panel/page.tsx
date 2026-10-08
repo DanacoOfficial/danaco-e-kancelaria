@@ -101,6 +101,7 @@ const STATUS_LABELS: Record<string, { label: string; color: string }> = {
   analyzing: { label: "W analizie", color: "text-[var(--color-brand-primary)]" },
   completed: { label: "Gotowa", color: "text-[var(--color-success)]" },
   error: { label: "Błąd analizy", color: "text-[var(--color-error)]" },
+  refunded: { label: "Płatność zwrócona", color: "text-[var(--color-text-muted)]" },
 };
 
 function formatDate(ts: number): string {

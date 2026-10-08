@@ -3,7 +3,7 @@
 zmiana	znacznik	adres	opis
 seo-20261008	src/data/powiazania-tresci.ts	/precedensy/klauzule-abuzywne-umowy-kredytowe-linia-tsue-sn	orzeczenie: łącza ze stron usług i poradników, odsyłacze do poradników
 seo-20261008	src/data/powiazania-tresci.ts	/precedensy/rozwod-bez-orzekania-o-winie-linia-orzecznicza	orzeczenie: łącza ze stron usług i poradników, odsyłacze do poradników
-seo-20261008	src/data/powiazania-tresci.ts	/precedensy/iii-czp-45-19-sn-bte-cesja-przedawnienie	orzeczenie: łącza ze stron usług i poradników, odsyłacze do poradników
+seo-20261008	src/data/powiazania-tresci.ts	/precedensy/iii-czp-45-19-prowizja-wczesniejsza-splata-kredytu	orzeczenie: łącza ze stron usług i poradników, odsyłacze do poradników
 seo-20261008	src/data/powiazania-tresci.ts	/precedensy/reczkowicz-polska-etpc-neo-krs	orzeczenie: łącza ze stron usług i poradników, odsyłacze do poradników
 seo-20261008	src/data/powiazania-tresci.ts	/porady/analiza-umowy-online	poradnik: bloki orzecznictwa i poradników powiązanych
 seo-20261008	src/data/powiazania-tresci.ts	/porady/reklamacja-konsumenta	poradnik: bloki orzecznictwa i poradników powiązanych
@@ -44,3 +44,15 @@ seo-20261008	src/data/powiazania-tresci.ts	/przepisy/kodeks-rodzinny-i-opiekuncz
 seo-20261008	src/data/powiazania-tresci.ts	/rozmowa	przekierowanie trwałe 308 zamiast 307
 seo-20261008	src/data/powiazania-tresci.ts	/szukaj	przekierowanie trwałe 308 zamiast 307
 seo-20261008	src/data/powiazania-tresci.ts	/wyszukiwarka	przekierowanie trwałe 308 zamiast 307
+seo-gsc-20261008	src/lib/sady-tematu.ts	/alimenty/torun	miasto×temat: sądy i wydziały właściwe dla tematu z otwartych danych MS, data aktualizacji z commita
+seo-gsc-20261008	src/lib/sady-tematu.ts	/prawo-pracy/bialystok	miasto×temat: sądy i wydziały właściwe dla tematu z otwartych danych MS, data aktualizacji z commita
+seo-gsc-20261008	src/lib/sady-tematu.ts	/prawo-pracy/warszawa	miasto×temat: sądy i wydziały właściwe dla tematu z otwartych danych MS, data aktualizacji z commita
+seo-gsc-20261008	src/lib/sady-tematu.ts	/spadki/poznan	miasto×temat: sądy i wydziały właściwe dla tematu z otwartych danych MS, data aktualizacji z commita
+seo-gsc-20261008	src/lib/sady-tematu.ts	/rozwod/krakow	miasto×temat: sądy i wydziały właściwe dla tematu z otwartych danych MS, data aktualizacji z commita
+seo-gsc-20261008	src/lib/sady-tematu.ts	/pisma-procesowe/wroclaw	miasto×temat: sądy i wydziały właściwe dla tematu z otwartych danych MS, data aktualizacji z commita
+seo-gsc-20261008	src/lib/sady-tematu.ts	/nakaz-zaplaty/lodz	miasto×temat: sądy i wydziały właściwe dla tematu z otwartych danych MS, data aktualizacji z commita
+seo-gsc-20261008	src/lib/sady-tematu.ts	/windykacja/szczecin	miasto×temat: sądy i wydziały właściwe dla tematu z otwartych danych MS, data aktualizacji z commita
+seo-gsc-20261008	src/lib/sady-tematu.ts	/precedensy/iii-czp-45-19-prowizja-wczesniejsza-splata-kredytu	precedens: tło prawne, dalsze orzecznictwo, pytania i odpowiedzi
+seo-gsc-20261008	src/lib/sady-tematu.ts	/precedensy/reczkowicz-polska-etpc-neo-krs	precedens: tło prawne, dalsze orzecznictwo, pytania i odpowiedzi
+seo-gsc-20261008	src/lib/sady-tematu.ts	/precedensy/rozwod-bez-orzekania-o-winie-linia-orzecznicza	precedens: tło prawne, dalsze orzecznictwo, pytania i odpowiedzi
+seo-gsc-20261008	src/lib/sady-tematu.ts	/precedensy/klauzule-abuzywne-umowy-kredytowe-linia-tsue-sn	precedens: tło prawne, dalsze orzecznictwo, pytania i odpowiedzi

@@ -12,20 +12,20 @@ import { topics } from "@/data/topics";
 export const PRECEDENSY_KATEGORII: Record<string, string[]> = {
   rozwod: ["rozwod-bez-orzekania-o-winie-linia-orzecznicza"],
   alimenty: ["rozwod-bez-orzekania-o-winie-linia-orzecznicza"],
-  "nakaz-zaplaty": ["klauzule-abuzywne-umowy-kredytowe-linia-tsue-sn", "iii-czp-45-19-sn-bte-cesja-przedawnienie"],
-  windykacja: ["iii-czp-45-19-sn-bte-cesja-przedawnienie", "klauzule-abuzywne-umowy-kredytowe-linia-tsue-sn"],
+  "nakaz-zaplaty": ["klauzule-abuzywne-umowy-kredytowe-linia-tsue-sn", "iii-czp-45-19-prowizja-wczesniejsza-splata-kredytu"],
+  windykacja: ["iii-czp-45-19-prowizja-wczesniejsza-splata-kredytu", "klauzule-abuzywne-umowy-kredytowe-linia-tsue-sn"],
   "pisma-procesowe": ["reczkowicz-polska-etpc-neo-krs", "klauzule-abuzywne-umowy-kredytowe-linia-tsue-sn"],
 };
 
 /** Poradnik → orzeczenia z tej samej dziedziny. */
 export const PRECEDENSY_PORADNIKA: Record<string, string[]> = {
-  "analiza-umowy-online": ["klauzule-abuzywne-umowy-kredytowe-linia-tsue-sn", "iii-czp-45-19-sn-bte-cesja-przedawnienie"],
+  "analiza-umowy-online": ["klauzule-abuzywne-umowy-kredytowe-linia-tsue-sn", "iii-czp-45-19-prowizja-wczesniejsza-splata-kredytu"],
   "reklamacja-konsumenta": ["klauzule-abuzywne-umowy-kredytowe-linia-tsue-sn"],
   "rozwod-krok-po-kroku": ["rozwod-bez-orzekania-o-winie-linia-orzecznicza"],
   "alimenty-jak-uzyskac": ["rozwod-bez-orzekania-o-winie-linia-orzecznicza"],
-  "sprzeciw-od-nakazu-zaplaty": ["klauzule-abuzywne-umowy-kredytowe-linia-tsue-sn", "iii-czp-45-19-sn-bte-cesja-przedawnienie"],
-  "windykacja-jak-sie-bronic": ["iii-czp-45-19-sn-bte-cesja-przedawnienie"],
-  "upadlosc-konsumencka": ["iii-czp-45-19-sn-bte-cesja-przedawnienie"],
+  "sprzeciw-od-nakazu-zaplaty": ["klauzule-abuzywne-umowy-kredytowe-linia-tsue-sn", "iii-czp-45-19-prowizja-wczesniejsza-splata-kredytu"],
+  "windykacja-jak-sie-bronic": ["iii-czp-45-19-prowizja-wczesniejsza-splata-kredytu"],
+  "upadlosc-konsumencka": ["iii-czp-45-19-prowizja-wczesniejsza-splata-kredytu"],
 };
 
 /** Poradnik → inne poradniki z tej samej sytuacji życiowej. */

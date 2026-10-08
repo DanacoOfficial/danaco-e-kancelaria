@@ -1,0 +1,2976 @@
+{
+ "zrodlo": "Repozytorium instytucji e-kancelaria.app — otwarte dane Ministerstwa Sprawiedliwości (rejestr sądów i wydziałów, obwieszczenia o obszarach właściwości)",
+ "pobrano": "2026-09-09",
+ "miasta": {
+  "warszawa": {
+   "rejonowe": [
+    {
+     "id": 2803,
+     "nazwa": "Sąd Rejonowy dla miasta stołecznego Warszawy w Warszawie",
+     "adres": "Marszałkowska 82, 00-517 Warszawa",
+     "telefon": "+48 22 553 97 71",
+     "www": "https://warszawa.sr.gov.pl",
+     "nadrzedny": 2802,
+     "wydzialy": [
+      {
+       "numer": "I",
+       "nazwa": "Wydział Cywilny"
+      },
+      {
+       "numer": "XI",
+       "nazwa": "Wydział Gospodarczy Rejestru Zastawów"
+      },
+      {
+       "numer": "XII",
+       "nazwa": "Wydział Gospodarczy Krajowego Rejestru Sądowego"
+      },
+      {
+       "numer": "XIII",
+       "nazwa": "Wydział Gospodarczy Krajowego Rejestru Sądowego"
+      },
+      {
+       "numer": "XIV",
+       "nazwa": "Wydział Gospodarczy Krajowego Rejestru Sądowego"
+      },
+      {
+       "numer": "XV",
+       "nazwa": "Wydział Gospodarczy"
+      },
+      {
+       "numer": "XVI",
+       "nazwa": "Wydział Gospodarczy"
+      },
+      {
+       "numer": "XVII",
+       "nazwa": "Wydział Gospodarczy"
+      },
+      {
+       "numer": "XVIII",
+       "nazwa": "Wydział Gospodarczy"
+      },
+      {
+       "numer": "XIX",
+       "nazwa": "Wydział Gospodarczy"
+      },
+      {
+       "numer": "II",
+       "nazwa": "Wydział Cywilny"
+      },
+      {
+       "numer": "V",
+       "nazwa": "Wydział Karny"
+      },
+      {
+       "numer": "VI",
+       "nazwa": "Wydział Rodzinny i Nieletnich"
+      },
+      {
+       "numer": "VII",
+       "nazwa": "Wydział Pracy i Ubezpieczeń Społecznych"
+      },
+      {
+       "numer": "VIII",
+       "nazwa": "Wydział Gospodarczy"
+      },
+      {
+       "numer": "IX",
+       "nazwa": "Wydział Gospodarczy"
+      }
+     ],
+     "dzielnice": [
+      "Ochota",
+      "Ursus",
+      "Włochy"
+     ],
+     "komornicy": 21
+    },
+    {
+     "id": 2804,
+     "nazwa": "Sąd Rejonowy dla Warszawy-Śródmieścia w Warszawie",
+     "adres": "Marszałkowska 82, 00-517 Warszawa",
+     "telefon": "+48 22 553 91 90",
+     "www": "https://warszawa-srodmiescie.sr.gov.pl",
+     "nadrzedny": 2802,
+     "wydzialy": [
+      {
+       "numer": "I",
+       "nazwa": "Wydział Cywilny"
+      },
+      {
+       "numer": "X",
+       "nazwa": "Wydział Karny"
+      },
+      {
+       "numer": "X",
+       "nazwa": "Wydział Rodzinny i Nieletnich"
+      },
+      {
+       "numer": "XI",
+       "nazwa": "Wydział Karny"
+      },
+      {
+       "numer": "XII",
+       "nazwa": "Wydział Rodzinny i Nieletnich"
+      },
+      {
+       "numer": "II",
+       "nazwa": "Wydział Cywilny"
+      },
+      {
+       "numer": "II",
+       "nazwa": "Wydział Karny"
+      },
+      {
+       "numer": "III",
+       "nazwa": "Wydział Rodzinny i Nieletnich"
+      },
+      {
+       "numer": "IV",
+       "nazwa": "Wydział Grodzki"
+      },
+      {
+       "numer": "V",
+       "nazwa": "Wydział Karny"
+      },
+      {
+       "numer": "VI",
+       "nazwa": "Wydział Cywilny"
+      },
+      {
+       "numer": "VI",
+       "nazwa": "Wydział Karny"
+      },
+      {
+       "numer": "VII",
+       "nazwa": "Wydział Karny"
+      },
+      {
+       "numer": "VIII",
+       "nazwa": "Wydział Pracy i Ubezpieczeń Społecznych"
+      },
+      {
+       "numer": "IX",
+       "nazwa": "Wydział Grodzki"
+      }
+     ],
+     "dzielnice": [
+      "Śródmieście"
+     ],
+     "komornicy": 19
+    },
+    {
+     "id": 2805,
+     "nazwa": "Sąd Rejonowy dla Warszawy-Żoliborza w Warszawie",
+     "adres": "Kocjana 3, 01-473 Warszawa",
+     "telefon": "+48 22 328 60 30",
+     "www": "https://warszawa-zoliborz.sr.gov.pl",
+     "nadrzedny": 2802,
+     "wydzialy": [
+      {
+       "numer": "I",
+       "nazwa": "Wydział Cywilny"
+      },
+      {
+       "numer": "II",
+       "nazwa": "Wydział Cywilny"
+      },
+      {
+       "numer": "III",
+       "nazwa": "Wydział Karny"
+      },
+      {
+       "numer": "IV",
+       "nazwa": "Wydział Karny"
+      },
+      {
+       "numer": "V",
+       "nazwa": "Wydział Wykonywania orzeczeń"
+      },
+      {
+       "numer": "VI",
+       "nazwa": "Wydział Rodzinny i Nieletnich"
+      },
+      {
+       "numer": "VII",
+       "nazwa": "Wydział Pracy i ubezpieczeń Spoleczych"
+      }
+     ],
+     "dzielnice": [
+      "Bielany",
+      "Żoliborz"
+     ],
+     "komornicy": 25
+    },
+    {
+     "id": 2806,
+     "nazwa": "Sąd Rejonowy dla Warszawy-Mokotowa w Warszawie",
+     "adres": "Ogrodowa 51 A (III, VIII, XIV Karny i XII Wykonywania Orzeczeń); al. Solidarności 58 (VI, VII, IX, X, XIII Wydział Ksiąg Wieczystych); Chłodna 64 (XV Wydział Ksiąg Wieczystych); Chałubińskiego 8 (I,II,XVI Wydział Cywilny, V Wydział Rodzinny i Nieletnich), 00-873 Warszawa",
+     "telefon": "+48 22 501 97 20",
+     "www": "https://mokotow.sr.gov.pl",
+     "nadrzedny": 2802,
+     "wydzialy": [
+      {
+       "numer": "I",
+       "nazwa": "Wydział Cywilny"
+      },
+      {
+       "numer": "II",
+       "nazwa": "Wydział Cywilny"
+      },
+      {
+       "numer": "III",
+       "nazwa": "Wydział Karny"
+      },
+      {
+       "numer": "IX",
+       "nazwa": "Wydział Ksiąg Wieczystych"
+      }
+     ],
+     "dzielnice": [
+      "Mokotów",
+      "Ursynów",
+      "Wilanów"
+     ],
+     "komornicy": 32
+    },
+    {
+     "id": 2807,
+     "nazwa": "Sąd Rejonowy dla Warszawy-Woli w Warszawie",
+     "adres": "Kocjana 3, 01-473 Warszawa",
+     "telefon": "+48 22 328 60 20",
+     "www": "https://warszawa-wola.sr.gov.pl",
+     "nadrzedny": 2802,
+     "wydzialy": [
+      {
+       "numer": "I",
+       "nazwa": "Wydział Cywilny"
+      },
+      {
+       "numer": "II",
+       "nazwa": "Wydział Cywilny"
+      },
+      {
+       "numer": "III",
+       "nazwa": "Wydział Karny"
+      },
+      {
+       "numer": "IV",
+       "nazwa": "Wydział Karny"
+      },
+      {
+       "numer": "VI",
+       "nazwa": "Wydział Rodzinny i Nieletnich"
+      },
+      {
+       "numer": "VII",
+       "nazwa": "Wydział Wykonywania orzeczeń"
+      }
+     ],
+     "dzielnice": [
+      "Bemowo",
+      "Wola"
+     ],
+     "komornicy": 27
+    },
+    {
+     "id": 2815,
+     "nazwa": "Sąd Rejonowy dla Warszawy Pragi-Południe w Warszawie",
+     "adres": "Terespolska 15a, 03-813 Warszawa",
+     "telefon": "+48 22 509 11 61",
+     "www": "https://warszawa-pragapoludnie.sr.gov.pl",
+     "nadrzedny": 2811,
+     "wydzialy": [
+      {
+       "numer": "I",
+       "nazwa": "Wydział Cywilny"
+      },
+      {
+       "numer": "II",
+       "nazwa": "Wydział Cywilny"
+      },
+      {
+       "numer": "III",
+       "nazwa": "Wydział Karny"
+      },
+      {
+       "numer": "IV",
+       "nazwa": "Wydział Karny"
+      },
+      {
+       "numer": "V",
+       "nazwa": "Wydział Rodzinny i Nieletnich"
+      },
+      {
+       "numer": "VI",
+       "nazwa": "Wydział Pracy i Ubezpieczeń Społecznych"
+      },
+      {
+       "numer": "VII",
+       "nazwa": "Wydział Cywilny"
+      }
+     ],
+     "dzielnice": [
+      "Praga-Południe",
+      "Rembertów",
+      "Wawer",
+      "Wesoła"
+     ],
+     "komornicy": 29
+    },
+    {
+     "id": 2816,
+     "nazwa": "Sąd Rejonowy dla Warszawy Pragi-Północ w Warszawie",
+     "adres": "Terespolska 15a, 03-813 Warszawa",
+     "telefon": "+48 22 509 11 58",
+     "www": "https://warszawapraga-pln.sr.gov.pl",
+     "nadrzedny": 2811,
+     "wydzialy": [
+      {
+       "numer": "V",
+       "nazwa": "Wydział Rodzinny i Nieletnich"
+      }
+     ],
+     "dzielnice": [
+      "Białołęka",
+      "Praga-Północ",
+      "Targówek"
+     ],
+     "komornicy": 27
+    }
+   ],
+   "okregowe": [
+    {
+     "id": 2802,
+     "nazwa": "Sąd Okręgowy w Warszawie",
+     "adres": "\"Solidarności\" 127, 00-898 Warszawa",
+     "telefon": "+48 22 440 80 00",
+     "www": "https://bip.warszawa.so.gov.pl",
+     "nadrzedny": 2801,
+     "wydzialy": [
+      {
+       "numer": "I",
+       "nazwa": "Wydział Cywilny"
+      },
+      {
+       "numer": "X",
+       "nazwa": "Wydział Karny Odwoławczy"
+      },
+      {
+       "numer": "XI",
+       "nazwa": "Wydział Penitencjarny i Nadzoru"
+      },
+      {
+       "numer": "XII",
+       "nazwa": "Wydział Karny"
+      },
+      {
+       "numer": "XIII",
+       "nazwa": "Wydział Pracy i Ubezpieczeń Społecznych"
+      },
+      {
+       "numer": "XIV",
+       "nazwa": "Wydział Pracy i Ubezpieczeń Społecznych"
+      },
+      {
+       "numer": "XVI",
+       "nazwa": "Wydział Gospodarczy"
+      },
+      {
+       "numer": "XVIII",
+       "nazwa": "Wydział Karny"
+      },
+      {
+       "numer": "XIX",
+       "nazwa": "Wydział Wizytacyjny"
+      },
+      {
+       "numer": "II",
+       "nazwa": "Wydział Cywilny"
+      },
+      {
+       "numer": "XX",
+       "nazwa": "Wydział Gospodarczy"
+      },
+      {
+       "numer": "XXI",
+       "nazwa": "Wydział Pracy i Ubezpieczeń Społecznych"
+      },
+      {
+       "numer": "XXII",
+       "nazwa": "Wydział Własności Intelektualnej"
+      },
+      {
+       "numer": "XXIII",
+       "nazwa": "Wydział Gospodarczy Odwoławczy"
+      },
+      {
+       "numer": "XXIV",
+       "nazwa": "Wydział Cywilny"
+      },
+      {
+       "numer": "XXV",
+       "nazwa": "Wydział Cywilny"
+      },
+      {
+       "numer": "XXVI",
+       "nazwa": "Wydział Gospodarczy"
+      },
+      {
+       "numer": "XXVII",
+       "nazwa": "Wydział Cywilny Odwoławczy"
+      },
+      {
+       "numer": "XXVIII",
+       "nazwa": "Wydział Cywilny"
+      },
+      {
+       "numer": "III",
+       "nazwa": "Wydział Cywilny"
+      },
+      {
+       "numer": "XXX",
+       "nazwa": "Wydział Gospodarczy"
+      },
+      {
+       "numer": "IV",
+       "nazwa": "Wydział Cywilny"
+      },
+      {
+       "numer": "V",
+       "nazwa": "Wydział Cywilny Odwoławczy"
+      },
+      {
+       "numer": "VI",
+       "nazwa": "Wydział Cywilny Rodzinny Odwoławczy"
+      },
+      {
+       "numer": "VII",
+       "nazwa": "Wydział Cywilny Rodzinny i Rejestrowy"
+      },
+      {
+       "numer": "VIII",
+       "nazwa": "Wydział Karny"
+      },
+      {
+       "numer": "IX",
+       "nazwa": "Wydział Karny Odwoławczy"
+      }
+     ]
+    },
+    {
+     "id": 2811,
+     "nazwa": "Sąd Okręgowy Warszawa-Praga w Warszawie",
+     "adres": "Poligonowa 3, 04-051 Warszawa",
+     "telefon": "+48 22 417 72 72",
+     "www": "https://www.warszawapraga.so.gov.pl",
+     "nadrzedny": 2801,
+     "wydzialy": [
+      {
+       "numer": "I",
+       "nazwa": "Wydział Cywilny"
+      },
+      {
+       "numer": "X",
+       "nazwa": "Wydział Gospodarczy"
+      },
+      {
+       "numer": "XV",
+       "nazwa": "Wydział Ksiąg Wieczystych"
+      },
+      {
+       "numer": "II",
+       "nazwa": "Wydział Cywilny"
+      },
+      {
+       "numer": "XXVI",
+       "nazwa": "Wydział Gospodarczy"
+      },
+      {
+       "numer": "III",
+       "nazwa": "Wydział Cywilnemu"
+      },
+      {
+       "numer": "IV",
+       "nazwa": "Wydział Cywilny Odwoławczy"
+      },
+      {
+       "numer": "IV",
+       "nazwa": "Wydział Ksiąg Wieczystych"
+      },
+      {
+       "numer": "V",
+       "nazwa": "Wydział Karny"
+      },
+      {
+       "numer": "VI",
+       "nazwa": "Wydział Karny Odwoławczy"
+      },
+      {
+       "numer": "VII",
+       "nazwa": "Wydział Pracy i Ubezpieczeń Społecznych"
+      },
+      {
+       "numer": "VIII",
+       "nazwa": "Wydział Penitencjarny i Nadzoru"
+      },
+      {
+       "numer": "IX",
+       "nazwa": "Wydział Ksiąg Wieczystych"
+      },
+      {
+       "numer": "IX",
+       "nazwa": "Wydział Wizytacyjny"
+      }
+     ]
+    }
+   ],
+   "apelacyjny": {
+    "id": 2801,
+    "nazwa": "Sąd Apelacyjny w Warszawie",
+    "adres": "Pl.Krasińskich 2/4/6 (BOI dla wydziałów II, III, VIII); Inflancka 4c bud. D (BOI dla wydziałów I, V, VI, VII), Przyokopowa 33 (lokalizacja wydz. VIII), 00-207 Warszawa",
+    "telefon": "+48 22 582 65 00",
+    "www": "https://www.waw.sa.gov.pl",
+    "nadrzedny": null,
+    "wydzialy": [
+     {
+      "numer": "I",
+      "nazwa": "Wydział Cywilny"
+     },
+     {
+      "numer": "II",
+      "nazwa": "Wydział Karny"
+     },
+     {
+      "numer": "III",
+      "nazwa": "Wydział Karny"
+     },
+     {
+      "numer": "IV",
+      "nazwa": "Wydział Karny"
+     },
+     {
+      "numer": "V",
+      "nazwa": "Wydział Cywilny"
+     },
+     {
+      "numer": "VI",
+      "nazwa": "Wydział Cywilny"
+     },
+     {
+      "numer": "VII",
+      "nazwa": "Wydział Gospodarczy"
+     },
+     {
+      "numer": "VIII",
+      "nazwa": "Wydział Karny"
+     }
+    ]
+   }
+  },
+  "krakow": {
+   "rejonowe": [
+    {
+     "id": 2615,
+     "nazwa": "Sąd Rejonowy dla Krakowa-Krowodrzy w Krakowie",
+     "adres": "Przy Rondzie 7, 31-547 Kraków",
+     "telefon": "+48 12 619 50 86",
+     "www": "https://krakow-krowodrza.sr.gov.pl",
+     "nadrzedny": 2614,
+     "wydzialy": [
+      {
+       "numer": "",
+       "nazwa": "Wydział Ksiąg Wieczystych"
+      },
+      {
+       "numer": "I",
+       "nazwa": "Wydział Cywilny"
+      },
+      {
+       "numer": "II",
+       "nazwa": "Wydział Karny"
+      },
+      {
+       "numer": "III",
+       "nazwa": "Wydział Rodzinny i Nieletnich"
+      }
+     ],
+     "dzielnice": [
+      "Krowodrza"
+     ],
+     "komornicy": 21
+    },
+    {
+     "id": 2616,
+     "nazwa": "Sąd Rejonowy dla Krakowa-Nowej Huty w Krakowie",
+     "adres": "Przy Rondzie 7, 31-547 Kraków",
+     "telefon": "+48 12 286 32 83",
+     "www": "https://krakow-nowahuta.sr.gov.pl",
+     "nadrzedny": 2614,
+     "wydzialy": [
+      {
+       "numer": "I",
+       "nazwa": "Wydział Cywilny"
+      },
+      {
+       "numer": "II",
+       "nazwa": "Wydział Karny"
+      },
+      {
+       "numer": "III",
+       "nazwa": "Wydział Rodzinny i Nieletnich"
+      },
+      {
+       "numer": "IV",
+       "nazwa": "Wydział Pracy i Ubezpieczeń Społecznych"
+      },
+      {
+       "numer": "VIII",
+       "nazwa": "Wydział Karny"
+      }
+     ],
+     "dzielnice": [
+      "Nowa Huta"
+     ],
+     "komornicy": 19
+    },
+    {
+     "id": 2617,
+     "nazwa": "Sąd Rejonowy dla Krakowa-Podgórza w Krakowie",
+     "adres": "Przy Rondzie 7, 31-547 Kraków",
+     "telefon": "+48 12 286 32 83",
+     "www": "https://krakow-podgorze.sr.gov.pl",
+     "nadrzedny": 2614,
+     "wydzialy": [
+      {
+       "numer": "XII",
+       "nazwa": "Wydział Cywilny"
+      },
+      {
+       "numer": "II",
+       "nazwa": "Wydział Karny"
+      },
+      {
+       "numer": "III",
+       "nazwa": "Wydział Rodzinny i Nieletnich"
+      },
+      {
+       "numer": "IV",
+       "nazwa": "Wydział Ksiąg Wieczystych"
+      },
+      {
+       "numer": "VIII",
+       "nazwa": "Wydział Ksiąg Wieczystych"
+      }
+     ],
+     "dzielnice": [
+      "Podgórze"
+     ],
+     "komornicy": 22
+    },
+    {
+     "id": 2618,
+     "nazwa": "Sąd Rejonowy dla Krakowa-Śródmieścia w Krakowie",
+     "adres": "Przy Rondzie 7, 31-547 Kraków",
+     "telefon": "+48 12 286 32 83",
+     "www": "https://krakow-sr.sr.gov.pl",
+     "nadrzedny": 2614,
+     "wydzialy": [
+      {
+       "numer": "I",
+       "nazwa": "Wydział Cywilny"
+      },
+      {
+       "numer": "XI",
+       "nazwa": "Wydział Gospodarczy Krajowego Rejestru Sądowego"
+      },
+      {
+       "numer": "XII",
+       "nazwa": "Wydział Gospodarczy Krajowego Rejestru Sądowego"
+      },
+      {
+       "numer": "II",
+       "nazwa": "Wydział Karny"
+      },
+      {
+       "numer": "III",
+       "nazwa": "Wydział Rodzinny i Nieletnich"
+      },
+      {
+       "numer": "IV",
+       "nazwa": "Wydział Gospodarczy"
+      },
+      {
+       "numer": "V",
+       "nazwa": "Wydział Gospodarczy"
+      },
+      {
+       "numer": "VI",
+       "nazwa": "Wydział Cywilny"
+      },
+      {
+       "numer": "VII",
+       "nazwa": "Wydział Gospodarczy Rejestru Zastawów"
+      },
+      {
+       "numer": "VIII",
+       "nazwa": "Wydział Gospodarczy Dla spraw upadłościowo Restrukturyzacyjnych"
+      }
+     ],
+     "dzielnice": [
+      "Śródmieście"
+     ],
+     "komornicy": 13
+    }
+   ],
+   "okregowe": [
+    {
+     "id": 2614,
+     "nazwa": "Sąd Okręgowy w Krakowie",
+     "adres": "Przy Rondzie 7, 31-547 Kraków",
+     "telefon": "+48 12 619 50 86",
+     "www": "https://krakow.so.gov.pl",
+     "nadrzedny": 2600,
+     "wydzialy": [
+      {
+       "numer": "I",
+       "nazwa": "Wydział Cywilny"
+      },
+      {
+       "numer": "X",
+       "nazwa": "Wydział Wizytacyjny"
+      },
+      {
+       "numer": "XI",
+       "nazwa": "Wydział Cywilny Rodzinny"
+      },
+      {
+       "numer": "XII",
+       "nazwa": "Wydział Gospodarczy Odwolawczy"
+      },
+      {
+       "numer": "II",
+       "nazwa": "Wydział Cywilny Odwoławczy"
+      },
+      {
+       "numer": "III",
+       "nazwa": "Wydział Karny"
+      },
+      {
+       "numer": "IV",
+       "nazwa": "Wydział Karny Odwoławczy"
+      },
+      {
+       "numer": "V",
+       "nazwa": "Wydział Penitencjarny"
+      },
+      {
+       "numer": "VI",
+       "nazwa": "Wydział Karny"
+      },
+      {
+       "numer": "VII",
+       "nazwa": "Wydział Pracy i Ubezpieczeń Społecznych"
+      },
+      {
+       "numer": "IX",
+       "nazwa": "Wydział Gospodarczy"
+      }
+     ]
+    }
+   ],
+   "apelacyjny": {
+    "id": 2600,
+    "nazwa": "Sąd Apelacyjny w Krakowie",
+    "adres": "Przy Rondzie 3, 31-547 Kraków",
+    "telefon": "+48 12 417 54 00",
+    "www": "https://krakow.sa.gov.pl",
+    "nadrzedny": null,
+    "wydzialy": [
+     {
+      "numer": "I",
+      "nazwa": "Wydział Cywilny"
+     },
+     {
+      "numer": "II",
+      "nazwa": "Wydział Karny"
+     },
+     {
+      "numer": "III",
+      "nazwa": "Wydział Pracy i Ubezpieczeń Społecznych"
+     }
+    ]
+   }
+  },
+  "wroclaw": {
+   "rejonowe": [
+    {
+     "id": 2852,
+     "nazwa": "Sąd Rejonowy dla Wrocławia-Fabrycznej we Wrocławiu",
+     "adres": "Świebodzka 5, 50-046 Wrocław",
+     "telefon": "+48 71 748 90 00",
+     "www": "https://wroclaw-fabryczna.sr.gov.pl",
+     "nadrzedny": 2848,
+     "wydzialy": [
+      {
+       "numer": "I",
+       "nazwa": "Wydział Cywilny"
+      },
+      {
+       "numer": "XI",
+       "nazwa": "Wydział Cywilny"
+      },
+      {
+       "numer": "XII",
+       "nazwa": "Wydział Karny"
+      },
+      {
+       "numer": "XIV",
+       "nazwa": "Wydział Cywilny"
+      },
+      {
+       "numer": "XV",
+       "nazwa": "Wydział Gospodarczy"
+      },
+      {
+       "numer": "III",
+       "nazwa": "Wydział Rodzinny i Nieletnich"
+      },
+      {
+       "numer": "IV",
+       "nazwa": "Wydział Gospodarczy"
+      },
+      {
+       "numer": "V",
+       "nazwa": "Wydział Gospodarczy"
+      },
+      {
+       "numer": "VI",
+       "nazwa": "Wydział Gospodarczy Krajowego Rejestru Sądowego"
+      },
+      {
+       "numer": "VIII",
+       "nazwa": "Wydział Gospodarczy Dla spraw upadłościowych i Restrukturyzacyjnych"
+      },
+      {
+       "numer": "IX",
+       "nazwa": "Wydział Gospodarczy Krajowego Rejestru Sądowego"
+      }
+     ],
+     "dzielnice": [
+      "Fabryczna",
+      "Psie Pole"
+     ],
+     "komornicy": 33
+    },
+    {
+     "id": 2853,
+     "nazwa": "Sąd Rejonowy dla Wrocławia-Krzyków we Wrocławiu",
+     "adres": "Podwale 30 (I,II Wydział Cywilny, V, VII Wydział Karny); Joannitów 14 (III Wydział Rodzinny i Nieletnich, VI Wydział Cywilny); Komandorska 16 (IV Wydział Ksiąg Wieczystych). 30, 50-040 Wrocław",
+     "telefon": "+48 71 749 63 00",
+     "www": "https://wroclaw-krzyki.sr.gov.pl",
+     "nadrzedny": 2848,
+     "wydzialy": [
+      {
+       "numer": "I",
+       "nazwa": "Wydział Cywilny"
+      },
+      {
+       "numer": "II",
+       "nazwa": "Wydział Karny"
+      },
+      {
+       "numer": "III",
+       "nazwa": "Wydział Rodzinny i Nieletnich"
+      },
+      {
+       "numer": "IV",
+       "nazwa": "Wydział Ksiąg Wieczystych"
+      },
+      {
+       "numer": "V",
+       "nazwa": "Wydział Karny"
+      },
+      {
+       "numer": "VI",
+       "nazwa": "Wydział Cywilny"
+      },
+      {
+       "numer": "VII",
+       "nazwa": "Wydział Karny"
+      }
+     ],
+     "dzielnice": [
+      "Krzyki"
+     ],
+     "komornicy": 35
+    },
+    {
+     "id": 2854,
+     "nazwa": "Sąd Rejonowy dla Wrocławia-Śródmieścia we Wrocławiu",
+     "adres": "Podwale 30, 50-040 Wrocław",
+     "telefon": "+48 71 748 10 00",
+     "www": "https://wroclaw-srodmiescie.sr.gov.pl",
+     "nadrzedny": 2848,
+     "wydzialy": [
+      {
+       "numer": "X",
+       "nazwa": "Wydział Pracy"
+      },
+      {
+       "numer": "III",
+       "nazwa": "Wydział Rodzinny i Nieletnich"
+      },
+      {
+       "numer": "VI",
+       "nazwa": "Wydział Karny"
+      },
+      {
+       "numer": "VII",
+       "nazwa": "Wydział Ubezpieczeń Społecznych"
+      },
+      {
+       "numer": "VIII",
+       "nazwa": "Wydział Cywilny"
+      }
+     ],
+     "dzielnice": [
+      "Stare Miasto"
+     ],
+     "komornicy": 23
+    }
+   ],
+   "okregowe": [
+    {
+     "id": 2848,
+     "nazwa": "Sąd Okręgowy we Wrocławiu",
+     "adres": "Sądowa 1 - główna siedziba, Szybka 6-10 (V Penitencjarny i Nadzoru nad Wykonywaniem Orzeczeń Karnych, VIII Pracy i Ubezpieczeń Społecznych) 1, 50-046 Wrocław",
+     "telefon": "+48 71 748 20 00",
+     "www": "https://wroclaw.so.gov.pl",
+     "nadrzedny": 2818,
+     "wydzialy": [
+      {
+       "numer": "I",
+       "nazwa": "Wydział Cywilny"
+      },
+      {
+       "numer": "X",
+       "nazwa": "Wydział Gospodarczy"
+      },
+      {
+       "numer": "XI",
+       "nazwa": "Wydział Cywilny"
+      },
+      {
+       "numer": "XII",
+       "nazwa": "Wydział Pracy"
+      },
+      {
+       "numer": "XIII",
+       "nazwa": "Wydział Cywilny Rodzinny"
+      },
+      {
+       "numer": "II",
+       "nazwa": "Wydział Cywilny Odwoławczy"
+      },
+      {
+       "numer": "III",
+       "nazwa": "Wydział Karny"
+      },
+      {
+       "numer": "IV",
+       "nazwa": "Wydział Karny Odwoławczy"
+      },
+      {
+       "numer": "V",
+       "nazwa": "Wydział Penitencjarny i Nadzoru nad Wykonywaniem Orzeczeń Karnych"
+      },
+      {
+       "numer": "VI",
+       "nazwa": "Wydział Wizytacyjny"
+      },
+      {
+       "numer": "VII",
+       "nazwa": "Wydział Pracy"
+      },
+      {
+       "numer": "VIII",
+       "nazwa": "Wydział Pracy i Ubezpieczeń Społecznych"
+      },
+      {
+       "numer": "IX",
+       "nazwa": "Wydział Pracy i Ubezpieczeń Społecznych"
+      }
+     ]
+    }
+   ],
+   "apelacyjny": {
+    "id": 2818,
+    "nazwa": "Sąd Apelacyjny we Wrocławiu",
+    "adres": "Tadeusza Zielińskiego 1, 53-531 Wrocław",
+    "telefon": "+48 71 748 97 99",
+    "www": "https://www.wroclaw.sa.gov.pl",
+    "nadrzedny": null,
+    "wydzialy": [
+     {
+      "numer": "I",
+      "nazwa": "Wydział Cywilny"
+     },
+     {
+      "numer": "II",
+      "nazwa": "Wydział Karny"
+     },
+     {
+      "numer": "III",
+      "nazwa": "Wydział Pracy i Ubezpieczeń Społecznych"
+     },
+     {
+      "numer": "V",
+      "nazwa": "Wydział Cywilny"
+     }
+    ]
+   }
+  },
+  "poznan": {
+   "rejonowe": [
+    {
+     "id": 2729,
+     "nazwa": "Sąd Rejonowy Poznań-Grunwald i Jeżyce w Poznaniu",
+     "adres": "Kamiennogórska 26, 60-179 Poznań",
+     "telefon": "+48 61 628 97 00",
+     "www": "https://www.poznan-grunwald.sr.gov.pl",
+     "nadrzedny": 2719,
+     "wydzialy": [
+      {
+       "numer": "I",
+       "nazwa": "Wydział Cywilny"
+      },
+      {
+       "numer": "II",
+       "nazwa": "Wydział Cywilny"
+      },
+      {
+       "numer": "III",
+       "nazwa": "Wydział Karny"
+      },
+      {
+       "numer": "IV",
+       "nazwa": "Wydział Rodzinny i Nieletnich"
+      },
+      {
+       "numer": "V",
+       "nazwa": "Wydział Pracy i Ubezpieczeń Społecznych"
+      },
+      {
+       "numer": "VI",
+       "nazwa": "Wydział Pracy i Ubezpieczeń Społecznych"
+      },
+      {
+       "numer": "VIII",
+       "nazwa": "Wydział Karny"
+      },
+      {
+       "numer": "IX",
+       "nazwa": "Wydział Cywilny"
+      }
+     ],
+     "dzielnice": [
+      "Grunwald",
+      "Jeżyce"
+     ],
+     "komornicy": 25
+    },
+    {
+     "id": 2730,
+     "nazwa": "Sąd Rejonowy Poznań-Nowe Miasto i Wilda w Poznaniu",
+     "adres": "Al. Marcinkowskiego 32 (sprawy cywilne, karne oraz rodzinne i nieletnich); Chlebowa 4/8 (sprawy gospodarcze rejestru zastawów oraz krajowego rejestru sądowego) 32, 61-745 Poznań",
+     "telefon": "+48 61 640 90 00",
+     "www": "https://poznan-nowemiasto.sr.gov.pl",
+     "nadrzedny": 2719,
+     "wydzialy": [
+      {
+       "numer": "I",
+       "nazwa": "Wydział Cywilny"
+      },
+      {
+       "numer": "II",
+       "nazwa": "Wydział Cywilny"
+      },
+      {
+       "numer": "III",
+       "nazwa": "Wydział Karny"
+      },
+      {
+       "numer": "IV",
+       "nazwa": "Wydział Rodzinny i Nieletnich"
+      },
+      {
+       "numer": "V",
+       "nazwa": "Wydział Cywilny"
+      },
+      {
+       "numer": "VI",
+       "nazwa": "Wydział Karny"
+      },
+      {
+       "numer": "VII",
+       "nazwa": "Wydział Gospodarczy Rejestru Zastawów"
+      },
+      {
+       "numer": "VIII",
+       "nazwa": "Wydział Gospodarczy Krajowego Rejestru Sądowego"
+      },
+      {
+       "numer": "IX",
+       "nazwa": "Wydział Gospodarczy Krajowego Rejestru Sądowego"
+      }
+     ],
+     "dzielnice": [
+      "Nowe Miasto"
+     ],
+     "komornicy": 32
+    },
+    {
+     "id": 2731,
+     "nazwa": "Sąd Rejonowy Poznań-Stare Miasto w Poznaniu",
+     "adres": "Młyńska 1a, 61-729 Poznań",
+     "telefon": "+48 61 666 08 50",
+     "www": "https://poznan-staremiasto.sr.gov.pl",
+     "nadrzedny": 2719,
+     "wydzialy": [
+      {
+       "numer": "I",
+       "nazwa": "Wydział Cywilny"
+      },
+      {
+       "numer": "X",
+       "nazwa": "Wydział Gospodarczy"
+      },
+      {
+       "numer": "XI",
+       "nazwa": "Wydział Gospodarczy do spraw upadłościowych i restrukturyzacyjnych"
+      },
+      {
+       "numer": "XII",
+       "nazwa": "Wydział Gospodarczy"
+      },
+      {
+       "numer": "II",
+       "nazwa": "Wydział Cywilny"
+      },
+      {
+       "numer": "III",
+       "nazwa": "Wydział Karny"
+      },
+      {
+       "numer": "IV",
+       "nazwa": "Wydział Rodzinny i Nieletnich"
+      },
+      {
+       "numer": "V",
+       "nazwa": "Wydział Ksiąg Wieczystych"
+      },
+      {
+       "numer": "VI",
+       "nazwa": "Wydział Ksiąg Wieczystych"
+      },
+      {
+       "numer": "VII",
+       "nazwa": "Wydział Cywilny"
+      },
+      {
+       "numer": "VIII",
+       "nazwa": "Wydział Karny"
+      },
+      {
+       "numer": "IX",
+       "nazwa": "Wydział Gospodarczy"
+      }
+     ],
+     "dzielnice": [
+      "Stare Miasto"
+     ],
+     "komornicy": 20
+    }
+   ],
+   "okregowe": [
+    {
+     "id": 2719,
+     "nazwa": "Sąd Okręgowy w Poznaniu",
+     "adres": "Stanisława Hejmowskiego 2, 61-736 Poznań",
+     "telefon": "+48 61 628 30 00",
+     "www": "https://www.poznan.so.gov.pl",
+     "nadrzedny": 2713,
+     "wydzialy": [
+      {
+       "numer": "I",
+       "nazwa": "Wydział Cywilny"
+      },
+      {
+       "numer": "X",
+       "nazwa": "Wydział Gospodarczy odwoławczy"
+      },
+      {
+       "numer": "XI",
+       "nazwa": "Wydział Wizytacyjny"
+      },
+      {
+       "numer": "XII",
+       "nazwa": "Wydział Cywilny"
+      },
+      {
+       "numer": "XV",
+       "nazwa": "Wydział Cywilny Odwoławczy"
+      },
+      {
+       "numer": "XVI",
+       "nazwa": "Wydział Karny"
+      },
+      {
+       "numer": "XVII",
+       "nazwa": "Wydział Karny Odwoławczy"
+      },
+      {
+       "numer": "XVIII",
+       "nazwa": "Wydział Cywilny"
+      },
+      {
+       "numer": "XIX",
+       "nazwa": "Wydział Własności Intelektualnej"
+      },
+      {
+       "numer": "II",
+       "nazwa": "Wydział Cywilny Odwoławczy"
+      },
+      {
+       "numer": "III",
+       "nazwa": "Wydział Karny"
+      },
+      {
+       "numer": "IV",
+       "nazwa": "Wydział Karny Odwoławczy"
+      },
+      {
+       "numer": "V",
+       "nazwa": "Wydział Penitencjarny i Nadzoru nad Wykonywaniem Orzeczeń Karnych"
+      },
+      {
+       "numer": "VII",
+       "nazwa": "Wydział Pracy i Ubezpieczeń Społecznych"
+      },
+      {
+       "numer": "VIII",
+       "nazwa": "Wydział Pracy i Ubezpieczeń Społecznych"
+      },
+      {
+       "numer": "IX",
+       "nazwa": "Wydział Gospodarczy"
+      }
+     ]
+    }
+   ],
+   "apelacyjny": {
+    "id": 2713,
+    "nazwa": "Sąd Apelacyjny w Poznaniu",
+    "adres": "Stanisława Hejmowskiego 3, 61-736 Poznań",
+    "telefon": "+48 61 860 92 00",
+    "www": "https://poznan.sa.gov.pl/",
+    "nadrzedny": null,
+    "wydzialy": [
+     {
+      "numer": "I",
+      "nazwa": "Wydział Cywilny"
+     },
+     {
+      "numer": "II",
+      "nazwa": "Wydział Karny"
+     },
+     {
+      "numer": "III",
+      "nazwa": "Wydział Pracy i Ubezpieczeń Społecznych"
+     }
+    ]
+   }
+  },
+  "gdansk": {
+   "rejonowe": [
+    {
+     "id": 2532,
+     "nazwa": "Sąd Rejonowy Gdańsk-Południe w Gdańsku",
+     "adres": "3 Maja 9a, 80-802 Gdańsk",
+     "telefon": "+48 58 324 25 50",
+     "www": "https://www.gdansk-poludnie.sr.gov.pl",
+     "nadrzedny": 2531,
+     "wydzialy": [
+      {
+       "numer": "I",
+       "nazwa": "Wydział Cywilny"
+      },
+      {
+       "numer": "X",
+       "nazwa": "Wydział Karny"
+      },
+      {
+       "numer": "XI",
+       "nazwa": "Wydział Wykonawczy"
+      },
+      {
+       "numer": "XII",
+       "nazwa": "Wydział Cywilny"
+      },
+      {
+       "numer": "II",
+       "nazwa": "Wydział Karny"
+      },
+      {
+       "numer": "IV",
+       "nazwa": "Wydział Rodzinny i Nieletnich"
+      },
+      {
+       "numer": "V",
+       "nazwa": "Wydział Rodzinny i Nieletnich"
+      },
+      {
+       "numer": "VI",
+       "nazwa": "Wydział Pracy i Ubezpieczeń Społecznych"
+      },
+      {
+       "numer": "VIII",
+       "nazwa": "Wydział Karny"
+      },
+      {
+       "numer": "IX",
+       "nazwa": "Wydział Cywilny"
+      }
+     ],
+     "dzielnice": [],
+     "komornicy": 24
+    },
+    {
+     "id": 2533,
+     "nazwa": "Sąd Rejonowy Gdańsk-Północ w Gdańsku",
+     "adres": "Piekarnicza 10, 80-126 Gdańsk",
+     "telefon": "+48 58 321 37 00",
+     "www": "https://www.gdansk-polnoc.sr.gov.pl",
+     "nadrzedny": 2531,
+     "wydzialy": [
+      {
+       "numer": "I",
+       "nazwa": "Wydział Cywilny"
+      },
+      {
+       "numer": "XI",
+       "nazwa": "Wydział Karny"
+      },
+      {
+       "numer": "XII",
+       "nazwa": "Wydział Wykonawczy"
+      },
+      {
+       "numer": "XIII",
+       "nazwa": "Wydział Cywilny"
+      },
+      {
+       "numer": "XIV",
+       "nazwa": "Wydział Cywilny"
+      },
+      {
+       "numer": "II",
+       "nazwa": "Wydział Karny"
+      },
+      {
+       "numer": "III",
+       "nazwa": "Wydział Ksiąg Wieczystych"
+      },
+      {
+       "numer": "IV",
+       "nazwa": "Wydział Gospodarczy"
+      },
+      {
+       "numer": "V",
+       "nazwa": "Wydział Gospodarczy"
+      },
+      {
+       "numer": "VI",
+       "nazwa": "Wydział Gospodarczy"
+      },
+      {
+       "numer": "VII",
+       "nazwa": "Wydział Gospodarczy Krajowego Rejestru Sądowego"
+      },
+      {
+       "numer": "VIII",
+       "nazwa": "Wydział Gospodarczy Krajowego Rejestru Sądowego"
+      },
+      {
+       "numer": "IX",
+       "nazwa": "Wydział Gospodarczy Rejestru Zastawów"
+      }
+     ],
+     "dzielnice": [],
+     "komornicy": 20
+    }
+   ],
+   "okregowe": [
+    {
+     "id": 2531,
+     "nazwa": "Sąd Okręgowy w Gdańsku",
+     "adres": "Nowe Ogrody 30/34, 3 Maja 9A, Jana z Kolna 11, 80-803 Gdańsk",
+     "telefon": "+48 58 321 32 68",
+     "www": "https://gdansk.so.gov.pl",
+     "nadrzedny": 2514,
+     "wydzialy": [
+      {
+       "numer": "I",
+       "nazwa": "Wydział Cywilny"
+      },
+      {
+       "numer": "X",
+       "nazwa": "Wydział Wizytacyjny"
+      },
+      {
+       "numer": "XI",
+       "nazwa": "Wydział Wykonawczy"
+      },
+      {
+       "numer": "XII",
+       "nazwa": "Wydział Gospodarczy odwoławczy"
+      },
+      {
+       "numer": "XIII",
+       "nazwa": "Wydział Karny Odwoławczy"
+      },
+      {
+       "numer": "XIV",
+       "nazwa": "Wydział Karny"
+      },
+      {
+       "numer": "XV",
+       "nazwa": "Wydział Cywilny"
+      },
+      {
+       "numer": "XVI",
+       "nazwa": "Wydział Cywilny Odwoławczy"
+      },
+      {
+       "numer": "XVII",
+       "nazwa": "Wydział Własności Intelektualnej"
+      },
+      {
+       "numer": "II",
+       "nazwa": "Wydział Cywilny Rodzinny"
+      },
+      {
+       "numer": "III",
+       "nazwa": "Wydział Cywilny Odwoławczy"
+      },
+      {
+       "numer": "IV",
+       "nazwa": "Wydział Karny"
+      },
+      {
+       "numer": "V",
+       "nazwa": "Wydział Karny Odwoławczy"
+      },
+      {
+       "numer": "VI",
+       "nazwa": "Wydział Penitencjarny i Nadzoru nad Wykonywaniem Orzeczeń Karnych"
+      },
+      {
+       "numer": "VII",
+       "nazwa": "Wydział Pracy i Ubezpieczeń Społecznych"
+      },
+      {
+       "numer": "VIII",
+       "nazwa": "Wydział Pracy i Ubezpieczeń Społecznych"
+      },
+      {
+       "numer": "IX",
+       "nazwa": "Wydział Gospodarczy"
+      }
+     ]
+    }
+   ],
+   "apelacyjny": {
+    "id": 2514,
+    "nazwa": "Sąd Apelacyjny w Gdańsku",
+    "adres": "ul. Nowe Ogrody 28/29; ul. Jana z Kolna 11 (III Wydział Pracy i Ubezpieczeń Społecznych) 28/29, 80-803 Gdańsk",
+    "telefon": "+48 58 323 85 41",
+    "www": "https://gdansk.sa.gov.pl",
+    "nadrzedny": null,
+    "wydzialy": [
+     {
+      "numer": "I",
+      "nazwa": "Wydział Cywilny"
+     },
+     {
+      "numer": "II",
+      "nazwa": "Wydział Karny"
+     },
+     {
+      "numer": "III",
+      "nazwa": "Wydział Pracy i Ubezpieczeń Społecznych"
+     },
+     {
+      "numer": "V",
+      "nazwa": "Wydział Cywilny"
+     }
+    ]
+   }
+  },
+  "lodz": {
+   "rejonowe": [
+    {
+     "id": 2689,
+     "nazwa": "Sąd Rejonowy dla Łodzi-Śródmieścia w Łodzi",
+     "adres": "Al. Kościuszki 107/109 (BOI dla wydziałów: I, II, IV, V, VI,VII, VIII); Kopcińskiego 56 (BOI dla wydziałów: III, X, XII, XIII, XVIII); Pomorska 37 (BOI dla wydziałów: XIV, XV, XX), Wojska Polskiego 180 (XVI Wydział Ksiąg Wieczystych, XX Wydział KRS) 107/109, 90-928 Łódź",
+     "telefon": "+48 42 201 20 00",
+     "www": "https://www.lodz.sr.gov.pl",
+     "nadrzedny": 2682,
+     "wydzialy": [
+      {
+       "numer": "I",
+       "nazwa": "Wydział Cywilny"
+      },
+      {
+       "numer": "X",
+       "nazwa": "Wydział Pracy i Ubezpieczeń Społecznych"
+      },
+      {
+       "numer": "XII",
+       "nazwa": "Wydział Gospodarczy"
+      },
+      {
+       "numer": "XIII",
+       "nazwa": "Wydział Gospodarczy"
+      },
+      {
+       "numer": "XIV",
+       "nazwa": "Wydział Gospodarczy Ds upadłościowych i Restrukturyzacyjnych"
+      },
+      {
+       "numer": "XV",
+       "nazwa": "Wydział Gospodarczy Rejestru Zastawów"
+      },
+      {
+       "numer": "XVI",
+       "nazwa": "Wydział Ksiąg Wieczystych"
+      },
+      {
+       "numer": "XVII",
+       "nazwa": "Wydział Karny"
+      },
+      {
+       "numer": "XVIII",
+       "nazwa": "Wydział Cywilny"
+      },
+      {
+       "numer": "II",
+       "nazwa": "Wydział Cywilny"
+      },
+      {
+       "numer": "XX",
+       "nazwa": "Wydział Gospodarczy Krajowego Rejestru Sądowego"
+      },
+      {
+       "numer": "III",
+       "nazwa": "Wydział Cywilny"
+      },
+      {
+       "numer": "IV",
+       "nazwa": "Wydział Karny"
+      },
+      {
+       "numer": "V",
+       "nazwa": "Wydział Karny"
+      },
+      {
+       "numer": "VI",
+       "nazwa": "Wydział Karny"
+      },
+      {
+       "numer": "VII",
+       "nazwa": "Wydział Rodzinny i Nieletnich"
+      },
+      {
+       "numer": "VIII",
+       "nazwa": "Wydział Rodzinny i Nieletnich"
+      }
+     ],
+     "dzielnice": [
+      "Bałuty",
+      "Polesie",
+      "Śródmieście"
+     ],
+     "komornicy": 34
+    },
+    {
+     "id": 2691,
+     "nazwa": "Sąd Rejonowy dla Łodzi-Widzewa w Łodzi",
+     "adres": "Al. Piłsudskiego 143 (BOI dla wydziału III, IV, VIII); Kopcińskiego 56 (BOI dla wydziału I, II, V). 143, 92-332 Łódź",
+     "telefon": "+48 42 677 47 47",
+     "www": "https://widzew.sr.gov.pl",
+     "nadrzedny": 2682,
+     "wydzialy": [
+      {
+       "numer": "I",
+       "nazwa": "Wydział Cywilny"
+      },
+      {
+       "numer": "II",
+       "nazwa": "Wydział Cywilny"
+      },
+      {
+       "numer": "III",
+       "nazwa": "Wydział Karny"
+      },
+      {
+       "numer": "IV",
+       "nazwa": "Wydział Karny"
+      },
+      {
+       "numer": "V",
+       "nazwa": "Wydział Rodzinny i Nieletnich"
+      },
+      {
+       "numer": "VI",
+       "nazwa": "Wydział Rodzinny i Nieletnich"
+      },
+      {
+       "numer": "VII",
+       "nazwa": "Wydział Karny"
+      },
+      {
+       "numer": "VIII",
+       "nazwa": "Wydział Cywilny"
+      }
+     ],
+     "dzielnice": [
+      "Górna",
+      "Widzew"
+     ],
+     "komornicy": 29
+    }
+   ],
+   "okregowe": [
+    {
+     "id": 2682,
+     "nazwa": "Sąd Okręgowy w Łodzi",
+     "adres": "Pl. Dąbrowskiego 5, 90-921 Łódź",
+     "telefon": "+48 42 685 04 00",
+     "www": "https://www.lodz.so.gov.pl",
+     "nadrzedny": 2673,
+     "wydzialy": [
+      {
+       "numer": "",
+       "nazwa": "Wydział Wizytacyjny"
+      }
+     ]
+    }
+   ],
+   "apelacyjny": {
+    "id": 2673,
+    "nazwa": "Sąd Apelacyjny w Łodzi",
+    "adres": "T. Kościuszki 65, 90-514 Łódź",
+    "telefon": "+48 42 685 06 96",
+    "www": "https://www.lodz.sa.gov.pl",
+    "nadrzedny": null,
+    "wydzialy": [
+     {
+      "numer": "I",
+      "nazwa": "Wydział Cywilny"
+     },
+     {
+      "numer": "II",
+      "nazwa": "Wydział Karny"
+     },
+     {
+      "numer": "III",
+      "nazwa": "Wydział Pracy i Ubezpieczeń Społecznych"
+     }
+    ]
+   }
+  },
+  "katowice": {
+   "rejonowe": [
+    {
+     "id": 2586,
+     "nazwa": "Sąd Rejonowy Katowice-Wschód w Katowicach",
+     "adres": "Lompy 14, 40-040 Katowice",
+     "telefon": "+48 32 604 79 87",
+     "www": "https://katowice-wschod.sr.gov.pl",
+     "nadrzedny": 2583,
+     "wydzialy": [
+      {
+       "numer": "I",
+       "nazwa": "Wydział Cywilny"
+      },
+      {
+       "numer": "X",
+       "nazwa": "Wydział Gospodarczy"
+      },
+      {
+       "numer": "XI",
+       "nazwa": "Wydział Ksiąg Wieczystych"
+      },
+      {
+       "numer": "XII",
+       "nazwa": "Wydział Wykonywania orzeczeń"
+      },
+      {
+       "numer": "II",
+       "nazwa": "Wydział Cywilny"
+      },
+      {
+       "numer": "III",
+       "nazwa": "Wydział Karny"
+      },
+      {
+       "numer": "IV",
+       "nazwa": "Wydział Karny"
+      },
+      {
+       "numer": "VI",
+       "nazwa": "Wydział Gospodarczy"
+      },
+      {
+       "numer": "VII",
+       "nazwa": "Wydział Gospodarczy"
+      },
+      {
+       "numer": "VIII",
+       "nazwa": "Wydział Gospodarczy Krajowego Rejestru Sądowego"
+      }
+     ],
+     "dzielnice": [],
+     "komornicy": 22
+    },
+    {
+     "id": 2587,
+     "nazwa": "Sąd Rejonowy Katowice-Zachód w Katowicach",
+     "adres": "Wolności 10, 40-078 Katowice",
+     "telefon": "+48 32 604 77 31",
+     "www": "https://katowice-zachod.sr.gov.pl",
+     "nadrzedny": 2583,
+     "wydzialy": [
+      {
+       "numer": "I",
+       "nazwa": "Wydział Cywilny"
+      },
+      {
+       "numer": "X",
+       "nazwa": "Wydział Wykonywania orzeczeń"
+      },
+      {
+       "numer": "II",
+       "nazwa": "Wydział Cywilny"
+      },
+      {
+       "numer": "III",
+       "nazwa": "Wydział Karny"
+      },
+      {
+       "numer": "IV",
+       "nazwa": "Wydział Rodzinny i Nieletnich"
+      },
+      {
+       "numer": "V",
+       "nazwa": "Wydział Rodzinny i Nieletnich"
+      },
+      {
+       "numer": "VII",
+       "nazwa": "Wydział Pracy i Ubezpieczeń Społecznych"
+      },
+      {
+       "numer": "VIII",
+       "nazwa": "Wydział Karny"
+      }
+     ],
+     "dzielnice": [],
+     "komornicy": 16
+    }
+   ],
+   "okregowe": [
+    {
+     "id": 2583,
+     "nazwa": "Sąd Okręgowy w Katowicach",
+     "adres": "Francuska 38, 40-028 Katowice",
+     "telefon": "+48 32 607 06 60",
+     "www": "https://www.katowice.so.gov.pl",
+     "nadrzedny": 2563,
+     "wydzialy": [
+      {
+       "numer": "I",
+       "nazwa": "Wydział Cywilny"
+      },
+      {
+       "numer": "X",
+       "nazwa": "Wydział Ubezpieczeń Społecznych"
+      },
+      {
+       "numer": "XI",
+       "nazwa": "Wydział Ubezpieczeń Społecznych"
+      },
+      {
+       "numer": "XIII",
+       "nazwa": "Wydział Gospodarczy"
+      },
+      {
+       "numer": "XIV",
+       "nazwa": "Wydział Gospodarczy"
+      },
+      {
+       "numer": "XV",
+       "nazwa": "Wydział Wizytacyjny"
+      },
+      {
+       "numer": "XVI",
+       "nazwa": "Wydział Karny"
+      },
+      {
+       "numer": "XVII",
+       "nazwa": "Wydział Cywilny Rodzinny"
+      },
+      {
+       "numer": "XVIII",
+       "nazwa": "Wydział Cywilny Rodzinny"
+      },
+      {
+       "numer": "XIX",
+       "nazwa": "Wydział Gospodarczy Odwolawczy"
+      },
+      {
+       "numer": "II",
+       "nazwa": "Wydział Cywilny"
+      },
+      {
+       "numer": "XXI",
+       "nazwa": "Wydział Karny"
+      },
+      {
+       "numer": "XXII",
+       "nazwa": "Wydział Wykonawczy"
+      },
+      {
+       "numer": "XXIII",
+       "nazwa": "Wydział Karny Odwoławczy"
+      },
+      {
+       "numer": "XXIV",
+       "nazwa": "Wydział Własności Intelektualnej"
+      },
+      {
+       "numer": "III",
+       "nazwa": "Wydział Cywilny Odwoławczy"
+      },
+      {
+       "numer": "IV",
+       "nazwa": "Wydział Cywilny Odwoławczy"
+      },
+      {
+       "numer": "V",
+       "nazwa": "Wydział Karny"
+      },
+      {
+       "numer": "VI",
+       "nazwa": "Wydział Karny Odwoławczy"
+      },
+      {
+       "numer": "VII",
+       "nazwa": "Wydział Karny Odwoławczy"
+      },
+      {
+       "numer": "VIII",
+       "nazwa": "Wydział Penitencjarny i Nadzoru nad Wykonywaniem Orzeczeń Karnych"
+      }
+     ]
+    }
+   ],
+   "apelacyjny": {
+    "id": 2563,
+    "nazwa": "Sąd Apelacyjny w Katowicach",
+    "adres": "Al. Korfantego 117/119, 40-156 Katowice",
+    "telefon": "+48 32 200 45 00",
+    "www": "https://katowice.sa.gov.pl",
+    "nadrzedny": null,
+    "wydzialy": [
+     {
+      "numer": "I",
+      "nazwa": "Wydział Cywilny"
+     },
+     {
+      "numer": "II",
+      "nazwa": "Wydział Karny"
+     },
+     {
+      "numer": "III",
+      "nazwa": "Wydział Pracy i Ubezpieczeń Społecznych"
+     },
+     {
+      "numer": "V",
+      "nazwa": "Wydział Cywilny"
+     }
+    ]
+   }
+  },
+  "szczecin": {
+   "rejonowe": [
+    {
+     "id": 2777,
+     "nazwa": "Sąd Rejonowy Szczecin-Prawobrzeże i Zachód w Szczecinie",
+     "adres": "Pl. Żołnierza Polskiego 16, Korczaka 16 (wydziały zamiejscowe) 16, 70-551 Szczecin, Police",
+     "telefon": "+48 91 460 35 00",
+     "www": "https://szczecin-pz.sr.gov.pl/",
+     "nadrzedny": 2775,
+     "wydzialy": [
+      {
+       "numer": "I",
+       "nazwa": "Wydział Cywilny"
+      },
+      {
+       "numer": "IV",
+       "nazwa": "Wydział Karny"
+      },
+      {
+       "numer": "V",
+       "nazwa": "Wydział Pracy"
+      },
+      {
+       "numer": "VI",
+       "nazwa": "Wydział Gospodarczy"
+      },
+      {
+       "numer": "VIII",
+       "nazwa": "Wydział Rodzinny i Nieletnich"
+      }
+     ],
+     "dzielnice": [],
+     "komornicy": 30
+    },
+    {
+     "id": 2778,
+     "nazwa": "Sąd Rejonowy Szczecin-Centrum w Szczecinie",
+     "adres": "Kaszubska 42, 70-227 Szczecin",
+     "telefon": "+48 91 485 55 15",
+     "www": "https://szczecin-centrum.sr.gov.pl",
+     "nadrzedny": 2775,
+     "wydzialy": [
+      {
+       "numer": "I",
+       "nazwa": "Wydział Cywilny"
+      },
+      {
+       "numer": "X",
+       "nazwa": "Wydział Gospodarczy"
+      },
+      {
+       "numer": "XI",
+       "nazwa": "Wydział Gospodarczy"
+      },
+      {
+       "numer": "XII",
+       "nazwa": "Wydział Gospodarczy"
+      },
+      {
+       "numer": "XIII",
+       "nazwa": "Wydział Gospodarczy Krajowego Rejestru Sądowego"
+      },
+      {
+       "numer": "XIV",
+       "nazwa": "Wydział Gospodarczy Rejestru Zastawów"
+      },
+      {
+       "numer": "III",
+       "nazwa": "Wydział Cywilny"
+      },
+      {
+       "numer": "IV",
+       "nazwa": "Wydział Karny"
+      },
+      {
+       "numer": "V",
+       "nazwa": "Wydział Karny"
+      },
+      {
+       "numer": "VI",
+       "nazwa": "Wydział Egzekucyjny"
+      },
+      {
+       "numer": "VIII",
+       "nazwa": "Wydział Rodzinny i Nieletnich"
+      },
+      {
+       "numer": "IX",
+       "nazwa": "Wydział Pracy i Ubezpieczeń Społecznych"
+      }
+     ],
+     "dzielnice": [],
+     "komornicy": 14
+    }
+   ],
+   "okregowe": [
+    {
+     "id": 2775,
+     "nazwa": "Sąd Okręgowy w Szczecinie",
+     "adres": "Kaszubska 42 (wydział karny, karny odwoławczy, penitencjarny); Małopolska 17 (wydział pracy i ubezpieczeń, gospodarczy, cywilny rodzinny); Piotra Skargi 19 (wydział cywilny i cywilny odwoławczy). 42, 70-227 Szczecin",
+     "telefon": "+48 91 448 00 02",
+     "www": "https://www.szczecin.so.gov.pl",
+     "nadrzedny": 2774,
+     "wydzialy": [
+      {
+       "numer": "I",
+       "nazwa": "Wydział Cywilny"
+      },
+      {
+       "numer": "X",
+       "nazwa": "Wydział Cywilny Rodzinny"
+      },
+      {
+       "numer": "II",
+       "nazwa": "Wydział Cywilny Odwoławczy"
+      },
+      {
+       "numer": "III",
+       "nazwa": "Wydział Karny"
+      },
+      {
+       "numer": "IV",
+       "nazwa": "Wydział Karny Odwoławczy"
+      },
+      {
+       "numer": "V",
+       "nazwa": "Wydział Penitencjarny i Nadzoru nad Wykonywaniem Orzeczeń Karnych"
+      },
+      {
+       "numer": "VI",
+       "nazwa": "Wydział Ubezpieczeń Społecznych"
+      },
+      {
+       "numer": "VII",
+       "nazwa": "Wydział Pracy i Ubezpieczeń Społecznych"
+      },
+      {
+       "numer": "VIII",
+       "nazwa": "Wydział Gospodarczy"
+      }
+     ]
+    }
+   ],
+   "apelacyjny": {
+    "id": 2774,
+    "nazwa": "Sąd Apelacyjny w Szczecinie",
+    "adres": "Mickiewicza 163, 71-165 Szczecin",
+    "telefon": "+48 91 484 94 87",
+    "www": "https://www.szczecin.sa.gov.pl",
+    "nadrzedny": null,
+    "wydzialy": [
+     {
+      "numer": "I",
+      "nazwa": "Wydział Cywilny"
+     },
+     {
+      "numer": "II",
+      "nazwa": "Wydział Karny"
+     },
+     {
+      "numer": "III",
+      "nazwa": "Wydział Pracy i Ubezpieczeń Społecznych"
+     }
+    ]
+   }
+  },
+  "lublin": {
+   "rejonowe": [
+    {
+     "id": 2644,
+     "nazwa": "Sąd Rejonowy Lublin-Wschód w Lublinie z siedzibą w Świdniku",
+     "adres": "Kardynała Stefana Wyszyńskiego 18, 21-040 Świdnik",
+     "telefon": "+48 81 464 87 22",
+     "www": "https://lublin-wschod.sr.gov.pl",
+     "nadrzedny": 2639,
+     "wydzialy": [
+      {
+       "numer": "I",
+       "nazwa": "Wydział Cywilny"
+      },
+      {
+       "numer": "II",
+       "nazwa": "Wydział Karny"
+      },
+      {
+       "numer": "IV",
+       "nazwa": "Wydział Rodzinnego"
+      },
+      {
+       "numer": "V",
+       "nazwa": "Wydział Ksiąg"
+      },
+      {
+       "numer": "VI",
+       "nazwa": "Wydział Gospodarczego"
+      },
+      {
+       "numer": "VII",
+       "nazwa": "Wydział Gospodarczego Rejestru Zastawów"
+      },
+      {
+       "numer": "VIII",
+       "nazwa": "Wydział Gospodarczego"
+      },
+      {
+       "numer": "IX",
+       "nazwa": "Wydział Gospodarczy"
+      }
+     ],
+     "dzielnice": [],
+     "komornicy": 21
+    },
+    {
+     "id": 2645,
+     "nazwa": "Sąd Rejonowy Lublin-Zachód w Lublinie",
+     "adres": "Krakowskie Przedmieście 76 (główna siedziba sądu, BOI dla VII Wydziału Pracy i Ubezpieczeń Społecznych, IX Wydziału Karnego); Krakowskie Przedmieście 78 (Biuro Podawcze, III Wydział Karny, IV Wydział Karny); Konrada Wallenroda 4d (Biuro Podawcze, BOI dla Wydziałów: I Cywilny, V Rodzinny i Nieletnich, VIII Cywilny,X Ksiąg Wieczystych; Punkt Informacyjny KRK); Boczna Lubomelskiej 13 (VI Wydział Cywilny (e-sąd)) 76, 20-950 Lublin",
+     "telefon": "+48 81 478 16 07",
+     "www": "https://lublin-zachod.sr.gov.pl",
+     "nadrzedny": 2639,
+     "wydzialy": [
+      {
+       "numer": "I",
+       "nazwa": "Wydział Cywilny"
+      },
+      {
+       "numer": "X",
+       "nazwa": "Wydział Ksiąg Wieczystych"
+      },
+      {
+       "numer": "II",
+       "nazwa": "Wydział Cywilny"
+      },
+      {
+       "numer": "III",
+       "nazwa": "Wydział Karny"
+      },
+      {
+       "numer": "IV",
+       "nazwa": "Wydział Karny"
+      },
+      {
+       "numer": "V",
+       "nazwa": "Wydział Rodzinny i Nieletnich"
+      },
+      {
+       "numer": "VII",
+       "nazwa": "Wydział Pracy ubezpieczeń społecznych"
+      },
+      {
+       "numer": "VIII",
+       "nazwa": "Wydział Cywilny"
+      },
+      {
+       "numer": "IX",
+       "nazwa": "Wydział Karny"
+      }
+     ],
+     "dzielnice": [],
+     "komornicy": 30
+    }
+   ],
+   "okregowe": [
+    {
+     "id": 2639,
+     "nazwa": "Sąd Okręgowy w Lublinie",
+     "adres": "Krakowskie Przedmieście 43, 20-076 Lublin",
+     "telefon": "+48 81 460 10 14",
+     "www": "https://lublin.so.gov.pl",
+     "nadrzedny": 2638,
+     "wydzialy": [
+      {
+       "numer": "XII",
+       "nazwa": "Wydział Własności Intelektualnej"
+      },
+      {
+       "numer": "VI",
+       "nazwa": "Wydział Penitencjarny i Nadzoru nad Wykonywaniem Orzeczeń Karnych"
+      },
+      {
+       "numer": "IX",
+       "nazwa": "Wydział Gospodarczy"
+      }
+     ]
+    }
+   ],
+   "apelacyjny": {
+    "id": 2638,
+    "nazwa": "Sąd Apelacyjny w Lublinie",
+    "adres": "Obrońców Pokoju 1, 20-950 Lublin",
+    "telefon": "+48 81 452 33 70",
+    "www": "https://www.lublin.sa.gov.pl",
+    "nadrzedny": null,
+    "wydzialy": [
+     {
+      "numer": "I",
+      "nazwa": "Wydział Cywilny"
+     },
+     {
+      "numer": "II",
+      "nazwa": "Wydział Karny"
+     },
+     {
+      "numer": "III",
+      "nazwa": "Wydział Pracy i Ubezpieczeń Społecznych"
+     }
+    ]
+   }
+  },
+  "bydgoszcz": {
+   "rejonowe": [
+    {
+     "id": 2516,
+     "nazwa": "Sąd Rejonowy w Bydgoszczy",
+     "adres": "Wały Jagiellońskie 4, 85-131 Bydgoszcz",
+     "telefon": "+48 52 587 85 00",
+     "www": "https://bydgoszcz.sr.gov.pl//",
+     "nadrzedny": 2515,
+     "wydzialy": [
+      {
+       "numer": "I",
+       "nazwa": "Wydział Cywilny"
+      },
+      {
+       "numer": "X",
+       "nazwa": "Wydział Ksiąg Wieczystych"
+      },
+      {
+       "numer": "XII",
+       "nazwa": "Wydział Cywilny"
+      },
+      {
+       "numer": "XV",
+       "nazwa": "Wydział Gospodarczego"
+      },
+      {
+       "numer": "II",
+       "nazwa": "Wydział Cywilny"
+      },
+      {
+       "numer": "III",
+       "nazwa": "Wydział Karny"
+      },
+      {
+       "numer": "IV",
+       "nazwa": "Wydział Karny"
+      },
+      {
+       "numer": "V",
+       "nazwa": "Wydział Rodzinny i Nieletnich"
+      },
+      {
+       "numer": "VI",
+       "nazwa": "Wydział Rodzinny i Nieletnich"
+      },
+      {
+       "numer": "VII",
+       "nazwa": "Wydział Pracy i Ubezpieczeń Społecznych"
+      },
+      {
+       "numer": "VIII",
+       "nazwa": "Wydział Gospodarczy"
+      },
+      {
+       "numer": "IX",
+       "nazwa": "Wydział Karny"
+      }
+     ],
+     "dzielnice": [],
+     "komornicy": 41
+    }
+   ],
+   "okregowe": [
+    {
+     "id": 2515,
+     "nazwa": "Sąd Okręgowy w Bydgoszczy",
+     "adres": "Wały Jagiellońskie 2, 85-131 Bydgoszcz",
+     "telefon": "+48 52 325 31 00",
+     "www": "https://www.bydgoszcz.so.gov.pl",
+     "nadrzedny": 2514,
+     "wydzialy": [
+      {
+       "numer": "I",
+       "nazwa": "Wydział Cywilny"
+      },
+      {
+       "numer": "X",
+       "nazwa": "Wydział Cywilny Rodzinny"
+      },
+      {
+       "numer": "II",
+       "nazwa": "Wydział Cywilny Odwoławczy"
+      },
+      {
+       "numer": "III",
+       "nazwa": "Wydział Karny"
+      },
+      {
+       "numer": "IV",
+       "nazwa": "Wydział Karny Odwoławczy"
+      },
+      {
+       "numer": "V",
+       "nazwa": "Wydział Penitencjarny i Nadzoru nad Wykonywaniem Orzeczeń Karnych"
+      },
+      {
+       "numer": "VI",
+       "nazwa": "Wydział Pracy i Ubezpieczeń Społecznych"
+      },
+      {
+       "numer": "VIII",
+       "nazwa": "Wydział Gospodarczy"
+      },
+      {
+       "numer": "IX",
+       "nazwa": "Wydział Wizytacyjny"
+      }
+     ]
+    }
+   ],
+   "apelacyjny": {
+    "id": 2514,
+    "nazwa": "Sąd Apelacyjny w Gdańsku",
+    "adres": "ul. Nowe Ogrody 28/29; ul. Jana z Kolna 11 (III Wydział Pracy i Ubezpieczeń Społecznych) 28/29, 80-803 Gdańsk",
+    "telefon": "+48 58 323 85 41",
+    "www": "https://gdansk.sa.gov.pl",
+    "nadrzedny": null,
+    "wydzialy": [
+     {
+      "numer": "I",
+      "nazwa": "Wydział Cywilny"
+     },
+     {
+      "numer": "II",
+      "nazwa": "Wydział Karny"
+     },
+     {
+      "numer": "III",
+      "nazwa": "Wydział Pracy i Ubezpieczeń Społecznych"
+     },
+     {
+      "numer": "V",
+      "nazwa": "Wydział Cywilny"
+     }
+    ]
+   }
+  },
+  "bialystok": {
+   "rejonowe": [
+    {
+     "id": 2484,
+     "nazwa": "Sąd Rejonowy w Białymstoku",
+     "adres": "Mickiewicza 103, 15-950 Białystok",
+     "telefon": "+48 85 665 65 10",
+     "www": "https://www.bialystok.sr.gov.pl",
+     "nadrzedny": 2483,
+     "wydzialy": [
+      {
+       "numer": "I",
+       "nazwa": "Wydział Cywilny"
+      },
+      {
+       "numer": "XV",
+       "nazwa": "Wydział Karny"
+      },
+      {
+       "numer": "IV",
+       "nazwa": "Wydział Rodzinny i Nieletnich"
+      },
+      {
+       "numer": "VI",
+       "nazwa": "Wydział Pracy"
+      },
+      {
+       "numer": "VIII",
+       "nazwa": "Wydział Gospodarczy"
+      }
+     ],
+     "dzielnice": [],
+     "komornicy": 25
+    }
+   ],
+   "okregowe": [
+    {
+     "id": 2483,
+     "nazwa": "Sąd Okręgowy w Białymstoku",
+     "adres": "Skłodowskiej-Curie 1, 15-950 Białystok",
+     "telefon": "+48 85 742 23 46",
+     "www": "https://www.bialystok.so.gov.pl",
+     "nadrzedny": 2482,
+     "wydzialy": [
+      {
+       "numer": "I",
+       "nazwa": "Wydział Cywilny"
+      },
+      {
+       "numer": "II",
+       "nazwa": "Wydział Cywilny Odwoławczy"
+      },
+      {
+       "numer": "III",
+       "nazwa": "Wydział Karny"
+      },
+      {
+       "numer": "V",
+       "nazwa": "Wydział Ubezpieczeń Społecznych"
+      },
+      {
+       "numer": "VII",
+       "nazwa": "Wydział Gospodarczy"
+      },
+      {
+       "numer": "VIII",
+       "nazwa": "Wydział Karny Odwoławczy"
+      }
+     ]
+    }
+   ],
+   "apelacyjny": {
+    "id": 2482,
+    "nazwa": "Sąd Apelacyjny w Białymstoku",
+    "adres": "Mickiewicza 5, 15-950 Białystok",
+    "telefon": "+48 85 743 07 27",
+    "www": "https://www.bialystok.sa.gov.pl",
+    "nadrzedny": null,
+    "wydzialy": [
+     {
+      "numer": "I",
+      "nazwa": "Wydział Cywilny"
+     },
+     {
+      "numer": "II",
+      "nazwa": "Wydział Karny"
+     },
+     {
+      "numer": "III",
+      "nazwa": "Wydział Pracy i Ubezpieczeń Społecznych"
+     },
+     {
+      "numer": "IV",
+      "nazwa": "Wydział Wizytacyjny"
+     }
+    ]
+   }
+  },
+  "czestochowa": {
+   "rejonowe": [
+    {
+     "id": 2569,
+     "nazwa": "Sąd Rejonowy w Częstochowie",
+     "adres": "Dąbrowskiego 23/35 (wydziały cywilne, wydział gospodarczy) św. Rocha 90 (wydziały karne, wydział rodzinny i nieletnich, wydział pracy i ubezpieczeń społecznych, wydział ksiąg wieczystych, wydział gospodarczy krs, zespoły kuratorskiej służby sądowej) 90, 42-202 Częstochowa",
+     "telefon": "+48 34 377 21 00",
+     "www": "https://czestochowa.sr.gov.pl",
+     "nadrzedny": 2568,
+     "wydzialy": [
+      {
+       "numer": "I",
+       "nazwa": "Wydział Cywilny"
+      },
+      {
+       "numer": "XI",
+       "nazwa": "Wydział Karny"
+      },
+      {
+       "numer": "XII",
+       "nazwa": "Wydział Cywilny"
+      },
+      {
+       "numer": "XIV",
+       "nazwa": "Wydział Karny Wykonawczy"
+      },
+      {
+       "numer": "XV",
+       "nazwa": "Wydział Cywilny Wykonawczy"
+      },
+      {
+       "numer": "XVI",
+       "nazwa": "Wydział Karny"
+      },
+      {
+       "numer": "XVII",
+       "nazwa": "Wydział Gospodarczy Krajowego Rejestru Sądowego"
+      },
+      {
+       "numer": "II",
+       "nazwa": "Wydział Cywilny"
+      },
+      {
+       "numer": "IV",
+       "nazwa": "Wydział Karny"
+      },
+      {
+       "numer": "V",
+       "nazwa": "Wydział Rodzinny i Nieletnich"
+      },
+      {
+       "numer": "VII",
+       "nazwa": "Wydział Pracy"
+      },
+      {
+       "numer": "VIII",
+       "nazwa": "Wydział Gospodarczy"
+      },
+      {
+       "numer": "IX",
+       "nazwa": "Wydział Ksiąg Wieczystych"
+      }
+     ],
+     "dzielnice": [],
+     "komornicy": 27
+    }
+   ],
+   "okregowe": [
+    {
+     "id": 2568,
+     "nazwa": "Sąd Okręgowy w Częstochowie",
+     "adres": "Dąbrowskiego 23/35, 42-200 Częstochowa",
+     "telefon": "+48 34 368 46 66",
+     "www": "https://www.czestochowa.so.gov.pl",
+     "nadrzedny": 2563,
+     "wydzialy": [
+      {
+       "numer": "I",
+       "nazwa": "Wydział Cywilny"
+      },
+      {
+       "numer": "II",
+       "nazwa": "Wydział Karny"
+      },
+      {
+       "numer": "III",
+       "nazwa": "Wydział Penitencjarny"
+      },
+      {
+       "numer": "IV",
+       "nazwa": "Wydział Pracy i Ubezpieczeń Społecznych"
+      },
+      {
+       "numer": "V",
+       "nazwa": "Wydział Gospodarczy"
+      },
+      {
+       "numer": "VI",
+       "nazwa": "Wydział Cywilny Odwoławczy"
+      }
+     ]
+    }
+   ],
+   "apelacyjny": {
+    "id": 2563,
+    "nazwa": "Sąd Apelacyjny w Katowicach",
+    "adres": "Al. Korfantego 117/119, 40-156 Katowice",
+    "telefon": "+48 32 200 45 00",
+    "www": "https://katowice.sa.gov.pl",
+    "nadrzedny": null,
+    "wydzialy": [
+     {
+      "numer": "I",
+      "nazwa": "Wydział Cywilny"
+     },
+     {
+      "numer": "II",
+      "nazwa": "Wydział Karny"
+     },
+     {
+      "numer": "III",
+      "nazwa": "Wydział Pracy i Ubezpieczeń Społecznych"
+     },
+     {
+      "numer": "V",
+      "nazwa": "Wydział Cywilny"
+     }
+    ]
+   }
+  },
+  "torun": {
+   "rejonowe": [
+    {
+     "id": 2556,
+     "nazwa": "Sąd Rejonowy w Toruniu",
+     "adres": "W. Warneńczyka 1, 87-100 Toruń",
+     "telefon": "+48 56 677 60 00",
+     "www": "https://torun.sr.gov.pl",
+     "nadrzedny": 2550,
+     "wydzialy": [
+      {
+       "numer": "I",
+       "nazwa": "Wydział Cywilny"
+      },
+      {
+       "numer": "X",
+       "nazwa": "Wydział Cywilny"
+      },
+      {
+       "numer": "II",
+       "nazwa": "Wydział Karny"
+      },
+      {
+       "numer": "III",
+       "nazwa": "Wydział Rodzinny i Nieletnich"
+      },
+      {
+       "numer": "IV",
+       "nazwa": "Wydział Pracy i Ubezpieczeń Społecznych"
+      },
+      {
+       "numer": "V",
+       "nazwa": "Wydział Gospodarczy"
+      },
+      {
+       "numer": "VI",
+       "nazwa": "Wydział Ksiąg Wieczystych"
+      },
+      {
+       "numer": "VII",
+       "nazwa": "Wydział Gospodarczy Krajowego Rejestru Sądowego"
+      },
+      {
+       "numer": "VIII",
+       "nazwa": "Wydział Karny"
+      },
+      {
+       "numer": "IX",
+       "nazwa": "Wydział Wykonywania orzeczeń Karnych"
+      }
+     ],
+     "dzielnice": [],
+     "komornicy": 27
+    }
+   ],
+   "okregowe": [
+    {
+     "id": 2550,
+     "nazwa": "Sąd Okręgowy w Toruniu",
+     "adres": "Piekary 51, 87-100 Toruń",
+     "telefon": "+48 56 610 55 51",
+     "www": "https://torun.so.gov.pl",
+     "nadrzedny": 2514,
+     "wydzialy": [
+      {
+       "numer": "I",
+       "nazwa": "Wydział Cywilny"
+      },
+      {
+       "numer": "II",
+       "nazwa": "Wydział Karny"
+      },
+      {
+       "numer": "IV",
+       "nazwa": "Wydział Pracy i Ubezpieczeń Społecznych"
+      },
+      {
+       "numer": "VII",
+       "nazwa": "Wydział Wizytacyjny"
+      },
+      {
+       "numer": "VIII",
+       "nazwa": "Wydział Cywilny Odwoławczy"
+      }
+     ]
+    }
+   ],
+   "apelacyjny": {
+    "id": 2514,
+    "nazwa": "Sąd Apelacyjny w Gdańsku",
+    "adres": "ul. Nowe Ogrody 28/29; ul. Jana z Kolna 11 (III Wydział Pracy i Ubezpieczeń Społecznych) 28/29, 80-803 Gdańsk",
+    "telefon": "+48 58 323 85 41",
+    "www": "https://gdansk.sa.gov.pl",
+    "nadrzedny": null,
+    "wydzialy": [
+     {
+      "numer": "I",
+      "nazwa": "Wydział Cywilny"
+     },
+     {
+      "numer": "II",
+      "nazwa": "Wydział Karny"
+     },
+     {
+      "numer": "III",
+      "nazwa": "Wydział Pracy i Ubezpieczeń Społecznych"
+     },
+     {
+      "numer": "V",
+      "nazwa": "Wydział Cywilny"
+     }
+    ]
+   }
+  },
+  "gdynia": {
+   "rejonowe": [
+    {
+     "id": 2534,
+     "nazwa": "Sąd Rejonowy w Gdyni",
+     "adres": "Konstytucji 5, 81-354 Gdynia",
+     "telefon": "+48 58 765 62 31",
+     "www": "https://www.gdynia.sr.gov.pl",
+     "nadrzedny": 2531,
+     "wydzialy": [
+      {
+       "numer": "I",
+       "nazwa": "Wydział Cywilny"
+      },
+      {
+       "numer": "X",
+       "nazwa": "Wydział Wykonawczy"
+      },
+      {
+       "numer": "II",
+       "nazwa": "Wydział Karny"
+      },
+      {
+       "numer": "III",
+       "nazwa": "Wydział Rodzinny i Nieletnich"
+      },
+      {
+       "numer": "IV",
+       "nazwa": "Wydział Pracy"
+      },
+      {
+       "numer": "V",
+       "nazwa": "Wydział Ksiąg Wieczystych"
+      },
+      {
+       "numer": "VI",
+       "nazwa": "Wydział Gospodarczy"
+      },
+      {
+       "numer": "VII",
+       "nazwa": "Wydział Cywilny"
+      },
+      {
+       "numer": "IX",
+       "nazwa": "Wydział Karny"
+      }
+     ],
+     "dzielnice": [],
+     "komornicy": 21
+    }
+   ],
+   "okregowe": [
+    {
+     "id": 2531,
+     "nazwa": "Sąd Okręgowy w Gdańsku",
+     "adres": "Nowe Ogrody 30/34, 3 Maja 9A, Jana z Kolna 11, 80-803 Gdańsk",
+     "telefon": "+48 58 321 32 68",
+     "www": "https://gdansk.so.gov.pl",
+     "nadrzedny": 2514,
+     "wydzialy": [
+      {
+       "numer": "I",
+       "nazwa": "Wydział Cywilny"
+      },
+      {
+       "numer": "X",
+       "nazwa": "Wydział Wizytacyjny"
+      },
+      {
+       "numer": "XI",
+       "nazwa": "Wydział Wykonawczy"
+      },
+      {
+       "numer": "XII",
+       "nazwa": "Wydział Gospodarczy odwoławczy"
+      },
+      {
+       "numer": "XIII",
+       "nazwa": "Wydział Karny Odwoławczy"
+      },
+      {
+       "numer": "XIV",
+       "nazwa": "Wydział Karny"
+      },
+      {
+       "numer": "XV",
+       "nazwa": "Wydział Cywilny"
+      },
+      {
+       "numer": "XVI",
+       "nazwa": "Wydział Cywilny Odwoławczy"
+      },
+      {
+       "numer": "XVII",
+       "nazwa": "Wydział Własności Intelektualnej"
+      },
+      {
+       "numer": "II",
+       "nazwa": "Wydział Cywilny Rodzinny"
+      },
+      {
+       "numer": "III",
+       "nazwa": "Wydział Cywilny Odwoławczy"
+      },
+      {
+       "numer": "IV",
+       "nazwa": "Wydział Karny"
+      },
+      {
+       "numer": "V",
+       "nazwa": "Wydział Karny Odwoławczy"
+      },
+      {
+       "numer": "VI",
+       "nazwa": "Wydział Penitencjarny i Nadzoru nad Wykonywaniem Orzeczeń Karnych"
+      },
+      {
+       "numer": "VII",
+       "nazwa": "Wydział Pracy i Ubezpieczeń Społecznych"
+      },
+      {
+       "numer": "VIII",
+       "nazwa": "Wydział Pracy i Ubezpieczeń Społecznych"
+      },
+      {
+       "numer": "IX",
+       "nazwa": "Wydział Gospodarczy"
+      }
+     ]
+    }
+   ],
+   "apelacyjny": {
+    "id": 2514,
+    "nazwa": "Sąd Apelacyjny w Gdańsku",
+    "adres": "ul. Nowe Ogrody 28/29; ul. Jana z Kolna 11 (III Wydział Pracy i Ubezpieczeń Społecznych) 28/29, 80-803 Gdańsk",
+    "telefon": "+48 58 323 85 41",
+    "www": "https://gdansk.sa.gov.pl",
+    "nadrzedny": null,
+    "wydzialy": [
+     {
+      "numer": "I",
+      "nazwa": "Wydział Cywilny"
+     },
+     {
+      "numer": "II",
+      "nazwa": "Wydział Karny"
+     },
+     {
+      "numer": "III",
+      "nazwa": "Wydział Pracy i Ubezpieczeń Społecznych"
+     },
+     {
+      "numer": "V",
+      "nazwa": "Wydział Cywilny"
+     }
+    ]
+   }
+  },
+  "radom": {
+   "rejonowe": [
+    {
+     "id": 2656,
+     "nazwa": "Sąd Rejonowy w Radomiu",
+     "adres": "Warszawska 1, 26-610 Radom",
+     "telefon": "+48 48 368 04 42",
+     "www": "https://radom.sr.gov.pl",
+     "nadrzedny": 2651,
+     "wydzialy": [
+      {
+       "numer": "I",
+       "nazwa": "Wydział Cywilny"
+      },
+      {
+       "numer": "X",
+       "nazwa": "Wydział Karny"
+      },
+      {
+       "numer": "II",
+       "nazwa": "Wydział Karny"
+      },
+      {
+       "numer": "III",
+       "nazwa": "Wydział Rodzinny i Nieletnich"
+      },
+      {
+       "numer": "IV",
+       "nazwa": "Wydział Pracy i Ubezpieczeń Społecznych"
+      },
+      {
+       "numer": "V",
+       "nazwa": "Wydział Gospodarczy"
+      },
+      {
+       "numer": "VI",
+       "nazwa": "Wydział Ksiąg Wieczystych"
+      },
+      {
+       "numer": "VII",
+       "nazwa": "Wydział Cywilny"
+      },
+      {
+       "numer": "VIII",
+       "nazwa": "Wydział Karny"
+      }
+     ],
+     "dzielnice": [],
+     "komornicy": 18
+    }
+   ],
+   "okregowe": [
+    {
+     "id": 2651,
+     "nazwa": "Sąd Okręgowy w Radomiu",
+     "adres": "Piłsudskiego 10, 26-600 Radom",
+     "telefon": "+48 48 677 67 00",
+     "www": "https://radom.so.gov.pl",
+     "nadrzedny": 2638,
+     "wydzialy": [
+      {
+       "numer": "I",
+       "nazwa": "Wydział Cywilny"
+      },
+      {
+       "numer": "II",
+       "nazwa": "Wydział Karny"
+      },
+      {
+       "numer": "III",
+       "nazwa": "Wydział Penitencjarny i Nadzoru"
+      },
+      {
+       "numer": "IV",
+       "nazwa": "Wydział Cywilny Odwoławczy"
+      },
+      {
+       "numer": "V",
+       "nazwa": "Wydział Karny Odwoławczy"
+      },
+      {
+       "numer": "VI",
+       "nazwa": "Wydział Pracy i Ubezpieczeń Społecznych"
+      },
+      {
+       "numer": "VII",
+       "nazwa": "Wydział Wizytacyjny"
+      }
+     ]
+    }
+   ],
+   "apelacyjny": {
+    "id": 2638,
+    "nazwa": "Sąd Apelacyjny w Lublinie",
+    "adres": "Obrońców Pokoju 1, 20-950 Lublin",
+    "telefon": "+48 81 452 33 70",
+    "www": "https://www.lublin.sa.gov.pl",
+    "nadrzedny": null,
+    "wydzialy": [
+     {
+      "numer": "I",
+      "nazwa": "Wydział Cywilny"
+     },
+     {
+      "numer": "II",
+      "nazwa": "Wydział Karny"
+     },
+     {
+      "numer": "III",
+      "nazwa": "Wydział Pracy i Ubezpieczeń Społecznych"
+     }
+    ]
+   }
+  }
+ }
+}

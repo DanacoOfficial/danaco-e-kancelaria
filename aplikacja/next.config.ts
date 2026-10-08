@@ -37,6 +37,12 @@ const nextConfig: NextConfig = {
       // Typowe adresy logowania/rejestracji wpisywane z pamięci (404 w dzienniku Caddy).
       { source: "/:p(login|logowanie|signin|sign-in)", destination: "/zaloguj", statusCode: 301 },
       { source: "/:p(register|signup|sign-up|rejestruj)", destination: "/rejestracja", statusCode: 301 },
+      // Adres precedensu nie odpowiadał treści (uchwała dotyczy prowizji przy wcześniejszej spłacie kredytu).
+      {
+        source: "/precedensy/iii-czp-45-19-sn-bte-cesja-przedawnienie",
+        destination: "/precedensy/iii-czp-45-19-prowizja-wczesniejsza-splata-kredytu",
+        statusCode: 301,
+      },
     ];
   },
   // /og-image.png → statyczny obraz OG z pakietu identyfikacji.

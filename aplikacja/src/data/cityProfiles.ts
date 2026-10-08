@@ -764,12 +764,12 @@ export const cityProfiles: Record<string, CityProfile> = {
       {
         question: "Jak ustala się alimenty na dziecko, gdy rodzic zarabia w kontraktach morskich?",
         answer:
-          "Podstawą są rzeczywiste dochody z kontraktu, także wypłacane w walucie obcej i za granicą — sąd przelicza je na złote według kursu z okresu wypłaty. Zaświadczenie od agencji crewingowej albo umowa zaokrętowania są tu dowodem równorzędnym z zaświadczeniem o zarobkach. Sprawę rozpoznaje wydział rodzinny sądu rejonowego właściwego dla miejsca zamieszkania dziecka, w Gdańsku Sąd Rejonowy Gdańsk-Śródmieście albo Gdańsk-Południe.",
+          "Podstawą są rzeczywiste dochody z kontraktu, także wypłacane w walucie obcej i za granicą — sąd przelicza je na złote według kursu z okresu wypłaty. Zaświadczenie od agencji crewingowej albo umowa zaokrętowania są tu dowodem równorzędnym z zaświadczeniem o zarobkach. Sprawę rozpoznaje wydział rodzinny sądu rejonowego właściwego dla miejsca zamieszkania dziecka, w Gdańsku wydziały rodzinne Sądu Rejonowego Gdańsk-Południe.",
       },
       {
         question: "Gdzie w Gdańsku złożyć wniosek o stwierdzenie nabycia spadku?",
         answer:
-          "W wydziale cywilnym sądu rejonowego ostatniego miejsca zwykłego pobytu zmarłego — dla śródmieścia jest to Sąd Rejonowy Gdańsk-Śródmieście, dla południowych dzielnic Gdańsk-Południe, a dla Sopotu odrębny sąd sopocki. Termin na odrzucenie spadku wynosi sześć miesięcy od dnia, w którym spadkobierca dowiedział się o swoim powołaniu; jego przekroczenie oznacza nabycie z dobrodziejstwem inwentarza, a więc odpowiedzialność do wysokości masy.",
+          "W wydziale cywilnym sądu rejonowego ostatniego miejsca zwykłego pobytu zmarłego — w Gdańsku jest to Sąd Rejonowy Gdańsk-Południe albo Gdańsk-Północ — zależnie od dzielnicy, a dla Sopotu odrębny sąd sopocki. Termin na odrzucenie spadku wynosi sześć miesięcy od dnia, w którym spadkobierca dowiedział się o swoim powołaniu; jego przekroczenie oznacza nabycie z dobrodziejstwem inwentarza, a więc odpowiedzialność do wysokości masy.",
       },
       {
         question: "Do którego sądu w Gdańsku kieruje się apelację?",

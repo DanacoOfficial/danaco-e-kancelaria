@@ -26,6 +26,7 @@ import {
 import PoradnikKategorii from "@/components/seo/PoradnikKategorii";
 import AnimacjaMarki from "@/components/media/AnimacjaMarki";
 import { animacjaTematu } from "@/data/media";
+import { sadyTematu, odpowiedzOSadzie, kartaSadu, ZRODLO_SADOW, POBRANO_SADY, type SadyTematu } from "@/lib/sady-tematu";
 
 /* ─────────────────────────────────────────────────────────────────────────
    Route segment config
@@ -97,12 +98,13 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
    Structured data builders
    ─────────────────────────────────────────────────────────────────────── */
 
-function buildCityFaqs(topic: Topic, city: City) {
+function buildCityFaqs(topic: Topic, city: City, sady: SadyTematu | null) {
   const localFaqs = [
     {
-      question: `Który sąd w ${city.nameLocative.replace(/^w(e)? /, "")} prowadzi sprawy ${topic.nazwaSpraw}?`,
-      answer:
-        topic.courtType === "okregowy"
+      question: `Który sąd ${city.nameLocative} prowadzi sprawy ${topic.nazwaSpraw}?`,
+      answer: sady
+        ? odpowiedzOSadzie(sady)
+        : topic.courtType === "okregowy"
           ? `Właściwy jest ${city.sadOkregowy.name}, ${city.sadOkregowy.address}, ${city.sadOkregowy.postalCode}.`
           : `Właściwy jest ${city.sadRejonowy.name}, ${city.sadRejonowy.address}, ${city.sadRejonowy.postalCode}.`,
     },
@@ -178,7 +180,9 @@ export default async function CityTopicPage({ params }: PageProps) {
   // wartosci i o roszczeniu, wiec trafiala na strony o spadkach i windykacji.
   const pytaniaTematu = profile?.faqs?.filter((f) => pasujeDoTematu(f.question)) ?? [];
 
-  const court = topic.courtType === "okregowy" ? city.sadOkregowy : city.sadRejonowy;
+  // Sądy i wydziały właściwe dla tematu z migawki otwartych danych Ministerstwa Sprawiedliwości.
+  const sady = sadyTematu(topic.slug, city.slug, city.nameLocative);
+  const court = sady ? kartaSadu(sady) : topic.courtType === "okregowy" ? city.sadOkregowy : city.sadRejonowy;
   const courtLabel =
     topic.courtType === "okregowy"
       ? "Sąd okręgowy — właściwość miejscowa"
@@ -188,7 +192,7 @@ export default async function CityTopicPage({ params }: PageProps) {
       ? `Właściwy jest sąd okręgowy ostatniego wspólnego miejsca zamieszkania małżonków, jeśli jedno z nich nadal tam mieszka; w przeciwnym razie sąd miejsca zamieszkania strony pozwanej. Poniższy sąd obsługuje ${city.name} — sprawdź swoją właściwość przed złożeniem pisma.`
       : `W większych miastach właściwość miejscowa może zależeć od dzielnicy, a przy nakazie zapłaty wiąże sąd wskazany w nakazie. Poniższy sąd obsługuje ${city.name} — sprawdź swoją właściwość przed złożeniem pisma.`;
 
-  const cityFaqs = buildCityFaqs(topic, city);
+  const cityFaqs = buildCityFaqs(topic, city, sady);
 
   /* JSON-LD */
   // Poziomy 2 i 3 wskazywaly ten sam adres. Huby kategorii nie istnieja
@@ -229,7 +233,14 @@ export default async function CityTopicPage({ params }: PageProps) {
     longitude: city.longitude,
   });
 
-  const today = new Date().toLocaleDateString("pl-PL", { day: "numeric", month: "long", year: "numeric" });
+  // Data ostatniej zmiany treści (commit), a nie data budowy — ta zmieniała się przy każdym wydaniu.
+  const aktualizacja = new Date(dataMiastaTematu(topic.slug)).toLocaleDateString("pl-PL", {
+    day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Warsaw",
+  });
+  // Opis kosztów z profilu miasta dotyczy zwykle jednej dziedziny; pokazujemy go tylko na stronie pasującego tematu.
+  const kosztyLokalne = profile?.localCostsNarrative && pasujeDoTematu(profile.localCostsNarrative)
+    ? profile.localCostsNarrative
+    : null;
 
   return (
     <>
@@ -325,6 +336,54 @@ export default async function CityTopicPage({ params }: PageProps) {
                 ))}
               </ol>
 
+              {sady && (
+                <section className="mt-14" id="sad-wlasciwy">
+                  <h2 className="text-2xl md:text-3xl font-bold mb-5 text-[var(--color-text-primary)] font-display">
+                    {sady.naglowek}
+                  </h2>
+                  <p className="text-base leading-relaxed text-[var(--color-text-secondary)] mb-5">{sady.podstawa}</p>
+                  <ul className="space-y-4">
+                    {sady.sady.map((s) => (
+                      <li
+                        key={s.sciezka}
+                        className="rounded-[var(--radius-card)] border border-[var(--color-border-subtle)] p-5"
+                      >
+                        <p className="font-semibold text-[var(--color-text-primary)]">
+                          <Link href={s.sciezka} className="hover:text-[var(--color-brand-primary)] underline-offset-2 hover:underline">
+                            {s.nazwa}
+                          </Link>
+                        </p>
+                        {s.wydzialy.length > 0 && (
+                          <p className="mt-1 text-sm text-[var(--color-text-primary)]">{s.wydzialy.join(" · ")}</p>
+                        )}
+                        <p className="mt-1 text-sm text-[var(--color-text-secondary)]">{s.adres}</p>
+                        {s.telefon && <p className="text-sm text-[var(--color-text-secondary)]">Biuro obsługi: {s.telefon}</p>}
+                        {s.dzielnice.length > 0 && (
+                          <p className="mt-1 text-sm text-[var(--color-text-secondary)]">
+                            Obszar w mieście: {s.dzielnice.join(", ")}
+                          </p>
+                        )}
+                        {sady.komornicy && s.komornicy ? (
+                          <p className="mt-1 text-sm text-[var(--color-text-secondary)]">
+                            Kancelarie komornicze przy tym sądzie: {s.komornicy}
+                          </p>
+                        ) : null}
+                      </li>
+                    ))}
+                  </ul>
+                  {sady.uwaga && (
+                    <p className="mt-4 text-sm leading-relaxed text-[var(--color-text-secondary)]">{sady.uwaga}</p>
+                  )}
+                  {sady.odwolanie && (
+                    <p className="mt-4 text-base leading-relaxed text-[var(--color-text-secondary)]">{sady.odwolanie}</p>
+                  )}
+                  <p className="mt-4 text-xs text-[var(--color-text-muted)]">
+                    Źródło: {ZRODLO_SADOW}; stan danych z {POBRANO_SADY}. Właściwość dla konkretnego adresu sprawdzisz w{" "}
+                    <Link href="/instytucje" className="underline hover:no-underline">repozytorium instytucji</Link>.
+                  </p>
+                </section>
+              )}
+
               {/* Koszty — dedykowana sekcja na bezpośrednie zapytania typu
                   "ile kosztuje sprawa spadkowa szczecin" */}
               <h2
@@ -407,9 +466,9 @@ export default async function CityTopicPage({ params }: PageProps) {
                   <p className="text-base leading-relaxed text-[var(--color-text-secondary)] mb-5">
                     {profile.introNarrative}
                   </p>
-                  {profile.localCostsNarrative && (
+                  {kosztyLokalne && (
                     <p className="text-base leading-relaxed text-[var(--color-text-secondary)] mb-5">
-                      {profile.localCostsNarrative}
+                      {kosztyLokalne}
                     </p>
                   )}
 
@@ -562,7 +621,7 @@ export default async function CityTopicPage({ params }: PageProps) {
               <PoradnikKategorii topicSlug={topic.slug} topicName={topic.name} />
 
               <p className="mt-8 text-xs text-[var(--color-text-muted)]">
-                Ostatnia aktualizacja: {today}. e-kancelaria.app nie jest kancelarią adwokacką
+                Ostatnia aktualizacja: {aktualizacja}. e-kancelaria.app nie jest kancelarią adwokacką
                 — jest platformą pomocy prawnej online, która przygotowuje gotowe pisma
                 procesowe na podstawie podanych informacji.
               </p>

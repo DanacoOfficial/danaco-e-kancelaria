@@ -169,11 +169,11 @@ export const cities: City[] = [
     population: 486_345,
     postalCodeZone: "80-001 – 80-999",
     sadRejonowy: {
-      name: "Sąd Rejonowy Gdańsk-Śródmieście",
-      address: "ul. 3 Maja 9A",
+      name: "Sąd Rejonowy Gdańsk-Południe",
+      address: "ul. 3 Maja 9a",
       postalCode: "80-802 Gdańsk",
-      phone: "58 321 31 00",
-      website: "https://www.gov.pl/web/sprawiedliwosc/znajdz-wybrany-sad-powszechny",
+      phone: "58 324 25 50",
+      website: "https://gdansk-poludnie.sr.gov.pl",
     },
     sadOkregowy: {
       name: "Sąd Okręgowy w Gdańsku",
@@ -370,9 +370,9 @@ export const cities: City[] = [
     postalCodeZone: "87-100 – 87-199",
     sadRejonowy: {
       name: "Sąd Rejonowy w Toruniu",
-      address: "ul. Młodzieżowa 31",
+      address: "ul. Władysława Warneńczyka 1",
       postalCode: "87-100 Toruń",
-      phone: "56 610 56 00",
+      phone: "56 677 60 00",
       website: "https://torun.sr.gov.pl",
     },
     sadOkregowy: {
@@ -420,9 +420,9 @@ export const cities: City[] = [
     postalCodeZone: "26-600 – 26-699",
     sadRejonowy: {
       name: "Sąd Rejonowy w Radomiu",
-      address: "ul. Struga 63",
-      postalCode: "26-600 Radom",
-      phone: "48 677 67 00",
+      address: "ul. Warszawska 1",
+      postalCode: "26-610 Radom",
+      phone: "48 368 04 42",
       website: "https://radom.sr.gov.pl",
     },
     sadOkregowy: {

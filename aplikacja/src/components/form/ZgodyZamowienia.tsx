@@ -22,7 +22,7 @@ const OSWIADCZENIA = [
 
 // Plan konta i kredyty (Regulamin § 8d i § 11 ust. 8–9): świadczenie rusza od razu po płatności.
 const OSWIADCZENIA_KONTA = [
-  { key: "zadanieSwiadczenia" as const, tekst: "Żądam rozpoczęcia świadczenia, czyli udostępnienia planu konta albo zakupionych zapytań wyszukiwarki AI, przed upływem 14-dniowego terminu do odstąpienia od umowy." },
+  { key: "zadanieSwiadczenia" as const, tekst: "Żądam rozpoczęcia świadczenia, czyli udostępnienia planu konta albo zakupionych kredytów i zapytań AI, przed upływem 14-dniowego terminu do odstąpienia od umowy." },
   { key: "utrataOdstapienia" as const, tekst: "Przyjmuję do wiadomości, że w razie odstąpienia od umowy zapłacę za świadczenie spełnione do chwili odstąpienia, a po pełnym wykonaniu świadczenia utracę prawo odstąpienia od umowy." },
 ];
 

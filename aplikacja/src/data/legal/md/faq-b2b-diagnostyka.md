@@ -1,9 +1,5 @@
 # FAQ — Diagnostyka i AI
 
-### Czym jest diagnostyka 7 warstw?
-
-To automatyczna analiza sprawy w siedmiu warstwach — od kwestii formalnych (doręczenia, skład sądu, właściwość, terminy) po meritum (podstawy zaskarżenia, argumenty, orzecznictwo). System nie zakłada co jest ważne — sprawdza wszystko. Zaczyna od rzeczy, które większość prawników pomija z rutyny. Tam bywają ukryte argumenty, które zmieniają wynik.
-
 ### Na jakim modelu AI opiera się platforma?
 
 Analizy wykonuje model językowy Claude (Anthropic), uruchamiany na serwerze Danaco i korzystający z własnej bazy przepisów i orzecznictwa Danaco LEX. Danaco nie trenuje własnego modelu językowego. Zasady przetwarzania danych przez dostawcę modelu opisuje Polityka prywatności oraz umowa powierzenia przetwarzania danych.
@@ -22,11 +18,11 @@ Siedem bramek jakości (CP-0 do CP-6) wbudowanych w platformę. Blokują przejś
 
 ### Czy diagnostyka działa na każdym typie sprawy?
 
-Diagnostyka 7 warstw działa na sprawach cywilnych, karnych, administracyjnych, gospodarczych i pracowniczych. Warstwy formalne (doręczenia, terminy, skład) są uniwersalne. Warstwy merytoryczne dostosowują się do kategorii sprawy.
+Analiza działa na sprawach cywilnych, karnych, administracyjnych, gospodarczych i pracowniczych. Kwestie formalne (doręczenia, terminy, skład) są uniwersalne, a ocena merytoryczna dostosowuje się do kategorii sprawy.
 
 ### Jak szybko działa diagnostyka?
 
-Diagnostyka pełnej sprawy (7 warstw) trwa od kilku do kilkunastu minut, zależnie od objętości akt. Wyniki pojawiają się na bieżąco — warstwa po warstwie, w czasie rzeczywistym. Nie musisz czekać na koniec diagnostyki żeby zobaczyć pierwsze ustalenia.
+Analiza pełnej sprawy trwa od kilku do kilkunastu minut, zależnie od objętości akt. Wynik pojawia się w panelu po zakończeniu analizy, a wiadomość e-mail informuje o jego gotowości.
 
 ### Czy mogę uruchomić diagnostykę ponownie?
 

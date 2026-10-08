@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import UkladPanelu, { sesjaPanelu } from "@/components/konto/UkladPanelu";
 import PlanyKonta from "@/components/konto/PlanyKonta";
 import PlanKontaKarta from "@/components/konto/PlanKontaKarta";
+import PakietyKredytowB2B from "@/components/konto/PakietyKredytowB2B";
 import ZamowienieEksportu from "@/components/konto/ZamowienieEksportu";
 import type { StanKonta } from "@/lib/konto";
 import { zWorkera } from "@/lib/sesja";
@@ -23,6 +24,7 @@ export default async function StronaPlanu({ searchParams }: { searchParams?: Pro
         <>
           <PlanKontaKarta stan={stan} />
           <PlanyKonta stan={stan} wyroznij={plan} />
+          <PakietyKredytowB2B email={stan.email} />
           <ZamowienieEksportu email={stan.email} />
         </>
       ) : (

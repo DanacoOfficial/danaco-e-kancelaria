@@ -65,7 +65,7 @@ describe("przelicznik kredytów pozostaje tajny", () => {
     const zrodla = plikiZrodlowe(path.join(__dirname, ".."));
     for (const plik of zrodla) {
       const tresc = readFileSync(plik, "utf8");
-      expect(tresc, plik).not.toMatch(/KREDYTOW_NA_ZAPYTANIE|kosztZapytania/);
+      expect(tresc, plik).not.toMatch(/KREDYTOW_NA_ZAPYTANIE|kosztZapytania|KREDYTY_CZYNNOSCI|kredytyCzynnosci|lib\/przelicznik/);
       expect(tresc, plik).not.toMatch(/25\s*kredyt\w*\s*(=|to|za)\s*(jedno|1)\s*zapytani/i);
       expect(tresc, plik).not.toMatch(/(jedno|1)\s*zapytanie\s*(=|to|kosztuje)\s*25\s*kredyt/i);
     }

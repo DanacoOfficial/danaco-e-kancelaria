@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { GRUPY_PRODUKTOW } from "@/lib/produkty";
+import { PAKIETY_B2B, opisCenyPakietuB2B } from "@/data/pakiety-b2b";
 import { PRODUKTY, opisKwoty } from "../../../worker/src/lib/produkty";
 
 const normalnie = (t: string) => t.replace(/\u00a0/g, " ");
@@ -52,20 +53,28 @@ describe("zgodność produktów witryny i Workera", () => {
     }
   });
 
-  it.each(["starter", "professional", "enterprise"])("abonament B2B %s: opis, zakres i limit jak na stronie dla kancelarii", (wariant) => {
-    const p = PRODUKTY[`b2b-${wariant}`];
-    expect(KANCELARIE).toContain(`name: "${p.nazwa}"`);
-    for (const pozycja of p.zakres) expect(KANCELARIE, pozycja).toContain(`"${pozycja}"`);
-    const opis = KANCELARIE.match(new RegExp(`name: "${p.nazwa}",\\s+produktId: "[^"]+",\\s+desc: "([^"]+)"`))?.[1] ?? "";
-    const limit = opis.match(/Do (\d+) analiz/);
-    expect(p.abonament?.limitMiesieczny).toBe(limit ? Number(limit[1]) : null);
+  it.each(PAKIETY_B2B.map((p) => [p.id, p] as const))("pakiet kredytów B2B %s: nazwa, kredyty, cena netto w EUR i zakres jak w Workerze", (id, pakiet) => {
+    const p = PRODUKTY[id];
+    expect(p).toMatchObject({ grupa: "b2b", rodzaj: "jednorazowy", nazwa: pakiet.nazwa, waluta: "eur", cenaNettoGr: pakiet.nettoGr, wymagaKonta: true });
+    expect(p.kredyty).toEqual({ saldo: "kredyty", ilosc: pakiet.kredyty });
+    expect([...p.zakres]).toEqual(pakiet.zakres);
+    expect(p.abonament).toBeUndefined();
+    const kredyty = String(pakiet.kredyty).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+    expect(FAQ_B2B).toContain(`${pakiet.nazwa} (${kredyty} kredytów) za ${normalnie(opisCenyPakietuB2B(pakiet))}`);
   });
 
-  it("abonamenty B2B i Pakiet rodzinny: strona nie podaje ceny, więc kod jej nie wymyśla; waluta B2B jak w FAQ", () => {
-    for (const id of ["b2b-starter", "b2b-professional", "b2b-enterprise", "pakiet-rodzinny"]) expect(PRODUKTY[id].cenaGr).toBeNull();
-    expect(KANCELARIE).toContain("Wycena indywidualna");
-    expect(FAQ_B2B).toContain("Subskrypcja miesięczna w EUR");
-    for (const id of ["b2b-starter", "b2b-professional", "b2b-enterprise"]) expect(PRODUKTY[id].waluta).toBe("eur");
+  it("strona dla kancelarii i FAQ B2B: cennik kredytowy bez abonamentu, bez limitu analiz i bez obietnic funkcji, których nie ma", () => {
+    expect(KANCELARIE).toContain("PAKIETY_B2B.map");
+    expect(FAQ_B2B).toContain("Rozliczenie jest kredytowe, bez abonamentu");
+    for (const tekst of [KANCELARIE, FAQ_B2B, zrodlo("components", "layout", "Footer.tsx"), zrodlo("components", "produkty", "OfertaDodatkowa.tsx")]) {
+      expect(tekst).not.toMatch(/7-warstwow|7 warstw|[Ww]łasny model|fine-tuning|[Oo]n-premise|Wycena indywidualna|analiz miesięcznie|Nielimitowane|Subskrypcja miesięczna/);
+    }
+    expect(zrodlo("data", "legal", "md", "faq-b2b-diagnostyka.md")).not.toMatch(/7 warstw|siedmiu warstw/);
+    expect(zrodlo("data", "legal", "md", "faq-b2b-platforma.md")).not.toMatch(/7 warstw/);
+  });
+
+  it("Pakiet rodzinny: strona nie podaje ceny, więc kod jej nie wymyśla", () => {
+    expect(PRODUKTY["pakiet-rodzinny"].cenaGr).toBeNull();
   });
 
   it("Pakiet rodzinny: opis ze strony głównej, bez limitu spraw", () => {

@@ -297,19 +297,19 @@ Tak. W każdej chwili możesz wyeksportować akta spraw, dokumenty, pisma i dane
 
 ### Ile kosztuje Danaco Core?
 
-Subskrypcja miesięczna w EUR. Trzy plany różniące się liczbą użytkowników, aktywnych spraw i kredytów AI. Dokładny cennik — skontaktuj się z nami po aktualną ofertę, dopasujemy plan do wielkości Twojej praktyki.
+Rozliczenie jest kredytowe, bez abonamentu. Kupujesz pakiet kredytów AI: Starter (5 000 kredytów) za 300 € netto, Professional (25 000 kredytów) za 1 375 € netto albo Enterprise (100 000 kredytów) za 4 500 € netto. Większy pakiet to niższa cena kredytu.
 
 ### Co to są kredyty AI?
 
-Każda operacja modelu AI (diagnostyka, generowanie pisma, wyszukiwanie relacyjne) kosztuje określoną liczbę kredytów. Kredyty odejmowane atomowo przed startem operacji — nie można zejść poniżej zera. Plany subskrypcji różnią się pakietem kredytów. Gdy skończą się kredyty — możesz dokupić pakiet lub poczekać na nowy okres rozliczeniowy.
+Każda operacja modelu AI (analiza sprawy, analiza z pismem procesowym, analiza kompleksowa, zapytanie do wyszukiwarki AI bazy LEX) kosztuje określoną liczbę kredytów. Kredyty są odejmowane przed startem operacji — saldo nie może zejść poniżej zera. Gdy analiza się nie powiedzie, kredyty wracają na konto. Gdy skończą się kredyty, dokupujesz kolejny pakiet.
 
-### Czy mogę zmienić plan w trakcie subskrypcji?
+### Czy kredyty się odnawiają albo wygasają?
 
-Tak. Upgrade do wyższego planu jest możliwy w dowolnym momencie — z proporcjonalnym naliczeniem różnicy. Downgrade — od następnego okresu rozliczeniowego.
+Kredyty nie odnawiają się automatycznie i nie ma okresu rozliczeniowego. Pozostają na koncie do wykorzystania; przepadają z usunięciem konta.
 
 ### Czy jest umowa na czas określony?
 
-Nie. Subskrypcja jest miesięczna, bez zobowiązań długoterminowych. Możesz zrezygnować na koniec każdego miesiąca. Dane możesz wyeksportować w dowolnym momencie.
+Nie. Pakiet kredytów to zakup jednorazowy, bez zobowiązań długoterminowych i bez opłat cyklicznych. Dane możesz wyeksportować w dowolnym momencie.
 
 ### Jaka jest waluta rozliczeń?
 
@@ -346,10 +346,6 @@ e-Kancelaria to produkt B2C — jednorazowa analiza prawna dla osób z problemem
 
   "faq-b2b-diagnostyka": `# FAQ — Diagnostyka i AI
 
-### Czym jest diagnostyka 7 warstw?
-
-To automatyczna analiza sprawy w siedmiu warstwach — od kwestii formalnych (doręczenia, skład sądu, właściwość, terminy) po meritum (podstawy zaskarżenia, argumenty, orzecznictwo). System nie zakłada co jest ważne — sprawdza wszystko. Zaczyna od rzeczy, które większość prawników pomija z rutyny. Tam bywają ukryte argumenty, które zmieniają wynik.
-
 ### Na jakim modelu AI opiera się platforma?
 
 Analizy wykonuje model językowy Claude (Anthropic), uruchamiany na serwerze Danaco i korzystający z własnej bazy przepisów i orzecznictwa Danaco LEX. Danaco nie trenuje własnego modelu językowego. Zasady przetwarzania danych przez dostawcę modelu opisuje Polityka prywatności oraz umowa powierzenia przetwarzania danych.
@@ -368,11 +364,11 @@ Siedem bramek jakości (CP-0 do CP-6) wbudowanych w platformę. Blokują przejś
 
 ### Czy diagnostyka działa na każdym typie sprawy?
 
-Diagnostyka 7 warstw działa na sprawach cywilnych, karnych, administracyjnych, gospodarczych i pracowniczych. Warstwy formalne (doręczenia, terminy, skład) są uniwersalne. Warstwy merytoryczne dostosowują się do kategorii sprawy.
+Analiza działa na sprawach cywilnych, karnych, administracyjnych, gospodarczych i pracowniczych. Kwestie formalne (doręczenia, terminy, skład) są uniwersalne, a ocena merytoryczna dostosowuje się do kategorii sprawy.
 
 ### Jak szybko działa diagnostyka?
 
-Diagnostyka pełnej sprawy (7 warstw) trwa od kilku do kilkunastu minut, zależnie od objętości akt. Wyniki pojawiają się na bieżąco — warstwa po warstwie, w czasie rzeczywistym. Nie musisz czekać na koniec diagnostyki żeby zobaczyć pierwsze ustalenia.
+Analiza pełnej sprawy trwa od kilku do kilkunastu minut, zależnie od objętości akt. Wynik pojawia się w panelu po zakończeniu analizy, a wiadomość e-mail informuje o jego gotowości.
 
 ### Czy mogę uruchomić diagnostykę ponownie?
 
@@ -497,15 +493,15 @@ LEX, Legalis i podobne to bazy przepisów i orzecznictwa — narzędzia referenc
 
 ### Czym Danaco Core różni się od ChatGPT, Copilota i innych chatbotów AI?
 
-Chatbot odpowiada na pytania — generycznie, bez kontekstu sprawy, bez dostępu do akt. Danaco Core rozumuje nad konkretną sprawą: czyta dokumenty, identyfikuje problemy w 7 warstwach (od formalności po meritum), tworzy strategię i pisze pismo z powołaniem na aktualne orzecznictwo. To nie rozmowa z botem — to system który myśli nad aktami.
+Chatbot odpowiada na pytania — generycznie, bez kontekstu sprawy, bez dostępu do akt. Danaco Core rozumuje nad konkretną sprawą: czyta dokumenty, identyfikuje problemy od formalności po meritum, tworzy strategię i pisze pismo z powołaniem na aktualne orzecznictwo. To nie rozmowa z botem — to system który myśli nad aktami.
 
 ### Czym Danaco Core różni się od systemów kancelaryjnych (AMMS, Legalbox, Leon)?
 
-Systemy kancelaryjne zarządzają sprawami — rejestrują, pilnują terminów, generują faktury. Danaco Core robi to samo, ale dodaje warstwę AI: diagnostykę prawną 7 warstw, generowanie pism, wyszukiwanie relacyjne w aktach, wykrywanie sprzeczności. To nie jest CRM z nakładką — to środowisko pracy ze wbudowaną inteligencją.
+Systemy kancelaryjne zarządzają sprawami — rejestrują, pilnują terminów, generują faktury. Danaco Core robi to samo, ale dodaje warstwę AI: analizę prawną, generowanie pism, wyszukiwanie relacyjne w aktach, wykrywanie sprzeczności. To nie jest CRM z nakładką — to środowisko pracy ze wbudowaną inteligencją.
 
 ### Jakie moduły ma platforma?
 
-Sześć modułów tworzących cykl życia sprawy: LexCase (centrum zarządzania sprawą, oś czasu, rejestr dowodów), LexDiagnostics (diagnostyka prawna 7 warstw), LexDraft (studio pism procesowych z wbudowanym AI), LexBase (baza wiedzy prawnej Danaco LEX), LexQuery (wyszukiwarka relacyjna po aktach, wykrywanie sprzeczności) i LexFlow (terminarz, workflow, Hard Controller).
+Sześć modułów tworzących cykl życia sprawy: LexCase (centrum zarządzania sprawą, oś czasu, rejestr dowodów), LexDiagnostics (diagnostyka prawna), LexDraft (studio pism procesowych z wbudowanym AI), LexBase (baza wiedzy prawnej Danaco LEX), LexQuery (wyszukiwarka relacyjna po aktach, wykrywanie sprzeczności) i LexFlow (terminarz, workflow, Hard Controller).
 
 ### Co to jest CRS — Case Reasoning System?
 

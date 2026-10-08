@@ -44,10 +44,10 @@ export default function OfertaDodatkowa() {
           </article>
 
           <article id="abonament-kancelarii" className="p-6 rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-bg-surface)] flex flex-col" style={{ scrollMarginTop: "136px" }}>
-            <h3 className="text-2xl font-bold font-display mb-2">Abonament kancelarii</h3>
-            <p className="text-sm text-[var(--color-text-secondary)] mb-4 flex-1">Dla prawników i kancelarii B2B. Plany Starter, Professional i Enterprise.</p>
+            <h3 className="text-2xl font-bold font-display mb-2">Kredyty dla kancelarii</h3>
+            <p className="text-sm text-[var(--color-text-secondary)] mb-4 flex-1">Dla prawników i kancelarii B2B. Pakiety kredytów Starter, Professional i Enterprise na analizy i pisma w panelu i przez API.</p>
             <Link href="/dla-kancelarii#plany" className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-[var(--radius-button)] border border-[var(--color-brand-primary)] text-[var(--color-brand-primary)] font-semibold text-sm">
-              Zobacz plany B2B <ArrowRight size={14} />
+              Zobacz pakiety B2B <ArrowRight size={14} />
             </Link>
           </article>
         </div>

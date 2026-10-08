@@ -2,19 +2,19 @@
 
 ### Ile kosztuje Danaco Core?
 
-Subskrypcja miesięczna w EUR. Trzy plany różniące się liczbą użytkowników, aktywnych spraw i kredytów AI. Dokładny cennik — skontaktuj się z nami po aktualną ofertę, dopasujemy plan do wielkości Twojej praktyki.
+Rozliczenie jest kredytowe, bez abonamentu. Kupujesz pakiet kredytów AI: Starter (5 000 kredytów) za 300 € netto, Professional (25 000 kredytów) za 1 375 € netto albo Enterprise (100 000 kredytów) za 4 500 € netto. Większy pakiet to niższa cena kredytu.
 
 ### Co to są kredyty AI?
 
-Każda operacja modelu AI (diagnostyka, generowanie pisma, wyszukiwanie relacyjne) kosztuje określoną liczbę kredytów. Kredyty odejmowane atomowo przed startem operacji — nie można zejść poniżej zera. Plany subskrypcji różnią się pakietem kredytów. Gdy skończą się kredyty — możesz dokupić pakiet lub poczekać na nowy okres rozliczeniowy.
+Każda operacja modelu AI (analiza sprawy, analiza z pismem procesowym, analiza kompleksowa, zapytanie do wyszukiwarki AI bazy LEX) kosztuje określoną liczbę kredytów. Kredyty są odejmowane przed startem operacji — saldo nie może zejść poniżej zera. Gdy analiza się nie powiedzie, kredyty wracają na konto. Gdy skończą się kredyty, dokupujesz kolejny pakiet.
 
-### Czy mogę zmienić plan w trakcie subskrypcji?
+### Czy kredyty się odnawiają albo wygasają?
 
-Tak. Upgrade do wyższego planu jest możliwy w dowolnym momencie — z proporcjonalnym naliczeniem różnicy. Downgrade — od następnego okresu rozliczeniowego.
+Kredyty nie odnawiają się automatycznie i nie ma okresu rozliczeniowego. Pozostają na koncie do wykorzystania; przepadają z usunięciem konta.
 
 ### Czy jest umowa na czas określony?
 
-Nie. Subskrypcja jest miesięczna, bez zobowiązań długoterminowych. Możesz zrezygnować na koniec każdego miesiąca. Dane możesz wyeksportować w dowolnym momencie.
+Nie. Pakiet kredytów to zakup jednorazowy, bez zobowiązań długoterminowych i bez opłat cyklicznych. Dane możesz wyeksportować w dowolnym momencie.
 
 ### Jaka jest waluta rozliczeń?
 

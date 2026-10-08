@@ -15,7 +15,6 @@ export interface TrescSprawy {
   answers: Record<string, string>;
   email: string;
   pliki: ReadonlyArray<{ name: string; size: number; lastModified: number; description?: string }>;
-  /** Identyfikatory plików z przestrzeni konta kopiowanych do sprawy (zlecenie z panelu). */
   plikiKonta?: readonly string[];
 }
 

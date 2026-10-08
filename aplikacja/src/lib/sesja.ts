@@ -2,10 +2,7 @@ import { cookies, headers } from "next/headers";
 
 const WORKER_URL = process.env.NEXT_PUBLIC_WORKER_URL || "https://api.e-kancelaria.app";
 
-/**
- * Nagłówki zapytania serwera witryny do Workera w imieniu odwiedzającego: ciasteczko sesji oraz X-Real-IP (Caddy)
- * z sekretem. Bez adresu Worker liczy limit zapytań na adres serwera witryny, wspólny dla wszystkich klientów.
- */
+/** Ciasteczko sesji oraz X-Real-IP (Caddy) z sekretem: Worker liczy limit zapytań per klient, nie per serwer witryny. */
 export async function naglowkiWorkera(ciasteczko: string): Promise<Record<string, string>> {
   const naglowki: Record<string, string> = { Cookie: ciasteczko };
   const ip = (await headers()).get("x-real-ip");

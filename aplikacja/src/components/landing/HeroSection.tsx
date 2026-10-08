@@ -6,6 +6,7 @@ import HeroHeadlineRotator from "./HeroHeadlineRotator";
 import { JusticeIcon } from "@/components/icons/LegalIcons";
 import { trackFunnel } from "@/lib/analytics";
 import ObrazTla from "@/components/ui/ObrazTla";
+import { adresStrefy } from "@/lib/strefa-klienta";
 
 const heroTrust = [
   { icon: JusticeIcon, text: "Analiza oparta na przepisach i orzecznictwie" },
@@ -71,11 +72,11 @@ export default function HeroSection() {
                   <UserRound size={13} aria-hidden="true" /> Dla użytkowników
                 </p>
                 <div className="flex flex-wrap gap-2">
-                  <Link href="/rejestracja" onClick={() => trackFunnel("hero_konto_clicked", { variant: "rejestracja" })}
+                  <Link href={adresStrefy("/rejestracja")} onClick={() => trackFunnel("hero_konto_clicked", { variant: "rejestracja" })}
                     className="inline-flex items-center px-4 py-2 rounded-[var(--radius-button)] bg-white/[0.08] text-sm font-semibold text-[var(--color-text-light)] hover:bg-white/[0.14] transition-colors">
                     Załóż konto
                   </Link>
-                  <Link href="/zaloguj" onClick={() => trackFunnel("hero_konto_clicked", { variant: "logowanie" })}
+                  <Link href={adresStrefy("/zaloguj")} onClick={() => trackFunnel("hero_konto_clicked", { variant: "logowanie" })}
                     className="inline-flex items-center px-4 py-2 rounded-[var(--radius-button)] border border-white/[0.18] text-sm font-medium text-[var(--color-text-light-secondary)] hover:text-[var(--color-text-light)] transition-colors">
                     Zaloguj się
                   </Link>
@@ -86,11 +87,11 @@ export default function HeroSection() {
                   <Building2 size={13} aria-hidden="true" /> Dla kancelarii
                 </p>
                 <div className="flex flex-wrap gap-2">
-                  <Link href="/rejestracja?typ=kancelaria" onClick={() => trackFunnel("hero_konto_clicked", { variant: "rejestracja_kancelarii" })}
+                  <Link href={adresStrefy("/rejestracja?typ=kancelaria")} onClick={() => trackFunnel("hero_konto_clicked", { variant: "rejestracja_kancelarii" })}
                     className="inline-flex items-center px-4 py-2 rounded-[var(--radius-button)] bg-[var(--color-brand-gold)]/15 text-sm font-semibold text-[var(--color-brand-gold)] hover:bg-[var(--color-brand-gold)]/25 transition-colors">
                     Załóż konto kancelarii
                   </Link>
-                  <Link href="/zaloguj?powrot=%2Fpanel" onClick={() => trackFunnel("hero_konto_clicked", { variant: "logowanie_kancelarii" })}
+                  <Link href={adresStrefy("/zaloguj?powrot=%2Fpanel")} onClick={() => trackFunnel("hero_konto_clicked", { variant: "logowanie_kancelarii" })}
                     className="inline-flex items-center px-4 py-2 rounded-[var(--radius-button)] border border-[var(--color-brand-gold)]/40 text-sm font-medium text-[var(--color-brand-gold)] hover:bg-[var(--color-brand-gold)]/10 transition-colors">
                     Zaloguj się
                   </Link>

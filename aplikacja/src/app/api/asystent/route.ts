@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { pochodzenieWitryny } from "@/lib/strefa-klienta";
 import { ANALIZA, policzWywolanie, zapiszZuzycie, znacznikUslugi, type PomiarWywolania } from "@/lib/uslugi-ai";
 import { asystentCliWlaczony, zapytajAsystentaCli, LIMIT_ASYSTENTA_CLI_MS } from "@/lib/asystent-cli";
 
@@ -26,10 +27,7 @@ function adres(req: NextRequest): string {
 export async function POST(req: NextRequest) {
   const start = Date.now();
   const origin = req.headers.get("origin") || "";
-  const wlasny = process.env.NEXT_PUBLIC_SITE_URL || "https://e-kancelaria.app";
-  // Dokładne porównanie: prefiks przepuszczał np. https://e-kancelaria.app.obca.pl.
-  const dozwolone = [wlasny.replace(/\/$/, ""), "https://www.e-kancelaria.app"];
-  if (origin && !dozwolone.includes(origin)) {
+  if (origin && !pochodzenieWitryny(origin)) {
     return NextResponse.json({ ok: false, error: "Niedozwolone żądanie" }, { status: 403 });
   }
 

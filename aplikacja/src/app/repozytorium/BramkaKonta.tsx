@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Database } from "lucide-react";
+import { adresStrefy } from "@/lib/strefa-klienta";
 
 /**
  * Zaproszenie zamiast treści dla osoby bez konta. Ten sam próg co w reszcie
@@ -19,7 +20,7 @@ export default function BramkaKonta({ sciezkaPowrotu }: { sciezkaPowrotu: string
         odsyłacz.
       </p>
       <Link
-        href={`/zaloguj?powrot=${powrot}`}
+        href={adresStrefy(`/zaloguj?powrot=${powrot}`)}
         className="inline-block rounded-xl bg-[var(--color-brand-primary)] text-white px-6 py-3 font-medium"
       >
         Przejdź do logowania

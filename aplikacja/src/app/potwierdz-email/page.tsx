@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
 import Link from "next/link";
+import { adresSerwisu } from "@/lib/strefa-klienta";
 
 export const dynamic = "force-dynamic";
 
@@ -105,7 +106,7 @@ export default async function PotwierdzEmailPage({
             </button>
           </form>
           <p className="text-xs text-[var(--color-text-muted)] mt-5">
-            Nie prosiłeś o odsyłacz? <Link href="/" className="underline">Wróć na stronę główną</Link> — bez potwierdzenia nic się nie zmieni.
+            Nie prosiłeś o odsyłacz? <Link href={adresSerwisu("/")} className="underline">Wróć na stronę główną</Link> — bez potwierdzenia nic się nie zmieni.
           </p>
         </div>
       </main>

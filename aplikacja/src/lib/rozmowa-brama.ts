@@ -3,6 +3,7 @@
 // wejscia — i zeby dopisanie trzeciej nie zaczynalo sie od kopiowania bramki.
 
 import { NextRequest, NextResponse } from "next/server";
+import { pochodzenieWitryny } from "@/lib/strefa-klienta";
 
 /** Kształt błędu tras strefy prawa: zdanie w `error`, stały identyfikator w `kod`. */
 export function blad(kod: string, komunikat: string, status: number) {
@@ -11,9 +12,7 @@ export function blad(kod: string, komunikat: string, status: number) {
 
 // Porównanie dokładne: prefiks przepuszczał „https://e-kancelaria.app.obca.pl”.
 export function zrodloRozmowyDozwolone(origin: string | null | undefined): boolean {
-  if (!origin) return true;
-  const wlasny = (process.env.NEXT_PUBLIC_SITE_URL || "https://e-kancelaria.app").replace(/\/+$/, "");
-  return origin === wlasny || origin === "https://www.e-kancelaria.app";
+  return !origin || pochodzenieWitryny(origin);
 }
 
 export function sprawdzZrodlo(req: NextRequest): NextResponse | null {

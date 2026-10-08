@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Sparkles } from "lucide-react";
 import { pobierzStanKonta, type StanKonta } from "@/lib/konto";
+import { adresStrefy } from "@/lib/strefa-klienta";
 
 /**
  * Stan zapytań wyszukiwarki AI zalogowanego konta: limit tygodniowy planu, zapytania jednorazowe i kredyty.
@@ -31,7 +32,7 @@ export default function LimitAi({ odswiez = 0 }: { odswiez?: number }) {
         : <span>Plan bezpłatny: wyszukiwarka AI w ramach dokupionych zapytań i kredytów</span>}
       {lexAi.zapytaniaJednorazowe > 0 && <span>Zapytania jednorazowe: <strong>{lexAi.zapytaniaJednorazowe}</strong></span>}
       <span>Kredyty AI: <strong>{lexAi.kredyty}</strong></span>
-      <Link href="/panel/plan" className="underline text-[var(--color-text-link)]">Plany i kredyty</Link>
+      <Link href={adresStrefy("/panel/plan")} className="underline text-[var(--color-text-link)]">Plany i kredyty</Link>
     </p>
   );
 }

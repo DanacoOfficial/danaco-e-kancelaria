@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { User, LogIn } from "lucide-react";
+import { adresStrefy } from "@/lib/strefa-klienta";
 
 const WORKER_URL = process.env.NEXT_PUBLIC_WORKER_URL || "https://api.e-kancelaria.app";
 
@@ -55,7 +56,7 @@ export default function AuthNavLink({ variant = "desktop" }: AuthNavLinkProps) {
   // po stronie B2B. Klient ma widziec, ze ma wlasne miejsce w serwisie,
   // niezaleznie od tego, czy akurat jest zalogowany.
   const isAuthed = state === "authed";
-  const href = isAuthed ? "/panel" : "/zaloguj";
+  const href = adresStrefy(isAuthed ? "/panel" : "/zaloguj");
   const label = "Strefa Użytkownika";
   const Icon = isAuthed ? User : LogIn;
 

@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { Database } from "lucide-react";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
+import { adresStrefy } from "@/lib/strefa-klienta";
 
 /** Ogniwo ścieżki. Ostatnie ogniwo podaje się bez adresu. */
 export interface Ogniwo {
@@ -85,13 +86,13 @@ export function BramkaBazy({ sciezkaPowrotu, co }: { sciezkaPowrotu: string; co:
       </p>
       <div className="flex flex-wrap justify-center gap-3">
         <Link
-          href={`/rejestracja?powrot=${powrot}`}
+          href={adresStrefy(`/rejestracja?powrot=${powrot}`)}
           className="inline-flex items-center gap-2 px-6 py-3 rounded-[var(--radius-button)] bg-[var(--color-brand-primary)] text-white font-semibold text-sm"
         >
           Załóż bezpłatne konto
         </Link>
         <Link
-          href={`/zaloguj?powrot=${powrot}`}
+          href={adresStrefy(`/zaloguj?powrot=${powrot}`)}
           className="inline-flex items-center gap-2 px-6 py-3 rounded-[var(--radius-button)] border border-[var(--color-border-default)] text-sm font-medium text-[var(--color-text-secondary)]"
         >
           Mam już konto — zaloguj mnie

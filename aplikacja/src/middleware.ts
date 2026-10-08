@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { decyzjaHosta, HOST_STREFY_KLIENTA, pochodzenieWitryny } from "@/lib/strefa-klienta";
 
 /**
  * Prosty in-memory rate limiter dla API routes.
@@ -58,18 +59,27 @@ function isRateLimited(ip: string, path: string): { limited: boolean; remaining:
   return { limited: false, remaining: limit - entry.count, resetAt: entry.resetAt };
 }
 
-const ALLOWED_ORIGINS = [
-  "https://e-kancelaria.app",
-  "https://www.e-kancelaria.app",
-];
+const NOINDEX = "noindex, nofollow, noarchive";
 
-// W dev pozwalamy na localhost
-if (process.env.NODE_ENV === "development") {
-  ALLOWED_ORIGINS.push("http://localhost:3000");
+function naglowkiStrefy(odpowiedz: NextResponse, strefa: boolean): NextResponse {
+  if (strefa) odpowiedz.headers.set("X-Robots-Tag", NOINDEX);
+  return odpowiedz;
 }
 
 export function middleware(request: NextRequest) {
   const path = request.nextUrl.pathname;
+  const host = request.headers.get("host");
+  const strefa = (host ?? "").toLowerCase().replace(/:\d+$/, "") === HOST_STREFY_KLIENTA;
+
+  const decyzja = decyzjaHosta(host, path, request.nextUrl.search, !!request.cookies.get("ek_session")?.value);
+  if (decyzja.typ === "przekieruj") {
+    return naglowkiStrefy(NextResponse.redirect(decyzja.adres, decyzja.status), strefa);
+  }
+  if (decyzja.typ === "przepisz") {
+    const cel = request.nextUrl.clone();
+    cel.pathname = decyzja.sciezka;
+    return naglowkiStrefy(NextResponse.rewrite(cel), strefa);
+  }
 
   // CSRF — weryfikacja Origin dla mutujących requestów (POST, PUT, DELETE, PATCH)
   // Wyjątek: /api/stripe/webhook — Stripe nie wysyła Origin, weryfikacja jest po podpisie HMAC
@@ -78,8 +88,7 @@ export function middleware(request: NextRequest) {
     !path.startsWith("/api/stripe/webhook") &&
     ["POST", "PUT", "DELETE", "PATCH"].includes(request.method)
   ) {
-    const origin = request.headers.get("origin");
-    if (!origin || !ALLOWED_ORIGINS.includes(origin)) {
+    if (!pochodzenieWitryny(request.headers.get("origin"))) {
       return NextResponse.json(
         { error: "Niedozwolone żądanie" },
         { status: 403 }
@@ -108,12 +117,12 @@ export function middleware(request: NextRequest) {
 
     const response = NextResponse.next();
     response.headers.set("X-RateLimit-Remaining", String(remaining));
-    return response;
+    return naglowkiStrefy(response, strefa);
   }
 
-  return NextResponse.next();
+  return naglowkiStrefy(NextResponse.next(), strefa);
 }
 
 export const config = {
-  matcher: ["/api/:path*"],
+  matcher: ["/((?!_next/static|_next/image).*)"],
 };

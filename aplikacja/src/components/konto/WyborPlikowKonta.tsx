@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { FolderOpen } from "lucide-react";
 import { czytelnyRozmiar, mozeTrafiacDoAnalizy, type PozycjaPrzestrzeni } from "@/lib/konto";
+import { adresStrefy } from "@/lib/strefa-klienta";
 
 interface Props {
   pliki: PozycjaPrzestrzeni[];
@@ -29,7 +30,7 @@ export default function WyborPlikowKonta({ pliki, wybrane, limitPlikow, onZmiana
       {dostepne.length === 0 ? (
         <p className="text-sm text-[var(--color-text-secondary)]">
           W przestrzeni konta nie ma dokumentów, które można dołączyć (PDF, JPEG, PNG, DOC, DOCX do 20 MB).{" "}
-          <Link href="/panel/pliki" className="underline text-[var(--color-text-link)]">Moje pliki</Link>
+          <Link href={adresStrefy("/panel/pliki")} className="underline text-[var(--color-text-link)]">Moje pliki</Link>
         </p>
       ) : (
         <>

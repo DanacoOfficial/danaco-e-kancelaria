@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { LogOut, Loader2 } from "lucide-react";
 import { wylogujWWorkerze } from "./wylogowanie";
+import { adresSerwisu } from "@/lib/strefa-klienta";
 
 /**
  * Wylogowanie z potwierdzeniem Workera (UI08): przejście na stronę główną dopiero po odpowiedzi 2xx.
@@ -17,7 +18,7 @@ export default function LogoutButton() {
     setBlad(null);
     const komunikat = await wylogujWWorkerze();
     if (komunikat === null) {
-      window.location.assign("/");
+      window.location.assign(adresSerwisu("/"));
       return;
     }
     setBlad(komunikat);

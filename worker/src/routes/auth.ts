@@ -9,7 +9,7 @@
  *  GET /auth/verify?token=<plaintext>[&purpose=<>]
  *    → ekran potwierdzenia (bez zużycia tokenu); POST /auth/verify z formularza
  *      zużywa token, zakłada konto (signup-verify), ustawia JWT cookie,
- *      redirect na ścieżkę powrotu albo /panel.
+ *      redirect na ścieżkę powrotu (trasy strefy klienta na login.e-kancelaria.app) albo panel.
  *
  *  POST /auth/logout
  *    → czyści cookie i unieważnia sesje konta (503, gdy zapis unieważnienia się nie udał).
@@ -28,6 +28,7 @@ import {
 import { wyslijPoczte } from "../lib/resend";
 import { zapiszZdarzenie } from "../lib/dziennik";
 import { DOMENA_USUNIETYCH, kontoAktywne } from "../lib/konto";
+import { ADRES_STREFY_KLIENTA, adresPowrotu } from "../lib/pochodzenie";
 import {
   templateLoginLink,
   templateSignupVerify,
@@ -137,7 +138,7 @@ export async function handleRequestLink(request: Request, env: Env): Promise<Res
     .run();
 
   // Budujemy link — callback do Next.js który potem wywoła worker /auth/verify
-  const verifyUrl = `${FRONTEND}/potwierdz-email?token=${plaintext}&purpose=${purpose}`;
+  const verifyUrl = `${ADRES_STREFY_KLIENTA}/potwierdz-email?token=${plaintext}&purpose=${purpose}`;
 
   const tpl = purpose === "signup-verify"
     ? templateSignupVerify(email, verifyUrl)
@@ -167,7 +168,7 @@ export async function handleRequestLink(request: Request, env: Env): Promise<Res
 function powrotZBledem(kod: string): Response {
   return new Response(null, {
     status: 303,
-    headers: { "Location": `${FRONTEND}/potwierdz-email?blad=${kod}` },
+    headers: { "Location": `${ADRES_STREFY_KLIENTA}/potwierdz-email?blad=${kod}` },
   });
 }
 
@@ -348,7 +349,7 @@ export async function handleVerifyPost(request: Request, env: Env): Promise<Resp
     ? meta.powrot
     : null;
 
-  const redirect = zadanyPowrot ? `${FRONTEND}${zadanyPowrot}` : `${FRONTEND}/panel`;
+  const redirect = adresPowrotu(zadanyPowrot);
 
   return new Response(null, {
     status: 303,
@@ -436,7 +437,7 @@ export async function handleZmienEmail(request: Request, env: Env): Promise<Resp
     .bind(hash, nowy, auth.sub, "email-change", JSON.stringify({ poprzedni: auth.email }), now + TTL["email-change"], now)
     .run();
 
-  const verifyUrl = `${FRONTEND}/potwierdz-email?token=${plaintext}&purpose=email-change`;
+  const verifyUrl = `${ADRES_STREFY_KLIENTA}/potwierdz-email?token=${plaintext}&purpose=email-change`;
   const tpl = templateZmianaEmail(nowy, verifyUrl);
   const wynik = await wyslijPoczte(env, "email-change", { to: nowy, subject: tpl.subject, html: tpl.html });
   if (!wynik.ok) {

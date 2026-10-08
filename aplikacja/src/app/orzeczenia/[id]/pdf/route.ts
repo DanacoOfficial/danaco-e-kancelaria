@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { czyZalogowany } from "@/lib/sesja";
+import { adresStrefy } from "@/lib/strefa-klienta";
 import { kartaOrzeczenia } from "@/lib/repozytorium-lex";
 import { orzeczeniePdf, nazwaPlikuOrzeczenia, type OrzeczenieDoPdf } from "@/lib/orzeczenie-pdf";
 
@@ -17,10 +18,7 @@ export async function GET(_req: NextRequest, kontekst: { params: Promise<{ id: s
   // surowym JSON-em (§ 8) — prowadzimy na logowanie z powrotem do orzeczenia.
   if (!(await czyZalogowany())) {
     const powrot = encodeURIComponent(`/orzeczenia/${numer}`);
-    return NextResponse.redirect(
-      new URL(`/zaloguj?powrot=${powrot}`, process.env.NEXT_PUBLIC_SITE_URL || "https://e-kancelaria.app"),
-      302,
-    );
+    return NextResponse.redirect(adresStrefy(`/zaloguj?powrot=${powrot}`), 302);
   }
   const karta = await kartaOrzeczenia(numer);
   if (!karta?.orzeczenie) {

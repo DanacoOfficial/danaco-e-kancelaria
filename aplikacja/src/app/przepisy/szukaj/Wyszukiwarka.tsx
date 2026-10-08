@@ -14,6 +14,7 @@ import type {
   WynikSzukania, TrafieniePrzepis, TrafienieOrzeczenie,
   TrafienieKomentarz, TrafienieLinia, WarstwaWyszukiwania,
 } from "@/lib/przepisy";
+import { adresStrefy } from "@/lib/strefa-klienta";
 
 type Zakladka = "wszystko" | "przepisy" | "orzecznictwo" | "komentarze" | "linie";
 
@@ -824,7 +825,7 @@ export default function Wyszukiwarka({ zapytaniePoczatkowe }: { zapytaniePoczatk
           {asystentBlad && (
             <p role="alert" className="text-sm text-[var(--color-error)] mt-2">
               {asystentBlad}
-              {asystentLimit && <> <Link href="/panel/plan" className="underline font-medium">Plany i kredyty</Link></>}
+              {asystentLimit && <> <Link href={adresStrefy("/panel/plan")} className="underline font-medium">Plany i kredyty</Link></>}
             </p>
           )}
         </div>

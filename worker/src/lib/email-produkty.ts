@@ -5,6 +5,7 @@
  */
 import { BRAND_PRIMARY, TEXT_MUTED, esc, layout } from "./email-templates";
 import { opisKwoty, type Produkt, type Waluta } from "./produkty";
+import { ADRES_STREFY_KLIENTA } from "./pochodzenie";
 
 const FRONTEND = "https://e-kancelaria.app";
 
@@ -46,12 +47,12 @@ function coDalej(d: DanePotwierdzeniaProduktu): string {
     : "";
   if (p.konto) {
     return `<p><strong>Co dalej</strong></p>
-<p>Plan ${esc(p.nazwa)} jest aktywny na Twoim koncie. Przestrzeń na pliki i limit zapytań do wyszukiwarki AI bazy LEX widzisz w panelu konta: <a href="${FRONTEND}/panel" style="color:${BRAND_PRIMARY};">${FRONTEND}/panel</a>.</p>
+<p>Plan ${esc(p.nazwa)} jest aktywny na Twoim koncie. Przestrzeń na pliki i limit zapytań do wyszukiwarki AI bazy LEX widzisz w panelu konta: <a href="${ADRES_STREFY_KLIENTA}/panel" style="color:${BRAND_PRIMARY};">${ADRES_STREFY_KLIENTA}/panel</a>.</p>
 <p>Plan odnawia się ${p.okresMiesiecy === 12 ? "co rok" : "co miesiąc"}. Zrezygnujesz z niego w panelu konta w dowolnym momencie; plan działa wtedy do końca opłaconego okresu.</p>`;
   }
   if (p.kredyty) {
     return `<p><strong>Co dalej</strong></p>
-<p>Zakup został dopisany do Twojego konta. Saldo i zużycie zapytań do wyszukiwarki AI bazy LEX widzisz w panelu konta: <a href="${FRONTEND}/panel/plan" style="color:${BRAND_PRIMARY};">${FRONTEND}/panel/plan</a>.</p>`;
+<p>Zakup został dopisany do Twojego konta. Saldo i zużycie zapytań do wyszukiwarki AI bazy LEX widzisz w panelu konta: <a href="${ADRES_STREFY_KLIENTA}/panel/plan" style="color:${BRAND_PRIMARY};">${ADRES_STREFY_KLIENTA}/panel/plan</a>.</p>`;
   }
   if (p.rodzaj === "abonament" && p.abonament) {
     const limit = p.abonament.limitMiesieczny === null
@@ -61,7 +62,7 @@ function coDalej(d: DanePotwierdzeniaProduktu): string {
       ? " Tam wygenerujesz też klucz API (dostęp przez REST API)."
       : "";
     return `<p><strong>Co dalej</strong></p>
-<p>Abonament jest aktywny (${esc(limit)}). Zaloguj się na ten adres e-mail — odsyłacz logowania wyślemy ze strony <a href="${FRONTEND}/zaloguj" style="color:${BRAND_PRIMARY};">${FRONTEND}/zaloguj</a> — i otwórz zakładkę „Abonament” w panelu konta: tam zakładasz analizy w ramach abonamentu i nimi zarządzasz.${api}</p>
+<p>Abonament jest aktywny (${esc(limit)}). Zaloguj się na ten adres e-mail — odsyłacz logowania wyślemy ze strony <a href="${ADRES_STREFY_KLIENTA}/zaloguj" style="color:${BRAND_PRIMARY};">${ADRES_STREFY_KLIENTA}/zaloguj</a> — i otwórz zakładkę „Abonament” w panelu konta: tam zakładasz analizy w ramach abonamentu i nimi zarządzasz.${api}</p>
 <p>Abonament odnawia się co miesiąc. Zrezygnujesz z niego w panelu konta w dowolnym momencie; abonament działa wtedy do końca opłaconego okresu.</p>${reczne}`;
   }
   if (p.grupa === "lexarena") {

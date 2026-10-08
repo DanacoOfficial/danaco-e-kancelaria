@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { adresAdministratora } from "@/lib/admin";
+import { adresStrefy } from "@/lib/strefa-klienta";
 
 export const dynamic = "force-dynamic";
 
@@ -27,7 +28,7 @@ const ZAKLADKI = [
  */
 export default async function UkladAdministracji({ children }: { children: ReactNode }) {
   const admin = await adresAdministratora();
-  if (!admin) redirect("/panel");
+  if (!admin) redirect(adresStrefy("/panel"));
 
   return (
     <div className="min-h-screen bg-[var(--color-bg-page)]">
@@ -41,7 +42,7 @@ export default async function UkladAdministracji({ children }: { children: React
               <h1 className="font-display text-2xl font-bold">Administracja</h1>
             </div>
             <p className="text-sm text-[var(--color-text-light-muted)]">
-              {admin} · <Link href="/panel" className="underline hover:text-[var(--color-text-light)]">panel klienta</Link>
+              {admin} · <Link href={adresStrefy("/panel")} className="underline hover:text-[var(--color-text-light)]">panel klienta</Link>
             </p>
           </div>
           <nav className="mt-5 flex flex-wrap gap-1">

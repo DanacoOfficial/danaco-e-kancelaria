@@ -11,6 +11,7 @@ import { STRONY_POMOCY } from "@/data/landing-pomoc";
 import { precedensy } from "@/data/precedensy";
 import { LEGAL_URLS } from "@/data/legal/url-mapping";
 import { AKTY_PRZEPISOW, adresArtykulu, numerCzytelny } from "@/data/przepisy";
+import { adresStrefy } from "@/lib/strefa-klienta";
 
 export const metadata: Metadata = {
   title: "Mapa strony",
@@ -83,7 +84,7 @@ export default function MapaStronyPage() {
                 { href: "/o-nas", label: "O nas" },
                 { href: "/kontakt", label: "Kontakt" },
                 { href: "/miasta", label: "Pomoc prawna — wszystkie miasta" },
-                { href: "/zaloguj", label: "Logowanie" },
+                { href: adresStrefy("/zaloguj"), label: "Logowanie" },
               ].map((l) => (
                 <li key={l.href}>
                   <Link href={l.href} className={LINK_CLS}>{l.label}</Link>

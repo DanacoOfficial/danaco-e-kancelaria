@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { BookmarkPlus, FileDown, Loader2 } from "lucide-react";
+import { adresStrefy } from "@/lib/strefa-klienta";
 
 type Pozycja = { rodzaj: "jednostka"; akt: string; numer: string } | { rodzaj: "orzeczenie"; id: number };
 
@@ -44,10 +45,10 @@ export default function ZapiszWPrzestrzeni({ pozycja }: { pozycja: Pozycja }) {
         {trwa === "pdf" ? <Loader2 size={15} className="animate-spin" /> : <FileDown size={15} aria-hidden="true" />}
         Zapisz PDF w moich plikach
       </button>
-      {info && <span className="text-sm text-[var(--color-success)]">{info} <Link href="/panel/pliki" className="underline">Moje pliki</Link></span>}
+      {info && <span className="text-sm text-[var(--color-success)]">{info} <Link href={adresStrefy("/panel/pliki")} className="underline">Moje pliki</Link></span>}
       {blad && (
         <span role="alert" className="text-sm text-[var(--color-error)]">
-          {blad.tekst} {blad.miejsce && <Link href="/panel/plan" className="underline">Plany konta</Link>}
+          {blad.tekst} {blad.miejsce && <Link href={adresStrefy("/panel/plan")} className="underline">Plany konta</Link>}
         </span>
       )}
     </div>

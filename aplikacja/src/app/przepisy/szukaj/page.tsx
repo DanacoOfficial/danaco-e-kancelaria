@@ -5,6 +5,7 @@ import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import Wyszukiwarka from "./Wyszukiwarka";
 import { czyZalogowany } from "@/lib/sesja";
+import { adresStrefy } from "@/lib/strefa-klienta";
 
 // Strona żyje z interakcji, a wyniki zależą od zapytania — nie ma czego
 // indeksować, a robots.txt i tak wyłącza tę ścieżkę.
@@ -95,13 +96,13 @@ export default async function StronaWyszukiwarki({ searchParams }: Props) {
 
                 <div className="flex flex-wrap justify-center gap-3">
                   <Link
-                    href={`/rejestracja?powrot=${powrot}`}
+                    href={adresStrefy(`/rejestracja?powrot=${powrot}`)}
                     className="inline-flex items-center gap-2 px-6 py-3 rounded-[var(--radius-button)] bg-[var(--color-brand-primary)] text-white font-semibold text-sm hover:bg-[var(--color-brand-primary-hover)] transition-colors"
                   >
                     Załóż bezpłatne konto
                   </Link>
                   <Link
-                    href={`/zaloguj?powrot=${powrot}`}
+                    href={adresStrefy(`/zaloguj?powrot=${powrot}`)}
                     className="inline-flex items-center gap-2 px-6 py-3 rounded-[var(--radius-button)] border border-[var(--color-border-default)] text-sm font-medium text-[var(--color-text-secondary)] hover:border-[var(--color-brand-primary)] transition-colors"
                   >
                     Mam już konto — zaloguj mnie

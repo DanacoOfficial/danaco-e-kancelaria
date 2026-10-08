@@ -18,6 +18,7 @@ import Przycisk from "@/components/ui/Przycisk";
 import { przekazStanSprawy } from "@/lib/google-ads";
 import { kluczPakietuSprawy, pakietMaPismo, zakonczSzkic } from "@/app/zgloszenie/szkic-sprawy";
 import { brakiZakresu, opisBrakow } from "./braki-zakresu";
+import { adresStrefy } from "@/lib/strefa-klienta";
 
 const WORKER_URL = process.env.NEXT_PUBLIC_WORKER_URL || "https://api.e-kancelaria.app";
 const POLL_INTERVAL = 4000; // 4 sekundy przez pierwsze 2 minuty
@@ -485,7 +486,7 @@ export default function WynikPage() {
               <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
                 {rodzajBledu === "logowanie" && (
                   <Link
-                    href={`/zaloguj?powrot=${encodeURIComponent(`/wynik/${sessionId}`)}`}
+                    href={adresStrefy(`/zaloguj?powrot=${encodeURIComponent(`/wynik/${sessionId}`)}`)}
                     className="px-6 py-2.5 rounded-[var(--radius-button)] bg-[var(--color-brand-primary)] text-white text-sm font-medium"
                   >
                     Zaloguj się

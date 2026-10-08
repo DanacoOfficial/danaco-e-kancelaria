@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Download, Loader2, Trash2, BellRing, BellOff } from "lucide-react";
+import { adresSerwisu } from "@/lib/strefa-klienta";
 
 const WORKER_URL = process.env.NEXT_PUBLIC_WORKER_URL || "https://api.e-kancelaria.app";
 
@@ -66,7 +67,7 @@ export default function DaneKonta({ newsletterWlaczony }: { newsletterWlaczony: 
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({}),
       });
-      if (res.ok) window.location.href = "/";
+      if (res.ok) window.location.href = adresSerwisu("/");
       else {
         const d = (await res.json().catch(() => ({}))) as { error?: string; kod?: string };
         setBlad(d.kod === "aktywny_abonament" && d.error ? d.error : "Nie udało się usunąć konta. Napisz na support@e-kancelaria.app");

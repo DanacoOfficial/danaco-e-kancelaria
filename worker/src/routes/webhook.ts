@@ -21,6 +21,7 @@ import {
 import { zapiszZdarzenie, blad as bladDziennika } from "../lib/dziennik";
 import { sqlLicznikOplaconych } from "../lib/platnosc";
 import { zapiszZdarzenieLejka } from "../lib/lejek";
+import { ADRES_STREFY_KLIENTA } from "../lib/pochodzenie";
 
 const FRONTEND = "https://e-kancelaria.app";
 const SIGNUP_TTL_MS = 24 * 60 * 60 * 1000; // 24h
@@ -455,7 +456,7 @@ async function wyslijPoZakupie(env: Env, d: {
         JSON.stringify({ terms_accepted: true, newsletter_opt_in: d.newsletterOptIn }),
         d.now + SIGNUP_TTL_MS, d.now,
       ).run();
-      const verifyUrl = `${FRONTEND}/potwierdz-email?token=${plaintext}&purpose=signup-verify`;
+      const verifyUrl = `${ADRES_STREFY_KLIENTA}/potwierdz-email?token=${plaintext}&purpose=signup-verify`;
       const tpl = templateSignupVerify(d.email, verifyUrl);
       await wyslijPoczte(env, "signup-verify", { to: d.email, subject: tpl.subject, html: tpl.html });
     } catch (err) {

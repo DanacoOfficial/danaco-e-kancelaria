@@ -8,6 +8,7 @@ import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import { WORKER_URL, formatKwoty } from "@/lib/produkty";
 import { przekazStanZamowienia } from "@/lib/google-ads";
+import { adresStrefy } from "@/lib/strefa-klienta";
 
 interface StanZamowienia {
   id: string;
@@ -145,8 +146,8 @@ function Zamowienie() {
                     Abonament jest aktywny{stan.abonament?.limit != null ? ` (do ${stan.abonament.limit} analiz miesięcznie)` : " (bez limitu liczby analiz)"}. Zaloguj się na adres z zamówienia: w panelu konta, w zakładce „Abonament”, zakładasz analizy i zarządzasz abonamentem.
                   </p>
                   <div className="flex flex-wrap gap-3">
-                    <Link href="/panel" className="inline-flex px-5 py-3 rounded-[var(--radius-button)] bg-[var(--color-brand-primary)] text-white font-semibold text-sm">Przejdź do panelu</Link>
-                    <Link href="/zaloguj" className="inline-flex px-5 py-3 rounded-[var(--radius-button)] border border-[var(--color-border-default)] font-semibold text-sm">Zaloguj się</Link>
+                    <Link href={adresStrefy("/panel")} className="inline-flex px-5 py-3 rounded-[var(--radius-button)] bg-[var(--color-brand-primary)] text-white font-semibold text-sm">Przejdź do panelu</Link>
+                    <Link href={adresStrefy("/zaloguj")} className="inline-flex px-5 py-3 rounded-[var(--radius-button)] border border-[var(--color-border-default)] font-semibold text-sm">Zaloguj się</Link>
                   </div>
                 </>
               )}
@@ -155,15 +156,15 @@ function Zamowienie() {
                   <p className="text-sm text-[var(--color-text-secondary)]">
                     Plan {stan.produkt.nazwa} jest aktywny na Twoim koncie: większa przestrzeń na pliki i tygodniowy limit zapytań do wyszukiwarki AI bazy LEX.
                   </p>
-                  <Link href="/panel/plan" className="inline-flex px-5 py-3 rounded-[var(--radius-button)] bg-[var(--color-brand-primary)] text-white font-semibold text-sm">Przejdź do panelu konta</Link>
+                  <Link href={adresStrefy("/panel/plan")} className="inline-flex px-5 py-3 rounded-[var(--radius-button)] bg-[var(--color-brand-primary)] text-white font-semibold text-sm">Przejdź do panelu konta</Link>
                 </>
               )}
               {grupa === "kredyty" && (
                 <>
                   <p className="text-sm text-[var(--color-text-secondary)]">Zakup został dopisany do Twojego konta. Wykorzystasz go w wyszukiwarce AI bazy LEX.</p>
                   <div className="flex flex-wrap gap-3">
-                    <Link href="/panel/baza-lex" className="inline-flex px-5 py-3 rounded-[var(--radius-button)] bg-[var(--color-brand-primary)] text-white font-semibold text-sm">Otwórz bazę LEX</Link>
-                    <Link href="/panel/plan" className="inline-flex px-5 py-3 rounded-[var(--radius-button)] border border-[var(--color-border-default)] font-semibold text-sm">Saldo i plany</Link>
+                    <Link href={adresStrefy("/panel/baza-lex")} className="inline-flex px-5 py-3 rounded-[var(--radius-button)] bg-[var(--color-brand-primary)] text-white font-semibold text-sm">Otwórz bazę LEX</Link>
+                    <Link href={adresStrefy("/panel/plan")} className="inline-flex px-5 py-3 rounded-[var(--radius-button)] border border-[var(--color-border-default)] font-semibold text-sm">Saldo i plany</Link>
                   </div>
                 </>
               )}
@@ -179,7 +180,7 @@ function Zamowienie() {
           )}
           {stan && oplacone && (grupa === "b2b" || grupa === "rodzinny") && (
             <p className="mt-4 text-xs text-[var(--color-text-muted)]">
-              Nie masz jeszcze hasła — logowanie działa przez odsyłacz wysyłany e-mailem na stronie <Link href="/zaloguj" className="underline">Zaloguj się</Link>.
+              Nie masz jeszcze hasła — logowanie działa przez odsyłacz wysyłany e-mailem na stronie <Link href={adresStrefy("/zaloguj")} className="underline">Zaloguj się</Link>.
             </p>
           )}
         </div>

@@ -6,6 +6,7 @@ import { ArrowLeft, Loader2, Mail, CheckCircle2 } from "lucide-react";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import { useSciezkaPowrotu } from "@/hooks/useSciezkaPowrotu";
+import { adresSerwisu } from "@/lib/strefa-klienta";
 
 const WORKER_URL = process.env.NEXT_PUBLIC_WORKER_URL || "https://api.e-kancelaria.app";
 
@@ -61,7 +62,7 @@ export default function ZalogujPage() {
       <main id="main-content" className="flex-1 bg-[var(--color-bg-page)] pt-24 pb-16">
         <div className="mx-auto max-w-md px-6">
           <Link
-            href="/"
+            href={adresSerwisu("/")}
             className="inline-flex items-center gap-1 text-sm text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)] mb-6"
           >
             <ArrowLeft size={14} /> Strona główna

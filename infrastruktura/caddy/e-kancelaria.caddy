@@ -1,9 +1,7 @@
 # e-kancelaria.app — aplikacja Next.js (3000), most silnika (3100). Przeniesione z nginx (danaco-web) 15.09.2026.
-www.e-kancelaria.app {
-	redir https://e-kancelaria.app{uri} permanent
-}
-e-kancelaria.app {
-	encode zstd gzip
+# login.e-kancelaria.app (08.10.2026) — strefa klienta tej samej aplikacji Next; podział tras wykonuje src/middleware.ts.
+# Nagłówki bezpieczeństwa, ograniczenie do Cloudflare i odrzucanie skanerów są wspólne dla obu hostów.
+(ekancelaria-zabezpieczenia) {
 	header {
 		Strict-Transport-Security "max-age=63072000; includeSubDomains; preload"
 		X-Frame-Options "DENY"
@@ -12,6 +10,25 @@ e-kancelaria.app {
 		Permissions-Policy "geolocation=(), microphone=(), camera=(), payment=()"
 		-Server
 	}
+	# R4-N3 (07.10.2026): apex jest za proxy Cloudflare, więc origin przyjmuje tylko połączenia z jego zakresów (te same co trusted_proxies
+	# w Caddyfile), z pętli zwrotnej, sieci prywatnych (vRack, docker) i własnych adresów serwera. Połączenia wprost na IP omijałyby WAF i limity Cloudflare.
+	# Zakresy Cloudflare zmieniają się rzadko (api.cloudflare.com/client/v4/ips); przy zmianie zaktualizować oba miejsca. Wyłączenie proxy Cloudflare wymaga usunięcia tego bloku.
+	@poza_cloudflare not remote_ip 173.245.48.0/20 103.21.244.0/22 103.22.200.0/22 103.31.4.0/22 141.101.64.0/18 108.162.192.0/18 190.93.240.0/20 188.114.96.0/20 197.234.240.0/22 198.41.128.0/17 162.158.0.0/15 104.16.0.0/13 104.24.0.0/14 172.64.0.0/13 131.0.72.0/22 2400:cb00::/32 2606:4700::/32 2803:f800::/32 2405:b500::/32 2405:8100::/32 2a06:98c0::/29 2c0f:f248::/32 private_ranges 193.70.46.37 2001:41d0:303:c25::
+	handle @poza_cloudflare {
+		abort
+	}
+	# Skanery podatności (.env, .git, WordPress, PHP) — 404 bez angażowania Next (NoFallbackError w dzienniku).
+	@skanery path_regexp skanery (?i)((^|/)\.(env|git|aws|npmrc|svn|ht)|^/(wp-|wordpress)|\.php$|^/(cgi-bin|@fs|actuator|proc)/)
+	handle @skanery {
+		respond 404
+	}
+}
+www.e-kancelaria.app {
+	redir https://e-kancelaria.app{uri} permanent
+}
+e-kancelaria.app {
+	encode zstd gzip
+	import ekancelaria-zabezpieczenia
 	log {
 		# Retencja zgodna z retencja_ekancelaria.py (90 dni): roll_keep 10 dawało ok. 13 dni, za mało na kontrolę
 		# indeksacji po 28 dniach (pobrania Googlebota); 60 plików po 50 MiB to najwyżej 3 GiB.
@@ -21,13 +38,6 @@ e-kancelaria.app {
 			roll_keep_for 2160h
 		}
 	}
-	# R4-N3 (07.10.2026): apex jest za proxy Cloudflare, więc origin przyjmuje tylko połączenia z jego zakresów (te same co trusted_proxies
-	# w Caddyfile), z pętli zwrotnej, sieci prywatnych (vRack, docker) i własnych adresów serwera. Połączenia wprost na IP omijałyby WAF i limity Cloudflare.
-	# Zakresy Cloudflare zmieniają się rzadko (api.cloudflare.com/client/v4/ips); przy zmianie zaktualizować oba miejsca. Wyłączenie proxy Cloudflare wymaga usunięcia tego bloku.
-	@poza_cloudflare not remote_ip 173.245.48.0/20 103.21.244.0/22 103.22.200.0/22 103.31.4.0/22 141.101.64.0/18 108.162.192.0/18 190.93.240.0/20 188.114.96.0/20 197.234.240.0/22 198.41.128.0/17 162.158.0.0/15 104.16.0.0/13 104.24.0.0/14 172.64.0.0/13 131.0.72.0/22 2400:cb00::/32 2606:4700::/32 2803:f800::/32 2405:b500::/32 2405:8100::/32 2a06:98c0::/29 2c0f:f248::/32 private_ranges 193.70.46.37 2001:41d0:303:c25::
-	handle @poza_cloudflare {
-		abort
-	}
 	@dpl expression `{query.dpl}.startsWith("dpl_")`
 	handle @dpl {
 		respond 410
@@ -36,11 +46,6 @@ e-kancelaria.app {
 	@null path_regexp ^/(.+/)?null$
 	# handle (nie samo respond): w kolejności Caddy handle wyprzedza respond, więc ogólny handle przechwytywał te ścieżki.
 	handle @null {
-		respond 404
-	}
-	# Skanery podatności (.env, .git, WordPress, PHP) — 404 bez angażowania Next (NoFallbackError w dzienniku).
-	@skanery path_regexp skanery (?i)((^|/)\.(env|git|aws|npmrc|svn|ht)|^/(wp-|wordpress)|\.php$|^/(cgi-bin|@fs|actuator|proc)/)
-	handle @skanery {
 		respond 404
 	}
 	handle /apple-icon {
@@ -81,6 +86,29 @@ e-kancelaria.app {
 	handle {
 		reverse_proxy 127.0.0.1:3000 {
 			# Limity zapytań w aplikacji liczą adres z X-Real-IP (dawniej ustawiał go nginx).
+			header_up X-Real-IP {client_ip}
+			transport http {
+				read_timeout 300s
+			}
+		}
+	}
+}
+login.e-kancelaria.app {
+	encode zstd gzip
+	import ekancelaria-zabezpieczenia
+	header X-Robots-Tag "noindex, nofollow, noarchive"
+	log {
+		output file /danaco-services/logs/e-kancelaria-app/production/caddy/e-kancelaria-login.access.log {
+			roll_size 50MiB
+			roll_keep 60
+			roll_keep_for 2160h
+		}
+	}
+	handle_errors {
+		respond {err.status_code}
+	}
+	handle {
+		reverse_proxy 127.0.0.1:3000 {
 			header_up X-Real-IP {client_ip}
 			transport http {
 				read_timeout 300s

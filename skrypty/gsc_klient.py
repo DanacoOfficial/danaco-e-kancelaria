@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """Wspólny klient Google Search Console dla skryptów e-kancelaria.app (konto usługi, tylko odczyt oraz zgłoszenie map).
 
-Klucz konta usługi leży na danaco-nexus i jest czytany przez ssh w pamięci; nie jest zapisywany ani wypisywany.
+Klucz konta usługi leży na danaco-nexus. Skrypty uruchamia się na nexusie (klucz czytany lokalnie, JWT podpisywany przez
+openssl z deskryptora potoku); poza nexusem klucz jest czytany przez ssh w pamięci. Nigdy nie jest zapisywany ani wypisywany.
 Moduł używają: gsc-audyt.py (pełny audyt), gsc-kontrola-cykliczna.py (pomiar po wdrożeniu) i kolejka-indeksacji.py.
 """
+import base64
 import json
 import os
 import re
@@ -15,7 +17,6 @@ import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 
-import jwt  # PyJWT
 
 WITRYNA = "sc-domain:e-kancelaria.app"
 BAZA = "https://e-kancelaria.app"
@@ -33,12 +34,43 @@ FRAZY_USLUG = ["pisma procesowe wrocław", "pisma procesowe łódź", "sprzeciw 
 API_INSPEKCJA = "https://searchconsole.googleapis.com/v1/urlInspection/index:inspect"
 
 
+def _b64(b):
+    return base64.urlsafe_b64encode(b).rstrip(b"=").decode()
+
+
+def _podpis_rs256(dane, klucz_pem):
+    """Podpis RS256 przez openssl; klucz trafia do openssl potokiem (/dev/fd), bez pliku na dysku."""
+    r, w = os.pipe()
+    try:
+        p = subprocess.Popen(["openssl", "dgst", "-sha256", "-sign", f"/dev/fd/{r}"], stdin=subprocess.PIPE,
+                             stdout=subprocess.PIPE, stderr=subprocess.PIPE, pass_fds=(r,))
+        os.close(r)
+        os.write(w, klucz_pem.encode())
+        os.close(w)
+        w = None
+        wyj, _ = p.communicate(dane)
+        if p.returncode != 0:
+            raise RuntimeError("openssl: podpis JWT nieudany")
+        return wyj
+    finally:
+        if w is not None:
+            os.close(w)
+
+
+def klucz_konta():
+    if os.path.exists(KLUCZ):
+        return json.load(open(KLUCZ))
+    return json.loads(subprocess.check_output(["ssh", "-o", "BatchMode=yes", "danaco-nexus", f"cat {KLUCZ}"]))
+
+
 def token(zakres="https://www.googleapis.com/auth/webmasters.readonly"):
     """Token dostępu z klucza konta usługi. Zakres tylko do odczytu; zgłoszenie map wymaga `auth/webmasters`."""
-    d = json.loads(subprocess.check_output(["ssh", "-o", "BatchMode=yes", "danaco-nexus", f"cat {KLUCZ}"]))
+    d = klucz_konta()
     teraz = int(time.time())
-    a = jwt.encode({"iss": d["client_email"], "scope": zakres, "aud": d["token_uri"],
-                    "iat": teraz, "exp": teraz + 3600}, d["private_key"], algorithm="RS256")
+    naglowek = _b64(json.dumps({"alg": "RS256", "typ": "JWT"}).encode())
+    tresc = _b64(json.dumps({"iss": d["client_email"], "scope": zakres, "aud": d["token_uri"],
+                              "iat": teraz, "exp": teraz + 3600}).encode())
+    a = f"{naglowek}.{tresc}." + _b64(_podpis_rs256(f"{naglowek}.{tresc}".encode(), d["private_key"]))
     b = urllib.parse.urlencode({"grant_type": "urn:ietf:params:oauth:grant-type:jwt-bearer", "assertion": a}).encode()
     return json.load(urllib.request.urlopen(d["token_uri"], b, timeout=60))["access_token"]
 

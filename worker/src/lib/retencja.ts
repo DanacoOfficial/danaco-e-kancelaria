@@ -1,6 +1,11 @@
 /**
  * Retencja danych (RODO) w D1 i R2 zgodnie z Polityką prywatności § 9 ust. 2.
  *
+ * Treści w przestrzeni konta (pliki, notatki, eksporty z bazy LEX i analizy zachowane w przestrzeni) są
+ * przechowywane w ramach konta i jego limitu: do ich usunięcia przez użytkownika albo usunięcia konta.
+ * Zakończona analiza konta, której 30-dniowy okres mija, trafia do przestrzeni automatycznie, jeśli
+ * mieści się w limicie planu; w przeciwnym razie jej treść jest usuwana jak dotąd.
+ *
  * Uruchamia ją zegar dobowy (wrangler.toml, 02:30 UTC) i trasa /internal/retencja.
  * Tryb „proba” tylko liczy, co zostałoby usunięte; tryb „wykonaj” usuwa.
  * Każdy krok jest niezależny: błąd jednego nie zatrzymuje pozostałych.
@@ -8,6 +13,7 @@
 
 import type { Env } from "../index";
 import { kluczePlikow } from "./pliki";
+import { planUzytkownika, SQL_BAJTY_SPRAWY, SQL_ZAJETA_PRZESTRZEN, zachowajSprawe } from "./plan-konta";
 
 const DZIEN_MS = 24 * 60 * 60 * 1000;
 
@@ -27,6 +33,8 @@ export const OKRESY_DNI = {
   porzuconyKoszyk: 30,
   dokumentacjaRozliczeniowa: 6 * 365,
   rezerwacjaUploadu: 1,
+  rezerwacjaPrzestrzeni: 1,
+  zapytaniaAi: 90,
 } as const;
 
 /** Ta sama domena pseudonimów co przy usunięciu konta (routes/users.ts). */
@@ -39,6 +47,8 @@ export interface WynikKroku {
   kandydaci: number;
   zmienione: number;
   pliki?: number;
+  /** Analizy kont przeniesione do przestrzeni konta zamiast usunięcia treści (w próbie: które by się zmieściły). */
+  zachowane?: number;
   blad?: string;
 }
 
@@ -116,7 +126,7 @@ const WARUNEK_WYGASLEJ_SPRAWY = `(
     OR dane_pisma IS NOT NULL
     OR email NOT LIKE '%${DOMENA_USUNIETYCH}'
     OR pliki_retencja_at IS NULL
-  ) AND NOT EXISTS (
+  ) AND konto_zachowane_at IS NULL AND NOT EXISTS (
     SELECT 1 FROM case_file_upload_reservations r
     WHERE r.case_id = cases.id AND r.created_at >= ?3
   )`;
@@ -131,10 +141,24 @@ async function trescSpraw(env: Env, o: Required<Opcje>, raport: RaportRetencji):
     pliki: 0,
   };
   const porcja = await env.DB.prepare(
-    `SELECT id, status, file_keys, updated_at FROM cases WHERE ${WARUNEK_WYGASLEJ_SPRAWY} ORDER BY updated_at LIMIT ?4`,
-  ).bind(prog, progWToku, progRezerwacji, o.maksSpraw).all<{ id: string; status: string; file_keys: string | null; updated_at: number }>();
+    `SELECT id, status, file_keys, updated_at, user_id, result IS NOT NULL AS tresc FROM cases
+     WHERE ${WARUNEK_WYGASLEJ_SPRAWY} ORDER BY updated_at LIMIT ?4`,
+  ).bind(prog, progWToku, progRezerwacji, o.maksSpraw).all<{
+    id: string; status: string; file_keys: string | null; updated_at: number; user_id: string | null; tresc: number;
+  }>();
 
   for (const s of porcja.results ?? []) {
+    // Zakończona analiza aktywnego konta zostaje w przestrzeni konta, jeśli mieści się w limicie planu.
+    if (s.status === "completed" && s.tresc && s.user_id && await kontoAktywneRetencji(env, s.user_id)) {
+      const { plan } = await planUzytkownika(env, s.user_id, o.teraz);
+      const zachowana = o.tryb === "wykonaj"
+        ? await zachowajSprawe(env, s.id, s.user_id, plan.przestrzenB, o.teraz)
+        : await miesciSieWPrzestrzeni(env, s.id, s.user_id, plan.przestrzenB);
+      if (zachowana) {
+        wynik.zachowane = (wynik.zachowane ?? 0) + 1;
+        continue;
+      }
+    }
     const plikow = kluczePlikow(s.file_keys).length;
     if (raport.przyklady.length < 20) {
       raport.przyklady.push({ id: s.id.slice(0, 8), status: s.status, wiek_dni: Math.floor((o.teraz - s.updated_at) / DZIEN_MS), plikow });
@@ -157,6 +181,35 @@ async function trescSpraw(env: Env, o: Required<Opcje>, raport: RaportRetencji):
     }
   }
   return wynik;
+}
+
+async function kontoAktywneRetencji(env: Env, userId: string): Promise<boolean> {
+  const w = await env.DB.prepare("SELECT 1 AS ok FROM users WHERE id = ? AND email NOT LIKE ? AND email_verified_at IS NOT NULL")
+    .bind(userId, `%${DOMENA_USUNIETYCH}`).first();
+  return !!w;
+}
+
+async function miesciSieWPrzestrzeni(env: Env, caseId: string, userId: string, limitB: number): Promise<boolean> {
+  const w = await env.DB.prepare(
+    `SELECT ${SQL_ZAJETA_PRZESTRZEN} + ${SQL_BAJTY_SPRAWY} <= ? AS miesci FROM cases WHERE id = ?`,
+  ).bind(userId, userId, limitB, caseId).first<{ miesci: number }>();
+  return !!w?.miesci;
+}
+
+/** Przerwany zapis do przestrzeni konta: rezerwacja starsza niż doba znika razem z ewentualnym obiektem R2. */
+async function rezerwacjePrzestrzeni(env: Env, o: Required<Opcje>): Promise<WynikKroku> {
+  const prog = o.teraz - OKRESY_DNI.rezerwacjaPrzestrzeni * DZIEN_MS;
+  const kandydaci = await licz(env, "SELECT COUNT(*) AS n FROM konto_pliki WHERE status = 'rezerwacja' AND created_at < ?", prog);
+  if (o.tryb === "proba" || kandydaci === 0) return { kandydaci, zmienione: 0 };
+  const stare = await env.DB.prepare(
+    "SELECT id, klucz FROM konto_pliki WHERE status = 'rezerwacja' AND created_at < ? ORDER BY created_at LIMIT 100",
+  ).bind(prog).all<{ id: string; klucz: string }>();
+  let zmienione = 0;
+  for (const r of stare.results ?? []) {
+    if (r.klucz.startsWith("konto/")) await env.FILES.delete(r.klucz);
+    zmienione += await zmien(env, "DELETE FROM konto_pliki WHERE id = ? AND status = 'rezerwacja'", r.id);
+  }
+  return { kandydaci, zmienione, pliki: zmienione };
 }
 
 async function wynikiBiegow(env: Env, o: Required<Opcje>): Promise<WynikKroku> {
@@ -331,6 +384,7 @@ export async function uruchomRetencje(env: Env, opcje: Opcje): Promise<RaportRet
 
   const kroki: Array<[string, () => Promise<WynikKroku>]> = [
     ["rezerwacje_uploadow", () => stareRezerwacjeUploadow(env, o)],
+    ["rezerwacje_przestrzeni_konta", () => rezerwacjePrzestrzeni(env, o)],
     ["tresc_spraw", () => trescSpraw(env, o, raport)],
     ["wyniki_biegow_silnika", () => wynikiBiegow(env, o)],
     ["metadane_biegow_silnika", () => usunStare(env, o, "analizy_cli", "created_at", OKRESY_DNI.metadaneBieguSilnika)],
@@ -343,8 +397,11 @@ export async function uruchomRetencje(env: Env, opcje: Opcje): Promise<RaportRet
       // Konto zakładane przy zakupie produktu (abonament, LexArena, VIP) nie ma spraw, a trzyma dostęp przez user_id.
       `email_verified_at IS NULL AND NOT EXISTS (SELECT 1 FROM cases WHERE cases.user_id = users.id)
        AND NOT EXISTS (SELECT 1 FROM zamowienia_produktow z WHERE z.user_id = users.id OR lower(z.email) = lower(users.email))
-       AND NOT EXISTS (SELECT 1 FROM abonamenty a WHERE a.user_id = users.id OR lower(a.email) = lower(users.email))`,
+       AND NOT EXISTS (SELECT 1 FROM abonamenty a WHERE a.user_id = users.id OR lower(a.email) = lower(users.email))
+       AND NOT EXISTS (SELECT 1 FROM konto_pliki kp WHERE kp.user_id = users.id)
+       AND NOT EXISTS (SELECT 1 FROM kredyty_ruchy kr WHERE kr.user_id = users.id)`,
     )],
+    ["zapytania_ai", () => usunStare(env, o, "lex_ai_zapytania", "created_at", OKRESY_DNI.zapytaniaAi)],
     ["odsylacze_logowania", () => usunStare(env, o, "magic_links", "created_at", OKRESY_DNI.odsylaczeLogowania)],
     ["dziennik_poczty", () => usunStare(env, o, "poczta_dziennik", "created_at", OKRESY_DNI.dziennikPoczty)],
     ["porzucone_koszyki", () => usunStare(env, o, "abandonment", "first_seen_at", OKRESY_DNI.porzuconyKoszyk)],

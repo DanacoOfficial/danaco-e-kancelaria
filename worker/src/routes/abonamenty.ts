@@ -1,7 +1,8 @@
 import type { Env } from "../index";
 import { authenticate, sha256Hex } from "../lib/auth";
 import {
-  abonamentMaDostep, nowyKluczApi, okresAbonamentu, produkt, WZORZEC_KLUCZA_API, type Produkt,
+  abonamentMaDostep, nowyKluczApi, okresAbonamentu, produkt, sqlRodziny, WZORZEC_KLUCZA_API, type Produkt,
+  type RodzinaAbonamentu,
 } from "../lib/produkty";
 import { alertOperatora } from "../lib/alert-operatora";
 import { analyzeCase } from "./analyze";
@@ -60,9 +61,13 @@ interface Wywolujacy {
   zKlucza: boolean;
 }
 
-async function wierszPoUzytkowniku(env: Env, userId: string): Promise<WierszAbonamentu | null> {
+/** Najnowszy abonament konta w danej rodzinie; plan konta nie jest abonamentem analiz i odwrotnie. */
+export async function wierszPoUzytkowniku(
+  env: Env, userId: string, rodzina: RodzinaAbonamentu = "analizy",
+): Promise<WierszAbonamentu | null> {
   return env.DB.prepare(
-    `SELECT ${KOLUMNY} FROM abonamenty WHERE user_id = ? ORDER BY (status = 'zakonczony'), created_at DESC LIMIT 1`,
+    `SELECT ${KOLUMNY} FROM abonamenty WHERE user_id = ? AND ${sqlRodziny(rodzina)}
+     ORDER BY (status = 'zakonczony'), created_at DESC LIMIT 1`,
   ).bind(userId).first<WierszAbonamentu>();
 }
 
@@ -288,8 +293,12 @@ async function abonamentDlaWitryny(request: Request, env: Env): Promise<WierszAb
   if (!env.WORKER_SECRET || !rownyStaly(podany, env.WORKER_SECRET)) return json({ ok: false, kod: "brak_upowaznienia" }, 401);
   const u = await uzytkownikZSesji(request, env);
   if (!u) return json({ error: "Unauthorized" }, 401);
-  const a = await wierszPoUzytkowniku(env, u.id);
-  if (!a || !czyDostepny(a, Date.now())) return json({ error: "Brak aktywnego abonamentu.", kod: "abonament_nieaktywny" }, 404);
+  // ?rodzaj=konto wskazuje plan konta (rezygnacja z planu w panelu); bez parametru — abonament analiz.
+  const rodzina: RodzinaAbonamentu = new URL(request.url).searchParams.get("rodzaj") === "konto" ? "konto" : "analizy";
+  const a = await wierszPoUzytkowniku(env, u.id, rodzina);
+  if (!a || !czyDostepny(a, Date.now())) {
+    return json({ error: rodzina === "konto" ? "Brak aktywnego planu konta." : "Brak aktywnego abonamentu.", kod: "abonament_nieaktywny" }, 404);
+  }
   return a;
 }
 

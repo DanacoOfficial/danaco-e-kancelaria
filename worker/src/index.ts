@@ -25,6 +25,7 @@ import { handleOfertaProduktow, handleZamowProdukt, handleStanZamowienia, handle
   handleWykazProduktow, handleObslugaProduktu, przypomnijObsluge, usunWygasleSesjeLexArena } from "./routes/produkty";
 import { handleStanAbonamentu, handleNowaAnaliza, handleListaAnaliz, handleWynikAnalizy, handleLimityApi,
   handleNowyKlucz, handleUniewaznijKlucz, handleSubskrypcjaStripe, handleRezygnacja } from "./routes/abonamenty";
+import { obsluzKonto } from "./routes/konto";
 import { handleDostepLexArena, handleNowaSesja, handleStanSesjiLexArena, handleTura, handleRaport,
   handleListaOczekujacych, handleRaportDlaWitryny } from "./routes/lexarena";
 
@@ -116,6 +117,11 @@ const RATE_LIMITS: Record<string, number> = {
   "/internal/produkty": 60,
   "/internal/abonament": 30,
   "/internal/lexarena": 60,
+  // Konto klienta: zapis do przestrzeni (pliki, notatki, kopie do sprawy) i odczyty panelu.
+  "/konto/pliki": 30,
+  "/konto/notatki": 30,
+  "/konto": 60,
+  "/internal/lex-ai": 60,
   // Odczyty stanu i wyników odpytywane w pętli: osobny koszyk, bez licznika trwałego.
   "GET /abonament": 60,
   // Trasy, ktore do 07.10.2026 dzielily jeden koszyk "domyslna" (30/min na adres):
@@ -134,10 +140,13 @@ const RATE_LIMITS: Record<string, number> = {
 // Trasy, ktorych naduzycie kosztuje pieniadze albo reputacje nadawcy poczty.
 // Tylko one placa za licznik trwaly.
 const TRASY_KOSZTOWNE = ["/analyze/", "/cases", "/files", "/auth/request-link", "/dokupienie", "/konsultacje/",
-  "/produkty/zamow", "/abonament/analiza", "/v1/analizy", "/abonament/klucz", "/lexarena/sesje", "/abandonment/"];
+  "/produkty/zamow", "/abonament/analiza", "/v1/analizy", "/abonament/klucz", "/lexarena/sesje", "/abandonment/",
+  "/konto/pliki", "/konto/notatki"];
 
 function wzorzecTrasy(path: string, metoda = "POST"): string {
   if (metoda === "GET" && path.startsWith("/cases/")) return "GET /cases/";
+  // Odczyty konta (stan, wykaz, pobranie) nie płacą za licznik trwały tras zapisu.
+  if (metoda === "GET" && path.startsWith("/konto")) return "/konto";
   if (metoda === "GET" && (path.startsWith("/v1/") || path.startsWith("/abonament") || path.startsWith("/lexarena/"))) return "GET /abonament";
   return Object.keys(RATE_LIMITS).find((p) => path.startsWith(p)) ?? "domyslna";
 }
@@ -283,9 +292,16 @@ const obsluga = {
     }
 
     let response: Response;
+    // Konto klienta: plan, przestrzeń, zamówienia; zużycie zapytań wyszukiwarki AI (serwer witryny).
+    const odpowiedzKonta = path.startsWith("/konto/") || path.startsWith("/internal/lex-ai/")
+      ? await obsluzKonto(path, request.method, request, env)
+      : null;
 
     // POST /cases — utwórz sprawę przed płatnością
-    if (path === "/track" && request.method === "POST") {
+    if (odpowiedzKonta) {
+      response = odpowiedzKonta;
+    }
+    else if (path === "/track" && request.method === "POST") {
       response = await handleTrack(request, env);
     }
     else if (path === "/cases" && request.method === "POST") {

@@ -10,9 +10,11 @@ export type Waluta = "pln" | "eur";
 export type RodzajProduktu = "abonament" | "jednorazowy";
 export type PlanAnalizy = "pro" | "basic";
 
+export type GrupaProduktu = "b2b" | "rodzinny" | "lexarena" | "vip" | "konto" | "kredyty";
+
 export interface Produkt {
   id: string;
-  grupa: "b2b" | "rodzinny" | "lexarena" | "vip";
+  grupa: GrupaProduktu;
   nazwa: string;
   rodzaj: RodzajProduktu;
   /** Cena ze strony w groszach (centach); null = strona nie podaje ceny. */
@@ -36,6 +38,46 @@ export interface Produkt {
   wymagaSprawy?: boolean;
   /** Czynności po stronie obsługi, których platforma nie wykonuje sama. */
   obsluga?: { terminH?: number; zadania: readonly string[] };
+  /** Cena netto ze strony (plany konta) za cały okres płatności; cenaGr jest wtedy ceną brutto z VAT według STAWKA_VAT_PROC. */
+  cenaNettoGr?: number;
+  /** Okres płatności abonamentu w miesiącach: 1 (domyślnie) albo 12 (płatność roczna z góry). */
+  okresMiesiecy?: 1 | 12;
+  /** Plan konta klienta: przestrzeń na pliki i tygodniowy limit zapytań do wyszukiwarki AI bazy LEX. */
+  konto?: { przestrzenB: number; zapytanAiTydzien: number };
+  /** Kredyty wyszukiwarki AI: saldo, na które trafia zakup, i jego wielkość. */
+  kredyty?: { saldo: "kredyty" | "zapytania"; ilosc: number };
+  /** Zakup tylko z zalogowanego konta (plan konta, kredyty): adres z sesji, nie z formularza. */
+  wymagaKonta?: boolean;
+}
+
+/** Stawka VAT doliczana do cen netto planów konta (ceny pozostałych produktów są cenami brutto). */
+export const STAWKA_VAT_PROC = 23;
+
+export function bruttoZNetto(nettoGr: number): number {
+  return Math.round(nettoGr * (100 + STAWKA_VAT_PROC) / 100);
+}
+
+const MB = 1024 * 1024;
+
+/** Przestrzeń konta bez planu płatnego (konto bezpłatne). */
+export const PRZESTRZEN_BEZPLATNA_B = 20 * MB;
+
+/**
+ * Plan konta: cena netto miesięcznie ze strony; przy płatności rocznej kwota obejmuje 12 miesięcy
+ * (doprecyzowanie właściciela z 08.10.2026: Konto Podstawowe wyłącznie rocznie, Premium i Kancelaria miesięcznie).
+ */
+function planKonta(
+  id: string, nazwa: string, nettoMiesiecznieGr: number, okresMiesiecy: 1 | 12, przestrzenMb: number, zapytan: number, zakres: string[],
+): Produkt {
+  const nettoGr = nettoMiesiecznieGr * okresMiesiecy;
+  return {
+    id, grupa: "konto", nazwa, rodzaj: "abonament", cenaGr: bruttoZNetto(nettoGr), cenaNettoGr: nettoGr, okresMiesiecy,
+    waluta: "pln", zakres, konto: { przestrzenB: przestrzenMb * MB, zapytanAiTydzien: zapytan }, wymagaKonta: true,
+  };
+}
+
+function pakietKredytow(id: string, nazwa: string, cenaGr: number, kredyty: Produkt["kredyty"], zakres: string[]): Produkt {
+  return { id, grupa: "kredyty", nazwa, rodzaj: "jednorazowy", cenaGr, waluta: "pln", zakres, kredyty, wymagaKonta: true };
 }
 
 const STARTER_ZAKRES = ["Do 50 analiz miesięcznie", "API access", "7-warstwowa diagnostyka", "Generowanie pism", "Wsparcie email"];
@@ -125,7 +167,44 @@ export const PRODUKTY: Readonly<Record<string, Produkt>> = {
     wymagaSprawy: true,
     obsluga: { terminH: 72, zadania: ["Analiza indywidualna VIP — zrealizować i dostarczyć klientowi w ciągu 72 godzin"] },
   },
+  "konto-podstawowe": planKonta("konto-podstawowe", "Konto Podstawowe", 1_500, 12, 50, 3, [
+    "Przestrzeń na pliki 50 MB", "3 zapytania tygodniowo do wyszukiwarki AI bazy LEX", "Repozytorium bazy LEX bez opłat",
+  ]),
+  "konto-premium": planKonta("konto-premium", "Konto Premium", 4_900, 1, 250, 10, [
+    "Przestrzeń na pliki 250 MB", "10 zapytań tygodniowo do wyszukiwarki AI bazy LEX", "Repozytorium bazy LEX bez opłat",
+  ]),
+  "konto-kancelaria": planKonta("konto-kancelaria", "Konto Kancelaria", 25_900, 1, 1024, 40, [
+    "Przestrzeń na pliki 1 GB", "40 zapytań tygodniowo do wyszukiwarki AI bazy LEX", "Repozytorium bazy LEX i wyszukiwarka AI",
+  ]),
+  "kredyty-zapytanie": pakietKredytow("kredyty-zapytanie", "Zapytanie jednorazowe", 500, { saldo: "zapytania", ilosc: 1 }, [
+    "1 zapytanie do wyszukiwarki AI bazy LEX",
+  ]),
+  "kredyty-100": pakietKredytow("kredyty-100", "100 kredytów AI", 2_500, { saldo: "kredyty", ilosc: 100 }, [
+    "100 kredytów do wyszukiwarki AI bazy LEX",
+  ]),
+  "kredyty-200": pakietKredytow("kredyty-200", "200 kredytów AI", 5_000, { saldo: "kredyty", ilosc: 200 }, [
+    "200 kredytów do wyszukiwarki AI bazy LEX",
+  ]),
 };
+
+/** Rodzina abonamentu: plany konta i abonamenty analiz mają osobne rezerwacje i osobne panele. */
+export type RodzinaAbonamentu = "konto" | "analizy";
+
+export function rodzinaAbonamentu(produktId: string): RodzinaAbonamentu {
+  return produktId.startsWith("konto-") ? "konto" : "analizy";
+}
+
+/** Warunek SQL wybierający abonamenty jednej rodziny (kolumna produkt_id, z opcjonalnym aliasem tabeli). */
+export function sqlRodziny(rodzina: RodzinaAbonamentu, alias = ""): string {
+  const kolumna = `${alias ? `${alias}.` : ""}produkt_id`;
+  return rodzina === "konto" ? `${kolumna} LIKE 'konto-%'` : `${kolumna} NOT LIKE 'konto-%'`;
+}
+
+/** Klucz rezerwacji adresu: plan konta nie blokuje abonamentu analiz i odwrotnie. */
+export function kluczRezerwacji(email: string, rodzina: RodzinaAbonamentu): string {
+  const adres = email.trim().toLowerCase();
+  return rodzina === "konto" ? `konto:${adres}` : adres;
+}
 
 export const ID_PRODUKTOW: readonly string[] = Object.keys(PRODUKTY);
 
@@ -187,7 +266,7 @@ export function platnoscZgodna(
 
 // ─── Okres rozliczeniowy abonamentu ─────────────────────────────────────
 
-function dodajMiesiace(od: number, miesiecy: number): number {
+export function dodajMiesiace(od: number, miesiecy: number): number {
   const d = new Date(od);
   const dzien = d.getUTCDate();
   const wynik = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + miesiecy, 1,

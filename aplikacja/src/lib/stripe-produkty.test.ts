@@ -84,3 +84,23 @@ describe("parametrySesjiProduktu: płatność jednorazowa (LexArena, VIP)", () =
     expect(z.get("line_items[0][price_data][product_data][description]")).toHaveLength(500);
   });
 });
+
+describe("parametrySesjiProduktu: plan konta płatny rocznie (Konto Podstawowe)", () => {
+  const roczny: DaneSesjiProduktu = {
+    zamowienieId: ID, produktId: "konto-podstawowe", nazwa: "Konto Podstawowe", rodzaj: "abonament", email: "jan@example.com",
+    kwotaGr: 22_140, waluta: "pln", opis: "Przestrzeń na pliki 50 MB", okres: "year",
+  };
+
+  it("subskrypcja z odnawianiem rocznym i kwotą brutto za 12 miesięcy", () => {
+    const p = parametrySesjiProduktu(roczny, OPCJE);
+    expect(p.get("mode")).toBe("subscription");
+    expect(p.get("line_items[0][price_data][recurring][interval]")).toBe("year");
+    expect(p.get("line_items[0][price_data][unit_amount]")).toBe("22140");
+    expect(p.get("line_items[0][price_data][product_data][name]")).toBe("Konto Podstawowe (abonament roczny) — e-kancelaria.app");
+  });
+
+  it("plan miesięczny (Premium) i brak okresu w odpowiedzi starszego Workera: odnawianie miesięczne", () => {
+    expect(parametrySesjiProduktu({ ...roczny, okres: "month" }, OPCJE).get("line_items[0][price_data][recurring][interval]")).toBe("month");
+    expect(parametrySesjiProduktu({ ...roczny, okres: undefined }, OPCJE).get("line_items[0][price_data][recurring][interval]")).toBe("month");
+  });
+});

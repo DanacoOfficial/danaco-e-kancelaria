@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { czyZalogowany } from "@/lib/sesja";
+import { zuzyjZapytanieAi } from "@/lib/limit-lex-ai";
 import { asystentCliWlaczony, zapytajAsystentaCli, LIMIT_ASYSTENTA_CLI_MS } from "@/lib/asystent-cli";
 import {
   WYSZUKIWARKA,
@@ -41,11 +41,6 @@ export async function POST(req: NextRequest) {
     return blad("niedozwolone_zrodlo", "Niedozwolone żądanie", 403);
   }
 
-  // Bramka konta stoi tu tak samo jak na trasach szukania i doczytu orzeczenia.
-  if (!(await czyZalogowany())) {
-    return blad("wymagane_konto", "Asystent bazy wymaga konta", 401);
-  }
-
   const ip = adres(req);
   const stan = policzWywolanie(WYSZUKIWARKA, ip);
   if (stan.przekroczony) {
@@ -73,6 +68,11 @@ export async function POST(req: NextRequest) {
       }))
     : [];
 
+  // Bramka konta i rozliczenie zapytania: limit tygodniowy planu, zapytania jednorazowe albo kredyty.
+  // Zapytanie, na które asystent nie odpowiedział, wraca na konto użytkownika.
+  const zuzycie = await zuzyjZapytanieAi("asystent");
+  if (!zuzycie.ok) return blad(zuzycie.kod, zuzycie.komunikat, zuzycie.status);
+
   if (asystentCliWlaczony()) {
     const przerwijCli = new AbortController();
     const zegarCli = setTimeout(() => przerwijCli.abort(), LIMIT_ASYSTENTA_CLI_MS);
@@ -88,11 +88,13 @@ export async function POST(req: NextRequest) {
         pomiar: { model: wynik.model },
       });
       if (!wynik.ok || !wynik.odpowiedz) {
+        await zuzycie.zwroc();
         return blad("asystent_niedostepny", "Asystent chwilowo niedostępny", 503);
       }
       return NextResponse.json({ ok: true, odpowiedz: wynik.odpowiedz });
     } catch {
       const czas = przerwijCli.signal.aborted;
+      await zuzycie.zwroc();
       await zapiszZuzycie(WYSZUKIWARKA, { trasa: "/api/przepisy/asystent", kod: czas ? "przekroczony_czas" : "cli_nieosiagalny", czasMs: Date.now() - start, stan });
       return czas
         ? blad("przekroczony_czas", "Asystent nie odpowiedział na czas", 504)
@@ -103,6 +105,7 @@ export async function POST(req: NextRequest) {
   }
 
   if (!WYSZUKIWARKA.sekret) {
+    await zuzycie.zwroc();
     await zapiszZuzycie(WYSZUKIWARKA, { trasa: "/api/przepisy/asystent", kod: "brak_klucza", stan });
     return blad("asystent_niedostepny", "Asystent chwilowo niedostępny", 503);
   }
@@ -124,6 +127,7 @@ export async function POST(req: NextRequest) {
     });
     const dane = (await res.json().catch(() => ({}))) as { ok?: boolean; omowienie?: string; pomiar?: PomiarWywolania };
     if (!res.ok || !dane.ok || !dane.omowienie) {
+      await zuzycie.zwroc();
       await zapiszZuzycie(WYSZUKIWARKA, {
         trasa: "/api/przepisy/asystent",
         kod: `odmowa_${res.status}`,
@@ -143,6 +147,7 @@ export async function POST(req: NextRequest) {
     });
     return NextResponse.json({ ok: true, odpowiedz: dane.omowienie });
   } catch {
+    await zuzycie.zwroc();
     await zapiszZuzycie(WYSZUKIWARKA, {
       trasa: "/api/przepisy/asystent",
       kod: "przekroczony_czas",

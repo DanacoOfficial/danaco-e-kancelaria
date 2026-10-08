@@ -12,6 +12,7 @@ const RATE_LIMITS: Record<string, number> = {
   "/api/stripe/produkt": 10,
   "/api/stripe/rezygnacja": 5,
   "/api/lexarena/raport": 20,
+  "/api/konto/zapisz-lex": 20,
   "/api/stripe/webhook": 50,   // 50 req/min (Stripe retries)
 };
 const DEFAULT_RATE_LIMIT = 30; // 30 req/min dla pozostałych /api/*

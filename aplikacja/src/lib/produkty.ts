@@ -3,7 +3,7 @@ import { categories } from "@/data/categories";
 /** Adres Workera widziany z przeglądarki (zamówienia, oferta, dostęp po zakupie). */
 export const WORKER_URL = process.env.NEXT_PUBLIC_WORKER_URL || "https://api.e-kancelaria.app";
 
-export type GrupaProduktu = "b2b" | "rodzinny" | "lexarena" | "vip";
+export type GrupaProduktu = "b2b" | "rodzinny" | "lexarena" | "vip" | "konto" | "kredyty";
 
 /** Produkty z automatyczną ścieżką zakupu; identyfikatory jak w Workerze (worker/src/lib/produkty.ts). */
 export const GRUPY_PRODUKTOW: Readonly<Record<string, GrupaProduktu>> = {
@@ -15,6 +15,12 @@ export const GRUPY_PRODUKTOW: Readonly<Record<string, GrupaProduktu>> = {
   "lexarena-live": "lexarena",
   "lexarena-premium": "lexarena",
   "analiza-vip": "vip",
+  "konto-podstawowe": "konto",
+  "konto-premium": "konto",
+  "konto-kancelaria": "konto",
+  "kredyty-zapytanie": "kredyty",
+  "kredyty-100": "kredyty",
+  "kredyty-200": "kredyty",
 };
 
 /** Kategorie przyjmowane przez Workera (zamówienie VIP zakłada sprawę w jednej z nich). */
@@ -38,6 +44,22 @@ export interface OfertaProduktu {
   kwotaGr: number | null;
   waluta: "pln" | "eur";
   cenaWczesnaGr: number | null;
+  /** Plany konta: cena netto za cały okres płatności (kwotaGr jest wtedy ceną brutto). */
+  cenaNettoGr?: number | null;
+  /** Abonament: okres płatności w miesiącach (1 albo 12). */
+  okresMiesiecy?: number | null;
+  /** Zakup tylko z zalogowanego konta (plan konta, kredyty). */
+  wymagaKonta?: boolean;
+}
+
+/** Okres płatności abonamentu do opisu ceny: „miesiąc” albo „rok”. */
+export function okresPlatnosci(okresMiesiecy: number | null | undefined): "miesiąc" | "rok" {
+  return okresMiesiecy === 12 ? "rok" : "miesiąc";
+}
+
+/** Cena planu konta jak na stronie: netto za okres, brutto w nawiasie. */
+export function opisCenyNetto(nettoGr: number, bruttoGr: number, okresMiesiecy: number | null | undefined): string {
+  return `${formatKwoty(nettoGr, "pln")} netto / ${okresPlatnosci(okresMiesiecy)} (${formatKwoty(bruttoGr, "pln")} brutto)`;
 }
 
 /** Kwota w groszach/centach zapisana jak na stronie: „799 zł”, „1 499 zł”, „49 €”. */

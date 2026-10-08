@@ -16,7 +16,7 @@ e-kancelaria/
 │   ├── app/              # Next.js App Router — strony, API, layouty
 │   │   ├── [topic]/      # Dynamiczne strony topic × miasto (SEO)
 │   │   ├── api/          # API routes (kontakt, waitlist, stripe, analyze…)
-│   │   ├── panel/        # Panel klienta (sesja, historia spraw, loyalty)
+│   │   ├── panel/        # Interfejs konta: analizy i zamówienia, pliki, zlecenie analizy, baza LEX, plan i kredyty
 │   │   ├── porady/       # 14 poradników prawnych
 │   │   ├── precedensy/   # Biblioteka Precedensów (hub + [slug])
 │   │   ├── miasta/       # Huby miast
@@ -28,6 +28,7 @@ e-kancelaria/
 │   │   └── …             # Legal Atlas, cennik, o-nas, promocje, wkrotce, itp.
 │   ├── components/
 │   │   ├── case/         # Result page cards (strength, deadlines, checklist)
+│   │   ├── konto/        # Interfejs konta klienta: plan, przestrzeń, kredyty AI, zapis treści LEX
 │   │   ├── city/         # Karta sądu lokalnego, nawigacja miast
 │   │   ├── form/         # Wizard kontaktowy + formularze B2B / media / waitlist
 │   │   ├── icons/        # Custom SVG (Paragraph §, Stamp, Justice, Gavel, Scroll)

@@ -12,6 +12,7 @@ import {
 } from "@/data/przepisy";
 import { pobierzJednostke, segmentDoKlucza, kluczDoSegmentu } from "../../../most";
 import BramkaKonta from "../../../BramkaKonta";
+import ZapiszWPrzestrzeni from "@/components/konto/ZapiszWPrzestrzeni";
 
 export const metadata: Metadata = {
   title: "Jednostka redakcyjna w repozytorium bazy Danaco LEX",
@@ -97,6 +98,10 @@ export default async function StronaJednostki({ params }: Props) {
               Postać do cytowania: {j.cytat}
             </p>
           )}
+
+          <div className="mt-6">
+            <ZapiszWPrzestrzeni pozycja={{ rodzaj: "jednostka", akt: skrot, numer }} />
+          </div>
 
           <p className="mt-8 text-sm">
             <Link href={sciezkaAktu} className="hover:underline">

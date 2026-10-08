@@ -1,0 +1,476 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { PRODUKTY, bruttoZNetto, produkt } from "../src/lib/produkty";
+import { koniecTygodnia, poczatekTygodnia } from "../src/lib/plan-konta";
+import { OKRESY_DNI, uruchomRetencje } from "../src/lib/retencja";
+import { atrapaFetch, bazaD1, dodajSprawe, SEKRET_WORKERA, srodowisko, type BazaTestowa } from "./atrapy";
+import { sesja, webhook, wiersz, wiersze, wywolaj, zdarzenie, ZGODY } from "./sprzedaz";
+import { signJwt } from "../src/lib/auth";
+import type { Env } from "../src/index";
+
+afterEach(() => vi.unstubAllGlobals());
+
+const MB = 1024 * 1024;
+const DOBA = 24 * 60 * 60 * 1000;
+const PDF = new Uint8Array([0x25, 0x50, 0x44, 0x46, 0x2d, 0x31, 0x2e, 0x34, 0x0a]);
+
+/** Atrapa R2 z treścią obiektów: put, get, head, list i delete. */
+function atrapaR2() {
+  const obiekty = new Map<string, { bajty: Uint8Array; typ: string; meta: Record<string, string> }>();
+  const r2 = {
+    put: async (klucz: string, tresc: ReadableStream | ArrayBuffer | string, opcje?: { httpMetadata?: { contentType?: string }; customMetadata?: Record<string, string> }) => {
+      const bajty = new Uint8Array(await new Response(tresc as BodyInit).arrayBuffer());
+      obiekty.set(klucz, { bajty, typ: opcje?.httpMetadata?.contentType ?? "", meta: opcje?.customMetadata ?? {} });
+    },
+    get: async (klucz: string) => {
+      const o = obiekty.get(klucz);
+      if (!o) return null;
+      return { body: new Response(o.bajty).body, size: o.bajty.length, httpMetadata: { contentType: o.typ }, arrayBuffer: async () => o.bajty.slice().buffer };
+    },
+    head: async (klucz: string) => {
+      const o = obiekty.get(klucz);
+      return o ? { key: klucz, size: o.bajty.length, httpMetadata: { contentType: o.typ }, customMetadata: o.meta } : null;
+    },
+    list: async (opcje: { prefix?: string } = {}) => ({
+      objects: [...obiekty].filter(([k]) => k.startsWith(opcje.prefix ?? "")).map(([key, o]) => ({ key, size: o.bajty.length })),
+      truncated: false,
+    }),
+    delete: async (k: string | string[]) => { for (const x of Array.isArray(k) ? k : [k]) obiekty.delete(x); },
+  };
+  return { obiekty, r2: r2 as unknown as R2Bucket };
+}
+
+interface Swiat { db: BazaTestowa; env: Env; r2: ReturnType<typeof atrapaR2> }
+
+function swiat(): Swiat {
+  const db = bazaD1();
+  const r2 = atrapaR2();
+  atrapaFetch();
+  return { db, r2, env: srodowisko(db, { FILES: r2.r2 }) };
+}
+
+async function zalozKonto(s: Swiat, email = "jan@example.com"): Promise<{ id: string; cookie: string }> {
+  const id = crypto.randomUUID();
+  const teraz = Date.now();
+  s.db.surowa.prepare("INSERT INTO users (id, email, email_verified_at, terms_accepted_at, created_at) VALUES (?, ?, ?, ?, ?)")
+    .run(id, email, teraz, teraz, teraz);
+  const jwt = await signJwt({ sub: id, email }, s.env.JWT_SECRET);
+  return { id, cookie: `ek_session=${jwt}` };
+}
+
+const zadanie = (s: Swiat, sciezka: string, opcje: RequestInit = {}) => wywolaj(sciezka, opcje, s.db, s.env);
+const jsonPost = (s: Swiat, sciezka: string, dane: unknown, naglowki: Record<string, string> = {}) =>
+  zadanie(s, sciezka, { method: "POST", body: JSON.stringify(dane), headers: { "Content-Type": "application/json", ...naglowki } });
+
+async function stan(s: Swiat, cookie: string) {
+  return (await (await zadanie(s, "/konto/stan", { headers: { Cookie: cookie } })).json()) as {
+    plan: { id: string; przestrzenB: number; zapytanAiTydzien: number; abonament: { okresMiesiecy: number } | null };
+    przestrzen: { zajeteB: number; limitB: number; przekroczona: boolean };
+    lexAi: Record<string, number | null>;
+  };
+}
+
+async function kup(s: Swiat, cookie: string, produktId: string) {
+  const odp = await jsonPost(s, "/produkty/zamow", { produkt: produktId, email: "inny@example.com", zgody: ZGODY }, { Cookie: cookie });
+  const tresc = await odp.json() as { zamowienieId: string; kwotaGr: number; token: string };
+  const p = produkt(produktId)!;
+  const zd = sesja(tresc.zamowienieId, produktId, {
+    id: `cs_test_${tresc.zamowienieId.slice(0, 8)}`, amount_total: tresc.kwotaGr, currency: "pln",
+    subscription: p.rodzaj === "abonament" ? `sub_${tresc.zamowienieId.slice(0, 6)}` : null,
+  });
+  const potwierdzenie = await webhook(zd, s.db);
+  return { odp, tresc, zd, potwierdzenie };
+}
+
+const zuzyj = (s: Swiat, cookie: string, sekret = SEKRET_WORKERA) =>
+  jsonPost(s, "/internal/lex-ai/zuzyj", { trasa: "asystent" }, { Cookie: cookie, "X-Worker-Secret": sekret });
+
+function wgraj(s: Swiat, cookie: string, rozmiar: number, nazwa = "umowa.pdf", typ = "application/pdf") {
+  const bajty = new Uint8Array(rozmiar);
+  bajty.set(PDF);
+  const fd = new FormData();
+  fd.append("file", new File([bajty], nazwa, { type: typ }));
+  return zadanie(s, "/konto/pliki", { method: "POST", body: fd, headers: { Cookie: cookie } });
+}
+
+// ─── Katalog: plany konta i kredyty ─────────────────────────────────────
+
+describe("Katalog planów konta i kredytów", () => {
+  it("ceny netto ze strony, brutto z VAT 23%; Konto Podstawowe płatne rocznie (12 × 15 zł netto)", () => {
+    expect(bruttoZNetto(1_500)).toBe(1_845);
+    expect(PRODUKTY["konto-podstawowe"]).toMatchObject({ cenaNettoGr: 18_000, cenaGr: 22_140, okresMiesiecy: 12, rodzaj: "abonament" });
+    expect(PRODUKTY["konto-premium"]).toMatchObject({ cenaNettoGr: 4_900, cenaGr: 6_027, okresMiesiecy: 1 });
+    expect(PRODUKTY["konto-kancelaria"]).toMatchObject({ cenaNettoGr: 25_900, cenaGr: 31_857, okresMiesiecy: 1 });
+  });
+
+  it("przestrzeń i tygodniowy limit zapytań AI planów: 50 MB/3, 250 MB/10, 1 GB/40", () => {
+    expect(PRODUKTY["konto-podstawowe"].konto).toEqual({ przestrzenB: 50 * MB, zapytanAiTydzien: 3 });
+    expect(PRODUKTY["konto-premium"].konto).toEqual({ przestrzenB: 250 * MB, zapytanAiTydzien: 10 });
+    expect(PRODUKTY["konto-kancelaria"].konto).toEqual({ przestrzenB: 1024 * MB, zapytanAiTydzien: 40 });
+  });
+
+  it("kredyty: 5 zł za zapytanie jednorazowe, 25 zł za 100 i 50 zł za 200 kredytów; zakup tylko z konta", () => {
+    expect(PRODUKTY["kredyty-zapytanie"]).toMatchObject({ cenaGr: 500, kredyty: { saldo: "zapytania", ilosc: 1 } });
+    expect(PRODUKTY["kredyty-100"]).toMatchObject({ cenaGr: 2_500, kredyty: { saldo: "kredyty", ilosc: 100 } });
+    expect(PRODUKTY["kredyty-200"]).toMatchObject({ cenaGr: 5_000, kredyty: { saldo: "kredyty", ilosc: 200 } });
+    for (const id of ["konto-podstawowe", "konto-premium", "konto-kancelaria", "kredyty-zapytanie", "kredyty-100", "kredyty-200"]) {
+      expect(PRODUKTY[id].wymagaKonta).toBe(true);
+    }
+  });
+
+  it("oferta nie ujawnia przelicznika kredytów", async () => {
+    const s = swiat();
+    const tekst = await (await zadanie(s, "/oferta/produkty")).text();
+    expect(tekst).toContain("kredyty-100");
+    expect(tekst).not.toMatch(/przelicznik|KREDYTOW_NA_ZAPYTANIE|kosztZapytania/);
+  });
+});
+
+describe("Tydzień limitu zapytań AI (poniedziałek 00:00 czasu polskiego)", () => {
+  it("lato (CEST) i zima (CET), także w tygodniu zmiany czasu", () => {
+    expect(new Date(poczatekTygodnia(Date.UTC(2026, 9, 7, 12))).toISOString()).toBe("2026-10-04T22:00:00.000Z");
+    expect(new Date(poczatekTygodnia(Date.UTC(2026, 9, 4, 22, 30))).toISOString()).toBe("2026-10-04T22:00:00.000Z");
+    expect(new Date(poczatekTygodnia(Date.UTC(2026, 9, 4, 21, 59))).toISOString()).toBe("2026-09-27T22:00:00.000Z");
+    expect(new Date(poczatekTygodnia(Date.UTC(2026, 9, 25, 12))).toISOString()).toBe("2026-10-18T22:00:00.000Z");
+    expect(new Date(poczatekTygodnia(Date.UTC(2026, 9, 26, 10))).toISOString()).toBe("2026-10-25T23:00:00.000Z");
+    expect(new Date(poczatekTygodnia(Date.UTC(2026, 10, 4, 12))).toISOString()).toBe("2026-11-01T23:00:00.000Z");
+    expect(new Date(koniecTygodnia(Date.UTC(2026, 9, 25, 12))).toISOString()).toBe("2026-10-25T23:00:00.000Z");
+  });
+});
+
+// ─── Zakup planu i kredytów ─────────────────────────────────────────────
+
+describe("Zakup planu konta i kredytów", () => {
+  it("bez sesji: 401 wymagane_konto, zamówienie nie powstaje", async () => {
+    const s = swiat();
+    const odp = await jsonPost(s, "/produkty/zamow", { produkt: "konto-premium", email: "jan@example.com", zgody: ZGODY });
+    expect(odp.status).toBe(401);
+    expect((await odp.json() as { kod: string }).kod).toBe("wymagane_konto");
+    expect(wiersze(s.db, "SELECT id FROM zamowienia_produktow")).toHaveLength(0);
+  });
+
+  it("Konto Podstawowe: adres z sesji, kwota roczna brutto, kasa w trybie subskrypcji rocznej", async () => {
+    const s = swiat();
+    const { id, cookie } = await zalozKonto(s);
+    const odp = await jsonPost(s, "/produkty/zamow", { produkt: "konto-podstawowe", email: "obcy@example.com", zgody: ZGODY }, { Cookie: cookie });
+    expect(odp.status).toBe(200);
+    const z = await odp.json() as { zamowienieId: string; token: string; kwotaGr: number };
+    expect(z.kwotaGr).toBe(22_140);
+    expect(wiersz(s.db, "SELECT email, user_id FROM zamowienia_produktow")).toEqual({ email: "jan@example.com", user_id: id });
+    const dane = await zadanie(s, `/internal/produkty/zamowienie/${z.zamowienieId}?token=${z.token}`, { headers: { "X-Worker-Secret": SEKRET_WORKERA } });
+    expect(await dane.json()).toMatchObject({ ok: true, okres: "year", kwotaGr: 22_140, waluta: "pln", rodzaj: "abonament" });
+  });
+
+  it("opłacony plan zmienia przestrzeń i limit AI, ale nie jest abonamentem analiz", async () => {
+    const s = swiat();
+    const { cookie } = await zalozKonto(s);
+    expect((await stan(s, cookie)).plan).toMatchObject({ id: "bezplatne", przestrzenB: 20 * MB, zapytanAiTydzien: 0 });
+    const { potwierdzenie } = await kup(s, cookie, "konto-premium");
+    expect(potwierdzenie.status).toBe(200);
+    const st = await stan(s, cookie);
+    expect(st.plan).toMatchObject({ id: "konto-premium", przestrzenB: 250 * MB, zapytanAiTydzien: 10 });
+    expect(st.plan.abonament?.okresMiesiecy).toBe(1);
+    expect(wiersz<{ limit_miesieczny: number; plan_analizy: string }>(s.db, "SELECT limit_miesieczny, plan_analizy FROM abonamenty"))
+      .toEqual({ limit_miesieczny: 0, plan_analizy: "brak" });
+    expect(await (await zadanie(s, "/abonament", { headers: { Cookie: cookie } })).json()).toEqual({ abonament: null });
+    const analiza = await jsonPost(s, "/abonament/analiza", { kategoria: "windykacja", opis: "Opis sprawy dłuższy niż dwadzieścia znaków." }, { Cookie: cookie });
+    expect(analiza.status).toBe(401);
+  });
+
+  it("plan roczny: opłacony do końca dwunastego miesiąca", async () => {
+    const s = swiat();
+    const { cookie } = await zalozKonto(s);
+    await kup(s, cookie, "konto-podstawowe");
+    const a = wiersz<{ okres_od: number; oplacony_do: number }>(s.db, "SELECT okres_od, oplacony_do FROM abonamenty");
+    const od = new Date(a.okres_od);
+    const do_ = new Date(a.oplacony_do);
+    expect(do_.getUTCFullYear() * 12 + do_.getUTCMonth() - (od.getUTCFullYear() * 12 + od.getUTCMonth())).toBe(12);
+  });
+
+  it("drugi plan konta jest blokowany, abonament analiz dla tego samego adresu — nie", async () => {
+    const s = swiat();
+    const { cookie } = await zalozKonto(s, "kancelaria@example.com");
+    await kup(s, cookie, "konto-kancelaria");
+    const drugi = await jsonPost(s, "/produkty/zamow", { produkt: "konto-premium", zgody: ZGODY }, { Cookie: cookie });
+    expect(drugi.status).toBe(409);
+    s.db.surowa.prepare("INSERT INTO produkty_ceny (produkt_id, cena_gr, waluta, ustawiono_at) VALUES ('b2b-starter', 4900, 'eur', ?)").run(Date.now());
+    const b2b = await jsonPost(s, "/produkty/zamow", { produkt: "b2b-starter", email: "kancelaria@example.com", zgody: ZGODY, dane: { firma: "Kancelaria" } });
+    expect(b2b.status).toBe(200);
+    expect(wiersze(s.db, "SELECT email FROM abonament_rezerwacje ORDER BY email")).toEqual([
+      { email: "kancelaria@example.com" }, { email: "konto:kancelaria@example.com" },
+    ]);
+  });
+
+  it("kredyty: dopisane raz mimo ponownej dostawy zdarzenia, pełny zwrot płatności je odejmuje", async () => {
+    const s = swiat();
+    const { id, cookie } = await zalozKonto(s);
+    const { zd, tresc } = await kup(s, cookie, "kredyty-100");
+    await webhook({ ...zd, id: "evt_ponowna" }, s.db);
+    expect((await stan(s, cookie)).lexAi.kredyty).toBe(100);
+    expect(wiersze(s.db, "SELECT zmiana FROM kredyty_ruchy WHERE user_id = ?", id)).toEqual([{ zmiana: 100 }]);
+    const pi = wiersz<{ stripe_payment_intent: string | null }>(s.db, "SELECT stripe_payment_intent FROM zamowienia_produktow").stripe_payment_intent;
+    await webhook(zdarzenie("charge.refunded", {
+      id: "ch_1", amount: 2_500, amount_refunded: 2_500, refunded: true, payment_intent: pi, metadata: { zamowienieId: tresc.zamowienieId },
+    }), s.db);
+    expect((await stan(s, cookie)).lexAi.kredyty).toBe(0);
+  });
+});
+
+// ─── Wyszukiwarka AI: limit tygodniowy, zapytania i kredyty ─────────────
+
+describe("Zużycie zapytań wyszukiwarki AI", () => {
+  it("wymaga sekretu witryny i sesji", async () => {
+    const s = swiat();
+    const { cookie } = await zalozKonto(s);
+    expect((await zuzyj(s, cookie, "zly")).status).toBe(401);
+    expect((await jsonPost(s, "/internal/lex-ai/zuzyj", {}, { "X-Worker-Secret": SEKRET_WORKERA })).status).toBe(401);
+  });
+
+  it("konto bezpłatne bez kredytów: 402 limit_wyczerpany", async () => {
+    const s = swiat();
+    const { cookie } = await zalozKonto(s);
+    const odp = await zuzyj(s, cookie);
+    expect(odp.status).toBe(402);
+    expect((await odp.json() as { kod: string }).kod).toBe("limit_wyczerpany");
+  });
+
+  it("kolejność: limit planu, potem zapytania jednorazowe, potem kredyty; odpowiedzi nie ujawniają przelicznika", async () => {
+    const s = swiat();
+    const { cookie } = await zalozKonto(s);
+    await kup(s, cookie, "konto-podstawowe");
+    await kup(s, cookie, "kredyty-zapytanie");
+    await kup(s, cookie, "kredyty-100");
+    const zrodla: string[] = [];
+    for (let i = 0; i < 4; i++) zrodla.push((await (await zuzyj(s, cookie)).json() as { zrodlo: string }).zrodlo);
+    expect(zrodla).toEqual(["limit", "limit", "limit", "zapytania"]);
+    const przed = (await stan(s, cookie)).lexAi;
+    expect(przed).toMatchObject({ limitTygodniowy: 3, wykorzystaneWTygodniu: 3, zapytaniaJednorazowe: 0, kredyty: 100 });
+    expect(Object.keys(przed).sort()).toEqual(["kredyty", "limitTygodniowy", "odnowienieAt", "wykorzystaneWTygodniu", "zapytaniaJednorazowe"]);
+    const odp = await zuzyj(s, cookie);
+    const tresc = await odp.text();
+    expect(JSON.parse(tresc)).toMatchObject({ ok: true, zrodlo: "kredyty" });
+    expect(Object.keys(JSON.parse(tresc)).sort()).toEqual(["id", "ok", "zrodlo"]);
+    const po = (await stan(s, cookie)).lexAi.kredyty as number;
+    expect(po).toBeLessThan(100);
+    // Zwrot nieudanego zapytania przywraca saldo; drugi zwrot tego samego zapytania nic nie zmienia.
+    const id = (JSON.parse(tresc) as { id: string }).id;
+    const zwrot = () => jsonPost(s, "/internal/lex-ai/zwrot", { id }, { Cookie: cookie, "X-Worker-Secret": SEKRET_WORKERA });
+    expect(await (await zwrot()).json()).toEqual({ ok: true });
+    expect(await (await zwrot()).json()).toEqual({ ok: false });
+    expect((await stan(s, cookie)).lexAi.kredyty).toBe(100);
+  });
+
+  it("saldo kredytów nie schodzi poniżej zera przy równoległych zapytaniach", async () => {
+    const s = swiat();
+    const { id, cookie } = await zalozKonto(s);
+    await kup(s, cookie, "kredyty-100");
+    const odpowiedzi = await Promise.all(Array.from({ length: 8 }, () => zuzyj(s, cookie)));
+    const udane = odpowiedzi.filter((o) => o.status === 200).length;
+    expect(udane).toBeGreaterThan(0);
+    expect(udane).toBeLessThan(8);
+    const saldo = wiersz<{ s: number }>(s.db, "SELECT SUM(zmiana) AS s FROM kredyty_ruchy WHERE user_id = ? AND saldo = 'kredyty'", id).s;
+    expect(saldo).toBeGreaterThanOrEqual(0);
+  });
+});
+
+// ─── Przestrzeń konta ───────────────────────────────────────────────────
+
+describe("Przestrzeń konta: pliki, notatki, limit planu", () => {
+  it("plik w limicie: zapis, wykaz, pobranie i usunięcie; po usunięciu miejsce wraca", async () => {
+    const s = swiat();
+    const { id, cookie } = await zalozKonto(s);
+    const odp = await wgraj(s, cookie, 2 * MB);
+    expect(odp.status).toBe(200);
+    const { id: plikId } = await odp.json() as { id: string };
+    expect((await stan(s, cookie)).przestrzen).toMatchObject({ zajeteB: 2 * MB, limitB: 20 * MB });
+    const wykaz = await (await zadanie(s, "/konto/pliki", { headers: { Cookie: cookie } })).json() as { pozycje: Array<{ id: string; rodzaj: string }> };
+    expect(wykaz.pozycje).toEqual([expect.objectContaining({ id: plikId, rodzaj: "plik" })]);
+    const pobranie = await zadanie(s, `/konto/pliki/${plikId}/pobierz`, { headers: { Cookie: cookie } });
+    expect(pobranie.headers.get("Content-Disposition")).toContain("attachment");
+    expect((await pobranie.arrayBuffer()).byteLength).toBe(2 * MB);
+    expect([...s.r2.obiekty.keys()]).toEqual([`konto/${id}/${plikId}`]);
+    expect((await zadanie(s, `/konto/pliki/${plikId}/usun`, { method: "POST", headers: { Cookie: cookie } })).status).toBe(200);
+    expect(s.r2.obiekty.size).toBe(0);
+    expect((await stan(s, cookie)).przestrzen.zajeteB).toBe(0);
+  });
+
+  it("konto bezpłatne: 20 MB; plik przekraczający wolne miejsce dostaje 413 brak_miejsca i nie trafia do R2", async () => {
+    const s = swiat();
+    const { cookie } = await zalozKonto(s);
+    for (let i = 0; i < 2; i++) expect((await wgraj(s, cookie, 9 * MB)).status).toBe(200);
+    const odp = await wgraj(s, cookie, 3 * MB);
+    expect(odp.status).toBe(413);
+    expect((await odp.json() as { kod: string }).kod).toBe("brak_miejsca");
+    expect(s.r2.obiekty.size).toBe(2);
+    expect(wiersze(s.db, "SELECT id FROM konto_pliki WHERE status = 'rezerwacja'")).toHaveLength(0);
+  });
+
+  it("plan Premium podnosi limit do 250 MB", async () => {
+    const s = swiat();
+    const { cookie } = await zalozKonto(s);
+    await kup(s, cookie, "konto-premium");
+    for (let i = 0; i < 3; i++) expect((await wgraj(s, cookie, 15 * MB)).status).toBe(200);
+  });
+
+  it("niedozwolony typ albo zawartość niezgodna z typem: 400", async () => {
+    const s = swiat();
+    const { cookie } = await zalozKonto(s);
+    expect((await wgraj(s, cookie, 1024, "skrypt.html", "text/html")).status).toBe(400);
+    const fd = new FormData();
+    fd.append("file", new File([new TextEncoder().encode("to nie jest pdf")], "falsz.pdf", { type: "application/pdf" }));
+    expect((await zadanie(s, "/konto/pliki", { method: "POST", body: fd, headers: { Cookie: cookie } })).status).toBe(400);
+  });
+
+  it("notatka z bazy LEX: zapis ze źródłem, zmiana treści, rozmiar liczony w bajtach UTF-8", async () => {
+    const s = swiat();
+    const { cookie } = await zalozKonto(s);
+    const odp = await jsonPost(s, "/konto/notatki", { tytul: "Art. 415 KC", tresc: "Kto z winy swej wyrządził drugiemu szkodę…", zrodlo: { rodzaj: "przepis", akt: "KC", numer: "415" } }, { Cookie: cookie });
+    expect(odp.status).toBe(200);
+    const { id, rozmiar } = await odp.json() as { id: string; rozmiar: number };
+    expect(rozmiar).toBe(new TextEncoder().encode("Art. 415 KC\n\nKto z winy swej wyrządził drugiemu szkodę…").length);
+    expect(wiersz<{ zrodlo: string; rodzaj: string }>(s.db, "SELECT zrodlo, rodzaj FROM konto_pliki").rodzaj).toBe("notatka");
+    expect((await jsonPost(s, `/konto/notatki/${id}`, { tresc: "Nowa treść notatki" }, { Cookie: cookie })).status).toBe(200);
+    const tekst = await (await zadanie(s, `/konto/pliki/${id}/pobierz`, { headers: { Cookie: cookie } })).text();
+    expect(tekst).toBe("Art. 415 KC\n\nNowa treść notatki");
+  });
+
+  it("cudzy plik: 404 przy pobraniu i usunięciu", async () => {
+    const s = swiat();
+    const a = await zalozKonto(s, "a@example.com");
+    const b = await zalozKonto(s, "b@example.com");
+    const { id } = await (await wgraj(s, a.cookie, 1024)).json() as { id: string };
+    expect((await zadanie(s, `/konto/pliki/${id}/pobierz`, { headers: { Cookie: b.cookie } })).status).toBe(404);
+    expect((await zadanie(s, `/konto/pliki/${id}/usun`, { method: "POST", headers: { Cookie: b.cookie } })).status).toBe(404);
+    expect(s.r2.obiekty.size).toBe(1);
+  });
+});
+
+describe("Pliki z przestrzeni w zleceniu analizy", () => {
+  it("kopiuje plik do sprawy zgłoszonej na adres konta (token sprawy) i przypisuje sprawę do konta", async () => {
+    const s = swiat();
+    const { id: userId, cookie } = await zalozKonto(s);
+    const { id: plikId } = await (await wgraj(s, cookie, 4096)).json() as { id: string };
+    const caseId = dodajSprawe(s.db, { email: "jan@example.com", status: "pending", access_token: "a".repeat(64) });
+    const odp = await jsonPost(s, "/konto/pliki/do-sprawy", { caseId, accessToken: "a".repeat(64), pliki: [plikId] }, { Cookie: cookie });
+    expect(odp.status).toBe(200);
+    const sprawa = wiersz<{ file_keys: string; file_count: number; file_bytes: number; user_id: string }>(s.db, "SELECT file_keys, file_count, file_bytes, user_id FROM cases WHERE id = ?", caseId);
+    expect(sprawa).toMatchObject({ file_count: 1, file_bytes: 4096, user_id: userId });
+    const [klucz] = JSON.parse(sprawa.file_keys) as string[];
+    expect(klucz.startsWith(`${caseId}/`)).toBe(true);
+    expect(s.r2.obiekty.get(klucz)?.bajty.length).toBe(4096);
+  });
+
+  it("zły token albo cudza sprawa: 403, nic nie jest kopiowane", async () => {
+    const s = swiat();
+    const { cookie } = await zalozKonto(s);
+    const { id: plikId } = await (await wgraj(s, cookie, 4096)).json() as { id: string };
+    const cudza = dodajSprawe(s.db, { email: "ktos@example.com", status: "pending", access_token: "b".repeat(64) });
+    expect((await jsonPost(s, "/konto/pliki/do-sprawy", { caseId: cudza, accessToken: "b".repeat(64), pliki: [plikId] }, { Cookie: cookie })).status).toBe(403);
+    const wlasna = dodajSprawe(s.db, { email: "jan@example.com", status: "pending", access_token: "c".repeat(64) });
+    expect((await jsonPost(s, "/konto/pliki/do-sprawy", { caseId: wlasna, accessToken: "d".repeat(64), pliki: [plikId] }, { Cookie: cookie })).status).toBe(403);
+    expect(s.r2.obiekty.size).toBe(1);
+  });
+
+  it("analiza już ruszyła: plik nie jest dołączany", async () => {
+    const s = swiat();
+    const { cookie } = await zalozKonto(s);
+    const { id: plikId } = await (await wgraj(s, cookie, 4096)).json() as { id: string };
+    const caseId = dodajSprawe(s.db, { email: "jan@example.com", status: "analyzing", access_token: "a".repeat(64) });
+    const odp = await jsonPost(s, "/konto/pliki/do-sprawy", { caseId, accessToken: "a".repeat(64), pliki: [plikId] }, { Cookie: cookie });
+    expect(odp.status).toBe(409);
+  });
+});
+
+// ─── Analizy w przestrzeni konta i retencja ─────────────────────────────
+
+describe("Analizy w przestrzeni konta a retencja treści spraw", () => {
+  const zakonczona = (s: Swiat, userId: string, dni: number, wynik = '{"streszczenie":"wynik","pismo":{"petitum":"x"}}') =>
+    dodajSprawe(s.db, {
+      email: "jan@example.com", user_id: userId, status: "completed", result: wynik, answers: '{"opis":"dane"}',
+      created_at: Date.now() - (dni + 1) * DOBA, updated_at: Date.now() - dni * DOBA,
+    });
+
+  it("zachowanie w przestrzeni: rozmiar liczony do limitu, lista spraw pokazuje stan i termin usunięcia", async () => {
+    const s = swiat();
+    const { id, cookie } = await zalozKonto(s);
+    const zachowywana = zakonczona(s, id, 2);
+    const druga = zakonczona(s, id, 3);
+    expect((await zadanie(s, `/konto/sprawy/${zachowywana}/zachowaj`, { method: "POST", headers: { Cookie: cookie } })).status).toBe(200);
+    expect((await stan(s, cookie)).przestrzen.zajeteB).toBeGreaterThan(0);
+    const { cases } = await (await zadanie(s, "/users/me/cases", { headers: { Cookie: cookie } })).json() as { cases: Array<Record<string, unknown>> };
+    const a = cases.find((c) => c.id === zachowywana)!;
+    const b = cases.find((c) => c.id === druga)!;
+    expect(a).toMatchObject({ w_przestrzeni: true, tresc_usuwana_po: null, ma_pismo: true });
+    expect(b.w_przestrzeni).toBe(false);
+    expect(b.tresc_usuwana_po).toBe(Number(wiersz<{ updated_at: number }>(s.db, "SELECT updated_at FROM cases WHERE id = ?", druga).updated_at) + OKRESY_DNI.trescSprawy * DOBA);
+  });
+
+  it("retencja: zakończona analiza aktywnego konta mieszcząca się w limicie zostaje w przestrzeni, za duża traci treść", async () => {
+    const s = swiat();
+    const { id } = await zalozKonto(s);
+    const mala = zakonczona(s, id, 31);
+    const duza = zakonczona(s, id, 32, JSON.stringify({ streszczenie: "x".repeat(21 * MB) }));
+    const bezKonta = dodajSprawe(s.db, { status: "completed", result: '{"a":1}', created_at: Date.now() - 40 * DOBA, updated_at: Date.now() - 31 * DOBA });
+    const raport = await uruchomRetencje(s.env, { tryb: "wykonaj" });
+    expect(raport.kroki.tresc_spraw.zachowane).toBe(1);
+    const odczyt = (c: string) => wiersz<{ result: string | null; konto_zachowane_at: number | null }>(s.db, "SELECT result, konto_zachowane_at FROM cases WHERE id = ?", c);
+    expect(odczyt(mala).result).not.toBeNull();
+    expect(odczyt(mala).konto_zachowane_at).not.toBeNull();
+    expect(odczyt(duza).result).toBeNull();
+    expect(odczyt(bezKonta).result).toBeNull();
+    // Kolejny przebieg nie rusza analizy zachowanej w przestrzeni.
+    await uruchomRetencje(s.env, { tryb: "wykonaj", teraz: Date.now() + 400 * DOBA });
+    expect(odczyt(mala).result).not.toBeNull();
+  });
+
+  it("retencja w trybie próby niczego nie zmienia, a zwolnienie z przestrzeni przywraca 30-dniowy termin", async () => {
+    const s = swiat();
+    const { id, cookie } = await zalozKonto(s);
+    const sprawa = zakonczona(s, id, 31);
+    expect((await uruchomRetencje(s.env, { tryb: "proba" })).kroki.tresc_spraw.zachowane).toBe(1);
+    expect(wiersz<{ konto_zachowane_at: number | null }>(s.db, "SELECT konto_zachowane_at FROM cases WHERE id = ?", sprawa).konto_zachowane_at).toBeNull();
+    await zadanie(s, `/konto/sprawy/${sprawa}/zachowaj`, { method: "POST", headers: { Cookie: cookie } });
+    const zwolnij = await zadanie(s, `/konto/sprawy/${sprawa}/zwolnij`, { method: "POST", headers: { Cookie: cookie } });
+    expect(zwolnij.status).toBe(200);
+    const w = wiersz<{ konto_zachowane_at: number | null; konto_bajty: number; updated_at: number }>(s.db, "SELECT konto_zachowane_at, konto_bajty, updated_at FROM cases WHERE id = ?", sprawa);
+    expect(w.konto_zachowane_at).toBeNull();
+    expect(w.konto_bajty).toBe(0);
+    expect(Date.now() - w.updated_at).toBeLessThan(60_000);
+  });
+
+  it("przerwany zapis do przestrzeni (rezerwacja starsza niż doba) znika razem z obiektem R2", async () => {
+    const s = swiat();
+    const { id } = await zalozKonto(s);
+    const stara = Date.now() - 2 * DOBA;
+    s.db.surowa.prepare(`INSERT INTO konto_pliki (id, user_id, rodzaj, nazwa, typ, rozmiar, klucz, status, created_at, updated_at)
+      VALUES ('r1', ?, 'plik', 'x.pdf', 'application/pdf', 10, ?, 'rezerwacja', ?, ?)`).run(id, `konto/${id}/r1`, stara, stara);
+    await s.r2.r2.put(`konto/${id}/r1`, "abc");
+    const raport = await uruchomRetencje(s.env, { tryb: "wykonaj" });
+    expect(raport.kroki.rezerwacje_przestrzeni_konta).toMatchObject({ kandydaci: 1, zmienione: 1 });
+    expect(s.r2.obiekty.size).toBe(0);
+  });
+});
+
+describe("Usunięcie konta a przestrzeń i kredyty", () => {
+  it("usuwa pliki przestrzeni z R2, wpisy przestrzeni, kredyty i zapytania AI", async () => {
+    const s = swiat();
+    const { id, cookie } = await zalozKonto(s);
+    await wgraj(s, cookie, 4096);
+    await kup(s, cookie, "kredyty-100");
+    await zuzyj(s, cookie);
+    const odp = await zadanie(s, "/users/me/usun", { method: "POST", headers: { Cookie: cookie, "Content-Type": "application/json" }, body: "{}" });
+    expect(odp.status).toBe(200);
+    expect(s.r2.obiekty.size).toBe(0);
+    for (const tabela of ["konto_pliki", "kredyty_ruchy", "lex_ai_zapytania"]) {
+      expect(wiersze(s.db, `SELECT 1 FROM ${tabela} WHERE user_id = ?`, id)).toHaveLength(0);
+    }
+  });
+
+  it("aktywny plan konta blokuje usunięcie konta", async () => {
+    const s = swiat();
+    const { cookie } = await zalozKonto(s);
+    await kup(s, cookie, "konto-premium");
+    expect((await zadanie(s, "/users/me/usun", {
+      method: "POST", headers: { Cookie: cookie, "Content-Type": "application/json" }, body: "{}",
+    })).status).toBe(409);
+  });
+});

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { uzytkownikSesji } from "@/lib/sesja";
+import { zuzyjZapytanieAi } from "@/lib/limit-lex-ai";
 import { BUDZET } from "@/lib/rozmowa-kontrakt";
 import { pobierzSesje } from "@/lib/rozmowa-sesja";
 import { zbudujStrumien } from "@/lib/rozmowa-strumien";
@@ -58,12 +59,16 @@ export async function POST(req: NextRequest) {
   const doprecyzowanie = String(cialo.doprecyzowanie || "").trim().slice(0, 500);
 
   // Ścieżka 1 — pole kontynuacji. Nowa fraza w tej samej sesji: rejestr trafień
-  // zostaje, więc przypisy z poprzednich tur nadal się rozwiązują.
+  // zostaje, więc przypisy z poprzednich tur nadal się rozwiązują. Nowa fraza to nowe
+  // zapytanie AI (limit planu, zapytania jednorazowe albo kredyty); odpowiedź na pytanie
+  // doprecyzowujące należy do zapytania już rozliczonego.
   if (doprecyzowanie) {
+    const zuzycie = await zuzyjZapytanieAi("rozmowa-doprecyzowanie");
+    if (!zuzycie.ok) return blad(zuzycie.kod, zuzycie.komunikat, zuzycie.status);
     sesja.stan = "doprecyzowanie";
     sesja.rund = 0;
     sesja.pytanie_otwarte = null;
-    return new Response(zbudujStrumien(sesja, { kontynuacja: true, dopisek: doprecyzowanie }), {
+    return new Response(zbudujStrumien(sesja, { kontynuacja: true, dopisek: doprecyzowanie, poNiepowodzeniu: zuzycie.zwroc }), {
       headers: { ...NAGLOWKI_SSE, "X-Id-Sesji": sesja.id },
     });
   }

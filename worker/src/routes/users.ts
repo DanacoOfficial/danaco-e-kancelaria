@@ -9,6 +9,9 @@ import { eksportProduktow, instrukcjeUsunieciaProduktow, maAktywnyAbonament } fr
 import { SQL_OPLACONA, sqlLicznikOplaconych } from "../lib/platnosc";
 import { DOMENA_USUNIETYCH } from "../lib/konto";
 import { kluczePlikow, plikiSprawy } from "../lib/pliki";
+import { OKRESY_DNI } from "../lib/retencja";
+
+const DOBA_MS = 24 * 60 * 60 * 1000;
 
 function jsonResponse(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
@@ -99,7 +102,9 @@ export async function handleUserCases(request: Request, env: Env): Promise<Respo
   const { results } = await env.DB
     .prepare(
       `SELECT id, category, subtype, plan, status, created_at, updated_at,
-              ${SQL_OPLACONA} AS oplacona
+              ${SQL_OPLACONA} AS oplacona, konto_zachowane_at, konto_bajty,
+              result IS NOT NULL AS tresc,
+              CASE WHEN json_valid(result) THEN COALESCE(json_type(result, '$.pismo') = 'object', 0) ELSE 0 END AS ma_pismo
        FROM cases WHERE user_id = ? ORDER BY created_at DESC LIMIT 100`,
     )
     .bind(auth.sub)
@@ -112,9 +117,23 @@ export async function handleUserCases(request: Request, env: Env): Promise<Respo
       created_at: number;
       updated_at: number;
       oplacona: number;
+      konto_zachowane_at: number | null;
+      konto_bajty: number;
+      tresc: number;
+      ma_pismo: number;
     }>();
 
-  return jsonResponse({ cases: results.map((c) => ({ ...c, oplacona: !!c.oplacona })) });
+  // Treść niezachowanej sprawy usuwa retencja po 30 dniach od ostatniej zmiany (Polityka prywatności § 9 ust. 2 lit. h).
+  return jsonResponse({
+    cases: results.map((c) => ({
+      ...c,
+      oplacona: !!c.oplacona,
+      tresc: !!c.tresc,
+      ma_pismo: !!c.ma_pismo,
+      w_przestrzeni: !!c.konto_zachowane_at,
+      tresc_usuwana_po: c.konto_zachowane_at || !c.tresc ? null : c.updated_at + OKRESY_DNI.trescSprawy * DOBA_MS,
+    })),
+  });
 }
 
 // ─── POST /users/me/unsubscribe-newsletter ────────────────────────────
@@ -276,6 +295,7 @@ export async function handleEksport(request: Request, env: Env): Promise<Respons
               FROM konsultacje WHERE case_id IN (SELECT value FROM json_each(?)) ORDER BY created_at DESC`)
     .bind(identyfikatory).all<Record<string, unknown>>();
 
+  const zPrzestrzeni = async (sql: string) => (await env.DB.prepare(sql).bind(auth.sub).all()).results ?? [];
   const dane = {
     wygenerowano: new Date().toISOString(),
     zrodlo: "e-kancelaria.app",
@@ -283,6 +303,11 @@ export async function handleEksport(request: Request, env: Env): Promise<Respons
     sprawy: wykazSpraw,
     konsultacje: konsultacje.results ?? [],
     produkty: await eksportProduktow(env, auth.sub, adres),
+    // Treść plików przestrzeni pobiera się w panelu konta; eksport zawiera ich wykaz.
+    przestrzen_konta: await zPrzestrzeni(
+      "SELECT id, rodzaj, nazwa, typ, rozmiar, zrodlo, created_at, updated_at FROM konto_pliki WHERE user_id = ? AND status = 'gotowy' ORDER BY created_at"),
+    kredyty: await zPrzestrzeni("SELECT saldo, zmiana, powod, zamowienie_id, created_at FROM kredyty_ruchy WHERE user_id = ? ORDER BY created_at"),
+    zapytania_ai: await zPrzestrzeni("SELECT zrodlo, trasa, created_at, zwrocono_at FROM lex_ai_zapytania WHERE user_id = ? ORDER BY created_at"),
   };
   return new Response(JSON.stringify(dane, null, 2), {
     status: 200,
@@ -313,7 +338,7 @@ export async function handleUsunKonto(request: Request, env: Env): Promise<Respo
   const adres = konto.email.trim().toLowerCase();
   if (await maAktywnyAbonament(env, auth.sub, adres)) {
     return jsonResponse({
-      error: "Najpierw zrezygnuj z abonamentu w panelu konta i poczekaj do końca opłaconego okresu — dopiero wtedy konto można usunąć.",
+      error: "Najpierw zrezygnuj z abonamentu albo planu konta w panelu konta i poczekaj do końca opłaconego okresu — dopiero wtedy konto można usunąć.",
       kod: "aktywny_abonament",
     }, 409);
   }
@@ -332,6 +357,10 @@ export async function handleUsunKonto(request: Request, env: Env): Promise<Respo
   for (const id of identyfikatory) {
     plikiUsuniete += await usunPlikiSprawy(env, id);
   }
+  // Przestrzeń konta (pliki, notatki, eksporty z bazy LEX): wszystkie obiekty pod prefiksem konta,
+  // także po przerwanym zapisie (wpis „rezerwacja” istnieje, dopóki nie usunie go retencja).
+  const maPrzestrzen = await env.DB.prepare("SELECT 1 AS jest FROM konto_pliki WHERE user_id = ? LIMIT 1").bind(auth.sub).first();
+  if (maPrzestrzen) plikiUsuniete += await usunPrefiks(env, `konto/${auth.sub}/`);
 
   // Kopie treści spraw poza tabelą cases: konsultacja (adres, kontakt, uwagi) i wyniki biegów silnika (DANE-05-01).
   const listaSpraw = JSON.stringify(identyfikatory);
@@ -343,10 +372,14 @@ export async function handleUsunKonto(request: Request, env: Env): Promise<Respo
     env.DB.prepare("UPDATE analizy_cli SET wynik = NULL WHERE case_id IN (SELECT value FROM json_each(?))").bind(listaSpraw),
     env.DB.prepare(
       `UPDATE cases SET email = ?, answers = '{}', result = NULL, file_keys = '[]',
-              dane_pisma = NULL, dane_pisma_at = NULL,
+              dane_pisma = NULL, dane_pisma_at = NULL, konto_zachowane_at = NULL, konto_bajty = 0,
               access_token = NULL, user_id = NULL, updated_at = ?
        WHERE user_id = ? OR lower(email) = ?`,
     ).bind(pseudonim, teraz, auth.sub, adres),
+    // Niewykorzystane kredyty i zapytania przepadają z usunięciem konta (Regulamin § 8d); dowód zakupu zostaje w zamówieniu.
+    env.DB.prepare("DELETE FROM konto_pliki WHERE user_id = ?").bind(auth.sub),
+    env.DB.prepare("DELETE FROM kredyty_ruchy WHERE user_id = ?").bind(auth.sub),
+    env.DB.prepare("DELETE FROM lex_ai_zapytania WHERE user_id = ?").bind(auth.sub),
     env.DB.prepare("DELETE FROM magic_links WHERE email = ? OR user_id = ?").bind(adres, auth.sub),
     env.DB.prepare("DELETE FROM abandonment WHERE email = ?").bind(adres),
     env.DB.prepare("DELETE FROM poczta_dziennik WHERE adres = ?").bind(adres),
@@ -400,10 +433,14 @@ async function usunDokumentyPdfWWitrynie(env: Env, identyfikatory: string[]): Pr
 }
 
 async function usunPlikiSprawy(env: Env, caseId: string): Promise<number> {
+  return usunPrefiks(env, `${caseId}/`);
+}
+
+async function usunPrefiks(env: Env, prefiks: string): Promise<number> {
   let usuniete = 0;
   let kursor: string | undefined;
   do {
-    const lista = await env.FILES.list({ prefix: `${caseId}/`, cursor: kursor });
+    const lista = await env.FILES.list({ prefix: prefiks, cursor: kursor });
     const klucze = lista.objects.map((o) => o.key);
     if (klucze.length) {
       await env.FILES.delete(klucze);

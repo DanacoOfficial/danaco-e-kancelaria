@@ -3,6 +3,9 @@ import { NextRequest } from "next/server";
 
 const konto = vi.hoisted(() => ({ id: "konto-a" as string | null }));
 vi.mock("@/lib/sesja", () => ({ uzytkownikSesji: vi.fn(async () => konto.id) }));
+vi.mock("@/lib/limit-lex-ai", () => ({
+  zuzyjZapytanieAi: vi.fn(async () => ({ ok: true, id: "zapytanie-1", zwroc: async () => {} })),
+}));
 vi.mock("@/lib/rozmowa-strumien", () => ({
   zbudujStrumien: vi.fn(() => new ReadableStream({ start: (k) => k.close() })),
 }));

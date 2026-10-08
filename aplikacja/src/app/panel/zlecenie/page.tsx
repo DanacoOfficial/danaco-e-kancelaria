@@ -1,0 +1,26 @@
+import type { Metadata } from "next";
+import { redirect } from "next/navigation";
+import Kreator from "@/app/zgloszenie/Kreator";
+import { sesjaPanelu } from "@/components/konto/UkladPanelu";
+import { zWorkera, type PozycjaPrzestrzeni, type StanKonta } from "@/lib/konto";
+
+export const metadata: Metadata = {
+  title: "Zleć analizę",
+  robots: { index: false, follow: false },
+};
+
+export const dynamic = "force-dynamic";
+
+/**
+ * Zlecenie analizy z interfejsu konta: ten sam kreator i ta sama płatność co na stronie zgłoszenia,
+ * z adresem konta i z możliwością dołączenia dokumentów z przestrzeni konta.
+ */
+export default async function StronaZlecenia() {
+  const ciasteczko = await sesjaPanelu("/panel/zlecenie");
+  const [stan, przestrzen] = await Promise.all([
+    zWorkera<StanKonta>("/konto/stan", ciasteczko),
+    zWorkera<{ pozycje: PozycjaPrzestrzeni[] }>("/konto/pliki", ciasteczko),
+  ]);
+  if (!stan) redirect("/zaloguj?powrot=%2Fpanel%2Fzlecenie");
+  return <Kreator konto={{ email: stan.email, pliki: przestrzen?.pozycje ?? [] }} />;
+}

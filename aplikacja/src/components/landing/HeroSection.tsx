@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Clock, Shield, FileCheck } from "lucide-react";
+import { Clock, Shield, FileCheck, UserRound, Building2 } from "lucide-react";
 import HeroHeadlineRotator from "./HeroHeadlineRotator";
 import { JusticeIcon } from "@/components/icons/LegalIcons";
 import { trackFunnel } from "@/lib/analytics";
@@ -62,6 +62,40 @@ export default function HeroSection() {
               <span className="text-[var(--color-brand-gold)] font-bold">399 zł</span> — z gotowym pismem{" "}
               <span className="text-[var(--color-brand-gold)]">&middot;</span>{" "}
               w 15 min
+            </div>
+
+            {/* Konto od pierwszego ekranu: logowanie i rejestracja osobno dla użytkowników i dla kancelarii. */}
+            <div className="mt-8 grid gap-3 sm:grid-cols-2 max-w-2xl">
+              <div className="rounded-[var(--radius-card)] border border-white/[0.12] bg-white/[0.03] px-4 py-3">
+                <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[var(--color-text-light-muted)] mb-2 flex items-center gap-1.5">
+                  <UserRound size={13} aria-hidden="true" /> Dla użytkowników
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  <Link href="/rejestracja" onClick={() => trackFunnel("hero_konto_clicked", { variant: "rejestracja" })}
+                    className="inline-flex items-center px-4 py-2 rounded-[var(--radius-button)] bg-white/[0.08] text-sm font-semibold text-[var(--color-text-light)] hover:bg-white/[0.14] transition-colors">
+                    Załóż konto
+                  </Link>
+                  <Link href="/zaloguj" onClick={() => trackFunnel("hero_konto_clicked", { variant: "logowanie" })}
+                    className="inline-flex items-center px-4 py-2 rounded-[var(--radius-button)] border border-white/[0.18] text-sm font-medium text-[var(--color-text-light-secondary)] hover:text-[var(--color-text-light)] transition-colors">
+                    Zaloguj się
+                  </Link>
+                </div>
+              </div>
+              <div className="rounded-[var(--radius-card)] border border-[var(--color-brand-gold)]/30 bg-white/[0.03] px-4 py-3">
+                <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[var(--color-brand-gold)] mb-2 flex items-center gap-1.5">
+                  <Building2 size={13} aria-hidden="true" /> Dla kancelarii
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  <Link href="/rejestracja?typ=kancelaria" onClick={() => trackFunnel("hero_konto_clicked", { variant: "rejestracja_kancelarii" })}
+                    className="inline-flex items-center px-4 py-2 rounded-[var(--radius-button)] bg-[var(--color-brand-gold)]/15 text-sm font-semibold text-[var(--color-brand-gold)] hover:bg-[var(--color-brand-gold)]/25 transition-colors">
+                    Załóż konto kancelarii
+                  </Link>
+                  <Link href="/zaloguj?powrot=%2Fpanel" onClick={() => trackFunnel("hero_konto_clicked", { variant: "logowanie_kancelarii" })}
+                    className="inline-flex items-center px-4 py-2 rounded-[var(--radius-button)] border border-[var(--color-brand-gold)]/40 text-sm font-medium text-[var(--color-brand-gold)] hover:bg-[var(--color-brand-gold)]/10 transition-colors">
+                    Zaloguj się
+                  </Link>
+                </div>
+              </div>
             </div>
           </div>
         </div>

@@ -1910,7 +1910,7 @@ Obowiązuje od: 12.04.2026 r.
 `,
 
   "prywatnosc": `# POLITYKA PRYWATNOŚCI PLATFORMY e-kancelaria.app
-Obowiązuje od: 08.10.2026 r.
+Obowiązuje od: 23.10.2026 r.
 
 ## § 1. Postanowienia ogólne
 
@@ -1933,7 +1933,9 @@ Obowiązuje od: 08.10.2026 r.
    - g) kontaktem e-mailowym lub telefonicznym;
    - h) obsługą reklamacji, roszczeń i obroną przed roszczeniami;
    - i) analizą ruchu na stronie, bezpieczeństwem i administrowaniem Platformą;
-   - j) prowadzeniem działań marketingowych, jeżeli użytkownik wyraził odpowiednią zgodę albo istnieje inna ważna podstawa prawna.
+   - j) prowadzeniem działań marketingowych, jeżeli użytkownik wyraził odpowiednią zgodę albo istnieje inna ważna podstawa prawna;
+   - k) prowadzeniem konta użytkownika i przestrzeni konta (pliki, notatki, dokumenty zapisane z bazy prawa Danaco LEX oraz zachowane wyniki analiz);
+   - l) korzystaniem z bazy prawa Danaco LEX, w tym z wyszukiwarki z asystentem sztucznej inteligencji, oraz rozliczaniem limitu zapytań, zapytań jednorazowych i kredytów AI.
 2. Polityka prywatności obejmuje dane osób korzystających z Platformy, klientów, potencjalnych klientów, osób kontaktujących się z Administratorem, osób wskazanych w przekazywanych materiałach oraz innych osób, których dane mogą zostać zawarte w dokumentach lub korespondencji przesyłanej przez użytkownika.
 3. Użytkownik przekazujący Administratorowi dane osobowe innych osób powinien posiadać odpowiednią podstawę prawną do ich udostępnienia Administratorowi.
 
@@ -1949,7 +1951,9 @@ Obowiązuje od: 08.10.2026 r.
    - g) dane techniczne i eksploatacyjne, w tym adres IP, identyfikatory internetowe, dane o urządzeniu, systemie operacyjnym, przeglądarce, logach systemowych i aktywności na Platformie;
    - h) dane komunikacyjne związane z korespondencją prowadzoną z Administratorem;
    - i) dane do komparycji pisma procesowego, podawane dobrowolnie: imię i nazwisko, adres, numer PESEL, dane strony przeciwnej oraz sygnatura akt sprawy.
-   - j) dane z pomiaru korzystania z Platformy, wykonywanego wyłącznie po zgodzie na cookies analityczne: czas widoczności podstrony, stopień jej przewinięcia, przedział szerokości okna przeglądarki, adres podstrony bez parametrów, domena strony odsyłającej i oznaczenia kampanii (§ 13 ust. 10).
+   - j) dane z pomiaru korzystania z Platformy, wykonywanego wyłącznie po zgodzie na cookies analityczne: czas widoczności podstrony, stopień jej przewinięcia, przedział szerokości okna przeglądarki, adres podstrony bez parametrów, domena strony odsyłającej i oznaczenia kampanii (§ 13 ust. 10);
+   - k) treści zapisane przez użytkownika w przestrzeni konta: pliki, notatki i dokumenty z bazy prawa Danaco LEX, wraz z ich nazwą, rozmiarem i datą zapisu;
+   - l) dane o korzystaniu z wyszukiwarki z asystentem sztucznej inteligencji: czas i rodzaj zapytania, sposób jego rozliczenia (limit planu konta, zapytanie jednorazowe albo kredyty AI), saldo zapytań jednorazowych i kredytów AI oraz plan konta i okres jego opłacenia.
 2. Zakres przetwarzanych danych zależy od celu ich przekazania oraz funkcjonalności, z których korzysta użytkownik.
 3. Administrator nie wymaga podawania większej ilości danych, niż jest to niezbędne do danego celu, jednak w praktyce zakres danych przekazanych przez użytkownika może być szerszy, jeżeli sam użytkownik zawrze je w opisie sprawy, dokumentach lub wiadomościach.
 
@@ -1966,7 +1970,8 @@ Obowiązuje od: 08.10.2026 r.
    - h) prowadzenia marketingu bezpośredniego własnych usług Administratora — na podstawie art. 6 ust. 1 lit. f RODO albo na podstawie zgody, jeżeli jest ona wymagana;
    - i) przesyłania informacji handlowych drogą elektroniczną lub wykorzystywania telekomunikacyjnych urządzeń końcowych dla celów marketingu — na podstawie zgody, jeżeli przepisy jej wymagają;
    - j) analityki, statystyki i optymalizacji działania Platformy — na podstawie art. 6 ust. 1 lit. f RODO albo zgody, jeżeli jest ona wymagana w związku z cookies lub podobnymi technologiami;
-   - k) wypełnienia komparycji pisma procesowego i nagłówka raportu danymi podanymi dobrowolnie przez użytkownika — na podstawie art. 6 ust. 1 lit. b RODO, a w zakresie numeru PESEL — art. 6 ust. 1 lit. a RODO (zgoda wyrażona przez jego podanie). Numer PESEL nie jest przekazywany do modelu sztucznej inteligencji i trafia wyłącznie do pliku PDF z pismem.
+   - k) wypełnienia komparycji pisma procesowego i nagłówka raportu danymi podanymi dobrowolnie przez użytkownika — na podstawie art. 6 ust. 1 lit. b RODO, a w zakresie numeru PESEL — art. 6 ust. 1 lit. a RODO (zgoda wyrażona przez jego podanie). Numer PESEL nie jest przekazywany do modelu sztucznej inteligencji i trafia wyłącznie do pliku PDF z pismem;
+   - l) prowadzenia konta i przestrzeni konta, przechowywania w niej treści zapisanych przez użytkownika i zachowanych wyników analiz, udostępniania bazy prawa Danaco LEX oraz rozliczania planu konta, limitu zapytań do wyszukiwarki AI, zapytań jednorazowych i kredytów AI — na podstawie art. 6 ust. 1 lit. b RODO, a w zakresie dokumentacji rozliczeniowej — art. 6 ust. 1 lit. c RODO.
 2. Jeżeli w materiałach przekazywanych przez użytkownika pojawiają się dane szczególnych kategorii w rozumieniu art. 9 RODO, Administrator przetwarza je wyłącznie w zakresie, w jakim jest to niezbędne do realizacji celu wynikającego z działań użytkownika i przy istnieniu odpowiedniej podstawy prawnej.
 3. Administrator nie zakłada, że użytkownik będzie przekazywał szczególne kategorie danych, dane o wyrokach skazujących lub inne dane szczególnie wrażliwe, chyba że jest to obiektywnie konieczne dla opisania sprawy. Użytkownik przekazuje takie dane na własną odpowiedzialność i powinien ograniczać ich zakres do minimum niezbędnego.
 4. Jeżeli przetwarzanie opiera się na zgodzie, zgoda może zostać wycofana w dowolnym czasie, bez wpływu na zgodność z prawem przetwarzania dokonanego przed jej wycofaniem.
@@ -2020,13 +2025,17 @@ Obowiązuje od: 08.10.2026 r.
    - e) dzienniki serwera zawierające adres IP, dane przeglądarki i adres odwiedzanej podstrony — do 90 dni; wpisy służące ograniczaniu nadużyć (adres IP, odcisk urządzenia) — do 30 dni; pozostałe dane techniczne, logi i dane bezpieczeństwa — przez okres uzasadniony potrzebami bezpieczeństwa, diagnostyki i rozliczalności;
    - f) adres e-mail zapisany na potrzeby przypomnienia o niedokończonym zgłoszeniu — do wysłania jednego przypomnienia, rezygnacji z niego albo zakupu, najdłużej 30 dni;
    - g) odsyłacze logowania i potwierdzenia adresu — 30 dni; dziennik wysyłki wiadomości e-mail — 90 dni;
-   - h) treść sprawy, czyli odpowiedzi z formularza, dane do komparycji pisma (w tym numer PESEL), wgrane dokumenty, wynik analizy, gotowe pismo i raport w formacie PDF oraz ich kopie robocze w systemach wykonujących analizę — 30 dni od dostarczenia wyniku, a w przypadku sprawy nieopłaconej, niedokończonej albo zakończonej błędem — 30 dni od ostatniej zmiany sprawy; zwrot płatności lub spór płatniczy przedłuża ten okres do 30 dni od ich zarejestrowania; po upływie okresu treść jest trwale usuwana, a adres e-mail przy sprawie zastępowany pseudonimem;
+   - h) treść sprawy, czyli odpowiedzi z formularza, dane do komparycji pisma (w tym numer PESEL), wgrane dokumenty, wynik analizy, gotowe pismo i raport w formacie PDF oraz ich kopie robocze w systemach wykonujących analizę — 30 dni od dostarczenia wyniku, a w przypadku sprawy nieopłaconej, niedokończonej albo zakończonej błędem — 30 dni od ostatniej zmiany sprawy; zwrot płatności lub spór płatniczy przedłuża ten okres do 30 dni od ich zarejestrowania; po upływie okresu treść jest trwale usuwana, a adres e-mail przy sprawie zastępowany pseudonimem, z zastrzeżeniem lit. m;
    - i) dokumentacja rozliczeniowa zamówienia, czyli numer sprawy, pakiet, stan i identyfikatory płatności, daty oraz dowód wyrażonych zgód — przez okres wymagany przepisami podatkowymi i rachunkowymi oraz do przedawnienia roszczeń, nie dłużej niż 6 lat od złożenia zamówienia;
    - j) dane umówienia konsultacji eksperckiej (adres e-mail, terminy, dane kontaktowe i uwagi) — 30 dni od zakończenia konsultacji;
    - k) konto użytkownika — do czasu jego usunięcia, a konto, którego adres e-mail nie został potwierdzony — 30 dni od założenia;
-   - l) zdarzenia statystyczne formularza zgłoszenia oraz dane z pomiaru czasu na stronie — 12 miesięcy.
+   - l) zdarzenia statystyczne formularza zgłoszenia oraz dane z pomiaru czasu na stronie — 12 miesięcy;
+   - m) treści w przestrzeni konta, czyli pliki, notatki i dokumenty zapisane z bazy prawa Danaco LEX, a także wyniki analiz zachowane w przestrzeni konta (wraz z treścią sprawy, o której mowa w lit. h) — w ramach konta i limitu jego planu, do czasu ich usunięcia przez użytkownika albo usunięcia konta; zakończona analiza przypisana do potwierdzonego konta, której okres z lit. h upływa, zostaje zachowana w przestrzeni konta, jeżeli mieści się w jej wolnej pojemności, a w przeciwnym razie jej treść jest usuwana zgodnie z lit. h; zwolnienie analizy z przestrzeni konta przez użytkownika rozpoczyna od nowa okres z lit. h; przekroczenie pojemności po zmianie planu nie powoduje usunięcia treści;
+   - n) zapisy zapytań do wyszukiwarki z asystentem sztucznej inteligencji (czas, rodzaj i sposób rozliczenia, bez treści pytania) — 90 dni; ruchy salda zapytań jednorazowych i kredytów AI — do usunięcia konta, a dokumentacja ich zakupu — zgodnie z lit. i;
+   - o) niedokończony zapis pliku w przestrzeni konta (przerwany w trakcie przesyłania) — 1 dzień.
 3. Administrator może przechowywać dane dłużej, jeżeli jest to konieczne do ustalenia, dochodzenia lub obrony roszczeń albo wykonania obowiązków wynikających z prawa.
-4. Po upływie właściwego okresu dane są usuwane albo poddawane anonimizacji, chyba że dalsze przechowywanie jest dopuszczalne przez prawo. Usuwanie danych po upływie okresów z ust. 2 lit. e)–l) odbywa się automatycznie, co najmniej raz na dobę.
+4. Po upływie właściwego okresu dane są usuwane albo poddawane anonimizacji, chyba że dalsze przechowywanie jest dopuszczalne przez prawo. Usuwanie danych po upływie okresów z ust. 2 lit. e)–o) odbywa się automatycznie, co najmniej raz na dobę.
+5. Usunięcie konta w panelu konta powoduje niezwłoczne usunięcie treści przestrzeni konta (z pamięci Cloudflare R2 i bazy danych), salda zapytań jednorazowych i kredytów AI oraz zapisów zapytań do wyszukiwarki AI; dokumentacja rozliczeniowa zamówień pozostaje zgodnie z ust. 2 lit. i.
 
 ## § 10. Prawa osób, których dane dotyczą
 
@@ -2084,9 +2093,9 @@ Obowiązuje od: 08.10.2026 r.
 2. Zakres danych przekazywanych tym podmiotom zależy od rzeczywistej architektury Platformy.
 3. Administrator korzysta w szczególności z następujących narzędzi:
    - a) Stripe Payments Europe, Ltd. — obsługa płatności;
-   - b) Cloudflare, Inc. — ochrona ruchu, sieć dostarczania treści, warstwa API oraz przechowywanie zgłoszeń i załączników;
+   - b) Cloudflare, Inc. — ochrona ruchu, sieć dostarczania treści, warstwa API oraz przechowywanie zgłoszeń, załączników i treści przestrzeni konta;
    - c) OVH SAS — hosting serwerów Platformy na terenie Unii Europejskiej;
-   - d) Anthropic PBC (Stany Zjednoczone) — model językowy Claude, z którego korzysta program Claude Code uruchamiany na serwerze Administratora w ramach subskrypcji Claude wykupionej przez Administratora (bez korzystania z interfejsu programistycznego API); do Anthropic trafia treść zgłoszenia sprawy oraz pytania kierowane do asystenta na Platformie, a dane są przekazywane do Stanów Zjednoczonych na zasadach określonych w warunkach tej usługi;
+   - d) Anthropic PBC (Stany Zjednoczone) — model językowy Claude, z którego korzysta program Claude Code uruchamiany na serwerze Administratora w ramach subskrypcji Claude wykupionej przez Administratora (bez korzystania z interfejsu programistycznego API); do Anthropic trafia treść zgłoszenia sprawy, dokumenty dołączone do zgłoszenia (także z przestrzeni konta) oraz pytania kierowane do asystenta na Platformie i do wyszukiwarki bazy prawa Danaco LEX z asystentem sztucznej inteligencji, a dane są przekazywane do Stanów Zjednoczonych na zasadach określonych w warunkach tej usługi; pliki i notatki przechowywane w przestrzeni konta nie są przekazywane do Anthropic, dopóki użytkownik nie dołączy ich do zgłoszenia sprawy;
    - e) Resend (Plus Five Five, Inc.) — wysyłka wiadomości transakcyjnych.
    Treść zgłoszenia jest przekazywana podmiotowi wskazanemu w lit. d) wyłącznie w celu przygotowania zamówionej analizy albo odpowiedzi asystenta.
    Platforma nie korzysta z Google Analytics ani z innych zewnętrznych narzędzi analitycznych lub reklamowych; pomiar statystyczny opisuje § 13 ust. 8. Włączenie takiego narzędzia zostanie poprzedzone aktualizacją niniejszej Polityki.
@@ -2125,7 +2134,7 @@ Obowiązuje od: 08.10.2026 r.
 `,
 
   "regulamin": `# REGULAMIN PLATFORMY e-kancelaria.app
-Obowiązuje od: 09.10.2026 r.
+Obowiązuje od: 23.10.2026 r.
 
 ## § 1. Postanowienia ogólne
 
@@ -2155,12 +2164,18 @@ Obowiązuje od: 09.10.2026 r.
    - l) „Dokument” — plik przesłany przez Użytkownika w ramach zgłoszenia sprawy, w formacie akceptowanym przez Platformę;
    - m) „Materiały” — wszelkie dokumenty, pliki, opisy, informacje, dane i oświadczenia przekazane przez Użytkownika w związku z Zamówieniem;
    - n) „Wynik” — końcowy rezultat Usługi udostępniany Użytkownikowi jako Treść cyfrowa;
-   - o) „Produkt” — świadczenie oferowane za pośrednictwem Platformy poza formularzem zgłoszenia sprawy i zamawiane w formularzu zamówienia produktu, tj. Abonament, pakiet LexArena albo Analiza VIP;
+   - o) „Produkt” — świadczenie oferowane za pośrednictwem Platformy poza formularzem zgłoszenia sprawy i zamawiane w formularzu zamówienia produktu, tj. Abonament, pakiet LexArena, Analiza VIP, Plan konta, pakiet Kredytów AI albo Zapytanie jednorazowe;
    - p) „Abonament” — Umowa zawierana na czas nieoznaczony, której przedmiotem jest korzystanie z funkcji Platformy w ramach jednego z planów: Starter, Professional albo Enterprise (dalej łącznie: „abonamenty B2B”) albo Pakietu rodzinnego, rozliczana w Okresach rozliczeniowych;
-   - q) „Okres rozliczeniowy” — okres jednego miesiąca, liczony od dnia zawarcia Umowy o Abonament, a następnie od odpowiadającego mu dnia każdego kolejnego miesiąca; jeżeli w danym miesiącu takiego dnia nie ma, okres kończy się ostatniego dnia tego miesiąca;
+   - q) „Okres rozliczeniowy” — okres jednego miesiąca, liczony od dnia zawarcia Umowy o Abonament albo o Plan konta, a następnie od odpowiadającego mu dnia każdego kolejnego miesiąca; jeżeli w danym miesiącu takiego dnia nie ma, okres kończy się ostatniego dnia tego miesiąca; w przypadku Konta Podstawowego Okresem rozliczeniowym jest jeden rok, liczony od dnia zawarcia Umowy;
    - r) „LexArena” — symulator rozprawy udostępniany na Platformie, w którym Użytkownik udziela pisemnych odpowiedzi na pytania i zarzuty generowane przez system sztucznej inteligencji w rolach sędziego i pełnomocnika strony przeciwnej, oferowany w pakietach LexArena Solo, LexArena Live i LexArena Premium;
    - s) „Analiza VIP” — Usługa polegająca na sporządzeniu indywidualnej analizy sprawy złożonej lub o wysokiej stawce, zamawiana w formularzu zamówienia produktu;
-   - t) „API” — interfejs programistyczny Platformy, umożliwiający zakładanie analiz w ramach abonamentu B2B i pobieranie ich Wyników za pomocą klucza API.
+   - t) „API” — interfejs programistyczny Platformy, umożliwiający zakładanie analiz w ramach abonamentu B2B i pobieranie ich Wyników za pomocą klucza API;
+   - u) „Konto” — konto Użytkownika na Platformie, zakładane bez hasła i obsługiwane w panelu konta, obejmujące w szczególności wykaz Zamówień, Wyniki, Przestrzeń konta, dostęp do Bazy LEX oraz zlecanie analiz;
+   - v) „Plan konta” — Umowa zawierana na czas nieoznaczony, której przedmiotem jest odpłatne rozszerzenie funkcji Konta w jednym z planów: Konto Podstawowe, Konto Premium albo Konto Kancelaria; Plan konta nie jest Abonamentem i nie obejmuje analiz ani pism, które są odpłatne odrębnie;
+   - w) „Przestrzeń konta” — miejsce na Platformie przeznaczone na pliki, notatki i dokumenty zapisane przez Użytkownika oraz Wyniki zachowane w Koncie, o pojemności zależnej od Planu konta;
+   - x) „Baza LEX” — baza prawa Danaco LEX udostępniana na Platformie w formie repozytorium aktów prawnych i orzecznictwa (przeglądanie i wyszukiwanie bez asystenta sztucznej inteligencji) oraz wyszukiwarki z asystentem sztucznej inteligencji;
+   - y) „Zapytanie AI” — jednokrotne uruchomienie asystenta sztucznej inteligencji wyszukiwarki Bazy LEX: omówienie wyników wyszukiwania albo rozmowa z asystentem, w tym każda nowa fraza wprowadzona w toku rozmowy; odpowiedź Użytkownika na pytanie doprecyzowujące asystenta jest częścią tego samego Zapytania AI;
+   - z) „Kredyty AI” — jednostki rozliczeniowe nabywane przez Użytkownika w pakietach i wykorzystywane do wykonywania Zapytań AI ponad limit Planu konta; „Zapytanie jednorazowe” — nabyte uprawnienie do wykonania jednego Zapytania AI.
 2. Definicje użyte w liczbie pojedynczej obejmują również odpowiednie formy w liczbie mnogiej, o ile z kontekstu nie wynika inaczej.
 
 ## § 3. Rodzaj i zakres usług świadczonych drogą elektroniczną
@@ -2173,8 +2188,10 @@ Obowiązuje od: 09.10.2026 r.
    - e) udostępnianiu lub przesyłaniu Wyniku;
    - f) obsłudze komunikacji związanej z wykonaniem Umowy i reklamacjami;
    - g) udostępnianiu w ramach Abonamentu funkcji zakładania analiz w panelu konta, a w abonamentach B2B — także przez API;
-   - h) udostępnianiu symulatora LexArena w ramach zakupionego pakietu.
-2. Usługi świadczone drogą elektroniczną w zakresie samego korzystania z Platformy są nieodpłatne, z zastrzeżeniem że zawarcie Umowy o Usługę ma charakter odpłatny zgodnie z aktualną ofertą cenową.
+   - h) udostępnianiu symulatora LexArena w ramach zakupionego pakietu;
+   - i) prowadzeniu Konta i Przestrzeni konta;
+   - j) udostępnianiu Bazy LEX w formie repozytorium oraz wyszukiwarki z asystentem sztucznej inteligencji.
+2. Usługi świadczone drogą elektroniczną w zakresie samego korzystania z Platformy, w tym prowadzenie Konta z Przestrzenią konta o pojemności 20 MB i korzystanie z Bazy LEX w formie repozytorium, są nieodpłatne, z zastrzeżeniem że zawarcie Umowy o Usługę, Umowy o Plan konta oraz nabycie Kredytów AI i Zapytań jednorazowych ma charakter odpłatny zgodnie z aktualną ofertą cenową.
 3. Platforma umożliwia Użytkownikowi złożenie Zamówienia dotyczącego Usługi, której zakres jest każdorazowo określany przez opis oferty, Regulamin, OWU oraz treść przekazanych przez Użytkownika Materiałów.
 4. Usługa ma charakter informacyjny, analityczny i pomocniczy.
 5. Usługa nie stanowi świadczenia zastępstwa procesowego, reprezentacji przed organami, stałej obsługi prawnej ani usług zastrzeżonych wyłącznie dla zawodów regulowanych, chyba że wyraźnie wskazano inaczej w treści oferty i istnieją ku temu podstawy prawne.
@@ -2197,7 +2214,7 @@ Obowiązuje od: 09.10.2026 r.
    - d) włączoną obsługę plików cookies, jeżeli są one niezbędne do prawidłowego działania Platformy;
    - e) aktywny adres poczty elektronicznej umożliwiający odbiór wiadomości od Operatora.
 3. Operator nie gwarantuje prawidłowego działania Platformy na urządzeniach, systemach operacyjnych, przeglądarkach lub konfiguracjach niespełniających wymagań technicznych.
-4. Złożenie Zamówienia nie wymaga rejestracji ani ustawiania hasła. Z chwilą zawarcia Umowy Operator zakłada dla adresu e-mail podanego w Zamówieniu konto Użytkownika bez hasła; logowanie następuje jednorazowym odsyłaczem przesyłanym na ten adres. Konto umożliwia dostęp do Wyniku i danych zamówienia, a Użytkownik może je w każdej chwili usunąć w panelu konta; zasady przetwarzania danych określa Polityka prywatności. Konto można założyć także bez składania Zamówienia, aby korzystać z funkcji Platformy dostępnych po zalogowaniu.
+4. Złożenie Zamówienia nie wymaga rejestracji ani ustawiania hasła. Z chwilą zawarcia Umowy Operator zakłada dla adresu e-mail podanego w Zamówieniu konto Użytkownika bez hasła; logowanie następuje jednorazowym odsyłaczem przesyłanym na ten adres. Konto umożliwia dostęp do Wyniku i danych zamówienia, a Użytkownik może je w każdej chwili usunąć w panelu konta; zasady przetwarzania danych określa Polityka prywatności. Konto można założyć także bez składania Zamówienia — przyciskiem rejestracji dostępnym na stronie głównej Platformy, osobno dla użytkowników i dla kancelarii — aby korzystać z funkcji Platformy dostępnych po zalogowaniu, w szczególności z Przestrzeni konta i Bazy LEX. Zamówienie Usługi nie wymaga Planu konta, a Plan konta nie wymaga zamawiania Usług.
 5. Użytkownik jest zobowiązany korzystać z Platformy w sposób zgodny z jej przeznaczeniem, przepisami prawa, dobrymi obyczajami oraz z poszanowaniem praw Operatora i osób trzecich.
 6. Zabronione jest:
    - a) dostarczanie treści bezprawnych;
@@ -2234,10 +2251,12 @@ Obowiązuje od: 09.10.2026 r.
    - a) podanie adresu poczty elektronicznej;
    - b) podanie danych wymaganych dla danego Produktu — w przypadku abonamentu B2B nazwy kancelarii albo firmy oraz, opcjonalnie, numeru NIP, a w przypadku Analizy VIP rodzaju sprawy i jej opisu oraz, opcjonalnie, Dokumentów;
    - c) akceptację Regulaminu i OWU, wyrażenie zgody na przetwarzanie danych osobowych zgodnie z Klauzulą RODO oraz złożenie oświadczeń, o których mowa w § 11 ust. 3;
-   - d) zapoznanie się z podsumowaniem zamówienia, obejmującym nazwę Produktu, adres e-mail i kwotę do zapłaty, a w przypadku Abonamentu — informację, że opłata jest pobierana co miesiąc;
+   - d) zapoznanie się z podsumowaniem zamówienia, obejmującym nazwę Produktu, adres e-mail i kwotę do zapłaty, a w przypadku Abonamentu i Planu konta — informację, że opłata jest pobierana co miesiąc albo, w przypadku Konta Podstawowego, co rok;
    - e) dokonanie płatności za pośrednictwem operatora płatności Stripe.
 9. Umowę o Produkt zawiera się z chwilą zaksięgowania płatności. Jeżeli wybrana metoda płatności przewiduje odroczone rozliczenie, dostęp do Produktu jest uruchamiany po potwierdzeniu płatności przez operatora płatności.
 10. Produkt, którego ceny Platforma nie podaje, w szczególności abonament B2B i Pakiet rodzinny, objęty jest wyceną indywidualną. Zamówienie takiego Produktu przez formularz zamówienia produktu jest możliwe wyłącznie wtedy, gdy Operator udostępni dla niego płatność na Platformie; w pozostałych przypadkach Operator przedstawia ofertę na zapytanie Użytkownika.
+11. Plan konta, pakiet Kredytów AI i Zapytanie jednorazowe zamawia zalogowany Użytkownik w panelu Konta. Adresem e-mail zamówienia jest adres Konta, a nabyte świadczenie jest przypisywane do tego Konta.
+12. Usługę Użytkownik może zamówić także w panelu Konta, w formularzu zgłoszenia sprawy udostępnionym w panelu. Do zgłoszenia Użytkownik może dołączyć Dokumenty zapisane w Przestrzeni konta; ich kopie stają się Materiałami zgłoszenia, a do ich liczby i rozmiaru stosuje się § 6 ust. 6. Do Zamówienia złożonego w panelu Konta stosuje się ust. 1–7.
 
 ## § 6. Charakter i zakres Materiałów przekazywanych przez Użytkownika
 
@@ -2263,6 +2282,9 @@ Obowiązuje od: 09.10.2026 r.
 10. Cena Produktu, waluta rozliczenia (złoty polski albo euro) oraz, w przypadku Abonamentu, cykliczny charakter opłaty są prezentowane Użytkownikowi w formularzu zamówienia produktu przed dokonaniem płatności. Cena Produktu ustalona przy zawarciu Umowy nie podlega podwyższeniu w czasie jej trwania.
 11. Opłata za Abonament jest płatna z góry za każdy Okres rozliczeniowy. Pierwszą opłatę Użytkownik uiszcza przy zawarciu Umowy, a opłaty za kolejne Okresy rozliczeniowe są pobierane automatycznie przez operatora płatności, na początku każdego z nich, przy użyciu metody płatności wskazanej przy zawarciu Umowy. Dla Abonamentu dostępne są wyłącznie metody płatności umożliwiające płatności cykliczne, wskazane przez operatora płatności w formularzu płatności.
 12. Użytkownik, którego adres poczty elektronicznej został wpisany na listę oczekujących LexArena, płaci przy pierwszym zakupie pakietu LexArena obniżoną cenę early-access, wskazaną na stronie LexArena. Obniżka jest naliczana automatycznie w formularzu zamówienia produktu i przysługuje jednorazowo.
+13. Ceny Planów konta są podawane jako ceny netto za miesiąc; do ceny doliczany jest podatek od towarów i usług według stawki 23%, a kwota brutto do zapłaty jest prezentowana w podsumowaniu zamówienia przed dokonaniem płatności. Konto Podstawowe kosztuje 15 zł netto miesięcznie i jest płatne wyłącznie rocznie, jedną płatnością z góry za 12 miesięcy (180 zł netto, tj. 221,40 zł brutto). Konto Premium kosztuje 49 zł netto miesięcznie (60,27 zł brutto), a Konto Kancelaria — 259 zł netto miesięcznie (318,57 zł brutto); oba plany są płatne miesięcznie. Do opłat za Plan konta stosuje się ust. 11 odpowiednio.
+14. Ceny Kredytów AI i Zapytania jednorazowego są cenami brutto i wynoszą: Zapytanie jednorazowe — 5 zł, pakiet 100 Kredytów AI — 25 zł, pakiet 200 Kredytów AI — 50 zł.
+15. Ceny Usług, w szczególności pakietów analizy, pism i dodatków, nie zależą od posiadania Konta ani Planu konta.
 
 ## § 8. Realizacja Usługi i dostarczenie Wyniku
 
@@ -2313,6 +2335,23 @@ Obowiązuje od: 09.10.2026 r.
 3. Po zaksięgowaniu płatności Platforma rozpoczyna sporządzanie analizy w zakresie pakietu „Kompleksowa pomoc”, której Wynik jest udostępniany na stronie Wyniku, a Operator przygotowuje indywidualną analizę sprawy i przesyła ją Użytkownikowi wiadomością e-mail w terminie do 72 godzin od zaksięgowania płatności.
 4. Do Analizy VIP stosuje się § 6, § 8 i § 9.
 
+## § 8d. Konto, Przestrzeń konta i Baza LEX
+
+1. Każde Konto bez Planu konta (konto bezpłatne) obejmuje Przestrzeń konta o pojemności 20 MB, dostęp do Bazy LEX w formie repozytorium bez opłat oraz wykonywanie Zapytań AI wyłącznie w ramach nabytych Zapytań jednorazowych i Kredytów AI.
+2. Plan konta obejmuje:
+   - a) Konto Podstawowe — Przestrzeń konta o pojemności 50 MB i 3 Zapytania AI tygodniowo;
+   - b) Konto Premium — Przestrzeń konta o pojemności 250 MB i 10 Zapytań AI tygodniowo;
+   - c) Konto Kancelaria — Przestrzeń konta o pojemności 1 GB (1024 MB) i 40 Zapytań AI tygodniowo, a także dostęp do Bazy LEX w formie repozytorium.
+   Pojemność Przestrzeni konta liczona jest w megabajtach po 1 048 576 bajtów.
+3. Tygodniowy limit Zapytań AI obejmuje okres od poniedziałku od godziny 00:00 do niedzieli do godziny 24:00 czasu polskiego. Zapytania AI niewykorzystane w danym tygodniu nie przechodzą na kolejny. Zapytanie AI, na które asystent nie udzielił odpowiedzi z przyczyn technicznych, nie jest zaliczane do limitu ani rozliczane z Zapytań jednorazowych lub Kredytów AI.
+4. Po wykorzystaniu limitu tygodniowego, a na koncie bezpłatnym od początku, Zapytanie AI jest rozliczane kolejno z nabytych Zapytań jednorazowych, a następnie z Kredytów AI. Liczbę Kredytów AI rozliczanych za jedno Zapytanie AI określa Operator; nie może ona zostać zmieniona na niekorzyść Użytkownika w odniesieniu do Kredytów AI nabytych przed zmianą. Saldo Kredytów AI i Zapytań jednorazowych oraz wykorzystanie limitu tygodniowego są widoczne w panelu Konta. Zapytania jednorazowe i Kredyty AI nie wygasają z upływem czasu.
+5. Korzystanie z Bazy LEX w formie repozytorium, w tym wyszukiwanie bez asystenta sztucznej inteligencji, nie jest objęte limitem Zapytań AI. Treści Bazy LEX mają charakter informacyjny; do omówień przygotowywanych przez asystenta sztucznej inteligencji stosuje się odpowiednio § 9.
+6. W Przestrzeni konta Użytkownik może zapisywać pliki (PDF, JPEG, PNG, DOC, DOCX, TXT, o rozmiarze do 20 MB każdy), notatki oraz treści Bazy LEX w formie notatki albo dokumentu PDF, a także zachowywać Wyniki. Do treści zapisanych w Przestrzeni konta stosuje się odpowiednio § 4 ust. 6 i § 6 ust. 1.
+7. Treści w Przestrzeni konta, w tym zachowane Wyniki, są przechowywane w ramach Konta i limitu Planu konta — do chwili ich usunięcia przez Użytkownika albo usunięcia Konta. Wynik Usługi przypisanej do Konta, którego standardowy okres przechowywania określony w Polityce prywatności upływa, zostaje zachowany w Przestrzeni konta automatycznie, jeżeli mieści się w jej wolnej pojemności; w przeciwnym razie jego treść jest usuwana zgodnie z Polityką prywatności. Użytkownik może w każdej chwili zachować Wynik w Przestrzeni konta albo zwolnić zajmowane przez niego miejsce.
+8. Jeżeli treści w Przestrzeni konta przekraczają pojemność wynikającą z Planu konta, w szczególności po zakończeniu Planu konta, treści te nie są usuwane, a zapisywanie nowych treści jest wstrzymane do czasu zwolnienia miejsca albo zawarcia Umowy o Plan konta o wyższej pojemności.
+9. Do Planu konta stosuje się odpowiednio § 8a ust. 6, 7 i 9, z tym że Konto Podstawowe odnawia się na kolejne roczne Okresy rozliczeniowe. Z jednym Kontem może być jednocześnie związany tylko jeden Plan konta; zmiana Planu konta wymaga zawarcia nowej Umowy po wygaśnięciu dotychczasowego Planu konta. Plan konta nie wyłącza zawarcia Umowy o Abonament.
+10. Usunięcie Konta powoduje trwałe usunięcie treści Przestrzeni konta. Niewykorzystane Zapytania jednorazowe i Kredyty AI wygasają z chwilą usunięcia Konta; saldo Zapytań jednorazowych i Kredytów AI jest widoczne w panelu Konta przed jego usunięciem.
+
 ## § 9. Charakter Usługi i zastrzeżenia merytoryczne
 
 1. Usługa ma charakter wyłącznie informacyjny, analityczny i pomocniczy.
@@ -2337,7 +2376,7 @@ Obowiązuje od: 09.10.2026 r.
    - g) działanie siły wyższej;
    - h) przerwy w działaniu Platformy spowodowane przyczynami technicznymi, bezpieczeństwa, konserwacyjnymi albo zależnymi od podmiotów trzecich;
    - i) utracone korzyści, szkody pośrednie, szkody następcze, utratę szansy lub szkody wynikające z opóźnień po stronie Użytkownika.
-3. Łączna odpowiedzialność odszkodowawcza Operatora wobec Użytkownika niebędącego Konsumentem ani Przedsiębiorcą na prawach konsumenta, niezależnie od podstawy prawnej roszczenia, ograniczona jest do kwoty faktycznie zapłaconej przez Użytkownika za daną Usługę. W odniesieniu do Abonamentu kwotą tą jest suma opłat uiszczonych przez Użytkownika z tytułu Abonamentu.
+3. Łączna odpowiedzialność odszkodowawcza Operatora wobec Użytkownika niebędącego Konsumentem ani Przedsiębiorcą na prawach konsumenta, niezależnie od podstawy prawnej roszczenia, ograniczona jest do kwoty faktycznie zapłaconej przez Użytkownika za daną Usługę. W odniesieniu do Abonamentu i Planu konta kwotą tą jest suma opłat uiszczonych przez Użytkownika z tytułu odpowiednio Abonamentu albo Planu konta.
 4. Wyłączenia i ograniczenia odpowiedzialności, o których mowa w ust. 2 i 3, nie dotyczą szkód wyrządzonych umyślnie.
 5. Użytkownik zobowiązuje się korzystać z Wyniku wyłącznie zgodnie z jego przeznaczeniem, Regulaminem, OWU i obowiązującym prawem.
 6. W przypadku skierowania wobec Operatora roszczeń przez osoby trzecie wynikających z bezprawności Materiałów, naruszenia praw osób trzecich przez Użytkownika albo wykorzystania Wyniku w sposób sprzeczny z Regulaminem lub OWU, Użytkownik niebędący Konsumentem ani Przedsiębiorcą na prawach konsumenta zobowiązuje się podjąć działania zmierzające do zwolnienia Operatora z odpowiedzialności, a w granicach dopuszczalnych przez prawo naprawić wynikłą z tego szkodę.
@@ -2356,9 +2395,10 @@ Obowiązuje od: 09.10.2026 r.
 5. W zakresie nieuregulowanym w Regulaminie do prawa odstąpienia stosuje się przepisy ustawy o prawach konsumenta.
 6. Oświadczenia, o których mowa w ust. 3, Użytkownik składa również w formularzu zamówienia Produktu, a Operator potwierdza je zgodnie z ust. 4. W przypadku Analizy VIP prawo odstąpienia wygasa na zasadach określonych w ust. 2 z chwilą dostarczenia indywidualnej analizy sprawy, o której mowa w § 8c ust. 3.
 7. Umowa o pakiet LexArena obejmuje dostęp do symulatora, raporty stanowiące Treść cyfrową oraz, w pakietach LexArena Live i LexArena Premium, świadczenia z udziałem osoby, o których mowa w § 8b ust. 6. Konsument i Przedsiębiorca na prawach konsumenta mogą odstąpić od tej Umowy w terminie 14 dni od dnia jej zawarcia. Prawo odstąpienia wygasa przed upływem tego terminu wyłącznie wtedy, gdy Operator w pełni wykonał Umowę, tj. Użytkownik wykorzystał wszystkie sesje pakietu i otrzymał raporty, a w pakietach LexArena Live i LexArena Premium wykonano również świadczenia, o których mowa w § 8b ust. 6, przy spełnieniu warunków określonych w ust. 2 (art. 38 ust. 1 pkt 1 i 13 ustawy o prawach konsumenta).
-8. Konsument i Przedsiębiorca na prawach konsumenta mogą odstąpić od Umowy o Abonament w terminie 14 dni od dnia jej zawarcia. Rezygnacja, o której mowa w § 8a ust. 6, nie wyłącza prawa odstąpienia. Po otrzymaniu oświadczenia o odstąpieniu Operator niezwłocznie kończy Abonament.
-9. Jeżeli Konsument albo Przedsiębiorca na prawach konsumenta odstępuje od Umowy o pakiet LexArena albo o Abonament po rozpoczęciu świadczenia na jego żądanie, złożone zgodnie z ust. 3, a przed pełnym wykonaniem Umowy, zobowiązany jest do zapłaty za świadczenia spełnione do chwili odstąpienia. Kwotę tę oblicza się proporcjonalnie do zakresu spełnionego świadczenia, z uwzględnieniem ceny określonej w Umowie (art. 35 ustawy o prawach konsumenta); pozostałą część ceny Operator zwraca na zasadach określonych w informacji o odstąpieniu od umowy.
+8. Konsument i Przedsiębiorca na prawach konsumenta mogą odstąpić od Umowy o Abonament albo o Plan konta w terminie 14 dni od dnia jej zawarcia. Rezygnacja, o której mowa w § 8a ust. 6 i § 8d ust. 9, nie wyłącza prawa odstąpienia. Po otrzymaniu oświadczenia o odstąpieniu Operator niezwłocznie kończy Abonament albo Plan konta.
+9. Jeżeli Konsument albo Przedsiębiorca na prawach konsumenta odstępuje od Umowy o pakiet LexArena, o Abonament, o Plan konta albo o pakiet Kredytów AI lub Zapytanie jednorazowe po rozpoczęciu świadczenia na jego żądanie, złożone zgodnie z ust. 3, a przed pełnym wykonaniem Umowy, zobowiązany jest do zapłaty za świadczenia spełnione do chwili odstąpienia; w przypadku Kredytów AI i Zapytań jednorazowych świadczeniem spełnionym są Zapytania AI wykonane przed odstąpieniem. Kwotę tę oblicza się proporcjonalnie do zakresu spełnionego świadczenia, z uwzględnieniem ceny określonej w Umowie (art. 35 ustawy o prawach konsumenta); pozostałą część ceny Operator zwraca na zasadach określonych w informacji o odstąpieniu od umowy.
 10. Postanowień niniejszego paragrafu nie stosuje się do Użytkownika zawierającego Umowę o abonament B2B, który nie jest Konsumentem ani Przedsiębiorcą na prawach konsumenta (§ 8a ust. 10).
+11. Prawo odstąpienia od Umowy o pakiet Kredytów AI albo o Zapytanie jednorazowe wygasa z chwilą pełnego wykonania Umowy, tj. wykorzystania wszystkich nabytych Kredytów AI albo Zapytań jednorazowych, jeżeli Użytkownik złożył oświadczenia, o których mowa w ust. 3.
 
 ## § 12. Reklamacje
 
@@ -2374,7 +2414,7 @@ Obowiązuje od: 09.10.2026 r.
 5. Operator rozpatrzy reklamację w terminie 14 dni od dnia jej otrzymania, a jeżeli dla jej rozpoznania niezbędne jest uzupełnienie informacji przez Użytkownika, termin biegnie od dnia otrzymania uzupełnienia w zakresie niezbędnym do rozpoznania reklamacji.
 6. O wyniku rozpatrzenia reklamacji Operator informuje Użytkownika drogą elektroniczną.
 7. Samo niezadowolenie Użytkownika z treści oceny prawnej albo z tego, że wynik sprawy różni się od oczekiwanego, nie jest niezgodnością Usługi z Umową, jeżeli Usługa została wykonana zgodnie z jej charakterem, zakresem Zamówienia oraz informacyjnym profilem określonym w Regulaminie i OWU. Nie wyłącza to uprawnień Konsumenta z tytułu niezgodności z umową ani innych uprawnień wynikających z przepisów bezwzględnie obowiązujących.
-8. Postanowienia ust. 1–7 stosuje się do reklamacji dotyczących Produktów, w szczególności dostępności funkcji Abonamentu i API, przebiegu sesji i raportu LexArena, wykonania świadczeń z udziałem osoby oraz dotrzymania terminu dostarczenia Analizy VIP. W reklamacji dotyczącej Produktu należy wskazać numer zamówienia podany w potwierdzeniu zamówienia.
+8. Postanowienia ust. 1–7 stosuje się do reklamacji dotyczących Produktów, w szczególności dostępności funkcji Abonamentu i API, Planu konta, Przestrzeni konta, Bazy LEX i rozliczenia Zapytań AI, przebiegu sesji i raportu LexArena, wykonania świadczeń z udziałem osoby oraz dotrzymania terminu dostarczenia Analizy VIP. W reklamacji dotyczącej Produktu należy wskazać numer zamówienia podany w potwierdzeniu zamówienia.
 
 ## § 13. Pozasądowe sposoby rozpatrywania sporów
 

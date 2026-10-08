@@ -1,5 +1,6 @@
 /**
- * Wiadomości do zamówień produktów spoza kreatora: abonamenty B2B, Pakiet rodzinny, LexArena, analiza VIP.
+ * Wiadomości do zamówień produktów spoza kreatora: abonamenty B2B, Pakiet rodzinny, LexArena, analiza VIP,
+ * plany konta i kredyty wyszukiwarki AI.
  * Układ i kolory te same co w pozostałej poczcie serwisu (email-templates.ts).
  */
 import { BRAND_PRIMARY, TEXT_MUTED, esc, layout } from "./email-templates";
@@ -27,6 +28,12 @@ function dataPl(ts: number): string {
   return new Date(ts).toLocaleDateString("pl-PL", { timeZone: "Europe/Warsaw", day: "numeric", month: "long", year: "numeric" });
 }
 
+/** Kwota z okresem płatności: „/ miesiąc” albo „/ rok” dla abonamentu, sama kwota dla zakupu jednorazowego. */
+export function kwotaZOkresem(kwotaGr: number, waluta: Waluta, p: Produkt): string {
+  if (p.rodzaj !== "abonament") return opisKwoty(kwotaGr, waluta);
+  return `${opisKwoty(kwotaGr, waluta)} / ${p.okresMiesiecy === 12 ? "rok" : "miesiąc"}${p.cenaNettoGr ? " (brutto)" : ""}`;
+}
+
 function lista(pozycje: readonly string[]): string {
   return `<ul style="margin:8px 0 16px;padding-left:20px;">${pozycje.map((p) => `<li>${esc(p)}</li>`).join("")}</ul>`;
 }
@@ -37,6 +44,15 @@ function coDalej(d: DanePotwierdzeniaProduktu): string {
   const reczne = p.obsluga?.zadania.length
     ? `<p>Czynności po naszej stronie, które zgłosiliśmy do realizacji:</p>${lista(p.obsluga.zadania)}<p>Obsługa skontaktuje się z Tobą na adres z zamówienia.</p>`
     : "";
+  if (p.konto) {
+    return `<p><strong>Co dalej</strong></p>
+<p>Plan ${esc(p.nazwa)} jest aktywny na Twoim koncie. Przestrzeń na pliki i limit zapytań do wyszukiwarki AI bazy LEX widzisz w panelu konta: <a href="${FRONTEND}/panel" style="color:${BRAND_PRIMARY};">${FRONTEND}/panel</a>.</p>
+<p>Plan odnawia się ${p.okresMiesiecy === 12 ? "co rok" : "co miesiąc"}. Zrezygnujesz z niego w panelu konta w dowolnym momencie; plan działa wtedy do końca opłaconego okresu.</p>`;
+  }
+  if (p.kredyty) {
+    return `<p><strong>Co dalej</strong></p>
+<p>Zakup został dopisany do Twojego konta. Saldo i zużycie zapytań do wyszukiwarki AI bazy LEX widzisz w panelu konta: <a href="${FRONTEND}/panel/plan" style="color:${BRAND_PRIMARY};">${FRONTEND}/panel/plan</a>.</p>`;
+  }
   if (p.rodzaj === "abonament" && p.abonament) {
     const limit = p.abonament.limitMiesieczny === null
       ? "bez limitu liczby analiz"
@@ -61,7 +77,10 @@ function coDalej(d: DanePotwierdzeniaProduktu): string {
 }
 
 export function templatePotwierdzenieProduktu(email: string, d: DanePotwierdzeniaProduktu): { subject: string; html: string } {
-  const kwota = opisKwoty(d.kwotaGr, d.waluta) + (d.produkt.rodzaj === "abonament" ? " / miesiąc" : "");
+  const kwota = kwotaZOkresem(d.kwotaGr, d.waluta, d.produkt);
+  const swiadczenie = d.produkt.konto || d.produkt.kredyty
+    ? { tresc: "udostępnienia planu konta albo zakupionych zapytań wyszukiwarki AI", wykonanie: "wykorzystaniu zakupionych zapytań albo upływie okresu planu" }
+    : { tresc: "przygotowania i dostarczenia analizy", wykonanie: "udostępnieniu wyniku analizy" };
   const czas = d.zgodyAt
     ? new Date(d.zgodyAt).toLocaleString("pl-PL", { timeZone: "Europe/Warsaw" })
     : "—";
@@ -82,8 +101,8 @@ ${coDalej(d)}
 <p><strong>Oświadczenia złożone w formularzu zamówienia</strong> (${esc(czas)}, wersja dokumentów: ${esc(d.wersjaDokumentow ?? "—")}):</p>
 <ul style="margin:8px 0 16px;padding-left:20px;">
 <li>akceptacja Regulaminu i Ogólnych Warunków Umowy oraz zapoznanie się z Klauzulą RODO;</li>
-<li>żądanie rozpoczęcia świadczenia (przygotowania i dostarczenia analizy) przed upływem 14-dniowego terminu do odstąpienia od umowy;</li>
-<li>przyjęcie do wiadomości, że po pełnym wykonaniu świadczenia, czyli udostępnieniu wyniku analizy, prawo odstąpienia od umowy wygasa.</li>
+<li>żądanie rozpoczęcia świadczenia (${esc(swiadczenie.tresc)}) przed upływem 14-dniowego terminu do odstąpienia od umowy;</li>
+<li>przyjęcie do wiadomości, że po pełnym wykonaniu świadczenia, czyli ${esc(swiadczenie.wykonanie)}, prawo odstąpienia od umowy wygasa.</li>
 </ul>
 <p>Regulamin, OWU i wzór formularza odstąpienia: <a href="${FRONTEND}/regulamin" style="color:${BRAND_PRIMARY};">regulamin</a>, <a href="${FRONTEND}/owu" style="color:${BRAND_PRIMARY};">OWU</a>, <a href="${FRONTEND}/odstapienie-od-umowy" style="color:${BRAND_PRIMARY};">odstąpienie od umowy</a>.</p>`,
       ctaLabel: "Status zamówienia",
@@ -107,7 +126,7 @@ export function templateOperatorProdukt(d: DaneOperatoraProduktu): { subject: st
   const wiersze: Array<[string, string]> = [
     ["Zamówienie", d.zamowienieId],
     ["Produkt", d.produkt.nazwa],
-    ["Kwota", opisKwoty(d.kwotaGr, d.waluta) + (d.produkt.rodzaj === "abonament" ? " / miesiąc" : "")],
+    ["Kwota", kwotaZOkresem(d.kwotaGr, d.waluta, d.produkt)],
     ["Klient", d.email],
     ...Object.entries(d.dane).filter(([, v]) => typeof v === "string" && v).map(([k, v]) => [k, String(v).slice(0, 300)] as [string, string]),
   ];
@@ -151,7 +170,18 @@ export function templateAbonamentZalegly(email: string, nazwa: string): { subjec
   };
 }
 
-export function templateAbonamentZakonczony(email: string, nazwa: string): { subject: string; html: string } {
+export function templateAbonamentZakonczony(email: string, nazwa: string, planKonta = false): { subject: string; html: string } {
+  if (planKonta) {
+    return {
+      subject: "Plan konta zakończony — e-kancelaria.app",
+      html: layout({
+        preheader: "Konto wróciło do planu bezpłatnego.",
+        title: "Plan konta zakończony",
+        body: `<p>Plan <strong>${esc(nazwa)}</strong> (konto ${esc(email)}) został zakończony. Konto działa dalej jako bezpłatne: przestrzeń na pliki 20 MB, repozytorium bazy LEX bez opłat, a wyszukiwarka AI — w ramach dokupionych zapytań i kredytów.</p>
+<p>Treści zapisane w przestrzeni konta nie są usuwane. Jeśli zajmują więcej niż 20 MB, dodawanie nowych jest wstrzymane do czasu zwolnienia miejsca albo wykupienia planu.</p>`,
+      }),
+    };
+  }
   return {
     subject: "Abonament zakończony — e-kancelaria.app",
     html: layout({

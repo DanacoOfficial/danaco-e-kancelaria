@@ -47,16 +47,27 @@ export interface OpcjeStrumienia {
   pominieto?: boolean;
   /** Tekst dopisany przez uzytkownika w polu wlasnym albo w polu kontynuacji. */
   dopisek?: string;
+  /** Wywolywane raz, gdy omowienie nie powstalo (silnik niedostepny, przerwana rozmowa): zwrot zapytania AI. */
+  poNiepowodzeniu?: () => void | Promise<void>;
 }
 
 export function zbudujStrumien(s: Sesja, opcje: OpcjeStrumienia = {}): ReadableStream<Uint8Array> {
   const start = Date.now();
   // Rozłączenie klienta przerywa pętlę i bieg silnika; bez tego silnik pracował do 180 s dla nikogo.
   const przerwanie = new AbortController();
+  let zwrocono = false;
+  let omowienieWyslane = false;
+  const niepowodzenie = async () => {
+    if (zwrocono || !opcje.poNiepowodzeniu) return;
+    zwrocono = true;
+    try { await opcje.poNiepowodzeniu(); } catch { /* zwrot jest najlepszym wysilkiem */ }
+  };
 
   return new ReadableStream<Uint8Array>({
     cancel() {
       przerwanie.abort();
+      // Rozmowa przerwana przed omówieniem oddaje zapytanie AI.
+      if (!omowienieWyslane) void niepowodzenie();
     },
     async start(sterownik) {
       const puls = setInterval(() => {
@@ -289,6 +300,7 @@ export function zbudujStrumien(s: Sesja, opcje: OpcjeStrumienia = {}): ReadableS
 
         if (przerwanie.signal.aborted) return;
         if (!silnik.ok || !silnik.wynik) {
+          await niepowodzenie();
           wyslij({
             typ: "lex.blad", id_sesji: s.id, nr: 0, czas: teraz(),
             kod: silnik.kod === "przekroczony_czas" ? "przeciazenie" : "api_niedostepne",
@@ -322,6 +334,7 @@ export function zbudujStrumien(s: Sesja, opcje: OpcjeStrumienia = {}): ReadableS
               mozna_ponowic: true,
             });
           } else {
+            omowienieWyslane = true;
             wyslij({
               typ: "lex.analiza", id_sesji: s.id, nr: 0, czas: teraz(),
               sekcje: analiza,
@@ -355,6 +368,7 @@ export function zbudujStrumien(s: Sesja, opcje: OpcjeStrumienia = {}): ReadableS
         s.stan = "zamknieta";
         s.powod = powod;
       } catch (e) {
+        await niepowodzenie();
         try {
           wyslij({
             typ: "lex.blad", id_sesji: s.id, nr: 0, czas: teraz(),

@@ -7,7 +7,7 @@ import { ROZSZERZENIA_PLIKOW_ZGLOSZENIA, wybierzPlikiZgloszenia } from "@/compon
 import { przekazPlatnoscZamowienia } from "@/lib/google-ads";
 import { ZGODY_POCZATKOWE, zgodyDoZapisu, zgodyKompletne, type ZgodyFormularza } from "@/lib/zgody";
 import {
-  GRUPY_PRODUKTOW, KATEGORIE_ZAMOWIEN, WORKER_URL, formatKwoty, pobierzOferte, type OfertaProduktu,
+  GRUPY_PRODUKTOW, KATEGORIE_ZAMOWIEN, WORKER_URL, formatKwoty, okresPlatnosci, opisCenyNetto, pobierzOferte, type OfertaProduktu,
 } from "@/lib/produkty";
 
 interface Zamowienie {
@@ -33,6 +33,8 @@ interface Props {
   pokazCene?: boolean;
   /** Co pokazać, gdy zakup tego produktu nie jest włączony (po wczytaniu oferty). */
   zamiast?: ReactNode;
+  /** Adres zalogowanego konta: plan konta i kredyty kupuje się z konta, bez wpisywania adresu. */
+  emailKonta?: string;
 }
 
 const MAKS_PLIKOW = 10;
@@ -43,12 +45,18 @@ const POLE = "mt-1 w-full rounded-xl border border-[var(--color-border-default)]
  * podsumowanie z kwotą z Workera i przejście do płatności Stripe. Gdy zakup nie jest włączony
  * (strona nie podaje ceny i nikt jej nie ustawił), komponent nic nie wyświetla.
  */
-export default function ZamowProdukt({ produktId, etykieta, akcent = "var(--color-brand-primary)", className = "", kontur = false, pokazCene = false, zamiast = null }: Props) {
+/** Cena do napisu: plany konta netto z brutto w nawiasie, pozostałe produkty jak dotąd. */
+function opisCeny(o: OfertaProduktu, kwotaGr: number, waluta: "pln" | "eur"): string {
+  if (o.cenaNettoGr) return opisCenyNetto(o.cenaNettoGr, kwotaGr, o.okresMiesiecy);
+  return `${formatKwoty(kwotaGr, waluta)}${o.rodzaj === "abonament" ? ` / ${okresPlatnosci(o.okresMiesiecy)}` : ""}`;
+}
+
+export default function ZamowProdukt({ produktId, etykieta, akcent = "var(--color-brand-primary)", className = "", kontur = false, pokazCene = false, zamiast = null, emailKonta }: Props) {
   const grupa = GRUPY_PRODUKTOW[produktId];
   const idOkna = useId();
   const [oferta, setOferta] = useState<OfertaProduktu | null | undefined>(undefined);
   const [otwarte, setOtwarte] = useState(false);
-  const [email, setEmail] = useState("");
+  const [email, setEmail] = useState(emailKonta ?? "");
   const [firma, setFirma] = useState("");
   const [nip, setNip] = useState("");
   const [kategoria, setKategoria] = useState("");
@@ -81,6 +89,8 @@ export default function ZamowProdukt({ produktId, etykieta, akcent = "var(--colo
   if (!grupa || !oferta?.dostepny) return oferta === undefined ? null : <>{zamiast}</>;
 
   const wymagaSprawy = grupa === "vip";
+  const zKonta = !!oferta.wymagaKonta;
+  if (zKonta && !emailKonta) return <>{zamiast}</>;
   const poprawny = email.includes("@") && zgodyKompletne(zgody)
     && (grupa !== "b2b" || firma.trim().length >= 2)
     && (!wymagaSprawy || (kategoria !== "" && opis.trim().length >= 40));
@@ -92,6 +102,8 @@ export default function ZamowProdukt({ produktId, etykieta, akcent = "var(--colo
     try {
       const res = await fetch(`${WORKER_URL}/produkty/zamow`, {
         method: "POST",
+        // Plan konta i kredyty: Worker bierze adres i konto z ciasteczka sesji.
+        credentials: zKonta ? "include" : "same-origin",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           produkt: produktId, email: email.trim(), zgody: zgodyDoZapisu(zgody),
@@ -157,7 +169,7 @@ export default function ZamowProdukt({ produktId, etykieta, akcent = "var(--colo
         style={przyciskOtwierajacy}
       >
         {etykieta}
-        {pokazCene && oferta.kwotaGr !== null && ` — ${formatKwoty(oferta.kwotaGr, oferta.waluta)}${oferta.rodzaj === "abonament" ? " / mies." : ""}`}
+        {pokazCene && oferta.kwotaGr !== null && ` — ${oferta.cenaNettoGr ? opisCeny(oferta, oferta.kwotaGr, oferta.waluta) : `${formatKwoty(oferta.kwotaGr, oferta.waluta)}${oferta.rodzaj === "abonament" ? (oferta.okresMiesiecy === 12 ? " / rok" : " / mies.") : ""}`}`}
       </button>
 
       {otwarte && (
@@ -171,15 +183,19 @@ export default function ZamowProdukt({ produktId, etykieta, akcent = "var(--colo
             </button>
             <h2 id={`${idOkna}-t`} className="text-xl font-bold font-display pr-8">{oferta.nazwa}</h2>
             <p className="text-sm text-[var(--color-text-secondary)] mb-4">
-              {oferta.kwotaGr !== null && <>{formatKwoty(oferta.kwotaGr, oferta.waluta)}{oferta.rodzaj === "abonament" ? " / miesiąc" : ""}</>}
+              {oferta.kwotaGr !== null && opisCeny(oferta, oferta.kwotaGr, oferta.waluta)}
             </p>
 
             {!zamowienie ? (
               <div className="space-y-4">
-                <label className="block text-sm font-medium">
-                  Adres e-mail
-                  <input ref={pierwszePole} type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" className={POLE} />
-                </label>
+                {zKonta ? (
+                  <p className="text-sm text-[var(--color-text-secondary)]">Zakup dla konta <strong>{emailKonta}</strong>.</p>
+                ) : (
+                  <label className="block text-sm font-medium">
+                    Adres e-mail
+                    <input ref={pierwszePole} type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" className={POLE} />
+                  </label>
+                )}
                 {grupa === "b2b" && (
                   <>
                     <label className="block text-sm font-medium">
@@ -219,7 +235,7 @@ export default function ZamowProdukt({ produktId, etykieta, akcent = "var(--colo
                   </>
                 )}
                 {ostrzezenie && <p role="alert" className="text-sm text-amber-800">{ostrzezenie}</p>}
-                <ZgodyZamowienia zgody={zgody} onZmiana={(k, v) => setZgody((p) => ({ ...p, [k]: v }))} />
+                <ZgodyZamowienia zgody={zgody} onZmiana={(k, v) => setZgody((p) => ({ ...p, [k]: v }))} przedmiot={zKonta ? "konto" : "analiza"} />
                 <button type="button" onClick={zloz} disabled={trwa || !poprawny}
                   className="w-full px-6 py-3 rounded-[var(--radius-button)] bg-[var(--color-brand-primary)] text-white font-semibold disabled:opacity-60">
                   {trwa ? <Loader2 size={16} className="inline animate-spin" /> : "Dalej do podsumowania"}
@@ -232,11 +248,11 @@ export default function ZamowProdukt({ produktId, etykieta, akcent = "var(--colo
                   <p><span className="text-[var(--color-text-muted)]">Adres:</span> {email.trim()}</p>
                   <p>
                     <span className="text-[var(--color-text-muted)]">Do zapłaty:</span>{" "}
-                    <strong>{formatKwoty(zamowienie.kwotaGr, zamowienie.waluta)}{oferta.rodzaj === "abonament" ? " miesięcznie" : ""}</strong>
+                    <strong>{formatKwoty(zamowienie.kwotaGr, zamowienie.waluta)}{oferta.rodzaj === "abonament" ? (oferta.okresMiesiecy === 12 ? " rocznie" : " miesięcznie") : ""}{oferta.cenaNettoGr ? " brutto" : ""}</strong>
                     {zamowienie.rabat === "early-access" && " (early-access: −40% na pierwszą sesję)"}
                   </p>
                   {oferta.rodzaj === "abonament" && (
-                    <p className="text-xs text-[var(--color-text-muted)]">Abonament odnawia się co miesiąc. Zrezygnujesz z niego w panelu konta; działa wtedy do końca opłaconego okresu.</p>
+                    <p className="text-xs text-[var(--color-text-muted)]">Abonament odnawia się co {oferta.okresMiesiecy === 12 ? "rok" : "miesiąc"}. Zrezygnujesz z niego w panelu konta; działa wtedy do końca opłaconego okresu.</p>
                   )}
                 </div>
                 {ostrzezenie && <p role="alert" className="text-sm text-amber-800">{ostrzezenie}</p>}

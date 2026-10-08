@@ -45,7 +45,9 @@ CREATE TABLE IF NOT EXISTS cases (
   pliki_retencja_at INTEGER,            -- prefiks R2 przeskanowany przez retencję, także gdy file_keys było puste
   proba_cli TEXT,                       -- identyfikator aktywnej próby biegu silnika (most odsyła go w oddzwonieniu)
   wynik_mail TEXT,                      -- oczekuje | wyslane | nieudane — wiadomość „wynik gotowy”, ponawiana przez cron
-  wynik_mail_proby INTEGER NOT NULL DEFAULT 0
+  wynik_mail_proby INTEGER NOT NULL DEFAULT 0,
+  konto_zachowane_at INTEGER,           -- analiza zachowana w przestrzeni konta: retencja treści jej nie usuwa
+  konto_bajty INTEGER NOT NULL DEFAULT 0 -- rozmiar treści zachowanej analizy liczony do limitu przestrzeni konta
 );
 CREATE INDEX IF NOT EXISTS idx_session ON cases(stripe_session_id);
 CREATE INDEX IF NOT EXISTS idx_email ON cases(email);
@@ -60,6 +62,7 @@ CREATE INDEX IF NOT EXISTS idx_cases_parent ON cases(parent_case_id);
 CREATE INDEX IF NOT EXISTS idx_cases_abonament ON cases(abonament_id, created_at);
 CREATE INDEX IF NOT EXISTS idx_cases_status_zmiana ON cases(status, updated_at);
 CREATE INDEX IF NOT EXISTS idx_cases_zmiana ON cases(updated_at);
+CREATE INDEX IF NOT EXISTS idx_cases_konto ON cases(user_id, konto_zachowane_at);
 
 -- Rezerwacja limitu przed zapisem do R2. Wpis jest usuwany po zatwierdzeniu uploadu
 -- albo kompensacji; stare wpisy po przerwanym procesie czyści retencja.
@@ -415,6 +418,51 @@ CREATE TABLE IF NOT EXISTS platnosci_nadmiarowe (
 );
 CREATE INDEX IF NOT EXISTS idx_platnadm_pi ON platnosci_nadmiarowe(payment_intent);
 CREATE INDEX IF NOT EXISTS idx_platnadm_obiekt ON platnosci_nadmiarowe(obiekt_id);
+
+-- ============================================================
+-- Konta klientów: przestrzeń konta, wyszukiwarka AI bazy LEX, kredyty
+-- (opis kolumn: src/db/migracje/2026-10-09-konta-klientow.sql)
+-- ============================================================
+CREATE TABLE IF NOT EXISTS konto_pliki (
+  id          TEXT PRIMARY KEY,
+  user_id     TEXT NOT NULL,
+  rodzaj      TEXT NOT NULL,                    -- plik | notatka | eksport-lex
+  nazwa       TEXT NOT NULL,
+  typ         TEXT NOT NULL,
+  rozmiar     INTEGER NOT NULL CHECK (rozmiar >= 0),
+  klucz       TEXT NOT NULL UNIQUE,             -- R2: konto/<user_id>/<id>
+  zrodlo      TEXT,                             -- JSON: odnośnik do treści bazy LEX
+  status      TEXT NOT NULL DEFAULT 'rezerwacja', -- rezerwacja | gotowy
+  created_at  INTEGER NOT NULL,
+  updated_at  INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_konto_pliki_user ON konto_pliki(user_id, created_at);
+CREATE INDEX IF NOT EXISTS idx_konto_pliki_status ON konto_pliki(status, created_at);
+
+CREATE TABLE IF NOT EXISTS lex_ai_zapytania (
+  id          TEXT PRIMARY KEY,
+  user_id     TEXT NOT NULL,
+  zrodlo      TEXT NOT NULL,                    -- limit | zapytania | kredyty
+  trasa       TEXT,
+  created_at  INTEGER NOT NULL,
+  zwrocono_at INTEGER
+);
+CREATE INDEX IF NOT EXISTS idx_lex_ai_user ON lex_ai_zapytania(user_id, created_at);
+
+CREATE TABLE IF NOT EXISTS kredyty_ruchy (
+  id            TEXT PRIMARY KEY,
+  user_id       TEXT NOT NULL,
+  saldo         TEXT NOT NULL CHECK (saldo IN ('kredyty', 'zapytania')),
+  zmiana        INTEGER NOT NULL,
+  powod         TEXT NOT NULL,                  -- zakup | zapytanie | zwrot_zapytania | zwrot_platnosci
+  zamowienie_id TEXT,
+  zapytanie_id  TEXT,
+  created_at    INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_kredyty_user ON kredyty_ruchy(user_id, saldo);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_kredyty_zamowienie
+  ON kredyty_ruchy(zamowienie_id, powod)
+  WHERE zamowienie_id IS NOT NULL;
 
 -- ============================================================
 -- Baza prawna (seed używany wyłącznie przez ścieżkę API, nieaktywną w trybie "wylacznie")

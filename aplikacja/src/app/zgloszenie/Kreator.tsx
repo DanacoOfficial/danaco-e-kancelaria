@@ -28,6 +28,9 @@ import { ZGODY_POCZATKOWE, zgodyKompletne, zgodyDoZapisu, type ZgodyFormularza }
 import { decyzjaSprawy, kluczEmailuSprawy, normalizujEmail, type ZapisanaSprawa } from "@/lib/sprawa-kreatora";
 import { nazwaZamowienia } from "@/lib/pricing";
 import { KLUCZ_STANU_FORMULARZA, KLUCZ_SPRAWY, kluczPakietuSprawy, kluczTresciSprawy, odciskTresci, trescBezZmian } from "./szkic-sprawy";
+import PanelNawigacja from "@/components/konto/PanelNawigacja";
+import WyborPlikowKonta from "@/components/konto/WyborPlikowKonta";
+import { zadanieKonta, type PozycjaPrzestrzeni } from "@/lib/konto";
 import {
   danePismaDoWyslania, formularzBezPesel, formularzPusty, PUSTY_FORMULARZ_DANYCH_PISMA, walidujFormularzDanychPisma,
   type FormularzDanePisma, type PoleDanychPisma,
@@ -111,15 +114,21 @@ function soleSubtype(categoryId: string | null): string | null {
   return subs.length === 1 ? subs[0].id : null;
 }
 
-export default function Kreator() {
+/** Zlecenie analizy z panelu konta: adres konta i pliki z przestrzeni konta do dołączenia. */
+export interface KontoKreatora {
+  email: string;
+  pliki: PozycjaPrzestrzeni[];
+}
+
+export default function Kreator({ konto }: { konto?: KontoKreatora } = {}) {
   return (
     <Suspense fallback={<div className="min-h-dvh" />}>
-      <ZgloszeniePage />
+      <ZgloszeniePage konto={konto} />
     </Suspense>
   );
 }
 
-function ZgloszeniePage() {
+function ZgloszeniePage({ konto }: { konto?: KontoKreatora }) {
   const searchParams = useSearchParams();
   const caseDraft = useCaseContext();
   const znacznikKoszyka = searchParams?.get(PARAMETR_KOSZYKA) ?? null;
@@ -167,7 +176,10 @@ function ZgloszeniePage() {
   );
   const [answers, setAnswers] = useState<Record<string, string>>(persisted?.answers ?? {});
   const [files, setFiles] = useState<UploadedFile[]>(() => plikiKoszyka.przyjete.map((file) => ({ file, description: "" })));
-  const [email, setEmail] = useState(znacznikKoszyka && caseDraft.email ? caseDraft.email : persisted?.email ?? "");
+  const [email, setEmail] = useState(konto?.email ?? (znacznikKoszyka && caseDraft.email ? caseDraft.email : persisted?.email ?? ""));
+  // Pliki z przestrzeni konta wybrane do zlecenia; serwer kopiuje je do sprawy po jej zapisaniu.
+  const [plikiKonta, setPlikiKonta] = useState<string[]>([]);
+  const dolaczonePlikiKonta = useRef(new Map<string, Set<string>>());
   const [consents, setConsents] = useState<ZgodyFormularza>({ ...ZGODY_POCZATKOWE, ...persisted?.consents });
   const [danePisma, setDanePisma] = useState<FormularzDanePisma>({ ...PUSTY_FORMULARZ_DANYCH_PISMA, ...persisted?.danePisma, pesel: "" });
   const bledyDanychPisma = useMemo(() => walidujFormularzDanychPisma(danePisma), [danePisma]);
@@ -363,8 +375,23 @@ function ZgloszeniePage() {
         failed++;
       }
     }
+    const doDolaczenia = konto ? plikiKonta.filter((p) => !dolaczonePlikiKonta.current.get(id)?.has(p)) : [];
+    if (doDolaczenia.length) {
+      try {
+        const d = await zadanieKonta<{ wyniki: Array<{ id: string; ok: boolean }> }>("/konto/pliki/do-sprawy", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ caseId: id, accessToken: token, pliki: doDolaczenia }),
+        });
+        const dolaczone = dolaczonePlikiKonta.current.get(id) ?? new Set<string>();
+        for (const w of d.wyniki) if (w.ok) dolaczone.add(w.id); else failed++;
+        dolaczonePlikiKonta.current.set(id, dolaczone);
+      } catch {
+        failed += doDolaczenia.length;
+      }
+    }
+    const lacznie = files.length + (konto ? plikiKonta.length : 0);
     setUploadWarning(failed > 0
-      ? `Nie udało się przesłać ${failed} z ${files.length} plików. Spróbuj ponownie albo usuń je z listy, aby kontynuować bez nich.`
+      ? `Nie udało się dołączyć ${failed} z ${lacznie} plików. Spróbuj ponownie albo usuń je z listy, aby kontynuować bez nich.`
       : null);
     return failed;
   };
@@ -576,12 +603,19 @@ function ZgloszeniePage() {
       <Navbar />
       <main id="main-content" className="flex-1 bg-[var(--color-bg-page)] pt-24 pb-16">
         <div className="mx-auto max-w-[var(--container-narrow)] px-4 sm:px-6">
-          <Link
-            href="/"
-            className="inline-flex items-center gap-1 text-sm text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)] mb-6"
-          >
-            <ArrowLeft size={14} /> Strona główna
-          </Link>
+          {konto ? (
+            <>
+              <h1 className="text-3xl md:text-4xl font-bold font-display mb-4">Zleć analizę</h1>
+              <PanelNawigacja aktywna="zlecenie" />
+            </>
+          ) : (
+            <Link
+              href="/"
+              className="inline-flex items-center gap-1 text-sm text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)] mb-6"
+            >
+              <ArrowLeft size={14} /> Strona główna
+            </Link>
+          )}
 
           <WizardProgress currentStep={step} totalSteps={TOTAL_STEPS} labels={STEP_LABELS} />
           {/* Czytnik ekranu inaczej nie dowie sie o zmianie kroku - wskaznik jest wylacznie wizualny. */}
@@ -639,6 +673,14 @@ function ZgloszeniePage() {
                   <p role="status" className="text-sm text-[var(--color-warning)]">{uwagaKoszyka}</p>
                 )}
                 <StepUpload files={files} onFilesChange={setFiles} />
+                {konto && (
+                  <WyborPlikowKonta
+                    pliki={konto.pliki}
+                    wybrane={plikiKonta}
+                    limitPlikow={Math.max(0, 10 - files.length)}
+                    onZmiana={setPlikiKonta}
+                  />
+                )}
 
                 <details
                   className="pt-2 border-t border-[var(--color-border-subtle)]"
@@ -676,9 +718,10 @@ function ZgloszeniePage() {
                     categoryId={categoryId}
                     subtypeId={subtypeId}
                     answers={answers}
-                    fileCount={files.length}
+                    fileCount={files.length + plikiKonta.length}
                     email={email}
-                    onEmailChange={setEmail}
+                    onEmailChange={konto ? () => undefined : setEmail}
+                    emailZablokowany={!!konto}
                     consents={consents}
                     onConsentChange={(key, val) => setConsents(prev => ({ ...prev, [key]: val }))}
                     isDemo={false}
@@ -690,7 +733,7 @@ function ZgloszeniePage() {
             {/* ─── STEP 2: PAKIET + PŁATNOŚĆ ───────────────────────────────── */}
             {step === 2 && !demoLinkSent && (
               <div className="space-y-8">
-                <StepCart key={wersjaKoszyka} fileCount={files.length} initialPlanId={cart.planId} initialAddons={cart.addons} onChange={setCart} />
+                <StepCart key={wersjaKoszyka} fileCount={files.length + plikiKonta.length} initialPlanId={cart.planId} initialAddons={cart.addons} onChange={setCart} />
 
                 {/* Trust signals + przycisk płatności */}
                 <div className="pt-6 border-t border-[var(--color-border-subtle)]">

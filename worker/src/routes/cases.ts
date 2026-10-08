@@ -358,7 +358,7 @@ export function zawartoscZgodnaZTypem(typ: string, poczatek: Uint8Array): boolea
   }
   return wzorce.some((w) => zaczynaSie(poczatek, w));
 }
-const ALLOWED_MIME_TYPES = [
+export const ALLOWED_MIME_TYPES = [
   "application/pdf",
   "image/jpeg",
   "image/png",
@@ -576,6 +576,70 @@ export async function handleUploadFile(request: Request, env: Env): Promise<Resp
     }
     await bladDziennika(env, "plik_wgranie", err);
     return json({ error: "Błąd przesyłania pliku" }, 500);
+  }
+}
+
+export type WynikDolaczenia = { ok: true; klucz: string } | { ok: false; status: number; blad: string };
+
+/**
+ * Dołączenie do sprawy dokumentu z przestrzeni konta (kopia obiektu R2). Te same limity i ta sama
+ * rezerwacja co przy wgraniu pliku z kreatora: najwyżej 10 plików i 60 MB, wyłącznie do startu analizy.
+ */
+export async function dolaczPlikDoSprawy(
+  env: Env, caseId: string, plik: { nazwa: string; typ: string; rozmiar: number; tresc: ReadableStream | ArrayBuffer },
+): Promise<WynikDolaczenia> {
+  if (!ALLOWED_MIME_TYPES.includes(plik.typ)) return { ok: false, status: 400, blad: "Do analizy można dołączyć PDF, JPEG, PNG, DOC albo DOCX." };
+  if (plik.rozmiar <= 0 || plik.rozmiar > MAX_FILE_SIZE) return { ok: false, status: 413, blad: `Plik przekracza ${MAX_FILE_SIZE / 1024 / 1024} MB.` };
+  const sprawa = await env.DB.prepare("SELECT status, file_keys FROM cases WHERE id = ?")
+    .bind(caseId).first<{ status: string; file_keys: string | null }>();
+  if (!sprawa) return { ok: false, status: 404, blad: "Nie znaleziono sprawy" };
+  if (sprawa.status !== "pending" && sprawa.status !== "paid") return { ok: false, status: 409, blad: "Analiza tej sprawy już ruszyła." };
+  await usunStareRezerwacjeUploadu(env, caseId);
+  const obecne = await stanPlikowSprawy(env, caseId, sprawa.file_keys);
+  const safeName = plik.nazwa.replace(/[^a-zA-Z0-9._-]/g, "_").slice(0, 100) || "dokument";
+  const key = `${caseId}/${crypto.randomUUID()}-${safeName}`;
+  const idRezerwacji = crypto.randomUUID();
+  const [stanBazy, rezerwacja] = await env.DB.batch([
+    env.DB.prepare(
+      `UPDATE cases SET file_bytes = MAX(COALESCE(file_bytes, 0), ?), file_count = MAX(COALESCE(file_count, 0), ?)
+       WHERE id = ? AND status IN ('pending', 'paid')`,
+    ).bind(obecne.bytes, obecne.count, caseId),
+    env.DB.prepare(
+      `INSERT INTO case_file_upload_reservations (id, case_id, file_key, size_bytes, created_at)
+       SELECT ?, c.id, ?, ?, ? FROM cases c
+       WHERE c.id = ? AND c.status IN ('pending', 'paid')
+         AND COALESCE(c.file_bytes, 0) + COALESCE((SELECT SUM(r.size_bytes) FROM case_file_upload_reservations r WHERE r.case_id = c.id), 0) + ? <= ?
+         AND COALESCE(c.file_count, 0) + (SELECT COUNT(*) FROM case_file_upload_reservations r WHERE r.case_id = c.id) < ?`,
+    ).bind(idRezerwacji, key, plik.rozmiar, Date.now(), caseId, plik.rozmiar, MAX_ROZMIAR_LACZNIE, MAX_PLIKOW),
+  ]);
+  if (!stanBazy.meta?.changes) return { ok: false, status: 409, blad: "Analiza tej sprawy już ruszyła." };
+  if (!rezerwacja.meta?.changes) {
+    return { ok: false, status: 413, blad: `Do sprawy można dołączyć najwyżej ${MAX_PLIKOW} plików o łącznym rozmiarze ${MAX_ROZMIAR_LACZNIE / 1024 / 1024} MB.` };
+  }
+  try {
+    await env.FILES.put(key, plik.tresc, {
+      httpMetadata: { contentType: plik.typ },
+      customMetadata: { nazwa: encodeURIComponent(plik.nazwa.slice(0, 200)), zrodlo: "przestrzen-konta" },
+    });
+    const [dopisane] = await env.DB.batch([
+      env.DB.prepare(
+        `UPDATE cases SET file_keys = json_insert(COALESCE(NULLIF(file_keys, ''), '[]'), '$[#]', ?),
+                          file_bytes = COALESCE(file_bytes, 0) + ?, file_count = COALESCE(file_count, 0) + 1, updated_at = ?
+         WHERE id = ? AND status IN ('pending', 'paid')
+           AND EXISTS (SELECT 1 FROM case_file_upload_reservations WHERE id = ? AND case_id = ? AND file_key = ?)`,
+      ).bind(key, plik.rozmiar, Date.now(), caseId, idRezerwacji, caseId, key),
+      env.DB.prepare("DELETE FROM case_file_upload_reservations WHERE id = ?").bind(idRezerwacji),
+    ]);
+    if (!dopisane.meta?.changes) {
+      await env.FILES.delete(key);
+      return { ok: false, status: 409, blad: "Nie udało się dołączyć pliku do sprawy." };
+    }
+    return { ok: true, klucz: key };
+  } catch (err) {
+    try { await env.FILES.delete(key); } catch { /* osierocony obiekt usunie retencja sprawy */ }
+    try { await zwolnijRezerwacjeUploadu(env, idRezerwacji); } catch { /* starą rezerwację usuwa sprzątanie */ }
+    await bladDziennika(env, "plik_z_przestrzeni_konta", err);
+    return { ok: false, status: 500, blad: "Błąd kopiowania pliku do sprawy." };
   }
 }
 

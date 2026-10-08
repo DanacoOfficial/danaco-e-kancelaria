@@ -19,10 +19,18 @@ CF='set -a; . ~/.sekrety/cloudflare.env; set +a; export CLOUDFLARE_API_TOKEN=$DA
 
 blad() { printf 'BŁĄD: %s\n' "$1" >&2; exit "${2:-2}"; }
 
+# Punkt przywracania dnia z wersją Workera (punkty-przywracania.sh); jego błąd nie cofa wdrożenia.
+punkt_przywracania() {
+  "$(dirname "$(readlink -f "$0")")/punkty-przywracania.sh" utworz --zrodlo wdroz-workera "$@" \
+    || echo "   uwaga: punkt przywracania nie powstał (Worker bez zmian); ręcznie: punkty-przywracania.sh utworz"
+}
+
 case "$TRYB" in
   --lista) ssh "$NEXUS" "$CF; cd /tmp && WRANGLER_SEND_METRICS=false wrangler deployments list --name lexai-worker"; exit ;;
   --wycofaj)
-    ssh "$NEXUS" "$CF; cd /tmp && WRANGLER_SEND_METRICS=false wrangler rollback ${2:-} --name lexai-worker --message 'wycofanie wdroz-workera.sh' -y"; exit ;;
+    ssh "$NEXUS" "$CF; cd /tmp && WRANGLER_SEND_METRICS=false wrangler rollback ${2:-} --name lexai-worker --message 'wycofanie wdroz-workera.sh' -y"
+    [ -z "${2:-}" ] || punkt_przywracania --opis "wycofanie Workera do $2" --worker-commit nieznany --worker-wersja "$2"
+    exit 0 ;;
   ""|--proba|--wykonaj) ;;
   *) sed -n '2,12p' "$0"; exit 2 ;;
 esac
@@ -55,8 +63,12 @@ if [ "$TRYB" = --proba ]; then
 fi
 
 echo "== wrangler deploy (tag ${SHA:0:8})"
-ssh "$NEXUS" "$CF; cd $ZD/worker && WRANGLER_SEND_METRICS=false npx wrangler deploy --tag '${SHA:0:8}' --message $(printf '%q' "$OPIS")"
+WYJSCIE=$(mktemp)
+ssh "$NEXUS" "$CF; cd $ZD/worker && WRANGLER_SEND_METRICS=false npx wrangler deploy --tag '${SHA:0:8}' --message $(printf '%q' "$OPIS")" | tee "$WYJSCIE"
+WERSJA=$(grep -oE 'Version ID: *[0-9a-f-]{36}' "$WYJSCIE" | grep -oE '[0-9a-f-]{36}' | tail -1) || WERSJA=""
+rm -f "$WYJSCIE"
 for u in /health /; do
   printf '   %-10s %s\n' "$u" "$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 "https://api.e-kancelaria.app$u")"
 done
+punkt_przywracania --opis "Worker $OPIS" --worker-commit "$SHA" ${WERSJA:+--worker-wersja "$WERSJA"}
 echo "Wycofanie: $0 --wycofaj"

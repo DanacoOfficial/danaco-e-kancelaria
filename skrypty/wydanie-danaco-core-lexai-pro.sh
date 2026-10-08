@@ -39,6 +39,12 @@ wydanie_srodowiska() { [ -L "$(link "$1")" ] && basename "$(readlink -f "$(link 
 
 stan() { curl -s --max-time 10 "http://127.0.0.1:${PORT[$1]}/stan"; }
 
+# Punkt przywracania dnia (punkty-przywracania.sh: kopia bazowa i przyrosty); jego błąd nie cofa wydania.
+punkt_przywracania() {
+  "$(dirname "$(readlink -f "$0")")/punkty-przywracania.sh" utworz --zrodlo wydanie-danaco-core-lexai-pro --opis "$1" \
+    || echo "   uwaga: punkt przywracania nie powstał (produkcja bez zmian); ręcznie: punkty-przywracania.sh utworz"
+}
+
 bezczynny() {
   [ "${WYMUS:-}" = 1 ] && return 0
   local s; s=$(stan "$1") || return 0   # instancja nie działa: nic nie przerywamy
@@ -201,6 +207,7 @@ case "$TRYB" in
       exit 5
     fi
     printf 'produkcja=%s\n' "$(date -u +%FT%TZ)" >> "$REL/$WP/KONTROLA"
+    punkt_przywracania "silnik na produkcji: $WP"
     echo "Produkcja na $WP. Wycofanie: $0 --wycofaj" ;;
 
   --wycofaj)
@@ -208,7 +215,8 @@ case "$TRYB" in
     OBECNE=$(wydanie_srodowiska production)
     przelacz production "$REL/$P"
     echo "$OBECNE" > "$REL/.poprzednie-produkcja"
-    kontrola production ;;
+    kontrola production
+    punkt_przywracania "wycofanie silnika do $P" ;;
 
   *) sed -n '2,16p' "$0"; exit 2 ;;
 esac

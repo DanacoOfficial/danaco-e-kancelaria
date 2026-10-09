@@ -1,8 +1,17 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import worker, { CRON_CO_15_MIN, CRON_RETENCJI, CRON_TYGODNIOWY, rateBuckets } from "../src/index";
+import * as modulGlowny from "../src/index";
+import worker from "../src/index";
+import { CRON_CO_15_MIN, CRON_RETENCJI, CRON_TYGODNIOWY, rateBuckets } from "../src/lib/harmonogram";
 import { atrapaFetch, bazaD1, kontekst, srodowisko, type BazaTestowa } from "./atrapy";
+
+// workerd (wrangler dev) odrzuca nazwane eksporty modułu głównego, które nie są obsługą: „Incorrect type for map entry”.
+describe("Moduł główny Workera", () => {
+  it("eksportuje wyłącznie obsługę domyślną", () => {
+    expect(Object.keys(modulGlowny)).toEqual(["default"]);
+  });
+});
 
 afterEach(() => vi.unstubAllGlobals());
 

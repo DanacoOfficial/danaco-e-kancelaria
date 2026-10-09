@@ -236,9 +236,15 @@ export default function ZamowProdukt({ produktId, etykieta, akcent = "var(--colo
                 )}
                 {ostrzezenie && <p role="alert" className="text-sm text-amber-800">{ostrzezenie}</p>}
                 <ZgodyZamowienia zgody={zgody} onZmiana={(k, v) => setZgody((p) => ({ ...p, [k]: v }))} przedmiot={zKonta ? "konto" : "analiza"} />
-                <button type="button" onClick={zloz} disabled={trwa || !poprawny}
+                {!poprawny && (
+                  <p id={`${idOkna}-braki`} className="text-xs text-[var(--color-text-muted)]">
+                    Aby przejść dalej, podaj adres e-mail{grupa === "b2b" ? ", nazwę kancelarii lub firmy" : ""}
+                    {wymagaSprawy ? ", rodzaj sprawy i opis (co najmniej 40 znaków)" : ""} oraz zaznacz wymagane zgody.
+                  </p>
+                )}
+                <button type="button" onClick={zloz} disabled={trwa || !poprawny} aria-describedby={!poprawny ? `${idOkna}-braki` : undefined}
                   className="w-full px-6 py-3 rounded-[var(--radius-button)] bg-[var(--color-brand-primary)] text-white font-semibold disabled:opacity-60">
-                  {trwa ? <Loader2 size={16} className="inline animate-spin" /> : "Dalej do podsumowania"}
+                  {trwa ? <><Loader2 size={16} className="inline animate-spin" aria-hidden="true" /><span className="sr-only">Zapisuję zamówienie…</span></> : "Dalej do podsumowania"}
                 </button>
               </div>
             ) : (
@@ -263,7 +269,7 @@ export default function ZamowProdukt({ produktId, etykieta, akcent = "var(--colo
                 {ostrzezenie && <p role="alert" className="text-sm text-amber-800">{ostrzezenie}</p>}
                 <button type="button" onClick={zaplac} disabled={trwa}
                   className="w-full px-6 py-3 rounded-[var(--radius-button)] bg-[var(--color-brand-primary)] text-white font-semibold disabled:opacity-60">
-                  {trwa ? <Loader2 size={16} className="inline animate-spin" /> : oferta.cenaNettoGr ? "Przejdź do płatności" : `Zapłać ${formatKwoty(zamowienie.kwotaGr, zamowienie.waluta)}`}
+                  {trwa ? <><Loader2 size={16} className="inline animate-spin" aria-hidden="true" /><span className="sr-only">Przekierowuję do płatności…</span></> : oferta.cenaNettoGr ? "Przejdź do płatności" : `Zapłać ${formatKwoty(zamowienie.kwotaGr, zamowienie.waluta)}`}
                 </button>
                 <p className="text-xs text-[var(--color-text-muted)] text-center">Płatność obsługuje Stripe. Potwierdzenie z oświadczeniami wyślemy e-mailem.</p>
               </div>

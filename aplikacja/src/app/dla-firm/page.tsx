@@ -171,7 +171,7 @@ export default function DlaFirmPage() {
                 href="mailto:b2b@e-kancelaria.app"
                 className="inline-flex items-center justify-center gap-2 px-8 py-4 rounded-[var(--radius-button)] font-semibold text-base transition-colors"
                 style={{
-                  background: "var(--color-brand-gold)",
+                  background: "var(--color-brand-gold-dark)",
                   color: "var(--color-text-on-brand)",
                 }}
               >
@@ -449,13 +449,15 @@ export default function DlaFirmPage() {
                   <span className="w-3 h-3 rounded-full bg-green-500/70" />
                   <span
                     className="ml-3 text-xs font-mono"
-                    style={{ color: "rgba(243,241,235,0.4)" }}
+                    style={{ color: "var(--color-text-light-muted)" }}
                   >
                     POST /api/v1/analyze → 200 OK
                   </span>
                 </div>
                 {/* Code */}
                 <pre
+                  tabIndex={0}
+                  aria-label="Przykładowa odpowiedź API"
                   className="p-6 text-sm font-mono leading-relaxed overflow-x-auto"
                   style={{ color: "rgba(243,241,235,0.85)" }}
                 >
@@ -483,7 +485,7 @@ export default function DlaFirmPage() {
                 <div className="w-8 h-px" style={{ background: "var(--color-brand-gold)" }} />
                 <span
                   className="text-sm font-semibold uppercase tracking-[0.12em]"
-                  style={{ color: "var(--color-brand-gold)" }}
+                  style={{ color: "var(--color-brand-gold-ink)" }}
                 >
                   Kontakt
                 </span>
@@ -529,7 +531,7 @@ export default function DlaFirmPage() {
                 href="mailto:b2b@e-kancelaria.app"
                 className="inline-flex items-center justify-center gap-2 px-8 py-4 rounded-[var(--radius-button)] font-semibold text-base transition-colors"
                 style={{
-                  background: "var(--color-brand-gold)",
+                  background: "var(--color-brand-gold-dark)",
                   color: "var(--color-text-on-brand)",
                 }}
               >

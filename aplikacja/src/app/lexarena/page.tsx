@@ -285,14 +285,16 @@ const faq = [
 
 /* ─── HELPER ─────────────────────────────────────────────────────── */
 
+// Kolory szesnastkowe, nie zmienne CSS: karta dopisuje do akcentu kanał alfa (`${accent}1A`), a „var(...)1A”
+// było niepoprawną wartością i tło ikony znikało. Odcienie z kontrastem AA wobec białego tekstu i białej karty.
 const colorToBg = (c: string) => {
   switch (c) {
     case "gold":
-      return "var(--color-brand-gold)";
+      return "#8C6F2D";
     case "premium":
-      return "#8b5cf6";
+      return "#7C3AED";
     default:
-      return "var(--color-brand-primary)";
+      return "#2D6B48";
   }
 };
 
@@ -601,7 +603,7 @@ export default function LexArenaPage() {
                   <div
                     className="absolute -top-4 left-6 px-3 py-1 rounded-full text-xs font-bold"
                     style={{
-                      background: "var(--color-brand-gold)",
+                      background: "var(--color-brand-gold-dark)",
                       color: "var(--color-text-on-brand)",
                     }}
                   >
@@ -627,7 +629,7 @@ export default function LexArenaPage() {
                   </h3>
                   <p
                     className="text-xs font-semibold uppercase tracking-wider mb-3"
-                    style={{ color: "var(--color-brand-gold)" }}
+                    style={{ color: "var(--color-brand-gold-ink)" }}
                   >
                     {time}
                   </p>

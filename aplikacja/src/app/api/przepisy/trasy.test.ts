@@ -68,4 +68,14 @@ describe("linia orzecznicza — powołania", () => {
     expect(przepisy.pobierzPowolania).toHaveBeenCalledWith({ id: 77 }, "");
     expect((await linia(zadanie("linia", { tryb: "powolania", id: 0 }))).status).toBe(400);
   });
+
+  it("jedno wyszukiwanie (linia i powołania 12 orzeczeń) mieści się w limicie, a odpowiedzi z pamięci go nie zużywają", async () => {
+    const zAdresu = (cialo: unknown) => new NextRequest("https://e-kancelaria.app/api/przepisy/linia", {
+      method: "POST", body: JSON.stringify(cialo), headers: { "Content-Type": "application/json", "x-real-ip": "198.51.100.44" },
+    });
+    expect((await linia(zAdresu({ zapytanie: "sprzeciw od nakazu" }))).status).toBe(200);
+    for (let i = 1; i <= 12; i++) expect((await linia(zAdresu({ tryb: "powolania", id: 1000 + i }))).status).toBe(200);
+    for (let i = 0; i < 50; i++) expect((await linia(zAdresu({ tryb: "powolania", id: 1001 }))).status).toBe(200);
+    expect(przepisy.pobierzPowolania).toHaveBeenCalledTimes(12);
+  });
 });

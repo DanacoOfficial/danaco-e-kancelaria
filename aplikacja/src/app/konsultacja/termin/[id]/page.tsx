@@ -136,7 +136,7 @@ function TerminKonsultacji() {
                   </label>
                   <button type="button" onClick={wyslij} disabled={wysylanie || !terminy.some(Boolean)}
                     className="w-full px-6 py-3 rounded-[var(--radius-button)] bg-[var(--color-brand-primary)] text-white font-semibold disabled:opacity-60">
-                    {wysylanie ? <Loader2 size={16} className="inline animate-spin" /> : "Wyślij propozycję terminu"}
+                    {wysylanie ? <><Loader2 size={16} className="inline animate-spin" aria-hidden="true" /><span className="sr-only">Wysyłam…</span></> : "Wyślij propozycję terminu"}
                   </button>
                 </>
               )}

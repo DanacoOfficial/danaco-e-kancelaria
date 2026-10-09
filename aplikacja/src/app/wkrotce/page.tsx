@@ -149,12 +149,12 @@ export default function WkrotcePage() {
           <div className="mb-16 max-w-3xl">
             <div className="flex items-center gap-3 mb-5">
               <div className="w-10 h-px bg-[var(--color-brand-gold)]" />
-              <span className="text-sm font-semibold uppercase tracking-[0.1em] text-[var(--color-brand-gold)]">
+              <span className="text-sm font-semibold uppercase tracking-[0.1em] text-[var(--color-brand-gold-ink)]">
                 Roadmap
               </span>
             </div>
             <h1 className="text-5xl md:text-6xl font-bold font-display leading-[1.05] mb-6">
-              Już <span className="text-[var(--color-brand-gold)]">wkrótce</span>
+              Już <span className="text-[var(--color-brand-gold-ink)]">wkrótce</span>
             </h1>
             <p className="text-xl text-[var(--color-text-secondary)] leading-relaxed mb-4">
               Cztery inicjatywy, które zmienią sposób w jaki Polacy korzystają z pomocy prawnej.
@@ -163,7 +163,7 @@ export default function WkrotcePage() {
             </p>
             <p className="text-base text-[var(--color-text-muted)] leading-relaxed">
               Chcesz być pierwszy, gdy ruszą? Zostaw email na {" "}
-              <Link href="/zgloszenie" className="text-[var(--color-brand-primary)] hover:underline">
+              <Link href="/zgloszenie" className="text-[var(--color-brand-primary)] underline hover:no-underline">
                 demo
               </Link>
               {" "}— o starcie każdej z nich informujemy bezpośrednio.
@@ -201,7 +201,7 @@ export default function WkrotcePage() {
                       <h2 className="text-3xl md:text-4xl font-bold font-display mb-3">
                         {item.name}
                       </h2>
-                      <p className="text-lg text-[var(--color-brand-gold)] font-semibold mb-5">
+                      <p className="text-lg text-[var(--color-brand-gold-ink)] font-semibold mb-5">
                         {item.tagline}
                       </p>
                       <p className="text-base text-[var(--color-text-secondary)] leading-relaxed mb-6">
@@ -209,10 +209,7 @@ export default function WkrotcePage() {
                       </p>
                       <div className="group relative p-5 rounded-xl bg-[var(--color-bg-surface-2)] border border-[var(--color-border-subtle)] transition-all duration-500 hover:shadow-xl hover:-translate-y-1 hover:border-[var(--color-brand-gold)]/40 overflow-hidden">
                         <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none bg-gradient-to-br from-[var(--color-brand-gold)]/5 via-transparent to-transparent" />
-                        <div className="absolute top-3 right-4 text-[10px] font-bold opacity-30 select-none pointer-events-none">
-                          <span className="text-[var(--color-brand-primary)]">e-kancelaria</span>
-                          <span className="text-[var(--color-brand-gold)]">.app</span>
-                        </div>
+                        <div aria-hidden="true" className="znak-marki absolute top-3 right-4 text-[10px] font-bold opacity-30 select-none pointer-events-none" />
                         <p className="relative text-xs font-bold uppercase tracking-wider text-[var(--color-text-muted)] mb-2">
                           Dlaczego to ma znaczenie
                         </p>

@@ -14,11 +14,17 @@ interface Props {
  * that keeps each city×topic page from looking like a doorway page.
  * The data inside MUST be real and sourced from Ministerstwo Sprawiedliwości.
  */
+/** Identyfikator nagłówka karty: strona miasta ma kilka kart, a stały identyfikator dublował id i etykiety. */
+export function idKartySadu(nazwa: string): string {
+  return `karta-sadu-${nazwa.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/ł/g, "l").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`;
+}
+
 export default function LocalCourtCard({ court, label, uwaga }: Props) {
+  const idTytulu = idKartySadu(court.name);
   return (
     <aside
       className="rounded-[var(--radius-card)] border border-[var(--color-border-subtle)] bg-[var(--color-bg-card)] p-6 md:p-8"
-      aria-labelledby="court-card-title"
+      aria-labelledby={idTytulu}
     >
       <div className="flex items-center gap-2 mb-2">
         <Scale size={16} className="text-[var(--color-brand-primary)]" />
@@ -28,7 +34,7 @@ export default function LocalCourtCard({ court, label, uwaga }: Props) {
       </div>
 
       <h3
-        id="court-card-title"
+        id={idTytulu}
         className="text-xl md:text-2xl font-bold text-[var(--color-text-primary)] mb-4 font-display"
       >
         {court.name}

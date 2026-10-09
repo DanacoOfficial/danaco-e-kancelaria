@@ -150,7 +150,7 @@ export default function LexArenaWaitlistForm() {
           <Sparkles size={14} style={{ color: "var(--color-brand-gold)" }} />
           <p
             className="text-xs font-semibold uppercase tracking-wider"
-            style={{ color: "var(--color-brand-gold)" }}
+            style={{ color: "var(--color-brand-gold-ink)" }}
           >
             Lista oczekujących · LexArena
           </p>

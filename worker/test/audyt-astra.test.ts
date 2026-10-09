@@ -3,7 +3,8 @@
  * Każdy test odtwarza scenariusz z audytu i wymaga zachowania po naprawie.
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
-import worker, { CRON_CO_15_MIN } from "../src/index";
+import worker from "../src/index";
+import { CRON_CO_15_MIN } from "../src/lib/harmonogram";
 import { signJwt } from "../src/lib/auth";
 import { dozwoloneDodatki, kwotaZamowienia } from "../src/lib/oferta";
 import { uruchomRetencje } from "../src/lib/retencja";

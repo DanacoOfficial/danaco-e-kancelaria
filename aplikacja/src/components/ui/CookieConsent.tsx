@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Cookie, Shield, X } from "lucide-react";
-import { CIASTKO_ZGODY, ZDARZENIE_USTAWIEN_ZGODY, ZDARZENIE_ZGODY, wartoscWyboruZgody, type WyborZgody } from "@/lib/zgoda-cookies";
+import { ZDARZENIE_USTAWIEN_ZGODY, ZDARZENIE_ZGODY, wartoscWyboruZgody, zapisZgody, type WyborZgody } from "@/lib/zgoda-cookies";
 import { otworzDokumentPrawny } from "@/components/layout/legal-hub-zdarzenie";
 
 export default function CookieConsent() {
@@ -26,7 +26,7 @@ export default function CookieConsent() {
 
   const accept = (wybor: WyborZgody) => {
     const val = wartoscWyboruZgody(wybor, analytics);
-    document.cookie = `${CIASTKO_ZGODY}=${val}; path=/; max-age=31536000; SameSite=Lax`;
+    document.cookie = zapisZgody(val);
     document.documentElement.setAttribute("data-zgoda", "1");
     // Powiadamiamy resztę strony (gating GA4, pasek CTA, powitanie) o zmianie zgody
     try {

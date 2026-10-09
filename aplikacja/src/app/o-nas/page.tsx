@@ -184,7 +184,7 @@ export default function ONasPage() {
                   <div className="w-8 h-px" style={{ background: "var(--color-brand-gold)" }} />
                   <span
                     className="text-sm font-semibold uppercase tracking-[0.12em]"
-                    style={{ color: "var(--color-brand-gold)" }}
+                    style={{ color: "var(--color-brand-gold-ink)" }}
                   >
                     Misja
                   </span>
@@ -234,7 +234,7 @@ export default function ONasPage() {
               <div className="w-8 h-px" style={{ background: "var(--color-brand-gold)" }} />
               <span
                 className="text-sm font-semibold uppercase tracking-[0.12em]"
-                style={{ color: "var(--color-brand-gold)" }}
+                style={{ color: "var(--color-brand-gold-ink)" }}
               >
                 Wartości
               </span>
@@ -322,7 +322,7 @@ export default function ONasPage() {
                   <div className="w-8 h-px" style={{ background: "var(--color-brand-gold)" }} />
                   <span
                     className="text-sm font-semibold uppercase tracking-[0.12em]"
-                    style={{ color: "var(--color-brand-gold)" }}
+                    style={{ color: "var(--color-brand-gold-ink)" }}
                   >
                     Technologia
                   </span>
@@ -406,7 +406,7 @@ export default function ONasPage() {
               <div className="w-8 h-px" style={{ background: "var(--color-brand-gold)" }} />
               <span
                 className="text-sm font-semibold uppercase tracking-[0.12em]"
-                style={{ color: "var(--color-brand-gold)" }}
+                style={{ color: "var(--color-brand-gold-ink)" }}
               >
                 Dane firmy
               </span>

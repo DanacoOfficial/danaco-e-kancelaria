@@ -337,7 +337,7 @@ export default async function CityHubPage({ params }: PageProps) {
               {/* Podobne miasta tematycznie — z cityProfiles.relatedCities */}
               {profile && profile.relatedCities.length > 0 && (
                 <div className="mt-12 rounded-[var(--radius-card)] border border-[var(--color-brand-gold)]/30 p-6 bg-white">
-                  <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[var(--color-brand-gold)] mb-3">
+                  <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[var(--color-brand-gold-ink)] mb-3">
                     Podobne tematycznie miasta
                   </p>
                   <ul className="flex flex-wrap gap-2">

@@ -41,7 +41,7 @@ export default function PotwierdzenieListyPage() {
               </p>
               <button type="button" onClick={() => void potwierdz()} disabled={trwa || !token}
                 className="px-6 py-3 rounded-[var(--radius-button)] bg-[var(--color-brand-primary)] text-white font-semibold disabled:opacity-60">
-                {trwa ? <Loader2 size={16} className="inline animate-spin" /> : "Potwierdzam zapis"}
+                {trwa ? <><Loader2 size={16} className="inline animate-spin" aria-hidden="true" /><span className="sr-only">Potwierdzam…</span></> : "Potwierdzam zapis"}
               </button>
             </>
           )}

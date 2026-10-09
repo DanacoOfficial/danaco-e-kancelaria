@@ -129,7 +129,6 @@ export default async function CityTopicPage({ params }: PageProps) {
 
   const ctx = { city: city.nameLocative, City: city.name, cityGenitive: city.nameGenitive };
   const h1 = fillTemplate(topic.h1Template, ctx);
-  const title = fillTemplate(topic.titleTemplate, ctx);
   const description = fillTemplate(topic.descriptionTemplate, ctx);
   const intro = fillTemplate(topic.intro, ctx);
   const url = `https://e-kancelaria.app/${topic.slug}/${city.slug}`;
@@ -405,7 +404,7 @@ export default async function CityTopicPage({ params }: PageProps) {
                       <td className="px-5 py-3">
                         Opłata sądowa ({courtLabel.toLowerCase()})
                       </td>
-                      <td className="px-5 py-3 text-right font-semibold">
+                      <td className="px-5 py-3 text-right whitespace-nowrap font-semibold">
                         {topic.filingFeePln === 0 ? "zwolnione" : `${topic.filingFeePln} zł`}
                       </td>
                     </tr>
@@ -413,25 +412,25 @@ export default async function CityTopicPage({ params }: PageProps) {
                       <td className="px-5 py-3">
                         Analiza prawna (e-kancelaria.app)
                       </td>
-                      <td className="px-5 py-3 text-right font-semibold">od 149 zł</td>
+                      <td className="px-5 py-3 text-right whitespace-nowrap font-semibold">od 149 zł</td>
                     </tr>
                     <tr>
                       <td className="px-5 py-3">
                         Analiza + gotowe pismo procesowe
                       </td>
-                      <td className="px-5 py-3 text-right font-semibold">od 399 zł</td>
+                      <td className="px-5 py-3 text-right whitespace-nowrap font-semibold">od 399 zł</td>
                     </tr>
                     <tr>
                       <td className="px-5 py-3">
                         Kompleksowa pomoc — analiza, strategia, pismo i orzecznictwo SN/SA
                       </td>
-                      <td className="px-5 py-3 text-right font-semibold">549 zł</td>
+                      <td className="px-5 py-3 text-right whitespace-nowrap font-semibold">549 zł</td>
                     </tr>
                     <tr className="bg-[var(--color-bg-card)]">
                       <td className="px-5 py-3 font-semibold">
                         Łącznie minimum dla pełnego pisma ({city.nameLocative})
                       </td>
-                      <td className="px-5 py-3 text-right font-bold text-[var(--color-brand-primary)]">
+                      <td className="px-5 py-3 text-right whitespace-nowrap font-bold text-[var(--color-brand-primary)]">
                         {topic.filingFeePln === 0 ? "399 zł" : `${399 + topic.filingFeePln} zł`}
                       </td>
                     </tr>
@@ -445,16 +444,8 @@ export default async function CityTopicPage({ params }: PageProps) {
                 czy Krakowie. Nie pobieramy prowizji ani ukrytych opłat.
               </p>
 
-              {/* ── Sprawy w mieście — kontekst lokalny (z cityProfiles) ──
-                  Wczesniej sekcja pokazywala sie tylko przy dopasowaniu profilu
-                  do tematu. Skutek zmierzony 04.09: Gdansk ma w profilu wylacznie
-                  sprawy morskie, wiec na /alimenty/gdansk caly blok znikal i
-                  zostawal sam szablon — strona miala 441 znakow wlasnej tresci
-                  na 8013 i byla w 94% zgodna z /alimenty/bydgoszcz.
-                  To zamieniało powtorzenia miedzy tematami na powtorzenia miedzy
-                  miastami, a wyszukiwarka porownuje wlasnie ten sam temat
-                  w roznych miastach. Opis miasta idzie wiec zawsze; sprawy
-                  i pytania nadal tylko te pasujace do tematu. */}
+              {/* Kontekst lokalny (cityProfiles): opis miasta zawsze, sprawy i pytania tylko pasujące do tematu —
+                  bez opisu /alimenty/gdansk była w 94% zgodna z /alimenty/bydgoszcz (04.09). */}
               {animacjaTematu[topic.slug] && <AnimacjaMarki animacja={animacjaTematu[topic.slug]} className="mt-14" />}
               {profile && (
                 <section className="mt-14" id="lokalny-kontekst">

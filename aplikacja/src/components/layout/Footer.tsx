@@ -31,7 +31,7 @@ function KolumnaOdsylaczy({
   const ukryte = pozycje.length - WIDOCZNYCH_W_KOLUMNIE;
   return (
     <div>
-      <h3 className="text-base font-bold uppercase tracking-wider text-[var(--color-brand-gold)] mb-4">{tytul}</h3>
+      <h2 className="text-base font-bold uppercase tracking-wider text-[var(--color-brand-gold)] mb-4">{tytul}</h2>
       <ul className="space-y-2">
         {pozycje.map((p, i) => (
           <li key={p.klucz} className={!rozwinieta && i >= WIDOCZNYCH_W_KOLUMNIE ? "hidden" : ""}>
@@ -132,7 +132,7 @@ export default function Footer() {
                 <p className="text-lg font-bold text-[var(--color-text-light)] mb-1">Prowadzisz kancelarię?</p>
                 <p className="text-sm text-[var(--color-text-light-muted)]">Poznaj Danaco Core — silnik analizy prawnej dla profesjonalistów. Panel kancelarii, REST API i pakiety kredytów.</p>
               </div>
-              <Link href="/dla-kancelarii" className="inline-flex items-center gap-2 px-6 py-3 rounded-[var(--radius-button)] bg-[var(--color-brand-gold-dark)] text-white font-semibold text-sm hover:bg-[var(--color-brand-gold-hover)] transition-colors whitespace-nowrap shrink-0">
+              <Link href="/dla-kancelarii" className="inline-flex items-center gap-2 px-6 py-3 rounded-[var(--radius-button)] bg-[var(--color-brand-gold-dark)] text-white font-semibold text-sm hover:bg-[var(--color-brand-gold-darker)] transition-colors whitespace-nowrap shrink-0">
                 Strefa prawnika <ArrowRight size={16} />
               </Link>
             </div>
@@ -180,7 +180,7 @@ export default function Footer() {
               {/* CTA */}
               <Link
                 href="/zgloszenie"
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-[var(--radius-button)] bg-[var(--color-brand-gold-dark)] text-white font-semibold text-sm hover:bg-[var(--color-brand-gold-hover)] transition-colors mb-4"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-[var(--radius-button)] bg-[var(--color-brand-gold-dark)] text-white font-semibold text-sm hover:bg-[var(--color-brand-gold-darker)] transition-colors mb-4"
               >
                 Rozpocznij analizę <ArrowRight size={14} />
               </Link>
@@ -212,9 +212,9 @@ export default function Footer() {
 
               {/* Miasta — 1. kolumna (local SEO) */}
               <div>
-                <h3 className="text-base font-bold uppercase tracking-wider text-[var(--color-brand-gold)] mb-4">
+                <h2 className="text-base font-bold uppercase tracking-wider text-[var(--color-brand-gold)] mb-4">
                   <Link href="/miasta" className="hover:underline">Miasta</Link>
-                </h3>
+                </h2>
                 <ul className="space-y-2">
                   {cities.map((city, i) => (
                     <li
@@ -260,7 +260,7 @@ export default function Footer() {
 
               {/* Polityka */}
               <div>
-                <h3 className="text-base font-bold uppercase tracking-wider text-[var(--color-brand-gold)] mb-4">Polityka</h3>
+                <h2 className="text-base font-bold uppercase tracking-wider text-[var(--color-brand-gold)] mb-4">Polityka</h2>
                 <ul className="space-y-2">
                   {POLITYKA_LINKS.map((l) => (
                     <li key={l.label}>
@@ -274,7 +274,7 @@ export default function Footer() {
 
               {/* Pomoc */}
               <div>
-                <h3 className="text-base font-bold uppercase tracking-wider text-[var(--color-brand-gold)] mb-4">Pomoc</h3>
+                <h2 className="text-base font-bold uppercase tracking-wider text-[var(--color-brand-gold)] mb-4">Pomoc</h2>
                 <ul className="space-y-2">
                   {POMOC_LINKS.map((l) => (
                     <li key={l.label}>

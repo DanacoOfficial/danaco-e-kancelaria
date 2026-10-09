@@ -145,7 +145,7 @@ export default function DlaKancelariiPage() {
             <div className="mb-16">
               <div className="flex items-center gap-3 mb-5">
                 <div className="w-8 h-px bg-[var(--color-brand-gold)]" />
-                <span className="text-sm font-semibold uppercase tracking-[0.12em] text-[var(--color-brand-gold)]">
+                <span className="text-sm font-semibold uppercase tracking-[0.12em] text-[var(--color-brand-gold-ink)]">
                   Możliwości
                 </span>
               </div>
@@ -172,11 +172,11 @@ export default function DlaKancelariiPage() {
                 >
                   {/* Background number */}
                   <div
-                    className="absolute -bottom-3 -right-1 text-[6rem] font-bold leading-none opacity-[0.04] transition-all duration-500 group-hover:opacity-[0.07] group-hover:scale-110"
+                    aria-hidden="true"
+                    data-numer={String(i + 1).padStart(2, "0")}
+                    className="numer-tla absolute -bottom-3 -right-1 text-[6rem] font-bold leading-none opacity-[0.04] transition-all duration-500 group-hover:opacity-[0.07] group-hover:scale-110"
                     style={{ fontFamily: "var(--font-display)", color: "var(--color-brand-primary)" }}
-                  >
-                    {String(i + 1).padStart(2, "0")}
-                  </div>
+                  />
                   {/* Hover glow */}
                   <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none bg-gradient-to-br from-[var(--color-brand-gold)]/[0.04] via-transparent to-transparent" />
 

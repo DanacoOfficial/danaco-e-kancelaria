@@ -6,7 +6,20 @@ import {
   czyJestZgoda,
   otworzUstawieniaCookies,
   wartoscWyboruZgody,
+  zapisZgody,
 } from "./zgoda-cookies";
+
+describe("zapisZgody — zgoda wspólna dla serwisu i strefy klienta", () => {
+  it("na e-kancelaria.app i login.e-kancelaria.app ciasteczko obejmuje całą domenę (baner nie wraca po zalogowaniu)", () => {
+    expect(zapisZgody("all", "e-kancelaria.app")).toBe(`${CIASTKO_ZGODY}=all; path=/; max-age=31536000; SameSite=Lax; domain=.e-kancelaria.app`);
+    expect(zapisZgody("essential", "login.e-kancelaria.app")).toContain("; domain=.e-kancelaria.app");
+  });
+
+  it("na innym hoście (podgląd, testy) ciasteczko zostaje przy hoście", () => {
+    expect(zapisZgody("all", "localhost")).not.toContain("domain=");
+    expect(zapisZgody("all", "e-kancelaria.app.obca.pl")).not.toContain("domain=");
+  });
+});
 
 describe("wartoscWyboruZgody — przyciski paska zgody (UI01)", () => {
   it("„Tylko niezbędne” i zamknięcie zapisują essential także przy włączonym przełączniku", () => {
@@ -53,9 +66,12 @@ describe("zmiana i wycofanie zgody na cookies", () => {
 
     otworzUstawieniaCookies();
 
-    expect(zapisy).toHaveLength(1);
-    expect(zapisy[0]).toContain(`${CIASTKO_ZGODY}=;`);
-    expect(zapisy[0]).toContain("max-age=0");
+    // Usunięcie ciasteczka hosta (zapis sprzed 09.10.2026) i ciasteczka domeny.
+    expect(zapisy).toHaveLength(2);
+    for (const z of zapisy) {
+      expect(z).toContain(`${CIASTKO_ZGODY}=;`);
+      expect(z).toContain("max-age=0");
+    }
     expect(usuniete).toEqual(["data-zgoda"]);
     expect(zdarzenia).toEqual([
       { typ: ZDARZENIE_ZGODY, value: "none" },

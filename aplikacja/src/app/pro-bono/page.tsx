@@ -156,22 +156,19 @@ export default function ProBonoPage() {
           <div className="mx-auto max-w-[var(--container-wide)] px-6">
             <div className="flex items-center gap-3 mb-4">
               <JusticeIcon size={20} className="text-[var(--color-brand-gold)]" />
-              <span className="text-sm font-semibold uppercase tracking-[0.1em] text-[var(--color-brand-gold)]">
+              <span className="text-sm font-semibold uppercase tracking-[0.1em] text-[var(--color-brand-gold-ink)]">
                 Jak to działa
               </span>
             </div>
             <h2 className="text-4xl md:text-5xl font-bold font-display leading-[1.05] mb-10 max-w-3xl">
-              Model <span className="text-[var(--color-brand-gold)]">1-for-1</span> — sprawdzony w branży
+              Model <span className="text-[var(--color-brand-gold-ink)]">1-for-1</span> — sprawdzony w branży
             </h2>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {/* Enterprise → 3 pro bono */}
               <div className="group relative p-8 rounded-2xl bg-[var(--color-bg-surface)] border border-[var(--color-border-subtle)] transition-all duration-500 hover:shadow-xl hover:-translate-y-1 hover:border-[var(--color-brand-gold)]/40 overflow-hidden">
                 <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none bg-gradient-to-br from-[var(--color-brand-gold)]/5 via-transparent to-transparent" />
-                <div className="absolute top-5 right-6 text-[10px] font-bold opacity-30 select-none pointer-events-none">
-                  <span className="text-[var(--color-brand-primary)]">e-kancelaria</span>
-                  <span className="text-[var(--color-brand-gold)]">.app</span>
-                </div>
+                <div aria-hidden="true" className="znak-marki absolute top-5 right-6 text-[10px] font-bold opacity-30 select-none pointer-events-none" />
                 <div className="relative">
                   <div className="flex items-center gap-4 mb-5">
                     <div className="px-4 py-3 rounded-xl bg-[var(--color-brand-primary)]/10 border border-[var(--color-brand-primary)]/20">
@@ -180,8 +177,8 @@ export default function ProBonoPage() {
                     </div>
                     <ArrowRight size={24} className="text-[var(--color-brand-gold)] shrink-0" />
                     <div className="px-4 py-3 rounded-xl bg-[var(--color-brand-gold)]/10 border border-[var(--color-brand-gold)]/20">
-                      <p className="text-xs font-semibold uppercase tracking-wider text-[var(--color-brand-gold)] mb-0.5">Pro Bono</p>
-                      <p className="text-2xl font-bold font-display text-[var(--color-brand-gold)]">× 3 pakiety</p>
+                      <p className="text-xs font-semibold uppercase tracking-wider text-[var(--color-brand-gold-darker)] mb-0.5">Pro Bono</p>
+                      <p className="text-2xl font-bold font-display text-[var(--color-brand-gold-ink)]">× 3 pakiety</p>
                     </div>
                   </div>
                   <h3 className="text-xl font-bold mb-2 font-display">Każdy Enterprise = 3 analizy bezpłatne</h3>
@@ -196,19 +193,16 @@ export default function ProBonoPage() {
               {/* Konsultacja → 10 pro bono */}
               <div className="group relative p-8 rounded-2xl bg-[var(--color-bg-surface)] border-2 border-[var(--color-brand-gold)]/40 transition-all duration-500 hover:shadow-xl hover:-translate-y-1 overflow-hidden">
                 <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none bg-gradient-to-br from-[var(--color-brand-gold)]/10 via-transparent to-transparent" />
-                <div className="absolute top-5 right-6 text-[10px] font-bold opacity-30 select-none pointer-events-none">
-                  <span className="text-[var(--color-brand-primary)]">e-kancelaria</span>
-                  <span className="text-[var(--color-brand-gold)]">.app</span>
-                </div>
+                <div aria-hidden="true" className="znak-marki absolute top-5 right-6 text-[10px] font-bold opacity-30 select-none pointer-events-none" />
                 <div className="relative">
                   <div className="flex items-center gap-4 mb-5">
                     <div className="px-4 py-3 rounded-xl bg-[var(--color-brand-gold)]/15 border border-[var(--color-brand-gold)]/30">
-                      <p className="text-xs font-semibold uppercase tracking-wider text-[var(--color-brand-gold)] mb-0.5">Konsultacja</p>
-                      <p className="text-2xl font-bold font-display text-[var(--color-brand-gold)]">1 000 zł</p>
+                      <p className="text-xs font-semibold uppercase tracking-wider text-[var(--color-brand-gold-ink)] mb-0.5">Konsultacja</p>
+                      <p className="text-2xl font-bold font-display text-[var(--color-brand-gold-ink)]">1 000 zł</p>
                     </div>
                     <ArrowRight size={24} className="text-[var(--color-brand-gold)] shrink-0" />
                     <div className="px-4 py-3 rounded-xl bg-[var(--color-brand-gold-dark)]/15 border border-[var(--color-brand-gold-dark)]/30">
-                      <p className="text-xs font-semibold uppercase tracking-wider text-[var(--color-brand-gold-dark)] mb-0.5">Pro Bono</p>
+                      <p className="text-xs font-semibold uppercase tracking-wider text-[var(--color-brand-gold-darker)] mb-0.5">Pro Bono</p>
                       <p className="text-2xl font-bold font-display text-[var(--color-brand-gold-dark)]">× 10 pakietów</p>
                     </div>
                   </div>
@@ -237,12 +231,12 @@ export default function ProBonoPage() {
               <div>
                 <div className="flex items-center gap-3 mb-3">
                   <ScrollIcon size={20} className="text-[var(--color-brand-gold)]" />
-                  <span className="text-sm font-semibold uppercase tracking-[0.1em] text-[var(--color-brand-gold)]">
+                  <span className="text-sm font-semibold uppercase tracking-[0.1em] text-[var(--color-brand-gold-ink)]">
                     Co otrzymujesz
                   </span>
                 </div>
                 <h2 className="text-3xl md:text-4xl font-bold font-display mb-4">
-                  Pakiet „<span className="text-[var(--color-brand-gold)]">Pierwsza pomoc prawna</span>”
+                  Pakiet „<span className="text-[var(--color-brand-gold-ink)]">Pierwsza pomoc prawna</span>”
                 </h2>
                 <p className="text-base text-[var(--color-text-secondary)] leading-relaxed mb-4">
                   W ramach programu Pro Bono osoby zakwalifikowane otrzymują <strong>bezpłatnie</strong>{" "}
@@ -257,13 +251,10 @@ export default function ProBonoPage() {
 
               <div className="group relative p-7 rounded-2xl bg-[var(--color-bg-surface)] border-2 border-[var(--color-brand-gold)] shadow-lg transition-all duration-500 hover:shadow-xl hover:-translate-y-1 overflow-hidden">
                 <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none bg-gradient-to-br from-[var(--color-brand-gold)]/10 via-transparent to-transparent" />
-                <div className="absolute top-4 right-5 text-[10px] font-bold opacity-30 select-none pointer-events-none">
-                  <span className="text-[var(--color-brand-primary)]">e-kancelaria</span>
-                  <span className="text-[var(--color-brand-gold)]">.app</span>
-                </div>
+                <div aria-hidden="true" className="znak-marki absolute top-4 right-5 text-[10px] font-bold opacity-30 select-none pointer-events-none" />
                 <div className="relative">
                   <div className="flex items-center gap-3 mb-4">
-                    <span className="inline-block text-[10px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-full bg-[var(--color-brand-gold)]/20 text-[var(--color-brand-gold-dark)]">
+                    <span className="inline-block text-[10px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-full bg-[var(--color-brand-gold)]/20 text-[var(--color-brand-gold-darker)]">
                       Pro Bono · Wartość 399 zł
                     </span>
                   </div>
@@ -308,12 +299,12 @@ export default function ProBonoPage() {
           <div className="mx-auto max-w-[var(--container-wide)] px-6">
             <div className="flex items-center gap-3 mb-4">
               <StampIcon size={20} className="text-[var(--color-brand-gold)]" />
-              <span className="text-sm font-semibold uppercase tracking-[0.1em] text-[var(--color-brand-gold)]">
+              <span className="text-sm font-semibold uppercase tracking-[0.1em] text-[var(--color-brand-gold-ink)]">
                 Kto może skorzystać
               </span>
             </div>
             <h2 className="text-4xl md:text-5xl font-bold font-display leading-[1.05] mb-6 max-w-3xl">
-              Pomoc dla osób z <span className="text-[var(--color-brand-gold)]">niskim dochodem</span>
+              Pomoc dla osób z <span className="text-[var(--color-brand-gold-ink)]">niskim dochodem</span>
             </h2>
             <p className="text-base text-[var(--color-text-secondary)] max-w-3xl mb-10">
               Próg dochodowy ustalamy w odniesieniu do kryterium dochodowego przyjętego w ustawie
@@ -347,12 +338,9 @@ export default function ProBonoPage() {
                   className="group relative p-7 rounded-2xl bg-[var(--color-bg-surface)] border border-[var(--color-border-subtle)] transition-all duration-500 hover:shadow-xl hover:-translate-y-1 hover:border-[var(--color-brand-gold)]/40 overflow-hidden"
                 >
                   <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none bg-gradient-to-br from-[var(--color-brand-gold)]/5 via-transparent to-transparent" />
-                  <div className="absolute top-4 right-5 text-[10px] font-bold opacity-30 select-none pointer-events-none">
-                    <span className="text-[var(--color-brand-primary)]">e-kancelaria</span>
-                    <span className="text-[var(--color-brand-gold)]">.app</span>
-                  </div>
+                  <div aria-hidden="true" className="znak-marki absolute top-4 right-5 text-[10px] font-bold opacity-30 select-none pointer-events-none" />
                   <div className="relative">
-                    <p className="text-xs font-bold uppercase tracking-widest text-[var(--color-brand-gold)] mb-2">
+                    <p className="text-xs font-bold uppercase tracking-widest text-[var(--color-brand-gold-ink)] mb-2">
                       {group.title}
                     </p>
                     <p className="text-3xl font-bold font-display text-[var(--color-brand-primary)] mb-1">
@@ -391,12 +379,12 @@ export default function ProBonoPage() {
           <div className="mx-auto max-w-[var(--container-wide)] px-6">
             <div className="flex items-center gap-3 mb-4">
               <FileCheck size={20} className="text-[var(--color-brand-gold)]" />
-              <span className="text-sm font-semibold uppercase tracking-[0.1em] text-[var(--color-brand-gold)]">
+              <span className="text-sm font-semibold uppercase tracking-[0.1em] text-[var(--color-brand-gold-ink)]">
                 Proces aplikacji
               </span>
             </div>
             <h2 className="text-3xl md:text-4xl font-bold font-display mb-10 max-w-3xl">
-              Jak będzie wyglądał proces — <span className="text-[var(--color-brand-gold)]">4 kroki</span>
+              Jak będzie wyglądał proces — <span className="text-[var(--color-brand-gold-ink)]">4 kroki</span>
             </h2>
 
             <div className="space-y-6">
@@ -431,7 +419,7 @@ export default function ProBonoPage() {
                   className="group relative flex gap-6 p-6 rounded-2xl bg-[var(--color-bg-surface)] border border-[var(--color-border-subtle)] transition-all duration-500 hover:shadow-xl hover:-translate-y-1 hover:border-[var(--color-brand-gold)]/40 overflow-hidden"
                 >
                   <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none bg-gradient-to-br from-[var(--color-brand-gold)]/5 via-transparent to-transparent" />
-                  <div className="relative shrink-0 w-14 h-14 rounded-full bg-[var(--color-brand-gold)]/15 border-2 border-[var(--color-brand-gold)]/40 flex items-center justify-center text-2xl font-bold font-display text-[var(--color-brand-gold)]">
+                  <div className="relative shrink-0 w-14 h-14 rounded-full bg-[var(--color-brand-gold)]/15 border-2 border-[var(--color-brand-gold)]/40 flex items-center justify-center text-2xl font-bold font-display text-[var(--color-brand-gold-ink)]">
                     {s.step}
                   </div>
                   <div className="relative flex-1">
@@ -459,12 +447,12 @@ export default function ProBonoPage() {
               <div>
                 <div className="flex items-center gap-3 mb-4">
                   <Shield size={20} className="text-[var(--color-brand-gold)]" />
-                  <span className="text-sm font-semibold uppercase tracking-[0.1em] text-[var(--color-brand-gold)]">
+                  <span className="text-sm font-semibold uppercase tracking-[0.1em] text-[var(--color-brand-gold-ink)]">
                     Patronat NGO
                   </span>
                 </div>
                 <h2 className="text-3xl md:text-4xl font-bold font-display mb-5 leading-tight">
-                  Nie robimy tego sami — <span className="text-[var(--color-brand-gold)]">razem z partnerami</span>
+                  Nie robimy tego sami — <span className="text-[var(--color-brand-gold-ink)]">razem z partnerami</span>
                 </h2>
                 <p className="text-base text-[var(--color-text-secondary)] leading-relaxed mb-4">
                   Program Pro Bono prowadzimy we współpracy z organizacjami pozarządowymi
@@ -479,10 +467,7 @@ export default function ProBonoPage() {
 
               <div className="group relative p-7 rounded-2xl bg-[var(--color-bg-surface)] border border-[var(--color-border-subtle)] transition-all duration-500 hover:shadow-xl hover:-translate-y-1 hover:border-[var(--color-brand-gold)]/40 overflow-hidden">
                 <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none bg-gradient-to-br from-[var(--color-brand-gold)]/5 via-transparent to-transparent" />
-                <div className="absolute top-4 right-5 text-[10px] font-bold opacity-30 select-none pointer-events-none">
-                  <span className="text-[var(--color-brand-primary)]">e-kancelaria</span>
-                  <span className="text-[var(--color-brand-gold)]">.app</span>
-                </div>
+                <div aria-hidden="true" className="znak-marki absolute top-4 right-5 text-[10px] font-bold opacity-30 select-none pointer-events-none" />
                 <div className="relative">
                   <p className="text-xs font-bold uppercase tracking-widest text-[var(--color-brand-primary)] mb-3">
                     Zapraszamy do partnerstwa
@@ -526,7 +511,7 @@ export default function ProBonoPage() {
           <div className="mx-auto max-w-[var(--container-wide)] px-6">
             <div className="flex items-center gap-3 mb-4">
               <Info size={20} className="text-[var(--color-brand-gold)]" />
-              <span className="text-sm font-semibold uppercase tracking-[0.1em] text-[var(--color-brand-gold)]">
+              <span className="text-sm font-semibold uppercase tracking-[0.1em] text-[var(--color-brand-gold-ink)]">
                 Najczęstsze pytania
               </span>
             </div>
@@ -569,7 +554,7 @@ export default function ProBonoPage() {
                     <h3 className="font-semibold text-base text-[var(--color-text-primary)]">
                       {item.q}
                     </h3>
-                    <span className="shrink-0 w-7 h-7 rounded-full bg-[var(--color-brand-gold)]/10 flex items-center justify-center text-[var(--color-brand-gold)] font-bold text-lg group-open:rotate-45 transition-transform">
+                    <span className="shrink-0 w-7 h-7 rounded-full bg-[var(--color-brand-gold)]/10 flex items-center justify-center text-[var(--color-brand-gold-ink)] font-bold text-lg group-open:rotate-45 transition-transform">
                       +
                     </span>
                   </summary>

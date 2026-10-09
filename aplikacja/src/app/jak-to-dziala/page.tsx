@@ -229,7 +229,7 @@ export default function HowItWorksPage() {
               >
                 <Link
                   href="/zgloszenie"
-                  className="inline-flex items-center gap-2 px-8 py-4 rounded-[var(--radius-button)] bg-[var(--color-brand-gold-dark)] text-white font-bold text-base hover:bg-[var(--color-brand-gold-hover)] transition-colors shadow-lg"
+                  className="inline-flex items-center gap-2 px-8 py-4 rounded-[var(--radius-button)] bg-[var(--color-brand-gold-dark)] text-white font-bold text-base hover:bg-[var(--color-brand-gold-darker)] transition-colors shadow-lg"
                 >
                   Rozpocznij analizę
                   <ArrowRight size={18} />
@@ -250,7 +250,7 @@ export default function HowItWorksPage() {
           <div className="mx-auto max-w-[var(--container-wide)] px-6">
             <div className="flex items-center gap-3 mb-4">
               <div className="w-10 h-px bg-[var(--color-brand-gold)]" />
-              <span className="text-base font-semibold uppercase tracking-[0.1em] text-[var(--color-brand-gold)]">Proces</span>
+              <span className="text-base font-semibold uppercase tracking-[0.1em] text-[var(--color-brand-gold-ink)]">Proces</span>
             </div>
             <h2 className="text-5xl md:text-6xl font-bold font-display leading-[1.05] mb-16 max-w-lg">
               Trzy kroki — bez komplikacji
@@ -377,7 +377,7 @@ export default function HowItWorksPage() {
               <div className="lg:sticky lg:top-32 lg:self-start">
                 <div className="flex items-center gap-3 mb-5">
                   <div className="w-10 h-px bg-[var(--color-brand-gold)]" />
-                  <span className="text-base font-semibold uppercase tracking-[0.1em] text-[var(--color-brand-gold)]">Wynik</span>
+                  <span className="text-base font-semibold uppercase tracking-[0.1em] text-[var(--color-brand-gold-ink)]">Wynik</span>
                 </div>
                 <h2 className="text-5xl md:text-6xl font-bold font-display leading-[1.05] mb-5">
                   Co otrzymujesz
@@ -437,7 +437,7 @@ export default function HowItWorksPage() {
               <div className="lg:sticky lg:top-32 lg:self-start">
                 <div className="flex items-center gap-3 mb-5">
                   <div className="w-10 h-px bg-[var(--color-brand-gold)]" />
-                  <span className="text-base font-semibold uppercase tracking-[0.1em] text-[var(--color-brand-gold)]">FAQ</span>
+                  <span className="text-base font-semibold uppercase tracking-[0.1em] text-[var(--color-brand-gold-ink)]">FAQ</span>
                 </div>
                 <h2 className="text-5xl md:text-6xl font-bold font-display leading-[1.1] mb-5">
                   Pytania o proces
@@ -504,7 +504,7 @@ export default function HowItWorksPage() {
             </p>
             <Link
               href="/zgloszenie"
-              className="inline-flex items-center gap-2 px-10 py-4 rounded-[var(--radius-button)] bg-[var(--color-brand-gold-dark)] text-white text-lg font-bold hover:bg-[var(--color-brand-gold-hover)] transition-colors shadow-lg"
+              className="inline-flex items-center gap-2 px-10 py-4 rounded-[var(--radius-button)] bg-[var(--color-brand-gold-dark)] text-white text-lg font-bold hover:bg-[var(--color-brand-gold-darker)] transition-colors shadow-lg"
             >
               Rozpocznij analizę
               <ArrowRight size={20} />

@@ -99,7 +99,7 @@ export default function ContactB2BForm({ type }: ContactB2BFormProps) {
       <div>
         <p
           className="text-xs font-semibold uppercase tracking-wider mb-1"
-          style={{ color: "var(--color-brand-gold)" }}
+          style={{ color: "var(--color-brand-gold-ink)" }}
         >
           {label}
         </p>

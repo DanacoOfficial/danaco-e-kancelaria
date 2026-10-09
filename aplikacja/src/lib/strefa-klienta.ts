@@ -42,7 +42,6 @@ export function pochodzenieWitryny(origin: string | null | undefined): boolean {
 
 export type DecyzjaHosta =
   | { typ: "dalej" }
-  | { typ: "przepisz"; sciezka: string }
   | { typ: "przekieruj"; adres: string; status: 307 | 308 };
 
 function zasobTechniczny(sciezka: string): boolean {
@@ -52,12 +51,16 @@ function zasobTechniczny(sciezka: string): boolean {
   return ostatni.includes(".");
 }
 
-/** Subdomena: `/` do panelu albo logowania, reszta serwisu wraca na apex; apex: trasy strefy 308 na subdomenę. */
+/**
+ * Subdomena: `/` do panelu albo logowania, reszta serwisu wraca na apex; apex: trasy strefy 308 na subdomenę.
+ * `/` z sesją przekierowuje zamiast przepisywać: za Caddy (X-Forwarded-Proto: https) przepisanie Next traktował
+ * jak zewnętrzne pośredniczenie do https://localhost i zwracał 500 (produkcja 09.10.2026).
+ */
 export function decyzjaHosta(host: string | null, sciezka: string, zapytanie: string, maSesje: boolean): DecyzjaHosta {
   const nazwa = (host ?? "").toLowerCase().replace(/:\d+$/, "");
   if (nazwa === HOST_STREFY_KLIENTA) {
     if (sciezka === "/") {
-      return maSesje ? { typ: "przepisz", sciezka: "/panel" } : { typ: "przekieruj", adres: adresStrefy("/zaloguj"), status: 307 };
+      return { typ: "przekieruj", adres: adresStrefy(maSesje ? "/panel" : "/zaloguj"), status: 307 };
     }
     if (sciezkaStrefyKlienta(sciezka) || zasobTechniczny(sciezka)) return { typ: "dalej" };
     return { typ: "przekieruj", adres: adresSerwisu(`${sciezka}${zapytanie}`), status: 308 };

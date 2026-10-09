@@ -1,16 +1,8 @@
 import Kreator from "./Kreator";
 import BreadcrumbJsonLd from "@/components/seo/BreadcrumbJsonLd";
 
-/**
- * Strona zamówienia analizy.
- *
- * Sam kreator jest komponentem klienckim — bez tego opakowania Googlebot
- * widział tu 241 słów i żadnego nagłówka, przez co strona była wykluczona
- * tagiem `noindex`, mimo że jest celem około sześćdziesięciu odsyłaczy
- * z całej witryny. Treść poniżej renderuje się po stronie serwera: daje
- * robotowi czym się zająć, a człowiekowi — odpowiedź na pytania, które
- * zadaje sobie tuż przed wypełnieniem formularza.
- */
+// Strona zamówienia analizy. Kreator jest komponentem klienckim; treść pod nim renderuje się po stronie serwera
+// (opis przebiegu i pytania przed zamówieniem), bo bez niej Googlebot widział 241 słów i żadnego nagłówka.
 
 const KROKI = [
   {
@@ -80,54 +72,54 @@ export default function StronaZgloszenia() {
   return (
     <>
       <BreadcrumbJsonLd elementy={[{ name: "Zgłoszenie sprawy", url: "/zgloszenie" }]} />
-      <Kreator />
-
-      <section className="bg-[var(--color-bg-page)] border-t border-[var(--color-border-subtle)] py-16">
-        <div className="mx-auto max-w-5xl px-6">
-          <h1 className="text-3xl md:text-4xl font-bold font-display mb-3">
-            Analiza prawna online — złóż zgłoszenie
-          </h1>
-          <p className="text-[var(--color-text-secondary)] max-w-2xl mb-12 leading-relaxed">
-            Opisz sprawę własnymi słowami, dołącz dokumenty i wybierz zakres analizy.
-            Wynik dostaniesz do piętnastu minut od zapłaty — z podstawami prawnymi,
-            orzecznictwem i konkretnym planem działania. Bez wizyty, bez umawiania
-            terminu, o każdej porze.
-          </p>
-
-          <h2 className="text-2xl font-bold font-display mb-6">Jak przebiega zgłoszenie</h2>
-          <ol className="grid gap-5 md:grid-cols-3 mb-14 list-none">
-            {KROKI.map((k) => (
-              <li
-                key={k.numer}
-                className="rounded-[var(--radius-card)] border border-[var(--color-border-subtle)] bg-[var(--color-bg-surface)] p-6"
-              >
-                <span className="block text-sm font-mono text-[var(--color-brand-gold)] mb-2">{k.numer}</span>
-                <h3 className="font-semibold mb-2">{k.tytul}</h3>
-                <p className="text-sm text-[var(--color-text-secondary)] leading-relaxed">{k.tresc}</p>
-              </li>
-            ))}
-          </ol>
-
-          <h2 className="text-2xl font-bold font-display mb-6">Najczęstsze pytania przed zamówieniem</h2>
-          <div className="grid gap-4 md:grid-cols-2 max-w-5xl">
-            {PYTANIA.map((p) => (
-              <div
-                key={p.pytanie}
-                className="rounded-[var(--radius-card)] border border-[var(--color-border-subtle)] p-5"
-              >
-                <h3 className="font-semibold mb-2">{p.pytanie}</h3>
-                <p className="text-sm text-[var(--color-text-secondary)] leading-relaxed">{p.odpowiedz}</p>
-              </div>
-            ))}
+      <Kreator>
+        <section className="mt-16 bg-[var(--color-bg-page)] border-t border-[var(--color-border-subtle)] pt-16">
+          <div className="mx-auto max-w-5xl px-6">
+            <h1 className="text-3xl md:text-4xl font-bold font-display mb-3">
+              Analiza prawna online — złóż zgłoszenie
+            </h1>
+            <p className="text-[var(--color-text-secondary)] max-w-2xl mb-12 leading-relaxed">
+              Opisz sprawę własnymi słowami, dołącz dokumenty i wybierz zakres analizy.
+              Wynik dostaniesz do piętnastu minut od zapłaty — z podstawami prawnymi,
+              orzecznictwem i konkretnym planem działania. Bez wizyty, bez umawiania
+              terminu, o każdej porze.
+            </p>
+  
+            <h2 className="text-2xl font-bold font-display mb-6">Jak przebiega zgłoszenie</h2>
+            <ol className="grid gap-5 md:grid-cols-3 mb-14 list-none">
+              {KROKI.map((k) => (
+                <li
+                  key={k.numer}
+                  className="rounded-[var(--radius-card)] border border-[var(--color-border-subtle)] bg-[var(--color-bg-surface)] p-6"
+                >
+                  <span className="block text-sm font-mono text-[var(--color-brand-gold-ink)] mb-2">{k.numer}</span>
+                  <h3 className="font-semibold mb-2">{k.tytul}</h3>
+                  <p className="text-sm text-[var(--color-text-secondary)] leading-relaxed">{k.tresc}</p>
+                </li>
+              ))}
+            </ol>
+  
+            <h2 className="text-2xl font-bold font-display mb-6">Najczęstsze pytania przed zamówieniem</h2>
+            <div className="grid gap-4 md:grid-cols-2 max-w-5xl">
+              {PYTANIA.map((p) => (
+                <div
+                  key={p.pytanie}
+                  className="rounded-[var(--radius-card)] border border-[var(--color-border-subtle)] p-5"
+                >
+                  <h3 className="font-semibold mb-2">{p.pytanie}</h3>
+                  <p className="text-sm text-[var(--color-text-secondary)] leading-relaxed">{p.odpowiedz}</p>
+                </div>
+              ))}
+            </div>
+  
+            <p className="text-sm text-[var(--color-text-muted)] mt-10 max-w-3xl leading-relaxed">
+              Analizę przygotowuje system sztucznej inteligencji na bazie prawa Danaco LEX.
+              Nie jest to porada prawna w rozumieniu przepisów o świadczeniu pomocy prawnej
+              i nie zastępuje adwokata ani radcy prawnego.
+            </p>
           </div>
-
-          <p className="text-sm text-[var(--color-text-muted)] mt-10 max-w-3xl leading-relaxed">
-            Analizę przygotowuje system sztucznej inteligencji na bazie prawa Danaco LEX.
-            Nie jest to porada prawna w rozumieniu przepisów o świadczeniu pomocy prawnej
-            i nie zastępuje adwokata ani radcy prawnego.
-          </p>
-        </div>
-      </section>
+        </section>
+      </Kreator>
 
       <script
         type="application/ld+json"

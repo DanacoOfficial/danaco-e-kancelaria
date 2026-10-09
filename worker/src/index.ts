@@ -29,6 +29,7 @@ import { handleStanAbonamentu, handleNowaAnaliza, handleListaAnaliz, handleWynik
 import { obsluzKonto } from "./routes/konto";
 import { handleDostepLexArena, handleNowaSesja, handleStanSesjiLexArena, handleTura, handleRaport,
   handleListaOczekujacych, handlePotwierdzenieListy, handleRaportDlaWitryny } from "./routes/lexarena";
+import { CRON_RETENCJI, CRON_TYGODNIOWY, rateBuckets } from "./lib/harmonogram";
 
 export interface Env {
   DB: D1Database;
@@ -51,38 +52,14 @@ export interface Env {
   RETENCJA_TRYB?: string;      // "proba" = zegar dobowy tylko liczy, co usunąłby; inna wartość = usuwa
 }
 
-// Wyzwalacze z wrangler.toml. W skladni Cloudflare dzien tygodnia 1 to NIEDZIELA (nie
-// poniedzialek jak w cron Unix): "0 3 * * 1" = niedziela 03:00 UTC — potwierdzone
-// przebiegami 19.04, 05.07 i 04.10.2026. Test pilnuje zgodnosci z wrangler.toml.
-export const CRON_TYGODNIOWY = "0 3 * * 1";
-export const CRON_CO_15_MIN = "*/15 * * * *";
-// Retencja danych (RODO, Polityka prywatnosci § 9 ust. 4: co najmniej raz na dobe), 02:30 UTC.
-export const CRON_RETENCJI = "30 2 * * *";
-
 // Zlecenie, ktore most trzyma dluzej niz limit mostu z zapasem (MOST_LIMIT_CZASU = 2 h),
 // uchodzi za zawieszone mimo potwierdzenia, zeby sprawa nie wisiala bez konca.
 const PROG_UFNOSCI_MOSTU_S = 3 * 60 * 60;
 
 const ALLOWED_ORIGINS = DOZWOLONE_POCHODZENIA;
 
-/**
- * Ograniczenie liczby zadan na adres.
- *
- * Dwie warstwy, bo jedna nie wystarcza:
- *
- * 1. Licznik w pamieci instancji — szybki, bez kosztu, ale Cloudflare uruchamia
- *    wiele instancji rownolegle, wiec kolejne zadania trafiaja na swieze liczniki.
- *    Sam z siebie nie zatrzyma nikogo, kto sie stara.
- * 2. Licznik w bazie — wspolny dla wszystkich instancji. Kosztuje jeden zapis
- *    na zadanie, wiec obejmuje wylacznie trasy kosztowne: te, ktore uruchamiaja
- *    analize, zakladaja sprawe, przyjmuja plik albo wysylaja pocztre.
- *
- * Klucz licznika bierze sie ze **wzorca trasy**, nie z pelnej sciezki. Wczesniej
- * bral sie ze sciezki, wiec `/analyze/<sprawa>` zakladalo nowy licznik przy kazdym
- * zadaniu i limit nie dzialal wcale — sprawdzone 03.09.2026: osiem zadan przy
- * limicie pieciu, zero odmow.
- */
-export const rateBuckets = new Map<string, { count: number; resetAt: number }>();
+// Limit zadan na adres: licznik w pamieci instancji (rateBuckets) i trwaly w D1 dla tras kosztownych.
+// Klucz to wzorzec trasy, nie pelna sciezka (03.09.2026: /analyze/<sprawa> omijalo limit).
 const RATE_WINDOW_MS = 60_000;
 const RATE_LIMITS: Record<string, number> = {
   // Odpytywanie wyniku co 4–10 s przez do 35 min: osobny koszyk, bez licznika trwałego.
@@ -215,13 +192,11 @@ function getCorsHeaders(origin: string | null): Record<string, string> {
   const allowed = origin && ALLOWED_ORIGINS.includes(origin) ? origin : ALLOWED_ORIGINS[0];
   return {
     "Access-Control-Allow-Origin": allowed,
-    // Każda metoda użyta w trasach poniżej musi tu być, inaczej preflight przeglądarki
-    // blokuje żądanie (PATCH /users/me/profil nie działał do 07.10.2026).
+    // Każda metoda tras musi tu być, inaczej preflight blokuje żądanie.
     "Access-Control-Allow-Methods": "GET, POST, PATCH, OPTIONS",
     "Access-Control-Allow-Headers": "Content-Type, Authorization, X-Worker-Secret",
     "Access-Control-Allow-Credentials": "true",
     "Vary": "Origin",
-    // API subdomain nigdy nie powinna być indeksowana — to backend, nie content
     "X-Robots-Tag": "noindex, nofollow, noarchive",
   };
 }
@@ -240,9 +215,7 @@ const obsluga = {
     const url = new URL(request.url);
     const path = url.pathname;
 
-    // SEC-01: zmiana stanu z przeglądarki tylko z dozwolonego pochodzenia (albo z samego Workera: formularz
-    // potwierdzenia logowania). Ciasteczko sesji jest same-site dla każdej subdomeny, a odmowa CORS nie cofa
-    // skutku zapisu — obca subdomena mogła usunąć konto prostym POST. Żądania serwerowe nie mają Origin.
+    // Zmiana stanu z przeglądarki tylko z dozwolonego pochodzenia albo z formularza Workera (odmowa CORS nie cofa zapisu).
     const zSerweraWitryny = await sekretZgodny(request, env.WORKER_SECRET);
     if (!["GET", "HEAD"].includes(request.method) && !zSerweraWitryny) {
       const witryna = request.headers.get("Sec-Fetch-Site");
@@ -590,15 +563,12 @@ const obsluga = {
     // Przepisz odpowiedź z CORS headers
     const headers = new Headers(response.headers);
     Object.entries(cors).forEach(([k, v]) => headers.set(k, v));
-    // BEZ-10: odpowiedzi API (JSON) nie wczytują żadnych zasobów, więc CSP jest zamknięta; strony HTML
-    // (wypis z przypomnień, potwierdzenie logowania) potrzebują stylu w atrybucie i formularza do samego Workera.
-    // HSTS nadaje strefa Cloudflare.
+    // CSP zamknięta dla JSON; strony HTML Workera potrzebują stylu w atrybucie i formularza do Workera.
     const html = (headers.get("Content-Type") || "").startsWith("text/html");
     headers.set("Content-Security-Policy", html
       ? "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
       : "default-src 'none'; frame-ancestors 'none'");
-    // Odpowiedzi z danymi konta, spraw i zamówień nie mogą trafić do pamięci pośredników ani przeglądarki;
-    // trasa, która może być składowana (robots.txt, oferta), ustawia Cache-Control sama.
+    // Dane konta i spraw bez pamięci podręcznej; trasy składowane ustawiają Cache-Control same.
     if (!headers.has("Cache-Control")) headers.set("Cache-Control", "private, no-store");
     headers.set("Referrer-Policy", "no-referrer");
     headers.set("X-Frame-Options", "DENY");
@@ -607,12 +577,7 @@ const obsluga = {
     return new Response(response.body, { status: response.status, headers });
   },
 
-  /**
-   * Cron triggers (wrangler.toml, stale CRON_* wyzej):
-   *  - co 15 minut: straznik spraw, przypomnienia, czyszczenie limitow zadan;
-   *  - dobowy 02:30 UTC: retencja tresci spraw (lib/retencja.ts, RETENCJA_TRYB);
-   *  - tygodniowy (niedziela 03:00 UTC): baza RAG oraz odsylacze, dziennik poczty, dziennik zdarzen i LexArena.
-   */
+  // Zegary (lib/harmonogram.ts): co 15 min straznik i przypomnienia, dobowy retencja, tygodniowy baza RAG i sprzatanie.
   async scheduled(controller: ScheduledController, env: Env, ctx: ExecutionContext) {
     env.ctx = ctx;
 
@@ -627,10 +592,7 @@ const obsluga = {
       return;
     }
 
-    // Straznik: sprawy, ktore utknely w 'analyzing' — oddzwonienie nie doszlo.
-    // Prog musi byc WYZSZY niz limit silnika CLI (SILNIK_LIMIT_CZASU=1800 s), inaczej
-    // dlugi bieg Pro z pismem dostawalby rownolegle slabszy wynik z API, a wynik
-    // z silnika bylby odrzucony jako spozniony. 35 minut = limit silnika + oddzwonienie.
+    // Straznik spraw w 'analyzing': prog 35 min musi przekraczac limit silnika CLI (1800 s) z oddzwonieniem.
     if (controller.cron !== CRON_TYGODNIOWY) {
       try { await przypomnijKonsultacje(env); } catch (err) { await bladDziennika(env, "cron_konsultacje", err); }
       try { await przypomnijObsluge(env); } catch (err) { await bladDziennika(env, "cron_obsluga_zamowien", err); }

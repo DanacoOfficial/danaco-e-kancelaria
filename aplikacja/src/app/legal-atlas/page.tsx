@@ -199,7 +199,7 @@ export default function LegalAtlasPage() {
                 },
               ].map((m) => {
                 const TrendIcon = m.trendDir === "up" ? TrendingUp : m.trendDir === "down" ? TrendingDown : Minus;
-                const trendColor = m.trendDir === "up" ? "text-red-600" : m.trendDir === "down" ? "text-green-600" : "text-[var(--color-text-muted)]";
+                const trendColor = m.trendDir === "up" ? "text-red-700" : m.trendDir === "down" ? "text-green-700" : "text-[var(--color-text-muted)]";
                 return (
                   <div
                     key={m.label}
@@ -232,7 +232,7 @@ export default function LegalAtlasPage() {
             <div className="mb-10">
               <div className="flex items-center gap-3 mb-3">
                 <JusticeIcon size={20} className="text-[var(--color-brand-gold)]" />
-                <span className="text-sm font-semibold uppercase tracking-[0.1em] text-[var(--color-brand-gold)]">
+                <span className="text-sm font-semibold uppercase tracking-[0.1em] text-[var(--color-brand-gold-ink)]">
                   Nakazy zapłaty per województwo
                 </span>
               </div>
@@ -251,7 +251,7 @@ export default function LegalAtlasPage() {
                 {sortedVoivodeships.map((v) => {
                   const pct = (v.nakazyZaplaty / maxNakazy) * 100;
                   const TrendIcon = v.trend === "up" ? TrendingUp : v.trend === "down" ? TrendingDown : Minus;
-                  const trendColor = v.trend === "up" ? "text-red-600" : v.trend === "down" ? "text-green-600" : "text-[var(--color-text-muted)]";
+                  const trendColor = v.trend === "up" ? "text-red-700" : v.trend === "down" ? "text-green-700" : "text-[var(--color-text-muted)]";
                   const isAboveAvg = v.nakazyZaplaty > avgNakazy;
                   return (
                     <div key={v.code} className="grid grid-cols-[96px_minmax(0,1fr)_64px_52px] sm:grid-cols-[160px_minmax(0,1fr)_90px_70px] gap-2 sm:gap-3 items-center">
@@ -317,12 +317,12 @@ export default function LegalAtlasPage() {
               <div>
                 <div className="flex items-center gap-3 mb-3">
                   <StampIcon size={20} className="text-[var(--color-brand-gold)]" />
-                  <span className="text-sm font-semibold uppercase tracking-[0.1em] text-[var(--color-brand-gold)]">
+                  <span className="text-sm font-semibold uppercase tracking-[0.1em] text-[var(--color-brand-gold-ink)]">
                     Sądy rejonowe
                   </span>
                 </div>
                 <h2 className="text-3xl md:text-4xl font-bold font-display mb-4">
-                  Gdzie konsumenci <span className="text-[var(--color-brand-gold)]">przegrywają</span> najczęściej
+                  Gdzie konsumenci <span className="text-[var(--color-brand-gold-ink)]">przegrywają</span> najczęściej
                 </h2>
                 <p className="text-sm text-[var(--color-text-secondary)] leading-relaxed mb-5">
                   Wskaźnik przegranej konsumenta = % spraw windykacyjnych w których sąd zasądził
@@ -350,7 +350,7 @@ export default function LegalAtlasPage() {
                 </div>
                 <div className="divide-y divide-[var(--color-border-subtle)]">
                   {sortedCourts.map((c, i) => {
-                    const riskColor = c.consumerLossRate >= 65 ? "text-red-600 bg-red-50" : c.consumerLossRate >= 55 ? "text-[var(--color-brand-gold)] bg-[var(--color-brand-gold)]/10" : "text-green-700 bg-green-50";
+                    const riskColor = c.consumerLossRate >= 65 ? "text-red-700 bg-red-50" : c.consumerLossRate >= 55 ? "text-[var(--color-brand-gold-darker)] bg-[var(--color-brand-gold)]/10" : "text-green-700 bg-green-50";
                     return (
                       <div key={c.name} className="px-6 py-4 grid grid-cols-[1fr_100px_90px_100px] gap-3 items-center text-sm">
                         <div>
@@ -385,7 +385,7 @@ export default function LegalAtlasPage() {
             <div className="mb-10">
               <div className="flex items-center gap-3 mb-3">
                 <ParagraphIcon size={20} className="text-[var(--color-brand-gold)]" />
-                <span className="text-sm font-semibold uppercase tracking-[0.1em] text-[var(--color-brand-gold)]">
+                <span className="text-sm font-semibold uppercase tracking-[0.1em] text-[var(--color-brand-gold-ink)]">
                   Trendy kwartalne
                 </span>
               </div>
@@ -400,7 +400,7 @@ export default function LegalAtlasPage() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               {legalTrends.map((t) => {
                 const TrendIcon = t.direction === "up" ? TrendingUp : t.direction === "down" ? TrendingDown : Minus;
-                const dirColor = t.direction === "up" ? "text-red-600" : t.direction === "down" ? "text-green-700" : "text-[var(--color-text-muted)]";
+                const dirColor = t.direction === "up" ? "text-red-700" : t.direction === "down" ? "text-green-700" : "text-[var(--color-text-muted)]";
                 const bgDirColor = t.direction === "up" ? "bg-red-50" : t.direction === "down" ? "bg-green-50" : "bg-[var(--color-bg-surface-2)]";
                 return (
                   <article
@@ -408,10 +408,7 @@ export default function LegalAtlasPage() {
                     className="group relative p-6 rounded-2xl bg-[var(--color-bg-surface)] border border-[var(--color-border-subtle)] transition-all duration-500 hover:shadow-xl hover:-translate-y-1 hover:border-[var(--color-brand-gold)]/40 overflow-hidden"
                   >
                     <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none bg-gradient-to-br from-[var(--color-brand-gold)]/5 via-transparent to-transparent" />
-                    <div className="absolute top-4 right-5 text-[10px] font-bold opacity-30 select-none pointer-events-none">
-                      <span className="text-[var(--color-brand-primary)]">e-kancelaria</span>
-                      <span className="text-[var(--color-brand-gold)]">.app</span>
-                    </div>
+                    <div aria-hidden="true" className="znak-marki absolute top-4 right-5 text-[10px] font-bold opacity-30 select-none pointer-events-none" />
                     <div className="relative flex items-start justify-between gap-4 mb-3">
                       <div className="flex-1 pr-16">
                         <p className="text-[10px] font-bold uppercase tracking-wider text-[var(--color-brand-primary)] mb-1">

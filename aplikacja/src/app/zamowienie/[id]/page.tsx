@@ -115,7 +115,7 @@ function Zamowienie() {
               </p>
               <button type="button" onClick={wrocDoPlatnosci} disabled={przekierowanie}
                 className="mt-4 px-5 py-2.5 rounded-[var(--radius-button)] bg-[var(--color-brand-primary)] text-white text-sm font-semibold disabled:opacity-60">
-                {przekierowanie ? <Loader2 size={14} className="inline animate-spin" /> : "Wróć do płatności"}
+                {przekierowanie ? <><Loader2 size={14} className="inline animate-spin" aria-hidden="true" /><span className="sr-only">Przekierowuję do płatności…</span></> : "Wróć do płatności"}
               </button>
             </div>
           )}

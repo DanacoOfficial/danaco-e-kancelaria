@@ -407,7 +407,7 @@ export default function SprawaSpadkowaPolskoNiemieckaPage() {
                 z EPS.
               </p>
 
-              <div className="overflow-x-auto my-6">
+              <div className="overflow-x-auto my-6" tabIndex={0} role="region" aria-label="Tabela porównawcza (przewijana w poziomie)">
                 <table className="w-full text-sm border-collapse">
                   <thead>
                     <tr style={{ background: "var(--color-bg-card)" }}>
@@ -678,7 +678,7 @@ export default function SprawaSpadkowaPolskoNiemieckaPage() {
                     className="inline-flex items-center gap-2 px-6 py-3 rounded-[var(--radius-button)] font-semibold transition"
                     style={{
                       background: "var(--color-brand-secondary)",
-                      color: "var(--color-brand-primary)",
+                      color: "var(--color-text-primary)",
                     }}
                   >
                     Rozpocznij analizę

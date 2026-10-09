@@ -518,12 +518,12 @@ export default function WynikPage() {
           ) : !showResults ? (
             // Bez aria-atomic na całym bloku: licznik sekund w środku powodował odczyt co sekundę.
             <div className="max-w-md mx-auto py-16" aria-busy={status !== "completed"}>
-              <h1
-                role="status"
-                className="text-2xl font-bold mb-8 text-center font-display"
-              >
-                Analizujemy Twoją sprawę...
-              </h1>
+              {/* role="status" na samym h1 odbierał mu rolę nagłówka (axe: strona bez h1). */}
+              <div role="status">
+                <h1 className="text-2xl font-bold mb-8 text-center font-display">
+                  Analizujemy Twoją sprawę...
+                </h1>
+              </div>
               <DiagnosticProgress
                 onComplete={handleProgressComplete}
                 isCompleted={status === "completed"}

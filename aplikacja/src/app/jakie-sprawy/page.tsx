@@ -104,7 +104,7 @@ const packages = [
     name: "Analiza + Pismo",
     price: "399 zł",
     badge: "Najpopularniejszy",
-    badgeBg: "bg-[var(--color-brand-gold)]/15 text-amber-700",
+    badgeBg: "bg-[var(--color-brand-gold)]/15 text-[var(--color-brand-gold-darker)]",
     tagline: "Gotowe do złożenia w sądzie",
     cases: [
       "Nakaz zapłaty (sprzeciw)",
@@ -138,7 +138,7 @@ const packages = [
     name: "Pakiet Sprawy",
     price: "549 zł",
     badge: "Kompletny",
-    badgeBg: "bg-[var(--color-brand-gold)]/20 text-[var(--color-brand-gold-dark)]",
+    badgeBg: "bg-[var(--color-brand-gold)]/20 text-[var(--color-brand-gold-darker)]",
     tagline: "Analiza · Strategia · Pismo · Mapa",
     cases: [
       "Skomplikowane sprawy korporacyjne",
@@ -423,10 +423,7 @@ export default function JakieSpragyPage() {
                   <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none bg-gradient-to-br from-[var(--color-brand-gold)]/5 via-transparent to-transparent" />
 
                   {/* Logo w rogu — spójnie z resztą marki */}
-                  <div className="absolute top-4 right-5 text-[10px] font-bold opacity-30 select-none z-10">
-                    <span className="text-[var(--color-brand-primary)]">e-kancelaria</span>
-                    <span className="text-[var(--color-brand-gold)]">.app</span>
-                  </div>
+                  <div aria-hidden="true" className="znak-marki absolute top-4 right-5 text-[10px] font-bold opacity-30 select-none z-10" />
 
                   {pkg.highlight && (
                     <div
@@ -490,13 +487,10 @@ export default function JakieSpragyPage() {
             <div className="mt-8 max-w-6xl mx-auto">
               <div className="relative p-7 rounded-2xl border-2 border-[var(--color-brand-gold)] bg-[var(--color-bg-surface)] overflow-hidden shadow-lg">
                 {/* Logo w rogu */}
-                <div className="absolute top-4 right-5 text-[10px] font-bold opacity-30 select-none">
-                  <span className="text-[var(--color-brand-primary)]">e-kancelaria</span>
-                  <span className="text-[var(--color-brand-gold)]">.app</span>
-                </div>
+                <div aria-hidden="true" className="znak-marki absolute top-4 right-5 text-[10px] font-bold opacity-30 select-none" />
                 <div className="flex flex-col md:flex-row items-start md:items-center gap-6">
                   <div className="flex-1">
-                    <span className="inline-block text-[10px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-full bg-[var(--color-brand-gold)]/20 text-[var(--color-brand-gold-dark)] mb-3">
+                    <span className="inline-block text-[10px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-full bg-[var(--color-brand-gold)]/20 text-[var(--color-brand-gold-darker)] mb-3">
                       ⭐ Premium
                     </span>
                     <h3 className="text-2xl font-bold font-display mb-1">

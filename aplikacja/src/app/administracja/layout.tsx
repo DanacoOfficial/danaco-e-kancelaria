@@ -18,14 +18,8 @@ const ZAKLADKI = [
   { href: "/administracja/platnosci", etykieta: "Płatności" },
 ];
 
-/**
- * Sekcja administracji. Osobne wejscie, a nie podstrona panelu klienta:
- * raportow bedzie wiecej niz jeden, a widok klienta nie ma z nimi nic wspolnego.
- *
- * Dostep: ta sama sesja co dla klienta (ciasteczko podpisane przez Workera)
- * plus wykaz adresow w ADMIN_EMAILE. Nie ma osobnego hasla — drugi mechanizm
- * logowania byłby dodatkowa powierzchnia ataku, a nie zabezpieczeniem.
- */
+// Sekcja administracji poza panelem klienta. Dostęp: sesja klienta (ciasteczko Workera) i adres z ADMIN_EMAILE;
+// bez osobnego hasła, bo drugi mechanizm logowania byłby dodatkową powierzchnią ataku.
 export default async function UkladAdministracji({ children }: { children: ReactNode }) {
   const admin = await adresAdministratora();
   if (!admin) redirect(adresStrefy("/panel"));
@@ -58,7 +52,7 @@ export default async function UkladAdministracji({ children }: { children: React
           </nav>
         </div>
       </header>
-      <main className="mx-auto max-w-[var(--container-wide)] px-6 py-8">{children}</main>
+      <main id="main-content" className="mx-auto max-w-[var(--container-wide)] px-6 py-8">{children}</main>
     </div>
   );
 }

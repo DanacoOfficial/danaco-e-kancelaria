@@ -112,7 +112,7 @@ export default function RejestracjaPage() {
                   Konto powstaje po jego kliknięciu — dopiero wtedy jest aktywne.
                 </p>
                 <p className="text-xs text-[var(--color-text-muted)] mb-6">
-                  Odsyłacz jest ważny 30 minut i można go użyć tylko raz.
+                  Odsyłacz jest ważny 24 godziny i można go użyć tylko raz.
                 </p>
                 <button
                   type="button"
@@ -247,7 +247,7 @@ export default function RejestracjaPage() {
 
           <p className="text-xs text-[var(--color-text-muted)] text-center mt-6">
             Konto jest bezpłatne i nie zobowiązuje do zamówienia analizy. Zakładamy je bez hasła —
-            odsyłacz wygasa po 30 minutach i można go użyć tylko raz.
+            odsyłacz wygasa po 24 godzinach i można go użyć tylko raz.
           </p>
         </div>
       </main>

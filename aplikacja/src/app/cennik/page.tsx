@@ -372,7 +372,7 @@ function PackageCard({ pkg }: { pkg: Package }) {
     free: "border-2 border-[var(--color-brand-gold)] text-[var(--color-brand-gold)] hover:bg-[var(--color-brand-gold)] hover:text-white",
     secondary: "bg-[var(--color-bg-surface-2)] border border-[var(--color-border-default)] text-[var(--color-text-primary)] hover:bg-[var(--color-brand-primary)] hover:text-white hover:border-[var(--color-brand-primary)]",
     primary: "bg-[var(--color-brand-primary)] text-white hover:bg-[var(--color-brand-primary-hover)] shadow-md",
-    gold: "bg-[var(--color-brand-gold-dark)] text-white hover:bg-[var(--color-brand-gold-hover)] shadow-lg",
+    gold: "bg-[var(--color-brand-gold-dark)] text-white hover:bg-[var(--color-brand-gold-darker)] shadow-lg",
   }[pkg.ctaVariant];
 
   /* ── Per-tier accent colour ── */
@@ -748,7 +748,7 @@ function ComparisonTable() {
                     href={`/zgloszenie?pakiet=${pkg.id}`}
                     className={`inline-block px-4 py-2.5 rounded-lg text-sm font-bold transition-colors ${
                       pkg.isPopular
-                        ? "bg-[var(--color-brand-gold-dark)] text-white hover:bg-[var(--color-brand-gold-hover)]"
+                        ? "bg-[var(--color-brand-gold-dark)] text-white hover:bg-[var(--color-brand-gold-darker)]"
                         : pkg.accent
                         ? "bg-[var(--color-brand-gold-darker)] text-white hover:bg-[var(--color-brand-gold-dark)]"
                         : "bg-white/10 border border-white/20 text-[var(--color-text-light-muted)] hover:border-[var(--color-brand-gold)]/50 hover:text-[var(--color-brand-gold)]"
@@ -872,7 +872,7 @@ export default function CennikPage() {
               <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
                 <Link
                   href="/zgloszenie"
-                  className="inline-flex items-center gap-2 px-8 py-4 rounded-[var(--radius-button)] bg-[var(--color-brand-gold-dark)] text-white font-bold text-base hover:bg-[var(--color-brand-gold-hover)] transition-colors shadow-lg"
+                  className="inline-flex items-center gap-2 px-8 py-4 rounded-[var(--radius-button)] bg-[var(--color-brand-gold-dark)] text-white font-bold text-base hover:bg-[var(--color-brand-gold-darker)] transition-colors shadow-lg"
                 >
                   Rozpocznij analizę
                   <ArrowRight size={18} />
@@ -1577,7 +1577,7 @@ export default function CennikPage() {
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-10">
               <Link
                 href="/przyklad-analizy"
-                className="inline-flex items-center gap-2 px-10 py-4 rounded-[var(--radius-button)] bg-[var(--color-brand-gold-dark)] text-white text-lg font-bold hover:bg-[var(--color-brand-gold-hover)] transition-colors shadow-lg"
+                className="inline-flex items-center gap-2 px-10 py-4 rounded-[var(--radius-button)] bg-[var(--color-brand-gold-dark)] text-white text-lg font-bold hover:bg-[var(--color-brand-gold-darker)] transition-colors shadow-lg"
               >
                 Zobacz przykład analizy
                 <ArrowRight size={20} />

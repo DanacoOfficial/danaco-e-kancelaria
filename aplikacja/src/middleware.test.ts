@@ -26,7 +26,8 @@ describe("trasy strefy klienta", () => {
 
 describe("rozdział hostów (decyzjaHosta)", () => {
   it("strona główna subdomeny: z sesją panel, bez sesji logowanie", () => {
-    expect(decyzjaHosta("login.e-kancelaria.app", "/", "", true)).toEqual({ typ: "przepisz", sciezka: "/panel" });
+    // Przekierowanie, nie przepisanie: przepisanie za Caddy dawało 500 (https://login.e-kancelaria.app/ z sesją, 09.10.2026).
+    expect(decyzjaHosta("login.e-kancelaria.app", "/", "", true)).toEqual({ typ: "przekieruj", adres: `${STREFA}/panel`, status: 307 });
     expect(decyzjaHosta("login.e-kancelaria.app", "/", "", false)).toEqual({ typ: "przekieruj", adres: `${STREFA}/zaloguj`, status: 307 });
   });
 
@@ -59,9 +60,11 @@ describe("middleware: przekierowania i rewrite", () => {
     expect(odp.headers.get("location")).toBe(`${STREFA}/rejestracja?typ=kancelaria`);
   });
 
-  it("subdomena / z ciasteczkiem sesji przepisuje na /panel i nie jest indeksowana", () => {
+  it("subdomena / z ciasteczkiem sesji przekierowuje na /panel (bez przepisania, które za Caddy dawało 500) i nie jest indeksowana", () => {
     const odp = middleware(zadanie(`${STREFA}/`, { naglowki: { cookie: "ek_session=abc" } }));
-    expect(odp.headers.get("x-middleware-rewrite")).toContain("/panel");
+    expect(odp.headers.get("x-middleware-rewrite")).toBeNull();
+    expect(odp.status).toBe(307);
+    expect(odp.headers.get("location")).toBe(`${STREFA}/panel`);
     expect(odp.headers.get("x-robots-tag")).toContain("noindex");
   });
 
@@ -72,6 +75,19 @@ describe("middleware: przekierowania i rewrite", () => {
     const cennik = middleware(zadanie(`${STREFA}/cennik`));
     expect(cennik.status).toBe(308);
     expect(cennik.headers.get("location")).toBe("https://e-kancelaria.app/cennik");
+  });
+
+  it("pobranie RSC strony serwisu z subdomeny dostaje 204 zamiast przekierowania na apex (CSP blokowało je w konsoli)", () => {
+    const fetchStrony = { "sec-fetch-dest": "empty", "sec-fetch-mode": "cors" };
+    const rsc = middleware(zadanie(`${STREFA}/cennik`, { naglowki: fetchStrony }));
+    expect(rsc.status).toBe(204);
+    expect(rsc.headers.get("location")).toBeNull();
+    // To samo pobranie w obrębie hosta (/ → /panel) zostaje przekierowaniem.
+    const panel = middleware(zadanie(`${STREFA}/`, { naglowki: { ...fetchStrony, cookie: "ek_session=abc" } }));
+    expect(panel.status).toBe(307);
+    // Zwykła nawigacja dokumentu nadal dostaje 308 na apex.
+    expect(middleware(zadanie(`${STREFA}/cennik`, { naglowki: { "sec-fetch-dest": "document", "sec-fetch-mode": "navigate" } })).status).toBe(308);
+    expect(middleware(zadanie(`${STREFA}/cennik`)).status).toBe(308);
   });
 
   it("strona strefy na subdomenie przechodzi dalej z nagłówkiem noindex", () => {

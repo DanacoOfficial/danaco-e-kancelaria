@@ -49,7 +49,7 @@ export default function PlanKontaKarta({ stan }: { stan: StanKonta }) {
           <Sparkles size={14} aria-hidden="true" /> Wyszukiwarka AI bazy LEX
         </h2>
         <p className="text-lg font-bold font-display">
-          {lexAi.limitTygodniowy > 0 ? `${pozostalo} z ${lexAi.limitTygodniowy} w tym tygodniu` : "Bez limitu w planie"}
+          {lexAi.limitTygodniowy > 0 ? `${pozostalo} z ${lexAi.limitTygodniowy} w tym tygodniu` : "Brak zapytań w planie"}
         </p>
         <p className="text-xs text-[var(--color-text-muted)] mt-1">
           Kredyty AI: {lexAi.kredyty}{lexAi.zapytaniaJednorazowe > 0 ? ` · zapytania jednorazowe: ${lexAi.zapytaniaJednorazowe}` : ""}

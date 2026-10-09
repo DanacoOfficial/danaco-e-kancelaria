@@ -23,10 +23,20 @@ export function czyZgodaAnalityczna(ciastka: string = typeof document === "undef
   return /(?:^|;\s*)cookie_consent=(all|analytics)(?:;|$)/.test(ciastka);
 }
 
+// Zgoda wspólna z login.e-kancelaria.app (bez Domain baner wracał przy logowaniu).
+export function atrybutDomenyZgody(host: string = typeof location === "undefined" ? "" : location.hostname): string {
+  return host === "e-kancelaria.app" || host.endsWith(".e-kancelaria.app") ? "; domain=.e-kancelaria.app" : "";
+}
+
+export function zapisZgody(wartosc: string, host?: string): string {
+  return `${CIASTKO_ZGODY}=${wartosc}; path=/; max-age=31536000; SameSite=Lax${atrybutDomenyZgody(host)}`;
+}
+
 // Wycofanie zgody (art. 7 ust. 3 RODO) ze stopki: usuwa wybór, zawiadamia analitykę i otwiera pasek.
 export function otworzUstawieniaCookies(): void {
   try {
     document.cookie = `${CIASTKO_ZGODY}=; path=/; max-age=0; SameSite=Lax`;
+    document.cookie = `${CIASTKO_ZGODY}=; path=/; max-age=0; SameSite=Lax${atrybutDomenyZgody()}`;
     document.documentElement.removeAttribute("data-zgoda");
     window.dispatchEvent(new CustomEvent(ZDARZENIE_ZGODY, { detail: { value: "none" } }));
     window.dispatchEvent(new CustomEvent(ZDARZENIE_USTAWIEN_ZGODY));

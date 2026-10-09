@@ -34,7 +34,7 @@ Tak, i to jest jeden z najczęstszych scenariuszy. Analiza e-Kancelarii daje Ci 
 
 ### Co jeśli termin mija jutro?
 
-Złóż zlecenie natychmiast. Analiza trwa zwykle do 30 minut od zaksięgowania płatności — jest spora szansa, że zdążysz. W analizie wyraźnie oznaczymy termin i priorytet działania. Gdy termin upływa w ciągu kilku dni, skontaktuj się równolegle z adwokatem lub radcą prawnym. Pamiętaj: niektóre terminy procesowe są nieprzekraczalne — po ich upływie tracisz prawo do działania.
+Złóż zlecenie natychmiast. Analiza trwa do 15 minut od zaksięgowania płatności — jest spora szansa, że zdążysz. W analizie wyraźnie oznaczymy termin i priorytet działania. Gdy termin upływa w ciągu kilku dni, skontaktuj się równolegle z adwokatem lub radcą prawnym. Pamiętaj: niektóre terminy procesowe są nieprzekraczalne — po ich upływie tracisz prawo do działania.
 
 ### Czy analizujecie sprawy zagraniczne?
 

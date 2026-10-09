@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 import BreadcrumbJsonLd from "@/components/seo/BreadcrumbJsonLd";
 import { PLAKIETKA_PAKIETU_Z_PISMEM } from "@/data/plans";
-import { KROTKO_CZAS_ANALIZY, POCZATEK_LICZENIA } from "@/data/czas-realizacji";
+import { CZAS_ANALIZY, KROTKO_CZAS_ANALIZY, POCZATEK_LICZENIA } from "@/data/czas-realizacji";
 
 /* ─── METADATA ──────────────────────────────────────────────────────────── */
 
@@ -63,7 +63,7 @@ const steps = [
     num: "03",
     title: "Otrzymaj wynik",
     desc: "Twoja sprawa trafia do analizy prawnej. Otrzymujesz szczegółowy dokument PDF: ocena szans, rekomendacje, gotowe pisma.",
-    time: "~15 min",
+    time: `do ${CZAS_ANALIZY.minuty} min`,
   },
 ];
 
@@ -239,7 +239,7 @@ export default function JakieSpragyPage() {
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-px overflow-hidden rounded-xl border border-white/10 max-w-3xl">
               {[
                 { value: "12", label: "kategorii spraw" },
-                { value: "~15 min", label: "czas analizy" },
+                { value: `do ${CZAS_ANALIZY.minuty} min`, label: "czas analizy" },
                 { value: "od 149 zł", label: "cena startowa" },
                 { value: "bez rejestracji", label: "wystarczy e-mail" },
               ].map((stat) => (

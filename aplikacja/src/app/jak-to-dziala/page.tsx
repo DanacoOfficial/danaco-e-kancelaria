@@ -27,7 +27,7 @@ import SekcjaAnimacji from "@/components/media/SekcjaAnimacji";
 import SiatkaAnimacji from "@/components/media/SiatkaAnimacji";
 import FilmMarki from "@/components/media/FilmMarki";
 import { animacje, filmy } from "@/data/media";
-import { CZAS_ANALIZY, KROTKO_CZAS_ANALIZY, OPIS_CZASU_ANALIZY, POCZATEK_LICZENIA } from "@/data/czas-realizacji";
+import { CZAS_ANALIZY, HASLO_CZASU_ANALIZY, KROTKO_CZAS_ANALIZY, OPIS_CZASU_ANALIZY, POCZATEK_LICZENIA } from "@/data/czas-realizacji";
 import { METODY_PLATNOSCI_PASEK } from "@/data/metody-platnosci";
 
 /* ─── DATA ─────────────────────────────────────────────────────────────── */
@@ -398,7 +398,7 @@ export default function HowItWorksPage() {
                     <Zap size={22} className="text-[var(--color-brand-primary)]" />
                   </div>
                   <div>
-                    <p className="font-bold text-[var(--color-text-primary)]">Zwykle {CZAS_ANALIZY.zwykle}</p>
+                    <p className="font-bold text-[var(--color-text-primary)]">{HASLO_CZASU_ANALIZY}</p>
                     <p className="text-sm text-[var(--color-text-secondary)]">{POCZATEK_LICZENIA}</p>
                   </div>
                 </div>

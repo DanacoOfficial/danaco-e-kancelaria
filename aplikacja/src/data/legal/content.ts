@@ -203,7 +203,7 @@ Cztery elementy. Po pierwsze: analiza prawna Twojej sprawy — co się dzieje, j
 
 ### Jak szybko dostanę wynik?
 
-Zwykle do 30 minut od zaksięgowania płatności. Przy kolejce zleceń albo ponowieniu biegu analiza trwa dłużej — system ponawia ją sam, a gdy się nie powiedzie, dostajesz wiadomość z wyborem ponownej analizy albo pełnego zwrotu. Możesz zamknąć stronę zaraz po płatności — wynik dotrze na email automatycznie.
+Wynik do 15 minut od zaksięgowania płatności. Przy kolejce zleceń albo ponowieniu biegu analiza trwa dłużej — system ponawia ją sam, a gdy się nie powiedzie, dostajesz wiadomość z wyborem ponownej analizy albo pełnego zwrotu. Możesz zamknąć stronę zaraz po płatności — wynik dotrze na email automatycznie.
 
 ### W jakim formacie dostanę wynik?
 
@@ -364,7 +364,7 @@ Analiza działa na sprawach cywilnych, karnych, administracyjnych, gospodarczych
 
 ### Jak szybko działa diagnostyka?
 
-Analiza pełnej sprawy trwa zwykle do 30 minut od jej zlecenia, zależnie od objętości akt. Wynik pojawia się w panelu po zakończeniu analizy, a wiadomość e-mail informuje o jego gotowości.
+Analiza pełnej sprawy trwa do 15 minut od jej zlecenia, zależnie od objętości akt. Wynik pojawia się w panelu po zakończeniu analizy, a wiadomość e-mail informuje o jego gotowości.
 
 ### Czy mogę uruchomić diagnostykę ponownie?
 
@@ -659,7 +659,7 @@ Tak, i to jest jeden z najczęstszych scenariuszy. Analiza e-Kancelarii daje Ci 
 
 ### Co jeśli termin mija jutro?
 
-Złóż zlecenie natychmiast. Analiza trwa zwykle do 30 minut od zaksięgowania płatności — jest spora szansa, że zdążysz. W analizie wyraźnie oznaczymy termin i priorytet działania. Gdy termin upływa w ciągu kilku dni, skontaktuj się równolegle z adwokatem lub radcą prawnym. Pamiętaj: niektóre terminy procesowe są nieprzekraczalne — po ich upływie tracisz prawo do działania.
+Złóż zlecenie natychmiast. Analiza trwa do 15 minut od zaksięgowania płatności — jest spora szansa, że zdążysz. W analizie wyraźnie oznaczymy termin i priorytet działania. Gdy termin upływa w ciągu kilku dni, skontaktuj się równolegle z adwokatem lub radcą prawnym. Pamiętaj: niektóre terminy procesowe są nieprzekraczalne — po ich upływie tracisz prawo do działania.
 
 ### Czy analizujecie sprawy zagraniczne?
 
@@ -745,7 +745,7 @@ e-Kancelaria to usługa jednorazowej analizy prawnej online. Opisujesz swój pro
 
 ### Czym e-Kancelaria różni się od wizyty u prawnika?
 
-Tradycyjna porada prawna w kancelarii zwykle kosztuje kilkaset złotych za samą rozmowę. e-Kancelaria daje Ci pełną analizę sytuacji od 149 zł, a pakiety z projektem pisma procesowego są dostępne od 399 zł. Wynik dostajesz na email zwykle do 30 minut od zaksięgowania płatności, nie za dwa tygodnie.
+Tradycyjna porada prawna w kancelarii zwykle kosztuje kilkaset złotych za samą rozmowę. e-Kancelaria daje Ci pełną analizę sytuacji od 149 zł, a pakiety z projektem pisma procesowego są dostępne od 399 zł. Wynik dostajesz na email do 15 minut od zaksięgowania płatności, nie za dwa tygodnie.
 
 ### Czym e-Kancelaria różni się od darmowych porad w internecie?
 
@@ -769,7 +769,7 @@ Nie. Przed zakupem nie ma rejestracji ani ustawiania hasła. Opisujesz sprawę, 
 
 ### Jak wygląda cały proces krok po kroku?
 
-Trzy kroki. Krok 1: opisujesz swoją sprawę własnymi słowami i opcjonalnie dodajesz dokumenty (pismo z sądu, umowę, wezwanie). Krok 2: podajesz email, widzisz cenę i płacisz jednorazowo. Krok 3: na Twój email trafia odsyłacz do analizy prawnej, strategii działania i — w pakietach z pismem — projektu pisma — zwykle do 30 minut od zaksięgowania płatności.
+Trzy kroki. Krok 1: opisujesz swoją sprawę własnymi słowami i opcjonalnie dodajesz dokumenty (pismo z sądu, umowę, wezwanie). Krok 2: podajesz email, widzisz cenę i płacisz jednorazowo. Krok 3: na Twój email trafia odsyłacz do analizy prawnej, strategii działania i — w pakietach z pismem — projektu pisma — do 15 minut od zaksięgowania płatności.
 
 ### Czy muszę znać terminy prawne żeby opisać sprawę?
 
@@ -793,7 +793,7 @@ Tak. Każde zlecenie jest osobne. Jeśli masz inną sprawę albo potrzebujesz an
 
 ### Czy e-Kancelaria działa 24/7?
 
-Tak. Zlecenie możesz złożyć o każdej porze. Analizy realizowane są w trybie ciągłym — wynik otrzymasz zwykle do 30 minut od zaksięgowania płatności, niezależnie od pory dnia.
+Tak. Zlecenie możesz złożyć o każdej porze. Analizy realizowane są w trybie ciągłym — wynik otrzymasz do 15 minut od zaksięgowania płatności, niezależnie od pory dnia.
 `,
 
   "jak-to-dziala": `# JAK TO DZIAŁA
@@ -1167,7 +1167,7 @@ Wynikiem analizy jest kompletny dokument zawierający:
 - **Strategię działania** — plan krok po kroku, z kolejnością czynności i terminami
 - **Projekt pisma procesowego** (w pakietach obejmujących pismo) — spersonalizowany do sprawy; po sprawdzeniu, uzupełnieniu i podpisaniu można go złożyć we własnym imieniu
 
-Wynik jest dostępny w formacie PDF do pobrania oraz wysyłany na podany adres email — zwykle do 30 minut od zaksięgowania płatności.
+Wynik jest dostępny w formacie PDF do pobrania oraz wysyłany na podany adres email — do 15 minut od zaksięgowania płatności.
 
 ---
 

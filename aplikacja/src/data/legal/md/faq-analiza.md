@@ -6,7 +6,7 @@ Cztery elementy. Po pierwsze: analiza prawna Twojej sprawy — co się dzieje, j
 
 ### Jak szybko dostanę wynik?
 
-Zwykle do 30 minut od zaksięgowania płatności. Przy kolejce zleceń albo ponowieniu biegu analiza trwa dłużej — system ponawia ją sam, a gdy się nie powiedzie, dostajesz wiadomość z wyborem ponownej analizy albo pełnego zwrotu. Możesz zamknąć stronę zaraz po płatności — wynik dotrze na email automatycznie.
+Wynik do 15 minut od zaksięgowania płatności. Przy kolejce zleceń albo ponowieniu biegu analiza trwa dłużej — system ponawia ją sam, a gdy się nie powiedzie, dostajesz wiadomość z wyborem ponownej analizy albo pełnego zwrotu. Możesz zamknąć stronę zaraz po płatności — wynik dotrze na email automatycznie.
 
 ### W jakim formacie dostanę wynik?
 

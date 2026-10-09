@@ -31,7 +31,7 @@ Wynikiem analizy jest kompletny dokument zawierający:
 - **Strategię działania** — plan krok po kroku, z kolejnością czynności i terminami
 - **Projekt pisma procesowego** (w pakietach obejmujących pismo) — spersonalizowany do sprawy; po sprawdzeniu, uzupełnieniu i podpisaniu można go złożyć we własnym imieniu
 
-Wynik jest dostępny w formacie PDF do pobrania oraz wysyłany na podany adres email — do 15 minut od zaksięgowania płatności.
+Wynik jest dostępny w formacie PDF do pobrania oraz wysyłany na podany adres email — zwykle do 30 minut od zaksięgowania płatności.
 
 ---
 

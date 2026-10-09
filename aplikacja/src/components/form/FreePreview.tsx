@@ -4,6 +4,7 @@ import { useMemo } from "react";
 import { Sparkles, AlertTriangle, FileCheck2, Scale, Clock } from "lucide-react";
 import { categories, subtypes } from "@/data/categories";
 import { DEADLINES, DOCUMENT_CHECKLISTS } from "@/utils/caseDetector";
+import { KROTKO_CZAS_ANALIZY, POCZATEK_LICZENIA } from "@/data/czas-realizacji";
 
 interface FreePreviewProps {
   categoryId: string;
@@ -11,21 +12,7 @@ interface FreePreviewProps {
   answers: Record<string, string>;
 }
 
-/**
- * Free preview — pokazuje wstępną ocenę sprawy ZANIM klient zapłaci.
- *
- * Audyt 2026-05-30: brak free preview był jednym z głównych blockerów konwersji.
- * Klient nie wiedział czego się spodziewa po zapłaceniu — psychologiczne ryzyko
- * było zbyt wysokie dla pierwszej sprzedaży.
- *
- * Free preview:
- *   1. Auto-categorized typ sprawy (zaufanie do precyzji systemu)
- *   2. Krytyczny deadline (jeśli dotyczy) — pokazuje że system rozumie sprawę
- *   3. Lista dokumentów do dołączenia (czego potrzeba do analizy)
- *   4. „Co dostaniesz w pełnej analizie” — buduje wartość pakietu
- *
- * Wszystko client-side, bez API call — natychmiastowy feedback.
- */
+// Wstępna ocena przed płatnością (typ sprawy, termin, dokumenty, zakres wyniku), liczona w przeglądarce bez API.
 export default function FreePreview({ categoryId, subtypeId, answers }: FreePreviewProps) {
   const preview = useMemo(() => {
     const category = categories.find((c) => c.id === categoryId);
@@ -141,7 +128,7 @@ export default function FreePreview({ categoryId, subtypeId, answers }: FreePrev
 
       <div className="mt-4 pt-4 border-t border-[var(--color-brand-gold)]/20 flex items-center gap-2 text-xs text-[var(--color-text-muted)]">
         <Clock size={12} />
-        <span>Wynik pełnej analizy do <strong>15 minut</strong> po opłaceniu pakietu</span>
+        <span>Wynik pełnej analizy <strong>{KROTKO_CZAS_ANALIZY}</strong> {POCZATEK_LICZENIA}</span>
       </div>
     </div>
   );

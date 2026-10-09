@@ -10,6 +10,8 @@ import TagGoogle from "@/components/layout/TagGoogle";
 import { SKRYPT_ZNACZNIKA_ZGODY } from "@/lib/zgoda-cookies";
 import { ID_GOOGLE_ADS } from "@/lib/google-ads";
 import { danePowiazanMarki } from "@/lib/marka";
+import { NAJTANSZY_PAKIET } from "@/data/plans";
+import { KROTKO_CZAS_ANALIZY, POCZATEK_LICZENIA } from "@/data/czas-realizacji";
 
 const GA_ID = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID;
 const CF_ANALYTICS_TOKEN = process.env.NEXT_PUBLIC_CF_ANALYTICS_TOKEN;
@@ -56,10 +58,10 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL("https://e-kancelaria.app"),
   title: {
-    default: "Analiza prawna online w 15 minut — od 149 zł | e-kancelaria.app",
+    default: `Analiza prawna online ${KROTKO_CZAS_ANALIZY} — od ${NAJTANSZY_PAKIET.price} zł | e-kancelaria.app`,
     template: "%s | e-kancelaria.app",
   },
-  description: "Analiza prawna online w 15 minut, bez wizyty u prawnika. Sprzeciw od nakazu zapłaty, sprawa spadkowa, rozwód, windykacja. Od 149 zł, pomoc 24/7.",
+  description: `Analiza prawna online ${KROTKO_CZAS_ANALIZY} ${POCZATEK_LICZENIA}, bez wizyty u prawnika. Sprzeciw od nakazu zapłaty, sprawa spadkowa, rozwód, windykacja. Od ${NAJTANSZY_PAKIET.price} zł, pomoc 24/7.`,
   keywords: ["sprzeciw od nakazu zapłaty", "analiza prawna online", "pomoc prawna online", "analiza umowy", "pismo procesowe", "analiza dokumentu prawnego", "windykacja pomoc prawna"],
   robots: {
     index: true,

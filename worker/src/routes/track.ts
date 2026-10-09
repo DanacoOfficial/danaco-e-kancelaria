@@ -2,23 +2,15 @@ import { Env } from "../index";
 import { sekretZgodny } from "../lib/auth";
 import { ZDARZENIA_SERWERA } from "../lib/lejek";
 
-// Pierwsza strona, bez zewnetrznej analityki. Zdarzenia leja klienta zapisywane
-// do D1 — dane zostaja na infrastrukturze produktu. Tylko biala lista nazw.
-// Biala lista nazw zdarzen. Uzgodniona z kodem witryny 03.09.2026 — wczesniej
-// piec zdarzen wysylanych przez kreator i strone glowna bylo odrzucanych, bo
-// wykaz i kod powstawaly niezaleznie. Kazde nowe zdarzenie w witrynie musi
-// trafic tutaj, inaczej przepada bez sladu.
+// Lejek klienta w D1, bez zewnętrznej analityki; tylko biała lista nazw. Nowe zdarzenie witryny musi trafić tutaj.
 export const ZDARZENIA_PRZEGLADARKI: ReadonlySet<string> = new Set([
-  // wejscie i kreator zgloszenia
   "wizard_step_enter", "wizard_step_back",
   "category_selected", "subtype_selected", "plan_selected", "form_error",
-  // zakup (po zgodzie na cookies analityczne; pelny pomiar zakupu daje ZDARZENIA_SERWERA)
   "checkout_initiated", "checkout_redirect", "demo_link_sent",
-  // miejsca decyzyjne poza kreatorem
   "hero_cta_primary_clicked", "hero_cta_demo_clicked", "hero_konto_clicked",
   "szukaj_otwarte", "asystent_zapytany",
   "lp_viewed", "lp_cta_clicked",
-  // pomiar czasu na stronie (public/_o.js, tylko po zgodzie na cookies analityczne)
+  "kontakt_firmowy_start", "kontakt_firmowy_wyslany", "kontakt_firmowy_blad",
   "strona_czas",
 ]);
 

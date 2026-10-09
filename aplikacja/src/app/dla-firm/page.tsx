@@ -17,6 +17,7 @@ import {
   ArrowRight,
 } from "lucide-react";
 import BreadcrumbJsonLd from "@/components/seo/BreadcrumbJsonLd";
+import { PRZYKLAD_API } from "@/data/przyklad-api-b2b";
 
 export const metadata: Metadata = {
   title: "Dla firm",
@@ -451,23 +452,17 @@ export default function DlaFirmPage() {
                     className="ml-3 text-xs font-mono"
                     style={{ color: "var(--color-text-light-muted)" }}
                   >
-                    POST /v1/analizy → 200 OK
+                    POST /v1/analizy — żądanie i odpowiedź
                   </span>
                 </div>
                 {/* Code */}
                 <pre
                   tabIndex={0}
-                  aria-label="Przykładowa odpowiedź API"
+                  aria-label="Przykładowe żądanie i odpowiedź API"
                   className="p-6 text-sm font-mono leading-relaxed overflow-x-auto"
                   style={{ color: "rgba(243,241,235,0.85)" }}
                 >
-                  <code>{`{
-  "caseId": "3f6c2a1e-8b4d-4f0a-9c2e-5d7b1a0e4c91",
-  "accessToken": "…",
-  "status": "paid",
-  "zakres": "analiza",
-  "kredyty": 22500
-}`}</code>
+                  <code>{PRZYKLAD_API}</code>
                 </pre>
               </div>
             </div>

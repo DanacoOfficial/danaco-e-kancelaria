@@ -18,7 +18,7 @@ Analiza działa na sprawach cywilnych, karnych, administracyjnych, gospodarczych
 
 ### Jak szybko działa diagnostyka?
 
-Analiza pełnej sprawy trwa od kilku do kilkunastu minut, zależnie od objętości akt. Wynik pojawia się w panelu po zakończeniu analizy, a wiadomość e-mail informuje o jego gotowości.
+Analiza pełnej sprawy trwa zwykle do 30 minut od jej zlecenia, zależnie od objętości akt. Wynik pojawia się w panelu po zakończeniu analizy, a wiadomość e-mail informuje o jego gotowości.
 
 ### Czy mogę uruchomić diagnostykę ponownie?
 

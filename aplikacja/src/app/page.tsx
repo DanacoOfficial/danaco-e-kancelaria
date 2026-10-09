@@ -15,6 +15,7 @@ import WazneStrony from "@/components/landing/WazneStrony";
 import SekcjaAnimacji from "@/components/media/SekcjaAnimacji";
 import FilmMarki from "@/components/media/FilmMarki";
 import { animacje, filmy } from "@/data/media";
+import { KROTKO_CZAS_ANALIZY, POCZATEK_LICZENIA } from "@/data/czas-realizacji";
 
 // Below the fold — lazy loaded
 const WhatYouGet    = dynamic(() => import("@/components/landing/WhatYouGet"));
@@ -30,14 +31,14 @@ const FinalCTA      = dynamic(() => import("@/components/landing/FinalCTA"));
 export const metadata: Metadata = {
   // Strona glowna nie dostaje sufiksu z szablonu layoutu (zmierzone 04.09), wiec marka jawnie.
   // Marka na początku tytułu: strona główna była na pozycjach 65–96 dla własnej nazwy (SEO-N1).
-  title: { absolute: "e-kancelaria.app — pomoc prawna online, pismo w 15 minut" },
+  title: { absolute: `e-kancelaria.app — pomoc prawna online, pismo ${KROTKO_CZAS_ANALIZY}` },
   description:
     "Pomoc prawna online w całej Polsce: pozew, rozwód, alimenty, sprzeciw od nakazu zapłaty, analiza umów. Analiza od 149 zł, gotowe pismo procesowe od 399 zł, bez rejestracji.",
   alternates: { canonical: "https://e-kancelaria.app" },
   openGraph: {
-    title: "e-kancelaria.app — pomoc prawna online, pismo w 15 minut",
+    title: `e-kancelaria.app — pomoc prawna online, pismo ${KROTKO_CZAS_ANALIZY}`,
     description:
-      "Gotowe pismo procesowe w 15 minut. Rozwód, alimenty, nakaz zapłaty, podział majątku, analiza umów — bez wizyty u prawnika.",
+      `Gotowe pismo procesowe — ${KROTKO_CZAS_ANALIZY} ${POCZATEK_LICZENIA}. Rozwód, alimenty, nakaz zapłaty, podział majątku, analiza umów — bez wizyty u prawnika.`,
     url: "https://e-kancelaria.app",
     siteName: "e-kancelaria.app",
     locale: "pl_PL",

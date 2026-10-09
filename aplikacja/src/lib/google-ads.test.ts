@@ -21,18 +21,25 @@ class Pamiec {
   removeItem(k: string) { this.d.delete(k); }
 }
 
+const GA4 = "G-TEST123";
 let ciastka = "";
 let gtag: ReturnType<typeof vi.fn>;
 
 beforeEach(() => {
   ciastka = "cookie_consent=all";
   gtag = vi.fn();
+  vi.stubEnv("NEXT_PUBLIC_GA_MEASUREMENT_ID", GA4);
   const okno = { gtag, localStorage: new Pamiec(), sessionStorage: new Pamiec() };
   vi.stubGlobal("window", okno);
   vi.stubGlobal("document", { get cookie() { return ciastka; } });
 });
 
-const ETYKIETY = { zgloszenie: undefined, koszyk: undefined, zakup: "AbCdEf123", wynik: undefined };
+const CELE = { ga4: GA4, ads: "AW-1", etykiety: { zgloszenie: undefined, koszyk: undefined, zakup: "AbCdEf123", wynik: undefined } };
+const WSZYSTKIE = { analityczna: true, reklamowa: true };
+const ANALITYCZNA = { analityczna: true, reklamowa: false };
+
+const doGa4 = () => gtag.mock.calls.filter((c) => c[2]?.send_to === GA4);
+const doAds = () => gtag.mock.calls.filter((c) => String(c[2]?.send_to ?? "").startsWith(ID_GOOGLE_ADS));
 
 describe("identyfikator konta", () => {
   it("domyślnie to konto witryny, więc brak zmiennej środowiska nie wyłącza tagu", () => {
@@ -43,100 +50,108 @@ describe("identyfikator konta", () => {
 
 describe("wywolaniaKonwersji", () => {
   it("zakup niesie wartość, walutę, numer transakcji i pozycję, bez danych osobowych", () => {
-    const [zdarzenie] = wywolaniaKonwersji("zakup", { wartosc: 399, idTransakcji: "c1", pakiet: "pro" }, "AW-1", ETYKIETY);
-    expect(zdarzenie).toEqual(["event", "purchase", {
-      value: 399, currency: "PLN", transaction_id: "c1",
+    const [ga4] = wywolaniaKonwersji("zakup", { wartosc: 399, idTransakcji: "c1", pakiet: "pro" }, ANALITYCZNA, CELE);
+    expect(ga4).toEqual({ kanal: "ga4", wywolanie: ["event", "purchase", {
+      value: 399, currency: "PLN", transaction_id: "c1", send_to: GA4,
       items: [{ item_id: "pro", item_name: "pro", price: 399, quantity: 1 }],
-    }]);
+    }] });
   });
 
-  it("z etykietą dodaje wywołanie conversion z send_to", () => {
-    const w = wywolaniaKonwersji("zakup", { wartosc: 149, idTransakcji: "c2" }, "AW-1", ETYKIETY);
-    expect(w).toHaveLength(2);
-    expect(w[1]).toEqual(["event", "conversion", { send_to: "AW-1/AbCdEf123", value: 149, currency: "PLN", transaction_id: "c2" }]);
+  it("zgoda reklamowa dodaje zdarzenie i konwersję z etykietą do Google Ads", () => {
+    const w = wywolaniaKonwersji("zakup", { wartosc: 149, idTransakcji: "c2" }, WSZYSTKIE, CELE);
+    expect(w.map((x) => x.kanal)).toEqual(["ga4", "ads", "ads"]);
+    expect(w[2].wywolanie).toEqual(["event", "conversion", { send_to: "AW-1/AbCdEf123", value: 149, currency: "PLN", transaction_id: "c2" }]);
   });
 
-  it("bez etykiety jest tylko zdarzenie nazwane", () => {
-    expect(wywolaniaKonwersji("wynik", { idTransakcji: "c3" }, "AW-1", ETYKIETY)).toHaveLength(1);
+  it("sama zgoda analityczna: tylko GA4, bez Google Ads", () => {
+    expect(wywolaniaKonwersji("zakup", { wartosc: 149 }, ANALITYCZNA, CELE).map((x) => x.kanal)).toEqual(["ga4"]);
+  });
+
+  it("bez identyfikatora GA4 zgoda analityczna nie wysyła nic", () => {
+    expect(wywolaniaKonwersji("wynik", {}, ANALITYCZNA, { ...CELE, ga4: "" })).toEqual([]);
   });
 
   it("pomija zerową i niepoprawną wartość", () => {
-    const [z] = wywolaniaKonwersji("koszyk", { wartosc: 0 }, "AW-1", ETYKIETY);
-    expect(z[2]).toEqual({});
-    expect(wywolaniaKonwersji("koszyk", { wartosc: Number.NaN }, "AW-1", ETYKIETY)[0][2]).toEqual({});
+    const [z] = wywolaniaKonwersji("koszyk", { wartosc: 0 }, ANALITYCZNA, CELE);
+    expect(z.wywolanie[2]).toEqual({ send_to: GA4 });
+    expect(wywolaniaKonwersji("koszyk", { wartosc: Number.NaN }, ANALITYCZNA, CELE)[0].wywolanie[2]).toEqual({ send_to: GA4 });
+  });
+});
+
+describe("cztery warianty zgody (SALES-04)", () => {
+  const przebieg = () => {
+    zapamietajKoszyk("sprawa-1", "pro", 399);
+    przekazZdarzenieKreatora("category_selected", { categoryId: "rozwod" });
+    przekazZdarzenieKreatora("checkout_redirect", { planId: "pro", totalZl: 399 });
+    przekazStanSprawy("sprawa-1", "paid");
+    przekazStanSprawy("sprawa-1", "completed");
+  };
+
+  for (const wariant of ["", "cookie_consent=essential"]) {
+    it(`${wariant || "brak zgody"}: nic do Google i nic w pamięci przeglądarki`, () => {
+      ciastka = wariant;
+      przebieg();
+      expect(gtag).not.toHaveBeenCalled();
+      const okno = window as unknown as { localStorage: Pamiec; sessionStorage: Pamiec };
+      expect(okno.localStorage.getItem("ek_koszyk_ads")).toBeNull();
+      expect(okno.sessionStorage.getItem("ek_sesja_ads")).toBeNull();
+    });
+  }
+
+  it("analytics: begin_checkout i purchase do GA4 z wartością, nic do Google Ads", () => {
+    ciastka = "cookie_consent=analytics";
+    przebieg();
+    expect(doAds()).toEqual([]);
+    const nazwy = doGa4().map((c) => c[1]);
+    expect(nazwy).toEqual(["rozpoczecie_zgloszenia", "begin_checkout", "purchase", "wynik_wyswietlony"]);
+    expect(doGa4().find((c) => c[1] === "purchase")?.[2]).toMatchObject({ value: 399, currency: "PLN", transaction_id: "sprawa-1" });
+  });
+
+  it("all: GA4 i Google Ads, każde zdarzenie raz", () => {
+    przebieg();
+    przekazStanSprawy("sprawa-1", "completed");
+    expect(doGa4().filter((c) => c[1] === "purchase")).toHaveLength(1);
+    expect(doAds().filter((c) => c[1] === "purchase")).toHaveLength(1);
+    expect(doGa4().filter((c) => c[1] === "wynik_wyswietlony")).toHaveLength(1);
+  });
+
+  it("zgoda reklamowa dana po zakupie: Ads dostaje brakujący zakup, GA4 nie dostaje go drugi raz", () => {
+    ciastka = "cookie_consent=analytics";
+    przebieg();
+    ciastka = "cookie_consent=all";
+    przekazStanSprawy("sprawa-1", "completed");
+    expect(doGa4().filter((c) => c[1] === "purchase")).toHaveLength(1);
+    expect(doAds().filter((c) => c[1] === "purchase")).toHaveLength(1);
+    expect(doAds().find((c) => c[1] === "purchase")?.[2]).toMatchObject({ value: 399 });
+    expect(odczytajKoszyk()).toBeNull();
+  });
+
+  it("wpis sprzed rozdzielenia kanałów blokuje ponowne wysłanie w obu", () => {
+    const okno = window as unknown as { localStorage: Pamiec };
+    okno.localStorage.setItem("ek_konwersje_ads", JSON.stringify({ "wynik:stara": Date.now() }));
+    expect(wyslijKonwersje("wynik", { idTransakcji: "stara" })).toBe(false);
+    expect(gtag).not.toHaveBeenCalled();
   });
 });
 
 describe("wyslijKonwersje", () => {
-  it("bez zgody reklamowej nic nie wysyła", () => {
-    for (const c of ["", "cookie_consent=essential", "cookie_consent=analytics", "cookie_consent=none"]) {
-      ciastka = c;
-      expect(wyslijKonwersje("wynik", { idTransakcji: "x" })).toBe(false);
-    }
-    expect(gtag).not.toHaveBeenCalled();
-  });
-
-  it("przy zgodzie wysyła raz na numer transakcji", () => {
-    expect(wyslijKonwersje("wynik", { idTransakcji: "sprawa-1" })).toBe(true);
-    expect(wyslijKonwersje("wynik", { idTransakcji: "sprawa-1" })).toBe(false);
-    expect(wyslijKonwersje("wynik", { idTransakcji: "sprawa-2" })).toBe(true);
-    expect(gtag).toHaveBeenCalledTimes(2);
-  });
-
   it("bez załadowanego gtag zwraca false i nie rzuca", () => {
     vi.stubGlobal("window", { localStorage: new Pamiec(), sessionStorage: new Pamiec() });
     expect(wyslijKonwersje("wynik", { idTransakcji: "z" })).toBe(false);
   });
+
+  it("raz na numer transakcji", () => {
+    expect(wyslijKonwersje("wynik", { idTransakcji: "sprawa-1" })).toBe(true);
+    expect(wyslijKonwersje("wynik", { idTransakcji: "sprawa-1" })).toBe(false);
+    expect(wyslijKonwersje("wynik", { idTransakcji: "sprawa-2" })).toBe(true);
+  });
 });
 
-describe("zdarzenia kreatora", () => {
+describe("zdarzenia kreatora i stan sprawy", () => {
   it("start zgłoszenia liczy się raz na sesję", () => {
     przekazZdarzenieKreatora("category_selected", { categoryId: "rozwod" });
     przekazZdarzenieKreatora("category_selected", { categoryId: "spadek" });
-    expect(gtag.mock.calls.filter((c) => c[1] === "rozpoczecie_zgloszenia")).toHaveLength(1);
-  });
-
-  it("przejście do płatności wysyła begin_checkout z wartością, a koszyk wiąże kwotę ze sprawą", () => {
-    zapamietajKoszyk("sprawa-1", "pro", 399);
-    przekazZdarzenieKreatora("checkout_redirect", { planId: "pro", totalZl: 399 });
-    expect(odczytajKoszyk()).toEqual({ pakiet: "pro", kwotaZl: 399, idSprawy: "sprawa-1" });
-    const wywolanie = gtag.mock.calls.find((c) => c[1] === "begin_checkout");
-    expect(wywolanie?.[2]).toMatchObject({ value: 399, currency: "PLN" });
-  });
-
-  it("bez zgody reklamowej kreator nie zapisuje identyfikatora sesji w sessionStorage", () => {
-    ciastka = "cookie_consent=analytics";
-    przekazZdarzenieKreatora("category_selected", { categoryId: "rozwod" });
-    const okno = window as unknown as { sessionStorage: Pamiec };
-    expect(okno.sessionStorage.getItem("ek_sesja_ads")).toBeNull();
-  });
-
-  it("inne zdarzenia i brak zgody nie dają konwersji", () => {
-    przekazZdarzenieKreatora("form_error", { krok: 1 });
-    ciastka = "cookie_consent=analytics";
-    przekazZdarzenieKreatora("category_selected", {});
-    expect(gtag).not.toHaveBeenCalled();
-  });
-});
-
-describe("przekazStanSprawy", () => {
-  it("zakup tylko po potwierdzeniu płatności i raz, wynik po ukończeniu", () => {
-    zapamietajKoszyk("sprawa-9", "basic", 149);
-    przekazZdarzenieKreatora("checkout_redirect", { planId: "basic", totalZl: 149 });
-    gtag.mockClear();
-
-    przekazStanSprawy("sprawa-9", "pending");
-    expect(gtag).not.toHaveBeenCalled();
-
-    przekazStanSprawy("sprawa-9", "analyzing");
-    przekazStanSprawy("sprawa-9", "analyzing");
-    expect(gtag.mock.calls.filter((c) => c[1] === "purchase")).toHaveLength(1);
-    expect(gtag.mock.calls.find((c) => c[1] === "purchase")?.[2]).toMatchObject({ value: 149, transaction_id: "sprawa-9" });
-
-    przekazStanSprawy("sprawa-9", "completed");
-    przekazStanSprawy("sprawa-9", "completed");
-    expect(gtag.mock.calls.filter((c) => c[1] === "purchase")).toHaveLength(1);
-    expect(gtag.mock.calls.filter((c) => c[1] === "wynik_wyswietlony")).toHaveLength(1);
+    expect(doGa4().filter((c) => c[1] === "rozpoczecie_zgloszenia")).toHaveLength(1);
   });
 
   it("bez zapamiętanego koszyka (inna przeglądarka) nie wysyła zakupu bez wartości", () => {
@@ -150,17 +165,12 @@ describe("przekazStanSprawy", () => {
     przekazStanSprawy("sprawa-demo", "completed");
     expect(gtag.mock.calls.some((c) => c[1] === "purchase")).toBe(false);
     przekazStanSprawy("sprawa-oplacona", "paid");
-    expect(gtag.mock.calls.filter((c) => c[1] === "purchase")).toHaveLength(1);
+    expect(doAds().filter((c) => c[1] === "purchase")).toHaveLength(1);
     expect(odczytajKoszyk()).toBeNull();
   });
 
-  it("koszyk bez zgody reklamowej nie jest zapisywany", () => {
-    ciastka = "cookie_consent=analytics";
-    zapamietajKoszyk("sprawa-12", "pro", 399);
-    expect(odczytajKoszyk()).toBeNull();
-  });
-
-  it("błąd analizy i nieznane statusy nie dają konwersji", () => {
+  it("inne zdarzenia, błąd analizy i nieznane statusy nie dają konwersji", () => {
+    przekazZdarzenieKreatora("form_error", { krok: 1 });
     przekazStanSprawy("sprawa-11", "error");
     przekazStanSprawy("", "completed");
     expect(gtag).not.toHaveBeenCalled();
@@ -168,20 +178,22 @@ describe("przekazStanSprawy", () => {
 });
 
 describe("zamówienia produktów", () => {
-  it("zakup po statusie oplacone, z kwotą i walutą zamówienia, raz na zamówienie", () => {
+  it("zakup po statusie oplacone, z kwotą i walutą zamówienia, raz na zamówienie w każdym kanale", () => {
     przekazStanZamowienia("z1", "oczekuje", "pakiet-vip", 129900, "pln");
     expect(gtag).not.toHaveBeenCalled();
     przekazStanZamowienia("z1", "oplacone", "pakiet-vip", 129900, "pln");
     przekazStanZamowienia("z1", "oplacone", "pakiet-vip", 129900, "pln");
-    const zakupy = gtag.mock.calls.filter((c) => c[1] === "purchase");
-    expect(zakupy).toHaveLength(1);
-    expect(zakupy[0][2]).toMatchObject({ value: 1299, currency: "PLN", transaction_id: "zamowienie-z1" });
+    for (const kanal of [doGa4(), doAds()]) {
+      const zakupy = kanal.filter((c) => c[1] === "purchase");
+      expect(zakupy).toHaveLength(1);
+      expect(zakupy[0][2]).toMatchObject({ value: 1299, currency: "PLN", transaction_id: "zamowienie-z1" });
+    }
   });
 
   it("waluta EUR i przejście do płatności jako begin_checkout", () => {
     przekazPlatnoscZamowienia("z2", "lexarena", 4900, "eur");
     przekazPlatnoscZamowienia("z2", "lexarena", 4900, "eur");
-    const koszyk = gtag.mock.calls.filter((c) => c[1] === "begin_checkout");
+    const koszyk = doGa4().filter((c) => c[1] === "begin_checkout");
     expect(koszyk).toHaveLength(1);
     expect(koszyk[0][2]).toMatchObject({ value: 49, currency: "EUR" });
   });

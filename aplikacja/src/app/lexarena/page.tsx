@@ -496,10 +496,10 @@ export default function LexArenaPage() {
                     color: "var(--color-text-primary)",
                   }}
                 >
-                  76% Polaków idzie na rozprawę bez przygotowania.
+                  Na rozprawę wiele osób idzie bez przećwiczenia odpowiedzi.
                   <br />
                   <span style={{ color: "var(--color-error)" }}>
-                    56% przegrywa w pierwszej instancji.
+                    A pytanie zadane znienacka trudno wtedy spokojnie odeprzeć.
                   </span>
                 </h2>
                 <p

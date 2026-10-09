@@ -11,13 +11,15 @@ import {
   CheckCircle2,
 } from "lucide-react";
 import BreadcrumbJsonLd from "@/components/seo/BreadcrumbJsonLd";
+import { PLAKIETKA_PAKIETU_Z_PISMEM } from "@/data/plans";
+import { KROTKO_CZAS_ANALIZY, POCZATEK_LICZENIA } from "@/data/czas-realizacji";
 
 /* ─── METADATA ──────────────────────────────────────────────────────────── */
 
 export const metadata: Metadata = {
   title: "Jakie sprawy obsługujemy",
   description:
-    "Analiza prawna online dla 12 kategorii spraw: prawo cywilne, karne, rodzinne, pracy, budowlane i więcej. Wynik w ~15 minut, od 149 zł, bez rejestracji.",
+    `Analiza prawna online dla 12 kategorii spraw: prawo cywilne, karne, rodzinne, pracy, budowlane i więcej. Wynik ${KROTKO_CZAS_ANALIZY}, od 149 zł, bez rejestracji.`,
   alternates: {
     canonical: "https://e-kancelaria.app/jakie-sprawy",
   },
@@ -34,7 +36,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "Jakie sprawy obsługujemy | e-kancelaria.app",
-    description: "12 kategorii spraw prawnych. Analiza online od 149 zł, wynik w ~15 minut.",
+    description: `12 kategorii spraw prawnych. Analiza online od 149 zł, wynik ${KROTKO_CZAS_ANALIZY}.`,
     images: ["https://e-kancelaria.app/og-image.png"],
   },
 };
@@ -103,7 +105,7 @@ const packages = [
     id: "pro",
     name: "Analiza + Pismo",
     price: "399 zł",
-    badge: "Najpopularniejszy",
+    badge: PLAKIETKA_PAKIETU_Z_PISMEM,
     badgeBg: "bg-[var(--color-brand-gold)]/15 text-[var(--color-brand-gold-darker)]",
     tagline: "Gotowe do złożenia w sądzie",
     cases: [
@@ -205,7 +207,7 @@ export default function JakieSpragyPage() {
               className="text-lg sm:text-xl max-w-2xl mb-10 leading-relaxed"
               style={{ color: "rgba(245, 240, 232, 0.65)" }}
             >
-              Niezależnie od tego, czy masz problem z pracownikiem, umową, sąsiadem czy urzędem — e-kancelaria obsługuje wszystkie kategorie polskich spraw prawnych. Analiza w ~15 minut, bez wychodzenia z domu.
+              Niezależnie od tego, czy masz problem z pracownikiem, umową, sąsiadem czy urzędem — e-kancelaria obsługuje wszystkie kategorie polskich spraw prawnych. Analiza {KROTKO_CZAS_ANALIZY}, bez wychodzenia z domu.
             </p>
 
             {/* CTAs */}
@@ -578,7 +580,7 @@ export default function JakieSpragyPage() {
               className="text-lg sm:text-xl max-w-2xl mx-auto mb-10 leading-relaxed"
               style={{ color: "rgba(245,240,232,0.6)" }}
             >
-              Wypełnij formularz w 2 minuty. Analiza gotowa w ~15 minut. Prawnik do ręki, bez wychodzenia z domu.
+              Wypełnij formularz w 2 minuty. Analiza gotowa {KROTKO_CZAS_ANALIZY} {POCZATEK_LICZENIA}. Prawnik do ręki, bez wychodzenia z domu.
             </p>
 
             {/* Buttons */}

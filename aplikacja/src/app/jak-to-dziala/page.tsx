@@ -27,6 +27,7 @@ import SekcjaAnimacji from "@/components/media/SekcjaAnimacji";
 import SiatkaAnimacji from "@/components/media/SiatkaAnimacji";
 import FilmMarki from "@/components/media/FilmMarki";
 import { animacje, filmy } from "@/data/media";
+import { CZAS_ANALIZY, KROTKO_CZAS_ANALIZY, OPIS_CZASU_ANALIZY, POCZATEK_LICZENIA } from "@/data/czas-realizacji";
 import { METODY_PLATNOSCI_PASEK } from "@/data/metody-platnosci";
 
 /* ─── DATA ─────────────────────────────────────────────────────────────── */
@@ -74,14 +75,14 @@ const steps = [
   {
     num: "03",
     icon: Download,
-    time: "~15 min",
+    time: `do ${CZAS_ANALIZY.minuty} min`,
     color: "from-[var(--color-brand-primary)]/15 to-[var(--color-brand-gold)]/10",
     borderColor: "border-[var(--color-brand-primary)]/30",
     iconBg: "bg-[var(--color-brand-primary)]/10",
     iconColor: "text-[var(--color-brand-primary)]",
     title: "Odbierz wynik",
     subtitle: "Pełna analiza, strategia i gotowe pismo",
-    desc: "W ciągu 15 minut od zaksięgowania płatności otrzymujesz kompletny dokument prawny. Wynik trafia zarówno na email, jak i jest dostępny do pobrania ze strony w formacie PDF.",
+    desc: `${OPIS_CZASU_ANALIZY} Wynik trafia zarówno na email, jak i jest dostępny do pobrania ze strony w formacie PDF.`,
     details: [
       "Analiza prawna z oceną szans i ryzyk",
       "Podstawy prawne — przepisy z przypisami do ustaw",
@@ -90,7 +91,7 @@ const steps = [
       "Gotowe pismo procesowe do podpisu i złożenia",
       "Wynik w PDF + link na email",
     ],
-    note: "Przy sprawach o niskiej złożoności czas realizacji jest zazwyczaj krótszy niż 15 minut. Przy bardzo obszernych dokumentach — do 30 minut.",
+    note: CZAS_ANALIZY.opoznienie,
   },
 ];
 
@@ -210,7 +211,7 @@ export default function HowItWorksPage() {
               >
                 Od problemu do pisma
                 <br />
-                <span className="text-[var(--color-brand-gold)]">w 15 minut</span>
+                <span className="text-[var(--color-brand-gold)]">{KROTKO_CZAS_ANALIZY}</span>
               </motion.h1>
 
               <motion.p
@@ -397,8 +398,8 @@ export default function HowItWorksPage() {
                     <Zap size={22} className="text-[var(--color-brand-primary)]" />
                   </div>
                   <div>
-                    <p className="font-bold text-[var(--color-text-primary)]">Do 15 minut</p>
-                    <p className="text-sm text-[var(--color-text-secondary)]">od zaksięgowania płatności</p>
+                    <p className="font-bold text-[var(--color-text-primary)]">Zwykle {CZAS_ANALIZY.zwykle}</p>
+                    <p className="text-sm text-[var(--color-text-secondary)]">{POCZATEK_LICZENIA}</p>
                   </div>
                 </div>
 
@@ -502,8 +503,8 @@ export default function HowItWorksPage() {
             <h2
               className="text-4xl md:text-5xl lg:text-6xl font-bold mb-4 text-[var(--color-text-light)] font-display"
             >
-              Gotowy? Wynik czeka w{" "}
-              <span className="text-[var(--color-brand-gold)]">~15 minut.</span>
+              Gotowy? Wynik{" "}
+              <span className="text-[var(--color-brand-gold)]">{KROTKO_CZAS_ANALIZY}.</span>
             </h2>
             <p className="text-[var(--color-text-light-secondary)] mb-10 max-w-xl mx-auto text-lg">
               Opisz sprawę, wgraj dokumenty, zapłać raz. Analiza prawna, strategia i gotowe pismo procesowe trafiają na Twój email.

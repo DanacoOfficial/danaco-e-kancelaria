@@ -8,6 +8,7 @@ import { atrapaFetch, bazaD1, dodajSprawe, SEKRET_WORKERA, srodowisko, type Baza
 import { sesja, webhook, wiersz, wiersze, wywolaj, zdarzenie, ZGODY } from "./sprzedaz";
 import { signJwt } from "../src/lib/auth";
 import type { Env } from "../src/index";
+import { ODPOWIEDZ_ANALIZY, PRZYKLAD_API, ZADANIE_ANALIZY } from "../../aplikacja/src/data/przyklad-api-b2b";
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -396,6 +397,18 @@ describe("Cennik B2B kredytowy", () => {
     expect((await zadanie(s, "/v1/limity", { headers: bearer })).status).toBe(401);
     for (let i = 0; i < 5; i++) expect((await jsonPost(s, "/abonament/klucz", {}, zCookie(cookie))).status).toBe(200);
     expect((await jsonPost(s, "/abonament/klucz", {}, zCookie(cookie))).status).toBe(409);
+  });
+
+  it("przykład POST /v1/analizy ze strony /dla-firm przechodzi i zwraca te same pola (SALES-08)", async () => {
+    const s = swiat();
+    const { cookie } = await kontoB2B(s);
+    const { klucz } = await (await jsonPost(s, "/abonament/klucz", { nazwa: "przyklad" }, zCookie(cookie))).json() as { klucz: string };
+    const odp = await jsonPost(s, "/v1/analizy", ZADANIE_ANALIZY, { Authorization: `Bearer ${klucz}` });
+    expect(odp.status).toBe(200);
+    const tresc = await odp.json() as Record<string, unknown>;
+    expect(Object.keys(tresc).sort()).toEqual(Object.keys(ODPOWIEDZ_ANALIZY).sort());
+    expect({ status: tresc.status, zakres: tresc.zakres }).toEqual({ status: ODPOWIEDZ_ANALIZY.status, zakres: ODPOWIEDZ_ANALIZY.zakres });
+    expect(PRZYKLAD_API).toContain("Authorization: Bearer ek_live_");
   });
 
   it("klucz API tylko dla konta z pakietem B2B; obcy i spoza wzorca odrzucane", async () => {

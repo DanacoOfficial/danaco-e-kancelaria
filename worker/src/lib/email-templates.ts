@@ -3,6 +3,8 @@
  * Style inline — klienci pocztowi (Gmail/Outlook) często ignorują <style>.
  */
 
+import { OPIS_CZASU_ANALIZY } from "./czas-realizacji";
+
 export const BRAND_PRIMARY = "#2d6b48";
 const BRAND_GOLD = "#ae8a38";
 const BG = "#f3f1eb";
@@ -203,7 +205,7 @@ export function templateLoginLink(email: string, link: string): { subject: strin
   };
 }
 
-/** `zakupProduktu`: konto założone przy zakupie abonamentu, LexAreny albo analizy VIP (bez obietnicy wyniku w 15 min). */
+/** `zakupProduktu`: konto założone przy zakupie abonamentu, LexAreny albo analizy VIP (bez zapisu czasu analizy). */
 export function templateSignupVerify(email: string, link: string, zakupProduktu = false): { subject: string; html: string } {
   return {
     subject: "Potwierdź email i odbierz dostęp do panelu e-kancelaria.app",
@@ -219,7 +221,7 @@ export function templateSignupVerify(email: string, link: string, zakupProduktu 
       ctaHref: link,
       footerNote: zakupProduktu
         ? "Potwierdzenie zamówienia wysłaliśmy osobną wiadomością."
-        : "Analizę sprawy otrzymasz osobnym emailem w ciągu ~15 minut.",
+        : `Analizę sprawy otrzymasz osobnym e-mailem. ${OPIS_CZASU_ANALIZY}`,
     }),
   };
 }

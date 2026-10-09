@@ -69,6 +69,9 @@ oraz w pakiecie bez pisma projekt pisma tworzony tylko dlatego, że `audit.py` w
   podłączenia wracają kontraktem (`zla_odpowiedz_przedsionka`) albo wyłączają podłączenie.
 - Bieg CLI: wątki czytające zamykają potoki `stdout` i `stderr` po zakończeniu procesu (bez wycieku deskryptorów).
 
+## Wydanie 1.1.4 (09.10.2026)
+- Modele: analiza Opus 5.5 (`claude-opus-5-5`), wyszukiwanie Sonnet 5.5, pływający asystent strony (tryb `czat`) Haiku 5.5 (`SILNIK_MODEL_CZATU`); model zapasowy Sonnet 5.5.
+
 ## Wydanie 1.1.3 (09.10.2026)
 - Sygnatury spoza bazy LEX tylko jako ostrzeżenie; pismo przez generator PDF bez szablonów DOCX.
 - Pełne debugowanie: zlecenie spoza kontraktu nie zostawia sprawy „w toku”; pismo z `draft.json` bez sygnatury

@@ -186,7 +186,7 @@ export default function DlaFirmPage() {
                   color: "var(--color-brand-gold)",
                 }}
               >
-                Zobacz API docs
+                Jak działa API
               </a>
             </div>
 
@@ -451,7 +451,7 @@ export default function DlaFirmPage() {
                     className="ml-3 text-xs font-mono"
                     style={{ color: "var(--color-text-light-muted)" }}
                   >
-                    POST /api/v1/analyze → 200 OK
+                    POST /v1/analizy → 200 OK
                   </span>
                 </div>
                 {/* Code */}
@@ -462,14 +462,11 @@ export default function DlaFirmPage() {
                   style={{ color: "rgba(243,241,235,0.85)" }}
                 >
                   <code>{`{
-  "case_id": "lex-2026-xxxx",
-  "category": "nakaz_zaplaty",
-  "risk_level": "wysokie",
-  "recommendation": "Złóż sprzeciw w terminie 14 dni",
-  "articles": [
-    "Art. 505 § 1 KPC",
-    "Art. 480² § 2 pkt 1 KPC"
-  ]
+  "caseId": "3f6c2a1e-8b4d-4f0a-9c2e-5d7b1a0e4c91",
+  "accessToken": "…",
+  "status": "paid",
+  "zakres": "analiza",
+  "kredyty": 22500
 }`}</code>
                 </pre>
               </div>

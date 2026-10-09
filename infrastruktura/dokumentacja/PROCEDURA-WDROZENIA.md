@@ -35,6 +35,15 @@ $R/skrypty/wdroz-witryne.sh --wykonaj <nazwa>       # budowa, przełączenie, re
 - **Pamięć podręczna ISR.** Wydanie jest tylko do odczytu (`ReadOnlyPaths`), a `experimental.isrFlushToDisk=false`.
   `.next/cache` w wydaniu jest dowiązaniem do `/var/lib/ekancelaria/next-cache` (zapisywalne dla usługi).
 - Po restarcie kontrola obejmuje m.in. `/`, `/przepisy/...`, `/sitemap-index.xml`, `/robots.txt`, `/apple-icon`, `/silnik/stan`.
+- **Pamięć Cloudflare (od 09.10.2026).** Reguła `ekancelaria_strony_prerenderowane` (faza `http_request_cache_settings`
+  strefy e-kancelaria.app) trzyma na krawędzi strony apex bez rozszerzenia według `Cache-Control` z Next
+  (`s-maxage`; bez nagłówka obejście, `private, no-store` nie trafia do pamięci). Poza regułą: host `login.`, `/api/`,
+  `/silnik/`, `/administracja`, `/_next/`, żądania RSC (nagłówki `rsc`, `next-router-*`, parametr `_rsc`) i ciasteczko
+  `ek_session`. Przeglądarka dostaje nagłówki originu bez zmian. Każde przełączenie wydania (`--wykonaj`, `--przelacz`,
+  `--wycofaj`) czyści pamięć hosta `e-kancelaria.app` przed kontrolą; nieudane czyszczenie cofa wydanie. Token:
+  `DANACO_CF_TOKEN_PAMIECI_EKANCELARIA` w `~/.sekrety/cloudflare.env` na danaco-nexus (tylko ta strefa: Cache Purge,
+  Cache Settings, Zone Read). Wyłączenie reguły: `PUT /zones/<strefa>/rulesets/phases/http_request_cache_settings/entrypoint`
+  z `"rules": []`, potem czyszczenie hosta.
 
 ## 2. Konfiguracja serwera (systemd, Caddy)
 

@@ -56,6 +56,21 @@ describe("Worker: trasy podstawowe", () => {
     expect(await odp.json()).toMatchObject({ status: "degraded", db: false });
   });
 
+  it("/health czyta z repliki D1 (sesja first-unconstrained), a awaria sesji daje 503", async () => {
+    const baza = bazaD1();
+    const withSession = vi.fn(() => baza);
+    const zReplika = srodowisko(baza, { DB: { ...baza, withSession } as unknown as D1Database });
+    expect((await zapytaj("/health", {}, zReplika)).status).toBe(200);
+    expect(withSession).toHaveBeenCalledWith("first-unconstrained");
+
+    const zepsutaSesja = srodowisko(bazaD1(), {
+      DB: { withSession: () => ({ prepare: () => { throw new Error("replika niedostępna"); } }) } as unknown as D1Database,
+    });
+    const odp = await zapytaj("/health", {}, zepsutaSesja);
+    expect(odp.status).toBe(503);
+    expect(await odp.json()).toMatchObject({ db: false });
+  });
+
   it("nieznana trasa zwraca 404 w JSON", async () => {
     const odp = await zapytaj("/nie-ma-takiej");
     expect(odp.status).toBe(404);

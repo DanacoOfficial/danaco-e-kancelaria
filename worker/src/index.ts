@@ -540,12 +540,11 @@ const obsluga = {
         { status: 200, headers: { "Content-Type": "application/json" } }
       );
     }
-    // GET /health — odczyt z najbliższej repliki D1 zamiast bazy podstawowej w EEUR
+    // GET /health — odczyt z bazy podstawowej (replika D1 była wolniejsza w pomiarze z 09.10.2026)
     else if (path === "/health") {
       let dbOk = false;
       try {
-        const baza = typeof env.DB.withSession === "function" ? env.DB.withSession("first-unconstrained") : env.DB;
-        await baza.prepare("SELECT 1").first();
+        await env.DB.prepare("SELECT 1").first();
         dbOk = true;
       } catch { /* db unreachable */ }
       const healthy = dbOk;

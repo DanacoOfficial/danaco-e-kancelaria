@@ -27,7 +27,7 @@ describe("trasy strefy klienta", () => {
 describe("rozdział hostów (decyzjaHosta)", () => {
   it("strona główna subdomeny: z sesją panel, bez sesji logowanie", () => {
     expect(decyzjaHosta("login.e-kancelaria.app", "/", "", true)).toEqual({ typ: "przepisz", sciezka: "/panel" });
-    expect(decyzjaHosta("login.e-kancelaria.app", "/", "", false)).toEqual({ typ: "przekieruj", adres: `${STREFA}/zaloguj`, status: 307 });
+    expect(decyzjaHosta("login.e-kancelaria.app", "/", "", false)).toEqual({ typ: "przepisz", sciezka: "/zaloguj" });
   });
 
   it("subdomena obsługuje strefę, API i zasoby, a resztę serwisu odsyła na apex z zapytaniem", () => {
@@ -65,10 +65,11 @@ describe("middleware: przekierowania i rewrite", () => {
     expect(odp.headers.get("x-robots-tag")).toContain("noindex");
   });
 
-  it("subdomena / bez sesji → logowanie; strona serwisu → apex", () => {
+  it("subdomena / bez sesji → logowanie bez przekierowania (200); strona serwisu → apex", () => {
     const bezSesji = middleware(zadanie(`${STREFA}/`));
-    expect(bezSesji.status).toBe(307);
-    expect(bezSesji.headers.get("location")).toBe(`${STREFA}/zaloguj`);
+    expect(bezSesji.status).toBe(200);
+    expect(bezSesji.headers.get("location")).toBeNull();
+    expect(bezSesji.headers.get("x-middleware-rewrite")).toBe(`${STREFA}/zaloguj`);
     const cennik = middleware(zadanie(`${STREFA}/cennik`));
     expect(cennik.status).toBe(308);
     expect(cennik.headers.get("location")).toBe("https://e-kancelaria.app/cennik");

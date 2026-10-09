@@ -107,6 +107,15 @@ login.e-kancelaria.app {
 	handle_errors {
 		respond {err.status_code}
 	}
+	# Adres główny strefy odpowiada 200 bez przekierowania: przepisanie po stronie Caddy (Next za proxy przepisuje
+	# niepoprawnie). Z ciasteczkiem sesji panel, bez niego logowanie; w pasku adresu zostaje „/”.
+	@start_z_sesja {
+		path /
+		header_regexp Cookie (^|;\s*)ek_session=
+	}
+	rewrite @start_z_sesja /panel
+	@start path /
+	rewrite @start /zaloguj
 	handle {
 		reverse_proxy 127.0.0.1:3000 {
 			header_up X-Real-IP {client_ip}

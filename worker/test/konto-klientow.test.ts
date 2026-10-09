@@ -8,7 +8,11 @@ import { atrapaFetch, bazaD1, dodajSprawe, SEKRET_WORKERA, srodowisko, type Baza
 import { sesja, webhook, wiersz, wiersze, wywolaj, zdarzenie, ZGODY } from "./sprzedaz";
 import { signJwt } from "../src/lib/auth";
 import type { Env } from "../src/index";
-import { ODPOWIEDZ_ANALIZY, PRZYKLAD_API, ZADANIE_ANALIZY } from "../../aplikacja/src/data/przyklad-api-b2b";
+import { existsSync } from "node:fs";
+import path from "node:path";
+
+// Przykład API ze strony /dla-firm leży w witrynie; wdrożenie Workera pakuje sam katalog worker, więc test zgodności go wtedy pomija.
+const PLIK_PRZYKLADU = path.join(__dirname, "..", "..", "aplikacja", "src", "data", "przyklad-api-b2b.ts");
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -399,7 +403,8 @@ describe("Cennik B2B kredytowy", () => {
     expect((await jsonPost(s, "/abonament/klucz", {}, zCookie(cookie))).status).toBe(409);
   });
 
-  it("przykład POST /v1/analizy ze strony /dla-firm przechodzi i zwraca te same pola (SALES-08)", async () => {
+  it.skipIf(!existsSync(PLIK_PRZYKLADU))("przykład POST /v1/analizy ze strony /dla-firm przechodzi i zwraca te same pola (SALES-08)", async () => {
+    const { ODPOWIEDZ_ANALIZY, PRZYKLAD_API, ZADANIE_ANALIZY } = await import("../../aplikacja/src/data/przyklad-api-b2b");
     const s = swiat();
     const { cookie } = await kontoB2B(s);
     const { klucz } = await (await jsonPost(s, "/abonament/klucz", { nazwa: "przyklad" }, zCookie(cookie))).json() as { klucz: string };

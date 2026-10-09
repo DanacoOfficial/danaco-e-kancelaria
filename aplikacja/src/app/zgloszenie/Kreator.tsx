@@ -616,7 +616,7 @@ function ZgloszeniePage({ konto, children }: { konto?: KontoKreatora; children?:
             Krok {step + 1} z {TOTAL_STEPS}: {STEP_LABELS[step]}
           </p>
 
-          <div className="bg-[var(--color-bg-surface)] rounded-[var(--radius-card)] border border-[var(--color-border-subtle)] p-4 sm:p-6 md:p-8">
+          <div data-czat-omija className="bg-[var(--color-bg-surface)] rounded-[var(--radius-card)] border border-[var(--color-border-subtle)] p-4 sm:p-6 md:p-8">
 
             {/* ─── STEP 0: SPRAWA — kategoria + podtyp + pytania ──────────── */}
             {step === 0 && (

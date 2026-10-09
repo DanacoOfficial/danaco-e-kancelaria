@@ -1,6 +1,6 @@
 import Kreator from "./Kreator";
 import BreadcrumbJsonLd from "@/components/seo/BreadcrumbJsonLd";
-import { CZAS_ANALIZY, KROTKO_CZAS_ANALIZY, OPIS_CZASU_ANALIZY, POCZATEK_LICZENIA } from "@/data/czas-realizacji";
+import { CZAS_ANALIZY, HASLO_CZASU_ANALIZY, KROTKO_CZAS_ANALIZY, OPIS_CZASU_ANALIZY, POCZATEK_LICZENIA } from "@/data/czas-realizacji";
 
 // Strona zamówienia analizy. Kreator jest komponentem klienckim; treść pod nim renderuje się po stronie serwera
 // (opis przebiegu i pytania przed zamówieniem), bo bez niej Googlebot widział 241 słów i żadnego nagłówka.
@@ -22,7 +22,7 @@ const KROKI = [
     numer: "03",
     tytul: "Odbierz wynik",
     tresc:
-      `Zwykle ${CZAS_ANALIZY.zwykle} ${POCZATEK_LICZENIA} dostajesz analizę z podstawami prawnymi, w wyższych pakietach także strategię działania, orzecznictwo i gotowe pismo w PDF.`,
+      `${HASLO_CZASU_ANALIZY} ${POCZATEK_LICZENIA}: dostajesz analizę z podstawami prawnymi, w wyższych pakietach także strategię działania, orzecznictwo i gotowe pismo w PDF.`,
   },
 ];
 

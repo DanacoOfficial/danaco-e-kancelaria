@@ -21,6 +21,7 @@ import styles from "./ChatWidget.module.css";
 import { useCaseContext } from "@/context/CaseContext";
 import { BASE_PLANS, ADDONS } from "@/data/plans";
 import { trackFunnel } from "@/lib/analytics";
+import { czyNachodzi, prostokatyChronionych } from "@/lib/omijanie-przyciskow";
 import { opisMetodPlatnosci } from "@/data/metody-platnosci";
 import { detectCase, DEADLINES, DOCUMENT_CHECKLISTS } from "@/utils/caseDetector";
 import { adresKreatoraZKoszyka } from "@/components/case/koszyk-do-kreatora";
@@ -319,6 +320,30 @@ export default function ChatWidget() {
     return () => clearTimeout(t);
   }, [showPeek]);
 
+  // Bąbelek ustępuje, gdy nachodzi na przycisk lub pole w obszarze [data-czat-omija] (kreator, kasa).
+  const bubbleWrapRef = useRef<HTMLDivElement>(null);
+  const [ustepuje, setUstepuje] = useState(false);
+  useEffect(() => {
+    let ramka = 0;
+    const sprawdz = () => {
+      ramka = 0;
+      const obszary = [...(bubbleWrapRef.current?.children ?? [])].map((el) => el.getBoundingClientRect());
+      setUstepuje(czyNachodzi(obszary, prostokatyChronionych()));
+    };
+    const zaplanuj = () => { if (!ramka) ramka = requestAnimationFrame(sprawdz); };
+    zaplanuj();
+    window.addEventListener("scroll", zaplanuj, { passive: true });
+    window.addEventListener("resize", zaplanuj);
+    const obserwator = new MutationObserver(zaplanuj);
+    obserwator.observe(document.body, { childList: true, subtree: true });
+    return () => {
+      cancelAnimationFrame(ramka);
+      window.removeEventListener("scroll", zaplanuj);
+      window.removeEventListener("resize", zaplanuj);
+      obserwator.disconnect();
+    };
+  }, [pathname, showPeek]);
+
   // ── Logika chatu ─────────────────────────────────────────────────
   const typingTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const messagesRef = useRef<Message[]>([]);
@@ -424,16 +449,12 @@ export default function ChatWidget() {
     if (msg) setTimeout(() => sendMessage(msg), 300);
   });
   const onCaseOpen = useEffectEvent(() => { setIsOpen(true); setActiveTab("case"); setHasNotification(false); });
+  // Kreator nie otwiera panelu sam (decyzja właściciela z 09.10.2026): wskazówka czeka w czacie, bąbelek dostaje znacznik.
   const onWizardStep = useEffectEvent((e: Event) => {
     const hint = wskazowkaKrokuKreatora((e as CustomEvent).detail?.step);
     if (hint) {
       addMsg({ role: "assistant", content: hint.text, suggestions: hint.suggestions });
-      if (window.innerWidth >= 768) {
-        setIsOpen(true);
-        setActiveTab("chat");
-      } else {
-        setHasNotification(true);
-      }
+      setHasNotification(true);
     }
   });
   useEffect(() => {
@@ -761,7 +782,12 @@ export default function ChatWidget() {
       </div>
 
       {/* ── Bubble (ukrywany przez CSS gdy panel otwarty) ────────── */}
-      <div className={`${styles.bubbleWrap} ukryj-bez-zgody`} data-panel-open={String(isOpen)}>
+      <div
+        ref={bubbleWrapRef}
+        className={`${styles.bubbleWrap} ukryj-bez-zgody`}
+        data-panel-open={String(isOpen)}
+        data-ustepuje={String(ustepuje)}
+      >
         {showPeek && !isOpen && (
           <button
             className={styles.peekBubble}

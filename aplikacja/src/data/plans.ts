@@ -214,8 +214,8 @@ export const OVERAGE = { perExtraPage: 0, perExtraMb: 0 };
  * Ceny wszystkich publicznie oferowanych pakietow, rosnaco.
  *
  * Uwaga: obejmuje rowniez PREMIUM_PLAN (1000 zl). Pakiet nie jest w glownym
- * gridzie cennika, ale jest publicznie oferowany na /cennik, /jakie-sprawy
- * i /pro-bono — wiec nalezy do widelek cenowych serwisu.
+ * gridzie cennika, ale jest publicznie oferowany na /cennik i /jakie-sprawy
+ * — wiec nalezy do widelek cenowych serwisu.
  */
 export const PLANY_CENY: number[] = [
   ...BASE_PLANS.map((p) => p.price),

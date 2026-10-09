@@ -31,3 +31,28 @@ describe("wskazowkaKrokuKreatora — zgodność z krokami kreatora (wizard:step-
     expect(wskazowkaKrokuKreatora("1")).toBeUndefined();
   });
 });
+
+// Decyzja właściciela z 09.10.2026: czat nie otwiera się sam w kreatorze i nie zasłania jego przycisków.
+describe("czat w kreatorze", () => {
+  const p = (left: number, top: number, width: number, height: number) =>
+    ({ left, top, width, height, right: left + width, bottom: top + height });
+
+  it("bąbelek ustępuje, gdy nachodzi na przycisk kreatora, i wraca, gdy go nie zasłania", async () => {
+    const { czyNachodzi } = await import("@/lib/omijanie-przyciskow");
+    const babel = [p(314, 708, 56, 56)];
+    expect(czyNachodzi(babel, [p(198, 715, 160, 42)])).toBe(true);
+    expect(czyNachodzi(babel, [p(24, 715, 120, 42)])).toBe(false);
+    expect(czyNachodzi(babel, [p(198, 400, 160, 42)])).toBe(false);
+    expect(czyNachodzi(babel, [p(320, 715, 0, 0)])).toBe(false);
+  });
+
+  it("zmiana kroku kreatora nie otwiera panelu, a kreator jest obszarem chronionym", async () => {
+    const { readFileSync } = await import("node:fs");
+    const { join } = await import("node:path");
+    const czat = readFileSync(join(__dirname, "ChatWidget.tsx"), "utf8");
+    const obsluga = czat.slice(czat.indexOf("const onWizardStep"), czat.indexOf("useEffect(", czat.indexOf("const onWizardStep")));
+    expect(obsluga).not.toContain("setIsOpen");
+    const kreator = readFileSync(join(__dirname, "..", "..", "app", "zgloszenie", "Kreator.tsx"), "utf8");
+    expect(kreator).toContain("data-czat-omija");
+  });
+});

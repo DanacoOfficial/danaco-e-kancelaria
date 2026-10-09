@@ -1,4 +1,4 @@
-// Klient Claude API przez fetch (SDK wymaga API Node). Opus 5 dla analiz, Haiku dla omówień wyszukiwarki;
+// Klient Claude API przez fetch (SDK wymaga API Node). Opus 5 dla analiz, Sonnet dla omówień wyszukiwarki, Haiku dla czatu;
 // Opus 5 odrzuca temperature/top_p/top_k, głębię ustawia output_config.effort.
 
 const ANTHROPIC_API_URL = "https://api.anthropic.com/v1/messages";
@@ -9,7 +9,7 @@ export type ClaudeModel = "opus" | "sonnet" | "haiku";
 const MODEL_MAP: Record<ClaudeModel, string> = {
   opus: "claude-opus-5-5",
   sonnet: "claude-sonnet-5-5",
-  haiku: "claude-haiku-5-5", // wyłącznie omówienia trafień wyszukiwarki
+  haiku: "claude-haiku-5-5", // wyłącznie pływający asystent czatu
 };
 
 const WYSILEK = "medium";
@@ -37,6 +37,8 @@ export interface ClaudeRequestInput {
   ragContext?: string;
   userPrompt: string;
   maxTokens?: number;
+  /** Sonnet 5.5: myślenie tylko między narzędziami, cały limit tokenów na odpowiedź. */
+  bezMyslenia?: boolean;
 }
 
 export interface ClaudeResponse {
@@ -62,6 +64,7 @@ export async function callClaude(
     ragContext,
     userPrompt,
     maxTokens = 2500,
+    bezMyslenia = false,
   } = input;
 
   // System prompt jako content blocks z cache_control
@@ -87,12 +90,12 @@ export async function callClaude(
     text: userPrompt,
   });
 
-  // Haiku 4.5 nie przyjmuje output_config.effort — zadanie z tym polem konczy
-  // sie bledem. Wysilek dotyczy wylacznie modeli, ktore go obsluguja.
+  // Czat na Haiku idzie bez output_config.effort.
   const body = {
     model: MODEL_MAP[model],
     max_tokens: maxTokens,
     ...(model === "haiku" ? {} : { output_config: { effort: WYSILEK } }),
+    ...(bezMyslenia && model === "sonnet" ? { thinking: { type: "between_tools" } } : {}),
     system: systemBlocks,
     messages: [
       {
@@ -131,7 +134,6 @@ export async function callClaude(
       model: string;
     };
 
-    // Wyciągnij tekst z content blocks
     const textContent = data.content
       .filter((b) => b.type === "text")
       .map((b) => b.text || "")

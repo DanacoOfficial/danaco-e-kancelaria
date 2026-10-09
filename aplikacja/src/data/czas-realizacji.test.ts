@@ -37,11 +37,16 @@ const POWIERZCHNIE = [
   "worker/src/lib/email-templates.ts",
 ];
 
-// Zapisy sprzed audytu: 5 i 15 minut, „kilka/kilkanaście minut”, „w ciągu godziny”, „natychmiast”, „średnio”.
+// Zapisy spoza hasła „do 15 minut”: 5 i 30 minut, „~15”, „zwykle”, „kilka/kilkanaście minut”, „w ciągu godziny”, „natychmiast”, „średnio”.
 const NIEPOTWIERDZONE =
-  /\b(?:do |w |~ ?)(?:5|15) ?min|piętnast|kilkunastu minut|kilku minut|kilka minut|kilkanaście minut|w ciągu minut|w ciągu godziny|(?:dostaniesz|otrzymasz|wynik|odpowiedź)[^.]{0,40}natychmiast|średni czas/i;
+  /\b(?:do |w |~ ?)(?:5|30) ?min|~ ?15 ?min|zwykle do \d|trzydziest|piętnast|kilkunastu minut|kilku minut|kilka minut|kilkanaście minut|w ciągu minut|w ciągu godziny|(?:dostaniesz|otrzymasz|wynik|odpowiedź)[^.]{0,40}natychmiast|średni czas/i;
 
 describe("czas realizacji: jedna definicja", () => {
+  it("hasło usługi to wynik do 15 minut (decyzja właściciela z 09.10.2026)", () => {
+    expect(CZAS_ANALIZY.minuty).toBe(15);
+    expect(OPIS_CZASU_ANALIZY).toBe("Wynik do 15 minut od zaksięgowania płatności.");
+  });
+
   it("Worker podaje w mailach ten sam zapis co witryna", () => {
     expect(OPIS_WORKERA).toBe(OPIS_CZASU_ANALIZY);
     expect(templateSignupVerify("a@b.pl", "https://x").html).toContain(OPIS_CZASU_ANALIZY);
@@ -51,7 +56,7 @@ describe("czas realizacji: jedna definicja", () => {
     const bledy: string[] = [];
     for (const plik of POWIERZCHNIE) {
       readFileSync(join(KORZEN, plik), "utf8").split("\n").forEach((linia, i) => {
-        if (NIEPOTWIERDZONE.test(linia) && !/ważny 15 minut/.test(linia)) bledy.push(`${plik}:${i + 1}: ${linia.trim().slice(0, 90)}`);
+        if (NIEPOTWIERDZONE.test(linia) && !/ważny (?:przez )?(?:<strong>)?\d+ minut/.test(linia)) bledy.push(`${plik}:${i + 1}: ${linia.trim().slice(0, 90)}`);
       });
     }
     expect(bledy).toEqual([]);

@@ -1,26 +1,17 @@
 import { Env } from "../index";
 import { sekretZgodny } from "../lib/auth";
-import { callClaude, type ClaudeResponse } from "../lib/claude";
+import { callClaude, type ClaudeModel, type ClaudeResponse } from "../lib/claude";
 import { trybSilnika, zapytajAsystentaCli, type ZadanieAsystenta } from "../lib/silnik-cli";
 import { zapiszZdarzenie, blad as bladDziennika } from "../lib/dziennik";
 
-/**
- * Krotkie omowienie trafien z bazy Danaco LEX.
- *
- * Dlaczego tutaj, a nie przez silnik CLI: silnik uruchamia Claude Code na kazde
- * wywolanie, a sam start zajmuje wiecej niz caly limit 45 sekund przeznaczony
- * na omowienie. Sprawdzone 03.09.2026 — osiem trafien konczylo sie kodem
- * `przekroczony_czas`, wiec funkcja nie dzialala nigdy, odkad powstala.
- * Wywolanie modelu wprost odpowiada w kilka sekund.
- *
- * Model: Haiku. Zadanie jest proste — uporzadkowac to, co baza juz zwrocila.
- *
- * Od 07.10.2026 API Anthropic jest nieaktywne: w trybie "wylacznie" (albo bez
- * klucza) obie trasy ida przez most do silnika CLI (/silnik/asystent).
- */
+// Omowienie trafien Danaco LEX wywolaniem modelu wprost: start Claude Code przekraczal
+// limit 45 s (03.09.2026). Bez klucza API albo w trybie "wylacznie" trasy ida przez /silnik/asystent.
+
+// Decyzja wlasciciela z 09.10.2026: omowienia na Sonnet 5.5, Haiku 5.5 tylko czat (handleCzat).
 
 const MAKS_TOKENOW_CZAT = 400;
 const MAKS_TOKENOW_OMOWIENIE = 400;
+export const MODEL_OMOWIENIA = "sonnet" satisfies ClaudeModel;
 
 const PROMPT_CZAT = `Jestes Panem Paragrafem — asystentem platformy e-kancelaria.app.
 
@@ -209,10 +200,11 @@ export async function handleOmowienieLex(request: Request, env: Env): Promise<Re
 
   try {
     const odp = await callClaude(env.ANTHROPIC_API_KEY, {
-      model: "haiku",
+      model: MODEL_OMOWIENIA,
       systemPrompt: PROMPT_SZUKAJ,
       userPrompt: tresc,
       maxTokens: MAKS_TOKENOW_OMOWIENIE,
+      bezMyslenia: true,
     });
     const omowienie = odp.content.trim();
     if (!omowienie) return json({ ok: false, kod: "pusta_odpowiedz" }, 502);

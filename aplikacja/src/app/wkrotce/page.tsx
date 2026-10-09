@@ -8,7 +8,7 @@ import { breadcrumbSchema } from "@/lib/schema";
 export const metadata: Metadata = {
   title: "Już wkrótce",
   description:
-    "Cztery inicjatywy e-kancelaria.app: LexArena (symulator rozprawy AI), Legal Atlas (mapa ryzyk), Pro Bono Layer (darmowa pomoc), Biblioteka Precedensów.",
+    "Cztery inicjatywy e-kancelaria.app: LexArena (symulator rozprawy AI), Legal Atlas (mapa ryzyk), pomoc pro bono (rozpatrywana indywidualnie), Biblioteka Precedensów.",
   alternates: { canonical: "https://e-kancelaria.app/wkrotce" },
   // Strona zapowiedzi bez własnej treści — poza indeksem i mapą witryny (07.10.2026).
   robots: { index: false, follow: true },
@@ -16,7 +16,7 @@ export const metadata: Metadata = {
     images: [{ url: "https://e-kancelaria.app/og-image.png", width: 1200, height: 630 }],
     title: "Już wkrótce — roadmap e-kancelaria.app",
     description:
-      "LexArena, Legal Atlas, Pro Bono Layer, Biblioteka Precedensów — cztery inicjatywy, które zmienią pomoc prawną w Polsce.",
+      "LexArena, Legal Atlas, pomoc pro bono, Biblioteka Precedensów — cztery inicjatywy, które zmienią pomoc prawną w Polsce.",
     url: "https://e-kancelaria.app/wkrotce",
     siteName: "e-kancelaria.app",
     locale: "pl_PL",
@@ -86,22 +86,20 @@ const initiatives: Initiative[] = [
   {
     id: "pro-bono",
     icon: Heart,
-    kicker: "Wkrótce",
-    name: "Pro Bono Layer",
-    tagline: "Pierwsza pomoc prawna — bezpłatna dla osób w trudnej sytuacji",
+    kicker: "Rozpatrywana indywidualnie",
+    name: "Pomoc pro bono",
+    tagline: "Uznaniowa pomoc dla osób, które nie mogą opłacić analizy",
     description:
-      "Model 1-for-1: każda analiza w pakiecie Enterprise lub konsultacja ekspercka finansuje 3 pakiety bezpłatnej pierwszej pomocy prawnej dla osób z dochodem poniżej progu socjalnego. Weryfikacja dochodu przez zaświadczenie z MOPS/MOPR lub decyzję 500+. Patronat: organizacje pozarządowe działające w obszarze pomocy prawnej.",
+      "Pomoc pro bono nie jest pakietem ani programem z automatycznymi kryteriami. Prośbę kierujesz do supportu (support@e-kancelaria.app), który rozpatruje ją indywidualnie; decyzja o udzieleniu pomocy i jej zakresie ma charakter uznaniowy.",
     bullets: [
-      "Bezpłatny pakiet „Pierwsza pomoc prawna” (wartość 399 zł)",
-      "Weryfikacja dochodu przez dokumenty MOPS/MOPR",
-      "Finansowane z marży Enterprise i B2B",
-      "Patronat NGO — do ustalenia",
-      "Komunikacja wprost: „1 Enterprise = 3 pro bono”",
+      "Prośba e-mailem do supportu: support@e-kancelaria.app",
+      "Bez progów dochodowych i automatycznych kryteriów",
+      "Decyzja i zakres pomocy — indywidualnie, uznaniowo",
     ],
     why:
-      "Narzędzia prawne powstają zwykle z myślą o działach prawnych dużych firm. To powstaje dla osoby, która staje przed sądem sama i nie ma za sobą kancelarii.",
+      "Niektórzy staną przed sądem sami i nie opłacą nawet analizy. Dla takich sytuacji support może rozpatrzyć prośbę o pomoc nieodpłatną.",
     detailUrl: "/pro-bono",
-    detailLabel: "Zobacz pełną stronę programu",
+    detailLabel: "Jak poprosić o pomoc",
   },
   {
     id: "biblioteka-precedensow",

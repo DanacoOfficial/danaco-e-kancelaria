@@ -1128,7 +1128,7 @@ export default function CennikPage() {
             <div className="grid grid-cols-2 md:grid-cols-4 gap-6 mb-12">
               {[
                 { n: "96", label: "dedykowanych ścieżek prawnych (6 kategorii × 16 miast)" },
-                { n: `do ${CZAS_ANALIZY.minuty} min`, label: `zwykły czas analizy ${POCZATEK_LICZENIA}` },
+                { n: `do ${CZAS_ANALIZY.minuty} min`, label: `czas analizy ${POCZATEK_LICZENIA}` },
                 { n: "24/7", label: "dostępność — bez umawiania wizyt" },
                 { n: "AES-256", label: "szyfrowanie dokumentów, serwery w UE" },
               ].map((s) => (

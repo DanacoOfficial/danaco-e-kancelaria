@@ -76,7 +76,7 @@ export default function MapaStronyPage() {
                 { href: "/legal-atlas", label: "Legal Atlas — mapa ryzyk" },
                 { href: "/przyklad-analizy", label: "Przykład analizy prawnej" },
                 { href: "/lexarena", label: "LexArena — Symulator Rozprawy AI (wkrótce)" },
-                { href: "/pro-bono", label: "Pro Bono Layer (wkrótce)" },
+                { href: "/pro-bono", label: "Pomoc pro bono" },
                 { href: "/wkrotce", label: "Już wkrótce — roadmap" },
                 { href: "/dla-firm", label: "Dla firm" },
                 { href: "/dla-kancelarii", label: "Dla kancelarii" },

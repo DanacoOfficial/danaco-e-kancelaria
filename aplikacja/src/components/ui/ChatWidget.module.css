@@ -732,6 +732,14 @@
   }
 }
 
+/* Bąbelek ustępuje przyciskom kreatora i kasy ([data-czat-omija]); bez przesunięcia, by pomiar kolizji był stały. */
+.bubbleWrap[data-ustepuje="true"] {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 150ms ease, visibility 0s linear 150ms;
+}
+
 /* Ukrywanie bubble gdy panel jest otwarty */
 .bubbleWrap[data-panel-open="true"] {
   opacity: 0;

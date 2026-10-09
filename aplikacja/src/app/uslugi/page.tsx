@@ -204,7 +204,7 @@ export default function UslugiHubPage() {
               className="inline-flex items-center gap-2 px-6 py-3 rounded-[var(--radius-button)] font-semibold transition whitespace-nowrap"
               style={{
                 background: "var(--color-brand-secondary)",
-                color: "var(--color-brand-primary)",
+                color: "var(--color-text-primary)",
               }}
             >
               Rozpocznij analizę

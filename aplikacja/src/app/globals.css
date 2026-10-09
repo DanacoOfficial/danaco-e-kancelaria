@@ -161,6 +161,18 @@
   --radius-card: 1rem;
   --radius-input: 0.5rem;
   --radius-modal: 1.5rem;
+
+  /* Nazwy używane w stronach bazy LEX, usług, miast i poradników, wcześniej niezdefiniowane: nagłówek /uslugi
+     miał kolor tekstu na ciemnym tle, ramki brały kolor tekstu, a tła kart znikały (09.10.2026). */
+  --color-border: var(--color-border-default);
+  --color-bg: var(--color-bg-page);
+  --color-bg-card: var(--color-bg-surface-2);
+  --color-surface: var(--color-bg-surface);
+  --color-brand-secondary: var(--color-brand-gold);
+  --color-text-light-primary: var(--color-text-light);
+  --color-feedback-error: var(--color-error);
+  --color-brand-gold-rgb: 174, 138, 56;
+  --color-brand-primary-rgb: 45, 107, 72;
 }
 
 /* ---- TAILWIND v4 THEME ---- */

@@ -406,7 +406,7 @@ const obsluga = {
     else if (path === "/internal/czat" && request.method === "POST") {
       response = await handleCzat(request, env);
     }
-    // POST /internal/lex-omowienie — omowienie trafien wyszukiwarki, model Haiku
+    // POST /internal/lex-omowienie — omowienie trafien (Sonnet)
     else if (path === "/internal/lex-omowienie" && request.method === "POST") {
       response = await handleOmowienieLex(request, env);
     }

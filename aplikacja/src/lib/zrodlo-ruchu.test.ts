@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { zrodloRuchu } from "./zrodlo-ruchu";
+import { KLUCZ_ZRODLA, utrwalZrodlo, zapamietajWejscie, zrodloRuchu, zrodloZapisane } from "./zrodlo-ruchu";
 
 describe("zrodloRuchu", () => {
   it("rozpoznaje kliknięcie reklamy po gclid i bierze numer kampanii", () => {
@@ -31,5 +31,40 @@ describe("zrodloRuchu", () => {
 
   it("obcy serwis to odsyłacz", () => {
     expect(zrodloRuchu("/", "https://forum.example.pl/watek?id=1")).toEqual({ kanal: "odsylacz", zrodlo: "forum.example.pl" });
+  });
+});
+
+describe("źródło wejścia w sesji (SALES-06)", () => {
+  class Pamiec {
+    d = new Map<string, string>();
+    getItem(k: string) { return this.d.get(k) ?? null; }
+    setItem(k: string, v: string) { this.d.set(k, v); }
+  }
+
+  it("UTM ze strony wejścia /cennik przetrwa przejście wewnętrzne i zgodę daną później", () => {
+    const pamiec = new Pamiec();
+    zapamietajWejscie("https://e-kancelaria.app/cennik?utm_source=newsletter&utm_campaign=pazdziernik", "");
+    expect(pamiec.getItem(KLUCZ_ZRODLA)).toBeNull();
+    utrwalZrodlo(pamiec);
+    expect(zrodloZapisane(pamiec)).toEqual({ kanal: "kampania", zrodlo: "newsletter", kampania: "pazdziernik" });
+  });
+
+  it("powrót z płatności i wejście bezpośrednie nie nadpisują źródła; nowa reklama nadpisuje", () => {
+    const pamiec = new Pamiec();
+    zapamietajWejscie("https://e-kancelaria.app/?gclid=Abc&gad_campaignid=123", "https://www.google.com/");
+    utrwalZrodlo(pamiec);
+    zapamietajWejscie("https://e-kancelaria.app/wynik/1", "https://checkout.stripe.com/");
+    utrwalZrodlo(pamiec);
+    zapamietajWejscie("https://e-kancelaria.app/zgloszenie", "https://e-kancelaria.app/cennik");
+    utrwalZrodlo(pamiec);
+    expect(zrodloZapisane(pamiec)).toEqual({ kanal: "ads", zrodlo: "google", kampania: "123" });
+    zapamietajWejscie("https://e-kancelaria.app/?utm_source=facebook&utm_campaign=grupa", "");
+    utrwalZrodlo(pamiec);
+    expect(zrodloZapisane(pamiec)?.zrodlo).toBe("facebook");
+  });
+
+  it("bez pamięci sesji nie rzuca", () => {
+    expect(() => utrwalZrodlo(null)).not.toThrow();
+    expect(zrodloZapisane(null)).toBeNull();
   });
 });

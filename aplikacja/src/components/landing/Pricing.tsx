@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Check, Minus, Sparkles, ArrowRight, Lock } from "lucide-react";
 import { NAJTANSZY_PAKIET, NAJTANSZY_PAKIET_Z_PISMEM } from "@/data/plans";
+import { KROTKO_CZAS_ANALIZY, POCZATEK_LICZENIA } from "@/data/czas-realizacji";
 
 // Karta pokazuje jeden pakiet z katalogu (cena, limit, zakres); pismo procesowe ma cenę swojego pakietu.
 const PAKIET_KARTY = NAJTANSZY_PAKIET;
@@ -35,11 +36,11 @@ export default function Pricing() {
             </h2>
             <p className="text-xl text-[var(--color-text-secondary)] leading-relaxed">
               Bez umawiania wizyt. Bez czekania w kolejce. Wyślij zgłoszenie o
-              dowolnej porze — wynik analizy przychodzi zwykle w ciągu kilkunastu minut od płatności.
+              dowolnej porze — wynik analizy przychodzi {KROTKO_CZAS_ANALIZY} {POCZATEK_LICZENIA}.
             </p>
             <p className="text-sm text-[var(--color-text-muted)] mt-8">
-              Metodologia stosowana przez kancelarie prawne. Ta sama jakość
-              analizy — dostępna online, dla każdego, o każdej porze.
+              Analiza oparta na bazie prawa Danaco LEX, z przepisami wskazanymi tak,
+              żebyś mógł je sprawdzić — dostępna online, dla każdego, o każdej porze.
             </p>
           </div>
 

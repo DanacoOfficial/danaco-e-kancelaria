@@ -19,6 +19,7 @@ import { trackFunnel } from "@/lib/analytics";
 import { zapamietajKoszyk } from "@/lib/google-ads";
 import { kategoriaZAdresu, podtypZAdresu } from "@/lib/kategoria-zgloszenia";
 import { METODY_PLATNOSCI_PASEK } from "@/data/metody-platnosci";
+import { KROTKO_CZAS_ANALIZY, POCZATEK_LICZENIA } from "@/data/czas-realizacji";
 import { odciskUrzadzenia } from "@/lib/odcisk";
 import { questions as questionsData, subtypes } from "@/data/categories";
 import { useCaseContext } from "@/context/CaseContext";
@@ -749,7 +750,7 @@ function ZgloszeniePage({ konto, children }: { konto?: KontoKreatora; children?:
                     </li>
                     <li className="flex items-start gap-2">
                       <ClockIcon size={14} className="mt-0.5 shrink-0 text-[var(--color-brand-primary)]" />
-                      <span>Wynik zwykle w kilka minut, najpóźniej do 15 minut</span>
+                      <span>Wynik {KROTKO_CZAS_ANALIZY} {POCZATEK_LICZENIA}</span>
                     </li>
                   </ul>
 

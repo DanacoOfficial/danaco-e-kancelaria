@@ -48,7 +48,7 @@ export default function WhatYouGet() {
               Konkretną analizę, nie ogólniki
             </h2>
             <p className="text-xl text-[var(--color-text-secondary)] leading-relaxed mb-10">
-              Każde twierdzenie poparte przepisem lub orzeczeniem sądu. Wynik
+              Przepisy, a w wyższych pakietach orzeczenia z sygnaturami, wskazane tak, żebyś mógł je sprawdzić. Wynik
               dopasowany do Twojej sprawy — od prostego zapytania po pełną
               analizę z pismem procesowym.
             </p>

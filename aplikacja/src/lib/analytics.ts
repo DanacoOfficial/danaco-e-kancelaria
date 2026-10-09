@@ -1,7 +1,7 @@
 // Zdarzenia lejka (fire-and-forget): gtag, PostHog i własny /track Workera, wszystko wyłącznie po zgodzie.
 
 import { przekazZdarzenieKreatora } from "@/lib/google-ads";
-import { zrodloRuchu } from "@/lib/zrodlo-ruchu";
+import { utrwalZrodlo, zrodloRuchu, zrodloZapisane } from "@/lib/zrodlo-ruchu";
 
 type GtagFn = (command: string, eventName: string, params?: Record<string, unknown>) => void;
 type PostHogClient = { capture: (event: string, props?: Record<string, unknown>) => void };
@@ -55,15 +55,11 @@ function sesjaPomiaru(): string {
   } catch { return ""; }
 }
 
-// Pierwsze źródło wejścia w sesji (kanał, źródło, numer kampanii) dopisywane do zdarzeń własnego pomiaru.
+// Źródło wejścia w sesji (kanał, źródło, numer kampanii) ze strony wejścia, dopisywane do zdarzeń własnego pomiaru.
 function zrodloSesji(): Record<string, string> {
   try {
-    let zapis = sessionStorage.getItem("ek_zrodlo");
-    if (!zapis) {
-      zapis = JSON.stringify(zrodloRuchu(window.location.href, document.referrer));
-      sessionStorage.setItem("ek_zrodlo", zapis);
-    }
-    const z = JSON.parse(zapis) as { kanal?: string; zrodlo?: string; kampania?: string };
+    utrwalZrodlo(sessionStorage);
+    const z = zrodloZapisane(sessionStorage) ?? zrodloRuchu(window.location.href, document.referrer);
     return { zr: z.kanal ?? "", ...(z.zrodlo ? { zrz: z.zrodlo } : {}), ...(z.kampania ? { kam: z.kampania } : {}) };
   } catch {
     return {};

@@ -1,7 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Loader2, Send, CheckCircle2, AlertCircle } from "lucide-react";
+import { trackFunnel } from "@/lib/analytics";
+
+// Lejek formularza B2B po zgodzie analitycznej: tylko rodzaj formularza i kod błędu, bez treści pól (SALES-05).
 
 interface ContactB2BFormProps {
   type: "firma" | "kancelaria";
@@ -18,9 +21,14 @@ export default function ContactB2BForm({ type }: ContactB2BFormProps) {
   });
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const rozpoczety = useRef(false);
 
   const handleChange = (field: keyof typeof formData) =>
     (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+      if (!rozpoczety.current && field !== "website") {
+        rozpoczety.current = true;
+        trackFunnel("kontakt_firmowy_start", { typ: type });
+      }
       setFormData((prev) => ({ ...prev, [field]: e.target.value }));
     };
 
@@ -29,6 +37,7 @@ export default function ContactB2BForm({ type }: ContactB2BFormProps) {
     setStatus("submitting");
     setErrorMsg(null);
 
+    let kod = "siec";
     try {
       const res = await fetch("/api/kontakt-b2b", {
         method: "POST",
@@ -36,12 +45,15 @@ export default function ContactB2BForm({ type }: ContactB2BFormProps) {
         body: JSON.stringify({ ...formData, type }),
       });
       if (!res.ok) {
+        kod = String(res.status);
         const data = await res.json().catch(() => ({}));
         throw new Error(data.error || "Błąd wysyłania");
       }
+      trackFunnel("kontakt_firmowy_wyslany", { typ: type });
       setStatus("success");
       setFormData({ name: "", email: "", company: "", phone: "", message: "", website: "" });
     } catch (err) {
+      trackFunnel("kontakt_firmowy_blad", { typ: type, kod });
       setStatus("error");
       setErrorMsg(err instanceof Error ? err.message : "Nie udało się wysłać wiadomości.");
     }

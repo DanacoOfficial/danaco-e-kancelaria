@@ -31,6 +31,12 @@ import type { FAQItem } from "@/types";
 import SekcjaAnimacji from "@/components/media/SekcjaAnimacji";
 import FilmMarki from "@/components/media/FilmMarki";
 import { animacje, filmy } from "@/data/media";
+import {
+  CECHA_PRIORYTETU, PLAKIETKA_PAKIETU_Z_PISMEM, PREMIUM_PLAN, ROZBUDOWA_ANALIZY, dodatekPoId, planPoId,
+} from "@/data/plans";
+import { CZAS_ANALIZY, CZAS_KONSULTACJI, KROTKO_CZAS_ANALIZY, POCZATEK_LICZENIA } from "@/data/czas-realizacji";
+
+const kwota = (zl: number) => String(zl).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
 
 /* ─── TYPES ────────────────────────────────────────────────────────────── */
 
@@ -83,7 +89,7 @@ const packages: Package[] = [
     id: "basic",
     tier: "Basic",
     name: "Analiza",
-    price: 149,
+    price: planPoId("basic").price,
     subtitle: "1 dok. · do 15 stron / 10 MB",
     tagline: "Wiesz, na czym stoisz",
     badge: null,
@@ -104,7 +110,7 @@ const packages: Package[] = [
     id: "standard",
     tier: "Standard",
     name: "Analiza + Strategia",
-    price: 299,
+    price: planPoId("standard").price,
     subtitle: "1 dok. · do 18 stron / 12 MB",
     tagline: "Wiesz, co robić, kiedy i dlaczego",
     badge: "Polecany",
@@ -125,10 +131,10 @@ const packages: Package[] = [
     id: "pro",
     tier: "Pro",
     name: "Analiza + Pismo",
-    price: 399,
+    price: planPoId("pro").price,
     subtitle: "1 dok. · do 20 stron / 15 MB",
     tagline: "Gotowe do złożenia w sądzie",
-    badge: "Najpopularniejszy",
+    badge: PLAKIETKA_PAKIETU_Z_PISMEM,
     isPopular: true,
     features: [
       "Wszystko ze Standardu",
@@ -144,7 +150,7 @@ const packages: Package[] = [
     id: "enterprise",
     tier: "Enterprise",
     name: "Analiza + Orzecznictwo",
-    price: 449,
+    price: planPoId("enterprise").price,
     subtitle: "1–2 dok. · do 25 stron / 20 MB",
     tagline: "Głębia prawna na poziomie kancelarii",
     badge: null,
@@ -163,7 +169,7 @@ const packages: Package[] = [
     id: "pakiet-sprawy",
     tier: "Enterprise Plus",
     name: "Pakiet Sprawy",
-    price: 549,
+    price: planPoId("pakiet-sprawy").price,
     subtitle: "do 3 dok. · do 30 stron / 25 MB",
     tagline: "Analiza. Strategia. Pismo. Mapa. Karta.",
     badge: "Kompletny",
@@ -175,19 +181,11 @@ const packages: Package[] = [
       "Gotowe pismo procesowe PDF",
       "Mapa sprawy — 21 sekcji na salę sądową",
       "Karta kontrolna teczki z terminami i czynnościami",
-      "Wynik do 5 minut",
+      CECHA_PRIORYTETU,
     ],
     ctaLabel: "Wybierz Pakiet Sprawy",
     ctaVariant: "gold",
   },
-];
-
-const priceScale = [
-  { label: "Basic", price: "149 zł", id: "basic" },
-  { label: "Standard", price: "299 zł", id: "standard", popular: true },
-  { label: "Pro", price: "399 zł", id: "pro" },
-  { label: "Enterprise", price: "449 zł", id: "enterprise" },
-  { label: "Pakiet Sprawy", price: "549 zł", id: "pakiet-sprawy" },
 ];
 
 const addons: AddonDisplay[] = [
@@ -196,7 +194,7 @@ const addons: AddonDisplay[] = [
     icon: Zap,
     name: "Lex Boost",
     label: "PAKIET ROZSZERZONY",
-    price: "+99",
+    price: `+${dodatekPoId("lex-boost").price}`,
     tagline: "Drugi przebieg, głębsza pewność",
     desc: "Drugi, niezależny przebieg analizy często ujawnia ustalenia niewidoczne w pierwszym — szczególnie w sprawach złożonych lub z dużą liczbą faktów.",
     availableFor: ["Analiza", "Analiza + Strategia", "Analiza + Pismo"],
@@ -213,7 +211,7 @@ const addons: AddonDisplay[] = [
     icon: Sparkles,
     name: "Lex Boost+",
     label: "PAKIET ROZSZERZONY PLUS",
-    price: "+199",
+    price: `+${dodatekPoId("lex-boost-plus").price}`,
     tagline: "Maksymalna głębokość + sala sądowa",
     desc: "Wszystkie elementy Lex Boost oraz analiza na najwyższej głębokości z kompletnym przygotowaniem do rozprawy — scenariusze pytań, taktyka, kolejność dowodów.",
     availableFor: ["Analiza + Strategia", "Analiza + Pismo", "Analiza + Orzecznictwo", "Pakiet Sprawy"],
@@ -340,7 +338,7 @@ const pricingFaq: FAQItem[] = [
   },
   {
     q: "Co to jest Rozbudowa analizy i kiedy jej używać?",
-    a: "Rozbudowa to mechanizm powrotu do platformy przy każdym nowym dokumencie lub zmianie stanu sprawy — za 149 zł, bez zamawiania pełnej analizy od nowa. Platforma pamięta kontekst poprzedniej analizy. Dostępna dla wszystkich pakietów płatnych przez link w e-mailu z wynikami.",
+    a: `Rozbudowa to mechanizm powrotu do platformy przy każdym nowym dokumencie lub zmianie stanu sprawy — za ${ROZBUDOWA_ANALIZY.price} zł, bez zamawiania pełnej analizy od nowa. Platforma pamięta kontekst poprzedniej analizy. Dostępna dla wszystkich pakietów płatnych przez link w e-mailu z wynikami.`,
   },
   {
     q: "Co jeśli mam więcej niż jeden dokument?",
@@ -649,7 +647,7 @@ function ComparisonTable() {
                     </span>
                     {pkg.isPopular && (
                       <span className="text-xs font-bold px-3 py-1 rounded-full bg-[var(--color-brand-gold-dark)] text-white tracking-wide">
-                        ★ Popularny
+                        ★ {PLAKIETKA_PAKIETU_Z_PISMEM}
                       </span>
                     )}
                   </div>
@@ -1000,7 +998,7 @@ export default function CennikPage() {
               <div className="flex-1 text-center sm:text-left">
                 <span className="font-bold text-[var(--color-text-primary)]">Rozbudowa analizy</span>
                 <span className="mx-2 text-[var(--color-text-muted)]">·</span>
-                <span className="font-bold text-[var(--color-brand-gold-ink)]">149 zł</span>
+                <span className="font-bold text-[var(--color-brand-gold-ink)]">{ROZBUDOWA_ANALIZY.price} zł</span>
                 <span className="text-sm text-[var(--color-text-muted)]"> za rozszerzenie</span>
                 <p className="text-sm text-[var(--color-text-secondary)] mt-0.5">
                   Nowy dokument lub zmiana okoliczności — platforma aktualizuje wnioski bez zamawiania pełnej analizy od nowa.
@@ -1102,7 +1100,7 @@ export default function CennikPage() {
                       <div
                         className="text-2xl font-bold text-[var(--color-brand-primary)] font-display"
                       >
-                        +99 zł
+                        {ROZBUDOWA_ANALIZY.price} zł
                       </div>
                       <p className="text-[11px] text-[var(--color-text-muted)]">za rozszerzenie</p>
                     </div>
@@ -1130,7 +1128,7 @@ export default function CennikPage() {
             <div className="grid grid-cols-2 md:grid-cols-4 gap-6 mb-12">
               {[
                 { n: "96", label: "dedykowanych ścieżek prawnych (6 kategorii × 16 miast)" },
-                { n: "15 min", label: "średni czas analizy od opłacenia sprawy" },
+                { n: `do ${CZAS_ANALIZY.minuty} min`, label: `zwykły czas analizy ${POCZATEK_LICZENIA}` },
                 { n: "24/7", label: "dostępność — bez umawiania wizyt" },
                 { n: "AES-256", label: "szyfrowanie dokumentów, serwery w UE" },
               ].map((s) => (
@@ -1190,8 +1188,8 @@ export default function CennikPage() {
 
             <p className="mt-8 text-xs text-[var(--color-text-muted)] italic">
               Opinie pochodzą z okresu zamkniętego testu beta (Q1 2026). Imiona klientów zmienione
-              dla ochrony prywatności, treść oryginalna. Pełne opinie publikujemy po uzyskaniu
-              zgód i weryfikacji — planowane Q3 2026.
+              dla ochrony prywatności, treść oryginalna. Pełne opinie opublikujemy po uzyskaniu
+              zgód i weryfikacji.
             </p>
           </div>
         </section>
@@ -1266,7 +1264,7 @@ export default function CennikPage() {
                     </h3>
                     <div className="flex items-baseline gap-2 mb-2">
                       <span className="text-5xl md:text-6xl font-bold font-display text-[var(--color-brand-gold)]">
-                        1 000
+                        {kwota(PREMIUM_PLAN.price)}
                       </span>
                       <span className="text-2xl font-semibold text-[var(--color-text-muted)]">zł</span>
                     </div>
@@ -1277,12 +1275,12 @@ export default function CennikPage() {
 
                   <div className="py-5 border-t border-b border-[var(--color-border-subtle)] space-y-3 mb-6">
                     {[
-                      "Pisemna konsultacja prawna — odpowiedź w 24 godziny",
+                      `Pisemna konsultacja prawna — odpowiedź ${CZAS_KONSULTACJI.odpowiedz}`,
                       "Indywidualna analiza prowadzona osobiście",
                       "Weryfikacja i rozszerzenie wyników platformy",
                       "Rekomendacje taktyczne dopasowane do specyfiki sprawy",
                       "Możliwość zadawania dodatkowych pytań przez 7 dni",
-                      "Zawiera pełny Pakiet Sprawy (549 zł w cenie)",
+                      `Zawiera pełny Pakiet Sprawy (${planPoId("pakiet-sprawy").price} zł w cenie)`,
                     ].map((f) => (
                       <div key={f} className="flex items-start gap-2.5">
                         <Check size={16} className="text-[var(--color-brand-gold)] shrink-0 mt-0.5" />
@@ -1295,7 +1293,7 @@ export default function CennikPage() {
                     href="/zgloszenie?pakiet=konsultacja-ekspercka"
                     className="inline-flex items-center justify-center gap-2 w-full px-6 py-4 rounded-[var(--radius-button)] bg-[var(--color-brand-gold-dark)] text-white font-bold text-base hover:opacity-90 transition-opacity"
                   >
-                    Zamów konsultację — 1 000 zł
+                    Zamów konsultację — {kwota(PREMIUM_PLAN.price)} zł
                     <ArrowRight size={16} />
                   </Link>
                   <p className="text-sm text-[var(--color-text-muted)] mt-3">
@@ -1362,7 +1360,7 @@ export default function CennikPage() {
                   title: "Czas realizacji",
                   items: [
                     { label: "Wszystkie pakiety",       val: "start od razu po płatności", highlight: false },
-                    { label: "Wynik analizy",           val: "w ~15 minut",         highlight: true },
+                    { label: "Wynik analizy",           val: KROTKO_CZAS_ANALIZY,   highlight: true },
                     { label: "Konsultacja indyw.",      val: "do 24 godzin",        highlight: false },
                   ],
                 },
@@ -1591,7 +1589,7 @@ export default function CennikPage() {
               </Link>
             </div>
             <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
-              {["Bez rejestracji", "Jednorazowa opłata", "Karta · BLIK · przelew", "Wynik w ~15 minut"].map((t) => (
+              {["Bez rejestracji", "Jednorazowa opłata", "Karta · BLIK · przelew", `Wynik ${KROTKO_CZAS_ANALIZY}`].map((t) => (
                 <div key={t} className="flex items-center gap-1.5 text-sm text-[var(--color-text-light-muted)]">
                   <CheckCircle2 size={13} className="text-[var(--color-brand-400)] shrink-0" />
                   {t}

@@ -1,14 +1,9 @@
 import { describe, it, expect } from "vitest";
-import { BASE_PLANS, PREMIUM_PLAN, ADDONS, OVERAGE, PRODUKTY_DOKUPIENIA } from "./plans";
+import {
+  BASE_PLANS, PREMIUM_PLAN, ADDONS, OVERAGE, PRODUKTY_DOKUPIENIA, PLAKIETKA_PAKIETU_Z_PISMEM, NAJTANSZY_PAKIET_Z_PISMEM,
+} from "./plans";
 
-/**
- * Struktura cennika — stan po decyzji Operatora z 02.09.2026.
- *
- * Wcześniejsza wersja tych testów pilnowała trzech pakietów (audyt 2026-05-30).
- * Operator przywrócił sześć — Demo, Standard i Enterprise wróciły do sprzedaży,
- * a wraz z nimi nazwy typu "Analiza + Strategia". Testy pilnują teraz tego
- * stanu; padały od 02.09 i przez to nie chroniły już niczego.
- */
+// Struktura cennika — stan po decyzji Operatora z 02.09.2026 (pięć pakietów bazowych, Demo wycofane 04.09.2026).
 describe("BASE_PLANS — pięć pakietów wg decyzji Operatora", () => {
   it("ma DOKŁADNIE 5 pakietów bazowych", () => {
     expect(BASE_PLANS).toHaveLength(5);
@@ -35,9 +30,8 @@ describe("BASE_PLANS — pięć pakietów wg decyzji Operatora", () => {
     expect(BASE_PLANS.find((p) => p.id === "enterprise")?.price).toBe(449);
   });
 
-  it("plakietkę 'Najpopularniejszy' nosi DOKŁADNIE jeden pakiet", () => {
-    const ile = BASE_PLANS.filter((p) => p.badge === "Najpopularniejszy").length;
-    expect(ile).toBe(1);
+  it("żadna plakietka nie twierdzi popularności bez danych sprzedaży (audyt SALES 09.10)", () => {
+    expect(BASE_PLANS.filter((p) => /popularn/i.test(p.badge ?? ""))).toEqual([]);
   });
 
   it("każdy pakiet ma min 4 features (klient widzi co dostaje)", () => {
@@ -46,8 +40,9 @@ describe("BASE_PLANS — pięć pakietów wg decyzji Operatora", () => {
     }
   });
 
-  it("pro pakiet ma badge 'Najpopularniejszy' (psycho-marketing default)", () => {
-    expect(BASE_PLANS.find((p) => p.id === "pro")?.badge).toBe("Najpopularniejszy");
+  it("plakietka „Najtańszy z pismem” stoi przy najtańszym pakiecie z pismem procesowym", () => {
+    const z = BASE_PLANS.filter((p) => p.badge === PLAKIETKA_PAKIETU_Z_PISMEM);
+    expect(z.map((p) => p.id)).toEqual([NAJTANSZY_PAKIET_Z_PISMEM.id]);
   });
 });
 

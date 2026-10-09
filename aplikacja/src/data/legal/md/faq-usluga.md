@@ -6,11 +6,11 @@ e-Kancelaria to usługa jednorazowej analizy prawnej online. Opisujesz swój pro
 
 ### Czym e-Kancelaria różni się od wizyty u prawnika?
 
-Tradycyjna porada prawna w kancelarii zwykle kosztuje kilkaset złotych za samą rozmowę. e-Kancelaria daje Ci pełną analizę sytuacji od 149 zł, a pakiety z projektem pisma procesowego są dostępne od 399 zł. Wynik dostajesz na email w ciągu godziny, nie za dwa tygodnie.
+Tradycyjna porada prawna w kancelarii zwykle kosztuje kilkaset złotych za samą rozmowę. e-Kancelaria daje Ci pełną analizę sytuacji od 149 zł, a pakiety z projektem pisma procesowego są dostępne od 399 zł. Wynik dostajesz na email zwykle do 30 minut od zaksięgowania płatności, nie za dwa tygodnie.
 
 ### Czym e-Kancelaria różni się od darmowych porad w internecie?
 
-Darmowe porady w internecie są ogólne — dotyczą „typowej sytuacji”, nie Twojej. e-Kancelaria analizuje konkretnie Twój przypadek, Twoje dokumenty, Twoje daty i Twoje okoliczności. Każda odpowiedź jest poparta przepisami i orzecznictwem sądowym.
+Darmowe porady w internecie są ogólne — dotyczą „typowej sytuacji”, nie Twojej. e-Kancelaria analizuje konkretnie Twój przypadek, Twoje dokumenty, Twoje daty i Twoje okoliczności. Analiza wskazuje przepisy, a w pakietach z orzecznictwem także wyroki z sygnaturami, które możesz sprawdzić samodzielnie.
 
 ### Czy e-Kancelaria to kancelaria prawna?
 
@@ -30,7 +30,7 @@ Nie. Przed zakupem nie ma rejestracji ani ustawiania hasła. Opisujesz sprawę, 
 
 ### Jak wygląda cały proces krok po kroku?
 
-Trzy kroki. Krok 1: opisujesz swoją sprawę własnymi słowami i opcjonalnie dodajesz dokumenty (pismo z sądu, umowę, wezwanie). Krok 2: podajesz email, widzisz cenę i płacisz jednorazowo. Krok 3: na Twój email trafia odsyłacz do analizy prawnej, strategii działania i — w pakietach z pismem — projektu pisma — w ciągu godziny, zazwyczaj dużo szybciej.
+Trzy kroki. Krok 1: opisujesz swoją sprawę własnymi słowami i opcjonalnie dodajesz dokumenty (pismo z sądu, umowę, wezwanie). Krok 2: podajesz email, widzisz cenę i płacisz jednorazowo. Krok 3: na Twój email trafia odsyłacz do analizy prawnej, strategii działania i — w pakietach z pismem — projektu pisma — zwykle do 30 minut od zaksięgowania płatności.
 
 ### Czy muszę znać terminy prawne żeby opisać sprawę?
 
@@ -54,4 +54,4 @@ Tak. Każde zlecenie jest osobne. Jeśli masz inną sprawę albo potrzebujesz an
 
 ### Czy e-Kancelaria działa 24/7?
 
-Tak. Zlecenie możesz złożyć o każdej porze. Analizy realizowane są w trybie ciągłym — wynik otrzymasz w ciągu godziny niezależnie od pory dnia.
+Tak. Zlecenie możesz złożyć o każdej porze. Analizy realizowane są w trybie ciągłym — wynik otrzymasz zwykle do 30 minut od zaksięgowania płatności, niezależnie od pory dnia.

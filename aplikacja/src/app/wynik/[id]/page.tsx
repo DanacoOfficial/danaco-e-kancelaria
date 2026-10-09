@@ -25,7 +25,7 @@ const WORKER_URL = process.env.NEXT_PUBLIC_WORKER_URL || "https://api.e-kancelar
 const POLL_INTERVAL = 4000; // 4 sekundy przez pierwsze 2 minuty
 const POLL_INTERVAL_DLUGI = 10_000; // potem co 10 sekund
 const PROG_DLUGIEGO_ODPYTYWANIA_MS = 2 * 60 * 1000;
-// Analiza w Claude Code CLI trwa 2–10 min, z ponowieniem dłużej; obiecujemy 15 min.
+// Zwykły czas analizy: data/czas-realizacji.ts; dłuższe oczekiwanie kończy się komunikatem o wysyłce e-mailem.
 const MAX_WAIT_MS = 35 * 60 * 1000; // pełny pipeline wtyczki Danaco Core CRS; równe progowi strażnika Workera
 
 interface WorkerMeta {

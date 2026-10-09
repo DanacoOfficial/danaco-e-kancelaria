@@ -3,16 +3,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { BASE_PLANS, PREMIUM_PLAN } from "./plans";
 
-/**
- * Ceny zyja w trzech niezaleznych kopiach: `src/data/plans.ts` oraz wlasne
- * tablice pakietow na stronach `/cennik` i `/jakie-sprawy`. Rozjazd juz raz
- * wyszedl na jaw — plakietka "Najpopularniejszy" wskazywala inny pakiet
- * w kazdej z kopii.
- *
- * Scalenie do jednego zrodla to osobna, wieksza zmiana. Do tego czasu ten test
- * zamienia cichy rozjazd w czerwony wynik: kazda cena z `plans.ts` musi dac sie
- * znalezc na obu stronach, a strony nie moga podawac ceny, ktorej cennik nie zna.
- */
+// /cennik i /konsultacja biorą ceny z plans.ts; /jakie-sprawy ma własną kopię pilnowaną tym testem.
 const KORZEN = join(__dirname, "..", "..");
 
 function plikiZrodel(katalog: string): string[] {
@@ -26,9 +17,26 @@ function plikiZrodel(katalog: string): string[] {
 }
 
 const STRONY = [
-  ["/cennik", "src/app/cennik/page.tsx"],
   ["/jakie-sprawy", "src/app/jakie-sprawy/page.tsx"],
 ] as const;
+
+describe("/cennik bierze ceny z katalogu (SALES-01)", () => {
+  const tresc = readFileSync(join(KORZEN, "src/app/cennik/page.tsx"), "utf8");
+
+  it("pakiety, dodatki, rozbudowa i konsultacja z plans.ts, bez cen wpisanych w kod", () => {
+    for (const nazwa of ["planPoId(", "dodatekPoId(", "ROZBUDOWA_ANALIZY.price", "PREMIUM_PLAN.price"]) {
+      expect(tresc).toContain(nazwa);
+    }
+    expect(tresc.match(/price:\s*["`+]*\d/g) ?? []).toEqual([]);
+  });
+
+  it("plakietki cennika i /jakie-sprawy nie twierdzą popularności ani terminu bez danych", () => {
+    for (const plik of ["src/app/cennik/page.tsx", "src/app/jakie-sprawy/page.tsx"]) {
+      const t = readFileSync(join(KORZEN, plik), "utf8");
+      expect(t, plik).not.toMatch(/Najpopularniejsz|★ Popularny|planowane Q[1-4]/);
+    }
+  });
+});
 
 // Konsultacja ekspercka (1000 zl) ma wlasna strone /konsultacja i celowo nie
 // stoi w cenniku podstawowym — sprawdzamy ja osobno.
@@ -68,20 +76,7 @@ describe("Zgodnosc cen miedzy plans.ts a stronami", () => {
   }
 });
 
-/**
- * Zwrot "od NN zl" stoi w 44 plikach — w metadanych strony glownej, na stronach
- * miejskich, w poradach. To najbardziej prawdopodobne miejsce, w ktorym zmiana
- * cennika zostanie zapomniana: cennik sie zmieni, a zdanie zostanie stare.
- *
- * Sprawdzone 04.09: na jednej stronie porad stalo "od 149 zl" przy cenniku
- * mowiacym 99 zl. Weszlo z zapisem stanu z 02.09, wiec ktos zaczal zmiane
- * cennika i jej nie dokonczyl. Klient czytal inna cene, niz naliczala kasa.
- *
- * Sprawdzane sa wylacznie zdania o NASZEJ usludze. Witryna slusznie podaje tez
- * koszty cudze — oplate sadowa 30 zl od wniosku o upadlosc, zaliczke na opinie
- * bieglych, rynkowe stawki adwokackie dla porownania — i te nie maja nic
- * wspolnego z cennikiem.
- */
+// Zwrot „od NN zł” w zdaniach o naszej usłudze musi podawać cenę z katalogu; koszty cudze (opłaty sądowe) pomijamy.
 describe("Zdania o cenie zgodne z cennikiem", () => {
   const WZOR = /(?:od|za|juz od|już od)\s+(\d{2,4})\s?zł/g;
   const dozwolone = new Set([...BASE_PLANS, PREMIUM_PLAN].map((p) => p.price).filter((c) => c > 0));

@@ -1,0 +1,68 @@
+import { describe, it, expect } from "vitest";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { OPIS_CZASU_ANALIZY, CZAS_ANALIZY } from "./czas-realizacji";
+import { faqItems } from "./faq";
+import { BASE_PLANS, PREMIUM_PLAN } from "./plans";
+import { OPIS_CZASU_ANALIZY as OPIS_WORKERA } from "../../../worker/src/lib/czas-realizacji";
+import { templateSignupVerify } from "../../../worker/src/lib/email-templates";
+
+// SALES-03: jeden zapis czasu na cenniku, zgłoszeniu, w FAQ, „Jak to działa”, na stronie głównej i w mailach.
+const KORZEN = join(__dirname, "..", "..", "..");
+const POWIERZCHNIE = [
+  "aplikacja/src/app/cennik/page.tsx",
+  "aplikacja/src/app/zgloszenie/page.tsx",
+  "aplikacja/src/app/zgloszenie/layout.tsx",
+  "aplikacja/src/app/zgloszenie/Kreator.tsx",
+  "aplikacja/src/components/form/FreePreview.tsx",
+  "aplikacja/src/app/jak-to-dziala/page.tsx",
+  "aplikacja/src/app/jak-to-dziala/layout.tsx",
+  "aplikacja/src/app/page.tsx",
+  "aplikacja/src/app/layout.tsx",
+  "aplikacja/src/app/manifest.ts",
+  "aplikacja/src/app/konsultacja/page.tsx",
+  "aplikacja/src/app/jakie-sprawy/page.tsx",
+  "aplikacja/src/components/landing/HeroSection.tsx",
+  "aplikacja/src/components/landing/HowItWorks.tsx",
+  "aplikacja/src/components/landing/Pricing.tsx",
+  "aplikacja/src/components/landing/FinalCTA.tsx",
+  "aplikacja/src/data/hero-headlines.ts",
+  "aplikacja/src/data/faq.ts",
+  "aplikacja/src/data/plans.ts",
+  "aplikacja/src/data/legal/md/faq-analiza.md",
+  "aplikacja/src/data/legal/md/faq-usluga.md",
+  "aplikacja/src/data/legal/md/faq-prawne.md",
+  "aplikacja/src/data/legal/md/faq-b2b-diagnostyka.md",
+  "aplikacja/src/data/legal/md/o-nas.md",
+  "worker/src/lib/email-templates.ts",
+];
+
+// Zapisy sprzed audytu: 5 i 15 minut, „kilka/kilkanaście minut”, „w ciągu godziny”, „natychmiast”, „średnio”.
+const NIEPOTWIERDZONE =
+  /\b(?:do |w |~ ?)(?:5|15) ?min|piętnast|kilkunastu minut|kilku minut|kilka minut|kilkanaście minut|w ciągu minut|w ciągu godziny|(?:dostaniesz|otrzymasz|wynik|odpowiedź)[^.]{0,40}natychmiast|średni czas/i;
+
+describe("czas realizacji: jedna definicja", () => {
+  it("Worker podaje w mailach ten sam zapis co witryna", () => {
+    expect(OPIS_WORKERA).toBe(OPIS_CZASU_ANALIZY);
+    expect(templateSignupVerify("a@b.pl", "https://x").html).toContain(OPIS_CZASU_ANALIZY);
+  });
+
+  it("żadna powierzchnia sprzedaży nie deklaruje czasu spoza definicji", () => {
+    const bledy: string[] = [];
+    for (const plik of POWIERZCHNIE) {
+      readFileSync(join(KORZEN, plik), "utf8").split("\n").forEach((linia, i) => {
+        if (NIEPOTWIERDZONE.test(linia) && !/ważny 15 minut/.test(linia)) bledy.push(`${plik}:${i + 1}: ${linia.trim().slice(0, 90)}`);
+      });
+    }
+    expect(bledy).toEqual([]);
+  });
+
+  it("FAQ i pakiety używają zapisu z definicji, priorytet nie obiecuje minut", () => {
+    const faq = faqItems.map((f) => f.a).join(" ");
+    expect(faq).toContain(OPIS_CZASU_ANALIZY);
+    expect(faq).toContain(CZAS_ANALIZY.opoznienie);
+    for (const p of [...BASE_PLANS, PREMIUM_PLAN]) {
+      expect(p.features.filter((f) => /\d+ ?minut/.test(f)), p.id).toEqual([]);
+    }
+  });
+});

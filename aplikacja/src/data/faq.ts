@@ -1,5 +1,9 @@
 import type { FAQItem } from "@/types";
 import { opisMetodPlatnosci } from "@/data/metody-platnosci";
+import { ADDONS, BASE_PLANS, NAJTANSZY_PAKIET, ROZBUDOWA_ANALIZY } from "@/data/plans";
+import { CZAS_ANALIZY, OPIS_CZASU_ANALIZY } from "@/data/czas-realizacji";
+
+const NAJDROZSZY_PAKIET = BASE_PLANS.reduce((max, p) => (p.price > max.price ? p : max));
 
 export const faqItems: FAQItem[] = [
   {
@@ -11,12 +15,12 @@ export const faqItems: FAQItem[] = [
     a: "Tak. Jeśli analiza zawiera błąd merytoryczny — wskazuje przepisy nieadekwatne do sprawy, pomija kluczowe aspekty lub zawiera błędne podstawy prawne — przysługuje Ci pełny zwrot. Zgłoszenia reklamacyjne rozpatrujemy w ciągu 14 dni. Napisz na support@e-kancelaria.app z numerem sprawy i opisem błędu.",
   },
   {
-    q: "Co jeśli analiza nie przyjdzie w 15 minut?",
-    a: "Standardowo analiza jest gotowa w ciągu 5-15 minut. Przy szczególnie dużym obciążeniu może potrwać do 30 minut. Jeśli po 30 minutach nadal nie masz wyniku, skontaktuj się z nami na support@e-kancelaria.app — odpowiemy niezwłocznie i w razie problemu zwrócimy opłatę.",
+    q: `Co jeśli analiza nie przyjdzie w ${CZAS_ANALIZY.minuty} minut?`,
+    a: `${CZAS_ANALIZY.opoznienie} Możesz też napisać na support@e-kancelaria.app z numerem sprawy — odpowiemy niezwłocznie.`,
   },
   {
     q: "Jak szybko dostanę analizę?",
-    a: "Standardowo w ciągu kilku minut od wgrania dokumentu i dokonania płatności. System automatycznie analizuje Twoją sprawę, sprawdza przepisy i orzecznictwo, a następnie generuje kompletną analizę z rekomendacjami.",
+    a: `${OPIS_CZASU_ANALIZY} Wynik trafia na stronę wyniku i na podany adres e-mail, więc po płatności możesz zamknąć stronę.`,
   },
   {
     q: "Czy mogę użyć analizy w sądzie?",
@@ -36,7 +40,7 @@ export const faqItems: FAQItem[] = [
   },
   {
     q: "Czy mogę wgrać kilka dokumentów naraz?",
-    a: "Tak. Każdy dokument do 8 stron to 149 zł. Kolejne dokumenty w tym samym zgłoszeniu z rabatem 50%. Możesz wgrać do 10 plików jednocześnie.",
+    a: `Tak. Cena zależy od pakietu, nie od liczby plików: pakiety kosztują od ${NAJTANSZY_PAKIET.price} zł do ${NAJDROZSZY_PAKIET.price} zł, a każdy ma limit materiału — od ${NAJTANSZY_PAKIET.docLimit.pages} stron i ${NAJTANSZY_PAKIET.docLimit.mb} MB do ${NAJDROZSZY_PAKIET.docLimit.pages} stron i ${NAJDROZSZY_PAKIET.docLimit.mb} MB. Dodatki ${ADDONS.map((a) => `${a.name} (+${a.price} zł)`).join(" i ")} dobierasz w koszyku, a kolejny dokument do zakończonej sprawy dodasz Rozbudową analizy za ${ROZBUDOWA_ANALIZY.price} zł.`,
   },
   {
     q: "Czy wynik można pobrać jako PDF?",

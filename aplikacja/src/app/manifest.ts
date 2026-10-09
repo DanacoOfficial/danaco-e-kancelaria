@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { KROTKO_CZAS_ANALIZY } from "@/data/czas-realizacji";
 
 /**
  * Manifest aplikacji internetowej.
@@ -11,7 +12,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "e-kancelaria.app — pomoc prawna online",
     short_name: "e-kancelaria",
     description:
-      "Analiza prawna i gotowe pismo procesowe online. Sprzeciw od nakazu zapłaty, pozew, analiza umowy — w ~15 minut.",
+      `Analiza prawna i gotowe pismo procesowe online. Sprzeciw od nakazu zapłaty, pozew, analiza umowy — ${KROTKO_CZAS_ANALIZY}.`,
     start_url: "/",
     display: "standalone",
     background_color: "#0C1F14",

@@ -1,8 +1,11 @@
 "use client";
 
 import Script from "next/script";
-import { useSyncExternalStore } from "react";
-import { SKRYPT_CONSENT_MODE, planTaguGoogle, skryptKonfiguracji, wartoscZgody, zgodaReklamowa } from "@/lib/consent-mode";
+import { useEffect, useSyncExternalStore } from "react";
+import {
+  SKRYPT_CONSENT_MODE, planTaguGoogle, skryptKonfiguracji, wartoscZgody, zgodaAnalityczna, zgodaReklamowa,
+} from "@/lib/consent-mode";
+import { utrwalZrodlo, zapamietajWejscie } from "@/lib/zrodlo-ruchu";
 import { ZDARZENIE_ZGODY } from "@/lib/zgoda-cookies";
 import { TAG_TYLKO_PO_ZGODZIE, adresZParametramiKlikniecia, parametryKlikniecia } from "@/lib/google-ads";
 
@@ -14,8 +17,17 @@ interface TagGoogleProps {
   ga4?: string;
 }
 
-// Parametry kliknięcia z adresu wejścia, tylko w pamięci karty.
+// Parametry kliknięcia i źródło ruchu z adresu wejścia, tylko w pamięci karty do czasu zgody.
 const KLIKNIECIE_WEJSCIA = typeof window === "undefined" ? "" : parametryKlikniecia(window.location.href);
+if (typeof window !== "undefined") zapamietajWejscie(window.location.href, document.referrer);
+
+function pamiecSesji(): Storage | null {
+  try {
+    return window.sessionStorage;
+  } catch {
+    return null;
+  }
+}
 
 const zgodaZCiasteczka = () => wartoscZgody(document.cookie);
 
@@ -38,6 +50,9 @@ function subskrybuj(powiadom: () => void): () => void {
 export default function TagGoogle({ id, ga4 }: TagGoogleProps) {
   const zgoda = useSyncExternalStore(subskrybuj, zgodaZCiasteczka, () => "");
   const plan = planTaguGoogle(zgoda, id, ga4, TAG_TYLKO_PO_ZGODZIE);
+  useEffect(() => {
+    if (zgodaAnalityczna(zgoda)) utrwalZrodlo(pamiecSesji());
+  }, [zgoda]);
   return (
     <>
       <Script id="tag-google-zgoda" strategy="beforeInteractive" dangerouslySetInnerHTML={{ __html: SKRYPT_CONSENT_MODE }} />

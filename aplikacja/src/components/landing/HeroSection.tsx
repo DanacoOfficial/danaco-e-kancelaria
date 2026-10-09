@@ -7,12 +7,14 @@ import { JusticeIcon } from "@/components/icons/LegalIcons";
 import { trackFunnel } from "@/lib/analytics";
 import ObrazTla from "@/components/ui/ObrazTla";
 import { adresStrefy } from "@/lib/strefa-klienta";
+import { NAJTANSZY_PAKIET, NAJTANSZY_PAKIET_Z_PISMEM } from "@/data/plans";
+import { KROTKO_CZAS_ANALIZY, POCZATEK_LICZENIA } from "@/data/czas-realizacji";
 
 const heroTrust = [
   { icon: JusticeIcon, text: "Analiza oparta na przepisach i orzecznictwie" },
   { icon: Shield, text: "Połączenie szyfrowane, aplikacja na serwerach w UE" },
   { icon: Clock, text: "Dostępni 24h / 7 dni w tygodniu" },
-  { icon: FileCheck, text: "Wynik do 15 min po zapłacie" },
+  { icon: FileCheck, text: `Wynik ${KROTKO_CZAS_ANALIZY} ${POCZATEK_LICZENIA}` },
 ];
 
 export default function HeroSection() {
@@ -58,11 +60,11 @@ export default function HeroSection() {
               </Link>
             </div>
             <div className="mt-4 text-sm md:text-base text-[var(--color-text-light-secondary)] font-medium tracking-wide animate-fade-in">
-              <span className="text-[var(--color-brand-gold)] font-bold">149 zł</span> — analiza{" "}
+              <span className="text-[var(--color-brand-gold)] font-bold">{NAJTANSZY_PAKIET.price} zł</span> — analiza{" "}
               <span className="text-[var(--color-brand-gold)]">&middot;</span>{" "}
-              <span className="text-[var(--color-brand-gold)] font-bold">399 zł</span> — z gotowym pismem{" "}
+              <span className="text-[var(--color-brand-gold)] font-bold">{NAJTANSZY_PAKIET_Z_PISMEM.price} zł</span> — z gotowym pismem{" "}
               <span className="text-[var(--color-brand-gold)]">&middot;</span>{" "}
-              w 15 min
+              {KROTKO_CZAS_ANALIZY}
             </div>
 
             {/* Konto od pierwszego ekranu: logowanie i rejestracja osobno dla użytkowników i dla kancelarii. */}

@@ -1,25 +1,12 @@
-/**
- * Pakiety usług — 3 outcome-first plany.
- *
- * Audyt 2026-05-30 wykazał, że poprzednia struktura (7 pakietów + 2 dodatki)
- * powodowała paradox of choice (Hick's Law) i była głównym blockerem konwersji.
- *
- * Nowa struktura — 3 pakiety nazwane przez REZULTAT, nie przez technologię:
- *   1. "Sprawdź sytuację"     149 zł — analiza prawna (czy mam szanse, co robić)
- *   2. "Gotowe pismo"        399 zł — analiza + pismo procesowe PDF  ← DEFAULT
- *   3. "Kompleksowa pomoc"   549 zł — wszystko + orzecznictwo + mapa sprawy
- *
- * Konsultacja ekspercka (1000 zł) — przeniesiona na osobną stronę /konsultacja.
- * Lex Boost / Lex Boost+ — dodatki z cennika, w koszyku kreatora i w mailu z wynikiem.
- *
- * Pakiet Demo (0 zł) wycofany 04.09.2026 (plan prac, e24) — przyciski prowadza na /przyklad-analizy.
- *
- * Cennik jest FLAT FEE per pakiet, bez wycen słownych/per-page overage.
- * Audyt: poprzednia logika "149 zł + 50% za każde dodatkowe 500 słów" stwarzała
- * niespójność z hero "149 zł" i odstraszała.
- */
+// Katalog pakietów, dodatków i dokupień: jedyne źródło cen witryny (Worker: lib/oferta.ts). Cena ryczałtowa za pakiet.
+
+import { CZAS_KONSULTACJI } from "./czas-realizacji";
 
 export type PlanColor = "default" | "primary" | "gold" | "premium";
+
+export const PLAKIETKA_PAKIETU_Z_PISMEM = "Najtańszy z pismem";
+
+export const CECHA_PRIORYTETU = "Priorytet w kolejce analiz";
 
 export interface Plan {
   id: string;
@@ -84,7 +71,7 @@ export const BASE_PLANS: Plan[] = [
     name: "Gotowe pismo",
     price: 399,
     tagline: "Pismo procesowe gotowe do złożenia w sądzie",
-    badge: "Najpopularniejszy",
+    badge: PLAKIETKA_PAKIETU_Z_PISMEM,
     docLimit: { pages: 20, mb: 15 },
     features: [
       "Wszystko ze „Sprawdź sytuację”",
@@ -125,7 +112,7 @@ export const BASE_PLANS: Plan[] = [
       "Warianty strategii A / B / C",
       "Scenariusze pytań sędziego",
       "Mapa sprawy — 21 sekcji",
-      "Priorytet — wynik do 5 minut",
+      CECHA_PRIORYTETU,
     ],
     addonsAllowed: ["lex-boost-plus"],
     color: "gold",
@@ -145,7 +132,7 @@ export const PREMIUM_PLAN: Plan = {
   badge: "Premium",
   docLimit: { pages: 50, mb: 50 },
   features: [
-    "Pisemna konsultacja prawna — odpowiedź w 24 godziny",
+    `Pisemna konsultacja prawna — odpowiedź ${CZAS_KONSULTACJI.odpowiedz}`,
     "Indywidualna analiza prowadzona osobiście",
     "Weryfikacja i rozszerzenie wyników platformy",
     "Rekomendacje taktyczne dla specyfiki sprawy",
@@ -198,10 +185,24 @@ export interface ProduktDokupienia {
 }
 
 /** Zamówienia z linku w mailu z wynikiem: rozbudowa analizy i dodatek dokupiony. */
+export const ROZBUDOWA_ANALIZY: ProduktDokupienia = { id: "rozbudowa-analizy", name: "Rozbudowa analizy", price: 149 };
+
 export const PRODUKTY_DOKUPIENIA: ProduktDokupienia[] = [
-  { id: "rozbudowa-analizy", name: "Rozbudowa analizy", price: 149 },
+  ROZBUDOWA_ANALIZY,
   ...ADDONS.map((a) => ({ id: a.id, name: a.name, price: a.price })),
 ];
+
+export function planPoId(id: string): Plan {
+  const plan = [...BASE_PLANS, PREMIUM_PLAN].find((p) => p.id === id);
+  if (!plan) throw new Error(`Brak pakietu ${id} w katalogu`);
+  return plan;
+}
+
+export function dodatekPoId(id: string): Addon {
+  const dodatek = ADDONS.find((a) => a.id === id);
+  if (!dodatek) throw new Error(`Brak dodatku ${id} w katalogu`);
+  return dodatek;
+}
 
 /**
  * Overage — zachowane jako 0/0 dla backwards compatibility z istniejącym kodem

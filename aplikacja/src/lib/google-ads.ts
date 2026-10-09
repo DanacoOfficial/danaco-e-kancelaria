@@ -1,4 +1,4 @@
-import { wartoscZgody, zgodaReklamowa } from "@/lib/consent-mode";
+import { wartoscZgody, zgodaAnalityczna, zgodaReklamowa } from "@/lib/consent-mode";
 
 // Konto Google Ads witryny (publiczny identyfikator tagu, widoczny w źródle strony). Zmienna środowiskowa
 // ma pierwszeństwo, ale jej brak po przeprowadzce na danaco-server nie może już wyłączyć tagu.
@@ -41,13 +41,32 @@ export interface DaneKonwersji {
 
 type Wywolanie = [string, string, Record<string, unknown>];
 
-// Wywołania gtag dla konwersji; czysta funkcja bez zapisu. Tylko wartość, waluta, numer transakcji i pakiet.
+export type KanalPomiaru = "ga4" | "ads";
+
+export interface ZgodyPomiaru {
+  analityczna: boolean;
+  reklamowa: boolean;
+}
+
+export interface CeleKonwersji {
+  ga4: string;
+  ads: string;
+  etykiety: Record<RodzajKonwersji, string | undefined>;
+}
+
+const WZOR_GA4 = /^G-[A-Z0-9]+$/;
+
+function celeDomyslne(): CeleKonwersji {
+  return { ga4: (process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID ?? "").trim(), ads: ID_GOOGLE_ADS, etykiety: ETYKIETY };
+}
+
+// Zdarzenia e-commerce GA4 idą przy zgodzie analitycznej, konwersje Google Ads wyłącznie przy reklamowej (SALES-04).
 export function wywolaniaKonwersji(
   rodzaj: RodzajKonwersji,
   dane: DaneKonwersji,
-  idKonta: string = ID_GOOGLE_ADS,
-  etykiety: Record<RodzajKonwersji, string | undefined> = ETYKIETY,
-): Wywolanie[] {
+  zgody: ZgodyPomiaru,
+  cele: CeleKonwersji = celeDomyslne(),
+): { kanal: KanalPomiaru; wywolanie: Wywolanie }[] {
   const parametry: Record<string, unknown> = {};
   if (typeof dane.wartosc === "number" && Number.isFinite(dane.wartosc) && dane.wartosc > 0) {
     parametry.value = dane.wartosc;
@@ -57,10 +76,17 @@ export function wywolaniaKonwersji(
   if (dane.pakiet && parametry.value !== undefined) {
     parametry.items = [{ item_id: dane.pakiet, item_name: dane.pakiet, price: parametry.value, quantity: 1 }];
   }
-  const wywolania: Wywolanie[] = [["event", NAZWY_ZDARZEN[rodzaj], { ...parametry }]];
-  const etykieta = etykiety[rodzaj]?.trim();
-  if (etykieta) wywolania.push(["event", "conversion", { send_to: `${idKonta}/${etykieta}`, ...parametry }]);
-  return wywolania;
+  const nazwa = NAZWY_ZDARZEN[rodzaj];
+  const wynik: { kanal: KanalPomiaru; wywolanie: Wywolanie }[] = [];
+  if (zgody.analityczna && WZOR_GA4.test(cele.ga4)) {
+    wynik.push({ kanal: "ga4", wywolanie: ["event", nazwa, { ...parametry, send_to: cele.ga4 }] });
+  }
+  if (zgody.reklamowa && cele.ads) {
+    wynik.push({ kanal: "ads", wywolanie: ["event", nazwa, { ...parametry, send_to: cele.ads }] });
+    const etykieta = cele.etykiety[rodzaj]?.trim();
+    if (etykieta) wynik.push({ kanal: "ads", wywolanie: ["event", "conversion", { send_to: `${cele.ads}/${etykieta}`, ...parametry }] });
+  }
+  return wynik;
 }
 
 function pamiec(rodzaj: "local" | "session"): Storage | null {
@@ -93,21 +119,31 @@ export function maZgodeReklamowa(): boolean {
   return zgodaReklamowa(wartoscZgody(document.cookie));
 }
 
-// Wysyła konwersję najwyżej raz na klucz; wyłącznie przy zgodzie reklamowej („Akceptuję wszystkie”).
-export function wyslijKonwersje(rodzaj: RodzajKonwersji, dane: DaneKonwersji = {}, klucz?: string): boolean {
-  if (typeof window === "undefined" || typeof window.gtag !== "function" || !maZgodeReklamowa()) return false;
+export function maZgodeAnalityczna(): boolean {
+  if (typeof document === "undefined") return false;
+  return zgodaAnalityczna(wartoscZgody(document.cookie));
+}
+
+// Najwyżej raz na klucz w każdym kanale: zgoda reklamowa dana później wysyła tylko brakującą konwersję Ads.
+export function wyslijKonwersje(rodzaj: RodzajKonwersji, dane: DaneKonwersji = {}, klucz?: string, cele?: CeleKonwersji): boolean {
+  if (typeof window === "undefined" || typeof window.gtag !== "function") return false;
+  const zgody = { analityczna: maZgodeAnalityczna(), reklamowa: maZgodeReklamowa() };
+  if (!zgody.analityczna && !zgody.reklamowa) return false;
+  const wlasny = klucz !== undefined || !!dane.idTransakcji;
   const k = `${rodzaj}:${klucz ?? dane.idTransakcji ?? ""}`;
-  if (klucz !== undefined || dane.idTransakcji) {
-    if (odczytajWyslane()[k]) return false;
-  }
+  const wyslane = odczytajWyslane();
+  // Wpis bez kanału pochodzi sprzed rozdzielenia GA4 i Ads; obejmuje oba kanały.
+  const juz = (kanal: KanalPomiaru) => wlasny && !!(wyslane[`${kanal}:${k}`] || wyslane[k]);
+  const doWyslania = wywolaniaKonwersji(rodzaj, dane, zgody, cele).filter((w) => !juz(w.kanal));
+  if (doWyslania.length === 0) return false;
   try {
-    for (const [polecenie, nazwa, parametry] of wywolaniaKonwersji(rodzaj, dane)) {
+    for (const { wywolanie: [polecenie, nazwa, parametry] } of doWyslania) {
       (window.gtag as (...a: unknown[]) => void)(polecenie, nazwa, parametry);
     }
   } catch {
     return false;
   }
-  if (klucz !== undefined || dane.idTransakcji) oznaczWyslana(k);
+  if (wlasny) for (const kanal of new Set(doWyslania.map((w) => w.kanal))) oznaczWyslana(`${kanal}:${k}`);
   return true;
 }
 
@@ -119,7 +155,7 @@ export interface Koszyk {
 
 // Koszyk wiąże kwotę z konkretną sprawą: zakup liczy się tylko dla sprawy, za którą klient przeszedł do płatności.
 export function zapamietajKoszyk(idSprawy: string, pakiet: string, kwotaZl: number): void {
-  if (!idSprawy || !maZgodeReklamowa() || !(kwotaZl > 0)) return;
+  if (!idSprawy || !maZgodeAnalityczna() || !(kwotaZl > 0)) return;
   try {
     pamiec("local")?.setItem(KLUCZ_KOSZYKA, JSON.stringify({ pakiet, kwotaZl, idSprawy, t: Date.now() }));
   } catch { /* ignoruj */ }
@@ -145,8 +181,8 @@ function usunKoszyk(): void {
 // Zdarzenia kreatora, które są konwersjami: start zgłoszenia (raz na sesję) i przejście do płatności.
 // Koszyk do konwersji zakupu zapisuje kreator osobno (zapamietajKoszyk), bo numer sprawy nie idzie do pomiaru lejka.
 export function przekazZdarzenieKreatora(zdarzenie: string, props: Record<string, unknown>): void {
-  // Identyfikator sesji konwersji trafia do sessionStorage dopiero po zgodzie reklamowej.
-  if (!maZgodeReklamowa()) return;
+  // Identyfikator sesji konwersji trafia do sessionStorage dopiero po zgodzie analitycznej.
+  if (!maZgodeAnalityczna()) return;
   const sesja = sesjaKonwersji();
   if (!sesja) return;
   if (zdarzenie === "category_selected") {
@@ -178,7 +214,10 @@ export function przekazStanSprawy(idSprawy: string, status: string): void {
   const koszyk = odczytajKoszyk();
   if (koszyk && koszyk.idSprawy === idSprawy) {
     wyslijKonwersje("zakup", { wartosc: koszyk.kwotaZl, idTransakcji: idSprawy, pakiet: koszyk.pakiet });
-    if (odczytajWyslane()[`zakup:${idSprawy}`]) usunKoszyk();
+    // Koszyk zostaje, dopóki zakup nie poszedł do Ads: zgoda reklamowa dana później ma jeszcze wartość zakupu.
+    const k = `zakup:${idSprawy}`;
+    const wyslane = odczytajWyslane();
+    if (wyslane[k] || wyslane[`ads:${k}`]) usunKoszyk();
   }
   if (status === "completed") wyslijKonwersje("wynik", { idTransakcji: idSprawy });
 }

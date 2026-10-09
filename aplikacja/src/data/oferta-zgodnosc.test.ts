@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { BASE_PLANS, PREMIUM_PLAN, ADDONS, PRODUKTY_DOKUPIENIA } from "./plans";
+import { BASE_PLANS, PREMIUM_PLAN, ADDONS, PRODUKTY_DOKUPIENIA, CECHA_PRIORYTETU } from "./plans";
 import { kwotaZamowienia as kwotaWitryny } from "@/lib/pricing";
 import {
   CENY_PAKIETOW, CENY_DODATKOW, DODATKI_PAKIETU, CENY_DOKUPIEN, PLANY_DOZWOLONE, DODATKI_DOZWOLONE,
@@ -33,9 +33,10 @@ describe("zgodność cennika witryny i Workera", () => {
     }
   });
 
-  it("priorytet „wynik do 5 minut” ma Pakiet Sprawy i konsultacja (zawiera Pakiet Sprawy)", () => {
+  it("priorytet w kolejce ma Pakiet Sprawy i konsultacja (zawiera Pakiet Sprawy), bez obietnicy czasu", () => {
     expect([...PAKIETY_PRIORYTETOWE].sort()).toEqual(["konsultacja-ekspercka", "pakiet-sprawy"]);
-    expect(BASE_PLANS.find((p) => p.id === "pakiet-sprawy")?.features).toContain("Priorytet — wynik do 5 minut");
+    expect(BASE_PLANS.find((p) => p.id === "pakiet-sprawy")?.features).toContain(CECHA_PRIORYTETU);
+    expect(CECHA_PRIORYTETU).not.toMatch(/minut/);
   });
 });
 

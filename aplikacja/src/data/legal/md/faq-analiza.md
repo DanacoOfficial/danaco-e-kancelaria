@@ -2,11 +2,11 @@
 
 ### Co dokładnie dostaję w wyniku analizy?
 
-Cztery elementy. Po pierwsze: analiza prawna Twojej sprawy — co się dzieje, jakie przepisy mają zastosowanie, jakie masz prawa. Po drugie: strategia działania — co zrobić, w jakiej kolejności, do kiedy. Po trzecie (w pakietach obejmujących pismo): projekt pisma procesowego w formacie PDF — z nagłówkiem, petitum (czyli tym, o co wnosisz) i uzasadnieniem, do sprawdzenia, uzupełnienia i złożenia w sądzie lub wysłania. Po czwarte: powołanie na konkretne przepisy i orzecznictwo — każde twierdzenie poparte artykułem ustawy lub wyrokiem sądu.
+Cztery elementy. Po pierwsze: analiza prawna Twojej sprawy — co się dzieje, jakie przepisy mają zastosowanie, jakie masz prawa. Po drugie: strategia działania — co zrobić, w jakiej kolejności, do kiedy. Po trzecie (w pakietach obejmujących pismo): projekt pisma procesowego w formacie PDF — z nagłówkiem, petitum (czyli tym, o co wnosisz) i uzasadnieniem, do sprawdzenia, uzupełnienia i złożenia w sądzie lub wysłania. Po czwarte: powołanie na konkretne przepisy, a w pakietach z orzecznictwem także na wyroki z sygnaturami — przepisy i orzeczenia wskazane w wyniku możesz sprawdzić samodzielnie.
 
 ### Jak szybko dostanę wynik?
 
-W ciągu godziny od płatności. Przy prostszych sprawach — zazwyczaj w kilkanaście minut. Możesz zamknąć stronę zaraz po płatności — wynik dotrze na email automatycznie.
+Zwykle do 30 minut od zaksięgowania płatności. Przy kolejce zleceń albo ponowieniu biegu analiza trwa dłużej — system ponawia ją sam, a gdy się nie powiedzie, dostajesz wiadomość z wyborem ponownej analizy albo pełnego zwrotu. Możesz zamknąć stronę zaraz po płatności — wynik dotrze na email automatycznie.
 
 ### W jakim formacie dostanę wynik?
 

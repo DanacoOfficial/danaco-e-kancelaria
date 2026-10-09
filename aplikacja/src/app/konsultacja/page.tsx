@@ -2,17 +2,21 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
-import { PREMIUM_PLAN } from "@/data/plans";
+import { NAJTANSZY_PAKIET, PREMIUM_PLAN } from "@/data/plans";
+import { CZAS_KONSULTACJI, KROTKO_CZAS_ANALIZY, POCZATEK_LICZENIA } from "@/data/czas-realizacji";
 import BreadcrumbJsonLd from "@/components/seo/BreadcrumbJsonLd";
+
+// Jedna kolejność zamówienia: formularz zgłoszenia; e-mail tylko na pytania przed zamówieniem (SALES-10).
+const ADRES_ZAMOWIENIA_KONSULTACJI = `/zgloszenie?pakiet=${PREMIUM_PLAN.id}`;
 
 export const metadata: Metadata = {
   title: "Konsultacja ekspercka — analiza osobista",
   description:
-    "Pisemna konsultacja prawna dla spraw o najwyższej stawce: indywidualna analiza, weryfikacja wyników platformy, rekomendacje taktyczne. Odpowiedź w 24 godziny.",
+    `Pisemna konsultacja prawna dla spraw o najwyższej stawce: indywidualna analiza, weryfikacja wyników platformy, rekomendacje taktyczne. Odpowiedź ${CZAS_KONSULTACJI.odpowiedz}.`,
   alternates: { canonical: "https://e-kancelaria.app/konsultacja" },
   openGraph: {
     title: "Konsultacja ekspercka | e-kancelaria.app",
-    description: "Analiza prowadzona osobiście, odpowiedź w 24 godziny.",
+    description: `Analiza prowadzona osobiście, odpowiedź ${CZAS_KONSULTACJI.odpowiedz}.`,
     url: "https://e-kancelaria.app/konsultacja",
     siteName: "e-kancelaria.app",
     locale: "pl_PL",
@@ -25,7 +29,7 @@ export const metadata: Metadata = {
 const KROKI_KONSULTACJI = [
   "Zamawiasz konsultację i opłacasz ją na stronie zgłoszenia; sprawę opisujesz tak samo jak w analizie online i dołączasz dokumenty.",
   "W wiadomości e-mail dostajesz odsyłacz do wyboru terminu: proponujesz do trzech terminów i formę konsultacji (pisemna, telefoniczna albo wideo).",
-  "Ekspert potwierdza dostępność, a ustalony termin przychodzi do Ciebie e-mailem. Odpowiedź na konsultację dostajesz w ciągu 24 godzin od kompletu materiałów.",
+  `Ekspert potwierdza dostępność, a ustalony termin przychodzi do Ciebie e-mailem. Odpowiedź na konsultację dostajesz ${CZAS_KONSULTACJI.odpowiedz}.`,
   "Po konsultacji możesz zadać dodatkowe pytania do tej samej sprawy; wynik i pismo otrzymujesz w formacie PDF.",
 ];
 
@@ -86,19 +90,19 @@ export default function KonsultacjaPage() {
           <div className="rounded-2xl bg-[var(--color-surface)] border border-[var(--color-border)] p-6 mb-8">
             <h2 className="text-lg font-semibold mb-2">Jak zamówić</h2>
             <p className="text-[var(--color-text-secondary)] mb-4">
-              Konsultacja ekspercka jest prowadzona indywidualnie. Napisz na adres poniżej z krótkim opisem sprawy —
-              odezwiemy się z potwierdzeniem i dalszymi krokami. Odpowiedź na konsultację w ciągu 24 godzin od kompletu materiałów.
+              Konsultację zamawiasz formularzem zgłoszenia: opisujesz sprawę, dołączasz dokumenty i opłacasz zamówienie.
+              Odpowiedź na konsultację dostajesz {CZAS_KONSULTACJI.odpowiedz}.
             </p>
-            <div className="flex flex-wrap gap-3">
-              <Link href="/zgloszenie?pakiet=konsultacja-ekspercka"
-                className="inline-block rounded-xl bg-[var(--color-brand-gold-dark)] text-white px-6 py-3 font-medium">
-                Zamów konsultację — 1 000 zł
-              </Link>
-              <a href="mailto:support@e-kancelaria.app?subject=Konsultacja%20ekspercka"
-                className="inline-block rounded-xl bg-[var(--color-brand-primary)] text-white px-6 py-3 font-medium">
-                Napisz: support@e-kancelaria.app
-              </a>
-            </div>
+            <Link href={ADRES_ZAMOWIENIA_KONSULTACJI}
+              className="inline-block rounded-xl bg-[var(--color-brand-gold-dark)] text-white px-6 py-3 font-medium">
+              Zamów konsultację — {PREMIUM_PLAN.price.toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ")} zł
+            </Link>
+            <p className="text-sm text-[var(--color-text-muted)] mt-4">
+              Masz pytanie przed zamówieniem? Napisz na{" "}
+              <a href="mailto:support@e-kancelaria.app?subject=Konsultacja%20ekspercka" className="text-[var(--color-brand-gold-ink)] underline hover:no-underline">
+                support@e-kancelaria.app
+              </a>.
+            </p>
           </div>
 
 
@@ -124,8 +128,8 @@ export default function KonsultacjaPage() {
           </div>
 
           <p className="text-sm text-[var(--color-text-muted)]">
-            Potrzebujesz szybciej i taniej? <Link href="/zgloszenie" className="text-[var(--color-brand-gold-ink)] underline hover:no-underline">Zamów analizę online od 149 zł</Link> —
-            wynik w 15 minut.
+            Potrzebujesz szybciej i taniej? <Link href="/zgloszenie" className="text-[var(--color-brand-gold-ink)] underline hover:no-underline">Zamów analizę online od {NAJTANSZY_PAKIET.price} zł</Link> —
+            wynik {KROTKO_CZAS_ANALIZY} {POCZATEK_LICZENIA}.
           </p>
         </div>
       </main>

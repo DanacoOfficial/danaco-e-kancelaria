@@ -52,12 +52,12 @@ function zasobTechniczny(sciezka: string): boolean {
   return ostatni.includes(".");
 }
 
-/** Subdomena: `/` pokazuje panel albo logowanie (przepisanie, odpowiedź 200), reszta serwisu wraca na apex; apex: trasy strefy 308 na subdomenę. */
+/** Subdomena: `/` do panelu albo logowania, reszta serwisu wraca na apex; apex: trasy strefy 308 na subdomenę. */
 export function decyzjaHosta(host: string | null, sciezka: string, zapytanie: string, maSesje: boolean): DecyzjaHosta {
   const nazwa = (host ?? "").toLowerCase().replace(/:\d+$/, "");
   if (nazwa === HOST_STREFY_KLIENTA) {
     if (sciezka === "/") {
-      return { typ: "przepisz", sciezka: maSesje ? "/panel" : "/zaloguj" };
+      return maSesje ? { typ: "przepisz", sciezka: "/panel" } : { typ: "przekieruj", adres: adresStrefy("/zaloguj"), status: 307 };
     }
     if (sciezkaStrefyKlienta(sciezka) || zasobTechniczny(sciezka)) return { typ: "dalej" };
     return { typ: "przekieruj", adres: adresSerwisu(`${sciezka}${zapytanie}`), status: 308 };

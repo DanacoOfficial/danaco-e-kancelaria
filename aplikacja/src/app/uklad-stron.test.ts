@@ -80,6 +80,13 @@ describe("układ stron", () => {
     expect(zrodlo("components/konto/PlanKontaKarta.tsx")).not.toContain("Bez limitu w planie");
   });
 
+  it("rejestracja podaje ważność odsyłacza zgodną z Workerem (signup-verify: 24 h)", () => {
+    const worker = readFileSync(path.resolve(process.cwd(), "..", "worker", "src", "routes", "auth.ts"), "utf8");
+    expect(worker).toContain('"signup-verify": 24 * 60 * 60 * 1000');
+    expect(zrodlo("app/rejestracja/page.tsx")).toContain("Odsyłacz jest ważny 24 godziny");
+    expect(zrodlo("app/rejestracja/page.tsx")).not.toMatch(/30 minut/);
+  });
+
   it("kreator: zmiana kroku przewija do początku formularza (przy 390 px klient zostawał przy stopce)", () => {
     const kreator = zrodlo("app/zgloszenie/Kreator.tsx");
     expect(kreator).toMatch(/poczatekFormularza\.current\?\.scrollIntoView\(\{ block: "start" \}\);\s*\}, \[step\]\);/);

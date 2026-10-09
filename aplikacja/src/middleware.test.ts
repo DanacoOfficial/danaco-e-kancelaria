@@ -78,13 +78,15 @@ describe("middleware: przekierowania i rewrite", () => {
   });
 
   it("pobranie RSC strony serwisu z subdomeny dostaje 204 zamiast przekierowania na apex (CSP blokowało je w konsoli)", () => {
-    const rsc = middleware(zadanie(`${STREFA}/cennik?_rsc=abc`, { naglowki: { rsc: "1" } }));
+    const fetchStrony = { "sec-fetch-dest": "empty", "sec-fetch-mode": "cors" };
+    const rsc = middleware(zadanie(`${STREFA}/cennik`, { naglowki: fetchStrony }));
     expect(rsc.status).toBe(204);
     expect(rsc.headers.get("location")).toBeNull();
     // To samo pobranie w obrębie hosta (/ → /panel) zostaje przekierowaniem.
-    const panel = middleware(zadanie(`${STREFA}/`, { naglowki: { rsc: "1", cookie: "ek_session=abc" } }));
+    const panel = middleware(zadanie(`${STREFA}/`, { naglowki: { ...fetchStrony, cookie: "ek_session=abc" } }));
     expect(panel.status).toBe(307);
     // Zwykła nawigacja dokumentu nadal dostaje 308 na apex.
+    expect(middleware(zadanie(`${STREFA}/cennik`, { naglowki: { "sec-fetch-dest": "document", "sec-fetch-mode": "navigate" } })).status).toBe(308);
     expect(middleware(zadanie(`${STREFA}/cennik`)).status).toBe(308);
   });
 

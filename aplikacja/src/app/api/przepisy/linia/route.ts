@@ -12,9 +12,24 @@ function blad(kod: string, komunikat: string, status: number) {
   return NextResponse.json({ ok: false, kod, error: komunikat }, { status });
 }
 
+// Jedno wyszukiwanie to linia i powołania każdego orzeczenia na liście (do 12): 13 wywołań. Limit 12 odrzucał
+// ostatnie już przy pierwszym wyszukiwaniu (09.10.2026). Liczą się wyłącznie zapytania do bazy, nie odpowiedzi z pamięci.
 const OKNO_MS = 60_000;
-const LIMIT_NA_OKNO = 12;
+const LIMIT_NA_OKNO = 40;
 const ruch = new Map<string, number[]>();
+
+function przekroczonyLimit(ip: string, teraz: number): boolean {
+  const wpisy = (ruch.get(ip) || []).filter((t) => teraz - t < OKNO_MS);
+  if (wpisy.length >= LIMIT_NA_OKNO) return true;
+  wpisy.push(teraz);
+  ruch.set(ip, wpisy);
+  if (ruch.size > 5000) {
+    for (const [k, v] of ruch) if (v.every((t) => teraz - t > OKNO_MS)) ruch.delete(k);
+  }
+  return false;
+}
+
+const zaDuzo = () => blad("za_duzo_zapytan", "Za dużo zapytań. Odczekaj chwilę.", 429);
 
 const PAMIEC_MS = 10 * 60_000;
 const pamiec = new Map<string, { czas: number; dane: unknown }>();
@@ -45,15 +60,6 @@ export async function POST(req: NextRequest) {
 
   const ip = adres(req);
   const teraz = Date.now();
-  const wpisy = (ruch.get(ip) || []).filter((t) => teraz - t < OKNO_MS);
-  if (wpisy.length >= LIMIT_NA_OKNO) {
-    return blad("za_duzo_zapytan", "Za dużo zapytań. Odczekaj chwilę.", 429);
-  }
-  wpisy.push(teraz);
-  ruch.set(ip, wpisy);
-  if (ruch.size > 5000) {
-    for (const [k, v] of ruch) if (v.every((t) => teraz - t > OKNO_MS)) ruch.delete(k);
-  }
 
   let body: { zapytanie?: string; sygnatura?: string; id?: number; tryb?: string };
   try {
@@ -78,6 +84,7 @@ export async function POST(req: NextRequest) {
     if (zapamietane && teraz - zapamietane.czas < PAMIEC_MS) {
       return NextResponse.json({ ok: true, wynik: zapamietane.dane, zPamieci: true });
     }
+    if (przekroczonyLimit(ip, teraz)) return zaDuzo();
     const wynik = await pobierzPowolania(id !== null ? { id } : { sygnatura }, zapytanie);
     if (!wynik) {
       return blad("baza_niedostepna", "Baza prawa chwilowo nie odpowiada. Spróbuj ponownie.", 503);
@@ -94,6 +101,7 @@ export async function POST(req: NextRequest) {
   if (zapamietane && teraz - zapamietane.czas < PAMIEC_MS) {
     return NextResponse.json({ ok: true, wynik: zapamietane.dane, zPamieci: true });
   }
+  if (przekroczonyLimit(ip, teraz)) return zaDuzo();
   const wynik = await pobierzLinieOrzecznicza(zapytanie);
   if (!wynik) {
     return blad("baza_niedostepna", "Linii orzeczniczej nie udało się policzyć. Spróbuj ponownie.", 503);

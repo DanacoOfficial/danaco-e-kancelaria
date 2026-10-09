@@ -1,10 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { decyzjaHosta, HOST_STREFY_KLIENTA, pochodzenieWitryny } from "@/lib/strefa-klienta";
 
-/**
- * Prosty in-memory rate limiter dla API routes.
- * W produkcji rozważ Redis/Upstash — ten wystarczy na single-instance Vercel.
- */
+// Limit zapytań /api w pamięci procesu (jedna instancja witryny).
 const rateLimitMap = new Map<string, { count: number; resetAt: number }>();
 
 const RATE_LIMIT_WINDOW_MS = 60_000; // 1 minuta
@@ -14,6 +11,7 @@ const RATE_LIMITS: Record<string, number> = {
   "/api/stripe/rezygnacja": 5,
   "/api/lexarena/raport": 20,
   "/api/konto/zapisz-lex": 20,
+  "/api/przepisy/linia": 60, // wyszukiwanie: linia i powołania do 12 orzeczeń
   "/api/stripe/webhook": 50,   // 50 req/min (Stripe retries)
 };
 const DEFAULT_RATE_LIMIT = 30; // 30 req/min dla pozostałych /api/*
@@ -73,9 +71,11 @@ export function middleware(request: NextRequest) {
 
   const decyzja = decyzjaHosta(host, path, request.nextUrl.search, !!request.cookies.get("ek_session")?.value);
   if (decyzja.typ === "przekieruj") {
-    // Pobranie RSC (prefetch i nawigacja klienta) nie idzie za przekierowaniem na drugi host: CSP connect-src
-    // blokowało je w konsoli każdej strony panelu. Odpowiedź bez RSC każe routerowi przejść zwykłą nawigacją.
-    if (request.headers.get("rsc") === "1" && new URL(decyzja.adres).host !== host) {
+    // Pobranie RSC (prefetch i nawigacja klienta; Next zdejmuje nagłówek RSC przed middleware, więc rozpoznaje je
+    // Sec-Fetch) nie idzie za przekierowaniem na drugi host: CSP connect-src blokowało je w konsoli każdej strony
+    // panelu. Odpowiedź bez RSC każe routerowi przejść zwykłą nawigacją.
+    const pobranieSkryptu = request.headers.get("sec-fetch-dest") === "empty" && request.headers.get("sec-fetch-mode") !== "navigate";
+    if (pobranieSkryptu && new URL(decyzja.adres).host !== host) {
       return naglowkiStrefy(new NextResponse(null, { status: 204 }), strefa);
     }
     return naglowkiStrefy(NextResponse.redirect(decyzja.adres, decyzja.status), strefa);

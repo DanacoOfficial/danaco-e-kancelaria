@@ -20,6 +20,8 @@ import PrzepisyPoradnika from "@/components/seo/PrzepisyPoradnika";
 import ZastrzezeniePrawne from "@/components/ZastrzezeniePrawne";
 import { breadcrumbSchema } from "@/lib/schema";
 import SekcjaFaq from "@/components/seo/SekcjaFaq";
+import FilmPoradnika from "@/components/media/FilmPoradnika";
+import { filmyPoradnikow } from "@/data/media";
 
 /* ─── METADATA ───────────────────────────────────────────────── */
 
@@ -314,6 +316,7 @@ export default function UpadloscKonsumenckaPage() {
 
               {/* ── MAIN CONTENT ─────────────────────── */}
               <article className="flex-1 min-w-0 max-w-3xl">
+                <FilmPoradnika film={filmyPoradnikow["upadlosc-konsumencka"]} className="mt-0 mb-12" />
 
                 {/* SECTION 1 — Co to jest upadłość */}
                 <section id="co-to-jest" className="mb-12 scroll-mt-32">

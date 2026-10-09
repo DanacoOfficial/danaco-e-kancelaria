@@ -19,7 +19,8 @@ import ZastrzezeniePrawne from "@/components/ZastrzezeniePrawne";
 import PomocPrawnaWMiescie from "@/components/seo/PomocPrawnaWMiescie";
 import SekcjaFaq from "@/components/seo/SekcjaFaq";
 import AnimacjaMarki from "@/components/media/AnimacjaMarki";
-import { animacje } from "@/data/media";
+import FilmPoradnika from "@/components/media/FilmPoradnika";
+import { animacje, filmyPoradnikow } from "@/data/media";
 
 /* ─── METADATA ──────────────────────────────────────────────────────────── */
 
@@ -251,6 +252,7 @@ export default function WezwanieParkingMarketPage() {
 
         {/* ── CONTENT ──────────────────────────────────────────── */}
         <article className="mx-auto max-w-3xl px-6 py-16">
+          <FilmPoradnika film={filmyPoradnikow["wezwanie-do-zaplaty-parking-market"]} className="mt-0 mb-12" />
           <div className="prose prose-lg max-w-none text-[var(--color-text-primary)]">
 
             {/* Intro / problem */}

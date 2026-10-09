@@ -20,7 +20,8 @@ import ZastrzezeniePrawne from "@/components/ZastrzezeniePrawne";
 import { breadcrumbSchema } from "@/lib/schema";
 import PomocPrawnaWMiescie from "@/components/seo/PomocPrawnaWMiescie";
 import AnimacjaMarki from "@/components/media/AnimacjaMarki";
-import { animacje } from "@/data/media";
+import FilmPoradnika from "@/components/media/FilmPoradnika";
+import { animacje, filmyPoradnikow } from "@/data/media";
 
 /* ─── METADATA ──────────────────────────────────────────────────────────── */
 
@@ -309,6 +310,7 @@ export default function WypowiedzenieUmowyOPracePage() {
 
               {/* ── MAIN CONTENT ─────────────────────────────────────── */}
               <article className="flex-1 min-w-0 max-w-3xl">
+                <FilmPoradnika film={filmyPoradnikow["wypowiedzenie-umowy-o-prace"]} className="mt-0 mb-12" />
 
                 {/* SECTION 1 — Rodzaje wypowiedzenia */}
                 <section id="rodzaje-wypowiedzenia" className="mb-12 scroll-mt-32">

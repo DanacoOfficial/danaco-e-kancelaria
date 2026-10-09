@@ -24,6 +24,7 @@ import {
 } from "lucide-react";
 import BreadcrumbJsonLd from "@/components/seo/BreadcrumbJsonLd";
 import SekcjaAnimacji from "@/components/media/SekcjaAnimacji";
+import SiatkaAnimacji from "@/components/media/SiatkaAnimacji";
 import FilmMarki from "@/components/media/FilmMarki";
 import { animacje, filmy } from "@/data/media";
 import { METODY_PLATNOSCI_PASEK } from "@/data/metody-platnosci";
@@ -321,6 +322,11 @@ export default function HowItWorksPage() {
             </div>
           </div>
         </section>
+
+        <SiatkaAnimacji
+          naglowek="Od opisu sprawy do planu działania"
+          animacje={[animacje.opisSprawy, animacje.raport, animacje.strategia, animacje.listaDowodow]}
+        />
 
         {/* ── METODOLOGIA — FAKTY → PRAWO → STRATEGIA → PISMO ─────── */}
         <SekcjaAnimacji animacja={animacje.coDostajesz} tlo="var(--color-bg-page)" />

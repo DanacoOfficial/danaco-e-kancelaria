@@ -21,7 +21,8 @@ import { breadcrumbSchema } from "@/lib/schema";
 import PomocPrawnaWMiescie from "@/components/seo/PomocPrawnaWMiescie";
 import SekcjaFaq from "@/components/seo/SekcjaFaq";
 import AnimacjaMarki from "@/components/media/AnimacjaMarki";
-import { animacje } from "@/data/media";
+import FilmPoradnika from "@/components/media/FilmPoradnika";
+import { animacje, filmyPoradnikow } from "@/data/media";
 
 /* ─── METADATA ──────────────────────────────────────────────────────────── */
 
@@ -309,6 +310,7 @@ export default function SprzeciwOdNakazuZaplatyPage() {
 
               {/* ── MAIN CONTENT ─────────────────────────────────────── */}
               <article className="flex-1 min-w-0 max-w-3xl">
+                <FilmPoradnika film={filmyPoradnikow["sprzeciw-od-nakazu-zaplaty"]} className="mt-0 mb-12" />
 
                 {/* SECTION 1 — Czym jest nakaz zapłaty */}
                 <section id="czym-jest-nakaz" className="mb-12 scroll-mt-32">

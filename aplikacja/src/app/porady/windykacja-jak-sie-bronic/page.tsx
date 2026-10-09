@@ -20,6 +20,9 @@ import ZastrzezeniePrawne from "@/components/ZastrzezeniePrawne";
 import { breadcrumbSchema } from "@/lib/schema";
 import PomocPrawnaWMiescie from "@/components/seo/PomocPrawnaWMiescie";
 import SekcjaFaq from "@/components/seo/SekcjaFaq";
+import AnimacjaMarki from "@/components/media/AnimacjaMarki";
+import FilmPoradnika from "@/components/media/FilmPoradnika";
+import { animacje, filmyPoradnikow } from "@/data/media";
 
 /* ─── METADATA ──────────────────────────────────────────────────────────── */
 
@@ -308,6 +311,7 @@ export default function WindykacjaJakSieBronicPage() {
 
               {/* ── MAIN CONTENT ─────────────────────────────────────── */}
               <article className="flex-1 min-w-0 max-w-3xl">
+                <FilmPoradnika film={filmyPoradnikow["windykacja-jak-sie-bronic"]} className="mt-0 mb-12" />
 
                 {/* SECTION 1 — Czym jest windykacja */}
                 <section id="czym-jest-windykacja" className="mb-12 scroll-mt-32">
@@ -913,6 +917,7 @@ export default function WindykacjaJakSieBronicPage() {
                   </p>
                 </section>
 
+                <AnimacjaMarki animacja={animacje.wezwanie} />
               </article>
 
               {/* ── SIDEBAR ──────────────────────────────────────────── */}

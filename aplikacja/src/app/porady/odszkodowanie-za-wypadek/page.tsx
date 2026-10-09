@@ -18,6 +18,8 @@ import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import PrzepisyPoradnika from "@/components/seo/PrzepisyPoradnika";
 import ZastrzezeniePrawne from "@/components/ZastrzezeniePrawne";
+import FilmPoradnika from "@/components/media/FilmPoradnika";
+import { filmyPoradnikow } from "@/data/media";
 import { breadcrumbSchema } from "@/lib/schema";
 
 /* ─── METADATA ──────────────────────────────────────────────────────────── */
@@ -308,6 +310,7 @@ export default function OdszkodowanieZaWypadekPage() {
 
               {/* ── MAIN CONTENT ─────────────────────────────────────── */}
               <article className="flex-1 min-w-0 max-w-3xl">
+                <FilmPoradnika film={filmyPoradnikow["odszkodowanie-za-wypadek"]} className="mt-0 mb-12" />
 
                 {/* SECTION 1 — Odszkodowanie a zadośćuczynienie */}
                 <section id="odszkodowanie-vs-zadoscuczynienie" className="mb-12 scroll-mt-32">

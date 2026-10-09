@@ -97,7 +97,7 @@ const factSheet = [
 const tematyBadania = [
   "Czy AI może zastąpić prawnika — rzeczywistość vs marketing",
   "Statystyki nakazów zapłaty — gdzie w Polsce ludzie tracą pieniądze",
-  "Pro Bono Layer: model 1-for-1 w legal-tech",
+  "Pomoc pro bono w legal-tech: prośby rozpatrywane indywidualnie",
   "Jak działa silnik analizy sprawy Danaco Core — case study",
   "Przyszłość automatyzacji pism procesowych w Polsce",
 ];

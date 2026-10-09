@@ -1127,7 +1127,7 @@ export default function LexArenaPage() {
                 className="text-sm mt-1"
                 style={{ color: "var(--color-text-secondary)" }}
               >
-                Zobacz też: Legal Atlas (dostępny), Pro Bono Layer (wkrótce),
+                Zobacz też: Legal Atlas (dostępny), pomoc pro bono (rozpatrywana indywidualnie),
                 Biblioteka Precedensów (dostępna).
               </p>
             </div>

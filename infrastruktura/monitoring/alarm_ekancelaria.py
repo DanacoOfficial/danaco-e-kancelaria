@@ -279,7 +279,7 @@ def kontrola_kont_cli(sprawy):
                 ["runuser", "-u", "ekancelaria-silnik", "--", "env", "-i",
                  *[f"{k}={v}" for k, v in srodowisko.items()],
                  "sh", "-c", 'CLAUDE_CODE_OAUTH_TOKEN="$(cat "$1")" exec claude -p "Odpowiedz jednym słowem: ok" '
-                 '--model claude-haiku-4-5', "sh", token],
+                 '--model claude-haiku-5-5', "sh", token],
                 capture_output=True, text=True, timeout=120, cwd="/var/lib/ekancelaria-silnik")
             if proces.returncode != 0:
                 zle.append(f"{os.path.basename(profil)}: {(proces.stdout + proces.stderr).strip()[:160]}")

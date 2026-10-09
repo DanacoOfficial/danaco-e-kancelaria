@@ -267,17 +267,17 @@ LIMIT_ROWNOLEGLYCH = int(os.environ.get("SILNIK_ROWNOLEGLE", "2"))
 LIMIT_CZASU_S = int(os.environ.get("SILNIK_LIMIT_CZASU", "600"))
 MCP_KONFIGURACJA = os.environ.get("SILNIK_MCP", "")
 
-# § 5.1/5.2 zlecenia: analiza prawna liczy na claude-opus-5 w trybie low.
+# Analiza prawna: claude-opus-5-5 w trybie low (polecenie właściciela z 09.10.2026).
 # Model zapasowy sluzy wylacznie na wypadek niedostepnosci opusa — nie jest
 # wyborem jakosciowym. Wysilek osobno, w SILNIK_WYSILEK.
 MODEL_PLANU = {
-    "demo": "claude-opus-5",
-    "basic": "claude-opus-5",
-    "standard": "claude-opus-5",
-    "enterprise": "claude-opus-5",
-    "pro": "claude-opus-5",
-    "pakiet-sprawy": "claude-opus-5",
-    "konsultacja-ekspercka": "claude-opus-5",
+    "demo": "claude-opus-5-5",
+    "basic": "claude-opus-5-5",
+    "standard": "claude-opus-5-5",
+    "enterprise": "claude-opus-5-5",
+    "pro": "claude-opus-5-5",
+    "pakiet-sprawy": "claude-opus-5-5",
+    "konsultacja-ekspercka": "claude-opus-5-5",
 }
 # Serwer MCP z SILNIK_MCP: pełna baza prawa Danaco LEX. Od 07.10.2026 (wtyczka
 # Danaco Core CRS 0.6.6) bez serwera danaco-core wtyczki 2.0.0 — jedynym źródłem
@@ -337,11 +337,13 @@ def argumenty_zestawu(zestaw: types.SimpleNamespace) -> list:
 
 
 # Asystent czatu i asystent wyszukiwania na witrynie: krotka odpowiedz,
-# bez narzedzi. Model Sonnet 5 — § 5.1 zlecenia zada tego samego modelu
+# bez narzedzi. Model Sonnet 5.5 — § 5.1 zlecenia zada tego samego modelu
 # wyszukiwarki w obu witrynach. Limit dlugosci trzymany dwustronnie:
 # instrukcja w promptcie ORAZ przyciecie po stronie serwera, bo CLI 2.1.207
 # nie ma przelacznika max-tokens.
-MODEL_ASYSTENTA = os.environ.get("SILNIK_MODEL_ASYSTENTA", "claude-sonnet-5")
+MODEL_ASYSTENTA = os.environ.get("SILNIK_MODEL_ASYSTENTA", "claude-sonnet-5-5")
+# Pływający asystent strony (tryb "czat"): Haiku 5.5 (polecenie właściciela z 09.10.2026).
+MODEL_CZATU = os.environ.get("SILNIK_MODEL_CZATU", "claude-haiku-5-5")
 ASYSTENT_LIMIT_SLOW = int(os.environ.get("SILNIK_ASYSTENT_SLOWA", "85"))
 ASYSTENT_LIMIT_ZNAKOW = int(os.environ.get("SILNIK_ASYSTENT_ZNAKI", "950"))
 ASYSTENT_LIMIT_CZASU_S = int(os.environ.get("SILNIK_ASYSTENT_CZAS", "45"))
@@ -367,7 +369,7 @@ POCZTA_SMTP_HOST = os.environ.get("SILNIK_SMTP_HOST", "127.0.0.1")
 POCZTA_SMTP_PORT = int(os.environ.get("SILNIK_SMTP_PORT", "587"))
 POCZTA_SMTP_HASLO = os.environ.get("SILNIK_SMTP_HASLO", "")
 
-MODEL_ZAPASOWY = "claude-sonnet-5"
+MODEL_ZAPASOWY = "claude-sonnet-5-5"
 WYSILEK = os.environ.get("SILNIK_WYSILEK", "low")
 
 KATEGORIE = {
@@ -1848,6 +1850,8 @@ def uruchom_asystenta(dane: dict) -> dict:
     # analizy z wysilkiem z SILNIK_WYSILEK.
     if tryb == "wyszukiwanie":
         model_toru, wysilek_toru = MODEL_ASYSTENTA, None
+    elif tryb == "czat":
+        model_toru, wysilek_toru = MODEL_CZATU, None
     else:
         model_toru, wysilek_toru = MODEL_PLANU.get("standard", MODEL_ZAPASOWY), WYSILEK
     polecenie = [

@@ -48,7 +48,7 @@ const DZIENNIKI = process.env.LEX_DZIENNIKI_AI || "/srv/danaco/e-kancelaria/serw
 export const WYSZUKIWARKA: Usluga = {
   nazwa: "wyszukiwarka",
   opis: "Wyszukiwarka Danaco LEX",
-  model: process.env.LEX_WYSZUKIWARKA_MODEL || "claude-sonnet-5",
+  model: process.env.LEX_WYSZUKIWARKA_MODEL || "claude-sonnet-5-5",
   maksTokenowOdpowiedzi: Number(process.env.LEX_WYSZUKIWARKA_MAKS_TOKENOW || 500),
   adres: process.env.LEX_WYSZUKIWARKA_URL || process.env.WORKER_URL || "https://api.e-kancelaria.app",
   sekret: process.env.LEX_WYSZUKIWARKA_SEKRET || process.env.WORKER_SECRET || "",
@@ -61,7 +61,7 @@ export const WYSZUKIWARKA: Usluga = {
 export const ANALIZA: Usluga = {
   nazwa: "analiza",
   opis: "Analiza prawna",
-  model: process.env.ANALIZA_MODEL || "claude-opus-5",
+  model: process.env.ANALIZA_MODEL || "claude-opus-5-5",
   tryb: process.env.ANALIZA_TRYB || "low",
   // Limit odpowiedzi analizy NIE obowiązuje (§ 5.2). Wartość `null` jest tu
   // rozstrzygnięciem, nie brakiem konfiguracji.

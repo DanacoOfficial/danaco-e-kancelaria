@@ -7,9 +7,9 @@ const ANTHROPIC_VERSION = "2023-06-01";
 export type ClaudeModel = "opus" | "sonnet" | "haiku";
 
 const MODEL_MAP: Record<ClaudeModel, string> = {
-  opus: "claude-opus-5",
-  sonnet: "claude-sonnet-5",
-  haiku: "claude-haiku-4-5", // wyłącznie omówienia trafień wyszukiwarki
+  opus: "claude-opus-5-5",
+  sonnet: "claude-sonnet-5-5",
+  haiku: "claude-haiku-5-5", // wyłącznie omówienia trafień wyszukiwarki
 };
 
 const WYSILEK = "medium";

@@ -8,6 +8,7 @@ import { otworzUstawieniaCookies } from "@/lib/zgoda-cookies";
 import { METODY_PLATNOSCI_PASEK } from "@/data/metody-platnosci";
 import { NAJTANSZY_PAKIET, NAJTANSZY_PAKIET_Z_PISMEM } from "@/data/plans";
 import { otworzDokumentPrawny } from "./legal-hub-zdarzenie";
+import { czyNachodzi, prostokatyChronionych } from "@/lib/omijanie-przyciskow";
 
 const CENA_ANALIZY = NAJTANSZY_PAKIET.price;
 const CENA_PISMA = NAJTANSZY_PAKIET_Z_PISMEM.price;
@@ -80,7 +81,7 @@ const PLATFORMA_LINKS = [
   { label: "Biblioteka Precedensów", href: "/precedensy" },
   { label: "Legal Atlas", href: "/legal-atlas" },
   { label: "LexArena (wkrótce)", href: "/lexarena" },
-  { label: "Pro Bono Layer (wkrótce)", href: "/pro-bono" },
+  { label: "Pomoc pro bono", href: "/pro-bono" },
 ];
 
 const POLITYKA_LINKS: Array<{ label: string; href?: string; panel?: string }> = [
@@ -114,10 +115,18 @@ export default function Footer() {
     }
     otworzDokumentPrawny(panel);
   };
+  // „Na górę” (fixed bottom-24 left-6, 42 px) chowa się nad przyciskami kreatora i kasy.
   useEffect(() => {
-    const onScroll = () => setShowBackTop(window.scrollY > 600);
+    const onScroll = () => {
+      const obszar = new DOMRect(24, window.innerHeight - 96 - 42, 42, 42);
+      setShowBackTop(window.scrollY > 600 && !czyNachodzi([obszar], prostokatyChronionych()));
+    };
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
   }, []);
 
   return (

@@ -73,12 +73,12 @@ export function middleware(request: NextRequest) {
 
   const decyzja = decyzjaHosta(host, path, request.nextUrl.search, !!request.cookies.get("ek_session")?.value);
   if (decyzja.typ === "przekieruj") {
+    // Pobranie RSC (prefetch i nawigacja klienta) nie idzie za przekierowaniem na drugi host: CSP connect-src
+    // blokowało je w konsoli każdej strony panelu. Odpowiedź bez RSC każe routerowi przejść zwykłą nawigacją.
+    if (request.headers.get("rsc") === "1" && new URL(decyzja.adres).host !== host) {
+      return naglowkiStrefy(new NextResponse(null, { status: 204 }), strefa);
+    }
     return naglowkiStrefy(NextResponse.redirect(decyzja.adres, decyzja.status), strefa);
-  }
-  if (decyzja.typ === "przepisz") {
-    const cel = request.nextUrl.clone();
-    cel.pathname = decyzja.sciezka;
-    return naglowkiStrefy(NextResponse.rewrite(cel), strefa);
   }
 
   // CSRF — weryfikacja Origin dla mutujących requestów (POST, PUT, DELETE, PATCH)

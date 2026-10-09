@@ -33,10 +33,29 @@ USLUGA=e-kancelaria
 PORT_PROBY=4001
 ESLINT_MAKS_OSTRZEZEN=${ESLINT_MAKS_OSTRZEZEN:-33}
 PRODUKCJA=https://e-kancelaria.app
+CF_STREFA=77919870cd6654776f6c5e1ede5a39f3
 TRYB=${1:-}
 
 krok() { printf '\n== %s\n' "$1"; }
 blad() { printf 'BŁĄD: %s\n' "$1" >&2; exit "${2:-2}"; }
+
+# Reguła pamięci Cloudflare (09.10.2026) trzyma strony prerenderowane apex według s-maxage (do roku), więc każda
+# zmiana wydania czyści pamięć hosta e-kancelaria.app. Token z ~/.sekrety/cloudflare.env na nexusie idzie do curl
+# przez stdin (printf jest wbudowany), nie w argumentach procesu.
+wyczysc_cloudflare() {
+  local proba wynik
+  for proba in 1 2 3; do
+    wynik=$(ssh "$NEXUS" "set -a; . ~/.sekrety/cloudflare.env; set +a; printf 'Authorization: Bearer %s\n' \"\$DANACO_CF_TOKEN_PAMIECI_EKANCELARIA\" \
+      | curl -sS --max-time 30 -X POST https://api.cloudflare.com/client/v4/zones/$CF_STREFA/purge_cache \
+          -H @- -H 'Content-Type: application/json' --data '{\"hosts\":[\"e-kancelaria.app\"]}'" </dev/null 2>&1 || true)
+    if [[ "$wynik" =~ \"success\":[[:space:]]*true ]]; then
+      echo "   pamięć Cloudflare wyczyszczona (host e-kancelaria.app, próba $proba)"
+      return 0
+    fi
+  done
+  echo "   UWAGA: czyszczenie pamięci Cloudflare nieudane: $(printf '%s' "$wynik" | tr -d '\n' | cut -c1-200)"
+  return 1
+}
 
 # Adresy kontrolowane po starcie wydania: [kod oczekiwany] ścieżka.
 # /apple-icon.png zamiast /apple-icon: przepisanie robi Caddy, instancja próbna go nie ma.
@@ -94,16 +113,18 @@ przelacz() {  # $1 = katalog wydania; przełączenie atomowe (rename dowiązania
   mv -Tf "$REL/.current.nowy" "$REL/current"
   basename "$pop" > "$REL/.poprzednie"
   # Restart i kontrola w jednej gałęzi (OPS-01): nieudany restart przy set -e kończył skrypt przed wycofaniem.
-  if sudo systemctl restart "$USLUGA" && kontrola "$PRODUKCJA"; then
+  # Czyszczenie pamięci Cloudflare przed kontrolą; bez niego strony z pamięci wskazywałyby skrypty starego wydania.
+  if sudo systemctl restart "$USLUGA" && wyczysc_cloudflare && kontrola "$PRODUKCJA"; then
     echo "produkcja=$(date -u +%FT%TZ)" >> "$cel/WYDANIE" 2>/dev/null || true
     echo "   kontrola produkcji: zaliczona; wycofanie: $0 --wycofaj"
     return 0
   fi
-  echo "   restart albo kontrola produkcji NIEUDANA — wracam do $pop"
+  echo "   restart, czyszczenie pamięci Cloudflare albo kontrola produkcji NIEUDANE — wracam do $pop"
   ln -sfn "$(basename "$pop")" "$REL/.current.nowy"
   mv -Tf "$REL/.current.nowy" "$REL/current"
   basename "$cel" > "$REL/.poprzednie"
   sudo systemctl restart "$USLUGA" || echo "   UWAGA: restart wydania $(basename "$pop") po wycofaniu także się nie udał"
+  wyczysc_cloudflare || echo "   UWAGA: wyczyść ręcznie pamięć Cloudflare hosta e-kancelaria.app (panel: Caching → Purge Cache → hostname)"
   kontrola "$PRODUKCJA" || echo "   UWAGA: kontrola po wycofaniu niezaliczona — sprawdź usługę $USLUGA"
   return 3
 }
@@ -149,7 +170,7 @@ if [ -z "$TRYB" ]; then
    [podgląd] bramki tu, node $($NODE -v): eslint (maks. $ESLINT_MAKS_OSTRZEZEN ostrz.), tsc, vitest; Worker: tsc, vitest; most, mosty przepisów i instytucji, alarm, monitoring zewnętrzny, generator PDF i retencja: unittest
    [podgląd] next build (NEXT_PUBLIC_* z $ENVF) -> $W (standalone + .next/static + public, grupa $GRUPA)
    [podgląd] instancja próbna 127.0.0.1:$PORT_PROBY + kontrola (trasa pisma PDF, generator PDF /stan)
-   [podgląd] --wykonaj: mv -T current, systemctl restart $USLUGA, kontrola $PRODUKCJA, samoczynne wycofanie
+   [podgląd] --wykonaj: mv -T current, systemctl restart $USLUGA, czyszczenie pamięci Cloudflare (host e-kancelaria.app), kontrola $PRODUKCJA, samoczynne wycofanie
 EOF
   exit 0
 fi

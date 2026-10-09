@@ -48,7 +48,7 @@ PROG_BLEDOW_WORKERA = 5
 OKNO_BLEDOW_WORKERA_S = 3600
 ENV_WITRYNY = "/etc/danaco/ekancelaria.env"
 WORKER = "https://api.e-kancelaria.app"
-DZIENNIK_MOSTU = "/danaco-services/logs/e-kancelaria-app/production/mosty/ekancelaria-most.log"
+DZIENNIK_MOSTU = "/danaco-server/danaco-services/logs/e-kancelaria-app/production/mosty/ekancelaria-most.log"
 # Sprawy: strażnik Workera ponawia bieg po 35 min, więc 40 min w analyzing to już zawieszenie.
 PROG_ANALYZING_MIN = 40
 # Opłacona sprawa rusza w ciągu sekund; 15 min w "paid" znaczy, że zlecenie nie wyszło.
@@ -213,7 +213,7 @@ def kontrola_generatora(sprawy):
         baza = poprzednio.get("bledy", 0) if czas_pracy >= poprzednio.get("czas_pracy_s", 0) else 0
         if bledy - baza >= PROG_BLEDOW_GENERATORA:
             sprawy.append(("generator-pdf-bledy", f"Generator PDF zgłosił {bledy - baza} błąd(ów) składu od ostatniej kontroli "
-                                                  "(dziennik: /danaco-services/logs/e-kancelaria-app/production/generator-pdf/)."))
+                                                  "(dziennik: /danaco-server/danaco-services/logs/e-kancelaria-app/production/generator-pdf/)."))
     if not PROBA:
         with open(plik, "w", encoding="utf-8") as f:
             json.dump({"bledy": bledy, "czas_pracy_s": czas_pracy}, f)

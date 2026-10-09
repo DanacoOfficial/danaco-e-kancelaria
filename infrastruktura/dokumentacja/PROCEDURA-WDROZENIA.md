@@ -14,15 +14,15 @@ mark: Danaco Core CRS
 
 ## 1. Witryna (Next.js standalone)
 
-Źródła: `/danaco-projects/e-kancelaria-app/repozytorium-aplikacja/aplikacja`. Wydania:
-`/danaco-projects/e-kancelaria-app/releases/<data>-<nazwa>`, działające wskazuje dowiązanie `releases/current`
+Źródła: `/danaco-server/danaco-projects/e-kancelaria-app/repozytorium-aplikacja/aplikacja`. Wydania:
+`/danaco-server/danaco-projects/e-kancelaria-app/releases/<data>-<nazwa>`, działające wskazuje dowiązanie `releases/current`
 (usługa `e-kancelaria`, 127.0.0.1:3000). Nigdy nie edytować plików w katalogach wydań.
 
 Na danaco-server nie ma `node_modules` — budowa (npm ci, tsc, vitest, next build) idzie na **danaco-nexus**.
 Skrypt robi to sam przez SSH:
 
 ```bash
-R=/danaco-projects/e-kancelaria-app/repozytorium-aplikacja
+R=/danaco-server/danaco-projects/e-kancelaria-app/repozytorium-aplikacja
 $R/skrypty/wdroz-witryne.sh                         # podgląd kroków, niczego nie zmienia
 $R/skrypty/wdroz-witryne.sh --proba <nazwa>         # wydanie w releases/ + instancja próbna 127.0.0.1:4001
 $R/skrypty/wdroz-witryne.sh --przelacz <katalog>    # przełączenie current na gotowe wydanie (także wycofanie)
@@ -57,8 +57,8 @@ transkrypty CLI, PDF — 30 dni, rotowane dzienniki Caddy — 90 dni; timer `eka
 próba bez usuwania: `sudo python3 /usr/local/sbin/ekancelaria-retencja.py --szczegoly`; opis: `RETENCJA-DANYCH.md`).
 
 **Brama Caddy (wszystkie domeny serwera).** Od 07.10.2026 działa na koncie `caddy` (bez sudo, `ProtectSystem=strict`,
-zapis tylko w `/var/lib/caddy` i `/danaco-services/logs`); opis w `/danaco-services/caddy/README.md`. Walidacja
-konfiguracji zawsze jako to konto: `sudo -u caddy /danaco-services/caddy/app/caddy validate --config /etc/caddy/Caddyfile`,
+zapis tylko w `/var/lib/caddy` i `/danaco-server/danaco-services/logs`); opis w `/danaco-server/danaco-services/caddy/README.md`. Walidacja
+konfiguracji zawsze jako to konto: `sudo -u caddy /danaco-server/danaco-services/caddy/app/caddy validate --config /etc/caddy/Caddyfile`,
 potem `sudo systemctl reload danaco-caddy` (restart przerywa ruch na ok. 10 s). Witryna e-kancelaria.app przyjmuje
 tylko połączenia z zakresów Cloudflare, sieci prywatnych i własnych adresów serwera (blok `@poza_cloudflare`): przy
 wyłączeniu proxy Cloudflare dla apex blok trzeba usunąć, przy zmianie zakresów

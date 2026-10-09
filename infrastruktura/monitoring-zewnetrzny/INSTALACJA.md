@@ -76,14 +76,14 @@ ssh danaco-server 'ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub'            
 
 ```bash
 sudo sh -c 'umask 077; python3 -c "import json,sys; print(json.load(open(sys.argv[1]))[\"password\"])" \
-  /danaco-projects/danaco-nexus-1.0/nexus/produkcja/konfiguracja/poczta-systemowa.json \
+  /danaco-server/danaco-projects/danaco-nexus-1.0/nexus/produkcja/konfiguracja/poczta-systemowa.json \
   > /etc/danaco/monitor-ekancelaria/smtp-haslo'
 ```
 
 **Krok 5. Pliki (danaco-nexus).** Pliki leżą w repozytorium na danaco-server, w katalogu `R`.
 
 ```bash
-R=/danaco-projects/e-kancelaria-app/repozytorium-aplikacja/infrastruktura/monitoring-zewnetrzny
+R=/danaco-server/danaco-projects/e-kancelaria-app/repozytorium-aplikacja/infrastruktura/monitoring-zewnetrzny
 T=$(mktemp -d) && scp -r "danaco-server:$R/." "$T/" && cd "$T"
 sudo install -m 0755 -o root -g root monitor_zewnetrzny.py /usr/local/sbin/ekancelaria-monitor-zewnetrzny.py
 sudo install -m 0644 -o root -g root ekancelaria-monitor-zewnetrzny.service ekancelaria-monitor-zewnetrzny.timer /etc/systemd/system/

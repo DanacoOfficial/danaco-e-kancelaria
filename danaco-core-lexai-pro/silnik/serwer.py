@@ -967,7 +967,7 @@ UKRYTE_W_PIASKOWNICY = (
 )
 # Konfiguracja CLI w biegu: ulotny katalog w /tmp piaskownicy, osobny dla każdego biegu (bez profilu konta).
 KONFIGURACJA_CLI_W_PIASKOWNICY = "/tmp/konfiguracja-cli"
-ODCZYT_W_PIASKOWNICY = ("/danaco-services/claude-code", "/danaco-server/danaco-services/claude-code", "/run/systemd/resolve")
+ODCZYT_W_PIASKOWNICY = ("/danaco-server/danaco-services/claude-code", "/run/systemd/resolve")
 
 
 def katalogi_cli(polecenie: str = "claude") -> list[str]:

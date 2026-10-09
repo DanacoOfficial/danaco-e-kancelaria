@@ -35,7 +35,7 @@ w obu miejscach oraz nowej daty „Obowiązuje od” (`wersje.ts`, `content.ts` 
 | Dane biegów przedsionka | `/var/lib/ekancelaria-silnik/przedsionek/{wyniki,przebiegi,crs/sprawy,crs/akta}` | jak odpowiednie dane produkcji | jak wyżej |
 | Transkrypty sesji CLI | `/var/lib/ekancelaria-silnik/<konto>/projects` | 30 dni | pliki usunięte; token i ustawienia konta zostają |
 | PDF pism i raportów | `/var/lib/ekancelaria/dokumenty-pdf` | 30 dni | plik usunięty |
-| Rotowane dzienniki dostępu Caddy | `/danaco-services/logs/e-kancelaria-app/production/caddy` | 90 dni | plik `e-kancelaria.access-*` usunięty (aktywnego dziennika nie ruszamy) |
+| Rotowane dzienniki dostępu Caddy | `/danaco-server/danaco-services/logs/e-kancelaria-app/production/caddy` | 90 dni | plik `e-kancelaria.access-*` usunięty (aktywnego dziennika nie ruszamy) |
 
 Po usunięciu treści strona wyniku pokazuje komunikat o usunięciu zamiast czekać na analizę (`GET /cases/<id>`
 zwraca `status: error`), a trasy dokupień (`/dokupienie`) odpowiadają 410 `wygasla`.

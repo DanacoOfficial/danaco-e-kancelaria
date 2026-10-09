@@ -12,8 +12,8 @@ mark: Danaco Core CRS
 ---
 
 > **Stan 07.10.2026:** dokument historyczny z okresu danaco-web/danaco-system; ścieżki `/srv/danaco/...`,
-> obserwator indeksacji i kopie zapasowe nie istnieją. Aktualny układ: `/danaco-projects/e-kancelaria-app/README.md`,
-> wdrożenie: `PROCEDURA-WDROZENIA.md`, ruch Googlebota: `/danaco-services/logs/e-kancelaria-app/production/googlebot/`.
+> obserwator indeksacji i kopie zapasowe nie istnieją. Aktualny układ: `/danaco-server/danaco-projects/e-kancelaria-app/README.md`,
+> wdrożenie: `PROCEDURA-WDROZENIA.md`, ruch Googlebota: `/danaco-server/danaco-services/logs/e-kancelaria-app/production/googlebot/`.
 
 
 # Prowadzenie laczne — e-kancelaria.app

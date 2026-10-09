@@ -20,7 +20,8 @@ import ZastrzezeniePrawne from "@/components/ZastrzezeniePrawne";
 import { breadcrumbSchema } from "@/lib/schema";
 import PomocPrawnaWMiescie from "@/components/seo/PomocPrawnaWMiescie";
 import AnimacjaMarki from "@/components/media/AnimacjaMarki";
-import { animacje } from "@/data/media";
+import FilmPoradnika from "@/components/media/FilmPoradnika";
+import { animacje, filmyPoradnikow } from "@/data/media";
 
 /* ─── METADATA ──────────────────────────────────────────────────────────── */
 
@@ -288,6 +289,7 @@ export default function SprawaSpadkowaPolskoNiemieckaPage() {
               className="prose max-w-none"
               style={{ color: "var(--color-text-primary)" }}
             >
+              <FilmPoradnika film={filmyPoradnikow["sprawa-spadkowa-polsko-niemiecka-2026"]} className="not-prose mt-0 mb-10" />
               <p className="lead text-lg leading-relaxed">
                 Sprawy spadkowe z elementem transgranicznym dotyczą w Polsce
                 wielu rodzin — głównie w

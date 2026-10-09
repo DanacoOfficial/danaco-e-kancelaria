@@ -17,6 +17,8 @@ import PrzepisyPoradnika from "@/components/seo/PrzepisyPoradnika";
 import ZastrzezeniePrawne from "@/components/ZastrzezeniePrawne";
 import { breadcrumbSchema } from "@/lib/schema";
 import SekcjaFaq from "@/components/seo/SekcjaFaq";
+import FilmPoradnika from "@/components/media/FilmPoradnika";
+import { filmyPoradnikow } from "@/data/media";
 
 /* ─── METADATA ──────────────────────────────────────────────────────────── */
 
@@ -247,6 +249,7 @@ export default function KontrolaDrogowaPage() {
 
         {/* ── CONTENT ──────────────────────────────────────────── */}
         <article className="mx-auto max-w-3xl px-6 py-16">
+          <FilmPoradnika film={filmyPoradnikow["kontrola-drogowa-prawa-kierowcy"]} className="mt-0 mb-12" />
           <div className="prose prose-lg max-w-none text-[var(--color-text-primary)]">
 
             <p className="text-lg leading-relaxed mb-10">

@@ -285,6 +285,8 @@ export default function ONasPage() {
           </div>
         </section>
 
+        <SekcjaAnimacji animacja={animacje.waga} />
+
         {/* STATYSTYKI */}
         <SekcjaAnimacji animacja={animacje.bezpieczenstwo} />
         <section className="py-16" style={{ background: "var(--color-bg-surface-2)" }}>

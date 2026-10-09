@@ -17,6 +17,9 @@ import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import PrzepisyPoradnika from "@/components/seo/PrzepisyPoradnika";
 import ZastrzezeniePrawne from "@/components/ZastrzezeniePrawne";
+import AnimacjaMarki from "@/components/media/AnimacjaMarki";
+import FilmPoradnika from "@/components/media/FilmPoradnika";
+import { animacje, filmyPoradnikow } from "@/data/media";
 import { breadcrumbSchema } from "@/lib/schema";
 
 /* ─── METADATA ──────────────────────────────────────────────────────────── */
@@ -306,6 +309,7 @@ export default function ReklamacjaKonsumentaPage() {
 
               {/* ── MAIN CONTENT ─────────────────────────────────────── */}
               <article className="flex-1 min-w-0 max-w-3xl">
+                <FilmPoradnika film={filmyPoradnikow["reklamacja-konsumenta"]} className="mt-0 mb-12" />
 
                 {/* SECTION 1 — Rękojmia vs gwarancja */}
                 <section id="rekojmia-vs-gwarancja" className="mb-12 scroll-mt-32">
@@ -968,6 +972,7 @@ export default function ReklamacjaKonsumentaPage() {
                   </div>
                 </section>
 
+                <AnimacjaMarki animacja={animacje.codzienne} />
               </article>
 
               {/* ── SIDEBAR ──────────────────────────────────────────── */}

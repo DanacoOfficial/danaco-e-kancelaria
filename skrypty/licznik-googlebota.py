@@ -21,7 +21,7 @@ from collections import defaultdict
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-LOGI = "/danaco-services/logs/e-kancelaria-app/production"
+LOGI = "/danaco-server/danaco-services/logs/e-kancelaria-app/production"
 GRUPY = [
     ("przepisy-artykul", re.compile(r"^/przepisy/[^/?]+/art-[^/?]+$")),
     ("przepisy-kodeks", re.compile(r"^/przepisy/[^/?]+$")),

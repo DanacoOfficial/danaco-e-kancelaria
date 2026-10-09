@@ -19,7 +19,7 @@
 # Restart instancji tylko przy w_toku 0 i w_kolejce 0; WYMUS=1 pomija tę kontrolę. Zmienna REPO wskazuje inną kopię roboczą.
 set -euo pipefail
 
-KORZEN=/danaco-projects/e-kancelaria-app
+KORZEN=/danaco-server/danaco-projects/e-kancelaria-app
 REPO=${REPO:-$KORZEN/repozytorium-aplikacja}
 SKLADNIK=danaco-core-lexai-pro
 REL=$KORZEN/releases-$SKLADNIK

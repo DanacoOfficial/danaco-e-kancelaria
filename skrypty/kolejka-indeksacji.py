@@ -103,7 +103,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--dziennie", type=int, default=12)
     ap.add_argument("--start", default=(date.today() + timedelta(days=1)).isoformat())
-    ap.add_argument("--wyjscie", default="/danaco-projects/e-kancelaria-app/audyt-2026-10-07/seo-gsc-20261007")
+    ap.add_argument("--wyjscie", default="/danaco-server/danaco-projects/e-kancelaria-app/audyt-2026-10-07/seo-gsc-20261007")
     ap.add_argument("--mapa", default="/sitemap/6.xml")
     ap.add_argument("--wszystkie", action="store_true", help="także adresy już zaindeksowane (bez filtrowania inspekcją)")
     a = ap.parse_args()

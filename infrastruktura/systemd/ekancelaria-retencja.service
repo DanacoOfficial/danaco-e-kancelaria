@@ -1,6 +1,6 @@
 [Unit]
 Description=e-kancelaria.app — retencja danych (RODO): wyniki, przebiegi i sprawy silnika, transkrypty CLI, PDF, dzienniki · Danaco Core CRS
-Documentation=file:/danaco-projects/e-kancelaria-app/repozytorium-aplikacja/infrastruktura/dokumentacja/RETENCJA-DANYCH.md
+Documentation=file:/danaco-server/danaco-projects/e-kancelaria-app/repozytorium-aplikacja/infrastruktura/dokumentacja/RETENCJA-DANYCH.md
 
 [Service]
 Type=oneshot
@@ -17,4 +17,4 @@ PrivateTmp=true
 ProtectSystem=strict
 ProtectHome=true
 CapabilityBoundingSet=CAP_DAC_OVERRIDE CAP_DAC_READ_SEARCH CAP_FOWNER
-ReadWritePaths=-/var/lib/ekancelaria-silnik -/var/lib/ekancelaria/dokumenty-pdf -/var/lib/ekancelaria-most -/danaco-services/logs/e-kancelaria-app/production/caddy
+ReadWritePaths=-/var/lib/ekancelaria-silnik -/var/lib/ekancelaria/dokumenty-pdf -/var/lib/ekancelaria-most -/danaco-server/danaco-services/logs/e-kancelaria-app/production/caddy

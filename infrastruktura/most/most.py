@@ -25,7 +25,7 @@ SILNIK_SEKRET = os.environ.get("MOST_SILNIK_SEKRET", "")
 # Obejmuje czas w kolejce silnika i sam bieg; bieg ogranicza silnik (SILNIK_LIMIT_CZASU).
 LIMIT_CZASU_S = int(os.environ.get("MOST_LIMIT_CZASU", "7200"))
 DRYF_S = int(os.environ.get("MOST_DRYF", "300"))
-DZIENNIK = os.environ.get("MOST_DZIENNIK", "/danaco-services/logs/e-kancelaria-app/production/mosty/ekancelaria-most.log")
+DZIENNIK = os.environ.get("MOST_DZIENNIK", "/danaco-server/danaco-services/logs/e-kancelaria-app/production/mosty/ekancelaria-most.log")
 # Rozdzial dwoch uslug AI (P-9, § 5.2): ten most obsluguje ANALIZE PRAWNA.
 # Wyszukiwarka idzie osobnym mostem (3200) i pisze do osobnego dziennika.
 USLUGA = os.environ.get("MOST_USLUGA", "analiza")

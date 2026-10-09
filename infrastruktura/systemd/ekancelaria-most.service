@@ -6,21 +6,21 @@ After=network.target
 Type=simple
 User=ekancelaria
 Group=danaco-projekty
-WorkingDirectory=/danaco-projects/e-kancelaria-app/repozytorium-aplikacja/infrastruktura/most
+WorkingDirectory=/danaco-server/danaco-projects/e-kancelaria-app/repozytorium-aplikacja/infrastruktura/most
 EnvironmentFile=/etc/danaco/ekancelaria-most.env
-ExecStart=/usr/bin/python3 -u /danaco-projects/e-kancelaria-app/repozytorium-aplikacja/infrastruktura/most/most.py
+ExecStart=/usr/bin/python3 -u /danaco-server/danaco-projects/e-kancelaria-app/repozytorium-aplikacja/infrastruktura/most/most.py
 Restart=always
 RestartSec=3
 NoNewPrivileges=true
 PrivateTmp=true
 ProtectSystem=strict
 ProtectHome=true
-ReadWritePaths=/danaco-services/logs/e-kancelaria-app/production/mosty
+ReadWritePaths=/danaco-server/danaco-services/logs/e-kancelaria-app/production/mosty
 # Trwały stan mostu (MOST_KATALOG_STANU): zlecenia przyjęte i wyniki czekające na doręczenie do Workera
 # przeżywają restart (audyt 08.10.2026, INT-07-01). Katalog /var/lib/ekancelaria-most, 0700, konto usługi.
 StateDirectory=ekancelaria-most
 StateDirectoryMode=0700
-ReadOnlyPaths=/danaco-projects/e-kancelaria-app
+ReadOnlyPaths=/danaco-server/danaco-projects/e-kancelaria-app
 
 [Install]
 WantedBy=multi-user.target

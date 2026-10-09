@@ -21,8 +21,8 @@ from pathlib import Path
 
 import gsc_klient as g
 
-WYJSCIE = "/danaco-services/logs/e-kancelaria-app/production/gsc"
-LICZNIK_BOTOW = "/danaco-services/logs/e-kancelaria-app/production/googlebot/boty-google-dobowo.tsv"
+WYJSCIE = "/danaco-server/danaco-services/logs/e-kancelaria-app/production/gsc"
+LICZNIK_BOTOW = "/danaco-server/danaco-services/logs/e-kancelaria-app/production/googlebot/boty-google-dobowo.tsv"
 POLA_HISTORII = ["data", "tryb", "inspekcja_adresow", "zaindeksowane", "nieznane", "wykryte", "zeskanowane", "inne",
                  "priorytet_zaindeksowane", "priorytet_razem", "mapy_z_bledami", "mapy_oczekujace",
                  "klik_7d", "wysw_7d", "poz_7d", "marka_wysw_28d", "marka_poz_28d", "marka_klik_28d",

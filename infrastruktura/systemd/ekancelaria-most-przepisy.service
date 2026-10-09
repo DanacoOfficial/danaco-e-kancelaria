@@ -6,17 +6,17 @@ After=network.target danaco-lex-api.service
 Type=simple
 User=ekancelaria
 Group=danaco-projekty
-WorkingDirectory=/danaco-projects/e-kancelaria-app/repozytorium-aplikacja/infrastruktura/most-przepisy
+WorkingDirectory=/danaco-server/danaco-projects/e-kancelaria-app/repozytorium-aplikacja/infrastruktura/most-przepisy
 EnvironmentFile=/etc/danaco/ekancelaria-most-przepisy.env
-ExecStart=/usr/bin/python3 -u /danaco-projects/e-kancelaria-app/repozytorium-aplikacja/infrastruktura/most-przepisy/most_przepisy.py
+ExecStart=/usr/bin/python3 -u /danaco-server/danaco-projects/e-kancelaria-app/repozytorium-aplikacja/infrastruktura/most-przepisy/most_przepisy.py
 Restart=always
 RestartSec=3
 NoNewPrivileges=true
 PrivateTmp=true
 ProtectSystem=strict
 ProtectHome=true
-ReadWritePaths=/danaco-services/logs/e-kancelaria-app/production/mosty
-ReadOnlyPaths=/danaco-projects/e-kancelaria-app
+ReadWritePaths=/danaco-server/danaco-services/logs/e-kancelaria-app/production/mosty
+ReadOnlyPaths=/danaco-server/danaco-projects/e-kancelaria-app
 
 [Install]
 WantedBy=multi-user.target

@@ -41,7 +41,7 @@ ADRES_ANALIZ = "http://127.0.0.1:8792"
 GENERATOR = "http://127.0.0.1:3500"
 NEXUS = "danaco-nexus"
 BAZA_ID = "38ccea44-ade4-41aa-934a-2e3c6bb9d57b"
-DZIENNIK_MOSTU = "/danaco-services/logs/e-kancelaria-app/production/mosty/ekancelaria-most.log"
+DZIENNIK_MOSTU = "/danaco-server/danaco-services/logs/e-kancelaria-app/production/mosty/ekancelaria-most.log"
 
 # Pakiety kreatora: id -> (cena w groszach, pismo w wyniku, konsultacja).
 PAKIETY = {

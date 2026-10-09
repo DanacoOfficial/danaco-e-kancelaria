@@ -140,7 +140,7 @@ class TranskryptyCli(BazaTestow):
 
 class DziennikiICzcionki(BazaTestow):
     def test_dzienniki_caddy_90_dni_a_aktywny_plik_nigdy(self):
-        katalog = "danaco-services/logs/e-kancelaria-app/production/caddy"
+        katalog = "danaco-server/danaco-services/logs/e-kancelaria-app/production/caddy"
         aktywny = self.plik(f"{katalog}/e-kancelaria.access.log", 200)
         stary = self.plik(f"{katalog}/e-kancelaria.access-2026-06-01T10-00-00.000-size.log.gz", 91)
         nowy = self.plik(f"{katalog}/e-kancelaria.access-2026-09-01T10-00-00.000-size.log.gz", 89)
@@ -152,7 +152,7 @@ class DziennikiICzcionki(BazaTestow):
         self.assertTrue(os.path.exists(obcy))
 
     def test_dzienniki_nie_podlegaja_okresowi_trescii(self):
-        katalog = "danaco-services/logs/e-kancelaria-app/production/caddy"
+        katalog = "danaco-server/danaco-services/logs/e-kancelaria-app/production/caddy"
         plik = self.plik(f"{katalog}/e-kancelaria.access-2026-09-01T10-00-00.000-size.log.gz", 40)
         self.uruchom(True, dni=30, dni_dzienniki=90)
         self.assertTrue(os.path.exists(plik))

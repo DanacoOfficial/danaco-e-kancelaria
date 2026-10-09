@@ -32,7 +32,7 @@ e-kancelaria.app {
 	log {
 		# Retencja zgodna z retencja_ekancelaria.py (90 dni): roll_keep 10 dawało ok. 13 dni, za mało na kontrolę
 		# indeksacji po 28 dniach (pobrania Googlebota); 60 plików po 50 MiB to najwyżej 3 GiB.
-		output file /danaco-services/logs/e-kancelaria-app/production/caddy/e-kancelaria.access.log {
+		output file /danaco-server/danaco-services/logs/e-kancelaria-app/production/caddy/e-kancelaria.access.log {
 			roll_size 50MiB
 			roll_keep 60
 			roll_keep_for 2160h
@@ -49,16 +49,16 @@ e-kancelaria.app {
 		respond 404
 	}
 	handle /apple-icon {
-		root * /danaco-projects/e-kancelaria-app/repozytorium-aplikacja/infrastruktura/statyczne
+		root * /danaco-server/danaco-projects/e-kancelaria-app/repozytorium-aplikacja/infrastruktura/statyczne
 		rewrite * /apple-icon.png
 		file_server
 	}
 	handle /hero-bg.jpg {
-		root * /danaco-projects/e-kancelaria-app/repozytorium-aplikacja/infrastruktura/statyczne
+		root * /danaco-server/danaco-projects/e-kancelaria-app/repozytorium-aplikacja/infrastruktura/statyczne
 		file_server
 	}
 	handle /subpage-bg.jpg {
-		root * /danaco-projects/e-kancelaria-app/repozytorium-aplikacja/infrastruktura/statyczne
+		root * /danaco-server/danaco-projects/e-kancelaria-app/repozytorium-aplikacja/infrastruktura/statyczne
 		file_server
 	}
 	redir /sitemap.xml https://e-kancelaria.app/sitemap-index.xml permanent
@@ -98,7 +98,7 @@ login.e-kancelaria.app {
 	import ekancelaria-zabezpieczenia
 	header X-Robots-Tag "noindex, nofollow, noarchive"
 	log {
-		output file /danaco-services/logs/e-kancelaria-app/production/caddy/e-kancelaria-login.access.log {
+		output file /danaco-server/danaco-services/logs/e-kancelaria-app/production/caddy/e-kancelaria-login.access.log {
 			roll_size 50MiB
 			roll_keep 60
 			roll_keep_for 2160h

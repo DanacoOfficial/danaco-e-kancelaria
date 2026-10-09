@@ -9,7 +9,7 @@ export function katalogiCzcionek(): string[] {
   return [
     process.env.CZCIONKI_PDF_KATALOG,
     path.join(process.cwd(), "assets", "fonts"),
-    "/danaco-services/fonts/app/systemowe/truetype/dejavu",
+    "/danaco-server/danaco-services/fonts/app/systemowe/truetype/dejavu",
     "/usr/share/fonts/truetype/dejavu",
   ].filter((k): k is string => !!k);
 }

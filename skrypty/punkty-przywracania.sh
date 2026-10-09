@@ -27,7 +27,7 @@
 # wydanie-danaco-core-lexai-pro.sh odkłada tu poprzednią produkcję przy --produkcja i wycofaną wersję przy --wycofaj.
 set -euo pipefail
 
-KORZEN=/danaco-projects/e-kancelaria-app
+KORZEN=/danaco-server/danaco-projects/e-kancelaria-app
 PP=${PUNKTY_KATALOG:-$KORZEN/punkty-przywracania}
 PUNKTY=$PP/punkty
 REL_APL=${PUNKTY_RELEASES:-$KORZEN/releases}

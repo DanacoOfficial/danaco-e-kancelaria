@@ -346,7 +346,7 @@ def kontrola_zasobow(sprawy):
         dni = (koniec - datetime.datetime.now(datetime.UTC).replace(tzinfo=None)).days
         if dni < PROG_CERT_DNI:
             sprawy.append((f"certyfikat-{domena}", f"Certyfikat {domena} wygasa za {dni} dni ({koniec:%Y-%m-%d})."))
-    for punkt in ("/", "/danaco-projects", "/danaco-services"):
+    for punkt in ("/", "/danaco-server"):
         d = shutil.disk_usage(punkt)
         proc = int(d.used * 100 / d.total)
         if proc >= PROG_DYSK_PROC:

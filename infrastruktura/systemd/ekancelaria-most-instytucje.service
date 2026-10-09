@@ -6,16 +6,16 @@ After=network.target danaco-instytucje-api.service
 Type=simple
 User=ekancelaria
 Group=danaco-projekty
-WorkingDirectory=/danaco-projects/e-kancelaria-app/repozytorium-aplikacja/infrastruktura/most-instytucje
+WorkingDirectory=/danaco-server/danaco-projects/e-kancelaria-app/repozytorium-aplikacja/infrastruktura/most-instytucje
 EnvironmentFile=/etc/danaco/ekancelaria-most-instytucje.env
-ExecStart=/usr/bin/python3 -u /danaco-projects/e-kancelaria-app/repozytorium-aplikacja/infrastruktura/most-instytucje/most_instytucje.py
+ExecStart=/usr/bin/python3 -u /danaco-server/danaco-projects/e-kancelaria-app/repozytorium-aplikacja/infrastruktura/most-instytucje/most_instytucje.py
 Restart=always
 RestartSec=3
 NoNewPrivileges=true
 PrivateTmp=true
 ProtectSystem=strict
 ProtectHome=true
-ReadOnlyPaths=/danaco-projects/e-kancelaria-app
+ReadOnlyPaths=/danaco-server/danaco-projects/e-kancelaria-app
 
 [Install]
 WantedBy=multi-user.target

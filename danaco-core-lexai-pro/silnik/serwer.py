@@ -602,7 +602,7 @@ AKTA_ROWNOLEGLE = max(1, int(os.environ.get("SILNIK_AKTA_ROWNOLEGLE", "2")))
 DUZE_ZADANIE_B = int(os.environ.get("SILNIK_DUZE_ZADANIE", str(1024 * 1024)))
 CZEKANIE_PRZYGOTOWANIA_S = int(os.environ.get("SILNIK_CZEKANIE_PRZYGOTOWANIA", "600"))
 _bramka_przygotowania = threading.BoundedSemaphore(AKTA_ROWNOLEGLE)
-SOFFICE = os.environ.get("SILNIK_SOFFICE", "/danaco-services/libreoffice/app/soffice")
+SOFFICE = os.environ.get("SILNIK_SOFFICE", "/danaco-server/danaco-services/libreoffice/app/soffice")
 ROZSZERZENIA_AKT = {
     "application/pdf": ".pdf", "image/jpeg": ".jpg", "image/png": ".png",
     "application/msword": ".doc",

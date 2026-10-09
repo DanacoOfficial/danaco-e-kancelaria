@@ -57,7 +57,7 @@ def cele_domyslne(dni_tresc: int = DNI_TRESC, dni_dzienniki: int = DNI_DZIENNIKI
         Cel("most_przyjete", sc("/var/lib/ekancelaria-most/przyjete"), "pliki", dni_tresc),
         Cel("most_dostawy", sc("/var/lib/ekancelaria-most/dostawy"), "pliki", dni_tresc),
         Cel("most_odrzucone", sc("/var/lib/ekancelaria-most/odrzucone"), "pliki", dni_tresc),
-        Cel("dziennik_caddy", sc("/danaco-services/logs/e-kancelaria-app/production/caddy"), "dzienniki",
+        Cel("dziennik_caddy", sc("/danaco-server/danaco-services/logs/e-kancelaria-app/production/caddy"), "dzienniki",
             dni_dzienniki, "e-kancelaria.access-*.log*"),
     ]
     # Transkrypty sesji CLI leżą w profilach kont (katalog z plikiem oauth-token); sam token i ustawienia zostają.

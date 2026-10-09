@@ -18,13 +18,13 @@
 # Zmienne: REPO, ESLINT_MAKS_OSTRZEZEN (33), WYMUS=1 (przełączenie mimo bramek), BEZ_WYPCHNIECIA=1.
 set -euo pipefail
 
-KORZEN=/danaco-projects/e-kancelaria-app
+KORZEN=/danaco-server/danaco-projects/e-kancelaria-app
 REPO=${REPO:-$KORZEN/repozytorium-aplikacja}
 REL=$KORZEN/releases
 BUD=$KORZEN/budowa/wydania
 ZAL=$KORZEN/budowa/zaleznosci
 ENVF=/etc/danaco/ekancelaria.env
-NODE=/danaco-services/runtimes/node/app/bin/node
+NODE=/danaco-server/danaco-services/runtimes/node/app/bin/node
 PY=/usr/bin/python3
 NEXUS=danaco-nexus
 CACHE=/var/lib/ekancelaria/next-cache

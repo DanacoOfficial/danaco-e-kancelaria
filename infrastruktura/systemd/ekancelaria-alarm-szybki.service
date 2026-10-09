@@ -1,6 +1,6 @@
 [Unit]
 Description=e-kancelaria.app — szybka kontrola (alarm krytyczny z powiadomieniem push przez danaco-diagnostic) · Danaco Core CRS
-Documentation=file:/danaco-projects/e-kancelaria-app/repozytorium-aplikacja/infrastruktura/monitoring/README.md
+Documentation=file:/danaco-server/danaco-projects/e-kancelaria-app/repozytorium-aplikacja/infrastruktura/monitoring/README.md
 Wants=network-online.target
 After=network-online.target
 

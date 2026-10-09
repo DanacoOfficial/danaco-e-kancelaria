@@ -7,9 +7,9 @@ Wants=network-online.target
 Type=simple
 User=ekancelaria
 Group=danaco-projekty
-WorkingDirectory=/danaco-projects/e-kancelaria-app/releases/current
+WorkingDirectory=/danaco-server/danaco-projects/e-kancelaria-app/releases/current
 EnvironmentFile=/etc/danaco/ekancelaria.env
-ExecStart=/danaco-services/runtimes/node/app/bin/node server.js
+ExecStart=/danaco-server/danaco-services/runtimes/node/app/bin/node server.js
 Restart=always
 RestartSec=5
 NoNewPrivileges=true
@@ -17,7 +17,7 @@ PrivateTmp=true
 ProtectSystem=strict
 ProtectHome=true
 ReadWritePaths=/var/lib/ekancelaria
-ReadOnlyPaths=/danaco-projects/e-kancelaria-app
+ReadOnlyPaths=/danaco-server/danaco-projects/e-kancelaria-app
 
 [Install]
 WantedBy=multi-user.target

@@ -2,12 +2,12 @@
 # Instalacja konfiguracji z infrastruktura/ na danaco-server (jednostki systemd, nakładki .d, witryna Caddy,
 # strażnik stanu /usr/local/sbin/ekancelaria-alarm.py (tryb pełny i szybki), retencja plików /usr/local/sbin/ekancelaria-retencja.py).
 # Bez flagi: pokazuje różnice repozytorium -> /etc i niczego nie zmienia.
-# --wykonaj: kopia *.przed-RRRRMMDD, instalacja, daemon-reload, walidacja i przeładowanie Caddy.
+# --wykonaj: instalacja, daemon-reload, walidacja i przeładowanie Caddy. Bez kopii *.przed-* obok plików
+# (zasady serwera: historia jest w git; kopia w /etc/caddy/witryny albo /usr/local/sbin zostawała na stałe).
 # Usług nie restartuje — wypisuje, które wymagają restartu.
 set -euo pipefail
 I=$(cd "$(dirname "$0")/../infrastruktura" && pwd)
 TRYB=${1:-}
-DZIS=$(date +%Y%m%d)
 SD=/etc/systemd/system
 
 ALARM=/usr/local/sbin/ekancelaria-alarm.py
@@ -31,8 +31,6 @@ for p in "${pary[@]}"; do
   if sudo test -f "$cel"; then sudo diff -u "$cel" "$zr" | head -40 || true; else echo "   (nowy plik)"; fi
   zmienione+=("$cel")
   [ "$TRYB" = "--wykonaj" ] || continue
-  # Kopia w /etc/logrotate.d byłaby wczytana jako druga konfiguracja — tam bez kopii (historia w git).
-  case "$cel" in /etc/logrotate.d/*) ;; *) sudo test -f "$cel" && sudo cp -a "$cel" "$cel.przed-$DZIS" ;; esac
   case "$cel" in
     /etc/caddy/*) sudo install -m 0664 -o admin -g admin "$zr" "$cel" ;;
     /usr/local/sbin/*) sudo install -D -m 0755 -o root -g root "$zr" "$cel" ;;
@@ -46,7 +44,7 @@ done
 sudo systemctl daemon-reload
 if printf '%s\n' "${zmienione[@]}" | grep -q '^/etc/caddy/'; then
   # Walidacja jako konto bramy (INFRA-1): jako root założyłaby brakujące pliki dzienników z właścicielem root.
-  sudo -u caddy /danaco-services/caddy/app/caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile >/dev/null
+  sudo -u caddy /danaco-server/danaco-services/caddy/app/caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile >/dev/null
   sudo systemctl reload danaco-caddy
 fi
 sudo systemctl enable --now ekancelaria-licznik-googlebota.timer >/dev/null
@@ -57,16 +55,16 @@ sudo systemctl enable --now ekancelaria-alarm-szybki.timer >/dev/null
 if printf '%s\n' "${zmienione[@]}" | grep -qx "$ALARM"; then
   echo
   echo "== strażnik po instalacji: --proba (odczyt, bez poczty i bez znaczników)"
-  sudo /usr/bin/python3 "$ALARM" --proba || echo "UWAGA: strażnik --proba zakończył się błędem; wycofanie: kopia $ALARM.przed-$DZIS"
-  sudo /usr/bin/python3 "$ALARM" --szybka --proba || echo "UWAGA: strażnik --szybka --proba zakończył się błędem; wycofanie: kopia $ALARM.przed-$DZIS"
+  sudo /usr/bin/python3 "$ALARM" --proba || echo "UWAGA: strażnik --proba zakończył się błędem; wycofanie: poprzednia wersja z git (git show HEAD~1:infrastruktura/monitoring/alarm_ekancelaria.py)"
+  sudo /usr/bin/python3 "$ALARM" --szybka --proba || echo "UWAGA: strażnik --szybka --proba zakończył się błędem; wycofanie: poprzednia wersja z git (git show HEAD~1:infrastruktura/monitoring/alarm_ekancelaria.py)"
 fi
 if printf '%s\n' "${zmienione[@]}" | grep -qx "$RETENCJA"; then
   echo
   echo "== retencja po instalacji: próba (bez usuwania)"
-  sudo /usr/bin/python3 "$RETENCJA" || echo "UWAGA: retencja (próba) zakończyła się błędem; wycofanie: kopia $RETENCJA.przed-$DZIS"
+  sudo /usr/bin/python3 "$RETENCJA" || echo "UWAGA: retencja (próba) zakończyła się błędem; wycofanie: poprzednia wersja z git (git show HEAD~1:infrastruktura/retencja/retencja_ekancelaria.py)"
 fi
 # Katalog wyników kontroli Search Console (jednostka ma ReadWritePaths, więc katalog musi istnieć przed startem).
-sudo install -d -m 0750 -o admin -g admin /danaco-services/logs/e-kancelaria-app/production/gsc
+sudo install -d -m 0750 -o admin -g admin /danaco-server/danaco-services/logs/e-kancelaria-app/production/gsc
 sudo systemctl enable --now ekancelaria-gsc-kontrola.timer >/dev/null
 echo
 echo "zainstalowane. Do restartu (ręcznie, po sprawdzeniu ruchu):"

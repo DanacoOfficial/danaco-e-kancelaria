@@ -12,7 +12,7 @@
 # z danymi Cloudflare z ~/.sekrety/cloudflare.env (wartości nie są wypisywane).
 set -euo pipefail
 
-KORZEN=/danaco-projects/e-kancelaria-app
+KORZEN=/danaco-server/danaco-projects/e-kancelaria-app
 REPO=${REPO:-$KORZEN/repozytorium-aplikacja}
 NEXUS=danaco-nexus
 TRYB=${1:-}

@@ -13,7 +13,7 @@
 # infrastruktura/systemd/wydania-uslug/<jednostka>.30-wydanie.conf — skrypt to sprawdza i podpowiada.
 set -euo pipefail
 
-KORZEN=/danaco-projects/e-kancelaria-app
+KORZEN=/danaco-server/danaco-projects/e-kancelaria-app
 USLUGA=${1:-}
 TRYB=${2:-}
 PY=/usr/bin/python3

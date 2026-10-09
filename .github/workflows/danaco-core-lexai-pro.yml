@@ -4,7 +4,7 @@ name: danaco-core-lexai-pro
 
 on:
   push:
-    branches: [glowna, "naprawa-*", "etap*"]
+    branches: [main, "naprawa-*", "etap*"]
   pull_request:
   workflow_dispatch:
 

@@ -1,7 +1,7 @@
 # repozytorium-aplikacja (e-kancelaria.app)
 
 ## Cel
-Jedno repozytorium projektu e-kancelaria.app (GitHub `DanacoGroup/e-kancelaria-app`, gałąź `glowna`): witryna, Worker
+Jedno repozytorium projektu e-kancelaria.app (GitHub `DanacoGroup/danaco-e-kancelaria`, gałąź `main`): witryna, Worker
 Cloudflare, silnik analiz Danaco Core LexAI Pro, infrastruktura usług na danaco-server i skrypty wydań.
 
 ## Kto korzysta

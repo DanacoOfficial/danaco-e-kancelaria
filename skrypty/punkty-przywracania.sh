@@ -160,7 +160,7 @@ silnik_produkcja_commit=$([ "$sp" = brak ] || pole "$sp/WYDANIE" commit)
 silnik_przedsionek_wydanie=$(if [ "$sprz" = brak ]; then echo brak; else basename "$sprz"; fi)
 worker_commit=${wc:-nieznany}
 worker_wersja=${ww:-nieznana}
-repozytorium_glowna=$(git -C "$REPO" rev-parse glowna 2>/dev/null || echo nieznany)
+repozytorium_glowna=$(git -C "$REPO" rev-parse main 2>/dev/null || echo nieznany)
 EOF
   mv -f "$nowy/PUNKT.tmp" "$nowy/PUNKT"
   chgrp -R "$GRUPA" "$nowy" 2>/dev/null || true
@@ -219,7 +219,7 @@ utworz_silnik() {
     printf 'rodzaj=%s\nrola=%s\nwydanie=%s\n' "$rodzaj" "${rola:-nieokreslona}" "$(basename "$wyd")"
     printf 'wersja=%s\ncommit=%s\n' "$(pole "$wyd/WYDANIE" wersja)" "$(pole "$wyd/WYDANIE" commit)"
     printf 'silnik_produkcja_wydanie=%s\n' "$(basename "$(readlink -f "$SRODOWISKA/production/danaco-core-lexai-pro" 2>/dev/null || echo brak)")"
-    printf 'repozytorium_glowna=%s\n' "$(git -C "$REPO" rev-parse glowna 2>/dev/null || echo nieznany)"
+    printf 'repozytorium_glowna=%s\n' "$(git -C "$REPO" rev-parse main 2>/dev/null || echo nieznany)"
   } > "$nowy/PUNKT.tmp"
   mv -f "$nowy/PUNKT.tmp" "$nowy/PUNKT"
   chgrp -R "$GRUPA" "$nowy" 2>/dev/null || true

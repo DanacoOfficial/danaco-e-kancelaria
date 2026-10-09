@@ -60,20 +60,8 @@ interface PersistedFormState {
   savedAt?: number;
 }
 
-/**
- * Wizard refactor po audycie 2026-05-30.
- *
- * STARA STRUKTURA: 7 kroków (kategoria, podtyp, pytania, upload, summary, cart, payment)
- *   — ~60% drop-off, główny blocker konwersji.
- *
- * NOWA STRUKTURA: 3 kroki
- *   0. SPRAWA — kategoria + podtyp + pytania (1 widok ze scroll)
- *   1. SZCZEGÓŁY — upload (opcjonalny) + email + zgody zbiorcze
- *   2. PAKIET + PŁATNOŚĆ — wybór planu + jeden klik Stripe Checkout
- *
- * Free preview pokazuje się na kroku 1 (po podaniu email) — buduje zaufanie
- * przed zażądaniem płatności.
- */
+// Trzy kroki (audyt 2026-05-30): 0 sprawa (kategoria, podtyp, pytania), 1 szczegóły (pliki, e-mail, zgody,
+// bezpłatny podgląd), 2 pakiet i płatność Stripe.
 const STEP_LABELS = ["Sprawa", "Szczegóły", "Pakiet"];
 const TOTAL_STEPS = 3;
 
@@ -120,15 +108,16 @@ export interface KontoKreatora {
   pliki: PozycjaPrzestrzeni[];
 }
 
-export default function Kreator({ konto }: { konto?: KontoKreatora } = {}) {
+/** `children`: treść strony pod formularzem, w `main` przed stopką (wcześniej stała pod stopką). */
+export default function Kreator({ konto, children }: { konto?: KontoKreatora; children?: React.ReactNode } = {}) {
   return (
     <Suspense fallback={<div className="min-h-dvh" />}>
-      <ZgloszeniePage konto={konto} />
+      <ZgloszeniePage konto={konto}>{children}</ZgloszeniePage>
     </Suspense>
   );
 }
 
-function ZgloszeniePage({ konto }: { konto?: KontoKreatora }) {
+function ZgloszeniePage({ konto, children }: { konto?: KontoKreatora; children?: React.ReactNode }) {
   const searchParams = useSearchParams();
   const caseDraft = useCaseContext();
   const znacznikKoszyka = searchParams?.get(PARAMETR_KOSZYKA) ?? null;
@@ -168,6 +157,14 @@ function ZgloszeniePage({ konto }: { konto?: KontoKreatora }) {
   const initialStep = clampStep(persisted?.step);
 
   const [step, setStep] = useState(initialStep);
+  // Po zmianie kroku widok wraca na początek formularza; inaczej klient zostawał przy stopce (przycisk „Dalej” był na dole).
+  const poczatekFormularza = useRef<HTMLDivElement>(null);
+  const poprzedniKrok = useRef(initialStep);
+  useEffect(() => {
+    if (poprzedniKrok.current === step) return;
+    poprzedniKrok.current = step;
+    poczatekFormularza.current?.scrollIntoView({ block: "start" });
+  }, [step]);
   const [categoryId, setCategoryId] = useState<string | null>(persisted?.categoryId ?? initialCategoryId);
   const [subtypeId, setSubtypeId] = useState<string | null>(
     () => persisted?.subtypeId
@@ -325,15 +322,7 @@ function ZgloszeniePage({ konto }: { konto?: KontoKreatora }) {
 
   const isDemoPlan = cart.planId === "demo";
 
-  /**
-   * Walidacja per krok dla nowego 3-stopniowego funnel.
-   *
-   * Step 0: SPRAWA — kategoria + podtyp + wszystkie wymagane pytania
-   * Step 1: SZCZEGÓŁY — email + 3 zgody obowiązkowe (regulamin/OWU/RODO).
-   *         Newsletter NIE jest już wymagany dla demo (audyt 2026-05-30 — dark
-   *         pattern + ryzyko RODO art. 7 ust. 4).
-   * Step 2: PAKIET — zawsze można "zapłacić" (przycisk decyduje).
-   */
+  // Walidacja kroku: 0 kategoria, podtyp i wymagane pytania; 1 e-mail, zgody wymagane i dane pisma; 2 bez warunku.
   const canProceed = () => {
     switch (step) {
       case 0: {
@@ -618,7 +607,9 @@ function ZgloszeniePage({ konto }: { konto?: KontoKreatora }) {
             </Link>
           )}
 
-          <WizardProgress currentStep={step} totalSteps={TOTAL_STEPS} labels={STEP_LABELS} />
+          <div ref={poczatekFormularza} className="scroll-mt-24">
+            <WizardProgress currentStep={step} totalSteps={TOTAL_STEPS} labels={STEP_LABELS} />
+          </div>
           {/* Czytnik ekranu inaczej nie dowie sie o zmianie kroku - wskaznik jest wylacznie wizualny. */}
           <p className="sr-only" role="status" aria-live="polite">
             Krok {step + 1} z {TOTAL_STEPS}: {STEP_LABELS[step]}
@@ -893,6 +884,7 @@ function ZgloszeniePage({ konto }: { konto?: KontoKreatora }) {
             )}
           </div>
         </div>
+        {children}
       </main>
       <Footer />
     </>

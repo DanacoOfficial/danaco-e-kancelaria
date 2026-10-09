@@ -327,7 +327,8 @@ export default function Navbar() {
           className={`relative transition-all duration-500 ${
             isScrolled
               ? "bg-[#0c1f14]/97 backdrop-blur-xl backdrop-saturate-150 shadow-[0_4px_30px_rgba(0,0,0,0.35)]"
-              : "bg-[#0c1f14]/60 backdrop-blur-xl"
+              // 60% krycia dawało na jasnych stronach (repozytorium, instytucje, panel) szary pasek z mało czytelnym logo.
+              : "bg-[#0c1f14]/90 backdrop-blur-xl"
           }`}
         >
           {/* ── Złota linia na dole navbara ── */}
@@ -557,7 +558,7 @@ export default function Navbar() {
 
         {/* ── Mobile menu ───────────────────────────────────────── */}
         {isMobileOpen && (
-          <div id="mobile-navigation-dialog" ref={mobileMenuRef} className="min-[1800px]:hidden fixed inset-0 top-16 lg:top-[72px] bg-[#0c1f14]/98 backdrop-blur-lg z-40 overflow-y-auto animate-fade-in" role="dialog" aria-modal="true" aria-label="Menu mobilne">
+          <div id="mobile-navigation-dialog" ref={mobileMenuRef} className={`min-[1800px]:hidden fixed inset-0 ${isScrolled ? "top-14 lg:top-[60px]" : "top-16 lg:top-[72px]"} bg-[#0c1f14]/98 backdrop-blur-lg z-40 overflow-y-auto animate-fade-in`} role="dialog" aria-modal="true" aria-label="Menu mobilne">
             <div className="px-6 py-6 space-y-1 menu-stagger">
 
               <Link href="/jak-to-dziala" className={`block py-3 px-4 rounded-xl text-base font-medium transition-colors ${isActivePath("/jak-to-dziala") ? "text-[var(--color-brand-gold)] bg-white/[0.04]" : "text-[var(--color-text-light-secondary)]"}`}>

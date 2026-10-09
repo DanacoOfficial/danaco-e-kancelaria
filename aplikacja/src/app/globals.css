@@ -371,7 +371,12 @@ html {
   box-shadow:
     0 0 0 2px #ffffff,
     0 0 0 4px var(--color-brand-primary);
-  border-radius: 4px;
+}
+
+/* Domyślne zaokrąglenie pierścienia w warstwie base: klasy rounded-* (warstwa utilities) mają pierwszeństwo.
+   Poza warstwą reguła zamieniała przy fokusie okrągłe przyciski (rounded-full) w kwadraty. */
+@layer base {
+  :focus-visible { border-radius: 4px; }
 }
 
 button:focus-visible,

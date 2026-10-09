@@ -20,6 +20,15 @@ describe("dostępność przycisków", () => {
   });
 });
 
+describe("fokus klawiatury", () => {
+  it("zaokrąglenie pierścienia fokusu nie nadpisuje klas rounded-* (reguła w @layer base)", () => {
+    const css = zrodlo("app/globals.css");
+    const bezWarstw = css.replace(/@layer base \{[^}]*\{[^}]*\}\s*\}/g, "");
+    for (const blok of bezWarstw.matchAll(/:focus-visible[^{]*\{([^}]*)\}/g)) expect(blok[1]).not.toContain("border-radius");
+    expect(css).toMatch(/@layer base \{\s*:focus-visible \{ border-radius: 4px; \}/);
+  });
+});
+
 describe("tokeny kolorów", () => {
   it("każda zmienna --color-* użyta w kodzie jest zdefiniowana (inaczej kolor, ramka albo tło znikają)", () => {
     const pliki = plikiZrodel(path.resolve(process.cwd(), "src"));
@@ -85,6 +94,13 @@ describe("układ stron", () => {
     expect(worker).toContain('"signup-verify": 24 * 60 * 60 * 1000');
     expect(zrodlo("app/rejestracja/page.tsx")).toContain("Odsyłacz jest ważny 24 godziny");
     expect(zrodlo("app/rejestracja/page.tsx")).not.toMatch(/30 minut/);
+  });
+
+  it("pasek nawigacji: nieprzewinięty jest prawie kryjący, a menu mobilne przylega do niego także po przewinięciu", () => {
+    const pasek = zrodlo("components/layout/Navbar.tsx");
+    expect(pasek).not.toContain('"bg-[#0c1f14]/60 backdrop-blur-xl"');
+    expect(pasek).toContain('${isScrolled ? "top-14 lg:top-[60px]" : "top-16 lg:top-[72px]"}');
+    expect(pasek).toContain('isScrolled ? "h-14 lg:h-[60px]" : "h-16 lg:h-[72px]"');
   });
 
   it("kreator: zmiana kroku przewija do początku formularza (przy 390 px klient zostawał przy stopce)", () => {

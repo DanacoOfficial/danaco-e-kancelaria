@@ -113,7 +113,7 @@ export default function PlanyKonta({ stan, wyroznij }: { stan: StanKonta; wyrozn
                 <p>Plan będzie działał do końca opłaconego okresu, a kolejna opłata nie zostanie pobrana. Treści w przestrzeni konta nie zostaną usunięte, ale powyżej 20 MB dodawanie nowych będzie wstrzymane. Potwierdzasz?</p>
                 <div className="flex gap-3">
                   <button type="button" onClick={() => void zrezygnuj()} disabled={trwa} className="px-4 py-2 rounded-[var(--radius-button)] bg-red-700 text-white font-semibold disabled:opacity-60">
-                    {trwa ? <Loader2 size={14} className="inline animate-spin" /> : "Tak, rezygnuję"}
+                    {trwa ? <><Loader2 size={14} className="inline animate-spin" aria-hidden="true" /><span className="sr-only">Zapisuję rezygnację…</span></> : "Tak, rezygnuję"}
                   </button>
                   <button type="button" onClick={() => setPotwierdz(false)} className="px-4 py-2 rounded-[var(--radius-button)] border border-[var(--color-border-default)]">Zostaję</button>
                 </div>

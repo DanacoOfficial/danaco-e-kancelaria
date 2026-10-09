@@ -95,7 +95,7 @@ export default function ZamowienieEksportu({ email }: { email: string }) {
               type="submit" disabled={!zgoda || trwa}
               className="px-5 py-2.5 rounded-[var(--radius-button)] bg-[var(--color-brand-primary)] text-white text-sm font-semibold disabled:opacity-60"
             >
-              {trwa ? <Loader2 size={15} className="inline animate-spin" /> : "Wyślij zamówienie"}
+              {trwa ? <><Loader2 size={15} className="inline animate-spin" aria-hidden="true" /><span className="sr-only">Wysyłam zamówienie…</span></> : "Wyślij zamówienie"}
             </button>
             <button type="button" onClick={() => setOtwarty(false)} className="px-5 py-2.5 rounded-[var(--radius-button)] border border-[var(--color-border-default)] text-sm">
               Anuluj

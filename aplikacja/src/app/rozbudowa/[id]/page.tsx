@@ -234,7 +234,7 @@ function Rozbudowa() {
 
               <button type="button" onClick={zamow} disabled={wysylanie || !zgodyKompletne(zgody)}
                 className="w-full px-6 py-3 rounded-[var(--radius-button)] bg-[var(--color-brand-primary)] text-white font-semibold disabled:opacity-60">
-                {wysylanie ? <Loader2 size={16} className="inline animate-spin" /> : `Zapłać ${produkt?.price ?? ""} zł`}
+                {wysylanie ? <><Loader2 size={16} className="inline animate-spin" aria-hidden="true" /><span className="sr-only">Przekierowuję do płatności…</span></> : `Zapłać ${produkt?.price ?? ""} zł`}
               </button>
             </div>
           )}

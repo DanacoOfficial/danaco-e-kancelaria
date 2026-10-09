@@ -18,15 +18,15 @@ export default function NotFound() {
         <div className="text-center px-6 py-24">
           {/* Number */}
           <div
-            className="text-[10rem] md:text-[14rem] font-bold leading-none mb-6 select-none"
+            aria-hidden="true"
+            data-numer="404"
+            className="numer-tla text-[10rem] md:text-[14rem] font-bold leading-none mb-6 select-none"
             style={{
               fontFamily: "var(--font-display)",
               color: "var(--color-brand-primary)",
               opacity: 0.12,
             }}
-          >
-            404
-          </div>
+          />
 
           {/* Content — overlapping */}
           <div className="-mt-20 md:-mt-28 relative z-10">

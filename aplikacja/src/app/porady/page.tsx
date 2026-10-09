@@ -408,7 +408,7 @@ export default function PoradyPage() {
                 />
                 <span
                   className="text-sm font-semibold uppercase tracking-[0.12em]"
-                  style={{ color: "var(--color-brand-gold)" }}
+                  style={{ color: "var(--color-brand-gold-ink)" }}
                 >
                   Artykuły
                 </span>
@@ -453,7 +453,7 @@ export default function PoradyPage() {
                         className="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wide"
                         style={{
                           background: "rgba(174,138,56,0.12)",
-                          color: "var(--color-brand-gold)",
+                          color: "var(--color-brand-gold-darker)",
                         }}
                       >
                         Polecany
@@ -582,7 +582,7 @@ export default function PoradyPage() {
                 <div className="w-8 h-px" style={{ background: "var(--color-brand-gold)" }} />
                 <span
                   className="text-sm font-semibold uppercase tracking-[0.12em]"
-                  style={{ color: "var(--color-brand-gold)" }}
+                  style={{ color: "var(--color-brand-gold-ink)" }}
                 >
                   Pełna lista
                 </span>
@@ -653,7 +653,7 @@ export default function PoradyPage() {
                   />
                   <span
                     className="text-sm font-semibold uppercase tracking-[0.12em]"
-                    style={{ color: "var(--color-brand-gold)" }}
+                    style={{ color: "var(--color-brand-gold-ink)" }}
                   >
                     Szybkie pytania
                   </span>
@@ -742,7 +742,7 @@ export default function PoradyPage() {
               <Link
                 href="/zgloszenie"
                 className="inline-flex items-center gap-2 px-8 py-4 rounded-[var(--radius-button)] font-bold text-white transition-all hover:scale-105 shadow-xl text-base"
-                style={{ background: "var(--color-brand-gold)" }}
+                style={{ background: "var(--color-brand-gold-dark)" }}
               >
                 Złóż sprawę online
                 <ArrowRight size={18} />

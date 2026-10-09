@@ -158,7 +158,7 @@ export default function MediaContactForm() {
       <div>
         <p
           className="text-xs font-semibold uppercase tracking-wider mb-1"
-          style={{ color: "var(--color-brand-gold)" }}
+          style={{ color: "var(--color-brand-gold-ink)" }}
         >
           Strefa dla mediów
         </p>

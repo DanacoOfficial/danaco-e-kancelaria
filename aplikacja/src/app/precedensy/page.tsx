@@ -140,7 +140,7 @@ export default function PrecedensyHubPage() {
 
                   {/* Thesis */}
                   <div className="mb-4 pl-4 border-l-2 border-[var(--color-brand-gold)]/40">
-                    <p className="text-xs font-bold uppercase tracking-wider text-[var(--color-brand-gold)] mb-1">
+                    <p className="text-xs font-bold uppercase tracking-wider text-[var(--color-brand-gold-ink)] mb-1">
                       Teza
                     </p>
                     <p className="text-sm text-[var(--color-text-secondary)] leading-relaxed line-clamp-3">
@@ -195,7 +195,7 @@ export default function PrecedensyHubPage() {
               <div>
                 <div className="flex items-center gap-3 mb-3">
                   <JusticeIcon size={20} className="text-[var(--color-brand-gold)]" />
-                  <span className="text-sm font-semibold uppercase tracking-[0.1em] text-[var(--color-brand-gold)]">
+                  <span className="text-sm font-semibold uppercase tracking-[0.1em] text-[var(--color-brand-gold-ink)]">
                     Metodologia
                   </span>
                 </div>

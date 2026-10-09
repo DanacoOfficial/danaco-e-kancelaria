@@ -62,7 +62,7 @@ export default function KonsultacjaPage() {
             <Link href="/" className="hover:underline">Start</Link> ·{" "}
             <Link href="/cennik" className="hover:underline">Cennik</Link> · Konsultacja ekspercka
           </nav>
-          <span className="text-xs font-semibold uppercase tracking-[0.08em] text-[var(--color-brand-gold)]">
+          <span className="text-xs font-semibold uppercase tracking-[0.08em] text-[var(--color-brand-gold-ink)]">
             Pakiet premium
           </span>
           <h1 className="text-3xl sm:text-4xl font-semibold mt-2 mb-3">{PREMIUM_PLAN.name}</h1>
@@ -124,7 +124,7 @@ export default function KonsultacjaPage() {
           </div>
 
           <p className="text-sm text-[var(--color-text-muted)]">
-            Potrzebujesz szybciej i taniej? <Link href="/zgloszenie" className="text-[var(--color-brand-gold)] hover:underline">Zamów analizę online od 149 zł</Link> —
+            Potrzebujesz szybciej i taniej? <Link href="/zgloszenie" className="text-[var(--color-brand-gold-ink)] underline hover:no-underline">Zamów analizę online od 149 zł</Link> —
             wynik w 15 minut.
           </p>
         </div>

@@ -48,12 +48,12 @@ export default function PrzykladAnalizyPage() {
             </Link>
             <div className="flex items-center gap-3 mb-4">
               <div className="w-10 h-px bg-[var(--color-brand-gold)]" />
-              <span className="text-sm font-semibold uppercase tracking-[0.1em] text-[var(--color-brand-gold)]">
+              <span className="text-sm font-semibold uppercase tracking-[0.1em] text-[var(--color-brand-gold-ink)]">
                 Przykład pełnej analizy
               </span>
             </div>
             <h1 className="text-4xl md:text-5xl font-bold font-display leading-[1.1] mb-4">
-              Co dokładnie <span className="text-[var(--color-brand-gold)]">otrzymujesz</span>
+              Co dokładnie <span className="text-[var(--color-brand-gold-ink)]">otrzymujesz</span>
             </h1>
             <p className="text-lg text-[var(--color-text-secondary)] max-w-3xl leading-relaxed">
               To poglądowy przykład analizy prawnej dla sprzeciwu od nakazu zapłaty. Pokazujemy
@@ -98,7 +98,7 @@ export default function PrzykladAnalizyPage() {
                 <div className="inline-block px-3 py-1 rounded-full text-xs font-bold uppercase tracking-widest bg-[var(--color-brand-primary)]/10 text-[var(--color-brand-primary)]">
                   Dokument 1/3 · Analiza prawna
                 </div>
-                <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-[var(--color-brand-gold)]/30 bg-[var(--color-brand-gold)]/[0.04] text-[10px] font-bold uppercase tracking-widest text-[var(--color-brand-gold)]">
+                <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-[var(--color-brand-gold)]/30 bg-[var(--color-brand-gold)]/[0.04] text-[10px] font-bold uppercase tracking-widest text-[var(--color-brand-gold-ink)]">
                   <StampIcon size={12} />
                   Przykład poglądowy · dane fikcyjne
                 </div>
@@ -173,7 +173,7 @@ export default function PrzykladAnalizyPage() {
                   {
                     tag: "Średni",
                     tagBg: "bg-[var(--color-brand-gold)]/15",
-                    tagText: "text-[var(--color-brand-gold)]",
+                    tagText: "text-[var(--color-brand-gold-ink)]",
                     title: "2. Brak dowodu skutecznej cesji",
                     basis: "art. 509 § 1 KC · art. 512 KC",
                     desc:
@@ -182,7 +182,7 @@ export default function PrzykladAnalizyPage() {
                   {
                     tag: "Formalny",
                     tagBg: "bg-red-100",
-                    tagText: "text-red-600",
+                    tagText: "text-red-700",
                     title: "3. Brak wykazania wysokości roszczenia i odsetek",
                     basis: "art. 6 KC · art. 481 § 1 KC",
                     desc:
@@ -201,7 +201,7 @@ export default function PrzykladAnalizyPage() {
                       </span>
                       <h3 className="font-bold text-base">{f.title}</h3>
                     </div>
-                    <p className="text-xs font-semibold text-[var(--color-brand-gold)] mb-1">
+                    <p className="text-xs font-semibold text-[var(--color-brand-gold-ink)] mb-1">
                       Podstawa prawna: {f.basis}
                     </p>
                     <p className="text-sm text-[var(--color-text-secondary)] leading-relaxed">
@@ -231,7 +231,7 @@ export default function PrzykladAnalizyPage() {
             {/* III. Zalecane działanie */}
             <section className="px-10 py-6">
               <div className="p-5 rounded-xl bg-[var(--color-brand-gold)]/10 border border-[var(--color-brand-gold)]/30">
-                <p className="text-xs font-bold uppercase tracking-widest text-[var(--color-brand-gold)] mb-2">
+                <p className="text-xs font-bold uppercase tracking-widest text-[var(--color-brand-gold-ink)] mb-2">
                   III. Zalecane działanie
                 </p>
                 <p className="text-base font-semibold mb-2">

@@ -25,10 +25,10 @@ export default async function StronaBazyLex({ searchParams }: { searchParams?: P
       opis="Repozytorium aktów prawnych i orzecznictwa jest bezpłatne w ramach każdego konta. Limity dotyczą wyłącznie wyszukiwarki z asystentem AI. Przepis, orzeczenie albo komentarz zapiszesz w swojej przestrzeni jako notatkę albo dokument PDF."
     >
       <div className="grid sm:grid-cols-3 gap-3 mb-8">
-        <form action="/repozytorium" method="get" role="search" className="sm:col-span-2 flex gap-2">
+        <form action="/repozytorium" method="get" role="search" className="sm:col-span-2 flex flex-wrap gap-2">
           <label htmlFor="repo-fraza" className="sr-only">Szukaj aktu albo przepisu w repozytorium</label>
           <input id="repo-fraza" name="q" minLength={3} maxLength={300} placeholder="Repozytorium: nazwa aktu, przepis, słowo kluczowe"
-            className="flex-1 min-w-0 rounded-[var(--radius-button)] border border-[var(--color-border-default)] bg-[var(--color-bg-surface)] px-4 py-2.5 text-sm" />
+            className="flex-1 min-w-[12rem] rounded-[var(--radius-button)] border border-[var(--color-border-default)] bg-[var(--color-bg-surface)] px-4 py-2.5 text-sm" />
           <button type="submit" className="inline-flex items-center gap-2 rounded-[var(--radius-button)] border border-[var(--color-brand-primary)] px-4 py-2.5 text-sm font-semibold text-[var(--color-brand-primary)]">
             <Library size={15} aria-hidden="true" /> Szukaj w repozytorium
           </button>

@@ -92,7 +92,7 @@ export default async function StronaAktu({ params }: { params: Promise<{ akt: st
             <Link href="/" className="hover:underline">Start</Link> ·{" "}
             <Link href="/przepisy" className="hover:underline">Danaco LEX</Link> · {w.nazwa}
           </nav>
-          <span className="text-xs font-mono text-[var(--color-brand-gold)]">{w.skrot}</span>
+          <span className="text-xs font-mono text-[var(--color-brand-gold-ink)]">{w.skrot}</span>
           <h1 className="text-3xl font-semibold mt-1 mb-4">{w.nazwa}</h1>
           {a && <p className="text-[var(--color-text-secondary)] mb-6">{a.wprowadzenie}</p>}
           {metryka && (

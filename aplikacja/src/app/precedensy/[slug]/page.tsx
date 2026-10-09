@@ -182,7 +182,7 @@ export default async function PrecedensPage({ params }: PageProps) {
                 <section className="mb-10 p-7 rounded-2xl bg-[var(--color-brand-gold)]/[0.06] border-l-4 border-[var(--color-brand-gold)]">
                   <div className="flex items-center gap-2 mb-3">
                     <StampIcon size={16} className="text-[var(--color-brand-gold)]" />
-                    <span className="text-xs font-bold uppercase tracking-widest text-[var(--color-brand-gold)]">
+                    <span className="text-xs font-bold uppercase tracking-widest text-[var(--color-brand-gold-darker)]">
                       Teza orzeczenia
                     </span>
                   </div>
@@ -358,7 +358,7 @@ export default async function PrecedensPage({ params }: PageProps) {
               <aside className="lg:sticky lg:top-24 self-start space-y-5">
                 {/* Signature card */}
                 <div className="p-6 rounded-2xl bg-[var(--color-bg-surface)] border border-[var(--color-border-subtle)]">
-                  <p className="text-xs font-bold uppercase tracking-widest text-[var(--color-brand-gold)] mb-3">
+                  <p className="text-xs font-bold uppercase tracking-widest text-[var(--color-brand-gold-ink)] mb-3">
                     Metadane
                   </p>
                   <dl className="space-y-3 text-sm">
@@ -402,7 +402,7 @@ export default async function PrecedensPage({ params }: PageProps) {
                             href={`/precedensy/${r.slug}`}
                             className="block group"
                           >
-                            <p className="text-[10px] font-bold uppercase tracking-widest text-[var(--color-brand-gold)] mb-0.5">
+                            <p className="text-[10px] font-bold uppercase tracking-widest text-[var(--color-brand-gold-ink)] mb-0.5">
                               {r.signature}
                             </p>
                             <p className="text-sm font-semibold text-[var(--color-text-primary)] leading-snug group-hover:text-[var(--color-brand-primary)] transition-colors">

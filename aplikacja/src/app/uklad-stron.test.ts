@@ -12,6 +12,14 @@ function plikiZrodel(katalog: string): string[] {
   });
 }
 
+describe("dostępność przycisków", () => {
+  it("przycisk nie traci nazwy w czasie ładowania (sam wskaźnik zamiast etykiety tekstowej)", () => {
+    const pliki = plikiZrodel(path.resolve(process.cwd(), "src")).filter((p) => p.endsWith(".tsx"));
+    const bez = pliki.filter((p) => /\? <Loader2[^>]*\/> : ["`]/.test(readFileSync(p, "utf8")));
+    expect(bez.map((p) => path.relative(process.cwd(), p))).toEqual([]);
+  });
+});
+
 describe("tokeny kolorów", () => {
   it("każda zmienna --color-* użyta w kodzie jest zdefiniowana (inaczej kolor, ramka albo tło znikają)", () => {
     const pliki = plikiZrodel(path.resolve(process.cwd(), "src"));
@@ -40,6 +48,36 @@ describe("układ stron", () => {
     expect(otwarcie).toBeGreaterThan(0);
     expect(strona.indexOf("<section")).toBeGreaterThan(otwarcie);
     expect(strona.lastIndexOf("</section>")).toBeLessThan(zamkniecie);
+  });
+
+  it("LexArena: akcent pakietu jest kolorem szesnastkowym, bo karta dopisuje do niego kanał alfa", () => {
+    const strona = zrodlo("app/lexarena/page.tsx");
+    expect(strona).toContain("`${accent}1A`");
+    const funkcja = strona.slice(strona.indexOf("const colorToBg"), strona.indexOf("};", strona.indexOf("const colorToBg")));
+    for (const m of funkcja.matchAll(/return "([^"]+)"/g)) expect(m[1]).toMatch(/^#[0-9A-Fa-f]{6}$/);
+  });
+
+  it("dekoracyjne liczby i znaki marki są poza tekstem strony (kontrast 1,05–1,6:1 liczony przez axe)", () => {
+    expect(zrodlo("app/not-found.tsx")).toContain('data-numer="404"');
+    for (const plik of ["app/pro-bono/page.tsx", "app/jakie-sprawy/page.tsx", "app/legal-atlas/page.tsx", "app/wkrotce/page.tsx"]) {
+      expect(zrodlo(plik)).not.toMatch(/<span className="text-\[var\(--color-brand-gold\)\]">\.app<\/span>/);
+    }
+  });
+
+  it("przyciski z białym tekstem nie jaśnieją przy najechaniu do jasnego złota (2,4:1)", () => {
+    for (const plik of ["app/cennik/page.tsx", "components/layout/Footer.tsx", "app/jak-to-dziala/page.tsx"]) {
+      expect(zrodlo(plik)).not.toContain("hover:bg-[var(--color-brand-gold-hover)]");
+    }
+  });
+
+  it("panel DanacoLex: formularz repozytorium zawija przycisk przy 390 px (wychodził 9 px poza ekran)", () => {
+    const strona = zrodlo("app/panel/baza-lex/page.tsx");
+    expect(strona).toContain('className="sm:col-span-2 flex flex-wrap gap-2"');
+    expect(strona).toContain("flex-1 min-w-[12rem]");
+  });
+
+  it("panel: plan bez zapytań AI (limit 0) nie jest opisany jako „bez limitu”", () => {
+    expect(zrodlo("components/konto/PlanKontaKarta.tsx")).not.toContain("Bez limitu w planie");
   });
 
   it("kreator: zmiana kroku przewija do początku formularza (przy 390 px klient zostawał przy stopce)", () => {

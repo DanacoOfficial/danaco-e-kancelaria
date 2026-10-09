@@ -132,7 +132,7 @@ export default function Footer() {
                 <p className="text-lg font-bold text-[var(--color-text-light)] mb-1">Prowadzisz kancelarię?</p>
                 <p className="text-sm text-[var(--color-text-light-muted)]">Poznaj Danaco Core — silnik analizy prawnej dla profesjonalistów. Panel kancelarii, REST API i pakiety kredytów.</p>
               </div>
-              <Link href="/dla-kancelarii" className="inline-flex items-center gap-2 px-6 py-3 rounded-[var(--radius-button)] bg-[var(--color-brand-gold-dark)] text-white font-semibold text-sm hover:bg-[var(--color-brand-gold-hover)] transition-colors whitespace-nowrap shrink-0">
+              <Link href="/dla-kancelarii" className="inline-flex items-center gap-2 px-6 py-3 rounded-[var(--radius-button)] bg-[var(--color-brand-gold-dark)] text-white font-semibold text-sm hover:bg-[var(--color-brand-gold-darker)] transition-colors whitespace-nowrap shrink-0">
                 Strefa prawnika <ArrowRight size={16} />
               </Link>
             </div>
@@ -180,7 +180,7 @@ export default function Footer() {
               {/* CTA */}
               <Link
                 href="/zgloszenie"
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-[var(--radius-button)] bg-[var(--color-brand-gold-dark)] text-white font-semibold text-sm hover:bg-[var(--color-brand-gold-hover)] transition-colors mb-4"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-[var(--radius-button)] bg-[var(--color-brand-gold-dark)] text-white font-semibold text-sm hover:bg-[var(--color-brand-gold-darker)] transition-colors mb-4"
               >
                 Rozpocznij analizę <ArrowRight size={14} />
               </Link>

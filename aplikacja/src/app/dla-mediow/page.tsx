@@ -192,7 +192,7 @@ export default function DlaMediowPage() {
                 href="#formularz"
                 className="inline-flex items-center justify-center gap-2 px-8 py-4 rounded-[var(--radius-button)] font-semibold text-base transition-colors"
                 style={{
-                  background: "var(--color-brand-gold)",
+                  background: "var(--color-brand-gold-dark)",
                   color: "var(--color-text-on-brand)",
                 }}
               >

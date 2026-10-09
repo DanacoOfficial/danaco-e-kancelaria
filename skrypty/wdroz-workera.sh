@@ -52,7 +52,7 @@ fi
 ZD=$(ssh "$NEXUS" 'mktemp -d /tmp/ekancelaria-worker.XXXXXX')
 [[ "$ZD" == /tmp/ekancelaria-worker.* ]] || blad "nie powstał katalog na $NEXUS" 3
 trap 'ssh "$NEXUS" "rm -rf $ZD"' EXIT
-git -C "$REPO" archive "$SHA" worker | ssh "$NEXUS" "tar -x -C $ZD"
+git -C "$REPO" archive "$SHA" worker aplikacja/src/data/przyklad-api-b2b.ts | ssh "$NEXUS" "tar -x -C $ZD"
 echo "== Bramki (tsc, vitest)"
 ssh "$NEXUS" "cd $ZD/worker && npm ci --ignore-scripts --no-audit --no-fund >/dev/null && npx tsc --noEmit && VITE_CONFIG_NATIVE_IGNORE_WARNING=true npx vitest run"
 

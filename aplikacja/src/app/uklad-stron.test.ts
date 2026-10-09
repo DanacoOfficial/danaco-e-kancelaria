@@ -20,6 +20,26 @@ describe("dostępność przycisków", () => {
   });
 });
 
+describe("struktura dostępności (axe best-practice)", () => {
+  it("karty sądów na stronie miasta mają różne identyfikatory nagłówków", async () => {
+    const { idKartySadu } = await import("@/components/city/LocalCourtCard");
+    expect(idKartySadu("Sąd Okręgowy w Warszawie")).toBe("karta-sadu-sad-okregowy-w-warszawie");
+    expect(idKartySadu("Sąd Okręgowy Warszawa-Praga w Warszawie")).not.toBe(idKartySadu("Sąd Okręgowy w Warszawie"));
+    expect(idKartySadu("Sąd Rejonowy w Łodzi")).toBe("karta-sadu-sad-rejonowy-w-lodzi");
+  });
+
+  it("każdy main ma cel odsyłacza „Przejdź do treści”", () => {
+    const pliki = plikiZrodel(path.resolve(process.cwd(), "src")).filter((p) => p.endsWith(".tsx"));
+    const bez = pliki.filter((p) => { const t = readFileSync(p, "utf8"); return /<main[\s>]/.test(t) && !t.includes('id="main-content"'); });
+    expect(bez.map((p) => path.relative(process.cwd(), p))).toEqual([]);
+  });
+
+  it("nagłówek strony wyniku zachowuje rolę nagłówka, a stopka nie przeskakuje poziomu (h2)", () => {
+    expect(zrodlo("app/wynik/[id]/page.tsx")).not.toMatch(/<h1\s+role="status"/);
+    expect(zrodlo("components/layout/Footer.tsx")).not.toContain("<h3");
+  });
+});
+
 describe("fokus klawiatury", () => {
   it("zaokrąglenie pierścienia fokusu nie nadpisuje klas rounded-* (reguła w @layer base)", () => {
     const css = zrodlo("app/globals.css");

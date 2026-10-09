@@ -14,7 +14,7 @@ export default function NotFound() {
   return (
     <>
       <Navbar />
-      <main className="flex-1 flex items-center justify-center bg-[var(--color-bg-hero)] min-h-screen">
+      <main id="main-content" className="flex-1 flex items-center justify-center bg-[var(--color-bg-hero)] min-h-screen">
         <div className="text-center px-6 py-24">
           {/* Number */}
           <div

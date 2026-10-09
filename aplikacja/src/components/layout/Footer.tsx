@@ -31,7 +31,7 @@ function KolumnaOdsylaczy({
   const ukryte = pozycje.length - WIDOCZNYCH_W_KOLUMNIE;
   return (
     <div>
-      <h3 className="text-base font-bold uppercase tracking-wider text-[var(--color-brand-gold)] mb-4">{tytul}</h3>
+      <h2 className="text-base font-bold uppercase tracking-wider text-[var(--color-brand-gold)] mb-4">{tytul}</h2>
       <ul className="space-y-2">
         {pozycje.map((p, i) => (
           <li key={p.klucz} className={!rozwinieta && i >= WIDOCZNYCH_W_KOLUMNIE ? "hidden" : ""}>
@@ -212,9 +212,9 @@ export default function Footer() {
 
               {/* Miasta — 1. kolumna (local SEO) */}
               <div>
-                <h3 className="text-base font-bold uppercase tracking-wider text-[var(--color-brand-gold)] mb-4">
+                <h2 className="text-base font-bold uppercase tracking-wider text-[var(--color-brand-gold)] mb-4">
                   <Link href="/miasta" className="hover:underline">Miasta</Link>
-                </h3>
+                </h2>
                 <ul className="space-y-2">
                   {cities.map((city, i) => (
                     <li
@@ -260,7 +260,7 @@ export default function Footer() {
 
               {/* Polityka */}
               <div>
-                <h3 className="text-base font-bold uppercase tracking-wider text-[var(--color-brand-gold)] mb-4">Polityka</h3>
+                <h2 className="text-base font-bold uppercase tracking-wider text-[var(--color-brand-gold)] mb-4">Polityka</h2>
                 <ul className="space-y-2">
                   {POLITYKA_LINKS.map((l) => (
                     <li key={l.label}>
@@ -274,7 +274,7 @@ export default function Footer() {
 
               {/* Pomoc */}
               <div>
-                <h3 className="text-base font-bold uppercase tracking-wider text-[var(--color-brand-gold)] mb-4">Pomoc</h3>
+                <h2 className="text-base font-bold uppercase tracking-wider text-[var(--color-brand-gold)] mb-4">Pomoc</h2>
                 <ul className="space-y-2">
                   {POMOC_LINKS.map((l) => (
                     <li key={l.label}>

@@ -320,7 +320,7 @@ export default function LegalHubModal({
             {/* Search */}
             <div className="px-3 pt-3 pb-2 shrink-0">
               <div className="relative">
-                <Search size={12} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
+                <Search size={12} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-500 pointer-events-none" />
                 <input
                   ref={searchRef}
                   aria-label="Szukaj w dokumentach"
@@ -328,13 +328,13 @@ export default function LegalHubModal({
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Szukaj… ( / )"
-                  className="w-full pl-7 pr-7 py-1.5 text-[12px] rounded-lg border border-gray-200 bg-white focus:outline-none focus:ring-2 focus:ring-[var(--color-brand-primary)]/20 focus:border-[var(--color-brand-primary)] placeholder:text-gray-400"
+                  className="w-full pl-7 pr-7 py-1.5 text-[12px] rounded-lg border border-gray-200 bg-white focus:outline-none focus:ring-2 focus:ring-[var(--color-brand-primary)]/20 focus:border-[var(--color-brand-primary)] placeholder:text-gray-500"
                 />
                 {searchQuery && (
                   <button
                     aria-label="Wyczyść wyszukiwanie"
                     onClick={() => setSearchQuery("")}
-                    className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                    className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-600"
                   >
                     <X size={11} />
                   </button>
@@ -346,7 +346,7 @@ export default function LegalHubModal({
             {searchResults !== null ? (
               <div className="flex-1 overflow-y-auto px-3 pb-3">
                 {searchResults.length === 0 ? (
-                  <p className="text-[12px] text-gray-400 text-center py-8">Brak wyników</p>
+                  <p className="text-[12px] text-gray-500 text-center py-8">Brak wyników</p>
                 ) : (
                   <div className="flex flex-col gap-0.5">
                     {searchResults.map(renderPanelBtn)}
@@ -420,7 +420,7 @@ export default function LegalHubModal({
                     className={`flex items-center gap-1.5 px-4 py-2.5 text-[11px] font-semibold whitespace-nowrap border-b-2 transition-colors shrink-0 ${
                       mobileNavGroup === key
                         ? "border-[var(--color-brand-primary)] text-[var(--color-brand-primary)]"
-                        : "border-transparent text-gray-400 hover:text-gray-600"
+                        : "border-transparent text-gray-500 hover:text-gray-600"
                     }`}
                   >
                     <Icon size={12} />
@@ -452,7 +452,7 @@ export default function LegalHubModal({
             {/* Content header: breadcrumb + actions */}
             <div className="shrink-0 flex items-center justify-between px-5 sm:px-8 py-2 border-b border-gray-100 bg-white/90">
               <div className="flex items-center gap-1.5 text-[12px] min-w-0 overflow-hidden">
-                <span className="text-gray-400 truncate shrink-0">{breadcrumbGroup}</span>
+                <span className="text-gray-500 truncate shrink-0">{breadcrumbGroup}</span>
                 <span className="text-gray-300 shrink-0">/</span>
                 <span className="text-gray-700 font-medium truncate">{activePanelData?.label}</span>
               </div>
@@ -461,8 +461,10 @@ export default function LegalHubModal({
                   <button
                     onClick={() => setTocOpen((o) => !o)}
                     title="Spis treści"
+                    aria-label="Spis treści"
+                    aria-expanded={tocOpen}
                     className={`p-1.5 rounded-lg transition-colors ${
-                      tocOpen ? "bg-gray-100 text-gray-700" : "text-gray-400 hover:text-gray-700 hover:bg-gray-100"
+                      tocOpen ? "bg-gray-100 text-gray-700" : "text-gray-500 hover:text-gray-700 hover:bg-gray-100"
                     }`}
                   >
                     <List size={14} />
@@ -471,14 +473,14 @@ export default function LegalHubModal({
                 <button
                   onClick={handleCopy}
                   title={copied ? "Skopiowano!" : "Kopiuj treść"}
-                  className="p-1.5 rounded-lg transition-colors text-gray-400 hover:text-gray-700 hover:bg-gray-100"
+                  className="p-1.5 rounded-lg transition-colors text-gray-500 hover:text-gray-700 hover:bg-gray-100"
                 >
                   {copied ? <Check size={14} className="text-green-500" /> : <Copy size={14} />}
                 </button>
                 <button
                   onClick={handlePrint}
                   title="Drukuj"
-                  className="p-1.5 rounded-lg transition-colors text-gray-400 hover:text-gray-700 hover:bg-gray-100"
+                  className="p-1.5 rounded-lg transition-colors text-gray-500 hover:text-gray-700 hover:bg-gray-100"
                 >
                   <Printer size={14} />
                 </button>
@@ -496,7 +498,7 @@ export default function LegalHubModal({
             {/* ToC panel */}
             {tocOpen && tocItems.length >= 3 && (
               <div className="shrink-0 border-b border-gray-100 bg-[var(--color-brand-primary)]/[0.03] px-5 sm:px-8 py-3 animate-fade-in">
-                <p className="text-[10px] font-bold text-[var(--color-brand-primary)]/50 uppercase tracking-widest mb-2">
+                <p className="text-[10px] font-bold text-[var(--color-brand-primary)] uppercase tracking-widest mb-2">
                   Spis treści
                 </p>
                 <div className="flex flex-col gap-0.5">

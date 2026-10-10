@@ -91,6 +91,9 @@ export function getResponse(input: string): { text: string; suggestions: string[
     return { text: "Jeśli nie znasz dokładnej odpowiedzi — wybierz opcję \"Nie wiem\" lub \"Nie pamiętam\" (jeśli jest dostępna). W polu tekstowym napisz tyle ile wiesz — nawet przybliżone informacje są pomocne. Nie zmyślaj — lepiej napisać \"nie jestem pewien\" niż podać błędne dane.", suggestions: ["Czy mogę dosłać informacje później?", "A jeśli nie mam dokumentów?"] };
   if (has("zmienić odpowiedzi") || has("poprawić") || has("wrócić"))
     return { text: "Tak! Użyj przycisku „Wstecz”, aby wrócić do kroku „Sprawa” i zmienić odpowiedzi. W kroku „Szczegóły” zobaczysz ich podsumowanie przed wyborem pakietu.", suggestions: ["Dalej do następnego kroku"] };
+  // Bezpieczeństwo płatności przed ogólnym „bezpiecz”, inaczej pytanie o płatność dostaje odpowiedź o danych.
+  if (has("płatność") && has("bezpieczna"))
+    return { text: "Tak — płatności obsługuje Stripe, certyfikowany system PCI DSS Level 1. Nie przechowujemy danych Twojej karty. BLIK jest obsługiwany bezpośrednio przez polskiego operatora.", suggestions: ["Jak szybko dostanę wynik?"] };
   if (has("dane są bezpieczne") || has("bezpiecz"))
     return { text: "Dbamy o bezpieczeństwo: połączenie jest szyfrowane (TLS 1.3), a dane w usługach Cloudflare — w spoczynku (AES-256). Aplikacja działa na serwerach w UE, a do analizy treść zgłoszenia trafia do modelu Claude (Anthropic, USA) — szczegóły w Polityce prywatności. Danych nie sprzedajemy. Możesz zażądać usunięcia danych w dowolnym momencie (RODO art. 17) albo usunąć konto w panelu.", suggestions: ["Kto ma dostęp do moich danych?", "Dalej do następnego kroku"] };
 
@@ -140,20 +143,23 @@ export function getResponse(input: string): { text: string; suggestions: string[
     return { text: "Pakiety od 149 zł (Sprawdź sytuację) do 549 zł (Kompleksowa pomoc). Dokładną kwotę zobaczysz w kroku Zamówienie. Kliknij \"Porównaj pakiety\" żeby zobaczyć co zawiera każdy.", suggestions: ["Który pakiet wybrać?", "Otwórz Twój Case"] };
 
   // Płatność — SPECYFICZNE przed OGÓLNYMI
-  if (has("płatność") && has("bezpieczna"))
-    return { text: "Tak — płatności obsługuje Stripe, certyfikowany system PCI DSS Level 1. Nie przechowujemy danych Twojej karty. BLIK jest obsługiwany bezpośrednio przez polskiego operatora.", suggestions: ["Jak szybko dostanę wynik?"] };
   if (has("płat") || has("blik") || has("kart") || has("przelew"))
     return { text: `Akceptujemy: ${opisMetodPlatnosci()}. Płatność jednorazowa — bez abonamentu, bez ukrytych kosztów.`, suggestions: ["Czy płatność jest bezpieczna?", "Jak szybko dostanę wynik?"] };
 
   // Czas / szybkość
+  // Pytania o terminy procesowe przed ogólnymi „czas” i „termin”: inaczej trafiały w odpowiedź o czasie analizy.
+  if (has("termin minął") || has("po terminie"))
+    return { text: "Nawet jeśli termin minął — nie rezygnuj. Istnieją instrumenty prawne: wniosek o przywrócenie terminu (jeśli uchybienie było niezawinione), sprzeciw od wyroku zaocznego, czy skarga o wznowienie. Opisz swoją sytuację — przeanalizujemy opcje.", suggestions: ["Wypełnij formularz", "Jaki to koszt?"] };
+  if (has("termin biegnie") || has("od doręczenia") || has("od kiedy liczyć"))
+    return { text: "Tak — terminy procesowe biegną od dnia doręczenia pisma. Przy odbiorze osobistym — od tego dnia. Jeśli było awizo — liczy się data odbioru z poczty (lub upływ 14-dniowego terminu awizowania). Jeśli e-Sąd — od momentu zalogowania do systemu.", suggestions: ["Co jeśli termin minął?", "Ile mam czasu na sprzeciw?"] };
+  if (has("ile mam czasu") || has("czas na reakcję") || has("czas na sprzeciw"))
+    return { text: "Kluczowe terminy:\n\n• Sprzeciw od nakazu zapłaty: **14 dni**\n• Odpowiedź na pozew: **14 dni**\n• Zażalenie: **7 dni**\n• Apelacja: **14 dni** od uzasadnienia\n• Odwołanie od wypowiedzenia: **21 dni**\n\nTermin biegnie od dnia doręczenia pisma.", suggestions: ["Co jeśli termin minął?", "Czy termin biegnie od doręczenia?"] };
   if (has("czas") || has("szybk") || has("minut") || has("kiedy") || has("jak szybko"))
     return { text: "Wynik analizy otrzymasz do 15 minut od płatności — przy prostszych sprawach szybciej. Zobaczysz go na ekranie, a PDF przyjdzie na e-mail.", suggestions: ["Co zawiera analiza?", "Ile to kosztuje?"] };
 
   // Termin / sprzeciw
   if (has("termin") || has("sprzeciw") || has("ile mam czasu"))
     return { text: "⏰ UWAGA — terminy procesowe są bezwzględne!\n\n🔴 Sprzeciw od nakazu zapłaty: 14 dni\n🔴 Odpowiedź na pozew: 14 dni\n🟡 Zażalenie: 7 dni\n🟡 Apelacja: 14 dni od uzasadnienia\n🟡 Odwołanie od wypowiedzenia: 21 dni\n\nPo upływie terminu tracisz prawo do reakcji! Nasza analiza wskaże dokładny termin i przygotuje pismo w ~15 minut.", suggestions: ["Wypełnij formularz teraz", "Co jeśli termin minął?", "Czy termin biegnie od doręczenia?"] };
-  if (has("termin minął") || has("po terminie"))
-    return { text: "Nawet jeśli termin minął — nie rezygnuj. Istnieją instrumenty prawne: wniosek o przywrócenie terminu (jeśli uchybienie było niezawinione), sprzeciw od wyroku zaocznego, czy skarga o wznowienie. Opisz swoją sytuację — przeanalizujemy opcje.", suggestions: ["Wypełnij formularz", "Jaki to koszt?"] };
 
   // Kontakt
   if (has("kontakt") || has("mail") || has("telefon"))
@@ -168,8 +174,6 @@ export function getResponse(input: string): { text: string; suggestions: string[
   // Brakujące kontekstowe matchery
   if (has("ile to będzie kosztować") || has("ile to kosztuje") || has("jaki to koszt"))
     return { text: "Cena zależy od wybranego pakietu — od 149 zł do 549 zł. Dokładną kwotę zobaczysz w kroku Zamówienie, zanim zapłacisz. Bez ukrytych kosztów.", suggestions: ["Który pakiet wybrać?", "Co zawiera Kompleksowa pomoc?"] };
-  if (has("termin biegnie") || has("od doręczenia") || has("od kiedy liczyć"))
-    return { text: "Tak — terminy procesowe biegną od dnia doręczenia pisma. Przy odbiorze osobistym — od tego dnia. Jeśli było awizo — liczy się data odbioru z poczty (lub upływ 14-dniowego terminu awizowania). Jeśli e-Sąd — od momentu zalogowania do systemu.", suggestions: ["Co jeśli termin minął?", "Ile mam czasu na sprzeciw?"] };
   if (has("muszę podać kwotę") || has("czy kwota"))
     return { text: "Podanie kwoty nie jest obowiązkowe, ale bardzo pomaga w analizie — pozwala nam ocenić proporcjonalność roszczeń i dobrać odpowiednią strategię. Wpisz orientacyjną kwotę jeśli ją znasz.", suggestions: ["Co jeśli nie znam kwoty?", "Dalej do następnego kroku"] };
   if (has("kto ma dostęp") || has("dostęp do danych") || has("dostęp do moich"))
@@ -178,8 +182,6 @@ export function getResponse(input: string): { text: string; suggestions: string[
     return { text: "Wybór kategorii wpływa na to, jakie pytania zobaczysz w wywiadzie i jak będzie przeprowadzona analiza. System dostosowuje głębokość i kierunek analizy do rodzaju sprawy. Cena zależy od pakietu, nie od kategorii.", suggestions: ["Który pakiet wybrać?"] };
   if (has("dalej") && (has("krok") || has("dokumentów") || has("bez")))
     return { text: "Możesz przejść dalej — kliknij przycisk \"Dalej\" na dole formularza. Jeśli widzisz, że przycisk nie działa — sprawdź, czy wymagane pola są wypełnione (oznaczone *).", suggestions: ["Które pola są wymagane?"] };
-  if (has("ile mam czasu") || has("czas na reakcję") || has("czas na sprzeciw"))
-    return { text: "Kluczowe terminy:\n\n• Sprzeciw od nakazu zapłaty: **14 dni**\n• Odpowiedź na pozew: **14 dni**\n• Zażalenie: **7 dni**\n• Apelacja: **14 dni** od uzasadnienia\n• Odwołanie od wypowiedzenia: **21 dni**\n\nTermin biegnie od dnia doręczenia pisma.", suggestions: ["Co jeśli termin minął?", "Czy termin biegnie od doręczenia?"] };
   if (has("wydrukować") || has("drukować"))
     return { text: "Tak — strona wyników jest przystosowana do druku. Użyj Ctrl+P (lub Cmd+P na Mac). Pismo procesowe możesz pobrać jako plik i wydrukować osobno.", suggestions: ["Jak szybko dostanę wynik?"] };
   if (has("usunąć dane") || has("usunac dane"))
@@ -201,7 +203,7 @@ export function getResponse(input: string): { text: string; suggestions: string[
       if (deadlines?.length) {
         response += "\n\n⏰ Kluczowe terminy:";
         for (const d of deadlines) {
-          response += `\n${d.urgent ? "🔴" : "🟡"} ${d.action}: ${d.days} dni`;
+          response += `\n${d.urgent ? "🔴" : "🟡"} ${d.action}: ${d.okres}`;
         }
       }
 
@@ -536,16 +538,20 @@ export default function ChatWidget() {
         {/* Tabs */}
         <div className={styles.tabs}>
           <button
+            type="button"
             className={styles.tab}
             data-active={String(activeTab === "chat")}
+            aria-pressed={activeTab === "chat"}
             onClick={() => setActiveTab("chat")}
           >
             <MessageCircle size={14} />
             Pan Paragraf
           </button>
           <button
+            type="button"
             className={styles.tab}
             data-active={String(activeTab === "case")}
+            aria-pressed={activeTab === "case"}
             onClick={() => setActiveTab("case")}
           >
             <FolderOpen size={14} />
@@ -627,8 +633,10 @@ export default function ChatWidget() {
                     return (
                       <button
                         key={p.id}
+                        type="button"
                         className={styles.planBtn}
                         data-selected={String(isSel)}
+                        aria-pressed={isSel}
                         data-gold={String(isGold)}
                         onClick={() => setPlan(p.id)}
                       >
@@ -675,8 +683,10 @@ export default function ChatWidget() {
                       return (
                         <button
                           key={addon.id}
+                          type="button"
                           className={styles.addonBtn}
                           data-selected={String(isSel)}
+                          aria-pressed={isSel}
                           onClick={() => toggleAddon(addon.id)}
                         >
                           <div className={styles.addonLeft}>

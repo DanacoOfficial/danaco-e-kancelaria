@@ -83,30 +83,31 @@ export function detectCase(description: string): DetectionResult | null {
 }
 
 /**
- * Deadline calculator — kluczowe terminy per podtyp
+ * Kluczowe terminy per podtyp. `okres` to brzmienie terminu z przepisu (wyświetlane klientowi);
+ * `days` służy porównaniom pilności. Termin w miesiącach liczy się według art. 112 KC, nie jako 30 dni.
  */
-export const DEADLINES: Record<string, { action: string; days: number; urgent: boolean }[]> = {
+export const DEADLINES: Record<string, { action: string; days: number; okres: string; urgent: boolean }[]> = {
   "nakaz-zaplaty": [
-    { action: "Złożenie sprzeciwu od nakazu zapłaty", days: 14, urgent: true },
+    { action: "Złożenie sprzeciwu od nakazu zapłaty", days: 14, okres: "14 dni", urgent: true },
   ],
   pozew: [
-    { action: "Złożenie odpowiedzi na pozew", days: 14, urgent: true },
+    { action: "Złożenie odpowiedzi na pozew", days: 14, okres: "14 dni", urgent: true },
   ],
   "wezwanie-braki": [
-    { action: "Uzupełnienie braków formalnych", days: 7, urgent: true },
+    { action: "Uzupełnienie braków formalnych", days: 7, okres: "7 dni", urgent: true },
   ],
   apelacja: [
-    { action: "Wniosek o uzasadnienie wyroku", days: 7, urgent: true },
-    { action: "Złożenie apelacji (od doręczenia uzasadnienia)", days: 14, urgent: true },
+    { action: "Wniosek o uzasadnienie wyroku", days: 7, okres: "7 dni", urgent: true },
+    { action: "Złożenie apelacji (od doręczenia uzasadnienia)", days: 14, okres: "14 dni", urgent: true },
   ],
   zazalenie: [
-    { action: "Złożenie zażalenia", days: 7, urgent: true },
+    { action: "Złożenie zażalenia", days: 7, okres: "7 dni", urgent: true },
   ],
   zwolnienie: [
-    { action: "Odwołanie od wypowiedzenia do sądu pracy", days: 21, urgent: true },
+    { action: "Odwołanie od wypowiedzenia do sądu pracy", days: 21, okres: "21 dni", urgent: true },
   ],
   kasacja: [
-    { action: "Złożenie skargi kasacyjnej", days: 60, urgent: false },
+    { action: "Złożenie skargi kasacyjnej", days: 60, okres: "2 miesiące", urgent: false },
   ],
 };
 

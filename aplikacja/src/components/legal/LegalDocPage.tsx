@@ -7,7 +7,7 @@ import Footer from "@/components/layout/Footer";
 import SubpageHero from "@/components/layout/SubpageHero";
 import { legalContent } from "@/data/legal/content";
 import { LEGAL_URLS_BY_SLUG } from "@/data/legal/url-mapping";
-import { breadcrumbSchema } from "@/lib/schema";
+import { breadcrumbSchema, jsonLdString } from "@/lib/schema";
 
 const SITE_URL = "https://e-kancelaria.app";
 
@@ -50,7 +50,7 @@ export default function LegalDocPage({ slug }: { slug: string }) {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumb) }}
+        dangerouslySetInnerHTML={{ __html: jsonLdString(breadcrumb) }}
       />
       <Navbar />
       <main id="main-content">

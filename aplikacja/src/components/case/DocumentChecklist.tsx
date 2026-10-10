@@ -39,6 +39,8 @@ export default function DocumentChecklist({ subtypeId }: DocumentChecklistProps)
           return (
             <button
               key={idx}
+              type="button"
+              aria-pressed={isChecked}
               onClick={() => toggle(idx)}
               className={`w-full flex items-center gap-2.5 text-left text-sm px-3 py-2 rounded-lg transition-colors ${
                 isChecked
@@ -47,9 +49,9 @@ export default function DocumentChecklist({ subtypeId }: DocumentChecklistProps)
               }`}
             >
               {isChecked ? (
-                <CheckCircle size={16} className="text-[var(--color-success)] shrink-0" />
+                <CheckCircle size={16} className="text-[var(--color-success)] shrink-0" aria-hidden="true" />
               ) : (
-                <Circle size={16} className="text-[var(--color-text-muted)] shrink-0" />
+                <Circle size={16} className="text-[var(--color-text-muted)] shrink-0" aria-hidden="true" />
               )}
               <span className={isChecked ? "line-through opacity-60" : ""}>
                 {item.doc}

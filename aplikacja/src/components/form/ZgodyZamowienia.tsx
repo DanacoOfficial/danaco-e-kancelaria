@@ -34,7 +34,7 @@ export default function ZgodyZamowienia({ zgody, onZmiana, disabled = false, prz
     <div className="space-y-3">
       {DOKUMENTY.map((d) => (
         <label key={d.key} className="flex items-start gap-3 text-sm cursor-pointer">
-          <input type="checkbox" checked={zgody[d.key]} disabled={disabled} onChange={(e) => onZmiana(d.key, e.target.checked)} className={pole} />
+          <input type="checkbox" checked={zgody[d.key]} disabled={disabled} onChange={(e) => onZmiana(d.key, e.target.checked)} aria-required="true" className={pole} />
           <span className="text-[var(--color-text-secondary)]">
             {d.label}{" "}
             <Link href={d.href} target="_blank" className="underline text-[var(--color-text-link)]">{d.linkText}</Link>
@@ -67,7 +67,7 @@ export default function ZgodyZamowienia({ zgody, onZmiana, disabled = false, prz
         </p>
         {oswiadczenia.map((z) => (
           <label key={z.key} className="flex items-start gap-3 text-sm cursor-pointer">
-            <input type="checkbox" checked={zgody[z.key]} disabled={disabled} onChange={(e) => onZmiana(z.key, e.target.checked)} className={pole} />
+            <input type="checkbox" checked={zgody[z.key]} disabled={disabled} onChange={(e) => onZmiana(z.key, e.target.checked)} aria-required="true" className={pole} />
             <span className="text-[var(--color-text-secondary)]">
               {z.tekst} <span className="text-[var(--color-error)]" aria-hidden="true">*</span>
             </span>

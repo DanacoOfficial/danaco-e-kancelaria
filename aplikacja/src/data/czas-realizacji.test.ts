@@ -26,6 +26,7 @@ const POWIERZCHNIE = [
   "aplikacja/src/components/landing/HowItWorks.tsx",
   "aplikacja/src/components/landing/Pricing.tsx",
   "aplikacja/src/components/landing/FinalCTA.tsx",
+  "aplikacja/src/components/ui/LaunchBanner.tsx",
   "aplikacja/src/data/hero-headlines.ts",
   "aplikacja/src/data/faq.ts",
   "aplikacja/src/data/plans.ts",

@@ -101,11 +101,19 @@ export default function MojePliki() {
   const otworzNotatke = async (p: PozycjaPrzestrzeni | null) => {
     if (!p) { setNotatka({ id: null, tytul: "", tresc: "" }); return; }
     setTrwa("Wczytuję notatkę…");
+    setBlad(null);
     try {
       const res = await fetch(`${WORKER_URL_KONTA}/konto/pliki/${p.id}/pobierz`, { credentials: "include", cache: "no-store" });
-      const tekst = res.ok ? await res.text() : "";
+      // Pusty edytor po błędzie odczytu pozwoliłby nadpisać zapisaną notatkę.
+      if (!res.ok) {
+        setBlad("Nie udało się wczytać notatki. Spróbuj ponownie.");
+        return;
+      }
+      const tekst = await res.text();
       const tresc = tekst.startsWith(`${p.nazwa}\n\n`) ? tekst.slice(p.nazwa.length + 2) : tekst;
       setNotatka({ id: p.id, tytul: p.nazwa, tresc });
+    } catch {
+      setBlad("Błąd połączenia. Spróbuj ponownie.");
     } finally {
       setTrwa(null);
     }

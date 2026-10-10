@@ -12,22 +12,15 @@ interface UploadedFile {
 interface StepUploadProps {
   files: UploadedFile[];
   onFilesChange: (files: UploadedFile[]) => void;
+  /** Pliki wybrane z przestrzeni konta: zajmują miejsca w tym samym limicie 10 plików sprawy. */
+  plikowZKonta?: number;
 }
 
 /**
- * Step upload — REDESIGN po audycie 2026-05-30.
- *
- * Stary problem: krok 3 wymagał (lub umożliwiał) upload plików — ~30-50% drop-off
- * na mobile. Komunikat „Wgraj dokumenty” sugerował, że to OBOWIĄZKOWE.
- *
- * Nowe podejście:
- * 1. Explicit „Krok opcjonalny” w nagłówku.
- * 2. Wyraźna sekcja „Nie masz dokumentu?” z linkiem-akcją „Pomiń”.
- * 3. Dedykowany przycisk „Zrób zdjęcie” (capture="environment") dla mobile —
- *    nie wymaga otwierania menedżera plików.
- * 4. Lepszy hint dlaczego to pomaga (transparentność wartości).
+ * Krok dokumentów (audyt 30.05.2026): oznaczony jako opcjonalny, z podpowiedzią „Nie masz dokumentu?”,
+ * przyciskiem zdjęcia z aparatu (capture="environment") i wyjaśnieniem, dlaczego dokument poprawia analizę.
  */
-export default function StepUpload({ files, onFilesChange }: StepUploadProps) {
+export default function StepUpload({ files, onFilesChange, plikowZKonta = 0 }: StepUploadProps) {
   const [dragOver, setDragOver] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -35,13 +28,14 @@ export default function StepUpload({ files, onFilesChange }: StepUploadProps) {
 
   const addFiles = useCallback(
     (newFiles: FileList | File[]) => {
-      const { przyjete, bledy } = wybierzPlikiZgloszenia(files.map((f) => f.file), Array.from(newFiles));
+      const zajete = [...files.map((f) => f.file), ...Array.from({ length: plikowZKonta }, () => ({ size: 0 }))];
+      const { przyjete, bledy } = wybierzPlikiZgloszenia(zajete, Array.from(newFiles));
       setError(bledy.length ? bledy.join(" · ") : null);
       if (przyjete.length > 0) {
         onFilesChange([...files, ...przyjete.map((file) => ({ file, description: "" }))]);
       }
     },
-    [files, onFilesChange]
+    [files, onFilesChange, plikowZKonta]
   );
 
   const removeFile = (index: number) => {
@@ -160,7 +154,7 @@ export default function StepUpload({ files, onFilesChange }: StepUploadProps) {
       {/* File counter & total size */}
       {files.length > 0 && (
         <div className="mt-3 flex items-center justify-between text-xs text-[var(--color-text-muted)]">
-          <span>{files.length} / {MAKS_PLIKOW} plików</span>
+          <span>{files.length + plikowZKonta} / {MAKS_PLIKOW} plików</span>
           <span>
             {(files.reduce((s, f) => s + f.file.size, 0) / (1024 * 1024)).toFixed(1)} MB łącznie
           </span>

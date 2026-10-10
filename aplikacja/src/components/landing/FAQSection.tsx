@@ -98,6 +98,8 @@ export default function FAQSection() {
             {faqItems.map((item, i) => (
               <div key={i}>
                 <button
+                  type="button"
+                  id={`faq-question-${i}`}
                   onClick={() => setOpenIndex(openIndex === i ? null : i)}
                   className="w-full flex items-center justify-between py-5 text-left group"
                   aria-expanded={openIndex === i}
@@ -113,6 +115,9 @@ export default function FAQSection() {
                 </button>
                 <div
                   id={`faq-answer-${i}`}
+                  role="region"
+                  aria-labelledby={`faq-question-${i}`}
+                  aria-hidden={openIndex !== i}
                   className={`overflow-hidden transition-all duration-250 ${openIndex === i ? "max-h-96 pb-5" : "max-h-0"}`}
                 >
                   <p className="text-sm text-[var(--color-text-secondary)] leading-relaxed">{item.a}</p>

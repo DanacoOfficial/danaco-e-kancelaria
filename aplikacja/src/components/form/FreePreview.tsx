@@ -67,7 +67,7 @@ export default function FreePreview({ categoryId, subtypeId, answers }: FreePrev
               UWAGA — pilny termin
             </p>
             <p className="text-xs text-[var(--color-text-secondary)] leading-relaxed">
-              <strong>{urgentDeadline.action}</strong> &mdash; masz {urgentDeadline.days} dni od doręczenia.
+              <strong>{urgentDeadline.action}</strong> &mdash; masz {urgentDeadline.okres} od doręczenia.
               Przekroczenie oznacza utratę prawa do działania.
             </p>
           </div>

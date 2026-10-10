@@ -118,6 +118,8 @@ export default function StepCart({
           return (
             <button
               key={p.id}
+              type="button"
+              aria-pressed={isSelected}
               onClick={() => handleSelectPlan(p.id)}
               className={`w-full text-left px-4 py-3 rounded-xl border transition-all ${
                 isSelected
@@ -142,7 +144,7 @@ export default function StepCart({
                       <span className="text-sm font-semibold">{p.name}</span>
                       {p.badge && (
                         <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full ${
-                          isGold ? "bg-[var(--color-brand-gold)]/15 text-[var(--color-brand-gold)]"
+                          isGold ? "bg-[var(--color-brand-gold)]/15 text-[var(--color-brand-gold-ink)]"
                                  : "bg-[var(--color-brand-primary)]/10 text-[var(--color-brand-primary)]"
                         }`}>{p.badge}</span>
                       )}
@@ -152,7 +154,7 @@ export default function StepCart({
                     </p>
                   </div>
                 </div>
-                <span className={`text-base font-bold shrink-0 ${isGold ? "text-[var(--color-brand-gold)]" : ""}`}>
+                <span className={`text-base font-bold shrink-0 ${isGold ? "text-[var(--color-brand-gold-ink)]" : ""}`}>
                   {p.price} zł
                 </span>
               </div>
@@ -242,7 +244,10 @@ export default function StepCart({
                 >
                   <div className="flex items-center gap-3 px-4 py-3">
                     <button
+                      type="button"
                       onClick={() => toggleAddon(addon.id)}
+                      aria-pressed={isSelected}
+                      aria-label={`${isSelected ? "Usuń" : "Dodaj"} ${addon.name}`}
                       className={`w-5 h-5 rounded border-2 flex items-center justify-center shrink-0 transition-colors ${
                         isSelected
                           ? "border-[var(--color-brand-primary)] bg-[var(--color-brand-primary)]"
@@ -253,7 +258,9 @@ export default function StepCart({
                     </button>
 
                     <button
+                      type="button"
                       onClick={() => toggleAddon(addon.id)}
+                      aria-pressed={isSelected}
                       className="flex-1 text-left"
                     >
                       <div className="flex items-center gap-2">
@@ -267,7 +274,10 @@ export default function StepCart({
                     <div className="flex items-center gap-2 shrink-0">
                       <span className="text-sm font-bold text-[var(--color-brand-primary)]">+{addon.price} zł</span>
                       <button
+                        type="button"
                         onClick={() => setExpandedAddon(isExpanded ? null : addon.id)}
+                        aria-expanded={isExpanded}
+                        aria-label={`${isExpanded ? "Zwiń" : "Rozwiń"} opis: ${addon.name}`}
                         className="text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)]"
                       >
                         {isExpanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}

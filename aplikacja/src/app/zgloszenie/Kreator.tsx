@@ -665,7 +665,7 @@ function ZgloszeniePage({ konto, children }: { konto?: KontoKreatora; children?:
                 {uwagaKoszyka && (
                   <p role="status" className="text-sm text-[var(--color-warning)]">{uwagaKoszyka}</p>
                 )}
-                <StepUpload files={files} onFilesChange={setFiles} />
+                <StepUpload files={files} onFilesChange={setFiles} plikowZKonta={konto ? plikiKonta.length : 0} />
                 {konto && (
                   <WyborPlikowKonta
                     pliki={konto.pliki}
@@ -717,7 +717,6 @@ function ZgloszeniePage({ konto, children }: { konto?: KontoKreatora; children?:
                     emailZablokowany={!!konto}
                     consents={consents}
                     onConsentChange={(key, val) => setConsents(prev => ({ ...prev, [key]: val }))}
-                    isDemo={false}
                   />
                 </div>
               </div>

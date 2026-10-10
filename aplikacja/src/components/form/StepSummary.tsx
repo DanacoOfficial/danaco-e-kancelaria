@@ -17,7 +17,6 @@ interface StepSummaryProps {
   onEmailChange: (email: string) => void;
   consents: ZgodyFormularza;
   onConsentChange: (key: KluczZgody, val: boolean) => void;
-  isDemo?: boolean;
   /** Zlecenie z panelu konta: adres konta, bez możliwości zmiany (wynik trafia do konta). */
   emailZablokowany?: boolean;
 }
@@ -31,7 +30,6 @@ export default function StepSummary({
   onEmailChange,
   consents,
   onConsentChange,
-  isDemo = false,
   emailZablokowany = false,
 }: StepSummaryProps) {
   const [emailTouched, setEmailTouched] = useState(false);
@@ -179,6 +177,7 @@ export default function StepSummary({
             <input
               type="checkbox"
               checked={consents[consent.key]}
+              aria-required={consent.required}
               onChange={(e) => onConsentChange(consent.key, e.target.checked)}
               className="mt-0.5 w-6 h-6 rounded accent-[var(--color-brand-primary)] cursor-pointer focus-visible:ring-2 focus-visible:ring-[var(--color-brand-primary)] focus-visible:ring-offset-2"
             />
@@ -232,6 +231,7 @@ export default function StepSummary({
               <input
                 type="checkbox"
                 checked={consents[z.key]}
+                aria-required="true"
                 onChange={(e) => onConsentChange(z.key, e.target.checked)}
                 className="mt-0.5 w-6 h-6 shrink-0 rounded accent-[var(--color-brand-primary)] cursor-pointer focus-visible:ring-2 focus-visible:ring-[var(--color-brand-primary)] focus-visible:ring-offset-2"
               />
@@ -253,11 +253,6 @@ export default function StepSummary({
           <span className="text-[var(--color-text-secondary)]">
             Chcę dostawać newsletter z poradami prawnymi i informacjami o platformie.
             Wypisuję się jednym kliknięciem.
-            {isDemo && (
-              <span className="block text-xs text-[var(--color-text-muted)] mt-1">
-                Dla darmowego demo zapis na newsletter jest warunkiem korzystania z tej usługi.
-              </span>
-            )}
           </span>
         </label>
 
@@ -274,16 +269,11 @@ export default function StepSummary({
         </label>
       </div>
 
-      {(() => {
-        const missing = !zgodyKompletne(consents) || (isDemo && !consents.newsletter);
-        return missing ? (
-          <p className="text-xs text-[var(--color-text-muted)] mt-3">
-            {isDemo
-              ? "Zaznacz wszystkie zgody (w tym newsletter — warunek darmowego demo), aby przejść dalej."
-              : "Zaznacz wymagane zgody i oba oświadczenia o rozpoczęciu analizy, aby przejść dalej."}
-          </p>
-        ) : null;
-      })()}
+      {!zgodyKompletne(consents) && (
+        <p className="text-xs text-[var(--color-text-muted)] mt-3">
+          Zaznacz wymagane zgody i oba oświadczenia o rozpoczęciu analizy, aby przejść dalej.
+        </p>
+      )}
     </div>
   );
 }

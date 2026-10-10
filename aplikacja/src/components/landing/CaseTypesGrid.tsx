@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { X, ArrowRight,
   HardHat, ShieldAlert, Car, Gavel, Scale, Heart,
@@ -105,6 +105,20 @@ const caseTypes: GridCaseType[] = [
 
 export default function CaseTypesGrid() {
   const [selected, setSelected] = useState<GridCaseType | null>(null);
+  const zamknijRef = useRef<HTMLButtonElement>(null);
+
+  // Okno szczegółów: fokus na przycisku zamknięcia, Escape zamyka, po zamknięciu fokus wraca na kafel.
+  useEffect(() => {
+    if (!selected) return;
+    const wywolujacy = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    zamknijRef.current?.focus();
+    const naKlawisz = (e: KeyboardEvent) => { if (e.key === "Escape") setSelected(null); };
+    document.addEventListener("keydown", naKlawisz);
+    return () => {
+      document.removeEventListener("keydown", naKlawisz);
+      if (wywolujacy?.isConnected) wywolujacy.focus();
+    };
+  }, [selected]);
 
   return (
     <section id="jakie-sprawy" className="py-24 bg-[var(--color-bg-page)]">
@@ -130,6 +144,8 @@ export default function CaseTypesGrid() {
           {caseTypes.map((ct, i) => (
             <button
               key={ct.title}
+              type="button"
+              aria-haspopup="dialog"
               onClick={() => setSelected(ct)}
               className="group p-6 pt-8 rounded-2xl bg-[var(--color-bg-surface)] border border-[var(--color-border-subtle)] transition-all duration-500 hover:shadow-xl hover:-translate-y-1.5 hover:border-[var(--color-brand-primary)]/30 cursor-pointer relative overflow-hidden text-left"
             >
@@ -185,18 +201,26 @@ export default function CaseTypesGrid() {
           onClick={(e) => e.target === e.currentTarget && setSelected(null)}
         >
           <div className="absolute inset-0 bg-black/30 backdrop-blur-sm animate-fade-in" />
-          <div className="relative w-full max-w-lg bg-[var(--color-bg-surface)] rounded-2xl shadow-2xl animate-scale-in overflow-hidden">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="rodzaj-sprawy-tytul"
+            className="relative w-full max-w-lg bg-[var(--color-bg-surface)] rounded-2xl shadow-2xl animate-scale-in overflow-hidden"
+          >
             {/* Header */}
             <div className="flex items-center gap-4 px-7 pt-7 pb-4">
               <div className="w-12 h-12 rounded-xl bg-[var(--color-brand-primary)]/10 flex items-center justify-center">
                 <selected.icon size={24} className="text-[var(--color-brand-primary)]" />
               </div>
               <h3
+                id="rodzaj-sprawy-tytul"
                 className="text-xl font-bold flex-1 font-display"
               >
                 {selected.title}
               </h3>
               <button
+                ref={zamknijRef}
+                type="button"
                 aria-label="Zamknij szczegóły"
                 onClick={() => setSelected(null)}
                 className="p-1.5 rounded-lg hover:bg-[var(--color-bg-surface-2)] text-[var(--color-text-muted)] transition-colors"
@@ -211,7 +235,7 @@ export default function CaseTypesGrid() {
                 {selected.details}
               </p>
 
-              <p className="text-xs font-semibold uppercase tracking-wider text-[var(--color-brand-gold)] mb-3">
+              <p className="text-xs font-semibold uppercase tracking-wider text-[var(--color-brand-gold-ink)] mb-3">
                 Przykładowe sprawy
               </p>
               <ul className="space-y-2 mb-6">

@@ -15,4 +15,4 @@ ProtectHome=read-only
 PrivateTmp=true
 NoNewPrivileges=true
 # Stan strażnika i punkt przyjmowania wyników danaco-diagnostic („-”: brak katalogu nie blokuje startu, strażnik to zgłosi).
-ReadWritePaths=/var/lib/ekancelaria-alarm -/danaco-server/danaco-services/danaco-diagnostic/dane/kontrole
+ReadWritePaths=/var/lib/ekancelaria-alarm -/danaco-server/danaco-diagnostic/data/kontrole

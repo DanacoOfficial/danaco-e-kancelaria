@@ -28,7 +28,7 @@ klientom, a awarie samego procesu silnika i kolejki wykrywają co minutę kontro
 
 ### Kiedy przychodzi push
 Strażnik w trybie szybkim zapisuje wynik do
-`/danaco-server/danaco-services/danaco-diagnostic/dane/kontrole/e-kancelaria.json` (format: `dane/kontrole/README.md`
+`/danaco-server/danaco-diagnostic/data/kontrole/e-kancelaria.json` (format: `dane/kontrole/README.md`
 usługi danaco-diagnostic). Usługa diagnostyki na danaco-server zamienia kontrolę w stanie `blad` w alarm krytyczny
 (obszar „Kontrola aplikacji”), a danaco-nexus wysyła od razu e-mail i powiadomienie push (dociera także wtedy, gdy
 danaco-server nie działa — wtedy przychodzi alarm braku łączności i alarm strony z zewnątrz). Po naprawie, gdy alarm

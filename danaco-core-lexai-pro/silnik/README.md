@@ -72,6 +72,10 @@ oraz w pakiecie bez pisma projekt pisma tworzony tylko dlatego, że `audit.py` w
   podłączenia wracają kontraktem (`zla_odpowiedz_przedsionka`) albo wyłączają podłączenie.
 - Bieg CLI: wątki czytające zamykają potoki `stdout` i `stderr` po zakończeniu procesu (bez wycieku deskryptorów).
 
+## Wydanie 1.1.6 (11.10.2026)
+- Polecenie Claude Code każdego z sześciu agentów (analiza, czat, wyszukiwanie, LexArena: runda, ocena, skrypt) pochodzi z miejsca `e-kancelaria/<agent>` w magazynie Code CLI (`danaco-code-cli polecenie`): program, model, wysiłek, narzędzia, tryb uprawnień, ustawienia i zmienne środowiska. Niedostępne miejsce kończy zlecenie kodem `brak_konfiguracji_cli` (HTTP 502), a `/stan` pokazuje dostępność miejsc.
+- Usunięte `agenci/*/ustawienia.json`; prompty i dopiski bez zmian.
+
 ## Wydanie 1.1.5 (10.10.2026)
 - Wtyczka: opłaty sądowe według art. 13 UKSC (tabela opłat stałych do 20 000 zł, zaokrąglenie w górę), zażalenie jako piąta część opłaty, opłata komornicza bez nieistniejących progów; terminy miesięczne według art. 112 KC (skarga kasacyjna, odwołanie od decyzji ZUS, wznowienie, skarga konstytucyjna), zarzuty od nakazu zapłaty miesiąc; Wigilia dniem wolnym od 2025 r.; odwołanie od decyzji administracyjnej bez opłaty.
 - Licencja i opisy wtyczki bez modułu Danaco Docx.

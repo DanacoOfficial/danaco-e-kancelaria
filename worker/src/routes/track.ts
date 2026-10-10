@@ -6,7 +6,7 @@ import { ZDARZENIA_SERWERA } from "../lib/lejek";
 export const ZDARZENIA_PRZEGLADARKI: ReadonlySet<string> = new Set([
   "wizard_step_enter", "wizard_step_back",
   "category_selected", "subtype_selected", "plan_selected", "form_error",
-  "checkout_initiated", "checkout_redirect", "demo_link_sent",
+  "checkout_initiated", "checkout_redirect",
   "hero_cta_primary_clicked", "hero_cta_demo_clicked", "hero_konto_clicked",
   "szukaj_otwarte", "asystent_zapytany",
   "lp_viewed", "lp_cta_clicked",

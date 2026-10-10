@@ -105,7 +105,7 @@ Wydawca udziela Licencjobiorcy **niewyłącznej, niezbywalnej, terytorialnie nie
 1. **Redystrybucja.** Sprzedaży, najmu, dzierżawy, wypożyczania, dystrybuowania ani jakiegokolwiek innego udostępniania Systemu osobom trzecim (poza kręgiem określonym w § 3.1 pkt 5).
 2. **Sublicencjonowanie.** Udzielania dalszych licencji na System — w całości lub w częściach.
 3. **Komercjalizacja produktu.** Tworzenia konkurencyjnych rozwiązań na podstawie Kodu Autorskiego, w szczególności poprzez inżynierię wsteczną, dekompilację lub analizę architektury w celu reprodukcji.
-4. **Naruszanie integralności znaków.** Korzystania ze znaków towarowych „Danaco", „Danaco Core CRS", „Danaco LexAI Pro", „Danaco LEX", „Danaco Docx" w sposób mogący sugerować autoryzację, partnerstwo lub powiązanie z Wydawcą bez wyraźnej, pisemnej zgody.
+4. **Naruszanie integralności znaków.** Korzystania ze znaków towarowych „Danaco", „Danaco Core CRS", „Danaco LexAI Pro", „Danaco LEX" w sposób mogący sugerować autoryzację, partnerstwo lub powiązanie z Wydawcą bez wyraźnej, pisemnej zgody.
 5. **Usuwanie informacji prawnoautorskich.** Usuwania nagłówków, stopek, plików `LICENCJA.md`, `PACKAGE.json` ani jakichkolwiek innych oznaczeń autorstwa i pochodzenia.
 6. **Obejście zabezpieczeń.** Modyfikowania kodu w sposób mający na celu obejście walidacji bramek jakości DanacoAudit (Gate 0–4), systemu blokad ani twardych wymuszeń architekturalnych.
 

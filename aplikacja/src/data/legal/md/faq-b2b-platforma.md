@@ -2,7 +2,7 @@
 
 ### Czym jest Danaco Core?
 
-Danaco Core to środowisko pracy prawnika — platforma, w której prowadzisz sprawę od pierwszego dokumentu do gotowego pisma sądowego. Analiza akt, diagnostyka prawna, pisanie pism, orzecznictwo, terminarz, email, fakturowanie — wszystko w jednym miejscu. Kategoria: CRS — Case Reasoning System.
+Danaco Core to środowisko pracy prawnika — platforma, w której prowadzisz sprawę od pierwszego dokumentu do gotowego pisma sądowego. Dziś: analiza akt, diagnostyka prawna, pismo procesowe i orzecznictwo w jednym miejscu; terminarz, poczta i fakturowanie są w przygotowaniu. Kategoria: CRS — Case Reasoning System.
 
 ### Czym Danaco Core różni się od LEX-a, Legalis czy innych baz wiedzy?
 
@@ -14,7 +14,7 @@ Chatbot odpowiada na pytania — generycznie, bez kontekstu sprawy, bez dostępu
 
 ### Czym Danaco Core różni się od systemów kancelaryjnych (AMMS, Legalbox, Leon)?
 
-Systemy kancelaryjne zarządzają sprawami — rejestrują, pilnują terminów, generują faktury. Danaco Core robi to samo, ale dodaje warstwę AI: analizę prawną, generowanie pism, wyszukiwanie relacyjne w aktach, wykrywanie sprzeczności. To nie jest CRM z nakładką — to środowisko pracy ze wbudowaną inteligencją.
+Systemy kancelaryjne zarządzają sprawami — rejestrują, pilnują terminów, generują faktury. Danaco Core zaczyna od warstwy, której tamte systemy nie mają: analizy prawnej, generowania pism, wyszukiwania relacyjnego w aktach i wykrywania sprzeczności. Funkcje kancelaryjne (terminarz, faktury) są w przygotowaniu. To nie jest CRM z nakładką — to środowisko pracy ze wbudowaną inteligencją.
 
 ### Jakie moduły ma platforma?
 

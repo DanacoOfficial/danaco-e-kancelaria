@@ -385,7 +385,7 @@ export default function PrzykladAnalizyPage() {
             </h2>
             <p className="text-lg mb-8 max-w-2xl mx-auto" style={{ color: "var(--color-text-light-secondary)" }}>
               Każda analiza jest unikalna — dopasowana do Twoich dokumentów, Twojej sytuacji
-              i Twoich pytań. Zgłoś sprawę, a otrzymasz taki pakiet w ~15 minut od płatności.
+              i Twoich pytań. Zgłoś sprawę, a otrzymasz taki pakiet do 15 minut od płatności.
             </p>
             <div className="flex flex-wrap justify-center gap-3">
               <Link

@@ -45,7 +45,7 @@ const ADRES_POMOCY = "support@e-kancelaria.app";
 
 // ── Powitanie zależne od strony ───────────────────────────────────────
 function getPageGreeting(path: string): Message {
-  const trust = "\n\n⚡ Analiza oparta na bazie 2,8 mln orzeczeń · wynik w ~15 min";
+  const trust = "\n\n⚡ Analiza oparta na bazie 2,8 mln orzeczeń · wynik do 15 minut";
   if (path.startsWith("/cennik"))
     return { role: "assistant", content: "Cześć! 👋 Przeglądasz cennik? Pomogę dobrać pakiet do Twojej sprawy." + trust, suggestions: ["Ile kosztuje adwokat?", "Który pakiet do nakazu zapłaty?", "Mam sprawę pracowniczą"] };
   if (path.startsWith("/jak-to-dziala"))
@@ -54,7 +54,7 @@ function getPageGreeting(path: string): Message {
     return { role: "assistant", content: "Cześć! 👋 Widzę, że wypełniasz zgłoszenie. Jeśli masz pytania — jestem tu. Mogę pomóc ocenić sprawę, dobrać pakiet i przeprowadzić Cię przez formularz." + trust, suggestions: ["Jakie dokumenty wgrać?", "Jak opisać sprawę?", "Ile to będzie kosztować?"] };
   if (path.startsWith("/dla-kancelarii"))
     return { role: "assistant", content: "Cześć! 👋 Interesujesz się ofertą dla kancelarii? Chętnie opowiem o integracji API, modelu white-label lub warunkach licencji.", suggestions: ["Jak działa integracja API?", "Ile kosztuje licencja B2B?", "Porozmawiaj z nami"] };
-  return { role: "assistant", content: "Cześć! 👋 Masz sprawę prawną? Opisz mi w kilku słowach co się dzieje — powiem który pakiet będzie odpowiedni. Analiza od 149 zł, wynik w ~15 minut." + trust, suggestions: ["Który pakiet wybrać?", "Ile kosztuje analiza?", "Ile kosztuje adwokat?"] };
+  return { role: "assistant", content: "Cześć! 👋 Masz sprawę prawną? Opisz mi w kilku słowach co się dzieje — powiem który pakiet będzie odpowiedni. Analiza od 149 zł, wynik do 15 minut." + trust, suggestions: ["Który pakiet wybrać?", "Ile kosztuje analiza?", "Ile kosztuje adwokat?"] };
 }
 
 // ── Helpers ──────────────────────────────────────────────────────────
@@ -102,11 +102,11 @@ export function getResponse(input: string): { text: string; suggestions: string[
   // Dokumenty
   // Akcje nawigacyjne
   if (has("wypełnij formularz") || has("wypelnij formularz") || has("rozpocznij") || has("złóż sprawę") || has("zloz sprawe"))
-    return { text: "Świetna decyzja! 🎯 Kliknij poniżej aby przejść do formularza — cały proces zajmie ~5 minut:\n\n1️⃣ Wybierz kategorię sprawy\n2️⃣ Odpowiedz na pytania\n3️⃣ Wgraj dokumenty\n4️⃣ Wybierz pakiet i zapłać\n\nWynik analizy otrzymasz w ~15 minut.", suggestions: ["Jak złożyć sprawę?", "Ile to kosztuje?"] };
+    return { text: "Świetna decyzja! 🎯 Kliknij poniżej aby przejść do formularza — cały proces zajmie ~5 minut:\n\n1️⃣ Wybierz kategorię sprawy\n2️⃣ Odpowiedz na pytania\n3️⃣ Wgraj dokumenty\n4️⃣ Wybierz pakiet i zapłać\n\nWynik analizy otrzymasz do 15 minut od płatności.", suggestions: ["Jak złożyć sprawę?", "Ile to kosztuje?"] };
 
   // Savings calculator
   if (has("oszczędzę") || has("oszczędze") || has("vs adwokat") || has("ile zaoszczędze") || has("porównanie") || has("kosztuje adwokat"))
-    return { text: "💰 Orientacyjne porównanie kosztów (stawki kancelarii różnią się zależnie od sprawy i miasta):\n\n🏛️ Tradycyjna obsługa prawna:\n• Konsultacja: ~200-400 zł\n• Pismo procesowe: ~800-1500 zł\n• Prowadzenie sprawy: ~2000-5000 zł\n\n⚡ e-kancelaria.app:\n• Analiza + pismo: 399 zł\n• Czas: ~15 minut\n\nNie zastępujemy adwokata — przygotowujemy analizę i projekt pisma.", suggestions: ["Który pakiet wybrać?", "Wypełnij formularz"] };
+    return { text: "💰 Orientacyjne porównanie kosztów (stawki kancelarii różnią się zależnie od sprawy i miasta):\n\n🏛️ Tradycyjna obsługa prawna:\n• Konsultacja: ~200-400 zł\n• Pismo procesowe: ~800-1500 zł\n• Prowadzenie sprawy: ~2000-5000 zł\n\n⚡ e-kancelaria.app:\n• Analiza + pismo: 399 zł\n• Czas: do 15 minut\n\nNie zastępujemy adwokata — przygotowujemy analizę i projekt pisma.", suggestions: ["Który pakiet wybrać?", "Wypełnij formularz"] };
 
   // Dokumenty — SPECYFICZNE pytania PRZED ogólnym matcherem "dokument"
   if (has("nie mam dokumentów") || has("bez dokumentów") || has("nie mam dokument"))
@@ -120,11 +120,11 @@ export function getResponse(input: string): { text: string; suggestions: string[
 
   // Email / podsumowanie
   if (has("gdzie zobaczę wynik") || has("gdzie wynik"))
-    return { text: "Wynik analizy pojawi się na ekranie po zakończeniu analizy (~15 minut od zapłaty). Dodatkowo wyślemy go na Twój e-mail w formacie PDF. Zachowaj link do strony wyników — możesz wrócić do analizy w dowolnym momencie.", suggestions: ["Jak szybko dostanę wynik?", "Czy mogę wydrukować wynik?"] };
+    return { text: "Wynik analizy pojawi się na ekranie po zakończeniu analizy (do 15 minut od płatności). Dodatkowo wyślemy go na Twój e-mail w formacie PDF. Zachowaj link do strony wyników — możesz wrócić do analizy w dowolnym momencie.", suggestions: ["Jak szybko dostanę wynik?", "Czy mogę wydrukować wynik?"] };
 
   // Pakiety — SPECYFICZNE przed OGÓLNYMI
   if (has("pakiet sprawy") || has("co zawiera pakiet"))
-    return { text: "Kompleksowa pomoc (549 zł) to kompletna obsługa:\n\n✓ Pełna analiza prawna\n✓ Strategia A/B/C\n✓ Gotowe pismo procesowe PDF\n✓ Orzecznictwo SN i SA z sygnaturami\n✓ Mapa sprawy — 21 sekcji\n✓ Wynik w ~15 minut\n\nNajlepsza opcja jeśli sprawa jest poważna i zależy Ci na kompletności.", suggestions: ["Czy mogę zmienić pakiet później?", "Zapłać i uzyskaj analizę"] };
+    return { text: "Kompleksowa pomoc (549 zł) to kompletna obsługa:\n\n✓ Pełna analiza prawna\n✓ Strategia A/B/C\n✓ Gotowe pismo procesowe PDF\n✓ Orzecznictwo SN i SA z sygnaturami\n✓ Mapa sprawy — 21 sekcji\n✓ Wynik do 15 minut\n\nNajlepsza opcja jeśli sprawa jest poważna i zależy Ci na kompletności.", suggestions: ["Czy mogę zmienić pakiet później?", "Zapłać i uzyskaj analizę"] };
   if (has("zmienić pakiet") || has("zmienic pakiet"))
     return { text: "Tak — przed płatnością możesz zmienić pakiet w dowolnym momencie. Wróć do kroku „Pakiet” i wybierz inny. Po płatności zmiana nie jest możliwa.", suggestions: ["Który pakiet wybrać?"] };
   if (has("który pakiet") || has("jaki pakiet") || (has("pakiet") && has("wybr")))
@@ -161,7 +161,7 @@ export function getResponse(input: string): { text: string; suggestions: string[
 
   // Termin / sprzeciw
   if (has("termin") || has("sprzeciw") || has("ile mam czasu"))
-    return { text: "⏰ UWAGA — terminy procesowe są bezwzględne!\n\n🔴 Sprzeciw od nakazu zapłaty: 14 dni\n🔴 Odpowiedź na pozew: 14 dni\n🟡 Zażalenie: 7 dni\n🟡 Apelacja: 14 dni od uzasadnienia\n🟡 Odwołanie od wypowiedzenia: 21 dni\n\nPo upływie terminu tracisz prawo do reakcji! Nasza analiza wskaże dokładny termin i przygotuje pismo w ~15 minut.", suggestions: ["Wypełnij formularz teraz", "Co jeśli termin minął?", "Czy termin biegnie od doręczenia?"] };
+    return { text: "⏰ UWAGA — terminy procesowe są bezwzględne!\n\n🔴 Sprzeciw od nakazu zapłaty: 14 dni\n🔴 Odpowiedź na pozew: 14 dni\n🟡 Zażalenie: 7 dni\n🟡 Apelacja: 14 dni od uzasadnienia\n🟡 Odwołanie od wypowiedzenia: 21 dni\n\nPo upływie terminu tracisz prawo do reakcji! Nasza analiza wskaże dokładny termin i przygotuje pismo do 15 minut od płatności.", suggestions: ["Wypełnij formularz teraz", "Co jeśli termin minął?", "Czy termin biegnie od doręczenia?"] };
 
   // Kontakt
   if (has("kontakt") || has("mail") || has("telefon"))

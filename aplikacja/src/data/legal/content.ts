@@ -56,7 +56,7 @@ Ceny podawane w cenniku są cenami netto; do ceny netto doliczany jest podatek V
 `,
 
   "cookies": `# POLITYKA COOKIES PLATFORMY e-kancelaria.app
-Obowiązuje od: 08.10.2026 r.
+Obowiązuje od: 10.10.2026 r.
 
 ## § 1. Postanowienia ogólne
 
@@ -386,46 +386,41 @@ System pytania wstępne pozwalają określić charakter sprawy. Jeśli sprawa je
 
   "faq-b2b-narzedzia": `# FAQ — Narzędzia wbudowane
 
-### Jakie narzędzia są wbudowane w platformę?
+### Jakie narzędzia są dostępne dziś?
 
-Własny edytor dokumentów (odpowiednik Worda), skaner z OCR (upload zdjęcia, wyciąganie tekstu), klient poczty email (korespondencja per sprawa), kalendarz (terminy procesowe, rozprawy), system fakturowania (powiązanie z klientem i sprawą), moduł klienta (baza klientów z historią), kalkulator kosztów sądowych, notatnik, biblioteka wzorów pism.
+Analiza prawna sprawy na podstawie wgranych dokumentów (PDF, JPG, PNG, DOC, DOCX), pismo procesowe w PDF, baza prawa Danaco LEX z wyszukiwarką AI i rozmową analityczną, asystent Pan Paragraf oraz panel konta kancelarii z saldem kredytów, historią analiz i dostępem przez REST API. Opłaty sądowe i terminy procesowe system wylicza w ramach analizy sprawy.
+
+### Jakie narzędzia są w przygotowaniu?
+
+Własny edytor dokumentów, klient poczty z przypisywaniem korespondencji do sprawy, terminarz procesowy z synchronizacją kalendarza, moduł fakturowania, baza klientów i biblioteka wzorów pism kancelarii. Terminy udostępnienia potwierdzamy indywidualnie.
 
 ### Czy muszę nadal używać Worda?
 
-Nie. Danaco Core ma własny edytor z pełnym formatowaniem, historią wersji i eksportem do DOCX i PDF. AI jest wbudowane bezpośrednio w edytor — nie w osobnym oknie czatu, tylko w kontekście pisanego tekstu. Pan Paragraf komentuje, sugeruje orzecznictwo i sygnalizuje braki inline, podczas pisania. Możesz jednak eksportować każdy dokument do DOCX i pracować nad nim w Wordzie — to Twój wybór.
+Dziś pismo otrzymujesz jako gotowy plik PDF; jeżeli chcesz je dalej redagować, pracujesz na nim we własnym edytorze. Edytor wbudowany w platformę jest w przygotowaniu.
 
-### Jak działa skaner OCR?
+### Czy mogę wgrać zdjęcie albo skan dokumentu?
 
-Robisz zdjęcie dokumentu telefonem lub wgrywasz skan. System automatycznie koryguje perspektywę i kontrast, wyciąga tekst (OCR), rozpoznaje typ dokumentu (wyrok, pozew, umowa) i proponuje przypisanie do sprawy. Tekst jest gotowy do przeszukiwania i analizy. Przy słabej jakości skanu — system ostrzega, że OCR może zawierać błędy.
+Tak. Do sprawy wgrywasz pliki PDF, JPG, PNG, DOC i DOCX (do 20 MB każdy, do 10 plików naraz); system odczytuje ich treść na potrzeby analizy. Przy słabej jakości skanu odczyt może być niepełny, dlatego warto wgrywać wyraźne kopie.
 
-### Czy email w platformie zastępuje mój Outlooka/Gmaila?
+### Czy email w platformie zastępuje Outlooka albo Gmaila?
 
-Tak, w kontekście pracy nad sprawami. Wbudowany klient poczty pozwala wysyłać i odbierać emaile bezpośrednio z platformy — korespondencja jest automatycznie przypisywana do sprawy i klienta. Nie musisz przełączać się między programem pocztowym a platformą. Możesz też zsynchronizować istniejące konto email — to opcja, nie wymóg.
+Nie. Wyniki i powiadomienia przychodzą na adres e-mail konta. Klient poczty wbudowany w platformę jest w przygotowaniu.
 
-### Jak działa kalendarz?
+### Czy platforma pilnuje terminów?
 
-Terminarz procesowy zintegrowany ze sprawami. Rozprawy, terminy na złożenie pism, deadline'y — wszystko w jednym widoku, z filtrowaniem po sprawach. Pan Paragraf pilnuje terminów automatycznie — ostrzega 7 dni przed, eskaluje 48 godzin przed, alarmuje po przekroczeniu. Synchronizacja z Google Calendar lub Outlookiem jako opcja dodatkowa.
+Analiza wskazuje termin właściwy dla czynności procesowej i sposób jego liczenia. Terminarz procesowy z przypomnieniami i synchronizacją kalendarza jest w przygotowaniu.
 
 ### Czy mogę wystawiać faktury z platformy?
 
-Tak. Moduł fakturowania pozwala wystawiać faktury za usługi prawne bezpośrednio z platformy — powiązane z klientem i sprawą. Podgląd historii rozliczeń per klient. Nie jest to pełny system księgowy — do rozliczeń z US nadal potrzebujesz biura rachunkowego. Ale eliminuje konieczność osobnego programu do faktur.
-
-### Co to jest biblioteka wzorów?
-
-Repozytorium wzorcowych pism procesowych Twojej kancelarii. Tworzysz pismo raz, zapisujesz jako wzór — przy następnej analogicznej sprawie system proponuje go jako punkt wyjścia. Z czasem budujesz własną bazę wzorców dostosowanych do Twojej praktyki.
-
-### Jak działa kalkulator kosztów sądowych?
-
-Oblicza opłaty sądowe według aktualnych rozporządzeń — dla każdego rodzaju postępowania, typu pisma i wartości przedmiotu sporu. Nie musisz ręcznie sprawdzać tabel opłat. Wynik uwzględnia zwolnienia i ulgi, jeśli mają zastosowanie.
+Jeszcze nie. Moduł fakturowania usług kancelarii jest w przygotowaniu.
 
 ### Czy mogę importować dane z obecnego systemu kancelaryjnego?
 
-Migracja danych z istniejących systemów jest wspierana. Zakres i sposób importu zależy od formatu danych — skontaktuj się z nami, ocenimy co jest możliwe w Twoim przypadku.
+Import danych z innych systemów nie jest dziś dostępny. Jeżeli go potrzebujesz, skontaktuj się z nami — ocenimy, co będzie możliwe w Twoim przypadku.
 
-### Czy wszystkie narzędzia działają offline?
+### Czy narzędzia działają offline?
 
-Nie. Danaco Core to aplikacja webowa wymagająca połączenia z internetem. Diagnostyka, orzecznictwo i AI działają po stronie serwera. Edytor ma autosave co 30 sekund — jeśli stracisz połączenie na chwilę, nie stracisz pracy.
-
+Nie. Danaco Core to aplikacja webowa wymagająca połączenia z internetem. Analiza, orzecznictwo i AI działają po stronie serwera.
 `,
 
   "faq-b2b-paragraf": `# FAQ — Pan Paragraf
@@ -479,7 +474,7 @@ To jest jego kluczowa przewaga nad prawnikiem. Prawnik pracuje nad jedną spraw�
 
 ### Czym jest Danaco Core?
 
-Danaco Core to środowisko pracy prawnika — platforma, w której prowadzisz sprawę od pierwszego dokumentu do gotowego pisma sądowego. Analiza akt, diagnostyka prawna, pisanie pism, orzecznictwo, terminarz, email, fakturowanie — wszystko w jednym miejscu. Kategoria: CRS — Case Reasoning System.
+Danaco Core to środowisko pracy prawnika — platforma, w której prowadzisz sprawę od pierwszego dokumentu do gotowego pisma sądowego. Dziś: analiza akt, diagnostyka prawna, pismo procesowe i orzecznictwo w jednym miejscu; terminarz, poczta i fakturowanie są w przygotowaniu. Kategoria: CRS — Case Reasoning System.
 
 ### Czym Danaco Core różni się od LEX-a, Legalis czy innych baz wiedzy?
 
@@ -491,7 +486,7 @@ Chatbot odpowiada na pytania — generycznie, bez kontekstu sprawy, bez dostępu
 
 ### Czym Danaco Core różni się od systemów kancelaryjnych (AMMS, Legalbox, Leon)?
 
-Systemy kancelaryjne zarządzają sprawami — rejestrują, pilnują terminów, generują faktury. Danaco Core robi to samo, ale dodaje warstwę AI: analizę prawną, generowanie pism, wyszukiwanie relacyjne w aktach, wykrywanie sprzeczności. To nie jest CRM z nakładką — to środowisko pracy ze wbudowaną inteligencją.
+Systemy kancelaryjne zarządzają sprawami — rejestrują, pilnują terminów, generują faktury. Danaco Core zaczyna od warstwy, której tamte systemy nie mają: analizy prawnej, generowania pism, wyszukiwania relacyjnego w aktach i wykrywania sprzeczności. Funkcje kancelaryjne (terminarz, faktury) są w przygotowaniu. To nie jest CRM z nakładką — to środowisko pracy ze wbudowaną inteligencją.
 
 ### Jakie moduły ma platforma?
 

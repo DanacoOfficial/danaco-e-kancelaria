@@ -962,8 +962,7 @@ BWRAP = os.environ.get("SILNIK_BWRAP", "/usr/bin/bwrap")
 KATALOG_DANYCH = os.environ.get("SILNIK_KATALOG_DANYCH", "/var/lib/ekancelaria-silnik")
 UKRYTE_W_PIASKOWNICY = (
     "/var/lib", "/etc/danaco", "/run", "/tmp", "/home", "/root", "/srv", "/mnt", "/opt",
-    "/danaco-projects", "/danaco-services", "/danaco-user", "/danaco-cloud", "/danaco-trash",
-    "/danaco-cache", "/danaco-config", "/danaco-mail", "/danaco-server",
+    "/danaco-server",
     # Konfiguracja zarządzana Claude Code serwera (CLAUDE.md, ustawienia, hooki) nie należy do żadnego agenta.
     "/etc/claude-code",
 )

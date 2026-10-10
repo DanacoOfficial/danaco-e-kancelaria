@@ -580,6 +580,16 @@ function ZgloszeniePage({ konto, children }: { konto?: KontoKreatora; children?:
         brakujace: getMissingAnswers().map((q) => q.id).slice(0, 8),
         powod: getMissingAnswers().length ? "brak_odpowiedzi" : "warunek_kroku",
       });
+      // Pytania leżą nad przyciskiem „Dalej”; bez przewinięcia klient nie widzi, czego brakuje, i rezygnuje.
+      if (step === 0) {
+        const brak = categoryId && subtypeId ? getMissingAnswers()[0] : undefined;
+        const cel = brak ? document.getElementById(`pytanie-etykieta-${brak.id}`) : poczatekFormularza.current;
+        cel?.scrollIntoView({ behavior: "smooth", block: "center" });
+        if (brak) {
+          const pole = document.getElementById(`pytanie-${brak.id}`) ?? cel?.parentElement?.querySelector<HTMLElement>("input, button, textarea, select");
+          pole?.focus({ preventScroll: true });
+        }
+      }
       return;
     }
     setShowValidationErrors(false);

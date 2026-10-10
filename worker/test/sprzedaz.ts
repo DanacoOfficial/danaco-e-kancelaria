@@ -3,6 +3,7 @@
  * i konto zalogowane ciasteczkiem sesji.
  */
 import { signJwt } from "../src/lib/auth";
+import { bruttoZNetto } from "../src/lib/produkty";
 import worker from "../src/index";
 import { bazaD1, kontekst, podpisHmac, SEKRET_WORKERA, srodowisko, type BazaTestowa } from "./atrapy";
 
@@ -29,6 +30,10 @@ export async function wywolaj(
 export const post = (sciezka: string, dane: unknown, db: BazaTestowa, naglowki: Record<string, string> = {}) =>
   wywolaj(sciezka, { method: "POST", body: JSON.stringify(dane), headers: { "Content-Type": "application/json", ...naglowki } }, db);
 
+/** Kwota do zapłaty (brutto) dla ceny netto z katalogu albo z tabeli `produkty_ceny`. */
+export const brutto = bruttoZNetto;
+
+/** Cena netto produktu bez ceny w kodzie; zamówienie i kasa pobierają brutto. */
 export function ustawCene(db: BazaTestowa, id: string, grosze: number, waluta = "eur") {
   db.surowa.prepare("INSERT OR REPLACE INTO produkty_ceny (produkt_id, cena_gr, waluta, ustawiono_at) VALUES (?, ?, ?, ?)")
     .run(id, grosze, waluta, Date.now());
@@ -53,7 +58,7 @@ export const zdarzenie = (typ: string, obiekt: Record<string, unknown>) => ({ id
 
 export const sesja = (zamowienieId: string, produktId: string, nadpisz: Record<string, unknown> = {}) => zdarzenie("checkout.session.completed", {
   id: `cs_test_${zamowienieId.slice(0, 8)}`, payment_status: "paid", payment_intent: null, customer: "cus_1", subscription: "sub_1",
-  amount_total: 4900, currency: "eur",
+  amount_total: brutto(4900), currency: "eur",
   metadata: { zamowienieId, produktId, serwis: "e-kancelaria" }, ...nadpisz,
 });
 

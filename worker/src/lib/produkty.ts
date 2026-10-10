@@ -1,5 +1,5 @@
 // Produkty z osobną ścieżką zakupu (poza kreatorem); zgodność ze stroną pilnuje `produkty-zgodnosc.test.ts`.
-// Cena „null”: strona jej nie podaje, zakup włącza dopiero wiersz w tabeli `produkty_ceny`.
+// Cena „null”: zakup włącza wiersz `produkty_ceny` (netto). Strona podaje netto, kasa pobiera brutto (+ VAT 23%).
 
 export type Waluta = "pln" | "eur";
 export type RodzajProduktu = "abonament" | "jednorazowy";
@@ -12,12 +12,13 @@ export interface Produkt {
   grupa: GrupaProduktu;
   nazwa: string;
   rodzaj: RodzajProduktu;
-  /** Cena ze strony w groszach (centach); null = strona nie podaje ceny. */
+  /** Kwota do zapłaty w groszach (centach), brutto; null = strona nie podaje ceny. */
   cenaGr: number | null;
   /** Waluta rozliczeń; pakiety B2B, plany konta i kredyty w EUR. */
   waluta: Waluta;
-  /** LexArena: cena early-access (−40%) z listy oczekujących, na pierwszą sesję. */
+  /** LexArena: early-access (−40%) z listy oczekujących, brutto. */
   cenaWczesnaGr?: number;
+  cenaWczesnaNettoGr?: number;
   /** Zakres ze strony — słowo w słowo, bo trafia do potwierdzenia zamówienia. */
   zakres: readonly string[];
   abonament?: {
@@ -33,7 +34,7 @@ export interface Produkt {
   wymagaSprawy?: boolean;
   /** Czynności po stronie obsługi, których platforma nie wykonuje sama. */
   obsluga?: { terminH?: number; zadania: readonly string[] };
-  /** Cena netto za okres płatności; cenaGr jest wtedy ceną brutto z VAT. */
+  /** Cena netto ze strony (za okres płatności przy abonamencie); cenaGr jest ceną brutto z VAT. */
   cenaNettoGr?: number;
   /** Okres płatności abonamentu w miesiącach: 1 (domyślnie) albo 12 (płatność roczna z góry). */
   okresMiesiecy?: 1 | 12;
@@ -53,6 +54,24 @@ export const CENA_EKSPORTU_NETTO_GR = 49_900;
 
 export function bruttoZNetto(nettoGr: number): number {
   return Math.round(nettoGr * (100 + STAWKA_VAT_PROC) / 100);
+}
+
+/** Netto kwoty brutto naliczonej przez bruttoZNetto; null, gdy kwota nie powstała z pełnych groszy netto. */
+export function nettoZBrutto(bruttoGr: number): number | null {
+  const przyblizenie = Math.round(bruttoGr * 100 / (100 + STAWKA_VAT_PROC));
+  for (const n of [przyblizenie, przyblizenie - 1, przyblizenie + 1]) {
+    if (n > 0 && bruttoZNetto(n) === bruttoGr) return n;
+  }
+  return null;
+}
+
+/** Produkt z ceną netto ze strony: kwota do zapłaty i cena early-access powiększone o VAT. */
+function zVat(p: Omit<Produkt, "cenaGr" | "cenaNettoGr" | "cenaWczesnaGr"> & { nettoGr: number; wczesnaNettoGr?: number }): Produkt {
+  const { nettoGr, wczesnaNettoGr, ...reszta } = p;
+  return {
+    ...reszta, cenaGr: bruttoZNetto(nettoGr), cenaNettoGr: nettoGr,
+    ...(wczesnaNettoGr ? { cenaWczesnaGr: bruttoZNetto(wczesnaNettoGr), cenaWczesnaNettoGr: wczesnaNettoGr } : {}),
+  };
 }
 
 const MB = 1024 * 1024;
@@ -97,19 +116,19 @@ export const PRODUKTY: Readonly<Record<string, Produkt>> = {
     zakres: ["Nieograniczona liczba spraw w miesiącu"],
     abonament: { limitMiesieczny: null, planAnalizy: "basic", api: false },
   },
-  "lexarena-solo": {
+  "lexarena-solo": zVat({
     id: "lexarena-solo", grupa: "lexarena", nazwa: "LexArena Solo", rodzaj: "jednorazowy",
-    cenaGr: 79_900, cenaWczesnaGr: 47_900, waluta: "pln",
+    nettoGr: 79_900, wczesnaNettoGr: 47_900, waluta: "pln",
     zakres: [
       "1 sesja symulacji (30-45 min)", "Do 20 rund pytań AI-sędzia + AI-przeciwnik", "Raport PDF ze scoringiem szans",
       "Skrypt odpowiedzi na 10 pytań", "Nagranie sesji (tekst) — do ponownego przeglądu",
       "Dostęp 90 dni",
     ],
     lexarena: { sesji: 1, rund: 20, dniDostepu: 90 },
-  },
-  "lexarena-live": {
+  }),
+  "lexarena-live": zVat({
     id: "lexarena-live", grupa: "lexarena", nazwa: "LexArena Live", rodzaj: "jednorazowy",
-    cenaGr: 149_900, cenaWczesnaGr: 89_900, waluta: "pln",
+    nettoGr: 149_900, wczesnaNettoGr: 89_900, waluta: "pln",
     zakres: [
       "1 sesja live głosowa (60 min)", "Do 30 rund pytań AI-sędzia + AI-przeciwnik", "Nagranie sesji (tekst) — do ponownego przeglądu",
       "Raport PDF (jak Solo) + ocena tonu wypowiedzi", "Debrief z prawnikiem-supervisorem (30 min, wideo)",
@@ -123,10 +142,10 @@ export const PRODUKTY: Readonly<Record<string, Produkt>> = {
         "Poprawiony skrypt odpowiedzi po debriefie",
       ],
     },
-  },
-  "lexarena-premium": {
+  }),
+  "lexarena-premium": zVat({
     id: "lexarena-premium", grupa: "lexarena", nazwa: "LexArena Premium", rodzaj: "jednorazowy",
-    cenaGr: 249_900, cenaWczesnaGr: 149_900, waluta: "pln",
+    nettoGr: 249_900, wczesnaNettoGr: 149_900, waluta: "pln",
     zakres: [
       "3 sesje symulacji (mix Solo / Live)", "Rewizja Twojego pisma procesowego (pozew / odpowiedź / apelacja)",
       "Indywidualna konsultacja z doradcą (90 min)", "Priorytetowy raport w 4h od sesji",
@@ -139,14 +158,14 @@ export const PRODUKTY: Readonly<Record<string, Produkt>> = {
         "Dedykowana analiza sędziego z Legal Atlas", "Sesje live (mix Solo / Live) — umówić terminy",
       ],
     },
-  },
-  "analiza-vip": {
+  }),
+  "analiza-vip": zVat({
     id: "analiza-vip", grupa: "vip", nazwa: "Analiza VIP", rodzaj: "jednorazowy",
-    cenaGr: 100_000, waluta: "pln",
+    nettoGr: 100_000, waluta: "pln",
     zakres: ["Analiza indywidualna VIP — od 1000 zł", "Czas realizacji do 72 godzin"],
     wymagaSprawy: true,
     obsluga: { terminH: 72, zadania: ["Analiza indywidualna VIP — zrealizować i dostarczyć klientowi w ciągu 72 godzin"] },
-  },
+  }),
   "konto-podstawowe": planKonta("konto-podstawowe", "Konto Podstawowe", 400, 12, 50, 3, [
     "Przestrzeń na pliki 50 MB", "3 zapytania tygodniowo do wyszukiwarki AI bazy LEX", "Repozytorium bazy LEX bez opłat",
   ]),
@@ -212,7 +231,7 @@ export async function cenaProduktu(db: BazaCen, p: Produkt, email?: string): Pro
     const w = await db.prepare("SELECT cena_gr, waluta FROM produkty_ceny WHERE produkt_id = ?")
       .bind(p.id).first<{ cena_gr: number; waluta: string }>();
     if (!w || !Number.isInteger(w.cena_gr) || w.cena_gr <= 0) return null;
-    bazaGr = w.cena_gr;
+    bazaGr = bruttoZNetto(w.cena_gr);
     waluta = w.waluta === "eur" ? "eur" : "pln";
   }
   if (p.cenaWczesnaGr && email) {
@@ -232,11 +251,23 @@ export function opisKwoty(kwotaGr: number, waluta: Waluta): string {
   return `${tekst}\u00a0${waluta === "eur" ? "\u20ac" : "z\u0142"}`;
 }
 
-/** Rozbicie netto + VAT = brutto w opisie pozycji kasy Stripe (produkty z ceną netto); pozostałe: null. */
+/** Netto kwoty zamówienia; null, gdy kwota nie jest bieżącą ceną (zamówienie sprzed doliczania VAT). */
+export function nettoProduktu(p: Produkt, kwotaGr: number): number | null {
+  if (p.cenaGr === null) return nettoZBrutto(kwotaGr);
+  if (kwotaGr === p.cenaGr) return p.cenaNettoGr ?? null;
+  if (kwotaGr === p.cenaWczesnaGr) return p.cenaWczesnaNettoGr ?? null;
+  return null;
+}
+
+/** „Cena netto … + VAT 23% … = … brutto”; null, gdy brutto nie wynika z netto. */
+export function opisRozbicia(nettoGr: number | null, bruttoGr: number, waluta: Waluta): string | null {
+  if (nettoGr === null || bruttoZNetto(nettoGr) !== bruttoGr) return null;
+  return `Cena netto ${opisKwoty(nettoGr, waluta)} + VAT ${STAWKA_VAT_PROC}% ${opisKwoty(bruttoGr - nettoGr, waluta)}`
+    + ` = ${opisKwoty(bruttoGr, waluta)} brutto`;
+}
+
 export function rozbicieCenyDoKasy(p: Produkt, kwotaGr: number, waluta: Waluta): string | null {
-  if (!p.cenaNettoGr || kwotaGr <= p.cenaNettoGr) return null;
-  return `Cena netto ${opisKwoty(p.cenaNettoGr, waluta)} + VAT ${STAWKA_VAT_PROC}% ${opisKwoty(kwotaGr - p.cenaNettoGr, waluta)}`
-    + ` = ${opisKwoty(kwotaGr, waluta)} brutto`;
+  return opisRozbicia(nettoProduktu(p, kwotaGr), kwotaGr, waluta);
 }
 
 /** Zgodność kwoty i waluty opłaconej sesji Stripe z zamówieniem zapisanym przed płatnością. */

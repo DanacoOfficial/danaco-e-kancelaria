@@ -1,5 +1,7 @@
 // Odpowiada aplikacja/src/data/plans.ts (BASE_PLANS, PREMIUM_PLAN, ADDONS, PRODUKTY_DOKUPIENIA);
-// zgodność cen pilnuje test aplikacji `oferta-zgodnosc.test.ts`. API zgodne z etapem 3.
+// zgodność cen pilnuje test aplikacji `oferta-zgodnosc.test.ts`. Ceny są netto; kasa Stripe pobiera brutto (+ VAT 23%).
+
+import { bruttoZNetto } from "./produkty";
 
 export const CENY_PAKIETOW: Record<string, number> = {
   basic: 149,
@@ -120,4 +122,12 @@ export function kwotaZamowienia(plan: string, dodatki: readonly string[] = []): 
 
 export function kwotaDokupienia(rodzaj: string): number | null {
   return Object.prototype.hasOwnProperty.call(CENY_DOKUPIEN, rodzaj) ? CENY_DOKUPIEN[rodzaj] * 100 : null;
+}
+
+/**
+ * Zapłacona kwota zgodna z cennikiem: brutto (netto + VAT), a dla sesji kasy sprzed doliczania VAT (wydanie
+ * z 10.10.2026; sesje Stripe żyją do 24 h) także dawna kwota równa cenie netto. `nettoGr` null = spoza cennika.
+ */
+export function kwotaOplaconaZgodna(zaplaconoGr: number | null | undefined, nettoGr: number | null): boolean {
+  return nettoGr !== null && (zaplaconoGr === bruttoZNetto(nettoGr) || zaplaconoGr === nettoGr);
 }

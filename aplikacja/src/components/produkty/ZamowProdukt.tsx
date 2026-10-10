@@ -6,6 +6,8 @@ import ZgodyZamowienia from "@/components/form/ZgodyZamowienia";
 import { ROZSZERZENIA_PLIKOW_ZGLOSZENIA, wybierzPlikiZgloszenia } from "@/components/form/pliki-zgloszenia";
 import { przekazPlatnoscZamowienia } from "@/lib/google-ads";
 import { ZGODY_POCZATKOWE, zgodyDoZapisu, zgodyKompletne, type ZgodyFormularza } from "@/lib/zgody";
+import { DopisekNetto } from "@/components/ui/CenaNetto";
+import RozbicieVat from "@/components/ui/RozbicieVat";
 import {
   GRUPY_PRODUKTOW, KATEGORIE_ZAMOWIEN, WORKER_URL, formatKwoty, okresPlatnosci, opisCenyNetto, pobierzOferte, type OfertaProduktu,
 } from "@/lib/produkty";
@@ -14,6 +16,8 @@ interface Zamowienie {
   zamowienieId: string;
   token: string;
   kwotaGr: number;
+  /** Cena netto zamówienia; kwotaGr to kwota brutto do zapłaty. */
+  kwotaNettoGr?: number | null;
   waluta: "pln" | "eur";
   rabat: "early-access" | null;
   caseId?: string;
@@ -45,7 +49,7 @@ const POLE = "mt-1 w-full rounded-xl border border-[var(--color-border-default)]
  * podsumowanie z kwotą z Workera i przejście do płatności Stripe. Gdy zakup nie jest włączony
  * (strona nie podaje ceny i nikt jej nie ustawił), komponent nic nie wyświetla.
  */
-/** Cena do napisu: plany konta i kredyty wyłącznie netto (brutto pokazuje kasa Stripe), pozostałe produkty jak dotąd. */
+/** Cena do napisu przed podsumowaniem: netto; netto, VAT i brutto pokazuje podsumowanie zamówienia. */
 function opisCeny(o: OfertaProduktu, kwotaGr: number, waluta: "pln" | "eur"): string {
   if (o.cenaNettoGr) return opisCenyNetto(o.cenaNettoGr, waluta, o.okresMiesiecy);
   return `${formatKwoty(kwotaGr, waluta)}${o.rodzaj === "abonament" ? ` / ${okresPlatnosci(o.okresMiesiecy)}` : ""}`;
@@ -146,7 +150,8 @@ export default function ZamowProdukt({ produktId, etykieta, akcent = "var(--colo
       });
       const d = (await res.json().catch(() => ({}))) as { url?: string; error?: string };
       if (!d.url) throw new Error(d.error || "Nie udało się utworzyć sesji płatności.");
-      przekazPlatnoscZamowienia(zamowienie.zamowienieId, produktId, zamowienie.kwotaGr, zamowienie.waluta);
+      // Wartość konwersji Ads i GA4 to kwota netto (VAT nie jest przychodem).
+      przekazPlatnoscZamowienia(zamowienie.zamowienieId, produktId, zamowienie.kwotaNettoGr ?? zamowienie.kwotaGr, zamowienie.waluta);
       window.location.href = d.url;
     } catch (e) {
       setBlad(e instanceof Error ? e.message : "Błąd połączenia. Spróbuj ponownie.");
@@ -183,7 +188,9 @@ export default function ZamowProdukt({ produktId, etykieta, akcent = "var(--colo
             </button>
             <h2 id={`${idOkna}-t`} className="text-xl font-bold font-display pr-8">{oferta.nazwa}</h2>
             <p className="text-sm text-[var(--color-text-secondary)] mb-4">
-              {oferta.kwotaGr !== null && opisCeny(oferta, oferta.kwotaGr, oferta.waluta)}
+              {oferta.cenaNettoGr
+                ? <>{formatKwoty(oferta.cenaNettoGr, oferta.waluta)}{oferta.rodzaj === "abonament" ? ` / ${okresPlatnosci(oferta.okresMiesiecy)}` : ""}<DopisekNetto /></>
+                : oferta.kwotaGr !== null && opisCeny(oferta, oferta.kwotaGr, oferta.waluta)}
             </p>
 
             {!zamowienie ? (
@@ -252,24 +259,23 @@ export default function ZamowProdukt({ produktId, etykieta, akcent = "var(--colo
                 <div className="rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-bg-surface-2)] p-4 text-sm space-y-1">
                   <p><span className="text-[var(--color-text-muted)]">Produkt:</span> <strong>{oferta.nazwa}</strong></p>
                   <p><span className="text-[var(--color-text-muted)]">Adres:</span> {email.trim()}</p>
-                  <p>
-                    <span className="text-[var(--color-text-muted)]">{oferta.cenaNettoGr ? "Cena:" : "Do zapłaty:"}</span>{" "}
-                    <strong>{oferta.cenaNettoGr
-                      ? opisCenyNetto(oferta.cenaNettoGr, zamowienie.waluta, oferta.okresMiesiecy)
-                      : `${formatKwoty(zamowienie.kwotaGr, zamowienie.waluta)}${oferta.rodzaj === "abonament" ? (oferta.okresMiesiecy === 12 ? " rocznie" : " miesięcznie") : ""}`}</strong>
-                    {zamowienie.rabat === "early-access" && " (early-access: −40% na pierwszą sesję)"}
-                  </p>
-                  {oferta.rodzaj === "abonament" && (
-                    <p className="text-xs text-[var(--color-text-muted)]">Abonament odnawia się co {oferta.okresMiesiecy === 12 ? "rok" : "miesiąc"}. Zrezygnujesz z niego w panelu konta; działa wtedy do końca opłaconego okresu.</p>
+                  {zamowienie.kwotaNettoGr ? (
+                    <RozbicieVat nettoGr={zamowienie.kwotaNettoGr} waluta={zamowienie.waluta} className="pt-1" />
+                  ) : (
+                    <p>
+                      <span className="text-[var(--color-text-muted)]">Do zapłaty:</span>{" "}
+                      <strong>{formatKwoty(zamowienie.kwotaGr, zamowienie.waluta)}</strong>
+                    </p>
                   )}
-                  {!!oferta.cenaNettoGr && (
-                    <p className="text-xs text-[var(--color-text-muted)]">Do ceny netto doliczany jest VAT 23%. Kwotę netto i brutto zobaczysz w kasie Stripe przed zapłatą.</p>
+                  {zamowienie.rabat === "early-access" && <p className="text-xs">Cena early-access: −40% na pierwszą sesję.</p>}
+                  {oferta.rodzaj === "abonament" && (
+                    <p className="text-xs text-[var(--color-text-muted)]">Kwota płatna {oferta.okresMiesiecy === 12 ? "co rok" : "co miesiąc"}; abonament odnawia się automatycznie. Zrezygnujesz z niego w panelu konta; działa wtedy do końca opłaconego okresu.</p>
                   )}
                 </div>
                 {ostrzezenie && <p role="alert" className="text-sm text-amber-800">{ostrzezenie}</p>}
                 <button type="button" onClick={zaplac} disabled={trwa}
                   className="w-full px-6 py-3 rounded-[var(--radius-button)] bg-[var(--color-brand-primary)] text-white font-semibold disabled:opacity-60">
-                  {trwa ? <><Loader2 size={16} className="inline animate-spin" aria-hidden="true" /><span className="sr-only">Przekierowuję do płatności…</span></> : oferta.cenaNettoGr ? "Przejdź do płatności" : `Zapłać ${formatKwoty(zamowienie.kwotaGr, zamowienie.waluta)}`}
+                  {trwa ? <><Loader2 size={16} className="inline animate-spin" aria-hidden="true" /><span className="sr-only">Przekierowuję do płatności…</span></> : `Zapłać ${formatKwoty(zamowienie.kwotaGr, zamowienie.waluta)}`}
                 </button>
                 <p className="text-xs text-[var(--color-text-muted)] text-center">Płatność obsługuje Stripe. Potwierdzenie z oświadczeniami wyślemy e-mailem.</p>
               </div>

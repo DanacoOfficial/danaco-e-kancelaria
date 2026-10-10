@@ -226,9 +226,9 @@ export default async function PanelPage({ searchParams }: { searchParams?: Promi
               Analizy i pisma
             </h2>
             <p className="text-sm text-[var(--color-text-secondary)] mb-4">
-              Zakończona analiza zostaje na koncie, gdy zachowasz ją w przestrzeni konta (liczy się do limitu planu).
-              Treść analizy, której nie zachowasz, usuwamy po 30 dniach — po tym czasie trafia do przestrzeni automatycznie,
-              jeśli mieści się w limicie.
+              Zakończona analiza zostaje na koncie w przestrzeni konta (liczy się do limitu planu) — po 30 dniach trafia
+              tam automatycznie. Treść analizy zwolnionej z przestrzeni usuwamy po 30 dniach. Gdy plan konta przestanie
+              być opłacany, treści zapisane do końca opłaconego okresu usuwamy 30 dni po jego upływie.
             </p>
 
             {sprawy.stan !== "ok" ? (

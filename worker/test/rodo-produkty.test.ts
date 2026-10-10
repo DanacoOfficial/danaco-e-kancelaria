@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { atrapaFetch, bazaD1, type BazaTestowa } from "./atrapy";
-import { ciasteczko, post, sesja, ustawCene, webhook, wiersz, wiersze, wywolaj, zamow } from "./sprzedaz";
+import { brutto, ciasteczko, post, sesja, ustawCene, webhook, wiersz, wiersze, wywolaj, zamow } from "./sprzedaz";
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -11,7 +11,7 @@ async function konto() {
   const ab = await zamow(db, "pakiet-rodzinny", "kancelaria@example.com", { firma: "Kancelaria Test", nip: "1234563218" });
   await webhook(sesja(ab.tresc.zamowienieId as string, "pakiet-rodzinny"), db);
   const lex = await zamow(db, "lexarena-solo", "kancelaria@example.com");
-  await webhook(sesja(lex.tresc.zamowienieId as string, "lexarena-solo", { id: "cs_test_lex", subscription: null, amount_total: 79_900, currency: "pln" }), db);
+  await webhook(sesja(lex.tresc.zamowienieId as string, "lexarena-solo", { id: "cs_test_lex", subscription: null, amount_total: brutto(79_900), currency: "pln" }), db);
   const dostep = wiersz<{ id: string }>(db, "SELECT id FROM lexarena_dostepy");
   db.surowa.prepare("INSERT INTO lexarena_sesje (id, dostep_id, kategoria, brief, transkrypt, created_at, updated_at) VALUES ('s1', ?, 'windykacja', 'opis sprawy klienta', '[{\"rola\":\"uzytkownik\",\"tresc\":\"dane\"}]', ?, ?)").run(dostep.id, Date.now(), Date.now());
   const aid = wiersz<{ id: string }>(db, "SELECT id FROM abonamenty").id;
@@ -70,7 +70,7 @@ describe("RODO: eksport i usunięcie danych produktów", () => {
     const db = bazaD1();
     atrapaFetch();
     const lex = await zamow(db, "lexarena-solo", "ola@example.com");
-    await webhook(sesja(lex.tresc.zamowienieId as string, "lexarena-solo", { subscription: null, amount_total: 79_900, currency: "pln" }), db);
+    await webhook(sesja(lex.tresc.zamowienieId as string, "lexarena-solo", { subscription: null, amount_total: brutto(79_900), currency: "pln" }), db);
     db.surowa.prepare("INSERT OR IGNORE INTO lexarena_lista (email, created_at) VALUES ('ola@example.com', ?)").run(Date.now());
     const { cookie } = await ciasteczko(db, "ola@example.com");
     expect((await zadaj(db, cookie, "/users/me/usun", "POST")).status).toBe(200);

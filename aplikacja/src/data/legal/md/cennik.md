@@ -1,9 +1,9 @@
 # CENNIK
-Obowiązuje od: 08.10.2026 r.
+Obowiązuje od: 23.10.2026 r.
 
 ## Ceny pakietów
 
-Ceny Usług są cenami brutto i mają charakter ryczałtowy: cena wybranego pakietu obejmuje opracowanie Materiałów mieszczących się w limicie stron i rozmiaru przewidzianym dla tego pakietu. Najtańszy pakiet kosztuje **149 zł brutto**. Aktualny wykaz pakietów, dodatków (w szczególności Lex Boost i Lex Boost+) oraz konsultacji eksperckiej znajduje się na stronie Cennik.
+Ceny Usług w cenniku są cenami netto i mają charakter ryczałtowy: cena wybranego pakietu obejmuje opracowanie Materiałów mieszczących się w limicie stron i rozmiaru przewidzianym dla tego pakietu. Najtańszy pakiet kosztuje **149 zł** (cena netto). Aktualny wykaz pakietów, dodatków (w szczególności Lex Boost i Lex Boost+) oraz konsultacji eksperckiej znajduje się na stronie Cennik.
 
 ## Limity dokumentów
 
@@ -12,7 +12,7 @@ Ceny Usług są cenami brutto i mają charakter ryczałtowy: cena wybranego paki
 
 ## Cena końcowa
 
-Ostateczna cena zamówienia jest prezentowana w koszyku przed dokonaniem płatności. Cena zależy od wybranego pakietu oraz dodatków.
+Ostateczna cena zamówienia jest prezentowana w koszyku przed złożeniem zamówienia i dokonaniem płatności: cena netto, kwota podatku VAT (23%) i cena brutto do zapłaty, także łącznie z wybranymi dodatkami. Cena zależy od wybranego pakietu oraz dodatków.
 
 ## Płatności
 
@@ -20,4 +20,4 @@ Płatności obsługiwane są przez zewnętrznego operatora płatności wskazaneg
 
 ## Informacja dodatkowa
 
-Ceny podawane na Platformie są cenami brutto, chyba że wyraźnie wskazano inaczej.
+Ceny podawane w cenniku są cenami netto; do ceny netto doliczany jest podatek VAT według stawki 23%, a płatność obejmuje cenę brutto.

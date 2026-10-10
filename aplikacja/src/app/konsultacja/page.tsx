@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { DopisekNetto } from "@/components/ui/CenaNetto";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import { NAJTANSZY_PAKIET, PREMIUM_PLAN } from "@/data/plans";
@@ -71,7 +72,7 @@ export default function KonsultacjaPage() {
           </span>
           <h1 className="text-3xl sm:text-4xl font-semibold mt-2 mb-3">{PREMIUM_PLAN.name}</h1>
           <p className="text-lg text-[var(--color-text-secondary)] mb-2">{PREMIUM_PLAN.tagline}</p>
-          <p className="text-2xl font-semibold mb-8">{PREMIUM_PLAN.price} zł</p>
+          <p className="text-2xl font-semibold mb-8">{PREMIUM_PLAN.price} zł<DopisekNetto className="text-[var(--color-text-muted)]" /></p>
 
           <div className="rounded-2xl border border-[var(--color-border)] p-6 mb-8">
             <h2 className="text-lg font-semibold mb-4">Co obejmuje</h2>

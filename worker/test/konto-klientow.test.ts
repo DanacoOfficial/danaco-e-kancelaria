@@ -569,25 +569,53 @@ describe("Analizy w przestrzeni konta a retencja treści spraw", () => {
     const b = cases.find((c) => c.id === druga)!;
     expect(a).toMatchObject({ w_przestrzeni: true, tresc_usuwana_po: null, ma_pismo: true });
     expect(b.w_przestrzeni).toBe(false);
-    expect(b.tresc_usuwana_po).toBe(Number(wiersz<{ updated_at: number }>(s.db, "SELECT updated_at FROM cases WHERE id = ?", druga).updated_at) + OKRESY_DNI.trescSprawy * DOBA);
+    // Analizę konta retencja i tak zachowa w przestrzeni, więc lista nie podaje terminu usunięcia.
+    expect(b.tresc_usuwana_po).toBeNull();
   });
 
-  it("retencja: zakończona analiza aktywnego konta mieszcząca się w limicie zostaje w przestrzeni, za duża traci treść", async () => {
+  it("retencja: zakończona analiza potwierdzonego konta zostaje w przestrzeni także ponad limit planu, sprawa bez konta traci treść", async () => {
     const s = swiat();
-    const { id } = await zalozKonto(s);
+    const { id, cookie } = await zalozKonto(s);
     const mala = zakonczona(s, id, 31);
     const duza = zakonczona(s, id, 32, JSON.stringify({ streszczenie: "x".repeat(21 * MB) }));
     const bezKonta = dodajSprawe(s.db, { status: "completed", result: '{"a":1}', created_at: Date.now() - 40 * DOBA, updated_at: Date.now() - 31 * DOBA });
     const raport = await uruchomRetencje(s.env, { tryb: "wykonaj" });
-    expect(raport.kroki.tresc_spraw.zachowane).toBe(1);
+    expect(raport.kroki.tresc_spraw.zachowane).toBe(2);
     const odczyt = (c: string) => wiersz<{ result: string | null; konto_zachowane_at: number | null }>(s.db, "SELECT result, konto_zachowane_at FROM cases WHERE id = ?", c);
     expect(odczyt(mala).result).not.toBeNull();
     expect(odczyt(mala).konto_zachowane_at).not.toBeNull();
-    expect(odczyt(duza).result).toBeNull();
+    expect(odczyt(duza).result).not.toBeNull();
+    expect(odczyt(duza).konto_zachowane_at).not.toBeNull();
     expect(odczyt(bezKonta).result).toBeNull();
+    // Przestrzeń ponad limitem: analizy zostają, a zapis nowych treści jest wstrzymany (Regulamin § 8d ust. 8).
+    expect((await stan(s, cookie)).przestrzen.przekroczona).toBe(true);
     // Kolejny przebieg nie rusza analizy zachowanej w przestrzeni.
     await uruchomRetencje(s.env, { tryb: "wykonaj", teraz: Date.now() + 400 * DOBA });
     expect(odczyt(mala).result).not.toBeNull();
+  });
+
+  it("retencja: konto z niepotwierdzonym adresem (założone przy zakupie, bez logowania) nie chroni sprawy", async () => {
+    const s = swiat();
+    const userId = crypto.randomUUID();
+    s.db.surowa.prepare("INSERT INTO users (id, email, terms_accepted_at, created_at) VALUES (?, 'nowy@example.com', ?, ?)")
+      .run(userId, Date.now() - 40 * DOBA, Date.now() - 40 * DOBA);
+    const sprawa = zakonczona(s, userId, 31);
+    const raport = await uruchomRetencje(s.env, { tryb: "wykonaj" });
+    expect(raport.kroki.tresc_spraw.zachowane ?? 0).toBe(0);
+    expect(wiersz<{ result: string | null }>(s.db, "SELECT result FROM cases WHERE id = ?", sprawa).result).toBeNull();
+  });
+
+  it("lista spraw konta: zakończona analiza nie ma terminu usunięcia, zwolniona — ma", async () => {
+    const s = swiat();
+    const { id, cookie } = await zalozKonto(s);
+    const sprawa = zakonczona(s, id, 5);
+    const lista = async () => ((await (await zadanie(s, "/users/me/cases", { headers: { Cookie: cookie } })).json()) as { cases: Array<Record<string, unknown>> })
+      .cases.find((c) => c.id === sprawa)!;
+    expect((await lista()).tresc_usuwana_po).toBeNull();
+    await zadanie(s, `/konto/sprawy/${sprawa}/zachowaj`, { method: "POST", headers: { Cookie: cookie } });
+    await zadanie(s, `/konto/sprawy/${sprawa}/zwolnij`, { method: "POST", headers: { Cookie: cookie } });
+    expect((await lista()).tresc_usuwana_po).toEqual(expect.any(Number));
+    expect((await lista())).not.toHaveProperty("konto_zwolniona_at");
   });
 
   it("retencja w trybie próby niczego nie zmienia, a zwolnienie z przestrzeni przywraca 30-dniowy termin", async () => {
@@ -615,6 +643,106 @@ describe("Analizy w przestrzeni konta a retencja treści spraw", () => {
     const raport = await uruchomRetencje(s.env, { tryb: "wykonaj" });
     expect(raport.kroki.rezerwacje_przestrzeni_konta).toMatchObject({ kandydaci: 1, zmienione: 1 });
     expect(s.r2.obiekty.size).toBe(0);
+  });
+});
+
+describe("Retencja przestrzeni konta po nieopłaconym planie (decyzja z 10.10.2026)", () => {
+  const teraz = Date.now();
+  const przed = (dni: number) => teraz - dni * DOBA;
+
+  function plan(s: Swiat, userId: string, status: string, oplaconyDo: number, pola: { zakonczono_at?: number } = {}) {
+    s.db.surowa.prepare(`INSERT INTO abonamenty (id, zamowienie_id, user_id, email, produkt_id, status, plan_analizy, okres_od, oplacony_do,
+        zakonczono_at, created_at, updated_at) VALUES (?, ?, ?, 'jan@example.com', 'konto-premium', ?, 'basic', ?, ?, ?, ?, ?)`)
+      .run(crypto.randomUUID(), crypto.randomUUID(), userId, status, oplaconyDo - 30 * DOBA, oplaconyDo, pola.zakonczono_at ?? null,
+        oplaconyDo - 30 * DOBA, oplaconyDo);
+  }
+
+  async function plikPrzestrzeni(s: Swiat, userId: string, nazwa: string, utworzono: number) {
+    const id = crypto.randomUUID();
+    s.db.surowa.prepare(`INSERT INTO konto_pliki (id, user_id, rodzaj, nazwa, typ, rozmiar, klucz, status, created_at, updated_at)
+      VALUES (?, ?, 'plik', ?, 'application/pdf', 9, ?, 'gotowy', ?, ?)`).run(id, userId, nazwa, `konto/${userId}/${id}`, utworzono, utworzono);
+    await s.r2.r2.put(`konto/${userId}/${id}`, "%PDF-1.4");
+    return id;
+  }
+
+  function analiza(s: Swiat, userId: string, utworzono: number) {
+    return dodajSprawe(s.db, {
+      email: "jan@example.com", user_id: userId, status: "completed", result: '{"streszczenie":"wynik"}', answers: '{"opis":"dane"}',
+      konto_zachowane_at: utworzono + DOBA, konto_bajty: 100, created_at: utworzono, updated_at: utworzono,
+    });
+  }
+
+  const sprawa = (s: Swiat, id: string) =>
+    wiersz<{ result: string | null; answers: string; konto_zachowane_at: number | null; user_id: string | null; email: string }>(
+      s.db, "SELECT result, answers, konto_zachowane_at, user_id, email FROM cases WHERE id = ?", id);
+
+  it("rezygnacja: 30 dni po końcu opłaconego okresu znika zawartość sprzed końca planu, treści dodane później zostają", async () => {
+    const s = swiat();
+    const { id, cookie } = await zalozKonto(s);
+    plan(s, id, "rezygnacja", przed(40));
+    const koniec = przed(40) + DOBA;
+    const staryPlik = await plikPrzestrzeni(s, id, "umowa.pdf", przed(60));
+    const nowyPlik = await plikPrzestrzeni(s, id, "nowy.pdf", przed(5));
+    const staraAnaliza = analiza(s, id, przed(70));
+    const nowaAnaliza = analiza(s, id, przed(10));
+
+    const stanKonta = await stan(s, cookie) as unknown as { przestrzen: { koniecPlanuAt: number; usuwanaPo: number } };
+    expect(stanKonta.przestrzen.koniecPlanuAt).toBe(koniec);
+    expect(stanKonta.przestrzen.usuwanaPo).toBe(koniec + OKRESY_DNI.przestrzenPoPlanie * DOBA);
+
+    const proba = await uruchomRetencje(s.env, { tryb: "proba", teraz });
+    expect(proba.kroki.przestrzen_po_planie).toMatchObject({ kandydaci: 1, zmienione: 0, elementy: 2 });
+    expect(wiersze(s.db, "SELECT id FROM konto_pliki WHERE user_id = ?", id)).toHaveLength(2);
+
+    const raport = await uruchomRetencje(s.env, { tryb: "wykonaj", teraz });
+    expect(raport.kroki.przestrzen_po_planie).toMatchObject({ kandydaci: 1, zmienione: 1, elementy: 2 });
+    expect((wiersze(s.db, "SELECT id FROM konto_pliki WHERE user_id = ?", id) as Array<{ id: string }>).map((w) => w.id)).toEqual([nowyPlik]);
+    expect(s.r2.obiekty.has(`konto/${id}/${staryPlik}`)).toBe(false);
+    expect(s.r2.obiekty.has(`konto/${id}/${nowyPlik}`)).toBe(true);
+    expect(sprawa(s, staraAnaliza)).toMatchObject({ result: null, answers: "{}", konto_zachowane_at: null, user_id: id });
+    expect(sprawa(s, nowaAnaliza).result).not.toBeNull();
+    // Konto zostaje (konto bezpłatne), a kolejny przebieg nie ma już czego usuwać.
+    expect(wiersze(s.db, "SELECT 1 FROM users WHERE id = ?", id)).toHaveLength(1);
+    expect((await uruchomRetencje(s.env, { tryb: "wykonaj", teraz })).kroki.przestrzen_po_planie.kandydaci).toBe(0);
+  });
+
+  it("przed upływem 30 dni od końca planu, przy planie aktywnym i przy planie przyznanym zawartość zostaje", async () => {
+    const s = swiat();
+    const swiezy = await zalozKonto(s, "a@example.com");
+    plan(s, swiezy.id, "zakonczony", przed(50), { zakonczono_at: przed(20) });
+    const aktywny = await zalozKonto(s, "b@example.com");
+    plan(s, aktywny.id, "aktywny", teraz + 10 * DOBA);
+    const przyznany = await zalozKonto(s, "c@example.com");
+    plan(s, przyznany.id, "zakonczony", przed(90), { zakonczono_at: przed(80) });
+    s.db.surowa.prepare("INSERT INTO konto_plany_przyznane (user_id, produkt_id, przyznano_at, updated_at) VALUES (?, 'konto-premium', ?, ?)")
+      .run(przyznany.id, teraz, teraz);
+    for (const k of [swiezy, aktywny, przyznany]) {
+      await plikPrzestrzeni(s, k.id, "plik.pdf", przed(100));
+      analiza(s, k.id, przed(100));
+    }
+    const raport = await uruchomRetencje(s.env, { tryb: "wykonaj", teraz });
+    expect(raport.kroki.przestrzen_po_planie).toMatchObject({ kandydaci: 0, zmienione: 0 });
+    expect(wiersze(s.db, "SELECT 1 FROM konto_pliki")).toHaveLength(3);
+    expect(wiersze(s.db, "SELECT 1 FROM cases WHERE result IS NOT NULL")).toHaveLength(3);
+  });
+
+  it("zaległość: termin biegnie od końca karencji; konto bez planu płatnego (bezpłatne) nie traci zawartości", async () => {
+    const s = swiat();
+    const zalegly = await zalozKonto(s, "z@example.com");
+    plan(s, zalegly.id, "zalegly", przed(40));
+    const bezplatne = await zalozKonto(s, "f@example.com");
+    for (const k of [zalegly, bezplatne]) await plikPrzestrzeni(s, k.id, "plik.pdf", przed(100));
+    // Karencja 7 dni: koniec dostępu 33 dni temu, więc 30 dni już minęło.
+    const raport = await uruchomRetencje(s.env, { tryb: "wykonaj", teraz });
+    expect(raport.kroki.przestrzen_po_planie).toMatchObject({ kandydaci: 1, zmienione: 1 });
+    expect(wiersze(s.db, "SELECT 1 FROM konto_pliki WHERE user_id = ?", zalegly.id)).toHaveLength(0);
+    expect(wiersze(s.db, "SELECT 1 FROM konto_pliki WHERE user_id = ?", bezplatne.id)).toHaveLength(1);
+    // 25 dni po końcu karencji (plan opłacony do 32 dni temu) — jeszcze nie.
+    const s2 = swiat();
+    const k2 = await zalozKonto(s2);
+    plan(s2, k2.id, "zalegly", przed(32));
+    await plikPrzestrzeni(s2, k2.id, "plik.pdf", przed(100));
+    expect((await uruchomRetencje(s2.env, { tryb: "wykonaj", teraz })).kroki.przestrzen_po_planie.kandydaci).toBe(0);
   });
 });
 

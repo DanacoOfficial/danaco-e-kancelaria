@@ -2,7 +2,7 @@
 // Zgodność pilnuje test wersje.test.ts; zmiana dokumentu wymaga zmiany daty tutaj.
 export const WERSJE_DOKUMENTOW = {
   regulamin: "2026-10-23",
-  owu: "2026-10-09",
+  owu: "2026-10-23",
   rodo: "2026-10-08",
   odstapienie: "2026-10-08",
   prywatnosc: "2026-10-23",

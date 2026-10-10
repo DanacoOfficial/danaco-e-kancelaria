@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { DopisekNetto } from "@/components/ui/CenaNetto";
 import {
   ArrowLeft,
   ArrowRight,
@@ -737,6 +738,7 @@ export default function LexArenaPage() {
                         }}
                       >
                         {p.price}
+                        <DopisekNetto />
                       </div>
                       <p
                         className="text-xs"

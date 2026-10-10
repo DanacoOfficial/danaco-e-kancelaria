@@ -10,7 +10,7 @@ import { dozwoloneDodatki, kwotaZamowienia } from "../src/lib/oferta";
 import { uruchomRetencje } from "../src/lib/retencja";
 import { pakietBazowy } from "../src/routes/zamowienia";
 import { atrapaFetch, bazaD1, dodajSprawe, kontekst, SEKRET_WORKERA, srodowisko, type BazaTestowa, type Wywolanie } from "./atrapy";
-import { ciasteczko, post, rodzajePoczty, sesja, ustawCene, webhook, wiersz, wiersze, wywolaj, zamow, zdarzenie } from "./sprzedaz";
+import { brutto, ciasteczko, post, rodzajePoczty, sesja, ustawCene, webhook, wiersz, wiersze, wywolaj, zamow, zdarzenie } from "./sprzedaz";
 
 afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); });
 
@@ -369,7 +369,7 @@ describe("Płatności: próby, realizacja i zwroty", () => {
       if (awaria && sql.includes("INSERT INTO users")) { awaria = false; throw new Error("D1_ERROR: chwilowa awaria"); }
       return prepare(sql);
     };
-    const zdarz = sesja(tresc.zamowienieId as string, "lexarena-solo", { subscription: null, amount_total: 79_900, currency: "pln", payment_intent: "pi_l" });
+    const zdarz = sesja(tresc.zamowienieId as string, "lexarena-solo", { subscription: null, amount_total: brutto(79_900), currency: "pln", payment_intent: "pi_l" });
     vi.spyOn(console, "error").mockImplementation(() => {});
     expect((await webhook(zdarz, db)).status).toBe(500);
     expect(wiersze(db, "SELECT id FROM lexarena_dostepy")).toHaveLength(0);
@@ -416,16 +416,16 @@ describe("Płatności: próby, realizacja i zwroty", () => {
     atrapaFetch();
     const pierwsze = await zamow(db, "lexarena-solo", "lista@example.com");
     const drugie = await zamow(db, "lexarena-solo", "lista@example.com");
-    expect(pierwsze.tresc).toMatchObject({ kwotaGr: 47_900, rabat: "early-access" });
-    expect(drugie.tresc).toMatchObject({ kwotaGr: 79_900, rabat: null });
+    expect(pierwsze.tresc).toMatchObject({ kwotaGr: brutto(47_900), rabat: "early-access" });
+    expect(drugie.tresc).toMatchObject({ kwotaGr: brutto(79_900), rabat: null });
   });
 
   it("pełny zwrot analizy VIP rozlicza też zamówienie i anuluje zadanie obsługi (PŁ-07)", async () => {
     const db = bazaD1();
     atrapaFetch();
     const { tresc } = await zamow(db, "analiza-vip", "vip@example.com", { kategoria: "windykacja", opis: "Opis sprawy VIP na co najmniej czterdzieści znaków, z faktami." });
-    await webhook(sesja(tresc.zamowienieId as string, "analiza-vip", { subscription: null, amount_total: 100_000, currency: "pln", payment_intent: "pi_vip" }), db);
-    await webhook(zdarzenie("charge.refunded", { id: "ch_v", payment_intent: "pi_vip", amount: 100_000, amount_refunded: 100_000, refunded: true }), db);
+    await webhook(sesja(tresc.zamowienieId as string, "analiza-vip", { subscription: null, amount_total: brutto(100_000), currency: "pln", payment_intent: "pi_vip" }), db);
+    await webhook(zdarzenie("charge.refunded", { id: "ch_v", payment_intent: "pi_vip", amount: brutto(100_000), amount_refunded: brutto(100_000), refunded: true }), db);
     expect(wiersz(db, "SELECT status, platnosc, obsluga_status FROM zamowienia_produktow")).toEqual({ status: "zwrocone", platnosc: "zwrocona", obsluga_status: "anulowane" });
     expect(wiersz<{ platnosc: string }>(db, "SELECT platnosc FROM cases").platnosc).toBe("zwrocona");
   });

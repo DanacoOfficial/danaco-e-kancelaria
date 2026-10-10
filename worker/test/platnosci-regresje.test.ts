@@ -21,6 +21,45 @@ async function otworzKase(db: BazaTestowa, zamowienieId: string, token: string) 
     { headers: { "X-Worker-Secret": SEKRET_WORKERA } }, db);
 }
 
+describe("Kasa kreatora: cena netto z cennika + VAT 23% (decyzja z 10.10.2026)", () => {
+  const sesjaKreatora = (caseId: string, kwota: number, id: string) => zdarzenie("checkout.session.completed", {
+    id, payment_status: "paid", payment_intent: `pi_${id}`, amount_total: kwota, currency: "pln",
+    customer_email: "klient@example.com", metadata: { caseId, planId: "basic" },
+  });
+  const potwierdzenie = (wywolania: Array<{ adres: string; cialo: string }>) => wywolania
+    .filter((w) => w.adres.startsWith("https://api.resend.com/"))
+    .map((w) => JSON.parse(w.cialo) as { subject: string; html: string })
+    .find((m) => m.subject.startsWith("Potwierdzenie zamówienia"));
+
+  it("brutto 183,27 zł za pakiet 149 zł uruchamia analizę; e-mail podaje netto, VAT i brutto; lejek zapisuje netto", async () => {
+    const db = bazaD1();
+    const id = dodajSprawe(db, { status: "pending", plan: "basic" });
+    const wywolania = atrapaFetch();
+    await webhook(sesjaKreatora(id, 18_327, "cs_brutto"), db);
+    expect(wiersz(db, "SELECT platnosc FROM cases WHERE id = ?", id)).toEqual({ platnosc: "oplacona" });
+    const mail = potwierdzenie(wywolania)!;
+    expect(mail.html).toContain("Cena netto");
+    expect(mail.html).toContain("149,00 zł");
+    expect(mail.html).toContain("34,27 zł");
+    expect(mail.html).toContain("183,27 zł");
+    const lejek = wiersz<{ props: string }>(db, "SELECT props FROM funnel_events WHERE event = 'case_paid'");
+    expect(JSON.parse(lejek.props)).toMatchObject({ kwotaZl: 149 });
+  });
+
+  it("dawna kwota netto (sesja kasy sprzed zmiany) jest przyjmowana bez rozbicia VAT; inna kwota nie uruchamia analizy", async () => {
+    const db = bazaD1();
+    const stara = dodajSprawe(db, { status: "pending", plan: "basic" });
+    const zla = dodajSprawe(db, { status: "pending", plan: "basic" });
+    const wywolania = atrapaFetch();
+    await webhook(sesjaKreatora(stara, 14_900, "cs_netto"), db);
+    expect(wiersz(db, "SELECT platnosc FROM cases WHERE id = ?", stara)).toEqual({ platnosc: "oplacona" });
+    expect(potwierdzenie(wywolania)!.html).not.toContain("Cena netto");
+    await webhook(sesjaKreatora(zla, 18_300, "cs_zla"), db);
+    expect(wiersz(db, "SELECT platnosc, status FROM cases WHERE id = ?", zla)).toMatchObject({ status: "pending" });
+    expect(alerty(db)).toBe(1);
+  });
+});
+
 describe("Webhook: przejęcie zdarzenia Stripe", () => {
   it("ta sama dostawa dwa razy: skutki i alert raz, wpis zdarzenia z typem i sprawą", async () => {
     const db = bazaD1();

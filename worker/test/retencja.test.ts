@@ -312,6 +312,7 @@ describe("Retencja: pozostałe tabele", () => {
     expect(OKRESY_DNI).toMatchObject({
       trescSprawy: 30, odsylaczeLogowania: 30, dziennikPoczty: 90, porzuconyKoszyk: 30,
       zdarzeniaStatystyczne: 365, konsultacja: 30, kontoNiepotwierdzone: 30, wpisyNaduzyc: 30,
+      przestrzenPoPlanie: 30,
     });
     expect(OKRESY_DNI.dokumentacjaRozliczeniowa).toBeLessThanOrEqual(6 * 365);
   });

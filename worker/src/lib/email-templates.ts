@@ -4,6 +4,7 @@
  */
 
 import { OPIS_CZASU_ANALIZY } from "./czas-realizacji";
+import { bruttoZNetto, STAWKA_VAT_PROC } from "./produkty";
 
 export const BRAND_PRIMARY = "#2d6b48";
 const BRAND_GOLD = "#ae8a38";
@@ -271,6 +272,8 @@ export interface DanePotwierdzenia {
   sprawaId: string;
   plan: string;
   kwotaGr: number | null;
+  /** Cena netto z cennika; e-mail pokazuje netto, VAT i brutto, gdy kwotaGr jest jej kwotą brutto. */
+  kwotaNettoGr?: number | null;
   zgodyAt: number | null;
   wersjaDokumentow: string | null;
   linkWyniku: string;
@@ -280,7 +283,14 @@ export function templatePotwierdzenieZamowienia(
   email: string,
   d: DanePotwierdzenia,
 ): { subject: string; html: string } {
-  const kwota = d.kwotaGr != null ? `${(d.kwotaGr / 100).toFixed(2).replace(".", ",")} zł` : "—";
+  const zl = (gr: number) => `${(gr / 100).toFixed(2).replace(".", ",")} zł`;
+  const wiersz = (etykieta: string, wartosc: string) =>
+    `<tr><td style="padding:2px 12px 2px 0;color:${TEXT_MUTED};">${etykieta}</td><td>${esc(wartosc)}</td></tr>`;
+  // Rozbicie tylko wtedy, gdy zapłacona kwota jest ceną netto z cennika powiększoną o VAT.
+  const kwota = d.kwotaGr != null && d.kwotaNettoGr != null && bruttoZNetto(d.kwotaNettoGr) === d.kwotaGr
+    ? wiersz("Cena netto", zl(d.kwotaNettoGr)) + wiersz(`VAT ${STAWKA_VAT_PROC}%`, zl(d.kwotaGr - d.kwotaNettoGr))
+      + wiersz("Zapłacono (brutto)", zl(d.kwotaGr))
+    : wiersz("Kwota", d.kwotaGr != null ? zl(d.kwotaGr) : "—");
   const czas = d.zgodyAt
     ? new Date(d.zgodyAt).toLocaleString("pl-PL", { timeZone: "Europe/Warsaw" })
     : "—";
@@ -293,7 +303,7 @@ export function templatePotwierdzenieZamowienia(
 <table role="presentation" cellpadding="0" cellspacing="0" style="font-size:14px;margin:8px 0 16px;">
 <tr><td style="padding:2px 12px 2px 0;color:${TEXT_MUTED};">Numer sprawy</td><td>${esc(d.sprawaId)}</td></tr>
 <tr><td style="padding:2px 12px 2px 0;color:${TEXT_MUTED};">Pakiet</td><td>${esc(d.plan)}</td></tr>
-<tr><td style="padding:2px 12px 2px 0;color:${TEXT_MUTED};">Kwota</td><td>${esc(kwota)}</td></tr>
+${kwota}
 <tr><td style="padding:2px 12px 2px 0;color:${TEXT_MUTED};">Adres</td><td>${esc(email)}</td></tr>
 </table>
 <p><strong>Oświadczenia złożone w formularzu zamówienia</strong> (${esc(czas)}, wersja dokumentów: ${esc(d.wersjaDokumentow ?? "—")}):</p>

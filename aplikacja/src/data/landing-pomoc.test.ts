@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { POMOC_PORADNIKA, POMOC_TEMATU_MIEJSKIEGO, POMOC_WSPOLNE, STRONY_POMOCY, adresKreatoraPomocy, stronaPomocy } from "./landing-pomoc";
+import { CENA_PISMA, POMOC_PORADNIKA, POMOC_TEMATU_MIEJSKIEGO, POMOC_WSPOLNE, STRONY_POMOCY, adresKreatoraPomocy, stronaPomocy } from "./landing-pomoc";
 import { NAJTANSZY_PAKIET, NAJTANSZY_PAKIET_Z_PISMEM } from "./plans";
 import { PORADY } from "./porady";
 import { topics } from "./topics";
@@ -71,9 +71,11 @@ describe("strony /pomoc/<temat>", () => {
     expect(bezTerminu).toEqual(["alimenty", "rozwod", "umowa"]);
   });
 
-  it("ceny netto z cennika", () => {
-    expect(POMOC_WSPOLNE.cena).toBe(`Analiza od ${NAJTANSZY_PAKIET.price} zł netto`);
-    expect(POMOC_WSPOLNE.zakres).toContain(`od ${NAJTANSZY_PAKIET_Z_PISMEM.price} zł netto`);
+  it("ceny netto z cennika: sama kwota (dopisek „cena netto” daje strona), VAT i brutto przed zamówieniem", () => {
+    expect(POMOC_WSPOLNE.cena).toBe(`Analiza od ${NAJTANSZY_PAKIET.price} zł`);
+    expect(CENA_PISMA).toBe(NAJTANSZY_PAKIET_Z_PISMEM.price);
+    expect(POMOC_WSPOLNE.zakres).toContain("cenę netto, kwotę VAT i cenę brutto");
+    expect(JSON.stringify(POMOC_WSPOLNE)).not.toMatch(/\+ ?VAT|brutto \d/);
   });
 
   it("strony są w mapie witryny", async () => {

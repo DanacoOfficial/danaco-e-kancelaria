@@ -1,11 +1,15 @@
 import { describe, it, expect } from "vitest";
 import { BASE_PLANS, PREMIUM_PLAN, ADDONS, PRODUKTY_DOKUPIENIA, CECHA_PRIORYTETU } from "./plans";
-import { kwotaZamowienia as kwotaWitryny, nazwaZamowienia as nazwaWitryny } from "@/lib/pricing";
+import {
+  kwotaBruttoZamowienia, kwotaOplaconaZgodna as kwotaOplaconaWitryny, kwotaZamowienia as kwotaWitryny, nazwaZamowienia as nazwaWitryny,
+} from "@/lib/pricing";
 import {
   CENY_PAKIETOW, CENY_DODATKOW, DODATKI_PAKIETU, CENY_DOKUPIEN, PLANY_DOZWOLONE, DODATKI_DOZWOLONE,
   PAKIETY_PRIORYTETOWE, kwotaZamowienia as kwotaWorkera, dodatkiDoDokupienia, dozwoloneDodatki,
   dodatkiZMetadanych, produktDokupienia, planDozwolony, NAZWY_POZYCJI, nazwaZamowienia as nazwaWorkera,
+  kwotaOplaconaZgodna as kwotaOplaconaWorkera,
 } from "../../../worker/src/lib/oferta";
+import { bruttoZNetto as bruttoWorkera } from "../../../worker/src/lib/produkty";
 
 /** Katalog Workera (lib/oferta.ts) musi być tym samym cennikiem co witryna (data/plans.ts). */
 describe("zgodność cennika witryny i Workera", () => {
@@ -31,6 +35,22 @@ describe("zgodność cennika witryny i Workera", () => {
       const warianty: string[][] = [[], ...p.addonsAllowed.map((a) => [a]), p.addonsAllowed];
       for (const d of warianty) expect(kwotaWorkera(p.id, d)).toBe(kwotaWitryny(p.id, d));
     }
+  });
+
+  it("ta sama kwota brutto do zapłaty (cena netto + VAT 23%) w kasie witryny i w webhooku Workera", () => {
+    expect(kwotaBruttoZamowienia("basic")).toBe(18_327);
+    for (const p of pakiety) {
+      const warianty: string[][] = [[], ...p.addonsAllowed.map((a) => [a]), p.addonsAllowed];
+      for (const d of warianty) {
+        const netto = kwotaWitryny(p.id, d)!;
+        const brutto = kwotaBruttoZamowienia(p.id, d)!;
+        expect(brutto).toBe(bruttoWorkera(netto));
+        expect(kwotaOplaconaWorkera(brutto, kwotaWorkera(p.id, d))).toBe(true);
+        expect(kwotaOplaconaWitryny(brutto, p.id, d)).toBe(true);
+        expect(kwotaOplaconaWitryny(brutto + 1, p.id, d)).toBe(false);
+      }
+    }
+    for (const p of PRODUKTY_DOKUPIENIA) expect(kwotaBruttoZamowienia(p.id)).toBe(bruttoWorkera(p.price * 100));
   });
 
   it("ta sama nazwa zamówienia w kreatorze, kasie Stripe i e-mailu potwierdzenia", () => {

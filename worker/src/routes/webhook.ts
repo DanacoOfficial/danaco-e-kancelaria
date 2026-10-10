@@ -11,8 +11,9 @@ import { markRecovered } from "./abandonment";
 import { alertOperatora } from "../lib/alert-operatora";
 import {
   planDozwolony, produktDokupienia, dodatkiZMetadanych, dozwoloneDodatki,
-  kwotaDokupienia, kwotaZamowienia, nazwaZamowienia,
+  kwotaDokupienia, kwotaOplaconaZgodna, kwotaZamowienia, nazwaZamowienia,
 } from "../lib/oferta";
+import { bruttoZNetto } from "../lib/produkty";
 import { przyjmijKonsultacje, PAKIET_KONSULTACJI } from "./zamowienia";
 import {
   obsluzPlatnoscProduktu, obsluzSesjeProduktu, obsluzZdarzenieAbonamentu, platnoscNieudanaProduktu,
@@ -300,10 +301,11 @@ async function obsluzSesje(
     }
   }
   const dodatki = dozwoloneDodatki(planId, dodatkiZMetadanych(sesja.metadata?.addons));
-  const oczekiwanaKwota = produktDokupienia(planId)
+  const nettoGr = produktDokupienia(planId)
     ? kwotaDokupienia(planId)
     : kwotaZamowienia(planId, dodatki);
-  if (oczekiwanaKwota === null || sesja.amount_total !== oczekiwanaKwota
+  const oczekiwanaKwota = nettoGr === null ? null : bruttoZNetto(nettoGr);
+  if (!kwotaOplaconaZgodna(sesja.amount_total, nettoGr)
       || String(sesja.currency ?? "").toLowerCase() !== "pln") {
     await zapiszZdarzenie(env, "platnosc.kwota_niezgodna", {
       sprawa: caseId, sesja: sesja.id, plan: planId,
@@ -367,7 +369,7 @@ async function obsluzSesje(
   }
 
   await zapiszZdarzenieLejka(env, "case_paid", caseId, {
-    plan: planId, kwotaZl: sesja.amount_total != null ? sesja.amount_total / 100 : null,
+    plan: planId, kwotaZl: nettoGr !== null ? nettoGr / 100 : null,
   });
 
   const email = (sesja.customer_email || sesja.customer_details?.email || "").trim().toLowerCase();
@@ -417,14 +419,14 @@ async function obsluzSesje(
     env.ctx.waitUntil(przyjmijKonsultacje(env, caseId).catch((e) => bladDziennika(env, "konsultacja", e, { sprawa: caseId })));
   }
   env.ctx.waitUntil(wyslijPoZakupie(env, {
-    caseId, email, userId, isNewUser, newsletterOptIn, planId, dodatki, kwotaGr: sesja.amount_total ?? null, now,
+    caseId, email, userId, isNewUser, newsletterOptIn, planId, dodatki, kwotaGr: sesja.amount_total ?? null, kwotaNettoGr: nettoGr, now,
   }));
   return { odpowiedz: json({ ok: true }), sprawaId: caseId };
 }
 
 async function wyslijPoZakupie(env: Env, d: {
   caseId: string; email: string; userId: string | null; isNewUser: boolean;
-  newsletterOptIn: boolean; planId: string; dodatki: string[]; kwotaGr: number | null; now: number;
+  newsletterOptIn: boolean; planId: string; dodatki: string[]; kwotaGr: number | null; kwotaNettoGr: number | null; now: number;
 }): Promise<void> {
   if (!d.email) return;
   try {
@@ -437,6 +439,7 @@ async function wyslijPoZakupie(env: Env, d: {
       sprawaId: d.caseId,
       plan: nazwaZamowienia(d.planId, d.dodatki),
       kwotaGr: d.kwotaGr,
+      kwotaNettoGr: d.kwotaNettoGr,
       zgodyAt: sprawa?.zgody_at ?? null,
       wersjaDokumentow: sprawa?.zgody_wersja ?? null,
       linkWyniku,

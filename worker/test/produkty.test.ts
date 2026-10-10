@@ -1,11 +1,12 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import worker from "../src/index";
 import {
-  cenaProduktu, nowyKluczApi, okresAbonamentu, opisKwoty, platnoscZgodna, produkt, PRODUKTY, WZORZEC_KLUCZA_API,
+  bruttoZNetto, cenaProduktu, nettoProduktu, nettoZBrutto, nowyKluczApi, okresAbonamentu, opisKwoty, platnoscZgodna, produkt, PRODUKTY,
+  rozbicieCenyDoKasy, WZORZEC_KLUCZA_API,
 } from "../src/lib/produkty";
 import { atrapaFetch, bazaD1, kontekst, SEKRET_WORKERA, srodowisko, type BazaTestowa } from "./atrapy";
 import {
-  ciasteczko, post, rodzajePoczty, sesja, ustawCene, webhook, wiersz, wiersze, wywolaj, zamow, zdarzenie, ZGODY,
+  brutto, ciasteczko, post, rodzajePoczty, sesja, ustawCene, webhook, wiersz, wiersze, wywolaj, zamow, zdarzenie, ZGODY,
 } from "./sprzedaz";
 
 afterEach(() => vi.unstubAllGlobals());
@@ -13,14 +14,14 @@ afterEach(() => vi.unstubAllGlobals());
 // ─── Ceny i okresy (logika czysta) ──────────────────────────────────────
 
 describe("Katalog produktów: nazwy, zakresy i ceny ze strony", () => {
-  it("LexArena, VIP i pakiety B2B mają ceny ze strony, Pakiet rodzinny nie ma ceny w kodzie", () => {
-    expect(PRODUKTY["lexarena-solo"].cenaGr).toBe(79_900);
-    expect(PRODUKTY["lexarena-live"].cenaGr).toBe(149_900);
-    expect(PRODUKTY["lexarena-premium"].cenaGr).toBe(249_900);
-    expect(PRODUKTY["lexarena-solo"].cenaWczesnaGr).toBe(47_900);
-    expect(PRODUKTY["lexarena-live"].cenaWczesnaGr).toBe(89_900);
-    expect(PRODUKTY["lexarena-premium"].cenaWczesnaGr).toBe(149_900);
-    expect(PRODUKTY["analiza-vip"].cenaGr).toBe(100_000);
+  it("LexArena, VIP i pakiety B2B mają ceny ze strony (netto), kasa pobiera brutto; Pakiet rodzinny nie ma ceny w kodzie", () => {
+    expect(PRODUKTY["lexarena-solo"]).toMatchObject({ cenaNettoGr: 79_900, cenaGr: 98_277 });
+    expect(PRODUKTY["lexarena-live"]).toMatchObject({ cenaNettoGr: 149_900, cenaGr: 184_377 });
+    expect(PRODUKTY["lexarena-premium"]).toMatchObject({ cenaNettoGr: 249_900, cenaGr: 307_377 });
+    expect(PRODUKTY["lexarena-solo"]).toMatchObject({ cenaWczesnaNettoGr: 47_900, cenaWczesnaGr: 58_917 });
+    expect(PRODUKTY["lexarena-live"]).toMatchObject({ cenaWczesnaNettoGr: 89_900, cenaWczesnaGr: 110_577 });
+    expect(PRODUKTY["lexarena-premium"]).toMatchObject({ cenaWczesnaNettoGr: 149_900, cenaWczesnaGr: 184_377 });
+    expect(PRODUKTY["analiza-vip"]).toMatchObject({ cenaNettoGr: 100_000, cenaGr: 123_000 });
     expect(PRODUKTY["pakiet-rodzinny"].cenaGr).toBeNull();
     for (const id of ["b2b-starter", "b2b-professional", "b2b-enterprise"]) {
       expect(PRODUKTY[id].cenaNettoGr).toBeGreaterThan(0);
@@ -40,6 +41,18 @@ describe("Katalog produktów: nazwy, zakresy i ceny ze strony", () => {
     expect(produkt("lexarena-solo")?.nazwa).toBe("LexArena Solo");
     expect(produkt("toString")).toBeNull();
     expect(produkt(7)).toBeNull();
+  });
+
+  it("netto kwoty zamówienia: cena katalogu, early-access, cena z tabeli; dawna kwota netto nie dostaje rozbicia", () => {
+    const solo = PRODUKTY["lexarena-solo"];
+    expect(nettoProduktu(solo, 98_277)).toBe(79_900);
+    expect(nettoProduktu(solo, 58_917)).toBe(47_900);
+    expect(nettoProduktu(solo, 79_900)).toBeNull();
+    expect(nettoProduktu(PRODUKTY["pakiet-rodzinny"], bruttoZNetto(4_900))).toBe(4_900);
+    expect(nettoZBrutto(18_327)).toBe(14_900);
+    expect(rozbicieCenyDoKasy(solo, 98_277, "pln"))
+      .toBe("Cena netto 799 zł + VAT 23% 183,77 zł = 982,77 zł brutto");
+    expect(rozbicieCenyDoKasy(solo, 79_900, "pln")).toBeNull();
   });
 
   it("opisKwoty zapisuje kwoty jak strona (twarda spacja): 799 zł, 1 499 zł, 49 €, 12,50 zł", () => {
@@ -81,17 +94,19 @@ describe("cenaProduktu: cena obowiązująca dla produktu i adresu", () => {
     const starter = PRODUKTY["pakiet-rodzinny"];
     expect(await cenaProduktu(db as never, starter)).toBeNull();
     ustawCene(db, "pakiet-rodzinny", 4_900, "eur");
-    expect(await cenaProduktu(db as never, starter)).toEqual({ kwotaGr: 4_900, bazaGr: 4_900, waluta: "eur", rabat: null });
+    // Cena w tabeli jest ceną netto; do zapłaty brutto z VAT 23%.
+    expect(await cenaProduktu(db as never, starter)).toEqual({ kwotaGr: 6_027, bazaGr: 6_027, waluta: "eur", rabat: null });
   });
 
   it("LexArena: lista oczekujących daje cenę early-access raz, potem cenę pełną", async () => {
     const db = bazaD1();
     const solo = PRODUKTY["lexarena-solo"];
-    expect((await cenaProduktu(db as never, solo, "ola@example.com"))?.kwotaGr).toBe(79_900);
+    expect((await cenaProduktu(db as never, solo, "ola@example.com"))?.kwotaGr).toBe(brutto(79_900));
     db.surowa.prepare("INSERT INTO lexarena_lista (email, created_at) VALUES ('ola@example.com', ?)").run(Date.now());
-    expect(await cenaProduktu(db as never, solo, "OLA@example.com")).toEqual({ kwotaGr: 47_900, bazaGr: 79_900, waluta: "pln", rabat: "early-access" });
+    expect(await cenaProduktu(db as never, solo, "OLA@example.com"))
+      .toEqual({ kwotaGr: brutto(47_900), bazaGr: brutto(79_900), waluta: "pln", rabat: "early-access" });
     db.surowa.prepare("UPDATE lexarena_lista SET wykorzystano_at = ?").run(Date.now());
-    expect((await cenaProduktu(db as never, solo, "ola@example.com"))?.kwotaGr).toBe(79_900);
+    expect((await cenaProduktu(db as never, solo, "ola@example.com"))?.kwotaGr).toBe(brutto(79_900));
   });
 
   it("rabat early-access dotyczy tylko LexArena", async () => {
@@ -150,8 +165,8 @@ describe("POST /produkty/zamow", () => {
     const db = bazaD1();
     db.surowa.prepare("INSERT INTO lexarena_lista (email, created_at) VALUES ('ola@example.com', ?)").run(Date.now());
     const { tresc } = await zamow(db, "lexarena-live", "ola@example.com");
-    expect(tresc).toMatchObject({ kwotaGr: 89_900, rabat: "early-access", waluta: "pln" });
-    expect((await zamow(db, "lexarena-live", "inny@example.com")).tresc).toMatchObject({ kwotaGr: 149_900, rabat: null });
+    expect(tresc).toMatchObject({ kwotaGr: brutto(89_900), kwotaNettoGr: 89_900, rabat: "early-access", waluta: "pln" });
+    expect((await zamow(db, "lexarena-live", "inny@example.com")).tresc).toMatchObject({ kwotaGr: brutto(149_900), kwotaNettoGr: 149_900, rabat: null });
   });
 
   it("konto z aktywnym abonamentem nie kupuje drugiego: 409 ma_abonament", async () => {
@@ -173,7 +188,7 @@ describe("POST /produkty/zamow", () => {
     const opis = "Pozwany nie zapłacił należności z faktury, sąd wydał nakaz zapłaty, chcę wnieść sprzeciw.";
     const { odp, tresc } = await zamow(db, "analiza-vip", "a@example.com", { kategoria: "windykacja", opis });
     expect(odp.status).toBe(200);
-    expect(tresc).toMatchObject({ kwotaGr: 100_000, waluta: "pln" });
+    expect(tresc).toMatchObject({ kwotaGr: brutto(100_000), kwotaNettoGr: 100_000, waluta: "pln" });
     const sprawa = wiersz<Record<string, unknown>>(db, "SELECT * FROM cases WHERE id = ?", tresc.caseId);
     expect(sprawa).toMatchObject({ status: "pending", plan: "pakiet-sprawy", category: "windykacja", email: "a@example.com" });
     expect(JSON.parse(sprawa.answers as string)).toEqual({ opis });
@@ -191,7 +206,9 @@ describe("Dane sesji płatności i stan zamówienia", () => {
     expect((await wywolaj(`/internal/produkty/zamowienie/${tresc.zamowienieId}?token=zly`, { headers: { "X-Worker-Secret": SEKRET_WORKERA } }, db)).status).toBe(404);
     const odp = await wywolaj(sciezka, { headers: { "X-Worker-Secret": SEKRET_WORKERA } }, db);
     expect(odp.status).toBe(200);
-    expect(await odp.json()).toMatchObject({ ok: true, produktId: "lexarena-solo", kwotaGr: 79_900, waluta: "pln", okres: null });
+    const dane = await odp.json() as { opis: string };
+    expect(dane).toMatchObject({ ok: true, produktId: "lexarena-solo", kwotaGr: brutto(79_900), waluta: "pln", okres: null });
+    expect(dane.opis).toContain("Cena netto 799 zł + VAT 23% 183,77 zł = 982,77 zł brutto");
   });
 
   it("abonament dostaje okres month, opłacone zamówienie nie wraca do płatności", async () => {
@@ -199,7 +216,7 @@ describe("Dane sesji płatności i stan zamówienia", () => {
     ustawCene(db, "pakiet-rodzinny", 2_900, "pln");
     const { tresc } = await zamow(db, "pakiet-rodzinny");
     const sciezka = `/internal/produkty/zamowienie/${tresc.zamowienieId}?token=${tresc.token}`;
-    expect(await (await wywolaj(sciezka, { headers: { "X-Worker-Secret": SEKRET_WORKERA } }, db)).json()).toMatchObject({ okres: "month", kwotaGr: 2_900 });
+    expect(await (await wywolaj(sciezka, { headers: { "X-Worker-Secret": SEKRET_WORKERA } }, db)).json()).toMatchObject({ okres: "month", kwotaGr: brutto(2_900) });
     db.surowa.prepare("UPDATE zamowienia_produktow SET status = 'oplacone'").run();
     expect((await wywolaj(sciezka, { headers: { "X-Worker-Secret": SEKRET_WORKERA } }, db)).status).toBe(409);
   });
@@ -208,7 +225,7 @@ describe("Dane sesji płatności i stan zamówienia", () => {
     const db = bazaD1();
     const { tresc } = await zamow(db, "analiza-vip", "a@example.com", { kategoria: "windykacja", opis: "x".repeat(60) });
     atrapaFetch();
-    await webhook(sesja(tresc.zamowienieId as string, "analiza-vip", { subscription: null, amount_total: 100_000, currency: "pln" }), db);
+    await webhook(sesja(tresc.zamowienieId as string, "analiza-vip", { subscription: null, amount_total: brutto(100_000), currency: "pln" }), db);
     const stan = await (await wywolaj(`/produkty/zamowienie/${tresc.zamowienieId}?token=${tresc.token}`, {}, db)).json() as { status: string; vip: { caseId: string; caseToken: string; terminDo: number } };
     expect(stan.status).toBe("oplacone");
     expect(stan.vip).toMatchObject({ caseId: tresc.caseId, caseToken: tresc.caseToken });
@@ -254,7 +271,7 @@ describe("Webhook Stripe: opłacone zamówienie abonamentu", () => {
   it("potwierdzenie dla klienta zawiera zakres ze strony i oświadczenia z art. 38 pkt 13; obsługa dostaje powiadomienie", async () => {
     const { db, id } = await przygotuj("pakiet-rodzinny", 19_900);
     const wywolania = atrapaFetch();
-    await webhook(sesja(id, "pakiet-rodzinny", { amount_total: 19_900 }), db);
+    await webhook(sesja(id, "pakiet-rodzinny", { amount_total: brutto(19_900) }), db);
     const maile = wywolania.filter((w) => w.adres.startsWith("https://api.resend.com/")).map((w) => JSON.parse(w.cialo) as { to: string[]; subject: string; html: string });
     const klient = maile.find((m) => m.to[0] === "kancelaria@example.com" && m.subject.startsWith("Potwierdzenie zamówienia"))!;
     expect(klient.html).toContain("Nieograniczona liczba spraw w miesiącu");
@@ -302,7 +319,7 @@ describe("Webhook Stripe: opłacone zamówienie abonamentu", () => {
     expect(wiersz<{ n: number }>(db, "SELECT COUNT(*) AS n FROM abonamenty").n).toBe(0);
     expect(wiersz(db, "SELECT status, platnosc FROM zamowienia_produktow WHERE id = ?", id)).toMatchObject({ status: "oczekuje", platnosc: "oczekuje" });
     await webhook(zdarzenie("checkout.session.async_payment_succeeded", {
-      id: `cs_test_${id.slice(0, 8)}`, payment_status: "paid", customer: "cus_1", subscription: "sub_1", amount_total: 4_900, currency: "eur",
+      id: `cs_test_${id.slice(0, 8)}`, payment_status: "paid", customer: "cus_1", subscription: "sub_1", amount_total: brutto(4_900), currency: "eur",
       metadata: { zamowienieId: id, produktId: "pakiet-rodzinny" },
     }), db);
     expect(wiersz<{ status: string }>(db, "SELECT status FROM abonamenty").status).toBe("aktywny");
@@ -327,7 +344,7 @@ describe("Webhook Stripe: LexArena i analiza VIP", () => {
     const { tresc } = await zamow(db, "lexarena-solo", "ola@example.com");
     atrapaFetch();
     const przed = Date.now();
-    await webhook(sesja(tresc.zamowienieId as string, "lexarena-solo", { subscription: null, amount_total: 47_900, currency: "pln", payment_intent: "pi_1" }), db);
+    await webhook(sesja(tresc.zamowienieId as string, "lexarena-solo", { subscription: null, amount_total: brutto(47_900), currency: "pln", payment_intent: "pi_1" }), db);
     const d = wiersz<{ sesji_limit: number; rund_limit: number; dostep_do: number }>(db, "SELECT * FROM lexarena_dostepy");
     expect(d).toMatchObject({ sesji_limit: 1, rund_limit: 20 });
     expect(d.dostep_do).toBeGreaterThanOrEqual(przed + 90 * 24 * 3600_000);
@@ -342,7 +359,7 @@ describe("Webhook Stripe: LexArena i analiza VIP", () => {
     const { tresc } = await zamow(db, "lexarena-live", "ola@example.com");
     const wywolania = atrapaFetch();
     const przed = Date.now();
-    await webhook(sesja(tresc.zamowienieId as string, "lexarena-live", { subscription: null, amount_total: 149_900, currency: "pln" }), db);
+    await webhook(sesja(tresc.zamowienieId as string, "lexarena-live", { subscription: null, amount_total: brutto(149_900), currency: "pln" }), db);
     const z = wiersz<{ obsluga_status: string; obsluga_termin_do: number }>(db, "SELECT obsluga_status, obsluga_termin_do FROM zamowienia_produktow");
     expect(z.obsluga_status).toBe("nowe");
     expect(z.obsluga_termin_do).toBeGreaterThanOrEqual(przed + 48 * 3600_000);
@@ -356,7 +373,7 @@ describe("Webhook Stripe: LexArena i analiza VIP", () => {
     const { tresc } = await zamow(db, "analiza-vip", "a@example.com", { kategoria: "windykacja", opis });
     const wywolania = atrapaFetch();
     const przed = Date.now();
-    await webhook(sesja(tresc.zamowienieId as string, "analiza-vip", { subscription: null, amount_total: 100_000, currency: "pln", payment_intent: "pi_vip" }), db);
+    await webhook(sesja(tresc.zamowienieId as string, "analiza-vip", { subscription: null, amount_total: brutto(100_000), currency: "pln", payment_intent: "pi_vip" }), db);
     expect(wiersz(db, "SELECT status, platnosc, plan FROM cases WHERE id = ?", tresc.caseId)).toMatchObject({ status: "analyzing", platnosc: "oplacona", plan: "pakiet-sprawy" });
     const zlecenia = wywolania.filter((w) => w.adres === "https://most.test/silnik/zlec");
     expect(zlecenia).toHaveLength(1);
@@ -371,7 +388,7 @@ describe("Webhook Stripe: LexArena i analiza VIP", () => {
     const db = bazaD1();
     const { tresc } = await zamow(db, "analiza-vip", "a@example.com", { kategoria: "windykacja", opis: "x".repeat(60) });
     atrapaFetch();
-    await webhook(sesja(tresc.zamowienieId as string, "analiza-vip", { subscription: null, amount_total: 100_000, currency: "pln" }), db);
+    await webhook(sesja(tresc.zamowienieId as string, "analiza-vip", { subscription: null, amount_total: brutto(100_000), currency: "pln" }), db);
     const termin = (h: number) => db.surowa.prepare("UPDATE zamowienia_produktow SET obsluga_termin_do = ?, obsluga_przypomniano = NULL").run(Date.now() + h * 3600_000);
     const cron = async () => {
       const ctx = kontekst();
@@ -507,7 +524,7 @@ describe("Webhook Stripe: faktury i subskrypcje abonamentu", () => {
     ustawCene(db, "pakiet-rodzinny", 9_900, "pln");
     const { tresc } = await zamow(db, "pakiet-rodzinny", "rodzina@example.com");
     atrapaFetch();
-    await webhook(sesja(tresc.zamowienieId as string, "pakiet-rodzinny", { amount_total: 9_900, currency: "pln", customer: "cus_r", subscription: "sub_r" }), db);
+    await webhook(sesja(tresc.zamowienieId as string, "pakiet-rodzinny", { amount_total: brutto(9_900), currency: "pln", customer: "cus_r", subscription: "sub_r" }), db);
     db.surowa.prepare("DELETE FROM poczta_dziennik").run();
     // Konto Stripe jest wspólne z innymi serwisami: zwrot cudzej płatności tego samego klienta.
     const odp = await webhook(zdarzenie("charge.refunded", {
@@ -556,8 +573,8 @@ describe("Webhook Stripe: faktury i subskrypcje abonamentu", () => {
     const db = bazaD1();
     const { tresc } = await zamow(db, "lexarena-solo", "ola@example.com");
     atrapaFetch();
-    await webhook(sesja(tresc.zamowienieId as string, "lexarena-solo", { subscription: null, amount_total: 79_900, currency: "pln", payment_intent: "pi_l" }), db);
-    const odp = await webhook(zdarzenie("charge.refunded", { id: "ch_l", payment_intent: "pi_l", amount: 79_900, amount_refunded: 79_900, refunded: true }), db);
+    await webhook(sesja(tresc.zamowienieId as string, "lexarena-solo", { subscription: null, amount_total: brutto(79_900), currency: "pln", payment_intent: "pi_l" }), db);
+    const odp = await webhook(zdarzenie("charge.refunded", { id: "ch_l", payment_intent: "pi_l", amount: brutto(79_900), amount_refunded: brutto(79_900), refunded: true }), db);
     expect((await odp.json() as Record<string, unknown>).anulujSubskrypcje).toBeUndefined();
     expect(wiersz(db, "SELECT status, platnosc FROM zamowienia_produktow")).toMatchObject({ status: "zwrocone", platnosc: "zwrocona" });
     expect(wiersz<{ dostep_do: number }>(db, "SELECT dostep_do FROM lexarena_dostepy").dostep_do).toBeLessThanOrEqual(Date.now());
@@ -567,10 +584,10 @@ describe("Webhook Stripe: faktury i subskrypcje abonamentu", () => {
     const db = bazaD1();
     const { tresc } = await zamow(db, "lexarena-solo", "ola@example.com");
     atrapaFetch();
-    await webhook(sesja(tresc.zamowienieId as string, "lexarena-solo", { subscription: null, amount_total: 79_900, currency: "pln", payment_intent: "pi_lc" }), db);
+    await webhook(sesja(tresc.zamowienieId as string, "lexarena-solo", { subscription: null, amount_total: brutto(79_900), currency: "pln", payment_intent: "pi_lc" }), db);
     const przed = wiersz<{ dostep_do: number }>(db, "SELECT dostep_do FROM lexarena_dostepy").dostep_do;
     db.surowa.prepare("DELETE FROM poczta_dziennik").run();
-    await webhook(zdarzenie("charge.refunded", { id: "ch_lc", payment_intent: "pi_lc", amount: 79_900, amount_refunded: 10_000, refunded: false }), db);
+    await webhook(zdarzenie("charge.refunded", { id: "ch_lc", payment_intent: "pi_lc", amount: brutto(79_900), amount_refunded: 10_000, refunded: false }), db);
     expect(wiersz<{ dostep_do: number }>(db, "SELECT dostep_do FROM lexarena_dostepy").dostep_do).toBe(przed);
     expect(wiersz(db, "SELECT status, platnosc FROM zamowienia_produktow")).toMatchObject({ status: "oplacone", platnosc: "zwrocona_czesciowo" });
     expect(rodzajePoczty(db)).toEqual(["alert-operatora"]);
@@ -580,9 +597,9 @@ describe("Webhook Stripe: faktury i subskrypcje abonamentu", () => {
     const db = bazaD1();
     const { tresc } = await zamow(db, "lexarena-solo", "ola@example.com");
     atrapaFetch();
-    await webhook(sesja(tresc.zamowienieId as string, "lexarena-solo", { subscription: null, amount_total: 79_900, currency: "pln", payment_intent: "pi_s" }), db);
+    await webhook(sesja(tresc.zamowienieId as string, "lexarena-solo", { subscription: null, amount_total: brutto(79_900), currency: "pln", payment_intent: "pi_s" }), db);
     db.surowa.prepare("DELETE FROM poczta_dziennik").run();
-    await webhook(zdarzenie("charge.dispute.created", { id: "dp_1", payment_intent: "pi_s", reason: "fraudulent", amount: 79_900 }), db);
+    await webhook(zdarzenie("charge.dispute.created", { id: "dp_1", payment_intent: "pi_s", reason: "fraudulent", amount: brutto(79_900) }), db);
     expect(wiersz<{ platnosc: string }>(db, "SELECT platnosc FROM zamowienia_produktow").platnosc).toBe("spor");
     expect(rodzajePoczty(db)).toEqual(["alert-operatora"]);
   });
@@ -596,7 +613,7 @@ describe("Abonament: stan, analizy w ramach limitu, klucze API, rezygnacja", () 
     ustawCene(db, produktId, grosze, "eur");
     const { tresc } = await zamow(db, produktId, "kancelaria@example.com", { firma: "Kancelaria Test" });
     atrapaFetch();
-    await webhook(sesja(tresc.zamowienieId as string, produktId, { amount_total: grosze, ...nadpisz }), db);
+    await webhook(sesja(tresc.zamowienieId as string, produktId, { amount_total: brutto(grosze), ...nadpisz }), db);
     const { cookie } = await ciasteczko(db, "kancelaria@example.com");
     return { db, cookie, zamowienieId: tresc.zamowienieId as string };
   }
@@ -618,7 +635,7 @@ describe("Abonament: stan, analizy w ramach limitu, klucze API, rezygnacja", () 
     const db = bazaD1();
     const { tresc } = await zamow(db, "lexarena-solo", "ola@example.com");
     atrapaFetch();
-    await webhook(sesja(tresc.zamowienieId as string, "lexarena-solo", { subscription: null, amount_total: 79_900, currency: "pln" }), db);
+    await webhook(sesja(tresc.zamowienieId as string, "lexarena-solo", { subscription: null, amount_total: brutto(79_900), currency: "pln" }), db);
     const { cookie } = await ciasteczko(db, "ola@example.com");
     expect(await (await wywolaj("/abonament", zCookie(cookie), db)).json()).toEqual({ abonament: null, b2b: null });
   });
@@ -750,7 +767,7 @@ describe("Obsługa: wykaz i zmiana stanu zamówień", () => {
     const db = bazaD1();
     const { tresc } = await zamow(db, "lexarena-live", "ola@example.com");
     atrapaFetch();
-    await webhook(sesja(tresc.zamowienieId as string, "lexarena-live", { subscription: null, amount_total: 149_900, currency: "pln" }), db);
+    await webhook(sesja(tresc.zamowienieId as string, "lexarena-live", { subscription: null, amount_total: brutto(149_900), currency: "pln" }), db);
     const sekret = { "X-Worker-Secret": SEKRET_WORKERA };
     expect((await wywolaj("/internal/produkty", {}, db)).status).toBe(401);
     const wykaz = await (await wywolaj("/internal/produkty?obsluga=nowe", { headers: sekret }, db)).json() as { zamowienia: Array<{ id: string; produkt_id: string }> };

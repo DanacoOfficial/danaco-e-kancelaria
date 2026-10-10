@@ -26,6 +26,8 @@ import { opisMetodPlatnosci } from "@/data/metody-platnosci";
 import { detectCase, DEADLINES, DOCUMENT_CHECKLISTS } from "@/utils/caseDetector";
 import { adresKreatoraZKoszyka } from "@/components/case/koszyk-do-kreatora";
 import { ROZSZERZENIA_PLIKOW_ZGLOSZENIA } from "@/components/form/pliki-zgloszenia";
+import CenaNetto from "@/components/ui/CenaNetto";
+import { kwotaZGroszami, rozbicieVat, STAWKA_VAT_PROC } from "@/lib/vat";
 
 // ── Typy ─────────────────────────────────────────────────────────────
 interface Message {
@@ -473,7 +475,7 @@ export default function ChatWidget() {
 
   const send = () => { const t = input.trim(); if (t) sendMessage(t); };
 
-  const addonsCost = selectedAddons.reduce((s, a) => s + a.price, 0);
+  const vat = rozbicieVat(totalZl * 100);
 
   const openPanel = () => { setIsOpen(true); setHasNotification(false); setShowPeek(false); };
   // Po zamknięciu fokus wraca na przycisk, który otwiera panel (WCAG 2.4.3).
@@ -663,9 +665,7 @@ export default function ChatWidget() {
                             </p>
                           </div>
                         </div>
-                        <span className={styles.planPrice} data-gold={String(isGold)}>
-                          {p.price} zł
-                        </span>
+                        <CenaNetto kwota={`${p.price} zł`} className={styles.planPrice} zlota={isGold} />
                       </button>
                     );
                   })}
@@ -751,28 +751,31 @@ export default function ChatWidget() {
               <div>
                 <div className={styles.priceRow}>
                   <span className={styles.priceLabel}>{plan.name}</span>
-                  <span>{plan.price} zł</span>
+                  <span>{plan.price} zł netto</span>
                 </div>
                 {selectedAddons.map(a => (
                   <div key={a.id} className={styles.priceRow}>
                     <span className={styles.priceLabel}>{a.name}</span>
-                    <span>+{a.price} zł</span>
+                    <span>+{a.price} zł netto</span>
                   </div>
                 ))}
                 {overageCost > 0 && (
                   <div className={`${styles.priceRow} ${styles.priceOverage}`}>
                     <span>Nadwyżka dokumentów</span>
-                    <span>+{overageCost} zł</span>
+                    <span>+{overageCost} zł netto</span>
                   </div>
                 )}
+                <div className={styles.priceRow}>
+                  <span className={styles.priceLabel}>Razem netto</span>
+                  <span>{kwotaZGroszami(vat.nettoGr)}</span>
+                </div>
+                <div className={styles.priceRow}>
+                  <span className={styles.priceLabel}>VAT {STAWKA_VAT_PROC}%</span>
+                  <span>{kwotaZGroszami(vat.vatGr)}</span>
+                </div>
                 <div className={styles.totalRow}>
-                  <span className={styles.totalLabel}>Razem</span>
-                  <span className={styles.totalAmount}>
-                    {totalZl} zł
-                    {addonsCost > 0 && (
-                      <span className={styles.totalBreakdown}>({plan.price} + {addonsCost} opcje)</span>
-                    )}
-                  </span>
+                  <span className={styles.totalLabel}>Do zapłaty (brutto)</span>
+                  <span className={styles.totalAmount}>{kwotaZGroszami(vat.bruttoGr)}</span>
                 </div>
               </div>
 

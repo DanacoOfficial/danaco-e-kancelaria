@@ -1,11 +1,11 @@
 import { categories } from "@/data/categories";
 
-/** Adres Workera widziany z przeglądarki (zamówienia, oferta, dostęp po zakupie). */
+/** Adres Workera widziany z przeglądarki. */
 export const WORKER_URL = process.env.NEXT_PUBLIC_WORKER_URL || "https://api.e-kancelaria.app";
 
 export type GrupaProduktu = "b2b" | "rodzinny" | "lexarena" | "vip" | "konto" | "kredyty";
 
-/** Produkty z automatyczną ścieżką zakupu; identyfikatory jak w Workerze (worker/src/lib/produkty.ts). */
+/** Produkty z automatyczną ścieżką zakupu (identyfikatory Workera). */
 export const GRUPY_PRODUKTOW: Readonly<Record<string, GrupaProduktu>> = {
   "b2b-starter": "b2b",
   "b2b-professional": "b2b",
@@ -33,7 +33,7 @@ export const KATEGORIE_ZAMOWIEN = categories
   .filter((k) => (KATEGORIE_WORKERA as readonly string[]).includes(k.id))
   .map((k) => ({ id: k.id, etykieta: k.label }));
 
-/** LexArena nie obsługuje spraw karnych (FAQ strony), więc lista rodzajów sprawy ich nie zawiera. */
+/** LexArena bez spraw karnych (FAQ strony). */
 export const KATEGORIE_LEXARENY = KATEGORIE_ZAMOWIEN.filter((k) => k.id !== "podejrzany");
 
 export interface OfertaProduktu {
@@ -44,7 +44,7 @@ export interface OfertaProduktu {
   kwotaGr: number | null;
   waluta: "pln" | "eur";
   cenaWczesnaGr: number | null;
-  /** Plany konta i kredyty: cena netto za cały okres płatności (kwotaGr jest wtedy ceną brutto). */
+  /** Cena netto za okres płatności; kwotaGr jest ceną brutto. */
   cenaNettoGr?: number | null;
   /** Abonament: okres płatności w miesiącach (1 albo 12). */
   okresMiesiecy?: number | null;
@@ -57,10 +57,7 @@ export function okresPlatnosci(okresMiesiecy: number | null | undefined): "miesi
   return okresMiesiecy === 12 ? "rok" : "miesiąc";
 }
 
-/**
- * Cena planu konta albo kredytów jak na stronie: wyłącznie netto (za okres przy abonamencie).
- * Kwotę brutto z VAT pokazuje dopiero kasa Stripe.
- */
+/** Cena netto jak na stronie (za okres przy abonamencie). */
 export function opisCenyNetto(nettoGr: number, waluta: "pln" | "eur", okresMiesiecy: number | null | undefined): string {
   const kwota = `${formatKwoty(nettoGr, waluta)} netto`;
   return okresMiesiecy ? `${kwota} / ${okresPlatnosci(okresMiesiecy)}` : kwota;
@@ -77,7 +74,7 @@ export function formatKwoty(kwotaGr: number, waluta: "pln" | "eur"): string {
 
 let oferta: Promise<Record<string, OfertaProduktu>> | null = null;
 
-/** Oferta z Workera (dostępność i ceny); wynik jest pamiętany do końca życia strony. */
+/** Oferta z Workera, pamiętana do końca życia strony. */
 export function pobierzOferte(): Promise<Record<string, OfertaProduktu>> {
   if (!oferta) {
     oferta = fetch(`${WORKER_URL}/oferta/produkty`, { credentials: "omit" })

@@ -22,7 +22,10 @@ export interface StanKonta {
       okresMiesiecy: number;
     } | null;
   };
-  przestrzen: { zajeteB: number; limitB: number; plikow: number; przekroczona: boolean };
+  przestrzen: {
+    zajeteB: number; limitB: number; plikow: number; przekroczona: boolean;
+    koniecPlanuAt?: number | null; usuwanaPo?: number | null;
+  };
   lexAi: {
     limitTygodniowy: number;
     wykorzystaneWTygodniu: number;
@@ -60,7 +63,7 @@ export function planBlokujacyZakup(stan: Pick<StanKonta, "plan">): NonNullable<S
   return ab && !ab.dostep && STATUSY_BLOKUJACE_ZAKUP.includes(ab.status) ? ab : null;
 }
 
-/** Cena eksportu danych konta z serwera w groszach netto (Regulamin § 8d ust. 11; Worker: lib/produkty.ts). */
+/** Cena eksportu danych konta w groszach netto (Regulamin § 8d ust. 11). */
 export const CENA_EKSPORTU_NETTO_GR = 49_900;
 
 /** Typy plików, które można dołączyć do zlecenia analizy (jak w kreatorze). */
@@ -92,7 +95,7 @@ export function procentPrzestrzeni(zajeteB: number, limitB: number): number {
   return Math.min(100, Math.round((zajeteB / limitB) * 100));
 }
 
-/** Stan konta z przeglądarki (ciasteczko sesji idzie do Workera). null = brak sesji albo błąd. */
+/** Stan konta z przeglądarki; null = brak sesji albo błąd. */
 export async function pobierzStanKonta(): Promise<StanKonta | null> {
   const res = await fetch(`${WORKER_URL_KONTA}/konto/stan`, { credentials: "include", cache: "no-store" });
   if (!res.ok) return null;

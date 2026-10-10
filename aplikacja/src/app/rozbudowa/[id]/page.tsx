@@ -10,6 +10,9 @@ import { ADDONS, PRODUKTY_DOKUPIENIA } from "@/data/plans";
 import ZgodyZamowienia from "@/components/form/ZgodyZamowienia";
 import { MAKS_PLIKOW, ROZSZERZENIA_PLIKOW_ZGLOSZENIA, wybierzPlikiZgloszenia } from "@/components/form/pliki-zgloszenia";
 import { ZGODY_POCZATKOWE, zgodyKompletne, zgodyDoZapisu, type ZgodyFormularza } from "@/lib/zgody";
+import { bruttoZNetto, kwotaZGroszami } from "@/lib/vat";
+import CenaNetto from "@/components/ui/CenaNetto";
+import RozbicieVat from "@/components/ui/RozbicieVat";
 
 const WORKER_URL = process.env.NEXT_PUBLIC_WORKER_URL || "https://api.e-kancelaria.app";
 const ROZBUDOWA = "rozbudowa-analizy";
@@ -37,7 +40,7 @@ export default function RozbudowaPage() {
   );
 }
 
-/** Rozbudowa analizy (149 zł) i rozszerzenia Lex Boost dokupowane z linku w mailu z wynikiem. */
+/** Rozbudowa analizy (149 zł netto) i rozszerzenia Lex Boost dokupowane z linku w mailu z wynikiem. */
 function Rozbudowa() {
   const params = useParams<{ id: string }>();
   const token = useSearchParams()?.get("token") ?? "";
@@ -68,6 +71,7 @@ function Rozbudowa() {
   }, [sprawa, token]);
 
   const produkt = PRODUKTY_DOKUPIENIA.find((p) => p.id === wybor);
+  const wybranaKwota = oferta?.produkty.find((p) => p.id === wybor)?.kwota ?? (produkt ? produkt.price * 100 : null);
   const dodatek = ADDONS.find((a) => a.id === wybor);
   const wymagaOpisu = wybor === ROZBUDOWA;
 
@@ -131,7 +135,8 @@ function Rozbudowa() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          email: nowa.email, category: nowa.kategoria, amount: nowa.kwota, planId: wybor,
+          // Worker podaje cenę netto z cennika; kasa przyjmuje kwotę brutto pokazaną w podsumowaniu.
+          email: nowa.email, category: nowa.kategoria, amount: nowa.kwota ? bruttoZNetto(nowa.kwota) : undefined, planId: wybor,
           caseId: nowa.caseId, accessToken: nowa.accessToken,
         }),
       });
@@ -171,7 +176,7 @@ function Rozbudowa() {
                         <span className="text-sm font-semibold">{opisProduktu?.name}</span>
                         {d && <span className="block text-xs text-[var(--color-text-muted)]">{d.tagline}</span>}
                       </span>
-                      <span className="text-sm font-bold">{(p.kwota ?? 0) / 100} zł</span>
+                      <CenaNetto kwota={`${(p.kwota ?? 0) / 100} zł`} className="text-sm font-bold" />
                     </label>
                   );
                 })}
@@ -230,11 +235,18 @@ function Rozbudowa() {
                 )}
               </div>
 
+              {wybranaKwota !== null && (
+                <div className="rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-bg-surface-2)] p-4">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-[var(--color-text-muted)] mb-2">Podsumowanie zamówienia</p>
+                  <RozbicieVat nettoGr={wybranaKwota} />
+                </div>
+              )}
+
               <ZgodyZamowienia zgody={zgody} disabled={wysylanie || !!utworzoneRozszerzenie} onZmiana={(k, v) => setZgody((p) => ({ ...p, [k]: v }))} />
 
               <button type="button" onClick={zamow} disabled={wysylanie || !zgodyKompletne(zgody)}
                 className="w-full px-6 py-3 rounded-[var(--radius-button)] bg-[var(--color-brand-primary)] text-white font-semibold disabled:opacity-60">
-                {wysylanie ? <><Loader2 size={16} className="inline animate-spin" aria-hidden="true" /><span className="sr-only">Przekierowuję do płatności…</span></> : `Zapłać ${produkt?.price ?? ""} zł`}
+                {wysylanie ? <><Loader2 size={16} className="inline animate-spin" aria-hidden="true" /><span className="sr-only">Przekierowuję do płatności…</span></> : wybranaKwota !== null ? `Zapłać ${kwotaZGroszami(bruttoZNetto(wybranaKwota))}` : "Zapłać"}
               </button>
             </div>
           )}

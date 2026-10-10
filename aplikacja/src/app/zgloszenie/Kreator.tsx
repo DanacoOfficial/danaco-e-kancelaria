@@ -17,6 +17,8 @@ import FreePreview from "@/components/form/FreePreview";
 import DanePisma from "@/components/form/DanePisma";
 import { trackFunnel } from "@/lib/analytics";
 import { zapamietajKoszyk } from "@/lib/google-ads";
+import { bruttoZNetto, kwotaZGroszami } from "@/lib/vat";
+import RozbicieVat from "@/components/ui/RozbicieVat";
 import { kategoriaZAdresu, podtypZAdresu } from "@/lib/kategoria-zgloszenia";
 import { METODY_PLATNOSCI_PASEK } from "@/data/metody-platnosci";
 import { KROTKO_CZAS_ANALIZY, POCZATEK_LICZENIA } from "@/data/czas-realizacji";
@@ -543,7 +545,8 @@ function ZgloszeniePage({ konto, children }: { konto?: KontoKreatora; children?:
           body: JSON.stringify({
             email,
             category: categoryId,
-            amount: cart.totalAmount,
+            // Kwota brutto z podsumowania; kasa sprawdza ją z cennikiem netto powiększonym o VAT.
+            amount: bruttoZNetto(cart.totalAmount),
             planId: cart.planId,
             addons: cart.addons,
             caseId: id,
@@ -759,9 +762,11 @@ function ZgloszeniePage({ konto, children }: { konto?: KontoKreatora; children?:
                   <div className="mb-6 p-4 rounded-xl bg-[var(--color-bg-surface-2)] border border-[var(--color-border-subtle)]">
                     <p className="text-xs text-[var(--color-text-muted)] mb-2 font-semibold uppercase tracking-wide">Twoje zamówienie</p>
                     <p className="text-sm font-medium">{nazwaZamowienia(cart.planId, cart.addons)}</p>
-                    <p className="text-2xl font-bold text-[var(--color-brand-primary)] mt-2">
-                      {isDemoPlan ? "0 zł — darmowe demo" : `${cart.totalZl} zł`}
-                    </p>
+                    {isDemoPlan ? (
+                      <p className="text-2xl font-bold text-[var(--color-brand-primary)] mt-2">0 zł — darmowe demo</p>
+                    ) : (
+                      <RozbicieVat nettoGr={cart.totalAmount} className="mt-2" />
+                    )}
                   </div>
 
                   {/* Trust badges nad CTA */}
@@ -814,7 +819,7 @@ function ZgloszeniePage({ konto, children }: { konto?: KontoKreatora; children?:
                       ? <><Loader2 size={18} className="animate-spin" /> {isDemoPlan ? "Wysyłam link..." : "Przekierowuję..."}</>
                       : isDemoPlan
                         ? "Wyślij link potwierdzający"
-                        : `Zapłać ${cart.totalZl} zł i otrzymaj analizę`}
+                        : `Zapłać ${kwotaZGroszami(bruttoZNetto(cart.totalAmount))} i otrzymaj analizę`}
                   </button>
                   <p className="text-[11px] text-[var(--color-text-muted)] mt-3 text-center">
                     Masz pytanie? Napisz na{" "}

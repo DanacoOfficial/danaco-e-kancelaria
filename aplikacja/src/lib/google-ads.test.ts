@@ -6,6 +6,7 @@ import {
   przekazStanZamowienia,
   zapamietajKoszyk,
   ID_GOOGLE_ADS,
+  ID_GA4_SAMODZIELNY,
   ID_GOOGLE_ADS_DOMYSLNY,
   odczytajKoszyk,
   przekazStanSprawy,
@@ -38,7 +39,8 @@ const CELE = { ga4: GA4, ads: "AW-1", etykiety: { zgloszenie: undefined, koszyk:
 const WSZYSTKIE = { analityczna: true, reklamowa: true };
 const ANALITYCZNA = { analityczna: true, reklamowa: false };
 
-const doGa4 = () => gtag.mock.calls.filter((c) => c[2]?.send_to === GA4);
+// GA4 połączone z Ads przy zgodzie „all”, samodzielny strumień przy samej zgodzie analitycznej.
+const doGa4 = () => gtag.mock.calls.filter((c) => c[2]?.send_to === GA4 || c[2]?.send_to === ID_GA4_SAMODZIELNY);
 const doAds = () => gtag.mock.calls.filter((c) => String(c[2]?.send_to ?? "").startsWith(ID_GOOGLE_ADS));
 
 describe("identyfikator konta", () => {
@@ -65,6 +67,12 @@ describe("wywolaniaKonwersji", () => {
 
   it("sama zgoda analityczna: tylko GA4, bez Google Ads", () => {
     expect(wywolaniaKonwersji("zakup", { wartosc: 149 }, ANALITYCZNA, CELE).map((x) => x.kanal)).toEqual(["ga4"]);
+  });
+
+  it("samodzielny strumień GA4 tylko bez zgody reklamowej (tag Ads nie działa)", () => {
+    const cele = { ...CELE, ga4Samodzielny: "G-SAMODZIELNY1" };
+    expect(wywolaniaKonwersji("zakup", { wartosc: 149 }, ANALITYCZNA, cele)[0].wywolanie[2].send_to).toBe("G-SAMODZIELNY1");
+    expect(wywolaniaKonwersji("zakup", { wartosc: 149 }, WSZYSTKIE, cele)[0].wywolanie[2].send_to).toBe(GA4);
   });
 
   it("bez identyfikatora GA4 zgoda analityczna nie wysyła nic", () => {

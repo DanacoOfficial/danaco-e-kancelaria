@@ -7,7 +7,7 @@ import {
 } from "@/lib/consent-mode";
 import { utrwalZrodlo, zapamietajWejscie } from "@/lib/zrodlo-ruchu";
 import { ZDARZENIE_ZGODY } from "@/lib/zgoda-cookies";
-import { TAG_TYLKO_PO_ZGODZIE, adresZParametramiKlikniecia, parametryKlikniecia } from "@/lib/google-ads";
+import { ID_GA4_SAMODZIELNY, TAG_TYLKO_PO_ZGODZIE, adresZParametramiKlikniecia, parametryKlikniecia } from "@/lib/google-ads";
 
 // Tag Google (Ads i GA4) z Consent Mode v2. Skrypt zgód (domyślna odmowa czterech zgód) jest zawsze; jeden gtag.js
 // ładuje się po pierwszej zgodzie, która włącza którykolwiek identyfikator (planTaguGoogle).
@@ -49,7 +49,7 @@ function subskrybuj(powiadom: () => void): () => void {
 
 export default function TagGoogle({ id, ga4 }: TagGoogleProps) {
   const zgoda = useSyncExternalStore(subskrybuj, zgodaZCiasteczka, () => "");
-  const plan = planTaguGoogle(zgoda, id, ga4, TAG_TYLKO_PO_ZGODZIE);
+  const plan = planTaguGoogle(zgoda, id, ga4, TAG_TYLKO_PO_ZGODZIE, ID_GA4_SAMODZIELNY);
   useEffect(() => {
     if (zgodaAnalityczna(zgoda)) utrwalZrodlo(pamiecSesji());
   }, [zgoda]);

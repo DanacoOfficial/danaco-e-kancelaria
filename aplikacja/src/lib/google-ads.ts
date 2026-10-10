@@ -1,4 +1,4 @@
-import { wartoscZgody, zgodaAnalityczna, zgodaReklamowa } from "@/lib/consent-mode";
+import { celGa4, wartoscZgody, zgodaAnalityczna, zgodaReklamowa } from "@/lib/consent-mode";
 
 // Konto Google Ads witryny (publiczny identyfikator tagu, widoczny w źródle strony). Zmienna środowiskowa
 // ma pierwszeństwo, ale jej brak po przeprowadzce na danaco-server nie może już wyłączyć tagu.
@@ -7,6 +7,10 @@ export const ID_GOOGLE_ADS = (process.env.NEXT_PUBLIC_GOOGLE_ADS_ID || ID_GOOGLE
 
 // Tryb podstawowy (domyślny): gtag.js i pomiar ładują się dopiero po „Akceptuję wszystkie”, zgodnie z polityką prywatności
 // (narzędzia reklamowe tylko za zgodą). Zaawansowany: tag od pierwszej wizyty, bez cookies do czasu zgody, ale z pingami do Google.
+// Samodzielny strumień GA4 (G-EDD0F5RSYN jest połączony z tagiem Ads i bez niego nie zbiera): pomiar przy samej zgodzie analitycznej.
+export const ID_GA4_SAMODZIELNY_DOMYSLNY = "G-J1RQP5VRQX";
+export const ID_GA4_SAMODZIELNY = (process.env.NEXT_PUBLIC_GA4_SAMODZIELNY_ID || ID_GA4_SAMODZIELNY_DOMYSLNY).trim();
+
 export const TAG_TYLKO_PO_ZGODZIE = (process.env.NEXT_PUBLIC_GOOGLE_ADS_TRYB || "podstawowy") !== "zaawansowany";
 
 export type RodzajKonwersji = "zgloszenie" | "koszyk" | "zakup" | "wynik";
@@ -50,6 +54,7 @@ export interface ZgodyPomiaru {
 
 export interface CeleKonwersji {
   ga4: string;
+  ga4Samodzielny?: string;
   ads: string;
   etykiety: Record<RodzajKonwersji, string | undefined>;
 }
@@ -57,7 +62,7 @@ export interface CeleKonwersji {
 const WZOR_GA4 = /^G-[A-Z0-9]+$/;
 
 function celeDomyslne(): CeleKonwersji {
-  return { ga4: (process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID ?? "").trim(), ads: ID_GOOGLE_ADS, etykiety: ETYKIETY };
+  return { ga4: (process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID ?? "").trim(), ga4Samodzielny: ID_GA4_SAMODZIELNY, ads: ID_GOOGLE_ADS, etykiety: ETYKIETY };
 }
 
 // Zdarzenia e-commerce GA4 idą przy zgodzie analitycznej, konwersje Google Ads wyłącznie przy reklamowej (SALES-04).
@@ -78,8 +83,9 @@ export function wywolaniaKonwersji(
   }
   const nazwa = NAZWY_ZDARZEN[rodzaj];
   const wynik: { kanal: KanalPomiaru; wywolanie: Wywolanie }[] = [];
-  if (zgody.analityczna && WZOR_GA4.test(cele.ga4)) {
-    wynik.push({ kanal: "ga4", wywolanie: ["event", nazwa, { ...parametry, send_to: cele.ga4 }] });
+  const ga4 = celGa4(zgody.reklamowa || !TAG_TYLKO_PO_ZGODZIE, cele.ga4, cele.ga4Samodzielny);
+  if (zgody.analityczna && WZOR_GA4.test(ga4)) {
+    wynik.push({ kanal: "ga4", wywolanie: ["event", nazwa, { ...parametry, send_to: ga4 }] });
   }
   if (zgody.reklamowa && cele.ads) {
     wynik.push({ kanal: "ads", wywolanie: ["event", nazwa, { ...parametry, send_to: cele.ads }] });

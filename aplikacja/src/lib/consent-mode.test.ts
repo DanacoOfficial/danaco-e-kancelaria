@@ -111,6 +111,14 @@ describe("planTaguGoogle", () => {
     expect(planTaguGoogle("analytics", "", GA4, true)).toEqual({ zrodlo: GA4, konfiguracje: [GA4] });
   });
 
+  it("zgoda analityczna bez Ads: samodzielny strumień GA4 jako źródło gtag.js i jedyny config", () => {
+    const SAM = "G-J1RQP5VRQX";
+    expect(planTaguGoogle("analytics", ADS, GA4, true, SAM)).toEqual({ zrodlo: SAM, konfiguracje: [SAM] });
+    expect(planTaguGoogle("all", ADS, GA4, true, SAM)).toEqual({ zrodlo: ADS, konfiguracje: [ADS, GA4] });
+    expect(planTaguGoogle("analytics", ADS, GA4, false, SAM)).toEqual({ zrodlo: ADS, konfiguracje: [ADS, GA4] });
+    expect(planTaguGoogle("analytics", ADS, GA4, true, "G-x');")).toEqual({ zrodlo: ADS, konfiguracje: [GA4] });
+  });
+
   it("bez identyfikatora GA4 zachowanie tagu Ads bez zmian", () => {
     expect(planTaguGoogle("analytics", ADS, undefined, true)).toEqual({ zrodlo: null, konfiguracje: [] });
     expect(planTaguGoogle("all", ADS, "", true)).toEqual({ zrodlo: ADS, konfiguracje: [ADS] });

@@ -38,21 +38,33 @@ export interface PlanTaguGoogle {
 }
 
 // Jeden gtag.js: Ads po zgodzie „all” (albo od razu w trybie zaawansowanym), GA4 wyłącznie po zgodzie analitycznej.
+// GA4 połączone z tagiem Ads (idGa4) działa tylko razem z config Ads; bez Ads idzie samodzielny strumień idGa4Samodzielny.
 export function planTaguGoogle(
   zgoda: string | null | undefined,
   idAds: string | undefined,
   idGa4: string | undefined,
   tylkoPoZgodzie: boolean,
+  idGa4Samodzielny?: string,
 ): PlanTaguGoogle {
   const ads = idAds?.trim() ?? "";
-  const ga4 = idGa4?.trim() ?? "";
+  const zAds = WZOR_ID_ADS.test(ads) && (zgodaReklamowa(zgoda) || !tylkoPoZgodzie);
+  const ga4 = celGa4(zAds, idGa4, idGa4Samodzielny);
   const konfiguracje: string[] = [];
-  if (WZOR_ID_ADS.test(ads) && (zgodaReklamowa(zgoda) || !tylkoPoZgodzie)) konfiguracje.push(ads);
-  if (WZOR_ID_GA4.test(ga4) && zgodaAnalityczna(zgoda)) konfiguracje.push(ga4);
+  if (zAds) konfiguracje.push(ads);
+  if (ga4 && zgodaAnalityczna(zgoda)) konfiguracje.push(ga4);
   if (konfiguracje.length === 0) return { zrodlo: null, konfiguracje };
-  // Stały adres niezależnie od kolejności zgód, inaczej ładuje się druga kopia gtag.js. Źródłem jest tag Google Ads:
-  // GA4 jest jego celem (połączone tagi), a gtag/js?id=G-… zwraca 404 i wtedy nie działa żaden pomiar (10.10.2026).
-  return { zrodlo: WZOR_ID_ADS.test(ads) ? ads : ga4, konfiguracje };
+  // Stały adres niezależnie od kolejności zgód, inaczej ładuje się druga kopia gtag.js. GA4 połączone z Ads jest celem
+  // tagu Ads: gtag/js?id=G-EDD0F5RSYN zwraca 404, a bez config Ads ten cel nic nie wysyła (10.10.2026).
+  const samodzielny = !zAds && ga4 !== "" && ga4 === idGa4Samodzielny?.trim();
+  return { zrodlo: WZOR_ID_ADS.test(ads) && !samodzielny ? ads : konfiguracje[0], konfiguracje };
+}
+
+// Identyfikator GA4 dla zdarzeń i config: połączony z Ads, gdy tag Ads działa, inaczej samodzielny (o ile podany).
+export function celGa4(zAds: boolean, idGa4: string | undefined, idGa4Samodzielny?: string): string {
+  const polaczony = idGa4?.trim() ?? "";
+  const samodzielny = idGa4Samodzielny?.trim() ?? "";
+  const wybrany = !zAds && WZOR_ID_GA4.test(samodzielny) ? samodzielny : polaczony;
+  return WZOR_ID_GA4.test(wybrany) ? wybrany : "";
 }
 
 // GA4 bez sygnałów Google i personalizacji reklam.

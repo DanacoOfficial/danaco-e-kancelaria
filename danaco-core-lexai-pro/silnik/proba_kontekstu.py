@@ -13,6 +13,8 @@ Użycie:
 
 Kod wyjścia 0 — żaden agent nie ma obcej treści i każdy ma własny prompt; 1 — przeciek; 2 — błąd próby.
 Bez poświadczeń: CLI dostaje napis `atrapa-nie-sekret`, a sieć tylko 127.0.0.1.
+Wiersz polecenia każdego agenta pochodzi z jego miejsca Code CLI (`danaco-code-cli polecenie e-kancelaria/<agent>`), więc miejsca muszą być
+złożone, a próbę uruchamia konto z dostępem do katalogu miejsca (root albo `ekancelaria-silnik`); inne polecenie ustawia `SILNIK_CODE_CLI`.
 """
 from __future__ import annotations
 
@@ -123,7 +125,7 @@ def bieg(S, agent: str, srodowisko_atrapy: dict, limit_s: int):
             k["env"] = z_atrapa(k.get("env"))
         return prawdziwy_popen(polecenie, *a, **k)
 
-    # PATH usługi (claude → claude-uslugi), nie PATH sesji uruchamiającej próbę.
+    # PATH usługi, nie PATH sesji uruchamiającej próbę.
     with mock.patch.object(S.subprocess, "run", run), mock.patch.object(S.subprocess, "Popen", popen), \
             mock.patch.dict(os.environ, {"PATH": "/usr/local/bin:/usr/bin:/bin"}):
         if agent == "czat":

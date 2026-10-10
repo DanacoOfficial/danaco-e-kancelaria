@@ -1,14 +1,17 @@
 # agenci — zestawy agentów AI silnika e-kancelaria.app
 
 ## Cel
-Każdy agent AI platformy, którego obsługuje silnik 8792, ma tu własny, kompletny zestaw: prompt systemowy
-(zastępuje fabryczny prompt Claude Code przełącznikiem `--system-prompt-file`) i ustawienia CLI
-(`--settings`). Bieg agenta ładuje wyłącznie swój zestaw; piaskownica `bwrap` montuje tylko katalog tego
-zestawu, zasłania zarządzaną konfigurację serwera (`/etc/claude-code`), a konfiguracja CLI biegu jest ulotna.
-Podmiana treści agenta to zmiana jednego pliku w jego katalogu.
+Każdy agent AI platformy, którego obsługuje silnik 8792, ma tu własny zestaw: prompt systemowy
+(zastępuje fabryczny prompt Claude Code przełącznikiem `--system-prompt-file`). Model, wysiłek, narzędzia, tryb
+uprawnień, ustawienia CLI (`--settings`) i zmienne środowiska agenta pochodzą z jego miejsca Code CLI
+`e-kancelaria/<agent>` w `danaco-config` (`danaco-code-cli polecenie`). Bieg agenta ładuje wyłącznie swój zestaw
+i swoje miejsce; piaskownica `bwrap` montuje tylko katalog tego zestawu i katalog miejsca (tylko do odczytu), zasłania
+zarządzaną konfigurację serwera (`/etc/claude-code`), a konfiguracja CLI biegu jest ulotna.
+Treść promptów przejdzie do sekcji `tresc/` miejsc (`tresc.zrodlo: repozytorium`), gdy właściciel ją tam wpisze;
+do tego czasu pliki z tego katalogu pozostają źródłem instrukcji.
 
 ## Kto korzysta
-- `silnik/serwer.py` (`ZESTAWY_AGENTOW`, `argumenty_zestawu`, `polecenie_w_piaskownicy`).
+- `silnik/serwer.py` (`ZESTAWY_AGENTOW`, `miejsce_agenta`, `argumenty_agenta`, `polecenie_w_piaskownicy`).
 - Właściciel: redakcja promptów i tożsamości agentów (pliki `prompt-systemowy.md`, `dopisek*.md`).
 - `silnik/proba_kontekstu.py` i `silnik/test_izolacja_agentow.py`: kontrola, że kontekst agenta nie zawiera treści spoza zestawu.
 
@@ -28,7 +31,6 @@ Pliki każdego zestawu:
 | Plik | Rola |
 |---|---|
 | `prompt-systemowy.md` | prompt systemowy agenta (tożsamość i zasady) |
-| `ustawienia.json` | ustawienia Claude Code biegu (`--settings`): wyłączenie skilli wbudowanych, pamięci, instrukcji git, atrybucji, konektorów claude.ai; język odpowiedzi |
 | `dopisek.md`, `dopisek-pismo.md` | tylko `analiza/`: dopisek systemowy (`--append-system-prompt`) bez pisma i z pismem |
 | `README.md` | opis zestawu |
 

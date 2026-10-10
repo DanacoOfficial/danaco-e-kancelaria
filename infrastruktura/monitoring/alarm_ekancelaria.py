@@ -39,6 +39,11 @@ ODSTEP_BIEGU_S = 900
 ODSTEP_BIEGU_PO_BLEDZIE_S = 300
 ASYSTENT_SILNIKA = "http://127.0.0.1:8792/asystent"
 ENV_ANALIZ_CLI = "/danaco-server/danaco-config/secrets/e-kancelaria-app/ekancelaria-silnik.env"
+# Wiersz polecenia kontroli kont (program, model, ustawienia, zmienne) pochodzi z miejsca Code CLI w danaco-config.
+CODE_CLI = "/usr/local/sbin/danaco-code-cli"
+MIEJSCE_KONTROLI_KONT = "e-kancelaria/kontrola-kont"
+PYTANIE_KONTROLNE = "Odpowiedz jednym słowem: ok"
+ZAPAS_JEDNOSTKI_S = 30
 STAN_SILNIKA = "http://127.0.0.1:8792/stan"
 STAN_GENERATORA = "http://127.0.0.1:3500/stan"
 # Generator PDF liczy tylko własne błędy składu (500); już jeden oznacza dokument, którego klient nie dostał.
@@ -255,6 +260,24 @@ def profile_kont_cli():
     return []
 
 
+def polecenie_kontroli_kont():
+    """Program, argumenty (bez wiodącego -p), zmienne i limit czasu miejsca kontroli kont z `danaco-code-cli polecenie`."""
+    wynik = subprocess.run([CODE_CLI, "polecenie", MIEJSCE_KONTROLI_KONT], capture_output=True, text=True, timeout=30)
+    if wynik.returncode != 0:
+        wiersze = [w.strip() for w in wynik.stderr.splitlines() if w.strip()]
+        raise RuntimeError((wiersze[-1] if wiersze else f"kod {wynik.returncode}")[:200])
+    dane = json.loads(wynik.stdout)
+    argumenty = [a for a in dane["argumenty"]]
+    if argumenty[:1] == ["-p"]:
+        argumenty = argumenty[1:]
+    zmienne = {k: v for k, v in dane["zmienne"].items() if not v.startswith("<")}
+    limit = next((int(w.split("=", 1)[1]) - ZAPAS_JEDNOSTKI_S for w in dane["jednostka"]
+                  if w.startswith("RuntimeMaxSec=") and w.split("=", 1)[1].isdigit()), None)
+    if not os.path.isabs(dane["program"]) or not limit:
+        raise RuntimeError("polecenie miejsca bez bezwzględnej ścieżki programu albo bez limitu czasu")
+    return dane["program"], argumenty, zmienne, limit
+
+
 def kontrola_kont_cli(sprawy):
     znacznik = os.path.join(STAN, "konta-cli")
     if os.path.exists(znacznik) and time.time() - os.path.getmtime(znacznik) < ODSTEP_KONT_S:
@@ -266,26 +289,32 @@ def kontrola_kont_cli(sprawy):
             pass
         return
     zle = []
-    for profil in profile_kont_cli():
-        token = os.path.join(profil, "oauth-token")
-        if not os.path.isfile(token):
-            zle.append(f"{os.path.basename(profil)}: brak pliku oauth-token")
-            continue
-        srodowisko = {"PATH": "/usr/local/bin:/usr/bin:/bin", "HOME": os.path.dirname(profil),
-                      "CLAUDE_CONFIG_DIR": profil}
-        try:
-            # Token czyta powłoka konta silnika z pliku: w argumentach runuser był widoczny w /proc/<pid>/cmdline.
-            proces = subprocess.run(
-                ["runuser", "-u", "ekancelaria-silnik", "--", "env", "-i",
-                 *[f"{k}={v}" for k, v in srodowisko.items()],
-                 "sh", "-c", 'CLAUDE_CODE_OAUTH_TOKEN="$(cat "$1")" exec claude -p "Odpowiedz jednym słowem: ok" '
-                 '--model claude-haiku-5-5', "sh", token],
-                capture_output=True, text=True, timeout=120, cwd="/var/lib/ekancelaria-silnik")
-            if proces.returncode != 0:
-                zle.append(f"{os.path.basename(profil)}: {(proces.stdout + proces.stderr).strip()[:160]}")
-        except subprocess.TimeoutExpired:
-            zle.append(f"{os.path.basename(profil)}: brak odpowiedzi w 120 s")
-    tresc = ("Konta Claude Code silnika analiz nie działają — " + "; ".join(zle) + ".") if zle else ""
+    try:
+        program, argumenty, zmienne, limit_s = polecenie_kontroli_kont()
+    except (RuntimeError, OSError, ValueError, KeyError, subprocess.SubprocessError) as blad:
+        zle = None
+        tresc = f"Kontrola kont Claude Code nie ruszyła: konfiguracja Code CLI miejsca {MIEJSCE_KONTROLI_KONT} jest niedostępna ({blad})."
+    if zle is not None:
+        for profil in profile_kont_cli():
+            token = os.path.join(profil, "oauth-token")
+            if not os.path.isfile(token):
+                zle.append(f"{os.path.basename(profil)}: brak pliku oauth-token")
+                continue
+            srodowisko = {**zmienne, "PATH": "/usr/local/bin:/usr/bin:/bin", "HOME": os.path.dirname(profil),
+                          "CLAUDE_CONFIG_DIR": profil}
+            try:
+                # Token czyta powłoka konta silnika z pliku: w argumentach runuser był widoczny w /proc/<pid>/cmdline.
+                proces = subprocess.run(
+                    ["runuser", "-u", "ekancelaria-silnik", "--", "env", "-i",
+                     *[f"{k}={v}" for k, v in srodowisko.items()],
+                     "sh", "-c", 'CLAUDE_CODE_OAUTH_TOKEN="$(cat "$1")"; export CLAUDE_CODE_OAUTH_TOKEN; shift; exec "$@"',
+                     "sh", token, program, "-p", PYTANIE_KONTROLNE, *argumenty],
+                    capture_output=True, text=True, timeout=limit_s, cwd="/var/lib/ekancelaria-silnik")
+                if proces.returncode != 0:
+                    zle.append(f"{os.path.basename(profil)}: {(proces.stdout + proces.stderr).strip()[:160]}")
+            except subprocess.TimeoutExpired:
+                zle.append(f"{os.path.basename(profil)}: brak odpowiedzi w {limit_s} s")
+        tresc = ("Konta Claude Code silnika analiz nie działają — " + "; ".join(zle) + ".") if zle else ""
     with open(znacznik, "w", encoding="utf-8") as f:
         f.write(tresc + "\n" if tresc else "")
     if tresc:

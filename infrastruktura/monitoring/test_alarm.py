@@ -246,6 +246,13 @@ class TestProby(unittest.TestCase):
 
 
 
+POLECENIE_MIEJSCA = mock.Mock(returncode=0, stderr="", stdout=json.dumps({
+    "miejsce": "e-kancelaria/kontrola-kont", "program": "/magazyn/bin/claude-produkcja",
+    "argumenty": ["-p", "--output-format", "json", "--model", "claude-haiku-5-5", "--tools", ""],
+    "zmienne": {"DISABLE_AUTOUPDATER": "1", "CLAUDE_CONFIG_DIR": "<katalog konfiguracji miejsca>"},
+    "jednostka": ["User=ekancelaria-silnik", "RuntimeMaxSec=120"]}))
+
+
 class TestKontKli(unittest.TestCase):
     def test_token_konta_nie_trafia_do_argumentow_procesu(self):
         """Argumenty runuser są widoczne w /proc/<pid>/cmdline dla każdego konta serwera: token tylko z pliku."""
@@ -259,13 +266,48 @@ class TestKontKli(unittest.TestCase):
                 f.write(f"SILNIK_PROFILE={profil}\n")
             sprawy = []
             with mock.patch.object(A, "STAN", katalog), mock.patch.object(A, "ENV_ANALIZ_CLI", env), \
-                 mock.patch.object(A.subprocess, "run", return_value=mock.Mock(returncode=0, stdout="ok", stderr="")) as run:
+                 mock.patch.object(A.subprocess, "run", side_effect=[POLECENIE_MIEJSCA, mock.Mock(returncode=0, stdout="ok", stderr="")]) as run:
                 A.kontrola_kont_cli(sprawy)
             argv = run.call_args[0][0]
             self.assertFalse(any("TAJNY" in str(a) for a in argv))
             self.assertIn(os.path.join(profil, "oauth-token"), argv)
             self.assertNotIn("env", run.call_args[1])
             self.assertEqual(sprawy, [])
+
+    def uruchom(self, polecenie, kontrola=None):
+        with tempfile.TemporaryDirectory() as katalog:
+            profil = os.path.join(katalog, "profil-core")
+            os.makedirs(profil)
+            with open(os.path.join(profil, "oauth-token"), "w", encoding="utf-8") as f:
+                f.write("sk-ant-oat-TAJNY\n")
+            env = os.path.join(katalog, "silnik.env")
+            with open(env, "w", encoding="utf-8") as f:
+                f.write(f"SILNIK_PROFILE={profil}\n")
+            sprawy = []
+            odpowiedzi = [polecenie] + ([kontrola] if kontrola is not None else [])
+            with mock.patch.object(A, "STAN", katalog), mock.patch.object(A, "ENV_ANALIZ_CLI", env), \
+                 mock.patch.object(A.subprocess, "run", side_effect=odpowiedzi) as run:
+                A.kontrola_kont_cli(sprawy)
+        return sprawy, run, profil
+
+    def test_polecenie_kontroli_pochodzi_z_miejsca_code_cli(self):
+        sprawy, run, profil = self.uruchom(POLECENIE_MIEJSCA, mock.Mock(returncode=0, stdout="ok", stderr=""))
+        self.assertEqual(run.call_args_list[0][0][0], [A.CODE_CLI, "polecenie", "e-kancelaria/kontrola-kont"])
+        argv = run.call_args_list[1][0][0]
+        program = "/magazyn/bin/claude-produkcja"
+        self.assertEqual(argv[argv.index(program):][:3], [program, "-p", A.PYTANIE_KONTROLNE])
+        self.assertIn("--model", argv)
+        self.assertEqual(argv[argv.index("--model") + 1], "claude-haiku-5-5")
+        self.assertIn("DISABLE_AUTOUPDATER=1", argv)
+        self.assertIn(f"CLAUDE_CONFIG_DIR={profil}", argv)
+        self.assertFalse([a for a in argv if "<katalog" in a])
+        self.assertEqual(run.call_args_list[1][1]["timeout"], 90)
+
+    def test_niedostepne_miejsce_zglasza_sprawe_zamiast_kontroli(self):
+        sprawy, run, _ = self.uruchom(mock.Mock(returncode=1, stdout="", stderr="danaco-code-cli: brak konfiguracji złożonej\n"))
+        self.assertEqual(run.call_count, 1)
+        self.assertEqual(len(sprawy), 1)
+        self.assertIn("brak konfiguracji złożonej", sprawy[0][1])
 
 
 class TestBieguSilnika(unittest.TestCase):

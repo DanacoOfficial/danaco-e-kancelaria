@@ -12,7 +12,6 @@ Prompt systemowy i ustawienia CLI kroku oceny sesji symulatora rozprawy LexArena
 |---|---|---|---|
 | `README.md` | ten plik | admin | tak |
 | `prompt-systemowy.md` | prompt systemowy (dawniej `silnik/prompt-lexarena-ocena.md`, treść bez zmian) | właściciel | tak |
-| `ustawienia.json` | ustawienia Claude Code biegu (`--settings`) | admin | tak |
 
 ## Sprzątanie
 Nic do sprzątania.

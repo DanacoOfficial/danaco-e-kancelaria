@@ -16,7 +16,6 @@ trafia do żadnego innego.
 | `prompt-systemowy.md` | prompt systemowy (dawniej `silnik/prompt-lexai-pro.md`, treść bez zmian; identyczny z `CLAUDE.md` repozytorium) | właściciel | tak |
 | `dopisek.md` | dopisek systemowy pakietów bez pisma (dawniej `silnik/prompt-systemowy.md`, treść bez zmian) | właściciel | tak |
 | `dopisek-pismo.md` | dopisek systemowy pakietów z pismem (dawniej `silnik/prompt-systemowy-pismo.md`, treść bez zmian) | właściciel | tak |
-| `ustawienia.json` | ustawienia Claude Code biegu (`--settings`) | admin | tak |
 
 ## Sprzątanie
 Nic do sprzątania.

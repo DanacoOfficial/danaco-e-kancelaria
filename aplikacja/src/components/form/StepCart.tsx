@@ -5,6 +5,8 @@ import { Check, Zap, Sparkles, User, ChevronDown, ChevronUp } from "lucide-react
 import { BASE_PLANS, PREMIUM_PLAN, ADDONS, OVERAGE } from "@/data/plans";
 import { trackFunnel } from "@/lib/analytics";
 import { normalizujDodatki, przelaczDodatek } from "@/lib/pricing";
+import CenaNetto from "@/components/ui/CenaNetto";
+import RozbicieVat from "@/components/ui/RozbicieVat";
 
 // ── Mapowanie iconId na komponenty ikon ───────────────────────────────────
 const ADDON_ICON_MAP = {
@@ -17,7 +19,9 @@ const ADDON_ICON_MAP = {
 export interface CartState {
   planId: string;
   addons: string[];
-  totalAmount: number; // w groszach
+  /** Netto w groszach; kasa pobiera brutto (lib/vat.ts). */
+  totalAmount: number;
+  /** Netto w złotych. */
   totalZl: number;
 }
 
@@ -154,9 +158,7 @@ export default function StepCart({
                     </p>
                   </div>
                 </div>
-                <span className={`text-base font-bold shrink-0 ${isGold ? "text-[var(--color-brand-gold-ink)]" : ""}`}>
-                  {p.price} zł
-                </span>
+                <CenaNetto kwota={`${p.price} zł`} className={`text-base font-bold shrink-0 ${isGold ? "text-[var(--color-brand-gold-ink)]" : ""}`} />
               </div>
 
               {/* Rozwinięte features */}
@@ -272,7 +274,7 @@ export default function StepCart({
                     </button>
 
                     <div className="flex items-center gap-2 shrink-0">
-                      <span className="text-sm font-bold text-[var(--color-brand-primary)]">+{addon.price} zł</span>
+                      <CenaNetto kwota={`+${addon.price} zł`} className="text-sm font-bold text-[var(--color-brand-primary)]" />
                       <button
                         type="button"
                         onClick={() => setExpandedAddon(isExpanded ? null : addon.id)}
@@ -334,27 +336,24 @@ export default function StepCart({
         <div className="space-y-1.5">
           <div className="flex justify-between text-sm">
             <span>{plan.name}</span>
-            <span>{plan.price} zł</span>
+            <span>{plan.price} zł netto</span>
           </div>
           {selectedAddons.map(id => {
             const addon = ADDONS.find(a => a.id === id)!;
             return (
               <div key={id} className="flex justify-between text-sm">
                 <span className="text-[var(--color-text-secondary)]">{addon.name}</span>
-                <span>+{addon.price} zł</span>
+                <span>+{addon.price} zł netto</span>
               </div>
             );
           })}
           {overageCost > 0 && (
             <div className="flex justify-between text-sm text-amber-700">
               <span>Nadwyżka dokumentów</span>
-              <span>+{overageCost} zł</span>
+              <span>+{overageCost} zł netto</span>
             </div>
           )}
-          <div className="border-t border-[var(--color-border-subtle)] pt-2 mt-1 flex justify-between font-bold">
-            <span>Razem</span>
-            <span className="text-[var(--color-brand-primary)] text-lg">{totalZl} zł</span>
-          </div>
+          <RozbicieVat nettoGr={totalAmount} className="border-t border-[var(--color-border-subtle)] pt-2 mt-1" />
         </div>
       </div>
     </div>

@@ -310,7 +310,7 @@ describe("Lista oczekujących LexArena", () => {
     expect((await post("/lexarena/lista/potwierdz", { token: "0".repeat(64) }, db)).status).toBe(404);
     expect((await post("/lexarena/lista/potwierdz", { token }, db)).status).toBe(200);
     const { tresc } = await zamow(db, "lexarena-solo", "ola@example.com");
-    expect(tresc).toMatchObject({ kwotaGr: 47_900, rabat: "early-access" });
+    expect(tresc).toMatchObject({ kwotaGr: PRODUKTY["lexarena-solo"].cenaWczesnaGr, kwotaNettoGr: 47_900, rabat: "early-access" });
   });
 });
 

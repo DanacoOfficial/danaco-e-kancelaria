@@ -3,7 +3,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { GRUPY_PRODUKTOW } from "@/lib/produkty";
 import { PAKIETY_B2B, opisCenyPakietuB2B } from "@/data/pakiety-b2b";
-import { PRODUKTY, opisKwoty } from "../../../worker/src/lib/produkty";
+import { PRODUKTY, bruttoZNetto, opisKwoty } from "../../../worker/src/lib/produkty";
 
 const normalnie = (t: string) => t.replace(/\u00a0/g, " ");
 const zrodlo = (...czesci: string[]) => normalnie(readFileSync(path.join(__dirname, "..", ...czesci), "utf8"));
@@ -23,11 +23,13 @@ describe("zgodność produktów witryny i Workera", () => {
     for (const [id, grupa] of Object.entries(GRUPY_PRODUKTOW)) expect(PRODUKTY[id].grupa).toBe(grupa);
   });
 
-  it.each(["solo", "live", "premium"])("LexArena %s: cena, cena early-access i zakres jak na stronie", (wariant) => {
+  it.each(["solo", "live", "premium"])("LexArena %s: cena netto, cena early-access i zakres jak na stronie; kasa brutto z VAT", (wariant) => {
     const p = PRODUKTY[`lexarena-${wariant}`];
-    expect(LEXARENA).toContain(`price: "${normalnie(opisKwoty(p.cenaGr!, "pln"))}"`);
-    expect(LEXARENA).toContain(`early-access: ${normalnie(opisKwoty(p.cenaWczesnaGr!, "pln"))} (−40%)`);
-    expect(Math.round(p.cenaGr! * 0.6 / 100) * 100).toBe(p.cenaWczesnaGr);
+    expect(LEXARENA).toContain(`price: "${normalnie(opisKwoty(p.cenaNettoGr!, "pln"))}"`);
+    expect(LEXARENA).toContain(`early-access: ${normalnie(opisKwoty(p.cenaWczesnaNettoGr!, "pln"))} (−40%)`);
+    expect(Math.round(p.cenaNettoGr! * 0.6 / 100) * 100).toBe(p.cenaWczesnaNettoGr);
+    expect(p.cenaGr).toBe(bruttoZNetto(p.cenaNettoGr!));
+    expect(p.cenaWczesnaGr).toBe(bruttoZNetto(p.cenaWczesnaNettoGr!));
     expect(LEXARENA).toContain(`name: "${p.nazwa}"`);
     for (const pozycja of p.zakres) expect(LEXARENA, pozycja).toContain(`"${pozycja}"`);
   });
@@ -96,7 +98,8 @@ describe("zgodność produktów witryny i Workera", () => {
   it("analiza VIP: od 1000 zł i do 72 godzin, jak w FAQ cennika", () => {
     const p = PRODUKTY["analiza-vip"];
     expect(FAQ_CENNIK).toContain("analizę indywidualną VIP — od 1000 zł, z czasem realizacji do 72 godzin");
-    expect(p.cenaGr).toBe(100_000);
+    expect(p.cenaNettoGr).toBe(100_000);
+    expect(p.cenaGr).toBe(bruttoZNetto(100_000));
     expect(p.obsluga?.terminH).toBe(72);
   });
 });

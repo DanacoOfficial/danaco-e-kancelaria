@@ -1,9 +1,5 @@
-// Plany konta klienta i pakiety kredytów wyszukiwarki AI, jak na stronie planów w panelu.
-// Identyfikatory, przestrzeń, limity i ceny muszą zgadzać się z katalogiem Workera
-// (worker/src/lib/produkty.ts); zgodność pilnuje test plany-konta.test.ts.
-// Ceny planów i kredytów są cenami netto w euro (decyzje właściciela z 08.10.2026): strona pokazuje netto,
-// Worker dolicza VAT 23%, a kwotę brutto pokazuje dopiero kasa Stripe. Przeliczenie z PLN kursem średnim NBP
-// 4,3789 (tabela 196/A/NBP/2026 z 08.10.2026), zaokrąglenie w górę do pełnych euro.
+// Plany konta i pakiety kredytów AI zgodne z Workerem (test plany-konta.test.ts). Ceny netto w euro
+// (kurs NBP 196/A/NBP/2026, w górę do pełnych euro); VAT 23% dolicza Worker.
 
 export interface PlanKontaNaStronie {
   id: "bezplatne" | "konto-podstawowe" | "konto-premium" | "konto-kancelaria";

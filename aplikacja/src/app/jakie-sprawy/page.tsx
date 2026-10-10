@@ -11,6 +11,7 @@ import {
   CheckCircle2,
 } from "lucide-react";
 import BreadcrumbJsonLd from "@/components/seo/BreadcrumbJsonLd";
+import { DopisekNetto } from "@/components/ui/CenaNetto";
 import { PLAKIETKA_PAKIETU_Z_PISMEM, planPoId } from "@/data/plans";
 import { CZAS_ANALIZY, KROTKO_CZAS_ANALIZY, POCZATEK_LICZENIA } from "@/data/czas-realizacji";
 
@@ -454,6 +455,7 @@ export default function JakieSpragyPage() {
                       <span className="text-3xl font-bold font-display text-[var(--color-brand-gold)]">
                         {pkg.price}
                       </span>
+                      <DopisekNetto className="text-[var(--color-text-muted)]" />
                       {pkg.id !== "demo" && (
                         <span className="text-xs text-[var(--color-text-muted)]">jednorazowo</span>
                       )}
@@ -509,6 +511,7 @@ export default function JakieSpragyPage() {
                   <div className="shrink-0 text-right md:text-left flex flex-col md:items-end">
                     <span className="text-4xl font-bold font-display text-[var(--color-brand-gold)] mb-3">
                       1 000 zł
+                      <DopisekNetto className="text-[var(--color-text-muted)]" />
                     </span>
                     <Link
                       href="/zgloszenie?pakiet=konsultacja-ekspercka"

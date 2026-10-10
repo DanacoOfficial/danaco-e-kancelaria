@@ -15,7 +15,8 @@ function zadanie(cialo: Record<string, unknown>): NextRequest {
 const POPRAWNE = {
   email: "klient@example.com",
   category: "windykacja",
-  amount: 14900,
+  // Cennik netto 149 zł + VAT 23% = 183,27 zł brutto (decyzja właściciela z 10.10.2026).
+  amount: 18327,
   planId: "basic",
   caseId: SPRAWA,
   accessToken: "a".repeat(64),
@@ -55,8 +56,16 @@ describe("checkout — kontrola po stronie serwera", () => {
     const parametry = new URLSearchParams(wywolanieStripe![1].body);
     expect(parametry.get("metadata[caseId]")).toBe(SPRAWA);
     expect(parametry.get("payment_intent_data[metadata][caseId]")).toBe(SPRAWA);
-    expect(parametry.get("line_items[0][price_data][unit_amount]")).toBe("14900");
+    expect(parametry.get("line_items[0][price_data][unit_amount]")).toBe("18327");
     expect(parametry.get("line_items[0][price_data][product_data][name]")).toContain("Sprawdź sytuację");
+    expect(parametry.get("line_items[0][price_data][product_data][description]"))
+      .toContain("Cena netto 149,00 zł + VAT 23% 34,27 zł = 183,27 zł brutto");
+  });
+
+  it("odrzuca samą cenę netto: kasa pobiera cenę brutto z podsumowania", async () => {
+    const res = await POST(zadanie({ ...POPRAWNE, amount: 14900 }));
+    expect(res.status).toBe(409);
+    expect(fetchMock.mock.calls.some(([a]) => String(a).includes("api.stripe.com"))).toBe(false);
   });
 
   it("zapisuje w lejku powstanie sesji kasy (z sekretem serwera, bez zgody na cookies)", async () => {
@@ -93,7 +102,7 @@ describe("checkout — kontrola po stronie serwera", () => {
   });
 
   it("odrzuca dokupienie (Lex Boost 99 zł) dla sprawy z kreatora — taniej niż pakiet basic", async () => {
-    const res = await POST(zadanie({ ...POPRAWNE, planId: "lex-boost", amount: 9900 }));
+    const res = await POST(zadanie({ ...POPRAWNE, planId: "lex-boost", amount: 12177 }));
     expect(res.status).toBe(409);
     expect(fetchMock.mock.calls.some(([a]) => String(a).includes("api.stripe.com"))).toBe(false);
   });
@@ -105,7 +114,7 @@ describe("checkout — kontrola po stronie serwera", () => {
       }
       return new Response(JSON.stringify({ url: "https://checkout.stripe.com/c/pay/test" }), { status: 200 });
     });
-    expect((await POST(zadanie({ ...POPRAWNE, planId: "lex-boost", amount: 9900 }))).status).toBe(200);
+    expect((await POST(zadanie({ ...POPRAWNE, planId: "lex-boost", amount: 12177 }))).status).toBe(200);
     expect((await POST(zadanie(POPRAWNE))).status).toBe(409);
   });
 
@@ -145,7 +154,7 @@ describe("checkout — kontrola po stronie serwera", () => {
     expect(fetchMock.mock.calls.some(([a]) => String(a).includes("api.stripe.com"))).toBe(false);
   });
   it("odrzuca jednoczesny zakup Lex Boost i Lex Boost+ (ARCH-02)", async () => {
-    const res = await POST(zadanie({ ...POPRAWNE, planId: "standard", amount: 59700, addons: ["lex-boost", "lex-boost-plus"] }));
+    const res = await POST(zadanie({ ...POPRAWNE, planId: "standard", amount: 73431, addons: ["lex-boost", "lex-boost-plus"] }));
     expect(res.status).toBe(400);
     expect(fetchMock.mock.calls.some(([a]) => String(a).includes("api.stripe.com"))).toBe(false);
   });
@@ -153,7 +162,7 @@ describe("checkout — kontrola po stronie serwera", () => {
   it("ponowienie tego samego zakupu niesie ten sam klucz idempotencji, inny pakiet — inny (PŁ-01)", async () => {
     await POST(zadanie(POPRAWNE));
     await POST(zadanie(POPRAWNE));
-    await POST(zadanie({ ...POPRAWNE, planId: "standard", amount: 29900 }));
+    await POST(zadanie({ ...POPRAWNE, planId: "standard", amount: 36777 }));
     const klucze = fetchMock.mock.calls
       .filter(([a]) => String(a).includes("api.stripe.com"))
       .map(([, opcje]) => opcje.headers["Idempotency-Key"] as string);

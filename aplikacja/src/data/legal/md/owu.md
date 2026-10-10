@@ -1,5 +1,5 @@
 # OGÓLNE WARUNKI UMOWY (OWU)
-Obowiązuje od: 09.10.2026 r.
+Obowiązuje od: 23.10.2026 r.
 
 ## § 1. Definicje
 
@@ -48,6 +48,7 @@ Obowiązuje od: 09.10.2026 r.
 5. Oświadczenia, o których mowa w ust. 4, Użytkownik składa w formularzu zamówienia przez zaznaczenie odrębnych pól wyboru.
 6. Po opłaceniu zamówienia Operator przekazuje Użytkownikowi na trwałym nośniku (wiadomością e-mail) potwierdzenie zawarcia Umowy i treść złożonych oświadczeń.
 7. Umowę o Produkt zawiera się w trybie określonym w § 5 ust. 8–10 Regulaminu. Opłata za Abonament jest pobierana z góry za każdy Okres rozliczeniowy, w sposób określony w § 7 ust. 11 Regulaminu, a dostęp do pakietu LexArena i funkcji Abonamentu rozpoczyna się z chwilą zaksięgowania płatności.
+8. Ceny w cenniku są cenami netto. Do ceny netto doliczany jest podatek od towarów i usług według stawki 23%. Przed złożeniem zamówienia Użytkownik widzi cenę netto, kwotę podatku od towarów i usług oraz cenę brutto do zapłaty; płatność obejmuje cenę brutto. Szczegółowe zasady określa § 7 Regulaminu.
 
 ## § 4. Obowiązki i oświadczenia Użytkownika
 

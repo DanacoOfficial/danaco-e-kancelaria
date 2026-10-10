@@ -119,7 +119,7 @@ const ZAUFANIE: Array<{ Ikona: LucideIcon; tekst: string }> = [
   { Ikona: Lock, tekst: "Połączenie szyfrowane SSL/TLS" },
   { Ikona: ShieldCheck, tekst: "Dane przetwarzane zgodnie z RODO" },
   { Ikona: Server, tekst: "Aplikacja w UE" },
-  { Ikona: Trash2, tekst: "Treść sprawy usuwana po 30 dniach" },
+  { Ikona: Trash2, tekst: "Sprawa bez konta usuwana po 30 dniach" },
 ];
 
 /** Pasek zaufania pod nagłówkiem stron /pomoc. */

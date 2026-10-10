@@ -9,7 +9,8 @@ import SekcjaFaq from "@/components/seo/SekcjaFaq";
 import AnimacjaMarki from "@/components/media/AnimacjaMarki";
 import { OdsylaczPomiaru, ZdarzenieWejscia } from "@/components/pomoc/PomiarStronyPomocy";
 import { ANIMACJA_TEMATU, OkruszekPomocy, PasekZaufania, TloNaglowka, IkonaTematu } from "@/components/pomoc/ElementyPomocy";
-import { CENA_PISMA, POMOC_WSPOLNE, STRONY_POMOCY, adresKreatoraPomocy, stronaPomocy } from "@/data/landing-pomoc";
+import { CENA_ANALIZY, CENA_PISMA, POMOC_WSPOLNE, STRONY_POMOCY, adresKreatoraPomocy, stronaPomocy } from "@/data/landing-pomoc";
+import { DopisekNetto } from "@/components/ui/CenaNetto";
 import { PORADY } from "@/data/porady";
 import { faqPageSchema, jsonLdString } from "@/lib/schema";
 
@@ -108,7 +109,7 @@ export default async function StronaTematu({ params }: PageProps) {
                 </span>
                 <span className="flex items-center gap-1.5 text-sm text-[var(--color-text-light-muted)]">
                   <Tag size={14} aria-hidden="true" />
-                  {POMOC_WSPOLNE.cena}
+                  <span>{POMOC_WSPOLNE.cena}<DopisekNetto /></span>
                 </span>
               </div>
               <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold font-display leading-[1.1] mb-6 text-[var(--color-text-light)]">
@@ -222,14 +223,14 @@ export default async function StronaTematu({ params }: PageProps) {
                       {s.nazwa}: opisz sprawę online
                     </h2>
                     <p className="text-sm leading-relaxed mb-5 text-[var(--color-text-light-secondary)]">
-                      {POMOC_WSPOLNE.cena}, z projektem pisma od {CENA_PISMA} zł netto. Kwotę zobaczysz przed zamówieniem.
+                      {POMOC_WSPOLNE.cena}<DopisekNetto />, z projektem pisma od {CENA_PISMA} zł<DopisekNetto />. Kwotę VAT i cenę brutto zobaczysz przed zamówieniem.
                     </p>
                     <OdsylaczPomiaru href={kreator} temat={s.slug} ctaId="panel" className={PRZYCISK_ZLOTY}>
                       {POMOC_WSPOLNE.ctaGlowne}
                       <ArrowRight size={15} aria-hidden="true" />
                     </OdsylaczPomiaru>
                     <ul className="mt-4 pt-4 border-t border-white/10 space-y-1.5">
-                      {["Wynik zwykle do 15 minut", "Raport PDF z podstawami prawnymi", "Treść sprawy usuwana po 30 dniach"].map((p) => (
+                      {["Wynik zwykle do 15 minut", "Raport PDF z podstawami prawnymi", "Sprawa bez konta usuwana po 30 dniach"].map((p) => (
                         <li key={p} className="flex items-center gap-2 text-xs text-[var(--color-text-light-muted)]">
                           <CheckCircle2 size={13} className="shrink-0 text-[var(--color-brand-400)]" aria-hidden="true" />
                           {p}
@@ -288,7 +289,7 @@ export default async function StronaTematu({ params }: PageProps) {
             <h2 id="zamow-analize" className="text-2xl md:text-3xl font-bold font-display mb-3 text-[var(--color-text-light)]">
               Opisz sprawę i sprawdź zakres analizy
             </h2>
-            <p className="max-w-3xl text-base leading-relaxed text-[var(--color-text-light-secondary)]">{POMOC_WSPOLNE.zakres}</p>
+            <p className="max-w-3xl text-base leading-relaxed text-[var(--color-text-light-secondary)]">Analiza sprawy od {CENA_ANALIZY} zł<DopisekNetto />, analiza z projektem pisma od {CENA_PISMA} zł<DopisekNetto />. {POMOC_WSPOLNE.zakres}</p>
             <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
               <OdsylaczPomiaru href={kreator} temat={s.slug} ctaId="koniec" className={PRZYCISK_GLOWNY}>
                 {POMOC_WSPOLNE.ctaGlowne}

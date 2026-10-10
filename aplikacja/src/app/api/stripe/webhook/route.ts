@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createHmac } from "crypto";
 import { verifyStripeSignature } from "@/lib/stripe-signature";
-import { kwotaZamowienia } from "@/lib/pricing";
+import { kwotaBruttoZamowienia, kwotaOplaconaZgodna } from "@/lib/pricing";
 
 export const runtime = "nodejs";
 
@@ -150,9 +150,8 @@ const PLATNOSC = [
   "customer.subscription.deleted",
 ];
 
-function kwotaCennika(planId: string | undefined, addons: string | undefined): number | null {
-  const dodatki = (addons ?? "").split(",").map((d) => d.trim()).filter(Boolean);
-  return kwotaZamowienia(planId ?? "", dodatki);
+function dodatkiZMetadanych(addons: string | undefined): string[] {
+  return (addons ?? "").split(",").map((d) => d.trim()).filter(Boolean);
 }
 
 export async function POST(request: NextRequest) {
@@ -251,8 +250,9 @@ export async function POST(request: NextRequest) {
   }
 
   // Podpis dowodzi nadawcy, nie kwoty — ostatnia kontrola ceny przed analizą.
-  const oczekiwanaKwota = kwotaCennika(sesja.metadata.planId, sesja.metadata.addons);
-  if (oczekiwanaKwota === null || sesja.amount_total !== oczekiwanaKwota) {
+  const dodatki = dodatkiZMetadanych(sesja.metadata.addons);
+  const oczekiwanaKwota = kwotaBruttoZamowienia(sesja.metadata.planId ?? "", dodatki);
+  if (!kwotaOplaconaZgodna(sesja.amount_total, sesja.metadata.planId ?? "", dodatki)) {
     console.error(
       `Webhook: kwota albo pakiet niezgodne z cennikiem — planId=${sesja.metadata.planId}, zaplacono ${sesja.amount_total}, oczekiwano ${oczekiwanaKwota}, sesja=${sesja.id}, sprawa=${sesja.metadata.caseId}`
     );

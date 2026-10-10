@@ -27,6 +27,7 @@ import {
 } from "lucide-react";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
+import CenaNetto, { DopisekNetto } from "@/components/ui/CenaNetto";
 import type { FAQItem } from "@/types";
 import SekcjaAnimacji from "@/components/media/SekcjaAnimacji";
 import FilmMarki from "@/components/media/FilmMarki";
@@ -334,7 +335,7 @@ const pricingFaq: FAQItem[] = [
   },
   {
     q: "Czy muszę wybrać pakiet przed wgraniem dokumentów?",
-    a: "Nie. Wybierasz pakiet w ostatnim kroku formularza — po opisaniu sprawy i wgraniu dokumentów. Widzisz dokładną cenę obliczoną na podstawie objętości materiału. Możesz też dodać rozszerzenie Lex Boost lub Lex Boost+ na tym samym ekranie.",
+    a: "Nie. Wybierasz pakiet w ostatnim kroku formularza — po opisaniu sprawy i wgraniu dokumentów. Przed zapłatą widzisz cenę netto, kwotę VAT 23% i cenę brutto do zapłaty. Możesz też dodać rozszerzenie Lex Boost lub Lex Boost+ na tym samym ekranie.",
   },
   {
     q: "Co to jest Rozbudowa analizy i kiedy jej używać?",
@@ -450,6 +451,7 @@ function PackageCard({ pkg }: { pkg: Package }) {
               {pkg.price}
             </span>
             <span className={`text-lg font-semibold ${tm}`}>zł</span>
+            <DopisekNetto className={tm} />
           </>
         )}
       </div>
@@ -575,7 +577,7 @@ function AddonCard({ addon }: { addon: AddonDisplay }) {
         <div
           className="text-2xl font-bold text-[var(--color-brand-gold)] shrink-0 font-display"
         >
-          {addon.price} zł
+          <CenaNetto kwota={`${addon.price} zł`} />
         </div>
       </div>
 
@@ -643,7 +645,7 @@ function ComparisonTable() {
                       }`}
                      
                     >
-                      {pkg.price === 0 ? "0 zł" : `${pkg.price} zł`}
+                      {pkg.price === 0 ? "0 zł" : <CenaNetto kwota={`${pkg.price} zł`} />}
                     </span>
                     {pkg.isPopular && (
                       <span className="text-xs font-bold px-3 py-1 rounded-full bg-[var(--color-brand-gold-dark)] text-white tracking-wide">
@@ -998,7 +1000,7 @@ export default function CennikPage() {
               <div className="flex-1 text-center sm:text-left">
                 <span className="font-bold text-[var(--color-text-primary)]">Rozbudowa analizy</span>
                 <span className="mx-2 text-[var(--color-text-muted)]">·</span>
-                <span className="font-bold text-[var(--color-brand-gold-ink)]">{ROZBUDOWA_ANALIZY.price} zł</span>
+                <CenaNetto kwota={`${ROZBUDOWA_ANALIZY.price} zł`} className="font-bold text-[var(--color-brand-gold-ink)]" />
                 <span className="text-sm text-[var(--color-text-muted)]"> za rozszerzenie</span>
                 <p className="text-sm text-[var(--color-text-secondary)] mt-0.5">
                   Nowy dokument lub zmiana okoliczności — platforma aktualizuje wnioski bez zamawiania pełnej analizy od nowa.
@@ -1100,7 +1102,7 @@ export default function CennikPage() {
                       <div
                         className="text-2xl font-bold text-[var(--color-brand-primary)] font-display"
                       >
-                        {ROZBUDOWA_ANALIZY.price} zł
+                        <CenaNetto kwota={`${ROZBUDOWA_ANALIZY.price} zł`} />
                       </div>
                       <p className="text-[11px] text-[var(--color-text-muted)]">za rozszerzenie</p>
                     </div>
@@ -1267,6 +1269,7 @@ export default function CennikPage() {
                         {kwota(PREMIUM_PLAN.price)}
                       </span>
                       <span className="text-2xl font-semibold text-[var(--color-text-muted)]">zł</span>
+                      <DopisekNetto className="text-[var(--color-text-muted)]" />
                     </div>
                     <p className="text-sm text-[var(--color-text-muted)]">
                       Jednorazowo · dostęp do eksperta na 7 dni

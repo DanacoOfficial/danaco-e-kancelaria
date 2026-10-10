@@ -4,7 +4,7 @@
  * Układ i kolory te same co w pozostałej poczcie serwisu (email-templates.ts).
  */
 import { BRAND_PRIMARY, TEXT_MUTED, esc, layout } from "./email-templates";
-import { opisKwoty, type Produkt, type Waluta } from "./produkty";
+import { opisKwoty, rozbicieCenyDoKasy, type Produkt, type Waluta } from "./produkty";
 import { ADRES_STREFY_KLIENTA } from "./pochodzenie";
 
 const FRONTEND = "https://e-kancelaria.app";
@@ -29,11 +29,11 @@ function dataPl(ts: number): string {
   return new Date(ts).toLocaleDateString("pl-PL", { timeZone: "Europe/Warsaw", day: "numeric", month: "long", year: "numeric" });
 }
 
-/** Kwota z okresem płatności: „/ miesiąc” albo „/ rok” dla abonamentu; „(brutto)” przy produktach z ceną netto na stronie. */
+/** Kwota z rozbiciem netto + VAT = brutto i okresem płatności („/ miesiąc”, „/ rok”) dla abonamentu. */
 export function kwotaZOkresem(kwotaGr: number, waluta: Waluta, p: Produkt): string {
-  const brutto = p.cenaNettoGr ? " (brutto)" : "";
-  if (p.rodzaj !== "abonament") return `${opisKwoty(kwotaGr, waluta)}${brutto}`;
-  return `${opisKwoty(kwotaGr, waluta)} / ${p.okresMiesiecy === 12 ? "rok" : "miesiąc"}${brutto}`;
+  const kwota = rozbicieCenyDoKasy(p, kwotaGr, waluta) ?? opisKwoty(kwotaGr, waluta);
+  if (p.rodzaj !== "abonament") return kwota;
+  return `${kwota} / ${p.okresMiesiecy === 12 ? "rok" : "miesiąc"}`;
 }
 
 function lista(pozycje: readonly string[]): string {

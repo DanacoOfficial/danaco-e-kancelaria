@@ -7,6 +7,7 @@ import { CheckCircle2, Loader2, AlertTriangle } from "lucide-react";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import { WORKER_URL, formatKwoty } from "@/lib/produkty";
+import { STAWKA_VAT_PROC, kwotaZGroszami } from "@/lib/vat";
 import { przekazStanZamowienia } from "@/lib/google-ads";
 import { adresStrefy } from "@/lib/strefa-klienta";
 
@@ -15,6 +16,8 @@ interface StanZamowienia {
   produkt: { id: string; nazwa: string; rodzaj?: string; grupa?: string; okresMiesiecy?: number };
   status: string;
   kwotaGr: number;
+  /** Cena netto; null przy zamówieniu sprzed doliczania VAT. */
+  kwotaNettoGr?: number | null;
   waluta: "pln" | "eur";
   rabat: string | null;
   abonament?: { status: string; limit: number | null } | null;
@@ -57,7 +60,7 @@ function Zamowienie() {
         const d = (await res.json()) as StanZamowienia;
         if (!aktywny) return;
         setStan(d);
-        przekazStanZamowienia(d.id || id, d.status, d.produkt?.id ?? "", d.kwotaGr, d.waluta);
+        przekazStanZamowienia(d.id || id, d.status, d.produkt?.id ?? "", d.kwotaNettoGr ?? d.kwotaGr, d.waluta);
         // Komunikat obiecuje odświeżenie po zaksięgowaniu, więc po limicie i po anulowaniu
         // odpytywanie trwa dalej rzadziej, zamiast się kończyć.
         if (d.status === "oczekuje") {
@@ -97,7 +100,14 @@ function Zamowienie() {
       <main id="main-content" className="flex-1 bg-[var(--color-bg-page)] pt-24 pb-16">
         <div className="mx-auto max-w-[var(--container-narrow)] px-6">
           <h1 className="text-3xl font-bold mb-2 font-display">Zamówienie</h1>
-          {stan && <p className="text-sm text-[var(--color-text-secondary)] mb-6">{stan.produkt.nazwa} · {formatKwoty(stan.kwotaGr, stan.waluta)}{stan.produkt.rodzaj === "abonament" ? (stan.produkt.okresMiesiecy === 12 ? " / rok" : " / miesiąc") : ""}{stan.produkt.grupa === "konto" || stan.produkt.grupa === "kredyty" ? " brutto" : ""}</p>}
+          {stan && (
+            <p className="text-sm text-[var(--color-text-secondary)] mb-6">
+              {stan.produkt.nazwa} · {formatKwoty(stan.kwotaGr, stan.waluta)}{stan.produkt.rodzaj === "abonament" ? (stan.produkt.okresMiesiecy === 12 ? " / rok" : " / miesiąc") : ""}
+              {stan.kwotaNettoGr
+                ? ` brutto (cena netto ${kwotaZGroszami(stan.kwotaNettoGr, stan.waluta)} + VAT ${STAWKA_VAT_PROC}% ${kwotaZGroszami(stan.kwotaGr - stan.kwotaNettoGr, stan.waluta)})`
+                : ""}
+            </p>
+          )}
 
           {blad && <p role="alert" className="text-sm text-red-700">{blad}</p>}
           {!token && <p role="alert" className="text-sm text-red-700">Odsyłacz jest niekompletny. Użyj odsyłacza z wiadomości o zamówieniu.</p>}

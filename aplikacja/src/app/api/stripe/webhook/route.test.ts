@@ -22,7 +22,7 @@ function sesja(nadpisz: Record<string, unknown> = {}) {
     data: {
       object: {
         id: "cs_test_1",
-        amount_total: 14900,
+        amount_total: 18327,
         payment_status: "paid",
         metadata: { caseId: SPRAWA, planId: "basic" },
         ...nadpisz,
@@ -55,6 +55,11 @@ describe("webhook Stripe → Worker", () => {
     const [adres, opcje] = fetchMock.mock.calls[0];
     expect(String(adres)).toMatch(/\/webhook$/);
     expect(JSON.parse(opcje.body).type).toBe("checkout.session.completed");
+  });
+
+  it("kwota brutto (netto + VAT 23%) jest zgodna; dawna kwota netto sesji sprzed zmiany też, inna — nie", async () => {
+    expect((await (await POST(zadanie(sesja({ amount_total: 14900 })))).json()).powod).toBeUndefined();
+    expect((await (await POST(zadanie(sesja({ amount_total: 18300 })))).json()).powod).toBe("kwota_niezgodna");
   });
 
   it("płatność z opóźnionym rozliczeniem przechodzi do Workera (decyduje payment_status)", async () => {

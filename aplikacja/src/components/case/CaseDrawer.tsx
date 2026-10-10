@@ -13,6 +13,8 @@ import { useCaseContext } from "@/context/CaseContext";
 import { BASE_PLANS, ADDONS } from "@/data/plans";
 import { adresKreatoraZKoszyka } from "./koszyk-do-kreatora";
 import { ROZSZERZENIA_PLIKOW_ZGLOSZENIA } from "@/components/form/pliki-zgloszenia";
+import CenaNetto from "@/components/ui/CenaNetto";
+import { kwotaZGroszami, rozbicieVat, STAWKA_VAT_PROC } from "@/lib/vat";
 
 // Mapowanie iconId → komponent Lucide
 const ICON_MAP = { zap: Zap, sparkles: Sparkles, user: User } as const;
@@ -50,7 +52,7 @@ export default function CaseDrawer() {
     router.push(adresKreatoraZKoszyka());
   };
 
-  const addonsCost = selectedAddons.reduce((s, a) => s + a.price, 0);
+  const vat = rozbicieVat(totalZl * 100);
 
   return (
     <>
@@ -130,9 +132,7 @@ export default function CaseDrawer() {
                           </p>
                         </div>
                       </div>
-                      <span className={styles.planPrice} data-gold={String(isGold)}>
-                        {p.price} zł
-                      </span>
+                      <CenaNetto kwota={`${p.price} zł`} className={styles.planPrice} zlota={isGold} />
                     </div>
 
                     {/* Rozwinięte features po wyborze */}
@@ -284,13 +284,13 @@ export default function CaseDrawer() {
           <div className={styles.priceBreakdown}>
             <div className={styles.priceRow}>
               <span className={styles.priceLabel}>{plan.name}</span>
-              <span className={styles.priceValue}>{plan.price} zł</span>
+              <span className={styles.priceValue}>{plan.price} zł netto</span>
             </div>
 
             {selectedAddons.map(addon => (
               <div key={addon.id} className={styles.priceRow}>
                 <span className={styles.priceLabel}>{addon.name}</span>
-                <span className={styles.priceValue}>+{addon.price} zł</span>
+                <span className={styles.priceValue}>+{addon.price} zł netto</span>
               </div>
             ))}
 
@@ -300,20 +300,21 @@ export default function CaseDrawer() {
                   <span className={styles.overageDot} />
                   Nadwyżka dokumentów
                 </span>
-                <span>+{overageCost} zł</span>
+                <span>+{overageCost} zł netto</span>
               </div>
             )}
 
+            <div className={styles.priceRow}>
+              <span className={styles.priceLabel}>Razem netto</span>
+              <span className={styles.priceValue}>{kwotaZGroszami(vat.nettoGr)}</span>
+            </div>
+            <div className={styles.priceRow}>
+              <span className={styles.priceLabel}>VAT {STAWKA_VAT_PROC}%</span>
+              <span className={styles.priceValue}>{kwotaZGroszami(vat.vatGr)}</span>
+            </div>
             <div className={styles.totalRow}>
-              <span className={styles.totalLabel}>Razem</span>
-              <span className={styles.totalAmount}>
-                {totalZl} zł
-                {addonsCost > 0 && (
-                  <span className={styles.totalBreakdown}>
-                    ({plan.price} + {addonsCost} zł opcje)
-                  </span>
-                )}
-              </span>
+              <span className={styles.totalLabel}>Do zapłaty (brutto)</span>
+              <span className={styles.totalAmount}>{kwotaZGroszami(vat.bruttoGr)}</span>
             </div>
           </div>
 

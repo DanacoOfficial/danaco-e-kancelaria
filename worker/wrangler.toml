@@ -41,7 +41,8 @@ head_sampling_rate = 1
 FRONTEND_URL = "https://e-kancelaria.app"
 SILNIK_TRYB = "wylacznie"   # 07.10.2026: API Anthropic nieaktywne — analizy wylacznie silnikiem CLI
 # Retencja danych (src/lib/retencja.ts): "wykonaj" usuwa po okresach z Polityki prywatnosci, "proba" tylko liczy.
-# Pierwsze wdrozenie: "proba" (zegar dobowy tylko liczy, co by usunal); "wykonaj" po przejrzeniu wyniku.
+# Decyzja wlasciciela z 10.10.2026: wlaczyc. Przebieg probny: pierwszy bieg usunalby 8 analiz kont z niepotwierdzonym
+# adresem (6 w domenach wlasciciela) — "wykonaj" po jego potwierdzeniu.
 RETENCJA_TRYB = "proba"
 SILNIK_URL = "https://e-kancelaria.app"
 # "1" dopiero po wydaniu witryny, ktora wysyla accessToken przy wgrywaniu plikow.

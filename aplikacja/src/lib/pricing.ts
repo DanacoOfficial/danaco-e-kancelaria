@@ -1,4 +1,5 @@
 import { BASE_PLANS, PREMIUM_PLAN, ADDONS, OVERAGE, PRODUKTY_DOKUPIENIA, type Plan, type Addon } from "@/data/plans";
+import { bruttoZNetto } from "@/lib/vat";
 
 export interface PriceCalculation {
   plan: Plan;
@@ -113,6 +114,18 @@ export function kwotaZamowienia(planId: string, addonIds: readonly string[] = []
     zl += dodatek.price;
   }
   return zl * 100;
+}
+
+/** Kwota kasy Stripe w groszach: netto z cennika plus VAT. */
+export function kwotaBruttoZamowienia(planId: string, addonIds: readonly string[] = []): number | null {
+  const netto = kwotaZamowienia(planId, addonIds);
+  return netto === null ? null : bruttoZNetto(netto);
+}
+
+/** Brutto; sesja kasy sprzed doliczania VAT (żyje do 24 h) mogła pobrać kwotę netto. */
+export function kwotaOplaconaZgodna(zaplaconoGr: number | null | undefined, planId: string, addonIds: readonly string[] = []): boolean {
+  const netto = kwotaZamowienia(planId, addonIds);
+  return netto !== null && (zaplaconoGr === bruttoZNetto(netto) || zaplaconoGr === netto);
 }
 
 /** Nazwa pozycji na rachunku Stripe: pakiet i dodatki po nazwie z cennika. */

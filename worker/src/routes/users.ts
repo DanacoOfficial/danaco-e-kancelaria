@@ -102,7 +102,7 @@ export async function handleUserCases(request: Request, env: Env): Promise<Respo
   const { results } = await env.DB
     .prepare(
       `SELECT id, category, subtype, plan, status, created_at, updated_at,
-              ${SQL_OPLACONA} AS oplacona, konto_zachowane_at, konto_bajty,
+              ${SQL_OPLACONA} AS oplacona, konto_zachowane_at, konto_bajty, konto_zwolniona_at,
               result IS NOT NULL AS tresc,
               CASE WHEN json_valid(result) THEN COALESCE(json_type(result, '$.pismo') = 'object', 0) ELSE 0 END AS ma_pismo
        FROM cases WHERE user_id = ? ORDER BY created_at DESC LIMIT 100`,
@@ -119,19 +119,23 @@ export async function handleUserCases(request: Request, env: Env): Promise<Respo
       oplacona: number;
       konto_zachowane_at: number | null;
       konto_bajty: number;
+      konto_zwolniona_at: number | null;
       tresc: number;
       ma_pismo: number;
     }>();
 
-  // Treść niezachowanej sprawy usuwa retencja po 30 dniach od ostatniej zmiany (Polityka prywatności § 9 ust. 2 lit. h).
+  // Zakończoną analizę konta retencja zachowuje w przestrzeni konta; treść analizy zwolnionej przez użytkownika
+  // znika po 30 dniach od ostatniej zmiany (Polityka prywatności § 9 ust. 2 lit. h i m).
   return jsonResponse({
-    cases: results.map((c) => ({
+    cases: results.map(({ konto_zwolniona_at, ...c }) => ({
       ...c,
       oplacona: !!c.oplacona,
       tresc: !!c.tresc,
       ma_pismo: !!c.ma_pismo,
       w_przestrzeni: !!c.konto_zachowane_at,
-      tresc_usuwana_po: c.konto_zachowane_at || !c.tresc ? null : c.updated_at + OKRESY_DNI.trescSprawy * DOBA_MS,
+      tresc_usuwana_po: c.konto_zachowane_at || !c.tresc || (c.status === "completed" && konto_zwolniona_at == null)
+        ? null
+        : c.updated_at + OKRESY_DNI.trescSprawy * DOBA_MS,
     })),
   });
 }

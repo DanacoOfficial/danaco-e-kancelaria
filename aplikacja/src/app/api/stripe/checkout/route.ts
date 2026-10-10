@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod/v4";
 import { kluczIdempotencji, sesjaKasy } from "../idempotencja";
 import { kwotaZamowienia, nazwaZamowienia } from "@/lib/pricing";
+import { kwotaZGroszami, rozbicieVat } from "@/lib/vat";
 import { PRODUKTY_DOKUPIENIA } from "@/data/plans";
 import { wyslijZdarzenieLejka } from "@/lib/lejek-serwer";
 import { KATEGORIE_WORKERA } from "@/lib/produkty";
@@ -11,7 +12,7 @@ export const runtime = "nodejs";
 const CheckoutSchema = z.object({
   email: z.email(),
   category: z.enum(KATEGORIE_WORKERA),
-  amount: z.number().int().min(100).max(200000), // 1 zł – 2 000 zł w groszach
+  amount: z.number().int().min(100).max(300000), // brutto: 1 zł – 3 000 zł w groszach
   caseId: z.uuid(),
   accessToken: z.string().regex(/^[0-9a-f]{64}$/i),
   planId: z.string(),
@@ -79,7 +80,8 @@ export async function POST(request: NextRequest) {
     const { category, amount, caseId, accessToken, planId, newsletterOptIn } = parsed.data;
     const email = parsed.data.email.trim().toLowerCase();
 
-    // Cena pochodzi z cennika, nie z przegladarki: kwota z formularza musi byc rowna cenie pakietu.
+    // Cena pochodzi z cennika, nie z przegladarki: kwota z formularza musi byc rowna cenie pakietu brutto
+    // (netto z cennika + VAT 23%, pokazanej w podsumowaniu zamówienia).
     // Pakiet z dodatkami dozwolonymi dla pakietu albo produkt dokupiony po wyniku
     // (Rozbudowa analizy, Lex Boost, Lex Boost+) — jedna funkcja cennika z webhookiem.
     const dodatki = [...new Set(parsed.data.addons ?? [])];
@@ -91,14 +93,16 @@ export async function POST(request: NextRequest) {
         { status: 400 }
       );
     }
-    const oczekiwanaKwota = kwotaZamowienia(planId, dodatki);
-    if (oczekiwanaKwota === null) {
+    const nettoGr = kwotaZamowienia(planId, dodatki);
+    if (nettoGr === null) {
       console.error("Checkout: pakiet albo dodatek spoza cennika", planId, dodatki.join(","));
       return NextResponse.json(
         { error: "Wybrany pakiet albo dodatek nie jest dostępny. Odśwież stronę i wybierz ponownie." },
         { status: 400 }
       );
     }
+    const vat = rozbicieVat(nettoGr);
+    const oczekiwanaKwota = vat.bruttoGr;
     if (amount !== oczekiwanaKwota) {
       console.error(
         `Checkout: kwota niezgodna z cennikiem — pakiet ${planId}, przyslano ${amount}, oczekiwano ${oczekiwanaKwota}`
@@ -153,7 +157,8 @@ export async function POST(request: NextRequest) {
       "line_items[0][price_data][currency]": "pln",
       "line_items[0][price_data][unit_amount]": String(finalAmount),
       "line_items[0][price_data][product_data][name]": `${nazwaPozycji} — e-kancelaria.app`,
-      "line_items[0][price_data][product_data][description]": `Analiza prawna online, sprawa ${caseId.slice(0, 8)}`,
+      "line_items[0][price_data][product_data][description]": `Analiza prawna online, sprawa ${caseId.slice(0, 8)}. `
+        + `Cena netto ${kwotaZGroszami(vat.nettoGr)} + VAT 23% ${kwotaZGroszami(vat.vatGr)} = ${kwotaZGroszami(vat.bruttoGr)} brutto`,
       "line_items[0][quantity]": "1",
       success_url: `${origin}/wynik/${caseId}`,
       cancel_url: `${origin}/zgloszenie?cancelled=true`,
@@ -189,7 +194,7 @@ export async function POST(request: NextRequest) {
 
     // Bez await: pomiar nie opóźnia przejścia do kasy.
     void wyslijZdarzenieLejka(
-      "checkout_session_created", caseId, { planId, kwotaZl: finalAmount / 100 }, request.headers.get("x-real-ip"),
+      "checkout_session_created", caseId, { planId, kwotaZl: nettoGr / 100 }, request.headers.get("x-real-ip"),
     );
     return NextResponse.json({ url: data.url });
   } catch (err) {

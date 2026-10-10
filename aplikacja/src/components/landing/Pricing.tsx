@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Check, Minus, Sparkles, ArrowRight, Lock } from "lucide-react";
 import { NAJTANSZY_PAKIET, NAJTANSZY_PAKIET_Z_PISMEM } from "@/data/plans";
 import { KROTKO_CZAS_ANALIZY, POCZATEK_LICZENIA } from "@/data/czas-realizacji";
+import { DopisekNetto } from "@/components/ui/CenaNetto";
 
 // Karta pokazuje jeden pakiet z katalogu (cena, limit, zakres); pismo procesowe ma cenę swojego pakietu.
 const PAKIET_KARTY = NAJTANSZY_PAKIET;
@@ -90,6 +91,7 @@ export default function Pricing() {
                   </p>
                   <div className="text-5xl md:text-6xl font-bold font-display text-[var(--color-text-primary)] mb-3">
                     {BASE_PRICE} zł
+                    <DopisekNetto className="text-[var(--color-text-muted)]" />
                   </div>
                   <p className="text-sm text-[var(--color-text-secondary)] mb-8">
                     pakiet „{PAKIET_KARTY.name}” &middot; jedna opłata

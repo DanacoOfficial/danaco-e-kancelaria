@@ -8,7 +8,8 @@ import {
   templateOperatorProdukt, templatePotwierdzenieProduktu,
 } from "../lib/email-produkty";
 import {
-  cenaProduktu, dodajMiesiace, kluczRezerwacji, platnoscZgodna, produkt, PRODUKTY, rodzinaAbonamentu, rozbicieCenyDoKasy, sqlRodziny,
+  cenaProduktu, dodajMiesiace, kluczRezerwacji, nettoProduktu, nettoZBrutto, platnoscZgodna, produkt, PRODUKTY, rodzinaAbonamentu,
+  rozbicieCenyDoKasy, sqlRodziny,
   type Produkt, type RodzinaAbonamentu,
 } from "../lib/produkty";
 export { KARENCJA_ZALEGLOSCI_MS } from "../lib/produkty";
@@ -168,8 +169,8 @@ export async function handleOfertaProduktow(env: Env): Promise<Response> {
     wynik.push({
       id: p.id, nazwa: p.nazwa, rodzaj: p.rodzaj, dostepny: cena !== null,
       kwotaGr: cena?.kwotaGr ?? null, waluta: cena?.waluta ?? p.waluta,
-      cenaWczesnaGr: p.cenaWczesnaGr ?? null,
-      cenaNettoGr: p.cenaNettoGr ?? null, okresMiesiecy: p.rodzaj === "abonament" ? p.okresMiesiecy ?? 1 : null,
+      cenaWczesnaGr: p.cenaWczesnaGr ?? null, cenaWczesnaNettoGr: p.cenaWczesnaNettoGr ?? null,
+      cenaNettoGr: p.cenaNettoGr ?? (cena ? nettoZBrutto(cena.bazaGr) : null), okresMiesiecy: p.rodzaj === "abonament" ? p.okresMiesiecy ?? 1 : null,
       wymagaKonta: !!p.wymagaKonta,
     });
   }
@@ -309,7 +310,7 @@ export async function handleZamowProdukt(request: Request, env: Env): Promise<Re
   }
 
   return json({
-    zamowienieId: id, token, kwotaGr: cena.kwotaGr, waluta: cena.waluta, rabat: cena.rabat,
+    zamowienieId: id, token, kwotaGr: cena.kwotaGr, kwotaNettoGr: nettoProduktu(p, cena.kwotaGr), waluta: cena.waluta, rabat: cena.rabat,
     ...(caseId ? { caseId, caseToken } : {}),
   });
 }
@@ -334,7 +335,7 @@ export async function handleStanZamowienia(id: string, request: Request, env: En
   const odp: Record<string, unknown> = {
     id: z.id,
     produkt: p ? { id: p.id, nazwa: p.nazwa, rodzaj: p.rodzaj, grupa: p.grupa, okresMiesiecy: p.okresMiesiecy ?? 1 } : { id: z.produkt_id },
-    status: z.status, kwotaGr: z.kwota_gr, waluta: z.waluta, rabat: z.rabat,
+    status: z.status, kwotaGr: z.kwota_gr, kwotaNettoGr: p ? nettoProduktu(p, z.kwota_gr) : null, waluta: z.waluta, rabat: z.rabat,
   };
   if (z.status === "oplacone" && p) {
     if (p.rodzaj === "abonament") {

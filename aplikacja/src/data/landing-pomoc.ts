@@ -31,16 +31,16 @@ export interface StronaPomocy {
   ctaDodatkowe?: CtaDodatkowe;
 }
 
-/** Ceny netto z cennika (plans.ts), te same co w stopce i poradnikach. */
+/** Ceny netto z cennika (plans.ts); strona dopisuje „cena netto” małym drukiem. */
 export const CENA_ANALIZY = NAJTANSZY_PAKIET.price;
 export const CENA_PISMA = NAJTANSZY_PAKIET_Z_PISMEM.price;
 
 export const POMOC_WSPOLNE = {
   eyebrow: "Kancelaria pomocy prawnej online",
   zastrzezenie: "Analizę przygotowuje system sztucznej inteligencji na podstawie przepisów i orzecznictwa. To nie jest porada prawna i nie zastępuje porady adwokata ani radcy prawnego. Terminy podane na stronie mają charakter ogólny; w Twojej sprawie decyduje treść pouczeń w piśmie i data doręczenia.",
-  cena: `Analiza od ${CENA_ANALIZY} zł netto`,
-  zakres: `Analiza sprawy od ${CENA_ANALIZY} zł netto, analiza z projektem pisma od ${CENA_PISMA} zł netto. Dokładny zakres i kwotę zobaczysz przed zamówieniem. Nie przewidujemy wyniku sprawy; zapewniamy rzetelną analizę dokumentów i jasny plan kroków.`,
-  kroki: [["Opisz sprawę", "Wybierasz rodzaj sprawy i opisujesz sytuację własnymi słowami. Nie musisz znać prawniczego języka."], ["Dodaj dokumenty", "Wgrywasz pismo, umowę lub zdjęcia z telefonu. Treść sprawy usuwamy po 30 dniach."], ["Odbierz raport PDF", "Dostajesz ocenę sytuacji, podstawy prawne, terminy i rekomendację kroków. W wariancie z pismem także projekt pisma w PDF. Wynik zwykle do 15 minut."]] as [string, string][],
+  cena: `Analiza od ${CENA_ANALIZY} zł`,
+  zakres: `Dokładny zakres, cenę netto, kwotę VAT i cenę brutto do zapłaty zobaczysz przed zamówieniem. Nie przewidujemy wyniku sprawy; zapewniamy rzetelną analizę dokumentów i jasny plan kroków.`,
+  kroki: [["Opisz sprawę", "Wybierasz rodzaj sprawy i opisujesz sytuację własnymi słowami. Nie musisz znać prawniczego języka."], ["Dodaj dokumenty", "Wgrywasz pismo, umowę lub zdjęcia z telefonu. Sprawę bez konta usuwamy po 30 dniach."], ["Odbierz raport PDF", "Dostajesz ocenę sytuacji, podstawy prawne, terminy i rekomendację kroków. W wariancie z pismem także projekt pisma w PDF. Wynik zwykle do 15 minut."]] as [string, string][],
   ctaGlowne: "Opisz sprawę",
   ctaDrugie: "Zobacz przykład analizy",
 };
@@ -145,7 +145,7 @@ export const STRONY_POMOCY: StronaPomocy[] = [
       ["Do którego sądu składa się pozew o rozwód?", "Do sądu okręgowego. Miejscowo właściwy jest zwykle sąd ostatniego wspólnego miejsca zamieszkania małżonków, jeśli choć jedno z nich nadal mieszka w jego okręgu."],
       ["Czym różni się rozwód z orzekaniem o winie od rozwodu bez orzekania?", "Przy rozwodzie bez orzekania o winie sąd nie ustala winnego rozkładu pożycia, co wymaga zgodnego stanowiska małżonków w tej kwestii. Przy orzekaniu o winie sąd bada przyczyny rozkładu."],
       ["Ile wynosi opłata sądowa od pozwu?", "Opłata od pozwu o rozwód wynosi 600 zł i jest opłatą sądową, niezależną od naszej usługi. Szczegóły sprawdź w przepisach o kosztach sądowych."],
-      ["Czy ktoś zobaczy moją sprawę?", "Treść sprawy i wgrane pliki usuwamy automatycznie po 30 dniach, a połączenie jest szyfrowane. Zasady przetwarzania opisuje Polityka prywatności."],
+      ["Czy ktoś zobaczy moją sprawę?", "Treść sprawy zgłoszonej bez konta i wgrane pliki usuwamy automatycznie po 30 dniach; sprawy w koncie zostają w przestrzeni konta. Połączenie jest szyfrowane. Zasady przetwarzania opisuje Polityka prywatności."],
     ],
     poradnik: "rozwod-krok-po-kroku",
   },

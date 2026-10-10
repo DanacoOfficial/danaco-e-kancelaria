@@ -31,11 +31,11 @@ Usługa ma charakter informacyjny, analityczny i pomocniczy. Przy podejmowaniu i
 `,
 
   "cennik": `# CENNIK
-Obowiązuje od: 08.10.2026 r.
+Obowiązuje od: 23.10.2026 r.
 
 ## Ceny pakietów
 
-Ceny Usług są cenami brutto i mają charakter ryczałtowy: cena wybranego pakietu obejmuje opracowanie Materiałów mieszczących się w limicie stron i rozmiaru przewidzianym dla tego pakietu. Najtańszy pakiet kosztuje **149 zł brutto**. Aktualny wykaz pakietów, dodatków (w szczególności Lex Boost i Lex Boost+) oraz konsultacji eksperckiej znajduje się na stronie Cennik.
+Ceny Usług w cenniku są cenami netto i mają charakter ryczałtowy: cena wybranego pakietu obejmuje opracowanie Materiałów mieszczących się w limicie stron i rozmiaru przewidzianym dla tego pakietu. Najtańszy pakiet kosztuje **149 zł** (cena netto). Aktualny wykaz pakietów, dodatków (w szczególności Lex Boost i Lex Boost+) oraz konsultacji eksperckiej znajduje się na stronie Cennik.
 
 ## Limity dokumentów
 
@@ -44,7 +44,7 @@ Ceny Usług są cenami brutto i mają charakter ryczałtowy: cena wybranego paki
 
 ## Cena końcowa
 
-Ostateczna cena zamówienia jest prezentowana w koszyku przed dokonaniem płatności. Cena zależy od wybranego pakietu oraz dodatków.
+Ostateczna cena zamówienia jest prezentowana w koszyku przed złożeniem zamówienia i dokonaniem płatności: cena netto, kwota podatku VAT (23%) i cena brutto do zapłaty, także łącznie z wybranymi dodatkami. Cena zależy od wybranego pakietu oraz dodatków.
 
 ## Płatności
 
@@ -52,7 +52,7 @@ Płatności obsługiwane są przez zewnętrznego operatora płatności wskazaneg
 
 ## Informacja dodatkowa
 
-Ceny podawane na Platformie są cenami brutto, chyba że wyraźnie wskazano inaczej.
+Ceny podawane w cenniku są cenami netto; do ceny netto doliczany jest podatek VAT według stawki 23%, a płatność obejmuje cenę brutto.
 `,
 
   "cookies": `# POLITYKA COOKIES PLATFORMY e-kancelaria.app
@@ -1350,7 +1350,7 @@ Ja/My (*) niniejszym informuję/informujemy (*) o odstąpieniu od umowy o dostar
 `,
 
   "owu": `# OGÓLNE WARUNKI UMOWY (OWU)
-Obowiązuje od: 09.10.2026 r.
+Obowiązuje od: 23.10.2026 r.
 
 ## § 1. Definicje
 
@@ -1399,6 +1399,7 @@ Obowiązuje od: 09.10.2026 r.
 5. Oświadczenia, o których mowa w ust. 4, Użytkownik składa w formularzu zamówienia przez zaznaczenie odrębnych pól wyboru.
 6. Po opłaceniu zamówienia Operator przekazuje Użytkownikowi na trwałym nośniku (wiadomością e-mail) potwierdzenie zawarcia Umowy i treść złożonych oświadczeń.
 7. Umowę o Produkt zawiera się w trybie określonym w § 5 ust. 8–10 Regulaminu. Opłata za Abonament jest pobierana z góry za każdy Okres rozliczeniowy, w sposób określony w § 7 ust. 11 Regulaminu, a dostęp do pakietu LexArena i funkcji Abonamentu rozpoczyna się z chwilą zaksięgowania płatności.
+8. Ceny w cenniku są cenami netto. Do ceny netto doliczany jest podatek od towarów i usług według stawki 23%. Przed złożeniem zamówienia Użytkownik widzi cenę netto, kwotę podatku od towarów i usług oraz cenę brutto do zapłaty; płatność obejmuje cenę brutto. Szczegółowe zasady określa § 7 Regulaminu.
 
 ## § 4. Obowiązki i oświadczenia Użytkownika
 
@@ -2018,12 +2019,12 @@ Obowiązuje od: 23.10.2026 r.
    - e) dzienniki serwera zawierające adres IP, dane przeglądarki i adres odwiedzanej podstrony — do 90 dni; wpisy służące ograniczaniu nadużyć (adres IP, odcisk urządzenia) — do 30 dni; pozostałe dane techniczne, logi i dane bezpieczeństwa — przez okres uzasadniony potrzebami bezpieczeństwa, diagnostyki i rozliczalności;
    - f) adres e-mail zapisany na potrzeby przypomnienia o niedokończonym zgłoszeniu — do wysłania jednego przypomnienia, rezygnacji z niego albo zakupu, najdłużej 30 dni;
    - g) odsyłacze logowania i potwierdzenia adresu — 30 dni; dziennik wysyłki wiadomości e-mail — 90 dni;
-   - h) treść sprawy, czyli odpowiedzi z formularza, dane do komparycji pisma (w tym numer PESEL), wgrane dokumenty, wynik analizy, gotowe pismo i raport w formacie PDF oraz ich kopie robocze w systemach wykonujących analizę — 30 dni od dostarczenia wyniku, a w przypadku sprawy nieopłaconej, niedokończonej albo zakończonej błędem — 30 dni od ostatniej zmiany sprawy; zwrot płatności lub spór płatniczy przedłuża ten okres do 30 dni od ich zarejestrowania; po upływie okresu treść jest trwale usuwana, a adres e-mail przy sprawie zastępowany pseudonimem, z zastrzeżeniem lit. m;
+   - h) treść sprawy, czyli odpowiedzi z formularza, dane do komparycji pisma (w tym numer PESEL), wgrane dokumenty, wynik analizy, gotowe pismo i raport w formacie PDF oraz ich kopie robocze w systemach wykonujących analizę — 30 dni od dostarczenia wyniku, a w przypadku sprawy nieopłaconej, niedokończonej albo zakończonej błędem — 30 dni od ostatniej zmiany sprawy; zwrot płatności lub spór płatniczy przedłuża ten okres do 30 dni od ich zarejestrowania; po upływie okresu treść jest trwale usuwana, a adres e-mail przy sprawie zastępowany pseudonimem; okres ten dotyczy sprawy zgłoszonej bez konta albo przypisanej do konta, którego adres e-mail nie został potwierdzony, a zakończona analiza przypisana do konta z potwierdzonym adresem e-mail jest przechowywana zgodnie z lit. m;
    - i) dokumentacja rozliczeniowa zamówienia, czyli numer sprawy, pakiet, stan i identyfikatory płatności, daty oraz dowód wyrażonych zgód — przez okres wymagany przepisami podatkowymi i rachunkowymi oraz do przedawnienia roszczeń, nie dłużej niż 6 lat od złożenia zamówienia;
    - j) dane umówienia konsultacji eksperckiej (adres e-mail, terminy, dane kontaktowe i uwagi) — 30 dni od zakończenia konsultacji;
    - k) konto użytkownika — do czasu jego usunięcia, a konto, którego adres e-mail nie został potwierdzony — 30 dni od założenia;
    - l) zdarzenia statystyczne formularza zgłoszenia oraz dane z pomiaru czasu na stronie — 12 miesięcy;
-   - m) treści w przestrzeni konta, czyli pliki, notatki i dokumenty zapisane z bazy prawa Danaco LEX, a także wyniki analiz zachowane w przestrzeni konta (wraz z treścią sprawy, o której mowa w lit. h) — w ramach konta i limitu jego planu, do czasu ich usunięcia przez użytkownika albo usunięcia konta; zakończona analiza przypisana do potwierdzonego konta, której okres z lit. h upływa, zostaje zachowana w przestrzeni konta, jeżeli mieści się w jej wolnej pojemności, a w przeciwnym razie jej treść jest usuwana zgodnie z lit. h; zwolnienie analizy z przestrzeni konta przez użytkownika rozpoczyna od nowa okres z lit. h; przekroczenie pojemności po zmianie planu nie powoduje usunięcia treści;
+   - m) treści w przestrzeni konta, czyli pliki, notatki i dokumenty zapisane z bazy prawa Danaco LEX, a także wyniki analiz zachowane w przestrzeni konta (wraz z treścią sprawy, o której mowa w lit. h) — w ramach konta, do czasu ich usunięcia przez użytkownika albo usunięcia konta; zakończona analiza przypisana do konta z potwierdzonym adresem e-mail nie jest usuwana po upływie okresu z lit. h, lecz zostaje zachowana w przestrzeni konta, także ponad jej wolną pojemność; zwolnienie analizy z przestrzeni konta przez użytkownika rozpoczyna od nowa okres z lit. h; jeżeli użytkownik przestanie opłacać plan konta, treści zapisane w przestrzeni konta przed końcem opłaconego okresu (a przy zaległości w opłacie — przed końcem karencji) są usuwane po upływie 30 dni od tej chwili, chyba że wcześniej zostanie zawarta umowa o plan konta; przekroczenie pojemności przestrzeni konta nie powoduje usunięcia treści;
    - n) zapisy zapytań do wyszukiwarki z asystentem sztucznej inteligencji (czas, rodzaj i sposób rozliczenia, bez treści pytania) — 90 dni; ruchy salda zapytań jednorazowych i kredytów AI — do usunięcia konta, a dokumentacja ich zakupu — zgodnie z lit. i;
    - o) niedokończony zapis pliku w przestrzeni konta (przerwany w trakcie przesyłania) — 1 dzień;
    - p) informacje analityczne zbierane za pomocą Google Analytics — 14 miesięcy.
@@ -2269,19 +2270,19 @@ Obowiązuje od: 23.10.2026 r.
 
 ## § 7. Ceny i płatności
 
-1. Ceny Usług prezentowane na Platformie są cenami brutto, chyba że wyraźnie wskazano inaczej.
+1. Ceny Usług i Produktów podawane w cenniku oraz na stronach Platformy są cenami netto; w cenniku cena jest podawana wyłącznie kwotą netto. Do ceny netto doliczany jest podatek od towarów i usług według stawki 23%. Przed złożeniem Zamówienia, w koszyku i w podsumowaniu zamówienia, Użytkownik widzi cenę netto, kwotę podatku od towarów i usług oraz cenę brutto do zapłaty, także łącznie z wybranymi dodatkami.
 2. Cenę Usługi określa wybrany pakiet oraz ewentualne dodatki, wskazane w cenniku prezentowanym na Platformie i w koszyku formularza zgłoszenia. Cena pakietu jest ceną ryczałtową i obejmuje opracowanie Materiałów mieszczących się w limicie stron i rozmiaru przewidzianym dla tego pakietu.
 3. Dodatki (w szczególności Lex Boost i Lex Boost+), rozbudowa analizy oraz konsultacja ekspercka są odpłatne według cennika; mogą być zamawiane przy składaniu Zamówienia albo, jeżeli Platforma to przewiduje, po udostępnieniu Wyniku.
-4. Ostateczna cena Zamówienia jest prezentowana Użytkownikowi przed dokonaniem płatności.
+4. Ostateczna cena Zamówienia, obejmująca cenę netto, kwotę podatku od towarów i usług oraz cenę brutto do zapłaty, jest prezentowana Użytkownikowi przed złożeniem Zamówienia i dokonaniem płatności. Operator płatności pobiera cenę brutto.
 5. Płatności są obsługiwane przez zewnętrznego operatora płatności Stripe lub innego operatora wskazanego na Platformie.
 6. Operator nie przechowuje pełnych danych kart płatniczych Użytkowników, o ile nie wynika to z konieczności technicznej lub prawnej przewidzianej przez dostawcę płatności.
 7. Dostępne metody płatności są wskazywane na Platformie i mogą obejmować w szczególności kartę płatniczą, BLIK, Google Pay, Apple Pay, MobilePay, Klarna lub inne metody udostępnione przez operatora płatności.
 8. Brak skutecznego zaksięgowania płatności może uniemożliwić zawarcie Umowy albo rozpoczęcie realizacji Zamówienia.
 9. Operator nie ponosi odpowiedzialności za opóźnienia, błędy lub brak możliwości dokonania płatności wynikające z działania zewnętrznego operatora płatności, banku Użytkownika albo infrastruktury teleinformatycznej niezależnej od Operatora.
-10. Cena Produktu, waluta rozliczenia (złoty polski albo euro) oraz, w przypadku Abonamentu, cykliczny charakter opłaty są prezentowane Użytkownikowi w formularzu zamówienia produktu przed dokonaniem płatności. Cena Produktu ustalona przy zawarciu Umowy nie podlega podwyższeniu w czasie jej trwania.
+10. Cena Produktu (cena netto, kwota podatku od towarów i usług oraz cena brutto do zapłaty), waluta rozliczenia (złoty polski albo euro) oraz, w przypadku Abonamentu, cykliczny charakter opłaty są prezentowane Użytkownikowi w podsumowaniu zamówienia produktu przed dokonaniem płatności. Cena Produktu ustalona przy zawarciu Umowy nie podlega podwyższeniu w czasie jej trwania.
 11. Opłata za Abonament jest płatna z góry za każdy Okres rozliczeniowy. Pierwszą opłatę Użytkownik uiszcza przy zawarciu Umowy, a opłaty za kolejne Okresy rozliczeniowe są pobierane automatycznie przez operatora płatności, na początku każdego z nich, przy użyciu metody płatności wskazanej przy zawarciu Umowy. Dla Abonamentu dostępne są wyłącznie metody płatności umożliwiające płatności cykliczne, wskazane przez operatora płatności w formularzu płatności.
 12. Użytkownik, którego adres poczty elektronicznej został wpisany na listę oczekujących LexArena, płaci przy pierwszym zakupie pakietu LexArena obniżoną cenę early-access, wskazaną na stronie LexArena. Obniżka jest naliczana automatycznie w formularzu zamówienia produktu i przysługuje jednorazowo.
-13. Ceny Planów konta są podawane w euro jako ceny netto za miesiąc, a rozliczenie następuje w euro. Do ceny doliczany jest podatek od towarów i usług według stawki 23%; cena netto, kwota podatku i kwota brutto do zapłaty są prezentowane w formularzu płatności operatora płatności przed dokonaniem płatności. Konto Podstawowe kosztuje 4 € netto miesięcznie i jest płatne wyłącznie rocznie, jedną płatnością z góry za 12 miesięcy (48 € netto, tj. 59,04 € brutto). Konto Premium kosztuje 12 € netto miesięcznie (14,76 € brutto), a Konto Kancelaria — 60 € netto miesięcznie (73,80 € brutto); oba plany są płatne miesięcznie. Do opłat za Plan konta stosuje się ust. 11 odpowiednio.
+13. Ceny Planów konta są podawane w euro jako ceny netto za miesiąc, a rozliczenie następuje w euro. Do ceny doliczany jest podatek od towarów i usług według stawki 23%; cena netto, kwota podatku i kwota brutto do zapłaty są prezentowane w podsumowaniu zamówienia oraz w formularzu płatności operatora płatności przed dokonaniem płatności. Konto Podstawowe kosztuje 4 € netto miesięcznie i jest płatne wyłącznie rocznie, jedną płatnością z góry za 12 miesięcy (48 € netto, tj. 59,04 € brutto). Konto Premium kosztuje 12 € netto miesięcznie (14,76 € brutto), a Konto Kancelaria — 60 € netto miesięcznie (73,80 € brutto); oba plany są płatne miesięcznie. Do opłat za Plan konta stosuje się ust. 11 odpowiednio.
 14. Ceny Kredytów AI i Zapytania jednorazowego są podawane w euro jako ceny netto, a rozliczenie następuje w euro. Do ceny doliczany jest podatek od towarów i usług według stawki 23%, a ust. 13 zdanie drugie stosuje się odpowiednio. Ceny wynoszą: Zapytanie jednorazowe — 2 € netto (2,46 € brutto), pakiet 100 Kredytów AI — 6 € netto (7,38 € brutto), pakiet 200 Kredytów AI — 12 € netto (14,76 € brutto). Ceny pakietów Kredytów B2B wynoszą: Starter (5 000 Kredytów AI) — 300 € netto (369 € brutto), Professional (25 000 Kredytów AI) — 1 375 € netto (1 691,25 € brutto), Enterprise (100 000 Kredytów AI) — 4 500 € netto (5 535 € brutto).
 15. Ceny Usług, w szczególności pakietów analizy, pism i dodatków, nie zależą od posiadania Konta ani Planu konta.
 
@@ -2343,8 +2344,8 @@ Obowiązuje od: 23.10.2026 r.
 4. Po wykorzystaniu limitu tygodniowego, a na koncie bezpłatnym od początku, Zapytanie AI jest rozliczane kolejno z nabytych Zapytań jednorazowych, a następnie z Kredytów AI. Liczbę Kredytów AI rozliczanych za jedno Zapytanie AI określa Operator; nie może ona zostać zmieniona na niekorzyść Użytkownika w odniesieniu do Kredytów AI nabytych przed zmianą. Saldo Kredytów AI i Zapytań jednorazowych oraz wykorzystanie limitu tygodniowego są widoczne w panelu Konta. Zapytania jednorazowe i Kredyty AI nie wygasają z upływem czasu.
 5. Korzystanie z Bazy LEX w formie repozytorium, w tym wyszukiwanie bez asystenta sztucznej inteligencji, nie jest objęte limitem Zapytań AI. Treści Bazy LEX mają charakter informacyjny; do omówień przygotowywanych przez asystenta sztucznej inteligencji stosuje się odpowiednio § 9.
 6. W Przestrzeni konta Użytkownik może zapisywać pliki (PDF, JPEG, PNG, DOC, DOCX, TXT, o rozmiarze do 20 MB każdy), notatki oraz treści Bazy LEX w formie notatki albo dokumentu PDF, a także zachowywać Wyniki. Do treści zapisanych w Przestrzeni konta stosuje się odpowiednio § 4 ust. 6 i § 6 ust. 1.
-7. Treści w Przestrzeni konta, w tym zachowane Wyniki, są przechowywane w ramach Konta i limitu Planu konta — do chwili ich usunięcia przez Użytkownika albo usunięcia Konta. Wynik Usługi przypisanej do Konta, którego standardowy okres przechowywania określony w Polityce prywatności upływa, zostaje zachowany w Przestrzeni konta automatycznie, jeżeli mieści się w jej wolnej pojemności; w przeciwnym razie jego treść jest usuwana zgodnie z Polityką prywatności. Użytkownik może w każdej chwili zachować Wynik w Przestrzeni konta albo zwolnić zajmowane przez niego miejsce.
-8. Jeżeli treści w Przestrzeni konta przekraczają pojemność wynikającą z Planu konta, w szczególności po zakończeniu Planu konta, treści te nie są usuwane, a zapisywanie nowych treści jest wstrzymane do czasu zwolnienia miejsca albo zawarcia Umowy o Plan konta o wyższej pojemności.
+7. Treści w Przestrzeni konta, w tym zachowane Wyniki, są przechowywane w ramach Konta — do chwili ich usunięcia przez Użytkownika, usunięcia Konta albo upływu terminu, o którym mowa w ust. 8 zdanie drugie. Wynik Usługi przypisanej do Konta, którego adres poczty elektronicznej został potwierdzony, nie jest usuwany po upływie standardowego okresu przechowywania określonego w Polityce prywatności, lecz zostaje zachowany w Przestrzeni konta automatycznie, także wtedy, gdy przekracza jej wolną pojemność. Treść Usługi zamówionej bez Konta albo przypisanej do Konta, którego adres poczty elektronicznej nie został potwierdzony, jest usuwana po upływie 30 dni zgodnie z Polityką prywatności. Użytkownik może w każdej chwili zachować Wynik w Przestrzeni konta albo zwolnić zajmowane przez niego miejsce; treść zwolnionego Wyniku jest usuwana po upływie 30 dni od zwolnienia.
+8. Jeżeli treści w Przestrzeni konta przekraczają pojemność wynikającą z Planu konta, treści te nie są z tego powodu usuwane, a zapisywanie nowych treści jest wstrzymane do czasu zwolnienia miejsca albo zawarcia Umowy o Plan konta o wyższej pojemności. Jeżeli Użytkownik przestanie opłacać Plan konta (w szczególności po rezygnacji z Planu konta, po bezskutecznym upływie karencji na zapłatę zaległej opłaty albo po zakończeniu Umowy o Plan konta), po upływie 30 dni od końca opłaconego okresu, a w przypadku zaległości — od końca karencji, treści zapisane w Przestrzeni konta przed tą chwilą, w tym zachowane Wyniki, są trwale usuwane; Konto pozostaje kontem bezpłatnym. Zawarcie Umowy o Plan konta przed upływem tego terminu zapobiega usunięciu treści. Termin usunięcia jest widoczny w panelu Konta.
 9. Do Planu konta stosuje się odpowiednio § 8a ust. 6, 7 i 9, z tym że Konto Podstawowe odnawia się na kolejne roczne Okresy rozliczeniowe. Z jednym Kontem może być jednocześnie związany tylko jeden Plan konta; zmiana Planu konta wymaga zawarcia nowej Umowy po wygaśnięciu dotychczasowego Planu konta. Plan konta nie wyłącza zawarcia Umowy o Abonament.
 10. Usunięcie Konta powoduje trwałe usunięcie treści Przestrzeni konta. Niewykorzystane Zapytania jednorazowe i Kredyty AI wygasają z chwilą usunięcia Konta; saldo Zapytań jednorazowych i Kredytów AI jest widoczne w panelu Konta przed jego usunięciem.
 11. Na zamówienie Użytkownika Operator wykonuje eksport danych Konta z serwera Platformy, obejmujący kopię danych Konta. Cena eksportu wynosi 499 zł netto; do ceny doliczany jest podatek od towarów i usług według stawki 23%. Eksport zamawia się za pomocą formularza dostępnego w panelu Konta, w zakładce „Mój profil”; złożenie zamówienia wymaga potwierdzenia zgody na zapłatę ceny. Sposób zapłaty, termin wykonania eksportu i sposób przekazania kopii danych Operator uzgadnia z Użytkownikiem wiadomością e-mail przed wykonaniem eksportu.

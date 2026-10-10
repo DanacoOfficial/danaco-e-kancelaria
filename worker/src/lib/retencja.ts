@@ -1,12 +1,14 @@
 /**
- * Retencja danych (RODO) w D1 i R2 zgodnie z Polityką prywatności § 9 ust. 2. Treści przestrzeni konta
- * trwają do usunięcia przez użytkownika albo konta; wygasająca analiza konta trafia do przestrzeni, jeśli się mieści.
+ * Retencja danych (RODO) w D1 i R2 zgodnie z Polityką prywatności § 9 ust. 2 (decyzja właściciela z 10.10.2026):
+ * sprawa bez potwierdzonego konta traci treść po 30 dniach; zakończona analiza potwierdzonego konta zostaje
+ * w przestrzeni konta; po 30 dniach od końca opłaconego planu konta znika zawartość przestrzeni sprzed tej chwili.
  */
 // Zegar dobowy (02:30 UTC) i trasa /internal/retencja; „proba” liczy, „wykonaj” usuwa; kroki są niezależne.
 
 import type { Env } from "../index";
 import { kluczePlikow } from "./pliki";
-import { planUzytkownika, SQL_BAJTY_SPRAWY, SQL_ZAJETA_PRZESTRZEN, zachowajSprawe } from "./plan-konta";
+import { planWygasly, zachowajSprawe } from "./plan-konta";
+import { sqlRodziny } from "./produkty";
 
 const DZIEN_MS = 24 * 60 * 60 * 1000;
 
@@ -28,6 +30,7 @@ export const OKRESY_DNI = {
   rezerwacjaUploadu: 1,
   rezerwacjaPrzestrzeni: 1,
   zapytaniaAi: 90,
+  przestrzenPoPlanie: 30,
 } as const;
 
 /** Ta sama domena pseudonimów co przy usunięciu konta (routes/users.ts). */
@@ -42,8 +45,10 @@ export interface WynikKroku {
   kandydaci: number;
   zmienione: number;
   pliki?: number;
-  /** Analizy kont przeniesione do przestrzeni konta zamiast usunięcia treści (w próbie: które by się zmieściły). */
+  /** Analizy potwierdzonych kont zachowane w przestrzeni konta zamiast usunięcia treści. */
   zachowane?: number;
+  /** Przestrzeń po planie konta (kandydaci i zmienione liczą konta): sprawy i wpisy plików do usunięcia albo usunięte. */
+  elementy?: number;
   blad?: string;
 }
 
@@ -151,14 +156,11 @@ async function trescSpraw(env: Env, o: Required<Opcje>, raport: RaportRetencji):
   }>();
 
   for (const s of porcja.results ?? []) {
-    // Zakończona analiza aktywnego konta zostaje w przestrzeni konta, jeśli mieści się w limicie planu,
-    // chyba że użytkownik sam ją z przestrzeni zwolnił: wtedy treść znika po 30 dniach, jak obiecuje panel.
+    // Zakończona analiza potwierdzonego konta zostaje w przestrzeni konta bez względu na limit planu (decyzja
+    // z 10.10.2026), chyba że użytkownik sam ją zwolnił: wtedy treść znika po 30 dniach, jak obiecuje panel.
     if (s.status === "completed" && s.tresc && s.user_id && s.konto_zwolniona_at == null
       && await kontoAktywneRetencji(env, s.user_id)) {
-      const { plan } = await planUzytkownika(env, s.user_id, o.teraz);
-      const zachowana = o.tryb === "wykonaj"
-        ? await zachowajSprawe(env, s.id, s.user_id, plan.przestrzenB, o.teraz, true)
-        : await miesciSieWPrzestrzeni(env, s.id, s.user_id, plan.przestrzenB);
+      const zachowana = o.tryb === "wykonaj" ? await zachowajSprawe(env, s.id, s.user_id, null, o.teraz, true) : true;
       if (zachowana) {
         wynik.zachowane = (wynik.zachowane ?? 0) + 1;
         continue;
@@ -188,17 +190,77 @@ async function trescSpraw(env: Env, o: Required<Opcje>, raport: RaportRetencji):
   return wynik;
 }
 
+/** Konto założone przez klienta: adres potwierdzony (logowanie odsyłaczem) i konto nieusunięte. */
 async function kontoAktywneRetencji(env: Env, userId: string): Promise<boolean> {
   const w = await env.DB.prepare("SELECT 1 AS ok FROM users WHERE id = ? AND email NOT LIKE ? AND email_verified_at IS NOT NULL")
     .bind(userId, `%${DOMENA_USUNIETYCH}`).first();
   return !!w;
 }
 
-async function miesciSieWPrzestrzeni(env: Env, caseId: string, userId: string, limitB: number): Promise<boolean> {
-  const w = await env.DB.prepare(
-    `SELECT ${SQL_ZAJETA_PRZESTRZEN} + ${SQL_BAJTY_SPRAWY} <= ? AS miesci FROM cases WHERE id = ?`,
-  ).bind(userId, userId, limitB, caseId).first<{ miesci: number }>();
-  return !!w?.miesci;
+// Treść sprawy konta sprzed końca planu; sprawa w toku i sprawa macierzysta czekającego dokupienia zostają (jak w tresc_spraw).
+const WARUNEK_SPRAWY_PO_PLANIE = `user_id = ?1 AND created_at < ?2 AND status NOT IN ('paid', 'analyzing') AND (
+    access_token IS NOT NULL OR result IS NOT NULL OR konto_zachowane_at IS NOT NULL
+    OR (answers IS NOT NULL AND answers NOT IN ('', '{}'))
+    OR (file_keys IS NOT NULL AND file_keys NOT IN ('', '[]'))
+    OR dane_pisma IS NOT NULL
+  ) AND NOT EXISTS (SELECT 1 FROM cases d WHERE d.parent_case_id = cases.id AND d.status IN ('paid', 'analyzing'))`;
+
+/**
+ * Plan konta przestał być opłacany (rezygnacja, zaległość po karencji, zakończenie): po 30 dniach od końca dostępu
+ * znika zawartość przestrzeni konta zapisana przed tą chwilą — pliki, notatki, eksporty i treść spraw konta.
+ * Treści dodane później, już na koncie bezpłatnym, zostają. Plan przyznany przez Operatora nie wygasa.
+ */
+async function przestrzenPoPlanie(env: Env, o: Required<Opcje>): Promise<WynikKroku> {
+  const prog = o.teraz - OKRESY_DNI.przestrzenPoPlanie * DZIEN_MS;
+  const konta = await env.DB.prepare(
+    `SELECT DISTINCT a.user_id AS id FROM abonamenty a JOIN users u ON u.id = a.user_id
+     WHERE ${sqlRodziny("konto", "a")} AND u.email NOT LIKE ?
+       AND NOT EXISTS (SELECT 1 FROM konto_plany_przyznane p WHERE p.user_id = a.user_id)
+     LIMIT ${MAKS_LICZONYCH}`,
+  ).bind(`%${DOMENA_USUNIETYCH}`).all<{ id: string }>();
+  const wynik: WynikKroku = { kandydaci: 0, zmienione: 0, pliki: 0, elementy: 0 };
+
+  for (const { id: userId } of konta.results ?? []) {
+    const wygasly = await planWygasly(env, userId, o.teraz);
+    if (!wygasly || wygasly.koniec > prog) continue;
+    const pliki = await env.DB.prepare(
+      "SELECT id, klucz FROM konto_pliki WHERE user_id = ? AND created_at < ? ORDER BY created_at LIMIT 1000",
+    ).bind(userId, wygasly.koniec).all<{ id: string; klucz: string }>();
+    const sprawy = await env.DB.prepare(
+      `SELECT id, file_keys FROM cases WHERE ${WARUNEK_SPRAWY_PO_PLANIE} ORDER BY created_at LIMIT ?3`,
+    ).bind(userId, wygasly.koniec, o.maksSpraw).all<{ id: string; file_keys: string | null }>();
+    const doUsuniecia = (pliki.results?.length ?? 0) + (sprawy.results?.length ?? 0);
+    if (doUsuniecia === 0) continue;
+    wynik.kandydaci++;
+
+    if (o.tryb === "proba") {
+      wynik.elementy = (wynik.elementy ?? 0) + doUsuniecia;
+      wynik.pliki = (wynik.pliki ?? 0) + (pliki.results?.length ?? 0);
+      for (const s of sprawy.results ?? []) wynik.pliki = (wynik.pliki ?? 0) + await policzPlikiSprawy(env, s.id, s.file_keys);
+      continue;
+    }
+    try {
+      for (const p of pliki.results ?? []) {
+        if (p.klucz.startsWith(`konto/${userId}/`)) {
+          await env.FILES.delete(p.klucz);
+          wynik.pliki = (wynik.pliki ?? 0) + 1;
+        }
+        wynik.elementy = (wynik.elementy ?? 0) + await zmien(env, "DELETE FROM konto_pliki WHERE id = ?", p.id);
+      }
+      for (const s of sprawy.results ?? []) {
+        wynik.pliki = (wynik.pliki ?? 0) + await usunPlikiSprawy(env, s.id, s.file_keys);
+        wynik.elementy = (wynik.elementy ?? 0) + await zmien(env,
+          `UPDATE cases SET email = ?, answers = '{}', result = NULL, file_keys = '[]', file_bytes = 0, file_count = 0,
+                  pliki_retencja_at = ?, access_token = NULL, dane_pisma = NULL, dane_pisma_at = NULL,
+                  konto_zachowane_at = NULL, konto_bajty = 0 WHERE id = ?`,
+          pseudonimSprawy(s.id), o.teraz, s.id);
+      }
+      wynik.zmienione++;
+    } catch (err) {
+      wynik.blad = `konto ${userId.slice(0, 8)}: ${err instanceof Error ? err.message : String(err)}`.slice(0, 200);
+    }
+  }
+  return wynik;
 }
 
 /** Przerwany zapis do przestrzeni konta: rezerwacja starsza niż doba znika razem z ewentualnym obiektem R2. */
@@ -393,6 +455,7 @@ export async function uruchomRetencje(env: Env, opcje: Opcje): Promise<RaportRet
     ["rezerwacje_uploadow", () => stareRezerwacjeUploadow(env, o)],
     ["rezerwacje_przestrzeni_konta", () => rezerwacjePrzestrzeni(env, o)],
     ["tresc_spraw", () => trescSpraw(env, o, raport)],
+    ["przestrzen_po_planie", () => przestrzenPoPlanie(env, o)],
     ["wyniki_biegow_silnika", () => wynikiBiegow(env, o)],
     ["metadane_biegow_silnika", () => usunStare(env, o, "analizy_cli", "created_at", OKRESY_DNI.metadaneBieguSilnika)],
     ["zdarzenia_statystyczne", () => usunStare(env, o, "funnel_events", "created_at", OKRESY_DNI.zdarzeniaStatystyczne)],

@@ -47,7 +47,7 @@ export default function PlanyKonta({ stan, wyroznij }: { stan: StanKonta; wyrozn
         <p className="text-sm text-[var(--color-text-secondary)] mb-5 max-w-3xl">
           Plan konta to subskrypcja stałego użytkownika: przestrzeń na pliki i tygodniowy limit zapytań do wyszukiwarki AI bazy LEX.
           Jest niezależny od opłat za analizy i pisma — ich ceny pozostają bez zmian. Ceny planów i kredytów są cenami netto w euro;
-          do zapłaty doliczamy VAT 23%, a kwotę netto i brutto pokazuje kasa Stripe.
+          do zapłaty doliczamy VAT 23%, a cenę netto, kwotę VAT i cenę brutto pokazuje podsumowanie zamówienia przed płatnością.
           Limit zapytań odnawia się w każdy poniedziałek o 00:00.
         </p>
         <div className="grid md:grid-cols-2 xl:grid-cols-4 gap-4">

@@ -2,7 +2,7 @@ import type { Env } from "../index";
 import { rowneStalyCzas, sekretZgodny } from "../lib/auth";
 import { produkt } from "../lib/produkty";
 import {
-  koniecTygodnia, planUzytkownika, saldo, SQL_BAJTY_SPRAWY, SQL_ZAJETA_PRZESTRZEN, zachowajSprawe, zajetaPrzestrzen,
+  koniecTygodnia, planUzytkownika, planWygasly, saldo, SQL_BAJTY_SPRAWY, SQL_ZAJETA_PRZESTRZEN, zachowajSprawe, zajetaPrzestrzen,
   zuzycieTygodnia, zuzyjZapytanie, zwrocZapytanie,
 } from "../lib/plan-konta";
 import { ALLOWED_MIME_TYPES, dolaczPlikDoSprawy, zawartoscZgodnaZTypem } from "./cases";
@@ -12,6 +12,7 @@ import { REPLY_TO_DEFAULT, wyslijPoczte } from "../lib/resend";
 import { templateZamowienieEksportu } from "../lib/email-templates";
 import { CENA_EKSPORTU_NETTO_GR, opisKwoty } from "../lib/produkty";
 import { kontoB2B } from "../lib/kredyty-b2b";
+import { OKRESY_DNI } from "../lib/retencja";
 
 /**
  * Zaplecze konta klienta: stan planu, przestrzeń na pliki (pliki, notatki, eksporty z bazy LEX,
@@ -85,6 +86,8 @@ async function stanKonta(request: Request, env: Env): Promise<Response> {
     saldo(env, u.id, "kredyty"),
   ]);
   const p = abonament ? produkt(abonament.produkt_id) : null;
+  // Plan konta nieopłacany: zawartość przestrzeni zapisana przed końcem planu znika 30 dni po nim (lib/retencja.ts).
+  const wygasly = !dostep && !przyznany && abonament ? await planWygasly(env, u.id, teraz) : null;
   return json({
     email: u.email,
     plan: {
@@ -94,7 +97,11 @@ async function stanKonta(request: Request, env: Env): Promise<Response> {
         rezygnacjaAt: abonament.rezygnacja_at, okresMiesiecy: p.okresMiesiecy ?? 1,
       } : null,
     },
-    przestrzen: { zajeteB: zajete, limitB: plan.przestrzenB, plikow: plikow?.n ?? 0, przekroczona: zajete > plan.przestrzenB },
+    przestrzen: {
+      zajeteB: zajete, limitB: plan.przestrzenB, plikow: plikow?.n ?? 0, przekroczona: zajete > plan.przestrzenB,
+      koniecPlanuAt: wygasly?.koniec ?? null,
+      usuwanaPo: wygasly ? wygasly.koniec + OKRESY_DNI.przestrzenPoPlanie * 24 * 60 * 60 * 1000 : null,
+    },
     lexAi: {
       limitTygodniowy: plan.zapytanAiTydzien,
       wykorzystaneWTygodniu: Math.min(wykorzystane, plan.zapytanAiTydzien),

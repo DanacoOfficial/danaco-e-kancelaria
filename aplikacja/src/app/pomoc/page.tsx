@@ -6,6 +6,7 @@ import Footer from "@/components/layout/Footer";
 import BreadcrumbJsonLd from "@/components/seo/BreadcrumbJsonLd";
 import { OkruszekPomocy, PasekZaufania, TloNaglowka, IkonaTematu } from "@/components/pomoc/ElementyPomocy";
 import { POMOC_WSPOLNE, STRONY_POMOCY } from "@/data/landing-pomoc";
+import { DopisekNetto } from "@/components/ui/CenaNetto";
 
 const OPIS =
   "Nakaz zapłaty, windykacja, rozwód, alimenty, spadek, praca, najem, umowy i reklamacje. Wybierz temat i sprawdź, jak wygląda analiza sprawy online.";
@@ -48,7 +49,7 @@ export default function PomocPage() {
                 W jakiej sprawie potrzebujesz pomocy?
               </h1>
               <p className="text-lg leading-relaxed text-[var(--color-text-light-secondary)]">
-                Wybierz temat. Na stronie tematu sprawdzisz terminy, zawartość raportu i od razu opiszesz sprawę. {POMOC_WSPOLNE.cena}.
+                Wybierz temat. Na stronie tematu sprawdzisz terminy, zawartość raportu i od razu opiszesz sprawę. {POMOC_WSPOLNE.cena}<DopisekNetto />.
               </p>
             </div>
           </div>

@@ -142,17 +142,41 @@ export async function zajetaPrzestrzen(env: Env, userId: string): Promise<number
 export const SQL_BAJTY_SPRAWY = `(COALESCE(length(CAST(result AS BLOB)), 0) + COALESCE(length(CAST(answers AS BLOB)), 0)
   + COALESCE(length(CAST(dane_pisma AS BLOB)), 0) + COALESCE(file_bytes, 0))`;
 
-/** Zachowanie analizy w przestrzeni w limicie planu; zapis automatyczny pomija analizę zwolnioną przez użytkownika. */
+/** Zachowanie analizy w przestrzeni: przez użytkownika w limicie planu, przez retencję (limitB null) bez limitu. */
 export async function zachowajSprawe(
-  env: Env, caseId: string, userId: string, limitB: number, teraz = Date.now(), automatycznie = false,
+  env: Env, caseId: string, userId: string, limitB: number | null, teraz = Date.now(), automatycznie = false,
 ): Promise<boolean> {
   const w = await env.DB.prepare(
     `UPDATE cases SET konto_zachowane_at = ?, konto_bajty = ${SQL_BAJTY_SPRAWY}, konto_zwolniona_at = NULL
      WHERE id = ? AND user_id = ? AND status = 'completed' AND result IS NOT NULL AND konto_zachowane_at IS NULL
        ${automatycznie ? "AND konto_zwolniona_at IS NULL" : ""}
-       AND ${SQL_ZAJETA_PRZESTRZEN} + ${SQL_BAJTY_SPRAWY} <= ?`,
-  ).bind(teraz, caseId, userId, userId, userId, limitB).run();
+       ${limitB === null ? "" : `AND ${SQL_ZAJETA_PRZESTRZEN} + ${SQL_BAJTY_SPRAWY} <= ?`}`,
+  ).bind(...(limitB === null ? [teraz, caseId, userId] : [teraz, caseId, userId, userId, userId, limitB])).run();
   return (w.meta?.changes ?? 0) > 0;
+}
+
+export interface AbonamentPlanuKonta extends AbonamentKonta {
+  zakonczono_at: number | null;
+  updated_at: number;
+}
+
+/** Koniec dostępu planu konta, od którego biegnie 30-dniowy termin usunięcia zawartości przestrzeni. */
+export function koniecPlanu(a: AbonamentPlanuKonta): number {
+  const oplacony = a.oplacony_do ?? a.okres_od;
+  if (a.status === "zalegly") return oplacony + KARENCJA_ZALEGLOSCI_MS;
+  if (a.status === "rezygnacja") return oplacony + DOBA_MS;
+  if (a.status === "zakonczony") return a.zakonczono_at ?? a.oplacony_do ?? a.updated_at;
+  return a.oplacony_do ?? a.updated_at;
+}
+
+/** Plan konta, który przestał być opłacany: abonament i koniec dostępu; null, gdy plan trwa albo go nie było. */
+export async function planWygasly(env: Env, userId: string, teraz = Date.now()): Promise<{ abonament: AbonamentPlanuKonta; koniec: number } | null> {
+  const stan = await planUzytkownika(env, userId, teraz);
+  if (stan.dostep || stan.przyznany || !stan.abonament) return null;
+  const a = await env.DB.prepare(
+    "SELECT id, produkt_id, status, oplacony_do, rezygnacja_at, okres_od, zakonczono_at, updated_at FROM abonamenty WHERE id = ?",
+  ).bind(stan.abonament.id).first<AbonamentPlanuKonta>();
+  return a ? { abonament: a, koniec: koniecPlanu(a) } : null;
 }
 
 // ─── Saldo kredytów i zużycie limitu ────────────────────────────────────

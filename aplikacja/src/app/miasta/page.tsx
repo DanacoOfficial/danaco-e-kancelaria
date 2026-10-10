@@ -8,6 +8,7 @@ import SubpageHero from "@/components/layout/SubpageHero";
 import { cities } from "@/data/cities";
 import { topics } from "@/data/topics";
 import { breadcrumbSchema } from "@/lib/schema";
+import { MINUT_ANALIZY, MIN_ANALIZY } from "@/data/czas-realizacji";
 
 const URL = "https://e-kancelaria.app/miasta";
 
@@ -19,7 +20,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Pomoc prawna online — wybierz miasto",
     description:
-      "Pomoc prawna online dla 15 polskich miast. Pozew, rozwód, alimenty, sprzeciw od nakazu zapłaty — gotowe pismo w 15 minut.",
+      `Pomoc prawna online dla 15 polskich miast. Pozew, rozwód, alimenty, sprzeciw od nakazu zapłaty — gotowe pismo w ${MINUT_ANALIZY}.`,
     url: URL,
     siteName: "e-kancelaria.app",
     locale: "pl_PL",
@@ -77,7 +78,7 @@ export default function MiastaHubPage() {
               <p className="text-xs text-[var(--color-text-muted)] uppercase tracking-wide mt-1">mieszkańców w zasięgu</p>
             </div>
             <div className="rounded-[var(--radius-card)] border border-[var(--color-border-subtle)] bg-[var(--color-bg-card)] p-5">
-              <p className="text-3xl font-bold text-[var(--color-brand-primary)]">~15 min</p>
+              <p className="text-3xl font-bold text-[var(--color-brand-primary)]">~{MIN_ANALIZY}</p>
               <p className="text-xs text-[var(--color-text-muted)] uppercase tracking-wide mt-1">do gotowego pisma</p>
             </div>
           </div>

@@ -6,7 +6,7 @@
 
 ## Czym są Danaco Tools
 
-Danaco Tools to zestaw samodzielnych narzędzi wywoływanych przez silnik Danaco LexAI Pro lub bezpośrednio przez operatora gdy potrzebuje konkretnego narzędzia bez pełnego cyklu analitycznego (np. tylko OCR skanu, tylko wygenerowanie pisma DOCX z gotowych danych).
+Danaco Tools to zestaw samodzielnych narzędzi wywoływanych przez silnik Danaco LexAI Pro lub bezpośrednio przez operatora gdy potrzebuje konkretnego narzędzia bez pełnego cyklu analitycznego (np. tylko OCR skanu).
 
 Każde narzędzie:
 - Ma własny podkatalog w `danaco-tools/<nazwa>/` (z prefiksem `danaco-`)

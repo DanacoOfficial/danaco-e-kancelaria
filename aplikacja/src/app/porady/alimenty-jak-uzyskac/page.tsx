@@ -23,6 +23,7 @@ import SekcjaFaq from "@/components/seo/SekcjaFaq";
 import AnimacjaMarki from "@/components/media/AnimacjaMarki";
 import FilmPoradnika from "@/components/media/FilmPoradnika";
 import { animacje, filmyPoradnikow } from "@/data/media";
+import { MINUT_ANALIZY } from "@/data/czas-realizacji";
 
 /* ─── METADATA ───────────────────────────────────────────────────────────────────── */
 
@@ -1224,7 +1225,7 @@ export default function AlimentyJakUzyskacPage() {
                       <ul className="space-y-1.5">
                         {[
                           "Bez rejestracji",
-                          "Wynik w ~15 minut",
+                          `Wynik w ~${MINUT_ANALIZY}`,
                           "Gotowe do złożenia w sądzie",
                         ].map((item, i) => (
                           <li

@@ -9,13 +9,12 @@ Wersja **0.6.5** · 3 maja 2026 · Danaco Holding Group sp. z o.o. (grupa kapita
 
 ## Czym jest Danaco Core CRS
 
-Cztery komponenty pod jednym parasolem:
+Trzy komponenty pod jednym parasolem:
 
 | Komponent | Rola | Wersja | Stan |
 |---|---|---|---|
 | **Danaco LexAI Pro** | Silnik analizy prawnej (14 modułów workflow-driven — wszystkie wpięte) | v8.3.15 | ✅ aktywny |
 | **Danaco LEX** | Bazy prawne — 53 ustawy + 2 163 tezy SN/SA + 60 linii orzeczniczych + 2 komentarze (Raglewski KK + Przybysz KPA) + 34 wzory | v0.1.13 | ✅ aktywny |
-| **Danaco Docx** | MCP server — narzędzia do generowania pism procesowych w DOCX (szablon A–J wpięty w Draft) | v1.0.1 | ✅ aktywny |
 | **Danaco OCR/PDF** | Skanowanie i ekstrakcja tekstu z dokumentów | v1.0.0 | ✅ aktywne |
 
 ## Czternaście modułów silnika

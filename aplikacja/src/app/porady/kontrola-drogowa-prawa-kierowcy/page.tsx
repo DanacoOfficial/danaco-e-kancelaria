@@ -19,6 +19,7 @@ import { breadcrumbSchema } from "@/lib/schema";
 import SekcjaFaq from "@/components/seo/SekcjaFaq";
 import FilmPoradnika from "@/components/media/FilmPoradnika";
 import { filmyPoradnikow } from "@/data/media";
+import { MINUT_ANALIZY } from "@/data/czas-realizacji";
 
 /* ─── METADATA ──────────────────────────────────────────────────────────── */
 
@@ -486,7 +487,7 @@ export default function KontrolaDrogowaPage() {
               <p className="text-base mb-6 max-w-xl" style={{ color: "var(--color-text-light-secondary)" }}>
                 Platforma e-kancelaria.app przygotuje kompletną analizę postępowania mandatowego
                 i gotowy wniosek/odpowiedź do sądu — z argumentacją prawną i orzecznictwem.
-                Od 399 zł, w ~15 minut.
+                Od 399 zł, w ~{MINUT_ANALIZY}.
               </p>
               <Link
                 href="/zgloszenie?category=wykroczenie"

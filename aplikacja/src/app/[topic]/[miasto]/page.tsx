@@ -27,6 +27,7 @@ import PoradnikKategorii from "@/components/seo/PoradnikKategorii";
 import AnimacjaMarki from "@/components/media/AnimacjaMarki";
 import { animacjaTematu } from "@/data/media";
 import { sadyTematu, odpowiedzOSadzie, kartaSadu, ZRODLO_SADOW, POBRANO_SADY, type SadyTematu } from "@/lib/sady-tematu";
+import { MINUT_ANALIZY } from "@/data/czas-realizacji";
 
 /* ─────────────────────────────────────────────────────────────────────────
    Route segment config
@@ -296,7 +297,7 @@ export default async function CityTopicPage({ params }: PageProps) {
                   <p className="text-xs uppercase tracking-wide text-[var(--color-text-muted)] mb-1">
                     Czas
                   </p>
-                  <p className="text-sm font-semibold">Pismo w ~15 minut</p>
+                  <p className="text-sm font-semibold">Pismo w ~{MINUT_ANALIZY}</p>
                 </div>
                 <div className="rounded-[var(--radius-button)] border border-[var(--color-border-subtle)] p-4">
                   <FileCheck size={16} className="text-[var(--color-brand-primary)] mb-2" />
@@ -570,7 +571,7 @@ export default async function CityTopicPage({ params }: PageProps) {
                 </h3>
                 <p className="text-base text-[var(--color-text-light-secondary)] mb-6 max-w-xl">
                   Wypełnij krótki formularz, a platforma przygotuje kompletne pismo procesowe
-                  w ~15 minut. Bez rejestracji, bez wizyty u prawnika.
+                  w ~{MINUT_ANALIZY}. Bez rejestracji, bez wizyty u prawnika.
                 </p>
                 <Link
                   href={adresZgloszeniaTematu(topic.slug)}

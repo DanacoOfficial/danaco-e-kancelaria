@@ -27,6 +27,7 @@ import {
 } from "lucide-react";
 import AuthNavLink from "./AuthNavLink";
 import { otworzDokumentPrawny } from "./legal-hub-zdarzenie";
+import { adresSerwisu } from "@/lib/strefa-klienta";
 
 /* ─── ICON MAP ─────────────────────────────────────────────────────── */
 
@@ -351,9 +352,9 @@ export default function Navbar() {
 
           <div className={`relative mx-auto max-w-[var(--container-wide)] px-4 sm:px-6 flex items-center gap-3 sm:gap-8 transition-[height] duration-300 ${isScrolled ? "h-14 lg:h-[60px]" : "h-16 lg:h-[72px]"}`}>
 
-            {/* ── Logo — subtle color shift + animated underline ── */}
+            {/* ── Logo — subtle color shift + animated underline; adres bezwzględny, bo „/” na login.e-kancelaria.app otwiera panel ── */}
             <Link
-              href="/"
+              href={adresSerwisu("/")}
               className={`group font-bold tracking-tight whitespace-nowrap shrink min-w-0 font-display relative transition-all duration-300 ${isScrolled ? "text-lg" : "text-xl"}`}
             >
               {/* Lockup poziomy z pakietu identyfikacji. Wymiary podane jawnie,

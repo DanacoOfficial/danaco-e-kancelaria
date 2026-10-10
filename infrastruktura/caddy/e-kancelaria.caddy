@@ -24,7 +24,14 @@
 	}
 }
 www.e-kancelaria.app {
-	redir https://e-kancelaria.app{uri} permanent
+	# Adresy logowania i rejestracji (jak redirects() w next.config.ts) od razu na strefę klienta: jeden krok zamiast trzech.
+	@logowanie path /login /logowanie /signin /sign-in
+	@rejestracja path /register /signup /sign-up /rejestruj
+	route {
+		redir @logowanie https://login.e-kancelaria.app/zaloguj permanent
+		redir @rejestracja https://login.e-kancelaria.app/rejestracja permanent
+		redir https://e-kancelaria.app{uri} permanent
+	}
 }
 e-kancelaria.app {
 	encode zstd gzip

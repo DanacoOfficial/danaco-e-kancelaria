@@ -22,13 +22,14 @@ import PomocPrawnaWMiescie from "@/components/seo/PomocPrawnaWMiescie";
 import AnimacjaMarki from "@/components/media/AnimacjaMarki";
 import FilmPoradnika from "@/components/media/FilmPoradnika";
 import { animacje, filmyPoradnikow } from "@/data/media";
+import { MINUT_ANALIZY } from "@/data/czas-realizacji";
 
 /* ─── METADATA ──────────────────────────────────────────────────────────── */
 
 export const metadata: Metadata = {
   title: "Analiza umowy online — na co uważać",
   description:
-    "Dowiedz się, jak analizować umowę przed podpisaniem. Klauzule niedozwolone, czerwone flagi, prawa konsumenta. Analiza umowy online od 149 zł w ~15 minut.",
+    `Dowiedz się, jak analizować umowę przed podpisaniem. Klauzule niedozwolone, czerwone flagi, prawa konsumenta. Analiza umowy online od 149 zł w ~${MINUT_ANALIZY}.`,
   keywords: [
     "analiza umowy online",
     "analiza umowy",
@@ -45,7 +46,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Analiza umowy online — na co uważać",
     description:
-      "Jak analizować umowę przed podpisaniem? Klauzule niedozwolone, czerwone flagi, prawa konsumenta. Analiza od 149 zł w ~15 minut.",
+      `Jak analizować umowę przed podpisaniem? Klauzule niedozwolone, czerwone flagi, prawa konsumenta. Analiza od 149 zł w ~${MINUT_ANALIZY}.`,
     url: "https://e-kancelaria.app/porady/analiza-umowy-online",
     siteName: "e-kancelaria.app",
     locale: "pl_PL",
@@ -75,7 +76,7 @@ const articleSchema = {
   "@type": "Article",
   headline: "Analiza umowy online — na co uważać",
   description:
-    "Dowiedz się, jak analizować umowę przed podpisaniem. Klauzule niedozwolone, czerwone flagi, prawa konsumenta. Analiza umowy online od 149 zł w ~15 minut.",
+    `Dowiedz się, jak analizować umowę przed podpisaniem. Klauzule niedozwolone, czerwone flagi, prawa konsumenta. Analiza umowy online od 149 zł w ~${MINUT_ANALIZY}.`,
   datePublished: "2026-04-16T00:00:00+02:00",
   dateModified: dataStrony("/porady/analiza-umowy-online"),
   author: {
@@ -134,7 +135,7 @@ const faqSchema = {
       name: "Ile kosztuje analiza umowy online?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Na platformie e-kancelaria.app od 149 zł za analizę z rekomendacjami. Wynik w ~15 minut.",
+        text: `Na platformie e-kancelaria.app od 149 zł za analizę z rekomendacjami. Wynik w ~${MINUT_ANALIZY}.`,
       },
     },
   ],
@@ -295,7 +296,7 @@ export default function AnalizaUmowyOnlinePage() {
                 </strong>{" "}
                 podpisuje dokumenty bez dokładnego zapoznania się
                 z ich treścią. Ten artykuł pokaże Ci, na co zwrócić uwagę
-                i jak platforma może przeanalizować umowę w 15 minut.
+                i jak platforma może przeanalizować umowę w {MINUT_ANALIZY}.
               </p>
             </div>
           </div>
@@ -1006,7 +1007,7 @@ export default function AnalizaUmowyOnlinePage() {
 
                   <ul className="space-y-2.5 mb-7">
                     {[
-                      "Analiza umowy gotowa w ~15 minut od przesłania dokumentu",
+                      `Analiza umowy gotowa w ~${MINUT_ANALIZY} od przesłania dokumentu`,
                       "Wskazanie klauzul, które mogą być niedozwolone (z odesłaniem do rejestru UOKiK)",
                       "Identyfikacja czerwonych flag i ukrytych kosztów",
                       "Konkretne rekomendacje: co negocjować, co usunąć, co dodać",
@@ -1040,7 +1041,7 @@ export default function AnalizaUmowyOnlinePage() {
                     className="text-xs mt-3"
                     style={{ color: "var(--color-text-muted)" }}
                   >
-                    Analiza umowy od 149 zł · Wynik w ~15 minut · Bez rejestracji
+                    Analiza umowy od 149 zł · Wynik w ~{MINUT_ANALIZY} · Bez rejestracji
                   </p>
                 </section>
 
@@ -1068,7 +1069,7 @@ export default function AnalizaUmowyOnlinePage() {
                       },
                       {
                         q: "Ile kosztuje analiza umowy online?",
-                        a: "Na platformie e-kancelaria.app analiza umowy kosztuje od 149 zł i obejmuje identyfikację klauzul niedozwolonych, ukrytych kosztów oraz konkretne rekomendacje. Wynik otrzymasz w ~15 minut od przesłania dokumentu.",
+                        a: `Na platformie e-kancelaria.app analiza umowy kosztuje od 149 zł i obejmuje identyfikację klauzul niedozwolonych, ukrytych kosztów oraz konkretne rekomendacje. Wynik otrzymasz w ~${MINUT_ANALIZY} od przesłania dokumentu.`,
                       },
                     ].map((item, i) => (
                       <div
@@ -1137,7 +1138,7 @@ export default function AnalizaUmowyOnlinePage() {
                       style={{ color: "var(--color-text-light-secondary)" }}
                     >
                       Wgraj umowę, otrzymaj raport z klauzulami
-                      niedozwolonymi i rekomendacjami. Wynik w ~15 minut.
+                      niedozwolonymi i rekomendacjami. Wynik w ~{MINUT_ANALIZY}.
                       Od 149 zł.
                     </p>
                     <Link
@@ -1155,7 +1156,7 @@ export default function AnalizaUmowyOnlinePage() {
                       <ul className="space-y-1.5">
                         {[
                           "Bez rejestracji",
-                          "Wynik w ~15 minut",
+                          `Wynik w ~${MINUT_ANALIZY}`,
                           "Raport z rekomendacjami",
                         ].map((item, i) => (
                           <li

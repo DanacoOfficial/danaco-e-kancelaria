@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
-import { OPIS_CZASU_ANALIZY, CZAS_ANALIZY } from "./czas-realizacji";
+import { OPIS_CZASU_ANALIZY, CZAS_ANALIZY, MINUT_ANALIZY, MIN_ANALIZY } from "./czas-realizacji";
 import { faqItems } from "./faq";
 import { BASE_PLANS, PREMIUM_PLAN } from "./plans";
 import { OPIS_CZASU_ANALIZY as OPIS_WORKERA } from "../../../worker/src/lib/czas-realizacji";
@@ -69,5 +69,22 @@ describe("czas realizacji: jedna definicja", () => {
     for (const p of [...BASE_PLANS, PREMIUM_PLAN]) {
       expect(p.features.filter((f) => /\d+ ?minut/.test(f)), p.id).toEqual([]);
     }
+  });
+
+  it("poradniki i strony miast biorą liczbę minut z definicji", () => {
+    expect([MINUT_ANALIZY, MIN_ANALIZY]).toEqual(["15 minut", "15 min"]);
+    const porady = join(KORZEN, "aplikacja/src/app/porady");
+    const pliki = [
+      "aplikacja/src/app/porady/page.tsx",
+      ...readdirSync(porady, { withFileTypes: true }).filter((w) => w.isDirectory()).map((w) => `aplikacja/src/app/porady/${w.name}/page.tsx`),
+      "aplikacja/src/app/miasta/page.tsx",
+      "aplikacja/src/app/miasta/[miasto]/page.tsx",
+      "aplikacja/src/app/[topic]/[miasto]/page.tsx",
+      "aplikacja/src/data/topics.ts",
+    ];
+    const bledy = pliki.flatMap((plik) =>
+      readFileSync(join(KORZEN, plik), "utf8").split("\n").flatMap((linia, i) => (new RegExp(`\\b${CZAS_ANALIZY.minuty} ?min`).test(linia) ? [`${plik}:${i + 1}`] : [])),
+    );
+    expect(bledy).toEqual([]);
   });
 });

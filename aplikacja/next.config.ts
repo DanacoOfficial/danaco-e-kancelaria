@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { adresStrefy } from "./src/lib/strefa-klienta";
 
 const nextConfig: NextConfig = {
   // Wydanie standalone: server.js + .next obok siebie (releases/<wydanie>).
@@ -34,9 +35,10 @@ const nextConfig: NextConfig = {
         destination: "https://e-kancelaria.app/:path*",
         statusCode: 301,
       },
-      // Typowe adresy logowania/rejestracji wpisywane z pamięci (404 w dzienniku Caddy).
-      { source: "/:p(login|logowanie|signin|sign-in)", destination: "/zaloguj", statusCode: 301 },
-      { source: "/:p(register|signup|sign-up|rejestruj)", destination: "/rejestracja", statusCode: 301 },
+      // Typowe adresy logowania/rejestracji wpisywane z pamięci (404 w dzienniku Caddy). Cel bezwzględny na
+      // login.e-kancelaria.app: jeden krok zamiast 301 na /zaloguj i 308 middleware na subdomenę.
+      { source: "/:p(login|logowanie|signin|sign-in)", destination: adresStrefy("/zaloguj"), statusCode: 301 },
+      { source: "/:p(register|signup|sign-up|rejestruj)", destination: adresStrefy("/rejestracja"), statusCode: 301 },
       // Adres precedensu nie odpowiadał treści (uchwała dotyczy prowizji przy wcześniejszej spłacie kredytu).
       {
         source: "/precedensy/iii-czp-45-19-sn-bte-cesja-przedawnienie",

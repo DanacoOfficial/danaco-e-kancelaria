@@ -23,6 +23,7 @@ import SekcjaFaq from "@/components/seo/SekcjaFaq";
 import AnimacjaMarki from "@/components/media/AnimacjaMarki";
 import FilmPoradnika from "@/components/media/FilmPoradnika";
 import { animacje, filmyPoradnikow } from "@/data/media";
+import { MINUT_ANALIZY } from "@/data/czas-realizacji";
 
 /* ─── METADATA ──────────────────────────────────────────────────────────── */
 
@@ -958,7 +959,7 @@ export default function WindykacjaJakSieBronicPage() {
                       style={{ color: "var(--color-text-light-secondary)" }}
                     >
                       Wgraj wezwanie do zapłaty, opisz sytuację. Analiza
-                      przedawnienia i gotowe pismo w ~15 minut. Od 149 zł.
+                      przedawnienia i gotowe pismo w ~{MINUT_ANALIZY}. Od 149 zł.
                     </p>
                     <Link
                       href="/zgloszenie"
@@ -975,7 +976,7 @@ export default function WindykacjaJakSieBronicPage() {
                       <ul className="space-y-1.5">
                         {[
                           "Bez rejestracji",
-                          "Wynik w ~15 minut",
+                          `Wynik w ~${MINUT_ANALIZY}`,
                           "Analiza przedawnienia",
                         ].map((item, i) => (
                           <li

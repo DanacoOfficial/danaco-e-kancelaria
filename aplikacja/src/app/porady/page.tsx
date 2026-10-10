@@ -27,6 +27,7 @@ import Footer from "@/components/layout/Footer";
 import FaqAccordion from "@/components/ui/FaqAccordion";
 import PrzepisyWSprawach from "@/components/seo/PrzepisyWSprawach";
 import BreadcrumbJsonLd from "@/components/seo/BreadcrumbJsonLd";
+import { MINUT_ANALIZY } from "@/data/czas-realizacji";
 
 /* ─── METADATA ──────────────────────────────────────────────────────────── */
 
@@ -728,7 +729,7 @@ export default function PoradyPage() {
                 Działaj teraz
               </span>{" "}
               —<br className="hidden md:block" />
-              analiza w 15 minut
+              analiza w {MINUT_ANALIZY}
             </h2>
             <p
               className="text-lg mb-10 max-w-xl mx-auto"
@@ -766,7 +767,7 @@ export default function PoradyPage() {
             >
               <span>Analiza od 149 zł</span>
               <span className="opacity-30">·</span>
-              <span>Wynik w ~15 minut</span>
+              <span>Wynik w ~{MINUT_ANALIZY}</span>
               <span className="opacity-30">·</span>
               <span>Bez rejestracji</span>
               <span className="opacity-30">·</span>

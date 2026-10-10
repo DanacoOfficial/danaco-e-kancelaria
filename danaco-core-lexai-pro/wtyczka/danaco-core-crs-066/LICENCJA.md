@@ -30,7 +30,6 @@ Na potrzeby niniejszej Licencji następujące pojęcia mają znaczenie określon
 2. **Licencjobiorca** — osoba fizyczna, prawna lub jednostka organizacyjna, której Wydawca udzielił prawa do korzystania z Systemu na warunkach niniejszej Licencji; w domyślnej konfiguracji jest to **adwokat, radca prawny, doradca podatkowy lub inny profesjonalny pełnomocnik procesowy** uprawniony do reprezentowania stron przed sądami powszechnymi, administracyjnymi i organami administracji publicznej Rzeczypospolitej Polskiej.
 3. **System** — całość ekosystemu Danaco Core CRS w wersji 0.4.2 (lub nowszej), obejmująca w szczególności:
    - silnik analizy prawnej **Danaco LexAI Pro** wraz z jego sześcioma modułami operacyjnymi (DanacoBrief, DanacoCompas, DanacoRatio, DanacoDraft, DanacoAudit, DanacoIndex) oraz nawigatorem **DanacoLexNavigator**,
-   - moduł generowania pism procesowych **Danaco Docx** wraz z szablonami i serwerem MCP,
    - bazy prawne **Danaco LEX** (przepisy, orzecznictwo, linie orzecznicze, komentarze, wzory pism),
    - dokumentację, instrukcje, schematy JSON, testy regresyjne, skrypty pomocnicze.
 4. **Kod Autorski** — wszystkie pliki źródłowe (Python, JSON, Markdown techniczny, YAML), algorytmy, struktury danych, indeksy, schematy walidacji, układy folderów oraz architektura całości — będące oryginalną twórczością Wydawcy w rozumieniu art. 1 ust. 1 i 2 ustawy z dnia 4 lutego 1994 r. o prawie autorskim i prawach pokrewnych (Dz.U. z 2025 r. poz. 24 — t.j., dalej: **PrAut**).
@@ -39,7 +38,7 @@ Na potrzeby niniejszej Licencji następujące pojęcia mają znaczenie określon
 7. **Vault** — katalog `/mnt/user-data/dane/Danaco_LexAI_Pro_<sygnatura>/` zawierający dane konkretnej sprawy procesowej Licencjobiorcy, w tym treści akt, projekty pism, analizy prawne, wzmocnienia, mapę akt, kartę kontrolną teczki — objęte **tajemnicą zawodową** w rozumieniu art. 6 ust. 1 ustawy z dnia 26 maja 1982 r. — Prawo o adwokaturze (Dz.U. z 2024 r. poz. 1564 t.j.) lub odpowiednich przepisów regulujących wykonywanie zawodu radcy prawnego, doradcy podatkowego, rzecznika patentowego.
 8. **Operator** — fizyczna osoba korzystająca z Systemu w imieniu Licencjobiorcy, prowadząca konkretną sprawę procesową; w typowym przypadku tożsama z pełnomocnikiem procesowym lub aplikantem działającym pod jego kierunkiem.
 9. **Wzmocnienie LEX** — automatycznie wyszukiwany przez moduł DanacoRatio fragment orzeczenia (sygnatura, sąd, data, teza, numer LEX) lub linii orzeczniczej, dołączony do subsumpcji prawnej.
-10. **Pismo Procesowe** — dokument wygenerowany przez moduł DanacoDraft (samodzielnie lub przez DocxBridge) na podstawie analizy zgromadzonej w Vault, gotowy do dalszej redakcji i wniesienia do sądu lub organu.
+10. **Pismo Procesowe** — dokument wygenerowany przez moduł DanacoDraft na podstawie analizy zgromadzonej w Vault, gotowy do dalszej redakcji i wniesienia do sądu lub organu.
 
 ---
 

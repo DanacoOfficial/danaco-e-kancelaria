@@ -19,6 +19,7 @@ import { breadcrumbSchema } from "@/lib/schema";
 import SekcjaFaq from "@/components/seo/SekcjaFaq";
 import FilmPoradnika from "@/components/media/FilmPoradnika";
 import { filmyPoradnikow } from "@/data/media";
+import { MINUT_ANALIZY } from "@/data/czas-realizacji";
 
 /* ─── METADATA ──────────────────────────────────────────────────────────── */
 
@@ -508,7 +509,7 @@ export default function MandatPrzekroczeniePredkosciPage() {
               <p className="text-base mb-6 max-w-xl" style={{ color: "var(--color-text-light-secondary)" }}>
                 Platforma e-kancelaria.app przygotuje komplet: analizę prawną pomiaru,
                 argumentację obrony, gotowy wniosek/odpowiedź do sądu z orzecznictwem —
-                w ~15 minut. Od 399 zł.
+                w ~{MINUT_ANALIZY}. Od 399 zł.
               </p>
               <Link
                 href="/zgloszenie?category=wykroczenie"

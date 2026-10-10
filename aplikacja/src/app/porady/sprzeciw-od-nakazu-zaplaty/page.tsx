@@ -23,13 +23,14 @@ import SekcjaFaq from "@/components/seo/SekcjaFaq";
 import AnimacjaMarki from "@/components/media/AnimacjaMarki";
 import FilmPoradnika from "@/components/media/FilmPoradnika";
 import { animacje, filmyPoradnikow } from "@/data/media";
+import { MINUT_ANALIZY, MIN_ANALIZY } from "@/data/czas-realizacji";
 
 /* ─── METADATA ──────────────────────────────────────────────────────────── */
 
 export const metadata: Metadata = {
   title: "Sprzeciw od nakazu zapłaty 2026",
   description:
-    "Masz 14 dni na sprzeciw od nakazu zapłaty. Wzór pisma, lista zarzutów (przedawnienie, brak umowy), najczęstsze błędy. Gotowe pismo w 15 min, od 149 zł.",
+    `Masz 14 dni na sprzeciw od nakazu zapłaty. Wzór pisma, lista zarzutów (przedawnienie, brak umowy), najczęstsze błędy. Gotowe pismo w ${MIN_ANALIZY}, od 149 zł.`,
   keywords: [
     "sprzeciw od nakazu zapłaty",
     "sprzeciw od nakazu zapłaty wzór",
@@ -74,7 +75,7 @@ const articleSchema = {
   "@type": "Article",
   headline: "Jak napisać sprzeciw od nakazu zapłaty",
   description:
-    "Masz 14 dni na sprzeciw od nakazu zapłaty. Dowiedz się jak go napisać krok po kroku. Gotowe pismo procesowe w 15 minut.",
+    `Masz 14 dni na sprzeciw od nakazu zapłaty. Dowiedz się jak go napisać krok po kroku. Gotowe pismo procesowe w ${MINUT_ANALIZY}.`,
   datePublished: "2026-04-12T00:00:00+02:00",
   dateModified: dataStrony("/porady/sprzeciw-od-nakazu-zaplaty"),
   author: {
@@ -707,7 +708,7 @@ export default function SprzeciwOdNakazuZaplatyPage() {
 
                   <ul className="space-y-2.5 mb-7">
                     {[
-                      "Sprzeciw gotowy w ~15 minut od złożenia zlecenia",
+                      `Sprzeciw gotowy w ~${MINUT_ANALIZY} od złożenia zlecenia`,
                       "Pismo z petitum, komparycją i uzasadnieniem",
                       "Analiza zasadności roszczenia i szans w sporze",
                       "Wskazanie właściwego sądu i sposobu doręczenia",
@@ -786,7 +787,7 @@ export default function SprzeciwOdNakazuZaplatyPage() {
                       style={{ color: "var(--color-text-light-secondary)" }}
                     >
                       Opisz sprawę, wgraj nakaz zapłaty. Gotowe pismo procesowe
-                      w ~15 minut. Od 149 zł.
+                      w ~{MINUT_ANALIZY}. Od 149 zł.
                     </p>
                     <Link
                       href="/zgloszenie"
@@ -803,7 +804,7 @@ export default function SprzeciwOdNakazuZaplatyPage() {
                       <ul className="space-y-1.5">
                         {[
                           "Bez rejestracji",
-                          "Wynik w ~15 minut",
+                          `Wynik w ~${MINUT_ANALIZY}`,
                           "Gotowe do złożenia w sądzie",
                         ].map((item, i) => (
                           <li

@@ -25,6 +25,7 @@ import SekcjaFaq from "@/components/seo/SekcjaFaq";
 import AnimacjaMarki from "@/components/media/AnimacjaMarki";
 import FilmPoradnika from "@/components/media/FilmPoradnika";
 import { animacje, filmyPoradnikow } from "@/data/media";
+import { MINUT_ANALIZY, MIN_ANALIZY } from "@/data/czas-realizacji";
 
 /* ─── METADATA ───────────────────────────────────────────────── */
 
@@ -776,7 +777,7 @@ export default function ESadElektronicznyNakazZaplatyPage() {
                   >
                     <Gavel size={18} />
                     <span className="text-xs font-bold uppercase tracking-[0.12em]">
-                      Sprzeciw w 15 minut
+                      Sprzeciw w {MINUT_ANALIZY}
                     </span>
                   </div>
                   <h3
@@ -792,7 +793,7 @@ export default function ESadElektronicznyNakazZaplatyPage() {
                     className="text-base leading-relaxed mb-6"
                     style={{ color: "var(--color-text-light-secondary)" }}
                   >
-                    Przygotujemy skuteczny sprzeciw w 15 minut — od 149 zł.
+                    Przygotujemy skuteczny sprzeciw w {MINUT_ANALIZY} — od 149 zł.
                     Analiza prawnicza roszczenia (przedawnienie, legitymacja,
                     wady cesji), gotowe pismo do wysyłki listem poleconym do
                     Sądu Rejonowego Lublin-Zachód.
@@ -1499,7 +1500,7 @@ export default function ESadElektronicznyNakazZaplatyPage() {
                         color: "var(--color-text-light)",
                       }}
                     >
-                      Nie czekaj — sprzeciw w 15 min
+                      Nie czekaj — sprzeciw w {MIN_ANALIZY}
                     </h3>
                     <p
                       className="text-sm leading-relaxed mb-5"

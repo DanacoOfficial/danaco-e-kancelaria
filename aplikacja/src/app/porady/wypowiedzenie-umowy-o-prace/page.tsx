@@ -22,6 +22,7 @@ import PomocPrawnaWMiescie from "@/components/seo/PomocPrawnaWMiescie";
 import AnimacjaMarki from "@/components/media/AnimacjaMarki";
 import FilmPoradnika from "@/components/media/FilmPoradnika";
 import { animacje, filmyPoradnikow } from "@/data/media";
+import { MINUT_ANALIZY } from "@/data/czas-realizacji";
 
 /* ─── METADATA ──────────────────────────────────────────────────────────── */
 
@@ -771,7 +772,7 @@ export default function WypowiedzenieUmowyOPracePage() {
 
                   <ul className="space-y-2.5 mb-7">
                     {[
-                      "Odwołanie gotowe w ~15 minut od złożenia zlecenia",
+                      `Odwołanie gotowe w ~${MINUT_ANALIZY} od złożenia zlecenia`,
                       "Analiza przyczyn wypowiedzenia pod kątem zasadności",
                       "Ocena przesłanek ochrony: ciąża, L4, wiek przedemerytalny",
                       "Wskazanie właściwego sądu pracy i sposobu doręczenia",
@@ -902,7 +903,7 @@ export default function WypowiedzenieUmowyOPracePage() {
                       style={{ color: "var(--color-text-light-secondary)" }}
                     >
                       Opisz sprawę, wgraj wypowiedzenie. Gotowe odwołanie do
-                      sądu pracy w ~15 minut. Od 149 zł.
+                      sądu pracy w ~{MINUT_ANALIZY}. Od 149 zł.
                     </p>
                     <Link
                       href="/zgloszenie"
@@ -919,7 +920,7 @@ export default function WypowiedzenieUmowyOPracePage() {
                       <ul className="space-y-1.5">
                         {[
                           "Bez rejestracji",
-                          "Wynik w ~15 minut",
+                          `Wynik w ~${MINUT_ANALIZY}`,
                           "Gotowe do złożenia w sądzie",
                         ].map((item, i) => (
                           <li

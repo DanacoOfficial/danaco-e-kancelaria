@@ -13,6 +13,7 @@ import { topics } from "@/data/topics";
 import { voivodeships, courtStats } from "@/data/legal-atlas";
 import { cityProfiles } from "@/data/cityProfiles";
 import { breadcrumbSchema, localBusinessSchema, faqPageSchema } from "@/lib/schema";
+import { MINUT_ANALIZY } from "@/data/czas-realizacji";
 
 /* ─── Route segment config ──────────────────────────────────────────────── */
 
@@ -35,7 +36,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const title = profile?.metaTitle
     ?? `Pomoc prawna ${city.nameLocative} — pozew, rozwód, alimenty, nakaz zapłaty`;
   const description = profile?.metaDescription
-    ?? `Pomoc prawna ${city.nameLocative} online. Gotowe pismo procesowe w 15 minut: rozwód, sprzeciw od nakazu zapłaty, alimenty i więcej. Od 399 zł.`;
+    ?? `Pomoc prawna ${city.nameLocative} online. Gotowe pismo procesowe w ${MINUT_ANALIZY}: rozwód, sprzeciw od nakazu zapłaty, alimenty i więcej. Od 399 zł.`;
   const url = `https://e-kancelaria.app/miasta/${city.slug}`;
 
   return {
@@ -99,12 +100,12 @@ export default async function CityHubPage({ params }: PageProps) {
 
   // City profile narrative — gdy brak, fallback do generycznej introdukcji
   const introText = profile?.introNarrative
-    ?? `Platforma e-kancelaria.app generuje gotowe pisma procesowe dla mieszkańców ${city.nameLocative} — pozew rozwodowy, sprzeciw od nakazu zapłaty, alimenty, analizę umowy — w ~15 minut, bez wizyty u prawnika.`;
+    ?? `Platforma e-kancelaria.app generuje gotowe pisma procesowe dla mieszkańców ${city.nameLocative} — pozew rozwodowy, sprzeciw od nakazu zapłaty, alimenty, analizę umowy — w ~${MINUT_ANALIZY}, bez wizyty u prawnika.`;
 
   // FAQ — preferuj specyficzne dla miasta z profile, fallback do generycznych
   const cityFaqs = profile?.faqs ?? [
     { question: `Ile kosztuje analiza prawna ${city.nameLocative}?`, answer: "Od 149 zł za dokument. Cenę zobaczysz przed płatnością — zależy od objętości dokumentów." },
-    { question: `Jak szybko dostanę wynik analizy ${city.nameLocative}?`, answer: "Zazwyczaj do 15 minut od płatności. Przy prostszych sprawach szybciej." },
+    { question: `Jak szybko dostanę wynik analizy ${city.nameLocative}?`, answer: `Zazwyczaj do ${MINUT_ANALIZY} od płatności. Przy prostszych sprawach szybciej.` },
     { question: `Czy muszę jechać do sądu ${city.nameLocative}?`, answer: "Nie. e-kancelaria.app działa w 100% online — wystarczy przesłać dokumenty." },
   ];
 
@@ -151,7 +152,7 @@ export default async function CityHubPage({ params }: PageProps) {
           ]}
           label={`Pomoc prawna — ${city.name}`}
           title={`Pomoc prawna ${city.nameLocative}`}
-          description={`Rozwód, alimenty, sprzeciw od nakazu zapłaty i analiza umów — gotowe pisma procesowe w 15 minut. Sąd właściwy dla mieszkańców ${city.nameLocative}.`}
+          description={`Rozwód, alimenty, sprzeciw od nakazu zapłaty i analiza umów — gotowe pisma procesowe w ${MINUT_ANALIZY}. Sąd właściwy dla mieszkańców ${city.nameLocative}.`}
         />
 
         <section className="mx-auto max-w-[var(--container-wide)] px-6 py-16">
@@ -171,7 +172,7 @@ export default async function CityHubPage({ params }: PageProps) {
               {/* Stats bar */}
               <div className="flex flex-wrap gap-4 mb-10">
                 {[
-                  { icon: <Clock size={16} />, label: "~15 minut", sub: "czas przygotowania pisma" },
+                  { icon: <Clock size={16} />, label: `~${MINUT_ANALIZY}`, sub: "czas przygotowania pisma" },
                   { icon: <Banknote size={16} />, label: "Od 149 zł", sub: "analiza dokumentu" },
                   { icon: <Laptop size={16} />, label: "100% online", sub: "bez wizyty w kancelarii" },
                 ].map((s) => (
@@ -226,7 +227,7 @@ export default async function CityHubPage({ params }: PageProps) {
                     Potrzebujesz pomocy prawnej {city.nameLocative}?
                   </p>
                   <p className="text-sm text-[var(--color-text-secondary)]">
-                    Gotowe pismo w ~15 minut — bez wizyty u prawnika. Szczegóły:{" "}
+                    Gotowe pismo w ~{MINUT_ANALIZY} — bez wizyty u prawnika. Szczegóły:{" "}
                     <Link href={`/pisma-procesowe/${city.slug}`} className="text-[var(--color-brand-primary)] underline underline-offset-2">
                       pisma procesowe {city.nameLocative}
                     </Link>

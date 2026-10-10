@@ -21,6 +21,7 @@ import ZastrzezeniePrawne from "@/components/ZastrzezeniePrawne";
 import FilmPoradnika from "@/components/media/FilmPoradnika";
 import { filmyPoradnikow } from "@/data/media";
 import { breadcrumbSchema } from "@/lib/schema";
+import { MINUT_ANALIZY } from "@/data/czas-realizacji";
 
 /* ─── METADATA ──────────────────────────────────────────────────────────── */
 
@@ -945,7 +946,7 @@ export default function OdszkodowanieZaWypadekPage() {
                     >
                       Opisz sprawę, wgraj decyzję ubezpieczyciela.
                       Odwołanie z pełnym uzasadnieniem prawnym
-                      w ~15 minut. Od 149 zł.
+                      w ~{MINUT_ANALIZY}. Od 149 zł.
                     </p>
                     <Link
                       href="/zgloszenie"
@@ -962,7 +963,7 @@ export default function OdszkodowanieZaWypadekPage() {
                       <ul className="space-y-1.5">
                         {[
                           "Bez rejestracji",
-                          "Wynik w ~15 minut",
+                          `Wynik w ~${MINUT_ANALIZY}`,
                           "Gotowe do wysłania",
                         ].map((item, i) => (
                           <li

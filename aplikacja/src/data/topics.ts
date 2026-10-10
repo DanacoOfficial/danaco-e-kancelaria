@@ -24,6 +24,8 @@
  * 750 near-identical pages as a doorway farm.
  */
 
+import { MINUT_ANALIZY, MIN_ANALIZY } from "./czas-realizacji";
+
 export type CourtType = "rejonowy" | "okregowy";
 
 export interface TopicFaq {
@@ -68,12 +70,12 @@ export const topics: Topic[] = [
     name: "Rozwód",
     shortName: "Rozwód",
     nazwaSpraw: "rozwodowe",
-    h1Template: "Rozwód {{city}} — pozew, koszty, gotowe pismo w 15 minut",
+    h1Template: `Rozwód {{city}} — pozew, koszty, gotowe pismo w ${MINUT_ANALIZY}`,
     titleTemplate: "Pozew o rozwód {{city}} 2026",
     descriptionTemplate:
-      "Pozew o rozwód {{city}}: opłata sądowa 600 zł, sąd okręgowy dla {{cityGenitive}}. Z orzekaniem o winie lub bez. Gotowe pismo online w 15 min, od 399 zł.",
+      `Pozew o rozwód {{city}}: opłata sądowa 600 zł, sąd okręgowy dla {{cityGenitive}}. Z orzekaniem o winie lub bez. Gotowe pismo online w ${MIN_ANALIZY}, od 399 zł.`,
     intro:
-      "Rozwód {{city}} — sprawy rozwodowe z orzekaniem lub bez orzekania o winie trafiają do sądu okręgowego. Przygotowanie profesjonalnego pozwu o rozwód wymaga znajomości procedury, wskazania podstawy prawnej oraz prawidłowego sformułowania żądania. Platforma e-kancelaria.app analizuje sytuację faktyczną i generuje gotowe pismo procesowe zawierające petitum, komparycję, uzasadnienie oraz wykaz dowodów — w ~15 minut, bez konieczności wizyty u prawnika. Koszt: od 399 zł za gotowy pozew. Sąd właściwy miejscowo dla mieszkańców {{City}} ustala się według ostatniego wspólnego miejsca zamieszkania małżonków, jeżeli choć jedno z nich nadal mieszka w okręgu tego sądu (art. 41 KPC) — co dla osób z {{cityGenitive}} w praktyce oznacza wskazanie właściwego sądu okręgowego.",
+      `Rozwód {{city}} — sprawy rozwodowe z orzekaniem lub bez orzekania o winie trafiają do sądu okręgowego. Przygotowanie profesjonalnego pozwu o rozwód wymaga znajomości procedury, wskazania podstawy prawnej oraz prawidłowego sformułowania żądania. Platforma e-kancelaria.app analizuje sytuację faktyczną i generuje gotowe pismo procesowe zawierające petitum, komparycję, uzasadnienie oraz wykaz dowodów — w ~${MINUT_ANALIZY}, bez konieczności wizyty u prawnika. Koszt: od 399 zł za gotowy pozew. Sąd właściwy miejscowo dla mieszkańców {{City}} ustala się według ostatniego wspólnego miejsca zamieszkania małżonków, jeżeli choć jedno z nich nadal mieszka w okręgu tego sądu (art. 41 KPC) — co dla osób z {{cityGenitive}} w praktyce oznacza wskazanie właściwego sądu okręgowego.`,
     courtType: "okregowy",
     filingFeePln: 600,
     steps: [
@@ -115,10 +117,10 @@ export const topics: Topic[] = [
     name: "Sprzeciw od nakazu zapłaty",
     shortName: "Nakaz zapłaty",
     nazwaSpraw: "o zapłatę",
-    h1Template: "Sprzeciw od nakazu zapłaty {{city}} — gotowe pismo w 15 minut",
+    h1Template: `Sprzeciw od nakazu zapłaty {{city}} — gotowe pismo w ${MINUT_ANALIZY}`,
     titleTemplate: "Sprzeciw od nakazu zapłaty {{city}}",
     descriptionTemplate:
-      "Nakaz zapłaty {{city}}? Masz 14 dni na sprzeciw. Analiza zarzutów (przedawnienie, brak umowy), gotowe pismo procesowe online w 15 min od 399 zł.",
+      `Nakaz zapłaty {{city}}? Masz 14 dni na sprzeciw. Analiza zarzutów (przedawnienie, brak umowy), gotowe pismo procesowe online w ${MIN_ANALIZY} od 399 zł.`,
     intro:
       "Sprzeciw od nakazu zapłaty {{city}} — nakaz zapłaty w postępowaniu upominawczym (lub elektronicznym z EPU w Lublinie) to orzeczenie sądowe, które — jeśli nie zostanie zaskarżone w terminie — ma skutki prawomocnego wyroku (art. 480² § 4 KPC) i podlega egzekucji komorniczej. Jeśli mieszkasz {{city}} i masz doręczony nakaz wydany w postępowaniu upominawczym, masz 14 dni (dwa tygodnie) od doręczenia na złożenie sprzeciwu (art. 480² § 2 pkt 1 KPC). Uchybiony termin można przywrócić tylko na wniosek, jeżeli uchybienie nastąpiło bez Twojej winy (art. 168–169 KPC) — nie warto więc z nim zwlekać. Platforma e-kancelaria.app przeanalizuje nakaz, zweryfikuje roszczenie pod kątem zarzutów (przedawnienie, brak umowy, nienależne świadczenie) i wygeneruje kompletny sprzeciw z petitum, uzasadnieniem i wnioskami dowodowymi — gotowy do złożenia w sądzie, który wydał nakaz (art. 480³ § 1 KPC), albo do wysłania listem poleconym.",
     courtType: "rejonowy",
@@ -165,7 +167,7 @@ export const topics: Topic[] = [
     h1Template: "Alimenty {{city}} — pozew o alimenty, zmiana, egzekucja",
     titleTemplate: "Pozew o alimenty {{city}} 2026",
     descriptionTemplate:
-      "Alimenty na dziecko {{city}}: pozew zwolniony z opłaty sądowej. Wyliczamy kwotę i przygotowujemy pismo w 15 min. Sąd rodzinny dla {{cityGenitive}}. Od 399 zł.",
+      `Alimenty na dziecko {{city}}: pozew zwolniony z opłaty sądowej. Wyliczamy kwotę i przygotowujemy pismo w ${MIN_ANALIZY}. Sąd rodzinny dla {{cityGenitive}}. Od 399 zł.`,
     intro:
       "Alimenty {{city}} — pozew o alimenty na dziecko składa się do sądu rejonowego, wydziału rodzinnego, właściwego dla miejsca zamieszkania osoby uprawnionej (czyli dziecka). Dla mieszkańców {{cityGenitive}} oznacza to sąd rejonowy wskazany poniżej. Sprawy alimentacyjne dotyczące dzieci są zwolnione od opłaty sądowej (art. 96 ust. 1 pkt 2 UKSC) — wystarczy prawidłowo napisany pozew. Platforma e-kancelaria.app przygotuje kompletny pozew uwzględniający usprawiedliwione potrzeby dziecka (mieszkanie, wyżywienie, odzież, edukacja, opieka medyczna, rozrywka) oraz zarobkowe i majątkowe możliwości rodzica zobowiązanego. W uzasadnieniu zostaną zawarte argumenty dotyczące zmian sytuacji (urodzenie kolejnego dziecka, utrata pracy, choroba) — jeśli chodzi o zmianę wysokości już zasądzonych alimentów.",
     courtType: "rejonowy",
@@ -350,12 +352,12 @@ export const topics: Topic[] = [
     name: "Pisma procesowe",
     shortName: "Pisma procesowe",
     nazwaSpraw: "cywilne",
-    h1Template: "Pisma procesowe {{city}} — gotowy dokument online w 15 minut",
+    h1Template: `Pisma procesowe {{city}} — gotowy dokument online w ${MINUT_ANALIZY}`,
     titleTemplate: "Pisma procesowe {{city}} 2026",
     descriptionTemplate:
-      "Pisma procesowe {{city}}: pozew, sprzeciw od nakazu, apelacja, zażalenie, wniosek. Gotowy dokument online w 15 min, od 399 zł. Sąd dla {{cityGenitive}}.",
+      `Pisma procesowe {{city}}: pozew, sprzeciw od nakazu, apelacja, zażalenie, wniosek. Gotowy dokument online w ${MIN_ANALIZY}, od 399 zł. Sąd dla {{cityGenitive}}.`,
     intro:
-      "Pisma procesowe {{city}} — każda sprawa sądowa zaczyna się od pisma. Pozew, sprzeciw od nakazu zapłaty, apelacja, zażalenie, wniosek o stwierdzenie nabycia spadku, wniosek o zwolnienie od kosztów — wszystkie podlegają rygorom formalnym z art. 126 KPC. Pismo wadliwe formalnie — jeżeli braków nie usuniesz w terminie tygodniowym wyznaczonym przez sąd — zostanie zwrócone i nie wywoła skutków prawnych (art. 130 KPC), a Ty stracisz czas (a często i termin). Platforma e-kancelaria.app generuje kompletne, zgodne z procedurą pisma procesowe dla mieszkańców {{cityGenitive}} w ~15 minut. Petitum, komparycja, uzasadnienie, wykaz dowodów, wnioski formalne — wszystko gotowe do złożenia w sądzie wskazanym poniżej. Bez wizyty u prawnika, bez kosztu kancelarii liczonego za godzinę, bez czekania tygodniami na termin. Cena stała: 399 zł za standardowy dokument.",
+      `Pisma procesowe {{city}} — każda sprawa sądowa zaczyna się od pisma. Pozew, sprzeciw od nakazu zapłaty, apelacja, zażalenie, wniosek o stwierdzenie nabycia spadku, wniosek o zwolnienie od kosztów — wszystkie podlegają rygorom formalnym z art. 126 KPC. Pismo wadliwe formalnie — jeżeli braków nie usuniesz w terminie tygodniowym wyznaczonym przez sąd — zostanie zwrócone i nie wywoła skutków prawnych (art. 130 KPC), a Ty stracisz czas (a często i termin). Platforma e-kancelaria.app generuje kompletne, zgodne z procedurą pisma procesowe dla mieszkańców {{cityGenitive}} w ~${MINUT_ANALIZY}. Petitum, komparycja, uzasadnienie, wykaz dowodów, wnioski formalne — wszystko gotowe do złożenia w sądzie wskazanym poniżej. Bez wizyty u prawnika, bez kosztu kancelarii liczonego za godzinę, bez czekania tygodniami na termin. Cena stała: 399 zł za standardowy dokument.`,
     courtType: "rejonowy",
     filingFeePln: 0,
     steps: [

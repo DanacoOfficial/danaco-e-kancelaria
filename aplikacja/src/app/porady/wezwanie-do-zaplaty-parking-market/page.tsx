@@ -21,6 +21,7 @@ import SekcjaFaq from "@/components/seo/SekcjaFaq";
 import AnimacjaMarki from "@/components/media/AnimacjaMarki";
 import FilmPoradnika from "@/components/media/FilmPoradnika";
 import { animacje, filmyPoradnikow } from "@/data/media";
+import { MINUT_ANALIZY } from "@/data/czas-realizacji";
 
 /* ─── METADATA ──────────────────────────────────────────────────────────── */
 
@@ -454,7 +455,7 @@ export default function WezwanieParkingMarketPage() {
               <p className="text-base mb-6 max-w-xl" style={{ color: "var(--color-text-light-secondary)" }}>
                 Platforma e-kancelaria.app przygotuje profesjonalną odpowiedź kwestionującą
                 podstawę prawną wezwania lub pełny sprzeciw od nakazu zapłaty — gotowy do
-                wysłania. Od 399 zł, w ~15 minut od zgłoszenia.
+                wysłania. Od 399 zł, w ~{MINUT_ANALIZY} od zgłoszenia.
               </p>
               <Link
                 href="/zgloszenie?category=windykacja"

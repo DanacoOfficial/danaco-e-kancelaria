@@ -100,3 +100,17 @@ def test_wigilia_dniem_wolnym_od_2025():
     from danaco_audit.terminy import _swieta_polska
     assert date(2026, 12, 24) in _swieta_polska(2026)
     assert date(2024, 12, 24) not in _swieta_polska(2024)
+
+
+def test_gate1_odwolanie_administracyjne_bez_oplaty():
+    naglowek = {'rezim': 'administracyjny'}
+    draft = {'profil_pisma': 'odwolanie', 'komparycja': {'oznaczenie_sadu': 'SKO'}}
+    wynik = gate1_dopuszczalnosc(naglowek, draft)
+    assert not any('OPLATA' in o for o in wynik.get('ostrzezenia_oplaty', []))
+
+
+def test_gate1_skarga_wsa_wymaga_wpisu():
+    naglowek = {'rezim': 'administracyjny'}
+    draft = {'profil_pisma': 'skarga_wsa', 'komparycja': {'oznaczenie_sadu': 'WSA'}}
+    wynik = gate1_dopuszczalnosc(naglowek, draft)
+    assert any('OPLATA_NIEPODANA' in o for o in wynik.get('ostrzezenia_oplaty', []))

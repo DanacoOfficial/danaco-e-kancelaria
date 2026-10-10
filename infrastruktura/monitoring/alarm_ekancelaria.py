@@ -24,7 +24,7 @@ from email.message import EmailMessage
 STAN = "/var/lib/ekancelaria-alarm"
 NADAWCA = "noreply@danaco-group.pl"
 ODBIORCA = "dnaharnowicz@danaco-group.pl"
-HASLO_NADAWCY = "/etc/danaco/danaco-hotmail/noreply.haslo"
+HASLO_NADAWCY = "/danaco-server/danaco-config/secrets/danaco-mail/hotmail/noreply.haslo"
 CISZA_S = 6 * 3600
 PROG_CERT_DNI = 21
 PROG_DYSK_PROC = 90
@@ -38,7 +38,7 @@ ODSTEP_KONT_S = 6 * 3600
 ODSTEP_BIEGU_S = 900
 ODSTEP_BIEGU_PO_BLEDZIE_S = 300
 ASYSTENT_SILNIKA = "http://127.0.0.1:8792/asystent"
-ENV_ANALIZ_CLI = "/etc/danaco/ekancelaria-silnik.env"
+ENV_ANALIZ_CLI = "/danaco-server/danaco-config/secrets/e-kancelaria-app/ekancelaria-silnik.env"
 STAN_SILNIKA = "http://127.0.0.1:8792/stan"
 STAN_GENERATORA = "http://127.0.0.1:3500/stan"
 # Generator PDF liczy tylko własne błędy składu (500); już jeden oznacza dokument, którego klient nie dostał.
@@ -46,7 +46,7 @@ PROG_BLEDOW_GENERATORA = 1
 # Dziennik zdarzeń Workera: błędy serwera (5xx i wyjątki) w ostatniej godzinie.
 PROG_BLEDOW_WORKERA = 5
 OKNO_BLEDOW_WORKERA_S = 3600
-ENV_WITRYNY = "/etc/danaco/ekancelaria.env"
+ENV_WITRYNY = "/danaco-server/danaco-config/secrets/e-kancelaria-app/ekancelaria.env"
 WORKER = "https://api.e-kancelaria.app"
 DZIENNIK_MOSTU = "/danaco-server/danaco-services/logs/e-kancelaria-app/production/mosty/ekancelaria-most.log"
 # Sprawy: strażnik Workera ponawia bieg po 35 min, więc 40 min w analyzing to już zawieszenie.
@@ -174,7 +174,7 @@ def kontrola_wtyczki(sprawy):
     if not wtyczka:
         sprawy.append(("wtyczka", f"Silnik analiz nie widzi wtyczki Danaco Core CRS (HTTP {kod}) — analizy są odrzucane."))
     try:
-        serwery = json.load(open("/etc/danaco/mcp-lex-ekancelaria.json")).get("mcpServers", {})
+        serwery = json.load(open("/danaco-server/danaco-config/secrets/e-kancelaria-app/mcp-lex-ekancelaria.json")).get("mcpServers", {})
     except (OSError, ValueError):
         serwery = {}
     # Od wtyczki 0.6.6 (07.10.2026) jedynym serwerem MCP analiz jest pełna baza LEX; danaco-core usunięty celowo.
@@ -552,7 +552,7 @@ def kontrola_kont_silnika(stan_silnika):
 def kontrola_wtyczki_szybka(stan_silnika):
     if not stan_silnika.get("wtyczka"):
         return ("Silnik analiz nie widzi wtyczki Danaco Core CRS — analizy są odrzucane.",
-                "Sprawdź ścieżkę wtyczki w /etc/danaco/ekancelaria-silnik.env i wydanie Danaco Core LexAI Pro.")
+                "Sprawdź ścieżkę wtyczki w /danaco-server/danaco-config/secrets/e-kancelaria-app/ekancelaria-silnik.env i wydanie Danaco Core LexAI Pro.")
     return None
 
 

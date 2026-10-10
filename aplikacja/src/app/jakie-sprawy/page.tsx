@@ -11,7 +11,7 @@ import {
   CheckCircle2,
 } from "lucide-react";
 import BreadcrumbJsonLd from "@/components/seo/BreadcrumbJsonLd";
-import { PLAKIETKA_PAKIETU_Z_PISMEM } from "@/data/plans";
+import { PLAKIETKA_PAKIETU_Z_PISMEM, planPoId } from "@/data/plans";
 import { CZAS_ANALIZY, KROTKO_CZAS_ANALIZY, POCZATEK_LICZENIA } from "@/data/czas-realizacji";
 
 /* ─── METADATA ──────────────────────────────────────────────────────────── */
@@ -70,7 +70,7 @@ const steps = [
 const packages = [
   {
     id: "basic",
-    name: "Analiza",
+    name: planPoId("basic").name,
     price: "149 zł",
     badge: "Podstawowy",
     badgeBg: "bg-[var(--color-bg-surface-2)] text-[var(--color-text-primary)]",
@@ -86,7 +86,7 @@ const packages = [
   },
   {
     id: "standard",
-    name: "Analiza + Strategia",
+    name: planPoId("standard").name,
     price: "299 zł",
     badge: "Polecany",
     badgeBg: "bg-[var(--color-brand-primary)]/10 text-[var(--color-brand-primary)]",
@@ -103,7 +103,7 @@ const packages = [
   },
   {
     id: "pro",
-    name: "Analiza + Pismo",
+    name: planPoId("pro").name,
     price: "399 zł",
     badge: PLAKIETKA_PAKIETU_Z_PISMEM,
     badgeBg: "bg-[var(--color-brand-gold)]/15 text-[var(--color-brand-gold-darker)]",
@@ -120,7 +120,7 @@ const packages = [
   },
   {
     id: "enterprise",
-    name: "Analiza + Orzecznictwo",
+    name: planPoId("enterprise").name,
     price: "449 zł",
     badge: "Głębia",
     badgeBg: "bg-[var(--color-brand-primary)]/15 text-[var(--color-brand-primary)]",
@@ -137,7 +137,7 @@ const packages = [
   },
   {
     id: "pakiet-sprawy",
-    name: "Pakiet Sprawy",
+    name: planPoId("pakiet-sprawy").name,
     price: "549 zł",
     badge: "Kompletny",
     badgeBg: "bg-[var(--color-brand-gold)]/20 text-[var(--color-brand-gold-darker)]",

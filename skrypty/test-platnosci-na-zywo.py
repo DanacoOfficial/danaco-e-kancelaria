@@ -60,6 +60,8 @@ NOWE = {
 }
 LIMITY_LEXARENY = {"lexarena-solo": (1, 20), "lexarena-live": (1, 30), "lexarena-premium": (3, 30)}
 LIMITY_ABONAMENTU = {"pakiet-rodzinny": None}
+# Produkty bez ceny na stronie (Worker: cenaGr null); zakup włącza dopiero wiersz w produkty_ceny, więc brak ceny nie jest błędem.
+BEZ_CENY_NA_STRONIE = {"pakiet-rodzinny"}
 # Pakiety kredytów B2B: liczba kredytów dopisywanych do konta (zakup wymaga sesji konta, --ciasteczko-konta).
 KREDYTY_B2B = {"b2b-starter": 5_000, "b2b-professional": 25_000, "b2b-enterprise": 100_000}
 WSZYSTKIE = list(PAKIETY) + list(DOKUPIENIA) + list(NOWE)
@@ -314,7 +316,7 @@ class Test:
         try:
             kod, oferta = zadanie(WORKER + "/oferta/produkty", sekunda=20)
             dostepne = {x["id"]: x["dostepny"] for x in oferta["produkty"]} if kod == 200 else {}
-            niedostepne = [i for i in NOWE if not dostepne.get(i)]
+            niedostepne = [i for i in NOWE if not dostepne.get(i) and i not in BEZ_CENY_NA_STRONIE]
             szczegol = f"HTTP {kod} (Worker bez wersji ze sprzedażą?)" if kod != 200 else (
                 "bez ceny (zakup wyłączony): " + ", ".join(niedostepne) if niedostepne else "wszystkie dostępne")
             wynik("oferta produktów", kod == 200 and not niedostepne, szczegol)
@@ -336,7 +338,8 @@ class Test:
             p.sprawa, p.id, p.token_sprawy = d["caseId"], d["caseId"], d["accessToken"]
             p.kwota_gr = PAKIETY[p.produkt][0]
             k, s = zadanie(WITRYNA + "/api/stripe/checkout", "POST", {
-                "email": a.email, "category": "windykacja", "amount": p.kwota_gr, "planId": p.produkt, "caseId": p.sprawa},
+                "email": a.email, "category": "windykacja", "amount": p.kwota_gr, "planId": p.produkt, "caseId": p.sprawa,
+                "accessToken": p.token_sprawy},
                 {"Origin": WITRYNA})
             if k != 200 or "url" not in s:
                 raise Blad(f"/api/stripe/checkout: {k} {s}")
@@ -352,7 +355,8 @@ class Test:
             p.sprawa, p.id, p.token_sprawy = d["caseId"], d["caseId"], d["accessToken"]
             p.kwota_gr = DOKUPIENIA[p.produkt]
             k, s = zadanie(WITRYNA + "/api/stripe/checkout", "POST", {
-                "email": a.email, "category": d["kategoria"], "amount": p.kwota_gr, "planId": p.produkt, "caseId": p.sprawa},
+                "email": a.email, "category": d["kategoria"], "amount": p.kwota_gr, "planId": p.produkt, "caseId": p.sprawa,
+                "accessToken": p.token_sprawy},
                 {"Origin": WITRYNA})
             if k != 200 or "url" not in s:
                 raise Blad(f"/api/stripe/checkout: {k} {s}")

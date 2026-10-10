@@ -74,7 +74,7 @@ export const BASE_PLANS: Plan[] = [
     badge: PLAKIETKA_PAKIETU_Z_PISMEM,
     docLimit: { pages: 20, mb: 15 },
     features: [
-      "Wszystko ze „Sprawdź sytuację”",
+      "Wszystko z „Sprawdź sytuację”",
       "Gotowe pismo procesowe (PDF)",
       "Petitum, uzasadnienie, wnioski dowodowe",
       "Wskazanie właściwego sądu",
@@ -90,7 +90,7 @@ export const BASE_PLANS: Plan[] = [
     tagline: "Głębia prawna na poziomie kancelarii",
     docLimit: { pages: 25, mb: 20 },
     features: [
-      "Wszystko ze Standardu",
+      "Wszystko z „Analiza + Strategia”",
       "Wyroki SN i sądów apelacyjnych z sygnaturami",
       "Analiza linii orzeczniczej w podobnych sprawach",
       "Pełna dokumentacja prawna i doktryna",

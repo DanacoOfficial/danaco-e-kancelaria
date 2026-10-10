@@ -50,8 +50,9 @@ export function planTaguGoogle(
   if (WZOR_ID_ADS.test(ads) && (zgodaReklamowa(zgoda) || !tylkoPoZgodzie)) konfiguracje.push(ads);
   if (WZOR_ID_GA4.test(ga4) && zgodaAnalityczna(zgoda)) konfiguracje.push(ga4);
   if (konfiguracje.length === 0) return { zrodlo: null, konfiguracje };
-  // Stały adres niezależnie od kolejności zgód, inaczej ładuje się druga kopia gtag.js.
-  return { zrodlo: WZOR_ID_GA4.test(ga4) ? ga4 : ads, konfiguracje };
+  // Stały adres niezależnie od kolejności zgód, inaczej ładuje się druga kopia gtag.js. Źródłem jest tag Google Ads:
+  // GA4 jest jego celem (połączone tagi), a gtag/js?id=G-… zwraca 404 i wtedy nie działa żaden pomiar (10.10.2026).
+  return { zrodlo: WZOR_ID_ADS.test(ads) ? ads : ga4, konfiguracje };
 }
 
 // GA4 bez sygnałów Google i personalizacji reklam.

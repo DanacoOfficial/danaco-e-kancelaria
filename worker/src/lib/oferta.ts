@@ -31,6 +31,23 @@ export const CENY_DOKUPIEN: Record<string, number> = {
   "lex-boost-plus": 199,
 };
 
+export const NAZWY_POZYCJI: Record<string, string> = {
+  basic: "Sprawdź sytuację",
+  standard: "Analiza + Strategia",
+  pro: "Gotowe pismo",
+  enterprise: "Analiza + Orzecznictwo",
+  "pakiet-sprawy": "Kompleksowa pomoc",
+  "konsultacja-ekspercka": "Konsultacja ekspercka",
+  "rozbudowa-analizy": "Rozbudowa analizy",
+  "lex-boost": "Lex Boost",
+  "lex-boost-plus": "Lex Boost+",
+};
+
+export function nazwaZamowienia(plan: string, dodatki: readonly string[] = []): string {
+  const czesci = [NAZWY_POZYCJI[plan] ?? "Analiza prawna", ...kanonicznieDodatki(dodatki).map((d) => NAZWY_POZYCJI[d])];
+  return czesci.filter(Boolean).join(" + ");
+}
+
 export const PAKIETY_PRIORYTETOWE: readonly string[] = ["pakiet-sprawy", "konsultacja-ekspercka"];
 
 export const PLANY_DOZWOLONE = [
@@ -66,11 +83,7 @@ export function czyPakiet(plan: string): boolean {
   return planDozwolony(plan);
 }
 
-/**
- * Lex Boost+ zawiera Lex Boost: para obu dodatków to sam Lex Boost+ w zakresie i w cenie (ARCH-02). Ta sama
- * reguła co normalizujDodatki w aplikacja/src/lib/pricing.ts (test oferta-zgodnosc); kasa witryny dodatkowo
- * odrzuca zamówienie z oboma dodatkami, zanim powstanie sesja płatności.
- */
+/** Lex Boost+ zawiera Lex Boost: para obu to sam Lex Boost+ (ta sama reguła co normalizujDodatki witryny). */
 export function kanonicznieDodatki(dodatki: readonly string[]): string[] {
   const lista = [...new Set(dodatki)];
   return lista.includes("lex-boost-plus") ? lista.filter((d) => d !== "lex-boost") : lista;

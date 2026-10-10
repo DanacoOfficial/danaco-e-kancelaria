@@ -140,5 +140,33 @@ class Zwroty(unittest.TestCase):
         zwroty.assert_not_called()
 
 
+class Kasa(unittest.TestCase):
+    def test_produkty_bez_ceny_na_stronie_jak_w_workerze(self):
+        """Kontrola środowiska nie zgłasza błędu dla produktu, którego cena celowo nie jest podana (cenaGr: null)."""
+        produkty = zrodlo("worker", "src", "lib", "produkty.ts")
+        bez_ceny = set(re.findall(r'"([a-z0-9-]+)": \{[^{}]*?cenaGr: null', produkty, re.S))
+        self.assertEqual(T.BEZ_CENY_NA_STRONIE, bez_ceny)
+
+    def test_kasa_pakietu_dostaje_token_sprawy(self):
+        """Kasa witryny (CheckoutSchema) wymaga accessToken sprawy; bez niego odpowiada 400 i test nie dochodzi do Stripe."""
+        a = T.parser().parse_args(["--email", "a@example.com", "--produkty", "basic"])
+        a.lista = ["basic"]
+        test = T.Test(a, {"STRIPE_SECRET_KEY": "sk_test", "WORKER_SECRET": "x"})
+        wyslane = []
+
+        def zadanie(adres, metoda="GET", dane=None, naglowki=None, sekunda=60):
+            wyslane.append((adres, dane))
+            if adres.endswith("/cases"):
+                return 200, {"caseId": "c1", "accessToken": "f" * 64}
+            return 200, {"url": "https://checkout.stripe.com/c/pay/cs_test"}
+
+        with mock.patch.object(T, "zadanie", side_effect=zadanie):
+            test.utworz(test.pozycje[0])
+        kasa = [d for adres, d in wyslane if adres.endswith("/api/stripe/checkout")]
+        self.assertEqual(kasa[0]["accessToken"], "f" * 64)
+        self.assertEqual(kasa[0]["amount"], 14_900)
+        self.assertEqual(test.pozycje[0].link, "https://checkout.stripe.com/c/pay/cs_test")
+
+
 if __name__ == "__main__":
     unittest.main()

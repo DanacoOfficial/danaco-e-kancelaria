@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { Sparkles, X } from "lucide-react";
 import { ZDARZENIE_ZGODY, czyJestZgoda } from "@/lib/zgoda-cookies";
+import { HASLO_CZASU_ANALIZY } from "@/data/czas-realizacji";
 
 const STORAGE_KEY = "welcome_banner_dismissed_v2";
 
@@ -92,7 +93,7 @@ export default function LaunchBanner() {
           <p className="text-[var(--color-text-secondary)] leading-relaxed mb-2">
             Otrzymaj profesjonalną analizę swojej sprawy prawnej — opartą
             o{"\u00A0"}aktualne ustawy i{"\u00A0"}orzecznictwo Sądu Najwyższego.
-            Wynik w kilka minut.
+            {HASLO_CZASU_ANALIZY}.
           </p>
           <p className="text-[var(--color-brand-gold-ink)] font-semibold mb-6">
             Sprawdź, jak możemy Ci pomóc.

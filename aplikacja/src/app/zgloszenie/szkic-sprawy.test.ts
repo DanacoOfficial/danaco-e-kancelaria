@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { KLUCZ_SPRAWY, KLUCZ_STANU_FORMULARZA, kluczTresciSprawy, odciskTresci, trescBezZmian, zakonczSzkic } from "./szkic-sprawy";
+import {
+  KLUCZ_SPRAWY, KLUCZ_STANU_FORMULARZA, kluczTresciSprawy, liczbaPlikowOdcisku, odciskTresci, odciskZPlikamiSprawy, trescBezZmian,
+  zakonczSzkic,
+} from "./szkic-sprawy";
 
 const plik = { name: "nakaz.pdf", size: 1200, lastModified: 1, description: "" };
 const baza = { categoryId: "pismo-sad", subtypeId: "nakaz", answers: { a: "opis", b: "" }, email: "Jan@Example.com ", pliki: [plik] };
@@ -23,6 +26,26 @@ describe("szkic sprawy w kreatorze (UI02)", () => {
     expect(trescBezZmian(zKonta, odciskTresci({ ...baza, plikiKonta: ["k2", "k1"] }))).toBe(true);
     expect(trescBezZmian(zKonta, odciskTresci({ ...baza, plikiKonta: ["k2"] }))).toBe(false);
     expect(trescBezZmian(odciskTresci(baza), odciskTresci({ ...baza, plikiKonta: [] }))).toBe(true);
+  });
+
+  it("powrót z kasy Stripe bez plików w formularzu wznawia sprawę z dokumentami zamiast zakładać nową bez nich", () => {
+    const zapis = odciskTresci(baza);
+    const poPowrocie = odciskTresci({ ...baza, pliki: [] });
+    expect(trescBezZmian(zapis, poPowrocie)).toBe(false);
+    expect(trescBezZmian(zapis, odciskZPlikamiSprawy(poPowrocie, zapis))).toBe(true);
+    expect(liczbaPlikowOdcisku(zapis)).toBe(1);
+    const zKonta = odciskTresci({ ...baza, plikiKonta: ["k1"] });
+    expect(trescBezZmian(zKonta, odciskZPlikamiSprawy(odciskTresci({ ...baza, pliki: [], plikiKonta: ["k1"] }), zKonta))).toBe(true);
+  });
+
+  it("odcisk z plikami sprawy nie maskuje innych zmian ani braku zapisanej sprawy", () => {
+    const zapis = odciskTresci(baza);
+    const zmieniony = odciskTresci({ ...baza, pliki: [], answers: { a: "inny opis" } });
+    expect(trescBezZmian(zapis, odciskZPlikamiSprawy(zmieniony, zapis))).toBe(false);
+    const bez = odciskTresci({ ...baza, pliki: [] });
+    expect(odciskZPlikamiSprawy(bez, null)).toBe(bez);
+    expect(odciskZPlikamiSprawy(bez, "nie-json")).toBe(bez);
+    expect(liczbaPlikowOdcisku(odciskTresci({ ...baza, pliki: [] }))).toBe(0);
   });
 
   it("zakończenie szkicu czyści sprawę i formularz, ale nie token, i nie rusza innej sprawy", () => {

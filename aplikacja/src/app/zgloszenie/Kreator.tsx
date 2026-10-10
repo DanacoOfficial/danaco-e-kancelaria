@@ -28,7 +28,10 @@ import { wybierzPlikiZgloszenia } from "@/components/form/pliki-zgloszenia";
 import { ZGODY_POCZATKOWE, zgodyKompletne, zgodyDoZapisu, type ZgodyFormularza } from "@/lib/zgody";
 import { decyzjaSprawy, kluczEmailuSprawy, normalizujEmail, type ZapisanaSprawa } from "@/lib/sprawa-kreatora";
 import { nazwaZamowienia } from "@/lib/pricing";
-import { KLUCZ_STANU_FORMULARZA, KLUCZ_SPRAWY, kluczPakietuSprawy, kluczTresciSprawy, odciskTresci, trescBezZmian } from "./szkic-sprawy";
+import {
+  KLUCZ_STANU_FORMULARZA, KLUCZ_SPRAWY, kluczPakietuSprawy, kluczTresciSprawy, liczbaPlikowOdcisku, odciskTresci, odciskZPlikamiSprawy,
+  trescBezZmian,
+} from "./szkic-sprawy";
 import PanelNawigacja from "@/components/konto/PanelNawigacja";
 import WyborPlikowKonta from "@/components/konto/WyborPlikowKonta";
 import { zadanieKonta, type PozycjaPrzestrzeni } from "@/lib/konto";
@@ -127,6 +130,17 @@ function ZgloszeniePage({ konto, children }: { konto?: KontoKreatora; children?:
   // więc odczyt sessionStorage w inicjalizatorze nie grozi rozjazdem hydratacji.
   const [persisted] = useState(loadPersisted);
   const [storedCase] = useState(loadStoredCase);
+  // Powrót z kasy Stripe: dokumenty wysłane do zapisanej sprawy nie wracają do listy plików formularza.
+  const [plikiZapisanejSprawy] = useState(() => {
+    try {
+      return storedCase.caseId ? liczbaPlikowOdcisku(sessionStorage.getItem(kluczTresciSprawy(storedCase.caseId))) : 0;
+    } catch {
+      return 0;
+    }
+  });
+  const [plikiNieruszone, setPlikiNieruszone] = useState(true);
+  const plikiZSprawy = plikiZapisanejSprawy > 0 && plikiNieruszone;
+  const platnoscPrzerwana = searchParams?.get("cancelled") === "true";
 
   // Pakiet: „Twój Case” (przycisk „Złóż sprawę”), jawne ?pakiet= z cennika, zapis sesji, domyślnie "pro".
   const adresDodatki = searchParams?.getAll("addon") ?? [];
@@ -406,13 +420,14 @@ function ZgloszeniePage({ konto, children }: { konto?: KontoKreatora; children?:
   const saveCaseToWorker = async (wymusNowa = false): Promise<{ caseId: string; accessToken: string } | null> => {
     // Zmiana opisu, kategorii albo listy plików po pierwszym zapisie nie trafiała do sprawy w Workerze,
     // a płatność uruchamiała analizę starej treści (UI02): zmieniona treść zakłada nową sprawę.
-    const tresc = odciskTresci({
+    let tresc = odciskTresci({
       categoryId, subtypeId, answers, email,
       pliki: files.map((u) => ({ name: u.file.name, size: u.file.size, lastModified: u.file.lastModified, description: u.description })),
       plikiKonta: konto ? plikiKonta : [],
     });
     let zapisanaTresc: string | null = null;
     try { zapisanaTresc = caseId ? sessionStorage.getItem(kluczTresciSprawy(caseId)) : null; } catch { /* magazyn niedostępny */ }
+    if (files.length === 0 && plikiNieruszone) tresc = odciskZPlikamiSprawy(tresc, zapisanaTresc);
     const decyzja = wymusNowa || (caseId && !trescBezZmian(zapisanaTresc, tresc))
       ? "nowa"
       : decyzjaSprawy({ caseId, accessToken: caseAccessToken, email: caseEmail }, email);
@@ -665,7 +680,12 @@ function ZgloszeniePage({ konto, children }: { konto?: KontoKreatora; children?:
                 {uwagaKoszyka && (
                   <p role="status" className="text-sm text-[var(--color-warning)]">{uwagaKoszyka}</p>
                 )}
-                <StepUpload files={files} onFilesChange={setFiles} />
+                <StepUpload files={files} onFilesChange={(lista) => { setPlikiNieruszone(false); setFiles(lista); }} />
+                {plikiZSprawy && files.length === 0 && (
+                  <p role="status" className="text-sm text-[var(--color-text-secondary)]">
+                    Dokumenty dodane wcześniej ({plikiZapisanejSprawy}) są już dołączone do zgłoszenia. Nie musisz ich dodawać ponownie.
+                  </p>
+                )}
                 {konto && (
                   <WyborPlikowKonta
                     pliki={konto.pliki}
@@ -727,6 +747,13 @@ function ZgloszeniePage({ konto, children }: { konto?: KontoKreatora; children?:
             {step === 2 && !demoLinkSent && (
               <div className="space-y-8">
                 <StepCart key={wersjaKoszyka} fileCount={files.length + plikiKonta.length} initialPlanId={cart.planId} initialAddons={cart.addons} onChange={setCart} />
+
+                {(platnoscPrzerwana || (plikiZSprawy && files.length === 0)) && (
+                  <p role="status" className="text-sm text-[var(--color-text-secondary)]">
+                    {platnoscPrzerwana && "Płatność nie została dokończona i nic nie pobraliśmy. Możesz zapłacić ponownie. "}
+                    {plikiZSprawy && files.length === 0 && `Dokumenty dodane wcześniej (${plikiZapisanejSprawy}) są już dołączone do zgłoszenia.`}
+                  </p>
+                )}
 
                 {/* Trust signals + przycisk płatności */}
                 <div className="pt-6 border-t border-[var(--color-border-subtle)]">

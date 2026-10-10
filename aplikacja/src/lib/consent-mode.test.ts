@@ -98,12 +98,17 @@ describe("planTaguGoogle", () => {
   });
 
   it("zgoda analityczna włącza tylko GA4, bez Google Ads", () => {
-    expect(planTaguGoogle("analytics", ADS, GA4, true)).toEqual({ zrodlo: GA4, konfiguracje: [GA4] });
+    expect(planTaguGoogle("analytics", ADS, GA4, true)).toEqual({ zrodlo: ADS, konfiguracje: [GA4] });
     expect(stanZgodyGoogle("analytics").ad_storage).toBe("denied");
   });
 
   it("zgoda all włącza Ads i GA4 przy tym samym adresie gtag.js", () => {
-    expect(planTaguGoogle("all", ADS, GA4, true)).toEqual({ zrodlo: GA4, konfiguracje: [ADS, GA4] });
+    expect(planTaguGoogle("all", ADS, GA4, true)).toEqual({ zrodlo: ADS, konfiguracje: [ADS, GA4] });
+  });
+
+  it("gtag.js zawsze z identyfikatora Ads (gtag/js?id=G-… zwraca 404 przy tagach połączonych), GA4 tylko bez Ads", () => {
+    for (const z of ["analytics", "all"]) expect(planTaguGoogle(z, ADS, GA4, true).zrodlo).toBe(ADS);
+    expect(planTaguGoogle("analytics", "", GA4, true)).toEqual({ zrodlo: GA4, konfiguracje: [GA4] });
   });
 
   it("bez identyfikatora GA4 zachowanie tagu Ads bez zmian", () => {
@@ -112,7 +117,7 @@ describe("planTaguGoogle", () => {
   });
 
   it("tryb zaawansowany ładuje Ads od razu, GA4 nadal dopiero po zgodzie analitycznej", () => {
-    expect(planTaguGoogle("", ADS, GA4, false)).toEqual({ zrodlo: GA4, konfiguracje: [ADS] });
+    expect(planTaguGoogle("", ADS, GA4, false)).toEqual({ zrodlo: ADS, konfiguracje: [ADS] });
     expect(planTaguGoogle("analytics", ADS, GA4, false).konfiguracje).toEqual([ADS, GA4]);
   });
 

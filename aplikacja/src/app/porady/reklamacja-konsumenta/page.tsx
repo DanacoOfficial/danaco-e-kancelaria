@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { dataStrony } from "@/lib/daty-zmian";
+import { HASLO_CZASU_ANALIZY } from "@/data/czas-realizacji";
 import Link from "next/link";
 import {
   Clock,
@@ -1030,7 +1031,7 @@ export default function ReklamacjaKonsumentaPage() {
                       <ul className="space-y-1.5">
                         {[
                           "Bez rejestracji",
-                          "Wynik w kilka minut",
+                          HASLO_CZASU_ANALIZY,
                           "Gotowe do złożenia u sprzedawcy",
                         ].map((item, i) => (
                           <li

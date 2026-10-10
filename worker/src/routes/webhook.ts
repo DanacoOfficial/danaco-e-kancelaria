@@ -11,7 +11,7 @@ import { markRecovered } from "./abandonment";
 import { alertOperatora } from "../lib/alert-operatora";
 import {
   planDozwolony, produktDokupienia, dodatkiZMetadanych, dozwoloneDodatki,
-  kwotaDokupienia, kwotaZamowienia,
+  kwotaDokupienia, kwotaZamowienia, nazwaZamowienia,
 } from "../lib/oferta";
 import { przyjmijKonsultacje, PAKIET_KONSULTACJI } from "./zamowienia";
 import {
@@ -417,14 +417,14 @@ async function obsluzSesje(
     env.ctx.waitUntil(przyjmijKonsultacje(env, caseId).catch((e) => bladDziennika(env, "konsultacja", e, { sprawa: caseId })));
   }
   env.ctx.waitUntil(wyslijPoZakupie(env, {
-    caseId, email, userId, isNewUser, newsletterOptIn, planId, kwotaGr: sesja.amount_total ?? null, now,
+    caseId, email, userId, isNewUser, newsletterOptIn, planId, dodatki, kwotaGr: sesja.amount_total ?? null, now,
   }));
   return { odpowiedz: json({ ok: true }), sprawaId: caseId };
 }
 
 async function wyslijPoZakupie(env: Env, d: {
   caseId: string; email: string; userId: string | null; isNewUser: boolean;
-  newsletterOptIn: boolean; planId: string; kwotaGr: number | null; now: number;
+  newsletterOptIn: boolean; planId: string; dodatki: string[]; kwotaGr: number | null; now: number;
 }): Promise<void> {
   if (!d.email) return;
   try {
@@ -435,7 +435,7 @@ async function wyslijPoZakupie(env: Env, d: {
     const linkWyniku = `${FRONTEND}/wynik/${d.caseId}${sprawa?.access_token ? `?token=${encodeURIComponent(sprawa.access_token)}` : ""}`;
     const tpl = templatePotwierdzenieZamowienia(d.email, {
       sprawaId: d.caseId,
-      plan: d.planId,
+      plan: nazwaZamowienia(d.planId, d.dodatki),
       kwotaGr: d.kwotaGr,
       zgodyAt: sprawa?.zgody_at ?? null,
       wersjaDokumentow: sprawa?.zgody_wersja ?? null,

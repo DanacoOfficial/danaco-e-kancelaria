@@ -28,6 +28,27 @@ export function odciskTresci(t: TrescSprawy): string {
   return JSON.stringify([t.categoryId, t.subtypeId, odpowiedzi, t.email.trim().toLowerCase(), pliki, ...(konto.length ? [konto] : [])]);
 }
 
+export function liczbaPlikowOdcisku(zapisany: string | null): number {
+  try {
+    const pliki = zapisany ? (JSON.parse(zapisany) as unknown[])[4] : null;
+    return Array.isArray(pliki) ? pliki.length : 0;
+  } catch {
+    return 0;
+  }
+}
+
+/** Powrót z kasy: pliki są już przy zapisanej sprawie, więc odcisk bierze je z niej (bez nowej sprawy bez dokumentów). */
+export function odciskZPlikamiSprawy(biezacy: string, zapisany: string | null): string {
+  if (!liczbaPlikowOdcisku(zapisany)) return biezacy;
+  try {
+    const odcisk = JSON.parse(biezacy) as unknown[];
+    odcisk[4] = (JSON.parse(zapisany as string) as unknown[])[4];
+    return JSON.stringify(odcisk);
+  } catch {
+    return biezacy;
+  }
+}
+
 /** Wpis bez odcisku (sprzed tej zmiany) nie potwierdza zgodności, więc też wymaga nowej sprawy. */
 export function trescBezZmian(zapisany: string | null, biezacy: string): boolean {
   return zapisany !== null && zapisany === biezacy;

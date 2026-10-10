@@ -53,7 +53,7 @@ def test_sprzeciw_zaoczny():
 def test_skarga_o_wznowienie_3_miesiace():
     spec = termin_dla_profilu('skarga_o_wznowienie', 'cywilny')
     assert spec is not None
-    assert spec['dni'] == 90
+    assert spec['miesiace'] == 3  # art. 407 § 1 KPC, liczony według art. 112 KC
 
 
 def test_skarga_etpcz_4_miesiace():
@@ -67,13 +67,13 @@ def test_przywrocenie_terminu_cywilny():
     spec = termin_dla_profilu('przywrocenie_terminu', 'cywilny')
     assert spec is not None
     assert spec['dni'] == 7
-    assert '168' in spec['podstawa']
+    assert '169' in spec['podstawa']
 
 
 def test_subsydiarny_akt_oskarzenia():
     spec = termin_dla_profilu('subsydiarny_akt_oskarzenia', 'karny')
     assert spec is not None
-    assert spec['dni'] == 30
+    assert spec['miesiace'] == 1
     assert '55' in spec['podstawa']
 
 

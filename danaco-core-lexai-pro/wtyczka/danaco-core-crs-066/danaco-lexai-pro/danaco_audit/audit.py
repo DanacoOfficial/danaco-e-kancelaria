@@ -245,7 +245,10 @@ def gate1_dopuszczalnosc(naglowek: dict, draft: dict) -> dict:
         if profil in PROFILE_BEZ_OPLATY_STOS or rezim_lc == 'karny':
             # Sprawy karne i oświadczenia — bez opłaty stosunkowej
             oczekiwana_oplata = 0
-        elif rezim_lc in ('administracyjny', 'podatkowy') and profil in ('skarga_wsa', 'odwolanie'):
+        elif rezim_lc in ('administracyjny', 'podatkowy') and profil == 'odwolanie':
+            # Odwołanie od decyzji (KPA, Ordynacja podatkowa) nie podlega opłacie; wpis dotyczy dopiero skargi do WSA.
+            oczekiwana_oplata = 0
+        elif rezim_lc in ('administracyjny', 'podatkowy') and profil == 'skarga_wsa':
             # PPSA — wpisy stałe (informacyjnie)
             try:
                 wynik_op = oblicz_oplate_administracyjna(typ='skarga_wsa_decyzja')

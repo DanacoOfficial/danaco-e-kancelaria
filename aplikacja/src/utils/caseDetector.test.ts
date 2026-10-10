@@ -126,9 +126,17 @@ describe("detectCase", () => {
       expect(d[0].days).toBe(21);
     });
 
-    it("kasacja ma 60 dni", () => {
+    it("kasacja: dwa miesiące (art. 398^5 § 1 KPC), nie 60 dni", () => {
       const d = DEADLINES.kasacja;
-      expect(d[0].days).toBe(60);
+      expect(d[0].okres).toBe("2 miesiące");
+    });
+
+    it("każdy termin ma brzmienie do wyświetlenia zgodne z liczbą dni albo miesięcy", () => {
+      for (const [, items] of Object.entries(DEADLINES)) {
+        for (const item of items) {
+          expect(item.okres).toMatch(item.okres.endsWith("dni") ? new RegExp(`^${item.days} dni$`) : /^\d+ miesiące?$/);
+        }
+      }
     });
 
     it("wszystkie urgent deadlines są <= 21 dni", () => {

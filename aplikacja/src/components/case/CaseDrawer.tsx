@@ -96,8 +96,10 @@ export default function CaseDrawer() {
                 return (
                   <button
                     key={p.id}
+                    type="button"
                     className={styles.planBtn}
                     data-selected={String(isSelected)}
+                    aria-pressed={isSelected}
                     data-gold={String(isGold)}
                     onClick={() => setPlan(p.id)}
                   >
@@ -178,7 +180,7 @@ export default function CaseDrawer() {
                         </button>
 
                         {/* Info */}
-                        <button className={styles.addonInfo} onClick={() => toggleAddon(addon.id)}>
+                        <button type="button" className={styles.addonInfo} onClick={() => toggleAddon(addon.id)} aria-pressed={isSelected}>
                           <div className={styles.addonNameRow}>
                             <Icon size={13} className={styles.addonIcon} />
                             <span className={styles.addonName}>{addon.name}</span>
@@ -193,7 +195,8 @@ export default function CaseDrawer() {
                           <button
                             className={styles.addonExpandBtn}
                             onClick={() => setExpandedAddon(isExpanded ? null : addon.id)}
-                            aria-label={isExpanded ? "Zwiń" : "Rozwiń"}
+                            aria-expanded={isExpanded}
+                            aria-label={`${isExpanded ? "Zwiń" : "Rozwiń"} opis: ${addon.name}`}
                           >
                             {isExpanded ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
                           </button>
@@ -229,6 +232,14 @@ export default function CaseDrawer() {
               onDragLeave={() => setIsDragging(false)}
               onDrop={handleDrop}
               onClick={() => fileInputRef.current?.click()}
+              onKeyDown={e => {
+                if (e.target !== e.currentTarget || (e.key !== "Enter" && e.key !== " ")) return;
+                e.preventDefault();
+                fileInputRef.current?.click();
+              }}
+              role="button"
+              tabIndex={0}
+              aria-label="Dodaj pliki do sprawy (PDF, DOC, DOCX, JPG, PNG, do 20 MB)"
             >
               <Upload size={22} className={styles.dropZoneIcon} />
               <p className={styles.dropZoneText}>Przeciągnij pliki lub kliknij</p>

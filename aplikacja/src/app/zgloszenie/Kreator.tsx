@@ -680,7 +680,7 @@ function ZgloszeniePage({ konto, children }: { konto?: KontoKreatora; children?:
                 {uwagaKoszyka && (
                   <p role="status" className="text-sm text-[var(--color-warning)]">{uwagaKoszyka}</p>
                 )}
-                <StepUpload files={files} onFilesChange={(lista) => { setPlikiNieruszone(false); setFiles(lista); }} />
+                <StepUpload files={files} onFilesChange={(lista) => { setPlikiNieruszone(false); setFiles(lista); }} plikowZKonta={konto ? plikiKonta.length : 0} />
                 {plikiZSprawy && files.length === 0 && (
                   <p role="status" className="text-sm text-[var(--color-text-secondary)]">
                     Dokumenty dodane wcześniej ({plikiZapisanejSprawy}) są już dołączone do zgłoszenia. Nie musisz ich dodawać ponownie.
@@ -737,7 +737,6 @@ function ZgloszeniePage({ konto, children }: { konto?: KontoKreatora; children?:
                     emailZablokowany={!!konto}
                     consents={consents}
                     onConsentChange={(key, val) => setConsents(prev => ({ ...prev, [key]: val }))}
-                    isDemo={false}
                   />
                 </div>
               </div>

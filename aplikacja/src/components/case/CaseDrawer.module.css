@@ -251,7 +251,7 @@
 }
 .planBadge[data-gold="true"] {
   background-color: rgb(from var(--color-brand-gold) r g b / 0.15);
-  color: var(--color-brand-gold);
+  color: var(--color-brand-gold-ink);
 }
 .planTagline {
   font-size: 0.6875rem;
@@ -267,7 +267,7 @@
   color: var(--color-text-primary);
 }
 .planPrice[data-gold="true"] {
-  color: var(--color-brand-gold);
+  color: var(--color-brand-gold-ink);
 }
 .planFeatures {
   margin-top: 0.5rem;

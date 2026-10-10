@@ -820,16 +820,16 @@ class TestDanacoKoszty(unittest.TestCase):
         wynik = oblicz_oplate_cywilna(10_000_000, 'pozew')  # 5% = 500k > 200k
         self.assertEqual(wynik['oplata_pln'], 200_000)
 
-    def test_cywilna_zazalenie_jest_1procent(self):
+    def test_cywilna_zazalenie_piata_czesc_oplaty(self):
         from danaco_koszty import oblicz_oplate_cywilna
         wynik = oblicz_oplate_cywilna(50_000, 'zazalenie')
-        self.assertEqual(wynik['oplata_pln'], 500)  # 1% z 50k
+        self.assertEqual(wynik['oplata_pln'], 500)  # 1/5 z 2500 zł (art. 19 ust. 3 pkt 2 UKSC)
 
     def test_cywilna_sprzeciw_zwolniony(self):
         from danaco_koszty import oblicz_oplate_cywilna
         wynik = oblicz_oplate_cywilna(50_000, 'sprzeciw')
         self.assertEqual(wynik['oplata_pln'], 0)
-        self.assertIn('zwolniony', wynik['podstawa'])
+        self.assertIn('brak opłaty', wynik['podstawa'])
 
     def test_cywilna_negatywna_wartosc(self):
         from danaco_koszty import oblicz_oplate_cywilna, KosztyError

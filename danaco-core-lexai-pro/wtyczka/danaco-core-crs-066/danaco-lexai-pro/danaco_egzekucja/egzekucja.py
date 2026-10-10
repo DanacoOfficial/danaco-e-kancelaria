@@ -54,7 +54,8 @@ def generuj_wniosek_o_klauzule(
             f'Na podstawie art. 776 § 1 KPC wnioskodawca uprawniony jest do uzyskania '
             f'klauzuli wykonalności, która pozwoli wszcząć egzekucję przed komornikiem.'
         ),
-        'oplata': '6 zł (art. 71 pkt 7 UKSC)',
+        'oplata': ('brak opłaty stałej od wniosku, gdy tytułem jest orzeczenie sądu, ugoda sądowa '
+                   'albo nakaz zapłaty; 50 zł od wniosku dotyczącego innego tytułu (art. 71 pkt 1 UKSC)'),
         'zalaczniki': [
             f'Odpis {tytul_egzekucyjny_typ}u z klauzulą prawomocności',
             'Pełnomocnictwo (jeśli wniosek przez pełnomocnika)',
@@ -153,7 +154,7 @@ def generuj_zazalenie_komornicze(
         ] or [
             'Naruszenie art. 767 § 1 KPC (czynność niezgodna z prawem)',
         ],
-        'oplata': '50 zł (art. 25 ust. 1 pkt 1 UKSC w zw. z art. 767 § 4 KPC)',
+        'oplata': '50 zł (art. 25 ust. 1 UKSC)',
         'zalaczniki': [
             'Odpis postanowienia/zawiadomienia o czynności komornika',
             'Pełnomocnictwo (gdy przez pełnomocnika)',
@@ -168,33 +169,23 @@ def oblicz_oplate_komornicza(
     kwota_egzekwowana: float,
     egzekucja_z_nieruchomosci: bool = False,
 ) -> dict:
-    """
-    Szacuje opłatę komorniczą według art. 27 ustawy o kosztach komorniczych
-    (Dz.U. 2018 poz. 770).
-
-    Args:
-        kwota_egzekwowana: wartość świadczenia
-        egzekucja_z_nieruchomosci: True dla wyższej stawki
-
-    Returns:
-        dict: {oplata_min, oplata_max, podstawa, pokrywa}
-    """
-    if egzekucja_z_nieruchomosci:
-        # Egzekucja z nieruchomości — stawka stała + opłata stosunkowa
-        oplata = max(150, min(50_000, kwota_egzekwowana * 0.10))
-        podstawa = 'art. 27 ust. 1 ustawy o kosztach komorniczych (10% nieruchomość, max 50 000 zł)'
-    else:
-        # Egzekucja inna niż z nieruchomości — 10% wartości, min 150, max 50 000
-        oplata = max(150, min(50_000, kwota_egzekwowana * 0.10))
-        podstawa = 'art. 27 ust. 1 ustawy o kosztach komorniczych (10% wartości, min 150 zł, max 50 000 zł)'
-
+    """Opłata stosunkowa od dłużnika w egzekucji świadczeń pieniężnych (art. 27 ust. 1 i 2
+    ustawy z 28 lutego 2018 r. o kosztach komorniczych); sposób egzekucji nie zmienia stawki."""
+    if kwota_egzekwowana < 0:
+        raise EgzekucjaError(f'Kwota egzekwowana nie może być ujemna: {kwota_egzekwowana}')
     return {
-        'oplata_szacowana': round(oplata, 2),
+        'oplata_szacowana': round(kwota_egzekwowana * 0.10, 2),
+        'oplata_przy_wplacie_w_miesiacu': round(kwota_egzekwowana * 0.03, 2),
         'kwota_egzekwowana': kwota_egzekwowana,
-        'podstawa_prawna': podstawa,
+        'podstawa_prawna': (
+            'art. 27 ust. 1 ustawy o kosztach komorniczych (10% wyegzekwowanego świadczenia); '
+            'art. 27 ust. 2 (3%, gdy dłużnik wpłaci komornikowi w miesiącu od doręczenia '
+            'zawiadomienia o wszczęciu egzekucji)'
+        ),
         'pokrywa': (
-            'Opłatę pokrywa dłużnik (art. 770 KPC) — komornik ściąga ją wraz '
-            'z należnością główną. Wierzyciel zaliczki nie ponosi.'
+            'Opłatę stosunkową komornik ściąga od dłużnika (art. 27 ust. 1 ustawy o kosztach '
+            'komorniczych, art. 770 KPC). Przy umorzeniu na wniosek wierzyciela opłata może '
+            'obciążyć wierzyciela (art. 29 tej ustawy).'
         ),
     }
 

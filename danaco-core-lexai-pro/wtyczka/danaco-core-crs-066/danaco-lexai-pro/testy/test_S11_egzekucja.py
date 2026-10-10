@@ -24,8 +24,8 @@ class TestKlauzulaWykonalnosci:
     def test_S11_02_wniosek_zawiera_oplate(self):
         from danaco_egzekucja.egzekucja import generuj_wniosek_o_klauzule
         wniosek = generuj_wniosek_o_klauzule('X', 'Y', 'A', 'B')
-        assert '6 zł' in wniosek['oplata']
-        assert 'UKSC' in wniosek['oplata']
+        assert '50 zł' in wniosek['oplata']
+        assert 'art. 71 pkt 1 UKSC' in wniosek['oplata']
 
 
 class TestWniosekEgzekucyjny:
@@ -79,22 +79,27 @@ class TestZazalenieKomornicze:
 
 class TestOplataKomornicza:
 
-    def test_S11_08_oplata_min_150zl(self):
+    def test_S11_08_oplata_bez_minimum_150zl(self):
         from danaco_egzekucja.egzekucja import oblicz_oplate_komornicza
-        # Mała kwota — opłata 150 zł min
+        # Art. 27 ust. 1 ustawy o kosztach komorniczych nie ma kwoty minimalnej.
         wynik = oblicz_oplate_komornicza(kwota_egzekwowana=100)
-        assert wynik['oplata_szacowana'] >= 150
+        assert wynik['oplata_szacowana'] == 10
+        assert wynik['oplata_przy_wplacie_w_miesiacu'] == 3
 
     def test_S11_09_oplata_10_procent(self):
         from danaco_egzekucja.egzekucja import oblicz_oplate_komornicza
         wynik = oblicz_oplate_komornicza(kwota_egzekwowana=10_000)
         assert wynik['oplata_szacowana'] == 1_000  # 10%
 
-    def test_S11_10_oplata_max_50k(self):
+    def test_S11_10_oplata_bez_limitu_50k(self):
         from danaco_egzekucja.egzekucja import oblicz_oplate_komornicza
-        # Bardzo wysoka kwota — opłata cap 50 000 zł
         wynik = oblicz_oplate_komornicza(kwota_egzekwowana=10_000_000)
-        assert wynik['oplata_szacowana'] == 50_000
+        assert wynik['oplata_szacowana'] == 1_000_000
+
+    def test_S11_10a_klauzula_bez_uchylonego_pkt_7(self):
+        from danaco_egzekucja.egzekucja import generuj_wniosek_o_klauzule
+        wniosek = generuj_wniosek_o_klauzule('I C 1/26', 'SR', 'A', 'B')
+        assert 'pkt 7' not in wniosek['oplata'] and 'art. 71 pkt 1 UKSC' in wniosek['oplata']
 
     def test_S11_11_oplate_pokrywa_dluznik(self):
         from danaco_egzekucja.egzekucja import oblicz_oplate_komornicza

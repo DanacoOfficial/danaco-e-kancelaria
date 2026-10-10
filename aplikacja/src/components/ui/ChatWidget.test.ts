@@ -19,6 +19,27 @@ describe("getResponse — reguła cennika", () => {
   });
 });
 
+// Przegląd 10.10.2026: sugerowane pytania trafiały w ogólne reguły „czas”, „termin” i „bezpiecz”.
+describe("getResponse — sugerowane pytania dostają właściwą odpowiedź", () => {
+  it("„Ile mam czasu na sprzeciw?” dostaje terminy, nie czas analizy", () => {
+    const { text } = getResponse("Ile mam czasu na sprzeciw?");
+    expect(text).toContain("Sprzeciw od nakazu zapłaty");
+    expect(text).not.toContain("Wynik analizy otrzymasz");
+  });
+
+  it("„Co jeśli termin minął?” dostaje środki po upływie terminu", () => {
+    expect(getResponse("Co jeśli termin minął?").text).toContain("przywrócenie terminu");
+  });
+
+  it("„Czy termin biegnie od doręczenia?” dostaje zasadę liczenia terminu", () => {
+    expect(getResponse("Czy termin biegnie od doręczenia?").text).toContain("biegną od dnia doręczenia");
+  });
+
+  it("„Czy płatność jest bezpieczna?” dostaje odpowiedź o płatności", () => {
+    expect(getResponse("Czy płatność jest bezpieczna?").text).toContain("Stripe");
+  });
+});
+
 describe("wskazowkaKrokuKreatora — zgodność z krokami kreatora (wizard:step-change)", () => {
   it("ma wskazówkę dla każdego z trzech kroków i żadnej dla kroków starego kreatora", async () => {
     const { wskazowkaKrokuKreatora } = await import("./ChatWidget");

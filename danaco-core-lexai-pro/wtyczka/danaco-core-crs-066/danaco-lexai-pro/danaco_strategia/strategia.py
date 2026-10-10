@@ -263,6 +263,8 @@ def oblicz_kosztorys(
     Returns:
         dict: {pozycje: list, suma_max: float, suma_min: float}
     """
+    from danaco_koszty.koszty import oplata_od_wartosci
+
     pozycje = []
     rezim = rezim.lower()
     profil = profil.lower()
@@ -270,13 +272,12 @@ def oblicz_kosztorys(
     # Opłaty sądowe — Ustawa o kosztach sądowych w sprawach cywilnych
     if rezim == 'cywilny' and profil in ('pozew', 'odpowiedz_na_pozew'):
         if wartosc_przedmiotu is not None:
-            # Stawka stosunkowa 5%, min 30 zł, max 200 000 zł
-            oplata = max(30, min(200_000, wartosc_przedmiotu * 0.05))
+            oplata, opis = oplata_od_wartosci(wartosc_przedmiotu)
             pozycje.append({
                 'kategoria': 'Opłata sądowa od pozwu',
                 'kwota_min': oplata,
                 'kwota_max': oplata,
-                'podstawa': 'art. 13 UKSC (5% wartości przedmiotu, min 30 zł, max 200 000 zł)',
+                'podstawa': opis,
             })
         else:
             pozycje.append({
@@ -288,12 +289,12 @@ def oblicz_kosztorys(
 
     if rezim == 'cywilny' and profil == 'apelacja':
         if wartosc_przedmiotu is not None:
-            oplata = max(30, min(200_000, wartosc_przedmiotu * 0.05))
+            oplata, opis = oplata_od_wartosci(wartosc_przedmiotu)
             pozycje.append({
                 'kategoria': 'Opłata od apelacji',
                 'kwota_min': oplata,
                 'kwota_max': oplata,
-                'podstawa': 'art. 18 UKSC (5% wartości przedmiotu)',
+                'podstawa': f'art. 18 ust. 2 UKSC: {opis}',
             })
 
     if rezim == 'administracyjny' and profil == 'skarga_wsa':
@@ -314,12 +315,12 @@ def oblicz_kosztorys(
                 'podstawa': 'art. 230 PPSA — połowa wpisu od skargi WSA',
             })
         elif rezim == 'cywilny' and wartosc_przedmiotu:
-            oplata = max(30, min(200_000, wartosc_przedmiotu * 0.05))
+            oplata, opis = oplata_od_wartosci(wartosc_przedmiotu)
             pozycje.append({
                 'kategoria': 'Opłata od skargi kasacyjnej cywilnej',
                 'kwota_min': oplata,
                 'kwota_max': oplata,
-                'podstawa': 'art. 18 UKSC (5% wartości)',
+                'podstawa': f'art. 18 ust. 2 UKSC: {opis}',
             })
 
     # Pełnomocnik — taksy zgodnie z rozporządzeniem MS w sprawie opłat za czynności adwokatów

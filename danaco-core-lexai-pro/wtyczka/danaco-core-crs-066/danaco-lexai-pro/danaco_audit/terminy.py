@@ -35,6 +35,7 @@ Uwagi:
   ustawowo, ale jest dniem wolnym od pracy w sądach (art. 165 § 1 KPC).
 """
 
+import calendar
 from datetime import date, datetime, timedelta
 from typing import Optional, Union
 
@@ -102,16 +103,17 @@ TERMINY_USTAWOWE = {
         'uwagi': '',
     },
     ('skarga_kasacyjna', 'cywilny'): {
-        'dni': 60,
+        'dni': None,
+        'miesiace': 2,
         'podstawa': 'art. 398⁵ § 1 KPC',
         'od_kiedy': 'doręczenie wyroku sądu II instancji z uzasadnieniem',
         'uwagi': 'Tylko gdy wartość przedmiotu zaskarżenia ≥ 50 000 zł (art. 398² KPC)',
     },
     ('sprzeciw', 'cywilny'): {  # sprzeciw od nakazu zapłaty
         'dni': 14,
-        'podstawa': 'art. 480 § 2 KPC',
-        'od_kiedy': 'doręczenie nakazu zapłaty',
-        'uwagi': '',
+        'podstawa': 'art. 480² § 2 pkt 1 KPC',
+        'od_kiedy': 'doręczenie nakazu zapłaty w postępowaniu upominawczym',
+        'uwagi': 'Doręczenie w innym państwie UE: miesiąc; poza UE: trzy miesiące (art. 480² § 2 pkt 2 i 4 KPC)',
     },
     ('odpowiedz_na_pozew', 'cywilny'): {
         'dni': 14,
@@ -182,7 +184,8 @@ TERMINY_USTAWOWE = {
         'uwagi': '',
     },
     ('odwolanie', 'ubezpieczeniowy'): {
-        'dni': 30,
+        'dni': None,
+        'miesiace': 1,
         'podstawa': 'art. 477⁹ § 1 KPC',
         'od_kiedy': 'doręczenie decyzji organu rentowego',
         'uwagi': 'Termin na odwołanie do sądu od decyzji ZUS/KRUS',
@@ -199,12 +202,13 @@ TERMINY_USTAWOWE = {
     },
     ('sprzeciw_zaoczny', 'cywilny'): {
         'dni': 14,
-        'podstawa': 'art. 344 § 2 KPC',
+        'podstawa': 'art. 344 § 1 KPC',
         'od_kiedy': 'doręczenie wyroku zaocznego',
         'uwagi': 'Sprzeciw od wyroku zaocznego — pozwany może wnieść zamiast apelacji',
     },
     ('skarga_o_wznowienie', 'cywilny'): {
-        'dni': 90,  # 3 miesiące
+        'dni': None,
+        'miesiace': 3,
         'podstawa': 'art. 407 § 1 KPC',
         'od_kiedy': 'dzień, w którym strona dowiedziała się o podstawie wznowienia',
         'uwagi': '3 miesiące od dnia, w którym strona dowiedziała się o podstawie '
@@ -219,23 +223,25 @@ TERMINY_USTAWOWE = {
     },
     ('przywrocenie_terminu', 'cywilny'): {
         'dni': 7,
-        'podstawa': 'art. 168 § 1 KPC',
+        'podstawa': 'art. 169 § 1 KPC',
         'od_kiedy': 'ustanie przyczyny uchybienia terminu',
         'uwagi': '7 dni od ustania przyczyny. Maksymalnie 1 rok od uchybienia '
                  'terminu (art. 169 § 4 KPC) — po roku tylko przy nadzwyczajnych '
                  'okolicznościach.',
     },
     ('zarzuty_egzekucyjne', 'cywilny'): {
-        'dni': 14,
+        'dni': None,
         'podstawa': 'art. 840 KPC',
-        'od_kiedy': 'doręczenie tytułu wykonawczego',
-        'uwagi': 'Powództwo o pozbawienie wykonalności tytułu wykonawczego',
+        'od_kiedy': '—',
+        'uwagi': 'Powództwo o pozbawienie wykonalności tytułu wykonawczego; art. 840 i 843 KPC '
+                 'nie wyznaczają terminu do jego wniesienia',
     },
     ('zarzuty_nakaz', 'cywilny'): {
-        'dni': 14,
-        'podstawa': 'art. 491 § 1 KPC',
+        'dni': None,
+        'miesiace': 1,
+        'podstawa': 'art. 480² § 2 pkt 3 KPC',
         'od_kiedy': 'doręczenie nakazu zapłaty w postępowaniu nakazowym',
-        'uwagi': 'Zarzuty od nakazu zapłaty w postępowaniu nakazowym',
+        'uwagi': 'Zarzuty od nakazu zapłaty w postępowaniu nakazowym; doręczenie poza UE: trzy miesiące',
     },
     ('odpowiedz_apelacja', 'cywilny'): {
         'dni': 14,
@@ -252,7 +258,8 @@ TERMINY_USTAWOWE = {
         'uwagi': '',
     },
     ('subsydiarny_akt_oskarzenia', 'karny'): {
-        'dni': 30,
+        'dni': None,
+        'miesiace': 1,
         'podstawa': 'art. 55 § 1 KPK',
         'od_kiedy': 'doręczenie zawiadomienia o powtórnym umorzeniu '
                     'lub odmowie wszczęcia postępowania',
@@ -287,8 +294,9 @@ TERMINY_USTAWOWE = {
                  'Brak terminu ustawowego dla samej skargi po ponagleniu.',
     },
     ('skarga_konstytucyjna', 'administracyjny'): {
-        'dni': 90,  # 3 miesiące
-        'podstawa': 'art. 46 ust. 1 ustawy o TK',
+        'dni': None,
+        'miesiace': 3,
+        'podstawa': 'art. 77 ust. 1 ustawy z 30 listopada 2016 r. o organizacji i trybie postępowania przed TK',
         'od_kiedy': 'doręczenie ostatecznego orzeczenia',
         'uwagi': 'Skarga konstytucyjna — 3 miesiące od ostatecznego orzeczenia. '
                  'Wymagana wcześniejsza próba zaskarżenia.',
@@ -361,9 +369,10 @@ TERMINY_USTAWOWE = {
     },
     ('odwolanie_dyscyplinarne', 'pracowniczy'): {
         'dni': 14,
-        'podstawa': 'art. 264 § 1 KP',
-        'od_kiedy': 'doręczenie zawiadomienia o ukaraniu',
-        'uwagi': 'Odwołanie od kary porządkowej do sądu pracy',
+        'podstawa': 'art. 112 § 2 KP',
+        'od_kiedy': 'zawiadomienie o odrzuceniu sprzeciwu przez pracodawcę',
+        'uwagi': 'Powództwo o uchylenie kary porządkowej; wcześniej sprzeciw do pracodawcy '
+                 'w ciągu 7 dni od zawiadomienia o ukaraniu (art. 112 § 1 KP)',
     },
     ('pozew_przywrocenie', 'pracowniczy'): {
         'dni': 21,
@@ -387,7 +396,8 @@ TERMINY_USTAWOWE = {
         'uwagi': '',
     },
     ('skarga_kasacyjna', 'ubezpieczeniowy'): {
-        'dni': 60,
+        'dni': None,
+        'miesiace': 2,
         'podstawa': 'art. 398⁵ § 1 KPC',
         'od_kiedy': 'doręczenie wyroku sądu II instancji z uzasadnieniem',
         'uwagi': 'Skarga kasacyjna w sprawach ubezpieczeniowych — KPC',
@@ -400,8 +410,9 @@ TERMINY_USTAWOWE = {
                  'lekarskiej ZUS',
     },
     ('skarga_konstytucyjna', 'cywilny'): {
-        'dni': 90,
-        'podstawa': 'art. 46 ust. 1 ustawy o TK',
+        'dni': None,
+        'miesiace': 3,
+        'podstawa': 'art. 77 ust. 1 ustawy z 30 listopada 2016 r. o organizacji i trybie postępowania przed TK',
         'od_kiedy': 'doręczenie ostatecznego orzeczenia',
         'uwagi': '',
     },
@@ -471,6 +482,29 @@ def oblicz_dni_do_terminu(
     return pozostalo
 
 
+def _dodaj_miesiace(d: date, miesiace: int) -> date:
+    """Art. 112 KC: dzień odpowiadający datą początkowemu, a gdy go brak — ostatni dzień miesiąca."""
+    indeks = d.month - 1 + miesiace
+    rok, miesiac = d.year + indeks // 12, indeks % 12 + 1
+    return date(rok, miesiac, min(d.day, calendar.monthrange(rok, miesiac)[1]))
+
+
+def data_uplywu_terminu(data_zdarzenia: Union[str, date], spec: dict) -> Optional[date]:
+    """Koniec terminu ze specyfikacji (miesiące albo dni); None dla terminu nieoznaczonego."""
+    d = _parsuj_date(data_zdarzenia)
+    if spec.get('miesiace'):
+        return _dodaj_miesiace(d, spec['miesiace'])
+    if spec.get('dni'):
+        return d + timedelta(days=spec['dni'])
+    return None
+
+
+def opis_terminu(spec: dict) -> str:
+    if spec.get('miesiace'):
+        return f"{spec['miesiace']} mies."
+    return f"{spec['dni']} dni" if spec.get('dni') else 'bez terminu ustawowego'
+
+
 def upewnij_dzien_roboczy(d: date) -> tuple[date, bool]:
     """
     Jeśli `d` wypada w sobotę/niedzielę lub święto państwowe,
@@ -503,6 +537,8 @@ def _swieta_polska(rok: int) -> set[date]:
         date(rok, 12, 25),  # Boże Narodzenie
         date(rok, 12, 26),  # Drugi dzień
     }
+    if rok >= 2025:
+        swieta.add(date(rok, 12, 24))  # Wigilia (Dz.U. 2024 poz. 1965, od 1.02.2025)
     # Wielkanoc — algorytm Gaussa
     a = rok % 19
     b = rok % 4
@@ -591,24 +627,28 @@ def sprawdz_termin(
         'profil': profil,
         'rezim': rezim,
         'termin_dni': spec['dni'],
+        'termin_miesiace': spec.get('miesiace'),
         'podstawa': spec['podstawa'],
         'od_kiedy': spec['od_kiedy'],
         'uwagi': spec['uwagi'],
     }
-    
+
     if data_zdarzenia is None:
         wynik['ok'] = True
         wynik['uwaga'] = (
-            f"Termin {spec['dni']} dni od: {spec['od_kiedy']}. "
+            f"Termin {opis_terminu(spec)} od: {spec['od_kiedy']}. "
             f"Brak daty zdarzenia — kalkulacja niemożliwa."
         )
         return wynik
-    
+
     d_zdarz = _parsuj_date(data_zdarzenia)
     wynik['data_zdarzenia'] = d_zdarz.isoformat()
-    
-    # Data upływu (kalendarzowa)
-    data_uplywu = d_zdarz + timedelta(days=spec['dni'])
+
+    data_uplywu = data_uplywu_terminu(d_zdarz, spec)
+    if data_uplywu is None:
+        wynik['ok'] = True
+        wynik['uwaga'] = f"Brak terminu ustawowego do obliczenia ({spec['podstawa']})."
+        return wynik
     wynik['uplywa_dnia'] = data_uplywu.isoformat()
     
     # Data upływu po przesunięciu na następny dzień roboczy
@@ -891,10 +931,10 @@ Przykłady:
     
     if args.lista:
         print(f"\n{len(TERMINY_USTAWOWE)} terminów w bazie:\n")
-        print(f"{'PROFIL':<22} {'REŻIM':<18} {'DNI':>4}  {'PODSTAWA'}")
+        print(f"{'PROFIL':<22} {'REŻIM':<18} {'TERMIN':>22}  {'PODSTAWA'}")
         print('─' * 80)
         for (profil, rezim), spec in sorted(TERMINY_USTAWOWE.items()):
-            print(f"{profil:<22} {rezim:<18} {spec['dni']:>4}  {spec['podstawa']}")
+            print(f"{profil:<22} {rezim:<18} {opis_terminu(spec):>22}  {spec['podstawa']}")
         print()
         return 0
     
@@ -926,7 +966,7 @@ Przykłady:
     status = "✅ OK" if wynik.get('ok') else "❌ PRZEKROCZONY"
     print(f"  Status:           {status}")
     print(f"  Profil + reżim:   {wynik['profil']} + {wynik['rezim']}")
-    print(f"  Termin ustawowy:  {wynik['termin_dni']} dni")
+    print(f"  Termin ustawowy:  {opis_terminu(termin_dla_profilu(args.profil, args.rezim))}")
     print(f"  Podstawa:         {wynik['podstawa']}")
     print(f"  Liczony od:       {wynik['od_kiedy']}")
     if 'data_zdarzenia' in wynik:

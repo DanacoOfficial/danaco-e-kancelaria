@@ -71,8 +71,11 @@ export default function ActionCard({ action, result }: ActionCardProps) {
     const a = document.createElement("a");
     a.href = url;
     a.download = `analiza-prawna-${new Date().toISOString().slice(0, 10)}.txt`;
+    document.body.appendChild(a);
     a.click();
-    URL.revokeObjectURL(url);
+    a.remove();
+    // Natychmiastowe zwolnienie adresu przerywa pobieranie w części przeglądarek (Safari, Firefox).
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
   return (
@@ -92,10 +95,11 @@ export default function ActionCard({ action, result }: ActionCardProps) {
       <div className="flex flex-col sm:flex-row gap-3">
         {result && (
           <button
+            type="button"
             onClick={handleDownload}
             className="inline-flex items-center gap-2 px-5 py-2.5 rounded-[var(--radius-button)] border border-[var(--color-brand-primary)] text-[var(--color-brand-primary)] text-sm font-medium hover:bg-[var(--color-bg-brand-subtle)] transition-colors"
           >
-            Pobierz analizę <Download size={16} />
+            Pobierz analizę <Download size={16} aria-hidden="true" />
           </button>
         )}
       </div>

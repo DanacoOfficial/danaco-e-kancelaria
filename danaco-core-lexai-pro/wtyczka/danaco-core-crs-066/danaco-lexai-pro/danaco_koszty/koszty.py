@@ -1,36 +1,11 @@
 #!/usr/bin/env python3
 """
-DanacoKoszty — kalkulator opłat sądowych i ocena zwolnienia od kosztów.
-
-Realizuje obietnicę z SKILL.md ekosystemu: "kalkulacja kosztów postępowania".
-
-Funkcje główne:
-    oblicz_oplate_cywilna(wartosc_pln, rodzaj='pozew')
-        # 5% wartości przedmiotu sporu (min 30, max 200 000 zł)
-        # Apelacja/zażalenie cywilne też = 5% wartości zaskarżenia
-    
-    oblicz_oplate_karna(stawki_dzienne, kwota_stawki)
-        # Grzywna = stawki × kwota
-    
-    oblicz_oplate_administracyjna(typ='skarga_wsa')
-        # Wpisy stałe: skarga 200 zł, kasacja 100 zł, zażalenie 100 zł
-    
-    oblicz_dla_sprawy(vault) — główne API integracji z silnikiem
-        # Wczytuje stan_sprawy.json, wybiera kalkulator wg reżimu i profilu pisma
-    
-    ocen_zwolnienie(dochod_miesieczny, na_utrzymaniu, koszty_sprawy)
-        # Heurystyka: dochód < 2x minimum socjalne lub utrzymanie > 50% dochodu
-
-Podstawa prawna:
-    - Ustawa o kosztach sądowych w sprawach cywilnych (Dz.U. z 2024 r. poz. 959 t.j.)
-    - Ustawa Kodeks karny (art. 33 § 1-3 - stawki dzienne)
-    - Ustawa o postępowaniu przed sądami administracyjnymi (PPSA, Rozdział 4)
-    - Rozporządzenie Rady Ministrów w sprawie wpisów stałych w PPSA
-
-UWAGA: Tabele wpisów wg stanu na 2026 r. — operator zobowiązany do weryfikacji
-aktualności (zob. § 4 LICENCJA.md - należyta staranność).
+DanacoKoszty — kalkulator opłat sądowych (UKSC, PPSA), grzywny (art. 33 KK)
+i heurystyczna ocena szans zwolnienia od kosztów. Gate 1 DanacoAudit porównuje
+z kalkulatorem opłatę deklarowaną w nagłówku sprawy.
 """
 
+import math
 import sys
 from pathlib import Path
 from typing import Optional
@@ -43,92 +18,81 @@ class KosztyError(Exception):
     """Błąd kalkulacji kosztów."""
 
 
-# ═══════════════════════════════════════════════════════════════════════
 # CYWILNE — Ustawa o kosztach sądowych w sprawach cywilnych
-# ═══════════════════════════════════════════════════════════════════════
 
-# Wpisy stałe wg stanu na 2026 r. (kwoty w PLN)
-WPISY_STALE_CYWILNE = {
-    'rozwod': 600,
-    'separacja': 600,
-    'alimenty_powod': 0,             # Powód zwolniony ustawowo (art. 96 ust. 1 pkt 2 KSC)
-    'alimenty_pozwany_zaskarzenie': 'stosunkowy_5pct',
-    'eksmisja': 200,
-    'naruszenie_posiadania': 200,
-    'rozwiazanie_spolki': 2000,
-    'wpis_w_ksiedze_wieczystej': 200,
-    'pozew_o_ochrone_dobr_osobistych': 600,
-    'sprzeciw_od_nakazu_zaplaty': 0,  # Zwolniony ustawowo
-}
+# Art. 13 ust. 1 UKSC: opłata stała według wartości do 20 000 zł (górna granica przedziału, opłata).
+OPLATY_STALE_DO_20000 = (
+    (500, 30),
+    (1_500, 100),
+    (4_000, 200),
+    (7_500, 400),
+    (10_000, 500),
+    (15_000, 750),
+    (20_000, 1_000),
+)
+# Art. 13 ust. 2 UKSC: górna granica opłaty stosunkowej. Baza Danaco LEX (brzmienie od 01.09.2025)
+# podaje dwa warianty ust. 2 (200 000 zł i 100 000 zł); do rozstrzygnięcia przez właściciela.
+OPLATA_STOSUNKOWA_MAX = 200_000
+
+
+def oplata_od_wartosci(wartosc_pln: float) -> tuple[int, str]:
+    """Pełna opłata od pisma w sprawie o prawa majątkowe (art. 13 ust. 1 i 2, art. 21 UKSC)."""
+    for granica, oplata in OPLATY_STALE_DO_20000:
+        if wartosc_pln <= granica:
+            return oplata, f'opłata stała {oplata} zł (art. 13 ust. 1 UKSC)'
+    stosunkowa = math.ceil(round(wartosc_pln * 0.05, 2))
+    if stosunkowa > OPLATA_STOSUNKOWA_MAX:
+        return OPLATA_STOSUNKOWA_MAX, f'5% wartości ograniczone do {OPLATA_STOSUNKOWA_MAX:,} zł (art. 13 ust. 2 UKSC)'.replace(',', ' ')
+    return stosunkowa, '5% wartości, zaokrąglone w górę do pełnego złotego (art. 13 ust. 2, art. 21 UKSC)'
 
 
 def oblicz_oplate_cywilna(
     wartosc_pln: float,
     rodzaj: str = 'pozew',
 ) -> dict:
-    """
-    Kalkulator opłaty stosunkowej w sprawach cywilnych.
-    
-    Reguła ogólna (art. 13 KSC): 5% wartości przedmiotu sporu, min 30 zł, max 200 000 zł.
-    Apelacja i kasacja: też 5% wartości zaskarżenia (art. 18 KSC).
-    Zażalenie: 1/5 wpisu od pozwu (art. 19 KSC).
-    
-    Args:
-        wartosc_pln: Wartość przedmiotu sporu (PLN)
-        rodzaj: 'pozew' | 'apelacja' | 'kasacja' | 'zazalenie' | 'sprzeciw'
-    
-    Returns:
-        {oplata_pln, podstawa, uwagi, regulacja}
-    """
+    """Opłata od pisma w sprawie o prawa majątkowe; rodzaj: pozew, apelacja, kasacja (art. 18 ust. 2),
+    zazalenie (art. 19 ust. 3 pkt 2), sprzeciw, sprzeciw_zaoczny (art. 19 ust. 1 UKSC)."""
     if wartosc_pln < 0:
         raise KosztyError(f"Wartość przedmiotu sporu nie może być ujemna: {wartosc_pln}")
-    
+
     if rodzaj == 'sprzeciw':
-        # Sprzeciw od nakazu zapłaty - zwolniony ustawowo
         return {
             'oplata_pln': 0,
-            'podstawa': 'zwolniony ustawowo',
-            'uwagi': 'Sprzeciw od nakazu zapłaty wniesiony w terminie nie podlega opłacie',
-            'regulacja': 'art. 19 ust. 4 KSC',
+            'podstawa': 'brak opłaty od sprzeciwu od nakazu zapłaty w postępowaniu upominawczym',
+            'uwagi': 'UKSC nie przewiduje opłaty od sprzeciwu od nakazu zapłaty; zarzuty od nakazu '
+                     'w postępowaniu nakazowym: trzy czwarte opłaty (art. 19 ust. 4 UKSC), '
+                     'sprzeciw od wyroku zaocznego: połowa opłaty (art. 19 ust. 1 UKSC)',
+            'regulacja': 'art. 19 UKSC',
         }
-    
-    if rodzaj == 'zazalenie':
-        # 1/5 wpisu od pozwu (5% / 5 = 1%)
-        oplata = max(30, min(40000, round(wartosc_pln * 0.01, 2)))
+
+    pelna, opis = oplata_od_wartosci(wartosc_pln)
+
+    if rodzaj in ('zazalenie', 'sprzeciw_zaoczny'):
+        dzielnik, ulamek, regulacja = ((5, 'piąta część', 'art. 19 ust. 3 pkt 2 UKSC') if rodzaj == 'zazalenie'
+                                       else (2, 'połowa', 'art. 19 ust. 1 UKSC'))
+        oplata = math.ceil(pelna / dzielnik)
         return {
             'oplata_pln': oplata,
-            'podstawa': '1% wartości (1/5 wpisu od pozwu)',
-            'uwagi': f'Zażalenie cywilne: min 30 zł, max 40 000 zł',
-            'regulacja': 'art. 19 ust. 3 KSC',
+            'podstawa': f'{ulamek} opłaty od wartości przedmiotu zaskarżenia',
+            'uwagi': f'{ulamek} z {pelna} zł ({opis}), zaokrąglone w górę (art. 21 UKSC)',
+            'regulacja': regulacja,
         }
-    
-    # Pozew, apelacja, kasacja - opłata stosunkowa 5%
+
     nazwa = {
         'pozew': 'pozew',
         'apelacja': 'apelacja',
         'kasacja': 'skarga kasacyjna',
     }.get(rodzaj, rodzaj)
-    
-    oplata_brutto = round(wartosc_pln * 0.05, 2)
-    oplata = max(30, min(200_000, oplata_brutto))
-    
-    uwagi = f'5% × {wartosc_pln:,.2f} zł = {oplata_brutto:,.2f} zł'.replace(',', ' ')
-    if oplata_brutto < 30:
-        uwagi += ' → zaokrąglone do minimum 30 zł'
-    if oplata_brutto > 200_000:
-        uwagi += ' → ograniczone do maksimum 200 000 zł'
-    
+
     return {
-        'oplata_pln': oplata,
-        'podstawa': f'5% wartości przedmiotu sporu ({nazwa})',
-        'uwagi': uwagi,
-        'regulacja': 'art. 13 KSC (pozew) / art. 18 KSC (apelacja/kasacja)',
+        'oplata_pln': pelna,
+        'podstawa': f'{opis} ({nazwa})',
+        'uwagi': f'wartość {wartosc_pln:,.2f} zł: {opis}'.replace(',', ' '),
+        'regulacja': 'art. 13 UKSC (pozew) / art. 18 ust. 2 UKSC (apelacja, skarga kasacyjna)',
     }
 
 
-# ═══════════════════════════════════════════════════════════════════════
 # KARNE — Kodeks karny art. 33 § 1-3 (stawki dzienne grzywny)
-# ═══════════════════════════════════════════════════════════════════════
 
 # Limity stawki dziennej (art. 33 § 3 KK, stan na 2026)
 KARNE_STAWKA_MIN = 10        # PLN — minimum ustawowe
@@ -141,16 +105,7 @@ def oblicz_oplate_karna(
     liczba_stawek: int,
     kwota_stawki_pln: float = 15.0,
 ) -> dict:
-    """
-    Kalkulator grzywny w sprawach karnych — system stawek dziennych.
-    
-    Args:
-        liczba_stawek: Liczba stawek dziennych (10-540)
-        kwota_stawki_pln: Wysokość jednej stawki dziennej (10-2000 PLN)
-    
-    Returns:
-        {grzywna_pln, liczba_stawek, kwota_stawki, uwagi, regulacja}
-    """
+    """Grzywna w stawkach dziennych: 10–540 stawek po 10–2000 zł (art. 33 § 1 i 3 KK)."""
     if not (KARNE_LICZBA_STAWEK_MIN <= liczba_stawek <= KARNE_LICZBA_STAWEK_MAX):
         raise KosztyError(
             f"Liczba stawek poza zakresem ustawowym: {liczba_stawek} "
@@ -173,9 +128,7 @@ def oblicz_oplate_karna(
     }
 
 
-# ═══════════════════════════════════════════════════════════════════════
 # ADMINISTRACYJNE — PPSA + rozporządzenie o wpisach stałych
-# ═══════════════════════════════════════════════════════════════════════
 
 # Wpisy stałe w PPSA (rozporządzenie RM, stan na 2026)
 WPISY_PPSA = {
@@ -190,15 +143,7 @@ WPISY_PPSA = {
 
 
 def oblicz_oplate_administracyjna(typ: str = 'skarga_wsa_decyzja') -> dict:
-    """
-    Kalkulator wpisów stałych w postępowaniu sądowoadministracyjnym.
-    
-    Args:
-        typ: Klucz z WPISY_PPSA
-    
-    Returns:
-        {oplata_pln, typ_pisma, regulacja}
-    """
+    """Wpis stały w postępowaniu sądowoadministracyjnym; typ to klucz WPISY_PPSA."""
     if typ not in WPISY_PPSA:
         dostepne = ', '.join(sorted(WPISY_PPSA.keys()))
         raise KosztyError(f"Nieznany typ pisma '{typ}'. Dostępne: {dostepne}")
@@ -211,9 +156,7 @@ def oblicz_oplate_administracyjna(typ: str = 'skarga_wsa_decyzja') -> dict:
     }
 
 
-# ═══════════════════════════════════════════════════════════════════════
 # OCENA ZWOLNIENIA OD KOSZTÓW SĄDOWYCH
-# ═══════════════════════════════════════════════════════════════════════
 
 # Próg minimum socjalne na 2026 r. (heurystyka — IPiSS, stan na 2025)
 MINIMUM_SOCJALNE_PLN_OSOBA = 1500
@@ -224,22 +167,7 @@ def ocen_zwolnienie(
     osoby_na_utrzymaniu: int,
     koszty_sprawy_pln: float,
 ) -> dict:
-    """
-    Heurystyka oceny szans na zwolnienie od kosztów sądowych
-    (art. 102 ust. 1 KSC — sprawy cywilne).
-    
-    Wskaźniki:
-        1. Dochód per capita < minimum socjalne (1500 PLN/osoba/m-c)
-        2. Koszty sprawy > 50% dochodu miesięcznego
-    
-    Args:
-        dochod_miesieczny_pln: Łączny dochód gospodarstwa domowego
-        osoby_na_utrzymaniu: Wszystkie osoby (włącznie z wnioskodawcą)
-        koszty_sprawy_pln: Suma opłat sądowych (z poprzednich kalkulatorów)
-    
-    Returns:
-        {rekomendacja, uzasadnienie, podstawa_prawna}
-    """
+    """Heurystyka szans zwolnienia od kosztów: dochód na osobę poniżej progu i koszty ponad 50% dochodu."""
     if osoby_na_utrzymaniu < 1:
         osoby_na_utrzymaniu = 1
     
@@ -283,9 +211,7 @@ def ocen_zwolnienie(
     }
 
 
-# ═══════════════════════════════════════════════════════════════════════
 # INTEGRACJA Z VAULT — główne API
-# ═══════════════════════════════════════════════════════════════════════
 
 # Mapowanie profilu DanacoDraft → typ kalkulacji
 PROFIL_NA_KALKULATOR = {
@@ -310,22 +236,7 @@ def oblicz_dla_sprawy(
     liczba_stawek: Optional[int] = None,
     kwota_stawki_pln: Optional[float] = None,
 ) -> dict:
-    """
-    Główne API integracji DanacoKoszty z silnikiem Danaco LexAI Pro.
-    
-    Wczytuje vault sprawy, wybiera kalkulator na podstawie reżimu (z naglowek_sprawy)
-    i profilu pisma (z draft_pisma), zwraca pełną kalkulację.
-    
-    Args:
-        root: Katalog danych
-        sygnatura: Sygnatura sprawy
-        wartosc_zaskarzenia_pln: Wartość przedmiotu sporu (cywilne)
-        liczba_stawek: Liczba stawek dziennych (karne, gdy wnioskujemy o grzywnę)
-        kwota_stawki_pln: Wysokość stawki dziennej (karne)
-    
-    Returns:
-        {ok, sygnatura, rezim, profil_pisma, oplata, zapisano_w_vault}
-    """
+    """Kalkulacja dla sprawy z vault (reżim z nagłówka, profil z draft_pisma); zapis `kalkulacja_kosztow`."""
     from danaco_index.index import DanacoIndex
     
     idx = DanacoIndex(root, sygnatura)

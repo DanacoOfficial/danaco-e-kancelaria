@@ -1,15 +1,6 @@
 /**
- * Rich local data per city — used by /miasta/[miasto] and /[topic]/[miasto].
- *
- * Goal: each city page receives 500-800 words of UNIQUE local content
- * (local courts, local case patterns, local costs, local FAQ) to break out
- * of "duplicate content" status in Google Search Console.
- *
- * Source: audit "Audyt_SEO_e-kancelaria_app.docx" (2026-05-17) for 11 cities,
- * extended with 4 additional profiles (Częstochowa, Toruń, Gdynia, Radom).
- *
- * Tone: "kancelaria pomocy prawnej online" / "e-kancelaria" — NO AI mentions,
- * NO personal data, NO phone numbers (per founder request 2026-05-17).
+ * Unikalne dane lokalne miast dla /miasta/[miasto] i /[topic]/[miasto]: sądy, typowe sprawy, koszty, FAQ.
+ * Ton: „kancelaria pomocy prawnej online”, bez wzmianek o AI, danych osobowych i numerów telefonów.
  */
 
 export interface CityProfileFaq {
@@ -734,7 +725,7 @@ export const cityProfiles: Record<string, CityProfile> = {
       "apelacja od wyroku sądu rejonowego w Gdańsku w sprawie z umowy najmu lub o odszkodowanie z ubezpieczenia",
     ],
     localCostsNarrative:
-      "Sprawa o demurrage (przestój kontenera w porcie) — typowe WPS 10 000–80 000 zł, opłata sądowa 5% (500–4 000 zł). W sporach z umowy bunkrowej (paliwo dla statków) zwyczajowo zasądza się odsetki ustawowe za opóźnienie w transakcjach handlowych. Stawka pełnomocnika w sprawach morskich — często negocjowana ryczałtowo, z uwagi na specyfikę i międzynarodowy charakter sprawy. e-kancelaria.app oferuje analizę online od 149 zł.",
+      "Sprawa o demurrage (przestój kontenera w porcie) — typowe WPS 10 000–80 000 zł, opłata sądowa 500–4 000 zł (do 20 000 zł opłata stała, powyżej 20 000 zł — 5% wartości sporu, art. 13 UKSC). W sporach z umowy bunkrowej (paliwo dla statków) zwyczajowo zasądza się odsetki ustawowe za opóźnienie w transakcjach handlowych. Stawka pełnomocnika w sprawach morskich — często negocjowana ryczałtowo, z uwagi na specyfikę i międzynarodowy charakter sprawy. e-kancelaria.app oferuje analizę online od 149 zł.",
     faqs: [
       {
         question: "Czym jest Izba Morska i kiedy się przed nią pojawić?",

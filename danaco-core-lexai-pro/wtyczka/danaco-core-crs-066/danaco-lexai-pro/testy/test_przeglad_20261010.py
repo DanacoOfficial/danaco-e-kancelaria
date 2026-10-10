@@ -93,3 +93,10 @@ def test_gate1_z_terminem_nieoznaczonym_nie_przerywa_audytu():
     naglowek = {'rezim': 'cywilny', 'data_zdarzenia_terminowego': '2026-03-02'}
     draft = {'profil_pisma': 'zarzuty_egzekucyjne', 'komparycja': {'oznaczenie_sadu': 'SR'}}
     assert gate1_dopuszczalnosc(naglowek, draft)['ok']
+
+
+def test_wigilia_dniem_wolnym_od_2025():
+    from datetime import date
+    from danaco_audit.terminy import _swieta_polska
+    assert date(2026, 12, 24) in _swieta_polska(2026)
+    assert date(2024, 12, 24) not in _swieta_polska(2024)

@@ -537,6 +537,8 @@ def _swieta_polska(rok: int) -> set[date]:
         date(rok, 12, 25),  # Boże Narodzenie
         date(rok, 12, 26),  # Drugi dzień
     }
+    if rok >= 2025:
+        swieta.add(date(rok, 12, 24))  # Wigilia (Dz.U. 2024 poz. 1965, od 1.02.2025)
     # Wielkanoc — algorytm Gaussa
     a = rok % 19
     b = rok % 4

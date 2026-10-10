@@ -69,6 +69,10 @@ oraz w pakiecie bez pisma projekt pisma tworzony tylko dlatego, że `audit.py` w
   podłączenia wracają kontraktem (`zla_odpowiedz_przedsionka`) albo wyłączają podłączenie.
 - Bieg CLI: wątki czytające zamykają potoki `stdout` i `stderr` po zakończeniu procesu (bez wycieku deskryptorów).
 
+## Wydanie 1.1.5 (10.10.2026)
+- Wtyczka: opłaty sądowe według art. 13 UKSC (tabela opłat stałych do 20 000 zł, zaokrąglenie w górę), zażalenie jako piąta część opłaty, opłata komornicza bez nieistniejących progów; terminy miesięczne według art. 112 KC (skarga kasacyjna, odwołanie od decyzji ZUS, wznowienie, skarga konstytucyjna), zarzuty od nakazu zapłaty miesiąc; Wigilia dniem wolnym od 2025 r.; odwołanie od decyzji administracyjnej bez opłaty.
+- Licencja i opisy wtyczki bez modułu Danaco Docx.
+
 ## Wydanie 1.1.4 (09.10.2026)
 - Modele: analiza Opus 5.5 (`claude-opus-5-5`), wyszukiwanie Sonnet 5.5, pływający asystent strony (tryb `czat`) Haiku 5.5 (`SILNIK_MODEL_CZATU`); model zapasowy Sonnet 5.5.
 

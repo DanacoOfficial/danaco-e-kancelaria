@@ -22,7 +22,6 @@ import RozbicieVat from "@/components/ui/RozbicieVat";
 import { kategoriaZAdresu, podtypZAdresu } from "@/lib/kategoria-zgloszenia";
 import { METODY_PLATNOSCI_PASEK } from "@/data/metody-platnosci";
 import { KROTKO_CZAS_ANALIZY, POCZATEK_LICZENIA } from "@/data/czas-realizacji";
-import { odciskUrzadzenia } from "@/lib/odcisk";
 import { questions as questionsData, subtypes } from "@/data/categories";
 import { useCaseContext } from "@/context/CaseContext";
 import { PARAMETR_KOSZYKA, koszykStartowy, pakietStartowy } from "@/components/case/koszyk-do-kreatora";
@@ -337,8 +336,6 @@ function ZgloszeniePage({ konto, children }: { konto?: KontoKreatora; children?:
   const getMissingAnswers = () =>
     getRequiredQuestions().filter((q) => !answers[q.id] || answers[q.id].trim() === "");
 
-  const isDemoPlan = cart.planId === "demo";
-
   // Walidacja kroku: 0 kategoria, podtyp i wymagane pytania; 1 e-mail, zgody wymagane i dane pisma; 2 bez warunku.
   const canProceed = () => {
     switch (step) {
@@ -450,7 +447,6 @@ function ZgloszeniePage({ konto, children }: { konto?: KontoKreatora; children?:
     setSaving(true);
     setSaveError(null);
     try {
-      const fingerprint = cart.planId === "demo" ? await odciskUrzadzenia() : undefined;
       const res = await fetch(`${WORKER_URL}/cases`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -462,15 +458,11 @@ function ZgloszeniePage({ konto, children }: { konto?: KontoKreatora; children?:
           fileKeys: [],
           plan: cart.planId,
           addons: cart.addons,
-          fingerprint,
           zgody: zgodyDoZapisu(consents),
           danePisma: danePismaDoWyslania(danePisma) ?? undefined,
         }),
       });
       const data = await res.json().catch(() => ({})) as { caseId?: string; accessToken?: string; error?: string; kod?: string };
-      if (res.status === 409 && data.kod === "demo_wykorzystane") {
-        throw new Error(data.error || "Bezpłatne Demo zostało już wykorzystane. Wybierz pakiet płatny.");
-      }
       if (!res.ok) throw new Error(data.error || `Błąd serwera: ${res.status}`);
       if (!data.caseId) throw new Error(data.error || "Błąd zapisu sprawy");
       if (!data.accessToken) throw new Error("Serwer nie zwrócił tokenu sprawy. Nie można bezpiecznie kontynuować checkoutu.");
@@ -487,47 +479,11 @@ function ZgloszeniePage({ konto, children }: { konto?: KontoKreatora; children?:
     }
   };
 
-  const [demoLinkSent, setDemoLinkSent] = useState(false);
-
   const handleCheckout = async () => {
     setCheckoutLoading(true);
     setCheckoutError(null);
-    trackFunnel("checkout_initiated", { planId: cart.planId, totalZl: cart.totalZl, isDemoPlan });
+    trackFunnel("checkout_initiated", { planId: cart.planId, totalZl: cart.totalZl });
     try {
-      // ─── Demo flow: 0 zł, opcjonalny newsletter ─────────────────────
-      // PO AUDYCIE 2026-05-30 newsletter NIE jest już warunkiem demo —
-      // gdyby był, byłby to dark pattern i potencjalne naruszenie RODO art. 7 ust. 4
-      // (zgoda nie jest dobrowolna, jeśli wykonanie usługi jest uzależnione
-      // od zgody na przetwarzanie nieniezbędnych danych).
-      if (isDemoPlan) {
-        const sprawa = await saveCaseToWorker();
-        if (!sprawa) return;
-        const { caseId: id, accessToken } = sprawa;
-        if (await wyslijPliki(id, accessToken) > 0) return;
-
-        const res = await fetch(`${WORKER_URL}/auth/request-link`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            email,
-            purpose: "demo-verify",
-            terms_accepted: true,
-            newsletter_opt_in: consents.newsletter,
-            case_id: id,
-          }),
-        });
-        const data = (await res.json()) as { ok?: boolean; error?: string };
-        if (!res.ok || !data.ok) {
-          trackFunnel("form_error", { krok: step, powod: "wysylka_linku", komunikat: String(data.error ?? "").slice(0, 120) });
-          setCheckoutError(data.error || "Nie udało się wysłać linku. Spróbuj ponownie.");
-          return;
-        }
-        setDemoLinkSent(true);
-        trackFunnel("demo_link_sent", { planId: cart.planId });
-        return;
-      }
-
-      // ─── Płatny flow: Stripe ────────────────────────────────────────────────────
       if (cart.totalAmount <= 0) {
         setCheckoutError("Kwota do zapłaty musi być większa niż 0 zł.");
         return;
@@ -756,7 +712,7 @@ function ZgloszeniePage({ konto, children }: { konto?: KontoKreatora; children?:
             )}
 
             {/* ─── STEP 2: PAKIET + PŁATNOŚĆ ───────────────────────────────── */}
-            {step === 2 && !demoLinkSent && (
+            {step === 2 && (
               <div className="space-y-8">
                 <StepCart key={wersjaKoszyka} fileCount={files.length + plikiKonta.length} initialPlanId={cart.planId} initialAddons={cart.addons} onChange={setCart} />
 
@@ -772,11 +728,7 @@ function ZgloszeniePage({ konto, children }: { konto?: KontoKreatora; children?:
                   <div className="mb-6 p-4 rounded-xl bg-[var(--color-bg-surface-2)] border border-[var(--color-border-subtle)]">
                     <p className="text-xs text-[var(--color-text-muted)] mb-2 font-semibold uppercase tracking-wide">Twoje zamówienie</p>
                     <p className="text-sm font-medium">{nazwaZamowienia(cart.planId, cart.addons)}</p>
-                    {isDemoPlan ? (
-                      <p className="text-2xl font-bold text-[var(--color-brand-primary)] mt-2">0 zł — darmowe demo</p>
-                    ) : (
-                      <RozbicieVat nettoGr={cart.totalAmount} className="mt-2" />
-                    )}
+                    <RozbicieVat nettoGr={cart.totalAmount} className="mt-2" />
                   </div>
 
                   {/* Trust badges nad CTA */}
@@ -795,16 +747,9 @@ function ZgloszeniePage({ konto, children }: { konto?: KontoKreatora; children?:
                     </li>
                   </ul>
 
-                  {!isDemoPlan && (
-                    <p className="text-xs text-[var(--color-text-muted)] mb-4 text-center">
-                      {METODY_PLATNOSCI_PASEK}
-                    </p>
-                  )}
-                  {isDemoPlan && (
-                    <p className="text-xs text-[var(--color-text-muted)] mb-4 text-center">
-                      Po kliknięciu wyślemy link potwierdzający na Twój email.
-                    </p>
-                  )}
+                  <p className="text-xs text-[var(--color-text-muted)] mb-4 text-center">
+                    {METODY_PLATNOSCI_PASEK}
+                  </p>
                   <p className="text-xs text-[var(--color-text-muted)] mb-4 leading-relaxed">
                     Analizę przygotowuje system sztucznej inteligencji na bazie prawa
                     Danaco LEX. Nie jest to porada prawna i nie zastępuje adwokata ani
@@ -826,40 +771,14 @@ function ZgloszeniePage({ konto, children }: { konto?: KontoKreatora; children?:
                     className="w-full inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-[var(--radius-button)] bg-[var(--color-brand-primary)] text-white font-semibold hover:bg-[var(--color-brand-primary-hover)] transition-colors disabled:opacity-50"
                   >
                     {checkoutLoading
-                      ? <><Loader2 size={18} className="animate-spin" /> {isDemoPlan ? "Wysyłam link..." : "Przekierowuję..."}</>
-                      : isDemoPlan
-                        ? "Wyślij link potwierdzający"
-                        : `Zapłać ${kwotaZGroszami(bruttoZNetto(cart.totalAmount))} i otrzymaj analizę`}
+                      ? <><Loader2 size={18} className="animate-spin" /> Przekierowuję...</>
+                      : `Zapłać ${kwotaZGroszami(bruttoZNetto(cart.totalAmount))} i otrzymaj analizę`}
                   </button>
                   <p className="text-[11px] text-[var(--color-text-muted)] mt-3 text-center">
                     Masz pytanie? Napisz na{" "}
                     <a href="mailto:support@e-kancelaria.app" className="underline">support@e-kancelaria.app</a>
                   </p>
                 </div>
-              </div>
-            )}
-
-            {/* Demo: link wysłany ─────────────────────────────────────── */}
-            {step === 2 && demoLinkSent && (
-              <div className="text-center py-4">
-                <div className="inline-flex w-14 h-14 rounded-full bg-[var(--color-brand-50)] items-center justify-center mb-4">
-                  <span className="text-[var(--color-brand-primary)] text-2xl">✓</span>
-                </div>
-                <h2 className="text-xl font-bold mb-2 font-display">Sprawdź skrzynkę email</h2>
-                <p className="text-sm text-[var(--color-text-secondary)] mb-2">
-                  Wysłaliśmy link potwierdzający na{" "}
-                  <span className="font-semibold text-[var(--color-text-primary)]">{email}</span>.
-                </p>
-                <p className="text-xs text-[var(--color-text-muted)] mb-6">
-                  Po kliknięciu linku otrzymasz darmowe demo Twojej sprawy i założymy Ci konto (bez hasła).
-                  Link jest ważny 15 minut.
-                </p>
-                <Link
-                  href="/"
-                  className="text-sm text-[var(--color-text-link)] hover:text-[var(--color-text-link-hover)] underline"
-                >
-                  Wróć na stronę główną
-                </Link>
               </div>
             )}
 
@@ -914,7 +833,7 @@ function ZgloszeniePage({ konto, children }: { konto?: KontoKreatora; children?:
             )}
 
             {/* Nawigacja na kroku płatności — tylko Wstecz */}
-            {isPaymentStep && !demoLinkSent && (
+            {isPaymentStep && (
               <div className="mt-4 text-center">
                 <button
                   onClick={back}

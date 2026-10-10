@@ -22,7 +22,7 @@ WITRYNA = "sc-domain:e-kancelaria.app"
 BAZA = "https://e-kancelaria.app"
 # Klucz w ~/.sekrety konta admin na nexusie (układ /danaco-nexus od 08.10.2026); stara ścieżka jako zapas.
 KLUCZ = "~/.sekrety/danaco-nexus-b3032ef55523.json"
-KLUCZ_STARY = "/danaco/uzytkownik/admin/.sekrety/danaco-nexus-b3032ef55523.json"
+KLUCZ_STARY = "/danaco-nexus/danaco-user/admin/.sekrety/danaco-nexus-b3032ef55523.json"
 API_WM = "https://www.googleapis.com/webmasters/v3"
 
 # Frazy marki (zapytania zawierające): pozycja strony głównej dla własnej nazwy to miernik SEO-N1.

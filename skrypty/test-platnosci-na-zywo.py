@@ -144,7 +144,7 @@ def d1(sql: str) -> list:
     b64 = base64.b64encode(sql.encode()).decode()
     cfg = ("printf 'name=\"x\"\\ncompatibility_date=\"2024-11-01\"\\n[[d1_databases]]\\nbinding=\"DB\"\\n"
            f"database_name=\"lexai-db\"\\ndatabase_id=\"{BAZA_ID}\"\\n' > wrangler.toml")
-    komenda = ("set -a; . ~/.sekrety/cloudflare.env; set +a; export CLOUDFLARE_API_TOKEN=$DANACO_CF_API_TOKEN "
+    komenda = ("set -a; . /etc/danaco/secrets/api/cloudflare.env; set +a; export CLOUDFLARE_API_TOKEN=$DANACO_CF_API_TOKEN "
                f"CLOUDFLARE_ACCOUNT_ID=$DANACO_CF_ID_KONTA; mkdir -p /tmp/test-platnosci-d1 && cd /tmp/test-platnosci-d1 && {cfg} && "
                f"SQL=$(echo {b64} | base64 -d) && WRANGLER_SEND_METRICS=false wrangler d1 execute lexai-db --remote --json --command \"$SQL\" 2>&1")
     p = subprocess.run(["ssh", "-o", "BatchMode=yes", NEXUS, komenda], capture_output=True, text=True, timeout=180)

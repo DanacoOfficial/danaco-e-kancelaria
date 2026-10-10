@@ -40,12 +40,12 @@ krok() { printf '\n== %s\n' "$1"; }
 blad() { printf 'BŁĄD: %s\n' "$1" >&2; exit "${2:-2}"; }
 
 # Reguła pamięci Cloudflare (09.10.2026) trzyma strony prerenderowane apex według s-maxage (do roku), więc każda
-# zmiana wydania czyści pamięć hosta e-kancelaria.app. Token z ~/.sekrety/cloudflare.env na nexusie idzie do curl
+# zmiana wydania czyści pamięć hosta e-kancelaria.app. Token z /etc/danaco/secrets/api/cloudflare.env na nexusie idzie do curl
 # przez stdin (printf jest wbudowany), nie w argumentach procesu.
 wyczysc_cloudflare() {
   local proba wynik
   for proba in 1 2 3; do
-    wynik=$(ssh "$NEXUS" "set -a; . ~/.sekrety/cloudflare.env; set +a; printf 'Authorization: Bearer %s\n' \"\$DANACO_CF_TOKEN_PAMIECI_EKANCELARIA\" \
+    wynik=$(ssh "$NEXUS" "set -a; . /etc/danaco/secrets/api/cloudflare.env; set +a; printf 'Authorization: Bearer %s\n' \"\$DANACO_CF_TOKEN_PAMIECI_EKANCELARIA\" \
       | curl -sS --max-time 30 -X POST https://api.cloudflare.com/client/v4/zones/$CF_STREFA/purge_cache \
           -H @- -H 'Content-Type: application/json' --data '{\"hosts\":[\"e-kancelaria.app\"]}'" </dev/null 2>&1 || true)
     if [[ "$wynik" =~ \"success\":[[:space:]]*true ]]; then

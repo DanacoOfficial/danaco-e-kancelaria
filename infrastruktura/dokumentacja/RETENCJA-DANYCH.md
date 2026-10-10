@@ -69,7 +69,7 @@ systemctl list-timers ekancelaria-retencja.timer; journalctl -u ekancelaria-rete
 Bezpieczniki: okres treści i dzienników co najmniej 7 dni; skrypt nie podąża za dowiązaniami symbolicznymi, pomija
 katalog celu leżący za dowiązaniem i każdy wpis, który po rozwinięciu ścieżki wychodzi poza katalog celu; nie rusza
 wpisów młodszych niż okres ani plików spoza celów, a bez `--wykonaj` niczego nie kasuje. Usuwa naprawdę
-(`os.remove`, `shutil.rmtree`), nie do kosza `/danaco-trash`.
+(`os.remove`, `shutil.rmtree`), nie do kosza `/danaco-server/danaco-trash`.
 
 ## 4. Kolejność wdrożenia
 

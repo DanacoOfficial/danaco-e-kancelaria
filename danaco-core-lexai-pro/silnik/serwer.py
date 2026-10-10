@@ -1051,7 +1051,7 @@ def polecenie_w_piaskownicy(polecenie: list, zestaw: types.SimpleNamespace, kata
     w = [BWRAP, "--die-with-parent", "--unshare-pid", "--unshare-ipc", "--unshare-uts",
          "--unshare-cgroup-try", "--ro-bind", "/", "/", "--dev", "/dev", "--proc", "/proc"]
     for sciezka in UKRYTE_W_PIASKOWNICY:
-        # Dowiązanie (np. /danaco-cache -> /danaco-server/...) nie przyjmie tmpfs; jego cel jest ukryty osobno.
+        # Dowiązanie (np. /danaco-server/danaco-cache -> /danaco-server/...) nie przyjmie tmpfs; jego cel jest ukryty osobno.
         if os.path.isdir(sciezka) and not os.path.islink(sciezka):
             w += ["--tmpfs", sciezka]
     for sciezka in ODCZYT_W_PIASKOWNICY + tuple(katalogi_cli()):

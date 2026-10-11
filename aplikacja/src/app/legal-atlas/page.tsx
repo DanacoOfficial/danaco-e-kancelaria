@@ -523,7 +523,7 @@ export default function LegalAtlasPage() {
                     href="/zgloszenie"
                     className="inline-flex items-center gap-2 px-7 py-3.5 rounded-[var(--radius-button)] bg-[var(--color-brand-gold-dark)] text-white font-bold hover:opacity-90 transition-opacity"
                   >
-                    Zgłoś sprawę — od 149 zł
+                    Zgłoś sprawę — od 149 zł netto
                     <ArrowRight size={16} />
                   </Link>
                   <Link

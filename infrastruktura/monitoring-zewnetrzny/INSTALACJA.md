@@ -48,9 +48,9 @@ konfiguracja `sshd` nie są potrzebne. Klucz tunelu może wyłącznie otwierać 
 **Krok 1. Katalog i klucz tunelu (danaco-nexus).**
 
 ```bash
-sudo install -d -m 0700 /etc/danaco/monitor-ekancelaria
-sudo ssh-keygen -q -t ed25519 -N '' -C 'ekancelaria-monitor@danaco-nexus' -f /etc/danaco/monitor-ekancelaria/id_ed25519
-sudo cat /etc/danaco/monitor-ekancelaria/id_ed25519.pub     # klucz PUBLICZNY, potrzebny w kroku 2
+sudo install -d -m 0700 /etc/danaco/secrets/monitor-ekancelaria
+sudo ssh-keygen -q -t ed25519 -N '' -C 'ekancelaria-monitor@danaco-nexus' -f /etc/danaco/secrets/serwery/nexus-monitor-ekancelaria
+sudo cat /etc/danaco/secrets/serwery/nexus-monitor-ekancelaria.pub     # klucz PUBLICZNY, potrzebny w kroku 2
 ```
 
 **Krok 2. Zawężony klucz na danaco-server (konto admin).** Do `~/.ssh/authorized_keys` dopisać jeden wiersz; w miejsce
@@ -66,8 +66,8 @@ na generator PDF i silnik analiz, `from` ogranicza źródło do nexusa.
 **Krok 3. Zaufany klucz hosta danaco-server (danaco-nexus).**
 
 ```bash
-ssh-keyscan -t ed25519 193.70.46.37 2>/dev/null | sudo tee /etc/danaco/monitor-ekancelaria/znane-hosty >/dev/null
-ssh-keygen -lf /etc/danaco/monitor-ekancelaria/znane-hosty                      # odcisk z nexusa
+ssh-keyscan -t ed25519 193.70.46.37 2>/dev/null | sudo tee /etc/danaco/secrets/monitor-ekancelaria/znane-hosty >/dev/null
+ssh-keygen -lf /etc/danaco/secrets/monitor-ekancelaria/znane-hosty                      # odcisk z nexusa
 ssh danaco-server 'ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub'            # odcisk z danaco-server: muszą być zgodne
 ```
 
@@ -77,7 +77,7 @@ ssh danaco-server 'ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub'            
 ```bash
 sudo sh -c 'umask 077; python3 -c "import json,sys; print(json.load(open(sys.argv[1]))[\"password\"])" \
   /danaco-server/danaco-projects/danaco-nexus-1.0/nexus/produkcja/konfiguracja/poczta-systemowa.json \
-  > /etc/danaco/monitor-ekancelaria/smtp-haslo'
+  > /etc/danaco/secrets/monitor-ekancelaria/smtp-haslo'
 ```
 
 **Krok 5. Pliki (danaco-nexus).** Pliki leżą w repozytorium na danaco-server, w katalogu `R`.
@@ -87,7 +87,7 @@ R=/danaco-server/danaco-projects/e-kancelaria-app/repositories/aplikacja/infrast
 T=$(mktemp -d) && scp -r "danaco-server:$R/." "$T/" && cd "$T"
 sudo install -m 0755 -o root -g root monitor_zewnetrzny.py /usr/local/sbin/ekancelaria-monitor-zewnetrzny.py
 sudo install -m 0644 -o root -g root ekancelaria-monitor-zewnetrzny.service ekancelaria-monitor-zewnetrzny.timer /etc/systemd/system/
-sudo install -m 0644 -o root -g root konfiguracja.przyklad.env /etc/danaco/monitor-ekancelaria/monitor.env
+sudo install -m 0644 -o root -g root konfiguracja.przyklad.env /etc/danaco/secrets/monitor-ekancelaria/monitor.env
 sudo systemctl daemon-reload
 ```
 
@@ -98,23 +98,23 @@ sudo systemctl daemon-reload
 ```bash
 # a) Bieg próbny na prawdziwej usłudze: kontrole bez poczty i bez zapisu stanu; oczekiwane sześć wierszy „ok”.
 sudo systemd-run --quiet --pipe --wait --collect -p DynamicUser=yes \
-  -p LoadCredential=ssh-klucz:/etc/danaco/monitor-ekancelaria/id_ed25519 \
-  -p LoadCredential=znane-hosty:/etc/danaco/monitor-ekancelaria/znane-hosty \
-  -p EnvironmentFile=/etc/danaco/monitor-ekancelaria/monitor.env \
+  -p LoadCredential=ssh-klucz:/etc/danaco/secrets/serwery/nexus-monitor-ekancelaria \
+  -p LoadCredential=znane-hosty:/etc/danaco/secrets/monitor-ekancelaria/znane-hosty \
+  -p EnvironmentFile=/etc/danaco/secrets/monitor-ekancelaria/monitor.env \
   /usr/bin/python3 /usr/local/sbin/ekancelaria-monitor-zewnetrzny.py --proba
 
 # b) Wiadomość próbna: musi dojść do dnaharnowicz@danaco-group.pl.
 sudo systemd-run --quiet --pipe --wait --collect -p DynamicUser=yes \
-  -p LoadCredential=smtp-haslo:/etc/danaco/monitor-ekancelaria/smtp-haslo \
-  -p EnvironmentFile=/etc/danaco/monitor-ekancelaria/monitor.env \
+  -p LoadCredential=smtp-haslo:/etc/danaco/secrets/monitor-ekancelaria/smtp-haslo \
+  -p EnvironmentFile=/etc/danaco/secrets/monitor-ekancelaria/monitor.env \
   /usr/bin/python3 /usr/local/sbin/ekancelaria-monitor-zewnetrzny.py --test-poczty
 
 # c) Próba alarmu bez dotykania produkcji: zły adres strony, osobny stan, próg jednej porażki.
 sudo systemd-run --quiet --pipe --wait --collect -p DynamicUser=yes -p StateDirectory=ekancelaria-monitor-proba \
-  -p LoadCredential=ssh-klucz:/etc/danaco/monitor-ekancelaria/id_ed25519 \
-  -p LoadCredential=znane-hosty:/etc/danaco/monitor-ekancelaria/znane-hosty \
-  -p LoadCredential=smtp-haslo:/etc/danaco/monitor-ekancelaria/smtp-haslo \
-  -p EnvironmentFile=/etc/danaco/monitor-ekancelaria/monitor.env \
+  -p LoadCredential=ssh-klucz:/etc/danaco/secrets/serwery/nexus-monitor-ekancelaria \
+  -p LoadCredential=znane-hosty:/etc/danaco/secrets/monitor-ekancelaria/znane-hosty \
+  -p LoadCredential=smtp-haslo:/etc/danaco/secrets/monitor-ekancelaria/smtp-haslo \
+  -p EnvironmentFile=/etc/danaco/secrets/monitor-ekancelaria/monitor.env \
   -p Environment=MONITOR_STAN=/var/lib/ekancelaria-monitor-proba -p Environment=MONITOR_PROG_PORAZEK=1 \
   -p Environment=MONITOR_ADRES_STRONY=https://e-kancelaria.app/nie-ma-takiej-strony \
   /usr/bin/python3 /usr/local/sbin/ekancelaria-monitor-zewnetrzny.py
@@ -139,7 +139,7 @@ journalctl -u ekancelaria-monitor-zewnetrzny -n 20 --no-pager     # po pierwszym
 
 - Dziennik: `journalctl -u ekancelaria-monitor-zewnetrzny`; każdy przebieg wypisuje wynik wszystkich kontroli.
 - Stan i znacznik żywotności: `sudo cat /var/lib/private/ekancelaria-monitor/{stan.json,ostatni-bieg}`.
-- Zmiana progu, odbiorcy albo adresów: `/etc/danaco/monitor-ekancelaria/monitor.env`, bez restartu (czytany przy każdym przebiegu).
+- Zmiana progu, odbiorcy albo adresów: `/etc/danaco/secrets/monitor-ekancelaria/monitor.env`, bez restartu (czytany przy każdym przebiegu).
 - Aktualizacja skryptu: ponowne `install` z kroku 5; stan zostaje.
 
 ## 5. Cofnięcie
@@ -147,7 +147,7 @@ journalctl -u ekancelaria-monitor-zewnetrzny -n 20 --no-pager     # po pierwszym
 ```bash
 sudo systemctl disable --now ekancelaria-monitor-zewnetrzny.timer
 sudo rm /etc/systemd/system/ekancelaria-monitor-zewnetrzny.{service,timer} /usr/local/sbin/ekancelaria-monitor-zewnetrzny.py
-sudo rm -rf /etc/danaco/monitor-ekancelaria /var/lib/private/ekancelaria-monitor /var/lib/ekancelaria-monitor
+sudo rm -rf /etc/danaco/secrets/monitor-ekancelaria /etc/danaco/secrets/serwery/nexus-monitor-ekancelaria{,.pub} /var/lib/private/ekancelaria-monitor /var/lib/ekancelaria-monitor
 sudo systemctl daemon-reload
 ```
 

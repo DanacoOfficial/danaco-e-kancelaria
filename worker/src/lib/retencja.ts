@@ -6,6 +6,8 @@
 // Zegar dobowy (02:30 UTC) i trasa /internal/retencja; „proba” liczy, „wykonaj” usuwa; kroki są niezależne.
 
 import type { Env } from "../index";
+import { alertOperatora } from "./alert-operatora";
+import { zapiszZdarzenie } from "./dziennik";
 import { kluczePlikow } from "./pliki";
 import { planWygasly, zachowajSprawe } from "./plan-konta";
 import { sqlRodziny } from "./produkty";
@@ -498,6 +500,33 @@ export async function uruchomRetencje(env: Env, opcje: Opcje): Promise<RaportRet
     }
   }
   return raport;
+}
+
+/**
+ * Ślad biegu retencji w `dziennik_zdarzen`: jeden wpis `cron.retencja` (kod `dzienny_bieg`) z liczbami i osobny wpis
+ * poziomu error z alertem operatora dla każdego kroku, który zgłosił błąd. Bez treści spraw i adresów.
+ */
+export async function zapiszBiegRetencji(env: Env, raport: RaportRetencji): Promise<void> {
+  const tresc = raport.kroki.tresc_spraw;
+  const poPlanie = raport.kroki.przestrzen_po_planie;
+  const zBledem = Object.entries(raport.kroki).filter(([, k]) => k.blad);
+  await zapiszZdarzenie(env, "cron.retencja", {
+    kod: "dzienny_bieg",
+    tryb: raport.tryb,
+    tresc_kandydaci: tresc?.kandydaci ?? 0,
+    tresc_zmienione: tresc?.zmienione ?? 0,
+    tresc_zachowane: tresc?.zachowane ?? 0,
+    pliki_r2: tresc?.pliki ?? 0,
+    plan_konta_konta: poPlanie?.zmienione ?? 0,
+    plan_konta_elementy: poPlanie?.elementy ?? 0,
+    kroki_z_bledem: zBledem.length,
+  }, zBledem.length ? "warn" : "info");
+  for (const [nazwa, krok] of zBledem) {
+    await zapiszZdarzenie(env, "blad.retencja_krok", { kod: nazwa, opis: krok.blad ?? "" }, "error");
+    await alertOperatora(env, "Retencja danych: krok zakończył się błędem", {
+      krok: nazwa, tryb: raport.tryb, blad: krok.blad ?? "", kandydaci: krok.kandydaci, zmienione: krok.zmienione,
+    });
+  }
 }
 
 /** Tryb zegara dobowego: „wykonaj”, o ile RETENCJA_TRYB nie ustawia „proba”. */

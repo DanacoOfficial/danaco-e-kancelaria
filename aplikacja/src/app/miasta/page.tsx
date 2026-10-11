@@ -15,7 +15,7 @@ const URL = "https://e-kancelaria.app/miasta";
 export const metadata: Metadata = {
   title: "Pomoc prawna online — wybierz miasto",
   description:
-    "Pomoc prawna online w 15 polskich miastach: Warszawa, Kraków, Wrocław, Poznań, Gdańsk i inne. Analiza od 149 zł, gotowe pismo z sądem lokalnym od 399 zł.",
+    "Pomoc prawna online w 15 polskich miastach: Warszawa, Kraków, Wrocław, Poznań, Gdańsk i inne. Analiza od 149 zł netto, gotowe pismo z sądem lokalnym od 399 zł netto.",
   alternates: { canonical: URL },
   openGraph: {
     title: "Pomoc prawna online — wybierz miasto",
@@ -57,7 +57,7 @@ export default function MiastaHubPage() {
           ]}
           label="Pomoc prawna lokalnie"
           title="Wybierz swoje miasto"
-          description={`Pomoc prawna online w ${cities.length} polskich miastach. Analiza od 149 zł, gotowe pisma procesowe dostosowane do lokalnego sądu od 399 zł.`}
+          description={`Pomoc prawna online w ${cities.length} polskich miastach. Analiza od 149 zł netto, gotowe pisma procesowe dostosowane do lokalnego sądu od 399 zł netto.`}
         />
 
         <section className="mx-auto max-w-[var(--container-wide)] px-6 py-16">
@@ -153,7 +153,7 @@ export default function MiastaHubPage() {
               href="/zgloszenie"
               className="inline-flex items-center gap-2 px-6 py-3 rounded-[var(--radius-button)] bg-[var(--color-brand-primary)] text-white font-semibold hover:bg-[var(--color-brand-primary-hover)] transition-colors"
             >
-              Rozpocznij — od 149 zł
+              Rozpocznij — od 149 zł netto
               <ArrowRight size={16} />
             </Link>
           </div>

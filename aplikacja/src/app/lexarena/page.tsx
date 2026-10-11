@@ -118,7 +118,7 @@ const pakiety = [
     name: "LexArena Solo",
     kicker: "Tryb tekstowy, samodzielny",
     price: "799 zł",
-    priceNote: "jednorazowo · early-access: 479 zł (−40%)",
+    priceNote: "jednorazowo · early-access: 479 zł netto (−40%)",
     Icon: Target,
     color: "primary",
     highlight: false,
@@ -139,7 +139,7 @@ const pakiety = [
     name: "LexArena Live",
     kicker: "Tryb głosowy + supervisor",
     price: "1 499 zł",
-    priceNote: "jednorazowo · early-access: 899 zł (−40%)",
+    priceNote: "jednorazowo · early-access: 899 zł netto (−40%)",
     Icon: Mic,
     color: "gold",
     highlight: true,
@@ -162,7 +162,7 @@ const pakiety = [
     name: "LexArena Premium",
     kicker: "Pełna obsługa procesowa",
     price: "2 499 zł",
-    priceNote: "pakiet · early-access: 1 499 zł (−40%)",
+    priceNote: "pakiet · early-access: 1 499 zł netto (−40%)",
     Icon: Crown,
     color: "premium",
     highlight: false,
@@ -448,7 +448,7 @@ export default function LexArenaPage() {
                   href="/zgloszenie"
                   className="inline-flex items-center gap-1 font-semibold text-[var(--color-brand-gold)] hover:underline"
                 >
-                  Zamów analizę sprawy dostępną od razu — od 149 zł
+                  Zamów analizę sprawy dostępną od razu — od 149 zł netto
                   <ArrowRight size={14} />
                 </Link>
               </div>

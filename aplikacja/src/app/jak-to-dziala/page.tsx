@@ -67,7 +67,7 @@ const steps = [
     details: [
       METODY_PLATNOSCI_PASEK,
       "Bezpieczne płatności Stripe",
-      "Analiza od 149 zł, gotowe pismo procesowe od 399 zł",
+      "Analiza od 149 zł netto, gotowe pismo procesowe od 399 zł netto",
       "Dokładna kwota widoczna przed kliknięciem Zapłać",
     ],
     note: "Płatność szyfrowana standardem PCI DSS. Nie przechowujemy danych kart płatniczych — obsługuje je wyłącznie operator Stripe.",
@@ -131,7 +131,7 @@ const outputItems = [
 const faqItems = [
   {
     q: "Co jeśli moja sprawa jest bardzo złożona?",
-    a: "System analizuje sprawę etapami i nadaje się do spraw wielowątkowych, ale zakres i limit stron zależą od pakietu. Przy sprawach wymagających analizy większej liczby dokumentów rekomendujemy Kompleksową pomoc (549 zł, do 30 stron) albo Konsultację ekspercką (do 50 stron); w razie wątpliwości napisz na support@e-kancelaria.app.",
+    a: "System analizuje sprawę etapami i nadaje się do spraw wielowątkowych, ale zakres i limit stron zależą od pakietu. Przy sprawach wymagających analizy większej liczby dokumentów rekomendujemy Kompleksową pomoc (549 zł netto, do 30 stron) albo Konsultację ekspercką (do 50 stron); w razie wątpliwości napisz na support@e-kancelaria.app.",
   },
   {
     q: "Czy mogę wgrać wiele dokumentów do jednej sprawy?",
@@ -409,7 +409,7 @@ export default function HowItWorksPage() {
                 >
                   Wyślij zgłoszenie →
                 </Link>
-                <p className="text-center text-xs text-[var(--color-text-muted)] mt-2">Karta, BLIK, Google Pay, Apple Pay · od 149 zł</p>
+                <p className="text-center text-xs text-[var(--color-text-muted)] mt-2">Karta, BLIK, Google Pay, Apple Pay · od 149 zł netto</p>
               </div>
 
               {/* Prawy */}

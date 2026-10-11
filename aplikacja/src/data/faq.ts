@@ -40,7 +40,7 @@ export const faqItems: FAQItem[] = [
   },
   {
     q: "Czy mogę wgrać kilka dokumentów naraz?",
-    a: `Tak. Cena zależy od pakietu, nie od liczby plików: pakiety kosztują od ${NAJTANSZY_PAKIET.price} zł do ${NAJDROZSZY_PAKIET.price} zł, a każdy ma limit materiału — od ${NAJTANSZY_PAKIET.docLimit.pages} stron i ${NAJTANSZY_PAKIET.docLimit.mb} MB do ${NAJDROZSZY_PAKIET.docLimit.pages} stron i ${NAJDROZSZY_PAKIET.docLimit.mb} MB. Dodatki ${ADDONS.map((a) => `${a.name} (+${a.price} zł)`).join(" i ")} dobierasz w koszyku, a kolejny dokument do zakończonej sprawy dodasz Rozbudową analizy za ${ROZBUDOWA_ANALIZY.price} zł.`,
+    a: `Tak. Cena zależy od pakietu, nie od liczby plików: pakiety kosztują od ${NAJTANSZY_PAKIET.price} zł netto do ${NAJDROZSZY_PAKIET.price} zł netto, a każdy ma limit materiału — od ${NAJTANSZY_PAKIET.docLimit.pages} stron i ${NAJTANSZY_PAKIET.docLimit.mb} MB do ${NAJDROZSZY_PAKIET.docLimit.pages} stron i ${NAJDROZSZY_PAKIET.docLimit.mb} MB. Dodatki ${ADDONS.map((a) => `${a.name} (+${a.price} zł netto)`).join(" i ")} dobierasz w koszyku, a kolejny dokument do zakończonej sprawy dodasz Rozbudową analizy za ${ROZBUDOWA_ANALIZY.price} zł netto.`,
   },
   {
     q: "Czy wynik można pobrać jako PDF?",

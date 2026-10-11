@@ -57,9 +57,13 @@ describe("webhook Stripe → Worker", () => {
     expect(JSON.parse(opcje.body).type).toBe("checkout.session.completed");
   });
 
-  it("kwota brutto (netto + VAT 23%) jest zgodna; dawna kwota netto sesji sprzed zmiany też, inna — nie", async () => {
-    expect((await (await POST(zadanie(sesja({ amount_total: 14900 })))).json()).powod).toBeUndefined();
-    expect((await (await POST(zadanie(sesja({ amount_total: 18300 })))).json()).powod).toBe("kwota_niezgodna");
+  it("kwota brutto (netto + VAT 23%) jest zgodna; dawna kwota netto tylko dla sesji utworzonej do granicy wydania, inna — nie", async () => {
+    const granica = 1_791_668_260;
+    expect((await (await POST(zadanie(sesja({ amount_total: 18327 })))).json()).powod).toBeUndefined();
+    expect((await (await POST(zadanie(sesja({ amount_total: 14900, created: granica })))).json()).powod).toBeUndefined();
+    expect((await (await POST(zadanie(sesja({ amount_total: 14900, created: granica + 1 })))).json()).powod).toBe("kwota_niezgodna");
+    expect((await (await POST(zadanie(sesja({ amount_total: 14900 })))).json()).powod).toBe("kwota_niezgodna");
+    expect((await (await POST(zadanie(sesja({ amount_total: 18300, created: granica })))).json()).powod).toBe("kwota_niezgodna");
   });
 
   it("płatność z opóźnionym rozliczeniem przechodzi do Workera (decyduje payment_status)", async () => {

@@ -662,14 +662,14 @@ export default function EgzekucjaKomorniczaPage() {
                       className="text-base leading-relaxed mb-5"
                       style={{ color: "var(--color-text-light-secondary)" }}
                     >
-                      Przygotujemy skargę na czynności komornika, wniosek o umorzenie egzekucji lub powództwo przeciwegzekucyjne — od 149 zł. Opiszesz sytuację, wgrasz zawiadomienia od komornika, a my dostarczymy gotowe pismo z podstawami prawnymi.
+                      Przygotujemy skargę na czynności komornika, wniosek o umorzenie egzekucji lub powództwo przeciwegzekucyjne — od 149 zł netto. Opiszesz sytuację, wgrasz zawiadomienia od komornika, a my dostarczymy gotowe pismo z podstawami prawnymi.
                     </p>
                     <Link
                       href="/zgloszenie?category=pismo-sad"
                       className="inline-flex items-center gap-2 px-7 py-3.5 rounded-[var(--radius-button)] font-semibold text-white text-sm transition-all hover:scale-[1.02]"
                       style={{ background: "var(--color-brand-gold-dark)" }}
                     >
-                      Złóż sprawę online — od 149 zł
+                      Złóż sprawę online — od 149 zł netto
                       <ArrowRight size={16} />
                     </Link>
                   </div>
@@ -1241,7 +1241,7 @@ export default function EgzekucjaKomorniczaPage() {
                       {
                         num: "06",
                         title: "Rozważ pomoc prawną",
-                        desc: "W sprawach egzekucyjnych nawet kilka dni zwłoki kosztuje. Platforma e-kancelaria.app w 24–48 h przygotuje pismo dopasowane do Twojej sytuacji — od skargi na czynności po pełne powództwo przeciwegzekucyjne. Koszt zaczyna się od 149 zł.",
+                        desc: "W sprawach egzekucyjnych nawet kilka dni zwłoki kosztuje. Platforma e-kancelaria.app w 24–48 h przygotuje pismo dopasowane do Twojej sytuacji — od skargi na czynności po pełne powództwo przeciwegzekucyjne. Koszt zaczyna się od 149 zł netto.",
                       },
                     ].map((step) => (
                       <div
@@ -1438,7 +1438,7 @@ export default function EgzekucjaKomorniczaPage() {
                     className="text-xs mt-3"
                     style={{ color: "var(--color-text-muted)" }}
                   >
-                    Analiza prawna od 149 zł · Płatność po zapoznaniu się z wyceną
+                    Analiza prawna od 149 zł netto · Płatność po zapoznaniu się z wyceną
                   </p>
                 </section>
 
@@ -1476,7 +1476,7 @@ export default function EgzekucjaKomorniczaPage() {
                         color: "var(--color-text-light)",
                       }}
                     >
-                      Skarga, umorzenie, powództwo — od 149 zł
+                      Skarga, umorzenie, powództwo — od 149 zł netto
                     </h3>
                     <p
                       className="text-sm leading-relaxed mb-5"
@@ -1609,7 +1609,7 @@ export default function EgzekucjaKomorniczaPage() {
               className="text-lg max-w-2xl mx-auto mb-8 leading-relaxed"
               style={{ color: "var(--color-text-light-secondary)" }}
             >
-              Skarga na czynności, wniosek o umorzenie, powództwo przeciwegzekucyjne. Gotowe pismo w 24–48 h. Od 149 zł.
+              Skarga na czynności, wniosek o umorzenie, powództwo przeciwegzekucyjne. Gotowe pismo w 24–48 h. Od 149 zł netto.
             </p>
 
             <div className="flex flex-wrap justify-center gap-4">

@@ -20,7 +20,7 @@ import { CZAS_ANALIZY, KROTKO_CZAS_ANALIZY, POCZATEK_LICZENIA } from "@/data/cza
 export const metadata: Metadata = {
   title: "Jakie sprawy obsługujemy",
   description:
-    `Analiza prawna online dla 12 kategorii spraw: prawo cywilne, karne, rodzinne, pracy, budowlane i więcej. Wynik ${KROTKO_CZAS_ANALIZY}, od 149 zł, bez rejestracji.`,
+    `Analiza prawna online dla 12 kategorii spraw: prawo cywilne, karne, rodzinne, pracy, budowlane i więcej. Wynik ${KROTKO_CZAS_ANALIZY}, od 149 zł netto, bez rejestracji.`,
   alternates: {
     canonical: "https://e-kancelaria.app/jakie-sprawy",
   },
@@ -28,7 +28,7 @@ export const metadata: Metadata = {
     images: [{ url: "https://e-kancelaria.app/og-image.png", width: 1200, height: 630 }],
     title: "Jakie sprawy obsługujemy | e-kancelaria.app",
     description:
-      "12 kategorii spraw prawnych — jedna platforma. Analiza prawna online rodzaje spraw: cywilne, karne, rodzinne, pracy i wiele innych. Od 149 zł.",
+      "12 kategorii spraw prawnych — jedna platforma. Analiza prawna online rodzaje spraw: cywilne, karne, rodzinne, pracy i wiele innych. Od 149 zł netto.",
     url: "https://e-kancelaria.app/jakie-sprawy",
     siteName: "e-kancelaria.app",
     type: "website",
@@ -37,7 +37,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "Jakie sprawy obsługujemy | e-kancelaria.app",
-    description: `12 kategorii spraw prawnych. Analiza online od 149 zł, wynik ${KROTKO_CZAS_ANALIZY}.`,
+    description: `12 kategorii spraw prawnych. Analiza online od 149 zł netto, wynik ${KROTKO_CZAS_ANALIZY}.`,
     images: ["https://e-kancelaria.app/og-image.png"],
   },
 };
@@ -241,7 +241,7 @@ export default function JakieSpragyPage() {
               {[
                 { value: "12", label: "kategorii spraw" },
                 { value: `do ${CZAS_ANALIZY.minuty} min`, label: "czas analizy" },
-                { value: "od 149 zł", label: "cena startowa" },
+                { value: "od 149 zł netto", label: "cena startowa" },
                 { value: "bez rejestracji", label: "wystarczy e-mail" },
               ].map((stat) => (
                 <div
@@ -456,9 +456,7 @@ export default function JakieSpragyPage() {
                         {pkg.price}
                       </span>
                       <DopisekNetto className="text-[var(--color-text-muted)]" />
-                      {pkg.id !== "demo" && (
-                        <span className="text-xs text-[var(--color-text-muted)]">jednorazowo</span>
-                      )}
+                      <span className="text-xs text-[var(--color-text-muted)]">jednorazowo</span>
                     </div>
                     <div className="h-px w-full mb-4 bg-[var(--color-border-subtle)]" />
                     {/* Case list */}

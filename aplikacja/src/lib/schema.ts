@@ -139,7 +139,7 @@ export function localBusinessSchema(input: LocalBusinessInput) {
     description: input.description,
     url,
     image: `${SITE_URL}/og-image.png`,
-    priceRange: "149–1000 PLN",
+    priceRange: "149–1000 PLN netto",
     areaServed: {
       "@type": "City",
       name: input.cityName,
@@ -223,6 +223,12 @@ export function serviceOfferSchema(input: ServiceOfferInput) {
       highPrice: String(PLANY_CENY[PLANY_CENY.length - 1]),
       offerCount: String(PLANY_CENY.length),
       priceCurrency: "PLN",
+      // Ceny katalogu są cenami netto: VAT 23% doliczany jest w koszyku (decyzja właściciela z 10.10.2026).
+      priceSpecification: {
+        "@type": "PriceSpecification",
+        priceCurrency: "PLN",
+        valueAddedTaxIncluded: false,
+      },
       availability: "https://schema.org/InStock",
       url,
       // Zawsze rok naprzod od chwili zadania — nie wygasa wraz z data budowy.

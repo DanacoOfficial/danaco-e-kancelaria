@@ -700,7 +700,7 @@ export default function Navbar() {
                   Rozpocznij analizę <ArrowRight size={16} />
                 </Link>
                 <div className="flex items-center justify-center gap-2 text-sm text-[var(--color-text-light-muted)]">
-                  Analiza od 149 zł
+                  Analiza od 149 zł netto
                 </div>
               </div>
 

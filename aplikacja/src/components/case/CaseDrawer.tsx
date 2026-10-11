@@ -191,7 +191,7 @@ export default function CaseDrawer() {
 
                         {/* Price + expand */}
                         <div className={styles.addonRight}>
-                          <span className={styles.addonPrice}>+{addon.price} zł</span>
+                          <CenaNetto kwota={`+${addon.price} zł`} className={styles.addonPrice} />
                           <button
                             className={styles.addonExpandBtn}
                             onClick={() => setExpandedAddon(isExpanded ? null : addon.id)}

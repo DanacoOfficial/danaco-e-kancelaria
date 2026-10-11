@@ -41,7 +41,7 @@ $R/skrypty/wdroz-witryne.sh --wykonaj <nazwa>       # budowa, przełączenie, re
   `/silnik/`, `/administracja`, `/_next/`, żądania RSC (nagłówki `rsc`, `next-router-*`, parametr `_rsc`) i ciasteczko
   `ek_session`. Przeglądarka dostaje nagłówki originu bez zmian. Każde przełączenie wydania (`--wykonaj`, `--przelacz`,
   `--wycofaj`) czyści pamięć hosta `e-kancelaria.app` przed kontrolą; nieudane czyszczenie cofa wydanie. Token:
-  `DANACO_CF_TOKEN_PAMIECI_EKANCELARIA` w `~/.sekrety/cloudflare.env` na danaco-nexus (tylko ta strefa: Cache Purge,
+  `DANACO_CF_TOKEN_PAMIECI_EKANCELARIA` w `/etc/danaco/secrets/api/cloudflare.env` na danaco-nexus (tylko ta strefa: Cache Purge,
   Cache Settings, Zone Read). Wyłączenie reguły: `PUT /zones/<strefa>/rulesets/phases/http_request_cache_settings/entrypoint`
   z `"rules": []`, potem czyszczenie hosta.
 
@@ -76,7 +76,8 @@ wyłączeniu proxy Cloudflare dla apex blok trzeba usunąć, przy zmianie zakres
 **Prawa do kodu (BEZ-5).** Wydania w `releases/` i `repositories/aplikacja` nie mają zapisu dla
 grupy `danaco-projekty` ani wpisów ACL innych kont; domyślny ACL katalogów (`g::r-x`) sprawia, że nowe pliki też nie
 dostają zapisu grupy, nawet po `chmod g+w`. Skrypty wydań ustawiają `g=rX`. Przywrócenie dawnych praw:
-`setfacl --restore=audyt-2026-10-07/infra-dodatek-20261007/acl-bez5-przed.txt` (plus `chmod -R g+w`).
+`setfacl --restore=<plik acl-bez5-przed.txt z audytu infrastruktury z 07.10.2026>` (plus `chmod -R g+w`); plik nie leży dziś w
+`materials/audyt-2026-10-07/` (katalog `infra-dodatek-20261007/` nie istnieje) — NIEZNANE, gdzie jest kopia; bez niej przywrócenie ACL nie jest możliwe.
 
 ## 3. Worker (api.e-kancelaria.app)
 

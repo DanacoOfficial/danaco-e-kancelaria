@@ -334,7 +334,7 @@ export default async function PanelPage({ searchParams }: { searchParams?: Promi
                     >
                       <span className="min-w-0">
                         <span className="font-medium">{z.produkt}</span>
-                        <span className="block text-xs text-[var(--color-text-muted)]">{formatDate(z.createdAt)} · {formatKwoty(z.kwotaGr, z.waluta)}</span>
+                        <span className="block text-xs text-[var(--color-text-muted)]">{formatDate(z.createdAt)} · {formatKwoty(z.kwotaGr, z.waluta)} brutto</span>
                       </span>
                       <span className="text-xs font-semibold text-[var(--color-text-secondary)]">{STATUSY_ZAMOWIEN[z.status] ?? z.status}</span>
                     </Link>

@@ -252,6 +252,7 @@ CREATE INDEX IF NOT EXISTS demo_fp_idx ON demo_uzycia(fingerprint);
 -- Produkty spoza kreatora: abonamenty B2B, Pakiet rodzinny, LexArena, analiza VIP
 -- (opis kolumn i statusów: src/db/migracje/2026-10-08-sprzedaz-produkty.sql)
 -- ============================================================
+-- cena_gr to cena NETTO w groszach (centach); kasa pobiera brutto: netto + VAT 23% (lib/produkty.ts, od 10.10.2026).
 CREATE TABLE IF NOT EXISTS produkty_ceny (
   produkt_id   TEXT PRIMARY KEY,
   cena_gr      INTEGER NOT NULL CHECK (cena_gr > 0),

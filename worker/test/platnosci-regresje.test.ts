@@ -5,6 +5,7 @@
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { przypomnijObsluge } from "../src/routes/produkty";
+import { GRANICA_SESJI_Z_KWOTA_NETTO_S } from "../src/lib/oferta";
 import { atrapaFetch, bazaD1, dodajSprawe, SEKRET_WORKERA, srodowisko, type BazaTestowa } from "./atrapy";
 import { rodzajePoczty, sesja, ustawCene, webhook, wiersz, wiersze, wywolaj, zamow, zdarzenie } from "./sprzedaz";
 
@@ -22,8 +23,9 @@ async function otworzKase(db: BazaTestowa, zamowienieId: string, token: string) 
 }
 
 describe("Kasa kreatora: cena netto z cennika + VAT 23% (decyzja z 10.10.2026)", () => {
-  const sesjaKreatora = (caseId: string, kwota: number, id: string) => zdarzenie("checkout.session.completed", {
+  const sesjaKreatora = (caseId: string, kwota: number, id: string, utworzono?: number) => zdarzenie("checkout.session.completed", {
     id, payment_status: "paid", payment_intent: `pi_${id}`, amount_total: kwota, currency: "pln",
+    ...(utworzono !== undefined ? { created: utworzono } : {}),
     customer_email: "klient@example.com", metadata: { caseId, planId: "basic" },
   });
   const potwierdzenie = (wywolania: Array<{ adres: string; cialo: string }>) => wywolania
@@ -51,12 +53,24 @@ describe("Kasa kreatora: cena netto z cennika + VAT 23% (decyzja z 10.10.2026)",
     const stara = dodajSprawe(db, { status: "pending", plan: "basic" });
     const zla = dodajSprawe(db, { status: "pending", plan: "basic" });
     const wywolania = atrapaFetch();
-    await webhook(sesjaKreatora(stara, 14_900, "cs_netto"), db);
+    await webhook(sesjaKreatora(stara, 14_900, "cs_netto", GRANICA_SESJI_Z_KWOTA_NETTO_S), db);
     expect(wiersz(db, "SELECT platnosc FROM cases WHERE id = ?", stara)).toEqual({ platnosc: "oplacona" });
     expect(potwierdzenie(wywolania)!.html).not.toContain("Cena netto");
-    await webhook(sesjaKreatora(zla, 18_300, "cs_zla"), db);
+    await webhook(sesjaKreatora(zla, 18_300, "cs_zla", GRANICA_SESJI_Z_KWOTA_NETTO_S), db);
     expect(wiersz(db, "SELECT platnosc, status FROM cases WHERE id = ?", zla)).toMatchObject({ status: "pending" });
     expect(alerty(db)).toBe(1);
+  });
+
+  it("kwota netto sesji utworzonej po granicy wydania albo bez pola created nie uruchamia analizy; alert operatora", async () => {
+    const db = bazaD1();
+    const pozna = dodajSprawe(db, { status: "pending", plan: "basic" });
+    const bezDaty = dodajSprawe(db, { status: "pending", plan: "basic" });
+    atrapaFetch();
+    await webhook(sesjaKreatora(pozna, 14_900, "cs_pozna", GRANICA_SESJI_Z_KWOTA_NETTO_S + 1), db);
+    await webhook(sesjaKreatora(bezDaty, 14_900, "cs_bez_daty"), db);
+    expect(wiersz(db, "SELECT status FROM cases WHERE id = ?", pozna)).toMatchObject({ status: "pending" });
+    expect(wiersz(db, "SELECT status FROM cases WHERE id = ?", bezDaty)).toMatchObject({ status: "pending" });
+    expect(alerty(db)).toBe(2);
   });
 });
 

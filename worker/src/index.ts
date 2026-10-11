@@ -14,7 +14,8 @@ import { DOZWOLONE_POCHODZENIA } from "./lib/pochodzenie";
 import { handleStatystyki, handleWeryfikacjaSprawyDoKasy } from "./routes/internal";
 import { handleDziennik } from "./routes/dziennik";
 import { zapiszZdarzenie, blad as bladDziennika, wzorzecSciezki, usunStareZdarzenia } from "./lib/dziennik";
-import { uruchomRetencje, trybZegara, type TrybRetencji } from "./lib/retencja";
+import { uruchomRetencje, trybZegara, zapiszBiegRetencji, type TrybRetencji } from "./lib/retencja";
+import { alertOperatora } from "./lib/alert-operatora";
 import { handleOmowienieLex, handleCzat } from "./routes/lex-omowienie";
 import { handleSprawy, handlePonow } from "./routes/sprawy";
 import { handleAbandonmentRegister, handleAbandonmentWypisz, runAbandonmentFollowup } from "./routes/abandonment";
@@ -586,8 +587,13 @@ const obsluga = {
       try {
         const raport = await uruchomRetencje(env, { tryb: trybZegara(env) });
         console.log("Retencja:", JSON.stringify(raport));
+        await zapiszBiegRetencji(env, raport);
       } catch (err) {
         console.error("Retencja failed:", err);
+        await bladDziennika(env, "cron_retencja", err, { kod: "dzienny_bieg" });
+        await alertOperatora(env, "Retencja danych: dzienny bieg nie powiódł się", {
+          blad: err instanceof Error ? err.message : String(err),
+        });
       }
       return;
     }

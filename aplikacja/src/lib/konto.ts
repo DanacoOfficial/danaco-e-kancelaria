@@ -25,6 +25,8 @@ export interface StanKonta {
   przestrzen: {
     zajeteB: number; limitB: number; plikow: number; przekroczona: boolean;
     koniecPlanuAt?: number | null; usuwanaPo?: number | null;
+    /** true, gdy termin usunięcia treści po nieopłaconym planie już minął (komunikat w czasie przeszłym). */
+    terminMinal?: boolean;
   };
   lexAi: {
     limitTygodniowy: number;

@@ -50,7 +50,7 @@ const initiatives: Initiative[] = [
     name: "LexArena — Symulator Rozprawy AI",
     tagline: "Przećwicz rozprawę z AI-sędzią i AI-przeciwnikiem, zanim się odbędzie",
     description:
-      "Pierwszy w Polsce trenażer procesowy. Wgrywasz pismo, AI-sędzia odgrywa swoją rolę, AI-adwokat strony przeciwnej atakuje Twoje argumenty, a po 30-60 minutach dostajesz raport PDF ze scoringiem szans (orientacyjnym, opartym na przebiegu sesji), skryptem odpowiedzi na najbardziej prawdopodobne pytania i kierunkami orzeczniczymi do weryfikacji w Danaco LEX. Trzy pakiety: Solo 799 zł, Live 1 499 zł, Premium 2 499 zł. Early-access z waitlist: −40% rabatu.",
+      "Pierwszy w Polsce trenażer procesowy. Wgrywasz pismo, AI-sędzia odgrywa swoją rolę, AI-adwokat strony przeciwnej atakuje Twoje argumenty, a po 30-60 minutach dostajesz raport PDF ze scoringiem szans (orientacyjnym, opartym na przebiegu sesji), skryptem odpowiedzi na najbardziej prawdopodobne pytania i kierunkami orzeczniczymi do weryfikacji w Danaco LEX. Trzy pakiety: Solo 799 zł netto, Live 1 499 zł netto, Premium 2 499 zł netto. Early-access z waitlist: −40% rabatu.",
     bullets: [
       "AI-sędzia + AI-adwokat-przeciwnika w real-time",
       "Raport PDF ze scoringiem szans (0-100)",

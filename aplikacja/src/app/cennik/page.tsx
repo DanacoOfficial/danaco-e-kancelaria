@@ -234,19 +234,19 @@ const comparisonGroups: ComparisonGroup[] = [
     rows: [
       {
         feature: "Przebiegi analizy",
-        values: { demo: "2 (częściowe)", basic: "3", standard: "3", pro: "3", enterprise: "3", "pakiet-sprawy": "3 + krzyżowa" },
+        values: { basic: "3", standard: "3", pro: "3", enterprise: "3", "pakiet-sprawy": "3 + krzyżowa" },
       },
       {
         feature: "Cytaty z precyzyjnym wskazaniem miejsca",
-        values: { demo: false, basic: true, standard: true, pro: true, enterprise: true, "pakiet-sprawy": true },
+        values: { basic: true, standard: true, pro: true, enterprise: true, "pakiet-sprawy": true },
       },
       {
         feature: "Identyfikacja przemilczeń",
-        values: { demo: false, basic: false, standard: true, pro: true, enterprise: true, "pakiet-sprawy": true },
+        values: { basic: false, standard: true, pro: true, enterprise: true, "pakiet-sprawy": true },
       },
       {
         feature: "Oś chronologiczna",
-        values: { demo: "terminy", basic: true, standard: true, pro: true, enterprise: true, "pakiet-sprawy": "scalona" },
+        values: { basic: true, standard: true, pro: true, enterprise: true, "pakiet-sprawy": "scalona" },
       },
     ],
   },
@@ -255,11 +255,11 @@ const comparisonGroups: ComparisonGroup[] = [
     rows: [
       {
         feature: "Zestawienie twardych danych",
-        values: { demo: false, basic: false, standard: true, pro: true, enterprise: true, "pakiet-sprawy": "scalona" },
+        values: { basic: false, standard: true, pro: true, enterprise: true, "pakiet-sprawy": "scalona" },
       },
       {
         feature: "Rejestr niespójności do użycia w piśmie",
-        values: { demo: false, basic: false, standard: true, pro: true, enterprise: true, "pakiet-sprawy": "pełny" },
+        values: { basic: false, standard: true, pro: true, enterprise: true, "pakiet-sprawy": "pełny" },
       },
     ],
   },
@@ -268,23 +268,23 @@ const comparisonGroups: ComparisonGroup[] = [
     rows: [
       {
         feature: "Diagnostyka 7 warstw procesowych",
-        values: { demo: "2 warstwy", basic: true, standard: true, pro: true, enterprise: true, "pakiet-sprawy": true },
+        values: { basic: true, standard: true, pro: true, enterprise: true, "pakiet-sprawy": true },
       },
       {
         feature: "Dekonstrukcja stanowiska przeciwnika",
-        values: { demo: false, basic: false, standard: true, pro: true, enterprise: "pogłębiona", "pakiet-sprawy": "pogłębiona" },
+        values: { basic: false, standard: true, pro: true, enterprise: "pogłębiona", "pakiet-sprawy": "pogłębiona" },
       },
       {
         feature: "Warianty strategii A / B / C",
-        values: { demo: false, basic: false, standard: true, pro: true, enterprise: true, "pakiet-sprawy": "z rekomendacją" },
+        values: { basic: false, standard: true, pro: true, enterprise: true, "pakiet-sprawy": "z rekomendacją" },
       },
       {
         feature: "Środki ofensywne i roszczenia uboczne",
-        values: { demo: false, basic: false, standard: "zarys", pro: "zarys", enterprise: "pełne", "pakiet-sprawy": "pełne" },
+        values: { basic: false, standard: "zarys", pro: "zarys", enterprise: "pełne", "pakiet-sprawy": "pełne" },
       },
       {
         feature: "Prognoza prawdopodobnego wyniku",
-        values: { demo: false, basic: false, standard: false, pro: false, enterprise: false, "pakiet-sprawy": true },
+        values: { basic: false, standard: false, pro: false, enterprise: false, "pakiet-sprawy": true },
       },
     ],
   },
@@ -293,15 +293,15 @@ const comparisonGroups: ComparisonGroup[] = [
     rows: [
       {
         feature: "Artykuły prawne (KC / KPC / KK / KPA)",
-        values: { demo: false, basic: true, standard: true, pro: true, enterprise: "pełna dok.", "pakiet-sprawy": "pełna dok." },
+        values: { basic: true, standard: true, pro: true, enterprise: "pełna dok.", "pakiet-sprawy": "pełna dok." },
       },
       {
         feature: "Wyroki SN / SA z sygnaturami",
-        values: { demo: false, basic: false, standard: false, pro: false, enterprise: true, "pakiet-sprawy": true },
+        values: { basic: false, standard: false, pro: false, enterprise: true, "pakiet-sprawy": true },
       },
       {
         feature: "Analiza linii orzeczniczej",
-        values: { demo: false, basic: false, standard: false, pro: false, enterprise: true, "pakiet-sprawy": true },
+        values: { basic: false, standard: false, pro: false, enterprise: true, "pakiet-sprawy": true },
       },
     ],
   },
@@ -310,19 +310,19 @@ const comparisonGroups: ComparisonGroup[] = [
     rows: [
       {
         feature: "Gotowe pismo procesowe PDF",
-        values: { demo: false, basic: false, standard: false, pro: true, enterprise: false, "pakiet-sprawy": true },
+        values: { basic: false, standard: false, pro: true, enterprise: false, "pakiet-sprawy": true },
       },
       {
         feature: "Mapa sprawy — na salę sądową",
-        values: { demo: false, basic: false, standard: false, pro: false, enterprise: false, "pakiet-sprawy": true },
+        values: { basic: false, standard: false, pro: false, enterprise: false, "pakiet-sprawy": true },
       },
       {
         feature: "Karta kontrolna teczki",
-        values: { demo: false, basic: false, standard: false, pro: false, enterprise: false, "pakiet-sprawy": true },
+        values: { basic: false, standard: false, pro: false, enterprise: false, "pakiet-sprawy": true },
       },
       {
         feature: "Raport PDF",
-        values: { demo: false, basic: true, standard: "rozszerzony", pro: "PDF", enterprise: "pogłębiony", "pakiet-sprawy": "kompletny" },
+        values: { basic: true, standard: "rozszerzony", pro: "PDF", enterprise: "pogłębiony", "pakiet-sprawy": "kompletny" },
       },
     ],
   },
@@ -339,7 +339,7 @@ const pricingFaq: FAQItem[] = [
   },
   {
     q: "Co to jest Rozbudowa analizy i kiedy jej używać?",
-    a: `Rozbudowa to mechanizm powrotu do platformy przy każdym nowym dokumencie lub zmianie stanu sprawy — za ${ROZBUDOWA_ANALIZY.price} zł, bez zamawiania pełnej analizy od nowa. Platforma pamięta kontekst poprzedniej analizy. Dostępna dla wszystkich pakietów płatnych przez link w e-mailu z wynikami.`,
+    a: `Rozbudowa to mechanizm powrotu do platformy przy każdym nowym dokumencie lub zmianie stanu sprawy — za ${ROZBUDOWA_ANALIZY.price} zł netto, bez zamawiania pełnej analizy od nowa. Platforma pamięta kontekst poprzedniej analizy. Dostępna dla wszystkich pakietów płatnych przez link w e-mailu z wynikami.`,
   },
   {
     q: "Co jeśli mam więcej niż jeden dokument?",
@@ -1283,7 +1283,7 @@ export default function CennikPage() {
                       "Weryfikacja i rozszerzenie wyników platformy",
                       "Rekomendacje taktyczne dopasowane do specyfiki sprawy",
                       "Możliwość zadawania dodatkowych pytań przez 7 dni",
-                      `Zawiera pełny Pakiet Sprawy (${planPoId("pakiet-sprawy").price} zł w cenie)`,
+                      `Zawiera pełny Pakiet Sprawy (${planPoId("pakiet-sprawy").price} zł netto w cenie)`,
                     ].map((f) => (
                       <div key={f} className="flex items-start gap-2.5">
                         <Check size={16} className="text-[var(--color-brand-gold)] shrink-0 mt-0.5" />
@@ -1296,7 +1296,7 @@ export default function CennikPage() {
                     href="/zgloszenie?pakiet=konsultacja-ekspercka"
                     className="inline-flex items-center justify-center gap-2 w-full px-6 py-4 rounded-[var(--radius-button)] bg-[var(--color-brand-gold-dark)] text-white font-bold text-base hover:opacity-90 transition-opacity"
                   >
-                    Zamów konsultację — {kwota(PREMIUM_PLAN.price)} zł
+                    Zamów konsultację — {kwota(PREMIUM_PLAN.price)} zł netto
                     <ArrowRight size={16} />
                   </Link>
                   <p className="text-sm text-[var(--color-text-muted)] mt-3">

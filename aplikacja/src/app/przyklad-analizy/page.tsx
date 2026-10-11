@@ -65,7 +65,7 @@ export default function PrzykladAnalizyPage() {
                 href="/zgloszenie"
                 className="inline-flex items-center gap-2 px-5 py-2.5 rounded-[var(--radius-button)] bg-[var(--color-brand-primary)] text-white font-semibold hover:bg-[var(--color-brand-primary-hover)] transition-colors"
               >
-                Zgłoś swoją sprawę — od 149 zł
+                Zgłoś swoją sprawę — od 149 zł netto
               </Link>
               <Link
                 href="/cennik"
@@ -392,7 +392,7 @@ export default function PrzykladAnalizyPage() {
                 href="/zgloszenie"
                 className="inline-flex items-center gap-2 px-7 py-3.5 rounded-[var(--radius-button)] bg-[var(--color-brand-gold-dark)] text-white font-bold hover:opacity-90 transition-opacity"
               >
-                Zgłoś swoją sprawę — od 149 zł
+                Zgłoś swoją sprawę — od 149 zł netto
               </Link>
               <Link
                 href="/cennik"

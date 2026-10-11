@@ -23,7 +23,16 @@ oraz niedziałający most albo generator PDF.
 
 Kontrola kont CLI (raz na 6 h) pobiera wiersz polecenia z miejsca Code CLI `e-kancelaria/kontrola-kont`
 (`danaco-code-cli polecenie`): program z magazynu Code CLI, model i ustawienia z `danaco-config`; niedostępne miejsce zgłasza sprawę
-„Kontrola kont Claude Code nie ruszyła”, a nie awarię kont.
+„Kontrola kont Claude Code nie ruszyła”, a nie awarię kont. Wyjście programu jest JSON-em (`--output-format json`);
+strażnik wyciąga z niego powód (`opis_bledu_konta`): „limit konta (…)” przy komunikacie o limicie, w innych przypadkach
+„błąd <kod>: <treść>”; bez JSON-u zostaje surowy tekst (do 160 znaków).
+
+Kontrola Search Console (tryb pełny, `kontrola_gsc`): sprawa „Kontrola Search Console nie ruszyła”, gdy jednostka
+`ekancelaria-gsc-kontrola` jest w stanie `failed` albo po 10:30 UTC nie ma dzisiejszego pliku
+`kontrola-RRRR-MM-DD.json` w `/danaco-server/danaco-services/logs/e-kancelaria-app/production/gsc/` (timer startuje
+08:20 UTC z opóźnieniem do 10 min). Bez tej kontroli nie idą też codzienne zgłoszenia do Indexing API (`ExecStartPost`).
+Jednostka strażnika działa jako root z `ProtectSystem=strict`, więc odczyt katalogu `gsc/` (0750 admin) i `systemctl is-failed`
+nie wymagają zmiany jednostki. Alarm: e-mail, ten sam najwyżej raz na 6 h.
 
 Odstęp próbnego biegu (15 min, wcześniej 60 min): każdy bieg zużywa limit konta Claude, więc biegów jest najwyżej 96 na
 dobę (krótkie pytanie, rozłożone na konta silnika), a przy ruchu klientów prawie wcale. Awaria z 07.10.2026 (24 min

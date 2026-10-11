@@ -571,7 +571,7 @@ export default function WhatYouGet() {
             href="/zgloszenie"
             className="inline-flex items-center gap-2 px-7 py-3.5 rounded-[var(--radius-button)] bg-[var(--color-brand-primary)] text-white font-semibold hover:bg-[var(--color-brand-primary-hover)] transition-colors shadow-md"
           >
-            Rozpocznij analizę — od 149 zł
+            Rozpocznij analizę — od 149 zł netto
           </Link>
           <Link
             href="/przyklad-analizy"

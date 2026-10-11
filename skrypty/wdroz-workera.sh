@@ -27,9 +27,9 @@ punkt_przywracania() {
 }
 
 case "$TRYB" in
-  --lista) ssh "$NEXUS" "$CF; cd /tmp && WRANGLER_SEND_METRICS=false wrangler deployments list --name lexai-worker"; exit ;;
+  --lista) ssh "$NEXUS" "$CF; cd /tmp && WRANGLER_SEND_METRICS=false wrangler deployments list --name lexai-worker" </dev/null; exit ;;
   --wycofaj)
-    ssh "$NEXUS" "$CF; cd /tmp && WRANGLER_SEND_METRICS=false wrangler rollback ${2:-} --name lexai-worker --message 'wycofanie wdroz-workera.sh' -y"
+    ssh "$NEXUS" "$CF; cd /tmp && WRANGLER_SEND_METRICS=false wrangler rollback ${2:-} --name lexai-worker --message 'wycofanie wdroz-workera.sh' -y" </dev/null
     [ -z "${2:-}" ] || punkt_przywracania --opis "wycofanie Workera do $2" --worker-commit nieznany --worker-wersja "$2"
     exit 0 ;;
   ""|--proba|--wykonaj) ;;
@@ -49,17 +49,17 @@ if [ -z "$TRYB" ]; then
   exit 0
 fi
 
-ZD=$(ssh "$NEXUS" 'mktemp -d /tmp/ekancelaria-worker.XXXXXX')
+ZD=$(ssh "$NEXUS" 'mktemp -d /tmp/ekancelaria-worker.XXXXXX' </dev/null)
 [[ "$ZD" == /tmp/ekancelaria-worker.* ]] || blad "nie powstał katalog na $NEXUS" 3
-trap 'ssh "$NEXUS" "rm -rf $ZD"' EXIT
+trap 'ssh "$NEXUS" "rm -rf $ZD" </dev/null' EXIT
 git -C "$REPO" archive "$SHA" worker | ssh "$NEXUS" "tar -x -C $ZD"
 echo "== Bramki (tsc, vitest)"
-ssh "$NEXUS" "cd $ZD/worker && npm ci --ignore-scripts --no-audit --no-fund >/dev/null && npx tsc --noEmit && VITE_CONFIG_NATIVE_IGNORE_WARNING=true npx vitest run"
+ssh "$NEXUS" "cd $ZD/worker && npm ci --ignore-scripts --no-audit --no-fund >/dev/null && npx tsc --noEmit && VITE_CONFIG_NATIVE_IGNORE_WARNING=true npx vitest run" </dev/null
 
 if [ "$TRYB" = --proba ]; then
   echo "== wrangler deploy --dry-run"
   # pipefail w zdalnej powłoce: błąd wranglera nie może zniknąć za kodem 0 polecenia tail (OPS-03).
-  ssh "$NEXUS" "bash -o pipefail -c 'cd $ZD/worker && WRANGLER_SEND_METRICS=false npx wrangler deploy --dry-run --outdir dist 2>&1 | tail -15'" \
+  ssh "$NEXUS" "bash -o pipefail -c 'cd $ZD/worker && WRANGLER_SEND_METRICS=false npx wrangler deploy --dry-run --outdir dist 2>&1 | tail -15'" </dev/null \
     || blad "wrangler deploy --dry-run nieudany" 4
   echo "Proba zaliczona; wdrożenie: $0 --wykonaj"
   exit 0
@@ -82,7 +82,7 @@ kontrola_workera() {
 
 echo "== wrangler deploy (tag ${SHA:0:8})"
 WYJSCIE=$(mktemp)
-ssh "$NEXUS" "$CF; cd $ZD/worker && WRANGLER_SEND_METRICS=false npx wrangler deploy --tag '${SHA:0:8}' --message $(printf '%q' "$OPIS")" | tee "$WYJSCIE"
+ssh "$NEXUS" "$CF; cd $ZD/worker && WRANGLER_SEND_METRICS=false npx wrangler deploy --tag '${SHA:0:8}' --message $(printf '%q' "$OPIS")" </dev/null | tee "$WYJSCIE"
 WERSJA=$(grep -oE 'Version ID: *[0-9a-f-]{36}' "$WYJSCIE" | grep -oE '[0-9a-f-]{36}' | tail -1) || WERSJA=""
 rm -f "$WYJSCIE"
 echo "== Kontrola Workera po wdrożeniu"

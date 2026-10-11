@@ -917,7 +917,7 @@ export default function ReklamacjaKonsumentaPage() {
                     className="text-xs mt-3"
                     style={{ color: "var(--color-text-muted)" }}
                   >
-                    Analiza prawna od 149 zł · Płatność po zapoznaniu się z wyceną
+                    Analiza prawna od 149 zł netto · Płatność po zapoznaniu się z wyceną
                   </p>
                 </section>
 
@@ -1014,7 +1014,7 @@ export default function ReklamacjaKonsumentaPage() {
                       style={{ color: "var(--color-text-light-secondary)" }}
                     >
                       Opisz problem z towarem. Gotowe pismo reklamacyjne w kilka
-                      minut. Od 149 zł.
+                      minut. Od 149 zł netto.
                     </p>
                     <Link
                       href="/zgloszenie"

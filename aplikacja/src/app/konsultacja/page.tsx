@@ -38,7 +38,7 @@ const PYTANIA_KONSULTACJI = [
   {
     pytanie: "Czym konsultacja różni się od analizy online?",
     odpowiedz:
-      "Analizę online przygotowuje system na podstawie bazy prawa Danaco LEX, od 149 zł. Konsultacja ekspercka obejmuje pełną Kompleksową pomoc oraz indywidualną analizę i weryfikację wyników przez eksperta.",
+      "Analizę online przygotowuje system na podstawie bazy prawa Danaco LEX, od 149 zł netto. Konsultacja ekspercka obejmuje pełną Kompleksową pomoc oraz indywidualną analizę i weryfikację wyników przez eksperta.",
   },
   {
     pytanie: "Dla jakich spraw jest przeznaczona?",
@@ -96,7 +96,7 @@ export default function KonsultacjaPage() {
             </p>
             <Link href={ADRES_ZAMOWIENIA_KONSULTACJI}
               className="inline-block rounded-xl bg-[var(--color-brand-gold-dark)] text-white px-6 py-3 font-medium">
-              Zamów konsultację — {PREMIUM_PLAN.price.toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ")} zł
+              Zamów konsultację — {PREMIUM_PLAN.price.toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ")} zł netto
             </Link>
             <p className="text-sm text-[var(--color-text-muted)] mt-4">
               Masz pytanie przed zamówieniem? Napisz na{" "}
@@ -129,7 +129,7 @@ export default function KonsultacjaPage() {
           </div>
 
           <p className="text-sm text-[var(--color-text-muted)]">
-            Potrzebujesz szybciej i taniej? <Link href="/zgloszenie" className="text-[var(--color-brand-gold-ink)] underline hover:no-underline">Zamów analizę online od {NAJTANSZY_PAKIET.price} zł</Link> —
+            Potrzebujesz szybciej i taniej? <Link href="/zgloszenie" className="text-[var(--color-brand-gold-ink)] underline hover:no-underline">Zamów analizę online od {NAJTANSZY_PAKIET.price} zł netto</Link> —
             wynik {KROTKO_CZAS_ANALIZY} {POCZATEK_LICZENIA}.
           </p>
         </div>

@@ -25,8 +25,8 @@ const steps = [
     title: "Opłać analizę",
     desc: "Kartą, BLIKiem, Google Pay lub Apple Pay. Jedna opłata — bez ukrytych kosztów, bez abonamentu.",
     accent: false,
-    details: `Płatność jednorazowa — od 149 zł. Obsługujemy: ${opisMetodPlatnosci()}. Żadnych abonamentów, żadnych ukrytych opłat.`,
-    bullets: ["Karta, BLIK, Google Pay, Apple Pay", "Jedna opłata: od 149 zł", "Bezpieczne płatności Stripe", "Bez abonamentu i ukrytych kosztów"],
+    details: `Płatność jednorazowa — od 149 zł netto. Obsługujemy: ${opisMetodPlatnosci()}. Żadnych abonamentów, żadnych ukrytych opłat.`,
+    bullets: ["Karta, BLIK, Google Pay, Apple Pay", "Jedna opłata: od 149 zł netto", "Bezpieczne płatności Stripe", "Bez abonamentu i ukrytych kosztów"],
   },
   {
     num: "03",
@@ -35,8 +35,8 @@ const steps = [
     title: "Pobierz wynik",
     desc: `${OPIS_CZASU_ANALIZY} Analiza w zakresie wybranego pakietu, spersonalizowana do Twojej sprawy.`,
     accent: true,
-    details: `${OPIS_CZASU_ANALIZY} Otrzymujesz analizę prawną w zakresie wybranego pakietu: ocenę sytuacji, podstawy prawne i rekomendację kroków. Strategię daje pakiet od ${NAJTANSZY_PAKIET_ZE_STRATEGIA.price} zł, gotowe pismo procesowe w PDF — pakiet od ${NAJTANSZY_PAKIET_Z_PISMEM.price} zł. Wynik wysyłamy też na email.`,
-    bullets: ["Analiza z podstawami prawnymi", `Gotowe pismo procesowe: od ${NAJTANSZY_PAKIET_Z_PISMEM.price} zł`, "Orzecznictwo w pakietach z orzecznictwem", "PDF do pobrania + email"],
+    details: `${OPIS_CZASU_ANALIZY} Otrzymujesz analizę prawną w zakresie wybranego pakietu: ocenę sytuacji, podstawy prawne i rekomendację kroków. Strategię daje pakiet od ${NAJTANSZY_PAKIET_ZE_STRATEGIA.price} zł netto, gotowe pismo procesowe w PDF — pakiet od ${NAJTANSZY_PAKIET_Z_PISMEM.price} zł netto. Wynik wysyłamy też na email.`,
+    bullets: ["Analiza z podstawami prawnymi", `Gotowe pismo procesowe: od ${NAJTANSZY_PAKIET_Z_PISMEM.price} zł netto`, "Orzecznictwo w pakietach z orzecznictwem", "PDF do pobrania + email"],
   },
 ];
 

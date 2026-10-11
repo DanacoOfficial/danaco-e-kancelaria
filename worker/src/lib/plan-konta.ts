@@ -163,7 +163,8 @@ export interface AbonamentPlanuKonta extends AbonamentKonta {
 /** Koniec dostępu planu konta, od którego biegnie 30-dniowy termin usunięcia zawartości przestrzeni. */
 export function koniecPlanu(a: AbonamentPlanuKonta): number {
   const oplacony = a.oplacony_do ?? a.okres_od;
-  if (a.status === "zalegly") return oplacony + KARENCJA_ZALEGLOSCI_MS;
+  // Zaległość i wstrzymanie po nieudanych ponowieniach płatności: termin liczy się od końca karencji (Regulamin § 8d ust. 8).
+  if (a.status === "zalegly" || a.status === "wstrzymany") return oplacony + KARENCJA_ZALEGLOSCI_MS;
   if (a.status === "rezygnacja") return oplacony + DOBA_MS;
   if (a.status === "zakonczony") return a.zakonczono_at ?? a.oplacony_do ?? a.updated_at;
   return a.oplacony_do ?? a.updated_at;

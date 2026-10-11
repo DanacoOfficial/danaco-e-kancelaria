@@ -71,12 +71,13 @@ class ZestawyAgentow(unittest.TestCase):
     def test_kazdy_agent_ma_wlasne_miejsce_z_izolacja_kontekstu(self):
         for nazwa in S.ZESTAWY_AGENTOW:
             m = S.miejsce_agenta(nazwa)
-            self.assertEqual(m.miejsce, f"e-kancelaria/{nazwa}")
+            miejsce = S.MIEJSCE_LEXARENY if nazwa in S.LEXARENA_TRYBY_ZESTAWOW else nazwa
+            self.assertEqual(m.miejsce, f"e-kancelaria/{miejsce}")
             zmienne = m.zmienne_biegu()
             for klucz in ("CLAUDE_CODE_DISABLE_CLAUDE_MDS", "CLAUDE_CODE_DISABLE_AUTO_MEMORY", "CLAUDE_CODE_DISABLE_BUNDLED_SKILLS",
                           "CLAUDE_CODE_DISABLE_POLICY_SKILLS", "CLAUDE_AGENT_SDK_DISABLE_BUILTIN_AGENTS", "DISABLE_AUTOUPDATER"):
                 self.assertEqual(zmienne.get(klucz), "1", f"{nazwa}: {klucz}")
-            self.assertTrue(m.katalog.endswith(f"/miejsca/e-kancelaria/{nazwa}"), m.katalog)
+            self.assertTrue(m.katalog.endswith(f"/miejsca/e-kancelaria/{miejsce}"), m.katalog)
 
     def test_prompty_agentow_sa_rozne_i_nie_zawieraja_cudzych(self):
         pliki = {n: [z.prompt] + [p for p in (z.dopisek, z.dopisek_pismo) if p] for n, z in S.ZESTAWY_AGENTOW.items()}

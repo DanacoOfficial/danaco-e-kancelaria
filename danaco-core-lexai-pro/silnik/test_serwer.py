@@ -333,9 +333,9 @@ class TestLexArena(CzystyStan):
         self.assertTrue(wynik["ok"], wynik)
         self.assertEqual(wynik["odpowiedz"], "SĘDZIA: Na jakiej podstawie wnosi Pan sprzeciw?\nPEŁNOMOCNIK PRZECIWNIKA: Termin już upłynął.")
         polecenie = wywolania[0]["polecenie"]
-        self.assertEqual(wywolania[0]["limit"], 50)
+        self.assertEqual(wywolania[0]["limit"], 54)   # jedno miejsce `lexarena` (RuntimeMaxSec=84 minus zapas 30 s)
         self.assertTrue(polecenie[polecenie.index("--system-prompt-file") + 1].endswith("agenci/lexarena-runda/prompt-systemowy.md"))
-        self.assertTrue(polecenie[polecenie.index("--settings") + 1].endswith("miejsca/e-kancelaria/lexarena-runda/ustawienia.json"))
+        self.assertTrue(polecenie[polecenie.index("--settings") + 1].endswith("miejsca/e-kancelaria/lexarena/ustawienia.json"))
         self.assertEqual(polecenie[0], S.miejsce_agenta("lexarena-runda").program)
         self.assertEqual(polecenie[polecenie.index("--model") + 1], "claude-opus-5-5")
         self.assertEqual(polecenie[polecenie.index("--tools") + 1], "")

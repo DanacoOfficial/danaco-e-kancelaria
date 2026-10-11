@@ -41,7 +41,7 @@ ASYSTENT_SILNIKA = "http://127.0.0.1:8792/asystent"
 ENV_ANALIZ_CLI = "/danaco-server/danaco-config/secrets/e-kancelaria-app/ekancelaria-silnik.env"
 # Wiersz polecenia kontroli kont (program, model, ustawienia, zmienne) pochodzi z miejsca Code CLI w danaco-config.
 CODE_CLI = "/usr/local/sbin/danaco-code-cli"
-MIEJSCE_KONTROLI_KONT = "e-kancelaria/kontrola-kont"
+ZRODLO_KONTROLI_KONT = "kontrola-kont/<serwer>.json"   # kontrola kont nie jest miejscem (D-18): polecenie `danaco-code-cli kontrola-kont`
 PYTANIE_KONTROLNE = "Odpowiedz jednym słowem: ok"
 ZAPAS_JEDNOSTKI_S = 30
 STAN_SILNIKA = "http://127.0.0.1:8792/stan"
@@ -261,8 +261,8 @@ def profile_kont_cli():
 
 
 def polecenie_kontroli_kont():
-    """Program, argumenty (bez wiodącego -p), zmienne i limit czasu miejsca kontroli kont z `danaco-code-cli polecenie`."""
-    wynik = subprocess.run([CODE_CLI, "polecenie", MIEJSCE_KONTROLI_KONT], capture_output=True, text=True, timeout=30)
+    """Program, argumenty (bez wiodącego -p), zmienne i limit czasu kontroli kont z `danaco-code-cli kontrola-kont`."""
+    wynik = subprocess.run([CODE_CLI, "kontrola-kont"], capture_output=True, text=True, timeout=30)
     if wynik.returncode != 0:
         wiersze = [w.strip() for w in wynik.stderr.splitlines() if w.strip()]
         raise RuntimeError((wiersze[-1] if wiersze else f"kod {wynik.returncode}")[:200])
@@ -293,7 +293,7 @@ def kontrola_kont_cli(sprawy):
         program, argumenty, zmienne, limit_s = polecenie_kontroli_kont()
     except (RuntimeError, OSError, ValueError, KeyError, subprocess.SubprocessError) as blad:
         zle = None
-        tresc = f"Kontrola kont Claude Code nie ruszyła: konfiguracja Code CLI miejsca {MIEJSCE_KONTROLI_KONT} jest niedostępna ({blad})."
+        tresc = f"Kontrola kont Claude Code nie ruszyła: konfiguracja Code CLI kontroli kont ({ZRODLO_KONTROLI_KONT}) jest niedostępna ({blad})."
     if zle is not None:
         for profil in profile_kont_cli():
             token = os.path.join(profil, "oauth-token")

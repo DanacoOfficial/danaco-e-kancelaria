@@ -7,7 +7,7 @@ import os
 import stat
 
 KATALOG_MIGAWEK = os.path.join(os.path.dirname(os.path.abspath(__file__)), "testy", "polecenia-miejsc")
-AGENCI = ("analiza", "czat", "wyszukiwanie", "lexarena-runda", "lexarena-ocena", "lexarena-skrypt", "kontrola-kont")
+AGENCI = ("analiza", "czat", "wyszukiwanie", "lexarena")
 
 SKRYPT = """#!/usr/bin/python3
 import os

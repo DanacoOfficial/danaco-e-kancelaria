@@ -292,7 +292,7 @@ class TestKontKli(unittest.TestCase):
 
     def test_polecenie_kontroli_pochodzi_z_miejsca_code_cli(self):
         sprawy, run, profil = self.uruchom(POLECENIE_MIEJSCA, mock.Mock(returncode=0, stdout="ok", stderr=""))
-        self.assertEqual(run.call_args_list[0][0][0], [A.CODE_CLI, "polecenie", "e-kancelaria/kontrola-kont"])
+        self.assertEqual(run.call_args_list[0][0][0], [A.CODE_CLI, "kontrola-kont"])
         argv = run.call_args_list[1][0][0]
         program = "/magazyn/bin/claude-produkcja"
         self.assertEqual(argv[argv.index(program):][:3], [program, "-p", A.PYTANIE_KONTROLNE])

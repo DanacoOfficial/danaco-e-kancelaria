@@ -162,8 +162,9 @@ Katalogi `praca/`, `wyniki/` i sprawy CRS są poza repozytorium (`/var/lib/ekanc
 
 ## Konfiguracja Code CLI agentów (od przepięcia na miejsca)
 Każdy bieg pobiera `danaco-code-cli polecenie e-kancelaria/<agent>` (`SILNIK_CODE_CLI`, domyślnie `/usr/local/sbin/danaco-code-cli`):
-`analiza`, `czat`, `wyszukiwanie`, `lexarena-runda`, `lexarena-ocena`, `lexarena-skrypt`; strażnik `ekancelaria-alarm` pobiera
-`e-kancelaria/kontrola-kont`. Brak konfiguracji złożonej miejsca kończy bieg kodem `brak_konfiguracji_cli` (HTTP 502), bez zajmowania konta
+`analiza`, `czat`, `wyszukiwanie`, `lexarena` (jedno miejsce dla trzech trybów `lexarena-runda|ocena|skrypt`, które mają osobne zestawy
+agentów); strażnik `ekancelaria-alarm` pobiera wiersz kontroli kont poleceniem `danaco-code-cli kontrola-kont` (plik
+`kontrola-kont/<serwer>.json`, kontrola kont nie jest miejscem). Brak konfiguracji złożonej miejsca kończy bieg kodem `brak_konfiguracji_cli` (HTTP 502), bez zajmowania konta
 i bez zapasowej konfiguracji w silniku; `/stan` pokazuje w polu `miejsca` dostępność miejsc i model każdego agenta.
 Aplikacja dokłada do polecenia miejsca wyłącznie: treść polecenia, `--system-prompt-file` zestawu, `--fallback-model`, `--append-system-prompt`,
 `--json-schema`, `--plugin-dir`, `--mcp-config` z `SILNIK_MCP`, reguły `--allowed-tools` i `--disallowed-tools` zależne od sprawy, `--add-dir` akt

@@ -21,8 +21,8 @@ oraz niedziałający most albo generator PDF.
 | strażnik nie pracuje (wynik starszy niż 5 min albo nieczytelny) | danaco-diagnostic | co 10 s | od razu |
 | pozostałe kontrole (certyfikaty, dyski, swap, restarty usług, wyszukiwarka, strefa przepisów, poczta do klientów, dziennik Workera, konta CLI, sprawy z błędem) | strażnik, tryb pełny | co 15 min | tylko e-mail (ten sam najwyżej raz na 6 h) |
 
-Kontrola kont CLI (raz na 6 h) pobiera wiersz polecenia z miejsca Code CLI `e-kancelaria/kontrola-kont`
-(`danaco-code-cli polecenie`): program z magazynu Code CLI, model i ustawienia z `danaco-config`; niedostępne miejsce zgłasza sprawę
+Kontrola kont CLI (raz na 6 h) pobiera wiersz polecenia z pliku kontroli kont serwera (`kontrola-kont/<serwer>.json` w `danaco-config`,
+poleceniem `danaco-code-cli kontrola-kont`; kontrola kont nie jest miejscem): program z magazynu Code CLI, model i ustawienia z `danaco-config`; niedostępne miejsce zgłasza sprawę
 „Kontrola kont Claude Code nie ruszyła”, a nie awarię kont.
 
 Odstęp próbnego biegu (15 min, wcześniej 60 min): każdy bieg zużywa limit konta Claude, więc biegów jest najwyżej 96 na

@@ -315,12 +315,19 @@ def _zestaw(nazwa: str) -> types.SimpleNamespace:
         dopisek_pismo=os.path.join(katalog, "dopisek-pismo.md") if os.path.isfile(dopisek) else "")
 
 
+# Nazwa miejsca LexAreny w nowym układzie (D-30: jedno miejsce zamiast trzech `lexarena-*`); zestawy agentów zostają osobne.
+MIEJSCE_LEXARENY = "lexarena"
+LEXARENA_TRYBY_ZESTAWOW = ("lexarena-runda", "lexarena-ocena", "lexarena-skrypt")
+
 ZESTAWY_AGENTOW = {n: _zestaw(n) for n in (
     "czat", "wyszukiwanie", "analiza", "lexarena-runda", "lexarena-ocena", "lexarena-skrypt")}
 
 
 def miejsce_agenta(nazwa: str) -> miejsce_code_cli.PolecenieMiejsca:
-    """Polecenie miejsca e-kancelaria/<agent>, pobierane przy każdym biegu: zmiana miejsca działa od następnego biegu."""
+    """Polecenie miejsca e-kancelaria/<agent>, pobierane przy każdym biegu: zmiana miejsca działa od następnego biegu.
+    Trzy tryby LexAreny (zestawy `lexarena-runda|ocena|skrypt`) mają jedno wspólne miejsce `e-kancelaria/lexarena`."""
+    if nazwa in LEXARENA_TRYBY_ZESTAWOW:
+        nazwa = MIEJSCE_LEXARENY
     return miejsce_code_cli.wczytaj(CODE_CLI, f"e-kancelaria/{nazwa}")
 
 

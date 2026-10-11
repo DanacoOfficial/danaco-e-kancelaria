@@ -30,7 +30,7 @@ import { MINUT_ANALIZY, MIN_ANALIZY } from "@/data/czas-realizacji";
 export const metadata: Metadata = {
   title: "Sprzeciw od nakazu zapłaty 2026",
   description:
-    `Masz 14 dni na sprzeciw od nakazu zapłaty. Wzór pisma, lista zarzutów (przedawnienie, brak umowy), najczęstsze błędy. Gotowe pismo w ${MIN_ANALIZY}, od 149 zł.`,
+    `Masz 14 dni na sprzeciw od nakazu zapłaty. Wzór pisma, lista zarzutów (przedawnienie, brak umowy), najczęstsze błędy. Gotowe pismo w ${MIN_ANALIZY}, od 149 zł netto.`,
   keywords: [
     "sprzeciw od nakazu zapłaty",
     "sprzeciw od nakazu zapłaty wzór",
@@ -46,7 +46,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Sprzeciw od nakazu zapłaty 2026",
     description:
-      "14 dni na sprzeciw. Wzór pisma, lista zarzutów (przedawnienie, brak umowy), najczęstsze błędy. Pomoc prawna online od 149 zł.",
+      "14 dni na sprzeciw. Wzór pisma, lista zarzutów (przedawnienie, brak umowy), najczęstsze błędy. Pomoc prawna online od 149 zł netto.",
     url: "https://e-kancelaria.app/porady/sprzeciw-od-nakazu-zaplaty",
     siteName: "e-kancelaria.app",
     locale: "pl_PL",
@@ -63,7 +63,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "Sprzeciw od nakazu zapłaty 2026 — wzór, 14 dni",
-    description: "Wzór pisma, lista zarzutów, najczęstsze błędy. Pomoc online od 149 zł.",
+    description: "Wzór pisma, lista zarzutów, najczęstsze błędy. Pomoc online od 149 zł netto.",
     images: ["https://e-kancelaria.app/og-image.png"],
   },
 };
@@ -742,7 +742,7 @@ export default function SprzeciwOdNakazuZaplatyPage() {
                     className="text-xs mt-3"
                     style={{ color: "var(--color-text-muted)" }}
                   >
-                    Analiza prawna od 149 zł · Płatność po zapoznaniu się z wyceną
+                    Analiza prawna od 149 zł netto · Płatność po zapoznaniu się z wyceną
                   </p>
                 </section>
 
@@ -787,7 +787,7 @@ export default function SprzeciwOdNakazuZaplatyPage() {
                       style={{ color: "var(--color-text-light-secondary)" }}
                     >
                       Opisz sprawę, wgraj nakaz zapłaty. Gotowe pismo procesowe
-                      w ~{MINUT_ANALIZY}. Od 149 zł.
+                      w ~{MINUT_ANALIZY}. Od 149 zł netto.
                     </p>
                     <Link
                       href="/zgloszenie"

@@ -226,11 +226,11 @@ export default async function StronaArtykulu({ params }: { params: Promise<{ akt
           <div className="mt-10 rounded-2xl bg-[var(--color-surface)] border border-[var(--color-border)] p-6">
             <p className="font-medium mb-1">Masz sprawę na tle art. {czytelny} {w.nazwaDopelniacz}?</p>
             <p className="text-sm text-[var(--color-text-muted)] mb-4">
-              Analiza sytuacji z podstawą prawną — od {CENA_ANALIZY} zł. Gotowe pismo procesowe — w pakiecie
-              „{PAKIET_PISMA.name}” od {PAKIET_PISMA.price} zł.
+              Analiza sytuacji z podstawą prawną — od {CENA_ANALIZY} zł netto. Gotowe pismo procesowe — w pakiecie
+              „{PAKIET_PISMA.name}” od {PAKIET_PISMA.price} zł netto.
             </p>
             <Link href="/zgloszenie" className="inline-block rounded-xl bg-[var(--color-brand-primary)] text-white px-6 py-3 font-medium">
-              Zamów analizę — od {CENA_ANALIZY} zł
+              Zamów analizę — od {CENA_ANALIZY} zł netto
             </Link>
           </div>
           {kontekst.tematy.length > 0 && (

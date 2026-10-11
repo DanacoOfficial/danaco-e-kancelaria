@@ -63,7 +63,7 @@ export default function RejestracjaPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           email: email.trim().toLowerCase(),
-          // Worker zaklada konto WYLACZNIE dla "signup-verify" i "demo-verify"
+          // Worker zaklada konto WYLACZNIE dla "signup-verify"
           // (handleVerify: if (!userId && (purpose === "signup-verify" || ...))).
           // Przy "login" nowy adres nie dostawal konta, userId zostawal pusty
           // i kazda rejestracja konczyla sie przekierowaniem ?blad=blad-sesji.

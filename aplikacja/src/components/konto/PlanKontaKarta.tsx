@@ -41,10 +41,15 @@ export default function PlanKontaKarta({ stan }: { stan: StanKonta }) {
         {przestrzen.przekroczona && (
           <p className="text-xs text-[var(--color-error)] mt-2">Przestrzeń przekracza limit planu — dodawanie nowych treści jest wstrzymane.</p>
         )}
-        {przestrzen.usuwanaPo && przestrzen.koniecPlanuAt && (
+        {przestrzen.usuwanaPo && przestrzen.koniecPlanuAt && !przestrzen.terminMinal && (
           <p role="status" className="text-xs text-[var(--color-error)] mt-2">
             Plan konta nie jest opłacany. Treści zapisane do {dataPl(przestrzen.koniecPlanuAt)} zostaną usunięte {dataPl(przestrzen.usuwanaPo)},
             chyba że wcześniej opłacisz plan konta.
+          </p>
+        )}
+        {przestrzen.usuwanaPo && przestrzen.koniecPlanuAt && przestrzen.terminMinal && (
+          <p role="status" className="text-xs text-[var(--color-text-muted)] mt-2">
+            Plan konta nie jest opłacany. Treści zapisane do {dataPl(przestrzen.koniecPlanuAt)} zostały usunięte {dataPl(przestrzen.usuwanaPo)}.
           </p>
         )}
         <Link href="/panel/pliki" className="inline-block mt-3 text-sm underline text-[var(--color-text-link)]">Moje pliki ({przestrzen.plikow})</Link>

@@ -543,11 +543,23 @@ function ZgloszeniePage({ konto, children }: { konto?: KontoKreatora; children?:
       if (step === 0) {
         const brak = categoryId && subtypeId ? getMissingAnswers()[0] : undefined;
         const cel = brak ? document.getElementById(`pytanie-etykieta-${brak.id}`) : poczatekFormularza.current;
-        cel?.scrollIntoView({ behavior: "smooth", block: "center" });
+        // Bez wskazanego pytania (brak kategorii albo podtypu) przewijamy do początku formularza, nie do środka wysokiego bloku.
+        cel?.scrollIntoView({ behavior: "smooth", block: brak ? "center" : "start" });
         if (brak) {
           const pole = document.getElementById(`pytanie-${brak.id}`) ?? cel?.parentElement?.querySelector<HTMLElement>("input, button, textarea, select");
           pole?.focus({ preventScroll: true });
         }
+      }
+      // Krok „Szczegóły” kończy przycisk „Wybierz pakiet”: pierwsze błędne pole to adres e-mail, potem wymagana zgoda,
+      // potem dane do pisma (pole z błędem).
+      if (step === 1) {
+        const emailBledny = !(/^[^\s@]+@[^\s@]+\.[a-zA-Z]{2,63}$/.test(email) && email.length <= 254);
+        const pole = emailBledny
+          ? document.getElementById("pole-0")
+          : document.querySelector<HTMLElement>('input[type="checkbox"][aria-required="true"]:not(:checked)')
+            ?? document.querySelector<HTMLElement>('[id^="kreator-dane-pisma"][aria-invalid="true"]');
+        pole?.scrollIntoView({ behavior: "smooth", block: "center" });
+        pole?.focus({ preventScroll: true });
       }
       return;
     }

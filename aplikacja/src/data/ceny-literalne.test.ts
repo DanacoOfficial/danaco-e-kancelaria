@@ -54,6 +54,6 @@ describe("ceny wpisane tekstem zgodne z katalogiem", () => {
     expect(kwoty.filter((k) => !katalog.has(k))).toEqual([]);
     const opis = faqItems.find((f) => /kilka dokumentów/.test(f.q))!.a;
     for (const p of [BASE_PLANS[0], BASE_PLANS[BASE_PLANS.length - 1]]) expect(opis).toContain(`${p.docLimit.pages} stron`);
-    for (const d of ADDONS) expect(opis).toContain(`${d.name} (+${d.price} zł)`);
+    for (const d of ADDONS) expect(opis).toContain(`${d.name} (+${d.price} zł netto)`);
   });
 });

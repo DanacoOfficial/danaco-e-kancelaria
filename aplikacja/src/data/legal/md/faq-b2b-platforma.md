@@ -34,7 +34,7 @@ Dla każdej. Od jednoosobowej praktyki po kilkuosobowy zespół. Plany subskrypc
 
 ### Czy mogę wypróbować platformę przed zakupem?
 
-Tak. Po analizie jednorazowej B2C możesz wypróbować platformę za darmo przez 14 dni. Osobno — możesz poprosić o demo z prezentacją kluczowych modułów.
+Możesz poprosić o demo z prezentacją kluczowych modułów.
 
 ### Czy Danaco Core obsługuje tylko prawo polskie?
 

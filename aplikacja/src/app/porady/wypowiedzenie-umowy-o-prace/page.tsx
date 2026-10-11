@@ -806,7 +806,7 @@ export default function WypowiedzenieUmowyOPracePage() {
                     className="text-xs mt-3"
                     style={{ color: "var(--color-text-muted)" }}
                   >
-                    Analiza prawna od 149 zł · Płatność po zapoznaniu się z wyceną
+                    Analiza prawna od 149 zł netto · Płatność po zapoznaniu się z wyceną
                   </p>
                 </section>
 
@@ -903,7 +903,7 @@ export default function WypowiedzenieUmowyOPracePage() {
                       style={{ color: "var(--color-text-light-secondary)" }}
                     >
                       Opisz sprawę, wgraj wypowiedzenie. Gotowe odwołanie do
-                      sądu pracy w ~{MINUT_ANALIZY}. Od 149 zł.
+                      sądu pracy w ~{MINUT_ANALIZY}. Od 149 zł netto.
                     </p>
                     <Link
                       href="/zgloszenie"

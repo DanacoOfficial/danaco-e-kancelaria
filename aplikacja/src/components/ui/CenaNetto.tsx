@@ -1,6 +1,7 @@
 export function DopisekNetto({ className = "" }: { className?: string }) {
   return (
-    <small className={`ml-1 align-baseline text-[0.62em] font-normal leading-none whitespace-nowrap opacity-75 ${className}`}>
+    // Mały druk, ale nie mniejszy niż 11 px, bez przezroczystości: kolor dziedziczy po cenie (kontrast WCAG 1.4.3 także na ciemnym tle).
+    <small className={`ml-1 align-baseline text-[length:max(0.62em,11px)] font-normal leading-none whitespace-nowrap ${className}`}>
       cena netto
     </small>
   );

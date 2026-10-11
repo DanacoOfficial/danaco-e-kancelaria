@@ -1,13 +1,14 @@
 import { describe, it, expect } from "vitest";
 import { BASE_PLANS, PREMIUM_PLAN, ADDONS, PRODUKTY_DOKUPIENIA, CECHA_PRIORYTETU } from "./plans";
 import {
+  GRANICA_SESJI_Z_KWOTA_NETTO_S as GRANICA_WITRYNY,
   kwotaBruttoZamowienia, kwotaOplaconaZgodna as kwotaOplaconaWitryny, kwotaZamowienia as kwotaWitryny, nazwaZamowienia as nazwaWitryny,
 } from "@/lib/pricing";
 import {
   CENY_PAKIETOW, CENY_DODATKOW, DODATKI_PAKIETU, CENY_DOKUPIEN, PLANY_DOZWOLONE, DODATKI_DOZWOLONE,
   PAKIETY_PRIORYTETOWE, kwotaZamowienia as kwotaWorkera, dodatkiDoDokupienia, dozwoloneDodatki,
   dodatkiZMetadanych, produktDokupienia, planDozwolony, NAZWY_POZYCJI, nazwaZamowienia as nazwaWorkera,
-  kwotaOplaconaZgodna as kwotaOplaconaWorkera,
+  kwotaOplaconaZgodna as kwotaOplaconaWorkera, GRANICA_SESJI_Z_KWOTA_NETTO_S as GRANICA_WORKERA,
 } from "../../../worker/src/lib/oferta";
 import { bruttoZNetto as bruttoWorkera } from "../../../worker/src/lib/produkty";
 
@@ -48,8 +49,16 @@ describe("zgodność cennika witryny i Workera", () => {
         expect(kwotaOplaconaWorkera(brutto, kwotaWorkera(p.id, d))).toBe(true);
         expect(kwotaOplaconaWitryny(brutto, p.id, d)).toBe(true);
         expect(kwotaOplaconaWitryny(brutto + 1, p.id, d)).toBe(false);
+        // Dawna kwota netto: wyłącznie dla sesji utworzonych do granicy wydania (jedna granica w obu katalogach).
+        expect(kwotaOplaconaWitryny(netto, p.id, d)).toBe(false);
+        expect(kwotaOplaconaWitryny(netto, p.id, d, GRANICA_WITRYNY)).toBe(true);
+        expect(kwotaOplaconaWitryny(netto, p.id, d, GRANICA_WITRYNY + 1)).toBe(false);
+        expect(kwotaOplaconaWorkera(netto, kwotaWorkera(p.id, d))).toBe(false);
+        expect(kwotaOplaconaWorkera(netto, kwotaWorkera(p.id, d), GRANICA_WORKERA)).toBe(true);
+        expect(kwotaOplaconaWorkera(netto, kwotaWorkera(p.id, d), GRANICA_WORKERA + 1)).toBe(false);
       }
     }
+    expect(GRANICA_WITRYNY).toBe(GRANICA_WORKERA);
     for (const p of PRODUKTY_DOKUPIENIA) expect(kwotaBruttoZamowienia(p.id)).toBe(bruttoWorkera(p.price * 100));
   });
 

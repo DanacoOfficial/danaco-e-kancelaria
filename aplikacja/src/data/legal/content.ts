@@ -506,7 +506,7 @@ Dla każdej. Od jednoosobowej praktyki po kilkuosobowy zespół. Plany subskrypc
 
 ### Czy mogę wypróbować platformę przed zakupem?
 
-Tak. Po analizie jednorazowej B2C możesz wypróbować platformę za darmo przez 14 dni. Osobno — możesz poprosić o demo z prezentacją kluczowych modułów.
+Możesz poprosić o demo z prezentacją kluczowych modułów.
 
 ### Czy Danaco Core obsługuje tylko prawo polskie?
 
@@ -576,7 +576,7 @@ Nie. Do złożenia zlecenia potrzebujemy tylko adresu e-mail i opisu sprawy. Dan
 
 ### Ile kosztuje analiza?
 
-Cena jest ryczałtowa i zależy od wybranego pakietu, a nie od liczby słów w dokumencie. Pakiety kosztują od 149 zł (analiza prawna sprawy) do 549 zł (analiza, strategia, pismo i mapa sprawy); najtańszy pakiet z projektem pisma procesowego kosztuje 399 zł. Limit stron i rozmiaru dokumentów zależy od pakietu. Dodatki i konsultacja ekspercka są płatne osobno, a aktualne zestawienie znajdziesz w cenniku. Cenę zobaczysz przed płatnością — żadnych niespodzianek.
+Cena jest ryczałtowa i zależy od wybranego pakietu, a nie od liczby słów w dokumencie. Pakiety kosztują od 149 zł netto (analiza prawna sprawy) do 549 zł netto (analiza, strategia, pismo i mapa sprawy); najtańszy pakiet z projektem pisma procesowego kosztuje 399 zł netto. Limit stron i rozmiaru dokumentów zależy od pakietu. Dodatki i konsultacja ekspercka są płatne osobno, a aktualne zestawienie znajdziesz w cenniku. Cenę zobaczysz przed płatnością — żadnych niespodzianek.
 
 ### Co jest wliczone w cenę?
 
@@ -608,7 +608,7 @@ Jeśli analiza zawiera błąd merytoryczny — napisz na support@e-kancelaria.ap
 
 ### Czy jest opcja droższej, bardziej szczegółowej analizy?
 
-Tak. Dla spraw złożonych lub o wysokiej stawce oferujemy analizę indywidualną VIP — od 1000 zł, z czasem realizacji do 72 godzin. To osobne zapytanie, nie standardowy formularz. Napisz do nas opisując sprawę — wycenimy indywidualnie.
+Tak. Dla spraw złożonych lub o wysokiej stawce oferujemy analizę indywidualną VIP — od 1000 zł netto, z czasem realizacji do 72 godzin. To osobne zapytanie, nie standardowy formularz. Napisz do nas opisując sprawę — wycenimy indywidualnie.
 
 ### Skąd wiem ile zapłacę zanim zapłacę?
 
@@ -741,7 +741,7 @@ e-Kancelaria to usługa jednorazowej analizy prawnej online. Opisujesz swój pro
 
 ### Czym e-Kancelaria różni się od wizyty u prawnika?
 
-Tradycyjna porada prawna w kancelarii zwykle kosztuje kilkaset złotych za samą rozmowę. e-Kancelaria daje Ci pełną analizę sytuacji od 149 zł, a pakiety z projektem pisma procesowego są dostępne od 399 zł. Wynik dostajesz na email do 15 minut od zaksięgowania płatności, nie za dwa tygodnie.
+Tradycyjna porada prawna w kancelarii zwykle kosztuje kilkaset złotych za samą rozmowę. e-Kancelaria daje Ci pełną analizę sytuacji od 149 zł netto, a pakiety z projektem pisma procesowego są dostępne od 399 zł netto. Wynik dostajesz na email do 15 minut od zaksięgowania płatności, nie za dwa tygodnie.
 
 ### Czym e-Kancelaria różni się od darmowych porad w internecie?
 
@@ -2011,7 +2011,7 @@ Obowiązuje od: 23.10.2026 r.
    - b) dane księgowe i podatkowe — przez okres wymagany przez przepisy prawa;
    - c) dane przetwarzane dla celów marketingowych na podstawie prawnie uzasadnionego interesu — do czasu wniesienia skutecznego sprzeciwu;
    - d) dane przetwarzane na podstawie zgody — do czasu jej wycofania, chyba że wcześniej odpadnie cel przetwarzania;
-   - e) dzienniki serwera zawierające adres IP, dane przeglądarki i adres odwiedzanej podstrony — do 90 dni; wpisy służące ograniczaniu nadużyć (adres IP, odcisk urządzenia) — do 30 dni; pozostałe dane techniczne, logi i dane bezpieczeństwa — przez okres uzasadniony potrzebami bezpieczeństwa, diagnostyki i rozliczalności;
+   - e) dzienniki serwera zawierające adres IP, dane przeglądarki i adres odwiedzanej podstrony — do 90 dni; wpisy służące ograniczaniu nadużyć (adres IP) — do 30 dni; pozostałe dane techniczne, logi i dane bezpieczeństwa — przez okres uzasadniony potrzebami bezpieczeństwa, diagnostyki i rozliczalności;
    - f) adres e-mail zapisany na potrzeby przypomnienia o niedokończonym zgłoszeniu — do wysłania jednego przypomnienia, rezygnacji z niego albo zakupu, najdłużej 30 dni;
    - g) odsyłacze logowania i potwierdzenia adresu — 30 dni; dziennik wysyłki wiadomości e-mail — 90 dni;
    - h) treść sprawy, czyli odpowiedzi z formularza, dane do komparycji pisma (w tym numer PESEL), wgrane dokumenty, wynik analizy, gotowe pismo i raport w formacie PDF oraz ich kopie robocze w systemach wykonujących analizę — 30 dni od dostarczenia wyniku, a w przypadku sprawy nieopłaconej, niedokończonej albo zakończonej błędem — 30 dni od ostatniej zmiany sprawy; zwrot płatności lub spór płatniczy przedłuża ten okres do 30 dni od ich zarejestrowania; po upływie okresu treść jest trwale usuwana, a adres e-mail przy sprawie zastępowany pseudonimem; okres ten dotyczy sprawy zgłoszonej bez konta albo przypisanej do konta, którego adres e-mail nie został potwierdzony, a zakończona analiza przypisana do konta z potwierdzonym adresem e-mail jest przechowywana zgodnie z lit. m;

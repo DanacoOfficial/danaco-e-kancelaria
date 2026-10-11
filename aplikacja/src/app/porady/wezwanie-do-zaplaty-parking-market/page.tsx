@@ -455,13 +455,13 @@ export default function WezwanieParkingMarketPage() {
               <p className="text-base mb-6 max-w-xl" style={{ color: "var(--color-text-light-secondary)" }}>
                 Platforma e-kancelaria.app przygotuje profesjonalną odpowiedź kwestionującą
                 podstawę prawną wezwania lub pełny sprzeciw od nakazu zapłaty — gotowy do
-                wysłania. Od 399 zł, w ~{MINUT_ANALIZY} od zgłoszenia.
+                wysłania. Od 399 zł netto, w ~{MINUT_ANALIZY} od zgłoszenia.
               </p>
               <Link
                 href="/zgloszenie?category=windykacja"
                 className="inline-flex items-center gap-2 px-6 py-3 rounded-[var(--radius-button)] bg-[var(--color-brand-primary)] text-white font-semibold hover:bg-[var(--color-brand-primary-hover)] transition-colors"
               >
-                Rozpocznij — od 399 zł
+                Rozpocznij — od 399 zł netto
                 <ArrowRight size={16} />
               </Link>
             </div>

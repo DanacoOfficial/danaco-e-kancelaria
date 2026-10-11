@@ -64,7 +64,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "Windykacja",
-    description: "Sprawdź przedawnienie roszczenia i odpowiedz na wezwanie krok po kroku. Pomoc od 149 zł.",
+    description: "Sprawdź przedawnienie roszczenia i odpowiedz na wezwanie krok po kroku. Pomoc od 149 zł netto.",
     images: ["https://e-kancelaria.app/og-image.png"],
   },
 };
@@ -914,7 +914,7 @@ export default function WindykacjaJakSieBronicPage() {
                     className="text-xs mt-3"
                     style={{ color: "var(--color-text-muted)" }}
                   >
-                    Analiza prawna od 149 zł · Płatność po zapoznaniu się z wyceną
+                    Analiza prawna od 149 zł netto · Płatność po zapoznaniu się z wyceną
                   </p>
                 </section>
 
@@ -959,7 +959,7 @@ export default function WindykacjaJakSieBronicPage() {
                       style={{ color: "var(--color-text-light-secondary)" }}
                     >
                       Wgraj wezwanie do zapłaty, opisz sytuację. Analiza
-                      przedawnienia i gotowe pismo w ~{MINUT_ANALIZY}. Od 149 zł.
+                      przedawnienia i gotowe pismo w ~{MINUT_ANALIZY}. Od 149 zł netto.
                     </p>
                     <Link
                       href="/zgloszenie"

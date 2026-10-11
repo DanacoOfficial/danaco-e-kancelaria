@@ -37,6 +37,12 @@ export interface PlanTaguGoogle {
   konfiguracje: string[];
 }
 
+// Czy tag Google Ads działa: poprawny identyfikator i zgoda reklamowa (albo tryb zaawansowany). Jedna reguła dla planu tagu
+// (planTaguGoogle) i dla zdarzeń (wywolaniaKonwersji), żeby wybór celu GA4 nie rozjechał się z załadowanym tagiem.
+export function tagAdsDziala(idAds: string | undefined, zgodaReklamowaDana: boolean, tylkoPoZgodzie: boolean): boolean {
+  return WZOR_ID_ADS.test(idAds?.trim() ?? "") && (zgodaReklamowaDana || !tylkoPoZgodzie);
+}
+
 // Jeden gtag.js: Ads po zgodzie „all” (albo od razu w trybie zaawansowanym), GA4 wyłącznie po zgodzie analitycznej.
 // GA4 połączone z tagiem Ads (idGa4) działa tylko razem z config Ads; bez Ads idzie samodzielny strumień idGa4Samodzielny.
 export function planTaguGoogle(
@@ -47,7 +53,7 @@ export function planTaguGoogle(
   idGa4Samodzielny?: string,
 ): PlanTaguGoogle {
   const ads = idAds?.trim() ?? "";
-  const zAds = WZOR_ID_ADS.test(ads) && (zgodaReklamowa(zgoda) || !tylkoPoZgodzie);
+  const zAds = tagAdsDziala(ads, zgodaReklamowa(zgoda), tylkoPoZgodzie);
   const ga4 = celGa4(zAds, idGa4, idGa4Samodzielny);
   const konfiguracje: string[] = [];
   if (zAds) konfiguracje.push(ads);

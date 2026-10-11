@@ -10,7 +10,7 @@ const PAKIET_Z_PISMEM = NAJTANSZY_PAKIET_Z_PISMEM;
 const BASE_PRICE = PAKIET_KARTY.price;
 
 const hiddenPackages = [
-  { name: "Konsultacja ekspercka", hint: "Premium · 1 000 zł · pisemna odpowiedź eksperta w 24h" },
+  { name: "Konsultacja ekspercka", hint: "Premium · 1 000 zł netto · pisemna odpowiedź eksperta w 24h" },
   { name: "Pakiet rodzinny", hint: "Nieograniczona liczba spraw w miesiącu" },
   { name: "Kredyty dla kancelarii", hint: "Pakiety kredytów B2B na analizy i pisma" },
 ];
@@ -102,7 +102,7 @@ export default function Pricing() {
                       <span className="font-bold">do {PAKIET_KARTY.docLimit.pages} str. / {PAKIET_KARTY.docLimit.mb} MB</span>
                     </div>
                     <div className="mt-3 pt-3 border-t border-[var(--color-border-subtle)] text-xs text-[var(--color-text-muted)]">
-                      Gotowe pismo procesowe: pakiet „{PAKIET_Z_PISMEM.name}” za {PAKIET_Z_PISMEM.price} zł
+                      Gotowe pismo procesowe: pakiet „{PAKIET_Z_PISMEM.name}” za {PAKIET_Z_PISMEM.price} zł netto
                     </div>
                   </div>
                   <div className="grid grid-cols-1 gap-3 mb-10">

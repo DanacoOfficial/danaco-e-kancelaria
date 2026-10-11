@@ -304,7 +304,7 @@ export default async function CityTopicPage({ params }: PageProps) {
                   <p className="text-xs uppercase tracking-wide text-[var(--color-text-muted)] mb-1">
                     Koszt platformy
                   </p>
-                  <p className="text-sm font-semibold">Od 399 zł</p>
+                  <p className="text-sm font-semibold">Od 399 zł netto</p>
                 </div>
                 <div className="rounded-[var(--radius-button)] border border-[var(--color-border-subtle)] p-4">
                   <Scale size={16} className="text-[var(--color-brand-primary)] mb-2" />
@@ -413,26 +413,26 @@ export default async function CityTopicPage({ params }: PageProps) {
                       <td className="px-5 py-3">
                         Analiza prawna (e-kancelaria.app)
                       </td>
-                      <td className="px-5 py-3 text-right whitespace-nowrap font-semibold">od 149 zł</td>
+                      <td className="px-5 py-3 text-right whitespace-nowrap font-semibold">od 149 zł netto</td>
                     </tr>
                     <tr>
                       <td className="px-5 py-3">
                         Analiza + gotowe pismo procesowe
                       </td>
-                      <td className="px-5 py-3 text-right whitespace-nowrap font-semibold">od 399 zł</td>
+                      <td className="px-5 py-3 text-right whitespace-nowrap font-semibold">od 399 zł netto</td>
                     </tr>
                     <tr>
                       <td className="px-5 py-3">
                         Kompleksowa pomoc — analiza, strategia, pismo i orzecznictwo SN/SA
                       </td>
-                      <td className="px-5 py-3 text-right whitespace-nowrap font-semibold">549 zł</td>
+                      <td className="px-5 py-3 text-right whitespace-nowrap font-semibold">549 zł netto</td>
                     </tr>
                     <tr className="bg-[var(--color-bg-card)]">
                       <td className="px-5 py-3 font-semibold">
                         Łącznie minimum dla pełnego pisma ({city.nameLocative})
                       </td>
                       <td className="px-5 py-3 text-right whitespace-nowrap font-bold text-[var(--color-brand-primary)]">
-                        {topic.filingFeePln === 0 ? "399 zł" : `${399 + topic.filingFeePln} zł`}
+                        {topic.filingFeePln === 0 ? "399 zł netto" : `${399 + topic.filingFeePln} zł (399 zł netto + opłata sądowa)`}
                       </td>
                     </tr>
                   </tbody>
@@ -577,7 +577,7 @@ export default async function CityTopicPage({ params }: PageProps) {
                   href={adresZgloszeniaTematu(topic.slug)}
                   className="inline-flex items-center gap-2 px-6 py-3 rounded-[var(--radius-button)] bg-[var(--color-brand-primary)] text-white font-semibold hover:bg-[var(--color-brand-primary-hover)] transition-colors"
                 >
-                  Rozpocznij — od 399 zł
+                  Rozpocznij — od 399 zł netto
                   <ArrowRight size={16} />
                 </Link>
               </div>

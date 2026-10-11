@@ -23,7 +23,7 @@ import { breadcrumbSchema } from "@/lib/schema";
 export const metadata: Metadata = {
   title: "Strefa dla mediów",
   description:
-    "Kontakt prasowy e-kancelaria.app: wywiady z założycielem, komentarze eksperckie, press kit, dane rynkowe z Legal Atlas. Odpowiadamy w 24h, w pilnych sprawach w 4h.",
+    "Kontakt prasowy e-kancelaria.app: wywiady z założycielem, komentarze eksperckie, press kit, omówienie Legal Atlas. Odpowiadamy w 24h, w pilnych sprawach w 4h.",
   keywords: [
     "kontakt prasowy e-kancelaria",
     "press kit legal-tech polska",
@@ -89,7 +89,7 @@ const factSheet = [
   { label: "Technologia", value: "Danaco Core LexAI™" },
   { label: "Główne produkty", value: "Analiza sprawy, pismo procesowe, Legal Atlas, Biblioteka Precedensów" },
   { label: "Zasięg", value: "Cała Polska, 15 miast z dedykowanymi stronami" },
-  { label: "Ceny", value: "Od 149 zł (konsument), indywidualnie dla B2B" },
+  { label: "Ceny", value: "Od 149 zł netto (konsument), indywidualnie dla B2B" },
   { label: "Zgodność", value: "RODO; TLS 1.3; aplikacja na serwerach w UE" },
   { label: "Kontakt prasowy", value: "support@e-kancelaria.app" },
 ];
@@ -183,7 +183,7 @@ export default function DlaMediowPage() {
               style={{ color: "var(--color-text-light-secondary)" }}
             >
               Jesteśmy dostępni dla dziennikarzy, redaktorów i freelancerów. Komentujemy rynek
-              legal-tech, udostępniamy dane z Legal Atlas, umawiamy wywiady. Odpowiadamy
+              legal-tech, omawiamy Legal Atlas, umawiamy wywiady. Odpowiadamy
               w ciągu 24h roboczych.
             </p>
 

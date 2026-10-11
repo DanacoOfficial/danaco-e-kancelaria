@@ -845,7 +845,7 @@ export default function OdszkodowanieZaWypadekPage() {
                     className="text-xs mt-3"
                     style={{ color: "var(--color-text-muted)" }}
                   >
-                    Analiza prawna od 149 zł · Płatność po zapoznaniu się z wyceną
+                    Analiza prawna od 149 zł netto · Płatność po zapoznaniu się z wyceną
                   </p>
                 </section>
 
@@ -946,7 +946,7 @@ export default function OdszkodowanieZaWypadekPage() {
                     >
                       Opisz sprawę, wgraj decyzję ubezpieczyciela.
                       Odwołanie z pełnym uzasadnieniem prawnym
-                      w ~{MINUT_ANALIZY}. Od 149 zł.
+                      w ~{MINUT_ANALIZY}. Od 149 zł netto.
                     </p>
                     <Link
                       href="/zgloszenie"

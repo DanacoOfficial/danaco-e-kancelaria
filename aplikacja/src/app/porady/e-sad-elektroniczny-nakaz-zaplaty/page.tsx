@@ -793,7 +793,7 @@ export default function ESadElektronicznyNakazZaplatyPage() {
                     className="text-base leading-relaxed mb-6"
                     style={{ color: "var(--color-text-light-secondary)" }}
                   >
-                    Przygotujemy skuteczny sprzeciw w {MINUT_ANALIZY} — od 149 zł.
+                    Przygotujemy skuteczny sprzeciw w {MINUT_ANALIZY} — od 149 zł netto.
                     Analiza prawnicza roszczenia (przedawnienie, legitymacja,
                     wady cesji), gotowe pismo do wysyłki listem poleconym do
                     Sądu Rejonowego Lublin-Zachód.
@@ -1462,7 +1462,7 @@ export default function ESadElektronicznyNakazZaplatyPage() {
                     className="text-xs mt-3"
                     style={{ color: "var(--color-text-muted)" }}
                   >
-                    Sprzeciw od 149 zł · Analiza prawnicza + gotowe pismo · Płatność po wycenie
+                    Sprzeciw od 149 zł netto · Analiza prawnicza + gotowe pismo · Płatność po wycenie
                   </p>
                 </section>
 
@@ -1507,7 +1507,7 @@ export default function ESadElektronicznyNakazZaplatyPage() {
                       style={{ color: "var(--color-text-light-secondary)" }}
                     >
                       Prześlij skan nakazu. Analiza + gotowe pismo do Sądu
-                      Lublin-Zachód — od 149 zł.
+                      Lublin-Zachód — od 149 zł netto.
                     </p>
                     <Link
                       href="/zgloszenie?category=pismo-sad"

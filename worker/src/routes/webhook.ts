@@ -79,6 +79,8 @@ type Obiekt = Record<string, unknown>;
 
 interface SesjaCheckout {
   id: string;
+  /** Chwila utworzenia sesji Stripe (sekundy Unix). */
+  created?: number | null;
   payment_status?: string;
   payment_intent?: string | null;
   amount_total?: number | null;
@@ -305,7 +307,7 @@ async function obsluzSesje(
     ? kwotaDokupienia(planId)
     : kwotaZamowienia(planId, dodatki);
   const oczekiwanaKwota = nettoGr === null ? null : bruttoZNetto(nettoGr);
-  if (!kwotaOplaconaZgodna(sesja.amount_total, nettoGr)
+  if (!kwotaOplaconaZgodna(sesja.amount_total, nettoGr, sesja.created)
       || String(sesja.currency ?? "").toLowerCase() !== "pln") {
     await zapiszZdarzenie(env, "platnosc.kwota_niezgodna", {
       sprawa: caseId, sesja: sesja.id, plan: planId,

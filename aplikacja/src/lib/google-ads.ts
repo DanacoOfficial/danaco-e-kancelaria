@@ -1,4 +1,4 @@
-import { celGa4, wartoscZgody, zgodaAnalityczna, zgodaReklamowa } from "@/lib/consent-mode";
+import { celGa4, tagAdsDziala, wartoscZgody, zgodaAnalityczna, zgodaReklamowa } from "@/lib/consent-mode";
 
 // Konto Google Ads witryny (publiczny identyfikator tagu, widoczny w źródle strony). Zmienna środowiskowa
 // ma pierwszeństwo, ale jej brak po przeprowadzce na danaco-server nie może już wyłączyć tagu.
@@ -83,7 +83,7 @@ export function wywolaniaKonwersji(
   }
   const nazwa = NAZWY_ZDARZEN[rodzaj];
   const wynik: { kanal: KanalPomiaru; wywolanie: Wywolanie }[] = [];
-  const ga4 = celGa4(zgody.reklamowa || !TAG_TYLKO_PO_ZGODZIE, cele.ga4, cele.ga4Samodzielny);
+  const ga4 = celGa4(tagAdsDziala(cele.ads, zgody.reklamowa, TAG_TYLKO_PO_ZGODZIE), cele.ga4, cele.ga4Samodzielny);
   if (zgody.analityczna && WZOR_GA4.test(ga4)) {
     wynik.push({ kanal: "ga4", wywolanie: ["event", nazwa, { ...parametry, send_to: ga4 }] });
   }

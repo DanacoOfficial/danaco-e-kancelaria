@@ -6,7 +6,7 @@ e-Kancelaria to usługa jednorazowej analizy prawnej online. Opisujesz swój pro
 
 ### Czym e-Kancelaria różni się od wizyty u prawnika?
 
-Tradycyjna porada prawna w kancelarii zwykle kosztuje kilkaset złotych za samą rozmowę. e-Kancelaria daje Ci pełną analizę sytuacji od 149 zł, a pakiety z projektem pisma procesowego są dostępne od 399 zł. Wynik dostajesz na email do 15 minut od zaksięgowania płatności, nie za dwa tygodnie.
+Tradycyjna porada prawna w kancelarii zwykle kosztuje kilkaset złotych za samą rozmowę. e-Kancelaria daje Ci pełną analizę sytuacji od 149 zł netto, a pakiety z projektem pisma procesowego są dostępne od 399 zł netto. Wynik dostajesz na email do 15 minut od zaksięgowania płatności, nie za dwa tygodnie.
 
 ### Czym e-Kancelaria różni się od darmowych porad w internecie?
 

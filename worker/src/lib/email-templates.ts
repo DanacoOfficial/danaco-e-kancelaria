@@ -5,6 +5,7 @@
 
 import { OPIS_CZASU_ANALIZY } from "./czas-realizacji";
 import { bruttoZNetto, STAWKA_VAT_PROC } from "./produkty";
+import { CENY_DOKUPIEN } from "./oferta";
 
 export const BRAND_PRIMARY = "#2d6b48";
 const BRAND_GOLD = "#ae8a38";
@@ -69,7 +70,7 @@ export function templateWynikGotowy(email: string, link: string, linkDokupienia?
 <p><a href="${esc(pdf.raport)}" style="color:${BRAND_PRIMARY};font-weight:600;">Pobierz raport analizy (PDF)</a></p>${pdf.pismo ? `
 <p><a href="${esc(pdf.pismo)}" style="color:${BRAND_PRIMARY};font-weight:600;">Pobierz propozycję pisma procesowego (PDF)</a></p>` : ""}` : "";
   const dokupienie = linkDokupienia ? `
-<p style="margin-top:20px;"><strong>Rozbudowa analizy · 149 zł</strong> — nowy dokument lub zmiana okoliczności: platforma aktualizuje wnioski bez zamawiania pełnej analizy od nowa. Tym samym odsyłaczem dodasz też rozszerzenie Lex Boost lub Lex Boost+ dostępne dla Twojego pakietu.</p>
+<p style="margin-top:20px;"><strong>Rozbudowa analizy · ${CENY_DOKUPIEN["rozbudowa-analizy"]} zł netto</strong> — nowy dokument lub zmiana okoliczności: platforma aktualizuje wnioski bez zamawiania pełnej analizy od nowa. Tym samym odsyłaczem dodasz też rozszerzenie Lex Boost lub Lex Boost+ dostępne dla Twojego pakietu.</p>
 <p><a href="${esc(linkDokupienia)}" style="color:${BRAND_PRIMARY};font-weight:600;">Rozbuduj analizę lub dodaj rozszerzenie</a></p>` : "";
   return {
     subject: "Twoja analiza jest gotowa — e-kancelaria.app",

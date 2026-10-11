@@ -122,10 +122,23 @@ export function kwotaBruttoZamowienia(planId: string, addonIds: readonly string[
   return netto === null ? null : bruttoZNetto(netto);
 }
 
-/** Brutto; sesja kasy sprzed doliczania VAT (żyje do 24 h) mogła pobrać kwotę netto. */
-export function kwotaOplaconaZgodna(zaplaconoGr: number | null | undefined, planId: string, addonIds: readonly string[] = []): boolean {
+/**
+ * Ostatnia chwila (sekundy Unix, 2026-10-10 21:37:40 UTC), do której mogły powstać sesje kasy z kwotą netto:
+ * przełączenie wydania „ceny-retencja” o 21:36:42 i minuta zapasu. Sesje utworzone później muszą mieć kwotę brutto.
+ */
+export const GRANICA_SESJI_Z_KWOTA_NETTO_S = 1_791_668_260;
+
+/**
+ * Zapłacona kwota zgodna z cennikiem: brutto (netto + VAT). Dawną kwotę netto przyjmujemy wyłącznie dla sesji Stripe
+ * utworzonych do `GRANICA_SESJI_Z_KWOTA_NETTO_S` (`utworzonoS` = pole `created` sesji); bez `created` nie przyjmujemy jej.
+ */
+export function kwotaOplaconaZgodna(
+  zaplaconoGr: number | null | undefined, planId: string, addonIds: readonly string[] = [], utworzonoS?: number | null,
+): boolean {
   const netto = kwotaZamowienia(planId, addonIds);
-  return netto !== null && (zaplaconoGr === bruttoZNetto(netto) || zaplaconoGr === netto);
+  if (netto === null) return false;
+  if (zaplaconoGr === bruttoZNetto(netto)) return true;
+  return zaplaconoGr === netto && typeof utworzonoS === "number" && utworzonoS <= GRANICA_SESJI_Z_KWOTA_NETTO_S;
 }
 
 /** Nazwa pozycji na rachunku Stripe: pakiet i dodatki po nazwie z cennika. */

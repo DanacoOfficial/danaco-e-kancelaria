@@ -101,6 +101,7 @@ async function stanKonta(request: Request, env: Env): Promise<Response> {
       zajeteB: zajete, limitB: plan.przestrzenB, plikow: plikow?.n ?? 0, przekroczona: zajete > plan.przestrzenB,
       koniecPlanuAt: wygasly?.koniec ?? null,
       usuwanaPo: wygasly ? wygasly.koniec + OKRESY_DNI.przestrzenPoPlanie * 24 * 60 * 60 * 1000 : null,
+      terminMinal: wygasly ? wygasly.koniec + OKRESY_DNI.przestrzenPoPlanie * 24 * 60 * 60 * 1000 <= teraz : false,
     },
     lexAi: {
       limitTygodniowy: plan.zapytanAiTydzien,

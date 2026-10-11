@@ -1184,7 +1184,7 @@ export default function Wyszukiwarka({ zapytaniePoczatkowe }: { zapytaniePoczatk
                 href={`/zgloszenie?q=${encodeURIComponent(wysylane)}`}
                 className="inline-flex items-center gap-2 px-5 py-2.5 rounded-[var(--radius-button)] bg-[var(--color-brand-primary)] text-white text-sm font-semibold hover:bg-[var(--color-brand-primary-hover)] transition-colors whitespace-nowrap"
               >
-                Zamów analizę — od 149 zł <ArrowRight size={15} aria-hidden="true" />
+                Zamów analizę — od 149 zł netto <ArrowRight size={15} aria-hidden="true" />
               </Link>
             </div>
           )}

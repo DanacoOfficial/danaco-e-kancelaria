@@ -2,7 +2,7 @@
 
 ### Ile kosztuje analiza?
 
-Cena jest ryczałtowa i zależy od wybranego pakietu, a nie od liczby słów w dokumencie. Pakiety kosztują od 149 zł (analiza prawna sprawy) do 549 zł (analiza, strategia, pismo i mapa sprawy); najtańszy pakiet z projektem pisma procesowego kosztuje 399 zł. Limit stron i rozmiaru dokumentów zależy od pakietu. Dodatki i konsultacja ekspercka są płatne osobno, a aktualne zestawienie znajdziesz w cenniku. Cenę zobaczysz przed płatnością — żadnych niespodzianek.
+Cena jest ryczałtowa i zależy od wybranego pakietu, a nie od liczby słów w dokumencie. Pakiety kosztują od 149 zł netto (analiza prawna sprawy) do 549 zł netto (analiza, strategia, pismo i mapa sprawy); najtańszy pakiet z projektem pisma procesowego kosztuje 399 zł netto. Limit stron i rozmiaru dokumentów zależy od pakietu. Dodatki i konsultacja ekspercka są płatne osobno, a aktualne zestawienie znajdziesz w cenniku. Cenę zobaczysz przed płatnością — żadnych niespodzianek.
 
 ### Co jest wliczone w cenę?
 
@@ -34,7 +34,7 @@ Jeśli analiza zawiera błąd merytoryczny — napisz na support@e-kancelaria.ap
 
 ### Czy jest opcja droższej, bardziej szczegółowej analizy?
 
-Tak. Dla spraw złożonych lub o wysokiej stawce oferujemy analizę indywidualną VIP — od 1000 zł, z czasem realizacji do 72 godzin. To osobne zapytanie, nie standardowy formularz. Napisz do nas opisując sprawę — wycenimy indywidualnie.
+Tak. Dla spraw złożonych lub o wysokiej stawce oferujemy analizę indywidualną VIP — od 1000 zł netto, z czasem realizacji do 72 godzin. To osobne zapytanie, nie standardowy formularz. Napisz do nas opisując sprawę — wycenimy indywidualnie.
 
 ### Skąd wiem ile zapłacę zanim zapłacę?
 

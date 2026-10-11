@@ -36,7 +36,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const title = profile?.metaTitle
     ?? `Pomoc prawna ${city.nameLocative} — pozew, rozwód, alimenty, nakaz zapłaty`;
   const description = profile?.metaDescription
-    ?? `Pomoc prawna ${city.nameLocative} online. Gotowe pismo procesowe w ${MINUT_ANALIZY}: rozwód, sprzeciw od nakazu zapłaty, alimenty i więcej. Od 399 zł.`;
+    ?? `Pomoc prawna ${city.nameLocative} online. Gotowe pismo procesowe w ${MINUT_ANALIZY}: rozwód, sprzeciw od nakazu zapłaty, alimenty i więcej. Od 399 zł netto.`;
   const url = `https://e-kancelaria.app/miasta/${city.slug}`;
 
   return {
@@ -104,7 +104,7 @@ export default async function CityHubPage({ params }: PageProps) {
 
   // FAQ — preferuj specyficzne dla miasta z profile, fallback do generycznych
   const cityFaqs = profile?.faqs ?? [
-    { question: `Ile kosztuje analiza prawna ${city.nameLocative}?`, answer: "Od 149 zł za dokument. Cenę zobaczysz przed płatnością — zależy od objętości dokumentów." },
+    { question: `Ile kosztuje analiza prawna ${city.nameLocative}?`, answer: "Od 149 zł netto za dokument. Cenę zobaczysz przed płatnością — zależy od objętości dokumentów." },
     { question: `Jak szybko dostanę wynik analizy ${city.nameLocative}?`, answer: `Zazwyczaj do ${MINUT_ANALIZY} od płatności. Przy prostszych sprawach szybciej.` },
     { question: `Czy muszę jechać do sądu ${city.nameLocative}?`, answer: "Nie. e-kancelaria.app działa w 100% online — wystarczy przesłać dokumenty." },
   ];
@@ -173,7 +173,7 @@ export default async function CityHubPage({ params }: PageProps) {
               <div className="flex flex-wrap gap-4 mb-10">
                 {[
                   { icon: <Clock size={16} />, label: `~${MINUT_ANALIZY}`, sub: "czas przygotowania pisma" },
-                  { icon: <Banknote size={16} />, label: "Od 149 zł", sub: "analiza dokumentu" },
+                  { icon: <Banknote size={16} />, label: "Od 149 zł netto", sub: "analiza dokumentu" },
                   { icon: <Laptop size={16} />, label: "100% online", sub: "bez wizyty w kancelarii" },
                 ].map((s) => (
                   <div key={s.label} className="flex items-center gap-3 px-4 py-3 rounded-[var(--radius-card)] border border-[var(--color-border-subtle)] bg-[var(--color-bg-card)]">

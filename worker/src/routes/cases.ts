@@ -68,7 +68,6 @@ export async function handleCreateCase(request: Request, env: Env): Promise<Resp
       fileKeys?: string[];
       plan?: string;
       addons?: string[];
-      fingerprint?: string;
       zgody?: Record<string, unknown>;
       danePisma?: unknown;
     };

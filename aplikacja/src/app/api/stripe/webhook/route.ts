@@ -217,6 +217,8 @@ export async function POST(request: NextRequest) {
 
   const sesja = event.data.object as {
     id?: string;
+    /** Chwila utworzenia sesji Stripe (sekundy Unix). */
+    created?: number;
     amount_total?: number;
     payment_status?: string;
     payment_intent?: string | null;
@@ -252,7 +254,7 @@ export async function POST(request: NextRequest) {
   // Podpis dowodzi nadawcy, nie kwoty — ostatnia kontrola ceny przed analizą.
   const dodatki = dodatkiZMetadanych(sesja.metadata.addons);
   const oczekiwanaKwota = kwotaBruttoZamowienia(sesja.metadata.planId ?? "", dodatki);
-  if (!kwotaOplaconaZgodna(sesja.amount_total, sesja.metadata.planId ?? "", dodatki)) {
+  if (!kwotaOplaconaZgodna(sesja.amount_total, sesja.metadata.planId ?? "", dodatki, sesja.created)) {
     console.error(
       `Webhook: kwota albo pakiet niezgodne z cennikiem — planId=${sesja.metadata.planId}, zaplacono ${sesja.amount_total}, oczekiwano ${oczekiwanaKwota}, sesja=${sesja.id}, sprawa=${sesja.metadata.caseId}`
     );

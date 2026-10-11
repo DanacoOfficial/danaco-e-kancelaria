@@ -29,7 +29,7 @@ import { MINUT_ANALIZY } from "@/data/czas-realizacji";
 export const metadata: Metadata = {
   title: "Analiza umowy online — na co uważać",
   description:
-    `Dowiedz się, jak analizować umowę przed podpisaniem. Klauzule niedozwolone, czerwone flagi, prawa konsumenta. Analiza umowy online od 149 zł w ~${MINUT_ANALIZY}.`,
+    `Dowiedz się, jak analizować umowę przed podpisaniem. Klauzule niedozwolone, czerwone flagi, prawa konsumenta. Analiza umowy online od 149 zł netto w ~${MINUT_ANALIZY}.`,
   keywords: [
     "analiza umowy online",
     "analiza umowy",
@@ -46,7 +46,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Analiza umowy online — na co uważać",
     description:
-      `Jak analizować umowę przed podpisaniem? Klauzule niedozwolone, czerwone flagi, prawa konsumenta. Analiza od 149 zł w ~${MINUT_ANALIZY}.`,
+      `Jak analizować umowę przed podpisaniem? Klauzule niedozwolone, czerwone flagi, prawa konsumenta. Analiza od 149 zł netto w ~${MINUT_ANALIZY}.`,
     url: "https://e-kancelaria.app/porady/analiza-umowy-online",
     siteName: "e-kancelaria.app",
     locale: "pl_PL",
@@ -64,7 +64,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Analiza umowy online — na co uważać",
     description:
-      "Klauzule niedozwolone, czerwone flagi, prawa konsumenta. Analiza umowy od 149 zł.",
+      "Klauzule niedozwolone, czerwone flagi, prawa konsumenta. Analiza umowy od 149 zł netto.",
     images: ["https://e-kancelaria.app/og-image.png"],
   },
 };
@@ -76,7 +76,7 @@ const articleSchema = {
   "@type": "Article",
   headline: "Analiza umowy online — na co uważać",
   description:
-    `Dowiedz się, jak analizować umowę przed podpisaniem. Klauzule niedozwolone, czerwone flagi, prawa konsumenta. Analiza umowy online od 149 zł w ~${MINUT_ANALIZY}.`,
+    `Dowiedz się, jak analizować umowę przed podpisaniem. Klauzule niedozwolone, czerwone flagi, prawa konsumenta. Analiza umowy online od 149 zł netto w ~${MINUT_ANALIZY}.`,
   datePublished: "2026-04-16T00:00:00+02:00",
   dateModified: dataStrony("/porady/analiza-umowy-online"),
   author: {
@@ -135,7 +135,7 @@ const faqSchema = {
       name: "Ile kosztuje analiza umowy online?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: `Na platformie e-kancelaria.app od 149 zł za analizę z rekomendacjami. Wynik w ~${MINUT_ANALIZY}.`,
+        text: `Na platformie e-kancelaria.app od 149 zł netto za analizę z rekomendacjami. Wynik w ~${MINUT_ANALIZY}.`,
       },
     },
   ],
@@ -1041,7 +1041,7 @@ export default function AnalizaUmowyOnlinePage() {
                     className="text-xs mt-3"
                     style={{ color: "var(--color-text-muted)" }}
                   >
-                    Analiza umowy od 149 zł · Wynik w ~{MINUT_ANALIZY} · Bez rejestracji
+                    Analiza umowy od 149 zł netto · Wynik w ~{MINUT_ANALIZY} · Bez rejestracji
                   </p>
                 </section>
 
@@ -1069,7 +1069,7 @@ export default function AnalizaUmowyOnlinePage() {
                       },
                       {
                         q: "Ile kosztuje analiza umowy online?",
-                        a: `Na platformie e-kancelaria.app analiza umowy kosztuje od 149 zł i obejmuje identyfikację klauzul niedozwolonych, ukrytych kosztów oraz konkretne rekomendacje. Wynik otrzymasz w ~${MINUT_ANALIZY} od przesłania dokumentu.`,
+                        a: `Na platformie e-kancelaria.app analiza umowy kosztuje od 149 zł netto i obejmuje identyfikację klauzul niedozwolonych, ukrytych kosztów oraz konkretne rekomendacje. Wynik otrzymasz w ~${MINUT_ANALIZY} od przesłania dokumentu.`,
                       },
                     ].map((item, i) => (
                       <div
@@ -1139,7 +1139,7 @@ export default function AnalizaUmowyOnlinePage() {
                     >
                       Wgraj umowę, otrzymaj raport z klauzulami
                       niedozwolonymi i rekomendacjami. Wynik w ~{MINUT_ANALIZY}.
-                      Od 149 zł.
+                      Od 149 zł netto.
                     </p>
                     <Link
                       href="/zgloszenie"

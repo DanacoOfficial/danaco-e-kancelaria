@@ -199,7 +199,7 @@ export default function ONasPage() {
                   className="text-base leading-relaxed"
                   style={{ color: "var(--color-text-secondary)" }}
                 >
-                  Profesjonalna pomoc prawna w Polsce kosztuje średnio 500–2000 zł za konsultację. My obniżamy próg do 149 zł — bez rezygnacji z jakości.
+                  Profesjonalna pomoc prawna w Polsce kosztuje średnio 500–2000 zł za konsultację. My obniżamy próg do 149 zł netto — bez rezygnacji z jakości.
                 </p>
               </div>
 
@@ -220,7 +220,7 @@ export default function ONasPage() {
                   className="text-base leading-relaxed"
                   style={{ color: "var(--color-text-secondary)" }}
                 >
-                  Nie zastępujemy adwokata w trudnych sporach sądowych. Dajemy Ci coś innego: pierwszy krok — analizę sytuacji, identyfikację terminów procesowych, konkretne rekomendacje i — w pakietach z pismem — projekt pisma do sprawdzenia, złożenia lub przedłożenia adwokatowi do weryfikacji. W 15 minut. Za 149–549 zł.
+                  Nie zastępujemy adwokata w trudnych sporach sądowych. Dajemy Ci coś innego: pierwszy krok — analizę sytuacji, identyfikację terminów procesowych, konkretne rekomendacje i — w pakietach z pismem — projekt pisma do sprawdzenia, złożenia lub przedłożenia adwokatowi do weryfikacji. W 15 minut. Za 149–549 zł netto.
                 </p>
               </div>
             </div>

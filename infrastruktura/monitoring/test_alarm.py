@@ -231,7 +231,7 @@ class TestProby(unittest.TestCase):
              mock.patch.object(A, "wyslij") as wyslij, \
              mock.patch("builtins.print"):
             for nazwa in ("kontrola_http", "kontrola_wyszukiwarki", "kontrola_uslug", "kontrola_wtyczki",
-                          "kontrola_generatora", "kontrola_limitow_kont", "kontrola_dziennika", "kontrola_kont_cli",
+                          "kontrola_generatora", "kontrola_limitow_kont", "kontrola_dziennika", "kontrola_gsc", "kontrola_kont_cli",
                           "kontrola_biegu_silnika",
                           "kontrola_zasobow", "kontrola_systemu", "kontrola_spraw", "kontrola_dziennika_workera",
                           "kontrola_poczty"):
@@ -307,6 +307,51 @@ class TestKontKli(unittest.TestCase):
         self.assertEqual(run.call_count, 1)
         self.assertEqual(len(sprawy), 1)
         self.assertIn("brak konfiguracji złożonej", sprawy[0][1])
+
+    def test_limit_konta_z_json_jest_czytelny(self):
+        wyjscie = json.dumps({"type": "result", "is_error": True, "duration_api_ms": 0,
+                              "result": "You've hit your weekly limit · resets 5pm (UTC)"})
+        sprawy, _, _ = self.uruchom(POLECENIE_MIEJSCA, mock.Mock(returncode=1, stdout=wyjscie, stderr=""))
+        self.assertEqual(len(sprawy), 1)
+        self.assertIn("limit konta", sprawy[0][1])
+        self.assertIn("weekly limit", sprawy[0][1])
+        self.assertNotIn("duration_api_ms", sprawy[0][1])
+
+    def test_inny_blad_konta_z_json_podaje_kod_i_tresc(self):
+        wyjscie = json.dumps({"is_error": True, "api_error_status": 401, "result": "Invalid authentication credentials"})
+        self.assertEqual(A.opis_bledu_konta(wyjscie, ""), "błąd 401: Invalid authentication credentials")
+
+    def test_wyjscie_bez_json_zostaje_surowym_tekstem(self):
+        self.assertEqual(A.opis_bledu_konta("", "bwrap: execvp claude\n"), "bwrap: execvp claude")
+
+
+class TestKontroliGsc(unittest.TestCase):
+    def uruchom(self, godzina, minuta, jest_plik, stan_jednostki="inactive"):
+        sprawy = []
+        teraz = datetime.datetime(2026, 10, 12, godzina, minuta, tzinfo=datetime.UTC)
+        with tempfile.TemporaryDirectory() as katalog:
+            if jest_plik:
+                open(os.path.join(katalog, "kontrola-2026-10-12.json"), "w").close()
+            with mock.patch.object(A, "KATALOG_GSC", katalog), mock.patch.object(A, "systemctl", return_value=stan_jednostki):
+                A.kontrola_gsc(sprawy, teraz)
+        return sprawy
+
+    def test_brak_dzisiejszej_kontroli_po_10_30_to_sprawa(self):
+        sprawy = self.uruchom(10, 30, False)
+        self.assertEqual([k for k, _ in sprawy], ["gsc-kontrola"])
+        self.assertIn("Kontrola Search Console nie ruszyła", sprawy[0][1])
+        self.assertIn("kontrola-2026-10-12.json", sprawy[0][1])
+
+    def test_przed_10_30_brak_pliku_nie_jest_sprawa(self):
+        self.assertEqual(self.uruchom(10, 29, False), [])
+
+    def test_dzisiejszy_plik_po_10_30_bez_uwag(self):
+        self.assertEqual(self.uruchom(12, 0, True), [])
+
+    def test_jednostka_failed_to_sprawa_nawet_przed_10_30(self):
+        sprawy = self.uruchom(9, 0, False, "failed")
+        self.assertEqual(len(sprawy), 1)
+        self.assertIn("failed", sprawy[0][1])
 
 
 class TestBieguSilnika(unittest.TestCase):

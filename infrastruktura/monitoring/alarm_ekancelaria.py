@@ -44,6 +44,11 @@ CODE_CLI = "/usr/local/sbin/danaco-code-cli"
 MIEJSCE_KONTROLI_KONT = "e-kancelaria/kontrola-kont"
 PYTANIE_KONTROLNE = "Odpowiedz jednym słowem: ok"
 ZAPAS_JEDNOSTKI_S = 30
+# Cykliczna kontrola Search Console (ekancelaria-gsc-kontrola.timer: 08:20 UTC + do 10 min) zapisuje kontrola-RRRR-MM-DD.json;
+# po 10:30 UTC brak dzisiejszego pliku albo jednostka w stanie failed oznacza, że kontrola (i zgłoszenia Indexing API) nie ruszyła.
+KATALOG_GSC = "/danaco-server/danaco-services/logs/e-kancelaria-app/production/gsc"
+JEDNOSTKA_GSC = "ekancelaria-gsc-kontrola.service"
+GODZINA_KONTROLI_GSC = (10, 30)
 STAN_SILNIKA = "http://127.0.0.1:8792/stan"
 STAN_GENERATORA = "http://127.0.0.1:3500/stan"
 # Generator PDF liczy tylko własne błędy składu (500); już jeden oznacza dokument, którego klient nie dostał.
@@ -260,6 +265,37 @@ def profile_kont_cli():
     return []
 
 
+def kontrola_gsc(sprawy, teraz=None):
+    """Kontrola Search Console: po 10:30 UTC musi istnieć dzisiejszy kontrola-RRRR-MM-DD.json, a jednostka nie może być failed."""
+    teraz = teraz or datetime.datetime.now(datetime.UTC)
+    if systemctl("is-failed", JEDNOSTKA_GSC) == "failed":
+        sprawy.append(("gsc-kontrola", "Kontrola Search Console nie ruszyła: jednostka ekancelaria-gsc-kontrola jest w stanie failed "
+                                       "(journalctl -u ekancelaria-gsc-kontrola); bez niej nie ma też codziennych zgłoszeń do Indexing API."))
+        return
+    if (teraz.hour, teraz.minute) < GODZINA_KONTROLI_GSC:
+        return
+    plik = os.path.join(KATALOG_GSC, f"kontrola-{teraz.date().isoformat()}.json")
+    if not os.path.exists(plik):
+        sprawy.append(("gsc-kontrola", f"Kontrola Search Console nie ruszyła: po {GODZINA_KONTROLI_GSC[0]}:{GODZINA_KONTROLI_GSC[1]} UTC "
+                                       f"brak pliku {os.path.basename(plik)} w {KATALOG_GSC}; bez niej nie ma też codziennych "
+                                       "zgłoszeń do Indexing API."))
+
+
+def opis_bledu_konta(stdout, stderr):
+    """Czytelny powód nieudanej kontroli konta z wyjścia JSON (`--output-format json`): limit konta albo treść błędu."""
+    try:
+        dane = json.loads(stdout)
+    except (ValueError, TypeError):
+        dane = None
+    if isinstance(dane, dict):
+        wynik = str(dane.get("result") or "").strip()
+        if dane.get("is_error") or wynik:
+            if "limit" in wynik.lower():
+                return f"limit konta ({wynik[:120]})"
+            return f"błąd {dane.get('api_error_status') or dane.get('subtype') or 'bez kodu'}: {wynik[:120] or 'bez opisu'}"
+    return (stdout + stderr).strip()[:160]
+
+
 def polecenie_kontroli_kont():
     """Program, argumenty (bez wiodącego -p), zmienne i limit czasu miejsca kontroli kont z `danaco-code-cli polecenie`."""
     wynik = subprocess.run([CODE_CLI, "polecenie", MIEJSCE_KONTROLI_KONT], capture_output=True, text=True, timeout=30)
@@ -311,7 +347,7 @@ def kontrola_kont_cli(sprawy):
                      "sh", token, program, "-p", PYTANIE_KONTROLNE, *argumenty],
                     capture_output=True, text=True, timeout=limit_s, cwd="/var/lib/ekancelaria-silnik")
                 if proces.returncode != 0:
-                    zle.append(f"{os.path.basename(profil)}: {(proces.stdout + proces.stderr).strip()[:160]}")
+                    zle.append(f"{os.path.basename(profil)}: {opis_bledu_konta(proces.stdout, proces.stderr)}")
             except subprocess.TimeoutExpired:
                 zle.append(f"{os.path.basename(profil)}: brak odpowiedzi w {limit_s} s")
         tresc = ("Konta Claude Code silnika analiz nie działają — " + "; ".join(zle) + ".") if zle else ""
@@ -747,7 +783,7 @@ def main(argv=None):
         return main_szybka()
     sprawy = []
     kontrole = [kontrola_http, kontrola_wyszukiwarki, kontrola_uslug, kontrola_wtyczki, kontrola_generatora,
-                kontrola_limitow_kont, kontrola_dziennika, kontrola_kont_cli, kontrola_biegu_silnika, kontrola_zasobow, kontrola_systemu,
+                kontrola_limitow_kont, kontrola_dziennika, kontrola_gsc, kontrola_kont_cli, kontrola_biegu_silnika, kontrola_zasobow, kontrola_systemu,
                 kontrola_spraw, kontrola_dziennika_workera, kontrola_poczty]
     if proba:
         kontrole.remove(kontrola_kont_cli)

@@ -199,13 +199,13 @@ zaleznosci() {  # $1 = część (aplikacja|worker); node_modules z pamięci albo
   dz=$ZAL/$czesc-$skrot
   if [ ! -d "$dz/node_modules" ]; then
     echo "   npm ci ($czesc) na $NEXUS"
-    zd=$(ssh "$NEXUS" 'mktemp -d /tmp/ekancelaria-zaleznosci.XXXXXX')
+    zd=$(ssh "$NEXUS" 'mktemp -d /tmp/ekancelaria-zaleznosci.XXXXXX' </dev/null)
     [[ "$zd" == /tmp/ekancelaria-zaleznosci.* ]] || blad "nie powstał katalog na $NEXUS" 3
-    rsync -a "$ZB/$czesc/package.json" "$ZB/$czesc/package-lock.json" "$NEXUS:$zd/"
-    ssh "$NEXUS" "cd $zd && npm ci --ignore-scripts --no-audit --no-fund >/dev/null"
+    rsync -a "$ZB/$czesc/package.json" "$ZB/$czesc/package-lock.json" "$NEXUS:$zd/" </dev/null
+    ssh "$NEXUS" "cd $zd && npm ci --ignore-scripts --no-audit --no-fund >/dev/null" </dev/null
     mkdir -p "$dz.tmp"
-    rsync -a "$NEXUS:$zd/node_modules" "$dz.tmp/"
-    ssh "$NEXUS" "rm -rf $zd"
+    rsync -a "$NEXUS:$zd/node_modules" "$dz.tmp/" </dev/null
+    ssh "$NEXUS" "rm -rf $zd" </dev/null
     mv -T "$dz.tmp" "$dz"
   else
     echo "   node_modules ($czesc) z pamięci $dz"
@@ -263,8 +263,13 @@ rsync -a "$ZB/aplikacja/.next/standalone/" "$T/"
 rsync -a "$ZB/aplikacja/.next/static" "$T/.next/"
 # Pliki /_next/static wydań z ostatnich 7 dni: strony z pamięci Cloudflare i Google odwołują się do starych skrótów,
 # a bez nich dostawały 404 (GSC 10.10). Nazwy zawierają skrót treści, więc --ignore-existing niczego nie nadpisuje.
-read -r -a STARE_STATIC <<< "$(find "$REL" -mindepth 3 -maxdepth 3 -type d -path "$REL/20*/.next/static" ! -path '*.tmp/*' -mtime -7 -printf '%p/ ')"
-[ "${#STARE_STATIC[@]}" -eq 0 ] || rsync -a --ignore-existing "${STARE_STATIC[@]}" "$T/.next/static/"
+# Okno 7 dni liczy się po czasie modyfikacji PLIKÓW (rsync -a zachowuje go przy kopiowaniu), nie katalogu .next/static:
+# katalog po scaleniu dziedziczył czas ostatniego źródła i wydanie wypadało z okna wcześniej niż po 7 dniach (audyt W2-09).
+for ZRODLO_STATIC in "$REL"/20*/.next/static; do
+  [ -d "$ZRODLO_STATIC" ] && [[ "$ZRODLO_STATIC" != *.tmp/* ]] || continue
+  (cd "$ZRODLO_STATIC" && find . -type f -mtime -7 -print0) \
+    | rsync -a --ignore-existing --from0 --files-from=- "$ZRODLO_STATIC/" "$T/.next/static/"
+done
 rsync -a "$ZB/aplikacja/public" "$T/"
 rm -f "$T"/.env*
 # Wydanie jest tylko do odczytu; pamięć podręczna ISR żyje w /var/lib/ekancelaria.

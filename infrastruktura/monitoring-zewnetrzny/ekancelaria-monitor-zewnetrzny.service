@@ -10,12 +10,12 @@ Type=oneshot
 DynamicUser=yes
 StateDirectory=ekancelaria-monitor
 StateDirectoryMode=0700
-EnvironmentFile=-/etc/danaco/monitor-ekancelaria/monitor.env
+EnvironmentFile=-/etc/danaco/secrets/monitor-ekancelaria/monitor.env
 Environment=MONITOR_STAN=/var/lib/ekancelaria-monitor
 # Klucz tunelu SSH, zaufane klucze hosta i hasło poczty czyta tylko root; usługa dostaje je jako poświadczenia.
-LoadCredential=ssh-klucz:/etc/danaco/monitor-ekancelaria/id_ed25519
-LoadCredential=znane-hosty:/etc/danaco/monitor-ekancelaria/znane-hosty
-LoadCredential=smtp-haslo:/etc/danaco/monitor-ekancelaria/smtp-haslo
+LoadCredential=ssh-klucz:/etc/danaco/secrets/serwery/nexus-monitor-ekancelaria
+LoadCredential=znane-hosty:/etc/danaco/secrets/monitor-ekancelaria/znane-hosty
+LoadCredential=smtp-haslo:/etc/danaco/secrets/monitor-ekancelaria/smtp-haslo
 ExecStart=/usr/bin/python3 /usr/local/sbin/ekancelaria-monitor-zewnetrzny.py
 TimeoutStartSec=180
 Nice=10

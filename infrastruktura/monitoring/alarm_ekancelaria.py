@@ -531,7 +531,7 @@ def kontrola_poczty(sprawy, teraz_ms=None):
 
 # --- tryb szybki: alarmy krytyczne przez danaco-diagnostic -------------------------------------------------------
 
-PLIK_DIAGNOSTYKI = "/danaco-server/danaco-diagnostic/data/kontrole/e-kancelaria.json"
+PLIK_DIAGNOSTYKI = "/danaco-server/danaco-services/danaco-diagnostic/data/kontrole/e-kancelaria.json"
 # Źródło musi być równe nazwie pliku bez .json (tak sprawdza danaco-diagnostic).
 ZRODLO_DIAGNOSTYKI, NAZWA_APLIKACJI = "e-kancelaria", "e-kancelaria.app"
 STAN_SZYBKI = "szybka.json"

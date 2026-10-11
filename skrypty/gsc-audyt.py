@@ -28,9 +28,9 @@ DODATKOWE = ["/zgloszenie", "/konsultacja", "/wkrotce", "/mapa-strony", "/instyt
 def crux(origin):
     """Dane terenowe CrUX dla źródła (jeśli klucz API Google jest włączony dla CrUX); inaczej kod błędu."""
     try:
-        sciezka = "~/.sekrety/google-api.key"
-        klucz = (open(os.path.expanduser(sciezka)).read() if Path(sciezka).expanduser().exists() else subprocess.check_output(
-            ["ssh", "-o", "BatchMode=yes", "danaco-nexus", f"cat {sciezka}"]).decode()).strip()
+        # Klucz API w jednym magazynie sekretów na nexusie (/etc/danaco/secrets), odczyt przez SSH.
+        sciezka = "/etc/danaco/secrets/api/google-api.key"
+        klucz = subprocess.check_output(["ssh", "-o", "BatchMode=yes", "danaco-nexus", f"cat {sciezka}"]).decode().strip()
     except Exception as e:  # noqa: BLE001
         return {"blad": "brak klucza: " + str(e)[:80]}
     import urllib.request, urllib.error

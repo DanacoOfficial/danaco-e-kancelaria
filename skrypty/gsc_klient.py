@@ -20,9 +20,8 @@ from datetime import date
 
 WITRYNA = "sc-domain:e-kancelaria.app"
 BAZA = "https://e-kancelaria.app"
-# Klucz w ~/.sekrety konta admin na nexusie (układ /danaco-nexus od 08.10.2026); stara ścieżka jako zapas.
-KLUCZ = "~/.sekrety/danaco-nexus-b3032ef55523.json"
-KLUCZ_STARY = "/danaco-nexus/danaco-user/admin/.sekrety/danaco-nexus-b3032ef55523.json"
+# Klucz konta usługi w jednym magazynie sekretów na nexusie (/etc/danaco/secrets), odczyt przez SSH.
+KLUCZ = "/etc/danaco/secrets/api/google-search-console.json"
 API_WM = "https://www.googleapis.com/webmasters/v3"
 
 # Frazy marki (zapytania zawierające): pozycja strony głównej dla własnej nazwy to miernik SEO-N1.
@@ -60,9 +59,6 @@ def _podpis_rs256(dane, klucz_pem):
 
 
 def klucz_konta():
-    for sciezka in (os.path.expanduser(KLUCZ), KLUCZ_STARY):
-        if os.path.exists(sciezka):
-            return json.load(open(sciezka))
     return json.loads(subprocess.check_output(["ssh", "-o", "BatchMode=yes", "danaco-nexus", f"cat {KLUCZ}"]))
 
 

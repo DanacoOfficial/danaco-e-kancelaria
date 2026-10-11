@@ -38,7 +38,8 @@ def cele_domyslne(dni_tresc: int = DNI_TRESC, dni_dzienniki: int = DNI_DZIENNIKI
     def sc(p):
         return os.path.join(fs, p.lstrip("/"))
 
-    silnik = sc("/var/lib/ekancelaria-silnik")
+    silnik = sc("/danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/silnik")
+    przedsionek = sc("/danaco-server/danaco-projects/e-kancelaria-app/environments/staging/data/silnik")
     cele = [
         Cel("wyniki_silnika", f"{silnik}/wyniki", "pliki", dni_tresc),
         Cel("przebiegi_silnika", f"{silnik}/przebiegi", "pliki", dni_tresc),
@@ -46,17 +47,17 @@ def cele_domyslne(dni_tresc: int = DNI_TRESC, dni_dzienniki: int = DNI_DZIENNIKI
         # Akta są sprzątane w finally po biegu; retencja domyka przerwane procesy/restarty.
         Cel("akta_crs", f"{silnik}/crs/akta", "katalogi", dni_tresc),
         # Przedsionek Danaco Core LexAI Pro: te same rodzaje danych biegów w osobnym katalogu.
-        Cel("wyniki_przedsionka", f"{silnik}/przedsionek/wyniki", "pliki", dni_tresc),
-        Cel("przebiegi_przedsionka", f"{silnik}/przedsionek/przebiegi", "pliki", dni_tresc),
-        Cel("sprawy_crs_przedsionka", f"{silnik}/przedsionek/crs/sprawy", "katalogi", dni_tresc),
-        Cel("akta_crs_przedsionka", f"{silnik}/przedsionek/crs/akta", "katalogi", dni_tresc),
+        Cel("wyniki_przedsionka", f"{przedsionek}/wyniki", "pliki", dni_tresc),
+        Cel("przebiegi_przedsionka", f"{przedsionek}/przebiegi", "pliki", dni_tresc),
+        Cel("sprawy_crs_przedsionka", f"{przedsionek}/crs/sprawy", "katalogi", dni_tresc),
+        Cel("akta_crs_przedsionka", f"{przedsionek}/crs/akta", "katalogi", dni_tresc),
         # Pamięć PDF witryny: <katalog>/<id sprawy>/<rodzaj>-<klucz>.pdf i znaczniki .usuniete/ (lib/dokumenty-pdf.ts).
-        Cel("dokumenty_pdf", sc("/var/lib/ekancelaria/dokumenty-pdf"), "drzewo", dni_tresc),
+        Cel("dokumenty_pdf", sc("/danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/witryna/dokumenty-pdf"), "drzewo", dni_tresc),
         # Trwały stan mostu analiz (MOST_KATALOG_STANU): zlecenia i wyniki z danymi klienta; wpis starszy
         # niż okres treści nie zostanie już doręczony (most ponawia doręczenie najwyżej 48 h).
-        Cel("most_przyjete", sc("/var/lib/ekancelaria-most/przyjete"), "pliki", dni_tresc),
-        Cel("most_dostawy", sc("/var/lib/ekancelaria-most/dostawy"), "pliki", dni_tresc),
-        Cel("most_odrzucone", sc("/var/lib/ekancelaria-most/odrzucone"), "pliki", dni_tresc),
+        Cel("most_przyjete", sc("/danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/most/przyjete"), "pliki", dni_tresc),
+        Cel("most_dostawy", sc("/danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/most/dostawy"), "pliki", dni_tresc),
+        Cel("most_odrzucone", sc("/danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/most/odrzucone"), "pliki", dni_tresc),
         Cel("dziennik_caddy", sc("/danaco-server/danaco-services/logs/e-kancelaria-app/production/caddy"), "dzienniki",
             dni_dzienniki, "e-kancelaria.access-*.log*"),
     ]

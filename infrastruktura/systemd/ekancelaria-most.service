@@ -15,11 +15,10 @@ NoNewPrivileges=true
 PrivateTmp=true
 ProtectSystem=strict
 ProtectHome=true
-ReadWritePaths=/danaco-server/danaco-services/logs/e-kancelaria-app/production/mosty
+ReadWritePaths=/danaco-server/danaco-services/logs/e-kancelaria-app/production/mosty /danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/most
 # Trwały stan mostu (MOST_KATALOG_STANU): zlecenia przyjęte i wyniki czekające na doręczenie do Workera
-# przeżywają restart (audyt 08.10.2026, INT-07-01). Katalog /var/lib/ekancelaria-most, 0700, konto usługi.
-StateDirectory=ekancelaria-most
-StateDirectoryMode=0700
+# przeżywają restart (audyt 08.10.2026, INT-07-01). Katalog /danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/most, 0700, konto usługi.
+Environment=MOST_KATALOG_STANU=/danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/most
 ReadOnlyPaths=/danaco-server/danaco-projects/e-kancelaria-app
 
 [Install]

@@ -27,7 +27,7 @@ ENVF=/etc/danaco/secrets/e-kancelaria-app/ekancelaria.env
 NODE=/danaco-server/danaco-services/runtimes/node/app/bin/node
 PY=/usr/bin/python3
 NEXUS=danaco-nexus
-CACHE=/var/lib/ekancelaria/next-cache
+CACHE=$KORZEN/environments/production/data/witryna/next-cache
 GRUPA=danaco-projekty
 USLUGA=e-kancelaria
 PORT_PROBY=4001
@@ -267,7 +267,7 @@ read -r -a STARE_STATIC <<< "$(find "$REL" -mindepth 3 -maxdepth 3 -type d -path
 [ "${#STARE_STATIC[@]}" -eq 0 ] || rsync -a --ignore-existing "${STARE_STATIC[@]}" "$T/.next/static/"
 rsync -a "$ZB/aplikacja/public" "$T/"
 rm -f "$T"/.env*
-# Wydanie jest tylko do odczytu; pamięć podręczna ISR żyje w /var/lib/ekancelaria.
+# Wydanie jest tylko do odczytu; pamięć podręczna ISR żyje w environments/production/data/witryna.
 rm -rf "$T/.next/cache"
 ln -s "$CACHE" "$T/.next/cache"
 [ -f "$T/server.js" ] && [ -f "$T/.next/BUILD_ID" ] && [ -d "$T/.next/static" ] || blad "niekompletne wydanie w $T" 3

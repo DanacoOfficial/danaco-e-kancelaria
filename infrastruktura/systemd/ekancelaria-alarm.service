@@ -15,4 +15,4 @@ ProtectSystem=strict
 ProtectHome=read-only
 PrivateTmp=true
 NoNewPrivileges=true
-ReadWritePaths=/var/lib/ekancelaria-alarm /var/lib/ekancelaria-silnik
+ReadWritePaths=/danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/alarm /danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/silnik

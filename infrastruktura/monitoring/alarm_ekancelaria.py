@@ -21,7 +21,7 @@ import time
 import urllib.request
 from email.message import EmailMessage
 
-STAN = "/var/lib/ekancelaria-alarm"
+STAN = "/danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/alarm"
 NADAWCA = "noreply@danaco-group.pl"
 ODBIORCA = "dnaharnowicz@danaco-group.pl"
 HASLO_NADAWCY = "/etc/danaco/secrets/danaco-mail/hotmail/noreply.haslo"
@@ -39,6 +39,7 @@ ODSTEP_BIEGU_S = 900
 ODSTEP_BIEGU_PO_BLEDZIE_S = 300
 ASYSTENT_SILNIKA = "http://127.0.0.1:8792/asystent"
 ENV_ANALIZ_CLI = "/etc/danaco/secrets/e-kancelaria-app/ekancelaria-silnik.env"
+ENV_SCIEZKI_SILNIKA = "/danaco-server/danaco-projects/e-kancelaria-app/environments/production/config/sciezki-silnik.env"  # ścieżki danych (bez sekretów); wartości z tego pliku wygrywają
 # Wiersz polecenia kontroli kont (program, model, ustawienia, zmienne) pochodzi z miejsca Code CLI w danaco-config.
 CODE_CLI = "/usr/local/sbin/danaco-code-cli"
 MIEJSCE_KONTROLI_KONT = "e-kancelaria/kontrola-kont"
@@ -254,10 +255,15 @@ def kontrola_dziennika(sprawy):
 
 
 def profile_kont_cli():
-    for wiersz in open(ENV_ANALIZ_CLI, encoding="utf-8"):
-        if wiersz.startswith("SILNIK_PROFILE="):
-            return [p.strip() for p in wiersz.split("=", 1)[1].split(",") if p.strip()]
-    return []
+    profile = []
+    for plik in (ENV_ANALIZ_CLI, ENV_SCIEZKI_SILNIKA):
+        try:
+            for wiersz in open(plik, encoding="utf-8"):
+                if wiersz.startswith("SILNIK_PROFILE="):
+                    profile = [p.strip() for p in wiersz.split("=", 1)[1].split(",") if p.strip()]
+        except OSError:
+            pass
+    return profile
 
 
 def polecenie_kontroli_kont():
@@ -309,7 +315,7 @@ def kontrola_kont_cli(sprawy):
                      *[f"{k}={v}" for k, v in srodowisko.items()],
                      "sh", "-c", 'CLAUDE_CODE_OAUTH_TOKEN="$(cat "$1")"; export CLAUDE_CODE_OAUTH_TOKEN; shift; exec "$@"',
                      "sh", token, program, "-p", PYTANIE_KONTROLNE, *argumenty],
-                    capture_output=True, text=True, timeout=limit_s, cwd="/var/lib/ekancelaria-silnik")
+                    capture_output=True, text=True, timeout=limit_s, cwd="/danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/silnik")
                 if proces.returncode != 0:
                     zle.append(f"{os.path.basename(profil)}: {(proces.stdout + proces.stderr).strip()[:160]}")
             except subprocess.TimeoutExpired:

@@ -47,7 +47,7 @@ SEKRET = os.environ.get("SILNIK_SEKRET", "")
 # trzymac na poziomie liczby profili, inaczej czesc kont stoi bezczynnie.
 PROFILE = [s.strip() for s in os.environ.get(
     "SILNIK_PROFILE",
-    "/var/lib/ekancelaria-silnik/profil-core,/var/lib/ekancelaria-silnik/profil-group"
+    "/danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/silnik/profil-core,/danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/silnik/profil-group"
 ).split(",") if s.strip()]
 # Rezerwa: konta wspoldzielone z innymi aplikacjami (np. Danaco Console).
 # Bierzemy je dopiero, gdy wszystkie konta z SILNIK_PROFILE sa na karencji.
@@ -362,7 +362,7 @@ LEXARENA_WPIS = 600
 
 # Wysylka formularzy z witryny. Witryna sama nie ma czym wyslac poczty, wiec
 # zgloszenie idzie tym samym mostem co analiza, a nadaje je zaplecze (silnik).
-POCZTA_MSMTPRC = os.environ.get("SILNIK_MSMTPRC", "/var/lib/ekancelaria-silnik/.msmtprc")
+POCZTA_MSMTPRC = os.environ.get("SILNIK_MSMTPRC", "/danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/silnik/.msmtprc")
 POCZTA_ODBIORCA = os.environ.get("SILNIK_POCZTA_ODBIORCA", "dnaharnowicz@danaco-group.pl")
 POCZTA_NADAWCA = os.environ.get("SILNIK_POCZTA_NADAWCA", "dnaharnowicz@danaco-group.pl")
 POCZTA_SMTP_HOST = os.environ.get("SILNIK_SMTP_HOST", "127.0.0.1")
@@ -528,7 +528,7 @@ MIN_BIEGU_S = int(os.environ.get("SILNIK_MIN_BIEGU", "60"))
 def sciezka_zuzycia(etap: str, srodowisko) -> str:
     """Dziennik zużycia instancji. Przedsionek dziedziczy plik bazowy produkcji (EnvironmentFile), więc ścieżka
     spoza jego SILNIK_KATALOG_DANYCH wraca do własnego katalogu: wspólny plik mieszał biegi i przepisywał cudze wiersze."""
-    dane = srodowisko.get("SILNIK_KATALOG_DANYCH", "/var/lib/ekancelaria-silnik").rstrip("/") or "/"
+    dane = srodowisko.get("SILNIK_KATALOG_DANYCH", "/danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/silnik").rstrip("/") or "/"
     domyslna = os.path.join(dane, "zuzycie-kont.jsonl")
     sciezka = srodowisko.get("SILNIK_ZUZYCIE", domyslna)
     if etap == "przedsionek" and sciezka and os.path.dirname(os.path.abspath(sciezka)) != os.path.abspath(dane):
@@ -541,7 +541,7 @@ ZUZYCIE_PLIK = sciezka_zuzycia(przedsionek.ETAP, os.environ)
 zuzycie = konta.ZuzycieKont(ZUZYCIE_PLIK)
 # Dzienniki zużycia innych instancji na tych samych kontach (przedsionek czyta produkcję): przy starcie
 # przejmujemy ich trwające karencje, żeby nie odbijać się od konta, które już wiadomo, że jest na limicie.
-_DANE_SILNIKA = os.environ.get("SILNIK_KATALOG_DANYCH", "/var/lib/ekancelaria-silnik").rstrip("/")
+_DANE_SILNIKA = os.environ.get("SILNIK_KATALOG_DANYCH", "/danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/silnik").rstrip("/")
 _ZUZYCIE_SASIADA = (os.path.join(os.path.dirname(_DANE_SILNIKA), "zuzycie-kont.jsonl") if przedsionek.ETAP == "przedsionek"
                     else os.path.join(_DANE_SILNIKA, "przedsionek", "zuzycie-kont.jsonl"))
 ZUZYCIE_INNE = [s.strip() for s in os.environ.get("SILNIK_ZUZYCIE_INNE", _ZUZYCIE_SASIADA).split(",")
@@ -589,7 +589,7 @@ _sprawy_w_toku: dict = {}
 
 # Akta klienta: most dolacza tresc dokumentow (base64), silnik zapisuje je na czas
 # biegu, wyciaga tekst i podaje modelowi sciezki. Po biegu katalog jest usuwany.
-KATALOG_AKT = os.environ.get("SILNIK_AKTA", "/var/lib/ekancelaria-silnik/crs/akta")
+KATALOG_AKT = os.environ.get("SILNIK_AKTA", "/danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/silnik/crs/akta")
 AKTA_MAX_ZNAKOW = int(os.environ.get("SILNIK_AKTA_ZNAKI", "200000"))
 AKTA_OCR_STRONY = int(os.environ.get("SILNIK_AKTA_OCR_STRONY", "30"))
 AKTA_LIMIT_S = int(os.environ.get("SILNIK_AKTA_CZAS", "180"))
@@ -858,7 +858,7 @@ def zbuduj_polecenie(dane: dict, tryb: str = "", z=None, sekcja_zakresu=None) ->
 # Tryb wtyczki Danaco Core CRS 0.6.6: "pelny" = pipeline modułów silnika LexAI Pro
 # ze skryptami i audytem, "metodyka" = sama metodyka skilla bez skryptów (szybciej).
 TRYB_WTYCZKI = os.environ.get("SILNIK_TRYB_WTYCZKI", "pelny")
-KATALOG_SPRAW_CRS = os.environ.get("SILNIK_SPRAWY_CRS", "/var/lib/ekancelaria-silnik/crs/sprawy")
+KATALOG_SPRAW_CRS = os.environ.get("SILNIK_SPRAWY_CRS", "/danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/silnik/crs/sprawy")
 
 
 def polecenie_wtyczki(dane: dict, tryb: str = "", z=None) -> list[str]:
@@ -951,7 +951,7 @@ def wymogi_plikow_wtyczki(z_pismem: bool, z_contra: bool) -> list[str]:
 
 
 # Interpreter skryptów wtyczki (venv z python-docx i zależnościami silnika LexAI Pro).
-PY_WTYCZKI = os.environ.get("SILNIK_PY_WTYCZKI", "/var/lib/ekancelaria-silnik/crs/venv/bin/python")
+PY_WTYCZKI = os.environ.get("SILNIK_PY_WTYCZKI", "/danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/silnik/crs/venv/bin/python")
 
 # Piaskownica procesu CLI (BEZ-1, 07.10.2026). Model widzi system plikow tylko do
 # odczytu, bez danych silnika, sekretow /etc/danaco, katalogow projektow i innych
@@ -959,7 +959,7 @@ PY_WTYCZKI = os.environ.get("SILNIK_PY_WTYCZKI", "/var/lib/ekancelaria-silnik/cr
 # Wlasna przestrzen PID odcina /proc procesu silnika (SILNIK_SEKRET w environ).
 PIASKOWNICA = os.environ.get("SILNIK_PIASKOWNICA", "bwrap")
 BWRAP = os.environ.get("SILNIK_BWRAP", "/usr/bin/bwrap")
-KATALOG_DANYCH = os.environ.get("SILNIK_KATALOG_DANYCH", "/var/lib/ekancelaria-silnik")
+KATALOG_DANYCH = os.environ.get("SILNIK_KATALOG_DANYCH", "/danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/silnik")
 UKRYTE_W_PIASKOWNICY = (
     "/var/lib", "/etc/danaco", "/run", "/tmp", "/home", "/root", "/srv", "/mnt", "/opt",
     "/danaco-server",
@@ -1285,7 +1285,7 @@ LIMIT_PELNY_S = int(os.environ.get("SILNIK_LIMIT_PELNY", str(max(LIMIT_CZASU_S -
 CISZA_S = int(os.environ.get("SILNIK_CISZA", "420"))
 CISZA_ODPOWIEDZI_S = int(os.environ.get("SILNIK_CISZA_ODPOWIEDZI", "900"))
 MIN_ZASTEPCZY_S = int(os.environ.get("SILNIK_MIN_ZASTEPCZY", "300"))
-KATALOG_PRZEBIEGOW = os.environ.get("SILNIK_PRZEBIEGI", "/var/lib/ekancelaria-silnik/przebiegi")
+KATALOG_PRZEBIEGOW = os.environ.get("SILNIK_PRZEBIEGI", "/danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/silnik/przebiegi")
 KODY_ZASTEPCZEGO = ("przekroczony_czas", "zawieszenie", "brak_json", "zla_koperta", "blad_cli", "nieprawidlowy_wynik")
 
 

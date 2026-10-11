@@ -42,7 +42,7 @@ PLIKI_MAX_B = int(os.environ.get("MOST_PLIKI_MAX", str(60 * 1024 * 1024)))
 PLIK_LIMIT_S = int(os.environ.get("MOST_PLIK_LIMIT", "60"))
 # Trwały stan mostu (INT-07-01): zlecenia przyjęte (przed odpowiedzią 202) i wyniki czekające na doręczenie
 # przeżywają restart i dłuższą niedostępność Workera. Pusta wartość = tryb bez zapisu (tylko pamięć procesu).
-KATALOG_STANU = os.environ.get("MOST_KATALOG_STANU", "/var/lib/ekancelaria-most")
+KATALOG_STANU = os.environ.get("MOST_KATALOG_STANU", "/danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/most")
 PONOWIENIE_S = int(os.environ.get("MOST_PONOWIENIE", "60"))
 DOSTAWA_MAKS_S = int(os.environ.get("MOST_DOSTAWA_MAKS", str(48 * 3600)))
 # Pamięć przygotowania dokumentów (PERF-04): najwyżej tyle zleceń z dokumentami naraz trzyma ich treść

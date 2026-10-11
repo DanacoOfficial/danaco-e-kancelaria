@@ -15,7 +15,7 @@ ETAP = os.environ.get("SILNIK_ETAP", "produkcja")
 PRZEDSIONEK_URL = os.environ.get("SILNIK_PRZEDSIONEK_URL", "http://127.0.0.1:8797")
 PLIK_PODLACZENIA = os.environ.get(
     "SILNIK_PODLACZENIE", os.path.join(
-        os.environ.get("SILNIK_KATALOG_DANYCH", "/var/lib/ekancelaria-silnik"), "podlaczenie-przedsionka.json"))
+        os.environ.get("SILNIK_KATALOG_DANYCH", "/danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/silnik"), "podlaczenie-przedsionka.json"))
 SCIEZKI_PRZEKAZYWANE = ("/analiza", "/asystent")
 
 

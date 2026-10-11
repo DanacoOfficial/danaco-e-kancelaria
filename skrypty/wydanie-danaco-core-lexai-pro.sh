@@ -25,7 +25,8 @@ SKLADNIK=danaco-core-lexai-pro
 REL=$KORZEN/releases/$SKLADNIK
 SRODOWISKA=$KORZEN/environments
 BUD=$KORZEN/build/wydania
-DANE=/var/lib/ekancelaria-silnik
+DANE=$SRODOWISKA/production/data/silnik
+DANE_PRZEDSIONKA=$SRODOWISKA/staging/data/silnik
 PODLACZENIE=$DANE/podlaczenie-przedsionka.json
 UZYTKOWNIK=ekancelaria-silnik
 GRUPA=danaco-projekty
@@ -34,7 +35,7 @@ TRYB=${1:-}
 
 declare -A PORT=([przedsionek]=8797 [production]=8792)
 declare -A JEDNOSTKA=([przedsionek]=ekancelaria-silnik-przedsionek [production]=ekancelaria-silnik)
-declare -A PRACA=([przedsionek]=$DANE/przedsionek/praca [production]=$DANE/praca)
+declare -A PRACA=([przedsionek]=$DANE_PRZEDSIONKA/praca [production]=$DANE/praca)
 
 blad() { printf 'BŁĄD: %s\n' "$1" >&2; exit "${2:-2}"; }
 katalog_etapu() { if [ "$1" = przedsionek ]; then echo staging; else echo "$1"; fi; }
@@ -141,7 +142,7 @@ przelacz() {
   [ -f "$cel/silnik/serwer.py" ] && [[ "$(dirname "$cel")" == "$REL" ]] || blad "$cel nie jest wydaniem $SKLADNIK"
   bezczynny "$srodowisko"
   mkdir -p "$SRODOWISKA/$(katalog_etapu "$srodowisko")" || return 1
-  { ln -sfn "$cel" "$(link "$srodowisko").nowy" && mv -Tf "$(link "$srodowisko").nowy" "$(link "$srodowisko")"; } || return 1
+  { ln -sfn "$(realpath --relative-to="$SRODOWISKA/$(katalog_etapu "$srodowisko")" "$cel")" "$(link "$srodowisko").nowy" && mv -Tf "$(link "$srodowisko").nowy" "$(link "$srodowisko")"; } || return 1
   sudo install -d -o "$UZYTKOWNIK" -g "$UZYTKOWNIK" -m 0750 "${PRACA[$srodowisko]}" || return 1
   sudo install -o "$UZYTKOWNIK" -g "$UZYTKOWNIK" -m 0640 "$cel/konfiguracja/praca-CLAUDE.md" "${PRACA[$srodowisko]}/CLAUDE.md" || return 1
   echo "$srodowisko -> $(basename "$cel")"
@@ -195,8 +196,8 @@ case "$TRYB" in
     mv -T "$T" "$W"
     fi
     sudo install -d -o "$UZYTKOWNIK" -g "$UZYTKOWNIK" -m 0700 \
-      "$DANE/przedsionek" "$DANE/przedsionek/wyniki" "$DANE/przedsionek/przebiegi" "$DANE/przedsionek/crs" \
-      "$DANE/przedsionek/crs/sprawy" "$DANE/przedsionek/crs/akta"
+      "$DANE_PRZEDSIONKA" "$DANE_PRZEDSIONKA/wyniki" "$DANE_PRZEDSIONKA/przebiegi" "$DANE_PRZEDSIONKA/crs" \
+      "$DANE_PRZEDSIONKA/crs/sprawy" "$DANE_PRZEDSIONKA/crs/akta"
     przelacz przedsionek "$W" || blad "przełączenie przedsionka na $(basename "$W") nieudane" 5
     echo "== Kontrola przedsionka"
     if kontrola przedsionek; then

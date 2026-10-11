@@ -30,7 +30,7 @@ $R/skrypty/wdroz-witryne.sh --wykonaj <nazwa>       # budowa, przełączenie, re
 ```
 
 - `--wykonaj` odmawia, gdy `aplikacja/` ma niezapisane zmiany; plik `WYDANIE` w wydaniu podaje commit.
-- **Zmienne środowiska.** Usługa czyta `/danaco-server/danaco-config/secrets/e-kancelaria-app/ekancelaria.env` w czasie działania. Zmienne `NEXT_PUBLIC_*`
+- **Zmienne środowiska.** Usługa czyta `/etc/danaco/secrets/e-kancelaria-app/ekancelaria.env` w czasie działania. Zmienne `NEXT_PUBLIC_*`
   są wkompilowane w budowę — skrypt przekazuje do budowy wyłącznie je, z tego samego pliku.
 - **Pamięć podręczna ISR.** Wydanie jest tylko do odczytu (`ReadOnlyPaths`), a `experimental.isrFlushToDisk=false`.
   `.next/cache` w wydaniu jest dowiązaniem do `/var/lib/ekancelaria/next-cache` (zapisywalne dla usługi).

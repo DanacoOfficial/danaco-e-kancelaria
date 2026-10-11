@@ -34,7 +34,7 @@ import urllib.parse
 import urllib.request
 
 KATALOG = os.path.dirname(os.path.abspath(__file__))
-ENV_PLIK = "/danaco-server/danaco-config/secrets/e-kancelaria-app/ekancelaria.env"
+ENV_PLIK = "/etc/danaco/secrets/e-kancelaria-app/ekancelaria.env"
 WITRYNA = "https://e-kancelaria.app"
 WORKER = "https://api.e-kancelaria.app"
 ADRES_ANALIZ = "http://127.0.0.1:8792"

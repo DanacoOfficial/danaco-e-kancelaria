@@ -99,7 +99,7 @@ zlecenie() {
 import json, sys, time, urllib.error, urllib.request
 port, sciezka, cialo = sys.argv[1], sys.argv[2], sys.argv[3]
 sekret = ""
-for w in open("/danaco-server/danaco-config/secrets/e-kancelaria-app/ekancelaria-silnik.env", encoding="utf-8"):
+for w in open("/etc/danaco/secrets/e-kancelaria-app/ekancelaria-silnik.env", encoding="utf-8"):
     if w.startswith("SILNIK_SEKRET="):
         sekret = w.split("=", 1)[1].strip().strip('"')
 z = urllib.request.Request(f"http://127.0.0.1:{port}{sciezka}", data=cialo.encode(), method="POST",

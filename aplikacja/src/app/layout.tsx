@@ -93,7 +93,8 @@ const organizationSchema = {
   "@type": "Organization",
   "@id": "https://e-kancelaria.app/#organizacja",
   name: "e-kancelaria.app",
-  alternateName: "e-kancelaria",
+  // Samo „e-kancelaria” nosiły inne podmioty (m.in. e-Kancelaria GPF S.A. w upadłości): nazwa zawsze z domeną i spółką.
+  alternateName: "e-kancelaria.app — platforma Danaco Holding Group",
   description: "e-kancelaria.app — kancelaria pomocy prawnej online: analiza sprawy, strategia i gotowe pisma procesowe.",
   legalName: "Danaco Holding Group sp. z o.o.",
   url: "https://e-kancelaria.app",
@@ -134,7 +135,6 @@ const websiteSchema = {
   "@type": "WebSite",
   "@id": "https://e-kancelaria.app/#witryna",
   name: "e-kancelaria.app",
-  alternateName: "e-kancelaria",
   url: "https://e-kancelaria.app/",
   inLanguage: "pl-PL",
   publisher: { "@id": "https://e-kancelaria.app/#organizacja" },

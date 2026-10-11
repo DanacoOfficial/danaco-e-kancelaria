@@ -261,6 +261,10 @@ T=$W.tmp
 mkdir -p "$T/.next"
 rsync -a "$ZB/aplikacja/.next/standalone/" "$T/"
 rsync -a "$ZB/aplikacja/.next/static" "$T/.next/"
+# Pliki /_next/static wydań z ostatnich 7 dni: strony z pamięci Cloudflare i Google odwołują się do starych skrótów,
+# a bez nich dostawały 404 (GSC 10.10). Nazwy zawierają skrót treści, więc --ignore-existing niczego nie nadpisuje.
+read -r -a STARE_STATIC <<< "$(find "$REL" -mindepth 3 -maxdepth 3 -type d -path "$REL/20*/.next/static" ! -path '*.tmp/*' -mtime -7 -printf '%p/ ')"
+[ "${#STARE_STATIC[@]}" -eq 0 ] || rsync -a --ignore-existing "${STARE_STATIC[@]}" "$T/.next/static/"
 rsync -a "$ZB/aplikacja/public" "$T/"
 rm -f "$T"/.env*
 # Wydanie jest tylko do odczytu; pamięć podręczna ISR żyje w /var/lib/ekancelaria.

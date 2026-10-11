@@ -104,7 +104,7 @@ const tematyBadania = [
 
 const zasady = [
   "Każda wypowiedź przed publikacją jest autoryzowana — zgodnie z prawem prasowym (art. 14a).",
-  "Dane z Legal Atlas można cytować bez zgody, z obowiązkową atrybucją „Źródło: Legal Atlas e-kancelaria.app”.",
+  "Szacunków Legal Atlas nie udostępniamy do cytowania jako statystyk do czasu publikacji danych źródłowych i metody; o dane do konkretnego materiału zapytaj nas bezpośrednio.",
   "Materiały z press kit (logo, zdjęcia) można używać w kontekście editorialnym bez pytania.",
   "W pilnych zapytaniach z deadline < 24h odpowiadamy w ciągu 4h roboczych.",
   "Nie komentujemy indywidualnych spraw klientów — nawet na anonimowej bazie.",

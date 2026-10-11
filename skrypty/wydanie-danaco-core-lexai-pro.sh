@@ -20,11 +20,11 @@
 set -euo pipefail
 
 KORZEN=/danaco-server/danaco-projects/e-kancelaria-app
-REPO=${REPO:-$KORZEN/repozytorium-aplikacja}
+REPO=${REPO:-$KORZEN/repositories/aplikacja}
 SKLADNIK=danaco-core-lexai-pro
-REL=$KORZEN/releases-$SKLADNIK
+REL=$KORZEN/releases/$SKLADNIK
 SRODOWISKA=$KORZEN/environments
-BUD=$KORZEN/budowa/wydania
+BUD=$KORZEN/build/wydania
 DANE=/var/lib/ekancelaria-silnik
 PODLACZENIE=$DANE/podlaczenie-przedsionka.json
 UZYTKOWNIK=ekancelaria-silnik
@@ -37,7 +37,8 @@ declare -A JEDNOSTKA=([przedsionek]=ekancelaria-silnik-przedsionek [production]=
 declare -A PRACA=([przedsionek]=$DANE/przedsionek/praca [production]=$DANE/praca)
 
 blad() { printf 'BŁĄD: %s\n' "$1" >&2; exit "${2:-2}"; }
-link() { echo "$SRODOWISKA/$1/$SKLADNIK"; }
+katalog_etapu() { if [ "$1" = przedsionek ]; then echo staging; else echo "$1"; fi; }
+link() { echo "$SRODOWISKA/$(katalog_etapu "$1")/$SKLADNIK"; }
 wydanie_srodowiska() { [ -L "$(link "$1")" ] && basename "$(readlink -f "$(link "$1")")" || echo brak; }
 
 stan() { curl -s --max-time 10 "http://127.0.0.1:${PORT[$1]}/stan"; }
@@ -139,7 +140,7 @@ przelacz() {
   local srodowisko=$1 cel=$2
   [ -f "$cel/silnik/serwer.py" ] && [[ "$(dirname "$cel")" == "$REL" ]] || blad "$cel nie jest wydaniem $SKLADNIK"
   bezczynny "$srodowisko"
-  mkdir -p "$SRODOWISKA/$srodowisko" || return 1
+  mkdir -p "$SRODOWISKA/$(katalog_etapu "$srodowisko")" || return 1
   { ln -sfn "$cel" "$(link "$srodowisko").nowy" && mv -Tf "$(link "$srodowisko").nowy" "$(link "$srodowisko")"; } || return 1
   sudo install -d -o "$UZYTKOWNIK" -g "$UZYTKOWNIK" -m 0750 "${PRACA[$srodowisko]}" || return 1
   sudo install -o "$UZYTKOWNIK" -g "$UZYTKOWNIK" -m 0640 "$cel/konfiguracja/praca-CLAUDE.md" "${PRACA[$srodowisko]}/CLAUDE.md" || return 1

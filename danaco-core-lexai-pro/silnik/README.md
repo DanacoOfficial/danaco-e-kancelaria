@@ -16,7 +16,7 @@ Most `ekancelaria-most` (3100, `/silnik/analiza`, `/silnik/zlec`, `/poczta`), ap
 | `agenci/<agent>/` | zestawy agentów (od 08.10.2026 zamiast `silnik/prompt-*.md`): prompt systemowy, dopiski, ustawienia CLI; opis: `agenci/README.md` |
 | `silnik/proba_kontekstu.py` | próba kontekstu każdego agenta na atrapie API: co faktycznie trafia do modelu, wykrywanie obcych treści |
 | `silnik/test_izolacja_agentow.py` | testy izolacji agentów (zestawy, piaskownica, polecenia CLI; próba kontekstu przy `PROBA_KONTEKSTU=1`) |
-| `wtyczka/danaco-core-crs-066/` | wtyczka Danaco Core CRS 0.6.6 (aktywna); wariant 2.0.0 usunięty z repozytorium 08.10.2026, zachowany w katalogu cofnięcia `punkty-przywracania-danaco-core-lexai-pro/` |
+| `wtyczka/danaco-core-crs-066/` | wtyczka Danaco Core CRS 0.6.6 (aktywna); wariant 2.0.0 usunięty z repozytorium 08.10.2026, zachowany w katalogu cofnięcia `releases/danaco-core-lexai-pro/rollback/` |
 | `wtyczka/.../.claude-plugin/plugin.json` | manifest wtyczki (musi być w repozytorium; wyjątek w `.gitignore`) |
 
 ## Izolacja agentów (od 08.10.2026)

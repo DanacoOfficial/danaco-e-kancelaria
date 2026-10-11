@@ -13,7 +13,7 @@
 set -euo pipefail
 
 KORZEN=/danaco-server/danaco-projects/e-kancelaria-app
-REPO=${REPO:-$KORZEN/repozytorium-aplikacja}
+REPO=${REPO:-$KORZEN/repositories/aplikacja}
 NEXUS=danaco-nexus
 TRYB=${1:-}
 CF='set -a; . /etc/danaco/secrets/api/cloudflare.env; set +a; export CLOUDFLARE_API_TOKEN=$DANACO_CF_API_TOKEN CLOUDFLARE_ACCOUNT_ID=$DANACO_CF_ID_KONTA'

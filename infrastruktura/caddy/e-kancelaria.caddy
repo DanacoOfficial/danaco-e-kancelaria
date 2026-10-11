@@ -56,16 +56,16 @@ e-kancelaria.app {
 		respond 404
 	}
 	handle /apple-icon {
-		root * /danaco-server/danaco-projects/e-kancelaria-app/repozytorium-aplikacja/infrastruktura/statyczne
+		root * /danaco-server/danaco-projects/e-kancelaria-app/repositories/aplikacja/infrastruktura/statyczne
 		rewrite * /apple-icon.png
 		file_server
 	}
 	handle /hero-bg.jpg {
-		root * /danaco-server/danaco-projects/e-kancelaria-app/repozytorium-aplikacja/infrastruktura/statyczne
+		root * /danaco-server/danaco-projects/e-kancelaria-app/repositories/aplikacja/infrastruktura/statyczne
 		file_server
 	}
 	handle /subpage-bg.jpg {
-		root * /danaco-server/danaco-projects/e-kancelaria-app/repozytorium-aplikacja/infrastruktura/statyczne
+		root * /danaco-server/danaco-projects/e-kancelaria-app/repositories/aplikacja/infrastruktura/statyczne
 		file_server
 	}
 	redir /sitemap.xml https://e-kancelaria.app/sitemap-index.xml permanent

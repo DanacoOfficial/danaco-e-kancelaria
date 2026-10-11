@@ -11,7 +11,7 @@
 #   wdroz-witryne.sh --wycofaj                powrót do wydania zapisanego w releases/.poprzednie
 #   wdroz-witryne.sh --lista                  wydania: commit, bramki, data
 #
-# Źródło: HEAD repozytorium REPO (domyślnie repozytorium-aplikacja; można wskazać kopię roboczą git worktree).
+# Źródło: HEAD repozytorium REPO (domyślnie repositories/aplikacja; można wskazać kopię roboczą git worktree).
 # Drzewo musi być czyste; do budowy idzie `git archive HEAD`, nigdy pliki z dysku.
 # Zależności: npm ci na danaco-nexus (tu nie instalujemy narzędzi), pamięć podręczna wg skrótu package-lock.json.
 # Bramki i budowa biegną NA danaco-server tym samym node co usługa (zgodność z produkcją: czcionki, ścieżki).
@@ -19,10 +19,10 @@
 set -euo pipefail
 
 KORZEN=/danaco-server/danaco-projects/e-kancelaria-app
-REPO=${REPO:-$KORZEN/repozytorium-aplikacja}
-REL=$KORZEN/releases
-BUD=$KORZEN/budowa/wydania
-ZAL=$KORZEN/budowa/zaleznosci
+REPO=${REPO:-$KORZEN/repositories/aplikacja}
+REL=$KORZEN/releases/e-kancelaria
+BUD=$KORZEN/build/wydania
+ZAL=$KORZEN/build/zaleznosci
 ENVF=/etc/danaco/secrets/e-kancelaria-app/ekancelaria.env
 NODE=/danaco-server/danaco-services/runtimes/node/app/bin/node
 PY=/usr/bin/python3
@@ -175,8 +175,8 @@ EOF
   exit 0
 fi
 
-exec 9>"$KORZEN/budowa/.wydanie.lock"
-flock -n 9 || blad "trwa inne wydanie (budowa/.wydanie.lock)"
+exec 9>"$KORZEN/build/.wydanie.lock"
+flock -n 9 || blad "trwa inne wydanie (build/.wydanie.lock)"
 mkdir -p "$BUD" "$ZAL"
 exec > >(tee -a "$DZIENNIK") 2>&1
 echo "   dziennik: $DZIENNIK"

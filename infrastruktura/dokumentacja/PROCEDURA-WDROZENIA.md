@@ -14,15 +14,15 @@ mark: Danaco Core CRS
 
 ## 1. Witryna (Next.js standalone)
 
-Źródła: `/danaco-server/danaco-projects/e-kancelaria-app/repozytorium-aplikacja/aplikacja`. Wydania:
-`/danaco-server/danaco-projects/e-kancelaria-app/releases/<data>-<nazwa>`, działające wskazuje dowiązanie `releases/current`
+Źródła: `/danaco-server/danaco-projects/e-kancelaria-app/repositories/aplikacja/aplikacja`. Wydania:
+`/danaco-server/danaco-projects/e-kancelaria-app/releases/e-kancelaria/<data>-<nazwa>`, działające wskazuje dowiązanie `releases/e-kancelaria/current`
 (usługa `e-kancelaria`, 127.0.0.1:3000). Nigdy nie edytować plików w katalogach wydań.
 
 Na danaco-server nie ma `node_modules` — budowa (npm ci, tsc, vitest, next build) idzie na **danaco-nexus**.
 Skrypt robi to sam przez SSH:
 
 ```bash
-R=/danaco-server/danaco-projects/e-kancelaria-app/repozytorium-aplikacja
+R=/danaco-server/danaco-projects/e-kancelaria-app/repositories/aplikacja
 $R/skrypty/wdroz-witryne.sh                         # podgląd kroków, niczego nie zmienia
 $R/skrypty/wdroz-witryne.sh --proba <nazwa>         # wydanie w releases/ + instancja próbna 127.0.0.1:4001
 $R/skrypty/wdroz-witryne.sh --przelacz <katalog>    # przełączenie current na gotowe wydanie (także wycofanie)
@@ -73,14 +73,14 @@ tylko połączenia z zakresów Cloudflare, sieci prywatnych i własnych adresów
 wyłączeniu proxy Cloudflare dla apex blok trzeba usunąć, przy zmianie zakresów
 (`https://api.cloudflare.com/client/v4/ips`) zaktualizować go razem z `trusted_proxies` w `/etc/caddy/Caddyfile`.
 
-**Prawa do kodu (BEZ-5).** Wydania w `releases/` i `repozytorium-aplikacja` nie mają zapisu dla
+**Prawa do kodu (BEZ-5).** Wydania w `releases/` i `repositories/aplikacja` nie mają zapisu dla
 grupy `danaco-projekty` ani wpisów ACL innych kont; domyślny ACL katalogów (`g::r-x`) sprawia, że nowe pliki też nie
 dostają zapisu grupy, nawet po `chmod g+w`. Skrypty wydań ustawiają `g=rX`. Przywrócenie dawnych praw:
 `setfacl --restore=audyt-2026-10-07/infra-dodatek-20261007/acl-bez5-przed.txt` (plus `chmod -R g+w`).
 
 ## 3. Worker (api.e-kancelaria.app)
 
-Źródła: `repozytorium-aplikacja/worker`. Tryb analiz: `SILNIK_TRYB = "wylacznie"` (tylko Claude Code CLI; API Anthropic
+Źródła: `repositories/aplikacja/worker`. Tryb analiz: `SILNIK_TRYB = "wylacznie"` (tylko Claude Code CLI; API Anthropic
 nieaktywne). Wdrożenie wymaga tokenu Cloudflare z uprawnieniem Workers (na danaco-server go nie ma; dostępny token
 `DANACO_CF_API_TOKEN` obejmuje DNS strefy). Budowa i wdrożenie na danaco-nexus:
 

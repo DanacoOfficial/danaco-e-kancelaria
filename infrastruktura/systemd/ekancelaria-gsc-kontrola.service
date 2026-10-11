@@ -8,10 +8,10 @@ Type=oneshot
 # Klucz ssh do danaco-nexus (tam leży klucz konta usługi Search Console) ma konto admin; tylko odczyt Search Console.
 User=admin
 Group=admin
-WorkingDirectory=/danaco-server/danaco-projects/e-kancelaria-app/repozytorium-aplikacja/skrypty
-ExecStart=/usr/bin/python3 /danaco-server/danaco-projects/e-kancelaria-app/repozytorium-aplikacja/skrypty/gsc-kontrola-cykliczna.py
+WorkingDirectory=/danaco-server/danaco-projects/e-kancelaria-app/repositories/aplikacja/skrypty
+ExecStart=/usr/bin/python3 /danaco-server/danaco-projects/e-kancelaria-app/repositories/aplikacja/skrypty/gsc-kontrola-cykliczna.py
 # Po kontroli: zgłoszenie do Indexing API (do 200 adresów dziennie; niezaindeksowane najpierw). Polecenie właściciela 10.10.2026.
-ExecStartPost=/usr/bin/python3 /danaco-server/danaco-projects/e-kancelaria-app/repozytorium-aplikacja/skrypty/zglos-indeksacje.py --wszystkie --wyjscie /danaco-server/danaco-services/logs/e-kancelaria-app/production/gsc
+ExecStartPost=/usr/bin/python3 /danaco-server/danaco-projects/e-kancelaria-app/repositories/aplikacja/skrypty/zglos-indeksacje.py --wszystkie --wyjscie /danaco-server/danaco-services/logs/e-kancelaria-app/production/gsc
 TimeoutStartSec=1800
 Nice=10
 IOSchedulingClass=idle

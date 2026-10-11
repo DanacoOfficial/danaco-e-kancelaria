@@ -83,7 +83,7 @@ sudo sh -c 'umask 077; python3 -c "import json,sys; print(json.load(open(sys.arg
 **Krok 5. Pliki (danaco-nexus).** Pliki leżą w repozytorium na danaco-server, w katalogu `R`.
 
 ```bash
-R=/danaco-server/danaco-projects/e-kancelaria-app/repozytorium-aplikacja/infrastruktura/monitoring-zewnetrzny
+R=/danaco-server/danaco-projects/e-kancelaria-app/repositories/aplikacja/infrastruktura/monitoring-zewnetrzny
 T=$(mktemp -d) && scp -r "danaco-server:$R/." "$T/" && cd "$T"
 sudo install -m 0755 -o root -g root monitor_zewnetrzny.py /usr/local/sbin/ekancelaria-monitor-zewnetrzny.py
 sudo install -m 0644 -o root -g root ekancelaria-monitor-zewnetrzny.service ekancelaria-monitor-zewnetrzny.timer /etc/systemd/system/

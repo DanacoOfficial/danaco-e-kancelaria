@@ -28,20 +28,20 @@
 set -euo pipefail
 
 KORZEN=/danaco-server/danaco-projects/e-kancelaria-app
-PP=${PUNKTY_KATALOG:-$KORZEN/punkty-przywracania}
+PP=${PUNKTY_KATALOG:-$KORZEN/releases/e-kancelaria/rollback}
 PUNKTY=$PP/punkty
-REL_APL=${PUNKTY_RELEASES:-$KORZEN/releases}
-REL_SIL=${PUNKTY_RELEASES_SILNIKA:-$KORZEN/releases-danaco-core-lexai-pro}
+REL_APL=${PUNKTY_RELEASES:-$KORZEN/releases/e-kancelaria}
+REL_SIL=${PUNKTY_RELEASES_SILNIKA:-$KORZEN/releases/danaco-core-lexai-pro}
 SRODOWISKA=$KORZEN/environments
 SKRYPTY=$(dirname "$(readlink -f "$0")")
-REPO=${REPO:-$KORZEN/repozytorium-aplikacja}
+REPO=${REPO:-$KORZEN/repositories/aplikacja}
 GRUPA=danaco-projekty
 MINIMUM=90
 MAKS_LINK_DEST=19
 SKLAD=pelny
 if [ "${1:-}" = --silnik ]; then
   SKLAD=silnik
-  PP=${PUNKTY_KATALOG_SILNIKA:-$KORZEN/punkty-przywracania-danaco-core-lexai-pro}
+  PP=${PUNKTY_KATALOG_SILNIKA:-$KORZEN/releases/danaco-core-lexai-pro/rollback}
   PUNKTY=$PP/punkty
   shift
 fi
@@ -117,7 +117,7 @@ utworz() {
   apl=$(readlink -f "${apl:-$REL_APL/current}")
   [ -f "$apl/server.js" ] && [ -f "$apl/WYDANIE" ] || blad "$apl nie jest wydaniem aplikacji"
   [ "$sp" = brak ] || { sp=$(readlink -f "${sp:-$SRODOWISKA/production/danaco-core-lexai-pro}"); [ -f "$sp/silnik/serwer.py" ] || blad "$sp nie jest wydaniem silnika"; }
-  [ "$sprz" = brak ] || { sprz=$(readlink -f "${sprz:-$SRODOWISKA/przedsionek/danaco-core-lexai-pro}"); [ -f "$sprz/silnik/serwer.py" ] || blad "$sprz nie jest wydaniem silnika"; }
+  [ "$sprz" = brak ] || { sprz=$(readlink -f "${sprz:-$SRODOWISKA/staging/danaco-core-lexai-pro}"); [ -f "$sprz/silnik/serwer.py" ] || blad "$sprz nie jest wydaniem silnika"; }
 
   blokada
   # Wersja Workera bez podania: z aktualizowanego punktu o tym id, a gdy go nie ma — z najnowszego punktu.

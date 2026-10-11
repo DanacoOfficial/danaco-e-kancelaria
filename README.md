@@ -1,4 +1,4 @@
-# repozytorium-aplikacja (e-kancelaria.app)
+# repositories/aplikacja (e-kancelaria.app)
 
 ## Cel
 Jedno repozytorium projektu e-kancelaria.app (GitHub `DanacoGroup/danaco-e-kancelaria`, gałąź `main`): witryna, Worker
@@ -19,4 +19,4 @@ Właściciel, konta admin i agent (praca nad kodem), skrypty wydań w `skrypty/`
 | `skrypty/` | wydania witryny, Workera i silnika, punkty przywracania, instalacja infrastruktury, kontrole SEO | admin | tak |
 
 ## Sprzątanie
-Bez plików roboczych w repozytorium; budowy i kopie robocze żyją w `../budowa/`. Zbędne pliki usuwa się commitem.
+Bez plików roboczych w repozytorium; budowy i kopie robocze żyją w `../../build/`. Zbędne pliki usuwa się commitem.

@@ -20,11 +20,11 @@ PY=/usr/bin/python3
 STAN=http://127.0.0.1:8792/stan
 
 case "$USLUGA" in
-  most)   REPO=${REPO:-$KORZEN/repozytorium-aplikacja}; SCIEZKI="infrastruktura/most"; TESTY=infrastruktura/most
+  most)   REPO=${REPO:-$KORZEN/repositories/aplikacja}; SCIEZKI="infrastruktura/most"; TESTY=infrastruktura/most
           JEDNOSTKA=ekancelaria-most; PLIK=infrastruktura/most/most.py ;;
   *) sed -n '2,13p' "$0"; exit 2 ;;
 esac
-REL=$KORZEN/releases-uslugi/$USLUGA
+REL=$KORZEN/releases/$USLUGA
 
 blad() { printf 'BŁĄD: %s\n' "$1" >&2; exit "${2:-2}"; }
 
@@ -37,7 +37,7 @@ bezczynny() {
 }
 
 nakladka_zainstalowana() {
-  systemctl show -p ExecStart --value "$JEDNOSTKA" | grep -q "releases-uslugi/$USLUGA/current/"
+  systemctl show -p ExecStart --value "$JEDNOSTKA" | grep -q "releases/$USLUGA/current/"
 }
 
 przelacz() {
@@ -50,7 +50,7 @@ przelacz() {
   echo "current -> $(readlink "$REL/current")"
   if ! nakladka_zainstalowana; then
     echo "UWAGA: $JEDNOSTKA działa jeszcze z repozytorium; jednorazowo:"
-    echo "  sudo install -D -m 0644 $KORZEN/repozytorium-aplikacja/infrastruktura/systemd/wydania-uslug/$JEDNOSTKA.30-wydanie.conf \\"
+    echo "  sudo install -D -m 0644 $KORZEN/repositories/aplikacja/infrastruktura/systemd/wydania-uslug/$JEDNOSTKA.30-wydanie.conf \\"
     echo "       /etc/systemd/system/$JEDNOSTKA.service.d/30-wydanie.conf && sudo systemctl daemon-reload"
     echo "  potem: $0 $USLUGA --przelacz $cel"
     return 0
@@ -84,7 +84,7 @@ if [ -z "$TRYB" ]; then
 fi
 [ -e "$W" ] && blad "$W już istnieje"
 
-T=$(mktemp -d "$KORZEN/budowa/wydania/$USLUGA-XXXXXX")
+T=$(mktemp -d "$KORZEN/build/wydania/$USLUGA-XXXXXX")
 git -C "$REPO" archive "$SHA" $SCIEZKI | tar -x -C "$T"
 echo "== Testy ($PY)"
 (cd "$T" && "$PY" -W ignore::ResourceWarning -m unittest discover -s "$TESTY" -p 'test_*.py') \

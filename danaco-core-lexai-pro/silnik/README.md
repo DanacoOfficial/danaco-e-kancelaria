@@ -31,7 +31,7 @@ Każdy agent silnika (czat, wyszukiwanie, analiza, trzy kroki LexAreny) ładuje 
 
 ## Jak analiza używa wtyczki
 1. `--plugin-dir` z `SILNIK_WTYCZKA`; brak katalogu = analiza odrzucona kodem `brak_wtyczki` (pole `wtyczka` w `/stan`).
-2. MCP z `SILNIK_MCP` (`/danaco-server/danaco-config/secrets/e-kancelaria-app/mcp-lex-ekancelaria.json`): `lex-baza-prawa` (8013, PostgreSQL LEX).
+2. MCP z `SILNIK_MCP` (`/etc/danaco/secrets/e-kancelaria-app/mcp-lex-ekancelaria.json`): `lex-baza-prawa` (8013, PostgreSQL LEX).
    Serwer `danaco-core` (`engine/bootstrap.py`) należał do wariantu wtyczki 2.0.0, usuniętego z repozytorium 08.10.2026.
 3. `SILNIK_TRYB_WTYCZKI=pelny`: polecenie każe wywołać skill wtyczki, założyć sprawę (`sprawa_init`,
    katalog `SILNIK_SPRAWY_CRS`) i delegować agentów etapowych z walidacją bram (`etap_waliduj`).

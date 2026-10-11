@@ -7,7 +7,7 @@ ograniczajacy rownoleglosc, limity czasu, token w naglowku X-Danaco-Instytucje-T
 Odpowiedz zawsze w kopercie {"ok": bool, "dane": ..., "kod": ...}.
 
 Instalacja: jednostka ekancelaria-most-instytucje.service uruchamia ten plik z repozytorium,
-konfiguracja /danaco-server/danaco-config/secrets/e-kancelaria-app/ekancelaria-most-instytucje.env (MOST_TOKEN).
+konfiguracja /etc/danaco/secrets/e-kancelaria-app/ekancelaria-most-instytucje.env (MOST_TOKEN).
 """
 
 import json

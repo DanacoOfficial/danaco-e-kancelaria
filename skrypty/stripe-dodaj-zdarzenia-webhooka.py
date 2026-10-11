@@ -8,7 +8,7 @@ Wykonuje go koordynator wdrożenia po wydaniu Workera, zanim ktokolwiek kupi abo
   python3 skrypty/stripe-dodaj-zdarzenia-webhooka.py              podgląd
   python3 skrypty/stripe-dodaj-zdarzenia-webhooka.py --wykonaj    zmiana w Stripe live
 
-Klucz Stripe z /danaco-server/danaco-config/secrets/e-kancelaria-app/ekancelaria.env (czytany przez sudo, nigdzie nie wypisywany).
+Klucz Stripe z /etc/danaco/secrets/e-kancelaria-app/ekancelaria.env (czytany przez sudo, nigdzie nie wypisywany).
 """
 import argparse
 import json
@@ -18,7 +18,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-ENV_PLIK = "/danaco-server/danaco-config/secrets/e-kancelaria-app/ekancelaria.env"
+ENV_PLIK = "/etc/danaco/secrets/e-kancelaria-app/ekancelaria.env"
 ADRES_PUNKTU = "https://e-kancelaria.app/api/stripe/webhook"
 POTRZEBNE = [
     "checkout.session.completed", "checkout.session.async_payment_succeeded", "checkout.session.async_payment_failed",

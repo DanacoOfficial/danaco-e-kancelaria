@@ -32,7 +32,7 @@ z plikami `WYDANIE` (wersja, commit, data) i `KONTROLA` (wyniki kontroli przedsi
 Katalog cofnięcia: `/danaco-server/danaco-projects/e-kancelaria-app/punkty-przywracania-danaco-core-lexai-pro/` — `--produkcja` odkłada tam
 zastępowane wydanie produkcji, `--wycofaj` wydanie wycofane (kopia bazowa i przyrosty na twardych dowiązaniach, co najmniej
 90 punktów; `skrypty/punkty-przywracania.sh --silnik lista`). Tam też jest usunięty z repozytorium wariant wtyczki 2.0.0.
-Obie instancje korzystają z tych samych kont Claude Code, MCP bazy prawa i sekretu (`/danaco-server/danaco-config/secrets/e-kancelaria-app/ekancelaria-silnik.env`);
+Obie instancje korzystają z tych samych kont Claude Code, MCP bazy prawa i sekretu (`/etc/danaco/secrets/e-kancelaria-app/ekancelaria-silnik.env`);
 przedsionek ma osobny port, katalogi wyników, przebiegów i spraw CRS oraz własne liczniki zużycia kont.
 `/stan` każdej instancji podaje `etap`, `wydanie` (wersja, commit) i katalog wtyczki.
 

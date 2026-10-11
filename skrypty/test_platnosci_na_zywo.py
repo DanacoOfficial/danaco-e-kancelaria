@@ -104,7 +104,7 @@ class Bezpieczenstwo(unittest.TestCase):
         with mock.patch.object(T.subprocess, "run", return_value=mock.Mock(returncode=1, stdout="", stderr="odmowa")):
             with mock.patch("builtins.open", side_effect=PermissionError):
                 with self.assertRaises(T.Blad) as e:
-                    T.wczytaj_env("/danaco-server/danaco-config/secrets/e-kancelaria-app/ekancelaria.env")
+                    T.wczytaj_env("/etc/danaco/secrets/e-kancelaria-app/ekancelaria.env")
         self.assertNotIn("sk_live", str(e.exception))
 
     def test_env_wczytywany_bez_wypisywania(self):

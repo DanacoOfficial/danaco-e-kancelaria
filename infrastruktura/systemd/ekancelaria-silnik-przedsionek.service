@@ -6,15 +6,15 @@ After=network.target
 Type=simple
 User=ekancelaria-silnik
 Group=danaco-projekty
-# Grupa ekancelaria-silnik daje odczyt /danaco-server/danaco-config/secrets/e-kancelaria-app/mcp-lex-ekancelaria.json (jak w produkcji).
+# Grupa ekancelaria-silnik daje odczyt /etc/danaco/secrets/e-kancelaria-app/mcp-lex-ekancelaria.json (jak w produkcji).
 SupplementaryGroups=ekancelaria-silnik
 UMask=0077
 WorkingDirectory=/danaco-server/danaco-projects/e-kancelaria-app/environments/przedsionek/danaco-core-lexai-pro/silnik
 # Konfiguracja produkcji (konta, MCP, sekret) i nakładka przedsionka (port, osobne dane, SILNIK_ETAP).
-EnvironmentFile=/danaco-server/danaco-config/secrets/e-kancelaria-app/ekancelaria-silnik.env
+EnvironmentFile=/etc/danaco/secrets/e-kancelaria-app/ekancelaria-silnik.env
 # LibreOffice pod nową ścieżką: wydanie 1.1.3 ma w kodzie domyślną ścieżkę dawnego montowania usług (przeprowadzka 07.10.2026).
 Environment=SILNIK_SOFFICE=/danaco-server/danaco-services/libreoffice/app/soffice
-EnvironmentFile=/danaco-server/danaco-config/secrets/e-kancelaria-app/ekancelaria-silnik-przedsionek.env
+EnvironmentFile=/etc/danaco/secrets/e-kancelaria-app/ekancelaria-silnik-przedsionek.env
 ExecStart=/usr/bin/python3 -u /danaco-server/danaco-projects/e-kancelaria-app/environments/przedsionek/danaco-core-lexai-pro/silnik/serwer.py
 Restart=on-failure
 RestartSec=5

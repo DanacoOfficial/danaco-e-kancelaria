@@ -235,13 +235,10 @@ export async function stanZleceniaWMoscie(caseId: string, env: Env): Promise<Sta
 
 export interface ZadanieAsystenta {
   pytanie: string;
-  tryb: "czat" | "wyszukiwanie" | "lexarena-runda" | "lexarena-ocena" | "lexarena-skrypt";
+  tryb: "czat" | "wyszukiwanie";
   historia?: Array<{ rola?: string; tresc?: string }>;
   strona?: string;
   trafienia?: Array<{ typ?: string; etykieta?: string; migawka?: string }>;
-  /** Symulator rozprawy LexArena: rodzaj sprawy i opis (brief) podany przez klienta. */
-  kategoria?: string;
-  brief?: string;
 }
 
 /**
@@ -275,6 +272,69 @@ export async function zapytajAsystentaCli(zadanie: ZadanieAsystenta, env: Env): 
     if (!odp.ok || !dane.ok || !odpowiedz) {
       return { ok: false, kod: dane.kod || `most_kod_${odp.status}`, czas_ms: dane.czas_ms };
     }
+    return { ok: true, odpowiedz, czas_ms: dane.czas_ms, model: dane.model, konto: dane.konto };
+  } catch {
+    return { ok: false, kod: "most_nieosiagalny" };
+  } finally {
+    clearTimeout(zegar);
+  }
+}
+
+export type KrokLexArena = "zrodla" | "runda" | "ocena" | "skrypt";
+
+export interface OdpowiedzLexArena {
+  ok: boolean;
+  kod?: string;
+  odpowiedz?: string;
+  /** Tylko krok „zrodla”: obiekt źródeł z LEX w kontrakcie silnika LexArena. */
+  zrodla?: Record<string, unknown>;
+  czas_ms?: number;
+  model?: string;
+  konto?: string;
+}
+
+/**
+ * Wywołanie osobnego silnika LexArena przez most (/silnik/lexarena/<krok>), podpis HMAC jak w zapytajAsystentaCli.
+ * Abort Workera: 58 s (limitMs podaje krótszy limit, np. 55 s dla /zrodla); most czeka 60 s (/zrodla 55 s).
+ */
+export async function wywolajLexArene(
+  krok: KrokLexArena,
+  cialoZadania: Record<string, unknown>,
+  env: Env,
+  limitMs = 58_000,
+): Promise<OdpowiedzLexArena> {
+  const adres = env.SILNIK_URL;
+  const sekret = env.SILNIK_SEKRET;
+  if (!adres || !sekret) return { ok: false, kod: "brak_konfiguracji" };
+
+  const cialo = JSON.stringify(cialoZadania);
+  const znacznik = Math.floor(Date.now() / 1000).toString();
+  const podpis = await podpisz(sekret, znacznik, cialo);
+
+  const przerwanie = new AbortController();
+  const zegar = setTimeout(() => przerwanie.abort(), limitMs);
+  try {
+    const odp = await fetch(`${adres}/silnik/lexarena/${krok}`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-Worker-Timestamp": znacznik,
+        "X-Worker-Signature": podpis,
+      },
+      body: cialo,
+      signal: przerwanie.signal,
+    });
+    const dane = (await odp.json().catch(() => ({}))) as {
+      ok?: boolean; kod?: string; odpowiedz?: string; zrodla?: unknown; czas_ms?: number; model?: string; konto?: string;
+    };
+    if (!odp.ok || !dane.ok) return { ok: false, kod: dane.kod || `most_kod_${odp.status}`, czas_ms: dane.czas_ms };
+    if (krok === "zrodla") {
+      const z = dane.zrodla;
+      if (!z || typeof z !== "object" || Array.isArray(z)) return { ok: false, kod: "pusta_odpowiedz", czas_ms: dane.czas_ms };
+      return { ok: true, zrodla: z as Record<string, unknown>, czas_ms: dane.czas_ms };
+    }
+    const odpowiedz = String(dane.odpowiedz ?? "").trim();
+    if (!odpowiedz) return { ok: false, kod: "pusta_odpowiedz", czas_ms: dane.czas_ms };
     return { ok: true, odpowiedz, czas_ms: dane.czas_ms, model: dane.model, konto: dane.konto };
   } catch {
     return { ok: false, kod: "most_nieosiagalny" };

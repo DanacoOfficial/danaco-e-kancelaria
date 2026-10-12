@@ -121,7 +121,7 @@ function Dostep() {
   };
 
   const rozpocznij = async () => {
-    const d = await wywolaj("/lexarena/sesje", { zamowienie: id, kategoria, brief }, "Zakładam sesję…") as { sesjaId?: string } | null;
+    const d = await wywolaj("/lexarena/sesje", { zamowienie: id, kategoria, brief }, "Zakładam sesję i wyszukuję przepisy…") as { sesjaId?: string } | null;
     if (!d?.sesjaId) return;
     const pierwsza = await wywolaj(`/lexarena/sesje/${d.sesjaId}/tura`, {}, "Sędzia w symulacji przygotowuje pierwsze pytanie (do minuty)…");
     await wczytajSesje(d.sesjaId).catch(() => undefined);

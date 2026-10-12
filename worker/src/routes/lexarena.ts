@@ -2,25 +2,28 @@ import type { Env } from "../index";
 import { wyslijPoczte } from "../lib/resend";
 import { templateLexArenaPotwierdzenie, templateLexArenaRaport } from "../lib/email-produkty";
 import { sha256Hex } from "../lib/auth";
-import { zapytajAsystentaCli } from "../lib/silnik-cli";
+import { wywolajLexArene } from "../lib/silnik-cli";
 import { EMAIL_RE, VALID_CATEGORIES } from "./cases";
 import { rownyStaly } from "./produkty";
 
 /**
  * LexArena — symulator rozprawy w trybie tekstowym dla klientów, którzy kupili pakiet.
  * Sesja: opis sprawy, rundy pytań AI-sędziego i AI-przeciwnika, raport (scoring, ryzyka, skrypt odpowiedzi).
- * Rozmowę prowadzi analiza CLI przez most; każde wywołanie mieści się w minucie.
+ * Rozmowę prowadzi osobny silnik LexArena przez most (/silnik/lexarena/<krok>); każde wywołanie mieści się w minucie.
+ * Silnik jest bezstanowy: źródłem prawdy jest D1, więc każde wywołanie niesie cały brief, pełny transkrypt i źródła z LEX.
  */
 
 const FRONTEND = "https://e-kancelaria.app";
 const KATEGORIA_KARNA = "podejrzany";
 const MIN_BRIEF = 200;
 const MAKS_BRIEF = 6000;
-const BRIEF_DO_SILNIKA = 3000;
 const MAKS_ODPOWIEDZI = 1500;
-const HISTORIA_RUND = 8;
-const ZNAKOW_W_HISTORII = 400;
-const MAKS_TRANSKRYPT_RAPORTU = 7000;
+/** Górna granica transkryptu wysyłanego do silnika (limit ciała silnika to 300 000 B, zapas na brief i źródła). */
+const MAKS_TRANSKRYPT_BAJTOW = 200_000;
+const LIMIT_ZRODLA_MS = 55_000;
+const LIMIT_KROKU_MS = 58_000;
+/** Zamiennik źródeł, gdy wyszukiwanie w LEX zawiodło: silnik nie podaje wtedy żadnej sygnatury. */
+const ZRODLA_BRAK = { brak: ["zrodla_niedostepne"] };
 
 function json(dane: unknown, status = 200): Response {
   return new Response(JSON.stringify(dane), { status, headers: { "Content-Type": "application/json" } });
@@ -62,12 +65,13 @@ interface WierszSesji {
   rundy: number;
   transkrypt: string;
   raport: string | null;
+  zrodla: string | null;
   created_at: number;
 }
 
 async function sesjaZDostepem(env: Env, id: string, token: string): Promise<{ sesja: WierszSesji; dostep: DostepSesji } | null> {
   const s = await env.DB.prepare(
-    "SELECT id, dostep_id, kategoria, brief, status, rundy, transkrypt, raport, created_at FROM lexarena_sesje WHERE id = ?",
+    "SELECT id, dostep_id, kategoria, brief, status, rundy, transkrypt, raport, zrodla, created_at FROM lexarena_sesje WHERE id = ?",
   ).bind(id).first<WierszSesji>();
   if (!s) return null;
   const d = await env.DB.prepare(
@@ -127,7 +131,34 @@ export async function handleNowaSesja(request: Request, env: Env): Promise<Respo
      SELECT ?, ?, ?, ?, 'w_toku', 0, '[]', ?, ? WHERE (SELECT COUNT(*) FROM lexarena_sesje WHERE dostep_id = ?) < ?`,
   ).bind(id, d.dostep_id, kategoria, brief.slice(0, MAKS_BRIEF), teraz, teraz, d.dostep_id, d.sesji_limit).run();
   if ((wstawiona.meta?.changes ?? 0) === 0) return json({ error: "Wykorzystano wszystkie sesje pakietu.", kod: "limit_sesji" }, 409);
+  await zapiszZrodla(env, id, kategoria, brief.slice(0, MAKS_BRIEF));
   return json({ sesjaId: id });
+}
+
+/**
+ * Jednorazowe wyszukanie przepisów i orzeczeń w LEX dla nowej sesji. Błąd (503 bazy, przekroczony czas, silnik
+ * wyłączony) nie blokuje sesji: kolumna zostaje pusta, a rundy idą bez źródeł i bez powoływania sygnatur.
+ */
+async function zapiszZrodla(env: Env, sesjaId: string, kategoria: string, brief: string): Promise<boolean> {
+  try {
+    const wynik = await wywolajLexArene("zrodla", { sesja_id: sesjaId, kategoria, brief }, env, LIMIT_ZRODLA_MS);
+    if (!wynik.ok || !wynik.zrodla) return false;
+    await env.DB.prepare("UPDATE lexarena_sesje SET zrodla = ? WHERE id = ?").bind(JSON.stringify(wynik.zrodla), sesjaId).run();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Źródła sesji do silnika; brak albo uszkodzony zapis to zamiennik bez źródeł. */
+function zrodlaDoSilnika(zapis: string | null): Record<string, unknown> {
+  if (!zapis) return ZRODLA_BRAK;
+  try {
+    const z = JSON.parse(zapis);
+    return z && typeof z === "object" && !Array.isArray(z) ? z as Record<string, unknown> : ZRODLA_BRAK;
+  } catch {
+    return ZRODLA_BRAK;
+  }
 }
 
 /** GET /lexarena/sesje/:id?token= — przebieg sesji i raport. */
@@ -157,11 +188,16 @@ export function podzielRunde(odpowiedz: string): { sedzia: string; przeciwnik: s
   return { sedzia: odpowiedz.trim(), przeciwnik: "" };
 }
 
-function historiaDoSilnika(transkrypt: WpisTranskryptu[]): Array<{ rola: string; tresc: string }> {
-  return transkrypt.slice(-HISTORIA_RUND).map((w) => ({
+/** Pełny transkrypt dla silnika: [{rola, tresc}] bez skracania (czas wpisu zostaje w D1). */
+function transkryptDoSilnika(transkrypt: WpisTranskryptu[]): Array<{ rola: string; tresc: string }> {
+  return transkrypt.map((w) => ({
     rola: w.rola === "uzytkownik" ? "uzytkownik" : w.rola === "sedzia" ? "sedzia" : "przeciwnik",
-    tresc: w.tresc.slice(0, ZNAKOW_W_HISTORII),
+    tresc: w.tresc,
   }));
+}
+
+function zaDuzyTranskrypt(transkrypt: Array<{ rola: string; tresc: string }>): boolean {
+  return new TextEncoder().encode(JSON.stringify(transkrypt)).length > MAKS_TRANSKRYPT_BAJTOW;
 }
 
 /** POST /lexarena/sesje/:id/tura — odpowiedź uczestnika (poza pierwszą rundą) i kolejna runda pytań. */
@@ -180,11 +216,14 @@ export async function handleTura(id: string, request: Request, env: Env): Promis
   const odpowiedz = String(b.odpowiedz ?? "").trim().slice(0, MAKS_ODPOWIEDZI);
   if (sesja.rundy > 0 && odpowiedz.length < 3) return json({ error: "Wpisz odpowiedź na pytanie sędziego.", kod: "brak_odpowiedzi" }, 400);
 
-  const wynik = await zapytajAsystentaCli({
-    tryb: "lexarena-runda", kategoria: sesja.kategoria, brief: sesja.brief.slice(0, BRIEF_DO_SILNIKA),
-    historia: historiaDoSilnika(transkrypt),
-    pytanie: sesja.rundy === 0 ? "Rozpocznij sesję: pierwsze pytanie sędziego i zarzut przeciwnika." : odpowiedz,
-  }, env);
+  const pelny = transkryptDoSilnika(transkrypt);
+  if (zaDuzyTranskrypt(pelny)) return json({ error: "Transkrypt sesji jest zbyt duży — zakończ sesję i pobierz raport.", kod: "transkrypt_zbyt_duzy" }, 413);
+  const wynik = await wywolajLexArene("runda", {
+    sesja_id: sesja.id, kategoria: sesja.kategoria, brief: sesja.brief,
+    zrodla: zrodlaDoSilnika(sesja.zrodla), transkrypt: pelny,
+    odpowiedz: sesja.rundy === 0 ? "" : odpowiedz,
+    runda: sesja.rundy + 1, rund_limit: dostep.rund_limit,
+  }, env, LIMIT_KROKU_MS);
   if (!wynik.ok || !wynik.odpowiedz) {
     return json({ error: "Symulator chwilowo niedostępny. Spróbuj ponownie za chwilę.", kod: wynik.kod || "silnik_niedostepny" }, 503);
   }
@@ -214,19 +253,6 @@ export async function handleTura(id: string, request: Request, env: Env): Promis
 }
 
 // ─── Raport ─────────────────────────────────────────────────────────────
-
-function transkryptDoRaportu(transkrypt: WpisTranskryptu[]): Array<{ rola: string; tresc: string }> {
-  const wyjscie: Array<{ rola: string; tresc: string }> = [];
-  let suma = 0;
-  for (const w of transkrypt) {
-    const limit = w.rola === "uzytkownik" ? 500 : 350;
-    const tresc = w.tresc.slice(0, limit);
-    if (suma + tresc.length > MAKS_TRANSKRYPT_RAPORTU) break;
-    suma += tresc.length;
-    wyjscie.push({ rola: w.rola, tresc });
-  }
-  return wyjscie;
-}
 
 /** Pierwszy obiekt JSON z odpowiedzi modelu (model bywa otacza go tekstem albo blokiem kodu). */
 export function wytnijObiektJson(tekst: string): Record<string, unknown> | null {
@@ -269,7 +295,8 @@ export function normalizujSkrypt(w: Record<string, unknown>): Record<string, unk
   if (!pytania.length) return null;
   const kierunki = (Array.isArray(w.kierunki_orzecznicze) ? w.kierunki_orzecznicze : []).slice(0, 8).map((k) => {
     const o = (k && typeof k === "object" ? k : {}) as Record<string, unknown>;
-    return { przepis: tekst(o.przepis, 200), znaczenie: tekst(o.znaczenie, 500) };
+    // Sygnatura opcjonalna: silnik podaje ją wyłącznie ze źródeł LEX, inaczej pusty tekst.
+    return { przepis: tekst(o.przepis, 200), sygnatura: tekst(o.sygnatura, 120), znaczenie: tekst(o.znaczenie, 500) };
   }).filter((k) => k.przepis);
   return { pytania, kierunkiOrzecznicze: kierunki };
 }
@@ -300,11 +327,12 @@ export async function handleRaport(id: string, request: Request, env: Env): Prom
       .bind(teraz, teraz, sesja.id).run();
   }
 
-  const wynik = await zapytajAsystentaCli({
-    tryb: krok === 1 ? "lexarena-ocena" : "lexarena-skrypt", kategoria: sesja.kategoria,
-    brief: sesja.brief.slice(0, 2000), historia: transkryptDoRaportu(transkrypt),
-    pytanie: krok === 1 ? "Przygotuj ocenę sesji." : "Przygotuj skrypt odpowiedzi.",
-  }, env);
+  const pelny = transkryptDoSilnika(transkrypt);
+  if (zaDuzyTranskrypt(pelny)) return json({ error: "Transkrypt sesji jest zbyt duży, by przygotować raport.", kod: "transkrypt_zbyt_duzy" }, 413);
+  const wynik = await wywolajLexArene(krok === 1 ? "ocena" : "skrypt", {
+    sesja_id: sesja.id, kategoria: sesja.kategoria, brief: sesja.brief,
+    zrodla: zrodlaDoSilnika(sesja.zrodla), transkrypt: pelny, rund_limit: dostep.rund_limit,
+  }, env, LIMIT_KROKU_MS);
   if (!wynik.ok || !wynik.odpowiedz) {
     return json({ error: "Generowanie raportu chwilowo niedostępne. Ponów krok za chwilę.", kod: wynik.kod || "silnik_niedostepny" }, 503);
   }

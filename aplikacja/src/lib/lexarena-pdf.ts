@@ -14,7 +14,7 @@ export interface RaportLexArena {
   };
   skrypt: {
     pytania: Array<{ pytanie: string; sugerowanaOdpowiedz: string; uwaga: string }>;
-    kierunkiOrzecznicze: Array<{ przepis: string; znaczenie: string }>;
+    kierunkiOrzecznicze: Array<{ przepis: string; sygnatura?: string; znaczenie: string }>;
   };
 }
 
@@ -52,7 +52,7 @@ export function wynikRaportuLexArena(d: DaneRaportuLexArena): Record<string, unk
     },
     {
       name: "Przepisy i kierunki orzecznicze do weryfikacji w Danaco LEX",
-      items: skrypt.kierunkiOrzecznicze.map((k) => `${k.przepis} — ${k.znaczenie}`),
+      items: skrypt.kierunkiOrzecznicze.map((k) => `${k.przepis}${k.sygnatura ? ` (${k.sygnatura})` : ""} — ${k.znaczenie}`),
     },
     { name: "Przepisy powołane w sesji", items: ocena.przepisyPowolane },
   ].filter((w) => w.items.length > 0);

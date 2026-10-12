@@ -52,6 +52,21 @@ describe("wynikRaportuLexArena: raport sesji w układzie raportu analizy", () =>
     expect(bezPrzepisow.layers.map((l) => l.name)).toHaveLength(2);
   });
 
+  it("kierunek orzeczniczy z sygnaturą ma postać „przepis (sygnatura) — znaczenie”, bez sygnatury dotychczasową", () => {
+    const z = wynikRaportuLexArena({
+      ...DANE,
+      raport: { ...DANE.raport, skrypt: { ...DANE.raport.skrypt, kierunkiOrzecznicze: [
+        { przepis: "art. 118 KC", sygnatura: "III CZP 53/04", znaczenie: "Termin przedawnienia." },
+        { przepis: "art. 117 KC", sygnatura: "", znaczenie: "Zarzut przedawnienia." },
+      ] } },
+    }) as typeof w;
+    expect(z.layers[2].items).toEqual([
+      "art. 118 KC (III CZP 53/04) — Termin przedawnienia.",
+      "art. 117 KC — Zarzut przedawnienia.",
+    ]);
+    expect(w.layers[2].items).toEqual(["art. 118 KC — Termin przedawnienia roszczeń."]);
+  });
+
   it("metryka z datą sesji i rodzajem sprawy, data wytworzenia w znacznikach", () => {
     expect(w.metryka_wlasna[0]).toEqual(["Data sesji", "8 października 2026 r."]);
     expect(w.metryka_wlasna[1][0]).toBe("Rodzaj sprawy");

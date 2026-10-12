@@ -416,7 +416,8 @@ CREATE TABLE IF NOT EXISTS lexarena_sesje (
   raport          TEXT,
   created_at      INTEGER NOT NULL,
   updated_at      INTEGER NOT NULL,
-  zakonczona_at   INTEGER
+  zakonczona_at   INTEGER,
+  zrodla          TEXT                        -- JSON źródeł z LEX (migracja 2026-10-12-lexarena-zrodla.sql); NULL = bez źródeł
 );
 CREATE INDEX IF NOT EXISTS idx_lexses_dostep ON lexarena_sesje(dostep_id, created_at);
 

@@ -98,7 +98,6 @@ export default function PomocPage() {
               </Link>
             </li>
           </ul>
-          <p className="mt-10 max-w-3xl text-xs leading-relaxed text-[var(--color-text-muted)]">{POMOC_WSPOLNE.zastrzezenie}</p>
         </section>
       </main>
       <Footer />

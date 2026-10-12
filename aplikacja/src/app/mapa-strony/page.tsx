@@ -85,7 +85,7 @@ export default function MapaStronyPage() {
                 { href: "/klauzule", label: "Klauzule niedozwolone" },
                 { href: "/slownik", label: "Słownik bazy" },
                 { href: "/precedensy", label: "Biblioteka Precedensów" },
-                { href: "/legal-atlas", label: "Legal Atlas — mapa ryzyk" },
+                { href: "/legal-atlas", label: "Legal Atlas — wykaz sądów" },
                 { href: "/przyklad-analizy", label: "Przykład analizy prawnej" },
                 { href: "/lexarena", label: "LexArena — Symulator Rozprawy (wkrótce)" },
                 { href: "/pro-bono", label: "Pomoc pro bono" },

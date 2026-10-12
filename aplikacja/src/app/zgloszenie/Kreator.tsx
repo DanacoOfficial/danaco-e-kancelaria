@@ -218,11 +218,11 @@ function ZgloszeniePage({ konto }: { konto?: KontoKreatora }) {
   const [cart, setCart] = useState<CartState>(koszykPoczatkowy);
   const [wersjaKoszyka, setWersjaKoszyka] = useState(0);
   const [uwagaKoszyka, setUwagaKoszyka] = useState<string | null>(
-    plikiKoszyka.bledy.length ? `Nie dołączono części plików z „Twojego Case”: ${plikiKoszyka.bledy.join(" · ")}` : null,
+    plikiKoszyka.bledy.length ? `Nie dołączono części plików z „Twojej sprawy”: ${plikiKoszyka.bledy.join(" · ")}` : null,
   );
 
   // Kolejne „Złóż sprawę” przy otwartym kreatorze zmienia tylko adres, bez ponownego montowania:
-  // koszyk z „Twojego Case” przejmujemy w renderze, a pliki dopisujemy do już dołączonych.
+  // koszyk z „Twojej sprawy” przejmujemy w renderze, a pliki dopisujemy do już dołączonych.
   const [przejetyKoszyk, setPrzejetyKoszyk] = useState(znacznikKoszyka);
   if (znacznikKoszyka !== przejetyKoszyk) {
     setPrzejetyKoszyk(znacznikKoszyka);
@@ -232,7 +232,7 @@ function ZgloszeniePage({ konto }: { konto?: KontoKreatora }) {
       const nowe = caseDraft.files.map(({ file }) => file).filter((file) => !files.some((u) => u.file === file));
       const { przyjete, bledy } = wybierzPlikiZgloszenia(files.map((u) => u.file), nowe);
       if (przyjete.length) setFiles([...files, ...przyjete.map((file) => ({ file, description: "" }))]);
-      setUwagaKoszyka(bledy.length ? `Nie dołączono części plików z „Twojego Case”: ${bledy.join(" · ")}` : null);
+      setUwagaKoszyka(bledy.length ? `Nie dołączono części plików z „Twojej sprawy”: ${bledy.join(" · ")}` : null);
       if (caseDraft.email) setEmail(caseDraft.email);
     }
   }

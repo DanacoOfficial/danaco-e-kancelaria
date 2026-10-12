@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { ArrowRight, Clock, Banknote, Laptop, ChevronDown, TrendingUp, TrendingDown, Minus, CheckCircle2, Scale } from "lucide-react";
+import { ArrowRight, Clock, Banknote, Laptop, ChevronDown, CheckCircle2, Scale } from "lucide-react";
 
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
@@ -10,7 +10,6 @@ import LocalCourtCard from "@/components/city/LocalCourtCard";
 
 import { cities, citiesBySlug } from "@/data/cities";
 import { topics } from "@/data/topics";
-import { voivodeships, courtStats } from "@/data/legal-atlas";
 import { cityProfiles } from "@/data/cityProfiles";
 import { breadcrumbSchema, localBusinessSchema, faqPageSchema } from "@/lib/schema";
 import { MINUT_ANALIZY } from "@/data/czas-realizacji";
@@ -59,20 +58,6 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 /* ─── Helpers — lokalne dane różnicujące strony ─────────────────────────── */
 
-/**
- * Dopasowanie miasta do województwa po nazwie województwa z `cities.ts`.
- * Pozwala wstawić unikalną statystykę nakazów zapłaty per region.
- */
-function findVoivodeshipStat(voivodeship: string) {
-  const normalized = voivodeship.toLowerCase().trim();
-  return voivodeships.find((v) => v.name.toLowerCase() === normalized);
-}
-
-/** Lokalny sąd z danymi consumerLossRate, jeśli mamy dla tego miasta. */
-function findLocalCourtStat(cityName: string) {
-  return courtStats.find((c) => c.city.toLowerCase() === cityName.toLowerCase());
-}
-
 /** Najbliższe miasta — proste sortowanie po geograficznej odległości. */
 function nearestCities(citySlug: string, lat: number, lng: number, count = 4) {
   return cities
@@ -95,8 +80,6 @@ export default async function CityHubPage({ params }: PageProps) {
 
   const profile = cityProfiles[citySlug];
   const url = `https://e-kancelaria.app/miasta/${city.slug}`;
-  const voivStat = findVoivodeshipStat(city.voivodeship);
-  const courtStat = findLocalCourtStat(city.name);
   const nearby = nearestCities(city.slug, city.latitude, city.longitude, 4);
   const populationFmt = new Intl.NumberFormat("pl-PL").format(city.population);
 
@@ -286,54 +269,6 @@ export default async function CityHubPage({ params }: PageProps) {
                       </p>
                     </div>
                   </div>
-                </div>
-              )}
-
-              {/* Statystyki prawne — unikalne per miasto/województwo */}
-              {(voivStat || courtStat) && (
-                <div className="mt-12">
-                  <h2 className="text-xl font-bold text-[var(--color-text-primary)] font-display mb-4">
-                    Sytuacja prawna {city.nameLocative} — kluczowe wskaźniki
-                  </h2>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    {voivStat && (
-                      <div className="rounded-[var(--radius-card)] border border-[var(--color-border-subtle)] p-5 bg-white">
-                        <div className="flex items-start justify-between mb-2">
-                          <p className="text-xs uppercase tracking-wide text-[var(--color-text-muted)]">
-                            Nakazy zapłaty (woj. {city.voivodeship})
-                          </p>
-                          {voivStat.trend === "up" && <TrendingUp size={14} className="text-red-500" />}
-                          {voivStat.trend === "down" && <TrendingDown size={14} className="text-green-600" />}
-                          {voivStat.trend === "flat" && <Minus size={14} className="text-[var(--color-text-muted)]" />}
-                        </div>
-                        <p className="text-2xl font-bold text-[var(--color-text-primary)]">
-                          {voivStat.nakazyZaplaty} <span className="text-sm font-normal text-[var(--color-text-muted)]">/ 10 tys. mieszkańców</span>
-                        </p>
-                        <p className="text-xs text-[var(--color-text-secondary)] mt-1">
-                          {voivStat.trend === "up" && `+${voivStat.trendPercent.toFixed(1)}% rok do roku`}
-                          {voivStat.trend === "down" && `${voivStat.trendPercent.toFixed(1)}% rok do roku`}
-                          {voivStat.trend === "flat" && "Stabilny trend"}
-                        </p>
-                      </div>
-                    )}
-                    {courtStat && (
-                      <div className="rounded-[var(--radius-card)] border border-[var(--color-border-subtle)] p-5 bg-white">
-                        <p className="text-xs uppercase tracking-wide text-[var(--color-text-muted)] mb-2">
-                          Przegrane konsumenta — {courtStat.name}
-                        </p>
-                        <p className="text-2xl font-bold text-[var(--color-text-primary)]">
-                          {courtStat.consumerLossRate.toFixed(1)}%
-                        </p>
-                        <p className="text-xs text-[var(--color-text-secondary)] mt-1">
-                          {new Intl.NumberFormat("pl-PL").format(courtStat.totalCases)} spraw windykacyjnych rocznie · śr. {courtStat.avgTimeMonths} mc
-                        </p>
-                      </div>
-                    )}
-                  </div>
-                  <p className="mt-3 text-xs text-[var(--color-text-muted)]">
-                    Źródło: GUS BDL, sprawozdania Ministerstwa Sprawiedliwości, agregacja Danaco Core LexAI (Q1 2026).
-                    Pełny dashboard: <Link href="/legal-atlas" className="underline hover:text-[var(--color-brand-primary)]">Legal Atlas</Link>.
-                  </p>
                 </div>
               )}
 

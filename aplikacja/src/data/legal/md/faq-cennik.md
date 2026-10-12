@@ -2,7 +2,7 @@
 
 ### Ile kosztuje analiza?
 
-Cena ma charakter ryczałtowy i zależy od wybranego pakietu, a nie od liczby słów w dokumencie. Pakiety kosztują od 149 zł netto (analiza prawna sprawy) do 549 zł netto (analiza, strategia, pismo i mapa sprawy); najtańszy pakiet z projektem pisma procesowego kosztuje 399 zł netto. Limit stron i rozmiaru dokumentów zależy od pakietu. Dodatki i konsultacja ekspercka są płatne osobno, a aktualne zestawienie zawiera cennik. Cena jest prezentowana przed płatnością.
+Cena ma charakter ryczałtowy i zależy od wybranego pakietu, a nie od liczby słów w dokumencie. Pakiety kosztują od 149 zł netto (analiza prawna sprawy) do 549 zł netto (analiza, strategia, pismo i mapa sprawy); najtańszy pakiet z projektem pisma procesowego kosztuje 399 zł netto. Dodatki i konsultacja ekspercka są płatne osobno, a aktualne zestawienie zawiera cennik. Cena jest prezentowana przed płatnością.
 
 ### Co obejmuje cena?
 
@@ -10,7 +10,7 @@ Zakres zależy od pakietu. Pakiety obejmują analizę prawną sprawy z powołani
 
 ### Dlaczego pakiety mają różne ceny?
 
-Pakiety różnią się zakresem: im wyższy pakiet, tym szerszy zakres analizy (np. strategia z wariantami, orzecznictwo z sygnaturami, projekt pisma, mapa sprawy) i większy limit stron dokumentów.
+Pakiety różnią się zakresem: im wyższy pakiet, tym szerszy zakres analizy (np. strategia z wariantami, orzecznictwo z sygnaturami, projekt pisma, mapa sprawy).
 
 ### Czy cena ma charakter jednorazowy, czy jest to abonament?
 
@@ -34,7 +34,7 @@ Jeżeli analiza zawiera błąd merytoryczny, należy zgłosić go na adres suppo
 
 ### Czy dostępna jest bardziej szczegółowa analiza?
 
-Tak. Dla spraw złożonych lub o wysokiej stawce Operator oferuje analizę indywidualną VIP — od 1000 zł netto, z czasem realizacji do 72 godzin. Jest to odrębne zapytanie, a nie standardowy formularz; po opisaniu sprawy Operator ustala cenę indywidualnie.
+Tak. Dla spraw złożonych lub o wysokiej stawce Operator oferuje analizę indywidualną VIP — za 1000 zł netto, z czasem realizacji do 72 godzin. Jest to odrębne zapytanie, a nie standardowy formularz.
 
 ### Skąd wiadomo, ile wyniesie cena, zanim zostanie zapłacona?
 

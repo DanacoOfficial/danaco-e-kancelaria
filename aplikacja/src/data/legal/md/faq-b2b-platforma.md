@@ -2,19 +2,15 @@
 
 ### Czym jest Danaco Core?
 
-Danaco Core jest środowiskiem pracy prawnika: platformą, w której prowadzi się sprawę od pierwszego dokumentu do gotowego pisma sądowego. Obecnie obejmuje ona analizę akt, diagnostykę prawną, pismo procesowe i orzecznictwo w jednym miejscu; terminarz, poczta i fakturowanie są w przygotowaniu. Kategoria: CRS — Case Reasoning System.
+Danaco Core jest środowiskiem pracy prawnika: platformą, w której prowadzi się sprawę od pierwszego dokumentu do gotowego pisma sądowego. Obejmuje ona analizę akt, diagnostykę prawną, pismo procesowe i orzecznictwo w jednym miejscu. Kategoria: CRS — Case Reasoning System.
 
 ### Czym Danaco Core różni się od LEX-a, Legalis i innych baz wiedzy?
 
-LEX, Legalis i podobne systemy są bazami przepisów i orzecznictwa, czyli narzędziami referencyjnymi. Danaco Core jest platformą do aktywnej pracy nad sprawą: korzysta z własnej bazy Danaco LEX jako źródła wiedzy, a ponadto analizuje akta, diagnozuje podstawy zaskarżenia, sporządza pisma, kontroluje terminy i porządkuje sprawy. Baza wiedzy jest jednym z komponentów platformy, a nie całym produktem.
-
-### Czym Danaco Core różni się od ChatGPT, Copilota i innych chatbotów?
-
-Chatbot odpowiada na pytania w sposób ogólny, bez kontekstu sprawy i bez dostępu do akt. Danaco Core analizuje konkretną sprawę: przetwarza dokumenty, identyfikuje zagadnienia od formalnych po merytoryczne, opracowuje strategię i sporządza pismo z powołaniem aktualnego orzecznictwa. Nie jest to rozmowa z botem, lecz system pracujący na aktach sprawy.
+LEX, Legalis i podobne systemy są bazami przepisów i orzecznictwa, czyli narzędziami referencyjnymi. Danaco Core jest platformą do aktywnej pracy nad sprawą: korzysta z własnej bazy Danaco LEX jako źródła wiedzy, a ponadto analizuje akta, diagnozuje podstawy zaskarżenia i sporządza pisma. Baza wiedzy jest jednym z komponentów platformy, a nie całym produktem.
 
 ### Czym Danaco Core różni się od systemów kancelaryjnych (AMMS, Legalbox, Leon)?
 
-Systemy kancelaryjne służą do zarządzania sprawami: rejestrują je, kontrolują terminy i generują faktury. Danaco Core rozpoczyna od warstwy, której te systemy nie obejmują, czyli od analizy prawnej, generowania pism, wyszukiwania relacyjnego w aktach i wykrywania sprzeczności. Funkcje kancelaryjne (terminarz, faktury) są w przygotowaniu. Platforma nie jest systemem do zarządzania relacjami z klientami, lecz środowiskiem pracy z wbudowaną analizą.
+Systemy kancelaryjne służą do zarządzania sprawami: rejestrują je, kontrolują terminy i generują faktury. Danaco Core rozpoczyna od warstwy, której te systemy nie obejmują, czyli od analizy prawnej, generowania pism, wyszukiwania relacyjnego w aktach i wykrywania sprzeczności. Platforma nie jest systemem do zarządzania relacjami z klientami, lecz środowiskiem pracy z wbudowaną analizą.
 
 ### Jakie moduły obejmuje platforma?
 
@@ -26,19 +22,15 @@ CRS jest kategorią produktu, którą definiuje Danaco Core. Oznacza system, kt�
 
 ### Jaką rolę pełni Danaco Core w pracy prawnika?
 
-Danaco Core jest narzędziem pracy prawnika. Automatyzuje diagnostykę, kontrolę terminów, weryfikacje formalne i sporządzenie pierwszej wersji pisma, a prawnikowi dostarcza pełnej wiedzy o sprawie.
+Danaco Core jest narzędziem pracy prawnika. Automatyzuje diagnostykę, weryfikacje formalne i sporządzenie pierwszej wersji pisma, a prawnikowi dostarcza pełnej wiedzy o sprawie.
 
 ### Dla jakiej wielkości kancelarii przeznaczony jest Danaco Core?
 
-Dla kancelarii dowolnej wielkości, od praktyki jednoosobowej po zespół kilkuosobowy. Plany subskrypcji różnią się liczbą użytkowników, aktywnych spraw i kredytów analitycznych.
-
-### Czy platformę można wypróbować przed zakupem?
-
-Można zwrócić się o demonstrację kluczowych modułów.
+Dla kancelarii dowolnej wielkości, od praktyki jednoosobowej po zespół kilkuosobowy. Rozliczenie opiera się na kredytach analitycznych; szczegóły zawiera cennik B2B.
 
 ### Czy Danaco Core obsługuje wyłącznie prawo polskie?
 
-Tak. Platforma została zbudowana dla polskiego systemu prawnego: obejmuje przepisy, orzecznictwo i procedury sądowe, a integracje z polskimi rejestrami (KRS, CEIDG, EKW) są w przygotowaniu. Silnik analityczny pracuje na polskim materiale prawnym; przy każdej analizie odwołuje się do bazy Danaco LEX.
+Tak. Platforma została zbudowana dla polskiego systemu prawnego: obejmuje przepisy, orzecznictwo i procedury sądowe. Silnik analityczny pracuje na polskim materiale prawnym; przy każdej analizie odwołuje się do bazy Danaco LEX.
 
 ### Czy platforma jest dostępna w języku angielskim?
 
@@ -46,4 +38,4 @@ Obecnie nie. Interfejs, komunikaty i dokumentacja są w języku polskim. Lokaliz
 
 ### Na jakich urządzeniach działa platforma?
 
-Danaco Core jest aplikacją internetową działającą w przeglądarce na komputerze, laptopie i tablecie. Do pełnej pracy z modułami zalecany jest ekran o przekątnej co najmniej 13". Na telefonie dostępny jest podgląd terminów i powiadomienia.
+Danaco Core jest aplikacją internetową działającą w przeglądarce na komputerze, laptopie i tablecie. Do pełnej pracy z modułami zalecany jest ekran o przekątnej co najmniej 13".

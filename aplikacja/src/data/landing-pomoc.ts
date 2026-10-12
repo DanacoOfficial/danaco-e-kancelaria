@@ -37,9 +37,8 @@ export const CENA_PISMA = NAJTANSZY_PAKIET_Z_PISMEM.price;
 
 export const POMOC_WSPOLNE = {
   eyebrow: "Kancelaria pomocy prawnej online",
-  zastrzezenie: "Terminy podane na stronie mają charakter ogólny; w Twojej sprawie decyduje treść pouczeń w piśmie i data doręczenia.",
   cena: `Analiza od ${CENA_ANALIZY} zł`,
-  zakres: `Dokładny zakres, cenę netto, kwotę VAT i cenę brutto do zapłaty zobaczysz przed zamówieniem. Nie przewidujemy wyniku sprawy; zapewniamy rzetelną analizę dokumentów i jasny plan kroków.`,
+  zakres: `Dokładny zakres, cenę netto, kwotę VAT i cenę brutto do zapłaty zobaczysz przed zamówieniem.`,
   kroki: [["Opisz sprawę", "Wybierasz rodzaj sprawy i opisujesz sytuację własnymi słowami. Nie musisz znać prawniczego języka."], ["Dodaj dokumenty", "Wgrywasz pismo, umowę lub zdjęcia z telefonu. Sprawę bez konta usuwamy po 30 dniach."], ["Odbierz raport PDF", "Dostajesz ocenę sytuacji, podstawy prawne, terminy i rekomendację kroków. W wariancie z pismem także projekt pisma w PDF. Wynik zwykle do 15 minut."]] as [string, string][],
   ctaGlowne: "Opisz sprawę",
   ctaDrugie: "Zobacz przykład analizy",

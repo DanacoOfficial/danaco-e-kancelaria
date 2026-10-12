@@ -6,7 +6,6 @@ import ContactB2BForm from "@/components/form/ContactB2BForm";
 import {
   Shield,
   Briefcase,
-  FileText,
   Code2,
   Palette,
   BarChart3,
@@ -48,11 +47,11 @@ const useCases = [
   {
     Icon: Shield,
     title: "Dla działów prawnych",
-    desc: "Zmniejsz czas prawników poświęcany na rutynowe analizy. Hurtowa analiza umów, przeglądanie klauzul, identyfikacja ryzyk — w minutach, nie godzinach.",
+    desc: "Zmniejsz czas prawników poświęcany na rutynowe analizy. Analiza umowy lub pisma wraz z identyfikacją ryzyk — zwykle w ciągu 15 minut, nie godzin.",
     points: [
-      "Masowa analiza kontraktów i regulaminów",
-      "Standaryzacja oceny ryzyka prawnego",
-      "Raporty zbiorcze dla zarządu",
+      "Analiza umów, wezwań i pism procesowych",
+      "Identyfikacja ryzyk prawnych w dokumencie",
+      "Wyniki w PDF w panelu konta",
     ],
   },
   {
@@ -63,16 +62,6 @@ const useCases = [
       "REST API z kluczem konta",
       "Analiza, analiza z pismem, analiza kompleksowa",
       "Saldo kredytów i historia analiz w panelu",
-    ],
-  },
-  {
-    Icon: FileText,
-    title: "Dla firm ubezpieczeniowych",
-    desc: "Automatyczna analiza roszczeń i masowe przetwarzanie dokumentów. Skróć czas likwidacji szkód dzięki wstępnej klasyfikacji.",
-    points: [
-      "Automatyczna klasyfikacja roszczeń",
-      "Masowe przetwarzanie dokumentów",
-      "Integracja z systemem likwidacji szkód",
     ],
   },
 ];
@@ -96,7 +85,7 @@ const features = [
   {
     Icon: Lock,
     title: "RODO + bezpieczeństwo",
-    desc: "Połączenie szyfrowane TLS 1.3, aplikacja na serwerach w UE, umowa powierzenia przetwarzania danych (DPA) zawierana przed przekazaniem akt. Nie trenujemy własnych modeli na dokumentach klientów.",
+    desc: "Połączenie szyfrowane TLS 1.3, aplikacja na serwerach w UE, umowa powierzenia przetwarzania danych (DPA) zawierana przed przekazaniem akt. Nie wykorzystujemy dokumentów klientów do budowy własnych baz wiedzy.",
   },
   {
     Icon: HeadphonesIcon,
@@ -241,7 +230,7 @@ export default function DlaFirmPage() {
               </h2>
             </div>
 
-            <div className="grid md:grid-cols-3 gap-6">
+            <div className="grid md:grid-cols-2 gap-6">
               {useCases.map(({ Icon, title, desc, points }) => (
                 <div
                   key={title}

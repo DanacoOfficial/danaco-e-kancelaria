@@ -14,11 +14,7 @@ Porady ogólnodostępne dotyczą typowej sytuacji, a nie okoliczności konkretne
 
 ### Czym jest e-Kancelaria?
 
-e-Kancelaria to Kancelaria pomocy prawnej online. Świadczy drogą elektroniczną usługę analizy prawnej sprawy i przygotowania projektu pisma, w zakresie opisanym w ofercie. Zastępstwo procesowe nie jest częścią oferty.
-
-### Czy e-Kancelaria jest chatbotem?
-
-Nie. Chatbot udziela odpowiedzi na pytania, zazwyczaj na podstawie zbioru gotowych odpowiedzi. e-Kancelaria analizuje sprawę indywidualnie: przetwarza przekazane dokumenty, identyfikuje zagadnienia prawne, wskazuje argumenty i przygotowuje projekt pisma. Wynikiem jest analiza, a nie rozmowa.
+e-Kancelaria to Kancelaria pomocy prawnej online. Świadczy drogą elektroniczną usługę analizy prawnej sprawy i przygotowania projektu pisma, w zakresie opisanym w ofercie.
 
 ### Czy konieczne jest założenie konta?
 
@@ -38,7 +34,7 @@ Nie. Sprawę można opisać własnymi słowami; wystarczy np. informacja, że U�
 
 ### Czy można dołączyć dokumenty?
 
-Tak. Można dołączyć pismo z sądu, umowę, wezwanie, korespondencję i inne dokumenty dotyczące sprawy. Akceptowane formaty: PDF, DOC, DOCX, JPG, PNG. Maksymalny rozmiar pojedynczego pliku wynosi 20 MB, a liczba plików — 10; limit stron zależy od wybranego pakietu. Dołączenie dokumentów jest opcjonalne, a analiza jest możliwa także na podstawie samego opisu.
+Tak. Można dołączyć pismo z sądu, umowę, wezwanie, korespondencję i inne dokumenty dotyczące sprawy. Akceptowane formaty: PDF, DOC, DOCX, JPG, PNG. Maksymalny rozmiar pojedynczego pliku wynosi 20 MB, a liczba plików — 10. Dołączenie dokumentów jest opcjonalne, a analiza jest możliwa także na podstawie samego opisu.
 
 ### Czy z e-Kancelarii można korzystać na telefonie?
 

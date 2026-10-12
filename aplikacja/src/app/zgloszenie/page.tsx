@@ -40,7 +40,7 @@ const PYTANIA = [
   {
     pytanie: "Jakie dokumenty mam dołączyć?",
     odpowiedz:
-      "To, co dotyczy sprawy: pismo z sądu, nakaz zapłaty, umowę, wezwanie, korespondencję. Im więcej materiału, tym konkretniejsza analiza. Limit stron i wielkości plików zależy od pakietu i jest podany przy każdym z nich.",
+      "To, co dotyczy sprawy: pismo z sądu, nakaz zapłaty, umowę, wezwanie, korespondencję. Im więcej materiału, tym konkretniejsza analiza. Jeden plik może mieć do 20 MB, a w zgłoszeniu możesz dołączyć do 10 plików.",
   },
   {
     pytanie: "Jak mogę zapłacić?",
@@ -55,7 +55,7 @@ const PYTANIA = [
   {
     pytanie: "Czy moje dane są bezpieczne?",
     odpowiedz:
-      "Połączenie jest szyfrowane (TLS 1.3), a dane w usługach Cloudflare — w spoczynku (AES-256). Aplikacja działa na serwerach w UE, a treść zgłoszenia trafia do dostawcy usług przetwarzania danych i infrastruktury informatycznej (Anthropic, USA) wyłącznie na potrzeby analizy. Danych nie sprzedajemy. Kopię danych i usunięcie konta obsługujesz sam w panelu.",
+      "Połączenie jest szyfrowane (TLS 1.3), a dane w usługach Cloudflare — w spoczynku (AES-256). Aplikacja działa na serwerach w UE, a treść zgłoszenia trafia do zaufanego dostawcy przetwarzania w USA na podstawie standardowych klauzul umownych, wyłącznie na potrzeby analizy. Danych nie sprzedajemy. Kopię danych i usunięcie konta obsługujesz sam w panelu.",
   },
 ];
 

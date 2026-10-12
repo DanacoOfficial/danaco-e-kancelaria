@@ -11,7 +11,7 @@ const securityCards = [
   {
     icon: Globe,
     title: "Aplikacja na serwerach w UE",
-    desc: "Aplikacja i serwer analizy działają w centrum danych OVH we Francji. Treść zgłoszenia przekazujemy dostawcy usług przetwarzania danych (Anthropic, USA) wyłącznie na potrzeby analizy — szczegóły w Polityce prywatności.",
+    desc: "Aplikacja i serwer analizy działają w centrum danych OVH we Francji. Treść zgłoszenia przekazujemy zaufanemu dostawcy przetwarzania w USA na podstawie standardowych klauzul umownych wyłącznie na potrzeby analizy — szczegóły w Polityce prywatności.",
   },
   {
     icon: ShieldOff,

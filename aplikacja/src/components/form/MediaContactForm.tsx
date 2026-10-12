@@ -7,9 +7,9 @@ const TEMATYKI = [
   { value: "wywiad-zalozyciel", label: "Wywiad z założycielem / CEO" },
   { value: "komentarz-ekspercki", label: "Komentarz ekspercki do artykułu" },
   { value: "zapytanie-prasowe", label: "Zapytanie prasowe (deadline)" },
-  { value: "materialy-prasowe", label: "Materiały prasowe (press kit, logo, zdjęcia)" },
+  { value: "materialy-prasowe", label: "Materiały prasowe (logo, zdjęcia)" },
   { value: "ai-legal-tech", label: "Materiał o legal-tech w Polsce" },
-  { value: "legal-atlas-dane", label: "Legal Atlas — pytanie o metodę i dane źródłowe" },
+  { value: "legal-atlas-dane", label: "Legal Atlas — pytanie o wykaz sądów i dane źródłowe" },
   { value: "case-study", label: "Case study / historia klienta" },
   { value: "webinar-konferencja", label: "Webinar / konferencja / panel ekspercki" },
   { value: "publikacja-sponsorowana", label: "Publikacja sponsorowana / artykuł native" },
@@ -19,7 +19,7 @@ const TEMATYKI = [
 ] as const;
 
 const ZAKRES_CHECKBOXES: { id: string; label: string; description?: string }[] = [
-  { id: "press-kit", label: "Chcę otrzymać press kit (logo, zdjęcia, fact sheet)" },
+  { id: "press-kit", label: "Chcę otrzymać materiały prasowe (logo, zdjęcia, zestawienie faktów)" },
   { id: "rzecznik-kontakt", label: "Proszę o kontakt do rzecznika prasowego" },
   { id: "wypowiedz-do-publikacji", label: "Proszę o wypowiedź / cytat do publikacji" },
   { id: "dane-statystyczne", label: "Potrzebuję danych o rynku legal-tech" },

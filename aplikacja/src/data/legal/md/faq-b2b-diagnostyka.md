@@ -22,7 +22,7 @@ Analiza pełnej sprawy trwa do 15 minut od jej zlecenia, zależnie od objętośc
 
 ### Czy mogę uruchomić diagnostykę ponownie?
 
-Tak. Po dodaniu nowych dokumentów, zmianie strategii lub pojawieniu się nowego orzecznictwa diagnostykę można uruchomić ponownie. System porówna nowe wyniki z poprzednimi i wskaże, co uległo zmianie.
+Tak. Po dodaniu nowych dokumentów, zmianie strategii lub pojawieniu się nowego orzecznictwa diagnostykę można uruchomić ponownie. Rozbudowa analizy o nowe dokumenty jest odrębnie płatnym zamówieniem.
 
 ### Skąd pochodzi orzecznictwo?
 
@@ -30,7 +30,7 @@ Z Danaco LEX, czyli własnej bazy orzeczeń i aktów prawnych Danaco. System odp
 
 ### Czy wynik diagnostyki można kwestionować?
 
-Tak. Pan Paragraf, asystent platformy, wyjaśni, dlaczego siła argumentu została oceniona na danym poziomie, wskaże źródła i zaproponuje głębsze przeszukanie. System ma charakter narzędzia wspierającego ocenę, a nie rozstrzygającego.
+Tak. Wynik wskazuje źródła, na których opiera ocenę siły argumentu, więc każdą z ocen można zweryfikować i podjąć z nią polemikę w piśmie.
 
 ### Co w razie, gdy sprawa nie pasuje do żadnej kategorii?
 

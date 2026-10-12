@@ -14,6 +14,16 @@ const DOKUMENTY = readdirSync(path.join(korzen, "data", "legal", "md"))
   .map((nazwa) => [nazwa, czytaj("data", "legal", "md", nazwa)] as const);
 
 const TRESCI_DLA_KLIENTA = [
+  ["app", "pomoc", "page.tsx"],
+  ["app", "pomoc", "[temat]", "page.tsx"],
+  ["app", "wzory", "[pismo]", "page.tsx"],
+  ["app", "przepisy", "szukaj", "Zastrzezenie.tsx"],
+  ["app", "legal-atlas", "page.tsx"],
+  ["app", "dla-firm", "page.tsx"],
+  ["app", "dla-kancelarii", "page.tsx"],
+  ["components", "form", "LexArenaWaitlistForm.tsx"],
+  ["data", "precedensy.ts"],
+  ["lib", "przepisy-tresc.ts"],
   ["data", "faq.ts"],
   ["data", "landing-pomoc.ts"],
   ["data", "plany-konta.ts"],
@@ -36,6 +46,24 @@ const ZAKAZANE = [
   /nie (jest|jesteśmy|stanowi)[^.]{0,40}(kancelari|porad[ay]? prawn)/i,
   /nie zastępuje[^.]{0,30}(adwokata|radcy|pełnomocnika|porady)/i,
   /modelu językowego|model językowy/i,
+  // Zastrzeżenia, które zdjęto 12.10.2026 (§ 13.1 pkt 3): poza dopiskiem poradników i wzorów ich nie ma.
+  /nie przewidujemy wyniku sprawy/i,
+  /mają? charakter ogólny/i,
+  /nie ocenia szans i nie liczy terminów/i,
+  /to robi dopiero płatna analiza/i,
+  /nie zastępuje lektury/i,
+  /materiał pomocniczy/i,
+  /nie jest weryfikowana przez prawnika/i,
+  /ma charakter technologiczny i organizacyjny/i,
+];
+
+// Wzmianki o dostawcy przetwarzania i o modelach nie trafiają do treści marketingowych ani do FAQ.
+// Wyjątek: dokumenty prawne, w których RODO wymaga wskazania odbiorcy danych i przekazania poza EOG (decyzja prawnika).
+const DOKUMENTY_PRAWNE_Z_ODBIORCA = new Set(["prywatnosc.md", "rodo.md", "serwery.md"]);
+const ZAKAZANE_W_TRESCIACH_MARKETINGOWYCH = [
+  /Anthropic/i,
+  /nie trenujemy własnych modeli/i,
+  /ChatGPT|Copilot|chatbot/i,
 ];
 
 describe("treści dla klienta bez zastrzeżeń kancelaryjnych i odniesień do AI (R51)", () => {
@@ -46,6 +74,17 @@ describe("treści dla klienta bez zastrzeżeń kancelaryjnych i odniesień do AI
   it.each(TRESCI_DLA_KLIENTA.map((czesci) => [czesci.join("/"), czesci] as const))("plik %s", (_nazwa, czesci) => {
     const tekst = czytaj(...czesci);
     for (const wzor of ZAKAZANE) expect(tekst, `${czesci.join("/")}: ${wzor}`).not.toMatch(wzor);
+  });
+});
+
+describe("treści marketingowe i FAQ bez nazwy dostawcy przetwarzania ani wzmianek o modelach", () => {
+  it.each(DOKUMENTY.filter(([nazwa]) => !DOKUMENTY_PRAWNE_Z_ODBIORCA.has(nazwa)))("dokument %s", (nazwa, tekst) => {
+    for (const wzor of ZAKAZANE_W_TRESCIACH_MARKETINGOWYCH) expect(tekst, `${nazwa}: ${wzor}`).not.toMatch(wzor);
+  });
+
+  it.each(TRESCI_DLA_KLIENTA.map((czesci) => [czesci.join("/"), czesci] as const))("plik %s", (_nazwa, czesci) => {
+    const tekst = czytaj(...czesci);
+    for (const wzor of ZAKAZANE_W_TRESCIACH_MARKETINGOWYCH) expect(tekst, `${czesci.join("/")}: ${wzor}`).not.toMatch(wzor);
   });
 });
 

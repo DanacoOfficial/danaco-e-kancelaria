@@ -246,5 +246,5 @@ export const precedensyMeta = {
   categories: Array.from(new Set(precedensy.map((p) => p.category))),
   dataVersion: "Q2 2026 · rev. 2026-04-22",
   disclaimer:
-    "Treść każdego precedensu jest parafrazą publicznego orzeczenia — nie zastępuje lektury oryginału. Przy każdym wpisie podajemy sygnaturę i bazę źródłową.",
+    "Treść każdego precedensu jest parafrazą publicznego orzeczenia. Przy każdym wpisie podajemy sygnaturę i bazę źródłową.",
 };

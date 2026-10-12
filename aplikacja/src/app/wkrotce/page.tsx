@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, Map, Heart, Library, Sparkles, ExternalLink, Gavel } from "lucide-react";
+import { ArrowLeft, ArrowRight, Map, Heart, Library, ExternalLink, Gavel } from "lucide-react";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import { breadcrumbSchema } from "@/lib/schema";
@@ -46,17 +46,17 @@ const initiatives: Initiative[] = [
   {
     id: "lexarena",
     icon: Gavel,
-    kicker: "Wkrótce · closed beta dla listy oczekujących",
+    kicker: "Dostępne teraz",
     name: "LexArena — Symulator Rozprawy",
     tagline: "Przećwicz rozprawę z sędzią i przeciwnikiem w symulacji, zanim się odbędzie",
     description:
-      "Pierwszy w Polsce trenażer procesowy. Wgrywasz pismo, sędzia w symulacji odgrywa swoją rolę, adwokat strony przeciwnej atakuje Twoje argumenty, a po 30-60 minutach dostajesz raport PDF ze scoringiem szans (orientacyjnym, opartym na przebiegu sesji), skryptem odpowiedzi na najbardziej prawdopodobne pytania i kierunkami orzeczniczymi do weryfikacji w Danaco LEX. Trzy pakiety: Solo 799 zł netto, Live 1 499 zł netto, Premium 2 499 zł netto. Early-access z waitlist: −40% rabatu.",
+      "Pierwszy w Polsce trenażer procesowy. Wgrywasz pismo, sędzia w symulacji odgrywa swoją rolę, adwokat strony przeciwnej atakuje Twoje argumenty, a po 30-60 minutach dostajesz raport PDF z oceną szans (orientacyjną, opartą na przebiegu sesji), skryptem odpowiedzi na najbardziej prawdopodobne pytania i kierunkami orzeczniczymi do weryfikacji w Danaco LEX. Trzy pakiety: Solo 799 zł netto, Live 1 499 zł netto, Premium 2 499 zł netto. Osoby z listy wcześniejszego dostępu: −40% rabatu.",
     bullets: [
-      "Sędzia i adwokat przeciwnika w symulacji, w czasie rzeczywistym",
-      "Raport PDF ze scoringiem szans (0-100)",
+      "Sędzia i adwokat przeciwnika w symulacji",
+      "Raport PDF z oceną szans (0-100)",
       "Skrypt odpowiedzi na 10 najbardziej prawdopodobnych pytań",
-      "Tryb tekstowy / głosowy / pełny pakiet",
-      "Early-access: −40% rabatu dla listy oczekujących",
+      "Trzy pakiety: Solo, Live, Premium",
+      "Wcześniejszy dostęp: −40% rabatu dla osób z listy",
     ],
     why:
       "Do rozprawy można się przygotować tak, jak do egzaminu: przećwiczyć pytania, usłyszeć argumenty drugiej strony i zobaczyć słabe punkty własnego stanowiska wcześniej, niż zobaczy je sąd.",
@@ -66,20 +66,19 @@ const initiatives: Initiative[] = [
   {
     id: "legal-atlas",
     icon: Map,
-    kicker: "Dostępne teraz — wersja beta",
+    kicker: "Dostępne teraz",
     name: "Legal Atlas",
-    tagline: "Mapa ryzyk prawnych w Polsce — oszacowana ze źródeł publicznych",
+    tagline: "Wykaz sądów w największych miastach Polski",
     description:
-      "Publiczny dashboard, stan Q1 2026. Ile osób dostaje nakazy zapłaty w woj. mazowieckim? W których sądach konsumenci przegrywają najczęściej? Jakie typy spraw windykacyjnych rosną w ostatnim kwartale? Wartości oszacowane z publicznych sprawozdań GUS, Ministerstwa Sprawiedliwości i UOKiK, nie z pomiaru spraw prowadzonych na platformie — wystawione jako otwarte zestawienie dla obywateli, dziennikarzy, NGO i regulatorów.",
+      "Sądy apelacyjne, okręgowe i rejonowe w piętnastu największych miastach: nazwa, adres, telefon i strona internetowa. Dane pochodzą z otwartego rejestru sądów Ministerstwa Sprawiedliwości.",
     bullets: [
-      "Bez danych osobowych — wyłącznie wartości zbiorcze",
-      "Statystyki per województwo, per typ sprawy, per sąd",
-      "Porównanie między województwami i sądami",
-      "API dla dziennikarzy i NGO (na zapytanie)",
-      "Export CSV/JSON dla analityków",
+      "Sądy apelacyjne, okręgowe i rejonowe",
+      "Adres, telefon i strona internetowa każdego sądu",
+      "Piętnaście największych miast",
+      "Odsyłacz do strony pomocy prawnej w danym mieście",
     ],
     why:
-      "Zamiast ogólnika, że postępowanie trwa długo, dostajesz obraz tego, jak sprawy podobne do Twojej przebiegają w konkretnych sądach — i możesz oprzeć decyzję na danych, a nie na przeczuciu.",
+      "Znajomość właściwego sądu i jego danych kontaktowych pozwala skierować pismo we właściwe miejsce i uniknąć zbędnych opóźnień.",
     detailUrl: "/legal-atlas",
     detailLabel: "Otwórz Legal Atlas",
   },
@@ -148,7 +147,7 @@ export default function WkrotcePage() {
             <div className="flex items-center gap-3 mb-5">
               <div className="w-10 h-px bg-[var(--color-brand-gold)]" />
               <span className="text-sm font-semibold uppercase tracking-[0.1em] text-[var(--color-brand-gold-ink)]">
-                Roadmap
+                Plan rozwoju
               </span>
             </div>
             <h1 className="text-5xl md:text-6xl font-bold font-display leading-[1.05] mb-6">
@@ -158,13 +157,6 @@ export default function WkrotcePage() {
               Cztery inicjatywy, które zmienią sposób w jaki Polacy korzystają z pomocy prawnej.
               Nie są to zapowiedzi marketingowe — każda z nich jest w aktywnej fazie rozwoju
               na infrastrukturze Danaco Core.
-            </p>
-            <p className="text-base text-[var(--color-text-muted)] leading-relaxed">
-              Chcesz być pierwszy, gdy ruszą? Zostaw email na {" "}
-              <Link href="/zgloszenie" className="text-[var(--color-brand-primary)] underline hover:no-underline">
-                demo
-              </Link>
-              {" "}— o starcie każdej z nich informujemy bezpośrednio.
             </p>
           </div>
 
@@ -183,12 +175,8 @@ export default function WkrotcePage() {
                         </div>
                         <div>
                           <div className="flex items-center gap-2 mb-1">
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[var(--color-brand-primary)]/10 text-[var(--color-brand-primary)] text-[10px] font-bold uppercase tracking-wider">
-                              <Sparkles size={10} />
-                              Już wkrótce
-                            </span>
                             <span className="text-xs font-semibold uppercase tracking-wider text-[var(--color-text-muted)]">
-                              Plan: {item.kicker}
+                              {item.kicker}
                             </span>
                           </div>
                           <p className="text-xs text-[var(--color-text-muted)]">
@@ -234,7 +222,7 @@ export default function WkrotcePage() {
                       <div className="group relative p-6 rounded-2xl bg-[var(--color-bg-surface)] border border-[var(--color-border-subtle)] shadow-sm transition-all duration-500 hover:shadow-xl hover:-translate-y-1 hover:border-[var(--color-brand-gold)]/40 overflow-hidden">
                         <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none bg-gradient-to-br from-[var(--color-brand-gold)]/5 via-transparent to-transparent" />
                         <p className="text-xs font-bold uppercase tracking-widest text-[var(--color-brand-primary)] mb-4">
-                          Co zawiera MVP
+                          Co obejmuje
                         </p>
                         <ul className="space-y-3">
                           {item.bullets.map((b) => (
@@ -260,11 +248,10 @@ export default function WkrotcePage() {
             style={{ background: "var(--color-bg-hero)" }}
           >
             <h2 className="text-3xl md:text-4xl font-bold font-display mb-3" style={{ color: "var(--color-text-light)" }}>
-              Chcesz dostać info gdy ruszamy?
+              Masz sprawę w sądzie?
             </h2>
             <p className="text-lg mb-8 max-w-xl mx-auto" style={{ color: "var(--color-text-light-secondary)" }}>
-              Zostaw e-mail w formularzu zgłoszenia — o starcie każdej inicjatywy poinformujemy
-              Cię osobiście.
+              Opisz sprawę i dołącz dokumenty. Wynik analizy dostaniesz zwykle w ciągu 15 minut.
             </p>
             <div className="flex flex-wrap justify-center gap-3">
               <Link

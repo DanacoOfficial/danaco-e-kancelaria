@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { Check, Zap, Sparkles, User, ChevronDown, ChevronUp } from "lucide-react";
-import { BASE_PLANS, PREMIUM_PLAN, ADDONS, OVERAGE } from "@/data/plans";
+import { BASE_PLANS, PREMIUM_PLAN, ADDONS } from "@/data/plans";
 import { trackFunnel } from "@/lib/analytics";
 import { normalizujDodatki, przelaczDodatek } from "@/lib/pricing";
 import CenaNetto from "@/components/ui/CenaNetto";
@@ -27,8 +27,6 @@ export interface CartState {
 
 interface StepCartProps {
   fileCount: number;
-  estimatedPages?: number;
-  estimatedMb?: number;
   initialPlanId?: string;
   /** Dodatki z odsyłacza cennika (`/zgloszenie?addon=`). */
   initialAddons?: string[];
@@ -37,8 +35,6 @@ interface StepCartProps {
 
 export default function StepCart({
   fileCount,
-  estimatedPages = 0,
-  estimatedMb = 0,
   initialPlanId,
   initialAddons = [],
   onChange,
@@ -61,18 +57,13 @@ export default function StepCart({
   // (np. po deeplinku do legacy planId który został usunięty)
   const plan = planyKoszyka.find(p => p.id === selectedPlanId) || BASE_PLANS[0];
 
-  // Oblicz nadwyżki dokumentów
-  const overagePages = Math.max(0, estimatedPages - plan.docLimit.pages);
-  const overageMb = Math.max(0, estimatedMb - plan.docLimit.mb);
-  const overageCost = overagePages * OVERAGE.perExtraPage + Math.ceil(overageMb) * OVERAGE.perExtraMb;
-
-  // Suma
+  // Suma (cena ryczałtowa pakietu, bez nadwyżek za liczbę stron i rozmiar)
   const addonsCost = selectedAddons.reduce((sum, id) => {
     const addon = ADDONS.find(a => a.id === id);
     return sum + (addon?.price || 0);
   }, 0);
 
-  const totalZl = plan.price + addonsCost + overageCost;
+  const totalZl = plan.price + addonsCost;
   const totalAmount = totalZl * 100; // grosz
 
   // Powiadom rodzica
@@ -154,7 +145,7 @@ export default function StepCart({
                       )}
                     </div>
                     <p className="text-xs text-[var(--color-text-muted)]">
-                      {p.tagline} · do {p.docLimit.pages} str. / {p.docLimit.mb} MB
+                      {p.tagline}
                     </p>
                   </div>
                 </div>
@@ -311,23 +302,6 @@ export default function StepCart({
         </div>
       )}
 
-      {/* ── Nadwyżka dokumentów ─────────────────────────────────────────── */}
-      {overageCost > 0 && (
-        <div className="mb-4 p-3 rounded-xl border border-amber-200 bg-amber-50 text-sm">
-          <p className="font-medium text-amber-800 mb-1">Przekroczono limit dokumentów pakietu</p>
-          <p className="text-xs text-amber-700 mb-1">
-            Limit pakietu: {plan.docLimit.pages} stron / {plan.docLimit.mb} MB.
-            Twoje pliki: ~{estimatedPages} stron / {estimatedMb.toFixed(1)} MB.
-          </p>
-          {overagePages > 0 && (
-            <p className="text-xs text-amber-700">+{overagePages} str. × {OVERAGE.perExtraPage} zł = +{overagePages * OVERAGE.perExtraPage} zł</p>
-          )}
-          {Math.ceil(overageMb) > 0 && (
-            <p className="text-xs text-amber-700">+{Math.ceil(overageMb)} MB × {OVERAGE.perExtraMb} zł = +{Math.ceil(overageMb) * OVERAGE.perExtraMb} zł</p>
-          )}
-        </div>
-      )}
-
       {/* ── Podsumowanie koszyka ─────────────────────────────────────────── */}
       <div className="border border-[var(--color-border-subtle)] rounded-xl p-4 bg-[var(--color-bg-surface)]">
         <p className="text-xs font-semibold uppercase tracking-wide text-[var(--color-text-muted)] mb-2">
@@ -347,12 +321,6 @@ export default function StepCart({
               </div>
             );
           })}
-          {overageCost > 0 && (
-            <div className="flex justify-between text-sm text-amber-700">
-              <span>Nadwyżka dokumentów</span>
-              <span>+{overageCost} zł netto</span>
-            </div>
-          )}
           <RozbicieVat nettoGr={totalAmount} className="border-t border-[var(--color-border-subtle)] pt-2 mt-1" />
         </div>
       </div>

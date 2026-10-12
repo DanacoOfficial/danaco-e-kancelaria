@@ -34,7 +34,7 @@ export default function OfertaDodatkowa() {
             <Gavel size={22} className="text-[var(--color-brand-gold)] mb-3" />
             <h3 className="text-2xl font-bold font-display mb-2">Analiza VIP</h3>
             <ul className="space-y-1.5 mb-4 flex-1">
-              {["Analiza indywidualna dla spraw złożonych lub o wysokiej stawce", "Od 1 000 zł netto", "Czas realizacji do 72 godzin"].map((f) => (
+              {["Analiza indywidualna dla spraw złożonych lub o wysokiej stawce", "1 000 zł netto", "Czas realizacji do 72 godzin"].map((f) => (
                 <li key={f} className="flex items-start gap-2 text-sm text-[var(--color-text-secondary)]">
                   <Check size={14} className="text-[var(--color-brand-gold)] shrink-0 mt-0.5" />{f}
                 </li>

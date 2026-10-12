@@ -302,7 +302,7 @@ export default function ZamowProdukt({ produktId, etykieta, akcent = "var(--colo
                       <strong>{formatKwoty(zamowienie.kwotaGr, zamowienie.waluta)}</strong>
                     </p>
                   )}
-                  {zamowienie.rabat === "early-access" && <p className="text-xs">Cena early-access: −40% na pierwszą sesję.</p>}
+                  {zamowienie.rabat === "early-access" && <p className="text-xs">Cena wcześniejszego dostępu: −40% na pierwszą sesję.</p>}
                   {oferta.rodzaj === "abonament" && (
                     <p className="text-xs text-[var(--color-text-muted)]">Kwota płatna {oferta.okresMiesiecy === 12 ? "co rok" : "co miesiąc"}; abonament odnawia się automatycznie. Zrezygnujesz z niego w panelu konta; działa wtedy do końca opłaconego okresu.</p>
                   )}

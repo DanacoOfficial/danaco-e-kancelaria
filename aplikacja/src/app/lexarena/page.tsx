@@ -21,7 +21,6 @@ import {
   BarChart3,
   Users,
   Brain,
-  Zap,
   Crown,
   Star,
   Quote,
@@ -36,7 +35,7 @@ import { JusticeIcon, StampIcon, ParagraphIcon } from "@/components/icons/LegalI
 export const metadata: Metadata = {
   title: "Przygotowanie do rozprawy — LexArena",
   description:
-    "LexArena przeprowadza Cię przez próbną rozprawę: pytania sądu, słabe punkty, skrypt odpowiedzi. Termin startu ogłosimy — zapisz się na listę (−40%).",
+    "LexArena przeprowadza Cię przez próbną rozprawę: pytania sądu, słabe punkty, skrypt odpowiedzi. Zapisz się na listę wcześniejszego dostępu (−40%) albo kup od razu.",
   keywords: [
     "jak przygotować się do rozprawy sądowej",
     "przygotowanie do rozprawy sądowej",
@@ -51,7 +50,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Przygotowanie do rozprawy — LexArena",
     description:
-      "Przećwicz własną rozprawę, zanim się odbędzie. LexArena zadaje pytania sądu, wskazuje słabe punkty, daje skrypt odpowiedzi. Termin startu ogłosimy, −40% dla zapisanych.",
+      "Przećwicz własną rozprawę, zanim się odbędzie. LexArena zadaje pytania sądu, wskazuje słabe punkty, daje skrypt odpowiedzi. −40% dla zapisanych na listę wcześniejszego dostępu.",
     url: "https://e-kancelaria.app/lexarena",
     siteName: "e-kancelaria.app",
     locale: "pl_PL",
@@ -69,7 +68,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Przygotowanie do rozprawy — LexArena",
     description:
-      "Przećwicz rozprawę, poznaj pytania sądu i słabe punkty swojej sprawy. Termin startu zostanie ogłoszony.",
+      "Przećwicz rozprawę, poznaj pytania sądu i słabe punkty swojej sprawy.",
     images: ["https://e-kancelaria.app/og-image.png"],
   },
 };
@@ -99,7 +98,7 @@ const howItWorks = [
   {
     step: "03",
     Icon: MessageSquare,
-    title: "Live sesja — przesłuchanie",
+    title: "Sesja na żywo — przesłuchanie",
     time: "30-60 minut",
     desc: "15-30 rund pytań. Sędzia w symulacji pyta neutralnie. Pełnomocnik strony przeciwnej w symulacji atakuje Twoje argumenty. System w tle ocenia spójność, ton i powołane przepisy.",
   },
@@ -108,7 +107,7 @@ const howItWorks = [
     Icon: FileCheck,
     title: "Raport końcowy PDF",
     time: "15 minut po sesji",
-    desc: "Scoring szans (0-100, orientacyjny, oparty na przebiegu sesji), top 5 ryzyk procesowych, rekomendacje przed rozprawą, skrypt sugerowanych odpowiedzi na 10 najbardziej prawdopodobnych pytań oraz kierunki orzecznicze do weryfikacji w Danaco LEX.",
+    desc: "Ocena szans (0-100, orientacyjna, oparta na przebiegu sesji), pięć najważniejszych ryzyk procesowych, rekomendacje przed rozprawą, skrypt sugerowanych odpowiedzi na 10 najbardziej prawdopodobnych pytań oraz kierunki orzecznicze do weryfikacji w Danaco LEX.",
   },
 ];
 
@@ -118,7 +117,7 @@ const pakiety = [
     name: "LexArena Solo",
     kicker: "Tryb tekstowy, samodzielny",
     price: "799 zł",
-    priceNote: "jednorazowo · early-access: 479 zł netto (−40%)",
+    priceNote: "jednorazowo · wcześniejszy dostęp: 479 zł netto (−40%)",
     Icon: Target,
     color: "primary",
     highlight: false,
@@ -137,9 +136,9 @@ const pakiety = [
   {
     id: "live",
     name: "LexArena Live",
-    kicker: "Tryb głosowy + supervisor",
+    kicker: "Tryb głosowy + nadzór prawnika",
     price: "1 499 zł",
-    priceNote: "jednorazowo · early-access: 899 zł netto (−40%)",
+    priceNote: "jednorazowo · wcześniejszy dostęp: 899 zł netto (−40%)",
     Icon: Mic,
     color: "gold",
     highlight: true,
@@ -162,7 +161,7 @@ const pakiety = [
     name: "LexArena Premium",
     kicker: "Pełna obsługa procesowa",
     price: "2 499 zł",
-    priceNote: "pakiet · early-access: 1 499 zł netto (−40%)",
+    priceNote: "pakiet · wcześniejszy dostęp: 1 499 zł netto (−40%)",
     Icon: Crown,
     color: "premium",
     highlight: false,
@@ -207,22 +206,17 @@ const technologia = [
   {
     Icon: Brain,
     title: "Danaco Core LexAI™",
-    desc: "Trzy niezależne moduły (sędzia / pełnomocnik strony przeciwnej / obserwator-ewaluator). Każda ma własny kontekst, pamięć rundy i ograniczenia etyczne.",
+    desc: "Silnik odgrywa sędziego i pełnomocnika strony przeciwnej, prowadzi kolejne rundy pytań na podstawie Twojego briefu i odpowiedzi, a po sesji ocenia jej przebieg.",
   },
   {
     Icon: BookOpen,
-    title: "RAG z Biblioteki Precedensów",
-    desc: "Przy każdej rundzie wyszukiwanie w bazie Danaco LEX — orzeczenia SN, SA i SO. Argumenty przeciwnika w symulacji są oparte na linii orzeczniczej.",
+    title: "Danaco LEX",
+    desc: "Raport wskazuje kierunki orzecznicze do weryfikacji w bazie Danaco LEX — orzeczenia Sądu Najwyższego, sądów apelacyjnych i okręgowych.",
   },
   {
-    Icon: BarChart3,
-    title: "Baseline z Legal Atlas",
-    desc: "Scoring prawdopodobieństwa oparty na danych: consumer loss rate per sąd, statystyki typów spraw, trendy kwartalne. Nie wróżba, tylko statystyka.",
-  },
-  {
-    Icon: Zap,
-    title: "Streaming na Cloudflare",
-    desc: "Odpowiedzi w czasie rzeczywistym (SSE). Stan sesji w D1. Niska latencja.",
+    Icon: FileCheck,
+    title: "Raport PDF i skrypt odpowiedzi",
+    desc: "Po zakończeniu sesji powstaje raport: ocena szans, najważniejsze ryzyka procesowe, rekomendacje przed rozprawą i skrypt sugerowanych odpowiedzi.",
   },
 ];
 
@@ -235,7 +229,7 @@ const bezpieczenstwo = [
   {
     Icon: Shield,
     title: "Aplikacja na serwerach w UE",
-    desc: "Treść sesji trafia do dostawcy usług przetwarzania danych (Anthropic, USA) — zasady przekazania danych opisuje Polityka prywatności.",
+    desc: "Treść sesji trafia do zaufanego dostawcy przetwarzania w USA na podstawie standardowych klauzul umownych — zasady opisuje Polityka prywatności.",
   },
   {
     Icon: FileCheck,
@@ -264,15 +258,15 @@ const faq = [
   },
   {
     q: "Czy mogę powtórzyć sesję z tą samą sprawą?",
-    a: "W pakiecie Premium — tak, 3 sesje w cenie. W Solo/Live jedna sesja, ale dostęp do nagrania i raportu masz 90-180 dni. Drugą sesję możesz dokupić z 30% rabatem.",
+    a: "W pakiecie Premium — tak, 3 sesje w cenie. W Solo/Live jedna sesja, ale dostęp do nagrania i raportu masz 90-180 dni.",
   },
   {
     q: "Co z bezpieczeństwem moich danych?",
-    a: "Połączenie jest szyfrowane, aplikacja działa na serwerach w UE, a treść sesji trafia do dostawcy usług przetwarzania danych (Anthropic, USA) — szczegóły w Polityce prywatności. Twoich spraw nie wykorzystujemy do budowy własnych baz wiedzy. Możesz zażądać usunięcia danych w każdej chwili.",
+    a: "Połączenie jest szyfrowane, aplikacja działa na serwerach w UE, a treść sesji trafia do zaufanego dostawcy przetwarzania w USA na podstawie standardowych klauzul umownych — szczegóły w Polityce prywatności. Twoich spraw nie wykorzystujemy do budowy własnych baz wiedzy. Możesz zażądać usunięcia danych w każdej chwili.",
   },
   {
-    q: "Kiedy dokładnie startuje LexArena?",
-    a: "Termin startu zostanie ogłoszony; osoby z listy oczekujących dostaną wiadomość jako pierwsze (closed beta dla wybranych, najpierw użytkownicy z aktywnymi sprawami). Early-access z listy oczekujących: automatyczny rabat 40% na pierwszą sesję — bez kodu, bez kruczków.",
+    q: "Jak działa rabat 40% dla osób z listy?",
+    a: "Adres e-mail zapisany na liście wcześniejszego dostępu otrzymuje automatyczny rabat 40% na pierwszą sesję — bez kodu, bez kruczków. Rabat naliczany jest przy zakupie.",
   },
   {
     q: "Czy kancelarie mogą to kupić dla klientów?",
@@ -368,10 +362,6 @@ export default function LexArenaPage() {
                 <span className="text-sm font-semibold uppercase tracking-[0.14em] text-[var(--color-brand-gold)]">
                   LexArena · Symulator Rozprawy
                 </span>
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[var(--color-brand-gold)]/20 border border-[var(--color-brand-gold)]/40 text-[11px] font-bold uppercase tracking-widest text-[var(--color-brand-gold)]">
-                  <Clock size={11} />
-                  Termin startu wkrótce
-                </span>
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/20 text-[11px] font-bold uppercase tracking-widest text-white">
                   <Star size={11} />
                   Premiera — pierwszy w Polsce
@@ -395,7 +385,7 @@ export default function LexArenaPage() {
               >
                 System odgrywa sędziego i adwokata strony przeciwnej.
                 Zadaje pytania, weryfikuje Twoje argumenty, atakuje słabe punkty.
-                Po 30-60 minutach dostajesz raport ze <strong>scoringiem szans</strong>,{" "}
+                Po 30-60 minutach dostajesz raport z <strong>oceną szans</strong>,{" "}
                 <strong>skryptem odpowiedzi</strong> i{" "}
                 <strong>kierunkami orzeczniczymi do weryfikacji w Danaco LEX</strong>.
               </p>
@@ -416,7 +406,7 @@ export default function LexArenaPage() {
                   }}
                 >
                   <Sparkles size={14} />
-                  <span className="text-xs font-bold uppercase tracking-wider">Early-access</span>
+                  <span className="text-xs font-bold uppercase tracking-wider">Wcześniejszy dostęp</span>
                 </div>
                 <div className="text-white text-sm md:text-base">
                   <strong className="text-[var(--color-brand-gold)]">−40% rabatu</strong> na
@@ -443,12 +433,12 @@ export default function LexArenaPage() {
               {/* Most do analizy — dla osob z rozprawa na widoku, zanim
                   LexArena ruszy. */}
               <div className="mt-6 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-white/80">
-                <span>Rozprawa już niedługo, a LexArena jeszcze nie wystartowała?</span>
+                <span>Rozprawa już niedługo i potrzebujesz analizy sprawy?</span>
                 <Link
                   href="/zgloszenie"
                   className="inline-flex items-center gap-1 font-semibold text-[var(--color-brand-gold)] hover:underline"
                 >
-                  Zamów analizę sprawy dostępną od razu — od 149 zł netto
+                  Zamów analizę sprawy — od 149 zł netto
                   <ArrowRight size={14} />
                 </Link>
               </div>
@@ -458,7 +448,7 @@ export default function LexArenaPage() {
                 {[
                   { Icon: JusticeIcon, text: "Sędzia + przeciwnik w symulacji" },
                   { Icon: ParagraphIcon, text: "Kierunki orzecznicze do weryfikacji w Danaco LEX" },
-                  { Icon: StampIcon, text: "Raport PDF + scoring" },
+                  { Icon: StampIcon, text: "Raport PDF + ocena szans" },
                   { Icon: Lock, text: "Szyfrowane połączenie, aplikacja w UE" },
                 ].map(({ Icon, text }) => (
                   <div
@@ -669,7 +659,7 @@ export default function LexArenaPage() {
                 className="text-base max-w-2xl mx-auto"
                 style={{ color: "var(--color-text-secondary)" }}
               >
-                Early-access subscribers dostają <strong>−40% rabatu</strong> na pierwszą
+                Osoby z listy wcześniejszego dostępu dostają <strong>−40% rabatu</strong> na pierwszą
                 sesję, niezależnie od wybranego pakietu.
               </p>
             </div>
@@ -902,12 +892,11 @@ export default function LexArenaPage() {
                 className="text-base max-w-2xl mx-auto"
                 style={{ color: "var(--color-text-secondary)" }}
               >
-                LexArena to czteromodułowa architektura zbudowana na platformie
-                Danaco Core.
+                LexArena działa na platformie Danaco Core.
               </p>
             </div>
 
-            <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div className="grid md:grid-cols-3 gap-6">
               {technologia.map(({ Icon, title, desc }) => (
                 <div
                   key={title}
@@ -1080,7 +1069,7 @@ export default function LexArenaPage() {
                   className="text-xs font-bold uppercase tracking-widest"
                   style={{ color: "var(--color-brand-gold)" }}
                 >
-                  Lista oczekujących · Early-access
+                  Lista wcześniejszego dostępu
                 </span>
               </div>
               <h2
@@ -1096,8 +1085,8 @@ export default function LexArenaPage() {
                 className="text-base max-w-2xl mx-auto"
                 style={{ color: "var(--color-text-light-secondary)" }}
               >
-                Dostęp na zaproszenie dla osób z listy, a po starcie komercyjnym
-                automatyczny <strong className="text-[var(--color-brand-gold)]">−40% rabatem</strong>{" "}
+                Zapisz się na listę, a otrzymasz automatyczny{" "}
+                <strong className="text-[var(--color-brand-gold)]">rabat −40%</strong>{" "}
                 na pierwszą sesję.
               </p>
             </div>
@@ -1117,13 +1106,13 @@ export default function LexArenaPage() {
                 className="text-xs font-semibold uppercase tracking-widest mb-1"
                 style={{ color: "var(--color-brand-primary)" }}
               >
-                Roadmap
+                Plan rozwoju
               </p>
               <p
                 className="text-lg font-bold"
                 style={{ color: "var(--color-text-primary)" }}
               >
-                LexArena to jedna z czterech nadchodzących inicjatyw.
+                LexArena to jedna z czterech inicjatyw platformy.
               </p>
               <p
                 className="text-sm mt-1"
@@ -1142,7 +1131,7 @@ export default function LexArenaPage() {
                   color: "var(--color-text-on-brand)",
                 }}
               >
-                <TrendingUp size={16} /> Zobacz roadmap
+                <TrendingUp size={16} /> Zobacz plan rozwoju
               </Link>
               <Link
                 href="/legal-atlas"

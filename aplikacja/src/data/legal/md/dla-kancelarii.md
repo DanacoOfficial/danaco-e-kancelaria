@@ -8,8 +8,8 @@ Platforma może być wykorzystywana jako narzędzie wspierające porządkowanie 
 1. uporządkowanie materiału wejściowego od klienta,
 2. digitalizacja i standaryzacja zgłoszeń,
 3. przygotowanie treści pomocniczych,
-4. wsparcie organizacyjne dla procesów intake i obsługi spraw,
-5. rozwiązania white-label albo B2B, jeżeli Operator przewiduje taki model.
+4. wsparcie organizacyjne dla procesów przyjmowania i obsługi spraw,
+5. rozwiązania B2B oparte na pakietach kredytów i REST API.
 
 ## Zastrzeżenie
 

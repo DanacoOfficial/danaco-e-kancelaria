@@ -24,7 +24,7 @@ export const faqItems: FAQItem[] = [
   },
   {
     q: "Czy mogę użyć analizy w sądzie?",
-    a: "Analiza zawiera podstawy prawne, orzecznictwo i gotowe pisma procesowe z sygnaturami orzeczeń. Możesz wykorzystać je jako materiał pomocniczy przy sporządzaniu pism.",
+    a: "Analiza zawiera podstawy prawne, orzecznictwo i gotowe pisma procesowe z sygnaturami orzeczeń. Możesz wykorzystać je przy sporządzaniu pism.",
   },
   {
     q: "Co jeśli moja sprawa jest skomplikowana?",
@@ -32,7 +32,7 @@ export const faqItems: FAQItem[] = [
   },
   {
     q: "Czy moje dane są bezpieczne?",
-    a: "Dane są chronione technicznie: szyfrowanie w transmisji (TLS) oraz w spoczynku w usługach Cloudflare (AES-256). Aplikacja i serwer analizy działają na serwerach OVH we Francji (UE). Treść zgłoszenia jest przekazywana dostawcy usług przetwarzania danych (Anthropic, USA) — szczegóły znajdziesz w Polityce prywatności. Usunięcie danych możliwe jest na Twoje żądanie.",
+    a: "Dane są chronione technicznie: szyfrowanie w transmisji (TLS) oraz w spoczynku w usługach Cloudflare (AES-256). Aplikacja i serwer analizy działają na serwerach OVH we Francji (UE). Treść zgłoszenia jest przekazywana zaufanemu dostawcy przetwarzania w USA na podstawie standardowych klauzul umownych — szczegóły znajdziesz w Polityce prywatności. Usunięcie danych możliwe jest na Twoje żądanie.",
   },
   {
     q: "Jakie formy płatności akceptujecie?",
@@ -40,7 +40,7 @@ export const faqItems: FAQItem[] = [
   },
   {
     q: "Czy mogę wgrać kilka dokumentów naraz?",
-    a: `Tak. Cena zależy od pakietu, nie od liczby plików: pakiety kosztują od ${NAJTANSZY_PAKIET.price} zł netto do ${NAJDROZSZY_PAKIET.price} zł netto, a każdy ma limit materiału — od ${NAJTANSZY_PAKIET.docLimit.pages} stron i ${NAJTANSZY_PAKIET.docLimit.mb} MB do ${NAJDROZSZY_PAKIET.docLimit.pages} stron i ${NAJDROZSZY_PAKIET.docLimit.mb} MB. Dodatki ${ADDONS.map((a) => `${a.name} (+${a.price} zł netto)`).join(" i ")} dobierasz w koszyku, a kolejny dokument do zakończonej sprawy dodasz Rozbudową analizy za ${ROZBUDOWA_ANALIZY.price} zł netto.`,
+    a: `Tak. Cena zależy od pakietu, nie od liczby plików: pakiety kosztują od ${NAJTANSZY_PAKIET.price} zł netto do ${NAJDROZSZY_PAKIET.price} zł netto. Dodatki ${ADDONS.map((a) => `${a.name} (+${a.price} zł netto)`).join(" i ")} dobierasz w koszyku, a kolejny dokument do zakończonej sprawy dodasz Rozbudową analizy za ${ROZBUDOWA_ANALIZY.price} zł netto.`,
   },
   {
     q: "Czy wynik można pobrać jako PDF?",

@@ -14,7 +14,6 @@ export interface Plan {
   price: number; // zł — flat fee, no overage
   tagline: string;
   badge?: string;
-  docLimit: { pages: number; mb: number };
   features: string[];
   addonsAllowed: string[];
   color: PlanColor;
@@ -38,7 +37,6 @@ export const BASE_PLANS: Plan[] = [
     name: "Sprawdź sytuację",
     price: 149,
     tagline: "Wiesz, czy masz szanse — i co robić",
-    docLimit: { pages: 15, mb: 10 },
     features: [
       "Analiza prawna sprawy",
       "Podstawy prawne (KC / KPC / KK)",
@@ -54,7 +52,6 @@ export const BASE_PLANS: Plan[] = [
     price: 299,
     tagline: "Wiesz, co robić, kiedy i dlaczego",
     badge: "Polecany",
-    docLimit: { pages: 18, mb: 12 },
     features: [
       "Wszystko z „Sprawdź sytuację”",
       "Identyfikacja przemilczeń w dokumencie",
@@ -72,7 +69,6 @@ export const BASE_PLANS: Plan[] = [
     price: 399,
     tagline: "Pismo procesowe gotowe do złożenia w sądzie",
     badge: PLAKIETKA_PAKIETU_Z_PISMEM,
-    docLimit: { pages: 20, mb: 15 },
     features: [
       "Wszystko z „Sprawdź sytuację”",
       "Gotowe pismo procesowe (PDF)",
@@ -88,7 +84,6 @@ export const BASE_PLANS: Plan[] = [
     name: "Analiza + Orzecznictwo",
     price: 449,
     tagline: "Głębia prawna na poziomie kancelarii",
-    docLimit: { pages: 25, mb: 20 },
     features: [
       "Wszystko z „Analiza + Strategia”",
       "Wyroki SN i sądów apelacyjnych z sygnaturami",
@@ -105,7 +100,6 @@ export const BASE_PLANS: Plan[] = [
     price: 549,
     tagline: "Analiza. Strategia. Pismo. Mapa sprawy.",
     badge: "Kompletny",
-    docLimit: { pages: 30, mb: 25 },
     features: [
       "Wszystko z „Gotowego pisma”",
       "Orzecznictwo SN i SA z sygnaturami",
@@ -130,7 +124,6 @@ export const PREMIUM_PLAN: Plan = {
   price: 1000,
   tagline: "Dla spraw o najwyższej stawce",
   badge: "Premium",
-  docLimit: { pages: 50, mb: 50 },
   features: [
     `Pisemna konsultacja prawna — odpowiedź ${CZAS_KONSULTACJI.odpowiedz}`,
     "Indywidualna analiza prowadzona osobiście",
@@ -203,12 +196,6 @@ export function dodatekPoId(id: string): Addon {
   if (!dodatek) throw new Error(`Brak dodatku ${id} w katalogu`);
   return dodatek;
 }
-
-/**
- * Overage — zachowane jako 0/0 dla backwards compatibility z istniejącym kodem
- * w StepCart i pricing.test.ts. Flat fee oznacza brak nadwyżek.
- */
-export const OVERAGE = { perExtraPage: 0, perExtraMb: 0 };
 
 /**
  * Ceny wszystkich publicznie oferowanych pakietow, rosnaco.

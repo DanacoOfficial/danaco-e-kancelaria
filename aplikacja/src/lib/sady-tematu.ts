@@ -17,7 +17,8 @@ type Sad = {
 };
 type SadyMiasta = { rejonowe: Sad[]; okregowe: Sad[]; apelacyjny: Sad | null };
 
-const MIASTA = migawka.miasta as Record<string, SadyMiasta>;
+/** Sądy apelacyjne, okręgowe i rejonowe wg slugów miast (wykaz sądów na stronie Legal Atlas). */
+export const MIASTA = migawka.miasta as Record<string, SadyMiasta>;
 export const ZRODLO_SADOW = migawka.zrodlo;
 export const POBRANO_SADY = migawka.pobrano;
 

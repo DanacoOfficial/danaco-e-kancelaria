@@ -13,10 +13,10 @@ const ROLE_OPTIONS = [
 ] as const;
 
 const INTEREST_OPTIONS: { id: string; label: string }[] = [
-  { id: "beta-invite", label: "Zaproszenie do closed bety" },
-  { id: "launch-notify", label: "Powiadomienie o starcie komercyjnym" },
-  { id: "early-access-discount", label: "Early-access — 40% rabatu na pierwszą sesję" },
-  { id: "b2b-demo", label: "Demo B2B dla kancelarii / firmy" },
+  { id: "beta-invite", label: "Zaproszenie do wcześniejszego dostępu" },
+  { id: "launch-notify", label: "Powiadomienia o nowościach w LexArena" },
+  { id: "early-access-discount", label: "Wcześniejszy dostęp — 40% rabatu na pierwszą sesję" },
+  { id: "b2b-demo", label: "Oferta B2B dla kancelarii / firmy" },
   { id: "media-press", label: "Materiały prasowe o LexArena" },
 ];
 
@@ -152,7 +152,7 @@ export default function LexArenaWaitlistForm() {
             className="text-xs font-semibold uppercase tracking-wider"
             style={{ color: "var(--color-brand-gold-ink)" }}
           >
-            Lista oczekujących · LexArena
+            Lista wcześniejszego dostępu · LexArena
           </p>
         </div>
         <h3
@@ -162,7 +162,7 @@ export default function LexArenaWaitlistForm() {
           Zapisz się i bądź pierwszy
         </h3>
         <p className="text-sm" style={{ color: "var(--color-text-secondary)" }}>
-          Early-access — <strong>40% rabatu</strong> na pierwszą sesję. Bez spamu. Wypisujesz się jednym kliknięciem.
+          Wcześniejszy dostęp — <strong>40% rabatu</strong> na pierwszą sesję. Bez spamu. Wypisujesz się jednym kliknięciem.
         </p>
       </div>
 

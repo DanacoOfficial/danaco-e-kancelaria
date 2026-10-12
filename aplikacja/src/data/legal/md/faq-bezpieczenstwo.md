@@ -6,11 +6,11 @@ Operator stosuje środki ochrony danych: połączenie z serwisem jest szyfrowane
 
 ### Czy dane Użytkownika są wykorzystywane do budowy własnych baz wiedzy?
 
-Nie. Dokumenty ani opis sprawy nie są wykorzystywane do budowy własnych baz wiedzy. Do przygotowania analizy treść zgłoszenia jest przekazywana dostawcy usług przetwarzania danych i infrastruktury informatycznej (Anthropic PBC, USA). Zasady przetwarzania danych przez dostawcę wynikają z warunków jego usługi i są opisane w Polityce prywatności (§ 14).
+Nie. Dokumenty ani opis sprawy nie są wykorzystywane do budowy własnych baz wiedzy. Do przygotowania analizy treść zgłoszenia jest przekazywana zaufanemu dostawcy przetwarzania w USA na podstawie standardowych klauzul umownych. Zasady przetwarzania danych są opisane w Polityce prywatności (§ 14).
 
 ### Gdzie przechowywane są dane?
 
-Aplikacja, serwer analizy i baza przepisów działają na serwerach OVH SAS we Francji (UE). Zgłoszenia i załączniki są przechowywane w usługach Cloudflare (baza w regionie europejskim, lokalizację plików wyznacza dostawca). Poza Unię Europejską trafia treść przekazywana dostawcy usług przetwarzania danych (Anthropic, USA) oraz dane przetwarzane przy wysyłce wiadomości e-mail (Resend, USA); płatności obsługuje Stripe. Szczegóły zawierają Polityka prywatności i Klauzula RODO.
+Aplikacja, serwer analizy i baza przepisów działają na serwerach OVH SAS we Francji (UE). Zgłoszenia i załączniki są przechowywane w usługach Cloudflare (baza w regionie europejskim, lokalizację plików wyznacza dostawca). Poza Unię Europejską trafia treść przekazywana zaufanemu dostawcy przetwarzania (standardowe klauzule umowne) oraz dane przetwarzane przy wysyłce wiadomości e-mail (Resend, USA); płatności obsługuje Stripe. Szczegóły zawierają Polityka prywatności i Klauzula RODO.
 
 ### Jak długo przechowywane są dokumenty?
 

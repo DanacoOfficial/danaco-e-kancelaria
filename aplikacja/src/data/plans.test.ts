@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import {
-  BASE_PLANS, PREMIUM_PLAN, ADDONS, OVERAGE, PRODUKTY_DOKUPIENIA, PLAKIETKA_PAKIETU_Z_PISMEM, NAJTANSZY_PAKIET_Z_PISMEM,
+  BASE_PLANS, PREMIUM_PLAN, ADDONS, PRODUKTY_DOKUPIENIA, PLAKIETKA_PAKIETU_Z_PISMEM, NAJTANSZY_PAKIET_Z_PISMEM,
 } from "./plans";
 
 // Struktura cennika — stan po decyzji Operatora z 02.09.2026 (pięć pakietów bazowych, Demo wycofane 04.09.2026).
@@ -98,12 +98,8 @@ describe("PRODUKTY_DOKUPIENIA — link w mailu z wynikiem", () => {
   });
 });
 
-describe("OVERAGE — flat fee, brak nadwyżek", () => {
-  it("perExtraPage = 0 (flat fee policy)", () => {
-    expect(OVERAGE.perExtraPage).toBe(0);
-  });
-
-  it("perExtraMb = 0 (flat fee policy)", () => {
-    expect(OVERAGE.perExtraMb).toBe(0);
+describe("cena ryczałtowa — pakiety nie mają limitów stron ani megabajtów", () => {
+  it("żaden pakiet nie ma pola docLimit", () => {
+    for (const p of [...BASE_PLANS, PREMIUM_PLAN]) expect(p).not.toHaveProperty("docLimit");
   });
 });

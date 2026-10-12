@@ -93,7 +93,7 @@ const packages: Package[] = [
     tier: "Basic",
     name: planPoId("basic").name,
     price: planPoId("basic").price,
-    subtitle: "1 dok. · do 15 stron / 10 MB",
+    subtitle: "",
     tagline: "Wiesz, na czym stoisz",
     badge: null,
     isPopular: false,
@@ -114,7 +114,7 @@ const packages: Package[] = [
     tier: "Standard",
     name: planPoId("standard").name,
     price: planPoId("standard").price,
-    subtitle: "1 dok. · do 18 stron / 12 MB",
+    subtitle: "",
     tagline: "Wiesz, co robić, kiedy i dlaczego",
     badge: "Polecany",
     isPopular: false,
@@ -135,7 +135,7 @@ const packages: Package[] = [
     tier: "Pro",
     name: planPoId("pro").name,
     price: planPoId("pro").price,
-    subtitle: "1 dok. · do 20 stron / 15 MB",
+    subtitle: "",
     tagline: "Gotowe do złożenia w sądzie",
     badge: PLAKIETKA_PAKIETU_Z_PISMEM,
     isPopular: true,
@@ -154,7 +154,7 @@ const packages: Package[] = [
     tier: "Enterprise",
     name: planPoId("enterprise").name,
     price: planPoId("enterprise").price,
-    subtitle: "1–2 dok. · do 25 stron / 20 MB",
+    subtitle: "",
     tagline: "Głębia prawna na poziomie kancelarii",
     badge: null,
     isPopular: false,
@@ -173,7 +173,7 @@ const packages: Package[] = [
     tier: "Enterprise Plus",
     name: planPoId("pakiet-sprawy").name,
     price: planPoId("pakiet-sprawy").price,
-    subtitle: "do 3 dok. · do 30 stron / 25 MB",
+    subtitle: "",
     tagline: "Analiza. Strategia. Pismo. Mapa. Karta.",
     badge: "Kompletny",
     isPopular: false,
@@ -345,7 +345,7 @@ const pricingFaq: FAQItem[] = [
   },
   {
     q: "Co jeśli mam więcej niż jeden dokument?",
-    a: "Basic, Standard i Pro obsługują 1 dokument. Enterprise — 1–2 dokumenty. Pakiet Sprawy — do 3 dokumentów z analizą krzyżową między nimi. Przy większej liczbie dokumentów użyj Rozbudowy analizy dla kolejnych pism.",
+    a: "W jednym zgłoszeniu możesz dołączyć wiele dokumentów dotyczących sprawy; cena zależy od pakietu, nie od liczby plików. Pakiet Sprawy obejmuje analizę krzyżową dokumentów. Do zakończonej sprawy kolejne pisma dodasz Rozbudową analizy.",
   },
   {
     q: "Jaki jest zakres usługi?",
@@ -457,7 +457,7 @@ function PackageCard({ pkg }: { pkg: Package }) {
           </>
         )}
       </div>
-      <p className={`text-xs ${tm} mb-1.5`}>{pkg.subtitle}</p>
+      {pkg.subtitle && <p className={`text-xs ${tm} mb-1.5`}>{pkg.subtitle}</p>}
       <p className={`text-sm font-semibold pb-5 mb-5 border-b ${sep} ${
         isDark ? "text-[var(--color-brand-gold)]" : pkg.isPopular ? "text-[var(--color-brand-gold-ink)]" : "text-[var(--color-brand-primary)]"
       }`}>

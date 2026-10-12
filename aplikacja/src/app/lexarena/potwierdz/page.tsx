@@ -37,7 +37,7 @@ export default function PotwierdzenieListyPage() {
           ) : (
             <>
               <p className="text-base text-[var(--color-text-secondary)] mb-6">
-                Kliknij, aby potwierdzić, że ten adres e-mail należy do Ciebie i chcesz być na liście oczekujących z rabatem early-access.
+                Kliknij, aby potwierdzić, że ten adres e-mail należy do Ciebie i chcesz być na liście wcześniejszego dostępu z rabatem 40%.
               </p>
               <button type="button" onClick={() => void potwierdz()} disabled={trwa || !token}
                 className="px-6 py-3 rounded-[var(--radius-button)] bg-[var(--color-brand-primary)] text-white font-semibold disabled:opacity-60">

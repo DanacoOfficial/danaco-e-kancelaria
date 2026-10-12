@@ -35,12 +35,7 @@ Obowiązuje od: 23.10.2026 r.
 
 ## Ceny pakietów
 
-Ceny Usług w cenniku są cenami netto i mają charakter ryczałtowy: cena wybranego pakietu obejmuje opracowanie Materiałów mieszczących się w limicie stron i rozmiaru przewidzianym dla tego pakietu. Najtańszy pakiet kosztuje **149 zł** (cena netto). Aktualny wykaz pakietów, dodatków (w szczególności Lex Boost i Lex Boost+) oraz konsultacji eksperckiej znajduje się na stronie Cennik.
-
-## Limity dokumentów
-
-1. Limit liczby stron i rozmiaru Dokumentów zależy od wybranego pakietu i jest podany w cenniku oraz w formularzu zgłoszenia przed płatnością.
-2. Dokumenty przekraczające limit pakietu mogą zostać uwzględnione tylko w części mieszczącej się w limicie albo wymagać wyboru pakietu o wyższym limicie.
+Ceny Usług w cenniku są cenami netto i mają charakter ryczałtowy: cena wybranego pakietu obejmuje opracowanie przekazanych Materiałów, niezależnie od liczby stron. Najtańszy pakiet kosztuje **149 zł** (cena netto). Aktualny wykaz pakietów, dodatków (w szczególności Lex Boost i Lex Boost+) oraz konsultacji eksperckiej znajduje się na stronie Cennik.
 
 ## Cena końcowa
 
@@ -189,8 +184,8 @@ Platforma może być wykorzystywana jako narzędzie wspierające porządkowanie 
 1. uporządkowanie materiału wejściowego od klienta,
 2. digitalizacja i standaryzacja zgłoszeń,
 3. przygotowanie treści pomocniczych,
-4. wsparcie organizacyjne dla procesów intake i obsługi spraw,
-5. rozwiązania white-label albo B2B, jeżeli Operator przewiduje taki model.
+4. wsparcie organizacyjne dla procesów przyjmowania i obsługi spraw,
+5. rozwiązania B2B oparte na pakietach kredytów i REST API.
 
 ## Zastrzeżenie
 
@@ -256,15 +251,15 @@ Należy sprawdzić folder wiadomości niechcianych (SPAM), do którego mogła tr
 
 ### Gdzie są przechowywane dane kancelarii?
 
-Baza spraw i dokumenty są utrzymywane w Cloudflare (D1 i R2), a zaplecze platformy — na własnych serwerach Danaco w Unii Europejskiej. Treść sprawy przekazywana do analizy jest przetwarzana przez dostawcę usług przetwarzania danych i infrastruktury informatycznej (Anthropic). Szczegóły powierzenia i lokalizacji przetwarzania określa umowa powierzenia przetwarzania danych; przed przekazaniem akt klientów zalecany jest kontakt z Operatorem.
+Baza spraw i dokumenty są utrzymywane w Cloudflare (D1 i R2), a zaplecze platformy — na własnych serwerach Danaco w Unii Europejskiej. Treść sprawy przekazywana do analizy jest przetwarzana przez zaufanego dostawcę przetwarzania w USA na podstawie standardowych klauzul umownych. Szczegóły powierzenia i lokalizacji przetwarzania określa umowa powierzenia przetwarzania danych; przed przekazaniem akt klientów zalecany jest kontakt z Operatorem.
 
 ### Czy dane kancelarii są widoczne dla innych kancelarii?
 
-Nie. Izolacja danych między kancelariami jest podstawową zasadą platformy: każde zapytanie do bazy danych filtruje wyniki po identyfikatorze organizacji, a żaden element interfejsu nie może pokazać danych innej kancelarii. Prawnik jednej kancelarii nie uzyskuje dostępu do danych innej, nawet jeżeli obie korzystają z platformy.
+Nie. Dane każdego konta są od siebie odizolowane: sprawy, dokumenty i wyniki analiz są dostępne wyłącznie po zalogowaniu na konto, do którego należą. Użytkownik jednego konta nie uzyskuje dostępu do danych innego, nawet jeżeli oba korzystają z platformy.
 
 ### Czy dane kancelarii są wykorzystywane do budowy własnych baz wiedzy?
 
-Nie. Danaco nie wykorzystuje danych kancelarii — akt, dokumentów, pism ani korespondencji — do budowy własnych baz wiedzy. Treść sprawy jest przekazywana dostawcy usług przetwarzania danych (Anthropic) wyłącznie w celu wykonania analizy; zasady przetwarzania przez dostawcę określają warunki jego usługi oraz umowa powierzenia przetwarzania danych.
+Nie. Danaco nie wykorzystuje danych kancelarii — akt, dokumentów, pism ani korespondencji — do budowy własnych baz wiedzy. Treść sprawy jest przekazywana zaufanemu dostawcy przetwarzania w USA wyłącznie w celu wykonania analizy, na podstawie standardowych klauzul umownych oraz umowy powierzenia przetwarzania danych.
 
 ### Kto ma dostęp do silnika analitycznego?
 
@@ -272,27 +267,26 @@ Dane uwierzytelniające do usług przetwarzania danych znajdują się wyłączni
 
 ### Czy platforma spełnia wymogi RODO?
 
-Tak. Zaplecze platformy działa w Unii Europejskiej, a treść sprawy trafia do dostawcy usług przetwarzania danych (Anthropic, USA) zgodnie z umową powierzenia. Dane różnych organizacji są od siebie odizolowane, są szyfrowane w transmisji i w spoczynku, a użytkownik może żądać ich usunięcia. Przetwarzanie jest ograniczone do danych niezbędnych do działania platformy. Szczegóły określa umowa powierzenia przetwarzania danych.
+Tak. Zaplecze platformy działa w Unii Europejskiej, a treść sprawy trafia do zaufanego dostawcy przetwarzania w USA na podstawie standardowych klauzul umownych oraz umowy powierzenia. Dane różnych kont są od siebie odizolowane, są szyfrowane w transmisji i w spoczynku, a użytkownik może żądać ich usunięcia. Przetwarzanie jest ograniczone do danych niezbędnych do działania platformy. Szczegóły określa umowa powierzenia przetwarzania danych.
 
 ### Czy można żądać usunięcia wszystkich danych?
 
-Tak. W każdej chwili można żądać pełnego usunięcia danych kancelarii: spraw, dokumentów, korespondencji i danych klientów. Żądanie jest realizowane w ciągu 30 dni kalendarzowych. Po usunięciu dane nie są odtwarzalne.
+Tak. Konto wraz z przestrzenią konta można usunąć samodzielnie w panelu — usunięcie następuje niezwłocznie. Można też w każdej chwili żądać pełnego usunięcia danych kancelarii pocztą elektroniczną; takie żądanie jest realizowane w ciągu 30 dni kalendarzowych. Po usunięciu dane nie są odtwarzalne.
 
 ### Jak przebiega uwierzytelnianie i logowanie?
 
-Platforma stosuje token JWT z tokenem odświeżania przechowywanym w bezpiecznym ciasteczku (HttpOnly — nie można go odczytać przez JavaScript, co chroni przed atakami typu XSS). Sesja wygasa po określonym czasie bezczynności. Możliwe jest włączenie uwierzytelniania dwuskładnikowego (2FA).
+Logowanie odbywa się bez hasła, jednorazowym odsyłaczem przesyłanym na adres e-mail konta. Sesja jest przechowywana w bezpiecznym ciasteczku (HttpOnly — nie można go odczytać przez JavaScript, co chroni przed atakami typu XSS) i wygasa po siedmiu dniach. Dostęp przez REST API wymaga klucza API.
 
 ### Czy platforma posiada certyfikaty bezpieczeństwa?
 
-Infrastruktura opiera się na własnych serwerach Danaco oraz na usługach Cloudflare (baza D1, dokumenty R2). Przetwarzanie danych w analizach wspiera dostawca usług przetwarzania danych (Anthropic).
-
+Infrastruktura opiera się na własnych serwerach Danaco oraz na usługach Cloudflare (baza D1, dokumenty R2).
 ### Co w razie awarii serwera?
 
 Usługi są wznawiane automatycznie przez nadzór systemowy, a dokumenty w Cloudflare R2 mają wbudowaną replikację.
 
 ### Czy dane można eksportować z platformy?
 
-Tak. W każdej chwili można wyeksportować akta spraw, dokumenty, pisma i dane klientów. Format eksportu: archiwum ZIP z dokumentami w formacie DOCX lub PDF i metadanymi w formacie JSON. Użytkownik nie jest uzależniony od platformy, a dane pozostają jego własnością.
+Tak. Wyniki analiz i pisma można w każdej chwili pobrać w formacie PDF, a kopię danych konta — w panelu. Eksport akt spraw w postaci archiwum przygotowujemy na zamówienie (za 499 zł netto). Dane pozostają własnością użytkownika.
 `,
 
   "faq-b2b-cennik": `# FAQ — Cennik i wdrożenie
@@ -311,7 +305,7 @@ Kredyty nie odnawiają się automatycznie, a okres rozliczeniowy nie występuje.
 
 ### Czy umowa jest zawierana na czas określony?
 
-Nie. Pakiet kredytów jest zakupem jednorazowym, bez zobowiązań długoterminowych i bez opłat cyklicznych. Dane można wyeksportować w dowolnym momencie.
+Nie. Pakiet kredytów jest zakupem jednorazowym, bez zobowiązań długoterminowych i bez opłat cyklicznych. Wyniki analiz można w dowolnym momencie pobrać w formacie PDF.
 
 ### W jakiej walucie następują rozliczenia?
 
@@ -319,19 +313,19 @@ W euro. Płatność odbywa się przez Stripe — kartą lub przelewem SEPA.
 
 ### Jak przebiega wdrożenie?
 
-Obejmuje rejestrację, konfigurację kancelarii (użytkownicy, dane) oraz, opcjonalnie, import istniejących spraw. Wdrożenie w rozumieniu tradycyjnych systemów informatycznych nie występuje: platforma jest gotowa do pracy od pierwszego logowania. Przy dużej liczbie spraw do migracji Operator pomaga w imporcie.
+Wdrożenie w rozumieniu tradycyjnych systemów informatycznych nie występuje: po rejestracji i zakupie pakietu kredytów platforma jest gotowa do pracy od pierwszego logowania, a dostęp przez REST API uruchamia się kluczem API wygenerowanym w panelu.
 
 ### Czy dostępne jest szkolenie?
 
-Platforma została zaprojektowana tak, aby szkolenie nie było konieczne: Pan Paragraf (asystent platformy) prowadzi przez interfejs w sposób kontekstowy i wskazuje czynności na każdym etapie. Dostępne są ponadto dokumentacja oraz sesje demonstracyjne na życzenie.
+Platforma została zaprojektowana tak, aby szkolenie nie było konieczne: formularz zgłoszenia prowadzi przez kolejne kroki, a Pan Paragraf (asystent w oknie czatu) odpowiada na pytania o korzystanie z platformy.
 
 ### Czy z jednego konta może korzystać kilku prawników?
 
-Nie. Każdy prawnik powinien mieć własne konto: dane spraw mogą być widoczne dla wybranych członków kancelarii (zależnie od uprawnień), ale logowanie jest indywidualne. Jedno konto przypada na jednego prawnika.
+Nie. Logowanie jest indywidualne, a jedno konto przypada na jednego prawnika. Konta nie współdzielą spraw ani dokumentów.
 
 ### Jakie integracje zewnętrzne są dostępne?
 
-Działają obecnie: Danaco LEX (przepisy i orzecznictwo) oraz Stripe (płatności). W przygotowaniu są: KRS, CEIDG i REGON (weryfikacja podmiotów), EKW (Elektroniczne Księgi Wieczyste), e-Doręczenia PURDE/PUH, ePUAP oraz synchronizacja kalendarza. Terminy udostępnienia są potwierdzane indywidualnie.
+Działają: Danaco LEX (przepisy i orzecznictwo), REST API do zlecania analiz z własnego systemu oraz Stripe (płatności).
 
 ### Jak wygląda wsparcie techniczne?
 
@@ -370,7 +364,7 @@ Analiza pełnej sprawy trwa do 15 minut od jej zlecenia, zależnie od objętośc
 
 ### Czy mogę uruchomić diagnostykę ponownie?
 
-Tak. Po dodaniu nowych dokumentów, zmianie strategii lub pojawieniu się nowego orzecznictwa diagnostykę można uruchomić ponownie. System porówna nowe wyniki z poprzednimi i wskaże, co uległo zmianie.
+Tak. Po dodaniu nowych dokumentów, zmianie strategii lub pojawieniu się nowego orzecznictwa diagnostykę można uruchomić ponownie. Rozbudowa analizy o nowe dokumenty jest odrębnie płatnym zamówieniem.
 
 ### Skąd pochodzi orzecznictwo?
 
@@ -378,7 +372,7 @@ Z Danaco LEX, czyli własnej bazy orzeczeń i aktów prawnych Danaco. System odp
 
 ### Czy wynik diagnostyki można kwestionować?
 
-Tak. Pan Paragraf, asystent platformy, wyjaśni, dlaczego siła argumentu została oceniona na danym poziomie, wskaże źródła i zaproponuje głębsze przeszukanie. System ma charakter narzędzia wspierającego ocenę, a nie rozstrzygającego.
+Tak. Wynik wskazuje źródła, na których opiera ocenę siły argumentu, więc każdą z ocen można zweryfikować i podjąć z nią polemikę w piśmie.
 
 ### Co w razie, gdy sprawa nie pasuje do żadnej kategorii?
 
@@ -428,66 +422,38 @@ Nie. Danaco Core to aplikacja webowa wymagająca połączenia z internetem. Anal
 
 ### Kim jest Pan Paragraf?
 
-Pan Paragraf jest stałym elementem platformy, obecnym na każdym ekranie i w każdym module. Nie jest paskiem z podpowiedziami. Jest asystentem pracy prawnika, który obserwuje wszystkie prowadzone sprawy jednocześnie, dostrzega zależności, których prawnik pracujący nad jedną sprawą może nie zauważyć, i sam zgłasza się wtedy, gdy zachodzi ważna okoliczność.
+Pan Paragraf jest asystentem dostępnym w oknie czatu na stronie. Odpowiada na pytania o ofertę, pakiety, przebieg zlecenia, płatności i sposób korzystania z platformy.
 
-### Czy Pan Paragraf przerywa pracę użytkownika?
+### Jak korzystać z Pana Paragrafa?
 
-Nie. Działa on w sposób zbliżony do nawigacji samochodowej: sygnalizuje okoliczności istotne dla przebiegu pracy i reaguje na działania użytkownika, lecz nie przejmuje kontroli i nie blokuje pracy. Ma trzy formy obecności: cichy baner kontekstowy (jedno zdanie, bez przerywania pracy), dymek powiadomienia (znika po 8 sekundach) oraz interakcję bezpośrednią (wyłącznie z inicjatywy użytkownika). W trybie swobodnym wyświetlany jest nie więcej niż jeden komunikat na 15 minut.
+Wystarczy otworzyć okno czatu i zadać pytanie własnymi słowami. Pan Paragraf odpowiada na bieżąco, a pytania wykraczające poza jego zakres można skierować na adres support@e-kancelaria.app.
 
-### Jakie tryby ma Pan Paragraf?
+### Czy Pan Paragraf pamięta poprzednie rozmowy?
 
-Cztery. Tryb krytyczny dotyczy sytuacji pilnych: zagrożonego terminu i sprzeczności w aktach. Tryb rzeczowy obejmuje status, postęp i następny krok. Tryb swobodny służy krótkim podsumowaniom, np. dnia pracy. Tryb z dystansem obejmuje lekką formę wypowiedzi, np. sentencje łacińskie, po prawidłowym wykonaniu zadania. Tryb wynika z kontekstu, a nie z ustawień: Pan Paragraf sam ocenia sytuację.
+Nie. Każda rozmowa w oknie czatu jest odrębna. Pan Paragraf nie przegląda prowadzonych spraw ani zapisanych dokumentów; analizę sprawy zleca się w formularzu zgłoszenia, a jej wynik trafia na stronę wyniku i na podany adres e-mail.
+
+### Czy Pan Paragraf sporządza pisma?
+
+Nie. Pisma procesowe powstają w pakietach obejmujących projekt pisma, zamawianych w formularzu zgłoszenia. Pan Paragraf pomaga wybrać pakiet i wyjaśnia, co obejmuje wynik.
 
 ### Czy Pana Paragrafa można wyłączyć?
 
-Można wyciszyć poszczególne formy obecności, np. wyłączyć dymki powiadomień na czas intensywnej pracy nad pismem. Nie można wyłączyć go całkowicie, ponieważ stanowi integralną część interfejsu platformy. Baner kontekstowy jest zawsze widoczny, lecz nie przerywa pracy — działa jak pasek stanu.
-
-### Dlaczego Pan Paragraf wypowiada się w pierwszej osobie?
-
-Pan Paragraf jest zaprojektowany jako asystent pracy, a nie anonimowy komunikat systemowy. Wypowiedzi w pierwszej osobie („sprawdziłem”, „znalazłem”, „widzę”) są czytelniejsze niż bezosobowe komunikaty, takie jak „system wykrył anomalię”. Forma wypowiedzi jest rzeczowa i precyzyjna, z okazjonalnym lekkim akcentem.
-
-### Czy Pan Paragraf uczy się preferencji użytkownika?
-
-Pan Paragraf uwzględnia kontekst pracy użytkownika: sprawę, nad którą pracuje, etap postępowania i ustalone priorytety, i dostosowuje do niego komunikaty. Kontekst pracy obejmuje sesję i historię sprawy.
-
-### Czy inni użytkownicy kancelarii widzą komunikaty Pana Paragrafa danego użytkownika?
-
-Nie. Komunikaty są indywidualne: każdy użytkownik widzi swoją wersję Pana Paragrafa, dostosowaną do prowadzonych przez niego spraw. Dane jednego prawnika są niewidoczne dla innego, także w ramach tej samej kancelarii.
-
-### Co robi Pan Paragraf, gdy nic się nie dzieje?
-
-Nie wyświetla komunikatów. Nie komentuje okoliczności oczywistych i nie generuje komunikatów dla samego ich wygenerowania. Zgłasza się wyłącznie wtedy, gdy ma istotną informację: zbliża się termin, w aktach występuje sprzeczność albo ogłoszono nowe orzeczenie dotyczące sprawy użytkownika.
-
-### Czy Pan Paragraf może sporządzać pisma za prawnika?
-
-Pan Paragraf generuje szkic pisma na podstawie diagnostyki i strategii, lecz nie działa „za prawnika”. Sporządza pierwszą wersję, którą prawnik przegląda, edytuje i uzupełnia. W toku edycji sugeruje orzecznictwo, sygnalizuje braki i wykrywa sprzeczności z diagnostyką. Praca ma charakter wspólny: decyzje podejmuje prawnik, a system go wspiera.
-
-### Czy Pan Paragraf działa poza platformą (poczta elektroniczna, telefon)?
-
-Nie. Pan Paragraf działa wyłącznie wewnątrz platformy i nie wysyła wiadomości SMS ani powiadomień push na telefon. W wersji mobilnej dostępny jest podgląd kluczowych komunikatów (terminy, alerty krytyczne); pełna interakcja odbywa się na platformie, w przeglądarce.
-
-### Jak Pan Paragraf obsługuje wiele spraw jednocześnie?
-
-Jest to jego zasadnicza przewaga nad pracą jednego prawnika nad pojedynczą sprawą: Pan Paragraf obserwuje wszystkie sprawy jednocześnie. Wykrywa kolizje terminów między sprawami, sygnalizuje, że nowe orzeczenie dotyczy kilku spraw z portfela, i porównuje wzorce w dokumentach z różnych akt. Prawnik otrzymuje pełny obraz portfela spraw w jednym narzędziu.
+Tak. Okno czatu można w każdej chwili zamknąć; nie wpływa to na korzystanie z pozostałych części platformy.
 `,
 
   "faq-b2b-platforma": `# FAQ — O platformie Danaco Core
 
 ### Czym jest Danaco Core?
 
-Danaco Core jest środowiskiem pracy prawnika: platformą, w której prowadzi się sprawę od pierwszego dokumentu do gotowego pisma sądowego. Obecnie obejmuje ona analizę akt, diagnostykę prawną, pismo procesowe i orzecznictwo w jednym miejscu; terminarz, poczta i fakturowanie są w przygotowaniu. Kategoria: CRS — Case Reasoning System.
+Danaco Core jest środowiskiem pracy prawnika: platformą, w której prowadzi się sprawę od pierwszego dokumentu do gotowego pisma sądowego. Obejmuje ona analizę akt, diagnostykę prawną, pismo procesowe i orzecznictwo w jednym miejscu. Kategoria: CRS — Case Reasoning System.
 
 ### Czym Danaco Core różni się od LEX-a, Legalis i innych baz wiedzy?
 
-LEX, Legalis i podobne systemy są bazami przepisów i orzecznictwa, czyli narzędziami referencyjnymi. Danaco Core jest platformą do aktywnej pracy nad sprawą: korzysta z własnej bazy Danaco LEX jako źródła wiedzy, a ponadto analizuje akta, diagnozuje podstawy zaskarżenia, sporządza pisma, kontroluje terminy i porządkuje sprawy. Baza wiedzy jest jednym z komponentów platformy, a nie całym produktem.
-
-### Czym Danaco Core różni się od ChatGPT, Copilota i innych chatbotów?
-
-Chatbot odpowiada na pytania w sposób ogólny, bez kontekstu sprawy i bez dostępu do akt. Danaco Core analizuje konkretną sprawę: przetwarza dokumenty, identyfikuje zagadnienia od formalnych po merytoryczne, opracowuje strategię i sporządza pismo z powołaniem aktualnego orzecznictwa. Nie jest to rozmowa z botem, lecz system pracujący na aktach sprawy.
+LEX, Legalis i podobne systemy są bazami przepisów i orzecznictwa, czyli narzędziami referencyjnymi. Danaco Core jest platformą do aktywnej pracy nad sprawą: korzysta z własnej bazy Danaco LEX jako źródła wiedzy, a ponadto analizuje akta, diagnozuje podstawy zaskarżenia i sporządza pisma. Baza wiedzy jest jednym z komponentów platformy, a nie całym produktem.
 
 ### Czym Danaco Core różni się od systemów kancelaryjnych (AMMS, Legalbox, Leon)?
 
-Systemy kancelaryjne służą do zarządzania sprawami: rejestrują je, kontrolują terminy i generują faktury. Danaco Core rozpoczyna od warstwy, której te systemy nie obejmują, czyli od analizy prawnej, generowania pism, wyszukiwania relacyjnego w aktach i wykrywania sprzeczności. Funkcje kancelaryjne (terminarz, faktury) są w przygotowaniu. Platforma nie jest systemem do zarządzania relacjami z klientami, lecz środowiskiem pracy z wbudowaną analizą.
+Systemy kancelaryjne służą do zarządzania sprawami: rejestrują je, kontrolują terminy i generują faktury. Danaco Core rozpoczyna od warstwy, której te systemy nie obejmują, czyli od analizy prawnej, generowania pism, wyszukiwania relacyjnego w aktach i wykrywania sprzeczności. Platforma nie jest systemem do zarządzania relacjami z klientami, lecz środowiskiem pracy z wbudowaną analizą.
 
 ### Jakie moduły obejmuje platforma?
 
@@ -499,19 +465,15 @@ CRS jest kategorią produktu, którą definiuje Danaco Core. Oznacza system, kt�
 
 ### Jaką rolę pełni Danaco Core w pracy prawnika?
 
-Danaco Core jest narzędziem pracy prawnika. Automatyzuje diagnostykę, kontrolę terminów, weryfikacje formalne i sporządzenie pierwszej wersji pisma, a prawnikowi dostarcza pełnej wiedzy o sprawie.
+Danaco Core jest narzędziem pracy prawnika. Automatyzuje diagnostykę, weryfikacje formalne i sporządzenie pierwszej wersji pisma, a prawnikowi dostarcza pełnej wiedzy o sprawie.
 
 ### Dla jakiej wielkości kancelarii przeznaczony jest Danaco Core?
 
-Dla kancelarii dowolnej wielkości, od praktyki jednoosobowej po zespół kilkuosobowy. Plany subskrypcji różnią się liczbą użytkowników, aktywnych spraw i kredytów analitycznych.
-
-### Czy platformę można wypróbować przed zakupem?
-
-Można zwrócić się o demonstrację kluczowych modułów.
+Dla kancelarii dowolnej wielkości, od praktyki jednoosobowej po zespół kilkuosobowy. Rozliczenie opiera się na kredytach analitycznych; szczegóły zawiera cennik B2B.
 
 ### Czy Danaco Core obsługuje wyłącznie prawo polskie?
 
-Tak. Platforma została zbudowana dla polskiego systemu prawnego: obejmuje przepisy, orzecznictwo i procedury sądowe, a integracje z polskimi rejestrami (KRS, CEIDG, EKW) są w przygotowaniu. Silnik analityczny pracuje na polskim materiale prawnym; przy każdej analizie odwołuje się do bazy Danaco LEX.
+Tak. Platforma została zbudowana dla polskiego systemu prawnego: obejmuje przepisy, orzecznictwo i procedury sądowe. Silnik analityczny pracuje na polskim materiale prawnym; przy każdej analizie odwołuje się do bazy Danaco LEX.
 
 ### Czy platforma jest dostępna w języku angielskim?
 
@@ -519,8 +481,7 @@ Obecnie nie. Interfejs, komunikaty i dokumentacja są w języku polskim. Lokaliz
 
 ### Na jakich urządzeniach działa platforma?
 
-Danaco Core jest aplikacją internetową działającą w przeglądarce na komputerze, laptopie i tablecie. Do pełnej pracy z modułami zalecany jest ekran o przekątnej co najmniej 13". Na telefonie dostępny jest podgląd terminów i powiadomienia.
-`,
+Danaco Core jest aplikacją internetową działającą w przeglądarce na komputerze, laptopie i tablecie. Do pełnej pracy z modułami zalecany jest ekran o przekątnej co najmniej 13".`,
 
   "faq-bezpieczenstwo": `# FAQ — Bezpieczeństwo i prywatność
 
@@ -530,11 +491,11 @@ Operator stosuje środki ochrony danych: połączenie z serwisem jest szyfrowane
 
 ### Czy dane Użytkownika są wykorzystywane do budowy własnych baz wiedzy?
 
-Nie. Dokumenty ani opis sprawy nie są wykorzystywane do budowy własnych baz wiedzy. Do przygotowania analizy treść zgłoszenia jest przekazywana dostawcy usług przetwarzania danych i infrastruktury informatycznej (Anthropic PBC, USA). Zasady przetwarzania danych przez dostawcę wynikają z warunków jego usługi i są opisane w Polityce prywatności (§ 14).
+Nie. Dokumenty ani opis sprawy nie są wykorzystywane do budowy własnych baz wiedzy. Do przygotowania analizy treść zgłoszenia jest przekazywana zaufanemu dostawcy przetwarzania w USA na podstawie standardowych klauzul umownych. Zasady przetwarzania danych są opisane w Polityce prywatności (§ 14).
 
 ### Gdzie przechowywane są dane?
 
-Aplikacja, serwer analizy i baza przepisów działają na serwerach OVH SAS we Francji (UE). Zgłoszenia i załączniki są przechowywane w usługach Cloudflare (baza w regionie europejskim, lokalizację plików wyznacza dostawca). Poza Unię Europejską trafia treść przekazywana dostawcy usług przetwarzania danych (Anthropic, USA) oraz dane przetwarzane przy wysyłce wiadomości e-mail (Resend, USA); płatności obsługuje Stripe. Szczegóły zawierają Polityka prywatności i Klauzula RODO.
+Aplikacja, serwer analizy i baza przepisów działają na serwerach OVH SAS we Francji (UE). Zgłoszenia i załączniki są przechowywane w usługach Cloudflare (baza w regionie europejskim, lokalizację plików wyznacza dostawca). Poza Unię Europejską trafia treść przekazywana zaufanemu dostawcy przetwarzania (standardowe klauzule umowne) oraz dane przetwarzane przy wysyłce wiadomości e-mail (Resend, USA); płatności obsługuje Stripe. Szczegóły zawierają Polityka prywatności i Klauzula RODO.
 
 ### Jak długo przechowywane są dokumenty?
 
@@ -577,7 +538,7 @@ Nie. Do złożenia zlecenia potrzebne są wyłącznie adres e-mail i opis sprawy
 
 ### Ile kosztuje analiza?
 
-Cena ma charakter ryczałtowy i zależy od wybranego pakietu, a nie od liczby słów w dokumencie. Pakiety kosztują od 149 zł netto (analiza prawna sprawy) do 549 zł netto (analiza, strategia, pismo i mapa sprawy); najtańszy pakiet z projektem pisma procesowego kosztuje 399 zł netto. Limit stron i rozmiaru dokumentów zależy od pakietu. Dodatki i konsultacja ekspercka są płatne osobno, a aktualne zestawienie zawiera cennik. Cena jest prezentowana przed płatnością.
+Cena ma charakter ryczałtowy i zależy od wybranego pakietu, a nie od liczby słów w dokumencie. Pakiety kosztują od 149 zł netto (analiza prawna sprawy) do 549 zł netto (analiza, strategia, pismo i mapa sprawy); najtańszy pakiet z projektem pisma procesowego kosztuje 399 zł netto. Dodatki i konsultacja ekspercka są płatne osobno, a aktualne zestawienie zawiera cennik. Cena jest prezentowana przed płatnością.
 
 ### Co obejmuje cena?
 
@@ -585,7 +546,7 @@ Zakres zależy od pakietu. Pakiety obejmują analizę prawną sprawy z powołani
 
 ### Dlaczego pakiety mają różne ceny?
 
-Pakiety różnią się zakresem: im wyższy pakiet, tym szerszy zakres analizy (np. strategia z wariantami, orzecznictwo z sygnaturami, projekt pisma, mapa sprawy) i większy limit stron dokumentów.
+Pakiety różnią się zakresem: im wyższy pakiet, tym szerszy zakres analizy (np. strategia z wariantami, orzecznictwo z sygnaturami, projekt pisma, mapa sprawy).
 
 ### Czy cena ma charakter jednorazowy, czy jest to abonament?
 
@@ -609,7 +570,7 @@ Jeżeli analiza zawiera błąd merytoryczny, należy zgłosić go na adres suppo
 
 ### Czy dostępna jest bardziej szczegółowa analiza?
 
-Tak. Dla spraw złożonych lub o wysokiej stawce Operator oferuje analizę indywidualną VIP — od 1000 zł netto, z czasem realizacji do 72 godzin. Jest to odrębne zapytanie, a nie standardowy formularz; po opisaniu sprawy Operator ustala cenę indywidualnie.
+Tak. Dla spraw złożonych lub o wysokiej stawce Operator oferuje analizę indywidualną VIP — za 1000 zł netto, z czasem realizacji do 72 godzin. Jest to odrębne zapytanie, a nie standardowy formularz.
 
 ### Skąd wiadomo, ile wyniesie cena, zanim zostanie zapłacona?
 
@@ -749,11 +710,7 @@ Porady ogólnodostępne dotyczą typowej sytuacji, a nie okoliczności konkretne
 
 ### Czym jest e-Kancelaria?
 
-e-Kancelaria to Kancelaria pomocy prawnej online. Świadczy drogą elektroniczną usługę analizy prawnej sprawy i przygotowania projektu pisma, w zakresie opisanym w ofercie. Zastępstwo procesowe nie jest częścią oferty.
-
-### Czy e-Kancelaria jest chatbotem?
-
-Nie. Chatbot udziela odpowiedzi na pytania, zazwyczaj na podstawie zbioru gotowych odpowiedzi. e-Kancelaria analizuje sprawę indywidualnie: przetwarza przekazane dokumenty, identyfikuje zagadnienia prawne, wskazuje argumenty i przygotowuje projekt pisma. Wynikiem jest analiza, a nie rozmowa.
+e-Kancelaria to Kancelaria pomocy prawnej online. Świadczy drogą elektroniczną usługę analizy prawnej sprawy i przygotowania projektu pisma, w zakresie opisanym w ofercie.
 
 ### Czy konieczne jest założenie konta?
 
@@ -773,7 +730,7 @@ Nie. Sprawę można opisać własnymi słowami; wystarczy np. informacja, że U�
 
 ### Czy można dołączyć dokumenty?
 
-Tak. Można dołączyć pismo z sądu, umowę, wezwanie, korespondencję i inne dokumenty dotyczące sprawy. Akceptowane formaty: PDF, DOC, DOCX, JPG, PNG. Maksymalny rozmiar pojedynczego pliku wynosi 20 MB, a liczba plików — 10; limit stron zależy od wybranego pakietu. Dołączenie dokumentów jest opcjonalne, a analiza jest możliwa także na podstawie samego opisu.
+Tak. Można dołączyć pismo z sądu, umowę, wezwanie, korespondencję i inne dokumenty dotyczące sprawy. Akceptowane formaty: PDF, DOC, DOCX, JPG, PNG. Maksymalny rozmiar pojedynczego pliku wynosi 20 MB, a liczba plików — 10. Dołączenie dokumentów jest opcjonalne, a analiza jest możliwa także na podstawie samego opisu.
 
 ### Czy z e-Kancelarii można korzystać na telefonie?
 
@@ -889,7 +846,7 @@ Osoby zainteresowane współtworzeniem produktu o realnym znaczeniu dla jego uż
 
 ### Technologia
 - Full-stack development (Next.js, TypeScript, Python)
-- Analiza danych i przetwarzanie języka naturalnego
+- Analiza danych i przetwarzanie tekstu
 - Infrastruktura i DevOps (Cloudflare, serwery w UE, bezpieczeństwo)
 - Architektura systemów i API
 
@@ -1128,8 +1085,6 @@ Obowiązuje od: 08.10.2026 r.
 
 e-kancelaria.app — Kancelaria pomocy prawnej online — to platforma zasilana silnikiem analitycznym **Danaco Core CRS**. Opiera się ona na metodyce pracy prawniczej (fakty, prawo, strategia, pismo) i nowoczesnej technologii, a jej efektem jest analiza prawna dostępna online całodobowo.
 
-Platforma ma charakter technologiczny i organizacyjny; jej zakres obejmuje analizę prawną sprawy i projekt pisma, bez zastępstwa procesowego.
-
 ---
 
 ## Jak powstaje analiza
@@ -1139,8 +1094,6 @@ Analizę wykonuje system analityczny Danaco Core CRS, wspierany bazą prawa Dana
 **FAKTY → PRAWO → STRATEGIA → PISMO**
 
 System ustala stan faktyczny na podstawie zgłoszenia, dobiera przepisy i orzecznictwo z bazy Danaco LEX, opracowuje strategię działania, a w pakietach obejmujących pismo — redaguje projekt pisma procesowego dla konkretnej sytuacji użytkownika. Wynik przechodzi automatyczną kontrolę jakości, w tym sprawdzenie, czy powołane przepisy i orzeczenia znajdują się w bazie.
-
-Analiza nie jest weryfikowana przez prawnika, chyba że zamówiono Konsultację ekspercką.
 
 ---
 
@@ -1160,7 +1113,7 @@ Wynik jest dostępny w formacie PDF do pobrania oraz wysyłany na podany adres e
 
 ## Bezpieczeństwo i poufność
 
-Połączenie z Platformą jest szyfrowane (TLS 1.3). Zgłoszenia i pliki przechowywane w usługach Cloudflare są szyfrowane w spoczynku przez dostawcę (AES-256). Aplikacja i serwer analizy działają w centrum danych OVH we Francji (UE). Do przygotowania analizy treść zgłoszenia jest przekazywana dostawcy usług przetwarzania danych i infrastruktury informatycznej (Anthropic PBC, USA); szczegóły opisuje Polityka prywatności. Nie wykorzystujemy dokumentów użytkowników do budowy własnych baz wiedzy i nie sprzedajemy danych.
+Połączenie z Platformą jest szyfrowane (TLS 1.3). Zgłoszenia i pliki przechowywane w usługach Cloudflare są szyfrowane w spoczynku przez dostawcę (AES-256). Aplikacja i serwer analizy działają w centrum danych OVH we Francji (UE). Do przygotowania analizy treść zgłoszenia jest przekazywana zaufanemu dostawcy przetwarzania w USA na podstawie standardowych klauzul umownych; szczegóły opisuje Polityka prywatności. Nie wykorzystujemy dokumentów użytkowników do budowy własnych baz wiedzy i nie sprzedajemy danych.
 
 Operatorem platformy jest **Danaco Holding Group sp. z o.o.** (KRS 0000882447). Silnik analityczny: Danaco Core CRS (Case Reasoning System).
 `,

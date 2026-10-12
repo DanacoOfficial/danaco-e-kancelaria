@@ -53,7 +53,7 @@ function getPageGreeting(path: string): Message {
   if (path.startsWith("/zgloszenie"))
     return { role: "assistant", content: "Cześć! 👋 Widzę, że wypełniasz zgłoszenie. Jeśli masz pytania — jestem tu. Mogę pomóc ocenić sprawę, dobrać pakiet i przeprowadzić Cię przez formularz." + trust, suggestions: ["Jakie dokumenty wgrać?", "Jak opisać sprawę?", "Ile to będzie kosztować?"] };
   if (path.startsWith("/dla-kancelarii"))
-    return { role: "assistant", content: "Cześć! 👋 Interesujesz się ofertą dla kancelarii? Chętnie opowiem o integracji API, modelu white-label lub warunkach licencji.", suggestions: ["Jak działa integracja API?", "Ile kosztuje licencja B2B?", "Porozmawiaj z nami"] };
+    return { role: "assistant", content: "Cześć! 👋 Interesujesz się ofertą dla kancelarii? Chętnie opowiem o integracji przez REST API i pakietach kredytów dla kancelarii.", suggestions: ["Jak działa integracja API?", "Ile kosztuje licencja B2B?", "Porozmawiaj z nami"] };
   return { role: "assistant", content: "Cześć! 👋 Masz sprawę prawną? Opisz mi w kilku słowach co się dzieje — powiem który pakiet będzie odpowiedni. Analiza od 149 zł netto, wynik do 15 minut." + trust, suggestions: ["Który pakiet wybrać?", "Ile kosztuje analiza?", "Ile kosztuje adwokat?"] };
 }
 
@@ -65,7 +65,7 @@ function normalizePolish(str: string): string {
   return str.replace(/[ąćęłńóśźż]/gi, (m) => map[m.toLowerCase()] || m);
 }
 
-// ── Odpowiedzi chatbota ───────────────────────────────────────────────
+// ── Odpowiedzi asystenta ───────────────────────────────────────────────
 export function getResponse(input: string): { text: string; suggestions: string[] } {
   const raw = input.toLowerCase();
   const q = normalizePolish(raw); // normalized for matching
@@ -97,7 +97,7 @@ export function getResponse(input: string): { text: string; suggestions: string[
   if (has("płatność") && has("bezpieczna"))
     return { text: "Tak — płatności obsługuje Stripe, certyfikowany system PCI DSS Level 1. Nie przechowujemy danych Twojej karty. BLIK jest obsługiwany bezpośrednio przez polskiego operatora.", suggestions: ["Jak szybko dostanę wynik?"] };
   if (has("dane są bezpieczne") || has("bezpiecz"))
-    return { text: "Dbamy o bezpieczeństwo: połączenie jest szyfrowane (TLS 1.3), a dane w usługach Cloudflare — w spoczynku (AES-256). Aplikacja działa na serwerach w UE, a do analizy treść zgłoszenia trafia do dostawcy usług przetwarzania danych (Anthropic, USA) — szczegóły w Polityce prywatności. Danych nie sprzedajemy. Możesz zażądać usunięcia danych w dowolnym momencie (RODO art. 17) albo usunąć konto w panelu.", suggestions: ["Kto ma dostęp do moich danych?", "Dalej do następnego kroku"] };
+    return { text: "Dbamy o bezpieczeństwo: połączenie jest szyfrowane (TLS 1.3), a dane w usługach Cloudflare — w spoczynku (AES-256). Aplikacja działa na serwerach w UE, a do analizy treść zgłoszenia trafia do zaufanego dostawcy przetwarzania w USA na podstawie standardowych klauzul umownych — szczegóły w Polityce prywatności. Danych nie sprzedajemy. Możesz zażądać usunięcia danych w dowolnym momencie (RODO art. 17) albo usunąć konto w panelu.", suggestions: ["Kto ma dostęp do moich danych?", "Dalej do następnego kroku"] };
 
   // Dokumenty
   // Akcje nawigacyjne
@@ -187,7 +187,7 @@ export function getResponse(input: string): { text: string; suggestions: string[
   if (has("wydrukować") || has("drukować"))
     return { text: "Tak — strona wyników jest przystosowana do druku. Użyj Ctrl+P (lub Cmd+P na Mac). Pismo procesowe możesz pobrać jako plik i wydrukować osobno.", suggestions: ["Jak szybko dostanę wynik?"] };
   if (has("usunąć dane") || has("usunac dane"))
-    return { text: "Tak — napisz na support@e-kancelaria.app z prośbą o usunięcie danych (art. 17 RODO). Usuniemy wszystko w ciągu 72 godzin.", suggestions: [] };
+    return { text: "Tak. Konto wraz z zapisanymi danymi usuniesz samodzielnie w panelu konta — usunięcie następuje niezwłocznie. Możesz też napisać na support@e-kancelaria.app z prośbą o usunięcie danych (art. 17 RODO).", suggestions: [] };
   if (has("nie znam kwoty") || has("nie wiem ile"))
     return { text: "Nic się nie stało — wpisz \"nie znam kwoty\" lub pomiń to pole jeśli jest opcjonalne. Analiza uwzględni pozostałe informacje.", suggestions: ["Dalej do następnego kroku"] };
 
@@ -272,7 +272,7 @@ export default function ChatWidget() {
   const router = useRouter();
 
   const {
-    plan, selectedAddons, files, totalZl, itemCount, overageCost,
+    plan, selectedAddons, files, totalZl, itemCount,
     setPlan, toggleAddon, addFiles, removeFile,
   } = useCaseContext();
 
@@ -662,7 +662,7 @@ export default function ChatWidget() {
                               )}
                             </span>
                             <p className={styles.planTagline}>
-                              {p.tagline} · do {p.docLimit.pages} str. / {p.docLimit.mb} MB
+                              {p.tagline}
                             </p>
                           </div>
                         </div>
@@ -760,12 +760,6 @@ export default function ChatWidget() {
                     <span>+{a.price} zł netto</span>
                   </div>
                 ))}
-                {overageCost > 0 && (
-                  <div className={`${styles.priceRow} ${styles.priceOverage}`}>
-                    <span>Nadwyżka dokumentów</span>
-                    <span>+{overageCost} zł netto</span>
-                  </div>
-                )}
                 <div className={styles.priceRow}>
                   <span className={styles.priceLabel}>Razem netto</span>
                   <span>{kwotaZGroszami(vat.nettoGr)}</span>

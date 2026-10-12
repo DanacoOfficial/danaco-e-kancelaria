@@ -46,10 +46,6 @@ const PYTANIA_KONSULTACJI = [
       "Dla spraw o najwyższej stawce, w których oprócz analizy platformy potrzebujesz indywidualnej oceny eksperta. Obejmuje te same rodzaje spraw, które obsługuje platforma.",
   },
   {
-    pytanie: "Ile dokumentów mogę dołączyć?",
-    odpowiedz: `Do ${PREMIUM_PLAN.docLimit.pages} stron i ${PREMIUM_PLAN.docLimit.mb} MB materiałów do jednej sprawy.`,
-  },
-  {
     pytanie: "Co obejmuje konsultacja?",
     odpowiedz:
       "Konsultacja pomaga zrozumieć sytuację i przygotować dokumenty. Reprezentowanie w sądzie nie jest częścią konsultacji.",
@@ -83,9 +79,6 @@ export default function KonsultacjaPage() {
                 </li>
               ))}
             </ul>
-            <p className="text-sm text-[var(--color-text-muted)] mt-4">
-              Zakres dokumentów: do {PREMIUM_PLAN.docLimit.pages} stron / {PREMIUM_PLAN.docLimit.mb} MB.
-            </p>
           </div>
 
           <div className="rounded-2xl bg-[var(--color-surface)] border border-[var(--color-border)] p-6 mb-8">

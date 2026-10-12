@@ -172,7 +172,7 @@ export function zbudujTrescArtykulu(d: DaneArtykulu): TrescArtykulu {
     orzecznictwoWstep: wstep,
     orzecznictwo: karty,
     orzecznictwoUwaga: karty.length
-      ? "Orzeczenia opisują stan prawny z dnia wyroku, a przepis mógł zostać później zmieniony. Teza z bazy nie zastępuje lektury całego orzeczenia."
+      ? "Orzeczenia opisują stan prawny z dnia wyroku, a przepis mógł zostać później zmieniony."
       : null,
     literatura: akapitLiteratury(zrodla?.baza),
     pytania,

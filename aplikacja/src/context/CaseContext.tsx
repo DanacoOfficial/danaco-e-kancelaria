@@ -1,6 +1,6 @@
 "use client";
 import React, { createContext, useContext, useState, useCallback, useSyncExternalStore } from "react";
-import { BASE_PLANS, ADDONS, OVERAGE, type Plan, type Addon } from "@/data/plans";
+import { BASE_PLANS, ADDONS, type Plan, type Addon } from "@/data/plans";
 import { normalizujDodatki, przelaczDodatek } from "@/lib/pricing";
 
 export interface CaseFile {
@@ -18,7 +18,6 @@ interface CaseContextType {
   totalZl: number;
   totalAmount: number;
   itemCount: number;
-  overageCost: number;
   setPlan: (planId: string) => void;
   toggleAddon: (addonId: string) => void;
   addFiles: (newFiles: File[]) => void;
@@ -107,13 +106,8 @@ export function CaseProvider({ children }: { children: React.ReactNode }) {
   const selectedAddons = normalizujDodatki(addonIds.filter(id => plan.addonsAllowed.includes(id)))
     .map(id => ADDONS.find(a => a.id === id)).filter((a): a is Addon => Boolean(a));
 
-  const estimatedPages = files.reduce((s, f) => s + Math.ceil(f.size / 2500), 0);
-  const estimatedMb = files.reduce((s, f) => s + f.size, 0) / (1024 * 1024);
-  const overagePages = Math.max(0, estimatedPages - plan.docLimit.pages);
-  const overageMb = Math.max(0, estimatedMb - plan.docLimit.mb);
-  const overageCost = overagePages * OVERAGE.perExtraPage + Math.ceil(Math.max(0, overageMb)) * OVERAGE.perExtraMb;
   const addonsCost = selectedAddons.reduce((s, a) => s + a.price, 0);
-  const totalZl = plan.price + addonsCost + overageCost;
+  const totalZl = plan.price + addonsCost;
   const totalAmount = totalZl * 100;
   const itemCount = 1 + selectedAddons.length + files.length;
 
@@ -149,7 +143,7 @@ export function CaseProvider({ children }: { children: React.ReactNode }) {
   return (
     <CaseContext.Provider value={{
       plan, selectedAddons, files, email, isDrawerOpen,
-      totalZl, totalAmount, itemCount, overageCost,
+      totalZl, totalAmount, itemCount,
       setPlan, toggleAddon, addFiles, removeFile, setEmail,
       openDrawer, closeDrawer, clearCase,
     }}>

@@ -23,7 +23,7 @@ import { breadcrumbSchema } from "@/lib/schema";
 export const metadata: Metadata = {
   title: "Strefa dla mediów",
   description:
-    "Kontakt prasowy e-kancelaria.app: wywiady z założycielem, komentarze eksperckie, press kit, omówienie Legal Atlas. Odpowiadamy w 24h, w pilnych sprawach w 4h.",
+    "Kontakt prasowy e-kancelaria.app: wywiady z założycielem, komentarze eksperckie, materiały prasowe, omówienie Legal Atlas. Odpowiadamy w 24h, w pilnych sprawach w 4h.",
   keywords: [
     "kontakt prasowy e-kancelaria",
     "press kit legal-tech polska",
@@ -36,7 +36,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Strefa dla mediów — e-kancelaria.app",
     description:
-      "Kontakt prasowy, press kit, wypowiedzi eksperckie, dane rynkowe. Formularz kontaktowy dla dziennikarzy.",
+      "Kontakt prasowy, materiały prasowe, wypowiedzi eksperckie, dane rynkowe. Formularz kontaktowy dla dziennikarzy.",
     url: "https://e-kancelaria.app/dla-mediow",
     siteName: "e-kancelaria.app",
     locale: "pl_PL",
@@ -53,7 +53,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "Strefa dla mediów — e-kancelaria.app",
-    description: "Kontakt prasowy, press kit, wypowiedzi eksperckie.",
+    description: "Kontakt prasowy, materiały prasowe, wypowiedzi eksperckie.",
     images: ["https://e-kancelaria.app/og-image.png"],
   },
 };
@@ -73,12 +73,12 @@ const mediaOptions = [
   },
   {
     Icon: BarChart3,
-    title: "Legal Atlas — wersja beta",
-    desc: "Szacunki wyliczone z danych publicznych (stan Q1 2026), nie pomiar rzeczywistych spraw. Do czasu publikacji danych źródłowych i metody nie udostępniamy ich jako statystyk do cytowania.",
+    title: "Legal Atlas — wykaz sądów",
+    desc: "Wykaz sądów w największych miastach Polski (adres, telefon, strona internetowa) z otwartego rejestru sądów Ministerstwa Sprawiedliwości.",
   },
   {
     Icon: ImageIcon,
-    title: "Press kit",
+    title: "Materiały prasowe",
     desc: "Logo (SVG/PNG), zrzuty ekranu platformy i zestawienie faktów — na prośbę przez formularz. Warunki: atrybucja „e-kancelaria.app — platforma Danaco Holding Group”.",
   },
 ];
@@ -96,7 +96,7 @@ const factSheet = [
 
 const tematyBadania = [
   "Automatyzacja w prawie — rzeczywistość vs marketing",
-  "Statystyki nakazów zapłaty — gdzie w Polsce ludzie tracą pieniądze",
+  "Dostępność pomocy prawnej online w Polsce",
   "Pomoc pro bono w legal-tech: prośby rozpatrywane indywidualnie",
   "Jak działa silnik analizy sprawy Danaco Core — case study",
   "Przyszłość automatyzacji pism procesowych w Polsce",
@@ -104,8 +104,7 @@ const tematyBadania = [
 
 const zasady = [
   "Każda wypowiedź przed publikacją jest autoryzowana — zgodnie z prawem prasowym (art. 14a).",
-  "Szacunków Legal Atlas nie udostępniamy do cytowania jako statystyk do czasu publikacji danych źródłowych i metody; o dane do konkretnego materiału zapytaj nas bezpośrednio.",
-  "Materiały z press kit (logo, zdjęcia) można używać w kontekście editorialnym bez pytania.",
+  "Materiały prasowe (logo, zdjęcia) można używać w kontekście editorialnym bez pytania.",
   "W pilnych zapytaniach z deadline < 24h odpowiadamy w ciągu 4h roboczych.",
   "Nie komentujemy indywidualnych spraw klientów — nawet na anonimowej bazie.",
   "Nie publikujemy wypowiedzi „off the record” bez wyraźnej zgody w formie pisemnej.",
@@ -217,7 +216,7 @@ export default function DlaMediowPage() {
                 { Icon: Clock, value: "24h", label: "Czas odpowiedzi" },
                 { Icon: Clock, value: "4h", label: "Deadline < 24h" },
                 { Icon: Users, value: "2,8 mln", label: "orzeczeń w bazie prawa" },
-                { Icon: Scale, value: "16/16", label: "województw w Legal Atlas" },
+                { Icon: Scale, value: "15", label: "miast w wykazie sądów Legal Atlas" },
               ].map(({ Icon, value, label }) => (
                 <div key={label}>
                   <Icon
@@ -350,7 +349,7 @@ export default function DlaMediowPage() {
                     color: "var(--color-text-on-brand)",
                   }}
                 >
-                  <Download size={16} /> Poproś o press kit
+                  <Download size={16} /> Poproś o materiały prasowe
                 </a>
                 <Link
                   href="/legal-atlas"

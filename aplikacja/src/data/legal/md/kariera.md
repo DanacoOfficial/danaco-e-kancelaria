@@ -16,7 +16,7 @@ Osoby zainteresowane współtworzeniem produktu o realnym znaczeniu dla jego uż
 
 ### Technologia
 - Full-stack development (Next.js, TypeScript, Python)
-- Analiza danych i przetwarzanie języka naturalnego
+- Analiza danych i przetwarzanie tekstu
 - Infrastruktura i DevOps (Cloudflare, serwery w UE, bezpieczeństwo)
 - Architektura systemów i API
 

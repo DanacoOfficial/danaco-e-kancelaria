@@ -29,7 +29,7 @@ export default function CaseDrawer() {
   const router = useRouter();
   const {
     plan, selectedAddons, files, isDrawerOpen,
-    totalZl, itemCount, overageCost,
+    totalZl, itemCount,
     setPlan, toggleAddon, addFiles, removeFile, closeDrawer,
   } = useCaseContext();
 
@@ -128,7 +128,7 @@ export default function CaseDrawer() {
                             )}
                           </div>
                           <p className={styles.planTagline}>
-                            {p.tagline} · do {p.docLimit.pages} str. / {p.docLimit.mb} MB
+                            {p.tagline}
                           </p>
                         </div>
                       </div>
@@ -293,16 +293,6 @@ export default function CaseDrawer() {
                 <span className={styles.priceValue}>+{addon.price} zł netto</span>
               </div>
             ))}
-
-            {overageCost > 0 && (
-              <div className={`${styles.priceRow} ${styles.priceRowOverage}`}>
-                <span>
-                  <span className={styles.overageDot} />
-                  Nadwyżka dokumentów
-                </span>
-                <span>+{overageCost} zł netto</span>
-              </div>
-            )}
 
             <div className={styles.priceRow}>
               <span className={styles.priceLabel}>Razem netto</span>

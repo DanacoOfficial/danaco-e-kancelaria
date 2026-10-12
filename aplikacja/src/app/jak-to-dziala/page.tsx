@@ -130,11 +130,11 @@ const outputItems = [
 const faqItems = [
   {
     q: "Co jeśli moja sprawa jest bardzo złożona?",
-    a: "System analizuje sprawę etapami i nadaje się do spraw wielowątkowych, ale zakres i limit stron zależą od pakietu. Przy sprawach wymagających analizy większej liczby dokumentów rekomendujemy Kompleksową pomoc (549 zł netto, do 30 stron) albo Konsultację ekspercką (do 50 stron); w razie wątpliwości napisz na support@e-kancelaria.app.",
+    a: "System analizuje sprawę etapami i nadaje się do spraw wielowątkowych, ale zakres analizy zależy od pakietu. Przy sprawach wymagających analizy większej liczby dokumentów rekomendujemy Kompleksową pomoc (549 zł netto) albo Konsultację ekspercką; w razie wątpliwości napisz na support@e-kancelaria.app.",
   },
   {
     q: "Czy mogę wgrać wiele dokumentów do jednej sprawy?",
-    a: "Tak. W ramach jednego zgłoszenia możesz przesłać do 10 plików; łączny limit stron i megabajtów zależy od wybranego pakietu (od 15 stron / 10 MB w pakiecie „Sprawdź sytuację” do 30 stron / 25 MB w „Kompleksowej pomocy”). System uwzględnia wszystkie przesłane pliki przy opracowywaniu analizy.",
+    a: "Tak. W ramach jednego zgłoszenia możesz przesłać do 10 plików. System uwzględnia wszystkie przesłane pliki przy opracowywaniu analizy.",
   },
   {
     q: "W jakich formatach mogę przesyłać dokumenty?",
@@ -150,7 +150,7 @@ const faqItems = [
   },
   {
     q: "Co się dzieje z moimi dokumentami po analizie?",
-    a: "Połączenie jest szyfrowane (TLS 1.3), a dane w usługach Cloudflare — w spoczynku (AES-256). Aplikacja działa na serwerach w UE; do analizy treść zgłoszenia trafia do dostawcy usług przetwarzania danych (Anthropic, USA). Dokumentów nie sprzedajemy i nie wykorzystujemy do budowy własnych baz wiedzy. Okresy przechowywania opisuje Polityka prywatności, a dane możesz usunąć w panelu konta.",
+    a: "Połączenie jest szyfrowane (TLS 1.3), a dane w usługach Cloudflare — w spoczynku (AES-256). Aplikacja działa na serwerach w UE; do analizy treść zgłoszenia trafia do zaufanego dostawcy przetwarzania w USA na podstawie standardowych klauzul umownych. Dokumentów nie sprzedajemy i nie wykorzystujemy do budowy własnych baz wiedzy. Okresy przechowywania opisuje Polityka prywatności, a dane możesz usunąć w panelu konta.",
   },
   {
     q: "Czy mogę złożyć nowe zgłoszenie jeśli sprawa się rozwinie?",

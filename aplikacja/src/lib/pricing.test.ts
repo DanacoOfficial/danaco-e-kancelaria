@@ -59,17 +59,16 @@ describe("calculatePrice", () => {
     });
   });
 
-  describe("overage (po flat fee — zawsze 0)", () => {
-    it("nie nalicza overage nawet przy dużym pliku (flat fee)", () => {
+  describe("cena ryczałtowa niezależna od rozmiaru plików", () => {
+    it("nie nalicza nadwyżki nawet przy dużym pliku", () => {
       const r = calculatePrice("basic", [], [{ size: 100 * 1024 * 1024 }]);
-      expect(r.overageCost).toBe(0);
       expect(r.totalZl).toBe(149);
     });
 
     it("estimatedPages dalej liczony (do informacji), ale bez kosztu", () => {
       const r = calculatePrice("basic", [], [{ size: 25000 }]);
       expect(r.estimatedPages).toBe(10);
-      expect(r.overageCost).toBe(0);
+      expect(r.totalZl).toBe(149);
     });
   });
 

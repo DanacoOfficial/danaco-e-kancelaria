@@ -324,7 +324,6 @@ export default async function StronaTematu({ params }: PageProps) {
               </Link>
             </div>
           </div>
-          <p className="mt-8 max-w-3xl text-xs leading-relaxed text-[var(--color-text-muted)]">{POMOC_WSPOLNE.zastrzezenie}</p>
         </section>
       </main>
       <Footer />

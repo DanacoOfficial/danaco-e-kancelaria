@@ -69,7 +69,7 @@ const values = [
   {
     Icon: Shield,
     title: "Bezpieczeństwo danych",
-    desc: "Połączenie szyfrowane TLS 1.3, dane w Cloudflare szyfrowane w spoczynku (AES-256), aplikacja na serwerach w UE. Nie trenujemy własnych modeli na Twoich dokumentach i nie sprzedajemy danych.",
+    desc: "Połączenie szyfrowane TLS 1.3, dane w Cloudflare szyfrowane w spoczynku (AES-256), aplikacja na serwerach w UE. Nie wykorzystujemy Twoich dokumentów do budowy własnych baz wiedzy i nie sprzedajemy danych.",
   },
   {
     Icon: Users,
@@ -362,7 +362,7 @@ export default function ONasPage() {
                   {
                     Icon: Lock,
                     title: "Prywatność by design",
-                    desc: "Nie trenujemy własnych modeli na Twoich dokumentach. Połączenie szyfrowane (TLS 1.3), dane w Cloudflare szyfrowane w spoczynku (AES-256), aplikacja na serwerach w UE.",
+                    desc: "Nie wykorzystujemy Twoich dokumentów do budowy własnych baz wiedzy. Połączenie szyfrowane (TLS 1.3), dane w Cloudflare szyfrowane w spoczynku (AES-256), aplikacja na serwerach w UE.",
                   },
                 ].map((item) => (
                   <div

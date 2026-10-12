@@ -14,7 +14,7 @@ Kredyty nie odnawiają się automatycznie, a okres rozliczeniowy nie występuje.
 
 ### Czy umowa jest zawierana na czas określony?
 
-Nie. Pakiet kredytów jest zakupem jednorazowym, bez zobowiązań długoterminowych i bez opłat cyklicznych. Dane można wyeksportować w dowolnym momencie.
+Nie. Pakiet kredytów jest zakupem jednorazowym, bez zobowiązań długoterminowych i bez opłat cyklicznych. Wyniki analiz można w dowolnym momencie pobrać w formacie PDF.
 
 ### W jakiej walucie następują rozliczenia?
 
@@ -22,19 +22,19 @@ W euro. Płatność odbywa się przez Stripe — kartą lub przelewem SEPA.
 
 ### Jak przebiega wdrożenie?
 
-Obejmuje rejestrację, konfigurację kancelarii (użytkownicy, dane) oraz, opcjonalnie, import istniejących spraw. Wdrożenie w rozumieniu tradycyjnych systemów informatycznych nie występuje: platforma jest gotowa do pracy od pierwszego logowania. Przy dużej liczbie spraw do migracji Operator pomaga w imporcie.
+Wdrożenie w rozumieniu tradycyjnych systemów informatycznych nie występuje: po rejestracji i zakupie pakietu kredytów platforma jest gotowa do pracy od pierwszego logowania, a dostęp przez REST API uruchamia się kluczem API wygenerowanym w panelu.
 
 ### Czy dostępne jest szkolenie?
 
-Platforma została zaprojektowana tak, aby szkolenie nie było konieczne: Pan Paragraf (asystent platformy) prowadzi przez interfejs w sposób kontekstowy i wskazuje czynności na każdym etapie. Dostępne są ponadto dokumentacja oraz sesje demonstracyjne na życzenie.
+Platforma została zaprojektowana tak, aby szkolenie nie było konieczne: formularz zgłoszenia prowadzi przez kolejne kroki, a Pan Paragraf (asystent w oknie czatu) odpowiada na pytania o korzystanie z platformy.
 
 ### Czy z jednego konta może korzystać kilku prawników?
 
-Nie. Każdy prawnik powinien mieć własne konto: dane spraw mogą być widoczne dla wybranych członków kancelarii (zależnie od uprawnień), ale logowanie jest indywidualne. Jedno konto przypada na jednego prawnika.
+Nie. Logowanie jest indywidualne, a jedno konto przypada na jednego prawnika. Konta nie współdzielą spraw ani dokumentów.
 
 ### Jakie integracje zewnętrzne są dostępne?
 
-Działają obecnie: Danaco LEX (przepisy i orzecznictwo) oraz Stripe (płatności). W przygotowaniu są: KRS, CEIDG i REGON (weryfikacja podmiotów), EKW (Elektroniczne Księgi Wieczyste), e-Doręczenia PURDE/PUH, ePUAP oraz synchronizacja kalendarza. Terminy udostępnienia są potwierdzane indywidualnie.
+Działają: Danaco LEX (przepisy i orzecznictwo), REST API do zlecania analiz z własnego systemu oraz Stripe (płatności).
 
 ### Jak wygląda wsparcie techniczne?
 

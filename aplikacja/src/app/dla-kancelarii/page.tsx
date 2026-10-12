@@ -40,8 +40,8 @@ export const metadata: Metadata = {
 const features = [
   {
     icon: Zap,
-    title: "Analiza w sekundach",
-    desc: "Przetwarzaj setki dokumentów dziennie. Silnik Danaco Core analizuje pismo procesowe szybciej niż aplikant zdąży je otworzyć.",
+    title: "Analiza do 15 minut",
+    desc: "Zlecasz analizę z panelu konta albo przez API. Silnik Danaco Core analizuje pismo procesowe zwykle w ciągu 15 minut, a wynik trafia do panelu.",
   },
   {
     icon: Code2,

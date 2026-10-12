@@ -194,7 +194,6 @@ export default async function StronaWzoru({ params }: PageProps) {
           <ul className="list-disc ml-6 space-y-2 text-[var(--color-text-secondary)] leading-relaxed">
             {w.coDalej.map((c) => (<li key={c.tekst}>{c.tekst}</li>))}
           </ul>
-          <p className="mt-4 text-sm text-[var(--color-text-muted)]">Nie przewidujemy wyniku sprawy; zapewniamy rzetelną analizę dokumentów i jasny plan kroków.</p>
 
           <h2 id="podstawa" className={NAGLOWEK}>Podstawa prawna</h2>
           <p className="mb-3 text-sm text-[var(--color-text-muted)]">

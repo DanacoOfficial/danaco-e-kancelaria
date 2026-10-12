@@ -2,15 +2,15 @@
 
 ### Gdzie są przechowywane dane kancelarii?
 
-Baza spraw i dokumenty są utrzymywane w Cloudflare (D1 i R2), a zaplecze platformy — na własnych serwerach Danaco w Unii Europejskiej. Treść sprawy przekazywana do analizy jest przetwarzana przez dostawcę usług przetwarzania danych i infrastruktury informatycznej (Anthropic). Szczegóły powierzenia i lokalizacji przetwarzania określa umowa powierzenia przetwarzania danych; przed przekazaniem akt klientów zalecany jest kontakt z Operatorem.
+Baza spraw i dokumenty są utrzymywane w Cloudflare (D1 i R2), a zaplecze platformy — na własnych serwerach Danaco w Unii Europejskiej. Treść sprawy przekazywana do analizy jest przetwarzana przez zaufanego dostawcę przetwarzania w USA na podstawie standardowych klauzul umownych. Szczegóły powierzenia i lokalizacji przetwarzania określa umowa powierzenia przetwarzania danych; przed przekazaniem akt klientów zalecany jest kontakt z Operatorem.
 
 ### Czy dane kancelarii są widoczne dla innych kancelarii?
 
-Nie. Izolacja danych między kancelariami jest podstawową zasadą platformy: każde zapytanie do bazy danych filtruje wyniki po identyfikatorze organizacji, a żaden element interfejsu nie może pokazać danych innej kancelarii. Prawnik jednej kancelarii nie uzyskuje dostępu do danych innej, nawet jeżeli obie korzystają z platformy.
+Nie. Dane każdego konta są od siebie odizolowane: sprawy, dokumenty i wyniki analiz są dostępne wyłącznie po zalogowaniu na konto, do którego należą. Użytkownik jednego konta nie uzyskuje dostępu do danych innego, nawet jeżeli oba korzystają z platformy.
 
 ### Czy dane kancelarii są wykorzystywane do budowy własnych baz wiedzy?
 
-Nie. Danaco nie wykorzystuje danych kancelarii — akt, dokumentów, pism ani korespondencji — do budowy własnych baz wiedzy. Treść sprawy jest przekazywana dostawcy usług przetwarzania danych (Anthropic) wyłącznie w celu wykonania analizy; zasady przetwarzania przez dostawcę określają warunki jego usługi oraz umowa powierzenia przetwarzania danych.
+Nie. Danaco nie wykorzystuje danych kancelarii — akt, dokumentów, pism ani korespondencji — do budowy własnych baz wiedzy. Treść sprawy jest przekazywana zaufanemu dostawcy przetwarzania w USA wyłącznie w celu wykonania analizy, na podstawie standardowych klauzul umownych oraz umowy powierzenia przetwarzania danych.
 
 ### Kto ma dostęp do silnika analitycznego?
 
@@ -18,24 +18,23 @@ Dane uwierzytelniające do usług przetwarzania danych znajdują się wyłączni
 
 ### Czy platforma spełnia wymogi RODO?
 
-Tak. Zaplecze platformy działa w Unii Europejskiej, a treść sprawy trafia do dostawcy usług przetwarzania danych (Anthropic, USA) zgodnie z umową powierzenia. Dane różnych organizacji są od siebie odizolowane, są szyfrowane w transmisji i w spoczynku, a użytkownik może żądać ich usunięcia. Przetwarzanie jest ograniczone do danych niezbędnych do działania platformy. Szczegóły określa umowa powierzenia przetwarzania danych.
+Tak. Zaplecze platformy działa w Unii Europejskiej, a treść sprawy trafia do zaufanego dostawcy przetwarzania w USA na podstawie standardowych klauzul umownych oraz umowy powierzenia. Dane różnych kont są od siebie odizolowane, są szyfrowane w transmisji i w spoczynku, a użytkownik może żądać ich usunięcia. Przetwarzanie jest ograniczone do danych niezbędnych do działania platformy. Szczegóły określa umowa powierzenia przetwarzania danych.
 
 ### Czy można żądać usunięcia wszystkich danych?
 
-Tak. W każdej chwili można żądać pełnego usunięcia danych kancelarii: spraw, dokumentów, korespondencji i danych klientów. Żądanie jest realizowane w ciągu 30 dni kalendarzowych. Po usunięciu dane nie są odtwarzalne.
+Tak. Konto wraz z przestrzenią konta można usunąć samodzielnie w panelu — usunięcie następuje niezwłocznie. Można też w każdej chwili żądać pełnego usunięcia danych kancelarii pocztą elektroniczną; takie żądanie jest realizowane w ciągu 30 dni kalendarzowych. Po usunięciu dane nie są odtwarzalne.
 
 ### Jak przebiega uwierzytelnianie i logowanie?
 
-Platforma stosuje token JWT z tokenem odświeżania przechowywanym w bezpiecznym ciasteczku (HttpOnly — nie można go odczytać przez JavaScript, co chroni przed atakami typu XSS). Sesja wygasa po określonym czasie bezczynności. Możliwe jest włączenie uwierzytelniania dwuskładnikowego (2FA).
+Logowanie odbywa się bez hasła, jednorazowym odsyłaczem przesyłanym na adres e-mail konta. Sesja jest przechowywana w bezpiecznym ciasteczku (HttpOnly — nie można go odczytać przez JavaScript, co chroni przed atakami typu XSS) i wygasa po siedmiu dniach. Dostęp przez REST API wymaga klucza API.
 
 ### Czy platforma posiada certyfikaty bezpieczeństwa?
 
-Infrastruktura opiera się na własnych serwerach Danaco oraz na usługach Cloudflare (baza D1, dokumenty R2). Przetwarzanie danych w analizach wspiera dostawca usług przetwarzania danych (Anthropic).
-
+Infrastruktura opiera się na własnych serwerach Danaco oraz na usługach Cloudflare (baza D1, dokumenty R2).
 ### Co w razie awarii serwera?
 
 Usługi są wznawiane automatycznie przez nadzór systemowy, a dokumenty w Cloudflare R2 mają wbudowaną replikację.
 
 ### Czy dane można eksportować z platformy?
 
-Tak. W każdej chwili można wyeksportować akta spraw, dokumenty, pisma i dane klientów. Format eksportu: archiwum ZIP z dokumentami w formacie DOCX lub PDF i metadanymi w formacie JSON. Użytkownik nie jest uzależniony od platformy, a dane pozostają jego własnością.
+Tak. Wyniki analiz i pisma można w każdej chwili pobrać w formacie PDF, a kopię danych konta — w panelu. Eksport akt spraw w postaci archiwum przygotowujemy na zamówienie (za 499 zł netto). Dane pozostają własnością użytkownika.

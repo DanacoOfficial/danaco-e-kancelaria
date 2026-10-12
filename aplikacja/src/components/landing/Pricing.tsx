@@ -97,11 +97,7 @@ export default function Pricing() {
                     pakiet „{PAKIET_KARTY.name}” &middot; jedna opłata
                   </p>
                   <div className="p-4 rounded-xl bg-[var(--color-bg-surface-2)] border border-[var(--color-border-subtle)] mb-8 text-sm">
-                    <div className="flex justify-between mb-2">
-                      <span className="text-[var(--color-text-secondary)]">Dokumenty w pakiecie</span>
-                      <span className="font-bold">do {PAKIET_KARTY.docLimit.pages} str. / {PAKIET_KARTY.docLimit.mb} MB</span>
-                    </div>
-                    <div className="mt-3 pt-3 border-t border-[var(--color-border-subtle)] text-xs text-[var(--color-text-muted)]">
+                    <div className="text-xs text-[var(--color-text-muted)]">
                       Gotowe pismo procesowe: pakiet „{PAKIET_Z_PISMEM.name}” za {PAKIET_Z_PISMEM.price} zł netto
                     </div>
                   </div>

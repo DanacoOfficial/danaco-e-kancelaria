@@ -3,18 +3,9 @@
 import { Scale } from "lucide-react";
 
 /**
- * Zastrzeżenie o granicy usługi.
- *
- * Do 05.09.2026 stało w `text-xs` i w kolorze `--color-text-muted`, czyli SŁABIEJ
- * niż treść, której dotyczy (`text-sm`, `--color-text-primary`). Specyfikacja
- * (§ 3) wymaga „tego samego stopnia pisma co treść omówienia", a etap E3 zgłosił
- * to jako osobną prośbę (§ 5.1), której nikt nie wykonał — E1 zamknął się cztery
- * minuty wcześniej.
- *
- * Dlatego tu: ten sam `text-sm`, `font-medium`, kolor drugorzędny (nie wygaszony),
- * własna ramka i ikona. Nie jest to ozdoba — reguła U5 mówi, że model USTALA STAN
- * PRAWNY, a nie stosuje prawa do sprawy czytelnika, i czytelnik musi to wiedzieć
- * z tego samego rzutu oka, którym czyta omówienie.
+ * Neutralny opis zakresu wyszukiwarki (stan prawny). Bez zastrzeżeń: decyzja właściciela
+ * z 12.10.2026 (§ 13.1 pkt 3) dopuszcza jedyny dopisek wyłącznie na stronach poradników i wzorów.
+ * Ten sam stopień pisma co omówienie, własna ramka i ikona.
  */
 export default function Zastrzezenie({
   tresc = "",
@@ -38,9 +29,8 @@ export default function Zastrzezenie({
         {rozwiniete && (
           <>
             {tresc ? " " : ""}
-            Wyszukiwarka ustala <strong className="font-semibold">stan prawny</strong> — co
-            stanowią przepisy i jak orzekają sądy. Nie stosuje prawa do Twojej sytuacji, nie
-            ocenia szans i nie liczy terminów dla Twojej sprawy. To robi dopiero płatna analiza.
+            Wyszukiwarka pokazuje <strong className="font-semibold">stan prawny</strong> — co
+            stanowią przepisy i jak orzekają sądy.
           </>
         )}
       </p>

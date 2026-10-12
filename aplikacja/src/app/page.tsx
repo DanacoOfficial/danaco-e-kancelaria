@@ -31,19 +31,19 @@ const FinalCTA      = dynamic(() => import("@/components/landing/FinalCTA"));
 export const metadata: Metadata = {
   // Strona glowna nie dostaje sufiksu z szablonu layoutu (zmierzone 04.09), wiec marka jawnie.
   // Marka na początku tytułu: strona główna była na pozycjach 65–96 dla własnej nazwy (SEO-N1).
-  title: { absolute: `e-kancelaria.app — pomoc prawna online, pismo ${KROTKO_CZAS_ANALIZY}` },
+  title: { absolute: "e-kancelaria.app — Kancelaria pomocy prawnej online" },
   description:
     `Pomoc prawna online: sprzeciw od nakazu zapłaty, pozew o rozwód, alimenty, spadek. Analiza od 149 zł netto, pismo od 399 zł netto, wynik ${KROTKO_CZAS_ANALIZY}.`,
   alternates: { canonical: "https://e-kancelaria.app" },
   openGraph: {
-    title: `e-kancelaria.app — pomoc prawna online, pismo ${KROTKO_CZAS_ANALIZY}`,
+    title: "e-kancelaria.app — Kancelaria pomocy prawnej online",
     description:
       `Gotowe pismo procesowe — ${KROTKO_CZAS_ANALIZY} ${POCZATEK_LICZENIA}. Rozwód, alimenty, nakaz zapłaty, podział majątku, analiza umów — bez wizyty u prawnika.`,
     url: "https://e-kancelaria.app",
-    siteName: "e-kancelaria.app",
+    siteName: "e-kancelaria.app — Kancelaria pomocy prawnej online",
     locale: "pl_PL",
     type: "website",
-    images: [{ url: "https://e-kancelaria.app/og-image.png", width: 1200, height: 630, alt: "e-kancelaria.app — Pomoc prawna online" }],
+    images: [{ url: "https://e-kancelaria.app/og-image.png", width: 1200, height: 630, alt: "e-kancelaria.app — Kancelaria pomocy prawnej online" }],
   },
 };
 
@@ -58,7 +58,8 @@ const legalServiceSchema = {
     "Usługa oparta na sztucznej inteligencji: analiza sprawy i projekt pisma. Platforma nie jest kancelarią adwokacką ani radcowską i nie reprezentuje klientów przed sądem.",
   serviceType: ["Analiza prawna online", "Projekt pisma procesowego", "Baza przepisów DanacoLex"],
   // Frazy w danych strukturalnych, nie w treści strony (decyzja właściciela R47): nazwy alternatywne, tematy i zasięg.
-  alternateName: ["Pomoc prawna online", "Analiza prawna online"],
+  alternateName: ["Kancelaria pomocy prawnej online", "Pomoc prawna online", "Analiza prawna online"],
+  slogan: "Kancelaria pomocy prawnej online",
   knowsAbout: ["sprzeciw od nakazu zapłaty", "pozew o rozwód", "pozew o zapłatę", "pozew o alimenty", "odrzucenie spadku", "zachowek", "odwołanie od wypowiedzenia",
     "skarga na komornika", "wezwanie do zapłaty", "reklamacja towaru", "kodeksy i akty prawne online", "orzeczenia sądowe"],
   url: "https://e-kancelaria.app",

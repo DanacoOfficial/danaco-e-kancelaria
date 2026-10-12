@@ -62,7 +62,7 @@ export const metadata: Metadata = {
     template: "%s | e-kancelaria.app",
   },
   description: `Analiza prawna online ${KROTKO_CZAS_ANALIZY} ${POCZATEK_LICZENIA}, bez wizyty u prawnika. Sprzeciw od nakazu zapłaty, sprawa spadkowa, rozwód, windykacja. Od ${NAJTANSZY_PAKIET.price} zł netto, pomoc 24/7.`,
-  keywords: ["sprzeciw od nakazu zapłaty", "analiza prawna online", "pomoc prawna online", "analiza umowy", "pismo procesowe", "analiza dokumentu prawnego", "windykacja pomoc prawna"],
+  keywords: ["kancelaria pomocy prawnej online", "sprzeciw od nakazu zapłaty", "analiza prawna online", "pomoc prawna online", "analiza umowy", "pismo procesowe", "analiza dokumentu prawnego", "windykacja pomoc prawna"],
   robots: {
     index: true,
     follow: true,
@@ -73,7 +73,7 @@ export const metadata: Metadata = {
   // Bez tytułu, opisu i adresu OG: podstrony dziedziczyły je ze strony głównej
   // (07.10.2026). Obraz OG pochodzi z src/app/opengraph-image.png.
   openGraph: {
-    siteName: "e-kancelaria.app",
+    siteName: "e-kancelaria.app — Kancelaria pomocy prawnej online",
     locale: "pl_PL",
     type: "website",
   },
@@ -94,7 +94,9 @@ const organizationSchema = {
   "@id": "https://e-kancelaria.app/#organizacja",
   name: "e-kancelaria.app",
   // Samo „e-kancelaria” nosiły inne podmioty (m.in. e-Kancelaria GPF S.A. w upadłości): nazwa zawsze z domeną i spółką.
-  alternateName: "e-kancelaria.app — platforma Danaco Holding Group",
+  // „Kancelaria pomocy prawnej online” — podnazwa platformy i nazwa marki (decyzja właściciela 12.10.2026, R49).
+  alternateName: ["e-kancelaria.app — Kancelaria pomocy prawnej online", "Kancelaria pomocy prawnej online", "e-kancelaria.app — platforma Danaco Holding Group"],
+  slogan: "Kancelaria pomocy prawnej online",
   description: "e-kancelaria.app — kancelaria pomocy prawnej online: analiza sprawy, strategia i gotowe pisma procesowe.",
   legalName: "Danaco Holding Group sp. z o.o.",
   url: "https://e-kancelaria.app",

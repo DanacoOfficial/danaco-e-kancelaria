@@ -1,7 +1,7 @@
 // Zdarzenia lejka (fire-and-forget): gtag, PostHog i własny /track Workera, wszystko wyłącznie po zgodzie.
 
-import { przekazZdarzenieKreatora } from "@/lib/google-ads";
-import { utrwalZrodlo, zrodloRuchu, zrodloZapisane } from "@/lib/zrodlo-ruchu";
+import { TAG_TYLKO_PO_ZGODZIE, przekazZdarzenieKreatora } from "@/lib/google-ads";
+import { utrwalZrodlo, zrodloRuchu, zrodloWejsciaZPamieci, zrodloZapisane } from "@/lib/zrodlo-ruchu";
 
 type GtagFn = (command: string, eventName: string, params?: Record<string, unknown>) => void;
 type PostHogClient = { capture: (event: string, props?: Record<string, unknown>) => void };
@@ -20,8 +20,11 @@ export function trackFunnel(event: string, props: Record<string, unknown> = {}):
 
   try {
     const zgoda = maZgodeAnalityczna();
-    // Tag Google Ads jest na stronie od pierwszego wejścia (Consent Mode), więc zdarzenia idą do gtag dopiero po zgodzie.
-    if (window.gtag && zgoda) window.gtag("event", event, safeProps);
+    // Tag Google jest na stronie od pierwszego wejścia (Consent Mode v2, tryb zaawansowany): bez zgody gtag wysyła
+    // zdarzenia jako pingi bez plików cookie (modelowanie konwersji); w trybie podstawowym dopiero po zgodzie.
+    if (window.gtag && (zgoda || !TAG_TYLKO_PO_ZGODZIE)) window.gtag("event", event, safeProps);
+    // Anonimowy dzienny licznik lejka w Workerze: bez cookies, identyfikatora sesji i danych osobowych, także bez zgody.
+    licznikAnonimowy(event, safeProps);
     // PostHog zostaje w oknie po wycofaniu zgody, więc i on wymaga jej przy każdym zdarzeniu.
     if (window.posthog && zgoda) window.posthog.capture(event, safeProps);
     przekazZdarzenieKreatora(event, safeProps);
@@ -36,6 +39,49 @@ export function trackFunnel(event: string, props: Record<string, unknown> = {}):
     }
   } catch {
     // Tracking failures are non-fatal
+  }
+}
+
+const WORKER_LICZNIKA = () => process.env.NEXT_PUBLIC_WORKER_URL || "https://api.e-kancelaria.app";
+
+/** Zdarzenie lejka → wpis licznika (zdarzenie, krok); null, gdy zdarzenie nie należy do lejka sprzedaży. */
+export function wpisLicznikaLejka(event: string, props: Record<string, unknown>): { zdarzenie: string; krok?: string } | null {
+  const tekst = (v: unknown) => (typeof v === "string" || typeof v === "number" ? String(v) : undefined);
+  switch (event) {
+    case "category_selected": return { zdarzenie: "start_kreatora" };
+    case "wizard_step_enter": return { zdarzenie: "krok", krok: tekst(props.step) };
+    case "plan_selected": return { zdarzenie: "wybor_pakietu", krok: tekst(props.pakiet) };
+    case "checkout_redirect": return { zdarzenie: "przejscie_do_kasy", krok: tekst(props.planId) };
+    default: return null;
+  }
+}
+
+/** Wysyła do Workera tylko: zdarzenie, kanał i kampanię wejścia, krok. Bez sid, adresu strony, gclid, cookies i storage. */
+export function wyslijLicznik(wpis: { zdarzenie: string; krok?: string }): void {
+  const z = zrodloWejsciaZPamieci();
+  fetch(`${WORKER_LICZNIKA()}/licznik`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ ...wpis, kanal: z?.kanal, kampania: z?.kampania }),
+    keepalive: true,
+    credentials: "omit",
+  }).catch(() => {});
+}
+
+function licznikAnonimowy(event: string, props: Record<string, unknown>): void {
+  const wpis = wpisLicznikaLejka(event, props);
+  if (wpis) wyslijLicznik(wpis);
+}
+
+/** Wejście na stronę z zewnątrz (reklama, wyszukiwarka, odsyłacz, wpis bezpośredni): raz na pełne załadowanie. */
+export function licznikWejscia(): void {
+  if (typeof window === "undefined") return;
+  try {
+    const odsylacz = document.referrer ? new URL(document.referrer).hostname.replace(/^www\./, "") : "";
+    if (odsylacz === "e-kancelaria.app" || odsylacz.endsWith(".e-kancelaria.app")) return;
+    wyslijLicznik({ zdarzenie: "wejscie" });
+  } catch {
+    // pomiar nie blokuje strony
   }
 }
 

@@ -48,6 +48,11 @@ export function zapamietajWejscie(adres: string, odsylacz: string): void {
   zrodloWejscia = zrodloRuchu(adres, odsylacz);
 }
 
+// Źródło strony wejścia tylko z pamięci karty (bez zapisu w przeglądarce) — dla anonimowego licznika lejka bez zgody.
+export function zrodloWejsciaZPamieci(): ZrodloRuchu | null {
+  return zrodloWejscia;
+}
+
 // Po zgodzie: zapis źródła sesji. Przejście wewnętrzne ani powrót z płatności nie nadpisują zapisu; nowa reklama lub kampania tak.
 export function utrwalZrodlo(pamiec: PamiecZrodla | null): void {
   if (!pamiec || !zrodloWejscia) return;

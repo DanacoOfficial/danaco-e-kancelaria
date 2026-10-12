@@ -43,7 +43,9 @@ export function tagAdsDziala(idAds: string | undefined, zgodaReklamowaDana: bool
   return WZOR_ID_ADS.test(idAds?.trim() ?? "") && (zgodaReklamowaDana || !tylkoPoZgodzie);
 }
 
-// Jeden gtag.js: Ads po zgodzie „all” (albo od razu w trybie zaawansowanym), GA4 wyłącznie po zgodzie analitycznej.
+// Jeden gtag.js: Ads po zgodzie „all” (w trybie zaawansowanym od razu), GA4 po zgodzie analitycznej (w zaawansowanym od razu).
+// Dobór strumienia GA4: przy działającym tagu Ads zawsze strumień połączony z Ads (G-EDD0F5RSYN), żeby Ads i GA4 widziały
+// te same zdarzenia i sygnały modelowane; samodzielny G-J1RQP5VRQX tylko wtedy, gdy tag Ads nie działa.
 // GA4 połączone z tagiem Ads (idGa4) działa tylko razem z config Ads; bez Ads idzie samodzielny strumień idGa4Samodzielny.
 export function planTaguGoogle(
   zgoda: string | null | undefined,
@@ -57,7 +59,8 @@ export function planTaguGoogle(
   const ga4 = celGa4(zAds, idGa4, idGa4Samodzielny);
   const konfiguracje: string[] = [];
   if (zAds) konfiguracje.push(ads);
-  if (ga4 && zgodaAnalityczna(zgoda)) konfiguracje.push(ga4);
+  // Tryb zaawansowany: GA4 jest konfigurowane od pierwszej wizyty (zgody „denied” = pingi bez cookies, modelowanie).
+  if (ga4 && (zgodaAnalityczna(zgoda) || !tylkoPoZgodzie)) konfiguracje.push(ga4);
   if (konfiguracje.length === 0) return { zrodlo: null, konfiguracje };
   // Stały adres niezależnie od kolejności zgód, inaczej ładuje się druga kopia gtag.js. GA4 połączone z Ads jest celem
   // tagu Ads: gtag/js?id=G-EDD0F5RSYN zwraca 404, a bez config Ads ten cel nic nie wysyła (10.10.2026).

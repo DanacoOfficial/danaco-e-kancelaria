@@ -79,6 +79,34 @@ describe("układ stron", () => {
     expect(strona.lastIndexOf("</section>")).toBeLessThan(zamkniecie);
   });
 
+  it("/zgloszenie: H1, wstęp, kroki i FAQ są w HTML serwera — poza granicą Suspense, z useSearchParams tylko w kreatorze", () => {
+    const kreator = zrodlo("app/zgloszenie/Kreator.tsx");
+    const strona = zrodlo("app/zgloszenie/page.tsx");
+    // Strona jest komponentem serwerowym z H1 i FAQ w treści przekazanej jako children.
+    expect(strona).not.toContain('"use client"');
+    expect(strona).toContain("<h1");
+    expect(strona).toContain("Najczęstsze pytania przed zamówieniem");
+    // Granica Suspense obejmuje tylko ZgloszeniePage; Navbar, main, children i Footer są poza nią.
+    const wrapper = kreator.slice(kreator.indexOf("export default function Kreator"), kreator.indexOf("function ZgloszeniePage"));
+    const od = wrapper.indexOf("<Suspense");
+    const doKonca = wrapper.indexOf("</Suspense>");
+    expect(od).toBeGreaterThan(0);
+    expect(wrapper.indexOf("<ZgloszeniePage")).toBeGreaterThan(od);
+    expect(wrapper.indexOf("<ZgloszeniePage")).toBeLessThan(doKonca);
+    for (const poza of ["<Navbar />", "{children}", "<Footer />"]) {
+      const i = wrapper.indexOf(poza);
+      expect(i, poza).toBeGreaterThan(0);
+      expect(i < od || i > doKonca, `${poza} poza Suspense`).toBe(true);
+    }
+    // useSearchParams zostaje wyłącznie w interaktywnym kreatorze, a ZgloszeniePage nie renderuje stałej treści strony.
+    const kreatorKod = kreator.slice(kreator.indexOf("function ZgloszeniePage"));
+    expect(kreatorKod).toContain("useSearchParams()");
+    expect(kreatorKod).not.toContain("{children}");
+    expect(wrapper).not.toContain("useSearchParams()");
+    // Czat nie zasłania przycisków kreatora (R20).
+    expect(kreatorKod).toContain("data-czat-omija");
+  });
+
   it("LexArena: akcent pakietu jest kolorem szesnastkowym, bo karta dopisuje do niego kanał alfa", () => {
     const strona = zrodlo("app/lexarena/page.tsx");
     expect(strona).toContain("`${accent}1A`");

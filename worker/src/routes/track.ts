@@ -1,6 +1,7 @@
 import { Env } from "../index";
 import { sekretZgodny } from "../lib/auth";
 import { ZDARZENIA_SERWERA } from "../lib/lejek";
+import { wpisLicznika, zliczLejek } from "../lib/licznik-lejka";
 
 // Lejek klienta w D1, bez zewnętrznej analityki; tylko biała lista nazw. Nowe zdarzenie witryny musi trafić tutaj.
 export const ZDARZENIA_PRZEGLADARKI: ReadonlySet<string> = new Set([
@@ -70,6 +71,23 @@ export async function handleTrack(request: Request, env: Env): Promise<Response>
     await env.DB.prepare(
       "INSERT INTO funnel_events (event, session_id, props, created_at) VALUES (?, ?, ?, ?)"
     ).bind(event, sid, props, Date.now()).run();
+    return json({ ok: true });
+  } catch {
+    return json({ ok: false }, 200); // pomiar nigdy nie blokuje klienta
+  }
+}
+
+/**
+ * POST /licznik — anonimowy licznik lejka bez zgody na cookies: nie czyta identyfikatora sesji, nagłówków z adresem IP
+ * ani adresu strony; z treści bierze wyłącznie zdarzenie, kanał, kampanię i krok z białej listy (lib/licznik-lejka.ts).
+ */
+export async function handleLicznik(request: Request, env: Env): Promise<Response> {
+  try {
+    const dlugosc = parseInt(request.headers.get("content-length") || "0", 10);
+    if (dlugosc > 1024) return json({ ok: false }, 413);
+    const wpis = wpisLicznika(await request.json());
+    if (!wpis) return json({ ok: false, kod: "nieznane_zdarzenie" }, 400);
+    await zliczLejek(env, wpis);
     return json({ ok: true });
   } catch {
     return json({ ok: false }, 200); // pomiar nigdy nie blokuje klienta

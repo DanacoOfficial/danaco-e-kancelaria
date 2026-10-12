@@ -298,6 +298,14 @@ async function usunStare(env: Env, o: Required<Opcje>, tabela: string, kolumna: 
   return { kandydaci, zmienione };
 }
 
+/** Anonimowe dzienne liczniki lejka (kolumna `dzien` to data UTC jako tekst): jak zdarzenia statystyczne, 365 dni. */
+async function licznikLejka(env: Env, o: Required<Opcje>): Promise<WynikKroku> {
+  const graniczny = new Date(o.teraz - OKRESY_DNI.zdarzeniaStatystyczne * DZIEN_MS).toISOString().slice(0, 10);
+  const kandydaci = await licz(env, "SELECT COUNT(*) AS n FROM lejek_dzienny WHERE dzien < ?", graniczny);
+  const zmienione = o.tryb === "wykonaj" ? await zmien(env, "DELETE FROM lejek_dzienny WHERE dzien < ?", graniczny) : 0;
+  return { kandydaci, zmienione };
+}
+
 async function konsultacje(env: Env, o: Required<Opcje>): Promise<WynikKroku> {
   const prog = o.teraz - OKRESY_DNI.konsultacja * DZIEN_MS;
   const gdzie = `MAX(updated_at, COALESCE(dostep_do, 0)) < ?
@@ -461,6 +469,7 @@ export async function uruchomRetencje(env: Env, opcje: Opcje): Promise<RaportRet
     ["wyniki_biegow_silnika", () => wynikiBiegow(env, o)],
     ["metadane_biegow_silnika", () => usunStare(env, o, "analizy_cli", "created_at", OKRESY_DNI.metadaneBieguSilnika)],
     ["zdarzenia_statystyczne", () => usunStare(env, o, "funnel_events", "created_at", OKRESY_DNI.zdarzeniaStatystyczne)],
+    ["licznik_lejka", () => licznikLejka(env, o)],
     ["wpisy_naduzyc", () => usunStare(env, o, "demo_uzycia", "created_at", OKRESY_DNI.wpisyNaduzyc)],
     ["zdarzenia_platnosci", () => usunStare(env, o, "stripe_zdarzenia", "created_at", OKRESY_DNI.zdarzeniaPlatnosci)],
     ["konsultacje", () => konsultacje(env, o)],

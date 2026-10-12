@@ -1,5 +1,5 @@
 # POLITYKA COOKIES PLATFORMY e-kancelaria.app
-Obowiązuje od: 10.10.2026 r.
+Obowiązuje od: 13.10.2026 r.
 
 ## § 1. Postanowienia ogólne
 
@@ -62,16 +62,17 @@ Obowiązuje od: 10.10.2026 r.
 4. Użytkownik może w każdej chwili zmienić lub wycofać zgodę na cookies, wybierając link „Ustawienia cookies” w stopce każdej strony: usuwa on zapisany wybór i ponownie wyświetla pasek zgody (wybór zapisywany jest w pliku `cookie_consent` na 12 miesięcy). Zgodę można także wycofać za pomocą ustawień przeglądarki internetowej.
 5. Po wyrażeniu zgody na cookies analityczne Platforma zapisuje własne zdarzenia statystyczne formularza zgłoszenia w bazie Operatora w Cloudflare, bez adresu e-mail i treści zgłoszenia, z losowym identyfikatorem w pamięci sesji przeglądarki (sessionStorage), usuwanym po zamknięciu karty.
 6. Po wyrażeniu zgody na cookies analityczne Platforma mierzy ponadto czas, przez który podstrona była widoczna w oknie przeglądarki, stopień jej przewinięcia i przedział szerokości okna. Pomiar nie używa plików cookies, localStorage ani sessionStorage, nie nadaje identyfikatorów łączących kolejne odsłony, pomija podstrony prywatne oraz przeglądarki wysyłające sygnał Global Privacy Control albo Do Not Track, a jego dane są przechowywane 12 miesięcy. Szczegóły opisuje Polityka prywatności (§ 13 ust. 10).
-7. Platforma korzysta z usług Google Analytics i Google Ads, które ładują się wyłącznie po wyrażeniu zgody w pasku zgody: Google Analytics — po zgodzie na cookies analityczne, a Google Ads — po zgodzie na cookies reklamowe, udzielanej przyciskiem „Akceptuję wszystkie”. Bez zgody skrypty tych usług nie są ładowane, a pliki cookies Google Analytics i Google Ads nie są zapisywane. Informacje analityczne zbierane za pomocą Google Analytics są przechowywane przez okres 14 miesięcy. Szczegóły opisuje Polityka prywatności (§ 13 ust. 11).
+7. Platforma korzysta z usług Google Analytics i Google Ads w trybie zgody Google (Consent Mode v2) w wariancie zaawansowanym. Skrypt tych usług ładuje się przy wejściu na stronę z domyślnie odrzuconymi zgodami (miejsce na pliki cookies reklamowe i analityczne, dane użytkownika dla reklam i personalizacja reklam), a po wyborze w pasku zgody przekazuje im aktualizację: Google Analytics korzysta z plików cookies po zgodzie na cookies analityczne, a Google Ads — po zgodzie na cookies reklamowe, udzielanej przyciskiem „Akceptuję wszystkie”. Bez zgody pliki cookies Google Analytics i Google Ads nie są zapisywane, a obie usługi otrzymują wyłącznie sygnały o odsłonach i zdarzeniach (bez identyfikatorów zapisanych na urządzeniu), które służą do zliczania i statystycznego modelowania konwersji. Informacje analityczne zbierane za pomocą Google Analytics są przechowywane przez okres 14 miesięcy. Szczegóły opisuje Polityka prywatności (§ 13 ust. 11).
+8. Niezależnie od zgody Platforma prowadzi własny, anonimowy pomiar lejka zgłoszenia: dobowe liczniki wejść (z podziałem na kanał wejścia i numer lub nazwę kampanii), rozpoczęcia zgłoszenia, kolejnych kroków, wyboru pakietu, przejścia do płatności i zakupów. Pomiar nie używa plików cookies, localStorage ani sessionStorage, nie zapisuje identyfikatora sesji, adresu IP ani adresu odwiedzanej strony i nie łączy zdarzeń tej samej osoby; zapisywane są wyłącznie liczby w danej dobie. Szczegóły opisuje Polityka prywatności (§ 13 ust. 8a).
 
 ## § 7. Narzędzia podmiotów trzecich
 
 1. Platforma może wykorzystywać narzędzia dostarczane przez podmioty trzecie, które zapisują lub odczytują cookies albo korzystają z podobnych technologii.
 2. W zależności od rzeczywistego stosu technologicznego Platforma może korzystać w szczególności z narzędzi takich jak:
    - a) Stripe — obsługa płatności;
-   - b) Google Analytics — analiza ruchu i statystyka odwiedzin; ładowane wyłącznie po zgodzie na cookies analityczne;
+   - b) Google Analytics — analiza ruchu i statystyka odwiedzin; pliki cookies tej usługi są zapisywane wyłącznie po zgodzie na cookies analityczne, a bez zgody usługa otrzymuje jedynie sygnały bez cookies (§ 6 ust. 7);
    - c) Cloudflare, reCAPTCHA lub inne narzędzia bezpieczeństwa i ochrony antyspamowej;
-   - d) Google Ads — pomiar skuteczności kampanii reklamowych; ładowane wyłącznie po zgodzie na cookies reklamowe, udzielanej przyciskiem „Akceptuję wszystkie”.
+   - d) Google Ads — pomiar skuteczności kampanii reklamowych; pliki cookies tej usługi są zapisywane wyłącznie po zgodzie na cookies reklamowe, udzielanej przyciskiem „Akceptuję wszystkie”, a bez zgody usługa otrzymuje jedynie sygnały bez cookies (§ 6 ust. 7).
 3. Zakres danych zbieranych przez te narzędzia oraz cele ich przetwarzania zależą od rzeczywistej konfiguracji Platformy oraz polityk prywatności dostawców tych narzędzi.
 4. Jeżeli Platforma korzysta z narzędzi podmiotów trzecich, użytkownik powinien uwzględniać, że podmioty te mogą działać jako odrębni administratorzy danych albo jako podmioty przetwarzające, zależnie od modelu usługi.
 

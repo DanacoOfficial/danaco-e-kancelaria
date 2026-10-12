@@ -6,6 +6,7 @@ import {
   SKRYPT_CONSENT_MODE, planTaguGoogle, skryptKonfiguracji, wartoscZgody, zgodaAnalityczna, zgodaReklamowa,
 } from "@/lib/consent-mode";
 import { utrwalZrodlo, zapamietajWejscie } from "@/lib/zrodlo-ruchu";
+import { licznikWejscia } from "@/lib/analytics";
 import { ZDARZENIE_ZGODY } from "@/lib/zgoda-cookies";
 import { ID_GA4_SAMODZIELNY, TAG_TYLKO_PO_ZGODZIE, adresZParametramiKlikniecia, parametryKlikniecia } from "@/lib/google-ads";
 
@@ -53,6 +54,10 @@ export default function TagGoogle({ id, ga4 }: TagGoogleProps) {
   useEffect(() => {
     if (zgodaAnalityczna(zgoda)) utrwalZrodlo(pamiecSesji());
   }, [zgoda]);
+  // Anonimowy dzienny licznik wejść z zewnątrz (bez cookies i bez zgody): raz na pełne załadowanie karty.
+  useEffect(() => {
+    licznikWejscia();
+  }, []);
   return (
     <>
       <Script id="tag-google-zgoda" strategy="beforeInteractive" dangerouslySetInnerHTML={{ __html: SKRYPT_CONSENT_MODE }} />

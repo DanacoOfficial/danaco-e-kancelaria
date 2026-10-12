@@ -46,6 +46,9 @@ describe("Kasa kreatora: cena netto z cennika + VAT 23% (decyzja z 10.10.2026)",
     expect(mail.html).toContain("183,27 zł");
     const lejek = wiersz<{ props: string }>(db, "SELECT props FROM funnel_events WHERE event = 'case_paid'");
     expect(JSON.parse(lejek.props)).toMatchObject({ kwotaZl: 149 });
+    // Anonimowy dzienny licznik zakupów (bez zgody na cookies, bez identyfikatorów).
+    expect(wiersz(db, "SELECT zdarzenie, kanal, krok, liczba FROM lejek_dzienny WHERE zdarzenie = 'zakup'"))
+      .toEqual({ zdarzenie: "zakup", kanal: "-", krok: "basic", liczba: 1 });
   });
 
   it("dawna kwota netto (sesja kasy sprzed zmiany) jest przyjmowana bez rozbicia VAT; inna kwota nie uruchamia analizy", async () => {

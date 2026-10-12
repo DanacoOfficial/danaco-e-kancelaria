@@ -1,4 +1,10 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
+
+// Ten plik sprawdza tryb podstawowy (gtag i pomiar dopiero po zgodzie); tryb zaawansowany (domyślny) — google-ads-bez-zgody.test.ts.
+vi.hoisted(() => {
+  process.env.NEXT_PUBLIC_GOOGLE_ADS_TRYB = "podstawowy";
+});
+
 import {
   adresZParametramiKlikniecia,
   parametryKlikniecia,

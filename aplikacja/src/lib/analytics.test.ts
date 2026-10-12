@@ -1,5 +1,10 @@
 import { describe, it, expect, beforeAll, beforeEach, vi } from "vitest";
 
+// Ten plik sprawdza tryb podstawowy; tryb zaawansowany (domyślny) i licznik anonimowy — analytics-bez-zgody.test.ts.
+vi.hoisted(() => {
+  process.env.NEXT_PUBLIC_GOOGLE_ADS_TRYB = "podstawowy";
+});
+
 // Polyfill `window` dla testów — vitest config jest w env "node"
 beforeAll(() => {
   if (typeof (globalThis as { window?: unknown }).window === "undefined") {
@@ -57,8 +62,11 @@ describe("trackFunnel", () => {
   it("po zgodzie analitycznej własny pomiar dostaje zdarzenie ze źródłem ruchu", () => {
     trackFunnel("plan_selected", { pakiet: "basic" });
 
-    expect(zapytania).toHaveLength(1);
-    const cialo = JSON.parse((zapytania[0][1] as { body: string }).body) as { event: string; props: Record<string, unknown> };
+    // Własny pomiar ze zgodą (/track) plus anonimowy licznik (/licznik), który idzie niezależnie od zgody.
+    const sledzenie = zapytania.filter((z) => String(z[0]).endsWith("/track"));
+    expect(sledzenie).toHaveLength(1);
+    expect(zapytania.filter((z) => String(z[0]).endsWith("/licznik"))).toHaveLength(1);
+    const cialo = JSON.parse((sledzenie[0][1] as { body: string }).body) as { event: string; props: Record<string, unknown> };
     expect(cialo.event).toBe("plan_selected");
     expect(cialo.props.pakiet).toBe("basic");
   });

@@ -393,7 +393,7 @@ export default function WynikPage() {
 
         const data: WorkerResponse = await res.json();
         if (anulowano) return;
-        przekazStanSprawy(sessionId, data.status);
+        przekazStanSprawy(sessionId, data.status, data.plan);
         if (data.plan) setPlanWorkera(data.plan);
         // Opłacona sprawa kończy szkic kreatora: kolejne wejście do zgłoszenia nie wznowi tej sprawy.
         if (data.status !== "pending") {

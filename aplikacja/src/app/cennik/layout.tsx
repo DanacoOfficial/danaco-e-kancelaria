@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import BreadcrumbJsonLd from "@/components/seo/BreadcrumbJsonLd";
 
 export const metadata: Metadata = {
-  title: "Cennik 2026 — analiza prawna od 149 zł netto",
+  // Z sufiksem szablonu („| e-kancelaria.app”) tytuł mieści się w ok. 60 znakach wyniku wyszukiwania.
+  title: "Cennik 2026 — analiza od 149 zł netto",
   description: "Ile kosztuje analiza prawna online? Analiza od 149 zł netto, gotowe pismo procesowe od 399 zł netto, Pakiet Sprawy 549 zł netto. Jednorazowa opłata, bez subskrypcji.",
   alternates: { canonical: "https://e-kancelaria.app/cennik" },
   openGraph: {

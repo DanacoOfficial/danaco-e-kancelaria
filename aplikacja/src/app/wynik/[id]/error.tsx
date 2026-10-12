@@ -6,7 +6,7 @@ import Link from "next/link";
 // przy nieoczekiwanym kształcie danych wyniku.
 export default function BladStronyWyniku({ reset }: { error: Error & { digest?: string }; reset: () => void }) {
   return (
-    <main className="mx-auto max-w-xl px-6 py-24 text-center">
+    <main id="main-content" className="mx-auto max-w-xl px-6 py-24 text-center">
       <h1 className="text-2xl font-bold font-display mb-3">Nie udało się wyświetlić wyniku</h1>
       <p className="text-[var(--color-text-secondary)] leading-relaxed mb-8">
         Wynik analizy został zapisany, lecz jego wyświetlenie zakończyło się błędem. Można spróbować ponownie albo

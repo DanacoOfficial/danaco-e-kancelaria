@@ -124,9 +124,16 @@ describe("planTaguGoogle", () => {
     expect(planTaguGoogle("all", ADS, "", true)).toEqual({ zrodlo: ADS, konfiguracje: [ADS] });
   });
 
-  it("tryb zaawansowany ładuje Ads od razu, GA4 nadal dopiero po zgodzie analitycznej", () => {
-    expect(planTaguGoogle("", ADS, GA4, false)).toEqual({ zrodlo: ADS, konfiguracje: [ADS] });
-    expect(planTaguGoogle("analytics", ADS, GA4, false).konfiguracje).toEqual([ADS, GA4]);
+  it("tryb zaawansowany ładuje Ads i GA4 (strumień połączony) od razu, także bez zgody i po odmowie", () => {
+    for (const z of ["", "none", "essential", "analytics", "all"]) {
+      expect(planTaguGoogle(z, ADS, GA4, false)).toEqual({ zrodlo: ADS, konfiguracje: [ADS, GA4] });
+    }
+  });
+
+  it("tryb zaawansowany: strumień samodzielny tylko gdy tag Ads nie działa", () => {
+    const SAM = "G-J1RQP5VRQX";
+    expect(planTaguGoogle("", ADS, GA4, false, SAM)).toEqual({ zrodlo: ADS, konfiguracje: [ADS, GA4] });
+    expect(planTaguGoogle("", "", GA4, false, SAM)).toEqual({ zrodlo: SAM, konfiguracje: [SAM] });
   });
 
   it("pomija identyfikator spoza wzorca (nie trafia do skryptu)", () => {

@@ -113,16 +113,27 @@ export interface KontoKreatora {
   pliki: PozycjaPrzestrzeni[];
 }
 
-/** `children`: treść strony pod formularzem, w `main` przed stopką (wcześniej stała pod stopką). */
+/**
+ * `children`: treść strony pod formularzem, w `main` przed stopką. Granica Suspense obejmuje wyłącznie interaktywny
+ * kreator (`useSearchParams` wyłącza jego render po stronie serwera); nawigacja, `children` (H1, wstęp, opis kroków,
+ * FAQ) i stopka są poza nią, więc trafiają do HTML serwera i widzi je robot.
+ */
 export default function Kreator({ konto, children }: { konto?: KontoKreatora; children?: React.ReactNode } = {}) {
   return (
-    <Suspense fallback={<div className="min-h-dvh" />}>
-      <ZgloszeniePage konto={konto}>{children}</ZgloszeniePage>
-    </Suspense>
+    <>
+      <Navbar />
+      <main id="main-content" className="flex-1 bg-[var(--color-bg-page)] pt-24 pb-16">
+        <Suspense fallback={<div className="min-h-dvh" />}>
+          <ZgloszeniePage konto={konto} />
+        </Suspense>
+        {children}
+      </main>
+      <Footer />
+    </>
   );
 }
 
-function ZgloszeniePage({ konto, children }: { konto?: KontoKreatora; children?: React.ReactNode }) {
+function ZgloszeniePage({ konto }: { konto?: KontoKreatora }) {
   const searchParams = useSearchParams();
   const caseDraft = useCaseContext();
   const znacznikKoszyka = searchParams?.get(PARAMETR_KOSZYKA) ?? null;
@@ -585,10 +596,8 @@ function ZgloszeniePage({ konto, children }: { konto?: KontoKreatora; children?:
   const isPaymentStep = step === TOTAL_STEPS - 1;
 
 
+  // Nawigacja, `main`, treść strony i stopka są w `Kreator` poza granicą Suspense: tu tylko interaktywny kreator.
   return (
-    <>
-      <Navbar />
-      <main id="main-content" className="flex-1 bg-[var(--color-bg-page)] pt-24 pb-16">
         <div className="mx-auto max-w-[var(--container-narrow)] px-4 sm:px-6">
           {konto ? (
             <>
@@ -857,9 +866,5 @@ function ZgloszeniePage({ konto, children }: { konto?: KontoKreatora; children?:
             )}
           </div>
         </div>
-        {children}
-      </main>
-      <Footer />
-    </>
   );
 }

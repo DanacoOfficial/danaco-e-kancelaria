@@ -22,6 +22,7 @@ import {
 import { zapiszZdarzenie, blad as bladDziennika } from "../lib/dziennik";
 import { sqlLicznikOplaconych } from "../lib/platnosc";
 import { zapiszZdarzenieLejka } from "../lib/lejek";
+import { zliczLejek } from "../lib/licznik-lejka";
 import { ADRES_STREFY_KLIENTA } from "../lib/pochodzenie";
 
 const FRONTEND = "https://e-kancelaria.app";
@@ -373,6 +374,8 @@ async function obsluzSesje(
   await zapiszZdarzenieLejka(env, "case_paid", caseId, {
     plan: planId, kwotaZl: nettoGr !== null ? nettoGr / 100 : null,
   });
+  // Anonimowy dzienny licznik zakupów (bez kanału: serwer nie zna źródła wejścia), niezależny od zgody na cookies.
+  await zliczLejek(env, { zdarzenie: "zakup", kanal: "-", kampania: "-", krok: String(planId).toLowerCase().replace(/[^a-z0-9._-]/g, "").slice(0, 40) || "-" });
 
   const email = (sesja.customer_email || sesja.customer_details?.email || "").trim().toLowerCase();
   const newsletterOptIn = sesja.metadata?.newsletterOptIn === "true";

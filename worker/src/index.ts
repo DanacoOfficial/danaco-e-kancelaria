@@ -1,5 +1,5 @@
 import { handleCreateCase, handleGetCase, handleUploadFile, handleZapiszDanePisma } from "./routes/cases";
-import { handleTrack } from "./routes/track";
+import { handleTrack, handleLicznik } from "./routes/track";
 import { handleWebhook } from "./routes/webhook";
 import { analyzeCase, przyjmijWynikCli, ponowPowiadomieniaONiepowodzeniu, ponowPowiadomieniaOWyniku } from "./routes/analyze";
 import { trybSilnika, zapiszPorownanie, nieudaneBiegiCli, stanZleceniaWMoscie } from "./lib/silnik-cli";
@@ -74,6 +74,7 @@ const RATE_LIMITS: Record<string, number> = {
   "/webhook": 50,
   "/auth/request-link": 5,
   "/track": 120,
+  "/licznik": 120,
   "/users/me/profil": 20,
   "/users/me/eksport": 5,
   "/users/me/usun": 3,
@@ -297,6 +298,9 @@ const obsluga = {
     }
     else if (path === "/track" && request.method === "POST") {
       response = await handleTrack(request, env);
+    }
+    else if (path === "/licznik" && request.method === "POST") {
+      response = await handleLicznik(request, env);
     }
     else if (path === "/cases" && request.method === "POST") {
       response = await handleCreateCase(request, env);

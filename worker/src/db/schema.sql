@@ -208,6 +208,19 @@ CREATE TABLE IF NOT EXISTS limity_zadan (
 );
 CREATE INDEX IF NOT EXISTS limity_zadan_okno ON limity_zadan (okno);
 
+-- Anonimowe dzienne liczniki lejka (pomiar bez zgody na cookies): bez identyfikatorów sesji, adresów IP i adresów stron.
+-- Migracja: src/db/migracje/2026-10-12-licznik-lejka.sql.
+CREATE TABLE IF NOT EXISTS lejek_dzienny (
+  dzien     TEXT NOT NULL,
+  zdarzenie TEXT NOT NULL,
+  kanal     TEXT NOT NULL DEFAULT '-',
+  kampania  TEXT NOT NULL DEFAULT '-',
+  krok      TEXT NOT NULL DEFAULT '-',
+  liczba    INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (dzien, zdarzenie, kanal, kampania, krok)
+);
+CREATE INDEX IF NOT EXISTS lejek_dzienny_dzien ON lejek_dzienny (dzien);
+
 -- Dziennik wysyłki poczty. Adres to dana osobowa: wpisy starsze niż 90 dni usuwa zegar tygodniowy.
 CREATE TABLE IF NOT EXISTS poczta_dziennik (
   id         INTEGER PRIMARY KEY AUTOINCREMENT,

@@ -1,17 +1,20 @@
 import { celGa4, tagAdsDziala, wartoscZgody, zgodaAnalityczna, zgodaReklamowa } from "@/lib/consent-mode";
+import { kwotaZamowienia } from "@/lib/pricing";
 
 // Konto Google Ads witryny (publiczny identyfikator tagu, widoczny w źródle strony). Zmienna środowiskowa
 // ma pierwszeństwo, ale jej brak po przeprowadzce na danaco-server nie może już wyłączyć tagu.
 export const ID_GOOGLE_ADS_DOMYSLNY = "AW-18428421445";
 export const ID_GOOGLE_ADS = (process.env.NEXT_PUBLIC_GOOGLE_ADS_ID || ID_GOOGLE_ADS_DOMYSLNY).trim();
 
-// Tryb podstawowy (domyślny): gtag.js i pomiar ładują się dopiero po „Akceptuję wszystkie”, zgodnie z polityką prywatności
-// (narzędzia reklamowe tylko za zgodą). Zaawansowany: tag od pierwszej wizyty, bez cookies do czasu zgody, ale z pingami do Google.
+// Tryb zaawansowany (domyślny od 12.10.2026, decyzja właściciela): tag Google ładuje się od pierwszej wizyty ze zgodami
+// ustawionymi domyślnie na „denied”, bez plików cookie do czasu zgody, ale z pingami do Google (modelowanie konwersji
+// w GA4 i Google Ads); po zgodzie idzie aktualizacja zgód. Podstawowy (NEXT_PUBLIC_GOOGLE_ADS_TRYB=podstawowy):
+// gtag.js i pomiar ładują się dopiero po zgodzie.
 // Samodzielny strumień GA4 (G-EDD0F5RSYN jest połączony z tagiem Ads i bez niego nie zbiera): pomiar przy samej zgodzie analitycznej.
 export const ID_GA4_SAMODZIELNY_DOMYSLNY = "G-J1RQP5VRQX";
 export const ID_GA4_SAMODZIELNY = (process.env.NEXT_PUBLIC_GA4_SAMODZIELNY_ID || ID_GA4_SAMODZIELNY_DOMYSLNY).trim();
 
-export const TAG_TYLKO_PO_ZGODZIE = (process.env.NEXT_PUBLIC_GOOGLE_ADS_TRYB || "podstawowy") !== "zaawansowany";
+export const TAG_TYLKO_PO_ZGODZIE = (process.env.NEXT_PUBLIC_GOOGLE_ADS_TRYB || "zaawansowany") === "podstawowy";
 
 export type RodzajKonwersji = "zgloszenie" | "koszyk" | "zakup" | "wynik";
 
@@ -69,12 +72,14 @@ function celeDomyslne(): CeleKonwersji {
   return { ga4: (process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID ?? "").trim(), ga4Samodzielny: ID_GA4_SAMODZIELNY, ads: ID_GOOGLE_ADS, etykiety: ETYKIETY };
 }
 
-// Zdarzenia e-commerce GA4 idą przy zgodzie analitycznej, konwersje Google Ads wyłącznie przy reklamowej (SALES-04).
+// Tryb podstawowy: zdarzenia e-commerce GA4 idą przy zgodzie analitycznej, konwersje Google Ads wyłącznie przy
+// reklamowej (SALES-04). Tryb zaawansowany: oba kanały zawsze — bez zgody gtag (zgody „denied”) wysyła pingi bez cookies.
 export function wywolaniaKonwersji(
   rodzaj: RodzajKonwersji,
   dane: DaneKonwersji,
   zgody: ZgodyPomiaru,
   cele: CeleKonwersji = celeDomyslne(),
+  tylkoPoZgodzie: boolean = TAG_TYLKO_PO_ZGODZIE,
 ): { kanal: KanalPomiaru; wywolanie: Wywolanie }[] {
   const parametry: Record<string, unknown> = {};
   if (typeof dane.wartosc === "number" && Number.isFinite(dane.wartosc) && dane.wartosc > 0) {
@@ -87,11 +92,11 @@ export function wywolaniaKonwersji(
   }
   const nazwa = NAZWY_ZDARZEN[rodzaj];
   const wynik: { kanal: KanalPomiaru; wywolanie: Wywolanie }[] = [];
-  const ga4 = celGa4(tagAdsDziala(cele.ads, zgody.reklamowa, TAG_TYLKO_PO_ZGODZIE), cele.ga4, cele.ga4Samodzielny);
-  if (zgody.analityczna && WZOR_GA4.test(ga4)) {
+  const ga4 = celGa4(tagAdsDziala(cele.ads, zgody.reklamowa, tylkoPoZgodzie), cele.ga4, cele.ga4Samodzielny);
+  if ((zgody.analityczna || !tylkoPoZgodzie) && WZOR_GA4.test(ga4)) {
     wynik.push({ kanal: "ga4", wywolanie: ["event", nazwa, { ...parametry, send_to: ga4 }] });
   }
-  if (zgody.reklamowa && cele.ads) {
+  if ((zgody.reklamowa || !tylkoPoZgodzie) && cele.ads) {
     wynik.push({ kanal: "ads", wywolanie: ["event", nazwa, { ...parametry, send_to: cele.ads }] });
     const etykieta = cele.etykiety[rodzaj]?.trim();
     if (etykieta) wynik.push({ kanal: "ads", wywolanie: ["event", "conversion", { send_to: `${cele.ads}/${etykieta}`, ...parametry }] });
@@ -107,7 +112,12 @@ function pamiec(rodzaj: "local" | "session"): Storage | null {
   }
 }
 
+// Bez zgody analitycznej (tryb zaawansowany) nic nie trafia do pamięci przeglądarki: zdarzenia wysłane na tej karcie
+// pamiętamy tylko w zmiennej. Powtórzenie po przeładowaniu karty Google odrzuca po identyfikatorze transakcji.
+const wyslaneWPamieci: Record<string, number> = {};
+
 function odczytajWyslane(): Record<string, number> {
+  if (!maZgodeAnalityczna()) return { ...wyslaneWPamieci };
   try {
     return JSON.parse(pamiec("local")?.getItem(KLUCZ_WYSLANYCH) ?? "{}") as Record<string, number>;
   } catch {
@@ -117,6 +127,10 @@ function odczytajWyslane(): Record<string, number> {
 
 function oznaczWyslana(klucz: string): void {
   const teraz = Date.now();
+  if (!maZgodeAnalityczna()) {
+    wyslaneWPamieci[klucz] = teraz;
+    return;
+  }
   const zapis = Object.fromEntries(Object.entries(odczytajWyslane()).filter(([, t]) => teraz - t < WAZNOSC_MS));
   zapis[klucz] = teraz;
   try {
@@ -138,7 +152,8 @@ export function maZgodeAnalityczna(): boolean {
 export function wyslijKonwersje(rodzaj: RodzajKonwersji, dane: DaneKonwersji = {}, klucz?: string, cele?: CeleKonwersji): boolean {
   if (typeof window === "undefined" || typeof window.gtag !== "function") return false;
   const zgody = { analityczna: maZgodeAnalityczna(), reklamowa: maZgodeReklamowa() };
-  if (!zgody.analityczna && !zgody.reklamowa) return false;
+  // Tryb podstawowy: bez żadnej zgody nic nie wychodzi. Zaawansowany: pingi bez cookies (zgody „denied” w gtag).
+  if (TAG_TYLKO_PO_ZGODZIE && !zgody.analityczna && !zgody.reklamowa) return false;
   const wlasny = klucz !== undefined || !!dane.idTransakcji;
   const k = `${rodzaj}:${klucz ?? dane.idTransakcji ?? ""}`;
   const wyslane = odczytajWyslane();
@@ -191,8 +206,9 @@ function usunKoszyk(): void {
 // Zdarzenia kreatora, które są konwersjami: start zgłoszenia (raz na sesję) i przejście do płatności.
 // Koszyk do konwersji zakupu zapisuje kreator osobno (zapamietajKoszyk), bo numer sprawy nie idzie do pomiaru lejka.
 export function przekazZdarzenieKreatora(zdarzenie: string, props: Record<string, unknown>): void {
-  // Identyfikator sesji konwersji trafia do sessionStorage dopiero po zgodzie analitycznej.
-  if (!maZgodeAnalityczna()) return;
+  // Identyfikator sesji konwersji trafia do sessionStorage dopiero po zgodzie analitycznej; w trybie zaawansowanym
+  // bez zgody żyje tylko w zmiennej, a zdarzenie idzie jako ping bez cookies.
+  if (TAG_TYLKO_PO_ZGODZIE && !maZgodeAnalityczna()) return;
   const sesja = sesjaKonwersji();
   if (!sesja) return;
   if (zdarzenie === "category_selected") {
@@ -202,7 +218,13 @@ export function przekazZdarzenieKreatora(zdarzenie: string, props: Record<string
   }
 }
 
+let sesjaWPamieci = "";
+
 function sesjaKonwersji(): string {
+  if (!maZgodeAnalityczna()) {
+    if (!sesjaWPamieci) sesjaWPamieci = Math.random().toString(36).slice(2, 12);
+    return sesjaWPamieci;
+  }
   try {
     const s = pamiec("session");
     let id = s?.getItem("ek_sesja_ads");
@@ -219,9 +241,15 @@ function sesjaKonwersji(): string {
 const STATUSY_OPLACONEJ_SPRAWY = new Set(["paid", "analyzing", "completed"]);
 
 // Strona wyniku: zakup po potwierdzeniu płatności, tylko dla sprawy z koszyka (sprawa demo i cudza sprawa nie są zakupem).
-export function przekazStanSprawy(idSprawy: string, status: string): void {
+export function przekazStanSprawy(idSprawy: string, status: string, planId?: string | null): void {
   if (!idSprawy || !STATUSY_OPLACONEJ_SPRAWY.has(status)) return;
   const koszyk = odczytajKoszyk();
+  if (!koszyk && !TAG_TYLKO_PO_ZGODZIE && !maZgodeAnalityczna() && planId) {
+    // Bez zgody koszyk nie jest zapisany w przeglądarce: wartość zakupu to cena netto pakietu z cennika (bez dodatków);
+    // powtórzenie zakupu o tym samym identyfikatorze Google odrzuca jako duplikat.
+    const netto = kwotaZamowienia(planId);
+    if (netto !== null) wyslijKonwersje("zakup", { wartosc: netto / 100, idTransakcji: idSprawy, pakiet: planId });
+  }
   if (koszyk && koszyk.idSprawy === idSprawy) {
     wyslijKonwersje("zakup", { wartosc: koszyk.kwotaZl, idTransakcji: idSprawy, pakiet: koszyk.pakiet });
     // Koszyk zostaje, dopóki zakup nie poszedł do Ads: zgoda reklamowa dana później ma jeszcze wartość zakupu.

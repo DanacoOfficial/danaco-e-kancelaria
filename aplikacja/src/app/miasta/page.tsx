@@ -15,7 +15,7 @@ const URL = "https://e-kancelaria.app/miasta";
 export const metadata: Metadata = {
   title: "Pomoc prawna online w 15 miastach — wybierz miasto",
   description:
-    "Pomoc prawna online w 15 miastach: Warszawa, Kraków, Wrocław, Poznań, Gdańsk i inne. Usługa AI bez wizyty: analiza od 149 zł netto, pismo od 399 zł netto.",
+    "Pomoc prawna online w 15 miastach: Warszawa, Kraków, Wrocław, Poznań, Gdańsk i inne. Kancelaria pomocy prawnej online, bez wizyty: analiza od 149 zł netto, pismo od 399 zł netto.",
   alternates: { canonical: URL },
   openGraph: {
     title: "Pomoc prawna online — wybierz miasto",

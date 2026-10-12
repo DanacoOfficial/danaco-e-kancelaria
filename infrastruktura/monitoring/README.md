@@ -15,7 +15,7 @@ oraz niedziałający proxy albo generator PDF.
 | proxy 3100, lex-proxy 3200, lex-instytucje-proxy 3400, generator PDF 3500 (z sekretem), engine 8792 (`/stan`, odpowiedź 200 z `"ok": true`, jedna powtórka po 3 s) | monitor, tryb szybki | co minutę | po 2 kolejnych nieudanych przebiegach |
 | plugin engine, wszystkie konta Claude Code engine (z rezerwą) na cooldown | monitor, tryb szybki (z `/stan` engine) | co minutę | po 2 przebiegach |
 | engine LexArena 8798 (`/stan`, odpowiedź 200 z `"ok": true`, jedna powtórka po 3 s; osobna usługa `ekancelaria-lexarena-engine`, niezależna od engine analiz 8792) | monitor, tryb szybki | co minutę | po 2 kolejnych nieudanych przebiegach |
-| LexArena: wszystkie jej konta na cooldown (`konta-lexarena`), `miejsce.ok` równe false (`miejsce-lexarena`); bez próbnego biegu modelu, tylko z `/stan` | monitor, tryb szybki | co minutę | po 2 przebiegach; przy leżącej LexArenie zgłasza ją tylko jej wiersz kontroli stanu |
+| LexArena: wszystkie jej konta na cooldown (`konta-lexarena`), `config.ok` równe false (`config-lexarena`); bez próbnego biegu modelu, tylko z `/stan` | monitor, tryb szybki | co minutę | po 2 przebiegach; przy leżącej LexArenie zgłasza ją tylko jej wiersz kontroli stanu |
 | kolejka stoi: analizy czekają, a żadna nie jest w toku | monitor, tryb szybki | co minutę | po 5 kolejnych przebiegach (5 min) |
 | same błędy: w ostatniej godzinie co najmniej 3 biegi engine i żaden udany | monitor, tryb szybki | co minutę | po 2 przebiegach |
 | próbny bieg `/asystent` (sandbox, konto, model) | monitor, tryb szybki | co 15 min; po nieudanym biegu kolejny po minucie, przy trwającej awarii co 5 min; udany bieg klienta zastępuje próbny | po 2 kolejnych nieudanych biegach (najpóźniej ok. 16 min od awarii) |
@@ -28,7 +28,7 @@ jej `/stan` jako `https://e-kancelaria.app/engine/lexarena/stan`; monitoring zew
 opcjonalnie.
 
 Kontrola kont CLI (raz na 6 h) pobiera wiersz polecenia z config Code CLI `e-kancelaria/kontrola-kont`
-(`danaco-code-cli polecenie`): program z magazynu Code CLI, model i ustawienia z `danaco-config`; niedostępne miejsce zgłasza sprawę
+(`danaco-code-cli polecenie`): program z magazynu Code CLI, model i ustawienia z `danaco-config`; niedostępny config zgłasza sprawę
 „Kontrola kont Claude Code nie ruszyła”, a nie awarię kont. Wyjście programu jest JSON-em (`--output-format json`);
 monitor wyciąga z niego powód (`opis_bledu_konta`): „limit konta (…)” przy komunikacie o limicie, w innych przypadkach
 „błąd <kod>: <treść>”; bez JSON-u zostaje surowy tekst (do 160 znaków).
@@ -56,7 +56,7 @@ nie wraca przez 3 minuty, przychodzi osobne powiadomienie „Wraca do normy”.
 ### Polecenia
 - Tryb pełny: `sudo /usr/bin/python3 /usr/local/sbin/ekancelaria-monitor.py` (timer `ekancelaria-monitor.timer`).
 - Tryb szybki: `… ekancelaria-monitor.py --szybka` (timer `ekancelaria-monitor-szybki.timer`).
-- Próba bez zapisu, bez poczty i bez próbnego biegu: `--proba` albo `--szybka --proba`.
+- Próba bez zapisu, bez poczty i bez próbnego biegu: `--test-run` albo `--szybka --test-run`.
 - Testy: `python3 -m unittest discover -s infrastruktura/monitoring -p 'test_*.py'`.
 - Instalacja: `skrypty/instaluj-infrastrukture.sh` (podgląd), potem `--wykonaj`.
 

@@ -1,4 +1,4 @@
-# Bramki jakości e-kancelaria.app: te same co w skrypty/wdroz-witryne.sh (N-7).
+# Bramki jakości e-kancelaria.app: te same co w skrypty/release-website.sh (N-7).
 # Aplikacja biegnie w obrazie node:26-slim bez czcionek DejaVu, tak jak danaco-server
 # (testy na danaco-nexus z DejaVu przepuściły KOD-WYDANIA-1).
 name: bramki
@@ -60,14 +60,14 @@ jobs:
     container: python:3.14-slim
     steps:
       - uses: actions/checkout@v4
-      - name: most (kontrakt z Workerem i silnikiem)
-        run: python -W ignore::ResourceWarning -m unittest discover -s infrastruktura/most -p 'test_*.py' -v
-      - name: strażnik ekancelaria-alarm (sprawy, poczta, tryb próby)
+      - name: proxy (kontrakt z Workerem i engine)
+        run: python -W ignore::ResourceWarning -m unittest discover -s infrastruktura/engine-proxy -p 'test_*.py' -v
+      - name: monitor ekancelaria-monitor (sprawy, poczta, tryb próby)
         run: python -m unittest discover -s infrastruktura/monitoring -p 'test_*.py' -v
-      - name: mosty przepisów i instytucji (biała lista, przekazanie do API)
+      - name: lex-proxy i instytucji (biała lista, przekazanie do API)
         run: |
-          python -W ignore::ResourceWarning -m unittest discover -s infrastruktura/most-przepisy -p 'test_*.py' -v
-          python -W ignore::ResourceWarning -m unittest discover -s infrastruktura/most-instytucje -p 'test_*.py' -v
+          python -W ignore::ResourceWarning -m unittest discover -s infrastruktura/lex-proxy -p 'test_*.py' -v
+          python -W ignore::ResourceWarning -m unittest discover -s infrastruktura/lex-instytucje-proxy -p 'test_*.py' -v
       # Te same zestawy co bramki skryptu wydania witryny (retencja, monitoring zewnętrzny) i testy skryptów.
       - name: retencja plików serwera, monitoring zewnętrzny, skrypty
         run: |
@@ -84,4 +84,4 @@ jobs:
       - name: shellcheck (błędy)
         run: shellcheck -S error skrypty/*.sh
       - name: Składnia skryptów Pythona
-        run: python3 -m py_compile infrastruktura/most/*.py infrastruktura/monitoring/*.py skrypty/*.py
+        run: python3 -m py_compile infrastruktura/engine-proxy/*.py infrastruktura/monitoring/*.py skrypty/*.py

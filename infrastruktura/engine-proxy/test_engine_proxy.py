@@ -96,7 +96,7 @@ class TestProxy(unittest.TestCase):
         cls.dziennik = os.path.join(cls.tmp.name, "proxy.log")
         cls.proxy = zaladuj_proxy({
             "PROXY_SECRET": SEKRET_WEJSCIA, "PROXY_ENGINE_SECRET": SEKRET_ENGINE,
-            "PROXY_ENGINE_URL": cls.engine.adres, "PROXY_WORKER_SEKRET": SEKRET_WORKERA,
+            "PROXY_ENGINE_URL": cls.engine.adres, "PROXY_WORKER_SECRET": SEKRET_WORKERA,
             "PROXY_ODDZWON_URL": cls.worker.adres, "PROXY_DZIENNIK": cls.dziennik,
             "PROXY_LIMIT_CZASU": "10", "PROXY_ODDZWON_LIMIT": "5",
             "PROXY_KATALOG_STANU": os.path.join(cls.tmp.name, "stan"),

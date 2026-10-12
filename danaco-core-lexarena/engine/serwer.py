@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Engine Danaco Core LexArena — symulator rozprawy e-kancelaria.app (Claude Code CLI, miejsce e-kancelaria/lexarena).
+"""Engine Danaco Core LexArena — symulator rozprawy e-kancelaria.app (Claude Code CLI, config e-kancelaria/lexarena).
 
 Osobny engine, niezależny od Danaco Core LexAI Pro. Bezstanowy: źródłem prawdy o sesji jest baza Workera, który przy
 każdym wywołaniu przysyła cały opis, źródła z LEX i pełny transkrypt (sesja.py składa z nich wejście modelu).
@@ -49,7 +49,7 @@ KATALOG_DANYCH = os.environ.get("LEXARENA_ENGINE_KATALOG_DANYCH", staging.KATALO
 # Katalog roboczy procesu CLI i ulotna konfiguracja CLI (poza profilami kont, które engine tylko czyta).
 KATALOG_PRACY = os.environ.get("LEXARENA_ENGINE_KATALOG_PRACY", os.path.join(KATALOG_DANYCH, "praca"))
 CODE_CLI = os.environ.get("LEXARENA_ENGINE_CODE_CLI", "/usr/local/sbin/danaco-code-cli")
-MIEJSCE = "e-kancelaria/lexarena"
+CONFIG = "e-kancelaria/lexarena"
 MAKS_PRZEBIEG_ZNAKI = int(os.environ.get("LEXARENA_ENGINE_MAKS_PRZEBIEG_ZNAKI", "60000"))
 LIMIT_ZNAKOW_RUNDY = int(os.environ.get("LEXARENA_ENGINE_ZNAKI_RUNDY", "1400"))
 
@@ -214,49 +214,49 @@ def _odmowa(proces, surowe: str) -> str:
     return ""
 
 
-# Zestawy agentów: katalog agents/<krok> z promptem systemowym; model, wysiłek, narzędzia, tryb uprawnień i limit czasu
+# Agent configs: katalog agents/<krok> z promptem systemowym; model, wysiłek, narzędzia, tryb uprawnień i limit czasu
 # biegu (limity.czas_s) wybiera config Code CLI e-kancelaria/lexarena (danaco-config), wspólne dla trzech kroków.
 KATALOG_AGENTOW = os.path.realpath(os.environ.get("LEXARENA_ENGINE_AGENTS", os.path.join(os.path.dirname(KATALOG), "agents")))
 KROKI = ("runda", "ocena", "skrypt")
 
 
-def _zestaw(nazwa: str) -> types.SimpleNamespace:
+def _agent_config(nazwa: str) -> types.SimpleNamespace:
     katalog = os.path.join(KATALOG_AGENTOW, nazwa)
     return types.SimpleNamespace(nazwa=nazwa, katalog=katalog, prompt=os.path.join(katalog, "prompt-systemowy.md"))
 
 
-AGENT_CONFIGS = {n: _zestaw(n) for n in KROKI}
+AGENT_CONFIGS = {n: _agent_config(n) for n in KROKI}
 
 
 def config_agenta() -> code_cli_config.PolecenieConfig:
-    """Polecenie miejsca e-kancelaria/lexarena, pobierane przy każdym biegu: zmiana miejsca działa od następnego biegu."""
-    return code_cli_config.wczytaj(CODE_CLI, MIEJSCE)
+    """Polecenie config e-kancelaria/lexarena, pobierane przy każdym biegu: zmiana config działa od następnego biegu."""
+    return code_cli_config.wczytaj(CODE_CLI, CONFIG)
 
 
-def argumenty_agenta(zestaw: types.SimpleNamespace, miejsce: code_cli_config.PolecenieConfig, zastap: dict | None = None) -> list:
-    """Argumenty miejsca bez wiodącego -p oraz prompt systemowy agenta (tresc.zrodlo: aplikacja)."""
-    return [*miejsce.argumenty_biegu(zastap), "--system-prompt-file", zestaw.prompt]
+def argumenty_agenta(agent_config: types.SimpleNamespace, config: code_cli_config.PolecenieConfig, zastap: dict | None = None) -> list:
+    """Argumenty config bez wiodącego -p oraz prompt systemowy agenta (tresc.zrodlo: aplikacja)."""
+    return [*config.argumenty_biegu(zastap), "--system-prompt-file", agent_config.prompt]
 
 
-STAN_MIEJSCA_WAZNOSC_S = 30
-_stan_miejsca: dict = {"czas": 0.0, "wynik": {}}
+STAN_CONFIG_WAZNOSC_S = 30
+_stan_config: dict = {"czas": 0.0, "wynik": {}}
 
 
-def stan_miejsca() -> dict:
-    """Dostępność konfiguracji Code CLI miejsca LexAreny (odpowiedź /stan); sprawdzana co najwyżej raz na STAN_MIEJSCA_WAZNOSC_S."""
+def stan_config() -> dict:
+    """Dostępność konfiguracji Code CLI config LexAreny (odpowiedź /stan); sprawdzana co najwyżej raz na STAN_CONFIG_WAZNOSC_S."""
     teraz = time.monotonic()
-    if teraz - _stan_miejsca["czas"] >= STAN_MIEJSCA_WAZNOSC_S or not _stan_miejsca["wynik"]:
+    if teraz - _stan_config["czas"] >= STAN_CONFIG_WAZNOSC_S or not _stan_config["wynik"]:
         try:
             wynik = {"ok": True, "model": config_agenta().model}
         except code_cli_config.BladConfig as blad:
             wynik = {"ok": False, "blad": str(blad)[:200]}
-        _stan_miejsca.update(czas=teraz, wynik=wynik)
-    return _stan_miejsca["wynik"]
+        _stan_config.update(czas=teraz, wynik=wynik)
+    return _stan_config["wynik"]
 
 
 def blad_config(blad: code_cli_config.BladConfig, **dodatki) -> dict:
-    """Wynik biegu, który nie wystartował, bo konfiguracja miejsca jest niedostępna; konto nie jest zajmowane ani liczone."""
-    print("%s miejsce niedostepne opis=%s" % (NAZWA_USLUGI, str(blad)[:200]), flush=True)
+    """Wynik biegu, który nie wystartował, bo konfiguracja config jest niedostępna; konto nie jest zajmowane ani liczone."""
+    print("%s config niedostepne opis=%s" % (NAZWA_USLUGI, str(blad)[:200]), flush=True)
     return {"ok": False, "kod": "brak_konfiguracji_cli", "opis": str(blad)[:200], **dodatki}
 
 
@@ -428,7 +428,7 @@ ODCZYT_W_SANDBOX = ("/run/systemd/resolve",)
 
 
 def katalogi_cli(polecenie: str) -> list[str]:
-    """Katalogi całego łańcucha dowiązań programu CLI (np. …/code-cli/bin/claude-production → …/wersje/2.1.296/claude).
+    """Katalogi całego łańcucha dowiązań programu CLI (np. …/code-cli/bin/claude-produkcja → …/wersje/2.1.296/claude).
     Ukryte katalogi sandbox zasłaniały cel dowiązania po zmianie układu serwera 07.10.2026 (bwrap: execvp claude)."""
     sciezka = shutil.which(polecenie, path=os.environ.get("PATH", "/usr/local/bin:/usr/bin:/bin"))
     katalogi: list[str] = []
@@ -449,12 +449,12 @@ def katalogi_cli(polecenie: str) -> list[str]:
 ZMIENNE_CLI = ("PATH", "LANG", "LC_ALL", "LC_CTYPE", "TZ", "PYTHONUNBUFFERED")
 
 
-def srodowisko_cli(profil: str, katalog_roboczy: str, zmienne_miejsca: dict) -> dict:
+def srodowisko_cli(profil: str, katalog_roboczy: str, zmienne_config: dict) -> dict:
     """Środowisko procesu CLI z białej listy i zmiennych config Code CLI (izolacja kontekstu fabrycznego: CLAUDE.md, pamięć,
     skille i agenci wbudowani) plus token jednego profilu. Profil konta jest tylko do odczytu (token); katalog konfiguracji
     CLI i HOME leżą w katalogu roboczym LexAreny, a w sandbox bwrap zastępuje je ulotny /tmp."""
     srodowisko = {k: v for k, v in os.environ.items() if k in ZMIENNE_CLI}
-    srodowisko.update(zmienne_miejsca)
+    srodowisko.update(zmienne_config)
     srodowisko.setdefault("PATH", "/usr/local/bin:/usr/bin:/bin")
     srodowisko["CLAUDE_CONFIG_DIR"] = os.path.join(katalog_roboczy, "konfiguracja-cli")
     srodowisko["HOME"] = katalog_roboczy
@@ -465,9 +465,9 @@ def srodowisko_cli(profil: str, katalog_roboczy: str, zmienne_miejsca: dict) -> 
     return srodowisko
 
 
-def polecenie_w_sandbox(polecenie: list, zestaw: types.SimpleNamespace, miejsce: code_cli_config.PolecenieConfig) -> list:
-    """Polecenie CLI owinięte w bwrap. zestaw = agent, którego katalog (prompt) jest jedynym widocznym zestawem;
-    miejsce = jego konfiguracja Code CLI (ustawienia widoczne tylko do odczytu, program z łańcuchem dowiązań).
+def polecenie_w_sandbox(polecenie: list, agent_config: types.SimpleNamespace, config: code_cli_config.PolecenieConfig) -> list:
+    """Polecenie CLI owinięte w bwrap. agent_config = agent, którego katalog (prompt) jest jedynym widocznym agent_config;
+    config = jego konfiguracja Code CLI (ustawienia widoczne tylko do odczytu, program z łańcuchem dowiązań).
     Profil konta nie jest montowany: token idzie zmienną, konfiguracja CLI jest ulotna, katalog roboczy to ulotny /tmp."""
     if SANDBOX != "bwrap":
         return polecenie
@@ -479,9 +479,9 @@ def polecenie_w_sandbox(polecenie: list, zestaw: types.SimpleNamespace, miejsce:
         # Dowiązanie (np. /danaco-server/danaco-cache -> /danaco-server/...) nie przyjmie tmpfs; jego cel jest ukryty osobno.
         if os.path.isdir(sciezka) and not os.path.islink(sciezka):
             w += ["--tmpfs", sciezka]
-    for sciezka in ODCZYT_W_SANDBOX + tuple(katalogi_cli(miejsce.program)):
+    for sciezka in ODCZYT_W_SANDBOX + tuple(katalogi_cli(config.program)):
         w += ["--ro-bind-try", sciezka, sciezka]
-    for sciezka in (zestaw.katalog, miejsce.katalog):
+    for sciezka in (agent_config.katalog, config.katalog):
         if sciezka and os.path.exists(sciezka):
             w += ["--ro-bind", sciezka, sciezka]
     w += ["--setenv", "CLAUDE_CONFIG_DIR", KONFIGURACJA_CLI_W_SANDBOX, "--setenv", "HOME", "/tmp", "--chdir", "/tmp", "--"]
@@ -531,8 +531,8 @@ def odpowiedz_kroku(krok: str, surowa: str) -> str:
 def _bieg_modelu(krok: str, konfiguracja: code_cli_config.PolecenieConfig, wejscie: str, koniec: float) -> dict:
     """Jeden bieg modelu kroku `krok` na koncie z puli. Odmowa dostawcy (limit, konto) odstawia konto i bieg idzie na kolejne;
     czekanie na pamięć i kolejne próby mieszczą się w budżecie do `koniec` (czas monotoniczny)."""
-    zestaw = AGENT_CONFIGS[krok]
-    polecenie_bazowe = [konfiguracja.program, "-p", wejscie, *argumenty_agenta(zestaw, konfiguracja)]
+    agent_config = AGENT_CONFIGS[krok]
+    polecenie_bazowe = [konfiguracja.program, "-p", wejscie, *argumenty_agenta(agent_config, konfiguracja)]
     kod_odmowy, proby = "", 0
     while True:
         reszta = koniec - time.monotonic()
@@ -555,7 +555,7 @@ def _bieg_modelu(krok: str, konfiguracja: code_cli_config.PolecenieConfig, wejsc
             miejsce.zwolnij()
             return {"ok": False, "kod": kod_odmowy or "przekroczony_czas"}
         try:
-            polecenie = polecenie_w_sandbox(list(polecenie_bazowe), zestaw, konfiguracja)
+            polecenie = polecenie_w_sandbox(list(polecenie_bazowe), agent_config, konfiguracja)
         except RuntimeError as blad:
             miejsce.zwolnij()
             return {"ok": False, "kod": "brak_sandbox", "opis": str(blad)[:200]}
@@ -603,7 +603,7 @@ def uwaga_o_zrodlach(naruszenia: list) -> str:
 
 def wykonaj_krok(krok: str, dane: dict) -> dict:
     """Runda, ocena albo skrypt: wejście z pełnej pamięci sesji, bieg modelu, kontrola sygnatur (jedna powtórka biegu,
-    potem wycięcie). Cały krok mieści się w limicie czasu miejsca (limity.czas_s), który liczymy od wejścia do tej funkcji."""
+    potem wycięcie). Cały krok mieści się w limicie czasu config (limity.czas_s), który liczymy od wejścia do tej funkcji."""
     start = time.monotonic()
     brief = str(dane.get("brief") or "").strip()
     if len(brief) < 20:
@@ -616,7 +616,7 @@ def wykonaj_krok(krok: str, dane: dict) -> dict:
     except code_cli_config.BladConfig as blad:
         return blad_config(blad)
     if not konfiguracja.limit_czasu_s:
-        return blad_config(code_cli_config.BladConfig(f"miejsce {konfiguracja.miejsce} nie ustala limitu czasu (limity.czas_s)"))
+        return blad_config(code_cli_config.BladConfig(f"config {konfiguracja.nazwa} nie ustala limitu czasu (limity.czas_s)"))
     koniec = start + konfiguracja.limit_czasu_s
     zrodla_sesji = sesja.normalizuj_zrodla(dane.get("zrodla"))
     lista = sesja.wpisy(dane.get("transkrypt"))
@@ -711,7 +711,7 @@ class Obsluga(BaseHTTPRequestHandler):
             w_przekazaniu = _przekazane["w_toku"]
         self._odpowiedz(200, {
             "ok": True, "usluga": NAZWA_USLUGI, "release": staging.release(KATALOG), "etap": staging.ETAP,
-            "licznik": stan, "profile": stan_profili(), "sloty": pula.stan(), "miejsce": stan_miejsca(),
+            "licznik": stan, "profile": stan_profili(), "sloty": pula.stan(), "config": stan_config(),
             "agents": {n: os.path.isfile(z.prompt) for n, z in AGENT_CONFIGS.items()},
             "lex": {"proxy_przepisow": zrodla.LEX_URL},
             "podlaczenie_staging": staging.podlaczenie() if staging.ETAP != "staging" else None,

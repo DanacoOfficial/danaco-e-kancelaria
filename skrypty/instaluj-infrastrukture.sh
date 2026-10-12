@@ -10,11 +10,11 @@ I=$(cd "$(dirname "$0")/../infrastruktura" && pwd)
 TRYB=${1:-}
 SD=/etc/systemd/system
 
-ALARM=/usr/local/sbin/ekancelaria-monitor.py
+MONITOR=/usr/local/sbin/ekancelaria-monitor.py
 RETENCJA=/usr/local/sbin/ekancelaria-retencja.py
 pary=("$I/caddy/e-kancelaria.caddy:/etc/caddy/witryny/e-kancelaria.caddy"
       "$I/logrotate/ekancelaria-dzienniki:/etc/logrotate.d/ekancelaria-dzienniki"
-      "$I/monitoring/monitor_ekancelaria.py:$ALARM"
+      "$I/monitoring/monitor_ekancelaria.py:$MONITOR"
       "$I/retencja/retencja_ekancelaria.py:$RETENCJA")
 for f in "$I"/systemd/*.service "$I"/systemd/*.timer; do
   pary+=("$f:$SD/$(basename "$f")")
@@ -52,11 +52,11 @@ sudo systemctl enable --now ekancelaria-retencja.timer >/dev/null
 sudo systemctl enable --now ekancelaria-monitor.timer >/dev/null
 # Szybka kontrola co minutę: wynik dla danaco-diagnostic (alarm krytyczny i push); katalog zakłada instalator diagnostyki.
 sudo systemctl enable --now ekancelaria-monitor-szybki.timer >/dev/null
-if printf '%s\n' "${zmienione[@]}" | grep -qx "$ALARM"; then
+if printf '%s\n' "${zmienione[@]}" | grep -qx "$MONITOR"; then
   echo
-  echo "== monitor po instalacji: --proba (odczyt, bez poczty i bez znaczników)"
-  sudo /usr/bin/python3 "$ALARM" --proba || echo "UWAGA: monitor --proba zakończył się błędem; wycofanie: poprzednia wersja z git (git show HEAD~1:infrastruktura/monitoring/monitor_ekancelaria.py)"
-  sudo /usr/bin/python3 "$ALARM" --szybka --proba || echo "UWAGA: monitor --szybka --proba zakończył się błędem; wycofanie: poprzednia wersja z git (git show HEAD~1:infrastruktura/monitoring/monitor_ekancelaria.py)"
+  echo "== monitor po instalacji: --test-run (odczyt, bez poczty i bez znaczników)"
+  sudo /usr/bin/python3 "$MONITOR" --test-run || echo "UWAGA: monitor --test-run zakończył się błędem; wycofanie: poprzednia wersja z git (git show HEAD~1:infrastruktura/monitoring/monitor_ekancelaria.py)"
+  sudo /usr/bin/python3 "$MONITOR" --szybka --test-run || echo "UWAGA: monitor --szybka --test-run zakończył się błędem; wycofanie: poprzednia wersja z git (git show HEAD~1:infrastruktura/monitoring/monitor_ekancelaria.py)"
 fi
 if printf '%s\n' "${zmienione[@]}" | grep -qx "$RETENCJA"; then
   echo

@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Niezależny monitoring e-kancelaria.app z danaco-nexus (od 07.10.2026).
 
-Co 5 minut sprawdza stronę, /api/health, Workera oraz przez tunel SSH generator PDF i silnik analiz.
+Co 5 minut sprawdza stronę, /api/health, Workera oraz przez tunel SSH generator PDF i engine analiz.
 Alarm idzie pocztą z serwera pocztowego nexusa, więc działa także przy martwym danaco-server.
-Opcje: --proba (bez poczty i stanu), --test-poczty.
+Opcje: --test-run (bez poczty i stanu), --test-poczty.
 """
 
 import contextlib
@@ -31,7 +31,7 @@ PRZYPOMNIENIE_S = int(os.environ.get("MONITOR_PRZYPOMNIENIE_S", str(6 * 3600)))
 SSH_HOST = os.environ.get("MONITOR_SSH_HOST", "danaco-server")
 SSH_UZYTKOWNIK = os.environ.get("MONITOR_SSH_UZYTKOWNIK", "ekancelaria-monitor")
 PORT_GENERATORA = int(os.environ.get("MONITOR_PORT_GENERATORA", "3500"))
-PORT_SILNIKA = int(os.environ.get("MONITOR_PORT_SILNIKA", "8792"))
+PORT_ENGINE = int(os.environ.get("MONITOR_PORT_ENGINE", "8792"))
 
 SMTP_HOST = os.environ.get("MONITOR_SMTP_HOST", "mail.danaco-nexus.pl")
 SMTP_PORT = int(os.environ.get("MONITOR_SMTP_PORT", "465"))
@@ -45,7 +45,7 @@ NAZWY = {
     "worker": "Worker (api.e-kancelaria.app)",
     "tunel-ssh": "tunel SSH do danaco-server",
     "generator-pdf": "generator PDF (danaco-server)",
-    "silnik": "silnik analiz (danaco-server)",
+    "engine": "engine analiz (danaco-server)",
 }
 
 
@@ -110,14 +110,14 @@ def kontrola_generatora(port):
     return False, f"generator PDF /stan → {opis_bledu(kod, tresc) if kod != 200 else 'stan niepoprawny (ok albo sekret)'}"
 
 
-def kontrola_silnika(port):
+def kontrola_engine(port):
     kod, tresc, _ = pobierz(f"http://127.0.0.1:{port}/stan", limit=10)
     dane = json_z(tresc)
-    if kod == 200 and dane.get("ok") and dane.get("wtyczka"):
+    if kod == 200 and dane.get("ok") and dane.get("plugin"):
         return True, "ok"
     if kod == 200 and dane.get("ok"):
-        return False, "silnik /stan: brak wtyczki Danaco Core CRS — analizy są odrzucane"
-    return False, f"silnik /stan → {opis_bledu(kod, tresc)}"
+        return False, "engine /stan: brak plugin Danaco Core CRS — analizy są odrzucane"
+    return False, f"engine /stan → {opis_bledu(kod, tresc)}"
 
 
 def wolny_port():
@@ -142,7 +142,7 @@ def czekaj_na_porty(porty, proces, limit_s):
 
 @contextlib.contextmanager
 def tunel_ssh():
-    """Tunel SSH do danaco-server: (port lokalny generatora, port lokalny silnika). Błąd: RuntimeError."""
+    """Tunel SSH do danaco-server: (port lokalny generatora, port lokalny engine). Błąd: RuntimeError."""
     klucz, znane = katalog_poswiadczen("ssh-klucz"), katalog_poswiadczen("znane-hosty")
     if not klucz or not znane:
         raise RuntimeError("brak poświadczeń SSH (ssh-klucz, znane-hosty)")
@@ -152,7 +152,7 @@ def tunel_ssh():
         "-o", f"ConnectTimeout={LIMIT_S}", "-o", "ServerAliveInterval=5", "-o", "ServerAliveCountMax=2",
         "-o", "IdentitiesOnly=yes", "-o", "StrictHostKeyChecking=yes", "-o", f"UserKnownHostsFile={znane}",
         "-i", klucz,
-        "-L", f"127.0.0.1:{port_g}:127.0.0.1:{PORT_GENERATORA}", "-L", f"127.0.0.1:{port_s}:127.0.0.1:{PORT_SILNIKA}",
+        "-L", f"127.0.0.1:{port_g}:127.0.0.1:{PORT_GENERATORA}", "-L", f"127.0.0.1:{port_s}:127.0.0.1:{PORT_ENGINE}",
         f"{SSH_UZYTKOWNIK}@{SSH_HOST}",
     ]
     proces = subprocess.Popen(polecenie, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)
@@ -185,10 +185,10 @@ def zbierz_wyniki():
         with tunel_ssh() as (port_g, port_s):
             wyniki["tunel-ssh"] = (True, "ok")
             wyniki["generator-pdf"] = kontrola_generatora(port_g)
-            wyniki["silnik"] = kontrola_silnika(port_s)
+            wyniki["engine"] = kontrola_engine(port_s)
     except RuntimeError as blad:
         wyniki["tunel-ssh"] = (False, str(blad))
-        wyniki["generator-pdf"] = wyniki["silnik"] = None
+        wyniki["generator-pdf"] = wyniki["engine"] = None
     return wyniki
 
 
@@ -249,7 +249,7 @@ def tresc_wiadomosci(powiadomienia, teraz):
         wiersze.append(f"- ODNOWIONO: {NAZWY.get(nazwa, nazwa)} działa; usterka trwała {max(1, int((teraz - od) // 60))} min")
     tresc = ("Monitoring zewnętrzny e-kancelaria.app (danaco-nexus, co 5 min) zgłasza:\n\n" + "\n".join(wiersze) +
              "\n\nTen sam alarm wraca najwyżej co " + f"{PRZYPOMNIENIE_S // 3600} h, dopóki usterka trwa. "
-             "Strażnik wewnętrzny: /usr/local/sbin/ekancelaria-alarm.py na danaco-server.\n")
+             "Monitor wewnętrzny: /usr/local/sbin/ekancelaria-monitor.py na danaco-server.\n")
     return temat, tresc
 
 
@@ -309,7 +309,7 @@ def main(argv=None, zegar=time.time):
     for nazwa, wynik in wyniki.items():
         stan_tekst = "pominięto (brak tunelu)" if wynik is None else ("ok" if wynik[0] else "BŁĄD") + f" — {wynik[1]}"
         print(f"{NAZWY.get(nazwa, nazwa)}: {stan_tekst}")
-    if "--proba" in argumenty:
+    if "--test-run" in argumenty:
         print(f"proba: bledow={sum(1 for w in wyniki.values() if w and not w[0])} (bez poczty i bez stanu)")
         return 0
     teraz = zegar()

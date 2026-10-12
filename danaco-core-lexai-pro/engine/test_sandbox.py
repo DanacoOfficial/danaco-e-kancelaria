@@ -147,13 +147,13 @@ class LancuchDowiazanCli(unittest.TestCase):
             plik = os.path.join(k, "magazyn/wersje/1/claude")
             open(plik, "w").close()
             os.chmod(plik, 0o755)
-            os.symlink("../wersje/1/claude", os.path.join(k, "magazyn/bin/claude-production"))
-            os.symlink(os.path.join(k, "magazyn/bin/claude-production"), os.path.join(k, "bin/claude"))
+            os.symlink("../wersje/1/claude", os.path.join(k, "magazyn/bin/claude-produkcja"))
+            os.symlink(os.path.join(k, "magazyn/bin/claude-produkcja"), os.path.join(k, "bin/claude"))
             program = os.path.join(k, "bin/claude")
             self.assertEqual(S.katalogi_cli(program), [os.path.join(k, "bin"), os.path.join(k, "magazyn/bin"),
                                                        os.path.join(k, "magazyn/wersje/1")])
             konfiguracja = S.config_agenta("pan-paragraf")
-            konfiguracja = konfiguracja.__class__(konfiguracja.miejsce, program, konfiguracja.argumenty, konfiguracja.zmienne,
+            konfiguracja = konfiguracja.__class__(konfiguracja.nazwa, program, konfiguracja.argumenty, konfiguracja.zmienne,
                                                   konfiguracja.jednostka)
             with mock.patch.object(S, "SANDBOX", "bwrap"), mock.patch.object(S, "BWRAP", sys.executable):
                 pol = S.polecenie_w_sandbox(["claude"], S.AGENT_CONFIGS["pan-paragraf"], konfiguracja)

@@ -90,7 +90,7 @@ class CzystyStan(unittest.TestCase):
         self.addCleanup(mock.patch.stopall)
         mock.patch.object(S, "zuzycie", S.konta.ZuzycieKont("")).start()
         mock.patch.object(S.pula, "_pamiec_wystarczy", lambda: True).start()
-        mock.patch.object(S, "_stan_miejsca", {"czas": 0.0, "wynik": {}}).start()
+        mock.patch.object(S, "_stan_config", {"czas": 0.0, "wynik": {}}).start()
         # Żaden test nie może dotknąć prawdziwego lex-proxy: adres wskazuje port, na którym nic nie słucha.
         mock.patch.object(S.zrodla, "LEX_URL", "http://127.0.0.1:9").start()
 
@@ -310,7 +310,7 @@ class TestPomocnikow(CzystyStan):
 
 
 class TestKrokow(CzystyStan):
-    """Runda, ocena i skrypt z podmienionym biegiem CLI (jedno miejsce e-kancelaria/lexarena)."""
+    """Runda, ocena i skrypt z podmienionym biegiem CLI (jeden config e-kancelaria/lexarena)."""
 
     def uruchom(self, krok, dane, *odpowiedzi):
         kolejka = list(odpowiedzi)
@@ -326,10 +326,10 @@ class TestKrokow(CzystyStan):
                 raise odpowiedz
             return odpowiedz
         with mock.patch.object(S.subprocess, "run", side_effect=run), \
-                mock.patch.object(S, "polecenie_w_sandbox", side_effect=lambda p, zestaw, miejsce: p):
+                mock.patch.object(S, "polecenie_w_sandbox", side_effect=lambda p, agent_config, config: p):
             return S.wykonaj_krok(krok, dane), wywolania
 
-    def test_runda_zwraca_dwie_role_z_miejsca_lexarena(self):
+    def test_runda_zwraca_dwie_role_z_config_lexarena(self):
         tekst = "SĘDZIA: Na jakiej podstawie wnosi Pan sprzeciw?\n\n**PEŁNOMOCNIK PRZECIWNIKA:** Termin już upłynął."
         wynik, wywolania = self.uruchom("runda", zlecenie(), koperta(tekst))
         self.assertTrue(wynik["ok"], wynik)
@@ -407,7 +407,7 @@ class TestKrokow(CzystyStan):
         with open(S.AGENT_CONFIGS["runda"].prompt, encoding="utf-8") as f:
             self.assertNotIn("karn", f.read().lower())
 
-    def test_brak_konfiguracji_miejsca_nie_zajmuje_konta(self):
+    def test_brak_konfiguracji_config_nie_zajmuje_konta(self):
         with mock.patch.object(S, "CODE_CLI", "/nie/ma/takiego/polecenia"):
             wynik, wywolania = self.uruchom("runda", zlecenie())
         self.assertEqual((wynik["ok"], wynik["kod"], wywolania), (False, "brak_konfiguracji_cli", []))
@@ -528,19 +528,19 @@ class TestSerweraHttp(CzystyStan):
     def z_biegiem(self, *odpowiedzi):
         kolejka = list(odpowiedzi)
         return mock.patch.object(S.subprocess, "run", side_effect=lambda *a, **k: kolejka.pop(0)), \
-            mock.patch.object(S, "polecenie_w_sandbox", side_effect=lambda p, zestaw, miejsce: p)
+            mock.patch.object(S, "polecenie_w_sandbox", side_effect=lambda p, agent_config, config: p)
 
     def test_stan(self):
         kod, dane = self.zapytaj("GET", "/stan", sekret="")
         self.assertEqual(kod, 200)
-        self.assertEqual(set(dane), {"ok", "usluga", "release", "etap", "licznik", "profile", "sloty", "miejsce", "agents", "lex",
+        self.assertEqual(set(dane), {"ok", "usluga", "release", "etap", "licznik", "profile", "sloty", "config", "agents", "lex",
                                      "podlaczenie_staging", "w_przekazaniu"})
         self.assertEqual(dane["usluga"], "ekancelaria-lexarena-engine")
         self.assertEqual(dane["etap"], "production")
         self.assertTrue({"w_toku", "w_kolejce", "wykonane", "bledy", "limit_konta"} <= set(dane["licznik"]))
         self.assertEqual(dane["w_przekazaniu"], 0)
         self.assertEqual([p["konto"] for p in dane["profile"]], ["profil-a", "profil-b", "profil-c", "profil-rezerwa"])
-        self.assertEqual(dane["miejsce"], {"ok": True, "model": "claude-opus-5-5"})
+        self.assertEqual(dane["config"], {"ok": True, "model": "claude-opus-5-5"})
         self.assertEqual(dane["agents"], {"runda": True, "ocena": True, "skrypt": True})
         self.assertEqual(dane["lex"], {"proxy_przepisow": "http://127.0.0.1:9"})
         self.assertTrue(dane["sloty"]["bez_limitu"])
@@ -549,11 +549,11 @@ class TestSerweraHttp(CzystyStan):
         for konto in dane["profile"]:
             self.assertEqual(set(konto["zuzycie"]["okna"]), {"1h", "24h", "7d"})
 
-    def test_stan_pokazuje_niedostepne_miejsce(self):
+    def test_stan_pokazuje_niedostepny_config(self):
         with mock.patch.object(S, "CODE_CLI", "/nie/ma/takiego/polecenia"):
             dane = self.zapytaj("GET", "/stan", sekret="")[1]
-        self.assertFalse(dane["miejsce"]["ok"])
-        self.assertIn("brak polecenia", dane["miejsce"]["blad"])
+        self.assertFalse(dane["config"]["ok"])
+        self.assertIn("brak polecenia", dane["config"]["blad"])
 
     def test_release_commit_w_stanie_z_pliku_release(self):
         with mock.patch.object(S.staging, "release", return_value={"commit": "abc12345", "wersja": "1.0.0"}):
@@ -703,7 +703,7 @@ class TestBrakuLogowaniaTresci(CzystyStan):
         polaczenie = http.client.HTTPConnection("127.0.0.1", serwer.server_address[1], timeout=15)
         cialo = json.dumps(zlecenie(brief=self.TAJNE_OPIS)).encode()
         with mock.patch.object(S.subprocess, "run", return_value=koperta("SĘDZIA: " + self.TAJNA_ODPOWIEDZ)), \
-                mock.patch.object(S, "polecenie_w_sandbox", side_effect=lambda p, zestaw, miejsce: p):
+                mock.patch.object(S, "polecenie_w_sandbox", side_effect=lambda p, agent_config, config: p):
             polecenie_http = polaczenie.request("POST", "/runda", body=cialo, headers={"X-Lexarena-Engine-Secret": SEKRET, "Content-Length": str(len(cialo))})
             odp = polaczenie.getresponse()
             self.assertEqual(odp.status, 200)

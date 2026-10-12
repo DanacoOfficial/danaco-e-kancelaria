@@ -3,7 +3,7 @@
 # Wdrożenie Workera lexai-worker (api.e-kancelaria.app) wyłącznie z zatwierdzonego commita (KOD-WYDANIA-13).
 #
 #   release-worker.sh              podgląd kroków
-#   release-worker.sh --proba      bramki (tsc, vitest) i wrangler deploy --dry-run; Cloudflare bez zmian
+#   release-worker.sh --test-run      bramki (tsc, vitest) i wrangler deploy --dry-run; Cloudflare bez zmian
 #   release-worker.sh --wykonaj    bramki, potem wrangler deploy z SHA w --tag i --message
 #   release-worker.sh --rollback [WERSJA]   wrangler rollback (bez WERSJI: poprzednia)
 #   release-worker.sh --lista      wrangler deployments list
@@ -32,7 +32,7 @@ case "$TRYB" in
     ssh "$NEXUS" "$CF; cd /tmp && WRANGLER_SEND_METRICS=false wrangler rollback ${2:-} --name lexai-worker --message 'wycofanie release-worker.sh' -y" </dev/null
     [ -z "${2:-}" ] || rollback_point --opis "wycofanie Workera do $2" --worker-commit nieznany --worker-wersja "$2"
     exit 0 ;;
-  ""|--proba|--wykonaj) ;;
+  ""|--test-run|--wykonaj) ;;
   *) sed -n '2,12p' "$0"; exit 2 ;;
 esac
 
@@ -56,12 +56,12 @@ git -C "$REPO" archive "$SHA" worker | ssh "$NEXUS" "tar -x -C $ZD"
 echo "== Bramki (tsc, vitest)"
 ssh "$NEXUS" "cd $ZD/worker && npm ci --ignore-scripts --no-audit --no-fund >/dev/null && npx tsc --noEmit && VITE_CONFIG_NATIVE_IGNORE_WARNING=true npx vitest run" </dev/null
 
-if [ "$TRYB" = --proba ]; then
+if [ "$TRYB" = --test-run ]; then
   echo "== wrangler deploy --dry-run"
   # pipefail w zdalnej powłoce: błąd wranglera nie może zniknąć za kodem 0 polecenia tail (OPS-03).
   ssh "$NEXUS" "bash -o pipefail -c 'cd $ZD/worker && WRANGLER_SEND_METRICS=false npx wrangler deploy --dry-run --outdir dist 2>&1 | tail -15'" </dev/null \
     || blad "wrangler deploy --dry-run nieudany" 4
-  echo "Proba zaliczona; wdrożenie: $0 --wykonaj"
+  echo "Test run zaliczony; wdrożenie: $0 --wykonaj"
   exit 0
 fi
 

@@ -4,8 +4,8 @@
 #
 #   release-website.sh                          podgląd kroków, niczego nie zmienia
 #   release-website.sh --bramki                 tylko bramki dla HEAD (eslint, tsc, vitest, Worker, proxy, alarm, monitoring zewnętrzny, generator PDF, retencja)
-#   release-website.sh --proba NAZWA            bramki + budowa + wydanie releases/<data>-NAZWA + instancja próbna :4001
-#   release-website.sh --wykonaj NAZWA          jak --proba, potem atomowe przełączenie current, restart i kontrola;
+#   release-website.sh --test-run NAZWA            bramki + budowa + wydanie releases/<data>-NAZWA + instancja próbna :4001
+#   release-website.sh --wykonaj NAZWA          jak --test-run, potem atomowe przełączenie current, restart i kontrola;
 #                                             nieudana kontrola produkcji = samoczynne wycofanie
 #   release-website.sh --przelacz KATALOG       przełączenie current na gotowe wydanie (także ręczne wycofanie)
 #   release-website.sh --rollback                powrót do wydania zapisanego w releases/.poprzednie
@@ -142,12 +142,12 @@ case "$TRYB" in
         "$(pole "$w" bramki || true)" "$(pole "$w" data)"
     done
     echo "current -> $(readlink "$REL/current")"; exit 0 ;;
-  ""|--bramki|--proba|--wykonaj) ;;
+  ""|--bramki|--test-run|--wykonaj) ;;
   *) sed -n '2,19p' "$0"; exit 2 ;;
 esac
 
 NAZWA=${2:-}
-if [ "$TRYB" = --proba ] || [ "$TRYB" = --wykonaj ]; then
+if [ "$TRYB" = --test-run ] || [ "$TRYB" = --wykonaj ]; then
   [[ "$NAZWA" =~ ^[a-z0-9][a-z0-9-]{1,40}$ ]] || blad "podaj NAZWĘ wydania (małe litery, cyfry, '-')"
 fi
 SHA=$(git -C "$REPO" rev-parse HEAD)
@@ -310,7 +310,7 @@ echo "proba=$PROBA" >> "$W/WYDANIE"
 echo "   instancja próbna: $PROBA (dziennik $ZB/proba.log)"
 grep -iE 'error|ENOENT' "$ZB/proba.log" | head -5 || true
 
-if [ "$TRYB" = --proba ]; then
+if [ "$TRYB" = --test-run ]; then
   cp "$ZB/proba.log" "$ZB.proba.log"
   sudo rm -rf "$ZB"
   echo

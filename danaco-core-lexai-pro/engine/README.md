@@ -24,7 +24,7 @@ Proxy `ekancelaria-engine-proxy` (3100, `/engine/analiza`, `/engine/zlec`, `/poc
 ## Izolacja agentów (od 08.10.2026)
 Każdy agent engine (`pan-paragraf`: czat i wyszukiwanie z osobnymi promptami wybieranymi po trybie, `lexaipro`: analiza) ładuje wyłącznie własny zestaw z `agents/<agent>/`:
 - polecenie CLI: program, `--settings`, `--setting-sources ""`, `--strict-mcp-config`, model, narzędzia i tryb uprawnień z config Code CLI agenta, `--system-prompt-file` zestawu (`argumenty_agenta`);
-- środowisko procesu: zmienne miejsca (bez `CLAUDE.md`, pamięci automatycznej, skilli wbudowanych i politycznych, agentów wbudowanych, autoaktualizacji);
+- środowisko procesu: zmienne config (bez `CLAUDE.md`, pamięci automatycznej, skilli wbudowanych i politycznych, agentów wbudowanych, autoaktualizacji);
 - sandbox `bwrap`: zasłonięte `/etc/claude-code` (zarządzany `CLAUDE.md`, ustawienia i hooki serwera), zamontowany tylko katalog
   zestawu agenta (bez `engine/` i zestawów innych agentów), katalog jego config Code CLI i łańcuch dowiązań programu (tylko do odczytu),
   plugin, interpreter i MCP tylko w biegu analizy, bez profilu konta —
@@ -74,7 +74,7 @@ oraz w pakiecie bez pisma projekt pisma tworzony tylko dlatego, że `audit.py` w
 
 ## Wydanie 1.2.0 (12.10.2026)
 - LexArena wydzielona do osobnego składnika `danaco-core-lexarena` (engine 8798): z tego engine usunięte tryby `lexarena-*`, zestawy agentów `lexarena-runda|ocena|skrypt`, stałe `LEXARENA_ENGINE_*` i funkcje LexAreny. Zlecenie `/asystent` z trybem zaczynającym się od `lexarena-` kończy się HTTP 400 `{"ok":false,"kod":"tryb_przeniesiony"}` (to nie jest tryb czatu, nie startuje żaden bieg).
-- Nowe nazwy agentów i miejsc Code CLI: `lexaipro` (dawniej `analiza`; config `e-kancelaria/lexaipro`) i `pan-paragraf` (dawniej `czat` i `wyszukiwanie`; config `e-kancelaria/pan-paragraf`, jedna konfiguracja i jeden model, Sonnet 5.5, dla obu trybów). Prompt `pan-paragraf` wybierany po trybie: `agents/pan-paragraf/prompt-czat.md`, `prompt-wyszukiwanie.md`. Tryby na przewodzie (`czat`, `wyszukiwanie`) bez zmian. `/stan` → `agenci` i `miejsca` mają klucze `lexaipro` i `pan-paragraf`; migawki `testy/polecenia-config/{lexaipro,pan-paragraf}.json`.
+- Nowe nazwy agentów i config Code CLI: `lexaipro` (dawniej `analiza`; config `e-kancelaria/lexaipro`) i `pan-paragraf` (dawniej `czat` i `wyszukiwanie`; config `e-kancelaria/pan-paragraf`, jedna konfiguracja i jeden model, Sonnet 5.5, dla obu trybów). Prompt `pan-paragraf` wybierany po trybie: `agents/pan-paragraf/prompt-czat.md`, `prompt-wyszukiwanie.md`. Tryby na przewodzie (`czat`, `wyszukiwanie`) bez zmian. `/stan` → `agenci` i `miejsca` mają klucze `lexaipro` i `pan-paragraf`; migawki `testy/polecenia-config/{lexaipro,pan-paragraf}.json`.
 - Bez cichych limitów (rejestr § 14 pkt 1): odpowiedź czatu i wyszukiwarki nie jest skracana (usunięte `przytnij`, `ENGINE_ASYSTENT_SLOWA`, `ENGINE_ASYSTENT_ZNAKI`; zostaje usuwanie markdown, długość wynika z promptu; z odpowiedzi znika pole `przyciety`). Akta: bez limitu 10 plików (`pliki[:10]`), bez cięcia tekstu dokumentu do 200 000 znaków (`ENGINE_AKTA_ZNAKI` nie jest czytane), OCR skanu PDF bez limitu 30 stron (`ENGINE_AKTA_OCR_STRONY` nie jest czytane): strony czytane partiami po `ENGINE_AKTA_OCR_PARTIA` (20). Jedyna granica techniczna to czas OCR jednego dokumentu `ENGINE_AKTA_OCR_CZAS` (3600 s) oraz pamięć na wyjście narzędzia `ENGINE_AKTA_MAKS_WYJSCIA` (256 MiB); po jej przekroczeniu dokument dostaje jawną flagę `niepelny` (`strony_przetworzone`, `strony_razem`), polecenie dla modelu każe zaznaczyć w wyniku, że dokument nie został przeanalizowany w całości, a flaga wraca w `_meta.akta`.
 - Cooldowns kont ze wspólnych dzienników zużycia: wątek odświeża je co 60 s (`ENGINE_ODSWIEZANIE_COOLDOWN`), także z dzienników LexAreny (domyślnie `environments/{production,staging}/data/lexarena/zuzycie-kont.jsonl` obok dziennika drugiego etapu LexAI Pro w `ENGINE_ZUZYCIE_INNE`; ustawiona zmienna środowiskowa zastępuje całą listę domyślną, więc plik env produkcji trzeba uzupełnić o dzienniki LexAreny).
 - Prompty (zmiany tylko w wskazanych fragmentach, do wiadomości właściciela): ceny pakietów w czacie jako netto (VAT 23% doliczany w kasie), „do 15 minut” zamiast „do 5 minut”, bez zdania o „systemie sztucznej inteligencji” i zakazu słów „prawnik/specjalista/zespół”, bez odsyłania do pełnomocnika (czat) i do adwokata lub radcy w „Ryzykach” (dopiski `lexaipro`), bez „nie udzielasz porady prawnej” (wyszukiwanie).
@@ -170,11 +170,11 @@ sprawdza każde konto wywołaniem modelu.
 ## Sprzątanie
 Katalogi `praca/`, `wyniki/` i sprawy CRS są poza repozytorium (`/var/lib/ekancelaria-engine`).
 
-## Konfiguracja Code CLI agentów (od przepięcia na miejsca)
+## Konfiguracja Code CLI agentów (od przepięcia na config)
 Każdy bieg pobiera `danaco-code-cli polecenie e-kancelaria/<agent>` (`ENGINE_CODE_CLI`, domyślnie `/usr/local/sbin/danaco-code-cli`):
 `lexaipro` (analiza) i `pan-paragraf` (czat i wyszukiwanie; prompt po trybie); LexArena ma własny engine (`danaco-core-lexarena`); monitor `ekancelaria-monitor` pobiera wiersz kontroli kont poleceniem `danaco-code-cli kontrola-kont` (plik
-`kontrola-kont/<serwer>.json`, kontrola kont nie jest miejscem). Brak konfiguracji złożonej miejsca kończy bieg kodem `brak_konfiguracji_cli` (HTTP 502), bez zajmowania konta
-i bez zapasowej konfiguracji w engine; `/stan` pokazuje w polu `miejsca` dostępność miejsc i model każdego agenta.
-Aplikacja dokłada do polecenia miejsca wyłącznie: treść polecenia, `--system-prompt-file` zestawu, `--fallback-model`, `--append-system-prompt`,
+`kontrola-kont/<serwer>.json`, kontrola kont nie jest config agenta). Brak konfiguracji złożonej config kończy bieg kodem `brak_konfiguracji_cli` (HTTP 502), bez zajmowania konta
+i bez zapasowej konfiguracji w engine; `/stan` pokazuje w polu `configs` dostępność config i model każdego agenta.
+Aplikacja dokłada do polecenia config wyłącznie: treść polecenia, `--system-prompt-file` zestawu, `--fallback-model`, `--append-system-prompt`,
 `--json-schema`, `--plugin-dir`, `--mcp-config` z `ENGINE_MCP`, reguły `--allowed-tools` i `--disallowed-tools` zależne od sprawy, `--add-dir` akt
 oraz wysiłek `ENGINE_WYSILEK_MAKS` przy analizie na najwyższej głębokości.

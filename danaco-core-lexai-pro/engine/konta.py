@@ -14,6 +14,8 @@ import threading
 import time
 
 OKNA_S = (("1h", 3600), ("24h", 86400), ("7d", 604800))
+# Rodzaje zdarzenia cooldown w dzienniku zużycia; "karencja" to zapisy sprzed zmiany nazw (12.10.2026), czytane nadal.
+ZDARZENIA_COOLDOWN = ("cooldown", "karencja")
 MAKS_OKNO_S = OKNA_S[-1][1]
 WYNIKI_BIEGU = ("ok", "limit", "konto", "przerwany", "blad")
 MAKS_PLIK_B = 20 * 1024 * 1024
@@ -115,7 +117,7 @@ class ZuzycieKont:
             for z in zdarzenia:
                 if teraz - float(z.get("t") or 0) > dlugosc:
                     continue
-                if z.get("z") == "cooldown":
+                if z.get("z") in ZDARZENIA_COOLDOWN:
                     w["cooldowns"] += 1
                     continue
                 w["biegi"] += 1
@@ -135,7 +137,7 @@ def cooldowns_ze_zdarzen(zdarzenia, teraz: float) -> dict:
     """{konto: (koniec, powód)} z najpóźniej kończącej się cooldown każdego konta, o ile jeszcze trwa."""
     wynik: dict = {}
     for z in zdarzenia:
-        if not isinstance(z, dict) or z.get("z") != "cooldown" or not z.get("k"):
+        if not isinstance(z, dict) or z.get("z") not in ZDARZENIA_COOLDOWN or not z.get("k"):
             continue
         koniec = float(z.get("t") or 0) + float(z.get("s") or 0)
         if koniec > teraz and koniec > wynik.get(z["k"], (0, ""))[0]:

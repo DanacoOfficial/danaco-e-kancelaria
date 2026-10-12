@@ -80,7 +80,7 @@ def tekst_html(h):
 
 
 class Zbieranie(unittest.TestCase):
-    def test_dane_klienta_maja_pierwszenstwo_przed_wynikiem_silnika(self):
+    def test_dane_klienta_maja_pierwszenstwo_przed_wynikiem_engine(self):
         s = copy.deepcopy(SPRAWA)
         s["sygnatura"] = "I C 1/25"
         s["strona_przeciwna"]["nazwa"] = "Inna Spółka"
@@ -137,7 +137,7 @@ class MiejsceIData(unittest.TestCase):
         self.assertEqual(self.miejsce(pola), "Kraków, dnia 7 października 2026 r.")
         # Klient wpisał cały adres w jedno pole: miejscowość wynika z kodu pocztowego.
         self.assertEqual(self.miejsce({"klient": {"adres": "ul. Długa 5/7, 31-001 Kraków"}}), "Kraków, dnia 7 października 2026 r.")
-        # Adres klienta z nagłówka sprawy (silnik) też wystarcza.
+        # Adres klienta z nagłówka sprawy (engine) też wystarcza.
         s = dict(SPRAWA, strona_klienta={"rola": "pozwany", "nazwa": "Jan Kowalski", "adres": "ul. Długa 5/7, 20-001 Lublin"})
         self.assertEqual(self.miejsce(None, sprawa=s), "Lublin, dnia 7 października 2026 r.")
 
@@ -222,12 +222,12 @@ class Komparycja(unittest.TestCase):
     def test_brak_wierszy_stron_w_tekscie_tworzy_je_z_danych(self):
         k = self.k(kompar="Sąd Rejonowy w Lublinie\n\nSPRZECIW")
         self.assertEqual([r for r, _ in k["strony"]], ["Pozwany", "Powód"])
-        # Bez roli w wyniku silnika i bez wierszy w tekście: role neutralne, nic nie jest zgadywane.
+        # Bez roli w wyniku engine i bez wierszy w tekście: role neutralne, nic nie jest zgadywane.
         k2 = self.k(sprawa=dict(SPRAWA, strona_klienta=None, strona_przeciwna=None), kompar="Sąd Rejonowy w Lublinie\n\nSPRZECIW")
         self.assertEqual([r for r, _ in k2["strony"]], ["Strona", "Strona przeciwna"])
 
     def test_bez_roli_klienta_nic_nie_jest_nadpisywane_po_kolejnosci(self):
-        # INT-07-05: klient pozwany, komparycja zaczyna się od powoda, wynik silnika bez roli klienta.
+        # INT-07-05: klient pozwany, komparycja zaczyna się od powoda, wynik engine bez roli klienta.
         kompar = KOMPARYCJA.replace("Pozwany: [imię i nazwisko], [adres zamieszkania], PESEL: [numer PESEL]\n\nPowód: [pełna firma powoda], [adres siedziby powoda]",
                                     "Powód: [pełna firma powoda]\n\nPozwany: [imię i nazwisko], [adres zamieszkania]")
         sprawa = dict(SPRAWA, strona_klienta=None, strona_przeciwna=None)

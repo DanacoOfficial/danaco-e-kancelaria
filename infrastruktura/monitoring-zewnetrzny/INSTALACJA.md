@@ -13,7 +13,7 @@ mark: Danaco Core CRS
 
 ## 1. Cel i zakres
 
-Strażnik `ekancelaria-alarm` działa na danaco-server, więc nie zgłosi awarii samego serwera. Ten monitoring liczy się na
+Monitor `ekancelaria-monitor` działa na danaco-server, więc nie zgłosi awarii samego serwera. Ten monitoring liczy się na
 danaco-nexus, w innej sieci i z własnym serwerem pocztowym, więc alarm dochodzi także wtedy, gdy danaco-server nie żyje.
 
 | Kontrola | Adres | Warunek poprawności |
@@ -23,16 +23,16 @@ danaco-nexus, w innej sieci i z własnym serwerem pocztowym, więc alarm dochodz
 | Worker | `https://api.e-kancelaria.app/health` | HTTP 200, `"status":"ok"`, `"db":true` |
 | tunel SSH | `127.0.0.1:<port lokalny>` → danaco-server | tunel powstaje w 25 s; klucz i klucz hosta są poprawne |
 | generator PDF | `127.0.0.1:3500/stan` przez tunel | HTTP 200, `ok`, `sekret_ustawiony` |
-| silnik analiz | `127.0.0.1:8792/stan` przez tunel | HTTP 200, `ok` i wtyczka Danaco Core CRS widoczna |
+| engine analiz | `127.0.0.1:8792/stan` przez tunel | HTTP 200, `ok` i plugin Danaco Core CRS widoczna |
 
-Gdy tunel nie powstaje, zgłaszana jest tylko usterka „tunel SSH do danaco-server”; kontrole generatora i silnika są wtedy
+Gdy tunel nie powstaje, zgłaszana jest tylko usterka „tunel SSH do danaco-server”; kontrole generatora i engine są wtedy
 pominięte, a ich stan nie zmienia się.
 
 ## 2. Alarmowanie
 
 - Przebieg co 5 minut (`ekancelaria-monitor-zewnetrzny.timer`). Alarm po **dwóch kolejnych** porażkach tej samej kontroli
   (`MONITOR_PROG_PORAZEK`), więc pojedyncze potknięcie sieci nie budzi nikogo.
-- Jedna wiadomość zbiorcza na przebieg, adresat `dnaharnowicz@danaco-group.pl` (jak strażnik). Temat `[ALARM] …`.
+- Jedna wiadomość zbiorcza na przebieg, adresat `dnaharnowicz@danaco-group.pl` (jak monitor). Temat `[ALARM] …`.
 - Tłumienie powtórzeń: ta sama usterka przypomina się najwyżej co 6 godzin (`MONITOR_PRZYPOMNIENIE_S`), a po naprawie
   przychodzi jedna wiadomość `[OK] … usterki odnowione` z czasem trwania.
 - Poczta idzie przez serwer pocztowy nexusa (`mail.danaco-nexus.pl:465`, konto `noreply@danaco-nexus.pl`, hasło z pliku roota).
@@ -61,7 +61,7 @@ from="5.39.69.152",restrict,port-forwarding,permitopen="127.0.0.1:3500",permitop
 ```
 
 `restrict` wyłącza powłokę i wszystkie inne możliwości, `port-forwarding` z dwoma `permitopen` zostawia tylko przekierowanie
-na generator PDF i silnik analiz, `from` ogranicza źródło do nexusa.
+na generator PDF i engine analiz, `from` ogranicza źródło do nexusa.
 
 **Krok 3. Zaufany klucz hosta danaco-server (danaco-nexus).**
 
@@ -101,7 +101,7 @@ sudo systemd-run --quiet --pipe --wait --collect -p DynamicUser=yes \
   -p LoadCredential=ssh-klucz:/etc/danaco/secrets/serwery/nexus-monitor-ekancelaria \
   -p LoadCredential=znane-hosty:/etc/danaco/secrets/monitor-ekancelaria/znane-hosty \
   -p EnvironmentFile=/etc/danaco/secrets/monitor-ekancelaria/monitor.env \
-  /usr/bin/python3 /usr/local/sbin/ekancelaria-monitor-zewnetrzny.py --proba
+  /usr/bin/python3 /usr/local/sbin/ekancelaria-monitor-zewnetrzny.py --test-run
 
 # b) Wiadomość próbna: musi dojść do dnaharnowicz@danaco-group.pl.
 sudo systemd-run --quiet --pipe --wait --collect -p DynamicUser=yes \
@@ -155,10 +155,10 @@ Na danaco-server usunąć z `~/.ssh/authorized_keys` wiersz z komentarzem `ekanc
 
 ## 6. Ograniczenia
 
-1. Przy awarii samego nexusa albo jego poczty alarmu zewnętrznego nie będzie; zostaje strażnik wewnętrzny na danaco-server
-   (`ekancelaria-alarm.timer`). Żywotność monitoringu widać w `ostatni-bieg` i w `list-timers`.
+1. Przy awarii samego nexusa albo jego poczty alarmu zewnętrznego nie będzie; zostaje monitor wewnętrzny na danaco-server
+   (`ekancelaria-monitor.timer`). Żywotność monitoringu widać w `ostatni-bieg` i w `list-timers`.
 2. Monitoring sprawdza dostępność usług, nie jakość wyników; jakość, kolejkę analiz, poczty klientów i sprawy w D1 pilnuje
-   strażnik wewnętrzny.
+   monitor wewnętrzny.
 
 *Danaco Core CRS v0.1.0*
 *© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — Dariusz Naharnowicz*

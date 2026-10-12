@@ -40,7 +40,7 @@ USLUGA = os.environ.get("PROXY_USLUGA", "analiza")
 # Oddzwonienie: analiza trwa dluzej niz zniesie polaczenie wychodzace z Workera
 # (Cloudflare zrywa subzadanie po ~100 s), wiec zlecenie konczy sie od razu,
 # a gotowy wynik proxy odsyla sam pod adres Workera.
-WORKER_SEKRET = os.environ.get("PROXY_WORKER_SEKRET", "")
+WORKER_SEKRET = os.environ.get("PROXY_WORKER_SECRET", "")
 ODDZWON_URL = os.environ.get("PROXY_ODDZWON_URL", "https://api.e-kancelaria.app")
 ODDZWON_LIMIT_S = int(os.environ.get("PROXY_ODDZWON_LIMIT", "30"))
 # Dokumenty klienta: Worker podaje w zleceniu same metadane, tresc proxy pobiera
@@ -518,7 +518,7 @@ def dostarcz(sprawa: str, dane: bytes, proby: int) -> str:
                 zapisz(f"oddzwonienie dostarczone sprawa={sprawa} kod={odp.status}")
                 return "dostarczone"
         except urllib.error.HTTPError as blad:
-            # 401 = rozjazd PROXY_WORKER_SEKRET z WORKER_SECRET; 4xx nie ponawiamy.
+            # 401 = rozjazd PROXY_WORKER_SECRET z WORKER_SECRET; 4xx nie ponawiamy.
             zapisz(f"oddzwonienie odrzucone ({proba}/{proby}) sprawa={sprawa} kod={blad.code}")
             if 400 <= blad.code < 500 and blad.code not in (408, 429):
                 return "odrzucone"
@@ -670,7 +670,7 @@ def main():
     if not SEKRET_WEJSCIA or not ENGINE_SECRET:
         raise SystemExit("Brak PROXY_SECRET lub PROXY_ENGINE_SECRET — usluga nie startuje.")
     if not WORKER_SEKRET:
-        print("UWAGA: brak PROXY_WORKER_SEKRET — tryb oddzwonienia nieczynny", flush=True)
+        print("UWAGA: brak PROXY_WORKER_SECRET — tryb oddzwonienia nieczynny", flush=True)
     if KATALOG_STANU and _katalog("dostawy") is None:
         print(f"UWAGA: katalog stanu {KATALOG_STANU} niedostepny — zlecenia i wyniki tylko w pamieci procesu", flush=True)
     ponow_dostawy()

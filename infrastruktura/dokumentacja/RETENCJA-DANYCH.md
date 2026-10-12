@@ -21,19 +21,19 @@ w obu miejscach oraz nowej daty „Obowiązuje od” (`wersje.ts`, `content.ts` 
 |---|---|---|---|
 | Treść sprawy: odpowiedzi, wynik, pliki | D1 `cases`, R2 `lexai-files` | 30 dni od ostatniej zmiany sprawy zakończonej, błędnej albo nieopłaconej; 90 dni dla sprawy w toku | `answers='{}'`, `result=NULL`, `file_keys='[]'`, `access_token=NULL`, adres → pseudonim `usuniete-<8 znaków id>@e-kancelaria.invalid`, obiekty R2 usunięte; wiersz zostaje jako dokumentacja rozliczeniowa |
 | Dokumentacja rozliczeniowa (id, pakiet, płatność, daty, zgody) | D1 `cases` | 6 lat od utworzenia | wiersz usunięty razem z `analizy_cli` i `konsultacje` sprawy |
-| Wynik biegu silnika | D1 `analizy_cli.wynik` | 30 dni | `wynik=NULL` |
-| Metadane biegu silnika | D1 `analizy_cli` | 365 dni | wiersz usunięty |
+| Wynik biegu engine | D1 `analizy_cli.wynik` | 30 dni | `wynik=NULL` |
+| Metadane biegu engine | D1 `analizy_cli` | 365 dni | wiersz usunięty |
 | Zdarzenia statystyczne i pomiar czasu | D1 `funnel_events` | 365 dni | wiersz usunięty |
 | Wpisy ograniczające nadużycia | D1 `demo_uzycia` | 30 dni | wiersz usunięty |
 | Zdarzenia płatności (idempotencja) | D1 `stripe_zdarzenia` | 90 dni | wiersz usunięty |
 | Dane umówienia konsultacji | D1 `konsultacje` | 30 dni od końca dostępu lub ostatniej zmiany | adres, terminy klienta, kontakt i uwagi usunięte |
 | Konta z niepotwierdzonym adresem, bez spraw | D1 `users` | 30 dni | wiersz usunięty |
 | Odsyłacze logowania, dziennik poczty, porzucone koszyki | D1 | 30, 90 i 30 dni | wiersze usunięte |
-| Wyniki, przebiegi | `/var/lib/ekancelaria-silnik/{wyniki,przebiegi}` | 30 dni | plik usunięty |
-| Katalogi spraw CRS | `/var/lib/ekancelaria-silnik/crs/sprawy/*` | 30 dni od ostatniej zmiany w katalogu | katalog usunięty |
-| Akta przekazane silnikowi (załączniki klienta) | `/var/lib/ekancelaria-silnik/crs/akta/*` | usuwane po biegu; katalog pozostały po przerwanym procesie — 30 dni od ostatniej zmiany | katalog usunięty |
-| Dane biegów przedsionka | `/var/lib/ekancelaria-silnik/przedsionek/{wyniki,przebiegi,crs/sprawy,crs/akta}` | jak odpowiednie dane produkcji | jak wyżej |
-| Transkrypty sesji CLI | `/var/lib/ekancelaria-silnik/<konto>/projects` | 30 dni | pliki usunięte; token i ustawienia konta zostają |
+| Wyniki, przebiegi | `/var/lib/ekancelaria-engine/{wyniki,przebiegi}` | 30 dni | plik usunięty |
+| Katalogi spraw CRS | `/var/lib/ekancelaria-engine/crs/sprawy/*` | 30 dni od ostatniej zmiany w katalogu | katalog usunięty |
+| Akta przekazane engine (załączniki klienta) | `/var/lib/ekancelaria-engine/crs/akta/*` | usuwane po biegu; katalog pozostały po przerwanym procesie — 30 dni od ostatniej zmiany | katalog usunięty |
+| Dane biegów staging | `/var/lib/ekancelaria-engine/staging/{wyniki,przebiegi,crs/sprawy,crs/akta}` | jak odpowiednie dane produkcji | jak wyżej |
+| Transkrypty sesji CLI | `/var/lib/ekancelaria-engine/<konto>/projects` | 30 dni | pliki usunięte; token i ustawienia konta zostają |
 | PDF pism i raportów | `/var/lib/ekancelaria/dokumenty-pdf` | 30 dni | plik usunięty |
 | Rotowane dzienniki dostępu Caddy | `/danaco-server/danaco-services/logs/e-kancelaria-app/production/caddy` | 90 dni | plik `e-kancelaria.access-*` usunięty (aktywnego dziennika nie ruszamy) |
 
@@ -73,8 +73,8 @@ wpisów młodszych niż okres ani plików spoza celów, a bez `--wykonaj` niczeg
 
 ## 4. Kolejność wdrożenia
 
-1. Wydanie witryny (`wdroz-witryne.sh`): pasek zgody, pomiar, polityki z datą 08.10.2026, komunikat po usunięciu.
-2. Worker (`wdroz-workera.sh`): nowy cron i trasa. Przed pierwszym usunięciem wykonać `GET /internal/retencja`
+1. Wydanie witryny (`release-website.sh`): pasek zgody, pomiar, polityki z datą 08.10.2026, komunikat po usunięciu.
+2. Worker (`release-worker.sh`): nowy cron i trasa. Przed pierwszym usunięciem wykonać `GET /internal/retencja`
    i obejrzeć liczby; ewentualnie ustawić `RETENCJA_TRYB = "proba"` na pierwszą dobę.
 3. Serwer: `skrypty/instaluj-infrastrukture.sh --wykonaj` (jednostka i timer), potem próba skryptu bez `--wykonaj`.
 
@@ -85,8 +85,8 @@ Wyłączenie timera: `sudo systemctl disable --now ekancelaria-retencja.timer`. 
 
 ## 6. Testy
 
-`worker/test/retencja.test.ts` (D1 na sqlite, atrapa R2), `infrastruktura/retencja/test_retencja.py`
-(unittest na katalogu tymczasowym); oba wchodzą do bramek `wdroz-witryne.sh --bramki`.
+`worker/test/retencja.test.ts` (D1 na sqlite, mock R2), `infrastruktura/retencja/test_retencja.py`
+(unittest na katalogu tymczasowym); oba wchodzą do bramek `release-website.sh --bramki`.
 
 *Danaco Core CRS v0.1.0*
 *© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — Dariusz Naharnowicz*

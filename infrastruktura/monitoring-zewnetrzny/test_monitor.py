@@ -62,13 +62,13 @@ class TestOceny(unittest.TestCase):
         self.assertEqual(p, [])
 
     def test_odnowienie_raz_i_czysty_stan(self):
-        stan, _ = self.krok({}, {"silnik": zle("brak wtyczki")}, T0)
-        stan, _ = self.krok(stan, {"silnik": zle("brak wtyczki")}, T0 + 5 * MIN)
-        stan, p = self.krok(stan, {"silnik": DOBRE}, T0 + 17 * MIN)
-        self.assertEqual([(r, n) for r, n, _, _ in p], [("odnowienie", "silnik")])
+        stan, _ = self.krok({}, {"engine": zle("brak plugin")}, T0)
+        stan, _ = self.krok(stan, {"engine": zle("brak plugin")}, T0 + 5 * MIN)
+        stan, p = self.krok(stan, {"engine": DOBRE}, T0 + 17 * MIN)
+        self.assertEqual([(r, n) for r, n, _, _ in p], [("odnowienie", "engine")])
         self.assertEqual(p[0][3], T0)
-        self.assertEqual(stan["silnik"], {})
-        stan, p = self.krok(stan, {"silnik": DOBRE}, T0 + 22 * MIN)
+        self.assertEqual(stan["engine"], {})
+        stan, p = self.krok(stan, {"engine": DOBRE}, T0 + 22 * MIN)
         self.assertEqual(p, [])
 
     def test_kontrola_niewykonana_nie_zmienia_stanu(self):
@@ -111,10 +111,10 @@ class TestOceny(unittest.TestCase):
 class TestWiadomosci(unittest.TestCase):
     def test_alarm_ze_wszystkimi_szczegolami(self):
         temat, tresc = M.tresc_wiadomosci([("alarm", "worker", "https://api/health → HTTP 503", T0),
-                                           ("przypomnienie", "silnik", "brak wtyczki", T0 - 3600)], T0 + 600)
+                                           ("przypomnienie", "engine", "brak plugin", T0 - 3600)], T0 + 600)
         self.assertEqual(temat, "[ALARM] e-kancelaria.app (monitoring zewnętrzny) — 2 problem(y)")
         self.assertIn("Worker (api.e-kancelaria.app): https://api/health → HTTP 503; trwa od 12:00:00 UTC (10 min)", tresc)
-        self.assertIn("silnik analiz (danaco-server) (przypomnienie): brak wtyczki; trwa od 11:00:00 UTC (70 min)", tresc)
+        self.assertIn("engine analiz (danaco-server) (przypomnienie): brak plugin; trwa od 11:00:00 UTC (70 min)", tresc)
         self.assertIn("najwyżej co 6 h", tresc)
 
     def test_samo_odnowienie_ma_temat_ok(self):
@@ -154,13 +154,13 @@ class TestKontroliHttp(unittest.TestCase):
         self.assertFalse(self.kontrola(M.kontrola_generatora, 200, '{"ok":true,"sekret_ustawiony":false}', 1)[0][0])
         self.assertIn("brak odpowiedzi", self.kontrola(M.kontrola_generatora, 0, "Connection reset", 1)[0][1])
 
-    def test_silnik_przez_tunel_wymaga_wtyczki(self):
-        wynik, adres = self.kontrola(M.kontrola_silnika, 200, '{"ok":true,"wtyczka":"/w/crs"}', 41001)
+    def test_engine_przez_tunel_wymaga_plugin(self):
+        wynik, adres = self.kontrola(M.kontrola_engine, 200, '{"ok":true,"plugin":"/w/crs"}', 41001)
         self.assertEqual((wynik[0], adres), (True, "http://127.0.0.1:41001/stan"))
-        wynik, _ = self.kontrola(M.kontrola_silnika, 200, '{"ok":true,"wtyczka":null}', 1)
+        wynik, _ = self.kontrola(M.kontrola_engine, 200, '{"ok":true,"plugin":null}', 1)
         self.assertFalse(wynik[0])
-        self.assertIn("brak wtyczki", wynik[1])
-        self.assertIn("HTTP 500", self.kontrola(M.kontrola_silnika, 500, "", 1)[0][1])
+        self.assertIn("brak plugin", wynik[1])
+        self.assertIn("HTTP 500", self.kontrola(M.kontrola_engine, 500, "", 1)[0][1])
 
 
 class ProcesSsh:
@@ -245,7 +245,7 @@ class TestTunelu(unittest.TestCase):
             wyniki = M.zbierz_wyniki()
         self.assertEqual(wyniki["tunel-ssh"], (False, "ssh: Connection timed out"))
         self.assertIsNone(wyniki["generator-pdf"])
-        self.assertIsNone(wyniki["silnik"])
+        self.assertIsNone(wyniki["engine"])
 
     def test_zbieranie_wynikow_z_tunelem(self):
         class Tunel:
@@ -260,11 +260,11 @@ class TestTunelu(unittest.TestCase):
              mock.patch.object(M, "kontrola_workera", return_value=DOBRE), \
              mock.patch.object(M, "tunel_ssh", return_value=Tunel()), \
              mock.patch.object(M, "kontrola_generatora", return_value=DOBRE) as g, \
-             mock.patch.object(M, "kontrola_silnika", return_value=zle("brak wtyczki")) as s:
+             mock.patch.object(M, "kontrola_engine", return_value=zle("brak plugin")) as s:
             wyniki = M.zbierz_wyniki()
         g.assert_called_once_with(4001)
         s.assert_called_once_with(4002)
-        self.assertEqual([k for k, w in wyniki.items() if w and not w[0]], ["silnik"])
+        self.assertEqual([k for k, w in wyniki.items() if w and not w[0]], ["engine"])
 
 
 class TestPrzebiegu(unittest.TestCase):
@@ -321,7 +321,7 @@ class TestPrzebiegu(unittest.TestCase):
         self.assertTrue(self.stan()["worker"]["alarmowano"])
 
     def test_proba_nie_wysyla_poczty_i_nie_zapisuje_stanu(self):
-        kod, wyslij = self.przebieg({"strona": zle()}, T0, argv=["--proba"])
+        kod, wyslij = self.przebieg({"strona": zle()}, T0, argv=["--test-run"])
         self.assertEqual((kod, wyslij.call_count), (0, 0))
         self.assertEqual(os.listdir(self.tmp.name), [])
 

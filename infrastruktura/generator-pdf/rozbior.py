@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
-"""Rozbiór pola „pismo” z wyniku silnika na części układu pisma procesowego (art. 126 KPC).
-Silnik podaje komparycję w polu „komparycja” albo na początku „petitum”; obie postacie są obsłużone.
+"""Rozbiór pola „pismo” z wyniku engine na części układu pisma procesowego (art. 126 KPC).
+Engine podaje komparycję w polu „komparycja” albo na początku „petitum”; obie postacie są obsłużone.
 Uwagi organizacyjne, pouczenia i „uwaga_o_pelnomocniku” nie trafiają do pisma."""
 import re
 

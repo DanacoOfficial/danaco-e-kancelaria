@@ -36,7 +36,7 @@ zastępowane wydanie produkcji, `--rollback` wydanie wycofane (kopia bazowa i pr
 90 punktów; `skrypty/rollback-points.sh --engine lista`). Tam też jest usunięty z repozytorium wariant plugin 2.0.0.
 Obie instancje korzystają z tych samych kont Claude Code, MCP bazy prawa i sekretu (`/etc/danaco/secrets/e-kancelaria-app/ekancelaria-engine.env`);
 staging ma osobny port, katalogi wyników, przebiegów i spraw CRS oraz własne liczniki zużycia kont.
-`/stan` każdej instancji podaje `etap`, `wydanie` (wersja, commit) i katalog plugin.
+`/stan` każdej instancji podaje `etap`, `release` (wersja, commit) i katalog plugin.
 
 ## Cykl pracy
 1. Prace nad engine i plugin wyłącznie w tym katalogu; testy: `cd engine && python3 -m unittest discover -s . -p 'test_*.py' && python3 -m unittest discover -s testy`.

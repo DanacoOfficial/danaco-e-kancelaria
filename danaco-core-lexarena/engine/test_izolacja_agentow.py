@@ -1,4 +1,4 @@
-"""Testy izolacji agentów LexAreny: każdy krok (runda, ocena, skrypt) ładuje wyłącznie własny zestaw (prompt) i jedno wspólne
+"""Testy izolacji agentów LexAreny: każdy krok (runda, ocena, skrypt) ładuje wyłącznie własny agent_config (prompt) i jedno wspólne
 config Code CLI e-kancelaria/lexarena, bez warstwy serwera.
 
 Testy jednostkowe działają bez CLI. context check na mock API (context_check.py) biegnie tylko na serwerze z bwrap,
@@ -56,17 +56,17 @@ def pary(lista: list, n: int) -> list:
     return [lista[i:i + n] for i in range(len(lista))]
 
 
-class ZestawyAgentow(unittest.TestCase):
-    def test_kazdy_krok_ma_kompletny_wlasny_zestaw(self):
+class AgentConfigs(unittest.TestCase):
+    def test_kazdy_krok_ma_kompletny_wlasny_agent_config(self):
         self.assertEqual(set(S.AGENT_CONFIGS), set(AGENTS))
         for nazwa, z in S.AGENT_CONFIGS.items():
             self.assertEqual(z.katalog, os.path.join(S.KATALOG_AGENTOW, nazwa))
             self.assertTrue(os.path.isfile(z.prompt), z.prompt)
             self.assertTrue(os.path.isfile(os.path.join(z.katalog, "README.md")), nazwa)
 
-    def test_jedno_miejsce_z_izolacja_kontekstu(self):
+    def test_jeden_config_z_izolacja_kontekstu(self):
         m = S.config_agenta()
-        self.assertEqual(m.miejsce, "e-kancelaria/lexarena")
+        self.assertEqual(m.nazwa, "e-kancelaria/lexarena")
         zmienne = m.zmienne_biegu()
         for klucz in ("CLAUDE_CODE_DISABLE_CLAUDE_MDS", "CLAUDE_CODE_DISABLE_AUTO_MEMORY", "CLAUDE_CODE_DISABLE_BUNDLED_SKILLS",
                       "CLAUDE_CODE_DISABLE_POLICY_SKILLS", "CLAUDE_AGENT_SDK_DISABLE_BUILTIN_AGENTS", "DISABLE_AUTOUPDATER"):
@@ -115,7 +115,7 @@ class SandboxAgenta(unittest.TestCase):
         if os.path.isdir("/etc/claude-code") and not os.path.islink("/etc/claude-code"):
             self.assertIn(["--tmpfs", "/etc/claude-code"], pary(p, 2))
 
-    def test_krok_widzi_tylko_swoj_zestaw(self):
+    def test_krok_widzi_tylko_swoj_agent_config(self):
         for nazwa in AGENTS:
             p = self.owin(nazwa)
             zamontowane = [p[i + 1] for i, a in enumerate(p) if a in ("--ro-bind", "--bind")]
@@ -134,12 +134,12 @@ class SandboxAgenta(unittest.TestCase):
 
 
 class PolecenieKroku(unittest.TestCase):
-    def test_kazdy_krok_laduje_wlasny_zestaw_i_wspolne_miejsce(self):
+    def test_kazdy_krok_laduje_wlasny_agent_config_i_wspolny_config(self):
         for krok in AGENTS:
-            zestawy = []
+            agent_configs = []
 
-            def sandbox(polecenie, zestaw, miejsce):
-                zestawy.append(zestaw.nazwa)
+            def sandbox(polecenie, agent_config, config):
+                agent_configs.append(agent_config.nazwa)
                 return polecenie
 
             wynik = mock.Mock(returncode=0, stdout=json.dumps({"result": "SĘDZIA: Pytanie? {\"a\": 1}"}), stderr="")
@@ -149,7 +149,7 @@ class PolecenieKroku(unittest.TestCase):
                 S.wykonaj_krok(krok, {"kategoria": "windykacja", "brief": "x" * 40})
             polecenie = uruchom.call_args[0][0]
             m = S.config_agenta()
-            self.assertEqual(zestawy, [krok])
+            self.assertEqual(agent_configs, [krok])
             self.assertEqual(polecenie[0], m.program)
             self.assertEqual(polecenie[polecenie.index("--system-prompt-file") + 1], S.AGENT_CONFIGS[krok].prompt)
             self.assertEqual(polecenie[polecenie.index("--settings") + 1], m.argument("--settings"))

@@ -26,7 +26,7 @@ Proxy `ekancelaria-engine-proxy` (Worker → proxy → engine; sekret w nagłów
 | `test_sesja.py`, `test_zrodla.py`, `test_walidacja_zrodel.py` | testy modułów `sesja`, `zrodla`, `walidacja_zrodel` (w tym sesja 30-rundowa) | admin | tak |
 | `test_konta.py`, `test_code_cli_config.py`, `test_staging.py` | testy kopii modułów wspólnych | admin | tak |
 | `test_sandbox.py`, `test_izolacja_agentow.py` | testy środowiska procesu CLI, sandbox bwrap i izolacji kroków (context check przy `PROBA_KONTEKSTU=1`) | admin | tak |
-| `testy/` | migawka wiersza polecenia miejsca; opis: `testy/README.md` | admin | tak |
+| `testy/` | migawka wiersza polecenia config; opis: `testy/README.md` | admin | tak |
 
 ## Pochodzenie kodu wspólnego
 Kopie pochodzą z `danaco-core-lexai-pro/engine/` w commicie `43f310d` (HEAD w chwili wydzielenia; nie ma importu między składnikami).
@@ -41,16 +41,16 @@ Po zmianie kodu wspólnego w LexAI Pro trzeba sprawdzić drugą kopię (ryzyko d
 | `context_check.py` | `engine/context_check.py` | kroki `runda`, `ocena`, `skrypt` przez `wykonaj_krok`; zmienne `LEXARENA_ENGINE_*`; bez agenta analizy, MCP i skilla plugin |
 | `serwer.py` (część) | `engine/serwer.py`: profile i cooldowns (`oznacz_limit`, `oznacz_konto`, `czas_resetu`, `stan_profili`, `wyczerpane_konta`), pamięć (`pamiec_wystarczy`), zużycie i `przywroc_cooldowns`, `srodowisko_cli`, `katalogi_cli`, `polecenie_w_sandbox`, `_odmowa`, `_bez_markdown`, `_zamyka_zdanie`, `przytnij_runde`, `KATEGORIE`, `dlugosc_tresci`, `blad_config` | prefiks `LEXARENA_ENGINE_`; sandbox uproszczona (bez katalogu sprawy, plugin i MCP); `srodowisko_cli` czyta z profilu tylko token, a `CLAUDE_CONFIG_DIR` i `HOME` kieruje do katalogu roboczego LexAreny; brak `nastepny_profil` i `profil_zastepczy` (konto wybiera pula, odmowa dostawcy odstawia je na cooldown); dziennik nie zawiera treści odmowy konta; `KATEGORIE` z polskimi znakami; domyślny `ADRES` 127.0.0.1 |
 | `test_konta.py` | `engine/test_konta.py` | bez zmian |
-| `test_code_cli_config.py`, `test_staging.py` | te same pliki | config `e-kancelaria/lexarena`, nagłówek i ścieżki LexAreny, test własnego pliku podłączenia, test migawki miejsca |
+| `test_code_cli_config.py`, `test_staging.py` | te same pliki | config `e-kancelaria/lexarena`, nagłówek i ścieżki LexAreny, test własnego pliku podłączenia, test migawki config |
 | `test_serwer.py`, `test_sandbox.py`, `test_izolacja_agentow.py` | fragmenty plików o tych samych nazwach | klasy odmów, czasu resetu, rotacji, zużycia, kroków LexAreny (przepisane na `wykonaj_krok` i HTTP), środowiska CLI, bwrap i izolacji |
-| `testy/polecenia-config/lexarena.json` | `testy/polecenia-config/lexarena.json` | bez zmian (migawka miejsca złożonego na danaco-server; odświeżana po zmianie miejsca w `danaco-config`) |
+| `testy/polecenia-config/lexarena.json` | `testy/polecenia-config/lexarena.json` | bez zmian (migawka config złożonego na danaco-server; odświeżana po zmianie config w `danaco-config`) |
 
 Nie skopiowano: CRS, MCP, akt klienta, pakietów, kolejki priorytetowej, poczty, LibreOffice, `sprawa.py`, `pakiety.py`, `kolejka.py`.
 
 ## Kontrakt HTTP (zamrożony)
 | Trasa | Metoda | Auth | Wejście | Wyjście |
 |---|---|---|---|---|
-| `/stan` | GET | – | – | `{ok, usluga: "ekancelaria-lexarena-engine", wydanie, etap, licznik, profile[], sloty, miejsce: {ok, model}, agenci: {runda, ocena, skrypt}, lex: {proxy_przepisow}, podlaczenie_staging, w_przekazaniu}` |
+| `/stan` | GET | – | – | `{ok, usluga: "ekancelaria-lexarena-engine", release, etap, licznik, profile[], sloty, config: {ok, model}, agents: {runda, ocena, skrypt}, lex: {proxy_przepisow}, podlaczenie_staging, w_przekazaniu}` |
 | `/zrodla` | POST | `X-Lexarena-Engine-Secret` | `{sesja_id, kategoria, brief}` | `{ok, zrodla: {wersja: 1, zapytania[], przepisy[{id, oznaczenie, akt, numer, tresc}], orzeczenia[{id, sygnatura, sad, data, teza}], brak[]}}` |
 | `/runda` | POST | j.w. | `{sesja_id, kategoria, brief, zrodla, transkrypt[{rola, tresc}], odpowiedz, runda, rund_limit}` | `{ok, odpowiedz, czas_ms, model, konto}` |
 | `/ocena` | POST | j.w. | `{sesja_id, kategoria, brief, zrodla, transkrypt[], rund_limit}` | `{ok, odpowiedz, czas_ms, model, konto}`; `odpowiedz` to łańcuch JSON |
@@ -91,14 +91,14 @@ biegu z dopiskiem `UWAGA` (jeśli zostaje co najmniej `LEXARENA_ENGINE_MIN_POWTO
 sygnatur w `zrodla_naruszenia`; `/stan` pokazuje sumy `licznik.zrodla_powtorki` i `licznik.zrodla_naruszenia`.
 
 ## Czas i konta
-- Budżet kroku liczy się od wejścia do kroku i wynosi `limity.czas_s` miejsca (RuntimeMaxSec minus 30 s; dziś 54 s). Czekanie na pamięć
+- Budżet kroku liczy się od wejścia do kroku i wynosi `limity.czas_s` config (RuntimeMaxSec minus 30 s; dziś 54 s). Czekanie na pamięć
   (`LEXARENA_ENGINE_CZEKANIE_PAMIECI` = 20 s), próby na kolejnych kontach i powtórka biegu mieszczą się w tym samym budżecie. Proxy przerywa po 60 s, Worker po 58 s.
 - Bez stałych limitów równoległości: ograniczają tylko cooldowns kont (odmowa dostawcy) i pamięć serwera (`LEXARENA_ENGINE_PAMIEC_REZERWA_MB` = 4096).
 - Wspólne konta z LexAI Pro: `LEXARENA_ENGINE_PROFILE` wskazuje te same katalogi profili (tylko odczyt tokenu `oauth-token`; engine niczego w nich nie zapisuje),
   dziennik zużycia jest własny, a cooldowns innych instancji (`LEXARENA_ENGINE_ZUZYCIE_INNE`: drugi etap LexAreny i dzienniki LexAI Pro) wątek tła
   odświeża co 60 s (`LEXARENA_ENGINE_ODSWIEZANIE_COOLDOWN`); dziennik niezmieniony od ostatniego odczytu jest pomijany.
 - Pomiar obowiązkowy na staging przed produkcją: sesja 30 rund (p95 rundy ≤ 40 s, ocena i skrypt ≤ 50 s). Jeśli nie zaliczy: niższy próg kompakcji
-  (`LEXARENA_ENGINE_MAKS_PRZEBIEG_ZNAKI`) albo limit kroków raportu do 85 s (miejsce, Worker, proxy; granica Cloudflare ok. 100 s).
+  (`LEXARENA_ENGINE_MAKS_PRZEBIEG_ZNAKI`) albo limit kroków raportu do 85 s (config, Worker, proxy; granica Cloudflare ok. 100 s).
 
 ## Zmienne środowiska
 | Zmienna | Domyślnie | Znaczenie |

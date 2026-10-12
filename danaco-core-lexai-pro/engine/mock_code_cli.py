@@ -1,6 +1,6 @@
-"""Mock polecenia `danaco-code-cli` dla testów engine: wiersze poleceń miejsc e-kancelaria/<agent> składane przez prawdziwy
-`danaco-code-cli zloz` na danaco-server (migawki w `testy/polecenia-config`, ścieżki programu i katalogu miejsca jako {PROGRAM}
-i {KATALOG}). Migawki odświeża się po zmianie pliku miejsca: `danaco-code-cli polecenie e-kancelaria/<agent>` i podmiana ścieżek.
+"""Mock polecenia `danaco-code-cli` dla testów engine: wiersze poleceń config e-kancelaria/<agent> składane przez prawdziwy
+`danaco-code-cli zloz` na danaco-server (migawki w `testy/polecenia-config`, ścieżki programu i katalogu config jako {PROGRAM}
+i {KATALOG}). Migawki odświeża się po zmianie pliku config: `danaco-code-cli polecenie e-kancelaria/<agent>` i podmiana ścieżek.
 """
 
 import os
@@ -27,9 +27,9 @@ sys.exit(2)
 
 
 def zainstaluj(S, korzen: str) -> str:
-    """Zakłada w `korzen` magazyn próbny (program, katalogi miejsc, mock polecenia) i kieruje na niego `S.CODE_CLI`."""
+    """Zakłada w `korzen` magazyn próbny (program, katalogi config, mock polecenia) i kieruje na niego `S.CODE_CLI`."""
     magazyn = os.path.join(korzen, "code-cli")
-    program = os.path.join(magazyn, "bin", "claude-production")
+    program = os.path.join(magazyn, "bin", "claude-produkcja")
     os.makedirs(os.path.dirname(program), exist_ok=True)
     with open(program, "w", encoding="utf-8") as f:
         f.write("#!/bin/sh\nexit 0\n")

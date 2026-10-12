@@ -13,8 +13,8 @@ Użycie:
 
 Kod wyjścia 0 — żaden agent nie ma obcej treści i każdy ma własny prompt; 1 — przeciek; 2 — błąd próby.
 Bez poświadczeń: CLI dostaje napis `mock-nie-sekret`, a sieć tylko 127.0.0.1.
-Wiersz polecenia każdego agenta pochodzi z jego config Code CLI (`danaco-code-cli polecenie e-kancelaria/<agent>`), więc miejsca muszą być
-złożone, a próbę uruchamia konto z dostępem do katalogu miejsca (root albo `ekancelaria-engine`); inne polecenie ustawia `ENGINE_CODE_CLI`.
+Wiersz polecenia każdego agenta pochodzi z jego config Code CLI (`danaco-code-cli polecenie e-kancelaria/<agent>`), więc config muszą być
+złożone, a próbę uruchamia konto z dostępem do katalogu config (root albo `ekancelaria-engine`); inne polecenie ustawia `ENGINE_CODE_CLI`.
 """
 from __future__ import annotations
 
@@ -40,7 +40,7 @@ MOCK = (
 # Próby: dwa tryby agenta pan-paragraf (czat, wyszukiwanie; osobne prompty) i agent lexaipro (analiza).
 AGENTS = ("pan-paragraf-czat", "pan-paragraf-wyszukiwanie", "lexaipro")
 
-# Znaczniki treści spoza zestawu agenta (pierwsze wiersze plików warstwy serwera).
+# Znaczniki treści spoza agent_config agenta (pierwsze wiersze plików warstwy serwera).
 OBCE = {
     "zarządzany CLAUDE.md serwera": "Zasady serwera danaco-server",
     "CLAUDE.md /danaco-server/danaco-projects": "danaco-server - zasady dla sesji Claude",
@@ -94,7 +94,7 @@ def zaladuj_serwer(sciezka: str, baza: str):
     return modul, srodowisko
 
 
-def zestawy(S) -> dict:
+def agent_configs(S) -> dict:
     """Pliki promptów każdej próby według ładowanego serwera (agent pan-paragraf: prompt wybierany po trybie)."""
     wynik = {}
     for nazwa, z in S.AGENT_CONFIGS.items():
@@ -201,7 +201,7 @@ def main() -> int:
         return 2
     baza = a.wynik or tempfile.mkdtemp(prefix="proba-kontekstu-")
     S, _ = zaladuj_serwer(os.path.abspath(a.serwer), baza)
-    prompty = zestawy(S)
+    prompty = agent_configs(S)
     raporty = []
     for agent in a.agent or AGENTS:
         zapis = os.path.join(baza, "zadania", agent)

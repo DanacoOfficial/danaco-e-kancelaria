@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Tekst wyniku silnika → bezpieczny HTML: polska typografia, indeksy górne z zapisu LEX,
+"""Tekst wyniku engine → bezpieczny HTML: polska typografia, indeksy górne z zapisu LEX,
 rozbiór komparycji, petitum i podpisu. Bez zgadywania: brakujące dane zostają w nawiasach kwadratowych."""
 import hashlib
 import html

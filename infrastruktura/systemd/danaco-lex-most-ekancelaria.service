@@ -1,5 +1,5 @@
 [Unit]
-Description=Danaco LEX — most MCP (ekancelaria) nad API LEX v2 · Danaco Core CRS
+Description=Danaco LEX — proxy MCP (ekancelaria) nad API LEX v2 · Danaco Core CRS
 After=network.target danaco-lex-api.service
 Wants=danaco-lex-api.service
 

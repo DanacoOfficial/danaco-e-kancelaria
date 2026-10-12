@@ -4,7 +4,7 @@
 Każdy krok symulatora ma tu własny zestaw: prompt systemowy (zastępuje fabryczny prompt Claude Code przełącznikiem
 `--system-prompt-file`). Model, wysiłek, narzędzia, tryb uprawnień, ustawienia CLI (`--settings`), zmienne środowiska i limit czasu biegu
 pochodzą z jednego config Code CLI `e-kancelaria/lexarena` w `danaco-config` (`danaco-code-cli polecenie`), wspólnego dla trzech kroków.
-Bieg kroku ładuje wyłącznie swój zestaw; sandbox `bwrap` montuje tylko katalog tego zestawu i katalog miejsca (tylko do odczytu),
+Bieg kroku ładuje wyłącznie swój zestaw; sandbox `bwrap` montuje tylko katalog tego zestawu i katalog config (tylko do odczytu),
 zasłania zarządzaną konfigurację serwera (`/etc/claude-code`), a konfiguracja CLI biegu jest ulotna.
 
 ## Kto korzysta

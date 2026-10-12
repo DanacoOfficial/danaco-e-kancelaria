@@ -1,4 +1,4 @@
-"""Testy izolacji agentów: każdy agent ładuje wyłącznie własny zestaw (prompt) i własne config Code CLI, bez warstwy serwera.
+"""Testy izolacji agentów: każdy agent ładuje wyłącznie własny agent_config (prompt) i własne config Code CLI, bez warstwy serwera.
 
 Testy jednostkowe działają bez CLI. context check na mock API (context_check.py) biegnie tylko na
 serwerze z bwrap, Claude Code CLI i zarządzanym /etc/claude-code, po ustawieniu PROBA_KONTEKSTU=1.
@@ -61,8 +61,8 @@ def pary(lista: list, n: int) -> list:
     return [lista[i:i + n] for i in range(len(lista))]
 
 
-class ZestawyAgentow(unittest.TestCase):
-    def test_kazdy_agent_ma_kompletny_wlasny_zestaw(self):
+class AgentConfigs(unittest.TestCase):
+    def test_kazdy_agent_ma_kompletny_wlasny_agent_config(self):
         self.assertEqual(set(S.AGENT_CONFIGS), set(AGENTS))
         for nazwa, z in S.AGENT_CONFIGS.items():
             self.assertEqual(z.katalog, os.path.join(S.KATALOG_AGENTOW, nazwa))
@@ -78,16 +78,16 @@ class ZestawyAgentow(unittest.TestCase):
             self.assertNotIn(usuniety, S.AGENT_CONFIGS)
             self.assertFalse(os.path.exists(os.path.join(S.KATALOG_AGENTOW, usuniety)), usuniety)
 
-    def test_kazdy_agent_ma_wlasne_miejsce_z_izolacja_kontekstu(self):
+    def test_kazdy_agent_ma_wlasny_config_z_izolacja_kontekstu(self):
         for nazwa in S.AGENT_CONFIGS:
             m = S.config_agenta(nazwa)
-            miejsce = nazwa
-            self.assertEqual(m.miejsce, f"e-kancelaria/{miejsce}")
+            agent_config = nazwa
+            self.assertEqual(m.nazwa, f"e-kancelaria/{agent_config}")
             zmienne = m.zmienne_biegu()
             for klucz in ("CLAUDE_CODE_DISABLE_CLAUDE_MDS", "CLAUDE_CODE_DISABLE_AUTO_MEMORY", "CLAUDE_CODE_DISABLE_BUNDLED_SKILLS",
                           "CLAUDE_CODE_DISABLE_POLICY_SKILLS", "CLAUDE_AGENT_SDK_DISABLE_BUILTIN_AGENTS", "DISABLE_AUTOUPDATER"):
                 self.assertEqual(zmienne.get(klucz), "1", f"{nazwa}: {klucz}")
-            self.assertTrue(m.katalog.endswith(f"/miejsca/e-kancelaria/{miejsce}"), m.katalog)
+            self.assertTrue(m.katalog.endswith(f"/miejsca/e-kancelaria/{agent_config}"), m.katalog)
 
     def test_prompty_agentow_sa_rozne_i_nie_zawieraja_cudzych(self):
         pliki = {"lexaipro": [S.AGENT_CONFIGS["lexaipro"].prompt] + [p for p in (S.AGENT_CONFIGS["lexaipro"].dopisek,
@@ -120,7 +120,7 @@ class ZestawyAgentow(unittest.TestCase):
         self.assertIn("--strict-mcp-config", a)
         self.assertNotIn("-p", a)
 
-    def test_miejsce_bez_konfiguracji_zlozonej_zatrzymuje_bieg_bez_zajmowania_konta(self):
+    def test_config_bez_konfiguracji_zlozonej_zatrzymuje_bieg_bez_zajmowania_konta(self):
         with mock.patch.object(S, "CODE_CLI", "/nie/ma/takiego/polecenia"):
             with mock.patch("builtins.print"):
                 wynik = S.uruchom_asystenta({"tryb": "czat", "pytanie": "termin?"})
@@ -147,7 +147,7 @@ class SandboxAgenta(unittest.TestCase):
         if os.path.isdir("/etc/claude-code") and not os.path.islink("/etc/claude-code"):
             self.assertIn(["--tmpfs", "/etc/claude-code"], pary(p, 2))
 
-    def test_asystent_widzi_tylko_swoj_zestaw(self):
+    def test_asystent_widzi_tylko_swoj_agent_config(self):
         for nazwa in ("pan-paragraf",):
             p = self.owin(nazwa)
             zamontowane = [p[i + 1] for i, a in enumerate(p) if a in ("--ro-bind", "--bind")]
@@ -155,11 +155,11 @@ class SandboxAgenta(unittest.TestCase):
             self.assertIn(S.config_agenta(nazwa).katalog, zamontowane, nazwa)
             for inny in set(AGENTS) - {nazwa}:
                 self.assertNotIn(S.AGENT_CONFIGS[inny].katalog, zamontowane, f"{nazwa} widzi {inny}")
-                self.assertNotIn(S.config_agenta(inny).katalog, zamontowane, f"{nazwa} widzi miejsce {inny}")
+                self.assertNotIn(S.config_agenta(inny).katalog, zamontowane, f"{nazwa} widzi config {inny}")
             for obcy in (S.KATALOG, S.KATALOG_AGENTOW, PLUGIN, MCP, PROFIL):
                 self.assertNotIn(obcy, zamontowane, f"{nazwa}: {obcy}")
 
-    def test_analiza_widzi_swoj_zestaw_plugin_i_mcp(self):
+    def test_analiza_widzi_swoj_agent_config_plugin_i_mcp(self):
         katalog = S.katalog_sprawy("izolacja")
         os.makedirs(katalog, exist_ok=True)
         p = self.owin("lexaipro", katalog)
@@ -180,24 +180,24 @@ class SandboxAgenta(unittest.TestCase):
 
 class PolecenieAgenta(unittest.TestCase):
     def przechwyc(self, dane: dict) -> tuple:
-        zestawy = []
+        agent_configs = []
 
-        def sandbox(polecenie, zestaw, miejsce, katalog="", odczyt=()):
-            zestawy.append(zestaw.nazwa)
+        def sandbox(polecenie, agent_config, config, katalog="", odczyt=()):
+            agent_configs.append(agent_config.nazwa)
             return polecenie
 
         wynik = types_proces(json.dumps({"result": "Odpowiedź asystenta z polskimi znakami: zażółć."}))
         with mock.patch.object(S, "polecenie_w_sandbox", side_effect=sandbox), \
                 mock.patch.object(S.subprocess, "run", return_value=wynik) as uruchom:
             S.uruchom_asystenta(dane)
-        return uruchom.call_args[0][0], zestawy
+        return uruchom.call_args[0][0], agent_configs
 
-    def test_czat_i_wyszukiwanie_laduja_zestaw_pan_paragraf_z_promptem_trybu(self):
+    def test_czat_i_wyszukiwanie_laduja_agent_config_pan_paragraf_z_promptem_trybu(self):
         for tryb in TRYBY_PAN_PARAGRAF:
             nazwa = "pan-paragraf"
-            polecenie, zestawy = self.przechwyc({"tryb": tryb, "pytanie": "termin?"})
+            polecenie, agent_configs = self.przechwyc({"tryb": tryb, "pytanie": "termin?"})
             z = S.AGENT_CONFIGS[nazwa]
-            self.assertEqual(zestawy, [nazwa])
+            self.assertEqual(agent_configs, [nazwa])
             m = S.config_agenta(nazwa)
             self.assertEqual(polecenie[0], m.program)
             self.assertEqual(polecenie[polecenie.index("--system-prompt-file") + 1], z.prompty[tryb])

@@ -42,7 +42,7 @@ ENV_ANALIZ_CLI = "/etc/danaco/secrets/e-kancelaria-app/ekancelaria-engine.env"
 ENV_SCIEZKI_ENGINE = "/danaco-server/danaco-projects/e-kancelaria-app/environments/production/config/sciezki-engine.env"  # ścieżki danych (bez sekretów); wartości z tego pliku wygrywają
 # Wiersz polecenia kontroli kont (program, model, ustawienia, zmienne) pochodzi z config Code CLI w danaco-config.
 CODE_CLI = "/usr/local/sbin/danaco-code-cli"
-MIEJSCE_KONTROLI_KONT = "e-kancelaria/kontrola-kont"
+CONFIG_KONTROLI_KONT = "e-kancelaria/kontrola-kont"
 PYTANIE_KONTROLNE = "Odpowiedz jednym słowem: ok"
 ZAPAS_JEDNOSTKI_S = 30
 # Cykliczna kontrola Search Console (ekancelaria-gsc-kontrola.timer: 08:20 UTC + do 10 min) zapisuje kontrola-RRRR-MM-DD.json;
@@ -69,8 +69,8 @@ PROG_PAID_MIN = 15
 OKNO_BLEDOW_S = 24 * 3600
 PROG_SWAP_PROC = 90
 PROG_RESTART_DNI = 3
-# Bieg --proba niczego nie zapisuje: ani znaczników ciszy, ani stanu restartów, ani kontroli kont CLI.
-PROBA = False
+# Bieg --test-run niczego nie zapisuje: ani znaczników ciszy, ani stanu restartów, ani kontroli kont CLI.
+TEST_RUN = False
 
 ADRESY = {
     "strona główna": "https://e-kancelaria.app/",
@@ -160,7 +160,7 @@ def kontrola_uslug(sprawy):
             continue
         if u in poprzednio and teraz[u] > poprzednio[u]:
             wzrosty.append(f"{u} +{teraz[u] - poprzednio[u]}")
-    if not PROBA:
+    if not TEST_RUN:
         json.dump(teraz, open(plik, "w"))
     if wzrosty:
         sprawy.append(("restarty", "Samoczynne restarty od ostatniej kontroli: " + ", ".join(wzrosty) + "."))
@@ -227,7 +227,7 @@ def kontrola_generatora(sprawy):
         if bledy - baza >= PROG_BLEDOW_GENERATORA:
             sprawy.append(("generator-pdf-bledy", f"Generator PDF zgłosił {bledy - baza} błąd(ów) składu od ostatniej kontroli "
                                                   "(dziennik: /danaco-server/danaco-services/logs/e-kancelaria-app/production/generator-pdf/)."))
-    if not PROBA:
+    if not TEST_RUN:
         with open(plik, "w", encoding="utf-8") as f:
             json.dump({"bledy": bledy, "czas_pracy_s": czas_pracy}, f)
 
@@ -305,8 +305,8 @@ def opis_bledu_konta(stdout, stderr):
 
 
 def polecenie_kontroli_kont():
-    """Program, argumenty (bez wiodącego -p), zmienne i limit czasu miejsca kontroli kont z `danaco-code-cli polecenie`."""
-    wynik = subprocess.run([CODE_CLI, "polecenie", MIEJSCE_KONTROLI_KONT], capture_output=True, text=True, timeout=30)
+    """Program, argumenty (bez wiodącego -p), zmienne i limit czasu config kontroli kont z `danaco-code-cli polecenie`."""
+    wynik = subprocess.run([CODE_CLI, "polecenie", CONFIG_KONTROLI_KONT], capture_output=True, text=True, timeout=30)
     if wynik.returncode != 0:
         wiersze = [w.strip() for w in wynik.stderr.splitlines() if w.strip()]
         raise RuntimeError((wiersze[-1] if wiersze else f"kod {wynik.returncode}")[:200])
@@ -318,7 +318,7 @@ def polecenie_kontroli_kont():
     limit = next((int(w.split("=", 1)[1]) - ZAPAS_JEDNOSTKI_S for w in dane["jednostka"]
                   if w.startswith("RuntimeMaxSec=") and w.split("=", 1)[1].isdigit()), None)
     if not os.path.isabs(dane["program"]) or not limit:
-        raise RuntimeError("polecenie miejsca bez bezwzględnej ścieżki programu albo bez limitu czasu")
+        raise RuntimeError("polecenie config bez bezwzględnej ścieżki programu albo bez limitu czasu")
     return dane["program"], argumenty, zmienne, limit
 
 
@@ -337,7 +337,7 @@ def kontrola_kont_cli(sprawy):
         program, argumenty, zmienne, limit_s = polecenie_kontroli_kont()
     except (RuntimeError, OSError, ValueError, KeyError, subprocess.SubprocessError) as blad:
         zle = None
-        tresc = f"Kontrola kont Claude Code nie ruszyła: konfiguracja Code CLI miejsca {MIEJSCE_KONTROLI_KONT} jest niedostępna ({blad})."
+        tresc = f"Kontrola kont Claude Code nie ruszyła: konfiguracja Code CLI {CONFIG_KONTROLI_KONT} jest niedostępna ({blad})."
     if zle is not None:
         for profil in profile_kont_cli():
             token = os.path.join(profil, "oauth-token")
@@ -552,7 +552,7 @@ WAZNOSC_POMIARU = {"bieg": 3 * ODSTEP_BIEGU_S}
 ZALEZNE_OD_ENGINE = {"plugin", "kolejka", "bledy-biegow", "konta", "bieg"}
 # Kontrole liczone ze stanu LexAreny: przy leżącej LexArenie zgłasza ją jej własny wiersz ("lexarena"), a nie utrata obserwacji.
 # Sama "lexarena" NIE jest zależna od engine analiz: LexArena to osobna usługa i jej awaria ma być widoczna zawsze.
-ZALEZNE_OD_LEXARENY = {"konta-lexarena", "miejsce-lexarena"}
+ZALEZNE_OD_LEXARENY = {"konta-lexarena", "config-lexarena"}
 # Same nieudane biegi: w ostatniej godzinie co najmniej tyle biegów engine i żaden udany.
 PROG_BIEGOW_BEZ_SUKCESU = 3
 ODSTEP_POWTORKI_S = 3
@@ -637,12 +637,12 @@ def kontrola_kont_lexareny(stan_lexareny):
     return None
 
 
-def kontrola_miejsca_lexareny(stan_lexareny):
-    """Miejsce Code CLI LexAreny (program, model, sandbox) musi być sprawne; kontrola bez próbnego biegu modelu."""
-    miejsce = stan_lexareny.get("miejsce")
-    if isinstance(miejsce, dict) and miejsce.get("ok") is False:
-        return ("Engine LexArena zgłasza niesprawne config Code CLI (miejsce.ok = false) — areny nie mogą uruchomić modelu.",
-                "Sprawdź GET 127.0.0.1:8798/stan (pole miejsce) i journalctl -u ekancelaria-lexarena-engine -n 100.")
+def kontrola_config_lexareny(stan_lexareny):
+    """Config Code CLI LexAreny (program, model, sandbox) musi być sprawne; kontrola bez próbnego biegu modelu."""
+    config = stan_lexareny.get("config")
+    if isinstance(config, dict) and config.get("ok") is False:
+        return ("Engine LexArena zgłasza niesprawne config Code CLI (config.ok = false) — areny nie mogą uruchomić modelu.",
+                "Sprawdź GET 127.0.0.1:8798/stan (pole config) i journalctl -u ekancelaria-lexarena-engine -n 100.")
     return None
 
 
@@ -659,13 +659,13 @@ def kontrola_biegu_szybka(stan_engine, pamiec, teraz):
     udane = _okna(stan_engine, "7d").get("ok", 0)
     if udane > pamiec.get("udane_biegi", udane):
         pamiec.update(ostatni_bieg=teraz, bieg_blad="")
-        if not PROBA:
+        if not TEST_RUN:
             zapisz_znacznik_biegu("")
     pamiec["udane_biegi"] = udane
     odstep = ODSTEP_BIEGU_S
     if pamiec.get("bieg_blad"):
         odstep = 0 if pamiec.get("bieg_bledy", 0) < PROG_POTWIERDZEN else ODSTEP_BIEGU_PO_BLEDZIE_S
-    if PROBA or teraz - pamiec.get("ostatni_bieg", 0) < odstep:
+    if TEST_RUN or teraz - pamiec.get("ostatni_bieg", 0) < odstep:
         return None
     tresc = bieg_engine()
     pamiec.update(ostatni_bieg=teraz, bieg_blad=tresc, bieg_bledy=pamiec.get("bieg_bledy", 0) + 1 if tresc else 0)
@@ -717,7 +717,7 @@ def kontrole_szybkie(pamiec, teraz):
             wyniki["bieg"] = ("Próbny bieg /asystent", bieg or None)
     if stan_lexareny is not None:
         for klucz, nazwa, kontrola in (("konta-lexarena", "Konta Claude Code engine LexArena", kontrola_kont_lexareny),
-                                       ("miejsce-lexarena", "Miejsce Code CLI engine LexArena", kontrola_miejsca_lexareny)):
+                                       ("config-lexarena", "Config Code CLI engine LexArena", kontrola_config_lexareny)):
             wyniki[klucz] = (nazwa, kontrola(stan_lexareny))
     try:
         wyniki["sprawy"] = ("Sprawy klientów", kontrola_spraw_szybka())
@@ -787,8 +787,8 @@ def main_szybka():
     for k in kontrole:
         if k["stan"] == "blad":
             print(f"BŁĄD {k['klucz']}: {k['tekst']}")
-    if PROBA:
-        print(f"proba szybka: kontroli={len(kontrole)}, błędów={sum(k['stan'] == 'blad' for k in kontrole)} (bez zapisu)")
+    if TEST_RUN:
+        print(f"test-run szybka: kontroli={len(kontrole)}, błędów={sum(k['stan'] == 'blad' for k in kontrole)} (bez zapisu)")
         return 0
     zapisz_wynik_diagnostyki(kontrole, teraz)
     with open(plik + ".nowy", "w", encoding="utf-8") as f:
@@ -813,11 +813,11 @@ def wyslij(tresci):
 
 
 def main(argv=None):
-    # --proba: wszystkie kontrole bez wysyłki poczty i bez znaczników ciszy (sprawdzenie po zmianie).
-    # --szybka: tryb szybki dla danaco-diagnostic (razem z --proba: bez zapisu wyniku i stanu).
-    global PROBA
+    # --test-run: wszystkie kontrole bez wysyłki poczty i bez znaczników ciszy (sprawdzenie po zmianie).
+    # --szybka: tryb szybki dla danaco-diagnostic (razem z --test-run: bez zapisu wyniku i stanu).
+    global TEST_RUN
     argumenty = argv if argv is not None else __import__("sys").argv[1:]
-    proba = PROBA = "--proba" in argumenty
+    test_run = TEST_RUN = "--test-run" in argumenty
     os.makedirs(STAN, exist_ok=True)
     if "--szybka" in argumenty:
         return main_szybka()
@@ -825,7 +825,7 @@ def main(argv=None):
     kontrole = [kontrola_http, kontrola_wyszukiwarki, kontrola_uslug, kontrola_plugin, kontrola_generatora,
                 kontrola_limitow_kont, kontrola_dziennika, kontrola_gsc, kontrola_kont_cli, kontrola_biegu_engine, kontrola_zasobow, kontrola_systemu,
                 kontrola_spraw, kontrola_dziennika_workera, kontrola_poczty]
-    if proba:
+    if test_run:
         kontrole.remove(kontrola_kont_cli)
         kontrole.remove(kontrola_biegu_engine)
     for kontrola in kontrole:
@@ -835,8 +835,8 @@ def main(argv=None):
             sprawy.append((f"kontrola-{kontrola.__name__}", f"Kontrola {kontrola.__name__} nie wykonała się: {blad}"))
     for _, tresc in sprawy:
         print(tresc)
-    if proba:
-        print(f"proba: uwag={len(sprawy)} (bez poczty)")
+    if test_run:
+        print(f"test-run: uwag={len(sprawy)} (bez poczty)")
         return 0
     with open(os.path.join(STAN, "ostatni-bieg"), "w") as f:
         f.write(datetime.datetime.now(datetime.UTC).strftime("%Y-%m-%dT%H:%M:%SZ") + f" uwag={len(sprawy)}\n")

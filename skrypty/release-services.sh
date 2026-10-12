@@ -2,11 +2,11 @@
 # Wydania proxy z zatwierdzonego commita do releases-uslugi/<usługa>/ (KOD-WYDANIA-4).
 # Engine analiz i plugin (Danaco Core LexAI Pro) mają własny cykl: skrypty/release-danaco-core-lexai-pro.sh.
 #
-#   release-services.sh proxy                 podgląd
-#   release-services.sh proxy --proba         eksport commita i testy (unittest), nic nie zmienia
-#   release-services.sh proxy --wykonaj       testy, wydanie <data>-<sha>, przełączenie current, restart przy w_toku 0
-#   release-services.sh proxy --przelacz KAT  przełączenie na gotowe wydanie (także wycofanie), restart przy w_toku 0
-#   release-services.sh proxy --lista
+#   release-services.sh engine-proxy                 podgląd
+#   release-services.sh engine-proxy --test-run         eksport commita i testy (unittest), nic nie zmienia
+#   release-services.sh engine-proxy --wykonaj       testy, wydanie <data>-<sha>, przełączenie current, restart przy w_toku 0
+#   release-services.sh engine-proxy --przelacz KAT  przełączenie na gotowe wydanie (także wycofanie), restart przy w_toku 0
+#   release-services.sh engine-proxy --lista
 #
 # Restart engine albo proxy przerywa analizy klientów, więc odbywa się wyłącznie przy w_toku 0 i w_kolejce 0
 # (GET 127.0.0.1:8792/stan); WYMUS=1 pomija tę kontrolę. Usługa czyta wydanie dopiero po instalacji nakładki
@@ -20,7 +20,7 @@ PY=/usr/bin/python3
 STAN=http://127.0.0.1:8792/stan
 
 case "$USLUGA" in
-  proxy)   REPO=${REPO:-$KORZEN/repositories/aplikacja}; SCIEZKI="infrastruktura/engine-proxy"; TESTY=infrastruktura/engine-proxy
+  engine-proxy)   REPO=${REPO:-$KORZEN/repositories/aplikacja}; SCIEZKI="infrastruktura/engine-proxy"; TESTY=infrastruktura/engine-proxy
           JEDNOSTKA=ekancelaria-engine-proxy; PLIK=infrastruktura/engine-proxy/engine_proxy.py ;;
   *) sed -n '2,13p' "$0"; exit 2 ;;
 esac
@@ -69,7 +69,7 @@ case "$TRYB" in
   --lista) ls -1 "$REL" 2>/dev/null || true; echo "current -> $(readlink "$REL/current" 2>/dev/null || echo brak)"
            nakladka_zainstalowana && echo "$JEDNOSTKA: z wydania" || echo "$JEDNOSTKA: z repozytorium"; exit 0 ;;
   --przelacz) [ -n "${3:-}" ] || blad "podaj katalog wydania z $REL"; przelacz "$3"; exit 0 ;;
-  ""|--proba|--wykonaj) ;;
+  ""|--test-run|--wykonaj) ;;
   *) sed -n '2,13p' "$0"; exit 2 ;;
 esac
 
@@ -90,9 +90,9 @@ echo "== Testy ($PY)"
 (cd "$T" && "$PY" -W ignore::ResourceWarning -m unittest discover -s "$TESTY" -p 'test_*.py') \
   || blad "testy niezaliczone — wydanie przerwane ($T)" 4
 find "$T" -name __pycache__ -prune -exec rm -rf {} +
-if [ "$TRYB" = --proba ]; then
+if [ "$TRYB" = --test-run ]; then
   rm -rf "$T"
-  echo "Proba zaliczona; wydanie: $0 $USLUGA --wykonaj"
+  echo "Test run zaliczony; wydanie: $0 $USLUGA --wykonaj"
   exit 0
 fi
 printf 'commit=%s\nopis=%s\ndata=%s\nbramki=zaliczone\n' "$SHA" \

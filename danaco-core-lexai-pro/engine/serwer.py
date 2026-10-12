@@ -79,7 +79,7 @@ _limity: dict[str, float] = {}
 _powody: dict[str, str] = {}
 
 # Komunikaty limitu w CLI. "weekly limit" doszedl 03.09.2026 — poprzedni
-# zestaw wzorcow go nie lapal i bieg konczyl sie jako zwykly blad_cli,
+# agent_config wzorcow go nie lapal i bieg konczyl sie jako zwykly blad_cli,
 # przez co Worker nie schodzil na sciezke zapasowa.
 WZORCE_LIMITU = ("session limit", "usage limit", "weekly limit",
                  "rate limit", "\"api_error_status\":429")
@@ -287,7 +287,7 @@ NARZEDZIA_LEX = [
 # Zmiana 07.10.2026 (BEZ-1): Bash, Write i Edit zostaja tylko w postaci regul
 # zawezonych do skryptow plugin i katalogu sprawy (reguly_uprawnien), a bieg
 # idzie w sandbox bwrap (polecenie_w_sandbox). Task i NotebookEdit wypadaja.
-# Zestaw narzędzi wbudowanych wybiera miejsce e-kancelaria/lexaipro (danaco-config).
+# Zestaw narzędzi wbudowanych wybiera config e-kancelaria/lexaipro (danaco-config).
 NARZEDZIA_ZAKAZANE = ["WebSearch", "WebFetch", "Task", "Agent", "NotebookEdit"]
 
 # Plugin engine LexAI Pro przypisana do e-kancelaria.app. Ladowana
@@ -302,14 +302,14 @@ if not os.path.isdir(PLUGIN):
     # Po przeprowadzce 15.09.2026 stara ścieżka nie istniała i analizy szły bez plugin.
     print(f"UWAGA: brak plugin Danaco Core CRS pod {PLUGIN} — analizy odrzucane", flush=True)
 
-# Zestawy agentów (izolacja agentów, 08.10.2026): każdy agent ma katalog agents/<nazwa> z własnym promptem
-# systemowym; bieg ładuje wyłącznie swój zestaw, a sandbox montuje tylko jego katalog. Ustawienia CLI,
+# Agent configs (izolacja agentów, 08.10.2026): każdy agent ma katalog agents/<nazwa> z własnym promptem
+# systemowym; bieg ładuje wyłącznie swój agent_config, a sandbox montuje tylko jego katalog. Ustawienia CLI,
 # model i narzędzia agenta pochodzą z jego config Code CLI (config_agenta).
 KATALOG_AGENTOW = os.path.realpath(os.environ.get("ENGINE_AGENTS", os.path.join(os.path.dirname(KATALOG), "agents")))
 
 
-def _zestaw(nazwa: str) -> types.SimpleNamespace:
-    """Zestaw agenta: katalog z promptem systemowym. `lexaipro` ma `prompt-systemowy.md` i dopiski; `pan-paragraf` ma
+def _agent_config(nazwa: str) -> types.SimpleNamespace:
+    """Agent config: katalog z promptem systemowym. `lexaipro` ma `prompt-systemowy.md` i dopiski; `pan-paragraf` ma
     dwa prompty wybierane po trybie przewodu (`prompt-czat.md`, `prompt-wyszukiwanie.md`), a `prompt` to prompt trybu `czat`."""
     katalog = os.path.join(KATALOG_AGENTOW, nazwa)
     dopisek = os.path.join(katalog, "dopisek.md")
@@ -321,62 +321,62 @@ def _zestaw(nazwa: str) -> types.SimpleNamespace:
         dopisek_pismo=os.path.join(katalog, "dopisek-pismo.md") if os.path.isfile(dopisek) else "")
 
 
-# Agent analizy (miejsce e-kancelaria/lexaipro) i agent awatara Pan Paragraf (miejsce e-kancelaria/pan-paragraf: czat
+# Agent analizy (config e-kancelaria/lexaipro) i agent awatara Pan Paragraf (config e-kancelaria/pan-paragraf: czat
 # i wyszukiwanie, jedna konfiguracja modelu). Tryby na przewodzie /asystent: `czat` i `wyszukiwanie`.
 AGENT_ANALIZY = "lexaipro"
 AGENT_ASYSTENTA = "pan-paragraf"
 TRYBY_ASYSTENTA = ("czat", "wyszukiwanie")
 
-AGENT_CONFIGS = {n: _zestaw(n) for n in (AGENT_ASYSTENTA, AGENT_ANALIZY)}
+AGENT_CONFIGS = {n: _agent_config(n) for n in (AGENT_ASYSTENTA, AGENT_ANALIZY)}
 
 
 def config_agenta(nazwa: str) -> code_cli_config.PolecenieConfig:
-    """Polecenie miejsca e-kancelaria/<agent>, pobierane przy każdym biegu: zmiana miejsca działa od następnego biegu."""
+    """Polecenie config e-kancelaria/<agent>, pobierane przy każdym biegu: zmiana config działa od następnego biegu."""
     return code_cli_config.wczytaj(CODE_CLI, f"e-kancelaria/{nazwa}")
 
 
-def argumenty_agenta(zestaw: types.SimpleNamespace, miejsce: code_cli_config.PolecenieConfig, zastap: dict | None = None,
+def argumenty_agenta(agent_config: types.SimpleNamespace, config: code_cli_config.PolecenieConfig, zastap: dict | None = None,
                      tryb: str = "") -> list:
-    """Argumenty miejsca bez wiodącego -p oraz prompt systemowy agenta (tresc.zrodlo: aplikacja); prompt zestawu
+    """Argumenty config bez wiodącego -p oraz prompt systemowy agenta (tresc.zrodlo: aplikacja); prompt agent_config
     z wieloma promptami (pan-paragraf) wybierany po trybie."""
-    prompt = zestaw.prompty.get(tryb) or zestaw.prompt
-    return [*miejsce.argumenty_biegu(zastap), "--system-prompt-file", prompt]
+    prompt = agent_config.prompty.get(tryb) or agent_config.prompt
+    return [*config.argumenty_biegu(zastap), "--system-prompt-file", prompt]
 
 
 def model_analizy() -> str:
-    """Model miejsca analizy do opisu wyniku, który nie powstał z biegu CLI (rozbudowa gotowej analizy); pusty, gdy miejsce niedostępne."""
+    """Model config analizy do opisu wyniku, który nie powstał z biegu CLI (rozbudowa gotowej analizy); pusty, gdy config niedostępne."""
     try:
         return config_agenta(AGENT_ANALIZY).model or ""
     except code_cli_config.BladConfig:
         return ""
 
 
-STAN_MIEJSC_WAZNOSC_S = 30
-_stan_miejsc: dict = {"czas": 0.0, "wynik": {}}
+STAN_CONFIG_WAZNOSC_S = 30
+_stan_config: dict = {"czas": 0.0, "wynik": {}}
 
 
-def stan_miejsc() -> dict:
-    """Dostępność konfiguracji Code CLI każdego agenta (odpowiedź /stan); sprawdzana co najwyżej raz na STAN_MIEJSC_WAZNOSC_S."""
+def stan_config() -> dict:
+    """Dostępność konfiguracji Code CLI każdego agenta (odpowiedź /stan); sprawdzana co najwyżej raz na STAN_CONFIG_WAZNOSC_S."""
     teraz = time.monotonic()
-    if teraz - _stan_miejsc["czas"] >= STAN_MIEJSC_WAZNOSC_S or not _stan_miejsc["wynik"]:
+    if teraz - _stan_config["czas"] >= STAN_CONFIG_WAZNOSC_S or not _stan_config["wynik"]:
         wynik = {}
         for nazwa in AGENT_CONFIGS:
             try:
                 wynik[nazwa] = {"ok": True, "model": config_agenta(nazwa).model}
             except code_cli_config.BladConfig as blad:
                 wynik[nazwa] = {"ok": False, "blad": str(blad)[:200]}
-        _stan_miejsc.update(czas=teraz, wynik=wynik)
-    return _stan_miejsc["wynik"]
+        _stan_config.update(czas=teraz, wynik=wynik)
+    return _stan_config["wynik"]
 
 
 def blad_config(blad: code_cli_config.BladConfig, **dodatki) -> dict:
-    """Wynik biegu, który nie wystartował, bo konfiguracja miejsca jest niedostępna; konto nie jest zajmowane ani liczone."""
-    print("ekancelaria-engine miejsce niedostepne opis=%s" % str(blad)[:200], flush=True)
+    """Wynik biegu, który nie wystartował, bo konfiguracja config jest niedostępna; konto nie jest zajmowane ani liczone."""
+    print("ekancelaria-engine config niedostepne opis=%s" % str(blad)[:200], flush=True)
     return {"ok": False, "kod": "brak_konfiguracji_cli", "opis": str(blad)[:200], **dodatki}
 
 
 # Asystent czatu i asystent wyszukiwania na witrynie: krotka odpowiedz,
-# bez narzedzi (agent pan-paragraf, miejsce e-kancelaria/pan-paragraf). Dlugosc odpowiedzi wynika wylacznie
+# bez narzedzi (agent pan-paragraf, config e-kancelaria/pan-paragraf). Dlugosc odpowiedzi wynika wylacznie
 # z promptu agenta: serwer niczego nie skraca (decyzja 12.10.2026, rejestr § 14 pkt 1), usuwa tylko markdown.
 ASYSTENT_MAX_PYTANIE = int(os.environ.get("ENGINE_ASYSTENT_MAX_PYTANIE", "1500"))
 ASYSTENT_HISTORIA = int(os.environ.get("ENGINE_ASYSTENT_HISTORIA", "6"))
@@ -966,9 +966,9 @@ def opis_akt(akta: list) -> list[str]:
 
 
 def wczytaj_prompt(z_pismem: bool) -> str:
-    """Dopisek systemowy agenta analizy (z zestawu agents/analiza)."""
-    zestaw = AGENT_CONFIGS[AGENT_ANALIZY]
-    with open(zestaw.dopisek_pismo if z_pismem else zestaw.dopisek, encoding="utf-8") as f:
+    """Dopisek systemowy agenta analizy (z agent_config agents/analiza)."""
+    agent_config = AGENT_CONFIGS[AGENT_ANALIZY]
+    with open(agent_config.dopisek_pismo if z_pismem else agent_config.dopisek, encoding="utf-8") as f:
         return f.read()
 
 
@@ -1132,7 +1132,7 @@ ODCZYT_W_SANDBOX = ("/run/systemd/resolve",)
 
 
 def katalogi_cli(polecenie: str) -> list[str]:
-    """Katalogi całego łańcucha dowiązań programu CLI (np. …/code-cli/bin/claude-production → …/wersje/2.1.296/claude).
+    """Katalogi całego łańcucha dowiązań programu CLI (np. …/code-cli/bin/claude-produkcja → …/wersje/2.1.296/claude).
     Ukryte katalogi sandbox zasłaniały cel dowiązania po zmianie układu serwera 07.10.2026 (bwrap: execvp claude)."""
     sciezka = shutil.which(polecenie, path=os.environ.get("PATH", "/usr/local/bin:/usr/bin:/bin"))
     katalogi: list[str] = []
@@ -1151,12 +1151,12 @@ def katalogi_cli(polecenie: str) -> list[str]:
 # ENGINE_SMTP_HASLO) nie trafia do modelu ani do skryptow plugin.
 ZMIENNE_CLI = ("PATH", "LANG", "LC_ALL", "LC_CTYPE", "TZ", "PYTHONUNBUFFERED")
 PREFIKSY_ZMIENNYCH_CLI = ("DANACO_LEX_",)
-def srodowisko_cli(profil: str, katalog_domowy: str, zmienne_miejsca: dict) -> dict:
+def srodowisko_cli(profil: str, katalog_domowy: str, zmienne_config: dict) -> dict:
     """Srodowisko procesu CLI z bialej listy, zmiennych config Code CLI (izolacja kontekstu fabrycznego: CLAUDE.md, pamięć,
     skille i agenci wbudowani) plus token jednego profilu."""
     srodowisko = {k: v for k, v in os.environ.items()
                   if k in ZMIENNE_CLI or k.startswith(PREFIKSY_ZMIENNYCH_CLI)}
-    srodowisko.update(zmienne_miejsca)
+    srodowisko.update(zmienne_config)
     srodowisko.setdefault("PATH", "/usr/local/bin:/usr/bin:/bin")
     srodowisko["CLAUDE_CONFIG_DIR"] = profil
     srodowisko["HOME"] = katalog_domowy
@@ -1190,10 +1190,10 @@ def reguly_uprawnien(katalog: str) -> tuple[list, list]:
     return dozwolone, zakazane
 
 
-def polecenie_w_sandbox(polecenie: list, zestaw: types.SimpleNamespace, miejsce: code_cli_config.PolecenieConfig,
+def polecenie_w_sandbox(polecenie: list, agent_config: types.SimpleNamespace, config: code_cli_config.PolecenieConfig,
                             katalog: str = "", odczyt: tuple = ()) -> list:
-    """Polecenie CLI owiniete w bwrap. zestaw = agent, którego katalog (prompt) jest jedynym widocznym zestawem;
-    miejsce = jego konfiguracja Code CLI (ustawienia widoczne tylko do odczytu, program z łańcuchem dowiązań);
+    """Polecenie CLI owiniete w bwrap. agent_config = agent, którego katalog (prompt) jest jedynym widocznym agent_config;
+    config = jego konfiguracja Code CLI (ustawienia widoczne tylko do odczytu, program z łańcuchem dowiązań);
     katalog = jedyny zapisywalny katalog roboczy (sprawa CRS, wtedy także plugin, interpreter i MCP);
     pusty = ulotny /tmp (asystent). odczyt = katalogi tylko do odczytu (akta klienta).
     Profil konta nie jest montowany: token idzie zmienną, konfiguracja CLI jest ulotna."""
@@ -1207,9 +1207,9 @@ def polecenie_w_sandbox(polecenie: list, zestaw: types.SimpleNamespace, miejsce:
         # Dowiązanie (np. /danaco-server/danaco-cache -> /danaco-server/...) nie przyjmie tmpfs; jego cel jest ukryty osobno.
         if os.path.isdir(sciezka) and not os.path.islink(sciezka):
             w += ["--tmpfs", sciezka]
-    for sciezka in ODCZYT_W_SANDBOX + tuple(katalogi_cli(miejsce.program)):
+    for sciezka in ODCZYT_W_SANDBOX + tuple(katalogi_cli(config.program)):
         w += ["--ro-bind-try", sciezka, sciezka]
-    zasoby = (zestaw.katalog, miejsce.katalog) + ((PLUGIN, os.path.dirname(os.path.dirname(PY_PLUGIN)), MCP_KONFIGURACJA)
+    zasoby = (agent_config.katalog, config.katalog) + ((PLUGIN, os.path.dirname(os.path.dirname(PY_PLUGIN)), MCP_KONFIGURACJA)
                                                   if katalog else ())
     for sciezka in zasoby + tuple(odczyt):
         if sciezka and os.path.exists(sciezka):
@@ -1485,7 +1485,7 @@ def _bieg_cli(dane: dict, wymuszony_profil: str, tryb: str, limit_s: float,
         return blad_config(blad)
     model = konfiguracja.model
 
-    # Wysiłek z miejsca; analiza na najwyższej głębokości (Lex Boost+) podnosi go do ENGINE_WYSILEK_MAKS.
+    # Wysiłek z config; analiza na najwyższej głębokości (Lex Boost+) podnosi go do ENGINE_WYSILEK_MAKS.
     polecenie = [
         konfiguracja.program, "-p", tekst or zbuduj_polecenie(dane, tryb, z),
         *argumenty_agenta(AGENT_CONFIGS[AGENT_ANALIZY], konfiguracja, {"--effort": WYSILEK_MAKS} if z.glebokosc_max else None),
@@ -1496,7 +1496,7 @@ def _bieg_cli(dane: dict, wymuszony_profil: str, tryb: str, limit_s: float,
     if not os.path.isdir(PLUGIN):
         return {"ok": False, "kod": "brak_plugin", "opis": PLUGIN}
     polecenie += ["--plugin-dir", PLUGIN]
-    # Zestaw narzedzi (--tools) i tryb dontAsk daje miejsce; reguly dozwolone i zakazane zalezne od sprawy dokłada aplikacja:
+    # Zestaw narzedzi (--tools) i tryb dontAsk daje config; reguly dozwolone i zakazane zalezne od sprawy dokłada aplikacja:
     # narzedzie spoza regul jest odrzucane bez pytania. Ustawienia profilu i projektu pomijane.
     katalog = katalog_sprawy(dane.get("sprawa_id"))
     os.makedirs(katalog, mode=0o700, exist_ok=True)
@@ -1953,7 +1953,7 @@ def uruchom_asystenta(dane: dict) -> dict:
     czesci.append(pytanie)
 
     tryb = "wyszukiwanie" if tryb == "wyszukiwanie" else "czat"
-    zestaw = AGENT_CONFIGS[AGENT_ASYSTENTA]
+    agent_config = AGENT_CONFIGS[AGENT_ASYSTENTA]
     try:
         konfiguracja = config_agenta(AGENT_ASYSTENTA)
     except code_cli_config.BladConfig as blad:
@@ -1962,12 +1962,12 @@ def uruchom_asystenta(dane: dict) -> dict:
     if profil not in WSZYSTKIE_PROFILE:
         profil = nastepny_profil()
     probowane = set(dane.get("_probowane") or ()) | {profil}
-    # Czat i wyszukiwarka to jedno miejsce (pan-paragraf, jeden model); tryby różnią się promptem (rejestr § 14 pkt 7).
+    # Czat i wyszukiwarka to jedno config (pan-paragraf, jeden model); tryby różnią się promptem (rejestr § 14 pkt 7).
     model_toru = konfiguracja.model
     if not konfiguracja.limit_czasu_s:
-        return blad_config(code_cli_config.BladConfig(f"miejsce {konfiguracja.miejsce} nie ustala limitu czasu (limity.czas_s)"))
+        return blad_config(code_cli_config.BladConfig(f"config {konfiguracja.nazwa} nie ustala limitu czasu (limity.czas_s)"))
     limit_s = konfiguracja.limit_czasu_s
-    polecenie = [konfiguracja.program, "-p", "\n".join(czesci), *argumenty_agenta(zestaw, konfiguracja, tryb=tryb)]
+    polecenie = [konfiguracja.program, "-p", "\n".join(czesci), *argumenty_agenta(agent_config, konfiguracja, tryb=tryb)]
     # Konto modelu jak w analizie (bez limitu biegów; czeka tylko na pamięć); konto procesu
     # to konto przydzielone przez pulę, więc środowisko i sandbox budujemy dopiero po przydziale.
     try:
@@ -1978,7 +1978,7 @@ def uruchom_asystenta(dane: dict) -> dict:
     probowane.add(profil)
     srodowisko = srodowisko_cli(profil, KATALOG_DANYCH, konfiguracja.zmienne_biegu())
     try:
-        polecenie = polecenie_w_sandbox(polecenie, zestaw, konfiguracja)
+        polecenie = polecenie_w_sandbox(polecenie, agent_config, konfiguracja)
     except RuntimeError as blad:
         miejsce.zwolnij()
         return {"ok": False, "kod": "brak_sandbox", "opis": str(blad)[:200]}
@@ -2191,7 +2191,7 @@ class Obsluga(BaseHTTPRequestHandler):
             "sloty": pula.stan(),
             "plugin": PLUGIN if os.path.isdir(PLUGIN) else None,
             "agents": {n: all(os.path.isfile(p) for p in (list(z.prompty.values()) or [z.prompt])) for n, z in AGENT_CONFIGS.items()},
-            "miejsca": stan_miejsc(),
+            "configs": stan_config(),
             "profile": stan_profili(),
             "etap": staging.ETAP, "release": staging.release(KATALOG),
             "podlaczenie_staging": staging.podlaczenie() if staging.ETAP != "staging" else None,

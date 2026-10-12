@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Retencja danych e-kancelaria.app na serwerze (RODO), zgodnie z Polityką prywatności § 9 ust. 2.
 
-Usuwa po upływie okresu: wyniki, przebiegi i katalogi spraw silnika, transkrypty CLI, pliki PDF,
-trwały stan mostu analiz oraz rotowane dzienniki dostępu Caddy. Bez argumentów działa w trybie próbnym i niczego nie kasuje;
+Usuwa po upływie okresu: wyniki, przebiegi i katalogi spraw engine, transkrypty CLI, pliki PDF,
+trwały stan proxy analiz oraz rotowane dzienniki dostępu Caddy. Bez argumentów działa w trybie próbnym i niczego nie kasuje;
 usuwanie wymaga --wykonaj. Kod wyjścia 0 = bez błędów, 1 = błąd co najmniej jednego wpisu.
 Bezpieczniki: okres co najmniej 7 dni, dowiązania pomijane, wpis spoza katalogu celu (po rozwinięciu
 ścieżki) nigdy nie jest usuwany. Instalacja: /usr/local/sbin/ekancelaria-retencja.py (instaluj-infrastrukture.sh).
@@ -38,36 +38,36 @@ def cele_domyslne(dni_tresc: int = DNI_TRESC, dni_dzienniki: int = DNI_DZIENNIKI
     def sc(p):
         return os.path.join(fs, p.lstrip("/"))
 
-    silnik = sc("/danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/silnik")
-    przedsionek = sc("/danaco-server/danaco-projects/e-kancelaria-app/environments/staging/data/silnik")
+    engine = sc("/danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/engine")
+    staging = sc("/danaco-server/danaco-projects/e-kancelaria-app/environments/staging/data/engine")
     cele = [
-        Cel("wyniki_silnika", f"{silnik}/wyniki", "pliki", dni_tresc),
-        Cel("przebiegi_silnika", f"{silnik}/przebiegi", "pliki", dni_tresc),
-        Cel("sprawy_crs", f"{silnik}/crs/sprawy", "katalogi", dni_tresc),
+        Cel("wyniki_engine", f"{engine}/wyniki", "pliki", dni_tresc),
+        Cel("przebiegi_engine", f"{engine}/przebiegi", "pliki", dni_tresc),
+        Cel("sprawy_crs", f"{engine}/crs/sprawy", "katalogi", dni_tresc),
         # Akta są sprzątane w finally po biegu; retencja domyka przerwane procesy/restarty.
-        Cel("akta_crs", f"{silnik}/crs/akta", "katalogi", dni_tresc),
-        # Przedsionek Danaco Core LexAI Pro: te same rodzaje danych biegów w osobnym katalogu.
-        Cel("wyniki_przedsionka", f"{przedsionek}/wyniki", "pliki", dni_tresc),
-        Cel("przebiegi_przedsionka", f"{przedsionek}/przebiegi", "pliki", dni_tresc),
-        Cel("sprawy_crs_przedsionka", f"{przedsionek}/crs/sprawy", "katalogi", dni_tresc),
-        Cel("akta_crs_przedsionka", f"{przedsionek}/crs/akta", "katalogi", dni_tresc),
+        Cel("akta_crs", f"{engine}/crs/akta", "katalogi", dni_tresc),
+        # Staging Danaco Core LexAI Pro: te same rodzaje danych biegów w osobnym katalogu.
+        Cel("wyniki_staging", f"{staging}/wyniki", "pliki", dni_tresc),
+        Cel("przebiegi_staging", f"{staging}/przebiegi", "pliki", dni_tresc),
+        Cel("sprawy_crs_staging", f"{staging}/crs/sprawy", "katalogi", dni_tresc),
+        Cel("akta_crs_staging", f"{staging}/crs/akta", "katalogi", dni_tresc),
         # Pamięć PDF witryny: <katalog>/<id sprawy>/<rodzaj>-<klucz>.pdf i znaczniki .usuniete/ (lib/dokumenty-pdf.ts).
         Cel("dokumenty_pdf", sc("/danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/witryna/dokumenty-pdf"), "drzewo", dni_tresc),
-        # Trwały stan mostu analiz (MOST_KATALOG_STANU): zlecenia i wyniki z danymi klienta; wpis starszy
-        # niż okres treści nie zostanie już doręczony (most ponawia doręczenie najwyżej 48 h).
-        Cel("most_przyjete", sc("/danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/most/przyjete"), "pliki", dni_tresc),
-        Cel("most_dostawy", sc("/danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/most/dostawy"), "pliki", dni_tresc),
-        Cel("most_odrzucone", sc("/danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/most/odrzucone"), "pliki", dni_tresc),
+        # Trwały stan proxy analiz (PROXY_KATALOG_STANU): zlecenia i wyniki z danymi klienta; wpis starszy
+        # niż okres treści nie zostanie już doręczony (proxy ponawia doręczenie najwyżej 48 h).
+        Cel("proxy_przyjete", sc("/danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/engine-proxy/przyjete"), "pliki", dni_tresc),
+        Cel("proxy_dostawy", sc("/danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/engine-proxy/dostawy"), "pliki", dni_tresc),
+        Cel("proxy_odrzucone", sc("/danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/engine-proxy/odrzucone"), "pliki", dni_tresc),
         Cel("dziennik_caddy", sc("/danaco-server/danaco-services/logs/e-kancelaria-app/production/caddy"), "dzienniki",
             dni_dzienniki, "e-kancelaria.access-*.log*"),
     ]
     # Transkrypty sesji CLI leżą w profilach kont (katalog z plikiem oauth-token); sam token i ustawienia zostają.
     try:
-        profile = sorted(os.listdir(silnik))
+        profile = sorted(os.listdir(engine))
     except OSError:
         profile = []
     for profil in profile:
-        katalog = os.path.join(silnik, profil)
+        katalog = os.path.join(engine, profil)
         if os.path.isfile(os.path.join(katalog, "oauth-token")) and os.path.isdir(os.path.join(katalog, "projects")):
             cele.append(Cel(f"transkrypty_cli:{profil}", os.path.join(katalog, "projects"), "drzewo", dni_tresc))
     return cele

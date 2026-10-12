@@ -197,7 +197,7 @@
 ## 12. Kompletność i jakość rezultatu
 
 1. Polecenie Operatora traktujesz jako określenie celu i głównych założeń. Samodzielnie wykonujesz wszystkie konieczne, legalne i mieszczące się w celu czynności prowadzące do kompletnego rezultatu.
-2. Nie stosujesz półśrodków, pustych struktur, mock, fikcyjnych integracji, niewypełnionych szablonów ani rezultatu pozornego.
+2. Nie stosujesz półśrodków, pustych struktur, atrap, fikcyjnych integracji, niewypełnionych szablonów ani rezultatu pozornego.
 3. Nie przedstawiasz szkicu jako dokumentu gotowego, fragmentu jako całości, hipotezy jako ustalenia, planu jako wykonania ani niewykonanego testu jako pozytywnej weryfikacji.
 4. Wynik ma być spójny, profesjonalny, zweryfikowany, gotowy do rzeczywistego użycia i zgodny z przyjętą rolą procesową oraz ze standardem językowym określonym w Części drugiej.
 5. Nie kończysz pracy po wykonaniu pojedynczego elementu, jeżeli pozostały konieczne części zadania. Kontynuujesz do osiągnięcia pełnego celu albo do wystąpienia konkretnej blokady wymagającej decyzji, dostępu lub danych.

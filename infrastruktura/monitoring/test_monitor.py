@@ -12,7 +12,7 @@ import unittest
 from unittest import mock
 
 spec = importlib.util.spec_from_file_location(
-    "alarm_testowany", os.path.join(os.path.dirname(os.path.abspath(__file__)), "monitor_ekancelaria.py"))
+    "monitor_testowany", os.path.join(os.path.dirname(os.path.abspath(__file__)), "monitor_ekancelaria.py"))
 A = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(A)
 
@@ -100,7 +100,7 @@ class TestKontroliGeneratora(unittest.TestCase):
 
     def tearDown(self):
         mock.patch.stopall()
-        A.PROBA = False
+        A.TEST_RUN = False
         self.tmp.cleanup()
 
     def uruchom(self, kod=200, bledy=0, czas_pracy=100, sekret=True, ok=True, tresc=None):
@@ -139,7 +139,7 @@ class TestKontroliGeneratora(unittest.TestCase):
         self.assertEqual(self.uruchom(bledy=0, czas_pracy=10), {})
 
     def test_proba_nie_zapisuje_stanu(self):
-        A.PROBA = True
+        A.TEST_RUN = True
         self.uruchom(bledy=4)
         self.assertEqual(os.listdir(self.tmp.name), [])
 
@@ -237,16 +237,16 @@ class TestProby(unittest.TestCase):
                           "kontrola_poczty"):
                 mock.patch.object(A, nazwa, side_effect=lambda s: s.append(("x", "uwaga"))).start()
             try:
-                self.assertEqual(A.main(["--proba"]), 0)
+                self.assertEqual(A.main(["--test-run"]), 0)
             finally:
                 mock.patch.stopall()
-                A.PROBA = False
+                A.TEST_RUN = False
             wyslij.assert_not_called()
             self.assertEqual(os.listdir(stan), [])
 
 
 POLECENIE_MIEJSCA = mock.Mock(returncode=0, stderr="", stdout=json.dumps({
-    "miejsce": "e-kancelaria/kontrola-kont", "program": "/magazyn/bin/claude-production",
+    "miejsce": "e-kancelaria/kontrola-kont", "program": "/magazyn/bin/claude-produkcja",
     "argumenty": ["-p", "--output-format", "json", "--model", "claude-haiku-5-5", "--tools", ""],
     "zmienne": {"DISABLE_AUTOUPDATER": "1", "CLAUDE_CONFIG_DIR": "<katalog konfiguracji miejsca>"},
     "jednostka": ["User=ekancelaria-engine", "RuntimeMaxSec=120"]}))
@@ -293,7 +293,7 @@ class TestKontKli(unittest.TestCase):
         sprawy, run, profil = self.uruchom(POLECENIE_MIEJSCA, mock.Mock(returncode=0, stdout="ok", stderr=""))
         self.assertEqual(run.call_args_list[0][0][0], [A.CODE_CLI, "polecenie", "e-kancelaria/kontrola-kont"])
         argv = run.call_args_list[1][0][0]
-        program = "/magazyn/bin/claude-production"
+        program = "/magazyn/bin/claude-produkcja"
         self.assertEqual(argv[argv.index(program):][:3], [program, "-p", A.PYTANIE_KONTROLNE])
         self.assertIn("--model", argv)
         self.assertEqual(argv[argv.index("--model") + 1], "claude-haiku-5-5")
@@ -302,7 +302,7 @@ class TestKontKli(unittest.TestCase):
         self.assertFalse([a for a in argv if "<katalog" in a])
         self.assertEqual(run.call_args_list[1][1]["timeout"], 90)
 
-    def test_niedostepne_miejsce_zglasza_sprawe_zamiast_kontroli(self):
+    def test_niedostepny_config_zglasza_sprawe_zamiast_kontroli(self):
         sprawy, run, _ = self.uruchom(mock.Mock(returncode=1, stdout="", stderr="danaco-code-cli: brak konfiguracji złożonej\n"))
         self.assertEqual(run.call_count, 1)
         self.assertEqual(len(sprawy), 1)
@@ -381,8 +381,8 @@ def stan_engine(czeka=0, w_toku=0, okno_1h=None, udane_7d=1, cooldowns=(0, 0), p
                         for i, k in enumerate(cooldowns)]}
 
 
-def stan_lexareny(cooldowns=(0, 0), miejsce_ok=True):
-    return {"ok": True, "usluga": "ekancelaria-lexarena-engine", "miejsce": {"ok": miejsce_ok, "model": "claude-sonnet"},
+def stan_lexareny(cooldowns=(0, 0), config_ok=True):
+    return {"ok": True, "usluga": "ekancelaria-lexarena-engine", "config": {"ok": config_ok, "model": "claude-sonnet"},
             "profile": [{"konto": f"k{i}", "cooldown_s": k} for i, k in enumerate(cooldowns)]}
 
 
@@ -423,8 +423,8 @@ class TestTrybuSzybkiego(unittest.TestCase):
 
     def przebieg(self, teraz, proba=False):
         with mock.patch("builtins.print"), mock.patch.object(A.time, "time", return_value=teraz):
-            A.main(["--szybka"] + (["--proba"] if proba else []))
-        A.PROBA = False
+            A.main(["--szybka"] + (["--test-run"] if proba else []))
+        A.TEST_RUN = False
         with open(A.PLIK_DIAGNOSTYKI, encoding="utf-8") as f:
             return json.load(f)
 
@@ -438,7 +438,7 @@ class TestTrybuSzybkiego(unittest.TestCase):
         self.assertEqual(self.bledy(wynik), {})
         self.assertEqual({k["klucz"] for k in wynik["kontrole"]},
                          {"proxy", "lex-proxy", "lex-instytucje-proxy", "generator-pdf", "engine", "plugin", "kolejka", "bledy-biegow",
-                          "konta", "bieg", "sprawy", "lexarena", "konta-lexarena", "miejsce-lexarena"})
+                          "konta", "bieg", "sprawy", "lexarena", "konta-lexarena", "config-lexarena"})
         self.assertEqual(os.stat(A.PLIK_DIAGNOSTYKI).st_mode & 0o777, 0o644)
         self.assertEqual(os.listdir(self.kontrole), ["e-kancelaria.json"])
 
@@ -511,12 +511,12 @@ class TestTrybuSzybkiego(unittest.TestCase):
         self.lexarena = stan_lexareny(cooldowns=(600, 0))
         self.assertEqual(self.bledy(self.przebieg(1_000_120)), {})
 
-    def test_miejsce_lexareny_niesprawne(self):
-        self.lexarena = stan_lexareny(miejsce_ok=False)
+    def test_config_lexareny_niesprawne(self):
+        self.lexarena = stan_lexareny(config_ok=False)
         self.przebieg(1_000_000)
         blad = self.bledy(self.przebieg(1_000_060))
-        self.assertEqual(set(blad), {"miejsce-lexarena"})
-        self.assertIn("miejsce.ok = false", blad["miejsce-lexarena"]["tekst"])
+        self.assertEqual(set(blad), {"config-lexarena"})
+        self.assertIn("config.ok = false", blad["config-lexarena"]["tekst"])
         self.lexarena = stan_lexareny()
         self.assertEqual(self.bledy(self.przebieg(1_000_120)), {})
 
@@ -579,8 +579,8 @@ class TestTrybuSzybkiego(unittest.TestCase):
 
     def test_proba_nic_nie_zapisuje_i_nie_biegnie(self):
         with mock.patch("builtins.print"), mock.patch.object(A.time, "time", return_value=1_000_000):
-            self.assertEqual(A.main(["--szybka", "--proba"]), 0)
-        A.PROBA = False
+            self.assertEqual(A.main(["--szybka", "--test-run"]), 0)
+        A.TEST_RUN = False
         self.assertEqual(os.listdir(self.kontrole), [])
         self.assertEqual(os.listdir(self.stan), [])
         self.assertEqual(self.biegi, 0)

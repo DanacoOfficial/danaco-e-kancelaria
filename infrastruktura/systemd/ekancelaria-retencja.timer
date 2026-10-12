@@ -1,5 +1,5 @@
 [Unit]
-Description=e-kancelaria.app — dobowa retencja danych silnika analiz
+Description=e-kancelaria.app — dobowa retencja danych engine analiz
 
 [Timer]
 OnCalendar=*-*-* 03:40:00

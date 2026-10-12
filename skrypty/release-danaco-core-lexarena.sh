@@ -125,7 +125,7 @@ kontrola() {
   commit=$(sed -n 's/^commit=//p' "$(link "$1")/WYDANIE")
   "$PY" -c 'import json,sys; d=json.loads(sys.argv[1]); w=d.get("release") or {}
 ok = d.get("ok") and w.get("commit")==sys.argv[2] and d.get("etap")==sys.argv[3]
-print("   /stan:", "etap", d.get("etap"), "wersja", w.get("wersja"), "commit", (w.get("commit") or "")[:8], "miejsce", (d.get("miejsce") or {}).get("ok"))
+print("   /stan:", "etap", d.get("etap"), "wersja", w.get("wersja"), "commit", (w.get("commit") or "")[:8], "config", (d.get("config") or {}).get("ok"))
 sys.exit(0 if ok else 1)' "$s" "$commit" "$([ "$1" = production ] && echo production || echo staging)" || return 1
   echo -n "   próbna runda: "
   proba_rundy "$1"

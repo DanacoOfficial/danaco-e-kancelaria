@@ -1,4 +1,4 @@
-"""Testy adaptera miejsc Code CLI: sprawdzanie wyniku `danaco-code-cli polecenie` i błędy pobrania."""
+"""Testy adaptera config Code CLI: sprawdzanie wyniku `danaco-code-cli polecenie` i błędy pobrania."""
 
 import json
 import os
@@ -62,8 +62,8 @@ class SprawdzanieWyniku(unittest.TestCase):
             "argument nie tekst": dane(argumenty=["-p", 1]),
             "zmienne nie slownik": dane(zmienne=[]),
             "jednostka nie lista": dane(jednostka="User=a"),
-            "instrukcja z miejsca": dane(argumenty=["--system-prompt-file", "x", "--settings", "s"]),
-            "sesja z miejsca": dane(argumenty=["--resume", "x", "--settings", "s"]),
+            "instrukcja z config": dane(argumenty=["--system-prompt-file", "x", "--settings", "s"]),
+            "sesja z config": dane(argumenty=["--resume", "x", "--settings", "s"]),
             "zmienna do uzupelnienia": dane(zmienne={"INNA": "<cos>"}),
             "brak ustawien": dane(argumenty=["-p", "--model", "x"]),
         }
@@ -100,7 +100,7 @@ class Pobieranie(unittest.TestCase):
                 m.wczytaj("/usr/local/sbin/danaco-code-cli", "e-kancelaria/pan-paragraf", u)
             self.assertIn(fragment, str(k.exception))
 
-    def test_zla_nazwa_miejsca_nie_uruchamia_polecenia(self):
+    def test_zla_nazwa_config_nie_uruchamia_polecenia(self):
         u = uruchomienie()
         for nazwa in ("pan-paragraf", "../x/y", "E-kancelaria/pan-paragraf", "a/b/c"):
             with self.subTest(nazwa), self.assertRaises(m.BladConfig):

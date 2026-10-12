@@ -1,5 +1,5 @@
 [Unit]
-Description=e-kancelaria.app — niezależny monitoring z danaco-nexus (strona, API, Worker, tunel SSH: generator PDF i silnik) · Danaco Core CRS
+Description=e-kancelaria.app — niezależny monitoring z danaco-nexus (strona, API, Worker, tunel SSH: generator PDF i engine) · Danaco Core CRS
 Wants=network-online.target
 After=network-online.target
 # Nieudana wysyłka alarmu kończy bieg kodem 1; wpis w dzienniku robi danaco-powiadom.

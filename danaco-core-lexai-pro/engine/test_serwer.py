@@ -68,6 +68,7 @@ class CzystyStan(unittest.TestCase):
     def setUp(self):
         S._limity.clear()
         S._powody.clear()
+        self._wyzeruj_stan_zlecen()
         S._licznik_profilu = __import__("itertools").count()
         self._druk = mock.patch("builtins.print")
         self._druk.start()
@@ -77,6 +78,13 @@ class CzystyStan(unittest.TestCase):
     def tearDown(self):
         self._zuzycie.stop()
         self._druk.stop()
+        self._wyzeruj_stan_zlecen()
+
+    @staticmethod
+    def _wyzeruj_stan_zlecen():
+        """Stan modułu trwa między testami: zlecenia w toku i liczniki nie mogą przechodzić z testu na test."""
+        S._sprawy_w_toku.clear()
+        S._licznik.update(w_toku=0, w_kolejce=0, wykonane=0, bledy=0, limit_konta=0)
 
 
 class TestKlasyfikacjiOdmow(CzystyStan):
@@ -342,7 +350,7 @@ class TestAsystentaPanParagraf(CzystyStan):
 
     def uruchom(self, dane, tekst):
         with mock.patch.object(S.subprocess, "run", return_value=self.koperta(tekst)) as bieg, \
-                mock.patch.object(S, "polecenie_w_sandbox", side_effect=lambda p, zestaw, miejsce, katalog="", odczyt=(): p):
+                mock.patch.object(S, "polecenie_w_sandbox", side_effect=lambda p, agent_config, config, katalog="", odczyt=(): p):
             wynik = S.uruchom_asystenta(dane)
         return wynik, bieg
 
@@ -352,7 +360,7 @@ class TestAsystentaPanParagraf(CzystyStan):
             self.assertEqual(wynik, {"ok": False, "kod": "tryb_przeniesiony"}, tryb)
             bieg.assert_not_called()
 
-    def test_prompt_wybierany_po_trybie_a_miejsce_i_model_wspolne(self):
+    def test_prompt_wybierany_po_trybie_a_config_i_model_wspolne(self):
         z = S.AGENT_CONFIGS["pan-paragraf"]
         self.assertTrue(z.prompty["czat"].endswith("agents/pan-paragraf/prompt-czat.md"))
         self.assertTrue(z.prompty["wyszukiwanie"].endswith("agents/pan-paragraf/prompt-wyszukiwanie.md"))
@@ -417,20 +425,24 @@ class TestSerweraHttp(CzystyStan):
         self.assertEqual(dane["w_przekazaniu"], 0)
         self.assertEqual([p["konto"] for p in dane["profile"]], ["profil-a", "profil-b", "profil-c", "profil-rezerwa"])
         self.assertTrue(dane["plugin"])
-        self.assertEqual(set(dane["sloty"]), {"sloty_na_konto", "rezerwa_zwyklych", "konta_dostepne", "sloty_wolne",
+        self.assertEqual(set(dane["sloty"]), {"sloty_na_konto", "bez_limitu", "rezerwa_zwyklych", "konta_dostepne", "sloty_wolne",
                                               "limit_priorytetu", "limit_priorytetu_teraz",
                                               "priorytet_w_toku", "zwykle_w_toku", "czeka_priorytet", "czeka_zwykly"})
+        # Od 12.10.2026 (43faea4) bez stałego limitu równoległości: slotów na konto nie ma, wolnych slotów też nie liczymy.
+        self.assertTrue(dane["sloty"]["bez_limitu"])
+        self.assertIsNone(dane["sloty"]["sloty_na_konto"])
+        self.assertIsNone(dane["sloty"]["sloty_wolne"])
         self.assertGreaterEqual(dane["sloty"]["rezerwa_zwyklych"], 1)
         for konto in dane["profile"]:
             self.assertEqual(set(konto["zuzycie"]["okna"]), {"1h", "24h", "7d"})
             self.assertIn("sloty_wolne", konto)
 
-    def test_stan_pokazuje_nowe_nazwy_agentow_i_miejsc(self):
+    def test_stan_pokazuje_nowe_nazwy_agentow_i_config(self):
         dane = self.zapytaj("GET", "/stan", sekret="")[1]
         self.assertEqual(set(dane["agents"]), {"lexaipro", "pan-paragraf"})
-        self.assertEqual(set(dane["miejsca"]), {"lexaipro", "pan-paragraf"})
+        self.assertEqual(set(dane["configs"]), {"lexaipro", "pan-paragraf"})
         self.assertEqual(dane["agents"], {"lexaipro": True, "pan-paragraf": True})
-        self.assertEqual(set(dane["miejsca"]), set(S.AGENT_CONFIGS))
+        self.assertEqual(set(dane["configs"]), set(S.AGENT_CONFIGS))
 
     def test_tryb_przeniesiony_zwraca_400_bez_biegu(self):
         with mock.patch.object(S, "uruchom_asystenta") as bieg:
@@ -509,8 +521,9 @@ class TestSerweraHttp(CzystyStan):
         self.assertEqual(S._sprawy_w_toku, {})
         self.assertEqual(S._licznik["w_kolejce"], 0)
 
-    def test_scalanie_zlecen_tej_samej_sprawy_i_kolejka(self):
-        """Zlecenia A, A, B, C przy dwóch slotach: trzy biegi, drugie A dostaje wynik pierwszego."""
+    def test_scalanie_zlecen_tej_samej_sprawy_bez_limitu(self):
+        """Zlecenia A, A, B, C bez stałego limitu równoległości (43faea4): trzy biegi naraz, nikt nie czeka w kolejce,
+        drugie A dostaje wynik pierwszego (scalanie zleceń tej samej sprawy)."""
         start = queue.Queue()
         zwolnij = {s: queue.Queue() for s in "ABC"}
         biegi = []
@@ -547,11 +560,12 @@ class TestSerweraHttp(CzystyStan):
             self.assertEqual(start.get(timeout=5), "B")
             watki.append(threading.Thread(target=zlec, args=("C",)))
             watki[-1].start()
-            czekaj_az(lambda: S._licznik["w_kolejce"] == 1)
-            self.assertEqual(S._licznik["w_toku"], 2)
-            self.assertEqual(self.zapytaj("GET", "/stan", sekret="")[1]["licznik"]["w_kolejce"], 1)
-            zwolnij["A"].put(True)
+            # Bez limitu C rusza od razu, obok A i B: kolejki nie ma, a dołączone drugie A nie jest osobnym biegiem.
             self.assertEqual(start.get(timeout=5), "C")
+            czekaj_az(lambda: S._licznik["w_toku"] == 3)
+            self.assertEqual(S._licznik["w_kolejce"], 0)
+            self.assertEqual(self.zapytaj("GET", "/stan", sekret="")[1]["licznik"]["w_kolejce"], 0)
+            zwolnij["A"].put(True)
             zwolnij["B"].put(True)
             zwolnij["C"].put(True)
             for w in watki:
@@ -583,7 +597,9 @@ class TestSciezkiZuzycia(unittest.TestCase):
 
     def test_production_zachowuje_ustawiona_sciezke(self):
         self.assertEqual(S.sciezka_zuzycia("production", {"ENGINE_ZUZYCIE": "/x/zuzycie.jsonl"}), "/x/zuzycie.jsonl")
-        self.assertEqual(S.sciezka_zuzycia("production", {}), "/var/lib/ekancelaria-engine/zuzycie-kont.jsonl")
+        self.assertEqual(S.sciezka_zuzycia("production", {}),
+                         "/danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/engine/zuzycie-kont.jsonl")
+        self.assertEqual(S.sciezka_zuzycia("production", {"ENGINE_KATALOG_DANYCH": "/x/dane"}), "/x/dane/zuzycie-kont.jsonl")
 
 
 class TestPomiaruZuzycia(CzystyStan):
@@ -732,8 +748,8 @@ class TestPriorytetuNaSlotach(CzystyStan):
         self.assertEqual(set(self.licznik["konta"]), {PROFILE[2]})
 
 
-class TestPoleceniaAnalizyZMiejsca(CzystyStan):
-    """Polecenie biegu analizy składa się z miejsca e-kancelaria/analiza i z elementów zależnych od sprawy."""
+class TestPoleceniaAnalizyZConfig(CzystyStan):
+    """Polecenie biegu analizy składa się z config e-kancelaria/analiza i z elementów zależnych od sprawy."""
 
     KOPERTA = TestPriorytetuNaSlotach.KOPERTA
 
@@ -749,7 +765,7 @@ class TestPoleceniaAnalizyZMiejsca(CzystyStan):
             wynik = S._bieg_cli(dane, "", "metodyka", 600, None, "Polecenie próbne.", False, "glowny", **opcje)
         return wynik, polecenia
 
-    def test_program_model_narzedzia_i_tryb_pochodza_z_miejsca(self):
+    def test_program_model_narzedzia_i_tryb_pochodza_z_config(self):
         wynik, polecenia = self.bieg({"plan": "basic", "kategoria": "windykacja", "sprawa_id": "m1"})
         self.assertTrue(wynik["ok"], wynik)
         polecenie, srodowisko = polecenia[0]
@@ -775,7 +791,7 @@ class TestPoleceniaAnalizyZMiejsca(CzystyStan):
         self.assertEqual(polecenie.count("--effort"), 1)
         self.assertEqual(polecenie[polecenie.index("--effort") + 1], S.WYSILEK_MAKS)
 
-    def test_brak_konfiguracji_miejsca_nie_zajmuje_konta_i_nie_liczy_zuzycia(self):
+    def test_brak_konfiguracji_config_nie_zajmuje_konta_i_nie_liczy_zuzycia(self):
         zuzycie = S.konta.ZuzycieKont("")
         with mock.patch.object(S, "CODE_CLI", "/nie/ma/takiego/polecenia"), mock.patch.object(S, "zuzycie", zuzycie), \
                 mock.patch.object(S, "przebieg_cli") as przebieg, mock.patch("builtins.print"):
@@ -784,15 +800,15 @@ class TestPoleceniaAnalizyZMiejsca(CzystyStan):
         self.assertEqual((wynik["ok"], wynik["kod"]), (False, "brak_konfiguracji_cli"))
         self.assertEqual(S.pula.stan()["zwykle_w_toku"], 0)
 
-    def test_stan_pokazuje_dostepnosc_miejsc_i_model(self):
-        S._stan_miejsc.update(czas=0.0, wynik={})
-        stan = S.stan_miejsc()
+    def test_stan_pokazuje_dostepnosc_config_i_model(self):
+        S._stan_config.update(czas=0.0, wynik={})
+        stan = S.stan_config()
         self.assertEqual(set(stan), set(S.AGENT_CONFIGS))
         self.assertEqual(stan["pan-paragraf"], {"ok": True, "model": "claude-sonnet-5-5"})
         with mock.patch.object(S, "CODE_CLI", "/nie/ma/takiego/polecenia"):
-            S._stan_miejsc.update(czas=0.0, wynik={})
-            self.assertFalse(S.stan_miejsc()["pan-paragraf"]["ok"])
-        S._stan_miejsc.update(czas=0.0, wynik={})
+            S._stan_config.update(czas=0.0, wynik={})
+            self.assertFalse(S.stan_config()["pan-paragraf"]["ok"])
+        S._stan_config.update(czas=0.0, wynik={})
 
 
 class TestAudytu20261008(CzystyStan):

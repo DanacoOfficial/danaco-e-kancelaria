@@ -4,6 +4,7 @@ w engine (bieg CLI zastąpiony mock — bez kont i bez modelu)."""
 import os
 import queue
 import sys
+import tempfile
 import threading
 import time
 import unittest
@@ -13,6 +14,8 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 os.environ.setdefault("ENGINE_PROFILE", "/tmp/k1,/tmp/k2,/tmp/k3,/tmp/k4")
 os.environ["ENGINE_PLUGIN"] = os.path.dirname(os.path.abspath(__file__))
 os.environ["ENGINE_LIMIT_CZASU"] = "1800"
+# Katalog spraw poza drzewem produkcji: testy nie mogą zapisywać w environments/production/data.
+os.environ.setdefault("ENGINE_SPRAWY_CRS", tempfile.mkdtemp(prefix="engine-testy-crs-"))
 
 from kolejka import KolejkaPriorytetowa  # noqa: E402
 

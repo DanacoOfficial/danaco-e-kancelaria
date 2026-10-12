@@ -706,7 +706,6 @@ function ZgloszeniePage({ konto }: { konto?: KontoKreatora }) {
                   <WyborPlikowKonta
                     pliki={konto.pliki}
                     wybrane={plikiKonta}
-                    limitPlikow={Math.max(0, 10 - files.length)}
                     onZmiana={setPlikiKonta}
                   />
                 )}

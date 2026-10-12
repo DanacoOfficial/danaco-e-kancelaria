@@ -59,7 +59,7 @@ describe("Worker: trasy podstawowe", () => {
   it("nieznana trasa zwraca 404 w JSON", async () => {
     const odp = await zapytaj("/nie-ma-takiej");
     expect(odp.status).toBe(404);
-    expect(await odp.json()).toEqual({ error: "Not found" });
+    expect(await odp.json()).toEqual({ error: "Nie znaleziono" });
   });
 });
 

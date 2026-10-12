@@ -8,16 +8,13 @@ import { adresStrefy } from "@/lib/strefa-klienta";
 interface Props {
   pliki: PozycjaPrzestrzeni[];
   wybrane: string[];
-  /** Ile plików z przestrzeni zmieści się jeszcze w zgłoszeniu (łącznie najwyżej 10). */
-  limitPlikow: number;
   onZmiana: (wybrane: string[]) => void;
 }
 
 /** Wybór dokumentów z przestrzeni konta do zlecanej analizy (kopiowane do sprawy po jej zapisaniu). */
-export default function WyborPlikowKonta({ pliki, wybrane, limitPlikow, onZmiana }: Props) {
+export default function WyborPlikowKonta({ pliki, wybrane, onZmiana }: Props) {
   const dostepne = pliki.filter(mozeTrafiacDoAnalizy);
   const przelacz = (id: string, zaznacz: boolean) => {
-    if (zaznacz && wybrane.length >= limitPlikow) return;
     onZmiana(zaznacz ? [...wybrane, id] : wybrane.filter((x) => x !== id));
   };
 
@@ -46,7 +43,6 @@ export default function WyborPlikowKonta({ pliki, wybrane, limitPlikow, onZmiana
                     <input
                       type="checkbox"
                       checked={zaznaczony}
-                      disabled={!zaznaczony && wybrane.length >= limitPlikow}
                       onChange={(e) => przelacz(p.id, e.target.checked)}
                       className="mt-0.5 w-5 h-5 shrink-0 accent-[var(--color-brand-primary)]"
                     />
@@ -59,9 +55,6 @@ export default function WyborPlikowKonta({ pliki, wybrane, limitPlikow, onZmiana
               );
             })}
           </ul>
-          {wybrane.length >= limitPlikow && (
-            <p className="text-xs text-[var(--color-text-muted)] mt-2">Zgłoszenie mieści najwyżej 10 plików łącznie.</p>
-          )}
         </>
       )}
     </fieldset>

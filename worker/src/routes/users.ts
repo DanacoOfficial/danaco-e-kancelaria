@@ -36,7 +36,7 @@ async function requireAuth(request: Request, env: Env) {
 // ─── GET /users/me ─────────────────────────────────────────────────────
 export async function handleMe(request: Request, env: Env): Promise<Response> {
   const auth = await requireAuth(request, env);
-  if (!auth) return jsonResponse({ error: "Unauthorized" }, 401);
+  if (!auth) return jsonResponse({ error: "Wymagane zalogowanie" }, 401);
 
   const user = await env.DB
     .prepare(
@@ -65,7 +65,7 @@ export async function handleMe(request: Request, env: Env): Promise<Response> {
       miejscowosc: string | null;
     }>();
 
-  if (!user) return jsonResponse({ error: "User not found" }, 404);
+  if (!user) return jsonResponse({ error: "Nie znaleziono konta" }, 404);
 
   return jsonResponse({
     id: user.id,
@@ -97,7 +97,7 @@ export async function handleMe(request: Request, env: Env): Promise<Response> {
 
 export async function handleUserCases(request: Request, env: Env): Promise<Response> {
   const auth = await requireAuth(request, env);
-  if (!auth) return jsonResponse({ error: "Unauthorized" }, 401);
+  if (!auth) return jsonResponse({ error: "Wymagane zalogowanie" }, 401);
 
   const { results } = await env.DB
     .prepare(
@@ -143,7 +143,7 @@ export async function handleUserCases(request: Request, env: Env): Promise<Respo
 // ─── POST /users/me/unsubscribe-newsletter ────────────────────────────
 export async function handleUnsubscribeNewsletter(request: Request, env: Env): Promise<Response> {
   const auth = await requireAuth(request, env);
-  if (!auth) return jsonResponse({ error: "Unauthorized" }, 401);
+  if (!auth) return jsonResponse({ error: "Wymagane zalogowanie" }, 401);
 
   await env.DB
     .prepare("UPDATE users SET newsletter_unsubscribed_at = ? WHERE id = ?")
@@ -159,7 +159,7 @@ export async function handlePublicUnsubscribe(request: Request, env: Env): Promi
   try {
     input = await request.json();
   } catch {
-    return jsonResponse({ error: "Invalid JSON" }, 400);
+    return jsonResponse({ error: "Nieprawidłowy format danych (JSON)" }, 400);
   }
 
   const userId = (input.userId || "").trim();
@@ -201,13 +201,13 @@ const LIMITY: Record<string, number> = {
 
 export async function handleProfilZapis(request: Request, env: Env): Promise<Response> {
   const auth = await requireAuth(request, env);
-  if (!auth) return jsonResponse({ error: "Unauthorized" }, 401);
+  if (!auth) return jsonResponse({ error: "Wymagane zalogowanie" }, 401);
 
   let input: Record<string, unknown>;
   try {
     input = (await request.json()) as Record<string, unknown>;
   } catch {
-    return jsonResponse({ error: "Invalid JSON" }, 400);
+    return jsonResponse({ error: "Nieprawidłowy format danych (JSON)" }, 400);
   }
 
   const kolumny: string[] = [];
@@ -248,13 +248,13 @@ export async function handleProfilZapis(request: Request, env: Env): Promise<Res
 // ─── POST /users/me/newsletter ─────────────────────────────────────────
 export async function handleNewsletter(request: Request, env: Env): Promise<Response> {
   const auth = await requireAuth(request, env);
-  if (!auth) return jsonResponse({ error: "Unauthorized" }, 401);
+  if (!auth) return jsonResponse({ error: "Wymagane zalogowanie" }, 401);
 
   let input: { wlaczony?: boolean };
   try {
     input = (await request.json()) as { wlaczony?: boolean };
   } catch {
-    return jsonResponse({ error: "Invalid JSON" }, 400);
+    return jsonResponse({ error: "Nieprawidłowy format danych (JSON)" }, 400);
   }
   const teraz = Date.now();
   if (input.wlaczony === true) {
@@ -273,12 +273,12 @@ export async function handleNewsletter(request: Request, env: Env): Promise<Resp
 // RODO art. 15 i 20: kopia danych w postaci nadającej się do odczytu maszynowego.
 export async function handleEksport(request: Request, env: Env): Promise<Response> {
   const auth = await requireAuth(request, env);
-  if (!auth) return jsonResponse({ error: "Unauthorized" }, 401);
+  if (!auth) return jsonResponse({ error: "Wymagane zalogowanie" }, 401);
 
   const user = await env.DB
     .prepare("SELECT * FROM users WHERE id = ?")
     .bind(auth.sub).first<Record<string, unknown>>();
-  if (!user) return jsonResponse({ error: "User not found" }, 404);
+  if (!user) return jsonResponse({ error: "Nie znaleziono konta" }, 404);
 
   // Ten sam zakres spraw co przy usunięciu konta: przypisane do konta i złożone z jego adresu (DANE-05-04).
   const adres = String(user.email ?? "").trim().toLowerCase();
@@ -328,7 +328,7 @@ export async function handleEksport(request: Request, env: Env): Promise<Respons
 // wyniku, danych do pisma (strony, PESEL, sygnatura) i plików R2. Usuwane są też wpisy przypomnień, dziennika poczty i odsyłaczy.
 export async function handleUsunKonto(request: Request, env: Env): Promise<Response> {
   const auth = await requireAuth(request, env);
-  if (!auth) return jsonResponse({ error: "Unauthorized" }, 401);
+  if (!auth) return jsonResponse({ error: "Wymagane zalogowanie" }, 401);
   // Formularz HTML nie wyśle JSON-u bez zapytania wstępnego CORS, które obce pochodzenie odrzuca (SEC-01).
   if (!(request.headers.get("Content-Type") || "").includes("application/json")) {
     return jsonResponse({ error: "Wymagane żądanie JSON" }, 415);
@@ -338,7 +338,7 @@ export async function handleUsunKonto(request: Request, env: Env): Promise<Respo
     .prepare("SELECT email FROM users WHERE id = ?")
     .bind(auth.sub)
     .first<{ email: string }>();
-  if (!konto) return jsonResponse({ error: "User not found" }, 404);
+  if (!konto) return jsonResponse({ error: "Nie znaleziono konta" }, 404);
   const adres = konto.email.trim().toLowerCase();
   // Aktywny plan albo abonament nie blokuje usunięcia konta (rejestr § 13.2 pkt 1): usuwamy od razu, ale najpierw
   // anulujemy subskrypcje w Stripe. Gdy anulowanie się nie uda, konto zostaje nietknięte, żeby nie została

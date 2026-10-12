@@ -114,9 +114,9 @@ export function getResponse(input: string): { text: string; suggestions: string[
   if (has("dosłać później") || has("dosłać póżniej") || has("dosylac") || has("mogę dosłać"))
     return { text: "Dokumenty wgrywasz w kroku z plikami, przed płatnością — analiza rusza zaraz po opłaceniu i opiera się na tym, co już jest w sprawie. Dokument znaleziony później dodasz w „Rozbudowie analizy”; odsyłacz jest w wiadomości z wynikiem.", suggestions: ["Dalej do następnego kroku"] };
   if (has("format") || has("jaki plik"))
-    return { text: "Akceptujemy: PDF, JPG, JPEG, PNG, DOC, DOCX. Maksymalny rozmiar jednego pliku to 20 MB. Możesz wgrać do 10 plików na raz.", suggestions: ["Jak szybko dostanę wynik?"] };
+    return { text: "Akceptujemy: PDF, JPG, JPEG, PNG, DOC, DOCX. Maksymalny rozmiar jednego pliku to 20 MB. Liczba plików nie jest ograniczona.", suggestions: ["Jak szybko dostanę wynik?"] };
   if (has("jakie dokumenty") || has("dokument") || has("plik") || has("wgra"))
-    return { text: "Wgraj dokumenty związane ze sprawą:\n\n• Pismo z sądu, nakaz zapłaty, pozew\n• Umowę, aneks, wypowiedzenie\n• Korespondencję (maile, SMS-y, listy)\n• Wezwanie do zapłaty, faktury\n• Zdjęcia dokumentów\n\nFormat: PDF, JPG, PNG, DOC, DOCX. Max 20 MB per plik, do 10 plików.", suggestions: ["A jeśli nie mam dokumentów?", "Czy mogę dosłać później?"] };
+    return { text: "Wgraj dokumenty związane ze sprawą:\n\n• Pismo z sądu, nakaz zapłaty, pozew\n• Umowę, aneks, wypowiedzenie\n• Korespondencję (maile, SMS-y, listy)\n• Wezwanie do zapłaty, faktury\n• Zdjęcia dokumentów\n\nFormat: PDF, JPG, PNG, DOC, DOCX. Max 20 MB na plik.", suggestions: ["A jeśli nie mam dokumentów?", "Czy mogę dosłać później?"] };
 
   // Email / podsumowanie
   if (has("gdzie zobaczę wynik") || has("gdzie wynik"))

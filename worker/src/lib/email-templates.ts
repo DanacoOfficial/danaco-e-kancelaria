@@ -99,7 +99,7 @@ export function templateAnalizaNieudana(email: string, numerSprawy: string): { s
 <li><strong>Zwrot płatności.</strong> Jeśli wolisz zrezygnować, napisz o tym w odpowiedzi — zwrócimy pełną kwotę na rachunek lub kartę, z których przyszła płatność.</li>
 </ul>
 <p>Masz też prawo złożyć reklamację na adres support@e-kancelaria.app; rozpatrujemy ją w ciągu 14 dni (§ 12 Regulaminu).</p>
-<p>Jeśli w Twojej sprawie biegnie termin, nie czekaj na nas — skontaktuj się z adwokatem lub radcą prawnym.</p>`,
+<p>Jeśli w Twojej sprawie biegnie termin, napisz do nas od razu — potraktujemy ją priorytetowo.</p>`,
       footerNote: `Otrzymujesz tę wiadomość, ponieważ złożono zamówienie analizy na adres ${esc(email)}.`,
     }),
   };

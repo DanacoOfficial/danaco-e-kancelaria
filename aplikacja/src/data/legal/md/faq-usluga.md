@@ -34,7 +34,7 @@ Nie. Sprawę można opisać własnymi słowami; wystarczy np. informacja, że U�
 
 ### Czy można dołączyć dokumenty?
 
-Tak. Można dołączyć pismo z sądu, umowę, wezwanie, korespondencję i inne dokumenty dotyczące sprawy. Akceptowane formaty: PDF, DOC, DOCX, JPG, PNG. Maksymalny rozmiar pojedynczego pliku wynosi 20 MB, a liczba plików — 10. Dołączenie dokumentów jest opcjonalne, a analiza jest możliwa także na podstawie samego opisu.
+Tak. Można dołączyć pismo z sądu, umowę, wezwanie, korespondencję i inne dokumenty dotyczące sprawy. Akceptowane formaty: PDF, DOC, DOCX, JPG, PNG. Maksymalny rozmiar pojedynczego pliku wynosi 20 MB, a liczba plików nie jest ograniczona. Dołączenie dokumentów jest opcjonalne, a analiza jest możliwa także na podstawie samego opisu.
 
 ### Czy z e-Kancelarii można korzystać na telefonie?
 

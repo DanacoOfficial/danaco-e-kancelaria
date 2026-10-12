@@ -70,7 +70,7 @@ export async function handleRequestLink(request: Request, env: Env): Promise<Res
   try {
     input = await request.json();
   } catch {
-    return jsonResponse({ error: "Invalid JSON" }, 400);
+    return jsonResponse({ error: "Nieprawidłowy format danych (JSON)" }, 400);
   }
 
   const email = (input.email || "").trim().toLowerCase();
@@ -404,13 +404,13 @@ export async function handleStanSesji(request: Request, env: Env): Promise<Respo
 // odsylaczem wyslanym na nowy adres. Do 04.09.2026 zmiana byla niemozliwa.
 export async function handleZmienEmail(request: Request, env: Env): Promise<Response> {
   const auth = await authenticate(request, env.JWT_SECRET, env.DB);
-  if (!auth || !(await kontoAktywne(env, auth.sub))) return jsonResponse({ error: "Unauthorized" }, 401);
+  if (!auth || !(await kontoAktywne(env, auth.sub))) return jsonResponse({ error: "Wymagane zalogowanie" }, 401);
 
   let input: { email?: string };
   try {
     input = await request.json();
   } catch {
-    return jsonResponse({ error: "Invalid JSON" }, 400);
+    return jsonResponse({ error: "Nieprawidłowy format danych (JSON)" }, 400);
   }
   const nowy = (input.email || "").trim().toLowerCase();
   if (!nowy || !isValidEmail(nowy)) {

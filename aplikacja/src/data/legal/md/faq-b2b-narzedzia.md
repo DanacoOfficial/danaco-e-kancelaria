@@ -14,7 +14,7 @@ Dziś pismo otrzymujesz jako gotowy plik PDF; jeżeli chcesz je dalej redagować
 
 ### Czy mogę wgrać zdjęcie albo skan dokumentu?
 
-Tak. Do sprawy wgrywasz pliki PDF, JPG, PNG, DOC i DOCX (do 20 MB każdy, do 10 plików naraz); system odczytuje ich treść na potrzeby analizy. Przy słabej jakości skanu odczyt może być niepełny, dlatego warto wgrywać wyraźne kopie.
+Tak. Do sprawy wgrywasz pliki PDF, JPG, PNG, DOC i DOCX (do 20 MB każdy); system odczytuje ich treść na potrzeby analizy. Przy słabej jakości skanu odczyt może być niepełny, dlatego warto wgrywać wyraźne kopie.
 
 ### Czy email w platformie zastępuje Outlooka albo Gmaila?
 

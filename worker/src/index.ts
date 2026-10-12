@@ -559,7 +559,7 @@ const obsluga = {
       );
     }
     else {
-      response = new Response(JSON.stringify({ error: "Not found" }), {
+      response = new Response(JSON.stringify({ error: "Nie znaleziono" }), {
         status: 404,
         headers: { "Content-Type": "application/json" },
       });

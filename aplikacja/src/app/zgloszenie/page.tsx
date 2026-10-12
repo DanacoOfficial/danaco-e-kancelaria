@@ -40,7 +40,7 @@ const PYTANIA = [
   {
     pytanie: "Jakie dokumenty mam dołączyć?",
     odpowiedz:
-      "To, co dotyczy sprawy: pismo z sądu, nakaz zapłaty, umowę, wezwanie, korespondencję. Im więcej materiału, tym konkretniejsza analiza. Jeden plik może mieć do 20 MB, a w zgłoszeniu możesz dołączyć do 10 plików.",
+      "To, co dotyczy sprawy: pismo z sądu, nakaz zapłaty, umowę, wezwanie, korespondencję. Im więcej materiału, tym konkretniejsza analiza. Jeden plik może mieć do 20 MB, a liczba plików nie jest ograniczona.",
   },
   {
     pytanie: "Jak mogę zapłacić?",

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MAKS_PLIKOW, MAKS_ROZMIAR_PLIKU, wybierzPlikiZgloszenia } from "./pliki-zgloszenia";
+import { MAKS_ROZMIAR_PLIKU, wybierzPlikiZgloszenia } from "./pliki-zgloszenia";
 
 const MB = 1024 * 1024;
 const plik = (nazwa: string, typ: string, rozmiar = 1024) =>
@@ -30,17 +30,10 @@ describe("wybierzPlikiZgloszenia — limity Workera dla dokumentów sprawy", () 
     expect(bledy[0]).toContain("skan.pdf");
   });
 
-  it("liczy pliki już dołączone do limitu 10 plików", () => {
-    const dolaczone = Array.from({ length: MAKS_PLIKOW - 1 }, () => ({ size: 1 }));
-    const { przyjete, bledy } = wybierzPlikiZgloszenia(dolaczone, [plik("x.pdf", "application/pdf"), plik("y.pdf", "application/pdf")]);
-    expect(przyjete.map((p) => p.name)).toEqual(["x.pdf"]);
-    expect(bledy).toEqual([`Maksymalnie ${MAKS_PLIKOW} plików`]);
-  });
-
-  it("pilnuje łącznego limitu 60 MB razem z plikami już dołączonymi", () => {
-    const dolaczone = [{ size: 19 * MB }, { size: 19 * MB }, { size: 19 * MB }];
-    const { przyjete, bledy } = wybierzPlikiZgloszenia(dolaczone, [plik("duzy.pdf", "application/pdf", 4 * MB), plik("maly.pdf", "application/pdf", MB)]);
-    expect(przyjete.map((p) => p.name)).toEqual(["maly.pdf"]);
-    expect(bledy[0]).toContain("duzy.pdf");
+  it("nie ogranicza liczby plików ani łącznego rozmiaru, tylko format i 20 MB na plik", () => {
+    const dolaczone = Array.from({ length: 12 }, () => ({ size: 19 * MB }));
+    const { przyjete, bledy } = wybierzPlikiZgloszenia(dolaczone, [plik("a.pdf", "application/pdf", 4 * MB), plik("b.pdf", "application/pdf", MB)]);
+    expect(przyjete.map((p) => p.name)).toEqual(["a.pdf", "b.pdf"]);
+    expect(bledy).toEqual([]);
   });
 });

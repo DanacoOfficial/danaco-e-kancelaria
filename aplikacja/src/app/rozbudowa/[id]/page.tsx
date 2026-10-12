@@ -8,7 +8,7 @@ import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import { ADDONS, PRODUKTY_DOKUPIENIA } from "@/data/plans";
 import ZgodyZamowienia from "@/components/form/ZgodyZamowienia";
-import { MAKS_PLIKOW, ROZSZERZENIA_PLIKOW_ZGLOSZENIA, wybierzPlikiZgloszenia } from "@/components/form/pliki-zgloszenia";
+import { ROZSZERZENIA_PLIKOW_ZGLOSZENIA, wybierzPlikiZgloszenia } from "@/components/form/pliki-zgloszenia";
 import { ZGODY_POCZATKOWE, zgodyKompletne, zgodyDoZapisu, type ZgodyFormularza } from "@/lib/zgody";
 import { bruttoZNetto, kwotaZGroszami } from "@/lib/vat";
 import CenaNetto from "@/components/ui/CenaNetto";
@@ -215,7 +215,7 @@ function Rozbudowa() {
                 </label>
                 {bladPlikow && <p role="alert" className="mt-1 text-xs text-red-700">{bladPlikow}</p>}
                 {pliki.length > 0 && (
-                  <ul className="mt-2 space-y-1" aria-label={`Wybrane dokumenty (${pliki.length} z ${MAKS_PLIKOW})`}>
+                  <ul className="mt-2 space-y-1" aria-label={`Wybrane dokumenty (${pliki.length})`}>
                     {pliki.map((plik, i) => (
                       <li key={`${plik.name}-${i}`} className="flex items-center gap-2 text-xs text-[var(--color-text-secondary)]">
                         <span className="flex-1 truncate">{plik.name}</span>

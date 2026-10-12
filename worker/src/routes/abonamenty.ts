@@ -113,7 +113,7 @@ async function zuzycie(env: Env, a: WierszAbonamentu, teraz: number) {
 /** Stan abonamentu analiz i konta B2B (saldo kredytów, klucze API) zalogowanego konta. Bez przelicznika. */
 export async function handleStanAbonamentu(request: Request, env: Env): Promise<Response> {
   const u = await uzytkownikZSesji(request, env);
-  if (!u) return json({ error: "Unauthorized" }, 401);
+  if (!u) return json({ error: "Wymagane uwierzytelnienie" }, 401);
   const b2b = await kontoB2B(env, u.id)
     ? { kredyty: await saldoKredytow(env, u.id), klucze: await kluczeKonta(env, u.id), maksKluczy: null }
     : null;
@@ -172,7 +172,7 @@ function losowyToken(): string {
 /** POST /abonament/analiza i POST /v1/analizy — nowa analiza z limitu abonamentu albo na kredyty konta B2B. */
 export async function handleNowaAnaliza(request: Request, env: Env): Promise<Response> {
   const w = await wywolujacy(request, env);
-  if (!w) return json({ error: "Unauthorized", kod: "brak_uwierzytelnienia" }, 401);
+  if (!w) return json({ error: "Wymagane uwierzytelnienie", kod: "brak_uwierzytelnienia" }, 401);
   const teraz = Date.now();
   if (w.rodzaj === "abonament" && !czyDostepny(w.abonament, teraz)) {
     return json({ error: "Abonament nie jest aktywny.", kod: "abonament_nieaktywny" }, 403);
@@ -265,7 +265,7 @@ function warunekAnaliz(w: Wywolujacy): { sql: string; wartosc: string } {
 /** GET /abonament/analizy i GET /v1/analizy — ostatnie analizy abonamentu albo konta B2B. */
 export async function handleListaAnaliz(request: Request, env: Env): Promise<Response> {
   const w = await wywolujacy(request, env);
-  if (!w) return json({ error: "Unauthorized", kod: "brak_uwierzytelnienia" }, 401);
+  if (!w) return json({ error: "Wymagane uwierzytelnienie", kod: "brak_uwierzytelnienia" }, 401);
   const { sql, wartosc } = warunekAnaliz(w);
   const wiersze = await env.DB.prepare(
     `SELECT id, category, subtype, plan, status, created_at, updated_at FROM cases
@@ -277,7 +277,7 @@ export async function handleListaAnaliz(request: Request, env: Env): Promise<Res
 /** GET /abonament/analizy/:id i GET /v1/analizy/:id — stan i wynik analizy. */
 export async function handleWynikAnalizy(id: string, request: Request, env: Env): Promise<Response> {
   const w = await wywolujacy(request, env);
-  if (!w) return json({ error: "Unauthorized", kod: "brak_uwierzytelnienia" }, 401);
+  if (!w) return json({ error: "Wymagane uwierzytelnienie", kod: "brak_uwierzytelnienia" }, 401);
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) return json({ error: "Nieprawidłowy identyfikator" }, 400);
   const { sql, wartosc } = warunekAnaliz(w);
   const s = await env.DB.prepare(`SELECT id, status, result, plan, category FROM cases WHERE id = ? AND ${sql}`)
@@ -292,7 +292,7 @@ export async function handleWynikAnalizy(id: string, request: Request, env: Env)
 /** GET /v1/limity — saldo kredytów konta B2B albo limit i zużycie abonamentu w bieżącym okresie. */
 export async function handleLimityApi(request: Request, env: Env): Promise<Response> {
   const w = await wywolujacy(request, env);
-  if (!w) return json({ error: "Unauthorized", kod: "brak_uwierzytelnienia" }, 401);
+  if (!w) return json({ error: "Wymagane uwierzytelnienie", kod: "brak_uwierzytelnienia" }, 401);
   if (w.rodzaj === "kredyty") return json({ kredyty: await saldoKredytow(env, w.userId) });
   const z = await zuzycie(env, w.abonament, Date.now());
   return json({ produkt: w.produkt.nazwa, status: w.abonament.status, okres: z.okres, uzyte: z.uzyte, limit: z.limit, pozostalo: z.pozostalo });
@@ -303,7 +303,7 @@ export async function handleLimityApi(request: Request, env: Env): Promise<Respo
 /** POST /abonament/klucz — nowy klucz API konta B2B (jawna wartość tylko w tej odpowiedzi). */
 export async function handleNowyKlucz(request: Request, env: Env): Promise<Response> {
   const u = await uzytkownikZSesji(request, env);
-  if (!u) return json({ error: "Unauthorized" }, 401);
+  if (!u) return json({ error: "Wymagane uwierzytelnienie" }, 401);
   if (!(await kontoB2B(env, u.id))) {
     return json({ error: "Dostęp przez API obejmuje konta z pakietem kredytów B2B.", kod: "bez_api" }, 403);
   }
@@ -317,7 +317,7 @@ export async function handleNowyKlucz(request: Request, env: Env): Promise<Respo
 /** POST /abonament/klucz/uniewaznij — unieważnia klucz API zalogowanego konta. */
 export async function handleUniewaznijKlucz(request: Request, env: Env): Promise<Response> {
   const u = await uzytkownikZSesji(request, env);
-  if (!u) return json({ error: "Unauthorized" }, 401);
+  if (!u) return json({ error: "Wymagane uwierzytelnienie" }, 401);
   let id = "";
   try { id = String(((await request.json()) as { id?: unknown }).id ?? ""); } catch { return json({ error: "Nieprawidłowy JSON" }, 400); }
   return (await uniewaznijKluczKonta(env, u.id, id)) ? json({ ok: true }) : json({ error: "Nie znaleziono klucza" }, 404);
@@ -329,7 +329,7 @@ async function abonamentDlaWitryny(request: Request, env: Env): Promise<WierszAb
   const podany = request.headers.get("X-Worker-Secret") || "";
   if (!env.WORKER_SECRET || !rownyStaly(podany, env.WORKER_SECRET)) return json({ ok: false, kod: "brak_upowaznienia" }, 401);
   const u = await uzytkownikZSesji(request, env);
-  if (!u) return json({ error: "Unauthorized" }, 401);
+  if (!u) return json({ error: "Wymagane uwierzytelnienie" }, 401);
   // ?rodzaj=konto wskazuje plan konta (rezygnacja z planu w panelu); bez parametru — abonament analiz.
   const rodzina: RodzinaAbonamentu = new URL(request.url).searchParams.get("rodzaj") === "konto" ? "konto" : "analizy";
   const a = await wierszPoUzytkowniku(env, u.id, rodzina);

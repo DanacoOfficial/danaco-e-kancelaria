@@ -243,7 +243,7 @@ export async function handleZamowProdukt(request: Request, env: Env): Promise<Re
   }
   if (!cena) {
     return json({
-      error: "Zakup tego produktu przez stronę nie jest jeszcze włączony. Napisz na b2b@e-kancelaria.app, a przygotujemy ofertę.",
+      error: "Zakup tego produktu przez stronę nie jest jeszcze włączony. Napisz do nas przez formularz kontaktowy (e-kancelaria.app/kontakt) albo na support@e-kancelaria.app, a przygotujemy ofertę.",
       kod: "niedostepny",
     }, 409);
   }

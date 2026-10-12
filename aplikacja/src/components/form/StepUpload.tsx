@@ -2,7 +2,7 @@
 
 import { useState, useCallback, useRef } from "react";
 import { Upload, X, FileText, Camera, FileSearch, Info } from "lucide-react";
-import { MAKS_PLIKOW, ROZSZERZENIA_PLIKOW_ZGLOSZENIA, wybierzPlikiZgloszenia } from "./pliki-zgloszenia";
+import { ROZSZERZENIA_PLIKOW_ZGLOSZENIA, wybierzPlikiZgloszenia } from "./pliki-zgloszenia";
 
 interface UploadedFile {
   file: File;
@@ -12,7 +12,7 @@ interface UploadedFile {
 interface StepUploadProps {
   files: UploadedFile[];
   onFilesChange: (files: UploadedFile[]) => void;
-  /** Pliki wybrane z przestrzeni konta: zajmują miejsca w tym samym limicie 10 plików sprawy. */
+  /** Pliki wybrane z przestrzeni konta: są liczone razem z plikami sprawy. */
   plikowZKonta?: number;
 }
 
@@ -154,7 +154,7 @@ export default function StepUpload({ files, onFilesChange, plikowZKonta = 0 }: S
       {/* File counter & total size */}
       {files.length > 0 && (
         <div className="mt-3 flex items-center justify-between text-xs text-[var(--color-text-muted)]">
-          <span>{files.length + plikowZKonta} / {MAKS_PLIKOW} plików</span>
+          <span>{files.length + plikowZKonta} plików</span>
           <span>
             {(files.reduce((s, f) => s + f.file.size, 0) / (1024 * 1024)).toFixed(1)} MB łącznie
           </span>

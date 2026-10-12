@@ -42,7 +42,6 @@ interface Props {
   emailKonta?: string;
 }
 
-const MAKS_PLIKOW = 10;
 const POLE = "mt-1 w-full rounded-xl border border-[var(--color-border-default)] bg-[var(--color-bg-surface)] p-3 text-sm text-[var(--color-text-primary)]";
 
 /**
@@ -151,7 +150,7 @@ export default function ZamowProdukt({ produktId, etykieta, akcent = "var(--colo
         setOstrzezenie(`Nie udało się dołączyć ${pliki.length} plików do zamówienia. Możesz je wysłać na support@e-kancelaria.app.`);
       } else if (d.caseId && d.caseToken && pliki.length) {
         let nieudane = 0;
-        for (const plik of pliki.slice(0, MAKS_PLIKOW)) {
+        for (const plik of pliki) {
           const fd = new FormData();
           fd.append("file", plik);
           fd.append("caseId", d.caseId);
@@ -268,7 +267,7 @@ export default function ZamowProdukt({ produktId, etykieta, akcent = "var(--colo
                       Dokumenty (opcjonalnie)
                       <input type="file" multiple accept={ROZSZERZENIA_PLIKOW_ZGLOSZENIA} className="mt-1 block text-sm"
                         onChange={(e) => {
-                          // Te same limity co w Workerze (format, 20 MB na plik, 60 MB razem, 10 plików).
+                          // Te same limity co w Workerze (format i 20 MB na plik).
                           const { przyjete, bledy } = wybierzPlikiZgloszenia([], Array.from(e.target.files ?? []));
                           setPliki(przyjete);
                           setOstrzezenie(bledy.length ? `Pominięto: ${bledy.join(" · ")}` : null);

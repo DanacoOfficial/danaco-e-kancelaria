@@ -250,7 +250,7 @@ const faq = [
   },
   {
     q: "W jakich sprawach LexArena działa?",
-    a: "Sprawy cywilne (spadki, odszkodowania, nieruchomości), gospodarcze, prawa pracy, konsumenckie i rodzinne (bez wątków karnych). Nie obsługujemy spraw karnych — ryzyko konsekwencji dla wolności jest zbyt wysokie, żeby powierzać je symulatorowi.",
+    a: "Sprawy cywilne (spadki, odszkodowania, nieruchomości), gospodarcze, prawa pracy, konsumenckie, rodzinne oraz karne.",
   },
   {
     q: "Jak długo trwa pełne przygotowanie?",

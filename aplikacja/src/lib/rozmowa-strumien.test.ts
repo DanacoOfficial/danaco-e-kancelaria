@@ -11,8 +11,8 @@ vi.mock("@/lib/przepisy", async (oryginal) => ({
   })),
 }));
 
-vi.mock("@/lib/rozmowa-silnik", async (oryginal) => ({
-  ...(await oryginal<typeof import("@/lib/rozmowa-silnik")>()),
+vi.mock("@/lib/conversation-engine", async (oryginal) => ({
+  ...(await oryginal<typeof import("@/lib/conversation-engine")>()),
   wywolajSilnik: vi.fn((dane: { sygnal?: AbortSignal }) => {
     if (dane.sygnal) sygnaly.push(dane.sygnal);
     return new Promise((ok) => dane.sygnal?.addEventListener("abort", () => ok({ ok: false, kod: "przerwane" })));

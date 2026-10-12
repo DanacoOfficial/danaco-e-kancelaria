@@ -11,7 +11,7 @@ describe("wywolajSilnik", () => {
     vi.stubEnv("LEX_SILNIK_SEKRET", "sekret-testowy");
     const fetchMock = vi.fn(async () => new Response(JSON.stringify({ ok: true, wynik: { odpowiedz: [] } }), { status: 200 }));
     vi.stubGlobal("fetch", fetchMock);
-    const { wywolajSilnik } = await import("./rozmowa-silnik");
+    const { wywolajSilnik } = await import("./conversation-engine");
 
     await wywolajSilnik({ pytanie: "Przedawnienie roszczeń z umowy o dzieło" });
 

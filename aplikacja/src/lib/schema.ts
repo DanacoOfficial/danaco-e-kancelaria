@@ -13,10 +13,6 @@ import { PLANY_CENY } from "@/data/plans";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://e-kancelaria.app";
 
-// Dla fraz „adwokat”, „radca”, „kancelaria”: dane strukturalne mówią wprost, czym usługa jest (stan faktyczny, bez reprezentacji).
-const OPIS_USLUGI_AI =
-  "Usługa oparta na sztucznej inteligencji: analiza sprawy i projekt pisma. Platforma nie jest kancelarią adwokacką ani radcowską i nie reprezentuje klientów przed sądem.";
-
 // ---------- Breadcrumb ----------
 
 export interface BreadcrumbItem {
@@ -141,7 +137,6 @@ export function localBusinessSchema(input: LocalBusinessInput) {
     "@type": "Service",
     name: `e-kancelaria.app — ${input.serviceType} ${input.cityLocative ?? input.cityName}`,
     description: input.description,
-    disambiguatingDescription: OPIS_USLUGI_AI,
     // Nazwy alternatywne z miastem (R47: frazy w metadanych); bez „adwokat/radca/kancelaria adwokacka” — usługa nią nie jest.
     alternateName: [`Pomoc prawna ${input.cityName}`, `Pomoc prawna online ${input.cityName}`, `Analiza prawna online ${input.cityName}`],
     url,
@@ -202,7 +197,6 @@ export function serviceOfferSchema(input: ServiceOfferInput) {
     "@type": "Service",
     name: input.serviceName,
     description: input.description,
-    disambiguatingDescription: OPIS_USLUGI_AI,
     serviceType: input.serviceName,
     url,
     provider: {

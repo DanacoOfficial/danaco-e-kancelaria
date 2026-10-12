@@ -53,9 +53,6 @@ const legalServiceSchema = {
   "@type": "LegalService",
   name: "e-kancelaria.app",
   description: "Platforma pomocy prawnej online — analiza dokumentów, strategia działania i gotowe pisma procesowe",
-  // Dla fraz „adwokat”, „radca”, „kancelaria”: usługa AI bez reprezentacji — dane strukturalne mówią to wprost.
-  disambiguatingDescription:
-    "Usługa oparta na sztucznej inteligencji: analiza sprawy i projekt pisma. Platforma nie jest kancelarią adwokacką ani radcowską i nie reprezentuje klientów przed sądem.",
   serviceType: ["Analiza prawna online", "Projekt pisma procesowego", "Baza przepisów DanacoLex"],
   // Frazy w danych strukturalnych, nie w treści strony (decyzja właściciela R47): nazwy alternatywne, tematy i zasięg.
   alternateName: ["Kancelaria pomocy prawnej online", "Pomoc prawna online", "Analiza prawna online"],

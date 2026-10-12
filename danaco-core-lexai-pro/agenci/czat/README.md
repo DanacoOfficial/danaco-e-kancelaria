@@ -12,7 +12,6 @@ boczny). Bieg: `/asystent` silnika 8792, tryb `czat`, bez narzędzi.
 |---|---|---|---|
 | `README.md` | ten plik | admin | tak |
 | `prompt-systemowy.md` | prompt systemowy agenta (dawniej `silnik/prompt-asystent.md`, treść bez zmian) | właściciel | tak |
-| `ustawienia.json` | ustawienia Claude Code biegu (`--settings`) | admin | tak |
 
 ## Sprzątanie
 Nic do sprzątania.

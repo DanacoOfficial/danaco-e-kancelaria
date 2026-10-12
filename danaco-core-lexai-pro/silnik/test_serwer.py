@@ -17,6 +17,8 @@ import unittest
 from http.server import ThreadingHTTPServer
 from unittest import mock
 
+import atrapa_code_cli
+
 KATALOG = os.path.dirname(os.path.abspath(__file__))
 SEKRET = "sekret-testowy"
 _TMP = tempfile.TemporaryDirectory()
@@ -46,6 +48,7 @@ def _zaladuj():
 
 
 S = _zaladuj()
+atrapa_code_cli.zainstaluj(S, _TMP.name)
 
 
 def proces(kod=0, stdout="", stderr=""):
@@ -309,7 +312,7 @@ class TestLexArena(CzystyStan):
             return odpowiedz
         return wywolania, [
             mock.patch.object(S.subprocess, "run", side_effect=uruchom),
-            mock.patch.object(S, "polecenie_w_piaskownicy", side_effect=lambda p, profil, katalog="", odczyt=(): p),
+            mock.patch.object(S, "polecenie_w_piaskownicy", side_effect=lambda p, zestaw, miejsce, katalog="", odczyt=(): p),
         ]
 
     def uruchom(self, dane, *odpowiedzi):
@@ -330,9 +333,11 @@ class TestLexArena(CzystyStan):
         self.assertTrue(wynik["ok"], wynik)
         self.assertEqual(wynik["odpowiedz"], "SĘDZIA: Na jakiej podstawie wnosi Pan sprzeciw?\nPEŁNOMOCNIK PRZECIWNIKA: Termin już upłynął.")
         polecenie = wywolania[0]["polecenie"]
-        self.assertEqual(wywolania[0]["limit"], 50)
+        self.assertEqual(wywolania[0]["limit"], 54)   # jedno miejsce `lexarena` (RuntimeMaxSec=84 minus zapas 30 s)
         self.assertTrue(polecenie[polecenie.index("--system-prompt-file") + 1].endswith("agenci/lexarena-runda/prompt-systemowy.md"))
-        self.assertTrue(polecenie[polecenie.index("--settings") + 1].endswith("agenci/lexarena-runda/ustawienia.json"))
+        self.assertTrue(polecenie[polecenie.index("--settings") + 1].endswith("miejsca/e-kancelaria/lexarena/ustawienia.json"))
+        self.assertEqual(polecenie[0], S.miejsce_agenta("lexarena-runda").program)
+        self.assertEqual(polecenie[polecenie.index("--model") + 1], "claude-opus-5-5")
         self.assertEqual(polecenie[polecenie.index("--tools") + 1], "")
         self.assertIn("RODZAJ SPRAWY: windykacja", polecenie[2])
         self.assertIn(self.BRIEF, polecenie[2])
@@ -392,7 +397,7 @@ class TestLexArena(CzystyStan):
     def test_zwykle_tryby_asystenta_nie_ida_do_lexareny(self):
         with mock.patch.object(S, "uruchom_lexarena") as lexarena:
             with mock.patch.object(S.subprocess, "run", return_value=self.koperta("Odpowiedź czatu.")), \
-                 mock.patch.object(S, "polecenie_w_piaskownicy", side_effect=lambda p, profil, katalog="", odczyt=(): p):
+                 mock.patch.object(S, "polecenie_w_piaskownicy", side_effect=lambda p, zestaw, miejsce, katalog="", odczyt=(): p):
                 S.uruchom_asystenta({"tryb": "czat", "pytanie": "Ile kosztuje analiza?"})
             lexarena.assert_not_called()
 
@@ -726,6 +731,69 @@ class TestPriorytetuNaSlotach(CzystyStan):
         self.assertEqual((meta["rownolegle"], meta["konta"]), (1, ["profil-c"]))
         self.assertEqual(self.licznik["maks_priorytet"], 1)
         self.assertEqual(set(self.licznik["konta"]), {PROFILE[2]})
+
+
+class TestPoleceniaAnalizyZMiejsca(CzystyStan):
+    """Polecenie biegu analizy składa się z miejsca e-kancelaria/analiza i z elementów zależnych od sprawy."""
+
+    KOPERTA = TestPriorytetuNaSlotach.KOPERTA
+
+    def bieg(self, dane, **opcje):
+        polecenia = []
+
+        def przebieg(polecenie, srodowisko, limit_s, cisza_s, dziennik="", katalog=""):
+            polecenia.append((polecenie, srodowisko))
+            return proces(0, self.KOPERTA), ""
+
+        with mock.patch.object(S, "przebieg_cli", przebieg), mock.patch.object(S, "PIASKOWNICA", "wylaczona"), \
+                mock.patch.object(S, "zuzycie", S.konta.ZuzycieKont("")):
+            wynik = S._bieg_cli(dane, "", "metodyka", 600, None, "Polecenie próbne.", False, "glowny", **opcje)
+        return wynik, polecenia
+
+    def test_program_model_narzedzia_i_tryb_pochodza_z_miejsca(self):
+        wynik, polecenia = self.bieg({"plan": "basic", "kategoria": "windykacja", "sprawa_id": "m1"})
+        self.assertTrue(wynik["ok"], wynik)
+        polecenie, srodowisko = polecenia[0]
+        m = S.miejsce_agenta("analiza")
+        self.assertEqual(polecenie[:3], [m.program, "-p", "Polecenie próbne."])
+        for flaga, wartosc in (("--model", "claude-opus-5-5"), ("--effort", "low"), ("--permission-mode", "dontAsk"),
+                               ("--tools", "Bash,Read,Write,Edit,Glob,Grep,TodoWrite,Skill,ToolSearch"), ("--setting-sources", ""),
+                               ("--settings", m.argument("--settings")), ("--output-format", "stream-json")):
+            self.assertEqual(polecenie.count(flaga), 1, flaga)
+            self.assertEqual(polecenie[polecenie.index(flaga) + 1], wartosc, flaga)
+        self.assertEqual(polecenie[polecenie.index("--fallback-model") + 1], S.MODEL_ZAPASOWY)
+        self.assertEqual(polecenie[polecenie.index("--plugin-dir") + 1], S.WTYCZKA)
+        self.assertEqual(polecenie[polecenie.index("--system-prompt-file") + 1], S.ZESTAWY_AGENTOW["analiza"].prompt)
+        self.assertIn("--allowed-tools", polecenie)
+        self.assertIn("--disallowed-tools", polecenie)
+        self.assertEqual(wynik["model"], "claude-opus-5-5")
+        self.assertEqual(srodowisko["CLAUDE_CODE_DISABLE_CLAUDE_MDS"], "1")
+        self.assertEqual(srodowisko["DANACO_MIEJSCE"], "e-kancelaria/analiza")
+
+    def test_analiza_na_najwyzszej_glebokosci_podnosi_wysilek_tylko_o_wartosc_aplikacji(self):
+        _, polecenia = self.bieg({"plan": "pro", "dodatki": ["lex-boost-plus"], "kategoria": "windykacja", "sprawa_id": "m2"})
+        polecenie = polecenia[0][0]
+        self.assertEqual(polecenie.count("--effort"), 1)
+        self.assertEqual(polecenie[polecenie.index("--effort") + 1], S.WYSILEK_MAKS)
+
+    def test_brak_konfiguracji_miejsca_nie_zajmuje_konta_i_nie_liczy_zuzycia(self):
+        zuzycie = S.konta.ZuzycieKont("")
+        with mock.patch.object(S, "CODE_CLI", "/nie/ma/takiego/polecenia"), mock.patch.object(S, "zuzycie", zuzycie), \
+                mock.patch.object(S, "przebieg_cli") as przebieg, mock.patch("builtins.print"):
+            wynik = S.uruchom_cli({"plan": "basic", "kategoria": "windykacja", "sprawa_id": "m3"}, tekst="x")
+        przebieg.assert_not_called()
+        self.assertEqual((wynik["ok"], wynik["kod"]), (False, "brak_konfiguracji_cli"))
+        self.assertEqual(S.pula.stan()["zwykle_w_toku"], 0)
+
+    def test_stan_pokazuje_dostepnosc_miejsc_i_model(self):
+        S._stan_miejsc.update(czas=0.0, wynik={})
+        stan = S.stan_miejsc()
+        self.assertEqual(set(stan), set(S.ZESTAWY_AGENTOW))
+        self.assertEqual(stan["czat"], {"ok": True, "model": "claude-haiku-5-5"})
+        with mock.patch.object(S, "CODE_CLI", "/nie/ma/takiego/polecenia"):
+            S._stan_miejsc.update(czas=0.0, wynik={})
+            self.assertFalse(S.stan_miejsc()["czat"]["ok"])
+        S._stan_miejsc.update(czas=0.0, wynik={})
 
 
 class TestAudytu20261008(CzystyStan):

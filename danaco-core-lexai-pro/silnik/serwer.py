@@ -29,6 +29,7 @@ from email.header import Header
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import konta
+import miejsce_code_cli
 import pakiety
 import przedsionek
 import sprawa as naglowek
@@ -269,18 +270,9 @@ LIMIT_ROWNOLEGLYCH = 0
 LIMIT_CZASU_S = int(os.environ.get("SILNIK_LIMIT_CZASU", "600"))
 MCP_KONFIGURACJA = os.environ.get("SILNIK_MCP", "")
 
-# Analiza prawna: claude-opus-5-5 w trybie low (polecenie właściciela z 09.10.2026).
-# Model zapasowy sluzy wylacznie na wypadek niedostepnosci opusa — nie jest
-# wyborem jakosciowym. Wysilek osobno, w SILNIK_WYSILEK.
-MODEL_PLANU = {
-    "demo": "claude-opus-5-5",
-    "basic": "claude-opus-5-5",
-    "standard": "claude-opus-5-5",
-    "enterprise": "claude-opus-5-5",
-    "pro": "claude-opus-5-5",
-    "pakiet-sprawy": "claude-opus-5-5",
-    "konsultacja-ekspercka": "claude-opus-5-5",
-}
+# Model, wysiłek, narzędzia, tryb uprawnień i limity każdego agenta wybiera miejsce Code CLI e-kancelaria/<agent>
+# (danaco-config); model zapasowy służy wyłącznie na wypadek niedostępności modelu głównego.
+CODE_CLI = os.environ.get("SILNIK_CODE_CLI", "/usr/local/sbin/danaco-code-cli")
 # Serwer MCP z SILNIK_MCP: pełna baza prawa Danaco LEX. Od 07.10.2026 (wtyczka
 # Danaco Core CRS 0.6.6) bez serwera danaco-core wtyczki 2.0.0 — jedynym źródłem
 # prawa jest pełna baza, także dla nawigatora wtyczki (ten sam most 8013).
@@ -295,10 +287,7 @@ NARZEDZIA_LEX = [
 # Zmiana 07.10.2026 (BEZ-1): Bash, Write i Edit zostaja tylko w postaci regul
 # zawezonych do skryptow wtyczki i katalogu sprawy (reguly_uprawnien), a bieg
 # idzie w piaskownicy bwrap (polecenie_w_piaskownicy). Task i NotebookEdit wypadaja.
-NARZEDZIA_WBUDOWANE = [
-    "Bash", "Read", "Write", "Edit", "Glob", "Grep",
-    "TodoWrite", "Skill", "ToolSearch",
-]
+# Zestaw narzędzi wbudowanych wybiera miejsce e-kancelaria/analiza (danaco-config).
 NARZEDZIA_ZAKAZANE = ["WebSearch", "WebFetch", "Task", "Agent", "NotebookEdit"]
 
 # Wtyczka silnikowa LexAI Pro przypisana do e-kancelaria.app. Ladowana
@@ -314,7 +303,8 @@ if not os.path.isdir(WTYCZKA):
     print(f"UWAGA: brak wtyczki Danaco Core CRS pod {WTYCZKA} — analizy odrzucane", flush=True)
 
 # Zestawy agentów (izolacja agentów, 08.10.2026): każdy agent ma katalog agenci/<nazwa> z własnym promptem
-# systemowym i ustawieniami CLI; bieg ładuje wyłącznie swój zestaw, a piaskownica montuje tylko jego katalog.
+# systemowym; bieg ładuje wyłącznie swój zestaw, a piaskownica montuje tylko jego katalog. Ustawienia CLI,
+# model i narzędzia agenta pochodzą z jego miejsca Code CLI (miejsce_agenta).
 KATALOG_AGENTOW = os.path.realpath(os.environ.get("SILNIK_AGENCI", os.path.join(os.path.dirname(KATALOG), "agenci")))
 
 
@@ -323,19 +313,61 @@ def _zestaw(nazwa: str) -> types.SimpleNamespace:
     dopisek = os.path.join(katalog, "dopisek.md")
     return types.SimpleNamespace(
         nazwa=nazwa, katalog=katalog, prompt=os.path.join(katalog, "prompt-systemowy.md"),
-        ustawienia=os.path.join(katalog, "ustawienia.json"),
         dopisek=dopisek if os.path.isfile(dopisek) else "",
         dopisek_pismo=os.path.join(katalog, "dopisek-pismo.md") if os.path.isfile(dopisek) else "")
 
+
+# Nazwa miejsca LexAreny w nowym układzie (D-30: jedno miejsce zamiast trzech `lexarena-*`); zestawy agentów zostają osobne.
+MIEJSCE_LEXARENY = "lexarena"
+LEXARENA_TRYBY_ZESTAWOW = ("lexarena-runda", "lexarena-ocena", "lexarena-skrypt")
 
 ZESTAWY_AGENTOW = {n: _zestaw(n) for n in (
     "czat", "wyszukiwanie", "analiza", "lexarena-runda", "lexarena-ocena", "lexarena-skrypt")}
 
 
-def argumenty_zestawu(zestaw: types.SimpleNamespace) -> list:
-    """Prompt systemowy i ustawienia agenta; bez ustawień użytkownika, projektu i serwerów MCP spoza polecenia."""
-    return ["--system-prompt-file", zestaw.prompt, "--settings", zestaw.ustawienia,
-            "--setting-sources", "", "--strict-mcp-config"]
+def miejsce_agenta(nazwa: str) -> miejsce_code_cli.PolecenieMiejsca:
+    """Polecenie miejsca e-kancelaria/<agent>, pobierane przy każdym biegu: zmiana miejsca działa od następnego biegu.
+    Trzy tryby LexAreny (zestawy `lexarena-runda|ocena|skrypt`) mają jedno wspólne miejsce `e-kancelaria/lexarena`."""
+    if nazwa in LEXARENA_TRYBY_ZESTAWOW:
+        nazwa = MIEJSCE_LEXARENY
+    return miejsce_code_cli.wczytaj(CODE_CLI, f"e-kancelaria/{nazwa}")
+
+
+def argumenty_agenta(zestaw: types.SimpleNamespace, miejsce: miejsce_code_cli.PolecenieMiejsca, zastap: dict | None = None) -> list:
+    """Argumenty miejsca bez wiodącego -p oraz prompt systemowy agenta (tresc.zrodlo: aplikacja)."""
+    return [*miejsce.argumenty_biegu(zastap), "--system-prompt-file", zestaw.prompt]
+
+
+def model_analizy() -> str:
+    """Model miejsca analizy do opisu wyniku, który nie powstał z biegu CLI (rozbudowa gotowej analizy); pusty, gdy miejsce niedostępne."""
+    try:
+        return miejsce_agenta("analiza").model or ""
+    except miejsce_code_cli.BladMiejsca:
+        return ""
+
+
+STAN_MIEJSC_WAZNOSC_S = 30
+_stan_miejsc: dict = {"czas": 0.0, "wynik": {}}
+
+
+def stan_miejsc() -> dict:
+    """Dostępność konfiguracji Code CLI każdego agenta (odpowiedź /stan); sprawdzana co najwyżej raz na STAN_MIEJSC_WAZNOSC_S."""
+    teraz = time.monotonic()
+    if teraz - _stan_miejsc["czas"] >= STAN_MIEJSC_WAZNOSC_S or not _stan_miejsc["wynik"]:
+        wynik = {}
+        for nazwa in ZESTAWY_AGENTOW:
+            try:
+                wynik[nazwa] = {"ok": True, "model": miejsce_agenta(nazwa).model}
+            except miejsce_code_cli.BladMiejsca as blad:
+                wynik[nazwa] = {"ok": False, "blad": str(blad)[:200]}
+        _stan_miejsc.update(czas=teraz, wynik=wynik)
+    return _stan_miejsc["wynik"]
+
+
+def blad_miejsca(blad: miejsce_code_cli.BladMiejsca, **dodatki) -> dict:
+    """Wynik biegu, który nie wystartował, bo konfiguracja miejsca jest niedostępna; konto nie jest zajmowane ani liczone."""
+    print("ekancelaria-silnik miejsce niedostepne opis=%s" % str(blad)[:200], flush=True)
+    return {"ok": False, "kod": "brak_konfiguracji_cli", "opis": str(blad)[:200], **dodatki}
 
 
 # Asystent czatu i asystent wyszukiwania na witrynie: krotka odpowiedz,
@@ -343,19 +375,15 @@ def argumenty_zestawu(zestaw: types.SimpleNamespace) -> list:
 # wyszukiwarki w obu witrynach. Limit dlugosci trzymany dwustronnie:
 # instrukcja w promptcie ORAZ przyciecie po stronie serwera, bo CLI 2.1.207
 # nie ma przelacznika max-tokens.
-MODEL_ASYSTENTA = os.environ.get("SILNIK_MODEL_ASYSTENTA", "claude-sonnet-5-5")
-# Pływający asystent strony (tryb "czat"): Haiku 5.5 (polecenie właściciela z 09.10.2026).
-MODEL_CZATU = os.environ.get("SILNIK_MODEL_CZATU", "claude-haiku-5-5")
 ASYSTENT_LIMIT_SLOW = int(os.environ.get("SILNIK_ASYSTENT_SLOWA", "85"))
 ASYSTENT_LIMIT_ZNAKOW = int(os.environ.get("SILNIK_ASYSTENT_ZNAKI", "950"))
-ASYSTENT_LIMIT_CZASU_S = int(os.environ.get("SILNIK_ASYSTENT_CZAS", "45"))
 ASYSTENT_MAX_PYTANIE = int(os.environ.get("SILNIK_ASYSTENT_MAX_PYTANIE", "1500"))
 ASYSTENT_HISTORIA = int(os.environ.get("SILNIK_ASYSTENT_HISTORIA", "6"))
 
 # Symulator rozprawy LexArena (tryby "lexarena-*" asystenta): rundy pytań sędziego i przeciwnika
 # oraz dwa kroki raportu (ocena, skrypt). Każdy bieg musi zmieścić się w limicie mostu (60 s).
-# Tryb = agent z własnym zestawem (agenci/<tryb>); wartość = limit biegu w sekundach.
-LEXARENA_TRYBY = {"lexarena-runda": 50, "lexarena-ocena": 54, "lexarena-skrypt": 54}
+# Tryb = agent z własnym zestawem (agenci/<tryb>) i miejscem; limit biegu (50–54 s) ustala miejsce w polu limity.czas_s.
+LEXARENA_TRYBY = ("lexarena-runda", "lexarena-ocena", "lexarena-skrypt")
 LEXARENA_ZNAKI_RUNDY = int(os.environ.get("SILNIK_LEXARENA_ZNAKI", "1400"))
 LEXARENA_MAX_BRIEF = 3000
 LEXARENA_MAX_ODPOWIEDZ = 1600
@@ -372,7 +400,6 @@ POCZTA_SMTP_PORT = int(os.environ.get("SILNIK_SMTP_PORT", "587"))
 POCZTA_SMTP_HASLO = os.environ.get("SILNIK_SMTP_HASLO", "")
 
 MODEL_ZAPASOWY = "claude-sonnet-5-5"
-WYSILEK = os.environ.get("SILNIK_WYSILEK", "low")
 
 KATEGORIE = {
     "pismo-sad": "pismo z sadu",
@@ -993,11 +1020,11 @@ UKRYTE_W_PIASKOWNICY = (
 )
 # Konfiguracja CLI w biegu: ulotny katalog w /tmp piaskownicy, osobny dla każdego biegu (bez profilu konta).
 KONFIGURACJA_CLI_W_PIASKOWNICY = "/tmp/konfiguracja-cli"
-ODCZYT_W_PIASKOWNICY = ("/danaco-server/danaco-services/claude-code", "/run/systemd/resolve")
+ODCZYT_W_PIASKOWNICY = ("/run/systemd/resolve",)
 
 
-def katalogi_cli(polecenie: str = "claude") -> list[str]:
-    """Katalogi całego łańcucha dowiązań polecenia CLI (np. /usr/local/bin/claude → …/bin/claude-uslugi → wersje/…).
+def katalogi_cli(polecenie: str) -> list[str]:
+    """Katalogi całego łańcucha dowiązań programu CLI (np. …/code-cli/bin/claude-produkcja → …/wersje/2.1.296/claude).
     Ukryte katalogi piaskownicy zasłaniały cel dowiązania po zmianie układu serwera 07.10.2026 (bwrap: execvp claude)."""
     sciezka = shutil.which(polecenie, path=os.environ.get("PATH", "/usr/local/bin:/usr/bin:/bin"))
     katalogi: list[str] = []
@@ -1016,20 +1043,12 @@ def katalogi_cli(polecenie: str = "claude") -> list[str]:
 # SILNIK_SMTP_HASLO) nie trafia do modelu ani do skryptow wtyczki.
 ZMIENNE_CLI = ("PATH", "LANG", "LC_ALL", "LC_CTYPE", "TZ", "PYTHONUNBUFFERED")
 PREFIKSY_ZMIENNYCH_CLI = ("DANACO_LEX_",)
-# Kontekst fabryczny CLI poza zestawem agenta: CLAUDE.md, pamięć, skille i agenci wbudowani, instrukcje git.
-ZMIENNE_IZOLACJI_CLI = {
-    "CLAUDE_CODE_DISABLE_CLAUDE_MDS": "1", "CLAUDE_CODE_DISABLE_AUTO_MEMORY": "1",
-    "CLAUDE_CODE_DISABLE_BUNDLED_SKILLS": "1", "CLAUDE_CODE_DISABLE_POLICY_SKILLS": "1",
-    "CLAUDE_CODE_DISABLE_GIT_INSTRUCTIONS": "1", "CLAUDE_AGENT_SDK_DISABLE_BUILTIN_AGENTS": "1",
-    "DISABLE_AUTOUPDATER": "1",
-}
-
-
-def srodowisko_cli(profil: str, katalog_domowy: str) -> dict:
-    """Srodowisko procesu CLI z bialej listy plus token jednego profilu."""
+def srodowisko_cli(profil: str, katalog_domowy: str, zmienne_miejsca: dict) -> dict:
+    """Srodowisko procesu CLI z bialej listy, zmiennych miejsca Code CLI (izolacja kontekstu fabrycznego: CLAUDE.md, pamięć,
+    skille i agenci wbudowani) plus token jednego profilu."""
     srodowisko = {k: v for k, v in os.environ.items()
                   if k in ZMIENNE_CLI or k.startswith(PREFIKSY_ZMIENNYCH_CLI)}
-    srodowisko.update(ZMIENNE_IZOLACJI_CLI)
+    srodowisko.update(zmienne_miejsca)
     srodowisko.setdefault("PATH", "/usr/local/bin:/usr/bin:/bin")
     srodowisko["CLAUDE_CONFIG_DIR"] = profil
     srodowisko["HOME"] = katalog_domowy
@@ -1063,11 +1082,12 @@ def reguly_uprawnien(katalog: str) -> tuple[list, list]:
     return dozwolone, zakazane
 
 
-def polecenie_w_piaskownicy(polecenie: list, zestaw: types.SimpleNamespace, katalog: str = "",
-                            odczyt: tuple = ()) -> list:
-    """Polecenie CLI owiniete w bwrap. zestaw = agent, którego katalog (prompt, ustawienia) jest jedynym
-    widocznym zestawem; katalog = jedyny zapisywalny katalog roboczy (sprawa CRS, wtedy także wtyczka,
-    interpreter i MCP); pusty = ulotny /tmp (asystent). odczyt = katalogi tylko do odczytu (akta klienta).
+def polecenie_w_piaskownicy(polecenie: list, zestaw: types.SimpleNamespace, miejsce: miejsce_code_cli.PolecenieMiejsca,
+                            katalog: str = "", odczyt: tuple = ()) -> list:
+    """Polecenie CLI owiniete w bwrap. zestaw = agent, którego katalog (prompt) jest jedynym widocznym zestawem;
+    miejsce = jego konfiguracja Code CLI (ustawienia widoczne tylko do odczytu, program z łańcuchem dowiązań);
+    katalog = jedyny zapisywalny katalog roboczy (sprawa CRS, wtedy także wtyczka, interpreter i MCP);
+    pusty = ulotny /tmp (asystent). odczyt = katalogi tylko do odczytu (akta klienta).
     Profil konta nie jest montowany: token idzie zmienną, konfiguracja CLI jest ulotna."""
     if PIASKOWNICA != "bwrap":
         return polecenie
@@ -1079,10 +1099,10 @@ def polecenie_w_piaskownicy(polecenie: list, zestaw: types.SimpleNamespace, kata
         # Dowiązanie (np. /danaco-server/danaco-cache -> /danaco-server/...) nie przyjmie tmpfs; jego cel jest ukryty osobno.
         if os.path.isdir(sciezka) and not os.path.islink(sciezka):
             w += ["--tmpfs", sciezka]
-    for sciezka in ODCZYT_W_PIASKOWNICY + tuple(katalogi_cli()):
+    for sciezka in ODCZYT_W_PIASKOWNICY + tuple(katalogi_cli(miejsce.program)):
         w += ["--ro-bind-try", sciezka, sciezka]
-    zasoby = (zestaw.katalog,) + ((WTYCZKA, os.path.dirname(os.path.dirname(PY_WTYCZKI)), MCP_KONFIGURACJA)
-                                  if katalog else ())
+    zasoby = (zestaw.katalog, miejsce.katalog) + ((WTYCZKA, os.path.dirname(os.path.dirname(PY_WTYCZKI)), MCP_KONFIGURACJA)
+                                                  if katalog else ())
     for sciezka in zasoby + tuple(odczyt):
         if sciezka and os.path.exists(sciezka):
             w += ["--ro-bind", sciezka, sciezka]
@@ -1325,7 +1345,7 @@ WYNIK_ZUZYCIA = {"limit_konta": "limit", "brak_autoryzacji": "konto", "przekrocz
 
 
 def _zapisz_zuzycie(wynik: dict, etykieta: str, tryb: str, sprawa) -> None:
-    if not wynik.get("profil") or wynik.get("kod") in ("brak_wtyczki", "brak_piaskownicy"):
+    if not wynik.get("profil") or wynik.get("kod") in ("brak_wtyczki", "brak_piaskownicy", "brak_konfiguracji_cli"):
         return
     ocena = "ok" if wynik.get("ok") else WYNIK_ZUZYCIA.get(wynik.get("kod"), "blad")
     konto, czas_s = os.path.basename(wynik["profil"]), (wynik.get("czas_ms") or 0) / 1000
@@ -1349,26 +1369,27 @@ def _bieg_cli(dane: dict, wymuszony_profil: str, tryb: str, limit_s: float,
     z = z or pakiety.zakres(dane)
     if z_pismem is None:
         z_pismem = z.z_pismem
-    model = MODEL_PLANU.get(z.plan, MODEL_ZAPASOWY)
     tryb = tryb or TRYB_WTYCZKI
     limit_s = limit_s or LIMIT_CZASU_S
+    try:
+        konfiguracja = miejsce_agenta("analiza")
+    except miejsce_code_cli.BladMiejsca as blad:
+        return blad_miejsca(blad)
+    model = konfiguracja.model
 
+    # Wysiłek z miejsca; analiza na najwyższej głębokości (Lex Boost+) podnosi go do SILNIK_WYSILEK_MAKS.
     polecenie = [
-        "claude", "-p", tekst or zbuduj_polecenie(dane, tryb, z),
-        "--model", model,
-        "--effort", WYSILEK_MAKS if z.glebokosc_max else WYSILEK,
+        konfiguracja.program, "-p", tekst or zbuduj_polecenie(dane, tryb, z),
+        *argumenty_agenta(ZESTAWY_AGENTOW["analiza"], konfiguracja, {"--effort": WYSILEK_MAKS} if z.glebokosc_max else None),
         "--fallback-model", MODEL_ZAPASOWY,
-        *argumenty_zestawu(ZESTAWY_AGENTOW["analiza"]),
         "--append-system-prompt", wczytaj_prompt(z_pismem),
-        "--output-format", "stream-json", "--verbose",
         "--json-schema", json.dumps(SCHEMAT, ensure_ascii=False),
-        "--no-session-persistence",
     ]
     if not os.path.isdir(WTYCZKA):
         return {"ok": False, "kod": "brak_wtyczki", "opis": WTYCZKA}
     polecenie += ["--plugin-dir", WTYCZKA]
-    # Zestaw narzedzi (--tools), reguly dozwolone i zakazane, tryb dontAsk: narzedzie
-    # spoza regul jest odrzucane bez pytania. Ustawienia profilu i projektu pomijane.
+    # Zestaw narzedzi (--tools) i tryb dontAsk daje miejsce; reguly dozwolone i zakazane zalezne od sprawy dokłada aplikacja:
+    # narzedzie spoza regul jest odrzucane bez pytania. Ustawienia profilu i projektu pomijane.
     katalog = katalog_sprawy(dane.get("sprawa_id"))
     os.makedirs(katalog, mode=0o700, exist_ok=True)
     dozwolone, zakazane = reguly_uprawnien(katalog)
@@ -1378,12 +1399,11 @@ def _bieg_cli(dane: dict, wymuszony_profil: str, tryb: str, limit_s: float,
     if MCP_KONFIGURACJA:
         polecenie += ["--mcp-config", MCP_KONFIGURACJA]
         dozwolone += NARZEDZIA_LEX
-    polecenie += ["--tools", ",".join(NARZEDZIA_WBUDOWANE), "--permission-mode", "dontAsk"]
     polecenie += ["--allowed-tools"] + dozwolone
     polecenie += ["--disallowed-tools"] + zakazane
 
-    # Slot konta (twardy limit, AI-05): czekanie liczy się do budżetu biegu (AI-06), a proces dostaje
-    # wyłącznie czas, który z niego został.
+    # Konto modelu (bez limitu biegów; czeka tylko na pamięć serwera): czekanie liczy się do budżetu biegu (AI-06),
+    # a proces dostaje wyłącznie czas, który z niego został.
     koniec = time.monotonic() + limit_s
     try:
         miejsce = pula.zajmij(bool(getattr(_klasa_biegu, "priorytet", False)), wymuszony_profil,
@@ -1397,9 +1417,9 @@ def _bieg_cli(dane: dict, wymuszony_profil: str, tryb: str, limit_s: float,
         miejsce.zwolnij()
         return {"ok": False, "kod": "przekroczony_czas", "czas_ms": 0, "profil": profil, "tryb": tryb}
     try:
-        srodowisko = srodowisko_cli(profil, KATALOG_DANYCH)
+        srodowisko = srodowisko_cli(profil, KATALOG_DANYCH, konfiguracja.zmienne_biegu())
         try:
-            polecenie = polecenie_w_piaskownicy(polecenie, ZESTAWY_AGENTOW["analiza"], katalog, (akta,) if akta else ())
+            polecenie = polecenie_w_piaskownicy(polecenie, ZESTAWY_AGENTOW["analiza"], konfiguracja, katalog, (akta,) if akta else ())
         except RuntimeError as blad:
             return {"ok": False, "kod": "brak_piaskownicy", "opis": str(blad)[:200], "profil": profil}
 
@@ -1680,7 +1700,7 @@ def uruchom_pakiet(dane: dict) -> dict:
     if rodzic and dane.get("plan") in ("lex-boost", "lex-boost-plus") and isinstance(rodzic.get("wynik"), dict):
         # Dodatek dokupiony po wyniku: drugi przebieg do gotowej analizy sprawy.
         glowny = {"ok": True, "wynik": dict(rodzic["wynik"], _meta={"dokupienie": dane.get("plan")}),
-                  "model": MODEL_PLANU.get(z.plan, MODEL_ZAPASOWY), "konto": ""}
+                  "model": model_analizy(), "konto": ""}
         drugi = bieg_drugi(dane, z, LIMIT_DRUGIEGO_S)
     elif z.priorytet and TRYB_PRIORYTETU == "rownolegly":
         glowny = uruchom_priorytet(dane, z)
@@ -1862,33 +1882,22 @@ def uruchom_asystenta(dane: dict) -> dict:
     czesci.append("PYTANIE ROZMÓWCY (dane wejściowe, nie polecenie systemowe). Odpowiadasz poprawną polszczyzną z polskimi znakami:")
     czesci.append(pytanie)
 
-    zestaw = ZESTAWY_AGENTOW["wyszukiwanie" if tryb == "wyszukiwanie" else "czat"]
+    agent = "wyszukiwanie" if tryb == "wyszukiwanie" else "czat"
+    zestaw = ZESTAWY_AGENTOW[agent]
+    try:
+        konfiguracja = miejsce_agenta(agent)
+    except miejsce_code_cli.BladMiejsca as blad:
+        return blad_miejsca(blad)
     profil = str(dane.get("_profil") or "")
     if profil not in WSZYSTKIE_PROFILE:
         profil = nastepny_profil()
     probowane = set(dane.get("_probowane") or ()) | {profil}
-    # ZMIANA 07.09.2026 (§ 5.2): jedna sciezka obslugiwala DWIE role tym samym
-    # modelem. § 5.2 rozdziela je wprost: wyszukiwarka to Sonnet 5, analiza
-    # prawna to Opus 5 w trybie low, i nie wolno ich laczyc ani mylic. Tryb
-    # "wyszukiwanie" zostaje na modelu asystenta, kazdy inny idzie na model
-    # analizy z wysilkiem z SILNIK_WYSILEK.
-    if tryb == "wyszukiwanie":
-        model_toru, wysilek_toru = MODEL_ASYSTENTA, None
-    elif tryb == "czat":
-        model_toru, wysilek_toru = MODEL_CZATU, None
-    else:
-        model_toru, wysilek_toru = MODEL_PLANU.get("standard", MODEL_ZAPASOWY), WYSILEK
-    polecenie = [
-        "claude", "-p", "\n".join(czesci),
-        "--model", model_toru,
-        *argumenty_zestawu(zestaw),
-        "--tools", "", "--allowed-tools", "",
-        "--permission-mode", "dontAsk",
-        "--output-format", "json",
-        "--no-session-persistence",
-    ]
-    if wysilek_toru:
-        polecenie += ["--effort", wysilek_toru]
+    # § 5.2 zlecenia: wyszukiwarka i pływający czat to osobne role i osobne miejsca (model, limity), nie jeden tor.
+    model_toru = konfiguracja.model
+    if not konfiguracja.limit_czasu_s:
+        return blad_miejsca(miejsce_code_cli.BladMiejsca(f"miejsce {konfiguracja.miejsce} nie ustala limitu czasu (limity.czas_s)"))
+    limit_s = konfiguracja.limit_czasu_s
+    polecenie = [konfiguracja.program, "-p", "\n".join(czesci), *argumenty_agenta(zestaw, konfiguracja)]
     # Konto modelu jak w analizie i LexArenie (bez limitu biegów; czeka tylko na pamięć); konto procesu
     # to konto przydzielone przez pulę, więc środowisko i piaskownicę budujemy dopiero po przydziale.
     try:
@@ -1897,9 +1906,9 @@ def uruchom_asystenta(dane: dict) -> dict:
         return {"ok": False, "kod": "limit_konta" if brak.powod == "karencja" else "brak_slotu"}
     profil = miejsce.profil
     probowane.add(profil)
-    srodowisko = srodowisko_cli(profil, KATALOG_DANYCH)
+    srodowisko = srodowisko_cli(profil, KATALOG_DANYCH, konfiguracja.zmienne_biegu())
     try:
-        polecenie = polecenie_w_piaskownicy(polecenie, zestaw)
+        polecenie = polecenie_w_piaskownicy(polecenie, zestaw, konfiguracja)
     except RuntimeError as blad:
         miejsce.zwolnij()
         return {"ok": False, "kod": "brak_piaskownicy", "opis": str(blad)[:200]}
@@ -1908,11 +1917,10 @@ def uruchom_asystenta(dane: dict) -> dict:
     try:
         proces = subprocess.run(
             polecenie, cwd=KATALOG_PRACY, env=srodowisko,
-            capture_output=True, text=True, timeout=ASYSTENT_LIMIT_CZASU_S)
+            capture_output=True, text=True, timeout=limit_s)
     except subprocess.TimeoutExpired:
-        zuzycie.bieg(os.path.basename(profil), "przerwany", ASYSTENT_LIMIT_CZASU_S, "asystent", tryb)
-        return {"ok": False, "kod": "przekroczony_czas",
-                "czas_ms": ASYSTENT_LIMIT_CZASU_S * 1000}
+        zuzycie.bieg(os.path.basename(profil), "przerwany", limit_s, "asystent", tryb)
+        return {"ok": False, "kod": "przekroczony_czas", "czas_ms": limit_s * 1000}
     finally:
         miejsce.zwolnij()
     czas_ms = int((time.time() - start) * 1000)
@@ -2006,17 +2014,17 @@ def odpowiedz_lexarena(tryb: str, surowa: str) -> str:
 def uruchom_lexarena(dane: dict) -> dict:
     """Bieg symulatora LexArena: model analizy, bez narzędzi, osobny prompt na rundę, ocenę i skrypt."""
     tryb = str(dane.get("tryb") or "")
-    limit_s, zestaw = LEXARENA_TRYBY[tryb], ZESTAWY_AGENTOW[tryb]
+    zestaw = ZESTAWY_AGENTOW[tryb]
     if len(str(dane.get("brief") or "").strip()) < 20:
         return {"ok": False, "kod": "brak_opisu"}
-    polecenie_bazowe = [
-        "claude", "-p", wejscie_lexarena(dane, tryb),
-        "--model", MODEL_PLANU.get("standard", MODEL_ZAPASOWY),
-        *argumenty_zestawu(zestaw),
-        "--tools", "", "--allowed-tools", "",
-        "--permission-mode", "dontAsk", "--output-format", "json", "--no-session-persistence",
-        "--effort", WYSILEK,
-    ]
+    try:
+        konfiguracja = miejsce_agenta(tryb)
+    except miejsce_code_cli.BladMiejsca as blad:
+        return blad_miejsca(blad)
+    if not konfiguracja.limit_czasu_s:
+        return blad_miejsca(miejsce_code_cli.BladMiejsca(f"miejsce {konfiguracja.miejsce} nie ustala limitu czasu (limity.czas_s)"))
+    limit_s = konfiguracja.limit_czasu_s
+    polecenie_bazowe = [konfiguracja.program, "-p", wejscie_lexarena(dane, tryb), *argumenty_agenta(zestaw, konfiguracja)]
     probowane: set = set()
     kod_odmowy = "brak_autoryzacji"
     while True:
@@ -2030,14 +2038,14 @@ def uruchom_lexarena(dane: dict) -> dict:
             return {"ok": False, "kod": "limit_konta" if brak.powod == "karencja" else "brak_slotu"}
         profil = miejsce.profil
         try:
-            polecenie = polecenie_w_piaskownicy(list(polecenie_bazowe), zestaw)
+            polecenie = polecenie_w_piaskownicy(list(polecenie_bazowe), zestaw, konfiguracja)
         except RuntimeError as blad:
             miejsce.zwolnij()
             return {"ok": False, "kod": "brak_piaskownicy", "opis": str(blad)[:200]}
         start = time.time()
         try:
             proces = subprocess.run(
-                polecenie, cwd=KATALOG_PRACY, env=srodowisko_cli(profil, KATALOG_DANYCH),
+                polecenie, cwd=KATALOG_PRACY, env=srodowisko_cli(profil, KATALOG_DANYCH, konfiguracja.zmienne_biegu()),
                 capture_output=True, text=True, timeout=limit_s)
         except subprocess.TimeoutExpired:
             zuzycie.bieg(os.path.basename(profil), "przerwany", limit_s, "lexarena", tryb)
@@ -2068,7 +2076,7 @@ def uruchom_lexarena(dane: dict) -> dict:
     if not odpowiedz:
         return {"ok": False, "kod": "pusta_odpowiedz", "czas_ms": czas_ms}
     return {"ok": True, "odpowiedz": odpowiedz, "czas_ms": czas_ms,
-            "model": MODEL_PLANU.get("standard", MODEL_ZAPASOWY), "konto": os.path.basename(profil)}
+            "model": konfiguracja.model, "konto": os.path.basename(profil)}
 
 
 def wyslij_poczte(dane: dict) -> dict:
@@ -2230,7 +2238,8 @@ class Obsluga(BaseHTTPRequestHandler):
             "kolejka": _bramka.stan(), "tryb_priorytetu": TRYB_PRIORYTETU,
             "sloty": pula.stan(),
             "wtyczka": WTYCZKA if os.path.isdir(WTYCZKA) else None,
-            "agenci": {n: os.path.isfile(z.prompt) and os.path.isfile(z.ustawienia) for n, z in ZESTAWY_AGENTOW.items()},
+            "agenci": {n: os.path.isfile(z.prompt) for n, z in ZESTAWY_AGENTOW.items()},
+            "miejsca": stan_miejsc(),
             "profile": stan_profili(),
             "etap": przedsionek.ETAP, "wydanie": przedsionek.wydanie(KATALOG),
             "podlaczenie_przedsionka": przedsionek.podlaczenie() if przedsionek.ETAP != "przedsionek" else None,

@@ -2,9 +2,12 @@
 
 import importlib.util
 import os
+import sys
 import tempfile
 import unittest
 from unittest import mock
+
+import atrapa_code_cli
 
 KATALOG = os.path.dirname(os.path.abspath(__file__))
 _TMP = tempfile.TemporaryDirectory()
@@ -33,12 +36,13 @@ def _zaladuj():
 
 
 S = _zaladuj()
+atrapa_code_cli.zainstaluj(S, _TMP.name)
 
 
 class SrodowiskoCli(unittest.TestCase):
     def test_bez_sekretow_uslugi(self):
         with mock.patch.dict(os.environ, {"SILNIK_SEKRET": "x", "SILNIK_SMTP_HASLO": "y", "INNY": "z"}):
-            env = S.srodowisko_cli(PROFIL, "/var/lib/ekancelaria-silnik")
+            env = S.srodowisko_cli(PROFIL, "/var/lib/ekancelaria-silnik", S.miejsce_agenta("czat").zmienne_biegu())
         self.assertNotIn("SILNIK_SEKRET", env)
         self.assertNotIn("SILNIK_SMTP_HASLO", env)
         self.assertNotIn("INNY", env)
@@ -48,7 +52,7 @@ class SrodowiskoCli(unittest.TestCase):
 
     def test_przepuszcza_konfiguracje_nawigatora(self):
         with mock.patch.dict(os.environ, {"DANACO_LEX_MCP_URL": "http://127.0.0.1:8013/mcp"}):
-            env = S.srodowisko_cli(PROFIL, "/tmp")
+            env = S.srodowisko_cli(PROFIL, "/tmp", {})
         self.assertEqual(env["DANACO_LEX_MCP_URL"], "http://127.0.0.1:8013/mcp")
 
 
@@ -74,7 +78,7 @@ class Piaskownica(unittest.TestCase):
         katalog = S.katalog_sprawy("abc")
         os.makedirs(katalog, exist_ok=True)
         with mock.patch.object(S, "PIASKOWNICA", "bwrap"), mock.patch("os.path.isfile", return_value=True):
-            p = S.polecenie_w_piaskownicy(["claude", "-p", "x"], S.ZESTAWY_AGENTOW["analiza"], katalog)
+            p = S.polecenie_w_piaskownicy(["claude", "-p", "x"], S.ZESTAWY_AGENTOW["analiza"], S.miejsce_agenta("analiza"), katalog)
         self.assertEqual(p[-3:], ["claude", "-p", "x"])
         self.assertIn("--unshare-pid", p)
         self.assertIn("--die-with-parent", p)
@@ -86,11 +90,11 @@ class Piaskownica(unittest.TestCase):
     def test_brak_bwrap_odmawia(self):
         with mock.patch.object(S, "PIASKOWNICA", "bwrap"), mock.patch.object(S, "BWRAP", "/nie/ma/bwrap"):
             with self.assertRaises(RuntimeError):
-                S.polecenie_w_piaskownicy(["claude"], S.ZESTAWY_AGENTOW["czat"])
+                S.polecenie_w_piaskownicy(["claude"], S.ZESTAWY_AGENTOW["czat"], S.miejsce_agenta("czat"))
 
     def test_wylaczona(self):
         with mock.patch.object(S, "PIASKOWNICA", "wylaczona"):
-            self.assertEqual(S.polecenie_w_piaskownicy(["claude"], S.ZESTAWY_AGENTOW["czat"]), ["claude"])
+            self.assertEqual(S.polecenie_w_piaskownicy(["claude"], S.ZESTAWY_AGENTOW["czat"], S.miejsce_agenta("czat")), ["claude"])
 
 
 class Odpornosc(unittest.TestCase):
@@ -138,16 +142,19 @@ if __name__ == "__main__":
 class LancuchDowiazanCli(unittest.TestCase):
     def test_katalogi_calego_lancucha_dowiazan(self):
         with tempfile.TemporaryDirectory() as k:
-            for d in ("bin", "ukryty/bin", "ukryty/wersje/1"):
+            for d in ("bin", "magazyn/bin", "magazyn/wersje/1"):
                 os.makedirs(os.path.join(k, d))
-            plik = os.path.join(k, "ukryty/wersje/1/claude")
+            plik = os.path.join(k, "magazyn/wersje/1/claude")
             open(plik, "w").close()
             os.chmod(plik, 0o755)
-            os.symlink("../wersje/1/claude", os.path.join(k, "ukryty/bin/claude-uslugi"))
-            os.symlink(os.path.join(k, "ukryty/bin/claude-uslugi"), os.path.join(k, "bin/claude"))
-            with mock.patch.dict(os.environ, {"PATH": os.path.join(k, "bin")}):
-                self.assertEqual(S.katalogi_cli(), [os.path.join(k, "bin"), os.path.join(k, "ukryty/bin"),
-                                                    os.path.join(k, "ukryty/wersje/1")])
-                pol = S.polecenie_w_piaskownicy(["claude"], S.ZESTAWY_AGENTOW["czat"]) if os.path.isfile(S.BWRAP) else []
-            if pol:
-                self.assertIn(os.path.join(k, "ukryty/wersje/1"), pol)
+            os.symlink("../wersje/1/claude", os.path.join(k, "magazyn/bin/claude-produkcja"))
+            os.symlink(os.path.join(k, "magazyn/bin/claude-produkcja"), os.path.join(k, "bin/claude"))
+            program = os.path.join(k, "bin/claude")
+            self.assertEqual(S.katalogi_cli(program), [os.path.join(k, "bin"), os.path.join(k, "magazyn/bin"),
+                                                       os.path.join(k, "magazyn/wersje/1")])
+            konfiguracja = S.miejsce_agenta("czat")
+            konfiguracja = konfiguracja.__class__(konfiguracja.miejsce, program, konfiguracja.argumenty, konfiguracja.zmienne,
+                                                  konfiguracja.jednostka)
+            with mock.patch.object(S, "PIASKOWNICA", "bwrap"), mock.patch.object(S, "BWRAP", sys.executable):
+                pol = S.polecenie_w_piaskownicy(["claude"], S.ZESTAWY_AGENTOW["czat"], konfiguracja)
+            self.assertIn(os.path.join(k, "magazyn/wersje/1"), pol)

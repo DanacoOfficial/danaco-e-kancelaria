@@ -2,7 +2,7 @@
 
 ## Cel
 Silnik analiz prawnych e-kancelaria.app: usługa `ekancelaria-silnik` (127.0.0.1:8792) uruchamia
-Claude Code CLI na kontach abonamentowych z wtyczką **Danaco Core CRS** jako silnikiem analitycznym.
+Claude Code CLI (Code CLI z magazynu serwera, polecenie `danaco-code-cli polecenie`) na kontach abonamentowych z wtyczką **Danaco Core CRS** jako silnikiem analitycznym.
 API Anthropic jest nieaktywne — wszystko idzie przez CLI.
 
 ## Kto korzysta
@@ -13,7 +13,9 @@ Most `ekancelaria-most` (3100, `/silnik/analiza`, `/silnik/zlec`, `/poczta`), ap
 | Plik/katalog | Rola |
 |---|---|
 | `silnik/serwer.py` | serwer HTTP: `/analiza`, `/asystent`, `/poczta`, `/stan`; rotacja kont, karencje, przycinanie odpowiedzi |
-| `agenci/<agent>/` | zestawy agentów (od 08.10.2026 zamiast `silnik/prompt-*.md`): prompt systemowy, dopiski, ustawienia CLI; opis: `agenci/README.md` |
+| `agenci/<agent>/` | zestawy agentów (od 08.10.2026 zamiast `silnik/prompt-*.md`): prompt systemowy i dopiski; opis: `agenci/README.md` |
+| `silnik/miejsce_code_cli.py` | wiersz polecenia agenta z miejsca Code CLI `e-kancelaria/<agent>` (`danaco-code-cli polecenie`): program, argumenty, zmienne, limit czasu |
+| `silnik/atrapa_code_cli.py` i `silnik/testy/polecenia-miejsc/` | atrapa polecenia `danaco-code-cli` dla testów i migawki wierszy poleceń składanych na danaco-server |
 | `silnik/proba_kontekstu.py` | próba kontekstu każdego agenta na atrapie API: co faktycznie trafia do modelu, wykrywanie obcych treści |
 | `silnik/test_izolacja_agentow.py` | testy izolacji agentów (zestawy, piaskownica, polecenia CLI; próba kontekstu przy `PROBA_KONTEKSTU=1`) |
 | `wtyczka/danaco-core-crs-066/` | wtyczka Danaco Core CRS 0.6.6 (aktywna); wariant 2.0.0 usunięty z repozytorium 08.10.2026, zachowany w katalogu cofnięcia `releases/danaco-core-lexai-pro/rollback/` |
@@ -21,10 +23,11 @@ Most `ekancelaria-most` (3100, `/silnik/analiza`, `/silnik/zlec`, `/poczta`), ap
 
 ## Izolacja agentów (od 08.10.2026)
 Każdy agent silnika (czat, wyszukiwanie, analiza, trzy kroki LexAreny) ładuje wyłącznie własny zestaw z `agenci/<agent>/`:
-- polecenie CLI: `--system-prompt-file` i `--settings` zestawu, `--setting-sources ""`, `--strict-mcp-config` (`argumenty_zestawu`);
-- środowisko procesu: `ZMIENNE_IZOLACJI_CLI` (bez `CLAUDE.md`, pamięci automatycznej, skilli wbudowanych, instrukcji git, autoaktualizacji);
+- polecenie CLI: program, `--settings`, `--setting-sources ""`, `--strict-mcp-config`, model, narzędzia i tryb uprawnień z miejsca Code CLI agenta, `--system-prompt-file` zestawu (`argumenty_agenta`);
+- środowisko procesu: zmienne miejsca (bez `CLAUDE.md`, pamięci automatycznej, skilli wbudowanych i politycznych, agentów wbudowanych, autoaktualizacji);
 - piaskownica `bwrap`: zasłonięte `/etc/claude-code` (zarządzany `CLAUDE.md`, ustawienia i hooki serwera), zamontowany tylko katalog
-  zestawu agenta (bez `silnik/` i zestawów innych agentów), wtyczka, interpreter i MCP tylko w biegu analizy, bez profilu konta —
+  zestawu agenta (bez `silnik/` i zestawów innych agentów), katalog jego miejsca Code CLI i łańcuch dowiązań programu (tylko do odczytu),
+  wtyczka, interpreter i MCP tylko w biegu analizy, bez profilu konta —
   `CLAUDE_CONFIG_DIR` to ulotny `/tmp/konfiguracja-cli` piaskownicy, token konta idzie zmienną;
 - kontrola: `python3 silnik/proba_kontekstu.py` (na serwerze z CLI i bwrap; kod 0 = brak obcych treści) — uruchamia każdego agenta
   tą samą funkcją co produkcja, z CLI skierowanym na atrapę API, i sprawdza zapisane żądania.
@@ -69,12 +72,16 @@ oraz w pakiecie bez pisma projekt pisma tworzony tylko dlatego, że `audit.py` w
   podłączenia wracają kontraktem (`zla_odpowiedz_przedsionka`) albo wyłączają podłączenie.
 - Bieg CLI: wątki czytające zamykają potoki `stdout` i `stderr` po zakończeniu procesu (bez wycieku deskryptorów).
 
+## Wydanie 1.1.6 (11.10.2026)
+- Polecenie Claude Code każdego z sześciu agentów (analiza, czat, wyszukiwanie, LexArena: runda, ocena, skrypt) pochodzi z miejsca `e-kancelaria/<agent>` w magazynie Code CLI (`danaco-code-cli polecenie`): program, model, wysiłek, narzędzia, tryb uprawnień, ustawienia i zmienne środowiska. Niedostępne miejsce kończy zlecenie kodem `brak_konfiguracji_cli` (HTTP 502), a `/stan` pokazuje dostępność miejsc.
+- Usunięte `agenci/*/ustawienia.json`; prompty i dopiski bez zmian.
+
 ## Wydanie 1.1.5 (10.10.2026)
 - Wtyczka: opłaty sądowe według art. 13 UKSC (tabela opłat stałych do 20 000 zł, zaokrąglenie w górę), zażalenie jako piąta część opłaty, opłata komornicza bez nieistniejących progów; terminy miesięczne według art. 112 KC (skarga kasacyjna, odwołanie od decyzji ZUS, wznowienie, skarga konstytucyjna), zarzuty od nakazu zapłaty miesiąc; Wigilia dniem wolnym od 2025 r.; odwołanie od decyzji administracyjnej bez opłaty.
 - Licencja i opisy wtyczki bez modułu Danaco Docx.
 
 ## Wydanie 1.1.4 (09.10.2026)
-- Modele: analiza Opus 5.5 (`claude-opus-5-5`), wyszukiwanie Sonnet 5.5, pływający asystent strony (tryb `czat`) Haiku 5.5 (`SILNIK_MODEL_CZATU`); model zapasowy Sonnet 5.5.
+- Modele: analiza Opus 5.5 (`claude-opus-5-5`), wyszukiwanie Sonnet 5.5, pływający asystent strony (tryb `czat`) Haiku 5.5; model zapasowy Sonnet 5.5. Od przepięcia na Code CLI modele, wysiłek i limity biegów krótkich wybierają miejsca `e-kancelaria/<agent>` w `danaco-config` (zmienne `SILNIK_MODEL_CZATU`, `SILNIK_MODEL_ASYSTENTA`, `SILNIK_WYSILEK` i `SILNIK_ASYSTENT_CZAS` przestają działać; zostają `SILNIK_WYSILEK_MAKS` i `SILNIK_LIMIT_CZASU`).
 
 ## Wydanie 1.1.3 (09.10.2026)
 - Sygnatury spoza bazy LEX tylko jako ostrzeżenie; pismo przez generator PDF bez szablonów DOCX.
@@ -154,3 +161,13 @@ sprawdza każde konto wywołaniem modelu.
 
 ## Sprzątanie
 Katalogi `praca/`, `wyniki/` i sprawy CRS są poza repozytorium (`/var/lib/ekancelaria-silnik`).
+
+## Konfiguracja Code CLI agentów (od przepięcia na miejsca)
+Każdy bieg pobiera `danaco-code-cli polecenie e-kancelaria/<agent>` (`SILNIK_CODE_CLI`, domyślnie `/usr/local/sbin/danaco-code-cli`):
+`analiza`, `czat`, `wyszukiwanie`, `lexarena` (jedno miejsce dla trzech trybów `lexarena-runda|ocena|skrypt`, które mają osobne zestawy
+agentów); strażnik `ekancelaria-alarm` pobiera wiersz kontroli kont poleceniem `danaco-code-cli kontrola-kont` (plik
+`kontrola-kont/<serwer>.json`, kontrola kont nie jest miejscem). Brak konfiguracji złożonej miejsca kończy bieg kodem `brak_konfiguracji_cli` (HTTP 502), bez zajmowania konta
+i bez zapasowej konfiguracji w silniku; `/stan` pokazuje w polu `miejsca` dostępność miejsc i model każdego agenta.
+Aplikacja dokłada do polecenia miejsca wyłącznie: treść polecenia, `--system-prompt-file` zestawu, `--fallback-model`, `--append-system-prompt`,
+`--json-schema`, `--plugin-dir`, `--mcp-config` z `SILNIK_MCP`, reguły `--allowed-tools` i `--disallowed-tools` zależne od sprawy, `--add-dir` akt
+oraz wysiłek `SILNIK_WYSILEK_MAKS` przy analizie na najwyższej głębokości.

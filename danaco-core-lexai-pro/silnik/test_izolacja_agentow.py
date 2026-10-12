@@ -1,4 +1,4 @@
-"""Testy izolacji agentów: każdy agent ładuje wyłącznie własny zestaw (prompt, ustawienia), bez warstwy serwera.
+"""Testy izolacji agentów: każdy agent ładuje wyłącznie własny zestaw (prompt) i własne miejsce Code CLI, bez warstwy serwera.
 
 Testy jednostkowe działają bez CLI. Próba kontekstu na atrapie API (proba_kontekstu.py) biegnie tylko na
 serwerze z bwrap, Claude Code CLI i zarządzanym /etc/claude-code, po ustawieniu PROBA_KONTEKSTU=1.
@@ -13,6 +13,8 @@ import sys
 import tempfile
 import unittest
 from unittest import mock
+
+import atrapa_code_cli
 
 KATALOG = os.path.dirname(os.path.abspath(__file__))
 _TMP = tempfile.TemporaryDirectory()
@@ -41,6 +43,7 @@ def _zaladuj():
 
 
 S = _zaladuj()
+atrapa_code_cli.zainstaluj(S, _TMP.name)
 
 
 def pierwszy_wiersz(sciezka: str) -> str:
@@ -63,19 +66,18 @@ class ZestawyAgentow(unittest.TestCase):
         for nazwa, z in S.ZESTAWY_AGENTOW.items():
             self.assertEqual(z.katalog, os.path.join(S.KATALOG_AGENTOW, nazwa))
             self.assertTrue(os.path.isfile(z.prompt), z.prompt)
-            self.assertTrue(os.path.isfile(z.ustawienia), z.ustawienia)
             self.assertTrue(os.path.isfile(os.path.join(z.katalog, "README.md")), nazwa)
 
-    def test_ustawienia_wylaczaja_kontekst_fabryczny(self):
-        for z in S.ZESTAWY_AGENTOW.values():
-            with open(z.ustawienia, encoding="utf-8") as f:
-                u = json.load(f)
-            self.assertIs(u["disableBundledSkills"], True, z.nazwa)
-            self.assertIs(u["autoMemoryEnabled"], False, z.nazwa)
-            self.assertIs(u["includeGitInstructions"], False, z.nazwa)
-            self.assertIs(u["attribution"], False, z.nazwa)
-            self.assertIs(u["disableClaudeAiConnectors"], True, z.nazwa)
-            self.assertNotIn("hooks", u, z.nazwa)
+    def test_kazdy_agent_ma_wlasne_miejsce_z_izolacja_kontekstu(self):
+        for nazwa in S.ZESTAWY_AGENTOW:
+            m = S.miejsce_agenta(nazwa)
+            miejsce = S.MIEJSCE_LEXARENY if nazwa in S.LEXARENA_TRYBY_ZESTAWOW else nazwa
+            self.assertEqual(m.miejsce, f"e-kancelaria/{miejsce}")
+            zmienne = m.zmienne_biegu()
+            for klucz in ("CLAUDE_CODE_DISABLE_CLAUDE_MDS", "CLAUDE_CODE_DISABLE_AUTO_MEMORY", "CLAUDE_CODE_DISABLE_BUNDLED_SKILLS",
+                          "CLAUDE_CODE_DISABLE_POLICY_SKILLS", "CLAUDE_AGENT_SDK_DISABLE_BUILTIN_AGENTS", "DISABLE_AUTOUPDATER"):
+                self.assertEqual(zmienne.get(klucz), "1", f"{nazwa}: {klucz}")
+            self.assertTrue(m.katalog.endswith(f"/miejsca/e-kancelaria/{miejsce}"), m.katalog)
 
     def test_prompty_agentow_sa_rozne_i_nie_zawieraja_cudzych(self):
         pliki = {n: [z.prompt] + [p for p in (z.dopisek, z.dopisek_pismo) if p] for n, z in S.ZESTAWY_AGENTOW.items()}
@@ -94,18 +96,26 @@ class ZestawyAgentow(unittest.TestCase):
         with open(S.ZESTAWY_AGENTOW["analiza"].dopisek_pismo, encoding="utf-8") as f:
             self.assertEqual(S.wczytaj_prompt(True), f.read())
 
-    def test_argumenty_zestawu_odcinaja_zrodla_ustawien_i_mcp(self):
+    def test_argumenty_agenta_odcinaja_zrodla_ustawien_i_mcp(self):
         z = S.ZESTAWY_AGENTOW["czat"]
-        a = S.argumenty_zestawu(z)
+        m = S.miejsce_agenta("czat")
+        a = S.argumenty_agenta(z, m)
         self.assertIn(["--system-prompt-file", z.prompt], pary(a, 2))
-        self.assertIn(["--settings", z.ustawienia], pary(a, 2))
+        self.assertIn(["--settings", m.argument("--settings")], pary(a, 2))
         self.assertIn(["--setting-sources", ""], pary(a, 2))
         self.assertIn("--strict-mcp-config", a)
+        self.assertNotIn("-p", a)
+
+    def test_miejsce_bez_konfiguracji_zlozonej_zatrzymuje_bieg_bez_zajmowania_konta(self):
+        with mock.patch.object(S, "CODE_CLI", "/nie/ma/takiego/polecenia"):
+            with mock.patch("builtins.print"):
+                wynik = S.uruchom_asystenta({"tryb": "czat", "pytanie": "termin?"})
+        self.assertEqual((wynik["ok"], wynik["kod"]), (False, "brak_konfiguracji_cli"))
 
 
 class SrodowiskoIzolacji(unittest.TestCase):
     def test_zmienne_wylaczajace_claude_md_i_pamiec(self):
-        env = S.srodowisko_cli(PROFIL, "/tmp")
+        env = S.srodowisko_cli(PROFIL, "/tmp", S.miejsce_agenta("czat").zmienne_biegu())
         for klucz in ("CLAUDE_CODE_DISABLE_CLAUDE_MDS", "CLAUDE_CODE_DISABLE_AUTO_MEMORY",
                       "CLAUDE_CODE_DISABLE_BUNDLED_SKILLS", "DISABLE_AUTOUPDATER"):
             self.assertEqual(env[klucz], "1", klucz)
@@ -115,7 +125,7 @@ class SrodowiskoIzolacji(unittest.TestCase):
 class PiaskownicaAgenta(unittest.TestCase):
     def owin(self, nazwa: str, katalog: str = "") -> list:
         with mock.patch.object(S, "PIASKOWNICA", "bwrap"), mock.patch.object(S, "BWRAP", sys.executable):
-            return S.polecenie_w_piaskownicy(["claude", "-p", "x"], S.ZESTAWY_AGENTOW[nazwa], katalog)
+            return S.polecenie_w_piaskownicy(["claude", "-p", "x"], S.ZESTAWY_AGENTOW[nazwa], S.miejsce_agenta(nazwa), katalog)
 
     def test_zarzadzana_konfiguracja_serwera_zaslonieta(self):
         self.assertIn("/etc/claude-code", S.UKRYTE_W_PIASKOWNICY)
@@ -128,8 +138,10 @@ class PiaskownicaAgenta(unittest.TestCase):
             p = self.owin(nazwa)
             zamontowane = [p[i + 1] for i, a in enumerate(p) if a in ("--ro-bind", "--bind")]
             self.assertIn(S.ZESTAWY_AGENTOW[nazwa].katalog, zamontowane, nazwa)
+            self.assertIn(S.miejsce_agenta(nazwa).katalog, zamontowane, nazwa)
             for inny in set(AGENCI) - {nazwa}:
                 self.assertNotIn(S.ZESTAWY_AGENTOW[inny].katalog, zamontowane, f"{nazwa} widzi {inny}")
+                self.assertNotIn(S.miejsce_agenta(inny).katalog, zamontowane, f"{nazwa} widzi miejsce {inny}")
             for obcy in (S.KATALOG, S.KATALOG_AGENTOW, WTYCZKA, MCP, PROFIL):
                 self.assertNotIn(obcy, zamontowane, f"{nazwa}: {obcy}")
 
@@ -138,7 +150,7 @@ class PiaskownicaAgenta(unittest.TestCase):
         os.makedirs(katalog, exist_ok=True)
         p = self.owin("analiza", katalog)
         zamontowane = [p[i + 1] for i, a in enumerate(p) if a in ("--ro-bind", "--bind")]
-        for wymagany in (S.ZESTAWY_AGENTOW["analiza"].katalog, WTYCZKA, MCP, katalog):
+        for wymagany in (S.ZESTAWY_AGENTOW["analiza"].katalog, S.miejsce_agenta("analiza").katalog, WTYCZKA, MCP, katalog):
             self.assertIn(wymagany, zamontowane)
         for inny in set(AGENCI) - {"analiza"}:
             self.assertNotIn(S.ZESTAWY_AGENTOW[inny].katalog, zamontowane)
@@ -156,7 +168,7 @@ class PolecenieAgenta(unittest.TestCase):
     def przechwyc(self, dane: dict) -> tuple:
         zestawy = []
 
-        def piaskownica(polecenie, zestaw, katalog="", odczyt=()):
+        def piaskownica(polecenie, zestaw, miejsce, katalog="", odczyt=()):
             zestawy.append(zestaw.nazwa)
             return polecenie
 
@@ -171,8 +183,11 @@ class PolecenieAgenta(unittest.TestCase):
             polecenie, zestawy = self.przechwyc({"tryb": tryb, "pytanie": "termin?", "brief": "x" * 40})
             z = S.ZESTAWY_AGENTOW[nazwa]
             self.assertEqual(zestawy, [nazwa])
+            m = S.miejsce_agenta(nazwa)
+            self.assertEqual(polecenie[0], m.program)
             self.assertEqual(polecenie[polecenie.index("--system-prompt-file") + 1], z.prompt)
-            self.assertEqual(polecenie[polecenie.index("--settings") + 1], z.ustawienia)
+            self.assertEqual(polecenie[polecenie.index("--settings") + 1], m.argument("--settings"))
+            self.assertEqual(polecenie[polecenie.index("--model") + 1], m.model)
             self.assertEqual(polecenie.count("--setting-sources"), 1)
 
 

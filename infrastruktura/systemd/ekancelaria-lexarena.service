@@ -1,0 +1,26 @@
+[Unit]
+Description=e-kancelaria.app — Danaco Core LexArena, produkcja (silnik sesji LexArena, Claude Code CLI) (127.0.0.1:8798)
+After=network.target
+
+[Service]
+Type=simple
+# Jedyne miejsce zmiany użytkownika usługi (razem z polem `konto` w miejsce.json miejsca e-kancelaria/lexarena w Code CLI).
+User=ekancelaria-silnik
+Group=danaco-projekty
+# Dane sesji tylko dla konta usługi.
+UMask=0077
+WorkingDirectory=/danaco-server/danaco-projects/e-kancelaria-app/environments/production/danaco-core-lexarena/silnik
+EnvironmentFile=/etc/danaco/secrets/e-kancelaria-app/ekancelaria-lexarena.env
+ExecStart=/usr/bin/python3 -u /danaco-server/danaco-projects/e-kancelaria-app/environments/production/danaco-core-lexarena/silnik/serwer.py
+Restart=always
+RestartSec=5
+SuccessExitStatus=143
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/lexarena
+ReadOnlyPaths=/danaco-server/danaco-projects/e-kancelaria-app
+
+[Install]
+WantedBy=multi-user.target

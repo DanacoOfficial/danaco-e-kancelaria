@@ -9,7 +9,6 @@ User=ekancelaria
 Group=danaco-projekty
 WorkingDirectory=/danaco-server/danaco-projects/e-kancelaria-app/releases/e-kancelaria/current
 EnvironmentFile=/etc/danaco/secrets/e-kancelaria-app/ekancelaria.env
-EnvironmentFile=/danaco-server/danaco-projects/e-kancelaria-app/environments/production/config/sciezki-witryna.env
 ExecStart=/danaco-server/danaco-services/runtimes/node/app/bin/node server.js
 Restart=always
 RestartSec=5

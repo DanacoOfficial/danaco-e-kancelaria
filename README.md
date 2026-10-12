@@ -17,7 +17,6 @@ Właściciel, konta admin i agent (praca nad kodem), skrypty wydań w `skrypty/`
 | `danaco-core-lexai-pro/` | silnik analiz (`silnik/`) i wtyczka Danaco Core CRS; własny cykl wydań (`skrypty/wydanie-danaco-core-lexai-pro.sh`) | admin, agenci | tak |
 | `infrastruktura/` | mosty (3100, 3200, 3400), generator PDF (3500), monitoring, retencja, systemd, Caddy | admin, agenci | tak |
 | `skrypty/` | wydania witryny, Workera i silnika, punkty przywracania (`../../releases/e-kancelaria/rollback/`), instalacja infrastruktury, kontrole SEO i Search Console (klucze z `/etc/danaco/secrets/api/` na danaco-nexus), zgłoszenia Indexing API | admin | tak |
-| `budowa/` | pozostałość z 09.2026 (poprawka wycieku połączeń, kontrola treści przepisów, notatki z 03.09.2026); NIEZNANE — do decyzji właściciela, czy zostaje | admin | tak |
 | `.github/` | konfiguracja GitHub (kontrole) | admin | tak |
 | `.claude/worktrees/` | kopie robocze git (`git worktree`) agentów i sesji, także innych projektów; nie śledzone, usuwa je `git worktree remove` po scaleniu | agenci, koordynator | nie |
 

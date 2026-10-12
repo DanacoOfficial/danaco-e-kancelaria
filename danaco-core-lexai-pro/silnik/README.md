@@ -12,7 +12,7 @@ Most `ekancelaria-most` (3100, `/silnik/analiza`, `/silnik/zlec`, `/poczta`), ap
 ## Wykaz
 | Plik/katalog | Rola |
 |---|---|
-| `silnik/serwer.py` | serwer HTTP: `/analiza`, `/asystent`, `/poczta`, `/stan`; rotacja kont, karencje, przycinanie odpowiedzi |
+| `silnik/serwer.py` | serwer HTTP: `/analiza`, `/asystent` (tryby `czat` i `wyszukiwanie`), `/poczta`, `/stan`; rotacja kont, karencje (także z dzienników zużycia LexAreny), usuwanie markdown z odpowiedzi czatu bez skracania |
 | `agenci/<agent>/` | zestawy agentów (od 08.10.2026 zamiast `silnik/prompt-*.md`): prompt systemowy i dopiski; opis: `agenci/README.md` |
 | `silnik/miejsce_code_cli.py` | wiersz polecenia agenta z miejsca Code CLI `e-kancelaria/<agent>` (`danaco-code-cli polecenie`): program, argumenty, zmienne, limit czasu |
 | `silnik/atrapa_code_cli.py` i `silnik/testy/polecenia-miejsc/` | atrapa polecenia `danaco-code-cli` dla testów i migawki wierszy poleceń składanych na danaco-server |
@@ -22,7 +22,7 @@ Most `ekancelaria-most` (3100, `/silnik/analiza`, `/silnik/zlec`, `/poczta`), ap
 | `wtyczka/.../.claude-plugin/plugin.json` | manifest wtyczki (musi być w repozytorium; wyjątek w `.gitignore`) |
 
 ## Izolacja agentów (od 08.10.2026)
-Każdy agent silnika (czat, wyszukiwanie, analiza, trzy kroki LexAreny) ładuje wyłącznie własny zestaw z `agenci/<agent>/`:
+Każdy agent silnika (`pan-paragraf`: czat i wyszukiwanie z osobnymi promptami wybieranymi po trybie, `lexaipro`: analiza) ładuje wyłącznie własny zestaw z `agenci/<agent>/`:
 - polecenie CLI: program, `--settings`, `--setting-sources ""`, `--strict-mcp-config`, model, narzędzia i tryb uprawnień z miejsca Code CLI agenta, `--system-prompt-file` zestawu (`argumenty_agenta`);
 - środowisko procesu: zmienne miejsca (bez `CLAUDE.md`, pamięci automatycznej, skilli wbudowanych i politycznych, agentów wbudowanych, autoaktualizacji);
 - piaskownica `bwrap`: zasłonięte `/etc/claude-code` (zarządzany `CLAUDE.md`, ustawienia i hooki serwera), zamontowany tylko katalog
@@ -71,6 +71,13 @@ oraz w pakiecie bez pisma projekt pisma tworzony tylko dlatego, że `audit.py` w
 - Przekazanie do przedsionka: błędne UTF-8, niepełna treść błędu HTTP oraz `NaN`/`Infinity`/wartość logiczna w pliku
   podłączenia wracają kontraktem (`zla_odpowiedz_przedsionka`) albo wyłączają podłączenie.
 - Bieg CLI: wątki czytające zamykają potoki `stdout` i `stderr` po zakończeniu procesu (bez wycieku deskryptorów).
+
+## Wydanie 1.2.0 (12.10.2026)
+- LexArena wydzielona do osobnego składnika `danaco-core-lexarena` (silnik 8798): z tego silnika usunięte tryby `lexarena-*`, zestawy agentów `lexarena-runda|ocena|skrypt`, stałe `LEXARENA_*` i funkcje LexAreny. Zlecenie `/asystent` z trybem zaczynającym się od `lexarena-` kończy się HTTP 400 `{"ok":false,"kod":"tryb_przeniesiony"}` (to nie jest tryb czatu, nie startuje żaden bieg).
+- Nowe nazwy agentów i miejsc Code CLI: `lexaipro` (dawniej `analiza`; miejsce `e-kancelaria/lexaipro`) i `pan-paragraf` (dawniej `czat` i `wyszukiwanie`; miejsce `e-kancelaria/pan-paragraf`, jedna konfiguracja i jeden model, Sonnet 5.5, dla obu trybów). Prompt `pan-paragraf` wybierany po trybie: `agenci/pan-paragraf/prompt-czat.md`, `prompt-wyszukiwanie.md`. Tryby na przewodzie (`czat`, `wyszukiwanie`) bez zmian. `/stan` → `agenci` i `miejsca` mają klucze `lexaipro` i `pan-paragraf`; migawki `testy/polecenia-miejsc/{lexaipro,pan-paragraf}.json`.
+- Bez cichych limitów (rejestr § 14 pkt 1): odpowiedź czatu i wyszukiwarki nie jest skracana (usunięte `przytnij`, `SILNIK_ASYSTENT_SLOWA`, `SILNIK_ASYSTENT_ZNAKI`; zostaje usuwanie markdown, długość wynika z promptu; z odpowiedzi znika pole `przyciety`). Akta: bez limitu 10 plików (`pliki[:10]`), bez cięcia tekstu dokumentu do 200 000 znaków (`SILNIK_AKTA_ZNAKI` nie jest czytane), OCR skanu PDF bez limitu 30 stron (`SILNIK_AKTA_OCR_STRONY` nie jest czytane): strony czytane partiami po `SILNIK_AKTA_OCR_PARTIA` (20). Jedyna granica techniczna to czas OCR jednego dokumentu `SILNIK_AKTA_OCR_CZAS` (3600 s) oraz pamięć na wyjście narzędzia `SILNIK_AKTA_MAKS_WYJSCIA` (256 MiB); po jej przekroczeniu dokument dostaje jawną flagę `niepelny` (`strony_przetworzone`, `strony_razem`), polecenie dla modelu każe zaznaczyć w wyniku, że dokument nie został przeanalizowany w całości, a flaga wraca w `_meta.akta`.
+- Karencje kont ze wspólnych dzienników zużycia: wątek odświeża je co 60 s (`SILNIK_ODSWIEZANIE_KARENCJI`), także z dzienników LexAreny (domyślnie `environments/{production,staging}/data/lexarena/zuzycie-kont.jsonl` obok dziennika drugiego etapu LexAI Pro w `SILNIK_ZUZYCIE_INNE`; ustawiona zmienna środowiskowa zastępuje całą listę domyślną, więc plik env produkcji trzeba uzupełnić o dzienniki LexAreny).
+- Prompty (zmiany tylko w wskazanych fragmentach, do wiadomości właściciela): ceny pakietów w czacie jako netto (VAT 23% doliczany w kasie), „do 15 minut” zamiast „do 5 minut”, bez zdania o „systemie sztucznej inteligencji” i zakazu słów „prawnik/specjalista/zespół”, bez odsyłania do pełnomocnika (czat) i do adwokata lub radcy w „Ryzykach” (dopiski `lexaipro`), bez „nie udzielasz porady prawnej” (wyszukiwanie).
 
 ## Wydanie 1.1.6 (11.10.2026)
 - Polecenie Claude Code każdego z sześciu agentów (analiza, czat, wyszukiwanie, LexArena: runda, ocena, skrypt) pochodzi z miejsca `e-kancelaria/<agent>` w magazynie Code CLI (`danaco-code-cli polecenie`): program, model, wysiłek, narzędzia, tryb uprawnień, ustawienia i zmienne środowiska. Niedostępne miejsce kończy zlecenie kodem `brak_konfiguracji_cli` (HTTP 502), a `/stan` pokazuje dostępność miejsc.
@@ -147,16 +154,17 @@ sprawdza każde konto wywołaniem modelu.
   i wracają po restarcie; starsze wiersze wypadają przy starcie.
 - Bez limitów równoległości (decyzja właściciela 12.10.2026): nie ma limitu równoległych analiz, biegów na koncie modelu
   ani przygotowania akt — `SILNIK_ROWNOLEGLE`, `SILNIK_SLOTY_KONTA`, `SILNIK_REZERWA_ZWYKLYCH`, `SILNIK_AKTA_ROWNOLEGLE`
-  i `SILNIK_CZEKANIE_SLOTU_ASYSTENTA` nie są czytane. Każdy bieg (analiza, wszystkie części priorytetu naraz, czat, LexArena)
+  i `SILNIK_CZEKANIE_SLOTU_ASYSTENTA` nie są czytane. Każdy bieg (analiza, wszystkie części priorytetu naraz, czat)
   startuje od razu na najmniej obciążonym koncie bez karencji. Ograniczają wyłącznie: wyczerpanie kont modelu (wszystkie
   na karencji → `limit_konta`) i pamięć serwera — nowy proces CLI startuje, gdy wolnej pamięci (`MemAvailable`) jest co najmniej
-  `SILNIK_PAMIEC_REZERWA_MB` (4096); inaczej czeka na pamięć: analiza do `SILNIK_CZEKANIE_SLOTU` (900 s), czat i LexArena
+  `SILNIK_PAMIEC_REZERWA_MB` (4096); inaczej czeka na pamięć: analiza do `SILNIK_CZEKANIE_SLOTU` (900 s), czat
   do `SILNIK_CZEKANIE_PAMIECI_ASYSTENTA` (20 s), duże zlecenie z aktami do `SILNIK_CZEKANIE_PRZYGOTOWANIA` (600 s).
   `/stan` → `sloty` (`bez_limitu`, `konta_dostepne`, `priorytet_w_toku`, `zwykle_w_toku`, `czeka_priorytet`, `czeka_zwykly`).
 - Wybór konta (od 08.10.2026): przy równej liczbie zajętych slotów wygrywa konto o najmniejszym czasie biegów w ostatnich
   `SILNIK_OKNO_OBCIAZENIA` sekundach (18000 = okno limitu sesji), karuzela rozstrzyga remis. Karencje z dziennika zużycia
-  (własnego i drugiej instancji: `SILNIK_ZUZYCIE_INNE`, domyślnie dziennik produkcji dla przedsionka i odwrotnie) wracają
-  przy starcie usługi. Wcześniej kolejność ginęła przy każdym restarcie i biegi szły na pierwsze konto z listy aż do jego limitu.
+  (własnego i innych instancji na tych samych kontach: `SILNIK_ZUZYCIE_INNE`, domyślnie dziennik drugiego etapu LexAI Pro
+  i dzienniki LexAreny obu etapów) wracają przy starcie usługi, a wątek tła odświeża je co 60 s (`SILNIK_ODSWIEZANIE_KARENCJI`;
+  dziennik bez zmian od ostatniego odczytu jest pomijany). Wcześniej kolejność ginęła przy każdym restarcie i biegi szły na pierwsze konto z listy aż do jego limitu.
 - Alarm pocztą: strażnik `ekancelaria-alarm` czyta `/stan` co 15 min i zgłasza większość kont na karencji (limit lub odmowa konta).
 
 ## Sprzątanie
@@ -164,8 +172,7 @@ Katalogi `praca/`, `wyniki/` i sprawy CRS są poza repozytorium (`/var/lib/ekanc
 
 ## Konfiguracja Code CLI agentów (od przepięcia na miejsca)
 Każdy bieg pobiera `danaco-code-cli polecenie e-kancelaria/<agent>` (`SILNIK_CODE_CLI`, domyślnie `/usr/local/sbin/danaco-code-cli`):
-`analiza`, `czat`, `wyszukiwanie`, `lexarena` (jedno miejsce dla trzech trybów `lexarena-runda|ocena|skrypt`, które mają osobne zestawy
-agentów); strażnik `ekancelaria-alarm` pobiera wiersz kontroli kont poleceniem `danaco-code-cli kontrola-kont` (plik
+`lexaipro` (analiza) i `pan-paragraf` (czat i wyszukiwanie; prompt po trybie); LexArena ma własny silnik (`danaco-core-lexarena`); strażnik `ekancelaria-alarm` pobiera wiersz kontroli kont poleceniem `danaco-code-cli kontrola-kont` (plik
 `kontrola-kont/<serwer>.json`, kontrola kont nie jest miejscem). Brak konfiguracji złożonej miejsca kończy bieg kodem `brak_konfiguracji_cli` (HTTP 502), bez zajmowania konta
 i bez zapasowej konfiguracji w silniku; `/stan` pokazuje w polu `miejsca` dostępność miejsc i model każdego agenta.
 Aplikacja dokłada do polecenia miejsca wyłącznie: treść polecenia, `--system-prompt-file` zestawu, `--fallback-model`, `--append-system-prompt`,

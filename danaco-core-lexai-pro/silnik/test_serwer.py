@@ -170,6 +170,53 @@ class TestRotacjiKont(CzystyStan):
         self.assertEqual(S._powody[PROFILE[0]], "konto")
         self.assertNotIn(PROFILE[0], {S.nastepny_profil() for _ in range(4)})
 
+    def plik_karencji(self, nazwa, konto="profil-a", powod="konto", sekundy=600):
+        plik = os.path.join(_TMP.name, nazwa)
+        with open(plik, "w", encoding="utf-8") as f:
+            f.write(json.dumps({"t": time.time(), "k": konto, "z": "karencja", "w": powod, "s": sekundy}) + "\n")
+        return plik
+
+    def test_domyslne_dzienniki_zuzycia_obejmuja_lexarene_obu_etapow(self):
+        self.assertEqual(S.dzienniki_lexareny("/k"), ["/k/environments/production/data/lexarena/zuzycie-kont.jsonl",
+                                                       "/k/environments/staging/data/lexarena/zuzycie-kont.jsonl"])
+        for dziennik in S.dzienniki_lexareny():
+            self.assertIn(dziennik, S.ZUZYCIE_INNE)
+
+    def test_odswiezanie_przejmuje_karencje_z_dziennika_lexareny_i_pomija_niezmieniony(self):
+        plik = self.plik_karencji("zuzycie-lexarena-odswiezanie.jsonl", "profil-b", "limit")
+        with mock.patch.object(S, "ZUZYCIE_INNE", [plik]):
+            self.assertEqual(S.odswiez_karencje(), 1)
+            self.assertEqual(S._powody[PROFILE[1]], "limit")
+            S._limity.clear()
+            self.assertEqual(S.odswiez_karencje(), 0)          # plik bez zmian: bez odczytu
+            with open(plik, "a", encoding="utf-8") as f:
+                f.write(json.dumps({"t": time.time(), "k": "profil-c", "z": "karencja", "w": "limit", "s": 900}) + "\n")
+            self.assertEqual(S.odswiez_karencje(), 2)          # plik się zmienił: odczyt całości
+        self.assertEqual(sorted(S._limity), sorted([PROFILE[1], PROFILE[2]]))
+
+    def test_odswiezanie_nie_skraca_dluzszej_karencji_i_ignoruje_brak_pliku(self):
+        S._limity[PROFILE[0]] = time.time() + 5000
+        plik = self.plik_karencji("zuzycie-lexarena-krotka.jsonl", sekundy=60)
+        with mock.patch.object(S, "ZUZYCIE_INNE", [plik, os.path.join(_TMP.name, "nie-ma.jsonl")]):
+            self.assertEqual(S.odswiez_karencje(), 0)
+        self.assertGreater(S._limity[PROFILE[0]], time.time() + 4000)
+
+    def test_watek_odswiezania_co_okres_przejmuje_nowe_karencje(self):
+        plik = os.path.join(_TMP.name, "zuzycie-lexarena-watek.jsonl")
+        with open(plik, "w", encoding="utf-8") as f:
+            f.write("")
+        with mock.patch.object(S, "ZUZYCIE_INNE", [plik]):
+            watek, zatrzymaj = S.uruchom_odswiezanie_karencji(0.02)
+            self.addCleanup(zatrzymaj.set)
+            self.assertTrue(watek.is_alive())
+            with open(plik, "a", encoding="utf-8") as f:
+                f.write(json.dumps({"t": time.time(), "k": "profil-c", "z": "karencja", "w": "limit", "s": 900}) + "\n")
+            czekaj_az(lambda: PROFILE[2] in S._limity)
+            zatrzymaj.set()
+            watek.join(2)
+            self.assertFalse(watek.is_alive())
+        self.assertEqual(S.ODSWIEZANIE_KARENCJI_S, 60.0)
+
     def test_profil_zastepczy(self):
         self.assertEqual(S.profil_zastepczy({PROFILE[0]}), PROFILE[1])
         S._limity[PROFILE[1]] = time.time() + 600
@@ -249,15 +296,6 @@ class TestPomocnikow(CzystyStan):
         self.assertIsNone(S.wytnij_json('{"inne": 1}'))
         self.assertIsNone(S.wytnij_json(""))
 
-    def test_przytnij_nie_urywa_zdania_i_usuwa_markdown(self):
-        with mock.patch.object(S, "ASYSTENT_LIMIT_SLOW", 12):
-            tekst, przyciety = S.przytnij("**Termin** wynosi 14 dni zgodnie z art. 505 KPC. Drugie zdanie jest dłuższe i zostanie ucięte w połowie")
-        self.assertTrue(przyciety)
-        self.assertEqual(tekst, "Termin wynosi 14 dni zgodnie z art. 505 KPC.")
-
-    def test_przytnij_krotki_tekst_bez_zmian(self):
-        self.assertEqual(S.przytnij("Krótka odpowiedź."), ("Krótka odpowiedź.", False))
-
     def test_bez_polskich_znakow(self):
         self.assertTrue(S.bez_polskich_znakow("To jest dluga odpowiedz bez zadnych polskich znakow w calym tekscie tutaj"))
         self.assertFalse(S.bez_polskich_znakow("Krótko"))
@@ -295,111 +333,56 @@ class TestPoleceniaWtyczki(CzystyStan):
         self.assertIsNone(S.projekt_pisma("brak-sprawy"))
 
 
-class TestLexArena(CzystyStan):
-    """Tryby „lexarena-*” asystenta: rundy symulatora rozprawy i dwa kroki raportu (bieg CLI podmieniony)."""
-
-    BRIEF = "Pozwany nie zapłacił należności z faktury, sąd wydał nakaz zapłaty w e-sądzie, uczestnik chce wnieść sprzeciw."
-
-    def bieg(self, *odpowiedzi):
-        kolejka = list(odpowiedzi)
-        wywolania = []
-
-        def uruchom(polecenie, **opcje):
-            wywolania.append({"polecenie": polecenie, "limit": opcje.get("timeout"), "profil": opcje["env"]["CLAUDE_CONFIG_DIR"]})
-            odpowiedz = kolejka.pop(0)
-            if isinstance(odpowiedz, Exception):
-                raise odpowiedz
-            return odpowiedz
-        return wywolania, [
-            mock.patch.object(S.subprocess, "run", side_effect=uruchom),
-            mock.patch.object(S, "polecenie_w_piaskownicy", side_effect=lambda p, zestaw, miejsce, katalog="", odczyt=(): p),
-        ]
-
-    def uruchom(self, dane, *odpowiedzi):
-        wywolania, latki = self.bieg(*odpowiedzi)
-        for l in latki:
-            l.start()
-            self.addCleanup(l.stop)
-        return S.uruchom_asystenta(dane), wywolania
+class TestAsystentaPanParagraf(CzystyStan):
+    """Tryby `czat` i `wyszukiwanie` (agent pan-paragraf) oraz przeniesienie trybów `lexarena-*` (bieg CLI podmieniony)."""
 
     @staticmethod
     def koperta(tekst):
         return proces(0, json.dumps({"result": tekst, "is_error": False}))
 
-    def test_runda_zwraca_dwie_role_i_nie_wywoluje_czatu(self):
-        tekst = "SĘDZIA: Na jakiej podstawie wnosi Pan sprzeciw?\n\n**PEŁNOMOCNIK PRZECIWNIKA:** Termin już upłynął."
-        wynik, wywolania = self.uruchom({"tryb": "lexarena-runda", "kategoria": "windykacja", "brief": self.BRIEF,
-                                          "pytanie": "Rozpocznij sesję", "historia": []}, self.koperta(tekst))
-        self.assertTrue(wynik["ok"], wynik)
-        self.assertEqual(wynik["odpowiedz"], "SĘDZIA: Na jakiej podstawie wnosi Pan sprzeciw?\nPEŁNOMOCNIK PRZECIWNIKA: Termin już upłynął.")
-        polecenie = wywolania[0]["polecenie"]
-        self.assertEqual(wywolania[0]["limit"], 54)   # jedno miejsce `lexarena` (RuntimeMaxSec=84 minus zapas 30 s)
-        self.assertTrue(polecenie[polecenie.index("--system-prompt-file") + 1].endswith("agenci/lexarena-runda/prompt-systemowy.md"))
-        self.assertTrue(polecenie[polecenie.index("--settings") + 1].endswith("miejsca/e-kancelaria/lexarena/ustawienia.json"))
-        self.assertEqual(polecenie[0], S.miejsce_agenta("lexarena-runda").program)
-        self.assertEqual(polecenie[polecenie.index("--model") + 1], "claude-opus-5-5")
-        self.assertEqual(polecenie[polecenie.index("--tools") + 1], "")
-        self.assertIn("RODZAJ SPRAWY: windykacja", polecenie[2])
-        self.assertIn(self.BRIEF, polecenie[2])
+    def uruchom(self, dane, tekst):
+        with mock.patch.object(S.subprocess, "run", return_value=self.koperta(tekst)) as bieg, \
+                mock.patch.object(S, "polecenie_w_piaskownicy", side_effect=lambda p, zestaw, miejsce, katalog="", odczyt=(): p):
+            wynik = S.uruchom_asystenta(dane)
+        return wynik, bieg
 
-    def test_wejscie_zawiera_przebieg_sesji_i_przycina_dlugie_wpisy(self):
-        historia = [{"rola": "sedzia", "tresc": "Pytanie sędziego"}, {"rola": "przeciwnik", "tresc": "Zarzut"},
-                    {"rola": "uzytkownik", "tresc": "x" * 5000}]
-        tekst = S.wejscie_lexarena({"kategoria": "praca", "brief": "b" * 9000, "historia": historia, "pytanie": "Moja odpowiedź"}, "lexarena-runda")
-        self.assertIn("Sędzia: Pytanie sędziego", tekst)
-        self.assertIn("Pełnomocnik przeciwnika: Zarzut", tekst)
-        self.assertIn("Uczestnik: " + "x" * S.LEXARENA_WPIS + "\n", tekst)
-        self.assertNotIn("x" * (S.LEXARENA_WPIS + 1), tekst)
-        self.assertEqual(tekst.count("b"), S.LEXARENA_MAX_BRIEF)
-        self.assertIn("Moja odpowiedź", tekst)
-        self.assertIn("(brak — rozpocznij sesję)", S.wejscie_lexarena({"brief": self.BRIEF}, "lexarena-runda"))
+    def test_tryb_lexarena_nie_jest_czatem_i_nie_uruchamia_biegu(self):
+        for tryb in ("lexarena-runda", "lexarena-ocena", "lexarena-skrypt", "lexarena-inny"):
+            wynik, bieg = self.uruchom({"tryb": tryb, "pytanie": "Rozpocznij sesję", "brief": "x" * 40}, "Odpowiedź.")
+            self.assertEqual(wynik, {"ok": False, "kod": "tryb_przeniesiony"}, tryb)
+            bieg.assert_not_called()
 
-    def test_przytnij_runde_ucina_na_koncu_zdania_i_zostawia_linie_rol(self):
-        tekst = "SĘDZIA: Pierwsze pytanie.\nPEŁNOMOCNIK PRZECIWNIKA: Zarzut jeden jest długi. Zarzut drugi jest jeszcze dłuższy i zostanie ucięty w połowie zdania"
-        wynik = S.przytnij_runde(tekst, 80)
-        self.assertEqual(wynik.splitlines()[0], "SĘDZIA: Pierwsze pytanie.")
-        self.assertTrue(wynik.endswith("jest długi."))
-        self.assertEqual(S.przytnij_runde("Krótko.", 80), "Krótko.")
+    def test_prompt_wybierany_po_trybie_a_miejsce_i_model_wspolne(self):
+        z = S.ZESTAWY_AGENTOW["pan-paragraf"]
+        self.assertTrue(z.prompty["czat"].endswith("agenci/pan-paragraf/prompt-czat.md"))
+        self.assertTrue(z.prompty["wyszukiwanie"].endswith("agenci/pan-paragraf/prompt-wyszukiwanie.md"))
+        for tryb in ("czat", "wyszukiwanie"):
+            wynik, bieg = self.uruchom({"tryb": tryb, "pytanie": "Ile kosztuje analiza?"}, "Odpowiedź.")
+            self.assertTrue(wynik["ok"], wynik)
+            polecenie = bieg.call_args[0][0]
+            self.assertEqual(polecenie[polecenie.index("--system-prompt-file") + 1], z.prompty[tryb])
+            self.assertEqual(polecenie[polecenie.index("--model") + 1], "claude-sonnet-5-5")
+            self.assertTrue(polecenie[polecenie.index("--settings") + 1].endswith("miejsca/e-kancelaria/pan-paragraf/ustawienia.json"))
+            self.assertEqual(wynik["model"], "claude-sonnet-5-5")
 
-    def test_raport_zwraca_sam_obiekt_json_takze_z_bloku_kodu(self):
-        for surowa in ('```json\n{"scoring": 61}\n```', 'Oto ocena: {"scoring": 61} Koniec.', '{"scoring": 61}'):
-            wynik, wywolania = self.uruchom({"tryb": "lexarena-ocena", "kategoria": "windykacja", "brief": self.BRIEF,
-                                              "historia": [], "pytanie": "Przygotuj ocenę."}, self.koperta(surowa))
-            self.assertEqual(wynik["odpowiedz"], '{"scoring": 61}', surowa)
-        polecenie = wywolania[0]["polecenie"]
-        self.assertEqual(wywolania[0]["limit"], 54)
-        self.assertTrue(polecenie[polecenie.index("--system-prompt-file") + 1].endswith("agenci/lexarena-ocena/prompt-systemowy.md"))
+    def test_odpowiedz_nie_jest_skracana_tylko_bez_markdown(self):
+        dluga = " ".join(["**Termin** wynosi czternaście dni od doręczenia, zgodnie z art. 505 KPC."] * 40)
+        self.assertGreater(len(dluga.split()), 400)
+        for tryb in ("czat", "wyszukiwanie"):
+            wynik, _ = self.uruchom({"tryb": tryb, "pytanie": "Jaki jest termin?"}, dluga)
+            self.assertTrue(wynik["ok"], wynik)
+            self.assertEqual(wynik["odpowiedz"], dluga.replace("**", ""))
+            self.assertNotIn("przyciety", wynik)
+        # Nieparzysty cudzysłów i zdanie bez kropki zostają bez zmian: serwer niczego nie obcina.
+        wynik, _ = self.uruchom({"tryb": "czat", "pytanie": "Co to?"}, "Pierwsze zdanie. Powiedział „nie wiem i nie kończy")
+        self.assertEqual(wynik["odpowiedz"], "Pierwsze zdanie. Powiedział „nie wiem i nie kończy")
 
-    def test_krok_skryptu_ma_wlasny_prompt(self):
-        wynik, wywolania = self.uruchom({"tryb": "lexarena-skrypt", "brief": self.BRIEF, "pytanie": "Skrypt."}, self.koperta('{"pytania": []}'))
-        polecenie = wywolania[0]["polecenie"]
-        self.assertTrue(polecenie[polecenie.index("--system-prompt-file") + 1].endswith("agenci/lexarena-skrypt/prompt-systemowy.md"))
-
-    def test_limit_konta_przechodzi_na_kolejny_profil(self):
-        odmowa = proces(1, "", "Claude AI usage limit reached|1759")
-        wynik, wywolania = self.uruchom({"tryb": "lexarena-runda", "brief": self.BRIEF}, odmowa, self.koperta("SĘDZIA: Pytanie?\nPEŁNOMOCNIK PRZECIWNIKA: Zarzut."))
-        self.assertTrue(wynik["ok"])
-        self.assertEqual(len({w["profil"] for w in wywolania}), 2)
-
-    def test_wszystkie_konta_odmawiaja_daje_kod_limitu(self):
-        odmowa = proces(1, "", "Claude AI usage limit reached|1759")
-        wynik, _ = self.uruchom({"tryb": "lexarena-runda", "brief": self.BRIEF}, *[odmowa] * 4)
-        self.assertEqual((wynik["ok"], wynik["kod"]), (False, "limit_konta"))
-
-    def test_przekroczenie_czasu_pusty_opis_i_pusta_odpowiedz(self):
-        wynik, _ = self.uruchom({"tryb": "lexarena-runda", "brief": self.BRIEF}, S.subprocess.TimeoutExpired("claude", 50))
-        self.assertEqual((wynik["ok"], wynik["kod"]), (False, "przekroczony_czas"))
-        wynik, wywolania = self.uruchom({"tryb": "lexarena-runda", "brief": "krótki"})
-        self.assertEqual((wynik["kod"], wywolania), ("brak_opisu", []))
-        wynik, _ = self.uruchom({"tryb": "lexarena-ocena", "brief": self.BRIEF}, self.koperta("Bez obiektu JSON."))
-        self.assertEqual(wynik["kod"], "pusta_odpowiedz")
-
-    def test_zwykle_tryby_asystenta_nie_ida_do_lexareny(self):
-        with mock.patch.object(S, "uruchom_lexarena") as lexarena:
-            with mock.patch.object(S.subprocess, "run", return_value=self.koperta("Odpowiedź czatu.")), \
-                 mock.patch.object(S, "polecenie_w_piaskownicy", side_effect=lambda p, zestaw, miejsce, katalog="", odczyt=(): p):
-                S.uruchom_asystenta({"tryb": "czat", "pytanie": "Ile kosztuje analiza?"})
-            lexarena.assert_not_called()
+    def test_oczysc_odpowiedz(self):
+        self.assertEqual(S.oczysc_odpowiedz("**Termin** wynosi\n14 dni."), "Termin wynosi 14 dni.")
+        self.assertEqual(S.oczysc_odpowiedz(""), "")
+        for usuniete in ("przytnij", "przytnij_runde", "ASYSTENT_LIMIT_SLOW", "ASYSTENT_LIMIT_ZNAKOW", "uruchom_lexarena",
+                         "wejscie_lexarena", "odpowiedz_lexarena", "LEXARENA_TRYBY", "LEXARENA_ZNAKI_RUNDY"):
+            self.assertFalse(hasattr(S, usuniete), usuniete)
 
 
 class TestSerweraHttp(CzystyStan):
@@ -441,6 +424,22 @@ class TestSerweraHttp(CzystyStan):
         for konto in dane["profile"]:
             self.assertEqual(set(konto["zuzycie"]["okna"]), {"1h", "24h", "7d"})
             self.assertIn("sloty_wolne", konto)
+
+    def test_stan_pokazuje_nowe_nazwy_agentow_i_miejsc(self):
+        dane = self.zapytaj("GET", "/stan", sekret="")[1]
+        self.assertEqual(set(dane["agenci"]), {"lexaipro", "pan-paragraf"})
+        self.assertEqual(set(dane["miejsca"]), {"lexaipro", "pan-paragraf"})
+        self.assertEqual(dane["agenci"], {"lexaipro": True, "pan-paragraf": True})
+        self.assertEqual(set(dane["miejsca"]), set(S.ZESTAWY_AGENTOW))
+
+    def test_tryb_przeniesiony_zwraca_400_bez_biegu(self):
+        with mock.patch.object(S, "uruchom_asystenta") as bieg:
+            for tryb in ("lexarena-runda", "lexarena-ocena", "lexarena-skrypt"):
+                kod, dane = self.zapytaj("POST", "/asystent", {"tryb": tryb, "pytanie": "x", "brief": "y" * 40})
+                self.assertEqual((kod, dane), (400, {"ok": False, "kod": "tryb_przeniesiony"}), tryb)
+            bieg.assert_not_called()
+        # Bez sekretu nadal 401 (tryb nie ujawnia się nieupoważnionym).
+        self.assertEqual(self.zapytaj("POST", "/asystent", {"tryb": "lexarena-runda"}, sekret="")[0], 401)
 
     def test_przekazanie_do_przedsionka_widoczne_w_stanie(self):
         trwa, zwolnij = threading.Event(), threading.Event()
@@ -754,7 +753,7 @@ class TestPoleceniaAnalizyZMiejsca(CzystyStan):
         wynik, polecenia = self.bieg({"plan": "basic", "kategoria": "windykacja", "sprawa_id": "m1"})
         self.assertTrue(wynik["ok"], wynik)
         polecenie, srodowisko = polecenia[0]
-        m = S.miejsce_agenta("analiza")
+        m = S.miejsce_agenta("lexaipro")
         self.assertEqual(polecenie[:3], [m.program, "-p", "Polecenie próbne."])
         for flaga, wartosc in (("--model", "claude-opus-5-5"), ("--effort", "low"), ("--permission-mode", "dontAsk"),
                                ("--tools", "Bash,Read,Write,Edit,Glob,Grep,TodoWrite,Skill,ToolSearch"), ("--setting-sources", ""),
@@ -763,12 +762,12 @@ class TestPoleceniaAnalizyZMiejsca(CzystyStan):
             self.assertEqual(polecenie[polecenie.index(flaga) + 1], wartosc, flaga)
         self.assertEqual(polecenie[polecenie.index("--fallback-model") + 1], S.MODEL_ZAPASOWY)
         self.assertEqual(polecenie[polecenie.index("--plugin-dir") + 1], S.WTYCZKA)
-        self.assertEqual(polecenie[polecenie.index("--system-prompt-file") + 1], S.ZESTAWY_AGENTOW["analiza"].prompt)
+        self.assertEqual(polecenie[polecenie.index("--system-prompt-file") + 1], S.ZESTAWY_AGENTOW["lexaipro"].prompt)
         self.assertIn("--allowed-tools", polecenie)
         self.assertIn("--disallowed-tools", polecenie)
         self.assertEqual(wynik["model"], "claude-opus-5-5")
         self.assertEqual(srodowisko["CLAUDE_CODE_DISABLE_CLAUDE_MDS"], "1")
-        self.assertEqual(srodowisko["DANACO_MIEJSCE"], "e-kancelaria/analiza")
+        self.assertEqual(srodowisko["DANACO_MIEJSCE"], "e-kancelaria/lexaipro")
 
     def test_analiza_na_najwyzszej_glebokosci_podnosi_wysilek_tylko_o_wartosc_aplikacji(self):
         _, polecenia = self.bieg({"plan": "pro", "dodatki": ["lex-boost-plus"], "kategoria": "windykacja", "sprawa_id": "m2"})
@@ -789,10 +788,10 @@ class TestPoleceniaAnalizyZMiejsca(CzystyStan):
         S._stan_miejsc.update(czas=0.0, wynik={})
         stan = S.stan_miejsc()
         self.assertEqual(set(stan), set(S.ZESTAWY_AGENTOW))
-        self.assertEqual(stan["czat"], {"ok": True, "model": "claude-haiku-5-5"})
+        self.assertEqual(stan["pan-paragraf"], {"ok": True, "model": "claude-sonnet-5-5"})
         with mock.patch.object(S, "CODE_CLI", "/nie/ma/takiego/polecenia"):
             S._stan_miejsc.update(czas=0.0, wynik={})
-            self.assertFalse(S.stan_miejsc()["czat"]["ok"])
+            self.assertFalse(S.stan_miejsc()["pan-paragraf"]["ok"])
         S._stan_miejsc.update(czas=0.0, wynik={})
 
 
@@ -836,6 +835,104 @@ class TestAudytu20261008(CzystyStan):
         self.assertEqual(len(tekst), 1000)
         self.assertEqual(S._uruchom_tekst([sys.executable, "-c", "print('ok')"], 30).strip(), "ok")
         self.assertEqual(S._uruchom_tekst([sys.executable, "-c", "import sys; sys.exit(3)"], 30), "")
+
+    def test_akta_bez_cichego_limitu_liczby_plikow(self):
+        pliki = [{"nazwa": f"dokument-{n}", "typ": "text/plain", "tresc_b64": "eA=="} for n in range(25)]
+        with mock.patch.object(S, "KATALOG_AKT", os.path.join(_TMP.name, "akta")):
+            akta = S.przygotuj_akta({"sprawa_id": "akta-25", "pliki": pliki})
+        self.assertEqual([a["doc_id"] for a in akta], [f"D-{n:02d}" for n in range(2, 27)])
+        self.assertEqual(akta[-1]["nazwa"], "dokument-24")
+
+    def test_tekst_dokumentu_nie_jest_ciety_do_200000_znakow(self):
+        import base64
+        import io
+        import zipfile
+        zdanie = "Pozwany zobowiązał się zapłacić należność w terminie czternastu dni. "
+        tekst = zdanie * 5000                                    # ok. 350 000 znaków
+        bufor = io.BytesIO()
+        with zipfile.ZipFile(bufor, "w", zipfile.ZIP_DEFLATED) as z:
+            z.writestr("word/document.xml", f"<w:p><w:t>{tekst}</w:t></w:p>")
+        dane = {"sprawa_id": "akta-duzy-tekst", "pliki": [{
+            "nazwa": "umowa.docx", "typ": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+            "tresc_b64": base64.b64encode(bufor.getvalue()).decode()}]}
+        with mock.patch.object(S, "KATALOG_AKT", os.path.join(_TMP.name, "akta")):
+            akta = S.przygotuj_akta(dane)
+            with open(akta[0]["tekst"], encoding="utf-8") as f:
+                zapisany = f.read()
+        self.assertGreater(len(tekst), 300_000)
+        self.assertEqual(akta[0]["znaki"], len(zapisany))
+        self.assertEqual(zapisany, tekst.strip())
+        self.assertFalse(akta[0].get("niepelny"))
+        self.assertNotIn("przyciety", akta[0])
+        self.assertNotIn("NIEPELNY", "\n".join(S.opis_akt(akta)))
+
+    def _skan(self, strony, ocr=lambda n: f"Tekst strony {n}."):
+        """Podmienia narzędzia: PDF bez warstwy tekstowej, pdftoppm tworzący pliki stron, tesseract zwracający ocr(n)."""
+        katalog = os.path.join(_TMP.name, "skan-%d" % strony)
+        os.makedirs(katalog, exist_ok=True)
+        wywolania = []
+
+        def uruchom_tekst(polecenie, limit_s):
+            if polecenie[0] == "pdftoppm":
+                pierwsza, ostatnia = int(polecenie[polecenie.index("-f") + 1]), int(polecenie[polecenie.index("-l") + 1])
+                wywolania.append((pierwsza, ostatnia))
+                for n in range(pierwsza, min(ostatnia, strony) + 1):
+                    with open(os.path.join(katalog, ".strona-%03d.png" % n), "w", encoding="ascii") as f:
+                        f.write(str(n))
+            return ""
+
+        def ocr_obrazu(obraz):
+            with open(obraz, encoding="ascii") as f:
+                return ocr(int(f.read()))
+        latki = [mock.patch.object(S, "_uruchom_tekst_z_flaga", return_value=("", False)),
+                 mock.patch.object(S, "_uruchom_tekst", side_effect=uruchom_tekst),
+                 mock.patch.object(S, "_liczba_stron_pdf", return_value=strony),
+                 mock.patch.object(S, "_ocr", side_effect=ocr_obrazu)]
+        for latka in latki:
+            latka.start()
+            self.addCleanup(latka.stop)
+        return katalog, wywolania
+
+    def test_ocr_skanu_czyta_wszystkie_strony_partiami_bez_limitu_30_stron(self):
+        katalog, partie = self._skan(75)
+        tekst, metoda, braki = S._tekst_pdf("/nie/ma/skan.pdf", katalog)
+        self.assertEqual((metoda, braki), ("ocr", {}))
+        self.assertEqual(partie, [(1, 20), (21, 40), (41, 60), (61, 75)])
+        self.assertEqual(tekst.count("Tekst strony"), 75)
+        self.assertIn("Tekst strony 75.", tekst)
+        self.assertEqual([f for f in os.listdir(katalog) if f.startswith(".strona")], [])
+
+    def test_ocr_ponad_granica_czasu_oznacza_dokument_jako_niepelny(self):
+        def powoli(n):
+            time.sleep(0.1)
+            return f"Tekst strony {n}."
+        katalog, _ = self._skan(30, powoli)
+        with mock.patch.object(S, "AKTA_OCR_CZAS_S", 0.3):
+            tekst, metoda, braki = S._tekst_pdf("/nie/ma/skan.pdf", katalog)
+        self.assertTrue(braki["niepelny"])
+        self.assertEqual(braki["strony_razem"], 30)
+        self.assertTrue(1 <= braki["strony_przetworzone"] < 30, braki)
+        self.assertEqual(tekst.count("Tekst strony"), braki["strony_przetworzone"])
+        self.assertEqual([f for f in os.listdir(katalog) if f.startswith(".strona")], [])
+        wpis = {"doc_id": "D-02", "nazwa": "skan", "typ": "application/pdf", "plik": "/a/D-02.pdf", "tekst": "/a/D-02.tekst.txt",
+                "znaki": len(tekst), "metoda": "ocr", **braki}
+        opis = "\n".join(S.opis_akt([wpis]))
+        self.assertIn("NIEPELNY", opis)
+        self.assertIn(f"odczytano tylko {braki['strony_przetworzone']} z 30 stron", opis)
+        self.assertIn("zaznacz w wyniku", opis)
+
+    def test_wyjscie_ponad_granica_pamieci_jest_jawnie_oznaczone(self):
+        import sys
+        with mock.patch.object(S, "AKTA_MAKS_WYJSCIA_B", 1000):
+            tekst, uciete = S._uruchom_tekst_z_flaga([sys.executable, "-c", "import sys; sys.stdout.write('x' * 5_000_000)"], 30)
+            self.assertEqual((len(tekst), uciete), (1000, True))
+        self.assertEqual(S._uruchom_tekst_z_flaga([sys.executable, "-c", "print('ok')"], 30)[1], False)
+        with mock.patch.object(S, "_uruchom_tekst_z_flaga", return_value=("słowo " * 100, True)):
+            tekst, metoda, braki = S._tekst_pdf("/nie/ma/dokumentu.pdf", _TMP.name)
+        self.assertEqual((metoda, braki["niepelny"]), ("pdftotext", True))
+        self.assertIn("NIEPELNY", "\n".join(S.opis_akt([{
+            "doc_id": "D-02", "nazwa": "pdf", "typ": "application/pdf", "plik": "/a/D-02.pdf", "tekst": "/a/D-02.tekst.txt",
+            "znaki": len(tekst), "metoda": metoda, **braki}])))
 
     def test_schemat_wyniku(self):
         dobry = {"findings": [{"number": "1", "legalBasis": "art. 1 KC", "description": "d"}],

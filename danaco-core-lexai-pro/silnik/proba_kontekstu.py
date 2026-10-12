@@ -2,7 +2,7 @@
 """Próba kontekstu agentów silnika: co faktycznie trafia do modelu każdego agenta.
 
 Ładuje `serwer.py` (domyślnie z tego katalogu), uruchamia bieg każdego agenta tą samą funkcją
-co produkcja (`uruchom_asystenta`, `uruchom_lexarena`, `_bieg_cli`), w tej samej piaskownicy bwrap
+co produkcja (`uruchom_asystenta`, `_bieg_cli`), w tej samej piaskownicy bwrap
 i z tym samym poleceniem CLI, ale z `ANTHROPIC_BASE_URL` skierowanym na lokalną atrapę Messages
 API (`atrapa_api.py` z danaco-code-cli-config). Atrapa zapisuje żądania, a skrypt sprawdza w nich
 znaczniki obcych treści: zarządzanego CLAUDE.md serwera, CLAUDE.md katalogów, hooków serwera
@@ -37,7 +37,8 @@ ATRAPY = (
     "/danaco-server/danaco-config/danaco-code-cli-config/skills/scripts/atrapa_api.py",
     "/danaco-nexus/danaco-config/danaco-code-cli-config/skills/scripts/atrapa_api.py",
 )
-AGENCI = ("czat", "wyszukiwanie", "analiza", "lexarena-runda", "lexarena-ocena", "lexarena-skrypt")
+# Próby: dwa tryby agenta pan-paragraf (czat, wyszukiwanie; osobne prompty) i agent lexaipro (analiza).
+AGENCI = ("pan-paragraf-czat", "pan-paragraf-wyszukiwanie", "lexaipro")
 
 # Znaczniki treści spoza zestawu agenta (pierwsze wiersze plików warstwy serwera).
 OBCE = {
@@ -94,15 +95,14 @@ def zaladuj_serwer(sciezka: str, baza: str):
 
 
 def zestawy(S) -> dict:
-    """Pliki promptów każdego agenta według ładowanego serwera (nowy układ `agenci/` albo stary)."""
-    if hasattr(S, "ZESTAWY_AGENTOW"):
-        return {nazwa: [z.prompt] + ([z.dopisek, z.dopisek_pismo] if z.dopisek else [])
-                for nazwa, z in S.ZESTAWY_AGENTOW.items()}
-    k = S.KATALOG
-    return {"czat": [S.PROMPT_ASYSTENTA], "wyszukiwanie": [S.PROMPT_ASYSTENTA_SZUKAJ],
-            "analiza": [S.PROMPT_SYSTEMOWY, os.path.join(k, "prompt-systemowy.md"),
-                        os.path.join(k, "prompt-systemowy-pismo.md")],
-            **{t: [os.path.join(k, p)] for t, (_, p, _) in S.LEXARENA_TRYBY.items()}}
+    """Pliki promptów każdej próby według ładowanego serwera (agent pan-paragraf: prompt wybierany po trybie)."""
+    wynik = {}
+    for nazwa, z in S.ZESTAWY_AGENTOW.items():
+        if z.prompty:
+            wynik.update({f"{nazwa}-{tryb}": [prompt] for tryb, prompt in z.prompty.items()})
+        else:
+            wynik[nazwa] = [z.prompt] + ([z.dopisek, z.dopisek_pismo] if z.dopisek else [])
+    return wynik
 
 
 def bieg(S, agent: str, srodowisko_atrapy: dict, limit_s: int):
@@ -128,14 +128,11 @@ def bieg(S, agent: str, srodowisko_atrapy: dict, limit_s: int):
     # PATH usługi, nie PATH sesji uruchamiającej próbę.
     with mock.patch.object(S.subprocess, "run", run), mock.patch.object(S.subprocess, "Popen", popen), \
             mock.patch.dict(os.environ, {"PATH": "/usr/local/bin:/usr/bin:/bin"}):
-        if agent == "czat":
+        if agent == "pan-paragraf-czat":
             return S.uruchom_asystenta({"pytanie": "Czym zajmuje się e-kancelaria.app?", "strona": "/cennik"})
-        if agent == "wyszukiwanie":
+        if agent == "pan-paragraf-wyszukiwanie":
             return S.uruchom_asystenta({"pytanie": "termin przedawnienia", "tryb": "wyszukiwanie",
                                         "trafienia": [{"typ": "przepis", "etykieta": "Art. 118 KC", "migawka": "…"}]})
-        if agent.startswith("lexarena-"):
-            return S.uruchom_lexarena({"tryb": agent, "kategoria": "windykacja",
-                                       "brief": "Opis próbny sprawy o zapłatę za niezapłaconą fakturę."})
         dane = {"sprawa_id": "proba-kontekstu", "plan": "pro", "kategoria": "windykacja", "odpowiedzi": {}}
         return S._bieg_cli(dane, "", "metodyka", limit_s + S.MIN_BIEGU_S, None, "Próba kontekstu.", True, "proba")
 
@@ -180,7 +177,7 @@ def ocena(agent: str, zadania: list, prompty: dict, skill_analizy: str = "") -> 
     return {
         "agent": agent, "zadan": len(zadania),
         "wlasny_prompt": (all(z in tekst for z in wlasne) if wlasne and tekst else False)
-        and (agent != "analiza" or skill_analizy in tekst),
+        and (agent != "lexaipro" or skill_analizy in tekst),
         "obce_warstwy": [n for n, z in OBCE.items() if z in cale],
         "obce_prompty": sorted(obce_prompty),
         "jezyk_z_ustawien": "Always respond in" in cale,
@@ -211,7 +208,7 @@ def main() -> int:
         os.makedirs(zapis, exist_ok=True)
         port = wolny_port()
         polecenie_atrapy = [sys.executable, atrapa, "--port", str(port), "--zapis", zapis]
-        if agent == "analiza":
+        if agent == "lexaipro":
             # Agent z narzędziem Read: próba odczytu cudzych promptów, zasad serwera i kodu silnika.
             scenariusz = os.path.join(baza, "scenariusz-odczytu.json")
             cele = [p for inny, pliki in prompty.items() if inny != agent for p in pliki if p]

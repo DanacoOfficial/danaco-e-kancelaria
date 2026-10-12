@@ -1,8 +1,8 @@
-# analiza — zestaw agenta Danaco LexAI Pro (płatna analiza sprawy)
+# lexaipro — zestaw agenta Danaco LexAI Pro (płatna analiza sprawy)
 
 ## Cel
 Prompt systemowy, dopiski systemowe i ustawienia CLI agenta płatnej analizy sprawy (bieg główny, drugi
-przebieg, uzupełnienie, części biegu priorytetowego). Bieg: `/analiza` silnika 8792, z wtyczką Danaco
+przebieg, uzupełnienie, części biegu priorytetowego). Bieg: `/analiza` silnika 8792, miejsce Code CLI `e-kancelaria/lexaipro` (dawniej `analiza`), z wtyczką Danaco
 Core CRS (`wtyczka/`) i serwerem MCP bazy prawa. Wtyczka jest osobnym składnikiem tego agenta i nie
 trafia do żadnego innego.
 

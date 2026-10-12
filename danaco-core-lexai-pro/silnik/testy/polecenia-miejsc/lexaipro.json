@@ -1,12 +1,12 @@
 {
-  "miejsce": "e-kancelaria/lexarena-runda",
+  "miejsce": "e-kancelaria/lexaipro",
   "program": "{PROGRAM}",
   "argumenty": [
     "-p",
     "--output-format",
-    "json",
+    "stream-json",
+    "--verbose",
     "--no-session-persistence",
-    "--disable-slash-commands",
     "--system-prompt-snapshot",
     "off",
     "--permission-prompts",
@@ -20,7 +20,7 @@
     "--settings",
     "{KATALOG}/ustawienia.json",
     "--tools",
-    "",
+    "Bash,Read,Write,Edit,Glob,Grep,TodoWrite,Skill,ToolSearch",
     "--permission-mode",
     "dontAsk",
     "--strict-mcp-config"
@@ -43,8 +43,8 @@
     "CLAUDE_CODE_TOOL_MEMORY_LIMIT": "4G",
     "CLAUDE_CODE_SUBAGENT_PROMPT_CACHE_TTL": "1h",
     "CLAUDE_CODE_MAX_MCP_DESCRIPTION_LENGTH": "8000",
-    "DANACO_MIEJSCE": "e-kancelaria/lexarena-runda",
-    "CLAUDE_CODE_PROJECT_DIR_NAME": "e-kancelaria-lexarena-runda",
+    "DANACO_MIEJSCE": "e-kancelaria/lexaipro",
+    "CLAUDE_CODE_PROJECT_DIR_NAME": "e-kancelaria-lexaipro",
     "CLAUDE_CONFIG_DIR": "<katalog konfiguracji miejsca>",
     "CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS": "1",
     "CLAUDE_AGENT_SDK_DISABLE_BUILTIN_AGENTS": "1"
@@ -52,7 +52,6 @@
   "jednostka": [
     "User=ekancelaria-silnik",
     "BindReadOnlyPaths={KATALOG}/polityka:/etc/claude-code",
-    "RuntimeMaxSec=80",
     "ProtectSystem=strict",
     "PrivateTmp=yes",
     "ProtectHome=read-only",

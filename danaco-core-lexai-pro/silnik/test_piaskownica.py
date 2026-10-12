@@ -42,7 +42,7 @@ atrapa_code_cli.zainstaluj(S, _TMP.name)
 class SrodowiskoCli(unittest.TestCase):
     def test_bez_sekretow_uslugi(self):
         with mock.patch.dict(os.environ, {"SILNIK_SEKRET": "x", "SILNIK_SMTP_HASLO": "y", "INNY": "z"}):
-            env = S.srodowisko_cli(PROFIL, "/var/lib/ekancelaria-silnik", S.miejsce_agenta("czat").zmienne_biegu())
+            env = S.srodowisko_cli(PROFIL, "/var/lib/ekancelaria-silnik", S.miejsce_agenta("pan-paragraf").zmienne_biegu())
         self.assertNotIn("SILNIK_SEKRET", env)
         self.assertNotIn("SILNIK_SMTP_HASLO", env)
         self.assertNotIn("INNY", env)
@@ -78,7 +78,7 @@ class Piaskownica(unittest.TestCase):
         katalog = S.katalog_sprawy("abc")
         os.makedirs(katalog, exist_ok=True)
         with mock.patch.object(S, "PIASKOWNICA", "bwrap"), mock.patch("os.path.isfile", return_value=True):
-            p = S.polecenie_w_piaskownicy(["claude", "-p", "x"], S.ZESTAWY_AGENTOW["analiza"], S.miejsce_agenta("analiza"), katalog)
+            p = S.polecenie_w_piaskownicy(["claude", "-p", "x"], S.ZESTAWY_AGENTOW["lexaipro"], S.miejsce_agenta("lexaipro"), katalog)
         self.assertEqual(p[-3:], ["claude", "-p", "x"])
         self.assertIn("--unshare-pid", p)
         self.assertIn("--die-with-parent", p)
@@ -90,11 +90,11 @@ class Piaskownica(unittest.TestCase):
     def test_brak_bwrap_odmawia(self):
         with mock.patch.object(S, "PIASKOWNICA", "bwrap"), mock.patch.object(S, "BWRAP", "/nie/ma/bwrap"):
             with self.assertRaises(RuntimeError):
-                S.polecenie_w_piaskownicy(["claude"], S.ZESTAWY_AGENTOW["czat"], S.miejsce_agenta("czat"))
+                S.polecenie_w_piaskownicy(["claude"], S.ZESTAWY_AGENTOW["pan-paragraf"], S.miejsce_agenta("pan-paragraf"))
 
     def test_wylaczona(self):
         with mock.patch.object(S, "PIASKOWNICA", "wylaczona"):
-            self.assertEqual(S.polecenie_w_piaskownicy(["claude"], S.ZESTAWY_AGENTOW["czat"], S.miejsce_agenta("czat")), ["claude"])
+            self.assertEqual(S.polecenie_w_piaskownicy(["claude"], S.ZESTAWY_AGENTOW["pan-paragraf"], S.miejsce_agenta("pan-paragraf")), ["claude"])
 
 
 class Odpornosc(unittest.TestCase):
@@ -152,9 +152,9 @@ class LancuchDowiazanCli(unittest.TestCase):
             program = os.path.join(k, "bin/claude")
             self.assertEqual(S.katalogi_cli(program), [os.path.join(k, "bin"), os.path.join(k, "magazyn/bin"),
                                                        os.path.join(k, "magazyn/wersje/1")])
-            konfiguracja = S.miejsce_agenta("czat")
+            konfiguracja = S.miejsce_agenta("pan-paragraf")
             konfiguracja = konfiguracja.__class__(konfiguracja.miejsce, program, konfiguracja.argumenty, konfiguracja.zmienne,
                                                   konfiguracja.jednostka)
             with mock.patch.object(S, "PIASKOWNICA", "bwrap"), mock.patch.object(S, "BWRAP", sys.executable):
-                pol = S.polecenie_w_piaskownicy(["claude"], S.ZESTAWY_AGENTOW["czat"], konfiguracja)
+                pol = S.polecenie_w_piaskownicy(["claude"], S.ZESTAWY_AGENTOW["pan-paragraf"], konfiguracja)
             self.assertIn(os.path.join(k, "magazyn/wersje/1"), pol)

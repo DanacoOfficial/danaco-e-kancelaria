@@ -21,7 +21,8 @@ _TMP = tempfile.TemporaryDirectory()
 PROFIL = os.path.join(_TMP.name, "konto@example.pl")
 WTYCZKA = os.path.join(_TMP.name, "wtyczka")
 MCP = os.path.join(_TMP.name, "mcp.json")
-AGENCI = ("czat", "wyszukiwanie", "analiza", "lexarena-runda", "lexarena-ocena", "lexarena-skrypt")
+AGENCI = ("pan-paragraf", "lexaipro")
+TRYBY_PAN_PARAGRAF = ("czat", "wyszukiwanie")
 
 
 def _zaladuj():
@@ -67,11 +68,20 @@ class ZestawyAgentow(unittest.TestCase):
             self.assertEqual(z.katalog, os.path.join(S.KATALOG_AGENTOW, nazwa))
             self.assertTrue(os.path.isfile(z.prompt), z.prompt)
             self.assertTrue(os.path.isfile(os.path.join(z.katalog, "README.md")), nazwa)
+        pan = S.ZESTAWY_AGENTOW["pan-paragraf"]
+        self.assertEqual(set(pan.prompty), set(TRYBY_PAN_PARAGRAF))
+        for tryb, prompt in pan.prompty.items():
+            self.assertEqual(prompt, os.path.join(pan.katalog, f"prompt-{tryb}.md"))
+            self.assertTrue(os.path.isfile(prompt), prompt)
+        self.assertEqual(S.ZESTAWY_AGENTOW["lexaipro"].prompty, {})
+        for usuniety in ("czat", "wyszukiwanie", "analiza", "lexarena-runda", "lexarena-ocena", "lexarena-skrypt"):
+            self.assertNotIn(usuniety, S.ZESTAWY_AGENTOW)
+            self.assertFalse(os.path.exists(os.path.join(S.KATALOG_AGENTOW, usuniety)), usuniety)
 
     def test_kazdy_agent_ma_wlasne_miejsce_z_izolacja_kontekstu(self):
         for nazwa in S.ZESTAWY_AGENTOW:
             m = S.miejsce_agenta(nazwa)
-            miejsce = S.MIEJSCE_LEXARENY if nazwa in S.LEXARENA_TRYBY_ZESTAWOW else nazwa
+            miejsce = nazwa
             self.assertEqual(m.miejsce, f"e-kancelaria/{miejsce}")
             zmienne = m.zmienne_biegu()
             for klucz in ("CLAUDE_CODE_DISABLE_CLAUDE_MDS", "CLAUDE_CODE_DISABLE_AUTO_MEMORY", "CLAUDE_CODE_DISABLE_BUNDLED_SKILLS",
@@ -80,7 +90,9 @@ class ZestawyAgentow(unittest.TestCase):
             self.assertTrue(m.katalog.endswith(f"/miejsca/e-kancelaria/{miejsce}"), m.katalog)
 
     def test_prompty_agentow_sa_rozne_i_nie_zawieraja_cudzych(self):
-        pliki = {n: [z.prompt] + [p for p in (z.dopisek, z.dopisek_pismo) if p] for n, z in S.ZESTAWY_AGENTOW.items()}
+        pliki = {"lexaipro": [S.ZESTAWY_AGENTOW["lexaipro"].prompt] + [p for p in (S.ZESTAWY_AGENTOW["lexaipro"].dopisek,
+                                                                                 S.ZESTAWY_AGENTOW["lexaipro"].dopisek_pismo) if p]}
+        pliki.update({f"pan-paragraf-{tryb}": [p] for tryb, p in S.ZESTAWY_AGENTOW["pan-paragraf"].prompty.items()})
         znaczniki = {n: pierwszy_wiersz(p[0]) for n, p in pliki.items()}
         self.assertEqual(len(set(znaczniki.values())), len(znaczniki))
         for nazwa, wlasne in pliki.items():
@@ -90,17 +102,19 @@ class ZestawyAgentow(unittest.TestCase):
                     self.assertNotIn(znak, tresc, f"{nazwa} zawiera prompt agenta {inny}")
 
     def test_dopisek_tylko_u_agenta_analizy(self):
-        self.assertTrue(S.ZESTAWY_AGENTOW["analiza"].dopisek and S.ZESTAWY_AGENTOW["analiza"].dopisek_pismo)
-        for nazwa in set(AGENCI) - {"analiza"}:
+        self.assertTrue(S.ZESTAWY_AGENTOW["lexaipro"].dopisek and S.ZESTAWY_AGENTOW["lexaipro"].dopisek_pismo)
+        for nazwa in set(AGENCI) - {"lexaipro"}:
             self.assertEqual(S.ZESTAWY_AGENTOW[nazwa].dopisek, "", nazwa)
-        with open(S.ZESTAWY_AGENTOW["analiza"].dopisek_pismo, encoding="utf-8") as f:
+        with open(S.ZESTAWY_AGENTOW["lexaipro"].dopisek_pismo, encoding="utf-8") as f:
             self.assertEqual(S.wczytaj_prompt(True), f.read())
 
     def test_argumenty_agenta_odcinaja_zrodla_ustawien_i_mcp(self):
-        z = S.ZESTAWY_AGENTOW["czat"]
-        m = S.miejsce_agenta("czat")
-        a = S.argumenty_agenta(z, m)
-        self.assertIn(["--system-prompt-file", z.prompt], pary(a, 2))
+        z = S.ZESTAWY_AGENTOW["pan-paragraf"]
+        m = S.miejsce_agenta("pan-paragraf")
+        a = S.argumenty_agenta(z, m, tryb="wyszukiwanie")
+        self.assertIn(["--system-prompt-file", z.prompty["wyszukiwanie"]], pary(a, 2))
+        self.assertIn(["--system-prompt-file", z.prompty["czat"]], pary(S.argumenty_agenta(z, m, tryb="czat"), 2))
+        self.assertIn(["--system-prompt-file", z.prompt], pary(S.argumenty_agenta(z, m), 2))
         self.assertIn(["--settings", m.argument("--settings")], pary(a, 2))
         self.assertIn(["--setting-sources", ""], pary(a, 2))
         self.assertIn("--strict-mcp-config", a)
@@ -115,7 +129,7 @@ class ZestawyAgentow(unittest.TestCase):
 
 class SrodowiskoIzolacji(unittest.TestCase):
     def test_zmienne_wylaczajace_claude_md_i_pamiec(self):
-        env = S.srodowisko_cli(PROFIL, "/tmp", S.miejsce_agenta("czat").zmienne_biegu())
+        env = S.srodowisko_cli(PROFIL, "/tmp", S.miejsce_agenta("pan-paragraf").zmienne_biegu())
         for klucz in ("CLAUDE_CODE_DISABLE_CLAUDE_MDS", "CLAUDE_CODE_DISABLE_AUTO_MEMORY",
                       "CLAUDE_CODE_DISABLE_BUNDLED_SKILLS", "DISABLE_AUTOUPDATER"):
             self.assertEqual(env[klucz], "1", klucz)
@@ -129,12 +143,12 @@ class PiaskownicaAgenta(unittest.TestCase):
 
     def test_zarzadzana_konfiguracja_serwera_zaslonieta(self):
         self.assertIn("/etc/claude-code", S.UKRYTE_W_PIASKOWNICY)
-        p = self.owin("czat")
+        p = self.owin("pan-paragraf")
         if os.path.isdir("/etc/claude-code") and not os.path.islink("/etc/claude-code"):
             self.assertIn(["--tmpfs", "/etc/claude-code"], pary(p, 2))
 
     def test_asystent_widzi_tylko_swoj_zestaw(self):
-        for nazwa in ("czat", "wyszukiwanie", "lexarena-runda", "lexarena-ocena", "lexarena-skrypt"):
+        for nazwa in ("pan-paragraf",):
             p = self.owin(nazwa)
             zamontowane = [p[i + 1] for i, a in enumerate(p) if a in ("--ro-bind", "--bind")]
             self.assertIn(S.ZESTAWY_AGENTOW[nazwa].katalog, zamontowane, nazwa)
@@ -148,17 +162,17 @@ class PiaskownicaAgenta(unittest.TestCase):
     def test_analiza_widzi_swoj_zestaw_wtyczke_i_mcp(self):
         katalog = S.katalog_sprawy("izolacja")
         os.makedirs(katalog, exist_ok=True)
-        p = self.owin("analiza", katalog)
+        p = self.owin("lexaipro", katalog)
         zamontowane = [p[i + 1] for i, a in enumerate(p) if a in ("--ro-bind", "--bind")]
-        for wymagany in (S.ZESTAWY_AGENTOW["analiza"].katalog, S.miejsce_agenta("analiza").katalog, WTYCZKA, MCP, katalog):
+        for wymagany in (S.ZESTAWY_AGENTOW["lexaipro"].katalog, S.miejsce_agenta("lexaipro").katalog, WTYCZKA, MCP, katalog):
             self.assertIn(wymagany, zamontowane)
-        for inny in set(AGENCI) - {"analiza"}:
+        for inny in set(AGENCI) - {"lexaipro"}:
             self.assertNotIn(S.ZESTAWY_AGENTOW[inny].katalog, zamontowane)
         self.assertNotIn(S.KATALOG, zamontowane)
         self.assertNotIn(PROFIL, zamontowane)
 
     def test_konfiguracja_cli_ulotna_w_piaskownicy(self):
-        p = self.owin("czat")
+        p = self.owin("pan-paragraf")
         self.assertIn(["--setenv", "CLAUDE_CONFIG_DIR", S.KONFIGURACJA_CLI_W_PIASKOWNICY], pary(p, 3))
         self.assertTrue(S.KONFIGURACJA_CLI_W_PIASKOWNICY.startswith("/tmp/"))
         self.assertIn(["--tmpfs", "/tmp"], pary(p, 2))
@@ -178,14 +192,15 @@ class PolecenieAgenta(unittest.TestCase):
             S.uruchom_asystenta(dane)
         return uruchom.call_args[0][0], zestawy
 
-    def test_czat_i_wyszukiwanie_laduja_wlasne_zestawy(self):
-        for tryb, nazwa in (("czat", "czat"), ("wyszukiwanie", "wyszukiwanie"), ("lexarena-runda", "lexarena-runda")):
-            polecenie, zestawy = self.przechwyc({"tryb": tryb, "pytanie": "termin?", "brief": "x" * 40})
+    def test_czat_i_wyszukiwanie_laduja_zestaw_pan_paragraf_z_promptem_trybu(self):
+        for tryb in TRYBY_PAN_PARAGRAF:
+            nazwa = "pan-paragraf"
+            polecenie, zestawy = self.przechwyc({"tryb": tryb, "pytanie": "termin?"})
             z = S.ZESTAWY_AGENTOW[nazwa]
             self.assertEqual(zestawy, [nazwa])
             m = S.miejsce_agenta(nazwa)
             self.assertEqual(polecenie[0], m.program)
-            self.assertEqual(polecenie[polecenie.index("--system-prompt-file") + 1], z.prompt)
+            self.assertEqual(polecenie[polecenie.index("--system-prompt-file") + 1], z.prompty[tryb])
             self.assertEqual(polecenie[polecenie.index("--settings") + 1], m.argument("--settings"))
             self.assertEqual(polecenie[polecenie.index("--model") + 1], m.model)
             self.assertEqual(polecenie.count("--setting-sources"), 1)

@@ -1,5 +1,5 @@
 {
-  "miejsce": "e-kancelaria/lexarena",
+  "miejsce": "e-kancelaria/pan-paragraf",
   "program": "{PROGRAM}",
   "argumenty": [
     "-p",
@@ -12,9 +12,7 @@
     "--permission-prompts",
     "none",
     "--model",
-    "claude-opus-5-5",
-    "--effort",
-    "low",
+    "claude-sonnet-5-5",
     "--setting-sources",
     "",
     "--settings",
@@ -43,8 +41,8 @@
     "CLAUDE_CODE_TOOL_MEMORY_LIMIT": "4G",
     "CLAUDE_CODE_SUBAGENT_PROMPT_CACHE_TTL": "1h",
     "CLAUDE_CODE_MAX_MCP_DESCRIPTION_LENGTH": "8000",
-    "DANACO_MIEJSCE": "e-kancelaria/lexarena",
-    "CLAUDE_CODE_PROJECT_DIR_NAME": "e-kancelaria-lexarena",
+    "DANACO_MIEJSCE": "e-kancelaria/pan-paragraf",
+    "CLAUDE_CODE_PROJECT_DIR_NAME": "e-kancelaria-pan-paragraf",
     "CLAUDE_CONFIG_DIR": "<katalog konfiguracji miejsca>",
     "CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS": "1",
     "CLAUDE_AGENT_SDK_DISABLE_BUILTIN_AGENTS": "1"
@@ -52,7 +50,7 @@
   "jednostka": [
     "User=ekancelaria-silnik",
     "BindReadOnlyPaths={KATALOG}/polityka:/etc/claude-code",
-    "RuntimeMaxSec=84",
+    "RuntimeMaxSec=75",
     "ProtectSystem=strict",
     "PrivateTmp=yes",
     "ProtectHome=read-only",

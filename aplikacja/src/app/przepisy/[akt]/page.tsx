@@ -43,7 +43,7 @@ export async function generateMetadata({ params }: { params: Promise<{ akt: stri
   return {
     // Przy dlugich nazwach kodeksow dopisek "— przepisy" wypycha tytul
     // ponad limit wyswietlania w wynikach wyszukiwania.
-    title: w.nazwa.length > 30 ? w.nazwa : `${w.nazwa} — przepisy`,
+    title: w.nazwa.length > 30 ? w.nazwa : `${w.nazwa} online — przepisy`,
     description: opis,
     alternates: { canonical: adres },
     openGraph: { title: w.nazwa, description: opis, url: adres, siteName: "e-kancelaria.app", locale: "pl_PL", type: "website", images: [{ url: "https://e-kancelaria.app/og-image.png", width: 1200, height: 630, alt: w.nazwa }] },

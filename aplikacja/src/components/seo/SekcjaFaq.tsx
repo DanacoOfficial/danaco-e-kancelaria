@@ -16,7 +16,7 @@ export default function SekcjaFaq({ pytania }: { pytania: Pytanie[] }) {
   if (!pytania?.length) return null;
 
   return (
-    <section className="mx-auto max-w-[var(--container-text)] px-6 py-10" id="faq">
+    <section className="mx-auto max-w-[var(--container-text)] px-6 py-10 scroll-mt-32" id="faq">
       <h2 className="text-2xl md:text-3xl font-bold mb-6 text-[var(--color-text-primary)] font-display">
         Najczęstsze pytania
       </h2>

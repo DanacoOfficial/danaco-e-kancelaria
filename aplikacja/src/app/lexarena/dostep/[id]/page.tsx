@@ -166,6 +166,7 @@ function Dostep() {
           )}
           {!token && <p role="alert" className="text-sm text-red-700">Odsyłacz jest niekompletny. Użyj odsyłacza z wiadomości o zamówieniu.</p>}
           {blad && <p role="alert" className="mb-4 text-sm text-red-700">{blad}</p>}
+          {token && !dostep && !blad && <p role="status" className="mb-4 text-sm"><Loader2 size={14} className="inline animate-spin mr-2" aria-hidden="true" />Wczytuję dostęp…</p>}
           {trwa && <p className="mb-4 text-sm"><Loader2 size={14} className="inline animate-spin mr-2" />{trwa}</p>}
 
           {dostep && !sesja && (

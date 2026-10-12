@@ -70,12 +70,12 @@ export default function CaseDrawer() {
         data-open={String(isDrawerOpen)}
         role="dialog"
         aria-modal="true"
-        aria-label="Twój Case"
+        aria-label="Twoja sprawa"
       >
         {/* ── Header ──────────────────────────────────────────── */}
         <div className={styles.header}>
           <div className={styles.headerLeft}>
-            <span className={styles.title}>Twój Case</span>
+            <span className={styles.title}>Twoja sprawa</span>
             {itemCount > 0 && (
               <span className={styles.badge}>{itemCount}</span>
             )}

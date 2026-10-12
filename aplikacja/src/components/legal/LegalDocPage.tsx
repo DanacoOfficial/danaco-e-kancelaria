@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import ReactMarkdown from "react-markdown";
 
@@ -23,7 +24,7 @@ export function legalPageMetadata(slug: string): Metadata {
       title: entry.title,
       description: entry.description,
       url,
-      siteName: "e-kancelaria.app",
+      siteName: "e-kancelaria.app — Kancelaria pomocy prawnej online",
       locale: "pl_PL",
       type: "article",
       images: [{ url: `${SITE_URL}/og-image.png`, width: 1200, height: 630, alt: entry.title }],
@@ -79,12 +80,12 @@ export default function LegalDocPage({ slug }: { slug: string }) {
                 .slice(0, 6)
                 .map((e) => (
                   <li key={e.url}>
-                    <a
+                    <Link
                       href={`/${e.url}`}
                       className="inline-block px-4 py-2 text-sm rounded-full border border-[var(--color-border-subtle)] hover:border-[var(--color-brand-primary)] hover:bg-white transition-colors"
                     >
                       {e.breadcrumbLabel}
-                    </a>
+                    </Link>
                   </li>
                 ))}
             </ul>

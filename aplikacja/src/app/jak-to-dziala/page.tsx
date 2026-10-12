@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { motion } from "framer-motion";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import ObrazTla from "@/components/ui/ObrazTla";
@@ -189,45 +188,37 @@ export default function HowItWorksPage() {
 
           <div className="relative mx-auto max-w-[var(--container-wide)] px-6">
             {/* breadcrumb */}
-            <motion.nav
+            {/* Wejście animowane w CSS (animate-fade-up), nie przez framer-motion: treść jest w HTML od razu (bez JS i dla LCP), a ruch wyłącza prefers-reduced-motion. */}
+            <nav
               aria-label="Breadcrumb"
-              className="flex items-center gap-1.5 text-xs text-[var(--color-text-light-muted)] mb-8"
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.4 }}
+              className="flex items-center gap-1.5 text-xs text-[var(--color-text-light-muted)] mb-8 animate-fade-up"
+              style={{ animationFillMode: "backwards" }}
             >
               <Link href="/" className="hover:text-[var(--color-text-light)] transition-colors">Strona główna</Link>
               <span className="opacity-40">›</span>
               <span className="text-[var(--color-brand-gold)] font-medium">Jak to działa</span>
-            </motion.nav>
+            </nav>
 
             <div className="max-w-3xl">
-              <motion.h1
-                className="font-bold leading-[1.0] mb-5 text-[var(--color-text-light)]"
-                style={{ fontFamily: "var(--font-display)", fontSize: "clamp(3rem, 6vw, 5.5rem)" }}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.55, delay: 0.08 }}
+              <h1
+                className="font-bold leading-[1.0] mb-5 text-[var(--color-text-light)] animate-fade-up"
+                style={{ fontFamily: "var(--font-display)", fontSize: "clamp(3rem, 6vw, 5.5rem)", animationDelay: "80ms", animationFillMode: "backwards" }}
               >
                 Od problemu do pisma
                 <br />
                 <span className="text-[var(--color-brand-gold)]">{KROTKO_CZAS_ANALIZY}</span>
-              </motion.h1>
+              </h1>
 
-              <motion.p
-                className="text-lg text-[var(--color-text-light-secondary)] leading-relaxed mb-10 max-w-xl"
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.55, delay: 0.16 }}
+              <p
+                className="text-lg text-[var(--color-text-light-secondary)] leading-relaxed mb-10 max-w-xl animate-fade-up"
+                style={{ animationDelay: "160ms", animationFillMode: "backwards" }}
               >
                 Trzy kroki. Formularz, płatność, wynik — pełna analiza prawna, strategia i gotowe pismo procesowe. Bez rejestracji, bez wizyty.
-              </motion.p>
+              </p>
 
-              <motion.div
-                className="flex flex-wrap items-center gap-x-6 gap-y-3"
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.55, delay: 0.28 }}
+              <div
+                className="flex flex-wrap items-center gap-x-6 gap-y-3 animate-fade-up"
+                style={{ animationDelay: "280ms", animationFillMode: "backwards" }}
               >
                 <Link
                   href="/zgloszenie"
@@ -242,7 +233,7 @@ export default function HowItWorksPage() {
                 >
                   Zobacz cennik →
                 </Link>
-              </motion.div>
+              </div>
             </div>
           </div>
         </section>

@@ -61,6 +61,13 @@ const KOMUNIKATY: Record<
 
 const DOMYSLNY = KOMUNIKATY["brak-tokenu"];
 
+// Nagłówek zgodny z celem odsyłacza: link z rejestracji nie jest „logowaniem”.
+const TYTUL: Record<string, string> = {
+  login: "Potwierdź logowanie",
+  "signup-verify": "Potwierdź założenie konta",
+  "email-change": "Potwierdź zmianę adresu",
+};
+
 const CEL: Record<string, string> = {
   login: "Zaloguj się",
   "signup-verify": "Załóż konto i zaloguj się",
@@ -84,7 +91,7 @@ export default async function PotwierdzEmailPage({
       <main id="main-content" tabIndex={-1} className="min-h-dvh flex items-center justify-center bg-[var(--color-bg-page)] px-6">
         <div className="max-w-md w-full text-center bg-[var(--color-bg-surface)] rounded-[var(--radius-card)] border border-[var(--color-border-subtle)] p-8">
           <h1 className="text-2xl font-bold mb-3 font-display">
-            {purpose === "email-change" ? "Potwierdź zmianę adresu" : "Potwierdź logowanie"}
+            {TYTUL[purpose] ?? TYTUL.login}
           </h1>
           <p className="text-sm text-[var(--color-text-secondary)] mb-4">
             Kliknij przycisk, jeśli to Ty poprosiłeś o ten odsyłacz w e-kancelaria.app. Odsyłacz działa raz.

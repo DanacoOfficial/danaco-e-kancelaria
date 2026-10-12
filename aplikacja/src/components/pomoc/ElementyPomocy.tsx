@@ -47,15 +47,15 @@ export function IkonaTematu({ slug, ...wlasciwosci }: { slug: string } & LucideP
 export const ANIMACJA_TEMATU: Record<string, Animacja> = {
   "nakaz-zaplaty": animacje.nakazZaplaty,
   "wezwanie-parking": animacje.mandatyParking,
-  "windykacja-komornik": animacje.nakazZaplaty,
+  "windykacja-komornik": animacje.komornik,
   "pismo-procesowe": animacje.pismoZSadu,
   rozwod: animacje.rozwod,
   alimenty: animacje.alimenty,
   spadek: animacje.spadki,
   "wypowiedzenie-praca": animacje.prawoPracy,
-  umowa: animacje.coDostajesz,
-  najem: animacje.bezWychodzenia,
-  konsument: animacje.przepisy,
+  umowa: animacje.umowa,
+  najem: animacje.codzienne,
+  konsument: animacje.codzienne,
 };
 
 /** Tło nagłówka jak w poradnikach: siatka i złota poświata. */

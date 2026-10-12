@@ -206,7 +206,7 @@ export default function StepUpload({ files, onFilesChange, plikowZKonta = 0 }: S
         <div className="mt-5 p-4 rounded-[var(--radius-input)] bg-[var(--color-bg-surface-2)] border border-[var(--color-border-subtle)]">
           <p className="text-xs text-[var(--color-text-secondary)] text-center">
             <strong className="text-[var(--color-text-primary)]">Nie masz dokumentu?</strong>{" "}
-            Nic nie szkodzi — kliknij <span className="font-semibold text-[var(--color-brand-primary)]">„Dalej”</span> u dołu strony, żeby pominąć ten krok i opisać sprawę słownie w poprzednim formularzu.
+            Nic nie szkodzi — podaj niżej adres e-mail, zaznacz zgody i kliknij <span className="font-semibold text-[var(--color-brand-primary)]">„Wybierz pakiet”</span> u dołu strony. Sprawę opisałeś już słownie w poprzednim kroku.
           </p>
         </div>
       )}

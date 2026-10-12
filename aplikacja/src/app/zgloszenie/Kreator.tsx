@@ -154,7 +154,7 @@ function ZgloszeniePage({ konto }: { konto?: KontoKreatora }) {
   const plikiZSprawy = plikiZapisanejSprawy > 0 && plikiNieruszone;
   const platnoscPrzerwana = searchParams?.get("cancelled") === "true";
 
-  // Pakiet: „Twój Case” (przycisk „Złóż sprawę”), jawne ?pakiet= z cennika, zapis sesji, domyślnie "pro".
+  // Pakiet: „Twoja sprawa” (przycisk „Złóż sprawę”), jawne ?pakiet= z cennika, zapis sesji, domyślnie "pro".
   const adresDodatki = searchParams?.getAll("addon") ?? [];
   const [koszykPoczatkowy] = useState(() => {
     const planId = pakietStartowy({
@@ -181,7 +181,13 @@ function ZgloszeniePage({ konto }: { konto?: KontoKreatora }) {
     return Math.min(s, TOTAL_STEPS - 1);
   };
 
-  const initialStep = clampStep(persisted?.step);
+  // Wejście z odsyłacza do innego tematu (np. ?topic=rozwod) niż zapisany w tej karcie szkic: adres wygrywa tylko wtedy,
+  // gdy szkic jest jeszcze bez odpowiedzi (krok 0) — przepada wtedy sam wybór kategorii. Szkic z wpisanymi odpowiedziami
+  // zostaje (odświeżenie strony z tym samym adresem nie może kasować pracy klienta). E-mail i zgody zostają zawsze.
+  const szkicBezOdpowiedzi = !persisted?.step && Object.values(persisted?.answers ?? {}).every((v) => !v?.trim());
+  const szkicInnegoTematu = !!initialCategoryId && !!persisted?.categoryId && persisted.categoryId !== initialCategoryId && szkicBezOdpowiedzi;
+  const szkicSprawy = szkicInnegoTematu ? null : persisted;
+  const initialStep = clampStep(szkicSprawy?.step);
 
   const [step, setStep] = useState(initialStep);
   // Po zmianie kroku widok wraca na początek formularza; inaczej klient zostawał przy stopce (przycisk „Dalej” był na dole).
@@ -192,13 +198,13 @@ function ZgloszeniePage({ konto }: { konto?: KontoKreatora }) {
     poprzedniKrok.current = step;
     poczatekFormularza.current?.scrollIntoView({ block: "start" });
   }, [step]);
-  const [categoryId, setCategoryId] = useState<string | null>(persisted?.categoryId ?? initialCategoryId);
+  const [categoryId, setCategoryId] = useState<string | null>(szkicSprawy?.categoryId ?? initialCategoryId);
   const [subtypeId, setSubtypeId] = useState<string | null>(
-    () => persisted?.subtypeId
-      ?? (persisted?.categoryId ? null : initialSubtypeId)
-      ?? (initialStep === 0 ? soleSubtype(persisted?.categoryId ?? initialCategoryId) : null),
+    () => szkicSprawy?.subtypeId
+      ?? (szkicSprawy?.categoryId ? null : initialSubtypeId)
+      ?? (initialStep === 0 ? soleSubtype(szkicSprawy?.categoryId ?? initialCategoryId) : null),
   );
-  const [answers, setAnswers] = useState<Record<string, string>>(persisted?.answers ?? {});
+  const [answers, setAnswers] = useState<Record<string, string>>(szkicSprawy?.answers ?? {});
   const [files, setFiles] = useState<UploadedFile[]>(() => plikiKoszyka.przyjete.map((file) => ({ file, description: "" })));
   const [email, setEmail] = useState(konto?.email ?? (znacznikKoszyka && caseDraft.email ? caseDraft.email : persisted?.email ?? ""));
   // Pliki z przestrzeni konta wybrane do zlecenia; serwer kopiuje je do sprawy po jej zapisaniu.
@@ -272,6 +278,14 @@ function ZgloszeniePage({ konto }: { konto?: KontoKreatora }) {
   const [checkoutLoading, setCheckoutLoading] = useState(false);
   const [checkoutError, setCheckoutError] = useState<string | null>(null);
 
+  // Powrót z kasy przyciskiem „wstecz” przeglądarki może przywrócić stronę z pamięci podręcznej (bfcache)
+  // z zablokowanym przyciskiem płatności; wtedy stan oczekiwania trzeba zdjąć.
+  useEffect(() => {
+    const przywrocono = (e: PageTransitionEvent) => { if (e.persisted) setCheckoutLoading(false); };
+    window.addEventListener("pageshow", przywrocono);
+    return () => window.removeEventListener("pageshow", przywrocono);
+  }, []);
+
   // Auto-save stanu formularza do sessionStorage (z debounce 500ms)
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -340,6 +354,12 @@ function ZgloszeniePage({ konto }: { konto?: KontoKreatora }) {
   }, [subtypeId]);
 
   const [showValidationErrors, setShowValidationErrors] = useState(false);
+
+  // Po zmianie podtypu w stanie zostają odpowiedzi na pytania poprzedniego; do sprawy idą tylko te z bieżących pytań.
+  const odpowiedziSprawy = useMemo(() => {
+    const ids = new Set(currentQuestions.map((q) => q.id));
+    return Object.fromEntries(Object.entries(answers).filter(([id]) => ids.has(id)));
+  }, [answers, currentQuestions]);
 
   const getRequiredQuestions = () =>
     currentQuestions.filter((q) => q.required !== false);
@@ -431,7 +451,7 @@ function ZgloszeniePage({ konto }: { konto?: KontoKreatora }) {
     // Zmiana opisu, kategorii albo listy plików po pierwszym zapisie nie trafiała do sprawy w Workerze,
     // a płatność uruchamiała analizę starej treści (UI02): zmieniona treść zakłada nową sprawę.
     let tresc = odciskTresci({
-      categoryId, subtypeId, answers, email,
+      categoryId, subtypeId, answers: odpowiedziSprawy, email,
       pliki: files.map((u) => ({ name: u.file.name, size: u.file.size, lastModified: u.file.lastModified, description: u.description })),
       plikiKonta: konto ? plikiKonta : [],
     });
@@ -465,7 +485,7 @@ function ZgloszeniePage({ konto }: { konto?: KontoKreatora }) {
           email,
           category: categoryId!,
           subtype: subtypeId,
-          answers,
+          answers: odpowiedziSprawy,
           fileKeys: [],
           plan: cart.planId,
           addons: cart.addons,
@@ -493,6 +513,7 @@ function ZgloszeniePage({ konto }: { konto?: KontoKreatora }) {
   const handleCheckout = async () => {
     setCheckoutLoading(true);
     setCheckoutError(null);
+    let przekierowano = false;
     trackFunnel("checkout_initiated", { planId: cart.planId, totalZl: cart.totalZl });
     try {
       if (cart.totalAmount <= 0) {
@@ -526,6 +547,9 @@ function ZgloszeniePage({ konto }: { konto?: KontoKreatora }) {
           zapamietajKoszyk(id, cart.planId, cart.totalZl);
           try { sessionStorage.setItem(kluczPakietuSprawy(id), cart.planId); } catch { /* bez tego postęp pokaże pełną listę kroków */ }
           trackFunnel("checkout_redirect", { planId: cart.planId, totalZl: cart.totalZl });
+          // Przycisk zostaje zablokowany do końca przejścia do kasy (finally niżej go nie odblokowuje),
+          // inaczej kolejne kliknięcie zakładałoby drugą sesję płatności.
+          przekierowano = true;
           window.location.href = data.url;
           return;
         }
@@ -536,7 +560,7 @@ function ZgloszeniePage({ konto }: { konto?: KontoKreatora }) {
     } catch (err) {
       setCheckoutError(err instanceof Error ? err.message : "Błąd połączenia. Sprawdź internet i spróbuj ponownie.");
     } finally {
-      setCheckoutLoading(false);
+      if (!przekierowano) setCheckoutLoading(false);
     }
   };
 
@@ -629,6 +653,8 @@ function ZgloszeniePage({ konto }: { konto?: KontoKreatora }) {
                 <StepCategory
                   selected={categoryId}
                   onSelect={(id) => {
+                    // Ponowne dotknięcie wybranej kategorii (np. przypadkowe na telefonie) nie może kasować wpisanych odpowiedzi.
+                    if (id === categoryId) return;
                     setCategoryId(id);
                     // Kategoria z jednym podtypem pomija jego wybór
                     setSubtypeId(soleSubtype(id));
@@ -712,7 +738,7 @@ function ZgloszeniePage({ konto }: { konto?: KontoKreatora }) {
                   <FreePreview
                     categoryId={categoryId}
                     subtypeId={subtypeId}
-                    answers={answers}
+                    answers={odpowiedziSprawy}
                   />
                 </div>
 
@@ -720,7 +746,7 @@ function ZgloszeniePage({ konto }: { konto?: KontoKreatora }) {
                   <StepSummary
                     categoryId={categoryId}
                     subtypeId={subtypeId}
-                    answers={answers}
+                    answers={odpowiedziSprawy}
                     fileCount={files.length + plikiKonta.length}
                     email={email}
                     onEmailChange={konto ? () => undefined : setEmail}
@@ -852,7 +878,8 @@ function ZgloszeniePage({ konto }: { konto?: KontoKreatora }) {
               <div className="mt-4 text-center">
                 <button
                   onClick={back}
-                  className="text-sm text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)] inline-flex items-center gap-1"
+                  disabled={checkoutLoading}
+                  className="text-sm text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)] inline-flex items-center gap-1 disabled:opacity-40 disabled:cursor-not-allowed"
                 >
                   <ArrowLeft size={14} /> Wróć do szczegółów
                 </button>

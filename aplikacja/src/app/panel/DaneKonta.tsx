@@ -125,7 +125,7 @@ export default function DaneKonta({ newsletterWlaczony }: { newsletterWlaczony: 
         </div>
       </div>
 
-      {blad && <p className="text-sm text-[var(--color-error)]">{blad}</p>}
+      {blad && <p role="alert" className="text-sm text-[var(--color-error)]">{blad}</p>}
     </div>
   );
 }

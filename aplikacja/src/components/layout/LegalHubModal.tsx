@@ -270,7 +270,8 @@ export default function LegalHubModal({
   /* ── JSX ──────────────────────────────────────────────── */
   return (
     <div
-      className="fixed inset-0 z-[var(--z-modal)] flex items-center justify-center p-3 sm:p-6"
+      className="fixed inset-0 z-[var(--z-popover)] flex items-center justify-center p-3 sm:p-6"
+      data-czat-ukryj
       style={{ backgroundColor: "rgba(0,0,0,0.6)" }}
       onClick={handleOverlayClick}
       role="presentation"

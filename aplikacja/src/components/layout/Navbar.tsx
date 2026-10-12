@@ -559,8 +559,25 @@ export default function Navbar() {
 
         {/* ── Mobile menu ───────────────────────────────────────── */}
         {isMobileOpen && (
-          <div id="mobile-navigation-dialog" ref={mobileMenuRef} className={`min-[1800px]:hidden fixed inset-0 ${isScrolled ? "top-14 lg:top-[60px]" : "top-16 lg:top-[72px]"} bg-[#0c1f14]/98 backdrop-blur-lg z-40 overflow-y-auto animate-fade-in`} role="dialog" aria-modal="true" aria-label="Menu mobilne">
-            <div className="px-6 py-6 space-y-1 menu-stagger">
+          <div
+            id="mobile-navigation-dialog"
+            ref={mobileMenuRef}
+            className={`min-[1800px]:hidden fixed inset-0 ${isScrolled ? "top-14 lg:top-[60px]" : "top-16 lg:top-[72px]"} bg-[#0c1f14]/98 backdrop-blur-lg z-40 overflow-y-auto animate-fade-in`}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Menu mobilne"
+            data-czat-ukryj
+            onClick={(e) => {
+              // Odsyłacz do bieżącej trasy (np. /zgloszenie?topic=… na /zgloszenie) nie zmienia pathname, więc menu samo by się nie zamknęło.
+              const odsylacz = (e.target as HTMLElement).closest<HTMLAnchorElement>("a[href]");
+              if (!odsylacz) return;
+              try {
+                const adres = new URL(odsylacz.href);
+                if (adres.origin === window.location.origin && adres.pathname === pathname) setIsMobileOpen(false);
+              } catch { /* adres nieparsowalny: zostaje zachowanie domyślne */ }
+            }}
+          >
+            <div className="px-6 pt-6 pb-28 md:pb-8 space-y-1 menu-stagger">
 
               <Link href="/jak-to-dziala" className={`block py-3 px-4 rounded-xl text-base font-medium transition-colors ${isActivePath("/jak-to-dziala") ? "text-[var(--color-brand-gold)] bg-white/[0.04]" : "text-[var(--color-text-light-secondary)]"}`}>
                 Jak to działa

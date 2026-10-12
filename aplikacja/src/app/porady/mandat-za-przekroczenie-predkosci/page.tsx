@@ -512,7 +512,7 @@ export default function MandatPrzekroczeniePredkosciPage() {
                 w ~{MINUT_ANALIZY}. Od 399 zł netto.
               </p>
               <Link
-                href="/zgloszenie?category=wykroczenie"
+                href="/zgloszenie?category=inne"
                 className="inline-flex items-center gap-2 px-6 py-3 rounded-[var(--radius-button)] bg-[var(--color-brand-primary)] text-white font-semibold hover:bg-[var(--color-brand-primary-hover)] transition-colors"
               >
                 Rozpocznij — od 399 zł netto

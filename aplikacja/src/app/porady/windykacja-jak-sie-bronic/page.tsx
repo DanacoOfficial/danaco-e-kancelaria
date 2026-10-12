@@ -178,6 +178,8 @@ const tocItems = [
   { id: "krok-po-kroku", label: "Odpowiedź na wezwanie — krok po kroku" },
   { id: "najczestsze-bledy", label: "Najczęstsze błędy dłużników" },
   { id: "jak-pomozemy", label: "Jak e-kancelaria.app może pomóc?" },
+  { id: "pismo-krok-po-kroku", label: "Jak przygotować pismo krok po kroku" },
+  { id: "wzor", label: "Przykładowy wzór pisma" },
 ];
 
 /* ─── PAGE ──────────────────────────────────────────────────────────────── */
@@ -904,7 +906,7 @@ export default function WindykacjaJakSieBronicPage() {
                   </ul>
 
                   <Link
-                    href="/zgloszenie"
+                    href="/zgloszenie?topic=windykacja"
                     className="inline-flex items-center gap-2 px-7 py-3.5 rounded-[var(--radius-button)] font-semibold text-white transition-colors shadow-md text-sm"
                     style={{ background: "var(--color-brand-primary)" }}
                   >
@@ -963,7 +965,7 @@ export default function WindykacjaJakSieBronicPage() {
                       przedawnienia i gotowe pismo w ~{MINUT_ANALIZY}. Od 149 zł netto.
                     </p>
                     <Link
-                      href="/zgloszenie"
+                      href="/zgloszenie?topic=windykacja"
                       className="flex items-center justify-center gap-2 w-full px-5 py-3 rounded-[var(--radius-button)] font-semibold text-white text-sm transition-all hover:scale-[1.02]"
                       style={{ background: "var(--color-brand-gold-dark)" }}
                     >
@@ -1043,6 +1045,8 @@ export default function WindykacjaJakSieBronicPage() {
             </div>
           </div>
         </div>
+
+        <PismoWPoradniku slug="windykacja-jak-sie-bronic" />
 
         {/* ── RELATED ARTICLES ─────────────────────────────────────────── */}
         <section
@@ -1130,7 +1134,6 @@ export default function WindykacjaJakSieBronicPage() {
           </div>
         </section>
 
-        <PismoWPoradniku slug="windykacja-jak-sie-bronic" />
         <PomocPrawnaWMiescie kategoria="windykacja" />
         <SekcjaFaq pytania={faqSchema.mainEntity} />
       </main>

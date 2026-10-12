@@ -20,7 +20,7 @@ export const metadata: Metadata = {
     title: "Pomoc prawna online według tematu sprawy | e-kancelaria.app",
     description: OPIS,
     url: "https://e-kancelaria.app/pomoc",
-    siteName: "e-kancelaria.app",
+    siteName: "e-kancelaria.app — Kancelaria pomocy prawnej online",
     locale: "pl_PL",
     type: "website",
   },

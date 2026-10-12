@@ -70,7 +70,7 @@ export const animacjaTematu: Record<string, Animacja> = {
   rozwod: animacje.rozwod,
   alimenty: animacje.alimenty,
   "nakaz-zaplaty": animacje.nakazZaplaty,
-  windykacja: animacje.nakazZaplaty,
+  windykacja: animacje.komornik,
   spadki: animacje.spadki,
   "prawo-pracy": animacje.prawoPracy,
   "pisma-procesowe": animacje.pismoZSadu,

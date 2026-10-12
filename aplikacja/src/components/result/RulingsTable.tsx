@@ -23,8 +23,8 @@ export default function RulingsTable({ rulings }: RulingsTableProps) {
             </tr>
           </thead>
           <tbody>
-            {rulings.map((r) => (
-              <tr key={r.signature} className="border-b border-[var(--color-border-subtle)]">
+            {rulings.map((r, i) => (
+              <tr key={`${r.signature}-${i}`}className="border-b border-[var(--color-border-subtle)]">
                 <td className="py-2 pr-4 font-medium text-[var(--color-brand-primary)]">{r.signature}</td>
                 <td className="py-2 px-4">{r.court}</td>
                 <td className="py-2 px-4 text-[var(--color-text-muted)]">{r.date}</td>
@@ -37,8 +37,8 @@ export default function RulingsTable({ rulings }: RulingsTableProps) {
 
       {/* Mobile cards */}
       <div className="md:hidden space-y-3">
-        {rulings.map((r) => (
-          <div key={r.signature} className="p-3 rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-bg-surface)]">
+        {rulings.map((r, i) => (
+          <div key={`${r.signature}-${i}`}className="p-3 rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-bg-surface)]">
             <p className="text-sm font-medium text-[var(--color-brand-primary)] mb-1">{r.signature}</p>
             <p className="text-xs text-[var(--color-text-muted)]">{r.court} · {r.date}</p>
             <p className="text-sm text-[var(--color-text-secondary)] mt-1">{r.relevance}</p>

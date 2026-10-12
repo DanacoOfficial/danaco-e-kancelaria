@@ -157,7 +157,7 @@ export default function FormularzProfilu({ dane, email }: { dane: DaneProfilu; e
             <Check size={15} /> Zapisano
           </span>
         )}
-        {stan === "blad" && <span className="text-sm text-[var(--color-error)]">{blad}</span>}
+        {stan === "blad" && <span role="alert" className="text-sm text-[var(--color-error)]">{blad}</span>}
       </div>
 
       <p className="sm:col-span-2 text-xs text-[var(--color-text-muted)] leading-relaxed">

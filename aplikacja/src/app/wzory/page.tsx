@@ -78,8 +78,8 @@ export default function WzoryIndeks() {
         </header>
         <div className="mx-auto max-w-[var(--container-wide)] px-6 py-14 space-y-12">
           {GRUPY.map((g) => (
-            <section key={g.nazwa} aria-labelledby={`grupa-${g.nazwa}`}>
-              <h2 id={`grupa-${g.nazwa}`} className="text-2xl md:text-3xl font-bold font-display mb-2 text-[var(--color-text-primary)]">{g.nazwa}</h2>
+            <section key={g.nazwa} aria-labelledby={`grupa-${g.wzory[0]}`}>
+              <h2 id={`grupa-${g.wzory[0]}`} className="text-2xl md:text-3xl font-bold font-display mb-2 text-[var(--color-text-primary)]">{g.nazwa}</h2>
               <p className="mb-5 max-w-3xl text-[var(--color-text-secondary)]">{g.opis}</p>
               <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {g.wzory.map((s) => {

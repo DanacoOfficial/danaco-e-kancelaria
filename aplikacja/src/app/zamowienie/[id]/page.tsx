@@ -109,7 +109,12 @@ function Zamowienie() {
             </p>
           )}
 
-          {blad && <p role="alert" className="text-sm text-red-700">{blad}</p>}
+          {blad && (
+            <div>
+              <p role="alert" className="text-sm text-red-700">{blad}</p>
+              {!stan && <Link href="/cennik" className="mt-3 inline-flex text-sm underline text-[var(--color-text-link)]">Wróć do cennika</Link>}
+            </div>
+          )}
           {!token && <p role="alert" className="text-sm text-red-700">Odsyłacz jest niekompletny. Użyj odsyłacza z wiadomości o zamówieniu.</p>}
           {!stan && !blad && token && <p className="text-sm text-[var(--color-text-muted)]"><Loader2 size={14} className="inline animate-spin mr-2" />Wczytuję zamówienie…</p>}
 
@@ -119,7 +124,7 @@ function Zamowienie() {
             </div>
           )}
           {stan && stan.status === "oczekuje" && (anulowano || przeterminowane) && (
-            <div className="rounded-[var(--radius-card)] border border-amber-300 bg-amber-50 p-6 text-sm text-amber-900">
+            <div data-czat-omija className="rounded-[var(--radius-card)] border border-amber-300 bg-amber-50 p-6 text-sm text-amber-900">
               <p className="flex items-start gap-2"><AlertTriangle size={16} className="mt-0.5 shrink-0" />
                 {anulowano ? "Płatność nie została dokończona." : "Nie widzimy jeszcze potwierdzenia płatności."} Jeśli płatność przeszła, ta strona odświeży się po jej zaksięgowaniu, a potwierdzenie przyjdzie e-mailem. W razie wątpliwości napisz na support@e-kancelaria.app.
               </p>
@@ -130,14 +135,14 @@ function Zamowienie() {
             </div>
           )}
           {stan && stan.status === "nieudane" && (
-            <p role="alert" className="text-sm text-red-700">Płatność nie powiodła się. Wróć na stronę produktu i spróbuj ponownie.</p>
+            <p role="alert" className="text-sm text-red-700">Płatność nie powiodła się. Wróć do <Link href="/cennik" className="underline">cennika</Link> i spróbuj ponownie.</p>
           )}
           {stan && (stan.status === "zwrocone" || stan.status === "spor") && (
             <p className="text-sm text-[var(--color-text-secondary)]">Płatność za to zamówienie została zwrócona albo jest kwestionowana. Szczegóły: support@e-kancelaria.app.</p>
           )}
 
           {oplacone && stan && (
-            <div className="rounded-[var(--radius-card)] border border-[var(--color-brand-primary)]/30 bg-[var(--color-bg-surface)] p-6 space-y-4">
+            <div data-czat-omija className="rounded-[var(--radius-card)] border border-[var(--color-brand-primary)]/30 bg-[var(--color-bg-surface)] p-6 space-y-4">
               <p className="flex items-center gap-2 font-semibold"><CheckCircle2 size={18} className="text-[var(--color-brand-primary)]" />Płatność przyjęta. Potwierdzenie wysłaliśmy e-mailem.</p>
 
               {grupa === "lexarena" && (

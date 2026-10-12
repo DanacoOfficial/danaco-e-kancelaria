@@ -74,7 +74,7 @@ export default function UslugiHubPage() {
             >
               Pełna mapa usług prawnych —{" "}
               <span style={{ color: "var(--color-brand-secondary)" }}>
-                15 miast, {topics.length} typów spraw
+                {cities.length} miast, {topics.length} typów spraw
               </span>
             </h1>
 
@@ -212,9 +212,8 @@ export default function UslugiHubPage() {
             </Link>
           </div>
         </section>
-
-        <Footer />
       </main>
+      <Footer />
     </>
   );
 }

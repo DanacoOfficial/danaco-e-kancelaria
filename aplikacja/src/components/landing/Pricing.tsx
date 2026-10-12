@@ -114,7 +114,7 @@ export default function Pricing() {
                     ))}
                   </div>
                   <Link
-                    href="/zgloszenie"
+                    href={`/zgloszenie?pakiet=${PAKIET_KARTY.id}`}
                     className="mt-auto block w-full py-4 rounded-[var(--radius-button)] bg-[var(--color-brand-primary)] text-white font-bold text-base text-center hover:bg-[var(--color-brand-gold)] transition-colors duration-300 shadow-lg"
                   >
                     Rozpocznij analizę &rarr;

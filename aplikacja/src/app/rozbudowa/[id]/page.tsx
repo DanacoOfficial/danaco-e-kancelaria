@@ -163,7 +163,7 @@ function Rozbudowa() {
           {!oferta && !blad && <p className="text-sm text-[var(--color-text-muted)]"><Loader2 size={14} className="inline animate-spin mr-2" />Wczytuję sprawę…</p>}
 
           {oferta && (
-            <div className="bg-[var(--color-bg-surface)] rounded-[var(--radius-card)] border border-[var(--color-border-subtle)] p-6 space-y-5">
+            <div data-czat-omija className="bg-[var(--color-bg-surface)] rounded-[var(--radius-card)] border border-[var(--color-border-subtle)] p-6 space-y-5">
               <fieldset className="space-y-2">
                 <legend className="text-xs font-semibold uppercase tracking-wide text-[var(--color-text-muted)] mb-2">Wybierz</legend>
                 {oferta.produkty.map((p) => {

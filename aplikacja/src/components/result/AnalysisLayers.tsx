@@ -13,16 +13,16 @@ export default function AnalysisLayers({ layers }: AnalysisLayersProps) {
         Warstwy analizy
       </h3>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-        {layers.map((layer) => (
+        {layers.map((layer, i) => (
           <div
-            key={layer.name}
+            key={`${layer.name}-${i}`}
             className="p-4 rounded-[var(--radius-card)] bg-[var(--color-bg-surface)] border border-[var(--color-border-subtle)]"
           >
             <h4 className="text-sm font-semibold text-[var(--color-brand-primary)] mb-2">
               {layer.name}
             </h4>
             <p className="text-xs text-[var(--color-text-muted)]">
-              {layer.items.join(" · ")}
+              {(Array.isArray(layer.items) ? layer.items : []).join(" · ")}
             </p>
           </div>
         ))}

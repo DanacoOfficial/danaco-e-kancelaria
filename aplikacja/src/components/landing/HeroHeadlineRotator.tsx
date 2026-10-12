@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { headlines } from "@/data/hero-headlines";
 
 /** Rotacja po 3 s, potem co 5 s; zwrócona funkcja zatrzymuje oba zegary, także po starcie interwału. */
@@ -18,17 +18,20 @@ export function zaplanujRotacje(nastepny: () => void, opoznienieMs = 3000, odste
 
 export default function HeroHeadlineRotator() {
   const [currentIndex, setCurrentIndex] = useState(0);
+  const ograniczonyRuch = useReducedMotion();
 
-  useEffect(
-    () => zaplanujRotacje(() => setCurrentIndex((prev) => (prev + 1) % headlines.length)),
-    [],
-  );
+  // Przy ograniczonym ruchu (prefers-reduced-motion) nagłówek się nie zmienia sam.
+  useEffect(() => {
+    if (ograniczonyRuch) return;
+    return zaplanujRotacje(() => setCurrentIndex((prev) => (prev + 1) % headlines.length));
+  }, [ograniczonyRuch]);
 
   const headline = headlines[currentIndex];
 
   return (
     <div className="min-h-[280px] md:min-h-[360px]">
-      <AnimatePresence mode="wait">
+      {/* initial={false}: pierwszy nagłówek jest widoczny już w HTML (bez JS i w pomiarze LCP), animowane są dopiero zmiany. */}
+      <AnimatePresence mode="wait" initial={false}>
         <motion.div
           key={currentIndex}
           initial={{ opacity: 0, y: 12 }}

@@ -73,6 +73,8 @@ export default function ZamowProdukt({ produktId, etykieta, akcent = "var(--colo
   const [blad, setBlad] = useState<string | null>(null);
   const [trwa, setTrwa] = useState(false);
   const pierwszePole = useRef<HTMLInputElement>(null);
+  const przyciskOtwierajacyRef = useRef<HTMLButtonElement>(null);
+  const oknoRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     let aktywny = true;
@@ -85,11 +87,39 @@ export default function ZamowProdukt({ produktId, etykieta, akcent = "var(--colo
   const zamknij = useCallback(() => setOtwarte(false), []);
   useEffect(() => {
     if (!otwarte) return;
-    const naKlawisz = (e: KeyboardEvent) => { if (e.key === "Escape") zamknij(); };
+    // Okno modalne: Escape zamyka, Tab krąży po elementach okna, tło się nie przewija,
+    // a po zamknięciu fokus wraca na przycisk, który otworzył okno (WCAG 2.4.3).
+    const naKlawisz = (e: KeyboardEvent) => {
+      if (e.key === "Escape") { zamknij(); return; }
+      if (e.key !== "Tab" || !oknoRef.current) return;
+      const elementy = oknoRef.current.querySelectorAll<HTMLElement>(
+        'button:not([disabled]), [href], input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+      );
+      if (elementy.length === 0) return;
+      const pierwszy = elementy[0];
+      const ostatni = elementy[elementy.length - 1];
+      if (e.shiftKey && document.activeElement === pierwszy) { e.preventDefault(); ostatni.focus(); }
+      else if (!e.shiftKey && document.activeElement === ostatni) { e.preventDefault(); pierwszy.focus(); }
+    };
     document.addEventListener("keydown", naKlawisz);
+    const poprzedniOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const przycisk = przyciskOtwierajacyRef.current;
     pierwszePole.current?.focus();
-    return () => document.removeEventListener("keydown", naKlawisz);
+    return () => {
+      document.removeEventListener("keydown", naKlawisz);
+      document.body.style.overflow = poprzedniOverflow;
+      przycisk?.focus();
+    };
   }, [otwarte, zamknij]);
+
+  // Powrót z kasy przyciskiem „wstecz” przeglądarki przywraca stronę z pamięci podręcznej (bfcache)
+  // z przyciskiem „Zapłać” wiecznie w stanie oczekiwania; wtedy zdejmujemy stan oczekiwania.
+  useEffect(() => {
+    const przywrocono = (e: PageTransitionEvent) => { if (e.persisted) setTrwa(false); };
+    window.addEventListener("pageshow", przywrocono);
+    return () => window.removeEventListener("pageshow", przywrocono);
+  }, []);
 
   if (!grupa || !oferta?.dostepny) return oferta === undefined ? null : <>{zamiast}</>;
 
@@ -167,6 +197,7 @@ export default function ZamowProdukt({ produktId, etykieta, akcent = "var(--colo
   return (
     <>
       <button
+        ref={przyciskOtwierajacyRef}
         type="button"
         onClick={() => setOtwarte(true)}
         aria-haspopup="dialog"
@@ -180,10 +211,12 @@ export default function ZamowProdukt({ produktId, etykieta, akcent = "var(--colo
 
       {/* Okno trafia do body: przodek z transform (np. karta „Najczęściej wybierany” ze scale) czyni z `fixed` położenie względem karty. */}
       {otwarte && createPortal(
-        <div data-czat-ukryj data-czat-omija className="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 p-4" onMouseDown={(e) => { if (e.target === e.currentTarget) zamknij(); }}>
+        <div data-czat-ukryj data-czat-omija className="fixed inset-0 z-[70] flex items-center justify-center bg-black/60 p-4" onMouseDown={(e) => { if (e.target === e.currentTarget) zamknij(); }}>
+          {/* z-[70]: nad otwartym panelem czatu (--z-czat-panel 63), pod powiadomieniami (--z-toast 80); dvh: widoczny obszar telefonu z paskiem adresu. */}
           <div
+            ref={oknoRef}
             role="dialog" aria-modal="true" aria-labelledby={`${idOkna}-t`}
-            className="relative w-full max-w-lg max-h-[92vh] overflow-y-auto rounded-2xl bg-[var(--color-bg-surface)] p-6 text-left text-[var(--color-text-primary)] shadow-2xl"
+            className="relative w-full max-w-lg max-h-[92dvh] overflow-y-auto rounded-2xl bg-[var(--color-bg-surface)] p-6 text-left text-[var(--color-text-primary)] shadow-2xl"
           >
             <button type="button" onClick={zamknij} aria-label="Zamknij" className="absolute top-3 right-3 p-2 rounded-lg hover:bg-[var(--color-bg-surface-2)]">
               <X size={18} />

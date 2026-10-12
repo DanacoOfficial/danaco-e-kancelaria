@@ -124,7 +124,7 @@ export default function ZalogujPage() {
                   </div>
 
                   {error && (
-                    <p className="text-sm text-[var(--color-error)]">{error}</p>
+                    <p role="alert" className="text-sm text-[var(--color-error)]">{error}</p>
                   )}
 
                   <button

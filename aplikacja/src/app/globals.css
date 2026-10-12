@@ -363,6 +363,21 @@ html {
   scroll-behavior: smooth;
 }
 
+/* Ograniczony ruch (ustawienie systemu): bez płynnego przewijania, pulsowania i wsuwania elementów menu.
+   Animacje wejścia z biblioteki framer-motion obsługują komponenty (useReducedMotion), filmy — AnimacjaMarki. */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .animate-pulse-brand,
+  .animate-ping,
+  .animate-fade-up,
+  .animate-fade-in,
+  .animate-scale-in { animation: none; }
+  .menu-stagger > * { animation: none; }
+  .menu-stagger > a:hover,
+  .menu-stagger > div > button:first-child:hover,
+  .menu-stagger > div > a:hover { transform: none; }
+}
+
 /* Focus visible — WCAG 2.2 compliant double-ring (ciemnozielony 2px + biały 2px)
    Działa na każdym tle dzięki podwójnej warstwie box-shadow.
    WCAG 2.2 SC 2.4.11 wymaga min. 3:1 kontrast dla focus indicator vs. otoczenie. */

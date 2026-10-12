@@ -7,7 +7,7 @@
  * Panel boczny z dwoma zakładkami:
  *   • Asystent — model przez /api/asystent → Claude Code CLI (8792).
  *     Lista getResponse to tylko zapas, gdy model nie odpowie.
- *   • Twój Case — konfiguracja pakietu, add-onów i dokumentów
+ *   • Twoja sprawa —konfiguracja pakietu, add-onów i dokumentów
  */
 
 import { useState, useRef, useEffect, useEffectEvent, useCallback, memo } from "react";
@@ -132,17 +132,17 @@ export function getResponse(input: string): { text: string; suggestions: string[
 
   // Cena / koszt
   if (has("nakaz zapłaty") || has("nakaz zaplaty"))
-    return { text: "Do sprzeciwu od nakazu zapłaty polecam pakiet **Gotowe pismo (399 zł netto)** — zawiera gotowe pismo procesowe z petitum i uzasadnieniem, gotowe do złożenia w sądzie. Pamiętaj: masz 14 dni od doręczenia nakazu na złożenie sprzeciwu!", suggestions: ["Wybierz Gotowe pismo w Twoim Case", "Ile mam czasu na sprzeciw?"] };
+    return { text: "Do sprzeciwu od nakazu zapłaty polecam pakiet **Gotowe pismo (399 zł netto)** — zawiera gotowe pismo procesowe z petitum i uzasadnieniem, gotowe do złożenia w sądzie. Pamiętaj: masz 14 dni od doręczenia nakazu na złożenie sprzeciwu!", suggestions: ["Wybierz Gotowe pismo w Twojej sprawie", "Ile mam czasu na sprzeciw?"] };
   if (has("pracownic") || has("zwolni") || has("wypowiedz"))
-    return { text: "Sprawy pracownicze — **Analiza + Strategia (299 zł netto)** jako minimum. Jeśli chcesz gotowe odwołanie do sądu pracy, weź **Gotowe pismo (399 zł netto)**. Pamiętaj: na odwołanie od wypowiedzenia masz 21 dni!", suggestions: ["Wybierz Analiza + Strategia w Twoim Case", "Wybierz Gotowe pismo w Twoim Case"] };
+    return { text: "Sprawy pracownicze — **Analiza + Strategia (299 zł netto)** jako minimum. Jeśli chcesz gotowe odwołanie do sądu pracy, weź **Gotowe pismo (399 zł netto)**. Pamiętaj: na odwołanie od wypowiedzenia masz 21 dni!", suggestions: ["Wybierz Analiza + Strategia w Twojej sprawie", "Wybierz Gotowe pismo w Twojej sprawie"] };
   if (has("umow") || has("kontrakt") || has("najem"))
-    return { text: "Do analizy umowy przed podpisaniem wystarczy **Sprawdź sytuację (149 zł netto)**. Jeśli chcesz strategię negocjacyjną i projekt zmian — **Analiza + Strategia (299 zł netto)**.", suggestions: ["Wybierz Sprawdź sytuację w Twoim Case", "Wybierz Analiza + Strategia w Twoim Case"] };
+    return { text: "Do analizy umowy przed podpisaniem wystarczy **Sprawdź sytuację (149 zł netto)**. Jeśli chcesz strategię negocjacyjną i projekt zmian — **Analiza + Strategia (299 zł netto)**.", suggestions: ["Wybierz Sprawdź sytuację w Twojej sprawie", "Wybierz Analiza + Strategia w Twojej sprawie"] };
   // „ile” jako całe słowo: dopasowanie podciągu łapało „ile dni na sprzeciw” i podsuwało cennik.
   const ileSlowo = /(^|[^\p{L}])ile([^\p{L}]|$)/u.test(raw);
   if ((has("cen") || has("kosztu") || ileSlowo) && has("kosztuje"))
-    return { text: "Ceny pakietów (netto):\n\n• Sprawdź sytuację: 149 zł netto\n• Analiza + Strategia: 299 zł netto\n• Gotowe pismo: 399 zł netto\n• Analiza + Orzecznictwo: 449 zł netto\n• Kompleksowa pomoc: 549 zł netto\n• Konsultacja ekspercka: 1000 zł netto\n\nJedna opłata, bez dopłat i abonamentu. VAT 23% i cenę brutto zobaczysz w koszyku przed płatnością — bez ukrytych kosztów.", suggestions: ["Który pakiet wybrać?", "Otwórz Twój Case"] };
+    return { text: "Ceny pakietów (netto):\n\n• Sprawdź sytuację: 149 zł netto\n• Analiza + Strategia: 299 zł netto\n• Gotowe pismo: 399 zł netto\n• Analiza + Orzecznictwo: 449 zł netto\n• Kompleksowa pomoc: 549 zł netto\n• Konsultacja ekspercka: 1000 zł netto\n\nJedna opłata, bez dopłat i abonamentu. VAT 23% i cenę brutto zobaczysz w koszyku przed płatnością — bez ukrytych kosztów.", suggestions: ["Który pakiet wybrać?", "Otwórz Twoją sprawę"] };
   if (ileSlowo && (has("kosztow") || has("płac") || has("plac") || has("zapłac") || has("zaplac") || has("cena") || has("pakiet")))
-    return { text: "Pakiety od 149 zł netto (Sprawdź sytuację) do 549 zł netto (Kompleksowa pomoc). VAT i cenę brutto zobaczysz w koszyku, w kroku Zamówienie. Kliknij \"Porównaj pakiety\" żeby zobaczyć co zawiera każdy.", suggestions: ["Który pakiet wybrać?", "Otwórz Twój Case"] };
+    return { text: "Pakiety od 149 zł netto (Sprawdź sytuację) do 549 zł netto (Kompleksowa pomoc). VAT i cenę brutto zobaczysz w koszyku, w kroku Zamówienie. Kliknij \"Porównaj pakiety\" żeby zobaczyć co zawiera każdy.", suggestions: ["Który pakiet wybrać?", "Otwórz Twoją sprawę"] };
 
   // Płatność — SPECYFICZNE przed OGÓLNYMI
   if (has("płat") || has("blik") || has("kart") || has("przelew"))
@@ -374,9 +374,9 @@ export default function ChatWidget() {
     if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current);
     typingTimeoutRef.current = setTimeout(() => setIsTyping(false), 3000);
 
-    // Obsługa skrótów "Wybierz X w Twoim Case"
-    if (text.startsWith("Wybierz ") && text.includes("w Twoim Case")) {
-      const planNameRaw = text.replace("Wybierz ", "").replace(" w Twoim Case", "").trim().toLowerCase();
+    // Obsługa skrótów "Wybierz X w Twojej sprawie"
+    if (text.startsWith("Wybierz ") && text.includes("w Twojej sprawie")) {
+      const planNameRaw = text.replace("Wybierz ", "").replace(" w Twojej sprawie", "").trim().toLowerCase();
       const found = BASE_PLANS.find(p => p.name.toLowerCase().includes(planNameRaw));
       if (found) {
         setPlan(found.id);
@@ -385,7 +385,7 @@ export default function ChatWidget() {
           setIsTyping(false);
           addMsg({
             role: "assistant",
-            content: `Gotowe! Pakiet "${found.name}" (${found.price} zł netto) jest wybrany w Twoim Case. Zakładka przełączona — możesz teraz dodać opcje rozszerzające i dokumenty.`,
+            content: `Gotowe! Pakiet "${found.name}" (${found.price} zł netto) jest wybrany w Twojej sprawie. Zakładka przełączona — możesz teraz dodać opcje rozszerzające i dokumenty.`,
             suggestions: ["Jak złożyć sprawę?", "Ile trwa analiza?"],
           });
         }, 600);
@@ -393,10 +393,10 @@ export default function ChatWidget() {
       }
     }
 
-    if (text === "Otwórz Twój Case") {
+    if (text === "Otwórz Twoją sprawę") {
       setTimeout(() => {
         setActiveTab("case"); setIsTyping(false);
-        addMsg({ role: "assistant", content: "Otwieram zakładkę Twój Case 📁 Wybierz pakiet i dodaj dokumenty.", suggestions: [] });
+        addMsg({ role: "assistant", content: "Otwieram zakładkę „Twoja sprawa”. Wybierz pakiet i dodaj dokumenty.", suggestions: [] });
       }, 400);
       return;
     }
@@ -558,7 +558,7 @@ export default function ChatWidget() {
             onClick={() => setActiveTab("case")}
           >
             <FolderOpen size={14} />
-            Twój Case
+            Twoja sprawa
             {itemCount > 0 && (
               <span className={styles.tabBadge}>{itemCount > 9 ? "9+" : itemCount}</span>
             )}

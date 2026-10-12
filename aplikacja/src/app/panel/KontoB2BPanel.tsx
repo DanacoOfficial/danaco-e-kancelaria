@@ -25,6 +25,7 @@ export default function KontoB2BPanel({ poczatkowy }: { poczatkowy: StanKontaB2B
   const [blad, setBlad] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
   const [nowyKlucz, setNowyKlucz] = useState<string | null>(null);
+  const [zleconaSprawa, setZleconaSprawa] = useState<string | null>(null);
 
   const odswiez = async () => {
     const res = await fetch(`${WORKER_URL}/abonament`, { credentials: "include", cache: "no-store" });
@@ -38,6 +39,7 @@ export default function KontoB2BPanel({ poczatkowy }: { poczatkowy: StanKontaB2B
     setTrwa(opisCzynnosci);
     setBlad(null);
     setInfo(null);
+    setZleconaSprawa(null);
     try {
       await czynnosc();
     } catch (e) {
@@ -58,7 +60,8 @@ export default function KontoB2BPanel({ poczatkowy }: { poczatkowy: StanKontaB2B
 
   const nowaAnaliza = () => wykonaj("Zlecam analizę…", async () => {
     const d = await wyslij("/abonament/analiza", { kategoria, opis, zakres }) as { caseId?: string; accessToken?: string };
-    setInfo(`Analiza zlecona. Postęp i wynik: /wynik/${d.caseId}`);
+    setInfo("Analiza zlecona.");
+    setZleconaSprawa(d.caseId ?? null);
     setOpis("");
     await odswiez();
   });
@@ -129,7 +132,12 @@ export default function KontoB2BPanel({ poczatkowy }: { poczatkowy: StanKontaB2B
 
       {trwa && <p className="text-sm mb-2"><Loader2 size={14} className="inline animate-spin mr-2" />{trwa}</p>}
       {blad && <p role="alert" className="text-sm text-red-700 mb-2">{blad}</p>}
-      {info && <p role="status" className="text-sm mb-2">{info}</p>}
+      {info && (
+        <p role="status" className="text-sm mb-2">
+          {info}{" "}
+          {zleconaSprawa && <Link href={`/wynik/${zleconaSprawa}`} className="underline text-[var(--color-text-link)]">Zobacz postęp i wynik</Link>}
+        </p>
+      )}
       <p className="mt-4 text-xs text-[var(--color-text-muted)]">
         Analiza, która się nie powiedzie, zwraca kredyty na konto. Pytania: <Link href="/kontakt" className="underline">kontakt</Link>.
       </p>

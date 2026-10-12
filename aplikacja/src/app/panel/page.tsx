@@ -119,7 +119,7 @@ export default async function PanelPage({ searchParams }: { searchParams?: Promi
   const filtr = FILTRY.find((f) => f.klucz === parametry.sprawy) ?? FILTRY[0];
   const cookieStore = await cookies();
   const session = cookieStore.get("ek_session");
-  if (!session) redirect("/zaloguj");
+  if (!session) redirect("/zaloguj?powrot=%2Fpanel");
 
   const cookieHeader = `ek_session=${session.value}`;
 
@@ -155,7 +155,7 @@ export default async function PanelPage({ searchParams }: { searchParams?: Promi
                 {user.email}
               </p>
             </div>
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               <Link
                 href="/panel/zlecenie"
                 className="inline-flex items-center gap-1.5 px-4 py-2 rounded-[var(--radius-button)] bg-[var(--color-brand-primary)] text-white text-sm font-semibold hover:bg-[var(--color-brand-primary-hover)] transition-colors"
@@ -238,7 +238,7 @@ export default async function PanelPage({ searchParams }: { searchParams?: Promi
                 <p className="text-sm text-[var(--color-text-secondary)] mb-4">
                   Nie masz jeszcze zleceń. Zacznij od zgłoszenia sprawy albo zobacz przykład analizy.
                 </p>
-                <div className="flex gap-2 justify-center">
+                <div className="flex flex-wrap gap-2 justify-center">
                   <Link
                     href="/przyklad-analizy"
                     className="inline-flex items-center gap-1.5 px-4 py-2 rounded-[var(--radius-button)] border border-[var(--color-border-default)] text-sm hover:bg-[var(--color-bg-surface-2)] transition-colors"
@@ -246,10 +246,10 @@ export default async function PanelPage({ searchParams }: { searchParams?: Promi
                     Zobacz przykład analizy
                   </Link>
                   <Link
-                    href="/cennik"
+                    href="/panel/zlecenie"
                     className="inline-flex items-center gap-1.5 px-4 py-2 rounded-[var(--radius-button)] bg-[var(--color-brand-primary)] text-white text-sm font-semibold hover:bg-[var(--color-brand-primary-hover)] transition-colors"
                   >
-                    Zobacz cennik
+                    Uruchom analizę
                   </Link>
                 </div>
               </div>

@@ -799,7 +799,7 @@ export default function ESadElektronicznyNakazZaplatyPage() {
                     Sądu Rejonowego Lublin-Zachód.
                   </p>
                   <Link
-                    href="/zgloszenie?category=pismo-sad"
+                    href="/zgloszenie?topic=pismo-sad&podtyp=nakaz-zaplaty"
                     className="inline-flex items-center gap-2 px-7 py-3.5 rounded-[var(--radius-button)] font-semibold text-white transition-colors shadow-md text-sm"
                     style={{ background: "var(--color-brand-gold-dark)" }}
                   >
@@ -1451,7 +1451,7 @@ export default function ESadElektronicznyNakazZaplatyPage() {
                   </ul>
 
                   <Link
-                    href="/zgloszenie?category=pismo-sad"
+                    href="/zgloszenie?topic=pismo-sad&podtyp=nakaz-zaplaty"
                     className="inline-flex items-center gap-2 px-7 py-3.5 rounded-[var(--radius-button)] font-semibold text-white transition-colors shadow-md text-sm"
                     style={{ background: "var(--color-brand-primary)" }}
                   >
@@ -1510,7 +1510,7 @@ export default function ESadElektronicznyNakazZaplatyPage() {
                       Lublin-Zachód — od 149 zł netto.
                     </p>
                     <Link
-                      href="/zgloszenie?category=pismo-sad"
+                      href="/zgloszenie?topic=pismo-sad&podtyp=nakaz-zaplaty"
                       className="flex items-center justify-center gap-2 w-full px-5 py-3 rounded-[var(--radius-button)] font-semibold text-white text-sm transition-all hover:scale-[1.02]"
                       style={{ background: "var(--color-brand-gold-dark)" }}
                     >

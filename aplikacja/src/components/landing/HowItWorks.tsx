@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ChevronRight, X, FileText, CreditCard, Download, ArrowRight } from "lucide-react";
 import { opisMetodPlatnosci } from "@/data/metody-platnosci";
 import { NAJTANSZY_PAKIET_Z_PISMEM, NAJTANSZY_PAKIET_ZE_STRATEGIA } from "@/data/plans";
@@ -42,6 +42,20 @@ const steps = [
 
 export default function HowItWorks() {
   const [selected, setSelected] = useState<(typeof steps)[0] | null>(null);
+  const zamknijRef = useRef<HTMLButtonElement>(null);
+
+  // Okno szczegółów kroku: fokus na przycisku zamknięcia, Escape zamyka, po zamknięciu fokus wraca na kafel (jak w CaseTypesGrid).
+  useEffect(() => {
+    if (!selected) return;
+    const wywolujacy = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    zamknijRef.current?.focus();
+    const naKlawisz = (e: KeyboardEvent) => { if (e.key === "Escape") setSelected(null); };
+    document.addEventListener("keydown", naKlawisz);
+    return () => {
+      document.removeEventListener("keydown", naKlawisz);
+      if (wywolujacy?.isConnected) wywolujacy.focus();
+    };
+  }, [selected]);
 
   return (
     <section id="jak-to-dziala" className="py-24 bg-[var(--color-bg-page)]">
@@ -65,6 +79,8 @@ export default function HowItWorks() {
           {steps.map((step, i) => (
             <div key={step.num} className="relative flex group">
               <button
+                type="button"
+                aria-haspopup="dialog"
                 onClick={() => setSelected(step)}
                 className={`flex-1 p-8 border relative overflow-hidden cursor-pointer text-left transition-all duration-500 hover:shadow-xl hover:-translate-y-1 ${
                   step.accent
@@ -146,7 +162,12 @@ export default function HowItWorks() {
       {selected && (
         <div className="fixed inset-0 z-[var(--z-modal)] flex items-center justify-center p-4" onClick={(e) => e.target === e.currentTarget && setSelected(null)}>
           <div className="absolute inset-0 bg-black/30 backdrop-blur-sm animate-fade-in" />
-          <div className="relative w-full max-w-lg bg-[var(--color-bg-surface)] rounded-2xl shadow-2xl animate-scale-in overflow-hidden">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="krok-tytul"
+            className="relative w-full max-w-lg bg-[var(--color-bg-surface)] rounded-2xl shadow-2xl animate-scale-in overflow-hidden"
+          >
             <div className="flex items-center gap-4 px-7 pt-7 pb-4">
               <div className="w-12 h-12 rounded-xl bg-[var(--color-brand-primary)]/10 flex items-center justify-center">
                 <selected.icon size={24} className="text-[var(--color-brand-primary)]" />
@@ -156,9 +177,9 @@ export default function HowItWorks() {
                   <span className="text-xs font-bold text-[var(--color-brand-gold-ink)] uppercase tracking-wider">Krok {selected.num}</span>
                   <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[var(--color-brand-primary)]/10 text-[var(--color-brand-primary)]">⚡ {selected.time}</span>
                 </div>
-                <h3 className="text-xl font-bold">{selected.title}</h3>
+                <h3 id="krok-tytul" className="text-xl font-bold">{selected.title}</h3>
               </div>
-              <button aria-label="Zamknij szczegóły" onClick={() => setSelected(null)} className="p-1.5 rounded-lg hover:bg-[var(--color-bg-surface-2)] text-[var(--color-text-muted)] transition-colors">
+              <button ref={zamknijRef} type="button" aria-label="Zamknij szczegóły" onClick={() => setSelected(null)} className="p-1.5 rounded-lg hover:bg-[var(--color-bg-surface-2)] text-[var(--color-text-muted)] transition-colors">
                 <X size={20} />
               </button>
             </div>

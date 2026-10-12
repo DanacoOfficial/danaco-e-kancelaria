@@ -23,7 +23,7 @@ export interface ZrodlaPakietu {
   zapisany?: string | null;
 }
 
-/** Kolejność: „Twój Case”, jawne ?pakiet= (demo → basic), zapis sesji, pakiet domyślny. */
+/** Kolejność: „Twoja sprawa” (koszyk czatu), jawne ?pakiet= (demo → basic), zapis sesji, pakiet domyślny. */
 export function pakietStartowy({ koszyk, adres, zapisany }: ZrodlaPakietu): string {
   if (pakietIstnieje(koszyk)) return koszyk;
   const zAdresu = adres ? STARE_PAKIETY[adres] ?? adres : null;

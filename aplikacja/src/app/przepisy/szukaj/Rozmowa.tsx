@@ -397,7 +397,7 @@ export default function Rozmowa({
                     }
                   }}
                   placeholder="Albo napisz własną odpowiedź"
-                  className="flex-1 min-w-[16rem] rounded-[var(--radius-button)] border border-[var(--color-border-default)] bg-[var(--color-bg-surface)] px-3.5 py-2 text-sm"
+                  className="flex-1 min-w-[min(16rem,100%)] rounded-[var(--radius-button)] border border-[var(--color-border-default)] bg-[var(--color-bg-surface)] px-3.5 py-2 text-sm"
                 />
                 <button
                   onClick={() => {

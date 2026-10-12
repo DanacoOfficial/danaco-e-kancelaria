@@ -173,7 +173,7 @@ export default function PrecedensyHubPage() {
                   <Library size={20} className="text-[var(--color-brand-gold)]" />
                 </div>
                 <h3 className="text-lg font-bold font-display mb-2">
-                  Kolejne 495 precedensów w przygotowaniu
+                  Kolejne {precedensyMeta.plannedTotal - precedensy.length} precedensów w przygotowaniu
                 </h3>
                 <p className="text-sm text-[var(--color-text-secondary)] leading-relaxed mb-4">
                   Systematyczne rozszerzanie bazy — co tydzień 10-20 nowych wpisów.

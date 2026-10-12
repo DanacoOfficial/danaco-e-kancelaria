@@ -176,6 +176,8 @@ const tocItems = [
   { id: "krok-po-kroku", label: "Jak odwołać się do sądu pracy" },
   { id: "najczestsze-bledy", label: "Najczęstsze błędy pracowników" },
   { id: "jak-pomozemy", label: "Jak e-kancelaria.app może pomóc?" },
+  { id: "pismo-krok-po-kroku", label: "Jak przygotować pismo krok po kroku" },
+  { id: "wzor", label: "Przykładowy wzór pisma" },
 ];
 
 /* ─── PAGE ──────────────────────────────────────────────────────────────── */
@@ -796,7 +798,7 @@ export default function WypowiedzenieUmowyOPracePage() {
                   </ul>
 
                   <Link
-                    href="/zgloszenie"
+                    href="/zgloszenie?topic=praca&podtyp=zwolnienie"
                     className="inline-flex items-center gap-2 px-7 py-3.5 rounded-[var(--radius-button)] font-semibold text-white transition-colors shadow-md text-sm"
                     style={{ background: "var(--color-brand-primary)" }}
                   >
@@ -907,7 +909,7 @@ export default function WypowiedzenieUmowyOPracePage() {
                       sądu pracy w ~{MINUT_ANALIZY}. Od 149 zł netto.
                     </p>
                     <Link
-                      href="/zgloszenie"
+                      href="/zgloszenie?topic=praca&podtyp=zwolnienie"
                       className="flex items-center justify-center gap-2 w-full px-5 py-3 rounded-[var(--radius-button)] font-semibold text-white text-sm transition-all hover:scale-[1.02]"
                       style={{ background: "var(--color-brand-gold-dark)" }}
                     >
@@ -987,6 +989,8 @@ export default function WypowiedzenieUmowyOPracePage() {
             </div>
           </div>
         </div>
+
+        <PismoWPoradniku slug="wypowiedzenie-umowy-o-prace" />
 
         {/* ── RELATED ARTICLES ─────────────────────────────────────────── */}
         <section
@@ -1074,7 +1078,6 @@ export default function WypowiedzenieUmowyOPracePage() {
           </div>
         </section>
 
-        <PismoWPoradniku slug="wypowiedzenie-umowy-o-prace" />
         <PomocPrawnaWMiescie kategoria="prawo-pracy" />
       </main>
       <ZastrzezeniePrawne />

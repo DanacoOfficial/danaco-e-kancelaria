@@ -72,7 +72,9 @@ export default async function StronaJednostki({ params }: Props) {
           <div className="max-w-3xl mx-auto">
             <Link href="/instytucje" className="inline-flex items-center gap-1.5 text-sm text-[var(--color-text-muted)] hover:text-[var(--color-brand-primary)] mb-6"><ArrowLeft size={14} aria-hidden="true" /> Repozytorium instytucji</Link>
             <h1 className="text-2xl font-bold">Repozytorium chwilowo niedostępne</h1>
-            <p className="mt-3 text-[var(--color-text-secondary)]">{blad}</p>
+            <p className="mt-3 text-[var(--color-text-secondary)]">
+              {blad && /\s/.test(blad) && !/^kod \d+$/.test(blad) ? blad : "Dane tej jednostki nie zostały odczytane. Odśwież stronę za chwilę."}
+            </p>
           </div>
         </main>
         <Footer />

@@ -23,7 +23,7 @@ export default function MapaSprawy({ mapa, karta }: MapaSprawyProps) {
                   {s.numer ?? i + 1}. {s.tytul}
                 </h4>
                 <ul className="mt-1 ml-4 list-disc space-y-0.5 text-sm text-[var(--color-text-secondary)]">
-                  {s.pozycje.map((p, j) => <li key={j}>{p}</li>)}
+                  {(Array.isArray(s.pozycje) ? s.pozycje : []).map((p, j) => <li key={j}>{p}</li>)}
                 </ul>
               </li>
             ))}

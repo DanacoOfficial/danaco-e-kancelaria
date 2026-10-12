@@ -26,6 +26,7 @@ const POLL_INTERVAL = 4000; // 4 sekundy przez pierwsze 2 minuty
 const POLL_INTERVAL_DLUGI = 10_000; // potem co 10 sekund
 const PROG_DLUGIEGO_ODPYTYWANIA_MS = 2 * 60 * 1000;
 // Zwykły czas analizy: data/czas-realizacji.ts; dłuższe oczekiwanie kończy się komunikatem o wysyłce e-mailem.
+const BRAK_SPRAWY_PO_MS = 45 * 1000; // tyle czekamy na pojawienie się sprawy w bazie, zanim uznamy numer za nieistniejący
 const MAX_WAIT_MS = 35 * 60 * 1000; // pełny pipeline wtyczki Danaco Core CRS; równe progowi strażnika Workera
 
 interface WorkerMeta {
@@ -345,11 +346,19 @@ export default function WynikPage() {
         const res = await fetch(url, { credentials: "include" });
         if (anulowano) return;
 
-        // 404 = webhook jeszcze nie dotarł
+        // 400: adres nie jest numerem sprawy — ponawianie nic nie zmieni.
+        if (res.status === 400) {
+          setRodzajBledu("ogolny");
+          setErrorMsg("Adres wyniku jest nieprawidłowy. Sprawdź odsyłacz z wiadomości e-mail albo zaloguj się i otwórz sprawę w panelu.");
+          setStatus("error");
+          return;
+        }
+
+        // 404: sprawa powstaje przed płatnością, więc po krótkim zapasie (opóźnienie bazy) numeru po prostu nie ma.
         if (res.status === 404) {
-          if (elapsed > MAX_WAIT_MS) {
+          if (elapsed > BRAK_SPRAWY_PO_MS) {
             setRodzajBledu("ogolny");
-            setErrorMsg("Płatność nie została potwierdzona. Skontaktuj się z nami: support@e-kancelaria.app");
+            setErrorMsg("Nie znaleziono sprawy o tym numerze. Sprawdź adres strony albo napisz do nas: support@e-kancelaria.app");
             setStatus("error");
             return;
           }
@@ -582,8 +591,8 @@ export default function WynikPage() {
                         Ustalenia
                       </h3>
                       <div className="space-y-4">
-                        {result.findings.map((f) => (
-                          <FindingCard key={f.number} finding={f} />
+                        {result.findings.map((f, i) => (
+                          <FindingCard key={`${f.number}-${i}`} finding={f} />
                         ))}
                       </div>
                     </div>

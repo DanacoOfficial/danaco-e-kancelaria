@@ -459,7 +459,7 @@ export default function WezwanieParkingMarketPage() {
                 wysłania. Od 399 zł netto, w ~{MINUT_ANALIZY} od zgłoszenia.
               </p>
               <Link
-                href="/zgloszenie?category=windykacja"
+                href="/zgloszenie?topic=windykacja&podtyp=wezwanie-zaplaty"
                 className="inline-flex items-center gap-2 px-6 py-3 rounded-[var(--radius-button)] bg-[var(--color-brand-primary)] text-white font-semibold hover:bg-[var(--color-brand-primary-hover)] transition-colors"
               >
                 Rozpocznij — od 399 zł netto

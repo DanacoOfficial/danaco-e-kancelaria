@@ -325,7 +325,7 @@ export default function SprawaSpadkowaPolskoNiemieckaPage() {
                 <strong>Europejskie Poświadczenie Spadkowe (EPS)</strong>.
               </p>
 
-              <h2 id="jurysdykcja" className="mt-12 font-display">
+              <h2 id="jurysdykcja" className="mt-12 font-display scroll-mt-32">
                 1. Jurysdykcja — który sąd jest właściwy?
               </h2>
 
@@ -365,7 +365,7 @@ export default function SprawaSpadkowaPolskoNiemieckaPage() {
                 </div>
               </div>
 
-              <h2 id="wybor-prawa" className="mt-12 font-display">
+              <h2 id="wybor-prawa" className="mt-12 font-display scroll-mt-32">
                 2. Wybór prawa właściwego
               </h2>
 
@@ -385,7 +385,7 @@ export default function SprawaSpadkowaPolskoNiemieckaPage() {
                 1037 i nast. KC — choć sprawa może być prowadzona w Niemczech.
               </p>
 
-              <h2 id="erbschein" className="mt-12 font-display">
+              <h2 id="erbschein" className="mt-12 font-display scroll-mt-32">
                 3. Erbschein czy Europejskie Poświadczenie Spadkowe?
               </h2>
 
@@ -455,7 +455,7 @@ export default function SprawaSpadkowaPolskoNiemieckaPage() {
                 </table>
               </div>
 
-              <h2 id="podatek" className="mt-12 font-display">
+              <h2 id="podatek" className="mt-12 font-display scroll-mt-32">
                 4. Podatek od spadku — dwukrotnie czy raz?
               </h2>
 
@@ -535,7 +535,7 @@ export default function SprawaSpadkowaPolskoNiemieckaPage() {
                 </div>
               </div>
 
-              <h2 id="nieruchomosci" className="mt-12 font-display">
+              <h2 id="nieruchomosci" className="mt-12 font-display scroll-mt-32">
                 5. Przepisanie nieruchomości w księgach wieczystych
               </h2>
 

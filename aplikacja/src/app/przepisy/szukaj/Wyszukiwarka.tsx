@@ -15,6 +15,7 @@ import type {
   TrafienieKomentarz, TrafienieLinia, WarstwaWyszukiwania,
 } from "@/lib/przepisy";
 import { adresStrefy } from "@/lib/strefa-klienta";
+import { segmentJednostki } from "@/data/przepisy";
 
 type Zakladka = "wszystko" | "przepisy" | "orzecznictwo" | "komentarze" | "linie";
 
@@ -29,6 +30,8 @@ type MetrykaPrzepisu = {
 };
 
 type PrzepisNaKarcie = TrafieniePrzepis & {
+  /** Postać kanoniczna z indeksem górnym („21^1”); `numer` bywa sklejony („211”). */
+  numer_kanon?: string | null;
   akt?: string | null;
   cytat?: string | null;
   publikator?: string | null;
@@ -114,10 +117,10 @@ function czytelnyAkt(akt: string): string {
     .join(" ");
 }
 
-function odsylaczDoArtykulu(akt: string, numer: string): string | null {
+function odsylaczDoArtykulu(akt: string, numer: string, numerKanon?: string | null): string | null {
   const slug = SLUGI_AKTOW[(akt || "").toUpperCase()];
   if (!slug || !numer) return null;
-  return `/przepisy/${slug}/art-${numer.toLowerCase()}`;
+  return `/przepisy/${slug}/${segmentJednostki(numer, numerKanon)}`;
 }
 
 // ─── Data po polsku ────────────────────────────────────────────────────
@@ -494,6 +497,20 @@ function PelneOrzeczenie({ id, sygnatura, znakow, fraza, warstwy }: {
   );
 }
 
+/** Pusty zakres wyników. Zakres, na który baza nie zdążyła odpowiedzieć, to nie „brak trafień”. */
+function PustyZakres({ brakOdpowiedzi }: { brakOdpowiedzi: boolean }) {
+  return (
+    <p
+      role={brakOdpowiedzi ? "alert" : undefined}
+      className="text-sm text-[var(--color-text-secondary)] rounded-[var(--radius-card)] border border-dashed border-[var(--color-border-subtle)] px-4 py-3"
+    >
+      {brakOdpowiedzi
+        ? "Baza nie odpowiedziała dla tego zakresu w wyznaczonym czasie — to nie jest brak trafień. Wyślij zapytanie ponownie."
+        : "Brak trafień w tym repozytorium dla tego zapytania."}
+    </p>
+  );
+}
+
 function Karta({ children, waga = 0 }: { children: React.ReactNode; waga?: number }) {
   const akcent =
     waga >= 3
@@ -697,6 +714,7 @@ export default function Wyszukiwarka({ zapytaniePoczatkowe }: { zapytaniePoczatk
   }), [wynik]);
 
   const razem = liczby.przepisy + liczby.orzecznictwo + liczby.komentarze + liczby.linie;
+  const bezOdpowiedzi = (co: Zakladka) => Boolean((wynik?.zakresy_bez_odpowiedzi as string[] | undefined)?.includes(co));
   const pokaz = (co: Zakladka) => zakladka === "wszystko" || zakladka === co;
   // Kolejność repozytoriów ustala model (§ 4 specyfikacji), a nie stała w kodzie.
   // Dopóki `lex.analiza` nie poda kolejności, obowiązuje porządek źródeł prawa.
@@ -859,11 +877,23 @@ export default function Wyszukiwarka({ zapytaniePoczatkowe }: { zapytaniePoczatk
 
           {razem === 0 && (
             <div className="text-center py-16">
-              <p className="text-lg font-semibold mb-2">Brak trafień dla „{wynik.fraza}”</p>
-              <p className="text-sm text-[var(--color-text-secondary)] max-w-md mx-auto">
-                Spróbuj krótszego opisu albo innych słów. Baza szuka też po znaczeniu,
-                więc pomaga opisanie sytuacji zamiast pojedynczego terminu.
-              </p>
+              {(wynik.zakresy_bez_odpowiedzi?.length ?? 0) > 0 ? (
+                <>
+                  <p className="text-lg font-semibold mb-2">Baza nie odpowiedziała w wyznaczonym czasie</p>
+                  <p role="alert" className="text-sm text-[var(--color-text-secondary)] max-w-md mx-auto">
+                    Brak wyników wynika z przerwy w odpowiedzi bazy, a nie z braku trafień dla „{wynik.fraza}”.
+                    Wyślij zapytanie ponownie za chwilę.
+                  </p>
+                </>
+              ) : (
+                <>
+                  <p className="text-lg font-semibold mb-2">Brak trafień dla „{wynik.fraza}”</p>
+                  <p className="text-sm text-[var(--color-text-secondary)] max-w-md mx-auto">
+                    Spróbuj krótszego opisu albo innych słów. Baza szuka też po znaczeniu,
+                    więc pomaga opisanie sytuacji zamiast pojedynczego terminu.
+                  </p>
+                </>
+              )}
             </div>
           )}
 
@@ -885,14 +915,10 @@ export default function Wyszukiwarka({ zapytaniePoczatkowe }: { zapytaniePoczatk
                 <h2 className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-[var(--color-text-muted)] mb-3">
                   <BookOpen size={15} aria-hidden="true" /> Przepisy ({liczby.przepisy})
                 </h2>
-                {liczby.przepisy === 0 && (
-                  <p className="text-sm text-[var(--color-text-secondary)] rounded-[var(--radius-card)] border border-dashed border-[var(--color-border-subtle)] px-4 py-3">
-                    Brak trafień w tym repozytorium dla tego zapytania.
-                  </p>
-                )}
+                {liczby.przepisy === 0 && <PustyZakres brakOdpowiedzi={bezOdpowiedzi("przepisy")} />}
                 <div className="grid gap-3">
                   {(wynik.przepisy as PrzepisNaKarcie[]).map((p, i) => {
-                    const href = odsylaczDoArtykulu(p.akt_skrot, p.numer);
+                    const href = odsylaczDoArtykulu(p.akt_skrot, p.numer, p.numer_kanon);
                     const nazwaAktu = (p.akt || "").trim() || czytelnyAkt(p.akt_skrot);
                     const naglowek = (
                       <>
@@ -983,11 +1009,7 @@ export default function Wyszukiwarka({ zapytaniePoczatkowe }: { zapytaniePoczatk
                 <h2 className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-[var(--color-text-muted)] mb-3">
                   <Scale size={15} aria-hidden="true" /> Orzecznictwo ({liczby.orzecznictwo})
                 </h2>
-                {liczby.orzecznictwo === 0 && (
-                  <p className="text-sm text-[var(--color-text-secondary)] rounded-[var(--radius-card)] border border-dashed border-[var(--color-border-subtle)] px-4 py-3">
-                    Brak trafień w tym repozytorium dla tego zapytania.
-                  </p>
-                )}
+                {liczby.orzecznictwo === 0 && <PustyZakres brakOdpowiedzi={bezOdpowiedzi("orzecznictwo")} />}
                 <div className="grid gap-3">
                   {(wynik.orzecznictwo as OrzeczenieNaKarcie[]).map((o, i) => {
                     const waga = wagaSadu(o.sad_typ);
@@ -1060,11 +1082,7 @@ export default function Wyszukiwarka({ zapytaniePoczatkowe }: { zapytaniePoczatk
                 <h2 className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-[var(--color-text-muted)] mb-3">
                   <MessageSquareQuote size={15} aria-hidden="true" /> Komentarze ({liczby.komentarze})
                 </h2>
-                {liczby.komentarze === 0 && (
-                  <p className="text-sm text-[var(--color-text-secondary)] rounded-[var(--radius-card)] border border-dashed border-[var(--color-border-subtle)] px-4 py-3">
-                    Brak trafień w tym repozytorium dla tego zapytania.
-                  </p>
-                )}
+                {liczby.komentarze === 0 && <PustyZakres brakOdpowiedzi={bezOdpowiedzi("komentarze")} />}
                 <div className="grid gap-3">
                   {(wynik.komentarze as KomentarzNaKarcie[]).map((k, i) => {
                     const nazwaAktu = (k.akt || "").trim() || czytelnyAkt(k.kodeks || "");
@@ -1116,11 +1134,7 @@ export default function Wyszukiwarka({ zapytaniePoczatkowe }: { zapytaniePoczatk
                 <h2 className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-[var(--color-text-muted)] mb-3">
                   <GitBranch size={15} aria-hidden="true" /> Linie orzecznicze ({liczby.linie})
                 </h2>
-                {liczby.linie === 0 && (
-                  <p className="text-sm text-[var(--color-text-secondary)] rounded-[var(--radius-card)] border border-dashed border-[var(--color-border-subtle)] px-4 py-3">
-                    Brak trafień w tym repozytorium dla tego zapytania.
-                  </p>
-                )}
+                {liczby.linie === 0 && <PustyZakres brakOdpowiedzi={bezOdpowiedzi("linie")} />}
                 <div className="grid gap-3">
                   {(wynik.linie as TrafienieLinia[]).map((l, i) => {
                     const tytul = (l.tytul || "").trim();

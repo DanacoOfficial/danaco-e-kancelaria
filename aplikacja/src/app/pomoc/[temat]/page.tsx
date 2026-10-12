@@ -39,7 +39,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       title: `${s.title} | e-kancelaria.app`,
       description: s.meta,
       url,
-      siteName: "e-kancelaria.app",
+      siteName: "e-kancelaria.app — Kancelaria pomocy prawnej online",
       locale: "pl_PL",
       type: "website",
     },

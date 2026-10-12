@@ -3,7 +3,7 @@
 import OfertaDodatkowa from "@/components/produkty/OfertaDodatkowa";
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import {
   Check,
   Minus,
@@ -32,6 +32,8 @@ import type { FAQItem } from "@/types";
 import SekcjaAnimacji from "@/components/media/SekcjaAnimacji";
 import FilmMarki from "@/components/media/FilmMarki";
 import { animacje, filmy } from "@/data/media";
+import { cities } from "@/data/cities";
+import { topics } from "@/data/topics";
 import {
   BASE_PLANS, CECHA_PRIORYTETU, PLAKIETKA_PAKIETU_Z_PISMEM, PREMIUM_PLAN, ROZBUDOWA_ANALIZY, dodatekPoId, planPoId,
 } from "@/data/plans";
@@ -779,7 +781,9 @@ function PricingFAQItem({
   return (
     <div className="border-b border-[var(--color-border-subtle)] last:border-0">
       <button
+        type="button"
         onClick={onToggle}
+        aria-expanded={isOpen}
         className="w-full flex items-center justify-between gap-4 py-5 text-left cursor-pointer group"
       >
         <span className="text-base font-semibold text-[var(--color-text-primary)] group-hover:text-[var(--color-brand-primary)] transition-colors leading-snug">
@@ -810,6 +814,7 @@ function PricingFAQItem({
 /* ─── PAGE ─────────────────────────────────────────────────────────────── */
 
 export default function CennikPage() {
+  const ograniczonyRuch = useReducedMotion();
   const [activeSection, setActiveSection] = useState<string>("pakiety");
   const [openFaq, setOpenFaq] = useState<number | null>(null);
 
@@ -889,7 +894,7 @@ export default function CennikPage() {
         </section>
 
         {/* ── ANCHOR NAV ────────────────────────────────────────────────── */}
-        <nav className="sticky top-[64px] md:top-[80px] z-[var(--z-sticky)] bg-[var(--color-bg-surface)]/95 backdrop-blur-md border-b border-[var(--color-border-subtle)] shadow-sm">
+        <nav className="sticky top-14 lg:top-[60px] z-[var(--z-sticky)] bg-[var(--color-bg-surface)]/95 backdrop-blur-md border-b border-[var(--color-border-subtle)] shadow-sm">
           <div className="mx-auto max-w-[var(--container-wide)] px-6">
             <div className="flex items-center gap-1 overflow-x-auto scrollbar-none py-2.5">
               {SECTION_LINKS.map((link) => (
@@ -974,7 +979,7 @@ export default function CennikPage() {
             <motion.div
               className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 items-stretch"
               variants={{ visible: { transition: { staggerChildren: 0.06 } } }}
-              initial="hidden"
+              initial={ograniczonyRuch ? false : "hidden"}
               whileInView="visible"
               viewport={{ once: true, margin: "-40px" }}
             >
@@ -1129,7 +1134,7 @@ export default function CennikPage() {
             {/* Stats row */}
             <div className="grid grid-cols-2 md:grid-cols-4 gap-6 mb-12">
               {[
-                { n: "96", label: "dedykowanych ścieżek prawnych (6 kategorii × 16 miast)" },
+                { n: String(topics.length * cities.length), label: `dedykowanych ścieżek prawnych (${topics.length} kategorii × ${cities.length} miast)` },
                 { n: `do ${CZAS_ANALIZY.minuty} min`, label: `czas analizy ${POCZATEK_LICZENIA}` },
                 { n: "24/7", label: "dostępność — bez umawiania wizyt" },
                 { n: "AES-256", label: "szyfrowanie dokumentów, serwery w UE" },
@@ -1151,7 +1156,7 @@ export default function CennikPage() {
               {[
                 {
                   quote:
-                    "Dostałam nakaz zapłaty na 4 200 zł za pożyczkę sprzed 5 lat. Myślałam, że trzeba zapłacić. Analiza wskazała przedawnienie — napisali sprzeciw, sąd oddalił powództwo. Kosztowało 399 zł zamiast tysięcy.",
+                    "Dostałam nakaz zapłaty na 4 200 zł za pożyczkę sprzed 5 lat. Myślałam, że trzeba zapłacić. Analiza wskazała przedawnienie — napisali sprzeciw, sąd oddalił powództwo. Kosztowało 399 zł netto zamiast tysięcy.",
                   author: "Anna",
                   meta: "43 lata · Warszawa · sprzeciw od nakazu zapłaty",
                 },
@@ -1374,7 +1379,7 @@ export default function CennikPage() {
                   items: [
                     { label: "Karta Visa / Mastercard", val: "✓", highlight: true },
                     { label: "BLIK",                    val: "✓", highlight: true },
-                    { label: "Przelew bankowy",         val: "✓", highlight: true },
+                    { label: "Google Pay / Apple Pay",  val: "✓", highlight: true },
                     { label: "Płatność jednorazowa",    val: "brak subskrypcji", highlight: false },
                     { label: "Faktura VAT",             val: "na żądanie",       highlight: false },
                   ],
@@ -1550,7 +1555,7 @@ export default function CennikPage() {
 
           <div className="relative mx-auto max-w-[var(--container-wide)] px-6 text-center">
             <motion.div
-              initial={{ opacity: 0, y: 20 }}
+              initial={ograniczonyRuch ? false : { opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.55 }}
               viewport={{ once: true }}
@@ -1587,7 +1592,7 @@ export default function CennikPage() {
               </Link>
             </div>
             <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
-              {["Bez rejestracji", "Jednorazowa opłata", "Karta · BLIK · przelew", `Wynik ${KROTKO_CZAS_ANALIZY}`].map((t) => (
+              {["Bez rejestracji", "Jednorazowa opłata", "Karta · BLIK · Google Pay · Apple Pay", `Wynik ${KROTKO_CZAS_ANALIZY}`].map((t) => (
                 <div key={t} className="flex items-center gap-1.5 text-sm text-[var(--color-text-light-muted)]">
                   <CheckCircle2 size={13} className="text-[var(--color-brand-400)] shrink-0" />
                   {t}

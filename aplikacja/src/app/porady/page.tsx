@@ -239,8 +239,8 @@ const articles = [
 
 /* Szybkie tematy — kompaktowa lista linkująca do /zgloszenie dla spraw bez osobnego artykułu */
 const quickTopics = [
-  { label: "Alimenty — komu przysługują, od kogo i kiedy",  href: "/zgloszenie?category=rodzina",   Icon: Heart },
-  { label: "Jak podwyższyć lub obniżyć alimenty",           href: "/zgloszenie?category=rodzina",   Icon: Scale },
+  { label: "Alimenty — komu przysługują, od kogo i kiedy",  href: "/porady/alimenty-jak-uzyskac",   Icon: Heart },
+  { label: "Jak podwyższyć lub obniżyć alimenty",           href: "/zgloszenie?topic=rozwod&podtyp=alimenty",   Icon: Scale },
   { label: "Egzekucja komornicza w pigułce",                href: "/porady/egzekucja-komornicza-w-pigulce", Icon: Gavel },
   { label: "Upadłość konsumencka — krok po kroku",          href: "/porady/upadlosc-konsumencka",      Icon: Landmark },
   { label: "Jesteś podejrzanym? Poznaj swoje prawa i obowiązki", href: "/zgloszenie?category=karne",    Icon: Shield },
@@ -249,12 +249,12 @@ const quickTopics = [
   { label: "Apelacja od wyroku",                         href: "/zgloszenie?category=pismo-sad", Icon: Scale },
   { label: "Zażalenie na postanowienie",                 href: "/zgloszenie?category=pismo-sad", Icon: FileText },
   { label: "Kasacja do Sądu Najwyższego",                href: "/zgloszenie?category=pismo-sad", Icon: Landmark },
-  { label: "Skarga na czynności komornika",              href: "/zgloszenie?category=pismo-sad", Icon: Gavel },
-  { label: "Spadek — przyjęcie lub odrzucenie",          href: "/zgloszenie?category=rodzina", Icon: Users },
-  { label: "Podział majątku po rozwodzie",               href: "/zgloszenie?category=rodzina", Icon: Users },
+  { label: "Skarga na czynności komornika",              href: "/zgloszenie?topic=windykacja&podtyp=komornik", Icon: Gavel },
+  { label: "Spadek — przyjęcie lub odrzucenie",          href: "/porady/spadek-krok-po-kroku", Icon: Users },
+  { label: "Podział majątku po rozwodzie",               href: "/zgloszenie?topic=rozwod&podtyp=podzial-majatku", Icon: Users },
   { label: "Kontakty z dzieckiem",                       href: "/zgloszenie?category=rodzina", Icon: Baby },
   { label: "Władza rodzicielska",                        href: "/zgloszenie?category=rodzina", Icon: Baby },
-  { label: "Testament i zachowek",                       href: "/zgloszenie?category=rodzina", Icon: FileText },
+  { label: "Testament i zachowek",                       href: "/zgloszenie?topic=spadek&podtyp=zachowek", Icon: FileText },
   { label: "Mobbing w pracy",                            href: "/zgloszenie?category=praca", Icon: Briefcase },
   { label: "Zaległe wynagrodzenie",                      href: "/zgloszenie?category=praca", Icon: Briefcase },
   { label: "Dyscyplinarne zwolnienie z pracy",           href: "/zgloszenie?category=praca", Icon: Briefcase },
@@ -264,14 +264,14 @@ const quickTopics = [
   { label: "Gwarancja vs rękojmia",                      href: "/zgloszenie?category=konsument", Icon: Shield },
   { label: "Zwrot towaru zakupionego online",            href: "/zgloszenie?category=konsument", Icon: ShoppingCart },
   { label: "Nieuczciwe klauzule w umowach",              href: "/zgloszenie?category=konsument", Icon: FileText },
-  { label: "Szkoda komunikacyjna OC sprawcy",            href: "/zgloszenie?category=odszkodowanie", Icon: Car },
-  { label: "Odszkodowanie za błąd medyczny",             href: "/zgloszenie?category=odszkodowanie", Icon: Pill },
-  { label: "Zadośćuczynienie za krzywdę",                href: "/zgloszenie?category=odszkodowanie", Icon: Heart },
-  { label: "Wypadek przy pracy",                         href: "/zgloszenie?category=odszkodowanie", Icon: HardHat },
-  { label: "Odwołanie od decyzji ZUS",                   href: "/zgloszenie?category=administracja", Icon: Landmark },
-  { label: "Odwołanie od decyzji PINB",                  href: "/zgloszenie?category=administracja", Icon: HardHat },
-  { label: "Odwołanie od decyzji skarbowej",             href: "/zgloszenie?category=administracja", Icon: Landmark },
-  { label: "Samowola budowlana — legalizacja",           href: "/zgloszenie?category=administracja", Icon: Home },
+  { label: "Szkoda komunikacyjna OC sprawcy",            href: "/zgloszenie?category=inne", Icon: Car },
+  { label: "Odszkodowanie za błąd medyczny",             href: "/zgloszenie?category=inne", Icon: Pill },
+  { label: "Zadośćuczynienie za krzywdę",                href: "/zgloszenie?category=inne", Icon: Heart },
+  { label: "Wypadek przy pracy",                         href: "/zgloszenie?topic=praca&podtyp=wypadek-praca", Icon: HardHat },
+  { label: "Odwołanie od decyzji ZUS",                   href: "/zgloszenie?category=inne", Icon: Landmark },
+  { label: "Odwołanie od decyzji PINB",                  href: "/zgloszenie?category=inne", Icon: HardHat },
+  { label: "Odwołanie od decyzji skarbowej",             href: "/zgloszenie?category=inne", Icon: Landmark },
+  { label: "Samowola budowlana — legalizacja",           href: "/zgloszenie?category=inne", Icon: Home },
   { label: "Spółka z o.o. — rejestracja i umowa",        href: "/zgloszenie?category=firma", Icon: Building },
   { label: "Umowa B2B z klauzulą konkurencji",           href: "/zgloszenie?category=firma", Icon: FileText },
   { label: "Ochrona danych osobowych (RODO)",            href: "/zgloszenie?category=firma", Icon: Lock },
@@ -391,7 +391,7 @@ export default function PoradyPage() {
                   <ArrowRight size={18} />
                 </Link>
                 <Link
-                  href="/zgloszenie?type=ai"
+                  href="/przepisy/szukaj"
                   className="inline-flex items-center gap-2 px-7 py-3.5 rounded-[var(--radius-button)] font-semibold transition-colors border"
                   style={{
                     borderColor: "rgba(174,138,56,0.5)",

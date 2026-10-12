@@ -215,7 +215,7 @@ export default function RejestracjaPage() {
                     )}
                   </div>
 
-                  {error && <p className="text-sm text-[var(--color-error)]">{error}</p>}
+                  {error && <p role="alert" className="text-sm text-[var(--color-error)]">{error}</p>}
 
                   <button
                     type="submit"

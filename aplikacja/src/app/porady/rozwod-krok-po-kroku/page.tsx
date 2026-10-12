@@ -178,6 +178,8 @@ const tocItems = [
   { id: "oplata-i-koszty", label: "Opłata sądowa i koszty rozwodu" },
   { id: "opieka-nad-dziecmi", label: "Opieka nad dziećmi i alimenty" },
   { id: "jak-pomozemy", label: "Jak e-kancelaria.app może pomóc?" },
+  { id: "pismo-krok-po-kroku", label: "Jak przygotować pismo krok po kroku" },
+  { id: "wzor", label: "Przykładowy wzór pisma" },
 ];
 
 /* ─── PAGE ────────────────────────────────────────────────────── */
@@ -996,7 +998,7 @@ export default function RozwodKrokPoKrokuPage() {
                   </ul>
 
                   <Link
-                    href="/zgloszenie"
+                    href="/zgloszenie?topic=rozwod"
                     className="inline-flex items-center gap-2 px-7 py-3.5 rounded-[var(--radius-button)] font-semibold text-white transition-colors shadow-md text-sm"
                     style={{ background: "var(--color-brand-primary)" }}
                   >
@@ -1055,7 +1057,7 @@ export default function RozwodKrokPoKrokuPage() {
                       z petitum i uzasadnieniem — od 149 zł netto.
                     </p>
                     <Link
-                      href="/zgloszenie"
+                      href="/zgloszenie?topic=rozwod"
                       className="flex items-center justify-center gap-2 w-full px-5 py-3 rounded-[var(--radius-button)] font-semibold text-white text-sm transition-all hover:scale-[1.02]"
                       style={{ background: "var(--color-brand-gold-dark)" }}
                     >
@@ -1135,6 +1137,8 @@ export default function RozwodKrokPoKrokuPage() {
             </div>
           </div>
         </div>
+
+        <PismoWPoradniku slug="rozwod-krok-po-kroku" />
 
         {/* ── RELATED ARTICLES ───────────────────────────────── */}
         <section
@@ -1222,7 +1226,6 @@ export default function RozwodKrokPoKrokuPage() {
           </div>
         </section>
 
-        <PismoWPoradniku slug="rozwod-krok-po-kroku" />
         <PomocPrawnaWMiescie kategoria="rozwod" />
         <SekcjaFaq pytania={faqSchema.mainEntity} />
       </main>

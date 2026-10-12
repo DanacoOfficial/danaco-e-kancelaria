@@ -37,6 +37,7 @@ export default function AbonamentPanel({ poczatkowy }: { poczatkowy: StanAboname
   const [blad, setBlad] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
   const [nowyKlucz, setNowyKlucz] = useState<string | null>(null);
+  const [zalozonaSprawa, setZalozonaSprawa] = useState<string | null>(null);
   const [potwierdzRezygnacje, setPotwierdzRezygnacje] = useState(false);
 
   const odswiez = async () => {
@@ -51,6 +52,7 @@ export default function AbonamentPanel({ poczatkowy }: { poczatkowy: StanAboname
     setTrwa(opisCzynnosci);
     setBlad(null);
     setInfo(null);
+    setZalozonaSprawa(null);
     try {
       await czynnosc();
     } catch (e) {
@@ -71,7 +73,8 @@ export default function AbonamentPanel({ poczatkowy }: { poczatkowy: StanAboname
 
   const nowaAnaliza = () => wykonaj("Zakładam analizę…", async () => {
     const d = await wyslijZadanie("/abonament/analiza", { kategoria, opis }) as { caseId?: string; accessToken?: string };
-    setInfo(`Analiza założona. Postęp i wynik: /wynik/${d.caseId}`);
+    setInfo("Analiza założona.");
+    setZalozonaSprawa(d.caseId ?? null);
     setOpis("");
     await odswiez();
   });
@@ -171,7 +174,12 @@ export default function AbonamentPanel({ poczatkowy }: { poczatkowy: StanAboname
 
       {trwa && <p className="text-sm mb-2"><Loader2 size={14} className="inline animate-spin mr-2" />{trwa}</p>}
       {blad && <p role="alert" className="text-sm text-red-700 mb-2">{blad}</p>}
-      {info && <p role="status" className="text-sm mb-2">{info}</p>}
+      {info && (
+        <p role="status" className="text-sm mb-2">
+          {info}{" "}
+          {zalozonaSprawa && <Link href={`/wynik/${zalozonaSprawa}`} className="underline text-[var(--color-text-link)]">Zobacz postęp i wynik</Link>}
+        </p>
+      )}
 
       {mozeRezygnowac && (
         <div className="pt-4 border-t border-[var(--color-border-subtle)]">

@@ -267,8 +267,8 @@ export default async function CityTopicPage({ params }: PageProps) {
           variant="flat"
           breadcrumbs={[
             { label: "Start", href: "/" },
-            { label: topic.name, href: `/${topic.slug}/${city.slug}` },
-            { label: city.name },
+            { label: city.name, href: `/miasta/${city.slug}` },
+            { label: topic.name },
           ]}
           label={`${topic.name} — ${city.name}`}
           title={h1}

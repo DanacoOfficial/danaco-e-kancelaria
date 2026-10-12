@@ -71,6 +71,8 @@ export default function MojePliki() {
       await odswiez();
     } catch (e) {
       setBlad(e instanceof Error ? e.message : "Operacja nie powiodła się.");
+      // Część plików mogła się zapisać mimo błędu pozostałych: lista musi je pokazać.
+      try { zastosuj(await wczytaj()); } catch { /* komunikat o błędzie operacji zostaje */ }
     } finally {
       setTrwa(null);
     }
@@ -94,9 +96,13 @@ export default function MojePliki() {
     });
   };
 
-  const usun = (p: PozycjaPrzestrzeni) => wykonaj("Usuwam…", async () => {
-    await zadanieKonta(`/konto/pliki/${p.id}/usun`, { method: "POST" });
-  });
+  const usun = (p: PozycjaPrzestrzeni) => {
+    // Usunięcie jest nieodwracalne, a przycisk leży tuż przy „Pobierz” — bez pytania łatwo o pomyłkę (zwłaszcza na telefonie).
+    if (!window.confirm(`Usunąć „${p.nazwa}” z przestrzeni konta? Tej operacji nie można cofnąć.`)) return;
+    return wykonaj("Usuwam…", async () => {
+      await zadanieKonta(`/konto/pliki/${p.id}/usun`, { method: "POST" });
+    });
+  };
 
   const otworzNotatke = async (p: PozycjaPrzestrzeni | null) => {
     if (!p) { setNotatka({ id: null, tytul: "", tresc: "" }); return; }

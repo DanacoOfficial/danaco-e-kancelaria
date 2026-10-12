@@ -52,7 +52,7 @@ const legalServiceSchema = {
   "@context": "https://schema.org",
   "@type": "LegalService",
   name: "e-kancelaria.app",
-  description: "Platforma pomocy prawnej online — analiza dokumentów, strategia działania i gotowe pisma procesowe",
+  description: "Kancelaria pomocy prawnej online — analiza dokumentów, strategia działania i gotowe pisma procesowe",
   serviceType: ["Analiza prawna online", "Projekt pisma procesowego", "Baza przepisów DanacoLex"],
   // Frazy w danych strukturalnych, nie w treści strony (decyzja właściciela R47): nazwy alternatywne, tematy i zasięg.
   alternateName: ["Kancelaria pomocy prawnej online", "Pomoc prawna online", "Analiza prawna online"],

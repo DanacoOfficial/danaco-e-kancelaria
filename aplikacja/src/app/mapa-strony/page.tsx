@@ -9,6 +9,8 @@ import { cities } from "@/data/cities";
 import { topics } from "@/data/topics";
 import { STRONY_POMOCY } from "@/data/landing-pomoc";
 import { precedensy } from "@/data/precedensy";
+import { PORADY } from "@/data/porady";
+import { WZORY } from "@/data/tresci";
 import { LEGAL_URLS } from "@/data/legal/url-mapping";
 import { AKTY_PRZEPISOW, adresArtykulu, numerCzytelny } from "@/data/przepisy";
 import { adresStrefy } from "@/lib/strefa-klienta";
@@ -72,6 +74,16 @@ export default function MapaStronyPage() {
                 { href: "/jakie-sprawy", label: "Jakie sprawy obsługujemy" },
                 { href: "/pomoc", label: "Pomoc według tematu sprawy" },
                 { href: "/porady", label: "Poradniki prawne" },
+                { href: "/wzory", label: "Wzory pism z instrukcją" },
+                { href: "/uslugi", label: "Usługi prawne online" },
+                { href: "/konsultacja", label: "Konsultacja ekspercka" },
+                { href: "/zgloszenie", label: "Zgłoś sprawę" },
+                { href: "/repozytorium", label: "Repozytorium bazy Danaco LEX" },
+                { href: "/zagadnienia", label: "Zagadnienia prawne" },
+                { href: "/komentarze", label: "Komentarze do przepisów" },
+                { href: "/linie", label: "Linie orzecznicze" },
+                { href: "/klauzule", label: "Klauzule niedozwolone" },
+                { href: "/slownik", label: "Słownik bazy" },
                 { href: "/precedensy", label: "Biblioteka Precedensów" },
                 { href: "/legal-atlas", label: "Legal Atlas — mapa ryzyk" },
                 { href: "/przyklad-analizy", label: "Przykład analizy prawnej" },
@@ -108,23 +120,21 @@ export default function MapaStronyPage() {
             <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               {[
                 { href: "/porady", label: "Wszystkie poradniki" },
-                { href: "/porady/sprzeciw-od-nakazu-zaplaty", label: "Sprzeciw od nakazu zapłaty" },
-                { href: "/porady/wezwanie-do-zaplaty-parking-market", label: "Wezwanie za parking pod marketem" },
-                { href: "/porady/mandat-za-przekroczenie-predkosci", label: "Mandat za prędkość — przyjąć czy nie?" },
-                { href: "/porady/kontrola-drogowa-prawa-kierowcy", label: "Kontrola drogowa — prawa kierowcy" },
-                { href: "/porady/windykacja-jak-sie-bronic", label: "Windykacja — jak się bronić" },
-                { href: "/porady/wypowiedzenie-umowy-o-prace", label: "Wypowiedzenie umowy o pracę" },
-                { href: "/porady/analiza-umowy-online", label: "Analiza umowy online" },
-                { href: "/porady/reklamacja-konsumenta", label: "Reklamacja towaru" },
-                { href: "/porady/odszkodowanie-za-wypadek", label: "Odszkodowanie za wypadek" },
-                { href: "/porady/alimenty-jak-uzyskac", label: "Alimenty — jak uzyskać" },
-                { href: "/porady/rozwod-krok-po-kroku", label: "Rozwód krok po kroku" },
-                { href: "/porady/egzekucja-komornicza-w-pigulce", label: "Egzekucja komornicza" },
-                { href: "/porady/upadlosc-konsumencka", label: "Upadłość konsumencka" },
-                { href: "/porady/e-sad-elektroniczny-nakaz-zaplaty", label: "E-Sąd (EPU)" },
+                ...PORADY.map((p) => ({ href: `/porady/${p.slug}`, label: p.tytul })),
               ].map((l) => (
                 <li key={l.href}>
                   <Link href={l.href} className={LINK_CLS}>{l.label}</Link>
+                </li>
+              ))}
+            </ul>
+          </SitemapSection>
+
+          <SitemapSection title="Wzory pism">
+            <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <li><Link href="/wzory" className={LINK_CLS}>Wszystkie wzory pism</Link></li>
+              {WZORY.map((w) => (
+                <li key={w.slug}>
+                  <Link href={`/wzory/${w.slug}`} className={LINK_CLS}>{w.nazwa}</Link>
                 </li>
               ))}
             </ul>

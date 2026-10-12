@@ -342,7 +342,7 @@ export default function LegalAtlasPage() {
               </div>
 
               <div className="bg-[var(--color-bg-surface)] rounded-2xl border border-[var(--color-border-subtle)] overflow-hidden">
-                <div className="px-6 py-4 bg-[var(--color-bg-surface-2)] border-b border-[var(--color-border-subtle)] grid grid-cols-[1fr_100px_90px_100px] gap-3 text-[10px] font-bold uppercase tracking-wider text-[var(--color-text-muted)]">
+                <div className="px-4 sm:px-6 py-4 bg-[var(--color-bg-surface-2)] border-b border-[var(--color-border-subtle)] grid grid-cols-[minmax(0,1fr)_64px_48px_64px] sm:grid-cols-[1fr_100px_90px_100px] gap-2 sm:gap-3 text-[10px] font-bold uppercase tracking-wider text-[var(--color-text-muted)]">
                   <span>Sąd</span>
                   <span className="text-right">Przegrana</span>
                   <span className="text-right">Czas (mc)</span>
@@ -352,7 +352,7 @@ export default function LegalAtlasPage() {
                   {sortedCourts.map((c, i) => {
                     const riskColor = c.consumerLossRate >= 65 ? "text-red-700 bg-red-50" : c.consumerLossRate >= 55 ? "text-[var(--color-brand-gold-darker)] bg-[var(--color-brand-gold)]/10" : "text-green-700 bg-green-50";
                     return (
-                      <div key={c.name} className="px-6 py-4 grid grid-cols-[1fr_100px_90px_100px] gap-3 items-center text-sm">
+                      <div key={c.name} className="px-4 sm:px-6 py-4 grid grid-cols-[minmax(0,1fr)_64px_48px_64px] sm:grid-cols-[1fr_100px_90px_100px] gap-2 sm:gap-3 items-center text-sm">
                         <div>
                           <p className="font-semibold text-[var(--color-text-primary)]">
                             #{i + 1} · {c.name}

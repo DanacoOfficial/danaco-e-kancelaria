@@ -23,6 +23,7 @@ import SekcjaFaq from "@/components/seo/SekcjaFaq";
 import AnimacjaMarki from "@/components/media/AnimacjaMarki";
 import FilmPoradnika from "@/components/media/FilmPoradnika";
 import { animacje, filmyPoradnikow } from "@/data/media";
+import { MINUT_ANALIZY } from "@/data/czas-realizacji";
 
 /* ─── METADATA ───────────────────────────────────────────────── */
 
@@ -665,7 +666,7 @@ export default function EgzekucjaKomorniczaPage() {
                       Przygotujemy skargę na czynności komornika, wniosek o umorzenie egzekucji lub powództwo przeciwegzekucyjne — od 149 zł netto. Opiszesz sytuację, wgrasz zawiadomienia od komornika, a my dostarczymy gotowe pismo z podstawami prawnymi.
                     </p>
                     <Link
-                      href="/zgloszenie?category=pismo-sad"
+                      href="/zgloszenie?topic=windykacja&podtyp=komornik"
                       className="inline-flex items-center gap-2 px-7 py-3.5 rounded-[var(--radius-button)] font-semibold text-white text-sm transition-all hover:scale-[1.02]"
                       style={{ background: "var(--color-brand-gold-dark)" }}
                     >
@@ -1241,7 +1242,7 @@ export default function EgzekucjaKomorniczaPage() {
                       {
                         num: "06",
                         title: "Rozważ pomoc prawną",
-                        desc: "W sprawach egzekucyjnych nawet kilka dni zwłoki kosztuje. Kancelaria pomocy prawnej online (e-kancelaria.app) w 24–48 h przygotuje pismo dopasowane do Twojej sytuacji — od skargi na czynności po pełne powództwo przeciwegzekucyjne. Koszt zaczyna się od 149 zł netto.",
+                        desc: `W sprawach egzekucyjnych nawet kilka dni zwłoki kosztuje. Kancelaria pomocy prawnej online (e-kancelaria.app) w ~${MINUT_ANALIZY} przygotuje pismo dopasowane do Twojej sytuacji — od skargi na czynności po pełne powództwo przeciwegzekucyjne. Koszt zaczyna się od 149 zł netto.`,
                       },
                     ].map((step) => (
                       <div
@@ -1397,7 +1398,7 @@ export default function EgzekucjaKomorniczaPage() {
                     className="text-base leading-relaxed mb-6"
                     style={{ color: "var(--color-text-secondary)" }}
                   >
-                    W sprawach egzekucyjnych liczą się dni. Nasza platforma analizuje dokumenty otrzymane od komornika, weryfikuje terminy, bada przedawnienie i dobiera środek obrony — skargę z art. 767 KPC, wniosek o umorzenie z art. 824–825 KPC albo powództwo przeciwegzekucyjne z art. 840 KPC. Gotowe pismo dostaniesz w 24–48 h.
+                    W sprawach egzekucyjnych liczą się dni. Nasza platforma analizuje dokumenty otrzymane od komornika, weryfikuje terminy, bada przedawnienie i dobiera środek obrony — skargę z art. 767 KPC, wniosek o umorzenie z art. 824–825 KPC albo powództwo przeciwegzekucyjne z art. 840 KPC. Gotowe pismo dostaniesz w ~{MINUT_ANALIZY}.
                   </p>
 
                   <ul className="space-y-2.5 mb-7">
@@ -1427,7 +1428,7 @@ export default function EgzekucjaKomorniczaPage() {
                   </ul>
 
                   <Link
-                    href="/zgloszenie?category=pismo-sad"
+                    href="/zgloszenie?topic=windykacja&podtyp=komornik"
                     className="inline-flex items-center gap-2 px-7 py-3.5 rounded-[var(--radius-button)] font-semibold text-white transition-colors shadow-md text-sm"
                     style={{ background: "var(--color-brand-primary)" }}
                   >
@@ -1482,10 +1483,10 @@ export default function EgzekucjaKomorniczaPage() {
                       className="text-sm leading-relaxed mb-5"
                       style={{ color: "var(--color-text-light-secondary)" }}
                     >
-                      Opisz sprawę, wgraj zawiadomienie od komornika. Dostaniesz gotowe pismo z podstawami prawnymi w 24–48 h.
+                      Opisz sprawę, wgraj zawiadomienie od komornika. Dostaniesz gotowe pismo z podstawami prawnymi w ~{MINUT_ANALIZY}.
                     </p>
                     <Link
-                      href="/zgloszenie?category=pismo-sad"
+                      href="/zgloszenie?topic=windykacja&podtyp=komornik"
                       className="flex items-center justify-center gap-2 w-full px-5 py-3 rounded-[var(--radius-button)] font-semibold text-white text-sm transition-all hover:scale-[1.02]"
                       style={{ background: "var(--color-brand-gold-dark)" }}
                     >
@@ -1609,12 +1610,12 @@ export default function EgzekucjaKomorniczaPage() {
               className="text-lg max-w-2xl mx-auto mb-8 leading-relaxed"
               style={{ color: "var(--color-text-light-secondary)" }}
             >
-              Skarga na czynności, wniosek o umorzenie, powództwo przeciwegzekucyjne. Gotowe pismo w 24–48 h. Od 149 zł netto.
+              Skarga na czynności, wniosek o umorzenie, powództwo przeciwegzekucyjne. Gotowe pismo w ~{MINUT_ANALIZY}. Od 149 zł netto.
             </p>
 
             <div className="flex flex-wrap justify-center gap-4">
               <Link
-                href="/zgloszenie?category=pismo-sad"
+                href="/zgloszenie?topic=windykacja&podtyp=komornik"
                 className="inline-flex items-center gap-2 px-8 py-4 rounded-[var(--radius-button)] font-semibold text-white transition-all hover:scale-[1.02] shadow-lg"
                 style={{ background: "var(--color-brand-gold-dark)" }}
               >

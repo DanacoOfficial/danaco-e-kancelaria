@@ -1,18 +1,18 @@
 #!/usr/bin/env bash
-# Cykl wydań Danaco Core LexArena (silnik sesji LexArena, osobna usługa): repozytorium → przedsionek → produkcja.
+# Cykl wydań Danaco Core LexArena (engine sesji LexArena, osobna usługa): repozytorium → staging → produkcja.
 #
-#   wydanie-danaco-core-lexarena.sh                  stan: wydania przedsionka i produkcji
-#   wydanie-danaco-core-lexarena.sh --przedsionek    wydanie z HEAD (testy), przedsionek na nim, kontrola przedsionka
-#   wydanie-danaco-core-lexarena.sh --produkcja      wydanie z przedsionka na produkcję (po zatwierdzeniu właściciela);
+#   release-danaco-core-lexarena.sh                  stan: wydania staging i produkcji
+#   release-danaco-core-lexarena.sh --staging    wydanie z HEAD (testy), staging na nim, kontrola staging
+#   release-danaco-core-lexarena.sh --production      wydanie z staging na produkcję (po zatwierdzeniu właściciela);
 #                                                    nieudana kontrola produkcji = samoczynne wycofanie, a przy pierwszym
 #                                                    wydaniu (bez poprzedniej produkcji) zatrzymanie usługi
-#   wydanie-danaco-core-lexarena.sh --wycofaj        produkcja wraca do wydania z .poprzednie-produkcja
-#   wydanie-danaco-core-lexarena.sh --lista          wydania z wersją, commitem i wynikiem kontroli przedsionka
+#   release-danaco-core-lexarena.sh --rollback        produkcja wraca do wydania z .poprzednie-production
+#   release-danaco-core-lexarena.sh --lista          wydania z wersją, commitem i wynikiem kontroli staging
 #
 # Źródło: `git archive HEAD danaco-core-lexarena` (czyste drzewo w tym katalogu), nigdy pliki z dysku.
 # Kontrola instancji: GET /stan (wydanie zgodne z dowiązaniem, etap) oraz próbna runda POST /runda na krótkim,
-# fikcyjnym opisie (nagłówek X-Lexarena-Sekret, sekret czytany z pliku env przez sudo, bez wypisywania).
-# --produkcja i --wycofaj tworzą punkt przywracania całego stanu (punkty-przywracania.sh: aplikacja, silnik, Worker).
+# fikcyjnym opisie (nagłówek X-Lexarena-Engine-Secret, sekret czytany z pliku env przez sudo, bez wypisywania).
+# --production i --rollback tworzą rollback point całego stanu (rollback-points.sh: aplikacja, engine, Worker).
 # Restart instancji tylko przy w_toku 0 i w_kolejce 0; WYMUS=1 pomija tę kontrolę. Zmienna REPO wskazuje inną kopię roboczą.
 set -euo pipefail
 
@@ -21,30 +21,30 @@ REPO=${REPO:-$KORZEN/repositories/aplikacja}
 SKLADNIK=danaco-core-lexarena
 REL=$KORZEN/releases/$SKLADNIK
 SRODOWISKA=$KORZEN/environments
-BUD=$KORZEN/build/wydania
+BUD=$KORZEN/build/releases
 DANE=$SRODOWISKA/production/data/lexarena
-DANE_PRZEDSIONKA=$SRODOWISKA/staging/data/lexarena
-SEKRETY=/etc/danaco/secrets/e-kancelaria-app/ekancelaria-lexarena.env
-UZYTKOWNIK=ekancelaria-silnik
+DANE_STAGING=$SRODOWISKA/staging/data/lexarena
+SEKRETY=/etc/danaco/secrets/e-kancelaria-app/ekancelaria-lexarena-engine.env
+UZYTKOWNIK=ekancelaria-engine
 GRUPA=danaco-projekty
 PY=/usr/bin/python3
 TRYB=${1:-}
 
-declare -A PORT=([przedsionek]=8799 [production]=8798)
-declare -A JEDNOSTKA=([przedsionek]=ekancelaria-lexarena-przedsionek [production]=ekancelaria-lexarena)
-declare -A DANE_ETAPU=([przedsionek]=$DANE_PRZEDSIONKA [production]=$DANE)
+declare -A PORT=([staging]=8799 [production]=8798)
+declare -A JEDNOSTKA=([staging]=ekancelaria-lexarena-engine-staging [production]=ekancelaria-lexarena-engine)
+declare -A DANE_ETAPU=([staging]=$DANE_STAGING [production]=$DANE)
 
 blad() { printf 'BŁĄD: %s\n' "$1" >&2; exit "${2:-2}"; }
-katalog_etapu() { if [ "$1" = przedsionek ]; then echo staging; else echo "$1"; fi; }
+katalog_etapu() { if [ "$1" = staging ]; then echo staging; else echo "$1"; fi; }
 link() { echo "$SRODOWISKA/$(katalog_etapu "$1")/$SKLADNIK"; }
-wydanie_srodowiska() { [ -L "$(link "$1")" ] && basename "$(readlink -f "$(link "$1")")" || echo brak; }
+release_srodowiska() { [ -L "$(link "$1")" ] && basename "$(readlink -f "$(link "$1")")" || echo brak; }
 
 stan() { curl -s --max-time 10 "http://127.0.0.1:${PORT[$1]}/stan"; }
 
-# Punkt przywracania wydania (punkty-przywracania.sh: kopia bazowa i przyrosty); jego błąd nie cofa wydania.
-punkt_przywracania() {
-  "$(dirname "$(readlink -f "$0")")/punkty-przywracania.sh" utworz --zrodlo wydanie-danaco-core-lexarena --opis "$1" \
-    || echo "   uwaga: punkt przywracania nie powstał (produkcja bez zmian); ręcznie: punkty-przywracania.sh utworz"
+# rollback point wydania (rollback-points.sh: kopia bazowa i przyrosty); jego błąd nie cofa wydania.
+rollback_point() {
+  "$(dirname "$(readlink -f "$0")")/rollback-points.sh" utworz --zrodlo release-danaco-core-lexarena --opis "$1" \
+    || echo "   uwaga: rollback point nie powstał (produkcja bez zmian); ręcznie: rollback-points.sh utworz"
 }
 
 bezczynny() {
@@ -83,14 +83,14 @@ PYEOF
 }
 
 # Próbna runda do instancji z sekretem z /etc/danaco (czyta root; sekret nie trafia na ekran ani do argumentów).
-# Opis jest fikcyjny; odpowiedź uczestnika pusta, więc silnik rozpoczyna sesję.
+# Opis jest fikcyjny; odpowiedź uczestnika pusta, więc engine rozpoczyna sesję.
 proba_rundy() {
   sudo "$PY" -I - "${PORT[$1]}" "$SEKRETY" <<'PYEOF'
 import json, sys, time, urllib.error, urllib.request
 port, plik = sys.argv[1], sys.argv[2]
 sekret = ""
 for w in open(plik, encoding="utf-8"):
-    if w.startswith("LEXARENA_SEKRET="):
+    if w.startswith("LEXARENA_ENGINE_SECRET="):
         sekret = w.split("=", 1)[1].strip().strip('"')
 cialo = {
     "sesja_id": "kontrola-" + time.strftime("%Y%m%d-%H%M%S"),
@@ -103,7 +103,7 @@ cialo = {
     "rund_limit": 3,
 }
 z = urllib.request.Request(f"http://127.0.0.1:{port}/runda", data=json.dumps(cialo).encode(), method="POST",
-                           headers={"Content-Type": "application/json", "X-Lexarena-Sekret": sekret})
+                           headers={"Content-Type": "application/json", "X-Lexarena-Engine-Secret": sekret})
 t = time.time()
 try:
     with urllib.request.urlopen(z, timeout=120) as o:
@@ -117,16 +117,16 @@ sys.exit(0 if d.get("ok") and odp.strip() else 1)
 PYEOF
 }
 
-# Kontrola instancji: wydanie z /stan zgodne z dowiązaniem, etap, miejsce Code CLI, próbna runda przez model.
+# Kontrola instancji: wydanie z /stan zgodne z dowiązaniem, etap, config Code CLI, próbna runda przez model.
 kontrola() {
   local s commit
   s=$(curl -s --retry 20 --retry-delay 1 --retry-connrefused --max-time 10 "http://127.0.0.1:${PORT[$1]}/stan") \
     || { echo "   /stan nie odpowiada"; return 1; }
   commit=$(sed -n 's/^commit=//p' "$(link "$1")/WYDANIE")
-  "$PY" -c 'import json,sys; d=json.loads(sys.argv[1]); w=d.get("wydanie") or {}
+  "$PY" -c 'import json,sys; d=json.loads(sys.argv[1]); w=d.get("release") or {}
 ok = d.get("ok") and w.get("commit")==sys.argv[2] and d.get("etap")==sys.argv[3]
 print("   /stan:", "etap", d.get("etap"), "wersja", w.get("wersja"), "commit", (w.get("commit") or "")[:8], "miejsce", (d.get("miejsce") or {}).get("ok"))
-sys.exit(0 if ok else 1)' "$s" "$commit" "$([ "$1" = production ] && echo produkcja || echo przedsionek)" || return 1
+sys.exit(0 if ok else 1)' "$s" "$commit" "$([ "$1" = production ] && echo production || echo staging)" || return 1
   echo -n "   próbna runda: "
   proba_rundy "$1"
 }
@@ -136,7 +136,7 @@ sys.exit(0 if ok else 1)' "$s" "$commit" "$([ "$1" = production ] && echo produk
 # przed zmianą i przerywa skrypt.
 przelacz() {
   local srodowisko=$1 cel=$2
-  [ -f "$cel/silnik/serwer.py" ] && [[ "$(dirname "$cel")" == "$REL" ]] || blad "$cel nie jest wydaniem $SKLADNIK"
+  [ -f "$cel/engine/serwer.py" ] && [[ "$(dirname "$cel")" == "$REL" ]] || blad "$cel nie jest wydaniem $SKLADNIK"
   bezczynny "$srodowisko"
   mkdir -p "$SRODOWISKA/$(katalog_etapu "$srodowisko")" || return 1
   { ln -sfn "$(realpath --relative-to="$SRODOWISKA/$(katalog_etapu "$srodowisko")" "$cel")" "$(link "$srodowisko").nowy" && mv -Tf "$(link "$srodowisko").nowy" "$(link "$srodowisko")"; } || return 1
@@ -147,12 +147,12 @@ przelacz() {
 }
 
 pokaz_stan() {
-  for e in przedsionek production; do
-    printf '%-12s %s  ' "$e" "$(wydanie_srodowiska "$e")"
+  for e in staging production; do
+    printf '%-12s %s  ' "$e" "$(release_srodowiska "$e")"
     stan "$e" | "$PY" -c 'import json,sys
 try: d=json.load(sys.stdin)
 except Exception: print("(nie odpowiada)"); sys.exit()
-print("etap", d.get("etap"), "licznik", d.get("licznik"), "podłączenie", d.get("podlaczenie_przedsionka"))' || true
+print("etap", d.get("etap"), "licznik", d.get("licznik"), "podłączenie", d.get("podlaczenie_staging"))' || true
   done
 }
 
@@ -163,27 +163,27 @@ case "$TRYB" in
     for w in "$REL"/*/; do
       [ -f "$w/WYDANIE" ] || continue
       printf '%-40s %s %s\n' "$(basename "$w")" "$(sed -n 's/^commit=//p' "$w/WYDANIE" | cut -c1-8)" \
-        "$(cat "$w/KONTROLA" 2>/dev/null | tr '\n' ' ' || echo 'bez kontroli przedsionka')"
+        "$(cat "$w/KONTROLA" 2>/dev/null | tr '\n' ' ' || echo 'bez kontroli staging')"
     done
     pokaz_stan; exit 0 ;;
 
-  --przedsionek)
+  --staging)
     SHA=$(git -C "$REPO" rev-parse HEAD)
     [ -z "$(git -C "$REPO" status --porcelain --untracked-files=no -- "$SKLADNIK")" ] \
       || blad "$SKLADNIK w $REPO ma niezatwierdzone zmiany — wydanie tylko z zatwierdzonego commita"
     WERSJA=$(git -C "$REPO" show "$SHA:$SKLADNIK/WERSJA" | tr -d '[:space:]')
     W=$REL/$(date -u +%Y-%m-%d)-v$WERSJA-${SHA:0:8}
     if [ -e "$W" ]; then
-      # Wydanie tego commita już jest (np. przerwane przełączenie przy zajętym przedsionku): tylko przełączenie i kontrola.
+      # Wydanie tego commita już jest (np. przerwane przełączenie przy zajętym staging): tylko przełączenie i kontrola.
       grep -q "^commit=$SHA$" "$W/WYDANIE" 2>/dev/null || blad "$W istnieje, ale nie jest wydaniem commita $SHA"
-      echo "== $(basename "$W") już wydane — przełączenie przedsionka i kontrola"
+      echo "== $(basename "$W") już wydane — przełączenie staging i kontrola"
     else
     mkdir -p "$BUD" "$REL"
     T=$(mktemp -d "$BUD/$SKLADNIK-XXXXXX")
     git -C "$REPO" archive "$SHA" "$SKLADNIK" | tar -x -C "$T" --strip-components=1
     echo "== $SKLADNIK $WERSJA @ ${SHA:0:8} ($(git -C "$REPO" log -1 --format=%s | cut -c1-70))"
-    echo "== Testy silnika ($PY)"
-    (cd "$T/silnik" && "$PY" -B -W ignore::ResourceWarning -m unittest discover -s . -p 'test_*.py') \
+    echo "== Testy engine ($PY)"
+    (cd "$T/engine" && "$PY" -B -W ignore::ResourceWarning -m unittest discover -s . -p 'test_*.py') \
       || blad "testy niezaliczone — wydanie przerwane ($T)" 4
     find "$T" -name __pycache__ -prune -exec rm -rf {} +
     printf 'wersja=%s\ncommit=%s\nopis=%s\ndata=%s\n' "$WERSJA" "$SHA" \
@@ -192,23 +192,23 @@ case "$TRYB" in
     chmod -R u+rwX,g=rX,o=rX "$T"   # kod wydania bez zapisu dla grupy
     mv -T "$T" "$W"
     fi
-    przelacz przedsionek "$W" || blad "przełączenie przedsionka na $(basename "$W") nieudane" 5
-    echo "== Kontrola przedsionka"
-    if kontrola przedsionek; then
-      printf 'przedsionek=zaliczona %s\n' "$(date -u +%FT%TZ)" > "$W/KONTROLA"
-      echo "Przedsionek gotowy. Dalej, po zatwierdzeniu właściciela: --produkcja"
+    przelacz staging "$W" || blad "przełączenie staging na $(basename "$W") nieudane" 5
+    echo "== Kontrola staging"
+    if kontrola staging; then
+      printf 'staging=zaliczona %s\n' "$(date -u +%FT%TZ)" > "$W/KONTROLA"
+      echo "Staging gotowy. Dalej, po zatwierdzeniu właściciela: --production"
     else
-      blad "kontrola przedsionka niezaliczona — wydanie $(basename "$W") nie przejdzie na produkcję" 5
+      blad "kontrola staging niezaliczona — wydanie $(basename "$W") nie przejdzie na produkcję" 5
     fi ;;
 
-  --produkcja)
-    WP=$(wydanie_srodowiska przedsionek)
-    [ "$WP" != brak ] || blad "przedsionek nie ma wydania"
-    grep -q '^przedsionek=zaliczona' "$REL/$WP/KONTROLA" 2>/dev/null || blad "$WP bez zaliczonej kontroli przedsionka"
-    [ "$(wydanie_srodowiska production)" = "$WP" ] && blad "produkcja już działa na $WP"
-    POPRZEDNIE=$(wydanie_srodowiska production)
+  --production)
+    WP=$(release_srodowiska staging)
+    [ "$WP" != brak ] || blad "staging nie ma wydania"
+    grep -q '^staging=zaliczona' "$REL/$WP/KONTROLA" 2>/dev/null || blad "$WP bez zaliczonej kontroli staging"
+    [ "$(release_srodowiska production)" = "$WP" ] && blad "produkcja już działa na $WP"
+    POPRZEDNIE=$(release_srodowiska production)
     # Wskaźnik poprzedniego wydania przed zmianą: nieudany restart nie może zostawić go nieustawionego.
-    [ "$POPRZEDNIE" != brak ] && echo "$POPRZEDNIE" > "$REL/.poprzednie-produkcja"
+    [ "$POPRZEDNIE" != brak ] && echo "$POPRZEDNIE" > "$REL/.poprzednie-production"
     if ! { przelacz production "$REL/$WP" && echo "== Kontrola produkcji" && kontrola production; }; then
       if [ "$POPRZEDNIE" = brak ]; then
         # Pierwsze wydanie: nie ma do czego wracać, więc usługa nie może zostać w niesprawnym stanie.
@@ -222,16 +222,16 @@ case "$TRYB" in
       exit 5
     fi
     printf 'produkcja=%s\n' "$(date -u +%FT%TZ)" >> "$REL/$WP/KONTROLA"
-    punkt_przywracania "LexArena na produkcji: $WP"
-    echo "Produkcja na $WP. Wycofanie: $0 --wycofaj" ;;
+    rollback_point "LexArena na produkcji: $WP"
+    echo "Produkcja na $WP. Wycofanie: $0 --rollback" ;;
 
-  --wycofaj)
-    P=$(cat "$REL/.poprzednie-produkcja" 2>/dev/null) || blad "brak $REL/.poprzednie-produkcja"
-    OBECNE=$(wydanie_srodowiska production)
+  --rollback)
+    P=$(cat "$REL/.poprzednie-production" 2>/dev/null) || blad "brak $REL/.poprzednie-production"
+    OBECNE=$(release_srodowiska production)
     przelacz production "$REL/$P" || blad "wycofanie produkcji do $P nieudane (restart) — sprawdź ${JEDNOSTKA[production]}" 5
-    echo "$OBECNE" > "$REL/.poprzednie-produkcja"
+    echo "$OBECNE" > "$REL/.poprzednie-production"
     kontrola production
-    punkt_przywracania "wycofanie LexAreny do $P" ;;
+    rollback_point "wycofanie LexAreny do $P" ;;
 
   *) sed -n '2,16p' "$0"; exit 2 ;;
 esac

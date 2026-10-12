@@ -1,16 +1,16 @@
 #!/usr/bin/env bash
-# Wydania mostu z zatwierdzonego commita do releases-uslugi/<usługa>/ (KOD-WYDANIA-4).
-# Silnik analiz i wtyczka (Danaco Core LexAI Pro) mają własny cykl: skrypty/wydanie-danaco-core-lexai-pro.sh.
+# Wydania proxy z zatwierdzonego commita do releases-uslugi/<usługa>/ (KOD-WYDANIA-4).
+# Engine analiz i plugin (Danaco Core LexAI Pro) mają własny cykl: skrypty/release-danaco-core-lexai-pro.sh.
 #
-#   wydanie-uslug.sh most                 podgląd
-#   wydanie-uslug.sh most --proba         eksport commita i testy (unittest), nic nie zmienia
-#   wydanie-uslug.sh most --wykonaj       testy, wydanie <data>-<sha>, przełączenie current, restart przy w_toku 0
-#   wydanie-uslug.sh most --przelacz KAT  przełączenie na gotowe wydanie (także wycofanie), restart przy w_toku 0
-#   wydanie-uslug.sh most --lista
+#   release-services.sh proxy                 podgląd
+#   release-services.sh proxy --proba         eksport commita i testy (unittest), nic nie zmienia
+#   release-services.sh proxy --wykonaj       testy, wydanie <data>-<sha>, przełączenie current, restart przy w_toku 0
+#   release-services.sh proxy --przelacz KAT  przełączenie na gotowe wydanie (także wycofanie), restart przy w_toku 0
+#   release-services.sh proxy --lista
 #
-# Restart silnika albo mostu przerywa analizy klientów, więc odbywa się wyłącznie przy w_toku 0 i w_kolejce 0
+# Restart engine albo proxy przerywa analizy klientów, więc odbywa się wyłącznie przy w_toku 0 i w_kolejce 0
 # (GET 127.0.0.1:8792/stan); WYMUS=1 pomija tę kontrolę. Usługa czyta wydanie dopiero po instalacji nakładki
-# infrastruktura/systemd/wydania-uslug/<jednostka>.30-wydanie.conf — skrypt to sprawdza i podpowiada.
+# infrastruktura/systemd/service-releases/<jednostka>.30-release.conf — skrypt to sprawdza i podpowiada.
 set -euo pipefail
 
 KORZEN=/danaco-server/danaco-projects/e-kancelaria-app
@@ -20,8 +20,8 @@ PY=/usr/bin/python3
 STAN=http://127.0.0.1:8792/stan
 
 case "$USLUGA" in
-  most)   REPO=${REPO:-$KORZEN/repositories/aplikacja}; SCIEZKI="infrastruktura/most"; TESTY=infrastruktura/most
-          JEDNOSTKA=ekancelaria-most; PLIK=infrastruktura/most/most.py ;;
+  proxy)   REPO=${REPO:-$KORZEN/repositories/aplikacja}; SCIEZKI="infrastruktura/engine-proxy"; TESTY=infrastruktura/engine-proxy
+          JEDNOSTKA=ekancelaria-engine-proxy; PLIK=infrastruktura/engine-proxy/engine_proxy.py ;;
   *) sed -n '2,13p' "$0"; exit 2 ;;
 esac
 REL=$KORZEN/releases/$USLUGA
@@ -31,9 +31,9 @@ blad() { printf 'BŁĄD: %s\n' "$1" >&2; exit "${2:-2}"; }
 bezczynny() {
   [ "${WYMUS:-}" = 1 ] && return 0
   local stan
-  stan=$(curl -s --max-time 10 "$STAN") || blad "silnik nie odpowiada na $STAN — restart tylko z WYMUS=1"
+  stan=$(curl -s --max-time 10 "$STAN") || blad "engine nie odpowiada na $STAN — restart tylko z WYMUS=1"
   "$PY" -c 'import json,sys; l=json.loads(sys.argv[1])["licznik"]; sys.exit(0 if l["w_toku"]==0 and l["w_kolejce"]==0 else 1)' "$stan" \
-    || blad "silnik liczy analizy ($stan) — restart przerwałby je; ponów przy w_toku 0"
+    || blad "engine liczy analizy ($stan) — restart przerwałby je; ponów przy w_toku 0"
 }
 
 nakladka_zainstalowana() {
@@ -50,17 +50,17 @@ przelacz() {
   echo "current -> $(readlink "$REL/current")"
   if ! nakladka_zainstalowana; then
     echo "UWAGA: $JEDNOSTKA działa jeszcze z repozytorium; jednorazowo:"
-    echo "  sudo install -D -m 0644 $KORZEN/repositories/aplikacja/infrastruktura/systemd/wydania-uslug/$JEDNOSTKA.30-wydanie.conf \\"
-    echo "       /etc/systemd/system/$JEDNOSTKA.service.d/30-wydanie.conf && sudo systemctl daemon-reload"
+    echo "  sudo install -D -m 0644 $KORZEN/repositories/aplikacja/infrastruktura/systemd/service-releases/$JEDNOSTKA.30-release.conf \\"
+    echo "       /etc/systemd/system/$JEDNOSTKA.service.d/30-release.conf && sudo systemctl daemon-reload"
     echo "  potem: $0 $USLUGA --przelacz $cel"
     return 0
   fi
   sudo systemctl restart "$JEDNOSTKA"
-  if [ "$USLUGA" = silnik ]; then
+  if [ "$USLUGA" = engine ]; then
     curl -s --retry 15 --retry-delay 1 --retry-connrefused --max-time 10 "$STAN" | "$PY" -c \
-      'import json,sys; d=json.load(sys.stdin); print("   /stan:", d["licznik"], "wtyczka:", bool(d.get("wtyczka")))'
+      'import json,sys; d=json.load(sys.stdin); print("   /stan:", d["licznik"], "plugin:", bool(d.get("plugin")))'
   else
-    curl -s --retry 15 --retry-delay 1 --retry-connrefused --max-time 10 http://127.0.0.1:3100/silnik/stan; echo
+    curl -s --retry 15 --retry-delay 1 --retry-connrefused --max-time 10 http://127.0.0.1:3100/engine/stan; echo
   fi
   echo "Wycofanie: $0 $USLUGA --przelacz $REL/$(cat "$REL/.poprzednie" 2>/dev/null || echo '<poprzednie>')"
 }
@@ -84,7 +84,7 @@ if [ -z "$TRYB" ]; then
 fi
 [ -e "$W" ] && blad "$W już istnieje"
 
-T=$(mktemp -d "$KORZEN/build/wydania/$USLUGA-XXXXXX")
+T=$(mktemp -d "$KORZEN/build/releases/$USLUGA-XXXXXX")
 git -C "$REPO" archive "$SHA" $SCIEZKI | tar -x -C "$T"
 echo "== Testy ($PY)"
 (cd "$T" && "$PY" -W ignore::ResourceWarning -m unittest discover -s "$TESTY" -p 'test_*.py') \

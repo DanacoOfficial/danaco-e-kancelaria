@@ -90,7 +90,7 @@ def main():
     mapy_gsc = sm.get("sitemap", []) if kod == 200 else []
     wynik["mapy_gsc"] = mapy_gsc
     mapy_prod, adresy = g.adresy_z_map()
-    wynik["mapy_produkcja"] = {"segmenty": mapy_prod, "liczba_adresow": len(adresy),
+    wynik["mapy_production"] = {"segmenty": mapy_prod, "liczba_adresow": len(adresy),
                                "adresy_na_mape": dict(Counter(v["mapa"] for v in adresy.values())),
                                "lastmod_rozklad": dict(Counter((v["lastmod"] or "brak")[:10] for v in adresy.values()))}
 
@@ -221,8 +221,8 @@ def podsumowanie(w):
         zg = sum(int(c.get("submitted", 0)) for c in m.get("contents", []))
         L.append(f"| {m['path'].replace(g.BAZA, '')} | {(m.get('lastSubmitted') or '')[:16]} | {(m.get('lastDownloaded') or '')[:16]} "
                  f"| {zg} | {m.get('errors')} | {m.get('warnings')} | {m.get('isPending')} |")
-    L.append(f"\nNa produkcji: {w['mapy_produkcja']['liczba_adresow']} adresów w {len(w['mapy_produkcja']['segmenty'])} segmentach "
-             f"({', '.join(f'{k.replace(g.BAZA, '')}: {v}' for k, v in w['mapy_produkcja']['adresy_na_mape'].items())}). "
+    L.append(f"\nNa produkcji: {w['mapy_production']['liczba_adresow']} adresów w {len(w['mapy_production']['segmenty'])} segmentach "
+             f"({', '.join(f'{k.replace(g.BAZA, '')}: {v}' for k, v in w['mapy_production']['adresy_na_mape'].items())}). "
              "Pole „indexed” w raporcie map API jest wycofane i zawsze 0.")
     s = w["skutecznosc"]
     if "razem" in s:

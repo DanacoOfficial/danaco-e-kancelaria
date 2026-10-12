@@ -1,37 +1,37 @@
 #!/usr/bin/env bash
-# Punkty przywracania wydań e-kancelaria.app: jedna kopia bazowa i przyrosty (twarde dowiązania), jeden punkt na wydanie.
+# rollback points wydań e-kancelaria.app: jedna kopia bazowa i przyrosty (twarde dowiązania), jeden punkt na wydanie.
 #
-#   punkty-przywracania.sh utworz [opcje]          punkt z obecnego stanu produkcji (domyślnie id = data i godzina UTC
+#   rollback-points.sh utworz [opcje]          punkt z obecnego stanu produkcji (domyślnie id = data i godzina UTC
 #                                                  RRRR-MM-DD-GGMMSS; podane istniejące id jest aktualizowane), potem przytnij
-#   punkty-przywracania.sh lista                   punkty: stan, wydania, Worker, przyrost na dysku
-#   punkty-przywracania.sh przywroc ID [--wykonaj] [--tylko aplikacja|silnik|worker] [--z-workerem] [--do KATALOG]
+#   rollback-points.sh lista                   punkty: stan, wydania, Worker, przyrost na dysku
+#   rollback-points.sh przywroc ID [--wykonaj] [--tylko aplikacja|engine|worker] [--z-workerem] [--do KATALOG]
 #                                                  bez --wykonaj tylko podgląd; --do KATALOG = pełna kopia punktu
 #                                                  do KATALOG/ID bez dotykania produkcji
-#   punkty-przywracania.sh przytnij [--zostaw N]   usuwa punkty starsze niż N najnowszych (bez kosza, patrz usun_drzewo); N >= 90
+#   rollback-points.sh przytnij [--zostaw N]   usuwa punkty starsze niż N najnowszych (bez kosza, patrz usun_drzewo); N >= 90
 #
 # Opcje utworz: --id RRRR-MM-DD[-etykieta]  --opis TEKST  --zrodlo NAZWA  --stan-z CZAS_ISO
-#   --aplikacja KATALOG  --silnik-produkcja KATALOG|brak  --silnik-przedsionek KATALOG|brak
+#   --aplikacja KATALOG  --engine-production KATALOG|brak  --engine-staging KATALOG|brak
 #   --worker-commit SHA  --worker-wersja ID_WERSJI_CLOUDFLARE  (bez nich: przejęte z poprzedniego punktu)
 #
-# Punkt: punkty/<id>/PUNKT (opis stanu) i wydania/{aplikacja,silnik}/<nazwa wydania>/ (pliki tylko do odczytu).
+# Punkt: punkty/<id>/PUNKT (opis stanu) i wydania/{aplikacja,engine}/<nazwa wydania>/ (pliki tylko do odczytu).
 # Pliki niezmienione względem innych punktów są twardymi dowiązaniami (rsync --link-dest, hardlink -t),
 # więc każdy punkt jest kompletny, a na dysku zajmuje tylko przyrost. Kod źródłowy jest w git (commity w PUNKT).
 #
-# Katalog cofnięcia silnika z wtyczką (Danaco Core LexAI Pro): te same zasady, osobny katalog
-# punkty-przywracania-danaco-core-lexai-pro/, jedna wersja silnika albo wtyczki na punkt:
-#   punkty-przywracania.sh --silnik utworz --wydanie KATALOG [--rodzaj silnik|wtyczka] [--rola TEKST]
+# Katalog cofnięcia engine z plugin (Danaco Core LexAI Pro): te same zasady, osobny katalog
+# rollback-points-danaco-core-lexai-pro/, jedna wersja engine albo plugin na punkt:
+#   rollback-points.sh --engine utworz --release KATALOG [--rodzaj engine|plugin] [--rola TEKST]
 #                                          [--id ID] [--opis TEKST] [--zrodlo NAZWA] [--stan-z CZAS_ISO]
-#   punkty-przywracania.sh --silnik lista | przytnij [--zostaw N]
-#   punkty-przywracania.sh --silnik przywroc ID [--wykonaj] [--do KATALOG]
-#                                                  silnik: odtworzenie wydania i --wycofaj; wtyczka: tylko --do KATALOG
-# wydanie-danaco-core-lexai-pro.sh odkłada tu poprzednią produkcję przy --produkcja i wycofaną wersję przy --wycofaj.
+#   rollback-points.sh --engine lista | przytnij [--zostaw N]
+#   rollback-points.sh --engine przywroc ID [--wykonaj] [--do KATALOG]
+#                                                  engine: odtworzenie wydania i --rollback; plugin: tylko --do KATALOG
+# release-danaco-core-lexai-pro.sh odkłada tu poprzednią produkcję przy --production i wycofaną wersję przy --rollback.
 set -euo pipefail
 
 KORZEN=/danaco-server/danaco-projects/e-kancelaria-app
 PP=${PUNKTY_KATALOG:-$KORZEN/releases/e-kancelaria/rollback}
 PUNKTY=$PP/punkty
 REL_APL=${PUNKTY_RELEASES:-$KORZEN/releases/e-kancelaria}
-REL_SIL=${PUNKTY_RELEASES_SILNIKA:-$KORZEN/releases/danaco-core-lexai-pro}
+REL_SIL=${PUNKTY_RELEASES_ENGINE:-$KORZEN/releases/danaco-core-lexai-pro}
 SRODOWISKA=$KORZEN/environments
 SKRYPTY=$(dirname "$(readlink -f "$0")")
 REPO=${REPO:-$KORZEN/repositories/aplikacja}
@@ -39,9 +39,9 @@ GRUPA=danaco-projekty
 MINIMUM=90
 MAKS_LINK_DEST=19
 SKLAD=pelny
-if [ "${1:-}" = --silnik ]; then
-  SKLAD=silnik
-  PP=${PUNKTY_KATALOG_SILNIKA:-$KORZEN/releases/danaco-core-lexai-pro/rollback}
+if [ "${1:-}" = --engine ]; then
+  SKLAD=engine
+  PP=${PUNKTY_KATALOG_ENGINE:-$KORZEN/releases/danaco-core-lexai-pro/rollback}
   PUNKTY=$PP/punkty
   shift
 fi
@@ -79,12 +79,12 @@ blokada() {
 }
 
 # Kopia wydania do punktu z dowiązaniami do wydań tego samego rodzaju w innych punktach.
-kopiuj_wydanie() {  # $1 = rodzaj (aplikacja|silnik), $2 = katalog wydania, $3 = katalog punktu
+kopiuj_release() {  # $1 = rodzaj (aplikacja|engine), $2 = katalog wydania, $3 = katalog punktu
   local rodzaj=$1 zrodlo=$2 punkt=$3 nazwa cel p d n=0 opcje=()
   nazwa=$(basename "$zrodlo")
-  cel=$punkt/wydania/$rodzaj/$nazwa
+  cel=$punkt/releases/$rodzaj/$nazwa
   for p in $(punkty_od_najnowszego); do
-    for d in "$PUNKTY/$p/wydania/$rodzaj"/*/; do
+    for d in "$PUNKTY/$p/releases/$rodzaj"/*/; do
       [ -d "$d" ] && [ "$(readlink -f "$d")" != "$(readlink -f "$cel" 2>/dev/null || true)" ] || continue
       opcje+=(--link-dest="${d%/}")
       n=$((n + 1)); [ "$n" -lt "$MAKS_LINK_DEST" ] || break 2
@@ -104,8 +104,8 @@ utworz() {
       --zrodlo) zrodlo=$2; shift 2 ;;
       --stan-z) stan_z=$2; shift 2 ;;
       --aplikacja) apl=$2; shift 2 ;;
-      --silnik-produkcja) sp=$2; shift 2 ;;
-      --silnik-przedsionek) sprz=$2; shift 2 ;;
+      --engine-production) sp=$2; shift 2 ;;
+      --engine-staging) sprz=$2; shift 2 ;;
       --worker-commit) wc=$2; shift 2 ;;
       --worker-wersja) ww=$2; shift 2 ;;
       *) blad "nieznana opcja utworz: $1" ;;
@@ -116,8 +116,8 @@ utworz() {
   stan_z=${stan_z:-$(date -u +%FT%TZ)}
   apl=$(readlink -f "${apl:-$REL_APL/current}")
   [ -f "$apl/server.js" ] && [ -f "$apl/WYDANIE" ] || blad "$apl nie jest wydaniem aplikacji"
-  [ "$sp" = brak ] || { sp=$(readlink -f "${sp:-$SRODOWISKA/production/danaco-core-lexai-pro}"); [ -f "$sp/silnik/serwer.py" ] || blad "$sp nie jest wydaniem silnika"; }
-  [ "$sprz" = brak ] || { sprz=$(readlink -f "${sprz:-$SRODOWISKA/staging/danaco-core-lexai-pro}"); [ -f "$sprz/silnik/serwer.py" ] || blad "$sprz nie jest wydaniem silnika"; }
+  [ "$sp" = brak ] || { sp=$(readlink -f "${sp:-$SRODOWISKA/production/danaco-core-lexai-pro}"); [ -f "$sp/engine/serwer.py" ] || blad "$sp nie jest wydaniem engine"; }
+  [ "$sprz" = brak ] || { sprz=$(readlink -f "${sprz:-$SRODOWISKA/staging/danaco-core-lexai-pro}"); [ -f "$sprz/engine/serwer.py" ] || blad "$sprz nie jest wydaniem engine"; }
 
   blokada
   # Wersja Workera bez podania: z aktualizowanego punktu o tym id, a gdy go nie ma — z najnowszego punktu.
@@ -128,20 +128,20 @@ utworz() {
   fi
   nowy=$PUNKTY/$id
   [ -d "$nowy" ] && echo "== aktualizacja punktu $id" || echo "== nowy punkt $id"
-  mkdir -p "$nowy/wydania"
-  chmod u+w "$nowy" "$nowy/wydania" "$nowy"/wydania/* 2>/dev/null || true
+  mkdir -p "$nowy/releases"
+  chmod u+w "$nowy" "$nowy/releases" "$nowy"/releases/* 2>/dev/null || true
   # Wydania spoza obecnego stanu znikają z punktu (aktualizacja punktu o podanym id).
   local zostaja=("$(basename "$apl")") w
   [ "$sp" = brak ] || zostaja+=("$(basename "$sp")")
   [ "$sprz" = brak ] || zostaja+=("$(basename "$sprz")")
-  for w in "$nowy"/wydania/*/*/; do
+  for w in "$nowy"/releases/*/*/; do
     [ -d "$w" ] || continue
     printf '%s\n' "${zostaja[@]}" | grep -qx "$(basename "$w")" && continue
     usun_drzewo "${w%/}"
   done
-  kopiuj_wydanie aplikacja "$apl" "$nowy"
-  [ "$sp" = brak ] || kopiuj_wydanie silnik "$sp" "$nowy"
-  [ "$sprz" = brak ] || [ "$sprz" = "$sp" ] || kopiuj_wydanie silnik "$sprz" "$nowy"
+  kopiuj_release aplikacja "$apl" "$nowy"
+  [ "$sp" = brak ] || kopiuj_release engine "$sp" "$nowy"
+  [ "$sprz" = brak ] || [ "$sprz" = "$sp" ] || kopiuj_release engine "$sprz" "$nowy"
   # Pliki równe treścią, a różne czasem zmiany (każda budowa nadaje nowe czasy) też stają się jednym plikiem.
   local drzewa=("$nowy") p
   for p in $(punkty_od_najnowszego | grep -vx "$id" | head -3); do drzewa+=("$PUNKTY/$p"); done
@@ -153,11 +153,11 @@ stan_z=$stan_z
 utworzony=$(date -u +%FT%TZ)
 zrodlo=$zrodlo
 opis=$opis
-aplikacja_wydanie=$(basename "$apl")
+aplikacja_release=$(basename "$apl")
 aplikacja_commit=$(pole "$apl/WYDANIE" commit)
-silnik_produkcja_wydanie=$(if [ "$sp" = brak ]; then echo brak; else basename "$sp"; fi)
-silnik_produkcja_commit=$([ "$sp" = brak ] || pole "$sp/WYDANIE" commit)
-silnik_przedsionek_wydanie=$(if [ "$sprz" = brak ]; then echo brak; else basename "$sprz"; fi)
+engine_production_release=$(if [ "$sp" = brak ]; then echo brak; else basename "$sp"; fi)
+engine_production_commit=$([ "$sp" = brak ] || pole "$sp/WYDANIE" commit)
+engine_staging_release=$(if [ "$sprz" = brak ]; then echo brak; else basename "$sprz"; fi)
 worker_commit=${wc:-nieznany}
 worker_wersja=${ww:-nieznana}
 repozytorium_glowna=$(git -C "$REPO" rev-parse main 2>/dev/null || echo nieznany)
@@ -165,22 +165,22 @@ EOF
   mv -f "$nowy/PUNKT.tmp" "$nowy/PUNKT"
   chgrp -R "$GRUPA" "$nowy" 2>/dev/null || true
   chmod a-w "$nowy/PUNKT"
-  echo "   punkt $id: aplikacja $(basename "$apl"), silnik $(if [ "$sp" = brak ]; then echo brak; else basename "$sp"; fi), przyrost $(przyrost "$id")"
+  echo "   punkt $id: aplikacja $(basename "$apl"), engine $(if [ "$sp" = brak ]; then echo brak; else basename "$sp"; fi), przyrost $(przyrost "$id")"
   flock -u 8
   przytnij
 }
 
-# Wersja silnika albo wtyczki odłożona do katalogu cofnięcia (--silnik): jedno wydanie na punkt, przyrost
+# Wersja engine albo plugin odłożona do katalogu cofnięcia (--engine): jedno wydanie na punkt, przyrost
 # na twardych dowiązaniach z wcześniejszymi wersjami tego samego rodzaju.
-utworz_silnik() {
-  local id="" opis="" zrodlo=reczne stan_z="" wyd="" rodzaj=silnik rola="" nowy w
+utworz_engine() {
+  local id="" opis="" zrodlo=reczne stan_z="" wyd="" rodzaj=engine rola="" nowy w
   while [ $# -gt 0 ]; do
     case "$1" in
       --id) id=$2; shift 2 ;;
       --opis) opis=$2; shift 2 ;;
       --zrodlo) zrodlo=$2; shift 2 ;;
       --stan-z) stan_z=$2; shift 2 ;;
-      --wydanie) wyd=$2; shift 2 ;;
+      --release) wyd=$2; shift 2 ;;
       --rodzaj) rodzaj=$2; shift 2 ;;
       --rola) rola=$2; shift 2 ;;
       *) blad "nieznana opcja utworz: $1" ;;
@@ -189,25 +189,25 @@ utworz_silnik() {
   id=${id:-$(date -u +%F-%H%M%S)}
   [[ "$id" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}(-[a-z0-9][a-z0-9-]{0,40})?$ ]] || blad "id: RRRR-MM-DD[-etykieta]"
   stan_z=${stan_z:-$(date -u +%FT%TZ)}
-  [ -n "$wyd" ] || blad "--wydanie KATALOG: wersja odkładana do katalogu cofnięcia"
+  [ -n "$wyd" ] || blad "--release KATALOG: wersja odkładana do katalogu cofnięcia"
   wyd=$(readlink -f "$wyd")
   case "$rodzaj" in
-    silnik) [ -f "$wyd/silnik/serwer.py" ] && [ -f "$wyd/WYDANIE" ] || blad "$wyd nie jest wydaniem silnika" ;;
-    wtyczka) [ -f "$wyd/.claude-plugin/plugin.json" ] || blad "$wyd nie jest katalogiem wtyczki (.claude-plugin/plugin.json)" ;;
-    *) blad "--rodzaj: silnik albo wtyczka" ;;
+    engine) [ -f "$wyd/engine/serwer.py" ] && [ -f "$wyd/WYDANIE" ] || blad "$wyd nie jest wydaniem engine" ;;
+    plugin) [ -f "$wyd/.claude-plugin/plugin.json" ] || blad "$wyd nie jest katalogiem plugin (.claude-plugin/plugin.json)" ;;
+    *) blad "--rodzaj: engine albo plugin" ;;
   esac
 
   blokada
   nowy=$PUNKTY/$id
   [ -d "$nowy" ] && echo "== aktualizacja punktu $id" || echo "== nowy punkt $id"
-  mkdir -p "$nowy/wydania"
-  chmod u+w "$nowy" "$nowy/wydania" "$nowy"/wydania/* 2>/dev/null || true
-  for w in "$nowy"/wydania/*/*/; do
+  mkdir -p "$nowy/releases"
+  chmod u+w "$nowy" "$nowy/releases" "$nowy"/releases/* 2>/dev/null || true
+  for w in "$nowy"/releases/*/*/; do
     [ -d "$w" ] || continue
     [ "$(basename "$w")" = "$(basename "$wyd")" ] && [ "$(basename "$(dirname "$w")")" = "$rodzaj" ] && continue
     usun_drzewo "${w%/}"
   done
-  kopiuj_wydanie "$rodzaj" "$wyd" "$nowy"
+  kopiuj_release "$rodzaj" "$wyd" "$nowy"
   # hardlink łączy tylko pliki o tym samym właścicielu i grupie: kopia spoza releases/ ma grupę konta.
   chgrp -R "$GRUPA" "$nowy" 2>/dev/null || true
   local drzewa=("$nowy") p
@@ -218,7 +218,7 @@ utworz_silnik() {
     printf 'id=%s\nstan_z=%s\nutworzony=%s\nzrodlo=%s\nopis=%s\n' "$id" "$stan_z" "$(date -u +%FT%TZ)" "$zrodlo" "$opis"
     printf 'rodzaj=%s\nrola=%s\nwydanie=%s\n' "$rodzaj" "${rola:-nieokreslona}" "$(basename "$wyd")"
     printf 'wersja=%s\ncommit=%s\n' "$(pole "$wyd/WYDANIE" wersja)" "$(pole "$wyd/WYDANIE" commit)"
-    printf 'silnik_produkcja_wydanie=%s\n' "$(basename "$(readlink -f "$SRODOWISKA/production/danaco-core-lexai-pro" 2>/dev/null || echo brak)")"
+    printf 'engine_production_release=%s\n' "$(basename "$(readlink -f "$SRODOWISKA/production/danaco-core-lexai-pro" 2>/dev/null || echo brak)")"
     printf 'repozytorium_glowna=%s\n' "$(git -C "$REPO" rev-parse main 2>/dev/null || echo nieznany)"
   } > "$nowy/PUNKT.tmp"
   mv -f "$nowy/PUNKT.tmp" "$nowy/PUNKT"
@@ -239,18 +239,18 @@ przyrost() {
 
 lista() {
   local p f n=0
-  printf '%-28s %-20s %-30s %-28s %-28s %-10s %s\n' PUNKT STAN_Z APLIKACJA SILNIK_PRODUKCJA SILNIK_PRZEDSIONEK WORKER PRZYROST
+  printf '%-28s %-20s %-30s %-28s %-28s %-10s %s\n' PUNKT STAN_Z APLIKACJA ENGINE_PRODUCTION ENGINE_STAGING WORKER PRZYROST
   for p in $(punkty_od_najnowszego); do
     f=$PUNKTY/$p/PUNKT
-    printf '%-28s %-20s %-30s %-28s %-28s %-10s %s\n' "$p" "$(pole "$f" stan_z)" "$(pole "$f" aplikacja_wydanie)" \
-      "$(pole "$f" silnik_produkcja_wydanie)" "$(pole "$f" silnik_przedsionek_wydanie)" "$(pole "$f" worker_commit | cut -c1-8)" \
+    printf '%-28s %-20s %-30s %-28s %-28s %-10s %s\n' "$p" "$(pole "$f" stan_z)" "$(pole "$f" aplikacja_release)" \
+      "$(pole "$f" engine_production_release)" "$(pole "$f" engine_staging_release)" "$(pole "$f" worker_commit | cut -c1-8)" \
       "$(przyrost "$p")"
     n=$((n + 1))
   done
-  echo "punktów: $n; razem na dysku: $(du -sh "$PUNKTY" 2>/dev/null | cut -f1); produkcja teraz: aplikacja $(basename "$(readlink -f "$REL_APL/current")"), silnik $(basename "$(readlink -f "$SRODOWISKA/production/danaco-core-lexai-pro")")"
+  echo "punktów: $n; razem na dysku: $(du -sh "$PUNKTY" 2>/dev/null | cut -f1); produkcja teraz: aplikacja $(basename "$(readlink -f "$REL_APL/current")"), engine $(basename "$(readlink -f "$SRODOWISKA/production/danaco-core-lexai-pro")")"
 }
 
-lista_silnik() {
+lista_engine() {
   local p f n=0
   printf '%-30s %-20s %-8s %-36s %-9s %-20s %s\n' PUNKT STAN_Z RODZAJ WYDANIE COMMIT ROLA PRZYROST
   for p in $(punkty_od_najnowszego); do
@@ -259,7 +259,7 @@ lista_silnik() {
       "$(pole "$f" commit | cut -c1-8)" "$(pole "$f" rola)" "$(przyrost "$p")"
     n=$((n + 1))
   done
-  echo "punktów: $n; razem na dysku: $(du -sh "$PUNKTY" 2>/dev/null | cut -f1); silnik na produkcji: $(basename "$(readlink -f "$SRODOWISKA/production/danaco-core-lexai-pro")")"
+  echo "punktów: $n; razem na dysku: $(du -sh "$PUNKTY" 2>/dev/null | cut -f1); engine na produkcji: $(basename "$(readlink -f "$SRODOWISKA/production/danaco-core-lexai-pro")")"
 }
 
 przytnij() {
@@ -278,8 +278,8 @@ przytnij() {
 }
 
 # Wydanie z punktu z powrotem do katalogu wydań (gdy go tam już nie ma).
-odtworz_wydanie() {  # $1 = rodzaj, $2 = nazwa, $3 = katalog wydań, $4 = 1 gdy wykonać
-  local rodzaj=$1 nazwa=$2 rel=$3 wyk=$4 zr=$PUNKTY/$ID/wydania/$1/$2
+odtworz_release() {  # $1 = rodzaj, $2 = nazwa, $3 = katalog wydań, $4 = 1 gdy wykonać
+  local rodzaj=$1 nazwa=$2 rel=$3 wyk=$4 zr=$PUNKTY/$ID/releases/$1/$2
   if [ -d "$rel/$nazwa" ]; then echo "   $rodzaj: wydanie $nazwa jest w $rel"; return 0; fi
   echo "   $rodzaj: odtworzenie $rel/$nazwa z punktu (rsync)"
   [ "$wyk" = 1 ] || return 0
@@ -304,7 +304,7 @@ przywroc() {
     esac
   done
   local f=$PUNKTY/$ID/PUNKT apl sp ww wc
-  apl=$(pole "$f" aplikacja_wydanie); sp=$(pole "$f" silnik_produkcja_wydanie)
+  apl=$(pole "$f" aplikacja_release); sp=$(pole "$f" engine_production_release)
   wc=$(pole "$f" worker_commit); ww=$(pole "$f" worker_wersja)
   echo "== punkt $ID (stan z $(pole "$f" stan_z)) $([ "$wyk" = 1 ] && echo WYKONANIE || echo 'podgląd; wykonanie: --wykonaj')"
 
@@ -322,57 +322,57 @@ przywroc() {
     return 0
   fi
 
-  if [ "$SKLAD" = silnik ]; then
+  if [ "$SKLAD" = engine ]; then
     local rodzaj wyd
     rodzaj=$(pole "$f" rodzaj); wyd=$(pole "$f" wydanie)
-    [ "$rodzaj" = silnik ] || blad "punkt $ID przechowuje: $rodzaj $wyd — przywrócenie wyłącznie kopią (--do KATALOG --wykonaj)"
-    odtworz_wydanie silnik "$wyd" "$REL_SIL" "$wyk"
+    [ "$rodzaj" = engine ] || blad "punkt $ID przechowuje: $rodzaj $wyd — przywrócenie wyłącznie kopią (--do KATALOG --wykonaj)"
+    odtworz_release engine "$wyd" "$REL_SIL" "$wyk"
     if [ "$(basename "$(readlink -f "$SRODOWISKA/production/danaco-core-lexai-pro")")" = "$wyd" ]; then
-      echo "   silnik: produkcja już na $wyd"
+      echo "   engine: produkcja już na $wyd"
     else
-      echo "   silnik: .poprzednie-produkcja=$wyd i $SKRYPTY/wydanie-danaco-core-lexai-pro.sh --wycofaj (restart przy w_toku 0, kontrola /asystent)"
+      echo "   engine: .poprzednie-production=$wyd i $SKRYPTY/release-danaco-core-lexai-pro.sh --rollback (restart przy w_toku 0, kontrola /asystent)"
       if [ "$wyk" = 1 ]; then
-        echo "$wyd" > "$REL_SIL/.poprzednie-produkcja"
-        "$SKRYPTY/wydanie-danaco-core-lexai-pro.sh" --wycofaj
+        echo "$wyd" > "$REL_SIL/.poprzednie-production"
+        "$SKRYPTY/release-danaco-core-lexai-pro.sh" --rollback
       fi
     fi
     return 0
   fi
 
   if [ -z "$tylko" ] || [ "$tylko" = aplikacja ]; then
-    odtworz_wydanie aplikacja "$apl" "$REL_APL" "$wyk"
-    echo "   aplikacja: $SKRYPTY/wdroz-witryne.sh --przelacz $REL_APL/$apl (kontrola produkcji, samoczynne wycofanie)"
-    [ "$wyk" = 1 ] && "$SKRYPTY/wdroz-witryne.sh" --przelacz "$REL_APL/$apl"
+    odtworz_release aplikacja "$apl" "$REL_APL" "$wyk"
+    echo "   aplikacja: $SKRYPTY/release-website.sh --przelacz $REL_APL/$apl (kontrola produkcji, samoczynne wycofanie)"
+    [ "$wyk" = 1 ] && "$SKRYPTY/release-website.sh" --przelacz "$REL_APL/$apl"
   fi
-  if { [ -z "$tylko" ] || [ "$tylko" = silnik ]; } && [ "$sp" != brak ]; then
-    odtworz_wydanie silnik "$sp" "$REL_SIL" "$wyk"
+  if { [ -z "$tylko" ] || [ "$tylko" = engine ]; } && [ "$sp" != brak ]; then
+    odtworz_release engine "$sp" "$REL_SIL" "$wyk"
     if [ "$(basename "$(readlink -f "$SRODOWISKA/production/danaco-core-lexai-pro")")" = "$sp" ]; then
-      echo "   silnik: produkcja już na $sp"
+      echo "   engine: produkcja już na $sp"
     else
-      echo "   silnik: .poprzednie-produkcja=$sp i $SKRYPTY/wydanie-danaco-core-lexai-pro.sh --wycofaj (restart przy w_toku 0, kontrola /asystent)"
+      echo "   engine: .poprzednie-production=$sp i $SKRYPTY/release-danaco-core-lexai-pro.sh --rollback (restart przy w_toku 0, kontrola /asystent)"
       if [ "$wyk" = 1 ]; then
-        echo "$sp" > "$REL_SIL/.poprzednie-produkcja"
-        "$SKRYPTY/wydanie-danaco-core-lexai-pro.sh" --wycofaj
+        echo "$sp" > "$REL_SIL/.poprzednie-production"
+        "$SKRYPTY/release-danaco-core-lexai-pro.sh" --rollback
       fi
     fi
   fi
   if [ "$z_workerem" = 1 ] || [ "$tylko" = worker ]; then
     if [ "$ww" != nieznana ]; then
-      echo "   worker: $SKRYPTY/wdroz-workera.sh --wycofaj $ww (wersja Cloudflare z commita ${wc:0:8})"
-      [ "$wyk" = 1 ] && "$SKRYPTY/wdroz-workera.sh" --wycofaj "$ww"
+      echo "   worker: $SKRYPTY/release-worker.sh --rollback $ww (wersja Cloudflare z commita ${wc:0:8})"
+      [ "$wyk" = 1 ] && "$SKRYPTY/release-worker.sh" --rollback "$ww"
     elif [ "$wc" != nieznany ]; then
-      echo "   worker: wdrożenie z commita ${wc:0:8} (tymczasowa kopia robocza git, wdroz-workera.sh --wykonaj)"
+      echo "   worker: wdrożenie z commita ${wc:0:8} (tymczasowa kopia robocza git, release-worker.sh --wykonaj)"
       if [ "$wyk" = 1 ]; then
         local t kod=0; t=$(mktemp -d "${TMPDIR:-/tmp}/punkt-worker.XXXXXX")
         git -C "$REPO" worktree add --detach "$t/kod" "$wc" >/dev/null
         # Kod wdrożenia zachowany i zwrócony po sprzątnięciu kopii (OPS-08): nieudane wdrożenie nie jest przywróceniem.
-        REPO=$t/kod "$SKRYPTY/wdroz-workera.sh" --wykonaj || kod=$?
+        REPO=$t/kod "$SKRYPTY/release-worker.sh" --wykonaj || kod=$?
         git -C "$REPO" worktree remove --force "$t/kod" || echo "   uwaga: kopia robocza $t/kod została (git worktree prune)"
         rmdir "$t" 2>/dev/null || true
-        [ "$kod" = 0 ] || blad "Worker NIE został przywrócony do commita ${wc:0:8} (wdroz-workera.sh, kod $kod); aplikacja i silnik — jak wyżej" "$kod"
+        [ "$kod" = 0 ] || blad "Worker NIE został przywrócony do commita ${wc:0:8} (release-worker.sh, kod $kod); aplikacja i engine — jak wyżej" "$kod"
       fi
     else
-      echo "   worker: punkt nie zna wersji Workera — $SKRYPTY/wdroz-workera.sh --lista"
+      echo "   worker: punkt nie zna wersji Workera — $SKRYPTY/release-worker.sh --lista"
     fi
   else
     echo "   worker: bez zmian (dodaj --z-workerem; wersja ${ww}, commit ${wc:0:8})"
@@ -383,9 +383,9 @@ TRYB=${1:-}
 [ $# -gt 0 ] && shift
 case "$SKLAD:$TRYB" in
   pelny:utworz) utworz "$@" ;;
-  silnik:utworz) utworz_silnik "$@" ;;
+  engine:utworz) utworz_engine "$@" ;;
   pelny:lista) lista ;;
-  silnik:lista) lista_silnik ;;
+  engine:lista) lista_engine ;;
   *:przywroc) przywroc "$@" ;;
   *:przytnij) przytnij "$@" ;;
   *) sed -n '2,28p' "$0"; exit 2 ;;

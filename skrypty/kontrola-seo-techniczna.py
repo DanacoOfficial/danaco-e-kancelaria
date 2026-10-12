@@ -208,7 +208,7 @@ def sprawdz_robots(baza):
     wynik["sitemap_wskazana"] = re.findall(r"(?im)^sitemap:\s*(\S+)", tresc)
     wynik["disallow"] = re.findall(r"(?im)^disallow:\s*(\S*)", tresc)
     wynik["blokuje_wszystko"] = bool(re.search(r"(?im)^disallow:\s*/\s*$", tresc))
-    wynik["agenci"] = re.findall(r"(?im)^user-agent:\s*(\S+)", tresc)
+    wynik["agents"] = re.findall(r"(?im)^user-agent:\s*(\S+)", tresc)
     return wynik
 
 

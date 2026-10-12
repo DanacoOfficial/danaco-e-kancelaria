@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Instalacja konfiguracji z infrastruktura/ na danaco-server (jednostki systemd, nakładki .d, witryna Caddy,
-# strażnik stanu /usr/local/sbin/ekancelaria-alarm.py (tryb pełny i szybki), retencja plików /usr/local/sbin/ekancelaria-retencja.py).
+# monitor stanu /usr/local/sbin/ekancelaria-monitor.py (tryb pełny i szybki), retencja plików /usr/local/sbin/ekancelaria-retencja.py).
 # Bez flagi: pokazuje różnice repozytorium -> /etc i niczego nie zmienia.
 # --wykonaj: instalacja, daemon-reload, walidacja i przeładowanie Caddy. Bez kopii *.przed-* obok plików
 # (zasady serwera: historia jest w git; kopia w /etc/caddy/witryny albo /usr/local/sbin zostawała na stałe).
@@ -10,11 +10,11 @@ I=$(cd "$(dirname "$0")/../infrastruktura" && pwd)
 TRYB=${1:-}
 SD=/etc/systemd/system
 
-ALARM=/usr/local/sbin/ekancelaria-alarm.py
+ALARM=/usr/local/sbin/ekancelaria-monitor.py
 RETENCJA=/usr/local/sbin/ekancelaria-retencja.py
 pary=("$I/caddy/e-kancelaria.caddy:/etc/caddy/witryny/e-kancelaria.caddy"
       "$I/logrotate/ekancelaria-dzienniki:/etc/logrotate.d/ekancelaria-dzienniki"
-      "$I/monitoring/alarm_ekancelaria.py:$ALARM"
+      "$I/monitoring/monitor_ekancelaria.py:$ALARM"
       "$I/retencja/retencja_ekancelaria.py:$RETENCJA")
 for f in "$I"/systemd/*.service "$I"/systemd/*.timer; do
   pary+=("$f:$SD/$(basename "$f")")
@@ -49,14 +49,14 @@ if printf '%s\n' "${zmienione[@]}" | grep -q '^/etc/caddy/'; then
 fi
 sudo systemctl enable --now ekancelaria-licznik-googlebota.timer >/dev/null
 sudo systemctl enable --now ekancelaria-retencja.timer >/dev/null
-sudo systemctl enable --now ekancelaria-alarm.timer >/dev/null
+sudo systemctl enable --now ekancelaria-monitor.timer >/dev/null
 # Szybka kontrola co minutę: wynik dla danaco-diagnostic (alarm krytyczny i push); katalog zakłada instalator diagnostyki.
-sudo systemctl enable --now ekancelaria-alarm-szybki.timer >/dev/null
+sudo systemctl enable --now ekancelaria-monitor-szybki.timer >/dev/null
 if printf '%s\n' "${zmienione[@]}" | grep -qx "$ALARM"; then
   echo
-  echo "== strażnik po instalacji: --proba (odczyt, bez poczty i bez znaczników)"
-  sudo /usr/bin/python3 "$ALARM" --proba || echo "UWAGA: strażnik --proba zakończył się błędem; wycofanie: poprzednia wersja z git (git show HEAD~1:infrastruktura/monitoring/alarm_ekancelaria.py)"
-  sudo /usr/bin/python3 "$ALARM" --szybka --proba || echo "UWAGA: strażnik --szybka --proba zakończył się błędem; wycofanie: poprzednia wersja z git (git show HEAD~1:infrastruktura/monitoring/alarm_ekancelaria.py)"
+  echo "== monitor po instalacji: --proba (odczyt, bez poczty i bez znaczników)"
+  sudo /usr/bin/python3 "$ALARM" --proba || echo "UWAGA: monitor --proba zakończył się błędem; wycofanie: poprzednia wersja z git (git show HEAD~1:infrastruktura/monitoring/monitor_ekancelaria.py)"
+  sudo /usr/bin/python3 "$ALARM" --szybka --proba || echo "UWAGA: monitor --szybka --proba zakończył się błędem; wycofanie: poprzednia wersja z git (git show HEAD~1:infrastruktura/monitoring/monitor_ekancelaria.py)"
 fi
 if printf '%s\n' "${zmienione[@]}" | grep -qx "$RETENCJA"; then
   echo

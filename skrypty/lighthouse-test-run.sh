@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Pomiar Lighthouse (mobile, lab) trzech typów stron na wskazanej instancji — przed i po wydaniu.
-# Użycie: lighthouse-proba.sh [BAZA=http://127.0.0.1:4001] [KATALOG_WYNIKOW]
+# Użycie: lighthouse-test-run.sh [BAZA=http://127.0.0.1:4001] [KATALOG_WYNIKOW]
 # Uruchamiać na danaco-nexus (npx i Chrome); BAZA wtedy https://e-kancelaria.app.
 set -u
 BAZA=${1:-http://127.0.0.1:4001}

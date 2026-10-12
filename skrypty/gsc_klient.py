@@ -217,7 +217,7 @@ def mapy_witryny(T):
 
 # ── Lista kontrolna zmian SEO: adresy zmienione w danej pracy i data jej wdrożenia ─────────────────────────────
 LISTA_KONTROLNA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "gsc-lista-kontrolna.tsv")
-WYDANIE_BIEZACE = "/danaco-server/danaco-projects/e-kancelaria-app/releases/e-kancelaria/current"
+RELEASE_BIEZACE = "/danaco-server/danaco-projects/e-kancelaria-app/releases/e-kancelaria/current"
 
 
 def lista_kontrolna(plik=LISTA_KONTROLNA):
@@ -233,16 +233,16 @@ def lista_kontrolna(plik=LISTA_KONTROLNA):
     return [dict(zip(naglowek, w)) for w in dane if len(w) >= len(naglowek)]
 
 
-def daty_wdrozen(lista, stan, wydanie=WYDANIE_BIEZACE):
+def daty_wdrozen(lista, stan, release=RELEASE_BIEZACE):
     """Uzupełnia `stan` (zmiana -> data RRRR-MM-DD) datą wydania, w którym pierwszy raz pojawił się znacznik zmiany.
 
     Data pochodzi z pola `data` pliku WYDANIE bieżącego wydania; zmiana jeszcze niewdrożona nie dostaje daty."""
     for zmiana, znacznik in {(w["zmiana"], w["znacznik"]) for w in lista}:
-        if zmiana in stan or not os.path.exists(os.path.join(wydanie, znacznik)):
+        if zmiana in stan or not os.path.exists(os.path.join(release, znacznik)):
             continue
         data = None
         try:
-            for linia in open(os.path.join(wydanie, "WYDANIE"), encoding="utf-8"):
+            for linia in open(os.path.join(release, "WYDANIE"), encoding="utf-8"):
                 if linia.startswith("data="):
                     data = linia[5:15]
         except OSError:

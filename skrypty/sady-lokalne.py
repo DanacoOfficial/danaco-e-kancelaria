@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Migawka sądów i wydziałów dla stron miasto × temat z repozytorium instytucji (otwarte dane Ministerstwa Sprawiedliwości).
 
-Dla każdego miasta z aplikacja/src/data/cities.ts pyta most repozytorium instytucji (`/wlasciwosc`, `/jednostka`) i zapisuje
+Dla każdego miasta z aplikacja/src/data/cities.ts pyta proxy repozytorium instytucji (`/wlasciwosc`, `/jednostka`) i zapisuje
 aplikacja/src/data/tresci-miejskie/sady-lokalne.json: sądy rejonowe (z dzielnicami i liczbą kancelarii komorniczych),
-okręgowe i apelacyjny z pełnym wykazem wydziałów. Strona buduje się z tej migawki, bez zapytań do mostu w czasie budowy.
+okręgowe i apelacyjny z pełnym wykazem wydziałów. Strona buduje się z tej migawki, bez zapytań do proxy w czasie budowy.
 
-Użycie: sady-lokalne.py [--most http://127.0.0.1:3400] [--wyjscie PLIK] [--porownaj]
+Użycie: sady-lokalne.py [--proxy http://127.0.0.1:3400] [--wyjscie PLIK] [--porownaj]
   --porownaj  wypisuje rozbieżności nazw, adresów i telefonów z sądami wpisanymi w cities.ts (bez zapisu migawki).
 """
 import argparse
@@ -23,8 +23,8 @@ WYJSCIE = APLIKACJA / "src/data/tresci-miejskie/sady-lokalne.json"
 DZIELNICE_PELNE = {"Stare": "Stare Miasto", "Nowe": "Nowe Miasto", "Górna": "Górna"}
 
 
-def pobierz(most, czynnosc, **p):
-    url = f"{most}/{czynnosc}?{urllib.parse.urlencode(p)}"
+def pobierz(proxy, czynnosc, **p):
+    url = f"{proxy}/{czynnosc}?{urllib.parse.urlencode(p)}"
     with urllib.request.urlopen(url, timeout=60) as r:
         k = json.load(r)
     if not k.get("ok"):
@@ -51,8 +51,8 @@ def dzielnice(lista):
     return wynik
 
 
-def karta(most, s, szczebel):
-    j = pobierz(most, "jednostka", id=s["id"])
+def karta(proxy, s, szczebel):
+    j = pobierz(proxy, "jednostka", id=s["id"])
     k = {
         "id": int(s["id"]),
         "nazwa": s["nazwa"],
@@ -70,20 +70,20 @@ def karta(most, s, szczebel):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--most", default="http://127.0.0.1:3400")
+    ap.add_argument("--proxy", default="http://127.0.0.1:3400")
     ap.add_argument("--wyjscie", default=str(WYJSCIE))
     ap.add_argument("--porownaj", action="store_true")
     a = ap.parse_args()
     wynik, pobrano = {}, set()
     for slug, nazwa in miasta():
-        d = pobierz(a.most, "wlasciwosc", miejsce=nazwa)
+        d = pobierz(a.proxy, "wlasciwosc", miejsce=nazwa)
         if not d.get("znaleziono"):
             print(f"brak właściwości: {nazwa}", file=sys.stderr)
             continue
         m = {"rejonowe": [], "okregowe": [], "apelacyjny": None}
         for szczebel, klucz in (("rejonowy", "rejonowe"), ("okregowy", "okregowe"), ("apelacyjny", "apelacyjny")):
             for s in d["sady"].get(szczebel, []):
-                k, p = karta(a.most, s, szczebel)
+                k, p = karta(a.proxy, s, szczebel)
                 pobrano.add((p or "")[:10])
                 if klucz == "apelacyjny":
                     m["apelacyjny"] = k

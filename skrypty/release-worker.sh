@@ -2,11 +2,11 @@
 # shellcheck disable=SC2016,SC2029  # polecenia ssh i $CF rozwija celowo dopiero danaco-nexus
 # Wdrożenie Workera lexai-worker (api.e-kancelaria.app) wyłącznie z zatwierdzonego commita (KOD-WYDANIA-13).
 #
-#   wdroz-workera.sh              podgląd kroków
-#   wdroz-workera.sh --proba      bramki (tsc, vitest) i wrangler deploy --dry-run; Cloudflare bez zmian
-#   wdroz-workera.sh --wykonaj    bramki, potem wrangler deploy z SHA w --tag i --message
-#   wdroz-workera.sh --wycofaj [WERSJA]   wrangler rollback (bez WERSJI: poprzednia)
-#   wdroz-workera.sh --lista      wrangler deployments list
+#   release-worker.sh              podgląd kroków
+#   release-worker.sh --proba      bramki (tsc, vitest) i wrangler deploy --dry-run; Cloudflare bez zmian
+#   release-worker.sh --wykonaj    bramki, potem wrangler deploy z SHA w --tag i --message
+#   release-worker.sh --rollback [WERSJA]   wrangler rollback (bez WERSJI: poprzednia)
+#   release-worker.sh --lista      wrangler deployments list
 #
 # Kod idzie z `git archive HEAD` repozytorium REPO (czyste drzewo); wrangler działa na danaco-nexus
 # z danymi Cloudflare z /etc/danaco/secrets/api/cloudflare.env (wartości nie są wypisywane).
@@ -20,17 +20,17 @@ CF='set -a; . /etc/danaco/secrets/api/cloudflare.env; set +a; export CLOUDFLARE_
 
 blad() { printf 'BŁĄD: %s\n' "$1" >&2; exit "${2:-2}"; }
 
-# Punkt przywracania wydania z wersją Workera (punkty-przywracania.sh); jego błąd nie cofa wdrożenia.
-punkt_przywracania() {
-  "$(dirname "$(readlink -f "$0")")/punkty-przywracania.sh" utworz --zrodlo wdroz-workera "$@" \
-    || echo "   uwaga: punkt przywracania nie powstał (Worker bez zmian); ręcznie: punkty-przywracania.sh utworz"
+# rollback point wydania z wersją Workera (rollback-points.sh); jego błąd nie cofa wdrożenia.
+rollback_point() {
+  "$(dirname "$(readlink -f "$0")")/rollback-points.sh" utworz --zrodlo release-worker "$@" \
+    || echo "   uwaga: rollback point nie powstał (Worker bez zmian); ręcznie: rollback-points.sh utworz"
 }
 
 case "$TRYB" in
   --lista) ssh "$NEXUS" "$CF; cd /tmp && WRANGLER_SEND_METRICS=false wrangler deployments list --name lexai-worker" </dev/null; exit ;;
-  --wycofaj)
-    ssh "$NEXUS" "$CF; cd /tmp && WRANGLER_SEND_METRICS=false wrangler rollback ${2:-} --name lexai-worker --message 'wycofanie wdroz-workera.sh' -y" </dev/null
-    [ -z "${2:-}" ] || punkt_przywracania --opis "wycofanie Workera do $2" --worker-commit nieznany --worker-wersja "$2"
+  --rollback)
+    ssh "$NEXUS" "$CF; cd /tmp && WRANGLER_SEND_METRICS=false wrangler rollback ${2:-} --name lexai-worker --message 'wycofanie release-worker.sh' -y" </dev/null
+    [ -z "${2:-}" ] || rollback_point --opis "wycofanie Workera do $2" --worker-commit nieznany --worker-wersja "$2"
     exit 0 ;;
   ""|--proba|--wykonaj) ;;
   *) sed -n '2,12p' "$0"; exit 2 ;;
@@ -86,6 +86,6 @@ ssh "$NEXUS" "$CF; cd $ZD/worker && WRANGLER_SEND_METRICS=false npx wrangler dep
 WERSJA=$(grep -oE 'Version ID: *[0-9a-f-]{36}' "$WYJSCIE" | grep -oE '[0-9a-f-]{36}' | tail -1) || WERSJA=""
 rm -f "$WYJSCIE"
 echo "== Kontrola Workera po wdrożeniu"
-kontrola_workera || blad "Worker po wdrożeniu nie przechodzi kontroli (/health z db:true, /); wycofanie: $0 --wycofaj" 5
-punkt_przywracania --opis "Worker $OPIS" --worker-commit "$SHA" ${WERSJA:+--worker-wersja "$WERSJA"}
-echo "Wycofanie: $0 --wycofaj"
+kontrola_workera || blad "Worker po wdrożeniu nie przechodzi kontroli (/health z db:true, /); wycofanie: $0 --rollback" 5
+rollback_point --opis "Worker $OPIS" --worker-commit "$SHA" ${WERSJA:+--worker-wersja "$WERSJA"}
+echo "Wycofanie: $0 --rollback"

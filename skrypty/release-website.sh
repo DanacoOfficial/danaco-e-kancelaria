@@ -2,14 +2,14 @@
 # shellcheck disable=SC2029  # ścieżki katalogów na nexusie rozwija celowo strona lokalna
 # Wydanie witryny e-kancelaria.app na danaco-server — wyłącznie z zatwierdzonego commita.
 #
-#   wdroz-witryne.sh                          podgląd kroków, niczego nie zmienia
-#   wdroz-witryne.sh --bramki                 tylko bramki dla HEAD (eslint, tsc, vitest, Worker, most, alarm, monitoring zewnętrzny, generator PDF, retencja)
-#   wdroz-witryne.sh --proba NAZWA            bramki + budowa + wydanie releases/<data>-NAZWA + instancja próbna :4001
-#   wdroz-witryne.sh --wykonaj NAZWA          jak --proba, potem atomowe przełączenie current, restart i kontrola;
+#   release-website.sh                          podgląd kroków, niczego nie zmienia
+#   release-website.sh --bramki                 tylko bramki dla HEAD (eslint, tsc, vitest, Worker, proxy, alarm, monitoring zewnętrzny, generator PDF, retencja)
+#   release-website.sh --proba NAZWA            bramki + budowa + wydanie releases/<data>-NAZWA + instancja próbna :4001
+#   release-website.sh --wykonaj NAZWA          jak --proba, potem atomowe przełączenie current, restart i kontrola;
 #                                             nieudana kontrola produkcji = samoczynne wycofanie
-#   wdroz-witryne.sh --przelacz KATALOG       przełączenie current na gotowe wydanie (także ręczne wycofanie)
-#   wdroz-witryne.sh --wycofaj                powrót do wydania zapisanego w releases/.poprzednie
-#   wdroz-witryne.sh --lista                  wydania: commit, bramki, data
+#   release-website.sh --przelacz KATALOG       przełączenie current na gotowe wydanie (także ręczne wycofanie)
+#   release-website.sh --rollback                powrót do wydania zapisanego w releases/.poprzednie
+#   release-website.sh --lista                  wydania: commit, bramki, data
 #
 # Źródło: HEAD repozytorium REPO (domyślnie repositories/aplikacja; można wskazać kopię roboczą git worktree).
 # Drzewo musi być czyste; do budowy idzie `git archive HEAD`, nigdy pliki z dysku.
@@ -21,7 +21,7 @@ set -euo pipefail
 KORZEN=/danaco-server/danaco-projects/e-kancelaria-app
 REPO=${REPO:-$KORZEN/repositories/aplikacja}
 REL=$KORZEN/releases/e-kancelaria
-BUD=$KORZEN/build/wydania
+BUD=$KORZEN/build/releases
 ZAL=$KORZEN/build/zaleznosci
 ENVF=/etc/danaco/secrets/e-kancelaria-app/ekancelaria.env
 NODE=/danaco-server/danaco-services/runtimes/node/app/bin/node
@@ -84,10 +84,10 @@ kontrola() {  # $1 = adres bazowy; zwraca 1 przy pierwszym kodzie innym niż 200
 
 pole() { sed -n "s/^$2=//p" "$1/WYDANIE" 2>/dev/null | head -1; }
 
-# Punkt przywracania wydania (punkty-przywracania.sh: kopia bazowa i przyrosty); jego błąd nie cofa wydania.
-punkt_przywracania() {
-  "$(dirname "$(readlink -f "$0")")/punkty-przywracania.sh" utworz --zrodlo wdroz-witryne --opis "$1" \
-    || echo "   uwaga: punkt przywracania nie powstał (produkcja bez zmian); ręcznie: punkty-przywracania.sh utworz"
+# rollback point wydania (rollback-points.sh: kopia bazowa i przyrosty); jego błąd nie cofa wydania.
+rollback_point() {
+  "$(dirname "$(readlink -f "$0")")/rollback-points.sh" utworz --zrodlo release-website --opis "$1" \
+    || echo "   uwaga: rollback point nie powstał (produkcja bez zmian); ręcznie: rollback-points.sh utworz"
 }
 
 # Wydanie dopuszczone do produkcji: dodatni wynik bramek i instancji próbnej tego wydania albo zapis, że już
@@ -116,7 +116,7 @@ przelacz() {  # $1 = katalog wydania; przełączenie atomowe (rename dowiązania
   # Czyszczenie pamięci Cloudflare przed kontrolą; bez niego strony z pamięci wskazywałyby skrypty starego wydania.
   if sudo systemctl restart "$USLUGA" && wyczysc_cloudflare && kontrola "$PRODUKCJA"; then
     echo "produkcja=$(date -u +%FT%TZ)" >> "$cel/WYDANIE" 2>/dev/null || true
-    echo "   kontrola produkcji: zaliczona; wycofanie: $0 --wycofaj"
+    echo "   kontrola produkcji: zaliczona; wycofanie: $0 --rollback"
     return 0
   fi
   echo "   restart, czyszczenie pamięci Cloudflare albo kontrola produkcji NIEUDANE — wracam do $pop"
@@ -132,10 +132,10 @@ przelacz() {  # $1 = katalog wydania; przełączenie atomowe (rename dowiązania
 case "$TRYB" in
   --przelacz)
     [ -n "${2:-}" ] || { echo "podaj katalog wydania:"; ls -1d "$REL"/20*; exit 2; }
-    przelacz "$2"; punkt_przywracania "przełączenie na $(basename "$2")"; exit 0 ;;
-  --wycofaj)
+    przelacz "$2"; rollback_point "przełączenie na $(basename "$2")"; exit 0 ;;
+  --rollback)
     [ -s "$REL/.poprzednie" ] || blad "brak $REL/.poprzednie — użyj --przelacz KATALOG"
-    przelacz "$REL/$(cat "$REL/.poprzednie")"; punkt_przywracania "wycofanie aplikacji"; exit 0 ;;
+    przelacz "$REL/$(cat "$REL/.poprzednie")"; rollback_point "wycofanie aplikacji"; exit 0 ;;
   --lista)
     for w in "$REL"/20*; do
       printf '%-32s %-9s %-14s %s\n' "$(basename "$w")" "$(pole "$w" commit | cut -c1-8)" \
@@ -167,7 +167,7 @@ if [ -z "$TRYB" ]; then
   cat <<EOF
    [podgląd] git archive $KROTKI aplikacja worker infrastruktura -> $ZB
    [podgląd] daty-zmian.mjs na historii commita; npm ci na $NEXUS (pamięć: $ZAL/<część>-<skrót locka>)
-   [podgląd] bramki tu, node $($NODE -v): eslint (maks. $ESLINT_MAKS_OSTRZEZEN ostrz.), tsc, vitest; Worker: tsc, vitest; most, mosty przepisów i instytucji, alarm, monitoring zewnętrzny, generator PDF i retencja: unittest
+   [podgląd] bramki tu, node $($NODE -v): eslint (maks. $ESLINT_MAKS_OSTRZEZEN ostrz.), tsc, vitest; Worker: tsc, vitest; proxy, lex-proxy i instytucji, alarm, monitoring zewnętrzny, generator PDF i retencja: unittest
    [podgląd] next build (NEXT_PUBLIC_* z $ENVF) -> $W (standalone + .next/static + public, grupa $GRUPA)
    [podgląd] instancja próbna 127.0.0.1:$PORT_PROBY + kontrola (trasa pisma PDF, generator PDF /stan)
    [podgląd] --wykonaj: mv -T current, systemctl restart $USLUGA, czyszczenie pamięci Cloudflare (host e-kancelaria.app), kontrola $PRODUKCJA, samoczynne wycofanie
@@ -175,8 +175,8 @@ EOF
   exit 0
 fi
 
-exec 9>"$KORZEN/build/.wydanie.lock"
-flock -n 9 || blad "trwa inne wydanie (build/.wydanie.lock)"
+exec 9>"$KORZEN/build/.release.lock"
+flock -n 9 || blad "trwa inne wydanie (build/.release.lock)"
 mkdir -p "$BUD" "$ZAL"
 exec > >(tee -a "$DZIENNIK") 2>&1
 echo "   dziennik: $DZIENNIK"
@@ -232,13 +232,13 @@ bramka tsc "$ZB/aplikacja" "$NODE" node_modules/typescript/bin/tsc --noEmit --in
 bramka vitest "$ZB/aplikacja" "$NODE" node_modules/vitest/vitest.mjs run
 bramka tsc-worker "$ZB/worker" "$NODE" node_modules/typescript/bin/tsc --noEmit
 bramka vitest-worker "$ZB/worker" "$NODE" node_modules/vitest/vitest.mjs run
-bramka most "$ZB" "$PY" -W ignore::ResourceWarning -m unittest discover -s infrastruktura/most -p 'test_*.py'
+bramka proxy "$ZB" "$PY" -W ignore::ResourceWarning -m unittest discover -s infrastruktura/engine-proxy -p 'test_*.py'
 bramka alarm "$ZB" "$PY" -m unittest discover -s infrastruktura/monitoring -p 'test_*.py'
 bramka monitoring-zewnetrzny "$ZB" "$PY" -W ignore::ResourceWarning -m unittest discover -s infrastruktura/monitoring-zewnetrzny -p 'test_*.py'
 bramka generator-pdf "$ZB" "$PY" -W ignore::ResourceWarning -m unittest discover -s infrastruktura/generator-pdf -p 'test_*.py'
 bramka retencja "$ZB" "$PY" -m unittest discover -s infrastruktura/retencja -p 'test_*.py'
-bramka most-przepisy "$ZB" "$PY" -W ignore::ResourceWarning -m unittest discover -s infrastruktura/most-przepisy -p 'test_*.py'
-bramka most-instytucje "$ZB" "$PY" -W ignore::ResourceWarning -m unittest discover -s infrastruktura/most-instytucje -p 'test_*.py'
+bramka lex-proxy "$ZB" "$PY" -W ignore::ResourceWarning -m unittest discover -s infrastruktura/lex-proxy -p 'test_*.py'
+bramka lex-instytucje-proxy "$ZB" "$PY" -W ignore::ResourceWarning -m unittest discover -s infrastruktura/lex-instytucje-proxy -p 'test_*.py'
 BRAMKI=zaliczone
 for w in "${WYNIKI[@]}"; do [[ "$w" == *:ok ]] || BRAMKI=niezaliczone; done
 echo "   wynik: ${WYNIKI[*]} => $BRAMKI"
@@ -328,5 +328,5 @@ krok "7. Przełączenie produkcji"
 cp "$ZB/proba.log" "$ZB.proba.log"
 przelacz "$W"
 sudo rm -rf "$ZB"
-punkt_przywracania "wydanie $(basename "$W") @ $KROTKI"
-echo "Wycofanie: $0 --wycofaj"
+rollback_point "wydanie $(basename "$W") @ $KROTKI"
+echo "Wycofanie: $0 --rollback"

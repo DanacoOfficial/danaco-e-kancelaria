@@ -1,5 +1,5 @@
 # POLITYKA COOKIES PLATFORMY e-kancelaria.app
-Obowiązuje od: 13.10.2026 r.
+Obowiązuje od: 12.10.2026 r.
 
 ## § 1. Postanowienia ogólne
 

@@ -383,12 +383,12 @@ describe("Płatności: próby, realizacja i zwroty", () => {
     const id = dodajSprawe(db, { status: "pending", plan: "basic" });
     atrapaFetch();
     const meta = { caseId: id, planId: "basic" };
-    await webhook(zdarzenie("checkout.session.completed", { id: "cs_stara", payment_status: "unpaid", amount_total: 14_900, currency: "pln", metadata: meta }), db);
+    await webhook(zdarzenie("checkout.session.completed", { id: "cs_stara", payment_status: "unpaid", amount_total: 18_327, currency: "pln", metadata: meta }), db);
     await webhook(zdarzenie("checkout.session.async_payment_failed", { id: "cs_stara", metadata: meta }), db);
-    await webhook(zdarzenie("checkout.session.completed", { id: "cs_nowa", payment_status: "paid", payment_intent: "pi_n", amount_total: 14_900, currency: "pln", metadata: meta }), db);
+    await webhook(zdarzenie("checkout.session.completed", { id: "cs_nowa", payment_status: "paid", payment_intent: "pi_n", amount_total: 18_327, currency: "pln", metadata: meta }), db);
     expect(wiersz(db, "SELECT stripe_session_id, platnosc FROM cases WHERE id = ?", id)).toEqual({ stripe_session_id: "cs_nowa", platnosc: "oplacona" });
     // Spóźnione completed starej sesji nie przypina jej z powrotem.
-    await webhook(zdarzenie("checkout.session.completed", { id: "cs_stara", payment_status: "unpaid", amount_total: 14_900, currency: "pln", metadata: meta }), db);
+    await webhook(zdarzenie("checkout.session.completed", { id: "cs_stara", payment_status: "unpaid", amount_total: 18_327, currency: "pln", metadata: meta }), db);
     expect(wiersz<{ stripe_session_id: string }>(db, "SELECT stripe_session_id FROM cases WHERE id = ?", id).stripe_session_id).toBe("cs_nowa");
   });
 
@@ -444,9 +444,9 @@ describe("Płatności: próby, realizacja i zwroty", () => {
     const id = dodajSprawe(db, { status: "pending", plan: "basic" });
     atrapaFetch();
     const meta = { caseId: id, planId: "basic" };
-    await webhook(zdarzenie("checkout.session.completed", { id: "cs_a", payment_status: "paid", payment_intent: "pi_main", amount_total: 14_900, currency: "pln", metadata: meta }), db);
-    await webhook(zdarzenie("checkout.session.completed", { id: "cs_b", payment_status: "paid", payment_intent: "pi_dup", amount_total: 14_900, currency: "pln", metadata: meta }), db);
-    await webhook(zdarzenie("charge.refunded", { id: "ch_d", payment_intent: "pi_dup", amount: 14_900, amount_refunded: 14_900, refunded: true, metadata: meta }), db);
+    await webhook(zdarzenie("checkout.session.completed", { id: "cs_a", payment_status: "paid", payment_intent: "pi_main", amount_total: 18_327, currency: "pln", metadata: meta }), db);
+    await webhook(zdarzenie("checkout.session.completed", { id: "cs_b", payment_status: "paid", payment_intent: "pi_dup", amount_total: 18_327, currency: "pln", metadata: meta }), db);
+    await webhook(zdarzenie("charge.refunded", { id: "ch_d", payment_intent: "pi_dup", amount: 18_327, amount_refunded: 18_327, refunded: true, metadata: meta }), db);
     expect(wiersz(db, "SELECT stripe_payment_intent, platnosc FROM cases WHERE id = ?", id)).toEqual({ stripe_payment_intent: "pi_main", platnosc: "oplacona" });
     expect(wiersz<{ stan: string }>(db, "SELECT stan FROM platnosci_nadmiarowe WHERE payment_intent = 'pi_dup'").stan).toBe("zwrocona");
   });

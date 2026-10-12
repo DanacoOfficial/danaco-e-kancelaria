@@ -58,7 +58,7 @@ describe("Lejek: zdarzenia serwerowe (WORKER-DANE-11)", () => {
     atrapaFetch();
     const cialo = JSON.stringify({
       id: "evt_1", type: "checkout.session.completed",
-      data: { object: { id: "cs_live_9", payment_status: "paid", amount_total: 39900, currency: "pln", customer_email: "klient@example.com", metadata: { caseId: id, planId: "pro" } } },
+      data: { object: { id: "cs_live_9", payment_status: "paid", amount_total: 49077, currency: "pln", customer_email: "klient@example.com", metadata: { caseId: id, planId: "pro" } } },
     });
     for (let i = 0; i < 2; i++) {
       const znacznik = String(Math.floor(Date.now() / 1000));

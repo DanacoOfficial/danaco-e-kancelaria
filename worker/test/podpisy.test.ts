@@ -41,7 +41,7 @@ describe("POST /webhook (zdarzenie Stripe przekazane przez Next z podpisem HMAC)
   const zdarzenie = (sesja: string, sprawa: string) => JSON.stringify({
     type: "checkout.session.completed",
     data: { object: {
-      id: sesja, payment_status: "paid", amount_total: 39_900, currency: "pln",
+      id: sesja, payment_status: "paid", amount_total: 49_077, currency: "pln",
       customer_email: "Klient@Example.com", metadata: { caseId: sprawa, planId: "pro" },
     } },
   });
@@ -129,7 +129,7 @@ describe("POST /webhook (zdarzenie Stripe przekazane przez Next z podpisem HMAC)
     const wywolania = atrapaFetch();
     const cialo = JSON.stringify({
       type: "checkout.session.completed",
-      data: { object: { id: "cs_tani", payment_status: "paid", amount_total: 9900, customer_email: "k@example.com", metadata: { caseId: sprawa, planId: "lex-boost" } } },
+      data: { object: { id: "cs_tani", payment_status: "paid", amount_total: 12177, customer_email: "k@example.com", metadata: { caseId: sprawa, planId: "lex-boost" } } },
     });
     const odp = await webhook(cialo, podpisane(cialo), srodowisko(db));
     expect(await odp.json()).toMatchObject({ pominiete: true, powod: "plan_niezgodny" });
@@ -146,7 +146,7 @@ describe("POST /webhook (zdarzenie Stripe przekazane przez Next z podpisem HMAC)
     const cialo = JSON.stringify({
       type: "checkout.session.completed",
       data: { object: {
-        id: "cs_dok", payment_status: "paid", amount_total: 9900, currency: "pln",
+        id: "cs_dok", payment_status: "paid", amount_total: 12177, currency: "pln",
         customer_email: "k@example.com", metadata: { caseId: sprawa, planId: "lex-boost" },
       } },
     });

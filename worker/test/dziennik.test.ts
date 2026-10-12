@@ -164,7 +164,7 @@ describe("Zdarzenia biznesowe w przepływie sprawy", () => {
     atrapaFetch();
     const cialo = JSON.stringify({
       type: "checkout.session.completed",
-      data: { object: { id: "cs_test_dz", payment_status: "paid", amount_total: 39900, currency: "pln", customer_email: "Klient@Example.com",
+      data: { object: { id: "cs_test_dz", payment_status: "paid", amount_total: 49077, currency: "pln", customer_email: "Klient@Example.com",
         metadata: { caseId: id, planId: "pro" } } },
     });
     const znacznik = String(Math.floor(Date.now() / 1000));
@@ -180,7 +180,7 @@ describe("Zdarzenia biznesowe w przepływie sprawy", () => {
     expect(zdarzenia).toContain("zlecenie.wyslane");
     const oplacona = wpisy(db, "zdarzenie = 'platnosc.oplacona'")[0];
     expect(oplacona.sprawa).toBe(id.slice(0, 8));
-    expect(JSON.parse(oplacona.szczegoly!)).toMatchObject({ plan: "pro", kwota_gr: 39900 });
+    expect(JSON.parse(oplacona.szczegoly!)).toMatchObject({ plan: "pro", kwota_gr: 49077 });
     expect(caloscDziennika(db)).not.toMatch(/klient@example\.com|cs_test_dz|token-dostepu/i);
   });
 

@@ -1,61 +1,61 @@
 # FAQ — Rodzaje spraw
 
-### Jakie sprawy możecie przeanalizować?
+### Jakie sprawy podlegają analizie?
 
-Analizujemy sprawy z zakresu prawa cywilnego, karnego, administracyjnego, gospodarczego i pracowniczego. To obejmuje większość problemów prawnych z jakimi spotykają się osoby fizyczne — od wezwań do zapłaty po umowy, od spraw pracowniczych po problemy z nieruchomościami.
+Analizie podlegają sprawy z zakresu prawa cywilnego, karnego, administracyjnego, gospodarczego i pracy. Obejmuje to większość zagadnień prawnych, z którymi spotykają się osoby fizyczne: od wezwań do zapłaty, przez umowy, po sprawy pracownicze i dotyczące nieruchomości.
 
-### Mam nakaz zapłaty — możecie pomóc?
+### Czy możliwa jest pomoc w sprawie nakazu zapłaty?
 
-Tak. Nakaz zapłaty (to pismo z sądu, w którym sąd nakazuje Ci zapłacić określoną kwotę) to jeden z najczęstszych problemów z jakimi trafiają do nas klienci. Przeanalizujemy czy nakaz jest zasadny, sprawdzimy czy nie przedawnił się dług, zbadamy czy wierzyciel ma prawo żądać tej kwoty i przygotujemy sprzeciw do złożenia w sądzie. Pamiętaj: termin na sprzeciw (w postępowaniu upominawczym — dwa tygodnie od doręczenia nakazu, art. 480² § 2 pkt 1 KPC) albo na zarzuty (w postępowaniu nakazowym) wskazuje sam nakaz zapłaty — nie przegap go.
+Tak. Nakaz zapłaty to orzeczenie sądu zobowiązujące pozwanego do zapłaty określonej kwoty. Analiza obejmuje ocenę zasadności nakazu, zbadanie, czy roszczenie nie uległo przedawnieniu, oraz czy wierzycielowi przysługuje żądana kwota, a także przygotowanie sprzeciwu do złożenia w sądzie. Termin na sprzeciw (w postępowaniu upominawczym — dwa tygodnie od doręczenia nakazu, art. 480² § 2 pkt 1 KPC) albo na zarzuty (w postępowaniu nakazowym) wskazuje sam nakaz zapłaty; jego uchybienie skutkuje utratą możliwości zaskarżenia nakazu.
 
-### Mam pozew — co robić?
+### Co należy uczynić po doręczeniu pozwu?
 
-Złóż zlecenie jak najszybciej. Przeanalizujemy pozew, ocenimy Twoją pozycję i przygotujemy odpowiedź na pozew. Termin na odpowiedź na pozew jest wskazany w piśmie z sądu i nie może być krótszy niż dwa tygodnie (art. 205¹ § 1 KPC). Im szybciej złożysz zlecenie, tym więcej czasu zostanie na działanie.
+Zlecenie należy złożyć możliwie najszybciej. Analiza obejmuje ocenę pozwu i pozycji pozwanego oraz przygotowanie odpowiedzi na pozew. Termin na odpowiedź na pozew wskazuje pismo sądu i nie może być krótszy niż dwa tygodnie (art. 205¹ § 1 KPC). Wcześniejsze złożenie zlecenia pozostawia więcej czasu na działanie.
 
-### Chcę złożyć apelację od wyroku — możecie pomóc?
+### Czy możliwa jest pomoc przy apelacji od wyroku?
 
-Tak. Przeanalizujemy wyrok, sprawdzimy czy są podstawy do zaskarżenia (czyli powody, dla których sąd wyższej instancji mógłby zmienić wyrok) i przygotujemy apelację. Na apelację od wyroku masz dwa tygodnie od doręczenia wyroku z uzasadnieniem (art. 369 § 1 KPC). Jeśli wniosek o uzasadnienie nie został jeszcze złożony — masz na to tydzień od ogłoszenia wyroku (art. 328 § 1 KPC).
+Tak. Analiza obejmuje ocenę wyroku, ustalenie podstaw zaskarżenia (czyli powodów, dla których sąd wyższej instancji mógłby zmienić wyrok) oraz przygotowanie apelacji. Apelację wnosi się w terminie dwóch tygodni od doręczenia wyroku z uzasadnieniem (art. 369 § 1 KPC). Jeżeli wniosek o sporządzenie uzasadnienia nie został jeszcze złożony, należy to uczynić w terminie tygodnia od ogłoszenia wyroku (art. 328 § 1 KPC).
 
-### Mam problem z umową — możecie sprawdzić?
+### Czy możliwa jest weryfikacja umowy?
 
-Tak. Przeanalizujemy umowę i wskażemy: co oznaczają poszczególne zapisy, jakie ryzyko niosą, czy są zapisy niekorzystne lub niedozwolone (tzw. klauzule abuzywne — czyli takie, które prawo zabrania stosować wobec konsumentów), i co możesz negocjować zanim podpiszesz. Dotyczy umów o pracę, najmu, pożyczkowych, z firmami telekomunikacyjnymi, deweloperskich i innych.
+Tak. Analiza obejmuje wyjaśnienie znaczenia poszczególnych postanowień, wskazanie związanego z nimi ryzyka, wykaz postanowień niekorzystnych lub niedozwolonych (tzw. klauzul abuzywnych, czyli takich, których stosowania wobec konsumentów zakazuje prawo) oraz wskazanie postanowień, które można negocjować przed podpisaniem. Dotyczy to umów o pracę, najmu, pożyczki, umów z operatorami telekomunikacyjnymi, deweloperskich i innych.
 
-### Pracodawca mnie zwolnił — mam jakieś opcje?
+### Jakie uprawnienia przysługują pracownikowi po rozwiązaniu stosunku pracy przez pracodawcę?
 
-Prawdopodobnie tak. Przeanalizujemy okoliczności zwolnienia: czy zachowano wymaganą formę, czy podano przyczynę (i czy jest prawdziwa), czy nie naruszono okresu wypowiedzenia, czy nie zachodzą okoliczności ochronne (np. ciąża, okres przedemerytalny). Jeśli zwolnienie było bezprawne — przygotujemy odwołanie do sądu pracy. Na odwołanie masz 21 dni od doręczenia pisma wypowiadającego umowę (art. 264 § 1 KP).
+Analiza obejmuje okoliczności rozwiązania stosunku pracy: zachowanie wymaganej formy, wskazanie przyczyny (i jej prawdziwość), zachowanie okresu wypowiedzenia oraz występowanie okoliczności ochronnych (np. ciąża, okres przedemerytalny). Jeżeli rozwiązanie stosunku pracy było bezprawne, przygotowywane jest odwołanie do sądu pracy. Odwołanie wnosi się w terminie 21 dni od doręczenia pisma wypowiadającego umowę (art. 264 § 1 KP).
 
-### Pracodawca nie płaci mi pensji — co mogę zrobić?
+### Co może uczynić pracownik, któremu pracodawca nie wypłaca wynagrodzenia?
 
-Złóż zlecenie. Przeanalizujemy sytuację i przygotujemy wezwanie do zapłaty zaległego wynagrodzenia. Wskażemy też czy warto zgłosić sprawę do Państwowej Inspekcji Pracy i jak złożyć pozew o zapłatę do sądu pracy. W sprawach pracowniczych do kwoty 50 000 zł nie płacisz opłaty sądowej.
+Analiza obejmuje ocenę sytuacji i przygotowanie wezwania do zapłaty zaległego wynagrodzenia, a także wskazanie, czy zasadne jest zawiadomienie Państwowej Inspekcji Pracy oraz jak wnieść pozew o zapłatę do sądu pracy. W sprawach pracowniczych do kwoty 50 000 zł pracownik nie ponosi opłaty sądowej.
 
-### Mam problem z wynajmowanym mieszkaniem — możecie pomóc?
+### Czy możliwa jest pomoc w sprawie dotyczącej najmu mieszkania?
 
-Tak. Sprawy najmu to częsty temat. Analizujemy problemy z kaucją (gdy wynajmujący nie chce jej zwrócić), z wypowiedzeniem umowy (gdy jest bezprawne lub z naruszeniem terminu), z podwyżką czynszu, z naprawami i odpowiedzialnością za szkody, z eksmisją i z lokatorami którzy nie płacą.
+Tak. Analizowane są w szczególności: zwrot kaucji (gdy wynajmujący odmawia jej zwrotu), wypowiedzenie umowy (gdy jest bezprawne lub dokonane z naruszeniem terminu), podwyżka czynszu, naprawy i odpowiedzialność za szkody, eksmisja oraz sytuacja lokatorów zalegających z płatnościami.
 
-### Mam mandat lub wezwanie na policję — możecie pomóc?
+### Czy możliwa jest pomoc w sprawie mandatu lub wezwania na policję?
 
-Tak, w zakresie spraw o wykroczenia. Przeanalizujemy czy mandat jest zasadny i jakie masz opcje — odmowa przyjęcia mandatu, wniosek o uchylenie, odwołanie do sądu. Przy wezwaniu na przesłuchanie — wyjaśnimy Twoje prawa i na co uważać.
+Tak, w zakresie spraw o wykroczenia. Analiza obejmuje ocenę zasadności mandatu i dostępnych środków: odmowy przyjęcia mandatu, wniosku o uchylenie i odwołania do sądu. W razie wezwania na przesłuchanie wyjaśniane są uprawnienia osoby wezwanej i okoliczności, na które należy zwrócić uwagę.
 
-### Sprawa spadkowa — przyjąć czy odrzucić spadek?
+### Czy spadek należy przyjąć, czy odrzucić?
 
-Przeanalizujemy co wchodzi w skład spadku i jakie są konsekwencje przyjęcia (wprost lub z dobrodziejstwem inwentarza — czyli z ograniczeniem odpowiedzialności za długi) oraz odrzucenia. Oświadczenie o przyjęciu lub odrzuceniu spadku możesz złożyć w ciągu 6 miesięcy od dnia, w którym dowiedziałeś się o tytule swego powołania; brak oświadczenia w tym terminie oznacza przyjęcie spadku z dobrodziejstwem inwentarza (art. 1015 KC).
+Analiza obejmuje ustalenie składu spadku oraz skutków jego przyjęcia (wprost lub z dobrodziejstwem inwentarza, czyli z ograniczeniem odpowiedzialności za długi spadkowe) i odrzucenia. Oświadczenie o przyjęciu lub odrzuceniu spadku można złożyć w ciągu 6 miesięcy od dnia, w którym spadkobierca dowiedział się o tytule swego powołania; brak oświadczenia w tym terminie oznacza przyjęcie spadku z dobrodziejstwem inwentarza (art. 1015 KC).
 
-### Kupuję nieruchomość — możecie sprawdzić umowę?
+### Czy możliwa jest weryfikacja umowy nabycia nieruchomości?
 
-Tak. Przeanalizujemy umowę przedwstępną lub deweloperską. Zwrócimy uwagę na: zapisy dotyczące terminów, kar umownych, warunków odstąpienia, zabezpieczenia wpłat, stanu prawnego nieruchomości i ryzyk które mogą nie być oczywiste na pierwszy rzut oka.
+Tak. Analizie podlega umowa przedwstępna lub deweloperska, ze szczególnym uwzględnieniem postanowień dotyczących terminów, kar umownych, warunków odstąpienia, zabezpieczenia wpłat, stanu prawnego nieruchomości oraz ryzyk, które nie są oczywiste przy pierwszej lekturze umowy.
 
-### Ktoś naruszył moje prawa konsumenta — co mogę zrobić?
+### Jakie środki przysługują konsumentowi w razie naruszenia jego praw?
 
-Przeanalizujemy sytuację i wskażemy opcje: reklamacja, odstąpienie od umowy (przy zakupach online masz na to 14 dni bez podania przyczyny), złożenie skargi do UOKiK lub Rzecznika Konsumentów, albo pozew do sądu. Prawo konsumenckie daje Ci dużo narzędzi — trzeba tylko wiedzieć z którego skorzystać.
+Analiza wskazuje dostępne środki: reklamację, odstąpienie od umowy (przy zakupach online — w terminie 14 dni bez podania przyczyny), skargę do UOKiK lub do rzecznika konsumentów albo pozew do sądu. Prawo konsumenckie przewiduje liczne środki ochrony, a zadaniem analizy jest wskazanie tego, który jest właściwy w danej sprawie.
 
-### Chcę pozwać kogoś o odszkodowanie — możecie ocenić szanse?
+### Czy możliwa jest ocena szans powództwa o odszkodowanie?
 
-Tak. Przeanalizujemy Twoją sytuację pod kątem: czy masz podstawę prawną do żądania odszkodowania, jakie dowody będziesz potrzebować, jakich kwot możesz się domagać i jakie jest ryzyko przegranej. Nie obiecujemy wygranej — ale powiemy Ci wprost jak to wygląda.
+Tak. Analiza obejmuje ocenę podstawy prawnej roszczenia, wymaganych dowodów, kwot, których można dochodzić, oraz ryzyka przegrania sprawy. Wynik sprawy nie jest gwarantowany; analiza przedstawia sytuację w sposób jednoznaczny i bez zapewnień co do rozstrzygnięcia.
 
-### Czy analizujecie sprawy karne?
+### Czy analizowane są sprawy karne?
 
-Tak, ale w ograniczonym zakresie. Przeanalizujemy akt oskarżenia, wyrok, postanowienie o umorzeniu, nakaz karny (to uproszczone orzeczenie sądu karnego — masz 7 dni od doręczenia na sprzeciw (art. 506 § 1 KPK)). Przygotujemy sprzeciw od nakazu karnego lub apelację. W poważnych sprawach karnych — gdzie grozi kara pozbawienia wolności — zawsze zalecamy dodatkowo skonsultowanie się z adwokatem specjalizującym się w prawie karnym.
+Tak, ale w ograniczonym zakresie. Analizie podlegają akt oskarżenia, wyrok, postanowienie o umorzeniu oraz nakaz karny (uproszczone orzeczenie sądu karnego, od którego sprzeciw wnosi się w terminie 7 dni od doręczenia, art. 506 § 1 KPK). Przygotowywany jest sprzeciw od nakazu karnego lub apelacja. W poważnych sprawach karnych, w których grozi kara pozbawienia wolności, zawsze zalecana jest dodatkowa konsultacja z adwokatem specjalizującym się w prawie karnym.
 
-### Mam sprawę administracyjną — decyzja urzędu, odwołanie?
+### Czy możliwa jest pomoc w sprawie administracyjnej (decyzja urzędu, odwołanie)?
 
-Tak. Przeanalizujemy decyzję administracyjną i przygotujemy odwołanie do organu wyższej instancji. Dotyczy to decyzji podatkowych, budowlanych, z ZUS, z urzędu gminy i innych. Od większości decyzji odwołujesz się w terminie 14 dni od doręczenia decyzji (art. 129 § 2 KPA), chyba że przepis szczególny stanowi inaczej.
+Tak. Analizie podlega decyzja administracyjna, a następnie przygotowywane jest odwołanie do organu wyższej instancji. Dotyczy to decyzji podatkowych, budowlanych, wydawanych przez ZUS, urząd gminy i inne organy. Od większości decyzji odwołanie wnosi się w terminie 14 dni od doręczenia decyzji (art. 129 § 2 KPA), chyba że przepis szczególny stanowi inaczej.

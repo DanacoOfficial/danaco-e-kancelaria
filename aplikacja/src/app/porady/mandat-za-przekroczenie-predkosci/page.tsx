@@ -44,7 +44,7 @@ export const metadata: Metadata = {
     description:
       "Kiedy odmówić mandatu, kiedy przyjąć. Zasady mandatu, punkty karne, sprawa w sądzie. Poznaj obowiązujące prawo.",
     url: "https://e-kancelaria.app/porady/mandat-za-przekroczenie-predkosci",
-    siteName: "e-kancelaria.app",
+    siteName: "e-kancelaria.app — Kancelaria pomocy prawnej online",
     locale: "pl_PL",
     type: "article",
     images: [
@@ -507,7 +507,7 @@ export default function MandatPrzekroczeniePredkosciPage() {
                 Odmowa mandatu — potrzebujesz gotowej obrony?
               </h3>
               <p className="text-base mb-6 max-w-xl" style={{ color: "var(--color-text-light-secondary)" }}>
-                Platforma e-kancelaria.app przygotuje komplet: analizę prawną pomiaru,
+                Kancelaria pomocy prawnej online (e-kancelaria.app) przygotuje komplet: analizę prawną pomiaru,
                 argumentację obrony, gotowy wniosek/odpowiedź do sądu z orzecznictwem —
                 w ~{MINUT_ANALIZY}. Od 399 zł netto.
               </p>

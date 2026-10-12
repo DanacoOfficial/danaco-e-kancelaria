@@ -21,7 +21,7 @@ export const metadata: Metadata = {
     title: "Wzory pism z instrukcją krok po kroku",
     description: "Jak przygotować pismo samodzielnie: kroki, terminy, opłaty i przykładowy wzór z objaśnieniami.",
     url: URL_STRONY,
-    siteName: "e-kancelaria.app",
+    siteName: "e-kancelaria.app — Kancelaria pomocy prawnej online",
     locale: "pl_PL",
     type: "website",
   },

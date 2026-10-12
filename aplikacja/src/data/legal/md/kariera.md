@@ -1,14 +1,14 @@
 # KARIERA W e-kancelaria.app
 
-Budujemy platformę, która zmienia sposób, w jaki Polacy radzą sobie z problemami prawnymi. Łączymy technologię, prawo i design, żeby dać każdemu dostęp do rzetelnej analizy prawnej — bez barier, bez kolejek, bez stresu.
+Danaco rozwija platformę ułatwiającą osobom fizycznym analizę problemów prawnych. Łączy technologię, prawo i projektowanie interfejsów, aby udostępnić rzetelną analizę prawną bez barier organizacyjnych i bez oczekiwania w kolejce.
 
-Jeśli chcesz współtworzyć coś, co ma realny wpływ na życie ludzi — jesteś we właściwym miejscu.
+Osoby zainteresowane współtworzeniem produktu o realnym znaczeniu dla jego użytkowników zachęcamy do kontaktu.
 
-## Dlaczego my
+## Dlaczego warto z nami współpracować
 
-- **Misja z sensem** — pomagamy ludziom zrozumieć ich sytuację prawną i podjąć świadome decyzje.
+- **Misja** — ułatwiamy zrozumienie sytuacji prawnej i podejmowanie świadomych decyzji.
 - **Technologia od podstaw** — budujemy własny silnik analityczny Danaco Core LexAI — własną bazę orzecznictwa i własną metodykę analizy, opartą na wiodącym modelu językowym.
-- **Mały zespół, duży wpływ** — każda osoba w zespole ma realny wpływ na produkt i kierunek rozwoju.
+- **Mały zespół** — każda osoba ma realny wpływ na produkt i kierunek jego rozwoju.
 - **Praca zdalna** — pracujemy w modelu remote-first z siedzibą w Cieszynie.
 - **Autonomia i zaufanie** — stawiamy na samodzielność, jasną komunikację i odpowiedzialność za wyniki.
 
@@ -46,12 +46,12 @@ Współpracujemy w różnych modelach — w zależności od roli i Twoich prefer
 ## Jak aplikować
 
 Napisz do nas na **kariera@danaco-core.pl**. W wiadomości:
-1. Powiedz, czym chcesz się zajmować i dlaczego akurat u nas.
-2. Dołącz portfolio, GitHub, LinkedIn lub cokolwiek, co pokaże Twoje umiejętności.
-3. Nie potrzebujemy formalnego CV — zależy nam na tym, co potrafisz i jak myślisz.
+1. Wskaż obszar, w którym chcesz pracować, oraz powody wyboru Danaco.
+2. Dołącz portfolio, profil GitHub lub LinkedIn albo inne materiały dokumentujące Twoje umiejętności.
+3. Formalne CV nie jest wymagane; istotne są umiejętności i sposób rozwiązywania problemów.
 
 Odpowiadamy na każde zgłoszenie w ciągu 5 dni roboczych.
 
 ## Aktualne rekrutacje
 
-Obecnie nie prowadzimy otwartych naborów, ale stale szukamy utalentowanych osób. Jeśli czujesz, że możesz wnieść wartość — napisz. Dobre zgłoszenia rozpatrujemy niezależnie od tego, czy mamy otwartą pozycję.
+Obecnie nie prowadzimy otwartych naborów, lecz stale zainteresowani jesteśmy współpracą z osobami o wysokich kwalifikacjach. Zgłoszenia są rozpatrywane niezależnie od tego, czy dostępne jest otwarte stanowisko.

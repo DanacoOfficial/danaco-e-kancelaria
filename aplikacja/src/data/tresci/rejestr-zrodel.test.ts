@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { PORADY } from "@/data/porady";
 import { PORADNIKI_Z_REJESTRU } from "./poradniki";
 import { PORADNIK_KATEGORII, SPRAWY_Z_PISMAMI, WZORY, WZORY_KATEGORII, wzorPoSlugu } from "./index";
-import { ZRODLA } from "./zrodla";
+import { USTALENIA_REDAKCYJNE, ZRODLA } from "./zrodla";
 import type { WzorPisma } from "./typy";
 
 // R11 (§ 3 pkt 4): każdy przepis, termin, opłata i wymóg formalny w poradnikach i wzorach ma źródło w bazie danaco-lex
@@ -133,5 +133,27 @@ describe("powiązania poradników i wzorów", () => {
     const slugi = WZORY.map((w) => w.slug);
     expect(new Set(slugi).size).toBe(slugi.length);
     for (const s of slugi) expect(s).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/);
+  });
+});
+
+describe("ustalenie redakcyjne właściciela: sprzeciw w EPU bez opłaty (12.10.2026)", () => {
+  const sprzeciw = wzorPoSlugu("sprzeciw-od-nakazu-zaplaty")!;
+  const zarzuty = wzorPoSlugu("zarzuty-od-nakazu-zaplaty")!;
+  const tekst = (w: WzorPisma) => JSON.stringify(w);
+
+  it("jest oznaczone w rejestrze jako ustalenie właściciela, nie jako źródło z bazy", () => {
+    expect(USTALENIA_REDAKCYJNE.epuSprzeciwBezOplaty.zrodlo).toBe("ustalenie redakcyjne właściciela, 12.10.2026");
+  });
+
+  it("wzór sprzeciwu mówi jednoznacznie, że sprzeciw w EPU nie podlega opłacie, a opłata dotyczy pozwu elektronicznego", () => {
+    const karta = sprzeciw.karta.find((k) => k.etykieta === "Opłata")!.wartosc;
+    expect(karta).toMatch(/elektronicznym postępowaniu upominawczym \(EPU\) nie podlega opłacie/);
+    expect(karta).toMatch(/opłatę ponosi się za wniesienie pozwu elektronicznego/);
+    expect(sprzeciw.faq.some((f) => /EPU/.test(f.q) && /nie podlega opłacie/.test(f.a))).toBe(true);
+  });
+
+  it("nie rozszerza ustalenia na postępowanie tradycyjne ani na zarzuty od nakazu w postępowaniu nakazowym", () => {
+    expect(sprzeciw.faq.find((f) => /EPU/.test(f.q))!.a).toMatch(/nie dotyczy sprzeciwu wnoszonego w postępowaniu upominawczym przed sądem w trybie tradycyjnym ani zarzutów/);
+    expect(tekst(zarzuty)).not.toMatch(/nie podlega opłacie/);
   });
 });

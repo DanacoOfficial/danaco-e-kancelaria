@@ -3,7 +3,7 @@ Obowiązuje od: 13.10.2026 r.
 
 ## § 1. Postanowienia ogólne
 
-1. Niniejsza Polityka cookies określa zasady wykorzystywania plików cookies oraz podobnych technologii w związku z korzystaniem z platformy internetowej dostępnej pod adresem e-kancelaria.app, dalej jako „Platforma”.
+1. Niniejsza Polityka cookies określa zasady wykorzystywania plików cookies oraz podobnych technologii w związku z korzystaniem z platformy internetowej „e-kancelaria.app — Kancelaria pomocy prawnej online”, dostępnej pod adresem e-kancelaria.app, dalej jako „Platforma”.
 2. Właścicielem i operatorem Platformy jest Danaco Holding Group sp. z o.o. z siedzibą w Cieszynie, dalej jako „Operator”.
 3. Polityka cookies ma charakter informacyjny i uzupełnia Regulamin Platformy oraz Politykę prywatności.
 4. Pliki cookies i podobne technologie są wykorzystywane w celu zapewnienia prawidłowego działania Platformy, zwiększenia bezpieczeństwa, utrzymania sesji, zapamiętywania preferencji użytkownika, prowadzenia statystyk oraz — jeżeli ma to zastosowanie — prowadzenia działań analitycznych lub marketingowych.
@@ -23,10 +23,10 @@ Obowiązuje od: 13.10.2026 r.
    - b) **cookies funkcjonalne** — umożliwiające zapamiętanie preferencji użytkownika i dostosowanie niektórych ustawień serwisu;
    - c) **cookies analityczne lub statystyczne** — służące do zbierania informacji o sposobie korzystania z Platformy i ulepszania jej działania;
    - d) **cookies marketingowe** — wykorzystywane do prezentowania treści reklamowych lub marketingowych dopasowanych do aktywności użytkownika, jeżeli są stosowane.
-2. W zależności od czasu przechowywania, cookies mogą mieć charakter:
+2. W zależności od czasu przechowywania cookies mogą mieć charakter:
    - a) **sesyjny** — przechowywane do czasu zakończenia sesji przeglądarki;
    - b) **trwały** — przechowywane przez określony czas albo do momentu ich usunięcia przez użytkownika.
-3. W zależności od podmiotu pochodzenia, cookies mogą być:
+3. W zależności od podmiotu pochodzenia cookies mogą być:
    - a) **własne** — pochodzące bezpośrednio od Operatora;
    - b) **zewnętrzne** — pochodzące od podmiotów trzecich, których narzędzia zostały wdrożone na Platformie.
 
@@ -58,7 +58,7 @@ Obowiązuje od: 13.10.2026 r.
 
 1. Cookies funkcjonalne, analityczne, statystyczne lub marketingowe mogą być stosowane wyłącznie w zakresie zgodnym z obowiązującymi przepisami prawa.
 2. Jeżeli przepisy prawa wymagają uzyskania zgody na stosowanie danej kategorii cookies, Operator korzysta z takich plików dopiero po uzyskaniu zgody użytkownika.
-3. Brak wyrażenia zgody na cookies inne niż niezbędne nie powinien uniemożliwiać korzystania z podstawowych funkcji Platformy, z zastrzeżeniem że niektóre funkcje dodatkowe mogą działać w sposób ograniczony.
+3. Brak wyrażenia zgody na cookies inne niż niezbędne nie powinien uniemożliwiać korzystania z podstawowych funkcji Platformy, z zastrzeżeniem, że niektóre funkcje dodatkowe mogą działać w sposób ograniczony.
 4. Użytkownik może w każdej chwili zmienić lub wycofać zgodę na cookies, wybierając link „Ustawienia cookies” w stopce każdej strony: usuwa on zapisany wybór i ponownie wyświetla pasek zgody (wybór zapisywany jest w pliku `cookie_consent` na 12 miesięcy). Zgodę można także wycofać za pomocą ustawień przeglądarki internetowej.
 5. Po wyrażeniu zgody na cookies analityczne Platforma zapisuje własne zdarzenia statystyczne formularza zgłoszenia w bazie Operatora w Cloudflare, bez adresu e-mail i treści zgłoszenia, z losowym identyfikatorem w pamięci sesji przeglądarki (sessionStorage), usuwanym po zamknięciu karty.
 6. Po wyrażeniu zgody na cookies analityczne Platforma mierzy ponadto czas, przez który podstrona była widoczna w oknie przeglądarki, stopień jej przewinięcia i przedział szerokości okna. Pomiar nie używa plików cookies, localStorage ani sessionStorage, nie nadaje identyfikatorów łączących kolejne odsłony, pomija podstrony prywatne oraz przeglądarki wysyłające sygnał Global Privacy Control albo Do Not Track, a jego dane są przechowywane 12 miesięcy. Szczegóły opisuje Polityka prywatności (§ 13 ust. 10).

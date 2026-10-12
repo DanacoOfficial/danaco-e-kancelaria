@@ -26,7 +26,7 @@ import { filmyPoradnikow } from "@/data/media";
 /* ─── METADATA ───────────────────────────────────────────────── */
 
 export const metadata: Metadata = {
-  title: "Upadłość konsumencka",
+  title: "Upadłość konsumencka — przesłanki i przebieg",
   description:
     "Upadłość konsumencka krok po kroku: przesłanki, wniosek (opłata sądowa 30 zł), rola syndyka, plan spłaty do 3 lat, długi niepodlegające umorzeniu. Przewodnik.",
   keywords: [
@@ -47,7 +47,7 @@ export const metadata: Metadata = {
     description:
       "Przewodnik praktyka: przesłanki upadłości, wniosek, syndyk, plan spłaty, długi nieumarzane. Wszystko zgodnie z Prawem upadłościowym.",
     url: "https://e-kancelaria.app/porady/upadlosc-konsumencka",
-    siteName: "e-kancelaria.app",
+    siteName: "e-kancelaria.app — Kancelaria pomocy prawnej online",
     locale: "pl_PL",
     type: "article",
     images: [

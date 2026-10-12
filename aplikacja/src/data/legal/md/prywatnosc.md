@@ -3,7 +3,7 @@ Obowiązuje od: 23.10.2026 r.
 
 ## § 1. Postanowienia ogólne
 
-1. Niniejsza Polityka prywatności określa zasady przetwarzania danych osobowych oraz wykorzystywania plików cookies i podobnych technologii w związku z korzystaniem z platformy internetowej dostępnej pod adresem e-kancelaria.app, dalej jako „Platforma”.
+1. Niniejsza Polityka prywatności określa zasady przetwarzania danych osobowych oraz wykorzystywania plików cookies i podobnych technologii w związku z korzystaniem z platformy internetowej „e-kancelaria.app — Kancelaria pomocy prawnej online”, dostępnej pod adresem e-kancelaria.app, dalej jako „Platforma”.
 2. Polityka prywatności ma charakter informacyjny i realizuje obowiązki informacyjne wynikające z powszechnie obowiązujących przepisów prawa, w szczególności z Rozporządzenia Parlamentu Europejskiego i Rady (UE) 2016/679 z dnia 27 kwietnia 2016 r. („RODO”).
 3. Administratorem danych osobowych przetwarzanych w związku z korzystaniem z Platformy jest Danaco Holding Group sp. z o.o. z siedzibą w Cieszynie, wpisana do rejestru przedsiębiorców KRS pod numerem 0000882447, NIP 5482734802, REGON 388115432, adres: ul. gen. J. Hallera 81, 43-400 Cieszyn, e-mail: support@e-kancelaria.app, dalej jako „Administrator”.
 4. W sprawach dotyczących przetwarzania danych osobowych można kontaktować się z Administratorem pod adresem e-mail: politykaprywatnosci@e-kancelaria.app.

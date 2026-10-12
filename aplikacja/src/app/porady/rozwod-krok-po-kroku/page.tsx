@@ -28,7 +28,7 @@ import { animacje, filmyPoradnikow } from "@/data/media";
 /* ─── METADATA ───────────────────────────────────────────────── */
 
 export const metadata: Metadata = {
-  title: "Rozwód krok po kroku",
+  title: "Pozew o rozwód — procedura krok po kroku",
   description:
     "Rozwód krok po kroku: kiedy można wnieść pozew, z winy czy bez, opłata 600 zł, opieka nad dziećmi i alimenty. Przewodnik po polskim prawie rodzinnym.",
   keywords: [
@@ -49,7 +49,7 @@ export const metadata: Metadata = {
     description:
       "Pełny przewodnik: kiedy rozwód, z winy czy bez, jak napisać pozew, opłata, opieka nad dziećmi i alimenty.",
     url: "https://e-kancelaria.app/porady/rozwod-krok-po-kroku",
-    siteName: "e-kancelaria.app",
+    siteName: "e-kancelaria.app — Kancelaria pomocy prawnej online",
     locale: "pl_PL",
     type: "article",
     images: [

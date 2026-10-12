@@ -3,7 +3,7 @@ Obowiązuje od: 08.10.2026 r.
 
 ## e-kancelaria.app
 
-e-kancelaria.app to platforma pomocy prawnej online zasilana silnikiem analitycznym **Danaco Core CRS**. Opieramy się na metodyce pracy prawniczej (fakty, prawo, strategia, pismo) i technologii AI — efektem jest analiza prawna dostępna online, o każdej porze dnia i nocy.
+e-kancelaria.app — Kancelaria pomocy prawnej online — to platforma zasilana silnikiem analitycznym **Danaco Core CRS**. Opiera się ona na metodyce pracy prawniczej (fakty, prawo, strategia, pismo) i technologii AI, a jej efektem jest analiza prawna dostępna online całodobowo.
 
 Platforma ma charakter technologiczny i organizacyjny. Nie jest kancelarią adwokacką ani radcowską i nie świadczy zastępstwa procesowego ani reprezentacji przed sądami i organami administracji.
 
@@ -25,7 +25,7 @@ Analiza jest wykonywana automatycznie i nie jest weryfikowana przez prawnika, ch
 
 Wynikiem analizy jest kompletny dokument zawierający:
 
-- **Ocenę sytuacji prawnej** — jasne stanowisko co do szans i ryzyk
+- **Ocenę sytuacji prawnej** — stanowisko co do szans i ryzyk
 - **Podstawy prawne** — przepisy z przypisami do aktualnych aktów prawnych
 - **Orzecznictwo** — wyroki sądów z sygnaturami (w zakresie wynikającym z wybranego pakietu)
 - **Strategię działania** — plan krok po kroku, z kolejnością czynności i terminami

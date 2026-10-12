@@ -26,7 +26,7 @@ import { MINUT_ANALIZY } from "@/data/czas-realizacji";
 /* ─── METADATA ──────────────────────────────────────────────────────────── */
 
 export const metadata: Metadata = {
-  title: "Odszkodowanie za wypadek — ile i jak",
+  title: "Odszkodowanie za wypadek — wysokość i dochodzenie",
   description:
     "Ubezpieczyciel zaniża odszkodowanie? Sprawdź, co Ci się należy po wypadku. Odszkodowanie, zadośćuczynienie, renta — krok po kroku jak odwołać się od decyzji.",
   keywords: [
@@ -47,7 +47,7 @@ export const metadata: Metadata = {
     description:
       "Ubezpieczyciel zaniża odszkodowanie? Sprawdź, co Ci się należy po wypadku i jak skutecznie odwołać się od decyzji.",
     url: "https://e-kancelaria.app/porady/odszkodowanie-za-wypadek",
-    siteName: "e-kancelaria.app",
+    siteName: "e-kancelaria.app — Kancelaria pomocy prawnej online",
     locale: "pl_PL",
     type: "article",
     images: [

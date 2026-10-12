@@ -131,3 +131,15 @@ export const etykietaZrodla = (id: string): string => {
   if (!s) throw new Error(`data/tresci/zrodla.ts: brak źródła „${id}”`);
   return `art. ${s.numer} ${s.akt}`;
 };
+
+/**
+ * Ustalenia redakcyjne właściciela-prawnika, których nie potwierdza jednostka z bazy danaco-lex w rejestrze powyżej.
+ * Treść podaje się wyłącznie w zakresie wskazanym w ustaleniu; test `rejestr-zrodel.test.ts` pilnuje, że wzór i poradniki go nie rozszerzają.
+ */
+export const USTALENIA_REDAKCYJNE = {
+  epuSprzeciwBezOplaty: {
+    zrodlo: "ustalenie redakcyjne właściciela, 12.10.2026",
+    tresc: "Sprzeciw od nakazu zapłaty w elektronicznym postępowaniu upominawczym (e-Sąd, EPU) nie podlega opłacie; opłatę ponosi się za wniesienie pozwu elektronicznego.",
+    nieDotyczy: "sprzeciwu w postępowaniu upominawczym przed sądem w trybie tradycyjnym oraz zarzutów od nakazu zapłaty w postępowaniu nakazowym",
+  },
+} as const;

@@ -2,44 +2,44 @@
 
 ### Kim jest Pan Paragraf?
 
-Pan Paragraf to stały, omniprezentny element platformy — obecny na każdym ekranie, w każdym module. Nie jest chatbotem. Nie jest paskiem z podpowiedziami. To partner pracy prawnika, który obserwuje wszystkie sprawy jednocześnie, widzi kontekst którego prawnik nie widzi (bo pracuje nad jedną sprawą, a Pan Paragraf nad wszystkimi naraz) i inicjuje kontakt gdy dzieje się coś ważnego.
+Pan Paragraf jest stałym elementem platformy, obecnym na każdym ekranie i w każdym module. Nie jest chatbotem ani paskiem z podpowiedziami. Jest asystentem pracy prawnika, który obserwuje wszystkie prowadzone sprawy jednocześnie, dostrzega zależności, których prawnik pracujący nad jedną sprawą może nie zauważyć, i sam zgłasza się wtedy, gdy zachodzi ważna okoliczność.
 
-### Czy Pan Paragraf przerywa mi pracę?
+### Czy Pan Paragraf przerywa pracę użytkownika?
 
-Nie. Pan Paragraf jest zaprojektowany jak nawigacja samochodowa — widzi co za zakrętem, komentuje trasę, reaguje na manewry. Ale nie przejmuje kontroli i nie blokuje drogi. Ma trzy formy obecności: cichy baner kontekstowy (jedno zdanie, nie przerywa), łagodny toast (znika po 8 sekundach) i interakcja bezpośrednia (tylko gdy sam o coś zapytasz). W trybie swobodnym — max jeden komunikat na 15 minut.
+Nie. Działa on w sposób zbliżony do nawigacji samochodowej: sygnalizuje okoliczności istotne dla przebiegu pracy i reaguje na działania użytkownika, lecz nie przejmuje kontroli i nie blokuje pracy. Ma trzy formy obecności: cichy baner kontekstowy (jedno zdanie, bez przerywania pracy), dymek powiadomienia (znika po 8 sekundach) oraz interakcję bezpośrednią (wyłącznie z inicjatywy użytkownika). W trybie swobodnym wyświetlany jest nie więcej niż jeden komunikat na 15 minut.
 
-### Jakie ma tryby?
+### Jakie tryby ma Pan Paragraf?
 
-Cztery. Krytyczny — gdy jest pilnie, zagrożony termin, sprzeczność w aktach. Rzeczowy — status, postęp, następny krok. Swobodny — ludzki moment, oddech, podsumowanie dnia. Z dystansem — suchy humor, sentencje łacińskie, podsumowanie po dobrze wykonanej robocie. Tryb wynika z kontekstu — nie z ustawień. Pan Paragraf sam ocenia sytuację.
+Cztery. Tryb krytyczny dotyczy sytuacji pilnych: zagrożonego terminu i sprzeczności w aktach. Tryb rzeczowy obejmuje status, postęp i następny krok. Tryb swobodny służy krótkim podsumowaniom, np. dnia pracy. Tryb z dystansem obejmuje lekką formę wypowiedzi, np. sentencje łacińskie, po prawidłowym wykonaniu zadania. Tryb wynika z kontekstu, a nie z ustawień: Pan Paragraf sam ocenia sytuację.
 
-### Czy mogę wyłączyć Pana Paragrafu?
+### Czy Pana Paragrafa można wyłączyć?
 
-Możesz wyciszyć poszczególne formy obecności — np. wyłączyć toasty na czas intensywnego pisania. Nie możesz wyłączyć go całkowicie, bo jest integralną częścią interfejsu platformy. Baner kontekstowy jest zawsze widoczny, ale nieprzerywający — jak pasek statusu.
+Można wyciszyć poszczególne formy obecności, np. wyłączyć dymki powiadomień na czas intensywnej pracy nad pismem. Nie można wyłączyć go całkowicie, ponieważ stanowi integralną część interfejsu platformy. Baner kontekstowy jest zawsze widoczny, lecz nie przerywa pracy — działa jak pasek stanu.
 
-### Dlaczego mówi w pierwszej osobie?
+### Dlaczego Pan Paragraf wypowiada się w pierwszej osobie?
 
-Bo nie jest „systemem” — jest partnerem pracy. „Sprawdziłem”, „Znalazłem”, „Widzę” buduje relację. „System wykrył anomalię” brzmi jak korporacyjna notyfikacja. Pan Paragraf to postać z osobowością — precyzyjny, pewny siebie, z okazjonalnym suchym humorem. Prawnik z 20-letnim stażem, nie bot.
+Pan Paragraf jest zaprojektowany jako asystent pracy, a nie anonimowy komunikat systemowy. Wypowiedzi w pierwszej osobie („sprawdziłem”, „znalazłem”, „widzę”) są czytelniejsze niż bezosobowe komunikaty, takie jak „system wykrył anomalię”. Forma wypowiedzi jest rzeczowa i precyzyjna, z okazjonalnym lekkim akcentem.
 
-### Czy Pan Paragraf uczy się moich preferencji?
+### Czy Pan Paragraf uczy się preferencji użytkownika?
 
-Pan Paragraf widzi kontekst Twojej pracy — nad czym pracujesz, w jakim jesteś etapie, jakie masz priorytety. Dostosowuje komunikaty do sytuacji. Nie „uczy się stylu pisania” w sensie trenowania modelu na Twoich danych — ale kontekstualnie rozumie Twoją pracę w ramach sesji i historii sprawy.
+Pan Paragraf uwzględnia kontekst pracy użytkownika: sprawę, nad którą pracuje, etap postępowania i ustalone priorytety, i dostosowuje do niego komunikaty. Nie „uczy się stylu pisania” w znaczeniu trenowania modelu na danych użytkownika, lecz rozumie kontekst pracy w ramach sesji i historii sprawy.
 
-### Czy inne osoby w kancelarii widzą komunikaty mojego Pana Paragrafu?
+### Czy inni użytkownicy kancelarii widzą komunikaty Pana Paragrafa danego użytkownika?
 
-Nie. Komunikaty są indywidualne — każdy użytkownik widzi swoją wersję Pana Paragrafu, dostosowaną do spraw nad którymi pracuje. Dane jednego prawnika są niewidoczne dla innego, nawet w ramach tej samej kancelarii.
+Nie. Komunikaty są indywidualne: każdy użytkownik widzi swoją wersję Pana Paragrafa, dostosowaną do prowadzonych przez niego spraw. Dane jednego prawnika są niewidoczne dla innego, także w ramach tej samej kancelarii.
 
-### Co robi Pan Paragraf gdy nic się nie dzieje?
+### Co robi Pan Paragraf, gdy nic się nie dzieje?
 
-Milczy. Pan Paragraf nie komentuje oczywistości i nie generuje komunikatów dla samego generowania. Gdy jazda jest prosta — nie przeszkadza. Odzywa się gdy ma coś wartościowego do powiedzenia: zbliżający się termin, sprzeczność w aktach, nowe orzeczenie w temacie Twojej sprawy.
+Nie wyświetla komunikatów. Nie komentuje okoliczności oczywistych i nie generuje komunikatów dla samego ich wygenerowania. Zgłasza się wyłącznie wtedy, gdy ma istotną informację: zbliża się termin, w aktach występuje sprzeczność albo ogłoszono nowe orzeczenie dotyczące sprawy użytkownika.
 
-### Czy Pan Paragraf może pisać za mnie pisma?
+### Czy Pan Paragraf może sporządzać pisma za prawnika?
 
-Pan Paragraf generuje szkic pisma na podstawie diagnostyki i strategii. Ale nie pisze „za prawnika”. Tworzy pierwszą wersję, którą prawnik przegląda, edytuje, uzupełnia. W trakcie edycji sugeruje orzecznictwo, sygnalizuje braki, wykrywa sprzeczności z diagnostyką. Praca jest wspólna — prawnik decyduje, system wspiera.
+Pan Paragraf generuje szkic pisma na podstawie diagnostyki i strategii, lecz nie działa „za prawnika”. Sporządza pierwszą wersję, którą prawnik przegląda, edytuje i uzupełnia. W toku edycji sugeruje orzecznictwo, sygnalizuje braki i wykrywa sprzeczności z diagnostyką. Praca ma charakter wspólny: decyzje podejmuje prawnik, a system go wspiera.
 
-### Czy Pan Paragraf działa też poza platformą (email, telefon)?
+### Czy Pan Paragraf działa poza platformą (poczta elektroniczna, telefon)?
 
-Pan Paragraf żyje wewnątrz platformy. Nie wysyła SMS-ów ani powiadomień push na telefon. W wersji mobilnej — dostępny jest podgląd kluczowych komunikatów (terminy, alerty krytyczne). Pełna interakcja — na platformie, w przeglądarce.
+Nie. Pan Paragraf działa wyłącznie wewnątrz platformy i nie wysyła wiadomości SMS ani powiadomień push na telefon. W wersji mobilnej dostępny jest podgląd kluczowych komunikatów (terminy, alerty krytyczne); pełna interakcja odbywa się na platformie, w przeglądarce.
 
-### Jak Pan Paragraf radzi sobie z wieloma sprawami naraz?
+### Jak Pan Paragraf obsługuje wiele spraw jednocześnie?
 
-To jest jego kluczowa przewaga nad prawnikiem. Prawnik pracuje nad jedną sprawą — Pan Paragraf obserwuje wszystkie jednocześnie. Wykrywa kolizje terminów między sprawami, sygnalizuje gdy nowe orzeczenie dotyczy kilku spraw z portfolio, porównuje wzorce między dokumentami z różnych akt. Jeden prawnik, jedno narzędzie, pełny obraz.
+Jest to jego zasadnicza przewaga nad pracą jednego prawnika nad pojedynczą sprawą: Pan Paragraf obserwuje wszystkie sprawy jednocześnie. Wykrywa kolizje terminów między sprawami, sygnalizuje, że nowe orzeczenie dotyczy kilku spraw z portfela, i porównuje wzorce w dokumentach z różnych akt. Prawnik otrzymuje pełny obraz portfela spraw w jednym narzędziu.

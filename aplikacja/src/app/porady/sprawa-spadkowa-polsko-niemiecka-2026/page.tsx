@@ -48,9 +48,9 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Polsko-niemiecka sprawa spadkowa 2026",
     description:
-      "Erbschein, europejskie poświadczenie spadkowe, podatek od spadku w Polsce i Niemczech, rozporządzenie UE 650/2012 — wszystko co musisz wiedzieć.",
+      "Erbschein, europejskie poświadczenie spadkowe, podatek od spadku w Polsce i Niemczech, rozporządzenie UE 650/2012 — zagadnienia, które należy rozważyć.",
     url: "https://e-kancelaria.app/porady/sprawa-spadkowa-polsko-niemiecka-2026",
-    siteName: "e-kancelaria.app",
+    siteName: "e-kancelaria.app — Kancelaria pomocy prawnej online",
     locale: "pl_PL",
     type: "article",
     images: [
@@ -627,7 +627,7 @@ export default function SprawaSpadkowaPolskoNiemieckaPage() {
               </p>
 
               <p>
-                Platforma e-kancelaria.app analizuje Twoją sytuację, ustala
+                Kancelaria pomocy prawnej online (e-kancelaria.app) analizuje Twoją sytuację, ustala
                 jurysdykcję wg rozporządzenia 650/2012, wskazuje czy potrzebny
                 jest Erbschein, EPS czy oba dokumenty, oraz generuje:
               </p>

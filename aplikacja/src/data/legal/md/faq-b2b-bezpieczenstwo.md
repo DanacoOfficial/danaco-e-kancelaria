@@ -1,41 +1,41 @@
 # FAQ — Bezpieczeństwo i dane (B2B)
 
-### Gdzie są przechowywane dane mojej kancelarii?
+### Gdzie są przechowywane dane kancelarii?
 
-Baza spraw i dokumenty utrzymywane są w Cloudflare (D1 i R2), a zaplecze platformy na własnych serwerach Danaco w Unii Europejskiej. Treść sprawy przekazywana do analizy jest przetwarzana przez model Claude firmy Anthropic. Szczegóły powierzenia i lokalizacji przetwarzania określa umowa powierzenia przetwarzania danych — prosimy o kontakt przed przekazaniem akt klientów.
+Baza spraw i dokumenty są utrzymywane w Cloudflare (D1 i R2), a zaplecze platformy — na własnych serwerach Danaco w Unii Europejskiej. Treść sprawy przekazywana do analizy jest przetwarzana przez model Claude firmy Anthropic. Szczegóły powierzenia i lokalizacji przetwarzania określa umowa powierzenia przetwarzania danych; przed przekazaniem akt klientów zalecany jest kontakt z Operatorem.
 
-### Czy dane mojej kancelarii są widoczne dla innych kancelarii?
+### Czy dane kancelarii są widoczne dla innych kancelarii?
 
-Absolutnie nie. Izolacja danych między kancelariami jest fundamentalną zasadą platformy. Każde zapytanie do bazy danych filtruje po identyfikatorze organizacji. Żaden element interfejsu nie może pokazać danych innej kancelarii. Jeden prawnik z kancelarii A nie zobaczy niczego z kancelarii B — nawet jeśli obie korzystają z platformy.
+Nie. Izolacja danych między kancelariami jest podstawową zasadą platformy: każde zapytanie do bazy danych filtruje wyniki po identyfikatorze organizacji, a żaden element interfejsu nie może pokazać danych innej kancelarii. Prawnik jednej kancelarii nie uzyskuje dostępu do danych innej, nawet jeżeli obie korzystają z platformy.
 
-### Czy moje dane są używane do trenowania AI?
+### Czy dane kancelarii są wykorzystywane do trenowania modeli sztucznej inteligencji?
 
-Danaco nie wykorzystuje danych Twojej kancelarii — akt, dokumentów, pism, korespondencji — do trenowania własnych modeli ani baz wiedzy. Treść sprawy jest przekazywana do modelu Claude (Anthropic) wyłącznie w celu wykonania analizy; zasady przetwarzania przez dostawcę określają warunki jego usługi i umowa powierzenia przetwarzania danych.
+Nie. Danaco nie wykorzystuje danych kancelarii — akt, dokumentów, pism ani korespondencji — do trenowania własnych modeli ani baz wiedzy. Treść sprawy jest przekazywana do modelu Claude (Anthropic) wyłącznie w celu wykonania analizy; zasady przetwarzania przez dostawcę określają warunki jego usługi oraz umowa powierzenia przetwarzania danych.
 
 ### Kto ma dostęp do modelu AI?
 
-Dane uwierzytelniające do modelu AI znajdują się wyłącznie na serwerze backendowym. Nigdy w kodzie frontendu. Nigdy w odpowiedziach API. Nigdy w logach. Żaden użytkownik platformy — nawet administrator kancelarii — nie ma bezpośredniego dostępu do modelu.
+Dane uwierzytelniające do modelu AI znajdują się wyłącznie na serwerze warstwy serwerowej. Nie występują w kodzie warstwy klienckiej, w odpowiedziach API ani w dziennikach. Żaden użytkownik platformy, w tym administrator kancelarii, nie ma bezpośredniego dostępu do modelu.
 
 ### Czy platforma spełnia wymogi RODO?
 
-Tak. Zaplecze platformy działa w UE; treść sprawy trafia do dostawcy modelu AI (Anthropic, USA) zgodnie z umową powierzenia. Izolacja danych między organizacjami. Szyfrowanie w transmisji i at rest. Prawo do usunięcia danych. Minimalizacja przetwarzania — zbieramy tylko to co niezbędne do działania platformy. Szczegóły w umowie powierzenia przetwarzania danych.
+Tak. Zaplecze platformy działa w Unii Europejskiej, a treść sprawy trafia do dostawcy modelu AI (Anthropic, USA) zgodnie z umową powierzenia. Dane różnych organizacji są od siebie odizolowane, są szyfrowane w transmisji i w spoczynku, a użytkownik może żądać ich usunięcia. Przetwarzanie jest ograniczone do danych niezbędnych do działania platformy. Szczegóły określa umowa powierzenia przetwarzania danych.
 
-### Czy mogę poprosić o usunięcie wszystkich danych?
+### Czy można żądać usunięcia wszystkich danych?
 
-Tak. W każdej chwili możesz zażądać pełnego usunięcia danych kancelarii — spraw, dokumentów, korespondencji, danych klientów. Realizujemy to w ciągu 30 dni kalendarzowych. Po usunięciu — dane nie są odtwarzalne.
+Tak. W każdej chwili można żądać pełnego usunięcia danych kancelarii: spraw, dokumentów, korespondencji i danych klientów. Żądanie jest realizowane w ciągu 30 dni kalendarzowych. Po usunięciu dane nie są odtwarzalne.
 
-### Jak wygląda autoryzacja i logowanie?
+### Jak przebiega uwierzytelnianie i logowanie?
 
-JWT (token uwierzytelniający) z refresh tokenem w bezpiecznym ciasteczku (HttpOnly cookie — nie można go odczytać przez JavaScript, co chroni przed atakami XSS). Sesja wygasa po określonym czasie bezczynności. Możliwość włączenia 2FA (dwuskładnikowego uwierzytelniania).
+Platforma stosuje token JWT z tokenem odświeżania przechowywanym w bezpiecznym ciasteczku (HttpOnly — nie można go odczytać przez JavaScript, co chroni przed atakami typu XSS). Sesja wygasa po określonym czasie bezczynności. Możliwe jest włączenie uwierzytelniania dwuskładnikowego (2FA).
 
-### Czy platforma ma certyfikaty bezpieczeństwa?
+### Czy platforma posiada certyfikaty bezpieczeństwa?
 
-Infrastruktura opiera się na własnych serwerach Danaco oraz na Cloudflare (baza D1, dokumenty R2). Analizy wykonuje model Claude firmy Anthropic.
+Infrastruktura opiera się na własnych serwerach Danaco oraz na usługach Cloudflare (baza D1, dokumenty R2). Analizy wykonuje model Claude firmy Anthropic.
 
-### Co się stanie jeśli serwer padnie?
+### Co w razie awarii serwera?
 
-Usługi wznawiane są automatycznie przez nadzór systemowy, a dokumenty w Cloudflare R2 mają wbudowaną replikację.
+Usługi są wznawiane automatycznie przez nadzór systemowy, a dokumenty w Cloudflare R2 mają wbudowaną replikację.
 
-### Czy mogę eksportować swoje dane z platformy?
+### Czy dane można eksportować z platformy?
 
-Tak. W każdej chwili możesz wyeksportować akta spraw, dokumenty, pisma i dane klientów. Format eksportu: ZIP z dokumentami w DOCX/PDF i metadanymi w JSON. Nie jesteś „zamknięty” w platformie — Twoje dane są Twoje.
+Tak. W każdej chwili można wyeksportować akta spraw, dokumenty, pisma i dane klientów. Format eksportu: archiwum ZIP z dokumentami w formacie DOCX lub PDF i metadanymi w formacie JSON. Użytkownik nie jest uzależniony od platformy, a dane pozostają jego własnością.

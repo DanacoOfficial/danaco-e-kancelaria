@@ -11,6 +11,7 @@ import { TloNaglowka } from "@/components/pomoc/ElementyPomocy";
 import WzorTekst from "@/components/wzory/WzorTekst";
 import PanelUslugi from "@/components/wzory/PanelUslugi";
 import { WZORY, wzorPoSlugu } from "@/data/tresci";
+import { stronaPomocy } from "@/data/landing-pomoc";
 import { NAZWY_AKTOW, TEKST_STANU, ZRODLA } from "@/data/tresci/zrodla";
 import { PORADY } from "@/data/porady";
 import { articleSchema, faqPageSchema, jsonLdString } from "@/lib/schema";
@@ -41,7 +42,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       title: w.title,
       description: w.meta,
       url,
-      siteName: "e-kancelaria.app",
+      siteName: "e-kancelaria.app — Kancelaria pomocy prawnej online",
       locale: "pl_PL",
       type: "article",
     },
@@ -61,6 +62,7 @@ export default async function StronaWzoru({ params }: PageProps) {
   const w = wzorPoSlugu(pismo);
   if (!w) notFound();
 
+  const temat = stronaPomocy(w.pomoc);
   const zweryfikowano = dataWeryfikacji(w.zrodla);
   const url = `/wzory/${w.slug}`;
   const faq = faqPageSchema(w.faq.map((f) => ({ question: f.q, answer: f.a })));
@@ -107,6 +109,12 @@ export default async function StronaWzoru({ params }: PageProps) {
               </p>
               <h1 className="text-4xl md:text-5xl font-bold font-display leading-[1.1] mb-6 text-[var(--color-text-light)]">{w.h1}</h1>
               <p className="text-lg leading-relaxed text-[var(--color-text-light-secondary)]">{w.lead}</p>
+              {temat && (
+                <p className="mt-4 text-base leading-relaxed text-[var(--color-text-light-secondary)]">
+                  e-kancelaria.app — Kancelaria pomocy prawnej online: analiza sprawy i projekt pisma w PDF.{" "}
+                  <Link href={`/pomoc/${temat.slug}`} className="underline underline-offset-2 text-[var(--color-brand-gold)]">{temat.title}</Link>
+                </p>
+              )}
               <p className="mt-5 text-sm text-[var(--color-text-light-muted)]">
                 Stan prawny: {TEKST_STANU}. Przepisy i terminy z tej strony sprawdzono {naPolski(zweryfikowano)}.
               </p>

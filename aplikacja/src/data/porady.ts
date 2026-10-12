@@ -20,22 +20,22 @@ export type PoradaWpis = {
 };
 
 export const PORADY: PoradaWpis[] = [
-  { slug: "sprzeciw-od-nakazu-zaplaty",            tytul: "Jak napisać sprzeciw od nakazu zapłaty",                  priority: 0.9,  kategoria: "nakaz-zaplaty" },
-  { slug: "windykacja-jak-sie-bronic",             tytul: "Windykacja — jak się bronić skutecznie",                  priority: 0.85, kategoria: "windykacja" },
-  { slug: "wypowiedzenie-umowy-o-prace",           tytul: "Wypowiedzenie umowy o pracę — Twoje prawa",          priority: 0.85, kategoria: "prawo-pracy" },
-  { slug: "analiza-umowy-online",                  tytul: "Analiza umowy online — na co uważać",              priority: 0.85, kategoria: "pisma-procesowe" },
-  { slug: "reklamacja-konsumenta",                 tytul: "Reklamacja towaru — jak skutecznie złożyć",               priority: 0.85 },
-  { slug: "odszkodowanie-za-wypadek",              tytul: "Odszkodowanie za wypadek — ile i jak",           priority: 0.85 },
-  { slug: "rozwod-krok-po-kroku",                  tytul: "Rozwód krok po kroku — prawo i procedura",                priority: 0.9,  kategoria: "rozwod" },
-  { slug: "alimenty-jak-uzyskac",                  tytul: "Alimenty — jak skutecznie je uzyskać",                    priority: 0.9,  kategoria: "alimenty" },
-  { slug: "wezwanie-do-zaplaty-parking-market",    tytul: "Wezwanie za parking pod marketem — czy musisz płacić?",   priority: 0.9,  kategoria: "windykacja" },
-  { slug: "mandat-za-przekroczenie-predkosci",     tytul: "Przyjmować mandat za prędkość? Kiedy tak, kiedy nie",     priority: 0.9 },
-  { slug: "kontrola-drogowa-prawa-kierowcy",       tytul: "Kontrola drogowa — Twoje prawa jako kierowcy",            priority: 0.85 },
+  { slug: "sprzeciw-od-nakazu-zaplaty",            tytul: "Sprzeciw od nakazu zapłaty — jak napisać i w jakim terminie",                  priority: 0.9,  kategoria: "nakaz-zaplaty" },
+  { slug: "windykacja-jak-sie-bronic",             tytul: "Windykacja — wezwanie do zapłaty i zarzut przedawnienia",                  priority: 0.85, kategoria: "windykacja" },
+  { slug: "wypowiedzenie-umowy-o-prace",           tytul: "Odwołanie od wypowiedzenia umowy o pracę — prawa pracownika",          priority: 0.85, kategoria: "prawo-pracy" },
+  { slug: "analiza-umowy-online",                  tytul: "Analiza umowy przed podpisaniem — klauzule do weryfikacji",              priority: 0.85, kategoria: "pisma-procesowe" },
+  { slug: "reklamacja-konsumenta",                 tytul: "Reklamacja towaru i zwrot — jak złożyć reklamację",               priority: 0.85 },
+  { slug: "odszkodowanie-za-wypadek",              tytul: "Odszkodowanie za wypadek — wysokość i dochodzenie",           priority: 0.85 },
+  { slug: "rozwod-krok-po-kroku",                  tytul: "Pozew o rozwód — procedura krok po kroku",                priority: 0.9,  kategoria: "rozwod" },
+  { slug: "alimenty-jak-uzyskac",                  tytul: "Pozew o alimenty — jak uzyskać i egzekwować",                    priority: 0.9,  kategoria: "alimenty" },
+  { slug: "wezwanie-do-zaplaty-parking-market",    tytul: "Wezwanie do zapłaty za parking pod marketem — czy trzeba płacić?",   priority: 0.9,  kategoria: "windykacja" },
+  { slug: "mandat-za-przekroczenie-predkosci",     tytul: "Mandat za przekroczenie prędkości — przyjąć czy odmówić?",     priority: 0.9 },
+  { slug: "kontrola-drogowa-prawa-kierowcy",       tytul: "Kontrola drogowa — prawa i obowiązki kierowcy",            priority: 0.85 },
   { slug: "spadek-krok-po-kroku",                  tytul: "Spadek krok po kroku — przyjęcie, odrzucenie, terminy",   priority: 0.9,  kategoria: "spadki" },
   { slug: "sprawa-spadkowa-polsko-niemiecka-2026", tytul: "Polsko-niemiecka sprawa spadkowa 2026",                   priority: 0.9,  kategoria: "spadki" },
-  { slug: "e-sad-elektroniczny-nakaz-zaplaty",     tytul: "e-Sąd i elektroniczny nakaz zapłaty",           priority: 0.9,  kategoria: "nakaz-zaplaty" },
-  { slug: "egzekucja-komornicza-w-pigulce",        tytul: "Egzekucja komornicza w pigułce",                          priority: 0.85, kategoria: "windykacja" },
-  { slug: "upadlosc-konsumencka",                  tytul: "Upadłość konsumencka — krok po kroku",                    priority: 0.85 },
+  { slug: "e-sad-elektroniczny-nakaz-zaplaty",     tytul: "Elektroniczny nakaz zapłaty z e-Sądu (EPU) — sprzeciw",           priority: 0.9,  kategoria: "nakaz-zaplaty" },
+  { slug: "egzekucja-komornicza-w-pigulce",        tytul: "Egzekucja komornicza — zajęcie konta, skarga na komornika",                          priority: 0.85, kategoria: "windykacja" },
+  { slug: "upadlosc-konsumencka",                  tytul: "Upadłość konsumencka — przesłanki i przebieg",                    priority: 0.85 },
 ];
 
 export const SLUGI_PORAD = PORADY.map((p) => p.slug);

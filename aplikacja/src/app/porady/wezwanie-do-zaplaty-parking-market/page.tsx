@@ -27,7 +27,7 @@ import { MINUT_ANALIZY } from "@/data/czas-realizacji";
 /* ─── METADATA ──────────────────────────────────────────────────────────── */
 
 export const metadata: Metadata = {
-  title: "Wezwanie za parking pod marketem",
+  title: "Wezwanie do zapłaty za parking pod marketem",
   description:
     "Wezwanie do zapłaty za parking pod Lidlem czy Biedronką od APCOA, City Parking Group lub innej firmy? Sprawdź, czy doszło do zawarcia umowy i jak odpowiedzieć na wezwanie.",
   keywords: [
@@ -47,7 +47,7 @@ export const metadata: Metadata = {
     description:
       "Wezwanie do zapłaty za parking pod marketem? Sprawdź, czy doszło do zawarcia umowy i jak odpowiedzieć.",
     url: "https://e-kancelaria.app/porady/wezwanie-do-zaplaty-parking-market",
-    siteName: "e-kancelaria.app",
+    siteName: "e-kancelaria.app — Kancelaria pomocy prawnej online",
     locale: "pl_PL",
     type: "article",
     images: [
@@ -454,7 +454,7 @@ export default function WezwanieParkingMarketPage() {
                 Gotowe pismo — odpowiedź na wezwanie albo sprzeciw od nakazu zapłaty
               </h3>
               <p className="text-base mb-6 max-w-xl" style={{ color: "var(--color-text-light-secondary)" }}>
-                Platforma e-kancelaria.app przygotuje profesjonalną odpowiedź kwestionującą
+                Kancelaria pomocy prawnej online (e-kancelaria.app) przygotuje profesjonalną odpowiedź kwestionującą
                 podstawę prawną wezwania lub pełny sprzeciw od nakazu zapłaty — gotowy do
                 wysłania. Od 399 zł netto, w ~{MINUT_ANALIZY} od zgłoszenia.
               </p>

@@ -15,7 +15,7 @@ Obowiązuje od: 23.10.2026 r.
 ## § 2. Definicje
 
 1. Użyte w Regulaminie pojęcia oznaczają:
-   - a) „Platforma” — serwis internetowy dostępny pod adresem e-kancelaria.app, za pośrednictwem którego Użytkownik może korzystać z funkcjonalności opisanych w Regulaminie;
+   - a) „Platforma” — serwis internetowy dostępny pod adresem e-kancelaria.app i prowadzony pod nazwą „e-kancelaria.app — Kancelaria pomocy prawnej online”, za pośrednictwem którego Użytkownik może korzystać z funkcjonalności opisanych w Regulaminie;
    - b) „Operator” — Danaco Holding Group sp. z o.o., świadcząca usługi drogą elektroniczną oraz oferująca Usługi za pośrednictwem Platformy;
    - c) „Użytkownik” — osoba fizyczna, osoba prawna lub jednostka organizacyjna korzystająca z Platformy;
    - d) „Konsument” — Użytkownik będący osobą fizyczną zawierającą Umowę niezwiązaną bezpośrednio z jego działalnością gospodarczą lub zawodową;
@@ -56,7 +56,7 @@ Obowiązuje od: 23.10.2026 r.
    - h) udostępnianiu symulatora LexArena w ramach zakupionego pakietu;
    - i) prowadzeniu Konta i Przestrzeni konta;
    - j) udostępnianiu DanacoLex w formie repozytorium oraz wyszukiwarki z asystentem sztucznej inteligencji.
-2. Usługi świadczone drogą elektroniczną w zakresie samego korzystania z Platformy, w tym prowadzenie Konta z Przestrzenią konta o pojemności 20 MB i korzystanie z DanacoLex w formie repozytorium, są nieodpłatne, z zastrzeżeniem że zawarcie Umowy o Usługę, Umowy o Plan konta oraz nabycie Kredytów AI i Zapytań jednorazowych ma charakter odpłatny zgodnie z aktualną ofertą cenową.
+2. Usługi świadczone drogą elektroniczną w zakresie samego korzystania z Platformy, w tym prowadzenie Konta z Przestrzenią konta o pojemności 20 MB i korzystanie z DanacoLex w formie repozytorium, są nieodpłatne, z zastrzeżeniem, że zawarcie Umowy o Usługę, Umowy o Plan konta oraz nabycie Kredytów AI i Zapytań jednorazowych ma charakter odpłatny zgodnie z aktualną ofertą cenową.
 3. Platforma umożliwia Użytkownikowi złożenie Zamówienia dotyczącego Usługi, której zakres jest każdorazowo określany przez opis oferty, Regulamin, OWU oraz treść przekazanych przez Użytkownika Materiałów.
 4. Usługa ma charakter informacyjny, analityczny i pomocniczy.
 5. Usługa nie stanowi świadczenia zastępstwa procesowego, reprezentacji przed organami, stałej obsługi prawnej ani usług zastrzeżonych wyłącznie dla zawodów regulowanych, chyba że wyraźnie wskazano inaczej w treści oferty i istnieją ku temu podstawy prawne.
@@ -102,7 +102,7 @@ Obowiązuje od: 23.10.2026 r.
 3. Złożenie Zamówienia wymaga potwierdzenia przez Użytkownika, że:
    - a) podał prawdziwe dane;
    - b) przekazywane Materiały są zgodne z prawem;
-   - c) posiada uprawnienie do przekazania Materiałów;
+   - c) jest uprawniony do przekazania Materiałów;
    - d) zapoznał się z charakterem Usługi i jej ograniczeniami.
 4. Zawarcie Umowy następuje z chwilą skutecznego dokonania płatności przez Użytkownika, chyba że z architektury procesu zakupowego wyraźnie wynika wcześniejszy moment zawarcia Umowy.
 5. Po zawarciu Umowy Operator przesyła na wskazany adres poczty elektronicznej potwierdzenie zawarcia Umowy, o ile jest to wymagane albo przewidziane w funkcjonowaniu Platformy.

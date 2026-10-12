@@ -3,7 +3,7 @@ Obowiązuje od: 08.10.2026 r.
 
 ## § 1. Postanowienia ogólne
 
-1. Niniejsza Polityka reklamacji i zasad rozpatrywania zgłoszeń określa zasady składania, przyjmowania oraz rozpatrywania reklamacji dotyczących usług świadczonych za pośrednictwem platformy **e-kancelaria.app**, dalej jako „Platforma”.
+1. Niniejsza Polityka reklamacji i zasad rozpatrywania zgłoszeń określa zasady składania, przyjmowania oraz rozpatrywania reklamacji dotyczących usług świadczonych za pośrednictwem platformy **e-kancelaria.app — Kancelaria pomocy prawnej online**, dalej jako „Platforma”.
 2. Właścicielem i operatorem Platformy jest **Danaco Holding Group sp. z o.o.** z siedzibą w Cieszynie, dalej jako „Operator”.
 3. Dokument ma charakter uzupełniający wobec Regulaminu, OWU oraz innych dokumentów kontraktowych obowiązujących na Platformie.
 4. Niniejsza polityka ma na celu uporządkowanie procesu reklamacyjnego, zwiększenie przejrzystości komunikacji z Użytkownikiem oraz określenie standardów organizacyjnych związanych z obsługą zgłoszeń.

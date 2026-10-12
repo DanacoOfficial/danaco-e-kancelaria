@@ -3,7 +3,7 @@ Obowiązuje od: 12.04.2026 r.
 
 ## § 1. Postanowienia ogólne
 
-1. Niniejszy dokument określa podstawowe zasady ochrony danych osobowych stosowane przez **Danaco Holding Group sp. z o.o.** w związku z funkcjonowaniem platformy **e-kancelaria.app**, dalej jako „Platforma”.
+1. Niniejszy dokument określa podstawowe zasady ochrony danych osobowych stosowane przez **Danaco Holding Group sp. z o.o.** w związku z funkcjonowaniem platformy **e-kancelaria.app — Kancelaria pomocy prawnej online**, dalej jako „Platforma”.
 2. Dokument ma charakter organizacyjny i informacyjny oraz stanowi uzupełnienie Polityki prywatności, Regulaminu, OWU oraz innych dokumentów obowiązujących na Platformie.
 3. Celem dokumentu jest wskazanie zasad legalności, poufności, integralności, rozliczalności i minimalizacji przetwarzania danych osobowych oraz podstawowych środków bezpieczeństwa organizacyjnego i technicznego.
 4. W sprawach nieuregulowanych niniejszym dokumentem zastosowanie mają odpowiednie przepisy prawa, w szczególności RODO oraz krajowe przepisy dotyczące ochrony danych osobowych.

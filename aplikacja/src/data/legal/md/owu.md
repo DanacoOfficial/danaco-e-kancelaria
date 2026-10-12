@@ -8,7 +8,7 @@ Obowiązuje od: 23.10.2026 r.
    - b) „Użytkowniku” — rozumie się przez to osobę fizyczną, osobę prawną albo jednostkę organizacyjną korzystającą z Usługi;
    - c) „Konsumencie” — rozumie się przez to Użytkownika będącego konsumentem w rozumieniu przepisów Kodeksu cywilnego;
    - d) „Przedsiębiorcy na prawach konsumenta” — rozumie się przez to osobę fizyczną zawierającą umowę bezpośrednio związaną z jej działalnością gospodarczą, gdy z treści tej umowy wynika, że nie posiada ona dla tej osoby charakteru zawodowego, wynikającego w szczególności z przedmiotu wykonywanej działalności gospodarczej;
-   - e) „Platformie” — rozumie się przez to system teleinformatyczny, za pośrednictwem którego zawierana jest Umowa i realizowana jest Usługa;
+   - e) „Platformie” — rozumie się przez to system teleinformatyczny „e-kancelaria.app — Kancelaria pomocy prawnej online”, za pośrednictwem którego zawierana jest Umowa i realizowana jest Usługa;
    - f) „Usłudze” — rozumie się przez to jednorazowe opracowanie i dostarczenie treści cyfrowej zawierającej analizę prawną, informacyjną lub analityczną sporządzoną na podstawie materiałów przekazanych przez Użytkownika;
    - g) „Treści cyfrowej” — rozumie się przez to dane wytwarzane i dostarczane w postaci cyfrowej, w szczególności plik PDF;
    - h) „Materiałach” — rozumie się przez to wszelkie dokumenty, informacje, opisy, dane, załączniki oraz oświadczenia przekazane przez Użytkownika w związku z zamówieniem Usługi;

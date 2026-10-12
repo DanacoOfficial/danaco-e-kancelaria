@@ -29,7 +29,7 @@ import { MINUT_ANALIZY } from "@/data/czas-realizacji";
 /* ─── METADATA ───────────────────────────────────────────────────────────────────── */
 
 export const metadata: Metadata = {
-  title: "Alimenty — jak uzyskać i egzekwować",
+  title: "Pozew o alimenty — jak uzyskać i egzekwować",
   description:
     "Kompleksowy przewodnik po alimentach: komu się należą, jak wyliczyć kwotę, jak złożyć pozew i egzekwować świadczenia. Fundusz Alimentacyjny i art. 209 KK.",
   keywords: [
@@ -50,9 +50,9 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Alimenty — jak uzyskać i egzekwować",
     description:
-      "Komu należą się alimenty, jaka kwota, jak napisać pozew i co zrobić gdy rodzic nie płaci. Praktyczny przewodnik rodzinno-prawny.",
+      "Komu przysługują alimenty, w jakiej wysokości, jak sporządzić pozew i jak postąpić, gdy zobowiązany nie płaci. Przewodnik z zakresu prawa rodzinnego.",
     url: "https://e-kancelaria.app/porady/alimenty-jak-uzyskac",
-    siteName: "e-kancelaria.app",
+    siteName: "e-kancelaria.app — Kancelaria pomocy prawnej online",
     locale: "pl_PL",
     type: "article",
     images: [

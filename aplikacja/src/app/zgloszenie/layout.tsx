@@ -11,6 +11,11 @@ export const metadata: Metadata = {
     title: "Złóż zgłoszenie — e-kancelaria.app",
     description: `Wgraj dokumenty, opisz sprawę. Analiza prawna i gotowe pismo procesowe — ${KROTKO_CZAS_ANALIZY}.`,
     url: "https://e-kancelaria.app/zgloszenie",
+    siteName: "e-kancelaria.app",
+    locale: "pl_PL",
+    type: "website",
+    // Obraz udostępnienia jak na pozostałych stronach sprzedażowych (kontrola SEO 12.10.2026: brak og:image na /zgloszenie).
+    images: [{ url: "https://e-kancelaria.app/og-image.png", width: 1200, height: 630, alt: "e-kancelaria.app — Pomoc prawna online" }],
   },
 };
 

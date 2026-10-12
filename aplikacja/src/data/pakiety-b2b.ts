@@ -10,17 +10,17 @@ export interface PakietKredytowB2B {
   wyrozniony: boolean;
 }
 
-const ZAKRES = ["Analizy i pisma procesowe w panelu i przez REST API", "Wyszukiwarka AI bazy LEX", "Wsparcie e-mail"];
+const ZAKRES = ["Analizy i pisma procesowe w panelu i przez REST API", "Wyszukiwarka z asystentem bazy LEX", "Wsparcie e-mail"];
 
 export const PAKIETY_B2B: readonly PakietKredytowB2B[] = [
-  { id: "b2b-starter", nazwa: "Starter", kredyty: 5_000, nettoGr: 30_000, zakres: ["5 000 kredytów AI", ...ZAKRES], wyrozniony: false },
+  { id: "b2b-starter", nazwa: "Starter", kredyty: 5_000, nettoGr: 30_000, zakres: ["5 000 kredytów analitycznych", ...ZAKRES], wyrozniony: false },
   {
     id: "b2b-professional", nazwa: "Professional", kredyty: 25_000, nettoGr: 137_500,
-    zakres: ["25 000 kredytów AI", ...ZAKRES, "Niższa cena kredytu niż w pakiecie Starter"], wyrozniony: true,
+    zakres: ["25 000 kredytów analitycznych", ...ZAKRES, "Niższa cena kredytu niż w pakiecie Starter"], wyrozniony: true,
   },
   {
     id: "b2b-enterprise", nazwa: "Enterprise", kredyty: 100_000, nettoGr: 450_000,
-    zakres: ["100 000 kredytów AI", ...ZAKRES, "Najniższa cena kredytu"], wyrozniony: false,
+    zakres: ["100 000 kredytów analitycznych", ...ZAKRES, "Najniższa cena kredytu"], wyrozniony: false,
   },
 ];
 

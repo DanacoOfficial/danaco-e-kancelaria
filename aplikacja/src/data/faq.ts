@@ -7,8 +7,8 @@ const NAJDROZSZY_PAKIET = BASE_PLANS.reduce((max, p) => (p.price > max.price ? p
 
 export const faqItems: FAQItem[] = [
   {
-    q: "Czy to jest kancelaria adwokacka?",
-    a: "Nie. e-kancelaria.app to platforma pomocy prawnej online, która wykorzystuje zaawansowany system analizy prawnej. Nie jest kancelarią adwokacką ani radcowską. Dostarczamy analizę prawną, strategię działania i gotowe pisma procesowe oparte na aktualnych przepisach i orzecznictwie.",
+    q: "Czym jest e-kancelaria.app?",
+    a: "e-kancelaria.app to Kancelaria pomocy prawnej online, która wykorzystuje zaawansowany system analizy prawnej. Dostarczamy analizę prawną, strategię działania i gotowe pisma procesowe oparte na aktualnych przepisach i orzecznictwie.",
   },
   {
     q: "Co jeśli analiza mnie nie zadowoli? Czy mogę odzyskać pieniądze?",
@@ -24,15 +24,15 @@ export const faqItems: FAQItem[] = [
   },
   {
     q: "Czy mogę użyć analizy w sądzie?",
-    a: "Analiza zawiera podstawy prawne, orzecznictwo i gotowe pisma procesowe z sygnaturami orzeczeń. Możesz wykorzystać je jako materiał pomocniczy przy sporządzaniu pism lub jako punkt wyjścia do konsultacji z adwokatem.",
+    a: "Analiza zawiera podstawy prawne, orzecznictwo i gotowe pisma procesowe z sygnaturami orzeczeń. Możesz wykorzystać je jako materiał pomocniczy przy sporządzaniu pism.",
   },
   {
     q: "Co jeśli moja sprawa jest skomplikowana?",
-    a: "System analizuje każdą sprawę indywidualnie, niezależnie od stopnia skomplikowania. Jeśli wykryje, że sprawa wymaga osobistej konsultacji z prawnikiem, poinformuje Cię o tym w analizie.",
+    a: "System analizuje każdą sprawę indywidualnie, niezależnie od stopnia skomplikowania.",
   },
   {
     q: "Czy moje dane są bezpieczne?",
-    a: "Dane są chronione technicznie: szyfrowanie w transmisji (TLS) oraz w spoczynku w usługach Cloudflare (AES-256). Aplikacja i serwer analizy działają na serwerach OVH we Francji (UE). Treść zgłoszenia jest przekazywana do modelu językowego Claude (Anthropic, USA) — szczegóły znajdziesz w Polityce prywatności. Usunięcie danych możliwe jest na Twoje żądanie.",
+    a: "Dane są chronione technicznie: szyfrowanie w transmisji (TLS) oraz w spoczynku w usługach Cloudflare (AES-256). Aplikacja i serwer analizy działają na serwerach OVH we Francji (UE). Treść zgłoszenia jest przekazywana dostawcy usług przetwarzania danych (Anthropic, USA) — szczegóły znajdziesz w Polityce prywatności. Usunięcie danych możliwe jest na Twoje żądanie.",
   },
   {
     q: "Jakie formy płatności akceptujecie?",

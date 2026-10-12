@@ -30,7 +30,7 @@ import { MINUT_ANALIZY, MIN_ANALIZY } from "@/data/czas-realizacji";
 /* ─── METADATA ───────────────────────────────────────────────── */
 
 export const metadata: Metadata = {
-  title: "e-Sąd i elektroniczny nakaz zapłaty",
+  title: "Elektroniczny nakaz zapłaty z e-Sądu (EPU) — sprzeciw",
   description:
     "e-Sąd w Lublinie i EPU: jak działa, co zrobić, gdy przychodzi nakaz zapłaty, jak wnieść sprzeciw i uniknąć egzekucji komorniczej. Art. 505(28)–505(39) KPC.",
   keywords: [
@@ -54,7 +54,7 @@ export const metadata: Metadata = {
     description:
       "Masz nakaz zapłaty z Sądu Rejonowego Lublin-Zachód? Wyjaśniamy jak działa EPU, jak wnieść sprzeciw i co robić, gdy roszczenie jest przedawnione.",
     url: "https://e-kancelaria.app/porady/e-sad-elektroniczny-nakaz-zaplaty",
-    siteName: "e-kancelaria.app",
+    siteName: "e-kancelaria.app — Kancelaria pomocy prawnej online",
     locale: "pl_PL",
     type: "article",
     images: [
@@ -138,7 +138,7 @@ const faqSchema = {
       name: "Czy sprzeciw od e-nakazu jest płatny?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Nie. Ustawa o kosztach sądowych w sprawach cywilnych nie przewiduje opłaty od sprzeciwu od nakazu zapłaty wydanego w postępowaniu upominawczym, w tym w EPU (opłatę przewiduje tylko od zarzutów od nakazu wydanego w postępowaniu nakazowym — art. 19 ust. 4). Sprzeciwu nie musisz uzasadniać merytorycznie — wystarczy wskazać, czy zaskarżasz nakaz w całości, czy w części — ale zarzuty, które trzeba zgłosić przed wdaniem się w spór co do istoty sprawy, przedstaw w sprzeciwie pod rygorem ich utraty (art. 480(3) § 2 KPC). Po wniesieniu sprzeciwu nakaz traci moc w zaskarżonej części (art. 505 § 2 KPC).",
+        text: "Nie. Sprzeciw od nakazu zapłaty wydanego w elektronicznym postępowaniu upominawczym (EPU) nie podlega opłacie; opłatę ponosi się za wniesienie pozwu elektronicznego (opłatę od zarzutów przewiduje się w odniesieniu do nakazu wydanego w postępowaniu nakazowym — art. 19 ust. 4). Sprzeciwu nie musisz uzasadniać merytorycznie — wystarczy wskazać, czy zaskarżasz nakaz w całości, czy w części — ale zarzuty, które trzeba zgłosić przed wdaniem się w spór co do istoty sprawy, przedstaw w sprzeciwie pod rygorem ich utraty (art. 480(3) § 2 KPC). Po wniesieniu sprzeciwu nakaz traci moc w zaskarżonej części (art. 505 § 2 KPC).",
       },
     },
     {
@@ -841,7 +841,7 @@ export default function ESadElektronicznyNakazZaplatyPage() {
                     {[
                       {
                         label: "Jest darmowy",
-                        desc: "Ustawa o kosztach sądowych w sprawach cywilnych nie przewiduje opłaty od sprzeciwu od nakazu zapłaty wydanego w postępowaniu upominawczym. Żadnych 100 zł, żadnych 30 zł — zero.",
+                        desc: "Sprzeciw od nakazu zapłaty wydanego w elektronicznym postępowaniu upominawczym (EPU) nie podlega opłacie. Opłatę ponosi się za wniesienie pozwu elektronicznego, nie za sprzeciw.",
                       },
                       {
                         label: "Nie wymaga uzasadnienia merytorycznego",
@@ -1455,7 +1455,7 @@ export default function ESadElektronicznyNakazZaplatyPage() {
                     className="inline-flex items-center gap-2 px-7 py-3.5 rounded-[var(--radius-button)] font-semibold text-white transition-colors shadow-md text-sm"
                     style={{ background: "var(--color-brand-primary)" }}
                   >
-                    Przygotuj sprzeciw z AI
+                    Przygotuj sprzeciw online
                     <ArrowRight size={16} />
                   </Link>
                   <p

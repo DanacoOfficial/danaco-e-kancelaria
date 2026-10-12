@@ -97,7 +97,7 @@ export function getResponse(input: string): { text: string; suggestions: string[
   if (has("płatność") && has("bezpieczna"))
     return { text: "Tak — płatności obsługuje Stripe, certyfikowany system PCI DSS Level 1. Nie przechowujemy danych Twojej karty. BLIK jest obsługiwany bezpośrednio przez polskiego operatora.", suggestions: ["Jak szybko dostanę wynik?"] };
   if (has("dane są bezpieczne") || has("bezpiecz"))
-    return { text: "Dbamy o bezpieczeństwo: połączenie jest szyfrowane (TLS 1.3), a dane w usługach Cloudflare — w spoczynku (AES-256). Aplikacja działa na serwerach w UE, a do analizy treść zgłoszenia trafia do modelu Claude (Anthropic, USA) — szczegóły w Polityce prywatności. Danych nie sprzedajemy. Możesz zażądać usunięcia danych w dowolnym momencie (RODO art. 17) albo usunąć konto w panelu.", suggestions: ["Kto ma dostęp do moich danych?", "Dalej do następnego kroku"] };
+    return { text: "Dbamy o bezpieczeństwo: połączenie jest szyfrowane (TLS 1.3), a dane w usługach Cloudflare — w spoczynku (AES-256). Aplikacja działa na serwerach w UE, a do analizy treść zgłoszenia trafia do dostawcy usług przetwarzania danych (Anthropic, USA) — szczegóły w Polityce prywatności. Danych nie sprzedajemy. Możesz zażądać usunięcia danych w dowolnym momencie (RODO art. 17) albo usunąć konto w panelu.", suggestions: ["Kto ma dostęp do moich danych?", "Dalej do następnego kroku"] };
 
   // Dokumenty
   // Akcje nawigacyjne
@@ -106,7 +106,7 @@ export function getResponse(input: string): { text: string; suggestions: string[
 
   // Savings calculator
   if (has("oszczędzę") || has("oszczędze") || has("vs adwokat") || has("ile zaoszczędze") || has("porównanie") || has("kosztuje adwokat"))
-    return { text: "💰 Orientacyjne porównanie kosztów (stawki kancelarii różnią się zależnie od sprawy i miasta):\n\n🏛️ Tradycyjna obsługa prawna:\n• Konsultacja: ~200-400 zł\n• Pismo procesowe: ~800-1500 zł\n• Prowadzenie sprawy: ~2000-5000 zł\n\n⚡ e-kancelaria.app:\n• Analiza + pismo: 399 zł netto\n• Czas: do 15 minut\n\nNie zastępujemy adwokata — przygotowujemy analizę i projekt pisma.", suggestions: ["Który pakiet wybrać?", "Wypełnij formularz"] };
+    return { text: "💰 Orientacyjne porównanie kosztów (stawki kancelarii różnią się zależnie od sprawy i miasta):\n\n🏛️ Tradycyjna obsługa prawna:\n• Konsultacja: ~200-400 zł\n• Pismo procesowe: ~800-1500 zł\n• Prowadzenie sprawy: ~2000-5000 zł\n\n⚡ e-kancelaria.app:\n• Analiza + pismo: 399 zł netto\n• Czas: do 15 minut\n\nPrzygotowujemy analizę i projekt pisma.", suggestions: ["Który pakiet wybrać?", "Wypełnij formularz"] };
 
   // Dokumenty — SPECYFICZNE pytania PRZED ogólnym matcherem "dokument"
   if (has("nie mam dokumentów") || has("bez dokumentów") || has("nie mam dokument"))
@@ -179,7 +179,7 @@ export function getResponse(input: string): { text: string; suggestions: string[
   if (has("muszę podać kwotę") || has("czy kwota"))
     return { text: "Podanie kwoty nie jest obowiązkowe, ale bardzo pomaga w analizie — pozwala nam ocenić proporcjonalność roszczeń i dobrać odpowiednią strategię. Wpisz orientacyjną kwotę jeśli ją znasz.", suggestions: ["Co jeśli nie znam kwoty?", "Dalej do następnego kroku"] };
   if (has("kto ma dostęp") || has("dostęp do danych") || has("dostęp do moich"))
-    return { text: "Zgłoszenie przetwarza zautomatyzowany system analizy. Dostęp administracyjny ma wyłącznie upoważniony personel Operatora, w zakresie niezbędnym do działania usługi i bezpieczeństwa; danych nie sprzedajemy. Szczegóły opisuje Polityka prywatności.", suggestions: ["Czy mogę usunąć dane?", "Dalej do następnego kroku"] };
+    return { text: "Zgłoszenie przetwarza system analizy platformy. Dostęp administracyjny ma wyłącznie upoważniony personel Operatora, w zakresie niezbędnym do działania usługi i bezpieczeństwa; danych nie sprzedajemy. Szczegóły opisuje Polityka prywatności.", suggestions: ["Czy mogę usunąć dane?", "Dalej do następnego kroku"] };
   if (has("co to zmienia") || has("zmienia w analizie"))
     return { text: "Wybór kategorii wpływa na to, jakie pytania zobaczysz w wywiadzie i jak będzie przeprowadzona analiza. System dostosowuje głębokość i kierunek analizy do rodzaju sprawy. Cena zależy od pakietu, nie od kategorii.", suggestions: ["Który pakiet wybrać?"] };
   if (has("dalej") && (has("krok") || has("dokumentów") || has("bez")))

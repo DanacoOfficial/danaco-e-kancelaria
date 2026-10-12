@@ -2,44 +2,44 @@
 
 ### Ile kosztuje analiza?
 
-Cena jest ryczałtowa i zależy od wybranego pakietu, a nie od liczby słów w dokumencie. Pakiety kosztują od 149 zł netto (analiza prawna sprawy) do 549 zł netto (analiza, strategia, pismo i mapa sprawy); najtańszy pakiet z projektem pisma procesowego kosztuje 399 zł netto. Limit stron i rozmiaru dokumentów zależy od pakietu. Dodatki i konsultacja ekspercka są płatne osobno, a aktualne zestawienie znajdziesz w cenniku. Cenę zobaczysz przed płatnością — żadnych niespodzianek.
+Cena ma charakter ryczałtowy i zależy od wybranego pakietu, a nie od liczby słów w dokumencie. Pakiety kosztują od 149 zł netto (analiza prawna sprawy) do 549 zł netto (analiza, strategia, pismo i mapa sprawy); najtańszy pakiet z projektem pisma procesowego kosztuje 399 zł netto. Limit stron i rozmiaru dokumentów zależy od pakietu. Dodatki i konsultacja ekspercka są płatne osobno, a aktualne zestawienie zawiera cennik. Cena jest prezentowana przed płatnością.
 
-### Co jest wliczone w cenę?
+### Co obejmuje cena?
 
-Zakres zależy od pakietu. W pakietach znajdziesz analizę prawną Twojej sprawy z powołaniem na przepisy, rekomendację działań, a w wyższych pakietach także strategię z wariantami, orzecznictwo z sygnaturami, projekt pisma procesowego (w formacie PDF) i mapę sprawy. Szczegóły każdego pakietu opisuje cennik.
+Zakres zależy od pakietu. Pakiety obejmują analizę prawną sprawy z powołaniem na przepisy i rekomendację działań, a pakiety wyższe także strategię z wariantami, orzecznictwo z sygnaturami, projekt pisma procesowego (w formacie PDF) i mapę sprawy. Szczegółowy zakres każdego pakietu określa cennik.
 
-### Czemu pakiety mają różne ceny?
+### Dlaczego pakiety mają różne ceny?
 
-Różnią się zakresem: im wyższy pakiet, tym szerszy zakres analizy (np. strategia z wariantami, orzecznictwo z sygnaturami, projekt pisma, mapa sprawy) i większy limit stron dokumentów.
+Pakiety różnią się zakresem: im wyższy pakiet, tym szerszy zakres analizy (np. strategia z wariantami, orzecznictwo z sygnaturami, projekt pisma, mapa sprawy) i większy limit stron dokumentów.
 
-### Czy cena jest jednorazowa czy to abonament?
+### Czy cena ma charakter jednorazowy, czy jest to abonament?
 
-Jednorazowa. Płacisz raz za jedną analizę. Nie ma subskrypcji, nie ma automatycznego odnawiania, nie ma żadnych ukrytych opłat. Po zapłaceniu nie pobieramy żadnych dodatkowych kwot.
+Cena jest jednorazowa: opłata dotyczy jednej analizy. Usługa nie obejmuje subskrypcji ani automatycznego odnawiania, a po dokonaniu płatności Operator nie pobiera żadnych dodatkowych kwot.
 
-### Jakie metody płatności akceptujecie?
+### Jakie metody płatności są akceptowane?
 
-BLIK, karta płatnicza (Visa, Mastercard), Google Pay, Apple Pay, Klarna, Revolut Pay oraz Link. Płatność obsługiwana przez bezpiecznego operatora Stripe.
+BLIK, karta płatnicza (Visa, Mastercard), Google Pay, Apple Pay, Klarna, Revolut Pay oraz Link. Płatności obsługuje operator płatności Stripe.
 
-### Czy dostaję fakturę?
+### Czy wystawiana jest faktura?
 
-Tak. Po dokonaniu płatności napisz na support@e-kancelaria.app, podając numer zamówienia i dane do faktury VAT — wystawimy ją na ich podstawie.
+Tak. Po dokonaniu płatności należy napisać na adres support@e-kancelaria.app, podając numer zamówienia i dane do faktury VAT; faktura zostanie wystawiona na ich podstawie.
 
-### Czy mogę zapłacić przelewem tradycyjnym?
+### Czy możliwa jest zapłata przelewem tradycyjnym?
 
-Standardowo płatność odbywa się online — BLIKiem, kartą, Google Pay lub Apple Pay. Przelew tradycyjny nie jest dostępny w kasie. Jeśli z jakiegoś powodu nie możesz zapłacić online, napisz do nas — znajdziemy rozwiązanie.
+Płatność odbywa się online: BLIKiem, kartą, Google Pay lub Apple Pay. Przelew tradycyjny nie jest dostępny w kasie. Jeżeli z ważnego powodu nie można zapłacić online, należy skontaktować się z Operatorem w celu ustalenia innego sposobu płatności.
 
-### Co jeśli nie jestem zadowolony z analizy?
+### Co w razie niezadowolenia z analizy?
 
-Jeśli analiza zawiera błąd merytoryczny — napisz na support@e-kancelaria.app; zgłoszenie rozpatrujemy zgodnie z Polityką reklamacji (w ciągu 14 dni). Samo niezadowolenie z oceny prawnej nie jest błędem, ale każdy przypadek rozpatrujemy indywidualnie.
+Jeżeli analiza zawiera błąd merytoryczny, należy zgłosić go na adres support@e-kancelaria.app; zgłoszenie jest rozpatrywane zgodnie z Polityką reklamacji (w terminie 14 dni). Samo niezadowolenie z oceny prawnej nie stanowi błędu, lecz każdy przypadek jest rozpatrywany indywidualnie.
 
-### Czy jest opcja droższej, bardziej szczegółowej analizy?
+### Czy dostępna jest bardziej szczegółowa analiza?
 
-Tak. Dla spraw złożonych lub o wysokiej stawce oferujemy analizę indywidualną VIP — od 1000 zł netto, z czasem realizacji do 72 godzin. To osobne zapytanie, nie standardowy formularz. Napisz do nas opisując sprawę — wycenimy indywidualnie.
+Tak. Dla spraw złożonych lub o wysokiej stawce Operator oferuje analizę indywidualną VIP — od 1000 zł netto, z czasem realizacji do 72 godzin. Jest to odrębne zapytanie, a nie standardowy formularz; po opisaniu sprawy Operator ustala cenę indywidualnie.
 
-### Skąd wiem ile zapłacę zanim zapłacę?
+### Skąd wiadomo, ile wyniesie cena, zanim zostanie zapłacona?
 
-Cenę widzisz po wyborze pakietu i dodatków, przed płatnością — w koszyku formularza pokazujemy dokładną kwotę do zapłaty. Nie zapłacisz ani złotówki nie wiedząc ile to będzie kosztować.
+Cena jest prezentowana po wyborze pakietu i dodatków, przed płatnością: koszyk formularza pokazuje dokładną kwotę do zapłaty. Płatność następuje dopiero po zapoznaniu się z nią.
 
-### Czy mogę zadać pytania do wyniku?
+### Czy można zadawać pytania dotyczące wyniku?
 
-Asystent na stronie pomoże zrozumieć pojęcia i kolejne kroki, a wątpliwości co do treści wyniku możesz zgłosić na support@e-kancelaria.app. Jeśli potrzebujesz indywidualnej konsultacji prawnika, wybierz Konsultację ekspercką.
+Asystent dostępny na stronie wyjaśnia pojęcia i kolejne czynności, a wątpliwości co do treści wyniku można zgłosić na adres support@e-kancelaria.app. Indywidualna konsultacja prawnika dostępna jest w ramach Konsultacji eksperckiej.

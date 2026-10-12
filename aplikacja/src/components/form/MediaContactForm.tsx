@@ -8,7 +8,7 @@ const TEMATYKI = [
   { value: "komentarz-ekspercki", label: "Komentarz ekspercki do artykułu" },
   { value: "zapytanie-prasowe", label: "Zapytanie prasowe (deadline)" },
   { value: "materialy-prasowe", label: "Materiały prasowe (press kit, logo, zdjęcia)" },
-  { value: "ai-legal-tech", label: "Materiał o AI / legal-tech w Polsce" },
+  { value: "ai-legal-tech", label: "Materiał o legal-tech w Polsce" },
   { value: "legal-atlas-dane", label: "Legal Atlas — pytanie o metodę i dane źródłowe" },
   { value: "case-study", label: "Case study / historia klienta" },
   { value: "webinar-konferencja", label: "Webinar / konferencja / panel ekspercki" },
@@ -347,7 +347,7 @@ export default function MediaContactForm() {
           maxLength={150}
           value={formData.temat}
           onChange={handleChange("temat")}
-          placeholder="np. Prośba o komentarz do artykułu o AI w sądach"
+          placeholder="np. Prośba o komentarz do artykułu o legal-tech w sądach"
           className="w-full px-4 py-2.5 rounded-[var(--radius-input)] border text-sm bg-[var(--color-bg-page)] focus:outline-none"
           style={{ borderColor: "var(--color-border-default)" }}
         />

@@ -2,7 +2,7 @@
 
 ### Jakie narzędzia są dostępne dziś?
 
-Analiza prawna sprawy na podstawie wgranych dokumentów (PDF, JPG, PNG, DOC, DOCX), pismo procesowe w PDF, baza prawa Danaco LEX z wyszukiwarką AI i rozmową analityczną, asystent Pan Paragraf oraz panel konta kancelarii z saldem kredytów, historią analiz i dostępem przez REST API. Opłaty sądowe i terminy procesowe system wylicza w ramach analizy sprawy.
+Analiza prawna sprawy na podstawie wgranych dokumentów (PDF, JPG, PNG, DOC, DOCX), pismo procesowe w PDF, baza prawa Danaco LEX z wyszukiwarką z asystentem i rozmową analityczną, asystent Pan Paragraf oraz panel konta kancelarii z saldem kredytów, historią analiz i dostępem przez REST API. Opłaty sądowe i terminy procesowe system wylicza w ramach analizy sprawy.
 
 ### Jakie narzędzia są w przygotowaniu?
 
@@ -34,4 +34,4 @@ Import danych z innych systemów nie jest dziś dostępny. Jeżeli go potrzebuje
 
 ### Czy narzędzia działają offline?
 
-Nie. Danaco Core to aplikacja webowa wymagająca połączenia z internetem. Analiza, orzecznictwo i AI działają po stronie serwera.
+Nie. Danaco Core to aplikacja webowa wymagająca połączenia z internetem. Analiza i orzecznictwo działają po stronie serwera.

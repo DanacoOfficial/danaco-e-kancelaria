@@ -19,8 +19,4 @@ Po zaksięgowaniu płatności i przetworzeniu zgłoszenia udostępniany jest wyn
 
 ## 5. Korzystasz z wyniku we własnej sprawie
 
-Wynik ma charakter informacyjny i analityczny. Możesz wykorzystać go na własne potrzeby, w szczególności do uporządkowania sprawy, oceny możliwych działań, przygotowania argumentacji albo konsultacji z profesjonalnym pełnomocnikiem.
-
-## 6. Ważne zastrzeżenie
-
-Platforma nie świadczy zastępstwa procesowego ani reprezentacji przed sądami i organami. Otrzymany materiał nie zastępuje indywidualnej konsultacji z adwokatem lub radcą prawnym w sprawach wymagających profesjonalnej pomocy prawnej.
+Wynik ma charakter informacyjny i analityczny. Możesz wykorzystać go na własne potrzeby, w szczególności do uporządkowania sprawy, oceny możliwych działań, przygotowania argumentacji.

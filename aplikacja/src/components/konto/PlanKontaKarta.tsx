@@ -57,13 +57,13 @@ export default function PlanKontaKarta({ stan }: { stan: StanKonta }) {
 
       <div className="bg-[var(--color-bg-surface)] rounded-[var(--radius-card)] border border-[var(--color-border-subtle)] p-5">
         <h2 className="text-xs font-semibold uppercase tracking-wide text-[var(--color-text-muted)] mb-2 flex items-center gap-1.5">
-          <Sparkles size={14} aria-hidden="true" /> Wyszukiwarka AI bazy LEX
+          <Sparkles size={14} aria-hidden="true" /> Wyszukiwarka z asystentem bazy LEX
         </h2>
         <p className="text-lg font-bold font-display">
           {lexAi.limitTygodniowy > 0 ? `${pozostalo} z ${lexAi.limitTygodniowy} w tym tygodniu` : "Brak zapytań w planie"}
         </p>
         <p className="text-xs text-[var(--color-text-muted)] mt-1">
-          Kredyty AI: {lexAi.kredyty}{lexAi.zapytaniaJednorazowe > 0 ? ` · zapytania jednorazowe: ${lexAi.zapytaniaJednorazowe}` : ""}
+          Kredyty analityczne: {lexAi.kredyty}{lexAi.zapytaniaJednorazowe > 0 ? ` · zapytania jednorazowe: ${lexAi.zapytaniaJednorazowe}` : ""}
           {lexAi.limitTygodniowy > 0 ? ` · odnowienie ${dataPl(lexAi.odnowienieAt)}` : ""}
         </p>
         <Link href="/panel/baza-lex" className="inline-block mt-3 text-sm underline text-[var(--color-text-link)]">Otwórz DanacoLex</Link>

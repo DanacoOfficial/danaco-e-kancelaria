@@ -35,7 +35,7 @@ describe("POST /api/przepisy/asystent: zapytanie AI rozliczane w koncie", () => 
   });
 
   it("brak sesji: 401 wymagane_konto", async () => {
-    wynikZuzycia = { ok: false, status: 401, kod: "wymagane_konto", komunikat: "Wyszukiwarka AI wymaga konta" };
+    wynikZuzycia = { ok: false, status: 401, kod: "wymagane_konto", komunikat: "Wyszukiwarka z asystentem wymaga konta" };
     expect((await zadanie({ zapytanie: "zasiedzenie" })).status).toBe(401);
   });
 

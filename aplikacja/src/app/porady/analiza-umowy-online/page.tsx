@@ -27,7 +27,7 @@ import { MINUT_ANALIZY } from "@/data/czas-realizacji";
 /* ─── METADATA ──────────────────────────────────────────────────────────── */
 
 export const metadata: Metadata = {
-  title: "Analiza umowy online — na co uważać",
+  title: "Analiza umowy przed podpisaniem — klauzule do weryfikacji",
   description:
     `Dowiedz się, jak analizować umowę przed podpisaniem. Klauzule niedozwolone, czerwone flagi, prawa konsumenta. Analiza umowy online od 149 zł netto w ~${MINUT_ANALIZY}.`,
   keywords: [
@@ -48,7 +48,7 @@ export const metadata: Metadata = {
     description:
       `Jak analizować umowę przed podpisaniem? Klauzule niedozwolone, czerwone flagi, prawa konsumenta. Analiza od 149 zł netto w ~${MINUT_ANALIZY}.`,
     url: "https://e-kancelaria.app/porady/analiza-umowy-online",
-    siteName: "e-kancelaria.app",
+    siteName: "e-kancelaria.app — Kancelaria pomocy prawnej online",
     locale: "pl_PL",
     type: "article",
     images: [
@@ -1034,7 +1034,7 @@ export default function AnalizaUmowyOnlinePage() {
                     className="inline-flex items-center gap-2 px-7 py-3.5 rounded-[var(--radius-button)] font-semibold text-white transition-colors shadow-md text-sm"
                     style={{ background: "var(--color-brand-primary)" }}
                   >
-                    Przeanalizuj umowę z pomocą AI
+                    Przeanalizuj umowę online
                     <ArrowRight size={16} />
                   </Link>
                   <p
@@ -1131,7 +1131,7 @@ export default function AnalizaUmowyOnlinePage() {
                         color: "var(--color-text-light)",
                       }}
                     >
-                      Przeanalizuj umowę z pomocą AI
+                      Przeanalizuj umowę online
                     </h3>
                     <p
                       className="text-sm leading-relaxed mb-5"

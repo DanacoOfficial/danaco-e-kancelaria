@@ -33,9 +33,9 @@ const PYTANIA = [
       `${OPIS_CZASU_ANALIZY} ${CZAS_ANALIZY.opoznienie}`,
   },
   {
-    pytanie: "Czy to zastępuje adwokata?",
+    pytanie: "Na jakiej podstawie przygotowywana jest analiza?",
     odpowiedz:
-      "Nie. Analizę przygotowuje system sztucznej inteligencji na bazie prawa Danaco LEX. To nie jest porada prawna i nie zastępuje adwokata ani radcy prawnego. Jeżeli sprawa jest pilna — zatrzymanie, areszt, termin sądowy w ciągu 48 godzin — skontaktuj się z pełnomocnikiem.",
+      "Analizę przygotowuje silnik analityczny platformy na bazie prawa Danaco LEX, z powołaniem na przepisy i orzecznictwo. Gdy w sprawie biegnie krótki termin, na przykład sądowy w ciągu 48 godzin, należy złożyć zgłoszenie niezwłocznie.",
   },
   {
     pytanie: "Jakie dokumenty mam dołączyć?",
@@ -55,7 +55,7 @@ const PYTANIA = [
   {
     pytanie: "Czy moje dane są bezpieczne?",
     odpowiedz:
-      "Połączenie jest szyfrowane (TLS 1.3), a dane w usługach Cloudflare — w spoczynku (AES-256). Aplikacja działa na serwerach w UE, a treść zgłoszenia trafia do modelu językowego Claude (Anthropic, USA) wyłącznie na potrzeby analizy. Danych nie sprzedajemy. Kopię danych i usunięcie konta obsługujesz sam w panelu.",
+      "Połączenie jest szyfrowane (TLS 1.3), a dane w usługach Cloudflare — w spoczynku (AES-256). Aplikacja działa na serwerach w UE, a treść zgłoszenia trafia do dostawcy usług przetwarzania danych i infrastruktury informatycznej (Anthropic, USA) wyłącznie na potrzeby analizy. Danych nie sprzedajemy. Kopię danych i usunięcie konta obsługujesz sam w panelu.",
   },
 ];
 
@@ -112,12 +112,6 @@ export default function StronaZgloszenia() {
                 </div>
               ))}
             </div>
-  
-            <p className="text-sm text-[var(--color-text-muted)] mt-10 max-w-3xl leading-relaxed">
-              Analizę przygotowuje system sztucznej inteligencji na bazie prawa Danaco LEX.
-              Nie jest to porada prawna w rozumieniu przepisów o świadczeniu pomocy prawnej
-              i nie zastępuje adwokata ani radcy prawnego.
-            </p>
           </div>
         </section>
       </Kreator>

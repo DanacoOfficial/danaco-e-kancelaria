@@ -11,7 +11,7 @@ const securityCards = [
   {
     icon: Globe,
     title: "Aplikacja na serwerach w UE",
-    desc: "Aplikacja i serwer analizy działają w centrum danych OVH we Francji. Treść zgłoszenia przekazujemy do modelu językowego Claude (Anthropic, USA) wyłącznie na potrzeby analizy — szczegóły w Polityce prywatności.",
+    desc: "Aplikacja i serwer analizy działają w centrum danych OVH we Francji. Treść zgłoszenia przekazujemy dostawcy usług przetwarzania danych (Anthropic, USA) wyłącznie na potrzeby analizy — szczegóły w Polityce prywatności.",
   },
   {
     icon: ShieldOff,
@@ -62,17 +62,17 @@ export default function SecuritySection() {
               Traktujemy poufność Twojej sprawy tak samo poważnie jak kancelaria prawna.
             </p>
 
-            {/* AI callout */}
+            {/* Wyróżnienie: dane nie służą do budowy baz wiedzy */}
             <div className="flex items-start gap-3 p-4 rounded-2xl bg-[var(--color-brand-primary)]/[0.07] border border-[var(--color-brand-primary)]/20">
               <div className="w-9 h-9 rounded-xl bg-[var(--color-brand-primary)]/15 flex items-center justify-center shrink-0 mt-0.5">
                 <BrainCircuit size={18} className="text-[var(--color-brand-primary)]" />
               </div>
               <div>
                 <p className="text-sm font-bold text-[var(--color-brand-primary)] mb-0.5">
-                  Nie trenujemy własnych modeli na Twoich dokumentach
+                  Twoich dokumentów nie wykorzystujemy do własnych baz wiedzy
                 </p>
                 <p className="text-xs text-[var(--color-text-secondary)] leading-relaxed">
-                  Dane służą do realizacji Twojego zlecenia. Nie wykorzystujemy ich do trenowania własnych modeli ani do budowania baz wiedzy.
+                  Dane służą do realizacji Twojego zlecenia. Nie wykorzystujemy ich do budowania baz wiedzy.
                 </p>
               </div>
             </div>

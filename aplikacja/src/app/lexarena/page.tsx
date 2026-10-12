@@ -34,9 +34,9 @@ import { breadcrumbSchema } from "@/lib/schema";
 import { JusticeIcon, StampIcon, ParagraphIcon } from "@/components/icons/LegalIcons";
 
 export const metadata: Metadata = {
-  title: "Przygotowanie do rozprawy z AI — LexArena",
+  title: "Przygotowanie do rozprawy — LexArena",
   description:
-    "LexArena przeprowadza Cię przez próbną rozprawę z AI: pytania sądu, słabe punkty, skrypt odpowiedzi. Termin startu ogłosimy — zapisz się na listę (−40%).",
+    "LexArena przeprowadza Cię przez próbną rozprawę: pytania sądu, słabe punkty, skrypt odpowiedzi. Termin startu ogłosimy — zapisz się na listę (−40%).",
   keywords: [
     "jak przygotować się do rozprawy sądowej",
     "przygotowanie do rozprawy sądowej",
@@ -49,9 +49,9 @@ export const metadata: Metadata = {
   ],
   alternates: { canonical: "https://e-kancelaria.app/lexarena" },
   openGraph: {
-    title: "Przygotowanie do rozprawy z AI — LexArena",
+    title: "Przygotowanie do rozprawy — LexArena",
     description:
-      "Przećwicz własną rozprawę, zanim się odbędzie. AI zadaje pytania sądu, wskazuje słabe punkty, daje skrypt odpowiedzi. Termin startu ogłosimy, −40% dla zapisanych.",
+      "Przećwicz własną rozprawę, zanim się odbędzie. LexArena zadaje pytania sądu, wskazuje słabe punkty, daje skrypt odpowiedzi. Termin startu ogłosimy, −40% dla zapisanych.",
     url: "https://e-kancelaria.app/lexarena",
     siteName: "e-kancelaria.app",
     locale: "pl_PL",
@@ -61,15 +61,15 @@ export const metadata: Metadata = {
         url: "https://e-kancelaria.app/og-image.png",
         width: 1200,
         height: 630,
-        alt: "LexArena — przygotowanie do rozprawy sądowej z AI",
+        alt: "LexArena — przygotowanie do rozprawy sądowej",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Przygotowanie do rozprawy z AI — LexArena",
+    title: "Przygotowanie do rozprawy — LexArena",
     description:
-      "Przećwicz rozprawę z AI, poznaj pytania sądu i słabe punkty swojej sprawy. Termin startu zostanie ogłoszony.",
+      "Przećwicz rozprawę, poznaj pytania sądu i słabe punkty swojej sprawy. Termin startu zostanie ogłoszony.",
     images: ["https://e-kancelaria.app/og-image.png"],
   },
 };
@@ -87,21 +87,21 @@ const howItWorks = [
     Icon: FileSearch,
     title: "Brief sprawy",
     time: "5 minut",
-    desc: "Wgrywasz pozew, nakaz zapłaty, sprzeciw lub zestaw akt. AI ekstrahuje strony, żądania, dowody, typ sprawy i ustala kontekst proceduralny.",
+    desc: "Wgrywasz pozew, nakaz zapłaty, sprzeciw lub zestaw akt. System wyodrębnia strony, żądania, dowody, typ sprawy i ustala kontekst proceduralny.",
   },
   {
     step: "02",
     Icon: Brain,
-    title: "Lektura akt przez AI-sędziego",
+    title: "Lektura akt przez sędziego w symulacji",
     time: "2-3 minuty",
-    desc: "AI wciela się w sędziego, analizuje akta pod kątem Twojej linii obrony lub żądania. Dostajesz listę pytań wstępnych — te, które padną z dużym prawdopodobieństwem.",
+    desc: "System wciela się w sędziego, analizuje akta pod kątem Twojej linii obrony lub żądania. Dostajesz listę pytań wstępnych — te, które padną z dużym prawdopodobieństwem.",
   },
   {
     step: "03",
     Icon: MessageSquare,
     title: "Live sesja — przesłuchanie",
     time: "30-60 minut",
-    desc: "15-30 rund pytań. AI-sędzia pyta neutralnie. AI-adwokat-przeciwnika atakuje Twoje argumenty. System w tle ocenia spójność, ton i powołane przepisy.",
+    desc: "15-30 rund pytań. Sędzia w symulacji pyta neutralnie. Pełnomocnik strony przeciwnej w symulacji atakuje Twoje argumenty. System w tle ocenia spójność, ton i powołane przepisy.",
   },
   {
     step: "04",
@@ -124,7 +124,7 @@ const pakiety = [
     highlight: false,
     features: [
       "1 sesja symulacji (30-45 min)",
-      "Do 20 rund pytań AI-sędzia + AI-przeciwnik",
+      "Do 20 rund pytań sędziego i przeciwnika",
       "Raport PDF ze scoringiem szans",
       "Skrypt odpowiedzi na 10 pytań",
       "Nagranie sesji (tekst) — do ponownego przeglądu",
@@ -145,7 +145,7 @@ const pakiety = [
     highlight: true,
     features: [
       "1 sesja live głosowa (60 min)",
-      "Do 30 rund pytań AI-sędzia + AI-przeciwnik",
+      "Do 30 rund pytań sędziego i przeciwnika",
       "Nagranie sesji (tekst) — do ponownego przeglądu",
       "Raport PDF (jak Solo) + ocena tonu wypowiedzi",
       "Debrief z prawnikiem-supervisorem (30 min, wideo)",
@@ -189,7 +189,7 @@ const dlaKogo = [
   {
     Icon: FileCheck,
     title: "Klienci kancelarii przed przesłuchaniem",
-    desc: "Twój prawnik nie ma czasu przećwiczyć z Tobą każdego scenariusza. AI ma. 60 minut symulacji = 60 minut, których mecenas nie musi poświęcać na „trening”.",
+    desc: "Twój prawnik nie ma czasu przećwiczyć z Tobą każdego scenariusza. LexArena ma. 60 minut symulacji = 60 minut, których mecenas nie musi poświęcać na „trening”.",
   },
   {
     Icon: Scale,
@@ -207,12 +207,12 @@ const technologia = [
   {
     Icon: Brain,
     title: "Danaco Core LexAI™",
-    desc: "Trzy niezależne instancje modelu (sędzia / adwokat-przeciwnika / obserwator-ewaluator). Każda ma własny kontekst, pamięć rundy i ograniczenia etyczne.",
+    desc: "Trzy niezależne moduły (sędzia / pełnomocnik strony przeciwnej / obserwator-ewaluator). Każda ma własny kontekst, pamięć rundy i ograniczenia etyczne.",
   },
   {
     Icon: BookOpen,
     title: "RAG z Biblioteki Precedensów",
-    desc: "Przy każdej rundzie wyszukiwanie w bazie Danaco LEX — orzeczenia SN, SA i SO. Argumenty AI-przeciwnika są oparte na linii orzeczniczej, nie na halucynacji.",
+    desc: "Przy każdej rundzie wyszukiwanie w bazie Danaco LEX — orzeczenia SN, SA i SO. Argumenty przeciwnika w symulacji są oparte na linii orzeczniczej.",
   },
   {
     Icon: BarChart3,
@@ -222,7 +222,7 @@ const technologia = [
   {
     Icon: Zap,
     title: "Streaming na Cloudflare",
-    desc: "Odpowiedzi AI w real-time (SSE). Stan sesji w D1. Niska latencja.",
+    desc: "Odpowiedzi w czasie rzeczywistym (SSE). Stan sesji w D1. Niska latencja.",
   },
 ];
 
@@ -235,11 +235,11 @@ const bezpieczenstwo = [
   {
     Icon: Shield,
     title: "Aplikacja na serwerach w UE",
-    desc: "Treść sesji trafia do modelu językowego (Anthropic, USA) — zasady przekazania danych opisuje Polityka prywatności.",
+    desc: "Treść sesji trafia do dostawcy usług przetwarzania danych (Anthropic, USA) — zasady przekazania danych opisuje Polityka prywatności.",
   },
   {
     Icon: FileCheck,
-    title: "Nie trenujemy własnych modeli na Twoich sprawach",
+    title: "Twoich spraw nie wykorzystujemy do własnych baz wiedzy",
     desc: "Dane przechowujemy tak długo, jak wymaga tego usługa i przepisy. Możesz zażądać usunięcia w dowolnym momencie.",
   },
   {
@@ -251,8 +251,8 @@ const bezpieczenstwo = [
 
 const faq = [
   {
-    q: "Czy wynik sesji LexArena ma moc prawną albo zastępuje adwokata?",
-    a: "Nie. LexArena to narzędzie przygotowawcze — trenażer. Nie jest poradą prawną, nie reprezentuje Cię w sądzie, nie zastępuje pełnomocnika. To jak symulator lotu przed prawdziwym lotem: realistyczna próba, ale decyzje podejmujesz sam.",
+    q: "Czy wynik sesji LexArena ma moc prawną?",
+    a: "Nie. LexArena to narzędzie przygotowawcze — trenażer. To jak symulator lotu przed prawdziwym lotem: realistyczna próba, ale decyzje podejmujesz sam.",
   },
   {
     q: "W jakich sprawach LexArena działa?",
@@ -268,7 +268,7 @@ const faq = [
   },
   {
     q: "Co z bezpieczeństwem moich danych?",
-    a: "Połączenie jest szyfrowane, aplikacja działa na serwerach w UE, a treść sesji trafia do modelu językowego (Anthropic, USA) — szczegóły w Polityce prywatności. Nie trenujemy własnych modeli na Twoich sprawach. Możesz zażądać usunięcia danych w każdej chwili.",
+    a: "Połączenie jest szyfrowane, aplikacja działa na serwerach w UE, a treść sesji trafia do dostawcy usług przetwarzania danych (Anthropic, USA) — szczegóły w Polityce prywatności. Twoich spraw nie wykorzystujemy do budowy własnych baz wiedzy. Możesz zażądać usunięcia danych w każdej chwili.",
   },
   {
     q: "Kiedy dokładnie startuje LexArena?",
@@ -366,7 +366,7 @@ export default function LexArenaPage() {
               <div className="flex items-center gap-3 mb-6 flex-wrap">
                 <div className="w-10 h-px bg-[var(--color-brand-gold)]" />
                 <span className="text-sm font-semibold uppercase tracking-[0.14em] text-[var(--color-brand-gold)]">
-                  LexArena · Symulator Rozprawy AI
+                  LexArena · Symulator Rozprawy
                 </span>
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[var(--color-brand-gold)]/20 border border-[var(--color-brand-gold)]/40 text-[11px] font-bold uppercase tracking-widest text-[var(--color-brand-gold)]">
                   <Clock size={11} />
@@ -393,7 +393,7 @@ export default function LexArenaPage() {
                 className="text-xl md:text-2xl leading-relaxed mb-8 max-w-3xl"
                 style={{ color: "var(--color-text-light-secondary)" }}
               >
-                AI odgrywa sędziego, AI odgrywa adwokata strony przeciwnej.
+                System odgrywa sędziego i adwokata strony przeciwnej.
                 Zadaje pytania, weryfikuje Twoje argumenty, atakuje słabe punkty.
                 Po 30-60 minutach dostajesz raport ze <strong>scoringiem szans</strong>,{" "}
                 <strong>skryptem odpowiedzi</strong> i{" "}
@@ -456,7 +456,7 @@ export default function LexArenaPage() {
               {/* Trust row */}
               <div className="flex flex-wrap gap-6 mt-10">
                 {[
-                  { Icon: JusticeIcon, text: "AI-sędzia + AI-przeciwnik" },
+                  { Icon: JusticeIcon, text: "Sędzia + przeciwnik w symulacji" },
                   { Icon: ParagraphIcon, text: "Kierunki orzecznicze do weryfikacji w Danaco LEX" },
                   { Icon: StampIcon, text: "Raport PDF + scoring" },
                   { Icon: Lock, text: "Szyfrowane połączenie, aplikacja w UE" },
@@ -896,14 +896,14 @@ export default function LexArenaPage() {
                   color: "var(--color-text-primary)",
                 }}
               >
-                Dlaczego to nie jest „kolejny chatbot”
+                Jak zbudowana jest LexArena
               </h2>
               <p
                 className="text-base max-w-2xl mx-auto"
                 style={{ color: "var(--color-text-secondary)" }}
               >
                 LexArena to czteromodułowa architektura zbudowana na platformie
-                Danaco Core — nie single-prompt GPT.
+                Danaco Core.
               </p>
             </div>
 

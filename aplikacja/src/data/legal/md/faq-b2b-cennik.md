@@ -2,48 +2,48 @@
 
 ### Ile kosztuje Danaco Core?
 
-Rozliczenie jest kredytowe, bez abonamentu. Kupujesz pakiet kredytów AI: Starter (5 000 kredytów) za 300 € netto, Professional (25 000 kredytów) za 1 375 € netto albo Enterprise (100 000 kredytów) za 4 500 € netto. Większy pakiet to niższa cena kredytu.
+Rozliczenie jest kredytowe, bez abonamentu. Nabywa się pakiet kredytów analitycznych: Starter (5 000 kredytów) za 300 € netto, Professional (25 000 kredytów) za 1 375 € netto albo Enterprise (100 000 kredytów) za 4 500 € netto. Większy pakiet oznacza niższą cenę kredytu.
 
-### Co to są kredyty AI?
+### Czym są kredyty analityczne?
 
-Każda operacja modelu AI (analiza sprawy, analiza z pismem procesowym, analiza kompleksowa, zapytanie do wyszukiwarki AI bazy LEX) kosztuje określoną liczbę kredytów. Kredyty są odejmowane przed startem operacji — saldo nie może zejść poniżej zera. Gdy analiza się nie powiedzie, kredyty wracają na konto. Gdy skończą się kredyty, dokupujesz kolejny pakiet.
+Każda operacja silnika analitycznego (analiza sprawy, analiza z pismem procesowym, analiza kompleksowa, zapytanie do wyszukiwarki z asystentem bazy LEX) kosztuje określoną liczbę kredytów. Kredyty są odejmowane przed rozpoczęciem operacji, a saldo nie może spaść poniżej zera. Gdy analiza się nie powiedzie, kredyty wracają na konto. Po wyczerpaniu kredytów należy nabyć kolejny pakiet.
 
 ### Czy kredyty się odnawiają albo wygasają?
 
-Kredyty nie odnawiają się automatycznie i nie ma okresu rozliczeniowego. Pozostają na koncie do wykorzystania; przepadają z usunięciem konta.
+Kredyty nie odnawiają się automatycznie, a okres rozliczeniowy nie występuje. Pozostają na koncie do wykorzystania i przepadają z chwilą usunięcia konta.
 
-### Czy jest umowa na czas określony?
+### Czy umowa jest zawierana na czas określony?
 
-Nie. Pakiet kredytów to zakup jednorazowy, bez zobowiązań długoterminowych i bez opłat cyklicznych. Dane możesz wyeksportować w dowolnym momencie.
+Nie. Pakiet kredytów jest zakupem jednorazowym, bez zobowiązań długoterminowych i bez opłat cyklicznych. Dane można wyeksportować w dowolnym momencie.
 
-### Jaka jest waluta rozliczeń?
+### W jakiej walucie następują rozliczenia?
 
-EUR. Płatność przez Stripe — kartą lub przelewem SEPA.
+W euro. Płatność odbywa się przez Stripe — kartą lub przelewem SEPA.
 
-### Jak wygląda wdrożenie?
+### Jak przebiega wdrożenie?
 
-Rejestracja, konfiguracja kancelarii (użytkownicy, dane), import istniejących spraw (opcjonalnie). Nie ma „wdrożenia” w rozumieniu tradycyjnych systemów IT — platforma jest gotowa do pracy od pierwszego logowania. Jeśli masz duży wolumen spraw do migracji — pomagamy w imporcie.
+Obejmuje rejestrację, konfigurację kancelarii (użytkownicy, dane) oraz, opcjonalnie, import istniejących spraw. Wdrożenie w rozumieniu tradycyjnych systemów informatycznych nie występuje: platforma jest gotowa do pracy od pierwszego logowania. Przy dużej liczbie spraw do migracji Operator pomaga w imporcie.
 
-### Czy oferujecie szkolenie?
+### Czy dostępne jest szkolenie?
 
-Platforma jest zaprojektowana tak, żeby szkolenie nie było potrzebne. Pan Paragraf prowadzi przez interfejs kontekstowo — podpowiada co zrobić na każdym etapie. Dodatkowo — dostępna jest dokumentacja i sesje demo na życzenie.
+Platforma została zaprojektowana tak, aby szkolenie nie było konieczne: Pan Paragraf (asystent platformy) prowadzi przez interfejs w sposób kontekstowy i wskazuje czynności na każdym etapie. Dostępne są ponadto dokumentacja oraz sesje demonstracyjne na życzenie.
 
-### Czy mogę używać Danaco Core na jednym komputerze z kilkoma prawnikami?
+### Czy z jednego konta może korzystać kilku prawników?
 
-Każdy prawnik powinien mieć własne konto. Dane spraw mogą być widoczne dla wybranych członków kancelarii (zależy od uprawnień), ale logowanie jest indywidualne. Jedno konto = jeden prawnik.
+Nie. Każdy prawnik powinien mieć własne konto: dane spraw mogą być widoczne dla wybranych członków kancelarii (zależnie od uprawnień), ale logowanie jest indywidualne. Jedno konto przypada na jednego prawnika.
 
-### Jakie są integracje zewnętrzne?
+### Jakie integracje zewnętrzne są dostępne?
 
-Działające dziś: Danaco LEX (przepisy i orzecznictwo) oraz Stripe (płatności). W przygotowaniu: KRS, CEIDG i REGON (weryfikacja podmiotów), EKW (Elektroniczne Księgi Wieczyste), e-Doręczenia PURDE/PUH, ePUAP oraz synchronizacja kalendarza. Terminy udostępnienia potwierdzamy indywidualnie.
+Działają obecnie: Danaco LEX (przepisy i orzecznictwo) oraz Stripe (płatności). W przygotowaniu są: KRS, CEIDG i REGON (weryfikacja podmiotów), EKW (Elektroniczne Księgi Wieczyste), e-Doręczenia PURDE/PUH, ePUAP oraz synchronizacja kalendarza. Terminy udostępnienia są potwierdzane indywidualnie.
 
 ### Jak wygląda wsparcie techniczne?
 
-Email i czat. Czas odpowiedzi — w godzinach roboczych, zazwyczaj tego samego dnia. Problemy krytyczne (brak dostępu, utrata danych) — priorytet natychmiastowy.
+Wsparcie jest świadczone pocztą elektroniczną i przez czat. Odpowiedzi udzielane są w godzinach roboczych, zazwyczaj tego samego dnia. Problemy krytyczne (brak dostępu, utrata danych) mają priorytet natychmiastowy.
 
-### Co jeśli chcę funkcję, której platforma nie ma?
+### Co w razie potrzeby funkcji, której platforma nie posiada?
 
-Napisz do nas. Roadmap produktu jest kształtowany przez potrzeby prawników, którzy platformy używają. Nie gwarantujemy że zbudujemy każdą sugestię — ale każda jest analizowana i priorytetyzowana. Najlepsze pomysły trafiają do platformy.
+Propozycję można przesłać Operatorowi. Plan rozwoju produktu uwzględnia potrzeby prawników korzystających z platformy; nie ma gwarancji realizacji każdej propozycji, lecz każda jest analizowana i priorytetyzowana.
 
 ### Jaka jest relacja między Danaco Core a e-Kancelarią?
 
-e-Kancelaria to produkt B2C — jednorazowa analiza prawna dla osób z problemem prawnym. Pod spodem: ten sam silnik AI, ten sam backend. e-Kancelaria to uproszczona ścieżka (opisz problem → zapłać → dostań analizę na email). Danaco Core to pełna platforma dla profesjonalistów. Jeden silnik, dwa doświadczenia.
+e-Kancelaria jest produktem dla klientów indywidualnych (B2C): jednorazową analizą prawną dla osób, które mają problem prawny. Oba produkty korzystają z tego samego silnika analitycznego i tej samej warstwy serwerowej. e-Kancelaria stanowi uproszczoną ścieżkę (opis problemu, płatność, otrzymanie analizy pocztą elektroniczną), a Danaco Core — pełną platformę dla profesjonalistów. Jeden silnik, dwa sposoby korzystania.

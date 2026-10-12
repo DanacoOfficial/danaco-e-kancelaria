@@ -52,7 +52,7 @@ export const metadata: Metadata = {
     description:
       "Bezpłatne porady prawne online. Sprzeciw od nakazu zapłaty, windykacja, prawo pracy, umowy. Analiza prawna od 149 zł netto.",
     url: "https://e-kancelaria.app/porady",
-    siteName: "e-kancelaria.app",
+    siteName: "e-kancelaria.app — Kancelaria pomocy prawnej online",
     locale: "pl_PL",
     type: "website",
     images: [
@@ -100,7 +100,7 @@ const articles = [
     title: "Przyjmować mandat za prędkość? Kiedy tak",
     category: "Prawo drogowe",
     excerpt:
-      "Masz 2 minuty na decyzję. Po akceptacji brak odwołania, po odmowie sprawa trafia do sądu. Kompletny taryfikator 2026 i strategia.",
+      "Decyzję o przyjęciu mandatu podejmuje się niezwłocznie: po jego przyjęciu nie przysługuje odwołanie, a odmowa kieruje sprawę do sądu. Taryfikator 2026 i kryteria decyzji.",
     readTime: "6 min",
     Icon: Car,
     featured: false,
@@ -110,7 +110,7 @@ const articles = [
     title: "Kontrola drogowa — Twoje prawa jako kierowcy",
     category: "Prawo drogowe",
     excerpt:
-      "Co policjant może, a czego nie. Czy musisz dmuchać, odpowiadać na pytania, udostępniać telefon. Kompletny przewodnik.",
+      "Zakres uprawnień policjanta wobec kierującego: badanie trzeźwości, obowiązek odpowiedzi na pytania, udostępnienie telefonu. Przewodnik po prawach i obowiązkach kierowcy.",
     readTime: "6 min",
     Icon: Car,
     featured: false,
@@ -120,7 +120,7 @@ const articles = [
     title: "Windykacja — jak się bronić skutecznie",
     category: "Prawo cywilne",
     excerpt:
-      "Firma windykacyjna straszy pismami? Sprawdź co możesz zrobić. Wiele roszczeń jest już przedawnionych.",
+      "Wezwanie do zapłaty od firmy windykacyjnej nie przesądza o istnieniu długu. Sposoby obrony, w tym zarzut przedawnienia roszczenia.",
     readTime: "6 min",
     Icon: Scale,
     featured: false,
@@ -130,7 +130,7 @@ const articles = [
     title: "Wypowiedzenie umowy o pracę — Twoje prawa",
     category: "Prawo pracy",
     excerpt:
-      "Czy wypowiedzenie jest zgodne z prawem? Poznaj swoje prawa i dowiedz się, kiedy możesz je skutecznie zakwestionować.",
+      "Przesłanki zgodności wypowiedzenia z prawem oraz przypadki, w których pracownik może je skutecznie zakwestionować przed sądem pracy.",
     readTime: "7 min",
     Icon: Briefcase,
     featured: false,
@@ -140,7 +140,7 @@ const articles = [
     title: "Analiza umowy online — na co uważać",
     category: "Umowy",
     excerpt:
-      "Podpisujesz umowę? Sprawdź kluczowe klauzule przed podpisaniem. Jeden akapit może zmienić wszystko.",
+      "Klauzule, które należy zweryfikować przed zawarciem umowy: odpowiedzialność, kary umowne, zmiana warunków i wypowiedzenie.",
     readTime: "5 min",
     Icon: FileText,
     featured: false,
@@ -150,7 +150,7 @@ const articles = [
     title: "Reklamacja towaru — jak skutecznie złożyć",
     category: "Prawo konsumenckie",
     excerpt:
-      "Sprzedawca odmówił reklamacji? Masz więcej praw niż myślisz — i mamy narzędzia, żeby z nich skorzystać.",
+      "Uprawnienia konsumenta z tytułu niezgodności towaru z umową oraz sposób postępowania w razie odmowy uwzględnienia reklamacji przez sprzedawcę.",
     readTime: "5 min",
     Icon: ShoppingCart,
     featured: false,
@@ -160,7 +160,7 @@ const articles = [
     title: "Odszkodowanie za wypadek — ile i jak",
     category: "Odszkodowania",
     excerpt:
-      "Ubezpieczyciel zaniżył odszkodowanie? Możesz się odwołać. Pierwsze pismo ubezpieczyciela rzadko jest ostateczne.",
+      "Zaniżone odszkodowanie nie jest rozstrzygnięciem ostatecznym: tryb odwoławczy wobec decyzji ubezpieczyciela i dochodzenie roszczeń przed sądem.",
     readTime: "6 min",
     Icon: Car,
     featured: false,
@@ -170,7 +170,7 @@ const articles = [
     title: "Alimenty — jak skutecznie je uzyskać",
     category: "Prawo rodzinne",
     excerpt:
-      "Drugi rodzic nie płaci? Sprawdź jak obliczyć wysokość alimentów, skierować sprawę do sądu i uruchomić egzekucję komorniczą.",
+      "Ustalanie wysokości alimentów, wniesienie pozwu do sądu oraz wszczęcie egzekucji komorniczej w razie niewywiązywania się z obowiązku alimentacyjnego.",
     readTime: "8 min",
     Icon: Heart,
     featured: false,
@@ -180,7 +180,7 @@ const articles = [
     title: "Rozwód krok po kroku — prawo i procedura",
     category: "Prawo rodzinne",
     excerpt:
-      "Przemyślany rozwód chroni Twoje interesy. Dowiedz się co przygotować, jak wygląda procedura i co z majątkiem wspólnym.",
+      "Przygotowanie do postępowania rozwodowego: wymagane dokumenty, przebieg procedury oraz rozliczenie majątku wspólnego małżonków.",
     readTime: "10 min",
     Icon: Users,
     featured: false,
@@ -190,7 +190,7 @@ const articles = [
     title: "Egzekucja komornicza w pigułce",
     category: "Prawo cywilne",
     excerpt:
-      "Komornik zablokował konto albo zajął pensję? Sprawdź jakie masz prawa, co podlega egzekucji, a czego komornik nie może tknąć.",
+      "Zajęcie rachunku bankowego lub wynagrodzenia: uprawnienia dłużnika, składniki majątku podlegające egzekucji oraz wyłączenia spod egzekucji.",
     readTime: "8 min",
     Icon: Gavel,
     featured: false,
@@ -200,7 +200,7 @@ const articles = [
     title: "Upadłość konsumencka — krok po kroku",
     category: "Prawo cywilne",
     excerpt:
-      "Nie radzisz sobie ze spłatą długów? Upadłość konsumencka pozwala na restart finansowy. Dowiedz się kto może ją ogłosić i co trzeba zrobić.",
+      "Upadłość konsumencka umożliwia oddłużenie osobie fizycznej niebędącej przedsiębiorcą. Przesłanki ogłoszenia upadłości i przebieg postępowania.",
     readTime: "9 min",
     Icon: Landmark,
     featured: false,
@@ -210,7 +210,7 @@ const articles = [
     title: "e-Sąd i elektroniczny nakaz zapłaty",
     category: "Nakaz zapłaty",
     excerpt:
-      "Masz nakaz zapłaty z e-Sądu w Lublinie? Poznaj jak działa EPU, jakie masz 14 dni na reakcję i dlaczego brak odbioru pisma to pułapka.",
+      "Nakaz zapłaty wydany przez e-Sąd w Lublinie: zasady elektronicznego postępowania upominawczego (EPU), czternastodniowy termin na reakcję i skutki nieodebrania przesyłki.",
     readTime: "7 min",
     Icon: FileText,
     featured: false,
@@ -230,7 +230,7 @@ const articles = [
     title: "Polsko-niemiecka sprawa spadkowa 2026",
     category: "Prawo spadkowe",
     excerpt:
-      "Zmarł krewny w Niemczech albo zostawił majątek po obu stronach Odry? Rozporządzenie UE 650/2012, Erbschein, podwójne opodatkowanie PL–DE. Przewodnik 2026.",
+      "Spadek po osobie zmarłej w Niemczech lub z majątkiem w obu państwach: rozporządzenie UE nr 650/2012, Europejskie Poświadczenie Spadkowe i Erbschein, opodatkowanie w Polsce i w Niemczech. Przewodnik 2026.",
     readTime: "12 min",
     Icon: Plane,
     featured: true,
@@ -374,10 +374,10 @@ export default function PoradyPage() {
                 className="text-lg md:text-xl leading-relaxed mb-10 max-w-2xl"
                 style={{ color: "var(--color-text-light-secondary)" }}
               >
-                Konkretna wiedza prawna w przystępnym języku. Dowiedz się jak
-                napisać sprzeciw, bronić się przed windykacją i znać swoje prawa
-                — a gdy potrzebujesz działać, platforma przygotuje pismo w 15
-                minut.
+                Opracowania z zakresu prawa cywilnego, rodzinnego, pracy i
+                drogowego: sposób sporządzenia sprzeciwu, obrona przed
+                windykacją, uprawnienia stron postępowania. Gdy konieczne jest
+                działanie, platforma przygotuje pismo w 15 minut.
               </p>
 
               {/* CTAs */}

@@ -29,7 +29,7 @@ import { MINUT_ANALIZY } from "@/data/czas-realizacji";
 /* ─── METADATA ──────────────────────────────────────────────────────────── */
 
 export const metadata: Metadata = {
-  title: "Wezwanie do zapłaty — czy trzeba płacić",
+  title: "Wezwanie do zapłaty od windykatora — czy trzeba płacić",
   description:
     "Wezwanie od KRUK, Ultimo, Intrum, BEST lub EOS? Sprawdź, czy dług nie jest przedawniony, czego zażądać w odpowiedzi i czego nie robić. Prawa dłużnika 2026.",
   keywords: [
@@ -50,7 +50,7 @@ export const metadata: Metadata = {
     description:
       "KRUK, Ultimo, Intrum, BEST, EOS — sprawdź przedawnienie, zażądaj dokumentów, nie uznaj długu przez przypadek. Prawa dłużnika 2026.",
     url: "https://e-kancelaria.app/porady/windykacja-jak-sie-bronic",
-    siteName: "e-kancelaria.app",
+    siteName: "e-kancelaria.app — Kancelaria pomocy prawnej online",
     locale: "pl_PL",
     type: "article",
     images: [

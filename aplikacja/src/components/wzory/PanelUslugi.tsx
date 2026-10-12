@@ -10,8 +10,7 @@ const PRZYCISK_GLOWNY =
 
 const WSPOLNE_NIE_ZROBI = [
   "nie przeczyta Twoich dokumentów ani nie sprawdzi dat, kwot i podstaw w Twojej sprawie,",
-  "nie wybierze argumentów ani dowodów pasujących do Twoich faktów,",
-  "nie zastępuje porady adwokata ani radcy prawnego.",
+  "nie wybierze argumentów ani dowodów pasujących do Twoich faktów.",
 ];
 
 /**

@@ -32,7 +32,7 @@ interface Sesja {
 
 const bezSubskrypcji = () => () => undefined;
 
-const ETYKIETY: Record<Wpis["rola"], string> = { uzytkownik: "Ty", sedzia: "AI-sędzia", przeciwnik: "AI-pełnomocnik przeciwnika" };
+const ETYKIETY: Record<Wpis["rola"], string> = { uzytkownik: "Ty", sedzia: "Sędzia", przeciwnik: "Pełnomocnik przeciwnika" };
 const MIN_BRIEF = 200;
 
 export default function LexArenaDostepPage() {
@@ -43,7 +43,7 @@ export default function LexArenaDostepPage() {
   );
 }
 
-/** Symulator rozprawy w trybie tekstowym: opis sprawy, rundy pytań AI-sędziego i AI-przeciwnika, raport w PDF. */
+/** Symulator rozprawy w trybie tekstowym: opis sprawy, rundy pytań sędziego i przeciwnika, raport w PDF. */
 function Dostep() {
   const { id } = useParams<{ id: string }>();
   const parametry = useSearchParams();
@@ -123,7 +123,7 @@ function Dostep() {
   const rozpocznij = async () => {
     const d = await wywolaj("/lexarena/sesje", { zamowienie: id, kategoria, brief }, "Zakładam sesję…") as { sesjaId?: string } | null;
     if (!d?.sesjaId) return;
-    const pierwsza = await wywolaj(`/lexarena/sesje/${d.sesjaId}/tura`, {}, "AI-sędzia przygotowuje pierwsze pytanie (do minuty)…");
+    const pierwsza = await wywolaj(`/lexarena/sesje/${d.sesjaId}/tura`, {}, "Sędzia w symulacji przygotowuje pierwsze pytanie (do minuty)…");
     await wczytajSesje(d.sesjaId).catch(() => undefined);
     await wczytajDostep().catch(() => undefined);
     return pierwsza;
@@ -131,7 +131,7 @@ function Dostep() {
 
   const kolejnaRunda = async () => {
     if (!sesja) return;
-    const d = await wywolaj(`/lexarena/sesje/${sesja.id}/tura`, { odpowiedz }, "AI-sędzia przygotowuje kolejne pytanie (do minuty)…");
+    const d = await wywolaj(`/lexarena/sesje/${sesja.id}/tura`, { odpowiedz }, "Sędzia w symulacji przygotowuje kolejne pytanie (do minuty)…");
     if (d) setOdpowiedz("");
     await wczytajSesje(sesja.id).catch(() => undefined);
   };
@@ -238,7 +238,7 @@ function Dostep() {
                 </div>
               )}
               {wToku && sesja.rundy === 0 && !trwa && (
-                <button type="button" onClick={async () => { await wywolaj(`/lexarena/sesje/${sesja.id}/tura`, {}, "AI-sędzia przygotowuje pierwsze pytanie (do minuty)…"); await wczytajSesje(sesja.id).catch(() => undefined); }}
+                <button type="button" onClick={async () => { await wywolaj(`/lexarena/sesje/${sesja.id}/tura`, {}, "Sędzia w symulacji przygotowuje pierwsze pytanie (do minuty)…"); await wczytajSesje(sesja.id).catch(() => undefined); }}
                   className="px-6 py-3 rounded-[var(--radius-button)] bg-[var(--color-brand-primary)] text-white font-semibold text-sm">Pobierz pierwsze pytanie</button>
               )}
               {koniecRund && wToku && <p className="text-sm text-[var(--color-text-secondary)]">Wykorzystano wszystkie rundy sesji. Zakończ sesję, aby przygotować raport.</p>}
@@ -262,7 +262,7 @@ function Dostep() {
                   </a>
                 </div>
               )}
-              <p className="text-xs text-[var(--color-text-muted)]">LexArena jest narzędziem przygotowawczym i nie zastępuje pełnomocnika. Raport nie jest poradą prawną.</p>
+              <p className="text-xs text-[var(--color-text-muted)]">LexArena jest narzędziem przygotowawczym.</p>
             </div>
           )}
         </div>

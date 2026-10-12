@@ -107,7 +107,7 @@ const LEGALHUB_TABS = [
     icon: Building,
     items: [
       { label: "O platformie", panel: "faq-b2b-platforma" },
-      { label: "Diagnostyka i AI", panel: "faq-b2b-diagnostyka" },
+      { label: "Diagnostyka", panel: "faq-b2b-diagnostyka" },
       { label: "Pan Paragraf", panel: "faq-b2b-paragraf" },
       { label: "Narzędzia", panel: "faq-b2b-narzedzia" },
       { label: "Bezpieczeństwo", panel: "faq-b2b-bezpieczenstwo" },

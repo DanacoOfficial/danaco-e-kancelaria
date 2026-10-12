@@ -172,14 +172,14 @@ function Zamowienie() {
               {grupa === "konto" && (
                 <>
                   <p className="text-sm text-[var(--color-text-secondary)]">
-                    Plan {stan.produkt.nazwa} jest aktywny na Twoim koncie: większa przestrzeń na pliki i tygodniowy limit zapytań do wyszukiwarki AI bazy LEX.
+                    Plan {stan.produkt.nazwa} jest aktywny na Twoim koncie: większa przestrzeń na pliki i tygodniowy limit zapytań do wyszukiwarki z asystentem bazy LEX.
                   </p>
                   <Link href={adresStrefy("/panel/plan")} className="inline-flex px-5 py-3 rounded-[var(--radius-button)] bg-[var(--color-brand-primary)] text-white font-semibold text-sm">Przejdź do panelu konta</Link>
                 </>
               )}
               {grupa === "kredyty" && (
                 <>
-                  <p className="text-sm text-[var(--color-text-secondary)]">Zakup został dopisany do Twojego konta. Wykorzystasz go w wyszukiwarce AI bazy LEX.</p>
+                  <p className="text-sm text-[var(--color-text-secondary)]">Zakup został dopisany do Twojego konta. Wykorzystasz go w wyszukiwarce z asystentem bazy LEX.</p>
                   <div className="flex flex-wrap gap-3">
                     <Link href={adresStrefy("/panel/baza-lex")} className="inline-flex px-5 py-3 rounded-[var(--radius-button)] bg-[var(--color-brand-primary)] text-white font-semibold text-sm">Otwórz DanacoLex</Link>
                     <Link href={adresStrefy("/panel/plan")} className="inline-flex px-5 py-3 rounded-[var(--radius-button)] border border-[var(--color-border-default)] font-semibold text-sm">Saldo i plany</Link>

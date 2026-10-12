@@ -17,7 +17,7 @@ import { Scale } from "lucide-react";
  * z tego samego rzutu oka, którym czyta omówienie.
  */
 export default function Zastrzezenie({
-  tresc = "To nie jest porada prawna.",
+  tresc = "",
   rozwiniete = true,
 }: {
   tresc?: string;
@@ -34,10 +34,10 @@ export default function Zastrzezenie({
         aria-hidden="true"
       />
       <p className="text-sm font-medium leading-relaxed text-[var(--color-text-secondary)]">
-        <span className="text-[var(--color-text-primary)]">{tresc}</span>
+        {tresc && <span className="text-[var(--color-text-primary)]">{tresc}</span>}
         {rozwiniete && (
           <>
-            {" "}
+            {tresc ? " " : ""}
             Wyszukiwarka ustala <strong className="font-semibold">stan prawny</strong> — co
             stanowią przepisy i jak orzekają sądy. Nie stosuje prawa do Twojej sytuacji, nie
             ocenia szans i nie liczy terminów dla Twojej sprawy. To robi dopiero płatna analiza.

@@ -24,7 +24,7 @@ import { MINUT_ANALIZY } from "@/data/czas-realizacji";
 /* ─── METADATA ──────────────────────────────────────────────────────────── */
 
 export const metadata: Metadata = {
-  title: "Kontrola drogowa",
+  title: "Kontrola drogowa — prawa i obowiązki kierowcy",
   description:
     "Kontrola drogowa 2026 — co policjant musi, a co może? Jakie masz prawa, czy musisz dmuchać, kiedy możesz odmówić wyjaśnień. Kompletny przewodnik kierowcy.",
   keywords: [
@@ -44,7 +44,7 @@ export const metadata: Metadata = {
     description:
       "Co policjant może, a czego nie? Jakie masz prawa, czy musisz dmuchać, kiedy odmówić wyjaśnień. Kompletny przewodnik.",
     url: "https://e-kancelaria.app/porady/kontrola-drogowa-prawa-kierowcy",
-    siteName: "e-kancelaria.app",
+    siteName: "e-kancelaria.app — Kancelaria pomocy prawnej online",
     locale: "pl_PL",
     type: "article",
     images: [
@@ -485,7 +485,7 @@ export default function KontrolaDrogowaPage() {
                 Sprawa w sądzie po kontroli drogowej?
               </h3>
               <p className="text-base mb-6 max-w-xl" style={{ color: "var(--color-text-light-secondary)" }}>
-                Platforma e-kancelaria.app przygotuje kompletną analizę postępowania mandatowego
+                Kancelaria pomocy prawnej online (e-kancelaria.app) przygotuje kompletną analizę postępowania mandatowego
                 i gotowy wniosek/odpowiedź do sądu — z argumentacją prawną i orzecznictwem.
                 Od 399 zł netto, w ~{MINUT_ANALIZY}.
               </p>
@@ -519,9 +519,7 @@ export default function KontrolaDrogowaPage() {
             </div>
 
             <p className="mt-12 text-xs text-[var(--color-text-muted)]">
-              Ostatnia aktualizacja: kwiecień 2026. Artykuł ma charakter informacyjny i nie
-              stanowi porady prawnej. e-kancelaria.app nie jest kancelarią adwokacką —
-              jest platformą pomocy prawnej online.
+              Ostatnia aktualizacja: kwiecień 2026.
             </p>
           </div>
         </article>

@@ -3,7 +3,7 @@ Obowiązuje od: 12.04.2026 r.
 
 ## § 1. Postanowienia ogólne
 
-1. Niniejszy dokument określa zasady przysługiwania praw autorskich oraz zasady korzystania z treści udostępnianych za pośrednictwem platformy e-kancelaria.app, dalej jako „Platforma”.
+1. Niniejszy dokument określa zasady przysługiwania praw autorskich oraz zasady korzystania z treści udostępnianych za pośrednictwem platformy e-kancelaria.app — Kancelaria pomocy prawnej online, dalej jako „Platforma”.
 2. Dokument ma zastosowanie do wszelkich treści, materiałów, opracowań, wyników analiz, projektów dokumentów, elementów graficznych, układu treści, oznaczeń, nazw, baz danych, materiałów informacyjnych oraz innych rezultatów działalności intelektualnej udostępnianych przez Operatora albo za jego pośrednictwem.
 3. Właścicielem i operatorem Platformy jest Danaco Holding Group sp. z o.o. z siedzibą w Cieszynie, dalej jako „Operator”.
 4. Niniejszy dokument stanowi uzupełnienie Regulaminu, OWU oraz innych dokumentów kontraktowych obowiązujących na Platformie.
@@ -58,7 +58,7 @@ Obowiązuje od: 12.04.2026 r.
    - c) publicznego rozpowszechniania Wyniku;
    - d) komercyjnego wykorzystywania Wyniku;
    - e) włączania Wyniku do produktów, usług, baz wiedzy lub narzędzi oferowanych osobom trzecim;
-   - f) wykorzystywania Wyniku do trenowania modeli, systemów automatycznych, narzędzi generatywnych lub baz danych bez wyraźnej zgody Operatora.
+   - f) wykorzystywania Wyniku do budowy zbiorów danych, systemów automatycznych lub baz danych bez wyraźnej zgody Operatora.
 4. Licencja jest ograniczona do celu zgodnego z charakterem Usługi i nie może być interpretowana rozszerzająco.
 5. Jakiekolwiek wątpliwości co do zakresu licencji należy interpretować na korzyść zachowania praw po stronie Operatora, z zastrzeżeniem bezwzględnie obowiązujących przepisów prawa.
 
@@ -79,7 +79,7 @@ Obowiązuje od: 12.04.2026 r.
 ## § 7. Materiały przekazywane przez Użytkownika
 
 1. Użytkownik zachowuje prawa do materiałów, dokumentów i danych przekazywanych Operatorowi, o ile sam jest do nich uprawniony.
-2. Przekazując materiały na Platformę, Użytkownik oświadcza, że posiada prawo do ich wykorzystania, przekazania i udostępnienia Operatorowi w zakresie niezbędnym do realizacji Usługi.
+2. Przekazując materiały na Platformę, Użytkownik oświadcza, że przysługuje mu prawo do ich wykorzystania, przekazania i udostępnienia Operatorowi w zakresie niezbędnym do realizacji Usługi.
 3. Użytkownik udziela Operatorowi niewyłącznego, nieodpłatnego uprawnienia do korzystania z przekazanych materiałów wyłącznie w zakresie koniecznym do:
    - a) przyjęcia zgłoszenia;
    - b) wykonania Umowy;
@@ -118,7 +118,7 @@ Obowiązuje od: 12.04.2026 r.
    - b) zmiany modelu świadczenia Usług;
    - c) rozszerzenia albo zmiany funkcjonalności Platformy;
    - d) konieczności doprecyzowania zasad licencyjnych lub ochrony Treści.
-2. Nowa wersja dokumentu wchodzi w życie w terminie wskazanym przez Operatora, z zastrzeżeniem że do Umów zawartych wcześniej stosuje się zasady obowiązujące w chwili ich zawarcia, chyba że bezwzględnie obowiązujące przepisy prawa stanowią inaczej.
+2. Nowa wersja dokumentu wchodzi w życie w terminie wskazanym przez Operatora, z zastrzeżeniem, że do Umów zawartych wcześniej stosuje się zasady obowiązujące w chwili ich zawarcia, chyba że bezwzględnie obowiązujące przepisy prawa stanowią inaczej.
 
 ## § 12. Postanowienia końcowe
 

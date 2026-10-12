@@ -20,7 +20,3 @@ Usługa może nie być wystarczająca, gdy sprawa wymaga:
 3. bezpośredniej reprezentacji,
 4. wieloetapowej strategii wymagającej stałej obsługi prawnej,
 5. natychmiastowej reakcji związanej z biegnącym terminem.
-
-## Rekomendacja
-
-W sprawach pilnych, wysokiego ryzyka albo wymagających profesjonalnej reprezentacji rekomendowana jest bezpośrednia konsultacja z adwokatem lub radcą prawnym.

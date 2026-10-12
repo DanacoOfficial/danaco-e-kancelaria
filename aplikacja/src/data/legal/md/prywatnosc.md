@@ -3,7 +3,7 @@ Obowiązuje od: 23.10.2026 r.
 
 ## § 1. Postanowienia ogólne
 
-1. Niniejsza Polityka prywatności określa zasady przetwarzania danych osobowych oraz wykorzystywania plików cookies i podobnych technologii w związku z korzystaniem z platformy internetowej dostępnej pod adresem e-kancelaria.app, dalej jako „Platforma”.
+1. Niniejsza Polityka prywatności określa zasady przetwarzania danych osobowych oraz wykorzystywania plików cookies i podobnych technologii w związku z korzystaniem z platformy internetowej „e-kancelaria.app — Kancelaria pomocy prawnej online”, dostępnej pod adresem e-kancelaria.app, dalej jako „Platforma”.
 2. Polityka prywatności ma charakter informacyjny i realizuje obowiązki informacyjne wynikające z powszechnie obowiązujących przepisów prawa, w szczególności z Rozporządzenia Parlamentu Europejskiego i Rady (UE) 2016/679 z dnia 27 kwietnia 2016 r. („RODO”).
 3. Administratorem danych osobowych przetwarzanych w związku z korzystaniem z Platformy jest Danaco Holding Group sp. z o.o. z siedzibą w Cieszynie, wpisana do rejestru przedsiębiorców KRS pod numerem 0000882447, NIP 5482734802, REGON 388115432, adres: ul. gen. J. Hallera 81, 43-400 Cieszyn, e-mail: support@e-kancelaria.app, dalej jako „Administrator”.
 4. W sprawach dotyczących przetwarzania danych osobowych można kontaktować się z Administratorem pod adresem e-mail: politykaprywatnosci@e-kancelaria.app.
@@ -24,7 +24,7 @@ Obowiązuje od: 23.10.2026 r.
    - i) analizą ruchu na stronie, bezpieczeństwem i administrowaniem Platformą;
    - j) prowadzeniem działań marketingowych, jeżeli użytkownik wyraził odpowiednią zgodę albo istnieje inna ważna podstawa prawna;
    - k) prowadzeniem konta użytkownika i przestrzeni konta (pliki, notatki, dokumenty zapisane z bazy prawa Danaco LEX oraz zachowane wyniki analiz);
-   - l) korzystaniem z bazy prawa Danaco LEX, w tym z wyszukiwarki z asystentem sztucznej inteligencji, oraz rozliczaniem limitu zapytań, zapytań jednorazowych i kredytów AI.
+   - l) korzystaniem z bazy prawa Danaco LEX, w tym z wyszukiwarki z asystentem, oraz rozliczaniem limitu zapytań, zapytań jednorazowych i kredytów analitycznych.
 2. Polityka prywatności obejmuje dane osób korzystających z Platformy, klientów, potencjalnych klientów, osób kontaktujących się z Administratorem, osób wskazanych w przekazywanych materiałach oraz innych osób, których dane mogą zostać zawarte w dokumentach lub korespondencji przesyłanej przez użytkownika.
 3. Użytkownik przekazujący Administratorowi dane osobowe innych osób powinien posiadać odpowiednią podstawę prawną do ich udostępnienia Administratorowi.
 
@@ -42,7 +42,7 @@ Obowiązuje od: 23.10.2026 r.
    - i) dane do komparycji pisma procesowego, podawane dobrowolnie: imię i nazwisko, adres, numer PESEL, dane strony przeciwnej oraz sygnatura akt sprawy.
    - j) dane z pomiaru korzystania z Platformy, wykonywanego wyłącznie po zgodzie na cookies analityczne: czas widoczności podstrony, stopień jej przewinięcia, przedział szerokości okna przeglądarki, adres podstrony bez parametrów, domena strony odsyłającej i oznaczenia kampanii (§ 13 ust. 10);
    - k) treści zapisane przez użytkownika w przestrzeni konta: pliki, notatki i dokumenty z bazy prawa Danaco LEX, wraz z ich nazwą, rozmiarem i datą zapisu;
-   - l) dane o korzystaniu z wyszukiwarki z asystentem sztucznej inteligencji: czas i rodzaj zapytania, sposób jego rozliczenia (limit planu konta, zapytanie jednorazowe albo kredyty AI), saldo zapytań jednorazowych i kredytów AI oraz plan konta i okres jego opłacenia.
+   - l) dane o korzystaniu z wyszukiwarki z asystentem: czas i rodzaj zapytania, sposób jego rozliczenia (limit planu konta, zapytanie jednorazowe albo kredyty analityczne), saldo zapytań jednorazowych i kredytów analitycznych oraz plan konta i okres jego opłacenia.
 2. Zakres przetwarzanych danych zależy od celu ich przekazania oraz funkcjonalności, z których korzysta użytkownik.
 3. Administrator nie wymaga podawania większej ilości danych, niż jest to niezbędne do danego celu, jednak w praktyce zakres danych przekazanych przez użytkownika może być szerszy, jeżeli sam użytkownik zawrze je w opisie sprawy, dokumentach lub wiadomościach.
 
@@ -59,8 +59,8 @@ Obowiązuje od: 23.10.2026 r.
    - h) prowadzenia marketingu bezpośredniego własnych usług Administratora — na podstawie art. 6 ust. 1 lit. f RODO albo na podstawie zgody, jeżeli jest ona wymagana;
    - i) przesyłania informacji handlowych drogą elektroniczną lub wykorzystywania telekomunikacyjnych urządzeń końcowych dla celów marketingu — na podstawie zgody, jeżeli przepisy jej wymagają;
    - j) analityki, statystyki i optymalizacji działania Platformy — na podstawie art. 6 ust. 1 lit. f RODO albo zgody, jeżeli jest ona wymagana w związku z cookies lub podobnymi technologiami;
-   - k) wypełnienia komparycji pisma procesowego i nagłówka raportu danymi podanymi dobrowolnie przez użytkownika — na podstawie art. 6 ust. 1 lit. b RODO, a w zakresie numeru PESEL — art. 6 ust. 1 lit. a RODO (zgoda wyrażona przez jego podanie). Numer PESEL nie jest przekazywany do modelu sztucznej inteligencji i trafia wyłącznie do pliku PDF z pismem;
-   - l) prowadzenia konta i przestrzeni konta, przechowywania w niej treści zapisanych przez użytkownika i zachowanych wyników analiz, udostępniania bazy prawa Danaco LEX oraz rozliczania planu konta, limitu zapytań do wyszukiwarki AI, zapytań jednorazowych i kredytów AI — na podstawie art. 6 ust. 1 lit. b RODO, a w zakresie dokumentacji rozliczeniowej — art. 6 ust. 1 lit. c RODO.
+   - k) wypełnienia komparycji pisma procesowego i nagłówka raportu danymi podanymi dobrowolnie przez użytkownika — na podstawie art. 6 ust. 1 lit. b RODO, a w zakresie numeru PESEL — art. 6 ust. 1 lit. a RODO (zgoda wyrażona przez jego podanie). Numer PESEL nie jest przekazywany dostawcy usług przetwarzania danych i trafia wyłącznie do pliku PDF z pismem;
+   - l) prowadzenia konta i przestrzeni konta, przechowywania w niej treści zapisanych przez użytkownika i zachowanych wyników analiz, udostępniania bazy prawa Danaco LEX oraz rozliczania planu konta, limitu zapytań do wyszukiwarki z asystentem, zapytań jednorazowych i kredytów analitycznych — na podstawie art. 6 ust. 1 lit. b RODO, a w zakresie dokumentacji rozliczeniowej — art. 6 ust. 1 lit. c RODO.
 2. Jeżeli w materiałach przekazywanych przez użytkownika pojawiają się dane szczególnych kategorii w rozumieniu art. 9 RODO, Administrator przetwarza je wyłącznie w zakresie, w jakim jest to niezbędne do realizacji celu wynikającego z działań użytkownika i przy istnieniu odpowiedniej podstawy prawnej.
 3. Administrator nie zakłada, że użytkownik będzie przekazywał szczególne kategorie danych, dane o wyrokach skazujących lub inne dane szczególnie wrażliwe, chyba że jest to obiektywnie konieczne dla opisania sprawy. Użytkownik przekazuje takie dane na własną odpowiedzialność i powinien ograniczać ich zakres do minimum niezbędnego.
 4. Jeżeli przetwarzanie opiera się na zgodzie, zgoda może zostać wycofana w dowolnym czasie, bez wpływu na zgodność z prawem przetwarzania dokonanego przed jej wycofaniem.
@@ -120,12 +120,12 @@ Obowiązuje od: 23.10.2026 r.
    - k) konto użytkownika — do czasu jego usunięcia, a konto, którego adres e-mail nie został potwierdzony — 30 dni od założenia;
    - l) zdarzenia statystyczne formularza zgłoszenia, dane z pomiaru czasu na stronie oraz anonimowe dobowe liczniki lejka zgłoszenia — 12 miesięcy;
    - m) treści w przestrzeni konta, czyli pliki, notatki i dokumenty zapisane z bazy prawa Danaco LEX, a także wyniki analiz zachowane w przestrzeni konta (wraz z treścią sprawy, o której mowa w lit. h) — w ramach konta, do czasu ich usunięcia przez użytkownika albo usunięcia konta; zakończona analiza przypisana do konta z potwierdzonym adresem e-mail nie jest usuwana po upływie okresu z lit. h, lecz zostaje zachowana w przestrzeni konta, także ponad jej wolną pojemność; zwolnienie analizy z przestrzeni konta przez użytkownika rozpoczyna od nowa okres z lit. h; jeżeli użytkownik przestanie opłacać plan konta, treści zapisane w przestrzeni konta przed końcem opłaconego okresu (przy zaległości w opłacie — przed terminem płatności) są usuwane po upływie 30 dni od tej chwili, chyba że wcześniej zostanie zapłacona zaległa opłata albo zawarta umowa o plan konta; przekroczenie pojemności przestrzeni konta nie powoduje usunięcia treści;
-   - n) zapisy zapytań do wyszukiwarki z asystentem sztucznej inteligencji (czas, rodzaj i sposób rozliczenia, bez treści pytania) — 90 dni; ruchy salda zapytań jednorazowych i kredytów AI — do usunięcia konta, a dokumentacja ich zakupu — zgodnie z lit. i;
+   - n) zapisy zapytań do wyszukiwarki z asystentem (czas, rodzaj i sposób rozliczenia, bez treści pytania) — 90 dni; ruchy salda zapytań jednorazowych i kredytów analitycznych — do usunięcia konta, a dokumentacja ich zakupu — zgodnie z lit. i;
    - o) niedokończony zapis pliku w przestrzeni konta (przerwany w trakcie przesyłania) — 1 dzień;
    - p) informacje analityczne zbierane za pomocą Google Analytics — 14 miesięcy.
 3. Administrator może przechowywać dane dłużej, jeżeli jest to konieczne do ustalenia, dochodzenia lub obrony roszczeń albo wykonania obowiązków wynikających z prawa.
 4. Po upływie właściwego okresu dane są usuwane albo poddawane anonimizacji, chyba że dalsze przechowywanie jest dopuszczalne przez prawo. Usuwanie danych po upływie okresów z ust. 2 lit. e)–o) odbywa się automatycznie, co najmniej raz na dobę.
-5. Usunięcie konta w panelu konta powoduje niezwłoczne usunięcie treści przestrzeni konta (z pamięci Cloudflare R2 i bazy danych), salda zapytań jednorazowych i kredytów AI oraz zapisów zapytań do wyszukiwarki AI; dokumentacja rozliczeniowa zamówień pozostaje zgodnie z ust. 2 lit. i.
+5. Usunięcie konta w panelu konta powoduje niezwłoczne usunięcie treści przestrzeni konta (z pamięci Cloudflare R2 i bazy danych), salda zapytań jednorazowych i kredytów analitycznych oraz zapisów zapytań do wyszukiwarki z asystentem; dokumentacja rozliczeniowa zamówień pozostaje zgodnie z ust. 2 lit. i.
 
 ## § 10. Prawa osób, których dane dotyczą
 
@@ -190,7 +190,7 @@ Obowiązuje od: 23.10.2026 r.
    - a) Stripe Payments Europe, Ltd. — obsługa płatności;
    - b) Cloudflare, Inc. — ochrona ruchu, sieć dostarczania treści, warstwa API oraz przechowywanie zgłoszeń, załączników i treści przestrzeni konta;
    - c) OVH SAS — hosting serwerów Platformy na terenie Unii Europejskiej;
-   - d) Anthropic PBC (Stany Zjednoczone) — model językowy Claude, z którego korzysta program Claude Code uruchamiany na serwerze Administratora w ramach subskrypcji Claude wykupionej przez Administratora (bez korzystania z interfejsu programistycznego API); do Anthropic trafia treść zgłoszenia sprawy, dokumenty dołączone do zgłoszenia (także z przestrzeni konta) oraz pytania kierowane do asystenta na Platformie i do wyszukiwarki bazy prawa Danaco LEX z asystentem sztucznej inteligencji, a dane są przekazywane do Stanów Zjednoczonych na zasadach określonych w warunkach tej usługi; pliki i notatki przechowywane w przestrzeni konta nie są przekazywane do Anthropic, dopóki użytkownik nie dołączy ich do zgłoszenia sprawy;
+   - d) Anthropic PBC (Stany Zjednoczone) — dostawca usług przetwarzania danych i infrastruktury informatycznej, z której Administrator korzysta na serwerze Administratora w ramach wykupionej subskrypcji; do Anthropic trafia treść zgłoszenia sprawy, dokumenty dołączone do zgłoszenia (także z przestrzeni konta) oraz pytania kierowane do asystenta na Platformie i do wyszukiwarki bazy prawa Danaco LEX z asystentem, a dane są przekazywane do Stanów Zjednoczonych na zasadach określonych w warunkach tej usługi; pliki i notatki przechowywane w przestrzeni konta nie są przekazywane do Anthropic, dopóki użytkownik nie dołączy ich do zgłoszenia sprawy;
    - e) Resend (Plus Five Five, Inc.) — wysyłka wiadomości transakcyjnych;
    - f) Google Ireland Limited — Google Analytics (analiza ruchu i statystyka odwiedzin), z plikami cookies zapisywanymi wyłącznie po zgodzie na cookies analityczne (bez zgody — tylko sygnały bez cookies, ust. 11);
    - g) Google Ireland Limited — Google Ads (pomiar skuteczności kampanii reklamowych), z plikami cookies zapisywanymi wyłącznie po zgodzie na cookies reklamowe (bez zgody — tylko sygnały bez cookies, ust. 11).

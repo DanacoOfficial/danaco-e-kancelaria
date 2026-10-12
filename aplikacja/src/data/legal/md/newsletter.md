@@ -3,7 +3,7 @@ Obowiązuje od: 12.04.2026 r.
 
 ## § 1. Postanowienia ogólne
 
-1. Niniejsza Polityka Newslettera określa zasady świadczenia usługi Newslettera przez **Danaco Holding Group sp. z o.o.** za pośrednictwem platformy **e-kancelaria.app**.
+1. Niniejsza Polityka Newslettera określa zasady świadczenia usługi Newslettera przez **Danaco Holding Group sp. z o.o.** za pośrednictwem platformy **e-kancelaria.app — Kancelaria pomocy prawnej online**.
 2. Newsletter stanowi usługę świadczoną drogą elektroniczną i polega na okresowym przesyłaniu na podany adres e-mail informacji dotyczących działalności Operatora, oferty, treści edukacyjnych, materiałów informacyjnych, aktualności, promocji, komunikatów organizacyjnych albo innych treści związanych z funkcjonowaniem Platformy.
 3. Korzystanie z Newslettera jest dobrowolne i nieodpłatne, chyba że wyraźnie wskazano inaczej.
 4. Polityka Newslettera stanowi uzupełnienie Regulaminu, Polityki prywatności oraz innych dokumentów obowiązujących na Platformie.
@@ -31,7 +31,7 @@ Obowiązuje od: 12.04.2026 r.
    - a) podanie adresu e-mail w formularzu zapisu;  
    - b) wyrażenie zgody na otrzymywanie informacji handlowych drogą elektroniczną, jeżeli jest wymagana;  
    - c) ewentualne potwierdzenie zapisu za pośrednictwem wiadomości aktywacyjnej, jeżeli Operator stosuje mechanizm double opt-in.
-2. Użytkownik może zostać poproszony o potwierdzenie zapisu poprzez kliknięcie w link aktywacyjny przesłany na wskazany adres e-mail.
+2. Użytkownik może zostać poproszony o potwierdzenie zapisu poprzez kliknięcie odsyłacza aktywacyjnego przesłanego na wskazany adres e-mail.
 3. Do korzystania z Newslettera nie jest konieczne zakładanie konta użytkownika, chyba że Operator w przyszłości wprowadzi taką funkcjonalność.
 4. Podanie adresu e-mail jest dobrowolne, ale niezbędne do świadczenia usługi Newslettera.
 
@@ -53,7 +53,7 @@ Obowiązuje od: 12.04.2026 r.
 
 1. Użytkownik może w każdej chwili zrezygnować z Newslettera bez podawania przyczyny.
 2. Rezygnacja może nastąpić w szczególności poprzez:
-   - a) kliknięcie w link rezygnacji zamieszczony w wiadomości Newslettera;  
+   - a) kliknięcie odsyłacza rezygnacji zamieszczonego w wiadomości Newslettera;  
    - b) przesłanie informacji o rezygnacji na adres: **support@e-kancelaria.app**.
 3. Rezygnacja z Newslettera nie wpływa na zgodność z prawem przesyłania wiadomości dokonanych przed wycofaniem zgody albo skutecznym wypisaniem się z usługi.
 4. Po rezygnacji adres e-mail może być przechowywany przez okres niezbędny do wykazania faktu udzielenia i wycofania zgody, obsługi roszczeń albo realizacji obowiązków prawnych Administratora.
@@ -66,7 +66,7 @@ Obowiązuje od: 12.04.2026 r.
    - b) brak możliwości odbioru wiadomości z przyczyn leżących po stronie użytkownika albo dostawcy usług pocztowych;  
    - c) czasowe przerwy techniczne, konserwacyjne lub bezpieczeństwa;  
    - d) skutki wykorzystania treści Newslettera w sposób niezgodny z ich celem.
-3. Newsletter ma charakter informacyjny, edukacyjny lub marketingowy i nie stanowi indywidualnej porady prawnej, prawno-podatkowej ani biznesowej, chyba że wyraźnie wskazano inaczej.
+3. Newsletter ma charakter informacyjny, edukacyjny lub marketingowy.
 
 ## § 8. Prawa autorskie do Newslettera
 

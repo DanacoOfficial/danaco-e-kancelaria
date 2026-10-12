@@ -26,7 +26,7 @@ import { breadcrumbSchema } from "@/lib/schema";
 /* ─── METADATA ──────────────────────────────────────────────────────────── */
 
 export const metadata: Metadata = {
-  title: "Reklamacja towaru — jak skutecznie złożyć",
+  title: "Reklamacja towaru i zwrot — jak złożyć reklamację",
   description:
     "Dowiedz się, jak skutecznie złożyć reklamację towaru. Rękojmia, gwarancja, prawa konsumenta, terminy i gotowe pismo reklamacyjne w kilka minut.",
   keywords: [
@@ -46,7 +46,7 @@ export const metadata: Metadata = {
     description:
       "Rękojmia czy gwarancja? Poznaj swoje prawa konsumenta i złóż skuteczną reklamację. Gotowe pismo w kilka minut.",
     url: "https://e-kancelaria.app/porady/reklamacja-konsumenta",
-    siteName: "e-kancelaria.app",
+    siteName: "e-kancelaria.app — Kancelaria pomocy prawnej online",
     locale: "pl_PL",
     type: "article",
     images: [
@@ -171,7 +171,7 @@ const tocItems = [
   { id: "rekojmia-vs-gwarancja", label: "Rękojmia vs gwarancja" },
   { id: "twoje-prawa", label: "Twoje prawa jako konsumenta" },
   { id: "krok-po-kroku", label: "Jak złożyć reklamację — krok po kroku" },
-  { id: "odmowa-reklamacji", label: "Co zrobić gdy sprzedawca odmawia" },
+  { id: "odmowa-reklamacji", label: "Co zrobić, gdy sprzedawca odmawia" },
   { id: "najczestsze-bledy", label: "Najczęstsze błędy" },
   { id: "jak-pomozemy", label: "Jak e-kancelaria.app może pomóc?" },
 ];
@@ -707,7 +707,7 @@ export default function ReklamacjaKonsumentaPage() {
                       color: "var(--color-text-primary)",
                     }}
                   >
-                    Co zrobić gdy sprzedawca odmawia
+                    Co zrobić, gdy sprzedawca odmawia
                   </h2>
                   <p
                     className="text-base leading-relaxed mb-6"
@@ -910,7 +910,7 @@ export default function ReklamacjaKonsumentaPage() {
                     className="inline-flex items-center gap-2 px-7 py-3.5 rounded-[var(--radius-button)] font-semibold text-white transition-colors shadow-md text-sm"
                     style={{ background: "var(--color-brand-primary)" }}
                   >
-                    Złóż reklamację z pomocą AI
+                    Złóż reklamację online
                     <ArrowRight size={16} />
                   </Link>
                   <p
@@ -1007,7 +1007,7 @@ export default function ReklamacjaKonsumentaPage() {
                         color: "var(--color-text-light)",
                       }}
                     >
-                      Złóż reklamację z pomocą AI
+                      Złóż reklamację online
                     </h3>
                     <p
                       className="text-sm leading-relaxed mb-5"

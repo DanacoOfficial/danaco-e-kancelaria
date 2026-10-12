@@ -346,8 +346,8 @@ const pricingFaq: FAQItem[] = [
     a: "Basic, Standard i Pro obsługują 1 dokument. Enterprise — 1–2 dokumenty. Pakiet Sprawy — do 3 dokumentów z analizą krzyżową między nimi. Przy większej liczbie dokumentów użyj Rozbudowy analizy dla kolejnych pism.",
   },
   {
-    q: "Czy platforma zastępuje adwokata?",
-    a: "Nie. e-kancelaria.app jest platformą analizy prawnej — nie kancelarią adwokacką ani radcowską. Raporty i pisma stanowią analizę informacyjną wspierającą stronę. W sprawach o szczególnej złożoności lub wysokiej stawce zalecamy weryfikację wyników przez profesjonalnego pełnomocnika.",
+    q: "Jaki jest zakres usługi?",
+    a: "Kancelaria pomocy prawnej online przygotowuje analizę prawną sprawy, wskazuje terminy i ryzyka, a w pakietach z pismem — projekt pisma procesowego w formacie PDF. Zastępstwo procesowe nie jest częścią oferty.",
   },
 ];
 
@@ -1487,11 +1487,6 @@ export default function CennikPage() {
                 </div>
               ))}
             </div>
-
-            <p className="mt-8 text-xs text-[var(--color-text-muted)] max-w-3xl leading-relaxed border-t border-[var(--color-border-subtle)] pt-6">
-              <span className="font-semibold text-[var(--color-text-secondary)]">Ograniczenie odpowiedzialności: </span>
-              e-kancelaria.app jest platformą analizy prawnej, nie kancelarią adwokacką ani radcowską. Raporty, strategie i pisma stanowią analizę informacyjną wspierającą stronę w postępowaniu. W sprawach o szczególnej złożoności lub wysokiej stawce zalecamy weryfikację przez profesjonalnego pełnomocnika.
-            </p>
           </div>
         </section>
 

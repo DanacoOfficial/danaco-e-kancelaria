@@ -21,7 +21,7 @@ import { adresStrefy } from "@/lib/strefa-klienta";
 export const metadata: Metadata = {
   title: "Dla kancelarii prawnych — Danaco Core",
   description:
-    "Danaco Core — silnik analizy prawnej AI dla kancelarii adwokackich i radcowskich. Analizy i pisma w panelu i przez REST API, rozliczane pakietami kredytów w EUR.",
+    "Danaco Core — silnik analizy prawnej dla kancelarii adwokackich i radcowskich. Analizy i pisma w panelu i przez REST API, rozliczane pakietami kredytów w EUR.",
   alternates: {
     canonical: "https://e-kancelaria.app/dla-kancelarii",
   },
@@ -29,7 +29,7 @@ export const metadata: Metadata = {
     images: [{ url: "https://e-kancelaria.app/og-image.png", width: 1200, height: 630 }],
     title: "Dla kancelarii prawnych",
     description:
-      "Silnik analizy prawnej AI dla profesjonalistów. Panel kancelarii i REST API, pakiety kredytów bez abonamentu.",
+      "Silnik analizy prawnej dla profesjonalistów. Panel kancelarii i REST API, pakiety kredytów bez abonamentu.",
     url: "https://e-kancelaria.app/dla-kancelarii",
     siteName: "e-kancelaria.app",
     locale: "pl_PL",
@@ -102,7 +102,7 @@ export default function DlaKancelariiPage() {
                   color: "var(--color-text-light)",
                 }}
               >
-                Silnik AI dla{" "}
+                Silnik analizy dla{" "}
                 <span style={{ color: "var(--color-brand-gold)" }}>
                   Twojej kancelarii
                 </span>

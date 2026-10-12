@@ -38,7 +38,7 @@ export interface Produkt {
   cenaNettoGr?: number;
   /** Okres płatności abonamentu w miesiącach: 1 (domyślnie) albo 12 (płatność roczna z góry). */
   okresMiesiecy?: 1 | 12;
-  /** Plan konta klienta: przestrzeń na pliki i tygodniowy limit zapytań do wyszukiwarki AI bazy LEX. */
+  /** Plan konta klienta: przestrzeń na pliki i tygodniowy limit zapytań do wyszukiwarki z asystentem bazy LEX. */
   konto?: { przestrzenB: number; zapytanAiTydzien: number };
   /** Kredyty wyszukiwarki AI: saldo, na które trafia zakup, i jego wielkość. */
   kredyty?: { saldo: "kredyty" | "zapytania"; ilosc: number };
@@ -101,15 +101,15 @@ function pakietKredytow(
 }
 
 // Pakiety B2B: kredyty konta rozliczane przelicznikiem (lib/przelicznik.ts), ceny z marketing/cennik-b2b-kredytowy-20261008.
-const ZAKRES_B2B = ["Analizy i pisma procesowe w panelu i przez REST API", "Wyszukiwarka AI bazy LEX", "Wsparcie e-mail"];
+const ZAKRES_B2B = ["Analizy i pisma procesowe w panelu i przez REST API", "Wyszukiwarka z asystentem bazy LEX", "Wsparcie e-mail"];
 
 export const PRODUKTY: Readonly<Record<string, Produkt>> = {
   "b2b-starter": pakietKredytow("b2b-starter", "Starter", 30_000, { saldo: "kredyty", ilosc: 5_000 },
-    ["5 000 kredytów AI", ...ZAKRES_B2B], "b2b"),
+    ["5 000 kredytów analitycznych", ...ZAKRES_B2B], "b2b"),
   "b2b-professional": pakietKredytow("b2b-professional", "Professional", 137_500, { saldo: "kredyty", ilosc: 25_000 },
-    ["25 000 kredytów AI", ...ZAKRES_B2B, "Niższa cena kredytu niż w pakiecie Starter"], "b2b"),
+    ["25 000 kredytów analitycznych", ...ZAKRES_B2B, "Niższa cena kredytu niż w pakiecie Starter"], "b2b"),
   "b2b-enterprise": pakietKredytow("b2b-enterprise", "Enterprise", 450_000, { saldo: "kredyty", ilosc: 100_000 },
-    ["100 000 kredytów AI", ...ZAKRES_B2B, "Najniższa cena kredytu"], "b2b"),
+    ["100 000 kredytów analitycznych", ...ZAKRES_B2B, "Najniższa cena kredytu"], "b2b"),
   "pakiet-rodzinny": {
     id: "pakiet-rodzinny", grupa: "rodzinny", nazwa: "Pakiet rodzinny", rodzaj: "abonament",
     cenaGr: null, waluta: "pln",
@@ -120,7 +120,7 @@ export const PRODUKTY: Readonly<Record<string, Produkt>> = {
     id: "lexarena-solo", grupa: "lexarena", nazwa: "LexArena Solo", rodzaj: "jednorazowy",
     nettoGr: 79_900, wczesnaNettoGr: 47_900, waluta: "pln",
     zakres: [
-      "1 sesja symulacji (30-45 min)", "Do 20 rund pytań AI-sędzia + AI-przeciwnik", "Raport PDF ze scoringiem szans",
+      "1 sesja symulacji (30-45 min)", "Do 20 rund pytań sędziego i przeciwnika", "Raport PDF ze scoringiem szans",
       "Skrypt odpowiedzi na 10 pytań", "Nagranie sesji (tekst) — do ponownego przeglądu",
       "Dostęp 90 dni",
     ],
@@ -130,7 +130,7 @@ export const PRODUKTY: Readonly<Record<string, Produkt>> = {
     id: "lexarena-live", grupa: "lexarena", nazwa: "LexArena Live", rodzaj: "jednorazowy",
     nettoGr: 149_900, wczesnaNettoGr: 89_900, waluta: "pln",
     zakres: [
-      "1 sesja live głosowa (60 min)", "Do 30 rund pytań AI-sędzia + AI-przeciwnik", "Nagranie sesji (tekst) — do ponownego przeglądu",
+      "1 sesja live głosowa (60 min)", "Do 30 rund pytań sędziego i przeciwnika", "Nagranie sesji (tekst) — do ponownego przeglądu",
       "Raport PDF (jak Solo) + ocena tonu wypowiedzi", "Debrief z prawnikiem-supervisorem (30 min, wideo)",
       "Poprawiony skrypt odpowiedzi po debriefie", "Dostęp 180 dni", "Gwarantowana dostępność w 48h od rezerwacji",
     ],
@@ -167,22 +167,22 @@ export const PRODUKTY: Readonly<Record<string, Produkt>> = {
     obsluga: { terminH: 72, zadania: ["Analiza indywidualna VIP — zrealizować i dostarczyć klientowi w ciągu 72 godzin"] },
   }),
   "konto-podstawowe": planKonta("konto-podstawowe", "Konto Podstawowe", 400, 12, 50, 3, [
-    "Przestrzeń na pliki 50 MB", "3 zapytania tygodniowo do wyszukiwarki AI bazy LEX", "Repozytorium bazy LEX bez opłat",
+    "Przestrzeń na pliki 50 MB", "3 zapytania tygodniowo do wyszukiwarki z asystentem bazy LEX", "Repozytorium bazy LEX bez opłat",
   ]),
   "konto-premium": planKonta("konto-premium", "Konto Premium", 1_200, 1, 250, 10, [
-    "Przestrzeń na pliki 250 MB", "10 zapytań tygodniowo do wyszukiwarki AI bazy LEX", "Repozytorium bazy LEX bez opłat",
+    "Przestrzeń na pliki 250 MB", "10 zapytań tygodniowo do wyszukiwarki z asystentem bazy LEX", "Repozytorium bazy LEX bez opłat",
   ]),
   "konto-kancelaria": planKonta("konto-kancelaria", "Konto Kancelaria", 6_000, 1, 1024, 40, [
-    "Przestrzeń na pliki 1 GB", "40 zapytań tygodniowo do wyszukiwarki AI bazy LEX", "Repozytorium bazy LEX i wyszukiwarka AI",
+    "Przestrzeń na pliki 1 GB", "40 zapytań tygodniowo do wyszukiwarki z asystentem bazy LEX", "Repozytorium bazy LEX i wyszukiwarka z asystentem",
   ]),
   "kredyty-zapytanie": pakietKredytow("kredyty-zapytanie", "Zapytanie jednorazowe", 200, { saldo: "zapytania", ilosc: 1 }, [
-    "1 zapytanie do wyszukiwarki AI bazy LEX",
+    "1 zapytanie do wyszukiwarki z asystentem bazy LEX",
   ]),
-  "kredyty-100": pakietKredytow("kredyty-100", "100 kredytów AI", 600, { saldo: "kredyty", ilosc: 100 }, [
-    "100 kredytów do wyszukiwarki AI bazy LEX",
+  "kredyty-100": pakietKredytow("kredyty-100", "100 kredytów analitycznych", 600, { saldo: "kredyty", ilosc: 100 }, [
+    "100 kredytów do wyszukiwarki z asystentem bazy LEX",
   ]),
-  "kredyty-200": pakietKredytow("kredyty-200", "200 kredytów AI", 1_200, { saldo: "kredyty", ilosc: 200 }, [
-    "200 kredytów do wyszukiwarki AI bazy LEX",
+  "kredyty-200": pakietKredytow("kredyty-200", "200 kredytów analitycznych", 1_200, { saldo: "kredyty", ilosc: 200 }, [
+    "200 kredytów do wyszukiwarki z asystentem bazy LEX",
   ]),
 };
 

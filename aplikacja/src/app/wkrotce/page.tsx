@@ -8,7 +8,7 @@ import { breadcrumbSchema } from "@/lib/schema";
 export const metadata: Metadata = {
   title: "Już wkrótce",
   description:
-    "Cztery inicjatywy e-kancelaria.app: LexArena (symulator rozprawy AI), Legal Atlas (mapa ryzyk), pomoc pro bono (rozpatrywana indywidualnie), Biblioteka Precedensów.",
+    "Cztery inicjatywy e-kancelaria.app: LexArena (symulator rozprawy), Legal Atlas (mapa ryzyk), pomoc pro bono (rozpatrywana indywidualnie), Biblioteka Precedensów.",
   alternates: { canonical: "https://e-kancelaria.app/wkrotce" },
   // Strona zapowiedzi bez własnej treści — poza indeksem i mapą witryny (07.10.2026).
   robots: { index: false, follow: true },
@@ -47,12 +47,12 @@ const initiatives: Initiative[] = [
     id: "lexarena",
     icon: Gavel,
     kicker: "Wkrótce · closed beta dla listy oczekujących",
-    name: "LexArena — Symulator Rozprawy AI",
-    tagline: "Przećwicz rozprawę z AI-sędzią i AI-przeciwnikiem, zanim się odbędzie",
+    name: "LexArena — Symulator Rozprawy",
+    tagline: "Przećwicz rozprawę z sędzią i przeciwnikiem w symulacji, zanim się odbędzie",
     description:
-      "Pierwszy w Polsce trenażer procesowy. Wgrywasz pismo, AI-sędzia odgrywa swoją rolę, AI-adwokat strony przeciwnej atakuje Twoje argumenty, a po 30-60 minutach dostajesz raport PDF ze scoringiem szans (orientacyjnym, opartym na przebiegu sesji), skryptem odpowiedzi na najbardziej prawdopodobne pytania i kierunkami orzeczniczymi do weryfikacji w Danaco LEX. Trzy pakiety: Solo 799 zł netto, Live 1 499 zł netto, Premium 2 499 zł netto. Early-access z waitlist: −40% rabatu.",
+      "Pierwszy w Polsce trenażer procesowy. Wgrywasz pismo, sędzia w symulacji odgrywa swoją rolę, adwokat strony przeciwnej atakuje Twoje argumenty, a po 30-60 minutach dostajesz raport PDF ze scoringiem szans (orientacyjnym, opartym na przebiegu sesji), skryptem odpowiedzi na najbardziej prawdopodobne pytania i kierunkami orzeczniczymi do weryfikacji w Danaco LEX. Trzy pakiety: Solo 799 zł netto, Live 1 499 zł netto, Premium 2 499 zł netto. Early-access z waitlist: −40% rabatu.",
     bullets: [
-      "AI-sędzia + AI-adwokat-przeciwnika w real-time",
+      "Sędzia i adwokat przeciwnika w symulacji, w czasie rzeczywistym",
       "Raport PDF ze scoringiem szans (0-100)",
       "Skrypt odpowiedzi na 10 najbardziej prawdopodobnych pytań",
       "Tryb tekstowy / głosowy / pełny pakiet",

@@ -28,7 +28,7 @@ import { animacje, filmyPoradnikow } from "@/data/media";
 /* ─── METADATA ───────────────────────────────────────────────── */
 
 export const metadata: Metadata = {
-  title: "Rozwód krok po kroku",
+  title: "Pozew o rozwód — procedura krok po kroku",
   description:
     "Rozwód krok po kroku: kiedy można wnieść pozew, z winy czy bez, opłata 600 zł, opieka nad dziećmi i alimenty. Przewodnik po polskim prawie rodzinnym.",
   keywords: [
@@ -49,7 +49,7 @@ export const metadata: Metadata = {
     description:
       "Pełny przewodnik: kiedy rozwód, z winy czy bez, jak napisać pozew, opłata, opieka nad dziećmi i alimenty.",
     url: "https://e-kancelaria.app/porady/rozwod-krok-po-kroku",
-    siteName: "e-kancelaria.app",
+    siteName: "e-kancelaria.app — Kancelaria pomocy prawnej online",
     locale: "pl_PL",
     type: "article",
     images: [
@@ -1000,7 +1000,7 @@ export default function RozwodKrokPoKrokuPage() {
                     className="inline-flex items-center gap-2 px-7 py-3.5 rounded-[var(--radius-button)] font-semibold text-white transition-colors shadow-md text-sm"
                     style={{ background: "var(--color-brand-primary)" }}
                   >
-                    Przygotuj pozew rozwodowy z AI
+                    Przygotuj pozew rozwodowy online
                     <ArrowRight size={16} />
                   </Link>
                   <p
@@ -1045,7 +1045,7 @@ export default function RozwodKrokPoKrokuPage() {
                         color: "var(--color-text-light)",
                       }}
                     >
-                      Przygotuj pozew rozwodowy z AI
+                      Przygotuj pozew rozwodowy online
                     </h3>
                     <p
                       className="text-sm leading-relaxed mb-5"

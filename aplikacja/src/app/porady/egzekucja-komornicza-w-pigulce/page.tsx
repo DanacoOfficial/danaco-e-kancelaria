@@ -27,7 +27,7 @@ import { animacje, filmyPoradnikow } from "@/data/media";
 /* ─── METADATA ───────────────────────────────────────────────── */
 
 export const metadata: Metadata = {
-  title: "Egzekucja komornicza w pigułce",
+  title: "Egzekucja komornicza — zajęcie konta, skarga na komornika",
   description:
     "Egzekucja komornicza 2026: co komornik może zająć, kwoty wolne, skarga na czynności komornika (7 dni), przedawnienie, powództwo przeciwegzekucyjne.",
   keywords: [
@@ -50,7 +50,7 @@ export const metadata: Metadata = {
     description:
       "Kompletny przewodnik: kwoty wolne od egzekucji, skarga na komornika w 7 dni, powództwo przeciwegzekucyjne, przedawnienie roszczeń.",
     url: "https://e-kancelaria.app/porady/egzekucja-komornicza-w-pigulce",
-    siteName: "e-kancelaria.app",
+    siteName: "e-kancelaria.app — Kancelaria pomocy prawnej online",
     locale: "pl_PL",
     type: "article",
     images: [
@@ -1241,7 +1241,7 @@ export default function EgzekucjaKomorniczaPage() {
                       {
                         num: "06",
                         title: "Rozważ pomoc prawną",
-                        desc: "W sprawach egzekucyjnych nawet kilka dni zwłoki kosztuje. Platforma e-kancelaria.app w 24–48 h przygotuje pismo dopasowane do Twojej sytuacji — od skargi na czynności po pełne powództwo przeciwegzekucyjne. Koszt zaczyna się od 149 zł netto.",
+                        desc: "W sprawach egzekucyjnych nawet kilka dni zwłoki kosztuje. Kancelaria pomocy prawnej online (e-kancelaria.app) w 24–48 h przygotuje pismo dopasowane do Twojej sytuacji — od skargi na czynności po pełne powództwo przeciwegzekucyjne. Koszt zaczyna się od 149 zł netto.",
                       },
                     ].map((step) => (
                       <div
@@ -1431,7 +1431,7 @@ export default function EgzekucjaKomorniczaPage() {
                     className="inline-flex items-center gap-2 px-7 py-3.5 rounded-[var(--radius-button)] font-semibold text-white transition-colors shadow-md text-sm"
                     style={{ background: "var(--color-brand-primary)" }}
                   >
-                    Przygotuj pismo egzekucyjne z AI
+                    Przygotuj pismo egzekucyjne online
                     <ArrowRight size={16} />
                   </Link>
                   <p

@@ -29,7 +29,7 @@ export const legalPanels: LegalPanel[] = [
   { id: "faq-prawne", label: "Kwestie prawne", group: "faq" },
   // FAQ B2B — Danaco Core
   { id: "faq-b2b-platforma", label: "O platformie", group: "faq-b2b" },
-  { id: "faq-b2b-diagnostyka", label: "Diagnostyka i AI", group: "faq-b2b" },
+  { id: "faq-b2b-diagnostyka", label: "Diagnostyka", group: "faq-b2b" },
   { id: "faq-b2b-paragraf", label: "Pan Paragraf", group: "faq-b2b" },
   { id: "faq-b2b-narzedzia", label: "Narzędzia", group: "faq-b2b" },
   { id: "faq-b2b-bezpieczenstwo", label: "Bezpieczeństwo", group: "faq-b2b" },

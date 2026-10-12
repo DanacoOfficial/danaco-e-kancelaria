@@ -29,7 +29,7 @@ import { MINUT_ANALIZY, MIN_ANALIZY } from "@/data/czas-realizacji";
 /* ─── METADATA ──────────────────────────────────────────────────────────── */
 
 export const metadata: Metadata = {
-  title: "Sprzeciw od nakazu zapłaty 2026",
+  title: "Sprzeciw od nakazu zapłaty — jak napisać, termin",
   description:
     `Masz 14 dni na sprzeciw od nakazu zapłaty. Wzór pisma, lista zarzutów (przedawnienie, brak umowy), najczęstsze błędy. Gotowe pismo w ${MIN_ANALIZY}, od 149 zł netto.`,
   keywords: [
@@ -49,7 +49,7 @@ export const metadata: Metadata = {
     description:
       "14 dni na sprzeciw. Wzór pisma, lista zarzutów (przedawnienie, brak umowy), najczęstsze błędy. Pomoc prawna online od 149 zł netto.",
     url: "https://e-kancelaria.app/porady/sprzeciw-od-nakazu-zaplaty",
-    siteName: "e-kancelaria.app",
+    siteName: "e-kancelaria.app — Kancelaria pomocy prawnej online",
     locale: "pl_PL",
     type: "article",
     images: [
@@ -76,7 +76,7 @@ const articleSchema = {
   "@type": "Article",
   headline: "Jak napisać sprzeciw od nakazu zapłaty",
   description:
-    `Masz 14 dni na sprzeciw od nakazu zapłaty. Dowiedz się jak go napisać krok po kroku. Gotowe pismo procesowe w ${MINUT_ANALIZY}.`,
+    `Sprzeciw od nakazu zapłaty wnosi się w terminie 14 dni. Instrukcja sporządzenia sprzeciwu krok po kroku. Gotowe pismo procesowe w ${MINUT_ANALIZY}.`,
   datePublished: "2026-04-12T00:00:00+02:00",
   dateModified: dataStrony("/porady/sprzeciw-od-nakazu-zaplaty"),
   author: {
@@ -135,7 +135,7 @@ const faqSchema = {
       name: "Czy mogę napisać sprzeciw sam bez prawnika?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Tak. Sprzeciw od nakazu zapłaty można złożyć bez adwokata. Platforma e-kancelaria.app przygotuje kompletne pismo procesowe gotowe do złożenia w sądzie.",
+        text: "Tak. Sprzeciw od nakazu zapłaty można złożyć bez adwokata. Kancelaria pomocy prawnej online (e-kancelaria.app) przygotuje kompletne pismo procesowe gotowe do złożenia w sądzie.",
       },
     },
   ],
@@ -479,7 +479,7 @@ export default function SprzeciwOdNakazuZaplatyPage() {
                       {
                         num: "05",
                         title: "Złóż pismo w sądzie",
-                        desc: "Sprzeciw składasz do sądu, który wydał nakaz (wskazany w nagłówku nakazu). Możesz złożyć osobiście w biurze podawczym tego sądu lub wysłać listem poleconym za potwierdzeniem nadania. Data nadania jest datą złożenia tylko wtedy, gdy nadajesz w placówce operatora wyznaczonego, czyli Poczty Polskiej (art. 165 § 2 KPC); list nadany u innego przewoźnika liczy się z dniem, w którym dotrze do sądu.",
+                        desc: "Sprzeciw składasz do sądu, który wydał nakaz (wskazany w nagłówku nakazu). Możesz złożyć osobiście w biurze podawczym tego sądu lub wysłać listem poleconym za potwierdzeniem nadania. Data nadania jest datą złożenia tylko wtedy, gdy nadajesz w placówce operatora wyznaczonego, czyli Poczty Polskiej (art. 165 § 2 KPC); list nadany u innego przewoźnika liczy się z dniem, w którym dotrze do sądu. Sprzeciw od nakazu zapłaty wydanego w elektronicznym postępowaniu upominawczym (EPU) nie podlega opłacie; opłatę ponosi się za wniesienie pozwu elektronicznego.",
                       },
                     ].map((step) => (
                       <div
@@ -736,7 +736,7 @@ export default function SprzeciwOdNakazuZaplatyPage() {
                     className="inline-flex items-center gap-2 px-7 py-3.5 rounded-[var(--radius-button)] font-semibold text-white transition-colors shadow-md text-sm"
                     style={{ background: "var(--color-brand-primary)" }}
                   >
-                    Napisz sprzeciw z pomocą AI
+                    Napisz sprzeciw online
                     <ArrowRight size={16} />
                   </Link>
                   <p
@@ -781,7 +781,7 @@ export default function SprzeciwOdNakazuZaplatyPage() {
                         color: "var(--color-text-light)",
                       }}
                     >
-                      Napisz sprzeciw z pomocą AI
+                      Napisz sprzeciw online
                     </h3>
                     <p
                       className="text-sm leading-relaxed mb-5"

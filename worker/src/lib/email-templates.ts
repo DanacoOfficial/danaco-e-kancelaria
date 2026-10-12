@@ -81,7 +81,6 @@ export function templateWynikGotowy(email: string, link: string, linkDokupienia?
 <p style="font-size:13px;color:${TEXT_MUTED};">Odsyłacz otwiera wynik bez logowania, dlatego nie przekazuj go dalej. Wiadomość wysłana na adres ${esc(email)}.</p>${dokumenty}${dokupienie}`,
       ctaLabel: "Otwórz wynik analizy",
       ctaHref: link,
-      footerNote: "Analizę przygotował system oparty na sztucznej inteligencji. Nie zastępuje ona porady adwokata ani radcy prawnego.",
     }),
   };
 }

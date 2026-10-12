@@ -50,9 +50,9 @@ const PYTANIA_KONSULTACJI = [
     odpowiedz: `Do ${PREMIUM_PLAN.docLimit.pages} stron i ${PREMIUM_PLAN.docLimit.mb} MB materiałów do jednej sprawy.`,
   },
   {
-    pytanie: "Czy konsultacja zastępuje adwokata albo radcę prawnego?",
+    pytanie: "Co obejmuje konsultacja?",
     odpowiedz:
-      "Nie. Konsultacja pomaga zrozumieć sytuację i przygotować dokumenty; reprezentowanie w sądzie pozostaje po stronie adwokata lub radcy prawnego.",
+      "Konsultacja pomaga zrozumieć sytuację i przygotować dokumenty. Reprezentowanie w sądzie nie jest częścią konsultacji.",
   },
 ];
 

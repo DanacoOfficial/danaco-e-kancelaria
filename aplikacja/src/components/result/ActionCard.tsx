@@ -56,7 +56,6 @@ function generateDocument(result: AnalysisResult): string {
   lines.push("═══════════════════════════════════════════════════════");
   lines.push("  Dokument wygenerowany przez LexAI by Danaco");
   lines.push("  e-kancelaria.app | kontakt@e-kancelaria.app");
-  lines.push("  Dokument ma charakter informacyjny.");
   lines.push("═══════════════════════════════════════════════════════");
 
   return lines.join("\n");

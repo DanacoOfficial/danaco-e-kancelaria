@@ -1,16 +1,16 @@
-# FAQ — Diagnostyka i AI
+# FAQ — Diagnostyka
 
-### Na jakim modelu AI opiera się platforma?
+### Na czym opiera się analiza wykonywana przez platformę?
 
-Analizy wykonuje model językowy Claude (Anthropic), uruchamiany na serwerze Danaco i korzystający z własnej bazy przepisów i orzecznictwa Danaco LEX. Danaco nie trenuje własnego modelu językowego. Zasady przetwarzania danych przez dostawcę modelu opisuje Polityka prywatności oraz umowa powierzenia przetwarzania danych.
+Analizy wykonuje silnik analityczny Danaco Core LexAI, korzystający z własnej bazy przepisów i orzecznictwa Danaco LEX. Zasady przetwarzania danych przez dostawców usług przetwarzania danych opisuje Polityka prywatności oraz umowa powierzenia przetwarzania danych.
 
-### Czy mogę zaufać wynikom AI?
+### Czy wyniki analizy można uznać za wiarygodne?
 
-Model generuje wyniki z powołaniem na konkretne przepisy i sygnatury orzeczeń — możesz je zweryfikować. System podaje siłę argumentu (wysoka/średnia/niska) i wskazuje na czym się opiera. Ostateczna decyzja zawsze należy do prawnika — AI dostarcza materiał do oceny.
+Wyniki są sporządzane z powołaniem na konkretne przepisy i sygnatury orzeczeń, które można zweryfikować. System podaje siłę argumentu (wysoka/średnia/niska) i wskazuje, na czym się ona opiera.
 
-### Czy AI może się pomylić?
+### Czy wynik analizy może zawierać błąd?
 
-Tak — jak każde narzędzie i jak każdy prawnik. Dlatego system jest zaprojektowany tak, żeby pomyłka była wykrywalna: podaje źródła, pokazuje rozumowanie, linkuje do orzecznictwa. AI nie działa autonomicznie — współpracuje z prawnikiem.
+Tak, podobnie jak każde narzędzie i każde opracowanie. System jest zaprojektowany tak, aby błąd był wykrywalny: podaje źródła, przedstawia rozumowanie i odsyła do orzecznictwa.
 
 ### Czy diagnostyka działa na każdym typie sprawy?
 
@@ -22,16 +22,16 @@ Analiza pełnej sprawy trwa do 15 minut od jej zlecenia, zależnie od objętośc
 
 ### Czy mogę uruchomić diagnostykę ponownie?
 
-Tak. Po dodaniu nowych dokumentów, po zmianie strategii lub po pojawieniu się nowego orzecznictwa — możesz uruchomić diagnostykę ponownie. System porówna nowe wyniki z poprzednimi i wskaże co się zmieniło.
+Tak. Po dodaniu nowych dokumentów, zmianie strategii lub pojawieniu się nowego orzecznictwa diagnostykę można uruchomić ponownie. System porówna nowe wyniki z poprzednimi i wskaże, co uległo zmianie.
 
-### Skąd AI bierze orzecznictwo?
+### Skąd pochodzi orzecznictwo?
 
-Z Danaco LEX — własnej bazy orzeczeń i aktów prawnych Danaco. System nie „pamięta” orzecznictwa z treningu — odpytuje bazę przy każdej analizie.
+Z Danaco LEX, czyli własnej bazy orzeczeń i aktów prawnych Danaco. System odpytuje bazę przy każdej analizie.
 
-### Czy mogę kwestionować wynik diagnostyki?
+### Czy wynik diagnostyki można kwestionować?
 
-Oczywiście. Pan Paragraf (agent AI platformy) wyjaśni dlaczego ocenił siłę argumentu na danym poziomie, pokaże źródła i zaproponuje głębsze przeszukanie. System jest zaprojektowany jako partner do dyskusji, nie wyrocznia. Prawnik weryfikuje, ocenia, decyduje.
+Tak. Pan Paragraf, asystent platformy, wyjaśni, dlaczego siła argumentu została oceniona na danym poziomie, wskaże źródła i zaproponuje głębsze przeszukanie. System ma charakter narzędzia wspierającego ocenę, a nie rozstrzygającego.
 
-### Co jeśli moja sprawa nie pasuje do żadnej kategorii?
+### Co w razie, gdy sprawa nie pasuje do żadnej kategorii?
 
-System pytania wstępne pozwalają określić charakter sprawy. Jeśli sprawa jest hybrydowa (np. element cywilny i karny jednocześnie) — diagnostyka obsługuje to jako odrębne wątki z odrębnymi warstwami. Nie ma sprawy, która „nie pasuje” — jest tylko kwestia złożoności analizy.
+Pytania wstępne systemu pozwalają określić charakter sprawy. Jeżeli sprawa ma charakter mieszany (np. zawiera element cywilny i karny), diagnostyka obsługuje ją jako odrębne wątki z odrębnymi warstwami. Kategoria sprawy wpływa na złożoność analizy, lecz nie wyklucza jej przeprowadzenia.

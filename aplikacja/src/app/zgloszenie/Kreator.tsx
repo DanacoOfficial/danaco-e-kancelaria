@@ -771,12 +771,6 @@ function ZgloszeniePage({ konto }: { konto?: KontoKreatora }) {
                   <p className="text-xs text-[var(--color-text-muted)] mb-4 text-center">
                     {METODY_PLATNOSCI_PASEK}
                   </p>
-                  <p className="text-xs text-[var(--color-text-muted)] mb-4 leading-relaxed">
-                    Analizę przygotowuje system sztucznej inteligencji na bazie prawa
-                    Danaco LEX. Nie jest to porada prawna i nie zastępuje adwokata ani
-                    radcy prawnego. Jeżeli sprawa jest pilna — zatrzymanie, areszt,
-                    termin sądowy w ciągu 48 godzin — skontaktuj się z pełnomocnikiem.
-                  </p>
                   {uploadWarning && (
                     <p className="text-sm text-[var(--color-warning)] mb-4">{uploadWarning}</p>
                   )}

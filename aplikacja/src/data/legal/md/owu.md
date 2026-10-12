@@ -8,7 +8,7 @@ Obowiązuje od: 23.10.2026 r.
    - b) „Użytkowniku” — rozumie się przez to osobę fizyczną, osobę prawną albo jednostkę organizacyjną korzystającą z Usługi;
    - c) „Konsumencie” — rozumie się przez to Użytkownika będącego konsumentem w rozumieniu przepisów Kodeksu cywilnego;
    - d) „Przedsiębiorcy na prawach konsumenta” — rozumie się przez to osobę fizyczną zawierającą umowę bezpośrednio związaną z jej działalnością gospodarczą, gdy z treści tej umowy wynika, że nie posiada ona dla tej osoby charakteru zawodowego, wynikającego w szczególności z przedmiotu wykonywanej działalności gospodarczej;
-   - e) „Platformie” — rozumie się przez to system teleinformatyczny, za pośrednictwem którego zawierana jest Umowa i realizowana jest Usługa;
+   - e) „Platformie” — rozumie się przez to system teleinformatyczny „e-kancelaria.app — Kancelaria pomocy prawnej online”, za pośrednictwem którego zawierana jest Umowa i realizowana jest Usługa;
    - f) „Usłudze” — rozumie się przez to jednorazowe opracowanie i dostarczenie treści cyfrowej zawierającej analizę prawną, informacyjną lub analityczną sporządzoną na podstawie materiałów przekazanych przez Użytkownika;
    - g) „Treści cyfrowej” — rozumie się przez to dane wytwarzane i dostarczane w postaci cyfrowej, w szczególności plik PDF;
    - h) „Materiałach” — rozumie się przez to wszelkie dokumenty, informacje, opisy, dane, załączniki oraz oświadczenia przekazane przez Użytkownika w związku z zamówieniem Usługi;
@@ -86,10 +86,7 @@ Obowiązuje od: 23.10.2026 r.
 
 1. Usługa stanowi Treść cyfrową dostarczaną na niematerialnym nośniku.
 2. Wynik analizy ma charakter wyłącznie informacyjny, pomocniczy i analityczny.
-3. Wynik analizy nie stanowi porady prawnej, opinii prawnej w rozumieniu właściwym dla czynności wykonywanych przez profesjonalnych pełnomocników ani świadczenia pomocy prawnej zastrzeżonej dla zawodów regulowanych.
-4. Operator nie działa jako kancelaria adwokacka, kancelaria radcy prawnego ani doradca podatkowy w ramach niniejszej Usługi, o ile wyraźnie nie wskazano inaczej.
-5. Użytkownik zobowiązany jest do samodzielnej oceny przydatności Wyniku analizy dla swojej sprawy oraz do konsultacji z profesjonalnym pełnomocnikiem przed podjęciem kluczowych decyzji procesowych, majątkowych lub organizacyjnych.
-6. Brak konsultacji z profesjonalnym pełnomocnikiem obciąża wyłącznie Użytkownika i nie może stanowić podstawy odpowiedzialności Operatora.
+3. Użytkownik zobowiązany jest do samodzielnej oceny przydatności Wyniku analizy dla swojej sprawy przed podjęciem kluczowych decyzji procesowych, majątkowych lub organizacyjnych.
 
 ## § 7. Wynik analizy i ograniczenia merytoryczne
 
@@ -120,7 +117,7 @@ Obowiązuje od: 23.10.2026 r.
    - b) publikowanie go w całości lub części;
    - c) odsprzedaż;
    - d) komercyjne udostępnianie osobom trzecim;
-   - e) wykorzystywanie go do trenowania modeli, budowania baz danych lub świadczenia usług konkurencyjnych.
+   - e) wykorzystywanie go do budowania baz danych lub świadczenia usług konkurencyjnych.
 6. Użytkownik nie nabywa praw do metodologii, struktury, układu, know-how ani rozwiązań organizacyjnych zastosowanych przez Operatora przy realizacji Usługi.
 
 ## § 9. Odpowiedzialność Operatora
@@ -133,8 +130,7 @@ Obowiązuje od: 23.10.2026 r.
    - b) nieujawnienia istotnych okoliczności przez Użytkownika;
    - c) niedochowania terminów przez Użytkownika;
    - d) wykorzystania Wyniku analizy po zmianie stanu prawnego lub faktycznego;
-   - e) braku konsultacji z profesjonalnym pełnomocnikiem;
-   - f) działań lub zaniechań osób trzecich.
+   - e) działań lub zaniechań osób trzecich.
 5. Jakiekolwiek sugestie, scenariusze, warianty lub rekomendacje zawarte w Wyniku analizy nie stanowią zobowiązania rezultatu po stronie Operatora.
 6. Ograniczenia odpowiedzialności określone w ust. 2 i 3 nie dotyczą szkód wyrządzonych umyślnie.
 7. Odpowiedzialność Operatora wobec Konsumenta oraz Przedsiębiorcy na prawach konsumenta ustalana jest według przepisów Kodeksu cywilnego i ustawy o prawach konsumenta, w tym przepisów o niezgodności treści cyfrowej lub usługi cyfrowej z umową (art. 43k i następne ustawy o prawach konsumenta), o ile mają zastosowanie.

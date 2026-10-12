@@ -28,7 +28,7 @@ import { MINUT_ANALIZY } from "@/data/czas-realizacji";
 /* ─── METADATA ──────────────────────────────────────────────────────────── */
 
 export const metadata: Metadata = {
-  title: "Wypowiedzenie umowy o pracę — Twoje prawa",
+  title: "Odwołanie od wypowiedzenia umowy o pracę — prawa pracownika",
   description:
     "Wypowiedzenie z pracy? Masz 21 dni na odwołanie do sądu pracy. Sprawdź prawa pracownika i dowiedz się, kiedy zwolnienie jest niezgodne z prawem.",
   keywords: [
@@ -47,9 +47,9 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Wypowiedzenie umowy o pracę",
     description:
-      "Masz 21 dni na odwołanie od wypowiedzenia. Dowiedz się jak bronić swoich praw i uzyskać odszkodowanie.",
+      "Odwołanie od wypowiedzenia wnosi się w terminie 21 dni. Sposoby ochrony praw pracownika i dochodzenie odszkodowania.",
     url: "https://e-kancelaria.app/porady/wypowiedzenie-umowy-o-prace",
-    siteName: "e-kancelaria.app",
+    siteName: "e-kancelaria.app — Kancelaria pomocy prawnej online",
     locale: "pl_PL",
     type: "article",
     images: [
@@ -76,7 +76,7 @@ const articleSchema = {
   "@type": "Article",
   headline: "Wypowiedzenie umowy o pracę — Twoje prawa",
   description:
-    "Wypowiedzenie umowy o pracę? Masz 21 dni na odwołanie do sądu pracy. Sprawdź swoje prawa i dowiedz się kiedy wypowiedzenie jest niezgodne z prawem.",
+    "Wypowiedzenie umowy o pracę? Odwołanie do sądu pracy wnosi się w terminie 21 dni. Przesłanki niezgodności wypowiedzenia z prawem i uprawnienia pracownika.",
   datePublished: "2026-04-16T00:00:00+02:00",
   dateModified: dataStrony("/porady/wypowiedzenie-umowy-o-prace"),
   author: {
@@ -332,7 +332,7 @@ export default function WypowiedzenieUmowyOPracePage() {
                     Polskie prawo pracy wyróżnia kilka sposobów rozwiązania
                     stosunku pracy. Każdy z nich rządzi się innymi zasadami,
                     terminami i konsekwencjami dla pracownika. Zrozumienie
-                    różnic jest kluczowe, by wiedzieć jakie przysługują Ci
+                    różnic jest kluczowe, by wiedzieć, jakie przysługują Ci
                     prawa i czy masz podstawy do odwołania.
                   </p>
 
@@ -800,7 +800,7 @@ export default function WypowiedzenieUmowyOPracePage() {
                     className="inline-flex items-center gap-2 px-7 py-3.5 rounded-[var(--radius-button)] font-semibold text-white transition-colors shadow-md text-sm"
                     style={{ background: "var(--color-brand-primary)" }}
                   >
-                    Odwołaj się z pomocą AI
+                    Odwołaj się online
                     <ArrowRight size={16} />
                   </Link>
                   <p
@@ -897,7 +897,7 @@ export default function WypowiedzenieUmowyOPracePage() {
                         color: "var(--color-text-light)",
                       }}
                     >
-                      Odwołaj się z pomocą AI
+                      Odwołaj się online
                     </h3>
                     <p
                       className="text-sm leading-relaxed mb-5"

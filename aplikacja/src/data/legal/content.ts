@@ -19,7 +19,7 @@ W zależności od rodzaju sprawy analiza może zawierać w szczególności:
 
 ## Czego analiza nie obejmuje
 
-Analiza nie stanowi zastępstwa procesowego, reprezentacji ani gwarancji określonego wyniku postępowania. Nie zastępuje również indywidualnej porady prawnej świadczonej przez adwokata lub radcę prawnego.
+Analiza nie stanowi zastępstwa procesowego, reprezentacji ani gwarancji określonego wyniku postępowania.
 
 ## Forma dostarczenia
 
@@ -27,7 +27,7 @@ Analiza jest dostarczana jako treść cyfrowa, w formacie PDF.
 
 ## Charakter usługi
 
-Usługa ma charakter informacyjny, analityczny i pomocniczy. Przy podejmowaniu istotnych decyzji procesowych, majątkowych albo organizacyjnych rekomendowana jest konsultacja z profesjonalnym pełnomocnikiem.
+Usługa ma charakter informacyjny, analityczny i pomocniczy.
 `,
 
   "cennik": `# CENNIK
@@ -60,7 +60,7 @@ Obowiązuje od: 13.10.2026 r.
 
 ## § 1. Postanowienia ogólne
 
-1. Niniejsza Polityka cookies określa zasady wykorzystywania plików cookies oraz podobnych technologii w związku z korzystaniem z platformy internetowej dostępnej pod adresem e-kancelaria.app, dalej jako „Platforma”.
+1. Niniejsza Polityka cookies określa zasady wykorzystywania plików cookies oraz podobnych technologii w związku z korzystaniem z platformy internetowej „e-kancelaria.app — Kancelaria pomocy prawnej online”, dostępnej pod adresem e-kancelaria.app, dalej jako „Platforma”.
 2. Właścicielem i operatorem Platformy jest Danaco Holding Group sp. z o.o. z siedzibą w Cieszynie, dalej jako „Operator”.
 3. Polityka cookies ma charakter informacyjny i uzupełnia Regulamin Platformy oraz Politykę prywatności.
 4. Pliki cookies i podobne technologie są wykorzystywane w celu zapewnienia prawidłowego działania Platformy, zwiększenia bezpieczeństwa, utrzymania sesji, zapamiętywania preferencji użytkownika, prowadzenia statystyk oraz — jeżeli ma to zastosowanie — prowadzenia działań analitycznych lub marketingowych.
@@ -80,10 +80,10 @@ Obowiązuje od: 13.10.2026 r.
    - b) **cookies funkcjonalne** — umożliwiające zapamiętanie preferencji użytkownika i dostosowanie niektórych ustawień serwisu;
    - c) **cookies analityczne lub statystyczne** — służące do zbierania informacji o sposobie korzystania z Platformy i ulepszania jej działania;
    - d) **cookies marketingowe** — wykorzystywane do prezentowania treści reklamowych lub marketingowych dopasowanych do aktywności użytkownika, jeżeli są stosowane.
-2. W zależności od czasu przechowywania, cookies mogą mieć charakter:
+2. W zależności od czasu przechowywania cookies mogą mieć charakter:
    - a) **sesyjny** — przechowywane do czasu zakończenia sesji przeglądarki;
    - b) **trwały** — przechowywane przez określony czas albo do momentu ich usunięcia przez użytkownika.
-3. W zależności od podmiotu pochodzenia, cookies mogą być:
+3. W zależności od podmiotu pochodzenia cookies mogą być:
    - a) **własne** — pochodzące bezpośrednio od Operatora;
    - b) **zewnętrzne** — pochodzące od podmiotów trzecich, których narzędzia zostały wdrożone na Platformie.
 
@@ -115,7 +115,7 @@ Obowiązuje od: 13.10.2026 r.
 
 1. Cookies funkcjonalne, analityczne, statystyczne lub marketingowe mogą być stosowane wyłącznie w zakresie zgodnym z obowiązującymi przepisami prawa.
 2. Jeżeli przepisy prawa wymagają uzyskania zgody na stosowanie danej kategorii cookies, Operator korzysta z takich plików dopiero po uzyskaniu zgody użytkownika.
-3. Brak wyrażenia zgody na cookies inne niż niezbędne nie powinien uniemożliwiać korzystania z podstawowych funkcji Platformy, z zastrzeżeniem że niektóre funkcje dodatkowe mogą działać w sposób ograniczony.
+3. Brak wyrażenia zgody na cookies inne niż niezbędne nie powinien uniemożliwiać korzystania z podstawowych funkcji Platformy, z zastrzeżeniem, że niektóre funkcje dodatkowe mogą działać w sposób ograniczony.
 4. Użytkownik może w każdej chwili zmienić lub wycofać zgodę na cookies, wybierając link „Ustawienia cookies” w stopce każdej strony: usuwa on zapisany wybór i ponownie wyświetla pasek zgody (wybór zapisywany jest w pliku \`cookie_consent\` na 12 miesięcy). Zgodę można także wycofać za pomocą ustawień przeglądarki internetowej.
 5. Po wyrażeniu zgody na cookies analityczne Platforma zapisuje własne zdarzenia statystyczne formularza zgłoszenia w bazie Operatora w Cloudflare, bez adresu e-mail i treści zgłoszenia, z losowym identyfikatorem w pamięci sesji przeglądarki (sessionStorage), usuwanym po zamknięciu karty.
 6. Po wyrażeniu zgody na cookies analityczne Platforma mierzy ponadto czas, przez który podstrona była widoczna w oknie przeglądarki, stopień jej przewinięcia i przedział szerokości okna. Pomiar nie używa plików cookies, localStorage ani sessionStorage, nie nadaje identyfikatorów łączących kolejne odsłony, pomija podstrony prywatne oraz przeglądarki wysyłające sygnał Global Privacy Control albo Do Not Track, a jego dane są przechowywane 12 miesięcy. Szczegóły opisuje Polityka prywatności (§ 13 ust. 10).
@@ -199,166 +199,166 @@ Zakres współpracy z kancelariami powinien być każdorazowo określony indywid
 
   "faq-analiza": `# FAQ — Analiza i wynik
 
-### Co dokładnie dostaję w wyniku analizy?
+### Co obejmuje wynik analizy?
 
-Cztery elementy. Po pierwsze: analiza prawna Twojej sprawy — co się dzieje, jakie przepisy mają zastosowanie, jakie masz prawa. Po drugie: strategia działania — co zrobić, w jakiej kolejności, do kiedy. Po trzecie (w pakietach obejmujących pismo): projekt pisma procesowego w formacie PDF — z nagłówkiem, petitum (czyli tym, o co wnosisz) i uzasadnieniem, do sprawdzenia, uzupełnienia i złożenia w sądzie lub wysłania. Po czwarte: powołanie na konkretne przepisy, a w pakietach z orzecznictwem także na wyroki z sygnaturami — przepisy i orzeczenia wskazane w wyniku możesz sprawdzić samodzielnie.
+Wynik składa się z czterech elementów. Po pierwsze, jest to analiza prawna sprawy: stan faktyczny, przepisy mające zastosowanie i uprawnienia Użytkownika. Po drugie, strategia działania: zalecane czynności, ich kolejność i terminy. Po trzecie (w pakietach obejmujących pismo), projekt pisma procesowego w formacie PDF — z nagłówkiem, petitum (czyli sformułowanym żądaniem) i uzasadnieniem — do sprawdzenia, uzupełnienia i złożenia w sądzie lub wysłania. Po czwarte, powołanie konkretnych przepisów, a w pakietach z orzecznictwem także wyroków z sygnaturami; przepisy i orzeczenia wskazane w wyniku można zweryfikować samodzielnie.
 
-### Jak szybko dostanę wynik?
+### Kiedy przekazywany jest wynik?
 
-Wynik do 15 minut od zaksięgowania płatności. Przy kolejce zleceń albo ponowieniu biegu analiza trwa dłużej — system ponawia ją sam, a gdy się nie powiedzie, dostajesz wiadomość z wyborem ponownej analizy albo pełnego zwrotu. Możesz zamknąć stronę zaraz po płatności — wynik dotrze na email automatycznie.
+Wynik przekazywany jest do 15 minut od zaksięgowania płatności. W razie kolejki zleceń albo ponowienia biegu analiza trwa dłużej: system ponawia ją samoczynnie, a jeżeli ponowienie nie powiedzie się, Użytkownik otrzymuje wiadomość z możliwością wyboru ponownej analizy albo pełnego zwrotu. Stronę można zamknąć bezpośrednio po płatności — wynik zostanie przesłany pocztą elektroniczną automatycznie.
 
-### W jakim formacie dostanę wynik?
+### W jakim formacie przekazywany jest wynik?
 
-Na Twój email trafia wiadomość z linkiem do wyniku. Pod linkiem znajdziesz pełny raport do pobrania w formacie PDF, a w pakietach z pismem — także projekt pisma procesowego w formacie PDF (do wydruku). Wynik jest dostępny również po zalogowaniu na konto powiązane z adresem zamówienia.
+Na adres e-mail Użytkownika trafia wiadomość z odsyłaczem do wyniku. Pod odsyłaczem dostępny jest pełny raport do pobrania w formacie PDF, a w pakietach z pismem także projekt pisma procesowego w formacie PDF (do wydruku). Wynik jest dostępny również po zalogowaniu na konto powiązane z adresem zamówienia.
 
 ### Czy pismo jest gotowe do złożenia w sądzie?
 
-Projekt pisma zawiera nagłówek (oznaczenie sądu, sygnaturę, strony), petitum (to, o co wnosisz), uzasadnienie z powołaniem na przepisy i orzecznictwo, oraz listę załączników. Przed złożeniem sprawdź je i uzupełnij; musisz je wydrukować, podpisać i złożyć — osobiście w biurze podawczym sądu lub wysłać pocztą (listem poleconym, koniecznie za potwierdzeniem nadania).
+Projekt pisma zawiera nagłówek (oznaczenie sądu, sygnaturę, strony), petitum (sformułowane żądanie), uzasadnienie z powołaniem przepisów i orzecznictwa oraz wykaz załączników. Przed złożeniem należy je sprawdzić i uzupełnić, a następnie wydrukować, podpisać i złożyć: osobiście w biurze podawczym sądu albo przesłać pocztą (listem poleconym, za potwierdzeniem nadania).
 
-### Czy mogę edytować pismo które dostaję?
+### Czy projekt pisma można edytować?
 
-Pismo otrzymujesz w formacie PDF, gotowe do wydruku. Pola oznaczone nawiasami kwadratowymi (np. PESEL czy adres sądu) uzupełniasz odręcznie przed podpisaniem.
+Pismo przekazywane jest w formacie PDF, przeznaczonym do wydruku. Pola oznaczone nawiasami kwadratowymi (np. numer PESEL albo adres sądu) uzupełnia się odręcznie przed podpisaniem.
 
 ### Na jakim orzecznictwie opiera się analiza?
 
-Analiza powołuje się na aktualne orzecznictwo Sądu Najwyższego, sądów apelacyjnych i sądów okręgowych. Każde powołanie zawiera sygnaturę wyroku, datę i kluczową tezę. Nie podajemy orzeczeń „na ozdobę” — każde ma konkretne znaczenie dla Twojej sprawy.
+Analiza powołuje się na aktualne orzecznictwo Sądu Najwyższego, sądów apelacyjnych i sądów okręgowych. Każde powołanie zawiera sygnaturę wyroku, datę i kluczową tezę. Orzeczenia wskazywane są wyłącznie wtedy, gdy mają znaczenie dla rozstrzygnięcia danej sprawy.
 
-### Czy mogę dopytać o wynik?
+### Czy można zadawać pytania dotyczące wyniku?
 
-Tak. Asystent na stronie pomoże zrozumieć znaczenie terminów i kolejne kroki, a wątpliwości co do treści wyniku możesz zgłosić na support@e-kancelaria.app. Do indywidualnej oceny Twojej sprawy służy Konsultacja ekspercka.
+Tak. Asystent dostępny na stronie wyjaśnia znaczenie pojęć i kolejne czynności, a wątpliwości co do treści wyniku można zgłosić na adres support@e-kancelaria.app. Do indywidualnej oceny sprawy służy Konsultacja ekspercka.
 
-### Co jeśli analiza wykaże, że nie mam szans?
+### Co w razie, gdy analiza wykaże brak szans powodzenia?
 
-Powiemy Ci to wprost. Nie ubarwiamy i nie dajemy fałszywych nadziei. Jeśli Twoja pozycja jest słaba — wyjaśnimy dlaczego i jakie są alternatywy. Czasem najlepsza strategia to nie iść do sądu — i to też jest wartościowa informacja.
+Ocena zostanie przedstawiona jednoznacznie, bez ubarwiania i bez budzenia nieuzasadnionych oczekiwań. Jeżeli sytuacja prawna Użytkownika jest niekorzystna, analiza wyjaśni dlaczego i wskaże rozwiązania alternatywne. W niektórych sprawach najkorzystniejszym wariantem jest odstąpienie od postępowania sądowego, i także ta informacja stanowi wartościowy wynik analizy.
 
-### Co jeśli analiza wykaże, że sprawa jest pilna?
+### Co w razie, gdy analiza wykaże, że sprawa jest pilna?
 
-Jeśli masz termin procesowy (np. 14 dni na sprzeciw od nakazu zapłaty), analiza wskaże to wyraźnie — z dokładną datą graniczną i instrukcją co zrobić. Terminy procesowe to coś, czego nie można przegapić — dlatego je podkreślamy.
+Jeżeli w sprawie biegnie termin procesowy (np. 14 dni na sprzeciw od nakazu zapłaty), analiza wskaże go wyraźnie, z dokładną datą graniczną i wskazaniem czynności do wykonania. Uchybienie terminu procesowego może spowodować utratę uprawnienia, dlatego terminy są w analizie wyróżnione.
 
 ### Czy analiza uwzględnia najnowsze zmiany w prawie?
 
-Analiza opiera się na przepisach i orzecznictwie z bazy Danaco LEX i odzwierciedla stan prawny na dzień jej sporządzenia. Jeśli przepis zmienił się w sposób istotny dla Twojej sprawy, a system o tym wie — zwraca na to uwagę.
+Analiza opiera się na przepisach i orzecznictwie z bazy Danaco LEX i odzwierciedla stan prawny na dzień jej sporządzenia. Jeżeli przepis uległ zmianie istotnej dla sprawy, a system ma o tym informację, analiza zwraca na to uwagę.
 
-### Jak długo mam dostęp do wyników?
+### Jak długo dostępny jest wynik?
 
-Dostęp do wyniku masz przez odsyłacz z e-maila oraz po zalogowaniu na konto powiązane z adresem zamówienia. Pobierz pliki PDF i zapisz je u siebie — to Twoja kopia robocza do sprawy.
+Wynik jest dostępny przez odsyłacz z wiadomości e-mail oraz po zalogowaniu na konto powiązane z adresem zamówienia. Pliki PDF należy pobrać i zachować; stanowią one kopię roboczą na potrzeby sprawy.
 
-### Czy mogę użyć analizy jako dowodu w sądzie?
+### Czy analizę można przedstawić jako dowód w sądzie?
 
-Analiza e-Kancelarii to opracowanie pomocnicze — pomaga Ci zrozumieć sytuację i przygotować argumenty. Nie jest opinią biegłego sądowego i nie powinna być składana jako dowód. Natomiast projekt pisma procesowego, który dostajesz w pakietach z pismem, możesz po sprawdzeniu, uzupełnieniu i podpisaniu złożyć w sądzie.
+Analiza e-Kancelarii jest opracowaniem pomocniczym: ułatwia zrozumienie sytuacji i przygotowanie argumentów. Nie stanowi opinii biegłego sądowego i nie powinna być składana jako dowód. Projekt pisma procesowego przekazywany w pakietach z pismem można natomiast po sprawdzeniu, uzupełnieniu i podpisaniu złożyć w sądzie.
 
-### Co jeśli nie dostanę emaila z wynikiem?
+### Co w razie nieotrzymania wiadomości z wynikiem?
 
-Sprawdź folder SPAM — czasem tam trafiamy. Jeśli po godzinie nadal nie masz wiadomości, napisz do nas z adresu podanego przy składaniu zlecenia. Wyślemy wynik ponownie.
+Należy sprawdzić folder wiadomości niechcianych (SPAM), do którego mogła trafić wiadomość. Jeżeli po upływie godziny wiadomość nie dotarła, należy napisać do Operatora z adresu podanego przy składaniu zlecenia; wynik zostanie przesłany ponownie.
 `,
 
   "faq-b2b-bezpieczenstwo": `# FAQ — Bezpieczeństwo i dane (B2B)
 
-### Gdzie są przechowywane dane mojej kancelarii?
+### Gdzie są przechowywane dane kancelarii?
 
-Baza spraw i dokumenty utrzymywane są w Cloudflare (D1 i R2), a zaplecze platformy na własnych serwerach Danaco w Unii Europejskiej. Treść sprawy przekazywana do analizy jest przetwarzana przez model Claude firmy Anthropic. Szczegóły powierzenia i lokalizacji przetwarzania określa umowa powierzenia przetwarzania danych — prosimy o kontakt przed przekazaniem akt klientów.
+Baza spraw i dokumenty są utrzymywane w Cloudflare (D1 i R2), a zaplecze platformy — na własnych serwerach Danaco w Unii Europejskiej. Treść sprawy przekazywana do analizy jest przetwarzana przez dostawcę usług przetwarzania danych i infrastruktury informatycznej (Anthropic). Szczegóły powierzenia i lokalizacji przetwarzania określa umowa powierzenia przetwarzania danych; przed przekazaniem akt klientów zalecany jest kontakt z Operatorem.
 
-### Czy dane mojej kancelarii są widoczne dla innych kancelarii?
+### Czy dane kancelarii są widoczne dla innych kancelarii?
 
-Absolutnie nie. Izolacja danych między kancelariami jest fundamentalną zasadą platformy. Każde zapytanie do bazy danych filtruje po identyfikatorze organizacji. Żaden element interfejsu nie może pokazać danych innej kancelarii. Jeden prawnik z kancelarii A nie zobaczy niczego z kancelarii B — nawet jeśli obie korzystają z platformy.
+Nie. Izolacja danych między kancelariami jest podstawową zasadą platformy: każde zapytanie do bazy danych filtruje wyniki po identyfikatorze organizacji, a żaden element interfejsu nie może pokazać danych innej kancelarii. Prawnik jednej kancelarii nie uzyskuje dostępu do danych innej, nawet jeżeli obie korzystają z platformy.
 
-### Czy moje dane są używane do trenowania AI?
+### Czy dane kancelarii są wykorzystywane do budowy własnych baz wiedzy?
 
-Danaco nie wykorzystuje danych Twojej kancelarii — akt, dokumentów, pism, korespondencji — do trenowania własnych modeli ani baz wiedzy. Treść sprawy jest przekazywana do modelu Claude (Anthropic) wyłącznie w celu wykonania analizy; zasady przetwarzania przez dostawcę określają warunki jego usługi i umowa powierzenia przetwarzania danych.
+Nie. Danaco nie wykorzystuje danych kancelarii — akt, dokumentów, pism ani korespondencji — do budowy własnych baz wiedzy. Treść sprawy jest przekazywana dostawcy usług przetwarzania danych (Anthropic) wyłącznie w celu wykonania analizy; zasady przetwarzania przez dostawcę określają warunki jego usługi oraz umowa powierzenia przetwarzania danych.
 
-### Kto ma dostęp do modelu AI?
+### Kto ma dostęp do silnika analitycznego?
 
-Dane uwierzytelniające do modelu AI znajdują się wyłącznie na serwerze backendowym. Nigdy w kodzie frontendu. Nigdy w odpowiedziach API. Nigdy w logach. Żaden użytkownik platformy — nawet administrator kancelarii — nie ma bezpośredniego dostępu do modelu.
+Dane uwierzytelniające do usług przetwarzania danych znajdują się wyłącznie na serwerze warstwy serwerowej. Nie występują w kodzie warstwy klienckiej, w odpowiedziach API ani w dziennikach. Żaden użytkownik platformy, w tym administrator kancelarii, nie ma bezpośredniego dostępu do tych usług.
 
 ### Czy platforma spełnia wymogi RODO?
 
-Tak. Zaplecze platformy działa w UE; treść sprawy trafia do dostawcy modelu AI (Anthropic, USA) zgodnie z umową powierzenia. Izolacja danych między organizacjami. Szyfrowanie w transmisji i at rest. Prawo do usunięcia danych. Minimalizacja przetwarzania — zbieramy tylko to co niezbędne do działania platformy. Szczegóły w umowie powierzenia przetwarzania danych.
+Tak. Zaplecze platformy działa w Unii Europejskiej, a treść sprawy trafia do dostawcy usług przetwarzania danych (Anthropic, USA) zgodnie z umową powierzenia. Dane różnych organizacji są od siebie odizolowane, są szyfrowane w transmisji i w spoczynku, a użytkownik może żądać ich usunięcia. Przetwarzanie jest ograniczone do danych niezbędnych do działania platformy. Szczegóły określa umowa powierzenia przetwarzania danych.
 
-### Czy mogę poprosić o usunięcie wszystkich danych?
+### Czy można żądać usunięcia wszystkich danych?
 
-Tak. W każdej chwili możesz zażądać pełnego usunięcia danych kancelarii — spraw, dokumentów, korespondencji, danych klientów. Realizujemy to w ciągu 30 dni kalendarzowych. Po usunięciu — dane nie są odtwarzalne.
+Tak. W każdej chwili można żądać pełnego usunięcia danych kancelarii: spraw, dokumentów, korespondencji i danych klientów. Żądanie jest realizowane w ciągu 30 dni kalendarzowych. Po usunięciu dane nie są odtwarzalne.
 
-### Jak wygląda autoryzacja i logowanie?
+### Jak przebiega uwierzytelnianie i logowanie?
 
-JWT (token uwierzytelniający) z refresh tokenem w bezpiecznym ciasteczku (HttpOnly cookie — nie można go odczytać przez JavaScript, co chroni przed atakami XSS). Sesja wygasa po określonym czasie bezczynności. Możliwość włączenia 2FA (dwuskładnikowego uwierzytelniania).
+Platforma stosuje token JWT z tokenem odświeżania przechowywanym w bezpiecznym ciasteczku (HttpOnly — nie można go odczytać przez JavaScript, co chroni przed atakami typu XSS). Sesja wygasa po określonym czasie bezczynności. Możliwe jest włączenie uwierzytelniania dwuskładnikowego (2FA).
 
-### Czy platforma ma certyfikaty bezpieczeństwa?
+### Czy platforma posiada certyfikaty bezpieczeństwa?
 
-Infrastruktura opiera się na własnych serwerach Danaco oraz na Cloudflare (baza D1, dokumenty R2). Analizy wykonuje model Claude firmy Anthropic.
+Infrastruktura opiera się na własnych serwerach Danaco oraz na usługach Cloudflare (baza D1, dokumenty R2). Przetwarzanie danych w analizach wspiera dostawca usług przetwarzania danych (Anthropic).
 
-### Co się stanie jeśli serwer padnie?
+### Co w razie awarii serwera?
 
-Usługi wznawiane są automatycznie przez nadzór systemowy, a dokumenty w Cloudflare R2 mają wbudowaną replikację.
+Usługi są wznawiane automatycznie przez nadzór systemowy, a dokumenty w Cloudflare R2 mają wbudowaną replikację.
 
-### Czy mogę eksportować swoje dane z platformy?
+### Czy dane można eksportować z platformy?
 
-Tak. W każdej chwili możesz wyeksportować akta spraw, dokumenty, pisma i dane klientów. Format eksportu: ZIP z dokumentami w DOCX/PDF i metadanymi w JSON. Nie jesteś „zamknięty” w platformie — Twoje dane są Twoje.
+Tak. W każdej chwili można wyeksportować akta spraw, dokumenty, pisma i dane klientów. Format eksportu: archiwum ZIP z dokumentami w formacie DOCX lub PDF i metadanymi w formacie JSON. Użytkownik nie jest uzależniony od platformy, a dane pozostają jego własnością.
 `,
 
   "faq-b2b-cennik": `# FAQ — Cennik i wdrożenie
 
 ### Ile kosztuje Danaco Core?
 
-Rozliczenie jest kredytowe, bez abonamentu. Kupujesz pakiet kredytów AI: Starter (5 000 kredytów) za 300 € netto, Professional (25 000 kredytów) za 1 375 € netto albo Enterprise (100 000 kredytów) za 4 500 € netto. Większy pakiet to niższa cena kredytu.
+Rozliczenie jest kredytowe, bez abonamentu. Nabywa się pakiet kredytów analitycznych: Starter (5 000 kredytów) za 300 € netto, Professional (25 000 kredytów) za 1 375 € netto albo Enterprise (100 000 kredytów) za 4 500 € netto. Większy pakiet oznacza niższą cenę kredytu.
 
-### Co to są kredyty AI?
+### Czym są kredyty analityczne?
 
-Każda operacja modelu AI (analiza sprawy, analiza z pismem procesowym, analiza kompleksowa, zapytanie do wyszukiwarki AI bazy LEX) kosztuje określoną liczbę kredytów. Kredyty są odejmowane przed startem operacji — saldo nie może zejść poniżej zera. Gdy analiza się nie powiedzie, kredyty wracają na konto. Gdy skończą się kredyty, dokupujesz kolejny pakiet.
+Każda operacja silnika analitycznego (analiza sprawy, analiza z pismem procesowym, analiza kompleksowa, zapytanie do wyszukiwarki z asystentem bazy LEX) kosztuje określoną liczbę kredytów. Kredyty są odejmowane przed rozpoczęciem operacji, a saldo nie może spaść poniżej zera. Gdy analiza się nie powiedzie, kredyty wracają na konto. Po wyczerpaniu kredytów należy nabyć kolejny pakiet.
 
 ### Czy kredyty się odnawiają albo wygasają?
 
-Kredyty nie odnawiają się automatycznie i nie ma okresu rozliczeniowego. Pozostają na koncie do wykorzystania; przepadają z usunięciem konta.
+Kredyty nie odnawiają się automatycznie, a okres rozliczeniowy nie występuje. Pozostają na koncie do wykorzystania i przepadają z chwilą usunięcia konta.
 
-### Czy jest umowa na czas określony?
+### Czy umowa jest zawierana na czas określony?
 
-Nie. Pakiet kredytów to zakup jednorazowy, bez zobowiązań długoterminowych i bez opłat cyklicznych. Dane możesz wyeksportować w dowolnym momencie.
+Nie. Pakiet kredytów jest zakupem jednorazowym, bez zobowiązań długoterminowych i bez opłat cyklicznych. Dane można wyeksportować w dowolnym momencie.
 
-### Jaka jest waluta rozliczeń?
+### W jakiej walucie następują rozliczenia?
 
-EUR. Płatność przez Stripe — kartą lub przelewem SEPA.
+W euro. Płatność odbywa się przez Stripe — kartą lub przelewem SEPA.
 
-### Jak wygląda wdrożenie?
+### Jak przebiega wdrożenie?
 
-Rejestracja, konfiguracja kancelarii (użytkownicy, dane), import istniejących spraw (opcjonalnie). Nie ma „wdrożenia” w rozumieniu tradycyjnych systemów IT — platforma jest gotowa do pracy od pierwszego logowania. Jeśli masz duży wolumen spraw do migracji — pomagamy w imporcie.
+Obejmuje rejestrację, konfigurację kancelarii (użytkownicy, dane) oraz, opcjonalnie, import istniejących spraw. Wdrożenie w rozumieniu tradycyjnych systemów informatycznych nie występuje: platforma jest gotowa do pracy od pierwszego logowania. Przy dużej liczbie spraw do migracji Operator pomaga w imporcie.
 
-### Czy oferujecie szkolenie?
+### Czy dostępne jest szkolenie?
 
-Platforma jest zaprojektowana tak, żeby szkolenie nie było potrzebne. Pan Paragraf prowadzi przez interfejs kontekstowo — podpowiada co zrobić na każdym etapie. Dodatkowo — dostępna jest dokumentacja i sesje demo na życzenie.
+Platforma została zaprojektowana tak, aby szkolenie nie było konieczne: Pan Paragraf (asystent platformy) prowadzi przez interfejs w sposób kontekstowy i wskazuje czynności na każdym etapie. Dostępne są ponadto dokumentacja oraz sesje demonstracyjne na życzenie.
 
-### Czy mogę używać Danaco Core na jednym komputerze z kilkoma prawnikami?
+### Czy z jednego konta może korzystać kilku prawników?
 
-Każdy prawnik powinien mieć własne konto. Dane spraw mogą być widoczne dla wybranych członków kancelarii (zależy od uprawnień), ale logowanie jest indywidualne. Jedno konto = jeden prawnik.
+Nie. Każdy prawnik powinien mieć własne konto: dane spraw mogą być widoczne dla wybranych członków kancelarii (zależnie od uprawnień), ale logowanie jest indywidualne. Jedno konto przypada na jednego prawnika.
 
-### Jakie są integracje zewnętrzne?
+### Jakie integracje zewnętrzne są dostępne?
 
-Działające dziś: Danaco LEX (przepisy i orzecznictwo) oraz Stripe (płatności). W przygotowaniu: KRS, CEIDG i REGON (weryfikacja podmiotów), EKW (Elektroniczne Księgi Wieczyste), e-Doręczenia PURDE/PUH, ePUAP oraz synchronizacja kalendarza. Terminy udostępnienia potwierdzamy indywidualnie.
+Działają obecnie: Danaco LEX (przepisy i orzecznictwo) oraz Stripe (płatności). W przygotowaniu są: KRS, CEIDG i REGON (weryfikacja podmiotów), EKW (Elektroniczne Księgi Wieczyste), e-Doręczenia PURDE/PUH, ePUAP oraz synchronizacja kalendarza. Terminy udostępnienia są potwierdzane indywidualnie.
 
 ### Jak wygląda wsparcie techniczne?
 
-Email i czat. Czas odpowiedzi — w godzinach roboczych, zazwyczaj tego samego dnia. Problemy krytyczne (brak dostępu, utrata danych) — priorytet natychmiastowy.
+Wsparcie jest świadczone pocztą elektroniczną i przez czat. Odpowiedzi udzielane są w godzinach roboczych, zazwyczaj tego samego dnia. Problemy krytyczne (brak dostępu, utrata danych) mają priorytet natychmiastowy.
 
-### Co jeśli chcę funkcję, której platforma nie ma?
+### Co w razie potrzeby funkcji, której platforma nie posiada?
 
-Napisz do nas. Roadmap produktu jest kształtowany przez potrzeby prawników, którzy platformy używają. Nie gwarantujemy że zbudujemy każdą sugestię — ale każda jest analizowana i priorytetyzowana. Najlepsze pomysły trafiają do platformy.
+Propozycję można przesłać Operatorowi. Plan rozwoju produktu uwzględnia potrzeby prawników korzystających z platformy; nie ma gwarancji realizacji każdej propozycji, lecz każda jest analizowana i priorytetyzowana.
 
 ### Jaka jest relacja między Danaco Core a e-Kancelarią?
 
-e-Kancelaria to produkt B2C — jednorazowa analiza prawna dla osób z problemem prawnym. Pod spodem: ten sam silnik AI, ten sam backend. e-Kancelaria to uproszczona ścieżka (opisz problem → zapłać → dostań analizę na email). Danaco Core to pełna platforma dla profesjonalistów. Jeden silnik, dwa doświadczenia.
+e-Kancelaria jest produktem dla klientów indywidualnych (B2C): jednorazową analizą prawną dla osób, które mają problem prawny. Oba produkty korzystają z tego samego silnika analitycznego i tej samej warstwy serwerowej. e-Kancelaria stanowi uproszczoną ścieżkę (opis problemu, płatność, otrzymanie analizy pocztą elektroniczną), a Danaco Core — pełną platformę dla profesjonalistów. Jeden silnik, dwa sposoby korzystania.
 `,
 
-  "faq-b2b-diagnostyka": `# FAQ — Diagnostyka i AI
+  "faq-b2b-diagnostyka": `# FAQ — Diagnostyka
 
-### Na jakim modelu AI opiera się platforma?
+### Na czym opiera się analiza wykonywana przez platformę?
 
-Analizy wykonuje model językowy Claude (Anthropic), uruchamiany na serwerze Danaco i korzystający z własnej bazy przepisów i orzecznictwa Danaco LEX. Danaco nie trenuje własnego modelu językowego. Zasady przetwarzania danych przez dostawcę modelu opisuje Polityka prywatności oraz umowa powierzenia przetwarzania danych.
+Analizy wykonuje silnik analityczny Danaco Core LexAI, korzystający z własnej bazy przepisów i orzecznictwa Danaco LEX. Zasady przetwarzania danych przez dostawców usług przetwarzania danych opisuje Polityka prywatności oraz umowa powierzenia przetwarzania danych.
 
-### Czy mogę zaufać wynikom AI?
+### Czy wyniki analizy można uznać za wiarygodne?
 
-Model generuje wyniki z powołaniem na konkretne przepisy i sygnatury orzeczeń — możesz je zweryfikować. System podaje siłę argumentu (wysoka/średnia/niska) i wskazuje na czym się opiera. Ostateczna decyzja zawsze należy do prawnika — AI dostarcza materiał do oceny.
+Wyniki są sporządzane z powołaniem na konkretne przepisy i sygnatury orzeczeń, które można zweryfikować. System podaje siłę argumentu (wysoka/średnia/niska) i wskazuje, na czym się ona opiera.
 
-### Czy AI może się pomylić?
+### Czy wynik analizy może zawierać błąd?
 
-Tak — jak każde narzędzie i jak każdy prawnik. Dlatego system jest zaprojektowany tak, żeby pomyłka była wykrywalna: podaje źródła, pokazuje rozumowanie, linkuje do orzecznictwa. AI nie działa autonomicznie — współpracuje z prawnikiem.
+Tak, podobnie jak każde narzędzie i każde opracowanie. System jest zaprojektowany tak, aby błąd był wykrywalny: podaje źródła, przedstawia rozumowanie i odsyła do orzecznictwa.
 
 ### Czy diagnostyka działa na każdym typie sprawy?
 
@@ -370,26 +370,26 @@ Analiza pełnej sprawy trwa do 15 minut od jej zlecenia, zależnie od objętośc
 
 ### Czy mogę uruchomić diagnostykę ponownie?
 
-Tak. Po dodaniu nowych dokumentów, po zmianie strategii lub po pojawieniu się nowego orzecznictwa — możesz uruchomić diagnostykę ponownie. System porówna nowe wyniki z poprzednimi i wskaże co się zmieniło.
+Tak. Po dodaniu nowych dokumentów, zmianie strategii lub pojawieniu się nowego orzecznictwa diagnostykę można uruchomić ponownie. System porówna nowe wyniki z poprzednimi i wskaże, co uległo zmianie.
 
-### Skąd AI bierze orzecznictwo?
+### Skąd pochodzi orzecznictwo?
 
-Z Danaco LEX — własnej bazy orzeczeń i aktów prawnych Danaco. System nie „pamięta” orzecznictwa z treningu — odpytuje bazę przy każdej analizie.
+Z Danaco LEX, czyli własnej bazy orzeczeń i aktów prawnych Danaco. System odpytuje bazę przy każdej analizie.
 
-### Czy mogę kwestionować wynik diagnostyki?
+### Czy wynik diagnostyki można kwestionować?
 
-Oczywiście. Pan Paragraf (agent AI platformy) wyjaśni dlaczego ocenił siłę argumentu na danym poziomie, pokaże źródła i zaproponuje głębsze przeszukanie. System jest zaprojektowany jako partner do dyskusji, nie wyrocznia. Prawnik weryfikuje, ocenia, decyduje.
+Tak. Pan Paragraf, asystent platformy, wyjaśni, dlaczego siła argumentu została oceniona na danym poziomie, wskaże źródła i zaproponuje głębsze przeszukanie. System ma charakter narzędzia wspierającego ocenę, a nie rozstrzygającego.
 
-### Co jeśli moja sprawa nie pasuje do żadnej kategorii?
+### Co w razie, gdy sprawa nie pasuje do żadnej kategorii?
 
-System pytania wstępne pozwalają określić charakter sprawy. Jeśli sprawa jest hybrydowa (np. element cywilny i karny jednocześnie) — diagnostyka obsługuje to jako odrębne wątki z odrębnymi warstwami. Nie ma sprawy, która „nie pasuje” — jest tylko kwestia złożoności analizy.
+Pytania wstępne systemu pozwalają określić charakter sprawy. Jeżeli sprawa ma charakter mieszany (np. zawiera element cywilny i karny), diagnostyka obsługuje ją jako odrębne wątki z odrębnymi warstwami. Kategoria sprawy wpływa na złożoność analizy, lecz nie wyklucza jej przeprowadzenia.
 `,
 
   "faq-b2b-narzedzia": `# FAQ — Narzędzia wbudowane
 
 ### Jakie narzędzia są dostępne dziś?
 
-Analiza prawna sprawy na podstawie wgranych dokumentów (PDF, JPG, PNG, DOC, DOCX), pismo procesowe w PDF, baza prawa Danaco LEX z wyszukiwarką AI i rozmową analityczną, asystent Pan Paragraf oraz panel konta kancelarii z saldem kredytów, historią analiz i dostępem przez REST API. Opłaty sądowe i terminy procesowe system wylicza w ramach analizy sprawy.
+Analiza prawna sprawy na podstawie wgranych dokumentów (PDF, JPG, PNG, DOC, DOCX), pismo procesowe w PDF, baza prawa Danaco LEX z wyszukiwarką z asystentem i rozmową analityczną, asystent Pan Paragraf oraz panel konta kancelarii z saldem kredytów, historią analiz i dostępem przez REST API. Opłaty sądowe i terminy procesowe system wylicza w ramach analizy sprawy.
 
 ### Jakie narzędzia są w przygotowaniu?
 
@@ -421,376 +421,375 @@ Import danych z innych systemów nie jest dziś dostępny. Jeżeli go potrzebuje
 
 ### Czy narzędzia działają offline?
 
-Nie. Danaco Core to aplikacja webowa wymagająca połączenia z internetem. Analiza, orzecznictwo i AI działają po stronie serwera.
+Nie. Danaco Core to aplikacja webowa wymagająca połączenia z internetem. Analiza i orzecznictwo działają po stronie serwera.
 `,
 
   "faq-b2b-paragraf": `# FAQ — Pan Paragraf
 
 ### Kim jest Pan Paragraf?
 
-Pan Paragraf to stały, omniprezentny element platformy — obecny na każdym ekranie, w każdym module. Nie jest chatbotem. Nie jest paskiem z podpowiedziami. To partner pracy prawnika, który obserwuje wszystkie sprawy jednocześnie, widzi kontekst którego prawnik nie widzi (bo pracuje nad jedną sprawą, a Pan Paragraf nad wszystkimi naraz) i inicjuje kontakt gdy dzieje się coś ważnego.
+Pan Paragraf jest stałym elementem platformy, obecnym na każdym ekranie i w każdym module. Nie jest paskiem z podpowiedziami. Jest asystentem pracy prawnika, który obserwuje wszystkie prowadzone sprawy jednocześnie, dostrzega zależności, których prawnik pracujący nad jedną sprawą może nie zauważyć, i sam zgłasza się wtedy, gdy zachodzi ważna okoliczność.
 
-### Czy Pan Paragraf przerywa mi pracę?
+### Czy Pan Paragraf przerywa pracę użytkownika?
 
-Nie. Pan Paragraf jest zaprojektowany jak nawigacja samochodowa — widzi co za zakrętem, komentuje trasę, reaguje na manewry. Ale nie przejmuje kontroli i nie blokuje drogi. Ma trzy formy obecności: cichy baner kontekstowy (jedno zdanie, nie przerywa), łagodny toast (znika po 8 sekundach) i interakcja bezpośrednia (tylko gdy sam o coś zapytasz). W trybie swobodnym — max jeden komunikat na 15 minut.
+Nie. Działa on w sposób zbliżony do nawigacji samochodowej: sygnalizuje okoliczności istotne dla przebiegu pracy i reaguje na działania użytkownika, lecz nie przejmuje kontroli i nie blokuje pracy. Ma trzy formy obecności: cichy baner kontekstowy (jedno zdanie, bez przerywania pracy), dymek powiadomienia (znika po 8 sekundach) oraz interakcję bezpośrednią (wyłącznie z inicjatywy użytkownika). W trybie swobodnym wyświetlany jest nie więcej niż jeden komunikat na 15 minut.
 
-### Jakie ma tryby?
+### Jakie tryby ma Pan Paragraf?
 
-Cztery. Krytyczny — gdy jest pilnie, zagrożony termin, sprzeczność w aktach. Rzeczowy — status, postęp, następny krok. Swobodny — ludzki moment, oddech, podsumowanie dnia. Z dystansem — suchy humor, sentencje łacińskie, podsumowanie po dobrze wykonanej robocie. Tryb wynika z kontekstu — nie z ustawień. Pan Paragraf sam ocenia sytuację.
+Cztery. Tryb krytyczny dotyczy sytuacji pilnych: zagrożonego terminu i sprzeczności w aktach. Tryb rzeczowy obejmuje status, postęp i następny krok. Tryb swobodny służy krótkim podsumowaniom, np. dnia pracy. Tryb z dystansem obejmuje lekką formę wypowiedzi, np. sentencje łacińskie, po prawidłowym wykonaniu zadania. Tryb wynika z kontekstu, a nie z ustawień: Pan Paragraf sam ocenia sytuację.
 
-### Czy mogę wyłączyć Pana Paragrafu?
+### Czy Pana Paragrafa można wyłączyć?
 
-Możesz wyciszyć poszczególne formy obecności — np. wyłączyć toasty na czas intensywnego pisania. Nie możesz wyłączyć go całkowicie, bo jest integralną częścią interfejsu platformy. Baner kontekstowy jest zawsze widoczny, ale nieprzerywający — jak pasek statusu.
+Można wyciszyć poszczególne formy obecności, np. wyłączyć dymki powiadomień na czas intensywnej pracy nad pismem. Nie można wyłączyć go całkowicie, ponieważ stanowi integralną część interfejsu platformy. Baner kontekstowy jest zawsze widoczny, lecz nie przerywa pracy — działa jak pasek stanu.
 
-### Dlaczego mówi w pierwszej osobie?
+### Dlaczego Pan Paragraf wypowiada się w pierwszej osobie?
 
-Bo nie jest „systemem” — jest partnerem pracy. „Sprawdziłem”, „Znalazłem”, „Widzę” buduje relację. „System wykrył anomalię” brzmi jak korporacyjna notyfikacja. Pan Paragraf to postać z osobowością — precyzyjny, pewny siebie, z okazjonalnym suchym humorem. Prawnik z 20-letnim stażem, nie bot.
+Pan Paragraf jest zaprojektowany jako asystent pracy, a nie anonimowy komunikat systemowy. Wypowiedzi w pierwszej osobie („sprawdziłem”, „znalazłem”, „widzę”) są czytelniejsze niż bezosobowe komunikaty, takie jak „system wykrył anomalię”. Forma wypowiedzi jest rzeczowa i precyzyjna, z okazjonalnym lekkim akcentem.
 
-### Czy Pan Paragraf uczy się moich preferencji?
+### Czy Pan Paragraf uczy się preferencji użytkownika?
 
-Pan Paragraf widzi kontekst Twojej pracy — nad czym pracujesz, w jakim jesteś etapie, jakie masz priorytety. Dostosowuje komunikaty do sytuacji. Nie „uczy się stylu pisania” w sensie trenowania modelu na Twoich danych — ale kontekstualnie rozumie Twoją pracę w ramach sesji i historii sprawy.
+Pan Paragraf uwzględnia kontekst pracy użytkownika: sprawę, nad którą pracuje, etap postępowania i ustalone priorytety, i dostosowuje do niego komunikaty. Kontekst pracy obejmuje sesję i historię sprawy.
 
-### Czy inne osoby w kancelarii widzą komunikaty mojego Pana Paragrafu?
+### Czy inni użytkownicy kancelarii widzą komunikaty Pana Paragrafa danego użytkownika?
 
-Nie. Komunikaty są indywidualne — każdy użytkownik widzi swoją wersję Pana Paragrafu, dostosowaną do spraw nad którymi pracuje. Dane jednego prawnika są niewidoczne dla innego, nawet w ramach tej samej kancelarii.
+Nie. Komunikaty są indywidualne: każdy użytkownik widzi swoją wersję Pana Paragrafa, dostosowaną do prowadzonych przez niego spraw. Dane jednego prawnika są niewidoczne dla innego, także w ramach tej samej kancelarii.
 
-### Co robi Pan Paragraf gdy nic się nie dzieje?
+### Co robi Pan Paragraf, gdy nic się nie dzieje?
 
-Milczy. Pan Paragraf nie komentuje oczywistości i nie generuje komunikatów dla samego generowania. Gdy jazda jest prosta — nie przeszkadza. Odzywa się gdy ma coś wartościowego do powiedzenia: zbliżający się termin, sprzeczność w aktach, nowe orzeczenie w temacie Twojej sprawy.
+Nie wyświetla komunikatów. Nie komentuje okoliczności oczywistych i nie generuje komunikatów dla samego ich wygenerowania. Zgłasza się wyłącznie wtedy, gdy ma istotną informację: zbliża się termin, w aktach występuje sprzeczność albo ogłoszono nowe orzeczenie dotyczące sprawy użytkownika.
 
-### Czy Pan Paragraf może pisać za mnie pisma?
+### Czy Pan Paragraf może sporządzać pisma za prawnika?
 
-Pan Paragraf generuje szkic pisma na podstawie diagnostyki i strategii. Ale nie pisze „za prawnika”. Tworzy pierwszą wersję, którą prawnik przegląda, edytuje, uzupełnia. W trakcie edycji sugeruje orzecznictwo, sygnalizuje braki, wykrywa sprzeczności z diagnostyką. Praca jest wspólna — prawnik decyduje, system wspiera.
+Pan Paragraf generuje szkic pisma na podstawie diagnostyki i strategii, lecz nie działa „za prawnika”. Sporządza pierwszą wersję, którą prawnik przegląda, edytuje i uzupełnia. W toku edycji sugeruje orzecznictwo, sygnalizuje braki i wykrywa sprzeczności z diagnostyką. Praca ma charakter wspólny: decyzje podejmuje prawnik, a system go wspiera.
 
-### Czy Pan Paragraf działa też poza platformą (email, telefon)?
+### Czy Pan Paragraf działa poza platformą (poczta elektroniczna, telefon)?
 
-Pan Paragraf żyje wewnątrz platformy. Nie wysyła SMS-ów ani powiadomień push na telefon. W wersji mobilnej — dostępny jest podgląd kluczowych komunikatów (terminy, alerty krytyczne). Pełna interakcja — na platformie, w przeglądarce.
+Nie. Pan Paragraf działa wyłącznie wewnątrz platformy i nie wysyła wiadomości SMS ani powiadomień push na telefon. W wersji mobilnej dostępny jest podgląd kluczowych komunikatów (terminy, alerty krytyczne); pełna interakcja odbywa się na platformie, w przeglądarce.
 
-### Jak Pan Paragraf radzi sobie z wieloma sprawami naraz?
+### Jak Pan Paragraf obsługuje wiele spraw jednocześnie?
 
-To jest jego kluczowa przewaga nad prawnikiem. Prawnik pracuje nad jedną sprawą — Pan Paragraf obserwuje wszystkie jednocześnie. Wykrywa kolizje terminów między sprawami, sygnalizuje gdy nowe orzeczenie dotyczy kilku spraw z portfolio, porównuje wzorce między dokumentami z różnych akt. Jeden prawnik, jedno narzędzie, pełny obraz.
+Jest to jego zasadnicza przewaga nad pracą jednego prawnika nad pojedynczą sprawą: Pan Paragraf obserwuje wszystkie sprawy jednocześnie. Wykrywa kolizje terminów między sprawami, sygnalizuje, że nowe orzeczenie dotyczy kilku spraw z portfela, i porównuje wzorce w dokumentach z różnych akt. Prawnik otrzymuje pełny obraz portfela spraw w jednym narzędziu.
 `,
 
   "faq-b2b-platforma": `# FAQ — O platformie Danaco Core
 
 ### Czym jest Danaco Core?
 
-Danaco Core to środowisko pracy prawnika — platforma, w której prowadzisz sprawę od pierwszego dokumentu do gotowego pisma sądowego. Dziś: analiza akt, diagnostyka prawna, pismo procesowe i orzecznictwo w jednym miejscu; terminarz, poczta i fakturowanie są w przygotowaniu. Kategoria: CRS — Case Reasoning System.
+Danaco Core jest środowiskiem pracy prawnika: platformą, w której prowadzi się sprawę od pierwszego dokumentu do gotowego pisma sądowego. Obecnie obejmuje ona analizę akt, diagnostykę prawną, pismo procesowe i orzecznictwo w jednym miejscu; terminarz, poczta i fakturowanie są w przygotowaniu. Kategoria: CRS — Case Reasoning System.
 
-### Czym Danaco Core różni się od LEX-a, Legalis czy innych baz wiedzy?
+### Czym Danaco Core różni się od LEX-a, Legalis i innych baz wiedzy?
 
-LEX, Legalis i podobne to bazy przepisów i orzecznictwa — narzędzia referencyjne. Danaco Core to coś innego: platforma do aktywnej pracy nad sprawą. Korzysta z własnej bazy Danaco LEX jako źródła wiedzy, ale oprócz tego analizuje akta, diagnozuje podstawy zaskarżenia, pisze pisma, pilnuje terminów i zarządza sprawami. Bazy wiedzy to jeden z komponentów — nie cały produkt.
+LEX, Legalis i podobne systemy są bazami przepisów i orzecznictwa, czyli narzędziami referencyjnymi. Danaco Core jest platformą do aktywnej pracy nad sprawą: korzysta z własnej bazy Danaco LEX jako źródła wiedzy, a ponadto analizuje akta, diagnozuje podstawy zaskarżenia, sporządza pisma, kontroluje terminy i porządkuje sprawy. Baza wiedzy jest jednym z komponentów platformy, a nie całym produktem.
 
-### Czym Danaco Core różni się od ChatGPT, Copilota i innych chatbotów AI?
+### Czym Danaco Core różni się od ChatGPT, Copilota i innych chatbotów?
 
-Chatbot odpowiada na pytania — generycznie, bez kontekstu sprawy, bez dostępu do akt. Danaco Core rozumuje nad konkretną sprawą: czyta dokumenty, identyfikuje problemy od formalności po meritum, tworzy strategię i pisze pismo z powołaniem na aktualne orzecznictwo. To nie rozmowa z botem — to system który myśli nad aktami.
+Chatbot odpowiada na pytania w sposób ogólny, bez kontekstu sprawy i bez dostępu do akt. Danaco Core analizuje konkretną sprawę: przetwarza dokumenty, identyfikuje zagadnienia od formalnych po merytoryczne, opracowuje strategię i sporządza pismo z powołaniem aktualnego orzecznictwa. Nie jest to rozmowa z botem, lecz system pracujący na aktach sprawy.
 
 ### Czym Danaco Core różni się od systemów kancelaryjnych (AMMS, Legalbox, Leon)?
 
-Systemy kancelaryjne zarządzają sprawami — rejestrują, pilnują terminów, generują faktury. Danaco Core zaczyna od warstwy, której tamte systemy nie mają: analizy prawnej, generowania pism, wyszukiwania relacyjnego w aktach i wykrywania sprzeczności. Funkcje kancelaryjne (terminarz, faktury) są w przygotowaniu. To nie jest CRM z nakładką — to środowisko pracy ze wbudowaną inteligencją.
+Systemy kancelaryjne służą do zarządzania sprawami: rejestrują je, kontrolują terminy i generują faktury. Danaco Core rozpoczyna od warstwy, której te systemy nie obejmują, czyli od analizy prawnej, generowania pism, wyszukiwania relacyjnego w aktach i wykrywania sprzeczności. Funkcje kancelaryjne (terminarz, faktury) są w przygotowaniu. Platforma nie jest systemem do zarządzania relacjami z klientami, lecz środowiskiem pracy z wbudowaną analizą.
 
-### Jakie moduły ma platforma?
+### Jakie moduły obejmuje platforma?
 
-Platforma obejmuje: analizę prawną sprawy, generowanie pism procesowych w PDF, bazę prawa Danaco LEX z wyszukiwarką AI i rozmową analityczną oraz panel konta kancelarii z saldem kredytów, historią analiz i dostępem przez REST API.
+Platforma obejmuje: analizę prawną sprawy, generowanie pism procesowych w formacie PDF, bazę prawa Danaco LEX z wyszukiwarką z asystentem i rozmową analityczną oraz panel konta kancelarii z saldem kredytów, historią analiz i dostępem przez REST API.
 
-### Co to jest CRS — Case Reasoning System?
+### Czym jest CRS — Case Reasoning System?
 
-To kategoria produktu, którą Danaco Core definiuje jako pierwsza platforma tego typu w Polsce. CRS oznacza system, który nie tylko przechowuje dane sprawy, ale aktywnie rozumuje nad nią — analizuje, diagnozuje, szuka argumentów, tworzy dokumenty i pilnuje jakości. Różnica między CRS a systemem kancelaryjnym jest jak różnica między nawigacją samochodową a szufladą na mapy.
+CRS jest kategorią produktu, którą definiuje Danaco Core. Oznacza system, który nie tylko przechowuje dane sprawy, lecz także aktywnie je analizuje: diagnozuje, wyszukuje argumenty, sporządza dokumenty i kontroluje ich jakość. Różnica między systemem tej kategorii a systemem kancelaryjnym jest analogiczna do różnicy między nawigacją samochodową a zbiorem map papierowych.
 
-### Czy Danaco Core zastępuje pracę prawnika?
+### Jaką rolę pełni Danaco Core w pracy prawnika?
 
-Nie. Danaco Core zastępuje narzędzia prawnika — nie prawnika. Automatyzuje diagnostykę, kontrolę terminów, formalne weryfikacje i pierwszą wersję pisma. Prawnik robi to, w czym jest niezastąpiony: strategię, ocenę ludzką, decyzję, reprezentację. System daje prawnikowi pełną wiedzę o sprawie — decyzja zawsze po jego stronie.
+Danaco Core jest narzędziem pracy prawnika. Automatyzuje diagnostykę, kontrolę terminów, weryfikacje formalne i sporządzenie pierwszej wersji pisma, a prawnikowi dostarcza pełnej wiedzy o sprawie.
 
-### Dla jakiej wielkości kancelarii jest Danaco Core?
+### Dla jakiej wielkości kancelarii przeznaczony jest Danaco Core?
 
-Dla każdej. Od jednoosobowej praktyki po kilkuosobowy zespół. Plany subskrypcji różnią się liczbą użytkowników, aktywnych spraw i kredytów AI. Jeden prawnik prowadzący 30 spraw zyskuje tyle samo co zespół pięciu z portfoliem 200.
+Dla kancelarii dowolnej wielkości, od praktyki jednoosobowej po zespół kilkuosobowy. Plany subskrypcji różnią się liczbą użytkowników, aktywnych spraw i kredytów analitycznych.
 
-### Czy mogę wypróbować platformę przed zakupem?
+### Czy platformę można wypróbować przed zakupem?
 
-Możesz poprosić o demo z prezentacją kluczowych modułów.
+Można zwrócić się o demonstrację kluczowych modułów.
 
-### Czy Danaco Core obsługuje tylko prawo polskie?
+### Czy Danaco Core obsługuje wyłącznie prawo polskie?
 
-Tak. Platforma jest zbudowana dla polskiego systemu prawnego — przepisy, orzecznictwo, procedury sądowe, a integracje z polskimi rejestrami (KRS, CEIDG, EKW) są w przygotowaniu. Model AI pracuje na polskim materiale prawnym — przy każdej analizie odpytuje bazę Danaco LEX, zamiast opierać się na pamięci z treningu.
+Tak. Platforma została zbudowana dla polskiego systemu prawnego: obejmuje przepisy, orzecznictwo i procedury sądowe, a integracje z polskimi rejestrami (KRS, CEIDG, EKW) są w przygotowaniu. Silnik analityczny pracuje na polskim materiale prawnym; przy każdej analizie odwołuje się do bazy Danaco LEX.
 
-### Czy platforma jest dostępna po angielsku?
+### Czy platforma jest dostępna w języku angielskim?
 
-Obecnie nie. Interfejs, komunikaty i dokumentacja są w języku polskim. Planujemy lokalizację w przyszłych wersjach.
+Obecnie nie. Interfejs, komunikaty i dokumentacja są w języku polskim. Lokalizacja jest planowana w przyszłych wersjach.
 
-### Na jakich urządzeniach działa?
+### Na jakich urządzeniach działa platforma?
 
-Danaco Core to aplikacja webowa — działa w przeglądarce na komputerze, laptopie i tablecie. Rekomendujemy ekran minimum 13" do pełnej pracy z modułami. Na telefonie dostępny jest podgląd terminów i notyfikacje.
+Danaco Core jest aplikacją internetową działającą w przeglądarce na komputerze, laptopie i tablecie. Do pełnej pracy z modułami zalecany jest ekran o przekątnej co najmniej 13". Na telefonie dostępny jest podgląd terminów i powiadomienia.
 `,
 
   "faq-bezpieczenstwo": `# FAQ — Bezpieczeństwo i prywatność
 
-### Czy moje dokumenty są bezpieczne?
+### Czy dokumenty Użytkownika są bezpieczne?
 
-Dbamy o ich bezpieczeństwo: połączenie z serwisem jest szyfrowane (TLS 1.3), a zgłoszenia i pliki w usługach Cloudflare są szyfrowane w spoczynku (AES-256). Aplikacja i serwer analizy działają na serwerach w Unii Europejskiej. Dokumentów nie sprzedajemy i nie udostępniamy osobom trzecim, poza dostawcami niezbędnymi do wykonania usługi, wymienionymi w Polityce prywatności (§ 14).
+Operator stosuje środki ochrony danych: połączenie z serwisem jest szyfrowane (TLS 1.3), a zgłoszenia i pliki w usługach Cloudflare są szyfrowane w spoczynku (AES-256). Aplikacja i serwer analizy działają na serwerach w Unii Europejskiej. Dokumenty nie są sprzedawane ani udostępniane osobom trzecim, z wyjątkiem dostawców niezbędnych do wykonania usługi, wymienionych w Polityce prywatności (§ 14).
 
-### Czy moje dane są używane do trenowania AI?
+### Czy dane Użytkownika są wykorzystywane do budowy własnych baz wiedzy?
 
-Nie wykorzystujemy Twoich dokumentów ani opisu sprawy do trenowania własnych modeli ani baz wiedzy. Do przygotowania analizy treść zgłoszenia jest przekazywana do modelu językowego Claude (Anthropic PBC, USA) przez program Claude Code uruchamiany na naszym serwerze, w ramach subskrypcji Claude, bez korzystania z interfejsu API. Zasady przetwarzania danych przez dostawcę wynikają z warunków jego usługi — opisuje je Polityka prywatności (§ 14).
+Nie. Dokumenty ani opis sprawy nie są wykorzystywane do budowy własnych baz wiedzy. Do przygotowania analizy treść zgłoszenia jest przekazywana dostawcy usług przetwarzania danych i infrastruktury informatycznej (Anthropic PBC, USA). Zasady przetwarzania danych przez dostawcę wynikają z warunków jego usługi i są opisane w Polityce prywatności (§ 14).
 
-### Gdzie przechowywane są moje dane?
+### Gdzie przechowywane są dane?
 
-Aplikacja, serwer analizy i baza przepisów działają na serwerach OVH SAS we Francji (UE). Zgłoszenia i załączniki przechowujemy w usługach Cloudflare (baza w regionie europejskim, lokalizację plików wyznacza dostawca). Poza UE trafia treść przekazywana modelowi Claude (Anthropic, USA) oraz dane przetwarzane przy wysyłce wiadomości e-mail (Resend, USA); płatności obsługuje Stripe. Szczegóły w Polityce prywatności i Klauzuli RODO.
+Aplikacja, serwer analizy i baza przepisów działają na serwerach OVH SAS we Francji (UE). Zgłoszenia i załączniki są przechowywane w usługach Cloudflare (baza w regionie europejskim, lokalizację plików wyznacza dostawca). Poza Unię Europejską trafia treść przekazywana dostawcy usług przetwarzania danych (Anthropic, USA) oraz dane przetwarzane przy wysyłce wiadomości e-mail (Resend, USA); płatności obsługuje Stripe. Szczegóły zawierają Polityka prywatności i Klauzula RODO.
 
-### Jak długo przechowujecie moje dokumenty?
+### Jak długo przechowywane są dokumenty?
 
-Dokumenty i opis sprawy przechowujemy przez okres niezbędny do wykonania umowy, obsługi reklamacji i obrony przed roszczeniami; okresy dla poszczególnych rodzajów danych opisuje Polityka prywatności (§ 9). Możesz usunąć konto wraz z danymi w panelu albo poprosić o usunięcie e-mailem w każdej chwili.
+Dokumenty i opis sprawy są przechowywane przez okres niezbędny do wykonania umowy, obsługi reklamacji i obrony przed roszczeniami; okresy dla poszczególnych rodzajów danych określa Polityka prywatności (§ 9). Użytkownik może w każdej chwili usunąć konto wraz z danymi w panelu albo zażądać usunięcia pocztą elektroniczną.
 
-### Czy mogę poprosić o usunięcie moich danych?
+### Czy można żądać usunięcia danych?
 
-Tak. W panelu konta pobierzesz kopię swoich danych i usuniesz konto — razem z opisem sprawy, wynikami i dokumentami; zostaną tylko dane rozliczeniowe zamówień, które wymagają zachowania przepisy o rachunkowości. Możesz też napisać na politykaprywatnosci@e-kancelaria.app. To Twoje prawo wynikające z RODO.
+Tak. W panelu konta można pobrać kopię danych i usunąć konto razem z opisem sprawy, wynikami i dokumentami; zachowane zostają wyłącznie dane rozliczeniowe zamówień, których przechowywania wymagają przepisy o rachunkowości. Żądanie można też skierować na adres politykaprywatnosci@e-kancelaria.app. Uprawnienie to wynika z RODO.
 
-### Kto ma dostęp do moich dokumentów?
+### Kto ma dostęp do dokumentów?
 
-Zgłoszenie przetwarza zautomatyzowany system analizy; nie czytamy dokumentów w ramach zwykłej realizacji zamówienia. Dostęp administracyjny do danych ma wyłącznie upoważniony personel Operatora, w zakresie niezbędnym do działania usługi, obsługi zgłoszeń i bezpieczeństwa. Dostawcy niezbędni do wykonania usługi (hosting, płatności, poczta, model językowy) są wymienieni w Polityce prywatności.
+Zgłoszenie przetwarza system analizy Platformy; w ramach zwykłej realizacji zamówienia dokumenty nie są czytane przez personel. Dostęp administracyjny do danych ma wyłącznie upoważniony personel Operatora, w zakresie niezbędnym do działania usługi, obsługi zgłoszeń i bezpieczeństwa. Dostawcy niezbędni do wykonania usługi (hosting, płatności, poczta, przetwarzanie danych) są wymienieni w Polityce prywatności.
 
-### Czy korespondencja email jest szyfrowana?
+### Czy korespondencja e-mail jest szyfrowana?
 
-Korespondencja email (wynik analizy, odpowiedzi na pytania) wysyłana jest przez serwer z zabezpieczeniem TLS (to standard szyfrowania poczty w transmisji). Pełny raport dostępny jest pod zabezpieczonym linkiem, nie w treści maila.
+Korespondencja e-mail (wynik analizy, odpowiedzi na pytania) jest wysyłana przez serwer z zabezpieczeniem TLS, czyli standardowym szyfrowaniem poczty w transmisji. Pełny raport jest dostępny pod zabezpieczonym odsyłaczem, a nie w treści wiadomości.
 
-### Co się stanie z moim emailem po analizie?
+### Jak wykorzystywany jest adres e-mail po wykonaniu analizy?
 
-Twój adres e-mail jest powiązany z zamówieniem i kontem bez hasła — dzięki temu masz dostęp do wyniku. Przechowujemy go w celu realizacji umowy, rozliczeń i obsługi zgłoszeń. Jeśli przy składaniu zlecenia był zapis na newsletter — będziemy go używać do wysyłki porad prawnych (możesz zrezygnować w dowolnej chwili). Adres usuniesz razem z kontem w panelu.
+Adres e-mail jest powiązany z zamówieniem i kontem bez hasła, co umożliwia dostęp do wyniku. Jest przechowywany w celu realizacji umowy, rozliczeń i obsługi zgłoszeń. Jeżeli przy składaniu zlecenia dokonano zapisu na newsletter, adres jest wykorzystywany do wysyłki porad prawnych; z newslettera można zrezygnować w każdej chwili. Adres zostanie usunięty wraz z kontem w panelu.
 
 ### Czy płatność jest bezpieczna?
 
-Tak. Płatności obsługuje Stripe — licencjonowany operator płatności z certyfikatem PCI DSS (to międzynarodowy standard bezpieczeństwa danych kart płatniczych). Nie przechowujemy numerów kart ani danych płatniczych — obsługuje je wyłącznie operator.
+Tak. Płatności obsługuje Stripe — licencjonowany operator płatności posiadający certyfikat PCI DSS (międzynarodowy standard bezpieczeństwa danych kart płatniczych). Operator nie przechowuje numerów kart ani danych płatniczych; obsługuje je wyłącznie operator płatności.
 
-### Czy ktoś inny może zobaczyć moją sprawę?
+### Czy inne osoby mogą uzyskać dostęp do sprawy?
 
-Dostęp do wyniku masz Ty — przez odsyłacz z e-maila albo po zalogowaniu na konto powiązane z adresem zamówienia. Inni klienci nie widzą Twoich danych. Dane zamówień tego samego adresu e-mail są powiązane z jednym kontem.
+Dostęp do wyniku ma Użytkownik: przez odsyłacz z wiadomości e-mail albo po zalogowaniu na konto powiązane z adresem zamówienia. Inni klienci nie mają wglądu w jego dane. Zamówienia składane z tego samego adresu e-mail są powiązane z jednym kontem.
 
 ### Czy e-Kancelaria spełnia wymogi RODO?
 
-Przetwarzamy dane zgodnie z RODO: informujemy o przetwarzaniu (Polityka prywatności i Klauzula RODO), umożliwiamy dostęp do danych, ich kopię i usunięcie, a zbieramy tylko dane potrzebne do wykonania analizy. Część dostawców przetwarza dane poza UE — szczegóły w Polityce prywatności (§ 8 i § 14).
+Dane są przetwarzane zgodnie z RODO: Operator informuje o przetwarzaniu (Polityka prywatności i Klauzula RODO), umożliwia dostęp do danych, ich kopię i usunięcie, a zbiera wyłącznie dane potrzebne do wykonania analizy. Część dostawców przetwarza dane poza Unią Europejską; szczegóły zawiera Polityka prywatności (§ 8 i § 14).
 
-### Czy muszę podawać PESEL lub numer dowodu?
+### Czy należy podawać numer PESEL lub numer dowodu osobistego?
 
-Nie. Do złożenia zlecenia potrzebujemy tylko adresu e-mail i opisu sprawy. Dane do pisma — imię i nazwisko, adres, PESEL, dane strony przeciwnej i sygnaturę akt — możesz podać dobrowolnie, żeby komparycja pisma była wypełniona zamiast nawiasów do uzupełnienia. PESEL trafia wyłącznie do pliku PDF z pismem, nie do modelu AI, a wszystkie te dane usuwamy razem ze sprawą po usunięciu konta. Numeru dowodu nie pytamy w ogóle.
+Nie. Do złożenia zlecenia potrzebne są wyłącznie adres e-mail i opis sprawy. Dane do pisma — imię i nazwisko, adres, numer PESEL, dane strony przeciwnej i sygnaturę akt — można podać dobrowolnie, aby komparycja pisma była wypełniona, a nie zawierała nawiasów do uzupełnienia. Numer PESEL trafia wyłącznie do pliku PDF z pismem, nie do dostawcy usług przetwarzania danych, a wszystkie te dane są usuwane wraz ze sprawą po usunięciu konta. Numer dowodu osobistego nie jest wymagany.
 `,
 
   "faq-cennik": `# FAQ — Cennik i płatności
 
 ### Ile kosztuje analiza?
 
-Cena jest ryczałtowa i zależy od wybranego pakietu, a nie od liczby słów w dokumencie. Pakiety kosztują od 149 zł netto (analiza prawna sprawy) do 549 zł netto (analiza, strategia, pismo i mapa sprawy); najtańszy pakiet z projektem pisma procesowego kosztuje 399 zł netto. Limit stron i rozmiaru dokumentów zależy od pakietu. Dodatki i konsultacja ekspercka są płatne osobno, a aktualne zestawienie znajdziesz w cenniku. Cenę zobaczysz przed płatnością — żadnych niespodzianek.
+Cena ma charakter ryczałtowy i zależy od wybranego pakietu, a nie od liczby słów w dokumencie. Pakiety kosztują od 149 zł netto (analiza prawna sprawy) do 549 zł netto (analiza, strategia, pismo i mapa sprawy); najtańszy pakiet z projektem pisma procesowego kosztuje 399 zł netto. Limit stron i rozmiaru dokumentów zależy od pakietu. Dodatki i konsultacja ekspercka są płatne osobno, a aktualne zestawienie zawiera cennik. Cena jest prezentowana przed płatnością.
 
-### Co jest wliczone w cenę?
+### Co obejmuje cena?
 
-Zakres zależy od pakietu. W pakietach znajdziesz analizę prawną Twojej sprawy z powołaniem na przepisy, rekomendację działań, a w wyższych pakietach także strategię z wariantami, orzecznictwo z sygnaturami, projekt pisma procesowego (w formacie PDF) i mapę sprawy. Szczegóły każdego pakietu opisuje cennik.
+Zakres zależy od pakietu. Pakiety obejmują analizę prawną sprawy z powołaniem na przepisy i rekomendację działań, a pakiety wyższe także strategię z wariantami, orzecznictwo z sygnaturami, projekt pisma procesowego (w formacie PDF) i mapę sprawy. Szczegółowy zakres każdego pakietu określa cennik.
 
-### Czemu pakiety mają różne ceny?
+### Dlaczego pakiety mają różne ceny?
 
-Różnią się zakresem: im wyższy pakiet, tym szerszy zakres analizy (np. strategia z wariantami, orzecznictwo z sygnaturami, projekt pisma, mapa sprawy) i większy limit stron dokumentów.
+Pakiety różnią się zakresem: im wyższy pakiet, tym szerszy zakres analizy (np. strategia z wariantami, orzecznictwo z sygnaturami, projekt pisma, mapa sprawy) i większy limit stron dokumentów.
 
-### Czy cena jest jednorazowa czy to abonament?
+### Czy cena ma charakter jednorazowy, czy jest to abonament?
 
-Jednorazowa. Płacisz raz za jedną analizę. Nie ma subskrypcji, nie ma automatycznego odnawiania, nie ma żadnych ukrytych opłat. Po zapłaceniu nie pobieramy żadnych dodatkowych kwot.
+Cena jest jednorazowa: opłata dotyczy jednej analizy. Usługa nie obejmuje subskrypcji ani automatycznego odnawiania, a po dokonaniu płatności Operator nie pobiera żadnych dodatkowych kwot.
 
-### Jakie metody płatności akceptujecie?
+### Jakie metody płatności są akceptowane?
 
-BLIK, karta płatnicza (Visa, Mastercard), Google Pay, Apple Pay, Klarna, Revolut Pay oraz Link. Płatność obsługiwana przez bezpiecznego operatora Stripe.
+BLIK, karta płatnicza (Visa, Mastercard), Google Pay, Apple Pay, Klarna, Revolut Pay oraz Link. Płatności obsługuje operator płatności Stripe.
 
-### Czy dostaję fakturę?
+### Czy wystawiana jest faktura?
 
-Tak. Po dokonaniu płatności napisz na support@e-kancelaria.app, podając numer zamówienia i dane do faktury VAT — wystawimy ją na ich podstawie.
+Tak. Po dokonaniu płatności należy napisać na adres support@e-kancelaria.app, podając numer zamówienia i dane do faktury VAT; faktura zostanie wystawiona na ich podstawie.
 
-### Czy mogę zapłacić przelewem tradycyjnym?
+### Czy możliwa jest zapłata przelewem tradycyjnym?
 
-Standardowo płatność odbywa się online — BLIKiem, kartą, Google Pay lub Apple Pay. Przelew tradycyjny nie jest dostępny w kasie. Jeśli z jakiegoś powodu nie możesz zapłacić online, napisz do nas — znajdziemy rozwiązanie.
+Płatność odbywa się online: BLIKiem, kartą, Google Pay lub Apple Pay. Przelew tradycyjny nie jest dostępny w kasie. Jeżeli z ważnego powodu nie można zapłacić online, należy skontaktować się z Operatorem w celu ustalenia innego sposobu płatności.
 
-### Co jeśli nie jestem zadowolony z analizy?
+### Co w razie niezadowolenia z analizy?
 
-Jeśli analiza zawiera błąd merytoryczny — napisz na support@e-kancelaria.app; zgłoszenie rozpatrujemy zgodnie z Polityką reklamacji (w ciągu 14 dni). Samo niezadowolenie z oceny prawnej nie jest błędem, ale każdy przypadek rozpatrujemy indywidualnie.
+Jeżeli analiza zawiera błąd merytoryczny, należy zgłosić go na adres support@e-kancelaria.app; zgłoszenie jest rozpatrywane zgodnie z Polityką reklamacji (w terminie 14 dni). Samo niezadowolenie z oceny prawnej nie stanowi błędu, lecz każdy przypadek jest rozpatrywany indywidualnie.
 
-### Czy jest opcja droższej, bardziej szczegółowej analizy?
+### Czy dostępna jest bardziej szczegółowa analiza?
 
-Tak. Dla spraw złożonych lub o wysokiej stawce oferujemy analizę indywidualną VIP — od 1000 zł netto, z czasem realizacji do 72 godzin. To osobne zapytanie, nie standardowy formularz. Napisz do nas opisując sprawę — wycenimy indywidualnie.
+Tak. Dla spraw złożonych lub o wysokiej stawce Operator oferuje analizę indywidualną VIP — od 1000 zł netto, z czasem realizacji do 72 godzin. Jest to odrębne zapytanie, a nie standardowy formularz; po opisaniu sprawy Operator ustala cenę indywidualnie.
 
-### Skąd wiem ile zapłacę zanim zapłacę?
+### Skąd wiadomo, ile wyniesie cena, zanim zostanie zapłacona?
 
-Cenę widzisz po wyborze pakietu i dodatków, przed płatnością — w koszyku formularza pokazujemy dokładną kwotę do zapłaty. Nie zapłacisz ani złotówki nie wiedząc ile to będzie kosztować.
+Cena jest prezentowana po wyborze pakietu i dodatków, przed płatnością: koszyk formularza pokazuje dokładną kwotę do zapłaty. Płatność następuje dopiero po zapoznaniu się z nią.
 
-### Czy mogę zadać pytania do wyniku?
+### Czy można zadawać pytania dotyczące wyniku?
 
-Asystent na stronie pomoże zrozumieć pojęcia i kolejne kroki, a wątpliwości co do treści wyniku możesz zgłosić na support@e-kancelaria.app. Jeśli potrzebujesz indywidualnej konsultacji prawnika, wybierz Konsultację ekspercką.
+Asystent dostępny na stronie wyjaśnia pojęcia i kolejne czynności, a wątpliwości co do treści wyniku można zgłosić na adres support@e-kancelaria.app. Indywidualna konsultacja prawnika dostępna jest w ramach Konsultacji eksperckiej.
 `,
 
   "faq-prawne": `# FAQ — Kwestie prawne i ograniczenia
 
 ### Czy analiza e-Kancelarii ma moc prawną?
 
-Analiza jest opracowaniem informacyjnym — pomaga Ci zrozumieć sytuację prawną i podjąć świadomą decyzję. Nie jest opinią prawną w rozumieniu ustawy o radcach prawnych. Natomiast gotowe pismo procesowe które dostajesz — to dokument który możesz złożyć w sądzie we własnym imieniu.
+Analiza ma charakter informacyjny: służy zrozumieniu sytuacji prawnej i podjęciu świadomej decyzji. Projekt pisma procesowego, który otrzymuje Użytkownik, jest dokumentem, który może on złożyć w sądzie we własnym imieniu.
 
-### Czy e-Kancelaria zastępuje prawnika?
+### Jaki jest zakres pomocy e-Kancelarii?
 
-Nie. e-Kancelaria daje Ci wiedzę — jakie masz opcje, na co uważać, co zrobić. Jeśli Twoja sprawa wymaga reprezentacji w sądzie (np. skomplikowany proces, sprawa karna z zagrożeniem karą pozbawienia wolności), potrzebujesz adwokata lub radcy prawnego. Ale dzięki analizie będziesz wiedzieć dokładnie czego szukać i jakie pytania zadać prawnikowi.
+e-Kancelaria wskazuje dostępne opcje, ryzyka i kolejne czynności w sprawie. Dzięki analizie wiadomo dokładnie, jakie zagadnienia są istotne i jakie pytania zadać w dalszym postępowaniu.
 
-### Czy mogę powoływać się na analizę w sądzie?
+### Czy można powoływać się na analizę przed sądem?
 
-Analiza służy Tobie — pomaga przygotować się do sprawy. W sądzie należy powoływać się na przepisy i orzecznictwo, które są wskazane w analizie — nie na samą analizę jako dokument. Gotowe pismo procesowe natomiast możesz złożyć bezpośrednio.
+Analiza służy Użytkownikowi do przygotowania się do sprawy. Przed sądem powołuje się na przepisy i orzecznictwo wskazane w analizie, a nie na samą analizę jako dokument. Projekt pisma procesowego można natomiast złożyć bezpośrednio.
 
-### Czy gwarantujecie wygraną?
+### Czy e-Kancelaria gwarantuje wygranie sprawy?
 
-Nie. Żaden prawnik, żadna kancelaria i żaden system nie może zagwarantować wyniku sprawy sądowej. Dokładamy staranności, żeby analiza była rzetelna, wskazywała opcje i ryzyka, a projekt pisma opierał się na przepisach i orzecznictwie. Decyzja należy do sądu — ale będziesz do niej przygotowany.
+Nie. Żaden prawnik, żadna kancelaria ani żaden system nie może zagwarantować wyniku sprawy sądowej. Operator dokłada staranności, aby analiza była rzetelna i wskazywała warianty oraz ryzyka, a projekt pisma opierał się na przepisach i orzecznictwie. Rozstrzygnięcie należy do sądu.
 
-### Co jeśli analiza okaże się błędna?
+### Co w razie błędu w analizie?
 
-Jeśli analiza zawiera błąd merytoryczny — np. powołuje się na nieistniejący przepis, źle liczy termin lub pomija istotną okoliczność — napisz do nas wskazując co jest nieprawidłowe; zgłoszenie rozpatrzymy zgodnie z Polityką reklamacji.
+Jeżeli analiza zawiera błąd merytoryczny — w szczególności powołuje nieistniejący przepis, błędnie oblicza termin albo pomija istotną okoliczność — należy zgłosić to Operatorowi, wskazując, w czym błąd polega. Zgłoszenie zostanie rozpatrzone zgodnie z Polityką reklamacji.
 
-### Czy mogę użyć analizy w mediacji?
+### Czy analizę można wykorzystać w mediacji?
 
-Tak. Analiza daje Ci pełny obraz sytuacji prawnej — to doskonałe przygotowanie do mediacji. Będziesz wiedzieć jakie masz argumenty, na co ma prawo druga strona i gdzie jest pole do negocjacji.
+Tak. Analiza przedstawia sytuację prawną stron, co ułatwia przygotowanie do mediacji: pozwala ustalić własne argumenty, ocenić stanowisko drugiej strony i wskazać obszar możliwych ustępstw.
 
 ### Czy e-Kancelaria może mnie reprezentować w sądzie?
 
-Nie. e-Kancelaria nie jest kancelarią adwokacką i nie świadczy usług zastępstwa procesowego. Przygotowujemy analizę i pismo — ale w sądzie występujesz sam lub z prawnikiem. Pismo które dostajesz jest przygotowane tak, żebyś mógł złożyć je samodzielnie.
+Zakres usługi obejmuje analizę i projekt pisma; zastępstwo procesowe nie jest częścią oferty. Pismo jest przygotowane tak, aby można je było złożyć samodzielnie.
 
-### Czy mogę z analizy skorzystać jadąc do prawnika?
+### Czy analizę można przedstawić prawnikowi?
 
-Tak, i to jest jeden z najczęstszych scenariuszy. Analiza e-Kancelarii daje Ci wiedzę, z którą możesz pójść do prawnika — zamiast płacić za pierwszą konsultację „od zera”, mówisz: „mam taką sytuację, te opcje, te terminy — chcę żebyś poprowadził sprawę dalej”. Oszczędzasz czas i pieniądze obu stron.
+Tak, i jest to częsty sposób jej wykorzystania. Analiza porządkuje stan faktyczny, warianty postępowania i terminy, dzięki czemu pierwsza konsultacja z pełnomocnikiem może rozpocząć się od omówienia konkretnej strategii, a nie od ustalania okoliczności sprawy.
 
-### Co jeśli termin mija jutro?
+### Co w razie upływu terminu w najbliższych dniach?
 
-Złóż zlecenie natychmiast. Analiza trwa do 15 minut od zaksięgowania płatności — jest spora szansa, że zdążysz. W analizie wyraźnie oznaczymy termin i priorytet działania. Gdy termin upływa w ciągu kilku dni, skontaktuj się równolegle z adwokatem lub radcą prawnym. Pamiętaj: niektóre terminy procesowe są nieprzekraczalne — po ich upływie tracisz prawo do działania.
+Zlecenie należy złożyć niezwłocznie. Wynik analizy przekazywany jest do 15 minut od zaksięgowania płatności, a termin i priorytet działania zostają w niej wyraźnie oznaczone. Część terminów procesowych ma charakter zawity, a jego uchybienie skutkuje utratą uprawnienia do dokonania czynności.
 
-### Czy analizujecie sprawy zagraniczne?
+### Czy e-Kancelaria analizuje sprawy zagraniczne?
 
-e-Kancelaria analizuje sprawy na podstawie prawa polskiego. Jeśli Twoja sprawa dotyczy prawa innego kraju, stosunków transgranicznych lub jurysdykcji zagranicznej — poinformujemy Cię o tym przed płatnością i wskażemy na co zwrócić uwagę szukając specjalisty.
+Analizy sporządzane są na podstawie prawa polskiego. Jeżeli sprawa dotyczy prawa innego państwa, stosunków transgranicznych lub jurysdykcji zagranicznej, Operator poinformuje o tym przed płatnością i wskaże kryteria wyboru wyspecjalizowanego pełnomocnika.
 
 ### Czy analiza jest poufna?
 
-Tak. Treść Twojej analizy, dokumenty i dane osobowe traktujemy jako poufne. Nie udostępniamy ich innym klientom ani partnerom; trafiają wyłącznie do dostawców niezbędnych do wykonania usługi, wymienionych w Polityce prywatności (§ 14), a organom publicznym — tylko gdy obowiązek wynika z przepisów prawa.
+Tak. Treść analizy, dokumenty i dane osobowe są traktowane jako poufne. Operator nie udostępnia ich innym klientom ani partnerom; trafiają one wyłącznie do dostawców niezbędnych do wykonania usługi, wymienionych w Polityce prywatności (§ 14), a do organów publicznych — tylko wtedy, gdy obowiązek ich ujawnienia wynika z przepisów prawa.
 
-### Co jeśli zmieni się prawo po otrzymaniu analizy?
+### Co w razie zmiany prawa po otrzymaniu analizy?
 
-Analiza odzwierciedla stan prawny na dzień jej sporządzenia. Jeśli prawo zmieni się po tym dniu w sposób istotny dla Twojej sprawy — analiza tego nie uwzględni. Dlatego jeśli masz sprawę rozłożoną w czasie, warto zlecić aktualizację analizy przed podjęciem kluczowych decyzji.
+Analiza odzwierciedla stan prawny na dzień jej sporządzenia. Zmiana przepisów po tej dacie, istotna dla sprawy, nie zostanie w niej uwzględniona. W sprawach rozłożonych w czasie zasadne jest zatem zlecenie aktualizacji analizy przed podjęciem kluczowych decyzji.
 `,
 
   "faq-sprawy": `# FAQ — Rodzaje spraw
 
-### Jakie sprawy możecie przeanalizować?
+### Jakie sprawy podlegają analizie?
 
-Analizujemy sprawy z zakresu prawa cywilnego, karnego, administracyjnego, gospodarczego i pracowniczego. To obejmuje większość problemów prawnych z jakimi spotykają się osoby fizyczne — od wezwań do zapłaty po umowy, od spraw pracowniczych po problemy z nieruchomościami.
+Analizie podlegają sprawy z zakresu prawa cywilnego, karnego, administracyjnego, gospodarczego i pracy. Obejmuje to większość zagadnień prawnych, z którymi spotykają się osoby fizyczne: od wezwań do zapłaty, przez umowy, po sprawy pracownicze i dotyczące nieruchomości.
 
-### Mam nakaz zapłaty — możecie pomóc?
+### Czy możliwa jest pomoc w sprawie nakazu zapłaty?
 
-Tak. Nakaz zapłaty (to pismo z sądu, w którym sąd nakazuje Ci zapłacić określoną kwotę) to jeden z najczęstszych problemów z jakimi trafiają do nas klienci. Przeanalizujemy czy nakaz jest zasadny, sprawdzimy czy nie przedawnił się dług, zbadamy czy wierzyciel ma prawo żądać tej kwoty i przygotujemy sprzeciw do złożenia w sądzie. Pamiętaj: termin na sprzeciw (w postępowaniu upominawczym — dwa tygodnie od doręczenia nakazu, art. 480² § 2 pkt 1 KPC) albo na zarzuty (w postępowaniu nakazowym) wskazuje sam nakaz zapłaty — nie przegap go.
+Tak. Nakaz zapłaty to orzeczenie sądu zobowiązujące pozwanego do zapłaty określonej kwoty. Analiza obejmuje ocenę zasadności nakazu, zbadanie, czy roszczenie nie uległo przedawnieniu, oraz czy wierzycielowi przysługuje żądana kwota, a także przygotowanie sprzeciwu do złożenia w sądzie. Termin na sprzeciw (w postępowaniu upominawczym — dwa tygodnie od doręczenia nakazu, art. 480² § 2 pkt 1 KPC) albo na zarzuty (w postępowaniu nakazowym) wskazuje sam nakaz zapłaty; jego uchybienie skutkuje utratą możliwości zaskarżenia nakazu.
 
-### Mam pozew — co robić?
+### Co należy uczynić po doręczeniu pozwu?
 
-Złóż zlecenie jak najszybciej. Przeanalizujemy pozew, ocenimy Twoją pozycję i przygotujemy odpowiedź na pozew. Termin na odpowiedź na pozew jest wskazany w piśmie z sądu i nie może być krótszy niż dwa tygodnie (art. 205¹ § 1 KPC). Im szybciej złożysz zlecenie, tym więcej czasu zostanie na działanie.
+Zlecenie należy złożyć możliwie najszybciej. Analiza obejmuje ocenę pozwu i pozycji pozwanego oraz przygotowanie odpowiedzi na pozew. Termin na odpowiedź na pozew wskazuje pismo sądu i nie może być krótszy niż dwa tygodnie (art. 205¹ § 1 KPC). Wcześniejsze złożenie zlecenia pozostawia więcej czasu na działanie.
 
-### Chcę złożyć apelację od wyroku — możecie pomóc?
+### Czy możliwa jest pomoc przy apelacji od wyroku?
 
-Tak. Przeanalizujemy wyrok, sprawdzimy czy są podstawy do zaskarżenia (czyli powody, dla których sąd wyższej instancji mógłby zmienić wyrok) i przygotujemy apelację. Na apelację od wyroku masz dwa tygodnie od doręczenia wyroku z uzasadnieniem (art. 369 § 1 KPC). Jeśli wniosek o uzasadnienie nie został jeszcze złożony — masz na to tydzień od ogłoszenia wyroku (art. 328 § 1 KPC).
+Tak. Analiza obejmuje ocenę wyroku, ustalenie podstaw zaskarżenia (czyli powodów, dla których sąd wyższej instancji mógłby zmienić wyrok) oraz przygotowanie apelacji. Apelację wnosi się w terminie dwóch tygodni od doręczenia wyroku z uzasadnieniem (art. 369 § 1 KPC). Jeżeli wniosek o sporządzenie uzasadnienia nie został jeszcze złożony, należy to uczynić w terminie tygodnia od ogłoszenia wyroku (art. 328 § 1 KPC).
 
-### Mam problem z umową — możecie sprawdzić?
+### Czy możliwa jest weryfikacja umowy?
 
-Tak. Przeanalizujemy umowę i wskażemy: co oznaczają poszczególne zapisy, jakie ryzyko niosą, czy są zapisy niekorzystne lub niedozwolone (tzw. klauzule abuzywne — czyli takie, które prawo zabrania stosować wobec konsumentów), i co możesz negocjować zanim podpiszesz. Dotyczy umów o pracę, najmu, pożyczkowych, z firmami telekomunikacyjnymi, deweloperskich i innych.
+Tak. Analiza obejmuje wyjaśnienie znaczenia poszczególnych postanowień, wskazanie związanego z nimi ryzyka, wykaz postanowień niekorzystnych lub niedozwolonych (tzw. klauzul abuzywnych, czyli takich, których stosowania wobec konsumentów zakazuje prawo) oraz wskazanie postanowień, które można negocjować przed podpisaniem. Dotyczy to umów o pracę, najmu, pożyczki, umów z operatorami telekomunikacyjnymi, deweloperskich i innych.
 
-### Pracodawca mnie zwolnił — mam jakieś opcje?
+### Jakie uprawnienia przysługują pracownikowi po rozwiązaniu stosunku pracy przez pracodawcę?
 
-Prawdopodobnie tak. Przeanalizujemy okoliczności zwolnienia: czy zachowano wymaganą formę, czy podano przyczynę (i czy jest prawdziwa), czy nie naruszono okresu wypowiedzenia, czy nie zachodzą okoliczności ochronne (np. ciąża, okres przedemerytalny). Jeśli zwolnienie było bezprawne — przygotujemy odwołanie do sądu pracy. Na odwołanie masz 21 dni od doręczenia pisma wypowiadającego umowę (art. 264 § 1 KP).
+Analiza obejmuje okoliczności rozwiązania stosunku pracy: zachowanie wymaganej formy, wskazanie przyczyny (i jej prawdziwość), zachowanie okresu wypowiedzenia oraz występowanie okoliczności ochronnych (np. ciąża, okres przedemerytalny). Jeżeli rozwiązanie stosunku pracy było bezprawne, przygotowywane jest odwołanie do sądu pracy. Odwołanie wnosi się w terminie 21 dni od doręczenia pisma wypowiadającego umowę (art. 264 § 1 KP).
 
-### Pracodawca nie płaci mi pensji — co mogę zrobić?
+### Co może uczynić pracownik, któremu pracodawca nie wypłaca wynagrodzenia?
 
-Złóż zlecenie. Przeanalizujemy sytuację i przygotujemy wezwanie do zapłaty zaległego wynagrodzenia. Wskażemy też czy warto zgłosić sprawę do Państwowej Inspekcji Pracy i jak złożyć pozew o zapłatę do sądu pracy. W sprawach pracowniczych do kwoty 50 000 zł nie płacisz opłaty sądowej.
+Analiza obejmuje ocenę sytuacji i przygotowanie wezwania do zapłaty zaległego wynagrodzenia, a także wskazanie, czy zasadne jest zawiadomienie Państwowej Inspekcji Pracy oraz jak wnieść pozew o zapłatę do sądu pracy. W sprawach pracowniczych do kwoty 50 000 zł pracownik nie ponosi opłaty sądowej.
 
-### Mam problem z wynajmowanym mieszkaniem — możecie pomóc?
+### Czy możliwa jest pomoc w sprawie dotyczącej najmu mieszkania?
 
-Tak. Sprawy najmu to częsty temat. Analizujemy problemy z kaucją (gdy wynajmujący nie chce jej zwrócić), z wypowiedzeniem umowy (gdy jest bezprawne lub z naruszeniem terminu), z podwyżką czynszu, z naprawami i odpowiedzialnością za szkody, z eksmisją i z lokatorami którzy nie płacą.
+Tak. Analizowane są w szczególności: zwrot kaucji (gdy wynajmujący odmawia jej zwrotu), wypowiedzenie umowy (gdy jest bezprawne lub dokonane z naruszeniem terminu), podwyżka czynszu, naprawy i odpowiedzialność za szkody, eksmisja oraz sytuacja lokatorów zalegających z płatnościami.
 
-### Mam mandat lub wezwanie na policję — możecie pomóc?
+### Czy możliwa jest pomoc w sprawie mandatu lub wezwania na policję?
 
-Tak, w zakresie spraw o wykroczenia. Przeanalizujemy czy mandat jest zasadny i jakie masz opcje — odmowa przyjęcia mandatu, wniosek o uchylenie, odwołanie do sądu. Przy wezwaniu na przesłuchanie — wyjaśnimy Twoje prawa i na co uważać.
+Tak, w zakresie spraw o wykroczenia. Analiza obejmuje ocenę zasadności mandatu i dostępnych środków: odmowy przyjęcia mandatu, wniosku o uchylenie i odwołania do sądu. W razie wezwania na przesłuchanie wyjaśniane są uprawnienia osoby wezwanej i okoliczności, na które należy zwrócić uwagę.
 
-### Sprawa spadkowa — przyjąć czy odrzucić spadek?
+### Czy spadek należy przyjąć, czy odrzucić?
 
-Przeanalizujemy co wchodzi w skład spadku i jakie są konsekwencje przyjęcia (wprost lub z dobrodziejstwem inwentarza — czyli z ograniczeniem odpowiedzialności za długi) oraz odrzucenia. Oświadczenie o przyjęciu lub odrzuceniu spadku możesz złożyć w ciągu 6 miesięcy od dnia, w którym dowiedziałeś się o tytule swego powołania; brak oświadczenia w tym terminie oznacza przyjęcie spadku z dobrodziejstwem inwentarza (art. 1015 KC).
+Analiza obejmuje ustalenie składu spadku oraz skutków jego przyjęcia (wprost lub z dobrodziejstwem inwentarza, czyli z ograniczeniem odpowiedzialności za długi spadkowe) i odrzucenia. Oświadczenie o przyjęciu lub odrzuceniu spadku można złożyć w ciągu 6 miesięcy od dnia, w którym spadkobierca dowiedział się o tytule swego powołania; brak oświadczenia w tym terminie oznacza przyjęcie spadku z dobrodziejstwem inwentarza (art. 1015 KC).
 
-### Kupuję nieruchomość — możecie sprawdzić umowę?
+### Czy możliwa jest weryfikacja umowy nabycia nieruchomości?
 
-Tak. Przeanalizujemy umowę przedwstępną lub deweloperską. Zwrócimy uwagę na: zapisy dotyczące terminów, kar umownych, warunków odstąpienia, zabezpieczenia wpłat, stanu prawnego nieruchomości i ryzyk które mogą nie być oczywiste na pierwszy rzut oka.
+Tak. Analizie podlega umowa przedwstępna lub deweloperska, ze szczególnym uwzględnieniem postanowień dotyczących terminów, kar umownych, warunków odstąpienia, zabezpieczenia wpłat, stanu prawnego nieruchomości oraz ryzyk, które nie są oczywiste przy pierwszej lekturze umowy.
 
-### Ktoś naruszył moje prawa konsumenta — co mogę zrobić?
+### Jakie środki przysługują konsumentowi w razie naruszenia jego praw?
 
-Przeanalizujemy sytuację i wskażemy opcje: reklamacja, odstąpienie od umowy (przy zakupach online masz na to 14 dni bez podania przyczyny), złożenie skargi do UOKiK lub Rzecznika Konsumentów, albo pozew do sądu. Prawo konsumenckie daje Ci dużo narzędzi — trzeba tylko wiedzieć z którego skorzystać.
+Analiza wskazuje dostępne środki: reklamację, odstąpienie od umowy (przy zakupach online — w terminie 14 dni bez podania przyczyny), skargę do UOKiK lub do rzecznika konsumentów albo pozew do sądu. Prawo konsumenckie przewiduje liczne środki ochrony, a zadaniem analizy jest wskazanie tego, który jest właściwy w danej sprawie.
 
-### Chcę pozwać kogoś o odszkodowanie — możecie ocenić szanse?
+### Czy możliwa jest ocena szans powództwa o odszkodowanie?
 
-Tak. Przeanalizujemy Twoją sytuację pod kątem: czy masz podstawę prawną do żądania odszkodowania, jakie dowody będziesz potrzebować, jakich kwot możesz się domagać i jakie jest ryzyko przegranej. Nie obiecujemy wygranej — ale powiemy Ci wprost jak to wygląda.
+Tak. Analiza obejmuje ocenę podstawy prawnej roszczenia, wymaganych dowodów, kwot, których można dochodzić, oraz ryzyka przegrania sprawy. Wynik sprawy nie jest gwarantowany; analiza przedstawia sytuację w sposób jednoznaczny i bez zapewnień co do rozstrzygnięcia.
 
-### Czy analizujecie sprawy karne?
+### Czy analizowane są sprawy karne?
 
-Tak, ale w ograniczonym zakresie. Przeanalizujemy akt oskarżenia, wyrok, postanowienie o umorzeniu, nakaz karny (to uproszczone orzeczenie sądu karnego — masz 7 dni od doręczenia na sprzeciw (art. 506 § 1 KPK)). Przygotujemy sprzeciw od nakazu karnego lub apelację. W poważnych sprawach karnych — gdzie grozi kara pozbawienia wolności — zawsze zalecamy dodatkowo skonsultowanie się z adwokatem specjalizującym się w prawie karnym.
+Tak, ale w ograniczonym zakresie. Analizie podlegają akt oskarżenia, wyrok, postanowienie o umorzeniu oraz nakaz karny (uproszczone orzeczenie sądu karnego, od którego sprzeciw wnosi się w terminie 7 dni od doręczenia, art. 506 § 1 KPK). Przygotowywany jest sprzeciw od nakazu karnego lub apelacja.
+### Czy możliwa jest pomoc w sprawie administracyjnej (decyzja urzędu, odwołanie)?
 
-### Mam sprawę administracyjną — decyzja urzędu, odwołanie?
-
-Tak. Przeanalizujemy decyzję administracyjną i przygotujemy odwołanie do organu wyższej instancji. Dotyczy to decyzji podatkowych, budowlanych, z ZUS, z urzędu gminy i innych. Od większości decyzji odwołujesz się w terminie 14 dni od doręczenia decyzji (art. 129 § 2 KPA), chyba że przepis szczególny stanowi inaczej.
+Tak. Analizie podlega decyzja administracyjna, a następnie przygotowywane jest odwołanie do organu wyższej instancji. Dotyczy to decyzji podatkowych, budowlanych, wydawanych przez ZUS, urząd gminy i inne organy. Od większości decyzji odwołanie wnosi się w terminie 14 dni od doręczenia decyzji (art. 129 § 2 KPA), chyba że przepis szczególny stanowi inaczej.
 `,
 
   "faq-usluga": `# FAQ — O usłudze
 
-### Co to jest e-Kancelaria?
+### Czym jest e-Kancelaria?
 
-e-Kancelaria to usługa jednorazowej analizy prawnej online. Opisujesz swój problem, płacisz jednorazowo i otrzymujesz na email konkretną analizę — jakie masz opcje, na co uważać, co zrobić i do kiedy. W pakietach obejmujących pismo — także projekt pisma procesowego, jeśli Twoja sprawa tego wymaga.
+e-Kancelaria jest usługą jednorazowej analizy prawnej online. Użytkownik opisuje problem, dokonuje jednorazowej płatności i otrzymuje pocztą elektroniczną analizę wskazującą dostępne warianty postępowania, związane z nimi ryzyka, zalecane czynności i terminy. W pakietach obejmujących pismo przekazywany jest także projekt pisma procesowego, jeżeli wymaga tego sprawa.
 
-### Czym e-Kancelaria różni się od wizyty u prawnika?
+### Czym e-Kancelaria różni się od wizyty w kancelarii?
 
-Tradycyjna porada prawna w kancelarii zwykle kosztuje kilkaset złotych za samą rozmowę. e-Kancelaria daje Ci pełną analizę sytuacji od 149 zł netto, a pakiety z projektem pisma procesowego są dostępne od 399 zł netto. Wynik dostajesz na email do 15 minut od zaksięgowania płatności, nie za dwa tygodnie.
+Porada prawna w kancelarii kosztuje zwykle kilkaset złotych za samą rozmowę. e-Kancelaria oferuje pełną analizę sytuacji od 149 zł netto, a pakiety z projektem pisma procesowego są dostępne od 399 zł netto. Wynik przekazywany jest do 15 minut od zaksięgowania płatności.
 
-### Czym e-Kancelaria różni się od darmowych porad w internecie?
+### Czym e-Kancelaria różni się od ogólnodostępnych porad w internecie?
 
-Darmowe porady w internecie są ogólne — dotyczą „typowej sytuacji”, nie Twojej. e-Kancelaria analizuje konkretnie Twój przypadek, Twoje dokumenty, Twoje daty i Twoje okoliczności. Analiza wskazuje przepisy, a w pakietach z orzecznictwem także wyroki z sygnaturami, które możesz sprawdzić samodzielnie.
+Porady ogólnodostępne dotyczą typowej sytuacji, a nie okoliczności konkretnego Użytkownika. e-Kancelaria analizuje indywidualny stan faktyczny: przekazane dokumenty, daty i okoliczności. Analiza wskazuje przepisy, a w pakietach z orzecznictwem także orzeczenia z sygnaturami, które można zweryfikować samodzielnie.
 
-### Czy e-Kancelaria to kancelaria prawna?
+### Czym jest e-Kancelaria?
 
-Nie. e-Kancelaria świadczy usługę analizy prawnej z wykorzystaniem AI. Nie jest kancelarią adwokacką ani radcowską. Nie reprezentujemy klientów w sądzie i nie świadczymy usług prawnych w rozumieniu ustawy o adwokaturze lub ustawy o radcach prawnych.
+e-Kancelaria to Kancelaria pomocy prawnej online. Świadczy drogą elektroniczną usługę analizy prawnej sprawy i przygotowania projektu pisma, w zakresie opisanym w ofercie. Zastępstwo procesowe nie jest częścią oferty.
 
-### Czy e-Kancelaria to chatbot?
+### Czy e-Kancelaria jest chatbotem?
 
-Nie. Chatbot odpowiada na pytania — zazwyczaj z bazy gotowych odpowiedzi. e-Kancelaria analizuje Twoją sprawę indywidualnie: czyta dokumenty, identyfikuje problemy prawne, szuka argumentów i tworzy gotowe pismo. To analiza, nie rozmowa z botem.
+Nie. Chatbot udziela odpowiedzi na pytania, zazwyczaj na podstawie zbioru gotowych odpowiedzi. e-Kancelaria analizuje sprawę indywidualnie: przetwarza przekazane dokumenty, identyfikuje zagadnienia prawne, wskazuje argumenty i przygotowuje projekt pisma. Wynikiem jest analiza, a nie rozmowa.
 
-### Czy muszę zakładać konto?
+### Czy konieczne jest założenie konta?
 
-Nie musisz. Podajesz imię i email — na ten adres wyślemy odsyłacz do wyniku analizy. Przy zawarciu umowy zakładamy dla tego adresu konto bez hasła: logujesz się jednorazowym odsyłaczem wysyłanym na e-mail i możesz w panelu pobrać kopię swoich danych albo usunąć konto. Z konta nie musisz korzystać.
+Nie. Do złożenia zlecenia wystarczą imię i adres e-mail, na który zostanie wysłany odsyłacz do wyniku analizy. Przy zawarciu umowy Operator zakłada dla tego adresu konto bez hasła: logowanie następuje jednorazowym odsyłaczem przesłanym pocztą elektroniczną, a w panelu można pobrać kopię danych albo usunąć konto. Korzystanie z konta nie jest obowiązkowe.
 
-### Czy muszę się gdzieś rejestrować?
+### Czy przed zakupem wymagana jest rejestracja?
 
-Nie. Przed zakupem nie ma rejestracji ani ustawiania hasła. Opisujesz sprawę, podajesz email, płacisz — i to wszystko. Odsyłacz do wyniku trafia na Twój email.
+Nie. Przed zakupem nie ma rejestracji ani ustawiania hasła: wystarczy opisać sprawę, podać adres e-mail i dokonać płatności. Odsyłacz do wyniku trafia na podany adres.
 
-### Jak wygląda cały proces krok po kroku?
+### Jak przebiega zlecenie?
 
-Trzy kroki. Krok 1: opisujesz swoją sprawę własnymi słowami i opcjonalnie dodajesz dokumenty (pismo z sądu, umowę, wezwanie). Krok 2: podajesz email, widzisz cenę i płacisz jednorazowo. Krok 3: na Twój email trafia odsyłacz do analizy prawnej, strategii działania i — w pakietach z pismem — projektu pisma — do 15 minut od zaksięgowania płatności.
+Zlecenie obejmuje trzy kroki. W kroku pierwszym Użytkownik opisuje sprawę własnymi słowami i opcjonalnie dołącza dokumenty (pismo z sądu, umowę, wezwanie). W kroku drugim podaje adres e-mail, zapoznaje się z ceną i dokonuje jednorazowej płatności. W kroku trzecim na podany adres trafia odsyłacz do analizy prawnej, strategii działania i — w pakietach z pismem — projektu pisma; następuje to do 15 minut od zaksięgowania płatności.
 
-### Czy muszę znać terminy prawne żeby opisać sprawę?
+### Czy do opisania sprawy potrzebna jest znajomość terminologii prawniczej?
 
-Nie. Pisz własnymi słowami. „Dostałem pismo z sądu o zapłatę” jest wystarczające. Im więcej szczegółów podasz — daty, kwoty, nazwy stron — tym dokładniejsza będzie analiza. Ale nie musisz wiedzieć jak to się nazywa prawnie.
+Nie. Sprawę można opisać własnymi słowami; wystarczy np. informacja, że Użytkownik otrzymał pismo z sądu z żądaniem zapłaty. Im pełniejszy opis okoliczności — daty, kwoty, oznaczenie stron — tym dokładniejsza analiza. Kwalifikację prawną sprawy ustala analiza, a nie Użytkownik.
 
-### Czy mogę wgrać dokumenty?
+### Czy można dołączyć dokumenty?
 
-Tak. Możesz dodać pismo z sądu, umowę, wezwanie, korespondencję lub cokolwiek innego co dotyczy Twojej sprawy. Akceptowane formaty: PDF, DOC, DOCX, JPG, PNG. Maksymalny rozmiar pojedynczego pliku: 20 MB, do 10 plików; limit stron zależy od wybranego pakietu. Wgrywanie dokumentów jest opcjonalne — analiza jest możliwa też na podstawie samego opisu.
+Tak. Można dołączyć pismo z sądu, umowę, wezwanie, korespondencję i inne dokumenty dotyczące sprawy. Akceptowane formaty: PDF, DOC, DOCX, JPG, PNG. Maksymalny rozmiar pojedynczego pliku wynosi 20 MB, a liczba plików — 10; limit stron zależy od wybranego pakietu. Dołączenie dokumentów jest opcjonalne, a analiza jest możliwa także na podstawie samego opisu.
 
-### Czy mogę skorzystać z e-Kancelarii z telefonu?
+### Czy z e-Kancelarii można korzystać na telefonie?
 
-Tak. Strona i formularz działają na każdym urządzeniu — komputer, telefon, tablet. Możesz też zrobić zdjęcie dokumentu telefonem i wgrać je bezpośrednio.
+Tak. Strona i formularz działają na komputerze, telefonie i tablecie. Dokument można sfotografować telefonem i dołączyć do zlecenia bezpośrednio.
 
-### Co się stanie jeśli moja sprawa jest zbyt skomplikowana?
+### Co w razie, gdy sprawa jest zbyt złożona na usługę jednorazową?
 
-Jeśli podczas analizy okaże się, że sprawa wymaga głębszej analizy niż jednorazowa usługa pozwala — poinformujemy Cię o tym. Podpowiemy na co zwrócić uwagę szukając prawnika i jakie pytania mu zadać. Nie zostawiamy bez odpowiedzi.
+Jeżeli w toku analizy okaże się, że sprawa wymaga pogłębienia wykraczającego poza zakres usługi jednorazowej, Operator poinformuje o tym Użytkownika oraz wskaże kryteria wyboru prawnika i zagadnienia, które warto z nim omówić.
 
-### Czy mogę skorzystać wielokrotnie?
+### Czy z usługi można korzystać wielokrotnie?
 
-Tak. Każde zlecenie jest osobne. Jeśli masz inną sprawę albo potrzebujesz analizy nowego dokumentu — składasz nowe zlecenie. Każde z osobną płatnością.
+Tak. Każde zlecenie jest odrębne i podlega osobnej płatności. Nowa sprawa albo analiza nowego dokumentu wymaga złożenia kolejnego zlecenia.
 
-### Czy e-Kancelaria działa 24/7?
+### Czy e-Kancelaria działa całodobowo?
 
-Tak. Zlecenie możesz złożyć o każdej porze. Analizy realizowane są w trybie ciągłym — wynik otrzymasz do 15 minut od zaksięgowania płatności, niezależnie od pory dnia.
+Tak. Zlecenie można złożyć o każdej porze. Analizy realizowane są w trybie ciągłym, a wynik przekazywany jest do 15 minut od zaksięgowania płatności, niezależnie od pory dnia.
 `,
 
   "jak-to-dziala": `# JAK TO DZIAŁA
@@ -814,11 +813,7 @@ Po zaksięgowaniu płatności i przetworzeniu zgłoszenia udostępniany jest wyn
 
 ## 5. Korzystasz z wyniku we własnej sprawie
 
-Wynik ma charakter informacyjny i analityczny. Możesz wykorzystać go na własne potrzeby, w szczególności do uporządkowania sprawy, oceny możliwych działań, przygotowania argumentacji albo konsultacji z profesjonalnym pełnomocnikiem.
-
-## 6. Ważne zastrzeżenie
-
-Platforma nie świadczy zastępstwa procesowego ani reprezentacji przed sądami i organami. Otrzymany materiał nie zastępuje indywidualnej konsultacji z adwokatem lub radcą prawnym w sprawach wymagających profesjonalnej pomocy prawnej.
+Wynik ma charakter informacyjny i analityczny. Możesz wykorzystać go na własne potrzeby, w szczególności do uporządkowania sprawy, oceny możliwych działań, przygotowania argumentacji.
 `,
 
   "jak-zglosic": `# JAK ZGŁOSIĆ
@@ -874,39 +869,34 @@ Usługa może nie być wystarczająca, gdy sprawa wymaga:
 2. osobistego zastępstwa przed sądem lub organem,
 3. bezpośredniej reprezentacji,
 4. wieloetapowej strategii wymagającej stałej obsługi prawnej,
-5. natychmiastowej reakcji związanej z biegnącym terminem.
-
-## Rekomendacja
-
-W sprawach pilnych, wysokiego ryzyka albo wymagających profesjonalnej reprezentacji rekomendowana jest bezpośrednia konsultacja z adwokatem lub radcą prawnym.
-`,
+5. natychmiastowej reakcji związanej z biegnącym terminem.`,
 
   "kariera": `# KARIERA W e-kancelaria.app
 
-Budujemy platformę, która zmienia sposób, w jaki Polacy radzą sobie z problemami prawnymi. Łączymy technologię, prawo i design, żeby dać każdemu dostęp do rzetelnej analizy prawnej — bez barier, bez kolejek, bez stresu.
+Danaco rozwija platformę ułatwiającą osobom fizycznym analizę problemów prawnych. Łączy technologię, prawo i projektowanie interfejsów, aby udostępnić rzetelną analizę prawną bez barier organizacyjnych i bez oczekiwania w kolejce.
 
-Jeśli chcesz współtworzyć coś, co ma realny wpływ na życie ludzi — jesteś we właściwym miejscu.
+Osoby zainteresowane współtworzeniem produktu o realnym znaczeniu dla jego użytkowników zachęcamy do kontaktu.
 
-## Dlaczego my
+## Dlaczego warto z nami współpracować
 
-- **Misja z sensem** — pomagamy ludziom zrozumieć ich sytuację prawną i podjąć świadome decyzje.
-- **Technologia od podstaw** — budujemy własny silnik analityczny Danaco Core LexAI — własną bazę orzecznictwa i własną metodykę analizy, opartą na wiodącym modelu językowym.
-- **Mały zespół, duży wpływ** — każda osoba w zespole ma realny wpływ na produkt i kierunek rozwoju.
+- **Misja** — ułatwiamy zrozumienie sytuacji prawnej i podejmowanie świadomych decyzji.
+- **Technologia od podstaw** — budujemy własny silnik analityczny Danaco Core LexAI — własną bazę orzecznictwa i własną metodykę analizy.
+- **Mały zespół** — każda osoba ma realny wpływ na produkt i kierunek jego rozwoju.
 - **Praca zdalna** — pracujemy w modelu remote-first z siedzibą w Cieszynie.
 - **Autonomia i zaufanie** — stawiamy na samodzielność, jasną komunikację i odpowiedzialność za wyniki.
 
 ## Obszary, w których szukamy ludzi
 
-### Technologia i AI
+### Technologia
 - Full-stack development (Next.js, TypeScript, Python)
-- Machine learning i NLP — budowa i trenowanie modeli językowych
+- Analiza danych i przetwarzanie języka naturalnego
 - Infrastruktura i DevOps (Cloudflare, serwery w UE, bezpieczeństwo)
 - Architektura systemów i API
 
 ### Prawo i analiza
 - Analiza prawna i weryfikacja merytoryczna wyników
 - Tworzenie baz wiedzy prawniczej i szablonów dokumentów
-- Compliance, RODO i regulacje dotyczące AI
+- Compliance, RODO i regulacje dotyczące nowych technologii
 
 ### Produkt i design
 - Product management i strategia produktowa
@@ -929,15 +919,15 @@ Współpracujemy w różnych modelach — w zależności od roli i Twoich prefer
 ## Jak aplikować
 
 Napisz do nas na **kariera@danaco-core.pl**. W wiadomości:
-1. Powiedz, czym chcesz się zajmować i dlaczego akurat u nas.
-2. Dołącz portfolio, GitHub, LinkedIn lub cokolwiek, co pokaże Twoje umiejętności.
-3. Nie potrzebujemy formalnego CV — zależy nam na tym, co potrafisz i jak myślisz.
+1. Wskaż obszar, w którym chcesz pracować, oraz powody wyboru Danaco.
+2. Dołącz portfolio, profil GitHub lub LinkedIn albo inne materiały dokumentujące Twoje umiejętności.
+3. Formalne CV nie jest wymagane; istotne są umiejętności i sposób rozwiązywania problemów.
 
 Odpowiadamy na każde zgłoszenie w ciągu 5 dni roboczych.
 
 ## Aktualne rekrutacje
 
-Obecnie nie prowadzimy otwartych naborów, ale stale szukamy utalentowanych osób. Jeśli czujesz, że możesz wnieść wartość — napisz. Dobre zgłoszenia rozpatrujemy niezależnie od tego, czy mamy otwartą pozycję.
+Obecnie nie prowadzimy otwartych naborów, lecz stale zainteresowani jesteśmy współpracą z osobami o wysokich kwalifikacjach. Zgłoszenia są rozpatrywane niezależnie od tego, czy dostępne jest otwarte stanowisko.
 `,
 
   "kontakt": `# KONTAKT
@@ -972,7 +962,7 @@ Obowiązuje od: 12.04.2026 r.
 
 ## § 1. Postanowienia ogólne
 
-1. Niniejsza Licencja określa zasady korzystania przez Użytkownika z treści cyfrowej udostępnianej przez Operatora za pośrednictwem Platformy e-kancelaria.app.
+1. Niniejsza Licencja określa zasady korzystania przez Użytkownika z treści cyfrowej udostępnianej przez Operatora za pośrednictwem Platformy e-kancelaria.app — Kancelaria pomocy prawnej online.
 2. Licencja ma zastosowanie do wszelkich wyników analiz, opracowań, projektów, dokumentów, plików PDF i innych rezultatów dostarczanych Użytkownikowi w ramach wykonania umowy.
 3. Właścicielem praw do treści objętych Licencją jest **Danaco Holding Group sp. z o.o.**, dalej jako „Operator”, chyba że wyraźnie wskazano inaczej.
 
@@ -1007,7 +997,7 @@ Obowiązuje od: 12.04.2026 r.
    - e) wykorzystywania treści do świadczenia usług na rzecz osób trzecich;  
    - f) wykorzystywania treści w działalności konkurencyjnej wobec Operatora;  
    - g) usuwania oznaczeń autora, źródła, zastrzeżeń prawnych lub informacji identyfikujących Operatora;  
-   - h) wykorzystania treści do trenowania modeli, systemów AI, baz wiedzy albo innych systemów automatycznych.
+   - h) wykorzystania treści do budowy zbiorów danych, baz wiedzy albo innych systemów automatycznych.
 2. Użytkownik nie jest uprawniony do interpretowania Licencji rozszerzająco.
 
 ## § 5. Prawa autorskie
@@ -1045,7 +1035,7 @@ Obowiązuje od: 12.04.2026 r.
 
 ## § 1. Postanowienia ogólne
 
-1. Niniejsza Polityka Newslettera określa zasady świadczenia usługi Newslettera przez **Danaco Holding Group sp. z o.o.** za pośrednictwem platformy **e-kancelaria.app**.
+1. Niniejsza Polityka Newslettera określa zasady świadczenia usługi Newslettera przez **Danaco Holding Group sp. z o.o.** za pośrednictwem platformy **e-kancelaria.app — Kancelaria pomocy prawnej online**.
 2. Newsletter stanowi usługę świadczoną drogą elektroniczną i polega na okresowym przesyłaniu na podany adres e-mail informacji dotyczących działalności Operatora, oferty, treści edukacyjnych, materiałów informacyjnych, aktualności, promocji, komunikatów organizacyjnych albo innych treści związanych z funkcjonowaniem Platformy.
 3. Korzystanie z Newslettera jest dobrowolne i nieodpłatne, chyba że wyraźnie wskazano inaczej.
 4. Polityka Newslettera stanowi uzupełnienie Regulaminu, Polityki prywatności oraz innych dokumentów obowiązujących na Platformie.
@@ -1073,7 +1063,7 @@ Obowiązuje od: 12.04.2026 r.
    - a) podanie adresu e-mail w formularzu zapisu;  
    - b) wyrażenie zgody na otrzymywanie informacji handlowych drogą elektroniczną, jeżeli jest wymagana;  
    - c) ewentualne potwierdzenie zapisu za pośrednictwem wiadomości aktywacyjnej, jeżeli Operator stosuje mechanizm double opt-in.
-2. Użytkownik może zostać poproszony o potwierdzenie zapisu poprzez kliknięcie w link aktywacyjny przesłany na wskazany adres e-mail.
+2. Użytkownik może zostać poproszony o potwierdzenie zapisu poprzez kliknięcie odsyłacza aktywacyjnego przesłanego na wskazany adres e-mail.
 3. Do korzystania z Newslettera nie jest konieczne zakładanie konta użytkownika, chyba że Operator w przyszłości wprowadzi taką funkcjonalność.
 4. Podanie adresu e-mail jest dobrowolne, ale niezbędne do świadczenia usługi Newslettera.
 
@@ -1095,7 +1085,7 @@ Obowiązuje od: 12.04.2026 r.
 
 1. Użytkownik może w każdej chwili zrezygnować z Newslettera bez podawania przyczyny.
 2. Rezygnacja może nastąpić w szczególności poprzez:
-   - a) kliknięcie w link rezygnacji zamieszczony w wiadomości Newslettera;  
+   - a) kliknięcie odsyłacza rezygnacji zamieszczonego w wiadomości Newslettera;  
    - b) przesłanie informacji o rezygnacji na adres: **support@e-kancelaria.app**.
 3. Rezygnacja z Newslettera nie wpływa na zgodność z prawem przesyłania wiadomości dokonanych przed wycofaniem zgody albo skutecznym wypisaniem się z usługi.
 4. Po rezygnacji adres e-mail może być przechowywany przez okres niezbędny do wykazania faktu udzielenia i wycofania zgody, obsługi roszczeń albo realizacji obowiązków prawnych Administratora.
@@ -1108,7 +1098,7 @@ Obowiązuje od: 12.04.2026 r.
    - b) brak możliwości odbioru wiadomości z przyczyn leżących po stronie użytkownika albo dostawcy usług pocztowych;  
    - c) czasowe przerwy techniczne, konserwacyjne lub bezpieczeństwa;  
    - d) skutki wykorzystania treści Newslettera w sposób niezgodny z ich celem.
-3. Newsletter ma charakter informacyjny, edukacyjny lub marketingowy i nie stanowi indywidualnej porady prawnej, prawno-podatkowej ani biznesowej, chyba że wyraźnie wskazano inaczej.
+3. Newsletter ma charakter informacyjny, edukacyjny lub marketingowy.
 
 ## § 8. Prawa autorskie do Newslettera
 
@@ -1136,21 +1126,21 @@ Obowiązuje od: 08.10.2026 r.
 
 ## e-kancelaria.app
 
-e-kancelaria.app to platforma pomocy prawnej online zasilana silnikiem analitycznym **Danaco Core CRS**. Opieramy się na metodyce pracy prawniczej (fakty, prawo, strategia, pismo) i technologii AI — efektem jest analiza prawna dostępna online, o każdej porze dnia i nocy.
+e-kancelaria.app — Kancelaria pomocy prawnej online — to platforma zasilana silnikiem analitycznym **Danaco Core CRS**. Opiera się ona na metodyce pracy prawniczej (fakty, prawo, strategia, pismo) i nowoczesnej technologii, a jej efektem jest analiza prawna dostępna online całodobowo.
 
-Platforma ma charakter technologiczny i organizacyjny. Nie jest kancelarią adwokacką ani radcowską i nie świadczy zastępstwa procesowego ani reprezentacji przed sądami i organami administracji.
+Platforma ma charakter technologiczny i organizacyjny; jej zakres obejmuje analizę prawną sprawy i projekt pisma, bez zastępstwa procesowego.
 
 ---
 
 ## Jak powstaje analiza
 
-Analizę wykonuje system analityczny Danaco Core CRS, wspierany modelem językowym Claude (Anthropic) i bazą prawa Danaco LEX. Praca przebiega etapami:
+Analizę wykonuje system analityczny Danaco Core CRS, wspierany bazą prawa Danaco LEX. Praca przebiega etapami:
 
 **FAKTY → PRAWO → STRATEGIA → PISMO**
 
 System ustala stan faktyczny na podstawie zgłoszenia, dobiera przepisy i orzecznictwo z bazy Danaco LEX, opracowuje strategię działania, a w pakietach obejmujących pismo — redaguje projekt pisma procesowego dla konkretnej sytuacji użytkownika. Wynik przechodzi automatyczną kontrolę jakości, w tym sprawdzenie, czy powołane przepisy i orzeczenia znajdują się w bazie.
 
-Analiza jest wykonywana automatycznie i nie jest weryfikowana przez prawnika, chyba że zamówiono Konsultację ekspercką. Nie zastępuje porady adwokata ani radcy prawnego.
+Analiza nie jest weryfikowana przez prawnika, chyba że zamówiono Konsultację ekspercką.
 
 ---
 
@@ -1158,7 +1148,7 @@ Analiza jest wykonywana automatycznie i nie jest weryfikowana przez prawnika, ch
 
 Wynikiem analizy jest kompletny dokument zawierający:
 
-- **Ocenę sytuacji prawnej** — jasne stanowisko co do szans i ryzyk
+- **Ocenę sytuacji prawnej** — stanowisko co do szans i ryzyk
 - **Podstawy prawne** — przepisy z przypisami do aktualnych aktów prawnych
 - **Orzecznictwo** — wyroki sądów z sygnaturami (w zakresie wynikającym z wybranego pakietu)
 - **Strategię działania** — plan krok po kroku, z kolejnością czynności i terminami
@@ -1170,7 +1160,7 @@ Wynik jest dostępny w formacie PDF do pobrania oraz wysyłany na podany adres e
 
 ## Bezpieczeństwo i poufność
 
-Połączenie z Platformą jest szyfrowane (TLS 1.3). Zgłoszenia i pliki przechowywane w usługach Cloudflare są szyfrowane w spoczynku przez dostawcę (AES-256). Aplikacja i serwer analizy działają w centrum danych OVH we Francji (UE). Do przygotowania analizy treść zgłoszenia jest przekazywana do modelu językowego Claude (Anthropic PBC, USA); szczegóły opisuje Polityka prywatności. Nie wykorzystujemy dokumentów użytkowników do trenowania własnych modeli ani baz wiedzy i nie sprzedajemy danych.
+Połączenie z Platformą jest szyfrowane (TLS 1.3). Zgłoszenia i pliki przechowywane w usługach Cloudflare są szyfrowane w spoczynku przez dostawcę (AES-256). Aplikacja i serwer analizy działają w centrum danych OVH we Francji (UE). Do przygotowania analizy treść zgłoszenia jest przekazywana dostawcy usług przetwarzania danych i infrastruktury informatycznej (Anthropic PBC, USA); szczegóły opisuje Polityka prywatności. Nie wykorzystujemy dokumentów użytkowników do budowy własnych baz wiedzy i nie sprzedajemy danych.
 
 Operatorem platformy jest **Danaco Holding Group sp. z o.o.** (KRS 0000882447). Silnik analityczny: Danaco Core CRS (Case Reasoning System).
 `,
@@ -1180,7 +1170,7 @@ Obowiązuje od: 12.04.2026 r.
 
 ## § 1. Postanowienia ogólne
 
-1. Niniejszy dokument określa podstawowe zasady ochrony danych osobowych stosowane przez **Danaco Holding Group sp. z o.o.** w związku z funkcjonowaniem platformy **e-kancelaria.app**, dalej jako „Platforma”.
+1. Niniejszy dokument określa podstawowe zasady ochrony danych osobowych stosowane przez **Danaco Holding Group sp. z o.o.** w związku z funkcjonowaniem platformy **e-kancelaria.app — Kancelaria pomocy prawnej online**, dalej jako „Platforma”.
 2. Dokument ma charakter organizacyjny i informacyjny oraz stanowi uzupełnienie Polityki prywatności, Regulaminu, OWU oraz innych dokumentów obowiązujących na Platformie.
 3. Celem dokumentu jest wskazanie zasad legalności, poufności, integralności, rozliczalności i minimalizacji przetwarzania danych osobowych oraz podstawowych środków bezpieczeństwa organizacyjnego i technicznego.
 4. W sprawach nieuregulowanych niniejszym dokumentem zastosowanie mają odpowiednie przepisy prawa, w szczególności RODO oraz krajowe przepisy dotyczące ochrony danych osobowych.
@@ -1355,7 +1345,7 @@ Obowiązuje od: 23.10.2026 r.
    - b) „Użytkowniku” — rozumie się przez to osobę fizyczną, osobę prawną albo jednostkę organizacyjną korzystającą z Usługi;
    - c) „Konsumencie” — rozumie się przez to Użytkownika będącego konsumentem w rozumieniu przepisów Kodeksu cywilnego;
    - d) „Przedsiębiorcy na prawach konsumenta” — rozumie się przez to osobę fizyczną zawierającą umowę bezpośrednio związaną z jej działalnością gospodarczą, gdy z treści tej umowy wynika, że nie posiada ona dla tej osoby charakteru zawodowego, wynikającego w szczególności z przedmiotu wykonywanej działalności gospodarczej;
-   - e) „Platformie” — rozumie się przez to system teleinformatyczny, za pośrednictwem którego zawierana jest Umowa i realizowana jest Usługa;
+   - e) „Platformie” — rozumie się przez to system teleinformatyczny „e-kancelaria.app — Kancelaria pomocy prawnej online”, za pośrednictwem którego zawierana jest Umowa i realizowana jest Usługa;
    - f) „Usłudze” — rozumie się przez to jednorazowe opracowanie i dostarczenie treści cyfrowej zawierającej analizę prawną, informacyjną lub analityczną sporządzoną na podstawie materiałów przekazanych przez Użytkownika;
    - g) „Treści cyfrowej” — rozumie się przez to dane wytwarzane i dostarczane w postaci cyfrowej, w szczególności plik PDF;
    - h) „Materiałach” — rozumie się przez to wszelkie dokumenty, informacje, opisy, dane, załączniki oraz oświadczenia przekazane przez Użytkownika w związku z zamówieniem Usługi;
@@ -1433,10 +1423,7 @@ Obowiązuje od: 23.10.2026 r.
 
 1. Usługa stanowi Treść cyfrową dostarczaną na niematerialnym nośniku.
 2. Wynik analizy ma charakter wyłącznie informacyjny, pomocniczy i analityczny.
-3. Wynik analizy nie stanowi porady prawnej, opinii prawnej w rozumieniu właściwym dla czynności wykonywanych przez profesjonalnych pełnomocników ani świadczenia pomocy prawnej zastrzeżonej dla zawodów regulowanych.
-4. Operator nie działa jako kancelaria adwokacka, kancelaria radcy prawnego ani doradca podatkowy w ramach niniejszej Usługi, o ile wyraźnie nie wskazano inaczej.
-5. Użytkownik zobowiązany jest do samodzielnej oceny przydatności Wyniku analizy dla swojej sprawy oraz do konsultacji z profesjonalnym pełnomocnikiem przed podjęciem kluczowych decyzji procesowych, majątkowych lub organizacyjnych.
-6. Brak konsultacji z profesjonalnym pełnomocnikiem obciąża wyłącznie Użytkownika i nie może stanowić podstawy odpowiedzialności Operatora.
+3. Użytkownik zobowiązany jest do samodzielnej oceny przydatności Wyniku analizy dla swojej sprawy przed podjęciem kluczowych decyzji procesowych, majątkowych lub organizacyjnych.
 
 ## § 7. Wynik analizy i ograniczenia merytoryczne
 
@@ -1467,7 +1454,7 @@ Obowiązuje od: 23.10.2026 r.
    - b) publikowanie go w całości lub części;
    - c) odsprzedaż;
    - d) komercyjne udostępnianie osobom trzecim;
-   - e) wykorzystywanie go do trenowania modeli, budowania baz danych lub świadczenia usług konkurencyjnych.
+   - e) wykorzystywanie go do budowania baz danych lub świadczenia usług konkurencyjnych.
 6. Użytkownik nie nabywa praw do metodologii, struktury, układu, know-how ani rozwiązań organizacyjnych zastosowanych przez Operatora przy realizacji Usługi.
 
 ## § 9. Odpowiedzialność Operatora
@@ -1480,8 +1467,7 @@ Obowiązuje od: 23.10.2026 r.
    - b) nieujawnienia istotnych okoliczności przez Użytkownika;
    - c) niedochowania terminów przez Użytkownika;
    - d) wykorzystania Wyniku analizy po zmianie stanu prawnego lub faktycznego;
-   - e) braku konsultacji z profesjonalnym pełnomocnikiem;
-   - f) działań lub zaniechań osób trzecich.
+   - e) działań lub zaniechań osób trzecich.
 5. Jakiekolwiek sugestie, scenariusze, warianty lub rekomendacje zawarte w Wyniku analizy nie stanowią zobowiązania rezultatu po stronie Operatora.
 6. Ograniczenia odpowiedzialności określone w ust. 2 i 3 nie dotyczą szkód wyrządzonych umyślnie.
 7. Odpowiedzialność Operatora wobec Konsumenta oraz Przedsiębiorcy na prawach konsumenta ustalana jest według przepisów Kodeksu cywilnego i ustawy o prawach konsumenta, w tym przepisów o niezgodności treści cyfrowej lub usługi cyfrowej z umową (art. 43k i następne ustawy o prawach konsumenta), o ile mają zastosowanie.
@@ -1546,7 +1532,7 @@ Obowiązuje od: 08.10.2026 r.
 
 ## § 1. Postanowienia ogólne
 
-1. Niniejsza Polityka reklamacji i zasad rozpatrywania zgłoszeń określa zasady składania, przyjmowania oraz rozpatrywania reklamacji dotyczących usług świadczonych za pośrednictwem platformy **e-kancelaria.app**, dalej jako „Platforma”.
+1. Niniejsza Polityka reklamacji i zasad rozpatrywania zgłoszeń określa zasady składania, przyjmowania oraz rozpatrywania reklamacji dotyczących usług świadczonych za pośrednictwem platformy **e-kancelaria.app — Kancelaria pomocy prawnej online**, dalej jako „Platforma”.
 2. Właścicielem i operatorem Platformy jest **Danaco Holding Group sp. z o.o.** z siedzibą w Cieszynie, dalej jako „Operator”.
 3. Dokument ma charakter uzupełniający wobec Regulaminu, OWU oraz innych dokumentów kontraktowych obowiązujących na Platformie.
 4. Niniejsza polityka ma na celu uporządkowanie procesu reklamacyjnego, zwiększenie przejrzystości komunikacji z Użytkownikiem oraz określenie standardów organizacyjnych związanych z obsługą zgłoszeń.
@@ -1613,8 +1599,7 @@ Obowiązuje od: 08.10.2026 r.
 2. Z uwagi na informacyjny i analityczny charakter usługi niezgodności z umową nie stanowi samo to, że:
    - a) Użytkownik oczekiwał innego wyniku sprawy;  
    - b) sąd, organ albo inny podmiot przyjął odmienną ocenę;  
-   - c) po sporządzeniu treści cyfrowej zmianie uległ stan prawny, orzeczniczy albo faktyczny;  
-   - d) Użytkownik nie skonsultował otrzymanego wyniku z profesjonalnym pełnomocnikiem mimo takiej rekomendacji.
+   - c) po sporządzeniu treści cyfrowej zmianie uległ stan prawny, orzeczniczy albo faktyczny.
 3. Postanowienia ust. 1 i 2 nie wyłączają ani nie ograniczają uprawnień Konsumenta z tytułu niezgodności z umową ani innych uprawnień wynikających z przepisów bezwzględnie obowiązujących.
 4. Reklamacja może być natomiast zasadna w szczególności w razie:
    - a) niedostarczenia zamówionej treści cyfrowej;  
@@ -1774,7 +1759,7 @@ Obowiązuje od: 12.04.2026 r.
 
 ## § 1. Postanowienia ogólne
 
-1. Niniejszy dokument określa zasady przysługiwania praw autorskich oraz zasady korzystania z treści udostępnianych za pośrednictwem platformy e-kancelaria.app, dalej jako „Platforma”.
+1. Niniejszy dokument określa zasady przysługiwania praw autorskich oraz zasady korzystania z treści udostępnianych za pośrednictwem platformy e-kancelaria.app — Kancelaria pomocy prawnej online, dalej jako „Platforma”.
 2. Dokument ma zastosowanie do wszelkich treści, materiałów, opracowań, wyników analiz, projektów dokumentów, elementów graficznych, układu treści, oznaczeń, nazw, baz danych, materiałów informacyjnych oraz innych rezultatów działalności intelektualnej udostępnianych przez Operatora albo za jego pośrednictwem.
 3. Właścicielem i operatorem Platformy jest Danaco Holding Group sp. z o.o. z siedzibą w Cieszynie, dalej jako „Operator”.
 4. Niniejszy dokument stanowi uzupełnienie Regulaminu, OWU oraz innych dokumentów kontraktowych obowiązujących na Platformie.
@@ -1829,7 +1814,7 @@ Obowiązuje od: 12.04.2026 r.
    - c) publicznego rozpowszechniania Wyniku;
    - d) komercyjnego wykorzystywania Wyniku;
    - e) włączania Wyniku do produktów, usług, baz wiedzy lub narzędzi oferowanych osobom trzecim;
-   - f) wykorzystywania Wyniku do trenowania modeli, systemów automatycznych, narzędzi generatywnych lub baz danych bez wyraźnej zgody Operatora.
+   - f) wykorzystywania Wyniku do budowy zbiorów danych, systemów automatycznych lub baz danych bez wyraźnej zgody Operatora.
 4. Licencja jest ograniczona do celu zgodnego z charakterem Usługi i nie może być interpretowana rozszerzająco.
 5. Jakiekolwiek wątpliwości co do zakresu licencji należy interpretować na korzyść zachowania praw po stronie Operatora, z zastrzeżeniem bezwzględnie obowiązujących przepisów prawa.
 
@@ -1850,7 +1835,7 @@ Obowiązuje od: 12.04.2026 r.
 ## § 7. Materiały przekazywane przez Użytkownika
 
 1. Użytkownik zachowuje prawa do materiałów, dokumentów i danych przekazywanych Operatorowi, o ile sam jest do nich uprawniony.
-2. Przekazując materiały na Platformę, Użytkownik oświadcza, że posiada prawo do ich wykorzystania, przekazania i udostępnienia Operatorowi w zakresie niezbędnym do realizacji Usługi.
+2. Przekazując materiały na Platformę, Użytkownik oświadcza, że przysługuje mu prawo do ich wykorzystania, przekazania i udostępnienia Operatorowi w zakresie niezbędnym do realizacji Usługi.
 3. Użytkownik udziela Operatorowi niewyłącznego, nieodpłatnego uprawnienia do korzystania z przekazanych materiałów wyłącznie w zakresie koniecznym do:
    - a) przyjęcia zgłoszenia;
    - b) wykonania Umowy;
@@ -1889,7 +1874,7 @@ Obowiązuje od: 12.04.2026 r.
    - b) zmiany modelu świadczenia Usług;
    - c) rozszerzenia albo zmiany funkcjonalności Platformy;
    - d) konieczności doprecyzowania zasad licencyjnych lub ochrony Treści.
-2. Nowa wersja dokumentu wchodzi w życie w terminie wskazanym przez Operatora, z zastrzeżeniem że do Umów zawartych wcześniej stosuje się zasady obowiązujące w chwili ich zawarcia, chyba że bezwzględnie obowiązujące przepisy prawa stanowią inaczej.
+2. Nowa wersja dokumentu wchodzi w życie w terminie wskazanym przez Operatora, z zastrzeżeniem, że do Umów zawartych wcześniej stosuje się zasady obowiązujące w chwili ich zawarcia, chyba że bezwzględnie obowiązujące przepisy prawa stanowią inaczej.
 
 ## § 12. Postanowienia końcowe
 
@@ -1904,7 +1889,7 @@ Obowiązuje od: 23.10.2026 r.
 
 ## § 1. Postanowienia ogólne
 
-1. Niniejsza Polityka prywatności określa zasady przetwarzania danych osobowych oraz wykorzystywania plików cookies i podobnych technologii w związku z korzystaniem z platformy internetowej dostępnej pod adresem e-kancelaria.app, dalej jako „Platforma”.
+1. Niniejsza Polityka prywatności określa zasady przetwarzania danych osobowych oraz wykorzystywania plików cookies i podobnych technologii w związku z korzystaniem z platformy internetowej „e-kancelaria.app — Kancelaria pomocy prawnej online”, dostępnej pod adresem e-kancelaria.app, dalej jako „Platforma”.
 2. Polityka prywatności ma charakter informacyjny i realizuje obowiązki informacyjne wynikające z powszechnie obowiązujących przepisów prawa, w szczególności z Rozporządzenia Parlamentu Europejskiego i Rady (UE) 2016/679 z dnia 27 kwietnia 2016 r. („RODO”).
 3. Administratorem danych osobowych przetwarzanych w związku z korzystaniem z Platformy jest Danaco Holding Group sp. z o.o. z siedzibą w Cieszynie, wpisana do rejestru przedsiębiorców KRS pod numerem 0000882447, NIP 5482734802, REGON 388115432, adres: ul. gen. J. Hallera 81, 43-400 Cieszyn, e-mail: support@e-kancelaria.app, dalej jako „Administrator”.
 4. W sprawach dotyczących przetwarzania danych osobowych można kontaktować się z Administratorem pod adresem e-mail: politykaprywatnosci@e-kancelaria.app.
@@ -1925,7 +1910,7 @@ Obowiązuje od: 23.10.2026 r.
    - i) analizą ruchu na stronie, bezpieczeństwem i administrowaniem Platformą;
    - j) prowadzeniem działań marketingowych, jeżeli użytkownik wyraził odpowiednią zgodę albo istnieje inna ważna podstawa prawna;
    - k) prowadzeniem konta użytkownika i przestrzeni konta (pliki, notatki, dokumenty zapisane z bazy prawa Danaco LEX oraz zachowane wyniki analiz);
-   - l) korzystaniem z bazy prawa Danaco LEX, w tym z wyszukiwarki z asystentem sztucznej inteligencji, oraz rozliczaniem limitu zapytań, zapytań jednorazowych i kredytów AI.
+   - l) korzystaniem z bazy prawa Danaco LEX, w tym z wyszukiwarki z asystentem, oraz rozliczaniem limitu zapytań, zapytań jednorazowych i kredytów analitycznych.
 2. Polityka prywatności obejmuje dane osób korzystających z Platformy, klientów, potencjalnych klientów, osób kontaktujących się z Administratorem, osób wskazanych w przekazywanych materiałach oraz innych osób, których dane mogą zostać zawarte w dokumentach lub korespondencji przesyłanej przez użytkownika.
 3. Użytkownik przekazujący Administratorowi dane osobowe innych osób powinien posiadać odpowiednią podstawę prawną do ich udostępnienia Administratorowi.
 
@@ -1943,7 +1928,7 @@ Obowiązuje od: 23.10.2026 r.
    - i) dane do komparycji pisma procesowego, podawane dobrowolnie: imię i nazwisko, adres, numer PESEL, dane strony przeciwnej oraz sygnatura akt sprawy.
    - j) dane z pomiaru korzystania z Platformy, wykonywanego wyłącznie po zgodzie na cookies analityczne: czas widoczności podstrony, stopień jej przewinięcia, przedział szerokości okna przeglądarki, adres podstrony bez parametrów, domena strony odsyłającej i oznaczenia kampanii (§ 13 ust. 10);
    - k) treści zapisane przez użytkownika w przestrzeni konta: pliki, notatki i dokumenty z bazy prawa Danaco LEX, wraz z ich nazwą, rozmiarem i datą zapisu;
-   - l) dane o korzystaniu z wyszukiwarki z asystentem sztucznej inteligencji: czas i rodzaj zapytania, sposób jego rozliczenia (limit planu konta, zapytanie jednorazowe albo kredyty AI), saldo zapytań jednorazowych i kredytów AI oraz plan konta i okres jego opłacenia.
+   - l) dane o korzystaniu z wyszukiwarki z asystentem: czas i rodzaj zapytania, sposób jego rozliczenia (limit planu konta, zapytanie jednorazowe albo kredyty analityczne), saldo zapytań jednorazowych i kredytów analitycznych oraz plan konta i okres jego opłacenia.
 2. Zakres przetwarzanych danych zależy od celu ich przekazania oraz funkcjonalności, z których korzysta użytkownik.
 3. Administrator nie wymaga podawania większej ilości danych, niż jest to niezbędne do danego celu, jednak w praktyce zakres danych przekazanych przez użytkownika może być szerszy, jeżeli sam użytkownik zawrze je w opisie sprawy, dokumentach lub wiadomościach.
 
@@ -1960,8 +1945,8 @@ Obowiązuje od: 23.10.2026 r.
    - h) prowadzenia marketingu bezpośredniego własnych usług Administratora — na podstawie art. 6 ust. 1 lit. f RODO albo na podstawie zgody, jeżeli jest ona wymagana;
    - i) przesyłania informacji handlowych drogą elektroniczną lub wykorzystywania telekomunikacyjnych urządzeń końcowych dla celów marketingu — na podstawie zgody, jeżeli przepisy jej wymagają;
    - j) analityki, statystyki i optymalizacji działania Platformy — na podstawie art. 6 ust. 1 lit. f RODO albo zgody, jeżeli jest ona wymagana w związku z cookies lub podobnymi technologiami;
-   - k) wypełnienia komparycji pisma procesowego i nagłówka raportu danymi podanymi dobrowolnie przez użytkownika — na podstawie art. 6 ust. 1 lit. b RODO, a w zakresie numeru PESEL — art. 6 ust. 1 lit. a RODO (zgoda wyrażona przez jego podanie). Numer PESEL nie jest przekazywany do modelu sztucznej inteligencji i trafia wyłącznie do pliku PDF z pismem;
-   - l) prowadzenia konta i przestrzeni konta, przechowywania w niej treści zapisanych przez użytkownika i zachowanych wyników analiz, udostępniania bazy prawa Danaco LEX oraz rozliczania planu konta, limitu zapytań do wyszukiwarki AI, zapytań jednorazowych i kredytów AI — na podstawie art. 6 ust. 1 lit. b RODO, a w zakresie dokumentacji rozliczeniowej — art. 6 ust. 1 lit. c RODO.
+   - k) wypełnienia komparycji pisma procesowego i nagłówka raportu danymi podanymi dobrowolnie przez użytkownika — na podstawie art. 6 ust. 1 lit. b RODO, a w zakresie numeru PESEL — art. 6 ust. 1 lit. a RODO (zgoda wyrażona przez jego podanie). Numer PESEL nie jest przekazywany dostawcy usług przetwarzania danych i trafia wyłącznie do pliku PDF z pismem;
+   - l) prowadzenia konta i przestrzeni konta, przechowywania w niej treści zapisanych przez użytkownika i zachowanych wyników analiz, udostępniania bazy prawa Danaco LEX oraz rozliczania planu konta, limitu zapytań do wyszukiwarki z asystentem, zapytań jednorazowych i kredytów analitycznych — na podstawie art. 6 ust. 1 lit. b RODO, a w zakresie dokumentacji rozliczeniowej — art. 6 ust. 1 lit. c RODO.
 2. Jeżeli w materiałach przekazywanych przez użytkownika pojawiają się dane szczególnych kategorii w rozumieniu art. 9 RODO, Administrator przetwarza je wyłącznie w zakresie, w jakim jest to niezbędne do realizacji celu wynikającego z działań użytkownika i przy istnieniu odpowiedniej podstawy prawnej.
 3. Administrator nie zakłada, że użytkownik będzie przekazywał szczególne kategorie danych, dane o wyrokach skazujących lub inne dane szczególnie wrażliwe, chyba że jest to obiektywnie konieczne dla opisania sprawy. Użytkownik przekazuje takie dane na własną odpowiedzialność i powinien ograniczać ich zakres do minimum niezbędnego.
 4. Jeżeli przetwarzanie opiera się na zgodzie, zgoda może zostać wycofana w dowolnym czasie, bez wpływu na zgodność z prawem przetwarzania dokonanego przed jej wycofaniem.
@@ -2021,12 +2006,12 @@ Obowiązuje od: 23.10.2026 r.
    - k) konto użytkownika — do czasu jego usunięcia, a konto, którego adres e-mail nie został potwierdzony — 30 dni od założenia;
    - l) zdarzenia statystyczne formularza zgłoszenia, dane z pomiaru czasu na stronie oraz anonimowe dobowe liczniki lejka zgłoszenia — 12 miesięcy;
    - m) treści w przestrzeni konta, czyli pliki, notatki i dokumenty zapisane z bazy prawa Danaco LEX, a także wyniki analiz zachowane w przestrzeni konta (wraz z treścią sprawy, o której mowa w lit. h) — w ramach konta, do czasu ich usunięcia przez użytkownika albo usunięcia konta; zakończona analiza przypisana do konta z potwierdzonym adresem e-mail nie jest usuwana po upływie okresu z lit. h, lecz zostaje zachowana w przestrzeni konta, także ponad jej wolną pojemność; zwolnienie analizy z przestrzeni konta przez użytkownika rozpoczyna od nowa okres z lit. h; jeżeli użytkownik przestanie opłacać plan konta, treści zapisane w przestrzeni konta przed końcem opłaconego okresu (przy zaległości w opłacie — przed terminem płatności) są usuwane po upływie 30 dni od tej chwili, chyba że wcześniej zostanie zapłacona zaległa opłata albo zawarta umowa o plan konta; przekroczenie pojemności przestrzeni konta nie powoduje usunięcia treści;
-   - n) zapisy zapytań do wyszukiwarki z asystentem sztucznej inteligencji (czas, rodzaj i sposób rozliczenia, bez treści pytania) — 90 dni; ruchy salda zapytań jednorazowych i kredytów AI — do usunięcia konta, a dokumentacja ich zakupu — zgodnie z lit. i;
+   - n) zapisy zapytań do wyszukiwarki z asystentem (czas, rodzaj i sposób rozliczenia, bez treści pytania) — 90 dni; ruchy salda zapytań jednorazowych i kredytów analitycznych — do usunięcia konta, a dokumentacja ich zakupu — zgodnie z lit. i;
    - o) niedokończony zapis pliku w przestrzeni konta (przerwany w trakcie przesyłania) — 1 dzień;
    - p) informacje analityczne zbierane za pomocą Google Analytics — 14 miesięcy.
 3. Administrator może przechowywać dane dłużej, jeżeli jest to konieczne do ustalenia, dochodzenia lub obrony roszczeń albo wykonania obowiązków wynikających z prawa.
 4. Po upływie właściwego okresu dane są usuwane albo poddawane anonimizacji, chyba że dalsze przechowywanie jest dopuszczalne przez prawo. Usuwanie danych po upływie okresów z ust. 2 lit. e)–o) odbywa się automatycznie, co najmniej raz na dobę.
-5. Usunięcie konta w panelu konta powoduje niezwłoczne usunięcie treści przestrzeni konta (z pamięci Cloudflare R2 i bazy danych), salda zapytań jednorazowych i kredytów AI oraz zapisów zapytań do wyszukiwarki AI; dokumentacja rozliczeniowa zamówień pozostaje zgodnie z ust. 2 lit. i.
+5. Usunięcie konta w panelu konta powoduje niezwłoczne usunięcie treści przestrzeni konta (z pamięci Cloudflare R2 i bazy danych), salda zapytań jednorazowych i kredytów analitycznych oraz zapisów zapytań do wyszukiwarki z asystentem; dokumentacja rozliczeniowa zamówień pozostaje zgodnie z ust. 2 lit. i.
 
 ## § 10. Prawa osób, których dane dotyczą
 
@@ -2091,7 +2076,7 @@ Obowiązuje od: 23.10.2026 r.
    - a) Stripe Payments Europe, Ltd. — obsługa płatności;
    - b) Cloudflare, Inc. — ochrona ruchu, sieć dostarczania treści, warstwa API oraz przechowywanie zgłoszeń, załączników i treści przestrzeni konta;
    - c) OVH SAS — hosting serwerów Platformy na terenie Unii Europejskiej;
-   - d) Anthropic PBC (Stany Zjednoczone) — model językowy Claude, z którego korzysta program Claude Code uruchamiany na serwerze Administratora w ramach subskrypcji Claude wykupionej przez Administratora (bez korzystania z interfejsu programistycznego API); do Anthropic trafia treść zgłoszenia sprawy, dokumenty dołączone do zgłoszenia (także z przestrzeni konta) oraz pytania kierowane do asystenta na Platformie i do wyszukiwarki bazy prawa Danaco LEX z asystentem sztucznej inteligencji, a dane są przekazywane do Stanów Zjednoczonych na zasadach określonych w warunkach tej usługi; pliki i notatki przechowywane w przestrzeni konta nie są przekazywane do Anthropic, dopóki użytkownik nie dołączy ich do zgłoszenia sprawy;
+   - d) Anthropic PBC (Stany Zjednoczone) — dostawca usług przetwarzania danych i infrastruktury informatycznej, z której Administrator korzysta na serwerze Administratora w ramach wykupionej subskrypcji; do Anthropic trafia treść zgłoszenia sprawy, dokumenty dołączone do zgłoszenia (także z przestrzeni konta) oraz pytania kierowane do asystenta na Platformie i do wyszukiwarki bazy prawa Danaco LEX z asystentem, a dane są przekazywane do Stanów Zjednoczonych na zasadach określonych w warunkach tej usługi; pliki i notatki przechowywane w przestrzeni konta nie są przekazywane do Anthropic, dopóki użytkownik nie dołączy ich do zgłoszenia sprawy;
    - e) Resend (Plus Five Five, Inc.) — wysyłka wiadomości transakcyjnych;
    - f) Google Ireland Limited — Google Analytics (analiza ruchu i statystyka odwiedzin), z plikami cookies zapisywanymi wyłącznie po zgodzie na cookies analityczne (bez zgody — tylko sygnały bez cookies, ust. 11);
    - g) Google Ireland Limited — Google Ads (pomiar skuteczności kampanii reklamowych), z plikami cookies zapisywanymi wyłącznie po zgodzie na cookies reklamowe (bez zgody — tylko sygnały bez cookies, ust. 11).
@@ -2141,13 +2126,13 @@ Obowiązuje od: 23.10.2026 r.
 4. Regulamin stanowi regulamin świadczenia usług drogą elektroniczną w rozumieniu właściwych przepisów prawa oraz wzorzec umowny w rozumieniu art. 384 Kodeksu cywilnego.
 5. Platforma służy do przyjmowania zgłoszeń spraw, przekazywania materiałów, przyjmowania płatności, udostępniania wyników realizowanych Usług oraz obsługi komunikacji związanej z wykonaniem Umowy.
 6. Korzystanie z Platformy oznacza obowiązek przestrzegania Regulaminu, OWU oraz powszechnie obowiązujących przepisów prawa.
-7. Platforma nie jest kancelarią adwokacką ani radcowską, nie świadczy usług reprezentacji procesowej ani zastępstwa procesowego przed sądami, organami administracji publicznej, organami egzekucyjnymi ani innymi instytucjami.
+7. Zakres świadczeń Operatora określa oferta, Regulamin i OWU; Operator nie przejmuje zastępstwa procesowego ani reprezentacji Użytkownika przed sądami, organami administracji publicznej, organami egzekucyjnymi ani innymi instytucjami, o ile oferta wyraźnie tego nie przewiduje.
 8. Wszelkie informacje, treści i funkcjonalności prezentowane na Platformie mają charakter informacyjny i nie mogą być interpretowane rozszerzająco jako zobowiązanie Operatora do świadczeń niewskazanych wyraźnie w treści oferty, Regulaminu lub OWU.
 
 ## § 2. Definicje
 
 1. Użyte w Regulaminie pojęcia oznaczają:
-   - a) „Platforma” — serwis internetowy dostępny pod adresem e-kancelaria.app, za pośrednictwem którego Użytkownik może korzystać z funkcjonalności opisanych w Regulaminie;
+   - a) „Platforma” — serwis internetowy dostępny pod adresem e-kancelaria.app i prowadzony pod nazwą „e-kancelaria.app — Kancelaria pomocy prawnej online”, za pośrednictwem którego Użytkownik może korzystać z funkcjonalności opisanych w Regulaminie;
    - b) „Operator” — Danaco Holding Group sp. z o.o., świadcząca usługi drogą elektroniczną oraz oferująca Usługi za pośrednictwem Platformy;
    - c) „Użytkownik” — osoba fizyczna, osoba prawna lub jednostka organizacyjna korzystająca z Platformy;
    - d) „Konsument” — Użytkownik będący osobą fizyczną zawierającą Umowę niezwiązaną bezpośrednio z jego działalnością gospodarczą lub zawodową;
@@ -2161,18 +2146,18 @@ Obowiązuje od: 23.10.2026 r.
    - l) „Dokument” — plik przesłany przez Użytkownika w ramach zgłoszenia sprawy, w formacie akceptowanym przez Platformę;
    - m) „Materiały” — wszelkie dokumenty, pliki, opisy, informacje, dane i oświadczenia przekazane przez Użytkownika w związku z Zamówieniem;
    - n) „Wynik” — końcowy rezultat Usługi udostępniany Użytkownikowi jako Treść cyfrowa;
-   - o) „Produkt” — świadczenie oferowane za pośrednictwem Platformy poza formularzem zgłoszenia sprawy i zamawiane w formularzu zamówienia produktu, tj. Abonament, pakiet Kredytów B2B, pakiet LexArena, Analiza VIP, Plan konta, pakiet Kredytów AI albo Zapytanie jednorazowe;
+   - o) „Produkt” — świadczenie oferowane za pośrednictwem Platformy poza formularzem zgłoszenia sprawy i zamawiane w formularzu zamówienia produktu, tj. Abonament, pakiet Kredytów B2B, pakiet LexArena, Analiza VIP, Plan konta, pakiet Kredytów analitycznych albo Zapytanie jednorazowe;
    - p) „Abonament” — Umowa zawierana na czas nieoznaczony, której przedmiotem jest korzystanie z funkcji Platformy w ramach Pakietu rodzinnego, rozliczana w Okresach rozliczeniowych;
    - q) „Okres rozliczeniowy” — okres jednego miesiąca, liczony od dnia zawarcia Umowy o Abonament albo o Plan konta, a następnie od odpowiadającego mu dnia każdego kolejnego miesiąca; jeżeli w danym miesiącu takiego dnia nie ma, okres kończy się ostatniego dnia tego miesiąca; w przypadku Konta Podstawowego Okresem rozliczeniowym jest jeden rok, liczony od dnia zawarcia Umowy;
-   - r) „LexArena” — symulator rozprawy udostępniany na Platformie, w którym Użytkownik udziela pisemnych odpowiedzi na pytania i zarzuty generowane przez system sztucznej inteligencji w rolach sędziego i pełnomocnika strony przeciwnej, oferowany w pakietach LexArena Solo, LexArena Live i LexArena Premium;
+   - r) „LexArena” — symulator rozprawy udostępniany na Platformie, w którym Użytkownik udziela pisemnych odpowiedzi na pytania i zarzuty generowane przez system Platformy w rolach sędziego i pełnomocnika strony przeciwnej, oferowany w pakietach LexArena Solo, LexArena Live i LexArena Premium;
    - s) „Analiza VIP” — Usługa polegająca na sporządzeniu indywidualnej analizy sprawy złożonej lub o wysokiej stawce, zamawiana w formularzu zamówienia produktu;
-   - t) „API” — interfejs programistyczny Platformy, umożliwiający zakładanie analiz rozliczanych Kredytami AI na Koncie B2B i pobieranie ich Wyników za pomocą klucza API;
+   - t) „API” — interfejs programistyczny Platformy, umożliwiający zakładanie analiz rozliczanych Kredytami analitycznymi na Koncie B2B i pobieranie ich Wyników za pomocą klucza API;
    - u) „Konto” — konto Użytkownika na Platformie, zakładane bez hasła i obsługiwane w panelu konta, obejmujące w szczególności wykaz Zamówień, Wyniki, Przestrzeń konta, dostęp do DanacoLex oraz zlecanie analiz;
    - v) „Plan konta” — Umowa zawierana na czas nieoznaczony, której przedmiotem jest odpłatne rozszerzenie funkcji Konta w jednym z planów: Konto Podstawowe, Konto Premium albo Konto Kancelaria; Plan konta nie jest Abonamentem i nie obejmuje analiz ani pism, które są odpłatne odrębnie;
    - w) „Przestrzeń konta” — miejsce na Platformie przeznaczone na pliki, notatki i dokumenty zapisane przez Użytkownika oraz Wyniki zachowane w Koncie, o pojemności zależnej od Planu konta;
-   - x) „DanacoLex” — baza prawa Danaco LEX udostępniana na Platformie w formie repozytorium aktów prawnych i orzecznictwa (przeglądanie i wyszukiwanie bez asystenta sztucznej inteligencji) oraz wyszukiwarki z asystentem sztucznej inteligencji;
-   - y) „Zapytanie AI” — jednokrotne uruchomienie asystenta sztucznej inteligencji wyszukiwarki DanacoLex: omówienie wyników wyszukiwania albo rozmowa z asystentem, w tym każda nowa fraza wprowadzona w toku rozmowy; odpowiedź Użytkownika na pytanie doprecyzowujące asystenta jest częścią tego samego Zapytania AI;
-   - z) „Kredyty AI” — jednostki rozliczeniowe nabywane przez Użytkownika w pakietach i wykorzystywane do wykonywania Zapytań AI ponad limit Planu konta, a na Koncie B2B także do zlecania analiz spraw (§ 8a ust. 3); „Zapytanie jednorazowe” — nabyte uprawnienie do wykonania jednego Zapytania AI.
+   - x) „DanacoLex” — baza prawa Danaco LEX udostępniana na Platformie w formie repozytorium aktów prawnych i orzecznictwa (przeglądanie i wyszukiwanie bez asystenta) oraz wyszukiwarki z asystentem;
+   - y) „Zapytanie do asystenta” — jednokrotne uruchomienie asystenta wyszukiwarki DanacoLex: omówienie wyników wyszukiwania albo rozmowa z asystentem, w tym każda nowa fraza wprowadzona w toku rozmowy; odpowiedź Użytkownika na pytanie doprecyzowujące asystenta jest częścią tego samego Zapytania do asystenta;
+   - z) „Kredyty analityczne” — jednostki rozliczeniowe nabywane przez Użytkownika w pakietach i wykorzystywane do wykonywania Zapytań do asystenta ponad limit Planu konta, a na Koncie B2B także do zlecania analiz spraw (§ 8a ust. 3); „Zapytanie jednorazowe” — nabyte uprawnienie do wykonania jednego Zapytania do asystenta.
 2. Definicje użyte w liczbie pojedynczej obejmują również odpowiednie formy w liczbie mnogiej, o ile z kontekstu nie wynika inaczej.
 
 ## § 3. Rodzaj i zakres usług świadczonych drogą elektroniczną
@@ -2184,14 +2169,14 @@ Obowiązuje od: 23.10.2026 r.
    - d) umożliwianiu dokonania płatności elektronicznej;
    - e) udostępnianiu lub przesyłaniu Wyniku;
    - f) obsłudze komunikacji związanej z wykonaniem Umowy i reklamacjami;
-   - g) udostępnianiu w ramach Abonamentu funkcji zakładania analiz w panelu konta, a na Koncie B2B — funkcji zlecania analiz rozliczanych Kredytami AI w panelu konta i przez API;
+   - g) udostępnianiu w ramach Abonamentu funkcji zakładania analiz w panelu konta, a na Koncie B2B — funkcji zlecania analiz rozliczanych Kredytami analitycznymi w panelu konta i przez API;
    - h) udostępnianiu symulatora LexArena w ramach zakupionego pakietu;
    - i) prowadzeniu Konta i Przestrzeni konta;
-   - j) udostępnianiu DanacoLex w formie repozytorium oraz wyszukiwarki z asystentem sztucznej inteligencji.
-2. Usługi świadczone drogą elektroniczną w zakresie samego korzystania z Platformy, w tym prowadzenie Konta z Przestrzenią konta o pojemności 20 MB i korzystanie z DanacoLex w formie repozytorium, są nieodpłatne, z zastrzeżeniem że zawarcie Umowy o Usługę, Umowy o Plan konta oraz nabycie Kredytów AI i Zapytań jednorazowych ma charakter odpłatny zgodnie z aktualną ofertą cenową.
+   - j) udostępnianiu DanacoLex w formie repozytorium oraz wyszukiwarki z asystentem.
+2. Usługi świadczone drogą elektroniczną w zakresie samego korzystania z Platformy, w tym prowadzenie Konta z Przestrzenią konta o pojemności 20 MB i korzystanie z DanacoLex w formie repozytorium, są nieodpłatne, z zastrzeżeniem, że zawarcie Umowy o Usługę, Umowy o Plan konta oraz nabycie Kredytów analitycznych i Zapytań jednorazowych ma charakter odpłatny zgodnie z aktualną ofertą cenową.
 3. Platforma umożliwia Użytkownikowi złożenie Zamówienia dotyczącego Usługi, której zakres jest każdorazowo określany przez opis oferty, Regulamin, OWU oraz treść przekazanych przez Użytkownika Materiałów.
 4. Usługa ma charakter informacyjny, analityczny i pomocniczy.
-5. Usługa nie stanowi świadczenia zastępstwa procesowego, reprezentacji przed organami, stałej obsługi prawnej ani usług zastrzeżonych wyłącznie dla zawodów regulowanych, chyba że wyraźnie wskazano inaczej w treści oferty i istnieją ku temu podstawy prawne.
+5. Usługa nie obejmuje zastępstwa procesowego, reprezentacji przed organami ani stałej obsługi prawnej, chyba że wyraźnie wskazano inaczej w treści oferty i istnieją ku temu podstawy prawne.
 6. Operator nie jest zobowiązany do podejmowania jakichkolwiek czynności wykraczających poza wyraźnie wskazany zakres Usługi, choćby były one zdaniem Użytkownika związane funkcjonalnie ze sprawą.
 7. Wynik może obejmować w zależności od rodzaju Zamówienia w szczególności:
    - a) analizę sytuacji prawnej;
@@ -2234,7 +2219,7 @@ Obowiązuje od: 23.10.2026 r.
 3. Złożenie Zamówienia wymaga potwierdzenia przez Użytkownika, że:
    - a) podał prawdziwe dane;
    - b) przekazywane Materiały są zgodne z prawem;
-   - c) posiada uprawnienie do przekazania Materiałów;
+   - c) jest uprawniony do przekazania Materiałów;
    - d) zapoznał się z charakterem Usługi i jej ograniczeniami.
 4. Zawarcie Umowy następuje z chwilą skutecznego dokonania płatności przez Użytkownika, chyba że z architektury procesu zakupowego wyraźnie wynika wcześniejszy moment zawarcia Umowy.
 5. Po zawarciu Umowy Operator przesyła na wskazany adres poczty elektronicznej potwierdzenie zawarcia Umowy, o ile jest to wymagane albo przewidziane w funkcjonowaniu Platformy.
@@ -2252,7 +2237,7 @@ Obowiązuje od: 23.10.2026 r.
    - e) dokonanie płatności za pośrednictwem operatora płatności Stripe.
 9. Umowę o Produkt zawiera się z chwilą zaksięgowania płatności. Jeżeli wybrana metoda płatności przewiduje odroczone rozliczenie, dostęp do Produktu jest uruchamiany po potwierdzeniu płatności przez operatora płatności.
 10. Produkt, którego ceny Platforma nie podaje, w szczególności Pakiet rodzinny, objęty jest wyceną indywidualną. Zamówienie takiego Produktu przez formularz zamówienia produktu jest możliwe wyłącznie wtedy, gdy Operator udostępni dla niego płatność na Platformie; w pozostałych przypadkach Operator przedstawia ofertę na zapytanie Użytkownika.
-11. Plan konta, pakiet Kredytów AI, pakiet Kredytów B2B i Zapytanie jednorazowe zamawia zalogowany Użytkownik z Konta. Adresem e-mail zamówienia jest adres Konta, a nabyte świadczenie jest przypisywane do tego Konta.
+11. Plan konta, pakiet Kredytów analitycznych, pakiet Kredytów B2B i Zapytanie jednorazowe zamawia zalogowany Użytkownik z Konta. Adresem e-mail zamówienia jest adres Konta, a nabyte świadczenie jest przypisywane do tego Konta.
 12. Usługę Użytkownik może zamówić także w panelu Konta, w formularzu zgłoszenia sprawy udostępnionym w panelu. Do zgłoszenia Użytkownik może dołączyć Dokumenty zapisane w Przestrzeni konta; ich kopie stają się Materiałami zgłoszenia, a do ich liczby i rozmiaru stosuje się § 6 ust. 6. Do Zamówienia złożonego w panelu Konta stosuje się ust. 1–7.
 
 ## § 6. Charakter i zakres Materiałów przekazywanych przez Użytkownika
@@ -2280,7 +2265,7 @@ Obowiązuje od: 23.10.2026 r.
 11. Opłata za Abonament jest płatna z góry za każdy Okres rozliczeniowy. Pierwszą opłatę Użytkownik uiszcza przy zawarciu Umowy, a opłaty za kolejne Okresy rozliczeniowe są pobierane automatycznie przez operatora płatności, na początku każdego z nich, przy użyciu metody płatności wskazanej przy zawarciu Umowy. Dla Abonamentu dostępne są wyłącznie metody płatności umożliwiające płatności cykliczne, wskazane przez operatora płatności w formularzu płatności.
 12. Użytkownik, którego adres poczty elektronicznej został wpisany na listę oczekujących LexArena, płaci przy pierwszym zakupie pakietu LexArena obniżoną cenę early-access, wskazaną na stronie LexArena. Obniżka jest naliczana automatycznie w formularzu zamówienia produktu i przysługuje jednorazowo.
 13. Ceny Planów konta są podawane w euro jako ceny netto za miesiąc, a rozliczenie następuje w euro. Do ceny doliczany jest podatek od towarów i usług według stawki 23%; cena netto, kwota podatku i kwota brutto do zapłaty są prezentowane w podsumowaniu zamówienia oraz w formularzu płatności operatora płatności przed dokonaniem płatności. Konto Podstawowe kosztuje 4 € netto miesięcznie i jest płatne wyłącznie rocznie, jedną płatnością z góry za 12 miesięcy (48 € netto, tj. 59,04 € brutto). Konto Premium kosztuje 12 € netto miesięcznie (14,76 € brutto), a Konto Kancelaria — 60 € netto miesięcznie (73,80 € brutto); oba plany są płatne miesięcznie. Do opłat za Plan konta stosuje się ust. 11 odpowiednio.
-14. Ceny Kredytów AI i Zapytania jednorazowego są podawane w euro jako ceny netto, a rozliczenie następuje w euro. Do ceny doliczany jest podatek od towarów i usług według stawki 23%, a ust. 13 zdanie drugie stosuje się odpowiednio. Ceny wynoszą: Zapytanie jednorazowe — 2 € netto (2,46 € brutto), pakiet 100 Kredytów AI — 6 € netto (7,38 € brutto), pakiet 200 Kredytów AI — 12 € netto (14,76 € brutto). Ceny pakietów Kredytów B2B wynoszą: Starter (5 000 Kredytów AI) — 300 € netto (369 € brutto), Professional (25 000 Kredytów AI) — 1 375 € netto (1 691,25 € brutto), Enterprise (100 000 Kredytów AI) — 4 500 € netto (5 535 € brutto).
+14. Ceny Kredytów analitycznych i Zapytania jednorazowego są podawane w euro jako ceny netto, a rozliczenie następuje w euro. Do ceny doliczany jest podatek od towarów i usług według stawki 23%, a ust. 13 zdanie drugie stosuje się odpowiednio. Ceny wynoszą: Zapytanie jednorazowe — 2 € netto (2,46 € brutto), pakiet 100 Kredytów analitycznych — 6 € netto (7,38 € brutto), pakiet 200 Kredytów analitycznych — 12 € netto (14,76 € brutto). Ceny pakietów Kredytów B2B wynoszą: Starter (5 000 Kredytów analitycznych) — 300 € netto (369 € brutto), Professional (25 000 Kredytów analitycznych) — 1 375 € netto (1 691,25 € brutto), Enterprise (100 000 Kredytów analitycznych) — 4 500 € netto (5 535 € brutto).
 15. Ceny Usług, w szczególności pakietów analizy, pism i dodatków, nie zależą od posiadania Konta ani Planu konta.
 
 ## § 8. Realizacja Usługi i dostarczenie Wyniku
@@ -2297,8 +2282,8 @@ Obowiązuje od: 23.10.2026 r.
 
 1. W ramach Abonamentu (Pakiet rodzinny) Użytkownik zakłada w panelu konta analizy spraw bez odrębnej płatności za każdą z nich, bez limitu liczby analiz w Okresie rozliczeniowym.
 2. Analiza zakładana w ramach Abonamentu jest sporządzana na podstawie wskazanego przez Użytkownika rodzaju sprawy i opisu sprawy, w zakresie odpowiadającym pakietowi „Sprawdź sytuację”. Do analizy i jej Wyniku stosuje się odpowiednio § 6, § 8 i § 9.
-3. Pakiet Kredytów B2B (Starter, Professional albo Enterprise) jest jednorazowym zakupem określonej liczby Kredytów AI, które są dopisywane do Konta, z którego złożono Zamówienie (dalej: „Konto B2B”). Na Koncie B2B Użytkownik wykorzystuje Kredyty AI do zlecania analiz spraw w zakresie analizy sprawy, analizy z gotowym pismem procesowym albo analizy kompleksowej — w panelu konta albo przez API — oraz do wykonywania Zapytań AI. Liczbę Kredytów AI rozliczanych za daną czynność określa Operator; stosuje się odpowiednio § 8d ust. 4 zdanie drugie. Kredyty AI są pobierane przed rozpoczęciem czynności; jeżeli analiza nie zakończy się powodzeniem z przyczyn technicznych, pobrane za nią Kredyty AI wracają na Konto. Pakiet Kredytów B2B nie jest Abonamentem, nie odnawia się i nie przewiduje limitu liczby analiz w Okresie rozliczeniowym; Kredyty AI nie wygasają z upływem czasu. Do analizy zleconej na Koncie B2B i jej Wyniku stosuje się odpowiednio § 6, § 8 i § 9.
-4. Konto B2B obejmuje dostęp do API. Klucze API Użytkownik tworzy i unieważnia w panelu konta; jednocześnie mogą być aktywne nie więcej niż pięć kluczy, a wartość klucza jest wyświetlana wyłącznie przy jego utworzeniu. Użytkownik odpowiada za zachowanie kluczy API w poufności. Analizy zlecane przez API są rozliczane Kredytami AI zgodnie z ust. 3. Abonament (Pakiet rodzinny) nie obejmuje dostępu do API.
+3. Pakiet Kredytów B2B (Starter, Professional albo Enterprise) jest jednorazowym zakupem określonej liczby Kredytów analitycznych, które są dopisywane do Konta, z którego złożono Zamówienie (dalej: „Konto B2B”). Na Koncie B2B Użytkownik wykorzystuje Kredyty analityczne do zlecania analiz spraw w zakresie analizy sprawy, analizy z gotowym pismem procesowym albo analizy kompleksowej — w panelu konta albo przez API — oraz do wykonywania Zapytań do asystenta. Liczbę Kredytów analitycznych rozliczanych za daną czynność określa Operator; stosuje się odpowiednio § 8d ust. 4 zdanie drugie. Kredyty analityczne są pobierane przed rozpoczęciem czynności; jeżeli analiza nie zakończy się powodzeniem z przyczyn technicznych, pobrane za nią Kredyty analityczne wracają na Konto. Pakiet Kredytów B2B nie jest Abonamentem, nie odnawia się i nie przewiduje limitu liczby analiz w Okresie rozliczeniowym; Kredyty analityczne nie wygasają z upływem czasu. Do analizy zleconej na Koncie B2B i jej Wyniku stosuje się odpowiednio § 6, § 8 i § 9.
+4. Konto B2B obejmuje dostęp do API. Klucze API Użytkownik tworzy i unieważnia w panelu konta; jednocześnie mogą być aktywne nie więcej niż pięć kluczy, a wartość klucza jest wyświetlana wyłącznie przy jego utworzeniu. Użytkownik odpowiada za zachowanie kluczy API w poufności. Analizy zlecane przez API są rozliczane Kredytami analitycznymi zgodnie z ust. 3. Abonament (Pakiet rodzinny) nie obejmuje dostępu do API.
 5. Pakiet Kredytów B2B obejmuje wsparcie wiadomością e-mail na adres support@e-kancelaria.app. Na wniosek Użytkownika posiadającego Konto B2B Operator zawiera z nim umowę o zachowaniu poufności w treści uzgodnionej drogą elektroniczną.
 6. Umowa o Abonament jest zawierana na czas nieoznaczony i odnawia się automatycznie na kolejne Okresy rozliczeniowe do chwili rezygnacji. Użytkownik może zrezygnować z Abonamentu w każdym czasie w panelu konta albo wiadomością przesłaną na adres support@e-kancelaria.app. Rezygnacja jest skuteczna z końcem opłaconego Okresu rozliczeniowego; do tej chwili Użytkownik zachowuje dostęp do funkcji Abonamentu, a opłata za kolejny Okres rozliczeniowy nie jest pobierana. Operator potwierdza przyjęcie rezygnacji wiadomością e-mail. Rezygnacja nie powoduje zwrotu opłaty za bieżący Okres rozliczeniowy, z zastrzeżeniem § 11 oraz bezwzględnie obowiązujących przepisów prawa.
 7. Jeżeli pobranie opłaty za kolejny Okres rozliczeniowy nie powiedzie się, Operator informuje o tym Użytkownika wiadomością e-mail, a operator płatności ponawia próbę obciążenia; od dnia, w którym opłata była wymagana (koniec opłaconego Okresu rozliczeniowego), dostęp do funkcji Abonamentu jest wstrzymany do czasu zapłaty, a zapłata zaległej opłaty przywraca dostęp. Jeżeli płatność nie zostanie zaksięgowana mimo ponowień, Abonament wygasa, a Operator informuje o tym Użytkownika wiadomością e-mail.
@@ -2317,9 +2302,9 @@ Obowiązuje od: 23.10.2026 r.
 4. Sesję rozpoczyna się przez wskazanie rodzaju sprawy i opis sprawy liczący co najmniej 200 znaków. LexArena nie obsługuje spraw karnych. Sesja przebiega w trybie tekstowym: w każdej rundzie system zadaje pytanie w roli sędziego i formułuje zarzut w roli pełnomocnika strony przeciwnej, a Użytkownik udziela pisemnej odpowiedzi.
 5. Po zakończeniu sesji, co wymaga udzielenia odpowiedzi na co najmniej jedno pytanie, Platforma przygotowuje raport obejmujący orientacyjny scoring szans w skali od 0 do 100 oparty na przebiegu sesji, do pięciu ryzyk procesowych, ocenę spójności i tonu wypowiedzi, powołane przepisy, rekomendacje przed rozprawą, skrypt sugerowanych odpowiedzi na do dziesięciu pytań oraz kierunki orzecznicze do weryfikacji w Danaco LEX. Raport jest udostępniany na stronie dostępu, także do pobrania w formacie PDF, a o jego przygotowaniu Operator informuje Użytkownika wiadomością e-mail. Zapis tekstowy przebiegu sesji pozostaje dostępny do ponownego przeglądu w okresie dostępu.
 6. W pakietach LexArena Live i LexArena Premium Operator wykonuje ponadto, w okresie dostępu, świadczenia z udziałem osoby wskazane w opisie pakietu: w pakiecie Live — sesję głosową (60 minut), debrief z prawnikiem-supervisorem (30 minut, wideo) i poprawiony skrypt odpowiedzi po debriefie; w pakiecie Premium — rewizję pisma procesowego Użytkownika (pozwu, odpowiedzi na pozew albo apelacji), indywidualną konsultację z doradcą (90 minut), analizę sędziego z Legal Atlas oraz prowadzenie sesji symulacji w formule mieszanej Solo albo Live. Terminy tych świadczeń Operator uzgadnia z Użytkownikiem drogą elektroniczną na adres e-mail podany w zamówieniu; w pakiecie Live termin jest dostępny w ciągu 48 godzin od jego rezerwacji. Rewizja pisma polega na ocenie pisma przygotowanego przez Użytkownika i wskazaniu poprawek; nie obejmuje złożenia pisma ani reprezentacji Użytkownika.
-7. LexArena jest narzędziem przygotowawczym. Pytania, zarzuty, scoring, ryzyka i skrypt odpowiedzi są generowane przez system sztucznej inteligencji na podstawie opisu sprawy i przebiegu sesji; nie stanowią porady prawnej, stanowiska sądu ani prognozy rozstrzygnięcia, a kierunki orzecznicze wymagają samodzielnej weryfikacji. Do raportu stosuje się odpowiednio § 9.
+7. LexArena jest narzędziem przygotowawczym. Pytania, zarzuty, scoring, ryzyka i skrypt odpowiedzi są generowane przez system Platformy na podstawie opisu sprawy i przebiegu sesji; nie stanowią stanowiska sądu ani prognozy rozstrzygnięcia, a kierunki orzecznicze wymagają samodzielnej weryfikacji. Do raportu stosuje się odpowiednio § 9.
 8. Po upływie okresu dostępu rozpoczęcie sesji i udzielanie odpowiedzi nie są możliwe, niewykorzystane sesje wygasają, a zapisy sesji i raporty są usuwane. Użytkownik powinien pobrać raport w formacie PDF przed upływem okresu dostępu.
-9. Treść sesji jest przetwarzana z użyciem modelu językowego zewnętrznego dostawcy na zasadach określonych w Polityce prywatności.
+9. Treść sesji jest przetwarzana z udziałem zewnętrznego dostawcy usług przetwarzania danych na zasadach określonych w Polityce prywatności.
 10. Zwrot całej ceny pakietu LexArena powoduje zakończenie okresu dostępu.
 
 ## § 8c. Analiza VIP
@@ -2331,20 +2316,20 @@ Obowiązuje od: 23.10.2026 r.
 
 ## § 8d. Konto, Przestrzeń konta i DanacoLex
 
-1. Każde Konto bez Planu konta (konto bezpłatne) obejmuje Przestrzeń konta o pojemności 20 MB, dostęp do DanacoLex w formie repozytorium bez opłat oraz wykonywanie Zapytań AI wyłącznie w ramach nabytych Zapytań jednorazowych i Kredytów AI.
+1. Każde Konto bez Planu konta (konto bezpłatne) obejmuje Przestrzeń konta o pojemności 20 MB, dostęp do DanacoLex w formie repozytorium bez opłat oraz wykonywanie Zapytań do asystenta wyłącznie w ramach nabytych Zapytań jednorazowych i Kredytów analitycznych.
 2. Plan konta obejmuje:
-   - a) Konto Podstawowe — Przestrzeń konta o pojemności 50 MB i 3 Zapytania AI tygodniowo;
-   - b) Konto Premium — Przestrzeń konta o pojemności 250 MB i 10 Zapytań AI tygodniowo;
-   - c) Konto Kancelaria — Przestrzeń konta o pojemności 1 GB (1024 MB) i 40 Zapytań AI tygodniowo, a także dostęp do DanacoLex w formie repozytorium.
+   - a) Konto Podstawowe — Przestrzeń konta o pojemności 50 MB i 3 Zapytania do asystenta tygodniowo;
+   - b) Konto Premium — Przestrzeń konta o pojemności 250 MB i 10 Zapytań do asystenta tygodniowo;
+   - c) Konto Kancelaria — Przestrzeń konta o pojemności 1 GB (1024 MB) i 40 Zapytań do asystenta tygodniowo, a także dostęp do DanacoLex w formie repozytorium.
    Pojemność Przestrzeni konta liczona jest w megabajtach po 1 048 576 bajtów.
-3. Tygodniowy limit Zapytań AI obejmuje okres od poniedziałku od godziny 00:00 do niedzieli do godziny 24:00 czasu polskiego. Zapytania AI niewykorzystane w danym tygodniu nie przechodzą na kolejny. Zapytanie AI, na które asystent nie udzielił odpowiedzi z przyczyn technicznych, nie jest zaliczane do limitu ani rozliczane z Zapytań jednorazowych lub Kredytów AI.
-4. Po wykorzystaniu limitu tygodniowego, a na koncie bezpłatnym od początku, Zapytanie AI jest rozliczane kolejno z nabytych Zapytań jednorazowych, a następnie z Kredytów AI. Liczbę Kredytów AI rozliczanych za jedno Zapytanie AI określa Operator; nie może ona zostać zmieniona na niekorzyść Użytkownika w odniesieniu do Kredytów AI nabytych przed zmianą. Saldo Kredytów AI i Zapytań jednorazowych oraz wykorzystanie limitu tygodniowego są widoczne w panelu Konta. Zapytania jednorazowe i Kredyty AI nie wygasają z upływem czasu.
-5. Korzystanie z DanacoLex w formie repozytorium, w tym wyszukiwanie bez asystenta sztucznej inteligencji, nie jest objęte limitem Zapytań AI. Treści DanacoLex mają charakter informacyjny; do omówień przygotowywanych przez asystenta sztucznej inteligencji stosuje się odpowiednio § 9.
+3. Tygodniowy limit Zapytań do asystenta obejmuje okres od poniedziałku od godziny 00:00 do niedzieli do godziny 24:00 czasu polskiego. Zapytania do asystenta niewykorzystane w danym tygodniu nie przechodzą na kolejny. Zapytanie do asystenta, na które asystent nie udzielił odpowiedzi z przyczyn technicznych, nie jest zaliczane do limitu ani rozliczane z Zapytań jednorazowych lub Kredytów analitycznych.
+4. Po wykorzystaniu limitu tygodniowego, a na koncie bezpłatnym od początku, Zapytanie do asystenta jest rozliczane kolejno z nabytych Zapytań jednorazowych, a następnie z Kredytów analitycznych. Liczbę Kredytów analitycznych rozliczanych za jedno Zapytanie do asystenta określa Operator; nie może ona zostać zmieniona na niekorzyść Użytkownika w odniesieniu do Kredytów analitycznych nabytych przed zmianą. Saldo Kredytów analitycznych i Zapytań jednorazowych oraz wykorzystanie limitu tygodniowego są widoczne w panelu Konta. Zapytania jednorazowe i Kredyty analityczne nie wygasają z upływem czasu.
+5. Korzystanie z DanacoLex w formie repozytorium, w tym wyszukiwanie bez asystenta, nie jest objęte limitem Zapytań do asystenta. Treści DanacoLex mają charakter informacyjny; do omówień przygotowywanych przez asystenta stosuje się odpowiednio § 9.
 6. W Przestrzeni konta Użytkownik może zapisywać pliki (PDF, JPEG, PNG, DOC, DOCX, TXT, o rozmiarze do 20 MB każdy), notatki oraz treści DanacoLex w formie notatki albo dokumentu PDF, a także zachowywać Wyniki. Do treści zapisanych w Przestrzeni konta stosuje się odpowiednio § 4 ust. 6 i § 6 ust. 1.
 7. Treści w Przestrzeni konta, w tym zachowane Wyniki, są przechowywane w ramach Konta — do chwili ich usunięcia przez Użytkownika, usunięcia Konta albo upływu terminu, o którym mowa w ust. 8 zdanie drugie. Wynik Usługi przypisanej do Konta, którego adres poczty elektronicznej został potwierdzony, nie jest usuwany po upływie standardowego okresu przechowywania określonego w Polityce prywatności, lecz zostaje zachowany w Przestrzeni konta automatycznie, także wtedy, gdy przekracza jej wolną pojemność. Treść Usługi zamówionej bez Konta albo przypisanej do Konta, którego adres poczty elektronicznej nie został potwierdzony, jest usuwana po upływie 30 dni zgodnie z Polityką prywatności. Użytkownik może w każdej chwili zachować Wynik w Przestrzeni konta albo zwolnić zajmowane przez niego miejsce; treść zwolnionego Wyniku jest usuwana po upływie 30 dni od zwolnienia.
 8. Jeżeli treści w Przestrzeni konta przekraczają pojemność wynikającą z Planu konta, treści te nie są z tego powodu usuwane, a zapisywanie nowych treści jest wstrzymane do czasu zwolnienia miejsca albo zawarcia Umowy o Plan konta o wyższej pojemności. Jeżeli opłata za Plan konta nie zostanie uiszczona w terminie, korzystanie z Planu konta jest wstrzymane do czasu zapłaty. Jeżeli Użytkownik przestanie opłacać Plan konta (w szczególności po rezygnacji z Planu konta, po niezapłaceniu opłaty w terminie albo po zakończeniu Umowy o Plan konta), po upływie 30 dni od dnia, w którym opłata była wymagana (końca opłaconego okresu), treści zapisane w Przestrzeni konta przed tą chwilą, w tym zachowane Wyniki, są trwale usuwane; Konto pozostaje kontem bezpłatnym. Zapłata zaległej opłaty, wznowienie Planu konta albo zawarcie nowej Umowy o Plan konta przed upływem tego terminu zapobiega usunięciu treści. Termin usunięcia jest widoczny w panelu Konta.
 9. Do Planu konta stosuje się odpowiednio § 8a ust. 6, 7 i 9, z tym że Konto Podstawowe odnawia się na kolejne roczne Okresy rozliczeniowe. Z jednym Kontem może być jednocześnie związany tylko jeden Plan konta; zmiana Planu konta wymaga zawarcia nowej Umowy po wygaśnięciu dotychczasowego Planu konta. Plan konta nie wyłącza zawarcia Umowy o Abonament.
-10. Usunięcie Konta powoduje trwałe usunięcie treści Przestrzeni konta. Niewykorzystane Zapytania jednorazowe i Kredyty AI wygasają z chwilą usunięcia Konta; saldo Zapytań jednorazowych i Kredytów AI jest widoczne w panelu Konta przed jego usunięciem.
+10. Usunięcie Konta powoduje trwałe usunięcie treści Przestrzeni konta. Niewykorzystane Zapytania jednorazowe i Kredyty analityczne wygasają z chwilą usunięcia Konta; saldo Zapytań jednorazowych i Kredytów analitycznych jest widoczne w panelu Konta przed jego usunięciem.
 11. Na zamówienie Użytkownika Operator wykonuje eksport danych Konta z serwera Platformy, obejmujący kopię danych Konta. Cena eksportu wynosi 499 zł netto; do ceny doliczany jest podatek od towarów i usług według stawki 23%. Eksport zamawia się za pomocą formularza dostępnego w panelu Konta, w zakładce „Mój profil”; złożenie zamówienia wymaga potwierdzenia zgody na zapłatę ceny. Sposób zapłaty, termin wykonania eksportu i sposób przekazania kopii danych Operator uzgadnia z Użytkownikiem wiadomością e-mail przed wykonaniem eksportu.
 12. Odpłatność, o której mowa w ust. 11, dotyczy wyłącznie usługi eksportu technicznego danych Konta. Realizacja praw osoby, której dane dotyczą, wynikających z RODO, w szczególności prawa dostępu do danych osobowych i otrzymania ich kopii (art. 15 RODO) oraz prawa do przenoszenia danych (art. 20 RODO), jest bezpłatna i następuje na zwykłe żądanie przesłane pocztą elektroniczną na adres wskazany w Polityce prywatności.
 
@@ -2352,12 +2337,10 @@ Obowiązuje od: 23.10.2026 r.
 
 1. Usługa ma charakter wyłącznie informacyjny, analityczny i pomocniczy.
 2. Wynik stanowi opracowanie oparte na Materiałach przekazanych przez Użytkownika oraz stanie prawnym i orzeczniczym aktualnym na dzień jego sporządzenia.
-3. Wynik nie stanowi porady prawnej w rozumieniu czynności wykonywanych przez adwokata lub radcę prawnego, nie stanowi gwarancji określonego efektu oraz nie zastępuje indywidualnej konsultacji z profesjonalnym pełnomocnikiem.
+3. Wynik nie stanowi gwarancji określonego efektu postępowania ani rozstrzygnięcia.
 4. Operator nie gwarantuje określonego wyniku postępowania sądowego, administracyjnego, egzekucyjnego ani jakiegokolwiek innego.
 5. Wszelkie wskazania dotyczące możliwych działań, argumentów, ryzyk, szans powodzenia albo rekomendowanych kierunków postępowania mają charakter ocenny, warunkowy i prognostyczny.
 6. Decyzję o wykorzystaniu Wyniku, złożeniu pisma, przyjęciu określonej strategii, wszczęciu postępowania lub powstrzymaniu się od działania podejmuje wyłącznie Użytkownik na własną odpowiedzialność.
-7. Operator zaleca, aby przed podjęciem istotnych czynności procesowych, majątkowych lub organizacyjnych Użytkownik skonsultował Wynik z adwokatem, radcą prawnym lub innym właściwym specjalistą.
-8. Operator nie świadczy usług objętych obowiązkowym ubezpieczeniem odpowiedzialności cywilnej zawodowej wymaganym od adwokatów i radców prawnych, o ile wyraźnie nie wskazano inaczej.
 
 ## § 10. Odpowiedzialność i ograniczenia odpowiedzialności
 
@@ -2392,9 +2375,9 @@ Obowiązuje od: 23.10.2026 r.
 6. Oświadczenia, o których mowa w ust. 3, Użytkownik składa również w formularzu zamówienia Produktu, a Operator potwierdza je zgodnie z ust. 4. W przypadku Analizy VIP prawo odstąpienia wygasa na zasadach określonych w ust. 2 z chwilą dostarczenia indywidualnej analizy sprawy, o której mowa w § 8c ust. 3.
 7. Umowa o pakiet LexArena obejmuje dostęp do symulatora, raporty stanowiące Treść cyfrową oraz, w pakietach LexArena Live i LexArena Premium, świadczenia z udziałem osoby, o których mowa w § 8b ust. 6. Konsument i Przedsiębiorca na prawach konsumenta mogą odstąpić od tej Umowy w terminie 14 dni od dnia jej zawarcia. Prawo odstąpienia wygasa przed upływem tego terminu wyłącznie wtedy, gdy Operator w pełni wykonał Umowę, tj. Użytkownik wykorzystał wszystkie sesje pakietu i otrzymał raporty, a w pakietach LexArena Live i LexArena Premium wykonano również świadczenia, o których mowa w § 8b ust. 6, przy spełnieniu warunków określonych w ust. 2 (art. 38 ust. 1 pkt 1 i 13 ustawy o prawach konsumenta).
 8. Konsument i Przedsiębiorca na prawach konsumenta mogą odstąpić od Umowy o Abonament albo o Plan konta w terminie 14 dni od dnia jej zawarcia. Rezygnacja, o której mowa w § 8a ust. 6 i § 8d ust. 9, nie wyłącza prawa odstąpienia. Po otrzymaniu oświadczenia o odstąpieniu Operator niezwłocznie kończy Abonament albo Plan konta.
-9. Jeżeli Konsument albo Przedsiębiorca na prawach konsumenta odstępuje od Umowy o pakiet LexArena, o Abonament, o Plan konta albo o pakiet Kredytów AI lub Zapytanie jednorazowe po rozpoczęciu świadczenia na jego żądanie, złożone zgodnie z ust. 3, a przed pełnym wykonaniem Umowy, zobowiązany jest do zapłaty za świadczenia spełnione do chwili odstąpienia; w przypadku Kredytów AI i Zapytań jednorazowych świadczeniem spełnionym są Zapytania AI wykonane przed odstąpieniem. Kwotę tę oblicza się proporcjonalnie do zakresu spełnionego świadczenia, z uwzględnieniem ceny określonej w Umowie (art. 35 ustawy o prawach konsumenta); pozostałą część ceny Operator zwraca na zasadach określonych w informacji o odstąpieniu od umowy.
+9. Jeżeli Konsument albo Przedsiębiorca na prawach konsumenta odstępuje od Umowy o pakiet LexArena, o Abonament, o Plan konta albo o pakiet Kredytów analitycznych lub Zapytanie jednorazowe po rozpoczęciu świadczenia na jego żądanie, złożone zgodnie z ust. 3, a przed pełnym wykonaniem Umowy, zobowiązany jest do zapłaty za świadczenia spełnione do chwili odstąpienia; w przypadku Kredytów analitycznych i Zapytań jednorazowych świadczeniem spełnionym są Zapytania do asystenta wykonane przed odstąpieniem. Kwotę tę oblicza się proporcjonalnie do zakresu spełnionego świadczenia, z uwzględnieniem ceny określonej w Umowie (art. 35 ustawy o prawach konsumenta); pozostałą część ceny Operator zwraca na zasadach określonych w informacji o odstąpieniu od umowy.
 10. Postanowień niniejszego paragrafu nie stosuje się do Użytkownika zawierającego Umowę o pakiet Kredytów B2B, który nie jest Konsumentem ani Przedsiębiorcą na prawach konsumenta (§ 8a ust. 10).
-11. Prawo odstąpienia od Umowy o pakiet Kredytów AI albo o Zapytanie jednorazowe wygasa z chwilą pełnego wykonania Umowy, tj. wykorzystania wszystkich nabytych Kredytów AI albo Zapytań jednorazowych, jeżeli Użytkownik złożył oświadczenia, o których mowa w ust. 3.
+11. Prawo odstąpienia od Umowy o pakiet Kredytów analitycznych albo o Zapytanie jednorazowe wygasa z chwilą pełnego wykonania Umowy, tj. wykorzystania wszystkich nabytych Kredytów analitycznych albo Zapytań jednorazowych, jeżeli Użytkownik złożył oświadczenia, o których mowa w ust. 3.
 
 ## § 12. Reklamacje
 
@@ -2410,7 +2393,7 @@ Obowiązuje od: 23.10.2026 r.
 5. Operator rozpatrzy reklamację w terminie 14 dni od dnia jej otrzymania, a jeżeli dla jej rozpoznania niezbędne jest uzupełnienie informacji przez Użytkownika, termin biegnie od dnia otrzymania uzupełnienia w zakresie niezbędnym do rozpoznania reklamacji.
 6. O wyniku rozpatrzenia reklamacji Operator informuje Użytkownika drogą elektroniczną.
 7. Samo niezadowolenie Użytkownika z treści oceny prawnej albo z tego, że wynik sprawy różni się od oczekiwanego, nie jest niezgodnością Usługi z Umową, jeżeli Usługa została wykonana zgodnie z jej charakterem, zakresem Zamówienia oraz informacyjnym profilem określonym w Regulaminie i OWU. Nie wyłącza to uprawnień Konsumenta z tytułu niezgodności z umową ani innych uprawnień wynikających z przepisów bezwzględnie obowiązujących.
-8. Postanowienia ust. 1–7 stosuje się do reklamacji dotyczących Produktów, w szczególności dostępności funkcji Abonamentu i API, Planu konta, Przestrzeni konta, DanacoLex i rozliczenia Zapytań AI, przebiegu sesji i raportu LexArena, wykonania świadczeń z udziałem osoby oraz dotrzymania terminu dostarczenia Analizy VIP. W reklamacji dotyczącej Produktu należy wskazać numer zamówienia podany w potwierdzeniu zamówienia.
+8. Postanowienia ust. 1–7 stosuje się do reklamacji dotyczących Produktów, w szczególności dostępności funkcji Abonamentu i API, Planu konta, Przestrzeni konta, DanacoLex i rozliczenia Zapytań do asystenta, przebiegu sesji i raportu LexArena, wykonania świadczeń z udziałem osoby oraz dotrzymania terminu dostarczenia Analizy VIP. W reklamacji dotyczącej Produktu należy wskazać numer zamówienia podany w potwierdzeniu zamówienia.
 
 ## § 13. Pozasądowe sposoby rozpatrywania sporów
 
@@ -2502,7 +2485,7 @@ Obowiązuje od: 08.10.2026 r.
 1. Dane osobowe mogą być przekazywane podmiotom współpracującym z Administratorem wyłącznie w zakresie niezbędnym do realizacji celów przetwarzania, w szczególności:
    - a) dostawcom hostingu, poczty elektronicznej i infrastruktury IT (w szczególności OVH SAS, Cloudflare, Inc. i Resend);  
    - b) operatorom płatności (Stripe Payments Europe, Ltd.);  
-   - c) dostawcy modelu językowego Claude (Anthropic PBC, Stany Zjednoczone), któremu przekazywana jest treść zgłoszenia sprawy oraz pytania kierowane do asystenta na Platformie, wyłącznie w celu przygotowania zamówionej analizy albo odpowiedzi asystenta;  
+   - c) dostawcy usług przetwarzania danych i infrastruktury informatycznej (Anthropic PBC, Stany Zjednoczone), któremu przekazywana jest treść zgłoszenia sprawy oraz pytania kierowane do asystenta na Platformie, wyłącznie w celu przygotowania zamówionej analizy albo odpowiedzi asystenta;  
    - d) dostawcom narzędzi bezpieczeństwa i wsparcia technicznego;  
    - e) biuru rachunkowemu, doradcom i kancelariom współpracującym;  
    - f) organom publicznym, jeżeli obowiązek ujawnienia wynika z przepisów prawa.
@@ -2544,7 +2527,7 @@ Obowiązuje od: 08.10.2026 r.
 
 1. Dane osobowe mogą być przekazywane poza Europejski Obszar Gospodarczy, jeżeli Administrator korzysta z usług dostawców technologicznych lub płatniczych działających poza EOG.
 2. W takim przypadku Administrator stosuje mechanizmy wymagane przez obowiązujące przepisy prawa, w szczególności standardowe klauzule umowne albo inne odpowiednie zabezpieczenia.
-3. Dane przekazywane dostawcy modelu językowego, o którym mowa w § 4 ust. 1 lit. c), trafiają do Stanów Zjednoczonych na zasadach określonych w warunkach tej usługi; szczegóły opisuje Polityka prywatności (§ 14).
+3. Dane przekazywane dostawcy usług przetwarzania danych, o którym mowa w § 4 ust. 1 lit. c), trafiają do Stanów Zjednoczonych na zasadach określonych w warunkach tej usługi; szczegóły opisuje Polityka prywatności (§ 14).
 
 ## § 9. Zautomatyzowane podejmowanie decyzji
 
@@ -2564,7 +2547,7 @@ Obowiązuje od: 08.10.2026 r.
 
 1. Aplikacja, serwer analizy oraz baza prawa Danaco LEX działają na serwerach OVH SAS w centrum danych we Francji (Unia Europejska).
 2. Zgłoszenia i załączniki są przechowywane w usługach Cloudflare, Inc. (baza danych w regionie europejskim — Europa Wschodnia; lokalizację plików wyznacza dostawca). Ruch do Platformy przechodzi przez sieć dostarczania treści Cloudflare.
-3. Do przygotowania analizy treść zgłoszenia i pytania kierowane do asystenta są przekazywane do modelu językowego Claude (Anthropic PBC, Stany Zjednoczone).
+3. Do przygotowania analizy treść zgłoszenia i pytania kierowane do asystenta są przekazywane dostawcy usług przetwarzania danych i infrastruktury informatycznej (Anthropic PBC, Stany Zjednoczone).
 4. Płatności obsługuje Stripe Payments Europe, Ltd., a wiadomości transakcyjne wysyła Resend (Plus Five Five, Inc., Stany Zjednoczone).
 
 ## Dlaczego nie „wszystko w UE”
@@ -2585,7 +2568,7 @@ Obowiązuje od: 08.10.2026 r.
 
 ## Czego nie obiecujemy
 
-Nie stosujemy szyfrowania „end-to-end” w rozumieniu uniemożliwiającym przetwarzanie treści po stronie Operatora: treść zgłoszenia musi być odczytana przez system analizy i przekazana dostawcy modelu językowego, aby przygotować analizę.
+Nie stosujemy szyfrowania „end-to-end” w rozumieniu uniemożliwiającym przetwarzanie treści po stronie Operatora: treść zgłoszenia musi być odczytana przez system analizy i przekazana dostawcy usług przetwarzania danych, aby przygotować analizę.
 
 ## Ważne zastrzeżenie
 

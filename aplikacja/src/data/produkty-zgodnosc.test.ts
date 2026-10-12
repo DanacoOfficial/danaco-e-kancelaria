@@ -38,7 +38,7 @@ describe("zgodność produktów witryny i Workera", () => {
     expect(PRODUKTY["lexarena-solo"].lexarena).toEqual({ sesji: 1, rund: 20, dniDostepu: 90 });
     expect(PRODUKTY["lexarena-live"].lexarena?.dniDostepu).toBe(180);
     expect(PRODUKTY["lexarena-premium"].lexarena).toMatchObject({ sesji: 3, dniDostepu: 365 });
-    expect(LEXARENA).toContain("Do 20 rund pytań AI-sędzia");
+    expect(LEXARENA).toContain("Do 20 rund pytań sędziego i przeciwnika");
     expect(LEXARENA).toContain("Dostęp 90 dni");
     expect(LEXARENA).toContain("3 sesje symulacji");
   });
@@ -75,7 +75,7 @@ describe("zgodność produktów witryny i Workera", () => {
     expect(zrodlo("data", "legal", "md", "faq-b2b-platforma.md")).not.toMatch(/7 warstw/);
     const regulamin = zrodlo("data", "legal", "md", "regulamin.md");
     expect(regulamin).not.toMatch(/fine-tuning|On-premise|White-label|do 50 analiz|do 500 analiz|abonament B2B|abonamenty B2B/i);
-    expect(regulamin).toContain("Starter (5 000 Kredytów AI) — 300 € netto");
+    expect(regulamin).toContain("Starter (5 000 Kredytów analitycznych) — 300 € netto");
     for (const plik of ["faq-b2b-platforma.md", "faq-b2b-diagnostyka.md", "faq-b2b-paragraf.md", "faq-b2b-narzedzia.md"]) {
       expect(zrodlo("data", "legal", "md", plik), plik).not.toMatch(/Hard Controller|LexCase|LexFlow|LexQuery/);
     }

@@ -147,11 +147,11 @@ const faqItems = [
   },
   {
     q: "Czy wynik analizy nadaje się bezpośrednio do złożenia w sądzie?",
-    a: "Gotowe pismo procesowe jest zredagowane w sposób odpowiadający standardom kancelarii prawnych i może być złożone bezpośrednio po podpisaniu. Zalecamy jednak zapoznanie się z treścią i — przy sprawach o dużej wartości — konsultację z adwokatem lub radcą prawnym przed złożeniem.",
+    a: "Gotowe pismo procesowe jest zredagowane w sposób odpowiadający standardom kancelarii prawnych i może być złożone bezpośrednio po podpisaniu.",
   },
   {
     q: "Co się dzieje z moimi dokumentami po analizie?",
-    a: "Połączenie jest szyfrowane (TLS 1.3), a dane w usługach Cloudflare — w spoczynku (AES-256). Aplikacja działa na serwerach w UE; do analizy treść zgłoszenia trafia do modelu Claude (Anthropic, USA). Dokumentów nie sprzedajemy i nie wykorzystujemy do trenowania własnych modeli. Okresy przechowywania opisuje Polityka prywatności, a dane możesz usunąć w panelu konta.",
+    a: "Połączenie jest szyfrowane (TLS 1.3), a dane w usługach Cloudflare — w spoczynku (AES-256). Aplikacja działa na serwerach w UE; do analizy treść zgłoszenia trafia do dostawcy usług przetwarzania danych (Anthropic, USA). Dokumentów nie sprzedajemy i nie wykorzystujemy do budowy własnych baz wiedzy. Okresy przechowywania opisuje Polityka prywatności, a dane możesz usunąć w panelu konta.",
   },
   {
     q: "Czy mogę złożyć nowe zgłoszenie jeśli sprawa się rozwinie?",

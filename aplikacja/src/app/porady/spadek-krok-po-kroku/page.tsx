@@ -14,7 +14,7 @@ export const metadata: Metadata = {
     title: P.title,
     description: P.meta,
     url: URL_STRONY,
-    siteName: "e-kancelaria.app",
+    siteName: "e-kancelaria.app — Kancelaria pomocy prawnej online",
     locale: "pl_PL",
     type: "article",
   },

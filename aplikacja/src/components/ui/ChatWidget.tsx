@@ -332,7 +332,8 @@ export default function ChatWidget() {
     const sprawdz = () => {
       ramka = 0;
       const obszary = [...(bubbleWrapRef.current?.children ?? [])].map((el) => el.getBoundingClientRect());
-      setUstepuje(czyNachodzi(obszary, prostokatyChronionych()));
+      // Otwarte okno (np. zamówienie produktu w portalu) ma pierwszeństwo: dymek chowa się w całości.
+      setUstepuje(!!document.querySelector("[data-czat-ukryj]") || czyNachodzi(obszary, prostokatyChronionych()));
     };
     const zaplanuj = () => { if (!ramka) ramka = requestAnimationFrame(sprawdz); };
     zaplanuj();

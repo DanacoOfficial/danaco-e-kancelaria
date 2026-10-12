@@ -24,6 +24,7 @@ export default async function StronaBazyLex({ searchParams }: { searchParams?: P
       tytul="DanacoLex"
       opis="Repozytorium aktów prawnych i orzecznictwa jest bezpłatne w ramach każdego konta. Limity dotyczą wyłącznie wyszukiwarki z asystentem. Przepis, orzeczenie albo komentarz zapiszesz w swojej przestrzeni jako notatkę albo dokument PDF."
     >
+      <div data-czat-omija>
       <div className="grid sm:grid-cols-3 gap-3 mb-8">
         <form action="/repozytorium" method="get" role="search" className="sm:col-span-2 flex flex-wrap gap-2">
           <label htmlFor="repo-fraza" className="sr-only">Szukaj aktu albo przepisu w repozytorium</label>
@@ -39,6 +40,7 @@ export default async function StronaBazyLex({ searchParams }: { searchParams?: P
         </div>
       </div>
       <Wyszukiwarka zapytaniePoczatkowe={(q || "").slice(0, 300)} />
+      </div>
     </UkladPanelu>
   );
 }

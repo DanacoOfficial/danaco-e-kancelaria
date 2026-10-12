@@ -134,7 +134,7 @@ function buildAnalysisResult(sessionId: string, r: WorkerResult): AnalysisResult
     id: sessionId,
     status: "completed",
     diagnosticSteps: steps,
-    findings: data.findings ?? [],
+    findings: Array.isArray(data.findings) ? data.findings : [],
     meta: data._meta ? {
       legalDataDate: data._meta.legalDataDate,
       generatedAt: data._meta.generatedAt,
@@ -142,15 +142,15 @@ function buildAnalysisResult(sessionId: string, r: WorkerResult): AnalysisResult
       confidence: data._meta.confidence,
       confidenceNote: data._meta.confidenceNote,
     } : undefined,
-    action: data.action ?? {
+    action: data.action && typeof data.action.title === "string" && typeof data.action.description === "string" ? data.action : {
       title: "Analiza zakończona",
       description: typeof data.raw === "string" && data.raw.length < 500 && !data.raw.startsWith("{")
         ? data.raw
         : "Wynik analizy został przygotowany.",
     },
-    layers: data.layers ?? [],
-    rulings: data.rulings ?? [],
-    pismo: data.pismo ?? null,
+    layers: Array.isArray(data.layers) ? data.layers : [],
+    rulings: Array.isArray(data.rulings) ? data.rulings : [],
+    pismo: data.pismo && typeof data.pismo === "object" ? data.pismo : null,
     mapaSprawy: data.mapa_sprawy ?? null,
     kartaKontrolna: data.karta_kontrolna ?? null,
   };

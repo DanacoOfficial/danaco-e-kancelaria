@@ -16,9 +16,13 @@ export const TAG_TYLKO_PO_ZGODZIE = (process.env.NEXT_PUBLIC_GOOGLE_ADS_TRYB || 
 export type RodzajKonwersji = "zgloszenie" | "koszyk" | "zakup" | "wynik";
 
 // Etykiety działań konwersji (Google Ads → Cele → Konwersje → Tag). Brak etykiety = zdarzenie idzie tylko pod nazwą.
+// Etykiety „Rozpoczęcie zgłoszenia” i „Przejście do kasy” (działania drugorzędne założone 12.10.2026, nie sterują stawkami)
+// są publiczne (widoczne w źródle strony), więc mają wartości domyślne jak identyfikator tagu; zmienna środowiskowa ma pierwszeństwo.
+const ETYKIETA_ZGLOSZENIE_DOMYSLNA = "fk6GCOD-sJodEMXKrdNE";
+const ETYKIETA_KOSZYK_DOMYSLNA = "z0v-COP-sJodEMXKrdNE";
 const ETYKIETY: Record<RodzajKonwersji, string | undefined> = {
-  zgloszenie: process.env.NEXT_PUBLIC_GOOGLE_ADS_ETYKIETA_ZGLOSZENIE,
-  koszyk: process.env.NEXT_PUBLIC_GOOGLE_ADS_ETYKIETA_KOSZYK,
+  zgloszenie: process.env.NEXT_PUBLIC_GOOGLE_ADS_ETYKIETA_ZGLOSZENIE || ETYKIETA_ZGLOSZENIE_DOMYSLNA,
+  koszyk: process.env.NEXT_PUBLIC_GOOGLE_ADS_ETYKIETA_KOSZYK || ETYKIETA_KOSZYK_DOMYSLNA,
   zakup: process.env.NEXT_PUBLIC_GOOGLE_ADS_ETYKIETA_ZAKUP,
   wynik: process.env.NEXT_PUBLIC_GOOGLE_ADS_ETYKIETA_WYNIK,
 };

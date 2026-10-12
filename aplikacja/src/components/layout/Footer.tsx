@@ -84,6 +84,23 @@ const PLATFORMA_LINKS = [
   { label: "Pomoc pro bono", href: "/pro-bono" },
 ];
 
+// Strony tematów pomocy widoczne w stopce każdej podstrony (wewnętrzne linkowanie, SEO 12.10.2026: strony /pomoc/<temat> miały
+// 1–2 odsyłacze przychodzące i Google ich nie znał). Lista zgodna ze STRONY_POMOCY (data/landing-pomoc.ts); osobna stała, bo plik
+// z treścią stron jest duży i nie wchodzi do skryptów stopki.
+const TEMATY_POMOCY: Array<{ slug: string; nazwa: string }> = [
+  { slug: "nakaz-zaplaty", nazwa: "Nakaz zapłaty" },
+  { slug: "wezwanie-parking", nazwa: "Wezwanie z parkingu" },
+  { slug: "windykacja-komornik", nazwa: "Windykacja i komornik" },
+  { slug: "pismo-procesowe", nazwa: "Pismo do sądu" },
+  { slug: "rozwod", nazwa: "Rozwód" },
+  { slug: "alimenty", nazwa: "Alimenty" },
+  { slug: "spadek", nazwa: "Spadek i zachowek" },
+  { slug: "wypowiedzenie-praca", nazwa: "Wypowiedzenie umowy o pracę" },
+  { slug: "umowa", nazwa: "Umowa przed podpisem" },
+  { slug: "najem", nazwa: "Najem" },
+  { slug: "konsument", nazwa: "Reklamacja i zwrot" },
+];
+
 const POLITYKA_LINKS: Array<{ label: string; href?: string; panel?: string }> = [
   { label: "Regulamin", href: "/regulamin" },
   { label: "OWU", href: "/owu" },
@@ -373,6 +390,20 @@ export default function Footer() {
             </nav>
 
           </div>
+
+          {/* ── Pomoc według tematu (odsyłacze do /pomoc/<temat>) ────── */}
+          <nav aria-label="Pomoc według tematu sprawy" className="border-t border-white/[0.08] pt-5 pb-5">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-[var(--color-brand-gold)] mb-2">
+              <Link href="/pomoc" className="hover:underline">Pomoc według tematu sprawy</Link>
+            </h2>
+            <ul className="flex flex-wrap gap-x-5 gap-y-0.5">
+              {TEMATY_POMOCY.map((t) => (
+                <li key={t.slug}>
+                  <Link href={`/pomoc/${t.slug}`} className={LINK_CLASS}>{t.nazwa}</Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
 
           {/* ── Bottom meta ──────────────────────────────────────────── */}
           <div className="border-t border-white/[0.08] pt-6 pb-2 space-y-3">

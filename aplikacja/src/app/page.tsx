@@ -31,19 +31,19 @@ const FinalCTA      = dynamic(() => import("@/components/landing/FinalCTA"));
 export const metadata: Metadata = {
   // Strona glowna nie dostaje sufiksu z szablonu layoutu (zmierzone 04.09), wiec marka jawnie.
   // Marka na początku tytułu: strona główna była na pozycjach 65–96 dla własnej nazwy (SEO-N1).
-  title: { absolute: `e-kancelaria.app — pomoc prawna online, pismo ${KROTKO_CZAS_ANALIZY}` },
+  title: { absolute: "e-kancelaria.app — Kancelaria pomocy prawnej online" },
   description:
-    "Pomoc prawna online w całej Polsce: pozew, rozwód, alimenty, sprzeciw od nakazu zapłaty, analiza umów. Analiza od 149 zł netto, gotowe pismo procesowe od 399 zł netto, bez rejestracji.",
+    `Pomoc prawna online: sprzeciw od nakazu zapłaty, pozew o rozwód, alimenty, spadek. Analiza od 149 zł netto, pismo od 399 zł netto, wynik ${KROTKO_CZAS_ANALIZY}.`,
   alternates: { canonical: "https://e-kancelaria.app" },
   openGraph: {
-    title: `e-kancelaria.app — pomoc prawna online, pismo ${KROTKO_CZAS_ANALIZY}`,
+    title: "e-kancelaria.app — Kancelaria pomocy prawnej online",
     description:
       `Gotowe pismo procesowe — ${KROTKO_CZAS_ANALIZY} ${POCZATEK_LICZENIA}. Rozwód, alimenty, nakaz zapłaty, podział majątku, analiza umów — bez wizyty u prawnika.`,
     url: "https://e-kancelaria.app",
-    siteName: "e-kancelaria.app",
+    siteName: "e-kancelaria.app — Kancelaria pomocy prawnej online",
     locale: "pl_PL",
     type: "website",
-    images: [{ url: "https://e-kancelaria.app/og-image.png", width: 1200, height: 630, alt: "e-kancelaria.app — Pomoc prawna online" }],
+    images: [{ url: "https://e-kancelaria.app/og-image.png", width: 1200, height: 630, alt: "e-kancelaria.app — Kancelaria pomocy prawnej online" }],
   },
 };
 
@@ -53,10 +53,20 @@ const legalServiceSchema = {
   "@type": "LegalService",
   name: "e-kancelaria.app",
   description: "Platforma pomocy prawnej online — analiza dokumentów, strategia działania i gotowe pisma procesowe",
+  serviceType: ["Analiza prawna online", "Projekt pisma procesowego", "Baza przepisów DanacoLex"],
+  // Frazy w danych strukturalnych, nie w treści strony (decyzja właściciela R47): nazwy alternatywne, tematy i zasięg.
+  alternateName: ["Kancelaria pomocy prawnej online", "Pomoc prawna online", "Analiza prawna online"],
+  slogan: "Kancelaria pomocy prawnej online",
+  knowsAbout: ["sprzeciw od nakazu zapłaty", "pozew o rozwód", "pozew o zapłatę", "pozew o alimenty", "odrzucenie spadku", "zachowek", "odwołanie od wypowiedzenia",
+    "skarga na komornika", "wezwanie do zapłaty", "reklamacja towaru", "kodeksy i akty prawne online", "orzeczenia sądowe"],
   url: "https://e-kancelaria.app",
   provider: { "@id": "https://e-kancelaria.app/#organizacja" },
   priceRange: "149–1000 PLN netto",
-  areaServed: { "@type": "Country", name: "PL" },
+  areaServed: [
+    { "@type": "Country", name: "PL" },
+    ...["Warszawa", "Kraków", "Wrocław", "Poznań", "Gdańsk", "Łódź", "Katowice", "Szczecin", "Lublin", "Bydgoszcz", "Białystok", "Częstochowa", "Toruń", "Gdynia", "Radom"]
+      .map((name) => ({ "@type": "City", name })),
+  ],
   availableLanguage: "pl",
 };
 

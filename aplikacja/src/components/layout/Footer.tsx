@@ -88,6 +88,16 @@ const PLATFORMA_LINKS = [
 // Strony tematów pomocy widoczne w stopce każdej podstrony (wewnętrzne linkowanie, SEO 12.10.2026: strony /pomoc/<temat> miały
 // 1–2 odsyłacze przychodzące i Google ich nie znał). Lista zgodna ze STRONY_POMOCY (data/landing-pomoc.ts); osobna stała, bo plik
 // z treścią stron jest duży i nie wchodzi do skryptów stopki.
+// Kodeksy z indeksu Google (`indeksowany: true` w data/przepisy.ts): odsyłacze ze stopki do stron „kodeks … online”.
+const KODEKSY_ONLINE: Array<{ slug: string; nazwa: string }> = [
+  { slug: "kodeks-cywilny", nazwa: "Kodeks cywilny" },
+  { slug: "kodeks-postepowania-cywilnego", nazwa: "Kodeks postępowania cywilnego" },
+  { slug: "kodeks-karny", nazwa: "Kodeks karny" },
+  { slug: "kodeks-pracy", nazwa: "Kodeks pracy" },
+  { slug: "kodeks-rodzinny-i-opiekunczy", nazwa: "Kodeks rodzinny i opiekuńczy" },
+  { slug: "kodeks-postepowania-administracyjnego", nazwa: "Kodeks postępowania administracyjnego" },
+];
+
 const TEMATY_POMOCY: Array<{ slug: string; nazwa: string }> = [
   { slug: "nakaz-zaplaty", nazwa: "Nakaz zapłaty" },
   { slug: "wezwanie-parking", nazwa: "Wezwanie z parkingu" },
@@ -403,6 +413,23 @@ export default function Footer() {
                   <Link href={`/pomoc/${t.slug}`} className={LINK_CLASS}>{t.nazwa}</Link>
                 </li>
               ))}
+            </ul>
+          </nav>
+
+          {/* ── Kodeksy i akty prawne online (odsyłacze do /przepisy/<akt>; tylko akty z indeksu Google) ── */}
+          <nav aria-label="Kodeksy i akty prawne online" className="border-t border-white/[0.08] pt-5 pb-5">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-[var(--color-brand-gold)] mb-2">
+              <Link href="/przepisy" className="hover:underline">Kodeksy i akty prawne online</Link>
+            </h2>
+            <ul className="flex flex-wrap gap-x-5 gap-y-0.5">
+              {KODEKSY_ONLINE.map((k) => (
+                <li key={k.slug}>
+                  <Link href={`/przepisy/${k.slug}`} className={LINK_CLASS}>{k.nazwa}</Link>
+                </li>
+              ))}
+              <li>
+                <Link href="/precedensy" className={LINK_CLASS}>Orzeczenia sądowe</Link>
+              </li>
             </ul>
           </nav>
 

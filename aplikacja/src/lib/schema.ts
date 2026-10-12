@@ -137,6 +137,8 @@ export function localBusinessSchema(input: LocalBusinessInput) {
     "@type": "Service",
     name: `e-kancelaria.app — ${input.serviceType} ${input.cityLocative ?? input.cityName}`,
     description: input.description,
+    // Nazwy alternatywne z miastem (R47: frazy w metadanych); bez „adwokat/radca/kancelaria adwokacka” — usługa nią nie jest.
+    alternateName: [`Pomoc prawna ${input.cityName}`, `Pomoc prawna online ${input.cityName}`, `Analiza prawna online ${input.cityName}`],
     url,
     image: `${SITE_URL}/og-image.png`,
     priceRange: "149–1000 PLN netto",

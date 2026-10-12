@@ -8,13 +8,13 @@ import { AKTY_PRZEPISOW, adresArtykulu, numerCzytelny } from "@/data/przepisy";
 import { kontekstArtykulu } from "@/data/przepisy-kontekst";
 
 export const metadata: Metadata = {
-  title: "Przepisy — baza prawa polskiego",
+  title: "Przepisy online — baza prawa polskiego",
   description:
-    "Baza przepisów polskiego prawa: kodeks cywilny, postępowania cywilnego, karny, pracy, rodzinny. Pełne brzmienie artykułów z metryką aktu i orzecznictwem.",
+    "Przepisy online: kodeksy i akty prawne z pełnym brzmieniem artykułów, stanem obowiązywania i datą wejścia w życie. Baza przepisów LEX — DanacoLex.",
   alternates: { canonical: "https://e-kancelaria.app/przepisy" },
   openGraph: {
-    title: "Przepisy — baza prawa polskiego | e-kancelaria.app",
-    description: "Pełne brzmienie artykułów najważniejszych kodeksów z metryką aktu.",
+    title: "Przepisy online — baza prawa polskiego | e-kancelaria.app",
+    description: "Kodeksy i akty prawne online: pełne brzmienie artykułów z metryką aktu. Baza przepisów LEX — DanacoLex.",
     url: "https://e-kancelaria.app/przepisy",
     siteName: "e-kancelaria.app",
     locale: "pl_PL",
@@ -33,10 +33,10 @@ export default function PrzepisyHub() {
           <nav aria-label="Ścieżka" className="text-sm text-[var(--color-text-muted)] mb-6">
             <Link href="/" className="hover:underline">Start</Link> · Przepisy
           </nav>
-          <h1 className="text-3xl sm:text-4xl font-semibold mb-4">Baza przepisów prawa polskiego</h1>
+          <h1 className="text-3xl sm:text-4xl font-semibold mb-4">Baza przepisów prawa polskiego online</h1>
           <p className="text-[var(--color-text-secondary)] max-w-2xl mb-10">
-            Pełne brzmienie artykułów najważniejszych kodeksów wraz z metryką aktu — stanem obowiązywania i datą wejścia w życie.
-            Dane pochodzą z bazy prawa Danaco LEX. Masz sprawę na tle konkretnego przepisu? Zamów jej analizę.
+            Kodeksy i akty prawne online: pełne brzmienie artykułów najważniejszych kodeksów wraz z metryką aktu — stanem obowiązywania i datą wejścia w życie.
+            Dane pochodzą z bazy prawa Danaco LEX (DanacoLex); przeglądanie repozytorium jest bez opłat. Masz sprawę na tle konkretnego przepisu? Zamów jej analizę.
           </p>
           {/* Wejscie do wyszukiwarki — dla osoby, ktora nie wie, w ktorym
               kodeksie szukac, lista aktow jest slepym zaulkiem. */}

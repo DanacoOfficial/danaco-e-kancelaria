@@ -11,9 +11,9 @@ import PrzepisyWSprawach from "@/components/seo/PrzepisyWSprawach";
 /* ─── METADATA ──────────────────────────────────────────────────────────── */
 
 export const metadata: Metadata = {
-  title: "Usługi prawne",
+  title: "Usługi prawne online — analiza i pisma",
   description:
-    "Usługi prawne e-kancelaria.app: rozwód, alimenty, sprzeciw od nakazu zapłaty, sprawa spadkowa, prawo pracy, windykacja, pisma procesowe — w 15 miastach.",
+    "Usługi prawne online: pozew o rozwód, alimenty, sprzeciw od nakazu zapłaty, spadek, prawo pracy, windykacja — w 15 miastach.",
   keywords: [
     "usługi prawne online",
     "pomoc prawna w Polsce",

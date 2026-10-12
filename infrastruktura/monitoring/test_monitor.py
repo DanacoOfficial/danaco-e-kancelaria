@@ -1,4 +1,4 @@
-"""Testy kontroli spraw i poczty strażnika (alarm_ekancelaria.py) bez sieci.
+"""Testy kontroli spraw i poczty monitor (monitor_ekancelaria.py) bez sieci.
 
 Uruchomienie: python3 -m unittest discover -s infrastruktura/monitoring -p 'test_*.py' -v
 """
@@ -12,7 +12,7 @@ import unittest
 from unittest import mock
 
 spec = importlib.util.spec_from_file_location(
-    "alarm_testowany", os.path.join(os.path.dirname(os.path.abspath(__file__)), "alarm_ekancelaria.py"))
+    "alarm_testowany", os.path.join(os.path.dirname(os.path.abspath(__file__)), "monitor_ekancelaria.py"))
 A = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(A)
 
@@ -57,7 +57,7 @@ class TestKontroliSpraw(unittest.TestCase):
 class TestKontroliPoczty(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
-        self.dziennik = os.path.join(self.tmp.name, "most.log")
+        self.dziennik = os.path.join(self.tmp.name, "proxy.log")
 
     def tearDown(self):
         self.tmp.cleanup()
@@ -72,7 +72,7 @@ class TestKontroliPoczty(unittest.TestCase):
         poczta = {"poczta": {"ostatnieNieudane": [
             {"rodzaj": r, "adres": "kl…@example.com", "blad": "Resend 422", "kiedy": teraz_ms - m * MIN} for r, m in nieudane]}}
         with mock.patch.object(A, "pobierz_worker", return_value=poczta), \
-             mock.patch.object(A, "DZIENNIK_MOSTU", self.dziennik):
+             mock.patch.object(A, "DZIENNIK_PROXY", self.dziennik):
             A.kontrola_poczty(sprawy, teraz_ms)
         return dict(sprawy)
 
@@ -145,8 +145,8 @@ class TestKontroliGeneratora(unittest.TestCase):
 
 
 class TestKontroliLimitowKont(unittest.TestCase):
-    def konto(self, nazwa, karencja_s=0, powod="", rezerwa=False):
-        return {"konto": nazwa, "rezerwa": rezerwa, "karencja_s": karencja_s, "powod": powod if karencja_s else "", "biegi": 0}
+    def konto(self, nazwa, cooldown_s=0, powod="", rezerwa=False):
+        return {"konto": nazwa, "rezerwa": rezerwa, "cooldown_s": cooldown_s, "powod": powod if cooldown_s else "", "biegi": 0}
 
     def uruchom(self, profile, kod=200, tresc=None):
         sprawy = []
@@ -163,7 +163,7 @@ class TestKontroliLimitowKont(unittest.TestCase):
         self.assertEqual(self.uruchom(self.cztery(1)), {})
         self.assertEqual(self.uruchom(self.cztery(2)), {})
 
-    def test_wiekszosc_kont_na_karencji_to_alarm_z_powodem_i_czasem_resetu(self):
+    def test_wiekszosc_kont_na_cooldown_to_alarm_z_powodem_i_czasem_resetu(self):
         profile = self.cztery(3)
         profile[1] = self.konto("b", 90 * 60, "konto")
         wynik = self.uruchom(profile)
@@ -182,7 +182,7 @@ class TestKontroliLimitowKont(unittest.TestCase):
         profile = self.cztery(2) + [self.konto("rez", 600, "limit", rezerwa=True), self.konto("rez2", 600, "limit", rezerwa=True)]
         self.assertEqual(self.uruchom(profile), {})
 
-    def test_brak_odpowiedzi_silnika_nie_jest_alarmem_limitow(self):
+    def test_brak_odpowiedzi_engine_nie_jest_alarmem_limitow(self):
         self.assertEqual(self.uruchom([], kod=0, tresc="Connection refused"), {})
         self.assertEqual(self.uruchom([]), {})
 
@@ -230,9 +230,9 @@ class TestProby(unittest.TestCase):
              mock.patch.object(A, "STAN", stan), \
              mock.patch.object(A, "wyslij") as wyslij, \
              mock.patch("builtins.print"):
-            for nazwa in ("kontrola_http", "kontrola_wyszukiwarki", "kontrola_uslug", "kontrola_wtyczki",
+            for nazwa in ("kontrola_http", "kontrola_wyszukiwarki", "kontrola_uslug", "kontrola_plugin",
                           "kontrola_generatora", "kontrola_limitow_kont", "kontrola_dziennika", "kontrola_gsc", "kontrola_kont_cli",
-                          "kontrola_biegu_silnika",
+                          "kontrola_biegu_engine",
                           "kontrola_zasobow", "kontrola_systemu", "kontrola_spraw", "kontrola_dziennika_workera",
                           "kontrola_poczty"):
                 mock.patch.object(A, nazwa, side_effect=lambda s: s.append(("x", "uwaga"))).start()
@@ -246,10 +246,10 @@ class TestProby(unittest.TestCase):
 
 
 POLECENIE_MIEJSCA = mock.Mock(returncode=0, stderr="", stdout=json.dumps({
-    "miejsce": "e-kancelaria/kontrola-kont", "program": "/magazyn/bin/claude-produkcja",
+    "miejsce": "e-kancelaria/kontrola-kont", "program": "/magazyn/bin/claude-production",
     "argumenty": ["-p", "--output-format", "json", "--model", "claude-haiku-5-5", "--tools", ""],
     "zmienne": {"DISABLE_AUTOUPDATER": "1", "CLAUDE_CONFIG_DIR": "<katalog konfiguracji miejsca>"},
-    "jednostka": ["User=ekancelaria-silnik", "RuntimeMaxSec=120"]}))
+    "jednostka": ["User=ekancelaria-engine", "RuntimeMaxSec=120"]}))
 
 
 class TestKontKli(unittest.TestCase):
@@ -260,9 +260,9 @@ class TestKontKli(unittest.TestCase):
             os.makedirs(profil)
             with open(os.path.join(profil, "oauth-token"), "w", encoding="utf-8") as f:
                 f.write("sk-ant-oat-TAJNY\n")
-            env = os.path.join(katalog, "silnik.env")
+            env = os.path.join(katalog, "engine.env")
             with open(env, "w", encoding="utf-8") as f:
-                f.write(f"SILNIK_PROFILE={profil}\n")
+                f.write(f"ENGINE_PROFILE={profil}\n")
             sprawy = []
             with mock.patch.object(A, "STAN", katalog), mock.patch.object(A, "ENV_ANALIZ_CLI", env), \
                  mock.patch.object(A.subprocess, "run", side_effect=[POLECENIE_MIEJSCA, mock.Mock(returncode=0, stdout="ok", stderr="")]) as run:
@@ -279,9 +279,9 @@ class TestKontKli(unittest.TestCase):
             os.makedirs(profil)
             with open(os.path.join(profil, "oauth-token"), "w", encoding="utf-8") as f:
                 f.write("sk-ant-oat-TAJNY\n")
-            env = os.path.join(katalog, "silnik.env")
+            env = os.path.join(katalog, "engine.env")
             with open(env, "w", encoding="utf-8") as f:
-                f.write(f"SILNIK_PROFILE={profil}\n")
+                f.write(f"ENGINE_PROFILE={profil}\n")
             sprawy = []
             odpowiedzi = [polecenie] + ([kontrola] if kontrola is not None else [])
             with mock.patch.object(A, "STAN", katalog), mock.patch.object(A, "ENV_ANALIZ_CLI", env), \
@@ -293,7 +293,7 @@ class TestKontKli(unittest.TestCase):
         sprawy, run, profil = self.uruchom(POLECENIE_MIEJSCA, mock.Mock(returncode=0, stdout="ok", stderr=""))
         self.assertEqual(run.call_args_list[0][0][0], [A.CODE_CLI, "polecenie", "e-kancelaria/kontrola-kont"])
         argv = run.call_args_list[1][0][0]
-        program = "/magazyn/bin/claude-produkcja"
+        program = "/magazyn/bin/claude-production"
         self.assertEqual(argv[argv.index(program):][:3], [program, "-p", A.PYTANIE_KONTROLNE])
         self.assertIn("--model", argv)
         self.assertEqual(argv[argv.index("--model") + 1], "claude-haiku-5-5")
@@ -354,36 +354,36 @@ class TestKontroliGsc(unittest.TestCase):
         self.assertIn("failed", sprawy[0][1])
 
 
-class TestBieguSilnika(unittest.TestCase):
+class TestBieguEngine(unittest.TestCase):
     def uruchom(self, kod, odp):
         sprawy = []
         with tempfile.TemporaryDirectory() as stan, mock.patch.object(A, "STAN", stan), \
-             mock.patch.object(A, "sekret_silnika", return_value="s"), \
+             mock.patch.object(A, "sekret_engine", return_value="s"), \
              mock.patch.object(A, "pobierz", return_value=(kod, odp)) as pobierz:
-            A.kontrola_biegu_silnika(sprawy)
-            A.kontrola_biegu_silnika(sprawy)   # drugi bieg w ciągu godziny: wynik ze znacznika, bez wywołania
+            A.kontrola_biegu_engine(sprawy)
+            A.kontrola_biegu_engine(sprawy)   # drugi bieg w ciągu godziny: wynik ze znacznika, bez wywołania
             self.assertEqual(pobierz.call_count, 1)
         return sprawy
 
     def test_bieg_dziala(self):
         self.assertEqual(self.uruchom(200, '{"ok": true, "odpowiedz": "x"}'), [])
 
-    def test_blad_piaskownicy_zglaszany_i_pamietany(self):
+    def test_blad_sandbox_zglaszany_i_pamietany(self):
         sprawy = self.uruchom(503, "")
         self.assertEqual(len(sprawy), 2)
         self.assertIn("nie wykonuje biegu", sprawy[0][1])
 
 
-def stan_silnika(czeka=0, w_toku=0, okno_1h=None, udane_7d=1, karencje=(0, 0), wtyczka="/wtyczka"):
-    return {"ok": True, "wtyczka": wtyczka, "kolejka": {"czeka": czeka, "czeka_priorytet": 0, "w_toku": w_toku, "w_toku_priorytet": 0},
-            "profile": [{"konto": f"k{i}", "rezerwa": i == 1, "karencja_s": k,
+def stan_engine(czeka=0, w_toku=0, okno_1h=None, udane_7d=1, cooldowns=(0, 0), plugin="/plugin"):
+    return {"ok": True, "plugin": plugin, "kolejka": {"czeka": czeka, "czeka_priorytet": 0, "w_toku": w_toku, "w_toku_priorytet": 0},
+            "profile": [{"konto": f"k{i}", "rezerwa": i == 1, "cooldown_s": k,
                          "zuzycie": {"okna": {"1h": (okno_1h if i == 0 else None) or {"biegi": 0, "ok": 0}, "7d": {"ok": udane_7d if i == 0 else 0}}}}
-                        for i, k in enumerate(karencje)]}
+                        for i, k in enumerate(cooldowns)]}
 
 
-def stan_lexareny(karencje=(0, 0), miejsce_ok=True):
-    return {"ok": True, "usluga": "ekancelaria-lexarena", "miejsce": {"ok": miejsce_ok, "model": "claude-sonnet"},
-            "profile": [{"konto": f"k{i}", "karencja_s": k} for i, k in enumerate(karencje)]}
+def stan_lexareny(cooldowns=(0, 0), miejsce_ok=True):
+    return {"ok": True, "usluga": "ekancelaria-lexarena-engine", "miejsce": {"ok": miejsce_ok, "model": "claude-sonnet"},
+            "profile": [{"konto": f"k{i}", "cooldown_s": k} for i, k in enumerate(cooldowns)]}
 
 
 class TestTrybuSzybkiego(unittest.TestCase):
@@ -399,10 +399,10 @@ class TestTrybuSzybkiego(unittest.TestCase):
         for cel, wartosc in (("STAN", self.stan), ("PLIK_DIAGNOSTYKI", os.path.join(self.kontrole, "e-kancelaria.json")),
                              ("ODSTEP_POWTORKI_S", 0)):
             mock.patch.object(A, cel, wartosc).start()
-        mock.patch.object(A, "sekret_silnika", return_value="s").start()
+        mock.patch.object(A, "sekret_engine", return_value="s").start()
         mock.patch.object(A, "pobierz_worker", return_value={"sprawy": []}).start()
         self.addCleanup(mock.patch.stopall)
-        self.silnik = stan_silnika()
+        self.engine = stan_engine()
         self.lexarena = stan_lexareny()
         self.martwe = set()
         self.bieg = (200, '{"ok": true}')
@@ -410,13 +410,13 @@ class TestTrybuSzybkiego(unittest.TestCase):
         mock.patch.object(A, "pobierz", side_effect=self.pobierz).start()
 
     def pobierz(self, adres, cialo=None, limit=25, naglowki=None):
-        if adres == A.ASYSTENT_SILNIKA:
+        if adres == A.ASYSTENT_ENGINE:
             self.biegi += 1
             return self.bieg
         if any(f":{port}/" in adres for port in self.martwe):
             return 0, "Connection refused"
-        if adres == A.STAN_SILNIKA:
-            return 200, json.dumps(self.silnik)
+        if adres == A.STAN_ENGINE:
+            return 200, json.dumps(self.engine)
         if adres == A.STAN_LEXARENY:
             return 200, json.dumps(self.lexarena)
         return 200, json.dumps({"ok": True, "sekret_ustawiony": True})
@@ -437,18 +437,18 @@ class TestTrybuSzybkiego(unittest.TestCase):
         self.assertEqual((wynik["wersja"], wynik["zrodlo"], wynik["waznosc_s"]), (1, "e-kancelaria", 300))
         self.assertEqual(self.bledy(wynik), {})
         self.assertEqual({k["klucz"] for k in wynik["kontrole"]},
-                         {"most", "most-przepisy", "most-instytucje", "generator-pdf", "silnik", "wtyczka", "kolejka", "bledy-biegow",
+                         {"proxy", "lex-proxy", "lex-instytucje-proxy", "generator-pdf", "engine", "plugin", "kolejka", "bledy-biegow",
                           "konta", "bieg", "sprawy", "lexarena", "konta-lexarena", "miejsce-lexarena"})
         self.assertEqual(os.stat(A.PLIK_DIAGNOSTYKI).st_mode & 0o777, 0o644)
         self.assertEqual(os.listdir(self.kontrole), ["e-kancelaria.json"])
 
-    def test_most_lezy_alarm_dopiero_po_dwoch_przebiegach_i_wraca(self):
+    def test_proxy_lezy_alarm_dopiero_po_dwoch_przebiegach_i_wraca(self):
         self.martwe = {3100}
         self.assertEqual(self.bledy(self.przebieg(1_000_000)), {})
-        blad = self.bledy(self.przebieg(1_000_060))["most"]
-        self.assertIn("Most analiz nie odpowiada poprawnie na /stan", blad["tekst"])
+        blad = self.bledy(self.przebieg(1_000_060))["proxy"]
+        self.assertIn("Proxy analiz nie odpowiada poprawnie na /stan", blad["tekst"])
         self.assertEqual(blad["od"], "1970-01-12T13:46:40Z")
-        self.assertIn("ekancelaria-most", blad["rada"])
+        self.assertIn("ekancelaria-engine-proxy", blad["rada"])
         self.martwe = set()
         self.assertEqual(self.bledy(self.przebieg(1_000_120)), {})
 
@@ -460,55 +460,55 @@ class TestTrybuSzybkiego(unittest.TestCase):
         stan_pdf.stop()
 
     def test_kolejka_stoi_po_pieciu_minutach(self):
-        self.silnik = stan_silnika(czeka=2, w_toku=0)
+        self.engine = stan_engine(czeka=2, w_toku=0)
         for minuta in range(4):
             self.assertNotIn("kolejka", self.bledy(self.przebieg(1_000_000 + 60 * minuta)))
         self.assertIn("czeka 2 analiz", self.bledy(self.przebieg(1_000_240))["kolejka"]["tekst"])
-        self.silnik = stan_silnika(czeka=2, w_toku=1)
+        self.engine = stan_engine(czeka=2, w_toku=1)
         self.assertNotIn("kolejka", self.bledy(self.przebieg(1_000_300)))
 
     def test_same_bledy_biegow_przez_godzine(self):
-        self.silnik = stan_silnika(okno_1h={"biegi": 4, "ok": 0, "bledy": 3, "limity": 1})
+        self.engine = stan_engine(okno_1h={"biegi": 4, "ok": 0, "bledy": 3, "limity": 1})
         self.przebieg(1_000_000)
         self.assertIn("4 biegów i żaden się nie udał", self.bledy(self.przebieg(1_000_060))["bledy-biegow"]["tekst"])
-        self.silnik = stan_silnika(okno_1h={"biegi": 4, "ok": 1})
+        self.engine = stan_engine(okno_1h={"biegi": 4, "ok": 1})
         self.assertNotIn("bledy-biegow", self.bledy(self.przebieg(1_000_120)))
 
-    def test_wszystkie_konta_na_karencji(self):
-        self.silnik = stan_silnika(karencje=(600, 1200))
+    def test_wszystkie_konta_na_cooldown(self):
+        self.engine = stan_engine(cooldowns=(600, 1200))
         self.przebieg(1_000_000)
         self.assertIn("Wszystkie 2 konta", self.bledy(self.przebieg(1_000_060))["konta"]["tekst"])
-        self.silnik = stan_silnika(karencje=(600, 0))
+        self.engine = stan_engine(cooldowns=(600, 0))
         self.assertNotIn("konta", self.bledy(self.przebieg(1_000_120)))
 
-    def test_lexarena_lezy_alarm_po_dwoch_przebiegach_niezaleznie_od_silnika(self):
-        self.assertNotIn("lexarena", A.ZALEZNE_OD_SILNIKA)
+    def test_lexarena_lezy_alarm_po_dwoch_przebiegach_niezaleznie_od_engine(self):
+        self.assertNotIn("lexarena", A.ZALEZNE_OD_ENGINE)
         self.assertEqual(A.STAN_LEXARENY, "http://127.0.0.1:8798/stan")
-        self.assertIn("ekancelaria-lexarena", A.USLUGI)
+        self.assertIn("ekancelaria-lexarena-engine", A.USLUGI)
         self.martwe = {8798}
         self.assertEqual(self.bledy(self.przebieg(1_000_000)), {})
         bledy = self.bledy(self.przebieg(1_000_060))
-        self.assertEqual(set(bledy), {"lexarena"})  # silnik analiz i próbny bieg działają dalej
-        self.assertIn("Silnik LexArena nie odpowiada poprawnie na /stan", bledy["lexarena"]["tekst"])
-        self.assertIn("ekancelaria-lexarena", bledy["lexarena"]["rada"])
+        self.assertEqual(set(bledy), {"lexarena"})  # engine analiz i próbny bieg działają dalej
+        self.assertIn("Engine LexArena nie odpowiada poprawnie na /stan", bledy["lexarena"]["tekst"])
+        self.assertIn("ekancelaria-lexarena-engine", bledy["lexarena"]["rada"])
         self.assertEqual(self.biegi, 1)
         # Kontrole liczone ze stanu LexAreny nie dają utraty obserwacji, dopóki leży sama LexArena.
         self.assertEqual(set(self.bledy(self.przebieg(1_000_060 + A.WAZNOSC_POMIARU_S + 60))), {"lexarena"})
         self.martwe = set()
         self.assertEqual(self.bledy(self.przebieg(1_001_500)), {})
 
-    def test_silnik_analiz_lezy_lexarena_dziala(self):
+    def test_engine_analiz_lezy_lexarena_dziala(self):
         self.martwe = {8792}
         self.przebieg(1_000_000)
-        self.assertEqual(set(self.bledy(self.przebieg(1_000_060))), {"silnik"})
+        self.assertEqual(set(self.bledy(self.przebieg(1_000_060))), {"engine"})
 
-    def test_wszystkie_konta_lexareny_na_karencji(self):
-        self.lexarena = stan_lexareny(karencje=(600, 1200))
+    def test_wszystkie_konta_lexareny_na_cooldown(self):
+        self.lexarena = stan_lexareny(cooldowns=(600, 1200))
         self.przebieg(1_000_000)
         blad = self.bledy(self.przebieg(1_000_060))
         self.assertEqual(set(blad), {"konta-lexarena"})
-        self.assertIn("Wszystkie 2 konta Claude Code silnika LexArena", blad["konta-lexarena"]["tekst"])
-        self.lexarena = stan_lexareny(karencje=(600, 0))
+        self.assertIn("Wszystkie 2 konta Claude Code engine LexArena", blad["konta-lexarena"]["tekst"])
+        self.lexarena = stan_lexareny(cooldowns=(600, 0))
         self.assertEqual(self.bledy(self.przebieg(1_000_120)), {})
 
     def test_miejsce_lexareny_niesprawne(self):
@@ -523,13 +523,13 @@ class TestTrybuSzybkiego(unittest.TestCase):
     def test_lexarena_bez_probnego_biegu_modelu(self):
         for minuta in range(20):
             self.przebieg(1_000_000 + 60 * minuta)
-        self.assertEqual(self.biegi, 2)  # tylko próbne biegi /asystent silnika (co 15 min), nic z LexAreny
+        self.assertEqual(self.biegi, 2)  # tylko próbne biegi /asystent engine (co 15 min), nic z LexAreny
 
     def test_bieg_co_15_minut_a_po_bledzie_potwierdzenie_po_minucie(self):
         self.przebieg(1_000_000)
         self.przebieg(1_000_060)
         self.assertEqual(self.biegi, 1)
-        self.bieg = (503, '{"ok": false, "kod": "piaskownica", "opis": "bwrap: execvp claude"}')
+        self.bieg = (503, '{"ok": false, "kod": "sandbox", "opis": "bwrap: execvp claude"}')
         self.assertNotIn("bieg", self.bledy(self.przebieg(1_000_900)))
         self.assertEqual(self.biegi, 2)
         blad = self.bledy(self.przebieg(1_000_960))["bieg"]
@@ -543,16 +543,16 @@ class TestTrybuSzybkiego(unittest.TestCase):
 
     def test_udany_bieg_klienta_zastepuje_probny(self):
         self.przebieg(1_000_000)
-        self.silnik = stan_silnika(udane_7d=2)
+        self.engine = stan_engine(udane_7d=2)
         self.przebieg(1_000_840)
         self.przebieg(1_001_000)
         self.assertEqual(self.biegi, 1)
 
-    def test_silnik_lezy_bez_biegu_i_bez_kontroli_kolejki(self):
+    def test_engine_lezy_bez_biegu_i_bez_kontroli_kolejki(self):
         self.martwe = {8792}
         self.przebieg(1_000_000)
         bledy = self.bledy(self.przebieg(1_000_060))
-        self.assertEqual(set(bledy), {"silnik"})
+        self.assertEqual(set(bledy), {"engine"})
         self.assertEqual(self.biegi, 0)
 
     def test_zawieszone_sprawy(self):

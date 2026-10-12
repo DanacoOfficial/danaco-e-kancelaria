@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Strażnik stanu e-kancelaria.app na danaco-server (od 07.10.2026, po przeprowadzce).
+"""Monitor stanu e-kancelaria.app na danaco-server (od 07.10.2026, po przeprowadzce).
 
 Dwa tryby, oba jako root:
-- pełny (ekancelaria-alarm.timer, co 15 min): wszystkie kontrole; alarm pocztą przez lokalny serwer Stalwart,
+- pełny (ekancelaria-monitor.timer, co 15 min): wszystkie kontrole; alarm pocztą przez lokalny serwer Stalwart,
   ten sam alarm najwyżej raz na 6 h;
-- szybki (--szybka, ekancelaria-alarm-szybki.timer, co minutę): awarie, które mają dać alarm krytyczny z powiadomieniem
-  push (mosty, generator PDF, silnik, kolejka, błędy biegów, próbny bieg /asystent, zawieszone sprawy). Awaria liczy się
+- szybki (--szybka, ekancelaria-monitor-szybki.timer, co minutę): awarie, które mają dać alarm krytyczny z powiadomieniem
+  push (proxy, generator PDF, engine, kolejka, błędy biegów, próbny bieg /asystent, zawieszone sprawy). Awaria liczy się
   po PROG_POTWIERDZEN kolejnych nieudanych przebiegach; wynik trafia do danaco-diagnostic przez PLIK_DIAGNOSTYKI.
 """
 
@@ -21,7 +21,7 @@ import time
 import urllib.request
 from email.message import EmailMessage
 
-STAN = "/danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/alarm"
+STAN = "/danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/monitor"
 NADAWCA = "noreply@danaco-group.pl"
 ODBIORCA = "dnaharnowicz@danaco-group.pl"
 HASLO_NADAWCY = "/etc/danaco/secrets/danaco-mail/hotmail/noreply.haslo"
@@ -31,16 +31,16 @@ PROG_DYSK_PROC = 90
 PROG_DESKRYPTORY = 900
 # Kontrola kont CLI kosztuje wywołanie modelu, więc najwyżej raz na 6 h.
 ODSTEP_KONT_S = 6 * 3600
-# Próbny bieg czatu przez usługę silnika (piaskownica bwrap, konto, model): 07.10.2026 bieg padał przez 24 min
-# (22:29–22:53 UTC, „bwrap: execvp claude”), a /stan i kontrola kont poza piaskownicą tego nie widziały. Co 15 min, bo każdy
-# bieg zużywa limit konta Claude: najwyżej 96 krótkich biegów na dobę rozłożonych na konta silnika, a udany bieg klienta
+# Próbny bieg czatu przez usługę engine (sandbox bwrap, konto, model): 07.10.2026 bieg padał przez 24 min
+# (22:29–22:53 UTC, „bwrap: execvp claude”), a /stan i kontrola kont poza sandbox tego nie widziały. Co 15 min, bo każdy
+# bieg zużywa limit konta Claude: najwyżej 96 krótkich biegów na dobę rozłożonych na konta engine, a udany bieg klienta
 # zastępuje próbny (wtedy próbnego nie ma). Po nieudanym biegu kolejny już za minutę (potwierdzenie), potem co 5 min.
 ODSTEP_BIEGU_S = 900
 ODSTEP_BIEGU_PO_BLEDZIE_S = 300
-ASYSTENT_SILNIKA = "http://127.0.0.1:8792/asystent"
-ENV_ANALIZ_CLI = "/etc/danaco/secrets/e-kancelaria-app/ekancelaria-silnik.env"
-ENV_SCIEZKI_SILNIKA = "/danaco-server/danaco-projects/e-kancelaria-app/environments/production/config/sciezki-silnik.env"  # ścieżki danych (bez sekretów); wartości z tego pliku wygrywają
-# Wiersz polecenia kontroli kont (program, model, ustawienia, zmienne) pochodzi z miejsca Code CLI w danaco-config.
+ASYSTENT_ENGINE = "http://127.0.0.1:8792/asystent"
+ENV_ANALIZ_CLI = "/etc/danaco/secrets/e-kancelaria-app/ekancelaria-engine.env"
+ENV_SCIEZKI_ENGINE = "/danaco-server/danaco-projects/e-kancelaria-app/environments/production/config/sciezki-engine.env"  # ścieżki danych (bez sekretów); wartości z tego pliku wygrywają
+# Wiersz polecenia kontroli kont (program, model, ustawienia, zmienne) pochodzi z config Code CLI w danaco-config.
 CODE_CLI = "/usr/local/sbin/danaco-code-cli"
 MIEJSCE_KONTROLI_KONT = "e-kancelaria/kontrola-kont"
 PYTANIE_KONTROLNE = "Odpowiedz jednym słowem: ok"
@@ -50,9 +50,9 @@ ZAPAS_JEDNOSTKI_S = 30
 KATALOG_GSC = "/danaco-server/danaco-services/logs/e-kancelaria-app/production/gsc"
 JEDNOSTKA_GSC = "ekancelaria-gsc-kontrola.service"
 GODZINA_KONTROLI_GSC = (10, 30)
-STAN_SILNIKA = "http://127.0.0.1:8792/stan"
+STAN_ENGINE = "http://127.0.0.1:8792/stan"
 STAN_GENERATORA = "http://127.0.0.1:3500/stan"
-# Osobny silnik LexArena (arena wielu agentów; port 8798, własne konta z tej samej puli co silnik analiz).
+# Osobny engine LexArena (arena wielu agentów; port 8798, własne konta z tej samej puli co engine analiz).
 STAN_LEXARENY = "http://127.0.0.1:8798/stan"
 # Generator PDF liczy tylko własne błędy składu (500); już jeden oznacza dokument, którego klient nie dostał.
 PROG_BLEDOW_GENERATORA = 1
@@ -61,8 +61,8 @@ PROG_BLEDOW_WORKERA = 5
 OKNO_BLEDOW_WORKERA_S = 3600
 ENV_WITRYNY = "/etc/danaco/secrets/e-kancelaria-app/ekancelaria.env"
 WORKER = "https://api.e-kancelaria.app"
-DZIENNIK_MOSTU = "/danaco-server/danaco-services/logs/e-kancelaria-app/production/mosty/ekancelaria-most.log"
-# Sprawy: strażnik Workera ponawia bieg po 35 min, więc 40 min w analyzing to już zawieszenie.
+DZIENNIK_PROXY = "/danaco-server/danaco-services/logs/e-kancelaria-app/production/proxy/ekancelaria-engine-proxy.log"
+# Sprawy: monitor Workera ponawia bieg po 35 min, więc 40 min w analyzing to już zawieszenie.
 PROG_ANALYZING_MIN = 40
 # Opłacona sprawa rusza w ciągu sekund; 15 min w "paid" znaczy, że zlecenie nie wyszło.
 PROG_PAID_MIN = 15
@@ -77,7 +77,7 @@ ADRESY = {
     "api zdrowia": "https://e-kancelaria.app/api/health",
     "ikona iOS": "https://e-kancelaria.app/apple-icon",
     "Worker": "https://api.e-kancelaria.app/health",
-    "most silnika (brama)": "https://e-kancelaria.app/silnik/stan",
+    "proxy engine (brama)": "https://e-kancelaria.app/engine/stan",
     "robots.txt": "https://e-kancelaria.app/robots.txt",
     "mapa witryny": "https://e-kancelaria.app/sitemap-index.xml",
 }
@@ -88,8 +88,8 @@ PRZEPISY = {
     "KPC art. 187": "https://e-kancelaria.app/przepisy/kodeks-postepowania-cywilnego/art-187",
 }
 USLUGI = [
-    "e-kancelaria", "ekancelaria-most", "ekancelaria-most-przepisy", "ekancelaria-most-instytucje",
-    "ekancelaria-silnik", "ekancelaria-lexarena", "ekancelaria-generator-pdf", "danaco-lex-most-ekancelaria", "danaco-lex-api", "danaco-lex-zapytania",
+    "e-kancelaria", "ekancelaria-engine-proxy", "ekancelaria-lex-proxy", "ekancelaria-lex-instytucje-proxy",
+    "ekancelaria-engine", "ekancelaria-lexarena-engine", "ekancelaria-generator-pdf", "danaco-lex-most-ekancelaria", "danaco-lex-api", "danaco-lex-zapytania",
     "danaco-lex-repo", "danaco-caddy", "danaco-postgresql-18",
 ]
 # Zapytanie wzorcowe: od 15.09 do 07.10.2026 wyszukiwarka zwracała tu losowe przepisy.
@@ -99,7 +99,7 @@ WZORZEC_SZUKANIA = ("zasiedzenie nieruchomości", "KC", "art. 172")
 def pobierz(adres, cialo=None, limit=25, naglowki=None):
     dane = json.dumps(cialo).encode() if cialo is not None else None
     zad = urllib.request.Request(adres, data=dane, headers={"Content-Type": "application/json",
-                                                            "User-Agent": "ekancelaria-alarm", **(naglowki or {})})
+                                                            "User-Agent": "ekancelaria-monitor", **(naglowki or {})})
     try:
         with urllib.request.urlopen(zad, timeout=limit) as odp:
             return odp.status, odp.read().decode("utf-8", "replace")
@@ -174,23 +174,23 @@ def kontrola_uslug(sprawy):
             sprawy.append(("deskryptory", f"danaco-lex-api ma {fd} otwartych deskryptorów (próg {PROG_DESKRYPTORY})."))
 
 
-def kontrola_wtyczki(sprawy):
+def kontrola_plugin(sprawy):
     kod, tresc = pobierz("http://127.0.0.1:8792/stan")
     try:
         stan = json.loads(tresc)
     except ValueError:
         stan = {}
-    wtyczka = stan.get("wtyczka")
+    plugin = stan.get("plugin")
     kolejka = (stan.get("licznik") or {}).get("w_kolejce", 0)
     if kolejka >= 4:
-        sprawy.append(("kolejka", f"W kolejce silnika czeka {kolejka} analiz — klienci czekają ponad obiecany czas."))
-    if not wtyczka:
-        sprawy.append(("wtyczka", f"Silnik analiz nie widzi wtyczki Danaco Core CRS (HTTP {kod}) — analizy są odrzucane."))
+        sprawy.append(("kolejka", f"W kolejce engine czeka {kolejka} analiz — klienci czekają ponad obiecany czas."))
+    if not plugin:
+        sprawy.append(("plugin", f"Engine analiz nie widzi plugin Danaco Core CRS (HTTP {kod}) — analizy są odrzucane."))
     try:
         serwery = json.load(open("/etc/danaco/secrets/e-kancelaria-app/mcp-lex-ekancelaria.json")).get("mcpServers", {})
     except (OSError, ValueError):
         serwery = {}
-    # Od wtyczki 0.6.6 (07.10.2026) jedynym serwerem MCP analiz jest pełna baza LEX; danaco-core usunięty celowo.
+    # Od plugin 0.6.6 (07.10.2026) jedynym serwerem MCP analiz jest pełna baza LEX; danaco-core usunięty celowo.
     brak = [n for n in ("lex-baza-prawa",) if n not in serwery]
     if brak:
         sprawy.append(("mcp", "W konfiguracji MCP analiz brakuje serwerów: " + ", ".join(brak) + "."))
@@ -233,23 +233,23 @@ def kontrola_generatora(sprawy):
 
 
 def kontrola_limitow_kont(sprawy):
-    """Limity kont Claude Code silnika: alarm, gdy większość kont głównych jest na karencji (limit albo odmowa konta)."""
-    _, tresc = pobierz(STAN_SILNIKA, limit=10)
+    """Limity kont Claude Code engine: alarm, gdy większość kont głównych jest na cooldown (limit albo odmowa konta)."""
+    _, tresc = pobierz(STAN_ENGINE, limit=10)
     try:
         konta = [k for k in json.loads(tresc)["profile"] if not k.get("rezerwa")]
     except (ValueError, KeyError, TypeError):
-        return  # brak odpowiedzi silnika zgłasza kontrola_wtyczki
-    wyczerpane = [k for k in konta if k.get("karencja_s", 0) > 0]
+        return  # brak odpowiedzi engine zgłasza kontrola_plugin
+    wyczerpane = [k for k in konta if k.get("cooldown_s", 0) > 0]
     if not konta or len(wyczerpane) * 2 <= len(konta):
         return
     powody = {"limit": "limit użycia", "konto": "odmowa konta"}
-    opis = "; ".join(f"{k['konto']} ({powody.get(k.get('powod'), 'karencja')}, jeszcze {czas_pl(k['karencja_s'])})"
+    opis = "; ".join(f"{k['konto']} ({powody.get(k.get('powod'), 'cooldown')}, jeszcze {czas_pl(k['cooldown_s'])})"
                      for k in wyczerpane)
     if len(wyczerpane) == len(konta):
-        sprawy.append(("konta-limity-wszystkie", f"Wszystkie {len(konta)} konta Claude Code silnika analiz są wyczerpane: {opis}. "
+        sprawy.append(("konta-limity-wszystkie", f"Wszystkie {len(konta)} konta Claude Code engine analiz są wyczerpane: {opis}. "
                                                  "Analizy odbijają się o limit i kończą błędem."))
     else:
-        sprawy.append(("konta-limity", f"Limity wyczerpane na {len(wyczerpane)} z {len(konta)} kont Claude Code silnika analiz: "
+        sprawy.append(("konta-limity", f"Limity wyczerpane na {len(wyczerpane)} z {len(konta)} kont Claude Code engine analiz: "
                                        f"{opis}. Analizy liczą się na pozostałych i trwają dłużej."))
 
 
@@ -263,10 +263,10 @@ def kontrola_dziennika(sprawy):
 
 def profile_kont_cli():
     profile = []
-    for plik in (ENV_ANALIZ_CLI, ENV_SCIEZKI_SILNIKA):
+    for plik in (ENV_ANALIZ_CLI, ENV_SCIEZKI_ENGINE):
         try:
             for wiersz in open(plik, encoding="utf-8"):
-                if wiersz.startswith("SILNIK_PROFILE="):
+                if wiersz.startswith("ENGINE_PROFILE="):
                     profile = [p.strip() for p in wiersz.split("=", 1)[1].split(",") if p.strip()]
         except OSError:
             pass
@@ -347,64 +347,64 @@ def kontrola_kont_cli(sprawy):
             srodowisko = {**zmienne, "PATH": "/usr/local/bin:/usr/bin:/bin", "HOME": os.path.dirname(profil),
                           "CLAUDE_CONFIG_DIR": profil}
             try:
-                # Token czyta powłoka konta silnika z pliku: w argumentach runuser był widoczny w /proc/<pid>/cmdline.
+                # Token czyta powłoka konta engine z pliku: w argumentach runuser był widoczny w /proc/<pid>/cmdline.
                 proces = subprocess.run(
-                    ["runuser", "-u", "ekancelaria-silnik", "--", "env", "-i",
+                    ["runuser", "-u", "ekancelaria-engine", "--", "env", "-i",
                      *[f"{k}={v}" for k, v in srodowisko.items()],
                      "sh", "-c", 'CLAUDE_CODE_OAUTH_TOKEN="$(cat "$1")"; export CLAUDE_CODE_OAUTH_TOKEN; shift; exec "$@"',
                      "sh", token, program, "-p", PYTANIE_KONTROLNE, *argumenty],
-                    capture_output=True, text=True, timeout=limit_s, cwd="/danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/silnik")
+                    capture_output=True, text=True, timeout=limit_s, cwd="/danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/engine")
                 if proces.returncode != 0:
                     zle.append(f"{os.path.basename(profil)}: {opis_bledu_konta(proces.stdout, proces.stderr)}")
             except subprocess.TimeoutExpired:
                 zle.append(f"{os.path.basename(profil)}: brak odpowiedzi w {limit_s} s")
-        tresc = ("Konta Claude Code silnika analiz nie działają — " + "; ".join(zle) + ".") if zle else ""
+        tresc = ("Konta Claude Code engine analiz nie działają — " + "; ".join(zle) + ".") if zle else ""
     with open(znacznik, "w", encoding="utf-8") as f:
         f.write(tresc + "\n" if tresc else "")
     if tresc:
         sprawy.append(("konta-cli", tresc))
 
 
-def sekret_silnika():
+def sekret_engine():
     for wiersz in open(ENV_ANALIZ_CLI, encoding="utf-8"):
-        if wiersz.startswith("SILNIK_SEKRET="):
+        if wiersz.startswith("ENGINE_SECRET="):
             return wiersz.split("=", 1)[1].strip().strip('"')
     return ""
 
 
-def bieg_silnika():
-    """Próbny bieg /asystent pod blokadą (tryb pełny i szybki nie biegną naraz); wynik w znaczniku `bieg-silnika`.
+def bieg_engine():
+    """Próbny bieg /asystent pod blokadą (tryb pełny i szybki nie biegną naraz); wynik w znaczniku `bieg-engine`.
 
     Zwraca opis awarii albo pusty tekst, gdy bieg się udał."""
     with open(os.path.join(STAN, "bieg.blokada"), "w", encoding="utf-8") as blokada:
         fcntl.flock(blokada, fcntl.LOCK_EX)
-        kod, odp = pobierz(ASYSTENT_SILNIKA, {"pytanie": "Czym zajmuje się e-kancelaria.app? Jedno zdanie."}, limit=120,
-                           naglowki={"X-Silnik-Sekret": sekret_silnika()})
+        kod, odp = pobierz(ASYSTENT_ENGINE, {"pytanie": "Czym zajmuje się e-kancelaria.app? Jedno zdanie."}, limit=120,
+                           naglowki={"X-Engine-Secret": sekret_engine()})
         try:
             dane = json.loads(odp) if odp else {}
         except json.JSONDecodeError:
             dane = {}
         tresc = "" if kod == 200 and dane.get("ok") else (
-            f"Silnik analiz nie wykonuje biegu Claude Code (czat /asystent: HTTP {kod}, "
+            f"Engine analiz nie wykonuje biegu Claude Code (czat /asystent: HTTP {kod}, "
             f"{dane.get('kod') or 'brak odpowiedzi'} {str(dane.get('opis') or odp or '')[:160]}) — analizy i czat klientów nie działają.")
         zapisz_znacznik_biegu(tresc)
     return tresc
 
 
 def zapisz_znacznik_biegu(tresc):
-    with open(os.path.join(STAN, "bieg-silnika"), "w", encoding="utf-8") as f:
+    with open(os.path.join(STAN, "bieg-engine"), "w", encoding="utf-8") as f:
         f.write(tresc + "\n" if tresc else "")
 
 
-def kontrola_biegu_silnika(sprawy):
-    znacznik = os.path.join(STAN, "bieg-silnika")
+def kontrola_biegu_engine(sprawy):
+    znacznik = os.path.join(STAN, "bieg-engine")
     if os.path.exists(znacznik) and time.time() - os.path.getmtime(znacznik) < ODSTEP_BIEGU_S:
         with open(znacznik, encoding="utf-8") as f:
             tresc = f.read().strip()
     else:
-        tresc = bieg_silnika()
+        tresc = bieg_engine()
     if tresc:
-        sprawy.append(("bieg-silnika", tresc))
+        sprawy.append(("bieg-engine", tresc))
 
 
 def kontrola_zasobow(sprawy):
@@ -442,7 +442,7 @@ def kontrola_systemu(sprawy):
         dni = (time.time() - os.path.getmtime(znacznik)) / 86400
         if dni >= PROG_RESTART_DNI:
             sprawy.append(("restart-jadra", f"Serwer czeka na restart po aktualizacji od {int(dni)} dni "
-                                            "(/var/run/reboot-required); restart przy w_toku 0 silnika."))
+                                            "(/var/run/reboot-required); restart przy w_toku 0 engine."))
 
 
 def sekret_workera():
@@ -499,7 +499,7 @@ def kontrola_dziennika_workera(sprawy, teraz_ms=None):
 
 
 def kontrola_poczty(sprawy, teraz_ms=None):
-    """Poczta do klientów (Resend przez Worker) i oddzwonienia mostu w ostatniej dobie."""
+    """Poczta do klientów (Resend przez Worker) i oddzwonienia proxy w ostatniej dobie."""
     teraz_ms = teraz_ms or int(time.time() * 1000)
     poczta = pobierz_worker("/internal/statystyki").get("poczta") or {}
     nieudane = [p for p in poczta.get("ostatnieNieudane") or [] if teraz_ms - p.get("kiedy", 0) < OKNO_BLEDOW_S * 1000]
@@ -509,7 +509,7 @@ def kontrola_poczty(sprawy, teraz_ms=None):
     prog = datetime.datetime.now(datetime.UTC) - datetime.timedelta(seconds=OKNO_BLEDOW_S)
     zle = {"oddzwonienie": 0, "poczta": 0}
     try:
-        with open(DZIENNIK_MOSTU, encoding="utf-8", errors="replace") as f:
+        with open(DZIENNIK_PROXY, encoding="utf-8", errors="replace") as f:
             for wiersz in f:
                 try:
                     kiedy = datetime.datetime.strptime(wiersz[:20], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=datetime.UTC)
@@ -524,10 +524,10 @@ def kontrola_poczty(sprawy, teraz_ms=None):
     except OSError:
         return
     if zle["oddzwonienie"]:
-        sprawy.append(("oddzwonienia", f"Most nie dostarczył wyniku do Workera {zle['oddzwonienie']} raz(y) w ostatniej "
-                                       f"dobie ({DZIENNIK_MOSTU})."))
+        sprawy.append(("oddzwonienia", f"Proxy nie dostarczył wyniku do Workera {zle['oddzwonienie']} raz(y) w ostatniej "
+                                       f"dobie ({DZIENNIK_PROXY})."))
     if zle["poczta"]:
-        sprawy.append(("poczta-formularzy", f"Wysyłka formularzy przez silnik (/poczta) nieudana {zle['poczta']} "
+        sprawy.append(("poczta-formularzy", f"Wysyłka formularzy przez engine (/poczta) nieudana {zle['poczta']} "
                                             f"raz(y) w ostatniej dobie."))
 
 
@@ -537,7 +537,7 @@ PLIK_DIAGNOSTYKI = "/danaco-server/danaco-services/danaco-diagnostic/data/kontro
 # Źródło musi być równe nazwie pliku bez .json (tak sprawdza danaco-diagnostic).
 ZRODLO_DIAGNOSTYKI, NAZWA_APLIKACJI = "e-kancelaria", "e-kancelaria.app"
 STAN_SZYBKI = "szybka.json"
-# Wynik starszy niż 5 min (pięć przebiegów timera) danaco-diagnostic uznaje za brak strażnika: osobny alarm krytyczny.
+# Wynik starszy niż 5 min (pięć przebiegów timera) danaco-diagnostic uznaje za brak monitor: osobny alarm krytyczny.
 WAZNOSC_WYNIKU_S = 300
 # Awaria dopiero po dwóch kolejnych nieudanych przebiegach (każdy z powtórką po 3 s), czyli po 1–2 minutach.
 PROG_POTWIERDZEN = 2
@@ -548,21 +548,21 @@ PROGI_POTWIERDZEN = {"kolejka": 5}
 # zamiast powtarzać stare „ok”. Próbny bieg idzie co ODSTEP_BIEGU_S, więc ma dłuższą ważność.
 WAZNOSC_POMIARU_S = 15 * 60
 WAZNOSC_POMIARU = {"bieg": 3 * ODSTEP_BIEGU_S}
-# Kontrole liczone ze stanu silnika: przy leżącym silniku zgłasza go jego własna kontrola.
-ZALEZNE_OD_SILNIKA = {"wtyczka", "kolejka", "bledy-biegow", "konta", "bieg"}
+# Kontrole liczone ze stanu engine: przy leżącym engine zgłasza go jego własna kontrola.
+ZALEZNE_OD_ENGINE = {"plugin", "kolejka", "bledy-biegow", "konta", "bieg"}
 # Kontrole liczone ze stanu LexAreny: przy leżącej LexArenie zgłasza ją jej własny wiersz ("lexarena"), a nie utrata obserwacji.
-# Sama "lexarena" NIE jest zależna od silnika analiz: LexArena to osobna usługa i jej awaria ma być widoczna zawsze.
+# Sama "lexarena" NIE jest zależna od engine analiz: LexArena to osobna usługa i jej awaria ma być widoczna zawsze.
 ZALEZNE_OD_LEXARENY = {"konta-lexarena", "miejsce-lexarena"}
-# Same nieudane biegi: w ostatniej godzinie co najmniej tyle biegów silnika i żaden udany.
+# Same nieudane biegi: w ostatniej godzinie co najmniej tyle biegów engine i żaden udany.
 PROG_BIEGOW_BEZ_SUKCESU = 3
 ODSTEP_POWTORKI_S = 3
 USLUGI_LOKALNE = (
-    ("most", "Most analiz", "http://127.0.0.1:3100/stan", "ekancelaria-most"),
-    ("most-przepisy", "Most przepisów (baza LEX)", "http://127.0.0.1:3200/stan", "ekancelaria-most-przepisy"),
-    ("most-instytucje", "Most instytucji", "http://127.0.0.1:3400/stan", "ekancelaria-most-instytucje"),
+    ("proxy", "Proxy analiz", "http://127.0.0.1:3100/stan", "ekancelaria-engine-proxy"),
+    ("lex-proxy", "Proxy przepisów (baza LEX)", "http://127.0.0.1:3200/stan", "ekancelaria-lex-proxy"),
+    ("lex-instytucje-proxy", "Proxy instytucji", "http://127.0.0.1:3400/stan", "ekancelaria-lex-instytucje-proxy"),
     ("generator-pdf", "Generator PDF", STAN_GENERATORA, "ekancelaria-generator-pdf"),
-    ("silnik", "Silnik analiz", STAN_SILNIKA, "ekancelaria-silnik"),
-    ("lexarena", "Silnik LexArena", STAN_LEXARENY, "ekancelaria-lexarena"),
+    ("engine", "Engine analiz", STAN_ENGINE, "ekancelaria-engine"),
+    ("lexarena", "Engine LexArena", STAN_LEXARENY, "ekancelaria-lexarena-engine"),
 )
 
 
@@ -585,78 +585,78 @@ def stan_uslugi(adres):
     return None, f"HTTP {kod or 'brak odpowiedzi'}"
 
 
-def _okna(stan_silnika, okno):
-    """Suma liczników okna (`1h`, `24h`, `7d`) wszystkich kont silnika."""
+def _okna(stan_engine, okno):
+    """Suma liczników okna (`1h`, `24h`, `7d`) wszystkich kont engine."""
     suma = {}
-    for profil in stan_silnika.get("profile") or []:
+    for profil in stan_engine.get("profile") or []:
         for nazwa, wartosc in (((profil.get("zuzycie") or {}).get("okna") or {}).get(okno) or {}).items():
             if isinstance(wartosc, int):
                 suma[nazwa] = suma.get(nazwa, 0) + wartosc
     return suma
 
 
-def kontrola_kolejki(stan_silnika):
-    kolejka = stan_silnika.get("kolejka") or {}
+def kontrola_kolejki(stan_engine):
+    kolejka = stan_engine.get("kolejka") or {}
     czeka = int(kolejka.get("czeka", 0)) + int(kolejka.get("czeka_priorytet", 0))
     w_toku = int(kolejka.get("w_toku", 0)) + int(kolejka.get("w_toku_priorytet", 0))
     if czeka and not w_toku:
-        return (f"Kolejka silnika stoi: czeka {czeka} analiz, a żadna nie jest w toku.",
-                "Sprawdź silnik (journalctl -u ekancelaria-silnik -n 100) i limity kont w GET 127.0.0.1:8792/stan.")
+        return (f"Kolejka engine stoi: czeka {czeka} analiz, a żadna nie jest w toku.",
+                "Sprawdź engine (journalctl -u ekancelaria-engine -n 100) i limity kont w GET 127.0.0.1:8792/stan.")
     return None
 
 
-def kontrola_bledow_biegow(stan_silnika):
-    okno = _okna(stan_silnika, "1h")
+def kontrola_bledow_biegow(stan_engine):
+    okno = _okna(stan_engine, "1h")
     biegi = okno.get("biegi", 0)
     if biegi >= PROG_BIEGOW_BEZ_SUKCESU and not okno.get("ok", 0):
-        return (f"Silnik w ostatniej godzinie wykonał {biegi} biegów i żaden się nie udał (błędy {okno.get('bledy', 0)}, "
+        return (f"Engine w ostatniej godzinie wykonał {biegi} biegów i żaden się nie udał (błędy {okno.get('bledy', 0)}, "
                 f"limity {okno.get('limity', 0)}, odmowy kont {okno.get('odmowy_konta', 0)}, przerwane {okno.get('przerwane', 0)}) "
                 "— analizy klientów się nie wykonują.",
-                "Sprawdź dziennik silnika (journalctl -u ekancelaria-silnik -n 200) i konta Claude Code w GET 127.0.0.1:8792/stan.")
+                "Sprawdź dziennik engine (journalctl -u ekancelaria-engine -n 200) i konta Claude Code w GET 127.0.0.1:8792/stan.")
     return None
 
 
-def kontrola_kont_silnika(stan_silnika):
-    konta = stan_silnika.get("profile") or []
-    if konta and all(k.get("karencja_s", 0) > 0 for k in konta):
-        najkrocej = min(k["karencja_s"] for k in konta)
-        return (f"Wszystkie {len(konta)} konta Claude Code silnika (z rezerwą) są na karencji; najbliższe wraca za "
+def kontrola_kont_engine(stan_engine):
+    konta = stan_engine.get("profile") or []
+    if konta and all(k.get("cooldown_s", 0) > 0 for k in konta):
+        najkrocej = min(k["cooldown_s"] for k in konta)
+        return (f"Wszystkie {len(konta)} konta Claude Code engine (z rezerwą) są na cooldown; najbliższe wraca za "
                 f"{czas_pl(najkrocej)} — analizy się nie wykonują.",
-                "Limity kont: GET 127.0.0.1:8792/stan (pole profile); dodatkowe konto dopisuje się w SILNIK_PROFILE.")
+                "Limity kont: GET 127.0.0.1:8792/stan (pole profile); dodatkowe konto dopisuje się w ENGINE_PROFILE.")
     return None
 
 
 def kontrola_kont_lexareny(stan_lexareny):
-    """Wszystkie konta modelu LexAreny na karencji: aren (analiza argumentów, ocena, skrypt) nie da się policzyć."""
+    """Wszystkie konta modelu LexAreny na cooldown: aren (analiza argumentów, ocena, skrypt) nie da się policzyć."""
     konta = stan_lexareny.get("profile") or []
-    if konta and all(k.get("karencja_s", 0) > 0 for k in konta):
-        najkrocej = min(k["karencja_s"] for k in konta)
-        return (f"Wszystkie {len(konta)} konta Claude Code silnika LexArena są na karencji; najbliższe wraca za "
+    if konta and all(k.get("cooldown_s", 0) > 0 for k in konta):
+        najkrocej = min(k["cooldown_s"] for k in konta)
+        return (f"Wszystkie {len(konta)} konta Claude Code engine LexArena są na cooldown; najbliższe wraca za "
                 f"{czas_pl(najkrocej)} — areny nie liczą rund, oceny ani skryptów.",
-                "Limity kont: GET 127.0.0.1:8798/stan (pole profile); konta są wspólne z silnikiem analiz (LEXARENA_PROFILE).")
+                "Limity kont: GET 127.0.0.1:8798/stan (pole profile); konta są wspólne z engine analiz (LEXARENA_ENGINE_PROFILE).")
     return None
 
 
 def kontrola_miejsca_lexareny(stan_lexareny):
-    """Miejsce Code CLI LexAreny (program, model, piaskownica) musi być sprawne; kontrola bez próbnego biegu modelu."""
+    """Miejsce Code CLI LexAreny (program, model, sandbox) musi być sprawne; kontrola bez próbnego biegu modelu."""
     miejsce = stan_lexareny.get("miejsce")
     if isinstance(miejsce, dict) and miejsce.get("ok") is False:
-        return ("Silnik LexArena zgłasza niesprawne miejsce Code CLI (miejsce.ok = false) — areny nie mogą uruchomić modelu.",
-                "Sprawdź GET 127.0.0.1:8798/stan (pole miejsce) i journalctl -u ekancelaria-lexarena -n 100.")
+        return ("Engine LexArena zgłasza niesprawne config Code CLI (miejsce.ok = false) — areny nie mogą uruchomić modelu.",
+                "Sprawdź GET 127.0.0.1:8798/stan (pole miejsce) i journalctl -u ekancelaria-lexarena-engine -n 100.")
     return None
 
 
-def kontrola_wtyczki_szybka(stan_silnika):
-    if not stan_silnika.get("wtyczka"):
-        return ("Silnik analiz nie widzi wtyczki Danaco Core CRS — analizy są odrzucane.",
-                "Sprawdź ścieżkę wtyczki w /etc/danaco/secrets/e-kancelaria-app/ekancelaria-silnik.env i wydanie Danaco Core LexAI Pro.")
+def kontrola_plugin_szybka(stan_engine):
+    if not stan_engine.get("plugin"):
+        return ("Engine analiz nie widzi plugin Danaco Core CRS — analizy są odrzucane.",
+                "Sprawdź ścieżkę plugin w /etc/danaco/secrets/e-kancelaria-app/ekancelaria-engine.env i wydanie Danaco Core LexAI Pro.")
     return None
 
 
-def kontrola_biegu_szybka(stan_silnika, pamiec, teraz):
+def kontrola_biegu_szybka(stan_engine, pamiec, teraz):
     """Próbny bieg, gdy przypada (None = w tym przebiegu nierozstrzygnięte). Udany bieg klienta od ostatniego razu
     (wzrost licznika udanych biegów z 7 dni) zastępuje próbny i nie zużywa limitu."""
-    udane = _okna(stan_silnika, "7d").get("ok", 0)
+    udane = _okna(stan_engine, "7d").get("ok", 0)
     if udane > pamiec.get("udane_biegi", udane):
         pamiec.update(ostatni_bieg=teraz, bieg_blad="")
         if not PROBA:
@@ -667,9 +667,9 @@ def kontrola_biegu_szybka(stan_silnika, pamiec, teraz):
         odstep = 0 if pamiec.get("bieg_bledy", 0) < PROG_POTWIERDZEN else ODSTEP_BIEGU_PO_BLEDZIE_S
     if PROBA or teraz - pamiec.get("ostatni_bieg", 0) < odstep:
         return None
-    tresc = bieg_silnika()
+    tresc = bieg_engine()
     pamiec.update(ostatni_bieg=teraz, bieg_blad=tresc, bieg_bledy=pamiec.get("bieg_bledy", 0) + 1 if tresc else 0)
-    return (tresc, "Bieg /asystent: journalctl -u ekancelaria-silnik -n 100 (piaskownica bwrap, konta, model).") if tresc else False
+    return (tresc, "Bieg /asystent: journalctl -u ekancelaria-engine -n 100 (sandbox bwrap, konta, model).") if tresc else False
 
 
 def kontrola_spraw_szybka():
@@ -687,17 +687,17 @@ def kontrola_spraw_szybka():
         opis.append(f"{len(wiszace)} w analizie dłużej niż {PROG_ANALYZING_MIN} min")
     return ("Sprawy klientów nie są analizowane: " + "; ".join(opis) + " (" +
             ", ".join(c["id"][:8] for c in (bez_startu + wiszace)[:6]) + ").",
-            "Lista: GET api.e-kancelaria.app/internal/sprawy?status=paid|analyzing; strażnik Workera ponawia bieg po 35 min.")
+            "Lista: GET api.e-kancelaria.app/internal/sprawy?status=paid|analyzing; monitor Workera ponawia bieg po 35 min.")
 
 
 def kontrole_szybkie(pamiec, teraz):
     """Surowe wyniki przebiegu: klucz → (nazwa, None gdy działa, albo (tekst, rada)). Brak klucza = nierozstrzygnięte."""
     wyniki = {}
-    stan_silnika = stan_lexareny = None
+    stan_engine = stan_lexareny = None
     for klucz, nazwa, adres, usluga in USLUGI_LOKALNE:
         dane, blad = stan_uslugi(adres)
-        if klucz == "silnik":
-            stan_silnika = dane
+        if klucz == "engine":
+            stan_engine = dane
         elif klucz == "lexarena":
             stan_lexareny = dane
         problem = None if dane else (f"{nazwa} nie odpowiada poprawnie na /stan ({blad}).",
@@ -706,18 +706,18 @@ def kontrole_szybkie(pamiec, teraz):
             problem = ("Generator PDF działa bez sekretu — odrzuca każde zlecenie składu raportu i pisma.",
                        "Sprawdź plik środowiska usługi ekancelaria-generator-pdf.")
         wyniki[klucz] = (nazwa, problem)
-    if stan_silnika is not None:
-        for klucz, nazwa, kontrola in (("wtyczka", "Wtyczka silnika", kontrola_wtyczki_szybka),
-                                       ("kolejka", "Kolejka silnika", kontrola_kolejki),
-                                       ("bledy-biegow", "Biegi silnika", kontrola_bledow_biegow),
-                                       ("konta", "Konta Claude Code silnika", kontrola_kont_silnika)):
-            wyniki[klucz] = (nazwa, kontrola(stan_silnika))
-        bieg = kontrola_biegu_szybka(stan_silnika, pamiec, teraz)
+    if stan_engine is not None:
+        for klucz, nazwa, kontrola in (("plugin", "Plugin engine", kontrola_plugin_szybka),
+                                       ("kolejka", "Kolejka engine", kontrola_kolejki),
+                                       ("bledy-biegow", "Biegi engine", kontrola_bledow_biegow),
+                                       ("konta", "Konta Claude Code engine", kontrola_kont_engine)):
+            wyniki[klucz] = (nazwa, kontrola(stan_engine))
+        bieg = kontrola_biegu_szybka(stan_engine, pamiec, teraz)
         if bieg is not None:
             wyniki["bieg"] = ("Próbny bieg /asystent", bieg or None)
     if stan_lexareny is not None:
-        for klucz, nazwa, kontrola in (("konta-lexarena", "Konta Claude Code silnika LexArena", kontrola_kont_lexareny),
-                                       ("miejsce-lexarena", "Miejsce Code CLI silnika LexArena", kontrola_miejsca_lexareny)):
+        for klucz, nazwa, kontrola in (("konta-lexarena", "Konta Claude Code engine LexArena", kontrola_kont_lexareny),
+                                       ("miejsce-lexarena", "Miejsce Code CLI engine LexArena", kontrola_miejsca_lexareny)):
             wyniki[klucz] = (nazwa, kontrola(stan_lexareny))
     try:
         wyniki["sprawy"] = ("Sprawy klientów", kontrola_spraw_szybka())
@@ -739,17 +739,17 @@ def potwierdz(wyniki, pamiec, teraz):
         bledy = poprzedni.get("bledy", 0) + 1
         liczniki[klucz] = {"nazwa": nazwa, "bledy": bledy, "od": poprzedni.get("od") if poprzedni.get("bledy") else iso(teraz),
                            "tekst": problem[0], "rada": problem[1], "zmierzono": teraz}
-    silnik_lezy = (wyniki.get("silnik") or (None, None))[1] is not None
+    engine_lezy = (wyniki.get("engine") or (None, None))[1] is not None
     lexarena_lezy = (wyniki.get("lexarena") or (None, None))[1] is not None
     kontrole = []
     for klucz, l in sorted(liczniki.items()):
         zmierzono = l.get("zmierzono", teraz)
-        if (klucz not in wyniki and not (silnik_lezy and klucz in ZALEZNE_OD_SILNIKA)
+        if (klucz not in wyniki and not (engine_lezy and klucz in ZALEZNE_OD_ENGINE)
                 and not (lexarena_lezy and klucz in ZALEZNE_OD_LEXARENY)
                 and teraz - zmierzono > WAZNOSC_POMIARU.get(klucz, WAZNOSC_POMIARU_S)):
             kontrole.append({"klucz": klucz, "nazwa": l["nazwa"], "stan": "blad", "od": iso(zmierzono),
                              "tekst": f"Kontrola „{l['nazwa']}” nie daje wyniku od {iso(zmierzono)} — stan nieznany.",
-                             "rada": "Sprawdź dziennik strażnika (journalctl -u ekancelaria-alarm-szybki) i trasę, z której kontrola czyta."})
+                             "rada": "Sprawdź dziennik monitor (journalctl -u ekancelaria-monitor-szybki) i trasę, z której kontrola czyta."})
             continue
         if l["bledy"] >= PROGI_POTWIERDZEN.get(klucz, PROG_POTWIERDZEN):
             kontrole.append({"klucz": klucz, "nazwa": l["nazwa"], "stan": "blad", "tekst": l["tekst"], "rada": l["rada"], "od": l["od"]})
@@ -802,9 +802,9 @@ def wyslij(tresci):
     m["From"] = NADAWCA
     m["To"] = ODBIORCA
     m["Subject"] = f"[ALARM] e-kancelaria.app — {len(tresci)} problem(y)"
-    m.set_content("Strażnik e-kancelaria.app wykrył problemy:\n\n" + "\n".join(f"- {t}" for t in tresci) +
-                  "\n\nDzienniki: journalctl -u e-kancelaria / ekancelaria-silnik / danaco-lex-api\n"
-                  "Strażnik: /usr/local/sbin/ekancelaria-alarm.py (timer ekancelaria-alarm.timer)\n")
+    m.set_content("Monitor e-kancelaria.app wykrył problemy:\n\n" + "\n".join(f"- {t}" for t in tresci) +
+                  "\n\nDzienniki: journalctl -u e-kancelaria / ekancelaria-engine / danaco-lex-api\n"
+                  "Monitor: /usr/local/sbin/ekancelaria-monitor.py (timer ekancelaria-monitor.timer)\n")
     s = smtplib.SMTP("127.0.0.1", 587, timeout=30)
     s.starttls(context=ssl._create_unverified_context())
     s.login(NADAWCA, open(HASLO_NADAWCY, encoding="utf-8").read().strip())
@@ -822,12 +822,12 @@ def main(argv=None):
     if "--szybka" in argumenty:
         return main_szybka()
     sprawy = []
-    kontrole = [kontrola_http, kontrola_wyszukiwarki, kontrola_uslug, kontrola_wtyczki, kontrola_generatora,
-                kontrola_limitow_kont, kontrola_dziennika, kontrola_gsc, kontrola_kont_cli, kontrola_biegu_silnika, kontrola_zasobow, kontrola_systemu,
+    kontrole = [kontrola_http, kontrola_wyszukiwarki, kontrola_uslug, kontrola_plugin, kontrola_generatora,
+                kontrola_limitow_kont, kontrola_dziennika, kontrola_gsc, kontrola_kont_cli, kontrola_biegu_engine, kontrola_zasobow, kontrola_systemu,
                 kontrola_spraw, kontrola_dziennika_workera, kontrola_poczty]
     if proba:
         kontrole.remove(kontrola_kont_cli)
-        kontrole.remove(kontrola_biegu_silnika)
+        kontrole.remove(kontrola_biegu_engine)
     for kontrola in kontrole:
         try:
             kontrola(sprawy)

@@ -80,8 +80,8 @@ prompt → `RODZAJ SPRAWY` → `OPIS SPRAWY` (cały, do 6000 znaków) → `ŹRÓ
 `POST {LEXARENA_LEX_URL}/szukaj` (most przepisów 127.0.0.1:3200: biała lista, semafor 4, kolejka 8, 25 s na wywołanie) z zakresami `przepisy`
 i `orzecznictwo`. Zapytania deterministyczne, najwyżej 8: artykuły wymienione w opisie (`art. 505 kpc`), tabela kategoria → przepisy i fraza
 orzecznicza, dwie frazy z opisu. Najwyżej 4 równolegle, jeden termin całościowy 45 s (`LEXARENA_ZRODLA_TERMIN`), deduplikacja, najwyżej 6 przepisów
-(P1..P6) i 8 orzeczeń (O1..O8; teza do 500 znaków). Pierwsze 503 (`baza_obciazona`) albo brak mostu kończy wysyłanie dalszych zapytań; zebrane
-dotąd trafienia zostają, a powód trafia do `brak`. Treść zapytań nie jest logowana.
+(P1..P6) i 8 orzeczeń (O1..O8; teza do 500 znaków). Pierwsze 503 (`baza_obciazona`) albo brak mostu kończy wysyłanie dalszych zapytań, a wynik to sesja bez źródeł
+(puste `przepisy` i `orzeczenia`, powód w `brak`; zebrane dotąd trafienia są odrzucane). Treść zapytań nie jest logowana.
 
 ## Walidacja sygnatur (`walidacja_zrodel.py`)
 Sygnatura w odpowiedzi (wzorzec: wydział + repertorium + numer/rok, np. `I CSK 123/20`, oraz `SK 5/14`, `KIO 1234/22`, `C-123/20`) jest dozwolona,

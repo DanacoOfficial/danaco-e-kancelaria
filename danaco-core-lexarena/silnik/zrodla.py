@@ -4,7 +4,7 @@ Trasa /zrodla woła `pobierz` raz, przy zakładaniu sesji (bez modelu i bez Code
 artykuły wymienione w opisie, tabela kategoria -> przepisy i frazy oraz dwie frazy z opisu. Wywołania idą do
 `LEXARENA_LEX_URL`/szukaj (most 3200: semafor 4, kolejka 8, 25 s na wywołanie), nie więcej niż ROWNOLEGLE naraz,
 w jednym terminie całościowym (TERMIN_S). Pierwsze 503 (baza obciążona) albo brak połączenia z mostem kończy
-wysyłanie dalszych zapytań. Wynik ma kształt:
+wysyłanie dalszych zapytań, a wynik jest wtedy sesją bez źródeł (puste listy, powód w `brak`). Wynik ma kształt:
 
   {"wersja": 1, "zapytania": [{"zakres", "zapytanie", "wynik"}], "przepisy": [{"id": "P1", "oznaczenie", "akt", "numer",
    "tresc"}], "orzeczenia": [{"id": "O1", "sygnatura", "sad", "data", "teza"}], "brak": [kody braków]}
@@ -49,7 +49,8 @@ TABELA_KATEGORII = {
                    ("przedawnienie roszczeń z faktury i nakaz zapłaty",)),
     "wyrok-odwolanie": (("art. 367 kpc apelacja", "art. 368 kpc treść apelacji"),
                         ("apelacja termin i zarzuty",)),
-    "podejrzany": (("art. 42 kpk prawo do obrony",), ("prawo do obrony w postępowaniu karnym",)),
+    "podejrzany": (("art. 74 kpk oskarżony nie ma obowiązku dowodzenia swej niewinności", "art. 53 kk dyrektywy wymiaru kary"),
+                   ("zarzut popełnienia przestępstwa, wymiar kary i prawo do obrony w postępowaniu karnym",)),
     "praca": (("art. 45 kp roszczenia pracownika po wypowiedzeniu umowy", "art. 56 kp rozwiązanie umowy bez wypowiedzenia"),
               ("wypowiedzenie umowy o pracę i odwołanie do sądu pracy",)),
     "firma": (("art. 299 ksh odpowiedzialność członków zarządu", "art. 355 kc należyta staranność przedsiębiorcy"),
@@ -65,10 +66,11 @@ AKTY = {
     "kodekscywilny": "kc", "kodeksucywilnego": "kc", "kodekspostępowaniacywilnego": "kpc",
     "kodeksupostępowaniacywilnego": "kpc", "kodeksrodzinnyiopiekuńczy": "kro", "kodeksurodzinnegoiopiekuńczego": "kro",
     "kodekspracy": "kp", "kodeksupracy": "kp", "kodekskarny": "kk", "kodeksukarnego": "kk",
+    "kodekspostępowaniakarnego": "kpk", "kodeksupostępowaniakarnego": "kpk",
     "kodeksspółekhandlowych": "ksh", "kodeksuspółekhandlowych": "ksh",
 }
 _AKT_WZ = (r"(?:k\.?\s?p\.?\s?c\.?|k\.?\s?r\.?\s?o\.?|k\.?\s?p\.?\s?a\.?|k\.?\s?p\.?\s?k\.?|k\.?\s?s\.?\s?h\.?|k\.?\s?c\.?|k\.?\s?p\.?|k\.?\s?k\.?"
-           r"|kodeks(?:u)?\s+(?:postępowania\s+cywilnego|rodzinnego\s+i\s+opiekuńczego|spółek\s+handlowych|cywilnego|pracy|karnego)|kodeks\s+(?:cywilny|karny))")
+           r"|kodeks(?:u)?\s+(?:postępowania\s+cywilnego|postępowania\s+karnego|rodzinnego\s+i\s+opiekuńczego|spółek\s+handlowych|cywilnego|pracy|karnego)|kodeks\s+(?:cywilny|karny))")
 ARTYKUL = re.compile(r"\bart\.?\s*(?P<numer>\d{1,4}\s?[a-z]?)(?:\s*(?:§|par\.?)\s*\d+)?(?:\s*ust\.?\s*\d+)?(?:\s*pkt\.?\s*\d+)?(?:\s*lit\.?\s*[a-z]\)?)?\s*(?P<akt>" + _AKT_WZ + r")(?![\wąćęłńóśźż])",
                      re.IGNORECASE)
 ZDANIE = re.compile(r"[^.!?\n]+")
@@ -255,6 +257,10 @@ def pobierz(kategoria: str, opis: str, wywolaj=None, termin_s: float = TERMIN_S,
         if wynik not in ("ok", "pominiete") and wynik not in brak:
             brak.append(wynik)
     przepisy, orzeczenia = _scal(plan, wyniki)
+    if any(wynik[0] in BLEDY_KONCZACE for wynik in wyniki.values()):
+        # 503 bazy (albo brak mostu) = sesja bez źródeł (plan § 2.4): częściowe trafienia nie zostają, bo zbiór bez części
+        # zapytań byłby losowy, a model dostaje jednoznaczną informację, że źródeł brak.
+        przepisy, orzeczenia = [], []
     if not przepisy:
         brak.append("brak_przepisow")
     if not orzeczenia:

@@ -397,10 +397,15 @@ class TestKrokow(CzystyStan):
             wynik, wywolania = self.uruchom("runda", dane)
             self.assertEqual((wynik["ok"], wynik["kod"], wywolania), (False, kod, []))
 
-    def test_kategoria_karna_przechodzi_do_modelu(self):
-        wynik, wywolania = self.uruchom("runda", zlecenie(kategoria="podejrzany"), koperta("SĘDZIA: Symulator nie prowadzi spraw karnych."))
-        self.assertTrue(wynik["ok"])
-        self.assertIn("RODZAJ SPRAWY: sprawa karna", wywolania[0]["polecenie"][2])
+    def test_sprawa_karna_jest_prowadzona_jak_kazda_inna(self):
+        """Decyzja koordynatora: LexArena przyjmuje także sprawy karne (kategoria „podejrzany”); silnik jej nie odrzuca."""
+        for krok, odpowiedz in (("runda", "SĘDZIA: Jak ustosunkuje się Pan do zarzutu?\nPEŁNOMOCNIK PRZECIWNIKA: Zarzut jest udowodniony."),
+                                ("ocena", '{"scoring": 50}'), ("skrypt", '{"pytania": []}')):
+            wynik, wywolania = self.uruchom(krok, zlecenie(kategoria="podejrzany"), koperta(odpowiedz))
+            self.assertTrue(wynik["ok"], krok)
+            self.assertIn("RODZAJ SPRAWY: sprawa karna", wywolania[0]["polecenie"][2])
+        with open(S.ZESTAWY_AGENTOW["runda"].prompt, encoding="utf-8") as f:
+            self.assertNotIn("karn", f.read().lower())
 
     def test_brak_konfiguracji_miejsca_nie_zajmuje_konta(self):
         with mock.patch.object(S, "CODE_CLI", "/nie/ma/takiego/polecenia"):

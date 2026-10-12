@@ -49,6 +49,14 @@ class Zapytania(unittest.TestCase):
         self.assertEqual(len(plan), len(set(plan)))
         self.assertIn(("przepisy", "art. 505 kpc sprzeciw od nakazu zapłaty"), plan)
 
+    def test_sprawa_karna_ma_przepisy_kk_i_kpk(self):
+        plan = zrodla.zapytania("podejrzany", "Krótko.")
+        przepisy = [f for z, f in plan if z == "przepisy"]
+        self.assertTrue(any(" kpk " in f"{p} " for p in przepisy), przepisy)
+        self.assertTrue(any(" kk " in f"{p} " for p in przepisy), przepisy)
+        self.assertEqual(zrodla.artykuly_z_opisu("Zarzut z art. 286 § 1 k.k. oraz art. 74 Kodeksu postępowania karnego."),
+                         ["art. 286 kk", "art. 74 kpk"])
+
     def test_kazda_kategoria_ma_zapytania_a_nieznana_wraca_do_inne(self):
         for kategoria in zrodla.TABELA_KATEGORII:
             self.assertTrue(zrodla.zapytania(kategoria, "Krótko."), kategoria)
@@ -110,6 +118,17 @@ class Pobieranie(unittest.TestCase):
         self.assertEqual((wynik["przepisy"], wynik["orzeczenia"]), ([], []))
         self.assertIn("baza_obciazona", wynik["brak"])
         self.assertLess(len(wywolania), len(zrodla.zapytania("windykacja", OPIS)))
+
+    def test_503_po_czesciowym_sukcesie_daje_sesje_bez_zrodel(self):
+        def wywolaj(fraza, zakres, liczba, limit_s):
+            if zakres == "przepisy":
+                return [przepis(505)]
+            time.sleep(0.05)
+            raise zrodla.BladLex("baza_obciazona")
+        wynik = self.pobierz(wywolaj)
+        self.assertEqual((wynik["przepisy"], wynik["orzeczenia"]), ([], []))
+        self.assertIn("baza_obciazona", wynik["brak"])
+        self.assertIn("brak_przepisow", wynik["brak"])
 
     def test_brak_mostu_nie_zglasza_wyjatku(self):
         def wywolaj(*_):

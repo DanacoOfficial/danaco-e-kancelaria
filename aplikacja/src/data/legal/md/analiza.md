@@ -17,7 +17,7 @@ W zależności od rodzaju sprawy analiza może zawierać w szczególności:
 
 ## Czego analiza nie obejmuje
 
-Analiza nie stanowi zastępstwa procesowego, reprezentacji ani gwarancji określonego wyniku postępowania. Nie zastępuje również indywidualnej porady prawnej świadczonej przez adwokata lub radcę prawnego.
+Analiza nie stanowi zastępstwa procesowego, reprezentacji ani gwarancji określonego wyniku postępowania.
 
 ## Forma dostarczenia
 
@@ -25,4 +25,4 @@ Analiza jest dostarczana jako treść cyfrowa, w formacie PDF.
 
 ## Charakter usługi
 
-Usługa ma charakter informacyjny, analityczny i pomocniczy. Przy podejmowaniu istotnych decyzji procesowych, majątkowych albo organizacyjnych rekomendowana jest konsultacja z profesjonalnym pełnomocnikiem.
+Usługa ma charakter informacyjny, analityczny i pomocniczy.

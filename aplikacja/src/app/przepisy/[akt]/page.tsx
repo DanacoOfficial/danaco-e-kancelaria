@@ -210,7 +210,7 @@ export default async function StronaAktu({ params }: { params: Promise<{ akt: st
           )}
 
           <p className="text-xs text-[var(--color-text-muted)] mt-8">
-            Stan prawny na podstawie bazy Danaco LEX. Treść ma charakter informacyjny i nie zastępuje porady prawnej.
+            Stan prawny na podstawie bazy Danaco LEX.
           </p>
         </div>
       </main>

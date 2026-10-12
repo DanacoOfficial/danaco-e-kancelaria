@@ -32,7 +32,7 @@ export async function zuzyjZapytanieAi(trasa: string): Promise<WynikZuzycia> {
   if (!naglowki) {
     return (await cookies()).get("ek_session")
       ? { ok: false, status: 503, kod: "asystent_niedostepny", komunikat: "Asystent chwilowo niedostępny" }
-      : { ok: false, status: 401, kod: "wymagane_konto", komunikat: "Wyszukiwarka AI wymaga konta" };
+      : { ok: false, status: 401, kod: "wymagane_konto", komunikat: "Wyszukiwarka z asystentem wymaga konta" };
   }
   try {
     const res = await fetch(`${adresWorkera()}/internal/lex-ai/zuzyj`, {
@@ -43,11 +43,11 @@ export async function zuzyjZapytanieAi(trasa: string): Promise<WynikZuzycia> {
       const id = d.id;
       return { ok: true, id, zwroc: () => zwrot(id, naglowki) };
     }
-    if (res.status === 401) return { ok: false, status: 401, kod: "wymagane_konto", komunikat: "Wyszukiwarka AI wymaga konta" };
+    if (res.status === 401) return { ok: false, status: 401, kod: "wymagane_konto", komunikat: "Wyszukiwarka z asystentem wymaga konta" };
     if (res.status === 402) {
       return {
         ok: false, status: 402, kod: d.kod || "limit_wyczerpany",
-        komunikat: d.error || "Limit zapytań do wyszukiwarki AI został wykorzystany. Dokup zapytania w panelu konta.",
+        komunikat: d.error || "Limit zapytań do wyszukiwarki z asystentem został wykorzystany. Dokup zapytania w panelu konta.",
       };
     }
     return { ok: false, status: 503, kod: "asystent_niedostepny", komunikat: "Asystent chwilowo niedostępny" };

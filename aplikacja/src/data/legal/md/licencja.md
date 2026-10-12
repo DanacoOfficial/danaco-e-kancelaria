@@ -38,7 +38,7 @@ Obowiązuje od: 12.04.2026 r.
    - e) wykorzystywania treści do świadczenia usług na rzecz osób trzecich;  
    - f) wykorzystywania treści w działalności konkurencyjnej wobec Operatora;  
    - g) usuwania oznaczeń autora, źródła, zastrzeżeń prawnych lub informacji identyfikujących Operatora;  
-   - h) wykorzystania treści do trenowania modeli, systemów AI, baz wiedzy albo innych systemów automatycznych.
+   - h) wykorzystania treści do budowy zbiorów danych, baz wiedzy albo innych systemów automatycznych.
 2. Użytkownik nie jest uprawniony do interpretowania Licencji rozszerzająco.
 
 ## § 5. Prawa autorskie

@@ -48,7 +48,7 @@ function coDalej(d: DanePotwierdzeniaProduktu): string {
     : "";
   if (p.konto) {
     return `<p><strong>Co dalej</strong></p>
-<p>Plan ${esc(p.nazwa)} jest aktywny na Twoim koncie. Przestrzeń na pliki i limit zapytań do wyszukiwarki AI bazy LEX widzisz w panelu konta: <a href="${ADRES_STREFY_KLIENTA}/panel" style="color:${BRAND_PRIMARY};">${ADRES_STREFY_KLIENTA}/panel</a>.</p>
+<p>Plan ${esc(p.nazwa)} jest aktywny na Twoim koncie. Przestrzeń na pliki i limit zapytań do wyszukiwarki z asystentem bazy LEX widzisz w panelu konta: <a href="${ADRES_STREFY_KLIENTA}/panel" style="color:${BRAND_PRIMARY};">${ADRES_STREFY_KLIENTA}/panel</a>.</p>
 <p>Plan odnawia się ${p.okresMiesiecy === 12 ? "co rok" : "co miesiąc"}. Zrezygnujesz z niego w panelu konta w dowolnym momencie; plan działa wtedy do końca opłaconego okresu.</p>`;
   }
   if (p.kredyty && p.grupa === "b2b") {
@@ -57,7 +57,7 @@ function coDalej(d: DanePotwierdzeniaProduktu): string {
   }
   if (p.kredyty) {
     return `<p><strong>Co dalej</strong></p>
-<p>Zakup został dopisany do Twojego konta. Saldo i zużycie zapytań do wyszukiwarki AI bazy LEX widzisz w panelu konta: <a href="${ADRES_STREFY_KLIENTA}/panel/plan" style="color:${BRAND_PRIMARY};">${ADRES_STREFY_KLIENTA}/panel/plan</a>.</p>`;
+<p>Zakup został dopisany do Twojego konta. Saldo i zużycie zapytań do wyszukiwarki z asystentem bazy LEX widzisz w panelu konta: <a href="${ADRES_STREFY_KLIENTA}/panel/plan" style="color:${BRAND_PRIMARY};">${ADRES_STREFY_KLIENTA}/panel/plan</a>.</p>`;
   }
   if (p.rodzaj === "abonament" && p.abonament) {
     const limit = p.abonament.limitMiesieczny === null
@@ -73,7 +73,7 @@ function coDalej(d: DanePotwierdzeniaProduktu): string {
   if (p.grupa === "lexarena") {
     const l = p.lexarena;
     return `<p><strong>Co dalej</strong></p>
-<p>Dostęp do symulatora rozprawy masz do ${esc(d.dostepDo ? dataPl(d.dostepDo) : "—")}${l ? ` (sesji w pakiecie: ${l.sesji}, do ${l.rund} rund pytań w sesji)` : ""}. Sesję rozpoczynasz na stronie zamówienia: opisujesz sprawę, odpowiadasz na pytania AI-sędziego i AI-przeciwnika, a po zakończeniu pobierasz raport w PDF.</p>${reczne}`;
+<p>Dostęp do symulatora rozprawy masz do ${esc(d.dostepDo ? dataPl(d.dostepDo) : "—")}${l ? ` (sesji w pakiecie: ${l.sesji}, do ${l.rund} rund pytań w sesji)` : ""}. Sesję rozpoczynasz na stronie zamówienia: opisujesz sprawę, odpowiadasz na pytania sędziego i przeciwnika w symulacji, a po zakończeniu pobierasz raport w PDF.</p>${reczne}`;
   }
   if (p.grupa === "vip") {
     return `<p><strong>Co dalej</strong></p>
@@ -85,7 +85,7 @@ function coDalej(d: DanePotwierdzeniaProduktu): string {
 export function templatePotwierdzenieProduktu(email: string, d: DanePotwierdzeniaProduktu): { subject: string; html: string } {
   const kwota = kwotaZOkresem(d.kwotaGr, d.waluta, d.produkt);
   const swiadczenie = d.produkt.konto || d.produkt.kredyty
-    ? { tresc: "udostępnienia planu konta albo zakupionych kredytów i zapytań AI", wykonanie: "wykorzystaniu zakupionych kredytów i zapytań albo upływie okresu planu" }
+    ? { tresc: "udostępnienia planu konta albo zakupionych kredytów i zapytań do asystenta", wykonanie: "wykorzystaniu zakupionych kredytów i zapytań albo upływie okresu planu" }
     : { tresc: "przygotowania i dostarczenia analizy", wykonanie: "udostępnieniu wyniku analizy" };
   const czas = d.zgodyAt
     ? new Date(d.zgodyAt).toLocaleString("pl-PL", { timeZone: "Europe/Warsaw" })
@@ -183,7 +183,7 @@ export function templateAbonamentZakonczony(email: string, nazwa: string, planKo
       html: layout({
         preheader: "Konto wróciło do planu bezpłatnego.",
         title: "Plan konta zakończony",
-        body: `<p>Plan <strong>${esc(nazwa)}</strong> (konto ${esc(email)}) został zakończony. Konto działa dalej jako bezpłatne: przestrzeń na pliki 20 MB, repozytorium bazy LEX bez opłat, a wyszukiwarka AI — w ramach dokupionych zapytań i kredytów.</p>
+        body: `<p>Plan <strong>${esc(nazwa)}</strong> (konto ${esc(email)}) został zakończony. Konto działa dalej jako bezpłatne: przestrzeń na pliki 20 MB, repozytorium bazy LEX bez opłat, a wyszukiwarka z asystentem — w ramach dokupionych zapytań i kredytów.</p>
 <p>Treści zapisane w przestrzeni konta nie są usuwane. Jeśli zajmują więcej niż 20 MB, dodawanie nowych jest wstrzymane do czasu zwolnienia miejsca albo wykupienia planu.</p>`,
       }),
     };
@@ -224,7 +224,7 @@ export function templateLexArenaRaport(email: string, link: string): { subject: 
 <p style="font-size:13px;color:${TEXT_MUTED};">Odsyłacz otwiera Twój dostęp do LexArena — nie przekazuj go dalej. Wiadomość wysłana na adres ${esc(email)}.</p>`,
       ctaLabel: "Otwórz raport",
       ctaHref: link,
-      footerNote: "LexArena jest narzędziem przygotowawczym i nie zastępuje pełnomocnika. Raport nie jest poradą prawną.",
+      footerNote: "LexArena jest narzędziem przygotowawczym.",
     }),
   };
 }

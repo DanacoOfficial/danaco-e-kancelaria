@@ -11,7 +11,7 @@ Obowiązuje od: 08.10.2026 r.
 
 ## Czego nie obiecujemy
 
-Nie stosujemy szyfrowania „end-to-end” w rozumieniu uniemożliwiającym przetwarzanie treści po stronie Operatora: treść zgłoszenia musi być odczytana przez system analizy i przekazana dostawcy modelu językowego, aby przygotować analizę.
+Nie stosujemy szyfrowania „end-to-end” w rozumieniu uniemożliwiającym przetwarzanie treści po stronie Operatora: treść zgłoszenia musi być odczytana przez system analizy i przekazana dostawcy usług przetwarzania danych, aby przygotować analizę.
 
 ## Ważne zastrzeżenie
 

@@ -910,7 +910,7 @@ export default function ReklamacjaKonsumentaPage() {
                     className="inline-flex items-center gap-2 px-7 py-3.5 rounded-[var(--radius-button)] font-semibold text-white transition-colors shadow-md text-sm"
                     style={{ background: "var(--color-brand-primary)" }}
                   >
-                    Złóż reklamację z pomocą AI
+                    Złóż reklamację online
                     <ArrowRight size={16} />
                   </Link>
                   <p
@@ -1007,7 +1007,7 @@ export default function ReklamacjaKonsumentaPage() {
                         color: "var(--color-text-light)",
                       }}
                     >
-                      Złóż reklamację z pomocą AI
+                      Złóż reklamację online
                     </h3>
                     <p
                       className="text-sm leading-relaxed mb-5"

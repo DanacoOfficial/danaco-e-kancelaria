@@ -768,15 +768,6 @@ export default function SprawaSpadkowaPolskoNiemieckaPage() {
                 </li>
               </ul>
 
-              <p
-                className="text-xs"
-                style={{ color: "var(--color-text-muted)" }}
-              >
-                Artykuł ma charakter ogólnoinformacyjny. Każda sprawa spadkowa
-                wymaga indywidualnej analizy stanu faktycznego — skorzystaj z
-                analizy w e-kancelaria.app albo skonsultuj się z prawnikiem
-                specjalizującym się w prawie spadkowym transgranicznym.
-              </p>
               <AnimacjaMarki animacja={animacje.spadki} />
             </article>
 

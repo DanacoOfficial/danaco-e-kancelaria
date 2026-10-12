@@ -54,8 +54,7 @@ Tak. Analiza obejmuje ocenę podstawy prawnej roszczenia, wymaganych dowodów, k
 
 ### Czy analizowane są sprawy karne?
 
-Tak, ale w ograniczonym zakresie. Analizie podlegają akt oskarżenia, wyrok, postanowienie o umorzeniu oraz nakaz karny (uproszczone orzeczenie sądu karnego, od którego sprzeciw wnosi się w terminie 7 dni od doręczenia, art. 506 § 1 KPK). Przygotowywany jest sprzeciw od nakazu karnego lub apelacja. W poważnych sprawach karnych, w których grozi kara pozbawienia wolności, zawsze zalecana jest dodatkowa konsultacja z adwokatem specjalizującym się w prawie karnym.
-
+Tak, ale w ograniczonym zakresie. Analizie podlegają akt oskarżenia, wyrok, postanowienie o umorzeniu oraz nakaz karny (uproszczone orzeczenie sądu karnego, od którego sprzeciw wnosi się w terminie 7 dni od doręczenia, art. 506 § 1 KPK). Przygotowywany jest sprzeciw od nakazu karnego lub apelacja.
 ### Czy możliwa jest pomoc w sprawie administracyjnej (decyzja urzędu, odwołanie)?
 
 Tak. Analizie podlega decyzja administracyjna, a następnie przygotowywane jest odwołanie do organu wyższej instancji. Dotyczy to decyzji podatkowych, budowlanych, wydawanych przez ZUS, urząd gminy i inne organy. Od większości decyzji odwołanie wnosi się w terminie 14 dni od doręczenia decyzji (art. 129 § 2 KPA), chyba że przepis szczególny stanowi inaczej.

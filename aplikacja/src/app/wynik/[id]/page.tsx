@@ -222,15 +222,6 @@ function PismoSection({ pismo, sessionId, stan }: { pismo: Pismo; sessionId: str
             {pismo.uzasadnienie}
           </div>
         </div>
-
-        <div className="bg-amber-50 border border-amber-200 rounded-xl px-4 py-3">
-          <p className="text-sm font-semibold text-amber-800 mb-1">
-            ⚠️ Ważna informacja
-          </p>
-          <p className="text-sm text-amber-700">
-            Pismo jest wzorem generowanym przez AI. Przed złożeniem w sądzie zalecamy weryfikację przez adwokata lub radcę prawnego.
-          </p>
-        </div>
       </div>
     </div>
   );
@@ -636,12 +627,6 @@ export default function WynikPage() {
                       <li className="flex gap-3">
                         <span className="shrink-0 w-6 h-6 rounded-full bg-[var(--color-brand-primary)]/10 text-[var(--color-brand-primary)] flex items-center justify-center text-xs font-bold">{result.pismo ? "3" : "2"}</span>
                         <span className="text-[var(--color-text-secondary)]">
-                          W sprawach o wysokiej stawce lub skomplikowanych — <strong>zweryfikuj z adwokatem lub radcą prawnym</strong> przed złożeniem pisma w sądzie.
-                        </span>
-                      </li>
-                      <li className="flex gap-3">
-                        <span className="shrink-0 w-6 h-6 rounded-full bg-[var(--color-brand-primary)]/10 text-[var(--color-brand-primary)] flex items-center justify-center text-xs font-bold">{result.pismo ? "4" : "3"}</span>
-                        <span className="text-[var(--color-text-secondary)]">
                           Masz pytania do wyników? Napisz na{" "}
                           <a
                             href="mailto:support@e-kancelaria.app"
@@ -657,10 +642,6 @@ export default function WynikPage() {
 
                   {/* Disclaimer + metadane */}
                   <div className="mt-6 p-4 rounded-lg bg-[var(--color-bg-surface-2)] border border-[var(--color-border-subtle)] text-xs text-[var(--color-text-muted)] leading-relaxed">
-                    <p className="mb-2">
-                      <strong className="text-[var(--color-text-secondary)]">Informacja:</strong>{" "}
-                      e-kancelaria.app jest platformą analityczną, nie kancelarią adwokacką ani radcowską. Analiza ma charakter pomocniczy — nie zastępuje konsultacji z prawnikiem w sprawach złożonych.
-                    </p>
                     {result.meta?.legalDataDate && (
                       <p>
                         Analiza oparta na stanie prawnym na dzień{" "}

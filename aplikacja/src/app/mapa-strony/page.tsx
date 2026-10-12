@@ -75,7 +75,7 @@ export default function MapaStronyPage() {
                 { href: "/precedensy", label: "Biblioteka Precedensów" },
                 { href: "/legal-atlas", label: "Legal Atlas — mapa ryzyk" },
                 { href: "/przyklad-analizy", label: "Przykład analizy prawnej" },
-                { href: "/lexarena", label: "LexArena — Symulator Rozprawy AI (wkrótce)" },
+                { href: "/lexarena", label: "LexArena — Symulator Rozprawy (wkrótce)" },
                 { href: "/pro-bono", label: "Pomoc pro bono" },
                 { href: "/wkrotce", label: "Już wkrótce — roadmap" },
                 { href: "/dla-firm", label: "Dla firm" },

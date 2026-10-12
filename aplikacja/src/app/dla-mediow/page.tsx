@@ -28,7 +28,7 @@ export const metadata: Metadata = {
     "kontakt prasowy e-kancelaria",
     "press kit legal-tech polska",
     "rzecznik prasowy e-kancelaria",
-    "wywiad ai prawo",
+    "wywiad legal-tech prawo",
     "danaco core media",
     "strefa dla mediów",
   ],
@@ -69,7 +69,7 @@ const mediaOptions = [
   {
     Icon: Mic,
     title: "Komentarz do materiału",
-    desc: "Tematy: AI w prawie, dostępność pomocy prawnej, legal-tech w Polsce, działanie bazy prawa Danaco LEX. Prośby przez formularz poniżej.",
+    desc: "Tematy: dostępność pomocy prawnej, legal-tech w Polsce, działanie bazy prawa Danaco LEX. Prośby przez formularz poniżej.",
   },
   {
     Icon: BarChart3,
@@ -95,7 +95,7 @@ const factSheet = [
 ];
 
 const tematyBadania = [
-  "Czy AI może zastąpić prawnika — rzeczywistość vs marketing",
+  "Automatyzacja w prawie — rzeczywistość vs marketing",
   "Statystyki nakazów zapłaty — gdzie w Polsce ludzie tracą pieniądze",
   "Pomoc pro bono w legal-tech: prośby rozpatrywane indywidualnie",
   "Jak działa silnik analizy sprawy Danaco Core — case study",

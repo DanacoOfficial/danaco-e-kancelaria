@@ -16,7 +16,7 @@ export interface DokumentLex {
 
 const SERWIS = "e-kancelaria.app";
 const ZRODLO = "Baza prawa Danaco LEX";
-const STOPKA = "Treść pobrana z bazy prawa Danaco LEX przez serwis e-kancelaria.app. Ma charakter informacyjny i nie stanowi porady prawnej.";
+const STOPKA = "Treść pobrana z bazy prawa Danaco LEX przez serwis e-kancelaria.app.";
 
 export function tekstNotatki(d: DokumentLex): string {
   const czesci = [d.metryka, ...d.sekcje.map((s) => (s.naglowek ? `${s.naglowek}\n${s.tekst}` : s.tekst)), `Źródło: ${ZRODLO}.`];

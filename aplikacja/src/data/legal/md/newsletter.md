@@ -66,7 +66,7 @@ Obowiązuje od: 12.04.2026 r.
    - b) brak możliwości odbioru wiadomości z przyczyn leżących po stronie użytkownika albo dostawcy usług pocztowych;  
    - c) czasowe przerwy techniczne, konserwacyjne lub bezpieczeństwa;  
    - d) skutki wykorzystania treści Newslettera w sposób niezgodny z ich celem.
-3. Newsletter ma charakter informacyjny, edukacyjny lub marketingowy i nie stanowi indywidualnej porady prawnej, prawno-podatkowej ani biznesowej, chyba że wyraźnie wskazano inaczej.
+3. Newsletter ma charakter informacyjny, edukacyjny lub marketingowy.
 
 ## § 8. Prawa autorskie do Newslettera
 

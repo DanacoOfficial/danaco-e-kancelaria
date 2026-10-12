@@ -176,7 +176,7 @@ export const ODRZUCENIE_SPADKU: WzorPisma = {
   h1: "Odrzucenie spadku — wzór wniosku i instrukcja sporządzenia",
   title: "Odrzucenie spadku — wzór wniosku i instrukcja, termin 6 miesięcy",
   meta: "Odrzucenie spadku: termin sześciu miesięcy, miejsce złożenia oświadczenia, opłata 100 zł, skutki. Instrukcja i przykładowy wzór wniosku do sądu.",
-  lead: "Spadek może obejmować długi. Oświadczenie o przyjęciu albo odrzuceniu spadku składa się w terminie sześciu miesięcy od dnia, w którym spadkobierca dowiedział się o tytule swego powołania. Opracowanie wskazuje, jak odrzucić spadek, i zawiera przykładowy wzór wniosku do sądu. Wzór ma charakter ogólny i nie jest pismem w konkretnej sprawie.",
+  lead: "Spadek może obejmować długi. Oświadczenie o przyjęciu albo odrzuceniu spadku składa się w terminie sześciu miesięcy od dnia, w którym spadkobierca dowiedział się o tytule swego powołania. Opracowanie wskazuje, jak odrzucić spadek, i zawiera przykładowy wzór wniosku do sądu. Wzór należy dostosować do okoliczności sprawy.",
   topic: "spadek",
   podtyp: "odrzucenie-spadku",
   pomoc: "spadek",

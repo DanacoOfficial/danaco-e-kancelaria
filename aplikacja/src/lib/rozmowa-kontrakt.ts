@@ -259,7 +259,7 @@ export type Ramka =
   | RamkaZakonczono
   | RamkaBlad;
 
-export const ZASTRZEZENIE = "To nie jest porada prawna.";
+export const ZASTRZEZENIE = "";
 
 /** Zakres pobrany przez `szukajWBazie` odpowiada repozytorium jeden do jednego. */
 export const ZAKRES_NA_REPOZYTORIUM: Record<ZakresSzukania, Repozytorium> = {

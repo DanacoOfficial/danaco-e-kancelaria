@@ -52,8 +52,8 @@ export const PRAKTYKA_AKTOW: Record<string, PraktykaAktu> = {
         a: "W art. 115, który zawiera słownik pojęć używanych w całym kodeksie: stopień społecznej szkodliwości, mienie znacznej wartości, osoba najbliższa, funkcjonariusz publiczny, stan nietrzeźwości i wiele innych. Warto zajrzeć do niego, gdy w przepisie pojawia się termin wymagający wyjaśnienia.",
       },
       {
-        q: "Czy opis przestępstwa w tej witrynie to porada prawna?",
-        a: "Nie. Strony mają charakter informacyjny i omawiają brzmienie przepisów oraz wybrane orzeczenia. O odpowiedzialności w konkretnej sprawie decyduje sąd na podstawie dowodów, a w sprawach karnych warto skorzystać z pomocy obrońcy.",
+        q: "Co obejmują strony o przestępstwach w tej witrynie?",
+        a: "Strony omawiają brzmienie przepisów oraz wybrane orzeczenia. O odpowiedzialności w konkretnej sprawie decyduje sąd na podstawie dowodów.",
       },
       {
         q: "Czym różni się przestępstwo ścigane z urzędu od ściganego na wniosek?",

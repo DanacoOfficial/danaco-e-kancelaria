@@ -144,8 +144,7 @@ export default async function StronaAktuRepozytorium({ params, searchParams }: P
           </nav>
 
           <p className="text-xs text-[var(--color-text-muted)] mt-10">
-            Treść pochodzi z bazy Danaco LEX i jest podawana w całości. Ma charakter
-            informacyjny i nie zastępuje porady prawnej.
+            Treść pochodzi z bazy Danaco LEX i jest podawana w całości.
           </p>
         </div>
       </main>

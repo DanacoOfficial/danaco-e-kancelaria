@@ -9,7 +9,6 @@ import {
   Sparkles,
   Users,
   Lock,
-  CheckCircle2,
   Globe,
   Zap,
 } from "lucide-react";
@@ -80,7 +79,7 @@ const values = [
   {
     Icon: Sparkles,
     title: "Transparentność",
-    desc: "Pełna widoczność cen i zakresu usługi. Nie jesteśmy kancelarią — jesteśmy platformą analityczną. Zawsze to podkreślamy.",
+    desc: "Pełna widoczność cen i zakresu usługi — przed zamówieniem wiadomo, co obejmuje analiza i ile kosztuje.",
   },
 ];
 
@@ -220,7 +219,7 @@ export default function ONasPage() {
                   className="text-base leading-relaxed"
                   style={{ color: "var(--color-text-secondary)" }}
                 >
-                  Nie zastępujemy adwokata w trudnych sporach sądowych. Dajemy Ci coś innego: pierwszy krok — analizę sytuacji, identyfikację terminów procesowych, konkretne rekomendacje i — w pakietach z pismem — projekt pisma do sprawdzenia, złożenia lub przedłożenia adwokatowi do weryfikacji. W 15 minut. Za 149–549 zł netto.
+                  Dajemy pierwszy krok w sprawie: analizę sytuacji, identyfikację terminów procesowych, konkretne rekomendacje i — w pakietach z pismem — projekt pisma gotowy do sprawdzenia i złożenia. W 15 minut. Za 149–549 zł netto.
                 </p>
               </div>
             </div>
@@ -339,7 +338,7 @@ export default function ONasPage() {
                   className="text-base leading-relaxed"
                   style={{ color: "var(--color-text-secondary)" }}
                 >
-                  Autorski silnik analizy prawnej. Nie czat z AI — strukturyzowany system diagnostyczny, zaprojektowany specjalnie pod polskie prawo.
+                  Autorski silnik analizy prawnej — strukturyzowany system diagnostyczny, zaprojektowany specjalnie pod polskie prawo.
                 </p>
               </div>
 
@@ -530,35 +529,6 @@ export default function ONasPage() {
                   <Globe size={16} />
                   b2b@e-kancelaria.app
                 </a>
-              </div>
-            </div>
-
-            <div
-              className="mt-6 flex gap-4 p-4 rounded-xl"
-              style={{
-                background: "rgba(174,138,56,0.06)",
-                borderColor: "rgba(174,138,56,0.2)",
-                borderWidth: "1px",
-              }}
-            >
-              <CheckCircle2
-                size={20}
-                className="shrink-0 mt-0.5"
-                style={{ color: "var(--color-brand-gold)" }}
-              />
-              <div>
-                <p
-                  className="font-semibold text-sm mb-1"
-                  style={{ color: "var(--color-text-primary)" }}
-                >
-                  Ważne
-                </p>
-                <p
-                  className="text-sm leading-relaxed"
-                  style={{ color: "var(--color-text-secondary)" }}
-                >
-                  e-kancelaria.app jest platformą analityczną, nie kancelarią adwokacką ani radcowską. Dostarczamy analizę prawną i pisma procesowe oparte na aktualnych przepisach — użyj ich jako materiału pomocniczego lub punkt wyjścia do konsultacji z prawnikiem.
-                </p>
               </div>
             </div>
           </div>

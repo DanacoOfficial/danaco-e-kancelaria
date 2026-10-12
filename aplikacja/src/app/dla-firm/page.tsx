@@ -68,7 +68,7 @@ const useCases = [
   {
     Icon: FileText,
     title: "Dla firm ubezpieczeniowych",
-    desc: "Automatyczna analiza roszczeń i masowe przetwarzanie dokumentów. Skróć czas likwidacji szkód dzięki wstępnej klasyfikacji AI.",
+    desc: "Automatyczna analiza roszczeń i masowe przetwarzanie dokumentów. Skróć czas likwidacji szkód dzięki wstępnej klasyfikacji.",
     points: [
       "Automatyczna klasyfikacja roszczeń",
       "Masowe przetwarzanie dokumentów",
@@ -162,7 +162,7 @@ export default function DlaFirmPage() {
               className="text-lg md:text-xl max-w-2xl mb-10 leading-relaxed"
               style={{ color: "var(--color-text-light-secondary)" }}
             >
-              Udostępnij pracownikom platformę AI do analiz prawnych.
+              Udostępnij pracownikom platformę do analiz prawnych.
               Integracja API, własny branding, raporty zbiorcze.
             </p>
 

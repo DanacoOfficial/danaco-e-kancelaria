@@ -17,7 +17,7 @@ export const securityFeatures: SecurityFeature[] = [
   {
     emoji: "\ud83c\uddea\ud83c\uddfa",
     title: "Aplikacja na serwerach w UE",
-    desc: "Aplikacja i serwer analizy w centrum danych OVH we Francji; treść zgłoszenia trafia do modelu Claude (Anthropic, USA)",
+    desc: "Aplikacja i serwer analizy w centrum danych OVH we Francji; treść zgłoszenia trafia do dostawcy usług przetwarzania danych (Anthropic, USA)",
   },
   {
     emoji: "\ud83d\uddd1\ufe0f",

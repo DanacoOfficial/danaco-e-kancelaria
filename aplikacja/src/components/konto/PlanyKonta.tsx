@@ -45,7 +45,7 @@ export default function PlanyKonta({ stan, wyroznij }: { stan: StanKonta; wyrozn
       <section aria-labelledby="plany-naglowek">
         <h2 id="plany-naglowek" className="text-xl font-bold font-display mb-1">Plany konta</h2>
         <p className="text-sm text-[var(--color-text-secondary)] mb-5 max-w-3xl">
-          Plan konta to subskrypcja stałego użytkownika: przestrzeń na pliki i tygodniowy limit zapytań do wyszukiwarki AI bazy LEX.
+          Plan konta to subskrypcja stałego użytkownika: przestrzeń na pliki i tygodniowy limit zapytań do wyszukiwarki z asystentem bazy LEX.
           Jest niezależny od opłat za analizy i pisma — ich ceny pozostają bez zmian. Ceny planów i kredytów są cenami netto w euro;
           do zapłaty doliczamy VAT 23%, a cenę netto, kwotę VAT i cenę brutto pokazuje podsumowanie zamówienia przed płatnością.
           Limit zapytań odnawia się w każdy poniedziałek o 00:00.
@@ -126,11 +126,11 @@ export default function PlanyKonta({ stan, wyroznij }: { stan: StanKonta; wyrozn
       </section>
 
       <section aria-labelledby="kredyty-naglowek">
-        <h2 id="kredyty-naglowek" className="text-xl font-bold font-display mb-1">Dodatkowe zapytania i kredyty AI</h2>
+        <h2 id="kredyty-naglowek" className="text-xl font-bold font-display mb-1">Dodatkowe zapytania i kredyty analityczne</h2>
         <p className="text-sm text-[var(--color-text-secondary)] mb-5 max-w-3xl">
-          Gdy limit tygodniowy planu się wyczerpie (albo na koncie bezpłatnym), wyszukiwarka AI korzysta najpierw z zapytań jednorazowych,
+          Gdy limit tygodniowy planu się wyczerpie (albo na koncie bezpłatnym), wyszukiwarka z asystentem korzysta najpierw z zapytań jednorazowych,
           a potem z kredytów. Kredyty nie wygasają z końcem tygodnia. Obecnie masz: zapytania jednorazowe — {stan.lexAi.zapytaniaJednorazowe},
-          kredyty AI — {stan.lexAi.kredyty}.
+          kredyty analityczne — {stan.lexAi.kredyty}.
         </p>
         <div className="grid sm:grid-cols-3 gap-4">
           {PAKIETY_KREDYTOW.map((k) => (

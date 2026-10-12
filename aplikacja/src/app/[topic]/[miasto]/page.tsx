@@ -613,9 +613,7 @@ export default async function CityTopicPage({ params }: PageProps) {
               <PoradnikKategorii topicSlug={topic.slug} topicName={topic.name} />
 
               <p className="mt-8 text-xs text-[var(--color-text-muted)]">
-                Ostatnia aktualizacja: {aktualizacja}. e-kancelaria.app nie jest kancelarią adwokacką
-                — jest platformą pomocy prawnej online, która przygotowuje gotowe pisma
-                procesowe na podstawie podanych informacji.
+                Ostatnia aktualizacja: {aktualizacja}.
               </p>
             </div>
 

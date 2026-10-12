@@ -294,11 +294,7 @@ export default async function StronaArtykulu({ params }: { params: Promise<{ akt
                 ))}
               </ul>
             </nav>
-          )}
-          <p className="text-xs text-[var(--color-text-muted)] mt-6">
-            Treść ma charakter informacyjny i nie zastępuje porady prawnej.
-          </p>
-        </div>
+          )}        </div>
       </main>
       <Footer />
     </>

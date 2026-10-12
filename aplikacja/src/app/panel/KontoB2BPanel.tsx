@@ -81,7 +81,7 @@ export default function KontoB2BPanel({ poczatkowy }: { poczatkowy: StanKontaB2B
         Konto B2B
       </h2>
       <p className="text-sm text-[var(--color-text-secondary)] mb-5">
-        Saldo kredytów AI: <strong>{liczba(b.kredyty)}</strong>.{" "}
+        Saldo kredytów analitycznych: <strong>{liczba(b.kredyty)}</strong>.{" "}
         <Link href="/panel/plan#pakiety-b2b" className="underline">Dokup pakiet kredytów</Link>
       </p>
 

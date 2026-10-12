@@ -108,10 +108,6 @@ export default async function StronaJednostki({ params }: Props) {
               ← Spis jednostek: {nazwaAktu}
             </Link>
           </p>
-
-          <p className="text-xs text-[var(--color-text-muted)] mt-10">
-            Treść ma charakter informacyjny i nie zastępuje porady prawnej.
-          </p>
         </div>
       </main>
       <Footer />

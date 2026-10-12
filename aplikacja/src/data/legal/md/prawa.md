@@ -58,7 +58,7 @@ Obowiązuje od: 12.04.2026 r.
    - c) publicznego rozpowszechniania Wyniku;
    - d) komercyjnego wykorzystywania Wyniku;
    - e) włączania Wyniku do produktów, usług, baz wiedzy lub narzędzi oferowanych osobom trzecim;
-   - f) wykorzystywania Wyniku do trenowania modeli, systemów automatycznych, narzędzi generatywnych lub baz danych bez wyraźnej zgody Operatora.
+   - f) wykorzystywania Wyniku do budowy zbiorów danych, systemów automatycznych lub baz danych bez wyraźnej zgody Operatora.
 4. Licencja jest ograniczona do celu zgodnego z charakterem Usługi i nie może być interpretowana rozszerzająco.
 5. Jakiekolwiek wątpliwości co do zakresu licencji należy interpretować na korzyść zachowania praw po stronie Operatora, z zastrzeżeniem bezwzględnie obowiązujących przepisów prawa.
 

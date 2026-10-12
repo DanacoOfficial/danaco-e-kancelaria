@@ -97,7 +97,7 @@ export default function DaneKonta({ newsletterWlaczony }: { newsletterWlaczony: 
         <p className="text-xs text-[var(--color-text-muted)] mb-3 leading-relaxed">
           Usuniemy dane profilowe, adres e-mail, treść zgłoszeń, wyniki analiz, przesłane
           dokumenty i całą przestrzeń konta (pliki, notatki, eksporty z bazy LEX), a konto zostanie
-          zanonimizowane i wylogowane. Niewykorzystane zapytania jednorazowe i kredyty AI wygasną
+          zanonimizowane i wylogowane. Niewykorzystane zapytania jednorazowe i kredyty analityczne wygasną
           (saldo widzisz w zakładce „Mój profil”). W systemie zostaną tylko dane
           rozliczeniowe zamówień (numer sprawy, pakiet, data i stan płatności) bez powiązania
           z Tobą — wymagają tego przepisy o dokumentacji rozliczeniowej. Operacji nie da się

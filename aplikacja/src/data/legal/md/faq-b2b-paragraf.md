@@ -2,7 +2,7 @@
 
 ### Kim jest Pan Paragraf?
 
-Pan Paragraf jest stałym elementem platformy, obecnym na każdym ekranie i w każdym module. Nie jest chatbotem ani paskiem z podpowiedziami. Jest asystentem pracy prawnika, który obserwuje wszystkie prowadzone sprawy jednocześnie, dostrzega zależności, których prawnik pracujący nad jedną sprawą może nie zauważyć, i sam zgłasza się wtedy, gdy zachodzi ważna okoliczność.
+Pan Paragraf jest stałym elementem platformy, obecnym na każdym ekranie i w każdym module. Nie jest paskiem z podpowiedziami. Jest asystentem pracy prawnika, który obserwuje wszystkie prowadzone sprawy jednocześnie, dostrzega zależności, których prawnik pracujący nad jedną sprawą może nie zauważyć, i sam zgłasza się wtedy, gdy zachodzi ważna okoliczność.
 
 ### Czy Pan Paragraf przerywa pracę użytkownika?
 
@@ -22,7 +22,7 @@ Pan Paragraf jest zaprojektowany jako asystent pracy, a nie anonimowy komunikat 
 
 ### Czy Pan Paragraf uczy się preferencji użytkownika?
 
-Pan Paragraf uwzględnia kontekst pracy użytkownika: sprawę, nad którą pracuje, etap postępowania i ustalone priorytety, i dostosowuje do niego komunikaty. Nie „uczy się stylu pisania” w znaczeniu trenowania modelu na danych użytkownika, lecz rozumie kontekst pracy w ramach sesji i historii sprawy.
+Pan Paragraf uwzględnia kontekst pracy użytkownika: sprawę, nad którą pracuje, etap postępowania i ustalone priorytety, i dostosowuje do niego komunikaty. Kontekst pracy obejmuje sesję i historię sprawy.
 
 ### Czy inni użytkownicy kancelarii widzą komunikaty Pana Paragrafa danego użytkownika?
 

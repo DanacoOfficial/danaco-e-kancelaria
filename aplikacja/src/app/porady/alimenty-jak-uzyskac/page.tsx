@@ -1157,7 +1157,7 @@ export default function AlimentyJakUzyskacPage() {
                     className="inline-flex items-center gap-2 px-7 py-3.5 rounded-[var(--radius-button)] font-semibold text-white transition-colors shadow-md text-sm"
                     style={{ background: "var(--color-brand-primary)" }}
                   >
-                    Napisz pozew o alimenty z pomocą AI
+                    Napisz pozew o alimenty online
                     <ArrowRight size={16} />
                   </Link>
                   <p
@@ -1202,7 +1202,7 @@ export default function AlimentyJakUzyskacPage() {
                         color: "var(--color-text-light)",
                       }}
                     >
-                      Pozew o alimenty z pomocą AI
+                      Pozew o alimenty online
                     </h3>
                     <p
                       className="text-sm leading-relaxed mb-5"

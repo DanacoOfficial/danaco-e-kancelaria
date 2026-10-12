@@ -20,8 +20,7 @@ export default function FilmPoradnika({ film, className = "my-10" }: { film: Fil
         </video>
       </div>
       <figcaption className="mt-3 text-sm text-[var(--color-text-secondary)]">
-        {film.podpis} ({minuty} min {sekundy} s, lektor i napisy). Materiał ma charakter informacyjny i nie stanowi porady prawnej.
-      </figcaption>
+        {film.podpis} ({minuty} min {sekundy} s, lektor i napisy).      </figcaption>
     </figure>
   );
 }

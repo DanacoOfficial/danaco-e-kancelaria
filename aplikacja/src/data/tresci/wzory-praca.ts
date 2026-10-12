@@ -12,7 +12,7 @@ export const ODWOLANIE_OD_WYPOWIEDZENIA: WzorPisma = {
   h1: "Odwołanie od wypowiedzenia umowy o pracę — wzór i instrukcja sporządzenia",
   title: "Odwołanie od wypowiedzenia umowy o pracę — wzór i instrukcja",
   meta: "Odwołanie od wypowiedzenia umowy o pracę do sądu pracy: termin 21 dni, możliwe żądania, opłata. Instrukcja sporządzenia i wzór z objaśnieniami.",
-  lead: "Od wypowiedzenia umowy o pracę pracownik może odwołać się do sądu pracy, przy czym termin na wniesienie odwołania jest krótki. Opracowanie wskazuje sposób jego obliczenia, możliwe żądania oraz sposób sporządzenia i złożenia odwołania, i zawiera przykładowy wzór. Wzór ma charakter ogólny i nie jest pismem w konkretnej sprawie.",
+  lead: "Od wypowiedzenia umowy o pracę pracownik może odwołać się do sądu pracy, przy czym termin na wniesienie odwołania jest krótki. Opracowanie wskazuje sposób jego obliczenia, możliwe żądania oraz sposób sporządzenia i złożenia odwołania, i zawiera przykładowy wzór. Wzór należy dostosować do okoliczności sprawy.",
   topic: "praca",
   podtyp: "zwolnienie",
   pomoc: "wypowiedzenie-praca",

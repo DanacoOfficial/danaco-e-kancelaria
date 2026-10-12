@@ -133,7 +133,7 @@ export default function RejestracjaPage() {
                 <h1 className="text-2xl font-bold mb-2 font-display">{kancelaria ? "Załóż konto kancelarii" : "Załóż bezpłatne konto"}</h1>
                 <p className="text-sm text-[var(--color-text-secondary)] mb-6">
                   {kancelaria
-                    ? "Najpierw zakładasz bezpłatne konto — po potwierdzeniu adresu wybierzesz plan Kancelaria (1 GB przestrzeni, 40 zapytań tygodniowo do wyszukiwarki AI bazy LEX). "
+                    ? "Najpierw zakładasz bezpłatne konto — po potwierdzeniu adresu wybierzesz plan Kancelaria (1 GB przestrzeni, 40 zapytań tygodniowo do wyszukiwarki z asystentem bazy LEX). "
                     : "Konto daje własny panel: zamówienia, analizy i pisma w jednym miejscu, przestrzeń na pliki 20 MB i repozytorium bazy Danaco LEX. "}
                   Konto jest bezpłatne i nie wymaga hasła — wystarczy adres e-mail, na który wyślemy odsyłacz.
                 </p>

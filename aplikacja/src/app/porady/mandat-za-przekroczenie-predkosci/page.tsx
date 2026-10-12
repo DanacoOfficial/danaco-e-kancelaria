@@ -541,8 +541,7 @@ export default function MandatPrzekroczeniePredkosciPage() {
             </div>
 
             <p className="mt-12 text-xs text-[var(--color-text-muted)]">
-              Ostatnia aktualizacja: kwiecień 2026. Artykuł ma charakter informacyjny — nie
-              stanowi porady prawnej. e-kancelaria.app nie jest kancelarią adwokacką.
+              Ostatnia aktualizacja: kwiecień 2026.
             </p>
           </div>
         </article>

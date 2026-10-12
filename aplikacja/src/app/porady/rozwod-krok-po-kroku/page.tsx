@@ -1000,7 +1000,7 @@ export default function RozwodKrokPoKrokuPage() {
                     className="inline-flex items-center gap-2 px-7 py-3.5 rounded-[var(--radius-button)] font-semibold text-white transition-colors shadow-md text-sm"
                     style={{ background: "var(--color-brand-primary)" }}
                   >
-                    Przygotuj pozew rozwodowy z AI
+                    Przygotuj pozew rozwodowy online
                     <ArrowRight size={16} />
                   </Link>
                   <p
@@ -1045,7 +1045,7 @@ export default function RozwodKrokPoKrokuPage() {
                         color: "var(--color-text-light)",
                       }}
                     >
-                      Przygotuj pozew rozwodowy z AI
+                      Przygotuj pozew rozwodowy online
                     </h3>
                     <p
                       className="text-sm leading-relaxed mb-5"

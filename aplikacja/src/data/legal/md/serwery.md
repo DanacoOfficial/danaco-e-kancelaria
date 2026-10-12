@@ -5,7 +5,7 @@ Obowiązuje od: 08.10.2026 r.
 
 1. Aplikacja, serwer analizy oraz baza prawa Danaco LEX działają na serwerach OVH SAS w centrum danych we Francji (Unia Europejska).
 2. Zgłoszenia i załączniki są przechowywane w usługach Cloudflare, Inc. (baza danych w regionie europejskim — Europa Wschodnia; lokalizację plików wyznacza dostawca). Ruch do Platformy przechodzi przez sieć dostarczania treści Cloudflare.
-3. Do przygotowania analizy treść zgłoszenia i pytania kierowane do asystenta są przekazywane do modelu językowego Claude (Anthropic PBC, Stany Zjednoczone).
+3. Do przygotowania analizy treść zgłoszenia i pytania kierowane do asystenta są przekazywane dostawcy usług przetwarzania danych i infrastruktury informatycznej (Anthropic PBC, Stany Zjednoczone).
 4. Płatności obsługuje Stripe Payments Europe, Ltd., a wiadomości transakcyjne wysyła Resend (Plus Five Five, Inc., Stany Zjednoczone).
 
 ## Dlaczego nie „wszystko w UE”

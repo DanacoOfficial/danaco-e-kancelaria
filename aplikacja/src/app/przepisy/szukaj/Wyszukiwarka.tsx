@@ -714,7 +714,7 @@ export default function Wyszukiwarka({ zapytaniePoczatkowe }: { zapytaniePoczatk
           kształt `WynikSzukania`, którego oczekują, więc etap E1 zostaje nietknięty. */}
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div role="tablist" aria-label="Tryb wyszukiwarki" className="inline-flex rounded-full border border-[var(--color-border-subtle)] p-1">
-          {([["baza", "Wyszukiwanie w bazie"], ["ai", "Asystent AI"]] as const).map(([id, etykieta]) => (
+          {([["baza", "Wyszukiwanie w bazie"], ["ai", "Asystent"]] as const).map(([id, etykieta]) => (
             <button
               key={id}
               role="tab"
@@ -732,7 +732,7 @@ export default function Wyszukiwarka({ zapytaniePoczatkowe }: { zapytaniePoczatk
       {tryb === "ai" ? (
         <>
           <p className="text-sm text-[var(--color-text-muted)] mb-3">
-            Rozmowa z asystentem zużywa jedno zapytanie AI (z limitu planu, zapytań jednorazowych albo kredytów).
+            Rozmowa z asystentem zużywa jedno zapytanie do asystenta (z limitu planu, zapytań jednorazowych albo kredytów).
             Odpowiedź na pytanie doprecyzowujące asystenta jest częścią tego samego zapytania.
           </p>
           <Rozmowa
@@ -810,7 +810,7 @@ export default function Wyszukiwarka({ zapytaniePoczatkowe }: { zapytaniePoczatk
               onClick={() => void zapytajAsystenta(wynik)}
               className="inline-flex items-center gap-2 px-4 py-2 rounded-[var(--radius-button)] border border-[var(--color-brand-primary)]/40 text-sm font-medium text-[var(--color-brand-primary)] hover:bg-[var(--color-brand-primary)]/[0.06] transition-colors"
             >
-              <Wand2 size={15} aria-hidden="true" /> {asystentBlad ? "Spróbuj ponownie" : "Omów wyniki z asystentem AI (1 zapytanie)"}
+              <Wand2 size={15} aria-hidden="true" /> {asystentBlad ? "Spróbuj ponownie" : "Omów wyniki z asystentem (1 zapytanie)"}
             </button>
           )}
           {asystent && (
@@ -818,7 +818,7 @@ export default function Wyszukiwarka({ zapytaniePoczatkowe }: { zapytaniePoczatk
               <Wand2 size={16} className="text-[var(--color-brand-primary)] mt-0.5 shrink-0" aria-hidden="true" />
               <div>
                 <p className="text-sm leading-relaxed text-[var(--color-text-primary)]">{asystent}</p>
-                <Zastrzezenie tresc="To nie jest porada prawna." />
+                <Zastrzezenie />
               </div>
             </div>
           )}

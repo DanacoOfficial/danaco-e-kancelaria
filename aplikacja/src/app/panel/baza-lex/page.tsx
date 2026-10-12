@@ -22,7 +22,7 @@ export default async function StronaBazyLex({ searchParams }: { searchParams?: P
     <UkladPanelu
       aktywna="baza-lex"
       tytul="DanacoLex"
-      opis="Repozytorium aktów prawnych i orzecznictwa jest bezpłatne w ramach każdego konta. Limity dotyczą wyłącznie wyszukiwarki z asystentem AI. Przepis, orzeczenie albo komentarz zapiszesz w swojej przestrzeni jako notatkę albo dokument PDF."
+      opis="Repozytorium aktów prawnych i orzecznictwa jest bezpłatne w ramach każdego konta. Limity dotyczą wyłącznie wyszukiwarki z asystentem. Przepis, orzeczenie albo komentarz zapiszesz w swojej przestrzeni jako notatkę albo dokument PDF."
     >
       <div className="grid sm:grid-cols-3 gap-3 mb-8">
         <form action="/repozytorium" method="get" role="search" className="sm:col-span-2 flex flex-wrap gap-2">

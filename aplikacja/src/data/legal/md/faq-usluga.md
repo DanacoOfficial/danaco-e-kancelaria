@@ -12,9 +12,9 @@ Porada prawna w kancelarii kosztuje zwykle kilkaset złotych za samą rozmowę. 
 
 Porady ogólnodostępne dotyczą typowej sytuacji, a nie okoliczności konkretnego Użytkownika. e-Kancelaria analizuje indywidualny stan faktyczny: przekazane dokumenty, daty i okoliczności. Analiza wskazuje przepisy, a w pakietach z orzecznictwem także orzeczenia z sygnaturami, które można zweryfikować samodzielnie.
 
-### Czy e-Kancelaria to kancelaria prawna?
+### Czym jest e-Kancelaria?
 
-Nie. e-Kancelaria świadczy usługę analizy prawnej z wykorzystaniem AI. Nie jest kancelarią adwokacką ani radcowską. Nie reprezentujemy klientów w sądzie i nie świadczymy usług prawnych w rozumieniu ustawy o adwokaturze lub ustawy o radcach prawnych.
+e-Kancelaria to Kancelaria pomocy prawnej online. Świadczy drogą elektroniczną usługę analizy prawnej sprawy i przygotowania projektu pisma, w zakresie opisanym w ofercie. Zastępstwo procesowe nie jest częścią oferty.
 
 ### Czy e-Kancelaria jest chatbotem?
 

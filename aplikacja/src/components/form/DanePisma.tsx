@@ -86,7 +86,7 @@ export default function DanePisma(p: DanePismaProps) {
       <p className="text-xs text-[var(--color-text-muted)] leading-relaxed">
         Podajesz je dobrowolnie i tylko po to, by komparycja pisma i nagłówek raportu były wypełnione zamiast nawiasów
         do uzupełnienia. Imię, adres, dane strony przeciwnej i sygnatura trafiają do analizy; PESEL trafia wyłącznie do
-        pliku PDF z pismem — nie do modelu AI. Usuwamy je razem ze sprawą, gdy usuniesz konto (
+        pliku PDF z pismem — nie do dostawcy usług przetwarzania danych. Usuwamy je razem ze sprawą, gdy usuniesz konto (
         <a
           href="/polityka-prywatnosci"
           target="_blank"

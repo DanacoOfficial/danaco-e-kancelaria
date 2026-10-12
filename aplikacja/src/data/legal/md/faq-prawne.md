@@ -2,11 +2,11 @@
 
 ### Czy analiza e-Kancelarii ma moc prawną?
 
-Analiza ma charakter informacyjny: służy zrozumieniu sytuacji prawnej i podjęciu świadomej decyzji. Nie stanowi opinii prawnej w rozumieniu ustawy o radcach prawnych. Projekt pisma procesowego, który otrzymuje Użytkownik, jest dokumentem, który może on złożyć w sądzie we własnym imieniu.
+Analiza ma charakter informacyjny: służy zrozumieniu sytuacji prawnej i podjęciu świadomej decyzji. Projekt pisma procesowego, który otrzymuje Użytkownik, jest dokumentem, który może on złożyć w sądzie we własnym imieniu.
 
-### Czy e-Kancelaria zastępuje prawnika?
+### Jaki jest zakres pomocy e-Kancelarii?
 
-Nie. e-Kancelaria daje Ci wiedzę — jakie masz opcje, na co uważać, co zrobić. Jeśli Twoja sprawa wymaga reprezentacji w sądzie (np. skomplikowany proces, sprawa karna z zagrożeniem karą pozbawienia wolności), potrzebujesz adwokata lub radcy prawnego. Ale dzięki analizie będziesz wiedzieć dokładnie, czego szukać i jakie pytania zadać prawnikowi.
+e-Kancelaria wskazuje dostępne opcje, ryzyka i kolejne czynności w sprawie. Dzięki analizie wiadomo dokładnie, jakie zagadnienia są istotne i jakie pytania zadać w dalszym postępowaniu.
 
 ### Czy można powoływać się na analizę przed sądem?
 
@@ -26,7 +26,7 @@ Tak. Analiza przedstawia sytuację prawną stron, co ułatwia przygotowanie do m
 
 ### Czy e-Kancelaria może mnie reprezentować w sądzie?
 
-Nie. e-Kancelaria nie jest kancelarią adwokacką i nie świadczy usług zastępstwa procesowego. Przygotowujemy analizę i pismo — ale w sądzie występujesz sam lub z prawnikiem. Pismo, które dostajesz, jest przygotowane tak, żebyś mógł złożyć je samodzielnie.
+Zakres usługi obejmuje analizę i projekt pisma; zastępstwo procesowe nie jest częścią oferty. Pismo jest przygotowane tak, aby można je było złożyć samodzielnie.
 
 ### Czy analizę można przedstawić prawnikowi?
 
@@ -34,7 +34,7 @@ Tak, i jest to częsty sposób jej wykorzystania. Analiza porządkuje stan fakty
 
 ### Co w razie upływu terminu w najbliższych dniach?
 
-Zlecenie należy złożyć niezwłocznie. Wynik analizy przekazywany jest do 15 minut od zaksięgowania płatności, a termin i priorytet działania zostają w niej wyraźnie oznaczone. Gdy termin upływa w ciągu kilku dni, należy równolegle skontaktować się z adwokatem lub radcą prawnym. Część terminów procesowych ma charakter zawity, a jego uchybienie skutkuje utratą uprawnienia do dokonania czynności.
+Zlecenie należy złożyć niezwłocznie. Wynik analizy przekazywany jest do 15 minut od zaksięgowania płatności, a termin i priorytet działania zostają w niej wyraźnie oznaczone. Część terminów procesowych ma charakter zawity, a jego uchybienie skutkuje utratą uprawnienia do dokonania czynności.
 
 ### Czy e-Kancelaria analizuje sprawy zagraniczne?
 

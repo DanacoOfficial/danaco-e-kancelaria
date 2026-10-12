@@ -4,13 +4,13 @@
 
 Operator stosuje środki ochrony danych: połączenie z serwisem jest szyfrowane (TLS 1.3), a zgłoszenia i pliki w usługach Cloudflare są szyfrowane w spoczynku (AES-256). Aplikacja i serwer analizy działają na serwerach w Unii Europejskiej. Dokumenty nie są sprzedawane ani udostępniane osobom trzecim, z wyjątkiem dostawców niezbędnych do wykonania usługi, wymienionych w Polityce prywatności (§ 14).
 
-### Czy dane Użytkownika są wykorzystywane do trenowania modeli sztucznej inteligencji?
+### Czy dane Użytkownika są wykorzystywane do budowy własnych baz wiedzy?
 
-Nie. Dokumenty ani opis sprawy nie są wykorzystywane do trenowania własnych modeli ani baz wiedzy. Do przygotowania analizy treść zgłoszenia jest przekazywana do modelu językowego Claude (Anthropic PBC, USA) przez program Claude Code uruchamiany na serwerze Operatora, w ramach subskrypcji Claude, bez korzystania z interfejsu API. Zasady przetwarzania danych przez dostawcę wynikają z warunków jego usługi i są opisane w Polityce prywatności (§ 14).
+Nie. Dokumenty ani opis sprawy nie są wykorzystywane do budowy własnych baz wiedzy. Do przygotowania analizy treść zgłoszenia jest przekazywana dostawcy usług przetwarzania danych i infrastruktury informatycznej (Anthropic PBC, USA). Zasady przetwarzania danych przez dostawcę wynikają z warunków jego usługi i są opisane w Polityce prywatności (§ 14).
 
 ### Gdzie przechowywane są dane?
 
-Aplikacja, serwer analizy i baza przepisów działają na serwerach OVH SAS we Francji (UE). Zgłoszenia i załączniki są przechowywane w usługach Cloudflare (baza w regionie europejskim, lokalizację plików wyznacza dostawca). Poza Unię Europejską trafia treść przekazywana modelowi Claude (Anthropic, USA) oraz dane przetwarzane przy wysyłce wiadomości e-mail (Resend, USA); płatności obsługuje Stripe. Szczegóły zawierają Polityka prywatności i Klauzula RODO.
+Aplikacja, serwer analizy i baza przepisów działają na serwerach OVH SAS we Francji (UE). Zgłoszenia i załączniki są przechowywane w usługach Cloudflare (baza w regionie europejskim, lokalizację plików wyznacza dostawca). Poza Unię Europejską trafia treść przekazywana dostawcy usług przetwarzania danych (Anthropic, USA) oraz dane przetwarzane przy wysyłce wiadomości e-mail (Resend, USA); płatności obsługuje Stripe. Szczegóły zawierają Polityka prywatności i Klauzula RODO.
 
 ### Jak długo przechowywane są dokumenty?
 
@@ -22,7 +22,7 @@ Tak. W panelu konta można pobrać kopię danych i usunąć konto razem z opisem
 
 ### Kto ma dostęp do dokumentów?
 
-Zgłoszenie przetwarza zautomatyzowany system analizy; w ramach zwykłej realizacji zamówienia dokumenty nie są czytane przez personel. Dostęp administracyjny do danych ma wyłącznie upoważniony personel Operatora, w zakresie niezbędnym do działania usługi, obsługi zgłoszeń i bezpieczeństwa. Dostawcy niezbędni do wykonania usługi (hosting, płatności, poczta, model językowy) są wymienieni w Polityce prywatności.
+Zgłoszenie przetwarza system analizy Platformy; w ramach zwykłej realizacji zamówienia dokumenty nie są czytane przez personel. Dostęp administracyjny do danych ma wyłącznie upoważniony personel Operatora, w zakresie niezbędnym do działania usługi, obsługi zgłoszeń i bezpieczeństwa. Dostawcy niezbędni do wykonania usługi (hosting, płatności, poczta, przetwarzanie danych) są wymienieni w Polityce prywatności.
 
 ### Czy korespondencja e-mail jest szyfrowana?
 
@@ -46,4 +46,4 @@ Dane są przetwarzane zgodnie z RODO: Operator informuje o przetwarzaniu (Polity
 
 ### Czy należy podawać numer PESEL lub numer dowodu osobistego?
 
-Nie. Do złożenia zlecenia potrzebne są wyłącznie adres e-mail i opis sprawy. Dane do pisma — imię i nazwisko, adres, numer PESEL, dane strony przeciwnej i sygnaturę akt — można podać dobrowolnie, aby komparycja pisma była wypełniona, a nie zawierała nawiasów do uzupełnienia. Numer PESEL trafia wyłącznie do pliku PDF z pismem, nie do modelu sztucznej inteligencji, a wszystkie te dane są usuwane wraz ze sprawą po usunięciu konta. Numer dowodu osobistego nie jest wymagany.
+Nie. Do złożenia zlecenia potrzebne są wyłącznie adres e-mail i opis sprawy. Dane do pisma — imię i nazwisko, adres, numer PESEL, dane strony przeciwnej i sygnaturę akt — można podać dobrowolnie, aby komparycja pisma była wypełniona, a nie zawierała nawiasów do uzupełnienia. Numer PESEL trafia wyłącznie do pliku PDF z pismem, nie do dostawcy usług przetwarzania danych, a wszystkie te dane są usuwane wraz ze sprawą po usunięciu konta. Numer dowodu osobistego nie jest wymagany.

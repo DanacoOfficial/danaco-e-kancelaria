@@ -23,7 +23,7 @@ const SERWIS = "e-kancelaria.app";
 const ZRODLO = "Baza prawa Danaco LEX";
 const ZASTRZEZENIE =
   "Dokument pobrany z bazy prawa Danaco LEX przez serwis e-kancelaria.app. Treść orzeczenia " +
-  "pochodzi ze zbioru urzędowego i nie stanowi porady prawnej.";
+  "pochodzi ze zbioru urzędowego.";
 
 export function nazwaPlikuOrzeczenia(o: OrzeczenieDoPdf): string {
   const trzon = (o.danacoSygnatura || o.sygnatura)

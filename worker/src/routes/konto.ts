@@ -412,7 +412,7 @@ async function zamowEksport(request: Request, env: Env): Promise<Response> {
 async function zuzyj(request: Request, env: Env): Promise<Response> {
   if (!(await sekretZgodny(request, env.WORKER_SECRET))) return json({ ok: false, kod: "brak_upowaznienia" }, 401);
   const u = await kontoZSesji(request, env);
-  if (!u) return json({ ok: false, kod: "wymagane_konto", error: "Wyszukiwarka AI wymaga konta." }, 401);
+  if (!u) return json({ ok: false, kod: "wymagane_konto", error: "Wyszukiwarka z asystentem wymaga konta." }, 401);
   let trasa = "";
   try { trasa = String(((await request.json()) as { trasa?: unknown }).trasa ?? "").slice(0, 40); } catch { /* trasa opcjonalna */ }
   const teraz = Date.now();
@@ -423,8 +423,8 @@ async function zuzyj(request: Request, env: Env): Promise<Response> {
     return json({
       ok: false, kod: "limit_wyczerpany", odnowienieAt: plan.zapytanAiTydzien > 0 ? koniecTygodnia(teraz) : null,
       error: plan.zapytanAiTydzien > 0
-        ? "Limit zapytań do wyszukiwarki AI w tym tygodniu został wykorzystany. Dokup zapytania albo kredyty w panelu konta."
-        : "Wyszukiwarka AI jest dostępna w planach płatnych albo po dokupieniu zapytań lub kredytów w panelu konta.",
+        ? "Limit zapytań do wyszukiwarki z asystentem w tym tygodniu został wykorzystany. Dokup zapytania albo kredyty w panelu konta."
+        : "Wyszukiwarka z asystentem jest dostępna w planach płatnych albo po dokupieniu zapytań lub kredytów w panelu konta.",
     }, 402);
   }
   return json({ ok: true, id: wynik.id, zrodlo: wynik.zrodlo });

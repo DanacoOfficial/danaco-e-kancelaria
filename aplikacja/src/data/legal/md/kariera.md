@@ -7,23 +7,23 @@ Osoby zainteresowane współtworzeniem produktu o realnym znaczeniu dla jego uż
 ## Dlaczego warto z nami współpracować
 
 - **Misja** — ułatwiamy zrozumienie sytuacji prawnej i podejmowanie świadomych decyzji.
-- **Technologia od podstaw** — budujemy własny silnik analityczny Danaco Core LexAI — własną bazę orzecznictwa i własną metodykę analizy, opartą na wiodącym modelu językowym.
+- **Technologia od podstaw** — budujemy własny silnik analityczny Danaco Core LexAI — własną bazę orzecznictwa i własną metodykę analizy.
 - **Mały zespół** — każda osoba ma realny wpływ na produkt i kierunek jego rozwoju.
 - **Praca zdalna** — pracujemy w modelu remote-first z siedzibą w Cieszynie.
 - **Autonomia i zaufanie** — stawiamy na samodzielność, jasną komunikację i odpowiedzialność za wyniki.
 
 ## Obszary, w których szukamy ludzi
 
-### Technologia i AI
+### Technologia
 - Full-stack development (Next.js, TypeScript, Python)
-- Machine learning i NLP — budowa i trenowanie modeli językowych
+- Analiza danych i przetwarzanie języka naturalnego
 - Infrastruktura i DevOps (Cloudflare, serwery w UE, bezpieczeństwo)
 - Architektura systemów i API
 
 ### Prawo i analiza
 - Analiza prawna i weryfikacja merytoryczna wyników
 - Tworzenie baz wiedzy prawniczej i szablonów dokumentów
-- Compliance, RODO i regulacje dotyczące AI
+- Compliance, RODO i regulacje dotyczące nowych technologii
 
 ### Produkt i design
 - Product management i strategia produktowa

@@ -504,10 +504,7 @@ export default function WezwanieParkingMarketPage() {
             </div>
 
             <p className="mt-12 text-xs text-[var(--color-text-muted)]">
-              Ostatnia aktualizacja: kwiecień 2026. Artykuł ma charakter informacyjny i nie
-              stanowi porady prawnej. e-kancelaria.app nie jest kancelarią adwokacką —
-              jest platformą pomocy prawnej online, która na podstawie Twojej sprawy
-              przygotowuje gotowe pisma procesowe.
+              Ostatnia aktualizacja: kwiecień 2026.
             </p>
           </div>
           <AnimacjaMarki animacja={animacje.mandatyParking} />

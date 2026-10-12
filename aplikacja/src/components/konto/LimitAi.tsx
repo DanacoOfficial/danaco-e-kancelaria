@@ -28,10 +28,10 @@ export default function LimitAi({ odswiez = 0 }: { odswiez?: number }) {
     <p className="text-xs text-[var(--color-text-secondary)] flex flex-wrap items-center gap-x-3 gap-y-1">
       <Sparkles size={13} className="text-[var(--color-brand-gold)]" aria-hidden="true" />
       {lexAi.limitTygodniowy > 0
-        ? <span>Zapytania AI w tym tygodniu: <strong>{pozostalo} z {lexAi.limitTygodniowy}</strong> (odnowienie {odnowienie})</span>
-        : <span>Plan bezpłatny: wyszukiwarka AI w ramach dokupionych zapytań i kredytów</span>}
+        ? <span>Zapytania do asystenta w tym tygodniu: <strong>{pozostalo} z {lexAi.limitTygodniowy}</strong> (odnowienie {odnowienie})</span>
+        : <span>Plan bezpłatny: wyszukiwarka z asystentem w ramach dokupionych zapytań i kredytów</span>}
       {lexAi.zapytaniaJednorazowe > 0 && <span>Zapytania jednorazowe: <strong>{lexAi.zapytaniaJednorazowe}</strong></span>}
-      <span>Kredyty AI: <strong>{lexAi.kredyty}</strong></span>
+      <span>Kredyty analityczne: <strong>{lexAi.kredyty}</strong></span>
       <Link href={adresStrefy("/panel/plan")} className="underline text-[var(--color-text-link)]">Plany i kredyty</Link>
     </p>
   );

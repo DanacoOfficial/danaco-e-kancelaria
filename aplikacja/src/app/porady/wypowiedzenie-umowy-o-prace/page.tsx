@@ -800,7 +800,7 @@ export default function WypowiedzenieUmowyOPracePage() {
                     className="inline-flex items-center gap-2 px-7 py-3.5 rounded-[var(--radius-button)] font-semibold text-white transition-colors shadow-md text-sm"
                     style={{ background: "var(--color-brand-primary)" }}
                   >
-                    Odwołaj się z pomocą AI
+                    Odwołaj się online
                     <ArrowRight size={16} />
                   </Link>
                   <p
@@ -897,7 +897,7 @@ export default function WypowiedzenieUmowyOPracePage() {
                         color: "var(--color-text-light)",
                       }}
                     >
-                      Odwołaj się z pomocą AI
+                      Odwołaj się online
                     </h3>
                     <p
                       className="text-sm leading-relaxed mb-5"

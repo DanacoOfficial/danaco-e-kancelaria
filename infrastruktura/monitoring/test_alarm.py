@@ -381,6 +381,11 @@ def stan_silnika(czeka=0, w_toku=0, okno_1h=None, udane_7d=1, karencje=(0, 0), w
                         for i, k in enumerate(karencje)]}
 
 
+def stan_lexareny(karencje=(0, 0), miejsce_ok=True):
+    return {"ok": True, "usluga": "ekancelaria-lexarena", "miejsce": {"ok": miejsce_ok, "model": "claude-sonnet"},
+            "profile": [{"konto": f"k{i}", "karencja_s": k} for i, k in enumerate(karencje)]}
+
+
 class TestTrybuSzybkiego(unittest.TestCase):
     """Tryb --szybka: kontrole co minutę z potwierdzeniem i wynik dla danaco-diagnostic."""
 
@@ -398,6 +403,7 @@ class TestTrybuSzybkiego(unittest.TestCase):
         mock.patch.object(A, "pobierz_worker", return_value={"sprawy": []}).start()
         self.addCleanup(mock.patch.stopall)
         self.silnik = stan_silnika()
+        self.lexarena = stan_lexareny()
         self.martwe = set()
         self.bieg = (200, '{"ok": true}')
         self.biegi = 0
@@ -411,6 +417,8 @@ class TestTrybuSzybkiego(unittest.TestCase):
             return 0, "Connection refused"
         if adres == A.STAN_SILNIKA:
             return 200, json.dumps(self.silnik)
+        if adres == A.STAN_LEXARENY:
+            return 200, json.dumps(self.lexarena)
         return 200, json.dumps({"ok": True, "sekret_ustawiony": True})
 
     def przebieg(self, teraz, proba=False):
@@ -430,7 +438,7 @@ class TestTrybuSzybkiego(unittest.TestCase):
         self.assertEqual(self.bledy(wynik), {})
         self.assertEqual({k["klucz"] for k in wynik["kontrole"]},
                          {"most", "most-przepisy", "most-instytucje", "generator-pdf", "silnik", "wtyczka", "kolejka", "bledy-biegow",
-                          "konta", "bieg", "sprawy"})
+                          "konta", "bieg", "sprawy", "lexarena", "konta-lexarena", "miejsce-lexarena"})
         self.assertEqual(os.stat(A.PLIK_DIAGNOSTYKI).st_mode & 0o777, 0o644)
         self.assertEqual(os.listdir(self.kontrole), ["e-kancelaria.json"])
 
@@ -472,6 +480,50 @@ class TestTrybuSzybkiego(unittest.TestCase):
         self.assertIn("Wszystkie 2 konta", self.bledy(self.przebieg(1_000_060))["konta"]["tekst"])
         self.silnik = stan_silnika(karencje=(600, 0))
         self.assertNotIn("konta", self.bledy(self.przebieg(1_000_120)))
+
+    def test_lexarena_lezy_alarm_po_dwoch_przebiegach_niezaleznie_od_silnika(self):
+        self.assertNotIn("lexarena", A.ZALEZNE_OD_SILNIKA)
+        self.assertEqual(A.STAN_LEXARENY, "http://127.0.0.1:8798/stan")
+        self.assertIn("ekancelaria-lexarena", A.USLUGI)
+        self.martwe = {8798}
+        self.assertEqual(self.bledy(self.przebieg(1_000_000)), {})
+        bledy = self.bledy(self.przebieg(1_000_060))
+        self.assertEqual(set(bledy), {"lexarena"})  # silnik analiz i próbny bieg działają dalej
+        self.assertIn("Silnik LexArena nie odpowiada poprawnie na /stan", bledy["lexarena"]["tekst"])
+        self.assertIn("ekancelaria-lexarena", bledy["lexarena"]["rada"])
+        self.assertEqual(self.biegi, 1)
+        # Kontrole liczone ze stanu LexAreny nie dają utraty obserwacji, dopóki leży sama LexArena.
+        self.assertEqual(set(self.bledy(self.przebieg(1_000_060 + A.WAZNOSC_POMIARU_S + 60))), {"lexarena"})
+        self.martwe = set()
+        self.assertEqual(self.bledy(self.przebieg(1_001_500)), {})
+
+    def test_silnik_analiz_lezy_lexarena_dziala(self):
+        self.martwe = {8792}
+        self.przebieg(1_000_000)
+        self.assertEqual(set(self.bledy(self.przebieg(1_000_060))), {"silnik"})
+
+    def test_wszystkie_konta_lexareny_na_karencji(self):
+        self.lexarena = stan_lexareny(karencje=(600, 1200))
+        self.przebieg(1_000_000)
+        blad = self.bledy(self.przebieg(1_000_060))
+        self.assertEqual(set(blad), {"konta-lexarena"})
+        self.assertIn("Wszystkie 2 konta Claude Code silnika LexArena", blad["konta-lexarena"]["tekst"])
+        self.lexarena = stan_lexareny(karencje=(600, 0))
+        self.assertEqual(self.bledy(self.przebieg(1_000_120)), {})
+
+    def test_miejsce_lexareny_niesprawne(self):
+        self.lexarena = stan_lexareny(miejsce_ok=False)
+        self.przebieg(1_000_000)
+        blad = self.bledy(self.przebieg(1_000_060))
+        self.assertEqual(set(blad), {"miejsce-lexarena"})
+        self.assertIn("miejsce.ok = false", blad["miejsce-lexarena"]["tekst"])
+        self.lexarena = stan_lexareny()
+        self.assertEqual(self.bledy(self.przebieg(1_000_120)), {})
+
+    def test_lexarena_bez_probnego_biegu_modelu(self):
+        for minuta in range(20):
+            self.przebieg(1_000_000 + 60 * minuta)
+        self.assertEqual(self.biegi, 2)  # tylko próbne biegi /asystent silnika (co 15 min), nic z LexAreny
 
     def test_bieg_co_15_minut_a_po_bledzie_potwierdzenie_po_minucie(self):
         self.przebieg(1_000_000)

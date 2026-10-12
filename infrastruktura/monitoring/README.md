@@ -14,12 +14,18 @@ oraz niedziałający most albo generator PDF.
 | `https://e-kancelaria.app/`, `/api/health`, `/cennik`, `/przepisy`, `/silnik/stan` (most przez bramę), `https://api.e-kancelaria.app/health` (Worker i baza D1) | danaco-diagnostic na danaco-nexus, z zewnątrz (cele `strony.dodatkowe` w ustawieniach danaco-server) | co 60 s | po 2 kolejnych nieudanych cyklach, każdy z dwiema powtórkami po 5 s (1–2 min) |
 | most 3100, most-przepisy 3200, most-instytucje 3400, generator PDF 3500 (z sekretem), silnik 8792 (`/stan`, odpowiedź 200 z `"ok": true`, jedna powtórka po 3 s) | strażnik, tryb szybki | co minutę | po 2 kolejnych nieudanych przebiegach |
 | wtyczka silnika, wszystkie konta Claude Code silnika (z rezerwą) na karencji | strażnik, tryb szybki (z `/stan` silnika) | co minutę | po 2 przebiegach |
+| silnik LexArena 8798 (`/stan`, odpowiedź 200 z `"ok": true`, jedna powtórka po 3 s; osobna usługa `ekancelaria-lexarena`, niezależna od silnika analiz 8792) | strażnik, tryb szybki | co minutę | po 2 kolejnych nieudanych przebiegach |
+| LexArena: wszystkie jej konta na karencji (`konta-lexarena`), `miejsce.ok` równe false (`miejsce-lexarena`); bez próbnego biegu modelu, tylko z `/stan` | strażnik, tryb szybki | co minutę | po 2 przebiegach; przy leżącej LexArenie zgłasza ją tylko jej wiersz kontroli stanu |
 | kolejka stoi: analizy czekają, a żadna nie jest w toku | strażnik, tryb szybki | co minutę | po 5 kolejnych przebiegach (5 min) |
 | same błędy: w ostatniej godzinie co najmniej 3 biegi silnika i żaden udany | strażnik, tryb szybki | co minutę | po 2 przebiegach |
 | próbny bieg `/asystent` (piaskownica, konto, model) | strażnik, tryb szybki | co 15 min; po nieudanym biegu kolejny po minucie, przy trwającej awarii co 5 min; udany bieg klienta zastępuje próbny | po 2 kolejnych nieudanych biegach (najpóźniej ok. 16 min od awarii) |
 | sprawy klientów: opłacone bez startu ponad 15 min albo w analizie ponad 40 min (Worker `/internal/sprawy`) | strażnik, tryb szybki | co minutę | po 2 przebiegach; Worker nieosiągalny = bez zmiany werdyktu (Workera pilnuje diagnostyka) |
 | strażnik nie pracuje (wynik starszy niż 5 min albo nieczytelny) | danaco-diagnostic | co 10 s | od razu |
 | pozostałe kontrole (certyfikaty, dyski, swap, restarty usług, wyszukiwarka, strefa przepisów, poczta do klientów, dziennik Workera, konta CLI, sprawy z błędem) | strażnik, tryb pełny | co 15 min | tylko e-mail (ten sam najwyżej raz na 6 h) |
+
+Usługa `ekancelaria-lexarena` jest też na liście usług kontroli trybu pełnego (czy działa, samoczynne restarty). Most wystawia
+jej `/stan` jako `https://e-kancelaria.app/silnik/lexarena/stan`; monitoring zewnętrzny w danaco-diagnostic można dopisać
+opcjonalnie.
 
 Kontrola kont CLI (raz na 6 h) pobiera wiersz polecenia z miejsca Code CLI `e-kancelaria/kontrola-kont`
 (`danaco-code-cli polecenie`): program z magazynu Code CLI, model i ustawienia z `danaco-config`; niedostępne miejsce zgłasza sprawę

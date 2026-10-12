@@ -22,6 +22,14 @@ PORT = int(os.environ.get("MOST_PORT", "3100"))
 SEKRET_WEJSCIA = os.environ.get("MOST_SEKRET", "")
 SILNIK_URL = os.environ.get("MOST_SILNIK_URL", "http://127.0.0.1:8792")
 SILNIK_SEKRET = os.environ.get("MOST_SILNIK_SEKRET", "")
+# Osobny silnik LexArena (arena wielu agentów, własny sekret i własny port); Worker woła go przez /silnik/lexarena/*.
+LEXARENA_URL = os.environ.get("MOST_LEXARENA_URL", "http://127.0.0.1:8798")
+LEXARENA_SEKRET = os.environ.get("MOST_LEXARENA_SEKRET", "")
+LEXARENA_MAX_LADUNEK = 300_000
+LEXARENA_LIMIT_S = 60
+LEXARENA_ZRODLA_LIMIT_S = 55
+LEXARENA_TRASY = {"zrodla": LEXARENA_ZRODLA_LIMIT_S, "runda": LEXARENA_LIMIT_S,
+                  "ocena": LEXARENA_LIMIT_S, "skrypt": LEXARENA_LIMIT_S}
 # Obejmuje czas w kolejce silnika i sam bieg; bieg ogranicza silnik (SILNIK_LIMIT_CZASU).
 LIMIT_CZASU_S = int(os.environ.get("MOST_LIMIT_CZASU", "7200"))
 DRYF_S = int(os.environ.get("MOST_DRYF", "300"))
@@ -225,22 +233,50 @@ class Obsluga(BaseHTTPRequestHandler):
         if self.path.rstrip("/") in ("/silnik/stan", "/stan"):
             self._odpowiedz(200, {"ok": True, "usluga": "ekancelaria-most"})
             return
+        if self.path.rstrip("/") == "/silnik/lexarena/stan":
+            self._stan_lexareny()
+            return
         self._odpowiedz(404, {"ok": False, "kod": "nieznana_sciezka"})
 
-    def _przekaz(self, cel: str, limit_s: int, max_ladunek: int = 20_000):
+    def _stan_lexareny(self):
+        """GET /silnik/lexarena/stan: /stan silnika LexArena bez podpisu (jak /stan silnika; bez sekretów)."""
+        start = time.time()
+        try:
+            with urllib.request.urlopen(f"{LEXARENA_URL}/stan", timeout=5) as odp:
+                kod, tresc = odp.status, odp.read()
+        except urllib.error.HTTPError as blad:
+            kod, tresc = blad.code, blad.read()
+        except Exception as blad:  # noqa: BLE001 — kazdy blad ma wrocic kontraktem
+            zapisz(f"/stan silnik=lexarena blad mostu: {blad}")
+            self._odpowiedz(504, {"ok": False, "kod": "silnik_nieosiagalny"})
+            return
+        kod, ladunek = koperta_silnika(kod, tresc)
+        ladunek["czas_mostu_ms"] = int((time.time() - start) * 1000)
+        self._odpowiedz(kod, ladunek)
+
+    def _przekaz(self, cel: str, limit_s: int, max_ladunek: int = 20_000, url=None, sekret=None):
+        """Podpisane zlecenie Workera -> silnik. Domyślnie silnik (X-Silnik-Sekret); z `url` i `sekret`
+        silnik LexArena (X-Lexarena-Sekret), a wiersze dziennika dostają znacznik silnik=lexarena."""
+        lexarena = url is not None
+        znacznik = " silnik=lexarena" if lexarena else ""
         dlugosc = dlugosc_tresci(self.headers)
         if dlugosc <= 0 or dlugosc > max_ladunek:
             self._odpowiedz(413, {"ok": False, "kod": "zly_rozmiar"})
             return
         cialo = self.rfile.read(dlugosc)
         if not podpis_zgodny(self.headers, cialo):
-            zapisz(f"{cel} odrzucone: zly podpis")
+            zapisz(f"{cel}{znacznik} odrzucone: zly podpis")
             self._odpowiedz(401, {"ok": False, "kod": "brak_upowaznienia"})
             return
+        if lexarena and not sekret:
+            zapisz(f"{cel}{znacznik} brak MOST_LEXARENA_SEKRET")
+            self._odpowiedz(503, {"ok": False, "kod": "brak_konfiguracji_lexareny"})
+            return
+        naglowek = "X-Lexarena-Sekret" if lexarena else "X-Silnik-Sekret"
         zadanie = urllib.request.Request(
-            f"{SILNIK_URL}{cel}", data=cialo,
+            f"{url if lexarena else SILNIK_URL}{cel}", data=cialo,
             headers={"Content-Type": "application/json",
-                     "X-Silnik-Sekret": SILNIK_SEKRET},
+                     naglowek: sekret if lexarena else SILNIK_SEKRET},
             method="POST")
         start = time.time()
         try:
@@ -249,13 +285,13 @@ class Obsluga(BaseHTTPRequestHandler):
         except urllib.error.HTTPError as blad:
             kod, tresc = blad.code, blad.read()
         except Exception as blad:  # noqa: BLE001 — kazdy blad ma wrocic kontraktem
-            zapisz(f"{cel} blad mostu: {blad}")
+            zapisz(f"{cel}{znacznik} blad mostu: {type(blad).__name__}")
             self._odpowiedz(504, {"ok": False, "kod": "silnik_nieosiagalny"})
             return
         czas_ms = int((time.time() - start) * 1000)
         kod, ladunek = koperta_silnika(kod, tresc)
         ladunek["czas_mostu_ms"] = czas_ms
-        zapisz(f"{cel} kod={kod} czas_ms={czas_ms}")
+        zapisz(f"{cel}{znacznik} kod={kod} czas_ms={czas_ms}")
         self._odpowiedz(kod, ladunek)
 
     def _stan_sprawy(self):
@@ -283,6 +319,11 @@ class Obsluga(BaseHTTPRequestHandler):
         sciezka = self.path.rstrip("/")
         if sciezka in ("/silnik/sprawa", "/sprawa"):
             self._stan_sprawy()
+            return
+        if sciezka.startswith("/silnik/lexarena/") and sciezka.rsplit("/", 1)[1] in LEXARENA_TRASY:
+            trasa = sciezka.rsplit("/", 1)[1]
+            self._przekaz(f"/{trasa}", LEXARENA_TRASY[trasa], LEXARENA_MAX_LADUNEK,
+                          url=LEXARENA_URL, sekret=LEXARENA_SEKRET)
             return
         if sciezka in ("/silnik/asystent", "/asystent"):
             self._przekaz("/asystent", 60)

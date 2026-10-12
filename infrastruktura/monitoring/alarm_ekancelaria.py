@@ -52,6 +52,8 @@ JEDNOSTKA_GSC = "ekancelaria-gsc-kontrola.service"
 GODZINA_KONTROLI_GSC = (10, 30)
 STAN_SILNIKA = "http://127.0.0.1:8792/stan"
 STAN_GENERATORA = "http://127.0.0.1:3500/stan"
+# Osobny silnik LexArena (arena wielu agentów; port 8798, własne konta z tej samej puli co silnik analiz).
+STAN_LEXARENY = "http://127.0.0.1:8798/stan"
 # Generator PDF liczy tylko własne błędy składu (500); już jeden oznacza dokument, którego klient nie dostał.
 PROG_BLEDOW_GENERATORA = 1
 # Dziennik zdarzeń Workera: błędy serwera (5xx i wyjątki) w ostatniej godzinie.
@@ -87,7 +89,7 @@ PRZEPISY = {
 }
 USLUGI = [
     "e-kancelaria", "ekancelaria-most", "ekancelaria-most-przepisy", "ekancelaria-most-instytucje",
-    "ekancelaria-silnik", "ekancelaria-generator-pdf", "danaco-lex-most-ekancelaria", "danaco-lex-api", "danaco-lex-zapytania",
+    "ekancelaria-silnik", "ekancelaria-lexarena", "ekancelaria-generator-pdf", "danaco-lex-most-ekancelaria", "danaco-lex-api", "danaco-lex-zapytania",
     "danaco-lex-repo", "danaco-caddy", "danaco-postgresql-18",
 ]
 # Zapytanie wzorcowe: od 15.09 do 07.10.2026 wyszukiwarka zwracała tu losowe przepisy.
@@ -548,6 +550,9 @@ WAZNOSC_POMIARU_S = 15 * 60
 WAZNOSC_POMIARU = {"bieg": 3 * ODSTEP_BIEGU_S}
 # Kontrole liczone ze stanu silnika: przy leżącym silniku zgłasza go jego własna kontrola.
 ZALEZNE_OD_SILNIKA = {"wtyczka", "kolejka", "bledy-biegow", "konta", "bieg"}
+# Kontrole liczone ze stanu LexAreny: przy leżącej LexArenie zgłasza ją jej własny wiersz ("lexarena"), a nie utrata obserwacji.
+# Sama "lexarena" NIE jest zależna od silnika analiz: LexArena to osobna usługa i jej awaria ma być widoczna zawsze.
+ZALEZNE_OD_LEXARENY = {"konta-lexarena", "miejsce-lexarena"}
 # Same nieudane biegi: w ostatniej godzinie co najmniej tyle biegów silnika i żaden udany.
 PROG_BIEGOW_BEZ_SUKCESU = 3
 ODSTEP_POWTORKI_S = 3
@@ -557,6 +562,7 @@ USLUGI_LOKALNE = (
     ("most-instytucje", "Most instytucji", "http://127.0.0.1:3400/stan", "ekancelaria-most-instytucje"),
     ("generator-pdf", "Generator PDF", STAN_GENERATORA, "ekancelaria-generator-pdf"),
     ("silnik", "Silnik analiz", STAN_SILNIKA, "ekancelaria-silnik"),
+    ("lexarena", "Silnik LexArena", STAN_LEXARENY, "ekancelaria-lexarena"),
 )
 
 
@@ -620,6 +626,26 @@ def kontrola_kont_silnika(stan_silnika):
     return None
 
 
+def kontrola_kont_lexareny(stan_lexareny):
+    """Wszystkie konta modelu LexAreny na karencji: aren (analiza argumentów, ocena, skrypt) nie da się policzyć."""
+    konta = stan_lexareny.get("profile") or []
+    if konta and all(k.get("karencja_s", 0) > 0 for k in konta):
+        najkrocej = min(k["karencja_s"] for k in konta)
+        return (f"Wszystkie {len(konta)} konta Claude Code silnika LexArena są na karencji; najbliższe wraca za "
+                f"{czas_pl(najkrocej)} — areny nie liczą rund, oceny ani skryptów.",
+                "Limity kont: GET 127.0.0.1:8798/stan (pole profile); konta są wspólne z silnikiem analiz (LEXARENA_PROFILE).")
+    return None
+
+
+def kontrola_miejsca_lexareny(stan_lexareny):
+    """Miejsce Code CLI LexAreny (program, model, piaskownica) musi być sprawne; kontrola bez próbnego biegu modelu."""
+    miejsce = stan_lexareny.get("miejsce")
+    if isinstance(miejsce, dict) and miejsce.get("ok") is False:
+        return ("Silnik LexArena zgłasza niesprawne miejsce Code CLI (miejsce.ok = false) — areny nie mogą uruchomić modelu.",
+                "Sprawdź GET 127.0.0.1:8798/stan (pole miejsce) i journalctl -u ekancelaria-lexarena -n 100.")
+    return None
+
+
 def kontrola_wtyczki_szybka(stan_silnika):
     if not stan_silnika.get("wtyczka"):
         return ("Silnik analiz nie widzi wtyczki Danaco Core CRS — analizy są odrzucane.",
@@ -667,11 +693,13 @@ def kontrola_spraw_szybka():
 def kontrole_szybkie(pamiec, teraz):
     """Surowe wyniki przebiegu: klucz → (nazwa, None gdy działa, albo (tekst, rada)). Brak klucza = nierozstrzygnięte."""
     wyniki = {}
-    stan_silnika = None
+    stan_silnika = stan_lexareny = None
     for klucz, nazwa, adres, usluga in USLUGI_LOKALNE:
         dane, blad = stan_uslugi(adres)
         if klucz == "silnik":
             stan_silnika = dane
+        elif klucz == "lexarena":
+            stan_lexareny = dane
         problem = None if dane else (f"{nazwa} nie odpowiada poprawnie na /stan ({blad}).",
                                      f"Sprawdź usługę {usluga}: systemctl status {usluga}; journalctl -u {usluga} -n 50.")
         if klucz == "generator-pdf" and dane and not dane.get("sekret_ustawiony"):
@@ -687,6 +715,10 @@ def kontrole_szybkie(pamiec, teraz):
         bieg = kontrola_biegu_szybka(stan_silnika, pamiec, teraz)
         if bieg is not None:
             wyniki["bieg"] = ("Próbny bieg /asystent", bieg or None)
+    if stan_lexareny is not None:
+        for klucz, nazwa, kontrola in (("konta-lexarena", "Konta Claude Code silnika LexArena", kontrola_kont_lexareny),
+                                       ("miejsce-lexarena", "Miejsce Code CLI silnika LexArena", kontrola_miejsca_lexareny)):
+            wyniki[klucz] = (nazwa, kontrola(stan_lexareny))
     try:
         wyniki["sprawy"] = ("Sprawy klientów", kontrola_spraw_szybka())
     except Exception as blad:  # noqa: BLE001 — Worker nieosiągalny: sprawdza go danaco-diagnostic (api.e-kancelaria.app/health)
@@ -708,10 +740,12 @@ def potwierdz(wyniki, pamiec, teraz):
         liczniki[klucz] = {"nazwa": nazwa, "bledy": bledy, "od": poprzedni.get("od") if poprzedni.get("bledy") else iso(teraz),
                            "tekst": problem[0], "rada": problem[1], "zmierzono": teraz}
     silnik_lezy = (wyniki.get("silnik") or (None, None))[1] is not None
+    lexarena_lezy = (wyniki.get("lexarena") or (None, None))[1] is not None
     kontrole = []
     for klucz, l in sorted(liczniki.items()):
         zmierzono = l.get("zmierzono", teraz)
         if (klucz not in wyniki and not (silnik_lezy and klucz in ZALEZNE_OD_SILNIKA)
+                and not (lexarena_lezy and klucz in ZALEZNE_OD_LEXARENY)
                 and teraz - zmierzono > WAZNOSC_POMIARU.get(klucz, WAZNOSC_POMIARU_S)):
             kontrole.append({"klucz": klucz, "nazwa": l["nazwa"], "stan": "blad", "od": iso(zmierzono),
                              "tekst": f"Kontrola „{l['nazwa']}” nie daje wyniku od {iso(zmierzono)} — stan nieznany.",

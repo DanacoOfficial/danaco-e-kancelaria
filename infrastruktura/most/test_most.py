@@ -39,6 +39,15 @@ class Atrapa:
             def log_message(self, *a):
                 pass
 
+            def do_GET(self):
+                atrapa.zadania.put((self.path, dict(self.headers), b""))
+                tresc = json.dumps({"ok": True, "usluga": "ekancelaria-lexarena"}).encode()
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(tresc)))
+                self.end_headers()
+                self.wfile.write(tresc)
+
             def do_POST(self):
                 cialo = self.rfile.read(int(self.headers.get("Content-Length") or 0))
                 try:
@@ -357,6 +366,154 @@ class TestMostu(unittest.TestCase):
             kod, dane = self.zapytaj("POST", "/silnik/zlec", cialo, podpisz(cialo))
         self.assertEqual((kod, dane["kod"]), (503, "przeciazenie"))
         self.assertTrue(self.silnik.zadania.empty())
+
+
+SEKRET_LEXARENY = "sekret-lexareny-testowy"
+_licznik = iter(range(10**9))
+
+
+def unikalne() -> bytes:
+    """Treść różna w każdym wywołaniu: ten sam podpis w oknie dryfu jest odrzucany jako powtórka."""
+    return json.dumps({"sesja_id": "s1", "n": next(_licznik)}).encode()
+
+
+class TestLexareny(unittest.TestCase):
+    """Trasy /silnik/lexarena/*: osobny upstream, własny sekret, 300 000 B, 504 przy niedostępnym silniku."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.silnik = Atrapa()
+        cls.lexarena = Atrapa()
+        cls.tmp = tempfile.TemporaryDirectory()
+        cls.dziennik = os.path.join(cls.tmp.name, "most.log")
+        cls.most = zaladuj_most({
+            "MOST_SEKRET": SEKRET_WEJSCIA, "MOST_SILNIK_SEKRET": SEKRET_SILNIKA,
+            "MOST_SILNIK_URL": cls.silnik.adres, "MOST_LEXARENA_URL": cls.lexarena.adres,
+            "MOST_LEXARENA_SEKRET": SEKRET_LEXARENY, "MOST_DZIENNIK": cls.dziennik,
+            "MOST_KATALOG_STANU": "",
+        })
+        cls.most.Obsluga.log_message = lambda *a: None
+        cls.serwer = ThreadingHTTPServer(("127.0.0.1", 0), cls.most.Obsluga)
+        cls.port = cls.serwer.server_address[1]
+        threading.Thread(target=cls.serwer.serve_forever, daemon=True).start()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.serwer.shutdown()
+        cls.serwer.server_close()
+        cls.silnik.zamknij()
+        cls.lexarena.zamknij()
+        cls.tmp.cleanup()
+
+    def setUp(self):
+        for atrapa in (self.silnik, self.lexarena):
+            for q in (atrapa.zadania, atrapa.odpowiedzi):
+                while not q.empty():
+                    q.get_nowait()
+
+    def zapytaj(self, metoda, sciezka, cialo=b"", naglowki=None):
+        polaczenie = http.client.HTTPConnection("127.0.0.1", self.port, timeout=10)
+        polaczenie.request(metoda, sciezka, body=cialo or None, headers=naglowki or {})
+        odp = polaczenie.getresponse()
+        tresc = odp.read()
+        polaczenie.close()
+        return odp.status, (json.loads(tresc) if tresc else {}), tresc
+
+    def test_trasy_ida_do_lexareny_z_jej_sekretem(self):
+        for trasa in ("zrodla", "runda", "ocena", "skrypt"):
+            cialo = json.dumps({"sesja_id": "s1", "trasa": trasa}).encode()
+            kod, dane, _ = self.zapytaj("POST", f"/silnik/lexarena/{trasa}", cialo, podpisz(cialo))
+            self.assertEqual((kod, dane["ok"]), (200, True))
+            sciezka, naglowki, odebrane = self.lexarena.zadania.get(timeout=2)
+            self.assertEqual(sciezka, f"/{trasa}")
+            self.assertEqual(odebrane, cialo)
+            self.assertEqual(naglowki.get("X-Lexarena-Sekret"), SEKRET_LEXARENY)
+            self.assertNotIn("X-Silnik-Sekret", naglowki)
+        self.assertTrue(self.silnik.zadania.empty())
+
+    def test_silnik_asystenta_nie_dostaje_sekretu_lexareny(self):
+        cialo = b'{"pytanie":"x"}'
+        kod, _, _ = self.zapytaj("POST", "/silnik/asystent", cialo, podpisz(cialo))
+        self.assertEqual(kod, 200)
+        sciezka, naglowki, _ = self.silnik.zadania.get(timeout=2)
+        self.assertEqual(sciezka, "/asystent")
+        self.assertEqual(naglowki.get("X-Silnik-Sekret"), SEKRET_SILNIKA)
+        self.assertNotIn("X-Lexarena-Sekret", naglowki)
+        self.assertTrue(self.lexarena.zadania.empty())
+
+    def test_zly_podpis_401_i_nic_nie_idzie_dalej(self):
+        cialo = b'{"sesja_id":"s1"}'
+        kod, dane, _ = self.zapytaj("POST", "/silnik/lexarena/runda", cialo, podpisz(cialo, sekret="inny"))
+        self.assertEqual((kod, dane["kod"]), (401, "brak_upowaznienia"))
+        kod, _, _ = self.zapytaj("POST", "/silnik/lexarena/runda", cialo)
+        self.assertEqual(kod, 401)
+        self.assertTrue(self.lexarena.zadania.empty())
+
+    def test_limit_300_kb(self):
+        przyjete = b'{"t":"' + b"a" * (300_000 - 8) + b'"}'
+        self.assertEqual(len(przyjete), 300_000)
+        kod, _, _ = self.zapytaj("POST", "/silnik/lexarena/ocena", przyjete, podpisz(przyjete))
+        self.assertEqual(kod, 200)
+        za_duze = b'{"t":"' + b"a" * (300_000 - 7) + b'"}'
+        kod, dane, _ = self.zapytaj("POST", "/silnik/lexarena/ocena", za_duze, podpisz(za_duze))
+        self.assertEqual((kod, dane["kod"]), (413, "zly_rozmiar"))
+        # Pozostałe trasy silnika zachowują dawne limity.
+        kod, _, _ = self.zapytaj("POST", "/silnik/asystent", za_duze, podpisz(za_duze))
+        self.assertEqual(kod, 413)
+
+    def test_zrodla_55_s_pozostale_60_s(self):
+        wywolania = []
+        oryginal = self.most.urllib.request.urlopen
+
+        def podsluch(zadanie, timeout=None):
+            wywolania.append((zadanie.full_url.rsplit("/", 1)[1], timeout))
+            return oryginal(zadanie, timeout=timeout)
+
+        cialo = unikalne()
+        with mock.patch.object(self.most.urllib.request, "urlopen", side_effect=podsluch):
+            for trasa in ("zrodla", "runda", "ocena", "skrypt"):
+                cialo = unikalne()
+                self.zapytaj("POST", f"/silnik/lexarena/{trasa}", cialo, podpisz(cialo))
+        self.assertEqual(wywolania, [("zrodla", 55), ("runda", 60), ("ocena", 60), ("skrypt", 60)])
+
+    def test_504_gdy_silnik_lexareny_niedostepny(self):
+        cialo = unikalne()
+        with mock.patch.object(self.most, "LEXARENA_URL", "http://127.0.0.1:1"):
+            kod, dane, _ = self.zapytaj("POST", "/silnik/lexarena/runda", cialo, podpisz(cialo))
+            self.assertEqual((kod, dane["kod"]), (504, "silnik_nieosiagalny"))
+            kod, dane, _ = self.zapytaj("GET", "/silnik/lexarena/stan")
+            self.assertEqual((kod, dane["kod"]), (504, "silnik_nieosiagalny"))
+
+    def test_brak_sekretu_lexareny_to_503_bez_wywolania(self):
+        cialo = unikalne()
+        with mock.patch.object(self.most, "LEXARENA_SEKRET", ""):
+            kod, dane, _ = self.zapytaj("POST", "/silnik/lexarena/runda", cialo, podpisz(cialo))
+        self.assertEqual((kod, dane["kod"]), (503, "brak_konfiguracji_lexareny"))
+        self.assertTrue(self.lexarena.zadania.empty())
+
+    def test_stan_lexareny_bez_podpisu(self):
+        kod, dane, _ = self.zapytaj("GET", "/silnik/lexarena/stan")
+        self.assertEqual((kod, dane["usluga"]), (200, "ekancelaria-lexarena"))
+        sciezka, naglowki, _ = self.lexarena.zadania.get(timeout=2)
+        self.assertEqual(sciezka, "/stan")
+        self.assertNotIn("X-Lexarena-Sekret", naglowki)
+
+    def test_znacznik_w_dzienniku_i_brak_wycieku_sekretu(self):
+        cialo = unikalne()
+        self.lexarena.odpowiedzi.put((500, {"ok": False, "kod": "blad_cli"}))
+        kod, dane, tresc = self.zapytaj("POST", "/silnik/lexarena/runda", cialo, podpisz(cialo))
+        self.assertEqual(kod, 500)
+        self.zapytaj("POST", "/silnik/lexarena/runda", cialo, podpisz(cialo, sekret="inny"))
+        with mock.patch.object(self.most, "LEXARENA_URL", "http://127.0.0.1:1"):
+            drugie = unikalne()
+            _, _, tresc_504 = self.zapytaj("POST", "/silnik/lexarena/runda", drugie, podpisz(drugie))
+        with open(self.dziennik, encoding="utf-8") as f:
+            wpisy = f.read()
+        self.assertIn("silnik=lexarena", wpisy)
+        for sekret in (SEKRET_LEXARENY, SEKRET_WEJSCIA, SEKRET_SILNIKA):
+            self.assertNotIn(sekret, wpisy)
+            self.assertNotIn(sekret.encode(), tresc)
+            self.assertNotIn(sekret.encode(), tresc_504)
 
 
 if __name__ == "__main__":

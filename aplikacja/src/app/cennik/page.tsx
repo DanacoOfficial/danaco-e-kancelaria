@@ -1163,7 +1163,7 @@ export default function CennikPage() {
                 },
                 {
                   quote:
-                    "Zachowek po moim ojcu — kancelaria chciała 8 000 zł za prowadzenie sprawy. W Pakiecie Sprawy za 549 zł dostałam pełną analizę, strategię i gotowy pozew. Sprawa rozstrzygnęła się na pierwszym terminie.",
+                    "Zachowek po moim ojcu — kancelaria chciała 8 000 zł za prowadzenie sprawy. W pakiecie Kompleksowa pomoc za 549 zł netto dostałam pełną analizę, strategię i gotowy pozew. Sprawa rozstrzygnęła się na pierwszym terminie.",
                   author: "Marta",
                   meta: "55 lat · Wrocław · sprawa spadkowa (zachowek)",
                 },

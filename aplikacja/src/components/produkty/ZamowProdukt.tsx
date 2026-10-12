@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { Loader2, X } from "lucide-react";
 import ZgodyZamowienia from "@/components/form/ZgodyZamowienia";
 import { ROZSZERZENIA_PLIKOW_ZGLOSZENIA, wybierzPlikiZgloszenia } from "@/components/form/pliki-zgloszenia";
@@ -177,8 +178,9 @@ export default function ZamowProdukt({ produktId, etykieta, akcent = "var(--colo
         {pokazCene && oferta.kwotaGr !== null && ` — ${oferta.cenaNettoGr ? opisCeny(oferta, oferta.kwotaGr, oferta.waluta) : `${formatKwoty(oferta.kwotaGr, oferta.waluta)}${oferta.rodzaj === "abonament" ? (oferta.okresMiesiecy === 12 ? " / rok" : " / mies.") : ""}`}`}
       </button>
 
-      {otwarte && (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 p-4" onMouseDown={(e) => { if (e.target === e.currentTarget) zamknij(); }}>
+      {/* Okno trafia do body: przodek z transform (np. karta „Najczęściej wybierany” ze scale) czyni z `fixed` położenie względem karty. */}
+      {otwarte && createPortal(
+        <div data-czat-ukryj data-czat-omija className="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 p-4" onMouseDown={(e) => { if (e.target === e.currentTarget) zamknij(); }}>
           <div
             role="dialog" aria-modal="true" aria-labelledby={`${idOkna}-t`}
             className="relative w-full max-w-lg max-h-[92vh] overflow-y-auto rounded-2xl bg-[var(--color-bg-surface)] p-6 text-left text-[var(--color-text-primary)] shadow-2xl"
@@ -282,7 +284,8 @@ export default function ZamowProdukt({ produktId, etykieta, akcent = "var(--colo
             )}
             {blad && <p role="alert" className="mt-4 text-sm text-red-700">{blad}</p>}
           </div>
-        </div>
+        </div>,
+        document.body,
       )}
     </>
   );

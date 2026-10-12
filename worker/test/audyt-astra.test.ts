@@ -9,7 +9,7 @@ import { signJwt } from "../src/lib/auth";
 import { dozwoloneDodatki, kwotaZamowienia } from "../src/lib/oferta";
 import { uruchomRetencje } from "../src/lib/retencja";
 import { pakietBazowy } from "../src/routes/zamowienia";
-import { atrapaFetch, bazaD1, dodajSprawe, kontekst, SEKRET_WORKERA, srodowisko, type BazaTestowa, type Wywolanie } from "./atrapy";
+import { mockFetch, bazaD1, dodajSprawe, kontekst, SEKRET_WORKERA, srodowisko, type BazaTestowa, type Wywolanie } from "./mocks";
 import { brutto, ciasteczko, post, rodzajePoczty, sesja, ustawCene, webhook, wiersz, wiersze, wywolaj, zamow, zdarzenie } from "./sprzedaz";
 
 afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); });
@@ -39,7 +39,7 @@ async function zegar(db: BazaTestowa, env = srodowisko(db)) {
 const stan = (db: BazaTestowa, id: string) =>
   wiersz<{ status: string; result: string | null; wynik_mail: string | null }>(db, "SELECT status, result, wynik_mail FROM cases WHERE id = ?", id);
 const maile = (w: Wywolanie[]) => w.filter((x) => x.adres.startsWith("https://api.resend.com/"));
-const zlecenia = (w: Wywolanie[]) => w.filter((x) => x.adres === "https://most.test/silnik/zlec");
+const zlecenia = (w: Wywolanie[]) => w.filter((x) => x.adres === "https://proxy.test/engine/zlec");
 
 function dodajKonto(db: BazaTestowa, id: string, email: string) {
   db.surowa.prepare("INSERT INTO users (id, email, email_verified_at, terms_accepted_at, created_at) VALUES (?, ?, 1, 1, 1)").run(id, email);
@@ -47,11 +47,11 @@ function dodajKonto(db: BazaTestowa, id: string, email: string) {
 
 // ─── API-01..04, API-07, ARCH-01: zakończenie analizy ───────────────────
 
-describe("Oddzwonienie mostu: maszyna stanów i wyłączność zapisu", () => {
+describe("Oddzwonienie proxy: maszyna stanów i wyłączność zapisu", () => {
   it.each(["refunded", "error", "pending"])("udany wynik nie wznawia sprawy w stanie %s (API-01)", async (status) => {
     const db = bazaD1();
     const id = dodajSprawe(db, { status, result: status === "error" ? JSON.stringify({ error: "x", powiadomienie: "wyslane" }) : null });
-    const w = atrapaFetch();
+    const w = mockFetch();
     const odp = await oddzwon(db, id, { ok: true, wynik: WYNIK });
     expect(await odp.json()).toMatchObject({ ok: true, pominiete: status });
     expect(stan(db, id).status).toBe(status);
@@ -61,7 +61,7 @@ describe("Oddzwonienie mostu: maszyna stanów i wyłączność zapisu", () => {
   it("spóźniony wynik nie odtwarza treści sprawy zanonimizowanej po usunięciu konta (API-02)", async () => {
     const db = bazaD1();
     const id = dodajSprawe(db, { status: "analyzing", email: "usuniete-abcd1234@e-kancelaria.invalid", answers: "{}", access_token: null });
-    const w = atrapaFetch();
+    const w = mockFetch();
     await oddzwon(db, id, { ok: true, wynik: WYNIK });
     expect(stan(db, id)).toMatchObject({ status: "analyzing", result: null });
     expect(maile(w)).toHaveLength(0);
@@ -70,7 +70,7 @@ describe("Oddzwonienie mostu: maszyna stanów i wyłączność zapisu", () => {
   it("dwa równoległe udane oddzwonienia: jeden zapis i jedna wiadomość (API-03)", async () => {
     const db = bazaD1();
     const id = dodajSprawe(db, { status: "analyzing" });
-    const w = atrapaFetch();
+    const w = mockFetch();
     await Promise.all([oddzwon(db, id, { ok: true, wynik: WYNIK }), oddzwon(db, id, { ok: true, wynik: { ...WYNIK, action: { title: "Inny", description: "x" } } })]);
     expect(stan(db, id).status).toBe("completed");
     expect(maile(w).filter((m) => m.cialo.includes("wynik"))).toHaveLength(1);
@@ -79,7 +79,7 @@ describe("Oddzwonienie mostu: maszyna stanów i wyłączność zapisu", () => {
   it("ponowiona dostawa tego samego błędu próby liczy się raz i nie zleca kolejnych biegów (API-04)", async () => {
     const db = bazaD1();
     const id = dodajSprawe(db, { status: "analyzing", proba_cli: "proba-1" });
-    const w = atrapaFetch();
+    const w = mockFetch();
     for (let i = 0; i < 3; i++) await oddzwon(db, id, { ok: false, kod: "przekroczony_czas", proba_id: "proba-1" });
     expect(wiersze(db, "SELECT ok, kod, proba_id FROM analizy_cli WHERE case_id = ?", id)).toEqual([{ ok: 0, kod: "przekroczony_czas", proba_id: "proba-1" }]);
     expect(zlecenia(w)).toHaveLength(1);
@@ -89,15 +89,15 @@ describe("Oddzwonienie mostu: maszyna stanów i wyłączność zapisu", () => {
   it("błąd starszej próby nie zleca nowego biegu, gdy liczy się nowsza (API-03, API-04)", async () => {
     const db = bazaD1();
     const id = dodajSprawe(db, { status: "analyzing", proba_cli: "proba-nowa" });
-    const w = atrapaFetch();
+    const w = mockFetch();
     expect(await (await oddzwon(db, id, { ok: false, kod: "blad_cli", proba_id: "proba-stara" })).json()).toMatchObject({ pominiete: "proba_nieaktualna" });
     expect(zlecenia(w)).toHaveLength(0);
   });
 
-  it("zlecenie do mostu niesie identyfikator próby zapisany w sprawie", async () => {
+  it("zlecenie do proxy niesie identyfikator próby zapisany w sprawie", async () => {
     const db = bazaD1();
     const id = dodajSprawe(db, { status: "paid", stripe_session_id: "cs_1", platnosc: "oplacona" });
-    const w = atrapaFetch();
+    const w = mockFetch();
     const ctx = kontekst();
     await worker.fetch(new Request(`https://api.e-kancelaria.app/analyze/${id}`, {
       method: "POST", headers: { "X-Worker-Secret": SEKRET_WORKERA, "cf-connecting-ip": "192.0.2.1" },
@@ -113,11 +113,11 @@ describe("Oddzwonienie mostu: maszyna stanów i wyłączność zapisu", () => {
     [{ findings: [{}], action: { title: " " } }, "brak_tresci"],
     [{ ...WYNIK, _meta: { pakiet: { braki: ["pismo", "mapa"] } } }, "niekompletny_zakres"],
     [{ ...WYNIK, _meta: { pakiet: { braki: [], drugi_przebieg: true }, drugi_przebieg: "przekroczony_czas" } }, "drugi_przebieg_nieudany"],
-    [{ ...WYNIK, _meta: { pakiet: { braki: [] }, audyt_wtyczki: { ok: false } } }, "audyt_negatywny"],
+    [{ ...WYNIK, _meta: { pakiet: { braki: [] }, audyt_plugin: { ok: false } } }, "audyt_negatywny"],
   ])("wynik ok:true %j nie kończy sprawy (API-07, ARCH-01)", async (wynik, kod) => {
     const db = bazaD1();
     const id = dodajSprawe(db, { status: "analyzing" });
-    atrapaFetch();
+    mockFetch();
     await oddzwon(db, id, { ok: true, wynik });
     expect(stan(db, id).status).toBe("analyzing");
     expect(wiersze(db, "SELECT ok, kod FROM analizy_cli WHERE case_id = ?", id)).toEqual([{ ok: 0, kod }]);
@@ -164,7 +164,7 @@ describe("Konsultacja ekspercka: odtwarzanie i przejścia stanów", () => {
     const db = bazaD1();
     const dawno = Date.now() - 30 * 60 * 1000;
     const id = dodajSprawe(db, { status: "analyzing", plan: "konsultacja-ekspercka", stripe_session_id: "cs_k", platnosc: "oplacona", platnosc_at: dawno, created_at: dawno, updated_at: Date.now() });
-    const w = atrapaFetch();
+    const w = mockFetch();
     await zegar(db);
     expect(wiersz<{ powiadomiono_at: number | null }>(db, "SELECT powiadomiono_at FROM konsultacje WHERE case_id = ?", id).powiadomiono_at).not.toBeNull();
     expect(maile(w)).toHaveLength(2);
@@ -177,7 +177,7 @@ describe("Konsultacja ekspercka: odtwarzanie i przejścia stanów", () => {
     const id = dodajSprawe(db, { status: "completed", plan: "konsultacja-ekspercka" });
     const dawno = Date.now() - 3 * 60 * 60 * 1000;
     db.surowa.prepare("INSERT INTO konsultacje (case_id, email, status, created_at, updated_at, powiadomiono_at) VALUES (?, 'k@example.com', 'termin_zaproponowany', ?, ?, ?)").run(id, dawno, dawno, dawno);
-    const w = atrapaFetch();
+    const w = mockFetch();
     await zegar(db);
     expect(maile(w).some((m) => m.cialo.includes("PRZYPOMNIENIE"))).toBe(true);
   });
@@ -190,7 +190,7 @@ describe("Konsultacja ekspercka: odtwarzanie i przejścia stanów", () => {
     const db = bazaD1();
     const id = dodajSprawe(db, { status: "completed", plan: "konsultacja-ekspercka" });
     db.surowa.prepare("INSERT INTO konsultacje (case_id, email, status, created_at, updated_at) VALUES (?, 'k@example.com', 'zakonczona', 1, 1)").run(id);
-    atrapaFetch();
+    mockFetch();
     expect((await decyzja(db, id, { akcja: "ustal_termin", termin: "2020-01-01T10:00:00Z" })).status).toBe(400);
     expect((await decyzja(db, id, { akcja: "ustal_termin", termin: new Date(Date.now() + 86_400_000).toISOString() })).status).toBe(409);
     expect(wiersz<{ status: string }>(db, "SELECT status FROM konsultacje").status).toBe("zakonczona");
@@ -213,7 +213,7 @@ describe("Dokupienia: kontekst rodzica i opłacone dodatki", () => {
     const db = bazaD1();
     const rodzic = dodajSprawe(db, { status: "completed", result: null });
     const id = dodajSprawe(db, { status: "paid", plan: "rozbudowa-analizy", parent_case_id: rodzic, stripe_session_id: "cs_r", platnosc: "oplacona" });
-    const w = atrapaFetch();
+    const w = mockFetch();
     const ctx = kontekst();
     await worker.fetch(new Request(`https://api.e-kancelaria.app/analyze/${id}`, {
       method: "POST", headers: { "X-Worker-Secret": SEKRET_WORKERA, "cf-connecting-ip": "192.0.2.2" },
@@ -244,7 +244,7 @@ describe("Lex Boost i Lex Boost+ razem (ARCH-02)", () => {
   it("opłacona sesja z oboma dodatkami nie uruchamia analizy, obsługa dostaje alert kwoty", async () => {
     const db = bazaD1();
     const id = dodajSprawe(db, { status: "pending", plan: "standard" });
-    const w = atrapaFetch();
+    const w = mockFetch();
     await webhook(zdarzenie("checkout.session.completed", {
       id: "cs_oba", payment_status: "paid", amount_total: 59_700, currency: "pln",
       metadata: { caseId: id, planId: "standard", addons: "lex-boost,lex-boost-plus" },
@@ -260,7 +260,7 @@ describe("Wstrzymane anulowanie subskrypcji przez witrynę (PŁ-06)", () => {
     const db = bazaD1();
     ustawCene(db, "pakiet-rodzinny", 4_900, "eur");
     const { tresc } = await zamow(db, "pakiet-rodzinny", "w@example.com", { firma: "Kancelaria" });
-    atrapaFetch();
+    mockFetch();
     await webhook(sesja(tresc.zamowienieId as string, "pakiet-rodzinny", { subscription: "sub_w" }), db);
     db.surowa.prepare("DELETE FROM poczta_dziennik").run();
     const odp = await webhook({ id: "ekancelaria.anulowanie_wstrzymane:evt_x", type: "ekancelaria.anulowanie_wstrzymane",
@@ -278,7 +278,7 @@ describe("Bezpieczeństwo tras przeglądarki", () => {
     const db = bazaD1();
     dodajKonto(db, "u1", "klient@example.com");
     const jwt = await signJwt({ sub: "u1", email: "klient@example.com" }, JWT);
-    atrapaFetch();
+    mockFetch();
     const odp = await wywolaj("/users/me/usun", {
       method: "POST", body: "{}", headers: { Cookie: `ek_session=${jwt}`, Origin: "https://zly.e-kancelaria.app", "Content-Type": "application/json" },
     }, db);
@@ -289,7 +289,7 @@ describe("Bezpieczeństwo tras przeglądarki", () => {
   it("odsyłacz logowania otwarty GET pokazuje potwierdzenie i nie loguje; POST loguje raz (SEC-03)", async () => {
     const db = bazaD1();
     dodajKonto(db, "u2", "jan@example.com");
-    atrapaFetch();
+    mockFetch();
     await post("/auth/request-link", { email: "jan@example.com", purpose: "login" }, db);
     const mail = wiersz<{ token_hash: string }>(db, "SELECT token_hash FROM magic_links");
     expect(mail.token_hash).toBeTruthy();
@@ -352,7 +352,7 @@ describe("Płatności: próby, realizacja i zwroty", () => {
     const db = bazaD1();
     ustawCene(db, "pakiet-rodzinny", 4_900, "eur");
     const { tresc } = await zamow(db, "pakiet-rodzinny", "k@example.com", { firma: "Kancelaria" });
-    atrapaFetch();
+    mockFetch();
     await webhook(sesja(tresc.zamowienieId as string, "pakiet-rodzinny", { id: "cs_pierwsza", subscription: "sub_a" }), db);
     const odp = await webhook(sesja(tresc.zamowienieId as string, "pakiet-rodzinny", { id: "cs_druga", subscription: "sub_b", payment_intent: "pi_b" }), db);
     expect(await odp.json()).toMatchObject({ pominiete: true, anulujSubskrypcje: "sub_b" });
@@ -362,7 +362,7 @@ describe("Płatności: próby, realizacja i zwroty", () => {
   it("błąd bazy w trakcie realizacji: ponowiona dostawa webhooka dokańcza dostęp (PŁ-02)", async () => {
     const db = bazaD1();
     const { tresc } = await zamow(db, "lexarena-solo", "ola@example.com");
-    atrapaFetch();
+    mockFetch();
     const prepare = db.prepare;
     let awaria = true;
     db.prepare = (sql: string) => {
@@ -381,7 +381,7 @@ describe("Płatności: próby, realizacja i zwroty", () => {
   it("nieudana płatność odroczona zwalnia sprawę dla nowej, opłaconej sesji (PŁ-03)", async () => {
     const db = bazaD1();
     const id = dodajSprawe(db, { status: "pending", plan: "basic" });
-    atrapaFetch();
+    mockFetch();
     const meta = { caseId: id, planId: "basic" };
     await webhook(zdarzenie("checkout.session.completed", { id: "cs_stara", payment_status: "unpaid", amount_total: 18_327, currency: "pln", metadata: meta }), db);
     await webhook(zdarzenie("checkout.session.async_payment_failed", { id: "cs_stara", metadata: meta }), db);
@@ -396,7 +396,7 @@ describe("Płatności: próby, realizacja i zwroty", () => {
     const db = bazaD1();
     ustawCene(db, "pakiet-rodzinny", 4_900, "eur");
     const { tresc } = await zamow(db, "pakiet-rodzinny", "k2@example.com", { firma: "Kancelaria" });
-    atrapaFetch();
+    mockFetch();
     await webhook(sesja(tresc.zamowienieId as string, "pakiet-rodzinny", { subscription: "sub_u" }), db);
     const { cookie } = await ciasteczko(db, "k2@example.com");
     const analiza = () => wywolaj("/abonament/analiza", { method: "POST", body: JSON.stringify({ kategoria: "windykacja", opis: "Dłużnik nie płaci faktury od trzech miesięcy." }), headers: { Cookie: cookie, "Content-Type": "application/json" } }, db);
@@ -413,7 +413,7 @@ describe("Płatności: próby, realizacja i zwroty", () => {
   it("rabat early-access dostaje tylko pierwsze zamówienie adresu (PŁ-05)", async () => {
     const db = bazaD1();
     db.surowa.prepare("INSERT INTO lexarena_lista (email, created_at) VALUES ('lista@example.com', 1)").run();
-    atrapaFetch();
+    mockFetch();
     const pierwsze = await zamow(db, "lexarena-solo", "lista@example.com");
     const drugie = await zamow(db, "lexarena-solo", "lista@example.com");
     expect(pierwsze.tresc).toMatchObject({ kwotaGr: brutto(47_900), rabat: "early-access" });
@@ -422,7 +422,7 @@ describe("Płatności: próby, realizacja i zwroty", () => {
 
   it("pełny zwrot analizy VIP rozlicza też zamówienie i anuluje zadanie obsługi (PŁ-07)", async () => {
     const db = bazaD1();
-    atrapaFetch();
+    mockFetch();
     const { tresc } = await zamow(db, "analiza-vip", "vip@example.com", { kategoria: "windykacja", opis: "Opis sprawy VIP na co najmniej czterdzieści znaków, z faktami." });
     await webhook(sesja(tresc.zamowienieId as string, "analiza-vip", { subscription: null, amount_total: brutto(100_000), currency: "pln", payment_intent: "pi_vip" }), db);
     await webhook(zdarzenie("charge.refunded", { id: "ch_v", payment_intent: "pi_vip", amount: brutto(100_000), amount_refunded: brutto(100_000), refunded: true }), db);
@@ -433,7 +433,7 @@ describe("Płatności: próby, realizacja i zwroty", () => {
   it("spóźnione zdarzenie częściowego zwrotu nie cofa pełnego (PŁ-08)", async () => {
     const db = bazaD1();
     const id = dodajSprawe(db, { status: "completed", stripe_session_id: "cs_z", stripe_payment_intent: "pi_z", platnosc: "oplacona" });
-    atrapaFetch();
+    mockFetch();
     await webhook(zdarzenie("charge.refunded", { id: "ch_1", payment_intent: "pi_z", amount: 14_900, amount_refunded: 14_900, refunded: true }), db);
     await webhook(zdarzenie("charge.refunded", { id: "ch_1", payment_intent: "pi_z", amount: 14_900, amount_refunded: 5_000, refunded: false }), db);
     expect(wiersz<{ platnosc: string }>(db, "SELECT platnosc FROM cases WHERE id = ?", id).platnosc).toBe("zwrocona");
@@ -442,7 +442,7 @@ describe("Płatności: próby, realizacja i zwroty", () => {
   it("zwrot zdublowanej płatności nie unieważnia płatności finansującej sprawę (PŁ-09)", async () => {
     const db = bazaD1();
     const id = dodajSprawe(db, { status: "pending", plan: "basic" });
-    atrapaFetch();
+    mockFetch();
     const meta = { caseId: id, planId: "basic" };
     await webhook(zdarzenie("checkout.session.completed", { id: "cs_a", payment_status: "paid", payment_intent: "pi_main", amount_total: 18_327, currency: "pln", metadata: meta }), db);
     await webhook(zdarzenie("checkout.session.completed", { id: "cs_b", payment_status: "paid", payment_intent: "pi_dup", amount_total: 18_327, currency: "pln", metadata: meta }), db);
@@ -457,7 +457,7 @@ describe("Płatności: próby, realizacja i zwroty", () => {
 describe("Dane osobowe: usunięcie konta, eksport i retencja", () => {
   const pusteR2 = { list: async () => ({ objects: [], truncated: false }), delete: async () => undefined, head: async () => null } as unknown as R2Bucket;
 
-  it("usunięcie konta czyści konsultację i wyniki biegów silnika (DANE-05-01)", async () => {
+  it("usunięcie konta czyści konsultację i wyniki biegów engine (DANE-05-01)", async () => {
     const db = bazaD1();
     dodajKonto(db, "u5", "rodo@example.com");
     const id = dodajSprawe(db, { status: "completed", user_id: "u5", email: "rodo@example.com", result: JSON.stringify(WYNIK) });

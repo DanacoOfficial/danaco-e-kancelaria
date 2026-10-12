@@ -35,9 +35,9 @@ const CENA_ANALIZY = Math.min(...BASE_PLANS.map((p) => p.price));
 const PAKIET_PISMA = BASE_PLANS.find((p) => p.id === "pro") ?? BASE_PLANS[BASE_PLANS.length - 1];
 
 // ISR jak strona aktu: Googlebot dostaje stronę z pamięci, a nie zależy przy każdej
-// wizycie od mostu. Orzecznictwo, pytania i skutki czytamy z plików w repozytorium
+// wizycie od proxy. Orzecznictwo, pytania i skutki czytamy z plików w repozytorium
 // (scripts/odswiez-przepisy-lex.mjs), więc baza jest potrzebna tylko do brzmienia przepisu.
-// Gdy most nie odpowiada, a mamy zapisane brzmienie, strona się renderuje z zapisanej kopii;
+// Gdy proxy nie odpowiada, a mamy zapisane brzmienie, strona się renderuje z zapisanej kopii;
 // bez kopii błąd zaplecza daje 5xx (nigdy notFound, 07.10.2026).
 export const revalidate = 86400;
 

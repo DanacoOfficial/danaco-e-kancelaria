@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Most e-kancelaria.app: publiczny wywolujacy -> silnik Claude Code CLI w tunelu.
+"""Proxy e-kancelaria.app: publiczny wywolujacy -> engine Claude Code CLI w tunelu.
 
-Wejscie chronione podpisem HMAC-SHA256 (ten sam schemat, co most Next -> Worker).
+Wejscie chronione podpisem HMAC-SHA256 (ten sam schemat, co proxy Next -> Worker).
 Wyjscie idzie wylacznie na adres tunelu WireGuard.
 """
 
@@ -17,47 +17,47 @@ import urllib.error
 import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-ADRES = os.environ.get("MOST_ADRES", "127.0.0.1")
-PORT = int(os.environ.get("MOST_PORT", "3100"))
-SEKRET_WEJSCIA = os.environ.get("MOST_SEKRET", "")
-SILNIK_URL = os.environ.get("MOST_SILNIK_URL", "http://127.0.0.1:8792")
-SILNIK_SEKRET = os.environ.get("MOST_SILNIK_SEKRET", "")
-# Osobny silnik LexArena (arena wielu agentów, własny sekret i własny port); Worker woła go przez /silnik/lexarena/*.
-LEXARENA_URL = os.environ.get("MOST_LEXARENA_URL", "http://127.0.0.1:8798")
-LEXARENA_SEKRET = os.environ.get("MOST_LEXARENA_SEKRET", "")
-LEXARENA_MAX_LADUNEK = 300_000
-LEXARENA_LIMIT_S = 60
-LEXARENA_ZRODLA_LIMIT_S = 55
-LEXARENA_TRASY = {"zrodla": LEXARENA_ZRODLA_LIMIT_S, "runda": LEXARENA_LIMIT_S,
-                  "ocena": LEXARENA_LIMIT_S, "skrypt": LEXARENA_LIMIT_S}
-# Obejmuje czas w kolejce silnika i sam bieg; bieg ogranicza silnik (SILNIK_LIMIT_CZASU).
-LIMIT_CZASU_S = int(os.environ.get("MOST_LIMIT_CZASU", "7200"))
-DRYF_S = int(os.environ.get("MOST_DRYF", "300"))
-DZIENNIK = os.environ.get("MOST_DZIENNIK", "/danaco-server/danaco-services/logs/e-kancelaria-app/production/mosty/ekancelaria-most.log")
-# Rozdzial dwoch uslug AI (P-9, § 5.2): ten most obsluguje ANALIZE PRAWNA.
-# Wyszukiwarka idzie osobnym mostem (3200) i pisze do osobnego dziennika.
-USLUGA = os.environ.get("MOST_USLUGA", "analiza")
+ADRES = os.environ.get("PROXY_ADRES", "127.0.0.1")
+PORT = int(os.environ.get("PROXY_PORT", "3100"))
+SEKRET_WEJSCIA = os.environ.get("PROXY_SECRET", "")
+ENGINE_URL = os.environ.get("PROXY_ENGINE_URL", "http://127.0.0.1:8792")
+ENGINE_SECRET = os.environ.get("PROXY_ENGINE_SECRET", "")
+# Osobny engine LexArena (arena wielu agentów, własny sekret i własny port); Worker woła go przez /engine/lexarena/*.
+LEXARENA_ENGINE_URL = os.environ.get("PROXY_LEXARENA_ENGINE_URL", "http://127.0.0.1:8798")
+LEXARENA_ENGINE_SECRET = os.environ.get("PROXY_LEXARENA_ENGINE_SECRET", "")
+LEXARENA_ENGINE_MAX_LADUNEK = 300_000
+LEXARENA_ENGINE_LIMIT_S = 60
+LEXARENA_ENGINE_ZRODLA_LIMIT_S = 55
+LEXARENA_ENGINE_TRASY = {"zrodla": LEXARENA_ENGINE_ZRODLA_LIMIT_S, "runda": LEXARENA_ENGINE_LIMIT_S,
+                  "ocena": LEXARENA_ENGINE_LIMIT_S, "skrypt": LEXARENA_ENGINE_LIMIT_S}
+# Obejmuje czas w kolejce engine i sam bieg; bieg ogranicza engine (ENGINE_LIMIT_CZASU).
+LIMIT_CZASU_S = int(os.environ.get("PROXY_LIMIT_CZASU", "7200"))
+DRYF_S = int(os.environ.get("PROXY_DRYF", "300"))
+DZIENNIK = os.environ.get("PROXY_DZIENNIK", "/danaco-server/danaco-services/logs/e-kancelaria-app/production/proxy/ekancelaria-engine-proxy.log")
+# Rozdzial dwoch uslug AI (P-9, § 5.2): ten proxy obsluguje ANALIZE PRAWNA.
+# Wyszukiwarka idzie osobnym proxy (3200) i pisze do osobnego dziennika.
+USLUGA = os.environ.get("PROXY_USLUGA", "analiza")
 # Oddzwonienie: analiza trwa dluzej niz zniesie polaczenie wychodzace z Workera
 # (Cloudflare zrywa subzadanie po ~100 s), wiec zlecenie konczy sie od razu,
-# a gotowy wynik most odsyla sam pod adres Workera.
-WORKER_SEKRET = os.environ.get("MOST_WORKER_SEKRET", "")
-ODDZWON_URL = os.environ.get("MOST_ODDZWON_URL", "https://api.e-kancelaria.app")
-ODDZWON_LIMIT_S = int(os.environ.get("MOST_ODDZWON_LIMIT", "30"))
-# Dokumenty klienta: Worker podaje w zleceniu same metadane, tresc most pobiera
-# z /internal/plik/<klucz> i przekazuje silnikowi w base64 (lacze lokalne).
-PLIK_MAX_B = int(os.environ.get("MOST_PLIK_MAX", str(20 * 1024 * 1024)))
-PLIKI_MAX_B = int(os.environ.get("MOST_PLIKI_MAX", str(60 * 1024 * 1024)))
-PLIK_LIMIT_S = int(os.environ.get("MOST_PLIK_LIMIT", "60"))
-# Trwały stan mostu (INT-07-01): zlecenia przyjęte (przed odpowiedzią 202) i wyniki czekające na doręczenie
+# a gotowy wynik proxy odsyla sam pod adres Workera.
+WORKER_SEKRET = os.environ.get("PROXY_WORKER_SEKRET", "")
+ODDZWON_URL = os.environ.get("PROXY_ODDZWON_URL", "https://api.e-kancelaria.app")
+ODDZWON_LIMIT_S = int(os.environ.get("PROXY_ODDZWON_LIMIT", "30"))
+# Dokumenty klienta: Worker podaje w zleceniu same metadane, tresc proxy pobiera
+# z /internal/plik/<klucz> i przekazuje engine w base64 (lacze lokalne).
+PLIK_MAX_B = int(os.environ.get("PROXY_PLIK_MAX", str(20 * 1024 * 1024)))
+PLIKI_MAX_B = int(os.environ.get("PROXY_PLIKI_MAX", str(60 * 1024 * 1024)))
+PLIK_LIMIT_S = int(os.environ.get("PROXY_PLIK_LIMIT", "60"))
+# Trwały stan proxy (INT-07-01): zlecenia przyjęte (przed odpowiedzią 202) i wyniki czekające na doręczenie
 # przeżywają restart i dłuższą niedostępność Workera. Pusta wartość = tryb bez zapisu (tylko pamięć procesu).
-KATALOG_STANU = os.environ.get("MOST_KATALOG_STANU", "/danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/most")
-PONOWIENIE_S = int(os.environ.get("MOST_PONOWIENIE", "60"))
-DOSTAWA_MAKS_S = int(os.environ.get("MOST_DOSTAWA_MAKS", str(48 * 3600)))
-# Bez limitu liczby zleceń (decyzja właściciela 12.10.2026; MOST_ROWNOLEGLE_PLIKI i MOST_MAKS_OCZEKUJACYCH
+KATALOG_STANU = os.environ.get("PROXY_KATALOG_STANU", "/danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/engine-proxy")
+PONOWIENIE_S = int(os.environ.get("PROXY_PONOWIENIE", "60"))
+DOSTAWA_MAKS_S = int(os.environ.get("PROXY_DOSTAWA_MAKS", str(48 * 3600)))
+# Bez limitu liczby zleceń (decyzja właściciela 12.10.2026; PROXY_ROWNOLEGLE_PLIKI i PROXY_MAKS_OCZEKUJACYCH
 # nie są czytane). Jedyną granicą jest pamięć serwera: zlecenie z dokumentami trzyma ich treść (do 60 MiB,
 # ok. 80 MiB w base64), więc nowe zlecenie przyjmujemy i dokumenty pobieramy, gdy wolnej pamięci
 # (MemAvailable) jest co najmniej PAMIEC_REZERWA_MB.
-PAMIEC_REZERWA_MB = int(os.environ.get("MOST_PAMIEC_REZERWA_MB", "2048"))
+PAMIEC_REZERWA_MB = int(os.environ.get("PROXY_PAMIEC_REZERWA_MB", "2048"))
 
 
 def pamiec_wystarczy() -> bool:
@@ -89,9 +89,9 @@ def _pierwsze_uzycie(podpis: str) -> bool:
         return True
 
 
-# Zlecenia przyjęte i jeszcze nieoddzwonione (czekają w kolejce silnika albo się liczą),
+# Zlecenia przyjęte i jeszcze nieoddzwonione (czekają w kolejce engine albo się liczą),
 # po jednym wpisie na sprawę. Worker pyta o nie przed uznaniem braku oddzwonienia za
-# nieudany bieg: kolejka przy dwóch równoległych biegach potrafi przekroczyć próg strażnika.
+# nieudany bieg: kolejka przy dwóch równoległych biegach potrafi przekroczyć próg monitor.
 _w_toku: dict = {}
 _zamek_w_toku = threading.Lock()
 
@@ -117,7 +117,7 @@ def zlecen_w_toku() -> int:
         return sum(w["zlecen"] for w in _w_toku.values())
 
 
-# Wyniki gotowe, które czekają na doręczenie do Workera (sprawa -> czas wyniku). Strażnik Workera widzi je
+# Wyniki gotowe, które czekają na doręczenie do Workera (sprawa -> czas wyniku). Monitor Workera widzi je
 # jako zlecenie w toku: wynik jest policzony, a brak oddzwonienia nie jest nieudanym biegiem.
 _dostawy: dict = {}
 
@@ -215,10 +215,10 @@ def zapisz(wiersz: str) -> None:
 
 
 class Obsluga(BaseHTTPRequestHandler):
-    server_version = "DanacoEkancelariaMost/1.0"
+    server_version = "DanacoEkancelariaEngineProxy/1.0"
 
     def log_message(self, format, *args):
-        print("most %s - %s" % (self.address_string(), format % args), flush=True)
+        print("proxy %s - %s" % (self.address_string(), format % args), flush=True)
 
     def _odpowiedz(self, kod: int, ladunek: dict):
         tresc = json.dumps(ladunek, ensure_ascii=False).encode("utf-8")
@@ -230,35 +230,35 @@ class Obsluga(BaseHTTPRequestHandler):
         self.wfile.write(tresc)
 
     def do_GET(self):
-        if self.path.rstrip("/") in ("/silnik/stan", "/stan"):
-            self._odpowiedz(200, {"ok": True, "usluga": "ekancelaria-most"})
+        if self.path.rstrip("/") in ("/engine/stan", "/stan"):
+            self._odpowiedz(200, {"ok": True, "usluga": "ekancelaria-engine-proxy"})
             return
-        if self.path.rstrip("/") == "/silnik/lexarena/stan":
+        if self.path.rstrip("/") == "/engine/lexarena/stan":
             self._stan_lexareny()
             return
         self._odpowiedz(404, {"ok": False, "kod": "nieznana_sciezka"})
 
     def _stan_lexareny(self):
-        """GET /silnik/lexarena/stan: /stan silnika LexArena bez podpisu (jak /stan silnika; bez sekretów)."""
+        """GET /engine/lexarena/stan: /stan engine LexArena bez podpisu (jak /stan engine; bez sekretów)."""
         start = time.time()
         try:
-            with urllib.request.urlopen(f"{LEXARENA_URL}/stan", timeout=5) as odp:
+            with urllib.request.urlopen(f"{LEXARENA_ENGINE_URL}/stan", timeout=5) as odp:
                 kod, tresc = odp.status, odp.read()
         except urllib.error.HTTPError as blad:
             kod, tresc = blad.code, blad.read()
         except Exception as blad:  # noqa: BLE001 — kazdy blad ma wrocic kontraktem
-            zapisz(f"/stan silnik=lexarena blad mostu: {blad}")
-            self._odpowiedz(504, {"ok": False, "kod": "silnik_nieosiagalny"})
+            zapisz(f"/stan engine=lexarena blad proxy: {blad}")
+            self._odpowiedz(504, {"ok": False, "kod": "engine_nieosiagalny"})
             return
-        kod, ladunek = koperta_silnika(kod, tresc)
-        ladunek["czas_mostu_ms"] = int((time.time() - start) * 1000)
+        kod, ladunek = koperta_engine(kod, tresc)
+        ladunek["czas_proxy_ms"] = int((time.time() - start) * 1000)
         self._odpowiedz(kod, ladunek)
 
     def _przekaz(self, cel: str, limit_s: int, max_ladunek: int = 20_000, url=None, sekret=None):
-        """Podpisane zlecenie Workera -> silnik. Domyślnie silnik (X-Silnik-Sekret); z `url` i `sekret`
-        silnik LexArena (X-Lexarena-Sekret), a wiersze dziennika dostają znacznik silnik=lexarena."""
+        """Podpisane zlecenie Workera -> engine. Domyślnie engine (X-Engine-Secret); z `url` i `sekret`
+        engine LexArena (X-Lexarena-Engine-Secret), a wiersze dziennika dostają znacznik engine=lexarena."""
         lexarena = url is not None
-        znacznik = " silnik=lexarena" if lexarena else ""
+        znacznik = " engine=lexarena" if lexarena else ""
         dlugosc = dlugosc_tresci(self.headers)
         if dlugosc <= 0 or dlugosc > max_ladunek:
             self._odpowiedz(413, {"ok": False, "kod": "zly_rozmiar"})
@@ -269,14 +269,14 @@ class Obsluga(BaseHTTPRequestHandler):
             self._odpowiedz(401, {"ok": False, "kod": "brak_upowaznienia"})
             return
         if lexarena and not sekret:
-            zapisz(f"{cel}{znacznik} brak MOST_LEXARENA_SEKRET")
+            zapisz(f"{cel}{znacznik} brak PROXY_LEXARENA_ENGINE_SECRET")
             self._odpowiedz(503, {"ok": False, "kod": "brak_konfiguracji_lexareny"})
             return
-        naglowek = "X-Lexarena-Sekret" if lexarena else "X-Silnik-Sekret"
+        naglowek = "X-Lexarena-Engine-Secret" if lexarena else "X-Engine-Secret"
         zadanie = urllib.request.Request(
-            f"{url if lexarena else SILNIK_URL}{cel}", data=cialo,
+            f"{url if lexarena else ENGINE_URL}{cel}", data=cialo,
             headers={"Content-Type": "application/json",
-                     naglowek: sekret if lexarena else SILNIK_SEKRET},
+                     naglowek: sekret if lexarena else ENGINE_SECRET},
             method="POST")
         start = time.time()
         try:
@@ -285,17 +285,17 @@ class Obsluga(BaseHTTPRequestHandler):
         except urllib.error.HTTPError as blad:
             kod, tresc = blad.code, blad.read()
         except Exception as blad:  # noqa: BLE001 — kazdy blad ma wrocic kontraktem
-            zapisz(f"{cel}{znacznik} blad mostu: {type(blad).__name__}")
-            self._odpowiedz(504, {"ok": False, "kod": "silnik_nieosiagalny"})
+            zapisz(f"{cel}{znacznik} blad proxy: {type(blad).__name__}")
+            self._odpowiedz(504, {"ok": False, "kod": "engine_nieosiagalny"})
             return
         czas_ms = int((time.time() - start) * 1000)
-        kod, ladunek = koperta_silnika(kod, tresc)
-        ladunek["czas_mostu_ms"] = czas_ms
+        kod, ladunek = koperta_engine(kod, tresc)
+        ladunek["czas_proxy_ms"] = czas_ms
         zapisz(f"{cel}{znacznik} kod={kod} czas_ms={czas_ms}")
         self._odpowiedz(kod, ladunek)
 
     def _stan_sprawy(self):
-        """POST /silnik/sprawa {"sprawa_id": ...}: czy most trzyma zlecenie tej sprawy (podpisane jak zlecenie)."""
+        """POST /engine/sprawa {"sprawa_id": ...}: czy proxy trzyma zlecenie tej sprawy (podpisane jak zlecenie)."""
         dlugosc = dlugosc_tresci(self.headers)
         if dlugosc <= 0 or dlugosc > 2_000:
             self._odpowiedz(413, {"ok": False, "kod": "zly_rozmiar"})
@@ -317,21 +317,21 @@ class Obsluga(BaseHTTPRequestHandler):
 
     def do_POST(self):
         sciezka = self.path.rstrip("/")
-        if sciezka in ("/silnik/sprawa", "/sprawa"):
+        if sciezka in ("/engine/sprawa", "/sprawa"):
             self._stan_sprawy()
             return
-        if sciezka.startswith("/silnik/lexarena/") and sciezka.rsplit("/", 1)[1] in LEXARENA_TRASY:
+        if sciezka.startswith("/engine/lexarena/") and sciezka.rsplit("/", 1)[1] in LEXARENA_ENGINE_TRASY:
             trasa = sciezka.rsplit("/", 1)[1]
-            self._przekaz(f"/{trasa}", LEXARENA_TRASY[trasa], LEXARENA_MAX_LADUNEK,
-                          url=LEXARENA_URL, sekret=LEXARENA_SEKRET)
+            self._przekaz(f"/{trasa}", LEXARENA_ENGINE_TRASY[trasa], LEXARENA_ENGINE_MAX_LADUNEK,
+                          url=LEXARENA_ENGINE_URL, sekret=LEXARENA_ENGINE_SECRET)
             return
-        if sciezka in ("/silnik/asystent", "/asystent"):
+        if sciezka in ("/engine/asystent", "/asystent"):
             self._przekaz("/asystent", 60)
             return
-        if sciezka in ("/silnik/poczta", "/poczta"):
+        if sciezka in ("/engine/poczta", "/poczta"):
             self._przekaz("/poczta", 60, 100_000)
             return
-        if sciezka not in ("/silnik/analiza", "/analiza", "/silnik/zlec", "/zlec"):
+        if sciezka not in ("/engine/analiza", "/analiza", "/engine/zlec", "/zlec"):
             self._odpowiedz(404, {"ok": False, "kod": "nieznana_sciezka"})
             return
         dlugosc = dlugosc_tresci(self.headers)
@@ -344,7 +344,7 @@ class Obsluga(BaseHTTPRequestHandler):
             self._odpowiedz(401, {"ok": False, "kod": "brak_upowaznienia"})
             return
 
-        if sciezka in ("/silnik/zlec", "/zlec"):
+        if sciezka in ("/engine/zlec", "/zlec"):
             try:
                 zlecenie = json.loads(cialo)
             except json.JSONDecodeError:
@@ -357,12 +357,12 @@ class Obsluga(BaseHTTPRequestHandler):
             if not WORKER_SEKRET:
                 self._odpowiedz(500, {"ok": False, "kod": "brak_sekretu_oddzwonienia"})
                 return
-            # Brak pamięci serwera odrzucamy od razu: Worker ponowi zlecenie, a strażnik podejmie sprawę później.
+            # Brak pamięci serwera odrzucamy od razu: Worker ponowi zlecenie, a monitor podejmie sprawę później.
             if not pamiec_wystarczy():
                 zapisz(f"zlecenie odrzucone (przeciazenie) sprawa={sprawa}")
                 self._odpowiedz(503, {"ok": False, "kod": "przeciazenie"})
                 return
-            # 202 dopiero po trwałym zapisie zlecenia (INT-07-01): restart mostu nie gubi przyjętej pracy.
+            # 202 dopiero po trwałym zapisie zlecenia (INT-07-01): restart proxy nie gubi przyjętej pracy.
             plik = przyjmij_zlecenie(cialo, sprawa, zlecenie.get("proba_id"))
             if plik is False:
                 self._odpowiedz(503, {"ok": False, "kod": "brak_zapisu_zlecenia"})
@@ -374,8 +374,8 @@ class Obsluga(BaseHTTPRequestHandler):
             self._odpowiedz(202, {"ok": True, "kod": "przyjete", "sprawa_id": sprawa})
             return
 
-        kod, ladunek, czas_ms = wywolaj_silnik(cialo)
-        ladunek["czas_mostu_ms"] = czas_ms
+        kod, ladunek, czas_ms = wywolaj_engine(cialo)
+        ladunek["czas_proxy_ms"] = czas_ms
         zapisz(f"analiza kod={kod} czas_ms={czas_ms} sprawa={ladunek.get('sprawa_id')}")
         self._odpowiedz(kod, ladunek)
 
@@ -387,7 +387,7 @@ def pobierz_plik(klucz: str) -> bytes:
     for proba in range(1, 4):
         try:
             zadanie = urllib.request.Request(adres, headers={
-                "X-Worker-Secret": WORKER_SEKRET, "User-Agent": "DanacoEkancelariaMost/1.0"})
+                "X-Worker-Secret": WORKER_SEKRET, "User-Agent": "DanacoEkancelariaEngineProxy/1.0"})
             with urllib.request.urlopen(zadanie, timeout=PLIK_LIMIT_S) as odp:
                 dane = odp.read(PLIK_MAX_B + 1)
             if len(dane) > PLIK_MAX_B:
@@ -418,7 +418,7 @@ def dolacz_pliki(cialo: bytes) -> bytes:
     if not WORKER_SEKRET:
         for plik in pliki:
             if isinstance(plik, dict):
-                plik["blad"] = "brak_sekretu_mostu"
+                plik["blad"] = "brak_sekretu_proxy"
         return json.dumps(zlecenie, ensure_ascii=False).encode("utf-8")
     lacznie = 0
     for plik in pliki:
@@ -443,21 +443,21 @@ def dolacz_pliki(cialo: bytes) -> bytes:
     return json.dumps(zlecenie, ensure_ascii=False).encode("utf-8")
 
 
-def koperta_silnika(kod: int, tresc: bytes):
-    """Odpowiedź silnika jako (kod, słownik). Poprawny JSON innego typu niż obiekt ([], null, liczba, napis),
+def koperta_engine(kod: int, tresc: bytes):
+    """Odpowiedź engine jako (kod, słownik). Poprawny JSON innego typu niż obiekt ([], null, liczba, napis),
     błędny UTF-8 albo JSON jest jednoznacznym błędem 502 doręczanym jak każdy inny (INT-07-06)."""
     try:
         ladunek = json.loads(tresc)
     except (json.JSONDecodeError, UnicodeDecodeError, ValueError):
         ladunek = None
     if not isinstance(ladunek, dict):
-        return (502 if 200 <= kod < 300 else kod), {"ok": False, "kod": "zla_odpowiedz_silnika"}
+        return (502 if 200 <= kod < 300 else kod), {"ok": False, "kod": "zla_odpowiedz_engine"}
     return kod, ladunek
 
 
-def wywolaj_silnik(cialo: bytes):
-    """Synchroniczne wywolanie silnika. Zwraca (kod HTTP, ladunek, czas w ms).
-    Zlecenie z dokumentami czeka tylko na wolną pamięć serwera (bez limitu liczby), a czas mostu liczy się od przyjęcia."""
+def wywolaj_engine(cialo: bytes):
+    """Synchroniczne wywolanie engine. Zwraca (kod HTTP, ladunek, czas w ms).
+    Zlecenie z dokumentami czeka tylko na wolną pamięć serwera (bez limitu liczby), a czas proxy liczy się od przyjęcia."""
     start = time.time()
     z_plikami = b'"pliki"' in cialo
     while z_plikami and not pamiec_wystarczy():
@@ -465,9 +465,9 @@ def wywolaj_silnik(cialo: bytes):
             return 503, {"ok": False, "kod": "przeciazenie"}, int((time.time() - start) * 1000)
         time.sleep(1.0)
     zadanie = urllib.request.Request(
-        f"{SILNIK_URL}/analiza",
+        f"{ENGINE_URL}/analiza",
         data=dolacz_pliki(cialo) if z_plikami else cialo,
-        headers={"Content-Type": "application/json", "X-Silnik-Sekret": SILNIK_SEKRET},
+        headers={"Content-Type": "application/json", "X-Engine-Secret": ENGINE_SECRET},
         method="POST",
     )
     reszta = max(1, LIMIT_CZASU_S - int(time.time() - start))
@@ -477,10 +477,10 @@ def wywolaj_silnik(cialo: bytes):
     except urllib.error.HTTPError as blad:
         kod, tresc = blad.code, blad.read()
     except Exception as blad:  # noqa: BLE001 — kazdy blad ma wrocic kontraktem
-        zapisz(f"blad mostu: {blad}")
-        return 504, {"ok": False, "kod": "silnik_nieosiagalny"}, int((time.time() - start) * 1000)
+        zapisz(f"blad proxy: {blad}")
+        return 504, {"ok": False, "kod": "engine_nieosiagalny"}, int((time.time() - start) * 1000)
     czas_ms = int((time.time() - start) * 1000)
-    kod, ladunek = koperta_silnika(kod, tresc)
+    kod, ladunek = koperta_engine(kod, tresc)
     return kod, ladunek, czas_ms
 
 
@@ -510,7 +510,7 @@ def dostarcz(sprawa: str, dane: bytes, proby: int) -> str:
                     "Content-Type": "application/json",
                     "X-Worker-Secret": WORKER_SEKRET,
                     # Domyslna sygnatura urllib jest blokowana przez Cloudflare (blad 1010).
-                    "User-Agent": "DanacoEkancelariaMost/1.0",
+                    "User-Agent": "DanacoEkancelariaEngineProxy/1.0",
                 },
                 method="POST",
             )
@@ -518,7 +518,7 @@ def dostarcz(sprawa: str, dane: bytes, proby: int) -> str:
                 zapisz(f"oddzwonienie dostarczone sprawa={sprawa} kod={odp.status}")
                 return "dostarczone"
         except urllib.error.HTTPError as blad:
-            # 401 = rozjazd MOST_WORKER_SEKRET z WORKER_SECRET; 4xx nie ponawiamy.
+            # 401 = rozjazd PROXY_WORKER_SEKRET z WORKER_SECRET; 4xx nie ponawiamy.
             zapisz(f"oddzwonienie odrzucone ({proba}/{proby}) sprawa={sprawa} kod={blad.code}")
             if 400 <= blad.code < 500 and blad.code not in (408, 429):
                 return "odrzucone"
@@ -530,7 +530,7 @@ def dostarcz(sprawa: str, dane: bytes, proby: int) -> str:
 
 
 def _odrzuc(sciezka, sprawa: str, powod: str) -> None:
-    """Wynik, którego Worker nie przyjmie: plik do odrzucone/ i wiersz ALARM dla strażnika i człowieka."""
+    """Wynik, którego Worker nie przyjmie: plik do odrzucone/ i wiersz ALARM dla monitor i człowieka."""
     zapisz(f"ALARM oddzwonienie_porzucone sprawa={sprawa} powod={powod}")
     with _zamek_w_toku:
         _dostawy.pop(sprawa, None)
@@ -545,12 +545,12 @@ def _odrzuc(sciezka, sprawa: str, powod: str) -> None:
 def wykonaj_i_oddzwon(cialo: bytes, sprawa: str, plik_przyjecia=None) -> None:
     """Liczy analize w tle i odsyla wynik do Workera. Blad tez jest odsylany.
     Wynik trafia do trwałej kolejki doręczeń przed pierwszą próbą (INT-07-01): trzy nieudane próby nie
-    porzucają go, tylko zostawiają do ponowienia (ponow_dostawy), także po restarcie mostu."""
+    porzucają go, tylko zostawiają do ponowienia (ponow_dostawy), także po restarcie proxy."""
     try:
-        kod, ladunek, czas_ms = wywolaj_silnik(cialo)
+        kod, ladunek, czas_ms = wywolaj_engine(cialo)
     except Exception as blad:  # noqa: BLE001 — niespodziewany błąd też ma wrócić do Workera
-        kod, ladunek, czas_ms = 502, {"ok": False, "kod": "blad_mostu", "opis": str(blad)[:200]}, 0
-    ladunek["czas_mostu_ms"] = czas_ms
+        kod, ladunek, czas_ms = 502, {"ok": False, "kod": "blad_proxy", "opis": str(blad)[:200]}, 0
+    ladunek["czas_proxy_ms"] = czas_ms
     try:
         zlecenie = json.loads(cialo)
         proba = zlecenie.get("proba_id") if isinstance(zlecenie, dict) else None
@@ -627,7 +627,7 @@ def ponow_dostawy(teraz=None) -> int:
 
 
 def odtworz_przyjete() -> int:
-    """Po restarcie: zlecenia przyjęte i nieskończone wracają do silnika (trwający bieg tej sprawy silnik
+    """Po restarcie: zlecenia przyjęte i nieskończone wracają do engine (trwający bieg tej sprawy engine
     łączy z ponownym zleceniem, więc praca nie liczy się drugi raz)."""
     katalog = _katalog("przyjete")
     if not katalog:
@@ -667,18 +667,18 @@ def watek_zlecenia(cialo: bytes, sprawa: str, plik_przyjecia=None) -> None:
 
 
 def main():
-    if not SEKRET_WEJSCIA or not SILNIK_SEKRET:
-        raise SystemExit("Brak MOST_SEKRET lub MOST_SILNIK_SEKRET — usluga nie startuje.")
+    if not SEKRET_WEJSCIA or not ENGINE_SECRET:
+        raise SystemExit("Brak PROXY_SECRET lub PROXY_ENGINE_SECRET — usluga nie startuje.")
     if not WORKER_SEKRET:
-        print("UWAGA: brak MOST_WORKER_SEKRET — tryb oddzwonienia nieczynny", flush=True)
+        print("UWAGA: brak PROXY_WORKER_SEKRET — tryb oddzwonienia nieczynny", flush=True)
     if KATALOG_STANU and _katalog("dostawy") is None:
         print(f"UWAGA: katalog stanu {KATALOG_STANU} niedostepny — zlecenia i wyniki tylko w pamieci procesu", flush=True)
     ponow_dostawy()
-    print(f"most e-kancelaria: odtworzone zlecenia po restarcie: {odtworz_przyjete()}", flush=True)
+    print(f"proxy e-kancelaria: odtworzone zlecenia po restarcie: {odtworz_przyjete()}", flush=True)
     threading.Thread(target=petla_dostaw, daemon=True).start()
     serwer = ThreadingHTTPServer((ADRES, PORT), Obsluga)
-    print(f"most e-kancelaria ({USLUGA}): nasluch {ADRES}:{PORT} -> {SILNIK_URL}", flush=True)
-    zapisz(f"start port={PORT} silnik={SILNIK_URL}")
+    print(f"proxy e-kancelaria ({USLUGA}): nasluch {ADRES}:{PORT} -> {ENGINE_URL}", flush=True)
+    zapisz(f"start port={PORT} engine={ENGINE_URL}")
     serwer.serve_forever()
 
 

@@ -17,8 +17,8 @@ function liczba(nazwa: string, domyslna: number): number {
 // rozmowy. Rozmowa kończy się, gdy każdy wątek ma trafienie albo dwie kolejne
 // rundy nie dają nowych trafień (`brak_postepu`). Wartości poniżej to wyłącznie
 // zabezpieczenia techniczne: `rundy_maks*` chroni pętlę przed nieskończonym
-// biegiem, `czas_calkowity_s` odpowiada limitowi czasu silnika wyszukiwarki
-// (LEX_SILNIK_LIMIT_CZASU=300, `rozmowa-silnik.ts`), a `limit_maks` (50 wywołań
+// biegiem, `czas_calkowity_s` odpowiada limitowi czasu engine wyszukiwarki
+// (LEX_SILNIK_LIMIT_CZASU=300, `rozmowa-engine.ts`), a `limit_maks` (50 wywołań
 // bazy) i `limit_domyslny` wynikają z granicy API bazy (`hi=50`).
 export const BUDZET = {
   rundy_maks: liczba("RUNDY_MAKS", 30),
@@ -226,7 +226,7 @@ export interface RamkaAnaliza {
   zastrzezenie: string;
   /**
    * Sugerowane pytania dalsze (§ 5.4 pkt 6 zlecenia: co najmniej trzy).
-   * Do 07.09.2026 silnik oddawal je w polu `dalej`, a interfejs brał z nich
+   * Do 07.09.2026 engine oddawal je w polu `dalej`, a interfejs brał z nich
    * wylacznie pierwsze — jako sekcje „Co zawezi wynik". Reszta ginela.
    */
   pytania_dalsze: string[];

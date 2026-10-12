@@ -5,7 +5,7 @@
 import { signJwt } from "../src/lib/auth";
 import { bruttoZNetto } from "../src/lib/produkty";
 import worker from "../src/index";
-import { bazaD1, kontekst, podpisHmac, SEKRET_WORKERA, srodowisko, type BazaTestowa } from "./atrapy";
+import { bazaD1, kontekst, podpisHmac, SEKRET_WORKERA, srodowisko, type BazaTestowa } from "./mocks";
 
 let licznikIp = 0;
 const noweIp = () => `203.0.113.${(++licznikIp % 250) + 1}`;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { kluczDoSegmentu, segmentDoKlucza } from "./most";
+import { kluczDoSegmentu, segmentDoKlucza } from "./lex-proxy";
 
 describe("klucz aktu w adresie", () => {
   it("tylda wraca do ukośnika, kodowanie procentowe jest zdejmowane", () => {

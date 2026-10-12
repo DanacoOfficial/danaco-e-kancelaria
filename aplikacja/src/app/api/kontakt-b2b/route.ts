@@ -40,7 +40,7 @@ export async function POST(request: NextRequest) {
 
     const { name, email, company, phone, type, message } = parsed.data;
 
-    // Zgłoszenie idzie mostem do zaplecza, które nadaje pocztę. Wcześniej
+    // Zgłoszenie idzie proxy do zaplecza, które nadaje pocztę. Wcześniej
     // trafiało wyłącznie do dziennika serwera — nadawca widział potwierdzenie,
     // a wiadomość nie docierała do nikogo.
     const wynik = await wyslijFormularz(

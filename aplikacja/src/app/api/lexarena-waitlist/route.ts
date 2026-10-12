@@ -216,7 +216,7 @@ export async function POST(request: NextRequest) {
         },
       );
       if (!wynik.ok) console.error("[lexarena-waitlist] powiadomienie obsługi nieudane:", wynik.kod);
-      return NextResponse.json({ received: true, delivery: "most" });
+      return NextResponse.json({ received: true, delivery: "proxy" });
     }
 
     const internal = await sendViaResend(apiKey, {

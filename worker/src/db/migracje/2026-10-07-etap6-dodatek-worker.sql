@@ -1,4 +1,4 @@
--- Migracja dodatku Workera (07.10.2026): czas biegu z kolejką w rejestrze silnika,
+-- Migracja dodatku Workera (07.10.2026): czas biegu z kolejką w rejestrze engine,
 -- przeliczenie licznika opłaconych spraw, tokeny dostępu dla spraw sprzed tokenów
 -- i data stanu bazy RAG w meta.
 --
@@ -8,9 +8,9 @@
 -- a nowy kod zapisuje biegi także przed migracją (zapis bez kolumny jako zapas).
 -- Wycofanie: D1 Time Travel (wrangler d1 time-travel restore lexai-db --timestamp=<przed>).
 
--- Czas od zlecenia do oddzwonienia mostu, razem z oczekiwaniem w kolejce silnika.
--- czas_ms to wyłącznie bieg silnika, więc przy kolejce był prawie o połowę krótszy
--- od czasu, który widzi most i strażnik.
+-- Czas od zlecenia do oddzwonienia proxy, razem z oczekiwaniem w kolejce engine.
+-- czas_ms to wyłącznie bieg engine, więc przy kolejce był prawie o połowę krótszy
+-- od czasu, który widzi proxy i monitor.
 ALTER TABLE analizy_cli ADD COLUMN czas_calkowity_ms INTEGER;
 
 -- Licznik opłaconych spraw konta liczony z tabeli cases (te same reguły co kod:

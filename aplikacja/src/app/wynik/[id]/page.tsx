@@ -27,7 +27,7 @@ const POLL_INTERVAL_DLUGI = 10_000; // potem co 10 sekund
 const PROG_DLUGIEGO_ODPYTYWANIA_MS = 2 * 60 * 1000;
 // Zwykły czas analizy: data/czas-realizacji.ts; dłuższe oczekiwanie kończy się komunikatem o wysyłce e-mailem.
 const BRAK_SPRAWY_PO_MS = 45 * 1000; // tyle czekamy na pojawienie się sprawy w bazie, zanim uznamy numer za nieistniejący
-const MAX_WAIT_MS = 35 * 60 * 1000; // pełny pipeline wtyczki Danaco Core CRS; równe progowi strażnika Workera
+const MAX_WAIT_MS = 35 * 60 * 1000; // pełny pipeline plugin Danaco Core CRS; równe progowi monitor Workera
 
 interface WorkerMeta {
   legalDataDate?: string;       // "2026-04-17"
@@ -35,7 +35,7 @@ interface WorkerMeta {
   hasRag?: boolean;
   confidence?: "low" | "medium" | "high";
   confidenceNote?: string;
-  /** Zakres zamówionego pakietu z silnika; `braki` to elementy, których wynik nie zawiera. */
+  /** Zakres zamówionego pakietu z engine; `braki` to elementy, których wynik nie zawiera. */
   pakiet?: { plan?: string; braki?: unknown };
 }
 

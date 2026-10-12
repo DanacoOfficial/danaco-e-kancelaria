@@ -65,7 +65,7 @@ describe("pułapka na boty i złe dane", () => {
 });
 
 describe("kontakt dla mediów bez klucza Resend", () => {
-  it("przekazuje mostem wszystkie pola formularza", async () => {
+  it("przekazuje proxy wszystkie pola formularza", async () => {
     const odp = await media(zadanie("kontakt-mediow", MEDIA));
     expect(odp.status).toBe(200);
     const pola = poczta.wyslijFormularz.mock.calls[0][2] as Record<string, string>;
@@ -93,7 +93,7 @@ describe("lista oczekujących LexArena (UI09)", () => {
   });
 
   it("udany zapis potwierdza, a niedoręczone powiadomienie obsługi go nie cofa", async () => {
-    poczta.wyslijFormularz.mockResolvedValue({ ok: false, kod: "most_niedostepny" });
+    poczta.wyslijFormularz.mockResolvedValue({ ok: false, kod: "proxy_niedostepny" });
     const odp = await lista(zadanie("lexarena-waitlist", LISTA));
     expect(odp.status).toBe(200);
     expect((await odp.json()).received).toBe(true);

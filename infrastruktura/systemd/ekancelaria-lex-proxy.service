@@ -1,0 +1,22 @@
+[Unit]
+Description=e-kancelaria.app — proxy strefy przepisów do API LEX v2 (127.0.0.1:3200) · Danaco Core CRS
+After=network.target danaco-lex-api.service
+
+[Service]
+Type=simple
+User=ekancelaria
+Group=danaco-projekty
+WorkingDirectory=/danaco-server/danaco-projects/e-kancelaria-app/repositories/aplikacja/infrastruktura/lex-proxy
+EnvironmentFile=/etc/danaco/secrets/e-kancelaria-app/ekancelaria-lex-proxy.env
+ExecStart=/usr/bin/python3 -u /danaco-server/danaco-projects/e-kancelaria-app/repositories/aplikacja/infrastruktura/lex-proxy/lex_proxy.py
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/danaco-server/danaco-services/logs/e-kancelaria-app/production/proxy
+ReadOnlyPaths=/danaco-server/danaco-projects/e-kancelaria-app
+
+[Install]
+WantedBy=multi-user.target

@@ -11,9 +11,9 @@ vi.mock("@/lib/przepisy", async (oryginal) => ({
   })),
 }));
 
-vi.mock("@/lib/rozmowa-silnik", async (oryginal) => ({
-  ...(await oryginal<typeof import("@/lib/rozmowa-silnik")>()),
-  wywolajSilnik: vi.fn((dane: { sygnal?: AbortSignal }) => {
+vi.mock("@/lib/rozmowa-engine", async (oryginal) => ({
+  ...(await oryginal<typeof import("@/lib/rozmowa-engine")>()),
+  wywolajEngine: vi.fn((dane: { sygnal?: AbortSignal }) => {
     if (dane.sygnal) sygnaly.push(dane.sygnal);
     return new Promise((ok) => dane.sygnal?.addEventListener("abort", () => ok({ ok: false, kod: "przerwane" })));
   }),
@@ -23,10 +23,10 @@ import { utworzSesje } from "./rozmowa-sesja";
 import { zbudujStrumien } from "./rozmowa-strumien";
 
 describe("strumień rozmowy po rozłączeniu klienta", () => {
-  it("anulowanie strumienia przerywa trwający bieg silnika", async () => {
+  it("anulowanie strumienia przerywa trwający bieg engine", async () => {
     const strumien = zbudujStrumien(utworzSesje("przedawnienie roszczeń", false, "konto-a"));
     const czytnik = strumien.getReader();
-    // Odczyt ramek do chwili wywołania silnika; ostatni odczyt może czekać, więc z limitem 20 ms na krok.
+    // Odczyt ramek do chwili wywołania engine; ostatni odczyt może czekać, więc z limitem 20 ms na krok.
     for (let i = 0; i < 200 && sygnaly.length === 0; i++) {
       await Promise.race([czytnik.read(), new Promise((r) => setTimeout(r, 20))]);
     }

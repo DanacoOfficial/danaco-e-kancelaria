@@ -8,16 +8,16 @@ type Wywolanie = unknown[];
 
 function uruchom(ciastka: string) {
   const sluchacze: Record<string, ((e: unknown) => void)[]> = {};
-  const piaskownica: Record<string, unknown> = {
+  const sandbox: Record<string, unknown> = {
     document: { cookie: ciastka },
     addEventListener: (nazwa: string, f: (e: unknown) => void) => {
       (sluchacze[nazwa] ??= []).push(f);
     },
   };
-  piaskownica.window = piaskownica;
-  vm.createContext(piaskownica);
-  vm.runInContext(SKRYPT_CONSENT_MODE, piaskownica);
-  const warstwa = piaskownica.dataLayer as ArrayLike<unknown>[];
+  sandbox.window = sandbox;
+  vm.createContext(sandbox);
+  vm.runInContext(SKRYPT_CONSENT_MODE, sandbox);
+  const warstwa = sandbox.dataLayer as ArrayLike<unknown>[];
   const wywolania = (): Wywolanie[] => Array.from(warstwa).map((a) => Array.from(a));
   const zmiana = (wartosc: string) => sluchacze["cookie-consent:change"]?.forEach((f) => f({ detail: { value: wartosc } }));
   return { wywolania, zmiana };
@@ -150,12 +150,12 @@ describe("planTaguGoogle", () => {
 
 describe("skryptKonfiguracji", () => {
   function wykonaj(kod: string[]) {
-    const piaskownica: Record<string, unknown> = {};
-    piaskownica.window = piaskownica;
-    vm.createContext(piaskownica);
-    vm.runInContext("window.dataLayer=[];function gtag(){dataLayer.push(arguments);}", piaskownica);
-    for (const k of kod) vm.runInContext(k, piaskownica);
-    return Array.from(piaskownica.dataLayer as ArrayLike<unknown>[]).map((a) => Array.from(a));
+    const sandbox: Record<string, unknown> = {};
+    sandbox.window = sandbox;
+    vm.createContext(sandbox);
+    vm.runInContext("window.dataLayer=[];function gtag(){dataLayer.push(arguments);}", sandbox);
+    for (const k of kod) vm.runInContext(k, sandbox);
+    return Array.from(sandbox.dataLayer as ArrayLike<unknown>[]).map((a) => Array.from(a));
   }
 
   it("gtag('js') raz, potem config każdego celu; GA4 bez sygnałów Google", () => {

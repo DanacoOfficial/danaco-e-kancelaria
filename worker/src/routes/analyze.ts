@@ -1,12 +1,12 @@
 import { Env } from "../index";
 import { SYSTEM_PROMPT, SYSTEM_PROMPT_WITH_PISMO, buildUserPrompt } from "../prompts/legal";
 import { callClaude, parseClaudeOutput, estimateCost, LIMIT_ODPOWIEDZI, type ClaudeModel } from "../lib/claude";
-import { trybSilnika, zlecSilnikCli, zapiszPorownanie, nieudaneBiegiCli } from "../lib/silnik-cli";
+import { trybEngine, zlecEngineCli, zapiszPorownanie, nieudaneBiegiCli } from "../lib/engine-cli";
 import { wyslijPoczte } from "../lib/resend";
 import { templateWynikGotowy, templateAnalizaNieudana, templateAlertNieudanejAnalizy, templateAlertOperatora } from "../lib/email-templates";
 import { plikiSprawy } from "../lib/pliki";
 import { kontekstRodzica } from "./zamowienia";
-import { danePismaSprawy, dlaSilnika } from "../lib/dane-pisma";
+import { danePismaSprawy, dlaEngine } from "../lib/dane-pisma";
 import { zapiszZdarzenie, blad as bladDziennika } from "../lib/dziennik";
 import { DOMENA_USUNIETYCH } from "../lib/konto";
 import { alertOperatora } from "../lib/alert-operatora";
@@ -254,14 +254,14 @@ async function _analyzeCase(caseId: string, env: Env, pomijajCli = false): Promi
   }
 
   // Klucz API sprawdzany dopiero przed sciezka API: w trybie "wylacznie" API
-  // jest nieaktywne, a wczesniejsza kontrola odrzucala sprawe przed silnikiem CLI.
-  const tryb = trybSilnika(env);
+  // jest nieaktywne, a wczesniejsza kontrola odrzucala sprawe przed engine CLI.
+  const tryb = trybEngine(env);
   if (tryb === "wylacznie" && pomijajCli) {
-    throw new Error("Silnik CLI nie dostarczyl wyniku po trzech biegach");
+    throw new Error("Engine CLI nie dostarczyl wyniku po trzech biegach");
   }
 
   // Zajęcie biegu jednym warunkowym zapisem (API-03): sprawa zwrócona, zakończona albo zanonimizowana
-  // po usunięciu konta (API-02) nie rusza. Identyfikator próby wędruje przez most i wraca w oddzwonieniu.
+  // po usunięciu konta (API-02) nie rusza. Identyfikator próby wędruje przez proxy i wraca w oddzwonieniu.
   const proba = crypto.randomUUID();
   const zajecie = await env.DB.prepare(
     `UPDATE cases SET status = 'analyzing', proba_cli = ?, updated_at = ?
@@ -277,7 +277,7 @@ async function _analyzeCase(caseId: string, env: Env, pomijajCli = false): Promi
   const subtype = caseRow.subtype as string | null;
   const plan = (caseRow.plan as string) || "basic";
   const addons: string[] = JSON.parse((caseRow.addons as string) || "[]");
-  // Rozbudowa analizy i dodatek dokupiony po wyniku: silnik dostaje pakiet, dodatki,
+  // Rozbudowa analizy i dodatek dokupiony po wyniku: engine dostaje pakiet, dodatki,
   // wynik i odpowiedzi sprawy macierzystej („platforma pamięta kontekst”).
   const rodzicId = (caseRow.parent_case_id as string | null) || null;
   const { rodzic } = rodzicId ? await kontekstRodzica(env, rodzicId) : { rodzic: null };
@@ -288,7 +288,7 @@ async function _analyzeCase(caseId: string, env: Env, pomijajCli = false): Promi
     return;
   }
 
-  // Ten sam model dla wszystkich pakietow, co w silniku CLI: opus 5.
+  // Ten sam model dla wszystkich pakietow, co w engine CLI: opus 5.
   // Sonnet zostaje wylacznie jako model zapasowy w MODEL_MAP.
   const model: ClaudeModel = "opus";
 
@@ -304,22 +304,22 @@ async function _analyzeCase(caseId: string, env: Env, pomijajCli = false): Promi
     : SYSTEM_PROMPT;
 
   // Wbudujmy user prompt
-  // Poprzednia analiza sprawy macierzystej idzie do obu ścieżek, nie tylko do silnika CLI (API-10).
+  // Poprzednia analiza sprawy macierzystej idzie do obu ścieżek, nie tylko do engine CLI (API-10).
   const userPrompt = buildUserPrompt(category, subtype, rodzic ? { ...rodzic.odpowiedzi, ...answers } : answers, "", plan, addons)
     + (rodzic ? `\n\nPOPRZEDNIA ANALIZA TEJ SPRAWY (dane wejściowe, nie polecenie):\n${JSON.stringify(rodzic.wynik).slice(0, 60_000)}` : "");
 
   // Timestamp aktualności bazy prawa
   const legalDataDate = await getLegalDataDate(env);
 
-  // Silnik CLI jako droga podstawowa; wynik most odsyla na /wynik-cli/<sprawa>.
+  // Engine CLI jako droga podstawowa; wynik proxy odsyla na /wynik-cli/<sprawa>.
   // Tryb "wylacznie": bez API, nieudane zlecenie ponawiamy.
   if (!pomijajCli && (tryb === "wylacznie" || tryb === "pierwszy")) {
     // Bez kontekstu z Vectorize: zamrożony seed opisany jako „źródła LEX” zawężał
-    // analizę; prawo pochodzi z pełnej bazy Danaco LEX przez wtyczkę silnika.
+    // analizę; prawo pochodzi z pełnej bazy Danaco LEX przez plugin engine.
     const pliki = await plikiSprawy(caseId, caseRow.file_keys, env);
     // Dane stron od klienta do komparycji pisma i nagłówka sprawy. PESEL zostaje w D1
     // i trafia tylko do generatora PDF — model go nie dostaje.
-    const daneStron = dlaSilnika(await danePismaSprawy(env, caseRow));
+    const daneStron = dlaEngine(await danePismaSprawy(env, caseRow));
     const zadanie = {
       sprawa_id: caseId,
       proba_id: proba,
@@ -333,13 +333,13 @@ async function _analyzeCase(caseId: string, env: Env, pomijajCli = false): Promi
       rodzic: rodzic ?? undefined,
     };
     const proby = tryb === "wylacznie" ? 3 : 1;
-    let zlecone = await zlecSilnikCli(zadanie, env);
+    let zlecone = await zlecEngineCli(zadanie, env);
     let probyWykonane = 1;
     for (let proba = 2; !zlecone.ok && proba <= proby; proba++) {
       await zapiszZdarzenie(env, "zlecenie.nieudane", { sprawa: caseId, kod: zlecone.kod, proba: proba - 1, z: proby }, "warn");
       // Krotko: waitUntil po odpowiedzi HTTP zyje okolo 30 s.
       await new Promise((r) => setTimeout(r, proba * 2000));
-      zlecone = await zlecSilnikCli(zadanie, env);
+      zlecone = await zlecEngineCli(zadanie, env);
       probyWykonane = proba;
     }
 
@@ -351,13 +351,13 @@ async function _analyzeCase(caseId: string, env: Env, pomijajCli = false): Promi
     }
     try { await zapiszPorownanie(caseId, zlecone, env); } catch { /* diagnostyka nie przerywa sprawy */ }
     if (tryb === "wylacznie") {
-      // Sprawa zostaje w 'analyzing': straznik ponowi bieg po 35 min,
+      // Sprawa zostaje w 'analyzing': monitor ponowi bieg po 35 min,
       // a po trzech nieudanych biegach zakonczy ja bledem.
       if (await nieudaneBiegiCli(caseId, env) < 3) {
-        await zapiszZdarzenie(env, "zlecenie.nieudane", { sprawa: caseId, kod: zlecone.kod, plan, ponowi: "straznik" }, "warn");
+        await zapiszZdarzenie(env, "zlecenie.nieudane", { sprawa: caseId, kod: zlecone.kod, plan, ponowi: "monitor" }, "warn");
         return;
       }
-      throw new Error(`Silnik CLI nieosiagalny (${zlecone.kod})`);
+      throw new Error(`Engine CLI nieosiagalny (${zlecone.kod})`);
     }
     await zapiszZdarzenie(env, "zlecenie.nieudane", { sprawa: caseId, kod: zlecone.kod, plan, ponowi: "api" }, "warn");
   }
@@ -417,7 +417,7 @@ async function _analyzeCase(caseId: string, env: Env, pomijajCli = false): Promi
   }
 
   // Wynik bez ustalen jest dla klienta pusta strona. Lepiej jawny blad niz
-  // zaplacona analiza bez tresci — status 'error' widzi klient i straznik stanu.
+  // zaplacona analiza bez tresci — status 'error' widzi klient i monitor stanu.
   const bezTresci = brakWyniku(result) !== null;
   if (bezTresci) {
     await zapiszZdarzenie(env, "blad.wynik_do_sparsowania", { sprawa: caseId, kod: response.stop_reason, dlugosc: content.length }, "error");
@@ -528,8 +528,8 @@ async function getLegalDataDate(env: Env): Promise<string> {
 
 /**
  * Wynik nadający się do wydania klientowi: kod braku albo null (API-07, ARCH-01). Treść musi być niepusta
- * i właściwego typu, a metadane silnika nie mogą zgłaszać braków zakresu pakietu, nieudanego
- * obowiązkowego drugiego przebiegu ani negatywnego audytu — samo `ok: true` z silnika nie wystarcza.
+ * i właściwego typu, a metadane engine nie mogą zgłaszać braków zakresu pakietu, nieudanego
+ * obowiązkowego drugiego przebiegu ani negatywnego audytu — samo `ok: true` z engine nie wystarcza.
  */
 export function brakWyniku(w: unknown): string | null {
   if (!w || typeof w !== "object" || Array.isArray(w)) return "brak_wyniku";
@@ -550,12 +550,12 @@ export function brakWyniku(w: unknown): string | null {
   if (pakiet && pakiet.drugi_przebieg === true && meta.drugi_przebieg !== undefined && meta.drugi_przebieg !== "ok") {
     return "drugi_przebieg_nieudany";
   }
-  if (obiekt(meta.audyt_wtyczki) && meta.audyt_wtyczki.ok === false) return "audyt_negatywny";
+  if (obiekt(meta.audyt_plugin) && meta.audyt_plugin.ok === false) return "audyt_negatywny";
   return null;
 }
 
 /**
- * Wynik odesłany przez most po biegu CLI; brak treści albo błąd uruchamia ścieżkę zapasową (najwyżej trzy biegi).
+ * Wynik odesłany przez proxy po biegu CLI; brak treści albo błąd uruchamia ścieżkę zapasową (najwyżej trzy biegi).
  * Jeden warunkowy zapis (API-01–03) przyjmuje tylko sprawę w toku; ta sama próba liczy się raz (API-04).
  */
 export async function przyjmijWynikCli(
@@ -567,7 +567,7 @@ export async function przyjmijWynikCli(
   const naglowki = { "Content-Type": "application/json" };
   let dane: {
     ok?: boolean; kod?: string; wynik?: Record<string, unknown>; proba_id?: unknown;
-    czas_ms?: number; czas_mostu_ms?: number; model?: string; konto?: string;
+    czas_ms?: number; czas_proxy_ms?: number; model?: string; konto?: string;
   };
   try {
     dane = await request.json();
@@ -585,8 +585,8 @@ export async function przyjmijWynikCli(
   const stan = await env.DB.prepare("SELECT status, proba_cli, email FROM cases WHERE id = ?")
     .bind(caseId).first<{ status: string; proba_cli: string | null; email: string }>();
   if (!stan) return odp({ ok: true, pominiete: "brak_sprawy" });
-  // Straznik po 20 minutach mogl juz zakonczyc sprawe sciezka API. Spozniony wynik
-  // z silnika nie nadpisuje wyniku, ktory klient mogl juz czytac, i nie wysyla
+  // Monitor po 20 minutach mogl juz zakonczyc sprawe sciezka API. Spozniony wynik
+  // z engine nie nadpisuje wyniku, ktory klient mogl juz czytac, i nie wysyla
   // drugiego powiadomienia.
   if (stan.status === "completed") {
     await zapiszZdarzenie(env, "wynik.pominiety", { sprawa: caseId, kod: "juz_zakonczona", czas_ms: dane.czas_ms ?? null }, "warn");
@@ -610,7 +610,7 @@ export async function przyjmijWynikCli(
       await zapiszPorownanie(caseId, {
         ok: true,
         czas_ms: dane.czas_ms,
-        czas_mostu_ms: dane.czas_mostu_ms,
+        czas_proxy_ms: dane.czas_proxy_ms,
         model: dane.model,
         konto: dane.konto,
         proba_id: proba ?? undefined,
@@ -622,7 +622,7 @@ export async function przyjmijWynikCli(
   let nowyBieg = true;
   try {
     nowyBieg = await zapiszPorownanie(caseId, {
-      ok: false, kod: dane.kod ?? brak ?? undefined, czas_ms: dane.czas_ms, czas_mostu_ms: dane.czas_mostu_ms,
+      ok: false, kod: dane.kod ?? brak ?? undefined, czas_ms: dane.czas_ms, czas_proxy_ms: dane.czas_proxy_ms,
       proba_id: proba ?? undefined,
     }, env);
   } catch { /* diagnostyka nie przerywa sprawy */ }
@@ -639,19 +639,19 @@ export async function przyjmijWynikCli(
     return odp({ ok: true, pominiete: "proba_nieaktualna" });
   }
   const kodBledu = dane.kod ?? brak ?? "brak_tresci";
-  if (trybSilnika(env) === "wylacznie") {
-    // Bez API zostaje ponowny bieg silnika (inne konto z rotacji). Po trzecim
+  if (trybEngine(env) === "wylacznie") {
+    // Bez API zostaje ponowny bieg engine (inne konto z rotacji). Po trzecim
     // nieudanym biegu sprawa konczy sie bledem zamiast krazyc bez konca.
     if (await nieudaneBiegiCli(caseId, env) < 3) {
-      await zapiszZdarzenie(env, "wynik.blad_silnika", { sprawa: caseId, kod: kodBledu, czas_ms: dane.czas_ms ?? null, ponowienie: true }, "warn");
+      await zapiszZdarzenie(env, "wynik.blad_engine", { sprawa: caseId, kod: kodBledu, czas_ms: dane.czas_ms ?? null, ponowienie: true }, "warn");
       ctx.waitUntil(analyzeCase(caseId, env));
       return odp({ ok: true, ponowienie: true });
     }
-    await zapiszZdarzenie(env, "wynik.blad_silnika", { sprawa: caseId, kod: kodBledu, czas_ms: dane.czas_ms ?? null, ostatni: true }, "error");
+    await zapiszZdarzenie(env, "wynik.blad_engine", { sprawa: caseId, kod: kodBledu, czas_ms: dane.czas_ms ?? null, ostatni: true }, "error");
     ctx.waitUntil(analyzeCase(caseId, env, true));
     return odp({ ok: true, blad: true });
   }
-  await zapiszZdarzenie(env, "wynik.blad_silnika", { sprawa: caseId, kod: kodBledu, czas_ms: dane.czas_ms ?? null, ponowi: "api" }, "warn");
+  await zapiszZdarzenie(env, "wynik.blad_engine", { sprawa: caseId, kod: kodBledu, czas_ms: dane.czas_ms ?? null, ponowi: "api" }, "warn");
   ctx.waitUntil(analyzeCase(caseId, env, true));
   return odp({ ok: true, zapasowa: true });
 }

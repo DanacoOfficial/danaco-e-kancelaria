@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { sprawdzAnalize, sprawdzZdanie, zlozAnalize, ZDANIE_BRAK_ORZECZEN } from "./rozmowa-walidator";
-import { dopiszTrafieniaSilnika, normalizujNumer, normalizujSygnature, type PozycjaRejestru } from "./rozmowa-rejestr";
+import { dopiszTrafieniaEngine, normalizujNumer, normalizujSygnature, type PozycjaRejestru } from "./rozmowa-rejestr";
 import type { Analiza } from "./rozmowa-kontrakt";
 
 // Rejestr zbudowany tak, jak buduje go serwer: z odpowiedzi bazy.
@@ -140,10 +140,10 @@ describe("U2 — zdanie wobec rejestru", () => {
   });
 });
 
-describe("rejestr rosnie o trafienia wlasne silnika", () => {
-  it("przyjmuje przepis i orzeczenie zwrocone przez narzedzie silnika", () => {
+describe("rejestr rosnie o trafienia wlasne engine", () => {
+  it("przyjmuje przepis i orzeczenie zwrocone przez narzedzie engine", () => {
     const r = rejestrProbny();
-    const { dodane } = dopiszTrafieniaSilnika(r, {
+    const { dodane } = dopiszTrafieniaEngine(r, {
       przepisy: [{ akt: "Kodeks cywilny", jednostka: "art. 627", cytat: "art. 627 Kodeksu cywilnego", fragment: "x".repeat(120) }],
       orzeczenia: [{ sygnatura: "I ACa 1426/12", teza: "y".repeat(200) }],
     });
@@ -160,9 +160,9 @@ describe("rejestr rosnie o trafienia wlasne silnika", () => {
     expect(m).toEqual([]);
   });
 
-  it("NIE przyjmuje sygnatury, ktorej nie oddala ani baza, ani narzedzie silnika", () => {
+  it("NIE przyjmuje sygnatury, ktorej nie oddala ani baza, ani narzedzie engine", () => {
     const r = rejestrProbny();
-    dopiszTrafieniaSilnika(r, { przepisy: [], orzeczenia: [{ sygnatura: "I ACa 1426/12" }] });
+    dopiszTrafieniaEngine(r, { przepisy: [], orzeczenia: [{ sygnatura: "I ACa 1426/12" }] });
     const n = sprawdzZdanie(
       "Sąd Najwyższy w wyroku V CSK 111/20 przyjął odmiennie, wskazując termin 3 lat.",
       [], r, false,
@@ -172,7 +172,7 @@ describe("rejestr rosnie o trafienia wlasne silnika", () => {
 
   it("nie duplikuje pozycji juz obecnej w rejestrze", () => {
     const r = rejestrProbny();
-    const { dodane } = dopiszTrafieniaSilnika(r, {
+    const { dodane } = dopiszTrafieniaEngine(r, {
       przepisy: [], orzeczenia: [{ sygnatura: "iii csk 357/06 " }],
     });
     expect(dodane).toBe(0);

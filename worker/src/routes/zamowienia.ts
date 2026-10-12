@@ -99,7 +99,7 @@ export async function pakietBazowy(env: Env, sprawa: Sprawa): Promise<{ plan: st
   return { plan: "basic", dodatki: [...dodatki] };
 }
 
-/** Kontekst sprawy macierzystej dla silnika: pakiet, dodatki, poprzedni wynik i odpowiedzi. */
+/** Kontekst sprawy macierzystej dla engine: pakiet, dodatki, poprzedni wynik i odpowiedzi. */
 export async function kontekstRodzica(env: Env, parentId: string): Promise<{
   rodzic: { plan: string; dodatki: string[]; wynik: unknown; odpowiedzi: Record<string, string> } | null;
 }> {

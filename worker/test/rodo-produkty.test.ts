@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { atrapaFetch, bazaD1, type BazaTestowa } from "./atrapy";
+import { mockFetch, bazaD1, type BazaTestowa } from "./mocks";
 import { brutto, ciasteczko, post, sesja, ustawCene, webhook, wiersz, wiersze, wywolaj, zamow } from "./sprzedaz";
 
 afterEach(() => vi.unstubAllGlobals());
@@ -7,7 +7,7 @@ afterEach(() => vi.unstubAllGlobals());
 async function konto() {
   const db = bazaD1();
   ustawCene(db, "pakiet-rodzinny", 4_900, "eur");
-  atrapaFetch();
+  mockFetch();
   const ab = await zamow(db, "pakiet-rodzinny", "kancelaria@example.com", { firma: "Kancelaria Test", nip: "1234563218" });
   await webhook(sesja(ab.tresc.zamowienieId as string, "pakiet-rodzinny"), db);
   const lex = await zamow(db, "lexarena-solo", "kancelaria@example.com");
@@ -37,7 +37,7 @@ describe("RODO: eksport i usunięcie danych produktów", () => {
   it("aktywny abonament nie blokuje usunięcia konta: subskrypcja jest anulowana w Stripe, a abonament zamknięty (rejestr § 13.2 pkt 1)", async () => {
     const { db, cookie } = await konto();
     db.surowa.prepare("UPDATE abonamenty SET stripe_subscription_id = 'sub_test123456'").run();
-    const wywolania = atrapaFetch();
+    const wywolania = mockFetch();
     const odp = await zadaj(db, cookie, "/users/me/usun", "POST");
     expect(odp.status).toBe(200);
     const anulowanie = wywolania.find((w) => w.adres.endsWith("/api/stripe/anuluj-subskrypcje"));
@@ -88,7 +88,7 @@ describe("RODO: eksport i usunięcie danych produktów", () => {
 
   it("adres znika z listy oczekujących LexArena", async () => {
     const db = bazaD1();
-    atrapaFetch();
+    mockFetch();
     const lex = await zamow(db, "lexarena-solo", "ola@example.com");
     await webhook(sesja(lex.tresc.zamowienieId as string, "lexarena-solo", { subscription: null, amount_total: brutto(79_900), currency: "pln" }), db);
     db.surowa.prepare("INSERT OR IGNORE INTO lexarena_lista (email, created_at) VALUES ('ola@example.com', ?)").run(Date.now());

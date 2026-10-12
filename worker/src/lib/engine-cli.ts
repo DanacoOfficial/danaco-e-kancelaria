@@ -1,17 +1,17 @@
 /**
- * Polaczenie Workera z silnikiem Claude Code CLI (konto support@danaco-core.pl).
- * Wywolanie idzie przez most na witrynie; podpis HMAC jak w /webhook.
+ * Polaczenie Workera z engine Claude Code CLI (konto support@danaco-core.pl).
+ * Wywolanie idzie przez proxy na witrynie; podpis HMAC jak w /webhook.
  */
 
 import type { Env } from "../index";
 import type { PlikSprawy } from "./pliki";
-import type { DaneDlaSilnika } from "./dane-pisma";
+import type { DaneDlaEngine } from "./dane-pisma";
 
-export type TrybSilnika = "wylaczony" | "cien" | "pierwszy" | "wylacznie";
+export type TrybEngine = "wylaczony" | "cien" | "pierwszy" | "wylacznie";
 
 export interface ZadanieCli {
   sprawa_id: string;
-  /** Identyfikator próby biegu (cases.proba_cli); most odsyła go w oddzwonieniu. */
+  /** Identyfikator próby biegu (cases.proba_cli); proxy odsyła go w oddzwonieniu. */
   proba_id?: string;
   kategoria: string;
   podtyp?: string | null;
@@ -19,10 +19,10 @@ export interface ZadanieCli {
   plan?: string;
   dodatki?: string[];
   rodzic?: { plan: string; dodatki: string[]; wynik: unknown; odpowiedzi: Record<string, string> };
-  /** Dokumenty klienta (metadane); treść most pobiera z /internal/plik/<klucz>. */
+  /** Dokumenty klienta (metadane); treść proxy pobiera z /internal/plik/<klucz>. */
   pliki?: PlikSprawy[];
   /** Dane stron podane przez klienta (bez PESEL) — do nagłówka sprawy i komparycji pisma. */
-  dane_stron?: DaneDlaSilnika;
+  dane_stron?: DaneDlaEngine;
 }
 
 export interface OdpowiedzCli {
@@ -31,17 +31,17 @@ export interface OdpowiedzCli {
   wynik?: Record<string, unknown>;
   czas_ms?: number;
   model?: string;
-  /** Profil konta abonamentowego, na ktorym liczyl silnik. Sluzy rozlozeniu
+  /** Profil konta abonamentowego, na ktorym liczyl engine. Sluzy rozlozeniu
       zuzycia na cztery konta w rotacji — bez tego nie wiadomo, ktore sie konczy. */
   konto?: string;
-  /** Czas po stronie mostu: oczekiwanie w kolejce silnika razem z biegiem (czas_ms to sam bieg). */
-  czas_mostu_ms?: number;
-  /** Próba biegu z oddzwonienia mostu: druga dostawa tej samej próby nie tworzy drugiego wpisu. */
+  /** Czas po stronie proxy: oczekiwanie w kolejce engine razem z biegiem (czas_ms to sam bieg). */
+  czas_proxy_ms?: number;
+  /** Próba biegu z oddzwonienia proxy: druga dostawa tej samej próby nie tworzy drugiego wpisu. */
   proba_id?: string;
 }
 
-export function trybSilnika(env: Env): TrybSilnika {
-  const tryb = (env.SILNIK_TRYB || "wylaczony").trim();
+export function trybEngine(env: Env): TrybEngine {
+  const tryb = (env.ENGINE_TRYB || "wylaczony").trim();
   return tryb === "cien" || tryb === "pierwszy" || tryb === "wylacznie" ? tryb : "wylaczony";
 }
 
@@ -57,9 +57,9 @@ async function podpisz(sekret: string, znacznik: string, cialo: string): Promise
   return Array.from(new Uint8Array(mac)).map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-export async function wywolajSilnikCli(zadanie: ZadanieCli, env: Env): Promise<OdpowiedzCli> {
-  const adres = env.SILNIK_URL;
-  const sekret = env.SILNIK_SEKRET;
+export async function wywolajEngineCli(zadanie: ZadanieCli, env: Env): Promise<OdpowiedzCli> {
+  const adres = env.ENGINE_URL;
+  const sekret = env.ENGINE_SECRET;
   if (!adres || !sekret) return { ok: false, kod: "brak_konfiguracji" };
 
   const cialo = JSON.stringify(zadanie);
@@ -69,7 +69,7 @@ export async function wywolajSilnikCli(zadanie: ZadanieCli, env: Env): Promise<O
   const przerwanie = new AbortController();
   const zegar = setTimeout(() => przerwanie.abort(), 900_000);
   try {
-    const odp = await fetch(`${adres}/silnik/analiza`, {
+    const odp = await fetch(`${adres}/engine/analiza`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -84,12 +84,12 @@ export async function wywolajSilnikCli(zadanie: ZadanieCli, env: Env): Promise<O
     return dane;
   } catch (blad) {
     clearTimeout(zegar);
-    return { ok: false, kod: "most_nieosiagalny", wynik: { blad: String(blad).slice(0, 200) } };
+    return { ok: false, kod: "proxy_nieosiagalny", wynik: { blad: String(blad).slice(0, 200) } };
   }
 }
 
 /**
- * Zapis biegu silnika do `analizy_cli`. Nie dotyka tabeli `cases`.
+ * Zapis biegu engine do `analizy_cli`. Nie dotyka tabeli `cases`.
  *
  * Do 03.09.2026 wywolywana byla wylacznie przy niepowodzeniu, wiec udane analizy
  * nie zostawialy zadnego sladu poza metadanymi sprawy. Nie dalo sie odpowiedziec,
@@ -116,7 +116,7 @@ export async function zapiszPorownanie(
     const wynik = await env.DB.prepare(
       `INSERT OR IGNORE INTO analizy_cli (case_id, ok, kod, wynik, czas_ms, model, konto, created_at, czas_calkowity_ms, proba_id)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-    ).bind(...wspolne, odpowiedz.czas_mostu_ms || null, odpowiedz.proba_id || null).run();
+    ).bind(...wspolne, odpowiedz.czas_proxy_ms || null, odpowiedz.proba_id || null).run();
     return (wynik.meta?.changes ?? 0) > 0;
   } catch (blad) {
     // Worker wdrozony przed migracja: bez kolumny zapis nie moze zniknac,
@@ -131,7 +131,7 @@ export async function zapiszPorownanie(
 }
 
 /**
- * Ile razy silnik CLI odpadl na tej sprawie od ostatniego udanego biegu,
+ * Ile razy engine CLI odpadl na tej sprawie od ostatniego udanego biegu,
  * w ostatniej dobie. Starsze awarie nie blokuja ponownej analizy sprawy.
  */
 export async function nieudaneBiegiCli(caseId: string, env: Env): Promise<number> {
@@ -148,13 +148,13 @@ export async function nieudaneBiegiCli(caseId: string, env: Env): Promise<number
 }
 
 /**
- * Zlecenie analizy bez czekania na wynik. Most odpowiada od razu kodem 202
+ * Zlecenie analizy bez czekania na wynik. Proxy odpowiada od razu kodem 202
  * i sam odsyla gotowy wynik na /wynik-cli/<sprawa>. Konieczne, bo Cloudflare
  * zrywa subzadanie Workera po okolo 100 s, a analiza trwa dluzej.
  */
-export async function zlecSilnikCli(zadanie: ZadanieCli, env: Env): Promise<OdpowiedzCli> {
-  const adres = env.SILNIK_URL;
-  const sekret = env.SILNIK_SEKRET;
+export async function zlecEngineCli(zadanie: ZadanieCli, env: Env): Promise<OdpowiedzCli> {
+  const adres = env.ENGINE_URL;
+  const sekret = env.ENGINE_SECRET;
   if (!adres || !sekret) return { ok: false, kod: "brak_konfiguracji" };
 
   const cialo = JSON.stringify(zadanie);
@@ -164,7 +164,7 @@ export async function zlecSilnikCli(zadanie: ZadanieCli, env: Env): Promise<Odpo
   const przerwanie = new AbortController();
   const zegar = setTimeout(() => przerwanie.abort(), 20_000);
   try {
-    const odp = await fetch(`${adres}/silnik/zlec`, {
+    const odp = await fetch(`${adres}/engine/zlec`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -175,30 +175,30 @@ export async function zlecSilnikCli(zadanie: ZadanieCli, env: Env): Promise<Odpo
       signal: przerwanie.signal,
     });
     clearTimeout(zegar);
-    if (odp.status !== 202) return { ok: false, kod: `most_kod_${odp.status}` };
+    if (odp.status !== 202) return { ok: false, kod: `proxy_kod_${odp.status}` };
     return { ok: true, kod: "przyjete" };
   } catch (blad) {
     clearTimeout(zegar);
-    return { ok: false, kod: "most_nieosiagalny", wynik: { blad: String(blad).slice(0, 200) } };
+    return { ok: false, kod: "proxy_nieosiagalny", wynik: { blad: String(blad).slice(0, 200) } };
   }
 }
 
 export interface StanZlecenia {
-  /** Most trzyma zlecenie tej sprawy: czeka w kolejce silnika albo sie liczy. */
+  /** Proxy trzyma zlecenie tej sprawy: czeka w kolejce engine albo sie liczy. */
   w_toku: boolean;
   od_s: number | null;
   zlecen: number;
 }
 
 /**
- * Pytanie strazniczego zegara do mostu: czy zlecenie sprawy jeszcze trwa (kolejka
- * silnika przy dwoch biegach rownoleglych potrafi przekroczyc 35 minut przy zdrowym
- * biegu). Zwraca null przy niejasnej odpowiedzi (stary most, siec): wtedy brak
+ * Pytanie strazniczego zegara do proxy: czy zlecenie sprawy jeszcze trwa (kolejka
+ * engine przy dwoch biegach rownoleglych potrafi przekroczyc 35 minut przy zdrowym
+ * biegu). Zwraca null przy niejasnej odpowiedzi (stary proxy, siec): wtedy brak
  * oddzwonienia liczy sie jak dotad.
  */
-export async function stanZleceniaWMoscie(caseId: string, env: Env): Promise<StanZlecenia | null> {
-  const adres = env.SILNIK_URL;
-  const sekret = env.SILNIK_SEKRET;
+export async function stanZleceniaWProxy(caseId: string, env: Env): Promise<StanZlecenia | null> {
+  const adres = env.ENGINE_URL;
+  const sekret = env.ENGINE_SECRET;
   if (!adres || !sekret) return null;
 
   const cialo = JSON.stringify({ sprawa_id: caseId });
@@ -208,7 +208,7 @@ export async function stanZleceniaWMoscie(caseId: string, env: Env): Promise<Sta
   const przerwanie = new AbortController();
   const zegar = setTimeout(() => przerwanie.abort(), 10_000);
   try {
-    const odp = await fetch(`${adres}/silnik/sprawa`, {
+    const odp = await fetch(`${adres}/engine/sprawa`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -242,12 +242,12 @@ export interface ZadanieAsystenta {
 }
 
 /**
- * Czat i omowienie trafien przez most (/silnik/asystent) zamiast API Anthropic.
- * Bieg asystenta w CLI trwa najwyzej 45 s, most czeka 60 s.
+ * Czat i omowienie trafien przez proxy (/engine/asystent) zamiast API Anthropic.
+ * Bieg asystenta w CLI trwa najwyzej 45 s, proxy czeka 60 s.
  */
 export async function zapytajAsystentaCli(zadanie: ZadanieAsystenta, env: Env): Promise<OdpowiedzCli & { odpowiedz?: string }> {
-  const adres = env.SILNIK_URL;
-  const sekret = env.SILNIK_SEKRET;
+  const adres = env.ENGINE_URL;
+  const sekret = env.ENGINE_SECRET;
   if (!adres || !sekret) return { ok: false, kod: "brak_konfiguracji" };
 
   const cialo = JSON.stringify(zadanie);
@@ -257,7 +257,7 @@ export async function zapytajAsystentaCli(zadanie: ZadanieAsystenta, env: Env): 
   const przerwanie = new AbortController();
   const zegar = setTimeout(() => przerwanie.abort(), 58_000);
   try {
-    const odp = await fetch(`${adres}/silnik/asystent`, {
+    const odp = await fetch(`${adres}/engine/asystent`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -270,11 +270,11 @@ export async function zapytajAsystentaCli(zadanie: ZadanieAsystenta, env: Env): 
     const dane = (await odp.json().catch(() => ({}))) as { ok?: boolean; kod?: string; odpowiedz?: string; czas_ms?: number; model?: string; konto?: string };
     const odpowiedz = String(dane.odpowiedz ?? "").trim();
     if (!odp.ok || !dane.ok || !odpowiedz) {
-      return { ok: false, kod: dane.kod || `most_kod_${odp.status}`, czas_ms: dane.czas_ms };
+      return { ok: false, kod: dane.kod || `proxy_kod_${odp.status}`, czas_ms: dane.czas_ms };
     }
     return { ok: true, odpowiedz, czas_ms: dane.czas_ms, model: dane.model, konto: dane.konto };
   } catch {
-    return { ok: false, kod: "most_nieosiagalny" };
+    return { ok: false, kod: "proxy_nieosiagalny" };
   } finally {
     clearTimeout(zegar);
   }
@@ -286,7 +286,7 @@ export interface OdpowiedzLexArena {
   ok: boolean;
   kod?: string;
   odpowiedz?: string;
-  /** Tylko krok „zrodla”: obiekt źródeł z LEX w kontrakcie silnika LexArena. */
+  /** Tylko krok „zrodla”: obiekt źródeł z LEX w kontrakcie engine LexArena. */
   zrodla?: Record<string, unknown>;
   czas_ms?: number;
   model?: string;
@@ -294,8 +294,8 @@ export interface OdpowiedzLexArena {
 }
 
 /**
- * Wywołanie osobnego silnika LexArena przez most (/silnik/lexarena/<krok>), podpis HMAC jak w zapytajAsystentaCli.
- * Abort Workera: 58 s (limitMs podaje krótszy limit, np. 55 s dla /zrodla); most czeka 60 s (/zrodla 55 s).
+ * Wywołanie osobnego engine LexArena przez proxy (/engine/lexarena/<krok>), podpis HMAC jak w zapytajAsystentaCli.
+ * Abort Workera: 58 s (limitMs podaje krótszy limit, np. 55 s dla /zrodla); proxy czeka 60 s (/zrodla 55 s).
  */
 export async function wywolajLexArene(
   krok: KrokLexArena,
@@ -303,8 +303,8 @@ export async function wywolajLexArene(
   env: Env,
   limitMs = 58_000,
 ): Promise<OdpowiedzLexArena> {
-  const adres = env.SILNIK_URL;
-  const sekret = env.SILNIK_SEKRET;
+  const adres = env.ENGINE_URL;
+  const sekret = env.ENGINE_SECRET;
   if (!adres || !sekret) return { ok: false, kod: "brak_konfiguracji" };
 
   const cialo = JSON.stringify(cialoZadania);
@@ -314,7 +314,7 @@ export async function wywolajLexArene(
   const przerwanie = new AbortController();
   const zegar = setTimeout(() => przerwanie.abort(), limitMs);
   try {
-    const odp = await fetch(`${adres}/silnik/lexarena/${krok}`, {
+    const odp = await fetch(`${adres}/engine/lexarena/${krok}`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -327,7 +327,7 @@ export async function wywolajLexArene(
     const dane = (await odp.json().catch(() => ({}))) as {
       ok?: boolean; kod?: string; odpowiedz?: string; zrodla?: unknown; czas_ms?: number; model?: string; konto?: string;
     };
-    if (!odp.ok || !dane.ok) return { ok: false, kod: dane.kod || `most_kod_${odp.status}`, czas_ms: dane.czas_ms };
+    if (!odp.ok || !dane.ok) return { ok: false, kod: dane.kod || `proxy_kod_${odp.status}`, czas_ms: dane.czas_ms };
     if (krok === "zrodla") {
       const z = dane.zrodla;
       if (!z || typeof z !== "object" || Array.isArray(z)) return { ok: false, kod: "pusta_odpowiedz", czas_ms: dane.czas_ms };
@@ -337,7 +337,7 @@ export async function wywolajLexArene(
     if (!odpowiedz) return { ok: false, kod: "pusta_odpowiedz", czas_ms: dane.czas_ms };
     return { ok: true, odpowiedz, czas_ms: dane.czas_ms, model: dane.model, konto: dane.konto };
   } catch {
-    return { ok: false, kod: "most_nieosiagalny" };
+    return { ok: false, kod: "proxy_nieosiagalny" };
   } finally {
     clearTimeout(zegar);
   }

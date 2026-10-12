@@ -2,18 +2,18 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import worker from "../src/index";
 import { PROBY_POWIADOMIENIA, zakonczNiepowodzeniem } from "../src/routes/analyze";
 import { templateAnalizaNieudana } from "../src/lib/email-templates";
-import { bazaD1, dodajSprawe, kontekst, SEKRET_WORKERA, srodowisko, type BazaTestowa } from "./atrapy";
+import { bazaD1, dodajSprawe, kontekst, SEKRET_WORKERA, srodowisko, type BazaTestowa } from "./mocks";
 
 afterEach(() => vi.unstubAllGlobals());
 
 interface Mail { to: string; subject: string; html: string }
 
-/** Fetch bez sieci: most odpowiada 202, Resend 200 albo 500 według `resendDziala`. */
-function atrapaPoczty(resendDziala: () => boolean = () => true) {
+/** Fetch bez sieci: proxy odpowiada 202, Resend 200 albo 500 według `resendDziala`. */
+function mockPoczty(resendDziala: () => boolean = () => true) {
   const maile: Mail[] = [];
   vi.stubGlobal("fetch", vi.fn(async (wejscie: RequestInfo | URL, opcje?: RequestInit) => {
     const zadanie = new Request(wejscie, opcje);
-    if (zadanie.url.startsWith("https://most.test/")) return new Response("{}", { status: 202 });
+    if (zadanie.url.startsWith("https://proxy.test/")) return new Response("{}", { status: 202 });
     if (zadanie.url.startsWith("https://api.resend.com/")) {
       if (!resendDziala()) return new Response("awaria", { status: 500 });
       const cialo = JSON.parse(await zadanie.text()) as { to: string[]; subject: string; html: string };
@@ -50,11 +50,11 @@ function dwaNieudaneBiegi(db: BazaTestowa, id: string) {
 }
 
 describe("Wiadomość do klienta o nieudanej analizie", () => {
-  it("strażnik po trzecim nieudanym biegu: jedna wiadomość do klienta, wpis w dzienniku poczty, alert operatora", async () => {
+  it("monitor po trzecim nieudanym biegu: jedna wiadomość do klienta, wpis w dzienniku poczty, alert operatora", async () => {
     const db = bazaD1();
     const id = dodajSprawe(db, { status: "analyzing", plan: "pro", updated_at: Date.now() - 40 * 60_000 });
     dwaNieudaneBiegi(db, id);
-    const maile = atrapaPoczty();
+    const maile = mockPoczty();
     await zegar(db);
 
     expect(wynik(db, id)).toMatchObject({ status: "error", powiadomienie: "wyslane", powiadomienie_proby: 1 });
@@ -77,7 +77,7 @@ describe("Wiadomość do klienta o nieudanej analizie", () => {
     const db = bazaD1();
     const id = dodajSprawe(db, { status: "analyzing" });
     dwaNieudaneBiegi(db, id);
-    const maile = atrapaPoczty();
+    const maile = mockPoczty();
     const oddzwon = async () => {
       const ctx = kontekst();
       await worker.fetch(new Request(`https://api.e-kancelaria.app/wynik-cli/${id}`, {
@@ -96,7 +96,7 @@ describe("Wiadomość do klienta o nieudanej analizie", () => {
   it("równoległe zakończenia tej samej sprawy dają jedną wiadomość", async () => {
     const db = bazaD1();
     const id = dodajSprawe(db, { status: "analyzing" });
-    const maile = atrapaPoczty();
+    const maile = mockPoczty();
     const env = srodowisko(db);
     await Promise.all([zakonczNiepowodzeniem(id, env, "a"), zakonczNiepowodzeniem(id, env, "b")]);
     expect(doKlienta(maile)).toHaveLength(1);
@@ -106,9 +106,9 @@ describe("Wiadomość do klienta o nieudanej analizie", () => {
     const db = bazaD1();
     const id = dodajSprawe(db, { status: "analyzing" });
     let resend = false;
-    const maile = atrapaPoczty(() => resend);
+    const maile = mockPoczty(() => resend);
     // Pierwsza próba: Resend nie działa — ani klient, ani operator nic nie dostają.
-    await zakonczNiepowodzeniem(id, srodowisko(db), "Silnik CLI nie dostarczyl wyniku po trzech biegach");
+    await zakonczNiepowodzeniem(id, srodowisko(db), "Engine CLI nie dostarczyl wyniku po trzech biegach");
     expect(wynik(db, id)).toMatchObject({ status: "error", powiadomienie: "oczekuje", powiadomienie_proby: 1 });
     expect(pocztaKlienta(db)).toEqual([{ ok: 0 }]);
 
@@ -142,7 +142,7 @@ describe("Wiadomość do klienta o nieudanej analizie", () => {
     const db = bazaD1();
     const id = dodajSprawe(db, { status: "analyzing" });
     let resend = false;
-    const maile = atrapaPoczty(() => resend);
+    const maile = mockPoczty(() => resend);
     await zakonczNiepowodzeniem(id, srodowisko(db), "powod");
     for (let i = 1; i < PROBY_POWIADOMIENIA; i++) await zegar(db);
     expect(wynik(db, id)).toMatchObject({ powiadomienie: "nieudane", powiadomienie_proby: PROBY_POWIADOMIENIA });
@@ -184,7 +184,7 @@ describe("Wiadomość do klienta o nieudanej analizie", () => {
     }) });
     const swieza = sprawa(Date.now() - 5 * 60_000);
     const porzucona = sprawa(Date.now() - 31 * 60_000);
-    const maile = atrapaPoczty();
+    const maile = mockPoczty();
     await zegar(db);
     expect(wynik(db, swieza).powiadomienie).toBe("w_toku");
     expect(wynik(db, porzucona)).toMatchObject({ powiadomienie: "wyslane", powiadomienie_proby: 2 });
@@ -194,7 +194,7 @@ describe("Wiadomość do klienta o nieudanej analizie", () => {
   it("sprawa bez adresu e-mail: bez wysyłki do klienta, operator dostaje alert z informacją", async () => {
     const db = bazaD1();
     const id = dodajSprawe(db, { status: "analyzing", email: "" });
-    const maile = atrapaPoczty();
+    const maile = mockPoczty();
     await zakonczNiepowodzeniem(id, srodowisko(db), "powod");
     expect(wynik(db, id).powiadomienie).toBe("brak_adresu");
     expect(maile).toHaveLength(1);
@@ -207,7 +207,7 @@ describe("Wiadomość do klienta o nieudanej analizie", () => {
     const db = bazaD1();
     dodajSprawe(db, { status: "error", result: JSON.stringify({ error: "stary", komunikat: "y" }) });
     dodajSprawe(db, { status: "error", result: "nie-json" });
-    const maile = atrapaPoczty();
+    const maile = mockPoczty();
     await zegar(db);
     expect(maile).toHaveLength(0);
   });
@@ -215,7 +215,7 @@ describe("Wiadomość do klienta o nieudanej analizie", () => {
   it("ponowiona analiza, która znów się nie udała, daje nową wiadomość", async () => {
     const db = bazaD1();
     const id = dodajSprawe(db, { status: "analyzing" });
-    const maile = atrapaPoczty();
+    const maile = mockPoczty();
     await zakonczNiepowodzeniem(id, srodowisko(db), "pierwsza");
     db.surowa.prepare("UPDATE cases SET status = 'analyzing' WHERE id = ?").run(id);
     await zakonczNiepowodzeniem(id, srodowisko(db), "druga");

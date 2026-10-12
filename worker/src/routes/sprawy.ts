@@ -64,7 +64,7 @@ export async function handleSprawy(request: Request, env: Env): Promise<Response
  * zlecenie na tych samych danych.
  *
  * Sprawa bez zapisanej platnosci (nieoplacona, oczekujaca, zwrocona) wymaga jawnego
- * {"wymus": true}: sekret mostu pozwalal policzyc cudza, nieoplacona sprawe tak samo
+ * {"wymus": true}: sekret proxy pozwalal policzyc cudza, nieoplacona sprawe tak samo
  * jak opłacona, bez sladu swiadomej decyzji.
  */
 export async function handlePonow(request: Request, env: Env): Promise<Response> {
@@ -108,7 +108,7 @@ export async function handlePonow(request: Request, env: Env): Promise<Response>
   }
 
   // Analiza rusza od razu, w tle. Ustawienie samego statusu nic by nie dalo:
-  // straznik z zegara podejmuje wylacznie sprawy wiszace w 'analyzing', wiec
+  // monitor z zegara podejmuje wylacznie sprawy wiszace w 'analyzing', wiec
   // sprawa oznaczona jako oplacona czekalaby w nieskonczonosc.
   env.ctx.waitUntil(analyzeCase(sprawa, env));
 

@@ -7,8 +7,8 @@
 //   node scripts/odswiez-przepisy-lex.mjs --kandydaci --akt kodeks-pracy   wypisuje kandydatów po filtrach (do ręcznego wyboru
 //                                           w scripts/przepisy-lex-wyjatki.json: „wybierz” kończy wybór na wskazanych sygnaturach)
 //
-// Źródło: most przepisów aplikacji (PRZEPISY_MOST_URL, domyślnie http://127.0.0.1:3200; czynności pakiet,
-// orzeczenie_pelne, cytowane_przez) oraz most MCP lex-baza-prawa (LEX_MCP_URL, domyślnie http://127.0.0.1:8013/mcp;
+// Źródło: lex-proxy aplikacji (PRZEPISY_PROXY_URL, domyślnie http://127.0.0.1:3200; czynności pakiet,
+// orzeczenie_pelne, cytowane_przez) oraz proxy MCP lex-baza-prawa (LEX_MCP_URL, domyślnie http://127.0.0.1:8013/mcp;
 // narzędzie lex_wiernosc_cytatu). Wynik: src/data/przepisy-zrodla/<akt>.ts — dane, z których ISR renderuje strony
 // bez zapytań do bazy o orzecznictwo. Wybór orzeczeń: src/lib/przepisy-lex-wybor.ts (testowany).
 // Ręczne wyłączenia sygnatur: scripts/przepisy-lex-wyjatki.json. Pomijanie nie zmienia dat zapisanych w plikach,
@@ -20,7 +20,7 @@ import { AKTY_PRZEPISOW, wpisPoSlugu } from "../src/data/przepisy.ts";
 import { czyscTeze, ocenKandydatow, policzWyrazy, wybierzOrzeczenia } from "../src/lib/przepisy-lex-wybor.ts";
 
 const APP = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
-const MOST = (process.env.PRZEPISY_MOST_URL || "http://127.0.0.1:3200").replace(/\/$/, "");
+const PROXY = (process.env.PRZEPISY_PROXY_URL || "http://127.0.0.1:3200").replace(/\/$/, "");
 const MCP = process.env.LEX_MCP_URL || "http://127.0.0.1:8013/mcp";
 const DZIS = new Date().toISOString().slice(0, 10);
 const MIESIACE = ["stycznia", "lutego", "marca", "kwietnia", "maja", "czerwca", "lipca", "sierpnia", "września", "października", "listopada", "grudnia"];
@@ -38,17 +38,17 @@ const wyjatki = WYJATKI.wylacz ?? {};
 const wskazane = WYJATKI.wybierz ?? {};
 const uwagi = WYJATKI.uwagi ?? {};
 
-async function most(czynnosc, ladunek, proby = 4) {
+async function proxy(czynnosc, ladunek, proby = 4) {
   let blad;
   for (let i = 0; i < proby; i++) {
     try {
-      const res = await fetch(`${MOST}/${czynnosc}`, {
+      const res = await fetch(`${PROXY}/${czynnosc}`, {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify(ladunek), signal: AbortSignal.timeout(40000),
       });
-      if (!res.ok) throw new Error(`most przepisów ${czynnosc}: HTTP ${res.status}`);
+      if (!res.ok) throw new Error(`lex-proxy ${czynnosc}: HTTP ${res.status}`);
       const k = await res.json();
-      if (!k.ok) throw new Error(`most przepisów ${czynnosc}: ${k.kod ?? "brak danych"}`);
+      if (!k.ok) throw new Error(`lex-proxy ${czynnosc}: ${k.kod ?? "brak danych"}`);
       return k.dane;
     } catch (e) { blad = e; }
   }
@@ -99,7 +99,7 @@ const normTekst = (s) => String(s ?? "").normalize("NFKC").toLowerCase().replace
 
 async function potwierdz(w) {
   const k = w.kandydat;
-  const d = await most("orzeczenie_pelne", { id: k.id, od: 0, dlugosc: 6000 });
+  const d = await proxy("orzeczenie_pelne", { id: k.id, od: 0, dlugosc: 6000 });
   if (!d?.znaleziono) return { blad: "brak w bazie" };
   const norm = (s) => String(s ?? "").replace(/\s+/g, " ").trim().toUpperCase();
   if (norm(d.sygnatura) !== norm(k.sygnatura)) return { blad: `sygnatura w bazie ${d.sygnatura}` };
@@ -110,7 +110,7 @@ async function potwierdz(w) {
   const status = await wiernosc(w.fragment, k.sygnatura).catch(() => null);
   const dataTekst = dataZTekstu(String(d.fragment ?? ""));
   const dataPotwierdzona = k.dataPewna || dataTekst === k.data;
-  const powolania = await most("cytowane_przez", { id: k.id, limit: 1 });
+  const powolania = await proxy("cytowane_przez", { id: k.id, limit: 1 });
   return {
     sad: d.sad || k.sad, rodzaj: d.rodzaj || k.rodzaj, dataPotwierdzona,
     sygnaturaWTekscie: norm(d.fragment).includes(norm(k.sygnatura)),
@@ -126,7 +126,7 @@ function wartosciBezDat(obiekt) {
 async function pobierz(akt, numer) {
   const w = wpisPoSlugu(akt.slug);
   const kanon = numer.includes("(") ? numer.replace(/\((\w+)\)/g, "^$1") : numer;
-  const pakiet = await most("pakiet", { zagadnienie: `${w.nazwa} art. ${kanon}` });
+  const pakiet = await proxy("pakiet", { zagadnienie: `${w.nazwa} art. ${kanon}` });
   const p = pakiet?.przepis;
   if (!pakiet?.znaleziono || !p) throw new Error("baza nie zna przepisu");
   const splaszcz = (n) => String(n ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
@@ -142,10 +142,10 @@ async function pobierz(akt, numer) {
     if (!id) continue;
     const juz = pula.get(id);
     if (juz) { juz.liniaOrzeczen = Number(l.orzeczen) || null; juz.liniaUgruntowana = bool(l.ugruntowana); continue; }
-    const o = await most("orzeczenie_pelne", { id, od: 0, dlugosc: 0 });
+    const o = await proxy("orzeczenie_pelne", { id, od: 0, dlugosc: 0 });
     if (o?.znaleziono) pula.set(id, kandydat(o, l));
   }
-  const jednostka = await most("artykul", { akt: w.kluczBazy, jednostka: kanon });
+  const jednostka = await proxy("artykul", { akt: w.kluczBazy, jednostka: kanon });
   return { pakiet, p, kanon, pula, jednostka };
 }
 
@@ -171,7 +171,7 @@ async function artykul(akt, numer, stary, zebrane, czestosc) {
     let zmiana = false;
     wybrane.length = 0;
     for (const o of propozycja) {
-      // Błąd mostu (przekroczony czas, 5xx) przerywa artykuł z zachowaniem starych danych; odrzucenie kandydata
+      // Błąd proxy (przekroczony czas, 5xx) przerywa artykuł z zachowaniem starych danych; odrzucenie kandydata
       // następuje wyłącznie z powodu rozbieżności danych (sygnatura, fragment spoza tezy).
       const potw = await potwierdz(o);
       if (potw.blad) { odrzucone.push(`${o.kandydat.sygnatura}: ${potw.blad}`); wylacz.push(o.kandydat.sygnatura); zmiana = true; continue; }

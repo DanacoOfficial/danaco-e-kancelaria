@@ -2,7 +2,7 @@
 
 import { BASE_PLANS, PREMIUM_PLAN } from "@/data/plans";
 
-// Pakiety z elementem „pismo” w silniku (danaco-core-lexai-pro/silnik/pakiety.py: PRO, PAKIET_SPRAWY).
+// Pakiety z elementem „pismo” w engine (danaco-core-lexai-pro/engine/pakiety.py: PRO, PAKIET_SPRAWY).
 const PAKIETY_Z_PISMEM = new Set(["pro", "pakiet-sprawy", PREMIUM_PLAN.id]);
 
 export const KLUCZ_STANU_FORMULARZA = "lexai_form_state_v1";

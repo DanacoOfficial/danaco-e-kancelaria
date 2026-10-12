@@ -6,7 +6,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { przypomnijObsluge } from "../src/routes/produkty";
 import { GRANICA_SESJI_Z_KWOTA_NETTO_S } from "../src/lib/oferta";
-import { atrapaFetch, bazaD1, dodajSprawe, SEKRET_WORKERA, srodowisko, type BazaTestowa } from "./atrapy";
+import { mockFetch, bazaD1, dodajSprawe, SEKRET_WORKERA, srodowisko, type BazaTestowa } from "./mocks";
 import { rodzajePoczty, sesja, ustawCene, webhook, wiersz, wiersze, wywolaj, zamow, zdarzenie } from "./sprzedaz";
 
 afterEach(() => vi.unstubAllGlobals());
@@ -36,7 +36,7 @@ describe("Kasa kreatora: cena netto z cennika + VAT 23% (decyzja z 10.10.2026)",
   it("brutto 183,27 zł za pakiet 149 zł uruchamia analizę; e-mail podaje netto, VAT i brutto; lejek zapisuje netto", async () => {
     const db = bazaD1();
     const id = dodajSprawe(db, { status: "pending", plan: "basic" });
-    const wywolania = atrapaFetch();
+    const wywolania = mockFetch();
     await webhook(sesjaKreatora(id, 18_327, "cs_brutto"), db);
     expect(wiersz(db, "SELECT platnosc FROM cases WHERE id = ?", id)).toEqual({ platnosc: "oplacona" });
     const mail = potwierdzenie(wywolania)!;
@@ -55,7 +55,7 @@ describe("Kasa kreatora: cena netto z cennika + VAT 23% (decyzja z 10.10.2026)",
     const db = bazaD1();
     const stara = dodajSprawe(db, { status: "pending", plan: "basic" });
     const zla = dodajSprawe(db, { status: "pending", plan: "basic" });
-    const wywolania = atrapaFetch();
+    const wywolania = mockFetch();
     await webhook(sesjaKreatora(stara, 14_900, "cs_netto", GRANICA_SESJI_Z_KWOTA_NETTO_S), db);
     expect(wiersz(db, "SELECT platnosc FROM cases WHERE id = ?", stara)).toEqual({ platnosc: "oplacona" });
     expect(potwierdzenie(wywolania)!.html).not.toContain("Cena netto");
@@ -68,7 +68,7 @@ describe("Kasa kreatora: cena netto z cennika + VAT 23% (decyzja z 10.10.2026)",
     const db = bazaD1();
     const pozna = dodajSprawe(db, { status: "pending", plan: "basic" });
     const bezDaty = dodajSprawe(db, { status: "pending", plan: "basic" });
-    atrapaFetch();
+    mockFetch();
     await webhook(sesjaKreatora(pozna, 14_900, "cs_pozna", GRANICA_SESJI_Z_KWOTA_NETTO_S + 1), db);
     await webhook(sesjaKreatora(bezDaty, 14_900, "cs_bez_daty"), db);
     expect(wiersz(db, "SELECT status FROM cases WHERE id = ?", pozna)).toMatchObject({ status: "pending" });
@@ -81,7 +81,7 @@ describe("Webhook: przejęcie zdarzenia Stripe", () => {
   it("ta sama dostawa dwa razy: skutki i alert raz, wpis zdarzenia z typem i sprawą", async () => {
     const db = bazaD1();
     const id = dodajSprawe(db, { status: "paid", platnosc: "oplacona" });
-    atrapaFetch();
+    mockFetch();
     const zd = zdarzenie("charge.refunded", { id: "ch_1", amount: 14_900, amount_refunded: 5_000, refunded: false, metadata: { caseId: id } });
     await webhook(zd, db);
     const powtorka = await webhook(zd, db);
@@ -93,7 +93,7 @@ describe("Webhook: przejęcie zdarzenia Stripe", () => {
   it("dostawa w trakcie obsługi innej instancji dostaje 409 i niczego nie wykonuje; przejęcie po przerwanej obsłudze wygasa", async () => {
     const db = bazaD1();
     const id = dodajSprawe(db, { status: "paid", platnosc: "oplacona" });
-    atrapaFetch();
+    mockFetch();
     const zd = zdarzenie("charge.refunded", { id: "ch_2", amount: 14_900, amount_refunded: 14_900, refunded: true, metadata: { caseId: id } });
     db.surowa.prepare("INSERT INTO stripe_zdarzenia (id, typ, sprawa_id, created_at) VALUES (?, 'w_toku:charge.refunded', NULL, ?)")
       .run(zd.id, Date.now());
@@ -112,7 +112,7 @@ describe("Webhook: przejęcie zdarzenia Stripe", () => {
 
   it("odpowiedź błędna (brak caseId) zwalnia przejęcie, więc ponowiona dostawa jest obsługiwana od nowa", async () => {
     const db = bazaD1();
-    atrapaFetch();
+    mockFetch();
     const zd = zdarzenie("checkout.session.completed", { id: "cs_x", payment_status: "paid", metadata: {} });
     expect((await webhook(zd, db)).status).toBe(400);
     expect(wiersze(db, "SELECT id FROM stripe_zdarzenia")).toEqual([]);
@@ -130,7 +130,7 @@ describe("N4: kolejne zdarzenia z tym samym stanem płatności nadal alarmują o
   it("sprawa: drugi zwrot częściowy (inne zdarzenie, większa kwota) daje drugi wpis i drugi alert", async () => {
     const db = bazaD1();
     const id = dodajSprawe(db, { status: "paid", platnosc: "oplacona" });
-    atrapaFetch();
+    mockFetch();
     await webhook(zdarzenie("charge.refunded", { id: "ch_3", amount: 14_900, amount_refunded: 3_000, refunded: false, metadata: { caseId: id } }), db);
     await webhook(zdarzenie("charge.refunded", { id: "ch_3", amount: 14_900, amount_refunded: 6_000, refunded: false, metadata: { caseId: id } }), db);
     expect(alerty(db)).toBe(2);
@@ -142,7 +142,7 @@ describe("N4: kolejne zdarzenia z tym samym stanem płatności nadal alarmują o
   it("sprawa: zamknięcie sporu ze statusem innym niż won/lost (warning_closed) alarmuje mimo stanu „spor”", async () => {
     const db = bazaD1();
     const id = dodajSprawe(db, { status: "paid", platnosc: "oplacona" });
-    atrapaFetch();
+    mockFetch();
     await webhook(zdarzenie("charge.dispute.created", { id: "dp_1", status: "warning_needs_response", amount: 14_900, metadata: { caseId: id } }), db);
     await webhook(zdarzenie("charge.dispute.closed", { id: "dp_1", status: "warning_closed", amount: 14_900, metadata: { caseId: id } }), db);
     expect(alerty(db)).toBe(2);
@@ -153,7 +153,7 @@ describe("N4: kolejne zdarzenia z tym samym stanem płatności nadal alarmują o
     const db = bazaD1();
     ustawCene(db, "pakiet-rodzinny", 4_900, "eur");
     const { tresc } = await zamow(db, "pakiet-rodzinny", "kancelaria@example.com", { firma: "Kancelaria Test" });
-    atrapaFetch();
+    mockFetch();
     await webhook(sesja(tresc.zamowienieId as string, "pakiet-rodzinny", { payment_intent: "pi_p" }), db);
     db.surowa.prepare("DELETE FROM poczta_dziennik").run();
     await webhook(zdarzenie("charge.refunded", { id: "ch_p", payment_intent: "pi_p", amount: 4_900, amount_refunded: 1_000, refunded: false }), db);
@@ -230,7 +230,7 @@ describe("Rezerwacja abonamentu (jeden zakup na adres)", () => {
 
   it("N5: async_payment_failed przed completed z płatnością oczekującą nie zostawia rezerwacji ani stanu oczekiwania", async () => {
     const { db, a } = await dwaZamowienia();
-    atrapaFetch();
+    mockFetch();
     const meta = { zamowienieId: a.zamowienieId, produktId: "pakiet-rodzinny", serwis: "e-kancelaria" };
     await webhook(zdarzenie("checkout.session.async_payment_failed", { id: "cs_sepa", payment_status: "unpaid", metadata: meta }), db);
     const pozno = await webhook(sesja(a.zamowienieId, "pakiet-rodzinny", { id: "cs_sepa", payment_status: "unpaid" }), db);
@@ -243,7 +243,7 @@ describe("Rezerwacja abonamentu (jeden zakup na adres)", () => {
 
   it("N5: płatność w rozliczeniu trzyma rezerwację z terminem (21 dni), nie bezterminowo; druga kasa zamówienia 409", async () => {
     const { db, a } = await dwaZamowienia();
-    atrapaFetch();
+    mockFetch();
     await webhook(sesja(a.zamowienieId, "pakiet-rodzinny", { id: "cs_sepa2", payment_status: "unpaid" }), db);
     const [r] = rezerwacje(db);
     expect(r.wygasa_at).not.toBeNull();
@@ -263,7 +263,7 @@ describe("Rezerwacja abonamentu (jeden zakup na adres)", () => {
       `INSERT INTO abonamenty (id, zamowienie_id, email, produkt_id, status, plan_analizy, okres_od, created_at, updated_at)
        VALUES ('a-akt', 'z-akt', 'y@example.com', 'pakiet-rodzinny', 'aktywny', 'pro', ?, ?, ?)`,
     ).run(Date.now(), Date.now(), Date.now());
-    atrapaFetch();
+    mockFetch();
     await przypomnijObsluge(srodowisko(db));
     expect(rezerwacje(db).map((r) => r.zamowienie_id)).toEqual(["z-akt"]);
   });

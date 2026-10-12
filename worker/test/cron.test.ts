@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import * as modulGlowny from "../src/index";
 import worker from "../src/index";
 import { CRON_CO_15_MIN, CRON_RETENCJI, CRON_TYGODNIOWY, rateBuckets } from "../src/lib/harmonogram";
-import { atrapaFetch, bazaD1, kontekst, srodowisko, type BazaTestowa } from "./atrapy";
+import { mockFetch, bazaD1, kontekst, srodowisko, type BazaTestowa } from "./mocks";
 
 // workerd (wrangler dev) odrzuca nazwane eksporty modułu głównego, które nie są obsługą: „Incorrect type for map entry”.
 describe("Moduł główny Workera", () => {
@@ -47,7 +47,7 @@ describe("Czyszczenie limitów zadań (N-5)", () => {
     const wstaw = db.surowa.prepare("INSERT INTO limity_zadan (klucz, liczba, okno) VALUES (?, 1, ?)");
     wstaw.run("stary", okno() - 121);
     wstaw.run("swiezy", okno() - 5);
-    atrapaFetch();
+    mockFetch();
     await zegar(db, CRON_CO_15_MIN);
     const klucze = (db.surowa.prepare("SELECT klucz FROM limity_zadan").all() as Array<{ klucz: string }>).map((w) => w.klucz);
     expect(klucze).toEqual(["swiezy"]);

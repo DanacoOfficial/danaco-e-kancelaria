@@ -3,9 +3,9 @@ import worker from "../src/index";
 import { analyzeCase } from "../src/routes/analyze";
 import { signJwt } from "../src/lib/auth";
 import {
-  adresPelny, dlaSilnika, odczytajDanePisma, peselPoprawny, walidujDanePisma, type DanePisma,
+  adresPelny, dlaEngine, odczytajDanePisma, peselPoprawny, walidujDanePisma, type DanePisma,
 } from "../src/lib/dane-pisma";
-import { atrapaFetch, bazaD1, dodajSprawe, kontekst, srodowisko, type BazaTestowa } from "./atrapy";
+import { mockFetch, bazaD1, dodajSprawe, kontekst, srodowisko, type BazaTestowa } from "./mocks";
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -88,18 +88,18 @@ describe("Walidacja danych do pisma", () => {
     if (!w.ok) expect(w.pole).toBe(pole);
   });
 
-  it("widok dla silnika: bez PESEL, adres w jednej linii", () => {
+  it("widok dla engine: bez PESEL, adres w jednej linii", () => {
     const w = walidujDanePisma(PELNE);
     const dane = (w as { dane: DanePisma }).dane;
     expect(adresPelny(dane.klient)).toBe("ul. Długa 5/7, 00-001 Warszawa");
-    const silnik = dlaSilnika(dane);
-    expect(silnik).toEqual({
+    const engine = dlaEngine(dane);
+    expect(engine).toEqual({
       klient: { imie_nazwisko: "Jan Kowalski", adres: "ul. Długa 5/7, 00-001 Warszawa" },
       strona_przeciwna: PELNE.strona_przeciwna, sygnatura: PELNE.sygnatura,
     });
-    expect(JSON.stringify(silnik)).not.toContain(PESEL);
-    expect(dlaSilnika(null)).toBeUndefined();
-    expect(dlaSilnika({ klient: { pesel: PESEL } })).toBeUndefined();
+    expect(JSON.stringify(engine)).not.toContain(PESEL);
+    expect(dlaEngine(null)).toBeUndefined();
+    expect(dlaEngine({ klient: { pesel: PESEL } })).toBeUndefined();
   });
 
   it("uszkodzony zapis w D1 to brak danych", () => {
@@ -216,13 +216,13 @@ describe("GET /cases/:id oddaje dane do pisma tylko właścicielowi wyniku", () 
   });
 });
 
-describe("Zlecenie dla silnika", () => {
+describe("Zlecenie dla engine", () => {
   it("niesie dane stron bez PESEL", async () => {
     const db = bazaD1();
     const id = dodajSprawe(db, { plan: "pro", dane_pisma: JSON.stringify(PELNE), answers: JSON.stringify({ opis: "Nakaz zapłaty" }) });
-    const wywolania = atrapaFetch();
+    const wywolania = mockFetch();
     await analyzeCase(id, srodowisko(db));
-    const zlecenie = wywolania.find((w) => w.adres === "https://most.test/silnik/zlec");
+    const zlecenie = wywolania.find((w) => w.adres === "https://proxy.test/engine/zlec");
     expect(zlecenie).toBeTruthy();
     const zadanie = JSON.parse(zlecenie?.cialo ?? "{}") as Record<string, unknown>;
     expect(zadanie.dane_stron).toEqual({
@@ -235,9 +235,9 @@ describe("Zlecenie dla silnika", () => {
   it("bez danych klienta zlecenie nie ma pola dane_stron", async () => {
     const db = bazaD1();
     const id = dodajSprawe(db, { plan: "basic" });
-    const wywolania = atrapaFetch();
+    const wywolania = mockFetch();
     await analyzeCase(id, srodowisko(db));
-    const zadanie = JSON.parse(wywolania.find((w) => w.adres === "https://most.test/silnik/zlec")?.cialo ?? "{}") as Record<string, unknown>;
+    const zadanie = JSON.parse(wywolania.find((w) => w.adres === "https://proxy.test/engine/zlec")?.cialo ?? "{}") as Record<string, unknown>;
     expect(zadanie).not.toHaveProperty("dane_stron");
   });
 });

@@ -1,4 +1,4 @@
-// Elementy zakresu pakietu z silnika (danaco-core-lexai-pro/silnik/pakiety.py, słownik E) po polsku.
+// Elementy zakresu pakietu z engine (danaco-core-lexai-pro/engine/pakiety.py, słownik E) po polsku.
 const NAZWY: Record<string, string> = {
   naglowek: "nagłówek sprawy",
   przebiegi: "pełny przebieg analizy",
@@ -29,7 +29,7 @@ const NAZWY: Record<string, string> = {
   taktyka: "taktyka na sali",
   kolejnosc_dowodow: "kolejność dowodów i zeznań",
   rozbudowa: "rozbudowa analizy",
-  // Klucze kontroli realizacji pakietu (silnik/serwer.py, kod niekompletny_zakres).
+  // Klucze kontroli realizacji pakietu (engine/serwer.py, kod niekompletny_zakres).
   drugi_przebieg: "dodatkowy przebieg analizy",
   audyt: "kontrola jakości",
 };

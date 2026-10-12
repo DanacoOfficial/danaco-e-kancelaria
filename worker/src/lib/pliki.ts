@@ -1,7 +1,7 @@
 import type { Env } from "../index";
 
-// Dokumenty klienta: klucze w cases.file_keys, treść w R2 (FILES). Silnik dostaje
-// je przez most, który pobiera każdy plik z /internal/plik/<klucz>.
+// Dokumenty klienta: klucze w cases.file_keys, treść w R2 (FILES). Engine dostaje
+// je przez proxy, który pobiera każdy plik z /internal/plik/<klucz>.
 // Limit 20 MB na plik jest w rejestrze decyzji właściciela (§ 4 pkt 2) i zostaje.
 // Limitu liczby plików ani sumy rozmiarów zgłoszenia nie ma (rejestr § 14 pkt 1);
 // ogranicza je wyłącznie przestrzeń konta zgodnie z planem (lib/plan-konta.ts).
@@ -66,7 +66,7 @@ function stalyCzas(a: string, b: string): boolean {
 }
 
 /**
- * GET /internal/plik/<klucz> — treść dokumentu dla mostu silnika. Wymaga sekretu
+ * GET /internal/plik/<klucz> — treść dokumentu dla proxy engine. Wymaga sekretu
  * i wydaje wyłącznie plik zapisany przy sprawie, która jest w trakcie analizy.
  */
 export async function handlePlikWewnetrzny(request: Request, klucz: string, env: Env): Promise<Response> {

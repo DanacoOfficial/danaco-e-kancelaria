@@ -4,7 +4,7 @@ import { koniecTygodnia, kosztZapytania, poczatekTygodnia } from "../src/lib/pla
 import { kredytyCzynnosci } from "../src/lib/przelicznik";
 import { zakonczNiepowodzeniem } from "../src/routes/analyze";
 import { OKRESY_DNI, uruchomRetencje } from "../src/lib/retencja";
-import { atrapaFetch, bazaD1, dodajSprawe, SEKRET_WORKERA, srodowisko, type BazaTestowa } from "./atrapy";
+import { mockFetch, bazaD1, dodajSprawe, SEKRET_WORKERA, srodowisko, type BazaTestowa } from "./mocks";
 import { sesja, webhook, wiersz, wiersze, wywolaj, zdarzenie, ZGODY } from "./sprzedaz";
 import { signJwt } from "../src/lib/auth";
 import type { Env } from "../src/index";
@@ -20,8 +20,8 @@ const MB = 1024 * 1024;
 const DOBA = 24 * 60 * 60 * 1000;
 const PDF = new Uint8Array([0x25, 0x50, 0x44, 0x46, 0x2d, 0x31, 0x2e, 0x34, 0x0a]);
 
-/** Atrapa R2 z treścią obiektów: put, get, head, list i delete. */
-function atrapaR2() {
+/** Mock R2 z treścią obiektów: put, get, head, list i delete. */
+function mockR2() {
   const obiekty = new Map<string, { bajty: Uint8Array; typ: string; meta: Record<string, string> }>();
   const r2 = {
     put: async (klucz: string, tresc: ReadableStream | ArrayBuffer | string, opcje?: { httpMetadata?: { contentType?: string }; customMetadata?: Record<string, string> }) => {
@@ -46,12 +46,12 @@ function atrapaR2() {
   return { obiekty, r2: r2 as unknown as R2Bucket };
 }
 
-interface Swiat { db: BazaTestowa; env: Env; r2: ReturnType<typeof atrapaR2> }
+interface Swiat { db: BazaTestowa; env: Env; r2: ReturnType<typeof mockR2> }
 
 function swiat(): Swiat {
   const db = bazaD1();
-  const r2 = atrapaR2();
-  atrapaFetch();
+  const r2 = mockR2();
+  mockFetch();
   return { db, r2, env: srodowisko(db, { FILES: r2.r2 }) };
 }
 
@@ -349,7 +349,7 @@ describe("Cennik B2B kredytowy", () => {
     expect(tekst).not.toMatch(/przelicznik|2500|2 500|kredytyCzynnosci/);
   });
 
-  it("analiza na kredyty: obciążenie według zakresu, sprawa opłacona kredytami w pakiecie silnika, brak kredytów 402", async () => {
+  it("analiza na kredyty: obciążenie według zakresu, sprawa opłacona kredytami w pakiecie engine, brak kredytów 402", async () => {
     const s = swiat();
     const { id, cookie } = await kontoB2B(s);
     const odp = await jsonPost(s, "/abonament/analiza", { ...SPRAWA, zakres: "pismo" }, zCookie(cookie));

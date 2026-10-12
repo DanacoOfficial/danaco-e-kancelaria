@@ -1,12 +1,12 @@
 // Klient strefy przepisów — wołany wyłącznie po stronie serwera (SSR).
-// Nigdy nie sięga bazy wprost: idzie przez most na 127.0.0.1:3200, który
+// Nigdy nie sięga bazy wprost: idzie przez proxy na 127.0.0.1:3200, który
 // realizuje białą listę czynności i ogranicza obciążenie bazy produkcyjnej.
 
-const MOST = process.env.PRZEPISY_MOST_URL || "http://127.0.0.1:3200";
+const PROXY = process.env.PRZEPISY_PROXY_URL || "http://127.0.0.1:3200";
 
-// Budżet klienta obejmuje cały budżet mostu: do 8 s czekania na miejsce w bramce, potem 8 s (trasy szybkie)
-// albo 25 s (wyszukiwanie) na API, plus sekunda na sieć. Krótszy limit przerywał żądania, które most
-// jeszcze poprawnie kończył (most_przepisy.py: MOST_LIMIT_SZYBKI, MOST_LIMIT_SZUKAJ, bramka 8 s).
+// Budżet klienta obejmuje cały budżet proxy: do 8 s czekania na miejsce w bramce, potem 8 s (trasy szybkie)
+// albo 25 s (wyszukiwanie) na API, plus sekunda na sieć. Krótszy limit przerywał żądania, które proxy
+// jeszcze poprawnie kończył (lex_proxy.py: PROXY_LIMIT_SZYBKI, PROXY_LIMIT_SZUKAJ, bramka 8 s).
 function limitMs(nazwa: string, domyslny: number): number {
   const w = Number(process.env[nazwa]);
   return Number.isFinite(w) && w > 0 ? w : domyslny;
@@ -14,14 +14,14 @@ function limitMs(nazwa: string, domyslny: number): number {
 export const LIMIT_SZYBKI_MS = limitMs("PRZEPISY_LIMIT_SZYBKI_MS", 17_000);
 export const LIMIT_SZUKAJ_MS = limitMs("PRZEPISY_LIMIT_SZUKAJ_MS", 34_000);
 /** Doczyt jednej strony wyników idzie po cztery żądania naraz, żeby jedno wyszukiwanie nie zajmowało puli połączeń bazy
- *  (most nie ma już stałego limitu równoległości — rejestr § 14 pkt 1; granicą jest pula połączeń bazy i wolna pamięć). */
+ *  (proxy nie ma już stałego limitu równoległości — rejestr § 14 pkt 1; granicą jest pula połączeń bazy i wolna pamięć). */
 export const DOCZYT_ROWNOLEGLE = 4;
 
-type OdpowiedzMostu<T> = { ok: boolean; dane?: T; kod?: string };
+type OdpowiedzProxy<T> = { ok: boolean; dane?: T; kod?: string };
 
 async function wolaj<T>(czynnosc: string, ladunek: Record<string, unknown>, limitMs = LIMIT_SZYBKI_MS): Promise<T | null> {
   try {
-    const res = await fetch(`${MOST}/${czynnosc}`, {
+    const res = await fetch(`${PROXY}/${czynnosc}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(ladunek),
@@ -29,7 +29,7 @@ async function wolaj<T>(czynnosc: string, ladunek: Record<string, unknown>, limi
       next: { revalidate: 86400 },
     });
     if (!res.ok) return null;
-    const koperta = (await res.json()) as OdpowiedzMostu<T>;
+    const koperta = (await res.json()) as OdpowiedzProxy<T>;
     return koperta.ok ? (koperta.dane ?? null) : null;
   } catch {
     return null;
@@ -55,7 +55,7 @@ export async function pobierzArtykul(akt: string, numer: string): Promise<TrescA
   return wolaj<TrescArtykulu>("artykul", { akt, jednostka: numer }, LIMIT_SZYBKI_MS);
 }
 
-/** Błąd zaplecza (most lub baza nie odpowiedziały) — odróżniony od braku przepisu. */
+/** Błąd zaplecza (proxy lub baza nie odpowiedziały) — odróżniony od braku przepisu. */
 export class BladZapleczaPrzepisow extends Error {}
 
 /**
@@ -65,16 +65,16 @@ export class BladZapleczaPrzepisow extends Error {}
 export async function pobierzArtykulScisle(akt: string, numer: string): Promise<TrescArtykulu> {
   for (let proba = 1; ; proba++) {
     try {
-      const res = await fetch(`${MOST}/artykul`, {
+      const res = await fetch(`${PROXY}/artykul`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ akt, jednostka: numer }),
         signal: AbortSignal.timeout(LIMIT_SZYBKI_MS),
         next: { revalidate: 86400 },
       });
-      if (!res.ok) throw new BladZapleczaPrzepisow(`most przepisów: ${res.status}`);
-      const koperta = (await res.json()) as OdpowiedzMostu<TrescArtykulu>;
-      if (!koperta.ok || !koperta.dane) throw new BladZapleczaPrzepisow(`most przepisów: ${koperta.kod ?? "brak danych"}`);
+      if (!res.ok) throw new BladZapleczaPrzepisow(`lex-proxy: ${res.status}`);
+      const koperta = (await res.json()) as OdpowiedzProxy<TrescArtykulu>;
+      if (!koperta.ok || !koperta.dane) throw new BladZapleczaPrzepisow(`lex-proxy: ${koperta.kod ?? "brak danych"}`);
       return koperta.dane;
     } catch (blad) {
       if (proba >= 2) throw blad instanceof BladZapleczaPrzepisow ? blad : new BladZapleczaPrzepisow(String(blad));
@@ -96,7 +96,7 @@ export async function pobierzMetryke(akt: string): Promise<MetrykaAktu | null> {
   const dzis = new Date().toISOString().slice(0, 10);
   const wynik = await wolaj<{ metryka_aktu?: MetrykaAktu }>("metryka", { akt, jednostka: null, data: dzis }, LIMIT_SZYBKI_MS);
   const dane = wynik?.metryka_aktu ?? (wynik as MetrykaAktu | null);
-  // Brak odpowiedzi nie trafia do pamięci: chwilowa awaria mostu nie może
+  // Brak odpowiedzi nie trafia do pamięci: chwilowa awaria proxy nie może
   // zamrozić karty bez metryki na godzinę.
   if (dane) pamiecMetryk.set(akt, { czas: teraz, dane });
   if (pamiecMetryk.size > 200) {
@@ -386,7 +386,7 @@ export async function szukajWBazie(
   // Orzecznictwo: odsiew + sortowanie + strona po naszej stronie. Filtry API LEX
   // (`sad_typ`, `od` w /szukaj) odsiewają wyłącznie listy `tekstowo`/`pojeciowo`,
   // a interfejs czyta wspólny ranking `scalone`, którego odsiew nie dotyka
-  // (api_lex.py:1375, lex_query.py:1055) — przepuszczenie ich przez most dałoby
+  // (api_lex.py:1375, lex_query.py:1055) — przepuszczenie ich przez proxy dałoby
   // filtr, który nie filtruje. Dlatego poszerzamy okno kandydatów i odsiewamy tu.
   const orzSurowe = (surowe.get("orzecznictwo") ?? null) as TrafienieOrzeczenie[] | null;
   let orzecznictwo: TrafienieOrzeczenie[] = [];
@@ -490,7 +490,7 @@ type OdpKomentarze = { komentarze?: Array<{ autor?: string | null; tresc?: strin
 type OdpOrzeczenie = { znaleziono?: boolean; teza?: string | null; sad?: string | null; tekst_znakow?: number };
 
 async function uzupelnijPelneTresci(wynik: WynikSzukania): Promise<void> {
-  // Jedna pula na wszystkie doczyty strony: trzy osobne grupy dawały do 11 żądań naraz wobec 4 miejsc w moście.
+  // Jedna pula na wszystkie doczyty strony: trzy osobne grupy dawały do 11 żądań naraz wobec 4 miejsc w proxy.
   const zadania: Array<() => Promise<void>> = [];
 
   // Pelne brzmienie jednostki i metryka aktu przychodza jednym zapytaniem trasy /metryka.
@@ -681,7 +681,7 @@ async function wolajSzukanie(
   zakres: string,
   liczba: number,
 ): Promise<Record<string, unknown>[] | null> {
-  const res = await fetch(`${MOST}/szukaj`, {
+  const res = await fetch(`${PROXY}/szukaj`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ zapytanie, zakres, liczba }),
@@ -689,7 +689,7 @@ async function wolajSzukanie(
     cache: "no-store",
   });
   if (!res.ok) return null;
-  const koperta = (await res.json()) as OdpowiedzMostu<{ scalone?: Record<string, unknown>[] }>;
+  const koperta = (await res.json()) as OdpowiedzProxy<{ scalone?: Record<string, unknown>[] }>;
   if (!koperta.ok || !koperta.dane) return null;
   const scalone = koperta.dane.scalone ?? [];
   return scalone.map((w) => {
@@ -765,7 +765,7 @@ export async function pobierzPelneOrzeczenie(
 
 // ─── Linia orzecznicza (SPEC wyszukiwarki § 11.2, 05.09.2026) ───────────────
 // Graf cytowań liczony na żywo dla frazy. Źródłem jest wyłącznie trasa API
-// `/linia_orzecznicza` przez most (biała lista). Ten plik niczego nie dolicza:
+// `/linia_orzecznicza` przez proxy (biała lista). Ten plik niczego nie dolicza:
 // porządek członków nurtu ustala `dopasowanie_procent` z bazy, a nie ranga
 // sądu, rodzaj orzeczenia czy świeżość (§ 11.3 — zakaz takiej heurystyki).
 // Nazwanie stanowiska dominującego i rozbieżności należy do modelu (§ 11.4).

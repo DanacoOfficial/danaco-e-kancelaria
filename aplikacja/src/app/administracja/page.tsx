@@ -77,28 +77,28 @@ export default async function PrzegladAdministracji() {
         tytul="Silnik analiz"
         opis="Biegi z ostatnich 30 dni. Rejestr zbiera udane analizy od 3 września 2026 — wcześniej zapisywał wyłącznie awarie, więc pusta tabela nie oznaczała sprawności."
       >
-        {sprzedaz?.silnik && sprzedaz.silnik.biegow > 0 ? (
+        {sprzedaz?.engine && sprzedaz.engine.biegow > 0 ? (
           <>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-6 mb-6">
-              <Liczba wartosc={sprzedaz.silnik.biegow} podpis="biegów" />
-              <Liczba wartosc={sprzedaz.silnik.udanych} podpis="udanych" uwaga={`${sprzedaz.silnik.nieudanych} nieudanych`} />
+              <Liczba wartosc={sprzedaz.engine.biegow} podpis="biegów" />
+              <Liczba wartosc={sprzedaz.engine.udanych} podpis="udanych" uwaga={`${sprzedaz.engine.nieudanych} nieudanych`} />
               <Liczba
-                wartosc={sprzedaz.silnik.sredniCzasMs ? `${Math.round(sprzedaz.silnik.sredniCzasMs / 1000)} s` : "—"}
+                wartosc={sprzedaz.engine.sredniCzasMs ? `${Math.round(sprzedaz.engine.sredniCzasMs / 1000)} s` : "—"}
                 podpis="średnio na analizę"
               />
               <Liczba
-                wartosc={sprzedaz.silnik.najdluzszyMs ? `${Math.round(sprzedaz.silnik.najdluzszyMs / 1000)} s` : "—"}
+                wartosc={sprzedaz.engine.najdluzszyMs ? `${Math.round(sprzedaz.engine.najdluzszyMs / 1000)} s` : "—"}
                 podpis="najdłuższa"
                 uwaga="limit silnika: 1800 s"
               />
               <Liczba
-                wartosc={sprzedaz.silnik.bezOrzecznictwa ?? 0}
+                wartosc={sprzedaz.engine.bezOrzecznictwa ?? 0}
                 podpis="zakończonych bez orzecznictwa"
-                uwaga={(sprzedaz.silnik.bezOrzecznictwa ?? 0) > 0 ? "sygnał: baza LEX padła w trakcie biegu" : undefined}
+                uwaga={(sprzedaz.engine.bezOrzecznictwa ?? 0) > 0 ? "sygnał: baza LEX padła w trakcie biegu" : undefined}
               />
             </div>
             <p className="text-sm font-semibold text-[var(--color-text-primary)] mb-2">Rozkład na konta abonamentowe</p>
-            <Wykaz dane={sprzedaz.silnik.wgKonta} pusty="Brak danych o kontach." />
+            <Wykaz dane={sprzedaz.engine.wgKonta} pusty="Brak danych o kontach." />
           </>
         ) : (
           <BrakDanych tresc="Żadnego biegu w ostatnich 30 dniach. Rejestr udanych analiz ruszył 3 września 2026." />

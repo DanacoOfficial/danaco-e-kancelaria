@@ -33,8 +33,8 @@ export interface PozycjaRejestru {
   numer?: string;
   /** Ile znakow ma tresc pokazana na karcie. Do dowodu rownosci karta = baza. */
   znakow: number;
-  /** Skad pozycja: moje zapytanie do bazy czy wlasne przeszukanie silnika. */
-  zrodlo?: "okno" | "silnik";
+  /** Skad pozycja: moje zapytanie do bazy czy wlasne przeszukanie engine. */
+  zrodlo?: "okno" | "engine";
 }
 
 /** kontrakt.json -> walidator_u2.normalizacja_sygnatury (lex_wspolne.normalizuj_sygnature). */
@@ -293,20 +293,20 @@ function etykietaSadu(kod: string): string {
 }
 
 /**
- * Dopisuje do rejestru trafienia, ktore silnik znalazl WLASNYM przeszukaniem bazy
+ * Dopisuje do rejestru trafienia, ktore engine znalazl WLASNYM przeszukaniem bazy
  * (przez MCP LEX), a ktorych nie ma w oknie `szukajWBazie`.
  *
  * DLACZEGO TO NIE JEST FURTKA. Rejestr ma jeden cel: zadna sygnatura i zaden
  * artykul w omowieniu nie moze pochodzic z pamieci modelu. Tablice `przepisy[]`
- * i `orzeczenia[]` w odpowiedzi silnika nie sa pisane przez model swobodnie —
+ * i `orzeczenia[]` w odpowiedzi engine nie sa pisane przez model swobodnie —
  * sa zwrotem narzedzia MCP, czyli odpowiedzia bazy. Pominiecie ich znaczylo
  * odrzucanie omowien opartych na materiale, ktory Z BAZY POCHODZI, tylko wpadl
  * innym zapytaniem niz moje. Sygnatura, ktorej nie oddalo ani moje zapytanie,
- * ani narzedzie silnika, nadal jest odrzucana — i to jest cala roznica.
+ * ani narzedzie engine, nadal jest odrzucana — i to jest cala roznica.
  *
- * Pozycje z tego zrodla sa oznaczone `zrodlo: "silnik"`, zeby dalo sie je policzyc.
+ * Pozycje z tego zrodla sa oznaczone `zrodlo: "engine"`, zeby dalo sie je policzyc.
  */
-export function dopiszTrafieniaSilnika(
+export function dopiszTrafieniaEngine(
   rejestr: Map<string, PozycjaRejestru>,
   wynik: { przepisy?: Array<Record<string, unknown>>; orzeczenia?: Array<Record<string, unknown>> },
 ): { dodane: number } {
@@ -326,7 +326,7 @@ export function dopiszTrafieniaSilnika(
       akt: normalizujAkt(akt),
       numer: normalizujNumer(numer),
       znakow: String(p.fragment || "").length,
-      zrodlo: "silnik",
+      zrodlo: "engine",
     });
     dodane += 1;
   }
@@ -342,7 +342,7 @@ export function dopiszTrafieniaSilnika(
       etykieta: syg,
       sygnatura: normalizujSygnature(syg),
       znakow: String(o.teza || "").length,
-      zrodlo: "silnik",
+      zrodlo: "engine",
     });
     dodane += 1;
   }

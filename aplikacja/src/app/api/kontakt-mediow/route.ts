@@ -179,7 +179,7 @@ export async function POST(request: NextRequest) {
     if (!apiKey) {
       // Bez klucza Resend zapytanie trafiało wyłącznie do dziennika serwera —
       // dziennikarz widział potwierdzenie, a wiadomość nie docierała. Teraz
-      // idzie mostem do zaplecza, które nadaje pocztę.
+      // idzie proxy do zaplecza, które nadaje pocztę.
       // Te same pola co w wiadomości Resend: wcześniej ginęły stanowisko, telefon i temat.
       const wynik = await wyslijFormularz("kontakt-mediow", subject, {
         "Imię i nazwisko": data.name,
@@ -200,7 +200,7 @@ export async function POST(request: NextRequest) {
           { status: 502 },
         );
       }
-      return NextResponse.json({ received: true, delivery: "most" });
+      return NextResponse.json({ received: true, delivery: "proxy" });
     }
 
     const result = await sendViaResend(apiKey, {

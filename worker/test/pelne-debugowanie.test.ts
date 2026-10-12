@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { signJwt } from "../src/lib/auth";
 import { uruchomRetencje } from "../src/lib/retencja";
-import { atrapaFetch, bazaD1, dodajSprawe, srodowisko, type BazaTestowa } from "./atrapy";
+import { mockFetch, bazaD1, dodajSprawe, srodowisko, type BazaTestowa } from "./mocks";
 import { produkt } from "../src/lib/produkty";
 import { sesja, webhook, wiersz, wywolaj, ZGODY } from "./sprzedaz";
 import type { Env } from "../src/index";
@@ -16,7 +16,7 @@ interface Swiat { db: BazaTestowa; env: Env }
 
 function swiat(): Swiat {
   const db = bazaD1();
-  atrapaFetch();
+  mockFetch();
   const r2 = { list: async () => ({ objects: [], truncated: false }), delete: async () => undefined, head: async () => null };
   return { db, env: srodowisko(db, { FILES: r2 as unknown as R2Bucket }) };
 }

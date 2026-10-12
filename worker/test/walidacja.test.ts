@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import worker from "../src/index";
 import { oczyscOdpowiedzi, zawartoscZgodnaZTypem } from "../src/routes/cases";
-import { atrapaFetch, bazaD1, dodajSprawe, kontekst, srodowisko, type BazaTestowa } from "./atrapy";
+import { mockFetch, bazaD1, dodajSprawe, kontekst, srodowisko, type BazaTestowa } from "./mocks";
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -110,7 +110,7 @@ describe("POST /files: zawartość pliku zgodna z typem", () => {
   const OLE = new Uint8Array([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1, 0, 0]);
   const TEKST = new TextEncoder().encode("<html><script>alert(1)</script></html>");
 
-  // Atrapa R2 z operacjami używanymi przez upload: put, head, list (stronicowany prefiksem) i delete.
+  // Mock R2 z operacjami używanymi przez upload: put, head, list (stronicowany prefiksem) i delete.
   function magazyn() {
     const zapisane: string[] = [];
     const obiekty = new Map<string, number>();

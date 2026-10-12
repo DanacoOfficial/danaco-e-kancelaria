@@ -1,11 +1,11 @@
 import { Env } from "../index";
 import { sekretZgodny } from "../lib/auth";
 import { callClaude, type ClaudeModel, type ClaudeResponse } from "../lib/claude";
-import { trybSilnika, zapytajAsystentaCli, type ZadanieAsystenta } from "../lib/silnik-cli";
+import { trybEngine, zapytajAsystentaCli, type ZadanieAsystenta } from "../lib/engine-cli";
 import { zapiszZdarzenie, blad as bladDziennika } from "../lib/dziennik";
 
 // Omowienie trafien Danaco LEX wywolaniem modelu wprost: start Claude Code przekraczal
-// limit 45 s (03.09.2026). Bez klucza API albo w trybie "wylacznie" trasy ida przez /silnik/asystent.
+// limit 45 s (03.09.2026). Bez klucza API albo w trybie "wylacznie" trasy ida przez /engine/asystent.
 
 // Decyzja wlasciciela z 09.10.2026: omowienia na Sonnet 5.5, Haiku 5.5 tylko czat (handleCzat).
 
@@ -89,7 +89,7 @@ function pomiar(odp: ClaudeResponse, maksTokenow: number) {
 }
 
 function przezCli(env: Env): boolean {
-  return trybSilnika(env) === "wylacznie" || !env.ANTHROPIC_API_KEY;
+  return trybEngine(env) === "wylacznie" || !env.ANTHROPIC_API_KEY;
 }
 
 /** Pomiar biegu CLI w ksztalcie pomiaru API — tokenow CLI nie zwraca. */
@@ -98,7 +98,7 @@ async function asystentCli(zadanie: ZadanieAsystenta, env: Env, pole: "odpowiedz
   if (!wynik.ok || !wynik.odpowiedz) {
     await zapiszZdarzenie(env, "blad.asystent_cli", { kod: wynik.kod ?? "brak_odpowiedzi", tryb: zadanie.tryb }, "error");
     const status = wynik.kod === "brak_konfiguracji" ? 503 : 502;
-    return json({ ok: false, kod: wynik.kod ?? "blad_silnika", tryb: "cli" }, status);
+    return json({ ok: false, kod: wynik.kod ?? "blad_engine", tryb: "cli" }, status);
   }
   return json({
     ok: true,
@@ -116,7 +116,7 @@ interface Trafienie {
 
 /**
  * Rozmowa z asystentem platformy. Ta sama droga co omowienie wyszukiwarki:
- * model wolany wprost, nie przez silnik CLI. Silnik odpowiadal w 16 sekund,
+ * model wolany wprost, nie przez engine CLI. Engine odpowiadal w 16 sekund,
  * bo na kazde pytanie uruchamial Claude Code od nowa — w czacie to wieczność.
  */
 export async function handleCzat(request: Request, env: Env): Promise<Response> {

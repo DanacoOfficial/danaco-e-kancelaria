@@ -1,5 +1,5 @@
 /**
- * Atrapy środowiska Workera do testów bez sieci: D1 na node:sqlite ze schematem
+ * Mocks środowiska Workera do testów bez sieci: D1 na node:sqlite ze schematem
  * produkcji, kontekst wykonania zbierający waitUntil i podmieniany fetch.
  */
 import { createRequire } from "node:module";
@@ -12,7 +12,7 @@ import type { Env } from "../src/index";
 const wymagaj = createRequire(import.meta.url);
 const { DatabaseSync } = wymagaj("node:sqlite") as typeof import("node:sqlite");
 
-const SCHEMAT = readFileSync(path.join(__dirname, "schemat-d1-produkcja.sql"), "utf8");
+const SCHEMAT = readFileSync(path.join(__dirname, "schemat-d1-production.sql"), "utf8");
 // Migracje przygotowane do wdrożenia stosujemy po schemacie produkcji, w kolejności nazw.
 const KATALOG_MIGRACJI = path.join(__dirname, "..", "src", "db", "migracje");
 const MIGRACJE = readdirSync(KATALOG_MIGRACJI).filter((f) => f.endsWith(".sql")).sort()
@@ -80,7 +80,7 @@ export function kontekst() {
 }
 
 export const SEKRET_WORKERA = "sekret-workera-testowy";
-export const SEKRET_MOSTU = "sekret-mostu-testowy";
+export const SEKRET_PROXY = "sekret-proxy-testowy";
 
 export function srodowisko(db: BazaTestowa, nadpisz: Partial<Env> = {}): Env {
   return {
@@ -91,9 +91,9 @@ export function srodowisko(db: BazaTestowa, nadpisz: Partial<Env> = {}): Env {
     ctx: undefined as unknown as ExecutionContext,
     FRONTEND_URL: "https://e-kancelaria.app",
     WORKER_SECRET: SEKRET_WORKERA,
-    SILNIK_TRYB: "wylacznie",
-    SILNIK_URL: "https://most.test",
-    SILNIK_SEKRET: SEKRET_MOSTU,
+    ENGINE_TRYB: "wylacznie",
+    ENGINE_URL: "https://proxy.test",
+    ENGINE_SECRET: SEKRET_PROXY,
     ANTHROPIC_API_KEY: "",
     RESEND_API_KEY: "re_test",
     JWT_SECRET: "0".repeat(64),
@@ -104,16 +104,16 @@ export function srodowisko(db: BazaTestowa, nadpisz: Partial<Env> = {}): Env {
 export interface Wywolanie { adres: string; metoda: string; naglowki: Headers; cialo: string }
 
 /**
- * Podmienia globalny fetch. Zlecenia do mostu dostają 202, poczta Resend 200, przygotowanie PDF w witrynie 200;
+ * Podmienia globalny fetch. Zlecenia do proxy dostają 202, poczta Resend 200, przygotowanie PDF w witrynie 200;
  * wszystko inne kończy test błędem, żeby żaden test nie wyszedł do sieci.
  */
-export function atrapaFetch(odpowiedzMostu: (wywolanie: Wywolanie) => Response = () => new Response("{}", { status: 202 })) {
+export function mockFetch(odpowiedzProxy: (wywolanie: Wywolanie) => Response = () => new Response("{}", { status: 202 })) {
   const wywolania: Wywolanie[] = [];
   const fn = vi.fn(async (wejscie: RequestInfo | URL, opcje?: RequestInit) => {
     const zadanie = new Request(wejscie, opcje);
     const wywolanie = { adres: zadanie.url, metoda: zadanie.method, naglowki: zadanie.headers, cialo: await zadanie.text() };
     wywolania.push(wywolanie);
-    if (zadanie.url.startsWith("https://most.test/")) return odpowiedzMostu(wywolanie);
+    if (zadanie.url.startsWith("https://proxy.test/")) return odpowiedzProxy(wywolanie);
     if (zadanie.url.startsWith("https://e-kancelaria.app/api/dokumenty?")) {
       return new Response(JSON.stringify({ raport: "gotowy", pismo: "gotowy" }), { status: 200 });
     }

@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const sterowanie = vi.hoisted(() => ({
   dopytanie: null as null | Record<string, unknown>,
-  silnikOk: true,
+  engineOk: true,
   kontrolaPrzeszla: true,
 }));
 
@@ -20,9 +20,9 @@ vi.mock("@/lib/rozmowa-rejestr", async (oryginal) => ({
   zbudujDopytanie: vi.fn(() => sterowanie.dopytanie),
 }));
 
-vi.mock("@/lib/rozmowa-silnik", async (oryginal) => ({
-  ...(await oryginal<typeof import("@/lib/rozmowa-silnik")>()),
-  wywolajSilnik: vi.fn(async () => sterowanie.silnikOk
+vi.mock("@/lib/rozmowa-engine", async (oryginal) => ({
+  ...(await oryginal<typeof import("@/lib/rozmowa-engine")>()),
+  wywolajEngine: vi.fn(async () => sterowanie.engineOk
     ? { ok: true, wynik: { odpowiedz: [], zapytania: [], przepisy: [], orzeczenia: [], dalej: [], brak_trafien: false } }
     : { ok: false, kod: "http_503" }),
 }));
@@ -43,7 +43,7 @@ async function przeczytaj(strumien: ReadableStream<Uint8Array>): Promise<string>
 
 beforeEach(() => {
   sterowanie.dopytanie = null;
-  sterowanie.silnikOk = true;
+  sterowanie.engineOk = true;
   sterowanie.kontrolaPrzeszla = true;
 });
 
@@ -74,7 +74,7 @@ describe("zwrot zapytania AI rozmowy bez omówienia", () => {
     expect(zwrot).not.toHaveBeenCalled();
     expect(sesja.zwrot_oczekujacy).toBe(zwrot);
 
-    sterowanie.silnikOk = false;
+    sterowanie.engineOk = false;
     const opcje: OpcjeStrumienia = { kontynuacja: true, poNiepowodzeniu: sesja.zwrot_oczekujacy ?? undefined };
     const drugi = await przeczytaj(zbudujStrumien(sesja, opcje));
     expect(drugi).toContain("api_niedostepne");

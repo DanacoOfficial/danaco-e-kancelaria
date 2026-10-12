@@ -1,25 +1,25 @@
 // Klient repozytorium instytucji — wołany wyłącznie po stronie serwera (SSR).
-// Nigdy nie sięga bazy wprost: idzie przez most na 127.0.0.1:3400
-// (most_instytucje.py), który realizuje białą listę czynności, limity czasu
+// Nigdy nie sięga bazy wprost: idzie przez proxy na 127.0.0.1:3400
+// (lex_instytucje_proxy.py), który realizuje białą listę czynności, limity czasu
 // i bramkę współbieżności, a dalej przez sieć prywatną do API na danaco-data.
 // Wzorzec: src/lib/przepisy.ts (strefa przepisów).
 
-const MOST = process.env.INSTYTUCJE_MOST_URL || "http://127.0.0.1:3400";
+const PROXY = process.env.INSTYTUCJE_PROXY_URL || "http://127.0.0.1:3400";
 
 type Koperta<T> = { ok: boolean; dane?: T; kod?: string; przyczyna?: string };
 
-export type WynikMostu<T> = { dane: T | null; blad: string | null };
+export type WynikProxy<T> = { dane: T | null; blad: string | null };
 
-// Most czeka do 5 s na miejsce w bramce i do MOST_LIMIT_S (8 s) na API; klient czeka dłużej o sekundę na sieć,
-// żeby poprawna, choć wolniejsza odpowiedź mostu nie była pokazywana jako awaria.
+// Proxy czeka do 5 s na miejsce w bramce i do PROXY_LIMIT_S (8 s) na API; klient czeka dłużej o sekundę na sieć,
+// żeby poprawna, choć wolniejsza odpowiedź proxy nie była pokazywana jako awaria.
 const W = Number(process.env.INSTYTUCJE_LIMIT_MS);
 export const LIMIT_INSTYTUCJI_MS = Number.isFinite(W) && W > 0 ? W : 14_000;
 
-async function wolaj<T>(czynnosc: string, parametry: Record<string, string | number | undefined>, limitMs = LIMIT_INSTYTUCJI_MS): Promise<WynikMostu<T>> {
+async function wolaj<T>(czynnosc: string, parametry: Record<string, string | number | undefined>, limitMs = LIMIT_INSTYTUCJI_MS): Promise<WynikProxy<T>> {
   const q = new URLSearchParams();
   for (const [k, v] of Object.entries(parametry)) if (v !== undefined && v !== "") q.set(k, String(v));
   try {
-    const res = await fetch(`${MOST}/${czynnosc}?${q.toString()}`, {
+    const res = await fetch(`${PROXY}/${czynnosc}?${q.toString()}`, {
       method: "GET",
       signal: AbortSignal.timeout(limitMs),
       next: { revalidate: 3600 },

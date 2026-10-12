@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import worker from "../src/index";
 import { uruchomRetencje } from "../src/lib/retencja";
 import { dzienUtc, wpisLicznika } from "../src/lib/licznik-lejka";
-import { bazaD1, kontekst, srodowisko } from "./atrapy";
+import { bazaD1, kontekst, srodowisko } from "./mocks";
 
 let licznikIp = 0;
 

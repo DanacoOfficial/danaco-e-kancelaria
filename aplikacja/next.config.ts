@@ -14,8 +14,8 @@ const nextConfig: NextConfig = {
   // Tree-shake duże paczki — mniejszy bundle
   experimental: {
     optimizePackageImports: ["lucide-react", "framer-motion"],
-    // Prerender strefy przepisów woła most bazy LEX (semafor 4, współdzielony z produkcją):
-    // mniej stron naraz i ponowienie zamiast przerwanej budowy przy chwilowym 503 mostu.
+    // Prerender strefy przepisów woła proxy bazy LEX (semafor 4, współdzielony z produkcją):
+    // mniej stron naraz i ponowienie zamiast przerwanej budowy przy chwilowym 503 proxy.
     staticGenerationMaxConcurrency: 2,
     staticGenerationRetryCount: 2,
     // Wydanie tylko do odczytu: odświeżone strony ISR zostają w pamięci.
@@ -107,7 +107,7 @@ const nextConfig: NextConfig = {
               // Ekran /potwierdz-email wysyła odsyłacz formularzem POST do Workera (SEC-03); Worker przekierowuje
               // na subdomenę strefy klienta albo na apex, a przeglądarka sprawdza form-action także dla przekierowań.
               "form-action 'self' https://api.e-kancelaria.app https://e-kancelaria.app https://login.e-kancelaria.app",
-              // Wtyczki przeglądarki (object, embed, applet) nie są potrzebne nigdzie w witrynie (BEZ-10).
+              // Plugin przeglądarki (object, embed, applet) nie są potrzebne nigdzie w witrynie (BEZ-10).
               "object-src 'none'",
             ].join("; "),
           },

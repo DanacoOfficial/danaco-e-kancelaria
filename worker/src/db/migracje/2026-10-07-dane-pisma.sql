@@ -8,7 +8,7 @@
 -- Kolejność względem migracji etapów 3 i 3b dowolna (inne kolumny).
 -- Wycofanie: D1 Time Travel (wrangler d1 time-travel restore lexai-db --timestamp=<przed>).
 --
--- RODO: kolumna trzyma wyłącznie dane potrzebne do pisma; PESEL nie trafia do silnika
+-- RODO: kolumna trzyma wyłącznie dane potrzebne do pisma; PESEL nie trafia do engine
 -- ani do modelu (tylko do generatora PDF). Usunięcie konta (POST /users/me/usun)
 -- zeruje obie kolumny razem z odpowiedziami i wynikiem sprawy.
 

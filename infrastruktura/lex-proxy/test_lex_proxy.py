@@ -1,6 +1,6 @@
-"""Testy most_przepisy.py: biała lista czynności, rozmiar i JSON żądania, przekazanie do API LEX (atrapa HTTP).
+"""Testy lex_proxy.py: biała lista czynności, rozmiar i JSON żądania, przekazanie do API LEX (mock HTTP).
 
-Uruchomienie: cd infrastruktura/most-przepisy && python3 -m unittest -v
+Uruchomienie: cd infrastruktura/lex-proxy && python3 -m unittest -v
 """
 
 import http.client
@@ -9,10 +9,10 @@ import threading
 import unittest
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-import most_przepisy as M
+import lex_proxy as M
 
 
-class AtrapaApi(BaseHTTPRequestHandler):
+class MockApi(BaseHTTPRequestHandler):
     zadania: list = []
 
     def _odpowiedz(self, kod, ladunek):
@@ -23,12 +23,12 @@ class AtrapaApi(BaseHTTPRequestHandler):
         self.wfile.write(tresc)
 
     def do_GET(self):
-        AtrapaApi.zadania.append(("GET", self.path, self.headers.get("X-Danaco-Klucz"), None))
+        MockApi.zadania.append(("GET", self.path, self.headers.get("X-Danaco-Klucz"), None))
         self._odpowiedz(200, {"stan": "ok"})
 
     def do_POST(self):
         cialo = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
-        AtrapaApi.zadania.append(("POST", self.path, self.headers.get("X-Danaco-Klucz"), cialo))
+        MockApi.zadania.append(("POST", self.path, self.headers.get("X-Danaco-Klucz"), cialo))
         if self.path == "/artykul" and cialo.get("brak"):
             self._odpowiedz(404, {"blad": "nie ma"})
         else:
@@ -44,27 +44,27 @@ def uruchom(obsluga):
     return serwer
 
 
-class TestMostuPrzepisow(unittest.TestCase):
+class TestProxyPrzepisow(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.api = uruchom(AtrapaApi)
+        cls.api = uruchom(MockApi)
         M.API = f"http://127.0.0.1:{cls.api.server_address[1]}"
         M.KLUCZ = "klucz-testowy"
         M.DZIENNIK = ""
         M.Obsluga.log_message = lambda *a: None
-        cls.most = uruchom(M.Obsluga)
+        cls.proxy = uruchom(M.Obsluga)
 
     @classmethod
     def tearDownClass(cls):
-        for s in (cls.most, cls.api):
+        for s in (cls.proxy, cls.api):
             s.shutdown()
             s.server_close()
 
     def setUp(self):
-        AtrapaApi.zadania = []
+        MockApi.zadania = []
 
     def zapytaj(self, metoda, sciezka, cialo=None, naglowki=None):
-        p = http.client.HTTPConnection("127.0.0.1", self.most.server_address[1], timeout=10)
+        p = http.client.HTTPConnection("127.0.0.1", self.proxy.server_address[1], timeout=10)
         p.request(metoda, sciezka, body=cialo, headers=naglowki or {})
         o = p.getresponse()
         return o.status, json.loads(o.read())
@@ -72,22 +72,22 @@ class TestMostuPrzepisow(unittest.TestCase):
     def test_czynnosc_z_bialej_listy_idzie_do_api_z_kluczem(self):
         kod, dane = self.zapytaj("POST", "/przepisy/artykul", json.dumps({"akt": "KC", "art": "118"}).encode())
         self.assertEqual((kod, dane["ok"], dane["dane"]["sciezka"]), (200, True, "/artykul"))
-        self.assertEqual(AtrapaApi.zadania, [("POST", "/artykul", "klucz-testowy", {"akt": "KC", "art": "118"})])
+        self.assertEqual(MockApi.zadania, [("POST", "/artykul", "klucz-testowy", {"akt": "KC", "art": "118"})])
 
     def test_metryka_i_orzeczenie_maja_wlasne_sciezki_api(self):
         self.zapytaj("POST", "/metryka", b"{}")
         self.zapytaj("POST", "/orzeczenie", b"{}")
-        self.assertEqual([z[1] for z in AtrapaApi.zadania], ["/aktualnosc", "/eksport"])
+        self.assertEqual([z[1] for z in MockApi.zadania], ["/aktualnosc", "/eksport"])
 
     def test_czynnosc_spoza_listy_odrzucona_bez_wywolania_api(self):
         kod, dane = self.zapytaj("POST", "/usun", b"{}")
         self.assertEqual((kod, dane["kod"]), (404, "poza_bialą_listą"))
-        self.assertEqual(AtrapaApi.zadania, [])
+        self.assertEqual(MockApi.zadania, [])
 
     def test_stan_get_przekazany_jako_get(self):
         kod, dane = self.zapytaj("GET", "/stan")
         self.assertEqual((kod, dane["dane"]), (200, {"stan": "ok"}))
-        self.assertEqual(AtrapaApi.zadania[0][:2], ("GET", "/stan"))
+        self.assertEqual(MockApi.zadania[0][:2], ("GET", "/stan"))
 
     def test_nieznany_get(self):
         self.assertEqual(self.zapytaj("GET", "/artykul")[0], 404)
@@ -96,7 +96,7 @@ class TestMostuPrzepisow(unittest.TestCase):
         self.assertEqual(self.zapytaj("POST", "/szukaj", b"{")[1]["kod"], "zly_json")
         kod, dane = self.zapytaj("POST", "/szukaj", b"{}", {"Content-Length": "abc"})
         self.assertEqual((kod, dane["kod"]), (413, "zly_rozmiar"))
-        self.assertEqual(AtrapaApi.zadania, [])
+        self.assertEqual(MockApi.zadania, [])
 
     def test_blad_api_przekazany_kodem(self):
         kod, dane = self.zapytaj("POST", "/artykul", json.dumps({"brak": True}).encode())
@@ -127,14 +127,14 @@ class TestMostuPrzepisow(unittest.TestCase):
                 M._bramka.release()
         self.assertEqual((kod, dane["kod"]), (503, "baza_obciazona"))
         self.assertLess(czas, 1.5)
-        self.assertEqual(AtrapaApi.zadania, [])
+        self.assertEqual(MockApi.zadania, [])
 
     def test_brak_wolnej_pamieci_odrzuca_zadanie_bez_wywolania_api(self):
         from unittest import mock
         with mock.patch.object(M, "pamiec_wystarczy", return_value=False):
             kod, dane = self.zapytaj("POST", "/artykul", b"{}")
         self.assertEqual((kod, dane["kod"]), (503, "baza_obciazona"))
-        self.assertEqual(AtrapaApi.zadania, [])
+        self.assertEqual(MockApi.zadania, [])
 
     def test_wiele_rownoleglych_zadan_przechodzi_bez_kolejki_i_stalego_limitu(self):
         # Decyzja wlasciciela 12.10.2026: zadnego stalego limitu rownoleglosci (dawniej 4 + kolejka 8 -> 503).

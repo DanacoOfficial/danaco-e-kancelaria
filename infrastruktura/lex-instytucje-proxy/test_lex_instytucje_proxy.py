@@ -1,6 +1,6 @@
-"""Testy most_instytucje.py: biała lista, GET z parametrami, POST z JSON, kody błędów API (atrapa HTTP).
+"""Testy lex_instytucje_proxy.py: biała lista, GET z parametrami, POST z JSON, kody błędów API (mock HTTP).
 
-Uruchomienie: cd infrastruktura/most-instytucje && python3 -m unittest -v
+Uruchomienie: cd infrastruktura/lex-instytucje-proxy && python3 -m unittest -v
 """
 
 import http.client
@@ -9,10 +9,10 @@ import threading
 import unittest
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-import most_instytucje as M
+import lex_instytucje_proxy as M
 
 
-class AtrapaApi(BaseHTTPRequestHandler):
+class MockApi(BaseHTTPRequestHandler):
     zadania: list = []
 
     def _odpowiedz(self, kod, ladunek):
@@ -23,12 +23,12 @@ class AtrapaApi(BaseHTTPRequestHandler):
         self.wfile.write(tresc)
 
     def do_GET(self):
-        AtrapaApi.zadania.append(("GET", self.path, self.headers.get("X-Danaco-Instytucje-Token"), None))
+        MockApi.zadania.append(("GET", self.path, self.headers.get("X-Danaco-Instytucje-Token"), None))
         self._odpowiedz(200, {"zdrowie": "ok"})
 
     def do_POST(self):
         cialo = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
-        AtrapaApi.zadania.append(("POST", self.path, self.headers.get("X-Danaco-Instytucje-Token"), cialo))
+        MockApi.zadania.append(("POST", self.path, self.headers.get("X-Danaco-Instytucje-Token"), cialo))
         if cialo.get("id") == "brak":
             self._odpowiedz(404, {"przyczyna": "nie ma jednostki"})
         elif cialo.get("id") == "zle":
@@ -46,27 +46,27 @@ def uruchom(obsluga):
     return serwer
 
 
-class TestMostuInstytucji(unittest.TestCase):
+class TestProxyInstytucji(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.api = uruchom(AtrapaApi)
+        cls.api = uruchom(MockApi)
         M.API = f"http://127.0.0.1:{cls.api.server_address[1]}"
         M.TOKEN = "token-testowy"
         M.LIMIT_S = 3
         M.Obsluga.log_message = lambda *a: None
-        cls.most = uruchom(M.Obsluga)
+        cls.proxy = uruchom(M.Obsluga)
 
     @classmethod
     def tearDownClass(cls):
-        for s in (cls.most, cls.api):
+        for s in (cls.proxy, cls.api):
             s.shutdown()
             s.server_close()
 
     def setUp(self):
-        AtrapaApi.zadania = []
+        MockApi.zadania = []
 
     def zapytaj(self, metoda, sciezka, cialo=None, naglowki=None):
-        p = http.client.HTTPConnection("127.0.0.1", self.most.server_address[1], timeout=10)
+        p = http.client.HTTPConnection("127.0.0.1", self.proxy.server_address[1], timeout=10)
         p.request(metoda, sciezka, body=cialo, headers=naglowki or {})
         o = p.getresponse()
         return o.status, json.loads(o.read())
@@ -74,24 +74,24 @@ class TestMostuInstytucji(unittest.TestCase):
     def test_get_z_parametrami_idzie_jako_post_z_jsonem_i_tokenem(self):
         kod, dane = self.zapytaj("GET", "/instytucje/szukaj?fraza=S%C4%85d%20Rejonowy&miasto=Krak%C3%B3w")
         self.assertEqual((kod, dane["ok"]), (200, True))
-        self.assertEqual(AtrapaApi.zadania,
+        self.assertEqual(MockApi.zadania,
                          [("POST", "/szukaj", "token-testowy", {"fraza": "Sąd Rejonowy", "miasto": "Kraków"})])
 
     def test_zdrowie_i_stan_sa_get(self):
         self.zapytaj("GET", "/zdrowie")
         self.zapytaj("POST", "/stan", b"{}")
-        self.assertEqual([(z[0], z[1]) for z in AtrapaApi.zadania], [("GET", "/zdrowie"), ("GET", "/stan")])
+        self.assertEqual([(z[0], z[1]) for z in MockApi.zadania], [("GET", "/zdrowie"), ("GET", "/stan")])
 
     def test_spoza_listy_odrzucone(self):
         self.assertEqual(self.zapytaj("GET", "/admin")[1]["kod"], "nieznana_sciezka")
         self.assertEqual(self.zapytaj("POST", "/admin", b"{}")[1]["kod"], "poza_biala_lista")
-        self.assertEqual(AtrapaApi.zadania, [])
+        self.assertEqual(MockApi.zadania, [])
 
     def test_post_wymaga_obiektu_json_i_limitu_rozmiaru(self):
         self.assertEqual(self.zapytaj("POST", "/jednostka", b"[1]")[1]["kod"], "zly_json")
         kod, dane = self.zapytaj("POST", "/jednostka", b"{" + b" " * (M.MAKS_CIALO + 1) + b"}")
         self.assertEqual((kod, dane["kod"]), (413, "zly_rozmiar"))
-        self.assertEqual(AtrapaApi.zadania, [])
+        self.assertEqual(MockApi.zadania, [])
 
     def test_kody_bledow_api_z_przyczyna(self):
         kod, dane = self.zapytaj("POST", "/jednostka", json.dumps({"id": "brak"}).encode())

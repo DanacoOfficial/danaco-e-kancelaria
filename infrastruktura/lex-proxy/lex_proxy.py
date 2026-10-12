@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Most strefy przepisow e-kancelaria.app: Next.js (SSR) -> API bazy prawa LEX.
+"""Proxy strefy przepisow e-kancelaria.app: Next.js (SSR) -> API bazy prawa LEX.
 
 Nasluch wylacznie 127.0.0.1 — wola go tylko serwer aplikacji. Biala lista
 czynnosci: przepuszcza wylacznie odczyt przepisow i orzecznictwa, nigdy
@@ -17,34 +17,34 @@ import urllib.error
 import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-ADRES = os.environ.get("MOST_ADRES", "127.0.0.1")
-PORT = int(os.environ.get("MOST_PORT", "3200"))
-API = os.environ.get("MOST_API", "http://127.0.0.1:8761")
-KLUCZ = os.environ.get("MOST_KLUCZ", "")
+ADRES = os.environ.get("PROXY_ADRES", "127.0.0.1")
+PORT = int(os.environ.get("PROXY_PORT", "3200"))
+API = os.environ.get("PROXY_API", "http://127.0.0.1:8761")
+KLUCZ = os.environ.get("PROXY_KLUCZ", "")
 # Jedyna granica liczby jednoczesnych zapytan: pula polaczen bazy LEX, nie limit produktu. API LEX (api_lex_v2.py)
 # otwiera osobne polaczenie z klastrem na kazde zapytanie, a klaster ma max_connections 100 (udokumentowane
 # w api_lex_v2.zamknij_polaczenie). Domyslne 60 zostawia ok. 40 polaczen dla pozostalych odbiorcow bazy
-# (strona danaco-lex, mosty MCP, budowa). Wartosc podnosi sie razem z max_connections klastra.
-MAKS_POLACZEN_BAZY = int(os.environ.get("MOST_MAKS_POLACZEN", "60"))
-# Rezerwa wolnej pamieci serwera (MemAvailable, MiB): ponizej niej most nie przyjmuje nowych zadan.
-PAMIEC_REZERWA_MB = int(os.environ.get("MOST_PAMIEC_REZERWA_MB", "1024"))
+# (strona danaco-lex, proxy MCP, budowa). Wartosc podnosi sie razem z max_connections klastra.
+MAKS_POLACZEN_BAZY = int(os.environ.get("PROXY_MAKS_POLACZEN", "60"))
+# Rezerwa wolnej pamieci serwera (MemAvailable, MiB): ponizej niej proxy nie przyjmuje nowych zadan.
+PAMIEC_REZERWA_MB = int(os.environ.get("PROXY_PAMIEC_REZERWA_MB", "1024"))
 # Limity czasu 8/25 s (bylo 3/6 s): mediana wyszukiwania w API LEX to ~5,5 s, a odczyt
-# przepisu pod obciazeniem bazy przekraczal 3 s — most odpowiadal 504, choc API konczylo
+# przepisu pod obciazeniem bazy przekraczal 3 s — proxy odpowiadal 504, choc API konczylo
 # prace (naprawy po audycie LEX 05.09.2026, poz. 4.1). Bramka API czeka do 30 s.
 # Od 08.10.2026 (audyt, INT-07-04) limit jest CAŁKOWITY: obejmuje oczekiwanie na semafor i odpowiedź API,
-# więc klient (aplikacja/src/lib/przepisy.ts: 9/26 s) dostaje odpowiedź mostu przed własnym limitem.
-LIMIT_SZYBKI_S = float(os.environ.get("MOST_LIMIT_SZYBKI", "8"))
-LIMIT_SZUKAJ_S = float(os.environ.get("MOST_LIMIT_SZUKAJ", "25"))
+# więc klient (aplikacja/src/lib/przepisy.ts: 9/26 s) dostaje odpowiedź proxy przed własnym limitem.
+LIMIT_SZYBKI_S = float(os.environ.get("PROXY_LIMIT_SZYBKI", "8"))
+LIMIT_SZUKAJ_S = float(os.environ.get("PROXY_LIMIT_SZUKAJ", "25"))
 MIN_NA_API_S = 1.0
-# Rozdzial dwoch uslug AI (P-9, § 5.2): ten most obsluguje WYSZUKIWARKE. Nazwa
+# Rozdzial dwoch uslug AI (P-9, § 5.2): ten proxy obsluguje WYSZUKIWARKE. Nazwa
 # uslugi wchodzi do kazdego wiersza dziennika, zeby zuzycia wyszukiwarki nie
-# dalo sie pomylic z zuzyciem analizy prawnej, ktora idzie mostem na 3100.
-USLUGA = os.environ.get("MOST_USLUGA", "wyszukiwarka")
-DZIENNIK = os.environ.get("MOST_DZIENNIK", "")
+# dalo sie pomylic z zuzyciem analizy prawnej, ktora idzie proxy na 3100.
+USLUGA = os.environ.get("PROXY_USLUGA", "wyszukiwarka")
+DZIENNIK = os.environ.get("PROXY_DZIENNIK", "")
 
 
 def pamiec_wystarczy() -> bool:
-    """Czy serwer ma wolna pamiec na kolejne zadanie (brak odczytu /proc/meminfo = tak). Jak w infrastruktura/most/most.py."""
+    """Czy serwer ma wolna pamiec na kolejne zadanie (brak odczytu /proc/meminfo = tak). Jak w infrastruktura/engine-proxy/engine_proxy.py."""
     try:
         with open("/proc/meminfo", encoding="ascii") as plik:
             for wiersz in plik:
@@ -57,7 +57,7 @@ def pamiec_wystarczy() -> bool:
 
 def zapisz(wiersz: str) -> None:
     """Dziennik uslugi. Do 07.09.2026 sciezka byla w konfiguracji, a kod do niej
-    nie pisal — zuzycie mostu przepisow nie zostawialo sladu poza dziennikiem
+    nie pisal — zuzycie proxy przepisow nie zostawialo sladu poza dziennikiem
     systemowym. Blad zapisu nie moze przerwac obslugi zadania."""
     if not DZIENNIK:
         return
@@ -90,10 +90,10 @@ _bramka = threading.BoundedSemaphore(MAKS_POLACZEN_BAZY)
 
 
 class Obsluga(BaseHTTPRequestHandler):
-    server_version = "DanacoMostPrzepisy/1.0"
+    server_version = "DanacoLexProxy/1.0"
 
     def log_message(self, format, *args):
-        print("most-przepisy %s - %s" % (self.address_string(), format % args), flush=True)
+        print("lex-proxy %s - %s" % (self.address_string(), format % args), flush=True)
 
     def _odp(self, kod, ladunek):
         tresc = json.dumps(ladunek, ensure_ascii=False).encode("utf-8")
@@ -153,13 +153,13 @@ class Obsluga(BaseHTTPRequestHandler):
                 data=json.dumps(dane).encode("utf-8"),
                 headers={"Content-Type": "application/json",
                          "X-Danaco-Klucz": KLUCZ,
-                         "User-Agent": "danaco-most-przepisy"},
+                         "User-Agent": "danaco-lex-proxy"},
                 method="POST" if czynnosc != "stan" else "GET",
             )
             if czynnosc == "stan":
                 zad = urllib.request.Request(f"{API}/stan",
                                              headers={"X-Danaco-Klucz": KLUCZ,
-                                                      "User-Agent": "danaco-most-przepisy"})
+                                                      "User-Agent": "danaco-lex-proxy"})
             with urllib.request.urlopen(zad, timeout=max(MIN_NA_API_S, koniec - time.monotonic())) as o:
                 tresc = json.loads(o.read())
                 zapisz(f"czynnosc={czynnosc} kod={o.status} czas_ms={int((time.time() - start) * 1000)}")
@@ -180,9 +180,9 @@ class Obsluga(BaseHTTPRequestHandler):
 
 def main():
     if not KLUCZ:
-        raise SystemExit("Brak MOST_KLUCZ — usluga nie startuje.")
+        raise SystemExit("Brak PROXY_KLUCZ — usluga nie startuje.")
     serwer = ThreadingHTTPServer((ADRES, PORT), Obsluga)
-    print(f"most przepisow ({USLUGA}): {ADRES}:{PORT} -> {API}, pula polaczen {MAKS_POLACZEN_BAZY}", flush=True)
+    print(f"proxy przepisow ({USLUGA}): {ADRES}:{PORT} -> {API}, pula polaczen {MAKS_POLACZEN_BAZY}", flush=True)
     zapisz(f"start port={PORT} api={API}")
     serwer.serve_forever()
 

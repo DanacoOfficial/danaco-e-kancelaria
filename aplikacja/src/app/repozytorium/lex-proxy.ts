@@ -2,11 +2,11 @@
 // Osobny od `src/lib/przepisy.ts`, bo tamten obsługuje kartę wyniku wyszukiwarki
 // (cztery zakresy naraz, doczyt pełnych treści); tu potrzebny jest odczyt
 // pojedynczych jednostek i metryk aktów, z innym profilem obciążenia.
-// Droga jest ta sama: most na 127.0.0.1:3200 → API bazy na 10.66.0.2:8761.
+// Droga jest ta sama: proxy na 127.0.0.1:3200 → API bazy na 10.66.0.2:8761.
 
-const MOST = process.env.PRZEPISY_MOST_URL || "http://127.0.0.1:3200";
+const PROXY = process.env.PRZEPISY_PROXY_URL || "http://127.0.0.1:3200";
 
-// Most trzyma semafor na cztery równoczesne żądania i odrzuca piąte po ośmiu
+// Proxy trzyma semafor na cztery równoczesne żądania i odrzuca piąte po ośmiu
 // sekundach czekania. Nasze partie mają więc szerokość cztery — szersze nie
 // przyspieszają, tylko zamieniają odczyt w 503.
 const SZEROKOSC_PARTII = 4;
@@ -20,7 +20,7 @@ async function wolaj<T>(
   rewalidacja: number,
 ): Promise<T | null> {
   try {
-    const res = await fetch(`${MOST}/${czynnosc}`, {
+    const res = await fetch(`${PROXY}/${czynnosc}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(ladunek),
@@ -162,7 +162,7 @@ export async function pobierzMetrykeAktu(kluczAktu: string): Promise<MetrykaAktu
 // /manifest, /synchronizacja, /stan — żadna nie zwraca listy jednostek).
 // Do czasu jej dodania spis składamy odczytem po numerach: okno numerów
 // podstawowych plus ich odmiany z indeksem górnym. Odczyt okna 24 numerów
-// zmierzony na moście: 1,13 s. Wprost nazwane ograniczenie tej metody: pokazuje
+// zmierzony na proxy: 1,13 s. Wprost nazwane ograniczenie tej metody: pokazuje
 // wyłącznie numerację ciągłą, więc jednostka o numerze spoza okna wymaga
 // przejścia dalej albo wyszukiwania.
 

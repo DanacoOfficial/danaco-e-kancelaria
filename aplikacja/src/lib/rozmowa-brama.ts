@@ -22,8 +22,8 @@ export function sprawdzZrodlo(req: NextRequest): NextResponse | null {
   return null;
 }
 
-// Rozmowa jest drozsza od pojedynczego zapytania — jeden bieg zajmuje silnik na
-// 61-97 s, a silnik ma dwa miejsca rownolegle na obie witryny razem. Stad limit
+// Rozmowa jest drozsza od pojedynczego zapytania — jeden bieg zajmuje engine na
+// 61-97 s, a engine ma dwa miejsca rownolegle na obie witryny razem. Stad limit
 // nizszy niz 10/min z trasy asystenta.
 const OKNO_MS = 60_000;
 const LIMIT = Number(process.env.DANACO_LEX_ROZMOWA_LIMIT_NA_MINUTE || 4);

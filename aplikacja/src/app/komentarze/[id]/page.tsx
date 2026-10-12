@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { czyZalogowany } from "@/lib/sesja";
 import { kartaKomentarza, nazwyAktow } from "@/lib/repozytorium-lex";
 import UkladBazy, { BramkaBazy, BladOdczytu } from "@/components/lex/UkladBazy";
-import { kluczDoSegmentu } from "@/app/repozytorium/most";
+import { kluczDoSegmentu } from "@/app/repozytorium/lex-proxy";
 import { segmentJednostki } from "@/data/przepisy";
 
 export const metadata: Metadata = {

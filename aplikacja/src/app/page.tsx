@@ -57,10 +57,18 @@ const legalServiceSchema = {
   disambiguatingDescription:
     "Usługa oparta na sztucznej inteligencji: analiza sprawy i projekt pisma. Platforma nie jest kancelarią adwokacką ani radcowską i nie reprezentuje klientów przed sądem.",
   serviceType: ["Analiza prawna online", "Projekt pisma procesowego", "Baza przepisów DanacoLex"],
+  // Frazy w danych strukturalnych, nie w treści strony (decyzja właściciela R47): nazwy alternatywne, tematy i zasięg.
+  alternateName: ["Pomoc prawna online", "Analiza prawna online"],
+  knowsAbout: ["sprzeciw od nakazu zapłaty", "pozew o rozwód", "pozew o zapłatę", "pozew o alimenty", "odrzucenie spadku", "zachowek", "odwołanie od wypowiedzenia",
+    "skarga na komornika", "wezwanie do zapłaty", "reklamacja towaru", "kodeksy i akty prawne online", "orzeczenia sądowe"],
   url: "https://e-kancelaria.app",
   provider: { "@id": "https://e-kancelaria.app/#organizacja" },
   priceRange: "149–1000 PLN netto",
-  areaServed: { "@type": "Country", name: "PL" },
+  areaServed: [
+    { "@type": "Country", name: "PL" },
+    ...["Warszawa", "Kraków", "Wrocław", "Poznań", "Gdańsk", "Łódź", "Katowice", "Szczecin", "Lublin", "Bydgoszcz", "Białystok", "Częstochowa", "Toruń", "Gdynia", "Radom"]
+      .map((name) => ({ "@type": "City", name })),
+  ],
   availableLanguage: "pl",
 };
 

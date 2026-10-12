@@ -173,14 +173,14 @@ wyłącznie nazwy kluczy i ścieżki w wartościach (sekcja A3). Właściciel i 
 
 | Stary plik | Nowy plik | Reguła nazw kluczy |
 |---|---|---|
-| `ekancelaria-silnik.env` | `ekancelaria-engine.env` | `engine.sed` |
-| `ekancelaria-silnik-przedsionek.env` | `ekancelaria-engine-staging.env` | `engine.sed` |
-| `ekancelaria-lexarena.env` | `ekancelaria-lexarena-engine.env` | `lexarena.sed` |
-| `ekancelaria-lexarena-przedsionek.env` | `ekancelaria-lexarena-engine-staging.env` | `lexarena.sed` |
-| `ekancelaria-most.env` | `ekancelaria-engine-proxy.env` | `proxy.sed` |
-| `ekancelaria-most-przepisy.env` | `ekancelaria-lex-proxy.env` | `proxy.sed` |
-| `ekancelaria-most-instytucje.env` | `ekancelaria-lex-instytucje-proxy.env` | `proxy.sed` |
-| `ekancelaria.env` (aplikacja; nazwa pliku bez zmiany) | ten sam plik | `aplikacja.sed` (klucze w pliku) |
+| `ekancelaria-silnik.env` | `ekancelaria-engine.env` | `engine.sed` + `wartosci.sed` + `sciezki.sed` |
+| `ekancelaria-silnik-przedsionek.env` | `ekancelaria-engine-staging.env` | `engine.sed` + `wartosci.sed` + `sciezki.sed` |
+| `ekancelaria-lexarena.env` | `ekancelaria-lexarena-engine.env` | `lexarena.sed` + `wartosci.sed` + `sciezki.sed` |
+| `ekancelaria-lexarena-przedsionek.env` | `ekancelaria-lexarena-engine-staging.env` | `lexarena.sed` + `wartosci.sed` + `sciezki.sed` |
+| `ekancelaria-most.env` | `ekancelaria-engine-proxy.env` | `proxy.sed` + `wartosci.sed` + `sciezki.sed` |
+| `ekancelaria-most-przepisy.env` | `ekancelaria-lex-proxy.env` | `proxy.sed` + `wartosci.sed` + `sciezki.sed` |
+| `ekancelaria-most-instytucje.env` | `ekancelaria-lex-instytucje-proxy.env` | `proxy.sed` + `wartosci.sed` + `sciezki.sed` |
+| `ekancelaria.env` (aplikacja; nazwa pliku bez zmiany) | ten sam plik | `aplikacja.sed` (klucze w pliku; ścieżki w wartościach nie występują) |
 | `mcp-lex-ekancelaria.json`, `most-ekancelaria.env`, `ekancelaria-generator-pdf.env` | bez zmian | — |
 
 Konto `ekancelaria-silnik` jest grupą pliku (`root:ekancelaria-silnik`, 0640) dla env engine i LexArena oraz dla
@@ -203,15 +203,23 @@ s/^(#?[[:space:]]*)SILNIK_SKILL_WTYCZKI=/\1ENGINE_SKILL_PLUGIN=/
 s/^(#?[[:space:]]*)SILNIK_AGENCI=/\1ENGINE_AGENTS=/
 s/^(#?[[:space:]]*)SILNIK_/\1ENGINE_/
 
-# lexarena.sed
+# lexarena.sed (po każdej regule szczegółowej "t kluczeOK" omija regułę ogólną, żeby nie podwoić ENGINE)
 s/^(#?[[:space:]]*)LEXARENA_SEKRET=/\1LEXARENA_ENGINE_SECRET=/
+t kluczeOK
 s/^(#?[[:space:]]*)LEXARENA_PRZEDSIONEK_URL=/\1LEXARENA_ENGINE_STAGING_URL=/
+t kluczeOK
 s/^(#?[[:space:]]*)LEXARENA_ODSWIEZANIE_KARENCJI=/\1LEXARENA_ENGINE_ODSWIEZANIE_COOLDOWN=/
+t kluczeOK
 s/^(#?[[:space:]]*)LEXARENA_KARENCJA_/\1LEXARENA_ENGINE_COOLDOWN_/
+t kluczeOK
 s/^(#?[[:space:]]*)LEXARENA_PIASKOWNICA=/\1LEXARENA_ENGINE_SANDBOX=/
+t kluczeOK
 s/^(#?[[:space:]]*)LEXARENA_AGENCI=/\1LEXARENA_ENGINE_AGENTS=/
+t kluczeOK
 s/^(#?[[:space:]]*)LEXARENA_/\1LEXARENA_ENGINE_/
+t kluczeOK
 s/^(#?[[:space:]]*)SILNIK_ZUZYCIE_INNE=/\1ENGINE_ZUZYCIE_INNE=/
+:kluczeOK
 
 # proxy.sed
 s/^(#?[[:space:]]*)MOST_LEXARENA_SEKRET=/\1PROXY_LEXARENA_ENGINE_SECRET=/
@@ -242,7 +250,16 @@ s#(/logs/e-kancelaria-app/(production|staging))/mosty#\1/proxy#g
 s#/ekancelaria-most-przepisy\.log#/ekancelaria-lex-proxy.log#g
 s#/ekancelaria-most\.log#/ekancelaria-engine-proxy.log#g
 s#/var/lib/ekancelaria-silnik#/var/lib/ekancelaria-engine#g
+
+# wartosci.sed (wartości kluczy etapu i nazwa pliku podłączenia; stosować po regułach kluczy, bo wiersze mają już nowe klucze)
+s/^(#?[[:space:]]*(LEXARENA_ENGINE_|ENGINE_)ETAP=)przedsionek$/\1staging/
+s/^(#?[[:space:]]*(LEXARENA_ENGINE_|ENGINE_)ETAP=)produkcja$/\1production/
+s#podlaczenie-przedsionka\.json#podlaczenie-staging.json#g
 ```
+
+Kod porównuje etap z literałami `staging` i `production` (`staging.py`, `domyslne_zuzycie_inne`, kontrola `/stan.etap` w
+`release-*.sh`), więc wartości `przedsionek` i `produkcja` w kluczu etapu muszą zostać zamienione razem z kluczami; inaczej
+staging zachowywałby się jak produkcja. Wartości `PROXY_USLUGA` (`analiza`, `wyszukiwarka`) nie zmieniają się.
 
 Reguły kluczy sprawdzono automatycznie na 142 nazwach zmiennych wyciągniętych z kodu f274f02 (0 rozbieżności z regułami
 użytymi w kodzie).
@@ -359,20 +376,22 @@ kroku B2 (jednostki proxy i monitora działają z tego drzewa, więc scalenie zm
   stary skrypt (patrz sekcja 4); nowy skrypt odmawia ich przywrócenia z komunikatem.
 * **A2. Kopia starych jednostek i skryptów** do powrotu: `git -C repositories/aplikacja archive f274f02 infrastruktura skrypty
   | tar -x -C $TMPDIR/stare-f274f02` (katalog zostaje do końca weryfikacji).
-* **A3. Nowe pliki env obok starych** (tabela 2.1). Dla każdej pary stary -> nowy (przykład dla engine; analogicznie
-  pozostałe z właściwymi `*.sed`; `sciezki.sed` dołączany do każdego pliku z wartościami ścieżek):
+* **A3. Nowe pliki env obok starych** (tabela 2.1). Bloki `*.sed` z sekcji 2.1 zapisać jako osobne pliki w `$TMPDIR`
+  (`engine.sed`, `lexarena.sed`, `proxy.sed`, `aplikacja.sed`, `wartosci.sed`, `sciezki.sed`). Dla każdej pary stary -> nowy
+  złożyć właściwy zestaw w jeden plik i zastosować go (przykład dla engine; analogicznie pozostałe pary z tabeli):
 
   ```bash
   E=/etc/danaco/secrets/e-kancelaria-app
-  sudo sh -c 'sed -E -f "$1" -f "$2" "$3" > "$4" && chown --reference="$3" "$4" && chmod --reference="$3" "$4"' \
-       _ $TMPDIR/engine.sed $TMPDIR/sciezki.sed $E/ekancelaria-silnik.env $E/ekancelaria-engine.env
-  # kontrola bez wartości: zbiór nazw kluczy nowego pliku = stary po regułach, brak starych przedrostków
-  sudo cut -d= -f1 $E/ekancelaria-engine.env | sort | uniq -d          # pusto
-  sudo grep -cE '^(#?[[:space:]]*)(SILNIK|MOST|LEXARENA_[A-Z]*SEKRET)' $E/ekancelaria-engine.env   # 0
-  sudo grep -nE 'silnik|przedsion|wtyczk|/most|alarm' $E/ekancelaria-engine.env | cut -d= -f1       # tylko nazwy kluczy, bez wartości
+  cat $TMPDIR/engine.sed $TMPDIR/wartosci.sed $TMPDIR/sciezki.sed > $TMPDIR/engine-wszystko.sed
+  sudo sh -c 'sed -E -f "$1" "$2" > "$3" && chown --reference="$2" "$3" && chmod --reference="$2" "$3"' \
+       _ $TMPDIR/engine-wszystko.sed $E/ekancelaria-silnik.env $E/ekancelaria-engine.env
+  # kontrole bez wypisywania wartości (wszystkie wyniki: 0 albo pusto)
+  sudo cut -d= -f1 $E/ekancelaria-engine.env | sort | uniq -d                                        # pusto: brak dubli kluczy
+  sudo grep -cE '^(#?[[:space:]]*)(SILNIK_|MOST_|LEXARENA_[A-Z_]*SEKRET)' $E/ekancelaria-engine.env   # 0: brak starych kluczy
+  sudo grep -vE '^[[:space:]]*#' $E/ekancelaria-engine.env | grep -cE '=(przedsionek|produkcja)$|silnik|wtyczk|przedsion|ekancelaria-most|/mosty|data/(most|alarm)'   # 0 (poza odwołaniami do projektu danaco-lex)
   ```
 
-  Dla `ekancelaria.env` (aplikacja) edycja w miejscu przez kopię: nowy plik `ekancelaria.env.nowy`, potem `mv` w kroku B6.
+  Dla `ekancelaria.env` (aplikacja) tak samo, wynik do `ekancelaria.env.nowy` (potem `mv` w kroku B4).
 * **A4. Sekret Workera** `ENGINE_SECRET` (sekcja 2.3, polecenie `wrangler secret put`); stary Worker nadal działa.
 * **A5. Zmiany w `danaco-config`** (sekcja 2.4) jako commity w repozytoriach, jeszcze niewdrożone na serwer.
 * **A6. Sprawdzenia przed oknem**: `curl -s 127.0.0.1:8792/stan` -> `licznik.w_toku`, `w_kolejce`, `w_przekazaniu` równe 0;
@@ -504,7 +523,7 @@ Powrót jest możliwy do końca kroku C bez utraty danych (dane przeniesione `mv
 | `danaco-lex-silnik.service`, `LEX_SILNIK_LIMIT_CZASU`, `LEX_SILNIK_ROWNOLEGLE` | silnik projektu danaco-lex.pl (port 8793); my tylko go wołamy |
 | `atrapa_api.py` (`danaco-code-cli-config/skills/scripts/`), `claude-produkcja`, `claude-przedsionek`, `DANACO_MIEJSCE`, katalog `miejsca/`, pola `miejsce`/`wersja: "produkcja"` w poleceniach | narzędzie wspólne serwera `danaco-code-cli` — jego polecenia, pola i pliki (`miejsce.json`) nie podlegają tej zmianie |
 | pliki `WYDANIE` i `KONTROLA` w katalogach release, klucze `produkcja=`, `proba=`, `wydanie=` w `WYDANIE` i `PUNKT` | format zapisu istniejących release i punktów na dysku; czyta je stary i nowy kod (klucze `staging=` i `check_analysis=` w `KONTROLA` są nowe: sekcja B8) |
-| punkty przywracania sprzed zmiany: katalog `wydania/`, `rodzaj=silnik\|wtyczka`, klucze `silnik_*` w `PUNKT` (40 punktów aplikacji i 6 punktów engine na dysku) | czyta je wyłącznie stary skrypt (`git show f274f02:skrypty/punkty-przywracania.sh`); nowe punkty mają układ `releases/`, `rodzaj=engine\|plugin`, klucze `engine_*` |
+| punkty przywracania sprzed zmiany: katalog `wydania/`, `rodzaj=silnik\|wtyczka`, klucze `silnik_*` w `PUNKT` (40 punktów aplikacji i 6 punktów engine na dysku) | przywraca je wyłącznie stary skrypt (`git show f274f02:skrypty/punkty-przywracania.sh`); nowy `rollback-points.sh lista` pokazuje dla nich puste kolumny, `przywroc` odmawia z odesłaniem do starego skryptu, a kopia `przywroc ID --do KATALOG` działa bez zmian; nowe punkty mają układ `releases/`, `rodzaj=engine\|plugin`, klucze `engine_*` |
 | `"karencja"` w dzienniku zużycia kont (`zuzycie-kont.jsonl`) | nowy kod nadal odczytuje wpisy `karencja` obok `cooldown`, żeby trwające limity kont przeżyły restart |
 | kolumny D1 `proba_cli`, `proba_id`; `RETENCJA_TRYB` (`proba`, `wykonaj`); `analizy_cli` | schemat bazy i wartości kontraktu (zmiana to migracja, nie zmiana nazwy); „próba” = ponowienie, nie test |
 | `karencja` w znaczeniu okresu ochronnego abonamentu (`worker/src/lib/plan-konta.ts`, `routes/abonamenty.ts`, `routes/produkty.ts`, trzy testy Workera) | termin biznesowy płatności, nie nazwa składnika |

@@ -304,10 +304,6 @@ przywroc() {
     esac
   done
   local f=$PUNKTY/$ID/PUNKT apl sp ww wc
-  # Punkty sprzed zmiany nazw (12.10.2026) mają katalog wydania/ i klucze silnik_*: czyta je wyłącznie stary skrypt.
-  if [ -d "$PUNKTY/$ID/wydania" ]; then
-    blad "punkt $ID ma układ sprzed zmiany nazw; użyj starego skryptu: git -C $REPO show f274f02:skrypty/punkty-przywracania.sh (opis: infrastruktura/dokumentacja/ZMIANA-NAZW-2026-10.md)"
-  fi
   apl=$(pole "$f" aplikacja_release); sp=$(pole "$f" engine_production_release)
   wc=$(pole "$f" worker_commit); ww=$(pole "$f" worker_wersja)
   echo "== punkt $ID (stan z $(pole "$f" stan_z)) $([ "$wyk" = 1 ] && echo WYKONANIE || echo 'podgląd; wykonanie: --wykonaj')"
@@ -326,6 +322,10 @@ przywroc() {
     return 0
   fi
 
+  # Punkty sprzed zmiany nazw (12.10.2026) mają katalog wydania/ i klucze silnik_*: czyta je wyłącznie stary skrypt (kopia --do KATALOG działa także dla nich).
+  if [ -d "$PUNKTY/$ID/wydania" ]; then
+    blad "punkt $ID ma układ sprzed zmiany nazw; użyj starego skryptu: git -C $REPO show f274f02:skrypty/punkty-przywracania.sh (opis: infrastruktura/dokumentacja/ZMIANA-NAZW-2026-10.md)"
+  fi
   if [ "$SKLAD" = engine ]; then
     local rodzaj wyd
     rodzaj=$(pole "$f" rodzaj); wyd=$(pole "$f" wydanie)

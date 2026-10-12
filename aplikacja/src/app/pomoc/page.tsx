@@ -9,7 +9,7 @@ import { POMOC_WSPOLNE, STRONY_POMOCY } from "@/data/landing-pomoc";
 import { DopisekNetto } from "@/components/ui/CenaNetto";
 
 const OPIS =
-  "Nakaz zapłaty, windykacja, rozwód, alimenty, spadek, praca, najem, umowy i reklamacje. Wybierz temat i sprawdź, jak wygląda analiza sprawy online.";
+  "Szybka pomoc prawna online: sprzeciw od nakazu zapłaty, pozew o rozwód, alimenty, spadek, wypowiedzenie, komornik, reklamacja. Wybierz temat sprawy.";
 
 export const metadata: Metadata = {
   title: "Pomoc prawna online według tematu sprawy",

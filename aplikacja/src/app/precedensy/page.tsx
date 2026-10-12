@@ -8,9 +8,9 @@ import { precedensy, precedensyMeta } from "@/data/precedensy";
 import { ParagraphIcon, JusticeIcon } from "@/components/icons/LegalIcons";
 
 export const metadata: Metadata = {
-  title: "Biblioteka Precedensów",
+  title: "Orzeczenia sądowe — Biblioteka Precedensów",
   description:
-    "Strukturyzowana baza precedensów prawa polskiego: sygnatura, teza, stan faktyczny, uzasadnienie, praktyczne wnioski. Orzecznictwo SN, SA, ETPC, TSUE.",
+    "Orzeczenia sądowe i linie orzecznicze: sygnatura, teza, stan faktyczny, uzasadnienie, wnioski. Orzecznictwo SN, SA, ETPC i TSUE w jednej bibliotece.",
   keywords: [
     "biblioteka precedensów",
     "baza orzecznictwa polska",

@@ -33,7 +33,7 @@ export const metadata: Metadata = {
   // Marka na początku tytułu: strona główna była na pozycjach 65–96 dla własnej nazwy (SEO-N1).
   title: { absolute: `e-kancelaria.app — pomoc prawna online, pismo ${KROTKO_CZAS_ANALIZY}` },
   description:
-    "Pomoc prawna online w całej Polsce: pozew, rozwód, alimenty, sprzeciw od nakazu zapłaty, analiza umów. Analiza od 149 zł netto, gotowe pismo procesowe od 399 zł netto, bez rejestracji.",
+    `Pomoc prawna online: sprzeciw od nakazu zapłaty, pozew o rozwód, alimenty, spadek. Analiza od 149 zł netto, pismo od 399 zł netto, wynik ${KROTKO_CZAS_ANALIZY}.`,
   alternates: { canonical: "https://e-kancelaria.app" },
   openGraph: {
     title: `e-kancelaria.app — pomoc prawna online, pismo ${KROTKO_CZAS_ANALIZY}`,
@@ -53,6 +53,10 @@ const legalServiceSchema = {
   "@type": "LegalService",
   name: "e-kancelaria.app",
   description: "Platforma pomocy prawnej online — analiza dokumentów, strategia działania i gotowe pisma procesowe",
+  // Dla fraz „adwokat”, „radca”, „kancelaria”: usługa AI bez reprezentacji — dane strukturalne mówią to wprost.
+  disambiguatingDescription:
+    "Usługa oparta na sztucznej inteligencji: analiza sprawy i projekt pisma. Platforma nie jest kancelarią adwokacką ani radcowską i nie reprezentuje klientów przed sądem.",
+  serviceType: ["Analiza prawna online", "Projekt pisma procesowego", "Baza przepisów DanacoLex"],
   url: "https://e-kancelaria.app",
   provider: { "@id": "https://e-kancelaria.app/#organizacja" },
   priceRange: "149–1000 PLN netto",

@@ -13,7 +13,7 @@ import PrzepisyWSprawach from "@/components/seo/PrzepisyWSprawach";
 export const metadata: Metadata = {
   title: "Usługi prawne online — analiza i pisma",
   description:
-    "Usługi prawne online (usługa AI, bez reprezentacji): pozew o rozwód, alimenty, sprzeciw od nakazu zapłaty, spadek, prawo pracy, windykacja — w 15 miastach.",
+    "Usługi prawne online: pozew o rozwód, alimenty, sprzeciw od nakazu zapłaty, spadek, prawo pracy, windykacja — w 15 miastach.",
   keywords: [
     "usługi prawne online",
     "pomoc prawna w Polsce",

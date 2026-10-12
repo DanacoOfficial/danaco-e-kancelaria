@@ -39,7 +39,7 @@ const REZERWACJA_ROZLICZENIA_MS = 21 * 24 * GODZIN_MS;
 export const ZNACZNIK_NIEUDANEJ_SESJI = "nieudana-sesja:";
 // Rabat early-access LexArena przypisany do jednego zamówienia (PŁ-05); po tym czasie bez płatności wraca do puli.
 const REZERWACJA_RABATU_MS = 24 * GODZIN_MS;
-// Statusy abonamentu, które trzymają subskrypcję w Stripe (blokują nowy zakup i usunięcie konta).
+// Statusy abonamentu, które trzymają subskrypcję w Stripe (blokują nowy zakup; usunięcie konta je anuluje).
 export const STATUSY_TRWAJACE = "('aktywny', 'zalegly', 'rezygnacja', 'wstrzymany')";
 const PRZYPOMNIENIE_PRZED_TERMINEM_MS = 12 * GODZIN_MS;
 const MIN_OPIS_VIP = 40;
@@ -1163,12 +1163,17 @@ export async function usunWygasleSesjeLexArena(env: Env): Promise<number> {
 
 // ─── RODO: eksport i usunięcie danych produktów ─────────────────────────
 
-/** Aktywny abonament blokuje usunięcie konta: subskrypcja w Stripe musi najpierw zostać zakończona. */
-export async function maAktywnyAbonament(env: Env, userId: string, adres: string): Promise<boolean> {
+/**
+ * Trwające abonamenty i plany konta, które trzymają subskrypcję w Stripe. Samodzielne usunięcie konta ich nie blokuje
+ * (rejestr § 13.2 pkt 1): handler usunięcia najpierw anuluje te subskrypcje w Stripe, żeby płacąca subskrypcja
+ * nie została bez konta.
+ */
+export async function trwajaceSubskrypcje(env: Env, userId: string, adres: string): Promise<Array<{ id: string; subskrypcja: string | null }>> {
   const w = await env.DB.prepare(
-    `SELECT 1 AS jest FROM abonamenty WHERE (user_id = ? OR lower(email) = ?) AND status IN ${STATUSY_TRWAJACE} LIMIT 1`,
-  ).bind(userId, adres).first();
-  return !!w;
+    `SELECT id, stripe_subscription_id AS subskrypcja FROM abonamenty
+     WHERE (user_id = ? OR lower(email) = ?) AND status IN ${STATUSY_TRWAJACE}`,
+  ).bind(userId, adres).all<{ id: string; subskrypcja: string | null }>();
+  return w.results ?? [];
 }
 
 /**

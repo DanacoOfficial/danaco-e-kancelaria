@@ -33,6 +33,8 @@ export const OKRESY_DNI = {
   rezerwacjaPrzestrzeni: 1,
   zapytaniaAi: 90,
   przestrzenPoPlanie: 30,
+  /** Dni po końcu okresu dostępu LexArena: 0 = od razu po końcu dostępu (Regulamin § 8b ust. 8). */
+  sesjeLexArenaPoDostepie: 0,
 } as const;
 
 /** Ta sama domena pseudonimów co przy usunięciu konta (routes/users.ts). */
@@ -298,6 +300,21 @@ async function usunStare(env: Env, o: Required<Opcje>, tabela: string, kolumna: 
   return { kandydaci, zmienione };
 }
 
+/**
+ * Sesje LexArena (brief, transkrypt, raport) po końcu okresu dostępu: Regulamin § 8b ust. 8 przewiduje ich
+ * usunięcie po upływie dostępu. Do 12.10.2026 ten przebieg usuwał je dopiero po 6 latach od zamówienia
+ * (krok produkty_po_okresie), a od razu po końcu dostępu usuwał je tylko zegar w index.ts
+ * (usunWygasleSesjeLexArena) — poza trybem próby i raportem retencji. Teraz obie drogi dają ten sam skutek,
+ * a przebieg retencji go raportuje. Dostęp zwrócony w całości kończy się od razu (dostep_do = chwila zwrotu).
+ */
+async function sesjeLexArenaPoDostepie(env: Env, o: Required<Opcje>): Promise<WynikKroku> {
+  const prog = o.teraz - OKRESY_DNI.sesjeLexArenaPoDostepie * DZIEN_MS;
+  const gdzie = "dostep_id IN (SELECT id FROM lexarena_dostepy WHERE dostep_do < ?)";
+  const kandydaci = await licz(env, `SELECT COUNT(*) AS n FROM lexarena_sesje WHERE ${gdzie}`, prog);
+  const zmienione = o.tryb === "wykonaj" ? await zmien(env, `DELETE FROM lexarena_sesje WHERE ${gdzie}`, prog) : 0;
+  return { kandydaci, zmienione };
+}
+
 /** Anonimowe dzienne liczniki lejka (kolumna `dzien` to data UTC jako tekst): jak zdarzenia statystyczne, 365 dni. */
 async function licznikLejka(env: Env, o: Required<Opcje>): Promise<WynikKroku> {
   const graniczny = new Date(o.teraz - OKRESY_DNI.zdarzeniaStatystyczne * DZIEN_MS).toISOString().slice(0, 10);
@@ -486,6 +503,7 @@ export async function uruchomRetencje(env: Env, opcje: Opcje): Promise<RaportRet
     ["odsylacze_logowania", () => usunStare(env, o, "magic_links", "created_at", OKRESY_DNI.odsylaczeLogowania)],
     ["dziennik_poczty", () => usunStare(env, o, "poczta_dziennik", "created_at", OKRESY_DNI.dziennikPoczty)],
     ["porzucone_koszyki", () => usunStare(env, o, "abandonment", "first_seen_at", OKRESY_DNI.porzuconyKoszyk)],
+    ["sesje_lexarena_po_dostepie", () => sesjeLexArenaPoDostepie(env, o)],
     ["produkty_po_okresie", () => retencjaProduktow(env, o)],
     ["dokumentacja_rozliczeniowa", () => dokumentacjaRozliczeniowa(env, o)],
   ];

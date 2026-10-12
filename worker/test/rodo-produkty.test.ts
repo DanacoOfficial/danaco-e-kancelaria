@@ -34,12 +34,32 @@ describe("RODO: eksport i usunięcie danych produktów", () => {
     expect(JSON.stringify(dane)).not.toContain("access_token");
   });
 
-  it("aktywny abonament blokuje usunięcie konta (409), nic nie jest zmieniane", async () => {
+  it("aktywny abonament nie blokuje usunięcia konta: subskrypcja jest anulowana w Stripe, a abonament zamknięty (rejestr § 13.2 pkt 1)", async () => {
     const { db, cookie } = await konto();
+    db.surowa.prepare("UPDATE abonamenty SET stripe_subscription_id = 'sub_test123456'").run();
+    const wywolania = atrapaFetch();
     const odp = await zadaj(db, cookie, "/users/me/usun", "POST");
-    expect(odp.status).toBe(409);
-    expect((await odp.json() as { kod: string }).kod).toBe("aktywny_abonament");
-    expect(wiersz<{ email: string }>(db, "SELECT email FROM abonamenty").email).toBe("kancelaria@example.com");
+    expect(odp.status).toBe(200);
+    const anulowanie = wywolania.find((w) => w.adres.endsWith("/api/stripe/anuluj-subskrypcje"));
+    expect(anulowanie).toBeTruthy();
+    expect(JSON.parse(anulowanie!.cialo)).toEqual({ subskrypcje: ["sub_test123456"] });
+    expect(anulowanie!.naglowki.get("X-Worker-Secret")).toBeTruthy();
+    const ab = wiersz<{ email: string; status: string; zakonczono_at: number | null }>(db, "SELECT email, status, zakonczono_at FROM abonamenty");
+    expect(ab.status).toBe("zakonczony");
+    expect(ab.zakonczono_at).not.toBeNull();
+    expect(ab.email).toContain("@e-kancelaria.invalid");
+  });
+
+  it("gdy Stripe nie anulował subskrypcji, konto zostaje nietknięte (502), żeby nie została płacąca subskrypcja bez konta", async () => {
+    const { db, cookie } = await konto();
+    db.surowa.prepare("UPDATE abonamenty SET stripe_subscription_id = 'sub_test123456'").run();
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("{}", { status: 502 })));
+    const odp = await zadaj(db, cookie, "/users/me/usun", "POST");
+    expect(odp.status).toBe(502);
+    expect((await odp.json() as { kod: string }).kod).toBe("anulowanie_subskrypcji_nieudane");
+    const ab = wiersz<{ email: string; status: string }>(db, "SELECT email, status FROM abonamenty");
+    expect(ab.email).toBe("kancelaria@example.com");
+    expect(ab.status).toBe("aktywny");
   });
 
   it("po zakończeniu abonamentu usunięcie anonimizuje zamówienia, unieważnia klucze i kasuje sesje LexArena", async () => {

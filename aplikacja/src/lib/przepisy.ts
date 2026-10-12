@@ -13,7 +13,8 @@ function limitMs(nazwa: string, domyslny: number): number {
 }
 export const LIMIT_SZYBKI_MS = limitMs("PRZEPISY_LIMIT_SZYBKI_MS", 17_000);
 export const LIMIT_SZUKAJ_MS = limitMs("PRZEPISY_LIMIT_SZUKAJ_MS", 34_000);
-/** Most przepuszcza do API cztery żądania naraz (MOST_ROWNOLEGLE); doczyt jednej strony wyników nie przekracza tej liczby. */
+/** Doczyt jednej strony wyników idzie po cztery żądania naraz, żeby jedno wyszukiwanie nie zajmowało puli połączeń bazy
+ *  (most nie ma już stałego limitu równoległości — rejestr § 14 pkt 1; granicą jest pula połączeń bazy i wolna pamięć). */
 export const DOCZYT_ROWNOLEGLE = 4;
 
 type OdpowiedzMostu<T> = { ok: boolean; dane?: T; kod?: string };

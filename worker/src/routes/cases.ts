@@ -1,6 +1,6 @@
 import { Env } from "../index";
 import { authenticate, rowneStalyCzas, sha256Hex } from "../lib/auth";
-import { kluczePlikow, MAX_PLIKOW, MAX_ROZMIAR_LACZNIE, MAX_ROZMIAR_PLIKU } from "../lib/pliki";
+import { kluczePlikow, MAX_ROZMIAR_PLIKU } from "../lib/pliki";
 import { planDozwolony } from "../lib/oferta";
 import { danePismaSprawy, walidujDanePisma } from "../lib/dane-pisma";
 import { zapiszZdarzenie, blad as bladDziennika } from "../lib/dziennik";
@@ -102,8 +102,8 @@ export async function handleCreateCase(request: Request, env: Env): Promise<Resp
     if (body.subtype && (typeof body.subtype !== "string" || !/^[a-z0-9][a-z0-9-]{0,59}$/.test(body.subtype))) {
       return json({ error: "Nieprawidłowy podtyp" }, 400);
     }
-    if (body.fileKeys && (!Array.isArray(body.fileKeys) || body.fileKeys.length > 10)) {
-      return json({ error: "Za dużo plików" }, 400);
+    if (body.fileKeys && !Array.isArray(body.fileKeys)) {
+      return json({ error: "Nieprawidłowa lista plików" }, 400);
     }
     if (body.plan !== undefined && body.plan !== "demo" && !planDozwolony(body.plan)) {
       return json({ error: "Nieznany pakiet", kod: "nieznany_pakiet" }, 400);
@@ -480,20 +480,13 @@ export async function handleUploadFile(request: Request, env: Env): Promise<Resp
     }
     await usunStareRezerwacjeUploadu(env, caseId);
     const obecne = await stanPlikowSprawy(env, caseId, sprawa.file_keys);
-    if (obecne.count >= MAX_PLIKOW) {
-      return json({ error: `Do sprawy można dołączyć najwyżej ${MAX_PLIKOW} plików` }, 409);
-    }
-    if (obecne.bytes + file.size > MAX_ROZMIAR_LACZNIE) {
-      return json({ error: `Łączny rozmiar dokumentów sprawy przekracza ${MAX_ROZMIAR_LACZNIE / 1024 / 1024} MB` }, 413);
-    }
-
     const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_").slice(0, 100);
     const key = `${caseId}/${crypto.randomUUID()}-${safeName}`;
     const idRezerwacji = crypto.randomUUID();
     const teraz = Date.now();
     // D1 batch jest jedną transakcją: synchronizuje znany wcześniej stan R2,
-    // a następnie zakłada rezerwację tylko wtedy, gdy limit wytrzyma sumę
-    // wszystkich uploadów już zapisanych i oczekujących.
+    // a następnie zakłada rezerwację, o ile sprawa wciąż przyjmuje dokumenty.
+    // Liczby plików ani sumy rozmiarów nie ograniczamy (rejestr § 14 pkt 1).
     const [stanBazy, rezerwacja] = await env.DB.batch([
       env.DB.prepare(
         `UPDATE cases SET file_bytes = MAX(COALESCE(file_bytes, 0), ?),
@@ -503,33 +496,17 @@ export async function handleUploadFile(request: Request, env: Env): Promise<Resp
       env.DB.prepare(
         `INSERT INTO case_file_upload_reservations (id, case_id, file_key, size_bytes, created_at)
          SELECT ?, c.id, ?, ?, ? FROM cases c
-         WHERE c.id = ? AND c.status IN ('pending', 'paid')
-           AND COALESCE(c.file_bytes, 0) + COALESCE((
-             SELECT SUM(r.size_bytes) FROM case_file_upload_reservations r WHERE r.case_id = c.id
-           ), 0) + ? <= ?
-           AND COALESCE(c.file_count, 0) + (
-             SELECT COUNT(*) FROM case_file_upload_reservations r WHERE r.case_id = c.id
-           ) < ?`,
-      ).bind(idRezerwacji, key, file.size, teraz, caseId, file.size, MAX_ROZMIAR_LACZNIE, MAX_PLIKOW),
+         WHERE c.id = ? AND c.status IN ('pending', 'paid')`,
+      ).bind(idRezerwacji, key, file.size, teraz, caseId),
     ]);
     if (!stanBazy.meta?.changes) {
       return json({ error: "Analiza tej sprawy już ruszyła. Dokument prześlij na support@e-kancelaria.app." }, 409);
     }
     if (!rezerwacja.meta?.changes) {
-      const current = await env.DB.prepare(
-        `SELECT status,
-                COALESCE(file_bytes, 0) + COALESCE((SELECT SUM(size_bytes) FROM case_file_upload_reservations WHERE case_id = cases.id), 0) AS bytes,
-                COALESCE(file_count, 0) + (SELECT COUNT(*) FROM case_file_upload_reservations WHERE case_id = cases.id) AS count
-         FROM cases WHERE id = ?`,
-      ).bind(caseId).first<{ status: string; bytes: number; count: number }>();
+      const current = await env.DB.prepare("SELECT status FROM cases WHERE id = ?")
+        .bind(caseId).first<{ status: string }>();
       if (!current || (current.status !== "pending" && current.status !== "paid")) {
         return json({ error: "Analiza tej sprawy już ruszyła. Dokument prześlij na support@e-kancelaria.app." }, 409);
-      }
-      if (current.count >= MAX_PLIKOW) {
-        return json({ error: `Do sprawy można dołączyć najwyżej ${MAX_PLIKOW} plików` }, 409);
-      }
-      if (current.bytes + file.size > MAX_ROZMIAR_LACZNIE) {
-        return json({ error: `Łączny rozmiar dokumentów sprawy przekracza ${MAX_ROZMIAR_LACZNIE / 1024 / 1024} MB` }, 413);
       }
       return json({ error: "Nie udało się zarezerwować miejsca na plik. Spróbuj ponownie." }, 409);
     }
@@ -583,7 +560,7 @@ export type WynikDolaczenia = { ok: true; klucz: string } | { ok: false; status:
 
 /**
  * Dołączenie do sprawy dokumentu z przestrzeni konta (kopia obiektu R2). Te same limity i ta sama
- * rezerwacja co przy wgraniu pliku z kreatora: najwyżej 10 plików i 60 MB, wyłącznie do startu analizy.
+ * rezerwacja co przy wgraniu pliku z kreatora: bez limitu liczby plików i sumy rozmiarów, wyłącznie do startu analizy.
  */
 export async function dolaczPlikDoSprawy(
   env: Env, caseId: string, plik: { nazwa: string; typ: string; rozmiar: number; tresc: ReadableStream | ArrayBuffer },
@@ -607,15 +584,10 @@ export async function dolaczPlikDoSprawy(
     env.DB.prepare(
       `INSERT INTO case_file_upload_reservations (id, case_id, file_key, size_bytes, created_at)
        SELECT ?, c.id, ?, ?, ? FROM cases c
-       WHERE c.id = ? AND c.status IN ('pending', 'paid')
-         AND COALESCE(c.file_bytes, 0) + COALESCE((SELECT SUM(r.size_bytes) FROM case_file_upload_reservations r WHERE r.case_id = c.id), 0) + ? <= ?
-         AND COALESCE(c.file_count, 0) + (SELECT COUNT(*) FROM case_file_upload_reservations r WHERE r.case_id = c.id) < ?`,
-    ).bind(idRezerwacji, key, plik.rozmiar, Date.now(), caseId, plik.rozmiar, MAX_ROZMIAR_LACZNIE, MAX_PLIKOW),
+       WHERE c.id = ? AND c.status IN ('pending', 'paid')`,
+    ).bind(idRezerwacji, key, plik.rozmiar, Date.now(), caseId),
   ]);
-  if (!stanBazy.meta?.changes) return { ok: false, status: 409, blad: "Analiza tej sprawy już ruszyła." };
-  if (!rezerwacja.meta?.changes) {
-    return { ok: false, status: 413, blad: `Do sprawy można dołączyć najwyżej ${MAX_PLIKOW} plików o łącznym rozmiarze ${MAX_ROZMIAR_LACZNIE / 1024 / 1024} MB.` };
-  }
+  if (!stanBazy.meta?.changes || !rezerwacja.meta?.changes) return { ok: false, status: 409, blad: "Analiza tej sprawy już ruszyła." };
   try {
     await env.FILES.put(key, plik.tresc, {
       httpMetadata: { contentType: plik.typ },

@@ -345,7 +345,7 @@ describe("Cennik B2B kredytowy", () => {
     expect(saldoKonta(s, id)).toBe(5_000);
     expect(wiersz<{ n: number }>(s.db, "SELECT COUNT(*) AS n FROM abonamenty").n).toBe(0);
     const tekst = await (await zadanie(s, "/abonament", { headers: zCookie(cookie) })).text();
-    expect(JSON.parse(tekst)).toEqual({ abonament: null, b2b: { kredyty: 5_000, klucze: [], maksKluczy: 5 } });
+    expect(JSON.parse(tekst)).toEqual({ abonament: null, b2b: { kredyty: 5_000, klucze: [], maksKluczy: null } });
     expect(tekst).not.toMatch(/przelicznik|2500|2 500|kredytyCzynnosci/);
   });
 
@@ -384,7 +384,7 @@ describe("Cennik B2B kredytowy", () => {
     expect(wiersze(s.db, "SELECT powod FROM kredyty_ruchy WHERE zapytanie_id = ? ORDER BY powod", caseId)).toEqual([{ powod: "analiza" }, { powod: "zwrot_analizy" }]);
   });
 
-  it("klucz API konta B2B: Bearer zleca analizę, odczytuje wynik i saldo; po unieważnieniu 401; limit pięciu kluczy", async () => {
+  it("klucz API konta B2B: Bearer zleca analizę, odczytuje wynik i saldo; po unieważnieniu 401; bez limitu liczby kluczy", async () => {
     const s = swiat();
     const { cookie } = await kontoB2B(s);
     const nowy = await (await jsonPost(s, "/abonament/klucz", { nazwa: "integracja" }, zCookie(cookie))).json() as { id: string; klucz: string };
@@ -399,8 +399,9 @@ describe("Cennik B2B kredytowy", () => {
     expect(await (await zadanie(s, "/v1/limity", { headers: bearer })).json()).toEqual({ kredyty: 5_000 - kredytyCzynnosci("analiza") });
     expect((await jsonPost(s, "/abonament/klucz/uniewaznij", { id: nowy.id }, zCookie(cookie))).status).toBe(200);
     expect((await zadanie(s, "/v1/limity", { headers: bearer })).status).toBe(401);
-    for (let i = 0; i < 5; i++) expect((await jsonPost(s, "/abonament/klucz", {}, zCookie(cookie))).status).toBe(200);
-    expect((await jsonPost(s, "/abonament/klucz", {}, zCookie(cookie))).status).toBe(409);
+    // Rejestr § 14 pkt 1: liczby aktywnych kluczy nie ograniczamy (dawniej piąty był ostatnim, szósty dawał 409).
+    for (let i = 0; i < 7; i++) expect((await jsonPost(s, "/abonament/klucz", {}, zCookie(cookie))).status).toBe(200);
+    expect(wiersze(s.db, "SELECT id FROM konto_klucze_api WHERE uniewazniono_at IS NULL")).toHaveLength(7);
   });
 
   it.skipIf(!existsSync(PLIK_PRZYKLADU))("przykład POST /v1/analizy ze strony /dla-firm przechodzi i zwraca te same pola (SALES-08)", async () => {

@@ -22,8 +22,12 @@ import { OKRESY_DNI } from "../lib/retencja";
 
 const MB = 1024 * 1024;
 const MAKS_ROZMIAR_PLIKU = 20 * MB;
-const MAKS_NOTATKI_B = 200 * 1024;
-const MAKS_POZYCJI = 2000;
+// Notatka to plik tekstowy: ten sam techniczny sufit co plik (20 MB, rejestr § 4 pkt 2).
+// Ogranicza ją przede wszystkim przestrzeń konta zgodnie z planem. Liczby pozycji
+// w przestrzeni nie ograniczamy; stała poniżej to wyłącznie górna granica jednej
+// odpowiedzi wykazu (rozmiar odpowiedzi D1), nie limit konta.
+const MAKS_NOTATKI_B = MAKS_ROZMIAR_PLIKU;
+const MAKS_POZYCJI_W_WYKAZIE = 20000;
 const WZOR_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const TYPY_PRZESTRZENI = [...ALLOWED_MIME_TYPES, "text/plain"];
 const RODZAJE = ["plik", "notatka", "eksport-lex"] as const;
@@ -120,7 +124,7 @@ async function wykazPrzestrzeni(request: Request, env: Env): Promise<Response> {
   if (!u) return BRAK_SESJI();
   const pozycje = await env.DB.prepare(
     `SELECT id, rodzaj, nazwa, typ, rozmiar, zrodlo, created_at, updated_at FROM konto_pliki
-     WHERE user_id = ? AND status = 'gotowy' ORDER BY created_at DESC LIMIT ${MAKS_POZYCJI}`,
+     WHERE user_id = ? AND status = 'gotowy' ORDER BY created_at DESC LIMIT ${MAKS_POZYCJI_W_WYKAZIE}`,
   ).bind(u.id).all<Omit<PozycjaPrzestrzeni, "klucz">>();
   const analizy = await env.DB.prepare(
     `SELECT id, category, plan, konto_bajty, konto_zachowane_at, created_at FROM cases
@@ -144,10 +148,9 @@ async function zarezerwuj(
   const w = await env.DB.prepare(
     `INSERT INTO konto_pliki (id, user_id, rodzaj, nazwa, typ, rozmiar, klucz, zrodlo, status, created_at, updated_at)
      SELECT ?, ?, ?, ?, ?, ?, ?, ?, 'rezerwacja', ?, ?
-     WHERE ${SQL_ZAJETA_PRZESTRZEN} + ? <= ?
-       AND (SELECT COUNT(*) FROM konto_pliki WHERE user_id = ?) < ?`,
+     WHERE ${SQL_ZAJETA_PRZESTRZEN} + ? <= ?`,
   ).bind(poz.id, userId, poz.rodzaj, poz.nazwa, poz.typ, poz.rozmiar, klucz, poz.zrodlo, teraz, teraz,
-    userId, userId, poz.rozmiar, limitB, userId, MAKS_POZYCJI).run();
+    userId, userId, poz.rozmiar, limitB).run();
   return (w.meta?.changes ?? 0) > 0 ? klucz : null;
 }
 
@@ -215,7 +218,7 @@ async function nowaNotatka(request: Request, env: Env): Promise<Response> {
   const tresc = String(d.tresc ?? "").replace(/\u0000/g, "").trim();
   if (!tresc) return json({ error: "Notatka jest pusta." }, 400);
   const bajty = new TextEncoder().encode(`${tytul}\n\n${tresc}`);
-  if (bajty.length > MAKS_NOTATKI_B) return json({ error: "Notatka jest zbyt długa (najwyżej 200 KB).", kod: "za_dluga" }, 413);
+  if (bajty.length > MAKS_NOTATKI_B) return json({ error: `Notatka jest zbyt długa (najwyżej ${MAKS_NOTATKI_B / MB} MB).`, kod: "za_dluga" }, 413);
   const { plan } = await planUzytkownika(env, u.id);
   const id = crypto.randomUUID();
   const zrodlo = typeof d.zrodlo === "object" && d.zrodlo ? oczyscZrodlo(JSON.stringify(d.zrodlo)) : oczyscZrodlo(d.zrodlo);
@@ -241,7 +244,7 @@ async function zmienNotatke(id: string, request: Request, env: Env): Promise<Res
   const tresc = String(d.tresc ?? "").replace(/\u0000/g, "").trim();
   if (!tresc) return json({ error: "Notatka jest pusta." }, 400);
   const bajty = new TextEncoder().encode(`${tytul}\n\n${tresc}`);
-  if (bajty.length > MAKS_NOTATKI_B) return json({ error: "Notatka jest zbyt długa (najwyżej 200 KB).", kod: "za_dluga" }, 413);
+  if (bajty.length > MAKS_NOTATKI_B) return json({ error: `Notatka jest zbyt długa (najwyżej ${MAKS_NOTATKI_B / MB} MB).`, kod: "za_dluga" }, 413);
   const { plan } = await planUzytkownika(env, u.id);
   const zmiana = await env.DB.prepare(
     `UPDATE konto_pliki SET nazwa = ?, rozmiar = ?, updated_at = ?
@@ -306,7 +309,7 @@ async function doSprawy(request: Request, env: Env): Promise<Response> {
   try { d = await request.json() as typeof d; } catch { return json({ error: "Nieprawidłowy JSON" }, 400); }
   const caseId = String(d.caseId ?? "");
   const token = String(d.accessToken ?? "");
-  const ids = Array.isArray(d.pliki) ? d.pliki.filter((x): x is string => typeof x === "string" && WZOR_ID.test(x)).slice(0, 10) : [];
+  const ids = Array.isArray(d.pliki) ? d.pliki.filter((x): x is string => typeof x === "string" && WZOR_ID.test(x)) : [];
   if (!WZOR_ID.test(caseId) || !ids.length) return json({ error: "Wskaż sprawę i pliki." }, 400);
   const sprawa = await env.DB.prepare("SELECT email, user_id, access_token FROM cases WHERE id = ?")
     .bind(caseId).first<{ email: string; user_id: string | null; access_token: string | null }>();
@@ -396,7 +399,8 @@ async function zamowEksport(request: Request, env: Env): Promise<Response> {
   if (dane?.zgodaNaPlatnosc !== true) {
     return json({ error: "Zaznacz zgodę na płatność za eksport danych.", kod: "brak_zgody" }, 400);
   }
-  const uwagi = String(dane.uwagi ?? "").replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, " ").trim().slice(0, MAKS_UWAG);
+  const uwagi = String(dane.uwagi ?? "").replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, " ").trim();
+  if (uwagi.length > MAKS_UWAG) return json({ error: `Uwagi są zbyt długie (najwyżej ${MAKS_UWAG} znaków).`, kod: "uwagi_za_dlugie" }, 400);
   const teraz = Date.now();
   const tpl = templateZamowienieEksportu(u.email, `${opisKwoty(CENA_EKSPORTU_NETTO_GR, "pln")} netto + VAT 23%`, uwagi, teraz);
   const wynik = await wyslijPoczte(env, "eksport-danych", { to: REPLY_TO_DEFAULT, subject: tpl.subject, html: tpl.html, replyTo: u.email });

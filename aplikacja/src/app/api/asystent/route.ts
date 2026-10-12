@@ -11,8 +11,12 @@ export const dynamic = "force-dynamic";
  * Od 07.10.2026 idzie przez Claude Code CLI (`@/lib/asystent-cli`); Worker
  * (`/internal/czat`, API Anthropic) zostaje tylko, gdy CLI nie jest ustawione.
  */
-const MAX_PYTANIE = 1500;
-const MAX_HISTORIA = 6;
+// Granice techniczne rozmiaru żądania (nie limity biznesowe). Przekroczenie
+// pytania kończy się jawnym komunikatem; kontekst rozmowy (historia) jest
+// przycinany do najnowszych wpisów, bo to wyłącznie kontekst, nie dane klienta.
+const MAX_PYTANIE = 8000;
+const MAX_HISTORIA = 20;
+const MAX_ZNAKOW_WPISU_HISTORII = 4000;
 
 function adres(req: NextRequest): string {
   // Caddy wpisuje X-Real-IP z adresu klienta (za Cloudflare: trusted_proxies);
@@ -39,17 +43,6 @@ export async function POST(req: NextRequest) {
       { status: 429 },
     );
   }
-  if (stan.przekroczony === "doba") {
-    await zapiszZuzycie(ANALIZA, { trasa: "/api/asystent", kod: "limit_dzienny", stan });
-    return NextResponse.json(
-      {
-        ok: false,
-        error: "Wyczerpany dzienny limit rozmowy z asystentem. Napisz przez formularz kontaktowy.",
-      },
-      { status: 429 },
-    );
-  }
-
   let body: { pytanie?: string; historia?: unknown; strona?: string };
   try {
     body = (await req.json()) as typeof body;
@@ -57,15 +50,21 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok: false, error: "Nieprawidłowe żądanie" }, { status: 400 });
   }
 
-  const pytanie = String(body.pytanie || "").trim().slice(0, MAX_PYTANIE);
+  const pytanie = String(body.pytanie || "").trim();
   if (!pytanie) return NextResponse.json({ ok: false, error: "Puste pytanie" }, { status: 400 });
+  if (pytanie.length > MAX_PYTANIE) {
+    return NextResponse.json(
+      { ok: false, error: `Pytanie jest zbyt długie (najwyżej ${MAX_PYTANIE} znaków). Skróć je albo podziel na części.` },
+      { status: 413 },
+    );
+  }
 
   const historia = Array.isArray(body.historia)
     ? (body.historia as Array<{ rola?: string; tresc?: string }>)
         .slice(-MAX_HISTORIA)
         .map((w) => ({
           rola: w?.rola === "uzytkownik" ? "uzytkownik" : "asystent",
-          tresc: String(w?.tresc || "").slice(0, 500),
+          tresc: String(w?.tresc || "").slice(0, MAX_ZNAKOW_WPISU_HISTORII),
         }))
     : [];
 

@@ -124,12 +124,17 @@ describe("Dostęp i nowa sesja LexArena", () => {
     expect((await wywolaj(`/lexarena/dostep/${tresc.zamowienieId}?token=${tresc.token}`, {}, db)).status).toBe(404);
   });
 
-  it("nowa sesja: wymaga rodzaju sprawy i opisu, nie przyjmuje spraw karnych, respektuje limit sesji pakietu", async () => {
+  it("sprawa karna nie jest odrzucana automatycznie (rejestr § 14, Z-3)", async () => {
+    const z = await kupione();
+    const karna = await nowaSesja(z.db, z, { kategoria: "podejrzany" });
+    expect(karna.odp.status).toBe(200);
+    expect(karna.tresc.kod).toBeUndefined();
+    expect(wiersz(z.db, "SELECT kategoria FROM lexarena_sesje")).toMatchObject({ kategoria: "podejrzany" });
+  });
+
+  it("nowa sesja: wymaga rodzaju sprawy i opisu, respektuje limit sesji pakietu", async () => {
     const z = await kupione();
     expect((await nowaSesja(z.db, z, { kategoria: "zla" })).odp.status).toBe(400);
-    const karna = await nowaSesja(z.db, z, { kategoria: "podejrzany" });
-    expect(karna.odp.status).toBe(400);
-    expect(karna.tresc.kod).toBe("sprawa_karna");
     expect((await nowaSesja(z.db, z, { brief: "za krótki opis" })).tresc.kod).toBe("krotki_opis");
     const pierwsza = await nowaSesja(z.db, z);
     expect(pierwsza.odp.status).toBe(200);

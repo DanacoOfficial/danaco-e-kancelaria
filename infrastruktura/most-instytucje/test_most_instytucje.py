@@ -108,28 +108,34 @@ class TestMostuInstytucji(unittest.TestCase):
             M.API = stare
         self.assertEqual((kod, dane["kod"]), (504, "przekroczony_czas"))
 
-    def test_oczekiwanie_na_semafor_miesci_sie_w_limicie(self):
-        # INT-07-04: limit mostu jest całkowity (kolejka i API); klient czeka dłużej niż on.
+    def test_brak_wolnej_pamieci_odrzuca_zadanie(self):
         from unittest import mock
-        import time
-        for _ in range(M.LIMIT_ROWNOLEGLE):
-            M._bramka.acquire()
-        try:
-            with mock.patch.object(M, "LIMIT_S", 1.5):
-                start = time.monotonic()
-                kod, dane = self.zapytaj("POST", "/jednostka", b'{"id": "x"}')
-                czas = time.monotonic() - start
-        finally:
-            for _ in range(M.LIMIT_ROWNOLEGLE):
-                M._bramka.release()
-        self.assertEqual((kod, dane["kod"]), (503, "api_obciazone"))
-        self.assertLess(czas, 1.5)
-
-    def test_pelna_kolejka_odrzucana_od_razu(self):
-        from unittest import mock
-        with mock.patch.object(M, "MAKS_KOLEJKI", 0):
+        with mock.patch.object(M, "pamiec_wystarczy", return_value=False):
             kod, dane = self.zapytaj("POST", "/jednostka", b'{"id": "x"}')
         self.assertEqual((kod, dane["kod"]), (503, "api_obciazone"))
+
+    def test_wiele_rownoleglych_zadan_przechodzi_bez_stalego_limitu(self):
+        # Decyzja właściciela 12.10.2026: żadnego stałego limitu równoległości (dawniej 6 + kolejka 12 → 503).
+        wyniki = []
+
+        def wolaj():
+            wyniki.append(self.zapytaj("POST", "/wydzialy", b"{}")[0])
+
+        watki = [threading.Thread(target=wolaj) for _ in range(30)]
+        for w in watki:
+            w.start()
+        for w in watki:
+            w.join()
+        self.assertEqual(wyniki, [200] * 30)
+        for nazwa in ("LIMIT_ROWNOLEGLE", "MAKS_KOLEJKI", "_bramka"):
+            self.assertFalse(hasattr(M, nazwa), nazwa)
+
+    def test_pamiec_wystarczy_czyta_memavailable(self):
+        from unittest import mock
+        with mock.patch.object(M, "PAMIEC_REZERWA_MB", 10 ** 9):
+            self.assertFalse(M.pamiec_wystarczy())
+        with mock.patch.object(M, "PAMIEC_REZERWA_MB", 0):
+            self.assertTrue(M.pamiec_wystarczy())
 
 
 if __name__ == "__main__":

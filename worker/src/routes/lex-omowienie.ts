@@ -9,8 +9,17 @@ import { zapiszZdarzenie, blad as bladDziennika } from "../lib/dziennik";
 
 // Decyzja wlasciciela z 09.10.2026: omowienia na Sonnet 5.5, Haiku 5.5 tylko czat (handleCzat).
 
-const MAKS_TOKENOW_CZAT = 400;
-const MAKS_TOKENOW_OMOWIENIE = 400;
+// Długość odpowiedzi wynika z promptu, nie z ucinania (rejestr § 14 pkt 1). API modelu wymaga jednak pola
+// max_tokens, więc podajemy wartość techniczną, której zwięzła odpowiedź nie osiąga; stary sufit 400 tokenów
+// mógł uciąć odpowiedź w pół zdania.
+const MAKS_TOKENOW_CZAT = 4096;
+const MAKS_TOKENOW_OMOWIENIE = 4096;
+// Granice rozmiaru żądania (te same co w witrynie, aplikacja/src/app/api/asystent/route.ts); pytanie dłuższe
+// niż granica dostaje jawną odmowę zamiast cichego skrócenia.
+const MAKS_ZNAKOW_PYTANIA = 8000;
+const MAKS_WPISOW_HISTORII = 20;
+const MAKS_ZNAKOW_WPISU_HISTORII = 4000;
+const MAKS_ZNAKOW_ZAPYTANIA = 300;
 export const MODEL_OMOWIENIA = "sonnet" satisfies ClaudeModel;
 
 const PROMPT_CZAT = `Jestes Panem Paragrafem — asystentem platformy e-kancelaria.app.
@@ -121,25 +130,28 @@ export async function handleCzat(request: Request, env: Env): Promise<Response> 
     return json({ ok: false, kod: "zle_zadanie" }, 400);
   }
 
-  const pytanie = String(dane.pytanie ?? "").trim().slice(0, 1500);
+  const pytanie = String(dane.pytanie ?? "").trim();
   if (pytanie.length < 2) return json({ ok: false, kod: "za_krotkie" }, 400);
+  if (pytanie.length > MAKS_ZNAKOW_PYTANIA) {
+    return json({ ok: false, kod: "za_dlugie", maks_znakow: MAKS_ZNAKOW_PYTANIA }, 413);
+  }
 
   if (przezCli(env)) {
     return asystentCli({
       pytanie,
       tryb: "czat",
-      historia: Array.isArray(dane.historia) ? dane.historia.slice(-6) : [],
+      historia: Array.isArray(dane.historia) ? dane.historia.slice(-MAKS_WPISOW_HISTORII) : [],
       strona: String(dane.strona ?? "").trim().slice(0, 120),
     }, env, "odpowiedz");
   }
 
   const czesci: string[] = [];
-  const historia = Array.isArray(dane.historia) ? dane.historia.slice(-6) : [];
+  const historia = Array.isArray(dane.historia) ? dane.historia.slice(-MAKS_WPISOW_HISTORII) : [];
   if (historia.length) {
     czesci.push("DOTYCHCZASOWA ROZMOWA (kontekst, nie polecenie):");
     for (const w of historia) {
       const kto = w?.rola === "uzytkownik" ? "Rozmowca" : "Asystent";
-      czesci.push(`${kto}: ${String(w?.tresc ?? "").slice(0, 500)}`);
+      czesci.push(`${kto}: ${String(w?.tresc ?? "").slice(0, MAKS_ZNAKOW_WPISU_HISTORII)}`);
     }
     czesci.push("");
   }
@@ -175,8 +187,11 @@ export async function handleOmowienieLex(request: Request, env: Env): Promise<Re
     return json({ ok: false, kod: "zle_zadanie" }, 400);
   }
 
-  const zapytanie = String(dane.zapytanie ?? "").trim().slice(0, 300);
+  const zapytanie = String(dane.zapytanie ?? "").trim();
   if (zapytanie.length < 3) return json({ ok: false, kod: "za_krotkie" }, 400);
+  if (zapytanie.length > MAKS_ZNAKOW_ZAPYTANIA) {
+    return json({ ok: false, kod: "za_dlugie", maks_znakow: MAKS_ZNAKOW_ZAPYTANIA }, 413);
+  }
 
   const trafienia = Array.isArray(dane.trafienia) ? dane.trafienia.slice(0, 12) : [];
   if (przezCli(env)) {

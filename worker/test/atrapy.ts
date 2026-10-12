@@ -117,6 +117,9 @@ export function atrapaFetch(odpowiedzMostu: (wywolanie: Wywolanie) => Response =
     if (zadanie.url.startsWith("https://e-kancelaria.app/api/dokumenty?")) {
       return new Response(JSON.stringify({ raport: "gotowy", pismo: "gotowy" }), { status: 200 });
     }
+    if (zadanie.url === "https://e-kancelaria.app/api/stripe/anuluj-subskrypcje") {
+      return new Response(JSON.stringify({ ok: true }), { status: 200 });
+    }
     if (zadanie.url.startsWith("https://api.resend.com/")) {
       return new Response(JSON.stringify({ id: "re_" + wywolania.length }), { status: 200 });
     }

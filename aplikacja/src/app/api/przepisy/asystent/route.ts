@@ -8,14 +8,14 @@ import {
   zapiszZuzycie,
   znacznikUslugi,
 } from "@/lib/uslugi-ai";
-import { zrodloDozwolone } from "../zrodlo";
+import { MAKS_ZNAKOW_ZAPYTANIA, zrodloDozwolone } from "../zrodlo";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 /**
  * Omówienie wyników należy do USŁUGI WYSZUKIWARKI (§ 5.2): model Sonnet 5,
- * limit odpowiedzi 500 tokenów, własny klucz, własny licznik zużycia i własny
+ * długość odpowiedzi z promptu (bez stałego limitu tokenów), własny klucz, własny licznik zużycia i własny
  * dziennik. Usługa analizy prawnej pracuje obok, na osobnej trasie i osobnym
  * kluczu — te dwa potoki nie stykają się w żadnym punkcie tego pliku.
  */
@@ -55,7 +55,10 @@ export async function POST(req: NextRequest) {
     return blad("zle_zadanie", "Nieprawidłowe żądanie", 400);
   }
 
-  const zapytanie = String(body.zapytanie || "").trim().slice(0, 300);
+  const zapytanie = String(body.zapytanie || "").trim();
+  if (zapytanie.length > MAKS_ZNAKOW_ZAPYTANIA) {
+    return blad("za_dlugie_zapytanie", `Zapytanie jest zbyt długie (najwyżej ${MAKS_ZNAKOW_ZAPYTANIA} znaków). Skróć je.`, 400);
+  }
   if (zapytanie.length < 3) {
     return blad("za_krotkie_zapytanie", "Wpisz co najmniej trzy znaki.", 400);
   }
@@ -121,7 +124,7 @@ export async function POST(req: NextRequest) {
         "X-Danaco-Usluga": WYSZUKIWARKA.nazwa,
       },
       // Model i limit odpowiedzi jadą w ładunku, żeby odbiorca nie musiał ich
-      // zgadywać z adresu trasy. Limit 500 tokenów obowiązuje TYLKO tu.
+      // zgadywać z adresu trasy. Limitu tokenów domyślnie nie ma.
       body: JSON.stringify({ zapytanie, trafienia, ...znacznikUslugi(WYSZUKIWARKA) }),
       signal: przerwij.signal,
     });

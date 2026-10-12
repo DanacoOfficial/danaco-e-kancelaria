@@ -12,7 +12,6 @@ konfiguracja /etc/danaco/secrets/e-kancelaria-app/ekancelaria-most-instytucje.en
 
 import json
 import os
-import threading
 import time
 import urllib.error
 import urllib.parse
@@ -23,12 +22,15 @@ ADRES = os.environ.get("MOST_ADRES", "127.0.0.1")
 PORT = int(os.environ.get("MOST_PORT", "3400"))
 API = os.environ.get("MOST_API", "http://127.0.0.1:8772")
 TOKEN = os.environ.get("MOST_TOKEN", "")
-LIMIT_ROWNOLEGLE = int(os.environ.get("MOST_ROWNOLEGLE", "6"))
+# Bez stałego limitu równoległości i bez kolejki (decyzja właściciela 12.10.2026, rejestr § 14 pkt 1).
+# Współbieżność zapytań porządkuje sam serwer API instytucji: ma własną przepustkę (DANACO_SZUKAJ_RUCH)
+# i kolejkę połączeń w gnieździe (request_queue_size 128), więc most nie dubluje jej semaforem. Most przyjmuje
+# żądanie, gdy serwer ma wolną pamięć (MemAvailable ≥ MOST_PAMIEC_REZERWA_MB), jak infrastruktura/most/most.py.
+PAMIEC_REZERWA_MB = int(os.environ.get("MOST_PAMIEC_REZERWA_MB", "1024"))
 # Limit CAŁKOWITY żądania (INT-07-04): oczekiwanie na semafor i odpowiedź API. Klient
 # (aplikacja/src/lib/instytucje.ts) musi czekać dłużej niż ten limit, inaczej zdrowa, wolniejsza
 # odpowiedź mostu przychodzi po przerwaniu i wygląda jak awaria.
 LIMIT_S = float(os.environ.get("MOST_LIMIT_S", "8"))
-MAKS_KOLEJKI = int(os.environ.get("MOST_KOLEJKA", "12"))
 MIN_NA_API_S = 1.0
 MAKS_CIALO = 8_000
 
@@ -45,9 +47,17 @@ CZYNNOSCI = {
     "slowniki": "/slowniki",
 }
 
-_bramka = threading.BoundedSemaphore(LIMIT_ROWNOLEGLE)
-_zamek_kolejki = threading.Lock()
-_kolejka = {"czeka": 0}
+
+def pamiec_wystarczy() -> bool:
+    """Czy serwer ma wolną pamięć na kolejne żądanie (brak odczytu /proc/meminfo = tak)."""
+    try:
+        with open("/proc/meminfo", encoding="ascii") as plik:
+            for wiersz in plik:
+                if wiersz.startswith("MemAvailable:"):
+                    return int(wiersz.split()[1]) // 1024 >= PAMIEC_REZERWA_MB
+    except (OSError, ValueError, IndexError):
+        return True
+    return True
 
 
 class Obsluga(BaseHTTPRequestHandler):
@@ -101,17 +111,7 @@ class Obsluga(BaseHTTPRequestHandler):
     def _przekaz(self, czynnosc, dane):
         sciezka = CZYNNOSCI[czynnosc]
         koniec = time.monotonic() + LIMIT_S
-        with _zamek_kolejki:
-            if _kolejka["czeka"] >= MAKS_KOLEJKI:
-                self._odp(503, {"ok": False, "kod": "api_obciazone"})
-                return
-            _kolejka["czeka"] += 1
-        try:
-            zajete = _bramka.acquire(blocking=True, timeout=max(0.0, koniec - time.monotonic() - MIN_NA_API_S))
-        finally:
-            with _zamek_kolejki:
-                _kolejka["czeka"] -= 1
-        if not zajete:
+        if not pamiec_wystarczy():
             self._odp(503, {"ok": False, "kod": "api_obciazone"})
             return
         try:
@@ -136,15 +136,13 @@ class Obsluga(BaseHTTPRequestHandler):
             self._odp(502, {"ok": False, "kod": "zla_odpowiedz_api"})
         except Exception:
             self._odp(504, {"ok": False, "kod": "przekroczony_czas"})
-        finally:
-            _bramka.release()
 
 
 def main():
     if not TOKEN:
         raise SystemExit("Brak MOST_TOKEN — usluga nie startuje.")
     serwer = ThreadingHTTPServer((ADRES, PORT), Obsluga)
-    print(f"most instytucji: {ADRES}:{PORT} -> {API}, rownolegle {LIMIT_ROWNOLEGLE}, limit {LIMIT_S:.0f} s", flush=True)
+    print(f"most instytucji: {ADRES}:{PORT} -> {API}, rezerwa pamieci {PAMIEC_REZERWA_MB} MiB, limit {LIMIT_S:.0f} s", flush=True)
     serwer.serve_forever()
 
 

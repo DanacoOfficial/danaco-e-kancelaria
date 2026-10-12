@@ -14,7 +14,6 @@ import logging.handlers
 import os
 import pathlib
 import sys
-import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
@@ -22,7 +21,36 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import skladanie  # noqa: E402
 
 MAX_WEJSCIA = 2_000_000
-ROWNOLEGLE = threading.BoundedSemaphore(int(os.environ.get("GENERATOR_PDF_ROWNOLEGLE", "3")))
+# Bez stałego limitu równoległości (decyzja właściciela 12.10.2026, rejestr § 14 pkt 1). Granicą jest wolna pamięć
+# serwera (MemAvailable ≥ rezerwa, jak infrastruktura/most/most.py): skład rusza, gdy pamięci wystarcza; do tego czasu
+# żądanie czeka najwyżej CZEKANIE_S sekund, potem dostaje 503 z Retry-After, a witryna ponawia.
+PAMIEC_REZERWA_MB = int(os.environ.get("GENERATOR_PDF_PAMIEC_REZERWA_MB", "1024"))
+CZEKANIE_S = float(os.environ.get("GENERATOR_PDF_CZEKANIE_S", "120"))
+
+
+def pamiec_wystarczy():
+    """Czy serwer ma wolną pamięć na kolejny skład (brak odczytu /proc/meminfo = tak)."""
+    try:
+        with open("/proc/meminfo", encoding="ascii") as plik:
+            for wiersz in plik:
+                if wiersz.startswith("MemAvailable:"):
+                    return int(wiersz.split()[1]) // 1024 >= PAMIEC_REZERWA_MB
+    except (OSError, ValueError, IndexError):
+        return True
+    return True
+
+
+def poczekaj_na_pamiec():
+    """True, gdy pamięci wystarcza (od razu albo po oczekiwaniu do CZEKANIE_S); False = przeciążenie."""
+    koniec = time.monotonic() + CZEKANIE_S
+    while not pamiec_wystarczy():
+        if time.monotonic() >= koniec:
+            return False
+        time.sleep(0.5)
+    return True
+
+
+
 LOG = logging.getLogger("generator-pdf")
 LICZNIK = {"pismo": 0, "raport": 0, "bledy": 0}
 START = time.time()
@@ -95,10 +123,19 @@ class Obsluga(BaseHTTPRequestHandler):
             dane = json.loads(self.rfile.read(dlugosc))
         except (json.JSONDecodeError, UnicodeDecodeError):
             return self._json(400, {"blad": "nieprawidłowy JSON"})
+        if not poczekaj_na_pamiec():
+            LOG.warning("skład %s odrzucony: brak wolnej pamięci", rodzaj)
+            b = json.dumps({"blad": "serwer przeciążony, spróbuj ponownie"}, ensure_ascii=False).encode()
+            self.send_response(503)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Retry-After", "30")
+            self.send_header("Content-Length", str(len(b)))
+            self.end_headers()
+            self.wfile.write(b)
+            return
         t0 = time.time()
         try:
-            with ROWNOLEGLE:
-                plik, nazwa = zloz(rodzaj, dane)
+            plik, nazwa = zloz(rodzaj, dane)
         except BladWejscia as e:
             return self._json(422, {"blad": str(e)})
         except Exception:  # noqa: BLE001 — każdy błąd składu to 500 z wpisem w dzienniku

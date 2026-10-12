@@ -33,8 +33,8 @@ export const KATEGORIE_ZAMOWIEN = categories
   .filter((k) => (KATEGORIE_WORKERA as readonly string[]).includes(k.id))
   .map((k) => ({ id: k.id, etykieta: k.label }));
 
-/** LexArena bez spraw karnych (FAQ strony). */
-export const KATEGORIE_LEXARENY = KATEGORIE_ZAMOWIEN.filter((k) => k.id !== "podejrzany");
+/** LexArena przyjmuje wszystkie rodzaje spraw, także karne (rejestr § 14 pkt 1, Z-3). */
+export const KATEGORIE_LEXARENY = KATEGORIE_ZAMOWIEN;
 
 export interface OfertaProduktu {
   id: string;

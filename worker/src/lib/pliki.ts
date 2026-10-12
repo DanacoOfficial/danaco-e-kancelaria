@@ -2,9 +2,10 @@ import type { Env } from "../index";
 
 // Dokumenty klienta: klucze w cases.file_keys, treść w R2 (FILES). Silnik dostaje
 // je przez most, który pobiera każdy plik z /internal/plik/<klucz>.
-export const MAX_PLIKOW = 10;
+// Limit 20 MB na plik jest w rejestrze decyzji właściciela (§ 4 pkt 2) i zostaje.
+// Limitu liczby plików ani sumy rozmiarów zgłoszenia nie ma (rejestr § 14 pkt 1);
+// ogranicza je wyłącznie przestrzeń konta zgodnie z planem (lib/plan-konta.ts).
 export const MAX_ROZMIAR_PLIKU = 20 * 1024 * 1024;
-export const MAX_ROZMIAR_LACZNIE = 60 * 1024 * 1024;
 
 const WZOR_KLUCZA = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/[0-9a-f-]{36}-[A-Za-z0-9._-]{1,100}$/i;
 
@@ -41,7 +42,7 @@ function odkoduj(wartosc: string | undefined): string {
 /** Metadane plików sprawy z R2 (bez treści). Brakujące obiekty są pomijane. */
 export async function plikiSprawy(caseId: string, fileKeys: unknown, env: Env): Promise<PlikSprawy[]> {
   const wynik: PlikSprawy[] = [];
-  for (const klucz of kluczePlikow(fileKeys).slice(0, MAX_PLIKOW)) {
+  for (const klucz of kluczePlikow(fileKeys)) {
     if (!kluczPoprawny(klucz, caseId)) continue;
     const obiekt = await env.FILES.head(klucz);
     if (!obiekt) continue;

@@ -5,7 +5,7 @@
 
 import { Env } from "../index";
 import { authenticate, clearSessionCookie } from "../lib/auth";
-import { eksportProduktow, instrukcjeUsunieciaProduktow, maAktywnyAbonament } from "./produkty";
+import { eksportProduktow, instrukcjeUsunieciaProduktow, STATUSY_TRWAJACE, trwajaceSubskrypcje } from "./produkty";
 import { SQL_OPLACONA, sqlLicznikOplaconych } from "../lib/platnosc";
 import { DOMENA_USUNIETYCH } from "../lib/konto";
 import { kluczePlikow, plikiSprawy } from "../lib/pliki";
@@ -340,11 +340,16 @@ export async function handleUsunKonto(request: Request, env: Env): Promise<Respo
     .first<{ email: string }>();
   if (!konto) return jsonResponse({ error: "User not found" }, 404);
   const adres = konto.email.trim().toLowerCase();
-  if (await maAktywnyAbonament(env, auth.sub, adres)) {
+  // Aktywny plan albo abonament nie blokuje usunięcia konta (rejestr § 13.2 pkt 1): usuwamy od razu, ale najpierw
+  // anulujemy subskrypcje w Stripe. Gdy anulowanie się nie uda, konto zostaje nietknięte, żeby nie została
+  // płacąca subskrypcja bez konta.
+  const subskrypcje = [...new Set((await trwajaceSubskrypcje(env, auth.sub, adres))
+    .map((a) => a.subskrypcja).filter((s): s is string => !!s))];
+  if (subskrypcje.length && !(await anulujSubskrypcjeWWitrynie(env, subskrypcje))) {
     return jsonResponse({
-      error: "Najpierw zrezygnuj z abonamentu albo planu konta w panelu konta i poczekaj do końca opłaconego okresu — dopiero wtedy konto można usunąć.",
-      kod: "aktywny_abonament",
-    }, 409);
+      error: "Nie udało się anulować subskrypcji w systemie płatności, więc konto nie zostało usunięte. Spróbuj ponownie albo napisz na support@e-kancelaria.app.",
+      kod: "anulowanie_subskrypcji_nieudane",
+    }, 502);
   }
 
   const teraz = Date.now();
@@ -389,6 +394,12 @@ export async function handleUsunKonto(request: Request, env: Env): Promise<Respo
     env.DB.prepare("DELETE FROM magic_links WHERE email = ? OR user_id = ?").bind(adres, auth.sub),
     env.DB.prepare("DELETE FROM abandonment WHERE email = ?").bind(adres),
     env.DB.prepare("DELETE FROM poczta_dziennik WHERE adres = ?").bind(adres),
+    // Subskrypcje są już anulowane w Stripe; zamykamy je też lokalnie, zanim anonimizacja odetnie je od konta
+    // (webhook subscription.deleted nie wyśle wtedy wiadomości na adres pseudonimu).
+    env.DB.prepare(
+      `UPDATE abonamenty SET status = 'zakonczony', zakonczono_at = ?, updated_at = ?
+       WHERE (user_id = ? OR lower(email) = ?) AND status IN ${STATUSY_TRWAJACE}`,
+    ).bind(teraz, teraz, auth.sub, adres),
     ...instrukcjeUsunieciaProduktow(env, auth.sub, adres, pseudonim, teraz),
     env.DB.prepare(
       `UPDATE users SET email = ?, imie_nazwisko = NULL, telefon = NULL, firma = NULL,
@@ -406,6 +417,28 @@ export async function handleUsunKonto(request: Request, env: Env): Promise<Respo
       "Set-Cookie": clearSessionCookie(),
     },
   });
+}
+
+/**
+ * Prosi witrynę (jedyne miejsce z kluczem Stripe) o natychmiastowe anulowanie subskrypcji konta.
+ * true = każda subskrypcja anulowana albo już nieistniejąca; false = nie wolno usuwać konta.
+ */
+async function anulujSubskrypcjeWWitrynie(env: Env, subskrypcje: string[]): Promise<boolean> {
+  if (!env.WORKER_SECRET) return false;
+  const baza = env.FRONTEND_URL || "https://e-kancelaria.app";
+  try {
+    const odp = await fetch(`${baza}/api/stripe/anuluj-subskrypcje`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-Worker-Secret": env.WORKER_SECRET, Origin: "https://e-kancelaria.app" },
+      body: JSON.stringify({ subskrypcje }),
+      signal: AbortSignal.timeout(20_000),
+    });
+    if (!odp.ok) console.error(`Anulowanie subskrypcji przy usunięciu konta: odpowiedź ${odp.status}`);
+    return odp.ok;
+  } catch (e) {
+    console.error("Anulowanie subskrypcji przy usunięciu konta:", e);
+    return false;
+  }
 }
 
 /**

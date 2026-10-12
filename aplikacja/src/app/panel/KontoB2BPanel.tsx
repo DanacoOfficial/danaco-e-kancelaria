@@ -8,7 +8,8 @@ import { ZAKRESY_ANALIZY_B2B } from "@/data/pakiety-b2b";
 
 export interface StanKontaB2B {
   kredyty: number;
-  maksKluczy: number;
+  /** Limitu kluczy nie ma (rejestr § 14 pkt 1); pole zostaje dla zgodności ze starszym Workerem. */
+  maksKluczy?: number | null;
   klucze: Array<{ id: string; prefiks: string; nazwa: string | null; created_at: number; uzyto_at: number | null }>;
 }
 
@@ -124,7 +125,7 @@ export default function KontoB2BPanel({ poczatkowy }: { poczatkowy: StanKontaB2B
           ))}
           {b.klucze.length === 0 && <li className="text-xs text-[var(--color-text-muted)]">Brak kluczy.</li>}
         </ul>
-        <button type="button" onClick={utworzKlucz} disabled={!!trwa || b.klucze.length >= b.maksKluczy}
+        <button type="button" onClick={utworzKlucz} disabled={!!trwa || (typeof b.maksKluczy === "number" && b.klucze.length >= b.maksKluczy)}
           className="px-4 py-2 rounded-[var(--radius-button)] border border-[var(--color-border-default)] text-sm font-semibold disabled:opacity-60">
           Utwórz klucz
         </button>

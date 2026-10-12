@@ -46,7 +46,7 @@ export default function DaneKonta({ newsletterWlaczony }: { newsletterWlaczony: 
       if (res.ok) window.location.href = adresSerwisu("/");
       else {
         const d = (await res.json().catch(() => ({}))) as { error?: string; kod?: string };
-        setBlad(d.kod === "aktywny_abonament" && d.error ? d.error : "Nie udało się usunąć konta. Napisz na support@e-kancelaria.app");
+        setBlad(d.kod === "anulowanie_subskrypcji_nieudane" && d.error ? d.error : "Nie udało się usunąć konta. Napisz na support@e-kancelaria.app");
       }
     } catch {
       setBlad("Brak połączenia z serwerem.");

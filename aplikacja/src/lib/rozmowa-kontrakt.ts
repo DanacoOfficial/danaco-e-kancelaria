@@ -13,11 +13,18 @@ function liczba(nazwa: string, domyslna: number): number {
   return Number.isFinite(w) && w > 0 ? w : domyslna;
 }
 
+// Decyzja właściciela z 12.10.2026 (rejestr § 14 pkt 1): bez sztucznych budżetów
+// rozmowy. Rozmowa kończy się, gdy każdy wątek ma trafienie albo dwie kolejne
+// rundy nie dają nowych trafień (`brak_postepu`). Wartości poniżej to wyłącznie
+// zabezpieczenia techniczne: `rundy_maks*` chroni pętlę przed nieskończonym
+// biegiem, `czas_calkowity_s` odpowiada limitowi czasu silnika wyszukiwarki
+// (LEX_SILNIK_LIMIT_CZASU=300, `rozmowa-silnik.ts`), a `limit_maks` (50 wywołań
+// bazy) i `limit_domyslny` wynikają z granicy API bazy (`hi=50`).
 export const BUDZET = {
-  rundy_maks: liczba("RUNDY_MAKS", 6),
-  rundy_maks_zlozone: liczba("RUNDY_MAKS_ZLOZONE", 10),
+  rundy_maks: liczba("RUNDY_MAKS", 30),
+  rundy_maks_zlozone: liczba("RUNDY_MAKS_ZLOZONE", 30),
   czas_do_pierwszego_wyniku_s: liczba("CZAS_DO_PIERWSZEGO_WYNIKU_S", 20),
-  czas_calkowity_s: liczba("CZAS_CALKOWITY_S", 90),
+  czas_calkowity_s: liczba("CZAS_CALKOWITY_S", 360),
   brak_postepu_rund: liczba("BRAK_POSTEPU_RUND", 2),
   pytania_maks_sesja: liczba("PYTANIA_MAKS_SESJA", 2),
   pytania_maks_tura: liczba("PYTANIA_MAKS_TURA", 1),

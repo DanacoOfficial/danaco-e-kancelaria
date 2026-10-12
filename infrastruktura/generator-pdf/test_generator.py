@@ -225,6 +225,31 @@ class Serwer(unittest.TestCase):
         kod, _, _ = self._zadanie("POST", "/pismo", {"sprawa": SPRAWA}, "s" * 40)
         self.assertEqual(kod, 422)
 
+    def test_brak_wolnej_pamieci_daje_503_po_czekaniu(self):
+        from unittest import mock
+        with mock.patch.object(generator, "pamiec_wystarczy", return_value=False), \
+                mock.patch.object(generator, "CZEKANIE_S", 0.2):
+            kod, _, _ = self._zadanie("POST", "/raport", {"wynik": WYNIK, "sprawa": SPRAWA}, "s" * 40)
+        self.assertEqual(kod, 503)
+
+    def test_rownolegle_zlecenia_bez_stalego_limitu(self):
+        # Decyzja właściciela 12.10.2026: zlecenia nie są ograniczone semaforem (dawniej 3 naraz); o składzie
+        # decyduje wolna pamięć. Pięć równoległych żądań przechodzi, gdy pamięci wystarcza.
+        from unittest import mock
+        self.assertFalse(hasattr(generator, "ROWNOLEGLE"))
+        wyniki = []
+
+        def wolaj():
+            wyniki.append(self._zadanie("POST", "/raport", {"wynik": WYNIK, "sprawa": SPRAWA}, "s" * 40)[0])
+
+        with mock.patch.object(generator, "pamiec_wystarczy", return_value=True):
+            watki = [threading.Thread(target=wolaj) for _ in range(5)]
+            for w in watki:
+                w.start()
+            for w in watki:
+                w.join()
+        self.assertEqual(wyniki, [200] * 5)
+
 
 if __name__ == "__main__":
     unittest.main()

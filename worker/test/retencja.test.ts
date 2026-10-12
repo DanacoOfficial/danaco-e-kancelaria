@@ -299,6 +299,28 @@ describe("Retencja: pozostałe tabele", () => {
     expect(licznik(db, "konsultacje")).toBe(0);
   });
 
+  it("sesje LexArena znikają po końcu dostępu, a nie po 6 latach od zamówienia (Regulamin § 8b ust. 8)", async () => {
+    const db = bazaD1();
+    const zam = db.surowa.prepare(`INSERT INTO zamowienia_produktow (id, produkt_id, rodzaj, email, kwota_gr, cena_bazowa_gr, waluta, status, access_token, created_at, updated_at)
+      VALUES (?, 'lexarena-solo', 'jednorazowy', 'o@example.com', 79900, 79900, 'pln', 'oplacone', ?, ?, ?)`);
+    const dostep = db.surowa.prepare("INSERT INTO lexarena_dostepy (id, zamowienie_id, email, pakiet, sesji_limit, rund_limit, dostep_do, created_at) VALUES (?, ?, 'o@example.com', 'lexarena-solo', 1, 20, ?, ?)");
+    const sesja = db.surowa.prepare("INSERT INTO lexarena_sesje (id, dostep_id, kategoria, brief, created_at, updated_at) VALUES (?, ?, 'windykacja', 'b', 1, 1)");
+    zam.run("z-stary", "t1", przed(200), przed(200));
+    zam.run("z-niedawny", "t2", przed(100), przed(100));
+    zam.run("z-aktywny", "t3", przed(10), przed(10));
+    dostep.run("d-stary", "z-stary", przed(31), przed(200));
+    dostep.run("d-niedawny", "z-niedawny", przed(29), przed(100));
+    dostep.run("d-aktywny", "z-aktywny", przed(-60), przed(10));
+    sesja.run("s-stary", "d-stary");
+    sesja.run("s-niedawny", "d-niedawny");
+    sesja.run("s-aktywny", "d-aktywny");
+    const proba = await uruchomRetencje(srodowisko(db), { tryb: "proba", teraz });
+    expect(proba.kroki.sesje_lexarena_po_dostepie).toMatchObject({ kandydaci: 2, zmienione: 0 });
+    const raport = await uruchomRetencje(srodowisko(db), { tryb: "wykonaj", teraz });
+    expect(raport.kroki.sesje_lexarena_po_dostepie).toMatchObject({ kandydaci: 2, zmienione: 2 });
+    expect(db.surowa.prepare("SELECT id FROM lexarena_sesje ORDER BY id").all()).toEqual([{ id: "s-aktywny" }]);
+  });
+
   it("błąd jednego kroku nie zatrzymuje pozostałych", async () => {
     const db = bazaD1();
     db.surowa.exec("DROP TABLE demo_uzycia");
@@ -312,7 +334,7 @@ describe("Retencja: pozostałe tabele", () => {
     expect(OKRESY_DNI).toMatchObject({
       trescSprawy: 30, odsylaczeLogowania: 30, dziennikPoczty: 90, porzuconyKoszyk: 30,
       zdarzeniaStatystyczne: 365, konsultacja: 30, kontoNiepotwierdzone: 30, wpisyNaduzyc: 30,
-      przestrzenPoPlanie: 30,
+      przestrzenPoPlanie: 30, sesjeLexArenaPoDostepie: 0,
     });
     expect(OKRESY_DNI.dokumentacjaRozliczeniowa).toBeLessThanOrEqual(6 * 365);
   });

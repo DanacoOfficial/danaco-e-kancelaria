@@ -8,8 +8,10 @@ import { dirname } from "path";
  * W e-kancelaria.app pracują DWIE odrębne usługi i nie wolno ich łączyć:
  *
  *  1. WYSZUKIWARKA Danaco LEX — pośrednik między pytającym a bazą. Model
- *     Sonnet 5, limit odpowiedzi `max_tokens = 500` obowiązuje bezwzględnie
- *     i nie wolno go podnieść bez decyzji użytkownika.
+ *     Sonnet 5. Długość odpowiedzi wynika z promptu, nie z ucinania:
+ *     stałego limitu tokenów nie ma (decyzja właściciela z 12.10.2026,
+ *     rejestr § 14 pkt 1). Limit można ustawić wyłącznie zmienną środowiska
+ *     `LEX_WYSZUKIWARKA_MAKS_TOKENOW` (np. awaryjnie).
  *  2. ANALIZA PRAWNA — osobna usługa merytoryczna. Model Opus 5 w trybie low,
  *     limit odpowiedzi jej NIE dotyczy.
  *
@@ -49,7 +51,9 @@ export const WYSZUKIWARKA: Usluga = {
   nazwa: "wyszukiwarka",
   opis: "Wyszukiwarka Danaco LEX",
   model: process.env.LEX_WYSZUKIWARKA_MODEL || "claude-sonnet-5-5",
-  maksTokenowOdpowiedzi: Number(process.env.LEX_WYSZUKIWARKA_MAKS_TOKENOW || 500),
+  maksTokenowOdpowiedzi: Number(process.env.LEX_WYSZUKIWARKA_MAKS_TOKENOW) > 0
+    ? Number(process.env.LEX_WYSZUKIWARKA_MAKS_TOKENOW)
+    : null,
   adres: process.env.LEX_WYSZUKIWARKA_URL || process.env.WORKER_URL || "https://api.e-kancelaria.app",
   sekret: process.env.LEX_WYSZUKIWARKA_SEKRET || process.env.WORKER_SECRET || "",
   dziennik: `${DZIENNIKI}/wyszukiwarka.log`,
@@ -70,8 +74,10 @@ export const ANALIZA: Usluga = {
   sekret: process.env.ANALIZA_SEKRET || process.env.WORKER_SECRET || "",
   dziennik: `${DZIENNIKI}/analiza.log`,
   oknoMs: 60_000,
-  limitWOknie: 6,
-  limitDzienny: 40,
+  // Ochrona przed nadużyciem z jednego adresu (licznik na minutę, odpowiedź 429).
+  // Limitu dobowego na adres nie ma (rejestr § 14 pkt 1).
+  limitWOknie: 20,
+  limitDzienny: null,
 };
 
 // Liczniki zużycia trzymane osobno dla każdej usługi — jedna mapa na obie
@@ -223,8 +229,8 @@ export async function zapiszZuzycie(
 
 /**
  * Ładunek wspólny dla wywołań modelu: jawnie niesie model, tryb i limit
- * odpowiedzi. Po stronie odbiorcy widać wtedy, która usługa woła — a limit
- * 500 tokenów wychodzi z konfiguracji wyszukiwarki, nie ze stałej w trasie.
+ * odpowiedzi. Po stronie odbiorcy widać wtedy, która usługa woła — a ewentualny
+ * limit tokenów (domyślnie brak) wychodzi z konfiguracji usługi, nie ze stałej w trasie.
  */
 export function znacznikUslugi(usluga: Usluga): Record<string, string | number> {
   const z: Record<string, string | number> = { usluga: usluga.nazwa, model: usluga.model };

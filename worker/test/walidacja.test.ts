@@ -199,18 +199,36 @@ describe("POST /files: zawartość pliku zgodna z typem", () => {
     expect(zapisane).toEqual([]);
   });
 
-  it("limit łącznego rozmiaru liczy pliki już zapisane w R2, także spoza file_keys", async () => {
+  it("brak limitu sumy rozmiarów: pliki już zapisane w R2 (także spoza file_keys) nie blokują kolejnego", async () => {
     const db = bazaD1();
     const id = dodajSprawe(db, { status: "pending", file_keys: "[]" });
     const { FILES, obiekty } = magazyn();
-    // Osierocony obiekt po przerwanym uploadzie zajmuje miejsce w R2, choć nie ma go w file_keys.
+    // Dawniej obiekt zbliżony do 60 MB powodował 413; teraz limit sumy nie istnieje (rejestr § 14 pkt 1).
     obiekty.set(`${id}/stary-plik.pdf`, 60 * 1024 * 1024 - 5);
     const formularz = new FormData();
     formularz.append("file", new File([PDF], "a.pdf", { type: "application/pdf" }));
     formularz.append("caseId", id);
     const odp = await zapytaj(db, "/files", { method: "POST", body: formularz }, { FILES });
-    expect(odp.status).toBe(413);
-    expect(db.surowa.prepare("SELECT COUNT(*) AS n FROM case_file_upload_reservations").get()).toEqual({ n: 0 });
+    expect(odp.status).toBe(200);
+  });
+
+  it("brak limitu liczby plików: dwanaście kolejnych plików zgłoszenia jest przyjętych", async () => {
+    const db = bazaD1();
+    const id = dodajSprawe(db, { status: "pending", file_keys: "[]" });
+    for (let i = 0; i < 12; i++) {
+      const { odp } = await wyslij(db, id, PDF, "application/pdf", `dokument-${i}.pdf`);
+      expect(odp.status).toBe(200);
+    }
+    const sprawa = db.surowa.prepare("SELECT file_keys FROM cases WHERE id = ?").get(id) as { file_keys: string };
+    expect(JSON.parse(sprawa.file_keys)).toHaveLength(12);
+  });
+
+  it("limit 20 MB na plik z rejestru zostaje", async () => {
+    const db = bazaD1();
+    const id = dodajSprawe(db, { status: "pending", file_keys: "[]" });
+    const za_duzy = new Uint8Array(20 * 1024 * 1024 + 1);
+    za_duzy.set(PDF);
+    expect((await wyslij(db, id, za_duzy, "application/pdf")).odp.status).toBe(413);
   });
 
   it("niedozwolony typ MIME nadal jest odrzucany", async () => {

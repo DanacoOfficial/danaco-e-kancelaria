@@ -19,10 +19,13 @@ export const dynamic = "force-dynamic";
 
 // Trasa /szukaj API bazy nie przyjmuje przesunięcia dla zakresu „przepisy”
 // (stronicowanie po polu `od` obsługuje wyłącznie orzecznictwo), a górny limit
-// jednego zapytania to 50. Stronicujemy więc wewnątrz tych 50 trafień i mówimy
-// o tym wprost, zamiast udawać nieskończoną listę.
+// jednego zapytania to 50. To GRANICA TECHNICZNA API bazy DanacoLex
+// (`MAKS_LIMIT` w lex_narzedzie, `liczba(dane, "limit", ..., hi=50)` w api_lex_v2.py),
+// nie limit biznesowy witryny: wyższa wartość kończy się odmową bazy.
+// Stronicujemy więc wewnątrz tych 50 trafień i mówimy o tym wprost.
 const NA_STRONE = 10;
 const MAKS_TRAFIEN = 50;
+const MAKS_ZNAKOW_FRAZY = 300;
 
 interface Props {
   searchParams: Promise<{ q?: string; s?: string }>;
@@ -30,7 +33,9 @@ interface Props {
 
 export default async function StronaRepozytorium({ searchParams }: Props) {
   const { q, s } = await searchParams;
-  const fraza = (q || "").slice(0, 300).trim();
+  const surowaFraza = (q || "").trim();
+  const frazaZaDluga = surowaFraza.length > MAKS_ZNAKOW_FRAZY;
+  const fraza = frazaZaDluga ? "" : surowaFraza;
   const strona = Math.max(1, Math.min(Math.ceil(MAKS_TRAFIEN / NA_STRONE), Number(s) || 1));
   const zalogowany = await czyZalogowany();
 
@@ -120,7 +125,7 @@ export default async function StronaRepozytorium({ searchParams }: Props) {
                       type="search"
                       defaultValue={fraza}
                       minLength={3}
-                      maxLength={300}
+                      maxLength={MAKS_ZNAKOW_FRAZY}
                       placeholder="np. kapitał zakładowy spółki z ograniczoną odpowiedzialnością"
                       className="flex-1 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg-surface)] px-4 py-3"
                     />
@@ -136,6 +141,12 @@ export default async function StronaRepozytorium({ searchParams }: Props) {
                 {fraza.length > 0 && fraza.length < 3 && (
                   <p className="text-sm text-[var(--color-text-muted)] mb-8">
                     Zapytanie musi mieć co najmniej trzy znaki.
+                  </p>
+                )}
+
+                {frazaZaDluga && (
+                  <p className="text-sm text-[var(--color-text-muted)] mb-8">
+                    Zapytanie jest zbyt długie (najwyżej {MAKS_ZNAKOW_FRAZY} znaków). Skróć je.
                   </p>
                 )}
 

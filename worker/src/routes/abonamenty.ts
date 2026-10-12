@@ -3,7 +3,7 @@ import { authenticate } from "../lib/auth";
 import { abonamentMaDostep, okresAbonamentu, produkt, sqlRodziny, type Produkt, type RodzinaAbonamentu } from "../lib/produkty";
 import { alertOperatora } from "../lib/alert-operatora";
 import {
-  kluczeKonta, kontoB2B, kontoZKlucza, MAKS_KLUCZY_KONTA, nowyKluczKonta, obciazAnalize, saldoKredytow,
+  kluczeKonta, kontoB2B, kontoZKlucza, nowyKluczKonta, obciazAnalize, saldoKredytow,
   uniewaznijKluczKonta, zwrocKredytyAnalizy,
 } from "../lib/kredyty-b2b";
 import { kredytyCzynnosci, ZAKRESY_ANALIZY, zakresAnalizy } from "../lib/przelicznik";
@@ -115,7 +115,7 @@ export async function handleStanAbonamentu(request: Request, env: Env): Promise<
   const u = await uzytkownikZSesji(request, env);
   if (!u) return json({ error: "Unauthorized" }, 401);
   const b2b = await kontoB2B(env, u.id)
-    ? { kredyty: await saldoKredytow(env, u.id), klucze: await kluczeKonta(env, u.id), maksKluczy: MAKS_KLUCZY_KONTA }
+    ? { kredyty: await saldoKredytow(env, u.id), klucze: await kluczeKonta(env, u.id), maksKluczy: null }
     : null;
   const a = await wierszPoUzytkowniku(env, u.id);
   const p = a ? produkt(a.produkt_id) : null;
@@ -149,10 +149,14 @@ function odpowiedziZDanych(d: DaneAnalizy): { odpowiedzi: Record<string, string>
     if (wpisy.length > MAKS_POL_ODPOWIEDZI) return { blad: `Najwyżej ${MAKS_POL_ODPOWIEDZI} pól odpowiedzi.` };
     for (const [k, v] of wpisy) {
       if (typeof v !== "string" || !k || k.length > 80) return { blad: "Odpowiedzi muszą być tekstami z krótkimi nazwami pól." };
-      odpowiedzi[k] = v.slice(0, MAKS_ZNAKOW_POLA);
+      if (v.length > MAKS_ZNAKOW_POLA) return { blad: `Pole „${k.slice(0, 40)}” jest zbyt długie (najwyżej ${MAKS_ZNAKOW_POLA} znaków).` };
+      odpowiedzi[k] = v;
     }
   }
-  if (typeof d.opis === "string" && d.opis.trim()) odpowiedzi.opis = d.opis.trim().slice(0, MAKS_ZNAKOW_POLA);
+  if (typeof d.opis === "string" && d.opis.trim()) {
+    if (d.opis.trim().length > MAKS_ZNAKOW_POLA) return { blad: `Opis jest zbyt długi (najwyżej ${MAKS_ZNAKOW_POLA} znaków).` };
+    odpowiedzi.opis = d.opis.trim();
+  }
   const lacznie = Object.values(odpowiedzi).reduce((s, v) => s + v.length, 0);
   if (lacznie < MIN_ZNAKOW_SPRAWY) return { blad: `Opisz sprawę (co najmniej ${MIN_ZNAKOW_SPRAWY} znaków).` };
   if (lacznie > MAKS_ZNAKOW_LACZNIE) return { blad: "Opis sprawy jest zbyt długi." };
@@ -306,7 +310,7 @@ export async function handleNowyKlucz(request: Request, env: Env): Promise<Respo
   let nazwa = "";
   try { nazwa = String(((await request.json()) as { nazwa?: unknown }).nazwa ?? "").trim().slice(0, 60); } catch { /* nazwa opcjonalna */ }
   const klucz = await nowyKluczKonta(env, u.id, nazwa);
-  if (!klucz) return json({ error: `Najwyżej ${MAKS_KLUCZY_KONTA} aktywnych kluczy.`, kod: "za_duzo_kluczy" }, 409);
+  if (!klucz) return json({ error: "Nie udało się utworzyć klucza. Spróbuj ponownie.", kod: "klucz_niezapisany" }, 500);
   return json({ ...klucz, nazwa });
 }
 

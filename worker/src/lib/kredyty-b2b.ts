@@ -5,8 +5,6 @@ import { nowyKluczApi, WZORZEC_KLUCZA_API } from "./produkty";
 
 // Konto B2B: analizy, pisma i REST API rozliczane kredytami konta (cennik B2B kredytowy z 08.10.2026).
 
-export const MAKS_KLUCZY_KONTA = 5;
-
 /** Konto, które opłaciło pakiet kredytów B2B (Starter, Professional albo Enterprise). */
 export async function kontoB2B(env: Env, userId: string): Promise<boolean> {
   const w = await env.DB.prepare(
@@ -65,7 +63,7 @@ export async function kluczeKonta(env: Env, userId: string): Promise<unknown[]> 
   return w.results ?? [];
 }
 
-/** Nowy klucz konta; null, gdy konto ma już MAKS_KLUCZY_KONTA aktywnych kluczy. */
+/** Nowy klucz konta. Liczby kluczy nie ograniczamy (rejestr § 14 pkt 1). */
 export async function nowyKluczKonta(
   env: Env, userId: string, nazwa: string,
 ): Promise<{ id: string; klucz: string; prefiks: string } | null> {
@@ -73,9 +71,8 @@ export async function nowyKluczKonta(
   const id = crypto.randomUUID();
   const w = await env.DB.prepare(
     `INSERT INTO konto_klucze_api (id, user_id, prefiks, skrot, nazwa, created_at)
-     SELECT ?, ?, ?, ?, ?, ?
-     WHERE (SELECT COUNT(*) FROM konto_klucze_api WHERE user_id = ? AND uniewazniono_at IS NULL) < ?`,
-  ).bind(id, userId, prefiks, await sha256Hex(jawny), nazwa || null, Date.now(), userId, MAKS_KLUCZY_KONTA).run();
+     VALUES (?, ?, ?, ?, ?, ?)`,
+  ).bind(id, userId, prefiks, await sha256Hex(jawny), nazwa || null, Date.now()).run();
   return (w.meta?.changes ?? 0) > 0 ? { id, klucz: jawny, prefiks } : null;
 }
 

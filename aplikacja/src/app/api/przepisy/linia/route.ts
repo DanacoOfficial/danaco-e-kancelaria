@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { pobierzLinieOrzecznicza, pobierzPowolania } from "@/lib/przepisy";
 import { czyZalogowany } from "@/lib/sesja";
-import { zrodloDozwolone } from "../zrodlo";
+import { MAKS_ZNAKOW_ZAPYTANIA, zrodloDozwolone } from "../zrodlo";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -68,7 +68,10 @@ export async function POST(req: NextRequest) {
     return blad("zle_zadanie", "Nieprawidłowe żądanie", 400);
   }
 
-  const zapytanie = String(body.zapytanie || "").trim().slice(0, 300);
+  const zapytanie = String(body.zapytanie || "").trim();
+  if (zapytanie.length > MAKS_ZNAKOW_ZAPYTANIA) {
+    return blad("za_dlugie_zapytanie", `Zapytanie jest zbyt długie (najwyżej ${MAKS_ZNAKOW_ZAPYTANIA} znaków). Skróć je.`, 400);
+  }
   const tryb = String(body.tryb || "linia");
 
   if (tryb === "powolania") {

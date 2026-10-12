@@ -14,7 +14,6 @@ import { rownyStaly } from "./produkty";
  */
 
 const FRONTEND = "https://e-kancelaria.app";
-const KATEGORIA_KARNA = "podejrzany";
 const MIN_BRIEF = 200;
 const MAKS_BRIEF = 6000;
 const MAKS_ODPOWIEDZI = 1500;
@@ -121,7 +120,6 @@ export async function handleNowaSesja(request: Request, env: Env): Promise<Respo
   if (!dostepAktywny(d, teraz)) return json({ error: "Dostęp do LexArena wygasł.", kod: "dostep_wygasl" }, 403);
   const kategoria = String(b.kategoria ?? "");
   if (!VALID_CATEGORIES.includes(kategoria as typeof VALID_CATEGORIES[number])) return json({ error: "Wybierz rodzaj sprawy.", kod: "zla_kategoria" }, 400);
-  if (kategoria === KATEGORIA_KARNA) return json({ error: "LexArena nie obsługuje spraw karnych.", kod: "sprawa_karna" }, 400);
   const brief = String(b.brief ?? "").trim();
   if (brief.length < MIN_BRIEF) return json({ error: `Opisz sprawę (co najmniej ${MIN_BRIEF} znaków): strony, żądania, dowody, etap postępowania.`, kod: "krotki_opis" }, 400);
   const id = crypto.randomUUID();

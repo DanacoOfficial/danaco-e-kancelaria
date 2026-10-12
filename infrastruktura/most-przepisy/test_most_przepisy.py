@@ -111,11 +111,11 @@ class TestMostuPrzepisow(unittest.TestCase):
             M.API = stare
         self.assertEqual((kod, dane["kod"]), (504, "przekroczony_czas"))
 
-    def test_oczekiwanie_na_semafor_liczy_sie_do_limitu(self):
-        # INT-07-04: zajęty semafor nie wydłuża odpowiedzi ponad całkowity limit czynności.
+    def test_wyczerpana_pula_polaczen_bazy_liczy_sie_do_limitu(self):
+        # INT-07-04: brak wolnego polaczenia z baza nie wydluza odpowiedzi ponad calkowity limit czynnosci.
         from unittest import mock
         import time
-        for _ in range(M.LIMIT_ROWNOLEGLE):
+        for _ in range(M.MAKS_POLACZEN_BAZY):
             M._bramka.acquire()
         try:
             with mock.patch.dict(M.CZYNNOSCI, {"artykul": ("/artykul", 1.5)}):
@@ -123,19 +123,41 @@ class TestMostuPrzepisow(unittest.TestCase):
                 kod, dane = self.zapytaj("POST", "/artykul", b"{}")
                 czas = time.monotonic() - start
         finally:
-            for _ in range(M.LIMIT_ROWNOLEGLE):
+            for _ in range(M.MAKS_POLACZEN_BAZY):
                 M._bramka.release()
         self.assertEqual((kod, dane["kod"]), (503, "baza_obciazona"))
         self.assertLess(czas, 1.5)
         self.assertEqual(AtrapaApi.zadania, [])
 
-    def test_pelna_kolejka_odrzucana_od_razu(self):
-        # PERF-01: ponad limit oczekujących most odpowiada 503 bez czekania i bez wywołania API.
+    def test_brak_wolnej_pamieci_odrzuca_zadanie_bez_wywolania_api(self):
         from unittest import mock
-        with mock.patch.object(M, "MAKS_KOLEJKI", 0):
+        with mock.patch.object(M, "pamiec_wystarczy", return_value=False):
             kod, dane = self.zapytaj("POST", "/artykul", b"{}")
         self.assertEqual((kod, dane["kod"]), (503, "baza_obciazona"))
         self.assertEqual(AtrapaApi.zadania, [])
+
+    def test_wiele_rownoleglych_zadan_przechodzi_bez_kolejki_i_stalego_limitu(self):
+        # Decyzja wlasciciela 12.10.2026: zadnego stalego limitu rownoleglosci (dawniej 4 + kolejka 8 -> 503).
+        wyniki = []
+
+        def wolaj():
+            wyniki.append(self.zapytaj("POST", "/artykul", b"{}")[0])
+
+        watki = [threading.Thread(target=wolaj) for _ in range(20)]
+        for w in watki:
+            w.start()
+        for w in watki:
+            w.join()
+        self.assertEqual(wyniki, [200] * 20)
+        self.assertFalse(hasattr(M, "MAKS_KOLEJKI"))
+        self.assertFalse(hasattr(M, "LIMIT_ROWNOLEGLE"))
+
+    def test_pamiec_wystarczy_czyta_memavailable(self):
+        from unittest import mock
+        with mock.patch.object(M, "PAMIEC_REZERWA_MB", 10 ** 9):
+            self.assertFalse(M.pamiec_wystarczy())
+        with mock.patch.object(M, "PAMIEC_REZERWA_MB", 0):
+            self.assertTrue(M.pamiec_wystarczy())
 
 
 if __name__ == "__main__":

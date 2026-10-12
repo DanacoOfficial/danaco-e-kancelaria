@@ -50,4 +50,28 @@ describe("modele asystentów", () => {
     expect(zadania[0].model).toBe("claude-haiku-5-5");
     expect(zadania[0].thinking).toBeUndefined();
   });
+
+  it("długość odpowiedzi wynika z promptu: sufit tokenów jest techniczny, nie 400", async () => {
+    const zadania = przechwyc();
+    await handleCzat(zadanie("/internal/czat", { pytanie: "Ile kosztuje analiza?" }), env);
+    await handleOmowienieLex(zadanie("/internal/lex-omowienie", { zapytanie: "przedawnienie roszczeń", trafienia: [] }), env);
+    for (const z of zadania) expect(z.max_tokens as number).toBeGreaterThanOrEqual(4096);
+  });
+
+  it("zbyt długie pytanie dostaje jawną odmowę, a nie ciche skrócenie", async () => {
+    const zadania = przechwyc();
+    const odp = await handleCzat(zadanie("/internal/czat", { pytanie: "a".repeat(8001) }), env);
+    expect(odp.status).toBe(413);
+    expect(await odp.json()).toMatchObject({ ok: false, kod: "za_dlugie" });
+    const odpLex = await handleOmowienieLex(zadanie("/internal/lex-omowienie", { zapytanie: "b".repeat(301) }), env);
+    expect(odpLex.status).toBe(413);
+    expect(zadania).toHaveLength(0);
+  });
+
+  it("pytanie z dawnego zakresu 1500 znaków przechodzi w całości", async () => {
+    const zadania = przechwyc();
+    const pytanie = "x".repeat(3000);
+    expect((await handleCzat(zadanie("/internal/czat", { pytanie }), env)).status).toBe(200);
+    expect(JSON.stringify(zadania[0])).toContain(pytanie);
+  });
 });

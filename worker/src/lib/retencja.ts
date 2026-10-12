@@ -208,7 +208,7 @@ const WARUNEK_SPRAWY_PO_PLANIE = `user_id = ?1 AND created_at < ?2 AND status NO
   ) AND NOT EXISTS (SELECT 1 FROM cases d WHERE d.parent_case_id = cases.id AND d.status IN ('paid', 'analyzing'))`;
 
 /**
- * Plan konta przestał być opłacany (rezygnacja, zaległość po karencji, zakończenie): po 30 dniach od końca dostępu
+ * Plan konta przestał być opłacany (rezygnacja, zaległość w terminie płatności, zakończenie): po 30 dniach od końca dostępu (przy zaległości: od terminu płatności)
  * znika zawartość przestrzeni konta zapisana przed tą chwilą — pliki, notatki, eksporty i treść spraw konta.
  * Treści dodane później, już na koncie bezpłatnym, zostają. Plan przyznany przez Operatora nie wygasa.
  */

@@ -171,7 +171,7 @@ export function templateAbonamentZalegly(email: string, nazwa: string): { subjec
       preheader: "Płatność za abonament nie powiodła się.",
       title: "Płatność za abonament nie powiodła się",
       body: `<p>Nie udało się pobrać opłaty za abonament <strong>${esc(nazwa)}</strong> (konto ${esc(email)}). Operator płatności ponowi próbę automatycznie.</p>
-<p>Jeśli karta wygasła albo została zmieniona, napisz na <a href="mailto:support@e-kancelaria.app" style="color:${BRAND_PRIMARY};">support@e-kancelaria.app</a> — pomożemy zaktualizować metodę płatności. Dostęp do abonamentu trwa do czasu ostatecznego rozstrzygnięcia płatności.</p>`,
+<p>Jeśli karta wygasła albo została zmieniona, napisz na <a href="mailto:support@e-kancelaria.app" style="color:${BRAND_PRIMARY};">support@e-kancelaria.app</a> — pomożemy zaktualizować metodę płatności. Do czasu zapłaty dostęp do abonamentu jest wstrzymany; po opłaceniu zaległości wraca automatycznie. Treści zapisane w koncie zostają przez 30 dni od dnia, w którym opłata była wymagana.</p>`,
     }),
   };
 }

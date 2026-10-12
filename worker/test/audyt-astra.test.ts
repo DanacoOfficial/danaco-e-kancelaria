@@ -392,7 +392,7 @@ describe("Płatności: próby, realizacja i zwroty", () => {
     expect(wiersz<{ stripe_session_id: string }>(db, "SELECT stripe_session_id FROM cases WHERE id = ?", id).stripe_session_id).toBe("cs_nowa");
   });
 
-  it("subskrypcja unpaid i zaległość po karencji odbierają dostęp do nowych analiz (PŁ-04)", async () => {
+  it("subskrypcja unpaid i zaległość po terminie płatności (bez karencji) odbierają dostęp do nowych analiz (PŁ-04)", async () => {
     const db = bazaD1();
     ustawCene(db, "pakiet-rodzinny", 4_900, "eur");
     const { tresc } = await zamow(db, "pakiet-rodzinny", "k2@example.com", { firma: "Kancelaria" });

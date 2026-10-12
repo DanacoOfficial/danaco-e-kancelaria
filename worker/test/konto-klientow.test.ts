@@ -726,21 +726,21 @@ describe("Retencja przestrzeni konta po nieopłaconym planie (decyzja z 10.10.20
     expect(wiersze(s.db, "SELECT 1 FROM cases WHERE result IS NOT NULL")).toHaveLength(3);
   });
 
-  it("zaległość: termin biegnie od końca karencji; konto bez planu płatnego (bezpłatne) nie traci zawartości", async () => {
+  it("zaległość: termin biegnie od terminu płatności (bez karencji); konto bez planu płatnego (bezpłatne) nie traci zawartości", async () => {
     const s = swiat();
     const zalegly = await zalozKonto(s, "z@example.com");
     plan(s, zalegly.id, "zalegly", przed(40));
     const bezplatne = await zalozKonto(s, "f@example.com");
     for (const k of [zalegly, bezplatne]) await plikPrzestrzeni(s, k.id, "plik.pdf", przed(100));
-    // Karencja 7 dni: koniec dostępu 33 dni temu, więc 30 dni już minęło.
+    // Bez karencji: dostęp ustał w terminie płatności 40 dni temu, więc 30 dni już minęło.
     const raport = await uruchomRetencje(s.env, { tryb: "wykonaj", teraz });
     expect(raport.kroki.przestrzen_po_planie).toMatchObject({ kandydaci: 1, zmienione: 1 });
     expect(wiersze(s.db, "SELECT 1 FROM konto_pliki WHERE user_id = ?", zalegly.id)).toHaveLength(0);
     expect(wiersze(s.db, "SELECT 1 FROM konto_pliki WHERE user_id = ?", bezplatne.id)).toHaveLength(1);
-    // 25 dni po końcu karencji (plan opłacony do 32 dni temu) — jeszcze nie.
+    // 25 dni po terminie płatności (plan opłacony do 25 dni temu) — jeszcze nie; użytkownik może wznowić plan.
     const s2 = swiat();
     const k2 = await zalozKonto(s2);
-    plan(s2, k2.id, "zalegly", przed(32));
+    plan(s2, k2.id, "zalegly", przed(25));
     await plikPrzestrzeni(s2, k2.id, "plik.pdf", przed(100));
     expect((await uruchomRetencje(s2.env, { tryb: "wykonaj", teraz })).kroki.przestrzen_po_planie.kandydaci).toBe(0);
   });

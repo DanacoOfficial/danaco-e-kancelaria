@@ -12,7 +12,6 @@ import {
   rozbicieCenyDoKasy, sqlRodziny,
   type Produkt, type RodzinaAbonamentu,
 } from "../lib/produkty";
-export { KARENCJA_ZALEGLOSCI_MS } from "../lib/produkty";
 import { DOMENA_USUNIETYCH } from "../lib/konto";
 import { analyzeCase } from "./analyze";
 import { zapiszZdarzenie } from "../lib/dziennik";
@@ -866,7 +865,7 @@ export async function obsluzZdarzenieAbonamentu(typ: string, obiekt: Obiekt, env
     const koniecOkresu = sekundyNaMs(obiekt.current_period_end)
       ?? sekundyNaMs((((obiekt.items as Obiekt | undefined)?.data as Obiekt[] | undefined) ?? [])[0]?.current_period_end);
     // Stan subskrypcji w Stripe (PŁ-04): `unpaid` po wyczerpaniu ponowień płatności odbiera dostęp do czasu
-    // zapłaty zaległości (status wstrzymany), `past_due` to zaległość z karencją, `active` przywraca dostęp.
+    // zapłaty zaległości (status wstrzymany), `past_due` to zaległość (dostęp ustaje w terminie płatności, bez karencji), `active` przywraca dostęp.
     const stanStripe = tekst(obiekt.status);
     if (stanStripe === "unpaid" || stanStripe === "incomplete_expired") {
       const zmiana = await env.DB.prepare(

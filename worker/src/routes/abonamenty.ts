@@ -9,7 +9,7 @@ import {
 import { kredytyCzynnosci, ZAKRESY_ANALIZY, zakresAnalizy } from "../lib/przelicznik";
 import { analyzeCase } from "./analyze";
 import { VALID_CATEGORIES, zaslonMeta } from "./cases";
-import { KARENCJA_ZALEGLOSCI_MS, rownyStaly, zapiszRezygnacje } from "./produkty";
+import { rownyStaly, zapiszRezygnacje } from "./produkty";
 
 /**
  * Analizy poza kreatorem: w ramach abonamentu (Pakiet rodzinny, limit miesięczny) albo na kredyty konta B2B
@@ -47,10 +47,10 @@ export interface WierszAbonamentu {
 const KOLUMNY = `id, zamowienie_id, user_id, email, produkt_id, status, limit_miesieczny, plan_analizy, okres_od,
   oplacony_do, stripe_subscription_id, rezygnacja_at, created_at`;
 
-/** Dostęp w statusach aktywny, zalegly (z karencją) i rezygnacja (do końca okresu); wstrzymany nie daje dostępu. */
+/** Dostęp w statusach aktywny, zalegly (tylko do terminu płatności, bez karencji) i rezygnacja (do końca okresu); wstrzymany nie daje dostępu. */
 export function czyDostepny(a: Pick<WierszAbonamentu, "status" | "oplacony_do">, teraz: number): boolean {
   if (!abonamentMaDostep(a.status)) return false;
-  if (a.status === "zalegly" && a.oplacony_do !== null && teraz > a.oplacony_do + KARENCJA_ZALEGLOSCI_MS) return false;
+  if (a.status === "zalegly" && a.oplacony_do !== null && teraz > a.oplacony_do) return false;
   return !(a.status === "rezygnacja" && a.oplacony_do !== null && teraz > a.oplacony_do + DOBA_MS);
 }
 

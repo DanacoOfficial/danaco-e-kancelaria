@@ -1,5 +1,5 @@
 import type { Env } from "../index";
-import { abonamentMaDostep, KARENCJA_ZALEGLOSCI_MS, produkt, PRZESTRZEN_BEZPLATNA_B, sqlRodziny } from "./produkty";
+import { abonamentMaDostep, produkt, PRZESTRZEN_BEZPLATNA_B, sqlRodziny } from "./produkty";
 import { czynnoscZapytania, kredytyCzynnosci, type RodzajKonta } from "./przelicznik";
 
 /**
@@ -50,10 +50,10 @@ interface PlanPrzyznany {
   zapytan_ai_tydzien: number | null;
 }
 
-/** Jak abonament analiz: rezygnacja do końca okresu (z dobą zapasu), zaległość z karencją po jego końcu. */
+/** Jak abonament analiz: rezygnacja do końca okresu (z dobą zapasu); zaległość bez karencji — dostęp ustaje w terminie płatności. */
 function planDostepny(a: AbonamentKonta, teraz: number): boolean {
   if (!abonamentMaDostep(a.status)) return false;
-  if (a.status === "zalegly" && a.oplacony_do !== null && teraz > a.oplacony_do + KARENCJA_ZALEGLOSCI_MS) return false;
+  if (a.status === "zalegly" && a.oplacony_do !== null && teraz > a.oplacony_do) return false;
   return !(a.status === "rezygnacja" && a.oplacony_do !== null && teraz > a.oplacony_do + DOBA_MS);
 }
 
@@ -160,11 +160,11 @@ export interface AbonamentPlanuKonta extends AbonamentKonta {
   updated_at: number;
 }
 
-/** Koniec dostępu planu konta, od którego biegnie 30-dniowy termin usunięcia zawartości przestrzeni. */
+/** Koniec dostępu planu konta (przy zaległości: termin płatności), od którego biegnie 30-dniowy termin usunięcia zawartości przestrzeni. */
 export function koniecPlanu(a: AbonamentPlanuKonta): number {
   const oplacony = a.oplacony_do ?? a.okres_od;
-  // Zaległość i wstrzymanie po nieudanych ponowieniach płatności: termin liczy się od końca karencji (Regulamin § 8d ust. 8).
-  if (a.status === "zalegly" || a.status === "wstrzymany") return oplacony + KARENCJA_ZALEGLOSCI_MS;
+  // Zaległość i wstrzymanie (brak opłaty w terminie): dostęp ustaje w terminie płatności (`oplacony_do`), a 30 dni
+  // na wznowienie liczy się od tego dnia — ostatnia gałąź poniżej (Regulamin § 8d ust. 8).
   if (a.status === "rezygnacja") return oplacony + DOBA_MS;
   if (a.status === "zakonczony") return a.zakonczono_at ?? a.oplacony_do ?? a.updated_at;
   return a.oplacony_do ?? a.updated_at;

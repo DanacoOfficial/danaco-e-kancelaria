@@ -80,16 +80,18 @@ const stanKonta = async (s: Swiat, cookie: string) =>
   (await (await wywolaj("/konto/stan", { headers: { Cookie: cookie } }, s.db, s.env)).json()) as { plan: { id: string } };
 
 describe("Plan konta z zaległą płatnością", () => {
-  it("dostęp trwa najwyżej 7 dni po końcu opłaconego okresu, jak abonament analiz", async () => {
+  it("zaległość nie daje karencji: dostęp ustaje w terminie płatności, jak w abonamencie analiz", async () => {
     const s = swiat();
     const { cookie } = await zalozKonto(s);
     const zamowienie = await kupPlan(s, cookie);
     expect(produkt("konto-premium")?.konto).toBeTruthy();
     expect((await stanKonta(s, cookie)).plan.id).toBe("konto-premium");
     s.db.surowa.prepare("UPDATE abonamenty SET status = 'zalegly', oplacony_do = ? WHERE zamowienie_id = ?")
-      .run(Date.now() - 3 * DOBA, zamowienie);
+      .run(Date.now() + DOBA, zamowienie);
+    // Termin płatności jeszcze nie minął (opłacony okres trwa) — plan działa.
     expect((await stanKonta(s, cookie)).plan.id).toBe("konto-premium");
-    s.db.surowa.prepare("UPDATE abonamenty SET oplacony_do = ? WHERE zamowienie_id = ?").run(Date.now() - 8 * DOBA, zamowienie);
+    s.db.surowa.prepare("UPDATE abonamenty SET oplacony_do = ? WHERE zamowienie_id = ?").run(Date.now() - DOBA, zamowienie);
+    // Doba po terminie płatności: bez karencji plan jest wstrzymany do czasu zapłaty.
     expect((await stanKonta(s, cookie)).plan.id).toBe("bezplatne");
   });
 });

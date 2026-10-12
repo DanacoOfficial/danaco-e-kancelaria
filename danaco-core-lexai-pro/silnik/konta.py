@@ -187,18 +187,24 @@ class Miejsce:
 
 
 class PulaSlotow:
-    """Sloty biegów na kontach: twardy limit procesów CLI na koncie (audyt 08.10.2026, AI-05).
+    """Przydział kont modelu do biegów CLI.
 
-    Zwykły bieg czeka na wolny slot najwyżej czekanie_s i bierze najmniej obciążone konto bez karencji.
-    Bieg priorytetowy czeka na wolny slot i zajmuje naraz najwyżej wszystkie sloty kont dostępnych
-    minus rezerwa dla zwykłych analiz (co najmniej jeden slot; rezerwa rośnie razem z liczbą biegów
-    zwykłych). Brak slotu w terminie albo wszystkie konta na karencji kończą się wyjątkiem BrakMiejsca:
-    proces ponad limit konta ani bieg na koncie z karencją nie startują."""
+    Bez limitu (sloty_na_konto = 0, ustawienie produkcyjne od decyzji właściciela 12.10.2026): każdy bieg
+    startuje od razu na najmniej obciążonym koncie bez karencji; jedyne ograniczenia to wyczerpanie kont
+    modelu (wszystkie na karencji: BrakMiejsca "karencja") i fizyczna pamięć serwera (pamiec_wystarczy:
+    bieg czeka na wolną pamięć najwyżej czekanie_s, potem BrakMiejsca "pamiec").
+
+    Z limitem (sloty_na_konto > 0, zachowane dla testów i ewentualnej decyzji właściciela): zwykły bieg
+    czeka na wolny slot najwyżej czekanie_s; bieg priorytetowy zajmuje naraz najwyżej wszystkie sloty kont
+    dostępnych minus rezerwa dla zwykłych analiz. Brak slotu w terminie: BrakMiejsca "zajete"."""
 
     def __init__(self, glowne: list, rezerwa: list, sloty_na_konto: int, rezerwa_zwyklych: int,
-                 na_karencji, zamek=None, zajete: dict = None, zegar=time.monotonic, obciazenie=None):
+                 na_karencji, zamek=None, zajete: dict = None, zegar=time.monotonic, obciazenie=None,
+                 pamiec_wystarczy=None):
         self._glowne, self._rezerwa_kont = list(glowne), list(rezerwa)
-        self._sloty = max(1, int(sloty_na_konto))
+        self._sloty = max(0, int(sloty_na_konto))
+        self._bez_limitu = self._sloty == 0
+        self._pamiec_wystarczy = pamiec_wystarczy or (lambda: True)
         self._rezerwa = max(1, int(rezerwa_zwyklych))
         self._na_karencji = na_karencji
         self._warunek = threading.Condition(zamek or threading.Lock())
@@ -216,8 +222,10 @@ class PulaSlotow:
         glowne = [p for p in self._glowne if not self._na_karencji(p)]
         return glowne or [p for p in self._rezerwa_kont if not self._na_karencji(p)]
 
-    def _limit(self, dostepne: list, zwykle: int = 0) -> int:
-        """Najwięcej biegów priorytetowych naraz przy `zwykle` trwających biegach zwykłych."""
+    def _limit(self, dostepne: list, zwykle: int = 0) -> int | None:
+        """Najwięcej biegów priorytetowych naraz przy `zwykle` trwających biegach zwykłych; None = bez limitu."""
+        if self._bez_limitu:
+            return None
         return max(1, len(dostepne) * self._sloty - max(self._rezerwa, zwykle))
 
     def _wybierz(self, kandydaci: list, preferowane: str) -> str:
@@ -225,8 +233,9 @@ class PulaSlotow:
             return preferowane
         return min(kandydaci, key=lambda p: (self._zajete.get(p, 0), self._obciazenie(p), self._ostatnio.get(p, 0)))
 
-    def limit_priorytetu(self) -> int:
-        """Limit biegów priorytetowych przy samej rezerwie dla zwykłych (bez trwających biegów zwykłych)."""
+    def limit_priorytetu(self) -> int | None:
+        """Limit biegów priorytetowych przy samej rezerwie dla zwykłych (bez trwających biegów zwykłych);
+        None = bez limitu."""
         with self._warunek:
             return self._limit(self._dostepne())
 
@@ -242,14 +251,20 @@ class PulaSlotow:
                     dostepne = self._dostepne()
                     if not dostepne:
                         raise BrakMiejsca("karencja")
-                    wolne = [p for p in dostepne if self._zajete.get(p, 0) < self._sloty]
-                    if wolne and (not priorytet or self._priorytet < self._limit(dostepne, self._zwykle)):
-                        profil = self._wybierz(wolne, preferowane)
-                        break
+                    if self._bez_limitu:
+                        if self._pamiec_wystarczy():
+                            profil = self._wybierz(dostepne, preferowane)
+                            break
+                    else:
+                        wolne = [p for p in dostepne if self._zajete.get(p, 0) < self._sloty]
+                        if wolne and (not priorytet or self._priorytet < self._limit(dostepne, self._zwykle)):
+                            profil = self._wybierz(wolne, preferowane)
+                            break
                     reszta = koniec - self._zegar()
                     if reszta <= 0:
-                        raise BrakMiejsca("zajete")
-                    self._warunek.wait(min(reszta, 5.0))
+                        raise BrakMiejsca("pamiec" if self._bez_limitu else "zajete")
+                    # Wolna pamięć nie budzi warunku, więc bez limitu sprawdzamy ją co sekundę.
+                    self._warunek.wait(min(reszta, 1.0 if self._bez_limitu else 5.0))
             finally:
                 if priorytet:
                     self._czeka_priorytet -= 1
@@ -276,10 +291,12 @@ class PulaSlotow:
         with self._warunek:
             dostepne = self._dostepne()
             return {
-                "sloty_na_konto": self._sloty,
+                "sloty_na_konto": self._sloty or None,
+                "bez_limitu": self._bez_limitu,
                 "rezerwa_zwyklych": self._rezerwa,
                 "konta_dostepne": len(dostepne),
-                "sloty_wolne": sum(max(0, self._sloty - self._zajete.get(p, 0)) for p in dostepne),
+                "sloty_wolne": None if self._bez_limitu
+                else sum(max(0, self._sloty - self._zajete.get(p, 0)) for p in dostepne),
                 "limit_priorytetu": self._limit(dostepne),
                 "limit_priorytetu_teraz": self._limit(dostepne, self._zwykle),
                 "priorytet_w_toku": self._priorytet,

@@ -264,5 +264,38 @@ class TestPuliSlotow(unittest.TestCase):
         self.assertEqual(p.stan()["sloty_wolne"], 1)
 
 
+class TestPuliBezLimitu(unittest.TestCase):
+    """Ustawienie produkcyjne od 12.10.2026: sloty_na_konto = 0, ograniczają tylko karencje i pamięć."""
+
+    def test_dowolna_liczba_biegow_startuje_od_razu(self):
+        p = pula(sloty=0)
+        miejsca = [p.zajmij(czekanie_s=0) for _ in range(50)]
+        miejsca += [p.zajmij(priorytet=True, czekanie_s=0) for _ in range(50)]
+        stan = p.stan()
+        self.assertTrue(stan["bez_limitu"])
+        self.assertIsNone(stan["sloty_wolne"])
+        self.assertIsNone(p.limit_priorytetu())
+        self.assertEqual((stan["zwykle_w_toku"], stan["priorytet_w_toku"]), (50, 50))
+        self.assertEqual({m.profil for m in miejsca}, set(KONTA))
+
+    def test_brak_pamieci_wstrzymuje_bieg_do_terminu(self):
+        p = konta.PulaSlotow(KONTA, [], 0, 1, lambda _: False, pamiec_wystarczy=lambda: False)
+        with self.assertRaises(konta.BrakMiejsca) as brak:
+            p.zajmij(czekanie_s=0)
+        self.assertEqual(brak.exception.powod, "pamiec")
+
+    def test_wolna_pamiec_po_chwili_wpuszcza_bieg(self):
+        stan = {"wolne": False}
+        p = konta.PulaSlotow(KONTA, [], 0, 1, lambda _: False, pamiec_wystarczy=lambda: stan["wolne"])
+        threading.Timer(0.3, lambda: stan.update(wolne=True)).start()
+        self.assertIn(p.zajmij(czekanie_s=5).profil, KONTA)
+
+    def test_wyczerpane_konta_odmawiaja_mimo_braku_limitu(self):
+        p = pula(sloty=0, karencja=set(KONTA))
+        with self.assertRaises(konta.BrakMiejsca) as brak:
+            p.zajmij(czekanie_s=5)
+        self.assertEqual(brak.exception.powod, "karencja")
+
+
 if __name__ == "__main__":
     unittest.main()

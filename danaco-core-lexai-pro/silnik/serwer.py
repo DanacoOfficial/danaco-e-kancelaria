@@ -223,7 +223,7 @@ def stan_profili() -> list:
                     "rezerwa": p in PROFILE_REZERWA,
                     "karencja_s": max(0, int(_limity.get(p, 0) - teraz)),
                     "biegi": _zajete.get(p, 0),
-                    "sloty_wolne": max(0, SLOTY_KONTA - _zajete.get(p, 0)),
+                    "sloty_wolne": max(0, SLOTY_KONTA - _zajete.get(p, 0)) if SLOTY_KONTA else None,
                     "powod": _powody.get(p, "") if _limity.get(p, 0) > teraz else ""}
                    for p in WSZYSTKIE_PROFILE]
     for wpis in profile:
@@ -263,7 +263,9 @@ def _odmowa(proces, surowe: str) -> str:
     return ""
 KATALOG_PRACY = os.environ.get("SILNIK_KATALOG_PRACY", "/srv/danaco/e-kancelaria/silnik/praca")
 KATALOG_WYNIKOW = os.environ.get("SILNIK_KATALOG_WYNIKOW", "/srv/danaco/e-kancelaria/cli/wyniki")
-LIMIT_ROWNOLEGLYCH = int(os.environ.get("SILNIK_ROWNOLEGLE", "2"))
+# Bez limitu równoległych analiz (decyzja właściciela 12.10.2026): ograniczają wyłącznie konta modelu
+# (karencja po wyczerpaniu) i pamięć serwera (PAMIEC_REZERWA_MB). Zmienna SILNIK_ROWNOLEGLE nie jest czytana.
+LIMIT_ROWNOLEGLYCH = 0
 LIMIT_CZASU_S = int(os.environ.get("SILNIK_LIMIT_CZASU", "600"))
 MCP_KONFIGURACJA = os.environ.get("SILNIK_MCP", "")
 
@@ -513,13 +515,37 @@ def blad_schematu(wartosc, schemat: dict, sciezka: str = "$") -> str:
 # Pakiet priorytetowy wyprzedza kolejkę i ma miejsca ponad limit zwykłych biegów.
 REZERWA_PRIORYTETU = int(os.environ.get("SILNIK_REZERWA_PRIORYTETU", "1"))
 _bramka = KolejkaPriorytetowa(LIMIT_ROWNOLEGLYCH, REZERWA_PRIORYTETU)
-# Sloty na kontach: ile biegów liczy się naraz na jednym koncie. Części biegu priorytetowego
-# zajmują najwyżej wszystkie sloty kont dostępnych minus rezerwa dla zwykłych analiz (co najmniej 1).
-SLOTY_KONTA = int(os.environ.get("SILNIK_SLOTY_KONTA", "3"))
-REZERWA_ZWYKLYCH = max(1, int(os.environ.get("SILNIK_REZERWA_ZWYKLYCH", str(LIMIT_ROWNOLEGLYCH))))
+# Bez limitu biegów na koncie modelu (decyzja właściciela 12.10.2026): konto przestaje przyjmować biegi
+# dopiero na karencji, czyli po odmowie dostawcy (wyczerpany limit użycia). Zmienne SILNIK_SLOTY_KONTA
+# i SILNIK_REZERWA_ZWYKLYCH nie są czytane.
+SLOTY_KONTA = 0
+REZERWA_ZWYKLYCH = 1
 CZEKANIE_SLOTU_S = int(os.environ.get("SILNIK_CZEKANIE_SLOTU", "900"))
-# Czat i LexArena mieszczą się w minucie mostu: na slot czekają krótko, potem odpowiadają zajętością.
-CZEKANIE_SLOTU_ASYSTENTA_S = int(os.environ.get("SILNIK_CZEKANIE_SLOTU_ASYSTENTA", "8"))
+# Fizyczna granica: silnik działa na tym samym serwerze co witryna, a każdy bieg CLI to osobny proces
+# (ok. 300 MB i więcej). Nowy bieg startuje, gdy w systemie zostaje co najmniej PAMIEC_REZERWA_MB wolnej
+# pamięci; inaczej czeka, aż się zwolni (analiza do CZEKANIE_SLOTU_S, czat i LexArena do CZEKANIE_PAMIECI_ASYSTENTA_S).
+PAMIEC_REZERWA_MB = int(os.environ.get("SILNIK_PAMIEC_REZERWA_MB", "4096"))
+# Czat i LexArena mieszczą się w minucie mostu: przy braku pamięci czekają krótko, potem odpowiadają zajętością.
+# Przy wolnej pamięci nie czekają wcale.
+CZEKANIE_PAMIECI_ASYSTENTA_S = int(os.environ.get("SILNIK_CZEKANIE_PAMIECI_ASYSTENTA", "20"))
+
+
+def pamiec_dostepna_mb() -> int | None:
+    """MemAvailable z /proc/meminfo w MB; None, gdy odczyt się nie udał."""
+    try:
+        with open("/proc/meminfo", encoding="ascii") as plik:
+            for wiersz in plik:
+                if wiersz.startswith("MemAvailable:"):
+                    return int(wiersz.split()[1]) // 1024
+    except (OSError, ValueError, IndexError):
+        return None
+    return None
+
+
+def pamiec_wystarczy() -> bool:
+    """Czy można uruchomić kolejny proces CLI bez zagrożenia pamięci serwera (brak odczytu = tak)."""
+    wolne = pamiec_dostepna_mb()
+    return wolne is None or wolne >= PAMIEC_REZERWA_MB
 # Zlecenie analizy czeka w kolejce najwyżej tyle, żeby razem z biegiem zmieścić się w limicie mostu
 # (MOST_LIMIT_CZASU 7200 s); po tym czasie wraca błędem, a Worker ponawia je później (AI-06).
 CZEKANIE_KOLEJKI_S = int(os.environ.get("SILNIK_CZEKANIE_KOLEJKI", "4800"))
@@ -556,7 +582,8 @@ def obciazenie_konta(profil: str) -> float:
 
 pula = konta.PulaSlotow(PROFILE, PROFILE_REZERWA, SLOTY_KONTA, REZERWA_ZWYKLYCH,
                         lambda profil: _limity.get(profil, 0) > time.time(),
-                        zamek=_zamek_profilu, zajete=_zajete, obciazenie=obciazenie_konta)
+                        zamek=_zamek_profilu, zajete=_zajete, obciazenie=obciazenie_konta,
+                        pamiec_wystarczy=pamiec_wystarczy)
 
 
 def przywroc_karencje() -> int:
@@ -596,14 +623,12 @@ AKTA_LIMIT_S = int(os.environ.get("SILNIK_AKTA_CZAS", "180"))
 MAX_ZADANIE_B = int(os.environ.get("SILNIK_MAX_ZADANIE", str(100 * 1024 * 1024)))
 # Parsery dokumentów przed kolejką biegów (audyt 08.10.2026, SEC-04, PERF-04): rozpakowany XML dokumentu DOCX
 # ma twardy limit (bomba kompresji), wyjście narzędzi tekstowych jest ucinane w trakcie odczytu, a duże zlecenia
-# (treść dokumentów w base64) czyta i przygotowuje naraz najwyżej AKTA_ROWNOLEGLE wątków.
+# (treść dokumentów w base64) przygotowuje się bez limitu liczby, z kontrolą wolnej pamięci serwera.
 DOCX_MAX_XML_B = int(os.environ.get("SILNIK_DOCX_MAX_XML", str(20 * 1024 * 1024)))
 DOCX_MAX_WSPOLCZYNNIK = int(os.environ.get("SILNIK_DOCX_MAX_WSPOLCZYNNIK", "200"))
 AKTA_MAKS_WYJSCIA_B = int(os.environ.get("SILNIK_AKTA_MAKS_WYJSCIA", str(4 * 200000 + 4096)))
-AKTA_ROWNOLEGLE = max(1, int(os.environ.get("SILNIK_AKTA_ROWNOLEGLE", "2")))
 DUZE_ZADANIE_B = int(os.environ.get("SILNIK_DUZE_ZADANIE", str(1024 * 1024)))
 CZEKANIE_PRZYGOTOWANIA_S = int(os.environ.get("SILNIK_CZEKANIE_PRZYGOTOWANIA", "600"))
-_bramka_przygotowania = threading.BoundedSemaphore(AKTA_ROWNOLEGLE)
 SOFFICE = os.environ.get("SILNIK_SOFFICE", "/danaco-server/danaco-services/libreoffice/app/soffice")
 ROZSZERZENIA_AKT = {
     "application/pdf": ".pdf", "image/jpeg": ".jpg", "image/png": ".png",
@@ -1604,7 +1629,7 @@ def uruchom_priorytet(dane: dict, z) -> dict:
             z_pismem="pismo" in e, etykieta=f"priorytet-{n}")))
     if z.drugi_przebieg:
         zadania.append(("drugi", lambda: bieg_drugi(dane, z, LIMIT_PRIORYTET_S)))
-    rownolegle = min(len(zadania), pula.limit_priorytetu())
+    rownolegle = min(len(zadania), pula.limit_priorytetu() or len(zadania))
     wyniki = _wykonaj_czesci(zadania, rownolegle)
     czasy = {n: w.get("czas_ms") for n, w in wyniki.items()}
     glowny = wyniki["ustalenia"]
@@ -1864,10 +1889,10 @@ def uruchom_asystenta(dane: dict) -> dict:
     ]
     if wysilek_toru:
         polecenie += ["--effort", wysilek_toru]
-    # Slot konta jak w analizie i LexArenie (twardy limit, AI-05); konto procesu to konto slotu, więc
-    # środowisko i piaskownicę budujemy dopiero po jego zajęciu.
+    # Konto modelu jak w analizie i LexArenie (bez limitu biegów; czeka tylko na pamięć); konto procesu
+    # to konto przydzielone przez pulę, więc środowisko i piaskownicę budujemy dopiero po przydziale.
     try:
-        miejsce = pula.zajmij(False, profil, CZEKANIE_SLOTU_ASYSTENTA_S)
+        miejsce = pula.zajmij(False, profil, CZEKANIE_PAMIECI_ASYSTENTA_S)
     except konta.BrakMiejsca as brak:
         return {"ok": False, "kod": "limit_konta" if brak.powod == "karencja" else "brak_slotu"}
     profil = miejsce.profil
@@ -1998,9 +2023,9 @@ def uruchom_lexarena(dane: dict) -> dict:
         profil = profil_zastepczy(probowane) if probowane else nastepny_profil()
         if not profil:
             return {"ok": False, "kod": kod_odmowy}
-        # Slot konta jak w biegu analizy (twardy limit, AI-05); proces liczy na koncie przydzielonego slotu.
+        # Konto modelu jak w biegu analizy (bez limitu biegów; czeka tylko na pamięć).
         try:
-            miejsce = pula.zajmij(False, profil, CZEKANIE_SLOTU_ASYSTENTA_S)
+            miejsce = pula.zajmij(False, profil, CZEKANIE_PAMIECI_ASYSTENTA_S)
         except konta.BrakMiejsca as brak:
             return {"ok": False, "kod": "limit_konta" if brak.powod == "karencja" else "brak_slotu"}
         profil = miejsce.profil
@@ -2291,14 +2316,16 @@ class Obsluga(BaseHTTPRequestHandler):
         if dlugosc <= 0 or dlugosc > MAX_ZADANIE_B:
             self._odpowiedz(413, {"ok": False, "kod": "zly_rozmiar"})
             return
-        # Duże zlecenie (dokumenty w base64) czytamy i przygotowujemy pod osobnym semaforem (PERF-04):
-        # kolejka biegów ogranicza modele, nie pamięć zajętą przez równoległe przygotowanie akt.
+        # Duże zlecenie (dokumenty w base64) przygotowujemy bez limitu liczby równoległych zleceń
+        # (decyzja właściciela 12.10.2026); czeka tylko, gdy serwerowi brakuje pamięci (PAMIEC_REZERWA_MB).
         przygotowanie = None
         if dlugosc > DUZE_ZADANIE_B:
-            if not _bramka_przygotowania.acquire(timeout=CZEKANIE_PRZYGOTOWANIA_S):
-                self._odpowiedz(503, {"ok": False, "kod": "przeciazenie"})
-                return
-            przygotowanie = _Zwolnienie(_bramka_przygotowania)
+            koniec = time.monotonic() + CZEKANIE_PRZYGOTOWANIA_S
+            while not pamiec_wystarczy():
+                if time.monotonic() >= koniec:
+                    self._odpowiedz(503, {"ok": False, "kod": "przeciazenie"})
+                    return
+                time.sleep(1.0)
         try:
             self._analiza(dlugosc, przygotowanie)
         finally:

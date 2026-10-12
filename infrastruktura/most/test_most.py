@@ -350,9 +350,10 @@ class TestMostu(unittest.TestCase):
         self.assertEqual(self.pliki("przyjete"), [])
 
     def test_przeciazenie_odrzucane_od_razu(self):
-        # PERF-04: ponad limit zleceń w toku most nie przyjmuje kolejnych (Worker ponowi później).
+        # Bez limitu liczby zleceń (12.10.2026): most odrzuca zlecenie tylko przy braku pamięci serwera
+        # (Worker ponowi później).
         cialo = b'{"sprawa_id":"s16","kategoria":"x"}'
-        with mock.patch.object(self.most, "MAKS_OCZEKUJACYCH", 0):
+        with mock.patch.object(self.most, "pamiec_wystarczy", return_value=False):
             kod, dane = self.zapytaj("POST", "/silnik/zlec", cialo, podpisz(cialo))
         self.assertEqual((kod, dane["kod"]), (503, "przeciazenie"))
         self.assertTrue(self.silnik.zadania.empty())

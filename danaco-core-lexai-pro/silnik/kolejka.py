@@ -16,7 +16,9 @@ import time
 
 class KolejkaPriorytetowa:
     def __init__(self, limit: int, rezerwa_priorytetu: int = 1):
-        self.limit = max(1, int(limit))
+        # limit 0 = bez limitu równoległych biegów (produkcja od decyzji właściciela 12.10.2026):
+        # kolejka zachowuje tylko kolejność przyjęcia i pierwszeństwo priorytetu, nikt nie czeka na miejsce.
+        self.limit = max(0, int(limit))
         self.rezerwa = max(0, int(rezerwa_priorytetu))
         self._warunek = threading.Condition()
         self._oczekujace: list = []
@@ -25,6 +27,8 @@ class KolejkaPriorytetowa:
         self.w_toku_priorytet = 0
 
     def _miesci(self, priorytet: bool) -> bool:
+        if self.limit == 0:
+            return True
         return self.w_toku < self.limit + (self.rezerwa if priorytet else 0)
 
     def zajmij(self, priorytet: bool, czekanie_s: float | None = None) -> None:
@@ -62,7 +66,7 @@ class KolejkaPriorytetowa:
                 "w_toku_priorytet": self.w_toku_priorytet,
                 "czeka": len(self._oczekujace),
                 "czeka_priorytet": sum(1 for p, _ in self._oczekujace if p == 0),
-                "limit": self.limit,
+                "limit": self.limit or None,
                 "rezerwa_priorytetu": self.rezerwa,
             }
 

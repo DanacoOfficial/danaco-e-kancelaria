@@ -96,6 +96,15 @@ class Kolejka(unittest.TestCase):
         with k.miejsce(False, czekanie_s=0.05):
             self.assertEqual(k.stan()["w_toku"], 1)
 
+    def test_limit_zero_to_brak_limitu(self):
+        # Produkcja od 12.10.2026: limit 0 — każde zlecenie wchodzi od razu, bez czekania.
+        k = KolejkaPriorytetowa(0, 1)
+        for i in range(200):
+            k.zajmij(i % 2 == 0, czekanie_s=0)
+        stan = k.stan()
+        self.assertEqual((stan["w_toku"], stan["w_toku_priorytet"], stan["czeka"]), (200, 100, 0))
+        self.assertIsNone(stan["limit"])
+
 
 class PrzebiegPakietu(unittest.TestCase):
     """uruchom_pakiet z atrapą uruchom_cli: kolejność biegów, konta, scalanie."""

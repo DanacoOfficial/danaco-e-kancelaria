@@ -138,12 +138,14 @@ sprawdza każde konto wywołaniem modelu.
   (bez treści sprawy, sprawa skrócona do 8 znaków) oraz `… ALARM limity_kont wyczerpane=N/M`, gdy większość kont głównych jest na karencji.
   Zdarzenia z 7 dni trwają w `SILNIK_ZUZYCIE` (JSONL, domyślnie `/var/lib/ekancelaria-silnik/zuzycie-kont.jsonl`; pusta wartość wyłącza zapis)
   i wracają po restarcie; starsze wiersze wypadają przy starcie.
-- Sloty: `SILNIK_SLOTY_KONTA` (3) biegów naraz na koncie. Bieg zwykły nigdy nie czeka — bierze najmniej obciążone konto bez karencji.
-  Części pakietu priorytetowego zajmują naraz najwyżej sloty kont dostępnych (bez karencji) minus `SILNIK_REZERWA_ZWYKLYCH`
-  (domyślnie `SILNIK_ROWNOLEGLE`, nie mniej niż 1; rezerwa rośnie razem z liczbą biegów zwykłych w toku), więc przy czterech
-  kontach i dwunastu slotach równolegle liczy się do 10 części, przy jednym koncie jedna. Kolejne części czekają na wolny slot
-  (`SILNIK_CZEKANIE_SLOTU`, 900 s, potem idą mimo limitu). `/stan` → `sloty` (`limit_priorytetu`, `limit_priorytetu_teraz`,
-  `sloty_wolne`, `priorytet_w_toku`, `zwykle_w_toku`, `czeka_priorytet`); `_meta.priorytet.rownolegle` — ile części liczyło się naraz.
+- Bez limitów równoległości (decyzja właściciela 12.10.2026): nie ma limitu równoległych analiz, biegów na koncie modelu
+  ani przygotowania akt — `SILNIK_ROWNOLEGLE`, `SILNIK_SLOTY_KONTA`, `SILNIK_REZERWA_ZWYKLYCH`, `SILNIK_AKTA_ROWNOLEGLE`
+  i `SILNIK_CZEKANIE_SLOTU_ASYSTENTA` nie są czytane. Każdy bieg (analiza, wszystkie części priorytetu naraz, czat, LexArena)
+  startuje od razu na najmniej obciążonym koncie bez karencji. Ograniczają wyłącznie: wyczerpanie kont modelu (wszystkie
+  na karencji → `limit_konta`) i pamięć serwera — nowy proces CLI startuje, gdy wolnej pamięci (`MemAvailable`) jest co najmniej
+  `SILNIK_PAMIEC_REZERWA_MB` (4096); inaczej czeka na pamięć: analiza do `SILNIK_CZEKANIE_SLOTU` (900 s), czat i LexArena
+  do `SILNIK_CZEKANIE_PAMIECI_ASYSTENTA` (20 s), duże zlecenie z aktami do `SILNIK_CZEKANIE_PRZYGOTOWANIA` (600 s).
+  `/stan` → `sloty` (`bez_limitu`, `konta_dostepne`, `priorytet_w_toku`, `zwykle_w_toku`, `czeka_priorytet`, `czeka_zwykly`).
 - Wybór konta (od 08.10.2026): przy równej liczbie zajętych slotów wygrywa konto o najmniejszym czasie biegów w ostatnich
   `SILNIK_OKNO_OBCIAZENIA` sekundach (18000 = okno limitu sesji), karuzela rozstrzyga remis. Karencje z dziennika zużycia
   (własnego i drugiej instancji: `SILNIK_ZUZYCIE_INNE`, domyślnie dziennik produkcji dla przedsionka i odwrotnie) wracają

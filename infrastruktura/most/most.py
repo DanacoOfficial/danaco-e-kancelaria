@@ -45,11 +45,23 @@ PLIK_LIMIT_S = int(os.environ.get("MOST_PLIK_LIMIT", "60"))
 KATALOG_STANU = os.environ.get("MOST_KATALOG_STANU", "/danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/most")
 PONOWIENIE_S = int(os.environ.get("MOST_PONOWIENIE", "60"))
 DOSTAWA_MAKS_S = int(os.environ.get("MOST_DOSTAWA_MAKS", str(48 * 3600)))
-# Pamięć przygotowania dokumentów (PERF-04): najwyżej tyle zleceń z dokumentami naraz trzyma ich treść
-# (do 60 MiB, ok. 80 MiB w base64), a zleceń przyjętych i niezakończonych — najwyżej MAKS_OCZEKUJACYCH.
-ROWNOLEGLE_PLIKI = max(1, int(os.environ.get("MOST_ROWNOLEGLE_PLIKI", "3")))
-MAKS_OCZEKUJACYCH = max(1, int(os.environ.get("MOST_MAKS_OCZEKUJACYCH", "20")))
-_bramka_plikow = threading.BoundedSemaphore(ROWNOLEGLE_PLIKI)
+# Bez limitu liczby zleceń (decyzja właściciela 12.10.2026; MOST_ROWNOLEGLE_PLIKI i MOST_MAKS_OCZEKUJACYCH
+# nie są czytane). Jedyną granicą jest pamięć serwera: zlecenie z dokumentami trzyma ich treść (do 60 MiB,
+# ok. 80 MiB w base64), więc nowe zlecenie przyjmujemy i dokumenty pobieramy, gdy wolnej pamięci
+# (MemAvailable) jest co najmniej PAMIEC_REZERWA_MB.
+PAMIEC_REZERWA_MB = int(os.environ.get("MOST_PAMIEC_REZERWA_MB", "2048"))
+
+
+def pamiec_wystarczy() -> bool:
+    """Czy serwer ma wolną pamięć na kolejne zlecenie (brak odczytu /proc/meminfo = tak)."""
+    try:
+        with open("/proc/meminfo", encoding="ascii") as plik:
+            for wiersz in plik:
+                if wiersz.startswith("MemAvailable:"):
+                    return int(wiersz.split()[1]) // 1024 >= PAMIEC_REZERWA_MB
+    except (OSError, ValueError, IndexError):
+        return True
+    return True
 
 
 # Podpisy przyjete w oknie DRYF_S (BEZ-7): powtorka tego samego zadania jest odrzucana.
@@ -304,8 +316,8 @@ class Obsluga(BaseHTTPRequestHandler):
             if not WORKER_SEKRET:
                 self._odpowiedz(500, {"ok": False, "kod": "brak_sekretu_oddzwonienia"})
                 return
-            # Przeciążenie odrzucamy od razu (PERF-04): Worker ponowi zlecenie, a strażnik podejmie sprawę później.
-            if zlecen_w_toku() >= MAKS_OCZEKUJACYCH:
+            # Brak pamięci serwera odrzucamy od razu: Worker ponowi zlecenie, a strażnik podejmie sprawę później.
+            if not pamiec_wystarczy():
                 zapisz(f"zlecenie odrzucone (przeciazenie) sprawa={sprawa}")
                 self._odpowiedz(503, {"ok": False, "kod": "przeciazenie"})
                 return
@@ -404,30 +416,28 @@ def koperta_silnika(kod: int, tresc: bytes):
 
 def wywolaj_silnik(cialo: bytes):
     """Synchroniczne wywolanie silnika. Zwraca (kod HTTP, ladunek, czas w ms).
-    Zlecenie z dokumentami czeka na miejsce w _bramka_plikow (PERF-04), a czas mostu liczy się od przyjęcia."""
+    Zlecenie z dokumentami czeka tylko na wolną pamięć serwera (bez limitu liczby), a czas mostu liczy się od przyjęcia."""
     start = time.time()
     z_plikami = b'"pliki"' in cialo
-    if z_plikami and not _bramka_plikow.acquire(timeout=LIMIT_CZASU_S):
-        return 503, {"ok": False, "kod": "przeciazenie"}, int((time.time() - start) * 1000)
+    while z_plikami and not pamiec_wystarczy():
+        if time.time() - start >= LIMIT_CZASU_S:
+            return 503, {"ok": False, "kod": "przeciazenie"}, int((time.time() - start) * 1000)
+        time.sleep(1.0)
+    zadanie = urllib.request.Request(
+        f"{SILNIK_URL}/analiza",
+        data=dolacz_pliki(cialo) if z_plikami else cialo,
+        headers={"Content-Type": "application/json", "X-Silnik-Sekret": SILNIK_SEKRET},
+        method="POST",
+    )
+    reszta = max(1, LIMIT_CZASU_S - int(time.time() - start))
     try:
-        zadanie = urllib.request.Request(
-            f"{SILNIK_URL}/analiza",
-            data=dolacz_pliki(cialo) if z_plikami else cialo,
-            headers={"Content-Type": "application/json", "X-Silnik-Sekret": SILNIK_SEKRET},
-            method="POST",
-        )
-        reszta = max(1, LIMIT_CZASU_S - int(time.time() - start))
-        try:
-            with urllib.request.urlopen(zadanie, timeout=reszta) as odp:
-                kod, tresc = odp.status, odp.read()
-        except urllib.error.HTTPError as blad:
-            kod, tresc = blad.code, blad.read()
-        except Exception as blad:  # noqa: BLE001 — kazdy blad ma wrocic kontraktem
-            zapisz(f"blad mostu: {blad}")
-            return 504, {"ok": False, "kod": "silnik_nieosiagalny"}, int((time.time() - start) * 1000)
-    finally:
-        if z_plikami:
-            _bramka_plikow.release()
+        with urllib.request.urlopen(zadanie, timeout=reszta) as odp:
+            kod, tresc = odp.status, odp.read()
+    except urllib.error.HTTPError as blad:
+        kod, tresc = blad.code, blad.read()
+    except Exception as blad:  # noqa: BLE001 — kazdy blad ma wrocic kontraktem
+        zapisz(f"blad mostu: {blad}")
+        return 504, {"ok": False, "kod": "silnik_nieosiagalny"}, int((time.time() - start) * 1000)
     czas_ms = int((time.time() - start) * 1000)
     kod, ladunek = koperta_silnika(kod, tresc)
     return kod, ladunek, czas_ms

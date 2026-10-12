@@ -16,6 +16,7 @@ import {
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import PrzepisyPoradnika from "@/components/seo/PrzepisyPoradnika";
+import PismoWPoradniku from "@/components/wzory/PismoWPoradniku";
 import ZastrzezeniePrawne from "@/components/ZastrzezeniePrawne";
 import { breadcrumbSchema } from "@/lib/schema";
 import PomocPrawnaWMiescie from "@/components/seo/PomocPrawnaWMiescie";
@@ -1129,6 +1130,7 @@ export default function WindykacjaJakSieBronicPage() {
           </div>
         </section>
 
+        <PismoWPoradniku slug="windykacja-jak-sie-bronic" />
         <PomocPrawnaWMiescie kategoria="windykacja" />
         <SekcjaFaq pytania={faqSchema.mainEntity} />
       </main>

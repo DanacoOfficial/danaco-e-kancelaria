@@ -14,6 +14,7 @@ import {
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import PrzepisyPoradnika from "@/components/seo/PrzepisyPoradnika";
+import PismoWPoradniku from "@/components/wzory/PismoWPoradniku";
 import { breadcrumbSchema } from "@/lib/schema";
 import ZastrzezeniePrawne from "@/components/ZastrzezeniePrawne";
 import PomocPrawnaWMiescie from "@/components/seo/PomocPrawnaWMiescie";
@@ -511,6 +512,7 @@ export default function WezwanieParkingMarketPage() {
           </div>
           <AnimacjaMarki animacja={animacje.mandatyParking} />
         </article>
+        <PismoWPoradniku slug="wezwanie-do-zaplaty-parking-market" />
         <PomocPrawnaWMiescie kategoria="windykacja" />
         <SekcjaFaq pytania={faqSchema.mainEntity} />
       </main>

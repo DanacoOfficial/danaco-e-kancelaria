@@ -99,13 +99,13 @@ export const STRONY_POMOCY: StronaPomocy[] = [
     h1: "Windykator albo komornik? Najpierw porządek w dokumentach",
     lead: "Wgraj wezwanie, nakaz lub zawiadomienie komornika. Sprawdzimy podstawy roszczenia, terminy i dostępne kroki, a w wariancie z pismem przygotujemy projekt pisma w PDF.",
     dla: ["masz wezwanie od firmy windykacyjnej,", "Twój dług został sprzedany (cesja),", "komornik zajął rachunek lub wynagrodzenie."],
-    termin: "Skargę na czynność komornika wnosi się zwykle w ciągu tygodnia od czynności albo od dnia, w którym wiadomość o niej do Ciebie dotarła. Sprawdź pouczenie w zawiadomieniu.",
+    termin: "Skargę na czynność komornika wnosi się w terminie tygodnia: od dnia czynności, gdy byłeś przy niej obecny albo zawiadomiony o jej terminie; w innych przypadkach od dnia zawiadomienia o czynności, a w braku zawiadomienia od dnia, w którym dowiedziałeś się o niej. Skargę wnosi się do komornika, który dokonał czynności, a rozpoznaje ją sąd rejonowy.",
     dostajesz: ["sprawdzenie podstaw roszczenia i jego wysokości,", "ocenę ewentualnego przedawnienia,", "omówienie kroków wobec komornika i wierzyciela,", "projekt pisma (np. skargi na czynności komornika albo odpowiedzi na wezwanie) w PDF."],
     faq: [
       ["Czy wezwanie od windykatora jest wyrokiem?", "Nie. To wezwanie do zapłaty. Dopiero tytuł wykonawczy, np. wyrok lub nakaz z klauzulą wykonalności, pozwala wszcząć egzekucję komorniczą."],
-      ["Kiedy roszczenie jest przedawnione?", "Co do zasady po 6 latach, a roszczenia związane z działalnością gospodarczą po 3 latach. Wobec konsumenta sąd bierze przedawnienie pod uwagę z urzędu; w pozostałych sprawach trzeba podnieść zarzut przedawnienia."],
+      ["Kiedy roszczenie jest przedawnione?", "Co do zasady po 6 latach; roszczenia związane z działalnością gospodarczą i o świadczenia okresowe po 3 latach, a koniec terminu przypada na ostatni dzień roku kalendarzowego. Po upływie terminu nie można domagać się zaspokojenia roszczenia przeciwko konsumentowi; w pozostałych sprawach dłużnik może uchylić się od zaspokojenia roszczenia."],
       ["Co to jest cesja wierzytelności?", "Wierzyciel może sprzedać dług innej firmie. Nowy wierzyciel powinien wykazać nabycie wierzytelności, a dłużnik zachowuje zarzuty, które miał wobec poprzedniego wierzyciela."],
-      ["Jaki termin mam na skargę na czynność komornika?", "Zwykle tydzień od dokonania czynności albo od dnia, w którym wiadomość o niej do Ciebie dotarła. Szczegóły są w pouczeniu."],
+      ["Jaki termin mam na skargę na czynność komornika?", "Tydzień: od dnia czynności, gdy byłeś przy niej obecny albo zawiadomiony o jej terminie; w innych przypadkach od zawiadomienia, a w braku zawiadomienia od dnia, w którym dowiedziałeś się o czynności. Skargę wnosi się do komornika, który dokonał czynności."],
     ],
     poradnik: "windykacja-jak-sie-bronic",
   },
@@ -184,11 +184,12 @@ export const STRONY_POMOCY: StronaPomocy[] = [
     dostajesz: ["omówienie skutków przyjęcia i odrzucenia spadku,", "sprawdzenie terminów liczonych w Twojej sprawie,", "podstawy prawne i rekomendację kroków,", "projekt pisma w PDF (np. wniosek o stwierdzenie nabycia spadku albo wezwanie do zapłaty zachowku)."],
     faq: [
       ["Ile czasu mam na odrzucenie spadku?", "Sześć miesięcy od dowiedzenia się o tytule powołania do spadku. Termin liczy się od dowiedzenia się, a nie od śmierci spadkodawcy."],
-      ["Co, jeśli nie złożę oświadczenia w terminie?", "Brak oświadczenia w terminie oznacza przyjęcie spadku z dobrodziejstwem inwentarza, co ogranicza odpowiedzialność za długi do wartości odziedziczonego majątku."],
+      ["Co, jeśli nie złożę oświadczenia w terminie?", "Brak oświadczenia w terminie oznacza przyjęcie spadku z dobrodziejstwem inwentarza, co ogranicza odpowiedzialność za długi do wartości stanu czynnego spadku ustalonego w wykazie lub spisie inwentarza."],
       ["Gdzie składa się oświadczenie o odrzuceniu spadku?", "Przed sądem rejonowym albo przed notariuszem. Sposób wybierasz zależnie od okoliczności."],
       ["Po jakim czasie przedawnia się roszczenie o zachowek?", "Roszczenie o zachowek wobec spadkobiercy testamentowego przedawnia się z upływem 5 lat od ogłoszenia testamentu. Wobec obdarowanego, od którego darowiznę trzeba doliczyć, termin 5 lat biegnie od otwarcia spadku."],
     ],
     ctaDodatkowe: { etykieta: "Stwierdzenie nabycia spadku", topic: "spadek", podtyp: "stwierdzenie-spadku" },
+    poradnik: "spadek-krok-po-kroku",
   },
   {
     slug: "wypowiedzenie-praca",
@@ -288,6 +289,18 @@ export const POMOC_PORADNIKA: Record<string, string> = {
   "analiza-umowy-online": "umowa",
   "reklamacja-konsumenta": "konsument",
   "sprawa-spadkowa-polsko-niemiecka-2026": "spadek",
+  "spadek-krok-po-kroku": "spadek",
+};
+
+// Strona tematu /pomoc/<temat> → główny wzór pisma (`/wzory/<pismo>`, data/tresci): odsyłacz „Instrukcja i wzór” w panelu bocznym.
+export const POMOC_WZORY: Record<string, string> = {
+  "nakaz-zaplaty": "sprzeciw-od-nakazu-zaplaty",
+  "wezwanie-parking": "odpowiedz-na-wezwanie-do-zaplaty",
+  "windykacja-komornik": "odpowiedz-na-wezwanie-do-zaplaty",
+  rozwod: "pozew-o-rozwod",
+  alimenty: "pozew-o-alimenty",
+  spadek: "oswiadczenie-o-odrzuceniu-spadku",
+  "wypowiedzenie-praca": "odwolanie-od-wypowiedzenia-umowy-o-prace",
 };
 
 // Temat strony /<temat>/<miasto> → strona tematu niezależna od miasta.

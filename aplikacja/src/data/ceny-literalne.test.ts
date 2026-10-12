@@ -56,4 +56,21 @@ describe("ceny wpisane tekstem zgodne z katalogiem", () => {
     for (const p of [BASE_PLANS[0], BASE_PLANS[BASE_PLANS.length - 1]]) expect(opis).toContain(`${p.docLimit.pages} stron`);
     for (const d of ADDONS) expect(opis).toContain(`${d.name} (+${d.price} zł netto)`);
   });
+
+  it("wzory pism i poradniki z rejestru: ceny produktów tylko ze stałych katalogu, z dopiskiem „cena netto” (R2)", () => {
+    const plikiWzorow = [
+      "components/wzory/PanelUslugi.tsx",
+      "components/wzory/PismoWPoradniku.tsx",
+      "app/wzory/page.tsx",
+      "app/wzory/[pismo]/page.tsx",
+      "components/porady/PoradnikZRejestru.tsx",
+    ];
+    for (const plik of plikiWzorow) {
+      const tresc = readFileSync(join(SRC, plik), "utf8");
+      expect(tresc, plik).not.toMatch(/\b(149|399)\s?zł/);
+    }
+    const panel = readFileSync(join(SRC, "components/wzory/PanelUslugi.tsx"), "utf8");
+    expect(panel).toContain("{CENA_ANALIZY} zł<DopisekNetto />");
+    expect(panel).toContain("{CENA_PISMA} zł<DopisekNetto />");
+  });
 });

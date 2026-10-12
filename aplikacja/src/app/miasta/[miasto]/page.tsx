@@ -14,6 +14,8 @@ import { voivodeships, courtStats } from "@/data/legal-atlas";
 import { cityProfiles } from "@/data/cityProfiles";
 import { breadcrumbSchema, localBusinessSchema, faqPageSchema } from "@/lib/schema";
 import { MINUT_ANALIZY } from "@/data/czas-realizacji";
+import { PORADY } from "@/data/porady";
+import { PORADNIK_KATEGORII, WZORY_KATEGORII, wzorPoSlugu } from "@/data/tresci";
 
 /* ─── Route segment config ──────────────────────────────────────────────── */
 
@@ -152,7 +154,7 @@ export default async function CityHubPage({ params }: PageProps) {
           ]}
           label={`Pomoc prawna — ${city.name}`}
           title={`Pomoc prawna ${city.nameLocative}`}
-          description={`Rozwód, alimenty, sprzeciw od nakazu zapłaty i analiza umów — gotowe pisma procesowe w ${MINUT_ANALIZY}. Sąd właściwy dla mieszkańców ${city.nameLocative}.`}
+          description={`Sąd rejonowy i okręgowy ${city.nameLocative}, ich adresy oraz tematy spraw, w których pomagamy mieszkańcom: rozwód, alimenty, nakaz zapłaty, windykacja, spadki i prawo pracy.`}
         />
 
         <section className="mx-auto max-w-[var(--container-wide)] px-6 py-16">
@@ -422,6 +424,32 @@ export default async function CityHubPage({ params }: PageProps) {
                   </ul>
                 </div>
               )}
+
+              {/* Poradniki i wzory pism według tematów: ścieżka poradnik → instrukcja → wzór (architektura 12.10.2026) */}
+              <div className="mt-10 rounded-[var(--radius-card)] border border-[var(--color-border-subtle)] p-6 bg-white">
+                <h2 className="text-xs font-semibold uppercase tracking-[0.08em] text-[var(--color-brand-primary)] mb-4">
+                  Poradniki i wzory pism według tematu sprawy
+                </h2>
+                <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3 text-sm">
+                  {Object.entries(PORADNIK_KATEGORII).map(([kategoria, slugPoradnika]) => {
+                    const poradnik = PORADY.find((p) => p.slug === slugPoradnika);
+                    const wzor = wzorPoSlugu((WZORY_KATEGORII[kategoria] ?? [])[0] ?? "");
+                    if (!poradnik) return null;
+                    return (
+                      <li key={kategoria} className="space-y-1">
+                        <Link href={`/porady/${poradnik.slug}`} className="block font-semibold text-[var(--color-brand-primary)] hover:underline">
+                          {poradnik.tytul}
+                        </Link>
+                        {wzor && (
+                          <Link href={`/wzory/${wzor.slug}`} className="block text-[var(--color-text-secondary)] hover:text-[var(--color-brand-primary)] hover:underline">
+                            Wzór: {wzor.nazwa.toLowerCase()}
+                          </Link>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
 
               <p className="mt-8 text-xs text-[var(--color-text-muted)]">
                 Adres URL tej strony: <code>{url}</code>. Dane sądów: Ministerstwo Sprawiedliwości.

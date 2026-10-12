@@ -16,6 +16,7 @@ import {
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import PrzepisyPoradnika from "@/components/seo/PrzepisyPoradnika";
+import PismoWPoradniku from "@/components/wzory/PismoWPoradniku";
 import ZastrzezeniePrawne from "@/components/ZastrzezeniePrawne";
 import { breadcrumbSchema } from "@/lib/schema";
 import PomocPrawnaWMiescie from "@/components/seo/PomocPrawnaWMiescie";
@@ -1221,6 +1222,7 @@ export default function RozwodKrokPoKrokuPage() {
           </div>
         </section>
 
+        <PismoWPoradniku slug="rozwod-krok-po-kroku" />
         <PomocPrawnaWMiescie kategoria="rozwod" />
         <SekcjaFaq pytania={faqSchema.mainEntity} />
       </main>

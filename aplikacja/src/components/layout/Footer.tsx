@@ -75,6 +75,7 @@ const PLATFORMA_LINKS = [
   { label: "Wszystkie usługi", href: "/uslugi" },
   { label: "Konsultacja ekspercka", href: "/konsultacja" },
   { label: "Poradniki prawne", href: "/porady" },
+  { label: "Wzory pism z instrukcją", href: "/wzory" },
   { label: "Danaco LEX — baza prawa", href: "/przepisy" },
   { label: "Danaco LEX — wyszukiwarka", href: "/przepisy/szukaj" },
   { label: "Repozytorium instytucji — sądy, prokuratury, komornicy", href: "/instytucje" },

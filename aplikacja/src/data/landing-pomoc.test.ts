@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { CENA_PISMA, POMOC_PORADNIKA, POMOC_TEMATU_MIEJSKIEGO, POMOC_WSPOLNE, STRONY_POMOCY, adresKreatoraPomocy, stronaPomocy } from "./landing-pomoc";
+import { CENA_PISMA, POMOC_PORADNIKA, POMOC_TEMATU_MIEJSKIEGO, POMOC_WSPOLNE, POMOC_WZORY, STRONY_POMOCY, adresKreatoraPomocy, stronaPomocy } from "./landing-pomoc";
+import { WZORY, wzorPoSlugu } from "./tresci";
 import { NAJTANSZY_PAKIET, NAJTANSZY_PAKIET_Z_PISMEM } from "./plans";
 import { PORADY } from "./porady";
 import { topics } from "./topics";
@@ -10,6 +11,30 @@ const ADRESY_Z_MATERIALOW = [
   "nakaz-zaplaty", "wezwanie-parking", "rozwod", "alimenty", "spadek", "wypowiedzenie-praca",
   "windykacja-komornik", "pismo-procesowe", "umowa", "konsument", "najem",
 ];
+
+describe("wzory pism a strony /pomoc/<temat>", () => {
+  it("panel „Instrukcja i wzór” prowadzi do istniejącego wzoru, a strona wzoru odsyła do istniejącej strony tematu", () => {
+    for (const [temat, wzor] of Object.entries(POMOC_WZORY)) {
+      expect(stronaPomocy(temat), temat).toBeDefined();
+      expect(wzorPoSlugu(wzor), wzor).toBeDefined();
+    }
+    for (const w of WZORY) expect(stronaPomocy(w.pomoc), `${w.slug} → /pomoc/${w.pomoc}`).toBeDefined();
+  });
+
+  it("kreator rozpoznaje temat i podtyp każdego wzoru", () => {
+    for (const w of WZORY) {
+      const q = new URL(adresKreatoraPomocy(w.topic, w.podtyp), "https://e-kancelaria.app").searchParams;
+      const kategoria = kategoriaZAdresu(q.get("topic"));
+      expect(kategoria, w.slug).toBe(w.topic);
+      expect(podtypZAdresu(kategoria, q.get("podtyp")), w.slug).toBe(w.podtyp);
+    }
+  });
+
+  it("nowy poradnik spadkowy jest powiązany ze stroną tematu „spadek” i wymieniony w jej danych", () => {
+    expect(POMOC_PORADNIKA["spadek-krok-po-kroku"]).toBe("spadek");
+    expect(stronaPomocy("spadek")?.poradnik).toBe("spadek-krok-po-kroku");
+  });
+});
 
 describe("strony /pomoc/<temat>", () => {
   it("obejmują wszystkie adresy z kampanii, kalendarza i specyfikacji marketingu, bez powtórzeń", () => {

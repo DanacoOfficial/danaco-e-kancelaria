@@ -8,6 +8,7 @@ import { PORADY } from "@/data/porady";
 import { dataStrony, dataPrzepisow, dataMiastaTematu, dataMiasta } from "@/lib/daty-zmian";
 import { PRIORYTET_INDEKSACJI } from "@/data/priorytet-indeksacji";
 import { STRONY_POMOCY } from "@/data/landing-pomoc";
+import { WZORY } from "@/data/tresci";
 
 const BASE = process.env.NEXT_PUBLIC_SITE_URL || "https://e-kancelaria.app";
 
@@ -24,6 +25,7 @@ export function dataAdresuPriorytetowego(sciezka: string): string {
   if (pierwszy === "porady" && drugi) return dataStrony(sciezka);
   if (pierwszy === "precedensy" && drugi) return dataStrony("/precedensy/[slug]");
   if (pierwszy === "pomoc" && drugi) return dataStrony("/pomoc/[temat]");
+  if (pierwszy === "wzory" && drugi) return dataStrony("/wzory/[pismo]");
   if (pierwszy === "miasta" && drugi) return dataMiasta();
   if (poSegmentach.length === 2 && topics.some((t) => t.slug === pierwszy)) return dataMiastaTematu(pierwszy);
   return dataStrony(sciezka);
@@ -89,6 +91,14 @@ export async function segmentMapy(id: Promise<number> | number): Promise<Metadat
         lastModified: dataStrony(`/porady/${p.slug}`),
         changeFrequency: "monthly" as const,
         priority: p.priority,
+      })),
+      // Wzory pism (architektura 12.10.2026, K3): w segmencie porad, żeby nie zmieniać listy map w kontroli GSC i Indexing API.
+      { url: `${BASE}/wzory`, lastModified: dataStrony("/wzory"), changeFrequency: "weekly" as const, priority: 0.85 },
+      ...WZORY.map((w) => ({
+        url: `${BASE}/wzory/${w.slug}`,
+        lastModified: dataStrony("/wzory/[pismo]"),
+        changeFrequency: "monthly" as const,
+        priority: 0.85,
       })),
     ];
   }

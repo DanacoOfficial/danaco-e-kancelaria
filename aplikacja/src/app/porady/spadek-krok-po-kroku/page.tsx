@@ -1,0 +1,25 @@
+import type { Metadata } from "next";
+import PoradnikZRejestru from "@/components/porady/PoradnikZRejestru";
+import { SPADEK_KROK_PO_KROKU as P } from "@/data/tresci/poradniki";
+
+const URL_STRONY = `https://e-kancelaria.app/porady/${P.slug}`;
+
+export const metadata: Metadata = {
+  title: P.title,
+  description: P.meta,
+  alternates: { canonical: URL_STRONY },
+  robots: { index: true, follow: true },
+  openGraph: {
+    images: [{ url: "https://e-kancelaria.app/og-image.png", width: 1200, height: 630 }],
+    title: P.title,
+    description: P.meta,
+    url: URL_STRONY,
+    siteName: "e-kancelaria.app",
+    locale: "pl_PL",
+    type: "article",
+  },
+};
+
+export default function SpadekKrokPoKroku() {
+  return <PoradnikZRejestru poradnik={P} />;
+}

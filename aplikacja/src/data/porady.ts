@@ -31,6 +31,7 @@ export const PORADY: PoradaWpis[] = [
   { slug: "wezwanie-do-zaplaty-parking-market",    tytul: "Wezwanie za parking pod marketem — czy musisz płacić?",   priority: 0.9,  kategoria: "windykacja" },
   { slug: "mandat-za-przekroczenie-predkosci",     tytul: "Przyjmować mandat za prędkość? Kiedy tak, kiedy nie",     priority: 0.9 },
   { slug: "kontrola-drogowa-prawa-kierowcy",       tytul: "Kontrola drogowa — Twoje prawa jako kierowcy",            priority: 0.85 },
+  { slug: "spadek-krok-po-kroku",                  tytul: "Spadek krok po kroku — przyjęcie, odrzucenie, terminy",   priority: 0.9,  kategoria: "spadki" },
   { slug: "sprawa-spadkowa-polsko-niemiecka-2026", tytul: "Polsko-niemiecka sprawa spadkowa 2026",                   priority: 0.9,  kategoria: "spadki" },
   { slug: "e-sad-elektroniczny-nakaz-zaplaty",     tytul: "e-Sąd i elektroniczny nakaz zapłaty",           priority: 0.9,  kategoria: "nakaz-zaplaty" },
   { slug: "egzekucja-komornicza-w-pigulce",        tytul: "Egzekucja komornicza w pigułce",                          priority: 0.85, kategoria: "windykacja" },

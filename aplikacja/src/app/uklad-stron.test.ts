@@ -133,6 +133,18 @@ describe("układ stron", () => {
     expect(strona).toContain("flex-1 min-w-[12rem]");
   });
 
+  it("wzory pism i poradniki z rejestru: main z celem „Przejdź do treści”, jeden H1, bez nakładek i bez pliku do pobrania (K2)", () => {
+    for (const plik of ["app/wzory/page.tsx", "app/wzory/[pismo]/page.tsx", "components/porady/PoradnikZRejestru.tsx"]) {
+      const t = zrodlo(plik);
+      expect(t, plik).toContain('id="main-content"');
+      expect((t.match(/<h1[\s>]/g) ?? []).length, plik).toBe(1);
+      expect(t, plik).not.toMatch(/\bfixed\b|\bdownload\b|\.docx|\.pdf/);
+    }
+    for (const plik of ["components/wzory/PanelUslugi.tsx", "components/wzory/PismoWPoradniku.tsx", "components/wzory/WzorTekst.tsx"]) {
+      expect(zrodlo(plik), plik).not.toMatch(/\bfixed\b|\bdownload\b|\.docx|\.pdf/);
+    }
+  });
+
   it("panel: plan bez zapytań AI (limit 0) nie jest opisany jako „bez limitu”", () => {
     expect(zrodlo("components/konto/PlanKontaKarta.tsx")).not.toContain("Bez limitu w planie");
   });

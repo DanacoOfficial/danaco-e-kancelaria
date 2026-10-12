@@ -16,6 +16,7 @@ import {
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import PrzepisyPoradnika from "@/components/seo/PrzepisyPoradnika";
+import PismoWPoradniku from "@/components/wzory/PismoWPoradniku";
 import ZastrzezeniePrawne from "@/components/ZastrzezeniePrawne";
 import { breadcrumbSchema } from "@/lib/schema";
 import PomocPrawnaWMiescie from "@/components/seo/PomocPrawnaWMiescie";
@@ -1073,6 +1074,7 @@ export default function WypowiedzenieUmowyOPracePage() {
           </div>
         </section>
 
+        <PismoWPoradniku slug="wypowiedzenie-umowy-o-prace" />
         <PomocPrawnaWMiescie kategoria="prawo-pracy" />
       </main>
       <ZastrzezeniePrawne />

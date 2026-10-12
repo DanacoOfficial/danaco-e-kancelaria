@@ -9,7 +9,8 @@ import SekcjaFaq from "@/components/seo/SekcjaFaq";
 import AnimacjaMarki from "@/components/media/AnimacjaMarki";
 import { OdsylaczPomiaru, ZdarzenieWejscia } from "@/components/pomoc/PomiarStronyPomocy";
 import { ANIMACJA_TEMATU, OkruszekPomocy, PasekZaufania, TloNaglowka, IkonaTematu } from "@/components/pomoc/ElementyPomocy";
-import { CENA_ANALIZY, CENA_PISMA, POMOC_WSPOLNE, STRONY_POMOCY, adresKreatoraPomocy, stronaPomocy } from "@/data/landing-pomoc";
+import { CENA_ANALIZY, CENA_PISMA, POMOC_WSPOLNE, POMOC_WZORY, STRONY_POMOCY, adresKreatoraPomocy, stronaPomocy } from "@/data/landing-pomoc";
+import { wzorPoSlugu } from "@/data/tresci";
 import { DopisekNetto } from "@/components/ui/CenaNetto";
 import { PORADY } from "@/data/porady";
 import { faqPageSchema, jsonLdString } from "@/lib/schema";
@@ -76,6 +77,7 @@ export default async function StronaTematu({ params }: PageProps) {
 
   const kreator = adresKreatoraPomocy(s.topic, s.podtyp);
   const poradnik = s.poradnik ? PORADY.find((p) => p.slug === s.poradnik) : undefined;
+  const wzor = POMOC_WZORY[s.slug] ? wzorPoSlugu(POMOC_WZORY[s.slug]) : undefined;
   const faq = faqPageSchema(s.faq.map(([question, answer]) => ({ question, answer })));
   const animacja = ANIMACJA_TEMATU[s.slug];
   const spis = [
@@ -253,6 +255,25 @@ export default async function StronaTematu({ params }: PageProps) {
                       </span>
                       <span className="mt-2 inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--color-brand-primary)]">
                         Czytaj poradnik
+                        <ArrowRight size={14} aria-hidden="true" />
+                      </span>
+                    </Link>
+                  )}
+
+                  {wzor && (
+                    <Link
+                      href={`/wzory/${wzor.slug}`}
+                      className="group block rounded-2xl p-6 border bg-[var(--color-bg-surface)] border-[var(--color-border-subtle)] hover:border-[var(--color-brand-gold)] transition-colors"
+                    >
+                      <span className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.12em] mb-3 text-[var(--color-brand-gold-ink)]">
+                        <BookOpen size={14} aria-hidden="true" />
+                        Instrukcja i wzór
+                      </span>
+                      <span className="block font-semibold leading-snug text-[var(--color-text-primary)] group-hover:text-[var(--color-brand-primary)] transition-colors">
+                        {wzor.nazwa}: jak napisać samodzielnie
+                      </span>
+                      <span className="mt-2 inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--color-brand-primary)]">
+                        Zobacz kroki i wzór
                         <ArrowRight size={14} aria-hidden="true" />
                       </span>
                     </Link>

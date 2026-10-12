@@ -27,6 +27,7 @@ import Footer from "@/components/layout/Footer";
 import FaqAccordion from "@/components/ui/FaqAccordion";
 import PrzepisyWSprawach from "@/components/seo/PrzepisyWSprawach";
 import BreadcrumbJsonLd from "@/components/seo/BreadcrumbJsonLd";
+import { WZORY } from "@/data/tresci";
 import { MINUT_ANALIZY } from "@/data/czas-realizacji";
 
 /* ─── METADATA ──────────────────────────────────────────────────────────── */
@@ -212,6 +213,16 @@ const articles = [
       "Masz nakaz zapłaty z e-Sądu w Lublinie? Poznaj jak działa EPU, jakie masz 14 dni na reakcję i dlaczego brak odbioru pisma to pułapka.",
     readTime: "7 min",
     Icon: FileText,
+    featured: false,
+  },
+  {
+    slug: "spadek-krok-po-kroku",
+    title: "Spadek krok po kroku — przyjęcie, odrzucenie, terminy",
+    category: "Prawo spadkowe",
+    excerpt:
+      "Po śmierci bliskiej osoby biegnie termin sześciu miesięcy na przyjęcie albo odrzucenie spadku. Kto dziedziczy, jak działają długi i jak uzyskać potwierdzenie spadku — z instrukcjami i wzorami pism.",
+    readTime: "8 min",
+    Icon: Scale,
     featured: false,
   },
   {
@@ -505,6 +516,35 @@ export default function PoradyPage() {
                 </div>
               </Link>
             </div>
+
+            {/* Wzory pism: ścieżka poradnik → instrukcja → wzór (architektura 12.10.2026) */}
+            <section aria-labelledby="wzory-pism" className="mb-12 rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-bg-surface)] p-6 sm:p-8">
+              <h2 id="wzory-pism" className="text-2xl font-bold font-display mb-2 text-[var(--color-text-primary)]">
+                Wzory pism z instrukcją, jak je przygotować samodzielnie
+              </h2>
+              <p className="mb-5 max-w-3xl text-base leading-relaxed text-[var(--color-text-secondary)]">
+                Przy każdym piśmie najpierw kroki, potem przykładowy wzór z objaśnieniami pól. To wzory ogólne, nie pisma w Twojej sprawie.
+              </p>
+              <ul className="flex flex-wrap gap-2">
+                {WZORY.map((w) => (
+                  <li key={w.slug}>
+                    <Link
+                      href={`/wzory/${w.slug}`}
+                      className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-[var(--color-border-subtle)] px-4 py-2 text-sm font-semibold text-[var(--color-brand-primary)] hover:border-[var(--color-brand-gold)] transition-colors"
+                    >
+                      <FileText size={14} aria-hidden="true" />
+                      {w.nazwa}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-4">
+                <Link href="/wzory" className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-[var(--color-brand-primary)] underline underline-offset-2">
+                  Wszystkie wzory pism
+                  <ArrowRight size={14} aria-hidden="true" />
+                </Link>
+              </p>
+            </section>
 
             {/* Regular articles — 2x2 + 1 grid → 3 cols on lg */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-16">

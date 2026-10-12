@@ -642,7 +642,7 @@ export const cityProfiles: Record<string, CityProfile> = {
       {
         question: "Ile czasu ma spadkobierca z Poznania na odrzucenie spadku z długami?",
         answer:
-          "Oświadczenie o odrzuceniu spadku składa się w ciągu sześciu miesięcy od dnia, w którym spadkobierca dowiedział się o tytule swojego powołania (art. 1015 § 1 KC) — przed sądem rejonowym albo u notariusza. Brak oświadczenia oznacza przyjęcie spadku z dobrodziejstwem inwentarza, czyli odpowiedzialność za długi do wartości odziedziczonego majątku. W imieniu małoletniego dziecka odrzucenie co do zasady wymaga zezwolenia sądu opiekuńczego (art. 101 § 3 KRO), z wyjątkiem przypadku opisanego w art. 101 § 4 KRO. Wniosek o stwierdzenie nabycia spadku kieruje się do sądu ostatniego miejsca zwykłego pobytu zmarłego (art. 628 KPC); opłata wynosi 100 zł.",
+          "Oświadczenie o odrzuceniu spadku składa się w ciągu sześciu miesięcy od dnia, w którym spadkobierca dowiedział się o tytule swojego powołania (art. 1015 § 1 KC) — przed sądem rejonowym albo u notariusza. Brak oświadczenia oznacza przyjęcie spadku z dobrodziejstwem inwentarza, czyli odpowiedzialność za długi do wartości stanu czynnego spadku ustalonego w wykazie lub spisie inwentarza. W imieniu małoletniego dziecka odrzucenie co do zasady wymaga zezwolenia sądu opiekuńczego (art. 101 § 3 KRO), z wyjątkiem przypadku opisanego w art. 101 § 4 KRO. Wniosek o stwierdzenie nabycia spadku kieruje się do sądu ostatniego miejsca zwykłego pobytu zmarłego (art. 628 KPC); opłata wynosi 100 zł.",
       },
       {
         question: "Mąż prowadzi firmę w Poznaniu — czy po rozwodzie mam prawo do jej części?",

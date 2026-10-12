@@ -40,6 +40,8 @@ export const PORADY_POWIAZANE: Record<string, string[]> = {
   "reklamacja-konsumenta": ["analiza-umowy-online", "odszkodowanie-za-wypadek"],
   "analiza-umowy-online": ["reklamacja-konsumenta", "upadlosc-konsumencka"],
   "wezwanie-do-zaplaty-parking-market": ["mandat-za-przekroczenie-predkosci", "windykacja-jak-sie-bronic"],
+  "spadek-krok-po-kroku": ["sprawa-spadkowa-polsko-niemiecka-2026"],
+  "sprawa-spadkowa-polsko-niemiecka-2026": ["spadek-krok-po-kroku"],
 };
 
 export type Odsylacz = { href: string; tytul: string; opis?: string };

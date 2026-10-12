@@ -16,6 +16,7 @@ import {
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import PrzepisyPoradnika from "@/components/seo/PrzepisyPoradnika";
+import PismoWPoradniku from "@/components/wzory/PismoWPoradniku";
 import ZastrzezeniePrawne from "@/components/ZastrzezeniePrawne";
 import { breadcrumbSchema } from "@/lib/schema";
 import PomocPrawnaWMiescie from "@/components/seo/PomocPrawnaWMiescie";
@@ -1378,6 +1379,7 @@ export default function AlimentyJakUzyskacPage() {
           </div>
         </section>
 
+        <PismoWPoradniku slug="alimenty-jak-uzyskac" />
         <PomocPrawnaWMiescie kategoria="alimenty" />
         <SekcjaFaq pytania={faqSchema.mainEntity} />
       </main>

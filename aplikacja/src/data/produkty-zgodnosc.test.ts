@@ -26,7 +26,7 @@ describe("zgodność produktów witryny i Workera", () => {
   it.each(["solo", "live", "premium"])("LexArena %s: cena netto, cena early-access i zakres jak na stronie; kasa brutto z VAT", (wariant) => {
     const p = PRODUKTY[`lexarena-${wariant}`];
     expect(LEXARENA).toContain(`price: "${normalnie(opisKwoty(p.cenaNettoGr!, "pln"))}"`);
-    expect(LEXARENA).toContain(`early-access: ${normalnie(opisKwoty(p.cenaWczesnaNettoGr!, "pln"))} (−40%)`);
+    expect(LEXARENA).toContain(`early-access: ${normalnie(opisKwoty(p.cenaWczesnaNettoGr!, "pln"))} netto (−40%)`);
     expect(Math.round(p.cenaNettoGr! * 0.6 / 100) * 100).toBe(p.cenaWczesnaNettoGr);
     expect(p.cenaGr).toBe(bruttoZNetto(p.cenaNettoGr!));
     expect(p.cenaWczesnaGr).toBe(bruttoZNetto(p.cenaWczesnaNettoGr!));
@@ -97,7 +97,7 @@ describe("zgodność produktów witryny i Workera", () => {
 
   it("analiza VIP: od 1000 zł i do 72 godzin, jak w FAQ cennika", () => {
     const p = PRODUKTY["analiza-vip"];
-    expect(FAQ_CENNIK).toContain("analizę indywidualną VIP — od 1000 zł, z czasem realizacji do 72 godzin");
+    expect(FAQ_CENNIK).toContain("analizę indywidualną VIP — od 1000 zł netto, z czasem realizacji do 72 godzin");
     expect(p.cenaNettoGr).toBe(100_000);
     expect(p.cenaGr).toBe(bruttoZNetto(100_000));
     expect(p.obsluga?.terminH).toBe(72);

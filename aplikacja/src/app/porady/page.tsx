@@ -28,7 +28,7 @@ import FaqAccordion from "@/components/ui/FaqAccordion";
 import PrzepisyWSprawach from "@/components/seo/PrzepisyWSprawach";
 import BreadcrumbJsonLd from "@/components/seo/BreadcrumbJsonLd";
 import { WZORY } from "@/data/tresci";
-import { MINUT_ANALIZY } from "@/data/czas-realizacji";
+import { KROTKO_CZAS_ANALIZY, MINUT_ANALIZY } from "@/data/czas-realizacji";
 
 /* ─── METADATA ──────────────────────────────────────────────────────────── */
 
@@ -377,7 +377,7 @@ export default function PoradyPage() {
                 Opracowania z zakresu prawa cywilnego, rodzinnego, pracy i
                 drogowego: sposób sporządzenia sprzeciwu, obrona przed
                 windykacją, uprawnienia stron postępowania. Gdy konieczne jest
-                działanie, platforma przygotuje pismo w 15 minut.
+                działanie, platforma przygotuje pismo {KROTKO_CZAS_ANALIZY}.
               </p>
 
               {/* CTAs */}

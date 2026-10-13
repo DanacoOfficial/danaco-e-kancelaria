@@ -364,6 +364,8 @@ export const ALLOWED_MIME_TYPES = [
   "image/png",
   "application/msword",
   "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  // Zwykły tekst — engine odczytuje go wprost (rozpoznanie L-3, 13.10.2026).
+  "text/plain",
 ];
 
 /**

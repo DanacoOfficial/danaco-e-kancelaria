@@ -94,12 +94,21 @@ class Wejscie(unittest.TestCase):
         self.assertIn(sesja.BRAK_ODPOWIEDZI, tekst)
         self.assertIn("STAN SESJI: runda 1 z 3, etap: stan faktyczny, pozostało 2", tekst)
 
-    def test_opis_jest_pelny_do_6000_znakow(self):
+    def test_opis_jest_pelny_do_20000_znakow(self):
         d = dane(2)
         d["brief"] = "o" * 9000
         tekst = sesja.wejscie("runda", d, "windykacja", 60000)
-        self.assertEqual(tekst.count("o" * 6000), 1)
-        self.assertNotIn("o" * 6001, tekst)
+        self.assertEqual(tekst.count("o" * 9000), 1)
+        d["brief"] = "o" * 25000
+        tekst = sesja.wejscie("runda", d, "windykacja", 60000)
+        self.assertEqual(tekst.count("o" * 20000), 1)
+        self.assertNotIn("o" * 20001, tekst)
+
+    def test_odpowiedz_uczestnika_jest_pelna_do_5000_znakow(self):
+        d = dane(2)
+        d["odpowiedz"] = "x" * 4000
+        tekst = sesja.wejscie("runda", d, "windykacja", 60000)
+        self.assertEqual(tekst.count("x" * 4000), 1)
 
     def test_ocena_i_skrypt_koncza_sie_na_przebiegu_i_poleceniu_json(self):
         for krok in ("ocena", "skrypt"):

@@ -18,10 +18,16 @@ describe("wybierzPlikiZgloszenia — limity Workera dla dokumentów sprawy", () 
     expect(bledy).toEqual([]);
   });
 
-  it("odrzuca plik tekstowy z „Twojego Case” z komunikatem wskazującym plik", () => {
+  it("przyjmuje plik tekstowy TXT (rozpoznanie L-3)", () => {
     const { przyjete, bledy } = wybierzPlikiZgloszenia([], [plik("notatka.txt", "text/plain"), plik("pismo.pdf", "application/pdf")]);
+    expect(przyjete.map((p) => p.name)).toEqual(["notatka.txt", "pismo.pdf"]);
+    expect(bledy).toEqual([]);
+  });
+
+  it("odrzuca archiwum ZIP z komunikatem wskazującym plik", () => {
+    const { przyjete, bledy } = wybierzPlikiZgloszenia([], [plik("akta.zip", "application/zip"), plik("pismo.pdf", "application/pdf")]);
     expect(przyjete.map((p) => p.name)).toEqual(["pismo.pdf"]);
-    expect(bledy).toEqual(["Nieobsługiwany format: notatka.txt"]);
+    expect(bledy).toEqual(["Nieobsługiwany format: akta.zip"]);
   });
 
   it("odrzuca plik powyżej 20 MB", () => {

@@ -15,8 +15,10 @@ import { rownyStaly } from "./produkty";
 
 const FRONTEND = "https://e-kancelaria.app";
 const MIN_BRIEF = 200;
-const MAKS_BRIEF = 6000;
-const MAKS_ODPOWIEDZI = 1500;
+// Granice techniczne (ciało zlecenia engine do 300 000 B), nie limity biznesowe; tekstu nie przycinamy po cichu —
+// dłuższy dostaje jawny błąd (rozpoznanie L-8, 13.10.2026; dawniej 6000 i 1500 znaków z cichym obcięciem).
+export const MAKS_BRIEF = 20_000;
+export const MAKS_ODPOWIEDZI = 5_000;
 /** Górna granica transkryptu wysyłanego do engine (limit ciała engine to 300 000 B, zapas na brief i źródła). */
 const MAKS_TRANSKRYPT_BAJTOW = 200_000;
 const LIMIT_ZRODLA_MS = 55_000;
@@ -122,14 +124,15 @@ export async function handleNowaSesja(request: Request, env: Env): Promise<Respo
   if (!VALID_CATEGORIES.includes(kategoria as typeof VALID_CATEGORIES[number])) return json({ error: "Wybierz rodzaj sprawy.", kod: "zla_kategoria" }, 400);
   const brief = String(b.brief ?? "").trim();
   if (brief.length < MIN_BRIEF) return json({ error: `Opisz sprawę (co najmniej ${MIN_BRIEF} znaków): strony, żądania, dowody, etap postępowania.`, kod: "krotki_opis" }, 400);
+  if (brief.length > MAKS_BRIEF) return json({ error: `Opis sprawy jest zbyt długi (najwyżej ${MAKS_BRIEF} znaków).`, kod: "dlugi_opis" }, 400);
   const id = crypto.randomUUID();
   // Limit sesji sprawdza to samo zapytanie, które zakłada sesję.
   const wstawiona = await env.DB.prepare(
     `INSERT INTO lexarena_sesje (id, dostep_id, kategoria, brief, status, rundy, transkrypt, created_at, updated_at)
      SELECT ?, ?, ?, ?, 'w_toku', 0, '[]', ?, ? WHERE (SELECT COUNT(*) FROM lexarena_sesje WHERE dostep_id = ?) < ?`,
-  ).bind(id, d.dostep_id, kategoria, brief.slice(0, MAKS_BRIEF), teraz, teraz, d.dostep_id, d.sesji_limit).run();
+  ).bind(id, d.dostep_id, kategoria, brief, teraz, teraz, d.dostep_id, d.sesji_limit).run();
   if ((wstawiona.meta?.changes ?? 0) === 0) return json({ error: "Wykorzystano wszystkie sesje pakietu.", kod: "limit_sesji" }, 409);
-  await zapiszZrodla(env, id, kategoria, brief.slice(0, MAKS_BRIEF));
+  await zapiszZrodla(env, id, kategoria, brief);
   return json({ sesjaId: id });
 }
 
@@ -211,7 +214,8 @@ export async function handleTura(id: string, request: Request, env: Env): Promis
   if (sesja.rundy >= dostep.rund_limit) return json({ error: "Wykorzystano wszystkie rundy sesji — zakończ sesję i pobierz raport.", kod: "limit_rund" }, 409);
 
   const transkrypt = wpisy(sesja.transkrypt);
-  const odpowiedz = String(b.odpowiedz ?? "").trim().slice(0, MAKS_ODPOWIEDZI);
+  const odpowiedz = String(b.odpowiedz ?? "").trim();
+  if (odpowiedz.length > MAKS_ODPOWIEDZI) return json({ error: `Odpowiedź jest zbyt długa (najwyżej ${MAKS_ODPOWIEDZI} znaków).`, kod: "dluga_odpowiedz" }, 400);
   if (sesja.rundy > 0 && odpowiedz.length < 3) return json({ error: "Wpisz odpowiedź na pytanie sędziego.", kod: "brak_odpowiedzi" }, 400);
 
   const pelny = transkryptDoEngine(transkrypt);

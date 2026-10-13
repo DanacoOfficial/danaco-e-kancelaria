@@ -13,8 +13,10 @@ Kompakcja przebiegu (po przekroczeniu LEXARENA_ENGINE_MAKS_PRZEBIEG_ZNAKI): osta
 ETAPY = ("stan faktyczny", "dowody", "podstawa prawna", "wysokość roszczenia",
          "terminy i skutki procesowe", "wnioski końcowe")
 ROLE = {"uzytkownik": "Uczestnik", "sedzia": "Sędzia", "przeciwnik": "Pełnomocnik przeciwnika"}
-MAKS_OPIS = 6000
-MAKS_ODPOWIEDZ = 3000
+# Te same granice co w Workerze (worker/src/routes/lexarena.ts: MAKS_BRIEF, MAKS_ODPOWIEDZI); dłuższy tekst Worker
+# odrzuca jawnym błędem, więc engine niczego tu po cichu nie obcina (rozpoznanie L-8, 13.10.2026).
+MAKS_OPIS = 20000
+MAKS_ODPOWIEDZ = 5000
 PYTANIE_NA_LISCIE = 160
 RUNDY_DOSLOWNIE = 6
 STARSZY_UCZESTNIK = 400

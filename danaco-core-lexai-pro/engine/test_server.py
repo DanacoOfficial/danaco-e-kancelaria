@@ -859,6 +859,20 @@ class TestAudytu20261008(CzystyStan):
         self.assertEqual([a["doc_id"] for a in akta], [f"D-{n:02d}" for n in range(2, 27)])
         self.assertEqual(akta[-1]["nazwa"], "dokument-24")
 
+    def test_plik_txt_jest_odczytywany_utf8_i_cp1250(self):
+        import base64
+        for kodowanie in ("utf-8", "cp1250"):
+            tekst = "Zażółć gęślą jaźń — wezwanie do zapłaty."
+            dane = {"sprawa_id": f"akta-txt-{kodowanie}", "pliki": [{
+                "nazwa": "notatka.txt", "typ": "text/plain",
+                "tresc_b64": base64.b64encode(tekst.encode(kodowanie)).decode()}]}
+            with mock.patch.object(S, "KATALOG_AKT", os.path.join(_TMP.name, "akta")):
+                akta = S.przygotuj_akta(dane)
+                with open(akta[0]["tekst"], encoding="utf-8") as f:
+                    zapisany = f.read()
+            self.assertEqual(zapisany, tekst)
+            self.assertEqual(akta[0]["metoda"], "tekst")
+
     def test_tekst_dokumentu_nie_jest_ciety_do_200000_znakow(self):
         import base64
         import io

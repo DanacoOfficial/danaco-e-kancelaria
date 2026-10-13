@@ -143,7 +143,7 @@ export default function StepUpload({ files, onFilesChange, plikowZKonta = 0 }: S
           className="mx-auto mb-2 text-[var(--color-text-muted)]"
         />
         <p className="text-xs text-[var(--color-text-muted)]">
-          ...lub przeciągnij pliki tutaj &middot; PDF, JPG, PNG, DOC, DOCX &middot; max 20 MB
+          ...lub przeciągnij pliki tutaj &middot; PDF, JPG, PNG, DOC, DOCX, TXT &middot; max 20 MB
         </p>
       </div>
 

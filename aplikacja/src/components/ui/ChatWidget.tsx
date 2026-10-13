@@ -116,7 +116,7 @@ export function getResponse(input: string): { text: string; suggestions: string[
   if (has("format") || has("jaki plik"))
     return { text: "Akceptujemy: PDF, JPG, JPEG, PNG, DOC, DOCX. Maksymalny rozmiar jednego pliku to 20 MB. Liczba plików nie jest ograniczona.", suggestions: ["Jak szybko dostanę wynik?"] };
   if (has("jakie dokumenty") || has("dokument") || has("plik") || has("wgra"))
-    return { text: "Wgraj dokumenty związane ze sprawą:\n\n• Pismo z sądu, nakaz zapłaty, pozew\n• Umowę, aneks, wypowiedzenie\n• Korespondencję (maile, SMS-y, listy)\n• Wezwanie do zapłaty, faktury\n• Zdjęcia dokumentów\n\nFormat: PDF, JPG, PNG, DOC, DOCX. Max 20 MB na plik.", suggestions: ["A jeśli nie mam dokumentów?", "Czy mogę dosłać później?"] };
+    return { text: "Wgraj dokumenty związane ze sprawą:\n\n• Pismo z sądu, nakaz zapłaty, pozew\n• Umowę, aneks, wypowiedzenie\n• Korespondencję (maile, SMS-y, listy)\n• Wezwanie do zapłaty, faktury\n• Zdjęcia dokumentów\n\nFormat: PDF, JPG, PNG, DOC, DOCX, TXT. Max 20 MB na plik.", suggestions: ["A jeśli nie mam dokumentów?", "Czy mogę dosłać później?"] };
 
   // Email / podsumowanie
   if (has("gdzie zobaczę wynik") || has("gdzie wynik"))

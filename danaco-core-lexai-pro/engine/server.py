@@ -719,6 +719,8 @@ ROZSZERZENIA_AKT = {
     "application/pdf": ".pdf", "image/jpeg": ".jpg", "image/png": ".png",
     "application/msword": ".doc",
     "application/vnd.openxmlformats-officedocument.wordprocessingml.document": ".docx",
+    # Zwykły tekst (rozpoznanie L-3, 13.10.2026: dawniej odrzucany przy zgłoszeniu bez decyzji właściciela).
+    "text/plain": ".txt",
 }
 
 
@@ -779,6 +781,16 @@ def _ocr(obraz: str) -> str:
 
 class DokumentPonadLimit(ValueError):
     """Rozpakowana treść dokumentu przekracza limit (np. bomba kompresji DOCX)."""
+
+
+def _tekst_txt(surowe: bytes) -> str:
+    """Plik tekstowy: UTF-8 (także z BOM), a gdy się nie dekoduje — Windows-1250, częsty w polskich dokumentach."""
+    for kodowanie in ("utf-8-sig", "cp1250"):
+        try:
+            return surowe.decode(kodowanie)
+        except UnicodeDecodeError:
+            continue
+    return surowe.decode("utf-8", errors="replace")
 
 
 def _tekst_docx(sciezka: str) -> str:
@@ -908,6 +920,8 @@ def przygotuj_akta(dane: dict) -> list:
                 tekst, metoda = _ocr(sciezka), "ocr"
             elif typ == "application/msword":
                 tekst, metoda = _tekst_doc(sciezka, katalog), "libreoffice"
+            elif typ == "text/plain":
+                tekst, metoda = _tekst_txt(surowe), "tekst"
             else:
                 tekst, metoda = _tekst_docx(sciezka), "docx"
         except DokumentPonadLimit:

@@ -197,7 +197,7 @@ function Dostep() {
                   </label>
                   <label className="block text-sm font-medium">
                     Opis sprawy (pozew, nakaz zapłaty, sprzeciw albo streszczenie akt)
-                    <textarea value={brief} onChange={(e) => setBrief(e.target.value)} rows={9} maxLength={6000}
+                    <textarea value={brief} onChange={(e) => setBrief(e.target.value)} rows={9} maxLength={20000}
                       className="mt-1 w-full rounded-xl border border-[var(--color-border-default)] p-3 text-sm"
                       placeholder="Strony, żądania, dowody, etap postępowania, terminy. Wklej treść pisma albo opisz sprawę własnymi słowami." />
                     <span className="text-xs text-[var(--color-text-muted)]">{brief.trim().length} / min. {MIN_BRIEF} znaków</span>
@@ -229,7 +229,7 @@ function Dostep() {
                 <div className="space-y-3">
                   <label className="block text-sm font-medium">
                     Twoja odpowiedź
-                    <textarea value={odpowiedz} onChange={(e) => setOdpowiedz(e.target.value)} rows={5} maxLength={1500}
+                    <textarea value={odpowiedz} onChange={(e) => setOdpowiedz(e.target.value)} rows={5} maxLength={5000}
                       className="mt-1 w-full rounded-xl border border-[var(--color-border-default)] p-3 text-sm" />
                   </label>
                   <button type="button" onClick={kolejnaRunda} disabled={!!trwa || odpowiedz.trim().length < 3}

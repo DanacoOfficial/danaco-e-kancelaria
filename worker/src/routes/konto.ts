@@ -29,7 +29,7 @@ const MAKS_ROZMIAR_PLIKU = 20 * MB;
 const MAKS_NOTATKI_B = MAKS_ROZMIAR_PLIKU;
 const MAKS_POZYCJI_W_WYKAZIE = 20000;
 const WZOR_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const TYPY_PRZESTRZENI = [...ALLOWED_MIME_TYPES, "text/plain"];
+const TYPY_PRZESTRZENI = [...ALLOWED_MIME_TYPES];
 const RODZAJE = ["plik", "notatka", "eksport-lex"] as const;
 type RodzajPozycji = typeof RODZAJE[number];
 

@@ -132,6 +132,16 @@ describe("Dostęp i nowa sesja LexArena", () => {
     expect(wiersz(z.db, "SELECT kategoria FROM lexarena_sesje")).toMatchObject({ kategoria: "podejrzany" });
   });
 
+  it("opis sprawy nie jest obcinany po cichu: 20 000 znaków w całości, dłuższy — jawny błąd (L-8)", async () => {
+    const z = await kupione();
+    const dlugi = await nowaSesja(z.db, z, { brief: "a".repeat(20_001) });
+    expect(dlugi.odp.status).toBe(400);
+    expect(dlugi.tresc.kod).toBe("dlugi_opis");
+    const pelny = await nowaSesja(z.db, z, { brief: "b".repeat(20_000) });
+    expect(pelny.odp.status).toBe(200);
+    expect((wiersz(z.db, "SELECT brief FROM lexarena_sesje") as { brief: string }).brief.length).toBe(20_000);
+  });
+
   it("nowa sesja: wymaga rodzaju sprawy i opisu, respektuje limit sesji pakietu", async () => {
     const z = await kupione();
     expect((await nowaSesja(z.db, z, { kategoria: "zla" })).odp.status).toBe(400);

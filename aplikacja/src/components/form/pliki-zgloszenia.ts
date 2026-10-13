@@ -5,8 +5,9 @@ export const TYPY_PLIKOW_ZGLOSZENIA = [
   "image/png",
   "application/msword",
   "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  "text/plain",
 ];
-export const ROZSZERZENIA_PLIKOW_ZGLOSZENIA = ".pdf,.jpg,.jpeg,.png,.doc,.docx";
+export const ROZSZERZENIA_PLIKOW_ZGLOSZENIA = ".pdf,.jpg,.jpeg,.png,.doc,.docx,.txt";
 export const MAKS_ROZMIAR_PLIKU = 20 * 1024 * 1024;
 
 export interface WynikWyboruPlikow {

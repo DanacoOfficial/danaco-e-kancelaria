@@ -46,7 +46,7 @@ const steps = [
     details: [
       "Formularz dostępny 24h / 7 dni w tygodniu",
       "Pytania dopasowane do rodzaju sprawy",
-      "Obsługiwane formaty: PDF, JPG, PNG, DOCX, DOC",
+      "Obsługiwane formaty: PDF, JPG, PNG, DOCX, DOC, TXT",
       "Dowolna liczba plików, do 20 MB każdy",
       "Brak rejestracji — wystarczy adres email",
     ],
@@ -138,7 +138,7 @@ const faqItems = [
   },
   {
     q: "W jakich formatach mogę przesyłać dokumenty?",
-    a: "Akceptowane formaty to PDF, JPG, PNG, DOCX i DOC; jeden plik może mieć do 20 MB.",
+    a: "Akceptowane formaty to PDF, JPG, PNG, DOCX, DOC i TXT; jeden plik może mieć do 20 MB.",
   },
   {
     q: "Co jeśli nie mam wszystkich dokumentów?",

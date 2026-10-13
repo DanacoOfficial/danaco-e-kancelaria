@@ -5,9 +5,10 @@ Wants=network-online.target
 
 [Service]
 Type=oneshot
-# Klucz ssh do danaco-nexus (tam leży klucz konta usługi Search Console) ma konto admin; tylko odczyt Search Console.
-User=admin
-Group=admin
+# F5.1 (13.10.2026): konto projektu danaco-e-kancelaria zamiast admin. Klucz konta usługi Search Console czytany lokalnie
+# (/etc/danaco/secrets/api/google-search-console.json, ACL u:danaco-e-kancelaria:r); tylko odczyt Search Console.
+User=danaco-e-kancelaria
+Group=danaco-e-kancelaria
 WorkingDirectory=/danaco-server/danaco-projects/e-kancelaria-app/repositories/aplikacja/skrypty
 ExecStart=/usr/bin/python3 /danaco-server/danaco-projects/e-kancelaria-app/repositories/aplikacja/skrypty/gsc-kontrola-cykliczna.py
 # Po kontroli: zgłoszenie do Indexing API (do 200 adresów dziennie; niezaindeksowane najpierw). Polecenie właściciela 10.10.2026.

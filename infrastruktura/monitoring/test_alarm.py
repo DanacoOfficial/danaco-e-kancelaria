@@ -446,9 +446,9 @@ class TestTrybuSzybkiego(unittest.TestCase):
         self.martwe = {3100}
         self.assertEqual(self.bledy(self.przebieg(1_000_000)), {})
         blad = self.bledy(self.przebieg(1_000_060))["most"]
-        self.assertIn("Most analiz nie odpowiada poprawnie na /stan", blad["tekst"])
+        self.assertIn("Proxy analiz nie odpowiada poprawnie na /stan", blad["tekst"])
         self.assertEqual(blad["od"], "1970-01-12T13:46:40Z")
-        self.assertIn("ekancelaria-most", blad["rada"])
+        self.assertIn("ekancelaria-analysis-proxy", blad["rada"])
         self.martwe = set()
         self.assertEqual(self.bledy(self.przebieg(1_000_120)), {})
 

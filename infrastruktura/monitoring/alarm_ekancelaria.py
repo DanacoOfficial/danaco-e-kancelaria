@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Strażnik stanu e-kancelaria.app na danaco-server (od 07.10.2026, po przeprowadzce).
+"""Monitor stanu e-kancelaria.app na danaco-server (od 07.10.2026, po przeprowadzce).
 
 Dwa tryby, oba jako root:
-- pełny (ekancelaria-alarm.timer, co 15 min): wszystkie kontrole; alarm pocztą przez lokalny serwer Stalwart,
+- pełny (ekancelaria-monitor.timer, co 15 min): wszystkie kontrole; alarm pocztą przez lokalny serwer Stalwart,
   ten sam alarm najwyżej raz na 6 h;
-- szybki (--szybka, ekancelaria-alarm-szybki.timer, co minutę): awarie, które mają dać alarm krytyczny z powiadomieniem
-  push (mosty, generator PDF, silnik, kolejka, błędy biegów, próbny bieg /asystent, zawieszone sprawy). Awaria liczy się
+- szybki (--szybka, ekancelaria-monitor-fast.timer, co minutę): awarie, które mają dać alarm krytyczny z powiadomieniem
+  push (proxy, generator PDF, usługa analiz, kolejka, błędy biegów, próbny bieg /asystent, zawieszone sprawy). Awaria liczy się
   po PROG_POTWIERDZEN kolejnych nieudanych przebiegach; wynik trafia do danaco-diagnostic przez PLIK_DIAGNOSTYKI.
 """
 
@@ -38,7 +38,10 @@ ODSTEP_KONT_S = 6 * 3600
 ODSTEP_BIEGU_S = 900
 ODSTEP_BIEGU_PO_BLEDZIE_S = 300
 ASYSTENT_SILNIKA = "http://127.0.0.1:8792/asystent"
-ENV_ANALIZ_CLI = "/etc/danaco/secrets/e-kancelaria-app/ekancelaria-silnik.env"
+_KAT_SEKRETOW = "/etc/danaco/secrets/e-kancelaria-app"
+# Plik sekretów usługi analiz: nowa nazwa, a do końca przełączenia (E13) także dawna.
+ENV_ANALIZ_CLI = next((p for p in (f"{_KAT_SEKRETOW}/ekancelaria-analysis-service.env", f"{_KAT_SEKRETOW}/ekancelaria-silnik.env")
+                       if os.path.exists(p)), f"{_KAT_SEKRETOW}/ekancelaria-analysis-service.env")
 ENV_SCIEZKI_SILNIKA = "/danaco-server/danaco-projects/e-kancelaria-app/environments/production/config/sciezki-silnik.env"  # ścieżki danych (bez sekretów); wartości z tego pliku wygrywają
 # Wiersz polecenia kontroli kont (program, model, ustawienia, zmienne) pochodzi z miejsca Code CLI w danaco-config.
 CODE_CLI = "/usr/local/sbin/danaco-code-cli"
@@ -61,7 +64,10 @@ PROG_BLEDOW_WORKERA = 5
 OKNO_BLEDOW_WORKERA_S = 3600
 ENV_WITRYNY = "/etc/danaco/secrets/e-kancelaria-app/ekancelaria.env"
 WORKER = "https://api.e-kancelaria.app"
-DZIENNIK_MOSTU = "/danaco-server/danaco-services/logs/e-kancelaria-app/production/mosty/ekancelaria-most.log"
+_KAT_DZIENNIKOW_PROXY = "/danaco-server/danaco-services/logs/e-kancelaria-app/production/mosty"
+# Dziennik proxy analiz: nowa nazwa pliku, a do końca przełączenia (E13) także dawna.
+DZIENNIK_MOSTU = next((p for p in (f"{_KAT_DZIENNIKOW_PROXY}/ekancelaria-analysis-proxy.log", f"{_KAT_DZIENNIKOW_PROXY}/ekancelaria-most.log")
+                       if os.path.exists(p)), f"{_KAT_DZIENNIKOW_PROXY}/ekancelaria-analysis-proxy.log")
 # Sprawy: strażnik Workera ponawia bieg po 35 min, więc 40 min w analyzing to już zawieszenie.
 PROG_ANALYZING_MIN = 40
 # Opłacona sprawa rusza w ciągu sekund; 15 min w "paid" znaczy, że zlecenie nie wyszło.
@@ -88,10 +94,29 @@ PRZEPISY = {
     "KPC art. 187": "https://e-kancelaria.app/przepisy/kodeks-postepowania-cywilnego/art-187",
 }
 USLUGI = [
-    "e-kancelaria", "ekancelaria-most", "ekancelaria-most-przepisy", "ekancelaria-most-instytucje",
-    "ekancelaria-silnik", "ekancelaria-lexarena", "ekancelaria-generator-pdf", "danaco-lex-most-ekancelaria", "danaco-lex-api", "danaco-lex-zapytania",
+    "e-kancelaria", "ekancelaria-analysis-proxy", "ekancelaria-przepisy-proxy", "ekancelaria-instytucje-proxy",
+    "ekancelaria-analysis-service", "ekancelaria-lexarena", "ekancelaria-pdf-generator", "danaco-lex-mcp-ekancelaria", "danaco-lex-api", "danaco-lex-query",
     "danaco-lex-repo", "danaco-caddy", "danaco-postgresql-18",
 ]
+# Dawne nazwy jednostek, akceptowane do końca przełączenia (E13): usługa liczy się jako działająca, gdy działa
+# jednostka pod nową albo pod dawną nazwą (przełączenie przez stop starej i start nowej trwa sekundy).
+DAWNE_NAZWY = {
+    "ekancelaria-analysis-proxy": ("ekancelaria-most",),
+    "ekancelaria-przepisy-proxy": ("ekancelaria-most-przepisy",),
+    "ekancelaria-instytucje-proxy": ("ekancelaria-most-instytucje",),
+    "ekancelaria-analysis-service": ("ekancelaria-silnik",),
+    "ekancelaria-pdf-generator": ("ekancelaria-generator-pdf",),
+    "danaco-lex-mcp-ekancelaria": ("danaco-lex-most-ekancelaria",),
+    "danaco-lex-query": ("danaco-lex-zapytania",),
+}
+
+
+def jednostka_czynna(nazwa):
+    """Nazwa działającej jednostki (nowa albo dawna) lub None, gdy żadna nie działa."""
+    for n in (nazwa, *DAWNE_NAZWY.get(nazwa, ())):
+        if systemctl("is-active", n) == "active":
+            return n
+    return None
 # Zapytanie wzorcowe: od 15.09 do 07.10.2026 wyszukiwarka zwracała tu losowe przepisy.
 WZORZEC_SZUKANIA = ("zasiedzenie nieruchomości", "KC", "art. 172")
 
@@ -99,7 +124,7 @@ WZORZEC_SZUKANIA = ("zasiedzenie nieruchomości", "KC", "art. 172")
 def pobierz(adres, cialo=None, limit=25, naglowki=None):
     dane = json.dumps(cialo).encode() if cialo is not None else None
     zad = urllib.request.Request(adres, data=dane, headers={"Content-Type": "application/json",
-                                                            "User-Agent": "ekancelaria-alarm", **(naglowki or {})})
+                                                            "User-Agent": "ekancelaria-monitor", **(naglowki or {})})
     try:
         with urllib.request.urlopen(zad, timeout=limit) as odp:
             return odp.status, odp.read().decode("utf-8", "replace")
@@ -144,7 +169,8 @@ def kontrola_wyszukiwarki(sprawy):
 
 
 def kontrola_uslug(sprawy):
-    martwe = [u for u in USLUGI if systemctl("is-active", u) != "active"]
+    czynne = {u: jednostka_czynna(u) for u in USLUGI}
+    martwe = [u for u in USLUGI if czynne[u] is None]
     if martwe:
         sprawy.append(("uslugi", "Usługi nie działają: " + ", ".join(martwe) + "."))
     plik = os.path.join(STAN, "restarty.json")
@@ -155,7 +181,7 @@ def kontrola_uslug(sprawy):
     teraz, wzrosty = {}, []
     for u in USLUGI:
         try:
-            teraz[u] = int(systemctl("show", u, "-p", "NRestarts", "--value") or 0)
+            teraz[u] = int(systemctl("show", czynne[u] or u, "-p", "NRestarts", "--value") or 0)
         except ValueError:
             continue
         if u in poprzednio and teraz[u] > poprzednio[u]:
@@ -557,11 +583,11 @@ ZALEZNE_OD_LEXARENY = {"konta-lexarena", "miejsce-lexarena"}
 PROG_BIEGOW_BEZ_SUKCESU = 3
 ODSTEP_POWTORKI_S = 3
 USLUGI_LOKALNE = (
-    ("most", "Most analiz", "http://127.0.0.1:3100/stan", "ekancelaria-most"),
-    ("most-przepisy", "Most przepisów (baza LEX)", "http://127.0.0.1:3200/stan", "ekancelaria-most-przepisy"),
-    ("most-instytucje", "Most instytucji", "http://127.0.0.1:3400/stan", "ekancelaria-most-instytucje"),
-    ("generator-pdf", "Generator PDF", STAN_GENERATORA, "ekancelaria-generator-pdf"),
-    ("silnik", "Silnik analiz", STAN_SILNIKA, "ekancelaria-silnik"),
+    ("most", "Proxy analiz", "http://127.0.0.1:3100/stan", "ekancelaria-analysis-proxy"),
+    ("most-przepisy", "Proxy przepisów (baza LEX)", "http://127.0.0.1:3200/stan", "ekancelaria-przepisy-proxy"),
+    ("most-instytucje", "Proxy instytucji", "http://127.0.0.1:3400/stan", "ekancelaria-instytucje-proxy"),
+    ("generator-pdf", "Generator PDF", STAN_GENERATORA, "ekancelaria-pdf-generator"),
+    ("silnik", "Usługa analiz", STAN_SILNIKA, "ekancelaria-analysis-service"),
     ("lexarena", "Silnik LexArena", STAN_LEXARENY, "ekancelaria-lexarena"),
 )
 
@@ -601,7 +627,7 @@ def kontrola_kolejki(stan_silnika):
     w_toku = int(kolejka.get("w_toku", 0)) + int(kolejka.get("w_toku_priorytet", 0))
     if czeka and not w_toku:
         return (f"Kolejka silnika stoi: czeka {czeka} analiz, a żadna nie jest w toku.",
-                "Sprawdź silnik (journalctl -u ekancelaria-silnik -n 100) i limity kont w GET 127.0.0.1:8792/stan.")
+                "Sprawdź usługę analiz (journalctl -u ekancelaria-analysis-service -n 100) i limity kont w GET 127.0.0.1:8792/stan.")
     return None
 
 
@@ -612,7 +638,7 @@ def kontrola_bledow_biegow(stan_silnika):
         return (f"Silnik w ostatniej godzinie wykonał {biegi} biegów i żaden się nie udał (błędy {okno.get('bledy', 0)}, "
                 f"limity {okno.get('limity', 0)}, odmowy kont {okno.get('odmowy_konta', 0)}, przerwane {okno.get('przerwane', 0)}) "
                 "— analizy klientów się nie wykonują.",
-                "Sprawdź dziennik silnika (journalctl -u ekancelaria-silnik -n 200) i konta Claude Code w GET 127.0.0.1:8792/stan.")
+                "Sprawdź dziennik usługi analiz (journalctl -u ekancelaria-analysis-service -n 200) i konta Claude Code w GET 127.0.0.1:8792/stan.")
     return None
 
 
@@ -649,7 +675,7 @@ def kontrola_miejsca_lexareny(stan_lexareny):
 def kontrola_wtyczki_szybka(stan_silnika):
     if not stan_silnika.get("wtyczka"):
         return ("Silnik analiz nie widzi wtyczki Danaco Core CRS — analizy są odrzucane.",
-                "Sprawdź ścieżkę wtyczki w /etc/danaco/secrets/e-kancelaria-app/ekancelaria-silnik.env i wydanie Danaco Core LexAI Pro.")
+                "Sprawdź ścieżkę wtyczki w /etc/danaco/secrets/e-kancelaria-app/ekancelaria-analysis-service.env i wydanie Danaco Core LexAI Pro.")
     return None
 
 
@@ -669,7 +695,7 @@ def kontrola_biegu_szybka(stan_silnika, pamiec, teraz):
         return None
     tresc = bieg_silnika()
     pamiec.update(ostatni_bieg=teraz, bieg_blad=tresc, bieg_bledy=pamiec.get("bieg_bledy", 0) + 1 if tresc else 0)
-    return (tresc, "Bieg /asystent: journalctl -u ekancelaria-silnik -n 100 (piaskownica bwrap, konta, model).") if tresc else False
+    return (tresc, "Bieg /asystent: journalctl -u ekancelaria-analysis-service -n 100 (piaskownica bwrap, konta, model).") if tresc else False
 
 
 def kontrola_spraw_szybka():
@@ -704,7 +730,7 @@ def kontrole_szybkie(pamiec, teraz):
                                      f"Sprawdź usługę {usluga}: systemctl status {usluga}; journalctl -u {usluga} -n 50.")
         if klucz == "generator-pdf" and dane and not dane.get("sekret_ustawiony"):
             problem = ("Generator PDF działa bez sekretu — odrzuca każde zlecenie składu raportu i pisma.",
-                       "Sprawdź plik środowiska usługi ekancelaria-generator-pdf.")
+                       "Sprawdź plik środowiska usługi ekancelaria-pdf-generator.")
         wyniki[klucz] = (nazwa, problem)
     if stan_silnika is not None:
         for klucz, nazwa, kontrola in (("wtyczka", "Wtyczka silnika", kontrola_wtyczki_szybka),
@@ -749,7 +775,7 @@ def potwierdz(wyniki, pamiec, teraz):
                 and teraz - zmierzono > WAZNOSC_POMIARU.get(klucz, WAZNOSC_POMIARU_S)):
             kontrole.append({"klucz": klucz, "nazwa": l["nazwa"], "stan": "blad", "od": iso(zmierzono),
                              "tekst": f"Kontrola „{l['nazwa']}” nie daje wyniku od {iso(zmierzono)} — stan nieznany.",
-                             "rada": "Sprawdź dziennik strażnika (journalctl -u ekancelaria-alarm-szybki) i trasę, z której kontrola czyta."})
+                             "rada": "Sprawdź dziennik monitora (journalctl -u ekancelaria-monitor-fast) i trasę, z której kontrola czyta."})
             continue
         if l["bledy"] >= PROGI_POTWIERDZEN.get(klucz, PROG_POTWIERDZEN):
             kontrole.append({"klucz": klucz, "nazwa": l["nazwa"], "stan": "blad", "tekst": l["tekst"], "rada": l["rada"], "od": l["od"]})
@@ -802,9 +828,9 @@ def wyslij(tresci):
     m["From"] = NADAWCA
     m["To"] = ODBIORCA
     m["Subject"] = f"[ALARM] e-kancelaria.app — {len(tresci)} problem(y)"
-    m.set_content("Strażnik e-kancelaria.app wykrył problemy:\n\n" + "\n".join(f"- {t}" for t in tresci) +
-                  "\n\nDzienniki: journalctl -u e-kancelaria / ekancelaria-silnik / danaco-lex-api\n"
-                  "Strażnik: /usr/local/sbin/ekancelaria-alarm.py (timer ekancelaria-alarm.timer)\n")
+    m.set_content("Monitor e-kancelaria.app wykrył problemy:\n\n" + "\n".join(f"- {t}" for t in tresci) +
+                  "\n\nDzienniki: journalctl -u e-kancelaria / ekancelaria-analysis-service / danaco-lex-api\n"
+                  "Monitor: /usr/local/sbin/ekancelaria-monitor.py (timer ekancelaria-monitor.timer)\n")
     s = smtplib.SMTP("127.0.0.1", 587, timeout=30)
     s.starttls(context=ssl._create_unverified_context())
     s.login(NADAWCA, open(HASLO_NADAWCY, encoding="utf-8").read().strip())

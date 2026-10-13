@@ -101,10 +101,10 @@ USLUGI = [
 # Dawne nazwy jednostek, akceptowane do końca przełączenia (E13): usługa liczy się jako działająca, gdy działa
 # jednostka pod nową albo pod dawną nazwą (przełączenie przez stop starej i start nowej trwa sekundy).
 DAWNE_NAZWY = {
-    "ekancelaria-analysis-proxy": ("ekancelaria-most",),
-    "ekancelaria-przepisy-proxy": ("ekancelaria-most-przepisy",),
-    "ekancelaria-instytucje-proxy": ("ekancelaria-most-instytucje",),
-    "ekancelaria-analysis-service": ("ekancelaria-silnik",),
+    "ekancelaria-analysis-proxy": ("ekancelaria-most", "ekancelaria-engine-proxy"),
+    "ekancelaria-przepisy-proxy": ("ekancelaria-most-przepisy", "ekancelaria-lex-proxy"),
+    "ekancelaria-instytucje-proxy": ("ekancelaria-most-instytucje", "ekancelaria-lex-instytucje-proxy"),
+    "ekancelaria-analysis-service": ("ekancelaria-silnik", "ekancelaria-engine"),
     "ekancelaria-pdf-generator": ("ekancelaria-generator-pdf",),
     "danaco-lex-mcp-ekancelaria": ("danaco-lex-most-ekancelaria",),
     "danaco-lex-query": ("danaco-lex-zapytania",),

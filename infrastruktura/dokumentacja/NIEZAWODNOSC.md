@@ -24,8 +24,8 @@ konto, wynik (`ok`, `limit`, `konto`, `przerwany`, `blad`), czas. Odstawienie ko
 | `GET 127.0.0.1:8792/stan` → `profile[].zuzycie.okna` | okna `1h`, `24h`, `7d`: `biegi`, `ok`, `czas_s`, `limity`, `odmowy_konta`, `bledy`, `przerwane`, `cooldowns` |
 | `GET /stan` → `profile[]` | `cooldown_s`, `powod` (`limit` albo `konto`), `biegi` w toku, `sloty_wolne` |
 | `GET /stan` → `sloty` | `sloty_na_konto`, `rezerwa_zwyklych`, `konta_dostepne`, `sloty_wolne`, `limit_priorytetu`, `limit_priorytetu_teraz`, `priorytet_w_toku`, `zwykle_w_toku`, `czeka_priorytet` |
-| `journalctl -u ekancelaria-engine` | `… zuzycie konto=… bieg=… tryb=… wynik=… czas_s=… sprawa=<8 znaków>`; `… ALARM limity_kont wyczerpane=N/M`, gdy większość kont głównych jest na cooldown |
-| `/var/lib/ekancelaria-engine/zuzycie-kont.jsonl` | zdarzenia z 7 dni (plik 0600, bez treści spraw); po restarcie wracają do liczników |
+| `journalctl -u ekancelaria-analysis-service` | `… zuzycie konto=… bieg=… tryb=… wynik=… czas_s=… sprawa=<8 znaków>`; `… ALARM limity_kont wyczerpane=N/M`, gdy większość kont głównych jest na cooldown |
+| `/var/lib/ekancelaria-analysis-service/zuzycie-kont.jsonl` | zdarzenia z 7 dni (plik 0600, bez treści spraw); po restarcie wracają do liczników |
 
 **Sloty.** Na jednym koncie liczy się naraz `ENGINE_SLOTY_KONTA` biegów (domyślnie 3). Zwykły bieg nigdy nie czeka:
 bierze najmniej obciążone konto bez cooldown. Części Pakietu Sprawy (10 części i drugi przebieg) zajmują naraz
@@ -50,7 +50,7 @@ i różnice: `skrypty/instaluj-infrastrukture.sh` (podgląd), `--wykonaj` (kopia
 | `konta-limity-wszystkie` | wszystkie konta główne na cooldown |
 | `worker-bledy` | co najmniej 5 zdarzeń `blad.http` i `blad.wyjatek` Workera w ostatniej godzinie (z dziennika zdarzeń; 404 = Worker bez dziennika, kontrola milczy) |
 
-Usługa `ekancelaria-generator-pdf` jest też w kontroli usług i samoczynnych restartów. Ten sam alarm wraca najwyżej
+Usługa `ekancelaria-pdf-generator` jest też w kontroli usług i samoczynnych restartów. Ten sam alarm wraca najwyżej
 co 6 godzin. Próba bez poczty: `sudo python3 /usr/local/sbin/ekancelaria-monitor.py --test-run`.
 
 ## 3. Dziennik zdarzeń Workera

@@ -42,7 +42,7 @@ mock_code_cli.zainstaluj(S, _TMP.name)
 class SrodowiskoCli(unittest.TestCase):
     def test_bez_sekretow_uslugi(self):
         with mock.patch.dict(os.environ, {"ENGINE_SECRET": "x", "ENGINE_SMTP_HASLO": "y", "INNY": "z"}):
-            env = S.srodowisko_cli(PROFIL, "/var/lib/ekancelaria-engine", S.config_agenta("pan-paragraf").zmienne_biegu())
+            env = S.srodowisko_cli(PROFIL, "/var/lib/ekancelaria-analysis-service", S.config_agenta("pan-paragraf").zmienne_biegu())
         self.assertNotIn("ENGINE_SECRET", env)
         self.assertNotIn("ENGINE_SMTP_HASLO", env)
         self.assertNotIn("INNY", env)

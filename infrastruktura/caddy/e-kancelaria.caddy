@@ -74,8 +74,8 @@ e-kancelaria.app {
 	redir /opengraph-image /opengraph-image.png permanent
 	# Proxy czeka na engine do PROXY_LIMIT_CZASU (7200 s, z kolejką); krótszy limit bramy zwracał 504 z pustym ciałem.
 	# /silnik/* — dawny adres Workera, tylko na okno wydania 2026-10 (krok E instrukcji ZMIANA-NAZW-2026-10 usuwa).
-	@engine_proxy path /engine/* /silnik/*
-	handle @engine_proxy {
+	@analysis_proxy path /engine/* /silnik/*
+	handle @analysis_proxy {
 		reverse_proxy 127.0.0.1:3100 {
 			transport http {
 				read_timeout 7260s

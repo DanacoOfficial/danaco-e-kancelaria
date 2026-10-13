@@ -75,7 +75,7 @@ describe("dopasujKomentarz", () => {
   });
 });
 
-describe("budżet czasu klienta lex-proxy", () => {
+describe("budżet czasu klienta przepisy-proxy", () => {
   it("obejmuje czekanie w bramce proxy (8 s) i limit API (8 s / 25 s)", () => {
     expect(LIMIT_SZYBKI_MS).toBeGreaterThan((8 + 8) * 1000);
     expect(LIMIT_SZUKAJ_MS).toBeGreaterThan((8 + 25) * 1000);

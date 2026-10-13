@@ -1,5 +1,5 @@
 ---
-name: ekancelaria-retencja-danych
+name: ekancelaria-retention-danych
 description: >-
   Retencja danych e-kancelaria.app zgodnie z Polityką prywatności § 9 ust. 2: okresy, mechanizmy
   (cron Workera, timer na serwerze), tryb próbny, uruchamianie i wdrożenie. Dokument obiegu wewnętrznego.
@@ -29,11 +29,11 @@ w obu miejscach oraz nowej daty „Obowiązuje od” (`wersje.ts`, `content.ts` 
 | Dane umówienia konsultacji | D1 `konsultacje` | 30 dni od końca dostępu lub ostatniej zmiany | adres, terminy klienta, kontakt i uwagi usunięte |
 | Konta z niepotwierdzonym adresem, bez spraw | D1 `users` | 30 dni | wiersz usunięty |
 | Odsyłacze logowania, dziennik poczty, porzucone koszyki | D1 | 30, 90 i 30 dni | wiersze usunięte |
-| Wyniki, przebiegi | `/var/lib/ekancelaria-engine/{wyniki,przebiegi}` | 30 dni | plik usunięty |
-| Katalogi spraw CRS | `/var/lib/ekancelaria-engine/crs/sprawy/*` | 30 dni od ostatniej zmiany w katalogu | katalog usunięty |
-| Akta przekazane engine (załączniki klienta) | `/var/lib/ekancelaria-engine/crs/akta/*` | usuwane po biegu; katalog pozostały po przerwanym procesie — 30 dni od ostatniej zmiany | katalog usunięty |
-| Dane biegów staging | `/var/lib/ekancelaria-engine/staging/{wyniki,przebiegi,crs/sprawy,crs/akta}` | jak odpowiednie dane produkcji | jak wyżej |
-| Transkrypty sesji CLI | `/var/lib/ekancelaria-engine/<konto>/projects` | 30 dni | pliki usunięte; token i ustawienia konta zostają |
+| Wyniki, przebiegi | `/var/lib/ekancelaria-analysis-service/{wyniki,przebiegi}` | 30 dni | plik usunięty |
+| Katalogi spraw CRS | `/var/lib/ekancelaria-analysis-service/crs/sprawy/*` | 30 dni od ostatniej zmiany w katalogu | katalog usunięty |
+| Akta przekazane engine (załączniki klienta) | `/var/lib/ekancelaria-analysis-service/crs/akta/*` | usuwane po biegu; katalog pozostały po przerwanym procesie — 30 dni od ostatniej zmiany | katalog usunięty |
+| Dane biegów staging | `/var/lib/ekancelaria-analysis-service/staging/{wyniki,przebiegi,crs/sprawy,crs/akta}` | jak odpowiednie dane produkcji | jak wyżej |
+| Transkrypty sesji CLI | `/var/lib/ekancelaria-analysis-service/<konto>/projects` | 30 dni | pliki usunięte; token i ustawienia konta zostają |
 | PDF pism i raportów | `/var/lib/ekancelaria/dokumenty-pdf` | 30 dni | plik usunięty |
 | Rotowane dzienniki dostępu Caddy | `/danaco-server/danaco-services/logs/e-kancelaria-app/production/caddy` | 90 dni | plik `e-kancelaria.access-*` usunięty (aktywnego dziennika nie ruszamy) |
 
@@ -54,16 +54,16 @@ zwraca `status: error`), a trasy dokupień (`/dokupienie`) odpowiadają 410 `wyg
 ## 3. Serwer (pliki)
 
 Jedna implementacja: `infrastruktura/retencja/retencja_ekancelaria.py`, instalowana przez
-`skrypty/instaluj-infrastrukture.sh --wykonaj` jako `/usr/local/sbin/ekancelaria-retencja.py` (root:root 0755),
-jednostka `ekancelaria-retencja.service` (root z ograniczonymi uprawnieniami, zapis tylko w trzech katalogach celu)
-i timer `ekancelaria-retencja.timer` (03:40 UTC, losowe opóźnienie do 10 min). Od 07.10.2026 do wdrożenia tej wersji
+`skrypty/instaluj-infrastrukture.sh --wykonaj` jako `/usr/local/sbin/ekancelaria-retention.py` (root:root 0755),
+jednostka `ekancelaria-retention.service` (root z ograniczonymi uprawnieniami, zapis tylko w trzech katalogach celu)
+i timer `ekancelaria-retention.timer` (03:40 UTC, losowe opóźnienie do 10 min). Od 07.10.2026 do wdrożenia tej wersji
 na serwerze działała wersja z gałęzi dodatek-infra pod tą samą nazwą (tylko wyniki, przebiegi i sprawy CRS, 30 dni).
 
 ```bash
-sudo python3 /usr/local/sbin/ekancelaria-retencja.py --szczegoly      # próba: co zostałoby usunięte
-sudo python3 /usr/local/sbin/ekancelaria-retencja.py --wykonaj        # usunięcie
-sudo python3 /usr/local/sbin/ekancelaria-retencja.py --dni 7          # próba z innym okresem treści (minimum 7 dni)
-systemctl list-timers ekancelaria-retencja.timer; journalctl -u ekancelaria-retencja -n 30
+sudo python3 /usr/local/sbin/ekancelaria-retention.py --szczegoly      # próba: co zostałoby usunięte
+sudo python3 /usr/local/sbin/ekancelaria-retention.py --wykonaj        # usunięcie
+sudo python3 /usr/local/sbin/ekancelaria-retention.py --dni 7          # próba z innym okresem treści (minimum 7 dni)
+systemctl list-timers ekancelaria-retention.timer; journalctl -u ekancelaria-retention -n 30
 ```
 
 Bezpieczniki: okres treści i dzienników co najmniej 7 dni; skrypt nie podąża za dowiązaniami symbolicznymi, pomija
@@ -80,7 +80,7 @@ wpisów młodszych niż okres ani plików spoza celów, a bez `--wykonaj` niczeg
 
 ## 5. Wycofanie
 
-Wyłączenie timera: `sudo systemctl disable --now ekancelaria-retencja.timer`. Wyłączenie crona Workera:
+Wyłączenie timera: `sudo systemctl disable --now ekancelaria-retention.timer`. Wyłączenie crona Workera:
 `RETENCJA_TRYB = "proba"` i wdrożenie. Usunięte dane nie wracają (kopii zapasowych nie ma).
 
 ## 6. Testy

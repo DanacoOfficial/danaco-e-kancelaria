@@ -51,9 +51,9 @@ class WynikiIPrzebiegi(BazaTestow):
         self.assertEqual(self.wynik(w, "przebiegi_engine")["usuniete"], 1)
 
     def test_stan_proxy_usuwany_po_okresie_tresci(self):
-        stary = self.plik("danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/engine-proxy/odrzucone/sprawa-p1.json", 31)
-        dostawa = self.plik("danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/engine-proxy/dostawy/sprawa-p2.json", 40)
-        swiezy = self.plik("danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/engine-proxy/przyjete/sprawa-p3.json", 1)
+        stary = self.plik("danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/analysis-proxy/odrzucone/sprawa-p1.json", 31)
+        dostawa = self.plik("danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/analysis-proxy/dostawy/sprawa-p2.json", 40)
+        swiezy = self.plik("danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/analysis-proxy/przyjete/sprawa-p3.json", 1)
         w = self.uruchom(True)
         self.assertFalse(os.path.exists(stary))
         self.assertFalse(os.path.exists(dostawa))

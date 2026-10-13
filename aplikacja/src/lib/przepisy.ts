@@ -6,7 +6,7 @@ const PROXY = process.env.PRZEPISY_PROXY_URL || "http://127.0.0.1:3200";
 
 // Budżet klienta obejmuje cały budżet proxy: do 8 s czekania na miejsce w bramce, potem 8 s (trasy szybkie)
 // albo 25 s (wyszukiwanie) na API, plus sekunda na sieć. Krótszy limit przerywał żądania, które proxy
-// jeszcze poprawnie kończył (lex_proxy.py: PROXY_LIMIT_SZYBKI, PROXY_LIMIT_SZUKAJ, bramka 8 s).
+// jeszcze poprawnie kończył (przepisy_proxy.py: PROXY_LIMIT_SZYBKI, PROXY_LIMIT_SZUKAJ, bramka 8 s).
 function limitMs(nazwa: string, domyslny: number): number {
   const w = Number(process.env[nazwa]);
   return Number.isFinite(w) && w > 0 ? w : domyslny;
@@ -72,9 +72,9 @@ export async function pobierzArtykulScisle(akt: string, numer: string): Promise<
         signal: AbortSignal.timeout(LIMIT_SZYBKI_MS),
         next: { revalidate: 86400 },
       });
-      if (!res.ok) throw new BladZapleczaPrzepisow(`lex-proxy: ${res.status}`);
+      if (!res.ok) throw new BladZapleczaPrzepisow(`przepisy-proxy: ${res.status}`);
       const koperta = (await res.json()) as OdpowiedzProxy<TrescArtykulu>;
-      if (!koperta.ok || !koperta.dane) throw new BladZapleczaPrzepisow(`lex-proxy: ${koperta.kod ?? "brak danych"}`);
+      if (!koperta.ok || !koperta.dane) throw new BladZapleczaPrzepisow(`przepisy-proxy: ${koperta.kod ?? "brak danych"}`);
       return koperta.dane;
     } catch (blad) {
       if (proba >= 2) throw blad instanceof BladZapleczaPrzepisow ? blad : new BladZapleczaPrzepisow(String(blad));

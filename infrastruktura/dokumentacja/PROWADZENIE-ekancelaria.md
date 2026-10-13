@@ -54,7 +54,7 @@ Sprawdzone teraz, nie przepisane z dokumentow poprzednikow.
 | Element | Stan |
 |---|---|
 | Wydanie witryny | `2026-09-02-potwierdzenie`; w `releases/` zostaly `live` (29.07, punkt powrotu) i `prev` |
-| Uslugi na danaco-web | `e-kancelaria`, `ekancelaria-engine-proxy`, `nginx`, `fail2ban` — wszystkie czynne |
+| Uslugi na danaco-web | `e-kancelaria`, `ekancelaria-analysis-proxy`, `nginx`, `fail2ban` — wszystkie czynne |
 | Kontrola calosci | `sprawdz.sh` 12/12, `sprawdz-proxy-stripe.sh` odpowiedz 200 |
 | Zegary na danaco-data | monitor stanu (30 min), kopia zapasowa (03:10), obserwator indeksacji (06:20) — wszystkie czynne |
 | Token Cloudflare | `fd622a53` czynny, **wygasa 04.09.2026 00:00 UTC** |
@@ -199,7 +199,7 @@ co z czym pogrupowac — decyzja projektowa, nie techniczna.
 Plan wykonany w kodzie i **przepiety na produkcje 02:31–02:35 UTC** (witryna `2026-09-04-pakiet`, Worker `6ba0bd93`, proxy z poprawka). Protokol z zapisami, kolejnoscia przepiecia i kontrola:
 `pakiet-ekancelaria-cli/dokumentacja/prace-20260904.md`. Plan pozycji: `~/plan prac.html` (57 z 73 wykonane).
 
-**Nowe ustalenia (potwierdzone w kodzie):** proxy `engine_proxy.py:207` — `NameError limit_s`, oddzwonienie nie dochodzilo
+**Nowe ustalenia (potwierdzone w kodzie):** proxy `analysis_proxy.py:207` — `NameError limit_s`, oddzwonienie nie dochodzilo
 od 03.09 11:40; koszyk resetowal wybor do `pro`; strona glowna oglaszala „0 zl za 1 wgrany dokument"
 (`BASE_PLANS[0]` = Demo po przywroceniu szesciu pakietow); webhook Stripe zwracal 200 po nieudanym przekazaniu.
 Wszystko naprawione w zrodlach.

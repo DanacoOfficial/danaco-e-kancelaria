@@ -61,13 +61,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: proxy (kontrakt z Workerem i engine)
-        run: python -W ignore::ResourceWarning -m unittest discover -s infrastruktura/engine-proxy -p 'test_*.py' -v
+        run: python -W ignore::ResourceWarning -m unittest discover -s infrastruktura/analysis-proxy -p 'test_*.py' -v
       - name: monitor ekancelaria-monitor (sprawy, poczta, tryb próby)
         run: python -m unittest discover -s infrastruktura/monitoring -p 'test_*.py' -v
-      - name: lex-proxy i instytucji (biała lista, przekazanie do API)
+      - name: przepisy-proxy i instytucji (biała lista, przekazanie do API)
         run: |
-          python -W ignore::ResourceWarning -m unittest discover -s infrastruktura/lex-proxy -p 'test_*.py' -v
-          python -W ignore::ResourceWarning -m unittest discover -s infrastruktura/lex-instytucje-proxy -p 'test_*.py' -v
+          python -W ignore::ResourceWarning -m unittest discover -s infrastruktura/przepisy-proxy -p 'test_*.py' -v
+          python -W ignore::ResourceWarning -m unittest discover -s infrastruktura/instytucje-proxy -p 'test_*.py' -v
       # Te same zestawy co bramki skryptu wydania witryny (retencja, monitoring zewnętrzny) i testy skryptów.
       - name: retencja plików serwera, monitoring zewnętrzny, skrypty
         run: |
@@ -84,4 +84,4 @@ jobs:
       - name: shellcheck (błędy)
         run: shellcheck -S error skrypty/*.sh
       - name: Składnia skryptów Pythona
-        run: python3 -m py_compile infrastruktura/engine-proxy/*.py infrastruktura/monitoring/*.py skrypty/*.py
+        run: python3 -m py_compile infrastruktura/analysis-proxy/*.py infrastruktura/monitoring/*.py skrypty/*.py

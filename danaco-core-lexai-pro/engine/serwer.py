@@ -108,7 +108,7 @@ def oznacz_konto(profil: str, surowe: str = "") -> None:
     with _zamek_profilu:
         _limity[profil] = time.time() + COOLDOWN_KONTA_S
         _powody[profil] = "konto"
-    print("ekancelaria-engine cooldown konto=%s zrodlo=odmowa_konta sekund=%d opis=%s" % (
+    print("ekancelaria-analysis-service cooldown konto=%s zrodlo=odmowa_konta sekund=%d opis=%s" % (
         os.path.basename(profil), COOLDOWN_KONTA_S,
         " ".join((surowe or "").split())[:160]), flush=True)
     zuzycie.cooldown(os.path.basename(profil), "konto", COOLDOWN_KONTA_S)
@@ -177,7 +177,7 @@ def oznacz_limit(profil: str, surowe: str = "") -> float:
     with _zamek_profilu:
         _limity[profil] = teraz + okres
         _powody[profil] = "limit"
-    print("ekancelaria-engine cooldown konto=%s zrodlo=%s sekund=%d do=%s" % (
+    print("ekancelaria-analysis-service cooldown konto=%s zrodlo=%s sekund=%d do=%s" % (
         os.path.basename(profil), zrodlo, int(okres),
         time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(teraz + okres))),
         flush=True)
@@ -243,7 +243,7 @@ def _zglos_wyczerpanie() -> None:
     """Wiersz dziennika, gdy większość kont głównych jest na cooldown; czyta go monitor i człowiek."""
     wyczerpane, wszystkie = wyczerpane_konta()
     if wyczerpane * 2 > wszystkie:
-        print("ekancelaria-engine ALARM limity_kont wyczerpane=%d/%d" % (wyczerpane, wszystkie), flush=True)
+        print("ekancelaria-analysis-service ALARM limity_kont wyczerpane=%d/%d" % (wyczerpane, wszystkie), flush=True)
 
 
 def _odmowa(proces, surowe: str) -> str:
@@ -371,7 +371,7 @@ def stan_config() -> dict:
 
 def blad_config(blad: code_cli_config.BladConfig, **dodatki) -> dict:
     """Wynik biegu, który nie wystartował, bo konfiguracja config jest niedostępna; konto nie jest zajmowane ani liczone."""
-    print("ekancelaria-engine config niedostepne opis=%s" % str(blad)[:200], flush=True)
+    print("ekancelaria-analysis-service config niedostepne opis=%s" % str(blad)[:200], flush=True)
     return {"ok": False, "kod": "brak_konfiguracji_cli", "opis": str(blad)[:200], **dodatki}
 
 
@@ -585,7 +585,7 @@ def sciezka_zuzycia(etap: str, srodowisko) -> str:
     domyslna = os.path.join(dane, "zuzycie-kont.jsonl")
     sciezka = srodowisko.get("ENGINE_ZUZYCIE", domyslna)
     if etap == "staging" and sciezka and os.path.dirname(os.path.abspath(sciezka)) != os.path.abspath(dane):
-        print("ekancelaria-engine zuzycie_poza_katalogiem_staging %s -> %s" % (sciezka, domyslna), flush=True)
+        print("ekancelaria-analysis-service zuzycie_poza_katalogiem_staging %s -> %s" % (sciezka, domyslna), flush=True)
         return domyslna
     return sciezka
 
@@ -637,7 +637,7 @@ def _zastosuj_cooldowns(zrodla_cooldown: list) -> list:
                         zmienione.append(os.path.basename(profil))
     for profil in WSZYSTKIE_PROFILE:
         if os.path.basename(profil) in zmienione:
-            print("ekancelaria-engine cooldown_przywrocona konto=%s do=%s" % (
+            print("ekancelaria-analysis-service cooldown_przywrocona konto=%s do=%s" % (
                 os.path.basename(profil), time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(_limity[profil]))), flush=True)
     return zmienione
 
@@ -674,7 +674,7 @@ def petla_odswiezania(zatrzymaj: threading.Event, okres_s: float = ODSWIEZANIE_C
         try:
             odswiez_cooldowns()
         except Exception as blad:  # noqa: BLE001 — błąd odczytu cudzego dziennika nie zatrzymuje wątku
-            print("ekancelaria-engine odswiezanie_cooldown_blad %s" % type(blad).__name__, flush=True)
+            print("ekancelaria-analysis-service odswiezanie_cooldown_blad %s" % type(blad).__name__, flush=True)
 
 
 def uruchom_odswiezanie_cooldown(okres_s: float = ODSWIEZANIE_COOLDOWN_S) -> tuple:
@@ -1458,7 +1458,7 @@ def _zapisz_zuzycie(wynik: dict, etykieta: str, tryb: str, sprawa) -> None:
     ocena = "ok" if wynik.get("ok") else WYNIK_ZUZYCIA.get(wynik.get("kod"), "blad")
     konto, czas_s = os.path.basename(wynik["profil"]), (wynik.get("czas_ms") or 0) / 1000
     zuzycie.bieg(konto, ocena, czas_s, etykieta, tryb)
-    print("ekancelaria-engine zuzycie konto=%s bieg=%s tryb=%s wynik=%s czas_s=%.0f sprawa=%s" % (
+    print("ekancelaria-analysis-service zuzycie konto=%s bieg=%s tryb=%s wynik=%s czas_s=%.0f sprawa=%s" % (
         konto, etykieta, tryb or TRYB_PLUGIN, ocena, czas_s, str(sprawa or "-")[:8]), flush=True)
 
 
@@ -1602,7 +1602,7 @@ def _bieg_cli(dane: dict, wymuszony_profil: str, tryb: str, limit_s: float,
                 wynik["_meta"]["pismo"] = "draft.json"
         wynik["_meta"]["etapy_plugin"] = etapy_plugin(dane.get("sprawa_id"))
         sprawy = wynik["_meta"]["etapy_plugin"].get("sprawy") or [{}]
-        print("ekancelaria-engine etapy_plugin sprawa=%s etap=%s etapy=%s" % (
+        print("ekancelaria-analysis-service etapy_plugin sprawa=%s etap=%s etapy=%s" % (
             dane.get("sprawa_id"), sprawy[0].get("etap", "-"),
             ",".join(k for k, v in (sprawy[0].get("etapy") or {}).items() if v) or "-"), flush=True)
     # Nazwa konta idzie tez poza `_meta`: Worker zapisuje ja w rejestrze biegow,
@@ -1651,7 +1651,7 @@ def uruchom_z_rotacja(dane: dict, z=None, profil: str = "") -> dict:
     reszta = LIMIT_CZASU_S - (time.time() - start)
     if (not wynik.get("ok") and TRYB_PLUGIN == "pelny" and wynik.get("kod") in KODY_ZASTEPCZEGO
             and reszta >= MIN_ZASTEPCZY_S):
-        print("ekancelaria-engine bieg_zastepczy sprawa=%s powod=%s reszta_s=%d" % (
+        print("ekancelaria-analysis-service bieg_zastepczy sprawa=%s powod=%s reszta_s=%d" % (
             dane.get("sprawa_id"), wynik.get("kod"), reszta), flush=True)
         poprzedni = wynik.get("kod")
         wynik = uruchom_cli(dane, tryb="metodyka", limit_s=reszta, z=z)
@@ -1762,7 +1762,7 @@ def uruchom_priorytet(dane: dict, z) -> dict:
     czasy = {n: w.get("czas_ms") for n, w in wyniki.items()}
     glowny = wyniki["ustalenia"]
     if not glowny.get("ok"):
-        print("ekancelaria-engine priorytet_ustalenia_nieudane sprawa=%s kod=%s — bieg zwykly" % (
+        print("ekancelaria-analysis-service priorytet_ustalenia_nieudane sprawa=%s kod=%s — bieg zwykly" % (
             dane.get("sprawa_id"), glowny.get("kod")), flush=True)
         glowny = uruchom_z_rotacja(dane, z)
         if not glowny.get("ok"):
@@ -1838,7 +1838,7 @@ def uruchom_pakiet(dane: dict) -> dict:
     brakujace = pakiety.braki(wynik, z)
     reszta = LIMIT_CZASU_S - (time.time() - start)
     if brakujace and reszta >= MIN_UZUPELNIENIA_S:
-        print("ekancelaria-engine uzupelnienie sprawa=%s braki=%s" % (dane.get("sprawa_id"), ",".join(brakujace)), flush=True)
+        print("ekancelaria-analysis-service uzupelnienie sprawa=%s braki=%s" % (dane.get("sprawa_id"), ",".join(brakujace)), flush=True)
         dodatek = bieg_uzupelnienia(dane, z, wynik, brakujace, min(LIMIT_UZUPELNIENIA_S, reszta))
         if dodatek.get("ok"):
             wynik = pakiety.uzupelnij(wynik, dodatek["wynik"], brakujace)
@@ -1850,7 +1850,7 @@ def uruchom_pakiet(dane: dict) -> dict:
     wynik["sprawa"], odrzucone = naglowek.normalizuj(wynik.get("sprawa"), dane)
     if odrzucone:
         meta["sprawa_odrzucone"] = odrzucone
-        print("ekancelaria-engine sprawa_odrzucone sprawa=%s pola=%s" % (dane.get("sprawa_id"), ",".join(odrzucone)), flush=True)
+        print("ekancelaria-analysis-service sprawa_odrzucone sprawa=%s pola=%s" % (dane.get("sprawa_id"), ",".join(odrzucone)), flush=True)
     if z.priorytet and TRYB_PRIORYTETU == "rownolegly":
         # Plugin obowiązkowa w każdej analizie: bieg priorytetowy (bez pipeline'u
         # skryptów) przechodzi bramkę DanacoAudit na wyniku scalonym.
@@ -1870,7 +1870,7 @@ def uruchom_pakiet(dane: dict) -> dict:
     wynik["_meta"] = meta
     czas_ms = int((time.time() - start) * 1000)
     if braki:
-        print("ekancelaria-engine braki_zakresu sprawa=%s braki=%s" % (dane.get("sprawa_id"), ",".join(braki)), flush=True)
+        print("ekancelaria-analysis-service braki_zakresu sprawa=%s braki=%s" % (dane.get("sprawa_id"), ",".join(braki)), flush=True)
         return {**glowny, "ok": False, "kod": "niekompletny_zakres", "braki": braki, "wynik": wynik, "czas_ms": czas_ms}
     return {**glowny, "ok": True, "wynik": wynik, "czas_ms": czas_ms}
 
@@ -2185,7 +2185,7 @@ class Obsluga(BaseHTTPRequestHandler):
             stan = dict(_licznik)
             w_przekazaniu = _przekazane["w_toku"]
         self._odpowiedz(200, {
-            "ok": True, "usluga": "ekancelaria-engine-cli", "profil": PROFIL,
+            "ok": True, "usluga": "ekancelaria-analysis-service-cli", "profil": PROFIL,
             "limit_rownoleglych": LIMIT_ROWNOLEGLYCH, "licznik": stan, "w_przekazaniu": w_przekazaniu,
             "kolejka": _bramka.stan(), "tryb_priorytetu": TRYB_PRIORYTETU,
             "sloty": pula.stan(),
@@ -2341,7 +2341,7 @@ class Obsluga(BaseHTTPRequestHandler):
             try:
                 dane["_akta"] = przygotuj_akta(dane)
             except Exception as blad:  # noqa: BLE001 — bez akt bieg idzie dalej, z adnotacja
-                print("ekancelaria-engine akta_blad sprawa=%s %s" % (sprawa_id, str(blad)[:200]), flush=True)
+                print("ekancelaria-analysis-service akta_blad sprawa=%s %s" % (sprawa_id, str(blad)[:200]), flush=True)
                 dane["_akta"] = [{"doc_id": "D-02", "nazwa": "dokumenty klienta", "typ": "-", "uwaga": "blad_przygotowania"}]
                 for plik in dane.get("pliki") or []:
                     if isinstance(plik, dict):
@@ -2394,7 +2394,7 @@ def main():
     # Wyniki, przebiegi i sprawy CRS zawieraja dane klientow: tylko konto uslugi (BEZ-2).
     os.umask(0o077)
     os.makedirs(KATALOG_PRACY, exist_ok=True)
-    print("ekancelaria-engine zuzycie_wczytane zdarzen=%d" % zuzycie.wczytaj(), flush=True)
+    print("ekancelaria-analysis-service zuzycie_wczytane zdarzen=%d" % zuzycie.wczytaj(), flush=True)
     przywroc_cooldowns()
     uruchom_odswiezanie_cooldown()
     serwer = ThreadingHTTPServer((ADRES, PORT), Obsluga)

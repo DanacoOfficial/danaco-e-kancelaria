@@ -19,7 +19,7 @@ import { pobierzMetryke } from "@/lib/przepisy";
 import { podsumowanieAktu } from "@/lib/przepisy-akt";
 import { liczbaPl, schematFaq } from "@/lib/przepisy-tresc";
 import { breadcrumbSchema, jsonLdString } from "@/lib/schema";
-import { spisJednostek, kluczDoSegmentu } from "@/app/repozytorium/lex-proxy";
+import { spisJednostek, kluczDoSegmentu } from "@/app/repozytorium/przepisy-proxy";
 
 export const revalidate = 86400;
 

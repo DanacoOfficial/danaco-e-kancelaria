@@ -12,7 +12,7 @@ Użycie:
 Kod wyjścia 0 — żaden krok nie ma obcej treści i każdy ma własny prompt; 1 — przeciek; 2 — błąd próby.
 Bez poświadczeń: CLI dostaje napis `mock-nie-sekret`, a sieć tylko 127.0.0.1.
 Wiersz polecenia pochodzi z config Code CLI (`danaco-code-cli polecenie e-kancelaria/lexarena`), więc config musi być
-złożone, a próbę uruchamia konto z dostępem do katalogu config (root albo `ekancelaria-engine`); inne polecenie ustawia
+złożone, a próbę uruchamia konto z dostępem do katalogu config (root albo `ekancelaria-analysis-service`); inne polecenie ustawia
 `LEXARENA_ENGINE_CODE_CLI`.
 """
 from __future__ import annotations

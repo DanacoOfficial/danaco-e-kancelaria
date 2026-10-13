@@ -13,8 +13,8 @@ SupplementaryGroups=ekancelaria-silnik
 UMask=0077
 WorkingDirectory=/danaco-server/danaco-projects/e-kancelaria-app/environments/staging/danaco-core-lexarena/engine
 # Konfiguracja produkcji (sekret, profile kont, adres LEX) i nakładka staging (port, osobne dane, LEXARENA_ENGINE_ETAP).
-EnvironmentFile=/etc/danaco/secrets/e-kancelaria-app/ekancelaria-lexarena-engine.env
-EnvironmentFile=/etc/danaco/secrets/e-kancelaria-app/ekancelaria-lexarena-engine-staging.env
+EnvironmentFile=/etc/danaco/secrets/e-kancelaria-app/ekancelaria-lexarena.env
+EnvironmentFile=/etc/danaco/secrets/e-kancelaria-app/ekancelaria-lexarena-staging.env
 ExecStart=/usr/bin/python3 -u /danaco-server/danaco-projects/e-kancelaria-app/environments/staging/danaco-core-lexarena/engine/serwer.py
 Restart=on-failure
 RestartSec=5

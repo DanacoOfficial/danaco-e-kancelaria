@@ -1,13 +1,13 @@
 # danaco-core-lexarena — engine symulatora rozprawy LexArena e-kancelaria.app
 
 ## Cel
-Składnik Danaco Core LexArena: osobny engine symulatora rozprawy (usługa HTTP `ekancelaria-lexarena-engine` uruchamiająca Claude Code CLI
+Składnik Danaco Core LexArena: osobny engine symulatora rozprawy (usługa HTTP `ekancelaria-lexarena` uruchamiająca Claude Code CLI
 z config `e-kancelaria/lexarena`), wydzielony z Danaco Core LexAI Pro (decyzja właściciela z 12.10.2026, rejestr decyzji § 14.2).
 Engine jest bezstanowy: Worker przysyła przy każdym kroku cały opis sprawy, źródła z Danaco LEX i pełny transkrypt sesji, a źródłem
 prawdy o sesji zostaje baza D1. Składnik ma własną wersję (`WERSJA`), testy i cykl wydań, niezależny od LexAI Pro i od witryny.
 
 ## Kto korzysta
-Proxy `ekancelaria-engine-proxy` (trasy `/engine/lexarena/{zrodla,runda,ocena,skrypt}` i `GET /engine/lexarena/stan`), Worker (`lexarena.ts`
+Proxy `ekancelaria-analysis-proxy` (trasy `/engine/lexarena/{zrodla,runda,ocena,skrypt}` i `GET /engine/lexarena/stan`), Worker (`lexarena.ts`
 przez `wywolajLexArene`), skrypt wydań `skrypty/release-danaco-core-lexarena.sh`, monitor `ekancelaria-monitor` (`GET /stan`),
 właściciel i agenci prowadzący prace nad symulatorem.
 
@@ -22,8 +22,8 @@ właściciel i agenci prowadzący prace nad symulatorem.
 ## Środowiska
 | Środowisko | Usługa | Port | Kod | Dane |
 |---|---|---|---|---|
-| staging | `ekancelaria-lexarena-engine-staging` | 8799 (`LEXARENA_ENGINE_PORT`, `LEXARENA_ENGINE_ETAP=staging`) | `environments/staging/danaco-core-lexarena` → wydanie | `environments/staging/data/lexarena` |
-| produkcja | `ekancelaria-lexarena-engine` | 8798 | `environments/production/danaco-core-lexarena` → wydanie | `environments/production/data/lexarena` |
+| staging | `ekancelaria-lexarena-staging` | 8799 (`LEXARENA_ENGINE_PORT`, `LEXARENA_ENGINE_ETAP=staging`) | `environments/staging/danaco-core-lexarena` → wydanie | `environments/staging/data/lexarena` |
+| produkcja | `ekancelaria-lexarena` | 8798 | `environments/production/danaco-core-lexarena` → wydanie | `environments/production/data/lexarena` |
 
 Jednostki, skrypt wydań i konfiguracja usług należą do paczki P1b (`infrastruktura/systemd`, `infrastruktura/lexarena`,
 `skrypty/release-danaco-core-lexarena.sh`); ten katalog zawiera wyłącznie kod i prompty engine.

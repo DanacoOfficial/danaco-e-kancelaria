@@ -7,7 +7,7 @@
 //   node scripts/odswiez-przepisy-lex.mjs --kandydaci --akt kodeks-pracy   wypisuje kandydatów po filtrach (do ręcznego wyboru
 //                                           w scripts/przepisy-lex-wyjatki.json: „wybierz” kończy wybór na wskazanych sygnaturach)
 //
-// Źródło: lex-proxy aplikacji (PRZEPISY_PROXY_URL, domyślnie http://127.0.0.1:3200; czynności pakiet,
+// Źródło: przepisy-proxy aplikacji (PRZEPISY_PROXY_URL, domyślnie http://127.0.0.1:3200; czynności pakiet,
 // orzeczenie_pelne, cytowane_przez) oraz proxy MCP lex-baza-prawa (LEX_MCP_URL, domyślnie http://127.0.0.1:8013/mcp;
 // narzędzie lex_wiernosc_cytatu). Wynik: src/data/przepisy-zrodla/<akt>.ts — dane, z których ISR renderuje strony
 // bez zapytań do bazy o orzecznictwo. Wybór orzeczeń: src/lib/przepisy-lex-wybor.ts (testowany).
@@ -46,9 +46,9 @@ async function proxy(czynnosc, ladunek, proby = 4) {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify(ladunek), signal: AbortSignal.timeout(40000),
       });
-      if (!res.ok) throw new Error(`lex-proxy ${czynnosc}: HTTP ${res.status}`);
+      if (!res.ok) throw new Error(`przepisy-proxy ${czynnosc}: HTTP ${res.status}`);
       const k = await res.json();
-      if (!k.ok) throw new Error(`lex-proxy ${czynnosc}: ${k.kod ?? "brak danych"}`);
+      if (!k.ok) throw new Error(`przepisy-proxy ${czynnosc}: ${k.kod ?? "brak danych"}`);
       return k.dane;
     } catch (e) { blad = e; }
   }

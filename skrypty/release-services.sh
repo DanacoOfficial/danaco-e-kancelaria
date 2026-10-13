@@ -2,11 +2,11 @@
 # Wydania proxy z zatwierdzonego commita do releases-uslugi/<usługa>/ (KOD-WYDANIA-4).
 # Engine analiz i plugin (Danaco Core LexAI Pro) mają własny cykl: skrypty/release-danaco-core-lexai-pro.sh.
 #
-#   release-services.sh engine-proxy                 podgląd
-#   release-services.sh engine-proxy --test-run         eksport commita i testy (unittest), nic nie zmienia
-#   release-services.sh engine-proxy --wykonaj       testy, wydanie <data>-<sha>, przełączenie current, restart przy w_toku 0
-#   release-services.sh engine-proxy --przelacz KAT  przełączenie na gotowe wydanie (także wycofanie), restart przy w_toku 0
-#   release-services.sh engine-proxy --lista
+#   release-services.sh analysis-proxy                 podgląd
+#   release-services.sh analysis-proxy --test-run         eksport commita i testy (unittest), nic nie zmienia
+#   release-services.sh analysis-proxy --wykonaj       testy, wydanie <data>-<sha>, przełączenie current, restart przy w_toku 0
+#   release-services.sh analysis-proxy --przelacz KAT  przełączenie na gotowe wydanie (także wycofanie), restart przy w_toku 0
+#   release-services.sh analysis-proxy --lista
 #
 # Restart engine albo proxy przerywa analizy klientów, więc odbywa się wyłącznie przy w_toku 0 i w_kolejce 0
 # (GET 127.0.0.1:8792/stan); WYMUS=1 pomija tę kontrolę. Usługa czyta wydanie dopiero po instalacji nakładki
@@ -20,8 +20,8 @@ PY=/usr/bin/python3
 STAN=http://127.0.0.1:8792/stan
 
 case "$USLUGA" in
-  engine-proxy)   REPO=${REPO:-$KORZEN/repositories/aplikacja}; SCIEZKI="infrastruktura/engine-proxy"; TESTY=infrastruktura/engine-proxy
-          JEDNOSTKA=ekancelaria-engine-proxy; PLIK=infrastruktura/engine-proxy/engine_proxy.py ;;
+  analysis-proxy)   REPO=${REPO:-$KORZEN/repositories/aplikacja}; SCIEZKI="infrastruktura/analysis-proxy"; TESTY=infrastruktura/analysis-proxy
+          JEDNOSTKA=ekancelaria-analysis-proxy; PLIK=infrastruktura/analysis-proxy/analysis_proxy.py ;;
   *) sed -n '2,13p' "$0"; exit 2 ;;
 esac
 REL=$KORZEN/releases/$USLUGA

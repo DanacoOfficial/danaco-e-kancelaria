@@ -1,13 +1,13 @@
 # engine — engine LexArena e-kancelaria.app (składnik Danaco Core LexArena)
 
 ## Cel
-Usługa `ekancelaria-lexarena-engine` (domyślnie `127.0.0.1:8798`; staging `ekancelaria-lexarena-engine-staging` na 8799) prowadzi symulator
+Usługa `ekancelaria-lexarena` (domyślnie `127.0.0.1:8798`; staging `ekancelaria-lexarena-staging` na 8799) prowadzi symulator
 rozprawy: wyszukuje źródła w Danaco LEX (`/zrodla`), prowadzi rundy pytań sędziego i zarzutów przeciwnika (`/runda`) oraz tworzy raport
 (`/ocena`, `/skrypt`). Biegi modelu uruchamia Claude Code CLI z config `e-kancelaria/lexarena` na wspólnych kontach abonamentowych.
 Engine jest bezstanowy: nic o sesji nie zostaje w pamięci między wywołaniami.
 
 ## Kto korzysta
-Proxy `ekancelaria-engine-proxy` (Worker → proxy → engine; sekret w nagłówku `X-Lexarena-Engine-Secret`), skrypt wydań, monitor `ekancelaria-monitor` (`GET /stan`).
+Proxy `ekancelaria-analysis-proxy` (Worker → proxy → engine; sekret w nagłówku `X-Lexarena-Engine-Secret`), skrypt wydań, monitor `ekancelaria-monitor` (`GET /stan`).
 
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
@@ -15,7 +15,7 @@ Proxy `ekancelaria-engine-proxy` (Worker → proxy → engine; sekret w nagłów
 | `README.md` | ten plik | admin | tak |
 | `serwer.py` | serwer HTTP (`/stan`, `/zrodla`, `/runda`, `/ocena`, `/skrypt`), bieg modelu, konta i cooldowns, sandbox, wątek odświeżania cooldown | admin | tak |
 | `sesja.py` | wejście modelu z pełnej pamięci sesji: kolejność sekcji, etap, lista zadanych pytań, kompakcja przebiegu | admin | tak |
-| `zrodla.py` | deterministyczne wyszukanie przepisów i orzeczeń w LEX przez lex-proxy (`/zrodla`, bez modelu) | admin | tak |
+| `zrodla.py` | deterministyczne wyszukanie przepisów i orzeczeń w LEX przez przepisy-proxy (`/zrodla`, bez modelu) | admin | tak |
 | `walidacja_zrodel.py` | kontrola i wycinanie sygnatur spoza źródeł sesji | admin | tak |
 | `konta.py` | kopia: pomiar zużycia kont, cooldowns z dzienników, pula kont (bez slotów) | admin | tak |
 | `code_cli_config.py` | kopia: wiersz polecenia z config Code CLI (`danaco-code-cli polecenie`) | admin | tak |
@@ -50,7 +50,7 @@ Nie skopiowano: CRS, MCP, akt klienta, pakietów, kolejki priorytetowej, poczty,
 ## Kontrakt HTTP (zamrożony)
 | Trasa | Metoda | Auth | Wejście | Wyjście |
 |---|---|---|---|---|
-| `/stan` | GET | – | – | `{ok, usluga: "ekancelaria-lexarena-engine", release, etap, licznik, profile[], sloty, config: {ok, model}, agents: {runda, ocena, skrypt}, lex: {proxy_przepisow}, podlaczenie_staging, w_przekazaniu}` |
+| `/stan` | GET | – | – | `{ok, usluga: "ekancelaria-lexarena", release, etap, licznik, profile[], sloty, config: {ok, model}, agents: {runda, ocena, skrypt}, lex: {proxy_przepisow}, podlaczenie_staging, w_przekazaniu}` |
 | `/zrodla` | POST | `X-Lexarena-Engine-Secret` | `{sesja_id, kategoria, brief}` | `{ok, zrodla: {wersja: 1, zapytania[], przepisy[{id, oznaczenie, akt, numer, tresc}], orzeczenia[{id, sygnatura, sad, data, teza}], brak[]}}` |
 | `/runda` | POST | j.w. | `{sesja_id, kategoria, brief, zrodla, transkrypt[{rola, tresc}], odpowiedz, runda, rund_limit}` | `{ok, odpowiedz, czas_ms, model, konto}` |
 | `/ocena` | POST | j.w. | `{sesja_id, kategoria, brief, zrodla, transkrypt[], rund_limit}` | `{ok, odpowiedz, czas_ms, model, konto}`; `odpowiedz` to łańcuch JSON |
@@ -77,7 +77,7 @@ prompt → `RODZAJ SPRAWY` → `OPIS SPRAWY` (cały, do 6000 znaków) → `ŹRÓ
 - Wypowiedzi trafiają do wejścia w jednej linii (nie podszywają się pod sekcje); opis i wypowiedzi są oznaczone jako dane, nie polecenia.
 
 ## Źródła z LEX (`zrodla.py`)
-`POST {LEXARENA_ENGINE_LEX_URL}/szukaj` (lex-proxy 127.0.0.1:3200: biała lista, semafor 4, kolejka 8, 25 s na wywołanie) z zakresami `przepisy`
+`POST {LEXARENA_ENGINE_LEX_URL}/szukaj` (przepisy-proxy 127.0.0.1:3200: biała lista, semafor 4, kolejka 8, 25 s na wywołanie) z zakresami `przepisy`
 i `orzecznictwo`. Zapytania deterministyczne, najwyżej 8: artykuły wymienione w opisie (`art. 505 kpc`), tabela kategoria → przepisy i fraza
 orzecznicza, dwie frazy z opisu. Najwyżej 4 równolegle, jeden termin całościowy 45 s (`LEXARENA_ENGINE_ZRODLA_TERMIN`), deduplikacja, najwyżej 6 przepisów
 (P1..P6) i 8 orzeczeń (O1..O8; teza do 500 znaków). Pierwsze 503 (`baza_obciazona`) albo brak proxy kończy wysyłanie dalszych zapytań, a wynik to sesja bez źródeł
@@ -110,7 +110,7 @@ sygnatur w `zrodla_naruszenia`; `/stan` pokazuje sumy `licznik.zrodla_powtorki` 
 | `LEXARENA_ENGINE_KATALOG_DANYCH`, `LEXARENA_ENGINE_KATALOG_PRACY` | `environments/production/data/lexarena`, `<dane>/praca` | dane i katalog roboczy CLI (poza profilami) |
 | `LEXARENA_ENGINE_ZUZYCIE`, `LEXARENA_ENGINE_ZUZYCIE_INNE` | `<dane>/zuzycie-kont.jsonl`, drugi etap LexAreny i dzienniki LexAI Pro | dziennik zużycia i dzienniki innych instancji |
 | `LEXARENA_ENGINE_PODLACZENIE`, `LEXARENA_ENGINE_STAGING_URL` | `<dane>/podlaczenie-staging.json`, `http://127.0.0.1:8799` | podłączenie staging |
-| `LEXARENA_ENGINE_LEX_URL`, `LEXARENA_ENGINE_ZRODLA_TERMIN` | `http://127.0.0.1:3200`, `45` | lex-proxy i termin `/zrodla` |
+| `LEXARENA_ENGINE_LEX_URL`, `LEXARENA_ENGINE_ZRODLA_TERMIN` | `http://127.0.0.1:3200`, `45` | przepisy-proxy i termin `/zrodla` |
 | `LEXARENA_ENGINE_MAKS_PRZEBIEG_ZNAKI`, `LEXARENA_ENGINE_ZNAKI_RUNDY`, `LEXARENA_ENGINE_MAKS_ZADANIE` | `60000`, `1400`, `300000` | próg kompakcji, długość odpowiedzi rundy, limit ciała |
 | `LEXARENA_ENGINE_PAMIEC_REZERWA_MB`, `LEXARENA_ENGINE_CZEKANIE_PAMIECI`, `LEXARENA_ENGINE_MIN_BIEGU`, `LEXARENA_ENGINE_MIN_POWTORKI` | `4096`, `20`, `10`, `20` | pamięć serwera i najkrótsze sensowne biegi |
 | `LEXARENA_ENGINE_COOLDOWN_*`, `LEXARENA_ENGINE_OKNO_OBCIAZENIA`, `LEXARENA_ENGINE_ODSWIEZANIE_COOLDOWN` | jak w LexAI Pro (`ENGINE_COOLDOWN_*`), `60` | cooldowns kont i okno obciążenia |
@@ -118,7 +118,7 @@ sygnatur w `zrodla_naruszenia`; `/stan` pokazuje sumy `licznik.zrodla_powtorki` 
 
 ## Testy
 Z katalogu `engine/`: `python3 -B -m unittest test_<moduł>` (pojedynczy plik) albo `python3 -B -m unittest discover -s . -p 'test_*.py'` (bramki wydania).
-Flaga `-B` nie zakłada `__pycache__`. Testy nie dotykają lex-proxy ani Code CLI (bieg i `/szukaj` są podmieniane albo skierowane na lokalny port próbny).
+Flaga `-B` nie zakłada `__pycache__`. Testy nie dotykają przepisy-proxy ani Code CLI (bieg i `/szukaj` są podmieniane albo skierowane na lokalny port próbny).
 
 ## Sprzątanie
 Dane robocze (`<dane>/praca`, dziennik zużycia) należą do środowiska, nie do repozytorium. W repozytorium nic do sprzątania poza `__pycache__` po uruchomieniu bez `-B`.

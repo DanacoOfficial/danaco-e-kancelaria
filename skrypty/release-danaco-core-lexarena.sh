@@ -24,14 +24,14 @@ SRODOWISKA=$KORZEN/environments
 BUD=$KORZEN/build/releases
 DANE=$SRODOWISKA/production/data/lexarena
 DANE_STAGING=$SRODOWISKA/staging/data/lexarena
-SEKRETY=/etc/danaco/secrets/e-kancelaria-app/ekancelaria-lexarena-engine.env
+SEKRETY=/etc/danaco/secrets/e-kancelaria-app/ekancelaria-lexarena.env
 UZYTKOWNIK=ekancelaria-silnik  # konto systemowe: nazwę ustala właściciel osobno (13.10.2026)
 GRUPA=danaco-projekty
 PY=/usr/bin/python3
 TRYB=${1:-}
 
 declare -A PORT=([staging]=8799 [production]=8798)
-declare -A JEDNOSTKA=([staging]=ekancelaria-lexarena-engine-staging [production]=ekancelaria-lexarena-engine)
+declare -A JEDNOSTKA=([staging]=ekancelaria-lexarena-staging [production]=ekancelaria-lexarena)
 declare -A DANE_ETAPU=([staging]=$DANE_STAGING [production]=$DANE)
 
 blad() { printf 'BŁĄD: %s\n' "$1" >&2; exit "${2:-2}"; }

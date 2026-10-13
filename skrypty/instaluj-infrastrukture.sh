@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Instalacja konfiguracji z infrastruktura/ na danaco-server (jednostki systemd, nakładki .d, witryna Caddy,
-# monitor stanu /usr/local/sbin/ekancelaria-monitor.py (tryb pełny i szybki), retencja plików /usr/local/sbin/ekancelaria-retencja.py).
+# monitor stanu /usr/local/sbin/ekancelaria-monitor.py (tryb pełny i szybki), retencja plików /usr/local/sbin/ekancelaria-retention.py).
 # Bez flagi: pokazuje różnice repozytorium -> /etc i niczego nie zmienia.
 # --wykonaj: instalacja, daemon-reload, walidacja i przeładowanie Caddy. Bez kopii *.przed-* obok plików
 # (zasady serwera: historia jest w git; kopia w /etc/caddy/witryny albo /usr/local/sbin zostawała na stałe).
@@ -11,7 +11,7 @@ TRYB=${1:-}
 SD=/etc/systemd/system
 
 MONITOR=/usr/local/sbin/ekancelaria-monitor.py
-RETENCJA=/usr/local/sbin/ekancelaria-retencja.py
+RETENCJA=/usr/local/sbin/ekancelaria-retention.py
 pary=("$I/caddy/e-kancelaria.caddy:/etc/caddy/witryny/e-kancelaria.caddy"
       "$I/logrotate/ekancelaria-dzienniki:/etc/logrotate.d/ekancelaria-dzienniki"
       "$I/monitoring/monitor_ekancelaria.py:$MONITOR"
@@ -47,11 +47,11 @@ if printf '%s\n' "${zmienione[@]}" | grep -q '^/etc/caddy/'; then
   sudo -u caddy /danaco-server/danaco-services/caddy/app/caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile >/dev/null
   sudo systemctl reload danaco-caddy
 fi
-sudo systemctl enable --now ekancelaria-licznik-googlebota.timer >/dev/null
-sudo systemctl enable --now ekancelaria-retencja.timer >/dev/null
+sudo systemctl enable --now ekancelaria-googlebot-counter.timer >/dev/null
+sudo systemctl enable --now ekancelaria-retention.timer >/dev/null
 sudo systemctl enable --now ekancelaria-monitor.timer >/dev/null
 # Szybka kontrola co minutę: wynik dla danaco-diagnostic (alarm krytyczny i push); katalog zakłada instalator diagnostyki.
-sudo systemctl enable --now ekancelaria-monitor-szybki.timer >/dev/null
+sudo systemctl enable --now ekancelaria-monitor-fast.timer >/dev/null
 if printf '%s\n' "${zmienione[@]}" | grep -qx "$MONITOR"; then
   echo
   echo "== monitor po instalacji: --test-run (odczyt, bez poczty i bez znaczników)"
@@ -65,7 +65,7 @@ if printf '%s\n' "${zmienione[@]}" | grep -qx "$RETENCJA"; then
 fi
 # Katalog wyników kontroli Search Console (jednostka ma ReadWritePaths, więc katalog musi istnieć przed startem).
 sudo install -d -m 0750 -o admin -g admin /danaco-server/danaco-services/logs/e-kancelaria-app/production/gsc
-sudo systemctl enable --now ekancelaria-gsc-kontrola.timer >/dev/null
+sudo systemctl enable --now ekancelaria-gsc-check.timer >/dev/null
 echo
 echo "zainstalowane. Do restartu (ręcznie, po sprawdzeniu ruchu):"
 printf '%s\n' "${zmienione[@]}" | grep "^$SD/" | sed -E "s#^$SD/##; s#\.service(\.d/.*)?\$##; /\.timer\$/d" | sort -u | sed 's/^/  sudo systemctl restart /' || true

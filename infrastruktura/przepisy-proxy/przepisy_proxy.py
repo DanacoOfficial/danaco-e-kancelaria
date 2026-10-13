@@ -44,7 +44,7 @@ DZIENNIK = os.environ.get("PROXY_DZIENNIK", "")
 
 
 def pamiec_wystarczy() -> bool:
-    """Czy serwer ma wolna pamiec na kolejne zadanie (brak odczytu /proc/meminfo = tak). Jak w infrastruktura/engine-proxy/engine_proxy.py."""
+    """Czy serwer ma wolna pamiec na kolejne zadanie (brak odczytu /proc/meminfo = tak). Jak w infrastruktura/analysis-proxy/analysis_proxy.py."""
     try:
         with open("/proc/meminfo", encoding="ascii") as plik:
             for wiersz in plik:
@@ -93,7 +93,7 @@ class Obsluga(BaseHTTPRequestHandler):
     server_version = "DanacoLexProxy/1.0"
 
     def log_message(self, format, *args):
-        print("lex-proxy %s - %s" % (self.address_string(), format % args), flush=True)
+        print("przepisy-proxy %s - %s" % (self.address_string(), format % args), flush=True)
 
     def _odp(self, kod, ladunek):
         tresc = json.dumps(ladunek, ensure_ascii=False).encode("utf-8")
@@ -153,13 +153,13 @@ class Obsluga(BaseHTTPRequestHandler):
                 data=json.dumps(dane).encode("utf-8"),
                 headers={"Content-Type": "application/json",
                          "X-Danaco-Klucz": KLUCZ,
-                         "User-Agent": "danaco-lex-proxy"},
+                         "User-Agent": "danaco-przepisy-proxy"},
                 method="POST" if czynnosc != "stan" else "GET",
             )
             if czynnosc == "stan":
                 zad = urllib.request.Request(f"{API}/stan",
                                              headers={"X-Danaco-Klucz": KLUCZ,
-                                                      "User-Agent": "danaco-lex-proxy"})
+                                                      "User-Agent": "danaco-przepisy-proxy"})
             with urllib.request.urlopen(zad, timeout=max(MIN_NA_API_S, koniec - time.monotonic())) as o:
                 tresc = json.loads(o.read())
                 zapisz(f"czynnosc={czynnosc} kod={o.status} czas_ms={int((time.time() - start) * 1000)}")

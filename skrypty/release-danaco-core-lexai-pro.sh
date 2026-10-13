@@ -34,7 +34,7 @@ PY=/usr/bin/python3
 TRYB=${1:-}
 
 declare -A PORT=([staging]=8797 [production]=8792)
-declare -A JEDNOSTKA=([staging]=ekancelaria-engine-staging [production]=ekancelaria-engine)
+declare -A JEDNOSTKA=([staging]=ekancelaria-analysis-service-staging [production]=ekancelaria-analysis-service)
 declare -A PRACA=([staging]=$DANE_STAGING/praca [production]=$DANE/praca)
 
 blad() { printf 'BŁĄD: %s\n' "$1" >&2; exit "${2:-2}"; }
@@ -101,7 +101,7 @@ zlecenie() {
 import json, sys, time, urllib.error, urllib.request
 port, sciezka, cialo = sys.argv[1], sys.argv[2], sys.argv[3]
 sekret = ""
-for w in open("/etc/danaco/secrets/e-kancelaria-app/ekancelaria-engine.env", encoding="utf-8"):
+for w in open("/etc/danaco/secrets/e-kancelaria-app/ekancelaria-analysis-service.env", encoding="utf-8"):
     if w.startswith("ENGINE_SECRET="):
         sekret = w.split("=", 1)[1].strip().strip('"')
 z = urllib.request.Request(f"http://127.0.0.1:{port}{sciezka}", data=cialo.encode(), method="POST",

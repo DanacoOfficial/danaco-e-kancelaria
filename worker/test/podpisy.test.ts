@@ -8,7 +8,7 @@ import {
 afterEach(() => vi.unstubAllGlobals());
 
 /**
- * Wektor wspólny z testem proxy (infrastruktura/engine-proxy/test_engine_proxy.py): ta sama
+ * Wektor wspólny z testem proxy (infrastruktura/analysis-proxy/test_analysis_proxy.py): ta sama
  * wartość musi wyjść w TypeScript i w Pythonie, inaczej proxy odrzuci zlecenia.
  */
 const WEKTOR = {
@@ -32,7 +32,7 @@ function podpisane(cialo: string, sekret = SEKRET_WORKERA, znacznik = String(Mat
 }
 
 describe("Podpis HMAC: wektor wspólny Worker ↔ proxy", () => {
-  it("node:crypto daje podpis z wektora (ten sam schemat co engine_proxy.py)", () => {
+  it("node:crypto daje podpis z wektora (ten sam schemat co analysis_proxy.py)", () => {
     expect(podpisHmac(WEKTOR.sekret, WEKTOR.znacznik, WEKTOR.cialo)).toBe(WEKTOR.podpis);
   });
 });

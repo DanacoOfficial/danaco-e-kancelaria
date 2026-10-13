@@ -585,10 +585,10 @@ class TestSerweraHttp(CzystyStan):
 
 class TestSciezkiZuzycia(unittest.TestCase):
     def test_staging_odrzuca_plik_spoza_wlasnego_katalogu(self):
-        dane = "/var/lib/ekancelaria-engine/staging"
+        dane = "/var/lib/ekancelaria-analysis-service/staging"
         with mock.patch("builtins.print"):
             self.assertEqual(S.sciezka_zuzycia("staging", {
-                "ENGINE_KATALOG_DANYCH": dane, "ENGINE_ZUZYCIE": "/var/lib/ekancelaria-engine/zuzycie-kont.jsonl"}),
+                "ENGINE_KATALOG_DANYCH": dane, "ENGINE_ZUZYCIE": "/var/lib/ekancelaria-analysis-service/zuzycie-kont.jsonl"}),
                 dane + "/zuzycie-kont.jsonl")
         self.assertEqual(S.sciezka_zuzycia("staging", {"ENGINE_KATALOG_DANYCH": dane + "/"}), dane + "/zuzycie-kont.jsonl")
         self.assertEqual(S.sciezka_zuzycia("staging", {
@@ -642,7 +642,7 @@ class TestPomiaruZuzycia(CzystyStan):
                 mock.patch("builtins.print") as druk:
             S.uruchom_cli({"sprawa_id": "abcdef123456", "odpowiedzi": {"imie": "Jan"}}, etykieta="drugi", tryb="metodyka")
         wiersz = druk.call_args[0][0]
-        self.assertEqual(wiersz, "ekancelaria-engine zuzycie konto=profil-b bieg=drugi tryb=metodyka wynik=ok czas_s=12 sprawa=abcdef12")
+        self.assertEqual(wiersz, "ekancelaria-analysis-service zuzycie konto=profil-b bieg=drugi tryb=metodyka wynik=ok czas_s=12 sprawa=abcdef12")
 
     def test_cooldown_zapisuje_zdarzenie_i_zglasza_wiekszosc_kont(self):
         with mock.patch("builtins.print") as druk:
@@ -651,7 +651,7 @@ class TestPomiaruZuzycia(CzystyStan):
             self.assertFalse([w for w in wypisane if "ALARM" in w])
             S.oznacz_konto(PROFILE[1], "token revoked")
             wypisane = [c[0][0] for c in druk.call_args_list]
-        self.assertIn("ekancelaria-engine ALARM limity_kont wyczerpane=2/3", wypisane)
+        self.assertIn("ekancelaria-analysis-service ALARM limity_kont wyczerpane=2/3", wypisane)
         self.assertEqual(self.okno(PROFILE[0])["cooldowns"], 1)
         self.assertEqual(S.wyczerpane_konta(), (2, 3))
 

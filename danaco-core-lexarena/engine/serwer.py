@@ -36,7 +36,7 @@ import zrodla
 
 # realpath: przełączenie dowiązania środowiska na inne wydanie nie zmienia kodu działającego procesu.
 KATALOG = os.path.dirname(os.path.realpath(__file__))
-NAZWA_USLUGI = "ekancelaria-lexarena-engine"
+NAZWA_USLUGI = "ekancelaria-lexarena"
 KORZEN_PROJEKTU = "/danaco-server/danaco-projects/e-kancelaria-app"
 
 ADRES = os.environ.get("LEXARENA_ENGINE_ADRES", "127.0.0.1")

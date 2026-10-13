@@ -5,7 +5,7 @@ Usuwa po upływie okresu: wyniki, przebiegi i katalogi spraw engine, transkrypty
 trwały stan proxy analiz oraz rotowane dzienniki dostępu Caddy. Bez argumentów działa w trybie próbnym i niczego nie kasuje;
 usuwanie wymaga --wykonaj. Kod wyjścia 0 = bez błędów, 1 = błąd co najmniej jednego wpisu.
 Bezpieczniki: okres co najmniej 7 dni, dowiązania pomijane, wpis spoza katalogu celu (po rozwinięciu
-ścieżki) nigdy nie jest usuwany. Instalacja: /usr/local/sbin/ekancelaria-retencja.py (instaluj-infrastrukture.sh).
+ścieżki) nigdy nie jest usuwany. Instalacja: /usr/local/sbin/ekancelaria-retention.py (instaluj-infrastrukture.sh).
 """
 import argparse
 import fnmatch
@@ -55,9 +55,9 @@ def cele_domyslne(dni_tresc: int = DNI_TRESC, dni_dzienniki: int = DNI_DZIENNIKI
         Cel("dokumenty_pdf", sc("/danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/witryna/dokumenty-pdf"), "drzewo", dni_tresc),
         # Trwały stan proxy analiz (PROXY_KATALOG_STANU): zlecenia i wyniki z danymi klienta; wpis starszy
         # niż okres treści nie zostanie już doręczony (proxy ponawia doręczenie najwyżej 48 h).
-        Cel("proxy_przyjete", sc("/danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/engine-proxy/przyjete"), "pliki", dni_tresc),
-        Cel("proxy_dostawy", sc("/danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/engine-proxy/dostawy"), "pliki", dni_tresc),
-        Cel("proxy_odrzucone", sc("/danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/engine-proxy/odrzucone"), "pliki", dni_tresc),
+        Cel("proxy_przyjete", sc("/danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/analysis-proxy/przyjete"), "pliki", dni_tresc),
+        Cel("proxy_dostawy", sc("/danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/analysis-proxy/dostawy"), "pliki", dni_tresc),
+        Cel("proxy_odrzucone", sc("/danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/analysis-proxy/odrzucone"), "pliki", dni_tresc),
         Cel("dziennik_caddy", sc("/danaco-server/danaco-services/logs/e-kancelaria-app/production/caddy"), "dzienniki",
             dni_dzienniki, "e-kancelaria.access-*.log*"),
     ]

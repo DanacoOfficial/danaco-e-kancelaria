@@ -93,7 +93,7 @@ Możliwe punkty wywołania generatora:
 1. **Po stronie serwera, po ukończeniu analizy** — Worker/proxy po zapisaniu wyniku woła generator, który produkuje DOCX/PDF i zapisuje (R2/dysk), a strona wyniku podaje odsyłacz do pobrania. Zalecane dla ciężkich dokumentów.
 2. **Na żądanie z przycisku** — strona woła endpoint generatora, ten zwraca plik. Prostsze, ale liczy dokument przy każdym pobraniu.
 
-Wzorzec usługi (jeśli generator ma być osobną usługą na danaco-web/danaco-data): identyczny jak `ekancelaria-lex-proxy` / `ekancelaria-engine` — usługa na adresie tunelu, wystawiona przez nginx `location`, z podpisem albo kluczem. Mogę postawić rusztowanie usługi i wpiąć nginx, gdy dostanę generator.
+Wzorzec usługi (jeśli generator ma być osobną usługą na danaco-web/danaco-data): identyczny jak `ekancelaria-przepisy-proxy` / `ekancelaria-analysis-service` — usługa na adresie tunelu, wystawiona przez nginx `location`, z podpisem albo kluczem. Mogę postawić rusztowanie usługi i wpiąć nginx, gdy dostanę generator.
 
 ## 4. Marka i pliki wzoru
 

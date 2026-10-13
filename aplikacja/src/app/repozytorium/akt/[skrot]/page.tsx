@@ -10,7 +10,7 @@ import {
   spisJednostek,
   segmentDoKlucza,
   kluczDoSegmentu,
-} from "../../lex-proxy";
+} from "../../przepisy-proxy";
 import BramkaKonta from "../../BramkaKonta";
 
 export const metadata: Metadata = {

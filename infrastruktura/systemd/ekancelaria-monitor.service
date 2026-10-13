@@ -10,7 +10,7 @@ ExecStart=/usr/bin/python3 /usr/local/sbin/ekancelaria-monitor.py
 Nice=10
 TimeoutStartSec=600
 # Utwardzenie (INFRA-4). Zapis tylko do stanu monitor i profili kont CLI (kontrola kont uruchamia claude
-# jako ekancelaria-engine przez runuser, a CLI zapisuje konfigurację w katalogu profilu).
+# jako ekancelaria-analysis-service przez runuser, a CLI zapisuje konfigurację w katalogu profilu).
 ProtectSystem=strict
 ProtectHome=read-only
 PrivateTmp=true

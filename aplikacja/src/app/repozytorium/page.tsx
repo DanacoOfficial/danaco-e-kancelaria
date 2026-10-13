@@ -5,7 +5,7 @@ import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import { czyZalogowany } from "@/lib/sesja";
 import { KATALOG_AKTOW, segmentJednostki, jednostkaCzytelnie } from "@/data/przepisy";
-import { szukajJednostek, kluczDoSegmentu, type TrafienieJednostki } from "./lex-proxy";
+import { szukajJednostek, kluczDoSegmentu, type TrafienieJednostki } from "./przepisy-proxy";
 import BramkaKonta from "./BramkaKonta";
 
 export const metadata: Metadata = {

@@ -1,6 +1,6 @@
-"""Testy lex_proxy.py: biała lista czynności, rozmiar i JSON żądania, przekazanie do API LEX (mock HTTP).
+"""Testy przepisy_proxy.py: biała lista czynności, rozmiar i JSON żądania, przekazanie do API LEX (mock HTTP).
 
-Uruchomienie: cd infrastruktura/lex-proxy && python3 -m unittest -v
+Uruchomienie: cd infrastruktura/przepisy-proxy && python3 -m unittest -v
 """
 
 import http.client
@@ -9,7 +9,7 @@ import threading
 import unittest
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-import lex_proxy as M
+import przepisy_proxy as M
 
 
 class MockApi(BaseHTTPRequestHandler):

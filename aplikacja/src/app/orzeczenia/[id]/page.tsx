@@ -5,7 +5,7 @@ import { FileDown } from "lucide-react";
 import { czyZalogowany } from "@/lib/sesja";
 import { kartaOrzeczenia, numerZIndeksem } from "@/lib/repozytorium-lex";
 import UkladBazy, { BramkaBazy, BladOdczytu } from "@/components/lex/UkladBazy";
-import { kluczDoSegmentu } from "@/app/repozytorium/lex-proxy";
+import { kluczDoSegmentu } from "@/app/repozytorium/przepisy-proxy";
 import { segmentJednostki } from "@/data/przepisy";
 import ZapiszWPrzestrzeni from "@/components/konto/ZapiszWPrzestrzeni";
 

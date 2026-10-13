@@ -1,12 +1,12 @@
 # danaco-core-lexai-pro/engine — engine analiz e-kancelaria.app (składnik Danaco Core LexAI Pro)
 
 ## Cel
-Engine analiz prawnych e-kancelaria.app: usługa `ekancelaria-engine` (127.0.0.1:8792) uruchamia
+Engine analiz prawnych e-kancelaria.app: usługa `ekancelaria-analysis-service` (127.0.0.1:8792) uruchamia
 Claude Code CLI (Code CLI z magazynu serwera, polecenie `danaco-code-cli polecenie`) na kontach abonamentowych z plugin **Danaco Core CRS** jako engine analitycznym.
 API Anthropic jest nieaktywne — wszystko idzie przez CLI.
 
 ## Kto korzysta
-Proxy `ekancelaria-engine-proxy` (3100, `/engine/analiza`, `/engine/zlec`, `/poczta`), aplikacja Next
+Proxy `ekancelaria-analysis-proxy` (3100, `/engine/analiza`, `/engine/zlec`, `/poczta`), aplikacja Next
 (`/asystent` przez `ASYSTENT_CLI_*`), Worker `lexai-worker` (oddzwonienie `/wynik-cli`).
 
 ## Wykaz
@@ -42,7 +42,7 @@ Każdy agent engine (`pan-paragraf`: czat i wyszukiwanie z osobnymi promptami wy
    Nadzór biegu (od 07.10.2026): CLI w `--output-format stream-json`; bieg pełny dostaje `ENGINE_LIMIT_PELNY`
    (domyślnie limit − 600 s), cisza w strumieniu dłuższa niż `ENGINE_CISZA` (420 s) kończy go jako `zawieszenie`; gdy model pisze odpowiedź końcową (tekst albo `StructuredOutput`), próg wynosi `ENGINE_CISZA_ODPOWIEDZI` (900 s), a odrzucenie odpowiedzi przez kontrolę schematu trafia do dziennika przebiegu (`odrzucenie_odpowiedzi`, 200 znaków).
    Pełny bieg zawieszony, przekroczony albo bez JSON-u kończy bieg zastępczy metodyką w reszcie budżetu
-   (`_meta.bieg_zastepczy`). Przebieg zdarzeń (typy i nazwy narzędzi, bez treści) w `/var/lib/ekancelaria-engine/przebiegi`.
+   (`_meta.bieg_zastepczy`). Przebieg zdarzeń (typy i nazwy narzędzi, bez treści) w `/var/lib/ekancelaria-analysis-service/przebiegi`.
    Ponowne zlecenie tej samej sprawy dołącza do trwającego biegu (`dolaczone`); `/stan` pokazuje `w_kolejce`.
 
 ## Skrócenie pełnego biegu (od 08.10.2026, wersja 1.1.0)
@@ -140,7 +140,7 @@ Testy: `cd engine && python3 -m unittest discover -s testy`.
 - Prawa: proces ustawia `umask 077` (oraz `UMask=0077` w jednostce); wyniki, przebiegi i sprawy CRS tylko dla konta usługi.
 
 ## Konta
-Profile `/var/lib/ekancelaria-engine/profil-*/oauth-token` (długoterminowe tokeny `claude setup-token`),
+Profile `/var/lib/ekancelaria-analysis-service/profil-*/oauth-token` (długoterminowe tokeny `claude setup-token`),
 lista w `ENGINE_PROFILE`, rezerwa w `ENGINE_PROFILE_REZERWA`. Monitor `ekancelaria-monitor` co 6 h
 sprawdza każde konto wywołaniem modelu.
 
@@ -148,9 +148,9 @@ sprawdza każde konto wywołaniem modelu.
 - Pomiar na konto: każdy bieg CLI (analiza, części priorytetu, drugi przebieg, asystent) zostawia zdarzenie z wynikiem
   (`ok`, `limit`, `konto`, `przerwany`, `blad`) i czasem; odstawienie konta na cooldown to osobne zdarzenie.
   `GET /stan` → `profile[].zuzycie.okna` (`1h`, `24h`, `7d`: biegi, ok, czas_s, limity, odmowy_konta, bledy, przerwane, cooldowns),
-  `ostatni_bieg`, `ostatni_limit`. Dziennik usługi: wiersz `ekancelaria-engine zuzycie konto=… bieg=… wynik=… czas_s=…`
+  `ostatni_bieg`, `ostatni_limit`. Dziennik usługi: wiersz `ekancelaria-analysis-service zuzycie konto=… bieg=… wynik=… czas_s=…`
   (bez treści sprawy, sprawa skrócona do 8 znaków) oraz `… ALARM limity_kont wyczerpane=N/M`, gdy większość kont głównych jest na cooldown.
-  Zdarzenia z 7 dni trwają w `ENGINE_ZUZYCIE` (JSONL, domyślnie `/var/lib/ekancelaria-engine/zuzycie-kont.jsonl`; pusta wartość wyłącza zapis)
+  Zdarzenia z 7 dni trwają w `ENGINE_ZUZYCIE` (JSONL, domyślnie `/var/lib/ekancelaria-analysis-service/zuzycie-kont.jsonl`; pusta wartość wyłącza zapis)
   i wracają po restarcie; starsze wiersze wypadają przy starcie.
 - Bez limitów równoległości (decyzja właściciela 12.10.2026): nie ma limitu równoległych analiz, biegów na koncie modelu
   ani przygotowania akt — `ENGINE_ROWNOLEGLE`, `ENGINE_SLOTY_KONTA`, `ENGINE_REZERWA_ZWYKLYCH`, `ENGINE_AKTA_ROWNOLEGLE`
@@ -168,7 +168,7 @@ sprawdza każde konto wywołaniem modelu.
 - Alarm pocztą: monitor `ekancelaria-monitor` czyta `/stan` co 15 min i zgłasza większość kont na cooldown (limit lub odmowa konta).
 
 ## Sprzątanie
-Katalogi `praca/`, `wyniki/` i sprawy CRS są poza repozytorium (`/var/lib/ekancelaria-engine`).
+Katalogi `praca/`, `wyniki/` i sprawy CRS są poza repozytorium (`/var/lib/ekancelaria-analysis-service`).
 
 ## Konfiguracja Code CLI agentów (od przepięcia na config)
 Każdy bieg pobiera `danaco-code-cli polecenie e-kancelaria/<agent>` (`ENGINE_CODE_CLI`, domyślnie `/usr/local/sbin/danaco-code-cli`):

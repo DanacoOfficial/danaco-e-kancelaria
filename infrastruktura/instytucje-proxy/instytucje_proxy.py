@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """Proxy repozytorium instytucji e-kancelaria.app: Next.js (SSR) -> API instytucji (127.0.0.1:8772).
 
-Wzorzec: lex_proxy.py (strefa przepisow). Nasluch wylacznie 127.0.0.1:3400 —
+Wzorzec: przepisy_proxy.py (strefa przepisow). Nasluch wylacznie 127.0.0.1:3400 —
 wola go tylko serwer aplikacji. Biala lista czynnosci (wylacznie odczyt), semafor
 ograniczajacy rownoleglosc, limity czasu, token w naglowku X-Danaco-Instytucje-Token.
 Odpowiedz zawsze w kopercie {"ok": bool, "dane": ..., "kod": ...}.
 
-Instalacja: jednostka ekancelaria-lex-instytucje-proxy.service uruchamia ten plik z repozytorium,
-konfiguracja /etc/danaco/secrets/e-kancelaria-app/ekancelaria-lex-instytucje-proxy.env (PROXY_TOKEN).
+Instalacja: jednostka ekancelaria-instytucje-proxy.service uruchamia ten plik z repozytorium,
+konfiguracja /etc/danaco/secrets/e-kancelaria-app/ekancelaria-instytucje-proxy.env (PROXY_TOKEN).
 """
 
 import json
@@ -25,7 +25,7 @@ TOKEN = os.environ.get("PROXY_TOKEN", "")
 # Bez stałego limitu równoległości i bez kolejki (decyzja właściciela 12.10.2026, rejestr § 14 pkt 1).
 # Współbieżność zapytań porządkuje sam serwer API instytucji: ma własną przepustkę (DANACO_SZUKAJ_RUCH)
 # i kolejkę połączeń w gnieździe (request_queue_size 128), więc proxy nie dubluje jej semaforem. Proxy przyjmuje
-# żądanie, gdy serwer ma wolną pamięć (MemAvailable ≥ PROXY_PAMIEC_REZERWA_MB), jak infrastruktura/engine-proxy/engine_proxy.py.
+# żądanie, gdy serwer ma wolną pamięć (MemAvailable ≥ PROXY_PAMIEC_REZERWA_MB), jak infrastruktura/analysis-proxy/analysis_proxy.py.
 PAMIEC_REZERWA_MB = int(os.environ.get("PROXY_PAMIEC_REZERWA_MB", "1024"))
 # Limit CAŁKOWITY żądania (INT-07-04): oczekiwanie na semafor i odpowiedź API. Klient
 # (aplikacja/src/lib/instytucje.ts) musi czekać dłużej niż ten limit, inaczej zdrowa, wolniejsza
@@ -64,7 +64,7 @@ class Obsluga(BaseHTTPRequestHandler):
     server_version = "DanacoLexInstytucjeProxy/1.0"
 
     def log_message(self, format, *args):
-        print("lex-instytucje-proxy %s - %s" % (self.address_string(), format % args), flush=True)
+        print("instytucje-proxy %s - %s" % (self.address_string(), format % args), flush=True)
 
     def _odp(self, kod, ladunek):
         tresc = json.dumps(ladunek, ensure_ascii=False).encode("utf-8")
@@ -115,7 +115,7 @@ class Obsluga(BaseHTTPRequestHandler):
             self._odp(503, {"ok": False, "kod": "api_obciazone"})
             return
         try:
-            naglowki = {"X-Danaco-Instytucje-Token": TOKEN, "User-Agent": "danaco-lex-instytucje-proxy"}
+            naglowki = {"X-Danaco-Instytucje-Token": TOKEN, "User-Agent": "danaco-instytucje-proxy"}
             if czynnosc in ("zdrowie", "stan"):
                 zad = urllib.request.Request(f"{API}{sciezka}", headers=naglowki)
             else:
@@ -142,7 +142,7 @@ def main():
     if not TOKEN:
         raise SystemExit("Brak PROXY_TOKEN — usluga nie startuje.")
     serwer = ThreadingHTTPServer((ADRES, PORT), Obsluga)
-    print(f"lex-instytucje-proxy: {ADRES}:{PORT} -> {API}, rezerwa pamieci {PAMIEC_REZERWA_MB} MiB, limit {LIMIT_S:.0f} s", flush=True)
+    print(f"instytucje-proxy: {ADRES}:{PORT} -> {API}, rezerwa pamieci {PAMIEC_REZERWA_MB} MiB, limit {LIMIT_S:.0f} s", flush=True)
     serwer.serve_forever()
 
 

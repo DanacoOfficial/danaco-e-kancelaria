@@ -91,7 +91,7 @@ class CzystyStan(unittest.TestCase):
         mock.patch.object(S, "zuzycie", S.konta.ZuzycieKont("")).start()
         mock.patch.object(S.pula, "_pamiec_wystarczy", lambda: True).start()
         mock.patch.object(S, "_stan_config", {"czas": 0.0, "wynik": {}}).start()
-        # Żaden test nie może dotknąć prawdziwego lex-proxy: adres wskazuje port, na którym nic nie słucha.
+        # Żaden test nie może dotknąć prawdziwego przepisy-proxy: adres wskazuje port, na którym nic nie słucha.
         mock.patch.object(S.zrodla, "LEX_URL", "http://127.0.0.1:9").start()
 
 
@@ -191,7 +191,7 @@ class TestKontICooldown(CzystyStan):
         self.assertFalse([c for c in self.druk.call_args_list if "ALARM" in c[0][0]])
         S.oznacz_konto(PROFILE[1], "token revoked")
         wypisane = [c[0][0] for c in self.druk.call_args_list]
-        self.assertIn("ekancelaria-lexarena-engine ALARM limity_kont wyczerpane=2/3", wypisane)
+        self.assertIn("ekancelaria-lexarena ALARM limity_kont wyczerpane=2/3", wypisane)
         self.assertEqual(S.zuzycie.podsumowanie("profil-a")["okna"]["1h"]["cooldowns"], 1)
         self.assertEqual(S.wyczerpane_konta(), (2, 3))
 
@@ -535,7 +535,7 @@ class TestSerweraHttp(CzystyStan):
         self.assertEqual(kod, 200)
         self.assertEqual(set(dane), {"ok", "usluga", "release", "etap", "licznik", "profile", "sloty", "config", "agents", "lex",
                                      "podlaczenie_staging", "w_przekazaniu"})
-        self.assertEqual(dane["usluga"], "ekancelaria-lexarena-engine")
+        self.assertEqual(dane["usluga"], "ekancelaria-lexarena")
         self.assertEqual(dane["etap"], "production")
         self.assertTrue({"w_toku", "w_kolejce", "wykonane", "bledy", "limit_konta"} <= set(dane["licznik"]))
         self.assertEqual(dane["w_przekazaniu"], 0)
@@ -709,7 +709,7 @@ class TestBrakuLogowaniaTresci(CzystyStan):
             self.assertEqual(odp.status, 200)
             odp.read()
         wypisane = self.sprawdz_dziennik()
-        self.assertIn("ekancelaria-lexarena-engine krok=runda sesja=sesja-12", wypisane)
+        self.assertIn("ekancelaria-lexarena krok=runda sesja=sesja-12", wypisane)
         self.assertNotIn("sesja-12345678-abc", wypisane)
         self.assertIsNone(polecenie_http)
 

@@ -167,7 +167,7 @@ if [ -z "$TRYB" ]; then
   cat <<EOF
    [podgląd] git archive $KROTKI aplikacja worker infrastruktura -> $ZB
    [podgląd] daty-zmian.mjs na historii commita; npm ci na $NEXUS (pamięć: $ZAL/<część>-<skrót locka>)
-   [podgląd] bramki tu, node $($NODE -v): eslint (maks. $ESLINT_MAKS_OSTRZEZEN ostrz.), tsc, vitest; Worker: tsc, vitest; proxy, lex-proxy i instytucji, alarm, monitoring zewnętrzny, generator PDF i retencja: unittest
+   [podgląd] bramki tu, node $($NODE -v): eslint (maks. $ESLINT_MAKS_OSTRZEZEN ostrz.), tsc, vitest; Worker: tsc, vitest; proxy, przepisy-proxy i instytucji, alarm, monitoring zewnętrzny, generator PDF i retencja: unittest
    [podgląd] next build (NEXT_PUBLIC_* z $ENVF) -> $W (standalone + .next/static + public, grupa $GRUPA)
    [podgląd] instancja próbna 127.0.0.1:$PORT_PROBY + kontrola (trasa pisma PDF, generator PDF /stan)
    [podgląd] --wykonaj: mv -T current, systemctl restart $USLUGA, czyszczenie pamięci Cloudflare (host e-kancelaria.app), kontrola $PRODUKCJA, samoczynne wycofanie
@@ -232,13 +232,13 @@ bramka tsc "$ZB/aplikacja" "$NODE" node_modules/typescript/bin/tsc --noEmit --in
 bramka vitest "$ZB/aplikacja" "$NODE" node_modules/vitest/vitest.mjs run
 bramka tsc-worker "$ZB/worker" "$NODE" node_modules/typescript/bin/tsc --noEmit
 bramka vitest-worker "$ZB/worker" "$NODE" node_modules/vitest/vitest.mjs run
-bramka proxy "$ZB" "$PY" -W ignore::ResourceWarning -m unittest discover -s infrastruktura/engine-proxy -p 'test_*.py'
+bramka proxy "$ZB" "$PY" -W ignore::ResourceWarning -m unittest discover -s infrastruktura/analysis-proxy -p 'test_*.py'
 bramka alarm "$ZB" "$PY" -m unittest discover -s infrastruktura/monitoring -p 'test_*.py'
 bramka monitoring-zewnetrzny "$ZB" "$PY" -W ignore::ResourceWarning -m unittest discover -s infrastruktura/monitoring-zewnetrzny -p 'test_*.py'
 bramka generator-pdf "$ZB" "$PY" -W ignore::ResourceWarning -m unittest discover -s infrastruktura/generator-pdf -p 'test_*.py'
 bramka retencja "$ZB" "$PY" -m unittest discover -s infrastruktura/retencja -p 'test_*.py'
-bramka lex-proxy "$ZB" "$PY" -W ignore::ResourceWarning -m unittest discover -s infrastruktura/lex-proxy -p 'test_*.py'
-bramka lex-instytucje-proxy "$ZB" "$PY" -W ignore::ResourceWarning -m unittest discover -s infrastruktura/lex-instytucje-proxy -p 'test_*.py'
+bramka przepisy-proxy "$ZB" "$PY" -W ignore::ResourceWarning -m unittest discover -s infrastruktura/przepisy-proxy -p 'test_*.py'
+bramka instytucje-proxy "$ZB" "$PY" -W ignore::ResourceWarning -m unittest discover -s infrastruktura/instytucje-proxy -p 'test_*.py'
 BRAMKI=zaliczone
 for w in "${WYNIKI[@]}"; do [[ "$w" == *:ok ]] || BRAMKI=niezaliczone; done
 echo "   wynik: ${WYNIKI[*]} => $BRAMKI"

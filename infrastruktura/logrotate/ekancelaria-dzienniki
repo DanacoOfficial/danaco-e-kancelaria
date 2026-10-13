@@ -1,6 +1,6 @@
 # e-kancelaria.app (INFRA-5, 07.10.2026): rotacja dzienników proxy i zużycia AI w /danaco-server/danaco-services/logs.
 # Instalacja: /etc/logrotate.d/ekancelaria-dzienniki (skrypty/instaluj-infrastrukture.sh); uruchamia logrotate.timer.
-# Pisarze otwierają plik przy każdym wpisie (engine_proxy.py, lex_proxy.py: open "a"; aplikacja: appendFile;
+# Pisarze otwierają plik przy każdym wpisie (analysis_proxy.py, przepisy_proxy.py: open "a"; aplikacja: appendFile;
 # generator PDF: WatchedFileHandler otwiera plik ponownie po zmianie nazwy),
 # więc wystarcza zmiana nazwy, bez copytruncate. Dziennik dostępu Caddy rotuje sam Caddy (roll_size/roll_keep).
 # Katalogi należą do ekancelaria:danaco-projekty z prawem zapisu grupy, stąd `su`.

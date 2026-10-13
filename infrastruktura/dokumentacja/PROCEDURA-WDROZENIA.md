@@ -60,10 +60,10 @@ repozytorium (`cp` do `infrastruktura/...`), inaczej następna instalacja ją co
 
 Zasoby `infrastruktura/statyczne` (ikona, tła) Caddy serwuje wprost z repozytorium, z pominięciem aplikacji.
 
-Skrypt instaluje też `/usr/local/sbin/ekancelaria-monitor.py` (monitor) i `/usr/local/sbin/ekancelaria-retencja.py`
+Skrypt instaluje też `/usr/local/sbin/ekancelaria-monitor.py` (monitor) i `/usr/local/sbin/ekancelaria-retention.py`
 (retencja plików serwera z `infrastruktura/retencja/retencja_ekancelaria.py`: wyniki, przebiegi i sprawy CRS,
-transkrypty CLI, PDF — 30 dni, rotowane dzienniki Caddy — 90 dni; timer `ekancelaria-retencja.timer` o 03:40 UTC;
-próba bez usuwania: `sudo python3 /usr/local/sbin/ekancelaria-retencja.py --szczegoly`; opis: `RETENCJA-DANYCH.md`).
+transkrypty CLI, PDF — 30 dni, rotowane dzienniki Caddy — 90 dni; timer `ekancelaria-retention.timer` o 03:40 UTC;
+próba bez usuwania: `sudo python3 /usr/local/sbin/ekancelaria-retention.py --szczegoly`; opis: `RETENCJA-DANYCH.md`).
 
 **Brama Caddy (wszystkie domeny serwera).** Od 07.10.2026 działa na koncie `caddy` (bez sudo, `ProtectSystem=strict`,
 zapis tylko w `/var/lib/caddy` i `/danaco-server/danaco-services/logs`); opis w `/danaco-server/danaco-services/caddy/README.md`. Walidacja
@@ -115,8 +115,8 @@ chroni przed 404/500, nie przed utratą danych:
 
 1. **Migracja D1** (danaco-nexus): `wrangler d1 execute lexai-db --remote --file=src/db/migracje/2026-10-07-dane-pisma.sql`.
    Addytywna; wycofanie: D1 Time Travel.
-2. **Generator PDF**: `skrypty/release-services.sh` (restart `ekancelaria-generator-pdf`). Stary generator ignoruje `dane_pisma`.
-3. **Engine**: restart `ekancelaria-engine` wyłącznie przy `w_toku: 0` (`curl 127.0.0.1:8792/stan`). Stary engine ignoruje `dane_stron`
+2. **Generator PDF**: `skrypty/release-services.sh` (restart `ekancelaria-pdf-generator`). Stary generator ignoruje `dane_pisma`.
+3. **Engine**: restart `ekancelaria-analysis-service` wyłącznie przy `w_toku: 0` (`curl 127.0.0.1:8792/stan`). Stary engine ignoruje `dane_stron`
    i nie zwraca `sprawa` — generator czyta wtedy sąd, sygnaturę i wartość sporu z treści analizy.
 4. **Worker**: `skrypty/release-worker.sh` (po migracji; bez niej `POST /cases` kończy się błędem kolumny).
 5. **Witryna**: `skrypty/release-website.sh --wykonaj <nazwa>` (po Workerze; formularz woła `POST /cases/:id/dane-pisma`).

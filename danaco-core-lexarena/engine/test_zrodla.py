@@ -1,4 +1,4 @@
-"""Testy zrodla.py: zapytania z opisu i kategorii, wywołanie lex-proxy (lokalny serwer HTTP), scalanie, 503 i termin.
+"""Testy zrodla.py: zapytania z opisu i kategorii, wywołanie przepisy-proxy (lokalny serwer HTTP), scalanie, 503 i termin.
 
 Uruchomienie z katalogu engine: python3 -B -m unittest test_zrodla
 """

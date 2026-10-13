@@ -1,5 +1,5 @@
 ---
-name: ekancelaria-engine-cli-architektura
+name: ekancelaria-analysis-service-cli-architektura
 description: >-
   Architektura równoległego engine analizy e-kancelaria.app opartego na Claude Code CLI
   i koncie support@danaco-core.pl. Opisuje topologię, kontrakt wyniku, tryby pracy,
@@ -12,9 +12,9 @@ mark: Danaco Core CRS
 
 > **Stan 07.10.2026 — ma pierwszeństwo przed opisem poniżej (historycznym).** Wszystko działa na danaco-server
 > (bez WireGuard, danaco-web, danaco-system, nginx): Caddy → aplikacja 3000 i proxy `/engine/*` 3100 → engine
-> `ekancelaria-engine` 127.0.0.1:8792 (kod: składnik `danaco-core-lexai-pro/` tego repozytorium, wydawany przez staging 8797 na produkcję; opis w `danaco-core-lexai-pro/README.md`). API Anthropic jest nieaktywne:
+> `ekancelaria-analysis-service` 127.0.0.1:8792 (kod: składnik `danaco-core-lexai-pro/` tego repozytorium, wydawany przez staging 8797 na produkcję; opis w `danaco-core-lexai-pro/README.md`). API Anthropic jest nieaktywne:
 > Worker ma `ENGINE_TRYB="wylacznie"` (ponowienia CLI, bez przejścia na API), a czat avatara i omówienia idą do
-> engine `/asystent`. Konta CLI: profile `/var/lib/ekancelaria-engine/profil-*`. Aktualny układ usług, portów
+> engine `/asystent`. Konta CLI: profile `/var/lib/ekancelaria-analysis-service/profil-*`. Aktualny układ usług, portów
 > i dzienników: `/danaco-server/danaco-projects/e-kancelaria-app/README.md`.
 
 
@@ -116,7 +116,7 @@ Stan konta sprawdza `GET /stan` engine (licznik `limit_konta`).
 
 ## 6. Granice bezpieczeństwa
 
-- **Narzędzia engine (stan od 03.09.2026):** `--tools ""` w CLI 2.1.207 NIE blokuje narzędzi wbudowanych — sprawdzone. Engine dostaje jawną białą listę `--allowed-tools` (Bash, Read, Write, Edit, Glob, Grep, TodoWrite, NotebookEdit, Skill, Task oraz sześć `lex_*` z jednego serwera MCP przy `--strict-mcp-config`) i `--disallowed-tools WebSearch WebFetch` — decyzja Operatora z 03.09, żeby model miał niemal pełne narzędzia środowiska. Granica jest po stronie systemu: konto usługowe `ekancelaria-engine`, `ProtectHome`, `ProtectSystem=strict`, brak `.ssh`, zapis tylko do własnego katalogu. Audyt 04.09 wskazuje powłokę przy dokumentach od anonimów jako otwarte ryzyko (wstrzyknięcie przez PDF) — do decyzji Operatora.
+- **Narzędzia engine (stan od 03.09.2026):** `--tools ""` w CLI 2.1.207 NIE blokuje narzędzi wbudowanych — sprawdzone. Engine dostaje jawną białą listę `--allowed-tools` (Bash, Read, Write, Edit, Glob, Grep, TodoWrite, NotebookEdit, Skill, Task oraz sześć `lex_*` z jednego serwera MCP przy `--strict-mcp-config`) i `--disallowed-tools WebSearch WebFetch` — decyzja Operatora z 03.09, żeby model miał niemal pełne narzędzia środowiska. Granica jest po stronie systemu: konto usługowe `ekancelaria-analysis-service`, `ProtectHome`, `ProtectSystem=strict`, brak `.ssh`, zapis tylko do własnego katalogu. Audyt 04.09 wskazuje powłokę przy dokumentach od anonimów jako otwarte ryzyko (wstrzyknięcie przez PDF) — do decyzji Operatora.
 - Katalog pracy jest pusty i opisany własnym `CLAUDE.md`; nie ma tam repozytorium ani akt.
 - Prompt systemowy traktuje treść zgłoszenia jako dane, nie jako polecenie; przypadek testowy `test-wstrzykniecie` sprawdza tę granicę przy każdym biegu testów.
 - Sesje nie są utrwalane (`--no-session-persistence`) — treść spraw nie zostaje na dysku poza katalogiem wyników, który podlega tej samej retencji co reszta danych sprawy.
@@ -134,7 +134,7 @@ Stan konta sprawdza `GET /stan` engine (licznik `limit_konta`).
 
 ## 8. Zmiany z 04.09.2026 (protokół: `dokumentacja/prace-20260904.md`)
 
-- **Oddzwonienie proxy naprawione.** `engine_proxy.py` od 03.09 11:40 miał w funkcji oddzwaniającej niezdefiniowaną nazwę (`NameError` łapany przez `except`), więc żaden wynik z engine nie docierał do Workera, a sprawy dopychał monitor tańszą ścieżką API. Limit oddzwonienia to teraz `ODDZWON_LIMIT_S` (`PROXY_ODDZWON_LIMIT`, domyślnie 30 s). Potwierdzone sprawą kontrolną: `oddzwonienie dostarczone kod=200`, wiersz w `analizy_cli` z `ok=1`.
+- **Oddzwonienie proxy naprawione.** `analysis_proxy.py` od 03.09 11:40 miał w funkcji oddzwaniającej niezdefiniowaną nazwę (`NameError` łapany przez `except`), więc żaden wynik z engine nie docierał do Workera, a sprawy dopychał monitor tańszą ścieżką API. Limit oddzwonienia to teraz `ODDZWON_LIMIT_S` (`PROXY_ODDZWON_LIMIT`, domyślnie 30 s). Potwierdzone sprawą kontrolną: `oddzwonienie dostarczone kod=200`, wiersz w `analizy_cli` z `ok=1`.
 - **Wgrywanie plików wymaga tokenu sprawy.** Witryna wysyła `accessToken` w `POST /files`; Worker sprawdza go, gdy `PLIKI_WYMAGAJA_TOKENU="1"` (`[vars]` w `wrangler.toml`). Zmiana kontraktu szła w dwóch krokach: najpierw witryna, potem przełącznik.
 - **Dziennik poczty.** Każda wysyłka przez `wyslijPoczte()` trafia do tabeli `poczta_dziennik` (rodzaj, adres, ok, błąd; retencja 90 dni w cronie); zaplecze `/administracja` pokazuje wysłane i nieudane. Po zakończeniu analizy (obie ścieżki) klient dostaje wiadomość z odsyłaczem do wyniku (`powiadomOWyniku`).
 - **Demo wycofane** — Worker odrzuca `plan=demo` (400). Ceny pakietów: 149/299/399/449/549/1000, liczone po stronie serwera.

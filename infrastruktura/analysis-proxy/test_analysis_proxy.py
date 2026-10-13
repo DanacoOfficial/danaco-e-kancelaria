@@ -1,7 +1,7 @@
-"""Testy kontraktowe proxy (engine_proxy.py) bez sieci zewnętrznej.
+"""Testy kontraktowe proxy (analysis_proxy.py) bez sieci zewnętrznej.
 
 Mocks engine i Workera to lokalne serwery HTTP na 127.0.0.1 z losowym portem.
-Uruchomienie: python3 -m unittest discover -s infrastruktura/engine-proxy -p 'test_*.py' -v
+Uruchomienie: python3 -m unittest discover -s infrastruktura/analysis-proxy -p 'test_*.py' -v
 """
 
 import hashlib
@@ -41,7 +41,7 @@ class Mock:
 
             def do_GET(self):
                 mock_server.zadania.put((self.path, dict(self.headers), b""))
-                tresc = json.dumps({"ok": True, "usluga": "ekancelaria-lexarena-engine"}).encode()
+                tresc = json.dumps({"ok": True, "usluga": "ekancelaria-lexarena"}).encode()
                 self.send_response(200)
                 self.send_header("Content-Type", "application/json")
                 self.send_header("Content-Length", str(len(tresc)))
@@ -75,7 +75,7 @@ class Mock:
 
 def zaladuj_proxy(srodowisko: dict):
     with mock.patch.dict(os.environ, srodowisko):
-        spec = importlib.util.spec_from_file_location("proxy_testowany", os.path.join(KATALOG, "engine_proxy.py"))
+        spec = importlib.util.spec_from_file_location("proxy_testowany", os.path.join(KATALOG, "analysis_proxy.py"))
         modul = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(modul)
     return modul
@@ -154,7 +154,7 @@ class TestProxy(unittest.TestCase):
 
     # --- trasy ------------------------------------------------------------
     def test_stan_i_nieznana_sciezka(self):
-        self.assertEqual(self.zapytaj("GET", "/engine/stan"), (200, {"ok": True, "usluga": "ekancelaria-engine-proxy"}))
+        self.assertEqual(self.zapytaj("GET", "/engine/stan"), (200, {"ok": True, "usluga": "ekancelaria-analysis-proxy"}))
         self.assertEqual(self.zapytaj("GET", "/inne")[0], 404)
         self.assertEqual(self.zapytaj("POST", "/engine/inne", b"{}")[0], 404)
 
@@ -166,7 +166,7 @@ class TestProxy(unittest.TestCase):
 
     def test_dawny_adres_silnik_dziala_jak_engine(self):
         # Okno wydania 2026-10: Worker sprzed zmiany nazw woła /silnik/*; proxy obsługuje go jak /engine/*.
-        self.assertEqual(self.zapytaj("GET", "/silnik/stan"), (200, {"ok": True, "usluga": "ekancelaria-engine-proxy"}))
+        self.assertEqual(self.zapytaj("GET", "/silnik/stan"), (200, {"ok": True, "usluga": "ekancelaria-analysis-proxy"}))
         cialo = json.dumps({"sprawa_id": "s-alias", "kategoria": "windykacja"}).encode()
         self.engine.odpowiedzi.put((200, {"ok": True, "sprawa_id": "s-alias", "wynik": {"findings": []}}))
         kod, dane = self.zapytaj("POST", "/silnik/analiza", cialo, podpisz(cialo))
@@ -502,7 +502,7 @@ class TestLexareny(unittest.TestCase):
 
     def test_stan_lexareny_bez_podpisu(self):
         kod, dane, _ = self.zapytaj("GET", "/engine/lexarena/stan")
-        self.assertEqual((kod, dane["usluga"]), (200, "ekancelaria-lexarena-engine"))
+        self.assertEqual((kod, dane["usluga"]), (200, "ekancelaria-lexarena"))
         sciezka, naglowki, _ = self.lexarena.zadania.get(timeout=2)
         self.assertEqual(sciezka, "/stan")
         self.assertNotIn("X-Lexarena-Engine-Secret", naglowki)

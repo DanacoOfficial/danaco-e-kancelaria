@@ -1,4 +1,4 @@
-"""Źródła sesji LexAreny: deterministyczne wyszukanie przepisów i orzeczeń w bazie Danaco LEX przez lex-proxy.
+"""Źródła sesji LexAreny: deterministyczne wyszukanie przepisów i orzeczeń w bazie Danaco LEX przez przepisy-proxy.
 
 Trasa /zrodla woła `pobierz` raz, przy zakładaniu sesji (bez modelu i bez Code CLI). Zapytania powstają regułami:
 artykuły wymienione w opisie, tabela kategoria -> przepisy i frazy oraz dwie frazy z opisu. Wywołania idą do
@@ -84,7 +84,7 @@ POMIJANE = frozenset((
 
 
 class BladLex(Exception):
-    """Wywołanie lex-proxy nie dało listy trafień; `kod` trafia do pola `brak` wyniku."""
+    """Wywołanie przepisy-proxy nie dało listy trafień; `kod` trafia do pola `brak` wyniku."""
 
     def __init__(self, kod: str):
         super().__init__(kod)
@@ -92,7 +92,7 @@ class BladLex(Exception):
 
 
 def wywolaj_szukaj(zapytanie: str, zakres: str, liczba: int, limit_s: float, url: str = "") -> list:
-    """Jedno wywołanie POST /szukaj lex-proxy; zwraca listę `scalone` (pola bez wiodącego podkreślenia)."""
+    """Jedno wywołanie POST /szukaj przepisy-proxy; zwraca listę `scalone` (pola bez wiodącego podkreślenia)."""
     cialo = json.dumps({"zapytanie": zapytanie, "zakres": zakres, "liczba": liczba}, ensure_ascii=False).encode("utf-8")
     zadanie = urllib.request.Request((url or LEX_URL) + "/szukaj", data=cialo, method="POST",
                                      headers={"Content-Type": "application/json"})

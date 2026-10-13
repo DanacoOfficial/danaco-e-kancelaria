@@ -8,7 +8,7 @@ Od wersji 1.2.0 engine obsługuje wyłącznie analizy (agent `lexaipro`) oraz cz
 (agent `pan-paragraf`); symulator rozprawy LexArena działa w osobnym składniku `danaco-core-lexarena`.
 
 ## Kto korzysta
-Aplikacja (czat `/asystent`), proxy `ekancelaria-engine-proxy` (analizy `/analiza` zlecane przez Worker), właściciel i agenci
+Aplikacja (czat `/asystent`), proxy `ekancelaria-analysis-proxy` (analizy `/analiza` zlecane przez Worker), właściciel i agenci
 prowadzący prace nad engine i plugin.
 
 ## Wykaz
@@ -26,15 +26,15 @@ prowadzący prace nad engine i plugin.
 ## Środowiska
 | Środowisko | Usługa | Port | Kod | Dane biegów |
 |---|---|---|---|---|
-| staging | `ekancelaria-engine-staging` | 8797 | `environments/staging/danaco-core-lexai-pro` → wydanie | `/var/lib/ekancelaria-engine/staging/` |
-| produkcja | `ekancelaria-engine` | 8792 | `environments/production/danaco-core-lexai-pro` → wydanie | `/var/lib/ekancelaria-engine/` |
+| staging | `ekancelaria-analysis-service-staging` | 8797 | `environments/staging/danaco-core-lexai-pro` → wydanie | `/var/lib/ekancelaria-analysis-service/staging/` |
+| produkcja | `ekancelaria-analysis-service` | 8792 | `environments/production/danaco-core-lexai-pro` → wydanie | `/var/lib/ekancelaria-analysis-service/` |
 
 Wydania (tylko do odczytu): `/danaco-server/danaco-projects/e-kancelaria-app/releases/danaco-core-lexai-pro/<RRRR-MM-DD>-v<WERSJA>-<commit>/`
 z plikami `WYDANIE` (wersja, commit, data) i `KONTROLA` (wyniki kontroli staging i data wejścia na produkcję).
 Katalog cofnięcia: `/danaco-server/danaco-projects/e-kancelaria-app/releases/danaco-core-lexai-pro/rollback/` — `--production` odkłada tam
 zastępowane wydanie produkcji, `--rollback` wydanie wycofane (kopia bazowa i przyrosty na twardych dowiązaniach, co najmniej
 90 punktów; `skrypty/rollback-points.sh --engine lista`). Tam też jest usunięty z repozytorium wariant plugin 2.0.0.
-Obie instancje korzystają z tych samych kont Claude Code, MCP bazy prawa i sekretu (`/etc/danaco/secrets/e-kancelaria-app/ekancelaria-engine.env`);
+Obie instancje korzystają z tych samych kont Claude Code, MCP bazy prawa i sekretu (`/etc/danaco/secrets/e-kancelaria-app/ekancelaria-analysis-service.env`);
 staging ma osobny port, katalogi wyników, przebiegów i spraw CRS oraz własne liczniki zużycia kont.
 `/stan` każdej instancji podaje `etap`, `release` (wersja, commit) i katalog plugin.
 

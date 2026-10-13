@@ -1,6 +1,6 @@
 // Klient repozytorium instytucji — wołany wyłącznie po stronie serwera (SSR).
 // Nigdy nie sięga bazy wprost: idzie przez proxy na 127.0.0.1:3400
-// (lex_instytucje_proxy.py), który realizuje białą listę czynności, limity czasu
+// (instytucje_proxy.py), który realizuje białą listę czynności, limity czasu
 // i bramkę współbieżności, a dalej przez sieć prywatną do API na danaco-data.
 // Wzorzec: src/lib/przepisy.ts (strefa przepisów).
 

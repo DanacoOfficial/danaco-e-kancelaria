@@ -59,7 +59,13 @@ def _podpis_rs256(dane, klucz_pem):
 
 
 def klucz_konta():
-    return json.loads(subprocess.check_output(["ssh", "-o", "BatchMode=yes", "danaco-nexus", f"cat {KLUCZ}"]))
+    # Magazyn sekretów /etc/danaco/secrets/api jest identyczny na obu serwerach: gdy plik jest czytelny lokalnie (konto usługi
+    # danaco-e-kancelaria ma ACL do odczytu, F5.1), nie potrzeba ssh do danaco-nexus; inaczej odczyt przez ssh jak dotąd.
+    try:
+        with open(KLUCZ, encoding="utf-8") as plik:
+            return json.load(plik)
+    except OSError:
+        return json.loads(subprocess.check_output(["ssh", "-o", "BatchMode=yes", "danaco-nexus", f"cat {KLUCZ}"]))
 
 
 def token(zakres="https://www.googleapis.com/auth/webmasters.readonly"):

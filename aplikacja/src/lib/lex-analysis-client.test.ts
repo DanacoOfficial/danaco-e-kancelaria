@@ -11,7 +11,7 @@ describe("wywolajEngine", () => {
     vi.stubEnv("LEX_ENGINE_SECRET", "sekret-testowy");
     const fetchMock = vi.fn(async () => new Response(JSON.stringify({ ok: true, wynik: { odpowiedz: [] } }), { status: 200 }));
     vi.stubGlobal("fetch", fetchMock);
-    const { wywolajEngine } = await import("./rozmowa-engine");
+    const { wywolajEngine } = await import("./lex-analysis-client");
 
     await wywolajEngine({ pytanie: "Przedawnienie roszczeń z umowy o dzieło" });
 

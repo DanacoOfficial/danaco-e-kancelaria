@@ -437,7 +437,7 @@ class TestTrybuSzybkiego(unittest.TestCase):
         self.assertEqual((wynik["wersja"], wynik["zrodlo"], wynik["waznosc_s"]), (1, "e-kancelaria", 300))
         self.assertEqual(self.bledy(wynik), {})
         self.assertEqual({k["klucz"] for k in wynik["kontrole"]},
-                         {"proxy", "lex-proxy", "lex-instytucje-proxy", "generator-pdf", "engine", "plugin", "kolejka", "bledy-biegow",
+                         {"proxy", "przepisy-proxy", "instytucje-proxy", "generator-pdf", "engine", "plugin", "kolejka", "bledy-biegow",
                           "konta", "bieg", "sprawy", "lexarena", "konta-lexarena", "config-lexarena"})
         self.assertEqual(os.stat(A.PLIK_DIAGNOSTYKI).st_mode & 0o777, 0o644)
         self.assertEqual(os.listdir(self.kontrole), ["e-kancelaria.json"])
@@ -448,7 +448,7 @@ class TestTrybuSzybkiego(unittest.TestCase):
         blad = self.bledy(self.przebieg(1_000_060))["proxy"]
         self.assertIn("Proxy analiz nie odpowiada poprawnie na /stan", blad["tekst"])
         self.assertEqual(blad["od"], "1970-01-12T13:46:40Z")
-        self.assertIn("ekancelaria-engine-proxy", blad["rada"])
+        self.assertIn("ekancelaria-analysis-proxy", blad["rada"])
         self.martwe = set()
         self.assertEqual(self.bledy(self.przebieg(1_000_120)), {})
 
@@ -484,13 +484,13 @@ class TestTrybuSzybkiego(unittest.TestCase):
     def test_lexarena_lezy_alarm_po_dwoch_przebiegach_niezaleznie_od_engine(self):
         self.assertNotIn("lexarena", A.ZALEZNE_OD_ENGINE)
         self.assertEqual(A.STAN_LEXARENY, "http://127.0.0.1:8798/stan")
-        self.assertIn("ekancelaria-lexarena-engine", A.USLUGI)
+        self.assertIn("ekancelaria-lexarena", A.USLUGI)
         self.martwe = {8798}
         self.assertEqual(self.bledy(self.przebieg(1_000_000)), {})
         bledy = self.bledy(self.przebieg(1_000_060))
         self.assertEqual(set(bledy), {"lexarena"})  # engine analiz i próbny bieg działają dalej
-        self.assertIn("Engine LexArena nie odpowiada poprawnie na /stan", bledy["lexarena"]["tekst"])
-        self.assertIn("ekancelaria-lexarena-engine", bledy["lexarena"]["rada"])
+        self.assertIn("Usługa LexArena nie odpowiada poprawnie na /stan", bledy["lexarena"]["tekst"])
+        self.assertIn("ekancelaria-lexarena", bledy["lexarena"]["rada"])
         self.assertEqual(self.biegi, 1)
         # Kontrole liczone ze stanu LexAreny nie dają utraty obserwacji, dopóki leży sama LexArena.
         self.assertEqual(set(self.bledy(self.przebieg(1_000_060 + A.WAZNOSC_POMIARU_S + 60))), {"lexarena"})

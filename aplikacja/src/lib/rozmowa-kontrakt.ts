@@ -18,7 +18,7 @@ function liczba(nazwa: string, domyslna: number): number {
 // rundy nie dają nowych trafień (`brak_postepu`). Wartości poniżej to wyłącznie
 // zabezpieczenia techniczne: `rundy_maks*` chroni pętlę przed nieskończonym
 // biegiem, `czas_calkowity_s` odpowiada limitowi czasu engine wyszukiwarki
-// (LEX_SILNIK_LIMIT_CZASU=300, `rozmowa-engine.ts`), a `limit_maks` (50 wywołań
+// (LEX_SILNIK_LIMIT_CZASU=300, `lex-analysis-client.ts`), a `limit_maks` (50 wywołań
 // bazy) i `limit_domyslny` wynikają z granicy API bazy (`hi=50`).
 export const BUDZET = {
   rundy_maks: liczba("RUNDY_MAKS", 30),

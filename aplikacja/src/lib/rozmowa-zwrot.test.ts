@@ -20,8 +20,8 @@ vi.mock("@/lib/rozmowa-rejestr", async (oryginal) => ({
   zbudujDopytanie: vi.fn(() => sterowanie.dopytanie),
 }));
 
-vi.mock("@/lib/rozmowa-engine", async (oryginal) => ({
-  ...(await oryginal<typeof import("@/lib/rozmowa-engine")>()),
+vi.mock("@/lib/lex-analysis-client", async (oryginal) => ({
+  ...(await oryginal<typeof import("@/lib/lex-analysis-client")>()),
   wywolajEngine: vi.fn(async () => sterowanie.engineOk
     ? { ok: true, wynik: { odpowiedz: [], zapytania: [], przepisy: [], orzeczenia: [], dalej: [], brak_trafien: false } }
     : { ok: false, kod: "http_503" }),

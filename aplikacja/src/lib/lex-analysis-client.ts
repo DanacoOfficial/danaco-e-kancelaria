@@ -1,4 +1,4 @@
-// Adapter do engine analitycznego danaco-lex.pl (danaco-server, 127.0.0.1:8793).
+// Klient HTTP usługi analiz (engine) danaco-lex.pl (danaco-server, 127.0.0.1:8793).
 //
 // DLACZEGO TEN ENGINE, A NIE PROXY e-kancelarii — rozstrzygniecie z pomiaru 05.09.2026:
 //

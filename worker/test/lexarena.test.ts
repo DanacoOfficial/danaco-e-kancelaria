@@ -356,9 +356,11 @@ describe("Raport sesji LexArena", () => {
     expect(krok2.raport.skrypt.pytania).toHaveLength(1);
     expect(wiersz<{ status: string }>(z.db, "SELECT status FROM lexarena_sesje").status).toBe("raport_gotowy");
     expect(rodzajePoczty(z.db)).toContain("lexarena-raport");
-    const sciezki = wywolania.map((w) => w.adres.replace("https://proxy.test", ""));
+    // Poza wywołaniami proxy jest jeszcze wysyłka e-maila z raportem (Resend) — liczymy tylko engine LexArena.
+    const doEngine = wywolania.filter((w) => w.adres.startsWith("https://proxy.test"));
+    const sciezki = doEngine.map((w) => w.adres.replace("https://proxy.test", ""));
     expect(sciezki).toEqual(["/engine/lexarena/ocena", "/engine/lexarena/skrypt"]);
-    const wSkrypcie = JSON.parse(wywolania[1].cialo) as { kategoria: string; brief: string; transkrypt: unknown[]; rund_limit: number };
+    const wSkrypcie = JSON.parse(doEngine[1].cialo) as { kategoria: string; brief: string; transkrypt: unknown[]; rund_limit: number };
     expect(wSkrypcie).toMatchObject({ kategoria: "windykacja", brief: BRIEF, rund_limit: 20 });
     expect(wSkrypcie.transkrypt).toHaveLength(5);
 

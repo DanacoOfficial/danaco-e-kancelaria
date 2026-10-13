@@ -143,10 +143,9 @@ export default async function CityHubPage({ params }: PageProps) {
         <section className="mx-auto max-w-[var(--container-wide)] px-6 py-16">
           <div className="grid grid-cols-1 lg:grid-cols-[1fr_360px] gap-10">
             <div>
-              {/* Krótka linia kontekstowa — populacja + statystyki województwa */}
+              {/* Krótka linia kontekstowa — populacja i województwo */}
               <p className="text-sm text-[var(--color-text-muted)] mb-4">
                 {city.name} · {populationFmt} mieszkańców · województwo {city.voivodeship}
-                {voivStat && ` · ${voivStat.nakazyZaplaty} nakazów zapłaty / 10 tys. mieszkańców (woj.)`}
               </p>
 
               {/* Intro narrative — lokalna treść per miasto (z cityProfiles) */}

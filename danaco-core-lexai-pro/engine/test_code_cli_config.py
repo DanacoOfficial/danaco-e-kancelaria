@@ -21,7 +21,7 @@ def dane(**zmiany):
         "program": PROGRAM,
         "argumenty": ["-p", "--model", "claude-sonnet-5-5", "--effort", "low", "--settings", "/m/pan-paragraf/ustawienia.json", "--tools", ""],
         "zmienne": {"DISABLE_AUTOUPDATER": "1", "CLAUDE_CONFIG_DIR": "<katalog konfiguracji miejsca>"},
-        "jednostka": ["User=ekancelaria-engine", "RuntimeMaxSec=75"],
+        "jednostka": ["User=ekancelaria-silnik", "RuntimeMaxSec=75"],
     }
     wynik.update(zmiany)
     return wynik

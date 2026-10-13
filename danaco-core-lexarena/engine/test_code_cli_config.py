@@ -25,7 +25,7 @@ def dane(**zmiany):
         "program": PROGRAM,
         "argumenty": ["-p", "--model", "claude-opus-5-5", "--effort", "low", "--settings", "/m/lexarena/ustawienia.json", "--tools", ""],
         "zmienne": {"DISABLE_AUTOUPDATER": "1", "CLAUDE_CONFIG_DIR": "<katalog konfiguracji miejsca>"},
-        "jednostka": ["User=ekancelaria-engine", "RuntimeMaxSec=84"],
+        "jednostka": ["User=ekancelaria-silnik", "RuntimeMaxSec=84"],
     }
     wynik.update(zmiany)
     return wynik

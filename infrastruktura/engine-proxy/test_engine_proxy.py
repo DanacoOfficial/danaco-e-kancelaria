@@ -164,6 +164,15 @@ class TestProxy(unittest.TestCase):
             self.assertEqual((kod, dane.get("kod")), (401, "brak_upowaznienia"), sciezka)
         self.assertTrue(self.engine.zadania.empty())
 
+    def test_dawny_adres_silnik_dziala_jak_engine(self):
+        # Okno wydania 2026-10: Worker sprzed zmiany nazw woła /silnik/*; proxy obsługuje go jak /engine/*.
+        self.assertEqual(self.zapytaj("GET", "/silnik/stan"), (200, {"ok": True, "usluga": "ekancelaria-engine-proxy"}))
+        cialo = json.dumps({"sprawa_id": "s-alias", "kategoria": "windykacja"}).encode()
+        self.engine.odpowiedzi.put((200, {"ok": True, "sprawa_id": "s-alias", "wynik": {"findings": []}}))
+        kod, dane = self.zapytaj("POST", "/silnik/analiza", cialo, podpisz(cialo))
+        self.assertEqual((kod, dane["sprawa_id"]), (200, "s-alias"))
+        self.assertEqual(self.zapytaj("GET", "/silnikx/stan")[0], 404)
+
     def test_puste_cialo_413(self):
         self.assertEqual(self.zapytaj("POST", "/engine/analiza", b"", {"Content-Length": "0"})[0], 413)
 

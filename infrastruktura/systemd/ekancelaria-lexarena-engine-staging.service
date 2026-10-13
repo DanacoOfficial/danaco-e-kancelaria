@@ -5,7 +5,7 @@ After=network.target
 [Service]
 Type=simple
 # Jedyne miejsce zmiany użytkownika usługi (razem z polem `konto` w miejsce.json config e-kancelaria/lexarena w Code CLI).
-User=ekancelaria-engine
+User=ekancelaria-silnik
 Group=danaco-projekty
 # Dane sesji tylko dla konta usługi.
 UMask=0077

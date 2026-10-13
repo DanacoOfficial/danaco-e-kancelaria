@@ -229,7 +229,14 @@ class Obsluga(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(tresc)
 
+    def _sciezka_zgodna(self) -> None:
+        """Dawny adres /silnik/* (Worker sprzed zmiany nazw 2026-10) obsługujemy jak /engine/* do końca okna wydania;
+        alias usuwa krok E instrukcji ZMIANA-NAZW-2026-10 razem z handle /silnik/* w Caddy."""
+        if self.path == "/silnik" or self.path.startswith("/silnik/"):
+            self.path = "/engine" + self.path[len("/silnik"):]
+
     def do_GET(self):
+        self._sciezka_zgodna()
         if self.path.rstrip("/") in ("/engine/stan", "/stan"):
             self._odpowiedz(200, {"ok": True, "usluga": "ekancelaria-engine-proxy"})
             return
@@ -316,6 +323,7 @@ class Obsluga(BaseHTTPRequestHandler):
         self._odpowiedz(200, {"ok": True, "sprawa_id": sprawa, **stan_zlecenia(sprawa)})
 
     def do_POST(self):
+        self._sciezka_zgodna()
         sciezka = self.path.rstrip("/")
         if sciezka in ("/engine/sprawa", "/sprawa"):
             self._stan_sprawy()

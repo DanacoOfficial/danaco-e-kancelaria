@@ -56,8 +56,17 @@ class TestPodlaczenia(unittest.TestCase):
             self.assertIsNone(staging.przekazac(sciezka, "production", self.plik), sciezka)
 
     def test_plik_podlaczenia_jest_wlasny_dla_lexareny(self):
-        self.assertTrue(staging.PLIK_PODLACZENIA.endswith("/data/lexarena/podlaczenie-staging.json"), staging.PLIK_PODLACZENIA)
-        self.assertEqual(staging.STAGING_URL, "http://127.0.0.1:8799")
+        # Katalog danych może ustawić inny moduł testów (LEXARENA_ENGINE_KATALOG_DANYCH); plik ma leżeć w katalogu danych
+        # LexAreny, a domyślnie w data/lexarena — nigdy w katalogu danych engine LexAI Pro.
+        # Wartości modułu zależą od środowiska w chwili importu; sprawdzamy domyślne na świeżo wczytanym module.
+        import importlib
+        czyste = {k: v for k, v in os.environ.items() if not k.startswith("LEXARENA_ENGINE_")}
+        with patch.dict(os.environ, czyste, clear=True):
+            modul = importlib.reload(staging)
+            plik, adres = modul.PLIK_PODLACZENIA, modul.STAGING_URL
+        importlib.reload(staging)
+        self.assertTrue(plik.endswith("/data/lexarena/podlaczenie-staging.json"), plik)
+        self.assertEqual(adres, "http://127.0.0.1:8799")
 
 
 class Odbiorca(BaseHTTPRequestHandler):

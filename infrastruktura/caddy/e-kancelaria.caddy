@@ -73,7 +73,9 @@ e-kancelaria.app {
 	redir /logo.png /logo-512.png permanent
 	redir /opengraph-image /opengraph-image.png permanent
 	# Proxy czeka na engine do PROXY_LIMIT_CZASU (7200 s, z kolejką); krótszy limit bramy zwracał 504 z pustym ciałem.
-	handle /engine/* {
+	# /silnik/* — dawny adres Workera, tylko na okno wydania 2026-10 (krok E instrukcji ZMIANA-NAZW-2026-10 usuwa).
+	@engine_proxy path /engine/* /silnik/*
+	handle @engine_proxy {
 		reverse_proxy 127.0.0.1:3100 {
 			transport http {
 				read_timeout 7260s
@@ -81,7 +83,7 @@ e-kancelaria.app {
 		}
 	}
 	handle_errors {
-		@engine path /engine/*
+		@engine path /engine/* /silnik/*
 		handle @engine {
 			header Content-Type "application/json; charset=utf-8"
 			respond `{"ok": false, "kod": "brama_{err.status_code}"}` {err.status_code}

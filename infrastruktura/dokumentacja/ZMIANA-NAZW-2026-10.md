@@ -392,6 +392,8 @@ kroku B2 (jednostki proxy i monitora działają z tego drzewa, więc scalenie zm
   ```
 
   Dla `ekancelaria.env` (aplikacja) tak samo, wynik do `ekancelaria.env.nowy` (potem `mv` w kroku B4).
+* **A3a. Migracja D1** (addytywna, stary Worker ją ignoruje): na danaco-nexus
+  `wrangler d1 execute lexai-db --remote --file=worker/src/db/migracje/2026-10-12-lexarena-zrodla.sql` — przed `release-worker.sh --wykonaj`.
 * **A4. Sekret Workera** `ENGINE_SECRET` (sekcja 2.3, polecenie `wrangler secret put`); stary Worker nadal działa.
 * **A5. Zmiany w `danaco-config`** (sekcja 2.4) jako commity w repozytoriach, jeszcze niewdrożone na serwer.
 * **A6. Sprawdzenia przed oknem**: `curl -s 127.0.0.1:8792/stan` -> `licznik.w_toku`, `w_kolejce`, `w_przekazaniu` równe 0;
@@ -414,8 +416,9 @@ kroku B2 (jednostki proxy i monitora działają z tego drzewa, więc scalenie zm
 
   ```bash
   R=/danaco-server/danaco-projects/e-kancelaria-app
-  sudo usermod -l ekancelaria-engine -d $R/environments/production/data/engine ekancelaria-silnik
-  sudo groupmod -n ekancelaria-engine ekancelaria-silnik
+  # Konto systemowe zostaje „ekancelaria-silnik” (nazwę kont ustala właściciel w osobnej sesji, 13.10.2026);
+  # zmienia się wyłącznie katalog domowy, bo przenosimy katalog danych.
+  sudo usermod -d $R/environments/production/data/engine ekancelaria-silnik
   sudo mv $R/environments/production/data/silnik $R/environments/production/data/engine
   sudo mv $R/environments/staging/data/silnik    $R/environments/staging/data/engine
   sudo mv $R/environments/production/data/most   $R/environments/production/data/engine-proxy
@@ -495,7 +498,7 @@ Powrót jest możliwy do końca kroku C bez utraty danych (dane przeniesione `mv
 2. Zatrzymać nowe jednostki: `sudo systemctl disable --now ekancelaria-engine-proxy.service ekancelaria-lex-proxy.service
    ekancelaria-lex-instytucje-proxy.service ekancelaria-engine.service ekancelaria-engine-staging.service
    ekancelaria-monitor.timer ekancelaria-monitor-szybki.timer`.
-3. Dane i konto z powrotem: `groupmod -n ekancelaria-silnik ekancelaria-engine`, `usermod -l ekancelaria-silnik -d .../data/silnik ekancelaria-engine`,
+3. Dane i konto z powrotem: `usermod -d .../data/silnik ekancelaria-silnik`,
    `mv data/engine data/silnik` (production i staging), `mv data/engine-proxy data/most`, `mv data/monitor data/alarm`,
    `mv .poprzednie-production .poprzednie-produkcja`, `mv logs/.../proxy logs/.../mosty` i pliki dzienników jak w B3.
 4. Kod: kopia `main` z f274f02 (`git -C repositories/aplikacja revert -m 1 <scalenie>` albo wskazane przez właściciela

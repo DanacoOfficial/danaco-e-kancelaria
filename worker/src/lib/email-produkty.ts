@@ -99,7 +99,7 @@ export function templatePotwierdzenieProduktu(email: string, d: DanePotwierdzeni
 <table role="presentation" cellpadding="0" cellspacing="0" style="font-size:14px;margin:8px 0 16px;">
 <tr><td style="padding:2px 12px 2px 0;color:${TEXT_MUTED};">Numer zamówienia</td><td>${esc(d.zamowienieId)}</td></tr>
 <tr><td style="padding:2px 12px 2px 0;color:${TEXT_MUTED};">Produkt</td><td>${esc(d.produkt.nazwa)}</td></tr>
-<tr><td style="padding:2px 12px 2px 0;color:${TEXT_MUTED};">Kwota</td><td>${esc(kwota)}${d.rabat === "early-access" ? " (early-access: −40% na pierwszą sesję)" : ""}</td></tr>
+<tr><td style="padding:2px 12px 2px 0;color:${TEXT_MUTED};">Kwota</td><td>${esc(kwota)}${d.rabat === "early-access" ? " (wcześniejszy dostęp: −40% na pierwszą sesję)" : ""}</td></tr>
 <tr><td style="padding:2px 12px 2px 0;color:${TEXT_MUTED};">Adres</td><td>${esc(email)}</td></tr>
 </table>
 <p><strong>Zakres zamówienia</strong></p>${lista(d.produkt.zakres)}
@@ -203,9 +203,9 @@ export function templateLexArenaPotwierdzenie(email: string, link: string): { su
   return {
     subject: "Potwierdź zapis na listę LexArena — e-kancelaria.app",
     html: layout({
-      preheader: "Jedno kliknięcie i jesteś na liście oczekujących z rabatem early-access.",
+      preheader: "Jedno kliknięcie i jesteś na liście oczekujących z rabatem za wcześniejszy dostęp.",
       title: "Potwierdź zapis na listę LexArena",
-      body: `<p>Ktoś (prawdopodobnie Ty) zapisał adres ${esc(email)} na listę oczekujących na LexArena. Zapis z rabatem early-access na pierwszą sesję zacznie obowiązywać po potwierdzeniu.</p>
+      body: `<p>Ktoś (prawdopodobnie Ty) zapisał adres ${esc(email)} na listę oczekujących na LexArena. Zapis z rabatem za wcześniejszy dostęp do pierwszej sesji zacznie obowiązywać po potwierdzeniu.</p>
 <p style="font-size:13px;color:${TEXT_MUTED};">Jeśli to nie Ty, zignoruj tę wiadomość — bez potwierdzenia adres nie trafi na listę.</p>`,
       ctaLabel: "Potwierdzam zapis",
       ctaHref: link,

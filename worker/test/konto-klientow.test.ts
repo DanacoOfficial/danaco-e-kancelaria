@@ -762,12 +762,13 @@ describe("Usunięcie konta a przestrzeń i kredyty", () => {
     }
   });
 
-  it("aktywny plan konta blokuje usunięcie konta", async () => {
+  it("aktywny plan konta nie blokuje usunięcia konta (rejestr § 13.2 pkt 1)", async () => {
     const s = swiat();
-    const { cookie } = await zalozKonto(s);
+    const { id, cookie } = await zalozKonto(s);
     await kup(s, cookie, "konto-premium");
     expect((await zadanie(s, "/users/me/usun", {
       method: "POST", headers: { Cookie: cookie, "Content-Type": "application/json" }, body: "{}",
-    })).status).toBe(409);
+    })).status).toBe(200);
+    expect(wiersze(s.db, "SELECT 1 FROM kredyty_ruchy WHERE user_id = ?", id)).toHaveLength(0);
   });
 });

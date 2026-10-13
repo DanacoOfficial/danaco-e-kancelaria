@@ -28,7 +28,7 @@ const ROLE_LABEL: Record<string, string> = {
 const INTEREST_LABEL: Record<string, string> = {
   "beta-invite": "Zaproszenie do closed bety",
   "launch-notify": "Powiadomienie o starcie komercyjnym",
-  "early-access-discount": "Early-access — 40% rabatu",
+  "early-access-discount": "Wcześniejszy dostęp — 40% rabatu",
   "b2b-demo": "Demo B2B",
   "media-press": "Materiały prasowe",
 };

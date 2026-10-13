@@ -24,7 +24,7 @@ const TEMATYKI_LABEL: Record<string, string> = {
   "wywiad-zalozyciel": "Wywiad z założycielem / CEO",
   "komentarz-ekspercki": "Komentarz ekspercki do artykułu",
   "zapytanie-prasowe": "Zapytanie prasowe (deadline)",
-  "materialy-prasowe": "Materiały prasowe (press kit, logo, zdjęcia)",
+  "materialy-prasowe": "Materiały prasowe (logo, zdjęcia)",
   "ai-legal-tech": "Materiał o legal-tech w Polsce",
   "legal-atlas-dane": "Legal Atlas — pytanie o metodę i dane źródłowe",
   "case-study": "Case study / historia klienta",

@@ -43,7 +43,7 @@ const TTL: Record<Purpose, number> = {
 };
 
 const FRONTEND = "https://e-kancelaria.app";
-const LIMIT_ODSYLACZY_NA_GODZINE = 3;
+const LIMIT_ODSYLACZY_NA_GODZINE = 10;
 const KOMUNIKAT_WYSLANO = "Jeśli adres jest powiązany z kontem, wysłaliśmy na niego odsyłacz.";
 
 function jsonResponse(body: unknown, status = 200): Response {
@@ -90,7 +90,8 @@ export async function handleRequestLink(request: Request, env: Env): Promise<Res
 
   const now = Date.now();
 
-  // Limit na adres: najwyżej 3 odsyłacze na godzinę, niezależnie od adresu IP.
+  // Limit na adres: najwyżej 10 odsyłaczy na godzinę, niezależnie od adresu IP (ochrona skrzynki przed zalewem;
+  // 3 blokowały klienta, któremu skaner poczty albo spam zjadł pierwsze wiadomości — rozpoznanie L-9, 13.10.2026).
   const ostatnie = await env.DB
     .prepare("SELECT COUNT(*) AS n FROM magic_links WHERE email = ? AND created_at > ?")
     .bind(email, now - 60 * 60 * 1000)

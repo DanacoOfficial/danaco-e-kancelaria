@@ -356,7 +356,10 @@ describe("Raport sesji LexArena", () => {
     expect(krok2.raport.skrypt.pytania).toHaveLength(1);
     expect(wiersz<{ status: string }>(z.db, "SELECT status FROM lexarena_sesje").status).toBe("raport_gotowy");
     expect(rodzajePoczty(z.db)).toContain("lexarena-raport");
-    const sciezki = wywolania.map((w) => w.adres.replace("https://most.test", ""));
+    // tylko wywołania mostu; mail z raportem też idzie przez fetch (Resend), ale nie jest zleceniem dla modelu
+    const doMostu = wywolania.filter((w) => w.adres.startsWith("https://most.test"));
+    expect(wywolania.some((w) => w.adres.startsWith("https://api.resend.com/"))).toBe(true);
+    const sciezki = doMostu.map((w) => w.adres.replace("https://most.test", ""));
     expect(sciezki).toEqual(["/silnik/lexarena/ocena", "/silnik/lexarena/skrypt"]);
     const wSkrypcie = JSON.parse(wywolania[1].cialo) as { kategoria: string; brief: string; transkrypt: unknown[]; rund_limit: number };
     expect(wSkrypcie).toMatchObject({ kategoria: "windykacja", brief: BRIEF, rund_limit: 20 });

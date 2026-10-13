@@ -79,7 +79,12 @@ describe("Zgodnosc cen miedzy plans.ts a stronami", () => {
 // Zwrot „od NN zł” w zdaniach o naszej usłudze musi podawać cenę z katalogu; koszty cudze (opłaty sądowe) pomijamy.
 describe("Zdania o cenie zgodne z cennikiem", () => {
   const WZOR = /(?:od|za|juz od|już od)\s+(\d{2,4})\s?zł/g;
-  const dozwolone = new Set([...BASE_PLANS, PREMIUM_PLAN].map((p) => p.price).filter((c) => c > 0));
+  // Poza pakietami: eksport akt spraw na zamówienie, 499 zł netto (rejestr decyzji właściciela; Regulamin, FAQ).
+  const CENY_USLUG_POZA_PAKIETAMI = [499];
+  const dozwolone = new Set([
+    ...[...BASE_PLANS, PREMIUM_PLAN].map((p) => p.price).filter((c) => c > 0),
+    ...CENY_USLUG_POZA_PAKIETAMI,
+  ]);
 
   // Slowa, po ktorych poznajemy, ze zdanie mowi o naszej usludze, a nie o
   // oplacie sadowej czy stawce adwokackiej.

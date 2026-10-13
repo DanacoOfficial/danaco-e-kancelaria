@@ -349,7 +349,7 @@ def kontrola_kont_cli(sprawy):
             try:
                 # Token czyta powłoka konta engine z pliku: w argumentach runuser był widoczny w /proc/<pid>/cmdline.
                 proces = subprocess.run(
-                    ["runuser", "-u", "ekancelaria-engine", "--", "env", "-i",
+                    ["runuser", "-u", "ekancelaria-silnik", "--", "env", "-i",
                      *[f"{k}={v}" for k, v in srodowisko.items()],
                      "sh", "-c", 'CLAUDE_CODE_OAUTH_TOKEN="$(cat "$1")"; export CLAUDE_CODE_OAUTH_TOKEN; shift; exec "$@"',
                      "sh", token, program, "-p", PYTANIE_KONTROLNE, *argumenty],

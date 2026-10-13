@@ -7,7 +7,7 @@
 
 import type { Analiza, Przypis, SekcjaZPrzypisem } from "@/lib/rozmowa-kontrakt";
 import { normalizujNumer, normalizujSygnature, type PozycjaRejestru } from "@/lib/rozmowa-rejestr";
-import type { ZdanieSilnika } from "@/lib/conversation-engine";
+import type { ZdanieSilnika } from "@/lib/lex-analysis-client";
 
 // kontrakt.json -> walidator_u2.wzorce (przepisane jeden do jednego).
 const WZ_SYGNATURA_PL =

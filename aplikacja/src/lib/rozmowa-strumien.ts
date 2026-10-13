@@ -22,7 +22,7 @@ import {
 } from "@/lib/rozmowa-kontrakt";
 import { dopiszTrafieniaSilnika, rozbierz, zbudujDopytanie, zbudujRejestr } from "@/lib/rozmowa-rejestr";
 import { zapiszRamke, type Sesja } from "@/lib/rozmowa-sesja";
-import { instrukcjaPoprawki, wywolajSilnik } from "@/lib/conversation-engine";
+import { instrukcjaPoprawki, wywolajSilnik } from "@/lib/lex-analysis-client";
 import { sprawdzAnalize, zlozAnalize } from "@/lib/rozmowa-walidator";
 
 const KODOWANIE = new TextEncoder();

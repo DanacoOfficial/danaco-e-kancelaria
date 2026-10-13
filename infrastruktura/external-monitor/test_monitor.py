@@ -1,6 +1,6 @@
-"""Testy monitoringu zewnętrznego (monitor_zewnetrzny.py) bez sieci, bez SSH i bez poczty.
+"""Testy monitoringu zewnętrznego (external_monitor.py) bez sieci, bez SSH i bez poczty.
 
-Uruchomienie: python3 -m unittest discover -s infrastruktura/monitoring-zewnetrzny -p 'test_*.py' -v
+Uruchomienie: python3 -m unittest discover -s infrastruktura/external-monitor -p 'test_*.py' -v
 """
 
 import importlib.util
@@ -14,7 +14,7 @@ import unittest
 from unittest import mock
 
 spec = importlib.util.spec_from_file_location(
-    "monitor_testowany", os.path.join(os.path.dirname(os.path.abspath(__file__)), "monitor_zewnetrzny.py"))
+    "monitor_testowany", os.path.join(os.path.dirname(os.path.abspath(__file__)), "external_monitor.py"))
 M = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(M)
 

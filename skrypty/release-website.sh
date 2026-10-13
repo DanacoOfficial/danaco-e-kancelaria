@@ -234,7 +234,7 @@ bramka tsc-worker "$ZB/worker" "$NODE" node_modules/typescript/bin/tsc --noEmit
 bramka vitest-worker "$ZB/worker" "$NODE" node_modules/vitest/vitest.mjs run
 bramka proxy "$ZB" "$PY" -W ignore::ResourceWarning -m unittest discover -s infrastruktura/analysis-proxy -p 'test_*.py'
 bramka alarm "$ZB" "$PY" -m unittest discover -s infrastruktura/monitoring -p 'test_*.py'
-bramka monitoring-zewnetrzny "$ZB" "$PY" -W ignore::ResourceWarning -m unittest discover -s infrastruktura/monitoring-zewnetrzny -p 'test_*.py'
+bramka external-monitor "$ZB" "$PY" -W ignore::ResourceWarning -m unittest discover -s infrastruktura/external-monitor -p 'test_*.py'
 bramka generator-pdf "$ZB" "$PY" -W ignore::ResourceWarning -m unittest discover -s infrastruktura/generator-pdf -p 'test_*.py'
 bramka retencja "$ZB" "$PY" -m unittest discover -s infrastruktura/retencja -p 'test_*.py'
 bramka przepisy-proxy "$ZB" "$PY" -W ignore::ResourceWarning -m unittest discover -s infrastruktura/przepisy-proxy -p 'test_*.py'

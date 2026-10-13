@@ -381,8 +381,12 @@ nie ręcznie w `/etc`).
   `ekancelaria-monitor-fast.timer` (instalator włącza nowe, starych nie wyłącza).
 * Stan monitora: `data/alarm` -> `data/monitor` razem ze znacznikami; plik `bieg-silnika` (znacznik biegu) po zmianie nazwy
   powstaje jako `bieg-engine` — pierwszy przebieg odtwarza znacznik (jedna dodatkowa próba `/asystent`).
-* Monitoring zewnętrzny na danaco-nexus (`infrastruktura/monitoring-zewnetrzny/`, `INSTALACJA.md`): zainstalowana kopia
-  `monitor_zewnetrzny.py` sprawdza `/silnik/stan`; po wydaniu ma sprawdzać `/engine/stan` (kopia z repozytorium).
+* Monitoring zewnętrzny na danaco-nexus: dawna jednostka `ekancelaria-monitor-zewnetrzny.{service,timer}` i
+  `/usr/local/sbin/ekancelaria-monitor-zewnetrzny.py` -> `ekancelaria-external-monitor.{service,timer}` i
+  `/usr/local/sbin/ekancelaria-external-monitor.py` (repozytorium: `infrastruktura/external-monitor/`, plik `external_monitor.py`,
+  instalacja według `INSTALACJA.md`). Kolejność na nexusie (ostatni krok okna, plan E11g krok 4): `disable --now` dawnego timera,
+  instalacja nowej pary, `--test-run`, `enable --now ekancelaria-external-monitor.timer`; dawne pliki do kwarantanny jak w B6.
+  Nowa kopia sprawdza `/engine/stan`.
   Opcja `--proba` -> `--test-run`.
 * Pierwszy przebieg po zmianie: `sudo python3 /usr/local/sbin/ekancelaria-monitor.py --test-run` (kod 0, `uwag=0`).
 

@@ -94,7 +94,7 @@ Brak tabeli albo awaria D1 nie przerywa żądania (wpis zostaje w Workers Logs, 
 
 ## 4. Monitoring zewnętrzny z danaco-nexus
 
-Katalog `infrastruktura/monitoring-zewnetrzny/`: skrypt, jednostka i timer (co 5 minut), wzór konfiguracji i
+Katalog `infrastruktura/external-monitor/`: skrypt, jednostka i timer (co 5 minut), wzór konfiguracji i
 `INSTALACJA.md` z krokami (klucz tunelu SSH zawężony do dwóch portów, poczta nexusa, próby, cofnięcie). Sprawdza stronę,
 `/api/health`, Workera oraz przez tunel SSH generator PDF i engine; alarm mailem po dwóch kolejnych porażkach,
 przypomnienie co 6 godzin, jedna wiadomość o odnowieniu. Pliki nie leżą w `infrastruktura/systemd/`, więc
@@ -112,7 +112,7 @@ przypomnienie co 6 godzin, jedna wiadomość o odnowieniu. Pliki nie leżą w `i
 4. **Engine** (danaco-server): `skrypty/release-danaco-core-lexai-pro.sh --staging`, po zatwierdzeniu `--production` (restart wyłącznie przy `w_toku 0` i
    `w_kolejce 0`). Po restarcie `GET /stan` ma pola `sloty` i `profile[].zuzycie`; plik `zuzycie-kont.jsonl` powstaje przy
    pierwszym biegu.
-5. **Monitoring zewnętrzny** (danaco-nexus i jeden wiersz w `authorized_keys` na danaco-server): `monitoring-zewnetrzny/INSTALACJA.md`.
+5. **Monitoring zewnętrzny** (danaco-nexus i jeden wiersz w `authorized_keys` na danaco-server): `external-monitor/INSTALACJA.md`.
 
 Witryna (`aplikacja/`) nie zmienia się: nie jest potrzebne nowe wydanie witryny.
 
@@ -123,7 +123,7 @@ Witryna (`aplikacja/`) nie zmienia się: nie jest potrzebne nowe wydanie witryny
 | monitor | `sudo python3 /usr/local/sbin/ekancelaria-monitor.py --test-run` → `uwag=0` |
 | sloty i pomiar | `curl -s 127.0.0.1:8792/stan` → `sloty.limit_priorytetu`, `profile[].zuzycie.okna["1h"]` rośnie po analizach |
 | dziennik Workera | `GET /internal/dziennik?podsumowanie=1&od=<ms sprzed godziny>` → wiersze `sprawa.zalozona`, `platnosc.oplacona`, `wynik.ok` |
-| monitoring zewnętrzny | `journalctl -u ekancelaria-monitor-zewnetrzny -n 20` na danaco-nexus: sześć kontroli „ok” |
+| monitoring zewnętrzny | `journalctl -u ekancelaria-external-monitor -n 20` na danaco-nexus: sześć kontroli „ok” |
 
 *Danaco Core CRS v0.1.0*
 *© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — Dariusz Naharnowicz*

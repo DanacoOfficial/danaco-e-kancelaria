@@ -58,7 +58,7 @@ def katalog_poswiadczen(nazwa):
 def pobierz(adres, limit=LIMIT_S):
     """(kod HTTP albo 0, treść albo opis błędu, czas w sekundach)."""
     start = time.monotonic()
-    zadanie = urllib.request.Request(adres, headers={"User-Agent": "ekancelaria-monitor-zewnetrzny"})
+    zadanie = urllib.request.Request(adres, headers={"User-Agent": "ekancelaria-external-monitor"})
     try:
         with urllib.request.urlopen(zadanie, timeout=limit) as odp:
             return odp.status, odp.read(200_000).decode("utf-8", "replace"), time.monotonic() - start

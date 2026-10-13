@@ -16,7 +16,7 @@ Environment=MONITOR_STAN=/var/lib/ekancelaria-monitor
 LoadCredential=ssh-klucz:/etc/danaco/secrets/serwery/nexus-monitor-ekancelaria
 LoadCredential=znane-hosty:/etc/danaco/secrets/monitor-ekancelaria/znane-hosty
 LoadCredential=smtp-haslo:/etc/danaco/secrets/monitor-ekancelaria/smtp-haslo
-ExecStart=/usr/bin/python3 /usr/local/sbin/ekancelaria-monitor-zewnetrzny.py
+ExecStart=/usr/bin/python3 /usr/local/sbin/ekancelaria-external-monitor.py
 TimeoutStartSec=180
 Nice=10
 MemoryMax=256M

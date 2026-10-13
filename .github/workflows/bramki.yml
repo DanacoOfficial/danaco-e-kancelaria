@@ -72,7 +72,7 @@ jobs:
       - name: retencja plików serwera, monitoring zewnętrzny, skrypty
         run: |
           python -m unittest discover -s infrastruktura/retencja -p 'test_*.py' -v
-          python -W ignore::ResourceWarning -m unittest discover -s infrastruktura/monitoring-zewnetrzny -p 'test_*.py' -v
+          python -W ignore::ResourceWarning -m unittest discover -s infrastruktura/external-monitor -p 'test_*.py' -v
           python -m unittest discover -s skrypty -p 'test_*.py' -v
 
   skrypty:

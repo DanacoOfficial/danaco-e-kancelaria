@@ -1,5 +1,5 @@
 ---
-name: ekancelaria-monitoring-zewnetrzny
+name: ekancelaria-external-monitor
 description: >-
   Niezależny monitoring e-kancelaria.app z danaco-nexus: co sprawdza, jak alarmuje i jak go zainstalować
   (klucz tunelu SSH, poczta, jednostka systemd, timer co 5 minut). Dokument obiegu wewnętrznego.
@@ -30,7 +30,7 @@ pominięte, a ich stan nie zmienia się.
 
 ## 2. Alarmowanie
 
-- Przebieg co 5 minut (`ekancelaria-monitor-zewnetrzny.timer`). Alarm po **dwóch kolejnych** porażkach tej samej kontroli
+- Przebieg co 5 minut (`ekancelaria-external-monitor.timer`). Alarm po **dwóch kolejnych** porażkach tej samej kontroli
   (`MONITOR_PROG_PORAZEK`), więc pojedyncze potknięcie sieci nie budzi nikogo.
 - Jedna wiadomość zbiorcza na przebieg, adresat `dnaharnowicz@danaco-group.pl` (jak monitor). Temat `[ALARM] …`.
 - Tłumienie powtórzeń: ta sama usterka przypomina się najwyżej co 6 godzin (`MONITOR_PRZYPOMNIENIE_S`), a po naprawie
@@ -83,10 +83,10 @@ sudo sh -c 'umask 077; python3 -c "import json,sys; print(json.load(open(sys.arg
 **Krok 5. Pliki (danaco-nexus).** Pliki leżą w repozytorium na danaco-server, w katalogu `R`.
 
 ```bash
-R=/danaco-server/danaco-projects/e-kancelaria-app/repositories/aplikacja/infrastruktura/monitoring-zewnetrzny
+R=/danaco-server/danaco-projects/e-kancelaria-app/repositories/aplikacja/infrastruktura/external-monitor
 T=$(mktemp -d) && scp -r "danaco-server:$R/." "$T/" && cd "$T"
-sudo install -m 0755 -o root -g root monitor_zewnetrzny.py /usr/local/sbin/ekancelaria-monitor-zewnetrzny.py
-sudo install -m 0644 -o root -g root ekancelaria-monitor-zewnetrzny.service ekancelaria-monitor-zewnetrzny.timer /etc/systemd/system/
+sudo install -m 0755 -o root -g root external_monitor.py /usr/local/sbin/ekancelaria-external-monitor.py
+sudo install -m 0644 -o root -g root ekancelaria-external-monitor.service ekancelaria-external-monitor.timer /etc/systemd/system/
 sudo install -m 0644 -o root -g root konfiguracja.przyklad.env /etc/danaco/secrets/monitor-ekancelaria/monitor.env
 sudo systemctl daemon-reload
 ```
@@ -101,13 +101,13 @@ sudo systemd-run --quiet --pipe --wait --collect -p DynamicUser=yes \
   -p LoadCredential=ssh-klucz:/etc/danaco/secrets/serwery/nexus-monitor-ekancelaria \
   -p LoadCredential=znane-hosty:/etc/danaco/secrets/monitor-ekancelaria/znane-hosty \
   -p EnvironmentFile=/etc/danaco/secrets/monitor-ekancelaria/monitor.env \
-  /usr/bin/python3 /usr/local/sbin/ekancelaria-monitor-zewnetrzny.py --test-run
+  /usr/bin/python3 /usr/local/sbin/ekancelaria-external-monitor.py --test-run
 
 # b) Wiadomość próbna: musi dojść do dnaharnowicz@danaco-group.pl.
 sudo systemd-run --quiet --pipe --wait --collect -p DynamicUser=yes \
   -p LoadCredential=smtp-haslo:/etc/danaco/secrets/monitor-ekancelaria/smtp-haslo \
   -p EnvironmentFile=/etc/danaco/secrets/monitor-ekancelaria/monitor.env \
-  /usr/bin/python3 /usr/local/sbin/ekancelaria-monitor-zewnetrzny.py --test-poczty
+  /usr/bin/python3 /usr/local/sbin/ekancelaria-external-monitor.py --test-poczty
 
 # c) Próba alarmu bez dotykania produkcji: zły adres strony, osobny stan, próg jednej porażki.
 sudo systemd-run --quiet --pipe --wait --collect -p DynamicUser=yes -p StateDirectory=ekancelaria-monitor-proba \
@@ -117,7 +117,7 @@ sudo systemd-run --quiet --pipe --wait --collect -p DynamicUser=yes -p StateDire
   -p EnvironmentFile=/etc/danaco/secrets/monitor-ekancelaria/monitor.env \
   -p Environment=MONITOR_STAN=/var/lib/ekancelaria-monitor-proba -p Environment=MONITOR_PROG_PORAZEK=1 \
   -p Environment=MONITOR_ADRES_STRONY=https://e-kancelaria.app/nie-ma-takiej-strony \
-  /usr/bin/python3 /usr/local/sbin/ekancelaria-monitor-zewnetrzny.py
+  /usr/bin/python3 /usr/local/sbin/ekancelaria-external-monitor.py
 # Oczekiwane: wiadomość „[ALARM] … 1 problem(y)”. To samo polecenie drugi raz: cisza (tłumienie).
 # To samo polecenie bez wiersza z MONITOR_ADRES_STRONY: wiadomość „[OK] … usterki odnowione”. Potem sprzątanie:
 sudo rm -rf /var/lib/private/ekancelaria-monitor-proba /var/lib/ekancelaria-monitor-proba
@@ -130,14 +130,14 @@ sukcesem, sprawdź kolejkę i dziennik serwera pocztowego nexusa (`journalctl -u
 **Krok 7. Włączenie.**
 
 ```bash
-sudo systemctl enable --now ekancelaria-monitor-zewnetrzny.timer
-systemctl list-timers ekancelaria-monitor-zewnetrzny.timer
-journalctl -u ekancelaria-monitor-zewnetrzny -n 20 --no-pager     # po pierwszym przebiegu: sześć kontroli „ok”
+sudo systemctl enable --now ekancelaria-external-monitor.timer
+systemctl list-timers ekancelaria-external-monitor.timer
+journalctl -u ekancelaria-external-monitor -n 20 --no-pager     # po pierwszym przebiegu: sześć kontroli „ok”
 ```
 
 ## 4. Eksploatacja
 
-- Dziennik: `journalctl -u ekancelaria-monitor-zewnetrzny`; każdy przebieg wypisuje wynik wszystkich kontroli.
+- Dziennik: `journalctl -u ekancelaria-external-monitor`; każdy przebieg wypisuje wynik wszystkich kontroli.
 - Stan i znacznik żywotności: `sudo cat /var/lib/private/ekancelaria-monitor/{stan.json,ostatni-bieg}`.
 - Zmiana progu, odbiorcy albo adresów: `/etc/danaco/secrets/monitor-ekancelaria/monitor.env`, bez restartu (czytany przy każdym przebiegu).
 - Aktualizacja skryptu: ponowne `install` z kroku 5; stan zostaje.
@@ -145,8 +145,8 @@ journalctl -u ekancelaria-monitor-zewnetrzny -n 20 --no-pager     # po pierwszym
 ## 5. Cofnięcie
 
 ```bash
-sudo systemctl disable --now ekancelaria-monitor-zewnetrzny.timer
-sudo rm /etc/systemd/system/ekancelaria-monitor-zewnetrzny.{service,timer} /usr/local/sbin/ekancelaria-monitor-zewnetrzny.py
+sudo systemctl disable --now ekancelaria-external-monitor.timer
+sudo rm /etc/systemd/system/ekancelaria-external-monitor.{service,timer} /usr/local/sbin/ekancelaria-external-monitor.py
 sudo rm -rf /etc/danaco/secrets/monitor-ekancelaria /etc/danaco/secrets/serwery/nexus-monitor-ekancelaria{,.pub} /var/lib/private/ekancelaria-monitor /var/lib/ekancelaria-monitor
 sudo systemctl daemon-reload
 ```

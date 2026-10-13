@@ -49,8 +49,8 @@ konfiguracja `sshd` nie są potrzebne. Klucz tunelu może wyłącznie otwierać 
 
 ```bash
 sudo install -d -m 0700 /etc/danaco/secrets/monitor-ekancelaria
-sudo ssh-keygen -q -t ed25519 -N '' -C 'ekancelaria-monitor@danaco-nexus' -f /etc/danaco/secrets/serwery/nexus-monitor-ekancelaria
-sudo cat /etc/danaco/secrets/serwery/nexus-monitor-ekancelaria.pub     # klucz PUBLICZNY, potrzebny w kroku 2
+sudo ssh-keygen -q -t ed25519 -N '' -C 'ekancelaria-monitor@danaco-nexus' -f /etc/danaco/secrets/servers/nexus-monitor-ekancelaria
+sudo cat /etc/danaco/secrets/servers/nexus-monitor-ekancelaria.pub     # klucz PUBLICZNY, potrzebny w kroku 2
 ```
 
 **Krok 2. Zawężony klucz na danaco-server (konto admin).** Do `~/.ssh/authorized_keys` dopisać jeden wiersz; w miejsce
@@ -98,7 +98,7 @@ sudo systemctl daemon-reload
 ```bash
 # a) Bieg próbny na prawdziwej usłudze: kontrole bez poczty i bez zapisu stanu; oczekiwane sześć wierszy „ok”.
 sudo systemd-run --quiet --pipe --wait --collect -p DynamicUser=yes \
-  -p LoadCredential=ssh-klucz:/etc/danaco/secrets/serwery/nexus-monitor-ekancelaria \
+  -p LoadCredential=ssh-klucz:/etc/danaco/secrets/servers/nexus-monitor-ekancelaria \
   -p LoadCredential=znane-hosty:/etc/danaco/secrets/monitor-ekancelaria/znane-hosty \
   -p EnvironmentFile=/etc/danaco/secrets/monitor-ekancelaria/monitor.env \
   /usr/bin/python3 /usr/local/sbin/ekancelaria-external-monitor.py --test-run
@@ -111,7 +111,7 @@ sudo systemd-run --quiet --pipe --wait --collect -p DynamicUser=yes \
 
 # c) Próba alarmu bez dotykania produkcji: zły adres strony, osobny stan, próg jednej porażki.
 sudo systemd-run --quiet --pipe --wait --collect -p DynamicUser=yes -p StateDirectory=ekancelaria-monitor-proba \
-  -p LoadCredential=ssh-klucz:/etc/danaco/secrets/serwery/nexus-monitor-ekancelaria \
+  -p LoadCredential=ssh-klucz:/etc/danaco/secrets/servers/nexus-monitor-ekancelaria \
   -p LoadCredential=znane-hosty:/etc/danaco/secrets/monitor-ekancelaria/znane-hosty \
   -p LoadCredential=smtp-haslo:/etc/danaco/secrets/monitor-ekancelaria/smtp-haslo \
   -p EnvironmentFile=/etc/danaco/secrets/monitor-ekancelaria/monitor.env \
@@ -147,7 +147,7 @@ journalctl -u ekancelaria-external-monitor -n 20 --no-pager     # po pierwszym p
 ```bash
 sudo systemctl disable --now ekancelaria-external-monitor.timer
 sudo rm /etc/systemd/system/ekancelaria-external-monitor.{service,timer} /usr/local/sbin/ekancelaria-external-monitor.py
-sudo rm -rf /etc/danaco/secrets/monitor-ekancelaria /etc/danaco/secrets/serwery/nexus-monitor-ekancelaria{,.pub} /var/lib/private/ekancelaria-monitor /var/lib/ekancelaria-monitor
+sudo rm -rf /etc/danaco/secrets/monitor-ekancelaria /etc/danaco/secrets/servers/nexus-monitor-ekancelaria{,.pub} /var/lib/private/ekancelaria-monitor /var/lib/ekancelaria-monitor
 sudo systemctl daemon-reload
 ```
 

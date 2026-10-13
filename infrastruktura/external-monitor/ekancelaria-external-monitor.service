@@ -13,7 +13,7 @@ StateDirectoryMode=0700
 EnvironmentFile=-/etc/danaco/secrets/monitor-ekancelaria/monitor.env
 Environment=MONITOR_STAN=/var/lib/ekancelaria-monitor
 # Klucz tunelu SSH, zaufane klucze hosta i hasło poczty czyta tylko root; usługa dostaje je jako poświadczenia.
-LoadCredential=ssh-klucz:/etc/danaco/secrets/serwery/nexus-monitor-ekancelaria
+LoadCredential=ssh-klucz:/etc/danaco/secrets/servers/nexus-monitor-ekancelaria
 LoadCredential=znane-hosty:/etc/danaco/secrets/monitor-ekancelaria/znane-hosty
 LoadCredential=smtp-haslo:/etc/danaco/secrets/monitor-ekancelaria/smtp-haslo
 ExecStart=/usr/bin/python3 /usr/local/sbin/ekancelaria-external-monitor.py

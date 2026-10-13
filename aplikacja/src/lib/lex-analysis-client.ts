@@ -1,41 +1,41 @@
 // Klient HTTP usługi analiz (engine) danaco-lex.pl (danaco-server, 127.0.0.1:8793).
 //
-// DLACZEGO TEN ENGINE, A NIE PROXY ANALIZY e-kancelarii — rozstrzygniecie z pomiaru 05.09.2026:
+// DLACZEGO TEN ENGINE, A NIE PROXY e-kancelarii — rozstrzygniecie z pomiaru 05.09.2026:
 //
 //  * `ekancelaria-analysis-proxy.service` (danaco-server, 127.0.0.1:3100) przekazuje do `ekancelaria-analysis-service`
-//    (danaco-server, 127.0.0.1:8792) z limitem MOST_LIMIT_CZASU=1900 s i oddzwonieniem na Workera.
+//    (danaco-server, 127.0.0.1:8792) z limitem PROXY_LIMIT_CZASU=1900 s i oddzwonieniem na Workera.
 //    To potok PLATNEJ analizy sprawy — asynchroniczny, liczony w minutach. Wyszukiwarka
-//    ma pierwszy wynik pokazac w 20 s, wiec to proxy jest narzedziem do innego zadania.
+//    ma pierwszy wynik pokazac w 20 s, wiec ten proxy jest narzedziem do innego zadania.
 //  * Worker `/internal/lex-omowienie` odpowiada w okolo 3 s, ale jego zrodla NIE MA na
 //    zadnym z trzech serwerow (sprawdzone w etapie E3). Petli wielorundowej, walidatora
 //    U2 ani maszyny stanow nie da sie wlozyc do czarnej skrzynki, ktorej nie edytujemy.
-//  * `danaco-lex-engine.service` (127.0.0.1:8793) juz przeszukuje baze Danaco LEX przez
+//  * `danaco-lex-search-service.service` (dawniej `danaco-lex-silnik`, 127.0.0.1:8793) juz przeszukuje baze Danaco LEX przez
 //    MCP i oddaje zdania z kotwicami (pomiar z 05.09.2026 przez lacze WireGuard: RTT 25,9 ms,
 //    `GET /stan` 200 w 0,111 s; od przeprowadzki 15.09.2026 engine jest na tym samym serwerze). To jedyny engine, ktory robi to, czego wymaga specyfikacja.
 //
 // LIMIT, KTORY TRZEBA ZNAC: LEX_SILNIK_ROWNOLEGLE=2 i cztery konta modelu, a bieg trwa
-// 61,3–97,4 s (pomiar 14:53–14:55 UTC, dwa wywolania). Silnik jest wspolny z danaco-lex.pl,
+// 61,3–97,4 s (pomiar 14:53–14:55 UTC, dwa wywolania). Engine jest wspolny z danaco-lex.pl,
 // wiec przepustowosc obu witryn razem to okolo 1,2–2 rozmowy na minute. Dlatego warstwa
-// rozmowy NIE czeka na silnik z wynikami: repozytoria ida z `szukajWBazie` (2,1 s), a
+// rozmowy NIE czeka na engine z wynikami: repozytoria ida z `szukajWBazie` (2,1 s), a
 // omowienie doplywa strumieniem pozniej.
 
-const ADRES = process.env.LEX_SILNIK_URL || "http://127.0.0.1:8793";
-const SEKRET = process.env.LEX_SILNIK_SEKRET || "";
+const ADRES = process.env.LEX_ENGINE_URL || "http://127.0.0.1:8793";
+const SEKRET = process.env.LEX_ENGINE_SECRET || "";
 
-// Ponad budzet calkowity sesji, bo silnik potrafi oddac wynik w 97 s (pomiar 14:53),
+// Ponad budzet calkowity sesji, bo engine potrafi oddac wynik w 97 s (pomiar 14:53),
 // a przy zajetych obu miejscach rownoleglych dochodzi czas w kolejce: bieg z 15:12
 // przekroczyl 110 s i wrocil pusty. Wartosc 180 s miesci kolejke i zostaje ponizej
-// wlasnego limitu silnika (LEX_SILNIK_LIMIT_CZASU=300). Uzytkownik nie czeka na to
+// wlasnego limitu engine (LEX_SILNIK_LIMIT_CZASU=300). Uzytkownik nie czeka na to
 // bezczynnie — wyniki repozytoriow stoja na ekranie od 2,6 s.
-const LIMIT_MS = Number(process.env.DANACO_LEX_ROZMOWA_SILNIK_LIMIT_MS || 180_000);
+const LIMIT_MS = Number(process.env.DANACO_LEX_ROZMOWA_ENGINE_LIMIT_MS || 180_000);
 
-export interface ZdanieSilnika {
+export interface ZdanieEngine {
   zdanie: string;
   kotwica: string;
 }
 
-export interface WynikSilnika {
-  odpowiedz: ZdanieSilnika[];
+export interface WynikEngine {
+  odpowiedz: ZdanieEngine[];
   zapytania: Array<{ fraza?: string; zakres?: string; powod?: string }>;
   przepisy: Array<Record<string, unknown>>;
   orzeczenia: Array<Record<string, unknown>>;
@@ -44,11 +44,11 @@ export interface WynikSilnika {
   _meta?: Record<string, unknown>;
 }
 
-export interface OdpowiedzSilnika {
+export interface OdpowiedzEngine {
   ok: boolean;
   kod?: string;
   czas_ms?: number;
-  wynik?: WynikSilnika;
+  wynik?: WynikEngine;
 }
 
 /**
@@ -75,15 +75,15 @@ export const GRANICA_U5 = [
   "   nigdy jej nie usredniasz.",
 ].join("\n");
 
-export interface WywolanieSilnika {
+export interface WywolanieEngine {
   pytanie: string;
   zakres?: string;
   kontekst?: string;
-  /** Przerwanie po rozłączeniu klienta zwalnia jedno z dwóch miejsc silnika. */
+  /** Przerwanie po rozłączeniu klienta zwalnia jedno z dwóch miejsc engine. */
   sygnal?: AbortSignal;
 }
 
-export async function wywolajSilnik(dane: WywolanieSilnika): Promise<OdpowiedzSilnika> {
+export async function wywolajEngine(dane: WywolanieEngine): Promise<OdpowiedzEngine> {
   if (!SEKRET) return { ok: false, kod: "brak_konfiguracji" };
   const przerwij = new AbortController();
   const zegar = setTimeout(() => przerwij.abort(), LIMIT_MS);
@@ -105,7 +105,7 @@ export async function wywolajSilnik(dane: WywolanieSilnika): Promise<OdpowiedzSi
       signal: sygnal,
       cache: "no-store",
     });
-    const koperta = (await res.json().catch(() => ({}))) as OdpowiedzSilnika;
+    const koperta = (await res.json().catch(() => ({}))) as OdpowiedzEngine;
     if (!res.ok || !koperta.ok || !koperta.wynik) {
       return { ok: false, kod: koperta.kod || `http_${res.status}` };
     }
@@ -117,12 +117,12 @@ export async function wywolajSilnik(dane: WywolanieSilnika): Promise<OdpowiedzSi
   }
 }
 
-/** `GET /stan` silnika — do sprawdzenia, czy w ogole warto zaczynac rozmowe. */
-export async function stanSilnika(): Promise<{ w_toku: number; profile: number; most: string } | null> {
+/** `GET /stan` engine — do sprawdzenia, czy w ogole warto zaczynac rozmowe. */
+export async function stanEngine(): Promise<{ w_toku: number; profile: number; proxy: string } | null> {
   try {
     const res = await fetch(`${ADRES}/stan`, { signal: AbortSignal.timeout(3000), cache: "no-store" });
     if (!res.ok) return null;
-    return (await res.json()) as { w_toku: number; profile: number; most: string };
+    return (await res.json()) as { w_toku: number; profile: number; proxy: string };
   } catch {
     return null;
   }

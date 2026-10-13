@@ -8,7 +8,7 @@ import { zapiszZdarzenieLejka, zapiszZdarzenieRazNaSprawe } from "../lib/lejek";
 import { zPrzegladarkiKlienta } from "../lib/pochodzenie";
 import { DOMENA_USUNIETYCH } from "../lib/konto";
 
-// Te same identyfikatory co w kreatorze (aplikacja/src/data/categories.ts) i w silniku (serwer.py KATEGORIE).
+// Te same identyfikatory co w kreatorze (aplikacja/src/data/categories.ts) i w engine (server.py KATEGORIE).
 export const VALID_CATEGORIES = [
   "pismo-sad", "umowa-podpis", "sprawa-umowa", "rozwod", "windykacja",
   "wyrok-odwolanie", "podejrzany", "praca", "firma", "spadek", "konsument", "inne",
@@ -23,7 +23,7 @@ const KLUCZ_ODPOWIEDZI = /^[A-Za-z0-9_.:-]{1,80}$/;
 
 /**
  * Odpowiedzi z kreatora: obiekt tekstow. Liczby i wartosci logiczne zamieniamy na tekst,
- * tablice i obiekty odrzucamy — silnik i raport zakladaja tekst, a dowolna struktura
+ * tablice i obiekty odrzucamy — engine i raport zakladaja tekst, a dowolna struktura
  * pozwalala wpisac do sprawy cokolwiek (tez bardzo gleboko zagniezdzonego).
  */
 export type WynikOdpowiedzi = { ok: true; odpowiedzi: Record<string, string> } | { ok: false; blad: string; status: number };
@@ -474,7 +474,7 @@ export async function handleUploadFile(request: Request, env: Env): Promise<Resp
       }
     }
 
-    // Dokumenty przyjmujemy do startu analizy; później nie trafiłyby już do silnika.
+    // Dokumenty przyjmujemy do startu analizy; później nie trafiłyby już do engine.
     if (sprawa.status !== "pending" && sprawa.status !== "paid") {
       return json({ error: "Analiza tej sprawy już ruszyła. Dokument prześlij na support@e-kancelaria.app." }, 409);
     }
@@ -668,7 +668,7 @@ function json(data: unknown, status = 200): Response {
 
 
 // Zdejmuje z wyniku wewnetrzne dane audytowe (_meta) przed wydaniem klientowi.
-// Nazwa modelu, konto, silnik i sesja to informacje serwerowe, nie dla klienta.
+// Nazwa modelu, konto, engine i sesja to informacje serwerowe, nie dla klienta.
 export function zaslonMeta(wynik: unknown): unknown {
   if (!wynik || typeof wynik !== "object") return wynik;
   const w = wynik as Record<string, unknown>;

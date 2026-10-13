@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import worker from "../src/index";
 import { PRODUKTY } from "../src/lib/produkty";
 import { normalizujOcene, normalizujSkrypt, podzielRunde, wytnijObiektJson } from "../src/routes/lexarena";
-import { atrapaFetch, bazaD1, kontekst, podpisHmac, SEKRET_MOSTU, SEKRET_WORKERA, srodowisko, type BazaTestowa, type Wywolanie } from "./atrapy";
+import { mockFetch, bazaD1, kontekst, podpisHmac, SEKRET_PROXY, SEKRET_WORKERA, srodowisko, type BazaTestowa, type Wywolanie } from "./mocks";
 import { post, rodzajePoczty, sesja, webhook, wiersz, wywolaj, zamow } from "./sprzedaz";
 
 afterEach(() => vi.unstubAllGlobals());
@@ -30,22 +30,22 @@ const ZRODLA = {
 };
 
 /**
- * Most odpowiada po kolei: kolejne odpowiedzi modelu albo błąd. Każde wywołanie kroku (runda, ocena, skrypt)
+ * Proxy odpowiada po kolei: kolejne odpowiedzi modelu albo błąd. Każde wywołanie kroku (runda, ocena, skrypt)
  * dostaje 200 z treścią lub 503. Trasa /zrodla odpowiada źródłami (zrodla = null: 503 bazy LEX) i nie zużywa kolejki.
  */
-function mostZModelem(...odpowiedzi: Array<string | null>) {
-  return mostZModelemIZrodlami(ZRODLA, ...odpowiedzi);
+function proxyZModelem(...odpowiedzi: Array<string | null>) {
+  return proxyZModelemIZrodlami(ZRODLA, ...odpowiedzi);
 }
 
-function mostZModelemIZrodlami(zrodla: unknown, ...odpowiedzi: Array<string | null>) {
+function proxyZModelemIZrodlami(zrodla: unknown, ...odpowiedzi: Array<string | null>) {
   const kolejka = [...odpowiedzi];
-  return atrapaFetch((w: Wywolanie) => {
-    if (w.adres === "https://most.test/silnik/lexarena/zrodla") {
+  return mockFetch((w: Wywolanie) => {
+    if (w.adres === "https://proxy.test/engine/lexarena/zrodla") {
       return zrodla
         ? new Response(JSON.stringify({ ok: true, zrodla }), { status: 200 })
         : new Response(JSON.stringify({ ok: false, kod: "baza_obciazona" }), { status: 503 });
     }
-    if (!w.adres.startsWith("https://most.test/silnik/lexarena/")) return new Response("{}", { status: 202 });
+    if (!w.adres.startsWith("https://proxy.test/engine/lexarena/")) return new Response("{}", { status: 202 });
     const tresc = kolejka.shift();
     if (tresc === null || tresc === undefined) return new Response(JSON.stringify({ ok: false, kod: "przekroczony_czas" }), { status: 503 });
     return new Response(JSON.stringify({ ok: true, odpowiedz: tresc, model: "claude-opus-5" }), { status: 200 });
@@ -55,7 +55,7 @@ function mostZModelemIZrodlami(zrodla: unknown, ...odpowiedzi: Array<string | nu
 async function kupione(produktId = "lexarena-solo") {
   const db = bazaD1();
   const { tresc } = await zamow(db, produktId, "ola@example.com");
-  atrapaFetch();
+  mockFetch();
   await webhook(sesja(tresc.zamowienieId as string, produktId, {
     subscription: null, amount_total: PRODUKTY[produktId].cenaGr, currency: "pln",
   }), db);
@@ -172,31 +172,31 @@ describe("Dostęp i nowa sesja LexArena", () => {
   });
 });
 
-describe("Źródła z LEX i pełny kontekst dla silnika LexArena", () => {
+describe("Źródła z LEX i pełny kontekst dla engine LexArena", () => {
   it("nowa sesja wywołuje /zrodla (podpisane, z kategorią i briefem) i zapisuje źródła w kolumnie zrodla", async () => {
     const z = await kupione();
-    const wywolania = mostZModelem(RUNDA);
+    const wywolania = proxyZModelem(RUNDA);
     const { odp, tresc } = await nowaSesja(z.db, z);
     expect(odp.status).toBe(200);
-    const zrodlaWywolanie = wywolania.find((w) => w.adres === "https://most.test/silnik/lexarena/zrodla")!;
-    expect(zrodlaWywolanie.naglowki.get("X-Worker-Signature")).toBe(podpisHmac(SEKRET_MOSTU, zrodlaWywolanie.naglowki.get("X-Worker-Timestamp")!, zrodlaWywolanie.cialo));
+    const zrodlaWywolanie = wywolania.find((w) => w.adres === "https://proxy.test/engine/lexarena/zrodla")!;
+    expect(zrodlaWywolanie.naglowki.get("X-Worker-Signature")).toBe(podpisHmac(SEKRET_PROXY, zrodlaWywolanie.naglowki.get("X-Worker-Timestamp")!, zrodlaWywolanie.cialo));
     expect(JSON.parse(zrodlaWywolanie.cialo)).toEqual({ sesja_id: tresc.sesjaId, kategoria: "windykacja", brief: BRIEF });
     expect(JSON.parse(wiersz<{ zrodla: string }>(z.db, "SELECT zrodla FROM lexarena_sesje").zrodla)).toEqual(ZRODLA);
 
     // Pierwsza runda niesie zapisane źródła.
     await tura(z.db, z, tresc.sesjaId!);
-    const runda = JSON.parse(wywolania.find((w) => w.adres === "https://most.test/silnik/lexarena/runda")!.cialo);
+    const runda = JSON.parse(wywolania.find((w) => w.adres === "https://proxy.test/engine/lexarena/runda")!.cialo);
     expect(runda.zrodla).toEqual(ZRODLA);
   });
 
-  it("błąd wyszukiwania źródeł (503 bazy, brak mostu) nie blokuje sesji: kolumna pusta, runda idzie bez źródeł", async () => {
+  it("błąd wyszukiwania źródeł (503 bazy, brak proxy) nie blokuje sesji: kolumna pusta, runda idzie bez źródeł", async () => {
     const z = await kupione();
-    const wywolania = mostZModelemIZrodlami(null, RUNDA);
+    const wywolania = proxyZModelemIZrodlami(null, RUNDA);
     const { odp, tresc } = await nowaSesja(z.db, z);
     expect(odp.status).toBe(200);
     expect(wiersz<{ zrodla: string | null }>(z.db, "SELECT zrodla FROM lexarena_sesje").zrodla).toBeNull();
     expect((await tura(z.db, z, tresc.sesjaId!)).status).toBe(200);
-    const runda = JSON.parse(wywolania.find((w) => w.adres.endsWith("/silnik/lexarena/runda"))!.cialo);
+    const runda = JSON.parse(wywolania.find((w) => w.adres.endsWith("/engine/lexarena/runda"))!.cialo);
     expect(runda.zrodla).toEqual({ brak: ["zrodla_niedostepne"] });
   });
 
@@ -215,42 +215,42 @@ describe("Źródła z LEX i pełny kontekst dla silnika LexArena", () => {
     const dlugi = "x".repeat(2500);
     const wpisyD1 = Array.from({ length: 12 }, (_, i) => ({ rola: i % 3 === 0 ? "uzytkownik" : i % 3 === 1 ? "sedzia" : "przeciwnik", tresc: `${i}:${dlugi}`, czas: 1 }));
     z.db.surowa.prepare("UPDATE lexarena_sesje SET transkrypt = ?, rundy = 4 WHERE id = ?").run(JSON.stringify(wpisyD1), tresc.sesjaId);
-    const wywolania = mostZModelem(RUNDA);
+    const wywolania = proxyZModelem(RUNDA);
     expect((await tura(z.db, z, tresc.sesjaId!, { odpowiedz: "Odpowiedź uczestnika." })).status).toBe(200);
-    const cialo = JSON.parse(wywolania.find((w) => w.adres.endsWith("/silnik/lexarena/runda"))!.cialo);
+    const cialo = JSON.parse(wywolania.find((w) => w.adres.endsWith("/engine/lexarena/runda"))!.cialo);
     expect(cialo.brief).toBe(dlugiBrief.trim());
     expect(cialo.transkrypt).toHaveLength(12);
     expect(cialo.transkrypt[0]).toEqual({ rola: "uzytkownik", tresc: `0:${dlugi}` });
     expect(cialo).toMatchObject({ odpowiedz: "Odpowiedź uczestnika.", runda: 5, rund_limit: 20 });
   });
 
-  it("transkrypt większy niż 200 KB: 413 transkrypt_zbyt_duzy i brak wywołania silnika (runda i raport)", async () => {
+  it("transkrypt większy niż 200 KB: 413 transkrypt_zbyt_duzy i brak wywołania engine (runda i raport)", async () => {
     const z = await kupione();
     const { tresc } = await nowaSesja(z.db, z);
     const ogromny = Array.from({ length: 5 }, () => ({ rola: "uzytkownik", tresc: "y".repeat(45_000), czas: 1 }));
     z.db.surowa.prepare("UPDATE lexarena_sesje SET transkrypt = ?, rundy = 5 WHERE id = ?").run(JSON.stringify(ogromny), tresc.sesjaId);
-    const wywolania = mostZModelem(RUNDA);
+    const wywolania = proxyZModelem(RUNDA);
     const odp = await tura(z.db, z, tresc.sesjaId!, { odpowiedz: "Odpowiedź." });
     expect(odp.status).toBe(413);
     expect((await odp.json() as { kod: string }).kod).toBe("transkrypt_zbyt_duzy");
     const raportOdp = await raport(z.db, z, tresc.sesjaId!, 1);
     expect(raportOdp.status).toBe(413);
-    expect(wywolania.some((w) => /\/silnik\/lexarena\/(runda|ocena|skrypt)$/.test(w.adres))).toBe(false);
+    expect(wywolania.some((w) => /\/engine\/lexarena\/(runda|ocena|skrypt)$/.test(w.adres))).toBe(false);
   });
 });
 
 describe("Rundy sesji LexArena", () => {
-  it("pierwsza runda bez odpowiedzi: pytanie sędziego i zarzut przeciwnika, zlecenie podpisane do mostu", async () => {
+  it("pierwsza runda bez odpowiedzi: pytanie sędziego i zarzut przeciwnika, zlecenie podpisane do proxy", async () => {
     const z = await kupione();
     const { tresc } = await nowaSesja(z.db, z);
-    const wywolania = mostZModelem(RUNDA);
+    const wywolania = proxyZModelem(RUNDA);
     const odp = await tura(z.db, z, tresc.sesjaId!);
     expect(odp.status).toBe(200);
     expect(await odp.json()).toMatchObject({ rundy: 1, rundLimit: 20, koniec: false, sedzia: "Na jakiej podstawie wnosi Pan sprzeciw?", przeciwnik: "Termin na sprzeciw już upłynął." });
-    expect(wywolania.some((w) => w.adres.endsWith("/silnik/asystent"))).toBe(false);
-    const zlecenie = wywolania.find((w) => w.adres === "https://most.test/silnik/lexarena/runda")!;
-    expect(zlecenie.naglowki.get("X-Worker-Signature")).toBe(podpisHmac(SEKRET_MOSTU, zlecenie.naglowki.get("X-Worker-Timestamp")!, zlecenie.cialo));
-    // Sesja założona bez źródeł (brak nasłuchu mostu przy zakładaniu): silnik dostaje zamiennik bez źródeł.
+    expect(wywolania.some((w) => w.adres.endsWith("/engine/asystent"))).toBe(false);
+    const zlecenie = wywolania.find((w) => w.adres === "https://proxy.test/engine/lexarena/runda")!;
+    expect(zlecenie.naglowki.get("X-Worker-Signature")).toBe(podpisHmac(SEKRET_PROXY, zlecenie.naglowki.get("X-Worker-Timestamp")!, zlecenie.cialo));
+    // Sesja założona bez źródeł (brak nasłuchu proxy przy zakładaniu): engine dostaje zamiennik bez źródeł.
     expect(JSON.parse(zlecenie.cialo)).toEqual({
       sesja_id: tresc.sesjaId, kategoria: "windykacja", brief: BRIEF, zrodla: { brak: ["zrodla_niedostepne"] },
       transkrypt: [], odpowiedz: "", runda: 1, rund_limit: 20,
@@ -263,14 +263,14 @@ describe("Rundy sesji LexArena", () => {
   it("kolejne rundy wymagają odpowiedzi, a historia z odpowiedziami idzie do modelu", async () => {
     const z = await kupione();
     const { tresc } = await nowaSesja(z.db, z);
-    const wywolania = mostZModelem(RUNDA, "SĘDZIA: Kiedy zawarto umowę?\nPEŁNOMOCNIK PRZECIWNIKA: Proszę o dowód.");
+    const wywolania = proxyZModelem(RUNDA, "SĘDZIA: Kiedy zawarto umowę?\nPEŁNOMOCNIK PRZECIWNIKA: Proszę o dowód.");
     await tura(z.db, z, tresc.sesjaId!);
     const bez = await tura(z.db, z, tresc.sesjaId!);
     expect(bez.status).toBe(400);
     expect((await bez.json() as { kod: string }).kod).toBe("brak_odpowiedzi");
     const odp = await tura(z.db, z, tresc.sesjaId!, { odpowiedz: "Sprzeciw opieram na przedawnieniu roszczenia." });
     expect(odp.status).toBe(200);
-    const zlecenia = wywolania.filter((w) => w.adres === "https://most.test/silnik/lexarena/runda").map((w) => JSON.parse(w.cialo));
+    const zlecenia = wywolania.filter((w) => w.adres === "https://proxy.test/engine/lexarena/runda").map((w) => JSON.parse(w.cialo));
     expect(zlecenia[1].odpowiedz).toBe("Sprzeciw opieram na przedawnieniu roszczenia.");
     expect(zlecenia[1].runda).toBe(2);
     expect(zlecenia[1].transkrypt.map((h: { rola: string }) => h.rola)).toEqual(["sedzia", "przeciwnik"]);
@@ -283,7 +283,7 @@ describe("Rundy sesji LexArena", () => {
     const z = await kupione();
     z.db.surowa.prepare("UPDATE lexarena_dostepy SET rund_limit = 1").run();
     const { tresc } = await nowaSesja(z.db, z);
-    mostZModelem(RUNDA);
+    proxyZModelem(RUNDA);
     const pierwsza = await tura(z.db, z, tresc.sesjaId!);
     expect(await pierwsza.json()).toMatchObject({ rundy: 1, koniec: true });
     const druga = await tura(z.db, z, tresc.sesjaId!, { odpowiedz: "Odpowiedź uczestnika." });
@@ -294,7 +294,7 @@ describe("Rundy sesji LexArena", () => {
   it("model niedostępny: 503, a stan sesji bez zmian (ponowienie nie traci rundy)", async () => {
     const z = await kupione();
     const { tresc } = await nowaSesja(z.db, z);
-    mostZModelem(null, RUNDA);
+    proxyZModelem(null, RUNDA);
     const odp = await tura(z.db, z, tresc.sesjaId!);
     expect(odp.status).toBe(503);
     expect(wiersz<{ rundy: number }>(z.db, "SELECT rundy FROM lexarena_sesje").rundy).toBe(0);
@@ -304,7 +304,7 @@ describe("Rundy sesji LexArena", () => {
   it("zły token, obca sesja i zakończona sesja nie przyjmują rund", async () => {
     const z = await kupione();
     const { tresc } = await nowaSesja(z.db, z);
-    mostZModelem(RUNDA);
+    proxyZModelem(RUNDA);
     expect((await post(`/lexarena/sesje/${tresc.sesjaId}/tura`, { token: "zly" }, z.db)).status).toBe(404);
     z.db.surowa.prepare("UPDATE lexarena_sesje SET status = 'zakonczona'").run();
     expect((await tura(z.db, z, tresc.sesjaId!)).status).toBe(409);
@@ -313,7 +313,7 @@ describe("Rundy sesji LexArena", () => {
   it("GET sesji z tokenem zwraca przebieg, bez tokenu 404", async () => {
     const z = await kupione();
     const { tresc } = await nowaSesja(z.db, z);
-    mostZModelem(RUNDA);
+    proxyZModelem(RUNDA);
     await tura(z.db, z, tresc.sesjaId!);
     expect((await wywolaj(`/lexarena/sesje/${tresc.sesjaId}?token=zly`, {}, z.db)).status).toBe(404);
     const stan = await (await wywolaj(`/lexarena/sesje/${tresc.sesjaId}?token=${z.token}`, {}, z.db)).json() as { transkrypt: unknown[]; rundy: number; raport: unknown };
@@ -327,7 +327,7 @@ describe("Raport sesji LexArena", () => {
   async function sesjaZOdpowiedzia() {
     const z = await kupione();
     const { tresc } = await nowaSesja(z.db, z);
-    mostZModelem(RUNDA, "SĘDZIA: Kiedy zawarto umowę?\nPEŁNOMOCNIK PRZECIWNIKA: Proszę o dowód.");
+    proxyZModelem(RUNDA, "SĘDZIA: Kiedy zawarto umowę?\nPEŁNOMOCNIK PRZECIWNIKA: Proszę o dowód.");
     await tura(z.db, z, tresc.sesjaId!);
     await tura(z.db, z, tresc.sesjaId!, { odpowiedz: "Sprzeciw opieram na przedawnieniu." });
     return { ...z, sesjaId: tresc.sesjaId! };
@@ -336,7 +336,7 @@ describe("Raport sesji LexArena", () => {
   it("raport nie powstaje, dopóki uczestnik nie odpowiedział na żadne pytanie", async () => {
     const z = await kupione();
     const { tresc } = await nowaSesja(z.db, z);
-    mostZModelem(RUNDA);
+    proxyZModelem(RUNDA);
     await tura(z.db, z, tresc.sesjaId!);
     const odp = await raport(z.db, z, tresc.sesjaId!, 1);
     expect(odp.status).toBe(409);
@@ -345,7 +345,7 @@ describe("Raport sesji LexArena", () => {
 
   it("dwa kroki: ocena, potem skrypt; po drugim sesja ma raport, status raport_gotowy i mail z odsyłaczem", async () => {
     const z = await sesjaZOdpowiedzia();
-    const wywolania = mostZModelem(OCENA, SKRYPT);
+    const wywolania = proxyZModelem(OCENA, SKRYPT);
     const krok1 = await (await raport(z.db, z, z.sesjaId, 1)).json() as { gotowy: boolean; raport: { ocena: { scoring: number } } };
     expect(krok1.gotowy).toBe(false);
     expect(krok1.raport.ocena.scoring).toBe(100);
@@ -356,12 +356,12 @@ describe("Raport sesji LexArena", () => {
     expect(krok2.raport.skrypt.pytania).toHaveLength(1);
     expect(wiersz<{ status: string }>(z.db, "SELECT status FROM lexarena_sesje").status).toBe("raport_gotowy");
     expect(rodzajePoczty(z.db)).toContain("lexarena-raport");
-    // tylko wywołania mostu; mail z raportem też idzie przez fetch (Resend), ale nie jest zleceniem dla modelu
-    const doMostu = wywolania.filter((w) => w.adres.startsWith("https://most.test"));
+    // Poza wywołaniami proxy jest jeszcze wysyłka e-maila z raportem (Resend) — liczymy tylko engine LexArena.
+    const doEngine = wywolania.filter((w) => w.adres.startsWith("https://proxy.test"));
     expect(wywolania.some((w) => w.adres.startsWith("https://api.resend.com/"))).toBe(true);
-    const sciezki = doMostu.map((w) => w.adres.replace("https://most.test", ""));
-    expect(sciezki).toEqual(["/silnik/lexarena/ocena", "/silnik/lexarena/skrypt"]);
-    const wSkrypcie = JSON.parse(wywolania[1].cialo) as { kategoria: string; brief: string; transkrypt: unknown[]; rund_limit: number };
+    const sciezki = doEngine.map((w) => w.adres.replace("https://proxy.test", ""));
+    expect(sciezki).toEqual(["/engine/lexarena/ocena", "/engine/lexarena/skrypt"]);
+    const wSkrypcie = JSON.parse(doEngine[1].cialo) as { kategoria: string; brief: string; transkrypt: unknown[]; rund_limit: number };
     expect(wSkrypcie).toMatchObject({ kategoria: "windykacja", brief: BRIEF, rund_limit: 20 });
     expect(wSkrypcie.transkrypt).toHaveLength(5);
 
@@ -373,7 +373,7 @@ describe("Raport sesji LexArena", () => {
 
   it("krok 2 przed krokiem 1: 409; błędny krok: 400; odpowiedź modelu bez JSON: 502", async () => {
     const z = await sesjaZOdpowiedzia();
-    mostZModelem("To nie jest JSON", OCENA);
+    proxyZModelem("To nie jest JSON", OCENA);
     expect((await raport(z.db, z, z.sesjaId, 2)).status).toBe(409);
     expect((await raport(z.db, z, z.sesjaId, 3)).status).toBe(400);
     expect((await raport(z.db, z, z.sesjaId, 1)).status).toBe(502);
@@ -385,7 +385,7 @@ describe("Raport sesji LexArena", () => {
     const sekret = { "X-Worker-Secret": SEKRET_WORKERA };
     expect((await wywolaj(`/internal/lexarena/raport/${z.sesjaId}?token=${z.token}`, {}, z.db)).status).toBe(401);
     expect((await wywolaj(`/internal/lexarena/raport/${z.sesjaId}?token=${z.token}`, { headers: sekret }, z.db)).status).toBe(404);
-    mostZModelem(OCENA, SKRYPT);
+    proxyZModelem(OCENA, SKRYPT);
     await raport(z.db, z, z.sesjaId, 1);
     expect((await wywolaj(`/internal/lexarena/raport/${z.sesjaId}?token=${z.token}`, { headers: sekret }, z.db)).status).toBe(409);
     await raport(z.db, z, z.sesjaId, 2);
@@ -399,7 +399,7 @@ describe("Raport sesji LexArena", () => {
 describe("Lista oczekujących LexArena", () => {
   it("wpis przez trasę z sekretem obniża cenę dopiero po potwierdzeniu adresu odsyłaczem z wiadomości", async () => {
     const db = bazaD1();
-    const poczta = atrapaFetch();
+    const poczta = mockFetch();
     expect((await post("/internal/lexarena/lista", { email: "ola@example.com" }, db)).status).toBe(401);
     expect((await post("/internal/lexarena/lista", { email: "zly" }, db, { "X-Worker-Secret": SEKRET_WORKERA })).status).toBe(400);
     expect((await post("/internal/lexarena/lista", { email: "Ola@Example.com", zrodlo: "formularz" }, db, { "X-Worker-Secret": SEKRET_WORKERA })).status).toBe(200);
@@ -432,7 +432,7 @@ describe("Retencja LexArena", () => {
       await ctx.dokoncz();
     };
     vi.spyOn(console, "log").mockImplementation(() => undefined);
-    atrapaFetch();
+    mockFetch();
     await cron();
     expect(wiersz<{ n: number }>(z.db, "SELECT COUNT(*) AS n FROM lexarena_sesje").n).toBe(1);
     expect(wiersz<{ zrodla: string }>(z.db, "SELECT zrodla FROM lexarena_sesje").zrodla).toContain("III CZP 53/04");

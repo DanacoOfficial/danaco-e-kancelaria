@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import worker from "../src/index";
 import { signJwt } from "../src/lib/auth";
 import { SQL_OPLACONA } from "../src/lib/platnosc";
-import { atrapaFetch, bazaD1, dodajSprawe, kontekst, podpisHmac, SEKRET_WORKERA, srodowisko, type BazaTestowa } from "./atrapy";
+import { mockFetch, bazaD1, dodajSprawe, kontekst, podpisHmac, SEKRET_WORKERA, srodowisko, type BazaTestowa } from "./mocks";
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -72,7 +72,7 @@ describe("Licznik opłaconych spraw konta (WORKER-DANE-11)", () => {
     dodajKonto(db, "konto-1");
     dodajSprawe(db, { user_id: "konto-1", stripe_session_id: "cs_test_stara", platnosc: null, status: "completed" });
     const nowa = dodajSprawe(db, { status: "pending", email: "klient@example.com" });
-    atrapaFetch();
+    mockFetch();
     await webhook(db, {
       id: "evt_a", type: "checkout.session.completed",
       data: { object: { id: "cs_live_n", payment_status: "paid", amount_total: 18327, currency: "pln", customer_email: "klient@example.com", metadata: { caseId: nowa, planId: "basic" } } },
@@ -85,7 +85,7 @@ describe("Licznik opłaconych spraw konta (WORKER-DANE-11)", () => {
     dodajKonto(db, "konto-1");
     const id = dodajSprawe(db, { user_id: "konto-1", stripe_session_id: "cs_live_a", platnosc: "oplacona", status: "paid" });
     db.surowa.prepare("UPDATE users SET paid_cases_count = 1 WHERE id = 'konto-1'").run();
-    atrapaFetch();
+    mockFetch();
     await webhook(db, {
       id: "evt_r", type: "charge.refunded",
       data: { object: { id: "ch_1", amount: 14900, amount_refunded: 14900, refunded: true, metadata: { caseId: id } } },
@@ -98,7 +98,7 @@ describe("Licznik opłaconych spraw konta (WORKER-DANE-11)", () => {
     dodajKonto(db, "konto-1");
     const id = dodajSprawe(db, { user_id: "konto-1", stripe_session_id: "cs_live_a", platnosc: "oplacona", status: "completed" });
     db.surowa.prepare("UPDATE users SET paid_cases_count = 1 WHERE id = 'konto-1'").run();
-    atrapaFetch();
+    mockFetch();
     await webhook(db, {
       id: "evt_r2", type: "charge.refunded",
       data: { object: { id: "ch_2", amount: 14900, amount_refunded: 5000, refunded: false, metadata: { caseId: id } } },

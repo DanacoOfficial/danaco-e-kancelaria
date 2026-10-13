@@ -2,7 +2,7 @@
 """Dane nagłówka sprawy dla pisma i raportu PDF.
 
 Trzy źródła, od najpewniejszego: dane stron podane przez klienta (`dane_pisma`, z PESEL),
-nagłówek sprawy z silnika (`wynik.sprawa`, zweryfikowany w materiale klienta) i komparycja
+nagłówek sprawy z engine (`wynik.sprawa`, zweryfikowany w materiale klienta) i komparycja
 napisana przez model w tekście pisma. Pole, którego żadne źródło nie zna, zostaje luką
 w nawiasach kwadratowych — generator niczego nie zgaduje i nie zmienia wyglądu dokumentów."""
 import re
@@ -272,7 +272,7 @@ def zloz_strony(wiersze, h):
     kl, pr = h.klient, h.przeciwna
     if not (kl.znana() or pr.znana()):
         return wiersze
-    # Rola strony tylko z danych (wynik silnika, dane pisma), nigdy z kolejności wierszy komparycji: przy
+    # Rola strony tylko z danych (wynik engine, dane pisma), nigdy z kolejności wierszy komparycji: przy
     # nieznanej roli klienta jego dane nadpisywały pierwszy wiersz (np. powoda, gdy klient jest pozwanym)
     # — audyt 08.10.2026, INT-07-05. Bez roli wiersze z tekstu zostają z lukami do uzupełnienia.
     rola_kl = etykieta_roli(kl.rola)
@@ -304,7 +304,7 @@ def miejsce_i_data(h, dzien=None):
 
 def adres_sadu_z_komparycji(linie, sad):
     """Adres sądu z komparycji tekstu pisma, gdy nagłówek go nie ma: linia z kodem pocztowym, której miejscowość
-    zgadza się z nazwą sądu (ta sama kontrola co w silniku, sprawa.py). Inaczej pusty tekst — luka zostaje."""
+    zgadza się z nazwą sądu (ta sama kontrola co w engine, sprawa.py). Inaczej pusty tekst — luka zostaje."""
     for linia in linie or []:
         m = re.search(r"\b\d{2}-\d{3}\s+([^\W\d_][\w .-]*)", linia or "", re.UNICODE)
         if not m or czy_luka(linia):

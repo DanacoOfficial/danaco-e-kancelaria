@@ -5,7 +5,7 @@ import worker from "../src/index";
 import { signJwt } from "../src/lib/auth";
 import { ZDARZENIA_SERWERA } from "../src/lib/lejek";
 import { ZDARZENIA_PRZEGLADARKI } from "../src/routes/track";
-import { atrapaFetch, bazaD1, dodajSprawe, kontekst, podpisHmac, SEKRET_WORKERA, srodowisko, type BazaTestowa } from "./atrapy";
+import { mockFetch, bazaD1, dodajSprawe, kontekst, podpisHmac, SEKRET_WORKERA, srodowisko, type BazaTestowa } from "./mocks";
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -55,7 +55,7 @@ describe("Lejek: zdarzenia serwerowe (WORKER-DANE-11)", () => {
   it("webhook zapisuje case_paid raz, także przy powtórce dostawy", async () => {
     const db = bazaD1();
     const id = dodajSprawe(db, { status: "pending" });
-    atrapaFetch();
+    mockFetch();
     const cialo = JSON.stringify({
       id: "evt_1", type: "checkout.session.completed",
       data: { object: { id: "cs_live_9", payment_status: "paid", amount_total: 49077, currency: "pln", customer_email: "klient@example.com", metadata: { caseId: id, planId: "pro" } } },

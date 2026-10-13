@@ -1,15 +1,15 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import worker from "../src/index";
-import { zlecSilnikCli, wywolajSilnikCli, trybSilnika } from "../src/lib/silnik-cli";
+import { zlecEngineCli, wywolajEngineCli, trybEngine } from "../src/lib/engine-cli";
 import {
-  atrapaFetch, bazaD1, dodajSprawe, kontekst, podpisHmac, SEKRET_MOSTU, SEKRET_WORKERA, srodowisko,
-} from "./atrapy";
+  mockFetch, bazaD1, dodajSprawe, kontekst, podpisHmac, SEKRET_PROXY, SEKRET_WORKERA, srodowisko,
+} from "./mocks";
 
 afterEach(() => vi.unstubAllGlobals());
 
 /**
- * Wektor wspólny z testem mostu (infrastruktura/most/test_most.py): ta sama
- * wartość musi wyjść w TypeScript i w Pythonie, inaczej most odrzuci zlecenia.
+ * Wektor wspólny z testem proxy (infrastruktura/analysis-proxy/test_analysis_proxy.py): ta sama
+ * wartość musi wyjść w TypeScript i w Pythonie, inaczej proxy odrzuci zlecenia.
  */
 const WEKTOR = {
   sekret: "sekret-testowy",
@@ -31,8 +31,8 @@ function podpisane(cialo: string, sekret = SEKRET_WORKERA, znacznik = String(Mat
   return { "X-Worker-Timestamp": znacznik, "X-Worker-Signature": podpisHmac(sekret, znacznik, cialo) };
 }
 
-describe("Podpis HMAC: wektor wspólny Worker ↔ most", () => {
-  it("node:crypto daje podpis z wektora (ten sam schemat co most.py)", () => {
+describe("Podpis HMAC: wektor wspólny Worker ↔ proxy", () => {
+  it("node:crypto daje podpis z wektora (ten sam schemat co analysis_proxy.py)", () => {
     expect(podpisHmac(WEKTOR.sekret, WEKTOR.znacznik, WEKTOR.cialo)).toBe(WEKTOR.podpis);
   });
 });
@@ -81,26 +81,26 @@ describe("POST /webhook (zdarzenie Stripe przekazane przez Next z podpisem HMAC)
     expect((await webhook("{nie-json", podpisane("{nie-json"))).status).toBe(400);
   });
 
-  it("opłacenie: sprawa paid → zlecenie do mostu, konto klienta i poczta w dzienniku", async () => {
+  it("opłacenie: sprawa paid → zlecenie do proxy, konto klienta i poczta w dzienniku", async () => {
     const db = bazaD1();
     const sprawa = dodajSprawe(db);
-    const wywolania = atrapaFetch();
+    const wywolania = mockFetch();
     const cialo = zdarzenie("cs_test_1", sprawa);
     const odp = await webhook(cialo, podpisane(cialo), srodowisko(db));
     expect(odp.status).toBe(200);
 
     const wiersz = db.surowa.prepare("SELECT status, plan, stripe_session_id, user_id FROM cases WHERE id = ?").get(sprawa) as Record<string, unknown>;
-    // Zlecenie przyjęte przez most (202) zostawia sprawę w analyzing do oddzwonienia.
+    // Zlecenie przyjęte przez proxy (202) zostawia sprawę w analyzing do oddzwonienia.
     expect(wiersz).toMatchObject({ status: "analyzing", plan: "pro", stripe_session_id: "cs_test_1" });
     const uzytkownik = db.surowa.prepare("SELECT id, paid_cases_count FROM users WHERE email = ?").get("klient@example.com") as Record<string, unknown>;
     expect(uzytkownik.paid_cases_count).toBe(1);
     expect(wiersz.user_id).toBe(uzytkownik.id);
 
-    const zlecenia = wywolania.filter((w) => w.adres === "https://most.test/silnik/zlec");
+    const zlecenia = wywolania.filter((w) => w.adres === "https://proxy.test/engine/zlec");
     expect(zlecenia).toHaveLength(1);
     const z = zlecenia[0];
     expect(z.naglowki.get("X-Worker-Signature"))
-      .toBe(podpisHmac(SEKRET_MOSTU, z.naglowki.get("X-Worker-Timestamp")!, z.cialo));
+      .toBe(podpisHmac(SEKRET_PROXY, z.naglowki.get("X-Worker-Timestamp")!, z.cialo));
     expect(JSON.parse(z.cialo)).toMatchObject({ sprawa_id: sprawa, kategoria: "windykacja", plan: "pro" });
 
     const poczta = db.surowa.prepare("SELECT rodzaj, ok FROM poczta_dziennik").all();
@@ -110,7 +110,7 @@ describe("POST /webhook (zdarzenie Stripe przekazane przez Next z podpisem HMAC)
   it("Worker odrzuca płatność za sprawę z kwotą lub walutą spoza cennika", async () => {
     const db = bazaD1();
     const sprawa = dodajSprawe(db);
-    const wywolania = atrapaFetch();
+    const wywolania = mockFetch();
     const zd = JSON.parse(zdarzenie("cs_zla_kwota", sprawa)) as {
       data: { object: { amount_total: number; currency: string } };
     };
@@ -120,13 +120,13 @@ describe("POST /webhook (zdarzenie Stripe przekazane przez Next z podpisem HMAC)
     const odp = await webhook(cialo, podpisane(cialo), srodowisko(db));
     expect(await odp.json()).toMatchObject({ pominiete: true, powod: "kwota_niezgodna" });
     expect((db.surowa.prepare("SELECT status FROM cases WHERE id = ?").get(sprawa) as { status: string }).status).toBe("pending");
-    expect(wywolania.filter((w) => w.adres === "https://most.test/silnik/zlec")).toHaveLength(0);
+    expect(wywolania.filter((w) => w.adres === "https://proxy.test/engine/zlec")).toHaveLength(0);
   });
 
   it("sprawa z kreatora opłacona jako dokupienie (lex-boost, 99 zł): bez analizy, alert do obsługi", async () => {
     const db = bazaD1();
     const sprawa = dodajSprawe(db);
-    const wywolania = atrapaFetch();
+    const wywolania = mockFetch();
     const cialo = JSON.stringify({
       type: "checkout.session.completed",
       data: { object: { id: "cs_tani", payment_status: "paid", amount_total: 12177, customer_email: "k@example.com", metadata: { caseId: sprawa, planId: "lex-boost" } } },
@@ -134,7 +134,7 @@ describe("POST /webhook (zdarzenie Stripe przekazane przez Next z podpisem HMAC)
     const odp = await webhook(cialo, podpisane(cialo), srodowisko(db));
     expect(await odp.json()).toMatchObject({ pominiete: true, powod: "plan_niezgodny" });
     expect((db.surowa.prepare("SELECT status FROM cases WHERE id = ?").get(sprawa) as { status: string }).status).toBe("pending");
-    expect(wywolania.filter((w) => w.adres === "https://most.test/silnik/zlec")).toHaveLength(0);
+    expect(wywolania.filter((w) => w.adres === "https://proxy.test/engine/zlec")).toHaveLength(0);
     expect(db.surowa.prepare("SELECT rodzaj FROM poczta_dziennik").all()).toEqual([{ rodzaj: "alert-operatora" }]);
   });
 
@@ -142,7 +142,7 @@ describe("POST /webhook (zdarzenie Stripe przekazane przez Next z podpisem HMAC)
     const db = bazaD1();
     const rodzic = dodajSprawe(db, { status: "completed", result: JSON.stringify({ findings: [] }) });
     const sprawa = dodajSprawe(db, { plan: "lex-boost", parent_case_id: rodzic });
-    const wywolania = atrapaFetch();
+    const wywolania = mockFetch();
     const cialo = JSON.stringify({
       type: "checkout.session.completed",
       data: { object: {
@@ -151,14 +151,14 @@ describe("POST /webhook (zdarzenie Stripe przekazane przez Next z podpisem HMAC)
       } },
     });
     expect((await webhook(cialo, podpisane(cialo), srodowisko(db))).status).toBe(200);
-    expect(wywolania.filter((w) => w.adres === "https://most.test/silnik/zlec")).toHaveLength(1);
+    expect(wywolania.filter((w) => w.adres === "https://proxy.test/engine/zlec")).toHaveLength(1);
   });
 
   it("sprawa dokupienia opłacona pakietem z kreatora: bez analizy", async () => {
     const db = bazaD1();
     const rodzic = dodajSprawe(db, { status: "completed", result: JSON.stringify({ findings: [] }) });
     const sprawa = dodajSprawe(db, { plan: "rozbudowa-analizy", parent_case_id: rodzic });
-    atrapaFetch();
+    mockFetch();
     const cialo = zdarzenie("cs_zly", sprawa);
     const odp = await webhook(cialo, podpisane(cialo), srodowisko(db));
     expect(await odp.json()).toMatchObject({ powod: "plan_niezgodny" });
@@ -167,7 +167,7 @@ describe("POST /webhook (zdarzenie Stripe przekazane przez Next z podpisem HMAC)
   it("powtórka tej samej sesji Stripe nie liczy analizy ani zakupu drugi raz", async () => {
     const db = bazaD1();
     const sprawa = dodajSprawe(db);
-    const wywolania = atrapaFetch();
+    const wywolania = mockFetch();
     const cialo = zdarzenie("cs_test_2", sprawa);
     await webhook(cialo, podpisane(cialo), srodowisko(db));
     const przed = wywolania.length;
@@ -179,35 +179,35 @@ describe("POST /webhook (zdarzenie Stripe przekazane przez Next z podpisem HMAC)
   });
 });
 
-describe("Zlecenie do mostu (silnik-cli.ts)", () => {
+describe("Zlecenie do proxy (engine-cli.ts)", () => {
   const zadanie = { sprawa_id: "abc", kategoria: "windykacja" };
 
-  it("podpisuje dokładnie wysłane ciało sekretem mostu", async () => {
-    const wywolania = atrapaFetch();
+  it("podpisuje dokładnie wysłane ciało sekretem proxy", async () => {
+    const wywolania = mockFetch();
     const env = srodowisko(bazaD1());
-    expect(await zlecSilnikCli(zadanie, env)).toEqual({ ok: true, kod: "przyjete" });
+    expect(await zlecEngineCli(zadanie, env)).toEqual({ ok: true, kod: "przyjete" });
     const [w] = wywolania;
-    expect(w.adres).toBe("https://most.test/silnik/zlec");
+    expect(w.adres).toBe("https://proxy.test/engine/zlec");
     const znacznik = w.naglowki.get("X-Worker-Timestamp")!;
     expect(Math.abs(Number(znacznik) - Date.now() / 1000)).toBeLessThan(5);
-    expect(w.naglowki.get("X-Worker-Signature")).toBe(podpisHmac(SEKRET_MOSTU, znacznik, w.cialo));
+    expect(w.naglowki.get("X-Worker-Signature")).toBe(podpisHmac(SEKRET_PROXY, znacznik, w.cialo));
   });
 
   it("kod inny niż 202 oznacza nieprzyjęte zlecenie", async () => {
-    atrapaFetch(() => new Response("{}", { status: 401 }));
-    expect(await zlecSilnikCli(zadanie, srodowisko(bazaD1()))).toEqual({ ok: false, kod: "most_kod_401" });
+    mockFetch(() => new Response("{}", { status: 401 }));
+    expect(await zlecEngineCli(zadanie, srodowisko(bazaD1()))).toEqual({ ok: false, kod: "proxy_kod_401" });
   });
 
-  it("błąd sieci daje most_nieosiagalny, brak konfiguracji brak_konfiguracji", async () => {
+  it("błąd sieci daje proxy_nieosiagalny, brak konfiguracji brak_konfiguracji", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => { throw new Error("ECONNREFUSED"); }));
-    expect((await zlecSilnikCli(zadanie, srodowisko(bazaD1()))).kod).toBe("most_nieosiagalny");
-    expect((await zlecSilnikCli(zadanie, srodowisko(bazaD1(), { SILNIK_SEKRET: "" }))).kod).toBe("brak_konfiguracji");
-    expect((await wywolajSilnikCli(zadanie, srodowisko(bazaD1(), { SILNIK_URL: "" }))).kod).toBe("brak_konfiguracji");
+    expect((await zlecEngineCli(zadanie, srodowisko(bazaD1()))).kod).toBe("proxy_nieosiagalny");
+    expect((await zlecEngineCli(zadanie, srodowisko(bazaD1(), { ENGINE_SECRET: "" }))).kod).toBe("brak_konfiguracji");
+    expect((await wywolajEngineCli(zadanie, srodowisko(bazaD1(), { ENGINE_URL: "" }))).kod).toBe("brak_konfiguracji");
   });
 
   it("nieznany tryb zachowuje się jak wyłączony", () => {
-    expect(trybSilnika(srodowisko(bazaD1(), { SILNIK_TRYB: " wylacznie " }))).toBe("wylacznie");
-    expect(trybSilnika(srodowisko(bazaD1(), { SILNIK_TRYB: "cokolwiek" }))).toBe("wylaczony");
-    expect(trybSilnika(srodowisko(bazaD1(), { SILNIK_TRYB: undefined }))).toBe("wylaczony");
+    expect(trybEngine(srodowisko(bazaD1(), { ENGINE_TRYB: " wylacznie " }))).toBe("wylacznie");
+    expect(trybEngine(srodowisko(bazaD1(), { ENGINE_TRYB: "cokolwiek" }))).toBe("wylaczony");
+    expect(trybEngine(srodowisko(bazaD1(), { ENGINE_TRYB: undefined }))).toBe("wylaczony");
   });
 });

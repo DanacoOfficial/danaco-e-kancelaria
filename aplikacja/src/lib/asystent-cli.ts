@@ -7,7 +7,7 @@
 const ADRES = process.env.ASYSTENT_CLI_URL || "";
 const SEKRET = process.env.ASYSTENT_CLI_SEKRET || "";
 
-// Bieg asystenta w CLI trwa najwyżej 45 s (SILNIK_ASYSTENT_CZAS).
+// Bieg asystenta w CLI trwa najwyżej 45 s (ENGINE_ASYSTENT_CZAS).
 export const LIMIT_ASYSTENTA_CLI_MS = 55_000;
 
 export function asystentCliWlaczony(): boolean {
@@ -33,7 +33,7 @@ export interface OdpowiedzAsystenta {
 export async function zapytajAsystentaCli(zadanie: ZadanieAsystenta, sygnal: AbortSignal): Promise<OdpowiedzAsystenta> {
   const res = await fetch(`${ADRES}/asystent`, {
     method: "POST",
-    headers: { "Content-Type": "application/json", "X-Silnik-Sekret": SEKRET },
+    headers: { "Content-Type": "application/json", "X-Engine-Secret": SEKRET },
     body: JSON.stringify(zadanie),
     signal: sygnal,
     cache: "no-store",

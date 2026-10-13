@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import worker from "../src/index";
-import { bazaD1, kontekst, srodowisko } from "./atrapy";
+import { bazaD1, kontekst, srodowisko } from "./mocks";
 
 async function preflight(sciezka: string, metoda: string, pochodzenie = "https://e-kancelaria.app") {
   const ctx = kontekst();

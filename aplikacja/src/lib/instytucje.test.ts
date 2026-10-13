@@ -6,12 +6,12 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe("budżet czasu klienta mostu instytucji", () => {
-  it("obejmuje czekanie w bramce mostu (5 s) i limit API (8 s)", () => {
+describe("budżet czasu klienta instytucje-proxy", () => {
+  it("obejmuje czekanie w bramce proxy (5 s) i limit API (8 s)", () => {
     expect(LIMIT_INSTYTUCJI_MS).toBeGreaterThan((5 + 8) * 1000);
   });
 
-  it("każda czynność, także słowniki i stan, czeka na most co najmniej tyle, ile most może pracować", async () => {
+  it("każda czynność, także słowniki i stan, czeka na proxy co najmniej tyle, ile proxy może pracować", async () => {
     const limity: number[] = [];
     const prawdziwy = AbortSignal.timeout.bind(AbortSignal);
     vi.spyOn(AbortSignal, "timeout").mockImplementation((ms: number) => {

@@ -2,7 +2,7 @@ import { handleCreateCase, handleGetCase, handleUploadFile, handleZapiszDanePism
 import { handleTrack, handleLicznik } from "./routes/track";
 import { handleWebhook } from "./routes/webhook";
 import { analyzeCase, przyjmijWynikCli, ponowPowiadomieniaONiepowodzeniu, ponowPowiadomieniaOWyniku } from "./routes/analyze";
-import { trybSilnika, zapiszPorownanie, nieudaneBiegiCli, stanZleceniaWMoscie } from "./lib/silnik-cli";
+import { trybEngine, zapiszPorownanie, nieudaneBiegiCli, stanZleceniaWProxy } from "./lib/engine-cli";
 import { handleIngest } from "./routes/ingest";
 import { runScheduledUpdate } from "./routes/cron-update";
 import { handleRequestLink, handleVerify, handleVerifyPost, handleLogout, handleStanSesji } from "./routes/auth";
@@ -40,10 +40,10 @@ export interface Env {
   ctx: ExecutionContext;
   FRONTEND_URL: string;
   WORKER_SECRET: string;
-  SILNIK_TRYB?: string;    // wylaczony | cien | pierwszy | wylacznie
-  SILNIK_URL?: string;     // adres mostu, np. https://e-kancelaria.app
+  ENGINE_TRYB?: string;    // wylaczony | cien | pierwszy | wylacznie
+  ENGINE_URL?: string;     // adres proxy, np. https://e-kancelaria.app
   PLIKI_WYMAGAJA_TOKENU?: string; // "1" = wgranie pliku wymaga tokenu dostepu sprawy
-  SILNIK_SEKRET?: string;  // sekret mostu — wylacznie przez wrangler secret put       // shared secret: Next.js → Worker (wrangler secret put WORKER_SECRET)
+  ENGINE_SECRET?: string;  // sekret proxy — wylacznie przez wrangler secret put       // shared secret: Next.js → Worker (wrangler secret put WORKER_SECRET)
   ANTHROPIC_API_KEY: string;   // Claude API key (wrangler secret put ANTHROPIC_API_KEY)
   TAVILY_API_KEY?: string;     // Opcjonalne — live web search dla premium pakietów
   RESEND_API_KEY: string;      // Resend — wysyłka magic linków i newslettera
@@ -53,9 +53,9 @@ export interface Env {
   RETENCJA_TRYB?: string;      // "proba" = zegar dobowy tylko liczy, co usunąłby; inna wartość = usuwa
 }
 
-// Zlecenie, ktore most trzyma dluzej niz limit mostu z zapasem (MOST_LIMIT_CZASU = 2 h),
+// Zlecenie, ktore proxy trzyma dluzej niz limit proxy z zapasem (PROXY_LIMIT_CZASU = 2 h),
 // uchodzi za zawieszone mimo potwierdzenia, zeby sprawa nie wisiala bez konca.
-const PROG_UFNOSCI_MOSTU_S = 3 * 60 * 60;
+const PROG_UFNOSCI_PROXY_S = 3 * 60 * 60;
 
 const ALLOWED_ORIGINS = DOZWOLONE_POCHODZENIA;
 
@@ -336,7 +336,7 @@ const obsluga = {
         });
       }
     }
-    // POST /wynik-cli/:caseId — wynik odeslany przez most po pracy silnika CLI
+    // POST /wynik-cli/:caseId — wynik odeslany przez proxy po pracy engine CLI
     else if (path.startsWith("/wynik-cli/") && request.method === "POST") {
       if (!zSerwera) {
         response = new Response(JSON.stringify({ error: "Nieautoryzowany" }), {
@@ -399,7 +399,7 @@ const obsluga = {
     else if (path === "/internal/sprawy" && request.method === "GET") {
       response = await handleSprawy(request, env);
     }
-    // GET /internal/plik/<klucz> — dokument klienta dla mostu silnika (X-Worker-Secret)
+    // GET /internal/plik/<klucz> — dokument klienta dla proxy engine (X-Worker-Secret)
     else if (path.startsWith("/internal/plik/") && request.method === "GET") {
       response = await handlePlikWewnetrzny(request, path.slice("/internal/plik/".length), env);
     }
@@ -582,11 +582,11 @@ const obsluga = {
     return new Response(response.body, { status: response.status, headers });
   },
 
-  // Zegary (lib/harmonogram.ts): co 15 min straznik i przypomnienia, dobowy retencja, tygodniowy baza RAG i sprzatanie.
+  // Zegary (lib/harmonogram.ts): co 15 min monitor i przypomnienia, dobowy retencja, tygodniowy baza RAG i sprzatanie.
   async scheduled(controller: ScheduledController, env: Env, ctx: ExecutionContext) {
     env.ctx = ctx;
 
-    // Retencja danych (RODO): zegar dobowy 02:30 UTC, osobno od strażnika i aktualizacji bazy prawa.
+    // Retencja danych (RODO): zegar dobowy 02:30 UTC, osobno od monitor i aktualizacji bazy prawa.
     if (controller.cron === CRON_RETENCJI) {
       try {
         const raport = await uruchomRetencje(env, { tryb: trybZegara(env) });
@@ -602,7 +602,7 @@ const obsluga = {
       return;
     }
 
-    // Straznik spraw w 'analyzing': prog 35 min musi przekraczac limit silnika CLI (1800 s) z oddzwonieniem.
+    // Monitor spraw w 'analyzing': prog 35 min musi przekraczac limit engine CLI (1800 s) z oddzwonieniem.
     if (controller.cron !== CRON_TYGODNIOWY) {
       try { await przypomnijKonsultacje(env); } catch (err) { await bladDziennika(env, "cron_konsultacje", err); }
       try { await przypomnijObsluge(env); } catch (err) { await bladDziennika(env, "cron_obsluga_zamowien", err); }
@@ -611,7 +611,7 @@ const obsluga = {
         "SELECT id FROM cases WHERE status = 'paid' AND updated_at < ? LIMIT 5"
       ).bind(Date.now() - 15 * 60 * 1000).all();
       for (const wiersz of (nieruszone.results ?? []) as Array<{ id: string }>) {
-        await zapiszZdarzenie(env, "zlecenie.ponowione", { sprawa: wiersz.id, kod: "straznik_oplacona" }, "warn");
+        await zapiszZdarzenie(env, "zlecenie.ponowione", { sprawa: wiersz.id, kod: "monitor_oplacona" }, "warn");
         ctx.waitUntil(analyzeCase(wiersz.id, env));
       }
 
@@ -619,28 +619,28 @@ const obsluga = {
         "SELECT id FROM cases WHERE status = 'analyzing' AND updated_at < ? ORDER BY updated_at LIMIT 5"
       ).bind(Date.now() - 35 * 60 * 1000).all();
       for (const wiersz of (zawieszone.results ?? []) as Array<{ id: string }>) {
-        // Zlecenie, ktore most jeszcze trzyma (kolejka silnika albo bieg), nie jest nieudanym
+        // Zlecenie, ktore proxy jeszcze trzyma (kolejka engine albo bieg), nie jest nieudanym
         // biegiem. Potwierdzenie przesuwa updated_at, wiec prog 35 minut liczy sie od ostatniej
         // wiadomosci o trwaniu, a sprawy z konca listy nie glodza.
-        const stan = await stanZleceniaWMoscie(wiersz.id, env);
-        if (stan?.w_toku && (stan.od_s ?? 0) <= PROG_UFNOSCI_MOSTU_S) {
-          console.log(`Straznik: sprawa ${wiersz.id} trwa w moscie od ${stan.od_s ?? "?"} s — czekam na oddzwonienie`);
+        const stan = await stanZleceniaWProxy(wiersz.id, env);
+        if (stan?.w_toku && (stan.od_s ?? 0) <= PROG_UFNOSCI_PROXY_S) {
+          console.log(`Monitor: sprawa ${wiersz.id} trwa w proxy od ${stan.od_s ?? "?"} s — czekam na oddzwonienie`);
           await env.DB.prepare(
             "UPDATE cases SET updated_at = ? WHERE id = ? AND status = 'analyzing'"
           ).bind(Date.now(), wiersz.id).run();
           continue;
         }
-        if (trybSilnika(env) === "wylacznie") {
+        if (trybEngine(env) === "wylacznie") {
           // Bez API: brak oddzwonienia liczy sie jako nieudany bieg; do trzech
-          // biegow ponawiamy silnik, potem sprawa konczy sie bledem.
+          // biegow ponawiamy engine, potem sprawa konczy sie bledem.
           try { await zapiszPorownanie(wiersz.id, { ok: false, kod: "brak_oddzwonienia" }, env); } catch { /* diagnostyka */ }
           const ponowic = await nieudaneBiegiCli(wiersz.id, env) < 3;
-          await zapiszZdarzenie(env, ponowic ? "zlecenie.ponowione" : "wynik.niepowodzenie_straznika",
-            { sprawa: wiersz.id, kod: "straznik_analyzing" }, ponowic ? "warn" : "error");
+          await zapiszZdarzenie(env, ponowic ? "zlecenie.ponowione" : "wynik.niepowodzenie_monitor",
+            { sprawa: wiersz.id, kod: "monitor_analyzing" }, ponowic ? "warn" : "error");
           ctx.waitUntil(analyzeCase(wiersz.id, env, !ponowic));
           continue;
         }
-        await zapiszZdarzenie(env, "zlecenie.ponowione", { sprawa: wiersz.id, kod: "straznik_analyzing_api" }, "warn");
+        await zapiszZdarzenie(env, "zlecenie.ponowione", { sprawa: wiersz.id, kod: "monitor_analyzing_api" }, "warn");
         ctx.waitUntil(analyzeCase(wiersz.id, env, true));
       }
 

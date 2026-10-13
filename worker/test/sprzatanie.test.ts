@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { bazaD1, dodajSprawe } from "./atrapy";
+import { bazaD1, dodajSprawe } from "./mocks";
 
 const SQL = readFileSync(path.join(__dirname, "..", "src", "db", "jednorazowe", "2026-10-07-usun-sprawe-testowa-db160e60.sql"), "utf8");
 const ID = "db160e60-0ab2-4147-9396-f4b34f22cc42";

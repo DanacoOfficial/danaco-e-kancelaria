@@ -18,8 +18,8 @@ const DZIEN_MS = 24 * 60 * 60 * 1000;
 export const OKRESY_DNI = {
   trescSprawy: 30,
   sprawaWToku: 90,
-  wynikBieguSilnika: 30,
-  metadaneBieguSilnika: 365,
+  wynikBieguEngine: 30,
+  metadaneBieguEngine: 365,
   zdarzeniaStatystyczne: 365,
   wpisyNaduzyc: 30,
   zdarzeniaPlatnosci: 90,
@@ -284,7 +284,7 @@ async function rezerwacjePrzestrzeni(env: Env, o: Required<Opcje>): Promise<Wyni
 }
 
 async function wynikiBiegow(env: Env, o: Required<Opcje>): Promise<WynikKroku> {
-  const prog = o.teraz - OKRESY_DNI.wynikBieguSilnika * DZIEN_MS;
+  const prog = o.teraz - OKRESY_DNI.wynikBieguEngine * DZIEN_MS;
   const kandydaci = await licz(env, "SELECT COUNT(*) AS n FROM analizy_cli WHERE created_at < ? AND wynik IS NOT NULL", prog);
   const zmienione = o.tryb === "wykonaj"
     ? await zmien(env, "UPDATE analizy_cli SET wynik = NULL WHERE created_at < ? AND wynik IS NOT NULL", prog)
@@ -483,8 +483,8 @@ export async function uruchomRetencje(env: Env, opcje: Opcje): Promise<RaportRet
     ["rezerwacje_przestrzeni_konta", () => rezerwacjePrzestrzeni(env, o)],
     ["tresc_spraw", () => trescSpraw(env, o, raport)],
     ["przestrzen_po_planie", () => przestrzenPoPlanie(env, o)],
-    ["wyniki_biegow_silnika", () => wynikiBiegow(env, o)],
-    ["metadane_biegow_silnika", () => usunStare(env, o, "analizy_cli", "created_at", OKRESY_DNI.metadaneBieguSilnika)],
+    ["wyniki_biegow_engine", () => wynikiBiegow(env, o)],
+    ["metadane_biegow_engine", () => usunStare(env, o, "analizy_cli", "created_at", OKRESY_DNI.metadaneBieguEngine)],
     ["zdarzenia_statystyczne", () => usunStare(env, o, "funnel_events", "created_at", OKRESY_DNI.zdarzeniaStatystyczne)],
     ["licznik_lejka", () => licznikLejka(env, o)],
     ["wpisy_naduzyc", () => usunStare(env, o, "demo_uzycia", "created_at", OKRESY_DNI.wpisyNaduzyc)],

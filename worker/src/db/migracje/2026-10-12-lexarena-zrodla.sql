@@ -1,4 +1,4 @@
--- LexArena: źródła z bazy LEX (przepisy i orzeczenia) wyszukane raz przy zakładaniu sesji (silnik LexArena, trasa /zrodla).
+-- LexArena: źródła z bazy LEX (przepisy i orzeczenia) wyszukane raz przy zakładaniu sesji (engine LexArena, trasa /zrodla).
 -- Kolumna zawiera JSON {wersja, zapytania, przepisy, orzeczenia, brak}; NULL = sesja bez źródeł (wyszukiwanie zawiodło
 -- albo sesja sprzed zmiany). Znika razem z sesją (retencja: wygaśnięcie dostępu, usunięcie konta).
 --

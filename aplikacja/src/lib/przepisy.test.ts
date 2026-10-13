@@ -15,7 +15,7 @@ function trafienia(zakres: string): Record<string, unknown>[] {
 }
 
 describe("doczyt pełnych treści wyników", () => {
-  it("jedna strona wyników nie przekracza czterech żądań naraz do mostu", async () => {
+  it("jedna strona wyników nie przekracza czterech żądań naraz do proxy", async () => {
     let wToku = 0;
     let szczyt = 0;
     vi.stubGlobal("fetch", vi.fn(async (adres: string, init: RequestInit) => {
@@ -75,8 +75,8 @@ describe("dopasujKomentarz", () => {
   });
 });
 
-describe("budżet czasu klienta mostu przepisów", () => {
-  it("obejmuje czekanie w bramce mostu (8 s) i limit API (8 s / 25 s)", () => {
+describe("budżet czasu klienta przepisy-proxy", () => {
+  it("obejmuje czekanie w bramce proxy (8 s) i limit API (8 s / 25 s)", () => {
     expect(LIMIT_SZYBKI_MS).toBeGreaterThan((8 + 8) * 1000);
     expect(LIMIT_SZUKAJ_MS).toBeGreaterThan((8 + 25) * 1000);
   });

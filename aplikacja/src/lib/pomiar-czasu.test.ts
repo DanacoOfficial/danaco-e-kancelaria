@@ -15,7 +15,7 @@ interface Opcje {
   szerokosc?: number;
 }
 
-/** Atrapa przeglądarki: wykonuje public/_o.js i zbiera wysłane pomiary oraz zarejestrowane zdarzenia. */
+/** Mock przeglądarki: wykonuje public/_o.js i zbiera wysłane pomiary oraz zarejestrowane zdarzenia. */
 function uruchom(opcje: Opcje = {}) {
   const wyslane: Array<{ adres: string; tresc: string }> = [];
   const zaplanowane: Array<() => void> = [];
@@ -44,7 +44,7 @@ function uruchom(opcje: Opcje = {}) {
     },
     addEventListener: (nazwa: string, fn: () => void) => { (nasluch[`w:${nazwa}`] ||= []).push(fn); },
   };
-  const piaskownica: Record<string, unknown> = {
+  const sandbox: Record<string, unknown> = {
     window: okno, document: dokument, location: lokalizacja, history: historia,
     navigator: okno.navigator, URL, URLSearchParams, JSON, Math, Date: { now: () => teraz },
     Blob: class { text: string; constructor(czesci: string[]) { this.text = czesci.join(""); } },
@@ -52,7 +52,7 @@ function uruchom(opcje: Opcje = {}) {
     setTimeout: (fn: () => void) => { zaplanowane.push(fn); return 0; },
   };
   okno.document = dokument; okno.location = lokalizacja; okno.history = historia;
-  vm.runInNewContext(KOD, piaskownica);
+  vm.runInNewContext(KOD, sandbox);
   const uruchomZdarzenie = (klucz: string) => (nasluch[klucz] || []).forEach((fn) => fn());
   return {
     wyslane, dokument, lokalizacja, historia, okno,

@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import worker from "../src/index";
 import { runScheduledUpdate, zapiszDateBazyPrawnej } from "../src/routes/cron-update";
 import { analyzeCase } from "../src/routes/analyze";
-import { atrapaFetch, bazaD1, dodajSprawe, kontekst, srodowisko, type BazaTestowa } from "./atrapy";
+import { mockFetch, bazaD1, dodajSprawe, kontekst, srodowisko, type BazaTestowa } from "./mocks";
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -46,7 +46,7 @@ describe("Baza RAG (WORKER-DANE-10)", () => {
 
   it("tryb pierwszy: drugi przebieg niczego nie zmienia i nie przesuwa meta.updated_at", async () => {
     const db = bazaD1();
-    const { env, upsertVectorize } = srodowiskoZeSzpiegami(db, { SILNIK_TRYB: "pierwszy" });
+    const { env, upsertVectorize } = srodowiskoZeSzpiegami(db, { ENGINE_TRYB: "pierwszy" });
     expect((await runScheduledUpdate(env)).ok).toBe(true);
     const pierwszy = meta(db)!;
     const zapisy = upsertVectorize.mock.calls.length;
@@ -71,10 +71,10 @@ describe("Baza RAG (WORKER-DANE-10)", () => {
   it("analiza w trybie wylacznie nie wysyła kontekstu prawnego i nie dotyka Vectorize ani Workers AI", async () => {
     const db = bazaD1();
     const id = dodajSprawe(db, { status: "paid", plan: "pro" });
-    const wywolania = atrapaFetch();
+    const wywolania = mockFetch();
     const { env, zapytanieVectorize, modelAi } = srodowiskoZeSzpiegami(db);
     await analyzeCase(id, env);
-    const zlecenie = wywolania.find((w) => w.adres === "https://most.test/silnik/zlec");
+    const zlecenie = wywolania.find((w) => w.adres === "https://proxy.test/engine/zlec");
     expect(zlecenie).toBeDefined();
     const ladunek = JSON.parse(zlecenie!.cialo) as Record<string, unknown>;
     expect(Object.keys(ladunek).filter((k) => /kontekst|rag|zrodl/i.test(k))).toEqual([]);
@@ -85,7 +85,7 @@ describe("Baza RAG (WORKER-DANE-10)", () => {
   it("ścieżka API jest nieosiągalna w trybie wylacznie nawet z kluczem API", async () => {
     const db = bazaD1();
     const id = dodajSprawe(db, { status: "paid" });
-    const wywolania = atrapaFetch();
+    const wywolania = mockFetch();
     const { env, zapytanieVectorize, modelAi } = srodowiskoZeSzpiegami(db, { ANTHROPIC_API_KEY: "klucz-testowy" });
     await analyzeCase(id, env, true);
     expect((db.surowa.prepare("SELECT status FROM cases WHERE id = ?").get(id) as { status: string }).status).toBe("error");

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod/v4";
-import { pobierzJednostke, segmentDoKlucza } from "@/app/repozytorium/most";
+import { pobierzJednostke, segmentDoKlucza } from "@/app/repozytorium/przepisy-proxy";
 import { jednostkaCzytelnie, wpisPoSkrocie } from "@/data/przepisy";
 import { kartaOrzeczenia } from "@/lib/repozytorium-lex";
 import { nazwaPlikuOrzeczenia, orzeczeniePdf } from "@/lib/orzeczenie-pdf";

@@ -10,7 +10,7 @@ import {
   jednostkaCzytelnie,
   oznaczenieCzytelne,
 } from "@/data/przepisy";
-import { pobierzJednostke, segmentDoKlucza, kluczDoSegmentu } from "../../../most";
+import { pobierzJednostke, segmentDoKlucza, kluczDoSegmentu } from "../../../przepisy-proxy";
 import BramkaKonta from "../../../BramkaKonta";
 import ZapiszWPrzestrzeni from "@/components/konto/ZapiszWPrzestrzeni";
 

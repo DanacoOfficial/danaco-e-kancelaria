@@ -157,7 +157,7 @@ describe("webhook Stripe → Worker", () => {
       });
     }
 
-    beforeEach(() => { process.env.STRIPE_SECRET_KEY = "sk_test_atrapa"; });
+    beforeEach(() => { process.env.STRIPE_SECRET_KEY = "sk_test_mock"; });
     afterEach(() => { delete process.env.STRIPE_SECRET_KEY; });
 
     it("zwrot płatności z faktury tej subskrypcji: DELETE w Stripe ze skutkiem natychmiastowym, 200", async () => {
@@ -234,7 +234,7 @@ describe("webhook Stripe → Worker", () => {
         throw new Error(`nieoczekiwany adres ${a}`);
       });
     }
-    beforeEach(() => { process.env.STRIPE_SECRET_KEY = "sk_test_atrapa"; });
+    beforeEach(() => { process.env.STRIPE_SECRET_KEY = "sk_test_mock"; });
     afterEach(() => { delete process.env.STRIPE_SECRET_KEY; });
 
     it("Worker wskazuje subskrypcję tej sesji: DELETE w Stripe i 200", async () => {

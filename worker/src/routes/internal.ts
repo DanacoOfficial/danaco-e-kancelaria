@@ -75,7 +75,7 @@ export async function handleStatystyki(request: Request, env: Env): Promise<Resp
 
   const [wgStatusu, wgPakietu, ogolem, ostatnie, porzucone, wgKroku,
          zdarzenia, zdarzeniaDzien, bledyFormularza, kasaNieudana,
-         biegiSilnika, biegiKonta, poczta, pocztaNieudane, bezOrzecznictwa] = await Promise.all([
+         biegiEngine, biegiKonta, poczta, pocztaNieudane, bezOrzecznictwa] = await Promise.all([
     env.DB.prepare("SELECT status, COUNT(*) AS n FROM cases GROUP BY status").all<{ status: string; n: number }>(),
     env.DB.prepare("SELECT plan, COUNT(*) AS n FROM cases GROUP BY plan").all<{ plan: string; n: number }>(),
     env.DB.prepare(
@@ -117,7 +117,7 @@ export async function handleStatystyki(request: Request, env: Env): Promise<Resp
          SUM(CASE WHEN event = 'checkout_redirect' THEN 1 ELSE 0 END) AS przekierowane
        FROM funnel_events WHERE created_at > ?`,
     ).bind(progOkna).first<{ rozpoczete: number; przekierowane: number }>(),
-    // Biegi silnika: ile, ile udanych, ile trwa przecietnie. Rejestr zbiera
+    // Biegi engine: ile, ile udanych, ile trwa przecietnie. Rejestr zbiera
     // udane biegi od 03.09.2026 — wczesniej wylacznie awarie.
     env.DB.prepare(
       `SELECT COUNT(*) AS ile,
@@ -142,7 +142,7 @@ export async function handleStatystyki(request: Request, env: Env): Promise<Resp
        WHERE ok = 0 AND created_at > ? ORDER BY created_at DESC LIMIT 10`,
     ).bind(progOkna).all<{ rodzaj: string; adres: string; blad: string | null; created_at: number }>(),
     // Analiza bez ani jednego orzeczenia to zwykle bieg, w ktorym baza LEX padla
-    // w trakcie (04.09.2026: OOM na danaco-data zabil most w polowie analizy).
+    // w trakcie (04.09.2026: OOM na danaco-data zabil proxy w polowie analizy).
     env.DB.prepare(
       `SELECT COUNT(*) AS n FROM cases
        WHERE status = 'completed' AND updated_at > ?
@@ -195,12 +195,12 @@ export async function handleStatystyki(request: Request, env: Env): Promise<Resp
       sredniCzasS: Math.round(Number(r.czas ?? 0)),
       sredniZasiegPrzewiniecia: Math.round(Number(r.przewiniecie ?? 0)),
     })),
-    silnik: {
-      biegow: Number(biegiSilnika?.ile ?? 0),
-      udanych: Number(biegiSilnika?.udanych ?? 0),
-      nieudanych: Number(biegiSilnika?.ile ?? 0) - Number(biegiSilnika?.udanych ?? 0),
-      sredniCzasMs: biegiSilnika?.sredni_ms ? Math.round(biegiSilnika.sredni_ms) : null,
-      najdluzszyMs: biegiSilnika?.najdluzszy_ms ?? null,
+    engine: {
+      biegow: Number(biegiEngine?.ile ?? 0),
+      udanych: Number(biegiEngine?.udanych ?? 0),
+      nieudanych: Number(biegiEngine?.ile ?? 0) - Number(biegiEngine?.udanych ?? 0),
+      sredniCzasMs: biegiEngine?.sredni_ms ? Math.round(biegiEngine.sredni_ms) : null,
+      najdluzszyMs: biegiEngine?.najdluzszy_ms ?? null,
       wgKonta: naMape(biegiKonta, "konto"),
       bezOrzecznictwa: Number(bezOrzecznictwa?.n ?? 0),
     },

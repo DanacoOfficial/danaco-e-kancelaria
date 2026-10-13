@@ -5,7 +5,7 @@
  *   crons = ["0 3 * * 1"]  # w Cloudflare dzień tygodnia 1 to NIEDZIELA: niedziela 03:00 UTC
  *
  * Baza RAG to zamrożony seed (src/data), używany tylko przez ścieżkę API. W trybie
- * "wylacznie" prawo idzie z bazy LEX przez wtyczkę silnika, więc re-seed jest pomijany.
+ * "wylacznie" prawo idzie z bazy LEX przez plugin engine, więc re-seed jest pomijany.
  *
  * Zadania (tryby inne niż "wylacznie"):
  * 1. Re-seed ustaw (idempotentne — jeśli checksum bez zmian, pomija)
@@ -22,7 +22,7 @@ import { Env } from "../index";
 import { SEED_USTAWY, SEED_METADATA, type UstawaArticle } from "../data/seed-ustawy";
 import { SEED_ORZECZENIA, type Orzeczenie } from "../data/seed-orzeczenia";
 import { zapiszZdarzenie, blad as bladDziennika } from "../lib/dziennik";
-import { trybSilnika } from "../lib/silnik-cli";
+import { trybEngine } from "../lib/engine-cli";
 
 /**
  * Data stanu bazy prawnej w meta. updated_at to chwila ZMIANY daty stanu, nie chwila
@@ -41,8 +41,8 @@ export async function runScheduledUpdate(env: Env): Promise<{ ok: boolean; summa
   const logs: string[] = [];
   const now = Date.now();
 
-  if (trybSilnika(env) === "wylacznie") {
-    const summary = "Re-seed bazy RAG pominięty: tryb wylacznie czerpie prawo z bazy LEX przez wtyczkę silnika";
+  if (trybEngine(env) === "wylacznie") {
+    const summary = "Re-seed bazy RAG pominięty: tryb wylacznie czerpie prawo z bazy LEX przez plugin engine";
     console.log("Cron update:", summary);
     return { ok: true, summary };
   }

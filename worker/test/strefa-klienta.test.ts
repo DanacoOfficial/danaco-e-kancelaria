@@ -5,7 +5,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { sha256Hex, signJwt } from "../src/lib/auth";
 import { adresPowrotu, DOZWOLONE_POCHODZENIA } from "../src/lib/pochodzenie";
-import { atrapaFetch, bazaD1, type BazaTestowa } from "./atrapy";
+import { mockFetch, bazaD1, type BazaTestowa } from "./mocks";
 import { post, wiersz, wywolaj } from "./sprzedaz";
 
 afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); });
@@ -44,7 +44,7 @@ describe("Pochodzenie login.e-kancelaria.app", () => {
     const db = bazaD1();
     dodajKonto(db, "u1", "klient@example.com");
     const jwt = await signJwt({ sub: "u1", email: "klient@example.com" }, JWT);
-    atrapaFetch();
+    mockFetch();
     const naglowki = (origin: string) => ({ Cookie: `ek_session=${jwt}`, Origin: origin, "Content-Type": "application/json" });
     const obca = await wywolaj("/users/me/profil", { method: "PATCH", body: "{}", headers: naglowki("https://zly.e-kancelaria.app") }, db);
     expect(obca.status).toBe(403);
@@ -66,7 +66,7 @@ describe("Odsyłacze i powroty strefy klienta", () => {
   it("wiadomość z odsyłaczem logowania prowadzi do /potwierdz-email na subdomenie", async () => {
     const db = bazaD1();
     dodajKonto(db, "u2", "jan@example.com");
-    const wywolania = atrapaFetch();
+    const wywolania = mockFetch();
     const odp = await post("/auth/request-link", { email: "jan@example.com", purpose: "login" }, db, { Origin: STREFA });
     expect(odp.status).toBe(200);
     const mail = wywolania.find((w) => w.adres.startsWith("https://api.resend.com/"));
@@ -77,7 +77,7 @@ describe("Odsyłacze i powroty strefy klienta", () => {
   it("potwierdzenie bez ścieżki powrotu kończy się w panelu na subdomenie z ciasteczkiem całej domeny", async () => {
     const db = bazaD1();
     dodajKonto(db, "u3", "jan@example.com");
-    atrapaFetch();
+    mockFetch();
     const odp = await zalogujOdsylaczem(db);
     expect(odp.status).toBe(303);
     expect(odp.headers.get("Location")).toBe(`${STREFA}/panel`);
@@ -87,7 +87,7 @@ describe("Odsyłacze i powroty strefy klienta", () => {
   it("powrót do strony serwisu wraca na apex, a błąd odsyłacza na /potwierdz-email subdomeny", async () => {
     const db = bazaD1();
     dodajKonto(db, "u4", "jan@example.com");
-    atrapaFetch();
+    mockFetch();
     const odp = await zalogujOdsylaczem(db, "/przepisy/szukaj?q=najem");
     expect(odp.headers.get("Location")).toBe("https://e-kancelaria.app/przepisy/szukaj?q=najem");
     const ponownie = await wywolaj("/auth/verify?token=token-strefy", {}, db);

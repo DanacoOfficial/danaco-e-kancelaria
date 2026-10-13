@@ -1,5 +1,5 @@
 -- Migracja „niezawodność realizacji” (08.10.2026, poprawki po audycie zewnętrznym):
---  - cases.proba_cli: identyfikator aktywnej próby biegu silnika; most odsyła go w oddzwonieniu (API-03, API-04);
+--  - cases.proba_cli: identyfikator aktywnej próby biegu engine; proxy odsyła go w oddzwonieniu (API-03, API-04);
 --  - analizy_cli.proba_id z indeksem unikalnym: ponowiona dostawa tego samego wyniku próby liczy się raz (API-04);
 --  - cases.wynik_mail, cases.wynik_mail_proby: ponawianie wiadomości „wynik gotowy” (API-06);
 --  - konsultacje.potwierdzono_at, konsultacje.powiadomiono_at: potwierdzenie eksperta niezależne od terminu (API-08)
@@ -7,7 +7,7 @@
 --  - zamowienia_produktow.realizacja_at: realizacja produktu po opłaceniu, wznawiana po błędzie (PŁ-02);
 --  - lexarena_lista.zarezerwowano_dla / zarezerwowano_at: rabat early-access przypisany do jednego zamówienia (PŁ-05);
 --  - platnosci_nadmiarowe: druga opłacona sesja tej samej sprawy albo zamówienia (PŁ-01, PŁ-09);
---  - indeksy cases(status, updated_at) i cases(updated_at) dla strażnika i retencji (PERF-02).
+--  - indeksy cases(status, updated_at) i cases(updated_at) dla monitor i retencji (PERF-02).
 --
 -- Wykonanie (danaco-nexus, PO wszystkich migracjach 2026-10-08 i PRZED wdrożeniem Workera z tymi poprawkami):
 --   wrangler d1 execute lexai-db --remote --file=src/db/migracje/2026-10-08-zz-niezawodnosc-realizacji.sql

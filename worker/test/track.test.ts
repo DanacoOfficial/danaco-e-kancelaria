@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import worker from "../src/index";
 import { propsPomiaruCzasu } from "../src/routes/track";
-import { bazaD1, kontekst, SEKRET_WORKERA, srodowisko } from "./atrapy";
+import { bazaD1, kontekst, SEKRET_WORKERA, srodowisko } from "./mocks";
 
 let licznikIp = 0;
 

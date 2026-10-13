@@ -47,7 +47,7 @@ describe("rozdział hostów (decyzjaHosta)", () => {
     expect(decyzjaHosta("e-kancelaria.app", "/cennik", "", false)).toEqual({ typ: "dalej" });
   });
 
-  it("inne hosty (localhost, przedsionek) pozostają bez zmian", () => {
+  it("inne hosty (localhost, staging) pozostają bez zmian", () => {
     expect(decyzjaHosta("localhost:3000", "/panel", "", false)).toEqual({ typ: "dalej" });
     expect(decyzjaHosta(null, "/zaloguj", "", false)).toEqual({ typ: "dalej" });
   });

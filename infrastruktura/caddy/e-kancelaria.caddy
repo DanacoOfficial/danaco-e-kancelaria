@@ -1,4 +1,4 @@
-# e-kancelaria.app — aplikacja Next.js (3000), most silnika (3100). Przeniesione z nginx (danaco-web) 15.09.2026.
+# e-kancelaria.app — aplikacja Next.js (3000), proxy engine (3100). Przeniesione z nginx (danaco-web) 15.09.2026.
 # login.e-kancelaria.app (08.10.2026) — strefa klienta tej samej aplikacji Next; podział tras wykonuje src/middleware.ts.
 # Nagłówki bezpieczeństwa, ograniczenie do Cloudflare i odrzucanie skanerów są wspólne dla obu hostów.
 (ekancelaria-zabezpieczenia) {
@@ -72,8 +72,10 @@ e-kancelaria.app {
 	# Stare adresy grafik, o które nadal pyta Googlebot (404 w dzienniku 01-02.10.2026).
 	redir /logo.png /logo-512.png permanent
 	redir /opengraph-image /opengraph-image.png permanent
-	# Most czeka na silnik do MOST_LIMIT_CZASU (7200 s, z kolejką); krótszy limit bramy zwracał 504 z pustym ciałem.
-	handle /silnik/* {
+	# Proxy czeka na engine do PROXY_LIMIT_CZASU (7200 s, z kolejką); krótszy limit bramy zwracał 504 z pustym ciałem.
+	# /silnik/* — dawny adres Workera, tylko na okno wydania 2026-10 (krok E instrukcji ZMIANA-NAZW-2026-10 usuwa).
+	@analysis_proxy path /engine/* /silnik/*
+	handle @analysis_proxy {
 		reverse_proxy 127.0.0.1:3100 {
 			transport http {
 				read_timeout 7260s
@@ -81,8 +83,8 @@ e-kancelaria.app {
 		}
 	}
 	handle_errors {
-		@silnik path /silnik/*
-		handle @silnik {
+		@engine path /engine/* /silnik/*
+		handle @engine {
 			header Content-Type "application/json; charset=utf-8"
 			respond `{"ok": false, "kod": "brama_{err.status_code}"}` {err.status_code}
 		}

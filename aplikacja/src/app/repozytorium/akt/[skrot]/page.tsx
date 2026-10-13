@@ -10,7 +10,7 @@ import {
   spisJednostek,
   segmentDoKlucza,
   kluczDoSegmentu,
-} from "../../most";
+} from "../../przepisy-proxy";
 import BramkaKonta from "../../BramkaKonta";
 
 export const metadata: Metadata = {
@@ -20,7 +20,7 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-dynamic";
 
-// Okno spisu jednostek. Odczyt 24 numerów przez most zmierzono na 1,13 s
+// Okno spisu jednostek. Odczyt 24 numerów przez proxy zmierzono na 1,13 s
 // (05.09.2026); szersze okno wydłuża odpowiedź bez pożytku dla czytającego.
 const OKNO = 24;
 

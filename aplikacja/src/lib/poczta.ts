@@ -1,18 +1,18 @@
 import { createHmac } from "crypto";
 
 /**
- * Wysyłka formularzy z witryny przez most do zaplecza.
+ * Wysyłka formularzy z witryny przez proxy do zaplecza.
  *
  * Witryna sama nie ma czym nadać poczty.
  * Wiadomość podpisujemy tym samym sekretem co zlecenia analizy i wysyłamy
- * tą samą drogą (most na danaco-server); nadaje ją silnik.
+ * tą samą drogą (proxy na danaco-server); nadaje ją engine.
  */
 export async function wyslijFormularz(
   formularz: string,
   temat: string,
   pola: Record<string, string>,
 ): Promise<{ ok: boolean; kod?: string }> {
-  const sekret = process.env.MOST_SEKRET;
+  const sekret = process.env.PROXY_SECRET;
   if (!sekret) return { ok: false, kod: "brak_sekretu" };
 
   const ladunek = JSON.stringify({ formularz, temat, pola });
@@ -22,7 +22,7 @@ export async function wyslijFormularz(
   const przerwij = new AbortController();
   const zegar = setTimeout(() => przerwij.abort(), 55_000);
   try {
-    const res = await fetch(`${process.env.MOST_URL || "http://127.0.0.1:3100"}/poczta`, {
+    const res = await fetch(`${process.env.PROXY_URL || "http://127.0.0.1:3100"}/poczta`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -35,7 +35,7 @@ export async function wyslijFormularz(
     const dane = (await res.json().catch(() => ({}))) as { ok?: boolean; kod?: string };
     return { ok: res.ok && dane.ok === true, kod: dane.kod };
   } catch {
-    return { ok: false, kod: "most_nieosiagalny" };
+    return { ok: false, kod: "proxy_nieosiagalny" };
   } finally {
     clearTimeout(zegar);
   }

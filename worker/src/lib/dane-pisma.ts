@@ -6,7 +6,7 @@ import type { Env } from "../index";
  * Wszystko jest opcjonalne. Walidacja jest jedna dla kreatora i dla strony wyniku;
  * zapis w cases.dane_pisma (JSON). Trzy widoki tych samych danych:
  *  - pełny (klient po tokenie sprawy i generator PDF, który sam składa adres) — z PESEL,
- *  - dla silnika — bez PESEL, adres w jednej linii (PESEL nie trafia do modelu),
+ *  - dla engine — bez PESEL, adres w jednej linii (PESEL nie trafia do modelu),
  *  - brak danych = null.
  */
 
@@ -16,7 +16,7 @@ export interface DanePisma {
   sygnatura?: string;
 }
 
-export interface DaneDlaSilnika {
+export interface DaneDlaEngine {
   klient?: { imie_nazwisko?: string; adres?: string };
   strona_przeciwna?: { nazwa?: string; adres?: string };
   sygnatura?: string;
@@ -129,12 +129,12 @@ export function adresPelny(klient: NonNullable<DanePisma["klient"]> | undefined)
   return [klient.adres, miasto].filter(Boolean).join(", ");
 }
 
-/** Widok dla silnika: bez PESEL, adres w jednej linii. */
-export function dlaSilnika(dane: DanePisma | null): DaneDlaSilnika | undefined {
+/** Widok dla engine: bez PESEL, adres w jednej linii. */
+export function dlaEngine(dane: DanePisma | null): DaneDlaEngine | undefined {
   if (!dane) return undefined;
   const klient = bezPustych({ imie_nazwisko: dane.klient?.imie_nazwisko, adres: adresPelny(dane.klient) });
   const wynik = bezPustych({ klient, strona_przeciwna: dane.strona_przeciwna, sygnatura: dane.sygnatura });
-  return wynik as DaneDlaSilnika | undefined;
+  return wynik as DaneDlaEngine | undefined;
 }
 
 /** Dane do pisma sprawy; sprawa dokupiona (rozbudowa, dodatek) dziedziczy je po sprawie macierzystej. */

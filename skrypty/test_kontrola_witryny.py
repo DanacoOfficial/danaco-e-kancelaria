@@ -30,7 +30,7 @@ def witryna(indeks=(200, '<loc>https://e-kancelaria.app/sitemap-0.xml</loc>'),
 
 
 def uruchom(pobierz):
-    """Kod wyjścia i wydruk skryptu dla podanej atrapy witryny."""
+    """Kod wyjścia i wydruk skryptu dla podanej mocks witryny."""
     with mock.patch.object(K, "pobierz", side_effect=pobierz), mock.patch.object(K.time, "sleep"), \
             redirect_stdout(io.StringIO()) as wyjscie:
         try:

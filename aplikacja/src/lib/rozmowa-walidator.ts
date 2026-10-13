@@ -7,7 +7,7 @@
 
 import type { Analiza, Przypis, SekcjaZPrzypisem } from "@/lib/rozmowa-kontrakt";
 import { normalizujNumer, normalizujSygnature, type PozycjaRejestru } from "@/lib/rozmowa-rejestr";
-import type { ZdanieSilnika } from "@/lib/lex-analysis-client";
+import type { ZdanieEngine } from "@/lib/lex-analysis-client";
 
 // kontrakt.json -> walidator_u2.wzorce (przepisane jeden do jednego).
 const WZ_SYGNATURA_PL =
@@ -126,7 +126,7 @@ export function sprawdzZdanie(
   for (const a of artykulyZTekstu(zdanie)) {
     // Nazwa aktu musi stac obok numeru; sam „art. 118" bez aktu jest naruszeniem.
     // Sprawdzamy WSZYSTKIE akty pasujace do okna, nie tylko pierwszy: ten sam akt
-    // stoi w rejestrze raz jako skrot bazy („KC"), raz jako nazwa pelna z silnika
+    // stoi w rejestrze raz jako skrot bazy („KC"), raz jako nazwa pelna z engine
     // („Kodeks cywilny"), a artykul moze byc obecny tylko pod jedna z tych postaci.
     const pasujace = [...akty].filter((akt) => pasujeNazwa(a.okno, akt));
     if (!pasujace.length) {
@@ -156,7 +156,7 @@ export function sprawdzZdanie(
 }
 
 // Nazwa aktu stoi w kotwicy w postaci pelnej i ODMIENIONEJ („Kodeksu cywilnego"),
-// a w rejestrze raz jako skrot z bazy („KC"), raz jako nazwa pelna z silnika
+// a w rejestrze raz jako skrot z bazy („KC"), raz jako nazwa pelna z engine
 // („Kodeks cywilny"). Dlatego porownujemy RDZENIE slow, a nie cale wyrazy —
 // inaczej „Kodeksu" nigdy nie zrownaloby sie z „Kodeks".
 //
@@ -206,7 +206,7 @@ function pasujeNazwa(okno: string, akt: string): boolean {
 
 // ─── Zlozenie omowienia w schemat wyjscia ───────────────────────────────
 
-/** Dopasowuje kotwice silnika do identyfikatora z rejestru. */
+/** Dopasowuje kotwice engine do identyfikatora z rejestru. */
 function przypisZKotwicy(kotwica: string, rejestr: Map<string, PozycjaRejestru>): Przypis | null {
   const syg = sygnaturyZTekstu(kotwica)[0];
   if (syg) {
@@ -225,19 +225,19 @@ function przypisZKotwicy(kotwica: string, rejestr: Map<string, PozycjaRejestru>)
 const PUSTA: SekcjaZPrzypisem = { zdanie: "", przypisy: [] };
 export const ZDANIE_BRAK_ORZECZEN = "W materiale zwróconym przez bazę nie ma orzeczeń dotyczących tej kwestii.";
 
-/** Rejestr sesji bez żadnej sygnatury (ani z okna wyszukiwania, ani z narzędzia silnika). */
+/** Rejestr sesji bez żadnej sygnatury (ani z okna wyszukiwania, ani z narzędzia engine). */
 function bezOrzeczen(rejestr: Map<string, PozycjaRejestru>): boolean {
   return ![...rejestr.values()].some((p) => p.sygnatura);
 }
 
 /**
- * Sklada zdania silnika w szesc sekcji schematu. Przydzial nie jest losowy:
+ * Sklada zdania engine w szesc sekcji schematu. Przydzial nie jest losowy:
  * zdanie z kotwica do orzeczenia idzie do sekcji `orzecznictwo`, zdanie
  * warunkowe (od / jezeli / chyba ze) do sekcji `warunek`, pierwsze zdanie
  * twierdzace do `ustalenie`, kolejne z kotwica do przepisu do `podstawa`.
  */
 export function zlozAnalize(
-  zdania: ZdanieSilnika[],
+  zdania: ZdanieEngine[],
   rejestr: Map<string, PozycjaRejestru>,
   opcje: { budzetNiepelny: boolean; brakiRepozytoriow: string[]; kierunek: string | null },
 ): { analiza: Analiza; rejestr_przypisow: Przypis[] } {
@@ -280,7 +280,7 @@ export function zlozAnalize(
     : false;
 
   // Stanowiska rozbieżne to zdania z kotwicą do różnych orzeczeń. Bez nich każde omówienie nazywające
-  // rozbieżność (czego wymaga instrukcja silnika) przegrywało kontrolę „usrednienie_rozbieznosci”.
+  // rozbieżność (czego wymaga instrukcja engine) przegrywało kontrolę „usrednienie_rozbieznosci”.
   const stanowiska: Array<{ opis: string; przypisy: Przypis[] }> = [];
   if (rozbiezne) {
     const uzyte = new Set<string>();

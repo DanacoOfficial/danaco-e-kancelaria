@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import worker from "../src/index";
-import { atrapaFetch, bazaD1, dodajSprawe, kontekst, SEKRET_WORKERA, srodowisko } from "./atrapy";
+import { mockFetch, bazaD1, dodajSprawe, kontekst, SEKRET_WORKERA, srodowisko } from "./mocks";
 
 let licznikIp = 0;
 // Każdy test ma własny adres: limity zapytań żyją w pamięci modułu.
@@ -134,7 +134,7 @@ describe("Worker: limity zapytań", () => {
     // Bez sekretu nagłówek jest ignorowany: limit dotyczy adresu połączenia.
     const szosty = await zapytaj("/analyze/x", { method: "POST", ip, headers: { "X-Klient-IP": "203.0.113.78" } }, env);
     expect(szosty.status).toBe(429);
-    atrapaFetch();
+    mockFetch();
     const zSekretem = await zapytaj("/analyze/x", {
       method: "POST", ip, headers: { "X-Klient-IP": "203.0.113.79", "X-Worker-Secret": SEKRET_WORKERA },
     }, env);

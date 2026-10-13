@@ -40,49 +40,49 @@ class BazaTestow(unittest.TestCase):
 
 class WynikiIPrzebiegi(BazaTestow):
     def test_usuwa_pliki_starsze_niz_okres_i_zostawia_nowsze(self):
-        stary = self.plik("danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/silnik/wyniki/stary.json", 31)
-        nowy = self.plik("danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/silnik/wyniki/nowy.json", 29)
-        przebieg = self.plik("danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/silnik/przebiegi/p1-pelny.log", 45)
+        stary = self.plik("danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/engine/wyniki/stary.json", 31)
+        nowy = self.plik("danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/engine/wyniki/nowy.json", 29)
+        przebieg = self.plik("danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/engine/przebiegi/p1-pelny.log", 45)
         w = self.uruchom(True)
         self.assertFalse(os.path.exists(stary))
         self.assertTrue(os.path.exists(nowy))
         self.assertFalse(os.path.exists(przebieg))
-        self.assertEqual(self.wynik(w, "wyniki_silnika")["usuniete"], 1)
-        self.assertEqual(self.wynik(w, "przebiegi_silnika")["usuniete"], 1)
+        self.assertEqual(self.wynik(w, "wyniki_engine")["usuniete"], 1)
+        self.assertEqual(self.wynik(w, "przebiegi_engine")["usuniete"], 1)
 
-    def test_stan_mostu_usuwany_po_okresie_tresci(self):
-        stary = self.plik("danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/most/odrzucone/sprawa-p1.json", 31)
-        dostawa = self.plik("danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/most/dostawy/sprawa-p2.json", 40)
-        swiezy = self.plik("danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/most/przyjete/sprawa-p3.json", 1)
+    def test_stan_proxy_usuwany_po_okresie_tresci(self):
+        stary = self.plik("danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/analysis-proxy/odrzucone/sprawa-p1.json", 31)
+        dostawa = self.plik("danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/analysis-proxy/dostawy/sprawa-p2.json", 40)
+        swiezy = self.plik("danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/analysis-proxy/przyjete/sprawa-p3.json", 1)
         w = self.uruchom(True)
         self.assertFalse(os.path.exists(stary))
         self.assertFalse(os.path.exists(dostawa))
         self.assertTrue(os.path.exists(swiezy))
-        self.assertEqual(self.wynik(w, "most_odrzucone")["usuniete"], 1)
+        self.assertEqual(self.wynik(w, "proxy_odrzucone")["usuniete"], 1)
 
     def test_granica_okresu_30_dni_wlacznie_zostaje(self):
-        zostaje = self.plik("danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/silnik/wyniki/granica.json", 30)
+        zostaje = self.plik("danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/engine/wyniki/granica.json", 30)
         self.uruchom(True)
         self.assertTrue(os.path.exists(zostaje))
 
     def test_tryb_probny_niczego_nie_usuwa_ale_liczy(self):
-        stary = self.plik("danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/silnik/wyniki/stary.json", 60, "x" * 100)
+        stary = self.plik("danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/engine/wyniki/stary.json", 60, "x" * 100)
         w = self.uruchom(False)
         self.assertTrue(os.path.exists(stary))
-        cel = self.wynik(w, "wyniki_silnika")
+        cel = self.wynik(w, "wyniki_engine")
         self.assertEqual((cel["kandydaci"], cel["usuniete"], cel["bajty"]), (1, 0, 100))
         self.assertEqual(cel["wpisy"], ["stary.json"])
 
     def test_okres_jest_konfigurowalny(self):
-        plik = self.plik("danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/silnik/wyniki/a.json", 10)
+        plik = self.plik("danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/engine/wyniki/a.json", 10)
         self.uruchom(True, dni=7)
         self.assertFalse(os.path.exists(plik))
 
     def test_katalogi_w_katalogu_plikow_i_odwrotnie_sa_pomijane(self):
-        podkatalog = self.sc("danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/silnik/wyniki/podkatalog")
+        podkatalog = self.sc("danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/engine/wyniki/podkatalog")
         os.makedirs(podkatalog)
         os.utime(podkatalog, (TERAZ - 99 * DZIEN,) * 2)
-        plik_w_sprawach = self.plik("danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/silnik/crs/sprawy/luzny-plik.txt", 99)
+        plik_w_sprawach = self.plik("danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/engine/crs/sprawy/luzny-plik.txt", 99)
         self.uruchom(True)
         self.assertTrue(os.path.isdir(podkatalog))
         self.assertTrue(os.path.exists(plik_w_sprawach))
@@ -90,15 +90,15 @@ class WynikiIPrzebiegi(BazaTestow):
 
 class KatalogiSpraw(BazaTestow):
     def test_katalog_sprawy_usuwany_gdy_wszystkie_pliki_stare(self):
-        self.plik("danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/silnik/crs/sprawy/ekancelaria-aaa/dane/a.json", 40)
-        self.plik("danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/silnik/crs/sprawy/ekancelaria-aaa/b.md", 41)
+        self.plik("danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/engine/crs/sprawy/ekancelaria-aaa/dane/a.json", 40)
+        self.plik("danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/engine/crs/sprawy/ekancelaria-aaa/b.md", 41)
         w = self.uruchom(True)
-        self.assertFalse(os.path.exists(self.sc("danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/silnik/crs/sprawy/ekancelaria-aaa")))
+        self.assertFalse(os.path.exists(self.sc("danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/engine/crs/sprawy/ekancelaria-aaa")))
         self.assertEqual(self.wynik(w, "sprawy_crs")["usuniete"], 1)
 
-    def test_akta_po_przerwanym_biegu_produkcji_i_przedsionka(self):
-        for korzen, cel in (("danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/silnik/crs/akta", "akta_crs"),
-                            ("danaco-server/danaco-projects/e-kancelaria-app/environments/staging/data/silnik/crs/akta", "akta_crs_przedsionka")):
+    def test_akta_po_przerwanym_biegu_production_i_staging(self):
+        for korzen, cel in (("danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/engine/crs/akta", "akta_crs"),
+                            ("danaco-server/danaco-projects/e-kancelaria-app/environments/staging/data/engine/crs/akta", "akta_crs_staging")):
             self.plik(f"{korzen}/ekancelaria-stara/D-01.pdf", 31)
             swiezy = self.plik(f"{korzen}/ekancelaria-biezaca/D-01.pdf", 0)
             w = self.uruchom(True)
@@ -107,9 +107,9 @@ class KatalogiSpraw(BazaTestow):
             self.assertEqual(self.wynik(w, cel)["usuniete"], 1, cel)
 
     def test_katalog_z_swiezym_plikiem_zostaje_w_calosci(self):
-        self.plik("danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/silnik/crs/sprawy/ekancelaria-bbb/stary.json", 90)
-        nowy = self.plik("danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/silnik/crs/sprawy/ekancelaria-bbb/biezacy.json", 1)
-        stary = self.sc("danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/silnik/crs/sprawy/ekancelaria-bbb/stary.json")
+        self.plik("danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/engine/crs/sprawy/ekancelaria-bbb/stary.json", 90)
+        nowy = self.plik("danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/engine/crs/sprawy/ekancelaria-bbb/biezacy.json", 1)
+        stary = self.sc("danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/engine/crs/sprawy/ekancelaria-bbb/stary.json")
         self.uruchom(True)
         self.assertTrue(os.path.exists(nowy))
         self.assertTrue(os.path.exists(stary))
@@ -117,23 +117,23 @@ class KatalogiSpraw(BazaTestow):
 
 class TranskryptyCli(BazaTestow):
     def profil(self, nazwa="konto@example.com"):
-        self.plik(f"danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/silnik/{nazwa}/oauth-token", 200, "tajny")
-        self.plik(f"danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/silnik/{nazwa}/.claude.json", 200, "{}")
+        self.plik(f"danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/engine/{nazwa}/oauth-token", 200, "tajny")
+        self.plik(f"danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/engine/{nazwa}/.claude.json", 200, "{}")
 
     def test_usuwa_stare_transkrypty_i_puste_katalogi_ale_nie_token_ani_ustawienia(self):
         self.profil()
-        stary = self.plik("danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/silnik/konto@example.com/projects/-sprawa-1/sesja.jsonl", 40)
-        nowy = self.plik("danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/silnik/konto@example.com/projects/-sprawa-2/sesja.jsonl", 2)
+        stary = self.plik("danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/engine/konto@example.com/projects/-sprawa-1/sesja.jsonl", 40)
+        nowy = self.plik("danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/engine/konto@example.com/projects/-sprawa-2/sesja.jsonl", 2)
         self.uruchom(True)
         self.assertFalse(os.path.exists(stary))
-        self.assertFalse(os.path.isdir(self.sc("danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/silnik/konto@example.com/projects/-sprawa-1")))
+        self.assertFalse(os.path.isdir(self.sc("danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/engine/konto@example.com/projects/-sprawa-1")))
         self.assertTrue(os.path.exists(nowy))
-        self.assertTrue(os.path.exists(self.sc("danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/silnik/konto@example.com/oauth-token")))
-        self.assertTrue(os.path.exists(self.sc("danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/silnik/konto@example.com/.claude.json")))
-        self.assertTrue(os.path.isdir(self.sc("danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/silnik/konto@example.com/projects")))
+        self.assertTrue(os.path.exists(self.sc("danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/engine/konto@example.com/oauth-token")))
+        self.assertTrue(os.path.exists(self.sc("danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/engine/konto@example.com/.claude.json")))
+        self.assertTrue(os.path.isdir(self.sc("danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/engine/konto@example.com/projects")))
 
     def test_katalog_bez_oauth_token_nie_jest_profilem(self):
-        stary = self.plik("danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/silnik/etap3b/projects/x/sesja.jsonl", 90)
+        stary = self.plik("danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/engine/etap3b/projects/x/sesja.jsonl", 90)
         self.uruchom(True)
         self.assertTrue(os.path.exists(stary))
 
@@ -180,18 +180,18 @@ class DziennikiICzcionki(BazaTestow):
 class Bezpieczenstwo(BazaTestow):
     def test_dowiazania_symboliczne_sa_pomijane_a_cel_dowiazania_nietykany(self):
         poza = self.plik("poza/wazny.txt", 500)
-        katalog = self.sc("danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/silnik/wyniki")
+        katalog = self.sc("danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/engine/wyniki")
         os.makedirs(katalog)
         os.symlink(poza, os.path.join(katalog, "dowiazanie.json"))
-        os.symlink(os.path.dirname(poza), self.sc("danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/silnik/crs-link"))
+        os.symlink(os.path.dirname(poza), self.sc("danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/engine/crs-link"))
         self.uruchom(True)
         self.assertTrue(os.path.exists(poza))
         self.assertTrue(os.path.islink(os.path.join(katalog, "dowiazanie.json")))
 
     def test_katalog_celu_bedacy_dowiazaniem_nie_jest_przetwarzany(self):
         poza = self.plik("poza/wynik.json", 500)
-        os.makedirs(self.sc("danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/silnik"), exist_ok=True)
-        os.symlink(os.path.dirname(poza), self.sc("danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/silnik/wyniki"))
+        os.makedirs(self.sc("danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/engine"), exist_ok=True)
+        os.symlink(os.path.dirname(poza), self.sc("danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/engine/wyniki"))
         self.uruchom(True)
         self.assertTrue(os.path.exists(poza))
 
@@ -202,33 +202,33 @@ class Bezpieczenstwo(BazaTestow):
         os.symlink(self.sc("poza"), self.sc("danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/witryna"))
         self.uruchom(True)
         self.assertTrue(os.path.exists(poza))
-        self.assertTrue(r.w_katalogu(self.sc("danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/silnik/x"), os.path.realpath(self.sc("danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/silnik"))))
-        self.assertFalse(r.w_katalogu(self.sc("danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/silnik-inny/x"), os.path.realpath(self.sc("danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/silnik"))))
+        self.assertTrue(r.w_katalogu(self.sc("danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/engine/x"), os.path.realpath(self.sc("danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/engine"))))
+        self.assertFalse(r.w_katalogu(self.sc("danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/engine-inny/x"), os.path.realpath(self.sc("danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/engine"))))
 
     def test_brak_katalogow_celu_nie_jest_bledem(self):
         w = self.uruchom(True)
         self.assertTrue(all(x["kandydaci"] == 0 and not x["bledy"] for x in w))
 
     def test_drugi_przebieg_nie_ma_nic_do_zrobienia(self):
-        self.plik("danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/silnik/wyniki/a.json", 99)
+        self.plik("danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/engine/wyniki/a.json", 99)
         self.uruchom(True)
-        self.assertEqual(self.wynik(self.uruchom(True), "wyniki_silnika")["kandydaci"], 0)
+        self.assertEqual(self.wynik(self.uruchom(True), "wyniki_engine")["kandydaci"], 0)
 
     def test_blad_uprawnien_jest_raportowany_i_nie_przerywa_pozostalych(self):
         if os.geteuid() == 0:
             self.skipTest("root omija uprawnienia katalogu")
-        zablokowany = self.plik("danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/silnik/wyniki/a.json", 99)
+        zablokowany = self.plik("danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/engine/wyniki/a.json", 99)
         os.chmod(os.path.dirname(zablokowany), 0o500)
         self.addCleanup(os.chmod, os.path.dirname(zablokowany), 0o700)
         inny = self.plik("danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/witryna/dokumenty-pdf/x.pdf", 99)
         w = self.uruchom(True)
-        self.assertTrue(self.wynik(w, "wyniki_silnika")["bledy"])
+        self.assertTrue(self.wynik(w, "wyniki_engine")["bledy"])
         self.assertFalse(os.path.exists(inny))
 
 
 class WierszPolecen(BazaTestow):
     def test_domyslnie_tryb_probny_i_kod_zero(self):
-        stary = self.plik("danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/silnik/wyniki/a.json", 99, teraz=time.time())
+        stary = self.plik("danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/engine/wyniki/a.json", 99, teraz=time.time())
         out = StringIO()
         with redirect_stdout(out):
             kod = r.main(["--json", "--fs", self.fs])
@@ -236,21 +236,21 @@ class WierszPolecen(BazaTestow):
         wynik = json.loads(out.getvalue())
         self.assertEqual(wynik["tryb"], "proba")
         self.assertTrue(os.path.exists(stary))
-        self.assertEqual(self.wynik(wynik["wyniki"], "wyniki_silnika")["kandydaci"], 1)
+        self.assertEqual(self.wynik(wynik["wyniki"], "wyniki_engine")["kandydaci"], 1)
 
     def test_wykonaj_usuwa_i_wypisuje_podsumowanie(self):
-        stary = self.plik("danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/silnik/wyniki/a.json", 99, teraz=time.time())
+        stary = self.plik("danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/engine/wyniki/a.json", 99, teraz=time.time())
         out = StringIO()
         with redirect_stdout(out):
             kod = r.main(["--wykonaj", "--fs", self.fs])
         self.assertEqual(kod, 0)
         self.assertFalse(os.path.exists(stary))
-        self.assertIn("[wyniki_silnika] kandydaci=1 usuniete=1", out.getvalue())
+        self.assertIn("[wyniki_engine] kandydaci=1 usuniete=1", out.getvalue())
 
     def test_niedostepny_katalog_celu_daje_kod_1(self):
         if os.geteuid() == 0:
             self.skipTest("root omija uprawnienia katalogu")
-        katalog = self.sc("danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/silnik/wyniki")
+        katalog = self.sc("danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/engine/wyniki")
         os.makedirs(katalog)
         os.chmod(katalog, 0)
         self.addCleanup(os.chmod, katalog, 0o700)

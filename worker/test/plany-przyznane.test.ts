@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { planUzytkownika } from "../src/lib/plan-konta";
-import { atrapaFetch, bazaD1, SEKRET_WORKERA, srodowisko, type BazaTestowa } from "./atrapy";
+import { mockFetch, bazaD1, SEKRET_WORKERA, srodowisko, type BazaTestowa } from "./mocks";
 import { webhook, sesja, wiersz, wiersze, wywolaj, ZGODY } from "./sprzedaz";
 import { signJwt } from "../src/lib/auth";
 import { CENA_EKSPORTU_NETTO_GR, produkt } from "../src/lib/produkty";
@@ -86,7 +86,7 @@ describe("Plan przyznany przez Operatora", () => {
   });
 
   it("ma pierwszeństwo przed opłaconym planem i nie jest abonamentem", async () => {
-    atrapaFetch();
+    mockFetch();
     const s = swiat();
     const { id, cookie } = await zalozKonto(s);
     const odp = await jsonPost(s, "/produkty/zamow", { produkt: "konto-podstawowe", zgody: ZGODY }, { Cookie: cookie });
@@ -101,7 +101,7 @@ describe("Plan przyznany przez Operatora", () => {
   });
 
   it("usunięcie konta usuwa przydział", async () => {
-    atrapaFetch();
+    mockFetch();
     const s = swiat();
     const { id, cookie } = await zalozKonto(s);
     przyznaj(s, id, "konto-premium", 20);
@@ -144,7 +144,7 @@ describe("Jednorazowy plik SQL: konta właściciela", () => {
 
 describe("Zamówienie eksportu danych konta", () => {
   it("wymaga sesji i zgody na płatność", async () => {
-    atrapaFetch();
+    mockFetch();
     const s = swiat();
     expect((await jsonPost(s, "/konto/eksport-danych", { zgodaNaPlatnosc: true })).status).toBe(401);
     const { cookie } = await zalozKonto(s);
@@ -154,7 +154,7 @@ describe("Zamówienie eksportu danych konta", () => {
   });
 
   it("wysyła zgłoszenie z adresem konta do obsługi serwisu, z odpowiedzią do klienta", async () => {
-    const wywolania = atrapaFetch();
+    const wywolania = mockFetch();
     const s = swiat();
     const { cookie } = await zalozKonto(s, "klient@example.com");
     const odp = await jsonPost(s, "/konto/eksport-danych", { zgodaNaPlatnosc: true, uwagi: "Proszę o <b>ZIP</b>", email: "obcy@example.com" }, { Cookie: cookie });

@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import worker from "../src/index";
 import { authenticate, signJwt } from "../src/lib/auth";
-import { bazaD1, dodajSprawe, kontekst, srodowisko, type BazaTestowa } from "./atrapy";
+import { bazaD1, dodajSprawe, kontekst, srodowisko, type BazaTestowa } from "./mocks";
 
 let licznikIp = 0;
 const noweIp = () => `203.0.113.${++licznikIp}`;

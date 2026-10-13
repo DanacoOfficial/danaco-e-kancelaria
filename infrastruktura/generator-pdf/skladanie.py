@@ -57,7 +57,7 @@ def numer_dokumentu(sprawa, wynik=None):
 
 
 def pismo_html(pismo, sprawa, wynik=None, dane_pisma=None):
-    """HTML pisma procesowego. `pismo` to pole wyniku silnika; uwagi organizacyjne są pomijane.
+    """HTML pisma procesowego. `pismo` to pole wyniku engine; uwagi organizacyjne są pomijane.
     Komparycję uzupełniają `wynik.sprawa` i dane stron od klienta (`dane_pisma`); luki zostają w nawiasach."""
     numer = numer_dokumentu(sprawa, wynik)
     h = naglowek.zbierz(wynik, dane_pisma)

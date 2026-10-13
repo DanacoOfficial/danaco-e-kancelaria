@@ -1,19 +1,19 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-describe("wywolajSilnik", () => {
+describe("wywolajEngine", () => {
   afterEach(() => {
     vi.unstubAllEnvs();
     vi.unstubAllGlobals();
     vi.resetModules();
   });
 
-  it("wybiera w silniku 8793 zestaw agenta e-kancelarii", async () => {
-    vi.stubEnv("LEX_SILNIK_SEKRET", "sekret-testowy");
+  it("wybiera w engine 8793 zestaw agenta e-kancelarii", async () => {
+    vi.stubEnv("LEX_ENGINE_SECRET", "sekret-testowy");
     const fetchMock = vi.fn(async () => new Response(JSON.stringify({ ok: true, wynik: { odpowiedz: [] } }), { status: 200 }));
     vi.stubGlobal("fetch", fetchMock);
-    const { wywolajSilnik } = await import("./lex-analysis-client");
+    const { wywolajEngine } = await import("./lex-analysis-client");
 
-    await wywolajSilnik({ pytanie: "Przedawnienie roszczeń z umowy o dzieło" });
+    await wywolajEngine({ pytanie: "Przedawnienie roszczeń z umowy o dzieło" });
 
     const [adres, opcje] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
     expect(adres).toMatch(/\/szukaj$/);

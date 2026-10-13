@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { brakiZakresu, opisBrakow } from "./braki-zakresu";
 
 describe("braki zakresu pakietu (ARCH-01)", () => {
-  it("czyta tablicę braków z metadanych silnika", () => {
+  it("czyta tablicę braków z metadanych engine", () => {
     expect(brakiZakresu(["pismo", "mapa", 3, ""])).toEqual(["pismo", "mapa"]);
     expect(brakiZakresu(undefined)).toEqual([]);
     expect(brakiZakresu("pismo")).toEqual([]);

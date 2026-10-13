@@ -37,4 +37,4 @@ Usługi są wznawiane automatycznie przez nadzór systemowy, a dokumenty w Cloud
 
 ### Czy dane można eksportować z platformy?
 
-Tak. Wyniki analiz i pisma można w każdej chwili pobrać w formacie PDF, a kopię danych konta — w panelu. Eksport akt spraw w postaci archiwum przygotowujemy na zamówienie (za 499 zł netto). Dane pozostają własnością użytkownika.
+Tak. Wyniki analiz i pisma można w każdej chwili pobrać w formacie PDF, a kopię danych konta — w panelu. Eksport akt spraw w postaci archiwum przygotowujemy na zamówienie; cena eksportu: 499 zł netto. Dane pozostają własnością użytkownika.

@@ -7,7 +7,7 @@
 //  2. `lex.rozbior` liczony Z TEGO, co baza zwrocila (a nie ze slownika slow),
 //  3. `lex.pytanie` tylko wtedy, gdy zbior naprawde sie rozszczepia (skutek liczbowy),
 //  4. kolejne rundy z warunkami stopu,
-//  5. `lex.analiza` z silnika (61–97 s) — dociera pozniej, wyniki juz stoja na ekranie,
+//  5. `lex.analiza` z engine (61–97 s) — dociera pozniej, wyniki juz stoja na ekranie,
 //  6. `lex.zakonczono` z powodem podanym uzytkownikowi zawsze.
 
 import { materialOmowienia, szukajWBazie, ZAKRESY_SZUKANIA, type WynikSzukania, type ZakresSzukania } from "@/lib/przepisy";
@@ -20,9 +20,9 @@ import {
   type Ramka,
   type Repozytorium,
 } from "@/lib/rozmowa-kontrakt";
-import { dopiszTrafieniaSilnika, rozbierz, zbudujDopytanie, zbudujRejestr } from "@/lib/rozmowa-rejestr";
+import { dopiszTrafieniaEngine, rozbierz, zbudujDopytanie, zbudujRejestr } from "@/lib/rozmowa-rejestr";
 import { zapiszRamke, type Sesja } from "@/lib/rozmowa-sesja";
-import { instrukcjaPoprawki, wywolajSilnik } from "@/lib/lex-analysis-client";
+import { instrukcjaPoprawki, wywolajEngine } from "@/lib/lex-analysis-client";
 import { sprawdzAnalize, zlozAnalize } from "@/lib/rozmowa-walidator";
 
 const KODOWANIE = new TextEncoder();
@@ -47,13 +47,13 @@ export interface OpcjeStrumienia {
   pominieto?: boolean;
   /** Tekst dopisany przez uzytkownika w polu wlasnym albo w polu kontynuacji. */
   dopisek?: string;
-  /** Wywolywane raz, gdy omowienie nie powstalo (silnik niedostepny, przerwana rozmowa): zwrot zapytania AI. */
+  /** Wywolywane raz, gdy omowienie nie powstalo (engine niedostepny, przerwana rozmowa): zwrot zapytania AI. */
   poNiepowodzeniu?: () => void | Promise<void>;
 }
 
 export function zbudujStrumien(s: Sesja, opcje: OpcjeStrumienia = {}): ReadableStream<Uint8Array> {
   const start = Date.now();
-  // Rozłączenie klienta przerywa pętlę i bieg silnika; bez tego silnik pracował do 180 s dla nikogo.
+  // Rozłączenie klienta przerywa pętlę i bieg engine; bez tego engine pracował do 180 s dla nikogo.
   const przerwanie = new AbortController();
   let zwrocono = false;
   let omowienieWyslane = false;
@@ -253,7 +253,7 @@ export function zbudujStrumien(s: Sesja, opcje: OpcjeStrumienia = {}): ReadableS
         // Kontrakt dopuszcza JEDNA runde poprawki przed twardym odrzuceniem.
         // Runda jest wykonywana naprawde — pole `poprawek` podaje, ile ich bylo,
         // a nie ile ich przewiduje kontrakt.
-        let silnik = await wywolajSilnik({
+        let engine = await wywolajEngine({
           pytanie: fraza,
           zakres: "wszystko",
           kontekst: opcje.dopisek ? `Doprecyzowanie użytkownika: ${opcje.dopisek}` : "",
@@ -266,12 +266,12 @@ export function zbudujStrumien(s: Sesja, opcje: OpcjeStrumienia = {}): ReadableS
         let rejestrPrzypisow: Array<{ nr: number; trafienie: string }> = [];
         let kontrola = { przeszla: false, naruszenia: [] as Array<{ kod: string; szczegol: string }> };
 
-        while (silnik.ok && silnik.wynik) {
-          dopiszTrafieniaSilnika(s.rejestr, silnik.wynik);
-          const zlozone = zlozAnalize(silnik.wynik.odpowiedz || [], s.rejestr, {
+        while (engine.ok && engine.wynik) {
+          dopiszTrafieniaEngine(s.rejestr, engine.wynik);
+          const zlozone = zlozAnalize(engine.wynik.odpowiedz || [], s.rejestr, {
             budzetNiepelny,
             brakiRepozytoriow: braki,
-            kierunek: (silnik.wynik.dalej || [])[0] || null,
+            kierunek: (engine.wynik.dalej || [])[0] || null,
           });
           analiza = zlozone.analiza;
           rejestrPrzypisow = zlozone.rejestr_przypisow;
@@ -285,7 +285,7 @@ export function zbudujStrumien(s: Sesja, opcje: OpcjeStrumienia = {}): ReadableS
           const artykuly = [...s.rejestr.values()]
             .filter((x) => x.repozytorium === "przepisy").map((x) => x.etykieta).slice(0, 12);
           const braki_kontroli = kontrola.naruszenia.map((x) => `${x.kod} (${x.szczegol})`);
-          silnik = await wywolajSilnik({
+          engine = await wywolajEngine({
             pytanie: fraza,
             zakres: "wszystko",
             kontekst: instrukcjaPoprawki(braki_kontroli, sygnatury, artykuly),
@@ -294,23 +294,23 @@ export function zbudujStrumien(s: Sesja, opcje: OpcjeStrumienia = {}): ReadableS
           s.wywolan_modelu += 1;
         }
 
-        // Sugerowane pytania dalsze — cala lista z silnika, nie tylko pierwsza
+        // Sugerowane pytania dalsze — cala lista z engine, nie tylko pierwsza
         // pozycja (§ 5.4 pkt 6). Piec sztuk to gorna granica jednego ekranu.
-        const pytaniaDalsze = (silnik.wynik?.dalej || [])
+        const pytaniaDalsze = (engine.wynik?.dalej || [])
           .map((x) => String(x).trim())
           .filter(Boolean)
           .slice(0, 5);
 
         if (przerwanie.signal.aborted) return;
-        if (!silnik.ok || !silnik.wynik) {
+        if (!engine.ok || !engine.wynik) {
           await niepowodzenie();
           wyslij({
             typ: "lex.blad", id_sesji: s.id, nr: 0, czas: teraz(),
-            kod: silnik.kod === "przekroczony_czas" ? "przeciazenie" : "api_niedostepne",
+            kod: engine.kod === "przekroczony_czas" ? "przeciazenie" : "api_niedostepne",
             komunikat:
-              silnik.kod === "przekroczony_czas"
+              engine.kod === "przekroczony_czas"
                 ? "Omówienie nie wróciło w wyznaczonym czasie. Wyniki z bazy poniżej są kompletne."
-                : "Silnik omówienia jest chwilowo niedostępny. Wyniki z bazy poniżej są kompletne.",
+                : "Engine omówienia jest chwilowo niedostępny. Wyniki z bazy poniżej są kompletne.",
             mozna_ponowic: true,
           });
         } else if (analiza) {

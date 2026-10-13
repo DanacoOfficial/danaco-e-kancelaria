@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import worker from "../src/index";
-import { bazaD1, kontekst, srodowisko } from "./atrapy";
+import { bazaD1, kontekst, srodowisko } from "./mocks";
 
 afterEach(() => vi.unstubAllGlobals());
 

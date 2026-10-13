@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import worker from "../src/index";
 import { signJwt } from "../src/lib/auth";
-import { atrapaFetch, bazaD1, dodajSprawe, kontekst, srodowisko, type BazaTestowa } from "./atrapy";
+import { mockFetch, bazaD1, dodajSprawe, kontekst, srodowisko, type BazaTestowa } from "./mocks";
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -31,7 +31,7 @@ describe("Sesja usuniętego konta (WORKER-DANE-5)", () => {
     dodajKonto(db, "konto-1", "klient@example.com");
     dodajSprawe(db, { user_id: "konto-1", email: "klient@example.com" });
     const jwt = await signJwt({ sub: "konto-1", email: "klient@example.com" }, TAJNY);
-    atrapaFetch();
+    mockFetch();
 
     const stanPrzed = await (await zapytaj(db, "/auth/stan", jwt)).json();
     expect(stanPrzed).toEqual({ zalogowany: true });
@@ -51,7 +51,7 @@ describe("Sesja usuniętego konta (WORKER-DANE-5)", () => {
     const db = bazaD1();
     dodajKonto(db, "konto-2", "klient2@example.com");
     const jwt = await signJwt({ sub: "konto-2", email: "klient2@example.com" }, TAJNY);
-    atrapaFetch();
+    mockFetch();
     const zmiana = await zapytaj(db, "/users/me/zmien-email", jwt, { method: "POST", body: JSON.stringify({ email: "nowy2@example.com" }) });
     expect(zmiana.status).toBe(200);
     expect(db.surowa.prepare("SELECT COUNT(*) AS n FROM magic_links WHERE purpose = 'email-change'").get()).toEqual({ n: 1 });
@@ -67,7 +67,7 @@ describe("Sesja usuniętego konta (WORKER-DANE-5)", () => {
     dodajKonto(db, "konto-3", "klient3@example.com");
     const id = dodajSprawe(db, { user_id: "konto-3", email: "klient3@example.com", answers: '{"opis":"dane osobowe"}' });
     const jwt = await signJwt({ sub: "konto-3", email: "klient3@example.com" }, TAJNY);
-    atrapaFetch();
+    mockFetch();
     await zapytaj(db, "/users/me/usun", jwt, { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
     const sprawa = db.surowa.prepare("SELECT email, answers, user_id FROM cases WHERE id = ?").get(id) as Record<string, unknown>;
     expect(String(sprawa.email)).toMatch(/@e-kancelaria\.invalid$/);

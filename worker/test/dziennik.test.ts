@@ -3,7 +3,7 @@ import worker from "../src/index";
 import {
   bezDanychOsobowych, blad, czystePola, usunStareZdarzenia, wzorzecSciezki, zapiszZdarzenie, zerujLimitZapisow,
 } from "../src/lib/dziennik";
-import { atrapaFetch, bazaD1, dodajSprawe, kontekst, podpisHmac, SEKRET_WORKERA, srodowisko, type BazaTestowa } from "./atrapy";
+import { mockFetch, bazaD1, dodajSprawe, kontekst, podpisHmac, SEKRET_WORKERA, srodowisko, type BazaTestowa } from "./mocks";
 
 beforeEach(() => zerujLimitZapisow());
 afterEach(() => vi.unstubAllGlobals());
@@ -45,11 +45,11 @@ describe("Filtr danych osobowych", () => {
 
   it("pola: tylko proste wartości o bezpiecznych nazwach, bez zakazanych kluczy", () => {
     const pola = czystePola({
-      kod: "most_kod_401", plan: "pro", czas_ms: 1200, ok: true, brak: null,
+      kod: "proxy_kod_401", plan: "pro", czas_ms: 1200, ok: true, brak: null,
       email: "klient@example.com", odpowiedzi: "treść sprawy", token: "t", wynik: "x",
       zagniezdzone: { imie: "Jan" }, tablica: ["a"], "Zla-Nazwa": "x", nan: Number.NaN, opis: "błąd dla klient@example.com",
     });
-    expect(pola).toEqual({ kod: "most_kod_401", plan: "pro", czas_ms: 1200, ok: true, brak: null, nan: null, opis: "błąd dla [adres]" });
+    expect(pola).toEqual({ kod: "proxy_kod_401", plan: "pro", czas_ms: 1200, ok: true, brak: null, nan: null, opis: "błąd dla [adres]" });
   });
 
   it("ścieżka bez identyfikatorów i zapytania", () => {
@@ -125,7 +125,7 @@ describe("Zdarzenia biznesowe w przepływie sprawy", () => {
   it("oddzwonienie z wynikiem: wynik.ok i poczta.wyslana, bez adresu klienta", async () => {
     const db = bazaD1();
     const id = dodajSprawe(db, { status: "analyzing" });
-    atrapaFetch();
+    mockFetch();
     const ctx = kontekst();
     await worker.fetch(new Request(`https://api.e-kancelaria.app/wynik-cli/${id}`, {
       method: "POST",
@@ -140,10 +140,10 @@ describe("Zdarzenia biznesowe w przepływie sprawy", () => {
     expect(caloscDziennika(db)).not.toMatch(/klient@example\.com|a@example\.org|token-dostepu/);
   });
 
-  it("oddzwonienie z błędem silnika: wynik.blad_silnika z kodem i ponowieniem", async () => {
+  it("oddzwonienie z błędem engine: wynik.blad_engine z kodem i ponowieniem", async () => {
     const db = bazaD1();
     const id = dodajSprawe(db, { status: "analyzing" });
-    atrapaFetch();
+    mockFetch();
     const ctx = kontekst();
     await worker.fetch(new Request(`https://api.e-kancelaria.app/wynik-cli/${id}`, {
       method: "POST",
@@ -151,7 +151,7 @@ describe("Zdarzenia biznesowe w przepływie sprawy", () => {
       body: JSON.stringify({ ok: false, kod: "limit_konta", czas_ms: 900 }),
     }), srodowisko(db), ctx as unknown as ExecutionContext);
     await ctx.dokoncz();
-    const bled = wpisy(db, "zdarzenie = 'wynik.blad_silnika'");
+    const bled = wpisy(db, "zdarzenie = 'wynik.blad_engine'");
     expect(bled).toHaveLength(1);
     expect(bled[0]).toMatchObject({ poziom: "warn", kod: "limit_konta", czas_ms: 900, sprawa: id.slice(0, 8) });
     expect(JSON.parse(bled[0].szczegoly!)).toEqual({ ponowienie: true });
@@ -161,7 +161,7 @@ describe("Zdarzenia biznesowe w przepływie sprawy", () => {
   it("opłacenie przez webhook: platnosc.oplacona i zlecenie.wyslane, bez adresu klienta", async () => {
     const db = bazaD1();
     const id = dodajSprawe(db);
-    atrapaFetch();
+    mockFetch();
     const cialo = JSON.stringify({
       type: "checkout.session.completed",
       data: { object: { id: "cs_test_dz", payment_status: "paid", amount_total: 49077, currency: "pln", customer_email: "Klient@Example.com",
@@ -200,18 +200,18 @@ describe("Zdarzenia biznesowe w przepływie sprawy", () => {
     expect(caloscDziennika(db)).not.toContain("nowy.klient@example.com");
   });
 
-  it("strażnik: sprawa opłacona bez startu i wisząca w analyzing zostają w dzienniku jako zlecenie.ponowione", async () => {
+  it("monitor: sprawa opłacona bez startu i wisząca w analyzing zostają w dzienniku jako zlecenie.ponowione", async () => {
     const db = bazaD1();
     const oplacona = dodajSprawe(db, { status: "paid", updated_at: Date.now() - 20 * 60_000 });
     const wiszaca = dodajSprawe(db, { status: "analyzing", updated_at: Date.now() - 40 * 60_000 });
-    atrapaFetch();
+    mockFetch();
     const ctx = kontekst();
     await worker.scheduled({ cron: "*/15 * * * *", scheduledTime: Date.now(), noRetry() {} } as ScheduledController,
       srodowisko(db), ctx as unknown as ExecutionContext);
     await ctx.dokoncz();
     const ponowione = wpisy(db, "zdarzenie = 'zlecenie.ponowione'");
     expect(ponowione.map((w) => [w.sprawa, w.kod]).sort()).toEqual([
-      [oplacona.slice(0, 8), "straznik_oplacona"], [wiszaca.slice(0, 8), "straznik_analyzing"],
+      [oplacona.slice(0, 8), "monitor_oplacona"], [wiszaca.slice(0, 8), "monitor_analyzing"],
     ].sort());
     expect(ponowione.every((w) => w.poziom === "warn")).toBe(true);
   });
@@ -219,7 +219,7 @@ describe("Zdarzenia biznesowe w przepływie sprawy", () => {
   it("niepowodzenie sprawy: wynik.niepowodzenie z poziomem error, mail klienta i alert nie niosą adresu w dzienniku zdarzeń", async () => {
     const db = bazaD1();
     const id = dodajSprawe(db, { status: "analyzing", plan: "pro" });
-    atrapaFetch();
+    mockFetch();
     const ctx = kontekst();
     await worker.fetch(new Request(`https://api.e-kancelaria.app/wynik-cli/${id}`, {
       method: "POST", headers: { "X-Worker-Secret": SEKRET_WORKERA, "cf-connecting-ip": "192.0.2.53", "Content-Type": "application/json" },

@@ -371,7 +371,7 @@ export async function handleUsunKonto(request: Request, env: Env): Promise<Respo
   const maPrzestrzen = await env.DB.prepare("SELECT 1 AS jest FROM konto_pliki WHERE user_id = ? LIMIT 1").bind(auth.sub).first();
   if (maPrzestrzen) plikiUsuniete += await usunPrefiks(env, `konto/${auth.sub}/`);
 
-  // Kopie treści spraw poza tabelą cases: konsultacja (adres, kontakt, uwagi) i wyniki biegów silnika (DANE-05-01).
+  // Kopie treści spraw poza tabelą cases: konsultacja (adres, kontakt, uwagi) i wyniki biegów engine (DANE-05-01).
   const listaSpraw = JSON.stringify(identyfikatory);
   await env.DB.batch([
     env.DB.prepare(

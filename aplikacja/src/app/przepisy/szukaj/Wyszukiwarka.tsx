@@ -20,7 +20,7 @@ import { segmentJednostki } from "@/data/przepisy";
 type Zakladka = "wszystko" | "przepisy" | "orzecznictwo" | "komentarze" | "linie";
 
 // Baza oddaje w trafieniu wiecej pol, niz deklaruja typy w `lib/przepisy.ts`
-// (most przepuszcza cale cialo odpowiedzi). Czytamy je tutaj, zamiast
+// (proxy przepuszcza cale cialo odpowiedzi). Czytamy je tutaj, zamiast
 // dopisywac do cudzego pliku.
 type MetrykaPrzepisu = {
   status?: string | null;

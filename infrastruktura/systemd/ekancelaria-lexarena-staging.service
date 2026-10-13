@@ -1,0 +1,30 @@
+[Unit]
+Description=e-kancelaria.app — Danaco Core LexArena, staging (wydanie w próbie, 127.0.0.1:8799)
+After=network.target
+
+[Service]
+Type=simple
+# Jedyne miejsce zmiany użytkownika usługi (razem z polem `konto` w miejsce.json config e-kancelaria/lexarena w Code CLI).
+User=ekancelaria-silnik
+Group=danaco-projekty
+# Grupa konta engine daje odczyt złożonej konfiguracji Code CLI (magazyn miejsc: root:ekancelaria-silnik 0750).
+SupplementaryGroups=ekancelaria-silnik
+# Dane sesji tylko dla konta usługi.
+UMask=0077
+WorkingDirectory=/danaco-server/danaco-projects/e-kancelaria-app/environments/staging/danaco-core-lexarena/engine
+# Konfiguracja produkcji (sekret, profile kont, adres LEX) i nakładka staging (port, osobne dane, LEXARENA_ENGINE_ETAP).
+EnvironmentFile=/etc/danaco/secrets/e-kancelaria-app/ekancelaria-lexarena.env
+EnvironmentFile=/etc/danaco/secrets/e-kancelaria-app/ekancelaria-lexarena-staging.env
+ExecStart=/usr/bin/python3 -u /danaco-server/danaco-projects/e-kancelaria-app/environments/staging/danaco-core-lexarena/engine/server.py
+Restart=on-failure
+RestartSec=5
+SuccessExitStatus=143
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/danaco-server/danaco-projects/e-kancelaria-app/environments/staging/data/lexarena
+ReadOnlyPaths=/danaco-server/danaco-projects/e-kancelaria-app
+
+[Install]
+WantedBy=multi-user.target

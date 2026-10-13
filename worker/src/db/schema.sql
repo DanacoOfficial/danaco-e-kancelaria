@@ -4,7 +4,7 @@
 -- i jest idempotentny: każde polecenie to CREATE ... IF NOT EXISTS. Istniejącej bazy
 -- nie zmienia — zmiany schematu idą WYŁĄCZNIE jako kolejne pliki w src/db/migracje,
 -- a ten plik aktualizuje się razem z nimi. Zgodność pilnuje test/schemat.test.ts:
--- migawka produkcji (test/schemat-d1-produkcja.sql) + migracje musi dać dokładnie
+-- migawka produkcji (test/schemat-d1-production.sql) + migracje musi dać dokładnie
 -- ten sam schemat co ten plik.
 --
 -- Odświeżenie migawki produkcji (danaco-nexus):
@@ -43,7 +43,7 @@ CREATE TABLE IF NOT EXISTS cases (
   file_bytes INTEGER NOT NULL DEFAULT 0, -- bajty plików potwierdzonych; inicjalizowane z R2 przy pierwszym uploadzie po migracji
   file_count INTEGER NOT NULL DEFAULT 0, -- liczba plików potwierdzonych; razem z rezerwacjami ogranicza równoległe uploady
   pliki_retencja_at INTEGER,            -- prefiks R2 przeskanowany przez retencję, także gdy file_keys było puste
-  proba_cli TEXT,                       -- identyfikator aktywnej próby biegu silnika (most odsyła go w oddzwonieniu)
+  proba_cli TEXT,                       -- identyfikator aktywnej próby biegu engine (proxy odsyła go w oddzwonieniu)
   wynik_mail TEXT,                      -- oczekuje | wyslane | nieudane — wiadomość „wynik gotowy”, ponawiana przez cron
   wynik_mail_proby INTEGER NOT NULL DEFAULT 0,
   konto_zachowane_at INTEGER,           -- analiza zachowana w przestrzeni konta: retencja treści jej nie usuwa
@@ -107,7 +107,7 @@ CREATE TABLE IF NOT EXISTS konsultacje (
 );
 CREATE INDEX IF NOT EXISTS idx_konsultacje_status ON konsultacje(status, created_at);
 
--- Rejestr biegów silnika Claude Code CLI: udane i nieudane, czas silnika (czas_ms)
+-- Rejestr biegów engine Claude Code CLI: udane i nieudane, czas engine (czas_ms)
 -- oraz czas od zlecenia do oddzwonienia razem z kolejką (czas_calkowity_ms).
 CREATE TABLE IF NOT EXISTS analizy_cli (
   id                INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -120,7 +120,7 @@ CREATE TABLE IF NOT EXISTS analizy_cli (
   created_at        INTEGER NOT NULL,
   konto             TEXT,
   czas_calkowity_ms INTEGER,
-  proba_id          TEXT                -- próba biegu z oddzwonienia mostu; jedna dostawa na próbę
+  proba_id          TEXT                -- próba biegu z oddzwonienia proxy; jedna dostawa na próbę
 );
 CREATE INDEX IF NOT EXISTS analizy_cli_case ON analizy_cli (case_id);
 CREATE UNIQUE INDEX IF NOT EXISTS analizy_cli_proba ON analizy_cli(case_id, proba_id) WHERE proba_id IS NOT NULL;

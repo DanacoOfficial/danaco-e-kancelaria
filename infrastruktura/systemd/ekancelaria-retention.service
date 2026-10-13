@@ -1,0 +1,20 @@
+[Unit]
+Description=e-kancelaria.app — retencja danych (RODO): wyniki, przebiegi i sprawy engine, transkrypty CLI, PDF, dzienniki · Danaco Core CRS
+Documentation=file:/danaco-server/danaco-projects/e-kancelaria-app/repositories/aplikacja/infrastruktura/dokumentacja/RETENCJA-DANYCH.md
+
+[Service]
+Type=oneshot
+# Skrypt z repozytorium (infrastruktura/retencja/retencja_ekancelaria.py) instaluje instaluj-infrastrukture.sh
+# jako root:root 0755 w /usr/local/sbin, więc nie wykonuje się tu kod z katalogu repozytorium.
+# Katalogi danych mają właścicieli ekancelaria-analysis-service, ekancelaria i caddy (tryby 0700-0750), więc potrzebny jest root;
+# zakres zawężają ProtectSystem i ReadWritePaths oraz ograniczenie uprawnień do omijania praw dostępu.
+ExecStart=/usr/bin/python3 /usr/local/sbin/ekancelaria-retention.py --wykonaj
+Nice=10
+IOSchedulingClass=idle
+TimeoutStartSec=1800
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+CapabilityBoundingSet=CAP_DAC_OVERRIDE CAP_DAC_READ_SEARCH CAP_FOWNER
+ReadWritePaths=-/danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/engine -/danaco-server/danaco-projects/e-kancelaria-app/environments/staging/data/engine -/danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/witryna/dokumenty-pdf -/danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/analysis-proxy -/danaco-server/danaco-services/logs/e-kancelaria-app/production/caddy

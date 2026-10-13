@@ -1,13 +1,13 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import worker from "../src/index";
 import { OKRESY_DNI, pseudonimSprawy, uruchomRetencje } from "../src/lib/retencja";
-import { atrapaFetch, bazaD1, dodajSprawe, kontekst, SEKRET_WORKERA, srodowisko, type BazaTestowa } from "./atrapy";
+import { mockFetch, bazaD1, dodajSprawe, kontekst, SEKRET_WORKERA, srodowisko, type BazaTestowa } from "./mocks";
 
 const DZIEN = 24 * 60 * 60 * 1000;
 const teraz = Date.now();
 const przed = (dni: number) => teraz - dni * DZIEN;
 
-function atrapaR2(klucze: string[], niepowodzenie: (k: string) => boolean = () => false) {
+function mockR2(klucze: string[], niepowodzenie: (k: string) => boolean = () => false) {
   const obiekty = new Set(klucze);
   const r2 = {
     delete: async (k: string | string[]) => {
@@ -49,7 +49,7 @@ describe("Retencja: treść spraw (D1 i R2)", () => {
     const klucze = [plik(id, 1), plik(id, 2)];
     db.surowa.prepare("UPDATE cases SET file_keys = ?, stripe_session_id = 'cs_test_1', platnosc = 'oplacona', plan = 'pro', zgody = '{\"ip_skrot\":\"abc\"}' WHERE id = ?")
       .run(JSON.stringify(klucze), id);
-    const r2 = atrapaR2([...klucze, `${id}/osierocony.bin`, `inna-sprawa/${"b".repeat(8)}.pdf`]);
+    const r2 = mockR2([...klucze, `${id}/osierocony.bin`, `inna-sprawa/${"b".repeat(8)}.pdf`]);
 
     const raport = await uruchomRetencje(srodowisko(db, { FILES: r2.r2 }), { tryb: "wykonaj", teraz });
 
@@ -70,7 +70,7 @@ describe("Retencja: treść spraw (D1 i R2)", () => {
     db.surowa.prepare("UPDATE cases SET dane_pisma = ?, dane_pisma_at = ? WHERE id = ?")
       .run('{"klient":{"imie_nazwisko":"Jan Kowalski","pesel":"44051401359"}}', przed(31), id);
 
-    await uruchomRetencje(srodowisko(db, { FILES: atrapaR2([]).r2 }), { tryb: "wykonaj", teraz });
+    await uruchomRetencje(srodowisko(db, { FILES: mockR2([]).r2 }), { tryb: "wykonaj", teraz });
 
     expect(wiersz(db, id)).toMatchObject({ dane_pisma: null, dane_pisma_at: null, email: pseudonimSprawy(id) });
   });
@@ -78,7 +78,7 @@ describe("Retencja: treść spraw (D1 i R2)", () => {
   it("sprawa z 29 dni zostaje nietknięta", async () => {
     const db = bazaD1();
     const id = sprawa(db, 29);
-    const r2 = atrapaR2([plik(id)]);
+    const r2 = mockR2([plik(id)]);
     db.surowa.prepare("UPDATE cases SET file_keys = ? WHERE id = ?").run(JSON.stringify([plik(id)]), id);
     const raport = await uruchomRetencje(srodowisko(db, { FILES: r2.r2 }), { tryb: "wykonaj", teraz });
     expect(wiersz(db, id)).toMatchObject({ email: "klient@example.com", result: '{"streszczenie":"wynik"}', access_token: "token-dostepu" });
@@ -99,14 +99,14 @@ describe("Retencja: treść spraw (D1 i R2)", () => {
   ])("status %s po %i dniach: czyszczenie = %s", async (status, dni, czysci) => {
     const db = bazaD1();
     const id = sprawa(db, dni, { status });
-    await uruchomRetencje(srodowisko(db, { FILES: atrapaR2([]).r2 }), { tryb: "wykonaj", teraz });
+    await uruchomRetencje(srodowisko(db, { FILES: mockR2([]).r2 }), { tryb: "wykonaj", teraz });
     expect(wiersz(db, id).answers === "{}").toBe(czysci);
   });
 
   it("jest idempotentna: drugi przebieg nie ma kandydatów i nie rusza wiersza", async () => {
     const db = bazaD1();
     const id = sprawa(db, 40);
-    const srodowiskoTestu = srodowisko(db, { FILES: atrapaR2([]).r2 });
+    const srodowiskoTestu = srodowisko(db, { FILES: mockR2([]).r2 });
     await uruchomRetencje(srodowiskoTestu, { tryb: "wykonaj", teraz });
     const po = wiersz(db, id);
     const drugi = await uruchomRetencje(srodowiskoTestu, { tryb: "wykonaj", teraz });
@@ -119,7 +119,7 @@ describe("Retencja: treść spraw (D1 i R2)", () => {
     const id = sprawa(db, 40);
     const obcy = plik("99999999-9999-9999-9999-999999999999");
     db.surowa.prepare("UPDATE cases SET file_keys = ? WHERE id = ?").run(JSON.stringify([plik(id), obcy]), id);
-    const r2 = atrapaR2([plik(id), obcy]);
+    const r2 = mockR2([plik(id), obcy]);
     await uruchomRetencje(srodowisko(db, { FILES: r2.r2 }), { tryb: "wykonaj", teraz });
     expect([...r2.obiekty]).toEqual([obcy]);
   });
@@ -129,7 +129,7 @@ describe("Retencja: treść spraw (D1 i R2)", () => {
     const zla = sprawa(db, 40, { created_at: przed(41) });
     const dobra = sprawa(db, 39);
     db.surowa.prepare("UPDATE cases SET file_keys = ? WHERE id = ?").run(JSON.stringify([plik(zla)]), zla);
-    const r2 = atrapaR2([plik(zla)], (k) => k.startsWith(zla));
+    const r2 = mockR2([plik(zla)], (k) => k.startsWith(zla));
     const raport = await uruchomRetencje(srodowisko(db, { FILES: r2.r2 }), { tryb: "wykonaj", teraz });
     expect(wiersz(db, zla).answers).not.toBe("{}");
     expect(wiersz(db, dobra).answers).toBe("{}");
@@ -140,9 +140,9 @@ describe("Retencja: treść spraw (D1 i R2)", () => {
   it("limit na przebieg: raportuje wszystkich kandydatów, przetwarza tylko część", async () => {
     const db = bazaD1();
     for (let i = 0; i < 3; i++) sprawa(db, 40 + i);
-    const raport = await uruchomRetencje(srodowisko(db, { FILES: atrapaR2([]).r2 }), { tryb: "wykonaj", teraz, maksSpraw: 2 });
+    const raport = await uruchomRetencje(srodowisko(db, { FILES: mockR2([]).r2 }), { tryb: "wykonaj", teraz, maksSpraw: 2 });
     expect(raport.kroki.tresc_spraw).toMatchObject({ kandydaci: 3, zmienione: 2 });
-    const reszta = await uruchomRetencje(srodowisko(db, { FILES: atrapaR2([]).r2 }), { tryb: "wykonaj", teraz, maksSpraw: 2 });
+    const reszta = await uruchomRetencje(srodowisko(db, { FILES: mockR2([]).r2 }), { tryb: "wykonaj", teraz, maksSpraw: 2 });
     expect(reszta.kroki.tresc_spraw).toMatchObject({ kandydaci: 1, zmienione: 1 });
   });
 });
@@ -155,7 +155,7 @@ describe("Retencja: tryb próbny", () => {
     db.surowa.prepare("INSERT INTO funnel_events (event, created_at) VALUES ('plan_selected', ?)").run(przed(400));
     db.surowa.prepare("INSERT INTO poczta_dziennik (rodzaj, adres, ok, created_at) VALUES ('x', 'a@b.pl', 1, ?)").run(przed(100));
     const migawka = JSON.stringify(db.surowa.prepare("SELECT * FROM cases").all());
-    const r2 = atrapaR2([plik(id)]);
+    const r2 = mockR2([plik(id)]);
 
     const raport = await uruchomRetencje(srodowisko(db, { FILES: r2.r2 }), { tryb: "proba", teraz });
 
@@ -174,14 +174,14 @@ describe("Retencja: tryb próbny", () => {
 
   it("tryb wykonaj zapisuje raport ostatniego biegu w meta", async () => {
     const db = bazaD1();
-    await uruchomRetencje(srodowisko(db, { FILES: atrapaR2([]).r2 }), { tryb: "wykonaj", teraz });
+    await uruchomRetencje(srodowisko(db, { FILES: mockR2([]).r2 }), { tryb: "wykonaj", teraz });
     const w = db.surowa.prepare("SELECT value FROM meta WHERE key = 'retencja_ostatni_bieg'").get() as { value: string };
     expect(JSON.parse(w.value).kroki.tresc_spraw).toMatchObject({ kandydaci: 0 });
   });
 });
 
 describe("Retencja: pozostałe tabele", () => {
-  it("wyniki biegów silnika: treść po 30 dniach, metadane po 365 dniach", async () => {
+  it("wyniki biegów engine: treść po 30 dniach, metadane po 365 dniach", async () => {
     const db = bazaD1();
     const ins = db.surowa.prepare("INSERT INTO analizy_cli (case_id, ok, wynik, created_at) VALUES (?, 1, ?, ?)");
     ins.run("a", '{"x":1}', przed(31)); ins.run("b", '{"x":2}', przed(10)); ins.run("c", '{"x":3}', przed(400));
@@ -293,7 +293,7 @@ describe("Retencja: pozostałe tabele", () => {
     const mlodsza = sprawa(db, 5 * 365);
     db.surowa.prepare("INSERT INTO analizy_cli (case_id, ok, created_at) VALUES (?, 1, ?)").run(stara, przed(10));
     db.surowa.prepare("INSERT INTO konsultacje (case_id, email, created_at, updated_at) VALUES (?, 'x@example.com', 1, 1)").run(stara);
-    await uruchomRetencje(srodowisko(db, { FILES: atrapaR2([]).r2 }), { tryb: "wykonaj", teraz });
+    await uruchomRetencje(srodowisko(db, { FILES: mockR2([]).r2 }), { tryb: "wykonaj", teraz });
     expect(db.surowa.prepare("SELECT id FROM cases").all()).toEqual([{ id: mlodsza }]);
     expect(licznik(db, "analizy_cli")).toBe(0);
     expect(licznik(db, "konsultacje")).toBe(0);
@@ -344,15 +344,15 @@ describe("Retencja: zegar i trasa wewnętrzna", () => {
   async function zegar(db: BazaTestowa, cron: string, nadpisz = {}) {
     const ctx = kontekst();
     await worker.scheduled({ cron, scheduledTime: Date.now(), noRetry() {} } as ScheduledController,
-      srodowisko(db, { FILES: atrapaR2([]).r2, ...nadpisz }), ctx as unknown as ExecutionContext);
+      srodowisko(db, { FILES: mockR2([]).r2, ...nadpisz }), ctx as unknown as ExecutionContext);
     await ctx.dokoncz();
   }
 
-  it("zegar dobowy 30 2 * * * usuwa po okresach i nie uruchamia strażnika", async () => {
+  it("zegar dobowy 30 2 * * * usuwa po okresach i nie uruchamia monitor", async () => {
     const db = bazaD1();
     const id = sprawa(db, 40);
     const zawieszona = dodajSprawe(db, { status: "analyzing", updated_at: Date.now() - 60 * 60_000 });
-    const wywolania = atrapaFetch();
+    const wywolania = mockFetch();
     await zegar(db, "30 2 * * *");
     expect(wiersz(db, id).answers).toBe("{}");
     expect(wiersz(db, zawieszona).status).toBe("analyzing");
@@ -366,10 +366,10 @@ describe("Retencja: zegar i trasa wewnętrzna", () => {
     expect(wiersz(db, id).answers).not.toBe("{}");
   });
 
-  it("zegar strażnika (*/15) nie uruchamia retencji", async () => {
+  it("zegar monitor (*/15) nie uruchamia retencji", async () => {
     const db = bazaD1();
     const id = sprawa(db, 40);
-    atrapaFetch();
+    mockFetch();
     await zegar(db, "*/15 * * * *");
     expect(wiersz(db, id).answers).not.toBe("{}");
   });
@@ -379,7 +379,7 @@ describe("Retencja: zegar i trasa wewnętrzna", () => {
     const naglowki = new Headers({ "cf-connecting-ip": "203.0.113.77" });
     if (sekret) naglowki.set("X-Worker-Secret", sekret);
     const odp = await worker.fetch(new Request(`https://api.e-kancelaria.app${sciezka}`, { method: metoda, headers: naglowki }),
-      srodowisko(db, { FILES: atrapaR2([]).r2 }), ctx as unknown as ExecutionContext);
+      srodowisko(db, { FILES: mockR2([]).r2 }), ctx as unknown as ExecutionContext);
     await ctx.dokoncz();
     return odp;
   }
@@ -409,7 +409,7 @@ describe("Po retencji: odpowiedzi API dla sprawy bez treści", () => {
     const naglowki = new Headers(init.headers);
     naglowki.set("cf-connecting-ip", "203.0.113.88");
     const odp = await worker.fetch(new Request(`https://api.e-kancelaria.app${sciezka}`, { ...init, headers: naglowki }),
-      srodowisko(db, { FILES: atrapaR2([]).r2 }), ctx as unknown as ExecutionContext);
+      srodowisko(db, { FILES: mockR2([]).r2 }), ctx as unknown as ExecutionContext);
     await ctx.dokoncz();
     return odp;
   }
@@ -417,7 +417,7 @@ describe("Po retencji: odpowiedzi API dla sprawy bez treści", () => {
   it("GET /cases/:id: zakończona sprawa bez wyniku zwraca komunikat o usunięciu, nie wieczne czekanie", async () => {
     const db = bazaD1();
     const id = sprawa(db, 40);
-    await uruchomRetencje(srodowisko(db, { FILES: atrapaR2([]).r2 }), { tryb: "wykonaj", teraz });
+    await uruchomRetencje(srodowisko(db, { FILES: mockR2([]).r2 }), { tryb: "wykonaj", teraz });
     const odp = await zapytaj(db, `/cases/${id}`);
     const dane = await odp.json() as { status: string; error: string };
     expect(dane.status).toBe("error");

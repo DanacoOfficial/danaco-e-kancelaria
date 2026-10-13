@@ -23,10 +23,10 @@ Skrypt robi to sam przez SSH:
 
 ```bash
 R=/danaco-server/danaco-projects/e-kancelaria-app/repositories/aplikacja
-$R/skrypty/wdroz-witryne.sh                         # podgląd kroków, niczego nie zmienia
-$R/skrypty/wdroz-witryne.sh --proba <nazwa>         # wydanie w releases/ + instancja próbna 127.0.0.1:4001
-$R/skrypty/wdroz-witryne.sh --przelacz <katalog>    # przełączenie current na gotowe wydanie (także wycofanie)
-$R/skrypty/wdroz-witryne.sh --wykonaj <nazwa>       # budowa, przełączenie, restart, kontrola
+$R/skrypty/release-website.sh                         # podgląd kroków, niczego nie zmienia
+$R/skrypty/release-website.sh --test-run <nazwa>         # wydanie w releases/ + instancja próbna 127.0.0.1:4001
+$R/skrypty/release-website.sh --przelacz <katalog>    # przełączenie current na gotowe wydanie (także wycofanie)
+$R/skrypty/release-website.sh --wykonaj <nazwa>       # budowa, przełączenie, restart, kontrola
 ```
 
 - `--wykonaj` odmawia, gdy `aplikacja/` ma niezapisane zmiany; plik `WYDANIE` w wydaniu podaje commit.
@@ -34,13 +34,13 @@ $R/skrypty/wdroz-witryne.sh --wykonaj <nazwa>       # budowa, przełączenie, re
   są wkompilowane w budowę — skrypt przekazuje do budowy wyłącznie je, z tego samego pliku.
 - **Pamięć podręczna ISR.** Wydanie jest tylko do odczytu (`ReadOnlyPaths`), a `experimental.isrFlushToDisk=false`.
   `.next/cache` w wydaniu jest dowiązaniem do `/var/lib/ekancelaria/next-cache` (zapisywalne dla usługi).
-- Po restarcie kontrola obejmuje m.in. `/`, `/przepisy/...`, `/sitemap-index.xml`, `/robots.txt`, `/apple-icon`, `/silnik/stan`.
+- Po restarcie kontrola obejmuje m.in. `/`, `/przepisy/...`, `/sitemap-index.xml`, `/robots.txt`, `/apple-icon`, `/engine/stan`.
 - **Pamięć Cloudflare (od 09.10.2026).** Reguła `ekancelaria_strony_prerenderowane` (faza `http_request_cache_settings`
   strefy e-kancelaria.app) trzyma na krawędzi strony apex bez rozszerzenia według `Cache-Control` z Next
   (`s-maxage`; bez nagłówka obejście, `private, no-store` nie trafia do pamięci). Poza regułą: host `login.`, `/api/`,
-  `/silnik/`, `/administracja`, `/_next/`, żądania RSC (nagłówki `rsc`, `next-router-*`, parametr `_rsc`) i ciasteczko
+  `/engine/`, `/administracja`, `/_next/`, żądania RSC (nagłówki `rsc`, `next-router-*`, parametr `_rsc`) i ciasteczko
   `ek_session`. Przeglądarka dostaje nagłówki originu bez zmian. Każde przełączenie wydania (`--wykonaj`, `--przelacz`,
-  `--wycofaj`) czyści pamięć hosta `e-kancelaria.app` przed kontrolą; nieudane czyszczenie cofa wydanie. Token:
+  `--rollback`) czyści pamięć hosta `e-kancelaria.app` przed kontrolą; nieudane czyszczenie cofa wydanie. Token:
   `DANACO_CF_TOKEN_PAMIECI_EKANCELARIA` w `/etc/danaco/secrets/api/cloudflare.env` na danaco-nexus (tylko ta strefa: Cache Purge,
   Cache Settings, Zone Read). Wyłączenie reguły: `PUT /zones/<strefa>/rulesets/phases/http_request_cache_settings/entrypoint`
   z `"rules": []`, potem czyszczenie hosta.
@@ -60,10 +60,10 @@ repozytorium (`cp` do `infrastruktura/...`), inaczej następna instalacja ją co
 
 Zasoby `infrastruktura/statyczne` (ikona, tła) Caddy serwuje wprost z repozytorium, z pominięciem aplikacji.
 
-Skrypt instaluje też `/usr/local/sbin/ekancelaria-alarm.py` (strażnik) i `/usr/local/sbin/ekancelaria-retencja.py`
+Skrypt instaluje też `/usr/local/sbin/ekancelaria-monitor.py` (monitor) i `/usr/local/sbin/ekancelaria-retention.py`
 (retencja plików serwera z `infrastruktura/retencja/retencja_ekancelaria.py`: wyniki, przebiegi i sprawy CRS,
-transkrypty CLI, PDF — 30 dni, rotowane dzienniki Caddy — 90 dni; timer `ekancelaria-retencja.timer` o 03:40 UTC;
-próba bez usuwania: `sudo python3 /usr/local/sbin/ekancelaria-retencja.py --szczegoly`; opis: `RETENCJA-DANYCH.md`).
+transkrypty CLI, PDF — 30 dni, rotowane dzienniki Caddy — 90 dni; timer `ekancelaria-retention.timer` o 03:40 UTC;
+próba bez usuwania: `sudo python3 /usr/local/sbin/ekancelaria-retention.py --szczegoly`; opis: `RETENCJA-DANYCH.md`).
 
 **Brama Caddy (wszystkie domeny serwera).** Od 07.10.2026 działa na koncie `caddy` (bez sudo, `ProtectSystem=strict`,
 zapis tylko w `/var/lib/caddy` i `/danaco-server/danaco-services/logs`); opis w `/danaco-server/danaco-services/caddy/README.md`. Walidacja
@@ -81,7 +81,7 @@ dostają zapisu grupy, nawet po `chmod g+w`. Skrypty wydań ustawiają `g=rX`. P
 
 ## 3. Worker (api.e-kancelaria.app)
 
-Źródła: `repositories/aplikacja/worker`. Tryb analiz: `SILNIK_TRYB = "wylacznie"` (tylko Claude Code CLI; API Anthropic
+Źródła: `repositories/aplikacja/worker`. Tryb analiz: `ENGINE_TRYB = "wylacznie"` (tylko Claude Code CLI; API Anthropic
 nieaktywne). Wdrożenie wymaga tokenu Cloudflare z uprawnieniem Workers (na danaco-server go nie ma; dostępny token
 `DANACO_CF_API_TOKEN` obejmuje DNS strefy). Budowa i wdrożenie na danaco-nexus:
 
@@ -108,20 +108,20 @@ Zostaje działające wydanie i jedno poprzednie; starsze usuwa się (do kosza) p
 
 ## Dane do pisma i nagłówek sprawy (gałąź dane-sprawy, 07.10.2026) — kolejność wdrożenia
 
-Zmiana obejmuje silnik (`wynik.sprawa` w każdym pakiecie), Worker (kolumny `cases.dane_pisma`, `cases.dane_pisma_at`),
+Zmiana obejmuje engine (`wynik.sprawa` w każdym pakiecie), Worker (kolumny `cases.dane_pisma`, `cases.dane_pisma_at`),
 generator PDF (komparycja i metryka z nagłówka sprawy i danych klienta) oraz witrynę (formularz w kreatorze i na stronie
 wyniku, trasa `POST /api/dokumenty/usun`). Każdy krok jest wstecznie zgodny z poprzednim stanem pozostałych, więc kolejność
 chroni przed 404/500, nie przed utratą danych:
 
 1. **Migracja D1** (danaco-nexus): `wrangler d1 execute lexai-db --remote --file=src/db/migracje/2026-10-07-dane-pisma.sql`.
    Addytywna; wycofanie: D1 Time Travel.
-2. **Generator PDF**: `skrypty/wydanie-uslug.sh` (restart `ekancelaria-generator-pdf`). Stary generator ignoruje `dane_pisma`.
-3. **Silnik**: restart `ekancelaria-silnik` wyłącznie przy `w_toku: 0` (`curl 127.0.0.1:8792/stan`). Stary silnik ignoruje `dane_stron`
+2. **Generator PDF**: `skrypty/release-services.sh` (restart `ekancelaria-pdf-generator`). Stary generator ignoruje `dane_pisma`.
+3. **Engine**: restart `ekancelaria-analysis-service` wyłącznie przy `w_toku: 0` (`curl 127.0.0.1:8792/stan`). Stary engine ignoruje `dane_stron`
    i nie zwraca `sprawa` — generator czyta wtedy sąd, sygnaturę i wartość sporu z treści analizy.
-4. **Worker**: `skrypty/wdroz-workera.sh` (po migracji; bez niej `POST /cases` kończy się błędem kolumny).
-5. **Witryna**: `skrypty/wdroz-witryne.sh --wykonaj <nazwa>` (po Workerze; formularz woła `POST /cases/:id/dane-pisma`).
+4. **Worker**: `skrypty/release-worker.sh` (po migracji; bez niej `POST /cases` kończy się błędem kolumny).
+5. **Witryna**: `skrypty/release-website.sh --wykonaj <nazwa>` (po Workerze; formularz woła `POST /cases/:id/dane-pisma`).
    Środowisko witryny musi mieć `WORKER_SECRET` (trasa `/api/dokumenty/usun` odrzuca żądania bez niego).
 
 Kontrola po wdrożeniu: nowa sprawa z danymi w kreatorze → w D1 `dane_pisma` wypełnione (bez wypisywania wartości),
-PDF pisma ma imię, adres i sygnaturę w komparycji, `_meta.sprawa_odrzucone` w wyniku silnika pokazuje, co kontrola materiału klienta
+PDF pisma ma imię, adres i sygnaturę w komparycji, `_meta.sprawa_odrzucone` w wyniku engine pokazuje, co kontrola materiału klienta
 usunęła z nagłówka. Polityka prywatności obowiązuje od 08.10.2026 (`WERSJE_DOKUMENTOW.prywatnosc`).

@@ -65,7 +65,7 @@ export interface StanSprzedazy {
     nieudanych: number;
     ostatnieNieudane: Array<{ rodzaj: string; adres: string; blad: string; kiedy: number }>;
   };
-  silnik?: {
+  engine?: {
     biegow: number;
     udanych: number;
     nieudanych: number;

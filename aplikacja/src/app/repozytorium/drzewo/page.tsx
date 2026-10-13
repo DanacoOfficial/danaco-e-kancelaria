@@ -3,7 +3,7 @@ import Link from "next/link";
 import { czyZalogowany } from "@/lib/sesja";
 import { drzewoAktow } from "@/lib/repozytorium-lex";
 import UkladBazy, { BramkaBazy, BladOdczytu, Stronicowanie } from "@/components/lex/UkladBazy";
-import { kluczDoSegmentu } from "../most";
+import { kluczDoSegmentu } from "../przepisy-proxy";
 
 export const metadata: Metadata = {
   title: "Drzewo repozytorium prawa — Danaco LEX",

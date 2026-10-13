@@ -8,7 +8,7 @@ const { DatabaseSync } = wymagaj("node:sqlite") as typeof import("node:sqlite");
 
 const KATALOG = path.join(__dirname, "..", "src", "db");
 const SCHEMAT = readFileSync(path.join(KATALOG, "schema.sql"), "utf8");
-const MIGAWKA = readFileSync(path.join(__dirname, "schemat-d1-produkcja.sql"), "utf8");
+const MIGAWKA = readFileSync(path.join(__dirname, "schemat-d1-production.sql"), "utf8");
 const MIGRACJE = readdirSync(path.join(KATALOG, "migracje")).filter((f) => f.endsWith(".sql")).sort();
 
 type Baza = InstanceType<typeof DatabaseSync>;

@@ -1,5 +1,5 @@
 // Klient usługi repozytorium prawa (danaco-data:8015) — wyłącznie po stronie
-// serwera. Osobny od `lib/przepisy.ts` (most 3200 → API 8761): tamten obsługuje
+// serwera. Osobny od `lib/przepisy.ts` (proxy 3200 → API 8761): tamten obsługuje
 // wyszukiwanie i kartę wyniku, ta usługa oddaje gotowe drzewa, wykazy
 // komentarzy, linii orzeczniczych i klauzul oraz karty pojedynczych pozycji.
 

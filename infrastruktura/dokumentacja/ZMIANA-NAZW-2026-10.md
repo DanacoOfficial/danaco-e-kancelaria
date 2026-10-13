@@ -570,9 +570,11 @@ Powrót jest możliwy do końca kroku C bez utraty danych (dane przeniesione `mv
   (`danaco-code-cli zloz`, zero odwołań do `ekancelaria-engine.env`); (2) nikt nie woła już `/silnik/*`: 13.10 jedynym
   wołającym była diagnostyka (`User-Agent: danaco-diagnostic`, cel „e-kancelaria.app: proxy analiz” w
   `diagnostic-config/ustawienia-danaco-server.json` wydania danaco-diagnostic `de78201` na danaco-nexus). Kopia serwerowa
-  (`danaco-serwer-config/diagnostic/server/ustawienia.json`) wskazuje `/engine/stan` od 13.10 17:28 UTC; diagnostyka nexusa
-  pobiera cele sąsiada z serwera (`data/strony-cele-sasiadow.json`, odświeżone 17:30) — od 17:30 proxy dostaje wyłącznie
-  `/engine/stan`. Przed usunięciem aliasu sprawdzić:
+  (`danaco-serwer-config/diagnostic/server/ustawienia.json`, `/etc/danaco/secrets/danaco-diagnostic/ustawienia.json`) wskazuje
+  `/engine/stan` od 13.10 17:28 UTC i nexus przejął ten cel sąsiada (`data/strony-cele-sasiadow.json`), ale diagnostyka
+  danaco-server (adres 193.70.46.37) nadal woła `/silnik/stan` co minutę z celu wbudowanego w jej wydanie
+  (`app/diagnostic-config/ustawienia-danaco-server.json`, projekt danaco-diagnostic, P-17 „adresy publiczne bez zmian”).
+  Przed krokiem E zmienić ten cel na `/engine/stan` wydaniem danaco-diagnostic, potem sprawdzić:
   `sudo journalctl -u ekancelaria-analysis-proxy --since -24h -o cat | grep -c '/silnik/'` → 0.
 * Sekret Workera `SILNIK_SEKRET` (`wrangler secret delete SILNIK_SEKRET`), alias `/silnik/*` w Caddy.
 * Stare pliki env (`ekancelaria-silnik*.env`, `ekancelaria-most*.env`, `ekancelaria-lexarena*.env` ze starymi nazwami),

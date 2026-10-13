@@ -566,6 +566,13 @@ Powrót jest możliwy do końca kroku C bez utraty danych (dane przeniesione `mv
 
 ### E. Po wydaniu (po tygodniu bez problemów, na polecenie właściciela)
 
+* **Warunki wstępne (stan 13.10.2026 po wydaniu):** (1) miejsca Code CLI e-kancelarii złożone ponownie — spełnione 13.10
+  (`danaco-code-cli zloz`, zero odwołań do `ekancelaria-engine.env`); (2) nikt nie woła już `/silnik/*`: 13.10 jedynym
+  wołającym była diagnostyka (`User-Agent: danaco-diagnostic`, cel „e-kancelaria.app: proxy analiz” w
+  `diagnostic-config/ustawienia-danaco-server.json` wydania danaco-diagnostic `de78201` na danaco-nexus). Kopia serwerowa
+  (`danaco-serwer-config/diagnostic/server/ustawienia.json`) wskazuje `/engine/stan` od 13.10; konfigurację diagnostyki na
+  nexusie przestawić na `/engine/stan` jej wydaniem, a przed usunięciem aliasu sprawdzić:
+  `sudo journalctl -u ekancelaria-analysis-proxy --since -24h -o cat | grep -c '/silnik/'` → 0.
 * Sekret Workera `SILNIK_SEKRET` (`wrangler secret delete SILNIK_SEKRET`), alias `/silnik/*` w Caddy.
 * Stare pliki env (`ekancelaria-silnik*.env`, `ekancelaria-most*.env`, `ekancelaria-lexarena*.env` ze starymi nazwami),
   kwarantanna jednostek, katalog `$TMPDIR/stare-f274f02`.

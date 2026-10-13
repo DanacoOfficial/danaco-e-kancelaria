@@ -15,7 +15,7 @@ mark: Danaco Core CRS
 # Zmiana nazw technicznych 2026-10 — czynności przy wydaniu
 
 Podstawa: `docs/decyzje-wlasciciela-2026-10-08.md` § 14 pkt 6 i 9 (decyzje z 12.10.2026, wieczór). Kod: gałąź
-`zmiana-nazw-technicznych` (start z `main` f274f02). Ta gałąź zmienia wyłącznie repozytorium; nic poza nim nie zostało
+`zmiana-nazw-slownik-b` (start z `main` f274f02). Ta gałąź zmienia wyłącznie repozytorium; nic poza nim nie zostało
 zmienione. Wszystko, co jest poza repozytorium (`/etc`, `/usr/local/sbin`, `danaco-config`, Cloudflare, dane), robi się
 dopiero w oknie wydania, według sekcji 3. Zgodnie z § 14 pkt 5 jest to część jednego wydania: platforma + engine LexAI Pro +
 engine LexArena.
@@ -40,19 +40,19 @@ engine LexArena.
 | `engine/test_piaskownica.py` | `engine/test_sandbox.py` |
 | `engine/testy/polecenia-miejsc/` | `engine/testy/polecenia-config/` |
 | `infrastruktura/silnik/` (wzór env) | `infrastruktura/engine/` |
-| `infrastruktura/most/` (`most.py`, `test_most.py`) | `infrastruktura/engine-proxy/` (`engine_proxy.py`, `test_engine_proxy.py`) |
-| `infrastruktura/most-przepisy/` (`most_przepisy.py`) | `infrastruktura/lex-proxy/` (`lex_proxy.py`) |
-| `infrastruktura/most-instytucje/` (`most_instytucje.py`) | `infrastruktura/lex-instytucje-proxy/` (`lex_instytucje_proxy.py`) |
+| `infrastruktura/most/` (`most.py`, `test_most.py`) | `infrastruktura/analysis-proxy/` (`analysis_proxy.py`, `test_analysis_proxy.py`) |
+| `infrastruktura/most-przepisy/` (`most_przepisy.py`) | `infrastruktura/przepisy-proxy/` (`przepisy_proxy.py`) |
+| `infrastruktura/most-instytucje/` (`most_instytucje.py`) | `infrastruktura/instytucje-proxy/` (`instytucje_proxy.py`) |
 | `infrastruktura/monitoring/alarm_ekancelaria.py`, `test_alarm.py` | `infrastruktura/monitoring/monitor_ekancelaria.py`, `test_monitor.py` |
-| `infrastruktura/systemd/wydania-uslug/ekancelaria-most.30-wydanie.conf` | `infrastruktura/systemd/service-releases/ekancelaria-engine-proxy.30-release.conf` |
+| `infrastruktura/systemd/wydania-uslug/ekancelaria-most.30-wydanie.conf` | `infrastruktura/systemd/service-releases/ekancelaria-analysis-proxy.30-release.conf` |
 | `skrypty/wydanie-danaco-core-lexai-pro.sh` | `skrypty/release-danaco-core-lexai-pro.sh` |
 | `skrypty/wydanie-danaco-core-lexarena.sh` | `skrypty/release-danaco-core-lexarena.sh` |
-| `skrypty/wydanie-uslug.sh` | `skrypty/release-services.sh` (argument usługi: `engine-proxy`) |
+| `skrypty/wydanie-uslug.sh` | `skrypty/release-services.sh` (argument usługi: `analysis-proxy`) |
 | `skrypty/wdroz-witryne.sh`, `skrypty/wdroz-workera.sh` | `skrypty/release-website.sh`, `skrypty/release-worker.sh` |
 | `skrypty/punkty-przywracania.sh` | `skrypty/rollback-points.sh` |
 | `skrypty/lighthouse-proba.sh` | `skrypty/lighthouse-test-run.sh` |
-| `aplikacja/src/app/repozytorium/most.ts` (+ test) | `aplikacja/src/app/repozytorium/lex-proxy.ts` (+ test) |
-| `aplikacja/src/lib/rozmowa-silnik.ts` (+ test) | `aplikacja/src/lib/rozmowa-engine.ts` (+ test) |
+| `aplikacja/src/app/repozytorium/most.ts` (+ test) | `aplikacja/src/app/repozytorium/przepisy-proxy.ts` (+ test) |
+| `aplikacja/src/lib/rozmowa-silnik.ts` (+ test) | `aplikacja/src/lib/lex-analysis-client.ts` (+ test; klient usługi analizy LEX) |
 | `worker/src/lib/silnik-cli.ts` | `worker/src/lib/engine-cli.ts` |
 | `worker/test/atrapy.ts`, `straznik.test.ts` | `worker/test/mocks.ts`, `monitor.test.ts` |
 | `worker/test/schemat-d1-produkcja.sql` | `worker/test/schemat-d1-production.sql` |
@@ -70,20 +70,29 @@ engine LexArena.
 
 ### 1.3 Jednostki systemd (repozytorium: `infrastruktura/systemd/`)
 
-| Stara jednostka | Nowa jednostka | Stan na serwerze dziś |
-|---|---|---|
-| `ekancelaria-silnik.service` (+ `.d/10-grupa-i-wyjscie.conf`, `20-umask-etap2.conf`) | `ekancelaria-engine.service` (+ te same pliki `.d`) | enabled |
-| `ekancelaria-silnik-przedsionek.service` | `ekancelaria-engine-staging.service` | enabled |
-| `ekancelaria-lexarena.service` | `ekancelaria-lexarena-engine.service` | jeszcze nie zainstalowana |
-| `ekancelaria-lexarena-przedsionek.service` | `ekancelaria-lexarena-engine-staging.service` | jeszcze nie zainstalowana |
-| `ekancelaria-most.service` (+ `.d/10-wyjscie.conf`) | `ekancelaria-engine-proxy.service` | enabled |
-| `ekancelaria-most-przepisy.service` (+ `.d`) | `ekancelaria-lex-proxy.service` | enabled |
-| `ekancelaria-most-instytucje.service` (+ `.d`) | `ekancelaria-lex-instytucje-proxy.service` | enabled |
-| `ekancelaria-alarm.service`, `ekancelaria-alarm.timer` | `ekancelaria-monitor.service`, `ekancelaria-monitor.timer` | timer enabled |
-| `ekancelaria-alarm-szybki.service`, `.timer` | `ekancelaria-monitor-szybki.service`, `.timer` | timer enabled |
+Nazwy według słownika B (`danaco-diagnostic/docs/plan-zmiany-nazw.md` §1, E11g i §12: usługa analizy to
+`ekancelaria-analysis-service`, nie dosłowne `engine`). Kolumna „stan” — odczyt `systemctl` z 13.10.2026 15:40 UTC.
+Wariant pośredni A (`ekancelaria-engine*`, `-engine-proxy`, `-lex-proxy`, `-lex-instytucje-proxy`, `-monitor-szybki`,
+`-lexarena-engine*`) był zainstalowany tylko w staging; w B jest zastępowany tak samo jak nazwy dawne.
 
-Bez zmian: `e-kancelaria.service`, `ekancelaria-generator-pdf.service`, `ekancelaria-retencja.*`, `ekancelaria-gsc-kontrola.*`,
-`ekancelaria-licznik-googlebota.*` oraz `danaco-lex-most-ekancelaria.service` (patrz sekcja 4).
+| Dawna jednostka (produkcja) | Wariant A (tylko staging) | Nowa jednostka (B) | Stan na serwerze 13.10 |
+|---|---|---|---|
+| `ekancelaria-silnik.service` (+ `.d/10-grupa-i-wyjscie.conf`, `20-umask-etap2.conf`) | — | `ekancelaria-analysis-service.service` (+ te same pliki `.d`) | dawna: enabled, active |
+| `ekancelaria-silnik-przedsionek.service` | `ekancelaria-engine-staging.service` | `ekancelaria-analysis-service-staging.service` | dawna: disabled; A: active (drop-in `90-przed-oknem-2026-10.conf`) |
+| — | — | `ekancelaria-lexarena.service` | brak (pierwsza instalacja produkcji LexAreny) |
+| — | `ekancelaria-lexarena-engine-staging.service` | `ekancelaria-lexarena-staging.service` | A: active |
+| `ekancelaria-most.service` (+ `.d/10-wyjscie.conf`) | — | `ekancelaria-analysis-proxy.service` | dawna: enabled, active |
+| `ekancelaria-most-przepisy.service` (+ `.d`) | — | `ekancelaria-przepisy-proxy.service` | dawna: enabled, active |
+| `ekancelaria-most-instytucje.service` (+ `.d`) | — | `ekancelaria-instytucje-proxy.service` | dawna: enabled, active |
+| `ekancelaria-alarm.service`, `.timer` | — | `ekancelaria-monitor.service`, `.timer` | timer enabled |
+| `ekancelaria-alarm-szybki.service`, `.timer` | — | `ekancelaria-monitor-fast.service`, `.timer` | timer enabled |
+| `ekancelaria-generator-pdf.service` | — | `ekancelaria-pdf-generator.service` (port 3500 — dawną zatrzymać przed startem nowej) | dawna: enabled, active |
+| `ekancelaria-retencja.service`, `.timer` (+ `/usr/local/sbin/ekancelaria-retencja.py`) | — | `ekancelaria-retention.service`, `.timer` (+ `/usr/local/sbin/ekancelaria-retention.py`) | timer enabled |
+| `ekancelaria-gsc-kontrola.service`, `.timer` | — | `ekancelaria-gsc-check.service`, `.timer` | timer enabled |
+| `ekancelaria-licznik-googlebota.service`, `.timer` | — | `ekancelaria-googlebot-counter.service`, `.timer` | timer enabled |
+
+Bez zmian: `e-kancelaria.service` (nazwa własna). `danaco-lex-mcp-ekancelaria.service` działa już pod nową nazwą (dostarcza
+ją projekt danaco-lex); martwa kopia `danaco-lex-most-ekancelaria.service` została usunięta z tego repozytorium.
 
 Instalacja nowych plików: `skrypty/instaluj-infrastrukture.sh` (podgląd, potem `--wykonaj`). Skrypt nie usuwa starych
 jednostek ani starych plików z `/etc`; robi to sekcja 3.
@@ -149,20 +158,21 @@ bez kopiowania, bez utraty danych; katalog docelowy nie może wcześniej istnie�
 |---|---|
 | `environments/production/data/silnik` | `environments/production/data/engine` |
 | `environments/staging/data/silnik` | `environments/staging/data/engine` |
-| `environments/production/data/most` | `environments/production/data/engine-proxy` |
+| `environments/production/data/most` | `environments/production/data/analysis-proxy` |
 | `environments/production/data/alarm` | `environments/production/data/monitor` |
 | `/danaco-server/danaco-services/logs/e-kancelaria-app/production/mosty/` | `.../production/proxy/` |
-| `mosty/ekancelaria-most.log` | `proxy/ekancelaria-engine-proxy.log` |
-| `mosty/ekancelaria-most-przepisy.log` | `proxy/ekancelaria-lex-proxy.log` |
-| `mosty/ekancelaria-most-instytucje.log` (jeśli jest) | `proxy/ekancelaria-lex-instytucje-proxy.log` |
-| `/var/lib/ekancelaria-silnik` (ścieżka zapisu w `miejsce.json`; katalog nie istnieje) | `/var/lib/ekancelaria-engine` |
+| `mosty/ekancelaria-most.log` | `proxy/ekancelaria-analysis-proxy.log` |
+| `mosty/ekancelaria-most-przepisy.log` | `proxy/ekancelaria-przepisy-proxy.log` |
+| `mosty/ekancelaria-most-instytucje.log` (jeśli jest) | `proxy/ekancelaria-instytucje-proxy.log` |
+| `/var/lib/ekancelaria-silnik` (ścieżka zapisu w `miejsce.json`; katalog nie istnieje) | `/var/lib/ekancelaria-analysis-service` |
 | `/var/lib/ekancelaria-alarm/konta-cli` (cel wyniku kontroli kont) | `/var/lib/ekancelaria-monitor/konta-cli` |
 | `releases/danaco-core-lexai-pro/.poprzednie-produkcja` | `.poprzednie-production` |
-| `releases/most/` (kanał wydań proxy, jeszcze nieużywany) | `releases/engine-proxy/` |
+| `releases/most/` (kanał wydań proxy, jeszcze nieużywany) | `releases/analysis-proxy/` |
 | `/usr/local/sbin/ekancelaria-alarm.py` | `/usr/local/sbin/ekancelaria-monitor.py` |
 
-Użytkownik i grupa systemowa `ekancelaria-silnik` (uid 982, gid 977, dom `.../data/silnik`) -> `ekancelaria-engine`
-(`usermod -l`, `groupmod -n`; numeryczne uid i gid zostają, więc prawa do plików i ACL nie wymagają zmian).
+Użytkownik i grupa systemowa `ekancelaria-silnik` (uid 982, gid 977) zostają pod tą nazwą (plan-zmiany-nazw.md P-5: nazwę konta
+zmienia się wyłącznie na decyzję właściciela, razem z `User=` i ACL). Zmienia się tylko katalog domowy `.../data/silnik` ->
+`.../data/engine` (krok B3).
 
 ## 2. Poza repozytorium (do zmiany przy wydaniu)
 
@@ -171,20 +181,27 @@ Użytkownik i grupa systemowa `ekancelaria-silnik` (uid 982, gid 977, dom `.../d
 Nowe pliki powstają obok starych (stare zostają do końca weryfikacji). Wartości nie trafiają na ekran; zmieniają się
 wyłącznie nazwy kluczy i ścieżki w wartościach (sekcja A3). Właściciel i tryb jak w pliku źródłowym.
 
-| Stary plik | Nowy plik | Reguła nazw kluczy |
+| Źródło | Nowy plik (B) | Reguła nazw kluczy |
 |---|---|---|
-| `ekancelaria-silnik.env` | `ekancelaria-engine.env` | `engine.sed` + `wartosci.sed` + `sciezki.sed` |
-| `ekancelaria-silnik-przedsionek.env` | `ekancelaria-engine-staging.env` | `engine.sed` + `wartosci.sed` + `sciezki.sed` |
-| `ekancelaria-lexarena.env` | `ekancelaria-lexarena-engine.env` | `lexarena.sed` + `wartosci.sed` + `sciezki.sed` |
-| `ekancelaria-lexarena-przedsionek.env` | `ekancelaria-lexarena-engine-staging.env` | `lexarena.sed` + `wartosci.sed` + `sciezki.sed` |
-| `ekancelaria-most.env` | `ekancelaria-engine-proxy.env` | `proxy.sed` + `wartosci.sed` + `sciezki.sed` |
-| `ekancelaria-most-przepisy.env` | `ekancelaria-lex-proxy.env` | `proxy.sed` + `wartosci.sed` + `sciezki.sed` |
-| `ekancelaria-most-instytucje.env` | `ekancelaria-lex-instytucje-proxy.env` | `proxy.sed` + `wartosci.sed` + `sciezki.sed` |
+| `ekancelaria-silnik.env` (produkcja, dawne klucze) | `ekancelaria-analysis-service.env` | `engine.sed` + `wartosci.sed` + `sciezki.sed` |
+| `ekancelaria-engine-staging.env` (wariant A, klucze już `ENGINE_*`; używa go dziś staging) | `ekancelaria-analysis-service-staging.env` | tylko `sciezki.sed` (kopia z nową nazwą) |
+| `ekancelaria-lexarena-engine.env` (wariant A, klucze już `LEXARENA_ENGINE_*`) | `ekancelaria-lexarena.env` — **kolizja nazwy**: jeśli plik `ekancelaria-lexarena.env` z dawnymi kluczami `LEXARENA_*` istnieje, najpierw przenieść go do kwarantanny (krok A3, nie nadpisywać) | tylko `sciezki.sed` |
+| `ekancelaria-lexarena-engine-staging.env` (wariant A) | `ekancelaria-lexarena-staging.env` | tylko `sciezki.sed` |
+| `ekancelaria-most.env` | `ekancelaria-analysis-proxy.env` | `proxy.sed` + `wartosci.sed` + `sciezki.sed` |
+| `ekancelaria-most-przepisy.env` | `ekancelaria-przepisy-proxy.env` | `proxy.sed` + `wartosci.sed` + `sciezki.sed` |
+| `ekancelaria-most-instytucje.env` | `ekancelaria-instytucje-proxy.env` | `proxy.sed` + `wartosci.sed` + `sciezki.sed` |
+| `ekancelaria-generator-pdf.env` | `ekancelaria-pdf-generator.env` | bez zmiany kluczy (`GENERATOR_PDF_*`); kopia z nową nazwą |
 | `ekancelaria.env` (aplikacja; nazwa pliku bez zmiany) | ten sam plik | `aplikacja.sed` (klucze w pliku; ścieżki w wartościach nie występują) |
-| `mcp-lex-ekancelaria.json`, `most-ekancelaria.env`, `ekancelaria-generator-pdf.env` | bez zmian | — |
+| `mcp-lex-ekancelaria.json`; `mcp-ekancelaria.env` (projekt danaco-lex, już po zmianie) | bez zmian | — |
+
+`ekancelaria-analysis-service-staging.service` wczytuje kolejno `ekancelaria-analysis-service.env` i
+`-staging.env` (tak jak dziś A: `ekancelaria-engine.env` + `ekancelaria-engine-staging.env`). Po kroku A3 porównać same
+nazwy kluczy (bez wartości) nowego `ekancelaria-analysis-service.env` z A-owym `ekancelaria-engine.env`:
+`diff <(sudo cut -d= -f1 $E/ekancelaria-engine.env | sort) <(sudo cut -d= -f1 $E/ekancelaria-analysis-service.env | sort)` —
+różnica oznacza, że staging A działał na innym zestawie kluczy niż produkcja; rozstrzygnąć przed oknem.
 
 Konto `ekancelaria-silnik` jest grupą pliku (`root:ekancelaria-silnik`, 0640) dla env engine i LexArena oraz dla
-`mcp-lex-ekancelaria.json`; po `groupmod -n` grupa nazywa się `ekancelaria-engine`, a pliki zachowują gid.
+`mcp-lex-ekancelaria.json`; nazwa grupy zostaje (P-5), nowe pliki dostają tę samą grupę (`chown --reference`).
 
 Reguły `*.sed` (do `$TMPDIR`, kolejność ma znaczenie; każda dotyczy klucza na początku wiersza, także w wierszach
 zakomentowanych):
@@ -241,15 +258,21 @@ s/^(#?[[:space:]]*)DANACO_LEX_ROZMOWA_SILNIK_LIMIT_MS=/\1DANACO_LEX_ROZMOWA_ENGI
 
 # sciezki.sed (wartości: ścieżki w kluczach wszystkich plików engine, proxy i lexarena)
 s#(/e-kancelaria-app/environments/(production|staging)/data)/silnik#\1/engine#g
-s#(/e-kancelaria-app/environments/(production|staging)/data)/most#\1/engine-proxy#g
+s#(/e-kancelaria-app/environments/(production|staging)/data)/most#\1/analysis-proxy#g
 s#(/e-kancelaria-app/environments/(production|staging)/data)/alarm#\1/monitor#g
 s#(/danaco-core-(lexai-pro|lexarena))/silnik#\1/engine#g
 s#(/danaco-core-lexai-pro)/wtyczka#\1/plugin#g
 s#(/danaco-core-(lexai-pro|lexarena))/agenci#\1/agents#g
 s#(/logs/e-kancelaria-app/(production|staging))/mosty#\1/proxy#g
-s#/ekancelaria-most-przepisy\.log#/ekancelaria-lex-proxy.log#g
-s#/ekancelaria-most\.log#/ekancelaria-engine-proxy.log#g
-s#/var/lib/ekancelaria-silnik#/var/lib/ekancelaria-engine#g
+s#/ekancelaria-most-przepisy\.log#/ekancelaria-przepisy-proxy.log#g
+s#/ekancelaria-most\.log#/ekancelaria-analysis-proxy.log#g
+s#/var/lib/ekancelaria-silnik#/var/lib/ekancelaria-analysis-service#g
+# wariant A -> B (pliki env stagingu A)
+s#(/e-kancelaria-app/environments/(production|staging)/data)/engine-proxy#\1/analysis-proxy#g
+s#/ekancelaria-lex-instytucje-proxy\.log#/ekancelaria-instytucje-proxy.log#g
+s#/ekancelaria-lex-proxy\.log#/ekancelaria-przepisy-proxy.log#g
+s#/ekancelaria-engine-proxy\.log#/ekancelaria-analysis-proxy.log#g
+s#/var/lib/ekancelaria-engine#/var/lib/ekancelaria-analysis-service#g
 
 # wartosci.sed (wartości kluczy etapu i nazwa pliku podłączenia; stosować po regułach kluczy, bo wiersze mają już nowe klucze)
 s/^(#?[[:space:]]*(LEXARENA_ENGINE_|ENGINE_)ETAP=)przedsionek$/\1staging/
@@ -302,7 +325,7 @@ Polecenia z `worker/` (token API z `/etc/danaco/secrets/api/cloudflare.env`, war
 w argumentach ani na ekranie):
 
 ```bash
-sudo awk -F= '$1=="PROXY_SECRET"{sub(/^[^=]*=/,""); printf "%s", $0}' /etc/danaco/secrets/e-kancelaria-app/ekancelaria-engine-proxy.env \
+sudo awk -F= '$1=="PROXY_SECRET"{sub(/^[^=]*=/,""); printf "%s", $0}' /etc/danaco/secrets/e-kancelaria-app/ekancelaria-analysis-proxy.env \
   | npx wrangler secret put ENGINE_SECRET
 ```
 
@@ -315,16 +338,16 @@ Wdrożenie: `skrypty/release-worker.sh --test-run` (bramki), potem `skrypty/rele
 
 | Plik | Pole | Stara wartość | Nowa wartość |
 |---|---|---|---|
-| `danaco-e-kancelaria-config/lexaipro/miejsce.json` | `konto` | `ekancelaria-silnik` | `ekancelaria-engine` |
-| to samo | `terytorium.zapis[0]` | `/var/lib/ekancelaria-silnik` | `/var/lib/ekancelaria-engine` |
-| to samo | `jednostka.nazwy` | `ekancelaria-silnik.service`, `ekancelaria-silnik-przedsionek.service` | `ekancelaria-engine.service`, `ekancelaria-engine-staging.service` |
-| `danaco-e-kancelaria-config/lexarena/miejsce.json` | `konto`, `terytorium.zapis[0]`, `jednostka.nazwy` | `ekancelaria-silnik`, `/var/lib/ekancelaria-silnik`, `ekancelaria-lexarena.service`, `ekancelaria-lexarena-przedsionek.service` | `ekancelaria-engine`, `/var/lib/ekancelaria-engine`, `ekancelaria-lexarena-engine.service`, `ekancelaria-lexarena-engine-staging.service` |
-| `danaco-e-kancelaria-config/pan-paragraf/miejsce.json` | `konto`, `terytorium.zapis[0]` | `ekancelaria-silnik`, `/var/lib/ekancelaria-silnik` | `ekancelaria-engine`, `/var/lib/ekancelaria-engine` |
+| `danaco-e-kancelaria-config/lexaipro/miejsce.json` | `konto` | `ekancelaria-silnik` | bez zmiany (P-5) |
+| to samo | `terytorium.zapis[0]` | `/var/lib/ekancelaria-silnik` | `/var/lib/ekancelaria-analysis-service` |
+| to samo | `jednostka.nazwy` | `ekancelaria-silnik.service`, `ekancelaria-silnik-przedsionek.service` | `ekancelaria-analysis-service.service`, `ekancelaria-analysis-service-staging.service` |
+| `danaco-e-kancelaria-config/lexarena/miejsce.json` | `konto`, `terytorium.zapis[0]`, `jednostka.nazwy` | `ekancelaria-silnik`, `/var/lib/ekancelaria-silnik`, `ekancelaria-lexarena.service`, `ekancelaria-lexarena-przedsionek.service` | `ekancelaria-silnik` (P-5), `/var/lib/ekancelaria-analysis-service`, `ekancelaria-lexarena.service`, `ekancelaria-lexarena-staging.service` |
+| `danaco-e-kancelaria-config/pan-paragraf/miejsce.json` | `konto`, `terytorium.zapis[0]` | `ekancelaria-silnik`, `/var/lib/ekancelaria-silnik` | `ekancelaria-silnik` (P-5), `/var/lib/ekancelaria-analysis-service` |
 | `danaco-e-kancelaria/kontrola-kont/miejsce.json` | `konto`, `terytorium.zapis[0]` | jak wyżej | jak wyżej |
-| `kontrola-kont/danaco-server.json` | `konto_systemowe` | `ekancelaria-silnik` | `ekancelaria-engine` |
-| to samo | `konta_modelu.plik` | `.../ekancelaria-silnik.env` | `.../ekancelaria-engine.env` |
+| `kontrola-kont/danaco-server.json` | `konto_systemowe` | `ekancelaria-silnik` | bez zmiany (P-5) |
+| to samo | `konta_modelu.plik` | `.../ekancelaria-silnik.env` | `.../ekancelaria-analysis-service.env` |
 | to samo | `konta_modelu.zmienna` | `SILNIK_PROFILE` | `ENGINE_PROFILE` |
-| to samo | `terytorium.zapis[0]` | `/var/lib/ekancelaria-silnik` | `/var/lib/ekancelaria-engine` |
+| to samo | `terytorium.zapis[0]` | `/var/lib/ekancelaria-silnik` | `/var/lib/ekancelaria-analysis-service` |
 | to samo | `cel_wyniku.sciezka` | `/var/lib/ekancelaria-alarm/konta-cli` | `/var/lib/ekancelaria-monitor/konta-cli` |
 | to samo | `opis`, `cel_wyniku.alarm` | `strażnik ekancelaria-alarm`, `ekancelaria-alarm.service` | `monitor ekancelaria-monitor`, `ekancelaria-monitor.service` |
 
@@ -338,13 +361,13 @@ i `wersja_silnika: "produkcja"` w `kontrola-kont/danaco-server.json` to wartośc
 | Plik | Zmiana |
 |---|---|
 | `secrets/opisy-sekretow.tsv`, wiersze `e-kancelaria-app/ekancelaria-most.env`, `-most-przepisy.env`, `-most-instytucje.env`, `-silnik*.env`, `-lexarena.env`, `-lexarena-przedsionek.env` | nazwy plików i kolumna „do czego” według sekcji 2.1 (kolumna „używa”: nowe nazwy jednostek); `most-ekancelaria.env` bez zmian; po zmianie `sudo danaco-secrets-index` |
-| `secrets-manifest.md` | wiersze plików z sekcji 2.1; właściciel `root:ekancelaria-engine` zamiast `root:ekancelaria-silnik` |
-| `accounts/server/passwd`, `accounts/server/group` | `ekancelaria-silnik` -> `ekancelaria-engine` (nazwa użytkownika, grupy i na liście `danaco-projekty`), dom `.../data/engine` |
+| `secrets-manifest.md` | wiersze plików z sekcji 2.1; właściciel bez zmiany (`root:ekancelaria-silnik`, P-5) |
+| `accounts/server/passwd` | nazwa `ekancelaria-silnik` bez zmiany (P-5); tylko dom `.../data/engine` |
 | `systemd/server/live-README.md` | wiersze `ekancelaria-alarm*` -> `ekancelaria-monitor*` |
 | `bin/server/sbin/live-README.md` | wiersz `ekancelaria-alarm.py` -> `ekancelaria-monitor.py` |
-| `bin/server/sbin/danaco-sesje-czysc` (+ kopia w `bin/nexus/sbin/`) | `VARLIB=${DANACO_SESJE_CZYSC_VARLIB:-/var/lib/ekancelaria-silnik}` -> `/var/lib/ekancelaria-engine` oraz komentarze |
+| `bin/server/sbin/danaco-sesje-czysc` (+ kopia w `bin/nexus/sbin/`) | `VARLIB=${DANACO_SESJE_CZYSC_VARLIB:-/var/lib/ekancelaria-silnik}` -> `/var/lib/ekancelaria-analysis-service` oraz komentarze |
 | `layout/server/secrets/e-kancelaria-app.md` | nazwy plików env, strażnik `ekancelaria-alarm` -> monitor `ekancelaria-monitor` |
-| `diagnostic/nexus/live-README.md` (wiersz o próbnym biegu `/asystent`) | `ekancelaria-alarm-szybki.timer` -> `ekancelaria-monitor-szybki.timer` |
+| `diagnostic/nexus/live-README.md` (wiersz o próbnym biegu `/asystent`) | `ekancelaria-alarm-szybki.timer` -> `ekancelaria-monitor-fast.timer` |
 | `services/caddy/server/witryny/e-kancelaria.caddy` | jak w sekcji 2.2 |
 
 Przed zmianą każdego z tych plików sprawdzić zgodnie z procedurą `danaco-config` (repozytorium + skrypt wdrożenia,
@@ -355,7 +378,7 @@ nie ręcznie w `/etc`).
 * `/usr/local/sbin/ekancelaria-alarm.py` -> `/usr/local/sbin/ekancelaria-monitor.py` (instaluje
   `instaluj-infrastrukture.sh`, nazwa pliku w repozytorium: `infrastruktura/monitoring/monitor_ekancelaria.py`).
 * Timery: wyłączyć `ekancelaria-alarm.timer` i `ekancelaria-alarm-szybki.timer`, włączyć `ekancelaria-monitor.timer` i
-  `ekancelaria-monitor-szybki.timer` (instalator włącza nowe, starych nie wyłącza).
+  `ekancelaria-monitor-fast.timer` (instalator włącza nowe, starych nie wyłącza).
 * Stan monitora: `data/alarm` -> `data/monitor` razem ze znacznikami; plik `bieg-silnika` (znacznik biegu) po zmianie nazwy
   powstaje jako `bieg-engine` — pierwszy przebieg odtwarza znacznik (jedna dodatkowa próba `/asystent`).
 * Monitoring zewnętrzny na danaco-nexus (`infrastruktura/monitoring-zewnetrzny/`, `INSTALACJA.md`): zainstalowana kopia
@@ -365,7 +388,7 @@ nie ręcznie w `/etc`).
 
 ## 3. Kolejność czynności przy wydaniu
 
-Założenie: `main` w kopii roboczej `repositories/aplikacja` jest scalona z gałęzią `zmiana-nazw-technicznych` dopiero w
+Założenie: `main` w kopii roboczej `repositories/aplikacja` jest scalona z gałęzią `zmiana-nazw-slownik-b` dopiero w
 kroku B2 (jednostki proxy i monitora działają z tego drzewa, więc scalenie zmienia im ścieżki). Wszystko, co wymaga
 `sudo`, wykonuje właściciel albo agent z jego zgodą. Okno: czas bez analiz klientów (`w_toku: 0`).
 
@@ -384,11 +407,11 @@ kroku B2 (jednostki proxy i monitora działają z tego drzewa, więc scalenie zm
   E=/etc/danaco/secrets/e-kancelaria-app
   cat $TMPDIR/engine.sed $TMPDIR/wartosci.sed $TMPDIR/sciezki.sed > $TMPDIR/engine-wszystko.sed
   sudo sh -c 'sed -E -f "$1" "$2" > "$3" && chown --reference="$2" "$3" && chmod --reference="$2" "$3"' \
-       _ $TMPDIR/engine-wszystko.sed $E/ekancelaria-silnik.env $E/ekancelaria-engine.env
+       _ $TMPDIR/engine-wszystko.sed $E/ekancelaria-silnik.env $E/ekancelaria-analysis-service.env
   # kontrole bez wypisywania wartości (wszystkie wyniki: 0 albo pusto)
-  sudo cut -d= -f1 $E/ekancelaria-engine.env | sort | uniq -d                                        # pusto: brak dubli kluczy
-  sudo grep -cE '^(#?[[:space:]]*)(SILNIK_|MOST_|LEXARENA_[A-Z_]*SEKRET)' $E/ekancelaria-engine.env   # 0: brak starych kluczy
-  sudo grep -vE '^[[:space:]]*#' $E/ekancelaria-engine.env | grep -cE '=(przedsionek|produkcja)$|silnik|wtyczk|przedsion|ekancelaria-most|/mosty|data/(most|alarm)'   # 0 (poza odwołaniami do projektu danaco-lex)
+  sudo cut -d= -f1 $E/ekancelaria-analysis-service.env | sort | uniq -d                                        # pusto: brak dubli kluczy
+  sudo grep -cE '^(#?[[:space:]]*)(SILNIK_|MOST_|LEXARENA_[A-Z_]*SEKRET)' $E/ekancelaria-analysis-service.env   # 0: brak starych kluczy
+  sudo grep -vE '^[[:space:]]*#' $E/ekancelaria-analysis-service.env | grep -cE '=(przedsionek|produkcja)$|silnik|wtyczk|przedsion|ekancelaria-most|/mosty|data/(most|alarm)'   # 0 (poza odwołaniami do projektu danaco-lex)
   ```
 
   Dla `ekancelaria.env` (aplikacja) tak samo, wynik do `ekancelaria.env.nowy` (potem `mv` w kroku B4).
@@ -397,7 +420,10 @@ kroku B2 (jednostki proxy i monitora działają z tego drzewa, więc scalenie zm
 * **A4. Sekret Workera** `ENGINE_SECRET` (sekcja 2.3, polecenie `wrangler secret put`); stary Worker nadal działa.
 * **A5. Zmiany w `danaco-config`** (sekcja 2.4) jako commity w repozytoriach, jeszcze niewdrożone na serwer.
 * **A6. Sprawdzenia przed oknem**: `curl -s 127.0.0.1:8792/stan` -> `licznik.w_toku`, `w_kolejce`, `w_przekazaniu` równe 0;
-  `systemctl is-active` dla `ekancelaria-silnik`, `ekancelaria-silnik-przedsionek`, `ekancelaria-most*`; `df -h /danaco-server`.
+  `systemctl is-active` dla `ekancelaria-silnik`, `ekancelaria-most*`, `ekancelaria-generator-pdf` (produkcja) oraz
+  `ekancelaria-engine-staging`, `ekancelaria-lexarena-engine-staging` (staging A); `df -h /danaco-server`.
+  Okno produkcji: 18:00–20:30 UTC (plan-zmiany-nazw.md, zasada 6); `ekancelaria-monitor-fast` może w trakcie zgłosić alert —
+  zapowiedzieć z góry. Retencja nie w przedziale 03:30–04:00.
 
 ### B. Okno wydania
 
@@ -408,9 +434,14 @@ kroku B2 (jednostki proxy i monitora działają z tego drzewa, więc scalenie zm
   sudo systemctl stop ekancelaria-alarm.service ekancelaria-alarm-szybki.service
   sudo systemctl disable --now ekancelaria-most.service ekancelaria-most-przepisy.service ekancelaria-most-instytucje.service
   sudo systemctl disable --now ekancelaria-silnik-przedsionek.service ekancelaria-silnik.service
+  # staging wariantu A (jedyne jednostki A na serwerze)
+  sudo systemctl disable --now ekancelaria-engine-staging.service ekancelaria-lexarena-engine-staging.service
+  # pozostałe jednostki zmieniające nazwę w B (port 3500 musi się zwolnić przed ekancelaria-pdf-generator)
+  sudo systemctl disable --now ekancelaria-generator-pdf.service
+  sudo systemctl disable --now ekancelaria-retencja.timer ekancelaria-gsc-kontrola.timer ekancelaria-licznik-googlebota.timer
   ```
 
-  `ekancelaria-lexarena*.service` nie istnieją na serwerze — nic do zatrzymania.
+  Produkcja LexAreny (`ekancelaria-lexarena.service`) nie istnieje jeszcze na serwerze — nic do zatrzymania.
 * **B2. Scalenie gałęzi do `main`** (decyzja właściciela, `--ff-only`; bez `push` wykonuje się osobno).
 * **B3. Konto systemowe i dane** (usługi zatrzymane):
 
@@ -420,17 +451,18 @@ kroku B2 (jednostki proxy i monitora działają z tego drzewa, więc scalenie zm
   # zmienia się wyłącznie katalog domowy, bo przenosimy katalog danych.
   sudo usermod -d $R/environments/production/data/engine ekancelaria-silnik
   sudo mv $R/environments/production/data/silnik $R/environments/production/data/engine
-  sudo mv $R/environments/staging/data/silnik    $R/environments/staging/data/engine
-  sudo mv $R/environments/production/data/most   $R/environments/production/data/engine-proxy
+  # staging: 13.10 ma już data/engine (wariant A) i nie ma data/silnik — ten wiersz pominąć, jeśli źródła brak
+  [ -d $R/environments/staging/data/silnik ] && sudo mv $R/environments/staging/data/silnik $R/environments/staging/data/engine
+  sudo mv $R/environments/production/data/most   $R/environments/production/data/analysis-proxy
   sudo mv $R/environments/production/data/alarm  $R/environments/production/data/monitor
   sudo mv $R/releases/danaco-core-lexai-pro/.poprzednie-produkcja $R/releases/danaco-core-lexai-pro/.poprzednie-production
   L=/danaco-server/danaco-services/logs/e-kancelaria-app/production
   sudo mv $L/mosty $L/proxy
-  sudo mv $L/proxy/ekancelaria-most.log          $L/proxy/ekancelaria-engine-proxy.log
-  sudo mv $L/proxy/ekancelaria-most-przepisy.log $L/proxy/ekancelaria-lex-proxy.log
+  sudo mv $L/proxy/ekancelaria-most.log          $L/proxy/ekancelaria-analysis-proxy.log
+  sudo mv $L/proxy/ekancelaria-most-przepisy.log $L/proxy/ekancelaria-przepisy-proxy.log
   ```
 
-  Przed `mv` sprawdzić, że katalogi docelowe nie istnieją (`ls -d`); jeśli `data/engine` istnieje, to ślad uruchomienia
+  Przed `mv` sprawdzić, że katalogi docelowe nie istnieją (`ls -d`); jeśli `production/data/engine` istnieje, to ślad uruchomienia
   testów z domyślnymi ścieżkami i trzeba go usunąć przez kosz, zanim `silnik` zostanie przeniesiony. Jeśli w katalogach danych
   leży stary plik `podlaczenie-przedsionka.json`, jest nieaktualny (chwilowe podłączenie) — przenieść do `$TMPDIR`.
   Rotowane dzienniki `*.log.N.gz` w `proxy/` przemianować analogicznie (nazwy bazowe jak wyżej).
@@ -444,7 +476,11 @@ kroku B2 (jednostki proxy i monitora działają z tego drzewa, więc scalenie zm
   `ekancelaria-silnik.service`, `ekancelaria-silnik.service.d/`, `ekancelaria-silnik-przedsionek.service`,
   `ekancelaria-most.service`, `ekancelaria-most.service.d/`, `ekancelaria-most-przepisy.service`, `ekancelaria-most-przepisy.service.d/`,
   `ekancelaria-most-instytucje.service`, `ekancelaria-most-instytucje.service.d/`, `ekancelaria-alarm.service`,
-  `ekancelaria-alarm.timer`, `ekancelaria-alarm-szybki.service`, `ekancelaria-alarm-szybki.timer`; oraz `/usr/local/sbin/ekancelaria-alarm.py`.
+  `ekancelaria-alarm.timer`, `ekancelaria-alarm-szybki.service`, `ekancelaria-alarm-szybki.timer`,
+  `ekancelaria-generator-pdf.service`, `ekancelaria-retencja.{service,timer}`, `ekancelaria-gsc-kontrola.{service,timer}`,
+  `ekancelaria-licznik-googlebota.{service,timer}`; staging A: `ekancelaria-engine-staging.service` (+ `.d/90-przed-oknem-2026-10.conf`),
+  `ekancelaria-lexarena-engine-staging.service`; oraz `/usr/local/sbin/ekancelaria-alarm.py`, `/usr/local/sbin/ekancelaria-retencja.py`.
+  Pliki env wariantu A (`ekancelaria-engine*.env`, `ekancelaria-lexarena-engine*.env`) zostają do kroku E.
   Skasowanie kwarantanny — na polecenie właściciela, po tygodniu bez problemów.
 * **B7. `danaco-config`**: wdrożyć zmiany z kroku A5 (zgodnie z procedurą repozytorium `danaco-serwer-config`, potem
   `danaco-code-cli zloz` dla miejsc e-kancelarii, `sudo danaco-secrets-index`).
@@ -460,11 +496,11 @@ kroku B2 (jednostki proxy i monitora działają z tego drzewa, więc scalenie zm
   Klucze zapisywane w `KONTROLA` zmieniły nazwy (`staging=`, `check_analysis=`), więc `--production` wymaga świeżej kontroli
   nowego release — nie da się przełączyć starego release (z kluczami `przedsionek=`, `analiza_kontrolna=`).
   Analogicznie `skrypty/release-danaco-core-lexarena.sh --staging` / `--production` dla engine LexArena (pierwsza instalacja).
-* **B9. Proxy** (po scaleniu jednostki wskazują na `repositories/aplikacja/infrastruktura/{engine-proxy,lex-proxy,lex-instytucje-proxy}`):
+* **B9. Proxy** (po scaleniu jednostki wskazują na `repositories/aplikacja/infrastruktura/{analysis-proxy,przepisy-proxy,instytucje-proxy}`):
 
   ```bash
-  sudo systemctl enable --now ekancelaria-engine-proxy.service ekancelaria-lex-proxy.service ekancelaria-lex-instytucje-proxy.service
-  curl -s http://127.0.0.1:3100/engine/stan ; curl -s http://127.0.0.1:3200/stan   # lex-instytucje-proxy (3400): kontrola jak w jego testach
+  sudo systemctl enable --now ekancelaria-analysis-proxy.service ekancelaria-przepisy-proxy.service ekancelaria-instytucje-proxy.service
+  curl -s http://127.0.0.1:3100/engine/stan ; curl -s http://127.0.0.1:3200/stan   # instytucje-proxy (3400): kontrola jak w jego testach
   ```
 * **B10. Worker**: `skrypty/release-worker.sh --test-run`, potem `--wykonaj` (z zatwierdzonego commita). Od tej chwili Worker
   woła `/engine/*` z nagłówkiem `X-Engine-Secret`. Kontrola przez Caddy: `GET https://e-kancelaria.app/engine/stan` zwraca 200
@@ -472,20 +508,20 @@ kroku B2 (jednostki proxy i monitora działają z tego drzewa, więc scalenie zm
 * **B11. Witryna**: `skrypty/release-website.sh --test-run <nazwa>`, `skrypty/release-website.sh --wykonaj <nazwa>`
   (nowe klucze `PROXY_URL`, `PROXY_SECRET`, `PRZEPISY_PROXY_URL`, `INSTYTUCJE_PROXY_URL`, `LEX_ENGINE_URL`, `LEX_ENGINE_SECRET`
   w `ekancelaria.env` muszą już być na serwerze — krok B4). Kontrola po restarcie obejmuje `/engine/stan`.
-* **B12. Monitor**: `sudo systemctl enable --now ekancelaria-monitor.timer ekancelaria-monitor-szybki.timer`
+* **B12. Monitor**: `sudo systemctl enable --now ekancelaria-monitor.timer ekancelaria-monitor-fast.timer`
   (jeśli instalator ich nie włączył), `sudo python3 /usr/local/sbin/ekancelaria-monitor.py --test-run` -> `uwag=0`.
 
 ### C. Weryfikacja
 
-1. `systemctl is-active ekancelaria-engine ekancelaria-engine-staging ekancelaria-engine-proxy ekancelaria-lex-proxy ekancelaria-lex-instytucje-proxy`
-   (+ `ekancelaria-lexarena-engine` po pierwszym release LexArena) — wszystkie `active`; `systemctl list-timers 'ekancelaria-monitor*'`.
+1. `systemctl is-active ekancelaria-analysis-service ekancelaria-analysis-service-staging ekancelaria-analysis-proxy ekancelaria-przepisy-proxy ekancelaria-instytucje-proxy`
+   (+ `ekancelaria-lexarena` po pierwszym release LexArena) — wszystkie `active`; `systemctl list-timers 'ekancelaria-monitor*'`.
 2. `curl -s 127.0.0.1:8792/stan` -> `release`, `agents`, `configs` (wszystkie `ok: true`), `plugin` niepuste; `curl -s 127.0.0.1:8798/stan` (LexArena) -> `config.ok: true`.
 3. `https://e-kancelaria.app/engine/stan` (przez Caddy) -> 200; `https://e-kancelaria.app/silnik/stan` -> 404 (po usunięciu aliasu).
 4. Analiza kontrolna `--check-analysis` zaliczona przed `--production` (krok B8); jedna realna analiza testowa przez Workera
    (`wrangler tail`: brak 401/404 na wywołaniach do proxy).
 5. `skrypty/rollback-points.sh lista` pokazuje nowy punkt utworzony przez `--production`.
 6. Dziennik monitora: brak sprawy `konta-cli` ani `config-lexarena`; `journalctl -u ekancelaria-monitor -n 20`.
-7. `journalctl -u ekancelaria-engine -n 50 | grep -iE 'silnik|przedsion|karencj'` — pusto (poza starymi wierszami sprzed restartu).
+7. `journalctl -u ekancelaria-analysis-service -n 50 | grep -iE 'silnik|przedsion|karencj'` — pusto (poza starymi wierszami sprzed restartu).
 
 ### D. Powrót (odwrotna kolejność)
 
@@ -495,20 +531,25 @@ Powrót jest możliwy do końca kroku C bez utraty danych (dane przeniesione `mv
    `SILNIK_SEKRET` — dlatego sekret `SILNIK_SEKRET` jest usuwany dopiero w kroku E). Witryna: `skrypty/release-website.sh --przelacz
    releases/e-kancelaria/<poprzedni release>` (stary release ma stare klucze env: przywrócić `ekancelaria.env` sprzed zmiany z
    kopii zrobionej w kroku B4).
-2. Zatrzymać nowe jednostki: `sudo systemctl disable --now ekancelaria-engine-proxy.service ekancelaria-lex-proxy.service
-   ekancelaria-lex-instytucje-proxy.service ekancelaria-engine.service ekancelaria-engine-staging.service
-   ekancelaria-monitor.timer ekancelaria-monitor-szybki.timer`.
+2. Zatrzymać nowe jednostki: `sudo systemctl disable --now ekancelaria-analysis-proxy.service ekancelaria-przepisy-proxy.service
+   ekancelaria-instytucje-proxy.service ekancelaria-analysis-service.service ekancelaria-analysis-service-staging.service
+   ekancelaria-lexarena.service ekancelaria-lexarena-staging.service ekancelaria-pdf-generator.service
+   ekancelaria-monitor.timer ekancelaria-monitor-fast.timer ekancelaria-retention.timer ekancelaria-gsc-check.timer
+   ekancelaria-googlebot-counter.timer`.
 3. Dane i konto z powrotem: `usermod -d .../data/silnik ekancelaria-silnik`,
-   `mv data/engine data/silnik` (production i staging), `mv data/engine-proxy data/most`, `mv data/monitor data/alarm`,
+   `mv data/engine data/silnik` (tylko production; staging zostaje na `data/engine`, bo stan wyjściowy stagingu to wariant A),
+   `mv data/analysis-proxy data/most`, `mv data/monitor data/alarm`,
    `mv .poprzednie-production .poprzednie-produkcja`, `mv logs/.../proxy logs/.../mosty` i pliki dzienników jak w B3.
 4. Kod: kopia `main` z f274f02 (`git -C repositories/aplikacja revert -m 1 <scalenie>` albo wskazane przez właściciela
    przywrócenie f274f02) — jednostki proxy i monitora czytają skrypty z tego drzewa.
 5. Konfiguracja z kopii A2: `skrypty/instaluj-infrastrukture.sh --wykonaj` uruchomiony ze starego drzewa (`$TMPDIR/stare-f274f02`);
    jednostki, Caddy (`/silnik/*`) i `ekancelaria-alarm.py` wracają; kwarantanna z B6 -> `/etc/systemd/system/`; `daemon-reload`.
 6. `danaco-config`: cofnąć commity z kroków A5 i B7, `danaco-code-cli zloz`, `sudo danaco-secrets-index`.
-7. Start: `sudo systemctl enable --now ekancelaria-silnik.service ekancelaria-silnik-przedsionek.service ekancelaria-most.service
-   ekancelaria-most-przepisy.service ekancelaria-most-instytucje.service ekancelaria-alarm.timer ekancelaria-alarm-szybki.timer`;
-   `curl 127.0.0.1:8792/stan`.
+7. Start (stan z 13.10: produkcja dawna, staging A): `sudo systemctl enable --now ekancelaria-silnik.service ekancelaria-most.service
+   ekancelaria-most-przepisy.service ekancelaria-most-instytucje.service ekancelaria-generator-pdf.service
+   ekancelaria-alarm.timer ekancelaria-alarm-szybki.timer ekancelaria-retencja.timer ekancelaria-gsc-kontrola.timer
+   ekancelaria-licznik-googlebota.timer`; staging A: `sudo systemctl start ekancelaria-engine-staging.service
+   ekancelaria-lexarena-engine-staging.service` (były disabled, ale aktywne); `curl 127.0.0.1:8792/stan`.
 8. Engine LexAI Pro wraca na release sprzed zmiany starym skryptem: `skrypty/punkty-przywracania.sh przywroc <id punktu z A1> --wykonaj`
    (stary release ma układ `silnik/`; nowy skrypt go nie przełączy).
 

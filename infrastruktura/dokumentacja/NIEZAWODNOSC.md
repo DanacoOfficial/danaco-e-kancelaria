@@ -14,7 +14,7 @@ mark: Danaco Core CRS
 
 ## 1. Limity kont Claude i bieg priorytetowy (engine)
 
-Kod: `danaco-core-lexai-pro/engine/konta.py` (pomiar, sloty), `serwer.py` (`uruchom_cli`, `uruchom_priorytet`).
+Kod: `danaco-core-lexai-pro/engine/konta.py` (pomiar, sloty), `server.py` (`uruchom_cli`, `uruchom_priorytet`).
 
 **Pomiar na konto.** Każdy bieg CLI (analiza, część priorytetu, drugi przebieg, uzupełnienie, asystent) zostawia zdarzenie:
 konto, wynik (`ok`, `limit`, `konto`, `przerwany`, `blad`), czas. Odstawienie konta na cooldown to osobne zdarzenie.

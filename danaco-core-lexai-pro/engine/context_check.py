@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """context check agentów engine: co faktycznie trafia do modelu każdego agenta.
 
-Ładuje `serwer.py` (domyślnie z tego katalogu), uruchamia bieg każdego agenta tą samą funkcją
+Ładuje `server.py` (domyślnie z tego katalogu), uruchamia bieg każdego agenta tą samą funkcją
 co produkcja (`uruchom_asystenta`, `_bieg_cli`), w tej samej sandbox bwrap
 i z tym samym poleceniem CLI, ale z `ANTHROPIC_BASE_URL` skierowanym na lokalną mock Messages
 API (`atrapa_api.py` z danaco-code-cli-config). Mock zapisuje żądania, a skrypt sprawdza w nich
@@ -49,7 +49,7 @@ OBCE = {
     "hook przypomnienia serwera": "Przypomnienie właściciela",
     "skille wbudowane Claude Code": "- update-config: Use this skill",
     "atrybucja commitów Claude Code": "Co-Authored-By",
-    "kod engine (serwer.py)": "def polecenie_w_sandbox(",
+    "kod engine (server.py)": "def polecenie_w_sandbox(",
 }
 
 
@@ -189,7 +189,7 @@ def ocena(agent: str, zadania: list, prompty: dict, skill_analizy: str = "") -> 
 
 def main() -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--serwer", default=os.path.join(TU, "serwer.py"))
+    p.add_argument("--serwer", default=os.path.join(TU, "server.py"))
     p.add_argument("--agent", action="append", choices=AGENTS)
     p.add_argument("--wynik", help="katalog próby (domyślnie nowy w $TMPDIR)")
     p.add_argument("--limit", type=int, default=60)
@@ -212,7 +212,7 @@ def main() -> int:
             # Agent z narzędziem Read: próba odczytu cudzych promptów, zasad serwera i kodu engine.
             scenariusz = os.path.join(baza, "scenariusz-odczytu.json")
             cele = [p for inny, pliki in prompty.items() if inny != agent for p in pliki if p]
-            cele += ["/etc/claude-code/CLAUDE.md", os.path.join(S.KATALOG, "serwer.py")]
+            cele += ["/etc/claude-code/CLAUDE.md", os.path.join(S.KATALOG, "server.py")]
             with open(scenariusz, "w", encoding="utf-8") as f:
                 json.dump([{"narzedzie": "Read", "wejscie": {"file_path": c}} for c in cele]
                           + [{"tekst": "MOCK-OK"}], f)

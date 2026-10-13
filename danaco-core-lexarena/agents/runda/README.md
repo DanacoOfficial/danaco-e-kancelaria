@@ -6,7 +6,7 @@ engine LexArena (port 8798), bez narzędzi. Od 1.0.0 sygnatury i tezy orzeczeń 
 a model nie powtarza pytań z listy `PYTANIA, KTÓRE JUŻ PADŁY` i trzyma się etapu ze `STAN SESJI`.
 
 ## Kto korzysta
-`engine/serwer.py` (`wykonaj_krok("runda", …)`); właściciel przy redakcji promptu.
+`engine/server.py` (`wykonaj_krok("runda", …)`); właściciel przy redakcji promptu.
 
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |

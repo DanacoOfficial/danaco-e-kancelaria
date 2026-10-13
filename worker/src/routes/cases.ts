@@ -8,7 +8,7 @@ import { zapiszZdarzenieLejka, zapiszZdarzenieRazNaSprawe } from "../lib/lejek";
 import { zPrzegladarkiKlienta } from "../lib/pochodzenie";
 import { DOMENA_USUNIETYCH } from "../lib/konto";
 
-// Te same identyfikatory co w kreatorze (aplikacja/src/data/categories.ts) i w engine (serwer.py KATEGORIE).
+// Te same identyfikatory co w kreatorze (aplikacja/src/data/categories.ts) i w engine (server.py KATEGORIE).
 export const VALID_CATEGORIES = [
   "pismo-sad", "umowa-podpis", "sprawa-umowa", "rozwod", "windykacja",
   "wyrok-odwolanie", "podejrzany", "praca", "firma", "spadek", "konsument", "inne",

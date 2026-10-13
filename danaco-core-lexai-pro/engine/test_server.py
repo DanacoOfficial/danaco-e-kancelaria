@@ -1,4 +1,4 @@
-"""Testy jednostkowe i kontraktowe serwer.py bez sieci i bez Claude Code CLI.
+"""Testy jednostkowe i kontraktowe server.py bez sieci i bez Claude Code CLI.
 
 Bieg CLI jest podmieniany; serwer HTTP słucha na 127.0.0.1 z losowym portem.
 Uruchomienie: python3 -m unittest discover -s engine -p 'test_*.py' -v
@@ -40,7 +40,7 @@ def _zaladuj():
         "ENGINE_MIN_ZASTEPCZY": "300", "ENGINE_TRYB_PLUGIN": "pelny", "ENGINE_ZUZYCIE": "",
     }
     with mock.patch.dict(os.environ, srodowisko):
-        spec = importlib.util.spec_from_file_location("serwer_testowany", os.path.join(KATALOG, "serwer.py"))
+        spec = importlib.util.spec_from_file_location("serwer_testowany", os.path.join(KATALOG, "server.py"))
         modul = importlib.util.module_from_spec(spec)
         with mock.patch("builtins.print"):
             spec.loader.exec_module(modul)

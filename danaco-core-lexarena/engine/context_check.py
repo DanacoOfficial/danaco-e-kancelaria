@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """context check kroków LexAreny: co faktycznie trafia do modelu w rundzie, ocenie i skrypcie.
 
-Ładuje `serwer.py` (domyślnie z tego katalogu), uruchamia każdy krok tą samą funkcją co produkcja (`wykonaj_krok`),
+Ładuje `server.py` (domyślnie z tego katalogu), uruchamia każdy krok tą samą funkcją co produkcja (`wykonaj_krok`),
 w tej samej sandbox bwrap i z tym samym poleceniem CLI, ale z `ANTHROPIC_BASE_URL` skierowanym na lokalną mock
 Messages API (`atrapa_api.py` z danaco-code-cli-config). Mock zapisuje żądania, a skrypt sprawdza w nich znaczniki
 obcych treści: zarządzanego CLAUDE.md serwera, CLAUDE.md katalogów, hooków serwera i promptów pozostałych kroków.
@@ -47,7 +47,7 @@ OBCE = {
     "hook przypomnienia serwera": "Przypomnienie właściciela",
     "skille wbudowane Claude Code": "- update-config: Use this skill",
     "atrybucja commitów Claude Code": "Co-Authored-By",
-    "kod engine (serwer.py)": "def polecenie_w_sandbox(",
+    "kod engine (server.py)": "def polecenie_w_sandbox(",
 }
 
 
@@ -162,7 +162,7 @@ def ocena(agent: str, zadania: list, prompty: dict) -> dict:
 
 def main() -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--serwer", default=os.path.join(TU, "serwer.py"))
+    p.add_argument("--serwer", default=os.path.join(TU, "server.py"))
     p.add_argument("--agent", action="append", choices=AGENTS)
     p.add_argument("--wynik", help="katalog próby (domyślnie nowy w $TMPDIR)")
     p.add_argument("--limit", type=int, default=60)

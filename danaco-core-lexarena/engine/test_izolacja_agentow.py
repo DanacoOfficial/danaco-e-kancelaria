@@ -31,7 +31,7 @@ def _zaladuj():
         "LEXARENA_ENGINE_KATALOG_DANYCH": os.path.join(_TMP.name, "dane"), "LEXARENA_ENGINE_ZUZYCIE": "", "LEXARENA_ENGINE_ZUZYCIE_INNE": "",
     }
     with mock.patch.dict(os.environ, srodowisko):
-        spec = importlib.util.spec_from_file_location("serwer_izolacja", os.path.join(KATALOG, "serwer.py"))
+        spec = importlib.util.spec_from_file_location("serwer_izolacja", os.path.join(KATALOG, "server.py"))
         modul = importlib.util.module_from_spec(spec)
         with mock.patch("builtins.print"):
             spec.loader.exec_module(modul)

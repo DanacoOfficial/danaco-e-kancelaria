@@ -12,7 +12,7 @@ Proxy `ekancelaria-analysis-proxy` (3100, `/engine/analiza`, `/engine/zlec`, `/p
 ## Wykaz
 | Plik/katalog | Rola |
 |---|---|
-| `engine/serwer.py` | serwer HTTP: `/analiza`, `/asystent` (tryby `czat` i `wyszukiwanie`), `/poczta`, `/stan`; rotacja kont, cooldowns (także z dzienników zużycia LexAreny), usuwanie markdown z odpowiedzi czatu bez skracania |
+| `engine/server.py` | serwer HTTP: `/analiza`, `/asystent` (tryby `czat` i `wyszukiwanie`), `/poczta`, `/stan`; rotacja kont, cooldowns (także z dzienników zużycia LexAreny), usuwanie markdown z odpowiedzi czatu bez skracania |
 | `agents/<agent>/` | zestawy agentów (od 08.10.2026 zamiast `engine/prompt-*.md`): prompt systemowy i dopiski; opis: `agents/README.md` |
 | `engine/code_cli_config.py` | wiersz polecenia agenta z config Code CLI `e-kancelaria/<agent>` (`danaco-code-cli polecenie`): program, argumenty, zmienne, limit czasu |
 | `engine/mock_code_cli.py` i `engine/testy/polecenia-config/` | mock polecenia `danaco-code-cli` dla testów i migawki wierszy poleceń składanych na danaco-server |
@@ -103,7 +103,7 @@ elementy obowiązkowe (warstwy, pismo, mapa sprawy 21 sekcji, karta kontrolna), 
 (DanacoContra od pakietu „standard”, DanacoStrategia poza „basic”, DanacoDraft przy piśmie),
 drugi przebieg (Gotowe pismo, Pakiet Sprawy, Lex Boost, Lex Boost+), najwyższa głębokość (Lex Boost+:
 `ENGINE_WYSILEK_MAKS`, domyślnie high), rozbudowa analizy i dodatki dokupione po wyniku (pole `rodzic`).
-`uruchom_pakiet` w `serwer.py`:
+`uruchom_pakiet` w `server.py`:
 1. drugi, niezależny przebieg liczy się równolegle na innym koncie (`ENGINE_LIMIT_DRUGIEGO`, 900 s)
    i jest scalany z wynikiem (warstwa „Drugi przebieg — weryfikacja i uzupełnienie”);
 2. brakujące elementy zakresu dokłada bieg uzupełniający (`ENGINE_LIMIT_UZUPELNIENIA`, 600 s);

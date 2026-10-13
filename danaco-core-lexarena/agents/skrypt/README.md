@@ -6,7 +6,7 @@ orzecznicze). Bieg: `POST /skrypt` engine LexArena (port 8798), bez narzędzi; w
 ma opcjonalne pole `sygnatura` (tylko ze źródeł `ŹRÓDŁA Z LEX` albo pusty tekst); Worker (`normalizujSkrypt`) przenosi je do raportu.
 
 ## Kto korzysta
-`engine/serwer.py` (`wykonaj_krok("skrypt", …)`); właściciel przy redakcji promptu.
+`engine/server.py` (`wykonaj_krok("skrypt", …)`); właściciel przy redakcji promptu.
 
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |

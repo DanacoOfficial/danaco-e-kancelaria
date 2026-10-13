@@ -136,7 +136,7 @@ sys.exit(0 if ok else 1)' "$s" "$commit" "$([ "$1" = production ] && echo produc
 # przed zmianą i przerywa skrypt.
 przelacz() {
   local srodowisko=$1 cel=$2
-  [ -f "$cel/engine/serwer.py" ] && [[ "$(dirname "$cel")" == "$REL" ]] || blad "$cel nie jest wydaniem $SKLADNIK"
+  [ -f "$cel/engine/server.py" ] && [[ "$(dirname "$cel")" == "$REL" ]] || blad "$cel nie jest wydaniem $SKLADNIK"
   bezczynny "$srodowisko"
   mkdir -p "$SRODOWISKA/$(katalog_etapu "$srodowisko")" || return 1
   { ln -sfn "$(realpath --relative-to="$SRODOWISKA/$(katalog_etapu "$srodowisko")" "$cel")" "$(link "$srodowisko").nowy" && mv -Tf "$(link "$srodowisko").nowy" "$(link "$srodowisko")"; } || return 1

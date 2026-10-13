@@ -117,7 +117,7 @@ class PrzebiegPakietu(unittest.TestCase):
         os.environ.setdefault("ENGINE_PROFILE", "/tmp/k1,/tmp/k2,/tmp/k3,/tmp/k4")
         os.environ["ENGINE_PLUGIN"] = os.path.dirname(os.path.abspath(__file__))
         os.environ["ENGINE_LIMIT_CZASU"] = "1800"
-        import serwer
+        import server as serwer
         cls.serwer = serwer
 
     def setUp(self):
@@ -304,7 +304,7 @@ class AudytScalonego(unittest.TestCase):
         import json
         import types
         from unittest import mock
-        import serwer
+        import server as serwer
         raport = {"ok": False, "gate3": {"ok": False, "opis": "x"}, "pismo": {"ok": True},
                   "sygnatury_spoza_bazy": ["XIV ZZZ 1/99"]}
         wynik = {"rulings": [{"signature": "III CZP 57/04"}, {"signature": "XIV ZZZ 1/99"}]}
@@ -323,7 +323,7 @@ class AudytScalonego(unittest.TestCase):
         import shutil
         import types
         from unittest import mock
-        import serwer
+        import server as serwer
         ostrzezenie = "[NOT_FOUND] treść: pismo.uzasadnienie: Sygnatura 'I CSK 999/99' nie występuje w pełnej bazie"
         raport = {"ok": True, "gate3": {"ok": True, "ostrzezenia": [ostrzezenie]}, "pismo": {"ok": True},
                   "sygnatury_spoza_bazy": ["I CSK 999/99"]}

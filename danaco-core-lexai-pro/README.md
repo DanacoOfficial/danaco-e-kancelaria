@@ -15,7 +15,7 @@ prowadzący prace nad engine i plugin.
 | Plik/katalog | Rola |
 |---|---|
 | `WERSJA` | wersja składnika (obecnie `1.2.0`); podnoszona przy każdym wydaniu zmieniającym działanie |
-| `engine/` | serwer `serwer.py` (`/analiza`, `/asystent`, `/poczta`, `/stan`), testy, context check agentów; opis: `engine/README.md` |
+| `engine/` | serwer `server.py` (`/analiza`, `/asystent`, `/poczta`, `/stan`), testy, context check agentów; opis: `engine/README.md` |
 | `agents/` | zestawy agentów AI: `lexaipro/` (analiza: prompt systemowy i dopiski) i `pan-paragraf/` (czat i wyszukiwarka: `prompt-czat.md`, `prompt-wyszukiwanie.md`) — każdy agent ładuje wyłącznie swój; opis: `agents/README.md` |
 | `engine/staging.py` | etap instancji (`ENGINE_ETAP`) i chwilowe podłączenie staging do aplikacji |
 | `plugin/danaco-core-crs-066/` | plugin Danaco Core CRS 0.6.6 (skill `danaco-core-crs-066:danaco-core-crs`); bez szablonów DOCX pism — plik pisma (PDF) tworzy wyłącznie generator PDF (`infrastruktura/generator-pdf`), wywoływany przez witrynę i Workera |

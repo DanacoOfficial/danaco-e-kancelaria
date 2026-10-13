@@ -11,7 +11,7 @@ Treść promptów przejdzie do sekcji `tresc/` miejsc (`tresc.zrodlo: repozytori
 do tego czasu pliki z tego katalogu pozostają źródłem instrukcji.
 
 ## Kto korzysta
-- `engine/serwer.py` (`AGENT_CONFIGS`, `config_agenta`, `argumenty_agenta`, `polecenie_w_sandbox`).
+- `engine/server.py` (`AGENT_CONFIGS`, `config_agenta`, `argumenty_agenta`, `polecenie_w_sandbox`).
 - Właściciel: redakcja promptów i tożsamości agentów (pliki `prompt-systemowy.md`, `dopisek*.md`).
 - `engine/context_check.py` i `engine/test_izolacja_agentow.py`: kontrola, że kontekst agenta nie zawiera treści spoza zestawu.
 

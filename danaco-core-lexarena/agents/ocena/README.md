@@ -6,7 +6,7 @@ Bieg: `POST /ocena` engine LexArena (port 8798), bez narzędzi; wynik to jeden o
 (`ŹRÓDŁA Z LEX`); sygnatura spoza źródeł jest wycinana przez `engine/walidacja_zrodel.py`.
 
 ## Kto korzysta
-`engine/serwer.py` (`wykonaj_krok("ocena", …)`); właściciel przy redakcji promptu.
+`engine/server.py` (`wykonaj_krok("ocena", …)`); właściciel przy redakcji promptu.
 
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |

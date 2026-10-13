@@ -7,7 +7,7 @@ Core CRS (`plugin/`) i serwerem MCP bazy prawa. Plugin jest osobnym składnikiem
 trafia do żadnego innego.
 
 ## Kto korzysta
-`engine/serwer.py`, `_bieg_cli()` i `wczytaj_prompt()`; właściciel przy redakcji promptu.
+`engine/server.py`, `_bieg_cli()` i `wczytaj_prompt()`; właściciel przy redakcji promptu.
 
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |

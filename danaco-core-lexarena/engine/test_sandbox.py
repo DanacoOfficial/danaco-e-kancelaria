@@ -28,7 +28,7 @@ def _zaladuj():
         "LANG": "C.UTF-8",
     }
     with mock.patch.dict(os.environ, srodowisko):
-        spec = importlib.util.spec_from_file_location("serwer_sandbox", os.path.join(KATALOG, "serwer.py"))
+        spec = importlib.util.spec_from_file_location("serwer_sandbox", os.path.join(KATALOG, "server.py"))
         modul = importlib.util.module_from_spec(spec)
         with mock.patch("builtins.print"):
             spec.loader.exec_module(modul)

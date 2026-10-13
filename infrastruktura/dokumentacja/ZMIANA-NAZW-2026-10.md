@@ -28,6 +28,7 @@ engine LexArena.
 |---|---|
 | `danaco-core-lexai-pro/silnik/` | `danaco-core-lexai-pro/engine/` |
 | `danaco-core-lexarena/silnik/` | `danaco-core-lexarena/engine/` |
+| `danaco-core-{lexai-pro,lexarena}/silnik/serwer.py`, `test_serwer.py` | `.../engine/server.py`, `test_server.py` (plan E11g; jednostki i skrypty release wskazują `engine/server.py`) |
 | `danaco-core-lexai-pro/wtyczka/` | `danaco-core-lexai-pro/plugin/` |
 | `danaco-core-lexai-pro/agenci/`, `danaco-core-lexarena/agenci/` | `.../agents/` |
 | `danaco-core-lexai-pro/konfiguracja/przedsionek.env` | `.../konfiguracja/staging.env` |
@@ -497,6 +498,9 @@ kroku B2 (jednostki proxy i monitora działają z tego drzewa, więc scalenie zm
   skrypty/release-danaco-core-lexai-pro.sh --production      # po zatwierdzeniu właściciela; kontrola, samoczynny rollback
   ```
 
+  Release z repozytorium ma `engine/server.py`; dotychczasowe release (produkcja: `silnik/serwer.py`, staging A: `engine/serwer.py`)
+  nie uruchomią się w nowych jednostkach, dlatego `ekancelaria-analysis-service(-staging)` i `ekancelaria-lexarena(-staging)` włącza
+  dopiero ten krok (nowy release), nie krok B5.
   Klucze zapisywane w `KONTROLA` zmieniły nazwy (`staging=`, `check_analysis=`), więc `--production` wymaga świeżej kontroli
   nowego release — nie da się przełączyć starego release (z kluczami `przedsionek=`, `analiza_kontrolna=`).
   Analogicznie `skrypty/release-danaco-core-lexarena.sh --staging` / `--production` dla engine LexArena (pierwsza instalacja).

@@ -7,7 +7,7 @@ bez narzędzi, config Code CLI `e-kancelaria/pan-paragraf` (dawniej `czat` i `wy
 modelu dla obu trybów). Tryby na przewodzie (`czat`, `wyszukiwanie`) bez zmian; prompt wybiera engine po trybie.
 
 ## Kto korzysta
-`engine/serwer.py` (`uruchom_asystenta()`, `argumenty_agenta()`); właściciel przy redakcji promptów.
+`engine/server.py` (`uruchom_asystenta()`, `argumenty_agenta()`); właściciel przy redakcji promptów.
 
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |

@@ -116,8 +116,8 @@ utworz() {
   stan_z=${stan_z:-$(date -u +%FT%TZ)}
   apl=$(readlink -f "${apl:-$REL_APL/current}")
   [ -f "$apl/server.js" ] && [ -f "$apl/WYDANIE" ] || blad "$apl nie jest wydaniem aplikacji"
-  [ "$sp" = brak ] || { sp=$(readlink -f "${sp:-$SRODOWISKA/production/danaco-core-lexai-pro}"); [ -f "$sp/engine/serwer.py" ] || blad "$sp nie jest wydaniem engine"; }
-  [ "$sprz" = brak ] || { sprz=$(readlink -f "${sprz:-$SRODOWISKA/staging/danaco-core-lexai-pro}"); [ -f "$sprz/engine/serwer.py" ] || blad "$sprz nie jest wydaniem engine"; }
+  [ "$sp" = brak ] || { sp=$(readlink -f "${sp:-$SRODOWISKA/production/danaco-core-lexai-pro}"); [ -f "$sp/engine/server.py" ] || blad "$sp nie jest wydaniem engine"; }
+  [ "$sprz" = brak ] || { sprz=$(readlink -f "${sprz:-$SRODOWISKA/staging/danaco-core-lexai-pro}"); [ -f "$sprz/engine/server.py" ] || blad "$sprz nie jest wydaniem engine"; }
 
   blokada
   # Wersja Workera bez podania: z aktualizowanego punktu o tym id, a gdy go nie ma — z najnowszego punktu.
@@ -192,7 +192,7 @@ utworz_engine() {
   [ -n "$wyd" ] || blad "--release KATALOG: wersja odkładana do katalogu cofnięcia"
   wyd=$(readlink -f "$wyd")
   case "$rodzaj" in
-    engine) [ -f "$wyd/engine/serwer.py" ] && [ -f "$wyd/WYDANIE" ] || blad "$wyd nie jest wydaniem engine" ;;
+    engine) [ -f "$wyd/engine/server.py" ] && [ -f "$wyd/WYDANIE" ] || blad "$wyd nie jest wydaniem engine" ;;
     plugin) [ -f "$wyd/.claude-plugin/plugin.json" ] || blad "$wyd nie jest katalogiem plugin (.claude-plugin/plugin.json)" ;;
     *) blad "--rodzaj: engine albo plugin" ;;
   esac

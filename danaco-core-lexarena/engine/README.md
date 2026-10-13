@@ -13,7 +13,7 @@ Proxy `ekancelaria-analysis-proxy` (Worker → proxy → engine; sekret w nagł�
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
 | `README.md` | ten plik | admin | tak |
-| `serwer.py` | serwer HTTP (`/stan`, `/zrodla`, `/runda`, `/ocena`, `/skrypt`), bieg modelu, konta i cooldowns, sandbox, wątek odświeżania cooldown | admin | tak |
+| `server.py` | serwer HTTP (`/stan`, `/zrodla`, `/runda`, `/ocena`, `/skrypt`), bieg modelu, konta i cooldowns, sandbox, wątek odświeżania cooldown | admin | tak |
 | `sesja.py` | wejście modelu z pełnej pamięci sesji: kolejność sekcji, etap, lista zadanych pytań, kompakcja przebiegu | admin | tak |
 | `zrodla.py` | deterministyczne wyszukanie przepisów i orzeczeń w LEX przez przepisy-proxy (`/zrodla`, bez modelu) | admin | tak |
 | `walidacja_zrodel.py` | kontrola i wycinanie sygnatur spoza źródeł sesji | admin | tak |
@@ -22,7 +22,7 @@ Proxy `ekancelaria-analysis-proxy` (Worker → proxy → engine; sekret w nagł�
 | `staging.py` | kopia zmieniona: etap instancji, własny plik podłączenia staging, przekazanie zleceń | admin | tak |
 | `mock_code_cli.py` | kopia zmieniona: mock polecenia `danaco-code-cli` dla testów | admin | tak |
 | `context_check.py` | context check każdego kroku na mock API (adaptacja kopii z LexAI Pro) | admin | tak |
-| `test_serwer.py` | testy serwera: odmowy, cooldowns, kroki, źródła w odpowiedziach, HTTP, brak logowania treści | admin | tak |
+| `test_server.py` | testy serwera: odmowy, cooldowns, kroki, źródła w odpowiedziach, HTTP, brak logowania treści | admin | tak |
 | `test_sesja.py`, `test_zrodla.py`, `test_walidacja_zrodel.py` | testy modułów `sesja`, `zrodla`, `walidacja_zrodel` (w tym sesja 30-rundowa) | admin | tak |
 | `test_konta.py`, `test_code_cli_config.py`, `test_staging.py` | testy kopii modułów wspólnych | admin | tak |
 | `test_sandbox.py`, `test_izolacja_agentow.py` | testy środowiska procesu CLI, sandbox bwrap i izolacji kroków (context check przy `PROBA_KONTEKSTU=1`) | admin | tak |
@@ -39,10 +39,10 @@ Po zmianie kodu wspólnego w LexAI Pro trzeba sprawdzić drugą kopię (ryzyko d
 | `staging.py` | `engine/staging.py` | zmienne `LEXARENA_ENGINE_ETAP`, `LEXARENA_ENGINE_STAGING_URL` (8799), `LEXARENA_ENGINE_PODLACZENIE`, `LEXARENA_ENGINE_KATALOG_DANYCH`; własny plik `podlaczenie-staging.json`; nagłówek `X-Lexarena-Engine-Secret`; przekazywane ścieżki `/zrodla`, `/runda`, `/ocena`, `/skrypt`; limit przekazania 120 s |
 | `mock_code_cli.py` | `engine/mock_code_cli.py` | `AGENTS = ("lexarena",)` |
 | `context_check.py` | `engine/context_check.py` | kroki `runda`, `ocena`, `skrypt` przez `wykonaj_krok`; zmienne `LEXARENA_ENGINE_*`; bez agenta analizy, MCP i skilla plugin |
-| `serwer.py` (część) | `engine/serwer.py`: profile i cooldowns (`oznacz_limit`, `oznacz_konto`, `czas_resetu`, `stan_profili`, `wyczerpane_konta`), pamięć (`pamiec_wystarczy`), zużycie i `przywroc_cooldowns`, `srodowisko_cli`, `katalogi_cli`, `polecenie_w_sandbox`, `_odmowa`, `_bez_markdown`, `_zamyka_zdanie`, `przytnij_runde`, `KATEGORIE`, `dlugosc_tresci`, `blad_config` | prefiks `LEXARENA_ENGINE_`; sandbox uproszczona (bez katalogu sprawy, plugin i MCP); `srodowisko_cli` czyta z profilu tylko token, a `CLAUDE_CONFIG_DIR` i `HOME` kieruje do katalogu roboczego LexAreny; brak `nastepny_profil` i `profil_zastepczy` (konto wybiera pula, odmowa dostawcy odstawia je na cooldown); dziennik nie zawiera treści odmowy konta; `KATEGORIE` z polskimi znakami; domyślny `ADRES` 127.0.0.1 |
+| `server.py` (część) | `engine/server.py`: profile i cooldowns (`oznacz_limit`, `oznacz_konto`, `czas_resetu`, `stan_profili`, `wyczerpane_konta`), pamięć (`pamiec_wystarczy`), zużycie i `przywroc_cooldowns`, `srodowisko_cli`, `katalogi_cli`, `polecenie_w_sandbox`, `_odmowa`, `_bez_markdown`, `_zamyka_zdanie`, `przytnij_runde`, `KATEGORIE`, `dlugosc_tresci`, `blad_config` | prefiks `LEXARENA_ENGINE_`; sandbox uproszczona (bez katalogu sprawy, plugin i MCP); `srodowisko_cli` czyta z profilu tylko token, a `CLAUDE_CONFIG_DIR` i `HOME` kieruje do katalogu roboczego LexAreny; brak `nastepny_profil` i `profil_zastepczy` (konto wybiera pula, odmowa dostawcy odstawia je na cooldown); dziennik nie zawiera treści odmowy konta; `KATEGORIE` z polskimi znakami; domyślny `ADRES` 127.0.0.1 |
 | `test_konta.py` | `engine/test_konta.py` | bez zmian |
 | `test_code_cli_config.py`, `test_staging.py` | te same pliki | config `e-kancelaria/lexarena`, nagłówek i ścieżki LexAreny, test własnego pliku podłączenia, test migawki config |
-| `test_serwer.py`, `test_sandbox.py`, `test_izolacja_agentow.py` | fragmenty plików o tych samych nazwach | klasy odmów, czasu resetu, rotacji, zużycia, kroków LexAreny (przepisane na `wykonaj_krok` i HTTP), środowiska CLI, bwrap i izolacji |
+| `test_server.py`, `test_sandbox.py`, `test_izolacja_agentow.py` | fragmenty plików o tych samych nazwach | klasy odmów, czasu resetu, rotacji, zużycia, kroków LexAreny (przepisane na `wykonaj_krok` i HTTP), środowiska CLI, bwrap i izolacji |
 | `testy/polecenia-config/lexarena.json` | `testy/polecenia-config/lexarena.json` | bez zmian (migawka config złożonego na danaco-server; odświeżana po zmianie config w `danaco-config`) |
 
 Nie skopiowano: CRS, MCP, akt klienta, pakietów, kolejki priorytetowej, poczty, LibreOffice, `sprawa.py`, `pakiety.py`, `kolejka.py`.

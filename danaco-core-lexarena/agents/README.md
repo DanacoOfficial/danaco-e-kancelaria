@@ -8,7 +8,7 @@ Bieg kroku ładuje wyłącznie swój zestaw; sandbox `bwrap` montuje tylko katal
 zasłania zarządzaną konfigurację serwera (`/etc/claude-code`), a konfiguracja CLI biegu jest ulotna.
 
 ## Kto korzysta
-- `engine/serwer.py` (`AGENT_CONFIGS`, `argumenty_agenta`, `polecenie_w_sandbox`).
+- `engine/server.py` (`AGENT_CONFIGS`, `argumenty_agenta`, `polecenie_w_sandbox`).
 - Właściciel: redakcja promptów (pliki `prompt-systemowy.md`).
 - `engine/context_check.py` i `engine/test_izolacja_agentow.py`: kontrola, że kontekst kroku nie zawiera treści spoza zestawu.
 

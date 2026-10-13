@@ -1,7 +1,7 @@
-"""Testy serwer.py engine LexArena bez sieci i bez Claude Code CLI.
+"""Testy server.py engine LexArena bez sieci i bez Claude Code CLI.
 
 Bieg CLI jest podmieniany; serwer HTTP słucha na 127.0.0.1 z losowym portem.
-Uruchomienie z katalogu engine: python3 -B -m unittest test_serwer
+Uruchomienie z katalogu engine: python3 -B -m unittest test_server
 """
 
 import http.client
@@ -39,7 +39,7 @@ def _zaladuj():
         "LEXARENA_ENGINE_ZUZYCIE": "", "LEXARENA_ENGINE_ZUZYCIE_INNE": "", "LEXARENA_ENGINE_LEX_URL": "http://127.0.0.1:9",
     }
     with mock.patch.dict(os.environ, srodowisko):
-        spec = importlib.util.spec_from_file_location("serwer_testowany", os.path.join(KATALOG, "serwer.py"))
+        spec = importlib.util.spec_from_file_location("serwer_testowany", os.path.join(KATALOG, "server.py"))
         modul = importlib.util.module_from_spec(spec)
         with mock.patch("builtins.print"):
             spec.loader.exec_module(modul)

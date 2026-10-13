@@ -7,6 +7,8 @@ Type=simple
 # Jedyne miejsce zmiany użytkownika usługi (razem z polem `konto` w miejsce.json config e-kancelaria/lexarena w Code CLI).
 User=ekancelaria-silnik
 Group=danaco-projekty
+# Grupa konta engine daje odczyt złożonej konfiguracji Code CLI (magazyn miejsc: root:ekancelaria-silnik 0750).
+SupplementaryGroups=ekancelaria-silnik
 # Dane sesji tylko dla konta usługi.
 UMask=0077
 WorkingDirectory=/danaco-server/danaco-projects/e-kancelaria-app/environments/production/danaco-core-lexarena/engine

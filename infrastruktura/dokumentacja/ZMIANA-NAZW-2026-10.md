@@ -504,11 +504,14 @@ kroku B2 (jednostki proxy i monitora działają z tego drzewa, więc scalenie zm
   Klucze zapisywane w `KONTROLA` zmieniły nazwy (`staging=`, `check_analysis=`), więc `--production` wymaga świeżej kontroli
   nowego release — nie da się przełączyć starego release (z kluczami `przedsionek=`, `analiza_kontrolna=`).
   Analogicznie `skrypty/release-danaco-core-lexarena.sh --staging` / `--production` dla engine LexArena (pierwsza instalacja).
-* **B9. Proxy** (po scaleniu jednostki wskazują na `repositories/aplikacja/infrastruktura/{analysis-proxy,przepisy-proxy,instytucje-proxy}`):
+* **B9. Proxy i generator PDF** (po scaleniu jednostki wskazują na `repositories/aplikacja/infrastruktura/{analysis-proxy,przepisy-proxy,instytucje-proxy}`):
 
   ```bash
-  sudo systemctl enable --now ekancelaria-analysis-proxy.service ekancelaria-przepisy-proxy.service ekancelaria-instytucje-proxy.service
-  curl -s http://127.0.0.1:3100/engine/stan ; curl -s http://127.0.0.1:3200/stan   # instytucje-proxy (3400): kontrola jak w jego testach
+  sudo systemctl enable --now ekancelaria-przepisy-proxy.service ekancelaria-instytucje-proxy.service
+  sudo systemctl enable --now ekancelaria-pdf-generator.service      # port 3500 zwolniony w B1 (ekancelaria-generator-pdf)
+  sudo systemctl enable --now ekancelaria-analysis-proxy.service     # kolejność jak w plan-zmiany-nazw.md E11g krok 4
+  curl -s http://127.0.0.1:3100/engine/stan ; curl -s http://127.0.0.1:3200/stan ; curl -s http://127.0.0.1:3500/stan
+  # instytucje-proxy (3400): kontrola jak w jego testach
   ```
 * **B10. Worker**: `skrypty/release-worker.sh --test-run`, potem `--wykonaj` (z zatwierdzonego commita). Od tej chwili Worker
   woła `/engine/*` z nagłówkiem `X-Engine-Secret`. Kontrola przez Caddy: `GET https://e-kancelaria.app/engine/stan` zwraca 200

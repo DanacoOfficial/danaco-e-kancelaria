@@ -3,6 +3,7 @@
 Uruchomienie: python3 -m unittest discover -s tools/e-kancelaria/external-monitor -p 'test_*.py' -v
 """
 
+import contextlib
 import importlib.util
 import io
 import json
@@ -325,10 +326,15 @@ class TestPrzebiegu(unittest.TestCase):
         self.assertEqual((kod, wyslij.call_count), (0, 0))
         self.assertEqual(os.listdir(self.tmp.name), [])
 
-    def test_test_poczty_wysyla_wiadomosc_probna(self):
+    def test_test_mail_wysyla_wiadomosc_probna(self):
         with mock.patch.object(M, "wyslij") as wyslij:
-            self.assertEqual(M.main(["--test-poczty"]), 0)
+            self.assertEqual(M.main(["--test-mail"]), 0)
         self.assertTrue(wyslij.call_args[0][0].startswith("[TEST]"))
+
+    def test_dawna_opcja_kod_2(self):
+        with mock.patch.object(M, "wyslij") as wyslij, contextlib.redirect_stderr(io.StringIO()):
+            self.assertEqual(M.main(["--test-poczty"]), 2)
+        self.assertEqual(wyslij.call_count, 0)
 
 
 class TestWysylki(unittest.TestCase):

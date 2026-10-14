@@ -107,7 +107,7 @@ sudo systemd-run --quiet --pipe --wait --collect -p DynamicUser=yes \
 sudo systemd-run --quiet --pipe --wait --collect -p DynamicUser=yes \
   -p LoadCredential=smtp-haslo:/etc/danaco/secrets/monitor-ekancelaria/smtp-haslo \
   -p EnvironmentFile=/etc/danaco/secrets/monitor-ekancelaria/monitor.env \
-  /usr/bin/python3 /usr/local/sbin/danaco-e-kancelaria-external-monitor.py --test-poczty
+  /usr/bin/python3 /usr/local/sbin/danaco-e-kancelaria-external-monitor.py --test-mail
 
 # c) Próba alarmu bez dotykania produkcji: zły adres strony, osobny stan, próg jednej porażki.
 sudo systemd-run --quiet --pipe --wait --collect -p DynamicUser=yes -p StateDirectory=ekancelaria-monitor-proba \

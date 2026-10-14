@@ -11,7 +11,7 @@ Na danaco-nexus: `/usr/local/sbin/danaco-e-kancelaria-external-monitor.py` i jed
 |---|---|---|---|
 | `README.md` | ten opis | admin | tak |
 | `INSTALACJA.md` | instalacja, sprawdzenie i wycofanie na danaco-nexus | admin (repozytorium) | tak |
-| `external_monitor.py` | program kontroli (opcje `--test-run`, `--test-poczty`) | admin (repozytorium) | tak |
+| `external_monitor.py` | program kontroli (opcje `--test-run`, `--test-mail`) | admin (repozytorium) | tak |
 | `test_monitor.py` | testy bez sieci, SSH i poczty | admin (repozytorium) | tak |
 | `danaco-e-kancelaria-external-monitor.service` | jednostka przebiegu (nexus) | admin (repozytorium) | tak |
 | `danaco-e-kancelaria-external-monitor.timer` | harmonogram co 5 minut (nexus) | admin (repozytorium) | tak |

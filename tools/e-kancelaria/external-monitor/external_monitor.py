@@ -3,7 +3,7 @@
 
 Co 5 minut sprawdza stronę, /api/health, Workera oraz przez tunel SSH generator PDF i engine analiz.
 Alarm idzie pocztą z serwera pocztowego nexusa, więc działa także przy martwym danaco-server.
-Opcje: --test-run (bez poczty i stanu), --test-poczty.
+Opcje: --test-run (bez poczty i stanu), --test-mail (wiadomość próbna). Inna opcja kończy się kodem 2.
 """
 
 import contextlib
@@ -301,7 +301,11 @@ def zapisz_stan(stan, teraz):
 
 def main(argv=None, zegar=time.time):
     argumenty = sys.argv[1:] if argv is None else argv
-    if "--test-poczty" in argumenty:
+    nieznane = [a for a in argumenty if a not in ("--test-run", "--test-mail")]
+    if nieznane:
+        print(f"nieznana opcja: {nieznane[0]} (opcje: --test-run, --test-mail)", file=sys.stderr)
+        return 2
+    if "--test-mail" in argumenty:
         wyslij("[TEST] e-kancelaria.app (monitoring zewnętrzny)", "Próbna wiadomość monitoringu zewnętrznego z danaco-nexus.\n")
         print("wiadomość próbna wysłana")
         return 0

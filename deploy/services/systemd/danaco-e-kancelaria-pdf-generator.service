@@ -6,9 +6,9 @@ After=network.target
 Type=simple
 User=danaco-e-kancelaria-site
 Group=danaco-projekty
-WorkingDirectory=/danaco-server/danaco-projects/e-kancelaria-app/repositories/aplikacja/infrastruktura/generator-pdf
+WorkingDirectory=@PROJECT_DIR@/environments/production/services/current/services/e-kancelaria/pdf-generator
 EnvironmentFile=/etc/danaco/secrets/e-kancelaria-app/ekancelaria-pdf-generator.env
-ExecStart=/usr/bin/python3 -u /danaco-server/danaco-projects/e-kancelaria-app/repositories/aplikacja/infrastruktura/generator-pdf/generator.py
+ExecStart=/usr/bin/python3 -u @PROJECT_DIR@/environments/production/services/current/services/e-kancelaria/pdf-generator/generator.py
 Restart=always
 RestartSec=3
 SuccessExitStatus=143
@@ -16,8 +16,8 @@ NoNewPrivileges=true
 PrivateTmp=true
 ProtectSystem=strict
 ProtectHome=true
-ReadWritePaths=/danaco-server/danaco-services/logs/e-kancelaria-app/production/generator-pdf
-ReadOnlyPaths=/danaco-server/danaco-projects/e-kancelaria-app
+ReadWritePaths=/danaco-server/danaco-services/logs/danaco-e-kancelaria/production/generator-pdf
+ReadOnlyPaths=@PROJECT_DIR@
 MemoryMax=1G
 
 [Install]

@@ -1,0 +1,19 @@
+#!/bin/bash
+# deploy/lexarena/steps/activate ETAP KATALOG_WYDANIA — aktywacja LexAreny na etapie (root): restart tylko przy bezczynnej
+# instancji (DANACO_WYMUS=1 pomija), katalog danych etapu (ReadWritePaths jednostki), jednostka z wydania, restart.
+set -euo pipefail
+ETAP=$1 WYDANIE=$2
+# shellcheck source=../../wspolne/kroki.sh
+. "$WYDANIE/deploy/wspolne/kroki.sh"
+P=${DANACO_PROJECT_DIR:?}
+KONTO=$(przepis "$WYDANIE" SERVICE_USER)
+DANE=$P/$(przepis "$WYDANIE" "DATA_$ETAP")
+JEDNOSTKI=$(przepis "$WYDANIE" "UNITS_$ETAP")
+
+# shellcheck disable=SC2086
+bezczynny "$(przepis "$WYDANIE" "PORT_$ETAP")" $JEDNOSTKI
+[ -d "$DANE" ] || install -d -o "$KONTO" -g "$KONTO" -m 0700 "$DANE"
+# shellcheck disable=SC2086
+zainstaluj_jednostki "$WYDANIE" $JEDNOSTKI
+# shellcheck disable=SC2086
+uruchom_ponownie $JEDNOSTKI

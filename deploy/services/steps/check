@@ -1,0 +1,31 @@
+#!/bin/bash
+# deploy/services/steps/check ETAP KATALOG_WYDANIA — kontrola usług (konto wydań).
+# staging: składnia programów z wydania (ast, bez zapisu __pycache__ w wydaniu tylko do odczytu).
+# production: GET /stan każdej usługi → 200 i katalog roboczy procesu każdej jednostki w tym wydaniu.
+set -euo pipefail
+ETAP=$1 WYDANIE=$2
+# shellcheck source=../../wspolne/kroki.sh
+. "$WYDANIE/deploy/wspolne/kroki.sh"
+
+case "$ETAP" in
+staging)
+	for f in services/e-kancelaria/analysis-proxy/analysis_proxy.py services/e-kancelaria/przepisy-proxy/przepisy_proxy.py \
+		services/e-kancelaria/instytucje-proxy/instytucje_proxy.py services/e-kancelaria/pdf-generator/generator.py; do
+		"$PY" -c 'import ast, sys; ast.parse(open(sys.argv[1], encoding="utf-8").read(), sys.argv[1])' "$WYDANIE/$f" \
+			|| { echo "check staging: błąd składni $f" >&2; exit 1; }
+	done
+	echo "check staging: składnia czterech usług z wydania $DANACO_RELEASE zaliczona"
+	;;
+production)
+	zle=0
+	for u in $(przepis "$WYDANIE" STATUS_URLS); do
+		kod=$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 --retry 20 --retry-delay 1 --retry-connrefused "$u" || true)
+		printf '   %-36s %s\n' "$u" "$kod"
+		[ "$kod" = 200 ] || zle=1
+	done
+	for j in $(przepis "$WYDANIE" UNITS_production); do proces_z_wydania "$j" "$WYDANIE" || zle=1; done
+	[ "$zle" = 0 ] || { echo "check production: usługi niezaliczone" >&2; exit 1; }
+	echo "check production: cztery usługi z wydania $DANACO_RELEASE"
+	;;
+*) echo "check: nieznany etap $ETAP" >&2; exit 1 ;;
+esac

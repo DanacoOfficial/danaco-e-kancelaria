@@ -6,17 +6,17 @@ After=network.target danaco-lex-api.service
 Type=simple
 User=danaco-e-kancelaria-site
 Group=danaco-projekty
-WorkingDirectory=/danaco-server/danaco-projects/e-kancelaria-app/repositories/aplikacja/infrastruktura/przepisy-proxy
+WorkingDirectory=@PROJECT_DIR@/environments/production/services/current/services/e-kancelaria/przepisy-proxy
 EnvironmentFile=/etc/danaco/secrets/e-kancelaria-app/ekancelaria-przepisy-proxy.env
-ExecStart=/usr/bin/python3 -u /danaco-server/danaco-projects/e-kancelaria-app/repositories/aplikacja/infrastruktura/przepisy-proxy/przepisy_proxy.py
+ExecStart=/usr/bin/python3 -u @PROJECT_DIR@/environments/production/services/current/services/e-kancelaria/przepisy-proxy/przepisy_proxy.py
 Restart=always
 RestartSec=3
 NoNewPrivileges=true
 PrivateTmp=true
 ProtectSystem=strict
 ProtectHome=true
-ReadWritePaths=/danaco-server/danaco-services/logs/e-kancelaria-app/production/proxy
-ReadOnlyPaths=/danaco-server/danaco-projects/e-kancelaria-app
+ReadWritePaths=/danaco-server/danaco-services/logs/danaco-e-kancelaria/production/proxy
+ReadOnlyPaths=@PROJECT_DIR@
 
 [Install]
 WantedBy=multi-user.target

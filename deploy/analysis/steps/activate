@@ -1,0 +1,34 @@
+#!/bin/bash
+# deploy/analysis/steps/activate ETAP KATALOG_WYDANIA — aktywacja LexAI Pro na etapie (root).
+# 1. produkcja: tylko wydanie z zaliczoną albo świadomie pominiętą analizą kontrolną (build/analysis-kontrole/<wydanie>,
+#    tools/e-kancelaria/skrypty/analysis-staging.sh); wydanie, które już działało na produkcji (cofnięcie), bez tej kontroli;
+# 2. restart tylko przy bezczynnej instancji (w_toku 0, w_kolejce 0, bez przekazań i połączeń; DANACO_WYMUS=1 pomija);
+# 3. katalogi danych etapu (konto usługi, 0700) i praca/CLAUDE.md z wydania (zasady biegu), jednostka z wydania, restart.
+set -euo pipefail
+ETAP=$1 WYDANIE=$2
+# shellcheck source=../../wspolne/kroki.sh
+. "$WYDANIE/deploy/wspolne/kroki.sh"
+P=${DANACO_PROJECT_DIR:?}
+KOD=$WYDANIE/services/e-kancelaria/analysis
+KONTO=$(przepis "$WYDANIE" SERVICE_USER)
+DANE=$P/$(przepis "$WYDANIE" "DATA_$ETAP")
+JEDNOSTKI=$(przepis "$WYDANIE" "UNITS_$ETAP")
+
+if [ "$ETAP" = production ] && ! wydanie_ok_na_produkcji "${DANACO_RELEASE:?}"; then
+	k=$(grep '^check_analysis=' "$P/build/analysis-kontrole/$DANACO_RELEASE" 2>/dev/null | tail -1 | cut -d' ' -f1 || true)
+	case "$k" in
+		check_analysis=zaliczona|check_analysis=pominieta) echo "activate: analiza kontrolna wydania $DANACO_RELEASE: ${k#check_analysis=}" ;;
+		*) echo "activate: wydanie $DANACO_RELEASE bez zaliczonej analizy kontrolnej (${k:-brak}) — tools/e-kancelaria/skrypty/analysis-staging.sh --check-analysis (albo --pomin-kontrole POWÓD)" >&2; exit 1 ;;
+	esac
+fi
+# shellcheck disable=SC2086
+bezczynny "$(przepis "$WYDANIE" "PORT_$ETAP")" $JEDNOSTKI
+# Istniejące katalogi produkcji (dom konta usługi z profilami kont) zostają bez zmiany praw; staging jak dawny skrypt.
+[ -d "$DANE" ] || install -d -o "$KONTO" -g "$KONTO" -m 0700 "$DANE"
+[ "$ETAP" = production ] || install -d -o "$KONTO" -g "$KONTO" -m 0700 "$DANE/wyniki" "$DANE/przebiegi" "$DANE/crs" "$DANE/crs/sprawy" "$DANE/crs/akta"
+[ -d "$DANE/praca" ] || install -d -o "$KONTO" -g "$KONTO" -m 0750 "$DANE/praca"
+install -o "$KONTO" -g "$KONTO" -m 0640 "$KOD/konfiguracja/praca-CLAUDE.md" "$DANE/praca/CLAUDE.md"
+# shellcheck disable=SC2086
+zainstaluj_jednostki "$WYDANIE" $JEDNOSTKI
+# shellcheck disable=SC2086
+uruchom_ponownie $JEDNOSTKI

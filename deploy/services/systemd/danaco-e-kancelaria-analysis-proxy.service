@@ -6,20 +6,20 @@ After=network.target
 Type=simple
 User=danaco-e-kancelaria-site
 Group=danaco-projekty
-WorkingDirectory=/danaco-server/danaco-projects/e-kancelaria-app/repositories/aplikacja/infrastruktura/analysis-proxy
+WorkingDirectory=@PROJECT_DIR@/environments/production/services/current/services/e-kancelaria/analysis-proxy
 EnvironmentFile=/etc/danaco/secrets/e-kancelaria-app/ekancelaria-analysis-proxy.env
-ExecStart=/usr/bin/python3 -u /danaco-server/danaco-projects/e-kancelaria-app/repositories/aplikacja/infrastruktura/analysis-proxy/analysis_proxy.py
+ExecStart=/usr/bin/python3 -u @PROJECT_DIR@/environments/production/services/current/services/e-kancelaria/analysis-proxy/analysis_proxy.py
 Restart=always
 RestartSec=3
 NoNewPrivileges=true
 PrivateTmp=true
 ProtectSystem=strict
 ProtectHome=true
-ReadWritePaths=/danaco-server/danaco-services/logs/e-kancelaria-app/production/proxy /danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/analysis-proxy
+ReadWritePaths=/danaco-server/danaco-services/logs/danaco-e-kancelaria/production/proxy @PROJECT_DIR@/environments/production/data/analysis-proxy
 # Trwały stan proxy (PROXY_KATALOG_STANU): zlecenia przyjęte i wyniki czekające na doręczenie do Workera
-# przeżywają restart (audyt 08.10.2026, INT-07-01). Katalog /danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/analysis-proxy, 0700, konto usługi.
-Environment=PROXY_KATALOG_STANU=/danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/analysis-proxy
-ReadOnlyPaths=/danaco-server/danaco-projects/e-kancelaria-app
+# przeżywają restart (audyt 08.10.2026, INT-07-01). Katalog @PROJECT_DIR@/environments/production/data/analysis-proxy, 0700, konto usługi.
+Environment=PROXY_KATALOG_STANU=@PROJECT_DIR@/environments/production/data/analysis-proxy
+ReadOnlyPaths=@PROJECT_DIR@
 
 [Install]
 WantedBy=multi-user.target

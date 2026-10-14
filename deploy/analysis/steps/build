@@ -1,0 +1,21 @@
+#!/bin/bash
+# deploy/analysis/steps/build ŹRÓDŁO WYJŚCIE — wydanie Danaco Core LexAI Pro (konto wydań): testy engine (unittest engine/
+# i engine/testy, jak CI danaco-core-lexai-pro.yml), kopia services/e-kancelaria/analysis bez __pycache__, plik WYDANIE
+# obok engine/ (engine czyta go w /stan: wersja, commit) i przepis wydania.
+set -euo pipefail
+ZRODLO=$1 WYJSCIE=$2
+PY=/usr/bin/python3
+KOD=services/e-kancelaria/analysis
+
+echo "== analysis/build: testy engine ($PY)"
+(cd "$ZRODLO/$KOD/engine" && "$PY" -W ignore::ResourceWarning -m unittest discover -s . -p 'test_*.py' \
+	&& "$PY" -W ignore::ResourceWarning -m unittest discover -s testy) \
+	|| { echo "analysis/build: testy niezaliczone — wydania nie ma" >&2; exit 4; }
+mkdir -p "$WYJSCIE/services/e-kancelaria" "$WYJSCIE/deploy"
+rsync -a --exclude __pycache__ "$ZRODLO/$KOD" "$WYJSCIE/services/e-kancelaria/"
+cp -a "$ZRODLO/deploy/analysis" "$ZRODLO/deploy/wspolne" "$WYJSCIE/deploy/"
+# shellcheck source=../../wspolne/kroki.sh
+. "$ZRODLO/deploy/wspolne/kroki.sh"
+zapisz_plik_wydania "$WYJSCIE/$KOD/WYDANIE" "$(tr -d '[:space:]' <"$ZRODLO/$KOD/WERSJA")" "$(opis_commita)"
+printf '%s\n' "$DANACO_RELEASE" >"$WYJSCIE/VERSION"
+echo "analysis/build: wersja $(tr -d '[:space:]' <"$ZRODLO/$KOD/WERSJA") @ ${DANACO_COMMIT:0:8}"

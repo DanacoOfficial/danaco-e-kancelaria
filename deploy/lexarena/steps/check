@@ -1,0 +1,49 @@
+#!/bin/bash
+# deploy/lexarena/steps/check ETAP KATALOG_WYDANIA — kontrola LexAreny (konto wydań): /stan zgłasza wydanie tego commita
+# i właściwy etap; próbna runda przez model (fikcyjna sprawa, sekret czyta root i nie trafia na ekran); proces z wydania.
+set -euo pipefail
+ETAP=$1 WYDANIE=$2
+# shellcheck source=../../wspolne/kroki.sh
+. "$WYDANIE/deploy/wspolne/kroki.sh"
+PORT=$(przepis "$WYDANIE" "PORT_$ETAP")
+
+s=$(curl -s --retry 20 --retry-delay 1 --retry-connrefused --max-time 10 "http://127.0.0.1:$PORT/stan") \
+	|| { echo "check $ETAP: /stan nie odpowiada" >&2; exit 1; }
+"$PY" -c 'import json,sys; d=json.loads(sys.argv[1]); w=d.get("release") or {}
+ok = d.get("ok") and w.get("commit")==sys.argv[2] and d.get("etap")==sys.argv[3]
+print("   /stan:", "etap", d.get("etap"), "wersja", w.get("wersja"), "commit", (w.get("commit") or "")[:8], "config", (d.get("config") or {}).get("ok"))
+sys.exit(0 if ok else 1)' "$s" "${DANACO_COMMIT:?}" "$ETAP" || { echo "check $ETAP: /stan nie zgłasza wydania $DANACO_RELEASE" >&2; exit 1; }
+
+echo -n "   próbna runda: "
+sudo "$PY" -I - "$PORT" /etc/danaco/secrets/e-kancelaria-app/ekancelaria-lexarena.env <<'PYEOF' || { echo "check $ETAP: próbna runda nieudana" >&2; exit 1; }
+import json, sys, time, urllib.error, urllib.request
+port, plik = sys.argv[1], sys.argv[2]
+sekret = ""
+for w in open(plik, encoding="utf-8"):
+    if w.startswith("LEXARENA_ENGINE_SECRET="):
+        sekret = w.split("=", 1)[1].strip().strip('"')
+cialo = {
+    "sesja_id": "kontrola-" + time.strftime("%Y%m%d-%H%M%S"),
+    "kategoria": "windykacja",
+    "brief": "Fikcyjna sprawa kontrolna: wierzyciel żąda zapłaty 2000 zł za usługę wykonaną w 2024 roku, dłużnik twierdzi, że usługa była wadliwa.",
+    "zrodla": {"wersja": 1, "zapytania": [], "przepisy": [], "orzeczenia": [], "brak": ["kontrola"]},
+    "transkrypt": [],
+    "odpowiedz": "",
+    "runda": 1,
+    "rund_limit": 3,
+}
+z = urllib.request.Request(f"http://127.0.0.1:{port}/runda", data=json.dumps(cialo).encode(), method="POST",
+                           headers={"Content-Type": "application/json", "X-Lexarena-Engine-Secret": sekret})
+t = time.time()
+try:
+    with urllib.request.urlopen(z, timeout=120) as o:
+        kod, d = o.status, json.load(o)
+except urllib.error.HTTPError as b:
+    kod, d = b.code, json.load(b)
+odp = d.get("odpowiedz") or ""
+print(json.dumps({"kod": kod, "ok": d.get("ok"), "blad": d.get("kod"), "czas_s": round(time.time() - t, 1),
+                  "model": d.get("model"), "konto": d.get("konto"), "odpowiedz": odp[:160]}, ensure_ascii=False))
+sys.exit(0 if d.get("ok") and odp.strip() else 1)
+PYEOF
+for j in $(przepis "$WYDANIE" "UNITS_$ETAP"); do proces_z_wydania "$j" "$WYDANIE"; done
+echo "check $ETAP: LexArena z wydania $DANACO_RELEASE"

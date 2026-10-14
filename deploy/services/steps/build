@@ -1,0 +1,22 @@
+#!/bin/bash
+# deploy/services/steps/build ŹRÓDŁO WYJŚCIE — wydanie usług Pythona e-kancelarii (konto wydań): testy unittest każdej
+# usługi na drzewie commita, potem kopia kodu bez testowych pozostałości (__pycache__) i przepisu wydania.
+set -euo pipefail
+ZRODLO=$1 WYJSCIE=$2
+PY=/usr/bin/python3
+USLUGI=(analysis-proxy przepisy-proxy instytucje-proxy pdf-generator)
+
+for u in "${USLUGI[@]}"; do
+	echo "== services/build: testy $u"
+	(cd "$ZRODLO" && "$PY" -W ignore::ResourceWarning -m unittest discover -s "services/e-kancelaria/$u" -p 'test_*.py') \
+		|| { echo "services/build: testy $u niezaliczone — wydania nie ma" >&2; exit 4; }
+done
+mkdir -p "$WYJSCIE/services/e-kancelaria" "$WYJSCIE/deploy"
+for u in "${USLUGI[@]}"; do
+	rsync -a --exclude __pycache__ "$ZRODLO/services/e-kancelaria/$u" "$WYJSCIE/services/e-kancelaria/"
+done
+cp -a "$ZRODLO/deploy/services" "$ZRODLO/deploy/wspolne" "$WYJSCIE/deploy/"
+# shellcheck source=../../wspolne/kroki.sh
+. "$ZRODLO/deploy/wspolne/kroki.sh"
+zapisz_plik_wydania "$WYJSCIE/WYDANIE" "$DANACO_RELEASE" "$(opis_commita)"
+printf '%s\n' "$DANACO_RELEASE" >"$WYJSCIE/VERSION"

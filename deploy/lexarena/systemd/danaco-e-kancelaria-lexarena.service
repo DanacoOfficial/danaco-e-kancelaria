@@ -11,9 +11,9 @@ Group=danaco-projekty
 SupplementaryGroups=danaco-ekancelaria-analysis
 # Dane sesji tylko dla konta usługi.
 UMask=0077
-WorkingDirectory=/danaco-server/danaco-projects/e-kancelaria-app/environments/production/danaco-core-lexarena/engine
+WorkingDirectory=@PROJECT_DIR@/environments/production/lexarena/current/services/e-kancelaria/lexarena/engine
 EnvironmentFile=/etc/danaco/secrets/e-kancelaria-app/ekancelaria-lexarena.env
-ExecStart=/usr/bin/python3 -u /danaco-server/danaco-projects/e-kancelaria-app/environments/production/danaco-core-lexarena/engine/server.py
+ExecStart=/usr/bin/python3 -u @PROJECT_DIR@/environments/production/lexarena/current/services/e-kancelaria/lexarena/engine/server.py
 Restart=always
 RestartSec=5
 SuccessExitStatus=143
@@ -21,8 +21,8 @@ NoNewPrivileges=true
 PrivateTmp=true
 ProtectSystem=strict
 ProtectHome=true
-ReadWritePaths=/danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/lexarena
-ReadOnlyPaths=/danaco-server/danaco-projects/e-kancelaria-app
+ReadWritePaths=@PROJECT_DIR@/environments/production/data/lexarena
+ReadOnlyPaths=@PROJECT_DIR@
 
 [Install]
 WantedBy=multi-user.target

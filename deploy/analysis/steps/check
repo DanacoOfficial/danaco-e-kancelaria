@@ -1,0 +1,40 @@
+#!/bin/bash
+# deploy/analysis/steps/check ETAP KATALOG_WYDANIA — kontrola LexAI Pro (konto wydań): /stan instancji etapu zgłasza
+# wydanie tego commita, właściwy etap i obecny plugin; czat /asystent odpowiada przez Claude Code CLI (sekret engine czyta
+# root, nie trafia na ekran ani do argumentów); proces jednostki działa z tego wydania.
+set -euo pipefail
+ETAP=$1 WYDANIE=$2
+# shellcheck source=../../wspolne/kroki.sh
+. "$WYDANIE/deploy/wspolne/kroki.sh"
+PORT=$(przepis "$WYDANIE" "PORT_$ETAP")
+
+s=$(curl -s --retry 20 --retry-delay 1 --retry-connrefused --max-time 10 "http://127.0.0.1:$PORT/stan") \
+	|| { echo "check $ETAP: /stan nie odpowiada" >&2; exit 1; }
+"$PY" -c 'import json,sys; d=json.loads(sys.argv[1]); w=d.get("release") or {}
+ok = d.get("ok") and d.get("plugin") and w.get("commit")==sys.argv[2] and d.get("etap")==sys.argv[3]
+print("   /stan:", "etap", d.get("etap"), "wersja", w.get("wersja"), "commit", (w.get("commit") or "")[:8], "plugin", bool(d.get("plugin")))
+sys.exit(0 if ok else 1)' "$s" "${DANACO_COMMIT:?}" "$ETAP" || { echo "check $ETAP: /stan nie zgłasza wydania $DANACO_RELEASE" >&2; exit 1; }
+
+echo -n "   czat: "
+sudo "$PY" -I - "$PORT" <<'PYEOF' || { echo "check $ETAP: czat /asystent nie odpowiada" >&2; exit 1; }
+import json, sys, time, urllib.error, urllib.request
+port = sys.argv[1]
+sekret = ""
+for w in open("/etc/danaco/secrets/e-kancelaria-app/ekancelaria-analysis-service.env", encoding="utf-8"):
+    if w.startswith("ENGINE_SECRET="):
+        sekret = w.split("=", 1)[1].strip().strip('"')
+cialo = json.dumps({"pytanie": "Jaki jest termin na wniesienie sprzeciwu od nakazu zapłaty w postępowaniu upominawczym? Jedno zdanie."})
+z = urllib.request.Request(f"http://127.0.0.1:{port}/asystent", data=cialo.encode(), method="POST",
+                           headers={"Content-Type": "application/json", "X-Engine-Secret": sekret})
+t = time.time()
+try:
+    with urllib.request.urlopen(z, timeout=600) as o:
+        kod, d = o.status, json.load(o)
+except urllib.error.HTTPError as b:
+    kod, d = b.code, json.load(b)
+print(json.dumps({"kod": kod, "ok": d.get("ok"), "blad": d.get("kod"), "czas_s": round(time.time() - t, 1),
+                  "konto": d.get("konto"), "odpowiedz": (d.get("odpowiedz") or "")[:160]}, ensure_ascii=False))
+sys.exit(0 if d.get("ok") else 1)
+PYEOF
+for j in $(przepis "$WYDANIE" "UNITS_$ETAP"); do proces_z_wydania "$j" "$WYDANIE"; done
+echo "check $ETAP: LexAI Pro z wydania $DANACO_RELEASE"

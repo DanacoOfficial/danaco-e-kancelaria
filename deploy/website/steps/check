@@ -1,0 +1,66 @@
+#!/bin/bash
+# deploy/website/steps/check ETAP KATALOG_WYDANIA — kontrola etapu witryny (konto wydań; sudo tylko do jednostki próbnej).
+# staging: wydanie na porcie próbnym 127.0.0.1:<PROBE_PORT> jako jednostka przejściowa systemd z kontem witryny,
+#          sekretami witryny i osobną pamięcią ISR (BindPaths= na .next/cache), kontrola adresów, zatrzymanie.
+# production: kontrola https://e-kancelaria.app (po czyszczeniu pamięci Cloudflare w activate) i proces usługi z tego wydania.
+# Kontrola adresów jak w dawnym skrypty/release-website.sh: każdy adres z ADRESY → 200, POST /api/pismo bez danych → 400
+# (trasa pisma żyje i odrzuca puste zlecenie), generator PDF GET /stan → 200.
+set -euo pipefail
+ETAP=$1 WYDANIE=$2
+# shellcheck source=../../wspolne/kroki.sh
+. "$WYDANIE/deploy/wspolne/kroki.sh"
+P=${DANACO_PROJECT_DIR:?}
+ENVF=/etc/danaco/secrets/e-kancelaria-app/ekancelaria.env
+NODE=/danaco-server/danaco-services/runtimes/node/app/bin/node
+PRODUKCJA=https://e-kancelaria.app
+GENERATOR_PDF=http://127.0.0.1:3500
+
+# /apple-icon.png zamiast /apple-icon: przepisanie robi Caddy, instancja próbna go nie ma.
+ADRESY=(/ /przepisy /przepisy/kodeks-cywilny/art-118 /cennik /regulamin /rozwod/katowice /porady/alimenty-jak-uzyskac
+	/sitemap-index.xml /robots.txt /apple-icon.png /api/health)
+
+kontrola() { # ADRES_BAZOWY — 1 przy pierwszym kodzie innym niż oczekiwany
+	local baza=$1 zle=0 kod u
+	for u in "${ADRESY[@]}"; do
+		kod=$(curl -s -o /dev/null -w '%{http_code}' --max-time 30 --retry 20 --retry-delay 1 --retry-connrefused "$baza$u" || true)
+		printf '   %-45s %s\n' "$u" "$kod"
+		[ "$kod" = 200 ] || zle=1
+	done
+	kod=$(curl -s -o /dev/null -w '%{http_code}' --max-time 30 -X POST "$baza/api/pismo" \
+		-H "Origin: $PRODUKCJA" -H 'Content-Type: application/json' --data '{}' || true)
+	printf '   %-45s %s\n' "POST /api/pismo (bez danych)" "$kod"
+	[ "$kod" = 400 ] || zle=1
+	kod=$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 "$GENERATOR_PDF/stan" || true)
+	printf '   %-45s %s\n' "GET generator PDF /stan" "$kod"
+	[ "$kod" = 200 ] || zle=1
+	return $zle
+}
+
+case "$ETAP" in
+staging)
+	PORT=$(przepis "$WYDANIE" PROBE_PORT)
+	! ss -ltn "sport = :$PORT" | grep -q LISTEN || { echo "check staging: port $PORT zajęty" >&2; exit 1; }
+	JN=danaco-e-kancelaria-website-proba
+	PC=$P/build/proba-cache-${DANACO_RELEASE:?}
+	install -d -m 2770 -g danaco-projekty "$PC"
+	trap 'sudo systemctl stop "$JN" >/dev/null 2>&1 || true; sudo "$KOSZ_RM" -rf -- "$PC" >/dev/null 2>&1 || true' EXIT
+	echo "== check staging: wydanie $DANACO_RELEASE na 127.0.0.1:$PORT (jednostka przejściowa $JN)"
+	sudo systemd-run --quiet --unit="$JN" --collect \
+		-p User=danaco-e-kancelaria-site -p Group=danaco-projekty -p NoNewPrivileges=yes -p PrivateTmp=yes \
+		-p EnvironmentFile="$ENVF" -p WorkingDirectory="$WYDANIE" -p "BindPaths=$PC:$WYDANIE/.next/cache" \
+		--setenv=PORT="$PORT" --setenv=HOSTNAME=127.0.0.1 --setenv=NODE_ENV=production \
+		"$NODE" server.js
+	WYNIK=0
+	kontrola "http://127.0.0.1:$PORT" || WYNIK=1
+	sudo journalctl -u "$JN" --no-pager -o cat 2>/dev/null | grep -iE 'error|ENOENT' | head -5 || true
+	[ "$WYNIK" = 0 ] && echo "check staging: instancja próbna zaliczona" || echo "check staging: instancja próbna NIEZALICZONA" >&2
+	exit "$WYNIK"
+	;;
+production)
+	echo "== check production: $PRODUKCJA"
+	kontrola "$PRODUKCJA"
+	proces_z_wydania e-kancelaria.service "$WYDANIE"
+	echo "check production: zaliczona (e-kancelaria.service z wydania $DANACO_RELEASE)"
+	;;
+*) echo "check: nieznany etap $ETAP" >&2; exit 1 ;;
+esac

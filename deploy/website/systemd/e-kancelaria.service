@@ -2,12 +2,14 @@
 Description=e-kancelaria.app — aplikacja (Next.js standalone, 127.0.0.1:3000) · Danaco Core CRS
 After=network-online.target
 Wants=network-online.target
+RequiresMountsFor=@PROJECT_DIR@
 
 [Service]
 Type=simple
 User=danaco-e-kancelaria-site
 Group=danaco-projekty
-WorkingDirectory=/danaco-server/danaco-projects/e-kancelaria-app/releases/e-kancelaria/current
+# Kod z wydania (danaco-managed-deploy --program website): environments/production/website/current → releases/website/<wydanie>.
+WorkingDirectory=@PROJECT_DIR@/environments/production/website/current
 EnvironmentFile=/etc/danaco/secrets/e-kancelaria-app/ekancelaria.env
 ExecStart=/danaco-server/danaco-services/runtimes/node/app/bin/node server.js
 Restart=always
@@ -16,8 +18,10 @@ NoNewPrivileges=true
 PrivateTmp=true
 ProtectSystem=strict
 ProtectHome=true
-ReadWritePaths=/danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/witryna
-ReadOnlyPaths=/danaco-server/danaco-projects/e-kancelaria-app
+ReadWritePaths=@PROJECT_DIR@/environments/production/data/witryna
+ReadOnlyPaths=@PROJECT_DIR@
+# Pamięć ISR Next.js z danych zamiast dowiązania w wydaniu (wydanie tylko do odczytu; .next/cache to punkt montowania).
+BindPaths=@PROJECT_DIR@/environments/production/data/witryna/next-cache:@PROJECT_DIR@/environments/production/website/current/.next/cache
 
 [Install]
 WantedBy=multi-user.target

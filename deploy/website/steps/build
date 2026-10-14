@@ -1,0 +1,126 @@
+#!/bin/bash
+# shellcheck disable=SC2029  # ścieżki katalogów na nexusie rozwija celowo strona lokalna (jak w dawnym release-website.sh)
+# deploy/website/steps/build ŹRÓDŁO WYJŚCIE — budowa wydania witryny e-kancelaria.app (konto wydań, nigdy root).
+# ŹRÓDŁO: drzewo commita (git archive); WYJŚCIE: pusty katalog wydania releases/website/<data>-<skrót>.
+# Kolejność jak w dawnym skrypty/release-website.sh: daty zmian z historii commita, zależności npm ci na danaco-nexus
+# (pamięć build/zaleznosci wg skrótu package-lock.json), bramki na danaco-server tym samym node co usługa
+# (eslint, tsc, vitest aplikacji i Workera; unittest proxy, monitora, monitoringu zewnętrznego, generatora PDF,
+# retencji), next build z NEXT_PUBLIC_* z sekretów (tylko zmienne jawne), złożenie wydania standalone.
+# Nieudana bramka przerywa budowę (silnik nie tworzy wydania).
+# Wydanie jest tylko do odczytu: .next/cache to pusty punkt montowania (BindPaths= w e-kancelaria.service
+# z environments/production/data/witryna/next-cache), bez dowiązań w wydaniu.
+set -euo pipefail
+ZRODLO=$1 WYJSCIE=$2
+P=${DANACO_PROJECT_DIR:?}
+REPO=$P/repositories/${DANACO_PROJECT:?}
+APL=$ZRODLO/apps/e-kancelaria/aplikacja
+WRK=$ZRODLO/apps/e-kancelaria/worker
+ZAL=$P/build/zaleznosci
+ENVF=/etc/danaco/secrets/e-kancelaria-app/ekancelaria.env
+NODE=/danaco-server/danaco-services/runtimes/node/app/bin/node
+PY=/usr/bin/python3
+NEXUS=danaco-nexus
+KOSZ_RM=/danaco-server/danaco-services/trash-fs/app/bin/rm
+ESLINT_MAKS=$(sed -n 's/^ESLINT_MAX_WARNINGS=//p' "$ZRODLO/deploy/website/release.conf")
+PATH=$(dirname "$NODE"):$PATH
+export PATH
+
+krok() { printf '\n== website/build: %s\n' "$1"; }
+
+krok "1. daty zmian z historii commita ${DANACO_COMMIT:0:8}"
+# daty-zmian.mjs czyta historię git: drzewo commita dostaje repozytorium i indeks tego commita (bez plików z dysku).
+GD=$(git -C "$REPO" rev-parse --absolute-git-dir)
+# Plik indeksu w build/ projektu (TMPDIR konta wydań pod sudo bywa nieustawiony albo cudzy — P11 grupa B).
+mkdir -p "$P/build"
+IDX=$(mktemp "$P/build/website-indeks.XXXXXX")
+GIT_INDEX_FILE=$IDX GIT_DIR=$GD GIT_WORK_TREE=$ZRODLO git read-tree "$DANACO_COMMIT"
+(cd "$APL" && GIT_DIR=$GD GIT_WORK_TREE=$ZRODLO GIT_INDEX_FILE=$IDX GIT_OPTIONAL_LOCKS=0 "$NODE" scripts/daty-zmian.mjs)
+"$KOSZ_RM" -f -- "$IDX"
+cmp -s <(git -C "$REPO" show "$DANACO_COMMIT:apps/e-kancelaria/aplikacja/src/data/daty-zmian.json") "$APL/src/data/daty-zmian.json" \
+	|| echo "   uwaga: daty-zmian.json z historii różni się od zatwierdzonego (wydanie ma daty z historii commita)"
+
+zaleznosci() { # KATALOG_CZĘŚCI NAZWA — node_modules z pamięci albo npm ci na nexusie (tu nie instalujemy narzędzi)
+	local kat=$1 nazwa=$2 skrot dz zd
+	skrot=$(sha256sum "$kat/package-lock.json" | cut -c1-16)
+	dz=$ZAL/$nazwa-$skrot
+	if [ ! -d "$dz/node_modules" ]; then
+		echo "   npm ci ($nazwa) na $NEXUS"
+		zd=$(ssh "$NEXUS" 'mktemp -d /tmp/ekancelaria-zaleznosci.XXXXXX' </dev/null)
+		[[ "$zd" == /tmp/ekancelaria-zaleznosci.* ]] || { echo "nie powstał katalog na $NEXUS" >&2; exit 3; }
+		rsync -a "$kat/package.json" "$kat/package-lock.json" "$NEXUS:$zd/" </dev/null
+		ssh "$NEXUS" "cd $zd && npm ci --ignore-scripts --no-audit --no-fund >/dev/null" </dev/null
+		mkdir -p "$dz.tmp"
+		rsync -a "$NEXUS:$zd/node_modules" "$dz.tmp/" </dev/null
+		ssh "$NEXUS" "rm -rf $zd" </dev/null   # /tmp na nexusie: nakładka rm kasuje tam od razu
+		mv -T "$dz.tmp" "$dz"
+	else
+		echo "   node_modules ($nazwa) z pamięci $dz"
+	fi
+	# Twarde dowiązania: bez kopiowania danych, budowa nie zmienia plików pamięci (ten sam wolumen).
+	cp -al "$dz/node_modules" "$kat/node_modules"
+}
+
+krok "2. zależności"
+mkdir -p "$ZAL"
+zaleznosci "$APL" aplikacja
+zaleznosci "$WRK" worker
+
+krok "3. bramki (node $("$NODE" -v), python $("$PY" -V | cut -d' ' -f2))"
+WYNIKI=()
+bramka() { # NAZWA KATALOG POLECENIE…
+	local nazwa=$1 kat=$2; shift 2
+	printf -- '-- %s\n' "$nazwa"
+	if (cd "$kat" && CI=1 NEXT_TELEMETRY_DISABLED=1 VITE_CONFIG_NATIVE_IGNORE_WARNING=true "$@"); then WYNIKI+=("$nazwa:ok"); else WYNIKI+=("$nazwa:BLAD"); fi
+}
+bramka eslint "$APL" "$NODE" node_modules/eslint/bin/eslint.js . --max-warnings "${ESLINT_MAKS:-33}"
+bramka tsc "$APL" "$NODE" node_modules/typescript/bin/tsc --noEmit --incremental false
+bramka vitest "$APL" "$NODE" node_modules/vitest/vitest.mjs run
+bramka tsc-worker "$WRK" "$NODE" node_modules/typescript/bin/tsc --noEmit
+bramka vitest-worker "$WRK" "$NODE" node_modules/vitest/vitest.mjs run
+bramka proxy "$ZRODLO" "$PY" -W ignore::ResourceWarning -m unittest discover -s services/e-kancelaria/analysis-proxy -p 'test_*.py'
+bramka monitor "$ZRODLO" "$PY" -m unittest discover -s tools/e-kancelaria/monitoring -p 'test_*.py'
+bramka external-monitor "$ZRODLO" "$PY" -W ignore::ResourceWarning -m unittest discover -s tools/e-kancelaria/external-monitor -p 'test_*.py'
+bramka pdf-generator "$ZRODLO" "$PY" -W ignore::ResourceWarning -m unittest discover -s services/e-kancelaria/pdf-generator -p 'test_*.py'
+bramka retencja "$ZRODLO" "$PY" -m unittest discover -s tools/e-kancelaria/retencja -p 'test_*.py'
+bramka przepisy-proxy "$ZRODLO" "$PY" -W ignore::ResourceWarning -m unittest discover -s services/e-kancelaria/przepisy-proxy -p 'test_*.py'
+bramka instytucje-proxy "$ZRODLO" "$PY" -W ignore::ResourceWarning -m unittest discover -s services/e-kancelaria/instytucje-proxy -p 'test_*.py'
+BRAMKI=zaliczone
+for w in "${WYNIKI[@]}"; do [[ "$w" == *:ok ]] || BRAMKI=niezaliczone; done
+echo "   wynik: ${WYNIKI[*]} => $BRAMKI"
+[ "$BRAMKI" = zaliczone ] || { echo "website/build: bramki niezaliczone — wydania nie ma" >&2; exit 4; }
+
+krok "4. next build (NEXT_PUBLIC_* z $ENVF)"
+# Do budowy idą wyłącznie zmienne NEXT_PUBLIC_* (wkompilowane w klienta, jawne); sudo tylko do odczytu pliku sekretów.
+# shellcheck disable=SC2024  # sudo tylko do odczytu sekretów; zapis do katalogu budowy konta wydań
+sudo grep '^NEXT_PUBLIC_' "$ENVF" >"$APL/.env.production.local"
+(cd "$APL" && NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 "$NODE" node_modules/next/dist/bin/next build)
+
+krok "5. złożenie wydania"
+mkdir -p "$WYJSCIE/.next"
+rsync -a "$APL/.next/standalone/" "$WYJSCIE/"
+rsync -a "$APL/.next/static" "$WYJSCIE/.next/"
+# Pliki /_next/static wydań z ostatnich 7 dni (także sprzed P11.7 w releases/e-kancelaria): strony z pamięci Cloudflare
+# i Google odwołują się do starych skrótów, a bez nich dostawały 404 (GSC 10.10). Nazwy zawierają skrót treści, więc
+# --ignore-existing niczego nie nadpisuje; okno liczy się po czasie modyfikacji plików (audyt W2-09).
+for ZS in "$P"/releases/website/20*/.next/static "$P"/releases/e-kancelaria/20*/.next/static; do
+	[ -d "$ZS" ] || continue
+	(cd "$ZS" && find . -type f -mtime -7 -print0) | rsync -a --ignore-existing --from0 --files-from=- "$ZS/" "$WYJSCIE/.next/static/"
+done
+rsync -a "$APL/public" "$WYJSCIE/"
+find "$WYJSCIE" -maxdepth 1 -name '.env*' -exec "$KOSZ_RM" -f -- {} +
+# Pamięć ISR żyje w danych (BindPaths=); w wydaniu pusty punkt montowania.
+[ ! -e "$WYJSCIE/.next/cache" ] || "$KOSZ_RM" -rf -- "$WYJSCIE/.next/cache"
+mkdir -p "$WYJSCIE/.next/cache"
+# Zasoby serwowane przez Caddy z pominięciem aplikacji (danaco-config: e-kancelaria.caddy, root …/website/current/statyczne).
+cp -a "$ZRODLO/apps/e-kancelaria/statyczne" "$WYJSCIE/statyczne"
+mkdir -p "$WYJSCIE/deploy"
+cp -a "$ZRODLO/deploy/website" "$ZRODLO/deploy/wspolne" "$WYJSCIE/deploy/"
+[ -f "$WYJSCIE/server.js" ] && [ -f "$WYJSCIE/.next/BUILD_ID" ] && [ -d "$WYJSCIE/.next/static" ] || { echo "website/build: niekompletne wydanie" >&2; exit 3; }
+# shellcheck source=../../wspolne/kroki.sh
+. "$ZRODLO/deploy/wspolne/kroki.sh"
+zapisz_plik_wydania "$WYJSCIE/WYDANIE" "$(cat "$WYJSCIE/.next/BUILD_ID")" "$(opis_commita)"
+{
+	printf 'build_id=%s\nnode=%s\nbramki=%s\nbramki_szczegoly=%s\n' "$(cat "$WYJSCIE/.next/BUILD_ID")" "$("$NODE" -v)" "$BRAMKI" "${WYNIKI[*]}"
+} >>"$WYJSCIE/WYDANIE"
+printf '%s\n' "$DANACO_RELEASE" >"$WYJSCIE/VERSION"
+echo "   $(du -sh "$WYJSCIE" | cut -f1)  wydanie $DANACO_RELEASE"

@@ -51,7 +51,7 @@ class SrodowiskoCli(unittest.TestCase):
             self.assertNotIn(klucz, env)
         self.assertEqual(env["CLAUDE_CODE_OAUTH_TOKEN"], "token-testowy")
         self.assertIn("PATH", env)
-        self.assertEqual(env["DANACO_MIEJSCE"], "e-kancelaria/lexarena")
+        self.assertEqual(env["DANACO_PROFILE"], "e-kancelaria/lexarena")
 
     def test_profil_konta_tylko_do_odczytu_tokenu(self):
         env = S.srodowisko_cli(PROFIL, PRACA, {})

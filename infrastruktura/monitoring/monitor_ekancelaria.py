@@ -24,7 +24,7 @@ from email.message import EmailMessage
 STAN = "/danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/monitor"
 NADAWCA = "noreply@danaco-group.pl"
 ODBIORCA = "dnaharnowicz@danaco-group.pl"
-HASLO_NADAWCY = "/etc/danaco/secrets/danaco-mail/hotmail/noreply.haslo"
+HASLO_NADAWCY = "/etc/danaco/secrets/danaco-mail/hotmail/noreply.password"
 CISZA_S = 6 * 3600
 PROG_CERT_DNI = 21
 PROG_DYSK_PROC = 90
@@ -382,7 +382,7 @@ def kontrola_kont_cli(sprawy):
             try:
                 # Token czyta powłoka konta engine z pliku: w argumentach runuser był widoczny w /proc/<pid>/cmdline.
                 proces = subprocess.run(
-                    ["runuser", "-u", "ekancelaria-silnik", "--", "env", "-i",
+                    ["runuser", "-u", "danaco-ekancelaria-analysis", "--", "env", "-i",
                      *[f"{k}={v}" for k, v in srodowisko.items()],
                      "sh", "-c", 'CLAUDE_CODE_OAUTH_TOKEN="$(cat "$1")"; export CLAUDE_CODE_OAUTH_TOKEN; shift; exec "$@"',
                      "sh", token, program, "-p", PYTANIE_KONTROLNE, *argumenty],

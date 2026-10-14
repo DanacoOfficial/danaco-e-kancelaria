@@ -123,7 +123,7 @@ class MigawkaConfig(unittest.TestCase):
         p = m.z_danych(json.loads(tresc), CONFIG)
         self.assertEqual((p.model, p.limit_czasu_s), ("claude-opus-5-5", 54))
         self.assertEqual(p.argument("--tools"), "")
-        self.assertEqual(p.zmienne_biegu()["DANACO_MIEJSCE"], CONFIG)
+        self.assertEqual(p.zmienne_biegu()["DANACO_PROFILE"], CONFIG)
 
 
 if __name__ == "__main__":

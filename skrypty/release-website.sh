@@ -300,7 +300,7 @@ PC=$ZB/proba-cache
 install -d -m 2777 "$PC"
 ln -sfn "$PC" "$W/.next/cache"
 # shellcheck disable=SC2024  # dziennik próby w katalogu budowy konta wdrażającego
-sudo -u ekancelaria setsid bash -c "set -a; . '$ENVF'; set +a; cd '$W' && \
+sudo -u danaco-e-kancelaria-site setsid bash -c "set -a; . '$ENVF'; set +a; cd '$W' && \
   PORT=$PORT_PROBY HOSTNAME=127.0.0.1 NODE_ENV=production exec '$NODE' server.js" >"$ZB/proba.log" 2>&1 < /dev/null &
 PROBA=zaliczona
 kontrola "http://127.0.0.1:$PORT_PROBY" || PROBA=nieudana

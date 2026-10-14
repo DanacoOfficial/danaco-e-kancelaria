@@ -4,7 +4,7 @@ After=network.target danaco-instytucje-api.service
 
 [Service]
 Type=simple
-User=ekancelaria
+User=danaco-e-kancelaria-site
 Group=danaco-projekty
 WorkingDirectory=/danaco-server/danaco-projects/e-kancelaria-app/repositories/aplikacja/infrastruktura/instytucje-proxy
 EnvironmentFile=/etc/danaco/secrets/e-kancelaria-app/ekancelaria-instytucje-proxy.env

@@ -783,7 +783,7 @@ class TestPoleceniaAnalizyZConfig(CzystyStan):
         self.assertIn("--disallowed-tools", polecenie)
         self.assertEqual(wynik["model"], "claude-opus-5-5")
         self.assertEqual(srodowisko["CLAUDE_CODE_DISABLE_CLAUDE_MDS"], "1")
-        self.assertEqual(srodowisko["DANACO_MIEJSCE"], "e-kancelaria/lexaipro")
+        self.assertEqual(srodowisko["DANACO_PROFILE"], "e-kancelaria/lexaipro")
 
     def test_analiza_na_najwyzszej_glebokosci_podnosi_wysilek_tylko_o_wartosc_aplikacji(self):
         _, polecenia = self.bieg({"plan": "pro", "dodatki": ["lex-boost-plus"], "kategoria": "windykacja", "sprawa_id": "m2"})

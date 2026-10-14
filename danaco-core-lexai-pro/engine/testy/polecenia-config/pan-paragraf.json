@@ -41,7 +41,7 @@
     "CLAUDE_CODE_TOOL_MEMORY_LIMIT": "4G",
     "CLAUDE_CODE_SUBAGENT_PROMPT_CACHE_TTL": "1h",
     "CLAUDE_CODE_MAX_MCP_DESCRIPTION_LENGTH": "8000",
-    "DANACO_MIEJSCE": "e-kancelaria/pan-paragraf",
+    "DANACO_PROFILE": "e-kancelaria/pan-paragraf",
     "CLAUDE_CODE_PROJECT_DIR_NAME": "e-kancelaria-pan-paragraf",
     "CLAUDE_CONFIG_DIR": "<katalog konfiguracji miejsca>",
     "CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS": "1",

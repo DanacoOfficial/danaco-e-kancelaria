@@ -18,7 +18,7 @@ i staging `ekancelaria-lexarena-staging` (127.0.0.1:8799). Katalog opisuje nazwy
 ### Instalacja plików env (sudo, na danaco-server)
 Pliki env nie leżą w repozytorium. Zakłada je właściciel albo sesja z `sudo`, bez wypisywania wartości:
 1. `/etc/danaco/secrets/e-kancelaria-app/ekancelaria-lexarena.env` i `ekancelaria-lexarena-staging.env`: zawartość wg
-   `konfiguracja.przyklad.env`, prawa jak `ekancelaria-analysis-service.env` (0640, `root:ekancelaria-silnik`); `LEXARENA_ENGINE_SECRET` generowany
+   `konfiguracja.przyklad.env`, prawa jak `ekancelaria-analysis-service.env` (0640, `root:danaco-ekancelaria-analysis`); `LEXARENA_ENGINE_SECRET` generowany
    losowo, wartość nigdy na ekran.
 2. `ekancelaria-analysis-proxy.env`: dopisać `PROXY_LEXARENA_ENGINE_URL` i `PROXY_LEXARENA_ENGINE_SECRET` (ta sama wartość co `LEXARENA_ENGINE_SECRET`).
 3. `ekancelaria-analysis-service.env`: dopisać dziennik zużycia LexAreny do `ENGINE_ZUZYCIE_INNE`.

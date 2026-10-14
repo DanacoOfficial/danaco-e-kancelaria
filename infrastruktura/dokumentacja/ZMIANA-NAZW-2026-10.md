@@ -201,7 +201,7 @@ nazwy kluczy (bez wartości) nowego `ekancelaria-analysis-service.env` z A-owym 
 `diff <(sudo cut -d= -f1 $E/ekancelaria-engine.env | sort) <(sudo cut -d= -f1 $E/ekancelaria-analysis-service.env | sort)` —
 różnica oznacza, że staging A działał na innym zestawie kluczy niż produkcja; rozstrzygnąć przed oknem.
 
-Konto `ekancelaria-silnik` jest grupą pliku (`root:ekancelaria-silnik`, 0640) dla env engine i LexArena oraz dla
+Konto `danaco-ekancelaria-analysis` jest grupą pliku (`root:danaco-ekancelaria-analysis`, 0640) dla env engine i LexArena oraz dla
 `mcp-lex-ekancelaria.json`; nazwa grupy zostaje (P-5), nowe pliki dostają tę samą grupę (`chown --reference`).
 
 Reguły `*.sed` (do `$TMPDIR`, kolejność ma znaczenie; każda dotyczy klucza na początku wiersza, także w wierszach
@@ -362,11 +362,11 @@ i `wersja_silnika: "produkcja"` w `kontrola-kont/danaco-server.json` to wartośc
 | Plik | Zmiana |
 |---|---|
 | `secrets/opisy-sekretow.tsv`, wiersze `e-kancelaria-app/ekancelaria-most.env`, `-most-przepisy.env`, `-most-instytucje.env`, `-silnik*.env`, `-lexarena.env`, `-lexarena-przedsionek.env` | nazwy plików i kolumna „do czego” według sekcji 2.1 (kolumna „używa”: nowe nazwy jednostek); `most-ekancelaria.env` bez zmian; po zmianie `sudo danaco-secrets-index` |
-| `secrets-manifest.md` | wiersze plików z sekcji 2.1; właściciel bez zmiany (`root:ekancelaria-silnik`, P-5) |
+| `secrets-manifest.md` | wiersze plików z sekcji 2.1; właściciel bez zmiany (`root:danaco-ekancelaria-analysis`, P-5) |
 | `accounts/server/passwd` | nazwa `ekancelaria-silnik` bez zmiany (P-5); tylko dom `.../data/engine` |
 | `systemd/server/live-README.md` | wiersze `ekancelaria-alarm*` -> `ekancelaria-monitor*` |
 | `bin/server/sbin/live-README.md` | wiersz `ekancelaria-alarm.py` -> `ekancelaria-monitor.py` |
-| `bin/server/sbin/danaco-sesje-czysc` (+ kopia w `bin/nexus/sbin/`) | `VARLIB=${DANACO_SESJE_CZYSC_VARLIB:-/var/lib/ekancelaria-silnik}` -> `/var/lib/ekancelaria-analysis-service` oraz komentarze |
+| `bin/server/sbin/danaco-sesje-czysc` (+ kopia w `bin/nexus/sbin/`) | `VARLIB=${DANACO_SESSIONS_CLEANUP_VARLIB:-/var/lib/ekancelaria-silnik}` -> `/var/lib/ekancelaria-analysis-service` oraz komentarze |
 | `layout/server/secrets/e-kancelaria-app.md` | nazwy plików env, strażnik `ekancelaria-alarm` -> monitor `ekancelaria-monitor` |
 | `diagnostic/nexus/live-README.md` (wiersz o próbnym biegu `/asystent`) | `ekancelaria-alarm-szybki.timer` -> `ekancelaria-monitor-fast.timer` |
 | `services/caddy/server/witryny/e-kancelaria.caddy` | jak w sekcji 2.2 |
@@ -570,10 +570,10 @@ Powrót jest możliwy do końca kroku C bez utraty danych (dane przeniesione `mv
   (`danaco-code-cli zloz`, zero odwołań do `ekancelaria-engine.env`); (2) nikt nie woła już `/silnik/*`: 13.10 jedynym
   wołającym była diagnostyka (`User-Agent: danaco-diagnostic`, cel „e-kancelaria.app: proxy analiz” w
   `diagnostic-config/ustawienia-danaco-server.json` wydania danaco-diagnostic `de78201` na danaco-nexus). Kopia serwerowa
-  (`danaco-serwer-config/diagnostic/server/ustawienia.json`, `/etc/danaco/secrets/danaco-diagnostic/ustawienia.json`) wskazuje
+  (`danaco-serwer-config/diagnostic/server/ustawienia.json`, `/etc/danaco/secrets/danaco-diagnostic/settings.json`) wskazuje
   `/engine/stan` od 13.10 17:28 UTC i nexus przejął ten cel sąsiada (`data/strony-cele-sasiadow.json`). Diagnostyka
   danaco-server wołała `/silnik/stan` co minutę do 13.10 17:52:02 UTC; po restarcie `danaco-diagnostic.service`
-  o 17:54:17 (wydanie `7f59f82`) czyta cel z `/etc/danaco/secrets/danaco-diagnostic/ustawienia.json` i woła
+  o 17:54:17 (wydanie `7f59f82`) czyta cel z `/etc/danaco/secrets/danaco-diagnostic/settings.json` i woła
   `/engine/stan`. Wbudowany `app/diagnostic-config/ustawienia-danaco-server.json` wydania nadal ma `/silnik/stan`, ale nie jest
   używany, póki istnieje plik w `/etc`. Przed krokiem E sprawdzić:
   `sudo journalctl -u ekancelaria-analysis-proxy --since -24h -o cat | grep -c '/silnik/'` → 0.
@@ -587,7 +587,7 @@ Powrót jest możliwy do końca kroku C bez utraty danych (dane przeniesione `mv
 |---|---|
 | `danaco-lex-most-ekancelaria.service`, `most-ekancelaria.env`, `venv-most`, `danaco-lex/most/most_lex.py` | usługa i katalogi projektu danaco-lex (most bazy LEX); zmiana wymaga decyzji tamtego projektu |
 | `danaco-lex-silnik.service`, `LEX_SILNIK_LIMIT_CZASU`, `LEX_SILNIK_ROWNOLEGLE` | silnik projektu danaco-lex.pl (port 8793); my tylko go wołamy |
-| `atrapa_api.py` (`danaco-code-cli-config/skills/scripts/`), `claude-produkcja`, `claude-przedsionek`, `DANACO_MIEJSCE`, katalog `miejsca/`, pola `miejsce`/`wersja: "produkcja"` w poleceniach | narzędzie wspólne serwera `danaco-code-cli` — jego polecenia, pola i pliki (`miejsce.json`) nie podlegają tej zmianie |
+| `atrapa_api.py` (`danaco-code-cli-config/skills/scripts/`), `claude-produkcja`, `claude-przedsionek`, `DANACO_PROFILE`, katalog `miejsca/`, pola `miejsce`/`wersja: "produkcja"` w poleceniach | narzędzie wspólne serwera `danaco-code-cli` — jego polecenia, pola i pliki (`miejsce.json`) nie podlegają tej zmianie |
 | pliki `WYDANIE` i `KONTROLA` w katalogach release, klucze `produkcja=`, `proba=`, `wydanie=` w `WYDANIE` i `PUNKT` | format zapisu istniejących release i punktów na dysku; czyta je stary i nowy kod (klucze `staging=` i `check_analysis=` w `KONTROLA` są nowe: sekcja B8) |
 | punkty przywracania sprzed zmiany: katalog `wydania/`, `rodzaj=silnik\|wtyczka`, klucze `silnik_*` w `PUNKT` (40 punktów aplikacji i 6 punktów engine na dysku) | przywraca je wyłącznie stary skrypt (`git show f274f02:skrypty/punkty-przywracania.sh`); nowy `rollback-points.sh lista` pokazuje dla nich puste kolumny, `przywroc` odmawia z odesłaniem do starego skryptu, a kopia `przywroc ID --do KATALOG` działa bez zmian; nowe punkty mają układ `releases/`, `rodzaj=engine\|plugin`, klucze `engine_*` |
 | `"karencja"` w dzienniku zużycia kont (`zuzycie-kont.jsonl`) | nowy kod nadal odczytuje wpisy `karencja` obok `cooldown`, żeby trwające limity kont przeżyły restart |

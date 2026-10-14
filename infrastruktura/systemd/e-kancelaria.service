@@ -5,7 +5,7 @@ Wants=network-online.target
 
 [Service]
 Type=simple
-User=ekancelaria
+User=danaco-e-kancelaria-site
 Group=danaco-projekty
 WorkingDirectory=/danaco-server/danaco-projects/e-kancelaria-app/releases/e-kancelaria/current
 EnvironmentFile=/etc/danaco/secrets/e-kancelaria-app/ekancelaria.env

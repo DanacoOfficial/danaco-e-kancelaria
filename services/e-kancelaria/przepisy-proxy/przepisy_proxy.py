@@ -44,7 +44,7 @@ DZIENNIK = os.environ.get("PROXY_DZIENNIK", "")
 
 
 def pamiec_wystarczy() -> bool:
-    """Czy serwer ma wolna pamiec na kolejne zadanie (brak odczytu /proc/meminfo = tak). Jak w infrastruktura/analysis-proxy/analysis_proxy.py."""
+    """Czy serwer ma wolna pamiec na kolejne zadanie (brak odczytu /proc/meminfo = tak). Jak w services/e-kancelaria/analysis-proxy/analysis_proxy.py."""
     try:
         with open("/proc/meminfo", encoding="ascii") as plik:
             for wiersz in plik:

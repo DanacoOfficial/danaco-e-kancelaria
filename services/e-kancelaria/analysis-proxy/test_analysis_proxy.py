@@ -1,7 +1,7 @@
 """Testy kontraktowe proxy (analysis_proxy.py) bez sieci zewnętrznej.
 
 Mocks engine i Workera to lokalne serwery HTTP na 127.0.0.1 z losowym portem.
-Uruchomienie: python3 -m unittest discover -s infrastruktura/analysis-proxy -p 'test_*.py' -v
+Uruchomienie: python3 -m unittest discover -s services/e-kancelaria/analysis-proxy -p 'test_*.py' -v
 """
 
 import hashlib

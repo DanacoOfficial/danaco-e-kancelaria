@@ -1,4 +1,4 @@
-# infrastruktura/przepisy-proxy — proxy przepisów (baza LEX) e-kancelaria.app
+# services/e-kancelaria/przepisy-proxy — proxy przepisów (baza LEX) e-kancelaria.app (program wydań `services`)
 
 ## Cel
 Reverse proxy z białą listą czynności (tylko odczyt przepisów i orzecznictwa) między serwerem aplikacji (Next.js SSR) a API bazy prawa LEX. Nasłuch wyłącznie 127.0.0.1:3200. Dawniej `infrastruktura/most-przepisy/` (`most_przepisy.py`); nazwa według `plan-zmiany-nazw.md` E11g.
@@ -15,4 +15,4 @@ Jednostka `danaco-e-kancelaria-przepisy-proxy.service` (sekrety w `/etc/danaco/s
 | `konfiguracja.przyklad.env` | wzór zmiennych `PROXY_*` (bez wartości sekretów) | admin (repozytorium) | tak |
 
 ## Sprzątanie
-Nic nie powstaje tu w czasie pracy; dziennik w `/danaco-server/danaco-services/logs/e-kancelaria-app/production/proxy/ekancelaria-przepisy-proxy.log`. Pliki zmienia się wyłącznie przez repozytorium.
+Nic nie powstaje tu w czasie pracy; dziennik w `/danaco-server/danaco-services/logs/danaco-e-kancelaria/production/proxy/ekancelaria-przepisy-proxy.log`. Pliki zmienia się wyłącznie przez repozytorium.

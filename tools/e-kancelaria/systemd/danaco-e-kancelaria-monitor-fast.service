@@ -1,6 +1,6 @@
 [Unit]
 Description=e-kancelaria.app — szybka kontrola (alarm krytyczny z powiadomieniem push przez danaco-diagnostic) · Danaco Core CRS
-Documentation=file:/danaco-server/danaco-projects/e-kancelaria-app/repositories/aplikacja/infrastruktura/monitoring/README.md
+Documentation=file:/danaco-server/danaco-projects/danaco-e-kancelaria/repositories/danaco-e-kancelaria/tools/e-kancelaria/monitoring/README.md
 Wants=network-online.target
 After=network-online.target
 
@@ -15,4 +15,4 @@ ProtectHome=read-only
 PrivateTmp=true
 NoNewPrivileges=true
 # Stan monitor i punkt przyjmowania wyników danaco-diagnostic („-”: brak katalogu nie blokuje startu, monitor to zgłosi).
-ReadWritePaths=/danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/monitor -/danaco-server/danaco-services/danaco-diagnostic/data/kontrole
+ReadWritePaths=/danaco-server/danaco-projects/danaco-e-kancelaria/environments/production/data/monitor -/danaco-server/danaco-services/danaco-diagnostic/data/kontrole

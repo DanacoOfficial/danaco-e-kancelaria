@@ -12,10 +12,10 @@ Bez --zwrot skrypt NIC nie zwraca i niczego nie anuluje w Stripe. Abonament zaku
 anulować ręcznie (panel konta albo Stripe), inaczej odnowi się za miesiąc.
 
 Uruchomienie (danaco-server, konto admin; plik env skrypt czyta sam przez sudo, ssh do nexusa idzie jako admin):
-  python3 skrypty/test-platnosci-na-zywo.py --email adres@example.com --produkty basic,pro,lexarena-solo
-  python3 skrypty/test-platnosci-na-zywo.py --email adres@example.com --wszystkie --zwrot
-  python3 skrypty/test-platnosci-na-zywo.py --tryb-sucha --wszystkie        (plan testu, bez sieci)
-  python3 skrypty/test-platnosci-na-zywo.py --tylko-kontrola                (stan środowiska bez zamówień)
+  python3 tools/e-kancelaria/skrypty/test-platnosci-na-zywo.py --email adres@example.com --produkty basic,pro,lexarena-solo
+  python3 tools/e-kancelaria/skrypty/test-platnosci-na-zywo.py --email adres@example.com --wszystkie --zwrot
+  python3 tools/e-kancelaria/skrypty/test-platnosci-na-zywo.py --tryb-sucha --wszystkie        (plan testu, bez sieci)
+  python3 tools/e-kancelaria/skrypty/test-platnosci-na-zywo.py --tylko-kontrola                (stan środowiska bez zamówień)
 
 D1 jest czytane przez wrangler na danaco-nexus (tylko SELECT). Sekretów skrypt nie wypisuje.
 Kod wyjścia: 0 = wszystkie sprawdzenia zaliczone, 1 = są niezaliczone, 2 = błąd użycia albo środowiska.
@@ -41,7 +41,7 @@ ADRES_ANALIZ = "http://127.0.0.1:8792"
 GENERATOR = "http://127.0.0.1:3500"
 NEXUS = "danaco-nexus"
 BAZA_ID = "38ccea44-ade4-41aa-934a-2e3c6bb9d57b"
-DZIENNIK_PROXY = "/danaco-server/danaco-services/logs/e-kancelaria-app/production/proxy/ekancelaria-analysis-proxy.log"
+DZIENNIK_PROXY = "/danaco-server/danaco-services/logs/danaco-e-kancelaria/production/proxy/ekancelaria-analysis-proxy.log"
 
 # Pakiety kreatora: id -> (cena w groszach, pismo w wyniku, konsultacja).
 PAKIETY = {
@@ -103,7 +103,7 @@ def wczytaj_env(plik: str = ENV_PLIK) -> dict:
 
 def wersja_dokumentow() -> str:
     """Wersja regulaminu i OWU z wersje.ts witryny (format nazwa:RRRR-MM-DD;...), zgodna z kreatorem."""
-    plik = os.path.join(KATALOG, "..", "aplikacja", "src", "data", "legal", "wersje.ts")
+    plik = os.path.join(KATALOG, "..", "..", "..", "apps", "e-kancelaria", "aplikacja", "src", "data", "legal", "wersje.ts")
     try:
         with open(plik, encoding="utf-8") as f:
             pary = re.findall(r"\"?([a-z-]+)\"?\s*:\s*\"(\d{4}-\d{2}-\d{2})\"", f.read())

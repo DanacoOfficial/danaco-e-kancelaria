@@ -1,4 +1,4 @@
-# infrastruktura/analysis-proxy — proxy analiz e-kancelaria.app
+# services/e-kancelaria/analysis-proxy — proxy analiz e-kancelaria.app (program wydań `services`)
 
 ## Cel
 Proxy HTTP z podpisem HMAC-SHA256 między wywołującym (Worker, aplikacja) a usługą analiz `ekancelaria-analysis-service` (engine Claude Code CLI). Nasłuch 127.0.0.1:3100 (publicznie przez Caddy `/engine/*`), wyjście wyłącznie na adres tunelu WireGuard. Dawniej `infrastruktura/most/` (`most.py`); nazwa według `plan-zmiany-nazw.md` E11g.
@@ -15,4 +15,4 @@ Jednostka `danaco-e-kancelaria-analysis-proxy.service` (uruchamia `analysis_prox
 | `konfiguracja.przyklad.env` | wzór zmiennych `PROXY_*` (bez wartości sekretów) | admin (repozytorium) | tak |
 
 ## Sprzątanie
-Nic nie powstaje tu w czasie pracy: stan i dzienniki proxy leżą w `environments/production/data/analysis-proxy` i `/danaco-server/danaco-services/logs/e-kancelaria-app/production/proxy/`. Pliki zmienia się wyłącznie przez repozytorium.
+Nic nie powstaje tu w czasie pracy: stan i dzienniki proxy leżą w `environments/production/data/analysis-proxy` i `/danaco-server/danaco-services/logs/danaco-e-kancelaria/production/proxy/`. Pliki zmienia się wyłącznie przez repozytorium.

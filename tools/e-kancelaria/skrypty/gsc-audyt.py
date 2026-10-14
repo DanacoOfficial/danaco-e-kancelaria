@@ -72,7 +72,7 @@ def policz_sumy(wiersze):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--katalog", default="/danaco-server/danaco-projects/e-kancelaria-app/materials/marketing/seo-gsc-20261008")
+    ap.add_argument("--katalog", default="/danaco-server/danaco-projects/danaco-e-kancelaria/materials/marketing/seo-gsc-20261008")
     ap.add_argument("--bez-inspekcji", action="store_true")
     ap.add_argument("--dni", type=int, default=90)
     a = ap.parse_args()

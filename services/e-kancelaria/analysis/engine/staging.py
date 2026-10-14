@@ -15,7 +15,7 @@ ETAP = os.environ.get("ENGINE_ETAP", "production")
 STAGING_URL = os.environ.get("ENGINE_STAGING_URL", "http://127.0.0.1:8797")
 PLIK_PODLACZENIA = os.environ.get(
     "ENGINE_PODLACZENIE", os.path.join(
-        os.environ.get("ENGINE_KATALOG_DANYCH", "/danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/engine"), "podlaczenie-staging.json"))
+        os.environ.get("ENGINE_KATALOG_DANYCH", "/danaco-server/danaco-projects/danaco-e-kancelaria/environments/production/data/engine"), "podlaczenie-staging.json"))
 SCIEZKI_PRZEKAZYWANE = ("/analiza", "/asystent")
 
 

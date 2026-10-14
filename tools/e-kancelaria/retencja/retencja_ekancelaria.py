@@ -38,8 +38,8 @@ def cele_domyslne(dni_tresc: int = DNI_TRESC, dni_dzienniki: int = DNI_DZIENNIKI
     def sc(p):
         return os.path.join(fs, p.lstrip("/"))
 
-    engine = sc("/danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/engine")
-    staging = sc("/danaco-server/danaco-projects/e-kancelaria-app/environments/staging/data/engine")
+    engine = sc("/danaco-server/danaco-projects/danaco-e-kancelaria/environments/production/data/engine")
+    staging = sc("/danaco-server/danaco-projects/danaco-e-kancelaria/environments/staging/data/engine")
     cele = [
         Cel("wyniki_engine", f"{engine}/wyniki", "pliki", dni_tresc),
         Cel("przebiegi_engine", f"{engine}/przebiegi", "pliki", dni_tresc),
@@ -52,13 +52,13 @@ def cele_domyslne(dni_tresc: int = DNI_TRESC, dni_dzienniki: int = DNI_DZIENNIKI
         Cel("sprawy_crs_staging", f"{staging}/crs/sprawy", "katalogi", dni_tresc),
         Cel("akta_crs_staging", f"{staging}/crs/akta", "katalogi", dni_tresc),
         # Pamięć PDF witryny: <katalog>/<id sprawy>/<rodzaj>-<klucz>.pdf i znaczniki .usuniete/ (lib/dokumenty-pdf.ts).
-        Cel("dokumenty_pdf", sc("/danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/witryna/dokumenty-pdf"), "drzewo", dni_tresc),
+        Cel("dokumenty_pdf", sc("/danaco-server/danaco-projects/danaco-e-kancelaria/environments/production/data/witryna/dokumenty-pdf"), "drzewo", dni_tresc),
         # Trwały stan proxy analiz (PROXY_KATALOG_STANU): zlecenia i wyniki z danymi klienta; wpis starszy
         # niż okres treści nie zostanie już doręczony (proxy ponawia doręczenie najwyżej 48 h).
-        Cel("proxy_przyjete", sc("/danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/analysis-proxy/przyjete"), "pliki", dni_tresc),
-        Cel("proxy_dostawy", sc("/danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/analysis-proxy/dostawy"), "pliki", dni_tresc),
-        Cel("proxy_odrzucone", sc("/danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/analysis-proxy/odrzucone"), "pliki", dni_tresc),
-        Cel("dziennik_caddy", sc("/danaco-server/danaco-services/logs/e-kancelaria-app/production/caddy"), "dzienniki",
+        Cel("proxy_przyjete", sc("/danaco-server/danaco-projects/danaco-e-kancelaria/environments/production/data/analysis-proxy/przyjete"), "pliki", dni_tresc),
+        Cel("proxy_dostawy", sc("/danaco-server/danaco-projects/danaco-e-kancelaria/environments/production/data/analysis-proxy/dostawy"), "pliki", dni_tresc),
+        Cel("proxy_odrzucone", sc("/danaco-server/danaco-projects/danaco-e-kancelaria/environments/production/data/analysis-proxy/odrzucone"), "pliki", dni_tresc),
+        Cel("dziennik_caddy", sc("/danaco-server/danaco-services/logs/danaco-e-kancelaria/production/caddy"), "dzienniki",
             dni_dzienniki, "e-kancelaria.access-*.log*"),
     ]
     # Transkrypty sesji CLI leżą w profilach kont (katalog z plikiem oauth-token); sam token i ustawienia zostają.

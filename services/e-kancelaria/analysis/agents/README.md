@@ -31,7 +31,7 @@ Pliki każdego zestawu:
 | `README.md` | opis zestawu |
 
 Agent C (rozmowa z bazą Danaco LEX) działa w engine 8793 repozytorium `danaco-lex-pl` i nie ma tu zestawu.
-Agenci symulatora LexArena (runda, ocena, skrypt) mają własny składnik `danaco-core-lexarena/agents/` (od 1.2.0 tego engine tu ich nie ma).
+Agenci symulatora LexArena (runda, ocena, skrypt) mają własny składnik `services/e-kancelaria/lexarena/agents/` (od 1.2.0 tego engine tu ich nie ma).
 
 ## Sprzątanie
 Nic do sprzątania. Nowy agent engine dostaje nowy katalog z tymi samymi plikami i wpis w `AGENT_CONFIGS`.

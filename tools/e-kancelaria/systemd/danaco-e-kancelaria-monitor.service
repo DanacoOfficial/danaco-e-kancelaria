@@ -1,6 +1,6 @@
 [Unit]
 Description=e-kancelaria.app — monitor stanu (alarm pocztą przy problemie) · Danaco Core CRS
-Documentation=file:/danaco-server/danaco-projects/e-kancelaria-app/repositories/aplikacja/infrastruktura/monitoring/monitor_ekancelaria.py
+Documentation=file:/danaco-server/danaco-projects/danaco-e-kancelaria/repositories/danaco-e-kancelaria/tools/e-kancelaria/monitoring/monitor_ekancelaria.py
 Wants=network-online.target
 After=network-online.target
 
@@ -15,4 +15,4 @@ ProtectSystem=strict
 ProtectHome=read-only
 PrivateTmp=true
 NoNewPrivileges=true
-ReadWritePaths=/danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/monitor /danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/engine
+ReadWritePaths=/danaco-server/danaco-projects/danaco-e-kancelaria/environments/production/data/monitor /danaco-server/danaco-projects/danaco-e-kancelaria/environments/production/data/engine

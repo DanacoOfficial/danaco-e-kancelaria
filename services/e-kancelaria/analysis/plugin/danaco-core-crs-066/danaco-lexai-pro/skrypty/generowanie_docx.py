@@ -3,7 +3,7 @@
 Danaco LexAI Pro v8.2.1 — generowanie_docx.py
 Generator dokumentów DOCX (mapa sprawy, karta kontrolna).
 Pismo procesowe nie powstaje w DOCX: plik pisma (PDF) tworzy wyłącznie generator PDF
-e-kancelaria.app (infrastruktura/generator-pdf), wywoływany przez witrynę i Workera.
+e-kancelaria.app (services/e-kancelaria/pdf-generator), wywoływany przez witrynę i Workera.
 Wymaga: pip install python-docx
 
 Użycie:

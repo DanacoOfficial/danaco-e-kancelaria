@@ -33,7 +33,7 @@ LEXARENA_ENGINE_TRASY = {"zrodla": LEXARENA_ENGINE_ZRODLA_LIMIT_S, "runda": LEXA
 # Obejmuje czas w kolejce engine i sam bieg; bieg ogranicza engine (ENGINE_LIMIT_CZASU).
 LIMIT_CZASU_S = int(os.environ.get("PROXY_LIMIT_CZASU", "7200"))
 DRYF_S = int(os.environ.get("PROXY_DRYF", "300"))
-DZIENNIK = os.environ.get("PROXY_DZIENNIK", "/danaco-server/danaco-services/logs/e-kancelaria-app/production/proxy/ekancelaria-analysis-proxy.log")
+DZIENNIK = os.environ.get("PROXY_DZIENNIK", "/danaco-server/danaco-services/logs/danaco-e-kancelaria/production/proxy/ekancelaria-analysis-proxy.log")
 # Rozdzial dwoch uslug AI (P-9, § 5.2): ten proxy obsluguje ANALIZE PRAWNA.
 # Wyszukiwarka idzie osobnym proxy (3200) i pisze do osobnego dziennika.
 USLUGA = os.environ.get("PROXY_USLUGA", "analiza")
@@ -50,7 +50,7 @@ PLIKI_MAX_B = int(os.environ.get("PROXY_PLIKI_MAX", str(60 * 1024 * 1024)))
 PLIK_LIMIT_S = int(os.environ.get("PROXY_PLIK_LIMIT", "60"))
 # Trwały stan proxy (INT-07-01): zlecenia przyjęte (przed odpowiedzią 202) i wyniki czekające na doręczenie
 # przeżywają restart i dłuższą niedostępność Workera. Pusta wartość = tryb bez zapisu (tylko pamięć procesu).
-KATALOG_STANU = os.environ.get("PROXY_KATALOG_STANU", "/danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/analysis-proxy")
+KATALOG_STANU = os.environ.get("PROXY_KATALOG_STANU", "/danaco-server/danaco-projects/danaco-e-kancelaria/environments/production/data/analysis-proxy")
 PONOWIENIE_S = int(os.environ.get("PROXY_PONOWIENIE", "60"))
 DOSTAWA_MAKS_S = int(os.environ.get("PROXY_DOSTAWA_MAKS", str(48 * 3600)))
 # Bez limitu liczby zleceń (decyzja właściciela 12.10.2026; PROXY_ROWNOLEGLE_PLIKI i PROXY_MAKS_OCZEKUJACYCH

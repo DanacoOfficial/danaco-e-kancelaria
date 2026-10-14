@@ -21,7 +21,7 @@ import time
 import urllib.request
 from email.message import EmailMessage
 
-STAN = "/danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/monitor"
+STAN = "/danaco-server/danaco-projects/danaco-e-kancelaria/environments/production/data/monitor"
 NADAWCA = "noreply@danaco-group.pl"
 ODBIORCA = "dnaharnowicz@danaco-group.pl"
 HASLO_NADAWCY = "/etc/danaco/secrets/danaco-mail/hotmail/noreply.password"
@@ -43,7 +43,7 @@ _KAT_SEKRETOW = "/etc/danaco/secrets/e-kancelaria-app"
 ENV_ANALIZ_CLI = next((p for p in (f"{_KAT_SEKRETOW}/ekancelaria-analysis-service.env", f"{_KAT_SEKRETOW}/ekancelaria-engine.env",
                                    f"{_KAT_SEKRETOW}/ekancelaria-silnik.env") if os.path.exists(p)),
                       f"{_KAT_SEKRETOW}/ekancelaria-analysis-service.env")
-_KAT_KONFIGURACJI = "/danaco-server/danaco-projects/e-kancelaria-app/environments/production/config"
+_KAT_KONFIGURACJI = "/danaco-server/danaco-projects/danaco-e-kancelaria/environments/production/config"
 # ścieżki danych (bez sekretów); wartości z tego pliku wygrywają; dawna nazwa pliku do końca przełączenia (E13)
 ENV_SCIEZKI_ENGINE = next((p for p in (f"{_KAT_KONFIGURACJI}/sciezki-engine.env", f"{_KAT_KONFIGURACJI}/sciezki-silnik.env")
                            if os.path.exists(p)), f"{_KAT_KONFIGURACJI}/sciezki-engine.env")
@@ -54,7 +54,7 @@ PYTANIE_KONTROLNE = "Odpowiedz jednym słowem: ok"
 ZAPAS_JEDNOSTKI_S = 30
 # Cykliczna kontrola Search Console (ekancelaria-gsc-kontrola.timer: 08:20 UTC + do 10 min) zapisuje kontrola-RRRR-MM-DD.json;
 # po 10:30 UTC brak dzisiejszego pliku albo jednostka w stanie failed oznacza, że kontrola (i zgłoszenia Indexing API) nie ruszyła.
-KATALOG_GSC = "/danaco-server/danaco-services/logs/e-kancelaria-app/production/gsc"
+KATALOG_GSC = "/danaco-server/danaco-services/logs/danaco-e-kancelaria/production/gsc"
 JEDNOSTKA_GSC = "ekancelaria-gsc-kontrola.service"
 GODZINA_KONTROLI_GSC = (10, 30)
 STAN_ENGINE = "http://127.0.0.1:8792/stan"
@@ -68,7 +68,7 @@ PROG_BLEDOW_WORKERA = 5
 OKNO_BLEDOW_WORKERA_S = 3600
 ENV_WITRYNY = "/etc/danaco/secrets/e-kancelaria-app/ekancelaria.env"
 WORKER = "https://api.e-kancelaria.app"
-_KAT_DZIENNIKOW = "/danaco-server/danaco-services/logs/e-kancelaria-app/production"
+_KAT_DZIENNIKOW = "/danaco-server/danaco-services/logs/danaco-e-kancelaria/production"
 # Dziennik proxy analiz: nazwa według słownika, a do końca przełączenia (E13) także dawne nazwy i katalog `mosty`.
 DZIENNIK_PROXY = next((p for p in (f"{_KAT_DZIENNIKOW}/proxy/ekancelaria-analysis-proxy.log",
                                    f"{_KAT_DZIENNIKOW}/proxy/ekancelaria-engine-proxy.log",
@@ -259,7 +259,7 @@ def kontrola_generatora(sprawy):
         baza = poprzednio.get("bledy", 0) if czas_pracy >= poprzednio.get("czas_pracy_s", 0) else 0
         if bledy - baza >= PROG_BLEDOW_GENERATORA:
             sprawy.append(("generator-pdf-bledy", f"Generator PDF zgłosił {bledy - baza} błąd(ów) składu od ostatniej kontroli "
-                                                  "(dziennik: /danaco-server/danaco-services/logs/e-kancelaria-app/production/generator-pdf/)."))
+                                                  "(dziennik: /danaco-server/danaco-services/logs/danaco-e-kancelaria/production/generator-pdf/)."))
     if not TEST_RUN:
         with open(plik, "w", encoding="utf-8") as f:
             json.dump({"bledy": bledy, "czas_pracy_s": czas_pracy}, f)
@@ -386,7 +386,7 @@ def kontrola_kont_cli(sprawy):
                      *[f"{k}={v}" for k, v in srodowisko.items()],
                      "sh", "-c", 'CLAUDE_CODE_OAUTH_TOKEN="$(cat "$1")"; export CLAUDE_CODE_OAUTH_TOKEN; shift; exec "$@"',
                      "sh", token, program, "-p", PYTANIE_KONTROLNE, *argumenty],
-                    capture_output=True, text=True, timeout=limit_s, cwd="/danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/engine")
+                    capture_output=True, text=True, timeout=limit_s, cwd="/danaco-server/danaco-projects/danaco-e-kancelaria/environments/production/data/engine")
                 if proces.returncode != 0:
                     zle.append(f"{os.path.basename(profil)}: {opis_bledu_konta(proces.stdout, proces.stderr)}")
             except subprocess.TimeoutExpired:

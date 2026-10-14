@@ -223,7 +223,7 @@ def mapy_witryny(T):
 
 # ── Lista kontrolna zmian SEO: adresy zmienione w danej pracy i data jej wdrożenia ─────────────────────────────
 LISTA_KONTROLNA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "gsc-lista-kontrolna.tsv")
-RELEASE_BIEZACE = "/danaco-server/danaco-projects/e-kancelaria-app/releases/e-kancelaria/current"
+RELEASE_BIEZACE = "/danaco-server/danaco-projects/danaco-e-kancelaria/environments/production/website/current"
 
 
 def lista_kontrolna(plik=LISTA_KONTROLNA):

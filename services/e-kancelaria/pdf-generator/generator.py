@@ -22,7 +22,7 @@ import skladanie  # noqa: E402
 
 MAX_WEJSCIA = 2_000_000
 # Bez stałego limitu równoległości (decyzja właściciela 12.10.2026, rejestr § 14 pkt 1). Granicą jest wolna pamięć
-# serwera (MemAvailable ≥ rezerwa, jak infrastruktura/analysis-proxy/analysis_proxy.py): skład rusza, gdy pamięci wystarcza; do tego czasu
+# serwera (MemAvailable ≥ rezerwa, jak services/e-kancelaria/analysis-proxy/analysis_proxy.py): skład rusza, gdy pamięci wystarcza; do tego czasu
 # żądanie czeka najwyżej CZEKANIE_S sekund, potem dostaje 503 z Retry-After, a witryna ponawia.
 PAMIEC_REZERWA_MB = int(os.environ.get("GENERATOR_PDF_PAMIEC_REZERWA_MB", "1024"))
 CZEKANIE_S = float(os.environ.get("GENERATOR_PDF_CZEKANIE_S", "120"))

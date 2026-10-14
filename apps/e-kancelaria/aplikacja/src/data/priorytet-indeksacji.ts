@@ -1,5 +1,5 @@
 // Adresy, które mają trafić do indeksu Google najpierw: osobna mapa witryny (segment 6), blok linków na stronie
-// głównej i kolejka ręcznych próśb o zindeksowanie (skrypty/kolejka-indeksacji.py). Stan z audytu GSC 07.10.2026.
+// głównej i kolejka ręcznych próśb o zindeksowanie (tools/e-kancelaria/skrypty/kolejka-indeksacji.py). Stan z audytu GSC 07.10.2026.
 
 export const PRIORYTET_PORADY = [
   "analiza-umowy-online",

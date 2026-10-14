@@ -22,18 +22,18 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Rotacja kont, klasyfikacja odmów, scalanie zleceń, HTTP (bez CLI i sieci)
-        run: python -W ignore::ResourceWarning -m unittest discover -s danaco-core-lexai-pro/engine -p 'test_*.py' -v
+        run: python -W ignore::ResourceWarning -m unittest discover -s services/e-kancelaria/analysis/engine -p 'test_*.py' -v
       # Katalog testy/ nie jest pakietem (bez __init__.py), więc discovery od engine go pomija: osobny krok,
-      # ten sam co w skrypty/release-danaco-core-lexai-pro.sh (audyt 08.10.2026, OPS-05).
+      # ten sam co w deploy/analysis/steps/build (audyt 08.10.2026, OPS-05; do P11.7 release-danaco-core-lexai-pro.sh).
       - name: Kolejka, zakres pakietów i nagłówek sprawy (engine/testy)
-        run: python -W ignore::ResourceWarning -m unittest discover -s danaco-core-lexai-pro/engine/testy -p 'test_*.py' -v
+        run: python -W ignore::ResourceWarning -m unittest discover -s services/e-kancelaria/analysis/engine/testy -p 'test_*.py' -v
 
   plugin:
     runs-on: ubuntu-latest
     container: python:3.14-slim
     defaults:
       run:
-        working-directory: danaco-core-lexai-pro/plugin/danaco-core-crs-066/danaco-lexai-pro
+        working-directory: services/e-kancelaria/analysis/plugin/danaco-core-crs-066/danaco-lexai-pro
     steps:
       - uses: actions/checkout@v4
       - run: pip install --no-cache-dir -r requirements.txt

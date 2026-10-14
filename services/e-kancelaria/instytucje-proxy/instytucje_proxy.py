@@ -25,7 +25,7 @@ TOKEN = os.environ.get("PROXY_TOKEN", "")
 # Bez stałego limitu równoległości i bez kolejki (decyzja właściciela 12.10.2026, rejestr § 14 pkt 1).
 # Współbieżność zapytań porządkuje sam serwer API instytucji: ma własną przepustkę (DANACO_SZUKAJ_RUCH)
 # i kolejkę połączeń w gnieździe (request_queue_size 128), więc proxy nie dubluje jej semaforem. Proxy przyjmuje
-# żądanie, gdy serwer ma wolną pamięć (MemAvailable ≥ PROXY_PAMIEC_REZERWA_MB), jak infrastruktura/analysis-proxy/analysis_proxy.py.
+# żądanie, gdy serwer ma wolną pamięć (MemAvailable ≥ PROXY_PAMIEC_REZERWA_MB), jak services/e-kancelaria/analysis-proxy/analysis_proxy.py.
 PAMIEC_REZERWA_MB = int(os.environ.get("PROXY_PAMIEC_REZERWA_MB", "1024"))
 # Limit CAŁKOWITY żądania (INT-07-04): oczekiwanie na semafor i odpowiedź API. Klient
 # (aplikacja/src/lib/instytucje.ts) musi czekać dłużej niż ten limit, inaczej zdrowa, wolniejsza

@@ -1,6 +1,6 @@
 import migawka from "@/data/tresci-miejskie/sady-lokalne.json";
 
-// Sądy i wydziały dla stron miasto×temat z migawki repozytorium instytucji (skrypty/sady-lokalne.py).
+// Sądy i wydziały dla stron miasto×temat z migawki repozytorium instytucji (tools/e-kancelaria/skrypty/sady-lokalne.py).
 // Każdy temat wskazuje inny szczebel i inne wydziały, więc ta sekcja jest różna dla każdej pary miasto×temat.
 
 type Wydzial = { numer: string; nazwa: string };

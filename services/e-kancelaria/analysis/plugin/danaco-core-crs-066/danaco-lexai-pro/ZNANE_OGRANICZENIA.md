@@ -51,7 +51,7 @@ Walidator `waliduj_lex_trace` w DanacoAudit Gate 3 wykrywa cytowania w piśmie, 
 ## Generowanie pism
 
 DanacoDraft kompiluje strukturę pisma (`draft_pisma`) bez pliku DOCX i bez szablonów DOCX;
-plik pisma (PDF) tworzy wyłącznie generator PDF e-kancelaria.app (`infrastruktura/generator-pdf`), wywoływany przez witrynę i Workera (decyzja właściciela z 08.10.2026).
+plik pisma (PDF) tworzy wyłącznie generator PDF e-kancelaria.app (`services/e-kancelaria/pdf-generator`), wywoływany przez witrynę i Workera (decyzja właściciela z 08.10.2026).
 
 Nazewnictwo stron dobierane automatycznie do reżimu sprawy (`danaco_wspolne/role_stron.py`):
 - karne: OSKARŻYCIEL/OSKARŻONY

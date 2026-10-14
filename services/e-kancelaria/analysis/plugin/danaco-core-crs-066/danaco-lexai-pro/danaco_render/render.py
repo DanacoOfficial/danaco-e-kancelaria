@@ -21,7 +21,7 @@ filtracji. Renderery MD/HTML z R5 mogą działać na nim bez zmian.
 
 Uwaga (R6 — niska decyzja produktowa):
 - Moduł zwraca strukturę i dwa rendery (md + html). Pliki PDF e-kancelaria.app
-  (raport i pismo) tworzy wyłącznie generator PDF (infrastruktura/generator-pdf).
+  (raport i pismo) tworzy wyłącznie generator PDF (services/e-kancelaria/pdf-generator).
 """
 
 from __future__ import annotations

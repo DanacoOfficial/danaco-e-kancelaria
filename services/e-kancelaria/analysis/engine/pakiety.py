@@ -492,7 +492,7 @@ def uzupelnij(wynik: dict, dodatek: dict, brakujace: list) -> dict:
 
 # Pismo w biegu pełnym (od 08.10.2026): model zapisuje projekt w draft.json, który przechodzi DanacoDraft
 # i DanacoAudit, a engine składa z niego pole `pismo` w postaci czytanej przez generator PDF
-# (infrastruktura/generator-pdf/rozbior.py). Przepisywanie pisma do wyniku końcowego kosztowało minuty biegu.
+# (services/e-kancelaria/pdf-generator/rozbior.py). Przepisywanie pisma do wyniku końcowego kosztowało minuty biegu.
 _RZYMSKIE = ("I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII", "XIII", "XIV", "XV",
              "XVI", "XVII", "XVIII", "XIX", "XX")
 _NUMER_SEKCJI = re.compile(r"^\s*(?:[IVXLC]+|\d+)[.)]\s+")

@@ -1,4 +1,4 @@
-# danaco-core-lexai-pro/engine — engine analiz e-kancelaria.app (składnik Danaco Core LexAI Pro)
+# services/e-kancelaria/analysis/engine — engine analiz e-kancelaria.app (składnik Danaco Core LexAI Pro)
 
 ## Cel
 Engine analiz prawnych e-kancelaria.app: usługa `ekancelaria-analysis-service` (127.0.0.1:8792) uruchamia
@@ -18,7 +18,7 @@ Proxy `ekancelaria-analysis-proxy` (3100, `/engine/analiza`, `/engine/zlec`, `/p
 | `engine/mock_code_cli.py` i `engine/testy/polecenia-config/` | mock polecenia `danaco-code-cli` dla testów i migawki wierszy poleceń składanych na danaco-server |
 | `engine/context_check.py` | context check każdego agenta na mock API: co faktycznie trafia do modelu, wykrywanie obcych treści |
 | `engine/test_izolacja_agentow.py` | testy izolacji agentów (zestawy, sandbox, polecenia CLI; context check przy `PROBA_KONTEKSTU=1`) |
-| `plugin/danaco-core-crs-066/` | plugin Danaco Core CRS 0.6.6 (aktywna); wariant 2.0.0 usunięty z repozytorium 08.10.2026, zachowany w katalogu cofnięcia `releases/danaco-core-lexai-pro/rollback/` |
+| `plugin/danaco-core-crs-066/` | plugin Danaco Core CRS 0.6.6 (aktywna); wariant 2.0.0 usunięty z repozytorium 08.10.2026, zachowany w katalogu cofnięcia `build/rollback-points-analysis/` (do P11.7 `releases/danaco-core-lexai-pro/rollback/`) |
 | `plugin/.../.claude-plugin/plugin.json` | manifest plugin (musi być w repozytorium; wyjątek w `.gitignore`) |
 
 ## Izolacja agentów (od 08.10.2026)

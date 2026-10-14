@@ -16,7 +16,7 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
-APLIKACJA = Path(__file__).resolve().parent.parent / "aplikacja"
+APLIKACJA = Path(__file__).resolve().parents[3] / "apps" / "e-kancelaria" / "aplikacja"  # tools/e-kancelaria/skrypty → korzeń
 MIASTA = APLIKACJA / "src/data/cities.ts"
 WYJSCIE = APLIKACJA / "src/data/tresci-miejskie/sady-lokalne.json"
 # Dzielnice w danych źródłowych bywają ucięte do pierwszego słowa nazwy.

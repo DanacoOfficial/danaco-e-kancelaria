@@ -9,10 +9,10 @@ Type=oneshot
 # (/etc/danaco/secrets/api/google-search-console.json, ACL u:danaco-e-kancelaria:r); tylko odczyt Search Console.
 User=danaco-e-kancelaria
 Group=danaco-e-kancelaria
-WorkingDirectory=/danaco-server/danaco-projects/e-kancelaria-app/repositories/aplikacja/skrypty
-ExecStart=/usr/bin/python3 /danaco-server/danaco-projects/e-kancelaria-app/repositories/aplikacja/skrypty/gsc-kontrola-cykliczna.py
+WorkingDirectory=/danaco-server/danaco-projects/danaco-e-kancelaria/repositories/danaco-e-kancelaria/tools/e-kancelaria/skrypty
+ExecStart=/usr/bin/python3 /danaco-server/danaco-projects/danaco-e-kancelaria/repositories/danaco-e-kancelaria/tools/e-kancelaria/skrypty/gsc-kontrola-cykliczna.py
 # Po kontroli: zgłoszenie do Indexing API (do 200 adresów dziennie; niezaindeksowane najpierw). Polecenie właściciela 10.10.2026.
-ExecStartPost=/usr/bin/python3 /danaco-server/danaco-projects/e-kancelaria-app/repositories/aplikacja/skrypty/zglos-indeksacje.py --wszystkie --wyjscie /danaco-server/danaco-services/logs/e-kancelaria-app/production/gsc
+ExecStartPost=/usr/bin/python3 /danaco-server/danaco-projects/danaco-e-kancelaria/repositories/danaco-e-kancelaria/tools/e-kancelaria/skrypty/zglos-indeksacje.py --wszystkie --wyjscie /danaco-server/danaco-services/logs/danaco-e-kancelaria/production/gsc
 TimeoutStartSec=1800
 Nice=10
 IOSchedulingClass=idle
@@ -20,5 +20,5 @@ NoNewPrivileges=true
 PrivateTmp=true
 ProtectSystem=strict
 ProtectHome=read-only
-ReadOnlyPaths=/danaco-server/danaco-projects/e-kancelaria-app
-ReadWritePaths=/danaco-server/danaco-services/logs/e-kancelaria-app/production/gsc
+ReadOnlyPaths=/danaco-server/danaco-projects/danaco-e-kancelaria
+ReadWritePaths=/danaco-server/danaco-services/logs/danaco-e-kancelaria/production/gsc

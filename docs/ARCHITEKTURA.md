@@ -12,10 +12,10 @@ mark: Danaco Core CRS
 
 > **Stan 07.10.2026 — ma pierwszeństwo przed opisem poniżej (historycznym).** Wszystko działa na danaco-server
 > (bez WireGuard, danaco-web, danaco-system, nginx): Caddy → aplikacja 3000 i proxy `/engine/*` 3100 → engine
-> `ekancelaria-analysis-service` 127.0.0.1:8792 (kod: składnik `danaco-core-lexai-pro/` tego repozytorium, wydawany przez staging 8797 na produkcję; opis w `danaco-core-lexai-pro/README.md`). API Anthropic jest nieaktywne:
+> `ekancelaria-analysis-service` 127.0.0.1:8792 (kod: składnik `services/e-kancelaria/analysis/` tego repozytorium, wydawany przez staging 8797 na produkcję; opis w `services/e-kancelaria/analysis/README.md`). API Anthropic jest nieaktywne:
 > Worker ma `ENGINE_TRYB="wylacznie"` (ponowienia CLI, bez przejścia na API), a czat avatara i omówienia idą do
 > engine `/asystent`. Konta CLI: profile `/var/lib/ekancelaria-analysis-service/profil-*`. Aktualny układ usług, portów
-> i dzienników: `/danaco-server/danaco-projects/e-kancelaria-app/README.md`.
+> i dzienników: `/danaco-server/danaco-projects/danaco-e-kancelaria/README.md`.
 
 
 # Architektura engine równoległego
@@ -37,7 +37,7 @@ Worker  → zapis wyniku do D1 albo, przy błędzie engine, ścieżka API
 
 Zabezpieczenie na wypadek zgubionego oddzwonienia: wyzwalacz `*/15 * * * *` w Workerze podejmuje sprawę wiszącą w stanie `analyzing` dłużej niż 35 minut (w trybie `wylacznie` ponownym biegiem CLI, po trzech nieudanych biegach błędem sprawy). Przed uznaniem braku oddzwonienia za nieudany bieg Worker pyta proxy `POST /engine/sprawa` (podpis HMAC jak przy zleceniu): proxy trzyma wpis każdego zlecenia od odpowiedzi 202 do oddzwonienia, więc sprawa czekająca w kolejce engine albo licząca się długo nie dostaje drugiego zlecenia. Potwierdzenie przesuwa `cases.updated_at`; proxy nieznający trasy (starsza wersja) albo niedostępny daje dotychczasowe zachowanie. Czas biegu razem z kolejką zapisuje kolumna `analizy_cli.czas_calkowity_ms` (czas proxy), a `czas_ms` to sam bieg engine.
 
-Trwały błąd sprawy (status `error`, funkcja `zakonczNiepowodzeniem` w `worker/src/routes/analyze.ts`) wysyła klientowi wiadomość `analiza-nieudana` (ponowna analiza bez opłat albo pełny zwrot, reklamacja według § 12 Regulaminu) i alert operatora na `OPERATOR_EMAIL`. Stan wiadomości trzyma pole `powiadomienie` w `cases.result` (`oczekuje` → `w_toku` → `wyslane` | `nieudane` | `brak_adresu`); próbę zajmuje warunkowy UPDATE, więc zbieg monitor, oddzwonienia i crona nie daje drugiej wiadomości. Nieudaną wysyłkę ponawia wyzwalacz `*/15` (najwyżej 5 prób, próba przerwana wraca po 30 minutach); po ostatniej operator dostaje alert „Klient nie został powiadomiony o nieudanej analizie”. Wysyłki są w `poczta_dziennik`, zdarzenia w dzienniku pod `wynik.niepowodzenie` i `powiadomienie.niepowodzenie`.
+Trwały błąd sprawy (status `error`, funkcja `zakonczNiepowodzeniem` w `apps/e-kancelaria/worker/src/routes/analyze.ts`) wysyła klientowi wiadomość `analiza-nieudana` (ponowna analiza bez opłat albo pełny zwrot, reklamacja według § 12 Regulaminu) i alert operatora na `OPERATOR_EMAIL`. Stan wiadomości trzyma pole `powiadomienie` w `cases.result` (`oczekuje` → `w_toku` → `wyslane` | `nieudane` | `brak_adresu`); próbę zajmuje warunkowy UPDATE, więc zbieg monitor, oddzwonienia i crona nie daje drugiej wiadomości. Nieudaną wysyłkę ponawia wyzwalacz `*/15` (najwyżej 5 prób, próba przerwana wraca po 30 minutach); po ostatniej operator dostaje alert „Klient nie został powiadomiony o nieudanej analizie”. Wysyłki są w `poczta_dziennik`, zdarzenia w dzienniku pod `wynik.niepowodzenie` i `powiadomienie.niepowodzenie`.
 
 Uwaga praktyczna: proxy wysyła oddzwonienie z własnym nagłówkiem `User-Agent`, bo Cloudflare blokuje domyślną sygnaturę `Python-urllib` błędem 1010.
 

@@ -1,4 +1,4 @@
-# infrastruktura/monitoring
+# tools/e-kancelaria/monitoring
 
 ## Cel
 Monitor stanu e-kancelaria.app na danaco-server (`monitor_ekancelaria.py`, instalowany jako
@@ -35,7 +35,7 @@ monitor wyciąga z niego powód (`opis_bledu_konta`): „limit konta (…)” pr
 
 Kontrola Search Console (tryb pełny, `kontrola_gsc`): sprawa „Kontrola Search Console nie ruszyła”, gdy jednostka
 `ekancelaria-gsc-kontrola` jest w stanie `failed` albo po 10:30 UTC nie ma dzisiejszego pliku
-`kontrola-RRRR-MM-DD.json` w `/danaco-server/danaco-services/logs/e-kancelaria-app/production/gsc/` (timer startuje
+`kontrola-RRRR-MM-DD.json` w `/danaco-server/danaco-services/logs/danaco-e-kancelaria/production/gsc/` (timer startuje
 08:20 UTC z opóźnieniem do 10 min). Bez tej kontroli nie idą też codzienne zgłoszenia do Indexing API (`ExecStartPost`).
 Jednostka monitor działa jako root z `ProtectSystem=strict`, więc odczyt katalogu `gsc/` (0750 admin) i `systemctl is-failed`
 nie wymagają zmiany jednostki. Alarm: e-mail, ten sam najwyżej raz na 6 h.
@@ -57,8 +57,8 @@ nie wraca przez 3 minuty, przychodzi osobne powiadomienie „Wraca do normy”.
 - Tryb pełny: `sudo /usr/bin/python3 /usr/local/sbin/danaco-e-kancelaria-monitor.py` (timer `danaco-e-kancelaria-monitor.timer`).
 - Tryb szybki: `… danaco-e-kancelaria-monitor.py --szybka` (timer `ekancelaria-monitor-szybki.timer`).
 - Próba bez zapisu, bez poczty i bez próbnego biegu: `--test-run` albo `--szybka --test-run`.
-- Testy: `python3 -m unittest discover -s infrastruktura/monitoring -p 'test_*.py'`.
-- Instalacja: `skrypty/instaluj-infrastrukture.sh` (podgląd), potem `--wykonaj`.
+- Testy: `python3 -m unittest discover -s tools/e-kancelaria/monitoring -p 'test_*.py'`.
+- Instalacja: `tools/e-kancelaria/skrypty/instaluj-infrastrukture.sh` (podgląd), potem `--wykonaj`.
 
 ## Kto korzysta
 Jednostki `danaco-e-kancelaria-monitor.service` i `ekancelaria-monitor-szybki.service` (root) na danaco-server, usługa

@@ -83,7 +83,7 @@ sudo sh -c 'umask 077; python3 -c "import json,sys; print(json.load(open(sys.arg
 **Krok 5. Pliki (danaco-nexus).** Pliki leżą w repozytorium na danaco-server, w katalogu `R`.
 
 ```bash
-R=/danaco-server/danaco-projects/e-kancelaria-app/repositories/aplikacja/infrastruktura/external-monitor
+R=/danaco-server/danaco-projects/danaco-e-kancelaria/repositories/danaco-e-kancelaria/tools/e-kancelaria/external-monitor
 T=$(mktemp -d) && scp -r "danaco-server:$R/." "$T/" && cd "$T"
 sudo install -m 0755 -o root -g root external_monitor.py /usr/local/sbin/danaco-e-kancelaria-external-monitor.py
 sudo install -m 0644 -o root -g root danaco-e-kancelaria-external-monitor.service danaco-e-kancelaria-external-monitor.timer /etc/systemd/system/

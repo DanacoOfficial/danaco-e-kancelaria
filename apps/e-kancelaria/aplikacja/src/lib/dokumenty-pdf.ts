@@ -4,7 +4,7 @@ import path from "node:path";
 import type { DanePisma } from "./dane-pisma";
 import type { WynikSprawy } from "./wynik-sprawy";
 
-// PDF pisma i raportu składa generator (infrastruktura/generator-pdf, 127.0.0.1:3500). Gotowy plik leży
+// PDF pisma i raportu składa generator (services/e-kancelaria/pdf-generator, 127.0.0.1:3500). Gotowy plik leży
 // w pamięci na dysku, w katalogu sprawy, pod kluczem ze skrótu treści: <katalog>/<id sprawy>/<rodzaj>-<klucz>.pdf.
 export type RodzajDokumentu = "pismo" | "raport";
 

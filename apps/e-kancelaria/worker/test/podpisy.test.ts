@@ -8,7 +8,7 @@ import {
 afterEach(() => vi.unstubAllGlobals());
 
 /**
- * Wektor wspólny z testem proxy (infrastruktura/analysis-proxy/test_analysis_proxy.py): ta sama
+ * Wektor wspólny z testem proxy (services/e-kancelaria/analysis-proxy/test_analysis_proxy.py): ta sama
  * wartość musi wyjść w TypeScript i w Pythonie, inaczej proxy odrzuci zlecenia.
  */
 const WEKTOR = {

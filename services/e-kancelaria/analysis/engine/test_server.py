@@ -598,7 +598,7 @@ class TestSciezkiZuzycia(unittest.TestCase):
     def test_production_zachowuje_ustawiona_sciezke(self):
         self.assertEqual(S.sciezka_zuzycia("production", {"ENGINE_ZUZYCIE": "/x/zuzycie.jsonl"}), "/x/zuzycie.jsonl")
         self.assertEqual(S.sciezka_zuzycia("production", {}),
-                         "/danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/engine/zuzycie-kont.jsonl")
+                         "/danaco-server/danaco-projects/danaco-e-kancelaria/environments/production/data/engine/zuzycie-kont.jsonl")
         self.assertEqual(S.sciezka_zuzycia("production", {"ENGINE_KATALOG_DANYCH": "/x/dane"}), "/x/dane/zuzycie-kont.jsonl")
 
 

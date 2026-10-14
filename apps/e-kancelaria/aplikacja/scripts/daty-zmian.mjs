@@ -27,7 +27,11 @@ function dataCommitu(...pliki) {
   // Budowa z drzewa roboczego nie podbija dat: niezatwierdzona zmiana nie jest jeszcze treścią wydania
   // (SEO-GOOGLE-7 — tak lastmod całej mapy dostał datę budowy). Liczy się ostatni commit.
   if (git("status", "--porcelain", "--", ...istniejace)) niezatwierdzone.add(istniejace.join(", "));
-  const po = git("log", "-1", "--no-merges", "--format=%cs", "--", ...istniejace);
+  // Przeniesienie katalogów (P11.7, git mv do apps/e-kancelaria) nie jest zmianą treści: historia każdego pliku przez
+  // --follow, bez commitów samej zmiany nazwy (status R pomija --diff-filter=AM).
+  const po = istniejace
+    .map((p) => git("log", "-1", "--no-merges", "--follow", "--diff-filter=AM", "--format=%cs", "--", p))
+    .filter(Boolean).sort().pop() || "";
   const przed = TAG_ZRODLA ? git("log", "-1", "--format=%cs", TAG_ZRODLA, "--", ...istniejace.map((p) => `:(top)${p}`)) : "";
   return [po, przed].filter(Boolean).sort().pop() || null;
 }

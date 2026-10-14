@@ -1,4 +1,4 @@
-# infrastruktura/external-monitor — monitoring zewnętrzny e-kancelaria.app (z danaco-nexus)
+# tools/e-kancelaria/external-monitor — monitoring zewnętrzny e-kancelaria.app (z danaco-nexus)
 
 ## Cel
 Niezależna kontrola e-kancelaria.app uruchamiana na danaco-nexus co 5 minut: strona, `/api/health`, Worker oraz przez tunel SSH generator PDF i engine analiz (`/engine/stan`). Alarm idzie pocztą z serwera pocztowego nexusa, więc działa także przy niedostępnym danaco-server. Dawniej `infrastruktura/monitoring-zewnetrzny/` i jednostka `ekancelaria-monitor-zewnetrzny`; nazwa według `plan-zmiany-nazw.md` E11g.

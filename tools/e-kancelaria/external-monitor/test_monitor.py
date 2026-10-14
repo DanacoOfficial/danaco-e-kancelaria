@@ -1,6 +1,6 @@
 """Testy monitoringu zewnętrznego (external_monitor.py) bez sieci, bez SSH i bez poczty.
 
-Uruchomienie: python3 -m unittest discover -s infrastruktura/external-monitor -p 'test_*.py' -v
+Uruchomienie: python3 -m unittest discover -s tools/e-kancelaria/external-monitor -p 'test_*.py' -v
 """
 
 import importlib.util

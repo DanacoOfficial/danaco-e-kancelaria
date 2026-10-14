@@ -48,7 +48,7 @@ SEKRET = os.environ.get("ENGINE_SECRET", "")
 # trzymac na poziomie liczby profili, inaczej czesc kont stoi bezczynnie.
 PROFILE = [s.strip() for s in os.environ.get(
     "ENGINE_PROFILE",
-    "/danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/engine/profil-core,/danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/engine/profil-group"
+    "/danaco-server/danaco-projects/danaco-e-kancelaria/environments/production/data/engine/profil-core,/danaco-server/danaco-projects/danaco-e-kancelaria/environments/production/data/engine/profil-group"
 ).split(",") if s.strip()]
 # Rezerwa: konta wspoldzielone z innymi aplikacjami (np. Danaco Console).
 # Bierzemy je dopiero, gdy wszystkie konta z ENGINE_PROFILE sa na cooldown.
@@ -392,7 +392,7 @@ def tryb_przeniesiony(dane) -> bool:
 
 # Wysylka formularzy z witryny. Witryna sama nie ma czym wyslac poczty, wiec
 # zgloszenie idzie tym samym proxy co analiza, a nadaje je zaplecze (engine).
-POCZTA_MSMTPRC = os.environ.get("ENGINE_MSMTPRC", "/danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/engine/.msmtprc")
+POCZTA_MSMTPRC = os.environ.get("ENGINE_MSMTPRC", "/danaco-server/danaco-projects/danaco-e-kancelaria/environments/production/data/engine/.msmtprc")
 POCZTA_ODBIORCA = os.environ.get("ENGINE_POCZTA_ODBIORCA", "dnaharnowicz@danaco-group.pl")
 POCZTA_NADAWCA = os.environ.get("ENGINE_POCZTA_NADAWCA", "dnaharnowicz@danaco-group.pl")
 POCZTA_SMTP_HOST = os.environ.get("ENGINE_SMTP_HOST", "127.0.0.1")
@@ -581,7 +581,7 @@ MIN_BIEGU_S = int(os.environ.get("ENGINE_MIN_BIEGU", "60"))
 def sciezka_zuzycia(etap: str, srodowisko) -> str:
     """Dziennik zużycia instancji. Staging dziedziczy plik bazowy produkcji (EnvironmentFile), więc ścieżka
     spoza jego ENGINE_KATALOG_DANYCH wraca do własnego katalogu: wspólny plik mieszał biegi i przepisywał cudze wiersze."""
-    dane = srodowisko.get("ENGINE_KATALOG_DANYCH", "/danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/engine").rstrip("/") or "/"
+    dane = srodowisko.get("ENGINE_KATALOG_DANYCH", "/danaco-server/danaco-projects/danaco-e-kancelaria/environments/production/data/engine").rstrip("/") or "/"
     domyslna = os.path.join(dane, "zuzycie-kont.jsonl")
     sciezka = srodowisko.get("ENGINE_ZUZYCIE", domyslna)
     if etap == "staging" and sciezka and os.path.dirname(os.path.abspath(sciezka)) != os.path.abspath(dane):
@@ -594,8 +594,8 @@ ZUZYCIE_PLIK = sciezka_zuzycia(staging.ETAP, os.environ)
 zuzycie = konta.ZuzycieKont(ZUZYCIE_PLIK)
 # Dzienniki zużycia innych instancji na tych samych kontach (staging czyta produkcję): przy starcie
 # przejmujemy ich trwające cooldowns, żeby nie odbijać się od konta, które już wiadomo, że jest na limicie.
-KORZEN_PROJEKTU = "/danaco-server/danaco-projects/e-kancelaria-app"
-_DANE_ENGINE = os.environ.get("ENGINE_KATALOG_DANYCH", "/danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/engine").rstrip("/")
+KORZEN_PROJEKTU = "/danaco-server/danaco-projects/danaco-e-kancelaria"
+_DANE_ENGINE = os.environ.get("ENGINE_KATALOG_DANYCH", "/danaco-server/danaco-projects/danaco-e-kancelaria/environments/production/data/engine").rstrip("/")
 _ZUZYCIE_SASIADA = (os.path.join(os.path.dirname(_DANE_ENGINE), "zuzycie-kont.jsonl") if staging.ETAP == "staging"
                     else os.path.join(_DANE_ENGINE, "staging", "zuzycie-kont.jsonl"))
 
@@ -696,7 +696,7 @@ _sprawy_w_toku: dict = {}
 
 # Akta klienta: proxy dolacza tresc dokumentow (base64), engine zapisuje je na czas
 # biegu, wyciaga tekst i podaje modelowi sciezki. Po biegu katalog jest usuwany.
-KATALOG_AKT = os.environ.get("ENGINE_AKTA", "/danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/engine/crs/akta")
+KATALOG_AKT = os.environ.get("ENGINE_AKTA", "/danaco-server/danaco-projects/danaco-e-kancelaria/environments/production/data/engine/crs/akta")
 # Bez cichych limitów (rejestr § 14 pkt 1): tekst dokumentu nie jest cięty ani liczony w znakach, a skan jest czytany
 # w całości, strona po stronie, partiami po AKTA_OCR_PARTIA stron. Jedyna granica techniczna to czas OCR jednego
 # dokumentu (AKTA_OCR_CZAS_S); po jej przekroczeniu dokument dostaje jawną flagę `niepelny` (strony przetworzone i wszystkie)
@@ -1032,7 +1032,7 @@ def zbuduj_polecenie(dane: dict, tryb: str = "", z=None, sekcja_zakresu=None) ->
 # Tryb plugin Danaco Core CRS 0.6.6: "pelny" = pipeline modułów engine LexAI Pro
 # ze skryptami i audytem, "metodyka" = sama metodyka skilla bez skryptów (szybciej).
 TRYB_PLUGIN = os.environ.get("ENGINE_TRYB_PLUGIN", "pelny")
-KATALOG_SPRAW_CRS = os.environ.get("ENGINE_SPRAWY_CRS", "/danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/engine/crs/sprawy")
+KATALOG_SPRAW_CRS = os.environ.get("ENGINE_SPRAWY_CRS", "/danaco-server/danaco-projects/danaco-e-kancelaria/environments/production/data/engine/crs/sprawy")
 
 
 def polecenie_plugin(dane: dict, tryb: str = "", z=None) -> list[str]:
@@ -1125,7 +1125,7 @@ def wymogi_plikow_plugin(z_pismem: bool, z_contra: bool) -> list[str]:
 
 
 # Interpreter skryptów plugin (venv z python-docx i zależnościami engine LexAI Pro).
-PY_PLUGIN = os.environ.get("ENGINE_PY_PLUGIN", "/danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/engine/crs/venv/bin/python")
+PY_PLUGIN = os.environ.get("ENGINE_PY_PLUGIN", "/danaco-server/danaco-projects/danaco-e-kancelaria/environments/production/data/engine/crs/venv/bin/python")
 
 # Sandbox procesu CLI (BEZ-1, 07.10.2026). Model widzi system plikow tylko do
 # odczytu, bez danych engine, sekretow /etc/danaco, katalogow projektow i innych
@@ -1133,7 +1133,7 @@ PY_PLUGIN = os.environ.get("ENGINE_PY_PLUGIN", "/danaco-server/danaco-projects/e
 # Wlasna przestrzen PID odcina /proc procesu engine (ENGINE_SECRET w environ).
 SANDBOX = os.environ.get("ENGINE_SANDBOX", "bwrap")
 BWRAP = os.environ.get("ENGINE_BWRAP", "/usr/bin/bwrap")
-KATALOG_DANYCH = os.environ.get("ENGINE_KATALOG_DANYCH", "/danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/engine")
+KATALOG_DANYCH = os.environ.get("ENGINE_KATALOG_DANYCH", "/danaco-server/danaco-projects/danaco-e-kancelaria/environments/production/data/engine")
 UKRYTE_W_SANDBOX = (
     "/var/lib", "/etc/danaco", "/run", "/tmp", "/home", "/root", "/srv", "/mnt", "/opt",
     "/danaco-server",
@@ -1452,7 +1452,7 @@ LIMIT_PELNY_S = int(os.environ.get("ENGINE_LIMIT_PELNY", str(max(LIMIT_CZASU_S -
 CISZA_S = int(os.environ.get("ENGINE_CISZA", "420"))
 CISZA_ODPOWIEDZI_S = int(os.environ.get("ENGINE_CISZA_ODPOWIEDZI", "900"))
 MIN_ZASTEPCZY_S = int(os.environ.get("ENGINE_MIN_ZASTEPCZY", "300"))
-KATALOG_PRZEBIEGOW = os.environ.get("ENGINE_PRZEBIEGI", "/danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/engine/przebiegi")
+KATALOG_PRZEBIEGOW = os.environ.get("ENGINE_PRZEBIEGI", "/danaco-server/danaco-projects/danaco-e-kancelaria/environments/production/data/engine/przebiegi")
 KODY_ZASTEPCZEGO = ("przekroczony_czas", "zawieszenie", "brak_json", "zla_koperta", "blad_cli", "nieprawidlowy_wynik")
 
 

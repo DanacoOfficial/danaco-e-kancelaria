@@ -1,4 +1,4 @@
-# danaco-core-lexarena — engine symulatora rozprawy LexArena e-kancelaria.app
+# services/e-kancelaria/lexarena — Danaco Core LexArena: engine symulatora rozprawy e-kancelaria.app (program wydań `lexarena`)
 
 ## Cel
 Składnik Danaco Core LexArena: osobny engine symulatora rozprawy (usługa HTTP `ekancelaria-lexarena` uruchamiająca Claude Code CLI
@@ -8,7 +8,7 @@ prawdy o sesji zostaje baza D1. Składnik ma własną wersję (`WERSJA`), testy 
 
 ## Kto korzysta
 Proxy `ekancelaria-analysis-proxy` (trasy `/engine/lexarena/{zrodla,runda,ocena,skrypt}` i `GET /engine/lexarena/stan`), Worker (`lexarena.ts`
-przez `wywolajLexArene`), skrypt wydań `skrypty/release-danaco-core-lexarena.sh`, monitor `ekancelaria-monitor` (`GET /stan`),
+przez `wywolajLexArene`), silnik wydań (`deploy/lexarena/`), monitor `danaco-e-kancelaria-monitor` (`GET /stan`),
 właściciel i agenci prowadzący prace nad symulatorem.
 
 ## Wykaz
@@ -22,11 +22,11 @@ właściciel i agenci prowadzący prace nad symulatorem.
 ## Środowiska
 | Środowisko | Usługa | Port | Kod | Dane |
 |---|---|---|---|---|
-| staging | `ekancelaria-lexarena-staging` | 8799 (`LEXARENA_ENGINE_PORT`, `LEXARENA_ENGINE_ETAP=staging`) | `environments/staging/danaco-core-lexarena` → wydanie | `environments/staging/data/lexarena` |
-| produkcja | `ekancelaria-lexarena` | 8798 | `environments/production/danaco-core-lexarena` → wydanie | `environments/production/data/lexarena` |
+| staging | `danaco-e-kancelaria-lexarena-staging` | 8799 (`LEXARENA_ENGINE_PORT`, `LEXARENA_ENGINE_ETAP=staging`) | `environments/staging/lexarena/current` → wydanie | `environments/staging/data/lexarena` |
+| produkcja | `danaco-e-kancelaria-lexarena` | 8798 | `environments/production/lexarena/current` → wydanie | `environments/production/data/lexarena` |
 
-Jednostki, skrypt wydań i konfiguracja usług należą do paczki P1b (`infrastruktura/systemd`, `infrastruktura/lexarena`,
-`skrypty/release-danaco-core-lexarena.sh`); ten katalog zawiera wyłącznie kod i prompty engine.
+Jednostki, przepis wydania i wzór konfiguracji usług leżą w `deploy/lexarena/` (silnik `danaco-managed-deploy --program lexarena`;
+do P11.7 `infrastruktura/` i `skrypty/release-danaco-core-lexarena.sh`); ten katalog zawiera wyłącznie kod i prompty engine.
 
 ## Cykl pracy
 1. Prace nad engine i promptami wyłącznie w tym katalogu. Testy (z katalogu `engine/`, bez zapisu `__pycache__`):

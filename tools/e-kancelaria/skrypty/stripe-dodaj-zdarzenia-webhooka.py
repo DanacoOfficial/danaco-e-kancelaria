@@ -5,8 +5,8 @@ Bez --wykonaj skrypt tylko pokazuje, czego brakuje (odczyt GET). Z --wykonaj zmi
 końcowego https://e-kancelaria.app/api/stripe/webhook w Stripe live: dopisuje brakujące, niczego nie usuwa.
 Wykonuje go koordynator wdrożenia po wydaniu Workera, zanim ktokolwiek kupi abonament.
 
-  python3 skrypty/stripe-dodaj-zdarzenia-webhooka.py              podgląd
-  python3 skrypty/stripe-dodaj-zdarzenia-webhooka.py --wykonaj    zmiana w Stripe live
+  python3 tools/e-kancelaria/skrypty/stripe-dodaj-zdarzenia-webhooka.py              podgląd
+  python3 tools/e-kancelaria/skrypty/stripe-dodaj-zdarzenia-webhooka.py --wykonaj    zmiana w Stripe live
 
 Klucz Stripe z /etc/danaco/secrets/e-kancelaria-app/ekancelaria.env (czytany przez sudo, nigdzie nie wypisywany).
 """

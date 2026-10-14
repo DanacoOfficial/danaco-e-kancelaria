@@ -12,8 +12,8 @@
 # z danymi Cloudflare z /etc/danaco/secrets/api/cloudflare.env (wartości nie są wypisywane).
 set -euo pipefail
 
-KORZEN=/danaco-server/danaco-projects/e-kancelaria-app
-REPO=${REPO:-$KORZEN/repositories/aplikacja}
+KORZEN=/danaco-server/danaco-projects/danaco-e-kancelaria
+REPO=${REPO:-$KORZEN/repositories/danaco-e-kancelaria}
 NEXUS=danaco-nexus
 TRYB=${1:-}
 CF='set -a; . /etc/danaco/secrets/api/cloudflare.env; set +a; export CLOUDFLARE_API_TOKEN=$DANACO_CF_API_TOKEN CLOUDFLARE_ACCOUNT_ID=$DANACO_CF_ID_KONTA'
@@ -52,7 +52,8 @@ fi
 ZD=$(ssh "$NEXUS" 'mktemp -d /tmp/ekancelaria-worker.XXXXXX' </dev/null)
 [[ "$ZD" == /tmp/ekancelaria-worker.* ]] || blad "nie powstał katalog na $NEXUS" 3
 trap 'ssh "$NEXUS" "rm -rf $ZD" </dev/null' EXIT
-git -C "$REPO" archive "$SHA" worker | ssh "$NEXUS" "tar -x -C $ZD"
+# Monorepo (P11.7): kod Workera w apps/e-kancelaria/worker; na nexusie jako $ZD/worker (--strip-components=2).
+git -C "$REPO" archive "$SHA" apps/e-kancelaria/worker | ssh "$NEXUS" "tar -x --strip-components=2 -C $ZD"
 echo "== Bramki (tsc, vitest)"
 ssh "$NEXUS" "cd $ZD/worker && npm ci --ignore-scripts --no-audit --no-fund >/dev/null && npx tsc --noEmit && VITE_CONFIG_NATIVE_IGNORE_WARNING=true npx vitest run" </dev/null
 

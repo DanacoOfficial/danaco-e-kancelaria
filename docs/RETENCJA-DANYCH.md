@@ -13,8 +13,8 @@ mark: Danaco Core CRS
 
 ## 1. Okresy i miejsca
 
-Okresy są identyczne w kodzie (`worker/src/lib/retencja.ts`, `infrastruktura/retencja/retencja_ekancelaria.py`)
-i w Polityce prywatności (`aplikacja/src/data/legal/md/prywatnosc.md`, § 9 ust. 2). Zmiana okresu wymaga zmiany
+Okresy są identyczne w kodzie (`apps/e-kancelaria/worker/src/lib/retencja.ts`, `tools/e-kancelaria/retencja/retencja_ekancelaria.py`)
+i w Polityce prywatności (`apps/e-kancelaria/aplikacja/src/data/legal/md/prywatnosc.md`, § 9 ust. 2). Zmiana okresu wymaga zmiany
 w obu miejscach oraz nowej daty „Obowiązuje od” (`wersje.ts`, `content.ts` generuje `scripts/gen_legal_content.py`).
 
 | Dane | Miejsce | Okres | Skutek |
@@ -35,7 +35,7 @@ w obu miejscach oraz nowej daty „Obowiązuje od” (`wersje.ts`, `content.ts` 
 | Dane biegów staging | `/var/lib/ekancelaria-analysis-service/staging/{wyniki,przebiegi,crs/sprawy,crs/akta}` | jak odpowiednie dane produkcji | jak wyżej |
 | Transkrypty sesji CLI | `/var/lib/ekancelaria-analysis-service/<konto>/projects` | 30 dni | pliki usunięte; token i ustawienia konta zostają |
 | PDF pism i raportów | `/var/lib/ekancelaria/dokumenty-pdf` | 30 dni | plik usunięty |
-| Rotowane dzienniki dostępu Caddy | `/danaco-server/danaco-services/logs/e-kancelaria-app/production/caddy` | 90 dni | plik `e-kancelaria.access-*` usunięty (aktywnego dziennika nie ruszamy) |
+| Rotowane dzienniki dostępu Caddy | `/danaco-server/danaco-services/logs/danaco-e-kancelaria/production/caddy` | 90 dni | plik `e-kancelaria.access-*` usunięty (aktywnego dziennika nie ruszamy) |
 
 Po usunięciu treści strona wyniku pokazuje komunikat o usunięciu zamiast czekać na analizę (`GET /cases/<id>`
 zwraca `status: error`), a trasy dokupień (`/dokupienie`) odpowiadają 410 `wygasla`.
@@ -53,8 +53,8 @@ zwraca `status: error`), a trasy dokupień (`/dokupienie`) odpowiadają 410 `wyg
 
 ## 3. Serwer (pliki)
 
-Jedna implementacja: `infrastruktura/retencja/retencja_ekancelaria.py`, instalowana przez
-`skrypty/instaluj-infrastrukture.sh --wykonaj` jako `/usr/local/sbin/danaco-e-kancelaria-retention.py` (root:root 0755),
+Jedna implementacja: `tools/e-kancelaria/retencja/retencja_ekancelaria.py`, instalowana przez
+`tools/e-kancelaria/skrypty/instaluj-infrastrukture.sh --wykonaj` jako `/usr/local/sbin/danaco-e-kancelaria-retention.py` (root:root 0755),
 jednostka `danaco-e-kancelaria-retention.service` (root z ograniczonymi uprawnieniami, zapis tylko w trzech katalogach celu)
 i timer `danaco-e-kancelaria-retention.timer` (03:40 UTC, losowe opóźnienie do 10 min). Od 07.10.2026 do wdrożenia tej wersji
 na serwerze działała wersja z gałęzi dodatek-infra pod tą samą nazwą (tylko wyniki, przebiegi i sprawy CRS, 30 dni).
@@ -76,7 +76,7 @@ wpisów młodszych niż okres ani plików spoza celów, a bez `--wykonaj` niczeg
 1. Wydanie witryny (`release-website.sh`): pasek zgody, pomiar, polityki z datą 08.10.2026, komunikat po usunięciu.
 2. Worker (`release-worker.sh`): nowy cron i trasa. Przed pierwszym usunięciem wykonać `GET /internal/retencja`
    i obejrzeć liczby; ewentualnie ustawić `RETENCJA_TRYB = "proba"` na pierwszą dobę.
-3. Serwer: `skrypty/instaluj-infrastrukture.sh --wykonaj` (jednostka i timer), potem próba skryptu bez `--wykonaj`.
+3. Serwer: `tools/e-kancelaria/skrypty/instaluj-infrastrukture.sh --wykonaj` (jednostka i timer), potem próba skryptu bez `--wykonaj`.
 
 ## 5. Wycofanie
 
@@ -85,7 +85,7 @@ Wyłączenie timera: `sudo systemctl disable --now danaco-e-kancelaria-retention
 
 ## 6. Testy
 
-`worker/test/retencja.test.ts` (D1 na sqlite, mock R2), `infrastruktura/retencja/test_retencja.py`
+`apps/e-kancelaria/worker/test/retencja.test.ts` (D1 na sqlite, mock R2), `tools/e-kancelaria/retencja/test_retencja.py`
 (unittest na katalogu tymczasowym); oba wchodzą do bramek `release-website.sh --bramki`.
 
 *Danaco Core CRS v0.1.0*

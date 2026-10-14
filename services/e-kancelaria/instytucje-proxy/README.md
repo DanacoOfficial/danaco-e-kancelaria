@@ -1,4 +1,4 @@
-# infrastruktura/instytucje-proxy — proxy repozytorium instytucji e-kancelaria.app
+# services/e-kancelaria/instytucje-proxy — proxy repozytorium instytucji e-kancelaria.app (program wydań `services`)
 
 ## Cel
 Reverse proxy z białą listą czynności (tylko odczyt), semaforem równoległości, limitami czasu i tokenem w nagłówku `X-Danaco-Instytucje-Token` między serwerem aplikacji (Next.js SSR) a API instytucji (127.0.0.1:8772). Nasłuch wyłącznie 127.0.0.1:3400. Dawniej `infrastruktura/most-instytucje/` (`most_instytucje.py`); nazwa według `plan-zmiany-nazw.md` E11g.

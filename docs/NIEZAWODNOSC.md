@@ -14,7 +14,7 @@ mark: Danaco Core CRS
 
 ## 1. Limity kont Claude i bieg priorytetowy (engine)
 
-Kod: `danaco-core-lexai-pro/engine/konta.py` (pomiar, sloty), `server.py` (`uruchom_cli`, `uruchom_priorytet`).
+Kod: `services/e-kancelaria/analysis/engine/konta.py` (pomiar, sloty), `server.py` (`uruchom_cli`, `uruchom_priorytet`).
 
 **Pomiar na konto.** Każdy bieg CLI (analiza, część priorytetu, drugi przebieg, uzupełnienie, asystent) zostawia zdarzenie:
 konto, wynik (`ok`, `limit`, `konto`, `przerwany`, `blad`), czas. Odstawienie konta na cooldown to osobne zdarzenie.
@@ -37,8 +37,8 @@ liczbę części liczonych naraz.
 
 ## 2. Monitor stanu (`ekancelaria-monitor`)
 
-Plik: `infrastruktura/monitoring/monitor_ekancelaria.py` → `/usr/local/sbin/ekancelaria-monitor.py`, timer co 15 min. Instalacja
-i różnice: `skrypty/instaluj-infrastrukture.sh` (podgląd), `--wykonaj` (kopia `*.przed-RRRRMMDD`, instalacja, po niej
+Plik: `tools/e-kancelaria/monitoring/monitor_ekancelaria.py` → `/usr/local/sbin/danaco-e-kancelaria-monitor.py`, timer co 15 min. Instalacja
+i różnice: `tools/e-kancelaria/skrypty/instaluj-infrastrukture.sh` (podgląd), `--wykonaj` (kopia `*.przed-RRRRMMDD`, instalacja, po niej
 `--test-run`). Nowe kontrole tej gałęzi:
 
 | Klucz alarmu | Wyzwalacz |
@@ -55,8 +55,8 @@ co 6 godzin. Próba bez poczty: `sudo python3 /usr/local/sbin/ekancelaria-monito
 
 ## 3. Dziennik zdarzeń Workera
 
-Kod: `worker/src/lib/dziennik.ts`, trasa `worker/src/routes/dziennik.ts`, tabela D1 `dziennik_zdarzen`
-(migracja `worker/src/db/migracje/2026-10-07-niezawodnosc-dziennik-zdarzen.sql`), `[observability]` w `wrangler.toml`.
+Kod: `apps/e-kancelaria/worker/src/lib/dziennik.ts`, trasa `apps/e-kancelaria/worker/src/routes/dziennik.ts`, tabela D1 `dziennik_zdarzen`
+(migracja `apps/e-kancelaria/worker/src/db/migracje/2026-10-07-niezawodnosc-dziennik-zdarzen.sql`), `[observability]` w `wrangler.toml`.
 
 **Wpis** (obiekt JSON w Workers Logs na poziomie `log`, `warn` albo `error` i wiersz D1): `t`, `poziom`, `zdarzenie`, `sprawa`
 (8 pierwszych znaków identyfikatora), `kod`, `czas_ms` oraz pola dodatkowe zdarzenia (D1: kolumna `szczegoly`).
@@ -81,7 +81,7 @@ Kod: `worker/src/lib/dziennik.ts`, trasa `worker/src/routes/dziennik.ts`, tabela
 
 **Dane osobowe.** Do wpisu nie trafiają adresy e-mail, tokeny, odpowiedzi klienta, treści wyników ani adresy IP: pola
 przechodzą przez filtr (`czystePola`: tylko wartości proste, zakazane klucze odrzucane), teksty przez
-`bezDanychOsobowych` (adresy, klucze, numery, IP, UUID skracany do 8 znaków). Testy `worker/test/dziennik.test.ts`
+`bezDanychOsobowych` (adresy, klucze, numery, IP, UUID skracany do 8 znaków). Testy `apps/e-kancelaria/worker/test/dziennik.test.ts`
 sprawdzają to na pełnym przepływie sprawy.
 
 **Retencja.** Cotygodniowy zegar (poniedziałek 03:00 UTC) usuwa wpisy `info` starsze niż 30 dni, ostrzeżenia i błędy
@@ -94,27 +94,27 @@ Brak tabeli albo awaria D1 nie przerywa żądania (wpis zostaje w Workers Logs, 
 
 ## 4. Monitoring zewnętrzny z danaco-nexus
 
-Katalog `infrastruktura/external-monitor/`: skrypt, jednostka i timer (co 5 minut), wzór konfiguracji i
+Katalog `tools/e-kancelaria/external-monitor/`: skrypt, jednostka i timer (co 5 minut), wzór konfiguracji i
 `INSTALACJA.md` z krokami (klucz tunelu SSH zawężony do dwóch portów, poczta nexusa, próby, cofnięcie). Sprawdza stronę,
 `/api/health`, Workera oraz przez tunel SSH generator PDF i engine; alarm mailem po dwóch kolejnych porażkach,
-przypomnienie co 6 godzin, jedna wiadomość o odnowieniu. Pliki nie leżą w `infrastruktura/systemd/`, więc
+przypomnienie co 6 godzin, jedna wiadomość o odnowieniu. Pliki nie leżą w `deploy/<program>/systemd/` ani `tools/e-kancelaria/systemd/`, więc
 `instaluj-infrastrukture.sh` ich nie zainstaluje na danaco-server.
 
 ## 5. Kolejność wdrożenia
 
-1. **Monitor** (danaco-server): `skrypty/instaluj-infrastrukture.sh` → przegląd różnic → `--wykonaj`. Nowe kontrole działają
+1. **Monitor** (danaco-server): `tools/e-kancelaria/skrypty/instaluj-infrastrukture.sh` → przegląd różnic → `--wykonaj`. Nowe kontrole działają
    od razu; kontrola Workera milczy do kroku 3.
 2. **Migracja D1** (danaco-nexus, przed Workerem):
    `wrangler d1 execute lexai-db --remote --file=src/db/migracje/2026-10-07-niezawodnosc-dziennik-zdarzen.sql`.
    Migracja jest addytywna; Worker sprzed zmiany działa po niej bez zmian.
-3. **Worker**: `skrypty/release-worker.sh --test-run`, potem `--wykonaj` (z zatwierdzonego commita; `[observability]` włącza
+3. **Worker**: `tools/e-kancelaria/skrypty/release-worker.sh --test-run`, potem `--wykonaj` (z zatwierdzonego commita; `[observability]` włącza
    Workers Logs). Po wdrożeniu: `GET /internal/dziennik?limit=5` zwraca wpisy, a `blad.http` pojawia się przy każdym 5xx.
-4. **Engine** (danaco-server): `skrypty/release-danaco-core-lexai-pro.sh --staging`, po zatwierdzeniu `--production` (restart wyłącznie przy `w_toku 0` i
+4. **Engine** (danaco-server): `danaco-managed-deploy --project … --program analysis --stage staging`, po zatwierdzeniu `--stage production --release <wydanie>` (restart wyłącznie przy `w_toku 0` i
    `w_kolejce 0`). Po restarcie `GET /stan` ma pola `sloty` i `profile[].zuzycie`; plik `zuzycie-kont.jsonl` powstaje przy
    pierwszym biegu.
 5. **Monitoring zewnętrzny** (danaco-nexus i jeden wiersz w `authorized_keys` na danaco-server): `external-monitor/INSTALACJA.md`.
 
-Witryna (`aplikacja/`) nie zmienia się: nie jest potrzebne nowe wydanie witryny.
+Witryna (`apps/e-kancelaria/aplikacja/`) nie zmienia się: nie jest potrzebne nowe wydanie witryny.
 
 ## 6. Sprawdzenie po wdrożeniu
 

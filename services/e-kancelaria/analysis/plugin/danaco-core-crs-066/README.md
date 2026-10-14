@@ -155,7 +155,7 @@ python3 danaco-lexai-pro/danaco_draft/draft.py \
   --draft-json /tmp/draft.json
 ```
 
-Draft zapisuje strukturę pisma (`draft_pisma`) w vault. Plik pisma (PDF) tworzy wyłącznie generator PDF e-kancelaria.app (`infrastruktura/generator-pdf`), wywoływany przez witrynę i Workera; wtyczka nie ma szablonów DOCX pism (decyzja właściciela z 08.10.2026).
+Draft zapisuje strukturę pisma (`draft_pisma`) w vault. Plik pisma (PDF) tworzy wyłącznie generator PDF e-kancelaria.app (`services/e-kancelaria/pdf-generator`), wywoływany przez witrynę i Workera; wtyczka nie ma szablonów DOCX pism (decyzja właściciela z 08.10.2026).
 
 ### 7. Audit — bramki Gate 0–4
 

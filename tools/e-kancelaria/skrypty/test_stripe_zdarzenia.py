@@ -23,7 +23,7 @@ class Brakujace(unittest.TestCase):
     def test_lista_zgodna_ze_zdarzeniami_stripe_obslugiwanymi_przez_workera(self):
         """Brak checkout.session.expired: porzucona kasa nie zwalniała od razu rezerwacji adresu (Worker obsługuje zdarzenie)."""
         import re
-        with open(os.path.join(KATALOG, "..", "worker", "src", "routes", "webhook.ts"), encoding="utf-8") as f:
+        with open(os.path.join(KATALOG, "..", "..", "..", "apps", "e-kancelaria", "worker", "src", "routes", "webhook.ts"), encoding="utf-8") as f:
             zrodlo = f.read()
         blok = re.search(r"const OBSLUGIWANE = new Set\(\[(.*?)\]\);", zrodlo, re.S).group(1)
         stripe = {z for z in re.findall(r'"([a-z_.]+)"', blok) if not z.startswith("ekancelaria.")}

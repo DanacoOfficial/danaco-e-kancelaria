@@ -18,30 +18,36 @@
 # więc każdy punkt jest kompletny, a na dysku zajmuje tylko przyrost. Kod źródłowy jest w git (commity w PUNKT).
 #
 # Katalog cofnięcia engine z plugin (Danaco Core LexAI Pro): te same zasady, osobny katalog
-# rollback-points-danaco-core-lexai-pro/, jedna wersja engine albo plugin na punkt:
+# build/rollback-points-analysis/, jedna wersja engine albo plugin na punkt:
 #   rollback-points.sh --engine utworz --release KATALOG [--rodzaj engine|plugin] [--rola TEKST]
 #                                          [--id ID] [--opis TEKST] [--zrodlo NAZWA] [--stan-z CZAS_ISO]
 #   rollback-points.sh --engine lista | przytnij [--zostaw N]
 #   rollback-points.sh --engine przywroc ID [--wykonaj] [--do KATALOG]
 #                                                  engine: odtworzenie wydania i --rollback; plugin: tylko --do KATALOG
-# release-danaco-core-lexai-pro.sh odkłada tu poprzednią produkcję przy --production i wycofaną wersję przy --rollback.
+# Od P11.7 (monorepo) wydania witryny i engine robi danaco-managed-deploy --program website|analysis: punkt przechowuje
+# kopie wydań, a przywrócenie witryny albo engine idzie przez --rollback --release silnika (rejestr releases/<program>/rollback).
+# Punkty leżą w build/rollback-points{,-analysis} (releases/<program>/ należy do silnika).
 set -euo pipefail
 
-KORZEN=/danaco-server/danaco-projects/e-kancelaria-app
-PP=${PUNKTY_KATALOG:-$KORZEN/releases/e-kancelaria/rollback}
+KORZEN=/danaco-server/danaco-projects/danaco-e-kancelaria
+PP=${PUNKTY_KATALOG:-$KORZEN/build/rollback-points}
 PUNKTY=$PP/punkty
-REL_APL=${PUNKTY_RELEASES:-$KORZEN/releases/e-kancelaria}
-REL_SIL=${PUNKTY_RELEASES_ENGINE:-$KORZEN/releases/danaco-core-lexai-pro}
+REL_APL=${PUNKTY_RELEASES:-$KORZEN/releases/website}
+REL_SIL=${PUNKTY_RELEASES_ENGINE:-$KORZEN/releases/analysis}
 SRODOWISKA=$KORZEN/environments
+APL_PRODUKCJA=$SRODOWISKA/production/website/current
+SIL_PRODUKCJA=$SRODOWISKA/production/analysis/current
+SIL_STAGING=$SRODOWISKA/staging/analysis/current
+SILNIK_WYDAN=/danaco-server/danaco-config/danaco-code-cli-config/deploy/danaco-managed-deploy
 SKRYPTY=$(dirname "$(readlink -f "$0")")
-REPO=${REPO:-$KORZEN/repositories/aplikacja}
+REPO=${REPO:-$KORZEN/repositories/danaco-e-kancelaria}
 GRUPA=danaco-projekty
 MINIMUM=90
 MAKS_LINK_DEST=19
 SKLAD=pelny
 if [ "${1:-}" = --engine ]; then
   SKLAD=engine
-  PP=${PUNKTY_KATALOG_ENGINE:-$KORZEN/releases/danaco-core-lexai-pro/rollback}
+  PP=${PUNKTY_KATALOG_ENGINE:-$KORZEN/build/rollback-points-analysis}
   PUNKTY=$PP/punkty
   shift
 fi
@@ -61,6 +67,8 @@ usun_drzewo() {  # $1 = katalog
   rmdir "$pusty"
 }
 pole() { sed -n "s/^$2=//p" "$1" 2>/dev/null | head -1; }
+# Katalog kodu engine w wydaniu: od P11.7 services/e-kancelaria/analysis (z WYDANIE), wcześniej korzeń wydania.
+kod_engine() { if [ -f "$1/services/e-kancelaria/analysis/engine/server.py" ]; then echo "$1/services/e-kancelaria/analysis"; else echo "$1"; fi; }
 
 # Punkty od najnowszego: porządek wg stan_z (czas stanu produkcji), potem id.
 punkty_od_najnowszego() {
@@ -114,10 +122,10 @@ utworz() {
   id=${id:-$(date -u +%F-%H%M%S)}
   [[ "$id" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}(-[a-z0-9][a-z0-9-]{0,40})?$ ]] || blad "id: RRRR-MM-DD[-etykieta]"
   stan_z=${stan_z:-$(date -u +%FT%TZ)}
-  apl=$(readlink -f "${apl:-$REL_APL/current}")
+  apl=$(readlink -f "${apl:-$APL_PRODUKCJA}")
   [ -f "$apl/server.js" ] && [ -f "$apl/WYDANIE" ] || blad "$apl nie jest wydaniem aplikacji"
-  [ "$sp" = brak ] || { sp=$(readlink -f "${sp:-$SRODOWISKA/production/danaco-core-lexai-pro}"); [ -f "$sp/engine/server.py" ] || blad "$sp nie jest wydaniem engine"; }
-  [ "$sprz" = brak ] || { sprz=$(readlink -f "${sprz:-$SRODOWISKA/staging/danaco-core-lexai-pro}"); [ -f "$sprz/engine/server.py" ] || blad "$sprz nie jest wydaniem engine"; }
+  [ "$sp" = brak ] || { sp=$(readlink -f "${sp:-$SIL_PRODUKCJA}"); [ -f "$(kod_engine "$sp")/engine/server.py" ] || blad "$sp nie jest wydaniem engine"; }
+  [ "$sprz" = brak ] || { sprz=$(readlink -f "${sprz:-$SIL_STAGING}"); [ -f "$(kod_engine "$sprz")/engine/server.py" ] || blad "$sprz nie jest wydaniem engine"; }
 
   blokada
   # Wersja Workera bez podania: z aktualizowanego punktu o tym id, a gdy go nie ma — z najnowszego punktu.
@@ -156,7 +164,7 @@ opis=$opis
 aplikacja_release=$(basename "$apl")
 aplikacja_commit=$(pole "$apl/WYDANIE" commit)
 engine_production_release=$(if [ "$sp" = brak ]; then echo brak; else basename "$sp"; fi)
-engine_production_commit=$([ "$sp" = brak ] || pole "$sp/WYDANIE" commit)
+engine_production_commit=$([ "$sp" = brak ] || pole "$(kod_engine "$sp")/WYDANIE" commit)
 engine_staging_release=$(if [ "$sprz" = brak ]; then echo brak; else basename "$sprz"; fi)
 worker_commit=${wc:-nieznany}
 worker_wersja=${ww:-nieznana}
@@ -192,7 +200,7 @@ utworz_engine() {
   [ -n "$wyd" ] || blad "--release KATALOG: wersja odkładana do katalogu cofnięcia"
   wyd=$(readlink -f "$wyd")
   case "$rodzaj" in
-    engine) [ -f "$wyd/engine/server.py" ] && [ -f "$wyd/WYDANIE" ] || blad "$wyd nie jest wydaniem engine" ;;
+    engine) [ -f "$(kod_engine "$wyd")/engine/server.py" ] && [ -f "$(kod_engine "$wyd")/WYDANIE" ] || blad "$wyd nie jest wydaniem engine" ;;
     plugin) [ -f "$wyd/.claude-plugin/plugin.json" ] || blad "$wyd nie jest katalogiem plugin (.claude-plugin/plugin.json)" ;;
     *) blad "--rodzaj: engine albo plugin" ;;
   esac
@@ -217,8 +225,8 @@ utworz_engine() {
   {
     printf 'id=%s\nstan_z=%s\nutworzony=%s\nzrodlo=%s\nopis=%s\n' "$id" "$stan_z" "$(date -u +%FT%TZ)" "$zrodlo" "$opis"
     printf 'rodzaj=%s\nrola=%s\nwydanie=%s\n' "$rodzaj" "${rola:-nieokreslona}" "$(basename "$wyd")"
-    printf 'wersja=%s\ncommit=%s\n' "$(pole "$wyd/WYDANIE" wersja)" "$(pole "$wyd/WYDANIE" commit)"
-    printf 'engine_production_release=%s\n' "$(basename "$(readlink -f "$SRODOWISKA/production/danaco-core-lexai-pro" 2>/dev/null || echo brak)")"
+    printf 'wersja=%s\ncommit=%s\n' "$(pole "$(kod_engine "$wyd")/WYDANIE" wersja)" "$(pole "$(kod_engine "$wyd")/WYDANIE" commit)"
+    printf 'engine_production_release=%s\n' "$(basename "$(readlink -f "$SIL_PRODUKCJA" 2>/dev/null || echo brak)")"
     printf 'repozytorium_glowna=%s\n' "$(git -C "$REPO" rev-parse main 2>/dev/null || echo nieznany)"
   } > "$nowy/PUNKT.tmp"
   mv -f "$nowy/PUNKT.tmp" "$nowy/PUNKT"
@@ -247,7 +255,7 @@ lista() {
       "$(przyrost "$p")"
     n=$((n + 1))
   done
-  echo "punktów: $n; razem na dysku: $(du -sh "$PUNKTY" 2>/dev/null | cut -f1); produkcja teraz: aplikacja $(basename "$(readlink -f "$REL_APL/current")"), engine $(basename "$(readlink -f "$SRODOWISKA/production/danaco-core-lexai-pro")")"
+  echo "punktów: $n; razem na dysku: $(du -sh "$PUNKTY" 2>/dev/null | cut -f1); produkcja teraz: aplikacja $(basename "$(readlink -f "$APL_PRODUKCJA")"), engine $(basename "$(readlink -f "$SIL_PRODUKCJA")")"
 }
 
 lista_engine() {
@@ -259,7 +267,7 @@ lista_engine() {
       "$(pole "$f" commit | cut -c1-8)" "$(pole "$f" rola)" "$(przyrost "$p")"
     n=$((n + 1))
   done
-  echo "punktów: $n; razem na dysku: $(du -sh "$PUNKTY" 2>/dev/null | cut -f1); engine na produkcji: $(basename "$(readlink -f "$SRODOWISKA/production/danaco-core-lexai-pro")")"
+  echo "punktów: $n; razem na dysku: $(du -sh "$PUNKTY" 2>/dev/null | cut -f1); engine na produkcji: $(basename "$(readlink -f "$SIL_PRODUKCJA")")"
 }
 
 przytnij() {
@@ -288,6 +296,20 @@ odtworz_release() {  # $1 = rodzaj, $2 = nazwa, $3 = katalog wydań, $4 = 1 gdy 
   chmod -R u+rwX,g=rX,o=rX "$rel/$nazwa.tmp"
   [ "$rodzaj" = aplikacja ] && chmod 3755 "$rel/$nazwa.tmp"
   mv -T "$rel/$nazwa.tmp" "$rel/$nazwa"
+}
+
+# Powrót produkcji programu do wydania z punktu: silnik przyjmuje tylko wydanie z jego rejestru, które już działało
+# na produkcji (--rollback --release); wydania sprzed P11.7 (bez pliku RELEASE) — wyłącznie kopia --do KATALOG.
+przywroc_silnikiem() {  # $1 = program (website|analysis), $2 = wydanie, $3 = katalog wydań, $4 = current produkcji, $5 = 1 gdy wykonać
+  local program=$1 nazwa=$2 rel=$3 biezace=$4 wyk=$5 rodzaj=aplikacja
+  [ "$program" = analysis ] && rodzaj=engine
+  if [ "$(basename "$(readlink -f "$biezace")")" = "$nazwa" ]; then echo "   $program: produkcja już na $nazwa"; return 0; fi
+  [ -f "$PUNKTY/$ID/releases/$rodzaj/$nazwa/RELEASE" ] || [ -f "$rel/$nazwa/RELEASE" ] \
+    || { echo "   $program: $nazwa sprzed P11.7 (bez RELEASE) — tylko kopia: $0 przywroc $ID --do KATALOG --wykonaj"; return 0; }
+  odtworz_release "$rodzaj" "$nazwa" "$rel" "$wyk"
+  echo "   $program: sudo $SILNIK_WYDAN --project $KORZEN --program $program --stage production --rollback --release $nazwa"
+  [ "$wyk" = 1 ] && sudo "$SILNIK_WYDAN" --project "$KORZEN" --program "$program" --stage production --rollback --release "$nazwa"
+  return 0
 }
 
 przywroc() {
@@ -324,41 +346,21 @@ przywroc() {
 
   # Punkty sprzed zmiany nazw (12.10.2026) mają katalog wydania/ i klucze silnik_*: czyta je wyłącznie stary skrypt (kopia --do KATALOG działa także dla nich).
   if [ -d "$PUNKTY/$ID/wydania" ]; then
-    blad "punkt $ID ma układ sprzed zmiany nazw; użyj starego skryptu: git -C $REPO show f274f02:skrypty/punkty-przywracania.sh (opis: infrastruktura/dokumentacja/ZMIANA-NAZW-2026-10.md)"
+    blad "punkt $ID ma układ sprzed zmiany nazw; użyj starego skryptu: git -C $REPO show f274f02:skrypty/punkty-przywracania.sh (opis: docs/ZMIANA-NAZW-2026-10.md)"
   fi
   if [ "$SKLAD" = engine ]; then
     local rodzaj wyd
     rodzaj=$(pole "$f" rodzaj); wyd=$(pole "$f" wydanie)
     [ "$rodzaj" = engine ] || blad "punkt $ID przechowuje: $rodzaj $wyd — przywrócenie wyłącznie kopią (--do KATALOG --wykonaj)"
-    odtworz_release engine "$wyd" "$REL_SIL" "$wyk"
-    if [ "$(basename "$(readlink -f "$SRODOWISKA/production/danaco-core-lexai-pro")")" = "$wyd" ]; then
-      echo "   engine: produkcja już na $wyd"
-    else
-      echo "   engine: .poprzednie-production=$wyd i $SKRYPTY/release-danaco-core-lexai-pro.sh --rollback (restart przy w_toku 0, kontrola /asystent)"
-      if [ "$wyk" = 1 ]; then
-        echo "$wyd" > "$REL_SIL/.poprzednie-production"
-        "$SKRYPTY/release-danaco-core-lexai-pro.sh" --rollback
-      fi
-    fi
+    przywroc_silnikiem analysis "$wyd" "$REL_SIL" "$SIL_PRODUKCJA" "$wyk"
     return 0
   fi
 
   if [ -z "$tylko" ] || [ "$tylko" = aplikacja ]; then
-    odtworz_release aplikacja "$apl" "$REL_APL" "$wyk"
-    echo "   aplikacja: $SKRYPTY/release-website.sh --przelacz $REL_APL/$apl (kontrola produkcji, samoczynne wycofanie)"
-    [ "$wyk" = 1 ] && "$SKRYPTY/release-website.sh" --przelacz "$REL_APL/$apl"
+    przywroc_silnikiem website "$apl" "$REL_APL" "$APL_PRODUKCJA" "$wyk"
   fi
   if { [ -z "$tylko" ] || [ "$tylko" = engine ]; } && [ "$sp" != brak ]; then
-    odtworz_release engine "$sp" "$REL_SIL" "$wyk"
-    if [ "$(basename "$(readlink -f "$SRODOWISKA/production/danaco-core-lexai-pro")")" = "$sp" ]; then
-      echo "   engine: produkcja już na $sp"
-    else
-      echo "   engine: .poprzednie-production=$sp i $SKRYPTY/release-danaco-core-lexai-pro.sh --rollback (restart przy w_toku 0, kontrola /asystent)"
-      if [ "$wyk" = 1 ]; then
-        echo "$sp" > "$REL_SIL/.poprzednie-production"
-        "$SKRYPTY/release-danaco-core-lexai-pro.sh" --rollback
-      fi
-    fi
+    przywroc_silnikiem analysis "$sp" "$REL_SIL" "$SIL_PRODUKCJA" "$wyk"
   fi
   if [ "$z_workerem" = 1 ] || [ "$tylko" = worker ]; then
     if [ "$ww" != nieznana ]; then

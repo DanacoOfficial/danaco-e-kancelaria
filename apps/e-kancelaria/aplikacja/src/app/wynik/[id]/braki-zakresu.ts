@@ -1,4 +1,4 @@
-// Elementy zakresu pakietu z engine (danaco-core-lexai-pro/engine/pakiety.py, słownik E) po polsku.
+// Elementy zakresu pakietu z engine (services/e-kancelaria/analysis/engine/pakiety.py, słownik E) po polsku.
 const NAZWY: Record<string, string> = {
   naglowek: "nagłówek sprawy",
   przebiegi: "pełny przebieg analizy",

@@ -1,7 +1,8 @@
-Zasoby serwowane przez Caddy z pominięciem aplikacji Next.js (/etc/caddy/witryny/e-kancelaria.caddy,
-kopia w infrastruktura/caddy/). Caddy czyta ten katalog wprost — zmiana pliku działa od razu, bez wdrożenia.
+Zasoby serwowane przez Caddy z pominięciem aplikacji Next.js (/etc/caddy/witryny/e-kancelaria.caddy, źródło
+w danaco-config, kopia w deploy/website/). Od P11.7 Caddy czyta ten katalog z wydania witryny
+(environments/production/website/current/statyczne) — zmiana pliku działa po wydaniu deploy/website.
 
   apple-icon.png    trasa /apple-icon (dawniej zwracała 502)
   hero-bg.jpg, subpage-bg.jpg  wersje odchudzone (.webp zostają do ponownego użycia)
 
-Po każdym wdrożeniu sprawdzić, czy oryginały w releases/current/public się nie zmieniły.
+Po każdym wdrożeniu sprawdzić, czy oryginały w environments/production/website/current/public się nie zmieniły.

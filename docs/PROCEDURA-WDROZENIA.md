@@ -12,56 +12,67 @@ mark: Danaco Core CRS
 
 # Procedura wdrożenia
 
+Od P11.7 (monorepo, 14.10.2026) projekt to `/danaco-server/danaco-projects/danaco-e-kancelaria`, repozytorium
+`repositories/danaco-e-kancelaria`, a witrynę, usługi i engine wydaje silnik `danaco-managed-deploy --program`
+(przepisy `deploy/<program>/`, opis `deploy/README.md`). Dawne ścieżki w dalszej części dokumentu: `aplikacja/` →
+`apps/e-kancelaria/aplikacja/`, `worker/` → `apps/e-kancelaria/worker/`, `infrastruktura/<usługa>` →
+`services/e-kancelaria/<usługa>` (generator PDF: `pdf-generator`), `infrastruktura/{monitoring,retencja,external-monitor}` i
+`skrypty/` → `tools/e-kancelaria/…`, `infrastruktura/systemd` → `deploy/<program>/systemd` i `tools/e-kancelaria/systemd`,
+`danaco-core-lexai-pro/` → `services/e-kancelaria/analysis/`, `danaco-core-lexarena/` → `services/e-kancelaria/lexarena/`.
+
 ## 1. Witryna (Next.js standalone)
 
-Źródła: `/danaco-server/danaco-projects/e-kancelaria-app/repositories/aplikacja/aplikacja`. Wydania:
-`/danaco-server/danaco-projects/e-kancelaria-app/releases/e-kancelaria/<data>-<nazwa>`, działające wskazuje dowiązanie `releases/e-kancelaria/current`
-(usługa `e-kancelaria`, 127.0.0.1:3000). Nigdy nie edytować plików w katalogach wydań.
-
-Na danaco-server nie ma `node_modules` — budowa (npm ci, tsc, vitest, next build) idzie na **danaco-nexus**.
-Skrypt robi to sam przez SSH:
+Źródła: `apps/e-kancelaria/aplikacja` repozytorium. Wydania: `/danaco-server/danaco-projects/danaco-e-kancelaria/releases/website/<data>-<skrót>`,
+działające wskazuje dowiązanie `environments/production/website/current` (usługa `e-kancelaria`, 127.0.0.1:3000). Wydania są
+tylko do odczytu (root); nigdy ich nie edytować.
 
 ```bash
-R=/danaco-server/danaco-projects/e-kancelaria-app/repositories/aplikacja
-$R/skrypty/release-website.sh                         # podgląd kroków, niczego nie zmienia
-$R/skrypty/release-website.sh --test-run <nazwa>         # wydanie w releases/ + instancja próbna 127.0.0.1:4001
-$R/skrypty/release-website.sh --przelacz <katalog>    # przełączenie current na gotowe wydanie (także wycofanie)
-$R/skrypty/release-website.sh --wykonaj <nazwa>       # budowa, przełączenie, restart, kontrola
+P=/danaco-server/danaco-projects/danaco-e-kancelaria
+sudo danaco-managed-deploy --project $P --program website --stage staging                 # z main: bramki, budowa, instancja próbna 127.0.0.1:4001
+sudo danaco-managed-deploy --project $P --program website --stage production --release <wydanie>   # restart, czyszczenie Cloudflare, kontrola
+sudo danaco-managed-deploy --project $P --program website --stage production --rollback   # powrót do poprzedniego udanego wydania
+danaco-managed-deploy --project $P --program website --check                              # current zgodny z rejestrem
 ```
 
-- `--wykonaj` odmawia, gdy `aplikacja/` ma niezapisane zmiany; plik `WYDANIE` w wydaniu podaje commit.
+- Budowa (`deploy/website/steps/build`) idzie wyłącznie z zatwierdzonego commita (`git archive`); `npm ci` na **danaco-nexus**
+  (pamięć `build/zaleznosci`), bramki i `next build` na danaco-server tym samym node co usługa; nieudana bramka = brak wydania.
+  Plik `WYDANIE` w wydaniu podaje commit, BUILD_ID i wynik bramek.
 - **Zmienne środowiska.** Usługa czyta `/etc/danaco/secrets/e-kancelaria-app/ekancelaria.env` w czasie działania. Zmienne `NEXT_PUBLIC_*`
-  są wkompilowane w budowę — skrypt przekazuje do budowy wyłącznie je, z tego samego pliku.
+  są wkompilowane w budowę — przepis przekazuje do budowy wyłącznie je, z tego samego pliku.
 - **Pamięć podręczna ISR.** Wydanie jest tylko do odczytu (`ReadOnlyPaths`), a `experimental.isrFlushToDisk=false`.
-  `.next/cache` w wydaniu jest dowiązaniem do `/var/lib/ekancelaria/next-cache` (zapisywalne dla usługi).
+  `.next/cache` w wydaniu to pusty punkt montowania: jednostka montuje `BindPaths=` z
+  `environments/production/data/witryna/next-cache` (zapisywalne dla usługi; bez dowiązań w wydaniu).
 - Po restarcie kontrola obejmuje m.in. `/`, `/przepisy/...`, `/sitemap-index.xml`, `/robots.txt`, `/apple-icon`, `/engine/stan`.
 - **Pamięć Cloudflare (od 09.10.2026).** Reguła `ekancelaria_strony_prerenderowane` (faza `http_request_cache_settings`
   strefy e-kancelaria.app) trzyma na krawędzi strony apex bez rozszerzenia według `Cache-Control` z Next
   (`s-maxage`; bez nagłówka obejście, `private, no-store` nie trafia do pamięci). Poza regułą: host `login.`, `/api/`,
   `/engine/`, `/administracja`, `/_next/`, żądania RSC (nagłówki `rsc`, `next-router-*`, parametr `_rsc`) i ciasteczko
-  `ek_session`. Przeglądarka dostaje nagłówki originu bez zmian. Każde przełączenie wydania (`--wykonaj`, `--przelacz`,
-  `--rollback`) czyści pamięć hosta `e-kancelaria.app` przed kontrolą; nieudane czyszczenie cofa wydanie. Token:
+  `ek_session`. Przeglądarka dostaje nagłówki originu bez zmian. Każda aktywacja wydania na produkcji (`--stage production`,
+  także `--rollback`) czyści pamięć hosta `e-kancelaria.app` przed kontrolą; nieudane czyszczenie cofa wydanie. Token:
   `DANACO_CF_TOKEN_PAMIECI_EKANCELARIA` w `/etc/danaco/secrets/api/cloudflare.env` na danaco-nexus (tylko ta strefa: Cache Purge,
   Cache Settings, Zone Read). Wyłączenie reguły: `PUT /zones/<strefa>/rulesets/phases/http_request_cache_settings/entrypoint`
   z `"rules": []`, potem czyszczenie hosta.
 
 ## 2. Konfiguracja serwera (systemd, Caddy)
 
-Repozytorium jest źródłem prawdy dla jednostek i nakładek `.d` (`infrastruktura/systemd/`) oraz witryny Caddy
-(`infrastruktura/caddy/e-kancelaria.caddy` → `/etc/caddy/witryny/`).
+Repozytorium jest źródłem prawdy dla jednostek i nakładek `.d`: programy (`deploy/<program>/systemd/`, instaluje je
+`steps/activate` przy wydaniu) i narzędzia (`tools/e-kancelaria/systemd/`). Witryna Caddy (`e-kancelaria.caddy`) ma źródło
+w danaco-config (`danaco-serwer-config/services/caddy/server/witryny/`, import wprost z repozytorium konfiguracji).
 
 ```bash
-$R/skrypty/instaluj-infrastrukture.sh               # różnice repozytorium -> /etc
-$R/skrypty/instaluj-infrastrukture.sh --wykonaj     # kopia *.przed-RRRRMMDD, instalacja, daemon-reload, reload Caddy
+R=/danaco-server/danaco-projects/danaco-e-kancelaria/repositories/danaco-e-kancelaria
+$R/tools/e-kancelaria/skrypty/instaluj-infrastrukture.sh               # różnice repozytorium -> /etc (narzędzia)
+$R/tools/e-kancelaria/skrypty/instaluj-infrastrukture.sh --wykonaj     # instalacja, daemon-reload, włączenie timerów
 ```
 
 Skrypt nie restartuje usług — wypisuje, które wymagają restartu. Po ręcznej zmianie w `/etc` przenieś ją do
-repozytorium (`cp` do `infrastruktura/...`), inaczej następna instalacja ją cofnie.
+repozytorium, inaczej następne wydanie albo instalacja ją cofnie.
 
-Zasoby `infrastruktura/statyczne` (ikona, tła) Caddy serwuje wprost z repozytorium, z pominięciem aplikacji.
+Zasoby `apps/e-kancelaria/statyczne` (ikona, tła) Caddy serwuje z wydania witryny
+(`environments/production/website/current/statyczne`), z pominięciem aplikacji.
 
 Skrypt instaluje też `/usr/local/sbin/danaco-e-kancelaria-monitor.py` (monitor) i `/usr/local/sbin/danaco-e-kancelaria-retention.py`
-(retencja plików serwera z `infrastruktura/retencja/retencja_ekancelaria.py`: wyniki, przebiegi i sprawy CRS,
+(retencja plików serwera z `tools/e-kancelaria/retencja/retencja_ekancelaria.py`: wyniki, przebiegi i sprawy CRS,
 transkrypty CLI, PDF — 30 dni, rotowane dzienniki Caddy — 90 dni; timer `danaco-e-kancelaria-retention.timer` o 03:40 UTC;
 próba bez usuwania: `sudo python3 /usr/local/sbin/danaco-e-kancelaria-retention.py --szczegoly`; opis: `RETENCJA-DANYCH.md`).
 
@@ -73,7 +84,7 @@ tylko połączenia z zakresów Cloudflare, sieci prywatnych i własnych adresów
 wyłączeniu proxy Cloudflare dla apex blok trzeba usunąć, przy zmianie zakresów
 (`https://api.cloudflare.com/client/v4/ips`) zaktualizować go razem z `trusted_proxies` w `/etc/caddy/Caddyfile`.
 
-**Prawa do kodu (BEZ-5).** Wydania w `releases/` i `repositories/aplikacja` nie mają zapisu dla
+**Prawa do kodu (BEZ-5).** Wydania w `releases/` i `repositories/danaco-e-kancelaria` nie mają zapisu dla
 grupy `danaco-projekty` ani wpisów ACL innych kont; domyślny ACL katalogów (`g::r-x`) sprawia, że nowe pliki też nie
 dostają zapisu grupy, nawet po `chmod g+w`. Skrypty wydań ustawiają `g=rX`. Przywrócenie dawnych praw:
 `setfacl --restore=<plik acl-bez5-przed.txt z audytu infrastruktury z 07.10.2026>` (plus `chmod -R g+w`); plik nie leży dziś w
@@ -81,7 +92,7 @@ dostają zapisu grupy, nawet po `chmod g+w`. Skrypty wydań ustawiają `g=rX`. P
 
 ## 3. Worker (api.e-kancelaria.app)
 
-Źródła: `repositories/aplikacja/worker`. Tryb analiz: `ENGINE_TRYB = "wylacznie"` (tylko Claude Code CLI; API Anthropic
+Źródła: `repositories/danaco-e-kancelaria/apps/e-kancelaria/worker` (wdrożenie: `tools/e-kancelaria/skrypty/release-worker.sh`). Tryb analiz: `ENGINE_TRYB = "wylacznie"` (tylko Claude Code CLI; API Anthropic
 nieaktywne). Wdrożenie wymaga tokenu Cloudflare z uprawnieniem Workers (na danaco-server go nie ma; dostępny token
 `DANACO_CF_API_TOKEN` obejmuje DNS strefy). Budowa i wdrożenie na danaco-nexus:
 
@@ -94,14 +105,15 @@ CLOUDFLARE_API_TOKEN=<token Workers> CLOUDFLARE_ACCOUNT_ID=<konto> npx wrangler 
 
 ## 4. Pułapki
 
-1. Instancję próbną na 4001 zatrzymuj po porcie (`sudo fuser -k 4001/tcp`), nie `pkill -f`.
+1. Instancja próbna na 4001 to jednostka przejściowa `danaco-e-kancelaria-website-proba` (zatrzymanie: `sudo systemctl stop`), nie `pkill -f`.
 2. Zmiana kontraktu Worker ↔ witryna idzie w dwóch krokach: najpierw strona luźniejsza, potem ściślejsza.
 3. Zgodność wyrenderowanych stron nie dowodzi zgodności źródeł — trasy API nie generują HTML.
 4. Kopii zapasowych e-kancelarii nie ma (decyzja właściciela); wycofanie = poprzednie wydanie w `releases/`.
 
 ## 5. Sprzątanie wydań
 
-Zostaje działające wydanie i jedno poprzednie; starsze usuwa się (do kosza) po wdrożeniu nowego.
+Silnik zostawia `KEEP_RELEASES` ostatnich wydań programu (`deploy/<program>/release.conf`) oraz wydania wskazywane przez
+`current` i poprzednie udane każdego etapu; starsze przenosi do kosza.
 
 *Danaco Core CRS v0.2.0*
 *© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — Dariusz Naharnowicz*

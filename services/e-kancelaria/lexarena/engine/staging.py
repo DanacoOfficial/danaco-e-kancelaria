@@ -12,7 +12,7 @@ import time
 import urllib.error
 import urllib.request
 
-KATALOG_DANYCH_DOMYSLNY = "/danaco-server/danaco-projects/e-kancelaria-app/environments/production/data/lexarena"
+KATALOG_DANYCH_DOMYSLNY = "/danaco-server/danaco-projects/danaco-e-kancelaria/environments/production/data/lexarena"
 ETAP = os.environ.get("LEXARENA_ENGINE_ETAP", "production")
 STAGING_URL = os.environ.get("LEXARENA_ENGINE_STAGING_URL", "http://127.0.0.1:8799")
 PLIK_PODLACZENIA = os.environ.get(

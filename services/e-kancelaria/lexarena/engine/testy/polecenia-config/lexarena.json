@@ -58,7 +58,7 @@
     "ProtectHome=read-only",
     "CapabilityBoundingSet=~CAP_SYS_ADMIN CAP_SYS_MODULE CAP_SYS_PTRACE",
     "ReadWritePaths=/var/lib/ekancelaria-analysis-service",
-    "ReadOnlyPaths=/danaco-server/danaco-projects/e-kancelaria-app",
+    "ReadOnlyPaths=/danaco-server/danaco-projects/danaco-e-kancelaria",
     "InaccessiblePaths=-/etc/danaco",
     "InaccessiblePaths=-/danaco-server/danaco-config/secrets",
     "InaccessiblePaths=-/usr/local/sbin/danaco-komputer-droga",

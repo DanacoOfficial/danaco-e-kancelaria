@@ -1,4 +1,4 @@
-# Bramki jakości e-kancelaria.app: te same co w skrypty/release-website.sh (N-7).
+# Bramki jakości e-kancelaria.app: te same co w deploy/website/steps/build (N-7; do P11.7 skrypty/release-website.sh).
 # Aplikacja biegnie w obrazie node:26-slim bez czcionek DejaVu, tak jak danaco-server
 # (testy na danaco-nexus z DejaVu przepuściły KOD-WYDANIA-1).
 name: bramki
@@ -22,7 +22,7 @@ jobs:
     container: node:26-slim
     defaults:
       run:
-        working-directory: aplikacja
+        working-directory: apps/e-kancelaria/aplikacja
     env:
       CI: "1"
       NEXT_TELEMETRY_DISABLED: "1"
@@ -44,7 +44,7 @@ jobs:
     container: node:26-slim
     defaults:
       run:
-        working-directory: worker
+        working-directory: apps/e-kancelaria/worker
     env:
       VITE_CONFIG_NATIVE_IGNORE_WARNING: "true"
     steps:
@@ -61,27 +61,28 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: proxy (kontrakt z Workerem i engine)
-        run: python -W ignore::ResourceWarning -m unittest discover -s infrastruktura/analysis-proxy -p 'test_*.py' -v
-      - name: monitor ekancelaria-monitor (sprawy, poczta, tryb próby)
-        run: python -m unittest discover -s infrastruktura/monitoring -p 'test_*.py' -v
+        run: python -W ignore::ResourceWarning -m unittest discover -s services/e-kancelaria/analysis-proxy -p 'test_*.py' -v
+      - name: monitor danaco-e-kancelaria-monitor (sprawy, poczta, tryb próby)
+        run: python -m unittest discover -s tools/e-kancelaria/monitoring -p 'test_*.py' -v
       - name: przepisy-proxy i instytucji (biała lista, przekazanie do API)
         run: |
-          python -W ignore::ResourceWarning -m unittest discover -s infrastruktura/przepisy-proxy -p 'test_*.py' -v
-          python -W ignore::ResourceWarning -m unittest discover -s infrastruktura/instytucje-proxy -p 'test_*.py' -v
-      # Te same zestawy co bramki skryptu wydania witryny (retencja, monitoring zewnętrzny) i testy skryptów.
-      - name: retencja plików serwera, monitoring zewnętrzny, skrypty
+          python -W ignore::ResourceWarning -m unittest discover -s services/e-kancelaria/przepisy-proxy -p 'test_*.py' -v
+          python -W ignore::ResourceWarning -m unittest discover -s services/e-kancelaria/instytucje-proxy -p 'test_*.py' -v
+      # Te same zestawy co bramki wydania witryny (retencja, monitoring zewnętrzny, generator PDF) i testy skryptów.
+      - name: retencja plików serwera, monitoring zewnętrzny, generator PDF, skrypty
         run: |
-          python -m unittest discover -s infrastruktura/retencja -p 'test_*.py' -v
-          python -W ignore::ResourceWarning -m unittest discover -s infrastruktura/external-monitor -p 'test_*.py' -v
-          python -m unittest discover -s skrypty -p 'test_*.py' -v
+          python -m unittest discover -s tools/e-kancelaria/retencja -p 'test_*.py' -v
+          python -W ignore::ResourceWarning -m unittest discover -s tools/e-kancelaria/external-monitor -p 'test_*.py' -v
+          python -W ignore::ResourceWarning -m unittest discover -s services/e-kancelaria/pdf-generator -p 'test_*.py' -v
+          python -m unittest discover -s tools/e-kancelaria/skrypty -p 'test_*.py' -v
 
   skrypty:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Składnia skryptów powłoki
-        run: for f in skrypty/*.sh; do bash -n "$f"; done
+      - name: Składnia skryptów powłoki (narzędzia i kroki wydań deploy/<program>/steps)
+        run: for f in tools/e-kancelaria/skrypty/*.sh deploy/*/steps/*; do bash -n "$f"; done
       - name: shellcheck (błędy)
-        run: shellcheck -S error skrypty/*.sh
+        run: shellcheck -S error tools/e-kancelaria/skrypty/*.sh deploy/*/steps/*
       - name: Składnia skryptów Pythona
-        run: python3 -m py_compile infrastruktura/analysis-proxy/*.py infrastruktura/monitoring/*.py skrypty/*.py
+        run: python3 -m py_compile services/e-kancelaria/analysis-proxy/*.py tools/e-kancelaria/monitoring/*.py tools/e-kancelaria/skrypty/*.py

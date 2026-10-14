@@ -1,6 +1,6 @@
 """Testy staging.py: podłączenie staging do produkcji i przekazanie zlecenia (lokalny serwer HTTP, bez CLI).
 
-Uruchomienie: python3 -m unittest discover -s danaco-core-lexai-pro/engine -p 'test_*.py' -v
+Uruchomienie: python3 -m unittest discover -s services/e-kancelaria/analysis/engine -p 'test_*.py' -v
 """
 
 import json

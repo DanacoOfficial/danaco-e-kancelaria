@@ -13,7 +13,7 @@ Sub-fazy:
 
 Plik pisma: DanacoDraft nie tworzy pliku DOCX ani nie korzysta z szablonów DOCX (decyzja
 właściciela z 08.10.2026). Plik pisma (PDF) tworzy wyłącznie generator PDF e-kancelaria.app
-(`infrastruktura/generator-pdf`), wywoływany przez witrynę i Workera na podstawie wyniku silnika.
+(`services/e-kancelaria/pdf-generator`), wywoływany przez witrynę i Workera na podstawie wyniku silnika.
 
 TWARDE wymuszenia:
 - Ratio musi być wykonane (sprawdzanie material_do_pisma + strategia_zatwierdzona)

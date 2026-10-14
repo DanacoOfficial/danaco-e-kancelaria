@@ -1,6 +1,6 @@
 """Testy kontroli spraw i poczty monitor (monitor_ekancelaria.py) bez sieci.
 
-Uruchomienie: python3 -m unittest discover -s infrastruktura/monitoring -p 'test_*.py' -v
+Uruchomienie: python3 -m unittest discover -s tools/e-kancelaria/monitoring -p 'test_*.py' -v
 """
 
 import datetime

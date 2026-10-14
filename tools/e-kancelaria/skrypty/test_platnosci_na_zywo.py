@@ -9,7 +9,7 @@ import unittest
 from unittest import mock
 
 KATALOG = os.path.dirname(os.path.abspath(__file__))
-KORZEN = os.path.dirname(KATALOG)
+KORZEN = os.path.join(KATALOG, "..", "..", "..", "apps", "e-kancelaria")  # tools/e-kancelaria/skrypty → apps/e-kancelaria
 
 spec = importlib.util.spec_from_file_location("test_platnosci", os.path.join(KATALOG, "test-platnosci-na-zywo.py"))
 T = importlib.util.module_from_spec(spec)

@@ -1,6 +1,6 @@
 """Testy instytucje_proxy.py: biała lista, GET z parametrami, POST z JSON, kody błędów API (mock HTTP).
 
-Uruchomienie: cd infrastruktura/instytucje-proxy && python3 -m unittest -v
+Uruchomienie: cd services/e-kancelaria/instytucje-proxy && python3 -m unittest -v
 """
 
 import http.client

@@ -1,6 +1,6 @@
 """Testy przepisy_proxy.py: biała lista czynności, rozmiar i JSON żądania, przekazanie do API LEX (mock HTTP).
 
-Uruchomienie: cd infrastruktura/przepisy-proxy && python3 -m unittest -v
+Uruchomienie: cd services/e-kancelaria/przepisy-proxy && python3 -m unittest -v
 """
 
 import http.client

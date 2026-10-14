@@ -48,8 +48,7 @@ staging)
 	sudo systemd-run --quiet --unit="$JN" --collect \
 		-p User=danaco-e-kancelaria-site -p Group=danaco-projekty -p NoNewPrivileges=yes -p PrivateTmp=yes \
 		-p EnvironmentFile="$ENVF" -p WorkingDirectory="$WYDANIE" -p "BindPaths=$PC:$WYDANIE/.next/cache" \
-		--setenv=PORT="$PORT" --setenv=HOSTNAME=127.0.0.1 --setenv=NODE_ENV=production \
-		"$NODE" server.js
+		/usr/bin/env PORT="$PORT" HOSTNAME=127.0.0.1 NODE_ENV=production "$NODE" server.js   # env po EnvironmentFile: plik sekretów ma PORT=3000
 	WYNIK=0
 	kontrola "http://127.0.0.1:$PORT" || WYNIK=1
 	sudo journalctl -u "$JN" --no-pager -o cat 2>/dev/null | grep -iE 'error|ENOENT' | head -5 || true

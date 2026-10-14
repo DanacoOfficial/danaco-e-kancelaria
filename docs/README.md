@@ -1,0 +1,22 @@
+# repositories/danaco-e-kancelaria/docs — dokumentacja projektu w repozytorium
+
+## Cel
+Katalog `docs/` monorepo `danaco-e-kancelaria`: dokumentacja projektu w repozytorium (architektura, decyzje, eksploatacja).
+
+## Kto korzysta
+Danaco Official, sesje rozwoju.
+
+## Wykaz
+| Plik/katalog | Rola | Kto tworzy | Trwały |
+|---|---|---|---|
+| `README.md` | ten opis | Danaco Agent (G3) | tak |
+| `ARCHITEKTURA.md` | NIEZNANE – do decyzji | sesje rozwoju | tak |
+| `NIEZAWODNOSC.md` | NIEZNANE – do decyzji | sesje rozwoju | tak |
+| `PROCEDURA-WDROZENIA.md` | NIEZNANE – do decyzji | sesje rozwoju | tak |
+| `PROWADZENIE-ekancelaria.md` | NIEZNANE – do decyzji | sesje rozwoju | tak |
+| `RETENCJA-DANYCH.md` | NIEZNANE – do decyzji | sesje rozwoju | tak |
+| `ZMIANA-NAZW-2026-10.md` | NIEZNANE – do decyzji | sesje rozwoju | tak |
+| `kontrakt-wejscia-generatora.md` | NIEZNANE – do decyzji | sesje rozwoju | tak |
+
+## Sprzątanie
+Zawartość zarządzana przez git; zmiany przez commit w repozytorium projektu. Pozycję spoza wykazu dopisuje ten, kto ją zakłada.

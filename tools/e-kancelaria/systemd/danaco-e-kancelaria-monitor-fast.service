@@ -6,7 +6,7 @@ After=network-online.target
 
 [Service]
 Type=oneshot
-ExecStart=/usr/bin/python3 /usr/local/sbin/ekancelaria-monitor.py --szybka
+ExecStart=/usr/bin/python3 /usr/local/sbin/danaco-e-kancelaria-monitor.py --szybka
 Nice=5
 # Próbny bieg /asystent trwa do 120 s; reszta kontroli to pojedyncze sekundy.
 TimeoutStartSec=300

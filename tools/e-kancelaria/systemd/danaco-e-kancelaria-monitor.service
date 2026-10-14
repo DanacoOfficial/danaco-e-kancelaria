@@ -6,7 +6,7 @@ After=network-online.target
 
 [Service]
 Type=oneshot
-ExecStart=/usr/bin/python3 /usr/local/sbin/ekancelaria-monitor.py
+ExecStart=/usr/bin/python3 /usr/local/sbin/danaco-e-kancelaria-monitor.py
 Nice=10
 TimeoutStartSec=600
 # Utwardzenie (INFRA-4). Zapis tylko do stanu monitor i profili kont CLI (kontrola kont uruchamia claude

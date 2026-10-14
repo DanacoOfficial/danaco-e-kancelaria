@@ -8,7 +8,7 @@ Type=oneshot
 # jako root:root 0755 w /usr/local/sbin, więc nie wykonuje się tu kod z katalogu repozytorium.
 # Katalogi danych mają właścicieli ekancelaria-analysis-service, ekancelaria i caddy (tryby 0700-0750), więc potrzebny jest root;
 # zakres zawężają ProtectSystem i ReadWritePaths oraz ograniczenie uprawnień do omijania praw dostępu.
-ExecStart=/usr/bin/python3 /usr/local/sbin/ekancelaria-retention.py --wykonaj
+ExecStart=/usr/bin/python3 /usr/local/sbin/danaco-e-kancelaria-retention.py --wykonaj
 Nice=10
 IOSchedulingClass=idle
 TimeoutStartSec=1800

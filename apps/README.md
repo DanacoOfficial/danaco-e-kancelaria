@@ -1,4 +1,4 @@
-# repositories/danaco-e-kancelaria/apps — aplikacje projektu
+# danaco-e-kancelaria/repository/apps — aplikacje projektu
 
 ## Cel
 Katalog `apps/` monorepo `danaco-e-kancelaria`: aplikacje projektu (`apps/<produkt>/<aplikacja>`).

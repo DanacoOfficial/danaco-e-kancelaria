@@ -1,4 +1,4 @@
-# repositories/danaco-e-kancelaria/services — usługi projektu
+# danaco-e-kancelaria/repository/services — usługi projektu
 
 ## Cel
 Katalog `services/` monorepo `danaco-e-kancelaria`: usługi projektu (`services/<produkt>/<usługa>`) uruchamiane z wydania przez `environments/<etap>/current`.

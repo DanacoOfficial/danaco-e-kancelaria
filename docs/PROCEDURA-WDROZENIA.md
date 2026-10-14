@@ -13,7 +13,7 @@ mark: Danaco Core CRS
 # Procedura wdrożenia
 
 Od P11.7 (monorepo, 14.10.2026) projekt to `/danaco-server/danaco-projects/danaco-e-kancelaria`, repozytorium
-`repositories/danaco-e-kancelaria`, a witrynę, usługi i engine wydaje silnik `danaco-managed-deploy --program`
+`danaco-e-kancelaria/repository`, a witrynę, usługi i engine wydaje silnik `danaco-managed-deploy --program`
 (przepisy `deploy/<program>/`, opis `deploy/README.md`). Dawne ścieżki w dalszej części dokumentu: `aplikacja/` →
 `apps/e-kancelaria/aplikacja/`, `worker/` → `apps/e-kancelaria/worker/`, `infrastruktura/<usługa>` →
 `services/e-kancelaria/<usługa>` (generator PDF: `pdf-generator`), `infrastruktura/{monitoring,retencja,external-monitor}` i
@@ -60,7 +60,7 @@ Repozytorium jest źródłem prawdy dla jednostek i nakładek `.d`: programy (`d
 w danaco-config (`danaco-serwer-config/services/caddy/server/witryny/`, import wprost z repozytorium konfiguracji).
 
 ```bash
-R=/danaco-server/danaco-projects/danaco-e-kancelaria/repositories/danaco-e-kancelaria
+R=/danaco-server/danaco-projects/danaco-e-kancelaria/repository
 $R/tools/e-kancelaria/skrypty/instaluj-infrastrukture.sh               # różnice repozytorium -> /etc (narzędzia)
 $R/tools/e-kancelaria/skrypty/instaluj-infrastrukture.sh --wykonaj     # instalacja, daemon-reload, włączenie timerów
 ```
@@ -84,7 +84,7 @@ tylko połączenia z zakresów Cloudflare, sieci prywatnych i własnych adresów
 wyłączeniu proxy Cloudflare dla apex blok trzeba usunąć, przy zmianie zakresów
 (`https://api.cloudflare.com/client/v4/ips`) zaktualizować go razem z `trusted_proxies` w `/etc/caddy/Caddyfile`.
 
-**Prawa do kodu (BEZ-5).** Wydania w `releases/` i `repositories/danaco-e-kancelaria` nie mają zapisu dla
+**Prawa do kodu (BEZ-5).** Wydania w `releases/` i `danaco-e-kancelaria/repository` nie mają zapisu dla
 grupy `danaco-projekty` ani wpisów ACL innych kont; domyślny ACL katalogów (`g::r-x`) sprawia, że nowe pliki też nie
 dostają zapisu grupy, nawet po `chmod g+w`. Skrypty wydań ustawiają `g=rX`. Przywrócenie dawnych praw:
 `setfacl --restore=<plik acl-bez5-przed.txt z audytu infrastruktury z 07.10.2026>` (plus `chmod -R g+w`); plik nie leży dziś w
@@ -92,7 +92,7 @@ dostają zapisu grupy, nawet po `chmod g+w`. Skrypty wydań ustawiają `g=rX`. P
 
 ## 3. Worker (api.e-kancelaria.app)
 
-Źródła: `repositories/danaco-e-kancelaria/apps/e-kancelaria/worker` (wdrożenie: `tools/e-kancelaria/skrypty/release-worker.sh`). Tryb analiz: `ENGINE_TRYB = "wylacznie"` (tylko Claude Code CLI; API Anthropic
+Źródła: `danaco-e-kancelaria/repository/apps/e-kancelaria/worker` (wdrożenie: `tools/e-kancelaria/skrypty/release-worker.sh`). Tryb analiz: `ENGINE_TRYB = "wylacznie"` (tylko Claude Code CLI; API Anthropic
 nieaktywne). Wdrożenie wymaga tokenu Cloudflare z uprawnieniem Workers (na danaco-server go nie ma; dostępny token
 `DANACO_CF_API_TOKEN` obejmuje DNS strefy). Budowa i wdrożenie na danaco-nexus:
 

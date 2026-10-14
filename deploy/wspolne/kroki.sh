@@ -15,7 +15,7 @@ przepis() { # przepis KATALOG_WYDANIA KLUCZ — wartość z deploy/<program>/rel
 zainstaluj_plik_jednostki() { # ŹRÓDŁO CEL — 0 bez zmian, 10 zmieniony
 	local nowa
 	nowa=$(
-		echo "# Wygenerowane z repositories/${DANACO_PROJECT:?}/deploy/${DANACO_PROGRAM:?}/systemd/${1##*/systemd/} (wydanie ${DANACO_RELEASE:?}) przez danaco-managed-deploy; nie edytować."
+		echo "# Wygenerowane z ${DANACO_PROJECT:?}/repository/deploy/${DANACO_PROGRAM:?}/systemd/${1##*/systemd/} (wydanie ${DANACO_RELEASE:?}) przez danaco-managed-deploy; nie edytować."
 		sed "s#@PROJECT_DIR@#${DANACO_PROJECT_DIR:?}#g" "$1"
 	)
 	printf '%s\n' "$nowa" | cmp -s - "$2" && return 0
@@ -94,8 +94,9 @@ PYEOF
 	[ "${aktywne:-1}" = 0 ] || { echo "activate: $2 ma $aktywne aktywnych połączeń HTTP — restart przerwany (DANACO_WYMUS=1 pomija)" >&2; return 1; }
 }
 
-wydanie_ok_na_produkcji() { # WYDANIE — wydanie już działało na produkcji (rejestr silnika releases/<program>/rollback)
-	local r=${DANACO_PROJECT_DIR:?}/releases/${DANACO_PROGRAM:?}/rollback/releases.tsv
+wydanie_ok_na_produkcji() { # WYDANIE — wydanie już działało na produkcji (rejestr silnika environments/rollback/<program>)
+	local r=${DANACO_PROJECT_DIR:?}/environments/rollback/${DANACO_PROGRAM:?}/releases.tsv   # układ 12.2.1
+	[ -f "$r" ] || r=${DANACO_PROJECT_DIR:?}/releases/${DANACO_PROGRAM:?}/rollback/releases.tsv
 	[ -f "$r" ] && awk -F'\t' -v w="$1" '$2 == "production" && $3 == w && $5 == "ok" { z = 1 } END { exit !z }' "$r"
 }
 
@@ -107,4 +108,4 @@ zapisz_plik_wydania() { # PLIK WERSJA [OPIS] — plik WYDANIE czytany przez kod 
 	} >"$1"
 }
 
-opis_commita() { git -C "${DANACO_PROJECT_DIR:?}/repositories/${DANACO_PROJECT:?}" log -1 --format=%s "${DANACO_COMMIT:?}" 2>/dev/null || true; }
+opis_commita() { git -C "${DANACO_REPOSITORY_DIR:-${DANACO_PROJECT_DIR:?}/repositories/${DANACO_PROJECT:?}}" log -1 --format=%s "${DANACO_COMMIT:?}" 2>/dev/null || true; }

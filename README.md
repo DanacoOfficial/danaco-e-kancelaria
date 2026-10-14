@@ -1,4 +1,4 @@
-# repositories/danaco-e-kancelaria (e-kancelaria.app)
+# danaco-e-kancelaria/repository (e-kancelaria.app)
 
 ## Cel
 Jedno repozytorium projektu e-kancelaria.app (GitHub `DanacoGroup/danaco-e-kancelaria`, gałąź `main`) w układzie monorepo

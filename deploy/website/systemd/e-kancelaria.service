@@ -8,7 +8,7 @@ RequiresMountsFor=@PROJECT_DIR@
 Type=simple
 User=danaco-e-kancelaria-site
 Group=danaco-projekty
-# Kod z wydania (danaco-managed-deploy --program website): environments/production/website/current → releases/website/<wydanie>.
+# Kod z wydania (danaco-managed-deploy --program website): environments/production/website/current → ../releases/website/<wydanie> (układ 12.2.1).
 WorkingDirectory=@PROJECT_DIR@/environments/production/website/current
 EnvironmentFile=/etc/danaco/secrets/e-kancelaria-app/ekancelaria.env
 ExecStart=/danaco-server/danaco-services/runtimes/node/app/bin/node server.js

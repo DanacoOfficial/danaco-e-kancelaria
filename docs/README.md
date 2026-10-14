@@ -1,4 +1,4 @@
-# repositories/danaco-e-kancelaria/docs — dokumentacja projektu w repozytorium
+# danaco-e-kancelaria/repository/docs — dokumentacja projektu w repozytorium
 
 ## Cel
 Katalog `docs/` monorepo `danaco-e-kancelaria`: dokumentacja projektu w repozytorium (architektura, decyzje, eksploatacja).

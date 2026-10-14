@@ -1,6 +1,6 @@
 [Unit]
 Description=e-kancelaria.app — retencja danych (RODO): wyniki, przebiegi i sprawy engine, transkrypty CLI, PDF, dzienniki · Danaco Core CRS
-Documentation=file:/danaco-server/danaco-projects/danaco-e-kancelaria/repositories/danaco-e-kancelaria/docs/RETENCJA-DANYCH.md
+Documentation=file:/danaco-server/danaco-projects/danaco-e-kancelaria/repository/docs/RETENCJA-DANYCH.md
 
 [Service]
 Type=oneshot

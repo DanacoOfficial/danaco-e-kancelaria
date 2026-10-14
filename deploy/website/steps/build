@@ -12,7 +12,7 @@
 set -euo pipefail
 ZRODLO=$1 WYJSCIE=$2
 P=${DANACO_PROJECT_DIR:?}
-REPO=$P/repositories/${DANACO_PROJECT:?}
+REPO=${DANACO_REPOSITORY_DIR:-$P/repositories/${DANACO_PROJECT:?}}   # układ 12.2.1: repository/ (silnik podaje ścieżkę)
 APL=$ZRODLO/apps/e-kancelaria/aplikacja
 WRK=$ZRODLO/apps/e-kancelaria/worker
 ZAL=$P/build/zaleznosci
@@ -105,10 +105,12 @@ krok "5. złożenie wydania"
 mkdir -p "$WYJSCIE/.next"
 rsync -a "$APL/.next/standalone/" "$WYJSCIE/"
 rsync -a "$APL/.next/static" "$WYJSCIE/.next/"
-# Pliki /_next/static wydań z ostatnich 7 dni (także sprzed P11.7 w releases/e-kancelaria): strony z pamięci Cloudflare
+# Pliki /_next/static wydań z ostatnich 7 dni (układ 12.2.1: environments/<etap>/releases/website, wydania sprzed P11.7
+# w build/legacy-releases/e-kancelaria; dawny układ releases/ do przebudowy projektu): strony z pamięci Cloudflare
 # i Google odwołują się do starych skrótów, a bez nich dostawały 404 (GSC 10.10). Nazwy zawierają skrót treści, więc
 # --ignore-existing niczego nie nadpisuje; okno liczy się po czasie modyfikacji plików (audyt W2-09).
-for ZS in "$P"/releases/website/20*/.next/static "$P"/releases/e-kancelaria/20*/.next/static; do
+for ZS in "$P"/environments/*/releases/website/20*/.next/static "$P"/build/legacy-releases/e-kancelaria/20*/.next/static \
+	"$P"/releases/website/20*/.next/static "$P"/releases/e-kancelaria/20*/.next/static; do
 	[ -d "$ZS" ] || continue
 	(cd "$ZS" && find . -type f -mtime -7 -print0) | rsync -a --ignore-existing --from0 --files-from=- "$ZS/" "$WYJSCIE/.next/static/"
 done

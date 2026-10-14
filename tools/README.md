@@ -1,4 +1,4 @@
-# repositories/danaco-e-kancelaria/tools — narzędzia pracy z projektem
+# danaco-e-kancelaria/repository/tools — narzędzia pracy z projektem
 
 ## Cel
 Katalog `tools/` monorepo `danaco-e-kancelaria`: narzędzia pracy z projektem (skrypty administracyjne, budowy, kopii, kontroli), nie są częścią wydania usług.

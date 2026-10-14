@@ -1,6 +1,6 @@
 """Mock polecenia `danaco-code-cli` dla testów engine: wiersze poleceń config e-kancelaria/<agent> składane przez prawdziwy
-`danaco-code-cli zloz` na danaco-server (migawki w `testy/polecenia-config`, ścieżki programu i katalogu config jako {PROGRAM}
-i {KATALOG}). Migawki odświeża się po zmianie pliku config: `danaco-code-cli polecenie e-kancelaria/<agent>` i podmiana ścieżek.
+`danaco-code-cli render` na danaco-server (migawki w `testy/polecenia-config`, ścieżki programu i katalogu config jako {PROGRAM}
+i {KATALOG}). Migawki odświeża się po zmianie pliku config: `danaco-code-cli command e-kancelaria/<agent>` i podmiana ścieżek.
 """
 
 import os
@@ -14,13 +14,13 @@ import os
 import sys
 
 a = sys.argv[1:]
-if len(a) == 2 and a[0] == "polecenie":
+if len(a) == 2 and a[0] == "command":
     plik = os.path.join(os.path.dirname(os.path.abspath(__file__)), "polecenia", a[1].replace("/", "__") + ".json")
     if os.path.isfile(plik):
         with open(plik, encoding="utf-8") as f:
             sys.stdout.write(f.read())
         sys.exit(0)
-    sys.stderr.write("danaco-code-cli: %s: brak konfiguracji złożonej (danaco-code-cli zloz %s)\\n" % (a[1], a[1]))
+    sys.stderr.write("danaco-code-cli: %s: brak konfiguracji złożonej (danaco-code-cli render %s)\\n" % (a[1], a[1]))
     sys.exit(1)
 sys.exit(2)
 """

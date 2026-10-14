@@ -4,7 +4,7 @@
 Każdy agent AI platformy, którego obsługuje engine 8792 (LexAI Pro), ma tu własny zestaw: prompt systemowy
 (zastępuje fabryczny prompt Claude Code przełącznikiem `--system-prompt-file`). Model, wysiłek, narzędzia, tryb
 uprawnień, ustawienia CLI (`--settings`) i zmienne środowiska agenta pochodzą z jego config Code CLI
-`e-kancelaria/<agent>` (`lexaipro`, `pan-paragraf`) w `danaco-config` (`danaco-code-cli polecenie`). Bieg agenta ładuje wyłącznie swój zestaw
+`e-kancelaria/<agent>` (`lexaipro`, `pan-paragraf`) w `danaco-config` (`danaco-code-cli command`). Bieg agenta ładuje wyłącznie swój zestaw
 i swój config; sandbox `bwrap` montuje tylko katalog tego zestawu i katalog config (tylko do odczytu), zasłania
 zarządzaną konfigurację serwera (`/etc/claude-code`), a konfiguracja CLI biegu jest ulotna.
 Treść promptów przejdzie do sekcji `tresc/` miejsc (`tresc.zrodlo: repozytorium`), gdy właściciel ją tam wpisze;

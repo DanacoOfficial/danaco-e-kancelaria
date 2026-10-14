@@ -1,4 +1,4 @@
-"""Testy adaptera config Code CLI: sprawdzanie wyniku `danaco-code-cli polecenie` i błędy pobrania."""
+"""Testy adaptera config Code CLI: sprawdzanie wyniku `danaco-code-cli command` i błędy pobrania."""
 
 import json
 import os
@@ -82,7 +82,7 @@ class Pobieranie(unittest.TestCase):
         u = uruchomienie(stdout=json.dumps(dane()).encode())
         p = m.wczytaj("/usr/local/sbin/danaco-code-cli", "e-kancelaria/pan-paragraf", u)
         polecenie, opcje = u.wywolania[0]
-        self.assertEqual(polecenie, ["/usr/local/sbin/danaco-code-cli", "polecenie", "e-kancelaria/pan-paragraf"])
+        self.assertEqual(polecenie, ["/usr/local/sbin/danaco-code-cli", "command", "e-kancelaria/pan-paragraf"])
         self.assertEqual(opcje["stdin"], subprocess.DEVNULL)
         self.assertEqual(set(opcje["env"]), {"PATH", "LC_ALL"})
         self.assertEqual(p.program, PROGRAM)

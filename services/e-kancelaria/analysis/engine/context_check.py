@@ -13,7 +13,7 @@ Użycie:
 
 Kod wyjścia 0 — żaden agent nie ma obcej treści i każdy ma własny prompt; 1 — przeciek; 2 — błąd próby.
 Bez poświadczeń: CLI dostaje napis `mock-nie-sekret`, a sieć tylko 127.0.0.1.
-Wiersz polecenia każdego agenta pochodzi z jego config Code CLI (`danaco-code-cli polecenie e-kancelaria/<agent>`), więc config muszą być
+Wiersz polecenia każdego agenta pochodzi z jego config Code CLI (`danaco-code-cli command e-kancelaria/<agent>`), więc config muszą być
 złożone, a próbę uruchamia konto z dostępem do katalogu config (root albo `ekancelaria-analysis-service`); inne polecenie ustawia `ENGINE_CODE_CLI`.
 """
 from __future__ import annotations

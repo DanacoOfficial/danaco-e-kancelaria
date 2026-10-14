@@ -2,7 +2,7 @@
 
 ## Cel
 Engine analiz prawnych e-kancelaria.app: usługa `ekancelaria-analysis-service` (127.0.0.1:8792) uruchamia
-Claude Code CLI (Code CLI z magazynu serwera, polecenie `danaco-code-cli polecenie`) na kontach abonamentowych z plugin **Danaco Core CRS** jako engine analitycznym.
+Claude Code CLI (Code CLI z magazynu serwera, polecenie `danaco-code-cli command`) na kontach abonamentowych z plugin **Danaco Core CRS** jako engine analitycznym.
 API Anthropic jest nieaktywne — wszystko idzie przez CLI.
 
 ## Kto korzysta
@@ -14,7 +14,7 @@ Proxy `ekancelaria-analysis-proxy` (3100, `/engine/analiza`, `/engine/zlec`, `/p
 |---|---|
 | `engine/server.py` | serwer HTTP: `/analiza`, `/asystent` (tryby `czat` i `wyszukiwanie`), `/poczta`, `/stan`; rotacja kont, cooldowns (także z dzienników zużycia LexAreny), usuwanie markdown z odpowiedzi czatu bez skracania |
 | `agents/<agent>/` | zestawy agentów (od 08.10.2026 zamiast `engine/prompt-*.md`): prompt systemowy i dopiski; opis: `agents/README.md` |
-| `engine/code_cli_config.py` | wiersz polecenia agenta z config Code CLI `e-kancelaria/<agent>` (`danaco-code-cli polecenie`): program, argumenty, zmienne, limit czasu |
+| `engine/code_cli_config.py` | wiersz polecenia agenta z config Code CLI `e-kancelaria/<agent>` (`danaco-code-cli command`): program, argumenty, zmienne, limit czasu |
 | `engine/mock_code_cli.py` i `engine/testy/polecenia-config/` | mock polecenia `danaco-code-cli` dla testów i migawki wierszy poleceń składanych na danaco-server |
 | `engine/context_check.py` | context check każdego agenta na mock API: co faktycznie trafia do modelu, wykrywanie obcych treści |
 | `engine/test_izolacja_agentow.py` | testy izolacji agentów (zestawy, sandbox, polecenia CLI; context check przy `PROBA_KONTEKSTU=1`) |
@@ -80,7 +80,7 @@ oraz w pakiecie bez pisma projekt pisma tworzony tylko dlatego, że `audit.py` w
 - Prompty (zmiany tylko w wskazanych fragmentach, do wiadomości właściciela): ceny pakietów w czacie jako netto (VAT 23% doliczany w kasie), „do 15 minut” zamiast „do 5 minut”, bez zdania o „systemie sztucznej inteligencji” i zakazu słów „prawnik/specjalista/zespół”, bez odsyłania do pełnomocnika (czat) i do adwokata lub radcy w „Ryzykach” (dopiski `lexaipro`), bez „nie udzielasz porady prawnej” (wyszukiwanie).
 
 ## Wydanie 1.1.6 (11.10.2026)
-- Polecenie Claude Code każdego z sześciu agentów (analiza, czat, wyszukiwanie, LexArena: runda, ocena, skrypt) pochodzi z config `e-kancelaria/<agent>` w magazynie Code CLI (`danaco-code-cli polecenie`): program, model, wysiłek, narzędzia, tryb uprawnień, ustawienia i zmienne środowiska. Niedostępne miejsce kończy zlecenie kodem `brak_konfiguracji_cli` (HTTP 502), a `/stan` pokazuje dostępność miejsc.
+- Polecenie Claude Code każdego z sześciu agentów (analiza, czat, wyszukiwanie, LexArena: runda, ocena, skrypt) pochodzi z config `e-kancelaria/<agent>` w magazynie Code CLI (`danaco-code-cli command`): program, model, wysiłek, narzędzia, tryb uprawnień, ustawienia i zmienne środowiska. Niedostępne miejsce kończy zlecenie kodem `brak_konfiguracji_cli` (HTTP 502), a `/stan` pokazuje dostępność miejsc.
 - Usunięte `agents/*/ustawienia.json`; prompty i dopiski bez zmian.
 
 ## Wydanie 1.1.5 (10.10.2026)
@@ -171,8 +171,8 @@ sprawdza każde konto wywołaniem modelu.
 Katalogi `praca/`, `wyniki/` i sprawy CRS są poza repozytorium (`/var/lib/ekancelaria-analysis-service`).
 
 ## Konfiguracja Code CLI agentów (od przepięcia na config)
-Każdy bieg pobiera `danaco-code-cli polecenie e-kancelaria/<agent>` (`ENGINE_CODE_CLI`, domyślnie `/usr/local/sbin/danaco-code-cli`):
-`lexaipro` (analiza) i `pan-paragraf` (czat i wyszukiwanie; prompt po trybie); LexArena ma własny engine (`danaco-core-lexarena`); monitor `ekancelaria-monitor` pobiera wiersz kontroli kont poleceniem `danaco-code-cli kontrola-kont` (plik
+Każdy bieg pobiera `danaco-code-cli command e-kancelaria/<agent>` (`ENGINE_CODE_CLI`, domyślnie `/usr/local/sbin/danaco-code-cli`):
+`lexaipro` (analiza) i `pan-paragraf` (czat i wyszukiwanie; prompt po trybie); LexArena ma własny engine (`danaco-core-lexarena`); monitor `ekancelaria-monitor` pobiera wiersz kontroli kont poleceniem `danaco-code-cli accounts-check` (plik
 `kontrola-kont/<serwer>.json`, kontrola kont nie jest config agenta). Brak konfiguracji złożonej config kończy bieg kodem `brak_konfiguracji_cli` (HTTP 502), bez zajmowania konta
 i bez zapasowej konfiguracji w engine; `/stan` pokazuje w polu `configs` dostępność config i model każdego agenta.
 Aplikacja dokłada do polecenia config wyłącznie: treść polecenia, `--system-prompt-file` zestawu, `--fallback-model`, `--append-system-prompt`,

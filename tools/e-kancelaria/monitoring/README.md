@@ -28,7 +28,7 @@ jej `/stan` jako `https://e-kancelaria.app/engine/lexarena/stan`; monitoring zew
 opcjonalnie.
 
 Kontrola kont CLI (raz na 6 h) pobiera wiersz polecenia z config Code CLI `e-kancelaria/kontrola-kont`
-(`danaco-code-cli polecenie`): program z magazynu Code CLI, model i ustawienia z `danaco-config`; niedostępny config zgłasza sprawę
+(`danaco-code-cli command`): program z magazynu Code CLI, model i ustawienia z `danaco-config`; niedostępny config zgłasza sprawę
 „Kontrola kont Claude Code nie ruszyła”, a nie awarię kont. Wyjście programu jest JSON-em (`--output-format json`);
 monitor wyciąga z niego powód (`opis_bledu_konta`): „limit konta (…)” przy komunikacie o limicie, w innych przypadkach
 „błąd <kod>: <treść>”; bez JSON-u zostaje surowy tekst (do 160 znaków).

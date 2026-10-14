@@ -1,4 +1,4 @@
-"""Testy adaptera config Code CLI: sprawdzanie wyniku `danaco-code-cli polecenie e-kancelaria/lexarena` i błędy pobrania.
+"""Testy adaptera config Code CLI: sprawdzanie wyniku `danaco-code-cli command e-kancelaria/lexarena` i błędy pobrania.
 
 Uruchomienie z katalogu engine: python3 -B -m unittest test_code_cli_config
 """
@@ -86,7 +86,7 @@ class Pobieranie(unittest.TestCase):
         u = uruchomienie(stdout=json.dumps(dane()).encode())
         p = m.wczytaj("/usr/local/sbin/danaco-code-cli", CONFIG, u)
         polecenie, opcje = u.wywolania[0]
-        self.assertEqual(polecenie, ["/usr/local/sbin/danaco-code-cli", "polecenie", CONFIG])
+        self.assertEqual(polecenie, ["/usr/local/sbin/danaco-code-cli", "command", CONFIG])
         self.assertEqual(opcje["stdin"], subprocess.DEVNULL)
         self.assertEqual(set(opcje["env"]), {"PATH", "LC_ALL"})
         self.assertEqual(p.program, PROGRAM)

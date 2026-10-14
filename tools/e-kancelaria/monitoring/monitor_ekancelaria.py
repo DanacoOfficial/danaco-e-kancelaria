@@ -330,8 +330,8 @@ def opis_bledu_konta(stdout, stderr):
 
 
 def polecenie_kontroli_kont():
-    """Program, argumenty (bez wiodącego -p), zmienne i limit czasu config kontroli kont z `danaco-code-cli polecenie`."""
-    wynik = subprocess.run([CODE_CLI, "polecenie", CONFIG_KONTROLI_KONT], capture_output=True, text=True, timeout=30)
+    """Program, argumenty (bez wiodącego -p), zmienne i limit czasu config kontroli kont z `danaco-code-cli command`."""
+    wynik = subprocess.run([CODE_CLI, "command", CONFIG_KONTROLI_KONT], capture_output=True, text=True, timeout=30)
     if wynik.returncode != 0:
         wiersze = [w.strip() for w in wynik.stderr.splitlines() if w.strip()]
         raise RuntimeError((wiersze[-1] if wiersze else f"kod {wynik.returncode}")[:200])

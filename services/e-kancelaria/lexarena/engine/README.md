@@ -18,7 +18,7 @@ Proxy `ekancelaria-analysis-proxy` (Worker → proxy → engine; sekret w nagł�
 | `zrodla.py` | deterministyczne wyszukanie przepisów i orzeczeń w LEX przez przepisy-proxy (`/zrodla`, bez modelu) | admin | tak |
 | `walidacja_zrodel.py` | kontrola i wycinanie sygnatur spoza źródeł sesji | admin | tak |
 | `konta.py` | kopia: pomiar zużycia kont, cooldowns z dzienników, pula kont (bez slotów) | admin | tak |
-| `code_cli_config.py` | kopia: wiersz polecenia z config Code CLI (`danaco-code-cli polecenie`) | admin | tak |
+| `code_cli_config.py` | kopia: wiersz polecenia z config Code CLI (`danaco-code-cli command`) | admin | tak |
 | `staging.py` | kopia zmieniona: etap instancji, własny plik podłączenia staging, przekazanie zleceń | admin | tak |
 | `mock_code_cli.py` | kopia zmieniona: mock polecenia `danaco-code-cli` dla testów | admin | tak |
 | `context_check.py` | context check każdego kroku na mock API (adaptacja kopii z LexAI Pro) | admin | tak |

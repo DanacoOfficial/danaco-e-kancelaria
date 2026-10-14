@@ -1,4 +1,4 @@
-"""Wiersz polecenia agentów engine z config Code CLI (`danaco-code-cli polecenie e-kancelaria/<agent>`).
+"""Wiersz polecenia agentów engine z config Code CLI (`danaco-code-cli command e-kancelaria/<agent>`).
 
 Program, argumenty i zmienne środowiska pochodzą z konfiguracji złożonej w `danaco-config` (rodzaj `krotka-odpowiedz`
 albo `agent-serwerowy`). Aplikacja dokłada tylko to, co zależy od żądania: treść polecenia, instrukcję agenta, regułę uprawnień sprawy,
@@ -88,7 +88,7 @@ def _blad(nazwa: str, opis: str) -> BladConfig:
 
 
 def z_danych(dane, nazwa: str) -> PolecenieConfig:
-    """Sprawdza wynik `danaco-code-cli polecenie` i zwraca go jako `PolecenieConfig`."""
+    """Sprawdza wynik `danaco-code-cli command` i zwraca go jako `PolecenieConfig`."""
     if not isinstance(dane, dict):
         raise _blad(nazwa, "wynik nie jest obiektem JSON")
     program, argumenty, zmienne, jednostka = dane.get("program"), dane.get("argumenty"), dane.get("zmienne"), dane.get("jednostka")
@@ -124,7 +124,7 @@ def wczytaj(code_cli: str, nazwa: str, uruchom=subprocess.run) -> PolecenieConfi
     if not WZOR_CONFIG.match(nazwa):
         raise _blad(nazwa, "nazwa config nie ma postaci projekt/config")
     try:
-        wynik = uruchom([code_cli, "polecenie", nazwa], stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+        wynik = uruchom([code_cli, "command", nazwa], stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                         stdin=subprocess.DEVNULL, timeout=CZAS_POLECENIA_S, check=False,
                         env={"PATH": "/usr/local/bin:/usr/bin:/bin", "LC_ALL": "C.UTF-8"})
     except FileNotFoundError as blad:

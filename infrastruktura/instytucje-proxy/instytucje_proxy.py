@@ -6,7 +6,7 @@ wola go tylko serwer aplikacji. Biala lista czynnosci (wylacznie odczyt), semafo
 ograniczajacy rownoleglosc, limity czasu, token w naglowku X-Danaco-Instytucje-Token.
 Odpowiedz zawsze w kopercie {"ok": bool, "dane": ..., "kod": ...}.
 
-Instalacja: jednostka ekancelaria-instytucje-proxy.service uruchamia ten plik z repozytorium,
+Instalacja: jednostka danaco-e-kancelaria-instytucje-proxy.service uruchamia ten plik z repozytorium,
 konfiguracja /etc/danaco/secrets/e-kancelaria-app/ekancelaria-instytucje-proxy.env (PROXY_TOKEN).
 """
 

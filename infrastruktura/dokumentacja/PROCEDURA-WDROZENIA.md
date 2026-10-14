@@ -60,10 +60,10 @@ repozytorium (`cp` do `infrastruktura/...`), inaczej następna instalacja ją co
 
 Zasoby `infrastruktura/statyczne` (ikona, tła) Caddy serwuje wprost z repozytorium, z pominięciem aplikacji.
 
-Skrypt instaluje też `/usr/local/sbin/ekancelaria-monitor.py` (monitor) i `/usr/local/sbin/ekancelaria-retention.py`
+Skrypt instaluje też `/usr/local/sbin/danaco-e-kancelaria-monitor.py` (monitor) i `/usr/local/sbin/danaco-e-kancelaria-retention.py`
 (retencja plików serwera z `infrastruktura/retencja/retencja_ekancelaria.py`: wyniki, przebiegi i sprawy CRS,
-transkrypty CLI, PDF — 30 dni, rotowane dzienniki Caddy — 90 dni; timer `ekancelaria-retention.timer` o 03:40 UTC;
-próba bez usuwania: `sudo python3 /usr/local/sbin/ekancelaria-retention.py --szczegoly`; opis: `RETENCJA-DANYCH.md`).
+transkrypty CLI, PDF — 30 dni, rotowane dzienniki Caddy — 90 dni; timer `danaco-e-kancelaria-retention.timer` o 03:40 UTC;
+próba bez usuwania: `sudo python3 /usr/local/sbin/danaco-e-kancelaria-retention.py --szczegoly`; opis: `RETENCJA-DANYCH.md`).
 
 **Brama Caddy (wszystkie domeny serwera).** Od 07.10.2026 działa na koncie `caddy` (bez sudo, `ProtectSystem=strict`,
 zapis tylko w `/var/lib/caddy` i `/danaco-server/danaco-services/logs`); opis w `/danaco-server/danaco-services/caddy/README.md`. Walidacja

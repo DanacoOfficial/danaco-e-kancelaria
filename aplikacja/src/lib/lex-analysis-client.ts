@@ -2,7 +2,7 @@
 //
 // DLACZEGO TEN ENGINE, A NIE PROXY e-kancelarii — rozstrzygniecie z pomiaru 05.09.2026:
 //
-//  * `ekancelaria-analysis-proxy.service` (danaco-server, 127.0.0.1:3100) przekazuje do `ekancelaria-analysis-service`
+//  * `danaco-e-kancelaria-analysis-proxy.service` (danaco-server, 127.0.0.1:3100) przekazuje do `ekancelaria-analysis-service`
 //    (danaco-server, 127.0.0.1:8792) z limitem PROXY_LIMIT_CZASU=1900 s i oddzwonieniem na Workera.
 //    To potok PLATNEJ analizy sprawy — asynchroniczny, liczony w minutach. Wyszukiwarka
 //    ma pierwszy wynik pokazac w 20 s, wiec ten proxy jest narzedziem do innego zadania.

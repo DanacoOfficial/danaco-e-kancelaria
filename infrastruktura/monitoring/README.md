@@ -2,7 +2,7 @@
 
 ## Cel
 Monitor stanu e-kancelaria.app na danaco-server (`monitor_ekancelaria.py`, instalowany jako
-`/usr/local/sbin/ekancelaria-monitor.py`) i jego testy. Awaria e-kancelarii ma trafić do właściciela jako alarm krytyczny
+`/usr/local/sbin/danaco-e-kancelaria-monitor.py`) i jego testy. Awaria e-kancelarii ma trafić do właściciela jako alarm krytyczny
 z powiadomieniem push w danaco-diagnostic (`https://diagnostyka.danaco-group.pl`), a e-mail jest dodatkiem.
 
 Za awarię uznajemy: niedziałającą stronę e-kancelaria.app, engine, który nie odpowiada, analizy, które się nie wykonują,
@@ -54,14 +54,14 @@ danaco-server nie działa — wtedy przychodzi alarm braku łączności i alarm 
 nie wraca przez 3 minuty, przychodzi osobne powiadomienie „Wraca do normy”.
 
 ### Polecenia
-- Tryb pełny: `sudo /usr/bin/python3 /usr/local/sbin/ekancelaria-monitor.py` (timer `ekancelaria-monitor.timer`).
-- Tryb szybki: `… ekancelaria-monitor.py --szybka` (timer `ekancelaria-monitor-szybki.timer`).
+- Tryb pełny: `sudo /usr/bin/python3 /usr/local/sbin/danaco-e-kancelaria-monitor.py` (timer `danaco-e-kancelaria-monitor.timer`).
+- Tryb szybki: `… danaco-e-kancelaria-monitor.py --szybka` (timer `ekancelaria-monitor-szybki.timer`).
 - Próba bez zapisu, bez poczty i bez próbnego biegu: `--test-run` albo `--szybka --test-run`.
 - Testy: `python3 -m unittest discover -s infrastruktura/monitoring -p 'test_*.py'`.
 - Instalacja: `skrypty/instaluj-infrastrukture.sh` (podgląd), potem `--wykonaj`.
 
 ## Kto korzysta
-Jednostki `ekancelaria-monitor.service` i `ekancelaria-monitor-szybki.service` (root) na danaco-server, usługa
+Jednostki `danaco-e-kancelaria-monitor.service` i `ekancelaria-monitor-szybki.service` (root) na danaco-server, usługa
 danaco-diagnostic (czyta wynik trybu szybkiego), właściciel (e-mail i push), koordynator wdrożeń.
 
 ## Wykaz

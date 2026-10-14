@@ -54,16 +54,16 @@ zwraca `status: error`), a trasy dokupień (`/dokupienie`) odpowiadają 410 `wyg
 ## 3. Serwer (pliki)
 
 Jedna implementacja: `infrastruktura/retencja/retencja_ekancelaria.py`, instalowana przez
-`skrypty/instaluj-infrastrukture.sh --wykonaj` jako `/usr/local/sbin/ekancelaria-retention.py` (root:root 0755),
-jednostka `ekancelaria-retention.service` (root z ograniczonymi uprawnieniami, zapis tylko w trzech katalogach celu)
-i timer `ekancelaria-retention.timer` (03:40 UTC, losowe opóźnienie do 10 min). Od 07.10.2026 do wdrożenia tej wersji
+`skrypty/instaluj-infrastrukture.sh --wykonaj` jako `/usr/local/sbin/danaco-e-kancelaria-retention.py` (root:root 0755),
+jednostka `danaco-e-kancelaria-retention.service` (root z ograniczonymi uprawnieniami, zapis tylko w trzech katalogach celu)
+i timer `danaco-e-kancelaria-retention.timer` (03:40 UTC, losowe opóźnienie do 10 min). Od 07.10.2026 do wdrożenia tej wersji
 na serwerze działała wersja z gałęzi dodatek-infra pod tą samą nazwą (tylko wyniki, przebiegi i sprawy CRS, 30 dni).
 
 ```bash
-sudo python3 /usr/local/sbin/ekancelaria-retention.py --szczegoly      # próba: co zostałoby usunięte
-sudo python3 /usr/local/sbin/ekancelaria-retention.py --wykonaj        # usunięcie
-sudo python3 /usr/local/sbin/ekancelaria-retention.py --dni 7          # próba z innym okresem treści (minimum 7 dni)
-systemctl list-timers ekancelaria-retention.timer; journalctl -u ekancelaria-retention -n 30
+sudo python3 /usr/local/sbin/danaco-e-kancelaria-retention.py --szczegoly      # próba: co zostałoby usunięte
+sudo python3 /usr/local/sbin/danaco-e-kancelaria-retention.py --wykonaj        # usunięcie
+sudo python3 /usr/local/sbin/danaco-e-kancelaria-retention.py --dni 7          # próba z innym okresem treści (minimum 7 dni)
+systemctl list-timers danaco-e-kancelaria-retention.timer; journalctl -u danaco-e-kancelaria-retention -n 30
 ```
 
 Bezpieczniki: okres treści i dzienników co najmniej 7 dni; skrypt nie podąża za dowiązaniami symbolicznymi, pomija
@@ -80,7 +80,7 @@ wpisów młodszych niż okres ani plików spoza celów, a bez `--wykonaj` niczeg
 
 ## 5. Wycofanie
 
-Wyłączenie timera: `sudo systemctl disable --now ekancelaria-retention.timer`. Wyłączenie crona Workera:
+Wyłączenie timera: `sudo systemctl disable --now danaco-e-kancelaria-retention.timer`. Wyłączenie crona Workera:
 `RETENCJA_TRYB = "proba"` i wdrożenie. Usunięte dane nie wracają (kopii zapasowych nie ma).
 
 ## 6. Testy

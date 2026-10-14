@@ -2,8 +2,8 @@
 Description=e-kancelaria.app — niezależny monitoring z danaco-nexus (strona, API, Worker, tunel SSH: generator PDF i engine) · Danaco Core CRS
 Wants=network-online.target
 After=network-online.target
-# Nieudana wysyłka alarmu kończy bieg kodem 1; wpis w dzienniku robi danaco-powiadom.
-OnFailure=danaco-powiadom@%n.service
+# Nieudana wysyłka alarmu kończy bieg kodem 1; wpis w dzienniku robi danaco-notify.
+OnFailure=danaco-notify@%n.service
 
 [Service]
 Type=oneshot
@@ -16,7 +16,7 @@ Environment=MONITOR_STAN=/var/lib/ekancelaria-monitor
 LoadCredential=ssh-klucz:/etc/danaco/secrets/servers/nexus-monitor-ekancelaria
 LoadCredential=znane-hosty:/etc/danaco/secrets/monitor-ekancelaria/znane-hosty
 LoadCredential=smtp-haslo:/etc/danaco/secrets/monitor-ekancelaria/smtp-haslo
-ExecStart=/usr/bin/python3 /usr/local/sbin/ekancelaria-external-monitor.py
+ExecStart=/usr/bin/python3 /usr/local/sbin/danaco-e-kancelaria-external-monitor.py
 TimeoutStartSec=180
 Nice=10
 MemoryMax=256M

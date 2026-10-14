@@ -2,9 +2,9 @@
 """Monitor stanu e-kancelaria.app na danaco-server (od 07.10.2026, po przeprowadzce).
 
 Dwa tryby, oba jako root:
-- pełny (ekancelaria-monitor.timer, co 15 min): wszystkie kontrole; alarm pocztą przez lokalny serwer Stalwart,
+- pełny (danaco-e-kancelaria-monitor.timer, co 15 min): wszystkie kontrole; alarm pocztą przez lokalny serwer Stalwart,
   ten sam alarm najwyżej raz na 6 h;
-- szybki (--szybka, ekancelaria-monitor-fast.timer, co minutę): awarie, które mają dać alarm krytyczny z powiadomieniem
+- szybki (--szybka, danaco-e-kancelaria-monitor-fast.timer, co minutę): awarie, które mają dać alarm krytyczny z powiadomieniem
   push (proxy, generator PDF, usługa analiz, kolejka, błędy biegów, próbny bieg /asystent, zawieszone sprawy). Awaria liczy się
   po PROG_POTWIERDZEN kolejnych nieudanych przebiegach; wynik trafia do danaco-diagnostic przez PLIK_DIAGNOSTYKI.
 """
@@ -634,7 +634,7 @@ def kontrola_kolejki(stan_engine):
     w_toku = int(kolejka.get("w_toku", 0)) + int(kolejka.get("w_toku_priorytet", 0))
     if czeka and not w_toku:
         return (f"Kolejka silnika stoi: czeka {czeka} analiz, a żadna nie jest w toku.",
-                "Sprawdź usługę analiz (journalctl -u ekancelaria-analysis-service -n 100) i limity kont w GET 127.0.0.1:8792/stan.")
+                "Sprawdź usługę analiz (journalctl -u danaco-e-kancelaria-analysis-service -n 100) i limity kont w GET 127.0.0.1:8792/stan.")
     return None
 
 
@@ -645,7 +645,7 @@ def kontrola_bledow_biegow(stan_engine):
         return (f"Engine w ostatniej godzinie wykonał {biegi} biegów i żaden się nie udał (błędy {okno.get('bledy', 0)}, "
                 f"limity {okno.get('limity', 0)}, odmowy kont {okno.get('odmowy_konta', 0)}, przerwane {okno.get('przerwane', 0)}) "
                 "— analizy klientów się nie wykonują.",
-                "Sprawdź dziennik usługi analiz (journalctl -u ekancelaria-analysis-service -n 200) i konta Claude Code w GET 127.0.0.1:8792/stan.")
+                "Sprawdź dziennik usługi analiz (journalctl -u danaco-e-kancelaria-analysis-service -n 200) i konta Claude Code w GET 127.0.0.1:8792/stan.")
     return None
 
 
@@ -702,7 +702,7 @@ def kontrola_biegu_szybka(stan_engine, pamiec, teraz):
         return None
     tresc = bieg_engine()
     pamiec.update(ostatni_bieg=teraz, bieg_blad=tresc, bieg_bledy=pamiec.get("bieg_bledy", 0) + 1 if tresc else 0)
-    return (tresc, "Bieg /asystent: journalctl -u ekancelaria-analysis-service -n 100 (sandbox bwrap, konta, model).") if tresc else False
+    return (tresc, "Bieg /asystent: journalctl -u danaco-e-kancelaria-analysis-service -n 100 (sandbox bwrap, konta, model).") if tresc else False
 
 
 def kontrola_spraw_szybka():
@@ -782,7 +782,7 @@ def potwierdz(wyniki, pamiec, teraz):
                 and teraz - zmierzono > WAZNOSC_POMIARU.get(klucz, WAZNOSC_POMIARU_S)):
             kontrole.append({"klucz": klucz, "nazwa": l["nazwa"], "stan": "blad", "od": iso(zmierzono),
                              "tekst": f"Kontrola „{l['nazwa']}” nie daje wyniku od {iso(zmierzono)} — stan nieznany.",
-                             "rada": "Sprawdź dziennik monitora (journalctl -u ekancelaria-monitor-fast) i trasę, z której kontrola czyta."})
+                             "rada": "Sprawdź dziennik monitora (journalctl -u danaco-e-kancelaria-monitor-fast) i trasę, z której kontrola czyta."})
             continue
         if l["bledy"] >= PROGI_POTWIERDZEN.get(klucz, PROG_POTWIERDZEN):
             kontrole.append({"klucz": klucz, "nazwa": l["nazwa"], "stan": "blad", "tekst": l["tekst"], "rada": l["rada"], "od": l["od"]})
@@ -837,7 +837,7 @@ def wyslij(tresci):
     m["Subject"] = f"[ALARM] e-kancelaria.app — {len(tresci)} problem(y)"
     m.set_content("Monitor e-kancelaria.app wykrył problemy:\n\n" + "\n".join(f"- {t}" for t in tresci) +
                   "\n\nDzienniki: journalctl -u e-kancelaria / ekancelaria-analysis-service / danaco-lex-api\n"
-                  "Monitor: /usr/local/sbin/ekancelaria-monitor.py (timer ekancelaria-monitor.timer)\n")
+                  "Monitor: /usr/local/sbin/danaco-e-kancelaria-monitor.py (timer danaco-e-kancelaria-monitor.timer)\n")
     s = smtplib.SMTP("127.0.0.1", 587, timeout=30)
     s.starttls(context=ssl._create_unverified_context())
     s.login(NADAWCA, open(HASLO_NADAWCY, encoding="utf-8").read().strip())

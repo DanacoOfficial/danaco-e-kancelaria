@@ -32,6 +32,12 @@ krok "1. daty zmian z historii commita ${DANACO_COMMIT:0:8}"
 GD=$(git -C "$REPO" rev-parse --absolute-git-dir)
 # Plik indeksu w build/ projektu (TMPDIR konta wydań pod sudo bywa nieustawiony albo cudzy — P11 grupa B).
 mkdir -p "$P/build"
+# Własny katalog tymczasowy budowy: odziedziczony TMPDIR (np. …/accounts/root/tmp, 0700 root) jest dla konta wydań
+# niezapisywalny, a vitest 5 zakłada w os.tmpdir() katalog <losowy>/ssr przed załadowaniem plików testów
+# (EACCES → wszystkie pliki *.test.ts „0 test”, okno P11.7 14.10.2026). Node i next build też piszą do os.tmpdir().
+TMPDIR=$(mktemp -d "$P/build/website-tmp.XXXXXX")
+export TMPDIR
+trap '"$KOSZ_RM" -rf -- "$TMPDIR" >/dev/null 2>&1 || true' EXIT
 IDX=$(mktemp "$P/build/website-indeks.XXXXXX")
 GIT_INDEX_FILE=$IDX GIT_DIR=$GD GIT_WORK_TREE=$ZRODLO git read-tree "$DANACO_COMMIT"
 (cd "$APL" && GIT_DIR=$GD GIT_WORK_TREE=$ZRODLO GIT_INDEX_FILE=$IDX GIT_OPTIONAL_LOCKS=0 "$NODE" scripts/daty-zmian.mjs)

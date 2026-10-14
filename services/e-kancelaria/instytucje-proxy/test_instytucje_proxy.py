@@ -41,7 +41,10 @@ class MockApi(BaseHTTPRequestHandler):
 
 
 def uruchom(obsluga):
-    serwer = ThreadingHTTPServer(("127.0.0.1", 0), obsluga)
+    # Kolejka listen jak w API instytucji (128): domyślne 5 z socketserver przy 30 połączeniach naraz
+    # gubiło pojedyncze połączenie (ECONNRESET, ok. 1/3 przebiegów także sprzed P11.7).
+    klasa = type("SerwerTestowy", (ThreadingHTTPServer,), {"request_queue_size": 128})
+    serwer = klasa(("127.0.0.1", 0), obsluga)
     threading.Thread(target=serwer.serve_forever, daemon=True).start()
     return serwer
 
@@ -119,7 +122,10 @@ class TestProxyInstytucji(unittest.TestCase):
         wyniki = []
 
         def wolaj():
-            wyniki.append(self.zapytaj("POST", "/wydzialy", b"{}")[0])
+            try:
+                wyniki.append(self.zapytaj("POST", "/wydzialy", b"{}")[0])
+            except OSError as blad:  # błąd połączenia widoczny w asercji zamiast skróconej listy
+                wyniki.append(repr(blad))
 
         watki = [threading.Thread(target=wolaj) for _ in range(30)]
         for w in watki:

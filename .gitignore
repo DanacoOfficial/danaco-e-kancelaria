@@ -57,5 +57,6 @@ logi/
 # znacznik zadania w toku (plugin danaco-praca) — nie do repozytorium
 .danaco/
 
-# Kopie robocze agentów Claude Code (git worktree), poza repozytorium
+# Kopie robocze agentów Claude Code (git worktree): od P11.7 poza repozytorium w ../worktrees/
+# (repositories/worktrees projektu); wpis zostaje dla kopii zakładanych jeszcze w starym miejscu.
 .claude/worktrees/

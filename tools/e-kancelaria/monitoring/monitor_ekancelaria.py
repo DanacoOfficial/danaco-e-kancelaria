@@ -39,10 +39,8 @@ ODSTEP_BIEGU_S = 900
 ODSTEP_BIEGU_PO_BLEDZIE_S = 300
 ASYSTENT_ENGINE = "http://127.0.0.1:8792/asystent"
 _KAT_SEKRETOW = "/etc/danaco/secrets/e-kancelaria-app"
-# Plik sekretów usługi analiz: nazwa według słownika (plan zmiany nazw), a do końca przełączenia (E13) także dawne.
-ENV_ANALIZ_CLI = next((p for p in (f"{_KAT_SEKRETOW}/ekancelaria-analysis-service.env", f"{_KAT_SEKRETOW}/ekancelaria-engine.env",
-                                   f"{_KAT_SEKRETOW}/ekancelaria-silnik.env") if os.path.exists(p)),
-                      f"{_KAT_SEKRETOW}/ekancelaria-analysis-service.env")
+# Plik sekretów usługi analiz (nazwa pliku bez zmian w P10.3; dawne nazwy -engine/-silnik usunięte po przełączeniu).
+ENV_ANALIZ_CLI = f"{_KAT_SEKRETOW}/ekancelaria-analysis-service.env"
 _KAT_KONFIGURACJI = "/danaco-server/danaco-projects/danaco-e-kancelaria/environments/production/config"
 # ścieżki danych (bez sekretów); wartości z tego pliku wygrywają; dawna nazwa pliku do końca przełączenia (E13)
 ENV_SCIEZKI_ENGINE = next((p for p in (f"{_KAT_KONFIGURACJI}/sciezki-engine.env", f"{_KAT_KONFIGURACJI}/sciezki-silnik.env")
@@ -52,10 +50,10 @@ CODE_CLI = "/usr/local/sbin/danaco-code-cli"
 CONFIG_KONTROLI_KONT = "e-kancelaria/kontrola-kont"
 PYTANIE_KONTROLNE = "Odpowiedz jednym słowem: ok"
 ZAPAS_JEDNOSTKI_S = 30
-# Cykliczna kontrola Search Console (ekancelaria-gsc-kontrola.timer: 08:20 UTC + do 10 min) zapisuje kontrola-RRRR-MM-DD.json;
+# Cykliczna kontrola Search Console (danaco-e-kancelaria-gsc-check.timer: 08:20 UTC + do 10 min) zapisuje kontrola-RRRR-MM-DD.json;
 # po 10:30 UTC brak dzisiejszego pliku albo jednostka w stanie failed oznacza, że kontrola (i zgłoszenia Indexing API) nie ruszyła.
 KATALOG_GSC = "/danaco-server/danaco-services/logs/danaco-e-kancelaria/production/gsc"
-JEDNOSTKA_GSC = "ekancelaria-gsc-kontrola.service"
+JEDNOSTKA_GSC = "danaco-e-kancelaria-gsc-check.service"
 GODZINA_KONTROLI_GSC = (10, 30)
 STAN_ENGINE = "http://127.0.0.1:8792/stan"
 STAN_GENERATORA = "http://127.0.0.1:3500/stan"
@@ -100,21 +98,15 @@ PRZEPISY = {
     "KPC art. 187": "https://e-kancelaria.app/przepisy/kodeks-postepowania-cywilnego/art-187",
 }
 USLUGI = [
-    "e-kancelaria", "ekancelaria-analysis-proxy", "ekancelaria-przepisy-proxy", "ekancelaria-instytucje-proxy",
-    "ekancelaria-analysis-service", "ekancelaria-lexarena", "ekancelaria-pdf-generator", "danaco-lex-mcp-ekancelaria", "danaco-lex-api", "danaco-lex-query",
+    "e-kancelaria", "danaco-e-kancelaria-analysis-proxy", "danaco-e-kancelaria-przepisy-proxy", "danaco-e-kancelaria-instytucje-proxy",
+    "danaco-e-kancelaria-analysis-service", "danaco-e-kancelaria-lexarena", "danaco-e-kancelaria-pdf-generator", "danaco-lex-mcp-ekancelaria", "danaco-lex-api", "danaco-lex-query",
     "danaco-lex-repo", "danaco-caddy", "danaco-postgresql-18",
 ]
-# Dawne nazwy jednostek, akceptowane do końca przełączenia (E13): usługa liczy się jako działająca, gdy działa
-# jednostka pod nową albo pod dawną nazwą (przełączenie przez stop starej i start nowej trwa sekundy).
+# Dawne nazwy jednostek: usługa liczy się jako działająca, gdy działa jednostka pod nową albo pod dawną nazwą.
+# Jednostki e-kancelarii mają od P10.3 (14.10.2026) wyłącznie nazwy danaco-e-kancelaria-* (jedno okno, bez aliasów).
 DAWNE_NAZWY = {
-    "ekancelaria-analysis-proxy": ("ekancelaria-most", "ekancelaria-engine-proxy"),
-    "ekancelaria-przepisy-proxy": ("ekancelaria-most-przepisy", "ekancelaria-lex-proxy"),
-    "ekancelaria-instytucje-proxy": ("ekancelaria-most-instytucje", "ekancelaria-lex-instytucje-proxy"),
-    "ekancelaria-analysis-service": ("ekancelaria-silnik", "ekancelaria-engine"),
-    "ekancelaria-pdf-generator": ("ekancelaria-generator-pdf",),
     "danaco-lex-mcp-ekancelaria": ("danaco-lex-most-ekancelaria",),
     "danaco-lex-query": ("danaco-lex-zapytania",),
-    "ekancelaria-lexarena": ("ekancelaria-lexarena-engine",),
 }
 
 
@@ -310,8 +302,8 @@ def kontrola_gsc(sprawy, teraz=None):
     """Kontrola Search Console: po 10:30 UTC musi istnieć dzisiejszy kontrola-RRRR-MM-DD.json, a jednostka nie może być failed."""
     teraz = teraz or datetime.datetime.now(datetime.UTC)
     if systemctl("is-failed", JEDNOSTKA_GSC) == "failed":
-        sprawy.append(("gsc-kontrola", "Kontrola Search Console nie ruszyła: jednostka ekancelaria-gsc-kontrola jest w stanie failed "
-                                       "(journalctl -u ekancelaria-gsc-kontrola); bez niej nie ma też codziennych zgłoszeń do Indexing API."))
+        sprawy.append(("gsc-kontrola", "Kontrola Search Console nie ruszyła: jednostka danaco-e-kancelaria-gsc-check jest w stanie failed "
+                                       "(journalctl -u danaco-e-kancelaria-gsc-check); bez niej nie ma też codziennych zgłoszeń do Indexing API."))
         return
     if (teraz.hour, teraz.minute) < GODZINA_KONTROLI_GSC:
         return
@@ -590,12 +582,12 @@ ZALEZNE_OD_LEXARENY = {"konta-lexarena", "config-lexarena"}
 PROG_BIEGOW_BEZ_SUKCESU = 3
 ODSTEP_POWTORKI_S = 3
 USLUGI_LOKALNE = (
-    ("proxy", "Proxy analiz", "http://127.0.0.1:3100/stan", "ekancelaria-analysis-proxy"),
-    ("przepisy-proxy", "Proxy przepisów (baza LEX)", "http://127.0.0.1:3200/stan", "ekancelaria-przepisy-proxy"),
-    ("instytucje-proxy", "Proxy instytucji", "http://127.0.0.1:3400/stan", "ekancelaria-instytucje-proxy"),
-    ("generator-pdf", "Generator PDF", STAN_GENERATORA, "ekancelaria-pdf-generator"),
-    ("engine", "Usługa analiz", STAN_ENGINE, "ekancelaria-analysis-service"),
-    ("lexarena", "Usługa LexArena", STAN_LEXARENY, "ekancelaria-lexarena"),
+    ("proxy", "Proxy analiz", "http://127.0.0.1:3100/stan", "danaco-e-kancelaria-analysis-proxy"),
+    ("przepisy-proxy", "Proxy przepisów (baza LEX)", "http://127.0.0.1:3200/stan", "danaco-e-kancelaria-przepisy-proxy"),
+    ("instytucje-proxy", "Proxy instytucji", "http://127.0.0.1:3400/stan", "danaco-e-kancelaria-instytucje-proxy"),
+    ("generator-pdf", "Generator PDF", STAN_GENERATORA, "danaco-e-kancelaria-pdf-generator"),
+    ("engine", "Usługa analiz", STAN_ENGINE, "danaco-e-kancelaria-analysis-service"),
+    ("lexarena", "Usługa LexArena", STAN_LEXARENY, "danaco-e-kancelaria-lexarena"),
 )
 
 
@@ -675,7 +667,7 @@ def kontrola_config_lexareny(stan_lexareny):
     config = stan_lexareny.get("config")
     if isinstance(config, dict) and config.get("ok") is False:
         return ("Engine LexArena zgłasza niesprawne config Code CLI (config.ok = false) — areny nie mogą uruchomić modelu.",
-                "Sprawdź GET 127.0.0.1:8798/stan (pole config) i journalctl -u ekancelaria-lexarena-engine -n 100.")
+                "Sprawdź GET 127.0.0.1:8798/stan (pole config) i journalctl -u danaco-e-kancelaria-lexarena -n 100.")
     return None
 
 
@@ -737,7 +729,7 @@ def kontrole_szybkie(pamiec, teraz):
                                      f"Sprawdź usługę {usluga}: systemctl status {usluga}; journalctl -u {usluga} -n 50.")
         if klucz == "generator-pdf" and dane and not dane.get("sekret_ustawiony"):
             problem = ("Generator PDF działa bez sekretu — odrzuca każde zlecenie składu raportu i pisma.",
-                       "Sprawdź plik środowiska usługi ekancelaria-pdf-generator.")
+                       "Sprawdź plik środowiska usługi danaco-e-kancelaria-pdf-generator.")
         wyniki[klucz] = (nazwa, problem)
     if stan_engine is not None:
         for klucz, nazwa, kontrola in (("plugin", "Plugin engine", kontrola_plugin_szybka),
@@ -836,7 +828,7 @@ def wyslij(tresci):
     m["To"] = ODBIORCA
     m["Subject"] = f"[ALARM] e-kancelaria.app — {len(tresci)} problem(y)"
     m.set_content("Monitor e-kancelaria.app wykrył problemy:\n\n" + "\n".join(f"- {t}" for t in tresci) +
-                  "\n\nDzienniki: journalctl -u e-kancelaria / ekancelaria-analysis-service / danaco-lex-api\n"
+                  "\n\nDzienniki: journalctl -u e-kancelaria / danaco-e-kancelaria-analysis-service / danaco-lex-api\n"
                   "Monitor: /usr/local/sbin/danaco-e-kancelaria-monitor.py (timer danaco-e-kancelaria-monitor.timer)\n")
     s = smtplib.SMTP("127.0.0.1", 587, timeout=30)
     s.starttls(context=ssl._create_unverified_context())

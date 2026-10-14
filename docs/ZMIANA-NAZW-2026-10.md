@@ -293,7 +293,7 @@ użytymi w kodzie).
 Źródło prawdy dla kodu: `infrastruktura/caddy/e-kancelaria.caddy` (repozytorium aplikacji). Na serwerze:
 `/etc/caddy/witryny/e-kancelaria.caddy` to zwykły plik (nie dowiązanie), dziś identyczny z f274f02; instaluje go
 `skrypty/instaluj-infrastrukture.sh --wykonaj` (kopia, walidacja jako konto `caddy`, `systemctl reload danaco-caddy`).
-Kopia pomocnicza w `danaco-config`: `danaco-serwer-config/services/caddy/server/witryny/e-kancelaria.caddy` (README Caddy:
+Kopia pomocnicza w `danaco-config`: `danaco-server-config/services/caddy/server/witryny/e-kancelaria.caddy` (README Caddy:
 „zmiana w obu miejscach”) — zmienić tak samo.
 
 Zmiana w pliku: blok `handle /silnik/*` -> `handle /engine/*`, matcher `@silnik path /silnik/*` -> `@engine path /engine/*`,
@@ -357,7 +357,7 @@ te same pola `konto`/`zapis` — zmienić tak samo albo usunąć na polecenie w�
 i `wersja_silnika: "produkcja"` w `kontrola-kont/danaco-server.json` to wartości schematu narzędzia wspólnego
 `danaco-code-cli` — bez zmian. Opis `README.md` / `roznice-ze-startem.md` tych miejsc: zaktualizować nazwy jednostek.
 
-`danaco-serwer-config`:
+`danaco-server-config`:
 
 | Plik | Zmiana |
 |---|---|
@@ -487,7 +487,7 @@ kroku B2 (jednostki proxy i monitora działają z tego drzewa, więc scalenie zm
   `ekancelaria-lexarena-engine-staging.service`; oraz `/usr/local/sbin/ekancelaria-alarm.py`, `/usr/local/sbin/ekancelaria-retencja.py`.
   Pliki env wariantu A (`ekancelaria-engine*.env`, `ekancelaria-lexarena-engine*.env`) zostają do kroku E.
   Skasowanie kwarantanny — na polecenie właściciela, po tygodniu bez problemów.
-* **B7. `danaco-config`**: wdrożyć zmiany z kroku A5 (zgodnie z procedurą repozytorium `danaco-serwer-config`, potem
+* **B7. `danaco-config`**: wdrożyć zmiany z kroku A5 (zgodnie z procedurą repozytorium `danaco-server-config`, potem
   `danaco-code-cli zloz` dla miejsc e-kancelarii, `sudo danaco-secrets-index`).
 * **B8. Nowy release engine LexAI Pro** (nowy układ katalogów w release; stary release ma jeszcze `silnik/`, `wtyczka/`,
   `agenci/` i nie nadaje się do nowych jednostek):
@@ -570,7 +570,7 @@ Powrót jest możliwy do końca kroku C bez utraty danych (dane przeniesione `mv
   (`danaco-code-cli zloz`, zero odwołań do `ekancelaria-engine.env`); (2) nikt nie woła już `/silnik/*`: 13.10 jedynym
   wołającym była diagnostyka (`User-Agent: danaco-diagnostic`, cel „e-kancelaria.app: proxy analiz” w
   `diagnostic-config/ustawienia-danaco-server.json` wydania danaco-diagnostic `de78201` na danaco-nexus). Kopia serwerowa
-  (`danaco-serwer-config/diagnostic/server/ustawienia.json`, `/etc/danaco/secrets/danaco-diagnostic/settings.json`) wskazuje
+  (`danaco-server-config/diagnostic/server/ustawienia.json`, `/etc/danaco/secrets/danaco-diagnostic/settings.json`) wskazuje
   `/engine/stan` od 13.10 17:28 UTC i nexus przejął ten cel sąsiada (`data/strony-cele-sasiadow.json`). Diagnostyka
   danaco-server wołała `/silnik/stan` co minutę do 13.10 17:52:02 UTC; po restarcie `danaco-diagnostic.service`
   o 17:54:17 (wydanie `7f59f82`) czyta cel z `/etc/danaco/secrets/danaco-diagnostic/settings.json` i woła

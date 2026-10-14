@@ -27,7 +27,7 @@ Pliki env nie leżą w repozytorium. Zakłada je właściciel albo sesja z `sudo
 2. `ekancelaria-analysis-proxy.env`: dopisać `PROXY_LEXARENA_ENGINE_URL` i `PROXY_LEXARENA_ENGINE_SECRET` (ta sama wartość co `LEXARENA_ENGINE_SECRET`).
 3. `ekancelaria-analysis-service.env`: dopisać dziennik zużycia LexAreny do `ENGINE_ZUZYCIE_INNE`.
 4. Jednostki instaluje `steps/activate` przy wydaniu silnikiem (staging, potem produkcja tym samym wydaniem).
-5. Po zmianie plików env: `sudo danaco-secrets-index` i wpis w `secrets/opisy-sekretow.tsv` (repozytorium `danaco-serwer-config`).
+5. Po zmianie plików env: `sudo danaco-secrets-index` i wpis w `secrets/opisy-sekretow.tsv` (repozytorium `danaco-server-config`).
 
 Użytkownik usługi (`danaco-ekancelaria-analysis`) jest zmieniany w jednym miejscu: `User=` w obu jednostkach `systemd/` oraz pole
 `konto` w `miejsce.json` config Code CLI `e-kancelaria/lexarena`.

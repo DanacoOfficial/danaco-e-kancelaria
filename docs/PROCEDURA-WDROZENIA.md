@@ -57,7 +57,7 @@ danaco-managed-deploy --project $P --program website --check                    
 
 Repozytorium jest źródłem prawdy dla jednostek i nakładek `.d`: programy (`deploy/<program>/systemd/`, instaluje je
 `steps/activate` przy wydaniu) i narzędzia (`tools/e-kancelaria/systemd/`). Witryna Caddy (`e-kancelaria.caddy`) ma źródło
-w danaco-config (`danaco-serwer-config/services/caddy/server/witryny/`, import wprost z repozytorium konfiguracji).
+w danaco-config (`danaco-server-config/services/caddy/server/witryny/`, import wprost z repozytorium konfiguracji).
 
 ```bash
 R=/danaco-server/danaco-projects/danaco-e-kancelaria/repository

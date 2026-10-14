@@ -14,7 +14,7 @@ oraz niedziałający proxy albo generator PDF.
 | `https://e-kancelaria.app/`, `/api/health`, `/cennik`, `/przepisy`, `/engine/stan` (proxy przez bramę), `https://api.e-kancelaria.app/health` (Worker i baza D1) | danaco-diagnostic na danaco-nexus, z zewnątrz (cele `strony.dodatkowe` w ustawieniach danaco-server) | co 60 s | po 2 kolejnych nieudanych cyklach, każdy z dwiema powtórkami po 5 s (1–2 min) |
 | proxy 3100, lex-proxy 3200, lex-instytucje-proxy 3400, generator PDF 3500 (z sekretem), engine 8792 (`/stan`, odpowiedź 200 z `"ok": true`, jedna powtórka po 3 s) | monitor, tryb szybki | co minutę | po 2 kolejnych nieudanych przebiegach |
 | plugin engine, wszystkie konta Claude Code engine (z rezerwą) na cooldown | monitor, tryb szybki (z `/stan` engine) | co minutę | po 2 przebiegach |
-| engine LexArena 8798 (`/stan`, odpowiedź 200 z `"ok": true`, jedna powtórka po 3 s; osobna usługa `ekancelaria-lexarena-engine`, niezależna od engine analiz 8792) | monitor, tryb szybki | co minutę | po 2 kolejnych nieudanych przebiegach |
+| engine LexArena 8798 (`/stan`, odpowiedź 200 z `"ok": true`, jedna powtórka po 3 s; osobna usługa `danaco-e-kancelaria-lexarena`, niezależna od engine analiz 8792) | monitor, tryb szybki | co minutę | po 2 kolejnych nieudanych przebiegach |
 | LexArena: wszystkie jej konta na cooldown (`konta-lexarena`), `config.ok` równe false (`config-lexarena`); bez próbnego biegu modelu, tylko z `/stan` | monitor, tryb szybki | co minutę | po 2 przebiegach; przy leżącej LexArenie zgłasza ją tylko jej wiersz kontroli stanu |
 | kolejka stoi: analizy czekają, a żadna nie jest w toku | monitor, tryb szybki | co minutę | po 5 kolejnych przebiegach (5 min) |
 | same błędy: w ostatniej godzinie co najmniej 3 biegi engine i żaden udany | monitor, tryb szybki | co minutę | po 2 przebiegach |
@@ -23,7 +23,7 @@ oraz niedziałający proxy albo generator PDF.
 | monitor nie pracuje (wynik starszy niż 5 min albo nieczytelny) | danaco-diagnostic | co 10 s | od razu |
 | pozostałe kontrole (certyfikaty, dyski, swap, restarty usług, wyszukiwarka, strefa przepisów, poczta do klientów, dziennik Workera, konta CLI, sprawy z błędem) | monitor, tryb pełny | co 15 min | tylko e-mail (ten sam najwyżej raz na 6 h) |
 
-Usługa `ekancelaria-lexarena-engine` jest też na liście usług kontroli trybu pełnego (czy działa, samoczynne restarty). Proxy wystawia
+Usługa `danaco-e-kancelaria-lexarena` jest też na liście usług kontroli trybu pełnego (czy działa, samoczynne restarty). Proxy wystawia
 jej `/stan` jako `https://e-kancelaria.app/engine/lexarena/stan`; monitoring zewnętrzny w danaco-diagnostic można dopisać
 opcjonalnie.
 
@@ -34,7 +34,7 @@ monitor wyciąga z niego powód (`opis_bledu_konta`): „limit konta (…)” pr
 „błąd <kod>: <treść>”; bez JSON-u zostaje surowy tekst (do 160 znaków).
 
 Kontrola Search Console (tryb pełny, `kontrola_gsc`): sprawa „Kontrola Search Console nie ruszyła”, gdy jednostka
-`ekancelaria-gsc-kontrola` jest w stanie `failed` albo po 10:30 UTC nie ma dzisiejszego pliku
+`danaco-e-kancelaria-gsc-check` jest w stanie `failed` albo po 10:30 UTC nie ma dzisiejszego pliku
 `kontrola-RRRR-MM-DD.json` w `/danaco-server/danaco-services/logs/danaco-e-kancelaria/production/gsc/` (timer startuje
 08:20 UTC z opóźnieniem do 10 min). Bez tej kontroli nie idą też codzienne zgłoszenia do Indexing API (`ExecStartPost`).
 Jednostka monitor działa jako root z `ProtectSystem=strict`, więc odczyt katalogu `gsc/` (0750 admin) i `systemctl is-failed`
@@ -55,13 +55,13 @@ nie wraca przez 3 minuty, przychodzi osobne powiadomienie „Wraca do normy”.
 
 ### Polecenia
 - Tryb pełny: `sudo /usr/bin/python3 /usr/local/sbin/danaco-e-kancelaria-monitor.py` (timer `danaco-e-kancelaria-monitor.timer`).
-- Tryb szybki: `… danaco-e-kancelaria-monitor.py --szybka` (timer `ekancelaria-monitor-szybki.timer`).
+- Tryb szybki: `… danaco-e-kancelaria-monitor.py --szybka` (timer `danaco-e-kancelaria-monitor-fast.timer`).
 - Próba bez zapisu, bez poczty i bez próbnego biegu: `--test-run` albo `--szybka --test-run`.
 - Testy: `python3 -m unittest discover -s tools/e-kancelaria/monitoring -p 'test_*.py'`.
 - Instalacja: `tools/e-kancelaria/skrypty/instaluj-infrastrukture.sh` (podgląd), potem `--wykonaj`.
 
 ## Kto korzysta
-Jednostki `danaco-e-kancelaria-monitor.service` i `ekancelaria-monitor-szybki.service` (root) na danaco-server, usługa
+Jednostki `danaco-e-kancelaria-monitor.service` i `danaco-e-kancelaria-monitor-fast.service` (root) na danaco-server, usługa
 danaco-diagnostic (czyta wynik trybu szybkiego), właściciel (e-mail i push), koordynator wdrożeń.
 
 ## Wykaz
@@ -71,12 +71,12 @@ danaco-diagnostic (czyta wynik trybu szybkiego), właściciel (e-mail i push), k
 | `monitor_ekancelaria.py` | monitor: tryb pełny (e-mail) i szybki (wynik dla danaco-diagnostic) | agenci e-kancelarii | tak |
 | `test_monitor.py` | testy monitor bez sieci | agenci e-kancelarii | tak |
 
-Stan monitor na serwerze (poza repozytorium): `/var/lib/ekancelaria-monitor/` — znaczniki ciszy e-maili, `bieg-engine`
+Stan monitor na serwerze (poza repozytorium): `/danaco-server/danaco-projects/danaco-e-kancelaria/environments/production/data/monitor/` — znaczniki ciszy e-maili, `bieg-engine`
 (wynik ostatniego biegu), `bieg.blokada`, `szybka.json` (liczniki potwierdzeń trybu szybkiego), `generator.json`,
 `restarty.json`, `konta-cli`, `ostatni-bieg`.
 
 ## Sprzątanie
-W repozytorium nic nie jest czyszczone automatycznie. Stan w `/var/lib/ekancelaria-monitor/` monitor nadpisuje sam;
+W repozytorium nic nie jest czyszczone automatycznie. Stan w `/danaco-server/danaco-projects/danaco-e-kancelaria/environments/production/data/monitor/` monitor nadpisuje sam;
 usunięcie `szybka.json` zeruje liczniki potwierdzeń. Wycofanie trybu szybkiego: wyłączyć
-`ekancelaria-monitor-szybki.timer` i usunąć przez `rm` plik `e-kancelaria.json` z `dane/kontrole/` diagnostyki (inaczej
+`danaco-e-kancelaria-monitor-fast.timer` i usunąć przez `rm` plik `e-kancelaria.json` z `dane/kontrole/` diagnostyki (inaczej
 jego nieświeży wynik da alarm krytyczny o braku monitor).

@@ -13,7 +13,7 @@ mark: Danaco Core CRS
 
 ## 1. Cel i zakres
 
-Monitor `ekancelaria-monitor` działa na danaco-server, więc nie zgłosi awarii samego serwera. Ten monitoring liczy się na
+Monitor `danaco-e-kancelaria-monitor` działa na danaco-server, więc nie zgłosi awarii samego serwera. Ten monitoring liczy się na
 danaco-nexus, w innej sieci i z własnym serwerem pocztowym, więc alarm dochodzi także wtedy, gdy danaco-server nie żyje.
 
 | Kontrola | Adres | Warunek poprawności |

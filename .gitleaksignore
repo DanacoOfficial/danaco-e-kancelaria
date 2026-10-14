@@ -1,0 +1,7 @@
+# Fałszywe trafienia gitleaks (F11.5, 14.10.2026, sprawdzone bez wypisywania wartości): atrapy kluczy Stripe w testach
+# (sk_test_ z samych liter, whsec_ testowy). Pola access_token w dokumentacja/*-20260902.json NIE są tu wyciszone
+# (zgłoszone do oceny i rotacji).
+080eddb89bcfd18cab75c4942359d36a15808c3b:aplikacja/src/lib/statystyki-platnosci.test.ts:stripe-access-token:69
+08d26202a24477897d1dc07170afd45f7e70018b:aplikacja/src/lib/statystyki-platnosci.test.ts:stripe-access-token:51
+48efb584d709c719dc4a4812379bbfbd2881b03e:aplikacja/src/lib/statystyki-platnosci.test.ts:stripe-access-token:14
+961b4818cc9c9dcc6aa6124efe2465c7918cb9e4:src/lib/stripe-signature.test.ts:generic-api-key:7

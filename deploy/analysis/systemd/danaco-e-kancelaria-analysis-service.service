@@ -4,7 +4,7 @@ After=network.target
 
 [Service]
 Type=simple
-User=danaco-ekancelaria-analysis
+User=danaco-e-kancelaria-lexai-pro
 Group=danaco-projekty
 WorkingDirectory=@PROJECT_DIR@/environments/production/analysis/current/services/e-kancelaria/analysis/engine
 EnvironmentFile=/etc/danaco/secrets/e-kancelaria-app/ekancelaria-analysis-service.env

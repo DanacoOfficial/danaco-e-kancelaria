@@ -5,10 +5,10 @@ After=network.target
 [Service]
 Type=simple
 # Jedyne miejsce zmiany użytkownika usługi (razem z polem `konto` w miejsce.json config e-kancelaria/lexarena w Code CLI).
-User=danaco-ekancelaria-analysis
+User=danaco-e-kancelaria-lexai-pro
 Group=danaco-projekty
-# Grupa konta engine daje odczyt złożonej konfiguracji Code CLI (magazyn miejsc: root:danaco-ekancelaria-analysis 0750).
-SupplementaryGroups=danaco-ekancelaria-analysis
+# Grupa konta engine daje odczyt złożonej konfiguracji Code CLI (magazyn miejsc: root:danaco-e-kancelaria-lexai-pro 0750).
+SupplementaryGroups=danaco-e-kancelaria-lexai-pro
 # Dane sesji tylko dla konta usługi.
 UMask=0077
 WorkingDirectory=@PROJECT_DIR@/environments/production/lexarena/current/services/e-kancelaria/lexarena/engine

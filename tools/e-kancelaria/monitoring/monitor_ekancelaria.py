@@ -87,7 +87,7 @@ ADRESY = {
     "api zdrowia": "https://e-kancelaria.app/api/health",
     "ikona iOS": "https://e-kancelaria.app/apple-icon",
     "Worker": "https://api.e-kancelaria.app/health",
-    "proxy engine (brama)": "https://e-kancelaria.app/engine/stan",
+    "proxy analiz": "https://e-kancelaria.app/engine/stan",
     "robots.txt": "https://e-kancelaria.app/robots.txt",
     "mapa witryny": "https://e-kancelaria.app/sitemap-index.xml",
 }

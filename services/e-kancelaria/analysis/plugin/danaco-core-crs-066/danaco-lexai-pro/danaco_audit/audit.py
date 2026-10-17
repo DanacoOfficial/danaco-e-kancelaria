@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """
-DanacoAudit — bramki jakości Gate 0–4 + system blokad.
+DanacoAudit — kontrole jakości Gate 0–4 + system blokad.
 
 Piąty (ostatni) moduł w łańcuchu — wywoływany po DanacoDraft. Pokrywa stare moduły:
-  bramki-jakosci, system-blokad, walidator-*, dopasowanie-twierdzen,
+  kontrole-jakosci, system-blokad, walidator-*, dopasowanie-twierdzen,
   taksonomia-bledow, taksonomia-twierdzen, tryb-zrodla, lista-kontrolna.
 
-Pięć bramek (Gate 0–4) wykonywanych sekwencyjnie:
+Pięć kontroli (Gate 0–4) wykonywanych sekwencyjnie:
 
 GATE 0 — REŻIM SPRAWY
   Sprawdzenie czy wybrany profil pisma pasuje do reżimu:
@@ -45,7 +45,7 @@ System blokad:
 Po Audicie zapisuje:
   audit_wynik:    { gate0..gate4: pass/fail/szczegoly }
   lista_kontrolna: 15 punktów (z _legacy)
-  blokady_aktywne: lista blokad jeśli któraś bramka nie przeszła
+  blokady_aktywne: lista blokad jeśli któraś kontrola nie przeszła
   ostateczna_zgodnosc: True/False
   etap: AUDIT_OK lub BLOKADA
   checkpoint: 'po-audit'
@@ -338,7 +338,7 @@ def gate2_dowody(idx: DanacoIndex, draft: dict) -> dict:
             'ok': False,
             'gate': 'GATE_2_DOWODY',
             'blokada': 'KRYTYCZNA',
-            'opis': "Bramka źródłowa nie przeszła:\n  - " + "\n  - ".join(problemy),
+            'opis': "Kontrola źródłowa nie przeszła:\n  - " + "\n  - ".join(problemy),
         }
     return {
         'ok': True,
@@ -419,7 +419,7 @@ def gate3_prawo(idx: DanacoIndex) -> dict:
             'ok': False,
             'gate': 'GATE_3_PRAWO',
             'blokada': 'WYSOKA',
-            'opis': "Bramka prawna:\n  - " + "\n  - ".join(problemy),
+            'opis': "Kontrola prawna:\n  - " + "\n  - ".join(problemy),
             'ostrzezenia': ostrzezenia,
         }
     wynik = {'ok': True, 'gate': 'GATE_3_PRAWO'}
@@ -486,7 +486,7 @@ def gate4_formalia_narracyjnosc(draft: dict, idx: DanacoIndex = None) -> dict:
             'ok': False,
             'gate': 'GATE_4_FORMALIA',
             'blokada': 'WYSOKA',
-            'opis': "Bramka formalna i narracyjna:\n  - " + "\n  - ".join(problemy),
+            'opis': "Kontrola formalna i narracyjna:\n  - " + "\n  - ".join(problemy),
         }
         if ostrzezenia:
             wynik['ostrzezenia'] = ostrzezenia
@@ -963,7 +963,7 @@ def wykonaj_liste_kontrolna(idx: DanacoIndex, naglowek: dict, draft: dict, gates
 def uruchom_audit(root: str, sygnatura: str, force: bool = False,
                   rygor_styl: str = 'liberalny') -> dict:
     """
-    Uruchamia DanacoAudit: 5 bramek Gate 0–4 + Gate 5 (zarzuty) + Gate 6 (styl)
+    Uruchamia DanacoAudit: 5 kontroli Gate 0–4 + Gate 5 (zarzuty) + Gate 6 (styl)
     + 15-punktowa lista kontrolna.
 
     Args:
@@ -984,7 +984,7 @@ def uruchom_audit(root: str, sygnatura: str, force: bool = False,
     if not draft:
         raise AuditError("DanacoAudit: brak draft_pisma. Najpierw DanacoDraft.")
 
-    # Wykonanie 5 bramek + Gate 5 (zarzuty zaskarżeniowe) + Gate 6 (styl)
+    # Wykonanie 5 kontroli + Gate 5 (zarzuty zaskarżeniowe) + Gate 6 (styl)
     gates = [
         gate0_rezim(naglowek, draft),
         gate1_dopuszczalnosc(naglowek, draft),
@@ -1088,7 +1088,7 @@ def uruchom_audit(root: str, sygnatura: str, force: bool = False,
         'komunikat': (
             f"DanacoAudit {'OK' if ostateczna_zgodnosc else 'BLOKADA'} — "
             f"sprawa {sygnatura}: {lista['pass']}/{lista['liczba_punktow']} punktów listy kontrolnej, "
-            f"{sum(1 for g in gates if g['ok'])}/{len(gates)} bramek przeszło."
+            f"{sum(1 for g in gates if g['ok'])}/{len(gates)} kontroli przeszło."
         ),
     }
 

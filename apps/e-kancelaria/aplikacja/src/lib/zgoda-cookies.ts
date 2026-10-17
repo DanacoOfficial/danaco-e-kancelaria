@@ -1,4 +1,4 @@
-// Wspólne stałe zgody na cookies: baner, pasek CTA, powitanie i bramka analityki czytają ten sam klucz.
+// Wspólne stałe zgody na cookies: baner, pasek CTA, powitanie i blokada analityki czytają ten sam klucz.
 
 export const CIASTKO_ZGODY = "cookie_consent";
 export const ZDARZENIE_ZGODY = "cookie-consent:change";

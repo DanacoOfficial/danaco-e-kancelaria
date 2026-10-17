@@ -1,7 +1,7 @@
 // Klient repozytorium instytucji — wołany wyłącznie po stronie serwera (SSR).
 // Nigdy nie sięga bazy wprost: idzie przez proxy na 127.0.0.1:3400
 // (instytucje_proxy.py), który realizuje białą listę czynności, limity czasu
-// i bramkę współbieżności, a dalej przez sieć prywatną do API na danaco-data.
+// i limit współbieżności, a dalej przez sieć prywatną do API na danaco-data.
 // Wzorzec: src/lib/przepisy.ts (strefa przepisów).
 
 const PROXY = process.env.INSTYTUCJE_PROXY_URL || "http://127.0.0.1:3400";
@@ -10,7 +10,7 @@ type Koperta<T> = { ok: boolean; dane?: T; kod?: string; przyczyna?: string };
 
 export type WynikProxy<T> = { dane: T | null; blad: string | null };
 
-// Proxy czeka do 5 s na miejsce w bramce i do PROXY_LIMIT_S (8 s) na API; klient czeka dłużej o sekundę na sieć,
+// Proxy czeka do 5 s na wolne miejsce w kolejce i do PROXY_LIMIT_S (8 s) na API; klient czeka dłużej o sekundę na sieć,
 // żeby poprawna, choć wolniejsza odpowiedź proxy nie była pokazywana jako awaria.
 const W = Number(process.env.INSTYTUCJE_LIMIT_MS);
 export const LIMIT_INSTYTUCJI_MS = Number.isFinite(W) && W > 0 ? W : 14_000;

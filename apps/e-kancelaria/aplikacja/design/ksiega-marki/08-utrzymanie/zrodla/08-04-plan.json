@@ -11,11 +11,11 @@
    "miara": "document.fonts.check zwraca prawdę dla wszystkich wag używanych w stylach.",
    "ryzyko": "żadne", "czas": "jeden dzień",
    "dlaczego_teraz": "To są wady, które dziś zmieniają wygląd produktu bez niczyjej wiedzy. Naprawa jest jednolinijkowa, a odkłada się ją latami."},
-  {"nr": 3, "nazwa": "Brama scalenia",
+  {"nr": 3, "nazwa": "Kontrola przed scaleniem",
    "co": "Kontrola pakietu wpięta w potok budowania. Od tej chwili nowa wartość wpisana wprost nie wchodzi do gałęzi głównej.",
    "miara": "Kontrola przechodzi na gałęzi głównej i zatrzymuje scalenie przy naruszeniu.",
    "ryzyko": "niskie", "czas": "dwa dni",
-   "dlaczego_teraz": "Bez bramy każdy kolejny etap odzyskuje mniej, niż w tym czasie przybywa. To jedyny etap, który zmienia kierunek, a nie tylko stan."},
+   "dlaczego_teraz": "Bez kontroli przed scaleniem każdy kolejny etap odzyskuje mniej, niż w tym czasie przybywa. To jedyny etap, który zmienia kierunek, a nie tylko stan."},
   {"nr": 4, "nazwa": "Przycisk jako jeden komponent",
    "co": "Pięćdziesiąt trzy łańcuchy klas na stronie głównej zastąpione trzema wariantami w trzech rozmiarach. Trzydzieści pięć z nich użyto raz, więc nie są wariantami.",
    "miara": "Liczba różnych łańcuchów klas na elementach sterujących: 53 → 9.",
@@ -35,11 +35,11 @@
    "co": "Sto sześćdziesiąt trzy deklaracje barwy w miarę dotykania plików. Bez osobnego zadania, bez zamrażania gałęzi.",
    "miara": "Udział deklaracji barwy z tokenem: 71 % → 100 %.",
    "ryzyko": "żadne", "czas": "w tle, kwartał",
-   "dlaczego_ostatni": "Bez bramy z etapu 3 ta praca się cofa. Z bramą dzieje się sama."}
+   "dlaczego_ostatni": "Bez kontroli z etapu 3 ta praca się cofa. Z kontrolą dzieje się sama."}
  ],
  "czego_nie_robimy": [
   {"co": "Dnia przełączenia", "dlaczego": "Jednoczesna wymiana wszystkich stylów w produkcie, który sprzedaje codziennie, to ryzyko bez odpowiadającej mu korzyści."},
-  {"co": "Zamrożenia gałęzi", "dlaczego": "Zamrożenie zamienia migrację w wyścig z zespołem produktowym. Brama scalenia daje ten sam skutek bez wyścigu."},
+  {"co": "Zamrożenia gałęzi", "dlaczego": "Zamrożenie zamienia migrację w wyścig z zespołem produktowym. Kontrola przed scaleniem daje ten sam skutek bez wyścigu."},
   {"co": "Przepisywania widoków, których nikt nie dotyka", "dlaczego": "Widok niezmieniany od roku nie generuje kosztu. Przepisanie go generuje ryzyko."},
   {"co": "Osobnego zadania na resztę literałów", "dlaczego": "Zadanie na dług techniczny bez terminu jest zadaniem, które nigdy nie wchodzi do sprintu. Reguła przeglądu wchodzi do każdego."}
  ],

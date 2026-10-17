@@ -4,7 +4,7 @@ import { zuzyjZapytanieAi } from "@/lib/limit-lex-ai";
 import { BUDZET } from "@/lib/rozmowa-kontrakt";
 import { pobierzSesje } from "@/lib/rozmowa-sesja";
 import { zbudujStrumien } from "@/lib/rozmowa-strumien";
-import { blad, granicaZapytan, sprawdzZrodlo, NAGLOWKI_SSE } from "@/lib/rozmowa-brama";
+import { blad, granicaZapytan, sprawdzZrodlo, NAGLOWKI_SSE } from "@/lib/rozmowa-wejscie";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

@@ -23,7 +23,7 @@ import { spisJednostek, kluczDoSegmentu } from "@/app/repozytorium/przepisy-prox
 
 export const revalidate = 86400;
 
-// Okno spisu jednostek dla aktów spoza bramki indeksacji — tyle, ile daje
+// Okno spisu jednostek dla aktów spoza listy indeksacji — tyle, ile daje
 // jeden odczyt z bazy w około sekundę; dalsze jednostki są w repozytorium.
 const OKNO_POZA_INDEKSEM = 24;
 
@@ -47,7 +47,7 @@ export async function generateMetadata({ params }: { params: Promise<{ akt: stri
     description: opis,
     alternates: { canonical: adres },
     openGraph: { title: w.nazwa, description: opis, url: adres, siteName: "e-kancelaria.app", locale: "pl_PL", type: "website", images: [{ url: "https://e-kancelaria.app/og-image.png", width: 1200, height: 630, alt: w.nazwa }] },
-    // Bramka indeksacji: do wyszukiwarek wchodzą wyłącznie akty z jawnej listy.
+    // Kontrola indeksacji: do wyszukiwarek wchodzą wyłącznie akty z jawnej listy.
     // Pozostałe mają stronę, bo karta wyniku prowadzi do nich odsyłaczem —
     // ale nie wchodzą do indeksu i nie ma ich w sitemapie.
     robots: w.indeksowany ? { index: true, follow: true } : { index: false, follow: true },

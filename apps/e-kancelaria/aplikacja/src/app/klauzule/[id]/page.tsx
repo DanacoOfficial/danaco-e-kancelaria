@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { czyZalogowany } from "@/lib/sesja";
 import { kartaKlauzuli } from "@/lib/repozytorium-lex";
-import UkladBazy, { BramkaBazy, BladOdczytu } from "@/components/lex/UkladBazy";
+import UkladBazy, { ZaproszenieBazy, BladOdczytu } from "@/components/lex/UkladBazy";
 
 export const metadata: Metadata = {
   title: "Klauzula niedozwolona — baza Danaco LEX",
@@ -38,7 +38,7 @@ export default async function StronaKlauzuli({ params }: Props) {
       podtytul={k ? [k.branza, k.status_rejestr].filter(Boolean).join(" · ") || undefined : undefined}
     >
       {!zalogowany ? (
-        <BramkaBazy sciezkaPowrotu={sciezkaPowrotu} co="Rejestr klauzul niedozwolonych" />
+        <ZaproszenieBazy sciezkaPowrotu={sciezkaPowrotu} co="Rejestr klauzul niedozwolonych" />
       ) : !karta || !k ? (
         <BladOdczytu co="karta klauzuli" />
       ) : (

@@ -3,8 +3,8 @@
 # Wdrożenie Workera lexai-worker (api.e-kancelaria.app) wyłącznie z zatwierdzonego commita (KOD-WYDANIA-13).
 #
 #   release-worker.sh              podgląd kroków
-#   release-worker.sh --test-run      bramki (tsc, vitest) i wrangler deploy --dry-run; Cloudflare bez zmian
-#   release-worker.sh --wykonaj    bramki, potem wrangler deploy z SHA w --tag i --message
+#   release-worker.sh --test-run      kontrole (tsc, vitest) i wrangler deploy --dry-run; Cloudflare bez zmian
+#   release-worker.sh --wykonaj    kontrole, potem wrangler deploy z SHA w --tag i --message
 #   release-worker.sh --rollback [WERSJA]   wrangler rollback (bez WERSJI: poprzednia)
 #   release-worker.sh --lista      wrangler deployments list
 #
@@ -54,7 +54,7 @@ ZD=$(ssh "$NEXUS" 'mktemp -d /tmp/ekancelaria-worker.XXXXXX' </dev/null)
 trap 'ssh "$NEXUS" "rm -rf $ZD" </dev/null' EXIT
 # Monorepo (P11.7): kod Workera w apps/e-kancelaria/worker; na nexusie jako $ZD/worker (--strip-components=2).
 git -C "$REPO" archive "$SHA" apps/e-kancelaria/worker | ssh "$NEXUS" "tar -x --strip-components=2 -C $ZD"
-echo "== Bramki (tsc, vitest)"
+echo "== Kontrole (tsc, vitest)"
 ssh "$NEXUS" "cd $ZD/worker && npm ci --ignore-scripts --no-audit --no-fund >/dev/null && npx tsc --noEmit && VITE_CONFIG_NATIVE_IGNORE_WARNING=true npx vitest run" </dev/null
 
 if [ "$TRYB" = --test-run ]; then

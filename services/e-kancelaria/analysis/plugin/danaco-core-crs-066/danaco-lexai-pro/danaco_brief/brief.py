@@ -3,7 +3,7 @@
 DanacoBrief — wywiad o sprawie, ustalenie reżimu, trybu pracy, sygnatury.
 
 Pierwszy moduł wywoływany przez workflow.py. Bez Brief'a żaden inny moduł
-nie zadziała — to brama wejściowa.
+nie zadziała — to warunek wejścia.
 
 TWARDE wymuszenia (--force NIE pomaga):
 - Sygnatura sprawy musi być ustalona (czyściutka, znormalizowana)

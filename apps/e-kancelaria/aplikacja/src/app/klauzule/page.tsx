@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { czyZalogowany } from "@/lib/sesja";
 import { wykazKlauzul } from "@/lib/repozytorium-lex";
-import UkladBazy, { BramkaBazy, BladOdczytu, Stronicowanie } from "@/components/lex/UkladBazy";
+import UkladBazy, { ZaproszenieBazy, BladOdczytu, Stronicowanie } from "@/components/lex/UkladBazy";
 
 export const metadata: Metadata = {
   title: "Klauzule niedozwolone — baza Danaco LEX",
@@ -43,7 +43,7 @@ export default async function StronaKlauzul({ searchParams }: Props) {
       podtytul="Rejestr postanowień wzorców umów uznanych za niedozwolone, z sygnaturą wyroku i branżą."
     >
       {!zalogowany ? (
-        <BramkaBazy sciezkaPowrotu={adresBazowy} co="Rejestr klauzul niedozwolonych" />
+        <ZaproszenieBazy sciezkaPowrotu={adresBazowy} co="Rejestr klauzul niedozwolonych" />
       ) : wykaz === null ? (
         <BladOdczytu co="rejestr klauzul" />
       ) : (

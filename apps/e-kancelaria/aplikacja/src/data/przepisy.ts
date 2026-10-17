@@ -1,5 +1,5 @@
 // Strefa przepisów — jawna lista aktów i artykułów wpuszczonych do indeksu.
-// Rozszerzać wyłącznie po pomiarze (bramka indeksacji), partiami, nie zapytaniem
+// Rozszerzać wyłącznie po pomiarze (kontrola indeksacji), partiami, nie zapytaniem
 // do bazy. Każdy wpis staje się indeksowaną stroną; wszystko poza listą jest noindex.
 
 export type AktPrzepisow = {
@@ -74,11 +74,11 @@ export function adresArtykulu(slugAktu: string, numer: string): string {
 }
 
 // ── Katalog aktów rozpoznawanych przez interfejs ────────────────────────────
-// Powyższa lista AKTY_PRZEPISOW to bramka indeksacji: co na niej stoi, dostaje
+// Powyższa lista AKTY_PRZEPISOW to lista indeksacji: co na niej stoi, dostaje
 // stronę wpuszczoną do Google i wpis w sitemapie. Katalog poniżej jest szerszy
 // i służy do czegoś innego: karta wyniku wyszukiwarki zna jedenaście skrótów
 // aktów i buduje z nich odsyłacze. Bez tego katalogu cztery z nich prowadziły
-// do 404 (pomiar 05.09.2026: KPK, KSH, ORD, KW). Akty spoza bramki indeksacji
+// do 404 (pomiar 05.09.2026: KPK, KSH, ORD, KW). Akty spoza listy indeksacji
 // mają stronę czytaną z bazy na żywo, oznaczoną `noindex` i nieobecną w sitemapie.
 export type WpisKatalogu = {
   skrot: string;

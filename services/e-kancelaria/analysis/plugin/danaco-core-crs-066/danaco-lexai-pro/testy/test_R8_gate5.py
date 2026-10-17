@@ -172,7 +172,7 @@ def test_gate5_akceptuje_hierarchie_mat_proc():
 # ─────────── Pełen audyt z Gate 5 ───────────
 
 def test_pelen_audyt_z_gate5_pass():
-    """End-to-end: audyt z 6 bramkami przechodzi gdy zarzuty są OK."""
+    """End-to-end: audyt z 6 kontrolami przechodzi gdy zarzuty są OK."""
     with tempfile.TemporaryDirectory() as tmp:
         idx, syg = _setup_vault(tmp, profil='apelacja', rezim='karny',
                                   zarzuty=[_ok_zarzut()])
@@ -182,13 +182,13 @@ def test_pelen_audyt_z_gate5_pass():
         idx.save('rejestr_argumentow', {'lista': [], 'liczba': 3})
         idx.save('macierz_ryzyka', {'lista': [], 'liczba': 3})
 
-        # Spróbuj uruchomić audyt - może paść na innych bramkach,
+        # Spróbuj uruchomić audyt - może paść na innych kontrolach,
         # więc sprawdzamy tylko że gate5 jest w wyniku
         try:
             wynik = uruchom_audit(tmp, syg, force=True)
             assert 'gate5' in wynik['gates']
         except Exception:
-            # Inne bramki mogą padać (gate2 dowody, gate3 prawo) — nie testujemy ich tu
+            # Inne kontrole mogą padać (gate2 dowody, gate3 prawo) — nie testujemy ich tu
             pass
 
 

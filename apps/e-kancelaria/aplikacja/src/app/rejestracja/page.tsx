@@ -31,7 +31,7 @@ export default function RejestracjaPage() {
 
   // Sciezka powrotu przychodzi w adresie i idzie do Workera, zeby po
   // potwierdzeniu adresu klient wrocil tam, gdzie zaczynal — razem z fraza,
-  // ktora wpisal przed bramka.
+  // ktora wpisal przed logowaniem.
   // Rejestracja kancelarii (?typ=kancelaria, przycisk na stronie głównej): po potwierdzeniu adresu
   // konto otwiera się na planach z wyróżnionym planem Kancelaria.
   const kancelaria = useParametrAdresu("typ") === "kancelaria";
@@ -39,7 +39,7 @@ export default function RejestracjaPage() {
   const powrot = powrotZAdresu ?? (kancelaria ? "/panel/plan?plan=konto-kancelaria" : null);
 
   // Fraza wyciagnieta ze sciezki powrotu sluzy wylacznie do pokazania klientowi,
-  // ze jego zapytanie nie przepadlo na bramce.
+  // ze jego zapytanie nie przepadlo przy logowaniu.
   let fraza: string | null = null;
   if (powrot) {
     const znak = powrot.indexOf("?");

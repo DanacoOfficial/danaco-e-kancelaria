@@ -65,7 +65,7 @@
     },
     {
      "nr": "2.2",
-     "tytul": "Walidator kontrastu jako brama scalenia",
+     "tytul": "Walidator kontrastu jako warunek scalenia",
      "katalog": "barwy",
      "stan": "szkic"
     },
@@ -329,7 +329,7 @@
     },
     {
      "nr": "8.2",
-     "tytul": "Kontrole maszynowe jako brama scalenia",
+     "tytul": "Kontrole maszynowe jako warunek scalenia",
      "katalog": "kontrole",
      "stan": "szkic"
     },

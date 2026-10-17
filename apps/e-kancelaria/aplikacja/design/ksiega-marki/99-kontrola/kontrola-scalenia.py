@@ -1,12 +1,12 @@
 # -*- coding: utf-8 -*-
-"""Brama scalenia — jedno polecenie zamiast pięciu.
+"""Kontrola scalenia — jedno polecenie zamiast pięciu.
 
 Kontrola uruchamiana ręcznie działa dopóty, dopóki ktoś o niej pamięta. Pakiet ma
 pięć kontroli i pięć osobnych poleceń — czyli pięć okazji, żeby o którejś zapomnieć.
 Ten skrypt uruchamia komplet, wypisuje jedną tabelę i zwraca jeden kod wyjścia.
 
-    python3 brama.py            (katalog roboczy albo gotowe wydanie)
-    python3 brama.py --cicho    (tylko podsumowanie)
+    python3 kontrola-scalenia.py            (katalog roboczy albo gotowe wydanie)
+    python3 kontrola-scalenia.py --cicho    (tylko podsumowanie)
 """
 import pathlib, shutil, subprocess, sys, time
 
@@ -75,7 +75,7 @@ def brakuje_narzedzia(polecenie):
 
 if __name__ == "__main__":
     cicho = "--cicho" in sys.argv
-    print(f"brama scalenia · {'wydanie' if WYDANIE else 'katalog roboczy'} · {KORZEN}\n")
+    print(f"kontrola scalenia · {'wydanie' if WYDANIE else 'katalog roboczy'} · {KORZEN}\n")
     wiersze, bledy = [], 0
     for opis, polecenie, nazwy in KONTROLE:
         skrypt = znajdz(*nazwy)
@@ -84,7 +84,7 @@ if __name__ == "__main__":
         if brakuje_narzedzia(polecenie):
             wiersze.append(("—", opis, f"brak {polecenie} w systemie", 0.0)); continue
         kod, out, err, czas = uruchom(polecenie, skrypt)
-        # Każda kontrola wypisuje linię „PODSUMOWANIE: …”. Bez tej umowy brama
+        # Każda kontrola wypisuje linię „PODSUMOWANIE: …”. Bez tej umowy kontrola
         # brała ostatnią linię wyjścia, a ta bywała przypadkowym szczegółem.
         linie = [l.strip() for l in out.splitlines() if l.strip()]
         umowione = [l for l in linie if l.startswith("PODSUMOWANIE:")]
@@ -106,7 +106,7 @@ if __name__ == "__main__":
               + (f"   [{czas:.1f} s]" if czas else ""))
     print()
     if bledy:
-        print(f"BRAMA ZAMKNIĘTA — {bledy} z {len(wiersze)} kontroli zgłasza uwagi.")
+        print(f"SCALENIE WSTRZYMANE — {bledy} z {len(wiersze)} kontroli zgłasza uwagi.")
     else:
-        print(f"BRAMA OTWARTA — {len(wiersze)} kontroli bez uwag.")
+        print(f"SCALENIE DOZWOLONE — {len(wiersze)} kontroli bez uwag.")
     sys.exit(1 if bledy else 0)

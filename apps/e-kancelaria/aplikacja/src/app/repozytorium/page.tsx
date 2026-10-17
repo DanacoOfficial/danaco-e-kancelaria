@@ -6,7 +6,7 @@ import Footer from "@/components/layout/Footer";
 import { czyZalogowany } from "@/lib/sesja";
 import { KATALOG_AKTOW, segmentJednostki, jednostkaCzytelnie } from "@/data/przepisy";
 import { szukajJednostek, kluczDoSegmentu, type TrafienieJednostki } from "./przepisy-proxy";
-import BramkaKonta from "./BramkaKonta";
+import ZaproszenieKonta from "./ZaproszenieKonta";
 
 export const metadata: Metadata = {
   title: "Repozytorium bazy Danaco LEX",
@@ -81,7 +81,7 @@ export default async function StronaRepozytorium({ searchParams }: Props) {
 
           <div className="mt-8">
             {!zalogowany ? (
-              <BramkaKonta sciezkaPowrotu={sciezkaPowrotu} />
+              <ZaproszenieKonta sciezkaPowrotu={sciezkaPowrotu} />
             ) : (
               <>
                 {/* Wejścia do pozostałych zbiorów bazy. Bez nich komentarze,

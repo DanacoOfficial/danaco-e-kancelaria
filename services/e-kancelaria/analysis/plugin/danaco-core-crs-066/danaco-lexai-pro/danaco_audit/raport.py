@@ -8,12 +8,12 @@ Generuje executive summary z wyniku audytu w trzech formatach:
 - `AUDIT_REPORT.html` — czytelny raport HTML (responsywny, drukowalny)
 
 Konwencja kolorystyczna:
-- 🟢 ZIELONY — wszystkie 5 bramek PASS, pewność ≥ 85%, brak ryzyk wysokich
-- 🟡 ŻÓŁTY  — wszystkie bramki PASS, ale pewność 60–85% lub są ryzyka wysokie
-- 🔴 CZERWONY — co najmniej jedna bramka FAIL lub pewność < 60%
+- 🟢 ZIELONY — wszystkie 5 kontroli PASS, pewność ≥ 85%, brak ryzyk wysokich
+- 🟡 ŻÓŁTY  — wszystkie kontrole PASS, ale pewność 60–85% lub są ryzyka wysokie
+- 🔴 CZERWONY — co najmniej jedna kontrola FAIL lub pewność < 60%
 
 Pewność % to heurystyka oparta na:
-- liczba bramek PASS (gate0..gate4) / 5 → 0..50 pp
+- liczba kontroli PASS (gate0..gate4) / 5 → 0..50 pp
 - liczba pkt listy kontrolnej PASS / 15 → 0..40 pp
 - udział atutów własnych w rejestrze argumentów (≥3) → 0..10 pp
 
@@ -52,7 +52,7 @@ def _normalizuj_liste(z_vault) -> list:
 def _oblicz_pewnosc_pct(gates: list, lista: dict, vault: dict) -> int:
     """Pewność % w skali 0–100."""
     pkt = 0
-    # 50 pp z bramek (skalowane do liczby gates — może być 5 lub 6 z R8)
+    # 50 pp z kontroli (skalowane do liczby gates — może być 5 lub 6 z R8)
     pass_gates = sum(1 for g in gates if g.get('ok'))
     if gates:
         pkt += int(pass_gates / len(gates) * 50)
@@ -203,7 +203,7 @@ def raport_audytowy(idx: DanacoIndex, gates: list, lista: dict,
 
     Args:
         idx: DanacoIndex z załadowanym vault
-        gates: lista wyników bramek (output gate0..gate4)
+        gates: lista wyników kontroli (output gate0..gate4)
         lista: wynik 15-punktowej listy kontrolnej
         blokady_aktywne: lista blokad (z głównej funkcji audytu)
         naglowek: vault.naglowek_sprawy
@@ -225,7 +225,7 @@ def raport_audytowy(idx: DanacoIndex, gates: list, lista: dict,
     pewnosc = _oblicz_pewnosc_pct(gates, lista, vault)
     kolor = _kolor_dla_pewnosci(gates, pewnosc, blokady_krytyczne)
 
-    # Mapowanie nazw bramek
+    # Mapowanie nazw kontroli
     nazwy_gate = {
         'GATE_0_REZIM': 'Gate 0 — Profil/reżim',
         'GATE_1_DOPUSZCZALNOSC': 'Gate 1 — Dopuszczalność',
@@ -344,8 +344,8 @@ def renderuj_md(raport: dict) -> str:
     out.append(f"**Data audytu:** {raport['data_audytu']}")
     out.append('')
 
-    # Bramki
-    out.append('## Bramki jakości')
+    # Kontrole
+    out.append('## Kontrole jakości')
     out.append('')
     for g in raport['gates']:
         ikon = {'PASS': '✓', 'WARN': '⚠', 'FAIL': '✗'}.get(g['status'], '?')
@@ -508,8 +508,8 @@ def renderuj_html(raport: dict) -> str:
              '</div>',
              ]
 
-    # Bramki
-    parts.append(f'<div class="karta {kolor_klasa}"><h2>Bramki jakości</h2>')
+    # Kontrole
+    parts.append(f'<div class="karta {kolor_klasa}"><h2>Kontrole jakości</h2>')
     for g in raport['gates']:
         parts.append(
             f'<div class="gate"><span class="status {esc(g["status"])}">'

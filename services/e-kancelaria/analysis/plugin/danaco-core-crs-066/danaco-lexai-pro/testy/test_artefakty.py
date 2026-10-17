@@ -166,9 +166,9 @@ class TestKartaKontrolna:
         for i in range(1, 7):
             assert f"{i}." in output, f"Brak sekcji {i}"
 
-    def test_zawiera_bramke_do_pisma(self):
+    def test_zawiera_kontrole_przed_pismem(self):
         output = build_karta_kontrolna(_full_state(), _register_with_args(), _ledger_with_docs())
-        assert "BRAMKA" in output.upper() or "TRYB_PISMO" in output
+        assert "KONTROLA" in output.upper() or "TRYB_PISMO" in output
 
     def test_zawiera_locki(self):
         output = build_karta_kontrolna(_full_state(), _register_with_args(), _ledger_with_docs())

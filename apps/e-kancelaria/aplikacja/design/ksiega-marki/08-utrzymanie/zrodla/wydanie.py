@@ -348,17 +348,17 @@ def buduj(sprawdz=False):
                       "wspolne.py", "znak.py"):
             if (ROB / nazwa).exists():
                 shutil.copy2(ROB / nazwa, k / nazwa)
-        # kontrola rytmu mieszka przy rozdziale, ale należy do zestawu bramy
+        # kontrola rytmu mieszka przy rozdziale, ale należy do zestawu kontroli scalenia
         if (ROB / "siatka" / "zmierz.cjs").exists():
             shutil.copy2(ROB / "siatka" / "zmierz.cjs", k / "rytm-pionowy.cjs")
         # kontrola geometrii ikon czyta arkusz z tomu IV, więc zostaje przy rozdziale;
-        # w 99 leży kopia, żeby brama miała komplet w jednym miejscu
+        # w 99 leży kopia, żeby kontrola scalenia miała komplet w jednym miejscu
         if (ROB / "ikony" / "zmierz.py").exists():
             shutil.copy2(ROB / "ikony" / "zmierz.py", k / "geometria-ikon.py")
         if (ROB / "tokeny" / "kopie.py").exists():
             shutil.copy2(ROB / "tokeny" / "kopie.py", k / "kopie-tokenow.py")
-        if (ROB / "brama.py").exists():
-            shutil.copy2(ROB / "brama.py", k / "brama.py")
+        if (ROB / "kontrola-scalenia.py").exists():
+            shutil.copy2(ROB / "kontrola-scalenia.py", k / "kontrola-scalenia.py")
         if (ROB / "wdrozenie" / "zloz.py").exists():
             shutil.copy2(ROB / "wdrozenie" / "zloz.py", k / "arkusz-wdrozeniowy.py")
         if (ROB / "pochodzenie.py").exists():
@@ -409,11 +409,11 @@ Gotowa, samodzielna wersja tego samego podglądu leży obok, w
 
 ## Kontrola przed wydaniem
 
-    python3 99-kontrola/brama.py
+    python3 99-kontrola/kontrola-scalenia.py
 
 Jedno polecenie uruchamia komplet trzynastu kontroli i zwraca jeden kod wyjścia.
-Kontrola uruchamiana ręcznie działa dopóty, dopóki ktoś o niej pamięta; brama
-w procesie scalenia działa wtedy, gdy nikt o niej nie pamięta — a to jedyny stan,
+Kontrola uruchamiana ręcznie działa dopóty, dopóki ktoś o niej pamięta; kontrola
+wpięta w proces scalenia działa wtedy, gdy nikt o niej nie pamięta — a to jedyny stan,
 który utrzymuje się przez lata.
 
 Osobno, gdy trzeba zobaczyć szczegóły:
@@ -543,15 +543,15 @@ def uzupelnij_stan_wydania():
         "wydrukow_pdf": ile(".pdf"),
         "arkuszy_css": ile(".css"),
         "danych_json": ile(".json"),
-        "kontroli_maszynowych": sum(1 for _ in KONTROLE_W_BRAMIE()),
+        "kontroli_maszynowych": sum(1 for _ in KONTROLE_SCALENIA()),
     }
     stan.write_text(json.dumps(d, ensure_ascii=False, indent=1), encoding="utf-8")
     return d["wydanie"]["plikow_lacznie"]
 
 
-def KONTROLE_W_BRAMIE():
+def KONTROLE_SCALENIA():
     import re
-    b = (CEL / "99-kontrola" / "brama.py")
+    b = (CEL / "99-kontrola" / "kontrola-scalenia.py")
     if not b.exists():
         return []
     return re.findall(r'"99-kontrola/[^"]+"', b.read_text(encoding="utf-8"))

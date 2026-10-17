@@ -11,7 +11,7 @@ const D = JSON.parse(fs.readFileSync(path.resolve(__dirname, 'karty.json'), 'utf
   await p.goto('file://' + path.resolve(__dirname, 'zrodla', 'podglad-kart.html'), { waitUntil: 'load' });
   await p.waitForTimeout(1500);
 
-  // Brama wytwarzania: jeśli krój się nie wczytał, plik wyszedłby z zapasowym pismem
+  // Kontrola wytwarzania: jeśli krój się nie wczytał, plik wyszedłby z zapasowym pismem
   // i nikt by tego nie zauważył aż do publikacji. Sprawdzamy to tak samo, jak
   // w rozdziale 3.2 wykryliśmy niewczytaną wagę 600.
   const kroje = await p.evaluate(async () => {

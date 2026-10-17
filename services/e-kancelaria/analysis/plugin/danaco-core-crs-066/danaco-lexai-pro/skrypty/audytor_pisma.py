@@ -4,7 +4,7 @@ DANACO LexAI Pro — pack_auditor.py  [PRO v3.0]
 Audytor paczki sprawy — audit trail, contradiction registry, traceability chain.
 
 Funkcje:
-  - audit_trail:         rejestr co zakwalifikowano, co odrzucono, jakie bramki przeszły
+  - audit_trail:         rejestr co zakwalifikowano, co odrzucono, jakie kontrole przeszły
   - contradiction_registry: rejestr konfliktów faktów, dat, wersji, dokument–twierdzenie
   - traceability_chain:  per argument — skąd pochodzi, jaka norma, jaki skutek
   - confidence_labels:   etykietowanie pewności per element
@@ -63,7 +63,7 @@ def build_audit_trail(matrix: dict, inventory: dict = None, state: dict = None) 
         for i in issues if i.get('processual_strength') == 'weak'
     ]
 
-    # Jakie bramki przeszły
+    # Jakie kontrole przeszły
     gates_passed = state.get('gates_passed', [])
     gates_status = {
         'gate_0_rezim':      0 in gates_passed,
@@ -289,7 +289,7 @@ def render_audit(audit: dict) -> str:
     lines.append(f"\n### Odrzucone/Słabe ({len(audit['rejected'])})")
     for r in audit['rejected'][:5]:
         lines.append(f"  ⚠️ [{r['issue_id']}] {r['label']} — {r['reason']}")
-    lines.append('\n### Bramki')
+    lines.append('\n### Kontrole')
     for gate, passed in audit['gates_status'].items():
         lines.append(f"  {'✅' if passed else '❌'} {gate}")
     if audit['approval_needed']:

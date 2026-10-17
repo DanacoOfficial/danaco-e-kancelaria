@@ -11,7 +11,7 @@ import {
   oznaczenieCzytelne,
 } from "@/data/przepisy";
 import { pobierzJednostke, segmentDoKlucza, kluczDoSegmentu } from "../../../przepisy-proxy";
-import BramkaKonta from "../../../BramkaKonta";
+import ZaproszenieKonta from "../../../ZaproszenieKonta";
 import ZapiszWPrzestrzeni from "@/components/konto/ZapiszWPrzestrzeni";
 
 export const metadata: Metadata = {
@@ -41,7 +41,7 @@ export default async function StronaJednostki({ params }: Props) {
         <Navbar />
         <main id="main-content" className="flex-1 bg-[var(--color-bg-page)] pt-24 pb-20">
           <div className="mx-auto max-w-3xl px-6">
-            <BramkaKonta sciezkaPowrotu={sciezka} />
+            <ZaproszenieKonta sciezkaPowrotu={sciezka} />
           </div>
         </main>
         <Footer />

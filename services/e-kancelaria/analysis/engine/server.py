@@ -541,7 +541,7 @@ def blad_schematu(wartosc, schemat: dict, sciezka: str = "$") -> str:
 
 # Pakiet priorytetowy wyprzedza kolejkę i ma miejsca ponad limit zwykłych biegów.
 REZERWA_PRIORYTETU = int(os.environ.get("ENGINE_REZERWA_PRIORYTETU", "1"))
-_bramka = KolejkaPriorytetowa(LIMIT_ROWNOLEGLYCH, REZERWA_PRIORYTETU)
+_kolejka = KolejkaPriorytetowa(LIMIT_ROWNOLEGLYCH, REZERWA_PRIORYTETU)
 # Bez limitu biegów na koncie modelu (decyzja właściciela 12.10.2026): konto przestaje przyjmować biegi
 # dopiero na cooldown, czyli po odmowie dostawcy (wyczerpany limit użycia). Zmienne ENGINE_SLOTY_KONTA
 # i ENGINE_REZERWA_ZWYKLYCH nie są czytane.
@@ -1275,7 +1275,7 @@ def projekt_pisma(sprawa_id) -> dict | None:
 
 
 def audyt_scalonego(sprawa_id, wynik: dict) -> dict:
-    """Bramka DanacoAudit plugin na wyniku biegu priorytetowego (Gate 3: sygnatury
+    """Kontrola DanacoAudit plugin na wyniku biegu priorytetowego (Gate 3: sygnatury
     i przepisy w pełnej bazie LEX, deep-lint pisma). Sygnatury spoza bazy usuwa z rulings.
     Zwraca raport do `_meta.audyt_plugin`."""
     katalog = katalog_sprawy(sprawa_id)
@@ -1867,7 +1867,7 @@ def uruchom_pakiet(dane: dict) -> dict:
         print("ekancelaria-analysis-service sprawa_odrzucone sprawa=%s pola=%s" % (dane.get("sprawa_id"), ",".join(odrzucone)), flush=True)
     if z.priorytet and TRYB_PRIORYTETU == "rownolegly":
         # Plugin obowiązkowa w każdej analizie: bieg priorytetowy (bez pipeline'u
-        # skryptów) przechodzi bramkę DanacoAudit na wyniku scalonym.
+        # skryptów) przechodzi kontrolę DanacoAudit na wyniku scalonym.
         meta["audyt_plugin"] = audyt_scalonego(dane.get("sprawa_id"), wynik)
     # Kontrakt ukończenia produktu (audyt 08.10.2026, ARCH-01): każdy element zakresu, obowiązkowy drugi
     # przebieg (zakupiony dodatek, pakiet z drugim przebiegiem) i pozytywny audyt plugin. Braki zostają
@@ -1890,7 +1890,7 @@ def uruchom_pakiet(dane: dict) -> dict:
 
 
 def audyt_negatywny(meta: dict) -> bool:
-    """Negatywny obowiązkowy audyt: bramka DanacoAudit na wyniku scalonym (bieg priorytetowy) albo aktualny,
+    """Negatywny obowiązkowy audyt: kontrola DanacoAudit na wyniku scalonym (bieg priorytetowy) albo aktualny,
     niezgodny audyt pipeline'u plugin w katalogu sprawy (bieg pełny)."""
     audyt = meta.get("audyt_plugin")
     if isinstance(audyt, dict) and audyt.get("ok") is False:
@@ -2201,7 +2201,7 @@ class Obsluga(BaseHTTPRequestHandler):
         self._odpowiedz(200, {
             "ok": True, "usluga": "ekancelaria-analysis-service-cli", "profil": PROFIL,
             "limit_rownoleglych": LIMIT_ROWNOLEGLYCH, "licznik": stan, "w_przekazaniu": w_przekazaniu,
-            "kolejka": _bramka.stan(), "tryb_priorytetu": TRYB_PRIORYTETU,
+            "kolejka": _kolejka.stan(), "tryb_priorytetu": TRYB_PRIORYTETU,
             "sloty": pula.stan(),
             "plugin": PLUGIN if os.path.isdir(PLUGIN) else None,
             "agents": {n: all(os.path.isfile(p) for p in (list(z.prompty.values()) or [z.prompt])) for n, z in AGENT_CONFIGS.items()},
@@ -2365,7 +2365,7 @@ class Obsluga(BaseHTTPRequestHandler):
                 # przed czekaniem w kolejce biegów.
                 przygotowanie()
             try:
-                with _bramka.miejsce(priorytet, CZEKANIE_KOLEJKI_S):
+                with _kolejka.miejsce(priorytet, CZEKANIE_KOLEJKI_S):
                     with _zamek:
                         _licznik["w_kolejce"] -= 1
                         _licznik["w_toku"] += 1

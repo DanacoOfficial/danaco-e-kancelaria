@@ -5,7 +5,7 @@ Testy jednostkowe realnej logiki skryptów z Lock System v8.2.1.
 
 Pokrycie:
   - router_sprawy.py: routing, lock check, EMERGENCY, KILLER_DISCOVERY
-  - bramka_jakosci.py: Gate 0–4 + LOCK_VIOLATIONS
+  - kontrola_jakosci.py: Gate 0–4 + LOCK_VIOLATIONS
   - walidator_blokad.py: 10 locków, sprawdzenie stanu
   - inwentaryzacja.py: pola obowiązkowe + v8.2.1 fields
   - macierz_argumentow.py: PVP 2.0 + killer_potential
@@ -19,7 +19,7 @@ sys.path.insert(0, str(Path(__file__).parent.parent / 'skrypty'))
 import router_sprawy as rc
 import inwentaryzacja as bi
 import macierz_argumentow as bam
-import bramka_jakosci as qg
+import kontrola_jakosci as qg
 import walidator_pisma as pl
 import walidator_blokad as ls
 

@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /**
- * Brama scalenia — wartosci wpisane wprost nie moga przybywac.
+ * Kontrola scalenia — wartosci wpisane wprost nie moga przybywac.
  *
  * Ksiega marki (rozdz. 8.4, etap 3) nazywa ten krok jedynym, ktory zmienia
- * kierunek, a nie tylko stan: bez bramy kazdy etap porzadkowania odzyskuje
+ * kierunek, a nie tylko stan: bez tej kontroli kazdy etap porzadkowania odzyskuje
  * mniej, niz w tym czasie przybywa nowego.
  *
  * Kontrola liczy w `src/`:
@@ -74,7 +74,7 @@ if (barwy > punkt.barwy) rosnie.push(`literały barwy: ${punkt.barwy} → ${barw
 if (warstwy > punkt.warstwy) rosnie.push(`wartości warstw: ${punkt.warstwy} → ${warstwy}`);
 
 if (rosnie.length) {
-  console.error("BRAMA ZATRZYMUJE — wartości wpisanych wprost przybyło:");
+  console.error("KONTROLA ZATRZYMUJE — wartości wpisanych wprost przybyło:");
   for (const r of rosnie) console.error(`  ${r}`);
   console.error("\nUżyj tokenów z src/app/globals.css. Jeśli przybycie jest uzasadnione,");
   console.error("zapisz nowy stan: node narzedzia/kontrola-tokenow.mjs --zapisz");
@@ -87,6 +87,6 @@ if (rosnie.length) {
 const spadek = punkt.barwy - barwy + (punkt.warstwy - warstwy);
 console.log(
   spadek > 0
-    ? `Brama przepuszcza. Ubyło ${spadek} — zapisz nowy stan poleceniem --zapisz.`
-    : `Brama przepuszcza. Bez zmian: ${barwy} literałów barwy, ${warstwy} wartości warstw.`,
+    ? `Kontrola przepuszcza. Ubyło ${spadek} — zapisz nowy stan poleceniem --zapisz.`
+    : `Kontrola przepuszcza. Bez zmian: ${barwy} literałów barwy, ${warstwy} wartości warstw.`,
 );

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { czyZalogowany } from "@/lib/sesja";
 import { drzewoAktow } from "@/lib/repozytorium-lex";
-import UkladBazy, { BramkaBazy, BladOdczytu, Stronicowanie } from "@/components/lex/UkladBazy";
+import UkladBazy, { ZaproszenieBazy, BladOdczytu, Stronicowanie } from "@/components/lex/UkladBazy";
 import { kluczDoSegmentu } from "../przepisy-proxy";
 
 export const metadata: Metadata = {
@@ -69,7 +69,7 @@ export default async function StronaDrzewa({ searchParams }: Props) {
       podtytul="Cała zawartość bazy w podziale publikator → rocznik → akt. Żaden akt nie zostaje poza drzewem."
     >
       {!zalogowany ? (
-        <BramkaBazy sciezkaPowrotu={adresBazowy} co="Repozytorium bazy Danaco LEX" />
+        <ZaproszenieBazy sciezkaPowrotu={adresBazowy} co="Repozytorium bazy Danaco LEX" />
       ) : poziom === null ? (
         <BladOdczytu co="drzewo repozytorium" />
       ) : poziom.poziom === "publikator" ? (

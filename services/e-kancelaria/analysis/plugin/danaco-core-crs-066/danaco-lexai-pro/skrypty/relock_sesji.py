@@ -24,19 +24,19 @@ ETAP_REQUIREMENTS = {
         "opis": "Rozbiór sprawy — czytanie, rozmowa, identyfikacja rdzenia",
         "artefakty": ["naglowek_sprawy", "dokumenty_started", "rejestr_argumentow_started"],
         "locki": [],
-        "bramki_do_przejscia": ["materiał wstępnie rozpoznany", "rdzeń zidentyfikowany"],
+        "warunki_do_przejscia": ["materiał wstępnie rozpoznany", "rdzeń zidentyfikowany"],
     },
     "TRYB_ROZBUDOWY_AKT": {
         "opis": "Rozbudowa akt — nowe dokumenty, linia dowodowa, narracja",
         "artefakty": ["dokumenty", "rejestr_argumentow", "coverage"],
         "locki": ["CENTRAL_DOCUMENT"],
-        "bramki_do_przejscia": ["brak nowych dokumentów do załadowania", "linia dowodowa kompletna"],
+        "warunki_do_przejscia": ["brak nowych dokumentów do załadowania", "linia dowodowa kompletna"],
     },
     "TRYB_STRATEGIA": {
         "opis": "Strategia — KILLER_DISCOVERY, WINNING_PATHS, LITIGATION_DECISION",
         "artefakty": ["killer_discovery_result", "sciezki_wygrywajace", "rekomendacja_strategiczna"],
         "locki": ["FINAL_OPINION"],
-        "bramki_do_przejscia": ["koncepcja zamknięta", "operator zatwierdził strategię"],
+        "warunki_do_przejscia": ["koncepcja zamknięta", "operator zatwierdził strategię"],
     },
     "TRYB_KONSOLIDACJA": {
         "opis": "Konsolidacja — MASTER registers finalizacja, MAPA_SPRAWY, KARTA_KONTROLNA",
@@ -48,7 +48,7 @@ ETAP_REQUIREMENTS = {
             "pre_pleading_full_check",
         ],
         "locki": ["FINAL_OPINION", "CENTRAL_DOCUMENT"],
-        "bramki_do_przejscia": [
+        "warunki_do_przejscia": [
             "PRE-PLEADING_FULL_CHECK przeszedł",
             "MAPA_SPRAWY wygenerowana",
             "KARTA_KONTROLNA wygenerowana",
@@ -59,7 +59,7 @@ ETAP_REQUIREMENTS = {
         "opis": "Pismo — sporządzenie pisma procesowego",
         "artefakty": ["pack_pismo", "karta_kontrolna", "mapa_sprawy"],
         "locki": ["FINAL_OPINION", "CENTRAL_DOCUMENT"],
-        "bramki_do_przejscia": ["Gate 0–1 przeszły", "risk_matrix: brak KRYTYCZNYCH"],
+        "warunki_do_przejscia": ["Gate 0–1 przeszły", "risk_matrix: brak KRYTYCZNYCH"],
     },
 }
 
@@ -127,7 +127,7 @@ def run_relock(state: dict, register: dict = None, ledger: dict = None) -> dict:
 
     req = ETAP_REQUIREMENTS.get(etap, {})
     missing_artefakty = []
-    missing_bramki = []
+    missing_warunki = []
 
     # Sprawdź artefakty etapu
     for art in req.get("artefakty", []):
@@ -149,10 +149,10 @@ def run_relock(state: dict, register: dict = None, ledger: dict = None) -> dict:
         if lock_req in lock_check["critical_blocked"]:
             missing_locki.append(lock_req)
 
-    # Bramki do przejścia
-    for bramka in req.get("bramki_do_przejscia", []):
-        if not state.get(f"bramka_{bramka.replace(' ', '_')}", False):
-            missing_bramki.append(bramka)
+    # Warunki do przejścia
+    for warunek in req.get("warunki_do_przejscia", []):
+        if not state.get(f"warunek_{warunek.replace(' ', '_')}", False):
+            missing_warunki.append(warunek)
 
     # Co nie wolno pominąć
     nie_wolno_pominac = []
@@ -179,7 +179,7 @@ def run_relock(state: dict, register: dict = None, ledger: dict = None) -> dict:
         "dokumenty": led_stats,
         "missing_artefakty": missing_artefakty,
         "missing_locki": missing_locki,
-        "missing_bramki": missing_bramki,
+        "missing_warunki": missing_warunki,
         "nie_wolno_pominac": nie_wolno_pominac,
         "gotowy_do_nastepnego_etapu": (
             len(missing_artefakty) == 0 and
@@ -260,9 +260,9 @@ def format_relock(result: dict) -> str:
         for l in result["missing_locki"]:
             lines.append(f"     • {l}")
 
-    if result["missing_bramki"]:
-        lines += ["", "  ⚠️  Bramki do przejścia (niezaliczone):"]
-        for b in result["missing_bramki"]:
+    if result["missing_warunki"]:
+        lines += ["", "  ⚠️  Warunki do przejścia (niespełnione):"]
+        for b in result["missing_warunki"]:
             lines.append(f"     • {b}")
 
     if result["nie_wolno_pominac"]:

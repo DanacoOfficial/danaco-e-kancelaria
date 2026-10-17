@@ -1,11 +1,11 @@
 {
- "zasada": "Kontrola, która tylko raportuje, jest opinią. Kontrola wpięta w bramę scalenia jest regułą. Różnica nie leży w kodzie, tylko w tym, czy wynik ujemny zatrzymuje pracę.",
+ "zasada": "Kontrola, która tylko raportuje, jest opinią. Kontrola wpięta w proces scalenia jest regułą. Różnica nie leży w kodzie, tylko w tym, czy wynik ujemny zatrzymuje pracę.",
  "kontrole": [
   {
-   "plik": "brama.py",
+   "plik": "kontrola-scalenia.py",
    "co": "Wszystkie kontrole jednym poleceniem",
-   "jak": "Uruchamia komplet kontroli w katalogu roboczym albo w gotowym wydaniu — sam rozpoznaje układ — i zbiera ich wyniki w jedną tabelę. Każda kontrola wypisuje linię „PODSUMOWANIE:”, więc brama nie zgaduje, która linia wyjścia coś znaczy.",
-   "wynik": "Jeden kod wyjścia dla całego zestawu. Brama zamknięta = scalenie wstrzymane.",
+   "jak": "Uruchamia komplet kontroli w katalogu roboczym albo w gotowym wydaniu — sam rozpoznaje układ — i zbiera ich wyniki w jedną tabelę. Każda kontrola wypisuje linię „PODSUMOWANIE:”, więc kontrola scalenia nie zgaduje, która linia wyjścia coś znaczy.",
+   "wynik": "Jeden kod wyjścia dla całego zestawu. Wynik ujemny = scalenie wstrzymane.",
    "znalazlo": "Nic sama z siebie — i o to chodzi. Pięć kontroli to pięć poleceń, czyli pięć okazji, żeby o którejś zapomnieć. Jedno polecenie takiej okazji nie daje."
   },
   {
@@ -132,7 +132,7 @@
    "co": "Martwe odnośniki w dokumentach",
    "jak": "Rozwiązuje każdy href, src i url() z dokumentów HTML i CSS pakietu względem pliku, w którym leży — tak jak zrobi to przeglądarka — i sprawdza, czy wskazany plik istnieje. Pomija zasoby zewnętrzne (http, data:), kotwice w dokumencie i serwery malowania SVG url(#id), również zapisane z kodowaniem procentowym %23id. Wnętrza <script> nie skanuje.",
    "wynik": "Kod wyjścia różny od zera przy każdym odnośniku wskazującym plik, którego nie ma.",
-   "znalazlo": "Nic w złożonym pakiecie — i o to chodzi. Kontrola powstała jako druga warstwa nad bramą: brama pilnuje odnośników w chwili składania, ta patrzy na gotowy pakiet oczami czytelnika, więc złapie obraz skopiowany bez aktualizacji ścieżki albo arkusz przeniesiony do innego działu."
+   "znalazlo": "Nic w złożonym pakiecie — i o to chodzi. Kontrola powstała jako druga warstwa nad kontrolą scalenia: tamta pilnuje odnośników w chwili składania, ta patrzy na gotowy pakiet oczami czytelnika, więc złapie obraz skopiowany bez aktualizacji ścieżki albo arkusz przeniesiony do innego działu."
   },
   {
    "plik": "poprawnosc-znacznikow.py",
@@ -200,11 +200,11 @@
   "Zachowania czytnika ekranu. Obszar żywy da się wykryć, ale nie to, czy ogłasza właściwą rzecz.",
   "Wydruku. Skala szarości i zachowanie na papierze wymagają podglądu wydruku."
  ],
- "brama": [
+ "momenty": [
   {
    "krok": "Przed scaleniem",
    "kiedy": "każda zmiana w pakiecie",
-   "co": "python3 brama.py"
+   "co": "python3 kontrola-scalenia.py"
   },
   {
    "krok": "Kontrola lokalna",

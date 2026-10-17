@@ -117,7 +117,7 @@ sygnatur w `zrodla_naruszenia`; `/stan` pokazuje sumy `licznik.zrodla_powtorki` 
 | `LEXARENA_ENGINE_CODE_CLI`, `LEXARENA_ENGINE_AGENTS`, `LEXARENA_ENGINE_SANDBOX`, `LEXARENA_ENGINE_BWRAP` | `/usr/local/sbin/danaco-code-cli`, `../agents`, `bwrap`, `/usr/bin/bwrap` | polecenie, zestawy, sandbox |
 
 ## Testy
-Z katalogu `engine/`: `python3 -B -m unittest test_<moduł>` (pojedynczy plik) albo `python3 -B -m unittest discover -s . -p 'test_*.py'` (bramki wydania).
+Z katalogu `engine/`: `python3 -B -m unittest test_<moduł>` (pojedynczy plik) albo `python3 -B -m unittest discover -s . -p 'test_*.py'` (kontrole wydania).
 Flaga `-B` nie zakłada `__pycache__`. Testy nie dotykają przepisy-proxy ani Code CLI (bieg i `/szukaj` są podmieniane albo skierowane na lokalny port próbny).
 
 ## Sprzątanie

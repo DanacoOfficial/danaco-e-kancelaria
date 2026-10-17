@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Brama scalenia — elementy sterujace nie moga tracic nazwy dla czytnika ekranu.
+ * Kontrola scalenia — elementy sterujace nie moga tracic nazwy dla czytnika ekranu.
  *
  * Powstala z konkretnej lekcji: trzykrotnie w ciagu jednego dnia pomiar oparty
  * na wyrazeniu regularnym dal liczbe, ktora wygladala wiarygodnie i byla falszywa.
@@ -69,7 +69,7 @@ function policz(t) {
   const braki = { pola: [], przyciski: [], obrazy: [] };
 
   // `title` tez jest nazwa dostepna wedle specyfikacji nazw dostepnych, choc slabsza
-  // od `aria-label` — liczymy ja, zeby brama nie zawyzala liczby brakow.
+  // od `aria-label` — liczymy ja, zeby kontrola nie zawyzala liczby brakow.
   const maNazwe = (g) =>
     g.includes("aria-label") || g.includes("aria-labelledby") || /\btitle=/.test(g);
   const ukryty = (g) => g.includes('aria-hidden="true"') || g.includes("aria-hidden={true}");
@@ -137,7 +137,7 @@ if (zapisz || !poprzedni) {
 
 const gorzej = Object.keys(suma).filter((k) => suma[k] > poprzedni[k]);
 if (gorzej.length > 0) {
-  console.error("Brama zatrzymuje scalenie — ubylo nazw dla czytnika ekranu:");
+  console.error("Kontrola zatrzymuje scalenie — ubylo nazw dla czytnika ekranu:");
   for (const k of gorzej) console.error(`  ${k}: ${poprzedni[k]} → ${suma[k]}`);
   for (const [s, b] of szczegoly) {
     for (const k of gorzej) for (const w of b[k]) console.error(`    ${s}  ${w}`);
@@ -148,8 +148,8 @@ if (gorzej.length > 0) {
 const ubylo = Object.keys(suma).reduce((s, k) => s + (poprzedni[k] - suma[k]), 0);
 console.log(
   ubylo > 0
-    ? `Brama przepuszcza. Ubylo ${ubylo} — zapisz nowy stan poleceniem --zapisz.`
-    : `Brama przepuszcza. Bez zmian: ${suma.pola} pol, ${suma.przyciski} przyciskow, ${suma.obrazy} obrazow bez nazwy.`,
+    ? `Kontrola przepuszcza. Ubylo ${ubylo} — zapisz nowy stan poleceniem --zapisz.`
+    : `Kontrola przepuszcza. Bez zmian: ${suma.pola} pol, ${suma.przyciski} przyciskow, ${suma.obrazy} obrazow bez nazwy.`,
 );
 
 if (SZCZEGOLY) {

@@ -1,14 +1,14 @@
-# DanacoAudit — bramki jakości Gate 0–6 + system blokad
+# DanacoAudit — kontrole jakości Gate 0–6 + system blokad
 
-**Szósty (ostatni krytyczny) moduł** w łańcuchu — wywoływany po DanacoDraft. Realizuje **siedem bramek jakości (Gate 0–6)**, 12 mechanizmów blokad, walidatory LEX_TRACE, dopasowanie twierdzeń, taksonomie błędów i twierdzeń, kontrolę trybu źródła oraz 15-punktową listę kontrolną.
+**Szósty (ostatni krytyczny) moduł** w łańcuchu — wywoływany po DanacoDraft. Realizuje **siedem kontroli jakości (Gate 0–6)**, 12 mechanizmów blokad, walidatory LEX_TRACE, dopasowanie twierdzeń, taksonomie błędów i twierdzeń, kontrolę trybu źródła oraz 15-punktową listę kontrolną.
 
 **v8.3.14 (S14):** dodany **Gate 6 — DanacoStyl** (linguistic linter) z trzema poziomami rygoru.
 
 ## Cel modułu
 
-**Ostateczna kontrola** czy pismo procesowe może wyjść. Siedem bramek + 15-punktowa lista kontrolna. System blokad o trzech poziomach priorytetu: KRYTYCZNA (stop), WYSOKA (`--force` możliwy), ŚREDNIA (ostrzeżenie).
+**Ostateczna kontrola** czy pismo procesowe może wyjść. Siedem kontroli + 15-punktowa lista kontrolna. System blokad o trzech poziomach priorytetu: KRYTYCZNA (stop), WYSOKA (`--force` możliwy), ŚREDNIA (ostrzeżenie).
 
-## Siedem bramek (Gate 0–6)
+## Siedem kontroli (Gate 0–6)
 
 ### Gate 0 — REŻIM SPRAWY
 
@@ -42,9 +42,9 @@ Sprawdzenie czy profil pisma jest **dopuszczalny w wybranym reżimie**:
 
 Walidacja terminów wykonywana automatycznie przez `terminy.py` dla 21 konfiguracji `profil + reżim` z polskim KPC, KPK, KPA, PPSA, OP. Kalkulacja kalendarzowa z polskimi świętami (algorytm Gaussa) i przesuwaniem z weekendu (art. 165 § 1 KPC). Dla nieujętych konfiguracji walidacja jest deklaratywna — operator potwierdza dotrzymanie terminu samodzielnie.
 
-### Gate 2 — DOWODY I MATERIALNOŚĆ (bramka źródłowa)
+### Gate 2 — DOWODY I MATERIALNOŚĆ (kontrola źródłowa)
 
-**Najważniejsza bramka.** Krzyżowo weryfikuje że:
+**Najważniejsza kontrola.** Krzyżowo weryfikuje że:
 - Każda subsumpcja z DanacoRatio ma niepusty `zrodla_dokumenty`
 - Każdy identyfikator `D-XX` w subsumpcjach jest w COVERAGE z DanacoCompas
 - Vault zawiera kompletny kontekst (subsumpcje + dokumenty)
@@ -183,7 +183,7 @@ workflow.py → DanacoAudit
        ├─ idx.load('naglowek_sprawy') + idx.load('draft_pisma')   # sprawdzenie kontekstu
        ├─ gate0_rezim()                          # KRYTYCZNA gdy fail
        ├─ gate1_dopuszczalnosc()                 # KRYTYCZNA
-       ├─ gate2_dowody()                         # KRYTYCZNA — bramka źródłowa
+       ├─ gate2_dowody()                         # KRYTYCZNA — kontrola źródłowa
        ├─ gate3_prawo()                          # WYSOKA
        ├─ gate4_formalia_narracyjnosc()          # WYSOKA
        ├─ wykonaj_liste_kontrolna()              # 15 punktów
@@ -217,7 +217,7 @@ python3 danaco_audit/audit.py \
 
 ## Materiał historyczny
 
-- `skrypty/bramka_jakosci.py` (335 linii), `walidator_blokad.py` (395 linii), `walidator_pisma.py` (435 linii)
+- `skrypty/kontrola_jakosci.py` (335 linii), `walidator_blokad.py` (395 linii), `walidator_pisma.py` (435 linii)
 
 ## Następny krok
 

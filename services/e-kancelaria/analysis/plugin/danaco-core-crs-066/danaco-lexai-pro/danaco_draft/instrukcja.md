@@ -86,9 +86,9 @@ Z gotowej analizy prawnej (DanacoRatio) zbudować **finalne pismo procesowe** w 
 - ❌ Uzasadnienie < 3 sekcje
 - ❌ Sekcja uzasadnienia bez tytułu lub treści
 - ❌ Sekcja uzasadnienia z treścią < 100 znaków (wymóg merytorycznej argumentacji)
-- ❌ **Bramka 4 wstępna**: hedging w treści (słowa-bufory: "wydaje się", "być może", "prawdopodobnie", "chyba", "raczej", "podobno", "pewnie", "możliwe że", "sądzę że", "mam wrażenie", "jakby", "niejako")
+- ❌ **Kontrola 4 wstępna**: hedging w treści (słowa-bufory: "wydaje się", "być może", "prawdopodobnie", "chyba", "raczej", "podobno", "pewnie", "możliwe że", "sądzę że", "mam wrażenie", "jakby", "niejako")
 
-## Bramka 4 — wstępny audyt narracyjności
+## Kontrola 4 — wstępny audyt narracyjności
 
 Zanim DanacoAudit wykona pełną kontrolę Gate 0–4, `draft.py` wykonuje **własny wstępny audyt narracyjności**:
 
@@ -108,7 +108,7 @@ DanacoDraft nie tworzy pliku DOCX i nie korzysta z szablonów DOCX (ani pism kr�
 ```python
 draft_pisma:           { profil_pisma, komparycja, petitum, uzasadnienie, zalaczniki, ... }
 profil_pisma_uzyty:    { profil }
-bramka4_wstepna:       { ok, hedging_znaleziony, sekcje_problemowe }
+kontrola4_wstepna:       { ok, hedging_znaleziony, sekcje_problemowe }
 _meta_etap:            "DRAFT_OK → AUDIT"
 checkpoint:            "po-draft"
 ```
@@ -120,7 +120,7 @@ workflow.py → DanacoDraft
   └─ draft.py uruchamia uruchom_draft(root, sygnatura, profil, komparycja, petitum, uzasadnienie, ...)
        ├─ _waliduj_kontekst_wstepny(idx)         # Ratio wykonane
        ├─ waliduj_komparycje() + waliduj_petitum() + waliduj_uzasadnienie()
-       ├─ bramka4_narracyjnosc(draft)            # wstępny audyt
+       ├─ kontrola4_narracyjnosc(draft)            # wstępny audyt
        ├─ DanacoIndex.save('draft_pisma', ...)
        ├─ DanacoIndex.checkpoint('po-draft')
        └─ zwraca: nastepny_modul → DanacoAudit

@@ -39,12 +39,12 @@ Skrypt waliduje warunki, zapisuje stan, zwraca komunikat o następnym kroku.
 
 | Moduł | Folder | Rola |
 |---|---|---|
-| **DanacoBrief** | `danaco_brief/` | Wywiad o sprawie, ustalenie reżimu/trybu/celu — **brama wejściowa** |
+| **DanacoBrief** | `danaco_brief/` | Wywiad o sprawie, ustalenie reżimu/trybu/celu — **warunek wejścia** |
 | **DanacoProc** | `danaco_proc/` | Walidator procedury — właściwość rzeczowa/miejscowa, dopuszczalność środka, mapa forum |
 | **DanacoCompas** | `danaco_compas/` | Mapowanie akt — COVERAGE, oś chronologii, korelacja krossdok, niespójności |
 | **DanacoRatio** | `danaco_ratio/` | Analiza prawna — subsumpcja, weryfikacja, PVP A/B/C, ryzyka, 7-warstwowa diagnostyka |
 | **DanacoDraft** | `danaco_draft/` | Kompilacja pisma procesowego z walidatorem placeholderów i bibliografią |
-| **DanacoAudit** | `danaco_audit/` | Bramki jakości Gate 0–4 + LEX_TRACE walidacja |
+| **DanacoAudit** | `danaco_audit/` | Kontrole jakości Gate 0–4 + LEX_TRACE walidacja |
 | **DanacoStyl** | `danaco_styl/` | Linguistic linter — 39 zwrotów zakazanych, 5 wzorców narracyjnych SN |
 | **DanacoStrategia** | `danaco_strategia/` | Plan długoterminowy sprawy — kosztorys, mapa decyzyjna, timeline klienta |
 | **DanacoMowa** | `danaco_mowa/` | Plan przesłuchań, mowa końcowa, anti-cross własnego świadka |
@@ -138,9 +138,9 @@ VAULT/<sygnatura>/
 - **Mowa końcowa** — 5 sekcji (rama, stan faktyczny, prawo, podsumowanie, wniosek)
 - **Plan długoterminowy** — kosztorys (UKSC + taksy + biegli), timeline klienta, mapa decyzyjna
 
-## Bramki jakości (Gate 0–4)
+## Kontrole jakości (Gate 0–4)
 
-Każde pismo przechodzi przez bramki w DanacoAudit:
+Każde pismo przechodzi przez kontrole w DanacoAudit:
 
 - **Gate 0** — zgodność reżimowa (KPC/KPK/KPA — właściwa procedura, dopuszczalny profil)
 - **Gate 1** — dopuszczalność środka (terminy, legitymacja, opłaty)
@@ -148,7 +148,7 @@ Każde pismo przechodzi przez bramki w DanacoAudit:
 - **Gate 3** — prawo i autorytet (LEX_TRACE — istnienie sygnatur i artykułów w bazie, spójność tezy z plikiem)
 - **Gate 4** — formalia i narracyjność (komparycja, petitum, podpis, załączniki, deep-lint, brak markerów hipotez i identyfikatorów wewnętrznych)
 
-Wynik: `5/5 bramek pass` + `15/15 punktów listy kontrolnej` + `ostateczna_zgodnosc: True` = pismo gotowe do złożenia.
+Wynik: `5/5 kontroli pass` + `15/15 punktów listy kontrolnej` + `ostateczna_zgodnosc: True` = pismo gotowe do złożenia.
 
 ## Pierwsze polecenie
 

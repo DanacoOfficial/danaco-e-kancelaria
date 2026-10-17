@@ -302,7 +302,7 @@ const KONTROLA = () => {
   }
   await b.close();
   console.log(`\n${pliki.length} dokumentów, ${bledow} z uwagami`);
-  // Linia w umówionej postaci, żeby brama scalenia nie musiała zgadywać,
+  // Linia w umówionej postaci, żeby kontrola scalenia nie musiała zgadywać,
   // która linia wyjścia jest podsumowaniem.
   console.log(`PODSUMOWANIE: ${pliki.length} dokumentów, ${bledow} z uwagami`);
   process.exit(bledow ? 1 : 0);

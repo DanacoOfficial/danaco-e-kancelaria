@@ -7,7 +7,7 @@ import { dirname } from "path";
  *
  * W e-kancelaria.app pracują DWIE odrębne usługi i nie wolno ich łączyć:
  *
- *  1. WYSZUKIWARKA Danaco LEX — pośrednik między pytającym a bazą. Model
+ *  1. WYSZUKIWARKA Danaco LEX — pośredniczy między pytającym a bazą. Model
  *     Sonnet 5. Długość odpowiedzi wynika z promptu, nie z ucinania:
  *     stałego limitu tokenów nie ma (decyzja właściciela z 12.10.2026,
  *     rejestr § 14 pkt 1). Limit można ustawić wyłącznie zmienną środowiska

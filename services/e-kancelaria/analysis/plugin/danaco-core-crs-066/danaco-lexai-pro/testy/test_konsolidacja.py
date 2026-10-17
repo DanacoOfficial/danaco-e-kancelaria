@@ -3,7 +3,7 @@
 Danaco LexAI Pro — test_consolidation_stage.py  [v8.2.1 PROFESSIONAL]
 Testy CASE CONSOLIDATION STAGE — etap 4, PRE-PLEADING FULL CHECK, artefakty.
 
-Zasada: Konsolidacja jest obowiązkową bramką między strategią a pismem.
+Zasada: Konsolidacja jest obowiązkową kontrolą między strategią a pismem.
 Model zbiera wszystko co wypracował przez całą sesję. Nie generuje pisma
 bez przejścia 13-punktowego PRE-PLEADING_FULL_CHECK.
 """

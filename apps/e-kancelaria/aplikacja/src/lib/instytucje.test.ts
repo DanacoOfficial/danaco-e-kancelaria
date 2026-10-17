@@ -7,7 +7,7 @@ afterEach(() => {
 });
 
 describe("budżet czasu klienta instytucje-proxy", () => {
-  it("obejmuje czekanie w bramce proxy (5 s) i limit API (8 s)", () => {
+  it("obejmuje czekanie w kolejce proxy (5 s) i limit API (8 s)", () => {
     expect(LIMIT_INSTYTUCJI_MS).toBeGreaterThan((5 + 8) * 1000);
   });
 

@@ -83,7 +83,7 @@ async function zGeneratora(rodzaj: RodzajDokumentu, idSprawy: string, wynik: Wyn
       });
       if (res.ok) {
         const plik = new Uint8Array(await res.arrayBuffer());
-        // HTML pośrednika albo ucięta odpowiedź z kodem 200 nie może zostać zapisana jako PDF.
+        // HTML proxy albo ucięta odpowiedź z kodem 200 nie może zostać zapisana jako PDF.
         if (wygladaNaPdf(plik)) return plik;
         ostatni = new Error(`generator ${res.status}: odpowiedź nie jest kompletnym PDF (${res.headers.get("content-type") ?? "bez typu"})`);
       } else if (res.status < 500) {

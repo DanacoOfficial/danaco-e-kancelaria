@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Rozdział VIII · 8.2 — kontrole maszynowe jako brama scalenia.
+"""Rozdział VIII · 8.2 — kontrole maszynowe jako warunek scalenia.
 Wykaz kontroli liczony z dysku: rozdział nie może wymienić kontroli, której nie ma."""
 import json, html, pathlib, sys, re
 
@@ -51,10 +51,10 @@ def wyjatki():
         f'<tr><td class="mono">{e(w["atrybut"])}</td><td>{e(w["co"])}</td>'
         f'<td class="szara">{e(w["gdzie"])}</td></tr>' for w in D["wyjatki"])
 
-def brama():
+def momenty():
     return "".join(
         f'<tr><td><b>{e(b["krok"])}</b></td><td>{e(b["kiedy"])}</td>'
-        f'<td class="mono">{e(b["co"])}</td></tr>' for b in D["brama"])
+        f'<td class="mono">{e(b["co"])}</td></tr>' for b in D["momenty"])
 
 DOK = glowa("Kontrole maszynowe", wycofane=("4,19 mm", "4.19 mm")) + """
 .kontrole{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));
@@ -100,13 +100,13 @@ albo sprawdza coś, co i tak nigdy się nie psuje.</p>
 </section>
 
 <section>
-<div class="nad">Brama</div><h2>Cztery momenty</h2>
+<div class="nad">Kontrola scalenia</div><h2>Cztery momenty</h2>
 <div class="przewin"><table>
 <tr><th>Krok</th><th>Kiedy</th><th>Polecenie</th></tr>
-{brama()}
+{momenty()}
 </table></div>
 <div class="uwaga">Drugi wiersz jest tym, który zmienia charakter całej pracy. Kontrola
-uruchamiana ręcznie działa dopóty, dopóki ktoś o niej pamięta. Kontrola w bramie scalenia
+uruchamiana ręcznie działa dopóty, dopóki ktoś o niej pamięta. Kontrola wpięta w proces scalenia
 działa wtedy, gdy nikt o niej nie pamięta — a to jest jedyny stan, który utrzymuje się
 przez lata.</div>
 </section>

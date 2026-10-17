@@ -24,7 +24,7 @@ import router_sprawy as rc
 import inwentaryzacja as bi
 import scalanie_delta as md
 import macierz_argumentow as bam
-import bramka_jakosci as qg
+import kontrola_jakosci as qg
 import walidator_pisma as pl
 import macierz_ryzyka as rm
 import dopasowanie_twierdzen as cf

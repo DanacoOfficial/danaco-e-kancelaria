@@ -75,7 +75,7 @@ td.szara{color:var(--tekst3);font-size:12.5px}
 
 <div class="nad">Rozdział VIII · 8.2 — szkic roboczy</div>
 <h1>Kontrole maszynowe</h1>
-<p class="lead">Kontrola, która tylko raportuje, jest opinią. Kontrola wpięta w bramę scalenia jest regułą. Różnica nie leży w kodzie, tylko w tym, czy wynik ujemny zatrzymuje pracę.</p>
+<p class="lead">Kontrola, która tylko raportuje, jest opinią. Kontrola wpięta w proces scalenia jest regułą. Różnica nie leży w kodzie, tylko w tym, czy wynik ujemny zatrzymuje pracę.</p>
 
 <div class="karty">
   <div class="karta"><div class="glowa">Kontroli</div><div class="liczba">22</div>
@@ -97,12 +97,12 @@ pakiecie. Kontrola, która nigdy niczego nie znalazła, jest podejrzana — albo
 albo sprawdza coś, co i tak nigdy się nie psuje.</p>
 <div class="kontrole"><div class="kt">
   <div class="kt-glowa">
-    <code>brama.py</code>
+    <code>kontrola-scalenia.py</code>
     <span class="kt-linii">113 linii</span>
   </div>
   <b>Wszystkie kontrole jednym poleceniem</b>
-  <p class="kt-jak">Uruchamia komplet kontroli w katalogu roboczym albo w gotowym wydaniu — sam rozpoznaje układ — i zbiera ich wyniki w jedną tabelę. Każda kontrola wypisuje linię „PODSUMOWANIE:”, więc brama nie zgaduje, która linia wyjścia coś znaczy.</p>
-  <p class="kt-wynik"><i>wynik</i>Jeden kod wyjścia dla całego zestawu. Brama zamknięta = scalenie wstrzymane.</p>
+  <p class="kt-jak">Uruchamia komplet kontroli w katalogu roboczym albo w gotowym wydaniu — sam rozpoznaje układ — i zbiera ich wyniki w jedną tabelę. Każda kontrola wypisuje linię „PODSUMOWANIE:”, więc kontrola scalenia nie zgaduje, która linia wyjścia coś znaczy.</p>
+  <p class="kt-wynik"><i>wynik</i>Jeden kod wyjścia dla całego zestawu. Wynik ujemny = scalenie wstrzymane.</p>
   <p class="kt-znal"><i>co znalazła</i>Nic sama z siebie — i o to chodzi. Pięć kontroli to pięć poleceń, czyli pięć okazji, żeby o którejś zapomnieć. Jedno polecenie takiej okazji nie daje.</p>
 </div><div class="kt">
   <div class="kt-glowa">
@@ -265,7 +265,7 @@ albo sprawdza coś, co i tak nigdy się nie psuje.</p>
   <b>Martwe odnośniki w dokumentach</b>
   <p class="kt-jak">Rozwiązuje każdy href, src i url() z dokumentów HTML i CSS pakietu względem pliku, w którym leży — tak jak zrobi to przeglądarka — i sprawdza, czy wskazany plik istnieje. Pomija zasoby zewnętrzne (http, data:), kotwice w dokumencie i serwery malowania SVG url(#id), również zapisane z kodowaniem procentowym %23id. Wnętrza &lt;script&gt; nie skanuje.</p>
   <p class="kt-wynik"><i>wynik</i>Kod wyjścia różny od zera przy każdym odnośniku wskazującym plik, którego nie ma.</p>
-  <p class="kt-znal"><i>co znalazła</i>Nic w złożonym pakiecie — i o to chodzi. Kontrola powstała jako druga warstwa nad bramą: brama pilnuje odnośników w chwili składania, ta patrzy na gotowy pakiet oczami czytelnika, więc złapie obraz skopiowany bez aktualizacji ścieżki albo arkusz przeniesiony do innego działu.</p>
+  <p class="kt-znal"><i>co znalazła</i>Nic w złożonym pakiecie — i o to chodzi. Kontrola powstała jako druga warstwa nad kontrolą scalenia: tamta pilnuje odnośników w chwili składania, ta patrzy na gotowy pakiet oczami czytelnika, więc złapie obraz skopiowany bez aktualizacji ścieżki albo arkusz przeniesiony do innego działu.</p>
 </div><div class="kt">
   <div class="kt-glowa">
     <code>poprawnosc-znacznikow.py</code>
@@ -297,13 +297,13 @@ albo sprawdza coś, co i tak nigdy się nie psuje.</p>
 </section>
 
 <section>
-<div class="nad">Brama</div><h2>Cztery momenty</h2>
+<div class="nad">Kontrola scalenia</div><h2>Cztery momenty</h2>
 <div class="przewin"><table>
 <tr><th>Krok</th><th>Kiedy</th><th>Polecenie</th></tr>
-<tr><td><b>Przed scaleniem</b></td><td>każda zmiana w pakiecie</td><td class="mono">python3 brama.py</td></tr><tr><td><b>Kontrola lokalna</b></td><td>Przed wysłaniem zmiany</td><td class="mono">node kontrola-pakietu.cjs plik</td></tr><tr><td><b>Kontrola gałęzi</b></td><td>Przy każdym scaleniu</td><td class="mono">node kontrola-pakietu.cjs — wynik ujemny zatrzymuje</td></tr><tr><td><b>Kontrola wydania</b></td><td>Przed złożeniem pakietu</td><td class="mono">python3 wydanie.py — przerywa przy kolizji nazw</td></tr><tr><td><b>Przegląd ręczny</b></td><td>Przy zmianie widoku</td><td class="mono">Lista kontrolna z rozdziału 8.3, grupa druga</td></tr>
+<tr><td><b>Przed scaleniem</b></td><td>każda zmiana w pakiecie</td><td class="mono">python3 kontrola-scalenia.py</td></tr><tr><td><b>Kontrola lokalna</b></td><td>Przed wysłaniem zmiany</td><td class="mono">node kontrola-pakietu.cjs plik</td></tr><tr><td><b>Kontrola gałęzi</b></td><td>Przy każdym scaleniu</td><td class="mono">node kontrola-pakietu.cjs — wynik ujemny zatrzymuje</td></tr><tr><td><b>Kontrola wydania</b></td><td>Przed złożeniem pakietu</td><td class="mono">python3 wydanie.py — przerywa przy kolizji nazw</td></tr><tr><td><b>Przegląd ręczny</b></td><td>Przy zmianie widoku</td><td class="mono">Lista kontrolna z rozdziału 8.3, grupa druga</td></tr>
 </table></div>
 <div class="uwaga">Drugi wiersz jest tym, który zmienia charakter całej pracy. Kontrola
-uruchamiana ręcznie działa dopóty, dopóki ktoś o niej pamięta. Kontrola w bramie scalenia
+uruchamiana ręcznie działa dopóty, dopóki ktoś o niej pamięta. Kontrola wpięta w proces scalenia
 działa wtedy, gdy nikt o niej nie pamięta — a to jest jedyny stan, który utrzymuje się
 przez lata.</div>
 </section>

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Kontrola wydania: obchód map witryny na wskazanej instancji i bramki SEO.
+"""Kontrola wydania: obchód map witryny na wskazanej instancji i kontrole SEO.
 
 Użycie: kontrola-witryny.py [BAZA] [--raport PLIK]   (domyślnie http://127.0.0.1:4001)
-Bramki (kod wyjścia 2 przy którejkolwiek): indeks map albo segment mapy ≠ 200 lub bez adresów, mniej adresów niż
+Kontrole (kod wyjścia 2 przy którejkolwiek): indeks map albo segment mapy ≠ 200 lub bez adresów, mniej adresów niż
 --min-adresow; adres z mapy ≠ 200; noindex w mapie; canonical ≠ adres;
 brak lub więcej niż jeden H1; zdublowany title; odsyłacz wewnętrzny do 404/5xx; strona artykułu
 przepisu bez bloku cytatu źródłowego; hub tematu ≠ 200. Informacyjnie: długości title/opisu, słowa.
@@ -43,7 +43,7 @@ def main(argv=None):
     ap.add_argument("--min-adresow", type=int, default=1, help="najmniej adresów w mapach (zanik tras = błąd)")
     a = ap.parse_args(argv)
     sciezki, bledy, info, tytuly = [], defaultdict(list), {}, Counter()
-    # Pokrycie jest bramką samo w sobie (audyt 08.10.2026, OPS-06): indeks i każdy segment mapy muszą odpowiedzieć 200
+    # Pokrycie jest kontrolą samo w sobie (audyt 08.10.2026, OPS-06): indeks i każdy segment mapy muszą odpowiedzieć 200
     # z co najmniej jednym <loc>, inaczej „zero błędów” znaczyłoby tylko „nic nie sprawdzono”.
     st, indeks = pobierz(a.baza, "/sitemap-index.xml")
     mapy = re.findall(r"<loc>([^<]+)</loc>", indeks) if st == 200 else []

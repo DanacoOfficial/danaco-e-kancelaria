@@ -133,7 +133,7 @@ class TestProxyInstytucji(unittest.TestCase):
         for w in watki:
             w.join()
         self.assertEqual(wyniki, [200] * 30)
-        for nazwa in ("LIMIT_ROWNOLEGLE", "MAKS_KOLEJKI", "_bramka"):
+        for nazwa in ("LIMIT_ROWNOLEGLE", "MAKS_KOLEJKI", "_semafor_bazy"):
             self.assertFalse(hasattr(M, nazwa), nazwa)
 
     def test_pamiec_wystarczy_czyta_memavailable(self):

@@ -28,7 +28,7 @@ Silnik wydań (`danaco-config/danaco-code-cli-config/deploy/danaco-project-relea
 |---|---|---|---|
 | `README.md` | ten opis | admin | tak |
 | `<program>/release.conf` | etapy, jednostki etapów, porty i adresy kontroli (KLUCZ=wartość, plik czytany) | admin | tak |
-| `<program>/steps/build` | budowa wydania z drzewa commita (konto wydań; bramki i testy — nieudane = brak wydania) | admin | tak |
+| `<program>/steps/build` | budowa wydania z drzewa commita (konto wydań; kontrole i testy — nieudane = brak wydania) | admin | tak |
 | `<program>/steps/activate` | aktywacja etapu (root): jednostki z `systemd/` jako pochodne „wygenerowane z …”, restart | admin | tak |
 | `<program>/steps/check` | kontrola etapu (konto wydań); kod ≠ 0 = silnik wraca do poprzedniego wydania | admin | tak |
 | `<program>/systemd/` | źródła jednostek programu (`@PROJECT_DIR@` = katalog projektu) i nakładek `.d` | admin | tak |

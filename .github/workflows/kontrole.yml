@@ -1,7 +1,7 @@
-# Bramki jakości e-kancelaria.app: te same co w deploy/website/steps/build (N-7; do P11.7 skrypty/release-website.sh).
+# Kontrole jakości e-kancelaria.app: te same co w deploy/website/steps/build (N-7; do P11.7 skrypty/release-website.sh).
 # Aplikacja biegnie w obrazie node:26-slim bez czcionek DejaVu, tak jak danaco-server
 # (testy na danaco-nexus z DejaVu przepuściły KOD-WYDANIA-1).
-name: bramki
+name: kontrole
 
 on:
   push:
@@ -13,7 +13,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: bramki-${{ github.ref }}
+  group: kontrole-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -68,7 +68,7 @@ jobs:
         run: |
           python -W ignore::ResourceWarning -m unittest discover -s services/e-kancelaria/przepisy-proxy -p 'test_*.py' -v
           python -W ignore::ResourceWarning -m unittest discover -s services/e-kancelaria/instytucje-proxy -p 'test_*.py' -v
-      # Te same zestawy co bramki wydania witryny (retencja, monitoring zewnętrzny, generator PDF) i testy skryptów.
+      # Te same zestawy co kontrole wydania witryny (retencja, monitoring zewnętrzny, generator PDF) i testy skryptów.
       - name: retencja plików serwera, monitoring zewnętrzny, generator PDF, skrypty
         run: |
           python -m unittest discover -s tools/e-kancelaria/retencja -p 'test_*.py' -v

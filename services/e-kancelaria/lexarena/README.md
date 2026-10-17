@@ -30,7 +30,7 @@ do P11.7 `infrastruktura/` i `skrypty/release-danaco-core-lexarena.sh`); ten kat
 
 ## Cykl pracy
 1. Prace nad engine i promptami wyłącznie w tym katalogu. Testy (z katalogu `engine/`, bez zapisu `__pycache__`):
-   `python3 -B -m unittest discover -s . -p 'test_*.py'`. Pełny zestaw uruchamiają bramki wydania.
+   `python3 -B -m unittest discover -s . -p 'test_*.py'`. Pełny zestaw uruchamiają kontrole wydania.
 2. Commit, podniesienie `WERSJA` przy zmianie działania, wydanie przez staging (kontrola `/stan` i próbna runda), po zatwierdzeniu produkcja.
 3. Prompty kroków mają identyczną kopię w `danaco-config` (`danaco-system-prompt-config/e-kancelaria/lexarena/`); zmiana promptu = zmiana w obu miejscach.
 

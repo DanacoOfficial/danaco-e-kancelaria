@@ -299,7 +299,7 @@ rzeczywista szerokość zajmowana przez pasek. Czerwona belka wystaje poza okno.
 <div class="uwaga">Pomiar wykonano przeglądarką z emulacją rzutni; skrypt
 <code>audyt-nawigacji.js</code> powtarza go bezobsługowo na trzynastu szerokościach
 i zapisuje <code>ustalenia.json</code>, z którego czyta ten dokument. Chromium w środowisku
-roboczym nie utrzymywał połączenia przez pośrednik sesji, więc liczby powyżej pochodzą
+roboczym nie utrzymywał połączenia przez proxy sesji, więc liczby powyżej pochodzą
 z pomiaru w przeglądarce — skrypt zostaje w pakiecie do uruchomienia po stronie zespołu.
 Osobne, pozytywne ustalenie: serwis nie daje się osadzić w ramce, więc nagłówek
 zabezpieczający przed przechwyceniem kliknięć działa.</div>

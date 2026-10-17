@@ -135,7 +135,7 @@ def render_dla_klienta(raport: dict) -> dict:
         'data_audytu': raport.get('data_audytu', ''),
         'ocena_ogolna': ocena,
         'komunikat_pewnosci': komunikat_pewnosci,
-        # Bramki — tylko sumarycznie
+        # Kontrole — tylko sumarycznie
         'sprawdzenia_pomyslnie': sum(1 for g in raport.get('gates', [])
                                        if g.get('status') == 'PASS'),
         'sprawdzenia_lacznie': len(raport.get('gates', [])),
@@ -166,7 +166,7 @@ def render_dla_sadu(raport: dict) -> dict:
     - sygnatura
     - reżim, profil pisma
     - data audytu
-    - liczba bramek pass/fail
+    - liczba kontroli pass/fail
     - lista kontrolna (pass/N)
     - bez statusów ŻÓŁTY/CZERWONY (sąd nie chce widzieć ostrzeżeń)
     """
@@ -184,8 +184,8 @@ def render_dla_sadu(raport: dict) -> dict:
         'data_audytu': raport.get('data_audytu', ''),
         # Brak ocena_ogolna, pewnosc_pct, kontrargumenty
         'kontrola_jakosci': {
-            'bramek_lacznie': len(gates),
-            'bramek_pass': pass_g,
+            'kontroli_lacznie': len(gates),
+            'kontroli_pass': pass_g,
             'lista_kontrolna_pass': raport.get('lista_kontrolna', {}).get('pass', 0),
             'lista_kontrolna_lacznie': raport.get('lista_kontrolna', {}).get('liczba_punktow', 0),
         },

@@ -160,7 +160,7 @@ def cytowania_wyniku(wynik: dict, pomin=("sprawa", "rulings")) -> tuple[dict, di
 
 
 def audyt_wyniku(root: str, sygnatura: str, wynik: dict, navigator=None) -> dict:
-    """Bramka DanacoAudit dla wyniku złożonego z części liczonych równolegle.
+    """Kontrola DanacoAudit dla wyniku złożonego z części liczonych równolegle.
 
     Kontrola obejmuje findings[].legalBasis, rulings[].signature, findings[].ruling oraz każdą
     sygnaturę i każdy przepis powołany w pozostałych polach wyniku, w tym w treści pisma.
@@ -212,7 +212,7 @@ def audyt_wyniku(root: str, sygnatura: str, wynik: dict, navigator=None) -> dict
         blokujace = [f"[{p['kod']}] {p.get('kontekst', '')}: {p['opis']}" for p in tresc if p.get("severity") == "BLOK"]
         ostrzezenia = [f"[{p['kod']}] {p.get('kontekst', '')}: {p['opis']}" for p in tresc if p.get("severity") != "BLOK"]
         if blokujace:
-            opis = str(gate3.get("opis") or "Bramka prawna:")
+            opis = str(gate3.get("opis") or "Kontrola prawna:")
             gate3 = {**gate3, "ok": False, "gate": "GATE_3_PRAWO", "blokada": "WYSOKA",
                      "opis": opis + "".join(f"\n  - {b}" for b in blokujace)}
         if ostrzezenia:
@@ -254,16 +254,16 @@ def audyt_bez_pisma(root: str, sygnatura: str) -> dict:
     idx = DanacoIndex(root, sygnatura)
     if not idx.load("naglowek_sprawy"):
         raise SystemExit("Brak nagłówka sprawy — najpierw DanacoBrief (danaco_brief/brief.py).")
-    bramki = [gate2_dowody(idx, {}), gate3_prawo(idx)]
+    kontrole = [gate2_dowody(idx, {}), gate3_prawo(idx)]
     blokady = [{"gate": g["gate"], "priorytet": g.get("blokada", "ŚREDNIA"), "opis": g.get("opis", "")}
-               for g in bramki if not g["ok"]]
+               for g in kontrole if not g["ok"]]
     zgodnosc = not [b for b in blokady if b["priorytet"] in ("KRYTYCZNA", "WYSOKA")]
-    idx.save("audit_wynik", {"gate2": bramki[0], "gate3": bramki[1], "blokady_aktywne": blokady,
+    idx.save("audit_wynik", {"gate2": kontrole[0], "gate3": kontrole[1], "blokady_aktywne": blokady,
                              "ostateczna_zgodnosc": zgodnosc, "tryb": "bez-pisma"})
     idx.save("_meta_etap", {"etap": "AUDIT_OK → GOTOWE" if zgodnosc else "BLOKADA — wymaga naprawy"})
     idx.checkpoint("po-audit")
     return {"ok": zgodnosc, "tryb": "bez-pisma", "blokady": blokady,
-            "ostrzezenia": len(bramki[1].get("ostrzezenia") or [])}
+            "ostrzezenia": len(kontrole[1].get("ostrzezenia") or [])}
 
 
 def main() -> int:

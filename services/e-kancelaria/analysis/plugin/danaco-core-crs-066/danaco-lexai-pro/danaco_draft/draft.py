@@ -27,7 +27,7 @@ TWARDE wymuszenia:
 Po Drafcie zapisuje:
 - draft_pisma — pełna struktura pisma
 - profil_pisma_uzyty
-- bramka4_wstepna — własny audyt narracyjności (bez hedgingu, subsumpcja)
+- kontrola4_wstepna — własny audyt narracyjności (bez hedgingu, subsumpcja)
 - etap: DRAFT_OK → AUDIT
 - checkpoint: 'po-draft'
 """
@@ -321,7 +321,7 @@ def waliduj_bibliografie_obowiazkowa(draft: dict, vault_state: dict = None) -> l
     return problemy
 
 
-def bramka4_narracyjnosc(draft: dict) -> dict:
+def kontrola4_narracyjnosc(draft: dict) -> dict:
     """
     Wstępna własna kontrola narracyjności (przed DanacoAudit Gate 4).
     Zwraca raport: {ok, hedging_znaleziony, sekcje_problemowe}
@@ -432,14 +432,14 @@ def uruchom_draft(
         'sygnatura': sygnatura,
     }
 
-    # Bramka 4 wstępna — narracyjność
-    bramka4 = bramka4_narracyjnosc(draft)
-    if not bramka4['ok'] and not force:
-        komunikat = "DanacoDraft: bramka 4 (narracyjność) nie przeszła:\n"
-        if bramka4['hedging_znaleziony']:
-            komunikat += f"  - Słowa-bufory (hedging): {bramka4['hedging_znaleziony']}\n"
-        if bramka4['sekcje_problemowe']:
-            komunikat += f"  - Sekcje za krótkie: {bramka4['sekcje_problemowe']}\n"
+    # Kontrola 4 wstępna — narracyjność
+    kontrola4 = kontrola4_narracyjnosc(draft)
+    if not kontrola4['ok'] and not force:
+        komunikat = "DanacoDraft: kontrola 4 (narracyjność) nie przeszła:\n"
+        if kontrola4['hedging_znaleziony']:
+            komunikat += f"  - Słowa-bufory (hedging): {kontrola4['hedging_znaleziony']}\n"
+        if kontrola4['sekcje_problemowe']:
+            komunikat += f"  - Sekcje za krótkie: {kontrola4['sekcje_problemowe']}\n"
         komunikat += (
             "\nPismo procesowe nie hedguje. Zamień 'wydaje się że X' na 'X', "
             "'prawdopodobnie X' na 'X'. Argumentuj wprost."
@@ -449,7 +449,7 @@ def uruchom_draft(
     # Zapis w vault
     idx.save('draft_pisma', draft)
     idx.save('profil_pisma_uzyty', {'profil': profil_pisma})
-    idx.save('bramka4_wstepna', bramka4)
+    idx.save('kontrola4_wstepna', kontrola4)
 
     # Update meta
     idx.save('_meta_etap', {'etap': 'DRAFT_OK → AUDIT'})
@@ -463,14 +463,14 @@ def uruchom_draft(
         'liczba_wnioskow_petitum': len(petitum),
         'liczba_sekcji_uzasadnienia': len(uzasadnienie),
         'liczba_zalacznikow': len(zalaczniki or []),
-        'bramka4_wstepna_ok': bramka4['ok'],
+        'kontrola4_wstepna_ok': kontrola4['ok'],
         'checkpoint': 'po-draft',
         'ostrzezenia_walidacji': problemy if force else [],
         'nastepny_modul': {
             'modul': 'DanacoAudit',
             'instrukcja': 'danaco_audit/instrukcja.md',
             'skrypt': 'danaco_audit/audit.py',
-            'opis': 'Bramki jakości Gate 0–4 + system blokad',
+            'opis': 'Kontrole jakości Gate 0–4 + system blokad',
         },
         'komunikat': (
             f"DanacoDraft OK — pismo {profil_pisma} dla sprawy {sygnatura} skompilowane: "

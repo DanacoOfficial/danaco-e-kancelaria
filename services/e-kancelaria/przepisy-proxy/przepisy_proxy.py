@@ -30,7 +30,7 @@ MAKS_POLACZEN_BAZY = int(os.environ.get("PROXY_MAKS_POLACZEN", "60"))
 PAMIEC_REZERWA_MB = int(os.environ.get("PROXY_PAMIEC_REZERWA_MB", "1024"))
 # Limity czasu 8/25 s (bylo 3/6 s): mediana wyszukiwania w API LEX to ~5,5 s, a odczyt
 # przepisu pod obciazeniem bazy przekraczal 3 s — proxy odpowiadal 504, choc API konczylo
-# prace (naprawy po audycie LEX 05.09.2026, poz. 4.1). Bramka API czeka do 30 s.
+# prace (naprawy po audycie LEX 05.09.2026, poz. 4.1). Semafor API czeka do 30 s.
 # Od 08.10.2026 (audyt, INT-07-04) limit jest CAŁKOWITY: obejmuje oczekiwanie na semafor i odpowiedź API,
 # więc klient (aplikacja/src/lib/przepisy.ts: 9/26 s) dostaje odpowiedź proxy przed własnym limitem.
 LIMIT_SZYBKI_S = float(os.environ.get("PROXY_LIMIT_SZYBKI", "8"))
@@ -86,7 +86,7 @@ CZYNNOSCI = {
 }
 
 # Pula polaczen bazy (nie limit produktu): zadanie czeka na wolne polaczenie najwyzej do konca swojego terminu.
-_bramka = threading.BoundedSemaphore(MAKS_POLACZEN_BAZY)
+_semafor_bazy = threading.BoundedSemaphore(MAKS_POLACZEN_BAZY)
 
 
 class Obsluga(BaseHTTPRequestHandler):
@@ -135,7 +135,7 @@ class Obsluga(BaseHTTPRequestHandler):
             zapisz(f"czynnosc={czynnosc} kod=brak_pamieci")
             self._odp(503, {"ok": False, "kod": "baza_obciazona"})
             return False
-        zajete = _bramka.acquire(blocking=True, timeout=max(0.0, koniec - time.monotonic() - MIN_NA_API_S))
+        zajete = _semafor_bazy.acquire(blocking=True, timeout=max(0.0, koniec - time.monotonic() - MIN_NA_API_S))
         if not zajete:
             zapisz(f"czynnosc={czynnosc} kod=pula_polaczen_wyczerpana")
             self._odp(503, {"ok": False, "kod": "baza_obciazona"})
@@ -175,7 +175,7 @@ class Obsluga(BaseHTTPRequestHandler):
             zapisz(f"czynnosc={czynnosc} kod=przekroczony_czas czas_ms={int((time.time() - start) * 1000)}")
             self._odp(504, {"ok": False, "kod": "przekroczony_czas"})
         finally:
-            _bramka.release()
+            _semafor_bazy.release()
 
 
 def main():

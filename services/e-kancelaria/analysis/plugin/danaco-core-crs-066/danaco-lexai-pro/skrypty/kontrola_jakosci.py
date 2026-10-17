@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """
-DANACO LexAI Pro — bramka_jakosci.py  [v8.2.1]
-Bramki jakości dla inwentarza, analizy i pisma procesowego.
+DANACO LexAI Pro — kontrola_jakosci.py  [v8.2.1]
+Kontrole jakości dla inwentarza, analizy i pisma procesowego.
 
-Wymusza DANACO wynikowość: bramki kontrolują nie tylko formalną poprawność,
+Wymusza DANACO wynikowość: kontrole sprawdzają nie tylko formalną poprawność,
 ale pełność ofensywną — czy każde zagadnienie prowadzi do zarzutu.
 
 Tryby:
@@ -12,10 +12,10 @@ Tryby:
     pleading-preflight — Gate 4:   pismo przed finalnym outputem
 
 Użycie:
-    python skrypty/bramka_jakosci.py --mode inventory inwentarz.json
-    python skrypty/bramka_jakosci.py --mode analysis matryca.json
-    python skrypty/bramka_jakosci.py --mode pleading-preflight pismo.md
-    python skrypty/bramka_jakosci.py --mode pleading-preflight pismo.md --strict
+    python skrypty/kontrola_jakosci.py --mode inventory inwentarz.json
+    python skrypty/kontrola_jakosci.py --mode analysis matryca.json
+    python skrypty/kontrola_jakosci.py --mode pleading-preflight pismo.md
+    python skrypty/kontrola_jakosci.py --mode pleading-preflight pismo.md --strict
 """
 from __future__ import annotations
 import argparse, json, re, sys

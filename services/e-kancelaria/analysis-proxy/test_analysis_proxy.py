@@ -252,7 +252,7 @@ class TestProxy(unittest.TestCase):
 
     # --- stan zlecenia (pytanie monitor Workera) ---------------------------
     def test_stan_sprawy_w_toku_do_oddzwonienia(self):
-        bramka = queue.Queue()
+        odpowiedz_engine = queue.Queue()
         koniec = queue.Queue()
         oryginal = self.proxy.zakoncz_zlecenie
 
@@ -261,7 +261,7 @@ class TestProxy(unittest.TestCase):
             koniec.put(sprawa)
 
         def engine_czeka(cialo):
-            return bramka.get(timeout=10)
+            return odpowiedz_engine.get(timeout=10)
 
         cialo = b'{"sprawa_id":"s9","kategoria":"x"}'
         # Każde pytanie ma inne ciało: ten sam podpis w oknie dryfu uchodzi za powtórkę.
@@ -274,7 +274,7 @@ class TestProxy(unittest.TestCase):
             self.assertEqual((kod, dane["ok"], dane["w_toku"], dane["zlecen"]), (200, True, True, 1))
             self.assertIsInstance(dane["od_s"], int)
 
-            bramka.put((200, {"ok": True, "wynik": {"findings": []}}, 7))
+            odpowiedz_engine.put((200, {"ok": True, "wynik": {"findings": []}}, 7))
             self.worker.zadania.get(timeout=10)
             self.assertEqual(koniec.get(timeout=10), "s9")
         kod, dane = self.zapytaj("POST", "/engine/sprawa", pytanie_po, podpisz(pytanie_po))

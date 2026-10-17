@@ -72,7 +72,7 @@ export default function UkladBazy({
  * błędem — zawsze baner z odnośnikami do rejestracji i do logowania, z frazą
  * zapamiętaną w ścieżce powrotu.
  */
-export function BramkaBazy({ sciezkaPowrotu, co }: { sciezkaPowrotu: string; co: string }) {
+export function ZaproszenieBazy({ sciezkaPowrotu, co }: { sciezkaPowrotu: string; co: string }) {
   const powrot = encodeURIComponent(sciezkaPowrotu);
   return (
     <div className="rounded-[var(--radius-card)] border border-[var(--color-brand-gold)]/35 bg-[var(--color-bg-surface)] p-8 text-center">

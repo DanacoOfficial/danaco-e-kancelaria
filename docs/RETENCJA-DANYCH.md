@@ -86,7 +86,7 @@ Wyłączenie timera: `sudo systemctl disable --now danaco-e-kancelaria-retention
 ## 6. Testy
 
 `apps/e-kancelaria/worker/test/retencja.test.ts` (D1 na sqlite, mock R2), `tools/e-kancelaria/retencja/test_retencja.py`
-(unittest na katalogu tymczasowym); oba wchodzą do bramek `release-website.sh --bramki`.
+(unittest na katalogu tymczasowym); oba wchodzą do kontroli wydania witryny (`deploy/website/steps/build`).
 
 *Danaco Core CRS v0.1.0*
 *© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — Dariusz Naharnowicz*

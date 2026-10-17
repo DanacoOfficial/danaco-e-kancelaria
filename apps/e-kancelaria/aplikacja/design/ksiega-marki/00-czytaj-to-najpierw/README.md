@@ -36,11 +36,11 @@ Gotowa, samodzielna wersja tego samego podglądu leży obok, w
 
 ## Kontrola przed wydaniem
 
-    python3 99-kontrola/brama.py
+    python3 99-kontrola/kontrola-scalenia.py
 
 Jedno polecenie uruchamia komplet trzynastu kontroli i zwraca jeden kod wyjścia.
-Kontrola uruchamiana ręcznie działa dopóty, dopóki ktoś o niej pamięta; brama
-w procesie scalenia działa wtedy, gdy nikt o niej nie pamięta — a to jedyny stan,
+Kontrola uruchamiana ręcznie działa dopóty, dopóki ktoś o niej pamięta; kontrola
+wpięta w proces scalenia działa wtedy, gdy nikt o niej nie pamięta — a to jedyny stan,
 który utrzymuje się przez lata.
 
 Osobno, gdy trzeba zobaczyć szczegóły:

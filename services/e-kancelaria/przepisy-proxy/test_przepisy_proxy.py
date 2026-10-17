@@ -116,7 +116,7 @@ class TestProxyPrzepisow(unittest.TestCase):
         from unittest import mock
         import time
         for _ in range(M.MAKS_POLACZEN_BAZY):
-            M._bramka.acquire()
+            M._semafor_bazy.acquire()
         try:
             with mock.patch.dict(M.CZYNNOSCI, {"artykul": ("/artykul", 1.5)}):
                 start = time.monotonic()
@@ -124,7 +124,7 @@ class TestProxyPrzepisow(unittest.TestCase):
                 czas = time.monotonic() - start
         finally:
             for _ in range(M.MAKS_POLACZEN_BAZY):
-                M._bramka.release()
+                M._semafor_bazy.release()
         self.assertEqual((kod, dane["kod"]), (503, "baza_obciazona"))
         self.assertLess(czas, 1.5)
         self.assertEqual(MockApi.zadania, [])

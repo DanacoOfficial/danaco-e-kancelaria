@@ -25,7 +25,7 @@ TWARDE wymuszenia:
 - Macierz ryzyka min. 3 kategorie zaadresowane
 - PVP musi mieć 3 warianty (A/B/C), nie 1
 - Rekomendacja strategiczna musi być uzasadniona ≥30 znaków
-- Bramka źródłowa: każde twierdzenie ma identyfikator dokumentu źródłowego (D-XX)
+- Kontrola źródłowa: każde twierdzenie ma identyfikator dokumentu źródłowego (D-XX)
 
 ŚREDNIE wymuszenia (--force możliwy):
 - Wzmacnianie orzecznictwem (gdy operator skupia się na prostym piśmie)
@@ -130,7 +130,7 @@ def waliduj_subsumpcje(subsumpcje: list, dokumenty_lista: list) -> list[str]:
                 f"Subsumpcja #{i}: norma_prawna '{norma}' nie wygląda na "
                 f"przepis (brak 'art.' lub '§')"
             )
-        # Bramka źródłowa: identyfikatory dokumentów
+        # Kontrola źródłowa: identyfikatory dokumentów
         zrodla = sub.get('zrodla_dokumenty', [])
         if not zrodla:
             problemy.append(

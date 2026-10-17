@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Bramka podobieństwa treści: odsetek ciągów 5-wyrazowych <main> wspólnych z inną stroną tej samej grupy.
+"""Kontrola podobieństwa treści: odsetek ciągów 5-wyrazowych <main> wspólnych z inną stroną tej samej grupy.
 
 Użycie: podobienstwo-tresci.py BAZA_URL PLIK_ADRESOW [--prog 0.10] [--grupa-wg 1]
   PLIK_ADRESOW — jedna ścieżka na wiersz (np. /rozwod/katowice).

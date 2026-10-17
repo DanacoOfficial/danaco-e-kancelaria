@@ -171,7 +171,7 @@ def test_sad_zawiera_kontrole_jakosci():
     raport = _przykladowy_raport()
     out = render_dla_sadu(raport)
     assert 'kontrola_jakosci' in out
-    assert out['kontrola_jakosci']['bramek_lacznie'] == 6
+    assert out['kontrola_jakosci']['kontroli_lacznie'] == 6
 
 
 def test_sad_oswiadczenie_pelnomocnika():

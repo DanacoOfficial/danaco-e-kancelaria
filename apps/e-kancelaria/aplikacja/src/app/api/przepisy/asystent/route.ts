@@ -71,7 +71,7 @@ export async function POST(req: NextRequest) {
       }))
     : [];
 
-  // Bramka konta i rozliczenie zapytania: limit tygodniowy planu, zapytania jednorazowe albo kredyty.
+  // Wymóg konta i rozliczenie zapytania: limit tygodniowy planu, zapytania jednorazowe albo kredyty.
   // Zapytanie, na które asystent nie odpowiedział, wraca na konto użytkownika.
   const zuzycie = await zuzyjZapytanieAi("asystent");
   if (!zuzycie.ok) return blad(zuzycie.kod, zuzycie.komunikat, zuzycie.status);

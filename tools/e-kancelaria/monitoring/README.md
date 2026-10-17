@@ -11,7 +11,7 @@ oraz niedziałający proxy albo generator PDF.
 ### Co jest sprawdzane i jak często
 | Co | Kto sprawdza | Jak często | Kiedy alarm krytyczny |
 |---|---|---|---|
-| `https://e-kancelaria.app/`, `/api/health`, `/cennik`, `/przepisy`, `/engine/stan` (proxy przez bramę), `https://api.e-kancelaria.app/health` (Worker i baza D1) | danaco-diagnostic na danaco-nexus, z zewnątrz (cele `strony.dodatkowe` w ustawieniach danaco-server) | co 60 s | po 2 kolejnych nieudanych cyklach, każdy z dwiema powtórkami po 5 s (1–2 min) |
+| `https://e-kancelaria.app/`, `/api/health`, `/cennik`, `/przepisy`, `/engine/stan` (proxy przez serwer Caddy), `https://api.e-kancelaria.app/health` (Worker i baza D1) | danaco-diagnostic na danaco-nexus, z zewnątrz (cele `strony.dodatkowe` w ustawieniach danaco-server) | co 60 s | po 2 kolejnych nieudanych cyklach, każdy z dwiema powtórkami po 5 s (1–2 min) |
 | proxy 3100, lex-proxy 3200, lex-instytucje-proxy 3400, generator PDF 3500 (z sekretem), engine 8792 (`/stan`, odpowiedź 200 z `"ok": true`, jedna powtórka po 3 s) | monitor, tryb szybki | co minutę | po 2 kolejnych nieudanych przebiegach |
 | plugin engine, wszystkie konta Claude Code engine (z rezerwą) na cooldown | monitor, tryb szybki (z `/stan` engine) | co minutę | po 2 przebiegach |
 | engine LexArena 8798 (`/stan`, odpowiedź 200 z `"ok": true`, jedna powtórka po 3 s; osobna usługa `danaco-e-kancelaria-lexarena`, niezależna od engine analiz 8792) | monitor, tryb szybki | co minutę | po 2 kolejnych nieudanych przebiegach |

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { zrodloRozmowyDozwolone } from "./rozmowa-brama";
+import { zrodloRozmowyDozwolone } from "./rozmowa-wejscie";
 
 describe("zrodloRozmowyDozwolone", () => {
   it("odrzuca domenę, która tylko zaczyna się od adresu witryny", () => {

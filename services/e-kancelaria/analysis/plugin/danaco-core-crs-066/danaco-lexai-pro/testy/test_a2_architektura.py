@@ -5,7 +5,7 @@ Pokrycie:
 - DanacoIndex (persystencja vault)
 - DanacoBrief (twarde wymuszenia 5 pól + enumeraty)
 - DanacoCompas (walidacja COVERAGE)
-- DanacoRatio (subsumpcja, bramka źródłowa, PVP, rekomendacja)
+- DanacoRatio (subsumpcja, kontrola źródłowa, PVP, rekomendacja)
 - DanacoDraft (komparycja, petitum, uzasadnienie, hedging)
 - DanacoAudit (Gate 0-4, lista kontrolna)
 - LexNavigator (wyszukiwanie w bazach LEX)
@@ -209,7 +209,7 @@ class TestDanacoCompas(unittest.TestCase):
 
 
 class TestDanacoRatio(unittest.TestCase):
-    """DanacoRatio — bramka źródłowa, walidacje subsumpcji/PVP."""
+    """DanacoRatio — kontrola źródłowa, walidacje subsumpcji/PVP."""
 
     def setUp(self):
         self.tmpdir = tempfile.mkdtemp()
@@ -298,7 +298,7 @@ class TestDanacoRatio(unittest.TestCase):
 
 
 class TestDanacoDraft(unittest.TestCase):
-    """DanacoDraft — kompilacja pisma + bramka 4 narracyjności."""
+    """DanacoDraft — kompilacja pisma + kontrola 4 narracyjności."""
 
     def setUp(self):
         self.tmpdir = tempfile.mkdtemp()
@@ -691,7 +691,7 @@ class TestDanacoRegenerator(unittest.TestCase):
         # Nie trigger: czas, bookkeeping
         self.assertFalse(is_trigger('_meta_znacznik_czasu'))
         self.assertFalse(is_trigger('_meta_blokady_aktywne'))
-        self.assertFalse(is_trigger('bramka4_wstepna'))
+        self.assertFalse(is_trigger('kontrola4_wstepna'))
         self.assertFalse(is_trigger('profil_pisma_uzyty'))
         self.assertFalse(is_trigger('sciezka_docx'))
 

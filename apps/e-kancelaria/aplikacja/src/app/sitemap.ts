@@ -24,7 +24,7 @@ import { SEGMENTY_MAPY, segmentMapy } from "@/lib/mapa-witryny";
  * - `/zaloguj` — `noindex`, publiczny formularz logowania
  * - `/repozytorium/**` — repozytorium bazy dla zalogowanych, `noindex`;
  *   czyta bazę na żywo (37 944 akty), więc lista adresów byłaby otwarta,
- *   a bramką indeksacji pozostaje jawna lista w `src/data/przepisy.ts`
+ *   a kontrolą indeksacji pozostaje jawna lista w `src/data/przepisy.ts`
  * - `/przepisy/<akt spoza AKTY_PRZEPISOW>` — strony aktów, do których prowadzi
  *   karta wyniku wyszukiwarki (KPK, KW, KSH, ORD, UKSC); zwracają 200, ale mają
  *   `noindex` i nie ma ich w segmencie 4 — segment buduje się wyłącznie

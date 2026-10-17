@@ -43,7 +43,7 @@ Czeka na Operatora: identyfikator GA4 (A1), panel Stripe (A3), decyzja Demo/prem
 tresc wiadomosci do 2 klientow (A5), polozenie danych (E4), limit Workera (E5), token
 Vercel (E6), kwoty i sygnatury prawne F1/F3/F4 i pelne F2 (weryfikacja prawnika).
 
-Po bramce obserwacji D-4: reszta nurtu D i skalowanie stron miejskich.
+Po punkcie kontrolnym obserwacji D-4: reszta nurtu D i skalowanie stron miejskich.
 
 ---
 
@@ -144,7 +144,7 @@ i Workera. Ponizej po obszarach; pelna lista pozycji z uwagami: `~/plan prac.htm
 - Pelne nazwy aktow zamiast skrotow w widokach; dodane pole `nazwaDopelniacz`, bo mianownik dawal „art. 56 Kodeks rodzinny".
 - Zakladka nazwana **Danaco LEX**; wyszukiwarka przeniesiona z 4. na 2. miejsce strony glownej.
 - **Omowienie wynikow na Haiku przez API Workera: 2,8 s.** Wczesniej szlo przez engine CLI i **zawsze** przekraczalo limit 45 s — funkcja nie dzialala nigdy od powstania.
-- **Wyszukiwarka wymaga konta** (bramka po stronie serwera, 401). Strony przepisow zostaja publiczne — 73 adresy w mapie nietkniete. Powrot po zalogowaniu do miejsca, z ktorego klient przyszedl; adresy zewnetrzne odrzucane.
+- **Wyszukiwarka wymaga konta** (kontrola po stronie serwera, 401). Strony przepisow zostaja publiczne — 73 adresy w mapie nietkniete. Powrot po zalogowaniu do miejsca, z ktorego klient przyszedl; adresy zewnetrzne odrzucane.
 
 *Pan Paragraf*
 - Asystent na Haiku przez Workera: **2,3 s zamiast 16,6**. Prompt z jawnym opisem, czym platforma jest i czego NIE robi, oraz **zakazem podawania jakichkolwiek liczb** — terminow, kwot, sygnatur. Po pierwszym wdrozeniu twierdzil, ze analize robi „jeden z naszych adwokatow"; po drugim podal 7 dni na sprzeciw zamiast 14.
@@ -160,7 +160,7 @@ i Workera. Ponizej po obszarach; pelna lista pozycji z uwagami: `~/plan prac.htm
 - **Tabela porownania pakietow czytelna dla czytnika ekranu**: 84 komorki (42+42) dostaly tekst. Pomiar ksiegi potwierdzony co do sztuki.
 - **Jedna drabina warstw nakladania**; powiadomienie podniesione z 60 na 80, bo trafialo pod panel czatu (63).
 - **Warstwa apli** — cztery stopnie bieli zamiast jedenastu dowolnych przezroczystosci na 40 uzyc.
-- **Brama scalenia**: `npm run kontrola:tokeny`, wpieta w procedure wdrozenia. Stan wyjsciowy 505 literalow barwy, 0 wartosci warstw. Sprawdzone, ze zatrzymuje przyrost.
+- **Kontrola scalenia**: `npm run kontrola:tokeny`, wpieta w procedure wdrozenia. Stan wyjsciowy 505 literalow barwy, 0 wartosci warstw. Sprawdzone, ze zatrzymuje przyrost.
 - **Atlas** — usuniete twierdzenie o zagregowaniu z sieci Danaco (n=5), znikla przeterminowana data aktualizacji, zastrzezenie przeniesione z dolu strony do liczb.
 - **Ksiega marki w projekcie** (`design/`, zapis `c86d7b0`, 389 plikow) razem z brakujaca dotad `KSIEGA-ZNAKU.md`.
 

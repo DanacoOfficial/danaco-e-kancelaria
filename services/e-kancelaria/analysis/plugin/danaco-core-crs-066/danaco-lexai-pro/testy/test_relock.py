@@ -33,9 +33,9 @@ class TestEtapyDefinicja:
             assert "artefakty" in req, f"{etap} nie ma zdefiniowanych artefaktów"
             assert isinstance(req["artefakty"], list)
 
-    def test_kazdy_etap_ma_bramki(self):
+    def test_kazdy_etap_ma_warunki(self):
         for etap, req in sr.ETAP_REQUIREMENTS.items():
-            assert "bramki_do_przejscia" in req, f"{etap} nie ma bramek"
+            assert "warunki_do_przejscia" in req, f"{etap} nie ma warunków"
 
     def test_tryb_konsolidacja_ma_najwyzsze_wymagania(self):
         konsolidacja = sr.ETAP_REQUIREMENTS["TRYB_KONSOLIDACJA"]
@@ -102,7 +102,7 @@ class TestSessionRelockCheck:
     def test_check_zawiera_brakujace_elementy(self):
         state = self._state()
         result = sr.run_relock(state, self._register(), self._ledger())
-        assert "missing_artefakty" in result or "missing_bramki" in result
+        assert "missing_artefakty" in result or "missing_warunki" in result
 
     def test_check_zawiera_gotowos_do_nastepnego_etapu(self):
         state = self._state()
@@ -125,23 +125,23 @@ class TestPrzejscieEtapow:
 
     def test_rozbioru_do_rozbudowy_wymaga_rdzenia(self):
         req = sr.ETAP_REQUIREMENTS["TRYB_ROZBIORU_SPRAWY"]
-        bramki = " ".join(req["bramki_do_przejscia"]).lower()
-        assert any(k in bramki for k in ["rdzeń", "rdzen", "materiał", "rozpoznan"])
+        warunki = " ".join(req["warunki_do_przejscia"]).lower()
+        assert any(k in warunki for k in ["rdzeń", "rdzen", "materiał", "rozpoznan"])
 
     def test_rozbudowy_do_strategii_wymaga_materialu(self):
         req = sr.ETAP_REQUIREMENTS["TRYB_ROZBUDOWY_AKT"]
-        bramki = " ".join(req["bramki_do_przejscia"]).lower()
-        assert any(k in bramki for k in ["komplet", "linia", "brak nowych", "załadow"])
+        warunki = " ".join(req["warunki_do_przejscia"]).lower()
+        assert any(k in warunki for k in ["komplet", "linia", "brak nowych", "załadow"])
 
     def test_strategii_do_konsolidacji_wymaga_zatwierdzenia(self):
         req = sr.ETAP_REQUIREMENTS["TRYB_STRATEGIA"]
-        bramki = " ".join(req["bramki_do_przejscia"]).lower()
-        assert any(k in bramki for k in ["zatwierdzeni", "zamknięt", "operator", "koncepcj"])
+        warunki = " ".join(req["warunki_do_przejscia"]).lower()
+        assert any(k in warunki for k in ["zatwierdzeni", "zamknięt", "operator", "koncepcj"])
 
     def test_konsolidacji_do_pisma_wymaga_artefaktow(self):
         req = sr.ETAP_REQUIREMENTS["TRYB_KONSOLIDACJA"]
-        bramki = " ".join(req["bramki_do_przejscia"]).lower()
-        assert any(k in bramki for k in ["mapa", "karta", "check", "artefakt", "full"])
+        warunki = " ".join(req["warunki_do_przejscia"]).lower()
+        assert any(k in warunki for k in ["mapa", "karta", "check", "artefakt", "full"])
 
     def test_tryb_strategia_wymaga_killer_discovery(self):
         req = sr.ETAP_REQUIREMENTS["TRYB_STRATEGIA"]

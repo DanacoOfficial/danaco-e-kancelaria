@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { czyZalogowany } from "@/lib/sesja";
 import { drzewoOrzecznictwa, wykazLinii } from "@/lib/repozytorium-lex";
-import UkladBazy, { BramkaBazy, BladOdczytu } from "@/components/lex/UkladBazy";
+import UkladBazy, { ZaproszenieBazy, BladOdczytu } from "@/components/lex/UkladBazy";
 
 export const metadata: Metadata = {
   title: "Zagadnienia prawne — baza Danaco LEX",
@@ -45,7 +45,7 @@ export default async function StronaZagadnien({ searchParams }: Props) {
       podtytul="Wejście do bazy od strony dziedziny prawa — orzecznictwo, linie orzecznicze i opracowania w jednym miejscu."
     >
       {!zalogowany ? (
-        <BramkaBazy sciezkaPowrotu={adresBazowy} co="Zagadnienia bazy Danaco LEX" />
+        <ZaproszenieBazy sciezkaPowrotu={adresBazowy} co="Zagadnienia bazy Danaco LEX" />
       ) : drzewo === null ? (
         <BladOdczytu co="podział orzecznictwa na dziedziny" />
       ) : (

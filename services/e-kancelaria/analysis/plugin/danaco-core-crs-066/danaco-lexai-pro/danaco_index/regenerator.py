@@ -75,7 +75,7 @@ META_COMPONENTS = frozenset({
     '_meta_numer_punktu_kontrolnego',
     '_meta_znacznik_czasu',
     '_meta_blokady_aktywne',
-    'bramka4_wstepna',
+    'kontrola4_wstepna',
     'profil_pisma_uzyty',
     'sciezka_docx',
 })
@@ -301,7 +301,7 @@ def regeneruj_karte_kontrolna(root: str, sygnatura: str, silent: bool = True) ->
         check(bool(draft.get('petitum')), f"Petitum sformułowane ({len(draft.get('petitum', []) or [])} pozycji)"),
         check(len(draft.get('uzasadnienie', []) or []) >= 3, f"Uzasadnienie ≥ 3 sekcje ({len(draft.get('uzasadnienie', []) or [])})"),
         "",
-        "## 5. Audit — bramki jakości",
+        "## 5. Audit — kontrole jakości",
     ]
     
     if audit:

@@ -23,7 +23,7 @@ export default function ZalogujPage() {
   const powrot = useSciezkaPowrotu();
 
   // Sciezka powrotu idzie dalej na rejestracje, zeby fraza wpisana przed
-  // bramka przetrwala takze wybor „nie mam jeszcze konta".
+  // logowaniem przetrwala takze wybor „nie mam jeszcze konta".
   const adresRejestracji = powrot
     ? `/rejestracja?powrot=${encodeURIComponent(powrot)}`
     : "/rejestracja";

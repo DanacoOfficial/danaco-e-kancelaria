@@ -71,7 +71,7 @@ def sprawdz(kat):
 
 
 def _wynik(domyslny):
-    """Katalog na plik wyniku. EK_WYNIK ustawia brama, gdy kontrola bada wydanie —
+    """Katalog na plik wyniku. EK_WYNIK ustawia kontrola-scalenia.py, gdy kontrola bada wydanie —
     kontrola nie ma prawa dopisać niczego do gotowego pakietu."""
     import os, pathlib
     z = os.environ.get("EK_WYNIK")

@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { FileDown } from "lucide-react";
 import { czyZalogowany } from "@/lib/sesja";
 import { kartaOrzeczenia, numerZIndeksem } from "@/lib/repozytorium-lex";
-import UkladBazy, { BramkaBazy, BladOdczytu } from "@/components/lex/UkladBazy";
+import UkladBazy, { ZaproszenieBazy, BladOdczytu } from "@/components/lex/UkladBazy";
 import { kluczDoSegmentu } from "@/app/repozytorium/przepisy-proxy";
 import { segmentJednostki } from "@/data/przepisy";
 import ZapiszWPrzestrzeni from "@/components/konto/ZapiszWPrzestrzeni";
@@ -47,7 +47,7 @@ export default async function StronaOrzeczenia({ params }: Props) {
       }
     >
       {!zalogowany ? (
-        <BramkaBazy sciezkaPowrotu={sciezkaPowrotu} co="Orzecznictwo bazy Danaco LEX" />
+        <ZaproszenieBazy sciezkaPowrotu={sciezkaPowrotu} co="Orzecznictwo bazy Danaco LEX" />
       ) : !karta || !o ? (
         <BladOdczytu co="karta orzeczenia" />
       ) : (

@@ -76,7 +76,7 @@ DanacoOCR wymaga zainstalowanego pakietu systemowego `tesseract-ocr-pol` oraz bi
 
 Bazy `komentarze/` (34 pozycje) i `linie_orzecznicze/` (21 linii + 6 fragmentów komentarzy tematycznych) zawierają opracowania chronione prawnoautorsko, pierwotnie pochodzące z serwisów informacji prawnej (LEX, Legalis i innych). Korzystanie z tych materiałów wymaga aktualnej, własnej subskrypcji operatora w odpowiednim systemie informacji prawnej. Szczegóły: § 2.3 oraz § 7.4 LICENCJA.md.
 
-## Anti-halucynacja w bramkach audytu
+## Anti-halucynacja w kontrolach audytu
 
 Gate 3 (prawo i autorytet) i Gate 4 (formalia i narracyjność) automatycznie wywołują walidatory `danaco_audit/walidatory_lex.py`:
 

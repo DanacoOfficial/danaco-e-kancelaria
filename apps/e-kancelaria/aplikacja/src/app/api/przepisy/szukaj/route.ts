@@ -61,7 +61,7 @@ export async function POST(req: NextRequest) {
     return blad("niedozwolone_zrodlo", "Niedozwolone żądanie", 403);
   }
 
-  // Baza Danaco LEX jest bezplatna, ale po rejestracji. Bramka stoi tutaj,
+  // Baza Danaco LEX jest bezplatna, ale po rejestracji. Kontrola stoi tutaj,
   // a nie tylko w interfejsie: sam widok da sie ominac, punkt dostepowy nie.
   // Strony przepisow i artykulow zostaja publiczne — to 73 adresy w mapie
   // witryny i zamkniecie ich wypchneloby witryne z wyszukiwarki.

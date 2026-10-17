@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { middleware } from "./middleware";
 import { decyzjaHosta, pochodzenieWitryny, sciezkaStrefyKlienta } from "@/lib/strefa-klienta";
 import { zrodloDozwolone } from "@/app/api/przepisy/zrodlo";
-import { zrodloRozmowyDozwolone } from "@/lib/rozmowa-brama";
+import { zrodloRozmowyDozwolone } from "@/lib/rozmowa-wejscie";
 
 const STREFA = "https://login.e-kancelaria.app";
 

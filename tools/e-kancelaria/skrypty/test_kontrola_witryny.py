@@ -1,4 +1,4 @@
-"""Testy bramki pokrycia skryptu kontrola-witryny.py (bez sieci: pobieranie podmienione).
+"""Testy kontroli pokrycia skryptu kontrola-witryny.py (bez sieci: pobieranie podmienione).
 
 Uruchomienie: python3 -m unittest discover -s skrypty -p 'test_*.py'
 """

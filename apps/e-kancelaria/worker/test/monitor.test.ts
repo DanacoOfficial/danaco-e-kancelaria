@@ -64,7 +64,7 @@ describe("Monitor a kolejka engine (WORKER-DANE-7)", () => {
 
   it.each([
     ["stary proxy (404)", () => new Response("{}", { status: 404 })],
-    ["błąd bramy (502)", () => new Response("{}", { status: 502 })],
+    ["błąd proxy (502)", () => new Response("{}", { status: 502 })],
     ["niejasna odpowiedź", () => new Response(JSON.stringify({ ok: true }), { status: 200 })],
     ["zlecenie trzymane ponad 3 h", () => wToku(3 * 3600 + 1)],
   ])("%s: monitor postępuje jak dotąd", async (_opis, odpowiedz) => {

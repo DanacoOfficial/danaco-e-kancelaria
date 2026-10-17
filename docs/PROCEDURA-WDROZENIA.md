@@ -28,15 +28,15 @@ tylko do odczytu (root); nigdy ich nie edytować.
 
 ```bash
 P=/danaco-server/danaco-projects/danaco-e-kancelaria
-sudo danaco-managed-deploy --project $P --program website --stage staging                 # z main: bramki, budowa, instancja próbna 127.0.0.1:4001
+sudo danaco-managed-deploy --project $P --program website --stage staging                 # z main: kontrole, budowa, instancja próbna 127.0.0.1:4001
 sudo danaco-managed-deploy --project $P --program website --stage production --release <wydanie>   # restart, czyszczenie Cloudflare, kontrola
 sudo danaco-managed-deploy --project $P --program website --stage production --rollback   # powrót do poprzedniego udanego wydania
 danaco-managed-deploy --project $P --program website --check                              # current zgodny z rejestrem
 ```
 
 - Budowa (`deploy/website/steps/build`) idzie wyłącznie z zatwierdzonego commita (`git archive`); `npm ci` na **danaco-nexus**
-  (pamięć `build/zaleznosci`), bramki i `next build` na danaco-server tym samym node co usługa; nieudana bramka = brak wydania.
-  Plik `WYDANIE` w wydaniu podaje commit, BUILD_ID i wynik bramek.
+  (pamięć `build/zaleznosci`), kontrole i `next build` na danaco-server tym samym node co usługa; nieudana kontrola = brak wydania.
+  Plik `WYDANIE` w wydaniu podaje commit, BUILD_ID i wynik kontroli.
 - **Zmienne środowiska.** Usługa czyta `/etc/danaco/secrets/e-kancelaria-app/ekancelaria.env` w czasie działania. Zmienne `NEXT_PUBLIC_*`
   są wkompilowane w budowę — przepis przekazuje do budowy wyłącznie je, z tego samego pliku.
 - **Pamięć podręczna ISR.** Wydanie jest tylko do odczytu (`ReadOnlyPaths`), a `experimental.isrFlushToDisk=false`.
@@ -76,7 +76,7 @@ Skrypt instaluje też `/usr/local/sbin/danaco-e-kancelaria-monitor.py` (monitor)
 transkrypty CLI, PDF — 30 dni, rotowane dzienniki Caddy — 90 dni; timer `danaco-e-kancelaria-retention.timer` o 03:40 UTC;
 próba bez usuwania: `sudo python3 /usr/local/sbin/danaco-e-kancelaria-retention.py --szczegoly`; opis: `RETENCJA-DANYCH.md`).
 
-**Brama Caddy (wszystkie domeny serwera).** Od 07.10.2026 działa na koncie `caddy` (bez sudo, `ProtectSystem=strict`,
+**Serwer Caddy (wszystkie domeny serwera).** Od 07.10.2026 działa na koncie `caddy` (bez sudo, `ProtectSystem=strict`,
 zapis tylko w `/var/lib/caddy` i `/danaco-server/danaco-services/logs`); opis w `/danaco-server/danaco-services/caddy/README.md`. Walidacja
 konfiguracji zawsze jako to konto: `sudo -u caddy /danaco-server/danaco-services/caddy/app/caddy validate --config /etc/caddy/Caddyfile`,
 potem `sudo systemctl reload danaco-caddy` (restart przerywa ruch na ok. 10 s). Witryna e-kancelaria.app przyjmuje

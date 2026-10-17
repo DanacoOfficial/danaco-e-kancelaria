@@ -33,7 +33,7 @@ START → DanacoBrief → DanacoProc → DanacoCompas → DanacoRatio → Danaco
 | **DanacoCompas** | Mapowanie akt — tabela COVERAGE, oś chronologiczna, korelacja krossdok (entity tracking, timeline, cross-statement), argumenty nieoczywiste N-1..N-7 |
 | **DanacoRatio** | Analiza prawna — subsumpcja (5-elementowa kotwica), PVP A/B/C, macierz ryzyka, auto-wzmocnienia z LEX, 7-warstwowa diagnostyka |
 | **DanacoDraft** | Kompilacja pisma procesowego (komparycja → petitum → uzasadnienie → DOCX) z walidatorem placeholderów i obowiązkową bibliografią |
-| **DanacoAudit** | 5 bramek Gate 0–4 + 15-punktowa lista kontrolna + system blokad + walidacja LEX_TRACE |
+| **DanacoAudit** | 5 kontroli Gate 0–4 + 15-punktowa lista kontrolna + system blokad + walidacja LEX_TRACE |
 | **DanacoStyl** | Linguistic linter — 39 zwrotów zakazanych, 5 wzorców narracyjnych SN, most argumentacyjny, skala siły zarzutu 1–5 |
 | **DanacoStrategia** | Plan długoterminowy sprawy — lista pism w cyklu, mapa decyzyjna, kosztorys (UKSC + taksy adwokackie), timeline klienta |
 | **DanacoMowa** | Plan przesłuchań (własny ↔ obcy świadek), mowa końcowa (5 sekcji), anti-cross własnego świadka |
@@ -157,7 +157,7 @@ python3 danaco-lexai-pro/danaco_draft/draft.py \
 
 Draft zapisuje strukturę pisma (`draft_pisma`) w vault. Plik pisma (PDF) tworzy wyłącznie generator PDF e-kancelaria.app (`services/e-kancelaria/pdf-generator`), wywoływany przez witrynę i Workera; wtyczka nie ma szablonów DOCX pism (decyzja właściciela z 08.10.2026).
 
-### 7. Audit — bramki Gate 0–4
+### 7. Audit — kontrole Gate 0–4
 
 ```bash
 python3 danaco-lexai-pro/danaco_audit/audit.py \
@@ -165,7 +165,7 @@ python3 danaco-lexai-pro/danaco_audit/audit.py \
   --sygnatura "II K 1329/24"
 ```
 
-Wynik: `5/5 bramek pass` + `15/15 punktów listy kontrolnej` + `ostateczna_zgodnosc: True` = **pismo gotowe do złożenia**.
+Wynik: `5/5 kontroli pass` + `15/15 punktów listy kontrolnej` + `ostateczna_zgodnosc: True` = **pismo gotowe do złożenia**.
 
 ## Dashboard CLI
 

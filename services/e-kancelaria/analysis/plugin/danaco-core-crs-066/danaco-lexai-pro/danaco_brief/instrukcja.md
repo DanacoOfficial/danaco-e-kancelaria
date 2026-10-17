@@ -1,6 +1,6 @@
 # DanacoBrief — wywiad o sprawie, ustalenie reżimu i trybu pracy
 
-**Pierwszy moduł** każdej sesji. Bez Brief'a żaden inny moduł nie zadziała — to brama wejściowa. Wywoływany przez `workflow.py` jako pierwszy krok.
+**Pierwszy moduł** każdej sesji. Bez Brief'a żaden inny moduł nie zadziała — to warunek wejścia. Wywoływany przez `workflow.py` jako pierwszy krok.
 
 ## Cel modułu
 

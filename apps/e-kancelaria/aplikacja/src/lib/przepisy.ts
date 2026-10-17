@@ -4,9 +4,9 @@
 
 const PROXY = process.env.PRZEPISY_PROXY_URL || "http://127.0.0.1:3200";
 
-// Budżet klienta obejmuje cały budżet proxy: do 8 s czekania na miejsce w bramce, potem 8 s (trasy szybkie)
+// Budżet klienta obejmuje cały budżet proxy: do 8 s czekania na wolne miejsce w kolejce, potem 8 s (trasy szybkie)
 // albo 25 s (wyszukiwanie) na API, plus sekunda na sieć. Krótszy limit przerywał żądania, które proxy
-// jeszcze poprawnie kończył (przepisy_proxy.py: PROXY_LIMIT_SZYBKI, PROXY_LIMIT_SZUKAJ, bramka 8 s).
+// jeszcze poprawnie kończył (przepisy_proxy.py: PROXY_LIMIT_SZYBKI, PROXY_LIMIT_SZUKAJ, kolejka 8 s).
 function limitMs(nazwa: string, domyslny: number): number {
   const w = Number(process.env[nazwa]);
   return Number.isFinite(w) && w > 0 ? w : domyslny;

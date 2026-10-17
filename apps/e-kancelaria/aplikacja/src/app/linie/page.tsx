@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { czyZalogowany } from "@/lib/sesja";
 import { wykazLinii } from "@/lib/repozytorium-lex";
-import UkladBazy, { BramkaBazy, BladOdczytu, Stronicowanie } from "@/components/lex/UkladBazy";
+import UkladBazy, { ZaproszenieBazy, BladOdczytu, Stronicowanie } from "@/components/lex/UkladBazy";
 
 export const metadata: Metadata = {
   title: "Linie orzecznicze — baza Danaco LEX",
@@ -43,7 +43,7 @@ export default async function StronaLinii({ searchParams }: Props) {
       podtytul="Zestawienia poglądów sądów w jednym zagadnieniu, z wykazem orzeczeń, na których stoją."
     >
       {!zalogowany ? (
-        <BramkaBazy sciezkaPowrotu={adresBazowy} co="Linie orzecznicze bazy Danaco LEX" />
+        <ZaproszenieBazy sciezkaPowrotu={adresBazowy} co="Linie orzecznicze bazy Danaco LEX" />
       ) : wykaz === null ? (
         <BladOdczytu co="wykaz linii orzeczniczych" />
       ) : (

@@ -372,7 +372,7 @@ def build_karta_kontrolna(state: dict, register: dict, ledger: dict) -> str:
     lines += [
         "",
         "────────────────────────────────────────────────────────────────────",
-        "  6. BRAMKA DO PISMA",
+        "  6. KONTROLA PRZED PISMEM",
         "────────────────────────────────────────────────────────────────────",
     ]
 

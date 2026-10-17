@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { czyZalogowany } from "@/lib/sesja";
 import { kartaLinii } from "@/lib/repozytorium-lex";
-import UkladBazy, { BramkaBazy, BladOdczytu } from "@/components/lex/UkladBazy";
+import UkladBazy, { ZaproszenieBazy, BladOdczytu } from "@/components/lex/UkladBazy";
 
 export const metadata: Metadata = {
   title: "Linia orzecznicza — baza Danaco LEX",
@@ -42,7 +42,7 @@ export default async function StronaLinii({ params }: Props) {
       }
     >
       {!zalogowany ? (
-        <BramkaBazy sciezkaPowrotu={sciezkaPowrotu} co="Linie orzecznicze bazy Danaco LEX" />
+        <ZaproszenieBazy sciezkaPowrotu={sciezkaPowrotu} co="Linie orzecznicze bazy Danaco LEX" />
       ) : !karta || !l ? (
         <BladOdczytu co="karta linii orzeczniczej" />
       ) : (

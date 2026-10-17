@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { czyZalogowany } from "@/lib/sesja";
 import { drzewoOrzecznictwa, wykazOrzeczen, slowniki } from "@/lib/repozytorium-lex";
-import UkladBazy, { BramkaBazy, BladOdczytu, Stronicowanie } from "@/components/lex/UkladBazy";
+import UkladBazy, { ZaproszenieBazy, BladOdczytu, Stronicowanie } from "@/components/lex/UkladBazy";
 
 export const metadata: Metadata = {
   title: "Orzecznictwo według dziedzin i sądów — Danaco LEX",
@@ -73,7 +73,7 @@ export default async function StronaOrzecznictwa({ searchParams }: Props) {
       podtytul="Podział dziedzina prawa → rodzaj sądu → sąd. Nigdy jedna wielka tabela."
     >
       {!zalogowany ? (
-        <BramkaBazy sciezkaPowrotu={adresBazowy} co="Orzecznictwo bazy Danaco LEX" />
+        <ZaproszenieBazy sciezkaPowrotu={adresBazowy} co="Orzecznictwo bazy Danaco LEX" />
       ) : poziom === null ? (
         <BladOdczytu co="drzewo orzecznictwa" />
       ) : (

@@ -37,7 +37,7 @@ Każdy agent engine (`pan-paragraf`: czat i wyszukiwanie z osobnymi promptami wy
 2. MCP z `ENGINE_MCP` (`/etc/danaco/secrets/e-kancelaria-app/mcp-lex-ekancelaria.json`): `lex-baza-prawa` (8013, PostgreSQL LEX).
    Serwer `danaco-core` (`engine/bootstrap.py`) należał do wariantu plugin 2.0.0, usuniętego z repozytorium 08.10.2026.
 3. `ENGINE_TRYB_PLUGIN=pelny`: polecenie każe wywołać skill plugin, założyć sprawę (`sprawa_init`,
-   katalog `ENGINE_SPRAWY_CRS`) i delegować agentów etapowych z walidacją bram (`etap_waliduj`).
+   katalog `ENGINE_SPRAWY_CRS`) i delegować agentów etapowych z walidacją warunków etapu (`etap_waliduj`).
    Bieg trwa >10 min, stąd `ENGINE_LIMIT_CZASU=1800` (sam bieg) i `PROXY_LIMIT_CZASU=7200` (kolejka + bieg).
    Nadzór biegu (od 07.10.2026): CLI w `--output-format stream-json`; bieg pełny dostaje `ENGINE_LIMIT_PELNY`
    (domyślnie limit − 600 s), cisza w strumieniu dłuższa niż `ENGINE_CISZA` (420 s) kończy go jako `zawieszenie`; gdy model pisze odpowiedź końcową (tekst albo `StructuredOutput`), próg wynosi `ENGINE_CISZA_ODPOWIEDZI` (900 s), a odrzucenie odpowiedzi przez kontrolę schematu trafia do dziennika przebiegu (`odrzucenie_odpowiedzi`, 200 znaków).

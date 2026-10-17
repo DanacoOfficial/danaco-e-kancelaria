@@ -7,7 +7,7 @@ import { orzeczeniePdf, nazwaPlikuOrzeczenia, type OrzeczenieDoPdf } from "@/lib
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-/** Eksport orzeczenia do PDF (§ 7). Ta sama bramka konta co karta orzeczenia. */
+/** Eksport orzeczenia do PDF (§ 7). Ten sam wymóg konta co karta orzeczenia. */
 export async function GET(_req: NextRequest, kontekst: { params: Promise<{ id: string }> }) {
   const { id } = await kontekst.params;
   const numer = Number(id);

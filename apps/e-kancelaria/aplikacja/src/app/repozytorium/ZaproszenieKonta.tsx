@@ -6,7 +6,7 @@ import { adresStrefy } from "@/lib/strefa-klienta";
  * Zaproszenie zamiast treści dla osoby bez konta. Ten sam próg co w reszcie
  * strefy prawa: repozytorium bazy jest bezpłatne, ale po założeniu konta.
  */
-export default function BramkaKonta({ sciezkaPowrotu }: { sciezkaPowrotu: string }) {
+export default function ZaproszenieKonta({ sciezkaPowrotu }: { sciezkaPowrotu: string }) {
   const powrot = encodeURIComponent(sciezkaPowrotu);
   return (
     <div className="rounded-[var(--radius-card)] border border-[var(--color-brand-gold)]/35 bg-[var(--color-bg-surface)] p-8 text-center">

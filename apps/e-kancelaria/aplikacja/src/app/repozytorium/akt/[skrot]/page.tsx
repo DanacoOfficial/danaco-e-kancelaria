@@ -11,7 +11,7 @@ import {
   segmentDoKlucza,
   kluczDoSegmentu,
 } from "../../przepisy-proxy";
-import BramkaKonta from "../../BramkaKonta";
+import ZaproszenieKonta from "../../ZaproszenieKonta";
 
 export const metadata: Metadata = {
   title: "Akt w repozytorium bazy Danaco LEX",
@@ -46,7 +46,7 @@ export default async function StronaAktuRepozytorium({ params, searchParams }: P
         <Navbar />
         <main id="main-content" className="flex-1 bg-[var(--color-bg-page)] pt-24 pb-20">
           <div className="mx-auto max-w-3xl px-6">
-            <BramkaKonta sciezkaPowrotu={sciezka} />
+            <ZaproszenieKonta sciezkaPowrotu={sciezka} />
           </div>
         </main>
         <Footer />

@@ -29,7 +29,7 @@ START → Brief → Proc → Compas → Ratio → Draft → Audit → GOTOWE
 | **DanacoCompas** | Mapowanie akt — tabela COVERAGE, oś chronologiczna, korelacja krossdok (entity tracking, timeline, cross-statement), argumenty nieoczywiste N-1..N-7 | v8.3.6 |
 | **DanacoRatio** | Analiza prawna — subsumpcja (5-elementowa kotwica), PVP A/B/C, macierz ryzyka, auto-wzmocnienia z LEX, 7-warstwowa diagnostyka | v8.3.3 |
 | **DanacoDraft** | Kompilacja pisma (komparycja → petitum → uzasadnienie → DOCX) z walidatorem placeholderów i obowiązkową bibliografią | v8.3.3 |
-| **DanacoAudit** | Bramki Gate 0–4 + 15-pkt lista kontrolna + walidacja LEX_TRACE + automatyczna walidacja terminów | v8.3.4 |
+| **DanacoAudit** | Kontrole Gate 0–4 + 15-pkt lista kontrolna + walidacja LEX_TRACE + automatyczna walidacja terminów | v8.3.4 |
 | **DanacoStyl** | Linguistic linter — 39 zwrotów zakazanych, 5 wzorców narracyjnych SN, most argumentacyjny, skala siły zarzutu 1–5, lista kontrolna 8 pkt | v8.3.7 |
 | **DanacoStrategia** | Plan długoterminowy sprawy — lista pism w cyklu, mapa decyzyjna, kosztorys (UKSC + taksy adwokackie + biegli), timeline klienta | v8.3.8 |
 | **DanacoMowa** | Plan przesłuchań (własny ↔ obcy świadek), mowa końcowa (5 sekcji), anti-cross własnego świadka (briefing + przewidywane pytania) | v8.3.9 |

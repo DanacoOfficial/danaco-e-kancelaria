@@ -1,6 +1,6 @@
-// Brama tras rozmowy: jednolity ksztalt bledu, kontrola zrodla, limit zapytan,
+// Wejscie tras rozmowy: jednolity ksztalt bledu, kontrola zrodla, limit zapytan,
 // naglowki SSE. Jedno miejsce, zeby obie trasy rozmowy mialy identyczne warunki
-// wejscia — i zeby dopisanie trzeciej nie zaczynalo sie od kopiowania bramki.
+// wejscia — i zeby dopisanie trzeciej nie zaczynalo sie od kopiowania tych warunkow.
 
 import { NextRequest, NextResponse } from "next/server";
 import { pochodzenieWitryny } from "@/lib/strefa-klienta";

@@ -162,9 +162,9 @@ describe("dokumenty PDF z generatora", () => {
     vi.useRealTimers();
   });
 
-  it("odpowiedź 200 bez PDF (HTML pośrednika, pusta, ucięta) nie trafia do pamięci; następne pobranie woła generator", async () => {
+  it("odpowiedź 200 bez PDF (HTML proxy, pusta, ucięta) nie trafia do pamięci; następne pobranie woła generator", async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
-    const html = new Response("<html>brama</html>", { status: 200, headers: { "Content-Type": "text/html" } });
+    const html = new Response("<html>proxy</html>", { status: 200, headers: { "Content-Type": "text/html" } });
     const fetchMock = vi.fn()
       .mockResolvedValueOnce(html)
       .mockResolvedValueOnce(new Response("", { status: 200 }))

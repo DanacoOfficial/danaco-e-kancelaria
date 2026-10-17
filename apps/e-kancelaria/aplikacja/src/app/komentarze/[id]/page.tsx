@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { czyZalogowany } from "@/lib/sesja";
 import { kartaKomentarza, nazwyAktow } from "@/lib/repozytorium-lex";
-import UkladBazy, { BramkaBazy, BladOdczytu } from "@/components/lex/UkladBazy";
+import UkladBazy, { ZaproszenieBazy, BladOdczytu } from "@/components/lex/UkladBazy";
 import { kluczDoSegmentu } from "@/app/repozytorium/przepisy-proxy";
 import { segmentJednostki } from "@/data/przepisy";
 
@@ -42,7 +42,7 @@ export default async function StronaKomentarza({ params }: Props) {
       podtytul={k?.tytul_artykulu ?? undefined}
     >
       {!zalogowany ? (
-        <BramkaBazy sciezkaPowrotu={sciezkaPowrotu} co="Komentarze bazy Danaco LEX" />
+        <ZaproszenieBazy sciezkaPowrotu={sciezkaPowrotu} co="Komentarze bazy Danaco LEX" />
       ) : !k ? (
         <BladOdczytu co="karta komentarza" />
       ) : (

@@ -72,7 +72,7 @@ ETAPY = {
         'modul': 'DanacoAudit',
         'instrukcja': 'danaco_audit/instrukcja.md',
         'skrypt': 'danaco_audit/audit.py',
-        'opis': 'Bramki jakości Gate 0–6 + system blokad',
+        'opis': 'Kontrole jakości Gate 0–6 + system blokad',
     },
     'AUDIT_OK': {
         'modul': '— PISMO GOTOWE —',

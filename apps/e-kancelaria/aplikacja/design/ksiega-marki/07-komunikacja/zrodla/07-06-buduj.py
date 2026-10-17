@@ -140,7 +140,7 @@ każdej strony serwisu. Zmiana tytułu strony zmienia obraz udostępnienia bez p
 </section>
 
 <section>
-<div class="nad">Brama wytwarzania</div><h2>Krój, który się nie wczytał, zatrzymuje wydanie</h2>
+<div class="nad">Kontrola wytwarzania</div><h2>Krój, który się nie wczytał, zatrzymuje wydanie</h2>
 <p class="lead">Obraz wytwarzany automatycznie ma jedną groźną właściwość: jeśli krój się nie
 wczyta, plik wyjdzie z pismem zapasowym i nikt tego nie zauważy aż do publikacji. Skrypt
 wytwarzający sprawdza to przed zapisem i przerywa.</p>

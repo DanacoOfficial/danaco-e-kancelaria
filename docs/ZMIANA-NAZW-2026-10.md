@@ -330,7 +330,7 @@ sudo awk -F= '$1=="PROXY_SECRET"{sub(/^[^=]*=/,""); printf "%s", $0}' /etc/danac
   | npx wrangler secret put ENGINE_SECRET
 ```
 
-Wdrożenie: `skrypty/release-worker.sh --test-run` (bramki), potem `skrypty/release-worker.sh --wykonaj`.
+Wdrożenie: `skrypty/release-worker.sh --test-run` (kontrole), potem `skrypty/release-worker.sh --wykonaj`.
 
 ### 2.4 `danaco-config`
 

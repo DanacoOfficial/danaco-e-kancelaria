@@ -210,7 +210,7 @@ def katalog_wyniku(domyslny):
 
     W drzewie roboczym wynik pomiaru jest źródłem rozdziału i leży obok skryptu.
     Uruchomiona przeciwko wydaniu ta sama kontrola nie ma prawa nic do pakietu
-    dopisać — brama ustawia wtedy EK_WYNIK na katalog tymczasowy.
+    dopisać — kontrola scalenia ustawia wtedy EK_WYNIK na katalog tymczasowy.
     """
     import os as _os
     z = _os.environ.get("EK_WYNIK")

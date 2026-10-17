@@ -4,7 +4,7 @@ import { zuzyjZapytanieAi } from "@/lib/limit-lex-ai";
 import { BUDZET } from "@/lib/rozmowa-kontrakt";
 import { utworzSesje } from "@/lib/rozmowa-sesja";
 import { zbudujStrumien } from "@/lib/rozmowa-strumien";
-import { blad, granicaZapytan, sprawdzZrodlo, NAGLOWKI_SSE } from "@/lib/rozmowa-brama";
+import { blad, granicaZapytan, sprawdzZrodlo, NAGLOWKI_SSE } from "@/lib/rozmowa-wejscie";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -13,14 +13,14 @@ export const dynamic = "force-dynamic";
  * Otwarcie rozmowy z bazą Danaco LEX. Strumień zdarzeń SSE — kontrakt.json
  * -> transport.trasy.start (`POST /rozmowa`).
  *
- * BRAMKA SESJI JEST TU OD PIERWSZEJ WERSJI. Trasa uruchamia model na treści
+ * KONTROLA SESJI JEST TU OD PIERWSZEJ WERSJI. Trasa uruchamia model na treści
  * podanej przez żądającego i przeszukuje bazę, więc stoi na tych samych
  * warunkach co `/api/przepisy/szukaj` i `/api/przepisy/orzeczenie`: bez ważnego
  * ciasteczka sesji odpowiedź to 401 `wymagane_konto`, zanim cokolwiek zostanie
- * policzone. Do 05.09.2026 trasa `/api/przepisy/asystent` bramki nie miała —
+ * policzone. Do 05.09.2026 trasa `/api/przepisy/asystent` tej kontroli nie miała —
  * ta luka została zamknięta w etapie E3, a nowa trasa nie mogła jej powtórzyć.
  *
- * Od 09.10.2026 bramką jest rozliczenie zapytania AI w Workerze (sesja konta + limit planu,
+ * Od 09.10.2026 kontrolą jest rozliczenie zapytania AI w Workerze (sesja konta + limit planu,
  * zapytania jednorazowe albo kredyty); rozmowa bez omówienia oddaje zapytanie.
  */
 export async function POST(req: NextRequest) {

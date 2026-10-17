@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { czyZalogowany } from "@/lib/sesja";
 import { wykazKomentarzy, nazwyAktow } from "@/lib/repozytorium-lex";
-import UkladBazy, { BramkaBazy, BladOdczytu, Stronicowanie } from "@/components/lex/UkladBazy";
+import UkladBazy, { ZaproszenieBazy, BladOdczytu, Stronicowanie } from "@/components/lex/UkladBazy";
 
 export const metadata: Metadata = {
   title: "Komentarze do przepisów — baza Danaco LEX",
@@ -49,7 +49,7 @@ export default async function StronaKomentarzy({ searchParams }: Props) {
       podtytul="Opracowania doktryny przypisane do jednostek redakcyjnych aktów prawnych."
     >
       {!zalogowany ? (
-        <BramkaBazy sciezkaPowrotu={adresBazowy} co="Komentarze bazy Danaco LEX" />
+        <ZaproszenieBazy sciezkaPowrotu={adresBazowy} co="Komentarze bazy Danaco LEX" />
       ) : wykaz === null ? (
         <BladOdczytu co="wykaz komentarzy" />
       ) : (

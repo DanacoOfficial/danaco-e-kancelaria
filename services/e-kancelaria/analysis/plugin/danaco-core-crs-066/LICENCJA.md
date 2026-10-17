@@ -107,7 +107,7 @@ Wydawca udziela Licencjobiorcy **niewyłącznej, niezbywalnej, terytorialnie nie
 3. **Komercjalizacja produktu.** Tworzenia konkurencyjnych rozwiązań na podstawie Kodu Autorskiego, w szczególności poprzez inżynierię wsteczną, dekompilację lub analizę architektury w celu reprodukcji.
 4. **Naruszanie integralności znaków.** Korzystania ze znaków towarowych „Danaco", „Danaco Core CRS", „Danaco LexAI Pro", „Danaco LEX" w sposób mogący sugerować autoryzację, partnerstwo lub powiązanie z Wydawcą bez wyraźnej, pisemnej zgody.
 5. **Usuwanie informacji prawnoautorskich.** Usuwania nagłówków, stopek, plików `LICENCJA.md`, `PACKAGE.json` ani jakichkolwiek innych oznaczeń autorstwa i pochodzenia.
-6. **Obejście zabezpieczeń.** Modyfikowania kodu w sposób mający na celu obejście walidacji bramek jakości DanacoAudit (Gate 0–4), systemu blokad ani twardych wymuszeń architekturalnych.
+6. **Obejście zabezpieczeń.** Modyfikowania kodu w sposób mający na celu obejście walidacji kontroli jakości DanacoAudit (Gate 0–4), systemu blokad ani twardych wymuszeń architekturalnych.
 
 ---
 
@@ -121,7 +121,7 @@ System Danaco Core CRS jest **narzędziem wspomagającym** pracę pełnomocnika 
 - propozycje strategii procesowej (warianty A/B/C w PVP),
 - automatycznie wyszukiwane wzmocnienia z baz LEX,
 - projekty pism procesowych kompilowane przez DanacoDraft,
-- bramki jakości DanacoAudit,
+- kontrole jakości DanacoAudit,
 - mapy akt i karty kontrolne teczki
 
 — **stanowią wyłącznie projekty robocze**, wymagające indywidualnej weryfikacji merytorycznej i akceptacji przez uprawnionego pełnomocnika procesowego przed jakimkolwiek wykorzystaniem w postępowaniu sądowym lub administracyjnym.

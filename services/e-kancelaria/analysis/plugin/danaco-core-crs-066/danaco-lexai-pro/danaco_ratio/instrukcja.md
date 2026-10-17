@@ -25,7 +25,7 @@ Z surowego materiału (akta z DanacoCompas + przepisy z Danaco LEX) wyprodukowa�
     "norma_prawna": "art. 300 §2 k.k. w zw. z art. 12 §1 k.k.",
     "fakty": "Oskarżony przelał na konto matki 20 308,57 zł w dniach...",
     "wynik": "Brak znamienia 'udaremnienia/uszczuplenia' — środki finansowe...",
-    "zrodla_dokumenty": ["D-01", "D-03"],   # WYMAGANE — bramka źródłowa
+    "zrodla_dokumenty": ["D-01", "D-03"],   # WYMAGANE — kontrola źródłowa
     "norma_orzecznicza": "Wyrok SN z 12.09.2018, V KK 234/18 (linia: bezskuteczność)"  # opcjonalne
 }
 ```
@@ -108,7 +108,7 @@ Z surowego materiału (akta z DanacoCompas + przepisy z Danaco LEX) wyprodukowa�
 - ⚠ Brak analizy kosztowej (opcjonalna w trybie pisma)
 - ⚠ Brak taktyki rozprawowej (gdy nie ma zaplanowanej rozprawy)
 
-## Bramka źródłowa — kluczowe wymuszenie
+## Kontrola źródłowa — kluczowe wymuszenie
 
 **Każde twierdzenie ma podstawę w dokumentach.** Subsumpcja ma pole `zrodla_dokumenty` z listą identyfikatorów `D-XX`. Walidator sprawdza czy podane identyfikatory są w COVERAGE z DanacoCompas. Brak źródła = blokada.
 
@@ -133,7 +133,7 @@ checkpoint:                  "po-ratio"
 workflow.py → DanacoRatio
   └─ ratio.py uruchamia uruchom_ratio(root, sygnatura, subsumpcje, ...)
        ├─ _waliduj_kontekst_wstepny(idx)        # Brief + Compas
-       ├─ waliduj_subsumpcje() + bramka źródłowa
+       ├─ waliduj_subsumpcje() + kontrola źródłowa
        ├─ waliduj_rejestr_argumentow()
        ├─ waliduj_macierz_ryzyka()
        ├─ waliduj_pvp() + waliduj_rekomendacje()

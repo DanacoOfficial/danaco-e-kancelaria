@@ -3,10 +3,10 @@
 # deploy/website/steps/build ŹRÓDŁO WYJŚCIE — budowa wydania witryny e-kancelaria.app (konto wydań, nigdy root).
 # ŹRÓDŁO: drzewo commita (git archive); WYJŚCIE: pusty katalog wydania releases/website/<data>-<skrót>.
 # Kolejność jak w dawnym skrypty/release-website.sh: daty zmian z historii commita, zależności npm ci na danaco-nexus
-# (pamięć build/zaleznosci wg skrótu package-lock.json), bramki na danaco-server tym samym node co usługa
+# (pamięć build/zaleznosci wg skrótu package-lock.json), kontrole na danaco-server tym samym node co usługa
 # (eslint, tsc, vitest aplikacji i Workera; unittest proxy, monitora, monitoringu zewnętrznego, generatora PDF,
 # retencji), next build z NEXT_PUBLIC_* z sekretów (tylko zmienne jawne), złożenie wydania standalone.
-# Nieudana bramka przerywa budowę (silnik nie tworzy wydania).
+# Nieudana kontrola przerywa budowę (silnik nie tworzy wydania).
 # Wydanie jest tylko do odczytu: .next/cache to pusty punkt montowania (BindPaths= w e-kancelaria.service
 # z environments/production/data/witryna/next-cache), bez dowiązań w wydaniu.
 set -euo pipefail
@@ -71,29 +71,29 @@ mkdir -p "$ZAL"
 zaleznosci "$APL" aplikacja
 zaleznosci "$WRK" worker
 
-krok "3. bramki (node $("$NODE" -v), python $("$PY" -V | cut -d' ' -f2))"
+krok "3. kontrole (node $("$NODE" -v), python $("$PY" -V | cut -d' ' -f2))"
 WYNIKI=()
-bramka() { # NAZWA KATALOG POLECENIE…
+kontrola() { # NAZWA KATALOG POLECENIE…
 	local nazwa=$1 kat=$2; shift 2
 	printf -- '-- %s\n' "$nazwa"
 	if (cd "$kat" && CI=1 NEXT_TELEMETRY_DISABLED=1 VITE_CONFIG_NATIVE_IGNORE_WARNING=true "$@"); then WYNIKI+=("$nazwa:ok"); else WYNIKI+=("$nazwa:BLAD"); fi
 }
-bramka eslint "$APL" "$NODE" node_modules/eslint/bin/eslint.js . --max-warnings "${ESLINT_MAKS:-33}"
-bramka tsc "$APL" "$NODE" node_modules/typescript/bin/tsc --noEmit --incremental false
-bramka vitest "$APL" "$NODE" node_modules/vitest/vitest.mjs run
-bramka tsc-worker "$WRK" "$NODE" node_modules/typescript/bin/tsc --noEmit
-bramka vitest-worker "$WRK" "$NODE" node_modules/vitest/vitest.mjs run
-bramka proxy "$ZRODLO" "$PY" -W ignore::ResourceWarning -m unittest discover -s services/e-kancelaria/analysis-proxy -p 'test_*.py'
-bramka monitor "$ZRODLO" "$PY" -m unittest discover -s tools/e-kancelaria/monitoring -p 'test_*.py'
-bramka external-monitor "$ZRODLO" "$PY" -W ignore::ResourceWarning -m unittest discover -s tools/e-kancelaria/external-monitor -p 'test_*.py'
-bramka pdf-generator "$ZRODLO" "$PY" -W ignore::ResourceWarning -m unittest discover -s services/e-kancelaria/pdf-generator -p 'test_*.py'
-bramka retencja "$ZRODLO" "$PY" -m unittest discover -s tools/e-kancelaria/retencja -p 'test_*.py'
-bramka przepisy-proxy "$ZRODLO" "$PY" -W ignore::ResourceWarning -m unittest discover -s services/e-kancelaria/przepisy-proxy -p 'test_*.py'
-bramka instytucje-proxy "$ZRODLO" "$PY" -W ignore::ResourceWarning -m unittest discover -s services/e-kancelaria/instytucje-proxy -p 'test_*.py'
-BRAMKI=zaliczone
-for w in "${WYNIKI[@]}"; do [[ "$w" == *:ok ]] || BRAMKI=niezaliczone; done
-echo "   wynik: ${WYNIKI[*]} => $BRAMKI"
-[ "$BRAMKI" = zaliczone ] || { echo "website/build: bramki niezaliczone — wydania nie ma" >&2; exit 4; }
+kontrola eslint "$APL" "$NODE" node_modules/eslint/bin/eslint.js . --max-warnings "${ESLINT_MAKS:-33}"
+kontrola tsc "$APL" "$NODE" node_modules/typescript/bin/tsc --noEmit --incremental false
+kontrola vitest "$APL" "$NODE" node_modules/vitest/vitest.mjs run
+kontrola tsc-worker "$WRK" "$NODE" node_modules/typescript/bin/tsc --noEmit
+kontrola vitest-worker "$WRK" "$NODE" node_modules/vitest/vitest.mjs run
+kontrola proxy "$ZRODLO" "$PY" -W ignore::ResourceWarning -m unittest discover -s services/e-kancelaria/analysis-proxy -p 'test_*.py'
+kontrola monitor "$ZRODLO" "$PY" -m unittest discover -s tools/e-kancelaria/monitoring -p 'test_*.py'
+kontrola external-monitor "$ZRODLO" "$PY" -W ignore::ResourceWarning -m unittest discover -s tools/e-kancelaria/external-monitor -p 'test_*.py'
+kontrola pdf-generator "$ZRODLO" "$PY" -W ignore::ResourceWarning -m unittest discover -s services/e-kancelaria/pdf-generator -p 'test_*.py'
+kontrola retencja "$ZRODLO" "$PY" -m unittest discover -s tools/e-kancelaria/retencja -p 'test_*.py'
+kontrola przepisy-proxy "$ZRODLO" "$PY" -W ignore::ResourceWarning -m unittest discover -s services/e-kancelaria/przepisy-proxy -p 'test_*.py'
+kontrola instytucje-proxy "$ZRODLO" "$PY" -W ignore::ResourceWarning -m unittest discover -s services/e-kancelaria/instytucje-proxy -p 'test_*.py'
+KONTROLE=zaliczone
+for w in "${WYNIKI[@]}"; do [[ "$w" == *:ok ]] || KONTROLE=niezaliczone; done
+echo "   wynik: ${WYNIKI[*]} => $KONTROLE"
+[ "$KONTROLE" = zaliczone ] || { echo "website/build: kontrole niezaliczone — wydania nie ma" >&2; exit 4; }
 
 krok "4. next build (NEXT_PUBLIC_* z $ENVF)"
 # Do budowy idą wyłącznie zmienne NEXT_PUBLIC_* (wkompilowane w klienta, jawne); sudo tylko do odczytu pliku sekretów.
@@ -128,7 +128,7 @@ cp -a "$ZRODLO/deploy/website" "$ZRODLO/deploy/wspolne" "$WYJSCIE/deploy/"
 . "$ZRODLO/deploy/wspolne/kroki.sh"
 zapisz_plik_wydania "$WYJSCIE/WYDANIE" "$(cat "$WYJSCIE/.next/BUILD_ID")" "$(opis_commita)"
 {
-	printf 'build_id=%s\nnode=%s\nbramki=%s\nbramki_szczegoly=%s\n' "$(cat "$WYJSCIE/.next/BUILD_ID")" "$("$NODE" -v)" "$BRAMKI" "${WYNIKI[*]}"
+	printf 'build_id=%s\nnode=%s\nkontrole=%s\nkontrole_szczegoly=%s\n' "$(cat "$WYJSCIE/.next/BUILD_ID")" "$("$NODE" -v)" "$KONTROLE" "${WYNIKI[*]}"
 } >>"$WYJSCIE/WYDANIE"
 printf '%s\n' "$DANACO_RELEASE" >"$WYJSCIE/VERSION"
 echo "   $(du -sh "$WYJSCIE" | cut -f1)  wydanie $DANACO_RELEASE"

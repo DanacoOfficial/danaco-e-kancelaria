@@ -22,7 +22,7 @@ narzędzi (`tools/e-kancelaria/systemd`).
 | `deploy/` | przepisy wydań programów `website`, `services`, `analysis`, `lexarena` (opis `deploy/README.md`) | admin | tak |
 | `tools/e-kancelaria/` | narzędzia serwera: monitor, retencja, monitoring zewnętrzny (nexus), logrotate, jednostki narzędzi, skrypty (Worker, SEO i Search Console, próby staging LexAI Pro, rollback points) | admin | tak |
 | `docs/` | dokumentacja projektu (architektura, niezawodność, procedura wdrożenia, retencja, zmiana nazw 10.2026) | admin | tak |
-| `.github/` | kontrole GitHub (bramki, testy LexAI Pro) | admin | tak |
+| `.github/` | kontrole GitHub (kontrole jakości witryny, testy LexAI Pro) | admin | tak |
 
 Kopie robocze git (`git worktree`) agentów i sesji leżą poza repozytorium w `../worktrees/` (do P11.7 `.claude/worktrees/`).
 

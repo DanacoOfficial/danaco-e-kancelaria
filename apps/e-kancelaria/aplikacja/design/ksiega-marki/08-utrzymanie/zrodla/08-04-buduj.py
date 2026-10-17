@@ -179,7 +179,7 @@ bez własnych wartości wpisanych wprost.
 #   · poprawka błędu → plik z poprawką jest otokenizowany
 #   · plik nietknięty od roku → zostaje, nie generuje kosztu
 #
-# brama scalenia (etap 3) sprawdza to za recenzenta:
+# kontrola przed scaleniem (etap 3) sprawdza to za recenzenta:
 node 99-kontrola/kontrola-pakietu.cjs</pre>
 <div class="stopka">{ZNAK_C}<span>Rozdział 8.4 — wraz z listą kontrolną z 8.3 i tokenami
 z 8.1 domyka tom o utrzymaniu.</span></div></div>

@@ -1,7 +1,7 @@
 {
  "zasada": "Każdy punkt tej listy ma źródło: konkretny pomiar z konkretnej strony. Lista nie jest zbiorem dobrych praktyk — jest zbiorem rzeczy, które w tym produkcie już się wydarzyły.",
  "grupy": [
-  {"nazwa": "Maszynowo — brama scalenia", "opis": "Sprawdza skrypt. Wynik ujemny zatrzymuje scalenie, nie trafia do dyskusji.",
+  {"nazwa": "Maszynowo — kontrola przed scaleniem", "opis": "Sprawdza skrypt. Wynik ujemny zatrzymuje scalenie, nie trafia do dyskusji.",
    "punkty": [
     {"co": "Żadna para tekst–podłoże poniżej progu (4,5 : 1 dla tekstu, 3 : 1 dla dużego i dla grafiki)",
      "skad": "69 tekstów poniżej progu na stronie zastanej; złote napisy 3,23 : 1 w papierze firmowym i we wzorcu analizy; podpisy 1,13 : 1 na pasku taksonomii",

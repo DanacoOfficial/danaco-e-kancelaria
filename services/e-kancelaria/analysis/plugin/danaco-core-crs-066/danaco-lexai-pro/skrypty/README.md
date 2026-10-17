@@ -14,7 +14,7 @@ Przez silnik: `python3 workflow.py …` z katalogu `danaco-lexai-pro`. Kontrola 
 |---|---|
 | sterowanie etapami i stan sprawy | `kontroler.py`, `router_sprawy.py`, `stan_sprawy.py`, `persystencja.py`, `relock_sesji.py`, `scalanie_delta.py` |
 | rejestry i inwentarz | `inwentaryzacja.py`, `rejestr_dokumentow.py`, `rejestr_argumentow.py`, `macierz_argumentow.py`, `macierz_ryzyka.py` |
-| walidatory i bramki | `bramka_jakosci.py`, `walidator_are.py`, `walidator_blokad.py`, `walidator_orzecznictwa.py`, `walidator_pisma.py`, `dopasowanie_twierdzen.py`, `kontrola_pisma.py`, `audytor_pisma.py` |
+| walidatory i kontrole | `kontrola_jakosci.py`, `walidator_are.py`, `walidator_blokad.py`, `walidator_orzecznictwa.py`, `walidator_pisma.py`, `dopasowanie_twierdzen.py`, `kontrola_pisma.py`, `audytor_pisma.py` |
 | pismo i rekonstrukcja | `wzmacnianie.py`, `kompilator_pisma.py` |
 | artefakty i widoki | `generowanie_artefaktow.py`, `generowanie_docx.py`, `generator_dashboard.py`, `generator_historia.py` |
 
@@ -24,7 +24,7 @@ Przez silnik: `python3 workflow.py …` z katalogu `danaco-lexai-pro`. Kontrola 
 | `README.md` | ten opis | programista | tak |
 | `__init__.py` | znacznik pakietu Pythona | programista | tak |
 | `audytor_pisma.py` | audytor paczki sprawy: ślad audytu, rejestr sprzeczności, łańcuch powiązań | programista | tak |
-| `bramka_jakosci.py` | bramki jakości inwentarza, analizy i pisma procesowego (wynikowość, nie tylko poprawność formalna) | programista | tak |
+| `kontrola_jakosci.py` | kontrole jakości inwentarza, analizy i pisma procesowego (wynikowość, nie tylko poprawność formalna) | programista | tak |
 | `dopasowanie_twierdzen.py` | dopasowanie roszczenia do sprawy i wykrywanie przesady w twierdzeniach | programista | tak |
 | `generator_dashboard.py` | generuje `dashboard.html` — wizualną mapę sprawy | programista | tak |
 | `generator_historia.py` | generuje `historia.html` — historię sesji pracy nad sprawą | programista | tak |

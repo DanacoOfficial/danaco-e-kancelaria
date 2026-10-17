@@ -28,7 +28,7 @@ export default async function StronaWyszukiwarki({ searchParams }: Props) {
   const zapytanie = (q || "").slice(0, 300);
   const zalogowany = await czyZalogowany();
 
-  // Fraza musi przezyc bramke: wchodzi do sciezki powrotu, a ta idzie i do
+  // Fraza musi przezyc logowanie: wchodzi do sciezki powrotu, a ta idzie i do
   // rejestracji, i do logowania. Sama fraza jest kodowana osobno, inaczej znak
   // „&" w zapytaniu urwalby ja przy odczycie po powrocie.
   const sciezkaPowrotu = zapytanie

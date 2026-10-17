@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Kontrola: każde odwołanie lokalne w dokumentach trafia w istniejący plik.
 
-Brama sprawdza odwołania w chwili składania wydania; ta kontrola patrzy na
+Kontrola scalenia sprawdza odwołania w chwili składania wydania; ta kontrola patrzy na
 złożony pakiet od strony czytelnika — tak, jak przeglądarka rozwiąże każdy
 href, src i url() względem pliku, w którym leży. Łapie to, czego składarka nie
 zobaczy: obraz skopiowany bez aktualizacji ścieżki, arkusz przeniesiony do

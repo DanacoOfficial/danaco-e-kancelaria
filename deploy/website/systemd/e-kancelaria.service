@@ -6,7 +6,7 @@ RequiresMountsFor=@PROJECT_DIR@
 
 [Service]
 Type=simple
-User=danaco-e-kancelaria-site
+User=danaco-ekancelaria-https
 Group=danaco-projekty
 # Kod z wydania (danaco-managed-deploy --program website): environments/production/website/current → ../releases/website/<wydanie> (układ 12.2.1).
 WorkingDirectory=@PROJECT_DIR@/environments/production/website/current

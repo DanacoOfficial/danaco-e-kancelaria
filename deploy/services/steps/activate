@@ -10,7 +10,7 @@ ETAP=$1 WYDANIE=$2
 bezczynny "$(przepis "$WYDANIE" ENGINE_PORT)" "$(przepis "$WYDANIE" ENGINE_UNIT)"
 # Katalog stanu proxy analiz (ReadWritePaths) musi istnieć przed startem.
 [ -d "${DANACO_PROJECT_DIR:?}/environments/production/data/analysis-proxy" ] \
-	|| install -d -o danaco-e-kancelaria-site -g danaco-projekty -m 2770 "$DANACO_PROJECT_DIR/environments/production/data/analysis-proxy"
+	|| install -d -o danaco-ekancelaria-https -g danaco-projekty -m 2770 "$DANACO_PROJECT_DIR/environments/production/data/analysis-proxy"
 # shellcheck disable=SC2046
 zainstaluj_jednostki "$WYDANIE" $(przepis "$WYDANIE" UNITS_production)
 # shellcheck disable=SC2046

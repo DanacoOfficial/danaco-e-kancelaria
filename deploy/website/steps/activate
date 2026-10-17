@@ -17,7 +17,7 @@ KONTO_WYDAN=${DANACO_RELEASE_USER:-${SUDO_USER:-}}
 
 # Pamięć ISR (BindPaths= w jednostce) — katalog musi istnieć przed startem.
 [ -d "$P/environments/production/data/witryna/next-cache" ] \
-	|| install -d -o danaco-e-kancelaria-site -g danaco-projekty -m 2775 "$P/environments/production/data/witryna/next-cache"
+	|| install -d -o danaco-ekancelaria-https -g danaco-projekty -m 2775 "$P/environments/production/data/witryna/next-cache"
 
 wyczysc_cloudflare() {
 	# Token z /etc/danaco/secrets/api/cloudflare.env na nexusie idzie do curl przez stdin (printf wbudowany), nie w argumentach.

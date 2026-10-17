@@ -249,7 +249,7 @@ POLECENIE_MIEJSCA = mock.Mock(returncode=0, stderr="", stdout=json.dumps({
     "miejsce": "e-kancelaria/kontrola-kont", "program": "/magazyn/bin/claude-produkcja",
     "argumenty": ["-p", "--output-format", "json", "--model", "claude-haiku-5-5", "--tools", ""],
     "zmienne": {"DISABLE_AUTOUPDATER": "1", "CLAUDE_CONFIG_DIR": "<katalog konfiguracji miejsca>"},
-    "jednostka": ["User=danaco-e-kancelaria-lexai-pro", "RuntimeMaxSec=120"]}))
+    "jednostka": ["User=danaco-ekancelaria-lexai-pro", "RuntimeMaxSec=120"]}))
 
 
 class TestKontKli(unittest.TestCase):

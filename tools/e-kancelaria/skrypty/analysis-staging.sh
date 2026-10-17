@@ -21,7 +21,7 @@ DANE=$SRODOWISKA/production/data/engine
 PODLACZENIE=$DANE/podlaczenie-staging.json
 KONTROLE=$KORZEN/build/analysis-kontrole
 KOD=services/e-kancelaria/analysis
-UZYTKOWNIK=danaco-e-kancelaria-lexai-pro
+UZYTKOWNIK=danaco-ekancelaria-lexai-pro
 PY=/usr/bin/python3
 TRYB=${1:-}
 

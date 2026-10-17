@@ -4,10 +4,10 @@ After=network.target
 
 [Service]
 Type=simple
-User=danaco-e-kancelaria-lexai-pro
+User=danaco-ekancelaria-lexai-pro
 Group=danaco-projekty
 # Grupa ekancelaria-analysis-service daje odczyt /etc/danaco/secrets/e-kancelaria-app/mcp-lex-ekancelaria.json (jak w produkcji).
-SupplementaryGroups=danaco-e-kancelaria-lexai-pro
+SupplementaryGroups=danaco-ekancelaria-lexai-pro
 UMask=0077
 WorkingDirectory=@PROJECT_DIR@/environments/staging/analysis/current/services/e-kancelaria/analysis/engine
 # Konfiguracja produkcji (konta, MCP, sekret) i nakładka staging (port, osobne dane, ENGINE_ETAP).

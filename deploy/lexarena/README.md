@@ -22,14 +22,14 @@ w `/etc/danaco/secrets/e-kancelaria-app/`.
 ### Instalacja plików env (sudo, na danaco-server)
 Pliki env nie leżą w repozytorium. Zakłada je właściciel albo sesja z `sudo`, bez wypisywania wartości:
 1. `/etc/danaco/secrets/e-kancelaria-app/ekancelaria-lexarena.env` i `ekancelaria-lexarena-staging.env`: zawartość wg
-   `konfiguracja.przyklad.env`, prawa jak `ekancelaria-analysis-service.env` (0640, `root:danaco-e-kancelaria-lexai-pro`); `LEXARENA_ENGINE_SECRET` generowany
+   `konfiguracja.przyklad.env`, prawa jak `ekancelaria-analysis-service.env` (0640, `root:danaco-ekancelaria-lexai-pro`); `LEXARENA_ENGINE_SECRET` generowany
    losowo, wartość nigdy na ekran.
 2. `ekancelaria-analysis-proxy.env`: dopisać `PROXY_LEXARENA_ENGINE_URL` i `PROXY_LEXARENA_ENGINE_SECRET` (ta sama wartość co `LEXARENA_ENGINE_SECRET`).
 3. `ekancelaria-analysis-service.env`: dopisać dziennik zużycia LexAreny do `ENGINE_ZUZYCIE_INNE`.
 4. Jednostki instaluje `steps/activate` przy wydaniu silnikiem (staging, potem produkcja tym samym wydaniem).
 5. Po zmianie plików env: `sudo danaco-secrets-index` i wpis w `secrets/opisy-sekretow.tsv` (repozytorium `danaco-server-config`).
 
-Użytkownik usługi (`danaco-e-kancelaria-lexai-pro`) jest zmieniany w jednym miejscu: `User=` w obu jednostkach `systemd/` oraz pole
+Użytkownik usługi (`danaco-ekancelaria-lexai-pro`) jest zmieniany w jednym miejscu: `User=` w obu jednostkach `systemd/` oraz pole
 `konto` w `miejsce.json` config Code CLI `e-kancelaria/lexarena`.
 
 ## Sprzątanie

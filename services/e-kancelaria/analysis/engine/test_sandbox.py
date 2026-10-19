@@ -97,6 +97,29 @@ class Sandbox(unittest.TestCase):
             self.assertEqual(S.polecenie_w_sandbox(["claude"], S.AGENT_CONFIGS["pan-paragraf"], S.config_agenta("pan-paragraf")), ["claude"])
 
 
+class SilnikZPrzedrostka(unittest.TestCase):
+    def test_silnik_z_przedrostka_ma_lancuch_dowiazan_w_sandbox(self):
+        """Program startu sesji (zwykły plik w bin/) i silnik jako pierwszy argument config (dowiązanie do wersje/):
+        /danaco-server jest w sandbox tmpfs, więc bez katalogu celu dowiązania silnika execv kończy się ENOENT."""
+        with tempfile.TemporaryDirectory() as k:
+            for d in ("magazyn/bin", "magazyn/wersje/1"):
+                os.makedirs(os.path.join(k, d))
+            for plik in ("magazyn/wersje/1/cli", "magazyn/bin/start"):
+                open(os.path.join(k, plik), "w").close()
+                os.chmod(os.path.join(k, plik), 0o755)
+            silnik = os.path.join(k, "magazyn/bin/silnik")
+            os.symlink("../wersje/1/cli", silnik)
+            konfiguracja = S.config_agenta("pan-paragraf")
+            konfiguracja = konfiguracja.__class__(konfiguracja.nazwa, os.path.join(k, "magazyn/bin/start"),
+                                                  (silnik, *konfiguracja.argumenty), konfiguracja.zmienne, konfiguracja.jednostka)
+            with mock.patch.object(S, "SANDBOX", "bwrap"), mock.patch.object(S, "BWRAP", sys.executable):
+                pol = S.polecenie_w_sandbox(["x"], S.AGENT_CONFIGS["pan-paragraf"], konfiguracja)
+            pary = [pol[j:j + 3] for j in range(len(pol))]
+            for katalog in ("magazyn/bin", "magazyn/wersje/1"):
+                sciezka = os.path.join(k, katalog)
+                self.assertEqual(pary.count(["--ro-bind-try", sciezka, sciezka]), 1, katalog)
+
+
 class Odpornosc(unittest.TestCase):
     def test_dziennik_odmowy_uprawnien(self):
         self.assertEqual(S._zdarzenie_do_dziennika(

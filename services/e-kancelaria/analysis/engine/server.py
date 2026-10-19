@@ -1221,7 +1221,9 @@ def polecenie_w_sandbox(polecenie: list, agent_config: types.SimpleNamespace, co
         # Dowiązanie (np. /danaco-server/danaco-cache -> /danaco-server/...) nie przyjmie tmpfs; jego cel jest ukryty osobno.
         if os.path.isdir(sciezka) and not os.path.islink(sciezka):
             w += ["--tmpfs", sciezka]
-    for sciezka in ODCZYT_W_SANDBOX + tuple(katalogi_cli(config.program)):
+    # Program config i silnik z przedrostka (program startu sesji, 17.10.2026): łańcuch dowiązań każdego z nich.
+    katalogi = dict.fromkeys(k for program in config.programy for k in katalogi_cli(program))
+    for sciezka in ODCZYT_W_SANDBOX + tuple(katalogi):
         w += ["--ro-bind-try", sciezka, sciezka]
     zasoby = (agent_config.katalog, config.katalog) + ((PLUGIN, os.path.dirname(os.path.dirname(PY_PLUGIN)), MCP_KONFIGURACJA)
                                                   if katalog else ())
@@ -1501,7 +1503,7 @@ def _bieg_cli(dane: dict, wymuszony_profil: str, tryb: str, limit_s: float,
 
     # Wysiłek z config; analiza na najwyższej głębokości (Lex Boost+) podnosi go do ENGINE_WYSILEK_MAKS.
     polecenie = [
-        konfiguracja.program, "-p", tekst or zbuduj_polecenie(dane, tryb, z),
+        *konfiguracja.poczatek_biegu(tekst or zbuduj_polecenie(dane, tryb, z)),
         *argumenty_agenta(AGENT_CONFIGS[AGENT_ANALIZY], konfiguracja, {"--effort": WYSILEK_MAKS} if z.glebokosc_max else None),
         "--fallback-model", MODEL_ZAPASOWY,
         "--append-system-prompt", wczytaj_prompt(z_pismem),
@@ -1981,7 +1983,7 @@ def uruchom_asystenta(dane: dict) -> dict:
     if not konfiguracja.limit_czasu_s:
         return blad_config(code_cli_config.BladConfig(f"config {konfiguracja.nazwa} nie ustala limitu czasu (limity.czas_s)"))
     limit_s = konfiguracja.limit_czasu_s
-    polecenie = [konfiguracja.program, "-p", "\n".join(czesci), *argumenty_agenta(agent_config, konfiguracja, tryb=tryb)]
+    polecenie = [*konfiguracja.poczatek_biegu("\n".join(czesci)), *argumenty_agenta(agent_config, konfiguracja, tryb=tryb)]
     # Konto modelu jak w analizie (bez limitu biegów; czeka tylko na pamięć); konto procesu
     # to konto przydzielone przez pulę, więc środowisko i sandbox budujemy dopiero po przydziale.
     try:

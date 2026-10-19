@@ -785,6 +785,20 @@ class TestPoleceniaAnalizyZConfig(CzystyStan):
         self.assertEqual(srodowisko["CLAUDE_CODE_DISABLE_CLAUDE_MDS"], "1")
         self.assertEqual(srodowisko["DANACO_PROFILE"], "e-kancelaria/lexaipro")
 
+    def test_program_startu_sesji_dostaje_silnik_przed_p(self):
+        """Config od 17.10.2026 (`katalog_startowy: sesje`): program startu sesji, silnik pierwszym argumentem; treść
+        polecenia po `-p` silnika. Przed poprawką `-p` trafiało na miejsce silnika (execve("-p"): ENOENT, każdy bieg 503)."""
+        m = S.config_agenta("lexaipro")
+        start = os.path.join(_TMP.name, "start")
+        nowa = m.__class__(m.nazwa, start, (m.program, *m.argumenty), m.zmienne, m.jednostka)
+        with mock.patch.object(S, "config_agenta", return_value=nowa):
+            wynik, polecenia = self.bieg({"plan": "basic", "kategoria": "windykacja", "sprawa_id": "m9"})
+        self.assertTrue(wynik["ok"], wynik)
+        polecenie = polecenia[0][0]
+        self.assertEqual(polecenie[:4], [start, m.program, "-p", "Polecenie próbne."])
+        self.assertEqual(polecenie.count("-p"), 1)
+        self.assertEqual(polecenie[polecenie.index("--settings") + 1], m.argument("--settings"))
+
     def test_analiza_na_najwyzszej_glebokosci_podnosi_wysilek_tylko_o_wartosc_aplikacji(self):
         _, polecenia = self.bieg({"plan": "pro", "dodatki": ["lex-boost-plus"], "kategoria": "windykacja", "sprawa_id": "m2"})
         polecenie = polecenia[0][0]

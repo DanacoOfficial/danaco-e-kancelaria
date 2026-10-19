@@ -206,6 +206,17 @@ class PolecenieAgenta(unittest.TestCase):
             self.assertEqual(polecenie.count("--setting-sources"), 1)
 
 
+    def test_asystent_z_programem_startu_sesji(self):
+        """Config od 17.10.2026: program startu sesji i silnik przed `-p`; pytanie idzie po `-p` silnika."""
+        m = S.config_agenta("pan-paragraf")
+        nowa = m.__class__(m.nazwa, "/x/start", (m.program, *m.argumenty), m.zmienne, m.jednostka)
+        with mock.patch.object(S, "config_agenta", return_value=nowa):
+            polecenie, _ = self.przechwyc({"tryb": "czat", "pytanie": "termin?"})
+        self.assertEqual(polecenie[:3], ["/x/start", m.program, "-p"])
+        self.assertTrue(polecenie[3].endswith("termin?"), polecenie[3][-40:])
+        self.assertEqual(polecenie.count("-p"), 1)
+
+
 def types_proces(stdout: str):
     return mock.Mock(returncode=0, stdout=stdout, stderr="")
 

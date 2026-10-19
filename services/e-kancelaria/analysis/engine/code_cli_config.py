@@ -65,12 +65,30 @@ class PolecenieConfig:
         """Katalog konfiguracji złożonej (ustawienia, MCP); sandbox montuje go tylko do odczytu."""
         return str(Path(self.argument("--settings")).parent)
 
+    @property
+    def przedrostek(self) -> tuple:
+        """Argumenty config przed `-p`. Miejsce z `katalog_startowy: sesje` (danaco-config 3025c07f0, 17.10.2026) ma
+        program `danaco-code-cli-session-start`, a silnik CLI jako pierwszy argument (`[silnik, "-p", …]`); treść
+        polecenia idzie po `-p`, nie zaraz po programie. Puste, gdy argumenty zaczynają się od `-p` albo go nie mają."""
+        if "-p" not in self.argumenty:
+            return ()
+        return self.argumenty[:self.argumenty.index("-p")]
+
+    @property
+    def programy(self) -> tuple:
+        """Program config i programy z przedrostka (silnik): sandbox udostępnia łańcuch dowiązań każdego z nich."""
+        return (self.program, *self.przedrostek)
+
+    def poczatek_biegu(self, tresc: str) -> list:
+        """Początek wiersza polecenia biegu: program, przedrostek config (silnik), `-p` i treść polecenia."""
+        return [self.program, *self.przedrostek, "-p", tresc]
+
     def argumenty_biegu(self, zastap: dict | None = None) -> list:
-        """Argumenty config bez wiodącego `-p` (treść polecenia wstawia aplikacja zaraz po nim); `zastap` podmienia
-        wartość flagi z config, np. `{"--effort": "high"}`."""
+        """Argumenty config po `-p` (bez przedrostka i `-p`; treść polecenia wstawia `poczatek_biegu`); `zastap`
+        podmienia wartość flagi z config, np. `{"--effort": "high"}`."""
         reszta = list(self.argumenty)
-        if reszta[:1] == ["-p"]:
-            reszta = reszta[1:]
+        if "-p" in reszta:
+            reszta = reszta[reszta.index("-p") + 1:]
         for flaga, wartosc in (zastap or {}).items():
             if flaga in reszta:
                 reszta[reszta.index(flaga) + 1] = wartosc
@@ -111,6 +129,12 @@ def z_danych(dane, nazwa: str) -> PolecenieConfig:
         raise _blad(nazwa, "brak argumentu --settings (pliku ustawień config)")
     if not os.access(program, os.X_OK):
         raise BladConfig(f"program Claude Code config {nazwa} ({program}) nie istnieje albo nie jest wykonywalny")
+    for silnik in polecenie.przedrostek:
+        # Przed `-p` stoją wyłącznie programy (silnik CLI dla programu startu sesji), nie flagi.
+        if not os.path.isabs(silnik):
+            raise _blad(nazwa, f"argument {silnik[:80]} przed -p nie jest bezwzględną ścieżką programu")
+        if not os.access(silnik, os.X_OK):
+            raise BladConfig(f"silnik Claude Code config {nazwa} ({silnik}) nie istnieje albo nie jest wykonywalny")
     return polecenie
 
 

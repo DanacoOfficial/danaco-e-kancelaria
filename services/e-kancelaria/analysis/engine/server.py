@@ -268,7 +268,19 @@ KATALOG_WYNIKOW = os.environ.get("ENGINE_KATALOG_WYNIKOW", "/srv/danaco/e-kancel
 # (cooldown po wyczerpaniu) i pamięć serwera (PAMIEC_REZERWA_MB). Zmienna ENGINE_ROWNOLEGLE nie jest czytana.
 LIMIT_ROWNOLEGLYCH = 0
 LIMIT_CZASU_S = int(os.environ.get("ENGINE_LIMIT_CZASU", "600"))
-MCP_KONFIGURACJA = os.environ.get("ENGINE_MCP", "")
+
+
+def sciezka_mcp(sciezka: str, poswiadczenia: str | None) -> str:
+    """Plik konfiguracji MCP biegu. Terytorium miejsc e-kancelaria (danaco-config, drop-in 50-danaco-profile-*,
+    w usłudze od restartu 18.10.2026) ukrywa /etc/danaco w przestrzeni usługi, więc plik z ENGINE_MCP podaje systemd
+    jako poświadczenie o tej samej nazwie (LoadCredential=, katalog $CREDENTIALS_DIRECTORY); widoczna ścieżka ma pierwszeństwo."""
+    if not sciezka or os.path.exists(sciezka) or not poswiadczenia:
+        return sciezka
+    kandydat = os.path.join(poswiadczenia, os.path.basename(sciezka))
+    return kandydat if os.path.isfile(kandydat) else sciezka
+
+
+MCP_KONFIGURACJA = sciezka_mcp(os.environ.get("ENGINE_MCP", ""), os.environ.get("CREDENTIALS_DIRECTORY"))
 
 # Model, wysiłek, narzędzia, tryb uprawnień i limity każdego agenta wybiera config Code CLI e-kancelaria/<agent>
 # (danaco-config); model zapasowy służy wyłącznie na wypadek niedostępności modelu głównego.
@@ -1197,7 +1209,7 @@ def reguly_uprawnien(katalog: str) -> tuple[list, list]:
     ]
     zakazane = list(NARZEDZIA_ZAKAZANE) + [
         "Bash(*/..*)",
-        "Read(//proc/**)", "Read(//etc/danaco/**)",
+        "Read(//proc/**)", "Read(//etc/danaco/**)", "Read(//run/credentials/**)",
         f"Read(/{KATALOG_DANYCH}/*@*/**)", f"Read(/{KATALOG_DANYCH}/wyniki/**)",
         f"Read(/{KATALOG_DANYCH}/przebiegi/**)",
     ]

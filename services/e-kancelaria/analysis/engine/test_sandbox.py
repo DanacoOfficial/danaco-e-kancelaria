@@ -120,6 +120,31 @@ class SilnikZPrzedrostka(unittest.TestCase):
                 self.assertEqual(pary.count(["--ro-bind-try", sciezka, sciezka]), 1, katalog)
 
 
+class PlikMcpZPoswiadczenia(unittest.TestCase):
+    """Terytorium miejsc ukrywa /etc/danaco w usłudze (od 18.10.2026): plik MCP przychodzi jako poświadczenie systemd."""
+
+    def test_niewidoczna_sciezka_zastapiona_poswiadczeniem(self):
+        with tempfile.TemporaryDirectory() as k:
+            poswiadczenie = os.path.join(k, "mcp-lex-ekancelaria.json")
+            open(poswiadczenie, "w").close()
+            ukryta = "/nie/ma/etc-danaco/mcp-lex-ekancelaria.json"
+            self.assertEqual(S.sciezka_mcp(ukryta, k), poswiadczenie)
+            self.assertEqual(S.sciezka_mcp(ukryta, None), ukryta)
+            self.assertEqual(S.sciezka_mcp("/nie/ma/inny.json", k), "/nie/ma/inny.json")
+            self.assertEqual(S.sciezka_mcp("", k), "")
+
+    def test_widoczna_sciezka_ma_pierwszenstwo(self):
+        with tempfile.TemporaryDirectory() as k, tempfile.TemporaryDirectory() as p:
+            widoczna = os.path.join(k, "mcp-lex-ekancelaria.json")
+            open(widoczna, "w").close()
+            open(os.path.join(p, "mcp-lex-ekancelaria.json"), "w").close()
+            self.assertEqual(S.sciezka_mcp(widoczna, p), widoczna)
+
+    def test_model_nie_czyta_poswiadczen(self):
+        _, zakazane = S.reguly_uprawnien(S.katalog_sprawy("abc"))
+        self.assertIn("Read(//run/credentials/**)", zakazane)
+
+
 class Odpornosc(unittest.TestCase):
     def test_dziennik_odmowy_uprawnien(self):
         self.assertEqual(S._zdarzenie_do_dziennika(

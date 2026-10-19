@@ -234,7 +234,8 @@ def config_agenta() -> code_cli_config.PolecenieConfig:
 
 
 def argumenty_agenta(agent_config: types.SimpleNamespace, config: code_cli_config.PolecenieConfig, zastap: dict | None = None) -> list:
-    """Argumenty config bez wiodącego -p oraz prompt systemowy agenta (tresc.zrodlo: aplikacja)."""
+    """Argumenty config po -p (bez przedrostka; początek wiersza daje `poczatek_biegu`) oraz prompt systemowy agenta
+    (tresc.zrodlo: aplikacja)."""
     return [*config.argumenty_biegu(zastap), "--system-prompt-file", agent_config.prompt]
 
 
@@ -479,7 +480,9 @@ def polecenie_w_sandbox(polecenie: list, agent_config: types.SimpleNamespace, co
         # Dowiązanie (np. /danaco-server/danaco-cache -> /danaco-server/...) nie przyjmie tmpfs; jego cel jest ukryty osobno.
         if os.path.isdir(sciezka) and not os.path.islink(sciezka):
             w += ["--tmpfs", sciezka]
-    for sciezka in ODCZYT_W_SANDBOX + tuple(katalogi_cli(config.program)):
+    # Program config i silnik z przedrostka (program startu sesji, 17.10.2026): łańcuch dowiązań każdego z nich.
+    katalogi = dict.fromkeys(k for program in config.programy for k in katalogi_cli(program))
+    for sciezka in ODCZYT_W_SANDBOX + tuple(katalogi):
         w += ["--ro-bind-try", sciezka, sciezka]
     for sciezka in (agent_config.katalog, config.katalog):
         if sciezka and os.path.exists(sciezka):
@@ -532,7 +535,7 @@ def _bieg_modelu(krok: str, konfiguracja: code_cli_config.PolecenieConfig, wejsc
     """Jeden bieg modelu kroku `krok` na koncie z puli. Odmowa dostawcy (limit, konto) odstawia konto i bieg idzie na kolejne;
     czekanie na pamięć i kolejne próby mieszczą się w budżecie do `koniec` (czas monotoniczny)."""
     agent_config = AGENT_CONFIGS[krok]
-    polecenie_bazowe = [konfiguracja.program, "-p", wejscie, *argumenty_agenta(agent_config, konfiguracja)]
+    polecenie_bazowe = [*konfiguracja.poczatek_biegu(wejscie), *argumenty_agenta(agent_config, konfiguracja)]
     kod_odmowy, proby = "", 0
     while True:
         reszta = koniec - time.monotonic()

@@ -111,5 +111,27 @@ class LancuchDowiazanCli(unittest.TestCase):
             self.assertIn(os.path.join(k, "magazyn/wersje/1"), pol)
 
 
+class SilnikZPrzedrostka(unittest.TestCase):
+    def test_silnik_z_przedrostka_ma_lancuch_dowiazan_w_sandbox(self):
+        """Program startu sesji (zwykły plik w bin/) i silnik jako pierwszy argument config (dowiązanie do wersje/):
+        /danaco-server jest w sandbox tmpfs, więc bez katalogu celu dowiązania silnika execv kończy się ENOENT."""
+        with tempfile.TemporaryDirectory() as k:
+            for d in ("magazyn/bin", "magazyn/wersje/1"):
+                os.makedirs(os.path.join(k, d))
+            for plik in ("magazyn/wersje/1/cli", "magazyn/bin/start"):
+                open(os.path.join(k, plik), "w").close()
+                os.chmod(os.path.join(k, plik), 0o755)
+            silnik = os.path.join(k, "magazyn/bin/silnik")
+            os.symlink("../wersje/1/cli", silnik)
+            konfiguracja = S.config_agenta()
+            konfiguracja = konfiguracja.__class__(konfiguracja.nazwa, os.path.join(k, "magazyn/bin/start"),
+                                                  (silnik, *konfiguracja.argumenty), konfiguracja.zmienne, konfiguracja.jednostka)
+            with mock.patch.object(S, "SANDBOX", "bwrap"), mock.patch.object(S, "BWRAP", sys.executable):
+                pol = S.polecenie_w_sandbox(["x"], S.AGENT_CONFIGS["runda"], konfiguracja)
+            for katalog in ("magazyn/bin", "magazyn/wersje/1"):
+                sciezka = os.path.join(k, katalog)
+                self.assertEqual(pary(pol, 3).count(["--ro-bind-try", sciezka, sciezka]), 1, katalog)
+
+
 if __name__ == "__main__":
     unittest.main()

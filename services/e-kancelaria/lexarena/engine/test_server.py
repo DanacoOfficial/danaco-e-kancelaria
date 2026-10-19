@@ -348,6 +348,21 @@ class TestKrokow(CzystyStan):
         self.assertIn("[O1] I CSK 123/20", polecenie[2])
         self.assertIn("STAN SESJI: runda 1 z 3, etap: stan faktyczny, pozostało 2", polecenie[2])
 
+    def test_program_startu_sesji_dostaje_silnik_przed_p(self):
+        """Config od 17.10.2026 (`katalog_startowy: sesje`): program startu sesji, silnik pierwszym argumentem; wejście
+        kroku po `-p` silnika. Przed poprawką `-p` trafiało na miejsce silnika (19.10.2026: /runda 503 blad_cli po 0,05 s)."""
+        m = S.config_agenta()
+        start = os.path.join(_TMP.name, "start")
+        nowa = m.__class__(m.nazwa, start, (m.program, *m.argumenty), m.zmienne, m.jednostka)
+        with mock.patch.object(S, "config_agenta", return_value=nowa):
+            wynik, wywolania = self.uruchom("runda", zlecenie(), koperta("SĘDZIA: Pytanie?"))
+        self.assertTrue(wynik["ok"], wynik)
+        polecenie = wywolania[0]["polecenie"]
+        self.assertEqual(polecenie[:3], [start, m.program, "-p"])
+        self.assertIn("RODZAJ SPRAWY: windykacja", polecenie[3])
+        self.assertEqual(polecenie.count("-p"), 1)
+        self.assertEqual(polecenie[polecenie.index("--settings") + 1], m.argument("--settings"))
+
     def test_srodowisko_cli_bez_sekretu_uslugi_i_bez_zapisu_w_profilu(self):
         _, wywolania = self.uruchom("runda", zlecenie(), koperta("SĘDZIA: Pytanie?"))
         env = wywolania[0]["env"]

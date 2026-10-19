@@ -8,6 +8,7 @@ import { ROZSZERZENIA_PLIKOW_ZGLOSZENIA, wybierzPlikiZgloszenia } from "@/compon
 import { przekazPlatnoscZamowienia } from "@/lib/google-ads";
 import { ZGODY_POCZATKOWE, zgodyDoZapisu, zgodyKompletne, type ZgodyFormularza } from "@/lib/zgody";
 import { DopisekNetto } from "@/components/ui/CenaNetto";
+import { czyPoprawnyEmail } from "./email-zamowienia";
 import RozbicieVat from "@/components/ui/RozbicieVat";
 import {
   GRUPY_PRODUKTOW, KATEGORIE_ZAMOWIEN, WORKER_URL, formatKwoty, okresPlatnosci, opisCenyNetto, pobierzOferte, type OfertaProduktu,
@@ -120,12 +121,25 @@ export default function ZamowProdukt({ produktId, etykieta, akcent = "var(--colo
     return () => window.removeEventListener("pageshow", przywrocono);
   }, []);
 
-  if (!grupa || !oferta?.dostepny) return oferta === undefined ? null : <>{zamiast}</>;
+  // Ładowanie oferty: nieaktywny przycisk ze szkieletem zamiast pustego miejsca (bez skoku układu po wczytaniu).
+  if (grupa && oferta === undefined) {
+    return (
+      <button
+        type="button"
+        disabled
+        aria-busy="true"
+        className={`block w-full text-center px-5 py-3 rounded-[var(--radius-button)] font-semibold text-sm opacity-60 cursor-wait animate-pulse bg-[var(--color-bg-surface-2)] text-[var(--color-text-muted)] ${className}`}
+      >
+        {etykieta}
+      </button>
+    );
+  }
+  if (!grupa || !oferta?.dostepny) return <>{zamiast}</>;
 
   const wymagaSprawy = grupa === "vip";
   const zKonta = !!oferta.wymagaKonta;
   if (zKonta && !emailKonta) return <>{zamiast}</>;
-  const poprawny = email.includes("@") && zgodyKompletne(zgody)
+  const poprawny = czyPoprawnyEmail(email.trim()) && zgodyKompletne(zgody)
     && (grupa !== "b2b" || firma.trim().length >= 2)
     && (!wymagaSprawy || (kategoria !== "" && opis.trim().length >= 40));
 

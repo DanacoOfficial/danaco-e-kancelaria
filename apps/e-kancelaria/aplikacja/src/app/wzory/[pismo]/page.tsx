@@ -70,16 +70,9 @@ export default async function StronaWzoru({ params }: PageProps) {
     headline: w.h1,
     description: w.meta,
     url,
-    datePublished: `${zweryfikowano}T00:00:00.000Z`,
+    // Wzory nie mają stałej daty publikacji w danych: pomijamy datePublished, dateModified = data weryfikacji.
     dateModified: `${zweryfikowano}T00:00:00.000Z`,
   });
-  const jakPrzygotowac = {
-    "@context": "https://schema.org",
-    "@type": "HowTo",
-    name: `Jak samodzielnie przygotować: ${w.nazwa.toLowerCase()}`,
-    description: w.meta,
-    step: w.kroki.map((k, i) => ({ "@type": "HowToStep", position: i + 1, name: k.tytul, text: k.opis })),
-  };
   const poradniki = w.poradniki.map((s) => PORADY.find((p) => p.slug === s)).filter((p): p is NonNullable<typeof p> => Boolean(p));
   const inneWzory = WZORY.filter((x) => x.slug !== w.slug && x.poradniki.some((p) => w.poradniki.includes(p))).slice(0, 4);
   const zrodlaStrony = [...new Set(w.zrodla)].map((id) => ZRODLA[id]).filter(Boolean);
@@ -88,7 +81,6 @@ export default async function StronaWzoru({ params }: PageProps) {
     <>
       <BreadcrumbJsonLd elementy={[{ name: "Wzory pism", url: "/wzory" }, { name: w.nazwa, url }]} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(artykul) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(jakPrzygotowac) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(faq) }} />
       <Navbar />
       <main id="main-content" tabIndex={-1}>

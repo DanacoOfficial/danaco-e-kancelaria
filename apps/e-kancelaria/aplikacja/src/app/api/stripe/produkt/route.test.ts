@@ -84,6 +84,17 @@ describe("POST /api/stripe/produkt", () => {
     expect(wywolania.filter((w) => w.adres.startsWith("https://api.stripe.com/"))).toHaveLength(0);
   });
 
+  it("rabat_niedostepny i nieznany kod 409 mają własne komunikaty, nigdy juz_oplacone", async () => {
+    odpowiedzWorkera = new Response(JSON.stringify({ ok: false, kod: "rabat_niedostepny" }), { status: 409 });
+    expect((await (await zadanie({ zamowienieId: ID, token: TOKEN })).json()).error).toMatch(/Rabat z listy oczekujących/);
+    odpowiedzWorkera = new Response(JSON.stringify({ ok: false, kod: "cos_nowego" }), { status: 409 });
+    const odp = await zadanie({ zamowienieId: ID, token: TOKEN });
+    expect(odp.status).toBe(409);
+    const { error } = await odp.json() as { error: string };
+    expect(error).toBe("Nie można teraz otworzyć płatności za to zamówienie. Odśwież stronę.");
+    expect(error).not.toMatch(/opłacone/);
+  });
+
   it("nieprawidłowe dane: 400 i żadnego wywołania zewnętrznego", async () => {
     expect((await zadanie({ zamowienieId: "x", token: TOKEN })).status).toBe(400);
     expect((await zadanie({ zamowienieId: ID, token: "krótki" })).status).toBe(400);

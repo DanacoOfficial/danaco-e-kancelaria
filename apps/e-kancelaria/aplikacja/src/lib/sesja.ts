@@ -29,22 +29,33 @@ export async function zWorkera<T>(sciezka: string, ciasteczko: string): Promise<
   }
 }
 
-/** Czy odwiedzajacy ma wazna sesje — rozstrzyga Worker (podpisane ciasteczko). */
-export async function czyZalogowany(): Promise<boolean> {
+export type StanZalogowania = "tak" | "nie" | "nieznany";
+
+/**
+ * Stan sesji odwiedzającego rozstrzyga Worker (podpisane ciasteczko). 401/403 albo brak ciasteczka to „nie”;
+ * 429, 5xx, wyjątek sieci albo nieczytelna odpowiedź to „nieznany” – nie wolno wtedy zapraszać do logowania.
+ */
+export async function stanZalogowania(): Promise<StanZalogowania> {
   const naglowki = await naglowkiSesji();
-  if (!naglowki) return false;
+  if (!naglowki) return "nie";
   try {
     const res = await fetch(`${WORKER_URL}/auth/stan`, {
       headers: naglowki,
       cache: "no-store",
       signal: AbortSignal.timeout(8000),
     });
-    if (!res.ok) return false;
+    if (res.status === 401 || res.status === 403) return "nie";
+    if (!res.ok) return "nieznany";
     const d = (await res.json()) as { zalogowany?: boolean };
-    return !!d.zalogowany;
+    return d.zalogowany ? "tak" : "nie";
   } catch {
-    return false;
+    return "nieznany";
   }
+}
+
+/** Czy odwiedzający ma ważną sesję; zachowane dla zgodności (stan nieznany liczy się jak brak sesji). */
+export async function czyZalogowany(): Promise<boolean> {
+  return (await stanZalogowania()) === "tak";
 }
 
 /** Identyfikator konta zweryfikowany przez Workera; null bez ważnej sesji albo przy awarii. */

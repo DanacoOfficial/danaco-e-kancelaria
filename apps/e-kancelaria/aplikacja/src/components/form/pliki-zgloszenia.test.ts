@@ -43,3 +43,20 @@ describe("wybierzPlikiZgloszenia — limity Workera dla dokumentów sprawy", () 
     expect(bledy).toEqual([]);
   });
 });
+
+describe("pliki bez typu z przeglądarki (KONW-18)", () => {
+  it("PDF z type '' przechodzi walidację i dostaje typ z rozszerzenia", () => {
+    const { przyjete, bledy } = wybierzPlikiZgloszenia([], [plik("pismo.PDF", "")]);
+    expect(bledy).toEqual([]);
+    expect(przyjete).toHaveLength(1);
+    expect(przyjete[0].type).toBe("application/pdf");
+    expect(przyjete[0].name).toBe("pismo.PDF");
+  });
+
+  it("EXE i plik bez rozszerzenia z type '' są odrzucone", () => {
+    const { przyjete, bledy } = wybierzPlikiZgloszenia([], [plik("a.exe", ""), plik("bez-rozszerzenia", "")]);
+    expect(przyjete).toEqual([]);
+    expect(bledy).toHaveLength(2);
+  });
+});
+

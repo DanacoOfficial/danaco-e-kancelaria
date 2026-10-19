@@ -1,6 +1,6 @@
 import { handleCreateCase, handleGetCase, handleUploadFile, handleZapiszDanePisma } from "./routes/cases";
 import { handleTrack, handleLicznik } from "./routes/track";
-import { handleWebhook } from "./routes/webhook";
+import { handleWebhook, ponowPotwierdzeniaZamowien } from "./routes/webhook";
 import { analyzeCase, przyjmijWynikCli, ponowPowiadomieniaONiepowodzeniu, ponowPowiadomieniaOWyniku } from "./routes/analyze";
 import { trybEngine, zapiszPorownanie, nieudaneBiegiCli, stanZleceniaWProxy } from "./lib/engine-cli";
 import { handleIngest } from "./routes/ingest";
@@ -37,7 +37,6 @@ export interface Env {
   FILES: R2Bucket;
   VECTORIZE: VectorizeIndex;
   AI: Ai;                      // Cloudflare Workers AI (tylko do embeddingów bge-m3)
-  ctx: ExecutionContext;
   FRONTEND_URL: string;
   WORKER_SECRET: string;
   ENGINE_TRYB?: string;    // wylaczony | cien | pierwszy | wylacznie
@@ -205,8 +204,6 @@ function getCorsHeaders(origin: string | null): Record<string, string> {
 
 const obsluga = {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
-    env.ctx = ctx;
-
     const origin = request.headers.get("Origin");
     const cors = getCorsHeaders(origin);
 
@@ -320,7 +317,7 @@ const obsluga = {
     }
     // POST /webhook — Stripe event przekazany z Next.js
     else if (path === "/webhook" && request.method === "POST") {
-      response = await handleWebhook(request, env);
+      response = await handleWebhook(request, env, ctx);
     }
     // POST /analyze/:caseId — ręczny trigger (wymaga WORKER_SECRET)
     else if (path.startsWith("/analyze/") && request.method === "POST") {
@@ -405,7 +402,7 @@ const obsluga = {
     }
     // POST /internal/ponow — ponowne uruchomienie analizy
     else if (path === "/internal/ponow" && request.method === "POST") {
-      response = await handlePonow(request, env);
+      response = await handlePonow(request, env, ctx);
     }
     // POST /internal/czat — rozmowa z asystentem platformy, model Haiku
     else if (path === "/internal/czat" && request.method === "POST") {
@@ -478,7 +475,7 @@ const obsluga = {
       response = await handleStanAbonamentu(request, env);
     }
     else if ((path === "/abonament/analiza" || path === "/v1/analizy") && request.method === "POST") {
-      response = await handleNowaAnaliza(request, env);
+      response = await handleNowaAnaliza(request, env, ctx);
     }
     else if ((path === "/abonament/analizy" || path === "/v1/analizy") && request.method === "GET") {
       response = await handleListaAnaliz(request, env);
@@ -584,8 +581,6 @@ const obsluga = {
 
   // Zegary (lib/harmonogram.ts): co 15 min monitor i przypomnienia, dobowy retencja, tygodniowy baza RAG i sprzatanie.
   async scheduled(controller: ScheduledController, env: Env, ctx: ExecutionContext) {
-    env.ctx = ctx;
-
     // Retencja danych (RODO): zegar dobowy 02:30 UTC, osobno od monitor i aktualizacji bazy prawa.
     if (controller.cron === CRON_RETENCJI) {
       try {
@@ -648,10 +643,12 @@ const obsluga = {
       try { await ponowPowiadomieniaONiepowodzeniu(env); } catch (err) { await bladDziennika(env, "cron_powiadomienia_niepowodzenia", err); }
       // Wiadomość „wynik gotowy”, której wysyłka się nie udała (API-06).
       try { await ponowPowiadomieniaOWyniku(env); } catch (err) { await bladDziennika(env, "cron_powiadomienia_wyniku", err); }
+      // Potwierdzenie zamówienia, którego wysyłka się nie udała (SPRZ-4).
+      try { await ponowPotwierdzeniaZamowien(env); } catch (err) { await bladDziennika(env, "cron_potwierdzenia_zamowien", err); }
       // Opłacona konsultacja bez rekordu albo bez wysłanych powiadomień (API-05).
       try { await odtworzKonsultacje(env); } catch (err) { await bladDziennika(env, "cron_konsultacje_odtworzenie", err); }
       // Opłacone zamówienie produktu bez dokończonej realizacji (PŁ-02).
-      try { await wznowRealizacjeProduktow(env); } catch (err) { await bladDziennika(env, "cron_realizacja_produktow", err); }
+      try { await wznowRealizacjeProduktow(env, ctx); } catch (err) { await bladDziennika(env, "cron_realizacja_produktow", err); }
 
       // Liczniki zadan sprzed dwoch godzin nie sluza juz niczemu — okno trwa minute.
       // Czyszczone przy kazdym przebiegu, bo jeden klient moze zalozyc ich tysiace w tydzien.

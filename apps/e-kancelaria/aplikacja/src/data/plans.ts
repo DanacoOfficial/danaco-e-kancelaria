@@ -1,6 +1,6 @@
 // Katalog pakietów, dodatków i dokupień: jedyne źródło cen witryny (Worker: lib/oferta.ts). Cena ryczałtowa za pakiet.
 
-import { CZAS_KONSULTACJI } from "./czas-realizacji";
+import { CZAS_KONSULTACJI, KONSULTACJA } from "./czas-realizacji";
 
 export type PlanColor = "default" | "primary" | "gold" | "premium";
 
@@ -101,7 +101,7 @@ export const BASE_PLANS: Plan[] = [
     tagline: "Analiza. Strategia. Pismo. Mapa sprawy.",
     badge: "Kompletny",
     features: [
-      "Wszystko z „Gotowego pisma”",
+      "Wszystko z „Gotowe pismo”",
       "Orzecznictwo SN i SA z sygnaturami",
       "Warianty strategii A / B / C",
       "Scenariusze pytań sędziego",
@@ -129,7 +129,7 @@ export const PREMIUM_PLAN: Plan = {
     "Indywidualna analiza prowadzona osobiście",
     "Weryfikacja i rozszerzenie wyników platformy",
     "Rekomendacje taktyczne dla specyfiki sprawy",
-    "Możliwość zadawania dodatkowych pytań",
+    `Dodatkowe pytania do eksperta przez ${KONSULTACJA.okresPytanDni} dni`,
     "Zawiera pełną Kompleksową pomoc",
   ],
   addonsAllowed: [],

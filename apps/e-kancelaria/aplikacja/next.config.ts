@@ -10,6 +10,7 @@ const nextConfig: NextConfig = {
     "/api/pismo": ["./assets/fonts/*.ttf"],
     "/api/raport": ["./assets/fonts/*.ttf"],
     "/orzeczenia/\\[id\\]/pdf": ["./assets/fonts/*.ttf"],
+    "/api/konto/zapisz-lex": ["./assets/fonts/*.ttf"],
   },
   // Tree-shake duże paczki — mniejszy bundle
   experimental: {
@@ -29,6 +30,8 @@ const nextConfig: NextConfig = {
   // www → non-www kodem 301: Google odrzucał 308 przy weryfikacji GSC (audyt 10.06.2026).
   async redirects() {
     return [
+      // Mapa witryny jest pod /sitemap-index.xml (indeks segmentów); stary adres /sitemap.xml przekierowuje na nią.
+      { source: "/sitemap.xml", destination: "/sitemap-index.xml", statusCode: 301 },
       {
         source: "/:path*",
         has: [{ type: "host", value: "www.e-kancelaria.app" }],
@@ -61,6 +64,25 @@ const nextConfig: NextConfig = {
         source: "/_next/static/:path*",
         headers: [
           { key: "X-Robots-Tag", value: "noindex, nofollow" },
+        ],
+      },
+      // Pliki mediów z wersją w nazwie: cache na rok. Logo i ikony bez wersji w nazwie: doba.
+      {
+        source: "/media/:path*",
+        headers: [
+          { key: "Cache-Control", value: "public, max-age=31536000, immutable" },
+        ],
+      },
+      {
+        source: "/logo-poziomy.svg",
+        headers: [
+          { key: "Cache-Control", value: "public, max-age=86400" },
+        ],
+      },
+      {
+        source: "/icon-:rozmiar.png",
+        headers: [
+          { key: "Cache-Control", value: "public, max-age=86400" },
         ],
       },
       {

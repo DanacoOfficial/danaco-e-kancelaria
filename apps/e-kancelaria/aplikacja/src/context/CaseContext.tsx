@@ -23,7 +23,6 @@ interface CaseContextType {
   addFiles: (newFiles: File[]) => void;
   removeFile: (index: number) => void;
   setEmail: (email: string) => void;
-  openDrawer: () => void;
   closeDrawer: () => void;
   clearCase: () => void;
 }
@@ -132,7 +131,6 @@ export function CaseProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const setEmail = useCallback((v: string) => writeCase({ ...readCase(), email: v }), []);
-  const openDrawer = useCallback(() => setIsDrawerOpen(true), []);
   const closeDrawer = useCallback(() => setIsDrawerOpen(false), []);
 
   const clearCase = useCallback(() => {
@@ -145,7 +143,7 @@ export function CaseProvider({ children }: { children: React.ReactNode }) {
       plan, selectedAddons, files, email, isDrawerOpen,
       totalZl, totalAmount, itemCount,
       setPlan, toggleAddon, addFiles, removeFile, setEmail,
-      openDrawer, closeDrawer, clearCase,
+      closeDrawer, clearCase,
     }}>
       {children}
     </CaseContext.Provider>

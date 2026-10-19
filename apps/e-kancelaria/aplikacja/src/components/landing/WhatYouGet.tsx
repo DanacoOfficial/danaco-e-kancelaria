@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { FileText, FileCheck, Clock, ChevronLeft, ChevronRight } from "lucide-react";
+import { NAJTANSZY_PAKIET } from "@/data/plans";
 import { JusticeIcon, ParagraphIcon, ScrollIcon } from "@/components/icons/LegalIcons";
 
 /* Staggered reveal for findings cards — "as if being generated live" */
@@ -17,11 +18,10 @@ const findingsContainer = {
   },
 };
 const findingItem = {
-  hidden: { opacity: 0, y: 12, filter: "blur(4px)" },
+  // Tylko przesunięcie: treść jest widoczna już w HTML z serwera (bez JS i dla wyszukiwarek).
+  hidden: { y: 12 },
   show: {
-    opacity: 1,
     y: 0,
-    filter: "blur(0px)",
     transition: { duration: 0.55, ease: "easeOut" as const },
   },
 };
@@ -57,7 +57,7 @@ export default function WhatYouGet() {
             <div className="grid grid-cols-2 gap-4 mb-8">
               <div className="group relative p-5 rounded-2xl border border-[var(--color-brand-primary)]/20 bg-[var(--color-bg-brand-subtle)] transition-all duration-500 hover:shadow-xl hover:-translate-y-1 hover:border-[var(--color-brand-gold)]/40 overflow-hidden">
                 <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none bg-gradient-to-br from-[var(--color-brand-gold)]/5 via-transparent to-transparent" />
-                <div className="absolute top-3 right-4 text-[9px] font-bold opacity-30 select-none pointer-events-none znak-marki" aria-hidden="true" />
+                <div className="absolute top-3 right-4 text-xs font-bold opacity-30 select-none pointer-events-none znak-marki" aria-hidden="true" />
                 <FileText
                   size={20}
                   className="relative text-[var(--color-brand-primary)] mb-3"
@@ -72,7 +72,7 @@ export default function WhatYouGet() {
               </div>
               <div className="group relative p-5 rounded-2xl border border-[var(--color-brand-primary)]/20 bg-[var(--color-bg-brand-subtle)] transition-all duration-500 hover:shadow-xl hover:-translate-y-1 hover:border-[var(--color-brand-gold)]/40 overflow-hidden">
                 <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none bg-gradient-to-br from-[var(--color-brand-gold)]/5 via-transparent to-transparent" />
-                <div className="absolute top-3 right-4 text-[9px] font-bold opacity-30 select-none pointer-events-none znak-marki" aria-hidden="true" />
+                <div className="absolute top-3 right-4 text-xs font-bold opacity-30 select-none pointer-events-none znak-marki" aria-hidden="true" />
                 <ScrollIcon
                   size={20}
                   className="relative text-[var(--color-brand-primary)] mb-3"
@@ -147,22 +147,22 @@ export default function WhatYouGet() {
                         <span className="text-sm font-bold text-[var(--color-brand-primary)]">e-kancelaria</span>
                         <span className="text-sm font-bold text-[var(--color-brand-gold-ink)]">.app</span>
                       </div>
-                      <p className="text-[10px] text-[var(--color-text-muted)]">Kancelaria pomocy prawnej online 24H</p>
+                      <p className="text-xs text-[var(--color-text-muted)]">Kancelaria pomocy prawnej online 24H</p>
                     </div>
                     <div className="text-right">
-                      <p className="text-[10px] text-[var(--color-text-muted)]">Nr analizy</p>
+                      <p className="text-xs text-[var(--color-text-muted)]">Nr analizy</p>
                       <p className="text-xs font-bold">EK-2026/04/0847</p>
-                      <p className="text-[10px] text-[var(--color-text-muted)]">Data: 12.04.2026</p>
+                      <p className="text-xs text-[var(--color-text-muted)]">Data: 12.04.2026</p>
                     </div>
                   </div>
                   <p className="text-base font-bold mb-1">ANALIZA PRAWNA</p>
                   <p className="text-sm text-[var(--color-text-secondary)]">Sprzeciw od nakazu zapłaty — syg. akt I Nc 387/26</p>
-                  <p className="text-[10px] text-[var(--color-text-muted)] mt-1">Przykład poglądowy — dane stron i sprawy są fikcyjne.</p>
+                  <p className="text-xs text-[var(--color-text-muted)] mt-1">Przykład poglądowy — dane stron i sprawy są fikcyjne.</p>
                 </div>
                 {/* Parties */}
                 <div className="mx-8 my-4 p-3 rounded-lg bg-[var(--color-bg-surface-2)] border border-[var(--color-border-subtle)] grid grid-cols-2 gap-4 text-xs">
                   <div>
-                    <p className="text-[10px] font-bold uppercase tracking-wider text-[var(--color-text-muted)] mb-1">
+                    <p className="text-xs font-bold uppercase tracking-wider text-[var(--color-text-muted)] mb-1">
                       Powód
                     </p>
                     <p className="font-semibold">Przykładowy Wierzyciel sp. z o.o.</p>
@@ -171,7 +171,7 @@ export default function WhatYouGet() {
                     </p>
                   </div>
                   <div>
-                    <p className="text-[10px] font-bold uppercase tracking-wider text-[var(--color-text-muted)] mb-1">
+                    <p className="text-xs font-bold uppercase tracking-wider text-[var(--color-text-muted)] mb-1">
                       Sąd
                     </p>
                     <p className="font-semibold">Sąd Rejonowy w Krakowie</p>
@@ -183,7 +183,7 @@ export default function WhatYouGet() {
 
                 {/* Assessment */}
                 <div className="px-8 pb-3">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-[var(--color-text-muted)] mb-2">
+                  <p className="text-xs font-bold uppercase tracking-wider text-[var(--color-text-muted)] mb-2">
                     I. Ocena sytuacji
                   </p>
                   <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[var(--color-bg-brand-subtle)] border border-[var(--color-brand-primary)]/20 text-xs font-semibold text-[var(--color-brand-primary)] mb-2">
@@ -200,15 +200,15 @@ export default function WhatYouGet() {
                 {/* Findings preview — stagger reveal "as if generated live" */}
                 <div className="px-8 pb-3">
                   <div className="flex items-center justify-between mb-2">
-                    <p className="text-[10px] font-bold uppercase tracking-wider text-[var(--color-text-muted)]">
+                    <p className="text-xs font-bold uppercase tracking-wider text-[var(--color-text-muted)]">
                       II. Ustalenia — 3 podstawy zaskarżenia
                     </p>
                     <motion.span
-                      initial={{ opacity: 0 }}
-                      whileInView={{ opacity: 1 }}
+                      initial={{ y: 4 }}
+                      whileInView={{ y: 0 }}
                       viewport={{ once: true, amount: 0.4 }}
                       transition={{ delay: 0.2, duration: 0.4 }}
-                      className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-[var(--color-brand-primary)]/10 text-[var(--color-brand-primary)] text-[9px] font-bold uppercase tracking-wider"
+                      className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-[var(--color-brand-primary)]/10 text-[var(--color-brand-primary)] text-xs font-bold uppercase tracking-wider"
                     >
                       <span className="relative flex w-1.5 h-1.5">
                         <span className="absolute inline-flex h-full w-full rounded-full bg-[var(--color-brand-primary)] opacity-60 animate-ping" />
@@ -226,7 +226,7 @@ export default function WhatYouGet() {
                   >
                     <motion.div variants={findingItem} className="p-2.5 rounded-lg border border-[var(--color-border-subtle)] text-xs">
                       <div className="flex items-center gap-2 mb-1">
-                        <span className="px-1.5 py-0.5 rounded bg-[var(--color-brand-primary)]/10 text-[var(--color-brand-primary)] text-[10px] font-bold">
+                        <span className="px-1.5 py-0.5 rounded bg-[var(--color-brand-primary)]/10 text-[var(--color-brand-primary)] text-xs font-bold">
                           Silny
                         </span>
                         <span className="font-semibold">
@@ -256,7 +256,7 @@ export default function WhatYouGet() {
                     </motion.div>
                     <motion.div variants={findingItem} className="p-2.5 rounded-lg border border-[var(--color-border-subtle)] text-xs">
                       <div className="flex items-center gap-2 mb-1">
-                        <span className="px-1.5 py-0.5 rounded bg-red-100 text-red-600 text-[10px] font-bold">
+                        <span className="px-1.5 py-0.5 rounded bg-red-100 text-red-600 text-xs font-bold">
                           Formalny
                         </span>
                         <span className="font-semibold">
@@ -275,7 +275,7 @@ export default function WhatYouGet() {
 
                 {/* Legal basis */}
                 <div className="px-8 pb-3">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-[var(--color-text-muted)] mb-2">
+                  <p className="text-xs font-bold uppercase tracking-wider text-[var(--color-text-muted)] mb-2">
                     Powołane orzecznictwo
                   </p>
                   <div className="space-y-1 text-xs text-[var(--color-text-muted)]">
@@ -304,14 +304,14 @@ export default function WhatYouGet() {
                   <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--color-border-subtle)] text-xs text-[var(--color-text-secondary)]">
                     <FileText size={12} />
                     Sprzeciw_I-Nc-387-26.pdf
-                    <span className="text-[10px] text-[var(--color-text-muted)]">
+                    <span className="text-xs text-[var(--color-text-muted)]">
                       4 str.
                     </span>
                   </div>
                   <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--color-border-subtle)] text-xs text-[var(--color-text-secondary)]">
                     <FileText size={12} />
                     Sprzeciw_I-Nc-387-26.pdf
-                    <span className="text-[10px] text-[var(--color-text-muted)]">
+                    <span className="text-xs text-[var(--color-text-muted)]">
                       edyt.
                     </span>
                   </div>
@@ -323,7 +323,7 @@ export default function WhatYouGet() {
                 {/* PAGE 2: Pismo procesowe */}
                 <div className="px-8 py-4">
                   <div className="text-center mb-6">
-                    <p className="text-[10px] text-[var(--color-text-muted)] mb-3">
+                    <p className="text-xs text-[var(--color-text-muted)] mb-3">
                       Wrocław, dnia 26 kwietnia 2026 r.
                     </p>
                     <p className="text-xs font-bold mb-1">
@@ -356,7 +356,7 @@ export default function WhatYouGet() {
                       2. zasądzenie od powoda na rzecz pozwanego kosztów procesu według norm przepisanych.
                     </p>
 
-                    <p className="font-bold text-[var(--color-text-primary)] mt-4 uppercase text-[10px] tracking-wider">
+                    <p className="font-bold text-[var(--color-text-primary)] mt-4 uppercase text-xs tracking-wider">
                       Uzasadnienie
                     </p>
 
@@ -418,12 +418,12 @@ export default function WhatYouGet() {
                         <span className="text-sm font-bold text-[var(--color-brand-primary)]">e-kancelaria</span>
                         <span className="text-sm font-bold text-[var(--color-brand-gold-ink)]">.app</span>
                       </div>
-                      <p className="text-[10px] text-[var(--color-text-muted)]">Kancelaria pomocy prawnej online 24H</p>
+                      <p className="text-xs text-[var(--color-text-muted)]">Kancelaria pomocy prawnej online 24H</p>
                     </div>
                     <div className="text-right">
-                      <p className="text-[10px] text-[var(--color-text-muted)]">Nr analizy</p>
+                      <p className="text-xs text-[var(--color-text-muted)]">Nr analizy</p>
                       <p className="text-xs font-bold">EK-2026/04/1203</p>
-                      <p className="text-[10px] text-[var(--color-text-muted)]">Data: 12.04.2026</p>
+                      <p className="text-xs text-[var(--color-text-muted)]">Data: 12.04.2026</p>
                     </div>
                   </div>
                   <p className="text-base font-bold mb-1">ANALIZA PRAWNA — SPRAWA KARNA</p>
@@ -434,19 +434,19 @@ export default function WhatYouGet() {
 
                 <div className="mx-8 my-4 p-3 rounded-lg bg-[var(--color-bg-surface-2)] border border-[var(--color-border-subtle)] grid grid-cols-2 gap-4 text-xs">
                   <div>
-                    <p className="text-[10px] font-bold uppercase tracking-wider text-[var(--color-text-muted)] mb-1">Oskarżony</p>
+                    <p className="text-xs font-bold uppercase tracking-wider text-[var(--color-text-muted)] mb-1">Oskarżony</p>
                     <p className="font-semibold">Tomasz Nowak</p>
                     <p className="text-[var(--color-text-muted)]">zam. Wrocław</p>
                   </div>
                   <div>
-                    <p className="text-[10px] font-bold uppercase tracking-wider text-[var(--color-text-muted)] mb-1">Sąd</p>
+                    <p className="text-xs font-bold uppercase tracking-wider text-[var(--color-text-muted)] mb-1">Sąd</p>
                     <p className="font-semibold">Sąd Rejonowy we Wrocławiu</p>
                     <p className="text-[var(--color-text-muted)]">II Wydział Karny</p>
                   </div>
                 </div>
 
                 <div className="px-8 pb-3">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-[var(--color-text-muted)] mb-2">I. Ocena sytuacji</p>
+                  <p className="text-xs font-bold uppercase tracking-wider text-[var(--color-text-muted)] mb-2">I. Ocena sytuacji</p>
                   <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[var(--color-bg-brand-subtle)] border border-[var(--color-brand-primary)]/20 text-xs font-semibold text-[var(--color-brand-primary)] mb-2">
                     <FileCheck size={12} />
                     Zidentyfikowano 2 podstawy apelacji
@@ -457,11 +457,11 @@ export default function WhatYouGet() {
                 </div>
 
                 <div className="px-8 pb-3">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-[var(--color-text-muted)] mb-2">II. Ustalenia — 2 zarzuty apelacyjne</p>
+                  <p className="text-xs font-bold uppercase tracking-wider text-[var(--color-text-muted)] mb-2">II. Ustalenia — 2 zarzuty apelacyjne</p>
                   <div className="space-y-2">
                     <div className="p-2.5 rounded-lg border border-[var(--color-border-subtle)] text-xs">
                       <div className="flex items-center gap-2 mb-1">
-                        <span className="px-1.5 py-0.5 rounded bg-red-100 text-red-600 text-[10px] font-bold">Bezwzględny</span>
+                        <span className="px-1.5 py-0.5 rounded bg-red-100 text-red-600 text-xs font-bold">Bezwzględny</span>
                         <span className="font-semibold">1. Nienależyta obsada sądu (art. 439 §1 pkt 2 KPK)</span>
                       </div>
                       <p className="text-[var(--color-text-muted)] text-xs leading-relaxed">
@@ -470,7 +470,7 @@ export default function WhatYouGet() {
                     </div>
                     <div className="p-2.5 rounded-lg border border-[var(--color-border-subtle)] text-xs">
                       <div className="flex items-center gap-2 mb-1">
-                        <span className="px-1.5 py-0.5 rounded bg-[var(--color-brand-primary)]/10 text-[var(--color-brand-primary)] text-[10px] font-bold">Silny</span>
+                        <span className="px-1.5 py-0.5 rounded bg-[var(--color-brand-primary)]/10 text-[var(--color-brand-primary)] text-xs font-bold">Silny</span>
                         <span className="font-semibold">2. Obraza art. 4 §1 KK — retroaktywne zastosowanie art. 57b KK</span>
                       </div>
                       <p className="text-[var(--color-text-muted)] text-xs leading-relaxed">
@@ -481,7 +481,7 @@ export default function WhatYouGet() {
                 </div>
 
                 <div className="px-8 pb-3">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-[var(--color-text-muted)] mb-2">Powołane orzecznictwo</p>
+                  <p className="text-xs font-bold uppercase tracking-wider text-[var(--color-text-muted)] mb-2">Powołane orzecznictwo</p>
                   <div className="space-y-1 text-xs text-[var(--color-text-muted)]">
                     <p>ETPC, Reczkowicz p. Polsce, skarga nr 43447/19, wyrok z 22.07.2021</p>
                     <p>ETPC, Wałęsa p. Polsce, wyrok Wielkiej Izby</p>
@@ -503,12 +503,12 @@ export default function WhatYouGet() {
                   <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--color-border-subtle)] text-xs text-[var(--color-text-secondary)]">
                     <FileText size={12} />
                     Apelacja_II-K-847-25.pdf
-                    <span className="text-[10px] text-[var(--color-text-muted)]">6 str.</span>
+                    <span className="text-xs text-[var(--color-text-muted)]">6 str.</span>
                   </div>
                   <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--color-border-subtle)] text-xs text-[var(--color-text-secondary)]">
                     <FileText size={12} />
                     Apelacja_II-K-847-25.pdf
-                    <span className="text-[10px] text-[var(--color-text-muted)]">edyt.</span>
+                    <span className="text-xs text-[var(--color-text-muted)]">edyt.</span>
                   </div>
                 </div>
                 </>
@@ -571,7 +571,7 @@ export default function WhatYouGet() {
             href="/zgloszenie"
             className="inline-flex items-center gap-2 px-7 py-3.5 rounded-[var(--radius-button)] bg-[var(--color-brand-primary)] text-white font-semibold hover:bg-[var(--color-brand-primary-hover)] transition-colors shadow-md"
           >
-            Rozpocznij analizę — od 149 zł netto
+            Rozpocznij analizę — od {NAJTANSZY_PAKIET.price} zł netto
           </Link>
           <Link
             href="/przyklad-analizy"

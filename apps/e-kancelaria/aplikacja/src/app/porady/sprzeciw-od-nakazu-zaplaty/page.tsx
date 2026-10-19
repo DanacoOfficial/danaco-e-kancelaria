@@ -1,3 +1,5 @@
+import { NAJTANSZY_PAKIET } from "@/data/plans";
+import { tytulZMarka } from "../tytul-z-marka";
 import type { Metadata } from "next";
 import { dataStrony } from "@/lib/daty-zmian";
 import Link from "next/link";
@@ -18,7 +20,7 @@ import Footer from "@/components/layout/Footer";
 import PrzepisyPoradnika from "@/components/seo/PrzepisyPoradnika";
 import PismoWPoradniku from "@/components/wzory/PismoWPoradniku";
 import ZastrzezeniePrawne from "@/components/ZastrzezeniePrawne";
-import { breadcrumbSchema } from "@/lib/schema";
+import { breadcrumbSchema, ORGANIZACJA_ID } from "@/lib/schema";
 import PomocPrawnaWMiescie from "@/components/seo/PomocPrawnaWMiescie";
 import SekcjaFaq from "@/components/seo/SekcjaFaq";
 import AnimacjaMarki from "@/components/media/AnimacjaMarki";
@@ -29,9 +31,9 @@ import { MINUT_ANALIZY, MIN_ANALIZY } from "@/data/czas-realizacji";
 /* ─── METADATA ──────────────────────────────────────────────────────────── */
 
 export const metadata: Metadata = {
-  title: "Sprzeciw od nakazu zapłaty — jak napisać, termin",
+  title: { absolute: tytulZMarka("Sprzeciw od nakazu zapłaty — jak napisać, termin") },
   description:
-    `Masz 14 dni na sprzeciw od nakazu zapłaty. Wzór pisma, lista zarzutów (przedawnienie, brak umowy), najczęstsze błędy. Gotowe pismo w ${MIN_ANALIZY}, od 149 zł netto.`,
+    `Masz 14 dni na sprzeciw od nakazu zapłaty. Wzór pisma, lista zarzutów (przedawnienie, brak umowy), najczęstsze błędy. Gotowe pismo w ${MIN_ANALIZY}, od ${NAJTANSZY_PAKIET.price} zł netto.`,
   keywords: [
     "sprzeciw od nakazu zapłaty",
     "sprzeciw od nakazu zapłaty wzór",
@@ -47,7 +49,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Sprzeciw od nakazu zapłaty 2026",
     description:
-      "14 dni na sprzeciw. Wzór pisma, lista zarzutów (przedawnienie, brak umowy), najczęstsze błędy. Pomoc prawna online od 149 zł netto.",
+      `14 dni na sprzeciw. Wzór pisma, lista zarzutów (przedawnienie, brak umowy), najczęstsze błędy. Pomoc prawna online od ${NAJTANSZY_PAKIET.price} zł netto.`,
     url: "https://e-kancelaria.app/porady/sprzeciw-od-nakazu-zaplaty",
     siteName: "e-kancelaria.app — Kancelaria pomocy prawnej online",
     locale: "pl_PL",
@@ -64,7 +66,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "Sprzeciw od nakazu zapłaty 2026 — wzór, 14 dni",
-    description: "Wzór pisma, lista zarzutów, najczęstsze błędy. Pomoc online od 149 zł netto.",
+    description: `Wzór pisma, lista zarzutów, najczęstsze błędy. Pomoc online od ${NAJTANSZY_PAKIET.price} zł netto.`,
     images: ["https://e-kancelaria.app/og-image.png"],
   },
 };
@@ -84,15 +86,7 @@ const articleSchema = {
     name: "Zespół e-kancelaria.app",
     url: "https://e-kancelaria.app",
   },
-  publisher: {
-    "@type": "Organization",
-    name: "e-kancelaria.app",
-    url: "https://e-kancelaria.app",
-    logo: {
-      "@type": "ImageObject",
-      url: "https://e-kancelaria.app/og-image.png",
-    },
-  },
+  publisher: { "@id": ORGANIZACJA_ID },
   mainEntityOfPage: {
     "@type": "WebPage",
     "@id": "https://e-kancelaria.app/porady/sprzeciw-od-nakazu-zaplaty",
@@ -745,7 +739,7 @@ export default function SprzeciwOdNakazuZaplatyPage() {
                     className="text-xs mt-3"
                     style={{ color: "var(--color-text-muted)" }}
                   >
-                    Analiza prawna od 149 zł netto · Płatność po zapoznaniu się z wyceną
+                    Analiza prawna od {NAJTANSZY_PAKIET.price} zł netto · Płatność po zapoznaniu się z wyceną
                   </p>
                 </section>
 
@@ -790,7 +784,7 @@ export default function SprzeciwOdNakazuZaplatyPage() {
                       style={{ color: "var(--color-text-light-secondary)" }}
                     >
                       Opisz sprawę, wgraj nakaz zapłaty. Gotowe pismo procesowe
-                      w ~{MINUT_ANALIZY}. Od 149 zł netto.
+                      w ~{MINUT_ANALIZY}. Od {NAJTANSZY_PAKIET.price} zł netto.
                     </p>
                     <Link
                       href="/zgloszenie?topic=pismo-sad&podtyp=nakaz-zaplaty"

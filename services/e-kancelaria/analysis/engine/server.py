@@ -2045,6 +2045,22 @@ def uruchom_asystenta(dane: dict) -> dict:
             "konto": os.path.basename(profil)}
 
 
+def poprawny_reply_to(adres) -> str:
+    """Adres nadawcy formularza do naglowka Reply-To albo pusty tekst, gdy nie nadaje sie do naglowka
+    (znaki sterujace, spacje, brak @, ponad 254 znaki) — wstrzykniecie naglowka jest wykluczone."""
+    if not isinstance(adres, str):
+        return ""
+    adres = adres.strip()
+    if not adres or len(adres) > 254 or "@" not in adres:
+        return ""
+    if any(ord(z) < 33 or ord(z) == 127 or z in "<>,;\"" for z in adres):
+        return ""
+    lokalna, _, domena = adres.rpartition("@")
+    if not lokalna or "." not in domena or domena.startswith(".") or domena.endswith("."):
+        return ""
+    return adres
+
+
 def wyslij_poczte(dane: dict) -> dict:
     """Formularz z witryny -> wiadomosc do Operatora. Tresc pol trafia wylacznie
     do ciala listu; naglowki skladamy sami, zeby nie dalo sie ich wstrzyknac."""
@@ -2056,6 +2072,7 @@ def wyslij_poczte(dane: dict) -> dict:
     if not os.path.isfile(POCZTA_MSMTPRC) and not POCZTA_SMTP_HASLO:
         return {"ok": False, "kod": "brak_konfiguracji_poczty"}
 
+    reply_to = poprawny_reply_to(dane.get("reply_to"))
     wiersze = []
     for k, v in list(pola.items())[:40]:
         klucz = str(k)[:60].replace("\n", " ")
@@ -2066,6 +2083,7 @@ def wyslij_poczte(dane: dict) -> dict:
         "From: e-kancelaria.app <%s>" % POCZTA_NADAWCA,
         # Polskie znaki w nagłówku: kodowanie RFC 2047 (surowy UTF-8 w Subject psuje temat u części klientów).
         "Subject: %s" % Header("[%s] %s" % (formularz, temat), "utf-8").encode(),
+        *(["Reply-To: %s" % reply_to] if reply_to else []),
         "MIME-Version: 1.0",
         "Content-Type: text/plain; charset=UTF-8",
         "X-Danaco-Formularz: %s" % formularz,

@@ -23,13 +23,33 @@ const CheckoutSchema = z.object({
 
 const WORKER_URL = process.env.WORKER_URL || "https://api.e-kancelaria.app";
 
+interface StanSprawy {
+  status: string;
+  dokupienie: string | null;
+  platnosc?: string | null;
+  rodzic?: string | null;
+}
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** Komunikaty 409, gdy sprawy nie wolno (ponownie) opłacić. */
+const KOMUNIKATY_STANU = {
+  oczekuje: "Płatność za to zgłoszenie jest w trakcie rozliczenia. Wynik pojawi się po jej zaksięgowaniu – nie płać ponownie.",
+  do_wyjasnienia: "Płatność za to zgłoszenie wpłynęła i jest weryfikowana. Napisz na support@e-kancelaria.app.",
+  error: "Analiza tej sprawy nie powiodła się. Napisz na support@e-kancelaria.app – pomożemy ją ponowić.",
+  refunded: "Płatność za to zgłoszenie została zwrócona. Złóż nowe zgłoszenie.",
+  domyslny: "To zgłoszenie zostało już opłacone. Wynik znajdziesz na stronie sprawy.",
+} as const;
+
+const KOMUNIKAT_STRIPE = "Nie udało się otworzyć płatności. Spróbuj ponownie za chwilę albo napisz na support@e-kancelaria.app.";
+
 /**
  * Worker weryfikuje access token i e-mail z rekordem sprawy, a następnie zwraca
  * wyłącznie minimalny stan potrzebny do sprawdzenia właściwego rodzaju zakupu.
  */
 async function stanSprawy(
   caseId: string, email: string, accessToken: string, ip: string | null,
-): Promise<{ status: string; dokupienie: string | null } | null | "nieosiagalny"> {
+): Promise<StanSprawy | null | "nieosiagalny"> {
   const sekret = process.env.WORKER_SECRET;
   if (!sekret) return "nieosiagalny";
   const naglowki: Record<string, string> = {
@@ -47,9 +67,13 @@ async function stanSprawy(
     });
     if (res.status === 404) return null;
     if (!res.ok) return "nieosiagalny";
-    const d = (await res.json()) as { ok?: boolean; status?: string; dokupienie?: string | null };
+    const d = (await res.json()) as {
+      ok?: boolean; status?: string; dokupienie?: string | null; platnosc?: string | null; rodzic?: string | null;
+    };
     if (d.ok !== true) return null;
-    return d.status ? { status: d.status, dokupienie: d.dokupienie ?? null } : "nieosiagalny";
+    return d.status
+      ? { status: d.status, dokupienie: d.dokupienie ?? null, platnosc: d.platnosc ?? null, rodzic: d.rodzic ?? null }
+      : "nieosiagalny";
   } catch {
     return "nieosiagalny";
   }
@@ -126,11 +150,17 @@ export async function POST(request: NextRequest) {
         { status: 503 }
       );
     }
+    if (stan.status === "pending" && stan.platnosc === "oczekuje") {
+      return NextResponse.json({ error: KOMUNIKATY_STANU.oczekuje }, { status: 409 });
+    }
+    if (stan.status === "pending" && stan.platnosc === "do_wyjasnienia") {
+      return NextResponse.json({ error: KOMUNIKATY_STANU.do_wyjasnienia }, { status: 409 });
+    }
     if (stan.status !== "pending") {
-      return NextResponse.json(
-        { error: "To zgłoszenie zostało już opłacone. Wynik znajdziesz na stronie sprawy." },
-        { status: 409 }
-      );
+      const komunikat = stan.status === "error" ? KOMUNIKATY_STANU.error
+        : stan.status === "refunded" ? KOMUNIKATY_STANU.refunded
+        : KOMUNIKATY_STANU.domyslny;
+      return NextResponse.json({ error: komunikat }, { status: 409 });
     }
     // Dokupienie (rozbudowa, Lex Boost) płaci się tylko za sprawę dokupienia, a sprawa dokupienia tylko swoim produktem.
     const produktDokupienia = PRODUKTY_DOKUPIENIA.some((p) => p.id === planId);
@@ -160,8 +190,10 @@ export async function POST(request: NextRequest) {
       "line_items[0][price_data][product_data][description]": `Analiza prawna online, sprawa ${caseId.slice(0, 8)}. `
         + `Cena netto ${kwotaZGroszami(vat.nettoGr)} + VAT 23% ${kwotaZGroszami(vat.vatGr)} = ${kwotaZGroszami(vat.bruttoGr)} brutto`,
       "line_items[0][quantity]": "1",
-      success_url: `${origin}/wynik/${caseId}`,
-      cancel_url: `${origin}/zgloszenie?cancelled=true`,
+      success_url: `${origin}/wynik/${caseId}?token=${encodeURIComponent(accessToken)}`,
+      cancel_url: stan.dokupienie && stan.rodzic && UUID.test(stan.rodzic)
+        ? `${origin}/rozbudowa/${stan.rodzic}?anulowano=1`
+        : `${origin}/zgloszenie?cancelled=true`,
       customer_email: email,
       "metadata[category]": category,
       "metadata[caseId]": caseId,
@@ -186,10 +218,8 @@ export async function POST(request: NextRequest) {
     const { ok, sesja: data } = await sesjaKasy(key, params, kluczIdempotencji("sprawa", params));
 
     if (!ok || !data.url) {
-      return NextResponse.json(
-        { error: data.error?.message || "Stripe error" },
-        { status: 500 }
-      );
+      console.error("Checkout: błąd Stripe", data.error?.message);
+      return NextResponse.json({ error: KOMUNIKAT_STRIPE }, { status: 502 });
     }
 
     // Bez await: pomiar nie opóźnia przejścia do kasy.

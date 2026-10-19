@@ -62,7 +62,7 @@ const FIRMA_LINKS = [
   { label: "Dla firm", type: "link" as const, href: "/dla-firm" },
   { label: "Strefa dla mediów", type: "link" as const, href: "/dla-mediow" },
   { label: "Przykład analizy", type: "link" as const, href: "/przyklad-analizy" },
-  { label: "Roadmap — już wkrótce", type: "link" as const, href: "/wkrotce" },
+  { label: "Co nowego", type: "link" as const, href: "/wkrotce" },
   { label: "Kariera", type: "legal" as const, panel: "kariera" },
 ];
 
@@ -145,13 +145,23 @@ export default function Footer() {
   };
   // „Na górę” (fixed bottom-24 left-6, 42 px) chowa się nad przyciskami kreatora i kasy.
   useEffect(() => {
-    const onScroll = () => {
+    // Jedno przeliczenie na ramkę: scroll i resize potrafią wołać handler wielokrotnie w ramce.
+    let oczekuje = false;
+    let ramka = 0;
+    const przelicz = () => {
+      oczekuje = false;
       const obszar = new DOMRect(24, window.innerHeight - 96 - 42, 42, 42);
       setShowBackTop(window.scrollY > 600 && !czyNachodzi([obszar], prostokatyChronionych()));
+    };
+    const onScroll = () => {
+      if (oczekuje) return;
+      oczekuje = true;
+      ramka = window.requestAnimationFrame(przelicz);
     };
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
     return () => {
+      window.cancelAnimationFrame(ramka);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
     };

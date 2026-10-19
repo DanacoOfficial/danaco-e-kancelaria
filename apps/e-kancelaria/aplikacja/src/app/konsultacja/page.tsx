@@ -3,8 +3,8 @@ import Link from "next/link";
 import { DopisekNetto } from "@/components/ui/CenaNetto";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
-import { NAJTANSZY_PAKIET, PREMIUM_PLAN } from "@/data/plans";
-import { CZAS_KONSULTACJI, KROTKO_CZAS_ANALIZY, POCZATEK_LICZENIA } from "@/data/czas-realizacji";
+import { NAJTANSZY_PAKIET, PREMIUM_PLAN, planPoId } from "@/data/plans";
+import { CZAS_KONSULTACJI, FORMY_KONSULTACJI, KONSULTACJA, OKRES_PYTAN_KONSULTACJI, KROTKO_CZAS_ANALIZY, POCZATEK_LICZENIA } from "@/data/czas-realizacji";
 import BreadcrumbJsonLd from "@/components/seo/BreadcrumbJsonLd";
 
 // Jedna kolejność zamówienia: formularz zgłoszenia; e-mail tylko na pytania przed zamówieniem (SALES-10).
@@ -27,18 +27,20 @@ export const metadata: Metadata = {
 };
 
 
+const NAZWY_FORM = FORMY_KONSULTACJI.map((f) => f.nazwa.toLowerCase()).join(", ");
+
 const KROKI_KONSULTACJI = [
   "Zamawiasz konsultację i opłacasz ją na stronie zgłoszenia; sprawę opisujesz tak samo jak w analizie online i dołączasz dokumenty.",
-  "W wiadomości e-mail dostajesz odsyłacz do wyboru terminu: proponujesz do trzech terminów i formę konsultacji (pisemna, telefoniczna albo wideo).",
-  `Ekspert potwierdza dostępność, a ustalony termin przychodzi do Ciebie e-mailem. Odpowiedź na konsultację dostajesz ${CZAS_KONSULTACJI.odpowiedz}.`,
-  "Po konsultacji możesz zadać dodatkowe pytania do tej samej sprawy; wynik i pismo otrzymujesz w formacie PDF.",
+  `W wiadomości e-mail dostajesz odsyłacz, w którym wybierasz formę konsultacji (${NAZWY_FORM}). Dla rozmowy telefonicznej albo wideo proponujesz do trzech terminów; przy formie pisemnej termin jest opcjonalny.`,
+  `Pisemną odpowiedź na konsultację dostajesz ${CZAS_KONSULTACJI.odpowiedz}. ${KONSULTACJA.potwierdzenie}`,
+  `Dodatkowe pytania do tej samej sprawy możesz zadawać przez ${OKRES_PYTAN_KONSULTACJI}.`,
 ];
 
 const PYTANIA_KONSULTACJI = [
   {
     pytanie: "Czym konsultacja różni się od analizy online?",
     odpowiedz:
-      "Analizę online przygotowuje system na podstawie bazy prawa Danaco LEX, od 149 zł netto. Konsultacja ekspercka obejmuje pełną Kompleksową pomoc oraz indywidualną analizę i weryfikację wyników przez eksperta.",
+      `Analizę online przygotowuje system na podstawie bazy prawa Danaco LEX, od ${NAJTANSZY_PAKIET.price} zł netto. Konsultacja ekspercka obejmuje pełną „${planPoId("pakiet-sprawy").name}” oraz indywidualną analizę i weryfikację wyników przez eksperta.`,
   },
   {
     pytanie: "Dla jakich spraw jest przeznaczona?",

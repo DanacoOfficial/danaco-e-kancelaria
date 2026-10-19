@@ -15,6 +15,16 @@ const ContactSchema = z.object({
   website: z.string().max(500).optional(),
 });
 
+/** Skrzynka obsługująca dany rodzaj zapytania (kancelarie i firmy mają osobne adresy). */
+function adresKontaktuDla(type: "firma" | "kancelaria"): string {
+  return type === "kancelaria" ? "kancelarie@e-kancelaria.app" : "b2b@e-kancelaria.app";
+}
+
+function adresKontaktuZCiala(body: unknown): string {
+  const type = (body as { type?: unknown } | null)?.type;
+  return adresKontaktuDla(type === "kancelaria" ? "kancelaria" : "firma");
+}
+
 export async function POST(request: NextRequest) {
   let body: unknown;
   try {
@@ -39,6 +49,7 @@ export async function POST(request: NextRequest) {
     }
 
     const { name, email, company, phone, type, message } = parsed.data;
+    const adresKontaktu = adresKontaktuDla(type);
 
     // Zgłoszenie idzie proxy do zaplecza, które nadaje pocztę. Wcześniej
     // trafiało wyłącznie do dziennika serwera — nadawca widział potwierdzenie,
@@ -58,7 +69,7 @@ export async function POST(request: NextRequest) {
     if (!wynik.ok) {
       console.error("[kontakt-b2b] wysyłka nieudana:", wynik.kod);
       return NextResponse.json(
-        { error: "Nie udało się wysłać wiadomości. Napisz na b2b@e-kancelaria.app" },
+        { error: `Nie udało się wysłać wiadomości. Napisz na ${adresKontaktu}` },
         { status: 502 },
       );
     }
@@ -66,7 +77,7 @@ export async function POST(request: NextRequest) {
   } catch (err) {
     console.error("B2B contact error:", err instanceof Error ? err.message : String(err));
     return NextResponse.json(
-      { error: "Wystąpił błąd serwera. Spróbuj ponownie lub napisz na b2b@e-kancelaria.app" },
+      { error: `Wystąpił błąd serwera. Spróbuj ponownie lub napisz na ${adresKontaktuZCiala(body)}` },
       { status: 500 }
     );
   }

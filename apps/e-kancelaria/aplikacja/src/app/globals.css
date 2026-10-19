@@ -364,10 +364,12 @@ html {
 }
 
 /* Ograniczony ruch (ustawienie systemu): bez płynnego przewijania, pulsowania i wsuwania elementów menu.
-   Animacje wejścia z biblioteki framer-motion obsługują komponenty (useReducedMotion), filmy — AnimacjaMarki. */
+   Animacje klas CSS wyłącza ta reguła (także .animate-pulse i .animate-ping z Tailwinda); animacje biblioteki
+   framer-motion obsługuje MotionConfig reducedMotion="user" w ClientProviders, filmy — AnimacjaMarki. */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .animate-pulse-brand,
+  .animate-pulse,
   .animate-ping,
   .animate-fade-up,
   .animate-fade-in,

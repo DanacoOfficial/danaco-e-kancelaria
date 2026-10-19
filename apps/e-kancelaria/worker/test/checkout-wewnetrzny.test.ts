@@ -24,13 +24,15 @@ describe("POST /internal/checkout/verify-case", () => {
     const db = bazaD1();
     const id = dodajSprawe(db, {
       access_token: TOKEN, email: "klient@example.com", status: "pending",
-      parent_case_id: "00000000-0000-4000-8000-000000000001", plan: "lex-boost",
+      parent_case_id: "00000000-0000-4000-8000-000000000001", plan: "lex-boost", platnosc: "oczekuje",
     });
 
     const odp = await weryfikuj(db, { caseId: id, accessToken: TOKEN, email: "KLIENT@example.com" });
 
     expect(odp.status).toBe(200);
-    expect(await odp.json()).toEqual({ ok: true, status: "pending", dokupienie: "lex-boost" });
+    expect(await odp.json()).toEqual({
+      ok: true, status: "pending", dokupienie: "lex-boost", platnosc: "oczekuje", rodzic: "00000000-0000-4000-8000-000000000001",
+    });
   });
 
   it("odrzuca brak sekretu oraz niepasujący token lub email", async () => {

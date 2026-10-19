@@ -4,16 +4,44 @@ import { useMemo } from "react";
 import { Sparkles, AlertTriangle, FileCheck2, Scale, Clock } from "lucide-react";
 import { categories, subtypes } from "@/data/categories";
 import { DEADLINES, DOCUMENT_CHECKLISTS } from "@/utils/caseDetector";
-import { KROTKO_CZAS_ANALIZY, POCZATEK_LICZENIA } from "@/data/czas-realizacji";
+import { CZAS_KONSULTACJI, KROTKO_CZAS_ANALIZY, POCZATEK_LICZENIA } from "@/data/czas-realizacji";
+import {
+  BASE_PLANS, NAJTANSZY_PAKIET_Z_PISMEM, NAJTANSZY_PAKIET_ZE_STRATEGIA, PREMIUM_PLAN, type Plan,
+} from "@/data/plans";
 
 interface FreePreviewProps {
   categoryId: string;
   subtypeId: string;
   answers: Record<string, string>;
+  /** Wybrany pakiet: lista „otrzymasz” pochodzi z jego cech. Bez niego pozycje wyższych pakietów są oznaczone. */
+  planId?: string | null;
+}
+
+const najtanszyZ = (wzor: RegExp): Plan | undefined =>
+  BASE_PLANS.filter((p) => p.features.some((f) => wzor.test(f))).reduce<Plan | undefined>(
+    (min, p) => (!min || p.price < min.price ? p : min), undefined,
+  );
+
+/** Pozycje listy „co otrzymasz”: cechy wybranego pakietu albo lista ogólna z dopiskami „od pakietu …”. */
+export function pozycjeCoOtrzymasz(planId?: string | null): string[] {
+  const plan = planId ? [...BASE_PLANS, PREMIUM_PLAN].find((p) => p.id === planId) : undefined;
+  if (plan) return plan.features;
+  const strategia = NAJTANSZY_PAKIET_ZE_STRATEGIA.name;
+  const orzecznictwo = najtanszyZ(/orzecznictw|wyroki sn/i)?.name ?? strategia;
+  return [
+    "Analiza prawna sprawy z podstawami prawnymi",
+    "Rekomendowane następne kroki",
+    `Ocena szans i warianty strategii (od pakietu ${strategia})`,
+    `Orzecznictwo z sygnaturami (od pakietu ${orzecznictwo})`,
+    `Gotowe pismo procesowe (od pakietu ${NAJTANSZY_PAKIET_Z_PISMEM.name}, ${NAJTANSZY_PAKIET_Z_PISMEM.price} zł netto)`,
+  ];
 }
 
 // Wstępna ocena przed płatnością (typ sprawy, termin, dokumenty, zakres wyniku), liczona w przeglądarce bez API.
-export default function FreePreview({ categoryId, subtypeId, answers }: FreePreviewProps) {
+export default function FreePreview({ categoryId, subtypeId, answers, planId }: FreePreviewProps) {
+  const pozycje = pozycjeCoOtrzymasz(planId);
+  const nazwaPakietu = [...BASE_PLANS, PREMIUM_PLAN].find((p) => p.id === planId)?.name;
+  const konsultacja = planId === PREMIUM_PLAN.id;
   const preview = useMemo(() => {
     const category = categories.find((c) => c.id === categoryId);
     const subtype = subtypes[categoryId]?.find((s) => s.id === subtypeId);
@@ -96,39 +124,23 @@ export default function FreePreview({ categoryId, subtypeId, answers }: FreePrev
       <div className="pt-4 border-t border-[var(--color-brand-gold)]/20">
         <p className="text-xs font-semibold uppercase tracking-wide text-[var(--color-text-muted)] mb-2 flex items-center gap-1.5">
           <Scale size={13} />
-          W pełnej analizie otrzymasz
+          {nazwaPakietu ? `W pakiecie „${nazwaPakietu}” otrzymasz` : "W pełnej analizie otrzymasz"}
         </p>
         <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1.5 text-sm text-[var(--color-text-secondary)]">
-          <li className="flex items-start gap-2">
-            <span className="text-[var(--color-brand-primary)] mt-0.5 shrink-0">✓</span>
-            <span>Ocena szans wygrania</span>
-          </li>
-          <li className="flex items-start gap-2">
-            <span className="text-[var(--color-brand-primary)] mt-0.5 shrink-0">✓</span>
-            <span>Konkretne podstawy prawne</span>
-          </li>
-          <li className="flex items-start gap-2">
-            <span className="text-[var(--color-brand-primary)] mt-0.5 shrink-0">✓</span>
-            <span>Rekomendowane następne kroki</span>
-          </li>
-          <li className="flex items-start gap-2">
-            <span className="text-[var(--color-brand-primary)] mt-0.5 shrink-0">✓</span>
-            <span>Aktualne orzecznictwo z sygnaturami</span>
-          </li>
-          <li className="flex items-start gap-2">
-            <span className="text-[var(--color-brand-primary)] mt-0.5 shrink-0">✓</span>
-            <span>Wskazanie właściwego sądu</span>
-          </li>
-          <li className="flex items-start gap-2">
-            <span className="text-[var(--color-brand-primary)] mt-0.5 shrink-0">✓</span>
-            <span>Gotowe pismo procesowe (pakiet od 399 zł netto)</span>
-          </li>
+          {pozycje.map((pozycja) => (
+            <li key={pozycja} className="flex items-start gap-2">
+              <span className="text-[var(--color-brand-primary)] mt-0.5 shrink-0">✓</span>
+              <span>{pozycja}</span>
+            </li>
+          ))}
         </ul>
       </div>
 
       <div className="mt-4 pt-4 border-t border-[var(--color-brand-gold)]/20 flex items-center gap-2 text-xs text-[var(--color-text-muted)]">
         <Clock size={12} />
-        <span>Wynik pełnej analizy <strong>{KROTKO_CZAS_ANALIZY}</strong> {POCZATEK_LICZENIA}</span>
+        {konsultacja
+          ? <span>Odpowiedź eksperta <strong>{CZAS_KONSULTACJI.odpowiedz}</strong></span>
+          : <span>Wynik pełnej analizy <strong>{KROTKO_CZAS_ANALIZY}</strong> {POCZATEK_LICZENIA}</span>}
       </div>
     </div>
   );

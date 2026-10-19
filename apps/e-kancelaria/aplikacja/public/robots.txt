@@ -2,11 +2,10 @@ User-agent: *
 Allow: /
 Disallow: /api/
 Disallow: /wynik/
-Disallow: /przepisy/szukaj
-Disallow: /instytucje/wlasciwosc
-Disallow: /przepisy/orzeczenie/
 Disallow: /*?_rsc=
 Disallow: /*&_rsc=
 
-# Indeks map witryny — segmenty (statyczne, porady, miasta, uslugi, przepisy) sa wskazane w nim
+# Strony /przepisy/szukaj, /przepisy/orzeczenie/ i /instytucje/wlasciwosc maja noindex,follow: bez Disallow,
+# bo zablokowany adres nie pozwala robotowi zobaczyc znacznika noindex.
+# Indeks map witryny — segmenty (statyczne, porady, miasta, uslugi, przepisy, artykuly, priorytetowe) sa wskazane w nim
 Sitemap: https://e-kancelaria.app/sitemap-index.xml

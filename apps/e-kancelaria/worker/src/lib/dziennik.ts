@@ -106,7 +106,7 @@ async function zapiszDoD1(db: D1Database, wpis: WpisDziennika, teraz: number): P
 
 /** Zapisuje zdarzenie do Workers Logs i D1; zwraca obietnicę zapisu, która nigdy nie jest odrzucona. */
 export function zapiszZdarzenie(
-  env: Pick<Env, "DB"> & { ctx?: ExecutionContext },
+  env: Pick<Env, "DB">,
   nazwa: string,
   pola: PolaZdarzenia = {},
   poziom: Poziom = "info",
@@ -116,9 +116,6 @@ export function zapiszZdarzenie(
   (poziom === "error" ? console.error : poziom === "warn" ? console.warn : console.log)(wpis);
   if (!env.DB || !wolnyZapis(teraz)) return Promise.resolve();
   const zapis = zapiszDoD1(env.DB, wpis, teraz);
-  try {
-    env.ctx?.waitUntil?.(zapis);
-  } catch { /* kontekst bez waitUntil */ }
   return zapis;
 }
 

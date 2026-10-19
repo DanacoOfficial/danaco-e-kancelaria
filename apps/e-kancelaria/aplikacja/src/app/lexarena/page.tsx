@@ -30,6 +30,7 @@ import Footer from "@/components/layout/Footer";
 import LexArenaWaitlistForm from "@/components/form/LexArenaWaitlistForm";
 import ZamowProdukt from "@/components/produkty/ZamowProdukt";
 import { breadcrumbSchema } from "@/lib/schema";
+import { NAJTANSZY_PAKIET } from "@/data/plans";
 import { JusticeIcon, StampIcon, ParagraphIcon } from "@/components/icons/LegalIcons";
 
 export const metadata: Metadata = {
@@ -80,6 +81,9 @@ const breadcrumbs = breadcrumbSchema([
 
 /* ─── DANE ─────────────────────────────────────────────────────────── */
 
+/** Jedno sformułowanie czasu raportu dla całej strony. */
+const CZAS_RAPORTU = "do 4 godzin od sesji";
+
 const howItWorks = [
   {
     step: "01",
@@ -106,7 +110,7 @@ const howItWorks = [
     step: "04",
     Icon: FileCheck,
     title: "Raport końcowy PDF",
-    time: "15 minut po sesji",
+    time: CZAS_RAPORTU,
     desc: "Ocena szans (0-100, orientacyjna, oparta na przebiegu sesji), pięć najważniejszych ryzyk procesowych, rekomendacje przed rozprawą, skrypt sugerowanych odpowiedzi na 10 najbardziej prawdopodobnych pytań oraz kierunki orzecznicze do weryfikacji w Danaco LEX.",
   },
 ];
@@ -169,7 +173,7 @@ const pakiety = [
       "3 sesje symulacji (mix Solo / Live)",
       "Rewizja Twojego pisma procesowego (pozew / odpowiedź / apelacja)",
       "Indywidualna konsultacja z doradcą (90 min)",
-      "Priorytetowy raport w 4h od sesji",
+      "Raport końcowy PDF do 4 godzin od sesji",
       "Dedykowana analiza sędziego z Legal Atlas",
       "Dostęp 365 dni",
     ],
@@ -254,7 +258,7 @@ const faq = [
   },
   {
     q: "Jak długo trwa pełne przygotowanie?",
-    a: "Solo: 5 min brief + 2 min lektura + 30-45 min sesja + 15 min raport = ok. 60 min + raport w ciągu godziny. Live: podobnie, ale z 30-minutowym debriefem z supervisorem w ciągu 48h. Premium: 3 sesje rozłożone na 2-4 tygodnie.",
+    a: `Solo: 5 min brief + 2 min lektura + 30-45 min sesja, a raport ${CZAS_RAPORTU}. Live: podobnie, ale z 30-minutowym debriefem z supervisorem w ciągu 48h. Premium: 3 sesje rozłożone na 2-4 tygodnie.`,
   },
   {
     q: "Czy mogę powtórzyć sesję z tą samą sprawą?",
@@ -438,7 +442,7 @@ export default function LexArenaPage() {
                   href="/zgloszenie"
                   className="inline-flex items-center gap-1 font-semibold text-[var(--color-brand-gold)] hover:underline"
                 >
-                  Zamów analizę sprawy — od 149 zł netto
+                  Zamów analizę sprawy — od {NAJTANSZY_PAKIET.price} zł netto
                   <ArrowRight size={14} />
                 </Link>
               </div>
@@ -783,6 +787,9 @@ export default function LexArenaPage() {
                     </a>
                     <div className="mt-3">
                       <ZamowProdukt produktId={`lexarena-${p.id}`} etykieta="Kup teraz" akcent={accent} kontur={p.highlight} />
+                      <p className="mt-2 text-xs text-center" style={{ color: "var(--color-text-muted)" }}>
+                        Rabat −40% przysługuje osobom z listy oczekujących
+                      </p>
                     </div>
                   </div>
                 );

@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
 import { Check, Loader2, X } from "lucide-react";
@@ -13,6 +13,9 @@ import { ZGODY_POCZATKOWE, zgodyKompletne, zgodyDoZapisu, type ZgodyFormularza }
 import { bruttoZNetto, kwotaZGroszami } from "@/lib/vat";
 import CenaNetto from "@/components/ui/CenaNetto";
 import RozbicieVat from "@/components/ui/RozbicieVat";
+import { odczytajToken, parsujDokupienie, surowoDokupienie, zapiszDokupienie, zapiszToken, type UtworzoneRozszerzenie } from "./pamiec";
+
+const bezSubskrypcji = () => () => {};
 
 const WORKER_URL = process.env.NEXT_PUBLIC_WORKER_URL || "https://api.e-kancelaria.app";
 const ROZBUDOWA = "rozbudowa-analizy";
@@ -24,13 +27,6 @@ interface Oferta {
   produkty: { id: string; kwota: number | null }[];
 }
 
-interface UtworzoneRozszerzenie {
-  caseId: string;
-  accessToken: string;
-  kategoria?: string;
-  email?: string;
-  kwota?: number;
-}
 
 export default function RozbudowaPage() {
   return (
@@ -40,11 +36,16 @@ export default function RozbudowaPage() {
   );
 }
 
-/** Rozbudowa analizy (149 zł netto) i rozszerzenia Lex Boost dokupowane z linku w mailu z wynikiem. */
+/** Rozbudowa analizy (cena z ROZBUDOWA_ANALIZY) i rozszerzenia Lex Boost dokupowane z linku w mailu z wynikiem. */
 function Rozbudowa() {
   const params = useParams<{ id: string }>();
-  const token = useSearchParams()?.get("token") ?? "";
+  const szukaj = useSearchParams();
+  const tokenZAdresu = szukaj?.get("token") ?? "";
+  const anulowano = szukaj?.get("anulowano") === "1";
   const sprawa = params?.id ?? "";
+  // Powrót z przerwanej płatności nie niesie tokenu w adresie – bierzemy go z pamięci sesji (w efekcie i przy zamówieniu).
+  const tokenRodzica = () => tokenZAdresu || odczytajToken(sprawa);
+  const token = tokenZAdresu;
   const [oferta, setOferta] = useState<Oferta | null>(null);
   const [blad, setBlad] = useState<string | null>(null);
   const [wybor, setWybor] = useState(ROZBUDOWA);
@@ -52,14 +53,19 @@ function Rozbudowa() {
   const [pliki, setPliki] = useState<File[]>([]);
   const [wysylanie, setWysylanie] = useState(false);
   const [zgody, setZgody] = useState<ZgodyFormularza>(ZGODY_POCZATKOWE);
-  const [utworzoneRozszerzenie, setUtworzoneRozszerzenie] = useState<UtworzoneRozszerzenie | null>(null);
+  // Sprawa dokupienia utworzona przed przeładowaniem wraca z pamięci sesji (klucz zawiera wybór), zamiast powstawać drugi raz.
+  const [lokalne, setLokalne] = useState<{ wybor: string; nowa: UtworzoneRozszerzenie } | null>(null);
+  const zapisane = useSyncExternalStore(bezSubskrypcji, () => surowoDokupienie(sprawa, wybor), () => null);
+  const utworzoneRozszerzenie = lokalne?.wybor === wybor ? lokalne.nowa : parsujDokupienie(zapisane);
   const [bladPlikow, setBladPlikow] = useState<string | null>(null);
   const przeslanePliki = useRef(new Set<File>());
   const [przeslane, setPrzeslane] = useState<File[]>([]);
 
   useEffect(() => {
     if (!sprawa) return;
-    fetch(`${WORKER_URL}/dokupienie/${sprawa}?token=${encodeURIComponent(token)}`, { credentials: "include" })
+    if (tokenZAdresu) zapiszToken(sprawa, tokenZAdresu);
+    const tokenOferty = tokenRodzica();
+    fetch(`${WORKER_URL}/dokupienie/${sprawa}?token=${encodeURIComponent(tokenOferty)}`, { credentials: "include" })
       .then(async (r) => {
         const d = await r.json().catch(() => ({})) as Partial<Oferta> & { error?: string };
         if (!r.ok || !Array.isArray(d.produkty)) throw new Error(d.error || "Nie udało się otworzyć sprawy.");
@@ -68,7 +74,8 @@ function Rozbudowa() {
       .catch((e: unknown) => setBlad(e instanceof Error && e.message !== "Failed to fetch"
         ? e.message
         : "Nie udało się otworzyć sprawy. Sprawdź połączenie i odśwież stronę."));
-  }, [sprawa, token]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sprawa, tokenZAdresu]);
 
   const produkt = PRODUKTY_DOKUPIENIA.find((p) => p.id === wybor);
   const wybranaKwota = oferta?.produkty.find((p) => p.id === wybor)?.kwota ?? (produkt ? produkt.price * 100 : null);
@@ -94,7 +101,7 @@ function Rozbudowa() {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           credentials: "include",
-          body: JSON.stringify({ rodzic: sprawa, token, rodzaj: wybor, opis, zgody: zgodyDoZapisu(zgody) }),
+          body: JSON.stringify({ rodzic: sprawa, token: tokenRodzica(), rodzaj: wybor, opis, zgody: zgodyDoZapisu(zgody) }),
         });
         const dane = await r.json().catch(() => ({})) as { caseId?: string; accessToken?: string; kategoria?: string; email?: string; kwota?: number; error?: string };
         if (!r.ok || !dane.caseId) throw new Error(dane.error || "Nie udało się przyjąć zamówienia.");
@@ -106,8 +113,9 @@ function Rozbudowa() {
           email: dane.email,
           kwota: dane.kwota,
         };
-        setUtworzoneRozszerzenie(nowa);
-        try { sessionStorage.setItem(`lexai_token_${nowa.caseId}`, nowa.accessToken); } catch { /* storage jest opcjonalny */ }
+        setLokalne({ wybor, nowa });
+        zapiszDokupienie(sprawa, wybor, nowa);
+        zapiszToken(nowa.caseId, nowa.accessToken);
       }
 
       // Nie przechodź do płatności, jeśli któregokolwiek pliku nie udało się zapisać.
@@ -160,6 +168,12 @@ function Rozbudowa() {
             Nowe pismo od strony przeciwnej, wyrok, postanowienie, zmiana okoliczności — platforma pamięta kontekst poprzedniej analizy i aktualizuje wnioski bez opisywania sprawy od nowa.
           </p>
 
+          {anulowano && (
+            <p role="status" className="mb-4 rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-bg-surface-2)] px-4 py-3 text-sm">
+              Płatność została przerwana – możesz spróbować ponownie.
+            </p>
+          )}
+
           {!oferta && !blad && <p className="text-sm text-[var(--color-text-muted)]"><Loader2 size={14} className="inline animate-spin mr-2" />Wczytuję sprawę…</p>}
 
           {oferta && (
@@ -171,7 +185,7 @@ function Rozbudowa() {
                   const d = ADDONS.find((a) => a.id === p.id);
                   return (
                     <label key={p.id} className={`flex items-start gap-3 px-4 py-3 rounded-xl border cursor-pointer ${wybor === p.id ? "border-[var(--color-brand-primary)] bg-[var(--color-bg-brand-subtle)]" : "border-[var(--color-border-subtle)]"}`}>
-                      <input type="radio" name="produkt" value={p.id} checked={wybor === p.id} disabled={wysylanie || !!utworzoneRozszerzenie} onChange={() => setWybor(p.id)} className="mt-1" />
+                      <input type="radio" name="produkt" value={p.id} checked={wybor === p.id} disabled={wysylanie} onChange={() => setWybor(p.id)} className="mt-1" />
                       <span className="flex-1">
                         <span className="text-sm font-semibold">{opisProduktu?.name}</span>
                         {d && <span className="block text-xs text-[var(--color-text-muted)]">{d.tagline}</span>}

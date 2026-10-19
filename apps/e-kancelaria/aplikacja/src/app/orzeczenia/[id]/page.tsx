@@ -149,7 +149,7 @@ export default async function StronaOrzeczenia({ params }: Props) {
               <ul className="space-y-2">
                 {karta.linie.map((l) => (
                   <li key={l.id}>
-                    <Link href={`/linie/${l.id}`} className="hover:text-[var(--color-brand-gold)]">
+                    <Link href={`/linie/${l.id}`} className="underline underline-offset-2 hover:text-[var(--color-brand-gold-ink)]">
                       {l.tytul}
                     </Link>
                   </li>
@@ -164,7 +164,7 @@ export default async function StronaOrzeczenia({ params }: Props) {
               <ul className="space-y-2">
                 {karta.klauzule.map((k) => (
                   <li key={k.id}>
-                    <Link href={`/klauzule/${k.id}`} className="hover:text-[var(--color-brand-gold)]">
+                    <Link href={`/klauzule/${k.id}`} className="underline underline-offset-2 hover:text-[var(--color-brand-gold-ink)]">
                       Pozycja rejestru {k.numer || k.id}
                     </Link>
                   </li>
@@ -181,7 +181,7 @@ export default async function StronaOrzeczenia({ params }: Props) {
               <ul className="divide-y divide-[var(--color-border)]">
                 {karta.cytowane_przez.lista.map((c) => (
                   <li key={c.zrodlo_id} className="py-2">
-                    <Link href={`/orzeczenia/${c.zrodlo_id}`} className="hover:text-[var(--color-brand-gold)]">
+                    <Link href={`/orzeczenia/${c.zrodlo_id}`} className="underline underline-offset-2 hover:text-[var(--color-brand-gold-ink)]">
                       {c.sygnatura}
                     </Link>
                     <span className="text-xs text-[var(--color-text-muted)] ml-2">{c.data_wyroku}</span>

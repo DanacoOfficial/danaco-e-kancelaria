@@ -1,4 +1,5 @@
 import type { Env } from "../index";
+import type { KontekstWykonania } from "../lib/ctx";
 import { authenticate } from "../lib/auth";
 import { abonamentMaDostep, okresAbonamentu, produkt, sqlRodziny, type Produkt, type RodzinaAbonamentu } from "../lib/produkty";
 import { alertOperatora } from "../lib/alert-operatora";
@@ -170,7 +171,7 @@ function losowyToken(): string {
 }
 
 /** POST /abonament/analiza i POST /v1/analizy — nowa analiza z limitu abonamentu albo na kredyty konta B2B. */
-export async function handleNowaAnaliza(request: Request, env: Env): Promise<Response> {
+export async function handleNowaAnaliza(request: Request, env: Env, ctx: KontekstWykonania): Promise<Response> {
   const w = await wywolujacy(request, env);
   if (!w) return json({ error: "Wymagane uwierzytelnienie", kod: "brak_uwierzytelnienia" }, 401);
   const teraz = Date.now();
@@ -190,12 +191,12 @@ export async function handleNowaAnaliza(request: Request, env: Env): Promise<Res
   if ("blad" in dane) return json({ error: dane.blad, kod: "zle_dane" }, 400);
 
   return w.rodzaj === "abonament"
-    ? analizaZAbonamentu(env, w.abonament, kategoria, podtyp, dane.odpowiedzi, teraz)
-    : analizaNaKredyty(env, w.userId, w.email, d.zakres, kategoria, podtyp, dane.odpowiedzi, teraz);
+    ? analizaZAbonamentu(env, ctx, w.abonament, kategoria, podtyp, dane.odpowiedzi, teraz)
+    : analizaNaKredyty(env, ctx, w.userId, w.email, d.zakres, kategoria, podtyp, dane.odpowiedzi, teraz);
 }
 
 async function analizaZAbonamentu(
-  env: Env, a: WierszAbonamentu, kategoria: string, podtyp: string | null, odpowiedzi: Record<string, string>, teraz: number,
+  env: Env, ctx: KontekstWykonania, a: WierszAbonamentu, kategoria: string, podtyp: string | null, odpowiedzi: Record<string, string>, teraz: number,
 ): Promise<Response> {
   const okres = okresAbonamentu(a.okres_od, teraz);
   const id = crypto.randomUUID();
@@ -214,10 +215,10 @@ async function analizaZAbonamentu(
       limit: a.limit_miesieczny, okresDo: okres.do,
     }, 429);
   }
-  env.ctx.waitUntil(analyzeCase(id, env));
+  ctx.waitUntil(analyzeCase(id, env));
   const z = await zuzycie(env, a, teraz);
   if (a.limit_miesieczny === null && z.uzyte === PROG_ALERTU_BEZ_LIMITU) {
-    env.ctx.waitUntil(alertOperatora(env, "Abonament bez limitu: duże zużycie w okresie rozliczeniowym", {
+    ctx.waitUntil(alertOperatora(env, "Abonament bez limitu: duże zużycie w okresie rozliczeniowym", {
       abonament: a.id, produkt: a.produkt_id, klient: a.email, analiz_w_okresie: z.uzyte, okres_do: new Date(z.okres.do).toISOString(),
     }));
   }
@@ -226,7 +227,7 @@ async function analizaZAbonamentu(
 
 /** Analiza na kredyty: najpierw obciążenie salda (warunkowe), potem sprawa; nieudany zapis sprawy zwraca kredyty. */
 async function analizaNaKredyty(
-  env: Env, userId: string, email: string, zakresWejscia: unknown, kategoria: string, podtyp: string | null,
+  env: Env, ctx: KontekstWykonania, userId: string, email: string, zakresWejscia: unknown, kategoria: string, podtyp: string | null,
   odpowiedzi: Record<string, string>, teraz: number,
 ): Promise<Response> {
   const zakres = zakresAnalizy(zakresWejscia);
@@ -250,7 +251,7 @@ async function analizaNaKredyty(
     await zwrocKredytyAnalizy(env, id);
     throw err;
   }
-  env.ctx.waitUntil(analyzeCase(id, env));
+  ctx.waitUntil(analyzeCase(id, env));
   return json({ caseId: id, accessToken: token, status: "paid", zakres, kredyty: await saldoKredytow(env, userId) });
 }
 

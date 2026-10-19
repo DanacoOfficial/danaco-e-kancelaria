@@ -10,6 +10,7 @@ import TagGoogle from "@/components/layout/TagGoogle";
 import { SKRYPT_ZNACZNIKA_ZGODY } from "@/lib/zgoda-cookies";
 import { ID_GOOGLE_ADS } from "@/lib/google-ads";
 import { danePowiazanMarki } from "@/lib/marka";
+import { KOLOR_MOTYWU } from "@/lib/schema";
 import { NAJTANSZY_PAKIET } from "@/data/plans";
 import { KROTKO_CZAS_ANALIZY, POCZATEK_LICZENIA } from "@/data/czas-realizacji";
 
@@ -34,9 +35,19 @@ const cormorantGaramond = Cormorant_Garamond({
   weight: ["400", "500", "600", "700"],
   variable: "--font-display",
   display: "swap",
-  // Bez wstępnego ładowania: 6 plików fontów w <head> opóźniało LCP (lab 4,2 s, P-20);
-  // kroj nagłówków dociąga się z display: swap.
+  // Bez wstępnego ładowania całej rodziny: 6 plików fontów w <head> opóźniało LCP (lab 4,2 s, P-20).
+  // Wstępnie ładuje się tylko waga h1 (700, podzbiór latin) przez osobną instancję poniżej.
   preload: false,
+});
+
+// Ta sama waga 700 co w h1 (font-bold font-display): osobna instancja wyłącznie po to, by w <head>
+// był preload jednego pliku latin. Plik ma ten sam adres co 700 z rodziny powyżej, więc przeglądarka go współdzieli.
+const cormorantNaglowekH1 = Cormorant_Garamond({
+  subsets: ["latin"],
+  weight: ["700"],
+  variable: "--font-display-h1",
+  display: "swap",
+  preload: true,
 });
 
 // Kroj maszynowy z ksiegi marki. Bez tego --font-mono schodzil na domyslny
@@ -50,7 +61,7 @@ const jetBrainsMono = JetBrains_Mono({
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#2D6B48" },
+    { media: "(prefers-color-scheme: light)", color: KOLOR_MOTYWU },
     { media: "(prefers-color-scheme: dark)", color: "#0B1512" },
   ],
 };
@@ -150,15 +161,14 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="pl" className={`${jakartaSans.variable} ${cormorantGaramond.variable} ${jetBrainsMono.variable}`} data-scroll-behavior="smooth" suppressHydrationWarning>
+    <html lang="pl" className={`${jakartaSans.variable} ${cormorantGaramond.variable} ${cormorantNaglowekH1.variable} ${jetBrainsMono.variable}`} data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
         {/* Znacznik zgody przed pierwszym malowaniem: baner zgody, pasek CTA i dymek czatu (globals.css). */}
         <script dangerouslySetInnerHTML={{ __html: SKRYPT_ZNACZNIKA_ZGODY }} />
         {/* Wczesne polaczenie z API — pierwsze zapytanie klienta (stan sesji,
             czat, wyszukiwarka) idzie na ta subdomene. Audyt wskazuje ~300 ms
-            oszczednosci LCP. Font stat pod fonts.gstatic dokladamy tak samo. */}
+            oszczednosci LCP. Fonty sa self-hostowane (next/font), wiec bez preconnect do gstatic. */}
         <link rel="preconnect" href="https://api.e-kancelaria.app" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema) }}
@@ -178,7 +188,7 @@ export default function RootLayout({
         {CF_ANALYTICS_TOKEN && (
           <Script
             id="cf-web-analytics"
-            strategy="afterInteractive"
+            strategy="lazyOnload"
             src="https://static.cloudflareinsights.com/beacon.min.js"
             data-cf-beacon={`{"token": "${CF_ANALYTICS_TOKEN}"}`}
           />

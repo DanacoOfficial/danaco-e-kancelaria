@@ -6,7 +6,7 @@ import Footer from "@/components/layout/Footer";
 import { przegladajJednostki, slownikiRepozytorium, stanRepozytorium, type JednostkaSkrot } from "@/lib/instytucje";
 import BreadcrumbJsonLd from "@/components/seo/BreadcrumbJsonLd";
 
-export const metadata: Metadata = {
+const METADANE_BAZOWE: Metadata = {
   title: "Instytucje: sądy, prokuratury, komornicy",
   description:
     "Który sąd, prokuratura i kancelaria komornicza są właściwe dla Twojej miejscowości? Dane teleadresowe i właściwość ze źródeł urzędowych.",
@@ -21,6 +21,17 @@ export const metadata: Metadata = {
     images: [{ url: "https://e-kancelaria.app/og-image.png", width: 1200, height: 630, alt: "Repozytorium instytucji — e-kancelaria.app" }],
   },
 };
+
+/**
+ * Strona 1 listy ma stałe metadane; kolejne strony (?strona>1) dostają noindex,follow:
+ * to wycinek tej samej listy, bez własnej wartości dla wyszukiwarki, a linki z niej nadal są śledzone.
+ */
+export async function generateMetadata({ searchParams }: { searchParams: Promise<{ strona?: string }> }): Promise<Metadata> {
+  const { strona = "1" } = await searchParams;
+  const nr = parseInt(strona, 10) || 1;
+  if (nr > 1) return { ...METADANE_BAZOWE, robots: { index: false, follow: true } };
+  return METADANE_BAZOWE;
+}
 
 export const dynamic = "force-dynamic";
 

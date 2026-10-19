@@ -5,7 +5,7 @@ interface MapaSprawyProps {
   karta?: PozycjaKarty[] | null;
 }
 
-/** Pakiet Sprawy: mapa sprawy na salę sądową (21 sekcji) i karta kontrolna teczki. */
+/** Kompleksowa pomoc: mapa sprawy na salę sądową (21 sekcji) i karta kontrolna teczki. */
 export default function MapaSprawy({ mapa, karta }: MapaSprawyProps) {
   const sekcje = mapa?.sekcje ?? [];
   const pozycje = karta ?? [];

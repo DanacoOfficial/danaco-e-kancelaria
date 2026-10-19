@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { CheckCircle } from "lucide-react";
+import { NAJTANSZY_PAKIET } from "@/data/plans";
 
 const scenarios = [
   {
@@ -57,7 +58,7 @@ export default function ForYouIf() {
                 href="/zgloszenie"
                 className="inline-flex items-center gap-2 px-7 py-3.5 rounded-[var(--radius-button)] bg-[var(--color-brand-primary)] text-white font-semibold hover:bg-[var(--color-brand-primary-hover)] transition-colors shadow-md"
               >
-                Rozpocznij analizę — od 149 zł netto
+                Rozpocznij analizę — od {NAJTANSZY_PAKIET.price} zł netto
               </Link>
               <Link
                 href="/przyklad-analizy"

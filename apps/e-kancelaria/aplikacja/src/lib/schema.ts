@@ -13,6 +13,15 @@ import { PLANY_CENY } from "@/data/plans";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://e-kancelaria.app";
 
+/** Identyfikator węzła Organization z layoutu (src/app/layout.tsx). */
+export const ORGANIZACJA_ID = "https://e-kancelaria.app/#organizacja";
+
+/** Kolor motywu przeglądarki: viewport.themeColor (layout.tsx) i theme_color manifestu. */
+export const KOLOR_MOTYWU = "#2D6B48";
+
+/** Data, do której obowiązuje obecny cennik (priceValidUntil w ofertach). */
+export const CENNIK_WAZNY_DO = "2027-12-31";
+
 // ---------- Breadcrumb ----------
 
 export interface BreadcrumbItem {
@@ -40,7 +49,7 @@ export interface ArticleSchemaInput {
   description: string;
   url: string;
   image?: string;
-  datePublished: string; // ISO 8601
+  datePublished?: string; // ISO 8601; pominięta, gdy źródło nie ma stałej daty publikacji
   dateModified: string;  // ISO 8601
   authorName?: string;
 }
@@ -52,7 +61,7 @@ export function articleSchema(input: ArticleSchemaInput) {
     headline: input.headline,
     description: input.description,
     image: input.image ?? `${SITE_URL}/og-image.png`,
-    datePublished: input.datePublished,
+    ...(input.datePublished ? { datePublished: input.datePublished } : {}),
     dateModified: input.dateModified,
     author: {
       "@type": "Organization",
@@ -175,6 +184,7 @@ export function localBusinessSchema(input: LocalBusinessInput) {
 }
 
 // ---------- Service + Offer (per topic × city) ----------
+// Jedyny węzeł Service na stronie miasta × temat (łączy dawny LocalBusiness i ofertę).
 // Powiadamia Google o konkretnej cenie usługi w konkretnym mieście.
 // Google może wyświetlić to w rich snippet (cena obok wyniku w SERP).
 
@@ -195,15 +205,16 @@ export function serviceOfferSchema(input: ServiceOfferInput) {
   return {
     "@context": "https://schema.org",
     "@type": "Service",
+    "@id": `${url}#usluga`,
     name: input.serviceName,
     description: input.description,
+    // Nazwy alternatywne z miastem (R47: frazy w metadanych); bez „adwokat/radca/kancelaria adwokacka” — usługa nią nie jest.
+    alternateName: [`Pomoc prawna ${input.cityName}`, `Pomoc prawna online ${input.cityName}`, `Analiza prawna online ${input.cityName}`],
     serviceType: input.serviceName,
     url,
-    provider: {
-      "@type": "Organization",
-      name: "e-kancelaria.app",
-      url: SITE_URL,
-    },
+    image: `${SITE_URL}/og-image.png`,
+    provider: { "@id": ORGANIZACJA_ID },
+    availableLanguage: "pl",
     areaServed: {
       "@type": "City",
       name: input.cityName,
@@ -233,8 +244,8 @@ export function serviceOfferSchema(input: ServiceOfferInput) {
       },
       availability: "https://schema.org/InStock",
       url,
-      // Zawsze rok naprzod od chwili zadania — nie wygasa wraz z data budowy.
-      priceValidUntil: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10),
+      // Stała data z danych cennika: nie zmienia się przy każdym wydaniu.
+      priceValidUntil: CENNIK_WAZNY_DO,
     },
   };
 }

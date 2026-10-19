@@ -16,6 +16,9 @@ export interface TrescSprawy {
   email: string;
   pliki: ReadonlyArray<{ name: string; size: number; lastModified: number; description?: string }>;
   plikiKonta?: readonly string[];
+  /** Pakiet i dodatki: zmiana pakietu zakłada nową sprawę zgodną z kasą (SPRZ-13). */
+  plan?: string | null;
+  dodatki?: readonly string[];
 }
 
 export function odciskTresci(t: TrescSprawy): string {
@@ -25,7 +28,9 @@ export function odciskTresci(t: TrescSprawy): string {
     .map((k) => [k, t.answers[k].trim()]);
   const pliki = t.pliki.map((p) => [p.name, p.size, p.lastModified, (p.description ?? "").slice(0, 300)]);
   const konto = [...(t.plikiKonta ?? [])].sort();
-  return JSON.stringify([t.categoryId, t.subtypeId, odpowiedzi, t.email.trim().toLowerCase(), pliki, ...(konto.length ? [konto] : [])]);
+  const dodatki = [...(t.dodatki ?? [])].sort();
+  // Stałe pozycje: 4 – pliki, 5 – pliki konta, 6 – pakiet, 7 – dodatki.
+  return JSON.stringify([t.categoryId, t.subtypeId, odpowiedzi, t.email.trim().toLowerCase(), pliki, konto, t.plan ?? null, dodatki]);
 }
 
 export function liczbaPlikowOdcisku(zapisany: string | null): number {
@@ -37,12 +42,26 @@ export function liczbaPlikowOdcisku(zapisany: string | null): number {
   }
 }
 
-/** Powrót z kasy: pliki są już przy zapisanej sprawie, więc odcisk bierze je z niej (bez nowej sprawy bez dokumentów). */
+function liczbaPlikowKontaOdcisku(zapisany: string | null): number {
+  try {
+    const konto = zapisany ? (JSON.parse(zapisany) as unknown[])[5] : null;
+    return Array.isArray(konto) ? konto.length : 0;
+  } catch {
+    return 0;
+  }
+}
+
+/**
+ * Powrót z kasy: pliki (indeks 4) i pliki konta (indeks 5) są już przy zapisanej sprawie, więc odcisk bierze je z niej
+ * (bez nowej sprawy bez dokumentów).
+ */
 export function odciskZPlikamiSprawy(biezacy: string, zapisany: string | null): string {
-  if (!liczbaPlikowOdcisku(zapisany)) return biezacy;
+  if (!liczbaPlikowOdcisku(zapisany) && !liczbaPlikowKontaOdcisku(zapisany)) return biezacy;
   try {
     const odcisk = JSON.parse(biezacy) as unknown[];
-    odcisk[4] = (JSON.parse(zapisany as string) as unknown[])[4];
+    const zapisane = JSON.parse(zapisany as string) as unknown[];
+    odcisk[4] = zapisane[4];
+    if (zapisane[5] !== undefined) odcisk[5] = zapisane[5];
     return JSON.stringify(odcisk);
   } catch {
     return biezacy;

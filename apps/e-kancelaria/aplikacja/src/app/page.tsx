@@ -4,7 +4,7 @@ import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import MobileCtaBar from "@/components/ui/MobileCtaBar";
 import { faqItems } from "@/data/faq";
-import { faqPageSchema } from "@/lib/schema";
+import { faqPageSchema, ORGANIZACJA_ID } from "@/lib/schema";
 
 // Above the fold — static imports
 import HeroSection from "@/components/landing/HeroSection";
@@ -16,6 +16,7 @@ import SekcjaAnimacji from "@/components/media/SekcjaAnimacji";
 import FilmMarki from "@/components/media/FilmMarki";
 import { animacje, filmy } from "@/data/media";
 import { KROTKO_CZAS_ANALIZY, POCZATEK_LICZENIA } from "@/data/czas-realizacji";
+import { NAJTANSZY_PAKIET, NAJTANSZY_PAKIET_Z_PISMEM, PLANY_CENY } from "@/data/plans";
 
 // Below the fold — lazy loaded
 const WhatYouGet    = dynamic(() => import("@/components/landing/WhatYouGet"));
@@ -33,7 +34,7 @@ export const metadata: Metadata = {
   // Marka na początku tytułu: strona główna była na pozycjach 65–96 dla własnej nazwy (SEO-N1).
   title: { absolute: "e-kancelaria.app — Kancelaria pomocy prawnej online" },
   description:
-    `Pomoc prawna online: sprzeciw od nakazu zapłaty, pozew o rozwód, alimenty, spadek. Analiza od 149 zł netto, pismo od 399 zł netto, wynik ${KROTKO_CZAS_ANALIZY}.`,
+    `Pomoc prawna online: sprzeciw od nakazu zapłaty, pozew o rozwód, alimenty, spadek. Analiza od ${NAJTANSZY_PAKIET.price} zł netto, pismo od ${NAJTANSZY_PAKIET_Z_PISMEM.price} zł netto, wynik ${KROTKO_CZAS_ANALIZY}.`,
   alternates: { canonical: "https://e-kancelaria.app" },
   openGraph: {
     title: "e-kancelaria.app — Kancelaria pomocy prawnej online",
@@ -51,6 +52,7 @@ export const metadata: Metadata = {
 const legalServiceSchema = {
   "@context": "https://schema.org",
   "@type": "LegalService",
+  "@id": "https://e-kancelaria.app/#usluga",
   name: "e-kancelaria.app",
   description: "Kancelaria pomocy prawnej online — analiza dokumentów, strategia działania i gotowe pisma procesowe",
   serviceType: ["Analiza prawna online", "Projekt pisma procesowego", "Baza przepisów DanacoLex"],
@@ -60,8 +62,11 @@ const legalServiceSchema = {
   knowsAbout: ["sprzeciw od nakazu zapłaty", "pozew o rozwód", "pozew o zapłatę", "pozew o alimenty", "odrzucenie spadku", "zachowek", "odwołanie od wypowiedzenia",
     "skarga na komornika", "wezwanie do zapłaty", "reklamacja towaru", "kodeksy i akty prawne online", "orzeczenia sądowe"],
   url: "https://e-kancelaria.app",
-  provider: { "@id": "https://e-kancelaria.app/#organizacja" },
-  priceRange: "149–1000 PLN netto",
+  image: "https://e-kancelaria.app/logo-512.png",
+  provider: { "@id": ORGANIZACJA_ID },
+  // Adres siedziby spółki: te same dane co w węźle Organization (layout.tsx).
+  address: { "@type": "PostalAddress", streetAddress: "ul. gen. J. Hallera 81", addressLocality: "Cieszyn", postalCode: "43-400", addressCountry: "PL" },
+  priceRange: `${NAJTANSZY_PAKIET.price}–${PLANY_CENY[PLANY_CENY.length - 1]} PLN netto`,
   areaServed: [
     { "@type": "Country", name: "PL" },
     ...["Warszawa", "Kraków", "Wrocław", "Poznań", "Gdańsk", "Łódź", "Katowice", "Szczecin", "Lublin", "Bydgoszcz", "Białystok", "Częstochowa", "Toruń", "Gdynia", "Radom"]

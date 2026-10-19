@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { X, ArrowRight,
   HardHat, ShieldAlert, Car, Gavel, Scale, Heart,
   Baby, Banknote, Building2, ShoppingCart, Briefcase, Landmark,
 } from "lucide-react";
 import type { LucideProps } from "lucide-react";
+import { useModal } from "@/hooks/useModal";
 
 interface GridCaseType {
   icon: React.ComponentType<LucideProps>;
@@ -105,20 +106,7 @@ const caseTypes: GridCaseType[] = [
 
 export default function CaseTypesGrid() {
   const [selected, setSelected] = useState<GridCaseType | null>(null);
-  const zamknijRef = useRef<HTMLButtonElement>(null);
-
-  // Okno szczegółów: fokus na przycisku zamknięcia, Escape zamyka, po zamknięciu fokus wraca na kafel.
-  useEffect(() => {
-    if (!selected) return;
-    const wywolujacy = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    zamknijRef.current?.focus();
-    const naKlawisz = (e: KeyboardEvent) => { if (e.key === "Escape") setSelected(null); };
-    document.addEventListener("keydown", naKlawisz);
-    return () => {
-      document.removeEventListener("keydown", naKlawisz);
-      if (wywolujacy?.isConnected) wywolujacy.focus();
-    };
-  }, [selected]);
+  const kontenerRef = useModal<HTMLDivElement>(selected !== null, () => setSelected(null));
 
   return (
     <section id="jakie-sprawy" className="py-24 bg-[var(--color-bg-page)]">
@@ -142,15 +130,12 @@ export default function CaseTypesGrid() {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
           {caseTypes.map((ct, i) => (
-            <button
+            <div
               key={ct.title}
-              type="button"
-              aria-haspopup="dialog"
-              onClick={() => setSelected(ct)}
-              className="group p-6 pt-8 rounded-2xl bg-[var(--color-bg-surface)] border border-[var(--color-border-subtle)] transition-all duration-500 hover:shadow-xl hover:-translate-y-1.5 hover:border-[var(--color-brand-primary)]/30 cursor-pointer relative overflow-hidden text-left"
+              className="group p-6 pt-8 rounded-2xl bg-[var(--color-bg-surface)] border border-[var(--color-border-subtle)] transition-all duration-500 hover:shadow-xl hover:-translate-y-1.5 hover:border-[var(--color-brand-primary)]/30 relative overflow-hidden text-left"
             >
               {/* Mini logo top-right */}
-              <div className="absolute top-3 right-4 z-10 text-[9px] font-bold opacity-30 group-hover:opacity-50 transition-opacity znak-marki" aria-hidden="true" />
+              <div className="absolute top-3 right-4 z-10 text-xs font-bold opacity-30 group-hover:opacity-50 transition-opacity znak-marki" aria-hidden="true" />
 
               {/* Gold top accent line */}
               <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[var(--color-brand-gold)]/0 via-[var(--color-brand-gold)]/40 to-[var(--color-brand-gold)]/0 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
@@ -177,14 +162,32 @@ export default function CaseTypesGrid() {
                 {ct.desc}
               </p>
 
-              {/* Bottom arrow hint */}
-              <div className="relative z-10 mt-4 flex items-center gap-1 text-xs font-medium text-[var(--color-brand-primary)] opacity-0 group-hover:opacity-100 transition-all duration-300 translate-y-1 group-hover:translate-y-0">
-                Dowiedz się więcej
-                <svg width="12" height="12" viewBox="0 0 12 12" fill="none" className="transition-transform duration-300 group-hover:translate-x-1">
+              {/* Szczegóły w HTML (bez JS i dla wyszukiwarek); okno jest tylko dodatkiem */}
+              <details className="relative z-10 mt-4 text-sm">
+                <summary className="cursor-pointer text-xs font-semibold text-[var(--color-brand-primary)]">Przykładowe sprawy</summary>
+                <p className="mt-2 text-[var(--color-text-secondary)] leading-relaxed">{ct.details}</p>
+                <ul className="mt-2 space-y-1 text-[var(--color-text-primary)]">
+                  {ct.examples.map((ex) => (
+                    <li key={ex} className="flex items-center gap-2">
+                      <ArrowRight size={12} className="text-[var(--color-brand-primary)] shrink-0" aria-hidden="true" />
+                      {ex}
+                    </li>
+                  ))}
+                </ul>
+              </details>
+
+              <button
+                type="button"
+                aria-haspopup="dialog"
+                onClick={() => setSelected(ct)}
+                className="relative z-10 mt-4 flex items-center gap-1 text-xs font-medium text-[var(--color-brand-primary)] cursor-pointer"
+              >
+                Dowiedz się więcej<span className="sr-only">: {ct.title}</span>
+                <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true" className="transition-transform duration-300 group-hover:translate-x-1">
                   <path d="M2 6h7m0 0L6 3m3 3L6 9" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
                 </svg>
-              </div>
-            </button>
+              </button>
+            </div>
           ))}
         </div>
 
@@ -202,6 +205,7 @@ export default function CaseTypesGrid() {
         >
           <div className="absolute inset-0 bg-black/30 backdrop-blur-sm animate-fade-in" />
           <div
+            ref={kontenerRef}
             role="dialog"
             aria-modal="true"
             aria-labelledby="rodzaj-sprawy-tytul"
@@ -219,7 +223,6 @@ export default function CaseTypesGrid() {
                 {selected.title}
               </h3>
               <button
-                ref={zamknijRef}
                 type="button"
                 aria-label="Zamknij szczegóły"
                 onClick={() => setSelected(null)}

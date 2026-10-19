@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { KOLOR_MOTYWU } from "@/lib/schema";
 import { KROTKO_CZAS_ANALIZY } from "@/data/czas-realizacji";
 
 /**
@@ -16,7 +17,7 @@ export default function manifest(): MetadataRoute.Manifest {
     start_url: "/",
     display: "standalone",
     background_color: "#0C1F14",
-    theme_color: "#0C1F14",
+    theme_color: KOLOR_MOTYWU,
     lang: "pl",
     icons: [
       { src: "/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },

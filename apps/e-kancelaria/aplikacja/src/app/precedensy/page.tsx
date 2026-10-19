@@ -1,3 +1,4 @@
+import { NAJTANSZY_PAKIET } from "@/data/plans";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, Library, FileText, Calendar, Tag } from "lucide-react";
@@ -8,9 +9,9 @@ import { precedensy, precedensyMeta } from "@/data/precedensy";
 import { ParagraphIcon, JusticeIcon } from "@/components/icons/LegalIcons";
 
 export const metadata: Metadata = {
-  title: "Orzeczenia sądowe — Biblioteka Precedensów",
+  title: "Wybrane precedensy — orzeczenia sądowe z sygnaturą",
   description:
-    "Orzeczenia sądowe i linie orzecznicze: sygnatura, teza, stan faktyczny, uzasadnienie, wnioski. Orzecznictwo SN, SA, ETPC i TSUE w jednej bibliotece.",
+    "Orzeczenia sądowe i linie orzecznicze: sygnatura, teza, stan faktyczny, uzasadnienie, wnioski. Wybrane orzeczenia SN, SA, ETPC i TSUE.",
   keywords: [
     "biblioteka precedensów",
     "baza orzecznictwa polska",
@@ -22,9 +23,9 @@ export const metadata: Metadata = {
   alternates: { canonical: "https://e-kancelaria.app/precedensy" },
   openGraph: {
     images: [{ url: "https://e-kancelaria.app/og-image.png", width: 1200, height: 630 }],
-    title: "Biblioteka Precedensów",
+    title: "Wybrane precedensy",
     description:
-      "Strukturyzowana baza: sygnatura, teza, uzasadnienie, praktyczne wnioski. SN, SA, ETPC, TSUE.",
+      "Wybrane orzeczenia: sygnatura, teza, uzasadnienie, praktyczne wnioski. SN, SA, ETPC, TSUE.",
     url: "https://e-kancelaria.app/precedensy",
     siteName: "e-kancelaria.app",
     locale: "pl_PL",
@@ -74,10 +75,10 @@ export default function PrecedensyHubPage() {
               <div className="flex items-center gap-3 mb-5">
                 <div className="w-10 h-px bg-[var(--color-brand-gold)]" />
                 <span className="text-sm font-semibold uppercase tracking-[0.1em] text-[var(--color-brand-gold)]">
-                  Biblioteka Precedensów
+                  Wybrane precedensy
                 </span>
                 <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[var(--color-brand-primary)]/20 border border-[var(--color-brand-primary)]/40 text-[10px] font-bold uppercase tracking-wider text-[var(--color-brand-400)]">
-                  {precedensy.length} wpisów · {precedensyMeta.plannedTotal} planowane
+                  {precedensy.length} wpisów
                 </span>
               </div>
 
@@ -173,11 +174,10 @@ export default function PrecedensyHubPage() {
                   <Library size={20} className="text-[var(--color-brand-gold)]" />
                 </div>
                 <h3 className="text-lg font-bold font-display mb-2">
-                  Kolejne {precedensyMeta.plannedTotal - precedensy.length} precedensów w przygotowaniu
+                  Kolejne precedensy w przygotowaniu
                 </h3>
                 <p className="text-sm text-[var(--color-text-secondary)] leading-relaxed mb-4">
-                  Systematyczne rozszerzanie bazy — co tydzień 10-20 nowych wpisów.
-                  Plan na rok: <strong>500 precedensów</strong> w 7 kategoriach prawa.
+                  Zestaw jest uzupełniany o kolejne orzeczenia, każde z sygnaturą i źródłem.
                 </p>
                 <p className="text-xs text-[var(--color-text-muted)]">
                   Najbliższe kategorie: prawo pracy, upadłość konsumencka, sprawy spadkowe,
@@ -270,7 +270,7 @@ export default function PrecedensyHubPage() {
                     href="/zgloszenie"
                     className="inline-flex items-center gap-2 px-7 py-3.5 rounded-[var(--radius-button)] bg-[var(--color-brand-gold-dark)] text-white font-bold hover:opacity-90 transition-opacity"
                   >
-                    Zgłoś sprawę — od 149 zł netto
+                    Zgłoś sprawę — od {NAJTANSZY_PAKIET.price} zł netto
                     <ArrowRight size={16} />
                   </Link>
                   <Link

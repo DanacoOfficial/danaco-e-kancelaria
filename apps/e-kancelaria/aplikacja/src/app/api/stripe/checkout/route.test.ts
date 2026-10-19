@@ -171,4 +171,72 @@ describe("checkout — kontrola po stronie serwera", () => {
     expect(klucze[1]).toBe(klucze[0]);
     expect(klucze[2]).not.toBe(klucze[0]);
   });
+
+  const stripeWywolania = () => fetchMock.mock.calls.filter(([a]) => String(a).includes("api.stripe.com"));
+  const workerOdpowiada = (stan: Record<string, unknown>) => fetchMock.mockImplementation(async (adres: string) => {
+    if (String(adres).includes("/internal/checkout/verify-case")) {
+      return new Response(JSON.stringify({ ok: true, dokupienie: null, ...stan }), { status: 200 });
+    }
+    return new Response(JSON.stringify({ url: "https://checkout.stripe.com/c/pay/test" }), { status: 200 });
+  });
+
+  it("platnosc 'oczekuje' i 'do_wyjasnienia' dla pending: 409 bez wywołania Stripe", async () => {
+    workerOdpowiada({ status: "pending", platnosc: "oczekuje" });
+    const odp = await POST(zadanie(POPRAWNE));
+    expect(odp.status).toBe(409);
+    expect((await odp.json()).error).toMatch(/w trakcie rozliczenia/);
+    workerOdpowiada({ status: "pending", platnosc: "do_wyjasnienia" });
+    const odp2 = await POST(zadanie(POPRAWNE));
+    expect(odp2.status).toBe(409);
+    expect((await odp2.json()).error).toMatch(/jest weryfikowana/);
+    expect(stripeWywolania()).toHaveLength(0);
+  });
+
+  it("status error i refunded dają właściwe komunikaty, inne dotychczasowy", async () => {
+    workerOdpowiada({ status: "error" });
+    expect((await (await POST(zadanie(POPRAWNE))).json()).error).toMatch(/Analiza tej sprawy nie powiodła się/);
+    workerOdpowiada({ status: "refunded" });
+    expect((await (await POST(zadanie(POPRAWNE))).json()).error).toMatch(/została zwrócona/);
+    workerOdpowiada({ status: "paid" });
+    expect((await (await POST(zadanie(POPRAWNE))).json()).error).toMatch(/zostało już opłacone/);
+  });
+
+  it("brak pola platnosc albo platnosc 'nieudana': dotychczasowa ścieżka do kasy", async () => {
+    workerOdpowiada({ status: "pending" });
+    expect((await POST(zadanie(POPRAWNE))).status).toBe(200);
+    workerOdpowiada({ status: "pending", platnosc: "nieudana" });
+    expect((await POST(zadanie(POPRAWNE))).status).toBe(200);
+  });
+
+  it("błąd Stripe: 502 z polskim komunikatem, bez treści Stripe", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    fetchMock.mockImplementation(async (adres: string) => {
+      if (String(adres).includes("/internal/checkout/verify-case")) {
+        return new Response(JSON.stringify({ ok: true, status: "pending", dokupienie: null }), { status: 200 });
+      }
+      return new Response(JSON.stringify({ error: { message: "Invalid API Key provided" } }), { status: 400 });
+    });
+    const odp = await POST(zadanie(POPRAWNE));
+    expect(odp.status).toBe(502);
+    const tekst = await odp.text();
+    expect(tekst).not.toContain("Invalid API Key");
+    expect(tekst).toContain("support@e-kancelaria.app");
+  });
+
+  it("success_url niesie token dostępu, a cancel_url zwykłej sprawy wraca do kreatora", async () => {
+    await POST(zadanie(POPRAWNE));
+    const p = new URLSearchParams(stripeWywolania()[0][1].body);
+    expect(p.get("success_url")).toBe(`https://e-kancelaria.app/wynik/${SPRAWA}?token=${POPRAWNE.accessToken}`);
+    expect(p.get("cancel_url")).toBe("https://e-kancelaria.app/zgloszenie?cancelled=true");
+  });
+
+  it("dokupienie z rodzicem: cancel_url wraca do rozbudowy rodzica, bez tokenu rodzica", async () => {
+    const RODZIC = "11111111-2222-4333-8444-555555555555";
+    workerOdpowiada({ status: "pending", dokupienie: "lex-boost", rodzic: RODZIC });
+    const odp = await POST(zadanie({ ...POPRAWNE, planId: "lex-boost", amount: 12177 }));
+    expect(odp.status).toBe(200);
+    const p = new URLSearchParams(stripeWywolania()[0][1].body);
+    expect(p.get("cancel_url")).toBe(`https://e-kancelaria.app/rozbudowa/${RODZIC}?anulowano=1`);
+    expect(p.get("cancel_url")).not.toContain("token");
+  });
 });

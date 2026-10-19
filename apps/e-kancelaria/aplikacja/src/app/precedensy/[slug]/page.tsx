@@ -1,3 +1,4 @@
+import { NAJTANSZY_PAKIET } from "@/data/plans";
 import type { Metadata } from "next";
 import { DATA_STANU } from "@/data/data-stanu";
 import Link from "next/link";
@@ -348,7 +349,7 @@ export default async function PrecedensPage({ params }: PageProps) {
                     href="/zgloszenie"
                     className="inline-flex items-center gap-2 px-6 py-3 rounded-[var(--radius-button)] bg-[var(--color-brand-gold-dark)] text-white font-bold hover:opacity-90 transition-opacity"
                   >
-                    Zgłoś sprawę — od 149 zł netto
+                    Zgłoś sprawę — od {NAJTANSZY_PAKIET.price} zł netto
                     <ArrowRight size={16} />
                   </Link>
                 </section>

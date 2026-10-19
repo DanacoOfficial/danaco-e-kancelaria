@@ -13,7 +13,7 @@ const LaunchBanner = dynamic(() => import("@/components/ui/LaunchBanner"), { ssr
 const ZDARZENIA_CZATU = ["chat:open", "case:open", "wizard:step-change"] as const;
 export const ZDARZENIE_CZAT_GOTOWY = "czat:gotowy";
 
-const INTERAKCJE = ["pointerdown", "keydown", "touchstart", "scroll"] as const;
+const INTERAKCJE = ["pointerdown", "keydown", "touchstart"] as const;
 
 export default function OdroczoneWidzety() {
   const pathname = usePathname();
@@ -40,13 +40,23 @@ export default function OdroczoneWidzety() {
     if (typeof window.requestIdleCallback === "function") bezczynnosc = window.requestIdleCallback(start, { timeout: 6000 });
     else zegar = setTimeout(start, 4000);
 
-    for (const z of INTERAKCJE) window.addEventListener(z, start, { once: true, passive: true });
+    // Po pierwszej interakcji ładowanie idzie w czasie bezczynności, nie w tej samej ramce co dotyk/klawisz.
+    let poInterakcji: number | undefined;
+    let zegarInterakcji: ReturnType<typeof setTimeout> | undefined;
+    const poPierwszejInterakcji = () => {
+      if (poInterakcji !== undefined || zegarInterakcji) return;
+      if (typeof window.requestIdleCallback === "function") poInterakcji = window.requestIdleCallback(start, { timeout: 1500 });
+      else zegarInterakcji = setTimeout(start, 200);
+    };
+    for (const z of INTERAKCJE) window.addEventListener(z, poPierwszejInterakcji, { once: true, passive: true });
     for (const z of ZDARZENIA_CZATU) window.addEventListener(z, buforuj);
     window.addEventListener(ZDARZENIE_CZAT_GOTOWY, poGotowosci);
     return () => {
       if (bezczynnosc !== undefined) window.cancelIdleCallback(bezczynnosc);
       if (zegar) clearTimeout(zegar);
-      for (const z of INTERAKCJE) window.removeEventListener(z, start);
+      if (poInterakcji !== undefined) window.cancelIdleCallback(poInterakcji);
+      if (zegarInterakcji) clearTimeout(zegarInterakcji);
+      for (const z of INTERAKCJE) window.removeEventListener(z, poPierwszejInterakcji);
       for (const z of ZDARZENIA_CZATU) window.removeEventListener(z, buforuj);
       window.removeEventListener(ZDARZENIE_CZAT_GOTOWY, poGotowosci);
     };

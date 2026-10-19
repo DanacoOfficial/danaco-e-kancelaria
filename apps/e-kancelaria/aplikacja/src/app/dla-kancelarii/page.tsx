@@ -15,13 +15,14 @@ import {
   Check,
 } from "lucide-react";
 import BreadcrumbJsonLd from "@/components/seo/BreadcrumbJsonLd";
-import { PAKIETY_B2B, opisCenyPakietuB2B } from "@/data/pakiety-b2b";
+import { CZAS_ODPOWIEDZI_B2B, PAKIETY_B2B, opisCenyPakietuB2B } from "@/data/pakiety-b2b";
+import { formatKwoty } from "@/lib/produkty";
 import { adresStrefy } from "@/lib/strefa-klienta";
 
 export const metadata: Metadata = {
-  title: "Dla kancelarii prawnych — Danaco Core",
+  title: "Dla kancelarii prawnych",
   description:
-    "Danaco Core — silnik analizy prawnej dla kancelarii adwokackich i radcowskich. Analizy i pisma w panelu i przez REST API, rozliczane pakietami kredytów w EUR.",
+    `Silnik analizy prawnej dla kancelarii adwokackich i radcowskich. Analizy i pisma w panelu i przez REST API, rozliczane pakietami kredytów w EUR, od ${formatKwoty(PAKIETY_B2B[0].nettoGr, "eur")} netto.`,
   alternates: {
     canonical: "https://e-kancelaria.app/dla-kancelarii",
   },
@@ -41,7 +42,7 @@ const features = [
   {
     icon: Zap,
     title: "Analiza do 15 minut",
-    desc: "Zlecasz analizę z panelu konta albo przez API. Silnik Danaco Core analizuje pismo procesowe zwykle w ciągu 15 minut, a wynik trafia do panelu.",
+    desc: "Zlecasz analizę z panelu konta albo przez API. Silnik e-kancelaria.app analizuje pismo procesowe zwykle w ciągu 15 minut, a wynik trafia do panelu.",
   },
   {
     icon: Code2,
@@ -91,7 +92,7 @@ export default function DlaKancelariiPage() {
               <div className="flex items-center gap-3 mb-6">
                 <div className="w-8 h-px bg-[var(--color-brand-gold)]" />
                 <span className="text-sm font-semibold uppercase tracking-[0.12em] text-[var(--color-brand-gold)]">
-                  Danaco Core — dla profesjonalistów
+                  e-kancelaria.app — dla profesjonalistów
                 </span>
               </div>
 
@@ -117,7 +118,7 @@ export default function DlaKancelariiPage() {
 
               <div className="flex flex-wrap gap-4">
                 <a
-                  href="mailto:kancelarie@e-kancelaria.app"
+                  href="#kontakt"
                   className="inline-flex items-center gap-2 px-7 py-3.5 rounded-[var(--radius-button)] font-semibold text-[var(--color-text-primary)] transition-all hover:opacity-90"
                   style={{ background: "var(--color-brand-gold)" }}
                 >
@@ -125,7 +126,7 @@ export default function DlaKancelariiPage() {
                   <ArrowRight size={18} />
                 </a>
                 <a
-                  href="mailto:kancelarie@e-kancelaria.app"
+                  href="#kontakt"
                   className="inline-flex items-center gap-2 px-7 py-3.5 rounded-[var(--radius-button)] font-semibold border transition-colors"
                   style={{
                     borderColor: "rgba(245,240,232,0.2)",
@@ -135,6 +136,10 @@ export default function DlaKancelariiPage() {
                   Zapytaj o API
                 </a>
               </div>
+              <p className="mt-6 text-sm" style={{ color: "var(--color-text-light-secondary)" }}>
+                Wolisz e-mail?{" "}
+                <a href="mailto:kancelarie@e-kancelaria.app" className="underline">kancelarie@e-kancelaria.app</a>
+              </p>
             </div>
           </div>
         </section>
@@ -294,7 +299,7 @@ export default function DlaKancelariiPage() {
                 Gotowy na wdrożenie?
               </h2>
               <p className="max-w-xl mx-auto" style={{ color: "var(--color-text-secondary)" }}>
-                Wypełnij formularz — odpowiemy w ciągu 24 godzin z ofertą dopasowaną do wielkości kancelarii.
+                Wypełnij formularz — odpowiemy {CZAS_ODPOWIEDZI_B2B} z ofertą dopasowaną do wielkości kancelarii.
               </p>
             </div>
             <ContactB2BForm type="kancelaria" />

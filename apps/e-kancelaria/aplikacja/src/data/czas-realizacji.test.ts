@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
-import { OPIS_CZASU_ANALIZY, CZAS_ANALIZY, MINUT_ANALIZY, MIN_ANALIZY } from "./czas-realizacji";
+import { OPIS_CZASU_ANALIZY, CZAS_ANALIZY, MINUT_ANALIZY, MIN_ANALIZY, KONSULTACJA, FORMY_KONSULTACJI } from "./czas-realizacji";
 import { faqItems } from "./faq";
 import { BASE_PLANS, PREMIUM_PLAN } from "./plans";
 import { OPIS_CZASU_ANALIZY as OPIS_WORKERA } from "../../../worker/src/lib/czas-realizacji";
@@ -87,5 +87,36 @@ describe("czas realizacji: jedna definicja", () => {
       readFileSync(join(KORZEN, plik), "utf8").split("\n").flatMap((linia, i) => (new RegExp(`\\b${CZAS_ANALIZY.minuty} ?min`).test(linia) ? [`${plik}:${i + 1}`] : [])),
     );
     expect(bledy).toEqual([]);
+  });
+});
+
+// KONW-3: jedna definicja okresu pytań do eksperta (7 dni jak w Workerze) i brak obietnicy potwierdzenia w 2 godziny.
+describe("konsultacja ekspercka: jedna definicja", () => {
+  it("okres pytań to 7 dni, zgodnie z DOSTEP_EKSPERTA_MS w Workerze", () => {
+    expect(KONSULTACJA.okresPytanDni).toBe(7);
+    const worker = readFileSync(join(KORZEN, "worker/src/routes/zamowienia.ts"), "utf8");
+    expect(worker).toMatch(/DOSTEP_EKSPERTA_MS = 7 \* 24 \* 60 \* 60 \* 1000/);
+    expect(PREMIUM_PLAN.features.join(" ")).toContain(`przez ${KONSULTACJA.okresPytanDni} dni`);
+  });
+
+  it("formy konsultacji są takie same jak w Workerze", () => {
+    const worker = readFileSync(join(KORZEN, "worker/src/routes/zamowienia.ts"), "utf8");
+    const formy = /const FORMY = \[([^\]]*)\]/.exec(worker)![1].match(/"([a-z]+)"/g)!.map((f) => f.replace(/"/g, ""));
+    expect(FORMY_KONSULTACJI.map((f) => f.id)).toEqual(formy);
+  });
+
+  it("cennik, strona konsultacji i plans.ts biorą okres z KONSULTACJA, bez literałów „2 godzin” i „bez limitu”", () => {
+    for (const plik of ["aplikacja/src/app/cennik/page.tsx", "aplikacja/src/app/konsultacja/page.tsx", "aplikacja/src/data/plans.ts"]) {
+      const tresc = readFileSync(join(KORZEN, plik), "utf8");
+      expect(tresc, plik).not.toMatch(/2 godzin|bez limitu/);
+      expect(tresc, plik).toMatch(/KONSULTACJA|OKRES_PYTAN_KONSULTACJI/);
+      expect(tresc, plik).not.toMatch(/przez 7 dni|na 7 dni/);
+    }
+  });
+
+  it("kroki konsultacji nie opisują telefonu ani wideo jako jedynej formy: formy pochodzą z FORMY_KONSULTACJI", () => {
+    const strona = readFileSync(join(KORZEN, "aplikacja/src/app/konsultacja/page.tsx"), "utf8");
+    expect(strona).toContain("FORMY_KONSULTACJI");
+    expect(strona).not.toMatch(/\(pisemna, telefoniczna albo wideo\)/);
   });
 });

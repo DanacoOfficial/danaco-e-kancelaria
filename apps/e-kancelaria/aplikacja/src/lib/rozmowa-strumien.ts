@@ -373,12 +373,13 @@ export function zbudujStrumien(s: Sesja, opcje: OpcjeStrumienia = {}): ReadableS
         s.stan = "zamknieta";
         s.powod = powod;
       } catch (e) {
+        console.error("Rozmowa przerwana:", e);
         await niepowodzenie();
         try {
           wyslij({
             typ: "lex.blad", id_sesji: s.id, nr: 0, czas: teraz(),
             kod: "api_niedostepne",
-            komunikat: `Rozmowa przerwana: ${String(e).slice(0, 200)}`,
+            komunikat: "Rozmowa została przerwana. Spróbuj ponownie.",
             mozna_ponowic: true,
           });
         } catch { /* strumien juz zamkniety */ }

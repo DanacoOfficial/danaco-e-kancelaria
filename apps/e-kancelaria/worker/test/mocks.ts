@@ -88,7 +88,6 @@ export function srodowisko(db: BazaTestowa, nadpisz: Partial<Env> = {}): Env {
     FILES: {} as R2Bucket,
     VECTORIZE: { query: async () => ({ matches: [] }) } as unknown as VectorizeIndex,
     AI: { run: async () => ({ data: [] }) } as unknown as Ai,
-    ctx: undefined as unknown as ExecutionContext,
     FRONTEND_URL: "https://e-kancelaria.app",
     WORKER_SECRET: SEKRET_WORKERA,
     ENGINE_TRYB: "wylacznie",

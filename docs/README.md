@@ -16,6 +16,7 @@ Danaco Official, sesje rozwoju.
 | `PROWADZENIE-ekancelaria.md` | NIEZNANE – do decyzji | sesje rozwoju | tak |
 | `RETENCJA-DANYCH.md` | NIEZNANE – do decyzji | sesje rozwoju | tak |
 | `ZMIANA-NAZW-2026-10.md` | NIEZNANE – do decyzji | sesje rozwoju | tak |
+| `AUDYT-2026-10-19.md` | raport audytu 19.10.2026 (sprzedaż, UI, SEO): potwierdzone, odłożone, niedokończone | sesje rozwoju | tak |
 | `kontrakt-wejscia-generatora.md` | NIEZNANE – do decyzji | sesje rozwoju | tak |
 
 ## Sprzątanie

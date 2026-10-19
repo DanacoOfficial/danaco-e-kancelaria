@@ -1,17 +1,19 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 let adresKlienta: string | null = "203.0.113.9";
+let ciasteczkoSesji: string | undefined;
 vi.mock("next/headers", () => ({
-  cookies: async () => ({ get: () => undefined }),
+  cookies: async () => ({ get: () => (ciasteczkoSesji ? { value: ciasteczkoSesji } : undefined) }),
   headers: async () => new Headers(adresKlienta ? { "x-real-ip": adresKlienta } : {}),
 }));
 
-import { naglowkiWorkera, zWorkera } from "./sesja";
+import { czyZalogowany, naglowkiWorkera, stanZalogowania, zWorkera } from "./sesja";
 
 let wywolania: Array<{ adres: string; opcje: RequestInit }>;
 
 beforeEach(() => {
   adresKlienta = "203.0.113.9";
+  ciasteczkoSesji = undefined;
   wywolania = [];
   vi.stubEnv("WORKER_SECRET", "sekret-testowy");
   vi.stubGlobal("fetch", vi.fn(async (adres: string, opcje: RequestInit) => {
@@ -40,5 +42,40 @@ describe("Odczyty Workera z komponentów serwerowych panelu", () => {
     expect(await zWorkera("/konto/stan", "ek_session=jwt")).toBeNull();
     vi.stubGlobal("fetch", vi.fn(async () => { throw new Error("ECONNRESET"); }));
     expect(await zWorkera("/konto/stan", "ek_session=jwt")).toBeNull();
+  });
+});
+
+describe("stanZalogowania — trzy stany zamiast fałszywego „niezalogowany”", () => {
+  beforeEach(() => { ciasteczkoSesji = "jwt"; });
+  const odpowiedz = (status: number, cialo: unknown = {}) =>
+    vi.stubGlobal("fetch", vi.fn(async () => Response.json(cialo, { status })));
+
+  it("brak ciasteczka i 401/403 to „nie”", async () => {
+    ciasteczkoSesji = undefined;
+    expect(await stanZalogowania()).toBe("nie");
+    ciasteczkoSesji = "jwt";
+    odpowiedz(401);
+    expect(await stanZalogowania()).toBe("nie");
+    odpowiedz(403);
+    expect(await stanZalogowania()).toBe("nie");
+  });
+
+  it("429, 5xx i wyjątek sieci to „nieznany”", async () => {
+    odpowiedz(500);
+    expect(await stanZalogowania()).toBe("nieznany");
+    odpowiedz(429);
+    expect(await stanZalogowania()).toBe("nieznany");
+    vi.stubGlobal("fetch", vi.fn(async () => { throw new Error("ECONNRESET"); }));
+    expect(await stanZalogowania()).toBe("nieznany");
+  });
+
+  it("200 z zalogowany: true to „tak”, czyZalogowany zachowuje zgodność", async () => {
+    odpowiedz(200, { zalogowany: true });
+    expect(await stanZalogowania()).toBe("tak");
+    expect(await czyZalogowany()).toBe(true);
+    odpowiedz(200, { zalogowany: false });
+    expect(await stanZalogowania()).toBe("nie");
+    odpowiedz(500);
+    expect(await czyZalogowany()).toBe(false);
   });
 });

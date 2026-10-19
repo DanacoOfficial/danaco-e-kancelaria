@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { readFileSync, readdirSync } from "node:fs";
 import { join, relative } from "node:path";
-import { ADDONS, BASE_PLANS, PREMIUM_PLAN, ROZBUDOWA_ANALIZY } from "./plans";
+import { ADDONS, BASE_PLANS, PREMIUM_PLAN, ROZBUDOWA_ANALIZY, planPoId } from "./plans";
 import { faqItems } from "./faq";
 import { CENY_DOKUPIEN } from "../../../worker/src/lib/oferta";
 
@@ -72,5 +72,61 @@ describe("ceny wpisane tekstem zgodne z katalogiem", () => {
     const panel = readFileSync(join(SRC, "components/wzory/PanelUslugi.tsx"), "utf8");
     expect(panel).toContain("{CENA_ANALIZY} zł<DopisekNetto />");
     expect(panel).toContain("{CENA_PISMA} zł<DopisekNetto />");
+  });
+});
+
+// SPRZ-10: ceny pakietów w kodzie witryny pochodzą z data/plans.ts, nie z literałów.
+const CENY_PAKIETOW_W_TEKSCIE = ["basic", "pro", "pakiet-sprawy"].map((id) => planPoId(id).price).join("|");
+const LITERAL_CENY = new RegExp(`(od )?(${CENY_PAKIETOW_W_TEKSCIE}) zł|price: (${["basic", "pro"].map((id) => planPoId(id).price).join("|")})\\b`, "g");
+
+// Znany dług: strony spoza zakresu naprawy ofert, które nadal mają ceny wpisane tekstem (wartości zgodne z plans.ts).
+// Lista może tylko maleć: nowy plik z literałem ceny wywala test. Po zamianie na import z plans.ts usuń wpis.
+const DLUG_LITERALOW = new Set([
+  "app/dla-mediow/page.tsx",
+  "app/jak-to-dziala/page.tsx",
+  "app/jakie-sprawy/page.tsx",
+  "app/legal-atlas/page.tsx",
+  "app/lexarena/page.tsx",
+  "app/miasta/[miasto]/page.tsx",
+  "app/miasta/page.tsx",
+  "app/o-nas/page.tsx",
+  "app/przepisy/[akt]/[artykul]/page.tsx",
+  "app/przepisy/page.tsx",
+  "app/przepisy/szukaj/Wyszukiwarka.tsx",
+  "app/przyklad-analizy/page.tsx",
+  "app/uslugi/page.tsx",
+  "data/cityProfiles.ts",
+  "data/media.ts",
+]);
+
+function literalyCen(tresc: string): string[] {
+  return [...tresc.matchAll(LITERAL_CENY)].map((m) => m[0]);
+}
+
+function plikiKodu(katalog: string): string[] {
+  return readdirSync(katalog, { withFileTypes: true }).flatMap((w) => {
+    const s = join(katalog, w.name);
+    if (w.isDirectory()) return w.name === "legal" ? [] : plikiKodu(s);
+    const wyjatek = w.name.includes(".test.") || w.name === "content.ts" || s === join(SRC, "data", "plans.ts");
+    return /\.tsx?$/.test(w.name) && !wyjatek ? [s] : [];
+  });
+}
+
+describe("literały cen pakietów w kodzie", () => {
+  it("detektor wykrywa literał ceny w zapisie tekstowym i w obiekcie", () => {
+    expect(literalyCen("Analiza od 149 zł netto")).toEqual(["od 149 zł"]);
+    expect(literalyCen("pismo 399 zł netto")).toEqual(["399 zł"]);
+    expect(literalyCen("{ id: 'x', price: 399 }")).toEqual(["price: 399"]);
+    expect(literalyCen("Cena ${NAJTANSZY_PAKIET.price} zł netto")).toEqual([]);
+  });
+
+  it("w src (poza plans.ts, testami, content.ts i data/legal) nie ma literałów cen pakietów", () => {
+    const trafienia = plikiKodu(SRC).flatMap((plik) => {
+      const sciezka = relative(SRC, plik);
+      if (DLUG_LITERALOW.has(sciezka)) return [];
+      const znalezione = literalyCen(readFileSync(plik, "utf8"));
+      return znalezione.length ? [`${sciezka}: ${znalezione.join(", ")}`] : [];
+    });
+    expect(trafienia).toEqual([]);
   });
 });

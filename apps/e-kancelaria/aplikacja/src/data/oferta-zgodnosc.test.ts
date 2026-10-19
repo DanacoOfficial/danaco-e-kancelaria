@@ -1,5 +1,9 @@
 import { describe, it, expect } from "vitest";
+import { readFileSync, readdirSync } from "node:fs";
+import { join } from "node:path";
 import { BASE_PLANS, PREMIUM_PLAN, ADDONS, PRODUKTY_DOKUPIENIA, CECHA_PRIORYTETU } from "./plans";
+import { cechyPakietu } from "../app/cennik/porownanie";
+import { pricingFaq } from "../app/cennik/faq-cennika";
 import {
   GRANICA_SESJI_Z_KWOTA_NETTO_S as GRANICA_WITRYNY,
   kwotaBruttoZamowienia, kwotaOplaconaZgodna as kwotaOplaconaWitryny, kwotaZamowienia as kwotaWitryny, nazwaZamowienia as nazwaWitryny,
@@ -99,5 +103,55 @@ describe("Worker — dodatki i dokupienia", () => {
   it("produkt dokupienia nie jest pakietem kreatora", () => {
     expect(produktDokupienia("rozbudowa-analizy")).toBe(true);
     expect(planDozwolony("rozbudowa-analizy")).toBe(false);
+  });
+});
+
+// KONW-1: nazwy i zakres pakietów na /cennik pochodzą z plans.ts, bez ręcznie wpisanych opisów.
+describe("cennik: pakiety z katalogu", () => {
+  const SRC = join(__dirname, "..");
+  const cennik = readFileSync(join(SRC, "app/cennik/page.tsx"), "utf8");
+
+  function pliki(katalog: string): string[] {
+    return readdirSync(katalog, { withFileTypes: true }).flatMap((w) => {
+      const s = join(katalog, w.name);
+      if (w.isDirectory()) return pliki(s);
+      return /\.(tsx?|md)$/.test(w.name) && !w.name.includes(".test.") ? [s] : [];
+    });
+  }
+
+  it("każdy pakiet z BASE_PLANS jest na /cennik pod nazwą, tagiem i zakresem z plans.ts", () => {
+    expect(cennik).toContain("BASE_PLANS.map((plan)");
+    expect(cennik).toContain("name: plan.name");
+    expect(cennik).toContain("features: plan.features");
+    expect(cennik).toContain("tagline: plan.tagline");
+    expect(cennik).not.toMatch(/Enterprise( Plus)?"/);
+    for (const p of BASE_PLANS) expect(p.name.length).toBeGreaterThan(0);
+  });
+
+  it("opis pakietu z pismem nie obiecuje „Analiza + Strategia”, bo plans.ts tego nie deklaruje", () => {
+    const pro = BASE_PLANS.find((p) => p.id === "pro")!;
+    const strategia = BASE_PLANS.find((p) => p.id === "standard")!;
+    expect(cechyPakietu(pro).join(" ")).not.toMatch(/strategi/i);
+    expect(pro.features.join(" ")).not.toContain(strategia.name);
+    expect(cennik).not.toContain("Analiza + Strategia");
+  });
+
+  it("pakiet z orzecznictwem dziedziczy zakres „Analiza + Strategia” zgodnie z plans.ts", () => {
+    const enterprise = BASE_PLANS.find((p) => p.id === "enterprise")!;
+    expect(cechyPakietu(enterprise)).toContain("Warianty strategii A / B / C z oceną szans");
+  });
+
+  it("nazwa „Pakiet Sprawy” nie występuje w src (poza testami); pakiet nazywa się jak w plans.ts", () => {
+    // Znany dług poza pakietem ofert (komentarz typu i opis w /jakie-sprawy); lista może tylko maleć.
+    const DLUG = new Set(["/app/jakie-sprawy/page.tsx", "/types/index.ts"]);
+    const trafienia = pliki(SRC).filter((plik) => /Pakiet(u|em|cie)? Sprawy/.test(readFileSync(plik, "utf8")));
+    expect(trafienia.map((t) => t.replace(SRC, "")).filter((t) => !DLUG.has(t))).toEqual([]);
+    expect(BASE_PLANS.find((p) => p.id === "pakiet-sprawy")?.name).toBe("Kompleksowa pomoc");
+  });
+
+  it("pytania cennika używają nazw z plans.ts", () => {
+    const tresc = pricingFaq.map((f) => `${f.q} ${f.a}`).join(" ");
+    expect(tresc).toContain(BASE_PLANS.find((p) => p.id === "standard")!.name);
+    expect(tresc).toContain(BASE_PLANS.find((p) => p.id === "pro")!.name);
   });
 });

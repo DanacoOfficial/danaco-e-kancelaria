@@ -1,3 +1,5 @@
+import { NAJTANSZY_PAKIET } from "@/data/plans";
+import { tytulZMarka } from "../tytul-z-marka";
 import type { Metadata } from "next";
 import { dataStrony } from "@/lib/daty-zmian";
 import Link from "next/link";
@@ -19,7 +21,7 @@ import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import PrzepisyPoradnika from "@/components/seo/PrzepisyPoradnika";
 import ZastrzezeniePrawne from "@/components/ZastrzezeniePrawne";
-import { breadcrumbSchema } from "@/lib/schema";
+import { breadcrumbSchema, ORGANIZACJA_ID } from "@/lib/schema";
 import PomocPrawnaWMiescie from "@/components/seo/PomocPrawnaWMiescie";
 import SekcjaFaq from "@/components/seo/SekcjaFaq";
 import AnimacjaMarki from "@/components/media/AnimacjaMarki";
@@ -30,7 +32,7 @@ import { MINUT_ANALIZY, MIN_ANALIZY } from "@/data/czas-realizacji";
 /* ─── METADATA ───────────────────────────────────────────────── */
 
 export const metadata: Metadata = {
-  title: "Elektroniczny nakaz zapłaty z e-Sądu (EPU) — sprzeciw",
+  title: { absolute: tytulZMarka("Elektroniczny nakaz zapłaty z e-Sądu (EPU) — sprzeciw") },
   description:
     "e-Sąd w Lublinie i EPU: jak działa, co zrobić, gdy przychodzi nakaz zapłaty, jak wnieść sprzeciw i uniknąć egzekucji komorniczej. Art. 505(28)–505(39) KPC.",
   keywords: [
@@ -91,15 +93,7 @@ const articleSchema = {
     name: "Zespół e-kancelaria.app",
     url: "https://e-kancelaria.app",
   },
-  publisher: {
-    "@type": "Organization",
-    name: "e-kancelaria.app",
-    url: "https://e-kancelaria.app",
-    logo: {
-      "@type": "ImageObject",
-      url: "https://e-kancelaria.app/og-image.png",
-    },
-  },
+  publisher: { "@id": ORGANIZACJA_ID },
   mainEntityOfPage: {
     "@type": "WebPage",
     "@id":
@@ -793,7 +787,7 @@ export default function ESadElektronicznyNakazZaplatyPage() {
                     className="text-base leading-relaxed mb-6"
                     style={{ color: "var(--color-text-light-secondary)" }}
                   >
-                    Przygotujemy skuteczny sprzeciw w {MINUT_ANALIZY} — od 149 zł netto.
+                    Przygotujemy skuteczny sprzeciw w {MINUT_ANALIZY} — od {NAJTANSZY_PAKIET.price} zł netto.
                     Analiza prawnicza roszczenia (przedawnienie, legitymacja,
                     wady cesji), gotowe pismo do wysyłki listem poleconym do
                     Sądu Rejonowego Lublin-Zachód.
@@ -1462,7 +1456,7 @@ export default function ESadElektronicznyNakazZaplatyPage() {
                     className="text-xs mt-3"
                     style={{ color: "var(--color-text-muted)" }}
                   >
-                    Sprzeciw od 149 zł netto · Analiza prawnicza + gotowe pismo · Płatność po wycenie
+                    Sprzeciw od {NAJTANSZY_PAKIET.price} zł netto · Analiza prawnicza + gotowe pismo · Płatność po wycenie
                   </p>
                 </section>
 
@@ -1507,7 +1501,7 @@ export default function ESadElektronicznyNakazZaplatyPage() {
                       style={{ color: "var(--color-text-light-secondary)" }}
                     >
                       Prześlij skan nakazu. Analiza + gotowe pismo do Sądu
-                      Lublin-Zachód — od 149 zł netto.
+                      Lublin-Zachód — od {NAJTANSZY_PAKIET.price} zł netto.
                     </p>
                     <Link
                       href="/zgloszenie?topic=pismo-sad&podtyp=nakaz-zaplaty"

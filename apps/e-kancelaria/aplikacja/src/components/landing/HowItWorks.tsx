@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { ChevronRight, X, FileText, CreditCard, Download, ArrowRight } from "lucide-react";
-import { opisMetodPlatnosci } from "@/data/metody-platnosci";
-import { NAJTANSZY_PAKIET_Z_PISMEM, NAJTANSZY_PAKIET_ZE_STRATEGIA } from "@/data/plans";
+import { METODY_PLATNOSCI_PASEK, opisMetodPlatnosci } from "@/data/metody-platnosci";
+import { useModal } from "@/hooks/useModal";
+import { NAJTANSZY_PAKIET, NAJTANSZY_PAKIET_Z_PISMEM, NAJTANSZY_PAKIET_ZE_STRATEGIA } from "@/data/plans";
 import { CZAS_ANALIZY, OPIS_CZASU_ANALIZY } from "@/data/czas-realizacji";
 
 const steps = [
@@ -25,8 +26,8 @@ const steps = [
     title: "Opłać analizę",
     desc: "Kartą, BLIKiem, Google Pay lub Apple Pay. Jedna opłata — bez ukrytych kosztów, bez abonamentu.",
     accent: false,
-    details: `Płatność jednorazowa — od 149 zł netto. Obsługujemy: ${opisMetodPlatnosci()}. Żadnych abonamentów, żadnych ukrytych opłat.`,
-    bullets: ["Karta, BLIK, Google Pay, Apple Pay", "Jedna opłata: od 149 zł netto", "Bezpieczne płatności Stripe", "Bez abonamentu i ukrytych kosztów"],
+    details: `Płatność jednorazowa — od ${NAJTANSZY_PAKIET.price} zł netto. Obsługujemy: ${opisMetodPlatnosci()}. Żadnych abonamentów, żadnych ukrytych opłat.`,
+    bullets: [METODY_PLATNOSCI_PASEK, `Jedna opłata: od ${NAJTANSZY_PAKIET.price} zł netto`, "Bezpieczne płatności Stripe", "Bez abonamentu i ukrytych kosztów"],
   },
   {
     num: "03",
@@ -42,20 +43,7 @@ const steps = [
 
 export default function HowItWorks() {
   const [selected, setSelected] = useState<(typeof steps)[0] | null>(null);
-  const zamknijRef = useRef<HTMLButtonElement>(null);
-
-  // Okno szczegółów kroku: fokus na przycisku zamknięcia, Escape zamyka, po zamknięciu fokus wraca na kafel (jak w CaseTypesGrid).
-  useEffect(() => {
-    if (!selected) return;
-    const wywolujacy = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    zamknijRef.current?.focus();
-    const naKlawisz = (e: KeyboardEvent) => { if (e.key === "Escape") setSelected(null); };
-    document.addEventListener("keydown", naKlawisz);
-    return () => {
-      document.removeEventListener("keydown", naKlawisz);
-      if (wywolujacy?.isConnected) wywolujacy.focus();
-    };
-  }, [selected]);
+  const kontenerRef = useModal<HTMLDivElement>(selected !== null, () => setSelected(null));
 
   return (
     <section id="jak-to-dziala" className="py-24 bg-[var(--color-bg-page)]">
@@ -78,17 +66,14 @@ export default function HowItWorks() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 relative">
           {steps.map((step, i) => (
             <div key={step.num} className="relative flex group">
-              <button
-                type="button"
-                aria-haspopup="dialog"
-                onClick={() => setSelected(step)}
-                className={`flex-1 p-8 border relative overflow-hidden cursor-pointer text-left transition-all duration-500 hover:shadow-xl hover:-translate-y-1 ${
+              <div
+                className={`flex-1 p-8 border relative overflow-hidden text-left transition-all duration-500 hover:shadow-xl hover:-translate-y-1 ${
                   step.accent
                     ? "bg-[var(--color-brand-gold)]/50 border-[var(--color-brand-gold)]/35 text-[var(--color-text-primary)] rounded-[1.5rem] hover:bg-[var(--color-brand-gold)]/60"
                     : "bg-[var(--color-bg-surface)] border-[var(--color-border-subtle)] rounded-[var(--radius-card)] hover:border-[var(--color-brand-gold)]/30"
                 }`}
               >
-                <div className="absolute top-3 right-4 z-10 text-[9px] font-bold opacity-40 group-hover:opacity-60 transition-opacity znak-marki" aria-hidden="true" />
+                <div className="absolute top-3 right-4 z-10 text-xs font-bold opacity-40 group-hover:opacity-60 transition-opacity znak-marki" aria-hidden="true" />
                 <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[var(--color-brand-gold)]/0 via-[var(--color-brand-gold)]/40 to-[var(--color-brand-gold)]/0 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
                 <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none bg-gradient-to-br from-white/10 via-transparent to-transparent" />
                 <div
@@ -114,12 +99,25 @@ export default function HowItWorks() {
                   <p className={`text-sm leading-relaxed ${step.accent ? "text-[#0C1F14]/70" : "text-[var(--color-text-secondary)]"}`}>
                     {step.desc}
                   </p>
-                  <div className="mt-4 flex items-center gap-1 text-xs font-medium text-[var(--color-brand-primary)] opacity-0 group-hover:opacity-100 transition-all duration-300 translate-y-1 group-hover:translate-y-0">
-                    Dowiedz się więcej
-                    <svg width="12" height="12" viewBox="0 0 12 12" fill="none" className="transition-transform duration-300 group-hover:translate-x-1">
+                  {/* Szczegóły w HTML (bez JS i dla wyszukiwarek); okno jest tylko dodatkiem */}
+                  <details className="mt-4 mb-8 text-sm">
+                    <summary className="cursor-pointer text-xs font-semibold text-[var(--color-brand-primary)]">Co dokładnie się dzieje</summary>
+                    <p className={`mt-2 leading-relaxed ${step.accent ? "text-[#0C1F14]/80" : "text-[var(--color-text-secondary)]"}`}>{step.details}</p>
+                    <ul className="mt-2 list-disc pl-5 space-y-1">
+                      {step.bullets.map((b) => <li key={b}>{b}</li>)}
+                    </ul>
+                  </details>
+                  <button
+                    type="button"
+                    aria-haspopup="dialog"
+                    onClick={() => setSelected(step)}
+                    className="mb-6 flex items-center gap-1 text-xs font-medium text-[var(--color-brand-primary)] cursor-pointer"
+                  >
+                    Dowiedz się więcej<span className="sr-only">: {step.title}</span>
+                    <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true" className="transition-transform duration-300 group-hover:translate-x-1">
                       <path d="M2 6h7m0 0L6 3m3 3L6 9" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
                     </svg>
-                  </div>
+                  </button>
                 </div>
 
                 {/* Time badge — bottom right */}
@@ -130,7 +128,7 @@ export default function HowItWorks() {
                 }`}>
                   ⚡ {step.time}
                 </span>
-              </button>
+              </div>
 
               {i < steps.length - 1 && (
                 <div className="hidden md:flex items-center justify-center absolute -right-3.5 top-1/2 -translate-y-1/2 z-10 w-7 h-7 rounded-full bg-[var(--color-bg-page)] border border-[var(--color-border-default)] text-[var(--color-text-muted)]">
@@ -163,6 +161,7 @@ export default function HowItWorks() {
         <div className="fixed inset-0 z-[var(--z-modal)] flex items-center justify-center p-4" onClick={(e) => e.target === e.currentTarget && setSelected(null)}>
           <div className="absolute inset-0 bg-black/30 backdrop-blur-sm animate-fade-in" />
           <div
+            ref={kontenerRef}
             role="dialog"
             aria-modal="true"
             aria-labelledby="krok-tytul"
@@ -179,7 +178,7 @@ export default function HowItWorks() {
                 </div>
                 <h3 id="krok-tytul" className="text-xl font-bold">{selected.title}</h3>
               </div>
-              <button ref={zamknijRef} type="button" aria-label="Zamknij szczegóły" onClick={() => setSelected(null)} className="p-1.5 rounded-lg hover:bg-[var(--color-bg-surface-2)] text-[var(--color-text-muted)] transition-colors">
+              <button type="button" aria-label="Zamknij szczegóły" onClick={() => setSelected(null)} className="p-1.5 rounded-lg hover:bg-[var(--color-bg-surface-2)] text-[var(--color-text-muted)] transition-colors">
                 <X size={20} />
               </button>
             </div>

@@ -3,11 +3,9 @@
 import OfertaDodatkowa from "@/components/produkty/OfertaDodatkowa";
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import {
   Check,
-  Minus,
-  Star,
   ArrowRight,
   CheckCircle2,
   ChevronDown,
@@ -17,7 +15,6 @@ import {
   Sparkles,
   Plus,
   RefreshCw,
-  User,
   Zap,
   FileText,
   Lock,
@@ -29,15 +26,17 @@ import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import CenaNetto, { DopisekNetto } from "@/components/ui/CenaNetto";
 import type { FAQItem } from "@/types";
+import { pricingFaq } from "./faq-cennika";
+import { wierszePorownania } from "./porownanie";
 import SekcjaAnimacji from "@/components/media/SekcjaAnimacji";
 import FilmMarki from "@/components/media/FilmMarki";
 import { animacje, filmy } from "@/data/media";
 import { cities } from "@/data/cities";
 import { topics } from "@/data/topics";
 import {
-  BASE_PLANS, CECHA_PRIORYTETU, PLAKIETKA_PAKIETU_Z_PISMEM, PREMIUM_PLAN, ROZBUDOWA_ANALIZY, dodatekPoId, planPoId,
+  BASE_PLANS, PLAKIETKA_PAKIETU_Z_PISMEM, PREMIUM_PLAN, ROZBUDOWA_ANALIZY, dodatekPoId, planPoId,
 } from "@/data/plans";
-import { CZAS_ANALIZY, CZAS_KONSULTACJI, KROTKO_CZAS_ANALIZY, POCZATEK_LICZENIA } from "@/data/czas-realizacji";
+import { CZAS_ANALIZY, CZAS_KONSULTACJI, KONSULTACJA, OKRES_PYTAN_KONSULTACJI, KROTKO_CZAS_ANALIZY, POCZATEK_LICZENIA } from "@/data/czas-realizacji";
 
 const kwota = (zl: number) => String(zl).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
 
@@ -73,123 +72,33 @@ interface AddonDisplay {
   features: string[];
 }
 
-interface ComparisonRow {
-  feature: string;
-  values: Record<string, boolean | string>;
-}
-
-interface ComparisonGroup {
-  label: string;
-  rows: ComparisonRow[];
-}
-
-// FAQItem imported from @/types — { q, a }
 
 /* ─── DATA ─────────────────────────────────────────────────────────────── */
 
-const packages: Package[] = [
-  {
-    id: "basic",
-    tier: "Basic",
-    name: planPoId("basic").name,
-    price: planPoId("basic").price,
-    subtitle: "",
-    tagline: "Wiesz, na czym stoisz",
-    badge: null,
-    isPopular: false,
-    features: [
-      "3 przebiegi analizy dokumentu",
-      "Diagnostyka 7 warstw procesowych",
-      "Cytaty z precyzyjnym wskazaniem miejsca",
-      "Oś chronologiczna zdarzeń",
-      "Konkretna rekomendacja pierwszego kroku",
-      "Artykuły prawne KC / KPC / KK / KPA",
-      "Raport PDF",
-    ],
-    ctaLabel: "Wybierz pakiet",
-    ctaVariant: "secondary",
-  },
-  {
-    id: "standard",
-    tier: "Standard",
-    name: planPoId("standard").name,
-    price: planPoId("standard").price,
-    subtitle: "",
-    tagline: "Wiesz, co robić, kiedy i dlaczego",
-    badge: "Polecany",
-    isPopular: false,
-    features: [
-      `Wszystko z „${planPoId("basic").name}”`,
-      "Identyfikacja przemilczeń w dokumencie",
-      "Zestawienie twardych danych i rejestr niespójności",
-      "Dekonstrukcja stanowiska strony przeciwnej",
-      "Warianty strategii A / B / C z oceną szans",
-      "Środki ofensywne i roszczenia uboczne — zarys",
-      "Raport PDF rozszerzony",
-    ],
-    ctaLabel: "Wybierz pakiet",
-    ctaVariant: "primary",
-  },
-  {
-    id: "pro",
-    tier: "Pro",
-    name: planPoId("pro").name,
-    price: planPoId("pro").price,
-    subtitle: "",
-    tagline: "Gotowe do złożenia w sądzie",
-    badge: PLAKIETKA_PAKIETU_Z_PISMEM,
-    isPopular: true,
-    features: [
-      `Wszystko z „${planPoId("standard").name}”`,
-      "Kompletny zestaw argumentów procesowych",
-      "Gotowe pismo — sprzeciw, apelacja, odpowiedź, zażalenie",
-      "Z petitum, komparycją i uzasadnieniem",
-      "Format PDF — gotowy do wydruku i złożenia",
-    ],
-    ctaLabel: "Wybierz pakiet",
-    ctaVariant: "secondary",
-  },
-  {
-    id: "enterprise",
-    tier: "Enterprise",
-    name: planPoId("enterprise").name,
-    price: planPoId("enterprise").price,
-    subtitle: "",
-    tagline: "Głębia prawna na poziomie kancelarii",
-    badge: null,
-    isPopular: false,
-    features: [
-      `Wszystko z „${planPoId("standard").name}”`,
-      "Wyroki SN i sądów apelacyjnych z sygnaturami",
-      "Analiza linii orzeczniczej w podobnych sprawach",
-      "Pełna dokumentacja prawna i doktryna",
-      "Środki ofensywne — pełne",
-    ],
-    ctaLabel: "Wybierz pakiet",
-    ctaVariant: "secondary",
-  },
-  {
-    id: "pakiet-sprawy",
-    tier: "Enterprise Plus",
-    name: planPoId("pakiet-sprawy").name,
-    price: planPoId("pakiet-sprawy").price,
-    subtitle: "",
-    tagline: "Analiza. Strategia. Pismo. Mapa. Karta.",
-    badge: "Kompletny",
-    isPopular: false,
-    accent: true,
-    features: [
-      "Trójprzebiegowa analiza krzyżowa dokumentów",
-      "Pełne orzecznictwo SN / SA z analizą linii",
-      "Gotowe pismo procesowe PDF",
-      "Mapa sprawy — 21 sekcji na salę sądową",
-      "Karta kontrolna teczki z terminami i czynnościami",
-      CECHA_PRIORYTETU,
-    ],
-    ctaLabel: "Wybierz pakiet",
-    ctaVariant: "gold",
-  },
-];
+const TIER: Record<string, string> = {
+  basic: "Podstawowy",
+  standard: "Ze strategią",
+  pro: "Z pismem",
+  enterprise: "Z orzecznictwem",
+  "pakiet-sprawy": "Pełny zakres",
+};
+
+// Nazwy, ceny, hasła, plakietki i zakres pakietów pochodzą z katalogu (data/plans.ts), tak jak w Workerze.
+const packages: Package[] = BASE_PLANS.map((plan) => ({
+  id: plan.id,
+  tier: TIER[plan.id] ?? plan.name,
+  name: plan.name,
+  price: plan.price,
+  subtitle: "",
+  tagline: plan.tagline,
+  badge: plan.badge ?? null,
+  isPopular: plan.badge === PLAKIETKA_PAKIETU_Z_PISMEM,
+  accent: plan.color === "gold",
+  features: plan.features,
+  ctaLabel: "Wybierz pakiet",
+  ctaVariant: plan.color === "gold" ? "gold" : plan.id === "standard" ? "primary" : "secondary",
+}));
+
 
 const addons: AddonDisplay[] = [
   {
@@ -230,128 +139,9 @@ const addons: AddonDisplay[] = [
   // cennika — NIE jest addon-em, tylko osobnym pakietem dla spraw najwyższej stawki.
 ];
 
-const comparisonGroups: ComparisonGroup[] = [
-  {
-    label: "Analiza dokumentów",
-    rows: [
-      {
-        feature: "Przebiegi analizy",
-        values: { basic: "3", standard: "3", pro: "3", enterprise: "3", "pakiet-sprawy": "3 + krzyżowa" },
-      },
-      {
-        feature: "Cytaty z precyzyjnym wskazaniem miejsca",
-        values: { basic: true, standard: true, pro: true, enterprise: true, "pakiet-sprawy": true },
-      },
-      {
-        feature: "Identyfikacja przemilczeń",
-        values: { basic: false, standard: true, pro: true, enterprise: true, "pakiet-sprawy": true },
-      },
-      {
-        feature: "Oś chronologiczna",
-        values: { basic: true, standard: true, pro: true, enterprise: true, "pakiet-sprawy": "scalona" },
-      },
-    ],
-  },
-  {
-    label: "Sprzeczności i niespójności",
-    rows: [
-      {
-        feature: "Zestawienie twardych danych",
-        values: { basic: false, standard: true, pro: true, enterprise: true, "pakiet-sprawy": "scalona" },
-      },
-      {
-        feature: "Rejestr niespójności do użycia w piśmie",
-        values: { basic: false, standard: true, pro: true, enterprise: true, "pakiet-sprawy": "pełny" },
-      },
-    ],
-  },
-  {
-    label: "Strategia prawna",
-    rows: [
-      {
-        feature: "Diagnostyka 7 warstw procesowych",
-        values: { basic: true, standard: true, pro: true, enterprise: true, "pakiet-sprawy": true },
-      },
-      {
-        feature: "Dekonstrukcja stanowiska przeciwnika",
-        values: { basic: false, standard: true, pro: true, enterprise: "pogłębiona", "pakiet-sprawy": "pogłębiona" },
-      },
-      {
-        feature: "Warianty strategii A / B / C",
-        values: { basic: false, standard: true, pro: true, enterprise: true, "pakiet-sprawy": "z rekomendacją" },
-      },
-      {
-        feature: "Środki ofensywne i roszczenia uboczne",
-        values: { basic: false, standard: "zarys", pro: "zarys", enterprise: "pełne", "pakiet-sprawy": "pełne" },
-      },
-      {
-        feature: "Prognoza prawdopodobnego wyniku",
-        values: { basic: false, standard: false, pro: false, enterprise: false, "pakiet-sprawy": true },
-      },
-    ],
-  },
-  {
-    label: "Orzecznictwo i źródła",
-    rows: [
-      {
-        feature: "Artykuły prawne (KC / KPC / KK / KPA)",
-        values: { basic: true, standard: true, pro: true, enterprise: "pełna dok.", "pakiet-sprawy": "pełna dok." },
-      },
-      {
-        feature: "Wyroki SN / SA z sygnaturami",
-        values: { basic: false, standard: false, pro: false, enterprise: true, "pakiet-sprawy": true },
-      },
-      {
-        feature: "Analiza linii orzeczniczej",
-        values: { basic: false, standard: false, pro: false, enterprise: true, "pakiet-sprawy": true },
-      },
-    ],
-  },
-  {
-    label: "Dokumenty wyjściowe",
-    rows: [
-      {
-        feature: "Gotowe pismo procesowe PDF",
-        values: { basic: false, standard: false, pro: true, enterprise: false, "pakiet-sprawy": true },
-      },
-      {
-        feature: "Mapa sprawy — na salę sądową",
-        values: { basic: false, standard: false, pro: false, enterprise: false, "pakiet-sprawy": true },
-      },
-      {
-        feature: "Karta kontrolna teczki",
-        values: { basic: false, standard: false, pro: false, enterprise: false, "pakiet-sprawy": true },
-      },
-      {
-        feature: "Raport PDF",
-        values: { basic: true, standard: "rozszerzony", pro: "PDF", enterprise: "pogłębiony", "pakiet-sprawy": "kompletny" },
-      },
-    ],
-  },
-];
 
-const pricingFaq: FAQItem[] = [
-  {
-    q: "Czym różni się Standard od Pro?",
-    a: "Standard daje kompletną strategię prawną — rejestr niespójności, warianty A/B/C i dekonstrukcję stanowiska przeciwnika. Pro zawiera to wszystko, plus gotowe pismo procesowe PDF z petitum, komparycją i uzasadnieniem — wydrukuj, podpisz, złóż.",
-  },
-  {
-    q: "Czy muszę wybrać pakiet przed wgraniem dokumentów?",
-    a: "Nie. Wybierasz pakiet w ostatnim kroku formularza — po opisaniu sprawy i wgraniu dokumentów. Przed zapłatą widzisz cenę netto, kwotę VAT 23% i cenę brutto do zapłaty. Możesz też dodać rozszerzenie Lex Boost lub Lex Boost+ na tym samym ekranie.",
-  },
-  {
-    q: "Co to jest Rozbudowa analizy i kiedy jej używać?",
-    a: `Rozbudowa to mechanizm powrotu do platformy przy każdym nowym dokumencie lub zmianie stanu sprawy — za ${ROZBUDOWA_ANALIZY.price} zł netto, bez zamawiania pełnej analizy od nowa. Platforma pamięta kontekst poprzedniej analizy. Dostępna dla wszystkich pakietów płatnych przez link w e-mailu z wynikami.`,
-  },
-  {
-    q: "Co jeśli mam więcej niż jeden dokument?",
-    a: "W jednym zgłoszeniu możesz dołączyć wiele dokumentów dotyczących sprawy; cena zależy od pakietu, nie od liczby plików. Pakiet Sprawy obejmuje analizę krzyżową dokumentów. Do zakończonej sprawy kolejne pisma dodasz Rozbudową analizy.",
-  },
-  {
-    q: "Jaki jest zakres usługi?",
-    a: "Kancelaria pomocy prawnej online przygotowuje analizę prawną sprawy, wskazuje terminy i ryzyka, a w pakietach z pismem — projekt pisma procesowego w formacie PDF. Zastępstwo procesowe nie jest częścią oferty.",
-  },
-];
+const comparisonRows = wierszePorownania();
+
 
 /* ─── SECTIONS ─────────────────────────────────────────────────────────── */
 
@@ -503,7 +293,7 @@ function PackageCard({ pkg }: { pkg: Package }) {
     );
   }
 
-  /* ── Pakiet Sprawy (accent) — ciemne tło, złota ramka ── */
+  /* ── Pakiet z akcentem (accent) — ciemne tło, złota ramka ── */
   if (isDark) {
     return (
       <div className="relative flex flex-col h-full p-7 rounded-2xl bg-[var(--color-bg-hero)] border border-[var(--color-brand-gold)]/40 shadow-xl hover:border-[var(--color-brand-gold)]/70 hover:shadow-2xl transition-all duration-300 hover:-translate-y-1">
@@ -602,21 +392,18 @@ function ComparisonTable() {
   ];
 
   return (
-    /* kontener przewijalny — max 520px wysokości, scroll pionowy + poziomy */
-    <div
-      className="relative overflow-auto rounded-2xl border border-[var(--color-border-subtle)] shadow-md"
-      style={{ maxHeight: "520px" }}
-    >
+    /* kontener przewijany poziomo; pierwsza kolumna zostaje na miejscu */
+    <div className="relative overflow-x-auto rounded-2xl border border-[var(--color-border-subtle)] shadow-md">
       <table className="w-full min-w-[820px] border-collapse">
 
-        {/* ── HEADER — sticky w kontenerze ───────────────────── */}
+        {/* ── HEADER ─────────────────────────────────────────── */}
         <thead>
           <tr>
             {cols.map(({ id, pkg }) =>
               pkg === null ? (
                 <th
                   key={id}
-                  className="sticky top-0 z-20 text-left py-5 pl-5 pr-6 w-[220px] text-sm font-bold uppercase tracking-widest text-[var(--color-text-light-muted)] bg-[#1e3828]"
+                  className="sticky left-0 z-20 text-left py-5 pl-5 pr-6 w-[220px] text-sm font-bold uppercase tracking-widest text-[var(--color-text-light-muted)] bg-[#1e3828]"
                   style={{ boxShadow: "0 2px 0 rgba(255,255,255,0.08)" }}
                 >
                   Funkcja
@@ -624,7 +411,7 @@ function ComparisonTable() {
               ) : (
                 <th
                   key={id}
-                  className={`sticky top-0 z-20 py-5 px-3 text-center align-bottom ${
+                  className={`py-5 px-3 text-center align-bottom ${
                     pkg.isPopular ? "bg-[#243f30]" : "bg-[#1e3828]"
                   }`}
                   style={{ boxShadow: "0 2px 0 rgba(255,255,255,0.08)" }}
@@ -663,71 +450,56 @@ function ComparisonTable() {
 
         {/* ── BODY ───────────────────────────────────────────── */}
         <tbody>
-          {comparisonGroups.flatMap((group, gi) => [
-            /* Group header row */
-            <tr key={`group-${group.label}`}>
-              <td
-                colSpan={cols.length}
-                className={`pl-5 pb-2 text-[11px] font-bold uppercase tracking-widest text-[var(--color-brand-gold-ink)] bg-[var(--color-bg-surface-2)] border-b border-[var(--color-border-subtle)] ${
-                  gi === 0 ? "pt-5" : "pt-7"
-                }`}
-              >
-                {group.label}
-              </td>
-            </tr>,
-
-            /* Feature rows */
-            ...group.rows.map((row, ri) => (
-              <tr
-                key={`row-${group.label}-${row.feature}`}
-                className={`group border-b border-[var(--color-border-subtle)] transition-colors hover:bg-[var(--color-brand-primary)]/[0.03] ${
-                  ri % 2 === 0 ? "bg-white" : "bg-[var(--color-bg-surface-2)]"
-                }`}
-              >
-                {cols.map(({ id, pkg }) => {
-                  if (pkg === null) {
-                    return (
-                      <td
-                        key={id}
-                        className="py-3.5 pl-5 pr-4 text-sm font-semibold text-[var(--color-text-primary)]"
-                      >
-                        {row.feature}
-                      </td>
-                    );
-                  }
-                  const val = row.values[id];
+          {comparisonRows.map((row, ri) => (
+            <tr
+              key={`row-${row.cecha}`}
+              className={`group border-b border-[var(--color-border-subtle)] transition-colors hover:bg-[var(--color-brand-primary)]/[0.03] ${
+                ri % 2 === 0 ? "bg-white" : "bg-[var(--color-bg-surface-2)]"
+              }`}
+            >
+              {cols.map(({ id, pkg }) => {
+                if (pkg === null) {
                   return (
-                    <td
+                    <th
                       key={id}
-                      className={`py-3.5 px-3 text-center ${
-                        pkg.isPopular
-                          ? "bg-[var(--color-brand-gold)]/[0.06] group-hover:bg-[var(--color-brand-gold)]/[0.10]"
-                          : ""
+                      scope="row"
+                      className={`sticky left-0 z-10 py-3.5 pl-5 pr-4 text-left text-sm font-semibold text-[var(--color-text-primary)] ${
+                        ri % 2 === 0 ? "bg-white" : "bg-[var(--color-bg-surface-2)]"
                       }`}
                     >
-                      {/* Znak graficzny sam nic nie mowi czytnikowi ekranu: ikona
-                          nie ma nazwy, a „nie ma” bylo pusta kreska. Osoba niewidoma
-                          nie dowiadywala sie, co zawiera pakiet — na stronie, na
-                          ktorej klient decyduje o zakupie. Stad tekst dla czytnika. */}
-                      {val === true ? (
-                        <>
-                          <Check size={16} className="mx-auto text-[var(--color-brand-primary)]" strokeWidth={2.5} aria-hidden="true" />
-                          <span className="sr-only">jest w pakiecie</span>
-                        </>
-                      ) : val === false ? (
-                        <>
-                          <span className="block mx-auto w-4 h-px bg-[var(--color-text-muted)]/40 mt-2" aria-hidden="true" />
-                          <span className="sr-only">nie ma w pakiecie</span>
-                        </>
-                      ) : (
-                        <span className="text-[12px] font-semibold text-[var(--color-text-secondary)]">{val}</span>
-                      )}
-                    </td>
+                      {row.cecha}
+                    </th>
                   );
-                })}
-              </tr>
-            )),
-          ])}
+                }
+                const val = row.wartosci[id];
+                return (
+                  <td
+                    key={id}
+                    className={`py-3.5 px-3 text-center ${
+                      pkg.isPopular
+                        ? "bg-[var(--color-brand-gold)]/[0.06] group-hover:bg-[var(--color-brand-gold)]/[0.10]"
+                        : ""
+                    }`}
+                  >
+                    {/* Znak graficzny sam nic nie mówi czytnikowi ekranu, stąd tekst dla czytnika. */}
+                    {val === true ? (
+                      <>
+                        <Check size={16} className="mx-auto text-[var(--color-brand-primary)]" strokeWidth={2.5} aria-hidden="true" />
+                        <span className="sr-only">jest w pakiecie</span>
+                      </>
+                    ) : val === false ? (
+                      <>
+                        <span className="block mx-auto w-4 h-px bg-[var(--color-text-muted)]/40 mt-2" aria-hidden="true" />
+                        <span className="sr-only">nie ma w pakiecie</span>
+                      </>
+                    ) : (
+                      <span className="text-xs font-semibold text-[var(--color-text-secondary)]">{val}</span>
+                    )}
+                  </td>
+                );
+              })}
+            </tr>
+          ))}
         </tbody>
 
         {/* ── FOOTER / CTA ───────────────────────────────────── */}
@@ -771,10 +543,12 @@ function ComparisonTable() {
 
 function PricingFAQItem({
   item,
+  idOdpowiedzi,
   isOpen,
   onToggle,
 }: {
   item: FAQItem;
+  idOdpowiedzi: string;
   isOpen: boolean;
   onToggle: () => void;
 }) {
@@ -784,6 +558,7 @@ function PricingFAQItem({
         type="button"
         onClick={onToggle}
         aria-expanded={isOpen}
+        aria-controls={idOdpowiedzi}
         className="w-full flex items-center justify-between gap-4 py-5 text-left cursor-pointer group"
       >
         <span className="text-base font-semibold text-[var(--color-text-primary)] group-hover:text-[var(--color-brand-primary)] transition-colors leading-snug">
@@ -794,19 +569,10 @@ function PricingFAQItem({
           className={`shrink-0 text-[var(--color-text-muted)] transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`}
         />
       </button>
-      <AnimatePresence initial={false}>
-        {isOpen && (
-          <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: "auto", opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.22, ease: "easeInOut" }}
-            className="overflow-hidden"
-          >
-            <p className="pb-5 text-sm text-[var(--color-text-secondary)] leading-relaxed">{item.a}</p>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {/* Odpowiedź jest zawsze w DOM (indeksowanie i czytniki); zamknięta ma atrybut hidden. */}
+      <div id={idOdpowiedzi} hidden={!isOpen} className={isOpen ? "animate-fade-in" : undefined}>
+        <p className="pb-5 text-sm text-[var(--color-text-secondary)] leading-relaxed">{item.a}</p>
+      </div>
     </div>
   );
 }
@@ -870,8 +636,7 @@ export default function CennikPage() {
               </h1>
 
               <p className="text-lg text-[var(--color-text-light-secondary)] leading-relaxed mb-10 max-w-xl">
-                Pięć pakietów — od analizy sytuacji po Pakiet Sprawy z gotowym pismem i mapą na salę sądową.
-                Jednorazowa opłata. Bez subskrypcji.
+                {`Pakiety od „${BASE_PLANS[0].name}” po „${planPoId("pakiet-sprawy").name}” z gotowym pismem i mapą sprawy. Jednorazowa opłata. Bez subskrypcji.`}
               </p>
 
               <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
@@ -1118,21 +883,21 @@ export default function CennikPage() {
           </div>
         </section>
 
-        {/* ── SOCIAL PROOF — OPINIE I LICZBY ───────────────────────────── */}
+        {/* ── LICZBY ───────────────────────────── */}
         <section className="py-20 bg-[var(--color-bg-surface-2)]">
           <div className="mx-auto max-w-[var(--container-wide)] px-6">
             <div className="flex items-center gap-3 mb-4">
               <div className="w-10 h-px bg-[var(--color-brand-gold)]" />
               <span className="text-sm font-semibold uppercase tracking-[0.1em] text-[var(--color-brand-gold-ink)]">
-                Zaufali nam
+                Platforma w liczbach
               </span>
             </div>
             <h2 className="text-4xl md:text-5xl font-bold font-display leading-[1.05] mb-10 max-w-2xl">
-              Co mówią <span className="text-[var(--color-brand-gold-ink)]">klienci</span>
+              Zakres usługi <span className="text-[var(--color-brand-gold-ink)]">w skrócie</span>
             </h2>
 
             {/* Stats row */}
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-6 mb-12">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
               {[
                 { n: String(topics.length * cities.length), label: `dedykowanych ścieżek prawnych (${topics.length} kategorii × ${cities.length} miast)` },
                 { n: `do ${CZAS_ANALIZY.minuty} min`, label: `czas analizy ${POCZATEK_LICZENIA}` },
@@ -1150,54 +915,6 @@ export default function CennikPage() {
                 </div>
               ))}
             </div>
-
-            {/* Testimonials */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {[
-                {
-                  quote:
-                    "Dostałam nakaz zapłaty na 4 200 zł za pożyczkę sprzed 5 lat. Myślałam, że trzeba zapłacić. Analiza wskazała przedawnienie — napisali sprzeciw, sąd oddalił powództwo. Kosztowało 399 zł netto zamiast tysięcy.",
-                  author: "Anna",
-                  meta: "43 lata · Warszawa · sprzeciw od nakazu zapłaty",
-                },
-                {
-                  quote:
-                    "Szybkość mnie zaskoczyła. O 22:30 w niedzielę wgrałem dokumenty rozwodowe. Rano przed pracą miałem kompletny pozew z uzasadnieniem i listą dowodów. Nie musiałem brać wolnego żeby iść do prawnika.",
-                  author: "Tomasz",
-                  meta: "38 lat · Kraków · pozew rozwodowy",
-                },
-                {
-                  quote:
-                    "Zachowek po moim ojcu — kancelaria chciała 8 000 zł za prowadzenie sprawy. W pakiecie Kompleksowa pomoc za 549 zł netto dostałam pełną analizę, strategię i gotowy pozew. Sprawa rozstrzygnęła się na pierwszym terminie.",
-                  author: "Marta",
-                  meta: "55 lat · Wrocław · sprawa spadkowa (zachowek)",
-                },
-              ].map((t) => (
-                <figure
-                  key={t.author}
-                  className="group relative p-7 rounded-2xl bg-[var(--color-bg-surface)] border border-[var(--color-border-subtle)] flex flex-col transition-all duration-500 hover:shadow-xl hover:-translate-y-1 hover:border-[var(--color-brand-gold)]/40 overflow-hidden"
-                >
-                  <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none bg-gradient-to-br from-[var(--color-brand-gold)]/5 via-transparent to-transparent" />
-                  <div className="absolute top-4 right-5 text-[10px] font-bold opacity-30 select-none pointer-events-none znak-marki" aria-hidden="true" />
-                  <div className="relative text-5xl font-display text-[var(--color-brand-gold)]/30 leading-none mb-2">
-                    &ldquo;
-                  </div>
-                  <blockquote className="relative text-sm text-[var(--color-text-primary)] leading-relaxed mb-6 flex-1">
-                    {t.quote}
-                  </blockquote>
-                  <figcaption className="relative">
-                    <p className="text-sm font-bold text-[var(--color-text-primary)]">{t.author}</p>
-                    <p className="text-xs text-[var(--color-text-muted)]">{t.meta}</p>
-                  </figcaption>
-                </figure>
-              ))}
-            </div>
-
-            <p className="mt-8 text-xs text-[var(--color-text-muted)] italic">
-              Opinie pochodzą z okresu zamkniętego testu beta (Q1 2026). Imiona klientów zmienione
-              dla ochrony prywatności, treść oryginalna. Pełne opinie opublikujemy po uzyskaniu
-              zgód i weryfikacji.
-            </p>
           </div>
         </section>
 
@@ -1221,11 +938,11 @@ export default function CennikPage() {
                 <p className="text-xl text-[var(--color-text-secondary)] leading-relaxed mb-6">
                   Kiedy sprawa ma najwyższą stawkę — indywidualna analiza prawna
                   prowadzona osobiście. Pisemna konsultacja z odpowiedzią na
-                  Twoje pytania w ciągu 24 godzin.
+                  Twoje pytania {CZAS_KONSULTACJI.odpowiedz}.
                 </p>
                 <p className="text-base text-[var(--color-text-muted)] leading-relaxed mb-6">
                   To nie rozszerzenie żadnego pakietu — to osobny poziom usługi.
-                  Zawiera pełny Pakiet Sprawy (analiza, strategia, pismo, orzecznictwo),
+                  Zawiera pełną „{planPoId("pakiet-sprawy").name}” (analiza, strategia, pismo, orzecznictwo),
                   a na wierzchu indywidualną weryfikację prawnika eksperta.
                 </p>
                 <div className="p-5 rounded-2xl bg-[var(--color-bg-surface-2)] border border-[var(--color-border-subtle)]">
@@ -1277,18 +994,14 @@ export default function CennikPage() {
                       <DopisekNetto className="text-[var(--color-text-muted)]" />
                     </div>
                     <p className="text-sm text-[var(--color-text-muted)]">
-                      Jednorazowo · dostęp do eksperta na 7 dni
+                      Jednorazowo · dostęp do eksperta na {OKRES_PYTAN_KONSULTACJI}
                     </p>
                   </div>
 
                   <div className="py-5 border-t border-b border-[var(--color-border-subtle)] space-y-3 mb-6">
                     {[
-                      `Pisemna konsultacja prawna — odpowiedź ${CZAS_KONSULTACJI.odpowiedz}`,
-                      "Indywidualna analiza prowadzona osobiście",
-                      "Weryfikacja i rozszerzenie wyników platformy",
-                      "Rekomendacje taktyczne dopasowane do specyfiki sprawy",
-                      "Możliwość zadawania dodatkowych pytań przez 7 dni",
-                      `Zawiera pełny Pakiet Sprawy (${planPoId("pakiet-sprawy").price} zł netto w cenie)`,
+                      ...PREMIUM_PLAN.features.slice(0, -1),
+                      `Zawiera pełną „${planPoId("pakiet-sprawy").name}” (${planPoId("pakiet-sprawy").price} zł netto w cenie)`,
                     ].map((f) => (
                       <div key={f} className="flex items-start gap-2.5">
                         <Check size={16} className="text-[var(--color-brand-gold)] shrink-0 mt-0.5" />
@@ -1310,7 +1023,7 @@ export default function CennikPage() {
                     </Link>
                   </p>
                   <p className="mt-3 text-xs text-center text-[var(--color-text-muted)]">
-                    Po złożeniu zgłoszenia potwierdzimy dostępność eksperta w ciągu 2 godzin.
+                    {KONSULTACJA.potwierdzenie}
                   </p>
                 </div>
               </div>
@@ -1452,14 +1165,14 @@ export default function CennikPage() {
                   label: "Pismo procesowe PDF",
                   sub: "Edytowalny przed złożeniem w sądzie",
                   color: "var(--color-brand-gold-ink)",
-                  badge: "Pro · Pakiet Sprawy",
+                  badge: `${planPoId("pro").name} · ${planPoId("pakiet-sprawy").name}`,
                 },
                 {
                   Icon: Layers,
                   label: "Mapa sprawy + Karta kontrolna",
                   sub: "21 sekcji na salę sądową + terminy",
                   color: "var(--color-brand-gold-ink)",
-                  badge: "Tylko Pakiet Sprawy",
+                  badge: `Tylko ${planPoId("pakiet-sprawy").name}`,
                 },
               ].map(({ Icon, label, sub, color, badge }) => (
                 <div
@@ -1533,6 +1246,7 @@ export default function CennikPage() {
                   <PricingFAQItem
                     key={i}
                     item={item}
+                    idOdpowiedzi={`odpowiedz-cennik-${i}`}
                     isOpen={openFaq === i}
                     onToggle={() => setOpenFaq(openFaq === i ? null : i)}
                   />

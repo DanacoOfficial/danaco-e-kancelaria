@@ -155,6 +155,7 @@ async function sendViaResend(
         html: input.html,
         reply_to: input.replyTo,
       }),
+      signal: AbortSignal.timeout(15_000),
     });
     if (!resp.ok) {
       const text = await resp.text();

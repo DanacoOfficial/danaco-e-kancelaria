@@ -204,7 +204,7 @@ describe("GET /cases/:id oddaje dane do pisma tylko właścicielowi wyniku", () 
     const id = dodajSprawe(db, { status: "analyzing", dane_pisma: JSON.stringify(PELNE) });
     const tekst = await (await zapytaj(`/cases/${id}`, {}, srodowisko(db))).text();
     expect(tekst).not.toContain(PESEL);
-    expect(JSON.parse(tekst)).toEqual({ status: "analyzing", dokupienie: null, plan: "basic" });
+    expect(JSON.parse(tekst)).toEqual({ status: "analyzing", dokupienie: null, plan: "basic", platnosc: null });
   });
 
   it("sprawa dokupiona dziedziczy dane po macierzystej", async () => {
